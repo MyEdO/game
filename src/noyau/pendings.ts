@@ -1238,7 +1238,7 @@ export interface PendingAbsorption {
  *  avant toute mutation de la cible. VDM 11 l.288 */
 export interface PendingAmorti {
   op: AmortiParTest;
-  suite: Extract<SauvegardeSuite, { mode: 'melee' }>;
+  suite: Extract<SauvegardeSuite, { mode: 'melee' }> | { mode: 'sansJet'; sansJet: Extract<ToucheSansJet, { mode: 'melee' }> };
 }
 
 /** CHARGE de l'étape dont le dé tire le corps où part le coup renvoyé : le coup suspendu, son `amorti` à 0 Dégât, et les ids des

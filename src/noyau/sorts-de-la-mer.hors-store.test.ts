@@ -228,6 +228,15 @@ describe('les Tourbillons en combat naval', () => {
     expect(['nageur', 'sirene', 'barreur'].map((id) => (c.qui(id).activeEffects ?? []).some((e) => e.suffocates === true))).toEqual([true, false, false]);
   });
 
+  it('qui se tient hors de l’eau, au-dessus d’une fosse ou de la lave, n’y nage pas', () => {
+    for (const terrain of ['fosse', 'lave', 'eau-noire']) {
+      const c = incanterEn(enPleineMer(12), 'tourbillon', { en: CENTRE });
+      c.banc.setState((s) => ({ scene: { ...s.scene!, layers: JSON.parse(JSON.stringify(s.scene!.layers).split('"eau"').join(`"${terrain}"`)) } }));
+      passerLeRound(c, 90);
+      expect((c.qui('nageur').activeEffects ?? []).some((e) => e.suffocates === true), terrain).toBe(terrain === 'eau-noire');
+    }
+  });
+
   it.each([['tourbillon', 5, 4], ['puissant-vortex', 8, 6], ['maelstrom', 13, 8], ['maelstrom-primordial', 21, 10]])('Surincantation : « %s » à %i DR, M %i', (id, sl, m) => {
     const c = incanterEn(enPleineMer(3, {}), 'tourbillon', { en: CENTRE, sl: sl + 6, prises: [id] });
     expect(zones(c).map((z) => z.tourbillon?.id)).toEqual([id]);

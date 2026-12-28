@@ -134,6 +134,7 @@ import { apercoit } from '../../engine/perception';
 import { campOf, estUnHeros, effectivelyHostile } from '../../engine/relations';
 import { objetsDuSort } from '../../engine/objetsDuSort';
 import { porteurDuLot } from '../objetsAuSol';
+import { porteUneFlamme } from '../monde/vision';
 import { isOutOfAction, peutPrendrePourCible, hasCondition, cannotDefend, COND, inattaquable } from '../../engine/conditions';
 import { relanceTenueDe } from '../../engine/relanceTenue';
 import { entreeDeDeplacement, casesDeLaZdE, casesCouvrent, zonesEnJeu, milieuDeLaZone, surLaCarte } from '../monde/zones';
@@ -263,6 +264,7 @@ export function refusDeLaCibleNommee(s: Jeu & Partial<CatalogueDeLaPartie>, lanc
   if (target.kind === 'navire' && !s.battle && opsDuSortAuNavire(spell.effects).length) return refusDuNavireVise(s);
   const cat = catalogueDu(s);
   if (target.kind === 'decor') {
+    if (target.quoi.includes('flamme') && porteUneFlamme(cible, cat)) return null;
     const objet = target.quoi.includes('objet'), porte = target.quoi.includes('porte');
     const decor = objet ? decorDeLaScene(s.scene, cible.id) : undefined;
     if ((decor && (!target.vegetal || entreeDe('props', decor.decor?.id, cat)?.vegetal)) || (porte && s.scene && fermetureDe(s.scene, cible.id, cat))) return null;
@@ -329,7 +331,7 @@ export function castTargetBlock(get: Get<JeuAvecCatalogue>, caster: Combatant, s
   if (horsDeLaCible) return { reason: 'cible-invalide', refus: horsDeLaCible };
   const detourne = toucheParLIncantation(spell) ? refusDuDetourne(get, caster, target) : null;
   if (detourne) return { reason: 'cible-invalide', refus: detourne };
-  if (spell.cibleObjet && !objetsQueViseLeSort(s, caster, target, spell, undefined).length) return { reason: 'cible-invalide', refus: { motif: 'sansObjetVise', sort: { id: spell.id } } };
+  if (spell.cibleObjet && !spell.cibleObjet.facultatif && !objetsQueViseLeSort(s, caster, target, spell, undefined).length) return { reason: 'cible-invalide', refus: { motif: 'sansObjetVise', sort: { id: spell.id } } };
   if (!s.battle || !caster.pos || !target.pos || caster.id === target.id) return null;
   const range = porteeAvecSesOptions(caster, { ...spell, ...bien }, echelleDe(s.scene), cat);
   const auContact = spell.range?.kind === 'touch';

@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { PASSE } from './laissezPasser.testkit';
 import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { applyAttackResult, applyCast } from './combat/enchainement';
+import { applyAttackResult, applyCast, porterUneTouche } from './combat/enchainement';
 import { effectiveSpellOf } from './combat/surincantation';
 import { etatDeTourNeuf } from './combat/tour';
 import { appliquerLaManoeuvreSurCible } from './combatManeuvers';
@@ -57,7 +57,7 @@ const [EPEE, GOURDIN, HACHE] = [arme({ bladed: true }), arme({ typesDeDegats: ['
 /** L'ennemi touche `sur` à `dr` DR ; rend ses Blessures perdues, chaque dé de d10 posé à `de`. */
 function coup(b: Banc, w: Weapon, { dr = 4, sur = 'mage', de }: { dr?: number; sur?: string; de?: number } = {}): number {
   const avant = lu(b, sur).wounds.current;
-  const res = resolveMeleePassive(lu(b, 'e'), lu(b, sur), w, { roll: 45, target: 90, success: verdictFixe(true), sl: drFixe(dr), isDouble: false }, { catalogue: cat(b) });
+  const res = resolveMeleePassive(lu(b, 'e'), lu(b, sur), w, { roll: 94 - 10 * dr, target: 90, success: verdictFixe(true), sl: drFixe(dr), isDouble: false }, { catalogue: cat(b) });
   applyAttackResult(b.getState, b.setState, lu(b, 'e'), lu(b, sur), w, res, { suite: { passe: PASSE } });
   draineCascade(b.getState, 60, () => de);
   return avant - lu(b, sur).wounds.current;
@@ -92,8 +92,8 @@ describe('Chute de feuilles (VDM 06 l.315)', () => {
 
 describe('Manteau miroitant (VDM 04 l.495)', () => {
   const vetu = (coeur: Coeur = '4e', ennemi: Partial<Combatant> = {}) => lancer(ouvrir(coeur, {}, ennemi), 'manteau-miroitant');
-  it.each([['4e', 4], ['5e', 5]] as const)('un coup n’inflige que son DR, en Blessures, au cœur %s', (coeur, dr) => {
-    expect(coup(vetu(coeur), EPEE, { dr: 4 })).toBe(dr);
+  it.each(['4e', '5e'] as const)('un coup n’inflige que son DR, en Blessures, au cœur %s', (coeur) => {
+    expect(coup(vetu(coeur), EPEE, { dr: 4 })).toBe(4);
   });
   it('un coup magique passe entier, par l’arme comme par le Trait de l’assaillant', () => {
     expect([coup(vetu(), arme({ qualities: [{ id: 'magique' }] })), coup(vetu('4e', { traits: [{ id: 'magique' }] }), EPEE)]).toEqual([7, 7]);
@@ -202,6 +202,18 @@ describe('Capuche vengeresse (VDM 11 l.288)', () => {
     const b = vetu();
     lancer(b, 'capuche-vengeresse', { par: 'e', sur: 'e' });
     expect(jouer(b, arme({ damage: { plusBF: false, flat: 2 } } as Partial<Weapon>), 12)).toEqual({ tests: 1, perdues: { mage: 0, e: 3, loin: 0 } });
+  });
+  it('le coup renvoyé qui abattrait un héros lui ouvre sa sauvegarde du Destin (VDM 11 l.288)', () => {
+    const b = vetu([pion('voisin', 'heros', 7, { fate: 1, wounds: { ...blessuresDeBase(PV), current: 1 }, species: 'humains-reiklander' }), pion('loin', 'ennemi', 20)], { pos: { x: 25, y: 5 } });
+    jouer(b, arme({ type: 'distance', damage: { plusBF: false, flat: 2 } } as Partial<Weapon>), 12);
+    expect(lu(b, 'voisin').wounds.current).toBe(0);
+  });
+  it('une touche sans jet propre s’amortit au même Test', () => {
+    const b = vetu(), log: never[] = [];
+    porterUneTouche(b.getState, b.setState, lu(b), { blessures: 17, lieu: 'corps', auteur: 'e', mitigation: null }, { arme: arme({ damage: { plusBF: false, flat: 16 } } as Partial<Weapon>), degats: 20, jet: { roll: 45, success: verdictFixe(true) } as never }, log);
+    let tests = 0;
+    draineCascade(b.getState, 60, (e) => { if (e.kind !== 'amortiDuCoup') return undefined; tests += 1; return 12; });
+    expect([tests, PV - lu(b).wounds.current]).toEqual([1, 10]);
   });
   it('un tir part sur un corps à 2 m ou moins ; personne, il est perdu', () => {
     const tir = arme({ type: 'distance', damage: { plusBF: false, flat: 2 } } as Partial<Weapon>);

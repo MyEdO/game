@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PASSE } from './laissezPasser.testkit';
 import { SANS_DEROUTE, JEU_DE_TEST_5E, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
+import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { advanceTurn, applyAttackResult, applyCast } from './combat/enchainement';
 import { collectRoundEndPsych } from './combat/psychologie';
 import { effectiveSpellOf } from './combat/surincantation';
@@ -272,6 +273,15 @@ describe('Magie naturelle et Sorcellerie', () => {
     expect(stacks(lu(b, 'e'), 'sonne')).toBe(n);
     for (let i = 0; i < 5; i++) finDuRound(b, 99);
     expect(stacks(lu(b, 'e'), 'sonne')).toBe(0);
+  });
+  it('Douleur paralysante : au geste répété, la cible, et non le lanceur, résiste au coup à la tête', () => {
+    const b = ouvrir('5e', [mage(), pion('e', 'ennemi', 9), loin()]);
+    lancer(b, 'malediction-de-douleur-paralysante', { sur: ['e'], choix: 'corps', de: 1 });
+    donnerUnTourNeuf(b, 'mage');
+    b.getState().jouerLeGesteOffert('mage', 'spells/malediction-de-douleur-paralysante', 'e');
+    const vus: unknown[] = [];
+    draineCascade(b.getState, 60, (e) => { if (e.target != null) vus.push([e.kind, e.actorId]); return e.target != null ? 1 : undefined; }, (e) => (e.options?.some((o) => o.key === 'tete') ? 'tete' : undefined));
+    expect([stacks(lu(b, 'e'), 'sonne') > 0, stacks(lu(b, 'mage'), 'sonne')]).toEqual([true, 0]);
   });
   it.each([[0, 5, true], [0, 6, false], [1, 5, false]] as const)('Malédiction de malchance, %i Chance, dé %i : relancé %s', (fortune, de, relance) => {
     const b = ouvrir('5e', [mage(), pion('h', 'heros', 9, { fortune }), loin()]);

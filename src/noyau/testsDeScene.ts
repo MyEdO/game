@@ -47,7 +47,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 export function creerActionsDesTestsDeScene(get: Get, set: Set) {
   return {
     ouvrirLeTestEtendu: ({ stake, candidats, ...donnee }) => {
-      set({ pendingExtendedTest: { ...donnee, total: 0, rounds: rangeesDuRound(donnee, 1) } });
+      set({ pendingExtendedTest: { total: 0, ...donnee, rounds: rangeesDuRound(donnee, 1) } });
       // Par la PORTE (#1262 V2 L4). Le mint vérifie que `pendingExtendedTest` est posé — il vient de
       // l'être, ligne au-dessus. L'enjeu vit sur l'ÉTAPE, que `CascadeModal` lit (`cur.stake`, #1117).
       const steps: BuiltCascadeStep[] = [];
@@ -120,12 +120,12 @@ function fermerLeTestEtendu(get: Get, set: Set, p: PendingExtendedTest, { total,
   });
 }
 
-/** L'arrêt du Test étendu `p` (verbe `annuler`) : d'un Test dont chaque Round prend du temps (`minutesParRound`), dès un
+/** L'arrêt du Test étendu `p` (verbe `annuler`) : d'un Test dont chaque Round prend du temps (`minutesParRound`) ou une Action (en combat), dès un
  *  Round jeté, son issue et son temps, le Round jeté compris ; sinon il se ferme sans issue. ADE3 24 l.17-24 */
 export function arreterLeTestEtendu(get: Get, set: Set, p: PendingExtendedTest): void {
   const issue = progresDuRound(p, (id) => porteurParId(get(), id), get().catalogue);
   const rounds = roundsOuverts(p) - (issue ? 0 : 1);
-  if (!p.minutesParRound || !rounds) return sortirDeLHote(get, set, { pendingExtendedTest: null }, () => {});
+  if (!(p.minutesParRound || get().battle) || !rounds) return sortirDeLHote(get, set, { pendingExtendedTest: null }, () => {});
   fermerLeTestEtendu(get, set, p, { total: issue?.total ?? p.total, done: issue?.done ?? false, rounds, echoue: false });
 }
 

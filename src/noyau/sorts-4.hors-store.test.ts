@@ -15,6 +15,8 @@ import { etatDeTourNeuf } from './combat/tour';
 import { magieDuLieu } from './magieDuLieu';
 import { decorVise } from './monde/decorVise';
 import { emptyScene, isWalkable, leFeuBrule, type Scene, type SceneEntity } from './monde/scene';
+import { combatantLights } from './monde/vision';
+import { purgeClockEffects } from './upkeep';
 import { casesContiennent, discTiles } from './monde/zones';
 import { aiDriven } from './netOwnership';
 import { auCombat, incanter, valider } from './optionsDeSurincantation.testkit';
@@ -119,6 +121,28 @@ describe('la Magie mineure', () => {
     expect(brulent()).toEqual([false, true, true]);
     const spell = effectiveSpellOf({ spellId: 'coup-de-vent' } as never, lu(b, 'mage'), cat(b))!;
     expect(castTargetBlock(b.getState, lu(b, 'mage'), spell as never, lu(b, 'mage'))?.refus.motif).toBe('sansObjetVise');
+  });
+
+  it.each(COEURS)('Coup de vent souffle la bougie que tient celui qu’il vise, et elle seule ; un heaume de mineur reste porté, éteint une minute (%s)', (c) => {
+    const HEAUME = () => ({ ...objet('heaume-de-mineur'), equipped: true });
+    const b = ouvrir(c, [mage(), pion('e', 'ennemi', 7, { items: [HEAUME()] } as never), pion('f', 'ennemi', 8, { items: [HEAUME()] } as never), pion('nu', 'ennemi', 9)], { entities: [] });
+    const luit = (id: string) => combatantLights(lu(b, id), 1, cat(b)).length > 0;
+    const vises = (id: string) => castTargetBlock(b.getState, lu(b, 'mage'), effectiveSpellOf({ spellId: 'coup-de-vent' } as never, lu(b, 'mage'), cat(b)) as never, lu(b, id))?.refus.motif;
+    expect([luit('e'), luit('f'), vises('e'), vises('nu')]).toEqual([true, true, undefined, 'sansObjetVise']);
+    lancer(b, 'coup-de-vent', { sur: ['e'] });
+    expect([luit('e'), luit('f'), lu(b, 'e').items!.map((i) => [i.equipped, i.etat?.id])]).toEqual([false, true, [[true, 'eteint']]]);
+    b.setState({ gameTime: b.getState().gameTime + 1 });
+    purgeClockEffects(b.getState, b.setState, 1);
+    expect(luit('e')).toBe(true);
+  });
+
+  it.each(COEURS)('Orbe de Hysh n’aveugle pas l’objet qu’il vise (%s)', (c) => {
+    const b = ouvrir(c, [mage(), pion('e', 'ennemi', 9)], { entities: [prop('caisse', 'caisse', 7)] });
+    lancer(b, 'orbe-de-hysh', { decor: 'caisse' });
+    const pose = [...b.getState().journal, ...b.getState().battle!.log.map((e) => e.entree)].filter((e) => JSON.stringify(e).includes('"aveugle"') && !JSON.stringify(e).includes('sansObjet'));
+    expect(pose).toEqual([]);
+    const caisse = decorVise(b.getState().scene, 'caisse', cat(b))!, aveugler = (x: Combatant) => { applyOps(x, [{ op: 'condition', id: { id: 'aveugle' } }], { idNeuf: idsDeTest, auteurId: null, catalogue: cat(b) }); return hasCondition(x, 'aveugle'); };
+    expect([aveugler(caisse), aveugler(lu(b, 'e'))]).toEqual([false, true]);
   });
 
   it.each(COEURS)('Créer un petit animal amène celui que le lanceur choisit, et rien sans animal des environs (%s)', (c) => {

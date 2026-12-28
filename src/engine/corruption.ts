@@ -218,9 +218,9 @@ export function alignementDesTablesEdoc(cat: Catalogue): string | null {
 }
 
 /** La table que tire `rollMutation` sur `c` : `nommee`, sinon celle de la nature que `lancer` tire au tableau de son espèce, rien
- *  tant que ce dé n'est pas tombé, ni sans espèce. LDB 19 l.76-83 */
+ *  tant que ce dé n'est pas tombé. LDB 19 l.76-83 */
 export function tableDeMutationTiree(c: Pick<Combatant, 'species'>, nommee: string | undefined, lancer: (table: string, de: DeDeTable) => number | undefined, cat: Catalogue): string | undefined {
-  if (nommee !== undefined || c.species === undefined) return nommee;
+  if (nommee !== undefined) return nommee;
   const nature = natureDeMutationDe(c.species, cat);
   const jet = lancer(nature.id, deDeLaTableTiree(nature));
   return jet === undefined ? undefined : mutationTableIdFor(mutationKindFor(c.species, jet, cat), undefined, cat);

@@ -290,7 +290,7 @@ export interface ActorView {
   armureDeMetal?: number;
   /** 1 si l'acteur court encore de son dernier Tour (`Combatant.aCouru`), 0 sinon. LDB 49 l.45 */
   enCourse?: number;
-  /** Mètres au-dessus du sol (`altitudeDe`), 0 au sol. VDM 04 l.316 */
+  /** Mètres au-dessus du sol (`altitudeDe`, `Combatant.altitude`), 0 au sol. VDM 04 l.316 */
   altitude?: number;
   /** Dégâts de la meilleure arme, hors Bonus de Force (`effectiveWeaponDamage`), 0 sans arme. LDB 62 l.135 */
   meilleureArme?: number;

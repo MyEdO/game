@@ -30,7 +30,7 @@ import { isProfane } from './corruption';
 import type { ActorView, ConditionCtx } from './flowCore';
 import { effectiveTalents } from './talentEffects';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
-import { estNavire, excesDeProfondeur, matsDuNavire } from './coque';
+import { estNavire, excesDeProfondeur, matsDuNavire, METRES_PAR_PIED } from './coque';
 import { estAVoiles } from './shipBuild';
 import { competencesTenues } from './competencesTenues';
 import { possesses, skillBaseValue } from './skills';
@@ -100,7 +100,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   vue.possede = (ref) => possedees(ref).length > 0;
   champParesseux(vue, 'armureDuCorps', () => sourcesDArmureA(c, 'corps', cat).filter((a) => a.portee).reduce((n, a) => n + a.pa, 0));
   champParesseux(vue, 'armureDeMetal', () => LOCALISATIONS_DE_COUP.flatMap((loc) => sourcesDArmureA(c, loc, cat)).filter((a) => a.portee && a.matiere === 'metal').reduce((n, a) => n + a.pa, 0));
-  champParesseux(vue, 'altitude', () => altitudeDe(c, cat));
+  champParesseux(vue, 'altitude', () => Math.max(altitudeDe(c, cat), (c.altitude ?? 0) * METRES_PAR_PIED));
   champParesseux(vue, 'enCourse', () => (c.aCouru ? 1 : 0));
   champParesseux(vue, 'meilleureArme', () => Math.max(0, ...c.weapons.map((w) => effectiveWeaponDamage(w, { bf: 0, passif: 0 }, cat))));
   champParesseux(vue, 'armesAPoudre', () => c.weapons.filter((w) => armeAPoudre(w, cat)).length);

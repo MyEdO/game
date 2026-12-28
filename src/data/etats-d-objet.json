@@ -125,6 +125,19 @@
     }
   },
   {
+    "id": "eteint",
+    "type": "etats-d-objet",
+    "label": "Éteint",
+    "passager": true,
+    "sansFlamme": true,
+    "source": {
+      "book": "guide-des-nains",
+      "page": 95,
+      "note": "DPG 25 l.83"
+    },
+    "maison": "Ce qui brûle sur une pièce d’armure s’éteint sans qu’on la quitte ; son porteur la rallume en une minute, que le livre ne chiffre pas. Valeur maison révisable (#6255)."
+  },
+  {
     "id": "degrade",
     "type": "etats-d-objet",
     "label": "Dégradé",

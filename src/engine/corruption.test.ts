@@ -185,9 +185,9 @@ describe('mutationKindFor — le tableau corps ou esprit de la race de l’espè
     expect(mutationKindFor('nain', 6, cat)).toBe('mentale');
     expect(mutationKindFor('espece-du-test', 5, cat)).toBe('physique');
   });
-  it.each([undefined, 'race-sans-tableau'])('nomme la race non couverte : %s', (race) => {
+  it.each([[undefined, 'sansEspece'], ['race-sans-tableau', 'race-sans-tableau']])('nomme la race non couverte : %s', (race, nommee) => {
     expect(() => natureDeMutationDe(race, cat)).toThrow(
-      `[document de la nature de la mutation pour la race] « ${String(race)} »`,
+      `[document de la nature de la mutation pour la race] « ${nommee} »`,
     );
   });
 });

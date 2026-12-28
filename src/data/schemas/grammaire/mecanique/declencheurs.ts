@@ -191,6 +191,8 @@ export const effectTriggerSchema = enumNomme({
   /** Le PORTEUR vient de s'en prendre à la victime : attaque résolue, Au contact, empoignade, manœuvre, tir ou sort hostile
    *  (`jouerLAgression`). LDB 40 l.25-31 */
   onAgression: 'En s’en prenant à quelqu’un',
+  /** La victime vient de s'en prendre au PORTEUR (`jouerLAgression`). LDB 43 l.281 */
+  onAgresse: 'Quand on s’en prend à lui',
   /** Le PORTEUR vient de porter un objet ou de le prendre en main (`jouerLePort`). LDB 40 l.25-31 */
   onPort: 'En portant ou prenant en main un objet',
   /** Le PORTEUR vient d'accomplir une Activité (`jouerLActivite`). LDB 40 l.25-31 */

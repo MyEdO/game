@@ -138,7 +138,7 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
             && !(cap && isFlankOrRear(cap, { x: but.x - de.x, y: but.y - de.y }));
         };
         if (vers === 'feu') return scene.entities.some((e) => propEnFeu(scene, e, cat) && largeurDeLaFlammeM(e, cat) <= feuMaxM && vu({ ...e.pos, z: e.z }))
-          || (s.battle?.combatants ?? s.party).some((p) => p.id !== c.id && porteUneFlamme(p) && vu(caseDuCorps(s, p), p));
+          || (s.battle?.combatants ?? s.party).some((p) => p.id !== c.id && porteUneFlamme(p, catalogueDu(s)) && vu(caseDuCorps(s, p), p));
         return vers === 'caster' && visee?.lanceur ? vu(caseDuCorps(s, visee.lanceur), visee.lanceur) : vu(visee?.point);
       },
       get jaugesDuBord() {

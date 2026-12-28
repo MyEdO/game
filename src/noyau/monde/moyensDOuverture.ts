@@ -31,15 +31,14 @@ export function aCrocheter(scene: Pick<Scene, 'flags'>, p: PorteurDeVerrous, cat
 export const rangsDesCles = (scene: Pick<Scene, 'flags'>, p: PorteurDeVerrous, porteurs: readonly Combatant[]): number[] =>
   verrousMis(scene, p).flatMap(({ rang, verrou: { cle } }) => (cle && unitesDuTrapping(porteurs, cle.id) > 0 ? [rang] : []));
 
-/** Les moyens offerts à `porteurs` d'ouvrir `p` : la clé qu'ils ont ; hors combat, le crochetage à qui en a la Compétence, à défaut le seul
- *  essai de Dextérité d'une serrure simple (`ou`), et la force. LDB 09 l.168 */
+/** Les moyens offerts à `porteurs` d'ouvrir `p` : la clé qu'ils ont, le crochetage à qui en a la Compétence, à défaut le seul essai de
+ *  Dextérité d'une serrure simple (`ou`), et la force hors combat. LDB 09 l.168 */
 export function moyensDOuverture(scene: Pick<Scene, 'flags'>, p: PorteurDeVerrous, porteurs: readonly Combatant[], enCombat: boolean, cat: Catalogue): MoyenDOuverture[] {
   if (!verrousMis(scene, p).length) return [];
   const debout = porteurs.filter((h) => !h.dead);
   const cle: MoyenDOuverture[] = rangsDesCles(scene, p, debout).length ? ['cle'] : [];
-  if (enCombat) return cle;
   const serrure = aCrocheter(scene, p, cat)?.test;
   const specialiste = serrure && debout.some((h) => peutTenter(h, { skill: serrure.skill }, cat));
   const adroit = serrure?.ou && !specialiste && !scene.flags?.[verrouTenteKey(p.cle)];
-  return [...cle, ...(specialiste ? ['crochetage' as const] : adroit ? ['dexterite' as const] : []), ...(debout.length ? ['force' as const] : [])];
+  return [...cle, ...(specialiste ? ['crochetage' as const] : adroit ? ['dexterite' as const] : []), ...(debout.length && !enCombat ? ['force' as const] : [])];
 }

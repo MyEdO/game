@@ -27,6 +27,7 @@ import { rayonDeLEntite, rayonDuCorps } from './monde/footprint';
 import { applyZoneCrossings, emettreLeDeplacement } from './combatPlacement';
 import { barrierePassee, zonesEnJeu } from './monde/zones';
 import { activeCombatant } from './combat/arme';
+import { aUneActionADonner } from './combat/etapes';
 import { actifDuTour, refusDuTour } from './combat/deplacement';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { IdDePorte } from './designations';
@@ -181,9 +182,14 @@ const ouvreursDuGroupe = (s: Jeu): readonly Combatant[] => {
   return actif?.kind === 'heros' ? [actif] : [];
 };
 
-/** Les moyens offerts sur la porte tenue fermée `portail` (`moyensDOuverture`), vides sans verrou mis. */
-export const moyensDeLaPorte = (s: Jeu & Partial<CatalogueDeLaPartie>, portail: RoomPortal | PorteBatie): MoyenDOuverture[] =>
-  s.scene && portail.verrous ? moyensDOuverture(s.scene, portail.verrous, ouvreursDuGroupe(s), !!s.battle, catalogueDu(s)) : [];
+/** Les moyens offerts sur la porte tenue fermée `portail` (`moyensDOuverture`), vides sans verrou mis : en combat, l'Action de l'actif
+ *  prise ne laisse que la clé. LDB 09 l.168 ; LDB 13 l.106 */
+export function moyensDeLaPorte(s: Jeu & Partial<CatalogueDeLaPartie>, portail: RoomPortal | PorteBatie): MoyenDOuverture[] {
+  if (!s.scene || !portail.verrous) return [];
+  const { battle } = s, ouvreurs = ouvreursDuGroupe(s);
+  const moyens = moyensDOuverture(s.scene, portail.verrous, ouvreurs, !!battle, catalogueDu(s));
+  return battle && (battle.acted || !ouvreurs.every((c) => aUneActionADonner(battle, c))) ? moyens.filter((m) => m === 'cle') : moyens;
+}
 
 /** Le geste qu'ouvre l'activation d'un accès : l'actionner s'il s'actionne (`porteActionnable`), sinon, la marche
  *  ouverte (`marcheOuverte`), marcher jusqu'à sa case d'en face ; `null` en dialogue ou sans scène. */

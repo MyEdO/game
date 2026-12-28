@@ -187,7 +187,9 @@ import type { SuiteDeLaLangue } from './gratuites';
 import { coupEnCours } from './defense';
 import { refusDuDetourne } from './arme';
 import {
+  avecLaTouche,
   corpsDuRenvoi,
+  coupDeLAmorti,
   toucheLocalisee,
   reprendreLeCritiqueSuspendu,
   instantaneAvantLeCoup,
@@ -636,14 +638,15 @@ export const TABLES = {
       const a = step.meta?.amortiDuCoup;
       if (!a || !estJete(step.result)) return;
       const { op, suite } = a;
-      const assaillant = porteurParId(get(), suite.attackerId);
+      const { attackerId, res, weapon } = coupDeLAmorti(suite);
+      const assaillant = attackerId === null ? undefined : porteurParId(get(), attackerId);
       if (!porteur || !assaillant) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const cat = get().catalogue;
       const issue = issueDeTest(step.result, { requis: 0 }, cat);
       const retires = issue.reussi ? resolveFormula(op.amount, porteur, undefined, undefined, undefined, undefined, undefined, { issue }, cat) : 0;
-      const amorti = amortirLeCoup(suite.res, retires, suite.weapon, assaillant, porteur, cat);
-      if (!op.renvoi || amorti.damage) return { applique: reprendreApresSauvegarde(get, set, { ...suite, res: amorti }, {}) };
-      const corps = corpsDuRenvoi(get(), porteur, assaillant, suite.weapon);
+      const amorti = amortirLeCoup(res, retires, weapon, assaillant, porteur, cat);
+      if (!op.renvoi || amorti.damage) return { applique: reprendreApresSauvegarde(get, set, avecLaTouche(suite, amorti), {}) };
+      const corps = corpsDuRenvoi(get(), porteur, assaillant, weapon);
       if (corps.length < 2) return { applique: renvoyerLeCoup(get, set, { suite, amorti }, assaillant, corps[0]) };
       pushDie(set, {
         id: `cibleDuRenvoi-${porteur.id}`, kind: 'cibleDuRenvoi', icon: 'journal/critique', label: tr('step.cibleDuRenvoi'), spec: { n: 1, sides: corps.length }, actorId: porteur.id,
@@ -654,7 +657,8 @@ export const TABLES = {
     cibleDuRenvoi: (get, set, step) => {
       const r = step.meta?.renvoiDuCoup;
       if (!r || !step.de?.result) return;
-      const assaillant = porteurParId(get(), r.suite.attackerId);
+      const { attackerId } = coupDeLAmorti(r.suite);
+      const assaillant = attackerId === null ? undefined : porteurParId(get(), attackerId);
       if (!assaillant) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       return { applique: renvoyerLeCoup(get, set, r, assaillant, porteurParId(get(), r.corps[step.de.result.total - 1])) };
     },

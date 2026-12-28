@@ -1299,7 +1299,7 @@ export function accomplirLActe(get: Get, set: SetFn, heroId: string, emettre: (h
 export const jouerLAgression = (get: Get, set: SetFn, _passe: LaissezPasser, porteur: Combatant, victime: Combatant): EntreeDuJournal[] => {
   const c = auteurDeLActe(get().battle, porteur, catalogueDu(get()));
   accomplirEnConscience(c, victime);
-  return fireTriggers(get, c, 'onAgression', { victim: victime, set });
+  return [...fireTriggers(get, c, 'onAgression', { victim: victime, set }), ...fireTriggers(get, victime, 'onAgresse', { victim: c, set })];
 };
 
 /** ÉMETTEUR UNIQUE des objets `objets` que `c`, admis (`passe`), vient de porter ou de prendre en main. LDB 40 l.25-31 */

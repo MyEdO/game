@@ -450,6 +450,8 @@ import {
   sortDuCoup,
   collapseStructure,
   acquerirLesEtapesDuCoup,
+  avecLaTouche,
+  coupDeLAmorti,
 } from './critique';
 import {
   gardeDuCritique,
@@ -959,11 +961,14 @@ export function jouerLesEffetsEnAttente(get: Get, set: SetFn, p: FenetreDuCoup, 
 }
 
 /** Le coup de `suite`, réduit à 0 Dégât en `amorti`, RÉ-ENTRE sans prise à son site d'origine, puis touche `cible` au même jet, par la
- *  touche sans jet propre, qu'aucun modificateur ne renvoie ; sans `cible`, il se perd. VDM 11 l.288 */
+ *  touche sans jet propre, qu'aucun Test n'amortit plus (`amortiParTest`) ; sans `cible`, il se perd. VDM 11 l.288 */
 export function renvoyerLeCoup(get: Get, set: SetFn, { suite, amorti }: Pick<RenvoiDuCoup, 'suite' | 'amorti'>, assaillant: Combatant, cible: Combatant | undefined): EntreeDuJournal[] {
-  const touche = cible && toucheDuMemeJet(get(), { mode: 'melee', weapon: suite.weapon, res: suite.res }, assaillant, cible);
+  const touche = cible && toucheDuMemeJet(get(), { mode: 'melee', ...coupDeLAmorti(suite) }, assaillant, cible);
   const res: AttackResult = { ...amorti, sansPrise: 'renvoi', advantageTo: null, incidents: [...(amorti.incidents ?? []), { id: 'renvoi', ...(cible ? { sur: nomDe(cible) } : {}) }] };
-  return [...reprendreApresSauvegarde(get, set, { ...suite, res }, {}), ...(cible && touche ? encaisserLaToucheSansJet(get, set, touche, [], cible) ?? [] : [])];
+  return [
+    ...reprendreApresSauvegarde(get, set, avecLaTouche(suite, res), {}),
+    ...(cible && touche?.mode === 'melee' ? encaisserLaToucheSansJet(get, set, { ...touche, res: { ...touche.res, amortiParTest: true as const } }, undefined, cible) ?? [] : []),
+  ];
 }
 
 /** RÉ-ENTRE dans le site qu'une fenêtre de la cible (sauvegarde, Destin avant les Dégâts, absorption) avait suspendu, avec sa
@@ -1189,6 +1194,7 @@ function encaisserLaToucheSansJet(get: Get, set: SetFn, coup: ToucheSansJet, dec
   const frappeur = decides || coup.attackerId === null ? undefined : porteurParId(get(), coup.attackerId);
   if (frappeur) {
     const { spell, mres } = coup.touche ?? {};
+    const deMelee = coup.mode === 'melee' ? coup : undefined;
     const laSuite = (courant: AttackResult): Extract<SauvegardeSuite, { mode: 'sansJet' }> =>
       ({ mode: 'sansJet', sansJet: coup.mode === 'melee' ? { ...coup, res: courant } : coup });
     const res: AttackResult = coup.mode === 'melee' ? { ...coup.res, frappePassive: true } : coupDuProjectile(coup.touche, garanti(coup.touche.mres.issue, cible.id, 'issue du Projectile magique'));
@@ -1198,6 +1204,7 @@ function encaisserLaToucheSansJet(get: Get, set: SetFn, coup: ToucheSansJet, dec
       ...(spell ? { spell } : {}),
       ouvrirSauvegarde: (seuils, courant) => { pousserSauvegarde(set, cible.id, seuils, laSuite(courant)); },
       ouvrirAbsorption: (absorption, courant) => { pousserAbsorption(set, cible.id, absorption, laSuite(courant)); },
+      ouvrirLeTestDAmorti: (op, courant) => { if (deMelee) pousserLeTestDAmorti(get, set, cible, op, { mode: 'sansJet', sansJet: { ...deMelee, res: courant } }); },
       ouvrirLeDestin: (courant) => {
         ouvrirLaFenetreDuDestin(get, set, { heroId: cible.id, source: 'avantLesDegats', touche: laSuite(courant), cause: { genre: 'coup', assaillantId: frappeur.id, ...(spell && mres ? { source: sourceDuLancer(frappeur.id, spell, mres.sl) } : {}) } });
       },

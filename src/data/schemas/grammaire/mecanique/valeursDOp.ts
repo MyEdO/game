@@ -240,6 +240,7 @@ export const cibleObjetSchema = nommerChamps(z.strictObject({
   sol: z.literal(true).optional(),
   decor: z.literal(true).optional(),
   groupe: ref('weaponGroup').optional(),
+  facultatif: z.literal(true).optional(),
 }), {
   dans: { label: 'Où' },
   nature: { label: 'Nature' },
@@ -252,6 +253,7 @@ export const cibleObjetSchema = nommerChamps(z.strictObject({
   sol: { label: 'Au sol aussi', hint: 'Le lanceur qui se prend pour cible vise aussi un objet posé au sol, à portée' },
   decor: { label: 'Un décor aussi', hint: 'Le lanceur qui se prend pour cible vise aussi un décor de la scène, à portée' },
   groupe: { label: 'Groupe', texte: { regime: 'technique' } },
+  facultatif: { label: 'Facultatif', hint: 'Une option du sort joue sans objet : une cible qui n’en a aucun reste visable' },
 });
 
 /** Le cap d'une `push` quand l'op ne le fixe pas. LDB 47 l.479 ; VDM 11 l.273-274 ; TOS 19 l.60 */

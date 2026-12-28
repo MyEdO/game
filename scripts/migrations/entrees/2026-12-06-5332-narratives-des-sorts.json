@@ -236,7 +236,8 @@
                 {
                   "op": "feuDuDecor",
                   "geste": "eteindre",
-                  "max": 10
+                  "max": 10,
+                  "portes": true
                 },
                 {
                   "op": "porteDuDecor",
@@ -7547,7 +7548,8 @@
                           }
                         ],
                         "camp": "lanceur",
-                        "surLaCible": true
+                        "surLaCible": true,
+                        "engage": true
                       },
                       {
                         "op": "donnerUnOrdre",
@@ -7578,7 +7580,8 @@
                           }
                         ],
                         "camp": "lanceur",
-                        "surLaCible": true
+                        "surLaCible": true,
+                        "engage": true
                       },
                       {
                         "op": "donnerUnOrdre",
@@ -7609,7 +7612,8 @@
                           }
                         ],
                         "camp": "lanceur",
-                        "surLaCible": true
+                        "surLaCible": true,
+                        "engage": true
                       },
                       {
                         "op": "donnerUnOrdre",
@@ -10754,6 +10758,68 @@
                           }
                         }
                       }
+                    },
+                    {
+                      "trigger": "onOwnTestPassed",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "compare",
+                          "subject": {
+                            "who": "target",
+                            "field": "chance"
+                          },
+                          "op": "==",
+                          "value": 0
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "sort": {
+                                  "id": "que-la-chance-persiste"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "trigger": "onOwnTestFailed",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "compare",
+                          "subject": {
+                            "who": "target",
+                            "field": "chance"
+                          },
+                          "op": "==",
+                          "value": 0
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "sort": {
+                                  "id": "que-la-chance-persiste"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
                     }
                   ]
                 }
@@ -12586,7 +12652,6 @@
                 {
                   "op": "gesteOffert",
                   "cout": "gratuit",
-                  "viseUnAdversaire": true,
                   "flow": {
                     "kind": "test",
                     "test": {
@@ -12616,7 +12681,8 @@
                       "kind": "sequence",
                       "etapes": []
                     }
-                  }
+                  },
+                  "viseUnEtre": true
                 }
               ]
             }
