@@ -94,9 +94,10 @@ import {
   type CauseDeLaDecision, type DecisionDeLIA, type EnemyAction, type EnemyTurnInput,
 } from './monde/ai';
 import {
-  bestAttackEV, chanceDeLOppose, chanceDuTest, cloneSousLesOps, drsMedians, expectedDamage, FRIENDLY_FIRE_AVERSION, harmOfOps, hitProbability, HORIZON_DE_BENEFICE, issuesDeLaManoeuvre, malDeLaFumee,
+  bestAttackEV, chanceDeLOppose, chanceDuTest, cloneSousLesOps, drsMedians, expectedDamage, FRIENDLY_FIRE_AVERSION, harmOfOps, HORIZON_DE_BENEFICE, issuesDeLaManoeuvre, malDeLaFumee,
   opValue, soinPerdu, valeurDeLaManoeuvre, type OpEvalCtx,
 } from './monde/aiSpellValue';
+import { hitProbability } from './monde/chanceDeToucher';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { alliesAEncourager, BONUS_DE_LENCOURAGEMENT, teamCommandTargets } from './monde/commandTeam';
 import { aPorteeDe } from './monde/exploreNav';

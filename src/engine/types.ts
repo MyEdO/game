@@ -2088,7 +2088,7 @@ export interface Combatant {
    *  effectifs se lisent par `groupesDe` (`engine/groups.ts`), jamais ici. LDB 21. */
   groups?: string[];
   /** La doctrine tactique posée sur le combattant (`doctrines.json`) : l'IA la prend telle quelle (`pickDoctrine`,
-   *  `noyau/monde/ai.ts`). Absente, l'IA la déduit de la fiche. Elle ne touche que les poids du cœur discrétionnaire
+   *  `noyau/monde/aiDoctrine.ts`). Absente, l'IA la déduit de la fiche. Elle ne touche que les poids du cœur discrétionnaire
    *  de l'IA : aucune garde forcée (fuite Bestial, Frénésie, Brisé…) n'en dépend. */
   aiDoctrine?: Id<'doctrine'>;
   psychTraits?: import('./psychology').PsychTrait[];

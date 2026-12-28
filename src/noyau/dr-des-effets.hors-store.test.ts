@@ -46,7 +46,7 @@ import { previsualiserLeTest } from './effets/branches';
 import { runFlow } from './effets/effets';
 import { frequenceDuDe } from './frequenceDuDe.testkit';
 import { previewCast } from './combat/apercu';
-import { hitProbability } from './monde/aiSpellValue';
+import { hitProbability } from './monde/chanceDeToucher';
 import { testFlow } from './monde/flow';
 import { tableTotale } from '../lib/tableTotale';
 import { d100 } from '../engine/dice';
