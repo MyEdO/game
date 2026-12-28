@@ -35,6 +35,8 @@ import {
   refusDOuvrirLaCreation,
   renvoyable,
   rubriquesDeLaPage,
+  spellMoney,
+  toBrass,
   type Catalogue,
   type CharKey,
   type DeDeTable,
@@ -192,12 +194,12 @@ function jetTombe(r: Rubrique<'jet'>, cat: Catalogue): Jet {
 }
 
 /** La page de la bourse tombée `j`, nommée `libelle` : ses dés et leurs faces quand son Statut en a, ce
- *  Statut et la formule de son gain par Standing. LDB 05 l.576-578 */
+ *  Statut et la formule de son gain. LDB 05 l.576-578 ; CRB 016 l.15-21 */
 function pageDeLaBourse(j: Extract<Rubrique<'jet'>['jet'], { tirage: 'bourse' }>, libelle: string): Entite {
   return entite('bourse', libelle, [
     ...(j.faces.length ? [puce('de', formatDice(j.de), j.faces.join(t('crea.vue.separateur')))] : []),
     puce('statut', t('codex.fiche.statut'), libelleDuStatut(j.statut)),
-    ligne('formule', t('crea.vue.formuleDeLaBourse', { formule: formuleDeRevenus(j.statut.tier) })),
+    ligne('formule', t(toBrass(j.fixe) ? 'crea.vue.formuleDeLaBourseEtFixe' : 'crea.vue.formuleDeLaBourse', { formule: formuleDeRevenus(j.statut.tier), fixe: spellMoney(j.fixe) })),
   ]);
 }
 
