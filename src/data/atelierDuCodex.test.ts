@@ -10,7 +10,7 @@ import { enregistrerEntree, supprimerEntree, type Enregistrement } from './ateli
 import { ancetreDeSonDe, designations, entreesDeLaCategorie, validateEntry, type EcritureDEnTete, type PaquetLu } from './schemas/catalogue/atelier';
 import { bibliothequeDe } from './schemas/catalogue/catalogue';
 import { reperesDuParse } from './schemas/grammaire/ref';
-import { rangee } from './schemas/defs/mutationTables';
+import { rangee } from './schemas/defs/sante/mutationTables';
 import { validateDataset } from './schemas/validate';
 import { projetSchema } from './schemas/defs-scenes/projet';
 import { versDisque } from './schemas/grammaire/prose';
@@ -331,7 +331,7 @@ describe('enregistrerEntree — invariants de collection entre datasets (#4047)'
     issue.poserALaBaseVivante();
 
     expect(findCareerById(carriere.id)?.label).toBe(label);
-    expect(levelsForCareer(carriere.id).map((niveau) => niveau.level)).toEqual([1, 2, 3, 4]);
+    expect(levelsForCareer(carriere.id).map((niveau) => niveau.niveau)).toEqual([1, 2, 3, 4]);
   });
 });
 
@@ -411,7 +411,7 @@ describe('enregistrerEntree — les tables tirées s’éditent et le lecteur su
     const index = datasetArray('imparfaites').findIndex((t) => t.id === 'miscast-mineure-vdm');
     const table = datasetArray('imparfaites')[index];
     expect(miscastTableId('mineure', catalogueDuProcessus())).toBe('miscast-mineure');
-    const avec = (tables: string[]) => ({ ...table, gravite: 'mineure', remplace: { tables, quand: { ...table.remplace!.quand, valeur: false } } });
+    const avec = (tables: string[]) => ({ ...table, gravite: 'mineure', remplace: { tables, when: { ...table.remplace!.when, value: false } } });
     for (const [tables, motif] of [[['table-inconnue'], 'table-inconnue'], [['miscast-colere'], 'ne se remplace pas']] as const) {
       const refus = enregistrer('imparfaites', avec([...tables]), index);
       expect(refus.ok, motif).toBe(false);

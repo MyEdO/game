@@ -139,7 +139,7 @@ function refLessProducers(): string[] {
  *    cible et son rendu lisent la MÊME ligne). Les lignes d'un Test de scène — météo maritime
  *    (`RULE_REF['meteo-maritime']`), malus psy DÉPLIÉ par source (`socialPsychLines`, fiche
  *    `psychologies/<id>`), Statut (`modificateursDeStatut`) — sont émises AVEC leur fiche et transportées
- *    par le pending (`PendingTest.mods`), donc hors de ce stock : l'affichage n'en produit plus.
+ *    par l'étape (`CascadeStep.mods`), donc hors de ce stock : l'affichage n'en produit plus.
  */
 const RATCHET = [
   "src/engine/magic.ts · t('op.nature.contrecoup')",

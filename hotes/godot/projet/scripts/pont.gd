@@ -382,8 +382,8 @@ static func remplacer(arbre: SceneTree, pont: PontDuNoyau) -> void:
 ## son centre, sa méta `cle` s'il la porte, et l'élément que dessine le composant qui le porte (`Zone.META` :
 ## `<type>/<id>`) s'il en porte un ; une liste déroulante, aussi le texte de chaque article (`choix`), son id (`ids`,
 ## sa métadonnée), le rang de l'article choisi (`retenu`, -1 sans choix), si elle est ouverte (`ouverte`) et le rang de
-## l'article que désigne sa liste ouverte (`designe`, -1 sans lui) ; puis chaque onglet montré d'un `TabContainer` visible, son titre et le
-## centre de son onglet (`onglet`).
+## l'article que désigne sa liste ouverte (`designe`, -1 sans lui) ; puis chaque onglet que tient la barre d'un `TabContainer` visible
+## (Godot laisse à l'origine ceux que ses flèches cachent), son titre et le centre de son onglet (`onglet`).
 static func boutons_a_l_ecran(racines: Array, defiles := false) -> Array:
 	var boutons := []
 	for racine in racines:
@@ -392,8 +392,10 @@ static func boutons_a_l_ecran(racines: Array, defiles := false) -> Array:
 			if not barre.is_visible_in_tree():
 				continue
 			for rang in barre.tab_count:
-				var milieu: Vector2 = barre.get_global_transform().translated_local(barre.get_tab_rect(rang).get_center()).get_origin()
-				if not barre.is_tab_hidden(rang) and (defiles or a_l_ecran(barre, milieu)):
+				var centre := barre.get_tab_rect(rang).get_center()
+				var milieu: Vector2 = barre.get_global_transform().translated_local(centre).get_origin()
+				var tenu: bool = rang == barre.get_tab_idx_at_point(centre)
+				if not barre.is_tab_hidden(rang) and (defiles or tenu and a_l_ecran(barre, milieu)):
 					boutons.append({texte = barre.get_tab_title(rang), x = milieu.x, y = milieu.y, onglet = true})
 		for bouton in racine.find_children("*", "BaseButton", true, false):
 			var centre: Vector2 = bouton.get_global_rect().get_center()

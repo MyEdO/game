@@ -8,7 +8,7 @@ type Profil = Parameters<typeof recrueDe>[0];
 const RECRUE = 'jeune-recrue-soldats-mercenaires' as Profil, SOLDAT = 'soldat' as Profil, AGUERRI = 'soldat-mercenaire-aguerri' as Profil, SERGENT = 'sergent' as Profil;
 const CHEF = 'chef-de-la-garde-du-village' as Profil, SERGENT_DU_GUET = 'sergent-du-guet' as Profil;
 const NAIN = 'nain' as Profil, GUET = 'homme-du-guet' as Profil, VILLAGE = 'garde-du-village' as Profil, RECRUE_DU_GUET = 'jeune-recrue-de-la-garde-du-village' as Profil;
-const troupe = (...t: [Profil, number][]): EffectifDuLieu => ({ garnison: t.map(([id, nombre]) => ({ id, nombre })) });
+const troupe = (...t: [Profil, number][]): EffectifDuLieu => ({ garnison: t.map(([id, nombre]) => ({ id, count: nombre })) });
 
 describe('le métier des hommes en nombre (MyEdO/game#7709)', () => {
   it('la recrue d’un profil est au premier niveau de sa carrière ; un nain n’en a pas, il reste ce qu’il est', () => {
@@ -20,9 +20,9 @@ describe('le métier des hommes en nombre (MyEdO/game#7709)', () => {
   it('un homme monte d’un seul niveau, au profil que son poste compte déjà, sinon à celui de ses milieux et de son livre', () => {
     expect(monter(troupe([RECRUE, 5], [SOLDAT, 5]), 1)).toEqual(troupe([RECRUE, 4], [SOLDAT, 5], [SERGENT, 1]));
     expect(monter(troupe([RECRUE, 5]), 1)).toEqual(troupe([RECRUE, 4], [AGUERRI, 1]));
-    expect(monter({ milice: [{ id: RECRUE_DU_GUET, nombre: 5 }, { id: VILLAGE, nombre: 1 }] }, 1)).toEqual({ milice: [{ id: RECRUE_DU_GUET, nombre: 4 }, { id: VILLAGE, nombre: 1 }, { id: CHEF, nombre: 1 }] });
-    expect(monter({ milice: [{ id: RECRUE_DU_GUET, nombre: 5 }] }, 1)).toEqual({ milice: [{ id: RECRUE_DU_GUET, nombre: 4 }, { id: VILLAGE, nombre: 1 }] });
-    expect(monter({ guet: [{ id: RECRUE_DU_GUET, nombre: 5 }, { id: GUET, nombre: 1 }] }, 1)).toEqual({ guet: [{ id: RECRUE_DU_GUET, nombre: 4 }, { id: GUET, nombre: 1 }, { id: SERGENT_DU_GUET, nombre: 1 }] });
+    expect(monter({ milice: [{ id: RECRUE_DU_GUET, count: 5 }, { id: VILLAGE, count: 1 }] }, 1)).toEqual({ milice: [{ id: RECRUE_DU_GUET, count: 4 }, { id: VILLAGE, count: 1 }, { id: CHEF, count: 1 }] });
+    expect(monter({ milice: [{ id: RECRUE_DU_GUET, count: 5 }] }, 1)).toEqual({ milice: [{ id: RECRUE_DU_GUET, count: 4 }, { id: VILLAGE, count: 1 }] });
+    expect(monter({ guet: [{ id: RECRUE_DU_GUET, count: 5 }, { id: GUET, count: 1 }] }, 1)).toEqual({ guet: [{ id: RECRUE_DU_GUET, count: 4 }, { id: GUET, count: 1 }, { id: SERGENT_DU_GUET, count: 1 }] });
   });
 
   it('un poste n’a qu’un gradé pour dix hommes, tous profils ensemble, et `max` borne les montées de tous', () => {

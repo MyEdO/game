@@ -12,7 +12,7 @@ import { startCascade } from './cascade';
 import { modalOwnerOf } from './modalArbiter';
 import { ownsLocal } from './netOwnership';
 import { seatOwns } from './sieges';
-import type { BatchParticipant } from './pendings';
+import type { BatchParticipant } from './pendings/cascade';
 import type { Combatant } from '../engine/types';
 import { cleDeFixture } from './noyau.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';

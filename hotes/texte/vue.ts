@@ -78,7 +78,8 @@ import {
   detailDeLEntree,
 } from '../../src/hote/journal';
 import { elementsDeLaFoi } from '../../src/hote/fiche';
-import { conduiteDuMode, detailDeLAccueil, libelleDuMode } from '../../src/hote/ecran';
+import { conduiteDuMode, libelleDuMode } from '../../src/hote/ecran/carte';
+import { detailDeLAccueil } from '../../src/hote/ecran/lieu';
 import { avecCout } from '../../src/hote/elements';
 import { libelleDAltitude } from '../../src/hote/fiche';
 import {

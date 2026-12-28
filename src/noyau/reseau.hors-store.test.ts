@@ -14,7 +14,7 @@ import { emettreIntentInvite, sanitizeIntentArgs } from './reseau';
 import { emplacementsDuGroupe } from './sieges';
 import { GUEST_INTENTS } from './intentionsDeSiege';
 import { tableDeDissipation } from './tableDeDissipation.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { affichés, narratif, hero as heroDesIndices, fixtureScene } from './monde/clues.fixture';
 import { etatInitialDuJeu, initialNet, type NetState } from './etat';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';

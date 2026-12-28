@@ -3,7 +3,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { testScene } from '../scenes/test-fixture';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { recomputeLoadout, weaponFromItem } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { weaponFromItem } from '../engine/items/lots';
 import { loadRegister, weaponLoaded } from '../engine/weaponLoad';
 import type { Combatant, ItemInstance } from '../engine/types';
 

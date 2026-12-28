@@ -41,7 +41,7 @@ describe('actionsDe — les CAPACITÉS D’INSTANCE se dérivent sans rien activ
     const pnj: SceneEntity = {
       id: 'p', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 1, y: 1 },
       dialogueId: { id: 'd1' },
-      merchant: { archetype: { id: 'marchand-general' } },
+      merchant: { merchantArchetype: { id: 'marchand-general' } },
       usable: { actions: [action(ACTION_FOUILLER)] },
     };
     const sc = scene([pnj]);

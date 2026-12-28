@@ -45,7 +45,7 @@ import { TAVERN_SEQUENCE, type TavernPayload, HABITUE } from './tavernFlow';
 import { mancheDeTaverneClose } from './mancheDeTaverne.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import type { Combatant } from '../engine/types';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { pnjAuProfil } from './monde/sceneNpc';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
@@ -433,7 +433,7 @@ describe('L’Alvatafl — les camps asymétriques et la victoire au Critique (l
   }
 
   it('la donnée porte les deux camps : 48 pièces naines, 12 elfes, et leurs conversions', () => {
-    expect(ALVATAFL.sides!.map((s) => [s.id, s.pieces, s.div, s.mult])).toEqual([
+    expect(ALVATAFL.sides!.map((s) => [s.id, s.pieces, s.div, s.facteur])).toEqual([
       ['nain', 48, 4, 1], // « Le total obtenu par le joueur nain est divisé par quatre »
       ['elfe', 12, 1, 4], // « le nombre obtenu sur le dé des unités, multiplié par quatre »
     ]);

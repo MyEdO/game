@@ -10,7 +10,8 @@ import {
   psychBranchOps, sousPeur, isAfflictionActive, endEncounterPsych, type PsychAffliction,
 } from './psychology';
 import { entreeDeDonnee } from './journal';
-import { applyOps, opSansObjet } from './ops';
+import { applyOps } from './ops';
+import { opSansObjet } from './ops/sansObjet';
 import { opPsy } from './psych/opsPsy';
 import { ciblePsy } from './psych/ciblage';
 import type { Combatant } from './types';
@@ -29,9 +30,9 @@ const porteur = (psychState: PsychAffliction[] = []): Combatant => (blessuresSur
 const devenant = psychologies.find((p) => !!p.becomes);
 const devenue = psychologies.find((p) => p.id === devenant?.becomes?.id);
 const etendue = psychologies.find((p) => p.resolution === 'etendu');
-const ciblee = psychologies.find((p) => p.cibles && !p.targetCauses);
-const nonCiblee = psychologies.find((p) => !p.cibles && !p.becomes);
-const sansIndice = psychologies.find((p) => !p.cibles && !p.becomes && p.resolution !== 'etendu');
+const ciblee = psychologies.find((p) => p.targets && !p.targetCauses);
+const nonCiblee = psychologies.find((p) => !p.targets && !p.becomes);
+const sansIndice = psychologies.find((p) => !p.targets && !p.becomes && p.resolution !== 'etendu');
 const groupe = groups[0];
 
 describe('préconditions de forme', () => {
@@ -74,10 +75,10 @@ describe('schéma de la pose d’auteur (LDB 21 l.56, l.17-19)', () => {
   });
 
   it('une référence à plat (id nu au lieu de `{ id }`) est refusée : un seul dialecte (#1468)', () => {
-    expect(parse({ op: 'beginPsych', type: nonCiblee!.id }).success).toBe(false);
-    expect(parse({ op: 'endPsych', type: nonCiblee!.id }).success).toBe(false);
+    expect(parse({ op: 'beginPsych', psychType: nonCiblee!.id }).success).toBe(false);
+    expect(parse({ op: 'endPsych', psychType: nonCiblee!.id }).success).toBe(false);
     expect(parse({ op: 'removePsychTrait', psychType: nonCiblee!.id }).success).toBe(false);
-    expect(parse({ ...opPsy.octroi(ciblee!.id), cible: groupe.id }).success).toBe(false);
+    expect(parse({ ...opPsy.octroi(ciblee!.id), target: groupe.id }).success).toBe(false);
   });
 
   it('les champs de RÉSOLUTION ne s’écrivent pas en donnée', () => {

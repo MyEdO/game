@@ -3,7 +3,7 @@
  * source de l'étape Race du créateur ET de la section Codex `raceCharSection`. LDB 05 l.351-369
  */
 import { describe, it, expect } from 'vitest';
-import { caracteristiqueDEspece, raceCharSection } from './registry';
+import { caracteristiqueDEspece, raceCharSection } from './categories/personnage';
 import { species } from '../../data';
 
 // Colonne d'espèce : CC 10, CT 30, Force égale à la colonne Humain.

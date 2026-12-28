@@ -9,13 +9,14 @@ import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.test
 import { bourseBrass, withBourseMoney } from '../engine/bourse';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, trappingDuCatalogue } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { trappingDuCatalogue } from '../engine/items/naissance';
 import { fromBrass, toBrass } from '../engine/money';
 import type { SizeCategory } from '../engine/size';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { barterQuote, sellGain, type MerchantState } from './merchantFlow';
-import { prixDeLaCommande } from './verdictsDInterlude';
+import { prixDeLaCommande } from './verdictsDInterlude/inventions';
 
 const EPEE = 'epee-de-la-taille-temoin';
 const PRIX = 120;
@@ -33,7 +34,7 @@ function catalogueDeLaTaille(): Catalogue {
   return composer({
     ...biblio,
     'trappings.json': [...biblio['trappings.json'], epee],
-    'sizes.json': { ...biblio['sizes.json'], versionDePossession: { facteurs: { grande: { enc: 2, prix: 2 } }, sauf: [], armureParCran: { enc: 1, prix: 2 }, impossiblesHorsDeTaille: [], groupesImpossiblesTropPetits: [] } },
+    'sizes.json': { ...biblio['sizes.json'], versionDePossession: { facteurs: { grande: { enc: 2, price: 2 } }, sauf: [], armureParCran: { enc: 1, price: 2 }, impossiblesHorsDeTaille: [], groupesImpossiblesTropPetits: [] } },
   }, socle.composition);
 }
 

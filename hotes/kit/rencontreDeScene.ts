@@ -1,7 +1,6 @@
 /**
  * LA RENCONTRE EN SCÈNE (MyEdO/game#7945) : son terrain en plein écran sous la page, un camp de chaque côté, au pied ce qui se règle du
- * combat et le geste qui le lance ; ou, camps écartés, le terrain seul à arranger et le même geste ; ou toutes les rencontres, chacune ses deux camps face à
- * face. Chaînes HTML que dessinent `piecesDeScene.css` et `rencontreDeScene.css` ; le terrain et ses pions sont à l'hôte.
+ * combat et le geste qui le lance ; ou toutes les rencontres, chacune ses deux camps face à face. Chaînes HTML que dessinent `piecesDeScene.css` et `rencontreDeScene.css` ; le terrain et ses pions sont à l'hôte.
  */
 import type { DessinsDeLHote } from './elements';
 import { esc, moinsPlus } from './kit';
@@ -19,15 +18,13 @@ export interface CampEnScene {
 }
 /** Un réglage du combat ou ce qui s'en est mesuré : ses valeurs, ses gestes, ce qu'il en dit. */
 export interface ReglageDuCombat { nom: string; precision: string; modes?: readonly ValeurDeScene[]; gestes?: readonly GesteDeScene[] }
-type Appel = GesteDeScene & { precision?: string };
 interface Page { outils: readonly GesteDeScene[]; refus: string | null; dit: string | null }
 
 export type VueDeLaRencontre =
   | Page & { sorte: 'liste'; rencontres: readonly { nom: string; precision: string; attrs: string; camps: readonly [readonly string[], readonly string[]] }[]; vide: string; appel: GesteDeScene }
-  | Page & { sorte: 'placement'; nom: string; aide: string; fini: GesteDeScene; appel: Appel }
   | Page & {
-    sorte: 'ouverte'; nom: TitreDeScene; camps: readonly [CampEnScene, CampEnScene]; terrain: { nom: string; gestes: readonly GesteDeScene[] };
-    reglages: readonly ReglageDuCombat[]; appel: Appel;
+    sorte: 'ouverte'; nom: TitreDeScene; camps: readonly [CampEnScene, CampEnScene]; terrain: { nom: string; aide: string | null; gestes: readonly GesteDeScene[] };
+    reglages: readonly ReglageDuCombat[]; appel: GesteDeScene & { precision?: string };
   };
 
 /** Ce que montre le fond de la liste : le Reik au couchant. */
@@ -57,10 +54,9 @@ export function rencontreDeScene(v: VueDeLaRencontre, d: DessinsDeLHote): string
         `<button type="button" class="gs-face-a-face" ${attrs}><span>${troupeDeScene(allies, d)}${troupeDeScene(adversaires, d, { versLaGauche: true })}</span><b>${esc(nom)}</b><small>${esc(precision)}</small></button>`).join('')
         || `<p>${esc(v.vide)}</p>`}</div><footer>${appelDeScene(v.appel)}</footer>`,
     });
-    case 'placement': return pageDeScene({ classe: 'gs-placement', titre: v.nom, sous: `<p>${esc(v.aide)}</p>`, outils, refus, dit, corps: `<div class="gs-libre"></div><footer>${outilsDeScene([v.fini])}${appelDeScene(v.appel)}</footer>` });
     case 'ouverte': return pageDeScene({
       classe: 'gs-rencontre', titre: v.nom, outils, refus, dit,
-      corps: `${camp(v.camps[0], d)}<div class="gs-terrain"><div class="gs-libre"></div><div class="gs-du-terrain"><p>${esc(v.terrain.nom)}</p>${outilsDeScene(v.terrain.gestes)}</div></div>${camp(v.camps[1], d)}
+      corps: `${camp(v.camps[0], d)}<div class="gs-terrain"><div class="gs-libre"></div><div class="gs-du-terrain"><p>${esc(v.terrain.nom)}</p>${v.terrain.aide ? `<small>${esc(v.terrain.aide)}</small>` : ''}${outilsDeScene(v.terrain.gestes)}</div></div>${camp(v.camps[1], d)}
         <footer>${v.reglages.map(reglage).join('')}${appelDeScene(v.appel)}</footer>`,
     });
   }

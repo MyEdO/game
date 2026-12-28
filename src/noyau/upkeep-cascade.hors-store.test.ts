@@ -2,7 +2,7 @@ import { enJours, maladieAuxDes } from '../engine/maladie.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { contractDisease } from '../engine/disease';

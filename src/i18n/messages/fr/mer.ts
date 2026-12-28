@@ -46,9 +46,6 @@ export const mer = {
   // ── #1318 V8c₃ — ÉQUIPAGE DE NAVIRE (`noyau/shipCrew.ts`, `crew.*`, MDG 09/13/14/15) : chansons de
   // marin, résolution d'unité navale, Moral et solde hebdomadaire, désertion. ──
   'crew.shantyLabel': 'Chanson de marin — {label}',
-  'crew.shantyPorte': '« {shanty} » porte {min} minute(s) : {desc}',
-  'crew.shantyPorteSansTexte': '« {shanty} » porte {min} minute(s).',
-  'crew.shantyAPlat': 'La chanson tombe à plat — aucun effet (le quart est consommé).',
   'crew.moraleDelta': "Moral de l'équipage : {delta} ({before} → {after}).",
   'crew.moraleFacteur': '{facteur} : {delta} (Moral à {total})',
   // La PROSE citée est la `desc` de la bande de Moral (donnée) — seuls les guillemets sont de la locale.
@@ -58,7 +55,7 @@ export const mer = {
   'crew.santeDeLEquipage': "Santé de l'équipage",
   'crew.maladieEnIncubation': 'en incubation',
   'crew.maladieDeclaree': 'déclarée',
-  // ── #1318 V8c₃ — VOYAGE MARITIME (`noyau/seaVoyageFlow.ts`, `sv.*`, MDG 12-15). Mêmes règles que les
+  // ── #1318 V8c₃ — VOYAGE MARITIME (`noyau/voyageEnMer/`, `sv.*`, MDG 12-15). Mêmes règles que les
   // flux de voyage déjà migrés : titres d'étape en `step.*`, journal / verdicts / libellés d'action ici.
   // L'ASPECT du vent, le CÔTÉ de dérive et les Compétences lancées (Voile/Ramer/Résistance) se lisent à la
   // donnée par `refLabel`. ──

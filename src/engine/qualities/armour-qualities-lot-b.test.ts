@@ -1,6 +1,8 @@
 import { elanFixe } from '../elan.testkit';
 import { describe, it, expect } from 'vitest';
-import * as items from '../items';
+import * as armure from '../items/armure';
+import { recomputeLoadout } from '../items/armesDuPorteur';
+import { itemFromTrappingById } from '../items/gabarit';
 import { critiqueIgnore } from '../combat';
 import type { Combatant, HitLocation, ItemInstance } from '../types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../combattantDeTest.testkit';
@@ -28,9 +30,9 @@ const CAT = catalogueDeTest({
   ],
 });
 const CAT_5E = catalogueDeTest({ ...livreDe(CAT), coeur: '5e' });
-const wornArmourPoints = (pieces: readonly ItemInstance[]) => items.wornArmourPoints(pieces, undefined, CAT);
-const ignoredArmourAP = (c: Combatant, loc: Parameters<typeof items.ignoredArmourAP>[1], hit: Parameters<typeof items.ignoredArmourAP>[2]) =>
-  items.ignoredArmourAP(c, loc, hit, CAT);
+const wornArmourPoints = (pieces: readonly ItemInstance[]) => armure.wornArmourPoints(pieces, undefined, CAT);
+const ignoredArmourAP = (c: Combatant, loc: Parameters<typeof armure.ignoredArmourAP>[1], hit: Parameters<typeof armure.ignoredArmourAP>[2]) =>
+  armure.ignoredArmourAP(c, loc, hit, CAT);
 const impairIgnore = (c: Combatant, loc: HitLocation) => critiqueIgnore({ origine: 'coup-critique', relance: true }, 33, c, loc, CAT);
 
 let uidSeq = 0;
@@ -116,7 +118,7 @@ describe('Partielle — PA ignorés sur jet PAIR ou Coup Critique (LDB 63)', () 
 
 describe('Partielle au cœur 5e — PA ignorés sur un numéro de Localisation PAIR (CRB 087 l.48 ; CRB 036 l.19)', () => {
   const c = wearer([piece('Calotte de cuir', 1, ['tete'], ['partielle'])]);
-  const ignores = (roll: number, critical = false) => items.ignoredArmourAP(c, 'tete', { roll, critical, empaleuse: false }, CAT_5E);
+  const ignores = (roll: number, critical = false) => armure.ignoredArmourAP(c, 'tete', { roll, critical, empaleuse: false }, CAT_5E);
   it('jet 23, Localisation 32 paire → PA ignorés ; jet 32, Localisation 23 impaire → PA conservés', () => {
     expect([ignores(23), ignores(32)]).toEqual([1, 0]);
   });
@@ -153,9 +155,9 @@ describe('Impénétrable — Critiques impairs ignorés (LDB 63)', () => {
 
 describe('Gardée — l’Indice de l’instance passe à la Protection (RM 05 l.235-237)', () => {
   it.each([7, 8, 9])('l’armure portée à l’Indice %i donne Protection %i', (indice) => {
-    const plastron = items.itemFromTrappingById('plastron', idsDeTest)!;
+    const plastron = itemFromTrappingById('plastron', idsDeTest)!;
     const c = wearer([{ ...plastron, equipped: true, qualities: [...plastron.qualities, { id: 'gardee', value: indice }] }]);
-    items.recomputeLoadout(c);
+    recomputeLoadout(c);
     expect(wardSaves(c.traits ?? [])).toEqual([indice]);
   });
 });

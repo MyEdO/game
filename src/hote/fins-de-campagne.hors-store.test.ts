@@ -15,8 +15,9 @@ import { lancementDuProjet } from '../noyau/lancementDeScenario';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { lireSave, snapshotSave } from '../noyau/persistance/save';
 import { effectifDeLaCompagnie } from '../noyau/compagnies';
-import { gesteDeResoudreLeTour, rapportDeLaRencontre } from '../noyau/tourDeCampagne';
-import { runFlow } from '../noyau/combatEffects';
+import { gesteDeResoudreLeTour } from '../noyau/tourDeCampagne/sieges';
+import { rapportDeLaRencontre } from '../noyau/tourDeCampagne/rencontre';
+import { runFlow } from '../noyau/effets/effets';
 import { jeuBranche } from '../noyau/branchement';
 import { t } from '../i18n';
 import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
@@ -119,7 +120,7 @@ describe('rien ne se relit tant qu’une rencontre du tour attend son issue', ()
   it('un objectif de compagnie ne se paie pas dans la partie dérivée', () => {
     const { o, ligue, versLaRencontre } = mondeEnRencontre();
     const porteur = effectifDeLaCompagnie(o.partie.etat(), ligue)[0].id;
-    const prime: Effect = { type: 'setObjective', id: 'chasser', titre: 'Chasser', desc: 'Chasser', quand: LIGUE_ABSENTE_DE_A, montantAuSolde: { brass: 600 } };
+    const prime: Effect = { type: 'setObjective', id: 'chasser', titre: 'Chasser', desc: 'Chasser', when: LIGUE_ABSENTE_DE_A, montantAuSolde: { brass: 600 } };
     const { get, set } = jeuBranche()!;
     runFlow(get, set, { kind: 'effet', effet: prime }, 'Prime', { heroId: porteur });
     versLaRencontre();

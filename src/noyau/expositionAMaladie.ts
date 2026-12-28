@@ -16,7 +16,7 @@ import type { Get, Set } from './flowTypes';
 import { membresALaSceneDuGroupe, membresAuMemeLieu } from './lieuDeLaReserve';
 import { actorIn, betesALEntretien } from './monde/combatants';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
-import { WORLD_STEP_OWNER } from './pendings';
+import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { porteursABord, porteursDesBetes, type PorteurABord } from './shipCrew';
 import type { Combatant } from '../engine/types';
 import type { Jeu } from './etat';

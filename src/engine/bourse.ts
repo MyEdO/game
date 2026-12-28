@@ -1,16 +1,11 @@
 /** LDB 64 l.11 */
 import type { FabriqueDId } from './fabriqueDId';
 import type { Combatant, ItemInstance, MentionDuPorteur } from './types';
-import {
-  contexteDeNaissanceDObjet,
-  inventaireDesDotations,
-  itemFromTrappingById,
-  objetDuTrapping,
-  objetsDuTrapping,
-  type ContexteDeNaissanceDObjet,
-  type resoudreLesDotations,
-  type TrappingResolver,
-} from './items';
+import { contexteDeNaissanceDObjet, type ContexteDeNaissanceDObjet } from './items/naissance';
+import { inventaireDesDotations } from './items/armesDuPorteur';
+import { itemFromTrappingById, objetDuTrapping, objetsDuTrapping } from './items/gabarit';
+import { type resoudreLesDotations } from './items/dotations';
+import { type TrappingResolver } from '../data/schemas/trappings.types';
 import { objetsAuMonde } from './capabilities';
 import { add, fromBrass, toBrass, type Money } from './money';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';

@@ -9,7 +9,7 @@
  */
 import { isConsumable } from '../engine/consumables';
 import { parcheminsDe } from '../engine/lecture';
-import type { TrappingResolver } from '../engine/items';
+import type { TrappingResolver } from '../data/schemas/trappings.types';
 import type { Combatant, DispositionConsole, EntreeBarre, RangRapide } from '../engine/types';
 
 /** Les rangs des emplacements rapides, dans leur ordre (variante B de #3935, 2026-11-15). */

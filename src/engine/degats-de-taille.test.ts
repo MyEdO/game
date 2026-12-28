@@ -6,13 +6,12 @@ import { describe, it, expect } from 'vitest';
 import {
   finishMelee,
   rederivePassiveAttack,
-  resolveBackstabAttack,
   resolveMeleePassive,
   toucheDuTestDeDefense,
   type AttackOptions,
   type RollBreakdown,
 } from './combat';
-import { makeRNG, d100 } from './dice';
+import { makeRNG } from './dice';
 import { drFixe, verdictFixe } from './tests.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { sousLesTaillesDuCoup } from './tailles.testkit';
@@ -57,10 +56,8 @@ describe('5e : le Bonus de Force de la Taille (CRB 115 l.218-226)', () => {
     expect(parTaille((t) => riposte(t).damage)).toEqual([0, 0, 0, 0, 0]);
   });
 
-  it('ni au coup dans le dos d’un fuyard, que sa re-dérivation garde gratuit', () => {
-    const dos = resolveBackstabAttack(frappeur('monstrueuse'), cible(), d100(makeRNG(3)), CRB);
-    expect(dos.dmgProxy).toEqual({ gratuite: true });
-    const rejoue = (t: SizeCategory) => rederivePassiveAttack(frappeur(t), cible(), LAME, jet(), 'melee', tirage(CRB), 'corps', false, undefined, dos.dmgProxy).damage;
+  it('ni au coup gratuit re-dérivé, coup dans le dos d’un fuyard compris', () => {
+    const rejoue = (t: SizeCategory) => rederivePassiveAttack(frappeur(t), cible(), LAME, jet(), 'melee', tirage(CRB), 'corps', false, undefined, { gratuite: true }).damage;
     expect(parTaille(rejoue)).toEqual([0, 0, 0, 0, 0]);
   });
 

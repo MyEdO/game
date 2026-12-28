@@ -404,7 +404,7 @@ describe('#1262 V2 L6d — la sonde du murage de l’ENJEU des étapes MONO est 
  * UN CHOIX N'EST JAMAIS DE GROUPE — MURÉ AU TYPE (#1262 V4 M2). `groupOwner` fait rendre l'owner `'*'`
  * par l'arbitre ; le choix, lui, se pose au niveau de l'ÉTAPE (`setCascadeChoice`) et n'a pas de
  * porteur — n'importe quel siège trancherait la voie d'autrui. Mesuré : l'unique producteur d'étape
- * à `options` est `rollSeam.choiceStep`, et les deux poseurs de `groupOwner` (`bandStep`, `hostStep`)
+ * à `options` est `rollSeam.choiceStep`, et les deux poseurs de `groupOwner` (`bandStep`, `incantationStep`)
  * n'exposent aucun champ `options`. La déclaration est fermée par `groupOwner?: never`.
  *
  * CE QUE LE `never` AJOUTE, mesuré ici : sur un LITTÉRAL frais, la propriété excédentaire suffisait
@@ -531,7 +531,7 @@ describe('#1318 V8a₀ — le murage du CHAMP PILOTE (`CascadeStep.label`) est T
  * LES PORTES DU SEAM N'ACCEPTENT AUCUN LITTÉRAL (#1318 V8a₀) — LE contrat du lot, et celui qui
  * manquait : marquer `CascadeStep.label` ne mordait QUE sur la déclaration directe d'une étape. La voie
  * CANONIQUE passe par les constructeurs de `rollSeam` (`monoStep`/`tableStep`/`choiceStep`/
- * `quantityStep`/`displayStep`/`bandStep`/`hostStep`), dont le cast interne `as BuiltCascadeStep`
+ * `quantityStep`/`displayStep`/`bandStep`/`incantationStep`), dont le cast interne `as BuiltCascadeStep`
  * BLANCHISSAIT le champ : mesuré, ~45 sites de production posaient un libellé écrit à la main et `tsc`
  * restait vert. Le `label` de leurs SPECS est donc marqué à son tour — la marque est exigée AU
  * PARAMÈTRE, en amont du cast.

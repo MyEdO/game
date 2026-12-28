@@ -1,7 +1,7 @@
 /**
  * PISTER UNE BANDE AU TOUR DE CAMPAGNE (`ReglageDuTour.pistage`, MyEdO/game#7875) : l'ordre qui suit une proie là où son propre ordre la
  * mène. Qui se suit, le meilleur pisteur, et son Test, à l'écran de son joueur ou à l'insu de tous pour l'IA, opposé à la Discrétion
- * d'une proie avertie. La marche est au tour (`noyau/tourDeCampagne.ts`). DSLF 118 l.66
+ * d'une proie avertie. La marche est au tour (`noyau/tourDeCampagne/`). DSLF 118 l.66
  */
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';

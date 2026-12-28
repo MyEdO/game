@@ -5,7 +5,7 @@ import { listeSansCle } from './liste-sans-cle';
 import { nommerChamps, nommerNoeud } from './meta';
 import { idDe } from './ref';
 import { structureDuDomaine } from './interne/domaine';
-import { enumNomme } from './valeurs';
+import { enumNomme } from './valeurs/enums';
 
 /** Le seul def qui compose cette disposition : l'entité de Scène. */
 const DE_LA_BARRE = { raison: 'emplacements rapides du combat, que seule l’entité de scène garde d’un combat à l’autre', ticket: 7796 } as const;

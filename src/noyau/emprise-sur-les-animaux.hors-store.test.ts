@@ -11,13 +11,15 @@ import { toucheParLIncantation } from '../engine/magic';
 import { detourneDe, markAttacked } from '../engine/engagement';
 import { elanDe, poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { actionGate, offresDeLActif } from './actionRegistry';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100, jeterLeD100 } from './battleRng.testkit';
-import { advanceTurn, runEnemyAI } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { buildAiInput } from './combat/vueIA';
 import { castTargetBlock } from './combat/incantation';
 import { cleaveTargets } from './combat/attaque';
@@ -36,6 +38,8 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { ciblesDeLaMonture } from './mount';
 import { cibleImposee } from './refusDuTour';
 import { deDeCombat, franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -94,7 +98,7 @@ describe('Emprise sur les animaux en combat', () => {
     deDeCombat(50);
     runEnemyAI(banc.getState, banc.setState, E.id);
     banc.jusquA((s) => combatAdvanceBlocked(s) || !tientLeTour(s.battle, E.id));
-    const vises = [banc.getState().pendingDefense?.defenderId, ...(vif(E).attackedThisRound ?? [])].flatMap((id) => (id ? [id] : []));
+    const vises = [defenseEnCours(banc.getState())?.defenderId, ...(vif(E).attackedThisRound ?? [])].flatMap((id) => (id ? [id] : []));
     banc.abandonner();
     return [...new Set(vises)];
   }
@@ -204,9 +208,9 @@ describe('Emprise sur les animaux en combat', () => {
       auTourDe(bete);
       const clic = (c: Combatant) => appliquerLIntentionDUnSiege(banc.getState, 1, 'cliquerLaCase', [vif(c).pos!, c.id, { confirm: true }]);
       expect(clic(H)).toBe('appliquee');
-      expect(banc.getState().pendingAttack).toBeNull();
+      expect(attaqueEnCours(banc.getState())).toBeNull();
       clic(A);
-      expect(banc.getState().pendingAttack).toMatchObject({ attackerId: bete.id, targetId: A.id });
+      expect(attaqueEnCours(banc.getState())).toMatchObject({ attackerId: bete.id, targetId: A.id });
     });
 
     it('joueur : la charge et la frappe portent le motif, le tir et la mêlée la même cause', () => {
@@ -218,7 +222,7 @@ describe('Emprise sur les animaux en combat', () => {
       vif(bete).pos = { x: 14, y: 10 };
       auTourDe(bete);
       banc.getState().cliquerLeCombattant(H.id, { confirm: true, intentionId: 'charge' });
-      expect([motif(), banc.getState().pendingAttack, vif(bete).pos]).toEqual(['detourneDeLaCible', null, { x: 14, y: 10 }]);
+      expect([motif(), attaqueEnCours(banc.getState()), vif(bete).pos]).toEqual(['detourneDeLaCible', null, { x: 14, y: 10 }]);
     });
 
     it('le jet d’attaque, l’attaque gratuite, la manœuvre, la zone, le balayage et la monture l’écartent tous', () => {

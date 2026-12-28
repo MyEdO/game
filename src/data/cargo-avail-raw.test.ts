@@ -20,7 +20,7 @@ import { tableTotale } from '../lib/tableTotale';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { saisonSchema } from './schemas/grammaire/valeurs';
+import { saisonSchema } from './schemas/grammaire/valeurs/meteo';
 
 /** Une cellule du tableau, telle que le livre l'imprime : `01-05` → `[1, 5]`. */
 type CelluleAvail = [number, number];

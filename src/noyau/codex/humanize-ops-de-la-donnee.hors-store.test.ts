@@ -1,13 +1,15 @@
 // LDB 40 l.58
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
-import { humanizeCastBonus, humanizeCondition, humanizeFlowSentence, humanizeOp } from './humanize';
+import { humanizeCastBonus, humanizeFlowSentence } from './mots/flux';
+import { humanizeCondition } from './mots/conditions';
+import { humanizeOp } from './humanize';
 import { t } from '../../i18n';
-import type { GameOp } from '../../engine/ops';
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { miscastTableId, miscastTableRows, type MiscastSeverity } from '../../engine/miscast';
 import { tirerAuDe } from '../../engine/miscast.testkit';
 import { collectionDuCatalogue, regle } from '../../data/schemas/catalogue/catalogue';
-import { file as fichierDesMaladies } from '../../data/schemas/defs/maladies';
+import { file as fichierDesMaladies } from '../../data/schemas/defs/sante/maladies';
 import { CHAR_KEYS } from '../../engine/types';
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
 import { libelleEffet, type Flow } from '../../data/schemas/defs-scenes/effets';
@@ -102,12 +104,12 @@ const KEBAB_IDS: string[] = ENTREES.map((x): string => x.id).concat(CHAR_KEYS)
 
 const firstKebab = (s: string): string | undefined => KEBAB_IDS.find((id) => s.includes(id));
 
-/** Conditions (nœuds `si`, gate/difficultyBy des `test`) d'un Flow. */
+/** Conditions (nœuds `si`, `when`/`difficultyBy` des `test`) d'un Flow. */
 function collectConditions(flow: Flow): Condition[] {
   const out: Condition[] = [];
   walkFlow(flow, (n) => {
     if (n.kind === 'si') out.push(n.condition);
-    if (n.kind === 'test') { if (n.test.gate) out.push(n.test.gate); for (const d of n.test.difficultyBy ?? []) out.push(d.cond); }
+    if (n.kind === 'test') { if (n.test.when) out.push(n.test.when); for (const d of n.test.difficultyBy ?? []) out.push(d.when); }
   });
   return out;
 }

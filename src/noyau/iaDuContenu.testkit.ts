@@ -11,7 +11,11 @@ import { COND, poserLEtat, retirerLEtat, syncDerivedConditions } from '../engine
 import { engage } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { effetDIvresseDeTest } from '../engine/ivresseDeTest.testkit';
-import { hydratePoste, itemFromTrappingById, lacherLaTenue, recomputeLoadout, sertLeMetier, unloadWeapon } from '../engine/items';
+import { hydratePoste } from '../engine/items/postes';
+import { itemFromTrappingById, sertLeMetier } from '../engine/items/gabarit';
+import { lacherLaTenue } from '../engine/items/lacher';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { unloadWeapon } from '../engine/items/munitions';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { runCombatFlow } from './combat/triggeredTest';
 import { spellOps, type Condition } from '../engine/flowCore';
@@ -42,7 +46,7 @@ import { battleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
 import { donnerUnTourNeuf, ouvrirLeCombat, poser } from './combatDeTest.testkit';
 import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { buildAiInput } from './combat/vueIA';
 import { availableAttacks } from './combatManeuvers';
 import { consumeAiRanking, decisionNotee, setAiTrace, type EnemyAction } from './monde/ai';
@@ -60,7 +64,7 @@ import type { BattleState } from './etat';
 import { isVehicle } from '../engine/coque';
 import { structureCombatant } from '../engine/structures';
 import { vehicleCombatant } from '../engine/vehicle';
-import { VOIE_D_EAU } from './seaVoyageFlow';
+import { VOIE_D_EAU } from './voyageEnMer/coque';
 import { STOCK, type Famille } from './iaDuContenu.stock.testkit';
 import { offresNotees } from './gestesDeLIA';
 import { mountUp } from './mount';
@@ -137,7 +141,7 @@ function situationsSous(cat: Catalogue) {
   };
   /** `c` en lanceur vêtu de cuir, qui focalise un Sort de Nécromancie. */
   const lanceur = (c: Combatant, acquises = aguerris): Combatant => {
-    const sort = garanti(sortsDuCombat(cat).find((s) => s.domainId?.id === 'necromancie'), 'necromancie', 'sort de Domaine');
+    const sort = garanti(sortsDuCombat(cat).find((s) => s.domain?.id === 'necromancie'), 'necromancie', 'sort de Domaine');
     c.items = [...c.items!, { ...garanti(itemFromTrappingById('veste-de-cuir', idsDeTest, undefined, undefined, cat), 'veste-de-cuir', 'armure'), equipped: true }];
     c.skills = acquises;
     c.spells = [sort.id];
@@ -209,7 +213,7 @@ function situationsSous(cat: Catalogue) {
     adversaireNocturne: (e) => auContact(porteur(e), adversaire(1, 4, 5, { traits: [{ id: 'vision-nocturne' }] }), allie(3, 6)),
     adversaireFrenetique: (e) => auContact(porteur(e), adversaire(1, 4, 5, { traits: [{ id: 'frenesie' }] }), allie(1, 7)),
     adversaireTombe: (e) => auContact(porteur(e), blesse(adversaire(1, 4, 5, { criticalWounds: 2 }), 0, COND.aTerre), allie(1, 7)),
-    allieMutile: (e) => [porteur(e), allie(3, 6, { career: 'mendiant', careerLevel: 1, criticalWounds: 1, traumas: [{ id: 'jambe', crb: true, kind: 'dechirure', location: 'jambeG', severity: 'mineur', label: 'Déchirure' }] as unknown as Combatant['traumas'] }), adversaire(1, 8, 5)],
+    allieMutile: (e) => [porteur(e), allie(3, 6, { career: 'mendiant', careerLevel: 1, criticalWounds: 1, traumas: [{ id: 'jambe', crb: true, kind: 'dechirure', localisation: 'jambeG', gravite: 'mineur', label: 'Déchirure' }] as unknown as Combatant['traumas'] }), adversaire(1, 8, 5)],
     allieEstropie: (e) => [porteur(e), allie(3, 6, { traumas: avecSequelles(undefined, [traumaAuxDes('fracture-torse-majeure', { be: 3 }, 'corps', cat)]) }), adversaire(1, 8, 5)],
     alliePhobique: (e) => [porteur(e), ...auContact(allie(4, 5, { psychTraits: [{ type: PSY.phobie, indice: 2, cible: ciblePsy.individu('adversaire-1') }] }), adversaire(1, 5, 5))],
     demonInvisible: (e) => auContact(porteur(e), adversaire(1, 4, 5, { ...cache('invisible'), groups: ['demon'], traits: [{ id: 'demoniaque', value: 8 }] }), adversaire(2, 9, 8), allie(1, 7)),
@@ -228,7 +232,7 @@ function situationsSous(cat: Catalogue) {
 
 /** L'objet posé où se frappe `sort`, et comment (`TrappingData.lecture`). DPG 34 l.441-443 */
 function supportDeFrappe(sort: SpellData, cat: Catalogue) {
-  return collectionDuCatalogue('trappings', cat).flatMap(({ id, lecture }) => (lecture && 'famille' in lecture && lecture.famille === sort.family ? [{ id, lecture }] : []))[0];
+  return collectionDuCatalogue('trappings', cat).flatMap(({ id, lecture }) => (lecture && 'famille' in lecture && lecture.famille === sort.famille ? [{ id, lecture }] : []))[0];
 }
 
 /** Le Groupe que porte un membre du Groupe `id`, le premier qu'inclut un Groupe composite (`GroupData.inclut`). */
@@ -560,7 +564,7 @@ export function manoeuvresNonServies(banc: Banc, manoeuvres: readonly EntreeDuDa
     return chercher(m.id, `maneuvers/${m.id}`, GRAINES.flatMap((graine) => poses.flatMap(({ situation }) => elans.map((elan) => () => {
       const [moi, ...autres] = situation({ ...SANS_EXIGENCE, skills: exigees.map((k) => ({ ...k, characteristic: 'capacite-de-combat', advances: 40 })) });
       moi.traits = [...(trait ? [{ id: trait.id, value: 40, ...(m.ecartDeTailleMin ? { arg: 'enorme' } : {}) }] : []), ...(m.ciblage === 'surLeTrajet' ? [{ id: 'vol', value: 40 }] : []), ...portesParLaCondition(m.ouverte, 'trait').map((id) => ({ id }))];
-      if (symptome) moi.diseases = [{ ...garanti(contractDisease(garanti(collectionDuCatalogue('maladies', cat).find((x) => x.symptoms?.some((y) => y.symptomId === symptome.id)), symptome.id, 'maladie').id, undefined, cat), symptome.id, 'maladie'), phase: 'active' }];
+      if (symptome) moi.diseases = [{ ...garanti(contractDisease(garanti(collectionDuCatalogue('maladies', cat).find((x) => x.symptoms?.some((y) => y.symptom === symptome.id)), symptome.id, 'maladie').id, undefined, cat), symptome.id, 'maladie'), phase: 'active' }];
       syncDerivedConditions(moi, cat);
       if (m.ecartDeTailleMin) moi.size = 'enorme';
       moi.fortune = 2;
@@ -906,7 +910,7 @@ export function gestesOffertsNonServis(banc: Banc, sources: readonly SourceDeGes
       const elan = elanDe(enJeu(banc, PORTEUR));
       deDeCombat(100);
       if (offreUnGeste(objet.consumable)) banc.actions.utiliserLObjet(objet.id);
-      else for (const e of objet.effects ?? []) if (e.condition) runCombatFlow({ get: banc.getState, set: banc.setState, target: enJeu(banc, PORTEUR), caster: enJeu(banc, PORTEUR), label: objet.id }, { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: e.condition } }] } });
+      else for (const e of objet.effects ?? []) if (e.etat) runCombatFlow({ get: banc.getState, set: banc.setState, target: enJeu(banc, PORTEUR), caster: enJeu(banc, PORTEUR), label: objet.id }, { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: e.etat } }] } });
       draineCascade(banc.getState);
       poserLElan(enJeu(banc, PORTEUR), elan);
       donnerUnTourNeuf(banc, PORTEUR);

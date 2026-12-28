@@ -8,7 +8,7 @@ import { listeCle, ouvrirPortees } from './collection-cle';
 import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps, nommerNoeud } from './meta';
 import { ref, type PorteeLocale } from './ref';
-import { enumNomme } from './valeurs';
+import { enumNomme } from './valeurs/enums';
 
 const DU_GOUVERNEMENT = { raison: 'une forme du gouvernement d’un lieu, que seule la carte compose', ticket: 7769 } as const;
 

@@ -12,7 +12,7 @@ import { cleDeDose, consommableDe, doseDejaPrise, prendreLaDose } from './consum
 import { desDuTest } from './dice.testkit';
 import { avecLArgument, type Flow } from './flowCore';
 import { inventaireTire } from './inventaire.testkit';
-import { prixListeDeLObjet } from './items';
+import { prixListeDeLObjet } from './items/inventaire';
 import { sujetDeLObjet } from './remedesDuCommerce';
 import { emplacementsDeDotation, resolveTrappingChoices, valeursDeLEmplacement } from './trappingChoices';
 
@@ -39,15 +39,15 @@ const remede: Objet = {
 const livre = (coeur: '4e' | '5e'): Catalogue => catalogueDeTest({
   coeur,
   'books.json': [
-    { id: 'livre-coeur-4e-de-test', type: 'books', label: 'Cœur 4e de test', abbr: 'C4T', language: 'VF', folder: null, coeur: '4e' },
-    { id: 'livre-coeur-5e-de-test', type: 'books', label: 'Cœur 5e de test', abbr: 'C5T', language: 'VO', folder: null, coeur: '5e' },
+    { id: 'livre-coeur-4e-de-test', type: 'books', label: 'Cœur 4e de test', abbr: 'C4T', langue: 'VF', folder: null, coeur: '4e' },
+    { id: 'livre-coeur-5e-de-test', type: 'books', label: 'Cœur 5e de test', abbr: 'C5T', langue: 'VO', folder: null, coeur: '5e' },
   ],
   'skills.json': [{ id: 'resistance', type: 'skills', label: 'Résistance', characteristic: 'endurance', acces: 'base', specs: [], source: CRB }],
   'regles.json': [{
     id: 'remedes-du-commerce', type: 'regles', label: 'Remèdes de test', desc: 'Remèdes de fixture.', source: CRB,
     groupesDeSymptomes: [
-      { id: LEGER, prix: { gold: 0, silver: 2, brass: 0 }, difficulte: 'accessible' },
-      { id: LOURD, prix: { gold: 0, silver: 3, brass: 0 }, difficulte: 'complexe' },
+      { id: LEGER, price: { gold: 0, silver: 2, brass: 0 }, difficulty: 'accessible' },
+      { id: LOURD, price: { gold: 0, silver: 3, brass: 0 }, difficulty: 'complexe' },
     ],
   }],
   'symptoms.json': [
@@ -58,8 +58,8 @@ const livre = (coeur: '4e' | '5e'): Catalogue => catalogueDeTest({
   'trappings.json': [remede],
   'careers.json': [{ id: HERBORISTE, type: 'careers', label: 'Herboriste de test', class: { id: idDeFixtureSousCatalogue('classe', 'classe-de-test', undefined, vide) }, source: CRB }],
   'careerLevels.json': [{
-    id: 'herboriste-de-test-1', type: 'careerLevels', label: 'Cueilleur de test', career: { id: HERBORISTE }, level: 1,
-    skills: [], talents: [], characteristics: [], status: { tier: 'bronze', standing: 2 }, source: CRB,
+    id: 'herboriste-de-test-1', type: 'careerLevels', label: 'Cueilleur de test', carriere: { id: HERBORISTE }, niveau: 1,
+    skills: [], talents: [], characteristics: [], statut: { tier: 'bronze', standing: 2 }, source: CRB,
     trappings: [{ id: REMEDE, choix: true }, { id: REMEDE, choix: true }],
   }],
 });
@@ -75,7 +75,7 @@ const opsDeLaReussite = (flow: Flow | undefined) => {
 describe('avecLArgument : l’argument d’une instance dans ses gabarits', () => {
   it('pose le symptôme de l’argument et la Difficulté résolue ; sans argument, l’op au gabarit s’omet', () => {
     const flow = entreeDe('trappings', REMEDE, cat5e)!.consumable!;
-    const pose = avecLArgument(flow, { arg: FIEVRE, difficulte: 'complexe' });
+    const pose = avecLArgument(flow, { arg: FIEVRE, difficulty: 'complexe' });
     expect(testDe(pose)?.test).toMatchObject({ skill: { id: 'resistance' }, difficulty: 'complexe' });
     expect(opsDeLaReussite(pose)).toEqual([{ op: 'suppressSymptom', symptom: { id: FIEVRE } }]);
     expect(opsDeLaReussite(avecLArgument(flow, {}))).toEqual([]);

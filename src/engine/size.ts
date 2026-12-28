@@ -7,7 +7,7 @@
  * Données règles (cranCRB, shipboardEnc, blessures, vehicleEnc, degatsDeTaille) : document `sizes.json` du catalogue.
  */
 import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import type * as sizesDef from '../data/schemas/defs/sizes';
+import type * as sizesDef from '../data/schemas/defs/creatures/sizes';
 import { datasetDe } from '../data/schemas/datasets';
 import { garanti } from '../lib/garanti';
 import type { QualityId } from './qualities/ids';
@@ -48,7 +48,7 @@ export const sizeShipboardEnc = (cat: Catalogue): Record<SizeCategory, number> =
 export const sizeVehicleEnc = (cat: Catalogue): Record<SizeCategory, number> => taillesDe(cat).vehicleEnc;
 
 /** PX que chaque Taille ajoute à la valeur d'un combattant, au catalogue `cat`. MyEdO/game#6609 */
-export const sizeValeur = (cat: Catalogue): Partial<Record<SizeCategory, number>> => taillesDe(cat).valeur;
+export const sizeValeur = (cat: Catalogue): Partial<Record<SizeCategory, number>> => taillesDe(cat).value;
 
 /** Libellés des 7 catégories — graphies de la table du LDB 85 l.348-354. */
 export const SIZE_LABEL: Record<SizeCategory, string> = {
@@ -86,7 +86,7 @@ export const sizeGap = (a: SizeCategory | undefined, b: SizeCategory | undefined
 
 /** Ce qu'une armure gagne à chaque cran de Taille sous chaque cœur : rien au `4e`, où elle suit la version des possessions
  *  (ADE II 02 l.751), le barème par cran au `5e`. CRB 087 l.56 */
-const ARMURE_PAR_CRAN: Record<Coeur, (cat: Catalogue) => { enc: number; prix: number } | undefined> = {
+const ARMURE_PAR_CRAN: Record<Coeur, (cat: Catalogue) => { enc: number; price: number } | undefined> = {
   '4e': () => undefined,
   '5e': (cat) => taillesDe(cat).versionDePossession?.armureParCran,
 };
@@ -121,10 +121,10 @@ function versionALaTaille(taille: SizeCategory, armure: boolean, cat: Catalogue)
   const parCran = armure ? ARMURE_PAR_CRAN[coeurDeLaPartie(cat)](cat) : undefined;
   if (parCran) {
     const n = cranDeTaille(taille, cat) - cranDeTaille('moyenne', cat);
-    return n ? { enc: (enc) => Math.max(0, enc + n * parCran.enc), prix: parCran.prix ** n } : undefined;
+    return n ? { enc: (enc) => Math.max(0, enc + n * parCran.enc), prix: parCran.price ** n } : undefined;
   }
   const f = taillesDe(cat).versionDePossession?.facteurs[taille];
-  return f && { enc: (enc) => enc * f.enc, prix: f.prix };
+  return f && { enc: (enc) => enc * f.enc, prix: f.price };
 }
 
 /** La Taille pour laquelle naît, chez un porteur de Taille `porteur`, un objet de l'entrée `entree` : celle de son entrée

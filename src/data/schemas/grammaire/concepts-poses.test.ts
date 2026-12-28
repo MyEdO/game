@@ -12,7 +12,9 @@ import { marquerConcept, marquerConceptDeClasse } from './interne/concepts';
 import { descendre } from './descente';
 import { ref, refOuSpec, pick } from './ref';
 import { nommerNoeud } from './meta';
-import { descRefSchemaDe, diceSpecSchema, moneySchema } from './valeurs';
+import { descRefSchemaDe } from './valeurs/prose';
+import { diceSpecSchema } from './valeurs/des';
+import { moneySchema } from './valeurs/monnaie';
 
 const RACINES = [...Object.values(SCHEMA_DEFS), ...Object.values(SCHEMA_DEFS_SCENES)].map((d) => d.schema);
 

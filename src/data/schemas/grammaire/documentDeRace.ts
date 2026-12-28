@@ -9,7 +9,9 @@ import { z } from 'zod';
 import { metaDesChamps, nommerChamps } from './meta';
 import { listeCle } from './collection-cle';
 import { refuserSansProvenance } from './document';
-import { maisonSchema, plageEntiereSchema, sourceRefSchema, tirageSchema } from './valeurs';
+import { maisonSchema, sourceRefSchema } from './valeurs/source';
+import { plageEntiereSchema } from './valeurs/plages';
+import { tirageSchema } from './valeurs/des';
 import { structureDuDomaine } from './interne/domaine';
 import { marquerProduit } from './interne/produits';
 import { avancement } from './avancement';
@@ -113,7 +115,7 @@ export const adaptationDeCarriereSchema = structureDuDomaine(nommerChamps(z.stri
   gatedByRule: ref('regleOptionnelle').optional(),
   source: sourceRefSchema,
   maison: maisonSchema.optional(),
-  especes: refs('species', { min: 1 }),
+  species: refs('species', { min: 1 }),
   lignes: z.array(structureDuDomaine(nommerChamps(z.strictObject({
     niveaux: refs('careerLevel', { min: 1 }),
     label: z.string().min(1).optional(),
@@ -130,6 +132,6 @@ export const adaptationDeCarriereSchema = structureDuDomaine(nommerChamps(z.stri
   }), DES_ADAPTATIONS)).min(1),
 }), {
   gatedByRule: { label: 'règle optionnelle requise' }, source: { label: 'source' }, maison: { label: 'maison' },
-  especes: { label: 'origines' }, lignes: { label: 'adaptations' },
+  species: { label: 'origines' }, lignes: { label: 'adaptations' },
 }), DES_ADAPTATIONS);
 export type AdaptationDeCarriere = z.output<typeof adaptationDeCarriereSchema>;

@@ -6,7 +6,18 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { clore, depecer, outiller, piecesDe, pratiquer, tirerSansEffet, type Composee, ouvrageDe, approcherLesOuvrages } from './interlude.testkit';
+import {
+  clore,
+  depecer,
+  outiller,
+  piecesDe,
+  pratiquer,
+  tirerSansEffet,
+  type Composee,
+  ouvrageDe,
+  approcherLesOuvrages,
+  activiteOuverte,
+} from './interlude.testkit';
 import { faitsDe } from '../engine/faits';
 import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade, type ChoisitCle, type PoseDe } from './cascade.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
@@ -17,8 +28,8 @@ import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import { setDesFixes } from '../engine/fixedDie';
 import type { Combatant } from '../engine/types';
-import { totalEncumbrance } from '../engine/items';
-import { NOUVEAU_CHANTIER } from './verdictsDInterlude';
+import { totalEncumbrance } from '../engine/items/charge';
+import { NOUVEAU_CHANTIER } from './verdictsDInterlude/ouvrages';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 
 const EPEE = 'arme-simple';
@@ -116,7 +127,7 @@ describe('composer l’artefact (ADE II 04 l.25-36, l.92-94)', () => {
     expect([avant - toBrass(bourseOf(heros(banc, 'A'))), ouvrageDe(heros(banc, 'A'))!.cible]).toEqual([60, 15]);
     expect(reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'associe', 'A').valeurs).toEqual([]);
     pratiquer(banc.getState, 'A', ARTISANAT);
-    expect([banc.getState().pendingCascade, banc.getState().pendingActivity?.heroId]).toEqual([null, 'A']);
+    expect([banc.getState().pendingCascade?.participants.length, activiteOuverte(banc.getState())?.heroId]).toEqual([1, 'A']);
   });
 });
 
@@ -204,7 +215,7 @@ describe('mener l’ouvrage à 20 DR (ADE II 04 l.94-104)', () => {
 
 describe('ce que sa donnée ajoute à une séance qui n’achève pas (DPG 33 l.49)', () => {
   const livre = livreDe(catalogueDuBanc());
-  const catalogue = catalogueDeTest({ ...livre, 'activities.json': livre['activities.json']!.map((a) => (a.id === ARTISANAT ? { ...a, outcomes: [{ on: 'reussite', consequence: {
+  const catalogue = catalogueDeTest({ ...livre, 'activities.json': livre['activities.json']!.map((a) => (a.id === ARTISANAT ? { ...a, issues: [{ on: 'reussite', consequence: {
     kind: 'choix', invite: 'Tout donner ?', options: [
       { id: 'oui', label: 'Oui', flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } } }, { id: 'non', label: 'Non' },
     ],

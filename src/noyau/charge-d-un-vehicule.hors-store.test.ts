@@ -21,7 +21,7 @@ poserLesEngins();
 poserLeDataset('vehicles', (l) => {
   const { vues: _vues, sommetDesVues: _sommet, ...charrette } = l.find((v) => v.id === 'charrette')!;
   const qui = (id: string, chargement: number) => ({ ...charrette, id, label: 'Char', chargement,
-    stations: [{ station: { id: 'conduite' as const }, nombre: 1 }, { station: { id: 'attelage' as const } }, { station: { id: 'plate-forme' as const } }, { station: { id: 'passager' as const }, nombre: 1 }] });
+    stations: [{ station: { id: 'conduite' as const }, count: 1 }, { station: { id: 'attelage' as const } }, { station: { id: 'plate-forme' as const } }, { station: { id: 'passager' as const }, count: 1 }] });
   return [...l, qui('plateau-de-test', 1), qui('char-leger-de-test', 16), qui('char-moyen-de-test', 24), qui('fourgon-de-test', 60)];
 });
 afterEach(() => { vi.restoreAllMocks(); });

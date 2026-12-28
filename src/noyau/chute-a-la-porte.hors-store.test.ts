@@ -4,26 +4,19 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { tableTotale } from '../lib/tableTotale';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import {
-  applyLeafOps,
-  applyEffectsLoot,
-  ouvrirChute,
-  runFlow,
-  checkTriggers,
-  confierLaSuite,
-  jouerFlowEntier,
-  pushCombatStep,
-  revealPurpose,
-  MAIN_RENDUE,
-  porterOpsCtx,
-  ctxRepris,
-} from './combatEffects';
+import { applyLeafOps, ouvrirChute, porterOpsCtx, ctxRepris } from './effets/ops';
+import { applyEffectsLoot, runFlow } from './effets/effets';
+import { checkTriggers } from './effets/declencheurs';
+import { confierLaSuite } from './effets/suites';
+import { jouerFlowEntier, MAIN_RENDUE } from './effets/marche';
+import { pushCombatStep, revealPurpose } from './effets/journal';
 import { runPureFlowLines } from './combat/flowEval';
 import { openSequence } from './rollSeam';
 import { buildAuthorPerilSteps } from './authorPerils';
-import { SEA_PERIL_INTERRUPT } from './seaVoyageFlow';
+import { SEA_PERIL_INTERRUPT } from './voyageEnMer/etat';
 import type { MapRoute } from './worldMap';
-import type { PendingCascade, Suite } from './pendings';
+import type { PendingCascade } from './pendings/cascade';
+import type { Suite } from './pendings/cloture';
 import { emptyScene, type Dialogue } from './monde/scene';
 import { effetDArgentDuGroupe } from './monde/flow';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
@@ -32,13 +25,15 @@ import { ouvrirDialogue } from './dialogue';
 import { runCombatFlow, bandeTriggeredTest } from './combat/triggeredTest';
 import { seedBattleRng } from './battleRng';
 import { avanceEtapeCascade, draineCascade, draineEtapes } from './cascade.testkit';
-import { stepInteraction, suspendActiveCascade, runCascadeImmediate, pushStep, startCascade, resolveRemainingCascade } from './cascade';
+import { suspendActiveCascade, runCascadeImmediate, pushStep, startCascade, resolveRemainingCascade } from './cascade';
+import { stepInteraction } from './interactionDEtape';
 import { checkPartyWiped } from './partyWipe';
 import { canFixDie } from './netOwnership';
 import { setDesFixes } from '../engine/fixedDie';
-import { demandesDeDes, applyOps, cleDeDe, gelerOpsCtx,
-  OPS_CTX_GELES, OPS_CTX_PAR_REFERENCE, OPS_CTX_REBATIS,
-  type GameOp, type OpsCtx } from '../engine/ops';
+import { demandesDeDes, cleDeDe } from '../engine/faitsDOp';
+import { applyOps } from '../engine/ops';
+import { gelerOpsCtx, OPS_CTX_GELES, OPS_CTX_PAR_REFERENCE, OPS_CTX_REBATIS, type OpsCtx } from '../engine/ops/contexte';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { makeRNG, roll as rollDes } from '../engine/dice';
 import { hasCondition } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
@@ -53,6 +48,7 @@ import { texteRedige } from '../hote/journal.testkit';
 import { jetsEnVue } from './jetsEnVue';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
+import { testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -427,15 +423,15 @@ describe('(v) ORDRE AUTHORÉ : ce qui suit une feuille à dé attend le dé, il 
       { kind: 'test', test: { skill: { id: 'escalade' }, difficulty: 'intermediaire' },
         reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } },
     ] } as unknown as Flow;
-    banc.setState({ pendingTest: null } as never);
+    banc.setState({ pendingCascade: null } as never);
     runFlow(banc.getState, banc.setState, flow);
-    expect(banc.getState().pendingTest, 'une modale de jet ouverte par-dessus un dé en vol').toBeNull();
+    expect(testOuvert(banc.getState()), 'une modale de jet ouverte par-dessus un dé en vol').toBeNull();
     expect(heros().wounds.current).toBe(190);
     const st = banc.getState().pendingCascade!.participants[0];
     banc.getState().jetImposerLeResultat('cascadeTirage', 8, st.id);
     banc.getState().jetValider('cascade');
     expect(heros().wounds.current, 'la chute s’est encaissée la première').toBe(190 - 17);
-    expect(banc.getState().pendingTest, 'le nœud `test` a repris sa place en tête de la continuation').not.toBeNull();
+    expect(testOuvert(banc.getState()), 'le nœud `test` a repris sa place en tête de la continuation').not.toBeNull();
   });
 
   it('walker de COMBAT, nœud `if` : même invariant sur une pile d’effet déclenché', () => {
@@ -539,9 +535,9 @@ describe('(viii) un contexte que la reprise ne saurait pas rebâtir REFUSE de se
   it('`onCorruptionExposure` se porte et se rebâtit après un aller-retour JSON : le Test d’Exposition s’ouvre chez sa cible (LDB 19 l.29)', () => {
     banc.setState({ battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
       party: [marin('h1', { kind: 'heros' } as Partial<Combatant>)] });
-    const porte = JSON.parse(JSON.stringify(porterOpsCtx({ auteurId: null, idNeuf: idsDeTest, onCorruptionExposure: () => [] })));
-    ctxRepris(banc.getState, banc.setState, porte)!.onCorruptionExposure!(banc.getState().party[0], { niveau: 'mineure', auteurId: null }, 'physique');
-    expect(corruptionDue(banc.getState())).toMatchObject({ heroId: 'h1', level: 'mineure', nature: 'physique' });
+    const porte = JSON.parse(JSON.stringify(porterOpsCtx({ auteurId: null, idNeuf: idsDeTest, onCorruptionExposure: () => {} })));
+    ctxRepris(banc.getState, banc.setState, porte)!.onCorruptionExposure!(banc.getState().party[0], { niveau: 'mineure', auteurId: null }, 'physique', undefined, []);
+    expect(corruptionDue(banc.getState())).toMatchObject({ heroId: 'h1', niveau: 'mineure', nature: 'physique' });
   });
 
   it('rebâti après un aller-retour JSON, il crédite la réserve ADVERSE du porteur ennemi (MDG 16 l.13)', () => {
@@ -613,8 +609,8 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
   const dialogueDUnSaut = (): Dialogue => ({
     id: 'd-saut', start: { id: 'n1' },
     nodes: [
-      { id: 'n1', desc: '.', choices: [{ id: 'sauter', label: 'Sauter', next: { id: 'n2' }, flow: CHUTE }] },
-      { id: 'n2', desc: 'De l’autre côté.', choices: [{ id: 'continuer', label: 'Continuer' }] },
+      { id: 'n1', desc: '.', choix: [{ id: 'sauter', label: 'Sauter', next: { id: 'n2' }, flow: CHUTE }] },
+      { id: 'n2', desc: 'De l’autre côté.', choix: [{ id: 'continuer', label: 'Continuer' }] },
     ],
   } as unknown as Dialogue);
 
@@ -622,19 +618,19 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
   const dialogueDeDeuxSauts = (): Dialogue => ({
     id: 'd-deux', start: { id: 'n1' },
     nodes: [
-      { id: 'n1', desc: '.', choices: [{ id: 'sauter-deux-fois', label: 'Sauter deux fois', next: { id: 'n2' }, flow: { kind: 'sequence', etapes: [CHUTE, CHUTE] } }] },
-      { id: 'n2', desc: 'Enfin.', choices: [{ id: 'continuer', label: 'Continuer' }] },
+      { id: 'n1', desc: '.', choix: [{ id: 'sauter-deux-fois', label: 'Sauter deux fois', next: { id: 'n2' }, flow: { kind: 'sequence', etapes: [CHUTE, CHUTE] } }] },
+      { id: 'n2', desc: 'Enfin.', choix: [{ id: 'continuer', label: 'Continuer' }] },
     ],
   } as unknown as Dialogue);
 
   const poseLeDe = (v: number): void => { avanceEtapeCascade(banc.getState, () => v); };
 
   it('DIALOGUE : « le dialogue n’avance jamais sous une modale de jet » vaut aussi d’un DÉ', () => {
-    // Une branche de Test qui ouvre un dé laisse `pendingTest` nul : le dialogue attend quand même le dé.
+    // Une branche de Test qui ouvre un dé ne tient plus de Test : le dialogue attend quand même le dé.
     seedBattleRng(3);
     const d = dialogueDUnSaut();
     banc.setState({
-      battle: null, pendingCascade: null, suspendedCascades: [], journal: [], pendingTest: null,
+      battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
       scene: { ...emptyScene('scene-test'), dialogues: [d] } as never, gameTime: 1000, party: [marinBlesse('h1')],
       screen: 'campaign', dialogue: ouvrirDialogue({ ...banc.getState(), dialogueHistory: [] }, d),
     });
@@ -654,10 +650,10 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
     seedBattleRng(3);
     const d = {
       id: 'd-clot', start: { id: 'n1' },
-      nodes: [{ id: 'n1', desc: '.', choices: [{ id: 'sauter', label: 'Sauter', flow: CHUTE }] }],
+      nodes: [{ id: 'n1', desc: '.', choix: [{ id: 'sauter', label: 'Sauter', flow: CHUTE }] }],
     } as unknown as Dialogue;
     banc.setState({
-      battle: null, pendingCascade: null, suspendedCascades: [], journal: [], pendingTest: null,
+      battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
       scene: { ...emptyScene('scene-test'), dialogues: [d] } as never, gameTime: 1000, party: [marinBlesse('h1')],
       scheduledEffects: [{ executeAt: 1003, flow: DIT('événement programmé') }],
       screen: 'campaign', dialogue: ouvrirDialogue({ ...banc.getState(), dialogueHistory: [] }, d),
@@ -700,7 +696,7 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
     seedBattleRng(3);
     const d = dialogueDeDeuxSauts();
     banc.setState({
-      battle: null, pendingCascade: null, suspendedCascades: [], journal: [], pendingTest: null,
+      battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
       scene: { ...emptyScene('scene-test'), dialogues: [d] } as never, gameTime: 1000, party: [marinBlesse('h1')],
       screen: 'campaign', dialogue: ouvrirDialogue({ ...banc.getState(), dialogueHistory: [] }, d),
     });
@@ -743,7 +739,7 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
     banc.setState({ battle: null, pendingCascade: null, suspendedCascades: [], journal: [], flags: {}, party: [marinBlesse('h1')],
       gameTime: 600, scheduledEffects: [{ executeAt: 610, flow: CHUTE }, { executeAt: 610, flow: DIT('E2-MEME-PAS') }] });
     jouerFlowEntier(runFlow(banc.getState, banc.setState,
-      { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'setTime', hour: 12 } as Effect }, DIT('X-SUITE-DU-LOT')] }));
+      { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'setTime', heure: 12 } as Effect }, DIT('X-SUITE-DU-LOT')] }));
     expect(banc.getState().pendingCascade, 'la chute programmée a ouvert son dé').not.toBeNull();
     poseLeDe(8);
     const j = banc.getState().journal;
@@ -788,7 +784,7 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
     seedBattleRng(3);
     const d = dialogueDeDeuxSauts();
     banc.setState({
-      battle: null, pendingCascade: null, suspendedCascades: [], journal: [], pendingTest: null,
+      battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
       scene: { ...emptyScene('scene-test'), dialogues: [d] } as never, gameTime: 1000, party: [marinBlesse('h1')],
       screen: 'campaign', dialogue: ouvrirDialogue({ ...banc.getState(), dialogueHistory: [] }, d),
     });
@@ -825,7 +821,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     seedBattleRng(3);
     const r = route(perils);
     banc.setState({
-      battle: null, pendingCascade: null, suspendedCascades: [], journal: [], pendingTest: null,
+      battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
       party: [marinBlesse('h1')], gameTime: 1000,
       worldMap: { routes: [r] } as never, travelPlan: { routeId: 'r1' } as never,
     });
@@ -837,8 +833,8 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
 
   it('le péril suivant joue APRÈS le dé de chute du précédent (ordre authoré)', () => {
     monte([
-      { label: 'Éboulement', chancePct: 100, effects: [{ type: 'fall', target: 'party', metres: 4 }] },
-      { label: 'Trouvaille', chancePct: 100, effects: [{ type: 'journal', desc: 'PERIL-2' }] },
+      { label: 'Éboulement', chance: 100, effects: [{ type: 'fall', target: 'party', metres: 4 }] },
+      { label: 'Trouvaille', chance: 100, effects: [{ type: 'journal', desc: 'PERIL-2' }] },
     ], cleDeFixture('terre'));
     expect(draineCascade(banc.getState)).toEqual(['perilDeScene', 'chuteDe', 'perilDeScene']);
     const j = banc.getState().journal;
@@ -856,8 +852,8 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     // rien. L'insertion passe donc par le tableau que `commitStep` REND, seul chemin que les trois
     // pilotes partagent.
     monte([
-      { label: 'Éboulement', chancePct: 100, effects: [{ type: 'fall', target: 'party', metres: 4 }] },
-      { label: 'Trouvaille', chancePct: 100, effects: [{ type: 'journal', desc: 'PERIL-2' }] },
+      { label: 'Éboulement', chance: 100, effects: [{ type: 'fall', target: 'party', metres: 4 }] },
+      { label: 'Trouvaille', chance: 100, effects: [{ type: 'journal', desc: 'PERIL-2' }] },
     ], cleDeFixture('terre'));
     banc.getState().jetLancer('cascade');
     const p = banc.getState().pendingCascade!;
@@ -874,11 +870,11 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     // devant le dé, et le dé restait pendant. La fenêtre reconnaît ce tableau par le `purpose` du pilote.
     seedBattleRng(3);
     const r = route([
-      { label: 'Éboulement', chancePct: 100, effects: [{ type: 'fall', target: 'party', metres: 4 }] },
-      { label: 'Trouvaille', chancePct: 100, effects: [{ type: 'journal', desc: 'PERIL-2' }] },
+      { label: 'Éboulement', chance: 100, effects: [{ type: 'fall', target: 'party', metres: 4 }] },
+      { label: 'Trouvaille', chance: 100, effects: [{ type: 'journal', desc: 'PERIL-2' }] },
     ]);
     banc.setState({
-      battle: null, pendingCascade: null, suspendedCascades: [], journal: [], pendingTest: null,
+      battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
       party: [marinBlesse('h1')], gameTime: 1000,
       worldMap: { routes: [r] } as never, travelPlan: { routeId: 'r1' } as never,
     });
@@ -898,7 +894,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     // 2ᵉ chute PENDANT le commit de cette étape INSÉRÉE — une poussée à profondeur 2. Le goulot devinait
     // alors l'ancre (`purpose` inconnu hors du slot) et la poussée repartait à l'état du jeu, que le `set`
     // final de « Tout résoudre » écrase : même donnée, deux verdicts (pv 190 contre 165).
-    const deuxChutes = [{ label: 'Éboulement', chancePct: 100, effects: [
+    const deuxChutes = [{ label: 'Éboulement', chance: 100, effects: [
       { type: 'fall', target: 'party', metres: 4 },
       { type: 'fall', target: 'party', metres: 6 },
       { type: 'journal', desc: 'FIN-DU-LOT' },
@@ -919,7 +915,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     seedBattleRng(3);
     const r = route(deuxChutes);
     banc.setState({
-      battle: null, pendingCascade: null, suspendedCascades: [], journal: [], pendingTest: null,
+      battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
       party: [marinBlesse('h1')], gameTime: 1000,
       worldMap: { routes: [r] } as never, travelPlan: { routeId: 'r1' } as never,
     });
@@ -939,11 +935,11 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     // suivante re-servirait l'id d'un survivant — deux étapes de même id dans la même cascade, et la
     // couture de continuation lève au visage du joueur.
     monte([
-      { label: 'Abordage', chancePct: 100, effects: [
+      { label: 'Abordage', chance: 100, effects: [
         { type: 'fall', target: 'party', metres: 4 },
         { type: 'transition', scene: { id: 'ailleurs' } },
       ] },
-      { label: 'Jamais joué', chancePct: 100, effects: [{ type: 'journal', desc: 'PERIL-APRES-ARRET' }] },
+      { label: 'Jamais joué', chance: 100, effects: [{ type: 'journal', desc: 'PERIL-APRES-ARRET' }] },
     ], SEA_PERIL_INTERRUPT);
     banc.getState().jetLancer('cascade');
     const apresTroncature = banc.getState().pendingCascade!;
@@ -962,11 +958,11 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     // RECULE et un id déjà porté était re-servi — deux étapes de même id, et la suite d'un dé accrochée
     // au mauvais porteur. Le compteur (`PendingCascade.seq`) ne descend jamais.
     monte([
-      { label: 'Abordage', chancePct: 100, effects: [
+      { label: 'Abordage', chance: 100, effects: [
         { type: 'fall', target: 'party', metres: 4 },
         { type: 'transition', scene: { id: 'ailleurs' } },
       ] },
-      { label: 'Jamais joué', chancePct: 100, effects: [{ type: 'journal', desc: 'PERIL-APRES-ARRET' }] },
+      { label: 'Jamais joué', chance: 100, effects: [{ type: 'journal', desc: 'PERIL-APRES-ARRET' }] },
     ], SEA_PERIL_INTERRUPT);
     const seqOuverture = banc.getState().pendingCascade!.seq;
     expect(seqOuverture, 'la séquence naît avec son compteur, jamais implicite').toBe(2);
@@ -984,11 +980,11 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     // `applyPerilEffectsNow` applique les effets sur-le-champ puis `stopSequence` : la troncature ne
     // doit pas couper l'étape que l'application a glissée derrière elle — ce serait un dé en silence.
     monte([
-      { label: 'Abordage', chancePct: 100, effects: [
+      { label: 'Abordage', chance: 100, effects: [
         { type: 'fall', target: 'party', metres: 4 },
         { type: 'transition', scene: { id: 'ailleurs' } },
       ] },
-      { label: 'Jamais joué', chancePct: 100, effects: [{ type: 'journal', desc: 'PERIL-APRES-ARRET' }] },
+      { label: 'Jamais joué', chance: 100, effects: [{ type: 'journal', desc: 'PERIL-APRES-ARRET' }] },
     ], SEA_PERIL_INTERRUPT);
     const joues = draineCascade(banc.getState);
     expect(joues, 'le dé survit à la troncature ; le péril suivant, non').toEqual(['perilDeScene', 'chuteDe']);
@@ -1063,7 +1059,7 @@ describe('(xii) ROUTE RÉELLE : la chute d’un Test RATÉ passe par la porte, d
     seedBattleRng(3);
     banc.setState({
       battle: { combatants: [...victimes, coqueMoyenne()], order: victimes.map((v) => v.id), log: [], round: 1, turn: 0, over: false } as never,
-      pendingCascade: null, suspendedCascades: [], journal: [], pendingTest: null, party: sieges,
+      pendingCascade: null, suspendedCascades: [], journal: [], party: sieges,
     } as never);
   };
 
@@ -1101,7 +1097,7 @@ describe('(xii) ROUTE RÉELLE : la chute d’un Test RATÉ passe par la porte, d
     const ott = marinPoste('ott', 'greement');
     seedBattleRng(3);
     banc.setState({
-      battle: null, pendingCascade: null, suspendedCascades: [], journal: [], pendingTest: null,
+      battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
       party: [ott], travelPlan: { vehicle: coqueMoyenne() } as never,
     } as never);
     ouvrirLaBande([ott], 'travelDay');
@@ -1164,7 +1160,7 @@ describe('(xiii) IDENTITÉ sous RÉENTRANCE : deux compteurs vivants, aucun id e
   }, 'x-imm': (_g, set) => { fab(set, 'imm'); return {}; }, 'x-note': (_g, _s, step) => { marque.push(`${step.id}/${step.label}`); return {}; } } }); });
 
   const monte = (): void => {
-    banc.setState({ battle: null, pendingCascade: null, suspendedCascades: [], journal: [], pendingTest: null } as never);
+    banc.setState({ battle: null, pendingCascade: null, suspendedCascades: [], journal: [] } as never);
     startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'combat', steps: [{ id: 'PERE', kind: 'x-pere', label: 'p' } as never] });
   };
 
@@ -1210,7 +1206,7 @@ describe('(xv) WALKER PUR : une op à DÉ y LÈVE — aucune magnitude tirée en
   // Un `fall` peut être AUTHORÉ hors du canal des Critiques de navire : passif de trait, effet
   // déclenché (`triggeredEffects.ts`). Ces chemins finissent au walker PUR, qui applique par
   // `applyOps` : la hauteur ET les Dégâts y tomberaient sans fenêtre. Même doctrine que le nœud
-  // `test` (`combatEffects.ts`, walker pur) : le walker REFUSE en nommant, il ne devine pas.
+  // `test` (`effets/`, walker pur) : le walker REFUSE en nommant, il ne devine pas.
   const victime = (): Combatant => marin('ott', { station: 'greement' } as Partial<Combatant>);
   const flowFall = (): Flow => ({
     kind: 'effet', effet: { type: 'ops', ops: [{ op: 'fall', hauteur: { table: { id: 'tomberDuGreement' } } } as unknown as GameOp], on: 'target' },

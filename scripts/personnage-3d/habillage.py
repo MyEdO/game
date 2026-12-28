@@ -47,7 +47,7 @@ def materiau(nom, couleur, metal, rugosite, opacite=1.0):
 
 def materiau_de(nom, matiere):
     """Matériau `nom` de la matière `matiere` du `catalogue`."""
-    return materiau(nom, couleur_lineaire(matiere["color"]), matiere["metalness"], matiere["roughness"],
+    return materiau(nom, couleur_lineaire(matiere["couleur"]), matiere["metalness"], matiere["roughness"],
                     matiere.get("opacity", 1.0))
 
 

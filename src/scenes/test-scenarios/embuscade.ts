@@ -56,7 +56,7 @@ function construireScene(cat: Catalogue): Scene {
             "des silhouettes difformes s'en repaissent à pleines dents — l'une, à quatre pattes, fouille " +
             "un ventre ouvert ; une autre, museau dressé, hurle vers la canopée. Une gueule ensanglantée " +
             "se tourne lentement vers vous.",
-          choices: [
+          choix: [
             {
               id: 'fondre-sur-charognards',
               label: 'Fondre sur les charognards avant qu’ils ne se ruent.',
@@ -75,7 +75,7 @@ function construireScene(cat: Catalogue): Scene {
             'Une branche craque sous votre botte. Aussitôt les créatures relèvent la tête, naseaux ' +
             'frémissants — elles ont flairé le sang neuf. Elles abandonnent leur festin et bondissent ' +
             'vers vous en hurlant, gueules béantes.',
-          choices: [
+          choix: [
             {
               id: 'combat',
               label: 'Au combat !',

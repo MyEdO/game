@@ -10,7 +10,7 @@ import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } 
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { entreeDeFait, faitDePossession, objetPossede } from '../engine/faits';
 import { fixtureText } from '../i18n/fixtureText';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { desDuTest } from '../engine/dice.testkit';
 import { poserLEtat } from '../engine/conditions';
@@ -26,7 +26,7 @@ const poux = idDeFixtureSousCatalogue('maladie', 'poux-fixture', undefined, vide
 const autre = idDeFixtureSousCatalogue('maladie', 'autre-fixture', undefined, vide);
 const maladie = (id: string): MaladieDuBanc => ({
   id, type: 'maladies', label: id, source, contractDifficulty: 'accessible',
-  incubation: { dice: { n: 1, sides: 10 }, unit: 'hours' }, duration: 'jusquAuTraitement', symptoms: [],
+  incubation: { dice: { n: 1, sides: 10 }, unite: 'hours' }, duration: 'jusquAuTraitement', symptoms: [],
 });
 const objet = (id: string, champs: Pick<ObjetDuBanc, 'consumable' | 'reutilisable'>): ObjetDuBanc => ({
   id, type: 'trappings', label: id, accord: 'masculin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source, ...champs,

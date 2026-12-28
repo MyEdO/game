@@ -17,7 +17,7 @@ import { REGLE_DE_LA_POURSUITE, REGLES_DE_LA_POURSUITE, mancheCourue, poursuiteE
 import { closeSequenceRound } from './sequenceCore';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
-import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
+import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs/poursuite';
 import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 
 const RULE = 'combat-aa-avantage-groupe';
@@ -35,7 +35,7 @@ const a = catalogueDeTest({
   'talents.json': [{
     type: 'talents', id: 'fuite', label: 'Fuite !', max: null, test: null, source,
     combat: { fleeBonus: true },
-    variants: [{ when: { rule: RULE }, combat: { fleeBonus: true, poursuite: { role: 'fleeing', mouvement: 1 } } }],
+    variants: [{ when: { rule: RULE }, combat: { fleeBonus: true, poursuite: { role: 'fleeing', movement: 1 } } }],
   }],
   regles: { [RULE]: false, 'test-bandes-auto': 'normal' },
 });

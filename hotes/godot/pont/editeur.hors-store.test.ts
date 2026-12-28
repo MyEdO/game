@@ -32,7 +32,7 @@ import paquetDeTest from '../../../src/scenes/fixtures/paquet-de-test.json';
 import { file } from '../../../src/data/schemas/defs-scenes/paquet-de-test';
 import { contenu as contenuDuCommun } from '../../../src/scenes/fixtures/contenuDuCommun';
 import type { Bouton, Choix, Formulaire, Ligne, Plan } from '../../../src/hote/elements';
-import type { CalqueAffiche, SurcoucheDeLEdition, ZonesDeLEditeur } from '../../../src/hote/editeur';
+import type { CalqueAffiche, SurcoucheDeLEdition, ZonesDeLEditeur } from '../../../src/hote/editeur/zones';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -454,7 +454,7 @@ describe('l’éditeur de carte par le pont, la logique (#3606 M3b2)', () => {
     expect(inspecte(ajoutee, 'nommer')).toMatchObject({ type: 'formulaire', champs: [{ valeur: choisi[0].libelle }] });
     expect(inspecte(ajoutee, 'dialogue/noeud/n1')).toMatchObject({ type: 'ligne', texte: '▶ n1' });
     expect(inspecte(ajoutee, 'valeur/nodes/0')).toMatchObject({ type: 'ligne', texte: 'nœuds 1 « n1 »' });
-    expect(ajoutee.vue.zones['editeur.inspecteur'].map((el) => el.id).filter((id) => /^valeur\/nodes\/0\/[^/]+$/.test(id)), 'l’identité d’un nœud, clé de sa liste, ne se saisit pas : elle se change par son geste dédié (#4234)').toEqual(['valeur/nodes/0/choices', 'valeur/nodes/0/desc', 'valeur/nodes/0/retirer']);
+    expect(ajoutee.vue.zones['editeur.inspecteur'].map((el) => el.id).filter((id) => /^valeur\/nodes\/0\/[^/]+$/.test(id)), 'l’identité d’un nœud, clé de sa liste, ne se saisit pas : elle se change par son geste dédié (#4234)').toEqual(['valeur/nodes/0/choix', 'valeur/nodes/0/desc', 'valeur/nodes/0/retirer']);
     expect(boutonDe(ajoutee, 'dialogue/supprimer').refus, 'un dialogue que rien ne désigne se retire').toBeNull();
   });
 
@@ -488,7 +488,7 @@ describe('l’éditeur de carte par le pont, la logique (#3606 M3b2)', () => {
 
   it('chaque réponse d’un nœud porte le formulaire de son identifiant, adressée par son nœud ; le doublon dans le nœud se refuse dit, libre dans un autre (#4234)', () => {
     const { presser, appel } = ajoute();
-    const reponse = (e: Edition, noeud: number) => presser(valeursDeLInspecteur(e, `valeur/nodes/${noeud}/choices/ajouter`)[0]);
+    const reponse = (e: Edition, noeud: number) => presser(valeursDeLInspecteur(e, `valeur/nodes/${noeud}/choix/ajouter`)[0]);
     const deuxNoeuds = presser(valeursDeLInspecteur(editionDe(appel('editer', { type: 'nommer', args: ['reponses'] })), 'valeur/nodes/ajouter')[0]);
     const pleines = reponse(reponse(reponse(deuxNoeuds, 0), 0), 1);
     expect((inspecte(pleines, 'identifier/choix/n1/choix-0') as Formulaire).champs.map((c) => [c.type, c.type === 'fixe' ? c.valeur : null])).toEqual([['fixe', 'n1'], ['fixe', 'choix-0'], ['saisieTexte', null]]);
@@ -600,10 +600,10 @@ describe('l’éditeur de carte par le pont, la rencontre (#3606 M4c)', () => {
     for (let n = 0; n < 2; n++) presser(dansLInspecteur('arrivees/ajouter'));
     choisir('arrivees/1/camp', 'ennemis');
     saisir('arrivees/1/rect/x', 4);
-    saisir('arrivees/1/nombre', 2);
+    saisir('arrivees/1/count', 2);
     presser(options('arrivees/1/avecLObjet').find((b) => b.id.endsWith('/true'))!);
     expect(objectif()).toEqual({ type: 'reachZone', arrivees: [
-      { camp: 'groupe', rect: { x: 0, y: 0, w: 1, h: 1 }, nombre: 1 }, { camp: 'ennemis', rect: { x: 4, y: 0, w: 1, h: 1 }, nombre: 2, avecLObjet: true },
+      { camp: 'groupe', rect: { x: 0, y: 0, w: 1, h: 1 }, count: 1 }, { camp: 'ennemis', rect: { x: 4, y: 0, w: 1, h: 1 }, count: 2, avecLObjet: true },
     ] });
   });
 
@@ -863,8 +863,8 @@ describe('l’éditeur de carte par le pont, la carte du monde (#3606 M5)', () =
     const billets = presser(boutonDe(deuxModes, 'valeur/billets/ajouter'));
     expect(ids(billets).filter((id) => /^valeur\/billets\/[^/]+\/ajouter$/.test(id)), 'seul le mode payant s’offre').toEqual(['valeur/billets/diligence/ajouter']);
     const billet = presser(boutonDe(billets, 'valeur/billets/diligence/ajouter'));
-    expect(ids(billet).filter((id) => /^valeur\/billets\/diligence\/prix\//.test(id))).toEqual(['valeur/billets/diligence/prix/interieur', 'valeur/billets/diligence/prix/exterieur']);
-    const prix = ecrire(['billets', 'diligence', 'prix', 'interieur'], 30);
+    expect(ids(billet).filter((id) => /^valeur\/billets\/diligence\/price\//.test(id))).toEqual(['valeur/billets/diligence/price/interieur', 'valeur/billets/diligence/price/exterieur']);
+    const prix = ecrire(['billets', 'diligence', 'price', 'interieur'], 30);
     const departs = valeursDeLInspecteur(prix, 'valeur/billets/diligence/depuis/ajouter');
     expect(departs.map((b) => b.libelle)).toEqual(['Lieu A', 'Lieu C']);
     const depuis = presser(departs[0]);
@@ -877,7 +877,7 @@ describe('l’éditeur de carte par le pont, la carte du monde (#3606 M5)', () =
     const fini = presser(vendeurs[0]);
     const champ = (id: string) => fini.vue.zones['editeur.inspecteur'].find((el) => el.id === id);
     expect([
-      (champ('valeur/billets/diligence/prix/interieur') as Formulaire).champs[2],
+      (champ('valeur/billets/diligence/price/interieur') as Formulaire).champs[2],
       valeursDeLInspecteur(fini, 'valeur/billets/diligence/depuis/id').find((b) => b.presse)?.libelle,
       valeursDeLInspecteur(fini, 'valeur/billets/diligence/suite/0').find((b) => b.presse)?.id,
       valeursDeLInspecteur(fini, 'valeur/billets/diligence/marchandage/presetId').find((b) => b.presse)?.id,
@@ -2328,7 +2328,7 @@ describe('l’éditeur de carte par le pont, le formulaire tiré du schéma (#36
     expect(neuve.music, 'retirée, la musique quitte la scène').toBeUndefined();
     expect(neuve.startMessage).toEqual({ texte });
     expect(neuve.stations).toEqual([{ sceneId: ancre.id.split('/').pop(), pos: { x: 1, y: 2 } }]);
-    expect(neuve.groups).toEqual([groupe]);
+    expect(neuve.groupes).toEqual([groupe]);
     expect(neuve.architecture![0].facades[0].features![0].appearance).toBe(apparence.id.split('/').pop());
     e = editionDe(rouvrir('editer', boutonDe(rouverte, `scenes/${neuve.id}`).jeu));
     expect(message(), 'rouverte du dépôt, le message sur ses lignes').toMatchObject({ type: 'saisieMultiligne', valeur: texte });
@@ -2341,9 +2341,9 @@ describe('le retrait d’un champ que son objet exige, par le pont (#3606)', () 
   const FLUX = { kind: 'si', condition: { kind: 'flag', expr: 'porte_ouverte' }, alors: { kind: 'effet', effet: { type: 'setFlag', flag: 'entre' } }, sinon: { kind: 'effet', effet: { type: 'setFlag', flag: 'refoule' } } };
   const scene = {
     ...emptyScene('retrait', 6, 6),
-    dialogues: [{ id: 'dlg-flux', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Une porte close.', choices: [{ id: 'choix1', label: 'Entrer', flow: FLUX }] }] }],
+    dialogues: [{ id: 'dlg-flux', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Une porte close.', choix: [{ id: 'choix1', label: 'Entrer', flow: FLUX }] }] }],
     entities: [{ id: 'ombre', kind: 'personnage', pos: { x: 1, y: 1 }, creature: { id: 'l-ombre-du-fleuve' }, statblock: statblockDeLaCreature(findCreatureById('l-ombre-du-fleuve')!, 'ombre', sourceDeLaGraine) }],
-    effectZones: [{ id: 'z-porte', label: 'Pont-levis', area: { kind: 'rect', x: 3, y: 1, w: 1, h: 1 }, crossTest: { skill: { id: 'athletisme' }, difficulty: 'intermediaire', gate: { kind: 'flag', expr: 'pont_baisse' } } }],
+    effectZones: [{ id: 'z-porte', label: 'Pont-levis', area: { kind: 'rect', x: 3, y: 1, w: 1, h: 1 }, crossTest: { skill: { id: 'athletisme' }, difficulty: 'intermediaire', when: { kind: 'flag', expr: 'pont_baisse' } } }],
   };
   const projet = { ...servi, scenes: [scene, ...servi.scenes] };
 
@@ -2361,9 +2361,9 @@ describe('le retrait d’un champ que son objet exige, par le pont (#3606)', () 
     const ecrite = () => (JSON.parse(editionDe(appel('editer', boutonDe(e, 'enregistrer').jeu)).depot!.texte) as { scenes: Scene[] }).scenes[0];
 
     presser('logique/dialogue/dlg-flux');
-    const expr = 'valeur/nodes/0/choices/0/flow/condition/expr';
+    const expr = 'valeur/nodes/0/choix/0/flow/condition/expr';
     expect(formulaire(expr).champs[2], 'le drapeau, requis, ne se laisse pas vide').toMatchObject({ type: 'saisieTexte', optionnel: false });
-    expect(erreurDe(vider(expr))).toEqual({ categorie: 'regle', message: 'le champ « nodes/0/choices/0/flow/condition/expr » est requis' });
+    expect(erreurDe(vider(expr))).toEqual({ categorie: 'regle', message: 'le champ « nodes/0/choix/0/flow/condition/expr » est requis' });
 
     cliquer(1, 1);
     const nom = 'valeur/statblock/label';
@@ -2371,11 +2371,11 @@ describe('le retrait d’un champ que son objet exige, par le pont (#3606)', () 
     expect(erreurDe(vider(nom))).toEqual({ categorie: 'regle', message: 'le champ « statblock/label » est requis' });
 
     cliquer(3, 1);
-    const porte = 'valeur/crossTest/gate/expr';
+    const porte = 'valeur/crossTest/when/expr';
     expect(formulaire(porte).champs[2], 'le drapeau de la porte se laisse vide').toMatchObject({ type: 'saisieTexte', optionnel: true });
     e = editionDe(vider(porte));
     const lue = ecrite();
-    expect([lue.dialogues?.find((d) => d.id === 'dlg-flux')?.nodes[0].choices[0].flow, lue.entities.find((x) => x.id === 'ombre')?.statblock?.label, lue.effectZones?.find((z) => z.id === 'z-porte')?.crossTest], 'le flux et le profil entiers, la porte retirée')
+    expect([lue.dialogues?.find((d) => d.id === 'dlg-flux')?.nodes[0].choix[0].flow, lue.entities.find((x) => x.id === 'ombre')?.statblock?.label, lue.effectZones?.find((z) => z.id === 'z-porte')?.crossTest], 'le flux et le profil entiers, la porte retirée')
       .toEqual([FLUX, findCreatureById('l-ombre-du-fleuve')!.label, { skill: { id: 'athletisme' }, difficulty: 'intermediaire' }]);
   });
 });

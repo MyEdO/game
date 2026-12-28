@@ -1,17 +1,18 @@
 /**
  * La DÉCISION d'un Test ÉTENDU est celle d'un Test de flux (#1874 C3) : l'annonce de dialogue (`testAnnonce`) et
- * l'applier `extendedTest` (`combatEffects.ts`) la prennent de `resoudreFlowTest`, sur le même contexte. Une `gate`
- * fermée n'ouvre rien et la suite du Flow se joue. Chemin réel : `runFlow`. LDB 12 l.172-174 ; LDB 12 l.166.
+ * l'applier `extendedTest` (`effets/effets.ts`) la prennent de `resoudreFlowTest`, sur le même contexte. Un `when`
+ * fermé n’ouvre rien et la suite du Flow se joue. Chemin réel : `runFlow`. LDB 12 l.172-174 ; LDB 12 l.166.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { LIVRE_DES_COMPETENCES } from '../engine/competencesDeTest.testkit';
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { testAnnonce } from './dialogue';
 import { condCtx } from './bourseFlow';
 import type { Flow, TestEtendu } from '../data/schemas/defs-scenes/effets';
+import { testEtendu } from './testEtendu.testkit';
 
 const source = { book: 'livre-de-base', page: 155 } as const;
 const catalogue = catalogueDeTest({
@@ -39,13 +40,13 @@ const annonce = (e: TestEtendu) => {
 
 /** La cible d'un Round que l'applier ouvre pour `e`, l'état rendu tel qu'avant. */
 function cibleOuverte(e: TestEtendu): number | undefined {
-  banc.setState({ pendingExtendedTest: null, pendingCascade: null });
+  banc.setState({ pendingCascade: null });
   runFlow(get, banc.setState, seul(e));
-  return get().pendingExtendedTest?.target;
+  return testEtendu(get())?.target;
 }
 
 beforeEach(() => {
-  banc.setState({ battle: null, party: [heros(1), heros(2)], flags: {}, pendingExtendedTest: null, pendingCascade: null, suspendedCascades: [] } as never);
+  banc.setState({ battle: null, party: [heros(1), heros(2)], flags: {}, pendingCascade: null, suspendedCascades: [] } as never);
 });
 
 describe('Test étendu — la décision de `resoudreFlowTest`', () => {
@@ -62,26 +63,26 @@ describe('Test étendu — la décision de `resoudreFlowTest`', () => {
   });
 
   it('`difficultyBy` : la première Condition vraie décide, à l’annonce comme au jeu', () => {
-    const dynamique = etendu({ difficultyBy: [{ cond: { kind: 'flag', expr: 'rouillee' }, difficulty: 'tresDifficile' }] });
+    const dynamique = etendu({ difficultyBy: [{ when: { kind: 'flag', expr: 'rouillee' }, difficulty: 'tresDifficile' }] });
     banc.setState({ flags: { rouillee: true } });
     expect(annonce(dynamique)?.difficulty).toBe('tresDifficile');
     expect(cibleOuverte(dynamique)).toBe(cibleOuverte(etendu({ difficulty: 'tresDifficile' })));
   });
 
-  it('`gate` fermée : rien n’est annoncé, aucun Test ne s’ouvre, la suite du Flow se joue', () => {
-    const garde = etendu({ gate: { kind: 'flag', expr: 'grille-atteinte' } });
+  it('`when` fermé : rien n’est annoncé, aucun Test ne s’ouvre, la suite du Flow se joue', () => {
+    const garde = etendu({ when: { kind: 'flag', expr: 'grille-atteinte' } });
     expect(annonce(garde)).toBeUndefined();
     runFlow(get, banc.setState, puis(garde));
-    expect(get().pendingExtendedTest).toBeNull();
+    expect(testEtendu(get())).toBeNull();
     expect(get().flags.apres).toBe(true);
   });
 
-  it('`gate` ouverte : le Test s’ouvre et porte la suite', () => {
-    const garde = etendu({ gate: { kind: 'flag', expr: 'grille-atteinte' } });
+  it('`when` ouvert : le Test s’ouvre et porte la suite', () => {
+    const garde = etendu({ when: { kind: 'flag', expr: 'grille-atteinte' } });
     banc.setState({ flags: { 'grille-atteinte': true } });
     expect(annonce(garde)?.difficulty).toBe('difficile');
     runFlow(get, banc.setState, puis(garde));
-    expect(get().pendingExtendedTest).not.toBeNull();
+    expect(testEtendu(get())).not.toBeNull();
     expect(get().flags.apres).toBeUndefined();
   });
 });

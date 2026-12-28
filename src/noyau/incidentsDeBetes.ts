@@ -7,7 +7,7 @@ import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { betesQuiPeuventLePorter, mountProfileForCreature, type MountInjury } from '../engine/mountTravel';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import type { OpDeLaBete } from '../engine/ops';
+import type { OpDeLaBete } from '../engine/famillesDOps';
 import { possessionLabel, type Possession } from '../engine/possession';
 import { peutTenter, refusNePeutTenter } from '../engine/skills';
 import type { Combatant } from '../engine/types';
@@ -28,7 +28,7 @@ type Bete = Extract<Possession, { nature: 'bete' }>;
  *  l.103 ; LDB 09 l.200-204 */
 function betesVisees(s: EtatDesBetesDInterlude, heros: Combatant, incident: IncidentDeBete, bete: string | undefined): Bete[] {
   const betes = animauxDuHeros(s, heros).filter((b) => bete === undefined || b.uid === bete);
-  if (incident.cible === 'animal') return betes;
+  if (incident.target === 'animal') return betes;
   return betesQuiPeuventLePorter(heros, betes).filter((b) =>
     refCouvre(incident.skill, { id: incident.skill.id, spec: specialisationDeLaBete(b) }),
   );

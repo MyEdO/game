@@ -5,7 +5,7 @@ import { nomDe } from '../engine/nom';
 import { chebyshev } from '../engine/grid';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene } from './monde/scene';
-import { hydratePoste } from '../engine/items';
+import { hydratePoste } from '../engine/items/postes';
 import type { Combatant, ShipPoste } from '../engine/types';
 import type { BattleState } from './etat';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';

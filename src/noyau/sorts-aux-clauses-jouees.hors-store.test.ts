@@ -7,13 +7,15 @@ import { describe, expect, it } from 'vitest';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { severiteDuPorteur } from '../engine/critical';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
-import { applyOps, type GameOp } from '../engine/ops';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { cibleDuTest, jeterLeDe, type JetDeTest } from '../engine/tests';
 import { drDuPorteur, type JetDUneFiche } from '../engine/apportsDeLaFiche';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { imposerLesD100 } from './battleRng.testkit';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { testFlow } from './monde/flow';
 import { chancesDuJet } from './soldeDuJet';
 import { jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
@@ -24,7 +26,8 @@ import { effectiveMovement, encumbrancePenalties } from '../engine/encumbrance';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { sansVoix, sonParvient } from '../engine/voix';
 import { sommeDesModificateursDR, type Combatant, type ItemInstance } from '../engine/types';
-import { applyAttackResult, castCommitZone } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { castCommitZone } from './combat/lancement';
 import { contexteDeQuiSOppose } from '../engine/decisionDuTest';
 import { draineEtapes } from './cascade.testkit';
 import { lancerLeGesteOffert } from './consumableFlow';
@@ -33,6 +36,9 @@ import { alliesAPorteeDeVoix } from './monde/commandTeam';
 import { auCombat, CAT, dits, incanter, MORT_VIVANT, repondre, sort, valider } from './optionsDeSurincantation.testkit';
 import { mettreLeMJ, type Banc } from './banc.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { idDeLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const objet = (id: string, plus: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id, ...plus });
 const cles = (banc: Banc) => { const c = banc.getState().pendingCascade; return c?.participants[c.cursor]?.options?.map((o) => o.key) ?? []; };
@@ -46,7 +52,7 @@ const opsEcrites = (x: unknown, op: string): unknown[] => {
 function choisir(combat: ReturnType<typeof auCombat>, id: string, cible: string, effet?: string) {
   const { banc } = combat;
   incanter(combat, id, cible, effet);
-  if (banc.getState().pendingCast?.zone) castCommitZone(banc.getState, banc.setState, { x: 3, y: 4 });
+  if (incantationEnCours(banc.getState())?.zone) castCommitZone(banc.getState, banc.setState, { x: 3, y: 4 });
   valider(banc);
   return combat;
 }
@@ -99,7 +105,7 @@ describe('Poids des années (VDM 09 l.448-451)', () => {
     const offre = (dr: number) => {
       const combat = auCombat({ id: 'c', x: 3, kind: 'heros', plus: { items: [objet('veste-de-cuir', { enc: 4 })] } });
       incanter(combat, 'poids-des-annees', 'c');
-      combat.banc.getState().jetRegler('incantation', 'surincantationOption', dr);
+      combat.banc.getState().jetRegler('cascade', 'surincantationOption', dr, idDeLIncantation(combat.banc.getState()));
       valider(combat.banc);
       return cles(combat.banc);
     };
@@ -259,12 +265,12 @@ describe('Ce que prend le prochain Test', () => {
       runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'calme' }, difficulty: 'intermediaire', noSupport: true }, EMPTY_FLOW, EMPTY_FLOW), undefined);
       if (lanceAvant) {
         imposerLesD100(99);
-        banc.getState().jetLancer('test');
+        banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
         poser(qui('l'), ajout(2, { unite: 'dr' }, 'calme'), 'suivant');
       }
-      banc.getState().jetForcerLaReussite('test');
-      const t = banc.getState().pendingTest!;
-      banc.getState().jetValider('test');
+      banc.getState().jetForcerLaReussite('cascade', idDuTest(banc.getState()));
+      const t = testOuvert(banc.getState())!;
+      banc.getState().jetValider('cascade');
       return [t.success, qui('l').activeEffects!.map((e) => e.label)];
     };
     expect([forcer(false), forcer(true)]).toEqual([[true, []], [true, ['suivant']]]);

@@ -10,8 +10,8 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { findTableEntry } from './tables';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { schema as incidentsMontureSchema } from '../data/schemas/defs/incidents-monture';
-import { schema as problemesVehiculeSchema } from '../data/schemas/defs/problemes-vehicule';
+import { schema as incidentsMontureSchema } from '../data/schemas/defs/voyage/incidents-monture';
+import { schema as problemesVehiculeSchema } from '../data/schemas/defs/voyage/problemes-vehicule';
 
 describe('tables de voyage EDOC (data-driven, JSON)', () => {
   it('Incidents de monte : la rangée tirée et sa séquelle suivent le catalogue reçu (EDOC 07 l.150-174)', () => {

@@ -8,22 +8,22 @@ import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, MAINS_NUES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, objetTenu } from '../engine/items';
+import { itemFromTrappingById, objetTenu } from '../engine/items/gabarit';
 import { entreeDeFait, faitDeConnaissance, type ConnaissanceDObjet } from '../engine/faits';
 import type { SourceDuFait } from '../engine/journal';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { dayIndex } from '../engine/clock';
 import { fromBrass } from '../engine/money';
 import { fixtureText } from '../i18n/fixtureText';
-import { pratiquer } from './interlude.testkit';
+import { pratiquer, activiteOuverte, idDeLActivite } from './interlude.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { ficheDuCombattant } from './ficheDuPorteur';
-import { applyEffects, applyEffectsLoot } from './combatEffects';
+import { applyEffects, applyEffectsLoot } from './effets/effets';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
-import type { LootGear } from './pendings';
+import type { LootGear } from './pendings/butin';
 import { nomDe } from '../engine/nom';
 
 const source = { book: 'livre-de-base', page: 1 } as const;
@@ -37,13 +37,13 @@ const qualite = (id: string, label: string) => ({ id, type: 'qualities', label, 
 const reussite = (palier: 'stupefiant' | 'impressionnant' | 'normal' | 'minime') => ({ on: 'reussite', palier, resolver: 'identifyByResearch' }) as const;
 
 const LIVRE = {
-  'books.json': [{ id: 'livre-de-base', type: 'books', label: 'Livre de base (fixture)', abbr: 'LDB', language: null, folder: null }],
+  'books.json': [{ id: 'livre-de-base', type: 'books', label: 'Livre de base (fixture)', abbr: 'LDB', langue: null, folder: null }],
   'activities.json': [
     { id: IDENTIFICATION, type: 'activities', label: 'Identification (fixture)', icon: 'navigation/identifier', contexts: ['interlude'], source,
       tests: [{ skill: { id: 'savoir', spec: 'magie' }, difficulty: 'intermediaire' }], resolver: 'identify' },
     { id: RECHERCHE, type: 'activities', label: 'Recherche (fixture)', icon: 'navigation/identifier', contexts: ['interlude'], source,
       tests: [{ skill: { id: 'recherche' }, difficulty: 'complexe' }], resolver: 'identifyByResearch',
-      outcomes: [reussite('stupefiant'), reussite('impressionnant'), reussite('normal'), reussite('minime')] },
+      issues: [reussite('stupefiant'), reussite('impressionnant'), reussite('normal'), reussite('minime')] },
   ],
   'qualities.json': [qualite(Q0, 'Q0 (fixture)'), qualite(Q1, 'Q1 (fixture)'), qualite(Q2, 'Q2 (fixture)'),
     { id: 'atout-d-arme-6859', type: 'qualities', label: 'Atout d’arme (fixture)', polarite: 'atout', subType: 'arme', source }],
@@ -102,8 +102,8 @@ const E = (h: Combatant, x: ConnaissanceDObjet, src?: SourceDuFait) => entreeDeF
 /** Le banc d'un intermède ouvert, trois Activités à Alma, qui porte `items`. */
 function intermede(h: Combatant): Banc {
   const banc = ouvrirLeBanc({ desFixes: true, catalogue: CAT });
-  banc.setState({ party: [h], battle: null, pendingActivity: null });
-  banc.setState({ interlude: { weeks: 1, phase: 'activities', perHero: { [h.id]: { left: 3, granted: 3, revenueBrass: 0 } } } });
+  banc.setState({ party: [h], battle: null, pendingCascade: null });
+  banc.setState({ interlude: { semaines: 1, phase: 'activities', perHero: { [h.id]: { left: 3, granted: 3, revenueBrass: 0 } } } });
   return banc;
 }
 /** Les étapes de cascade de la dernière Activité jouée. */
@@ -114,10 +114,10 @@ function jouerLActivite(banc: Banc, activite: string, cible: number, d100: numbe
   const entrees = capterLesEntrees(banc);
   const get = banc.getState;
   pratiquer(get, 'a', activite, { itemUid });
-  get().jetLancer('activite');
-  expect(get().pendingActivity!.target, 'la valeur du Test avant le dé').toBe(cible);
-  get().jetImposerLeResultat('activite', d100);
-  get().jetValider('activite');
+  get().jetLancer('cascade', idDeLActivite(get()));
+  expect(activiteOuverte(get())!.target, 'la valeur du Test avant le dé').toBe(cible);
+  get().jetImposerLeResultat('cascade', d100, idDeLActivite(get()));
+  get().jetValider('cascade');
   etapesJouees = draineCascade(get);
   return entrees.filter((e) => e.sorte === 'fait');
 }
@@ -128,7 +128,7 @@ const etat = (banc: Banc, uid = 'art1') => {
 };
 
 describe('l’identification d’un artefact, Savoir (Magie) Intermédiaire (ADE II 04 l.43-52)', () => {
-  /** MUTATION : `magie` retirée de la branche réunie (`interludeFlow.ts`) — rouge. */
+  /** MUTATION : `magie` retirée de la branche réunie (`interlude/`) — rouge. */
   it('C1 — Savoir 60, d100 05, DR +6 : identifié, magie connue', () => {
     const h = alma([art([Q0])], 50);
     const banc = intermede(h);
@@ -221,7 +221,7 @@ describe('l’identification d’un artefact, Savoir (Magie) Intermédiaire (ADE
     const h = { ...alma([art([Q0])]), skills: [] };
     const banc = intermede(h);
     pratiquer(banc.getState, 'a', IDENTIFICATION, { itemUid: 'art1' });
-    expect(banc.getState().pendingActivity).toBeNull();
+    expect(activiteOuverte(banc.getState())).toBeNull();
     expect(banc.getState().refus?.raison).toEqual({ motif: 'noSavoirMagie', qui: nomDe(h) });
   });
 
@@ -229,10 +229,10 @@ describe('l’identification d’un artefact, Savoir (Magie) Intermédiaire (ADE
     const h = alma([art([Q0])]);
     const banc = intermede(h);
     pratiquer(banc.getState, 'a', IDENTIFICATION, { itemUid: 'art1' });
-    expect(banc.getState().pendingActivity).toMatchObject({ kind: 'catalog', activityId: IDENTIFICATION, difficulty: 'intermediaire' });
-    banc.getState().jetLancer('activite');
-    banc.getState().jetImposerLeResultat('activite', 25);
-    banc.getState().jetValider('activite');
+    expect(activiteOuverte(banc.getState())).toMatchObject({ activityId: IDENTIFICATION, difficulty: 'intermediaire' });
+    banc.getState().jetLancer('cascade', idDeLActivite(banc.getState()));
+    banc.getState().jetImposerLeResultat('cascade', 25, idDeLActivite(banc.getState()));
+    banc.getState().jetValider('cascade');
     expect(banc.getState().interlude!.perHero.a.left).toBe(2);
   });
 });

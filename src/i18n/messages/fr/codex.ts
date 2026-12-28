@@ -21,7 +21,7 @@ export const codex = {
   'codex.feu.gate': 'gâte {enc} Enc de marchandise qui ne résiste pas au feu par État et par Round',
   'codex.feu.auDe': '{mod} au dé',
   'codex.feu.acces': 'à atteindre : {test}',
-  // Registre JOUEUR du Codex (`noyau/codex/humanize.ts`, `noyau/codex/triggerLabels.ts`).
+  // Registre JOUEUR du Codex (`noyau/codex/humanize.ts`, `noyau/codex/mots/`, `noyau/codex/triggerLabels.ts`).
   'codex.qui.lanceur': 'le lanceur',
   'codex.qui.porteur': 'le porteur',
   'codex.qui.cible': 'la cible',
@@ -567,7 +567,7 @@ export const codex = {
   'codex.op.guerisonComplete': 'guérit toutes ses Blessures',
   'codex.op.guerisonComplete.releve': 'revient d’entre les morts et guérit toutes ses Blessures',
   'codex.op.soinDuLanceur': 'le lanceur récupère {n} PB',
-  'codex.op.condition': "gagne {fois}l'État {etat}{perSL}{duree}{parRound}{determination}",
+  'codex.op.condition': "gagne {fois}l'État {etat}{parDR}{duree}{parRound}{determination}",
   'codex.op.condition.parRound': ' à chaque Round',
   'codex.op.finDePsychologie': "n'est plus sous l'effet de {nom}",
   'codex.op.finDePsychologie.instance': "n'est plus sous l'effet de cet état",

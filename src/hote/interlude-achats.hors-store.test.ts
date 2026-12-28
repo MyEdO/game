@@ -11,7 +11,7 @@ import { validerLeLotDeDes } from '../noyau/cargaison.testkit';
 import { tirerSansEffet } from '../noyau/interlude.testkit';
 import { placeServiceMerchantId, type PlaceService } from '../noyau/worldMap';
 import { composerLeJeu } from './catalogue';
-import { zonesDeLEcran } from './ecran';
+import { zonesDeLEcran } from './ecran/ensemble';
 import type { Bouton, Element } from './elements';
 import { envoyerLIntention, intentionDuGeste, lireGeste } from './geste';
 import { fenetreADessiner } from './gestes';

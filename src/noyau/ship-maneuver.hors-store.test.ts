@@ -7,23 +7,22 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
 import { makeRNG } from '../engine/dice';
 import { ECHEC_SANS_JET } from '../engine/tests';
-import { jete } from '../engine/tests.testkit';
 import { emptyScene } from './monde/scene';
 import {
   applyShipManeuver,
   deriveManeuver,
   deriveManeuverFromCrew,
-  maneuverCrewTotal,
   maneuverSansJet,
   manoeuvrerParLeBarreur,
   shipManeuverParams,
 } from './shipManeuver';
+import { fenetreADessiner } from '../hote/gestes';
+import { modalOwnerOf } from './modalArbiter';
 import * as navalTraitsMod from '../engine/navalTraits';
-import { crewTestSuccess, crewRoleValue } from '../engine/crewMorale';
+import { crewTestSuccess } from '../engine/crewMorale';
 import { refusPersonneNePeutTenter } from '../engine/skills';
 import { entreeDeRefus } from '../engine/journal';
 import { humanizeRefus } from './codex/refus';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { progressionMovement } from '../engine/shipNavigation';
 import type { TravelPlan } from './travelFlow';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -35,6 +34,8 @@ import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { lancerLeScenario } from './lancementDeScenario';
 import { capEnCombat, coquesDeLaScene, provenanceDesNavires } from './planDeNavire';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { manoeuvreEnCours, rangeeDe, totalDEquipage } from './equipageEnCombat.testkit';
+import { fenetreDeManoeuvre } from './combat/manoeuvreDuNavire';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -358,22 +359,19 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
 
   it('manoeuvrerLeNavire ouvre le Test d’équipage (participants) ; setTurn ; roll PJ ; confirm → Action consommée', () => {
     seedBattleRng(7);
-    banc.setState({ battle: { combatants: [ship(), helm()], order: ['helm'], turn: 0, acted: false, log: [] } as never, party: [helm()], facing: { ship: 'N' }, pendingShipManeuver: null, scene: null as never });
+    banc.setState({ battle: { combatants: [ship(), helm()], order: ['helm'], turn: 0, acted: false, log: [] } as never, party: [helm()], facing: { ship: 'N' }, scene: null as never });
     banc.getState().manoeuvrerLeNavire('helm');
-    const p = banc.getState().pendingShipManeuver!;
-    expect(p.shipId).toBe('ship');
-    expect(p.participants.some((x) => x.id === 'helm')).toBe(true); // le Timonier (helm) est contributeur
-    banc.getState().jetRegler('manoeuvreDuNavire', 'virage', 2); // tribord 90° (virage ⟂ jet)
-    expect(banc.getState().pendingShipManeuver!.turnSteps).toBe(2);
-    banc.getState().jetLancer('manoeuvreDuNavire', 'helm'); // le PJ lance SON rôle (interactif)
-    expect(banc.getState().pendingShipManeuver!.participants.every((x) => x.result)).toBe(true);
+    const p = manoeuvreEnCours(banc.getState())!;
+    expect([p.meta?.hullId, rangeeDe(p, 'helm').roleId]).toEqual(['ship', 'timonier']);
+    banc.getState().jetRegler('cascade', 'virage', 2, p.id); // tribord 90° (virage ⟂ jet)
+    expect(fenetreDeManoeuvre(banc.getState())!.virage.choisie).toBe(2);
+    banc.getState().jetLancer('cascadeEnBande', 'helm'); // le PJ lance SON rôle (interactif)
     expect(banc.getState().facing.ship).toBe('N'); // cap encore intact : application différée à la confirmation
-    const { participants, essentialRoleId, undercrew, extraDR } = banc.getState().pendingShipManeuver!;
     const { catalogue } = banc.getState();
-    const { dr, success } = deriveManeuverFromCrew(ship(), maneuverCrewTotal(participants, essentialRoleId, undercrew, extraDR), 'maritime', catalogue);
-    banc.getState().jetValider('manoeuvreDuNavire');
+    const { dr, success } = deriveManeuverFromCrew(ship(), totalDEquipage(manoeuvreEnCours(banc.getState())!), 'maritime', catalogue);
+    banc.getState().jetValider('cascade');
     const st = banc.getState();
-    expect(st.pendingShipManeuver).toBeNull();
+    expect(manoeuvreEnCours(st)).toBeUndefined();
     expect(st.battle!.acted).toBe(true); // un jet = une Action
     expect(st.battle!.log.map((l) => l.entree).filter((e) => e.sorte === 'testDEquipage')).toEqual([{ sorte: 'testDEquipage', libelle: 'Manœuvrer', dr, reussi: success }]);
   });
@@ -384,13 +382,13 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
   const ouvreAvecSansVoile = (): void => {
     seedBattleRng(7);
     const shipC = { ...ship(), crewIds: ['helm', 'muet'] } as unknown as Combatant;
-    banc.setState({ battle: { combatants: [shipC, helm(), sansVoile()], order: ['helm'], turn: 0, acted: false, log: [] } as never, party: [helm(), sansVoile()], facing: { ship: 'N' }, pendingShipManeuver: null, scene: null as never });
+    banc.setState({ battle: { combatants: [shipC, helm(), sansVoile()], order: ['helm'], turn: 0, acted: false, log: [] } as never, party: [helm(), sansVoile()], facing: { ship: 'N' }, scene: null as never });
     banc.getState().manoeuvrerLeNavire('helm');
   };
 
   it('rôle que son titulaire ne peut pas tenter : N+1 rangées, dont UNE échec sans jet à refus nommé (LDB 09 l.30 ; #2588 Q1)', () => {
     ouvreAvecSansVoile();
-    const parts = banc.getState().pendingShipManeuver!.participants;
+    const parts = manoeuvreEnCours(banc.getState())!.participants!;
     expect(parts.map((x) => x.id)).toEqual(['helm', 'muet']);
     const muet = parts.find((x) => x.id === 'muet')!;
     expect(muet.result).toEqual(ECHEC_SANS_JET);
@@ -401,48 +399,69 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
 
   it('rôle non tentable : le total = Σ des N jets + DR plats, la ligne sans jet n’y pèse rien (MDG 14 l.13)', () => {
     ouvreAvecSansVoile();
-    banc.getState().jetLancer('manoeuvreDuNavire', 'helm');
-    const p = banc.getState().pendingShipManeuver!;
-    const helmSl = jete(p.participants.find((x) => x.id === 'helm')!.result).sl;
-    const plats = maneuverCrewTotal([], p.essentialRoleId, p.undercrew, p.extraDR);
-    expect(maneuverCrewTotal(p.participants, p.essentialRoleId, p.undercrew, p.extraDR)).toBe(helmSl + plats);
+    banc.getState().jetLancer('cascadeEnBande', 'helm');
+    const p = manoeuvreEnCours(banc.getState())!;
+    const muet = totalDEquipage(p) - totalDEquipage({ ...p, participants: [rangeeDe(p, 'helm')] });
+    expect(muet).toBe(0);
   });
 
   it('rôle non tentable : ni jet, ni Résilience, ni Chance — aucun tirage consommé (LDB 09 l.30 ; #2588 Q1)', () => {
     ouvreAvecSansVoile();
     const st = banc.getState();
-    st.jetLancer('manoeuvreDuNavire', 'muet');
-    st.jetForcerLaReussite('manoeuvreDuNavire', 'muet');
-    st.jetAjouterUnDR('manoeuvreDuNavire', 'muet');
-    st.jetRelancer('manoeuvreDuNavire', 'muet');
-    expect(banc.getState().pendingShipManeuver!.participants.find((x) => x.id === 'muet')!.result).toEqual(ECHEC_SANS_JET);
+    st.jetLancer('cascadeEnBande', 'muet');
+    st.jetForcerLaReussite('cascadeEnBande', 'muet');
+    st.jetAjouterUnDR('cascadeEnBande', 'muet');
+    st.jetRelancer('cascadeEnBande', 'muet');
+    expect(rangeeDe(manoeuvreEnCours(banc.getState()), 'muet').result).toEqual(ECHEC_SANS_JET);
     const muet = banc.getState().battle!.combatants.find((c) => c.id === 'muet')!;
     expect([muet.fortune, muet.resilience]).toEqual([2, 1]); // aucun point dépensé
     expect(battleRng().int(1, 1_000_000)).toBe(makeRNG(7).int(1, 1_000_000)); // le flux n'a rien tiré depuis la graine
   });
 
-  it('héros qui ne sert aucun navire → manoeuvrerLeNavire n’ouvre rien', () => {
-    banc.setState({ battle: { combatants: [helm()], order: ['helm'], turn: 0, acted: false, log: [] } as never, party: [], facing: {}, pendingShipManeuver: null, scene: null as never });
+  it('la fenêtre règle le virage, et l’annule sans rien coûter (MDG 13 l.49-75 ; MDG 14 l.53)', () => {
+    const ennemi = combattantDeTest({ id: 'ennemi', label: 'Ennemi', kind: 'ennemi', pos: { x: 20, y: 20 } });
+    banc.setState({ battle: { combatants: [ship(), helm(), ennemi], order: ['helm'], turn: 0, acted: false, log: [] } as never, party: [helm()], facing: { ship: 'N' }, scene: null as never });
     banc.getState().manoeuvrerLeNavire('helm');
-    expect(banc.getState().pendingShipManeuver).toBeNull();
+    const ouverts = fenetreADessiner(banc.getState())!.gestes.filter((e) => e.ouvert).map((e) => e.cle);
+    expect(ouverts).toEqual(expect.arrayContaining(['jetRegler@cascade#virage', 'jetAnnuler@cascade']));
+    banc.getState().jetRegler('cascade', 'virage', 2, manoeuvreEnCours(banc.getState())!.id);
+    banc.getState().jetAnnuler('cascade');
+    const { battle, facing, pendingCascade } = banc.getState();
+    expect([pendingCascade, facing.ship, battle!.acted, battle!.log, battle!.combatants[0].pos]).toEqual([null, 'N', false, [], { x: 5, y: 5 }]);
+  });
+
+  it('sans joueur à bord, qui a la main attend à la fenêtre et choisit le virage (MDG 14 l.13)', () => {
+    const coque = { ...ship(), kind: 'heros' as const };
+    banc.setState({ battle: { combatants: [coque, { ...helm(), kind: 'pnj' }], order: ['ship'], turn: 0, acted: false, log: [] } as never, party: [], facing: { ship: 'N' }, scene: null as never });
+    banc.getState().manoeuvrerLeNavire('ship');
+    const etape = manoeuvreEnCours(banc.getState())!;
+    expect([etape.decideur, modalOwnerOf(banc.getState()), !!rangeeDe(etape, 'helm').result]).toEqual(['ship', 'ship', true]);
+    banc.getState().jetRegler('cascade', 'virage', 2, etape.id);
+    expect(fenetreDeManoeuvre(banc.getState())!.virage.choisie).toBe(2);
+    banc.getState().jetValider('cascade');
+    expect([banc.getState().pendingCascade, banc.getState().battle!.crewActed]).toEqual([null, { ship: ['helm'] }]);
+  });
+
+  it('héros qui ne sert aucun navire → manoeuvrerLeNavire n’ouvre rien', () => {
+    banc.setState({ battle: { combatants: [helm()], order: ['helm'], turn: 0, acted: false, log: [] } as never, party: [], facing: {}, scene: null as never });
+    banc.getState().manoeuvrerLeNavire('helm');
+    expect(manoeuvreEnCours(banc.getState())).toBeUndefined();
   });
 
   it('Action déjà dépensée → manoeuvrerLeNavire n’ouvre rien', () => {
-    banc.setState({ battle: { combatants: [ship(), helm()], order: ['helm'], turn: 0, acted: true, log: [] } as never, party: [], facing: { ship: 'N' }, pendingShipManeuver: null, scene: null as never });
+    banc.setState({ battle: { combatants: [ship(), helm()], order: ['helm'], turn: 0, acted: true, log: [] } as never, party: [], facing: { ship: 'N' }, scene: null as never });
     banc.getState().manoeuvrerLeNavire('helm');
-    expect(banc.getState().pendingShipManeuver).toBeNull();
+    expect(manoeuvreEnCours(banc.getState())).toBeUndefined();
   });
 
-  // #351 : `navalTestTypeDR(traits,'manoeuvre')` (#221 skillDRBonus ciblé testType) s'additionne UNE fois, au
-  // site canonique UNIQUE (openCrewTestPending, comme la bordée/le Test d'équipage générique) ;
-  // shipManeuverParams.extraDR (consommé par deriveManeuverFromCrew) ne porte JAMAIS de terme `testType`.
-  it('shipManeuverParams n’ajoute JAMAIS le mod `testType:"manoeuvre"` (site canonique = openCrewTestPending seul)', () => {
+  // #351 : `navalTestTypeDR(traits,'manoeuvre')` s'additionne UNE fois, à la bande (`drPlatsDEquipage`).
+  it('shipManeuverParams n’ajoute JAMAIS le mod `testType:"manoeuvre"` (site canonique : `drPlatsDEquipage`)', () => {
     const shipC = ship();
     const baseline = shipManeuverParams(shipC, 'maritime', banc.getState().catalogue).extraDR; // sans mod `testType`
     const spy = vi.spyOn(navalTraitsMod, 'navalTestTypeDR').mockImplementation((_traits, testTypeId) => (testTypeId === 'manoeuvre' ? 3 : 0));
     try {
       // Si shipManeuverParams consommait encore `navalTestTypeDR('manoeuvre')`, cette valeur (3) SE VERRAIT ICI —
-      // elle ne doit rien changer : le mod est UNIQUEMENT lu par `openCrewTestPending` (combatSlice.ts).
+      // elle ne doit rien changer : le mod est lu par `drPlatsDEquipage` seul.
       expect(shipManeuverParams(shipC, 'maritime', banc.getState().catalogue).extraDR).toBe(baseline);
     } finally {
       spy.mockRestore();
@@ -453,13 +472,12 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
     const spy = vi.spyOn(navalTraitsMod, 'navalTestTypeDR').mockImplementation((_traits, testTypeId) => (testTypeId === 'manoeuvre' ? 3 : 0));
     try {
       seedBattleRng(7);
-      banc.setState({ battle: { combatants: [ship(), helm()], order: ['helm'], turn: 0, acted: false, log: [] } as never, party: [helm()], facing: { ship: 'N' }, pendingShipManeuver: null, scene: null as never });
+      banc.setState({ battle: { combatants: [ship(), helm()], order: ['helm'], turn: 0, acted: false, log: [] } as never, party: [helm()], facing: { ship: 'N' }, scene: null as never });
       banc.getState().manoeuvrerLeNavire('helm');
-      const p = banc.getState().pendingShipManeuver!;
-      expect(p.extraDR).toBe(3); // openCrewTestPending : SEUL site d'addition du mod
-      banc.getState().jetLancer('manoeuvreDuNavire', 'helm');
-      const rolled = banc.getState().pendingShipManeuver!;
-      const total = maneuverCrewTotal(rolled.participants, rolled.essentialRoleId, rolled.undercrew, rolled.extraDR);
+      const p = manoeuvreEnCours(banc.getState())!;
+      expect(p.meta?.aggregateFlatDR).toBe(3);
+      banc.getState().jetLancer('cascadeEnBande', 'helm');
+      const total = totalDEquipage(manoeuvreEnCours(banc.getState())!);
       const shipC = banc.getState().battle!.combatants.find((c) => c.id === 'ship')!;
       const params = shipManeuverParams(shipC, 'maritime', banc.getState().catalogue); // n'a jamais lu le mod `testType` (test précédent)
       const result = deriveManeuverFromCrew(shipC, total, 'maritime', banc.getState().catalogue);
@@ -486,30 +504,5 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
     banc.recomposer(catalogueDeTest({ ...livreDe(catalogue), regles: { ...catalogue.composition.regles, 'equipage-zero-dr-succes': true } }));
     expect(deriveManeuverFromCrew(shipC, crewTotal, 'maritime', banc.getState().catalogue).success).toBe(true); // Succès Minime → le navire vire
     expect(deriveManeuverFromCrew(shipC, crewTotal - 1, 'maritime', banc.getState().catalogue).success).toBe(false); // −1 reste un échec
-  });
-});
-
-describe('Test d’équipage : un rôle devenu non tentable au jet pose le refus avec l’échec sans jet (LDB 09 l.30 ; #2588 Q1)', () => {
-  it('le Timonier perd sa Voile entre l’ouverture et son jet : sa rangée naît ECHEC_SANS_JET avec SON refus', () => {
-    seedBattleRng(7);
-    const helm = combattantDeTest({ id: 'helm', label: 'Timonier', kind: 'heros',
-      characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-      wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], fortune: 2, resilience: 1,
-      skills: [{ id: 'voile', spec: 'chaland', characteristic: 'agilite', advances: 40 }], talents: [], weapons: [],
-      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos: { x: 5, y: 5 } });
-    const ship = combattantDeTest({ id: 'ship', label: 'Barge', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['helm'], pos: { x: 5, y: 5 }, conditions: [], weapons: [] });
-    banc.setState({ battle: { combatants: [ship, helm], order: ['helm'], turn: 0, acted: false, log: [] } as never, party: [helm], facing: { ship: 'N' }, pendingShipManeuver: null, scene: null as never });
-    banc.getState().manoeuvrerLeNavire('helm');
-    const part = banc.getState().pendingShipManeuver!.participants.find((x) => x.id === 'helm')!;
-    expect(part.result).toBeNull();
-    const b = banc.getState().battle!;
-    const sansVoile = { ...helm, skills: [] } as unknown as Combatant;
-    banc.setState({ battle: { ...b, combatants: b.combatants.map((c) => (c.id === 'helm' ? sansVoile : c)) } });
-    banc.getState().jetLancer('manoeuvreDuNavire', 'helm');
-    const apres = banc.getState().pendingShipManeuver!.participants.find((x) => x.id === 'helm')!;
-    const attendu = crewRoleValue(sansVoile, entreeDe('crewRoles', part.roleId, banc.getState().catalogue)!, apres.navigation, undefined, banc.getState().catalogue).refus;
-    expect(attendu).toBeDefined();
-    expect(apres.result).toEqual(ECHEC_SANS_JET);
-    expect(apres.refus).toEqual(attendu);
   });
 });

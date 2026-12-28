@@ -9,7 +9,7 @@ import { qualiteDeFixture } from '../../engine/bouclierDuCrb.testkit';
 import type { AttackResult } from '../../engine/combat';
 import { hasCondition, poserLEtat } from '../../engine/conditions';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../../engine/combattantDeTest.testkit';
-import { itemFromTrappingById } from '../../engine/items';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
 import { nomDe } from '../../engine/nom';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { issueDuCoupDeTest } from '../../engine/journal.testkit';
@@ -18,7 +18,7 @@ import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { seedBattleRng } from '../battleRng';
 import { areaTargets, resolveWeaponArea } from '../combatArea';
 import { offresDeLActif } from '../actionRegistry';
-import { applyAttackResult } from './enchainement';
+import { applyAttackResult } from './toucheDuCoup';
 import { buildAiInput } from './vueIA';
 import { firedAttackBlock } from './environnement';
 import { chooseEnemyAction } from '../monde/ai';
@@ -53,7 +53,7 @@ const FIXTURES: Omit<LivreDeTest, 'regles'> = {
   ] as unknown as NonNullable<LivreDeTest['qualities.json']>,
   'trappings.json': [{
     id: BOLAS, type: 'trappings', label: BOLAS, accord: 'masculin', categorie: 'distance', subType: { id: 'lancer' }, enc: 0, availability: 'rare',
-    reach: null, range: { bf: 3 }, loc: null, pa: null, damage: { plusBF: true, flat: 0, bare: true }, qualities: [], price: null, source: sourceDuCoeur('4e'),
+    reach: null, range: { bf: 3 }, localisation: null, pa: null, damage: { plusBF: true, flat: 0, bare: true }, qualities: [], price: null, source: sourceDuCoeur('4e'),
     variants: [{ when: { coeur: '5e' }, source: sourceDuCoeur('5e'), onHitEffects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'si', condition: SUR_UNE_JAMBE, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [
       { op: 'condition', id: { id: 'empetre' }, value: 1, escapeStrength: 35 }, { op: 'condition', id: { id: 'a-terre' } }] } } } }] }],
   }] as unknown as NonNullable<LivreDeTest['trappings.json']>,

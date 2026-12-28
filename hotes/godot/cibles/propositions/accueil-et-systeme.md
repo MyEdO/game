@@ -48,7 +48,7 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
   (`affecterLEmplacementAuSiege(emplacement, siege)`, `siegesOfferts`, `src/noyau/sieges.ts` ; refus « Cet emplacement est déjà
   occupé. », « Ce siège n’est pas à la table. »), décidé par l'hôte seul.
 - Dans ces deux états, « Modifier » à côté de « Renvoyer » ouvre la création sur le héros :
-  `{creation:{geste:'ouvrir', args:[heroId]}}` (`herosDuGroupe`, `src/hote/ecran.ts`), au brouillon de son entrée de
+  `{creation:{geste:'ouvrir', args:[heroId]}}` (`herosDuGroupe`, `src/hote/ecran/ensemble.ts`), au brouillon de son entrée de
   roster, sinon à celui de `draftFromHero` (`src/noyau/creation/brouillon.ts`) ; l'engagement le remplace en place
   (`remplacerLeHeros`, `src/noyau/partyFlow.ts`), sous la même entrée de roster. Fermé quand une création est en cours ou
   que le héros est d'un autre siège, absent une fois la partie en cours.

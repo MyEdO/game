@@ -6,7 +6,7 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
-import { runFlow } from '../noyau/combatEffects';
+import { runFlow } from '../noyau/effets/effets';
 import { testFlow } from '../noyau/monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -21,6 +21,7 @@ import { cleDeFixture } from '../noyau/noyau.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { elementsDesGestes } from './elements';
 import type { Appel, Bouton, Choix } from './elements';
+import { idDuTest, testOuvert } from '../noyau/testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -29,7 +30,7 @@ const heros = (id: string, dexterite: number) => combattantDeTest({ id, label: i
 
 /** La rangée des participants que la fenêtre dessine. */
 const rangee = (): Choix => {
-  const gestes = (fenetreADessiner(banc.getState())?.gestes ?? []).filter((g) => g.ouvert && g.cle === 'jetRegler@test#participants');
+  const gestes = (fenetreADessiner(banc.getState())?.gestes ?? []).filter((g) => g.ouvert && g.cle === 'jetRegler@cascade#participants');
   const [element] = elementsDesGestes(gestes);
   return element as Choix;
 };
@@ -37,19 +38,19 @@ const lue = () => rangee().valeurs.map((b: Bouton) => [b.libelle, (b.jeu as Appe
 
 describe('réglage des participants à la fenêtre', () => {
   beforeEach(() => {
-    banc.setState({ battle: null, pendingTest: null, party: [heros('h1', 55), heros('h2', 35)] });
-    runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    banc.setState({ battle: null, pendingCascade: null, party: [heros('h1', 55), heros('h2', 35)] });
+    runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
   });
 
   it('une rangée de choix : chaque valeur pose sa liste, pressée quand elle ôte un participant retenu', () => {
     expect(rangee().type).toBe('choix');
-    expect(lue()).toEqual([['h1', ['test', 'participants', ['h2']], true, null], ['h2', ['test', 'participants', ['h1']], true, null]]);
+    expect(lue()).toEqual([['h1', ['cascade', 'participants', ['h2'], idDuTest(banc.getState())], true, null], ['h2', ['cascade', 'participants', ['h1'], idDuTest(banc.getState())], true, null]]);
   });
 
   it('le clic joue la liste de sa valeur ; celle qui rajoute un membre n’est plus pressée', () => {
     const [h1] = rangee().valeurs;
     (banc.getState().jetRegler as (...a: unknown[]) => void)(...(h1.jeu as Appel).args);
-    expect(banc.getState().pendingTest!.actorId).toBe('h2');
+    expect(testOuvert(banc.getState())!.actorId).toBe('h2');
     expect(lue().map(([libelle, , presse]) => [libelle, presse])).toEqual([['h1', false], ['h2', true]]);
   });
 });
@@ -59,14 +60,14 @@ describe('réglage de la voie à la fenêtre', () => {
   const guide = combattantDeTest({ id: 'guide', label: 'guide', kind: 'heros', skills: [{ id: 'orientation', advances: 30 }] as never });
   /** L'argument `valeur` du réglage de la voie : la voie retenue, et chaque voie offerte, nommée. */
   const laVoie = () => {
-    const geste = (fenetreADessiner(banc.getState())?.gestes ?? []).find((g) => g.cle === 'jetRegler@test#voie');
+    const geste = (fenetreADessiner(banc.getState())?.gestes ?? []).find((g) => g.cle === 'jetRegler@cascade#voie');
     const valeur = geste?.arguments.find((a) => a.nom === 'valeur');
     return [geste?.ouvert, valeur?.valeur, valeur?.valeurs?.map((v) => [v.valeur, v.libelle, v.refus])];
   };
 
   beforeEach(() => {
-    banc.setState({ battle: null, pendingTest: null, party: [savant, guide] });
-    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'orientation' }, ou: [{ skill: { id: 'savoir', spec: 'reikland' } }], requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    banc.setState({ battle: null, pendingCascade: null, party: [savant, guide] });
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'orientation' }, ou: [{ skill: { id: 'savoir', spec: 'reikland' } }], drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
   });
 
   it('chaque voie que le groupe peut tenter, nommée ; la voie du meilleur, retenue', () => {
@@ -75,8 +76,8 @@ describe('réglage de la voie à la fenêtre', () => {
   });
 
   it('la voie réglée est la valeur courante, et le jeteur de cette voie jette', () => {
-    banc.getState().jetRegler('test', 'voie', 'orientation');
-    expect([laVoie()[1], banc.getState().pendingTest?.actorId]).toEqual(['orientation', 'guide']);
+    banc.getState().jetRegler('cascade', 'voie', 'orientation', idDuTest(banc.getState()));
+    expect([laVoie()[1], testOuvert(banc.getState())?.actorId]).toEqual(['orientation', 'guide']);
   });
 });
 
@@ -93,7 +94,7 @@ describe('réglage de la voie d’une séquence à deux Tests à voies : chaque 
       porteur('guide', [{ id: 'orientation', advances: 30 }]), porteur('savant', [{ id: 'savoir', spec: 'reikland', advances: 40 }]),
       porteur('charpentier', [{ id: 'metier', spec: 'charpentier', advances: 30 }]), porteur('constructeur', [{ id: 'metier', spec: 'construction-de-bateaux', advances: 40 }]),
     ];
-    banc.setState({ party: membres, battle: null, pendingTest: null, pendingCascade: null, suspendedCascades: [], journal: [] });
+    banc.setState({ party: membres, battle: null, pendingCascade: null, suspendedCascades: [], journal: [] });
     const kind = cleDeFixture('etape-a-voies');
     const stake = combatStakeRef('taverne-partie', { values: { jeu: 'x', adversaire: 'y', mise: 'aucune' } });
     const etape = (id: string, voies: { test: { skill: { id: string; spec?: string } } }[]) =>

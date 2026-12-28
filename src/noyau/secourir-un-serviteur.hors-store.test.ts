@@ -16,6 +16,8 @@ import { buildAiInput } from './combat/vueIA';
 import { castSpell } from './combat/incantation';
 import { touchActors } from './combatOrParty';
 import { inBattleId, porteurParId } from './monde/combatants';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const SORT = 'secourir-un-serviteur-magique';
 let banc: Banc;
@@ -51,9 +53,9 @@ const lancer = (maitre: Combatant, cible: string, enCombat: boolean, de: number,
   else g().incanterLeSort(maitre.id, SORT, cible);
   if (g().refus) return g().refus!.raison.motif;
   imposerLesD100(de);
-  g().jetLancer('incantation');
-  if (double) g().jetRegler('incantation', 'surincantationOption', 3);
-  g().jetValider('incantation');
+  jeterLIncantation(g());
+  if (double) g().jetRegler('cascade', 'surincantationOption', 3, idDeLIncantation(g()));
+  g().jetValider('cascade');
   draineEtapes(g);
   return lu(cible).wounds.current;
 };
@@ -78,9 +80,9 @@ describe.each([['hors combat', false], ['en combat', true]] as const)('%s', (_no
 it('hors combat, sans cible nommée, la bête admise ; au loin, aucune', () => {
   const { maitre } = poser(false);
   g().incanterLeSort(maitre.id, SORT);
-  expect(g().pendingCast?.targetId).toBe('sien');
+  expect(incantationEnCours(g())?.targetId).toBe('sien');
   poser(false);
-  banc.setState({ pendingCast: null, pendingCascade: null, possessions: g().possessions.map((p) => ({ ...p, location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('ubersreik') } } }) as Possession) });
+  banc.setState({ pendingCascade: null, possessions: g().possessions.map((p) => ({ ...p, location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('ubersreik') } } }) as Possession) });
   g().incanterLeSort(g().party[0].id, SORT);
   expect(g().refus?.raison.motif).toBe('cibleHorsDesBetes');
 });

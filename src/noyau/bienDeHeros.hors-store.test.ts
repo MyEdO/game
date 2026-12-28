@@ -10,7 +10,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { clore, confirmerLeTestDuFlow, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { draineCascade } from './cascade.testkit';
 import { avecLaPosition } from './compagnies';
-import { devisDeCloture } from './verdictsDInterlude';
+import { devisDeCloture } from './verdictsDInterlude/cloture';
 import { interludeEnVue } from './interludeEnVue';
 import { refusDuChoix } from './choixDeFenetre';
 import { placeServices } from './worldMap';
@@ -26,6 +26,7 @@ import { testScene } from '../scenes/test-fixture';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { hasCondition } from '../engine/conditions';
+import { testOuvert } from './testDeScene.testkit';
 
 const REPAIRE = 'repaire-de-fixture';
 const FONDER = 'fonder-de-fixture';
@@ -52,7 +53,7 @@ const activite = (id: string, flow: object, when: object) => ({ type: 'activitie
 const APPEL = { op: 'effetsDeclenches', effet: 'gros-bras', pourLaProchaineAventure: 'pendant', effects: [{ trigger: 'onCombatStart', on: 'soi', flow: { kind: 'si', condition: tenu(), alors: { kind: 'choix', invite: 'Appeler ?', options: [{ id: 'oui', label: 'Oui', flow: ops('target', { op: 'condition', id: { id: 'extenue' } }, { op: 'leverLEffetDurable', effet: 'gros-bras' }) }, { id: 'non', label: 'Non', flow: RIEN }] } } }] };
 const CATALOGUE = catalogueAvec({
   'lieux-services.json': [{ id: REPAIRE, type: 'lieux-services', label: 'Repaire de fixture', icon: 'objet/dague', source,
-    niveaux: COUTS.map((brass) => ({ cout: { montant: { brass }, payeur: 'heros' }, source })), bienDeHeros: true, entretien: [TENIR] } as never],
+    niveaux: COUTS.map((brass) => ({ price: { montant: { brass }, payeur: 'heros' }, source })), bienDeHeros: true, entretien: [TENIR] } as never],
   'activities.json': [
     activite(FONDER, { kind: 'effet', effet: { type: 'batir', sortes: [REPAIRE] } }, { kind: 'not', of: tenu() }),
     activite(AGRANDIR, { kind: 'test', test: TEST, reussite: { kind: 'effet', effet: { type: 'developper', sorte: { id: REPAIRE } } }, echec: RIEN }, tenu()),
@@ -142,13 +143,13 @@ describe('le développer', () => {
     expect([refus(monter({ niveau: 1, ici: CAMPAGNE }), AGRANDIR), refus(monter({ niveau: 1 }), AGRANDIR, AUTRE)]).toEqual([{ motif: 'accesReserve', texte: `Refus ${AGRANDIR}` }, { motif: 'accesReserve', texte: `Refus ${AGRANDIR}` }]);
     const pauvre = monter({ niveau: 2, brass: COUTS[2] - 1 });
     pratiquer(pauvre.getState, BOSS, AGRANDIR);
-    expect([pauvre.getState().pendingTest, bourse(pauvre)]).toEqual([null, COUTS[2] - 1]);
+    expect([testOuvert(pauvre.getState()), bourse(pauvre)]).toEqual([null, COUTS[2] - 1]);
   });
 
   it('à son dernier niveau, ne se développe plus', () => {
     const banc = monter({ niveau: COUTS.length });
     pratiquer(banc.getState, BOSS, AGRANDIR);
-    expect([banc.getState().pendingTest, bourse(banc)]).toEqual([null, 30000]);
+    expect([testOuvert(banc.getState()), bourse(banc)]).toEqual([null, 30000]);
   });
 
   it('ne se développe par aucune offre de son lieu', () => {

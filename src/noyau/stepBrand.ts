@@ -30,7 +30,7 @@
  * MARQUE PUREMENT TYPOLOGIQUE : `declare const` — aucune valeur à l'exécution, donc une étape marquée
  * traverse le JSON d'une sauvegarde sans rien perdre et `Object.getOwnPropertySymbols` la rend vide.
  */
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 
 declare const CASCADE_STEP_BRAND: unique symbol;
 

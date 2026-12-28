@@ -2699,8 +2699,8 @@
          "h": 5
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 58,
        "material": {
         "id": "toit-ardoise"
@@ -2718,8 +2718,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 45,
        "material": {
         "id": "tuile"
@@ -2737,8 +2737,8 @@
          "h": 2
         }
        ],
-       "levels": 1,
-       "profile": "hip",
+       "niveaux": 1,
+       "profilDuToit": "hip",
        "pitchDeg": 68,
        "material": {
         "id": "toit-ardoise"
@@ -2756,8 +2756,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "hip",
+       "niveaux": 1,
+       "profilDuToit": "hip",
        "pitchDeg": 55,
        "material": {
         "id": "toit-ardoise"
@@ -4965,8 +4965,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 42,
        "material": {
         "id": "tuile"
@@ -4984,8 +4984,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 48,
        "material": {
         "id": "toit-ardoise"
@@ -5003,8 +5003,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 45,
        "material": {
         "id": "tuile"
@@ -5022,8 +5022,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 55,
        "material": {
         "id": "toit-ardoise"
@@ -7691,8 +7691,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "shed",
+       "niveaux": 1,
+       "profilDuToit": "shed",
        "pitchDeg": 30,
        "material": {
         "id": "chaume"
@@ -7710,8 +7710,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "shed",
+       "niveaux": 1,
+       "profilDuToit": "shed",
        "pitchDeg": 25,
        "material": {
         "id": "toit-ardoise"
@@ -7729,8 +7729,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 60,
        "material": {
         "id": "toit-ardoise"
@@ -7748,8 +7748,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 64,
        "material": {
         "id": "tuile"
@@ -7767,8 +7767,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 58,
        "material": {
         "id": "tuile"
@@ -7786,8 +7786,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 62,
        "material": {
         "id": "toit-ardoise"
@@ -7805,8 +7805,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 66,
        "material": {
         "id": "tuile"
@@ -7824,8 +7824,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 57,
        "material": {
         "id": "chaume"
@@ -7843,8 +7843,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 61,
        "material": {
         "id": "toit-ardoise"
@@ -7862,8 +7862,8 @@
          "h": 2
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 45,
        "material": {
         "id": "chaume"
@@ -7881,8 +7881,8 @@
          "h": 2
         }
        ],
-       "levels": 1,
-       "profile": "shed",
+       "niveaux": 1,
+       "profilDuToit": "shed",
        "pitchDeg": 28,
        "material": {
         "id": "chaume"
@@ -7900,8 +7900,8 @@
          "h": 2
         }
        ],
-       "levels": 1,
-       "profile": "shed",
+       "niveaux": 1,
+       "profilDuToit": "shed",
        "pitchDeg": 25,
        "material": {
         "id": "toit-ardoise"
@@ -10066,8 +10066,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 45,
        "material": {
         "id": "tuile"
@@ -10085,8 +10085,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 55,
        "material": {
         "id": "tuile"
@@ -10104,8 +10104,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 45,
        "material": {
         "id": "toit-ardoise"
@@ -10123,8 +10123,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "tuile"
@@ -10142,8 +10142,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 48,
        "material": {
         "id": "toit-ardoise"
@@ -10161,8 +10161,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "shed",
+       "niveaux": 1,
+       "profilDuToit": "shed",
        "pitchDeg": 28,
        "material": {
         "id": "tuile"
@@ -10180,8 +10180,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 40,
        "material": {
         "id": "chaume"
@@ -12179,8 +12179,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 40,
        "material": {
         "id": "tuile"
@@ -12198,8 +12198,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 48,
        "material": {
         "id": "tuile"
@@ -12217,8 +12217,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "hip",
+       "niveaux": 1,
+       "profilDuToit": "hip",
        "pitchDeg": 50,
        "material": {
         "id": "toit-ardoise"
@@ -12236,8 +12236,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 45,
        "material": {
         "id": "tuile"
@@ -12255,8 +12255,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 40,
        "material": {
         "id": "tuile"
@@ -12274,8 +12274,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 42,
        "material": {
         "id": "tuile"
@@ -12293,8 +12293,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "shed",
+       "niveaux": 1,
+       "profilDuToit": "shed",
        "pitchDeg": 25,
        "material": {
         "id": "toit-ardoise"
@@ -15225,8 +15225,8 @@
          "h": 2
         }
        ],
-       "levels": 1,
-       "profile": "shed",
+       "niveaux": 1,
+       "profilDuToit": "shed",
        "pitchDeg": 28,
        "material": {
         "id": "chaume"
@@ -15244,8 +15244,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 40,
        "material": {
         "id": "chaume"
@@ -15263,8 +15263,8 @@
          "h": 2
         }
        ],
-       "levels": 1,
-       "profile": "shed",
+       "niveaux": 1,
+       "profilDuToit": "shed",
        "pitchDeg": 25,
        "material": {
         "id": "chaume"
@@ -15282,8 +15282,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "toit-ardoise"
@@ -15301,8 +15301,8 @@
          "h": 2
         }
        ],
-       "levels": 1,
-       "profile": "shed",
+       "niveaux": 1,
+       "profilDuToit": "shed",
        "pitchDeg": 22,
        "material": {
         "id": "chaume"
@@ -15320,8 +15320,8 @@
          "h": 2
         }
        ],
-       "levels": 1,
-       "profile": "shed",
+       "niveaux": 1,
+       "profilDuToit": "shed",
        "pitchDeg": 25,
        "material": {
         "id": "chaume"
@@ -17944,8 +17944,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "toit-ardoise"
@@ -17963,8 +17963,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 45,
        "material": {
         "id": "chaume"
@@ -17982,8 +17982,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 55,
        "material": {
         "id": "chaume"
@@ -18001,8 +18001,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 42,
        "material": {
         "id": "tuile"
@@ -18020,8 +18020,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "shed",
+       "niveaux": 1,
+       "profilDuToit": "shed",
        "pitchDeg": 25,
        "material": {
         "id": "chaume"
@@ -18039,8 +18039,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 48,
        "material": {
         "id": "chaume"
@@ -18058,8 +18058,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "shed",
+       "niveaux": 1,
+       "profilDuToit": "shed",
        "pitchDeg": 25,
        "material": {
         "id": "toit-ardoise"
@@ -20995,8 +20995,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "hip",
+       "niveaux": 1,
+       "profilDuToit": "hip",
        "pitchDeg": 30,
        "material": {
         "id": "toit-ardoise"
@@ -21014,8 +21014,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 32,
        "material": {
         "id": "toit-ardoise"
@@ -21033,8 +21033,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 32,
        "material": {
         "id": "toit-ardoise"
@@ -21052,8 +21052,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 30,
        "material": {
         "id": "toit-ardoise"
@@ -21071,8 +21071,8 @@
          "h": 5
         }
        ],
-       "levels": 1,
-       "profile": "hip",
+       "niveaux": 1,
+       "profilDuToit": "hip",
        "pitchDeg": 28,
        "material": {
         "id": "toit-ardoise"
@@ -24027,8 +24027,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "toit-ardoise"
@@ -24046,8 +24046,8 @@
          "h": 1
         }
        ],
-       "levels": 1,
-       "profile": "hip",
+       "niveaux": 1,
+       "profilDuToit": "hip",
        "pitchDeg": 45,
        "material": {
         "id": "toit-ardoise"
@@ -24065,8 +24065,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 45,
        "material": {
         "id": "tuile"
@@ -24084,8 +24084,8 @@
          "h": 8
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 55,
        "material": {
         "id": "toit-ardoise"
@@ -24103,8 +24103,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "hip",
+       "niveaux": 1,
+       "profilDuToit": "hip",
        "pitchDeg": 45,
        "material": {
         "id": "tuile"
@@ -24122,8 +24122,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 45,
        "material": {
         "id": "tuile"
@@ -24141,8 +24141,8 @@
          "h": 6
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 45,
        "material": {
         "id": "tuile"
@@ -26727,8 +26727,8 @@
          "h": 5
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "toit-ardoise"
@@ -26746,8 +26746,8 @@
          "h": 6
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 45,
        "material": {
         "id": "tuile"
@@ -26765,8 +26765,8 @@
          "h": 5
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 45,
        "material": {
         "id": "tuile"
@@ -26784,8 +26784,8 @@
          "h": 6
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 40,
        "material": {
         "id": "tuile"
@@ -26803,8 +26803,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 48,
        "material": {
         "id": "tuile"
@@ -26822,8 +26822,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "hip",
+       "niveaux": 1,
+       "profilDuToit": "hip",
        "pitchDeg": 45,
        "material": {
         "id": "toit-ardoise"
@@ -26841,8 +26841,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 45,
        "material": {
         "id": "tuile"
@@ -26860,8 +26860,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "toit-ardoise"
@@ -30132,8 +30132,8 @@
          "h": 5
         }
        ],
-       "levels": 1,
-       "profile": "hip",
+       "niveaux": 1,
+       "profilDuToit": "hip",
        "pitchDeg": 45,
        "material": {
         "id": "toit-ardoise"
@@ -30151,8 +30151,8 @@
          "h": 7
         }
        ],
-       "levels": 1,
-       "profile": "hip",
+       "niveaux": 1,
+       "profilDuToit": "hip",
        "pitchDeg": 42,
        "material": {
         "id": "tuile"
@@ -30170,8 +30170,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 45,
        "material": {
         "id": "toit-ardoise"
@@ -30189,8 +30189,8 @@
          "h": 7
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 48,
        "material": {
         "id": "toit-ardoise"
@@ -30208,8 +30208,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 45,
        "material": {
         "id": "tuile"
@@ -33106,8 +33106,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 42,
        "material": {
         "id": "chaume"
@@ -33125,8 +33125,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "shed",
+       "niveaux": 1,
+       "profilDuToit": "shed",
        "pitchDeg": 28,
        "material": {
         "id": "chaume"
@@ -33144,8 +33144,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 42,
        "material": {
         "id": "chaume"
@@ -36052,8 +36052,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 60,
        "material": {
         "id": "toit-ardoise"
@@ -36071,8 +36071,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 45,
        "material": {
         "id": "toit-ardoise"
@@ -36090,8 +36090,8 @@
          "h": 2
         }
        ],
-       "levels": 1,
-       "profile": "hip",
+       "niveaux": 1,
+       "profilDuToit": "hip",
        "pitchDeg": 40,
        "material": {
         "id": "toit-ardoise"
@@ -36109,8 +36109,8 @@
          "h": 2
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "toit-ardoise"
@@ -36128,8 +36128,8 @@
          "h": 2
         }
        ],
-       "levels": 1,
-       "profile": "hip",
+       "niveaux": 1,
+       "profilDuToit": "hip",
        "pitchDeg": 40,
        "material": {
         "id": "toit-ardoise"
@@ -38675,8 +38675,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "hip",
+       "niveaux": 1,
+       "profilDuToit": "hip",
        "pitchDeg": 50,
        "material": {
         "id": "chaume"
@@ -38694,8 +38694,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "hip",
+       "niveaux": 1,
+       "profilDuToit": "hip",
        "pitchDeg": 50,
        "material": {
         "id": "chaume"
@@ -38713,8 +38713,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "hip",
+       "niveaux": 1,
+       "profilDuToit": "hip",
        "pitchDeg": 50,
        "material": {
         "id": "chaume"
@@ -38732,8 +38732,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "chaume"
@@ -38751,8 +38751,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "chaume"
@@ -38770,8 +38770,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "chaume"
@@ -38789,8 +38789,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "chaume"
@@ -38808,8 +38808,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 42,
        "material": {
         "id": "chaume"
@@ -41127,8 +41127,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 45,
        "material": {
         "id": "tuile"
@@ -41146,8 +41146,8 @@
          "h": 6
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 52,
        "material": {
         "id": "tuile"
@@ -41165,8 +41165,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 48,
        "material": {
         "id": "toit-ardoise"
@@ -41184,8 +41184,8 @@
          "h": 7
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 55,
        "material": {
         "id": "toit-ardoise"
@@ -41203,8 +41203,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 42,
        "material": {
         "id": "tuile"
@@ -41222,8 +41222,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 45,
        "material": {
         "id": "toit-ardoise"
@@ -48943,8 +48943,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "tuile"
@@ -48962,8 +48962,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "chaume"
@@ -48981,8 +48981,8 @@
          "h": 2
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "chaume"
@@ -49000,8 +49000,8 @@
          "h": 2
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "tuile"
@@ -49019,8 +49019,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "tuile"
@@ -49038,8 +49038,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "chaume"
@@ -50892,8 +50892,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "toit-ardoise"
@@ -50911,8 +50911,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "tuile"
@@ -50930,8 +50930,8 @@
          "h": 5
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "tuile"
@@ -50949,8 +50949,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "toit-ardoise"
@@ -50968,8 +50968,8 @@
          "h": 5
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "tuile"
@@ -50987,8 +50987,8 @@
          "h": 5
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "toit-ardoise"
@@ -51006,8 +51006,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "tuile"
@@ -51025,8 +51025,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "tuile"
@@ -52310,8 +52310,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "toit-ardoise"
@@ -52329,8 +52329,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "hip",
+       "niveaux": 1,
+       "profilDuToit": "hip",
        "pitchDeg": 50,
        "material": {
         "id": "toit-ardoise"
@@ -52348,8 +52348,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "hip",
+       "niveaux": 1,
+       "profilDuToit": "hip",
        "pitchDeg": 50,
        "material": {
         "id": "toit-ardoise"
@@ -52367,8 +52367,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "tuile"
@@ -63808,8 +63808,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "tuile"
@@ -63827,8 +63827,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "tuile"
@@ -63846,8 +63846,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "toit-ardoise"
@@ -63865,8 +63865,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "tuile"
@@ -63884,8 +63884,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "tuile"
@@ -63903,8 +63903,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "toit-ardoise"
@@ -63922,8 +63922,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "tuile"
@@ -63941,8 +63941,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "toit-ardoise"
@@ -63960,8 +63960,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "tuile"
@@ -63979,8 +63979,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "tuile"
@@ -63998,8 +63998,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "tuile"
@@ -64017,8 +64017,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "toit-ardoise"
@@ -76227,8 +76227,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "toit-ardoise"
@@ -76246,8 +76246,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "tuile"
@@ -76265,8 +76265,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "hip",
+       "niveaux": 1,
+       "profilDuToit": "hip",
        "pitchDeg": 58,
        "material": {
         "id": "toit-ardoise"
@@ -76284,8 +76284,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "hip",
+       "niveaux": 1,
+       "profilDuToit": "hip",
        "pitchDeg": 58,
        "material": {
         "id": "toit-ardoise"
@@ -76303,8 +76303,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "hip",
+       "niveaux": 1,
+       "profilDuToit": "hip",
        "pitchDeg": 58,
        "material": {
         "id": "toit-ardoise"
@@ -76322,8 +76322,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "hip",
+       "niveaux": 1,
+       "profilDuToit": "hip",
        "pitchDeg": 58,
        "material": {
         "id": "toit-ardoise"
@@ -76341,8 +76341,8 @@
          "h": 5
         }
        ],
-       "levels": 1,
-       "profile": "hip",
+       "niveaux": 1,
+       "profilDuToit": "hip",
        "pitchDeg": 58,
        "material": {
         "id": "toit-ardoise"
@@ -80438,8 +80438,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "toit-ardoise"
@@ -80457,8 +80457,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "toit-ardoise"
@@ -80476,8 +80476,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "tuile"
@@ -82429,8 +82429,8 @@
          "h": 4
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "toit-ardoise"
@@ -82448,8 +82448,8 @@
          "h": 3
         }
        ],
-       "levels": 1,
-       "profile": "gable",
+       "niveaux": 1,
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "chaume"
@@ -82626,13 +82626,13 @@
      "garnison": [
       {
        "id": "soldat",
-       "nombre": 1000
+       "count": 1000
       }
      ],
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 14
+       "count": 14
       }
      ]
     },
@@ -82673,7 +82673,7 @@
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 3
+       "count": 3
       }
      ]
     },
@@ -82780,7 +82780,7 @@
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 4
+       "count": 4
       }
      ]
     },
@@ -82815,7 +82815,7 @@
        },
        "cargaisons": [
         {
-         "cargaison": {
+         "cargo": {
           "id": "vin-eau-de-vie"
          },
          "nature": {
@@ -82957,7 +82957,7 @@
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 5
+       "count": 5
       }
      ]
     },
@@ -83071,7 +83071,7 @@
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 2
+       "count": 2
       }
      ]
     },
@@ -83154,7 +83154,7 @@
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 3
+       "count": 3
       }
      ]
     },
@@ -83297,7 +83297,7 @@
               "id": "recherches"
              },
              "count": 1,
-             "countPerSL": {
+             "countParDR": {
               "every": 1,
               "amount": 1,
               "apresLePremier": true
@@ -83338,7 +83338,7 @@
           "id": "appui-du-bourgmestre",
           "titre": "L’appui du bourgmestre",
           "desc": "Un aspirant Maître de Guilde paie 5 couronnes d’or si Ernst Maler, le bourgmestre, soutient sa candidature. Observez le bourgmestre, faites parler les habitués du Cochon qui Explose, puis plaidez sa cause sur le parvis.",
-          "quand": {
+          "when": {
            "kind": "intrigue",
            "objectif": "appui-du-bourgmestre",
            "adhesion": {
@@ -83377,7 +83377,7 @@
            "methode": {
             "id": "intrigue"
            },
-           "cible": {
+           "target": {
             "presetId": "ernst-maler"
            },
            "complexite": {
@@ -83524,7 +83524,7 @@
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 10
+       "count": 10
       }
      ]
     },
@@ -83660,7 +83660,7 @@
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 5
+       "count": 5
       }
      ]
     },
@@ -83762,7 +83762,7 @@
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 5
+       "count": 5
       }
      ]
     },
@@ -83807,7 +83807,7 @@
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 4
+       "count": 4
       }
      ]
     },
@@ -83855,7 +83855,7 @@
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 2
+       "count": 2
       }
      ]
     },
@@ -83900,7 +83900,7 @@
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 2
+       "count": 2
       }
      ]
     },
@@ -83961,7 +83961,7 @@
      "milice": [
       {
        "id": "jeune-recrue-de-la-garde-du-village",
-       "nombre": 15
+       "count": 15
       }
      ]
     },
@@ -84013,7 +84013,7 @@
      "milice": [
       {
        "id": "jeune-recrue-de-la-garde-du-village",
-       "nombre": 10
+       "count": 10
       }
      ]
     },
@@ -84073,7 +84073,7 @@
      "milice": [
       {
        "id": "jeune-recrue-de-la-garde-du-village",
-       "nombre": 10
+       "count": 10
       }
      ]
     },
@@ -84143,7 +84143,7 @@
      "milice": [
       {
        "id": "garde-du-village",
-       "nombre": 20
+       "count": 20
       }
      ]
     },
@@ -84251,13 +84251,13 @@
      "garnison": [
       {
        "id": "soldat",
-       "nombre": 50
+       "count": 50
       }
      ],
      "milice": [
       {
        "id": "jeune-recrue-de-la-garde-du-village",
-       "nombre": 75
+       "count": 75
       }
      ]
     },
@@ -84430,7 +84430,7 @@
      "milice": [
       {
        "id": "jeune-recrue-de-la-garde-du-village",
-       "nombre": 15
+       "count": 15
       }
      ]
     },
@@ -84511,7 +84511,7 @@
       "hommes": [
        {
         "id": "soldat-mercenaire-aguerri",
-        "nombre": 80
+        "count": 80
        }
       ]
      },
@@ -84522,7 +84522,7 @@
       "hommes": [
        {
         "id": "soldat-mercenaire-aguerri",
-        "nombre": 40
+        "count": 40
        }
       ]
      }
@@ -84708,13 +84708,13 @@
      "garnison": [
       {
        "id": "soldat",
-       "nombre": 1000
+       "count": 1000
       }
      ],
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 15
+       "count": 15
       }
      ]
     },
@@ -84896,13 +84896,13 @@
      "garnison": [
       {
        "id": "soldat",
-       "nombre": 300
+       "count": 300
       }
      ],
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 15
+       "count": 15
       }
      ]
     },
@@ -85284,7 +85284,7 @@
      "garnison": [
       {
        "id": "soldat",
-       "nombre": 150
+       "count": 150
       }
      ]
     },
@@ -85562,13 +85562,13 @@
      "garnison": [
       {
        "id": "soldat",
-       "nombre": 150
+       "count": 150
       }
      ],
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 15
+       "count": 15
       }
      ]
     },
@@ -85869,13 +85869,13 @@
      "garnison": [
       {
        "id": "soldat",
-       "nombre": 1000
+       "count": 1000
       }
      ],
      "guet": [
       {
        "id": "homme-du-guet",
-       "nombre": 15
+       "count": 15
       }
      ]
     },
@@ -86100,7 +86100,7 @@
      "garnison": [
       {
        "id": "soldat",
-       "nombre": 200
+       "count": 200
       }
      ]
     },
@@ -86304,7 +86304,7 @@
      "garnison": [
       {
        "id": "soldat",
-       "nombre": 150
+       "count": 150
       }
      ]
     },
@@ -86549,7 +86549,7 @@
      "garnison": [
       {
        "id": "soldat",
-       "nombre": 400
+       "count": 400
       }
      ]
     },

@@ -15,7 +15,7 @@ import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import { ecrireLaSauvegarde } from '../../../src/hote/sauvegardes';
 import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
 import { catalogueDuBanc, surUnBancHorsTest } from '../../../src/noyau/banc.testkit';
-import { applyEffects } from '../../../src/noyau/combatEffects';
+import { applyEffects } from '../../../src/noyau/effets/effets';
 import { catalogEntryOf } from '../../../src/engine/articles';
 import { emptyScene } from '../../../src/noyau/monde/scene';
 import { snapshotSave } from '../../../src/noyau/persistance/save';
@@ -168,7 +168,7 @@ describe('les contacts de Guilde par le pont (LDB 68 l.46-48)', () => {
       const scene = emptyScene('bourg', 4, 4);
       scene.entities.push({
         id: 'medecin-du-bourg', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 1, y: 1 },
-        merchant: { archetype: { id: 'medecin' }, settlement: 'village' },
+        merchant: { merchantArchetype: { id: 'medecin' }, settlement: 'village' },
       });
       const heros = withBourseMoney(combattantDeTest({ id: 'heros', kind: 'heros' }), { gold: 100, silver: 0, brass: 0 }, idsDeTest);
       banc.setState({ party: [heros], scene, gameTime: 8 * 60 });

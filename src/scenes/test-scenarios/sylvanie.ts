@@ -46,7 +46,7 @@ const construireQuai = (cat: Catalogue): Scene => buildScene({
     },
     ...PIEGES.map((piege, i) => ({
       id: `piege-${i + 1}`, kind: 'prop' as const, pos: { x: 7 + i, y: 6 }, ...piege,
-      usable: { actions: [{ id: 'declencher', label: 'Déclencher le piège', flow: flowFromEffects([{ type: 'ops', on: 'heros', ops: [{ op: 'rangeeDeTable', table: { id: 'pieges-gobelins' }, valeur: i + 1 }] }]) }] },
+      usable: { actions: [{ id: 'declencher', label: 'Déclencher le piège', flow: flowFromEffects([{ type: 'ops', on: 'heros', ops: [{ op: 'rangeeDeTable', table: { id: 'pieges-gobelins' }, value: i + 1 }] }]) }] },
     })),
   ],
 }, cat);

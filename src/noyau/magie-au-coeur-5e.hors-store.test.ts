@@ -5,20 +5,22 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyCast, applyMiscast, toucherLesCouverts } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
+import { applyMiscast } from './combat/contrecoupDuSort';
+import { toucherLesCouverts } from './combat/sortSurCible';
 import { buildAiInput } from './combat/vueIA';
 import { effectiveSpellOf } from './combat/surincantation';
 import { etapeDeFocalisation, jetNaturelDIncantation, refusDuLancer } from './combat/incantation';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { interludeCatalog } from './interludeFlow';
-import { refusDeLActivite } from './verdictsDInterlude';
+import { interludeCatalog } from './interlude/catalogue';
+import { refusDeLActivite } from './verdictsDInterlude/apprentissage';
 import { pratiquer } from './interlude.testkit';
 import { HORIZON_DE_BENEFICE, spellActionValue } from './monde/aiSpellValue';
 import { MELEE } from './combatDeTest.testkit';
 import { emptyScene } from './monde/scene';
 import type { BattleState } from './etat';
-import type { PendingCast } from './pendings';
+import type { IncantationEnCours } from './pendings/incantation';
 import type { Combatant } from '../engine/types';
 import { applyOps } from '../engine/ops';
 import type { CastResult } from '../engine/magic';
@@ -65,7 +67,7 @@ function auCombat(...combatants: Combatant[]): Combatant[] {
 const vivant = (id: string): Combatant => garanti(g().battle!.combatants.find((c) => c.id === id), id, 'combattant');
 const sort = (id: string, cat: Catalogue = g().catalogue) => garanti(entreeDe('spells', id, cat), id, 'sort');
 const reussi = (sl: number, over: Partial<CastResult> = {}): CastResult => ({ cast: true, roll: 21, target: 80, sl: drFixe(sl), isCritical: false, isFumble: false, ...over });
-const lancer = (id: string, cibles: Combatant[], res = reussi(6), options: PendingCast['optionsDeSurincantation'] = undefined) => {
+const lancer = (id: string, cibles: Combatant[], res = reussi(6), options: IncantationEnCours['optionsDeSurincantation'] = undefined) => {
   const joue = garanti(effectiveSpellOf({ spellId: id, optionsDeSurincantation: options }, vivant('w'), g().catalogue), id, 'sort joué');
   applyCast(banc.getState, banc.setState, PASSE, vivant('w'), cibles, joue, res, !!joue.missile, undefined, { optionsDeSurincantation: options });
 };
@@ -301,7 +303,7 @@ describe('Guérison à distance : la Portée payée 3 DR (CRB 072 l.150)', () =>
   it.each([{ options: undefined, soignees: 0 }, { options: ['spells:make-hale:portee'], soignees: 4 }])('option $options : $soignees Blessures rendues', ({ options, soignees }) => {
     const [w, o] = auCombat(mage({ talents: [arcanes('sorcellerie')], spells: ['make-hale'] } as Fiche), pion('o', { kind: 'heros', wounds: { ...blessuresDeBase(60), current: 20 } } as Fiche));
     expect(refusDuLancer(g(), w, o, sort('make-hale'))).toBeNull();
-    lancer('make-hale', [o], reussi(6), options as PendingCast['optionsDeSurincantation']);
+    lancer('make-hale', [o], reussi(6), options as IncantationEnCours['optionsDeSurincantation']);
     expect(vivant('o').wounds.current - 20).toBe(soignees);
   });
 });
@@ -335,7 +337,7 @@ describe('la cueillette des composants (LDB 48 l.796 ; LDB 49 l.5 ; CRB 072 l.11
     const heros = (talent: string) => combattantDeTest({ id: 'w', label: 'w', kind: 'heros', progression: coeur, talents: [arcanes(talent)], characteristics: { intelligence: 50 },
       skills: [{ id: 'savoir', spec: 'folklore', characteristic: 'intelligence', advances: 10 }, { id: 'savoir', spec: 'herbes', characteristic: 'intelligence', advances: 10 },
         { id: 'survie-en-exterieur', characteristic: 'intelligence', advances: 10 }] } as Fiche);
-    const ouvrir = (h: Combatant) => banc.setState({ party: [h], battle: null, pendingActivity: null, interlude: { weeks: 1, phase: 'activities', perHero: { w: { left: 3, granted: 3, revenueBrass: 0 } } } } as never);
+    const ouvrir = (h: Combatant) => banc.setState({ party: [h], battle: null, pendingCascade: null, interlude: { semaines: 1, phase: 'activities', perHero: { w: { left: 3, granted: 3, revenueBrass: 0 } } } } as never);
     const offerte = () => interludeCatalog(g(), g().party[0]).some((d) => d.id === activite && refusDeLActivite(g(), 'w', d) === null);
     ouvrir(heros(autre));
     expect(offerte()).toBe(false);

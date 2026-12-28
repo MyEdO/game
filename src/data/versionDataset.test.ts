@@ -58,21 +58,21 @@ describe('#2820 — un index par binding, quel que soit le lecteur', () => {
 describe('#6163 — aucun index de la base d’un dataset à variantes : son entrée se lit effective (`entreeDe`)', () => {
   it('le type refuse d’indexer un dataset dont la def déclare `variantes`, et admet les autres', () => {
     const bases = () => [
-      // @ts-expect-error -- traits : `variantes` (src/data/schemas/defs/traits.ts)
+      // @ts-expect-error -- traits : `variantes` (src/data/schemas/defs/creatures/traits.ts)
       indexParId('traits', traits),
-      // @ts-expect-error -- talents : `variantes` (src/data/schemas/defs/talents.ts)
+      // @ts-expect-error -- talents : `variantes` (src/data/schemas/defs/personnages/talents.ts)
       indexParId('talents', talents),
-      // @ts-expect-error -- maneuvers : `variantes` (src/data/schemas/defs/maneuvers.ts)
+      // @ts-expect-error -- maneuvers : `variantes` (src/data/schemas/defs/creatures/maneuvers.ts)
       indexParId('maneuvers', maneuvers),
-      // @ts-expect-error -- qualities : `variantes` (src/data/schemas/defs/qualities.ts)
+      // @ts-expect-error -- qualities : `variantes` (src/data/schemas/defs/objets/qualities.ts)
       indexParId('qualities', qualities),
-      // @ts-expect-error -- spells : `variantes` (src/data/schemas/defs/spells.ts)
+      // @ts-expect-error -- spells : `variantes` (src/data/schemas/defs/magie/spells.ts)
       indexParId('spells', spells),
-      // @ts-expect-error -- trappings : `variantes` (src/data/schemas/defs/trappings.ts)
+      // @ts-expect-error -- trappings : `variantes` (src/data/schemas/defs/objets/trappings.ts)
       indexParChamp('trappings', trappings, (t) => t.label),
-      // @ts-expect-error -- weaponGroups : `variantes` (src/data/schemas/defs/weaponGroups.ts)
+      // @ts-expect-error -- weaponGroups : `variantes` (src/data/schemas/defs/combat/weaponGroups.ts)
       indexParId('weaponGroups', weaponGroups),
-      // @ts-expect-error -- regles : `variantes` (src/data/schemas/defs/regles.ts)
+      // @ts-expect-error -- regles : `variantes` (src/data/schemas/defs/regles/regles.ts)
       indexParId('regles', regles),
     ];
     expect(typeof bases).toBe('function');

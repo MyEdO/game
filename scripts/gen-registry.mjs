@@ -9,11 +9,11 @@
  *
  * La production livre les registres avant de charger la phase 2 (`scripts/gen-espaces.mts`, l'INDEX
  * DES IDS, les CLÉS DE DATASET et les RACINES VIVANTES). Ajouter une entrée = déposer un fichier
- * dans le `defs/` correspondant, puis relancer.
+ * dans le `defs/` correspondant, à son domaine s'il est rangé par domaine, puis relancer.
  */
 import { readFileSync } from 'node:fs';
-import { listerDossier, listerEntrees } from './guards/lib/lister.mjs';
-import { join } from 'node:path';
+import { listerArbre, listerEntrees, parUnitesDeCode } from './guards/lib/lister.mjs';
+import { basename, join } from 'node:path';
 import { estFichierVitest, estKitDeTest } from './guards/lib/fichierVitest.mjs';
 import { lancerDepuisCLI } from './docs/lib/ecriture-derives.mjs';
 import { litteralJs } from './guards/lib/litteralJs.mjs';
@@ -66,9 +66,13 @@ export function lireExports(src, noms, def) {
   return lu;
 }
 
-/** Modules de def d'un dossier — la population de tout registre ; lève si le dossier manque. */
-function modulesDeDefs(dir) {
-  return listerDossier(dir).filter((f) => /\.tsx?$/.test(f) && !f.startsWith('_') && !estFichierVitest(f) && !estKitDeTest(f) && !f.endsWith('.ascii.ts') && f !== 'index.ts');
+/** Modules de def d'un dossier et de ses sous-dossiers de domaine, dans l'ordre de leur nom : la population de tout
+ *  registre ; lève si le dossier manque. */
+export function modulesDeDefs(dir) {
+  return listerArbre(dir, { filtre: (rel) => {
+    const f = basename(rel);
+    return /\.tsx?$/.test(f) && !f.startsWith('_') && !estFichierVitest(f) && !estKitDeTest(f) && !f.endsWith('.ascii.ts') && f !== 'index.ts';
+  } }).sort((a, b) => parUnitesDeCode(basename(a), basename(b)));
 }
 
 /** Les exports `noms` de chaque def d'un dossier, par `lireExports` : `{ module, …exports }`. */

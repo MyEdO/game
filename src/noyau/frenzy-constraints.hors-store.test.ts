@@ -6,6 +6,7 @@ import { cibleImposee } from './refusDuTour';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { cliquerSurLeCombattant } from './combatOrParty';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -16,7 +17,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * possible est un Test de Capacité de Combat ou un Test d'Athlétisme. »
  */
 describe('Frénésie héros — cible imposée et déplacement contraint', () => {
-  beforeEach(() => { banc.setState({ battle: null, pendingAttack: null }); });
+  beforeEach(() => { banc.setState({ battle: null, pendingCascade: null }); });
 
   function setup() {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
@@ -66,10 +67,10 @@ describe('Frénésie héros — cible imposée et déplacement contraint', () =>
     const { E1, E2 } = setup();
     banc.abandonner(); // largue le turn-handoff résiduel du setup (le tour a été forcé sur le héros)
     cliquerSurLeCombattant(banc.getState, E2.id, { confirm: true });
-    expect(banc.getState().pendingAttack).toBeNull(); // refusé : pas le plus proche
+    expect(attaqueEnCours(banc.getState())).toBeNull(); // refusé : pas le plus proche
     cliquerSurLeCombattant(banc.getState, E1.id, { confirm: true });
     banc.reprendreLesEnAttente(); // joue le glissé d'approche (charge) → ouvre la frappe
-    expect(banc.getState().pendingAttack?.targetId).toBe(E1.id); // charge/attaque sur la cible imposée
+    expect(attaqueEnCours(banc.getState())?.targetId).toBe(E1.id); // charge/attaque sur la cible imposée
   });
 
   it('entrée en Frénésie ce Tour (Action dépensée) : la CHARGE vers la cible imposée reste permise (LDB 21 l.33)', () => {
@@ -79,11 +80,11 @@ describe('Frénésie héros — cible imposée et déplacement contraint', () =>
     const b = banc.getState().battle!;
     const Hc = b.combatants.find((c) => c.id === H.id)!;
     Hc.talents = [...(Hc.talents ?? []), { talentId: 'frenesie', times: 1 }]; // talent Frénésie → attaque d'arme libre dispo (donnée)
-    banc.setState({ battle: { ...b, acted: true }, pendingAttack: null });
+    banc.setState({ battle: { ...b, acted: true }, pendingCascade: null });
     banc.abandonner();
     cliquerSurLeCombattant(banc.getState, E1.id, { confirm: true }); // E1 à 2 cases → CHARGE (déplacement + attaque)
     banc.reprendreLesEnAttente(); // joue le glissé d'approche → ouvre la frappe
-    const pa = banc.getState().pendingAttack;
+    const pa = attaqueEnCours(banc.getState());
     expect(pa?.targetId).toBe(E1.id); // la charge s'ouvre malgré l'Action dépensée (≠ blocage « attaque directe seulement »)
     expect(pa?.fromCharge).toBe(true);
   });
@@ -121,11 +122,11 @@ describe('Frénésie héros — cible imposée et déplacement contraint', () =>
     const b = banc.getState().battle!;
     const Hc = b.combatants.find((c) => c.id === H.id)!;
     Hc.freeAttacksThisTurn = { arme: 1 } as never; // l'attaque libre du Round est passée → l'Arme coûte l'Action
-    banc.setState({ battle: { ...b }, localIntent: null, refus: null, pendingAttack: null });
+    banc.setState({ battle: { ...b }, localIntent: null, refus: null, pendingCascade: null });
     banc.abandonner();
     cliquerSurLeCombattant(banc.getState, E1.id, { confirm: true }); // E1 à 2 cases : hors d'Allonge
     banc.reprendreLesEnAttente();
     expect(banc.getState().refus, 'le déplacement IMPOSÉ par la Frénésie a été refusé').toBeNull();
-    expect(banc.getState().pendingAttack?.targetId, 'le frénétique n’a pas pu rejoindre sa cible imposée').toBe(E1.id);
+    expect(attaqueEnCours(banc.getState())?.targetId, 'le frénétique n’a pas pu rejoindre sa cible imposée').toBe(E1.id);
   });
 });

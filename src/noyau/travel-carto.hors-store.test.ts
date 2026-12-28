@@ -12,7 +12,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { buildStageSteps } from './travelPostes';
 import { applierDe } from './cascade';
 import type { Combatant } from '../engine/types';
-import type { BatchParticipant } from './pendings';
+import type { BatchParticipant } from './pendings/cascade';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';

@@ -40,7 +40,7 @@ describe('cible « participants » : la branche d’un Test à testeur unique', 
   });
 
   it('refusée dans les effets d’une péripétie de route, joués hors de tout Test', () => {
-    const r = parserSousCatalogue(routePerilSchema, { label: 'Chute', chancePct: 100, effects: [blesse('participants').effet] }, catalogueDuProcessus());
+    const r = parserSousCatalogue(routePerilSchema, { label: 'Chute', chance: 100, effects: [blesse('participants').effet] }, catalogueDuProcessus());
     expect(r.success ? [] : r.error.issues.map((i) => i.path.join('.'))).toEqual(['effects.0.on']);
   });
 

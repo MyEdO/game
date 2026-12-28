@@ -31,7 +31,8 @@ import {
 import { applyTalentAcquisition, competencesAjouteesPar, deplierAjouts, talentsAjoutesALaCarriere, talentsAjoutesPar } from './talentEffects';
 import { augmenterLaCompetence } from './character';
 import { blessuresReconciliees } from './characteristics';
-import { contexteDeNaissanceDObjet, resoudreLesDotations } from './items';
+import { contexteDeNaissanceDObjet } from './items/naissance';
+import { resoudreLesDotations } from './items/dotations';
 import {
   dotationsDuPnj,
   emplacementsDeDotation,
@@ -85,7 +86,7 @@ export function talentsDuParcours(p: ParcoursDeCarriere, cat: Catalogue = catalo
     const levels = levelsForCareer(id, cat);
     let restants = [...(p.talentsDeCarriere?.[id] ?? [])];
     niveaux[id] = [];
-    for (const { level: n } of levels.filter((l) => l.level <= niveau)) {
+    for (const { niveau: n } of levels.filter((l) => l.niveau <= niveau)) {
       const slots = talentSlots(levels, n, cat);
       const choisis = restants.filter((r) => slots.some((s) => slotCovers(s, r.id, r.spec, cat)) || ajoutes.includes(refKey(r.id, r.spec)));
       restants = restants.filter((r) => !choisis.includes(r));
@@ -137,9 +138,9 @@ export function refusDuParcours(p: ParcoursDeCarriere, porteur: PorteurDArme, ca
   if (!ids.length) return { motif: 'parcoursVide' };
   for (const [i, id] of ids.entries()) {
     const niveau = p.carrieres[id];
-    if (!levelsForCareer(id, cat).some((l) => l.level === niveau)) return { motif: 'parcoursNiveauInconnu', carriere: id, niveau };
+    if (!levelsForCareer(id, cat).some((l) => l.niveau === niveau)) return { motif: 'parcoursNiveauInconnu', carriere: id, niveau };
     const prolongee = entreeDe('careers', id, cat)?.prolonge?.id;
-    const exige = premierNiveau(id, cat)!.level - 1;
+    const exige = premierNiveau(id, cat)!.niveau - 1;
     if (prolongee && !(ids.slice(0, i).includes(prolongee) && p.carrieres[prolongee] >= exige)) return { motif: 'parcoursCarriereAProlonger', carriere: id, prolongee, niveau: exige };
   }
   const absente = Object.keys(p.talentsDeCarriere ?? {}).find((id) => !ids.includes(id));
@@ -206,7 +207,7 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, des: Sourc
   const posable = (r: RefDesignee): boolean => permis('skill')(r) && !incompatibiliteDe(c, { type: 'skill', id: r.id }, cat);
   for (const [id, niveau] of carrieres) {
     const levels = levelsForCareer(id, cat);
-    for (const { level: n } of levels.filter((l) => l.level <= niveau)) {
+    for (const { niveau: n } of levels.filter((l) => l.niveau <= niveau)) {
       for (const k of new Set(availableChars(levels, n))) {
         c.characteristics[k] += 5;
         c.charAdvances = { ...c.charAdvances, [k]: (c.charAdvances?.[k] ?? 0) + 5 };
@@ -253,12 +254,12 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, des: Sourc
       const r = fluxDesCompetences.parmi(raccordees(libres, (x) => x, visees), t('pnj.de.competence', { carriere: refLabel('careers', { id }, undefined, cat) }));
       if (r) designations[s.key] = refKey(r.id, r.spec);
     }
-    const premier = levels[0].level;
+    const premier = levels[0].niveau;
     const prolongee = entreeDe('careers', id, cat)?.prolonge?.id;
     const prolongees = prolongee ? tenues[prolongee].filter((x) => x.niveau < premier).map((x) => ({ ...x, niveau: premier })) : [];
     const siennes = slots.flatMap((s) => {
       const cle = s.needsChoice ? designations[s.key] : candidatsDuSlot(s, cat)[0];
-      return cle ? [{ cle, niveau: s.level }] : [];
+      return cle ? [{ cle, niveau: s.niveau }] : [];
     });
     tenues[id] = [...prolongees, ...siennes];
     const depuisLeNiveau = new Map<string, number>();

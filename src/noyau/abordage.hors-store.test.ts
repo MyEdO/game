@@ -35,7 +35,7 @@ import { lineOfSightCover } from './monde/lineOfSight';
 import { placeCombatant } from './monde/spawn';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { attackEnv } from './combat/environnement';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import type { Get } from './flowTypes';
 import { montantDe, type Combatant, type Weapon } from '../engine/types';
 import { COND, poserLEtat } from '../engine/conditions';

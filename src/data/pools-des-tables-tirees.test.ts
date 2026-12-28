@@ -9,11 +9,11 @@ import critiquesDeCoqueJson from './critiques-de-coque.json';
 import seaEventsJson from './sea-events.json';
 import { DATASET_DE_LA_CATEGORIE } from './schemas/_cles-de-dataset.generated';
 import { suivreLeChemin } from './schemas/grammaire/cle-d-espace';
-import { file as fichierDesCritiques } from './schemas/defs/criticals';
-import { file as fichierDesCritiquesDeStructure } from './schemas/defs/structure-criticals';
-import { file as fichierDesIncidentsDeSalve } from './schemas/defs/artillery-misfire';
-import { file as fichierDesTestsDEquipage } from './schemas/defs/crew-test-types';
-import { file as fichierDesEvenementsDeMer } from './schemas/defs/sea-events';
+import { file as fichierDesCritiques } from './schemas/defs/combat/criticals';
+import { file as fichierDesCritiquesDeStructure } from './schemas/defs/combat/structure-criticals';
+import { file as fichierDesIncidentsDeSalve } from './schemas/defs/combat/artillery-misfire';
+import { file as fichierDesTestsDEquipage } from './schemas/defs/mer/crew-test-types';
+import { file as fichierDesEvenementsDeMer } from './schemas/defs/mer/sea-events';
 
 // POOLS DES TABLES TIRÉES (#3923) — chaque catégorie Codex des fichiers de tables tirées (Blessures
 // critiques, Critiques de structure, Incidents de Salve, Tests

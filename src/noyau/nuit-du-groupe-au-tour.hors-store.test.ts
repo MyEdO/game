@@ -15,7 +15,7 @@ import { poserLEtat, stacks } from '../engine/conditions';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { PartieAuGroupe } from '../hote/partie';
 import type { WorldMap } from './worldMap';
 import { engage } from './creation/engagement.testkit';

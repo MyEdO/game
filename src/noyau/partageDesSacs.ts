@@ -5,7 +5,7 @@
  * joueur.
  */
 import { BANDAGES } from '../engine/healing';
-import { isRation } from '../engine/items';
+import { isRation } from '../engine/items/inventaire';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { prendreSurLesMorts, prisesSurLesMorts } from './affairesDesMorts';
 import { jouerPourLIA } from './cascade';

@@ -12,7 +12,7 @@ import type { Emprise, Verrou } from '../scene';
 export interface PorteAPoser { x: number; z: number; largeur: number; hauteur: number; pierre: number; bois: number; verrous?: readonly Verrou[] }
 
 /** L'ajout `porte` d'une emprise, prêt à poser. */
-export const porteAPoser = ({ x, z, largeur, hauteur, couleur: pierre, teinte, verrous }: Extract<NonNullable<Emprise['ajouts']>[number], { type: 'porteDeFacade' }>): PorteAPoser =>
+export const porteAPoser = ({ x, z, largeurM: largeur, hauteurM: hauteur, couleur: pierre, teinte, verrous }: Extract<NonNullable<Emprise['ajouts']>[number], { type: 'porteDeFacade' }>): PorteAPoser =>
   ({ x, z, largeur, hauteur, pierre: couleur(pierre), bois: couleur(teinte), ...(verrous && { verrous }) });
 
 const FER = 0x55493e, OR = 0xc28b46, SOMBRE = 0x523726, SEUIL = 0xc6ac88, BRONZE = 0xa97a3c;

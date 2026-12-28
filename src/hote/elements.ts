@@ -8,7 +8,7 @@ import type { IssuesDuJet } from '../data/schemas/catalogue/enjeux';
 import type { IdDeMotif } from '../data/schemas/motifs';
 import { garanti } from '../lib/garanti';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import { favorLevelSchema } from '../data/schemas/grammaire/valeurs';
+import { favorLevelSchema } from '../data/schemas/grammaire/valeurs/recolte';
 import {
   humanizeRefus,
   type RaisonDuRefus,
@@ -284,7 +284,7 @@ export type GesteDeLaTable = 'factions' | 'fonder' | 'reprendre' | 'retoucher' |
  *  (`Offre.geste`), une suite de verbes
  *  joués l'un après l'autre (un geste d'exploration : marcher jusqu'à une case, puis y agir), la fiche que l'hôte
  *  montre (`null` : aucune), qui ne touche pas la partie, un geste de la création d'un héros (`null` : l'abandonne), un
- *  geste de l'éditeur de carte (`editeur.ts`), avant toute partie, un geste du Compendium (`compendium.ts`, `null` :
+ *  geste de l'éditeur de carte (`editeur/`), avant toute partie, un geste du Compendium (`compendium.ts`, `null` :
  *  le ferme), l'id du scénario de test à démarrer
  *  (`scenarios.ts`), le groupe composé, l'id de la campagne du jeu à lancer, la partie à quitter, un geste sur le
  *  roster de l'hôte, le cœur de règles sous lequel rouvrir la partie neuve (`groupe.ts`), la faction pour

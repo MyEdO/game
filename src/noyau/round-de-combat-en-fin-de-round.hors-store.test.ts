@@ -30,7 +30,7 @@ const ETAT_TEMOIN = {
     {
       trigger: 'onRoundEnd', on: 'soi', flow: {
         kind: 'test',
-        test: { skill: { id: 'resistance' }, difficulty: 'intermediaire', label: 'Témoin de fixture', gate: { kind: 'roundDeCombat' } },
+        test: { skill: { id: 'resistance' }, difficulty: 'intermediaire', label: 'Témoin de fixture', when: { kind: 'roundDeCombat' } },
         reussite: RETIRE_UN_PION,
         echec: { kind: 'sequence', etapes: [] },
       },

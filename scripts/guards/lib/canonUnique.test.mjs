@@ -53,7 +53,7 @@ test('appel namespace : le paramètre homonyme ne provient pas du compilateur', 
 });
 test('extract masqué ne blanchit pas une recopie de canon', () => {
   const c = canon.recopieDeCanon({ nom: 'PALIER', membres: ['a', 'b'] });
-  const prefix = "import { availabilitySchema as schema } from '../src/data/schemas/grammaire/valeurs';";
+  const prefix = "import { availabilitySchema as schema } from '../src/data/schemas/grammaire/valeurs/enums';";
   assert.equal(scan(`${prefix} schema.extract(['a', 'b']);`, c).length, 0);
   assert.equal(scan(`${prefix} function f(schema) { schema.extract(['a', 'b']); }`, c).length, 1);
 });

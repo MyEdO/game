@@ -16,7 +16,8 @@ import { catalogueDu } from '../../engine/catalogueDu';
 import { bourseOf, withBourseMoney } from '../../engine/bourse';
 import { casesDuNiveau, couvre } from '../../engine/casesDeCarriere';
 import type { FabriqueDId } from '../../engine/fabriqueDId';
-import { equipConflicts, gabaritDObjet } from '../../engine/items';
+import { equipConflicts } from '../../engine/items/armesDuPorteur';
+import { gabaritDObjet } from '../../engine/items/gabarit';
 import { add, subtract, type Money } from '../../engine/money';
 import { refKey } from '../../engine/careerSlots';
 import { modeleDe } from '../../engine/modeleDeProgression';
@@ -69,7 +70,7 @@ export function exigenceDuNiveau(c: Combatant, cat: Catalogue = catalogueDuProce
   const niveau = c.careerLevel ?? 1;
   const passage = modeleDe(c).passage;
   switch (passage.type) {
-    case 'completion': return { type: 'completion', points: seuilsDAchevement(ligneDuHeros(c, c.career ?? '', cat).find((l) => l.level === niveau) ?? { level: niveau }), competences: CAREER_SKILLS_ADVANCED };
+    case 'completion': return { type: 'completion', points: seuilsDAchevement(ligneDuHeros(c, c.career ?? '', cat).find((l) => l.niveau === niveau) ?? { niveau: niveau }), competences: CAREER_SKILLS_ADVANCED };
     case 'cases': {
       const seuil = passage.seuils[niveau - 1];
       return seuil === undefined ? null : { type: 'cases', cases: casesDuNiveau(c, c.career ?? '', niveau), seuil };
@@ -186,7 +187,7 @@ export const offresDeCarac = (vue: VueDAvancement): OffreDeCarac[] => vue.chars.
 }));
 
 /** Le niveau suivant de la carrière dans la vue, s'il existe : l'entrée que le héros tient à ce rang, sinon celle d'origine. */
-export const niveauSuivant = (vue: VueDAvancement) => vue.targets.find((r) => r.level === vue.careerLevel + 1);
+export const niveauSuivant = (vue: VueDAvancement) => vue.targets.find((r) => r.niveau === vue.careerLevel + 1);
 
 /** Une Caractéristique ou une Compétence de carrière, cible d'Augmentations. */
 export type CibleDuPas = { genre: 'carac'; id: CharKey } | { genre: 'competence'; ref: { id: string; spec?: string } };
@@ -267,7 +268,7 @@ export function offreDAchat(s: Jeu, heroId: string, a: Exclude<AchatAuNoyau, Ach
     case 'carac':
     case 'competence': return offreDuPas(vue, a) ?? null;
     case 'talent': return talentDeLaVue(vue, a.ref) ?? null;
-    case 'niveau': return vue.targets.find((t) => t.level === a.niveau) ?? null;
+    case 'niveau': return vue.targets.find((t) => t.niveau === a.niveau) ?? null;
   }
 }
 
@@ -297,8 +298,8 @@ function cibleDuPas(achat: AchatDuPlan, fois: number): number {
  *  sorts, puis les Compétences, puis les Caractéristiques ; le k-ième pas d'un même achat vise le rang k d'un Talent, k
  *  `PAS` d'une Compétence ou d'une Caractéristique ; un sort vise d'être connu. */
 export function pasDuPlan(plan: PlanDeCarriere, jusquA = Infinity): PasDuPlan[] {
-  const sorts = plan.sorts ?? {};
-  const niveaux = [...new Set([plan.talents, sorts, plan.competences, plan.caracteristiques].flatMap((r) => Object.keys(r).map(Number)))]
+  const sorts = plan.spells ?? {};
+  const niveaux = [...new Set([plan.talents, sorts, plan.skills, plan.characteristics].flatMap((r) => Object.keys(r).map(Number)))]
     .filter((n) => n <= jusquA).sort((a, b) => a - b);
   const vus = new Map<string, number>();
   return niveaux.flatMap((n) => {
@@ -306,8 +307,8 @@ export function pasDuPlan(plan: PlanDeCarriere, jusquA = Infinity): PasDuPlan[] 
     const achats: AchatDuPlan[] = [
       ...(plan.talents[cle] ?? []).map((ref): AchatDuPlan => ({ genre: 'talent', ref })),
       ...(sorts[cle] ?? []).map(({ id }): AchatDuPlan => ({ genre: 'sort', id })),
-      ...(plan.competences[cle] ?? []).map((ref): AchatDuPlan => ({ genre: 'competence', ref })),
-      ...(plan.caracteristiques[cle] ?? []).map((id): AchatDuPlan => ({ genre: 'carac', id })),
+      ...(plan.skills[cle] ?? []).map((ref): AchatDuPlan => ({ genre: 'competence', ref })),
+      ...(plan.characteristics[cle] ?? []).map((id): AchatDuPlan => ({ genre: 'carac', id })),
     ];
     return achats.map((achat) => {
       const k = achat.genre === 'carac' || achat.genre === 'sort' ? `${achat.genre}:${achat.id}` : `${achat.genre}:${refKey(achat.ref.id, achat.ref.spec)}`;
@@ -551,7 +552,7 @@ function* etapesDuNiveau(c: Combatant, des: SourceDeDes, selection: SelectionDuJ
     const prochain = niveauSuivant(vue);
     return prochain?.refus === null ? [{ genre: 'niveau', label: prochain.label, fois: 1, cout: prochain.cost, geste: prochain.geste }] : [];
   };
-  if (vue.careerLevel < (premierNiveau(vue.career, cat)?.level ?? 1)) return yield* passage();
+  if (vue.careerLevel < (premierNiveau(vue.career, cat)?.niveau ?? 1)) return yield* passage();
   for (const pas of plan ? pasDuPlan(plan, c.careerLevel ?? 1) : []) {
     const r = yield* etapesDuPas(() => simulerLePasDuPlan(heros, vue, pas, des, selection, cat));
     if (!r) continue;
@@ -682,7 +683,7 @@ export function porterAuNiveau(c: Combatant, niveau: number, idNeuf: FabriqueDId
     jouer(planDuNiveau(porte, des, selection, cat).filter((x) => x.genre !== 'niveau'), niveau);
     if (!niveauAcheve(porte, carriere, niveau, cat)) throw new Error(`porterAuNiveau : ${carriere} ${niveau} inachevé par son plan`);
   }
-  return niveau > (premierNiveau(carriere, cat)?.level ?? 1) ? equiperDuPlan(porte, idNeuf, cat).heros : porte;
+  return niveau > (premierNiveau(carriere, cat)?.niveau ?? 1) ? equiperDuPlan(porte, idNeuf, cat).heros : porte;
 }
 
 /** `c` crédité de `px` PX et de `argent` en Bourse, et porté par eux, hors partie : tour après tour, l'équipement de

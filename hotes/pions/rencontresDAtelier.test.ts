@@ -31,7 +31,7 @@ const ligne = (nom: string, adversaires: number, allies: number, terrain: string
   return { nom, terrain, camps: { ennemi: camp('e', adversaires), allie: camp('a', allies) } };
 };
 const LISTE = [ligne('Embuscade <du> pont', 6, 2, 'Pont en forêt'), ligne('La cave de Vogt', 1, 0, 'Égouts'), ligne('Escorte', 0, 1, 'Route'), ligne('Vide', 0, 0, 'Terrain vide')];
-const TENU: TerrainTenu = { enPlacement: false, choisi: null, defait: { annuler: false, retablir: false }, refus: null };
+const TENU: TerrainTenu = { choisi: null, defait: { annuler: false, retablir: false }, refus: null };
 const DESSINS = { icone: () => ({ svg: '' }), fond: () => '', paysage: () => '', portrait: () => '', motifs: { largeur: 100, hauteur: 100, dessins: {} }, decor: { largeur: 100, hauteur: 64 } };
 
 function monter(page: PageDesRencontres, tenu: Partial<TerrainTenu> = {}): void {
@@ -69,7 +69,7 @@ describe('la rencontre ouverte', () => {
     expect($('input.gs-titre')!.getAttribute('value')).toBe('Embuscade <du> pont');
     expect(gestes($('header')!)).toEqual(['nomDeLaRencontre', 'quitterLaRencontre', 'lieu', 'exporterLaRencontre', 'supprimerLaRencontre']);
     expect([...$('.gs-rencontre')!.children].map((x) => x.getAttribute('data-camp') ?? (x.className || x.localName))).toEqual(['header', 'allie', 'gs-terrain', 'ennemi', 'footer']);
-    expect([$('.gs-du-terrain > p')!.textContent, ...gestes($('.gs-terrain')!)]).toEqual(['Pont en forêt', 'placerSurLePlateau', 'changerDeTerrain']);
+    expect([$('.gs-du-terrain > p')!.textContent, ...gestes($('.gs-terrain')!)]).toEqual(['Pont en forêt', 'changerDeTerrain']);
     const adversaires = camp('ennemi');
     expect([adversaires.querySelector('h2')!.textContent, adversaires.querySelector('.gs-sous-titre')!.textContent]).toEqual(['Adversaires', 'Force 5 890']);
     expect([...adversaires.querySelectorAll('.gs-effectif')].map((l) => [l.querySelector('.gs-elu')!.textContent, l.querySelector('.chiffres')!.textContent, ...[...l.querySelectorAll<HTMLElement>('[data-a]')].map((b) => `${b.dataset.a} ${b.dataset.id}`)])).toEqual([
@@ -103,13 +103,13 @@ describe('la rencontre ouverte', () => {
     expect([...document.querySelectorAll('.gs-effectif')].map((l) => l.querySelector('.portrait.ennemi svg') !== null)).toEqual([false, true, false]);
   });
 
-  it('un camp vide ferme « Jouer », la raison sur le bouton, et n’offre pas d’essai ; personne ferme « Placer les pions »', () => {
+  it('un camp vide ferme « Jouer », la raison sur le bouton, et n’offre pas d’essai ; un pion à déplacer se dit', () => {
     const refus = 'Ajoutez un allié pour jouer.';
     ouvrir({ refus });
     const ferme = (a: string) => [...document.querySelectorAll<HTMLElement>('button')].filter((b) => b.textContent!.startsWith(a)).map((b) => b.getAttribute('aria-disabled') === 'true');
-    expect([ferme('Jouer le combat'), $('.gs-appel')!.textContent!.includes(refus), $('[data-a="mesurerLaRencontre"]'), ferme('Placer les pions')]).toEqual([[true], true, null, [false]]);
+    expect([ferme('Jouer le combat'), $('.gs-appel')!.textContent!.includes(refus), $('[data-a="mesurerLaRencontre"]'), $('.gs-du-terrain > small')!.textContent]).toEqual([[true], true, null, 'Glissez un pion pour le déplacer.']);
     ouvrir({ refus, camps: OUVERTE.camps.map((c) => ({ ...c, lignes: [] })) });
-    expect(ferme('Placer les pions')).toEqual([true]);
+    expect($('.gs-du-terrain > small')).toBeNull();
   });
 
   it('le tirage dit offre de tirer à nouveau, à côté', () => {
@@ -137,12 +137,7 @@ describe('la rencontre ouverte', () => {
   it('un pion choisi sur le terrain se lit à la ligne qui le compte, le refus de sa case en tête ; le déplacement se défait', () => {
     ouvrir({}, { choisi: 'e4', refus: 'La case est prise.', defait: { annuler: true, retablir: false } });
     expect([...document.querySelectorAll('.gs-essai')].map((l) => l.classList.contains('tenu'))).toEqual([false, false, true]);
-    expect([$('.gs-refus')!.textContent, gestes($('.gs-terrain')!).includes('annulerLePlacement')]).toEqual(['La case est prise.', true]);
-  });
-
-  it('« Placer les pions » écarte les camps : le terrain, ce qui se défait, « Terminé », et « Jouer » sans repasser par la page', () => {
-    ouvrir({}, { enPlacement: true, defait: { annuler: true, retablir: false } });
-    expect([gestes(document), document.querySelector('.gs-camp')]).toEqual([['annulerLePlacement', 'finirDePlacer', 'jouerLaRencontre'], null]);
+    expect([$('.gs-refus')!.textContent, [...$('.gs-du-terrain')!.querySelectorAll('button')].map((b) => b.textContent)]).toEqual(['La case est prise.', ['Changer de terrain', 'Annuler', 'Rétablir']]);
   });
 });
 

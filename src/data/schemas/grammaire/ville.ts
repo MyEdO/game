@@ -11,7 +11,7 @@ import { decorsPosesSchema } from './entiteDeScene';
 import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps } from './meta';
 import { champsDuTerrain, LIBELLES_DU_TERRAIN } from './terrain';
-import { ambianceSchema, cell2Schema, tailleDeGrilleSchema } from './valeurs';
+import { ambianceSchema, cell2Schema, tailleDeGrilleSchema } from './valeurs/plan';
 
 const DE_LA_VILLE = { raison: 'la scène d’une ville et ses secteurs, que seul le document d’une ville compose', ticket: 7142 } as const;
 

@@ -44,7 +44,7 @@ export const mandatsOuverts = (s: EtatDesMandats): MandatDuMonde[] => herosPlace
 
 /** Le mandat que vise l'objectif `o`, que sa cible vive ou non ; `undefined` clos, ou sa cible de la compagnie qui la chasse. */
 function mandatVise(s: EtatDesMandats, o: Chasse['objectif']): MandatDuMonde | undefined {
-  const cible = placeDuHeros(s, o.mandat.cible)?.heros;
+  const cible = placeDuHeros(s, o.mandat.target)?.heros;
   const vise = cible && mandatsDuHeros(s, cible).find(({ mandat }) => mandat.lieu === o.mandat.lieu);
   return vise?.compagnie === compagnieDeLObjectif(s, o) ? undefined : vise;
 }
@@ -124,7 +124,7 @@ function offreDuMandat(s: EtatDesAffiches, m: MandatDuMonde): OffreDEtablissemen
   return {
     id, label: titre, when: { kind: 'all', of: [] }, ...(mandat.placarde ? accesDesAvis(s, mandat.lieu) : undefined),
     flow: { kind: 'effet', effet: {
-      type: 'setObjective', id, titre, desc: recitDuMandat(s, m), montantAuSolde: { brass: mandat.vivant }, mandat: { cible: cible.id, lieu: mandat.lieu },
+      type: 'setObjective', id, titre, desc: recitDuMandat(s, m), montantAuSolde: { brass: mandat.vivant }, mandat: { target: cible.id, lieu: mandat.lieu },
       ...(mandat.poseur ? { poseur: { faction: { id: mandat.poseur } } } : {}),
     } },
   };

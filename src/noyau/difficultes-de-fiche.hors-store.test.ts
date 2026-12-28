@@ -9,7 +9,7 @@ import { approachFearTrigger } from './combat/tourPilote';
 import { checkFocusInterruption } from './combat/focalisation';
 import { computeRunReach, displayedReach } from './combat/deplacement';
 import { openCombatEndCascade } from './combat/finDeCombat';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { lancerLeScenario } from './lancementDeScenario';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { testScenarios } from '../scenes/test-scenarios';
@@ -17,7 +17,6 @@ import { mountUp } from './mount';
 import type { Pt } from './monde/path';
 import { gainCorruption } from './corruptionFlow';
 import { etapeDeMarcheForcee } from './restFlow';
-import { fleeTouche } from './pendings';
 import { planJump } from './monde/jumpMove';
 import { testValue } from '../engine/skills';
 import { clampTarget, rollTest, cibleDuTest } from '../engine/tests';
@@ -31,11 +30,14 @@ import { FICHE_DE_TEST, poserFicheDeTest, restaurerFiche, testDeFiche, testDuJeu
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { draineCascade, draineEtapes } from './cascade.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
-import { pratiquer } from './interlude.testkit';
+import { pratiquer, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
+import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { startDisengage } from './rompreLeContact';
+import { etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';
 
 /**
  * CÂBLAGE des Tests nommés (#2779, #1173) : la compétence et la Difficulté d'un Test que nomme une règle
@@ -62,7 +64,7 @@ function heros(): Combatant {
 
 /** Combat de la scène de test, tour du héros, rien d'engagé. */
 function auCombat(): { H: Combatant; E: Combatant } {
-  banc.setState({ party: [heros()], pendingDisengage: null, pendingCascade: null });
+  banc.setState({ party: [heros()], pendingCascade: null });
   g().lancerLaScene(testScene());
   g().lancerLeCombat('enc-mutants');
   g().fenetreValider('debutDuRound');
@@ -173,19 +175,16 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     }
   });
 
-  it('Fuite : `jetRegler(\'desengagement\', \'fuir\')` pose le Test de `fuite` sur le slot du fuyard, `jetLancer@fuite` le jette', () => {
+  it('Fuite : le fuyard touché dans le dos doit le Test de `fuite`', () => {
     const { H, E } = auCombat();
     E.characteristics['capacite-de-combat'] = 90;
     H.engagedWith = [E.id];
     E.engagedWith = [H.id];
-    banc.setState({
-      battle: { ...g().battle! },
-      pendingDisengage: { moverId: H.id, foeId: E.id, canSacrifice: false, phase: 'choix', atk: null, def: null, result: null },
-    });
-    g().jetRegler('desengagement', 'fuir', true);
-    expect(fleeTouche(g().pendingDisengage!)!.test).toMatchObject(testDeFiche('fuite', 'touche-en-fuyant'));
-    g().jetLancer('fuite', H.id);
-    expect(fleeTouche(g().pendingDisengage!)!.jet!.target).toBe(cible(H, 'fuite', 'touche-en-fuyant'));
+    H.wounds = blessuresDeBase(40, 40, H);
+    startDisengage(g, banc.setState, H);
+    prendreLaVoie(g, 'fuir');
+    const { skill, difficulty } = testDeFiche('fuite', 'touche-en-fuyant');
+    expect(etapeTenue(g(), 'toucheEnFuyant')).toMatchObject({ teste: { skill }, difficulty, target: cible(H, 'fuite', 'touche-en-fuyant') });
   });
 
   it('Se rapprocher d’une Peur, clic-sol : le Test `se-rapprocher`, posé puis jeté', () => {
@@ -236,7 +235,7 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
   it('Exposition d’un effet de scène : le Test de `influences-corruptrices` à sa nature, posé puis jeté', () => {
     const hero = heros();
     banc.setState({ party: [hero] });
-    applyEffects(g, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'spirituelle', heroId: hero.id }]);
+    applyEffects(g, banc.setState, [{ type: 'corruptionExposure', niveau: 'mineure', nature: 'spirituelle', heroId: hero.id }]);
     expect(corruptionDue(g())).toMatchObject({ test: testDeFiche('influences-corruptrices', 'spirituelle') });
     g().jetLancer('cascadeEnBande', corruptionDue(g())!.heroId);
     expect(corruptionDue(g())!.target).toBe(cible(hero, 'influences-corruptrices', 'spirituelle'));
@@ -246,7 +245,7 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     const hero = heros();
     hero.items = [...(hero.items ?? []), { uid: 'art1', name: 'Amulette étrange', kind: 'trapping', qualities: [], enc: 0, equipped: false, identified: false } as never];
     hero.skills.push({ id: 'recherche', characteristic: 'intelligence', advances: 5 }); // le Test de Recherche se tente (LDB 09 l.30)
-    banc.setState({ party: [hero], interlude: null, bank: [], pendingOrders: [], pendingActivity: null });
+    banc.setState({ party: [hero], interlude: null, bank: [], pendingOrders: [], pendingCascade: null });
     g().lancerLaScene(testScene());
     banc.abandonner();
     banc.setState({ worldMap: { id: 'w', label: 'Monde', places: [{ id: lieuDeTest('altdorf'), label: 'Altdorf', pos: { x: 50, y: 50 }, scene: { id: testScene().id } }], routes: [] }, ...avecLaPosition(banc.getState(), { lieu: lieuDeTest('altdorf') }) });
@@ -256,9 +255,9 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     itl.perHero[hero.id] = { ...itl.perHero[hero.id], modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl } });
     pratiquer(g, hero.id, 'tester-objets-magiques', { itemUid: 'art1' });
-    g().jetLancer('activite');
-    banc.setState({ pendingActivity: { ...g().pendingActivity!, roll: 98, success: verdictFixe(false), sl: drFixe(-5) } });
-    g().jetValider('activite');
+    g().jetLancer('cascade', idDeLActivite(g()));
+    banc.setState((s) => issueDActivite(s, { roll: 98, success: verdictFixe(false), sl: drFixe(-5) }));
+    g().jetValider('cascade');
     expect(corruptionDue(g())).toMatchObject({ nature: 'physique', test: testDeFiche('influences-corruptrices', 'physique') });
   });
 
@@ -283,14 +282,13 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     for (let graine = 1; graine <= 60; graine++) {
       E.corruption = 99;
       g().ensemencerLeTirage(graine);
-      const lignes = gainCorruption(g, banc.setState, E, 1);
+      banc.setState({ battle: { ...g().battle!, log: [] } });
+      expect(gainCorruption(g, banc.setState, E, 1)).toEqual([]);
       expect(corruptionDue(g())).toBeNull();
       const contenue = reussit(graine, skill, d);
-      const [, jet, ...mutation] = lignes;
-      expect(jet?.sorte === 'jet' ? { sujet: jet.camp.sujet, reussi: jet.reussi } : jet, `graine ${graine}`).toEqual({
-        sujet: { teste: { skill: { id: skill } }, difficulte: d, precision: { entite: { kind: 'regle', id: 'corrompu' } } },
-        reussi: contenue,
-      });
+      const [gain, jet, ...mutation] = g().battle!.log.map((e) => e.entree);
+      expect(gain, `graine ${graine}`).toMatchObject({ sorte: 'fait', fait: { genre: 'corruption', valeur: 1 } });
+      expect(jet, `graine ${graine}`).toMatchObject({ sorte: 'jet', camp: { sujet: { teste: { skill: { id: skill } }, difficulte: d } }, reussi: contenue });
       expect(mutation.length > 0, `graine ${graine} : l’échec mute, la Corruption contenue s’arrête au jet`).toBe(!contenue);
       if (reussit(graine, jeuSkill, d) !== reussit(graine, skill, d)) ecarts.competence++;
       if (reussit(graine, skill, jeuDiff) !== reussit(graine, skill, d)) ecarts.difficulte++;

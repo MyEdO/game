@@ -11,7 +11,7 @@ import { z } from 'zod';
 import { validateDataset, validateDocument, schemaForFile, rapportDeFautes, cheminLisible } from './validate';
 import { listeCle } from './grammaire/collection-cle';
 import { nommerChamps } from './grammaire/meta';
-import { schema as characteristicsSchema } from './defs/characteristics';
+import { schema as characteristicsSchema } from './defs/personnages/characteristics';
 import { projetSchema } from './defs-scenes/projet';
 import paquetDeTest from '../../scenes/fixtures/paquet-de-test.json';
 import { catalogueDuProcessus } from '../catalogueDuProcessus';

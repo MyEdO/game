@@ -10,7 +10,7 @@ import { engage } from './creation/engagement.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { emptyScene } from './monde/scene';
 import { effetDArgentDuGroupe, flowFromEffects } from './monde/flow';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { finalizeBattle } from './combat/finDeCombat';
 import { inBattleId, laBeteEnJeu } from './monde/combatants';
 import { touchActors } from './combatOrParty';
@@ -32,7 +32,7 @@ import { sansDeclarationsDeMetadonnees } from '../../scripts/guards/lib/canonUni
 import { join, posix } from 'node:path';
 import { buildAdvancementView } from './monde/advancement';
 import { learnableSpells } from '../engine/grimoire';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { careers } from '../data';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { sourceDeLaGraine } from './rollSeam';
@@ -81,7 +81,7 @@ describe('coutures du héros en combat (#2312)', () => {
     expect(partages(grp(id), cbt(id))).toEqual([]);
     const effets = [
       { type: 'giveTrapping', objet: { id: 'corde' }, heroId: id },
-      { type: 'learnSpell', sort: { id: 'sommeil' }, heroId: id },
+      { type: 'learnSpell', spell: { id: 'sommeil' }, heroId: id },
       { type: 'inflictDisease', disease: 'vers-de-carie', heroId: id },
       { type: 'inflictTrauma', trauma: { id: 'fracture-bras-mineure' }, location: 'brasD', heroId: id },
       { type: 'giveSin', amount: 1, heroId: id },
@@ -121,8 +121,8 @@ describe('coutures du héros en combat (#2312)', () => {
 
   it('faim, soif et Chance gagnée en combat reviennent au groupe à finalizeBattle', () => {
     const cas: [unknown, (c: Combatant) => unknown][] = [
-      [{ type: 'inflictHunger', days: 2, target: 'party' }, (c) => c.hunger],
-      [{ type: 'inflictThirst', days: 2, target: 'party' }, (c) => c.thirst],
+      [{ type: 'inflictHunger', jours: 2, target: 'party' }, (c) => c.hunger],
+      [{ type: 'inflictThirst', jours: 2, target: 'party' }, (c) => c.thirst],
       [{ type: 'ops', on: 'heros', ops: [{ op: 'gainResource', resource: 'fortune', amount: 1 }] }, (c) => c.fortune],
     ];
     for (const [e, lire] of cas) {
@@ -345,10 +345,10 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
    *  `depense` : doit vivre dans un appel `depenserPx` ; `moteur` : la dépense pure, du moteur, que seul un
    *  flux passé à `depenserPx` importe (test suivant), ou du résolveur d'achat ; `gain` : le seul crédit, dans le corps de `crediterLesPx` du noyau. Clé : `fichier | ligne sans commentaire`. */
   const ECRITURES_XP: Record<string, 'depense' | 'moteur' | 'gain' | 'creation' | 'fixture' | 'type' | 'lecture'> = {
-    'src/data/schemas/defs/spells.ts | xp: z.number(),': 'type',
+    'src/data/schemas/defs/magie/spells.ts | xp: z.number(),': 'type',
     'src/noyau/monde/advancement.ts | xp: number;': 'type',
     'src/noyau/monde/advancement.ts | xp: () => xp,': 'lecture',
-    'src/noyau/pendings.ts | xp: Readonly<Record<string, number>>;': 'type',
+    'src/noyau/pendings/echeances.ts | xp: Readonly<Record<string, number>>;': 'type',
     'src/engine/persistence.ts | xp: PERSISTE, xpGagnes: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE, choixDeDotation: PERSISTE,': 'type',
     'src/noyau/combat/finDeCombat.ts | set({ pendingVictory: { xp: {}, gold: fromBrass(part.bourses), ...(gear.length ? { gear } : {}), defeated: vaincusDuCombat(get(), get().battle!, \'groupe\'), destinataires: repartirLeButin(get(), gear, part.receveurs) } });': 'lecture',
     'src/noyau/combat/registre.ts | xp: Object.fromEntries(herosPlaces(get()).flatMap((h) => {': 'lecture',
@@ -356,8 +356,8 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     'src/engine/character.ts | xp: number;': 'type',
     'src/engine/character.ts | xp: r.xp,': 'creation',
     'src/data/pregens.ts | xp: d.xp,': 'creation',
-    'src/data/schemas/defs/pregens.ts | xp: entier(0),': 'type',
-    "src/data/schemas/defs/pregens.ts | xp: { label: 'Expérience actuelle' },": 'type',
+    'src/data/schemas/defs/personnages/pregens.ts | xp: entier(0),': 'type',
+    "src/data/schemas/defs/personnages/pregens.ts | xp: { label: 'Expérience actuelle' },": 'type',
     'src/engine/heroDeFiche.ts | xp: fiche.xp ?? 0,': 'creation',
     'src/engine/naissanceDuFamilier.ts | xp: 0,': 'creation',
     'src/scenes/test-scenarios/magie.ts | sorc.xp = 300;': 'fixture',
@@ -368,7 +368,7 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     'src/engine/advancement.ts | hero.xp = (hero.xp ?? 0) - cost;': 'moteur',
     'src/engine/advancement.ts | hero.xp = (hero.xp ?? 0) - v.cost;': 'moteur',
     'src/noyau/monde/planDuNiveau.ts | const credite: Combatant = { ...porte, xp: xp + cout };': 'lecture',
-    'src/noyau/creation/ficheDuBrouillon.ts | const r = simulerAchatsDeProgression(etat, { ...c, xp: (c.xp ?? 0) + cout }, [{ verbe: \'changerDeCarriere\', args: [c.id, carriere, garanti(premierNiveau(carriere, cat), carriere, \'premier niveau de la carrière\').level] }]);': 'lecture',
+    'src/noyau/creation/ficheDuBrouillon.ts | const r = simulerAchatsDeProgression(etat, { ...c, xp: (c.xp ?? 0) + cout }, [{ verbe: \'changerDeCarriere\', args: [c.id, carriere, garanti(premierNiveau(carriere, cat), carriere, \'premier niveau de la carrière\').niveau] }]);': 'lecture',
     'src/noyau/monde/planDuNiveau.ts | let porte: Combatant = { ...c, xp: (c.xp ?? 0) + px };': 'creation',
     'src/noyau/monde/planDuNiveau.ts | export const budgetDeDevis = (c: Combatant): Combatant => ({ ...c, xp: Number.MAX_SAFE_INTEGER });': 'lecture',
     'src/noyau/partyFlow.ts | return { ...c, xp: (c.xp ?? 0) + n, xpGagnes: (c.xpGagnes ?? 0) + Math.max(0, n) };': 'gain',
@@ -377,7 +377,7 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     'src/noyau/succession.ts | heros: destin || px ? { ...heros, ...(destin ? { fate: (heros.fate ?? 0) + destin } : {}), ...(px ? { xp: (heros.xp ?? 0) + px } : {}) } : heros,': 'creation',
     'src/noyau/partyFlow.ts | clone.xp = (clone.xp ?? 0) - tier.px;': 'depense',
     'src/noyau/partyFlow.ts | if (!depenserPx(get, set, heroId, (h) => entre({ ...h, xp: (h.xp ?? 0) - cout }), source)) return [];': 'depense',
-    'src/noyau/interludeFlow.ts | depenserPx(get, set, h.id, (lu) => ({ ...lu, xp: Math.max(0, (lu.xp ?? 0) - (pa.xpCost ?? 0)) }), sourceDuTuteur);': 'depense',
+    'src/noyau/interlude/resolution.ts | depenserPx(get, set, h.id, (lu) => ({ ...lu, xp: Math.max(0, (lu.xp ?? 0) - (pa.xpCost ?? 0)) }), sourceDuTuteur);': 'depense',
     'projets/roguelite/balayage.ts | h.c.xp = 1e6;': 'fixture',
     'projets/roguelite/balayage.ts | e.heros(id)!.c.xp = 1e6;': 'fixture',
     'projets/roguelite/recette/debords.mjs | membres(e)[LANCEUR].xp = 3000;': 'fixture',

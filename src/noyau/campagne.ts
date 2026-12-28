@@ -4,15 +4,9 @@ import { ambitionsDeLaPartie, documentDuNarratif } from './monde/resolveursDuNar
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { decidingSeat } from './netOwnership';
 import { coupleDIdentite } from './monde/identites';
-import {
-  contexteDuPorteur,
-  designeLePorteur,
-  jouerLesClotures,
-  poserLesEtapes,
-  quitterLesEtapes,
-  refuserUnSecondGeste,
-  solderLesObjectifs,
-} from './combatEffects';
+import { contexteDuPorteur, designeLePorteur, poserLesEtapes, quitterLesEtapes } from './effets/objectifs';
+import { jouerLesClotures, refuserUnSecondGeste } from './effets/suites';
+import { solderLesObjectifs } from './effets/effets';
 import { fenetreDuJeu, type FenetreDuJeu } from './combatAuto';
 import type { Get, Set } from './flowTypes';
 import { memeCleDObjectif, objectifEnTete, objectifsDeLaPartie, type Jeu, type Objective, type PorteurDObjectif } from './etat';
@@ -33,7 +27,7 @@ import type { CorpsDesChoix } from './choixDesFenetres';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import { garanti } from '../lib/garanti';
 import { refuserGesteDuSiege } from './refusVisible';
-import type { SourceRef } from '../data/schemas/grammaire/valeurs';
+import type { SourceRef } from '../data/schemas/grammaire/valeurs/source';
 import type { DocumentDeNaufrage } from './shipwreck';
 import type { Designe, RaisonDuRefus } from '../engine/journal';
 import { findCargoById } from '../engine/cargo';
@@ -113,7 +107,7 @@ export function emplacementsDAmbition(s: Jeu & Partial<CatalogueDeLaPartie>): Em
   const sortes = collectionDuCatalogue('sortesDAmbition', cat);
   const emplacements = (portee: 'heros' | 'groupe', porteur: PorteurDObjectif | undefined, heros?: Combatant): EmplacementDAmbition[] => {
     const cc = contexteDuPorteur(s, porteur);
-    const vraie = (quand: Ambition['etapes'][number]['quand']) => !!quand && !!cc && evalCondition(quand, cc, cat);
+    const vraie = (quand: Ambition['etapes'][number]['when']) => !!quand && !!cc && evalCondition(quand, cc, cat);
     const place = (a: Ambition) => placeDe(sorteDe(a, s, porteur), coeur);
     const ouvertes = sortes.filter((x) => x.portee === portee && sorteOuverte(x, coeur, cc, cat));
     const fermees = heros && conditionGating(heros, cat).ambitions;
@@ -138,7 +132,7 @@ export function emplacementsDAmbition(s: Jeu & Partial<CatalogueDeLaPartie>): Em
         return !propres || prisesDe((x) => sorteDe(x, s, porteur).id === a.sorte.id).length < propres.auDepart;
       };
       const offertes = exclue || (places && !cout) ? [] : ambitions.filter((a) => ouvertes.some((x) => x.id === a.sorte.id) && place(a) === p.id
-        && !fermees?.has(a.sorte.id) && connue(a) && !perdue(a) && !portees.some(({ ambition }) => ambition.id === a.id) && resteDeLaSorte(a) && a.etapes.every((e) => franchie(e) || !vraie(e.quand)));
+        && !fermees?.has(a.sorte.id) && connue(a) && !perdue(a) && !portees.some(({ ambition }) => ambition.id === a.id) && resteDeLaSorte(a) && a.etapes.every((e) => franchie(e) || !vraie(e.when)));
       const autresSortes = ouvertes.flatMap((x) => {
         const { deLaSorte } = x.coeurs[coeur] ?? {};
         return deLaSorte && placeDe(x, coeur) === p.id ? [{ de: deLaSorte.id, sorte: x }] : [];
@@ -327,11 +321,11 @@ export function carnetEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
   const objectif = (o: Objective & { issue?: 'echoue' }, etat: 'en-cours' | 'rempli' | 'echoue', suivi?: boolean) => ({
     nature: 'objectif' as const,
     objectif: { id: o.id, nom: o.titre } satisfies Designe,
-    texte: o.text,
+    texte: o.texte,
     ...(o.poseur === undefined ? {} : { poseur: designeLaCompagnie(s, o.poseur) }),
     ...(o.deadline === undefined ? {} : { echeance: dayIndex(o.deadline) }),
     ...(o.deadline === undefined || etat !== 'en-cours' ? {} : { restant: dayIndex(o.deadline) - dayIndex(s.gameTime) }),
-    ...(o.quand?.kind === 'position' ? { lieu: { id: o.quand.lieu.lieu.id, nom: nomDuLieu(s.worldMap, o.quand.lieu.lieu.id) } satisfies Designe } : {}),
+    ...(o.when?.kind === 'position' ? { lieu: { id: o.when.lieu.lieu.id, nom: nomDuLieu(s.worldMap, o.when.lieu.lieu.id) } satisfies Designe } : {}),
     ...(o.montantAuSolde === undefined ? {} : { montantAuSolde: o.montantAuSolde }),
     ...(o.intrigue && etat === 'en-cours' ? { intrigue: intrigueEnVue(s, o) } : {}),
     ...(suivi === undefined ? {} : { suivi, suivre: { verbe: 'epinglerLObjectif', args: [o.id, !o.epingle] } satisfies GesteDuNoyau }),

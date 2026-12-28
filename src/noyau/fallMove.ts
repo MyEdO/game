@@ -15,7 +15,7 @@ import {
 import { gradeBetween } from './monde/relief';
 import { aretesA } from './monde/wallIndex';
 import { flancRelie, type Pt } from './monde/path';
-import type { ChuteVolontaire } from './pendings';
+import type { ChuteVolontaire } from './pendings/incantation';
 import { rule } from '../engine/policy';
 import { climbMovementCost } from '../engine/movement';
 import { echelleDe, sceneMetresPerTile, type Echelle } from '../geometry/grid';

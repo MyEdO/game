@@ -20,7 +20,7 @@ import {
 import { BELLIGERANTE, FACTIONS_DES_CRANS, GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
 import { garanti } from '../lib/garanti';
 import type { RaisonDuRefus } from '../engine/journal';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { auSiege } from '../hote/geste.testkit';
 import type { JeuOuvert, PartieAuGroupe } from '../hote/partie';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
@@ -29,7 +29,8 @@ import { engage } from './creation/engagement.testkit';
 import { COMPTOIR, FOUILLES, OBJETS, RANGEES, ROUTE, RUINES, carteAuSite } from './sites.testkit';
 import { siteDuLieuEnVue } from './sites';
 import { REGLAGE, jeu, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
-import { rapportDeLaRencontre, type OrdreDeCampagne, type ReglageDuTour } from './tourDeCampagne';
+import { rapportDeLaRencontre } from './tourDeCampagne/rencontre';
+import { type OrdreDeCampagne, type ReglageDuTour } from './tourDeCampagne/etat';
 import { avecSesReprises, draineLeTour } from '../tourAuSiege.testkit';
 
 /** La belligérante, en guerre avec la guilde et la ligue. */

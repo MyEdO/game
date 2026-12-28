@@ -19,16 +19,16 @@ import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { FlowKey } from './flowVerbs';
 import type { ReglageDuJet } from './reglagesDuJet';
 import type { AxeDuChoix, FenetreAChoix } from './choixDesFenetres';
-import { WORLD_STEP_OWNER } from './pendings';
+import { WORLD_STEP_OWNER } from './pendings/cascade';
 import type { PendingKey } from './stateFields';
-import { PORTEURS_D_ETAPE, sansCorps } from './slotsDeJet';
+import { ciblageALaCarte, incantationDeLEtape } from './etapeDIncantation';
 import { refusDuLieuOccupe } from './compagnies';
-import { porteurParId } from './monde/combatants';
 import { payeurDeLEtape } from './relanceImposee';
 import { siegeDe, tenuParUnHumain } from './sieges';
 import type { FermetureDuJet } from '../engine/journal';
 import type { VerdictDuJet } from '../engine/tests';
 import type { IssueDuGroupe } from '../engine/combat';
+import { offreDeFrappe } from './etapeDAttaque';
 
 /** État partiel accepté par l'arbitre (les tests passent des objets minces). */
 export type ArbiterState = Partial<Jeu>;
@@ -48,8 +48,8 @@ export const AUCUN_VERBE_DE_JOUEUR: readonly never[] = Object.freeze([]);
  *  (`fenetreValider`) ou la sortie (`fenetreFermer`) d'une fenêtre la fenêtre qu'elle valide ou ferme. */
 export interface GesteDuJeu { verbe: keyof ActionsDuNoyau; flux?: FlowKey; toutes?: true; reglage?: ReglageDuJet; valeur?: string; fenetre?: FenetreQuiSeFerme | FenetreAValider | FenetreAChoix; axe?: AxeDuChoix; issue?: VerdictDuJet }
 
-/** L'identité d'un geste dans sa fenêtre : son verbe, et le flux d'un verbe de jet (`jetLancer@attaque`, `jetLancer@cascade*`
- *  pour sa rangée omise), le flux et le réglage d'un réglage (`jetRegler@attaque#arme`), le flux et l'issue d'une décision (`jetDeciderLIssue@cascade#echec`), la fenêtre et l'axe d'un choix
+/** L'identité d'un geste dans sa fenêtre : son verbe, et le flux d'un verbe de jet (`jetValider@cascade`, `jetLancer@cascade*`
+ *  pour sa rangée omise), le flux et le réglage d'un réglage (`jetRegler@cascade#arme`), le flux et l'issue d'une décision (`jetDeciderLIssue@cascade#echec`), la fenêtre et l'axe d'un choix
  *  (`fenetreChoisir@destin#issue`) ou la fenêtre d'une validation ou d'une sortie (`fenetreFermer@conseil`). */
 export const cleDuGeste = (g: GesteDuJeu): string => {
   const cible = g.flux ?? g.fenetre;
@@ -66,36 +66,18 @@ export type QuiFermeLaFenetre = 'monde' | 'proprietaire' | 'quorum';
  *  siège le marque prêt, l'appel du siège du monde valide la fenêtre une fois le quorum atteint). */
 export type QuiValideLaFenetre = QuiFermeLaFenetre | 'mondeAuQuorum';
 
-/** Une rangée d'une fenêtre à plusieurs jets : l'id que ses verbes désignent (`pid`). */
-export interface RangeeDeFenetre { id: string; interactive?: boolean; result?: unknown }
-
-/** Un soin est-il en cours à l'infirmerie : un soin lancé, une passe d'opération ou une opération armée ? Ferme la
- *  sortie de l'infirmerie et verrouille son patient (`OUVERTS_DU_CHOIX.infirmerie.patient`). */
-export const soinEnCours = (s: Partial<Pick<Jeu, 'pendingHeal' | 'pendingSurgery' | 'medic'>>): boolean =>
-  s.pendingHeal?.roll != null || !!s.pendingSurgery || !!s.medic?.surgery;
-
-/** Le DÉCIDEUR du soin lancé ou de la passe à l'infirmerie : le soigneur s'il est un combattant, sinon le patient (un
- *  PNJ soigneur n'a pas de siège) ; tous (`'*'`) tant qu'aucun jet n'est lancé. */
-function decideurDuSoin(s: Partial<Jeu>): string {
-  const jet = s.pendingHeal?.roll != null ? s.pendingHeal : s.pendingSurgery;
-  if (!jet) return '*';
-  return porteurParId(s as Jeu, jet.healerId) ? jet.healerId : jet.targetId; // le soin existe à l'infirmerie : `party` est posé
-}
+/** Une opération étendue est-elle en cours à l'infirmerie ? Elle ferme sa sortie et verrouille son patient
+ *  (`OUVERTS_DU_CHOIX.infirmerie.patient`). */
+export const soinEnCours = (s: Partial<Pick<Jeu, 'medic'>>): boolean => !!s.medic?.surgery;
 
 /**
- * Politique d'auto-résolution d'une modale (Cadence Rapide/Auto). Les gestes de `drive` sont des
- * résolveurs RÉELS du noyau (`GesteDuJeu`, vérifiés par `modalAuto.hors-store.test.ts`), joués sans autre argument que
- * leur flux — jamais une dérivation (le mapping clé→action n'est PAS 1:1 :
- * …). Les jets de COMBAT (attaque/défense/cast/…) sont des étapes de la
- * `cascade` (`partial`), pilotées via `JET_AUTO` dans `combatAuto`.
+ * Politique d'auto-résolution d'une modale (Cadence Rapide/Auto). Tout jet est une étape de la `cascade` (`partial`),
+ * que `combatAuto` pilote.
  */
 export type AutoPolicy =
-  | { mode: 'self'; drive: readonly GesteDuJeu[] }                    // jet propre : enchaîner roll → confirm
-  | { mode: 'choice'; autoDrive?: readonly GesteDuJeu[] }             // vrai choix : Rapide LAISSE (joueur) ;
-                                                                            // Auto-combat tranche — `autoDrive` = actions à
-                                                                            // enchaîner si l'IA doit le résoudre (ex. cast)
-  | { mode: 'partial' }                                                    // cascade / révélation : pilote dédié (combatAuto)
-  | { mode: 'never' };                                                  // jamais auto-résolu
+  | { mode: 'choice' }   // vrai choix : Rapide le laisse au joueur, Auto-combat le tranche
+  | { mode: 'partial' }  // cascade / révélation : pilote dédié (combatAuto)
+  | { mode: 'never' };   // jamais auto-résolu
 
 export interface ModalDef<K extends string = string> {
   key: K;
@@ -112,19 +94,13 @@ export interface ModalDef<K extends string = string> {
   auto: AutoPolicy;
   /** Clé(s) `pending*` que CETTE modale possède/rend — REQUISE (patron `auto` ci-dessus, #284). Une
    *  entrée normale porte SA seule clé (`'destin'` → `['pendingFateSave']`) ; `cascade`/`infirmerie`
-   *  couvrent en plus les pendings COEXISTANTS qu'elles rendent (porteurs de données d'une étape —
-   *  `pendingAttack`/`pendingCast`/… sont rendus par elles, cf. commentaires ci-dessous). Preuve
+   *  couvrent en plus les pendings COEXISTANTS qu'elles rendent. Preuve
    *  exhaustive AU COMPILATEUR : `_pendingOwnerCoverageCheck` (fin de fichier) exige que l'union
    *  `covers` + `HORS_MODAL` reproduise EXACTEMENT `PendingKey` — un `pending*` oublié ne compile pas. */
   covers: readonly PendingKey[];
-  /** Les flux de jet (`FLOW_VERBS`) que la fenêtre rend : leurs verbes et leurs clôtures sont les siens. */
-  flux?: readonly FlowKey[];
-  /** Les verbes du joueur que ni `auto`, ni `flux`, ni ses choix (`ChoixDesFenetres`) ne nomment. La fenêtre nomme ce
+  /** Les verbes du joueur que ses choix (`ChoixDesFenetres`) ne nomment. La fenêtre nomme ce
    *  qu'on y joue (`fenetreDuJeu`, `gestesDeLaFenetre`). */
   verbes?: VerbesDeFenetre;
-  /** Les rangées que ses verbes désignent par leur id (`pid`) — REQUISES quand un de ses `flux` est multi : la fenêtre
-   *  rend l'id de la rangée due (`fenetreDuJeu`). */
-  rangees?: (s: ArbiterState) => readonly RangeeDeFenetre[] | undefined;
   /** La fenêtre se ferme (`fenetreFermer`), par le siège que ce champ nomme. */
   sortie?: QuiFermeLaFenetre;
   /** Ce qui ferme sa sortie maintenant ; absent : ouverte tant que la fenêtre l'est (`when`). */
@@ -138,9 +114,6 @@ export const MODAL_DEFS = [
   { key: 'destin', when: (s) => !!s.pendingFateSave, owner: (s) => s.pendingFateSave?.heroId, auto: { mode: 'choice' }, covers: ['pendingFateSave'] },
   // (Le Renversement (Déstabilisante) n'ouvre AUCUNE modale et ne pose aucun `pending*` : il se résout
   //  dans l'attribution d'Avantage de `applyAttackResult` (`avantageDuCoup`, `combat/advantagePool.ts`).)
-  // LOT DE DÉS d'un étal (#1426) : aucun personnage n'est concerné — c'est le MONDE qui tire. Owner =
-  // le sentinel `WORLD_STEP_OWNER` (siège MJ s'il existe, hôte sinon), comme toute étape de monde.
-  { key: 'etalLot', when: (s) => !!s.pendingEtalLot, owner: () => WORLD_STEP_OWNER, auto: { mode: 'self', drive: [{ verbe: 'jetValider', flux: 'etalLot' }] }, covers: ['pendingEtalLot'], flux: ['etalLot'], rangees: (s) => s.pendingEtalLot?.participants },
   // DÉSIGNATION d'un héros pour un état de campagne (EDO 02 l.91) : décision de GROUPE, au siège du
   // MONDE (`WORLD_STEP_OWNER` — celui de `ownsGroupDecision`, comme le dialogue) ; jamais auto-résolue. Elle se
   // clôt sans choix une fois aucun héros vivant à désigner.
@@ -148,41 +121,23 @@ export const MODAL_DEFS = [
   // (Une RÉVÉLATION — jet subi / sur table / d'entretien — est une ÉTAPE d'AFFICHAGE de la cascade
   //  (`CascadeStep.reveal`), rendue par l'entrée `cascade` ci-dessous : son owner est celui de l'étape
   //  courante (`actorId` = le concerné), comme tout pas de séquence.)
-  // (La Défense est une étape `jet:'defense'` de la cascade `combat`, rendue par `cascade` ci-dessous
-  //  (CascadeModal → useDefenseJetProps) — `pendingDefense` coexiste comme porteur de données. La défense
+  // (La Défense est une étape de la cascade `combat` (`CascadeStepMeta.defense`), rendue par `cascade` ci-dessous. La défense
   //  ET son Critique/Maladresse vivent dans UNE seule fenêtre. Owner = `actorId` (le défenseur) de l'étape.)
   // (La Psychologie, EN COMBAT comme À LA RENCONTRE, est une cascade à N étapes — une par héros — rendue
   //  par `cascade`. Combat : passes de Round `openRoundStartPsych` / `openRoundEndCascade` (LDB 21 l.9,
   //  l.25). Rencontre : `openEncounterPsych` à l'entrée de scène.)
-  // (Le Désengagement est une étape `jet:'desengagement'` de la cascade, rendue par `cascade` ci-dessous
-  //  (`DisengageModal` bespoke) — `pendingDisengage` coexiste comme porteur de données/phases.)
   { key: 'cibleDeMonture', when: (s) => !!s.pendingMountTarget, owner: (s) => (s.battle ? s.battle.order[s.battle.turn] : undefined), auto: { mode: 'choice' }, covers: ['pendingMountTarget'], sortie: 'proprietaire' }, // l'attaquant actif qui a cliqué le couple
-  { key: 'manoeuvreDuNavire', when: (s) => !!s.pendingShipManeuver, owner: (s) => s.pendingShipManeuver?.shipId, auto: { mode: 'choice' }, covers: ['pendingShipManeuver'], flux: ['manoeuvreDuNavire'], rangees: (s) => s.pendingShipManeuver?.participants }, // Test d'équipage MULTI : chaque PJ pilote SON jet (cf. RollRow), pas d'auto-drive mono
-  { key: 'tirDeBatterie', when: (s) => !!s.pendingShipBattery, owner: (s) => s.pendingShipBattery?.shipId, auto: { mode: 'choice' }, covers: ['pendingShipBattery'], flux: ['tirDeBatterie'], rangees: (s) => s.pendingShipBattery?.participants }, // Tir de batterie MULTI (Artilleurs) — idem manœuvre
-  { key: 'chansonDeMarin', when: (s) => !!s.pendingShanty, owner: (s) => s.pendingShanty?.singerId, auto: { mode: 'choice' }, covers: ['pendingShanty'], flux: ['chansonDeMarin'] }, // Chanson de marin : CHOIX de la chanson (pré-jet) — jamais auto-résolue
-  // Infirmerie OUVERTE : c'est ELLE qui rend les jets EMBARQUÉS (soin OU passe de Chirurgie) — la modale
-  // autonome `soins` (entrée ci-dessous) ne sert qu'au combat, et la Chirurgie est toujours hors combat.
-  // Owner : le décideur du soin lancé ou de la passe (`decideurDuSoin`), sinon tous. `pendingSurgery` vit
-  // DANS l'infirmerie (rendu par MedicModal), comme `pendingHeal` ici.
-  // L'infirmerie CÈDE le devant à une CASCADE en cours (`!s.pendingCascade`) — le Test d'infection
-  // post-opératoire (LDB 10 l.184) est un jet INFLUENÇABLE qui doit passer AU-DESSUS du panneau ; à sa
-  // clôture l'infirmerie RÉAPPARAÎT (même patron que `soins` cédant à `infirmerie`).
-  { key: 'infirmerie', when: (s) => !!s.medic && !s.pendingCascade, owner: decideurDuSoin, auto: { mode: 'never' }, covers: ['pendingSurgery'], flux: ['soins', 'chirurgie'], sortie: 'proprietaire', sortieFermee: (s) => (soinEnCours(s) ? 'soinEnCours' : null) }, // pendingHeal COUVERT par 'heal' ci-dessous (l'infirmerie le lit aussi, mais n'en est pas l'unique propriétaire)
+  // L'infirmerie cède le devant à une CASCADE en cours : le soin qu'elle ouvre s'y joue (`etapeDuSoin.ts`), comme le Test
+  // d'infection post-opératoire (LDB 10 l.184), et elle réapparaît à sa clôture.
+  { key: 'infirmerie', when: (s) => !!s.medic && !s.pendingCascade, owner: () => '*', auto: { mode: 'never' }, covers: [], validation: 'proprietaire', sortie: 'proprietaire', sortieFermee: (s) => (soinEnCours(s) ? 'soinEnCours' : null) },
   // Repos (nuit) : chacun règle SES héros et se dit prêt, le siège du monde dort au quorum — modale chez tous.
   { key: 'repos', when: (s) => !!s.pendingRest, owner: () => '*', auto: { mode: 'never' }, covers: ['pendingRest'], validation: 'mondeAuQuorum', sortie: 'monde', sortieFermee: (s) => (s.pendingRest?.travelHalt ? 'halteDeVoyage' : null) },
   // Conseil de bord (paie hebdomadaire + Moral, #229) : décision de bourse PARTAGÉE → le siège du monde (comme
   // les autres actions à l'argent du groupe, `CHOIX_DES_FENETRES.conseil`) ; hors-combat, jamais auto (la cadence
   // auto ne l'ouvre pas). Son bilan cède la main aux dés du recalcul qu'il montre.
   { key: 'conseil', when: (s) => !!s.pendingCouncil && !(s.pendingCouncil.phase === 'bilan' && s.pendingCascade?.participants[s.pendingCascade.cursor]?.kind === 'echeance-de-jauge'), owner: () => WORLD_STEP_OWNER, auto: { mode: 'never' }, covers: ['pendingCouncil'], sortie: 'monde', sortieFermee: (s) => (s.pendingCouncil?.phase === 'bilan' ? null : 'paieDue') },
-  { key: 'soins', when: (s) => !!s.pendingHeal && !s.medic, owner: (s) => s.pendingHeal?.healerId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'soins' }, { verbe: 'jetValider', flux: 'soins' }] }, covers: ['pendingHeal'], flux: ['soins'] },
-  // (Le Contre-sort (Dissipation) est une RÉACTION au Sort figé dans `pendingCast` : l'hôte d'incantation lui cède la
-  //  main, et il se joue en étapes de la cascade ci-dessous — une déclaration par candidat tenu, puis la bande des
-  //  jeteurs —, avant l'hôte qui reprend le jet figé.)
-  // (L'enfoncement de porte est une étape `jet:'enfoncerLaPorte'` (groupOwner) de la cascade, rendue par
-  //  `cascade` ci-dessous (`ForceDoorModal` bespoke) — `pendingForceDoor` coexiste comme porteur de
-  //  données/participants ; chacun ne pilote que ses héros (gating per-participant côté UI).)
-  // (Le Test étendu est une cascade `jet:'testEtendu'` rendue par `cascade` ci-dessous (CascadeModal →
-  //  useExtendedTestJetProps) — `pendingExtendedTest` coexiste comme porteur de données, comme `pendingAttack`.)
+  // (Le Contre-sort (Dissipation) est une RÉACTION au Sort figé : il se joue en étapes de la cascade ci-dessous — une
+  //  déclaration par candidat tenu, puis la bande des jeteurs —, passées devant l'incantation (`cascade.passerDevant`).)
   // CASCADE séquentielle (jets de nuit/voyage) : l'étape COURANTE a son héros → modale chez son
   // propriétaire (coop : chaque contrôleur influence ses propres jets, l'un après l'autre).
   // Le CIBLAGE CARTE d'une incantation (`pickingTargets` / pose de zone) EFFACE la fenêtre : la carte
@@ -193,48 +148,27 @@ export const MODAL_DEFS = [
   { key: 'cascade', when: (s) => {
     if (!s.pendingCascade) return false;
     const cur = s.pendingCascade.participants[s.pendingCascade.cursor];
-    if (sansCorps(s, cur)) return false;
-    if (cur?.jet !== 'incantation') return true;
-    return !s.pendingCast?.pickingTargets && !s.pendingCast?.zone?.placing;
+    return !offreDeFrappe(cur) && !ciblageALaCarte(incantationDeLEtape(cur));
   }, tientLaMain: (s) => !!s.pendingCascade, owner: (s) => {
     // Étape de GROUPE (enfoncer une porte) → '*' (chacun pilote ses héros) ; étape MONDE sans acteur
     // (`worldOwner`, seam #275 Décision 3 — désertion/Moral) → sentinel routé au siège MJ par
     // `sieges.seatOwns` ; sinon le héros de l'étape.
     const cur = s.pendingCascade?.participants[s.pendingCascade.cursor];
-    if (cur?.groupOwner) return '*';
+    if (cur?.groupOwner && !cur.decideur) return '*';
     // Le lanceur qui peut faire relancer ce jet le voit : à sa fenêtre si nul siège ne tient l'acteur, sinon à celle des deux. LDB 48 l.197
     const partie = s as Jeu;
     const payeur = cur && payeurDeLEtape(partie, cur);
     if (payeur) return !tenuParUnHumain(partie, cur.actorId) ? payeur : siegeDe(partie, payeur) === siegeDe(partie, cur.actorId) ? cur.actorId : '*';
+    if (cur?.decideur) return cur.decideur;
     if (!cur?.actorId && cur?.worldOwner) return WORLD_STEP_OWNER;
     return cur?.actorId;
   }, auto: { mode: 'partial' },
   // La sortie de la séquence est son bilan : le curseur passé la dernière étape.
   sortie: 'proprietaire', sortieFermee: (s) => (s.pendingCascade && s.pendingCascade.cursor < s.pendingCascade.participants.length ? 'etapesDues' : null),
-  covers: [
-    'pendingCascade',
-    // Porteurs de données des étapes-jet (cf. `CascadeStep.jet`), rendues par CETTE entrée :
-    ...PORTEURS_D_ETAPE,
-    // Coexiste DANS l'étape `jet:'incantation'` (opposition de cible, rendue par la fenêtre d'incantation) :
-    'pendingCastOpposition',
-  ] },
-  // (L'incantation — la situation « lancer un sort » : jet → Contre-sort → opposition de cible →
-  //  Surincantation/pose de zone → Critique → effets — est une étape `jet:'incantation'` de la cascade, rendue
-  //  par `cascade` ci-dessus (`fenetreDIncantation`) ; le Contre-sort dû la scinde en deux hôtes du même slot, ses
-  //  étapes entre eux. `pendingCast` coexiste comme porteur de données ; ses
-  //  résolveurs ferment LES DEUX. OWNER équivalent : un Sort ENNEMI ouvre la cascade avec `groupOwner:true`
-  //  → l'entrée `cascade` met l'owner à '*' (moment partagé en coop) ; un Sort de HÉROS
-  //  sans `groupOwner` → owner = `actorId` (le lanceur). Le ciblage CARTE (pickingTargets / pose de zone)
-  //  efface la modale via le `return null` du renderer `cast` dans CascadeModal.)
-  // (L'attaque est une étape `jet:'attaque'` de la cascade `combat`, rendue par `cascade` ci-dessus
-  //  (CascadeModal → useAttackJetProps) — `pendingAttack` coexiste comme porteur de données. TOUS les
-  //  chemins d'attaque (Charge / normale / gratuite + balayage/dual qui réutilisent) ouvrent une cascade.
-  //  L'auto-résolution passe donc par `JET_AUTO['attack']` (combatAuto).)
-  // (Le Test de scène est une cascade `jet:'test'` rendue par `cascade` ci-dessus (CascadeModal →
-  //  useTestJetProps) — `pendingTest` coexiste comme porteur de données, comme `pendingAttack` pour l'attaque.)
-  // Jet d'Activité d'interlude (LDB 23) — hors combat, même règle coop qu'en combat : le PROPRIÉTAIRE
-  // du héros joue, les autres voient « X joue… ».
-  { key: 'activite', when: (s) => !!s.pendingActivity, owner: (s) => s.pendingActivity?.heroId, auto: { mode: 'never' }, covers: ['pendingActivity'], flux: ['activite'], verbes: ['depenserLaDetermination'] },
+  covers: ['pendingCascade'] },
+  // (L'incantation — jet → Contre-sort → Surincantation, pose de zone → Critique → effets — est une étape de la cascade
+  //  (`CascadeStepMeta.incantation`), rendue par `cascade` ci-dessus (`fenetreDIncantation`). OWNER : le Sort d'un ENNEMI est à
+  //  tous (`groupOwner`, moment partagé en coop), celui d'un HÉROS à son lanceur (`actorId`).)
 ] as const satisfies readonly ModalDef[];
 
 export type ModalKey = (typeof MODAL_DEFS)[number]['key'];

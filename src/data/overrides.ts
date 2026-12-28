@@ -164,25 +164,25 @@ import { CLES_DE_DATASET, DATASET_DE_LA_CATEGORIE, type CleDeDataset } from './s
 import type { CollectionDuDataset } from './schemas/_catalogue.generated';
 import { bumperDataset, versionDuDataset } from './versionDataset';
 import { datasetDe, type EntreeVivante } from './schemas/datasets';
-import type * as traumasDef from './schemas/defs/traumas';
+import type * as traumasDef from './schemas/defs/combat/traumas';
 import { critiqueEntries } from './criticals';
 // #422 : famille RÈGLES LDB — Coût des Augmentations (07), % de Disponibilité (59), Accidents de
 // Conduite d'attelage (09) et Ivresse (09), Surchargé par palier (61).
 import advancementCostsRawJson from './advancementCosts.json';
 import encumbranceTiersRawJson from './encumbranceTiers.json';
-import type * as accidentsDeConduite from './schemas/defs/driving-mishap';
-import type * as dispersion from './schemas/defs/dispersion';
+import type * as accidentsDeConduite from './schemas/defs/voyage/driving-mishap';
+import type * as dispersion from './schemas/defs/combat/dispersion';
 import capricieuxJson from './tableau-capricieux.json';
 import reactionAuStatutJson from './reaction-au-statut.json';
-import type * as capricieux from './schemas/defs/tableau-capricieux';
-import type * as reactionAuStatut from './schemas/defs/reaction-au-statut';
-import type * as ivresse from './schemas/defs/drunkenness';
+import type * as capricieux from './schemas/defs/magie/tableau-capricieux';
+import type * as reactionAuStatut from './schemas/defs/personnages/reaction-au-statut';
+import type * as ivresse from './schemas/defs/sante/drunkenness';
 // #422 (FINAL) : dernières 3 exemptions AUDIT — Empoignade (LDB 14, fiche de règle UNIQUE, même
 // patron que `disponibilite`/`riverNavigation`), Incantations Imparfaites/Colère des dieux (LDB 46/40,
 // 3 tables NICHÉES dans `miscast.json`, même patron que `criticalsTete`/`aaCriticalsTete`).
 import miscastRawJson from './miscast.json';
 import { rangeesDe, type RangeeDe } from './schemas/rangees';
-import type * as imparfaites from './schemas/defs/miscast';
+import type * as imparfaites from './schemas/defs/magie/miscast';
 // Tailles (`sizes.json`) : ses 3 tables NICHÉES sont lues dans le document que le catalogue composé garde
 // par référence (`engine/size.ts`, `noyau/monde/footprint.ts`) — d'où la fusion EN PLACE récursive de `setObjectDataset`.
 import sizesRawJson from './sizes.json';
@@ -198,9 +198,9 @@ import { OPTIONAL_RULES } from '../engine/policy';
 import { SURINCANTATION_CRB, SURINCANTATION_VDM } from './surincantation';
 import { ARTILLERY_MISFIRE } from './artilleryMisfire';
 import ventsJson from './vents-tourbillonnants.json';
-import type * as vents from './schemas/defs/vents-tourbillonnants';
+import type * as vents from './schemas/defs/magie/vents-tourbillonnants';
 import navalProgressionJson from './naval-progression.json';
-import type * as progressionDeNavire from './schemas/defs/naval-progression';
+import type * as progressionDeNavire from './schemas/defs/mer/naval-progression';
 import { estObjet } from '../lib/objet.mjs';
 
 /** Entrée d'une table de miscast (`entries` d'un document de `miscast.json`) : ses `ops` portent le terme de
@@ -286,7 +286,7 @@ const ARRAYS = {
   // Catalogue des cargaisons (#1684) : le dataset éditable est le tableau BRUT du JSON (marchandises ET
   // marqueurs de l'Index, des deux voies), pas la vue filtrée `marchandisesDe` — sinon une réécriture
   // du dataset perdrait les marqueurs. Le Compendium, lui, n'affiche que les marchandises (filtre à la
-  // VUE, `noyau/codex/registry.ts`).
+  // VUE, `noyau/codex/categories/monde.ts`).
   cargoes: CARGO_ENTRIES, riverPerils: RIVER_PERILS,
   criticalsTete, criticalsBras, criticalsCorps, criticalsJambe,
   aaCriticalsTete, aaCriticalsBras, aaCriticalsCorps, aaCriticalsJambe,

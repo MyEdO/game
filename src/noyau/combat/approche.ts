@@ -2,7 +2,7 @@
 import { isHelplessTarget } from '../../engine/combat';
 import type { Combatant } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
-import { armerLaSuite } from './enchainement';
+import { armerLaSuite } from './tourDeLIA';
 import { emettreLApproche, journaliserLEscalade } from './tourPilote';
 import { applyZoneCrossings, displaceSmaller } from '../combatPlacement';
 import { apresLaMarche } from './etrier';
@@ -12,7 +12,7 @@ import type { Pt } from '../monde/path';
 import { placerLeCouple } from '../monde/spawn';
 import { mountOf } from '../mount';
 import { pilotedByHuman } from '../netOwnership';
-import type { PendingAttack } from '../pendings';
+import type { AttaqueDue } from '../pendings/attaque';
 
 /** Mène `mobile` et les corps qu'il emmène au bout de `chemin` : les plus petits dégagés, les corps orientés, les zones traversées. Rend les corps
  *  dont le glissé est à attendre. LDB 14 l.179 ; LDB 85 l.373-374 */
@@ -33,7 +33,7 @@ export function menerAuBout(get: Get, set: Set, mobile: Combatant, dest: Pt, che
 /** La frappe `pa` de `attaquant` sur `cible`, une fois l'approche glissée (`armerLaSuite`) : la Localisation d'une cible sans défense au
  *  joueur qui pilote, le prix payé, et la Charge déclarée ce tour. LDB 15 l.35 ; LDB 16 l.113 ; LDB 17 l.68 ; CRB 036 l.183 */
 export function frapperAuBout(
-  get: Get, set: Set, attaquant: Combatant, cible: Combatant, pa: PendingAttack, coutPaye: PendingAttack['coutPaye'], glisses: readonly string[] | undefined,
+  get: Get, set: Set, attaquant: Combatant, cible: Combatant, pa: AttaqueDue, coutPaye: AttaqueDue['coutPaye'], glisses: readonly string[] | undefined,
 ): void {
   armerLaSuite(get, set, attaquant, {
     kind: 'frappePilotee',

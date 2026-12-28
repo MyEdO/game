@@ -11,7 +11,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { Possession } from '../engine/possession';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { creditBourse } from './bourseFlow';
@@ -25,6 +25,7 @@ import { nomEnVue } from './visionDuGroupe';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -52,7 +53,7 @@ const mule = (items: ItemInstance[]): Possession => ({
 
 const marchand = (): Scene => {
   const sc = emptyScene('scene-test', 4, 4); sc.id = 'm';
-  sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } });
+  sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } });
   return sc;
 };
 
@@ -289,12 +290,12 @@ describe('utiliserLObjet : chaque refus est dit', () => {
   });
 
   it.each([
-    ['un Sort qui désigne ses cibles', 'pendingCast', { casterId: 'a', spellId: 'x', pickingTargets: true }],
-    ['un Sort qui pose sa zone', 'pendingCast', { casterId: 'a', spellId: 'x', zone: { placing: true } }],
-    ['une seconde frappe', 'pendingDualStrike', { attackerId: 'a' }],
-  ])('en combat, %s tient la main', (_cas, cle, val) => {
+    ['un Sort qui désigne ses cibles', incantationPosee({ casterId: 'a', spellId: 'x', pickingTargets: true } as never)],
+    ['un Sort qui pose sa zone', incantationPosee({ casterId: 'a', spellId: 'x', zone: { placing: true } } as never)],
+    ['une seconde frappe', { pendingDualStrike: { attackerId: 'a' } }],
+  ])('en combat, %s tient la main', (_cas, etat) => {
     enBataille([heros('a', { wounds: blessuresDeBase(12, 6), items: [potion('pa')] })]);
-    banc.setState({ [cle]: val } as never);
+    banc.setState(etat as never);
     g().utiliserLObjet('pa');
     expect(refus()).toEqual({ motif: 'mainTenue' });
   });

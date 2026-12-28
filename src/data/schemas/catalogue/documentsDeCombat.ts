@@ -1,8 +1,8 @@
 import { garanti } from '../../../lib/garanti';
-import { file as fichierDesIncidentsDeSalve } from '../defs/artillery-misfire';
-import { file as fichierDesCritiques } from '../defs/criticals';
-import { file as fichierDEmpoignade } from '../defs/grapple';
-import { file as fichierDesCritiquesDeStructure } from '../defs/structure-criticals';
+import { file as fichierDesIncidentsDeSalve } from '../defs/combat/artillery-misfire';
+import { file as fichierDesCritiques } from '../defs/combat/criticals';
+import { file as fichierDEmpoignade } from '../defs/combat/grapple';
+import { file as fichierDesCritiquesDeStructure } from '../defs/combat/structure-criticals';
 import type { Catalogue } from './catalogue';
 
 /** LDB 14 l.159-169 */

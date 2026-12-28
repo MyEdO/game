@@ -5,14 +5,15 @@
  * suite ou kit au sens d'`estSuiteVitest`/`estKitDeTest` (`scripts/guards/lib/fichierVitest.mjs`) —
  * module de test, pas de périmètre runtime.
  */
-import { applierDe, deStepResolved, rollTableStep, roulerDeEtape, roulerLeDeNu, tableStepResolved, type CascadeApplier, stepInteraction } from './cascade';
+import { applierDe, deStepResolved, rollTableStep, roulerDeEtape, roulerLeDeNu, tableStepResolved, type CascadeApplier } from './cascade';
+import { stepInteraction } from './interactionDEtape';
 import type { Get, Set } from './flowTypes';
 import type { RNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
 import { lectureDuTotal } from './jetsEnVue';
 import type { Jeu } from './etat';
-import type { BatchParticipant, CascadeStep, PendingCascade } from './pendings';
+import type { BatchParticipant, CascadeStep, PendingCascade } from './pendings/cascade';
 import { modificateurDeDifficulte, type Difficulty } from '../engine/types';
 import type { ModLine } from '../engine/combat';
 import { refDeRegle } from '../engine/reglesChiffrees';
@@ -24,6 +25,8 @@ import { lesDesA } from './battleRng.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { GENRES_D_ETAPE } from './combat/initiativeDeCombat';
+import { garanti } from '../lib/garanti';
+import { etapeDAttaqueCourante } from './etapeDAttaque';
 
 /** Joue l'étape de Maladresse courante : son dé, tiré ou posé à `die`, puis sa validation. LDB 14 l.21-30 */
 export function jouerLaMaladresse(get: () => Jeu, die?: number): void {
@@ -155,8 +158,8 @@ function jetteLeDe(get: () => Jeu, cur: CascadeStep, poser?: PoseDe): void {
 /**
  * JOUE UNE ÉTAPE de la cascade active, comme un joueur : sa voie RETENUE par `choisir` s'il la nomme, elle est LANCÉE (bande → chaque rangée non
  * roulée ; table ou dé nu → son dé ; jet → son dé — chacun POSÉ par `poser` s'il le fixe), TRANCHÉE
- * (choix → `choisir`, sinon son défaut authoré), puis VALIDÉE ; le jet d'un flux (attaque, défense, Test de scène) se tire et
- * s'applique par ses verbes (`jetLancer(jet)`, `jetValider(jet)`), sauf le Désengagement, dont la phase nomme le flux. `auDeTombe` lit la fenêtre entre les dés et
+ * (choix → `choisir`, sinon son défaut authoré), puis VALIDÉE ; le jet d'un flux (incantation, Test de scène) se tire et
+ * s'applique par ses verbes (`jetLancer(jet)`, `jetValider(jet)`). `auDeTombe` lit la fenêtre entre les dés et
  * la validation. Rend le `kind` de l'étape jouée (`undefined` si aucune cascade active).
  *
  * Pilote CANONIQUE de la cascade en test (#1426) : une copie par fichier dérive, et c'est ainsi qu'un
@@ -175,12 +178,8 @@ export function avanceEtapeCascade(get: () => Jeu, poser?: PoseDe, choisir?: Cho
   const voie = offerte?.voies && !offerte.result ? choisir?.(offerte) : undefined;
   if (voie !== undefined) get().jetRegler('cascade', 'voie', voie, offerte!.id);
   const cur = enCours();
-  if (cur?.jet && cur.jet !== 'desengagement') {
-    get().jetLancer(cur.jet);
-    get().jetValider(cur.jet);
-    return cur.kind;
-  }
   if (cur) {
+    if ((cur.meta?.coup && !cur.meta.coup.result) || (cur.meta?.incantation && !cur.meta.incantation.result)) get().jetLancer('cascade', cur.id);
     // ORDRE de `stepInteraction` (chaîne de PRIORITÉ), jamais un `else if` : une étape porte une table
     // ET un choix (la sévérité d'un Critique se tire DANS la fenêtre de Déviation) — le dé se lance
     // d'abord, le choix se tranche ensuite, sur la MÊME étape. En exclusif, le choix resterait non
@@ -289,9 +288,9 @@ export function tirerLesLocalisations(get: () => Jeu, de?: number): void {
 
 /** Joue la frappe que la fenêtre d'attaque tient, ses d100 posés à `d100`. #1474 */
 export function jouerLaFrappe(get: () => Jeu, d100: number): void {
-  if (get().pendingAttack?.result !== null) throw new Error('[cascade de test] aucune frappe tenue à jeter');
-  lesDesA(5, d100, () => get().jetLancer('attaque'));
-  get().jetValider('attaque');
+  const etape = garanti(etapeDAttaqueCourante(get()), 'attaque', 'frappe tenue à jeter');
+  lesDesA(5, d100, () => get().jetLancer('cascade', etape.id));
+  get().jetValider('cascade');
 }
 
 /** Tire la sévérité d'une Blessure critique que sa fenêtre porte, son dé posé à `de` ou lancé ; rend l'étape, dont les
@@ -365,10 +364,10 @@ export function draineEtLit(get: () => Jeu, lire: (e: EntreeDuJournal) => string
  * prix → Marchandage) : sans l'horloge, le drainage rendrait la main entre deux maillons et le geste
  * du joueur paraîtrait sans effet. Le kit ne POSSÈDE pas l'horloge du test — il la demande.
  */
-export function draineCascadeDifferee(get: () => Jeu, avancerTimers: () => void, max = 20): string[] {
+export function draineCascadeDifferee(get: () => Jeu, avancerTimers: () => void, max = 20, poser?: PoseDe, choisir?: ChoisitCle): string[] {
   const kinds: string[] = [];
   for (let i = 0; i < max && get().pendingCascade; i++) {
-    const k = avanceEtapeCascade(get);
+    const k = avanceEtapeCascade(get, poser, choisir);
     if (k !== undefined) kinds.push(k);
     avancerTimers();
   }

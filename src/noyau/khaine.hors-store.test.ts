@@ -84,7 +84,7 @@ describe('Le rituel de Khaine', () => {
     enCombat(banc);
     toutJouer(banc, () => true);
     const entrer = (reste: object = {}) => {
-      applyOps(lui(banc), [{ op: 'beginPsych', type: { id: 'frenesie' }, ...reste }], { auteurId: null, idNeuf: idsDeTest, catalogue: banc.getState().catalogue });
+      applyOps(lui(banc), [{ op: 'beginPsych', psychType: { id: 'frenesie' }, ...reste }], { auteurId: null, idNeuf: idsDeTest, catalogue: banc.getState().catalogue });
       return toutJouer(banc, () => reussi).tests.map(([, skill]) => skill);
     };
     expect([entrer(), entrer({ lastTestRound: 1 })]).toEqual([['calme'], []]);

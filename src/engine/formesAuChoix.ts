@@ -7,7 +7,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { conjureFormOptions } from './conjuredWeapons';
 import { buildActorView } from './actorView';
 import { evalCondition, reecrireFlow, spellEffectOps, type Flow } from './flowCore';
-import type { GameOp } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant } from './types';
 
 /** Une forme offerte, par l'id de son arme (et le Groupe qui la manie) ou de sa créature. */

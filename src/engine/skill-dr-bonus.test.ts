@@ -1,10 +1,11 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { applyOps, skillDRBonusLines, incomingAttackLines } from './ops';
+import { applyOps } from './ops';
+import { skillDRBonusLines, incomingAttackLines } from './ops/passifs';
 import { attackHasKeyword, incomingDamageNullified } from './mitigation';
 import { settleHealedCriticals } from './trauma';
 import { idsDeTest } from './idsDeTest.testkit';
-import { itemFromTrappingById } from './items';
+import { itemFromTrappingById } from './items/gabarit';
 import { garanti } from '../lib/garanti';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { bonus, effectiveChar } from './characteristics';

@@ -25,7 +25,7 @@ import { bourseDeLaCotisation } from './bourseFlow';
 import { libelleDuChoix } from './libelles';
 import { nomDuLieu, ouSeTient, profilDeVoyageOu } from './worldMap';
 import type { IdDeCouche } from '../data/schemas/paysages';
-import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
+import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs/enums';
 import type { ValeurDuReglage } from './reglages';
 
 /** Une valeur d'un choix d'un dormeur : son id, son libellé (une chambre nomme ceux qui y dorment avec lui), le geste qui
@@ -85,7 +85,7 @@ export function reposEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): ReposEnVue | 
     lieu: 'nom' in p.lieu ? { nom: p.lieu.nom } : { route: { ...p.lieu.route, deNom: nom(p.lieu.route.de), versNom: nom(p.lieu.route.vers) } },
     toit: toitDeLaNuit(p, s.party),
     halte: (ou && profilDeVoyageOu(s.worldMap, ou, cat).halte) ?? null,
-    nuits: p.days,
+    nuits: p.jours,
     qualite: p.quality,
     ...(p.couchages.length ? { offres: offresDeLaNuit(p, cat) } : {}),
     temps: { severite, pleinAir: nuitDispenseeParPleinAir(() => s), abrite },
@@ -100,7 +100,7 @@ export function reposEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): ReposEnVue | 
         pitance: choix(s, h, 'pitance'),
         alertes: [
           ...(motif ? [{ genre: 'refusDeRecuperation', motif } as const] : []),
-          ...(food === 'rien' && !(p.days === 1 && h.hunger?.coveredDay) ? [{ genre: 'ventreVide' } as const] : []),
+          ...(food === 'rien' && !(p.jours === 1 && h.hunger?.coveredDay) ? [{ genre: 'ventreVide' } as const] : []),
           ...(lodging === 'dehors' && expositions > 0 ? [{ genre: 'expositions', n: expositions } as const] : []),
         ],
       };

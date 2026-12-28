@@ -16,7 +16,7 @@ import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { refusDeDepart } from './travelFlow';
-import type { CascadeRoll } from './pendings';
+import type { CascadeRoll } from './pendings/cascade';
 import { cibleDe, evaluateTest } from '../engine/tests';
 import { refusDeFouillerLeSite, siteDuLieuEnVue, siteEnVue } from './sites';
 import { CONSEQUENCES, FOUILLES, OBJETS, RANGEES, REGLE_DU_SITE, TABLE_DES_RUINES, poserLaTableDesSites } from './sites.testkit';

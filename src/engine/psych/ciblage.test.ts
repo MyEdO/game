@@ -83,19 +83,19 @@ describe('cibleDeRef / refDeCible — la seule couture entre la référence d’
   });
 });
 
-describe('varianteAdmise — les variantes que `psychology.json` déclare (`cibles`)', () => {
-  const ciblees = psychologies.filter((p) => p.cibles);
+describe('varianteAdmise — les variantes que `psychology.json` déclare (`targets`)', () => {
+  const ciblees = psychologies.filter((p) => p.targets);
 
   it('les variantes d’une entrée ciblée sont exactement les admises', () => {
     expect(ciblees.length).toBeGreaterThan(0);
     for (const p of ciblees) {
-      expect(varianteAdmise(p.id, 'groupe')).toBe(!!p.cibles?.includes('groupe'));
-      expect(varianteAdmise(p.id, 'individu')).toBe(!!p.cibles?.includes('individu'));
+      expect(varianteAdmise(p.id, 'groupe')).toBe(!!p.targets?.includes('groupe'));
+      expect(varianteAdmise(p.id, 'individu')).toBe(!!p.targets?.includes('individu'));
     }
   });
 
   it('une entrée non ciblée n’admet aucune Cible', () => {
-    const autre = psychologies.find((p) => !p.cibles);
+    const autre = psychologies.find((p) => !p.targets);
     expect(autre).toBeDefined();
     expect(varianteAdmise(autre!.id, 'groupe')).toBe(false);
   });
@@ -140,9 +140,9 @@ describe('libelleDeCible — le libellé joueur d’une Cible', () => {
 });
 
 describe('estCibleType — dérivé de `psychology.json`', () => {
-  it('vrai pour toute entrée à `cibles`, faux pour les autres', () => {
-    const ciblees = psychologies.filter((p) => p.cibles);
-    const autres = psychologies.filter((p) => !p.cibles);
+  it('vrai pour toute entrée à `targets`, faux pour les autres', () => {
+    const ciblees = psychologies.filter((p) => p.targets);
+    const autres = psychologies.filter((p) => !p.targets);
     expect(ciblees.length).toBeGreaterThan(0);
     expect(autres.length).toBeGreaterThan(0);
     expect(ciblees.every((p) => estCibleType(p.id))).toBe(true);

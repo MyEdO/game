@@ -104,7 +104,7 @@ describe('Lot 3 — valeur de CONTRÔLE : un sort qui inflige un État (op:condi
   const controlSpell: CastableSpell = {
     id: 'choc-mental', range: 20, shape: 'single', landProb: () => 1, focusState: 'none',
     data: {
-      id: idDeFixture('spell', 'choc-mental'), type: 'spells', label: 'Choc mental', ecole: 'sort', subType: null, family: 'arcane', cn: 0,
+      id: idDeFixture('spell', 'choc-mental'), type: 'spells', label: 'Choc mental', ecole: 'sort', subType: null, famille: 'arcane', cn: 0,
       range: null, target: null, duration: null, desc: '', missile: true, damage: 2,
       effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' } }] } },
       source: { book: 'LDB', page: 0 },

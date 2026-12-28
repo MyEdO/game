@@ -15,7 +15,7 @@ import { declarerLaCharge, resolveFreeAttacks } from './combat/gratuites';
 import { ouvertureDeLaDissipation } from './combat/contreSort';
 import { etapeDeFrenesie } from './combat/etapes';
 import { finishPlayerAction } from './combat/finDeCombat';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { ouvrirLEtape } from './rollSeam';
 import { entiteDeLaLigne } from './combatLog';
 import { heroDuDuel, ouvrirLeCombat, poser } from './combatDeTest.testkit';
@@ -28,6 +28,8 @@ import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.te
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, EffectSource } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
+import { startDisengage } from './rompreLeContact';
+import { prendreLaVoie } from './rompreLeContact.testkit';
 
 /** Les fixtures du catalogue : une action de libération, un trait qui fait perdre son tour à l'échec d'un Test
  *  d'Intelligence au début du Round, un talent qui accorde une attaque gratuite quand son porteur touche, un trait qui
@@ -216,11 +218,11 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
     const { H, E } = duel();
     E.characteristics['capacite-de-combat'] = 90;
     H.wounds = blessuresDeBase(40, 40, H);
-    banc.setState({ pendingDisengage: { moverId: H.id, foeId: E.id, canSacrifice: false, phase: 'choix', atk: null, def: null, result: null } });
+    for (const [a, b] of [[H, E], [E, H]]) a.engagedWith = [b.id];
     const avant = g().battle!.log.length;
-    g().jetRegler('desengagement', 'fuir', true);
-    g().jetLancer('fuite', H.id);
-    g().jetValider('fuite');
+    startDisengage(g, banc.setState, H);
+    prendreLaVoie(g, 'fuir');
+    draineCascade(g);
     expect(gestes(avant).filter(([, entite]) => entite.kind === 'action')).toEqual([[H.id, action('desengagement')]]);
   });
 

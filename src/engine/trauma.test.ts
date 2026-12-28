@@ -29,9 +29,9 @@ const fiche = (id: string, label: string, opt: Partial<Fiche> = {}): Fiche => ({
   id, type: 'traumas', label, desc: `Séquelle de test : ${label}.`, source, ...opt,
 });
 const fracture = (zone: string, severity: 'mineur' | 'majeur', ops: Fiche['ops'] = []): Fiche =>
-  fiche(`fracture-${zone}-${severity === 'mineur' ? 'mineure' : 'majeure'}`, `Fracture témoin ${zone}`, { kind: 'fracture', severity, ops });
+  fiche(`fracture-${zone}-${severity === 'mineur' ? 'mineure' : 'majeure'}`, `Fracture témoin ${zone}`, { kind: 'fracture', gravite: severity, ops });
 const dechirure = (zone: string, severity: 'mineur' | 'majeur', ops: Fiche['ops'] = []): Fiche =>
-  fiche(`dechirure-${zone}-${severity === 'mineur' ? 'mineure' : 'majeure'}`, `Déchirure témoin ${zone}`, { kind: 'dechirure', severity, ops });
+  fiche(`dechirure-${zone}-${severity === 'mineur' ? 'mineure' : 'majeure'}`, `Déchirure témoin ${zone}`, { kind: 'dechirure', gravite: severity, ops });
 const demiMouvement = { op: 'moveScale', num: 1, den: 2 } as const;
 const passifsDuTorse = [demiMouvement, { op: 'charMod', characteristic: 'force', mod: -17 }, { op: 'charMod', characteristic: 'agilite', mod: -13 }] satisfies NonNullable<Fiche['ops']>;
 const chargeNeutre = catalogueDeTest({

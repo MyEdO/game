@@ -9,8 +9,8 @@
     },
     "difficulty": "intermediaire"
   },
-  "rollModPerNegativeSL": 10,
-  "modifiers": [
+  "modDuJetParDRNegatif": 10,
+  "modificateurs": [
     {
       "id": "grande-ville-marais",
       "label": "Grande ville ; marais",
@@ -114,7 +114,7 @@
       "table": "blessures-et-etats",
       "auto": {
         "kind": "perCondition",
-        "condition": "hemorragique"
+        "etat": "hemorragique"
       }
     },
     {
@@ -127,7 +127,7 @@
       "table": "blessures-et-etats",
       "auto": {
         "kind": "perCondition",
-        "condition": "sonne"
+        "etat": "sonne"
       }
     },
     {
@@ -140,7 +140,7 @@
       "table": "blessures-et-etats",
       "auto": {
         "kind": "perCondition",
-        "condition": "empetre"
+        "etat": "empetre"
       }
     },
     {
@@ -153,7 +153,7 @@
       "table": "blessures-et-etats",
       "auto": {
         "kind": "hasCondition",
-        "condition": "inconscient"
+        "etat": "inconscient"
       }
     }
   ],

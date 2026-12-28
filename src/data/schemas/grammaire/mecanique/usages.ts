@@ -3,16 +3,11 @@ import { z } from 'zod';
 import { listeCle } from '../collection-cle';
 import { outillageSchema } from '../outillage';
 import { structureDuDomaine } from '../interne/domaine';
-import {
-  cibleEtendueSchema,
-  consumableDurationSchema,
-  difficultySchema,
-  enumNomme,
-  formulaSinSchema,
-  formuleSansTirageSchema,
-  periodeDeDoseSchema,
-  preparationSchema,
-} from '../valeurs';
+import { cibleEtendueSchema } from '../valeurs/plages';
+import { consumableDurationSchema, periodeDeDoseSchema } from '../valeurs/durees';
+import { difficultySchema } from '../valeurs/difficulte';
+import { enumNomme, preparationSchema } from '../valeurs/enums';
+import { formulaSinSchema, formuleSansTirageSchema } from '../valeurs/formules';
 import { idDe, ref, refs, specDe } from '../ref';
 import { CIBLE_D_APPARTENANCE } from '../sousListes';
 import { conditionSurLaVue, conditionDeLectureSchema } from './conditions';
@@ -22,7 +17,7 @@ import { noeudTestFixe, luSansStore, porteurDeTestFixe, testFixeSchema } from '.
 import { REGIMES_DES_HEROS_VISES, REGIMES_DE_MANOEUVRE } from './regimes';
 import type { effetDeclencheSur } from './fabrique';
 
-/** Durée commune des effets d'une rangée, tirée une fois à l'application (`dureeDuCtx`, `engine/ops.ts`). CRB 070 l.177 */
+/** Durée commune des effets d'une rangée, tirée une fois à l'application (`dureeDuCtx`, `engine/ops/contexte.ts`). CRB 070 l.177 */
 export const dureeDeRangeeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   durationRounds: formulaSinSchema.optional(),
   durationMinutes: formulaSinSchema.optional(),
@@ -34,20 +29,20 @@ export const dureeDeRangeeSchema = structureDuDomaine(nommerChamps(z.strictObjec
 }), { raison: 'la durée d’une rangée de contrecoup : seul le def des tables d’Incantation Imparfaite la compose', ticket: 7377 });
 
 /** L'aire autour du lanceur où se tire la cible du Sort que la rangée lance. TT 11 l.70 */
-export const sortAuHasardSchema = structureDuDomaine(nommerChamps(z.strictObject({ radiusMeters: formuleSansTirageSchema }), { radiusMeters: { label: 'rayon en mètres', hint: 'Lanceur compris' } }),
+export const sortAuHasardSchema = structureDuDomaine(nommerChamps(z.strictObject({ radiusM: formuleSansTirageSchema }), { radiusM: { label: 'rayon en mètres', hint: 'Lanceur compris' } }),
   { raison: 'le Sort qu’un contrecoup détourne : seul le def des tables d’Incantation Imparfaite la compose', ticket: 7695 });
 
 /** L'aire autour du lanceur où jouent les opérations et le Test de la rangée. CRB 070 l.173, l.196, l.207, l.209 ; TOS 27 l.40, l.43 ;
  *  TT 11 l.65, l.72-73, l.78, l.81, l.84 */
 export const autourDuLanceurSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  radiusMeters: formulaSinSchema,
+  radiusM: formulaSinSchema,
   centreCompris: z.literal(true).optional(),
   onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }).optional(),
   parmi: conditionSurLaVue('Filtre de l’aire').optional(),
   auLanceur: executeesDe(opDeContrecoupSchema).optional(),
   siPersonne: executeesDe(gameOpSchema).optional(),
 }), {
-  radiusMeters: { label: 'rayon en mètres', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+  radiusM: { label: 'rayon en mètres', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
   centreCompris: { label: 'lanceur compris' },
   onlyGroups: { label: 'groupes concernés', hint: 'Vide : tous' },
   parmi: { label: 'parmi ceux où' },
@@ -63,9 +58,9 @@ export const perteLocaliseeSchema = structureDuDomaine(nommerChamps(z.strictObje
   aLaLocalisation: luSansStore(flowDuSymptomeSchema).optional(),
   aLaPerte: luSansStore(flowDuSymptomeSchema),
   symptomesDeLaLocalisation: z.array(structureDuDomaine(nommerChamps(z.strictObject({
-    symptomId: idDe('symptome'),
+    symptom: idDe('symptome'),
     jusquALaPerte: z.literal(true).optional(),
-  }), { symptomId: { label: 'symptôme' }, jusquALaPerte: { label: 'Jusqu’à la perte' } }), { raison: 'les symptômes que pose la Localisation d’une perte localisée : seul le def des symptômes la compose', ticket: 7310 })).optional(),
+  }), { symptom: { label: 'symptôme' }, jusquALaPerte: { label: 'Jusqu’à la perte' } }), { raison: 'les symptômes que pose la Localisation d’une perte localisée : seul le def des symptômes la compose', ticket: 7310 })).optional(),
 }), {
   test: { label: 'Test quotidien' },
   aLaLocalisation: { label: 'À la Localisation', hint: 'Joué une fois, quand la Localisation tombe' },
@@ -93,45 +88,45 @@ export const preparationDObjetSchema = nommerChamps(z.strictObject({
   dosesParUsage: { label: 'Doses par usage', hint: 'Les doses de l’unité que prend cet usage ; une par défaut' },
 });
 const effetsDeLaLectureSchema = flowDeConsommableSchema.optional();
-const metaDesEffetsDeLaLecture = { effets: { label: 'Effets à l’usage réussi' } };
+const metaDesEffetsDeLaLecture = { effects: { label: 'Effets à l’usage réussi' } };
 /** Le Sort que lance un objet : lu par un Test de Langue (parchemin), ou lancé `sansTest` (anneau de sort), celui de sa fiche
- *  (`sort`) ou de sa spécialisation ; ou les runes d'une famille, frappées sur l'objet posé. ADE II 04 l.418-422, l.459-467 ;
+ *  (`spell`) ou de sa spécialisation ; ou les runes d'une famille, frappées sur l'objet posé. ADE II 04 l.418-422, l.459-467 ;
  *  VDM 12 l.61-67 ; SHP 06 l.23 ; DPG 34 l.441-443 */
 export const lectureDeSortSchema = z.union([variante('Lu par un Test', nommerChamps(z.strictObject({
   talent: ref('talent'),
   langue: specDe('skill', 'langue'),
-  difficulte: difficultySchema,
+  difficulty: difficultySchema,
   difficulteDesAutresLangues: difficultySchema,
-  effets: effetsDeLaLectureSchema,
+  effects: effetsDeLaLectureSchema,
 }), {
   talent: { label: 'Talent requis', hint: 'Talent sans lequel personne ne lit l’objet' },
   langue: { label: 'Langue des mots de commande', texte: { regime: 'technique' }, hint: 'Spécialisation de Langue de l’objet qui n’en nomme pas une autre' },
-  difficulte: { label: 'Difficulté du Test' },
+  difficulty: { label: 'Difficulté du Test' },
   difficulteDesAutresLangues: { label: 'Difficulté dans une autre langue', hint: 'Quand l’exemplaire est écrit dans une autre langue' },
   ...metaDesEffetsDeLaLecture,
 })), variante('Lancé sans Test', nommerChamps(z.strictObject({
   sansTest: z.literal(true),
-  sort: ref('spell').optional(),
-  condition: conditionDeLectureSchema.optional(),
+  spell: ref('spell').optional(),
+  when: conditionDeLectureSchema.optional(),
   imparfaite: enumNomme({ mineure: 'Mineure' }).optional(),
-  effets: effetsDeLaLectureSchema,
+  effects: effetsDeLaLectureSchema,
 }), {
   sansTest: { label: 'Sans Test', hint: 'Le Sort part à +0 DR' },
-  sort: { label: 'Sort de l’objet', hint: 'Sans lui, le Sort est la spécialisation de l’exemplaire' },
-  condition: { label: 'Condition de l’usage', hint: 'Hors d’elle, l’objet ne lance rien' },
+  spell: { label: 'Sort de l’objet', hint: 'Sans lui, le Sort est la spécialisation de l’exemplaire' },
+  when: { label: 'Condition de l’usage', hint: 'Hors d’elle, l’objet ne lance rien' },
   imparfaite: { label: 'Incantation Imparfaite à chaque usage' },
   ...metaDesEffetsDeLaLecture,
 })), variante('Frappé sur l’objet posé', nommerChamps(z.strictObject({
   famille: z.literal('runique'),
   talent: ref('talent'),
   skill: ref('skill'),
-  difficulte: difficultySchema,
+  difficulty: difficultySchema,
   outillage: outillageSchema,
 }), {
   famille: { label: 'Famille', hint: 'Les runes de cette famille se frappent toutes sur l’objet, posé dans la scène' },
   talent: { label: 'Talent requis', hint: 'Talent sans lequel personne ne frappe l’objet' },
   skill: { label: 'Compétence' },
-  difficulte: { label: 'Difficulté du Test' },
+  difficulty: { label: 'Difficulté du Test' },
   outillage: { label: 'Outils en possession' },
 }))]);
 /** Un usage du prisme de pouvoir posé au lieu : le Test étendu de son porteur, et le Vent qu'il isole ; sans lui, il échange

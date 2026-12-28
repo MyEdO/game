@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc, type EntreesDuBanc } from './banc.testkit';
 import { avanceEtapeCascade, naitreDOffice } from './cascade.testkit';
-import { etapeCourante } from './cargaison.testkit';
+import { etapeCourante, lotOuvert } from './cargaison.testkit';
 import { confirmerLeTestDuFlow } from './interlude.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { composer } from '../data/schemas/catalogue/catalogue';
@@ -21,15 +21,16 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { garanti } from '../lib/garanti';
 import type { CargoLot } from '../engine/cargo';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Casier } from '../engine/justice';
 import type { Flow, FlowTest } from '../engine/flowCore';
 import { walkFlow } from '../engine/flowCore';
 import { resoudreLePrix } from './bourseFlow';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { persistCarriersCargo } from './carriers';
 import { avecLaPosition, estDetention, placeDuHeros } from './compagnies';
 import { beginShipwreck } from './shipwreck';
+import { testOuvert } from './testDeScene.testkit';
 
 const [A, B, C] = ['depart', 'poterne', 'bourg'].map((id) => lieuDeTest(`controle-${id}`));
 const [CHARRETTE, NAVIRE] = ['charrette-de-fixture', 'navire-de-fixture'];
@@ -75,7 +76,7 @@ function mener(banc: Banc, o: Issues = {}): Joue {
   const vu: Joue = { genres: [], tests: [], invites: [] };
   let des = 0;
   for (let i = 0; i < 80; i++) {
-    const test = banc.getState().pendingTest;
+    const test = testOuvert(banc.getState());
     const p = banc.getState().pendingCascade;
     if (test) {
       const skill = garanti(test.sujet.skill, 'test', 'Compétence du Test').id;
@@ -278,7 +279,7 @@ describe('les portes du contrôle', () => {
     aller(banc, B);
     expect(banc.getState().pendingCascade, 'la charrette attend en B').toBeNull();
     banc.actions.recupererLaPossession(CHARRETTE as never);
-    const etal = () => banc.getState().landMarket !== null || banc.getState().pendingEtalLot !== null;
+    const etal = () => banc.getState().landMarket !== null || lotOuvert(banc.getState()) !== null;
     banc.actions.ouvrirLeMarche();
     expect([banc.getState().pendingCascade !== null, etal()]).toEqual([true, false]);
     const { qui } = mener(banc, { plaide: true });
@@ -310,10 +311,10 @@ describe('les Tests de la contrebande dans les tables', () => {
     for (const { consequence } of cat['tables.json'].flatMap((t) => t.entries as { consequence?: Flow }[]))
       if (consequence) walkFlow(consequence, (n) => {
         const test = n.kind === 'test' ? (n.test as FlowTest) : undefined;
-        if (test?.difficultyBy?.some((d) => d.cond.kind === 'lotsIllicites')) tests.push(test);
+        if (test?.difficultyBy?.some((d) => d.when.kind === 'lotsIllicites')) tests.push(test);
         return undefined;
       });
     expect(tests.length).toBeGreaterThan(0);
-    for (const t of tests) expect([t.difficulty, t.difficultyBy]).toEqual([moindre.difficulty, pires.map((n) => ({ cond: { kind: 'lotsIllicites', nature: { id: n.id } }, difficulty: n.difficulty })).reverse()]);
+    for (const t of tests) expect([t.difficulty, t.difficultyBy]).toEqual([moindre.difficulty, pires.map((n) => ({ when: { kind: 'lotsIllicites', nature: { id: n.id } }, difficulty: n.difficulty })).reverse()]);
   });
 });

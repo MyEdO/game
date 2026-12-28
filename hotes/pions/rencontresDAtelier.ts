@@ -8,7 +8,7 @@ import type { GesteDeScene } from '../kit/piecesDeScene';
 import type { CampEnScene, ReglageDuCombat, VueDeLaRencontre } from '../kit/rencontreDeScene';
 import { champ, segments } from '../kit/saisies';
 import { glose, pluriel, rubrique } from '../kit/textes';
-import type { PionDuPlacement } from '../../src/hote/editeur';
+import type { PionDuPlacement } from '../../src/hote/editeur/placement';
 import { buste, figurine } from './figures';
 import { choix, type ListeDAtelier } from './saisieDAtelier';
 import { entreeDuSignalement } from './signalement';
@@ -73,14 +73,15 @@ const MOTS: Record<Camp, { ajouter: string; vide: string }> = {
   ennemi: { ajouter: 'Ajouter un adversaire…', vide: 'Choisissez-les un à un, ou laissez le hasard composer leur bande.' },
 };
 
-/** Ce que l'hôte tient de la page : le terrain qui s'arrange seul, le pion choisi, ce qui se défait, et le refus du dernier déplacement. */
-export interface TerrainTenu { enPlacement: boolean; choisi: string | null; defait: { annuler: boolean; retablir: boolean }; refus: string | null }
+/** Ce que l'hôte tient du terrain : le pion choisi, ce qui se défait, et le refus du dernier déplacement. */
+export interface TerrainTenu { choisi: string | null; defait: { annuler: boolean; retablir: boolean }; refus: string | null }
 
 const PERSONNAGES: GesteDeScene = { nom: 'Personnages', attrs: 'data-a="lieu" data-k="personnages"' };
-const defaire = ({ defait }: TerrainTenu): GesteDeScene[] => [
+/** Ce qui défait les déplacements, dès le premier. */
+const defaire = ({ defait }: TerrainTenu): GesteDeScene[] => (defait.annuler || defait.retablir ? [
   { nom: 'Annuler', attrs: 'data-a="annulerLePlacement"', fermee: defait.annuler ? null : 'Rien à annuler.' },
   { nom: 'Rétablir', attrs: 'data-a="retablirLePlacement"', fermee: defait.retablir ? null : 'Rien à rétablir.' },
-];
+] : []);
 
 function camp({ camp: c, titre, valeur, main, lignes }: CampOuvert, { offre, tirage }: RencontreOuverte, choisi: string | null): CampEnScene {
   return {
@@ -127,26 +128,20 @@ const dernierCombat = ({ bilan, journaux }: RencontreOuverte): ReglageDuCombat[]
 function ouverteEnScene(r: RencontreOuverte, tenu: TerrainTenu): VueDeLaRencontre {
   const { nom, terrain, camps, cadence, refus } = r;
   const { precision, nom: jouer } = ceQuiVaSePasser(r);
-  const appel = { nom: jouer, precision, attrs: 'data-a="jouerLaRencontre"', fermee: refus ?? null };
-  if (tenu.enPlacement) return {
-    sorte: 'placement', nom: 'Placer les pions', aide: 'Glissez chaque personnage sur sa case.', refus: tenu.refus, dit: null,
-    outils: defaire(tenu), fini: { nom: 'Terminé', attrs: 'data-a="finirDePlacer"' }, appel,
-  };
   const [allies, ennemis] = (['allie', 'ennemi'] as const).map((c) => camp(camps.find((x) => x.camp === c)!, r, tenu.choisi));
   return {
     sorte: 'ouverte', nom: { valeur: nom, nomme: 'Nom de la rencontre', attrs: 'data-a="nomDeLaRencontre"' }, refus: tenu.refus, dit: null,
     outils: [{ nom: 'Toutes les rencontres', attrs: 'data-a="quitterLaRencontre"' }, PERSONNAGES, { nom: 'Exporter', attrs: 'data-a="exporterLaRencontre"' }, { nom: 'Supprimer', attrs: 'data-a="supprimerLaRencontre"' }],
     camps: [allies, ennemis],
-    terrain: { nom: terrain, gestes: [
-      { nom: 'Placer les pions', attrs: 'data-a="placerSurLePlateau"', fermee: camps.some((c) => c.lignes.length) ? null : 'Ajoutez d’abord un personnage.' },
-      { nom: 'Changer de terrain', attrs: 'data-a="changerDeTerrain"' },
-      ...(tenu.defait.annuler ? [defaire(tenu)[0]] : []),
-    ] },
+    terrain: {
+      nom: terrain, aide: camps.some((c) => c.lignes.length) ? 'Glissez un pion pour le déplacer.' : null,
+      gestes: [{ nom: 'Changer de terrain', attrs: 'data-a="changerDeTerrain"' }, ...defaire(tenu)],
+    },
     reglages: [
       { nom: 'Cadence', precision: cadence.aide, modes: cadence.offres.map(([k, libelle]) => ({ nom: libelle, tenue: k === cadence.tenue, attrs: `data-a="cadenceDuCombat" data-k="${k}"` })) },
       ...essais(r), ...dernierCombat(r),
     ],
-    appel,
+    appel: { nom: jouer, precision, attrs: 'data-a="jouerLaRencontre"', fermee: refus ?? null },
   };
 }
 

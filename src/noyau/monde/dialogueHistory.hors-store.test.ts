@@ -7,7 +7,7 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { recordTurn, DIALOGUE_HISTORY_CAP, type DialogueTurn } from './dialogueHistory';
 import { speakerEntity, type Dialogue, type SceneEntity } from './scene';
-import { addEntity } from '../sceneEdit';
+import { addEntity } from '../sceneEdit/entites';
 import { nextEntityId } from '../../lib/entityId';
 import { ficheDEntite } from './sceneNpc';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
@@ -29,8 +29,8 @@ function makeDialogue(): Dialogue {
   return {
     id: 'd-archive', start: { id: 'n1' },
     nodes: [
-      { id: 'n1', speakerId: { id: 'pnj-2' }, desc: 'Bonjour, voyageur.', choices: [{ id: 'salut', label: 'Salut.', next: { id: 'n2' } }] },
-      { id: 'n2', desc: 'Autre chose ?', choices: [{ id: 'non-merci', label: 'Non merci.' }] },
+      { id: 'n1', speakerId: { id: 'pnj-2' }, desc: 'Bonjour, voyageur.', choix: [{ id: 'salut', label: 'Salut.', next: { id: 'n2' } }] },
+      { id: 'n2', desc: 'Autre chose ?', choix: [{ id: 'non-merci', label: 'Non merci.' }] },
     ],
   };
 }
@@ -90,7 +90,7 @@ describe('speakerEntity (helper pur)', () => {
 
 describe('dialogue.reponse — archivage (#718)', () => {
   beforeEach(() => {
-    banc.setState({ screen: 'campaign', battle: null, scene: null, mode: 'exploration', flags: {}, journal: [], dialogueHistory: [], pendingTest: null, dialogue: null });
+    banc.setState({ screen: 'campaign', battle: null, scene: null, mode: 'exploration', flags: {}, journal: [], dialogueHistory: [], pendingCascade: null, dialogue: null });
   });
 
   it('un choix archive un DialogueTurn : nodeText/choiceText/speaker/dialogueId corrects', () => {
@@ -144,7 +144,7 @@ describe('dialogue.reponse — archivage (#718)', () => {
 
 describe('dialogueHistory / journal — survie cross-scène (quitterLaScene)', () => {
   it('les DEUX slots SURVIVENT à une transition de scène (campagne-scopés)', () => {
-    banc.setState({ screen: 'campaign', battle: null, mode: 'exploration', flags: {}, dialogue: null, pendingTest: null });
+    banc.setState({ screen: 'campaign', battle: null, mode: 'exploration', flags: {}, dialogue: null, pendingCascade: null });
     banc.getState().lancerLaScene(testScene());
     banc.setState({ party: [hero()] });
     banc.getState().ecrireAuJournal(entreeDeNarration(fixtureText('événement récent')));

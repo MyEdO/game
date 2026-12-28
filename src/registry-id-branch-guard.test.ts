@@ -49,8 +49,10 @@ const KNOWN: Record<string, number> = {
   // plus de rangée en dur) — refonte d'ÉCRAN, donc recette navigateur exigée au commit.
   // #6056 — stock révélé par l'élargissement de la portée aux hôtes et aux projets (`ZONES_HOTES_ET_PROJETS`), GELÉ.
   'src/hote/creation.ts': 1,
-  'src/hote/ecran.ts': 7,
-  'src/hote/editeur.ts': 1,
+  'src/hote/ecran/fenetreDeJet.ts': 5,
+  'src/hote/ecran/tour.ts': 1,
+  'src/hote/ecran/voyage.ts': 1,
+  'src/hote/editeur/pion.ts': 1,
   'src/hote/journal.ts': 4,
   'src/hote/projection.ts': 1,
   'projets/atelier-pnj/conversion-v1.ts': 1,
@@ -101,20 +103,21 @@ const RAW_KNOWN: Record<string, number> = {
   'src/engine/trauma.ts': 3, // LDB 18
   'src/engine/weaponDamage.ts': 1,
   'src/engine/windsOfMagic.ts': 1,
-  'src/noyau/combatEffects.ts': 2,
+  'src/noyau/effets/branches.ts': 1,
+  'src/noyau/effets/refus.ts': 1,
   'src/noyau/combatManeuvers.ts': 1,
-  'src/noyau/combatSlice.ts': 1,
   'src/noyau/gesteDArete.ts': 1, // `talentId === 'grimpeur'` (LDB 15 l.57)
   // RÉVÉLÉ (jamais neuf) par la résolution des constantes de module, L2 #1548 : `q.id === ARME_D_EQUIPE`
   // est un lookup par id stable d'une Qualité au registre — même patron que `healing`/`careerSlots`.
   'src/noyau/monde/commandTeam.ts': 1,
-  'src/noyau/interludeFlow.ts': 1,
-  'src/noyau/verdictsDInterlude.ts': 1,
+  'src/noyau/interlude/banque.ts': 1,
+  'src/noyau/verdictsDInterlude/voiesDuTest.ts': 1,
   // RÉVÉLÉ (jamais neuf) par la résolution des constantes de module, L2 #1548 : `PINNED_SEL`
   // (`'__pinned__'`) est une SENTINELLE de sélection d'écran (la rangée « Épinglés », qui n'est pas une
   // affaire), jamais l'identité d'une entrée de registre — famille du `''` d'`OP_VOCABULARY`.
   // #6056 — stock révélé par l'élargissement de la portée aux hôtes et aux projets (`ZONES_HOTES_ET_PROJETS`), GELÉ.
-  'src/hote/ecran.ts': 8,
+  'src/hote/ecran/fenetreDeJet.ts': 6,
+  'src/hote/ecran/voyage.ts': 2,
   'src/hote/journal.ts': 1,
   'src/hote/projection.ts': 1,
   'hotes/pions/cadence.ts': 1,

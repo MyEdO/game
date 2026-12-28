@@ -1,7 +1,8 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyEffects, EFFECT_HANDLERS, type EffectRefCtx } from './combatEffects';
+import { applyEffects, EFFECT_HANDLERS } from './effets/effets';
+import { type EffectRefCtx } from './effets/contratDesEffets';
 import { createHero } from '../engine/character';
 import { bonus } from '../engine/characteristics';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';

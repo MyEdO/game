@@ -13,7 +13,7 @@ import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
 import { fixtureText } from '../i18n/fixtureText';
 import { redigerLEntree } from './journal';
 import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
-import { zonesDeLEcran } from './ecran';
+import { zonesDeLEcran } from './ecran/ensemble';
 import { projeter } from './projection';
 import { fenetreADessiner } from './gestes';
 import { catalogueDeLaPartie } from './contenu';

@@ -12,7 +12,7 @@ import { ref } from './ref';
 import { cleDArete, wallSegSchema } from './arete';
 import { decorsPosesSchema } from './entiteDeScene';
 import { structureDuDomaine } from './interne/domaine';
-import { rectDeCasesSchema } from './valeurs';
+import { rectDeCasesSchema } from './valeurs/plan';
 
 const DES_PONTS = { raison: 'l’aménagement des ponts d’un navire, que seule la fiche de véhicule compose', ticket: 6523 } as const;
 

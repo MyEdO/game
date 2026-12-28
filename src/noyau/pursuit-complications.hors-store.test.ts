@@ -8,7 +8,7 @@ import type { Combatant } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, deAuDR } from './cascade.testkit';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { adversaireDeCourse } from './pursuit.testkit';
 import { ouvrirLaPoursuite, pursuitOf } from './pursuitFlow';
 

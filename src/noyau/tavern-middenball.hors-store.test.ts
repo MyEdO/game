@@ -20,7 +20,7 @@ import { seedBattleRng } from './battleRng';
 import { findTavernGameById, type CampDeTaverne } from '../engine/tavernGame';
 import { tavernGameValue } from './tavernFlow';
 import { pnjAuProfil } from './monde/sceneNpc';
-import type { BatchParticipant, CascadeStep } from './pendings';
+import type { BatchParticipant, CascadeStep } from './pendings/cascade';
 import type { Combatant } from '../engine/types';
 import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';

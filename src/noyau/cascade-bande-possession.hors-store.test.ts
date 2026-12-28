@@ -8,14 +8,14 @@
  *
  * Aucune garde jumelle « `options` ET `groupOwner` » (#1262 V4 M2) : les DEUX seuls poseurs de
  * `groupOwner` sont des mints qui n'exposent AUCUN champ `options` (`rollSeam.bandStep`, qui le dérive
- * du nombre de porteurs, et `rollSeam.hostStep`, qui le déclare) ; l'unique producteur d'étape à
+ * du nombre de porteurs, et `rollSeam.incantationStep`, qui le déclare) ; l'unique producteur d'étape à
  * `options` est `rollSeam.choiceStep`, dont la déclaration refuse `groupOwner` AU TYPE. La combinaison
  * est inexprimable. Le murage au type est mesuré par `built-brand-lint.test.ts` (`SONDE_CHOIX`).
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { startCascade } from './cascade';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { TESTE_DE_TEST } from './cascade.testkit';
 
 let banc: Banc;

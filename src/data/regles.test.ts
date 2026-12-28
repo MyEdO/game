@@ -3,11 +3,11 @@
  * au `Source/` (`descRef`, #1887) ; aucune n'est inline (`regles` hors du stock `PROSE_INLINE_TOLEREE`). Le parse (`schema-contract.test.ts`) refuse déjà un `id`, un `label`,
  * une prose (`desc` ou `descRef`) ou une `source.page` absents ; `book-source-integrity.test.ts`, un
  * `source.book` hors `books.json`. Reste ce que l'enveloppe laisse passer : une prose faite de blancs.
- * Le schéma de la famille n'admet que des fragments `blocs` (`fragmentsAdmis`, `schemas/defs/regles.ts`).
+ * Le schéma de la famille n'admet que des fragments `blocs` (`fragmentsAdmis`, `schemas/defs/regles/regles.ts`).
  */
 import { describe, it, expect } from 'vitest';
 import { books, regles } from './index';
-import { schema } from './schemas/defs/regles';
+import { schema } from './schemas/defs/regles/regles';
 import { readFileSync } from 'node:fs';
 import { jugerSousCatalogue, parserSousCatalogue } from './schemas/catalogue/references';
 import { composer, entreeDe } from './schemas/catalogue/catalogue';

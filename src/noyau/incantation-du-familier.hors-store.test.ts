@@ -9,7 +9,7 @@ import { createHero } from '../engine/character';
 import { arcaneDomainsOf, prixDuSort, talentOuvre, verdictApprentissage } from '../engine/grimoire';
 import { sourceDeLaGraine } from './rollSeam';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { choixProposes, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import type { Possession } from '../engine/possession';
@@ -18,10 +18,11 @@ import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
-import { applyEffects, applyLeafOps } from './combatEffects';
+import { applyEffects } from './effets/effets';
+import { applyLeafOps } from './effets/ops';
 import { castSpell } from './combat/incantation';
 import { finalizeBattle } from './combat/finDeCombat';
-import { gesteDIncantation } from './combatSlice';
+import { gesteDIncantation } from './combat/gestes/magie';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { DESIGNATIONS } from './designations';
 import { acteursEnJeu, actorIn, ecrireLePorteur, groupeEnJeu, inBattleId, porteurParId } from './monde/combatants';
@@ -29,6 +30,8 @@ import { initialNet } from './etat';
 import { intentAllowedFor } from './netOwnership';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { membresDeLaCompagnieDuGroupe } from './compagnies';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 type Bete = Possession & { nature: 'bete' };
 const ARMURE = 'armure-aethyrique';
@@ -44,7 +47,7 @@ function naitre(fiche: 'familier-de-sorts' | 'familier-de-pouvoir' | 'familier-d
   const nu = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Maître', seed: 1 }, g().catalogue);
   const maitre: Combatant = { ...nu, careerLevel: 4, xp: 500, spells: [ARMURE, 'cauteriser', 'creer-un-familier'], talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] };
   banc.setState({ battle: null, party: [{ ...maitre, aiControlled: true }], possessions: [] });
-  applyLeafOps(g, banc.setState, g().party[0], { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id: fiche }, domaine: { id: 'feu' }, traits: [] } }] },
+  applyLeafOps(g, banc.setState, g().party[0], { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id: fiche }, domain: { id: 'feu' }, traits: [] } }] },
     { idNeuf: idsDeTest, auteurId: maitre.id });
   banc.setState({ party: [maitre] });
   return { maitre: maitre.id, bete: possession().uid };
@@ -64,10 +67,10 @@ function sorcier(...sorts: string[]) {
 /** Joue l'incantation ouverte au d100 `de`, puis tout ce qu'elle ouvre, chaque dé suivant à `suite`. */
 function jouer(de: number, ...suite: number[]) {
   imposerLesD100(de, ...suite);
-  g().jetLancer('incantation');
-  const result = g().pendingCast!.result!;
-  if (result.isCritical) g().jetRegler('incantation', 'effetCritique', 'puissance');
-  g().jetValider('incantation');
+  jeterLIncantation(g());
+  const result = incantationEnCours(g())!.result!;
+  if (result.isCritical) g().jetRegler('cascade', 'effetCritique', 'puissance', idDeLIncantation(g()));
+  g().jetValider('cascade');
   draineEtapes(g);
   return result;
 }
@@ -95,7 +98,7 @@ describe('incanter hors combat (VDM 02 l.509)', () => {
     expect(gesteDIncantation(g(), bete, ARMURE)).toMatchObject({ refus: null });
     g().incanterLeSort(bete, ARMURE);
     expect(g().refus).toBeNull();
-    expect(g().pendingCast).toMatchObject({ casterId: bete, targetId: bete });
+    expect(incantationEnCours(g())).toMatchObject({ casterId: bete, targetId: bete });
     expect(jouer(12).cast).toBe(true);
     const effets = lu(bete).activeEffects!.map((e) => e.spell?.spellId);
     expect(effets).toContain(ARMURE);
@@ -243,10 +246,10 @@ it('l’Effet critique d’un Sort sans Projectile : la bête inflige la Blessur
   castSpell(g, banc.setState, lu(bete), lu(maitre), 'restauration', null);
   expect(g().refus).toBeNull();
   imposerLesD100(11, 40, 40, 40);
-  g().jetLancer('incantation');
-  expect(g().pendingCast!.result!).toMatchObject({ isCritical: true, cast: true });
-  g().jetRegler('incantation', 'effetCritique', 'critique');
-  g().jetValider('incantation');
+  jeterLIncantation(g());
+  expect(incantationEnCours(g())!.result!).toMatchObject({ isCritical: true, cast: true });
+  g().jetRegler('cascade', 'effetCritique', 'critique', idDeLIncantation(g()));
+  g().jetValider('cascade');
   draineEtapes(g);
   expect([lu(maitre).criticalWounds, lu(maitre).critEntriesSuffered?.length]).toEqual([1, 1]);
 });
@@ -278,7 +281,7 @@ describe('qui n’agit pas', () => {
       g().incanterLeSort(bete, ARMURE);
       g().focaliserLeSort(bete, ARMURE);
       g().dissiperLeSort(bete, ARMURE, bete);
-      expect([g().pendingCast, g().pendingCascade]).toEqual([null, null]);
+      expect([incantationEnCours(g()), g().pendingCascade]).toEqual([null, null]);
       expect(gesteDIncantation(g(), bete, ARMURE)).toBeNull();
     }
   });
@@ -316,7 +319,7 @@ describe('les Rituels d’un lanceur du Chaos (VDM 02 l.381, l.499)', () => {
   const chaos = { kind: 'chaos', spec: 'tzeentch' } as const;
   it('« N’importe quel Domaine » et les Sorts d’Arcane communs, rien d’autre des Arcanes', () => {
     const cat = g().catalogue;
-    const arcanes = collectionDuCatalogue('spells', cat).filter((s) => s.family === 'arcane');
+    const arcanes = collectionDuCatalogue('spells', cat).filter((s) => s.famille === 'arcane');
     const ouverts = arcanes.filter((s) => talentOuvre(chaos, s, cat));
     expect(ouverts.filter((s) => !s.commun).map((s) => s.id).sort()).toEqual(['art-de-la-malediction', 'creer-un-fabrique', 'creer-un-familier', 'creer-une-propriete-de-pierre-gardienne', 'graver-une-pierre-d-ogham', 'lever-une-malediction', 'lien-spirituel']);
     expect(ouverts.filter((s) => !s.commun).every((s) => s.isRitual && s.ritual?.domains?.length === 0)).toBe(true);

@@ -6,13 +6,15 @@ import type { Combatant } from '../engine/types';
 import { texteRedige } from '../hote/journal.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
  * Incantation HORS COMBAT (couture D, LDB 21/Magie) — RÉUTILISE le flux d'incantation existant
- * (pas de duplication) : `pendingCast` + jetLancer('incantation')/…/jetValider('incantation') + applyCast, rendus optionnels au
+ * (pas de duplication) : l'étape d'incantation, ses gestes sur le flux `cascade` et applyCast, rendus optionnels au
  * combat (acteurs résolus dans `battle?.combatants ?? party` ; sortie vers `journal` hors combat).
  * Les Projectiles magiques (offensifs) restent réservés au combat.
  */
@@ -29,9 +31,9 @@ function casterParty() {
 /** Force la réussite de l'incantation en attente (neutralise le d100 — usage légitime : Résilience). */
 function forceCast(casterId: string) {
   const h = banc.getState().party.find((c) => c.id === casterId)!;
-  if (!banc.getState().pendingCast!.result!.cast) {
+  if (!incantationEnCours(banc.getState())!.result!.cast) {
     h.resilience = (h.resilience ?? 0) + 1;
-    banc.getState().jetForcerLaReussite('incantation');
+    banc.getState().jetForcerLaReussite('cascade', idDeLIncantation(banc.getState()));
   }
 }
 
@@ -46,20 +48,20 @@ describe('Incantation hors combat (couture D)', () => {
     banc.setState({ party });
 
     banc.getState().incanterLeSort(priest.id, 'benediction-de-guerison', ally.id);
-    const pc = banc.getState().pendingCast;
+    const pc = incantationEnCours(banc.getState());
     expect(pc).toBeTruthy();
     expect(pc!.missile).toBe(false);
     expect(pc!.casterId).toBe(priest.id);
     expect(pc!.targetId).toBe(ally.id);
 
-    banc.getState().jetLancer('incantation');
+    jeterLIncantation(banc.getState());
     forceCast(priest.id);
     const before = banc.getState().party.find((h) => h.id === ally.id)!.wounds.current;
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
 
     const after = banc.getState().party.find((h) => h.id === ally.id)!.wounds.current;
     expect(after).toBe(before + 1); // +1 PB (effet modélisé : parseHeal)
-    expect(banc.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(banc.getState())).toBeNull();
     expect(banc.getState().battle).toBeNull(); // resté hors combat
     expect(banc.getState().journal.some((l) => /Bénédiction de Guérison|Blessure/.test(texteRedige(l)))).toBe(true);
   });
@@ -68,14 +70,14 @@ describe('Incantation hors combat (couture D)', () => {
     const wiz = herosDeScenario(idsDeTest, 'sorcier');
     banc.setState({ party: [wiz] });
     banc.getState().incanterLeSort(wiz.id, 'flechette', wiz.id);
-    expect(banc.getState().pendingCast).toBeNull(); // aucune modale ouverte
+    expect(incantationEnCours(banc.getState())).toBeNull(); // aucune modale ouverte
   });
 
   it('incanterLeSort est un no-op EN combat (l\'incantation passe par l\'action de combat)', () => {
     const { priest, party } = casterParty();
     banc.setState({ party, battle: { combatants: [], over: false, log: [], round: 1, turn: 0, order: [], acted: false } } as never);
     banc.getState().incanterLeSort(priest.id, 'benediction-de-guerison', priest.id);
-    expect(banc.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(banc.getState())).toBeNull();
   });
 
   it('Focalisation hors combat (sort d\'Arcane) : focaliserLeSort ouvre l\'étape de la cascade ; sa validation accumule caster.focus, journalisé, sans combat', () => {

@@ -8,16 +8,9 @@
 import type { Combatant } from '../engine/types';
 import type { SourceDeDes } from '../engine/dice';
 import type { Get, Set } from './flowTypes';
-import type {
-  CascadeStep,
-  PendingCascade,
-  Suite,
-  SujetDeNaissance,
-  SujetBande,
-  SujetFamilier,
-  SujetIndividus,
-  SuiteDeNaissance,
-} from './pendings';
+import type { CascadeStep, PendingCascade } from './pendings/cascade';
+import type { Suite } from './pendings/cloture';
+import type { SujetDeNaissance, SujetBande, SujetFamilier, SujetIndividus, SuiteDeNaissance } from './pendings/designation';
 import type { SceneEntity } from './monde/scene';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { dangersDeLaRoute, EFFECTIF_MAX, tirerUneBande, type Bande } from './bandeDeRencontre';
@@ -28,7 +21,8 @@ import { naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import { nomDe } from '../engine/nom';
 import { estVivante, possessionLabel } from '../engine/possession';
 import { confierALaSequenceDeLaFenetre, runCascadeImmediate } from './cascade';
-import { desDeLaGrappe, groupeDe, jouerLesClotures } from './combatEffects';
+import { desDeLaGrappe, groupeDe } from './effets/ops';
+import { jouerLesClotures } from './effets/suites';
 import { garderLesFichesDesPnj } from './combatPlacement';
 import { ficheDuPersonnage, ficheGardee, nomDEntite, pnjAuPreset } from './monde/sceneNpc';
 import { ficheDeLaBete, naitreAuxTraits } from './monde/spawn';

@@ -1,5 +1,5 @@
 /**
- * CONTRAT du REFINE D'ORDRE des arrêts de rampe des terrains (#1690) — `schemas/defs/terrains.ts`.
+ * CONTRAT du REFINE D'ORDRE des arrêts de rampe des terrains (#1690) — `schemas/defs/scene/terrains.ts`.
  *
  * Un `<linearGradient>` SVG lit ses `<stop>` dans l'ordre d'ÉMISSION et CLAMPE un offset qui recule
  * sur son prédécesseur : l'arrêt écrit hors ordre ne peint rien, et rien ne le dit. Ce que ce fichier
@@ -11,7 +11,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { schema } from './schemas/defs/terrains';
+import { schema } from './schemas/defs/scene/terrains';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 

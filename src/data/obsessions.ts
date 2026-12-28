@@ -8,7 +8,7 @@
 import type { DeDeTable } from '../engine/tables';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { obsessionsDie as lireLeDe } from './schemas/catalogue/obsessions';
-import type * as obsessions from './schemas/defs/obsessions';
+import type * as obsessions from './schemas/defs/personnages/obsessions';
 import { rangeesDe, type RangeeDe } from './schemas/rangees';
 import obsessionsJson from './obsessions.json';
 

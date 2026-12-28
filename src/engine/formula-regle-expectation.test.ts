@@ -2,12 +2,13 @@
  * Terme `{rule}` d'une `Formula` : il est PUR et DÉTERMINISTE (une lecture du registre des règles
  * optionnelles, aucun dé), donc il se SCORE comme il se RÉSOUT. Les deux lecteurs du vocabulaire
  * doivent rendre la MÊME valeur — `resolveFormula` (runtime) et `formulaExpectation` (planning IA,
- * `engine/ops.ts`), sans quoi une magnitude authorée en règle vaudrait 0 au scoring et l'IA
+ * `engine/ops/formules.ts`), sans quoi une magnitude authorée en règle vaudrait 0 au scoring et l'IA
  * ignorerait un effet qu'elle applique ensuite pour de bon.
  */
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
-import { resolveFormula, formulaExpectation, type Formula } from './ops';
+import { resolveFormula } from './formule';
+import { formulaExpectation, type Formula } from './ops/formules';
 import { OPTIONAL_RULES, rule, setRule, resetRule } from './policy';
 import type { Combatant } from './types';
 import { t } from '../i18n';

@@ -7,7 +7,7 @@ import { lieuDeTest } from '../../src/engine/lieuDeTest.testkit';
 import { fromBrass } from '../../src/engine/money';
 import { effacerLesSurcharges, setRule } from '../../src/engine/policy';
 import { preparerAQuai, zonesDuCommerce, type TenueAuCommerce } from '../../src/hote/commerce';
-import { zonesDeLEcran } from '../../src/hote/ecran';
+import { zonesDeLEcran } from '../../src/hote/ecran/ensemble';
 import type { Appel } from '../../src/hote/elements';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { projeter } from '../../src/hote/projection';

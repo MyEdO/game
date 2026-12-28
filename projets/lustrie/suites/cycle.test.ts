@@ -124,14 +124,14 @@ it('après l’épuisement du dernier marcheur sur la route, rapatrie la compagn
   try {
     const ids = o.partie.etat().party.map((h) => h.id);
     const dansUneHeure = (Math.floor(o.partie.etat().gameTime / 60) + 1) % 24;
-    o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'condition', id: { id: 'inconscient' }, value: 1 }] }, { type: 'setTime', hour: dansUneHeure }]) });
+    o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'condition', id: { id: 'inconscient' }, value: 1 }] }, { type: 'setTime', heure: dansUneHeure }]) });
     expect(o.partie.etat().partyWiped).toBe(true);
     passer();
     expect(lieuDuGroupe(o.partie.etat())?.id).toBe(COLONIE);
     expect(o.partie.etat().party.map((h) => h.id)).toEqual(ids);
     expect(cycle(o).issue).toBeNull();
     choisir('convalescence');
-    expect(o.partie.etat().interlude?.weeks).toBe(1);
+    expect(o.partie.etat().interlude?.semaines).toBe(1);
   } finally { o.partie.fermer(); }
 }, 60_000);
 
@@ -180,7 +180,7 @@ it('part, fouille, passe au marché et ne rouvre la semaine qu’après le réci
     passer(() => !!etat().interlude);
     expect(arrivee.travelRecap?.status).toBe('arrived');
     expect(etat().travelRecap).toBeFalsy();
-    expect(etat().interlude?.weeks).toBe(1);
+    expect(etat().interlude?.semaines).toBe(1);
     expect(cycle(o).objectif).toBe('De retour au comptoir');
     expect(cycle(o).commandes).toEqual([]);
   } finally { o.partie.fermer(); }
@@ -328,8 +328,8 @@ it.each([
       expect(cycle(o).commandes.length).toBeGreaterThan(0);
     }
   } finally {
-    cadence.set(avant);
     o.partie.fermer();
+    cadence.set(avant);
   }
 }, 60_000);
 

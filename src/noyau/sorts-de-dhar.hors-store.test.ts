@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { drDuJetDeFocalisation } from '../engine/magic';
-import { testAvantLHostilite } from '../engine/ops';
+import { testAvantLHostilite } from '../engine/ops/contexte';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
 import type { EntreeVivante } from '../data/schemas/datasets';
@@ -15,6 +15,7 @@ import { avanceEtapeCascade, draineEtapes, type PoseDe } from './cascade.testkit
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { enSequence, feuilleDOps, incanterEnCombat, ouvrirLeCombatDeSorts, sortEnCombat } from './incantationEnCombat.testkit';
 import { poserLesSorts } from './sortDeTest.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const RIEN = enSequence();
 const CALME = { id: 'calme' };
@@ -26,20 +27,20 @@ const LIEN = sortEnCombat('lien', surLaCible({ op: 'testDAgir', tests: [{ skill:
 const TRAIT = sortEnCombat('trait', RIEN, { missile: true, damage: 6, ...INSTANT });
 const SOUS_LE_JOUG = { op: 'testDAgir', tests: [{ skill: CALME, difficulty: 'tresDifficile' }], echec: [{ op: 'loseTurn' }] };
 const JOUG = sortEnCombat('joug', surLaCible(SOUS_LE_JOUG));
-const DOMAINE_DU_JOUG = sortEnCombat('domaine-du-joug', feuilleDOps('caster', { op: 'zone', shape: 'disc', qui: { kind: 'relation', who: 'target', is: 'adversaire' }, perRound: feuilleDOps('target', { ...SOUS_LE_JOUG, durationRounds: 1 }) }),
-  { target: { kind: 'area', span: 'diameter', meters: 12 } });
+const DOMAINE_DU_JOUG = sortEnCombat('domaine-du-joug', feuilleDOps('caster', { op: 'zone', shape: 'disc', who: { kind: 'relation', who: 'target', is: 'adversaire' }, perRound: feuilleDOps('target', { ...SOUS_LE_JOUG, durationRounds: 1 }) }),
+  { target: { kind: 'area', span: 'diameter', metres: 12 } });
 const RONGE = sortEnCombat('ronge', surLaCible({ op: 'damageArmour', bypass: 'nonMagic', detruit: true }), INSTANT);
 const VOLE = sortEnCombat('vole', surLaCible({ op: 'lifeSteal', num: 1, den: 2, maximum: true }), { missile: true, damage: 6, bypass: 'all', ignoreBE: true, ...INSTANT });
 const PARTAGE = sortEnCombat('partage', surLaCible({ op: 'partagerLesTraitsPsy' }));
-const VOL = sortEnCombat('vol', feuilleDOps('caster', { op: 'teleport', meters: 20, auxDeuxBouts: { rayon: 4,
-  test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire', gate: { kind: 'compare', subject: { who: 'target', field: 'size' }, op: '<=', value: 3 } }, echec: [{ op: 'condition', id: { id: 'a-terre' } }] } }),
+const VOL = sortEnCombat('vol', feuilleDOps('caster', { op: 'teleport', metres: 20, auxDeuxBouts: { radiusM: 4,
+  test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire', when: { kind: 'compare', subject: { who: 'target', field: 'size' }, op: '<=', value: 3 } }, echec: [{ op: 'condition', id: { id: 'a-terre' } }] } }),
 { target: { kind: 'self' }, ...INSTANT });
 const PAROLE = sortEnCombat('parole', RIEN, { missile: true, damage: 2, ...INSTANT, surincantation: [{ options: [{ id: 'plus', label: 'Plus', dr: 0,
-  epreuve: { test: { characteristic: 'intelligence', difficulty: 'intermediaire' }, sort: { damage: 12 }, echec: feuilleDOps('caster', { op: 'condition', id: { id: 'aveugle' } }) } }] }] });
+  epreuve: { test: { characteristic: 'intelligence', difficulty: 'intermediaire' }, valeursDuSort: { damage: 12 }, echec: feuilleDOps('caster', { op: 'condition', id: { id: 'aveugle' } }) } }] }] });
 const DON = sortEnCombat('don', feuilleDOps('caster', { op: 'sortOuvert', auChoix: true, canal: { id: 'dhar' } }), { target: { kind: 'self' }, duration: { kind: 'rounds', value: 9 } });
 
-const CAPE = sortEnCombat('cape', feuilleDOps('caster', { op: 'drDeFocalisationDouble', domaines: ['dhar'] }), { target: { kind: 'self' } });
-const [DU_DHAR, DU_FEU] = ['dhar', 'feu'].map((id) => sortEnCombat(`du-${id}`, RIEN, { domainId: { id } })) as [EntreeVivante<SpellData>, EntreeVivante<SpellData>];
+const CAPE = sortEnCombat('cape', feuilleDOps('caster', { op: 'drDeFocalisationDouble', domains: ['dhar'] }), { target: { kind: 'self' } });
+const [DU_DHAR, DU_FEU] = ['dhar', 'feu'].map((id) => sortEnCombat(`du-${id}`, RIEN, { domain: { id } })) as [EntreeVivante<SpellData>, EntreeVivante<SpellData>];
 
 const SORTS = [CHARME, LIEN, TRAIT, JOUG, DOMAINE_DU_JOUG, RONGE, VOLE, PARTAGE, VOL, PAROLE, DON, CAPE, DU_DHAR, DU_FEU];
 const ouvrir = (cible: SurchargeDeCombattant = {}, autres: Combatant[] = [], lanceur: SurchargeDeCombattant = {}) => ouvrirLeCombatDeSorts(SORTS, cible, autres, { lanceur });
@@ -55,9 +56,9 @@ describe('Le Test avant un acte hostile (TOS 28 l.13, l.190)', () => {
     jeu().incanterLeSort('lanceur', TRAIT.id);
     cliquerSurLeCombattant(jeu, 'cible', { confirm: true });
     const vues: string[] = [];
-    while (jeu().pendingCascade && !jeu().pendingCast) vues.push(String(avanceEtapeCascade(jeu, () => de)));
-    banc.jusquA((e) => !!e.pendingCast, 5);
-    return [vues, !!jeu().pendingCast];
+    while (jeu().pendingCascade && !incantationEnCours(jeu())) vues.push(String(avanceEtapeCascade(jeu, () => de)));
+    banc.jusquA((e) => !!incantationEnCours(e), 5);
+    return [vues, !!incantationEnCours(jeu())];
   }
 
   it('l’un contre l’autre : l’auteur s’y teste aussi, le Sort part réussi, reste et surprend raté', () => {
@@ -74,10 +75,10 @@ describe('Le Test avant un acte hostile (TOS 28 l.13, l.190)', () => {
     incanterEnCombat(jeu, LIEN);
     jeu.setState((e) => ({ battle: { ...e.battle!, acted: false, action: 'incantation', selectedSpellId: TRAIT.id, sortLibre: true } }));
     cliquerSurLeCombattant(jeu.getState, 'cible', { confirm: true });
-    expect(jeu.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(jeu.getState())).toBeNull();
     avanceEtapeCascade(jeu.getState, () => 1);
-    jeu.jusquA((e) => !!e.pendingCast, 5);
-    expect(jeu.getState().pendingCast).toMatchObject({ spellId: TRAIT.id, libre: true });
+    jeu.jusquA((e) => !!incantationEnCours(e), 5);
+    expect(incantationEnCours(jeu.getState())).toMatchObject({ spellId: TRAIT.id, libre: true });
   });
 
   it('contre l’auteur : son porteur seul se teste, contre lui seul', () => {

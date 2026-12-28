@@ -29,7 +29,7 @@ import { jusquAuBout } from '../lib/jusquAuBout';
 import type { Stockage } from '../lib/stockage';
 import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
 import { compendiumOuvert, gesteDesZones, gesteDuCompendium, jouerAuCompendium, zonesDeConsultation } from './compendium';
-import { lignesDuJournal } from './ecran';
+import { lignesDuJournal } from './ecran/ensemble';
 import type { Appel, CompendiumOuvert, CreationOuverte, FicheOuverte, Jeu, Ligne, PanneauDeLHote } from './elements';
 import { graineDEntropie, idDEntropie } from './entropie';
 import { jouerLAppel } from './geste';

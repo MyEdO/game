@@ -8,20 +8,20 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDesVents, DOMAINE_A, DOMAINE_B, SORT_A, SORT_COMMUN } from './ventsDeTest.testkit';
 import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
-import { itemFromTrappingRef } from './items';
+import { itemFromTrappingRef } from './items/gabarit';
 import type { Combatant, ItemInstance } from './types';
 import { garanti } from '../lib/garanti';
 
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 
-export const DOMAINE_DE_METAL = { ...DOMAINE_A, id: 'domaine-de-metal-de-test', label: 'Domaine Vent C', wind: 'Vent C', armureIgnoree: ['metal' as const] };
+export const DOMAINE_DE_METAL = { ...DOMAINE_A, id: 'domaine-de-metal-de-test', label: 'Domaine Vent C', ventDeMagie: 'Vent C', armureIgnoree: ['metal' as const] };
 /** Un Domaine sans Vent propre, que canalise le Vent B. */
-export const DOMAINE_NOIR = { ...DOMAINE_A, id: 'domaine-noir-de-test', label: 'Domaine noir', wind: undefined, focalisation: [DOMAINE_B.id as never] };
+export const DOMAINE_NOIR = { ...DOMAINE_A, id: 'domaine-noir-de-test', label: 'Domaine noir', ventDeMagie: undefined, focalisation: [DOMAINE_B.id as never] };
 /** Un Sort des Vents A et B ; un autre des Vents A et C ; un Sort du Domaine noir. */
-export const SORT_A_B = { ...SORT_COMMUN, id: 'sort-a-b-de-test', label: 'Sort A et B', commun: undefined, vents: [DOMAINE_A.id, DOMAINE_B.id] as never };
-export const SORT_A_C = { ...SORT_A_B, id: 'sort-a-c-de-test', label: 'Sort A et C', vents: [DOMAINE_A.id, DOMAINE_DE_METAL.id] as never };
-export const SORT_NOIR = { ...SORT_A, id: 'sort-noir-de-test', label: 'Sort noir', domainId: { id: DOMAINE_NOIR.id } as never };
+export const SORT_A_B = { ...SORT_COMMUN, id: 'sort-a-b-de-test', label: 'Sort A et B', commun: undefined, ventsDeMagie: [DOMAINE_A.id, DOMAINE_B.id] as never };
+export const SORT_A_C = { ...SORT_A_B, id: 'sort-a-c-de-test', label: 'Sort A et C', ventsDeMagie: [DOMAINE_A.id, DOMAINE_DE_METAL.id] as never };
+export const SORT_NOIR = { ...SORT_A, id: 'sort-noir-de-test', label: 'Sort noir', domain: { id: DOMAINE_NOIR.id } as never };
 
 const objet = (id: string, champs: Partial<Objet>) => ({
   id, type: 'trappings', label: id, accord: 'feminin', categorie: 'trapping', subType: { id: 'vetements-et-accessoires' as never }, enc: 1,

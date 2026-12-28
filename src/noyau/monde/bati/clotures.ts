@@ -179,7 +179,7 @@ export function portailsDesClotures(scene: Scene, atelier: AtelierDeBati): Porte
     const dx = (vers.x - de.x) * m, dz = (vers.y - de.y) * m, largeur = Math.hypot(dx, dz);
     if (!largeur) throw new Error(`Les gonds du portail de ${e.id} sont confondus.`);
     const x = origine.x + (de.x + vers.x) * m / 2, z = origine.z + (de.y + vers.y) * m / 2;
-    const hauteur = portail.hauteur, teinte = couleur(portail.teinte);
+    const hauteur = portail.hauteurM, teinte = couleur(portail.teinte);
     const a = e.batisseur, b = autre.batisseur;
     const angle = Math.atan2(dz, dx);
     if (portail.parvis) {

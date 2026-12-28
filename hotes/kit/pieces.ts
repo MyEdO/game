@@ -96,7 +96,7 @@ const desDe = (valeur: string | null | undefined, taille?: 'grand') => {
   const nombres = valeur?.match(/\d+/g) ?? [''];
   return `<span class="des-tires">${nombres.map((n) => d10(n, nombres.length > 2 ? undefined : taille)).join('')}</span>`;
 };
-/** L'id du choix des rangées que le dé en main laisse poser (`choixDeLaRangee`, `src/hote/ecran.ts`). */
+/** L'id du choix des rangées que le dé en main laisse poser (`choixDeLaRangee`, `src/hote/ecran/ensemble.ts`). */
 const RANGEES_DU_DE = 'rangees';
 /** Le jet d'une fenêtre qui ne demande que son dé : le seul du `corps`, que nul héros ne porte, encore à lancer, sans autre
  *  choix à ses `gestes` que la rangée où le poser. */

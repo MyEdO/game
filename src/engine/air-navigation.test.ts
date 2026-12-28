@@ -10,8 +10,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { catalogueDeTest, NAVIGATION_DE_TEST, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { schema } from '../data/schemas/defs/air-navigation';
-import { schema as schemaDesVehicules } from '../data/schemas/defs/vehicles';
+import { schema } from '../data/schemas/defs/voyage/air-navigation';
+import { schema as schemaDesVehicules } from '../data/schemas/defs/voyage/vehicles';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { MINUTES_PER_DAY } from './clock';
 
@@ -30,7 +30,7 @@ const EFFETS: Record<string, Record<'arriere' | 'cote' | 'contraire', EffetDuVen
 const palier = (i: number) => ({ id: `p${i}`, pctDepuis: 100 + 10 * i, label: `Palier ${i}`, mMod: 0, drDeManoeuvre: -i });
 const AIR = {
   id: 'air-navigation' as const, type: 'air-navigation' as const, label: 'Navigation aérienne de test', source,
-  effets: EFFETS,
+  effects: EFFETS,
   louvoyage: { difficulty: 'accessible' as const, source }, decollageEtAtterrissage: { difficulty: 'accessible' as const, source },
   tenirLAir: { difficulty: 'complexe' as const, source }, guet: { difficulty: 'intermediaire' as const, source },
   altitudeDeCroisiere: 100, hauteAltitude: { audelaDe: 200, tranche: 100, encParHeure: 3, source }, tempete: { altitudePerdue: { dice: { n: 2, sides: 10 } }, facteurDeCarburant: 2, source, maison: 'test' }, brecheHorsBataille: { rounds: 10, source, maison: 'test' },
@@ -59,11 +59,11 @@ const aeronef = (id: string) => ({
   hull: { char: { endurance: 30, B: 20 }, bodyShape: 'vehicule' as const },
 });
 const propulsion = (id: string) => ({
-  id, type: 'propulsions' as const, label: id, source, competence: VOILE_D_AERONEF, vent: 'voiles' as const, localisations: [],
+  id, type: 'propulsions' as const, label: id, source, skill: VOILE_D_AERONEF, vent: 'voiles' as const, localisations: [],
 });
 
 const cat = catalogueDeTest({
-  'books.json': [{ id: source.book, type: 'books', label: 'Livre aérien de test', abbr: 'TEST', language: 'VF', folder: null }],
+  'books.json': [{ id: source.book, type: 'books', label: 'Livre aérien de test', abbr: 'TEST', langue: 'VF', folder: null }],
   'calendarPhases.json': [
     { id: 'aube', type: 'calendarPhases', label: 'Aube', seuil: 320, icon: 'temps/aube' },
     { id: 'crepuscule', type: 'calendarPhases', label: 'Crépuscule', seuil: 1100, icon: 'temps/crepuscule' },
@@ -80,14 +80,14 @@ const cat = catalogueDeTest({
   ],
   'vehicles.json': [
     {
-      ...aeronef(ZEPPELIN), manoeuvre: 0, ship: { crew: 1, lengthM: 10, capacity: 100, traits: [], savoirDuPilote: { competence: FORGE, dr: -2 } },
+      ...aeronef(ZEPPELIN), manoeuvre: 0, ship: { crew: 1, longueurM: 10, capacity: 100, traits: [], savoirDuPilote: { skill: FORGE, dr: -2 } },
       propulsions: [
-        { propulsion: { id: CHAUFFERIE }, m: 5, crew: 1, carburant: { heures: 4, cargaison: { cargaison: { id: TOURBE }, enc: 3 } } },
+        { propulsion: { id: CHAUFFERIE }, m: 5, crew: 1, carburant: { heures: 4, cargo: { cargo: { id: TOURBE }, enc: 3 } } },
         { propulsion: { id: MEMBRANES }, m: 1, crew: 1 },
       ],
     },
     {
-      ...aeronef(PLANEUR), manoeuvre: 0, ship: { crew: 1, lengthM: 5, capacity: 20, traits: [] },
+      ...aeronef(PLANEUR), manoeuvre: 0, ship: { crew: 1, longueurM: 5, capacity: 20, traits: [] },
       propulsions: [{ propulsion: { id: CHAUFFERIE }, m: 9, crew: 1, carburant: { heures: 3 } }],
     },
   ],
@@ -113,7 +113,7 @@ const cat = catalogueDeTest({
 });
 
 it('un véhicule d’une voie des airs sans altitude maximum est refusé au parse (EER 014 l.45)', () => {
-  const planeur = { ...aeronef(PLANEUR), manoeuvre: 0, ship: { crew: 1, lengthM: 5, capacity: 20, traits: [] }, propulsions: [{ propulsion: { id: MEMBRANES }, m: 9, crew: 1 }] };
+  const planeur = { ...aeronef(PLANEUR), manoeuvre: 0, ship: { crew: 1, longueurM: 5, capacity: 20, traits: [] }, propulsions: [{ propulsion: { id: MEMBRANES }, m: 9, crew: 1 }] };
   const refus = (fiche: object) => (parserSousCatalogue(schemaDesVehicules, [fiche], cat).error?.issues ?? []).map((i) => i.path);
   expect([refus(planeur), refus({ ...planeur, plafond: undefined })]).toEqual([[], [[0, 'plafond']]]);
 });
@@ -127,9 +127,9 @@ describe('le tableau des vents en vol (EER 014 l.17-23)', () => {
 
   it('une force que le fleuve ignore, ou une force du fleuve sans effet, est refusée au parse', () => {
     const { calme, ...reste } = EFFETS;
-    const refus = (effets: typeof EFFETS) => (parserSousCatalogue(schema, { ...AIR, effets }, cat).error?.issues ?? []).map((i) => i.path);
+    const refus = (effets: typeof EFFETS) => (parserSousCatalogue(schema, { ...AIR, effects: effets }, cat).error?.issues ?? []).map((i) => i.path);
     expect(refus(EFFETS)).toEqual([]);
-    expect(refus({ ...reste, ouragan: calme })).toEqual([['effets', 'ouragan'], ['effets', 'calme']]);
+    expect(refus({ ...reste, ouragan: calme })).toEqual([['effects', 'ouragan'], ['effects', 'calme']]);
   });
 
   it('les revues tombent à l’aube, à midi, au crépuscule et à minuit, heures du catalogue', () => {
@@ -155,7 +155,7 @@ describe('le tableau des vents en vol (EER 014 l.17-23)', () => {
 });
 
 describe('le carburant (EER 014 l.43 ; DPG 29 l.52, l.66)', () => {
-  const CHARBON = { heures: 6, cargaison: { cargaison: { id: TOURBE }, enc: 10 } };
+  const CHARBON = { heures: 6, cargo: { cargo: { id: TOURBE }, enc: 10 } };
 
   it('une journée de vapeur brûle 40 Enc, d’un trait ou en tranches', () => {
     expect(carburantBrule(CHARBON, 0, MINUTES_PER_DAY)).toBe(40);
@@ -183,7 +183,7 @@ describe('le carburant (EER 014 l.43 ; DPG 29 l.52, l.66)', () => {
 
 describe('le charbon de l’altitude (EER 014 l.45)', () => {
   const cat = catalogueDuProcessus();
-  const CHARBON = { heures: 6, cargaison: { cargaison: { id: 'charbon' as const }, enc: 10 } };
+  const CHARBON = { heures: 6, cargo: { cargo: { id: 'charbon' as const }, enc: 10 } };
   const uneHeure = (pieds: number) => { const feu = consommationDAltitude(CHARBON, pieds, 0, cat); return feu ? encBrule([feu], 60) : 0; };
 
   it('2 Enc par heure et par tranche de 500 pieds au-dessus de 500, toute tranche entamée comptée', () => {

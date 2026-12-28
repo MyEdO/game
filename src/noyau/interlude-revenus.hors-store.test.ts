@@ -9,9 +9,9 @@ import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { createHero } from '../engine/character';
-import { itemFromTrappingById } from '../engine/items';
-import { refusDeRevenus } from './verdictsDInterlude';
-import { pratiquer } from './interlude.testkit';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { refusDeRevenus } from './verdictsDInterlude/revenus';
+import { pratiquer, activiteOuverte } from './interlude.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { garanti } from '../lib/garanti';
 
@@ -39,14 +39,14 @@ describe('refusDeRevenus — le geste Revenus d’un héros dont la Classe est b
     pratiquer(banc.getState, heroId, 'revenus');
     expect([banc.getState().journal.map((e) => texteRedige(e)).slice(journal), banc.getState().refus?.raison]).toEqual([[], raison]);
     expect(JSON.stringify(banc.getState().interlude), 'une Activité a été consommée').toBe(avant);
-    expect(banc.getState().pendingActivity).toBeNull();
+    expect(activiteOuverte(banc.getState())).toBeNull();
   });
 
   it('un guerrier sous le même Événement : aucun refus, les Revenus s’ouvrent', () => {
     const { banc, heroId } = apresLaRepression('soldat', 'Vétéran');
     expect(refusDeRevenus(banc.getState(), heroId)).toBeNull();
     pratiquer(banc.getState, heroId, 'revenus');
-    expect(banc.getState().pendingActivity?.heroId).toBe(heroId);
+    expect(activiteOuverte(banc.getState())?.heroId).toBe(heroId);
   });
 });
 

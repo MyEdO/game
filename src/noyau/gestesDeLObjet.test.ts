@@ -11,7 +11,7 @@ import { appraiseRefus, refusDeDetection } from './merchantFlow';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { itemLabel } from '../engine/items';
+import { itemLabel } from '../engine/items/don';
 import { ouvrirLeBanc } from './banc.testkit';
 import type { Jeu } from './etat';
 

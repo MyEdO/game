@@ -1,12 +1,12 @@
 import { ast } from './dialecte.mjs';
-// Mécanique de scan du garde-fou « écriture du z sur `sceneEdit.ts` » (#835 FU-1/FU-3) — la racine
+// Mécanique de scan du garde-fou « écriture du z sur `sceneEdit/` » (#835 FU-1/FU-3) — la racine
 // mesurée du ticket est qu'une primitive d'écriture (`addTrigger`, `addRestZone`, `addEffectZone`,
 // `addEnemyMember`, `pasteEntity`…) peut pousser un élément FRAIS dans une collection dont le
 // modèle porte un `z` (`Trigger.rect.z`, `restZones[].rect.z`, `SceneEffectZone.z`,
 // `SceneEntity.z`) SANS jamais recevoir de paramètre `z` — l'omission est alors silencieuse : rien
 // ne casse à la compilation, l'élément est posé au sol (0) sans que l'auteur puisse choisir sa
 // couche. Ce scanner détecte, par AST réelle (compilateur TypeScript), toute fonction EXPORTÉE de
-// `sceneEdit.ts` qui pousse dans une collection z-portante sans déclarer de paramètre nommé `z`.
+// `sceneEdit/` qui pousse dans une collection z-portante sans déclarer de paramètre nommé `z`.
 // Module ESM pur — consommé par `src/noyau/scene-edit-z-write-guard.test.ts`.
 import * as ts from 'typescript/ast';
 
@@ -71,14 +71,14 @@ function isExported(node) {
 }
 
 /**
- * Scan AST de `sceneEdit.ts` : chaque fonction EXPORTÉE de niveau supérieur qui pousse un élément
+ * Scan AST de `sceneEdit/` : chaque fonction EXPORTÉE de niveau supérieur qui pousse un élément
  * frais dans `entities`/`triggers`/`restZones`/`effectZones` sans paramètre `z` déclaré.
  * @param {string} contenu
  * @returns {{ name: string, line: number, prop: string }[]}
  */
 export function scanSceneEditZWrites(contenu) {
   const findings = [];
-  const sf = ast({ rel: 'sceneEdit.ts', text: contenu });
+  const sf = ast({ rel: 'sceneEdit/fragment.ts', text: contenu });
   const lineOf = (pos) => sf.getLineAndCharacterOfPosition(pos).line + 1;
 
   for (const stmt of sf.statements) {

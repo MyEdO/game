@@ -36,8 +36,8 @@ const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 export const PRIERE: EntreeVivante<SpellData> = {
   id: 'larmes-de-fixture', type: 'spells', label: 'Larmes de fixture', ecole: 'Invocation', subType: null, cn: null,
   range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' }, desc: '',
-  effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'cureCriticalWound', count: 1, countPerSL: { every: 2, amount: 1 } }] } }] },
-  source: SOURCE, family: 'invocation',
+  effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'cureCriticalWound', count: 1, countParDR: { every: 2, amount: 1 } }] } }] },
+  source: SOURCE, famille: 'invocation',
 };
 
 /** Une Bénédiction de fixture : +1 Blessure à la cible touchée. */
@@ -45,7 +45,7 @@ export const BENEDICTION: EntreeVivante<SpellData> = {
   id: 'benediction-de-fixture', type: 'spells', label: 'Bénédiction de fixture', ecole: 'Béni', subType: null, cn: null,
   range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' }, desc: '',
   effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'heal', amount: 1 }] } }] },
-  source: SOURCE, family: 'beni',
+  source: SOURCE, famille: 'beni',
 };
 
 /** Les libellés des rangées de la Colère de fixture. */
@@ -63,14 +63,14 @@ export function poserLaPrierePnj(sorts: readonly EntreeVivante<SpellData>[] = []
   poserLeDataset('imparfaites', (livre) => livre.map((t) => t.id !== 'miscast-colere' ? t : { ...t, entries: [
     {
       id: 'colere-vision-de-fixture', min: 1, max: 10, label: COLERE.vision, source: SOURCE,
-      test: { test: { skill: { id: 'resistance' }, difficulty: 'accessible' }, onFail: [{ op: 'condition', id: { id: 'sonne' }, value: 1 }] },
+      test: { test: { skill: { id: 'resistance' }, difficulty: 'accessible' }, echec: [{ op: 'condition', id: { id: 'sonne' }, value: 1 }] },
     },
     { id: 'colere-avertissement-de-fixture', min: 11, max: 80, label: COLERE.avertissement, source: SOURCE },
     {
       id: 'colere-chatiment-de-fixture', min: 81, max: 100, label: COLERE.chatiment, source: SOURCE,
       ops: [{ op: 'wounds', amount: 30, ignoreTB: true, ignoreAP: true }],
       test: {
-        test: { skill: { id: 'resistance' }, difficulty: 'difficile' }, onFail: [{ op: 'condition', id: { id: 'sonne' }, value: 1 }],
+        test: { skill: { id: 'resistance' }, difficulty: 'difficile' }, echec: [{ op: 'condition', id: { id: 'sonne' }, value: 1 }],
         onFailHard: { dr: -4, ops: [{ op: 'condition', id: { id: 'inconscient' }, value: 1, carried: true, durationRounds: { dice: { n: 1, sides: 10 } } }] },
       },
     },

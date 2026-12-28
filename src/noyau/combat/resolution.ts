@@ -3,8 +3,9 @@ import { nomDe } from '../../engine/nom';
 import { nomEnVue } from '../visionDuGroupe';
 import type { Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
-import type { AttaqueJetee, PendingAttack, SuiteDeCoup } from '../pendings';
-import { defenseSubOf, parryWeaponOf } from '../rollFlowSpecs';
+import type { AttaqueJetee, AttaqueDue, AttaqueEnCours } from '../pendings/attaque';
+import type { SuiteDeCoup } from '../pendings/coup';
+import { defenseSubOf, parryWeaponOf } from './oppositionDuCoup';
 import type { Combatant, HitLocation, Weapon } from '../../engine/types';
 import { t as tr } from '../../i18n';
 import { deDuJeteur } from '../testSansFenetre';
@@ -66,7 +67,7 @@ import { seLargue } from '../../engine/weaponGroup';
 import { moveReachFor, enCourant, pathTo, tileKey } from '../monde/path';
 import { moveEnv } from '../monde/combatGeometry';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import { revealPurpose } from '../combatEffects';
+import { revealPurpose } from '../effets/journal';
 import { aiDriven, defenseSurfaced } from '../netOwnership';
 import { agitEnHeros } from '../sieges';
 import { surfaceOf, pushDie } from '../rollSeam';
@@ -96,6 +97,7 @@ import { previewAttack } from './apercu';
 import { atteintsDuCoup } from './critique';
 import type { AttackPlan } from './deplacement';
 import { budgetDeCharge, bestAdjacentReachable, displayedReach } from './deplacement';
+import { attaqueEnCours } from './attaqueEnCours';
 
 /** Ce que dit au joueur la cause `blocked` d'`attackEnv` qui empêche le coup de `arme` sur `cible`. */
 function refusDuTir(blocked: NonNullable<AttackEnv['blocked']>, arme: Weapon, cible: Combatant): RaisonDuRefus {
@@ -123,15 +125,15 @@ export const coupGratuit = (suite: SuiteDeCoup | undefined): boolean =>
 
 /** L'attaque en attente `pa` est-elle le coup PRINCIPAL de `attacker` : ni balayage, ni 2ᵉ frappe, ni manœuvre
  *  gratuite. LDB 10 l.773 ; LDB 14 l.9 ; LDB 85 l.41-43 */
-export const coupPrincipal = (s: JeuAvecCatalogue, attacker: Combatant, pa: PendingAttack): boolean =>
+export const coupPrincipal = (s: JeuAvecCatalogue, attacker: Combatant, pa: AttaqueDue): boolean =>
   (agitEnHeros(s, attacker) || aiDriven(s, attacker)) && !pa.cleave && !pa.dualSecond && !pa.freeManeuverId && !pa.suite;
 
 /** Le coup principal `pa` se joue-t-il sur l'attaque gratuite d'Arme de `attacker` (Frénésie) ? LDB 21 l.33 */
-export const coupDeFrenesie = (s: JeuAvecCatalogue, attacker: Combatant, pa: PendingAttack): boolean =>
+export const coupDeFrenesie = (s: JeuAvecCatalogue, attacker: Combatant, pa: AttaqueDue): boolean =>
   coupPrincipal(s, attacker, pa) && hasFreeWeaponAttack(attacker, catalogueDu(s));
 
 /** L'attaque en attente `pa` est-elle gratuite ou supplémentaire ? CRB 115 l.220 */
-export const attaqueGratuite = (s: JeuAvecCatalogue, attacker: Combatant, pa: PendingAttack): boolean =>
+export const attaqueGratuite = (s: JeuAvecCatalogue, attacker: Combatant, pa: AttaqueDue): boolean =>
   pa.suite ? coupGratuit(pa.suite) : !!pa.freeManeuverId || !!pa.dualSecond || !!pa.cleave || coupDeFrenesie(s, attacker, pa);
 
 /** Les dés tombés d'un coup sur `target`, qui jette le sien quand il s'`oppose` : personne ne le tient (`defenseSurfaced`). */
@@ -168,7 +170,7 @@ export function resolveAttack(
   // Hors bataille (série d'attaques subies, `serieSubie`), aucune file de combat.
   const s = get();
   const { battle, catalogue: cat } = s;
-  const dansSaFenetre = s.pendingAttack?.attackerId === attacker.id && surfaceOf(get, attacker.id);
+  const dansSaFenetre = attaqueEnCours(s)?.attackerId === attacker.id && surfaceOf(get, attacker.id);
   const withhold = retenu || battle?.coupsRetenus;
   const mpt = sceneMetresPerTile(s.scene);
   if (refusDuDetourne(get, attacker, target)) return null; // LDB 09 l.219 ; RM 48 l.257
@@ -214,7 +216,7 @@ export function resolveAttack(
 interface TirAuHasard { eligibles: readonly Combatant[]; touche: (victime: Combatant) => AttackResult }
 
 /** Ce que le tir au hasard lit de son attente. */
-type GesteDuTir = Pick<PendingAttack, 'dansLeTas' | 'withhold' | 'siege' | 'center' | 'defended' | 'localisationAuPalier' | 'lieuDuCritique'>;
+type GesteDuTir = Pick<AttaqueDue, 'dansLeTas' | 'withhold' | 'siege' | 'center' | 'defended' | 'localisationAuPalier' | 'lieuDuCritique'>;
 
 /**
  * Ce que le tir de `attacker` sur `target`, au jet FINAL `res`, frappe au hasard, `null` quand il n'engage que sa cible ou
@@ -303,7 +305,7 @@ export function victimeDuCoup(
 
 /** L'attaquant du coup `pa` de `attacker` sur `cible` choisit-il la Localisation de sa touche, sur celui qu'elle frappe ou
  *  frappera au hasard ? AA 12 l.13 */
-export function localisationAuPalierOuverte(s: JeuAvecCatalogue, pa: PendingAttack, attacker: Combatant, cible: Combatant): boolean {
+export function localisationAuPalierOuverte(s: JeuAvecCatalogue, pa: AttaqueDue, attacker: Combatant, cible: Combatant): boolean {
   const { weapon, result } = pa;
   if (!weapon || !result) return false;
   return touchesEnVue(s, attacker, cible, weapon, pa, result).some(({ victime, lance }) => lance.hit && !isInanimate(victime) && localisationAuPalier(weapon, lance.attackerDetail?.sl ?? 0));
@@ -312,7 +314,7 @@ export function localisationAuPalierOuverte(s: JeuAvecCatalogue, pa: PendingAtta
 /** La Localisation que l'attaquant qui a forcé son jet donne au Critique du coup `pa`, sur celui qu'il frappe ou frappera au
  *  hasard : son `lieu` déjà choisi, `null` quand il reste à choisir ; `null` sans Critique à localiser. LDB 17 l.68 ;
  *  #1595 c.6226467544, c.6228496170 R1 */
-export function critiqueALocaliser(s: JeuAvecCatalogue, pa: PendingAttack, attacker: Combatant, cible: Combatant, weapon: Weapon): { lieu: HitLocation | null } | null {
+export function critiqueALocaliser(s: JeuAvecCatalogue, pa: AttaqueEnCours, attacker: Combatant, cible: Combatant, weapon: Weapon): { lieu: HitLocation | null } | null {
   if (!pa.forcee || !pa.result) return null;
   const touche = touchesEnVue(s, attacker, cible, weapon, pa, pa.result)
     .find(({ victime, lance }) => coupAuJet(victime, coupAApplique(lance, pa.grapple, victime), weapon, attacker, catalogueDu(s)).compte.relance);
@@ -320,8 +322,8 @@ export function critiqueALocaliser(s: JeuAvecCatalogue, pa: PendingAttack, attac
 }
 
 /** Le coup `pa`, son Critique à localiser (`critiqueALocaliser`) mis à `lieu` : sur l'échange visé, ou au geste quand il frappe
- *  au hasard (`PendingAttack.lieuDuCritique`) ; `null` sans Critique à localiser. LDB 17 l.68 */
-export function localiserLeCritique(s: JeuAvecCatalogue, pa: PendingAttack, attacker: Combatant, cible: Combatant, weapon: Weapon, lieu: HitLocation): PendingAttack | null {
+ *  au hasard (`AttaqueDue.lieuDuCritique`) ; `null` sans Critique à localiser. LDB 17 l.68 */
+export function localiserLeCritique(s: JeuAvecCatalogue, pa: AttaqueEnCours, attacker: Combatant, cible: Combatant, weapon: Weapon, lieu: HitLocation): AttaqueEnCours | null {
   if (!pa.result || !critiqueALocaliser(s, pa, attacker, cible, weapon)) return null;
   if (touchesEnVue(s, attacker, cible, weapon, pa, pa.result).every(({ victime }) => localisationsAbsentes(victime, catalogueDu(s)).has(lieu))) return null; // EERC 030 l.39 ; EDOC 12 l.102
   return tirAuHasard(s, attacker, cible, weapon, pa.result, pa) ? { ...pa, lieuDuCritique: lieu } : { ...pa, result: { ...pa.result, critLocation: lieu } };
@@ -329,7 +331,8 @@ export function localiserLeCritique(s: JeuAvecCatalogue, pa: PendingAttack, atta
 
 /** L'attaque en attente laisse-t-elle à son attaquant la Localisation de sa touche (`localisationAuPalierOuverte`) ? AA 12 l.13 */
 export function localisationAuPalierEnAttente(s: JeuAvecCatalogue): boolean {
-  const { battle, pendingAttack: pa } = s;
+  const { battle } = s;
+  const pa = attaqueEnCours(s);
   const cible = pa && inBattleId(battle, pa.targetId);
   const attaquant = pa && inBattleId(battle, pa.attackerId);
   return !!cible && !!attaquant && localisationAuPalierOuverte(s, pa, attaquant, cible);
@@ -529,7 +532,7 @@ export function attackPlan(get: Get<JeuAvecCatalogue>, active: Combatant, target
  *  mêlée dès qu'elle est à portée. `weaponUid` n'est JAMAIS réécrit : il porte le choix du JOUEUR, et son absence
  *  discrimine l'attaque naturelle. Les issues données à la seule Empoignade (`issuesDuTest`) n'y valent que déclarée.
  *  LDB 14 l.159, l.183 ; LDB 18 l.30 ; AA 07 l.59 ; CRB 021 l.262 ; VDM 09 l.362 */
-export function jeterLAttaqueEnAttente(get: Get, pa: PendingAttack, attacker: Combatant, target: Combatant, weapon: Weapon, jeter: Jeteur): Pick<AttaqueJetee, 'result' | 'defenseEnv' | 'localisationAuPalier' | 'lieuDuCritique'> & { weapon: Weapon } | null {
+export function jeterLAttaqueEnAttente(get: Get, pa: AttaqueDue, attacker: Combatant, target: Combatant, weapon: Weapon, jeter: Jeteur): Pick<AttaqueJetee, 'result' | 'defenseEnv' | 'localisationAuPalier' | 'lieuDuCritique'> & { weapon: Weapon } | null {
   const s = get();
   const resoudre = () => resolveAttack(get, attacker, target, weapon, jeter, pa.location ?? undefined, pa.fromCharge, pa.dansLeTas, pa.tirImmobile, pa.withhold, pa.siege, pa.feinte ? feinteDuCoupEnAttente(s) : undefined, pa.sansOpposition, attaqueGratuite(s, attacker, pa), pa.emplacement);
   const r = pa.grapple ? avecLaSourceDuPorteur(attacker.id, (jet) => (jet.attaque ? issuesDuTest(attacker, jet, s.catalogue, true)[0] ?? null : null), resoudre) : resoudre();

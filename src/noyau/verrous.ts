@@ -6,7 +6,7 @@ import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { bus, EVT } from './bus';
-import { ouvrirLeTestEtenduDuGroupe } from './combatEffects';
+import { ouvrirLeTestEtenduDuGroupe } from './effets/testEtendu';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -61,7 +61,7 @@ export const ISSUES_DE_TEST_ETENDU = ['crochetage'] as const;
 export const TABLES = {
   issuesDeTestEtendu: {
     /** LDB 09 l.168 */
-    crochetage: (get, set, p, _total, done) => {
+    crochetage: (get, set, p, done) => {
       const { scene, catalogue } = get();
       const { cle, moyen } = p.outcome?.meta ?? {};
       const tenu = scene && fermetureDe(scene, String(cle), catalogue);

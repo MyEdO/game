@@ -6,7 +6,7 @@
 import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { applyFullPower, type CastResult, type CritChoice } from '../engine/magic';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -20,11 +20,13 @@ import { drFixe } from '../engine/tests.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { garanti } from '../lib/garanti';
 import { PASSE } from './laissezPasser.testkit';
+import { idDeLIncantation, incantationPosee, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
 const SORT: EntreeVivante<SpellData> = {
-  id: 'epreuve-ni-6', label: 'Épreuve', type: 'spells', ecole: 'Magie des Arcanes', family: 'arcane', subType: null, cn: 6,
+  id: 'epreuve-ni-6', label: 'Épreuve', type: 'spells', ecole: 'Magie des Arcanes', famille: 'arcane', subType: null, cn: 6,
   range: { kind: 'self' }, target: { kind: 'self' }, duration: { kind: 'rounds', value: { charOf: 'force-mentale' } }, desc: '',
   source: { book: 'livre-de-base', page: 238 },
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'ap', amount: 1 }] } },
@@ -84,7 +86,7 @@ describe('la fenêtre d’incantation projette la même issue du jet (LDB 46 l.2
   const issue = (res: CastResult) => {
     const banc = ouvrirLeBanc();
     const L = lanceur();
-    banc.setState({ battle: null, party: [L], pendingCast: { casterId: L.id, targetId: L.id, spellId: SORT.id, missile: false, result: res } });
+    banc.setState({ battle: null, party: [L], ...incantationPosee({ casterId: L.id, targetId: L.id, spellId: SORT.id, missile: false, result: res }) });
     return fenetreDIncantation(banc.getState())?.issue;
   };
 
@@ -108,11 +110,11 @@ describe('le refus d’incanter sans la Compétence (LDB 09 l.17 ; LDB 17 l.24)'
       banc.setState({ battle: null, party: [L] });
       const entrees = capterLesEntrees(banc);
       banc.getState().incanterLeSort(L.id, sort.id, L.id);
-      banc.getState().jetLancer('incantation');
-      banc.getState().jetAjouterUnDR('incantation');
+      jeterLIncantation(banc.getState());
+      banc.getState().jetAjouterUnDR('cascade', idDeLIncantation(banc.getState()));
       expect(banc.getState().party[0].fortune, 'la Chance n’est pas dépensée').toBe(3);
-      banc.getState().jetValider('incantation');
-      expect(banc.getState().pendingCast, 'aucun effet d’Incantation Critique demandé').toBeNull();
+      banc.getState().jetValider('cascade');
+      expect(incantationEnCours(banc.getState()), 'aucun effet d’Incantation Critique demandé').toBeNull();
       expect(entrees.filter((e) => e.sorte === 'fait'), 'aucun effet appliqué').toEqual([]);
       expect(entrees.filter((e) => e.sorte === 'incantation')).toEqual([
         { sorte: 'incantation', lanceur: 'Lanceur', sort: { id: sort.id }, issue: { id: 'nonMaitrisee', competence: { skill: { id: 'langue', spec: 'magick' } } } },

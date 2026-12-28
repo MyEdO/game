@@ -6,7 +6,7 @@
  * les republie dans ses `SequenceParams`. Aucune logique ici : ce fichier ne fait que DIRE.
  */
 import type { CharKey, Difficulty } from './types';
-import type { GameOp } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { DiceSpec } from './dice';
 import type { RefASpecialisation } from '../data/schemas/grammaire/ref';
 import type { JetFixe } from './flowCore';
@@ -238,7 +238,7 @@ export interface SequenceSide {
   /** DIVISEUR du total de manche pour obtenir la prise (arrondi au SUPÉRIEUR). */
   div: number;
   /** MULTIPLICATEUR du dé des unités dans la condition de victoire exceptionnelle. */
-  mult: number;
+  facteur: number;
 }
 
 /* ── FAMILLE (9) : TEST COMBINÉ À CONSÉQUENCES DISTINCTES ────────────────────────────────────────

@@ -6,7 +6,6 @@ import {
   startCascade,
   rollTableStep,
   runCascadeImmediate,
-  stepInteraction,
   stepReady,
   tableStepDef,
   tableStepIds,
@@ -15,6 +14,7 @@ import {
   naturalRollForTableRow,
   type TableStepDef,
 } from './cascade';
+import { stepInteraction } from './interactionDEtape';
 import { spyApplier } from './cascade.testkit';
 import { STRUCTURE_CRIT_TABLE } from './combat/critique';
 import { tableDesCritiquesDeStructure } from '../data/schemas/catalogue/structureCriticals';
@@ -25,7 +25,7 @@ import { setDesFixes, resetDesFixes } from '../engine/fixedDie';
 import { entreeDeNarration } from '../engine/journal';
 import { intentAllowedFor } from './netOwnership';
 import { setDataset, datasetArray } from '../data/overrides';
-import type { CascadeStep, CascadeTableDecl } from './pendings';
+import type { CascadeStep, CascadeTableDecl } from './pendings/cascade';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';

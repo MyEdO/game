@@ -2824,15 +2824,15 @@
     },
     "capabilities": {
       "visiere": {
-        "qualites": [
+        "qualities": [
           "partielle"
         ],
         "penalitesDePort": [
           {
-            "competence": {
+            "skill": {
               "id": "perception"
             },
-            "valeur": -10
+            "value": -10
           }
         ]
       }
@@ -3583,7 +3583,7 @@
             "ops": [
               {
                 "op": "beginPsych",
-                "type": {
+                "psychType": {
                   "id": "frenesie"
                 }
               }
@@ -3602,7 +3602,7 @@
             "ops": [
               {
                 "op": "beginPsych",
-                "type": {
+                "psychType": {
                   "id": "frenesie"
                 }
               }
@@ -3860,7 +3860,7 @@
     "passive": [
       {
         "op": "immunitePsy",
-        "psych": [
+        "psychTypes": [
           "peur"
         ]
       },
@@ -3868,7 +3868,7 @@
         "op": "testMod",
         "unite": "dr",
         "contexte": "psych",
-        "psych": [
+        "psychTypes": [
           "terreur"
         ],
         "amount": 2
@@ -4643,7 +4643,7 @@
                   },
                   "ignoreTB": true,
                   "ignoreAP": true,
-                  "degats": true
+                  "enDegats": true
                 }
               ]
             }
@@ -4725,11 +4725,11 @@
     "capabilities": {
       "objetMagique": true,
       "volee": {
-        "nombre": {
+        "count": {
           "n": 1,
           "sides": 10
         },
-        "rayonMeters": 1.5
+        "radiusM": 1.5
       }
     },
     "artefacts": [
@@ -4896,7 +4896,7 @@
               "ops": [
                 {
                   "op": "corruptionExposure",
-                  "level": "mineure",
+                  "niveau": "mineure",
                   "nature": "physique"
                 }
               ]
@@ -4972,7 +4972,7 @@
             "ops": [
               {
                 "op": "corruptionExposure",
-                "level": "mineure",
+                "niveau": "mineure",
                 "nature": "physique"
               }
             ]
@@ -5136,7 +5136,7 @@
     },
     "capabilities": {
       "salvo": {
-        "degats": -4
+        "damage": -4
       }
     }
   },
@@ -5150,7 +5150,7 @@
       "onlyGroups": [
         "peau-verte"
       ],
-      "qualites": [
+      "qualities": [
         {
           "id": "percutante"
         }
@@ -5188,7 +5188,7 @@
     "passive": [
       {
         "op": "confereDesQualites",
-        "qualites": [
+        "qualities": [
           {
             "id": "percutante"
           }
@@ -5283,7 +5283,7 @@
           "projection": {
             "jet": "capacite-de-tir",
             "porteeDuBonus": "force-mentale",
-            "qualites": [
+            "qualities": [
               {
                 "id": "a-explosion",
                 "value": 4
@@ -5320,7 +5320,7 @@
           "projection": {
             "jet": "capacite-de-tir",
             "porteeDuBonus": "force-mentale",
-            "qualites": [
+            "qualities": [
               {
                 "id": "a-explosion",
                 "value": 4
@@ -5387,7 +5387,7 @@
     "capabilities": {
       "objetMagique": true,
       "severiteDesCritiques": {
-        "valeur": 40,
+        "value": 40,
         "localisations": [
           "tete"
         ]
@@ -5435,7 +5435,7 @@
         "amount": 2,
         "unite": "dr",
         "contexte": "psych",
-        "psych": [
+        "psychTypes": [
           "peur",
           "terreur"
         ]
@@ -5574,7 +5574,7 @@
     },
     "capabilities": {
       "pointage": {
-        "competence": {
+        "skill": {
           "id": "metier",
           "spec": "ingenierie"
         },
@@ -6070,7 +6070,7 @@
             "ops": [
               {
                 "op": "corruptionExposure",
-                "level": "mineure",
+                "niveau": "mineure",
                 "nature": "physique"
               }
             ]
@@ -6334,10 +6334,10 @@
                 "skill": {
                   "id": "crochetage"
                 },
-                "valeur": 58,
+                "value": 58,
                 "difficulty": "difficile",
                 "heures": 24,
-                "sorts": 3,
+                "spells": 3,
                 "bruit": "un bruit métallique"
               }
             ]
@@ -6355,19 +6355,19 @@
             "ops": [
               {
                 "op": "sortDeLOccupant",
-                "valeur": 47,
+                "value": 47,
                 "parmi": [
                   {
-                    "sort": {
+                    "spell": {
                       "id": "regeneration"
                     },
-                    "cible": "adversaireBlesse"
+                    "target": "adversaireBlesse"
                   },
                   {
-                    "sort": {
+                    "spell": {
                       "id": "ecorce"
                     },
-                    "cible": "adversaire"
+                    "target": "adversaire"
                   }
                 ]
               }
@@ -6493,7 +6493,7 @@
     "passive": [
       {
         "op": "ventsSurLesSorts",
-        "radiusMeters": 10
+        "radiusM": 10
       }
     ]
   },
@@ -6622,7 +6622,7 @@
             "ops": [
               {
                 "op": "corruptionExposure",
-                "level": "moderee",
+                "niveau": "moderee",
                 "nature": "physique"
               }
             ]
@@ -6932,7 +6932,7 @@
         "groupes": [
           "plate"
         ],
-        "retire": [
+        "remove": [
           "points-faibles"
         ]
       }
@@ -7291,7 +7291,7 @@
     "capabilities": {
       "objetMagique": true,
       "protectriceMajoree": {
-        "valeur": 1
+        "value": 1
       },
       "matiereSeule": true
     },
@@ -7335,7 +7335,7 @@
     "capabilities": {
       "objetMagique": true,
       "protectriceMajoree": {
-        "valeur": 2,
+        "value": 2,
         "contre": "distance"
       }
     },
@@ -7706,7 +7706,7 @@
             "ops": [
               {
                 "op": "corruptionExposure",
-                "level": "mineure",
+                "niveau": "mineure",
                 "nature": "physique"
               }
             ]
@@ -8094,7 +8094,7 @@
     "capabilities": {
       "objetMagique": true,
       "severiteDesCritiques": {
-        "valeur": 20,
+        "value": 20,
         "localisations": [
           "jambe"
         ]
@@ -8321,7 +8321,7 @@
                   },
                   {
                     "op": "push",
-                    "meters": {
+                    "metres": {
                       "dice": {
                         "n": 1,
                         "sides": 10
@@ -8355,7 +8355,7 @@
       "onlyGroups": [
         "morts-vivants-de-chair"
       ],
-      "qualites": [
+      "qualities": [
         {
           "id": "devastatrice"
         }
@@ -8391,7 +8391,7 @@
       "onlyGroups": [
         "morts-vivants-etheres"
       ],
-      "qualites": [
+      "qualities": [
         {
           "id": "magique"
         }
@@ -8427,7 +8427,7 @@
       "onlyGroups": [
         "morts-vivants-etheres"
       ],
-      "qualites": [
+      "qualities": [
         {
           "id": "devastatrice"
         }
@@ -8490,7 +8490,7 @@
             "sum": [
               1,
               {
-                "sl": true
+                "dr": true
               }
             ]
           }
@@ -8532,7 +8532,7 @@
               "of": {
                 "bonusOf": "endurance"
               },
-              "factor": 2
+              "facteur": 2
             }
           }
         }
@@ -8572,7 +8572,7 @@
             "sum": [
               1,
               {
-                "sl": true
+                "dr": true
               }
             ]
           }
@@ -8907,7 +8907,7 @@
       "objetMagique": true,
       "repetable": true,
       "severiteDesCritiques": {
-        "valeur": 20,
+        "value": 20,
         "localisations": [
           "tete",
           "bras",
@@ -9344,10 +9344,10 @@
         "groupe": {
           "id": "lancer"
         },
-        "portee": {
+        "range": {
           "bf": 3
         },
-        "qualites": [
+        "qualities": [
           {
             "id": "precise"
           }
@@ -10102,7 +10102,7 @@
     "passive": [
       {
         "op": "visionLointaine",
-        "porteeM": 2400
+        "rangeM": 2400
       }
     ],
     "selonLObjet": [
@@ -10111,7 +10111,7 @@
         "passive": [
           {
             "op": "visionLointaine",
-            "porteeM": 3200
+            "rangeM": 3200
           }
         ]
       },
@@ -10120,7 +10120,7 @@
         "passive": [
           {
             "op": "visionLointaine",
-            "porteeM": 6400
+            "rangeM": 6400
           }
         ]
       }
@@ -10390,7 +10390,7 @@
                   {
                     "op": "castPenalty",
                     "blocked": true,
-                    "sort": "dissipe",
+                    "spell": "dissipe",
                     "rounds": {
                       "bonusOf": "force-mentale"
                     }
@@ -10417,8 +10417,8 @@
                   {
                     "op": "castPenalty",
                     "blocked": true,
-                    "sort": "dissipe",
-                    "hours": {
+                    "spell": "dissipe",
+                    "heures": {
                       "bonusOf": "force-mentale"
                     }
                   }
@@ -10443,8 +10443,8 @@
                   {
                     "op": "castPenalty",
                     "blocked": true,
-                    "sort": "dissipe",
-                    "weeks": {
+                    "spell": "dissipe",
+                    "semaines": {
                       "bonusOf": "force-mentale"
                     }
                   }
@@ -11108,7 +11108,7 @@
               {
                 "op": "castPenalty",
                 "blocked": true,
-                "sorts": [
+                "spells": [
                   "serrure-ouverte",
                   "invitation"
                 ]
@@ -11219,7 +11219,7 @@
             "etat": {
               "id": "en-flammes"
             },
-            "domaine": {
+            "domain": {
               "id": "necromancie"
             }
           }
@@ -11968,7 +11968,7 @@
       "objetMagique": true,
       "repetable": true,
       "baisseDIndice": {
-        "qualite": {
+        "quality": {
           "id": "recharge"
         },
         "de": 2,
@@ -12274,7 +12274,7 @@
         "trigger": "onObjetUtilise",
         "on": {
           "near": "victime",
-          "radiusMeters": 6
+          "radiusM": 6
         },
         "flow": {
           "kind": "effet",
@@ -12622,12 +12622,12 @@
         "trigger": "onObjetUtilise",
         "on": {
           "near": "soi",
-          "radiusMeters": {
+          "radiusM": {
             "times": {
               "of": {
                 "charOf": "endurance"
               },
-              "factor": 2
+              "facteur": 2
             }
           }
         },

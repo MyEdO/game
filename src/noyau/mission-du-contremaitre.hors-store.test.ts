@@ -11,6 +11,7 @@ import { toMoney } from '../engine/money';
 import { resolveStake } from '../data';
 import { findEffectTableById } from '../data/effectTables';
 import { redigerLEntree } from '../hote/journal';
+import { testOuvert } from './testDeScene.testkit';
 
 const ACTIVITE = 'remaniement-contremaitre';
 const TABLES = ['contremaitre-lieu', 'contremaitre-objectif', 'contremaitre-personnalite'];
@@ -27,10 +28,10 @@ function missionJouee(c: Composee, reussie: boolean, de: number) {
   pratiquer(get, id, ACTIVITE, c);
   confirmerLeTestDuFlow(banc, true, 1);
   const etapes = new Map<string, { table?: string; mod?: number }>();
-  for (let i = 0; i < 20 && (get().pendingTest || get().pendingCascade); i++) {
+  for (let i = 0; i < 20 && (testOuvert(get()) || get().pendingCascade); i++) {
     const cascade = get().pendingCascade;
     const etape = cascade?.participants[cascade.cursor];
-    if (get().pendingTest) { confirmerLeTestDuFlow(banc, reussie, reussie ? 1 : -1); continue; }
+    if (testOuvert(get())) { confirmerLeTestDuFlow(banc, reussie, reussie ? 1 : -1); continue; }
     if (etape) etapes.set(etape.id, { table: etape.table?.tableId, mod: etape.table?.mod });
     avanceEtapeCascade(get, (e) => (e.table && !e.table.result ? de : undefined));
   }
@@ -67,10 +68,10 @@ describe('Remaniement du contremaître — la mission (AA 12 l.55-59)', () => {
     const { banc, id } = bancDeLInterlude('soldat');
     const { getState: get } = banc;
     pratiquer(get, id, ACTIVITE, { ouvrage: 'dague' });
-    expect(get().pendingTest).toMatchObject({ actorId: id, sujet: { skill: { id: 'ragot' } }, difficulty: 'intermediaire' });
+    expect(testOuvert(get())).toMatchObject({ actorId: id, sujet: { skill: { id: 'ragot' } }, difficulty: 'intermediaire' });
     const objets = get().party[0].items!.length;
     confirmerLeTestDuFlow(banc, false, -1);
-    expect([get().pendingTest, get().pendingCascade, get().party[0].items!.length, get().party[0].criticalWounds ?? 0]).toEqual([null, null, objets, 0]);
+    expect([testOuvert(get()), get().pendingCascade, get().party[0].items!.length, get().party[0].criticalWounds ?? 0]).toEqual([null, null, objets, 0]);
   });
 
   it('Ragot réussi : les trois tables se tirent, puis la mission se teste au Corps à corps Complexe', () => {
@@ -80,11 +81,11 @@ describe('Remaniement du contremaître — la mission (AA 12 l.55-59)', () => {
     pratiquer(get, id, ACTIVITE, { ouvrage: 'dague' });
     confirmerLeTestDuFlow(banc, true, 1);
     let tirages = 0;
-    for (; get().pendingCascade && !get().pendingTest; tirages++) avanceEtapeCascade(get, () => 40);
+    for (; get().pendingCascade && !testOuvert(get()); tirages++) avanceEtapeCascade(get, () => 40);
     expect(tirages, 'aucun Test tant qu’un dé de la mission reste à tirer').toBe(3);
     const rangees = get().journal.slice(j0).flatMap((e) => (e.sorte === 'donnee' && e.detail?.nature === 'rangeeCommune' && 'id' in e.cible ? [e.cible.id] : []));
     expect(rangees.map((r, i) => findEffectTableById(TABLES[i]).entries.some((e) => 'id' in e && e.id === r)), 'une rangée de chaque table').toEqual([true, true, true]);
-    expect(get().pendingTest).toMatchObject({
+    expect(testOuvert(get())).toMatchObject({
       actorId: id, difficulty: 'complexe', sujet: { skill: { id: 'corps-a-corps' } },
     });
     const { stake } = get().pendingCascade!.participants[get().pendingCascade!.cursor];

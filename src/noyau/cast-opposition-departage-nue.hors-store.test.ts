@@ -2,7 +2,8 @@ import { projeterLesEtats } from '../engine/conditions';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { mettreLeMJ, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { rangeeOpposee } from './oppositionAuSort.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { castingBaseValue, castingValue, castTestOf, evaluateCasting, incantationArcane } from '../engine/magic';
@@ -10,6 +11,7 @@ import { evaluateTest, resolveOpposed, REPLIS_DEUX_CIBLES, cibleDuTest } from '.
 import { testValue, skillBaseValue } from '../engine/skills';
 import { findSpellById } from '../data';
 import type { Combatant } from '../engine/types';
+import { incantationPosee } from './incantation.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -56,9 +58,9 @@ describe('LDB 12 l.160 — l’opposition à un Sort départage sur les nues des
     const spell = findSpellById('charme-changeant')!;
     const res = evaluateCasting(H, spell, evaluateTest(5, cibleDuTest(castingValue(H, incantationArcane()))), undefined, {});
     banc.setState({
-      pendingCast: {
+      ...incantationPosee({
         casterId: H.id, targetId: E.id, spellId: 'charme-changeant', missile: false, result: res,
-      } as never,
+      } as never),
     });
     return res;
   }
@@ -78,20 +80,19 @@ describe('LDB 12 l.160 — l’opposition à un Sort départage sur les nues des
     expect(cast.cast, 'DR 7 au-delà du NI du Sort : l’incantation passe').toBe(true);
     expect(cast.sl).toBe(7);
     expect(cast.base, 'le lanceur porte sa nue depuis `evaluateCasting`').toBe(44);
-    banc.getState().jetValider('incantation'); // ouvre l'opposition (cible IA = rangée témoin auto-roulée)
+    mettreLeMJ(banc);
+    banc.getState().jetValider('cascade');
 
     // Dé de la cible FIXÉ au premier qui produit le MÊME DR que l'incantation → le départage joue.
     const de = Array.from({ length: 100 }, (_, i) => i + 1)
       .find((r) => { const t = evaluateTest(r, cibleDuTest(testeeE)); return t.success && t.sl === cast.sl; });
     expect(de, `aucun dé ne donne DR ${cast.sl} sur une cible de ${testeeE}`).toBe(1);
-    banc.getState().jetImposerLeResultat('opposition', de!, E.id);
+    banc.getState().jetLancer('cascadeEnBande', E.id);
+    banc.getState().jetImposerLeResultat('cascadeEnBande', de!, E.id);
 
-    const part = banc.getState().pendingCastOpposition!.participants.find((p) => p.id === E.id)!;
-    expect(part.result!.oppose.sl, 'DR égal : le départage tranche').toBe(cast.sl);
-    expect(part.result!.oppose.base, 'la nue de la cible est POSÉE').toBe(90);
-    expect(part.result!.oppose.target).toBe(70);
+    const rangee = rangeeOpposee(banc.getState(), E.id);
+    expect(rangee, 'DR égal : le départage tranche, la cible résiste (ses 70 testés perdaient contre 74)').toMatchObject({ base: 90, target: 70, result: { sl: cast.sl, success: true } });
     expect(castTestOf(cast).base, 'et celle du lanceur voyage jusqu’à l’opposition').toBe(44);
-    expect(part.result!.resisted, 'nue 90 > 44 : la cible résiste (ses 70 testés perdaient contre 74)').toBe(true);
   });
 
   it('CONTRAT : le flux d’opposition ne déclenche AUCUN repli deux-cibles (sonde REPLIS_DEUX_CIBLES)', () => {
@@ -104,9 +105,11 @@ describe('LDB 12 l.160 — l’opposition à un Sort départage sur les nues des
     expect(REPLIS_DEUX_CIBLES.count, 'sonde inerte : la preuve ci-dessous ne vaudrait rien').toBe(temoin + 1);
 
     const avant = REPLIS_DEUX_CIBLES.count;
-    banc.getState().jetValider('incantation');                     // jet témoin auto-roulé → resolveOpposed
-    banc.getState().jetImposerLeResultat('opposition', 42, E.id); // dé fixé → re-opposition
-    banc.getState().jetAjouterUnDR('opposition', E.id);           // +1 DR → re-opposition
+    mettreLeMJ(banc);
+    banc.getState().jetValider('cascade');
+    banc.getState().jetLancer('cascadeEnBande', E.id);
+    banc.getState().jetImposerLeResultat('cascadeEnBande', 42, E.id);
+    banc.getState().jetAjouterUnDR('cascadeEnBande', E.id);
     expect(REPLIS_DEUX_CIBLES.count, 'un départage de l’opposition est retombé sur les cibles').toBe(avant);
   });
 });

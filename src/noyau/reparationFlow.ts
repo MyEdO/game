@@ -2,7 +2,8 @@
  *  geste, et l'issue de son Test étendu. LDB 62 l.135 ; LDB 63 l.66 ; ADE3 22 l.27 ; ADE3 24 l.11-24 ; CRB 031 l.17, l.21 */
 import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDeFait, faitDObjet } from '../engine/faits';
-import { itemLabel, objetTenu } from '../engine/items';
+import { itemLabel } from '../engine/items/don';
+import { objetTenu } from '../engine/items/gabarit';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { degatsSubis, diviseurDeReparation, heuresDeReparation, paARendre, remettreEnEtat, reparationParUnHeros } from '../engine/repair';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type ItemInstance } from '../engine/types';
@@ -14,7 +15,7 @@ import { garanti } from '../lib/garanti';
 import { refusDAcces } from '../engine/flowCore';
 import { t } from '../i18n';
 import { conditionCtxDe } from './bourseFlow';
-import { candidatsDuTestEtendu, ouvrirLeTestEtenduDuGroupe } from './combatEffects';
+import { candidatsDuTestEtendu, ouvrirLeTestEtenduDuGroupe } from './effets/testEtendu';
 import type { IdDObjet } from './designations';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -51,11 +52,11 @@ function travailDeReparation(s: EtatDeReparation, { item, heros }: { item: ItemI
   if (!reparation) return undefined;
   const armure = item.kind === 'armor';
   const test: Extract<Effect, { type: 'extendedTest' }> = {
-    type: 'extendedTest', skill: reparation.metier, difficulty: reparation.difficulte ?? DIFFICULTE_PAR_DEFAUT,
+    type: 'extendedTest', skill: reparation.metier, difficulty: reparation.difficulty ?? DIFFICULTE_PAR_DEFAUT,
     label: t(pour ? 'ajustement.titre' : 'reparation.titre', { objet: itemLabel(item, cat) }), drCible: reparation.drParPoint * paARendre(item, cat, pour),
     stake: stakeRef('flux', armure ? 'reparation-d-armure' : 'reparation-d-arme', undefined, cat),
   };
-  return { pour, reparation, test, enHeures: reparation.difficulte === undefined, ...(pour ? {} : { contexte: 'reparation' as const }) };
+  return { pour, reparation, test, enHeures: reparation.difficulty === undefined, ...(pour ? {} : { contexte: 'reparation' as const }) };
 }
 
 /** L'objet `uid` qu'un héros du groupe peut travailler une heure, ou son refus : l'inventaire fermé, le temps qui ne peut pas
@@ -134,13 +135,13 @@ export const ISSUES_DE_TEST_ETENDU = ['reparationDObjet'] as const;
 export const TABLES = {
   issuesDeTestEtendu: {
     /** ADE3 22 l.27 ; ADE3 24 l.17-24 ; CRB 031 l.17, l.21 */
-    reparationDObjet: (get, set, p, total) => {
-      const { itemUid, ajuster } = p.outcome?.meta ?? {};
+    reparationDObjet: (get, set, { total, meneur, outcome }) => {
+      const { itemUid, ajuster } = outcome?.meta ?? {};
       const uid = String(itemUid);
       const porte = objetPorte(get(), uid);
       const travail = porte && travailDeReparation(get(), porte, ajuster === true);
       if (!travail) return;
-      return { applique: rendreLesPA(get, set, uid, p.actorId, Math.min(paARendre(porte.item, get().catalogue, travail.pour), Math.floor(total / travail.reparation.drParPoint)), travail.pour) };
+      return { applique: rendreLesPA(get, set, uid, meneur, Math.min(paARendre(porte.item, get().catalogue, travail.pour), Math.floor(total / travail.reparation.drParPoint)), travail.pour) };
     },
   } satisfies PartDeTable<'issuesDeTestEtendu', typeof ISSUES_DE_TEST_ETENDU>,
 } satisfies FragmentDeTables;

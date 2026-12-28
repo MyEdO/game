@@ -13,7 +13,11 @@ import { proseNommee } from '../grammaire/prose';
 import { champsDAcces, META_DE_L_ACCES, refuserLAccesMuet } from '../grammaire/acces';
 import { effectSchema, refuserLesParticipantsHorsDuTest, sceneFlowSchema, waterExposureModeSchema } from './effets';
 import { conditionCondCtxSchema } from '../grammaire/campagne';
-import { echelonDeStatutSchema, emblemeSchema, enumNomme, idDeMotifPoseSchema, idDIconeSchema, pointDuPlanSchema } from '../grammaire/valeurs';
+import { echelonDeStatutSchema } from '../grammaire/valeurs/recolte';
+import { emblemeSchema } from '../grammaire/valeurs/objets';
+import { enumNomme, idDIconeSchema } from '../grammaire/valeurs/enums';
+import { idDeMotifPoseSchema } from '../grammaire/valeurs/motifs';
+import { pointDuPlanSchema } from '../grammaire/valeurs/plan';
 import { decorSchema } from '../grammaire/decor';
 import { chefsDuLieuSchema, effectifDuLieuSchema, guetDuLieuSchema, posteDuLieuSchema } from '../grammaire/effectif';
 import { gouvernementSchema } from '../grammaire/gouvernement';
@@ -40,7 +44,7 @@ import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { couvreSchema, PORTEES_DE_LA_SCENE, SCENES_DU_PROJET } from './communs';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { apportDuNiveau, litLaBenediction, seConsacre } from '../../../engine/croissances';
-import { signalDuPortSchema } from '../defs/naval-ports';
+import { signalDuPortSchema } from '../defs/mer/naval-ports';
 import { idDeLieuSchema, idDEtablissementSchema } from '../grammaire/lieu';
 import type { IdDEtablissement } from '../../../lib/idDeLieu';
 
@@ -51,7 +55,7 @@ export const windDirectionSchema = enumNomme({ nord: 'Nord', sud: 'Sud', est: 'E
 export const LIBELLES_DE_TAILLE: Readonly<Record<number, string>> = { 1: 'Hameau', 2: 'Village', 3: 'Ville', 4: 'Grande ville' };
 
 /** Indice de Taille d'un lieu (`LIBELLES_DE_TAILLE`), MSRC 13 l.44-50 : un nœud pour ses trois porteurs, le port
- *  (`portProfileSchema`), le lieu sans port (`mapPlaceSchema`) et le lieu du Codex (`defs/locations.ts`). Le MDG n'imprime AUCUNE échelle : son Index des ports
+ *  (`portProfileSchema`), le lieu sans port (`mapPlaceSchema`) et le lieu du Codex (`defs/lieux/locations.ts`). Le MDG n'imprime AUCUNE échelle : son Index des ports
  *  emploie celle-ci — mesuré 2026-09-01, 39/39 ports de `naval-ports.json` dans 1..4 ; `MDG 15 l.249`. */
 export const tailleDuLieuSchema = z.number().int().min(1).max(4);
 
@@ -199,7 +203,7 @@ export function fauteDeLaBenediction(
     if (!lue && service[champ] && !seConsacre(service.kind.id, cat) && !(champ === 'dieu' && consacre)) return { champ, message: `${nom} : la sorte « ${service.kind.id} » n’en lit aucune.` };
   }
   if (!service.benediction || !service.dieu) return null;
-  if (entreeDe('spells', service.benediction.id, cat)?.family !== 'beni') return { champ: 'benediction', message: `Bénédiction : « ${service.benediction.id} » n’est pas une Bénédiction.` };
+  if (entreeDe('spells', service.benediction.id, cat)?.famille !== 'beni') return { champ: 'benediction', message: `Bénédiction : « ${service.benediction.id} » n’est pas une Bénédiction.` };
   return entreeDe('gods', service.dieu.id, cat)?.blessings.some((id) => id === service.benediction?.id)
     ? null : { champ: 'benediction', message: `Bénédiction : « ${service.benediction.id} » n’est pas une Bénédiction de « ${service.dieu.id} ».` };
 }
@@ -248,7 +252,7 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   scene: ref(SCENES_DU_PROJET),
   entry: z.string().optional(),
   /** L'enceinte du lieu : la scène où qui l'assaille affronte qui le tient (`plateauDeLaRencontre`,
-   *  `noyau/tourDeCampagne.ts`) ; absent : un lieu ouvert. MyEdO/game#7566 */
+   *  `noyau/tourDeCampagne/rencontre.ts`) ; absent : un lieu ouvert. MyEdO/game#7566 */
   assaut: ref(SCENES_DU_PROJET).optional(),
   /** Symbole du lieu (id du registre `src/data/schemas/motifs`), surcharge celui de sa Taille (`motifDuLieu`). */
   motif: idDeMotifPoseSchema.optional(),
@@ -300,7 +304,7 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   /** La table tirée sur le porteur d'une cargaison illicite à l'entrée du lieu (`noyau/controleDeCargaison.ts`). Salzenmund 69 l.31 */
   controle: ref('table', undefined, 'tiree').optional(),
   /** Ce que le lieu rapporte à la bande qui le tient, à chaque clôture du tour de campagne (`rapporterLeLieu`,
-   *  `noyau/tourDeCampagne.ts`). Hors de toute scène, il en ouvre les portées VIDES. MyEdO/game#7431 */
+   *  `noyau/tourDeCampagne/deroule.ts`). Hors de toute scène, il en ouvre les portées VIDES. MyEdO/game#7431 */
   rapporte: ouvrirPortees(affinerAvecCatalogues(sceneFlowSchema, (lire) => {
     const cat = lire.catalogueLu('trait', 'groupe');
     return (flow, ctx) => refuserLesIndividus(flow, ctx, 'ce que rapporte un lieu', cat());
@@ -334,11 +338,11 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   }
 }), [SERVICES_DU_LIEU]);
 
-/** `RoutePeril` — péripétie d'AUTEUR tirée chaque jour de voyage à `chancePct` %. Hors de toute scène, elle en ouvre
+/** `RoutePeril` — péripétie d'AUTEUR tirée chaque jour de voyage à `chance` %. Hors de toute scène, elle en ouvre
  *  les portées VIDES (`ouvrirPortees`, source `'vide'`) : aucune référence locale de la scène n'y résout. */
 export const routePerilSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.strictObject({
   label: z.string(),
-  chancePct: z.number(),
+  chance: z.number(),
   effects: listeSansCle(z.array(effectSchema)),
 }), (lire) => {
   const cat = lire.catalogueLu('trait', 'groupe');
@@ -346,7 +350,7 @@ export const routePerilSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues
     refuserLesIndividus(peril.effects, ctx, 'une péripétie de route', cat());
     refuserLesParticipantsHorsDuTest(peril.effects, ctx, 'effects');
   };
-}), PORTEES_DE_LA_SCENE, 'vide'), { label: { label: "libellé" , texte: { regime: "designation"} }, chancePct: { label: "probabilité" }, effects: { label: "effets" } });
+}), PORTEES_DE_LA_SCENE, 'vide'), { label: { label: "libellé" , texte: { regime: "designation"} }, chance: { label: "probabilité" }, effects: { label: "effets" } });
 
 /** Une référence à un lieu de la carte, extrémité de route ou départ de billet. */
 type RefDuLieu = NonNullable<z.output<typeof routeBilletSchema>['depuis']>;
@@ -359,7 +363,7 @@ function fautesDuBillet(route: { a: RefDuLieu; b: RefDuLieu; from?: RefDuLieu; m
   const fautes: string[] = [];
   if (!route.modes.includes(mode)) fautes.push(`le billet « ${mode} » est posé sur une route qui n'offre pas ce mode.`);
   const classes = new Set(travel.classes.map((c) => c.id));
-  const posees = [billet.prix, ...(billet.marchandage?.paliers ?? []).map((p) => p.prix)].flatMap((p) => Object.keys(p));
+  const posees = [billet.price, ...(billet.marchandage?.paliers ?? []).map((p) => p.price)].flatMap((p) => Object.keys(p));
   for (const c of new Set(posees)) if (!classes.has(c)) fautes.push(`classe « ${c} » inconnue du véhicule « ${mode} » (classes : ${[...classes].join(', ')}).`);
   if (route.from == null && billet.depuis == null) fautes.push('route à double sens : « depuis » doit dire de quel lieu part le billet.');
   const depuis = billet.depuis?.id;
@@ -414,7 +418,7 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
    *  le lieu. » */
   horsPiste: z.boolean().optional(),
   /** Périls de rivière tirés chaque jour (`MSRC 7 l.119-166`, `river-perils.json`). */
-  riverPerils: z.array(nommerChamps(z.strictObject({ perilId: z.string(), chancePct: z.number() }), { perilId: { label: "péril" , texte: { regime: "technique"} }, chancePct: { label: "probabilité" } })).optional(),
+  riverPerils: z.array(nommerChamps(z.strictObject({ perilId: z.string(), chance: z.number() }), { perilId: { label: "péril" , texte: { regime: "technique"} }, chance: { label: "probabilité" } })).optional(),
   /** PRATICABILITÉ du trajet (`champsDAcces`) — axe ARÊTE du gating narratif, indépendant de `mapPlaceSchema.when`. */
   ...champsDAcces,
   /** Exposition HYDRIQUE de la descente (`MSRC 16 l.5-13`) — déclenche l'Effet `waterExposure`. */
@@ -422,8 +426,8 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
     .strictObject({
       source: z.string().optional(),
       mode: waterExposureModeSchema,
-      chancePct: z.number(),
-    }), { source: { label: "source" , texte: { regime: "technique"} }, mode: { label: "mode"  }, chancePct: { label: "probabilité" } })
+      chance: z.number(),
+    }), { source: { label: "source" , texte: { regime: "technique"} }, mode: { label: "mode"  }, chance: { label: "probabilité" } })
     .optional(),
   couvre: couvreSchema.optional(),
   provenances: provenancesDeRouteSchema.optional(),

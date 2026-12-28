@@ -16,12 +16,13 @@ import { desDuTest } from '../engine/dice.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { infectionsActives, issueDeLInfection } from '../engine/disease';
 import { auxDes } from '../engine/maladie.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { issue } from '../engine/tests.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { purgerLHorlogeAuRound } from './upkeep';
+import { testAvec, testOuvert } from './testDeScene.testkit';
 
 const source = { book: 'livre-des-temoins', page: 1 };
 const neutre = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 1, enorme: 1, monstrueuse: 1 };
@@ -32,16 +33,16 @@ const produit = 'herbe-du-temoin';
 const livre = {
   'reglesOptionnelles.json': REGLES_DES_FLUX,
   'regles.json': REGLES_DE_GUERISON,
-  'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du témoin',
+  'sizes.json': { id: 'sizes', type: 'sizes', value: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du témoin',
     blessures: BLESSURES_DU_BANC, cranCRB: neutre, compteAuSurnombre: neutre, shipboardEnc: neutre, vehicleEnc: neutre, footprintSide: neutre },
   'skills.json': [{ id: 'resistance', type: 'skills', label: 'Résistance', characteristic: 'endurance', acces: 'base', source }],
   'symptoms.json': [{ id: symptome, type: 'symptoms', label: 'Symptôme du témoin', source, capabilities: { infectionDePlaie: { id: maladie } } }],
   'maladies.json': [{ type: 'maladies', id: maladie, label: 'Maladie du témoin', source, contractDifficulty: 'intermediaire',
-    incubation: { dice: { n: 1, sides: 10 }, unit: 'hours' }, duration: { dice: { n: 1, sides: 10 }, unit: 'days' }, symptoms: [{ symptomId: symptome }] }],
+    incubation: { dice: { n: 1, sides: 10 }, unite: 'hours' }, duration: { dice: { n: 1, sides: 10 }, unite: 'days' }, symptoms: [{ symptom: symptome }] }],
   'trappings.json': [MAINS_NUES_DE_TEST, {
     id: produit, type: 'trappings', label: 'Remède du témoin', accord: 'masculin', categorie: 'trapping', subType: null,
     availability: null, qualities: [], price: null, source,
-    variants: [{ when: { coeur: '5e' }, dose: 'jour', consumableDuration: { hours: 24 }, consumable: {
+    variants: [{ when: { coeur: '5e' }, dose: 'jour', consumableDuration: { heures: 24 }, consumable: {
       kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'accessible', label: 'Efficacité' },
       reussite: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'suppressSymptom', symptom: { id: symptome } }] } },
       echec: { kind: 'si', condition: { kind: 'slThreshold', op: '<=', value: -6 }, alors: {
@@ -56,7 +57,7 @@ function partie(plaies: number, malade = false, aa = false, coeur: '4e' | '5e' =
   });
   const h = combattantDeTest({ id: 'h', kind: 'heros', infectionsDePlaie: plaies,
     items: ['a', 'b'].map((uid) => ({ ...itemFromTrappingById(produit, idsDeTest, undefined, undefined, cat)!, uid })),
-    diseases: malade ? [{ id: maladie, phase: 'active', symptoms: [{ symptomId: symptome }], minutesLeft: 5000, durationMinutes: 5000 }] : [],
+    diseases: malade ? [{ id: maladie, phase: 'active', symptoms: [{ symptom: symptome }], minutesLeft: 5000, durationMinutes: 5000 }] : [],
   });
   return ouvrirLeBanc({ catalogue: cat, etat: { party: [h], battle: null, gameTime: 300 } });
 }
@@ -64,10 +65,10 @@ const porteur = (b: Banc) => b.getState().party[0]!;
 const offre = (b: Banc, uid: string) => gestesDeLObjet(b.getState(), 'h', uid)?.utiliser;
 function boire(b: Banc, dr: number) {
   b.actions.utiliserLObjet('a');
-  const test = b.getState().pendingTest!;
+  const test = testOuvert(b.getState())!;
   expect(test).toMatchObject({ actorId: 'h', sujet: { skill: { id: 'resistance' } }, difficulty: 'accessible' });
-  b.setState({ pendingTest: { ...test, roll: dr >= 0 ? 21 : 98, ...issue(dr, dr >= 0) } });
-  b.actions.jetValider('test');
+  b.setState({ pendingCascade: testAvec(b.getState(), { roll: dr >= 0 ? 21 : 98, ...issue(dr, dr >= 0) }) });
+  b.actions.jetValider('cascade');
 }
 
 describe('Remède préparé contre une Infection', () => {
@@ -105,7 +106,7 @@ describe('Remède préparé contre une Infection', () => {
     expect(offre(b, 'a')?.refus).toBeTruthy();
     b.actions.utiliserLObjet('a');
     expect(porteur(b).items).toHaveLength(2);
-    expect(b.getState().pendingTest).toBeNull();
+    expect(testOuvert(b.getState())).toBeNull();
   });
   it('non soignée, la plaie forme la maladie que nomme le symptôme de l’Infection, et se résorbe (CRB 039 l.173-175)', () => {
     const b = partie(1);

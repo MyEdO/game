@@ -7,13 +7,14 @@ import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { pathTo } from '../../noyau/monde/path';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { poseLeMaximum, tomberLesDes } from '../cascade.testkit';
-import { applyEffects, runFlow } from '../../noyau/combatEffects';
+import { applyEffects, runFlow } from '../effets/effets';
 import { testAnnonce } from '../../noyau/dialogue';
 import { condCtx } from '../../noyau/bourseFlow';
 import { createHero } from '../../engine/character';
 import { scenario } from '../../scenes/test-scenarios/opera';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import type { Difficulty } from '../../engine/types';
+import { idDuTest, testOuvert } from '../testDeScene.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -79,7 +80,7 @@ describe('Scénario « Opéra — Théâtre » : Scene produite par buildScene(M
     expect(plante.usable?.actions?.[0].flow.kind).toBe('test');
     // le dialogue gaté de la Comtesse est présent (branche `when: flag bombeDesamorcee`)
     const dlg = scene.dialogues.find((d) => d.id === 'dlg-comtesse')!;
-    expect(dlg.nodes[0].choices.some((c) => c.when?.kind === 'flag' && c.when.expr === 'bombeDesamorcee')).toBe(true);
+    expect(dlg.nodes[0].choix.some((c) => c.when?.kind === 'flag' && c.when.expr === 'bombeDesamorcee')).toBe(true);
     // la rencontre optionnelle enrôle les DEUX étudiants pré-posés (members → entités existantes)
     const enc = scene.encounters.find((e) => e.id === 'enc-etudiants')!;
     expect(enc.members?.map((m) => m.entityId.id)).toEqual(['etudiant-1', 'etudiant-2']);
@@ -159,11 +160,11 @@ describe('Opéra — Théâtre : intrigue n°1 (la bombe de la loge royale)', ()
   it.each(voies)('annonce == applier sur l’examen de la plante — %s', (_cas, artificier, attendue) => {
     const h = lonePartyAt(12);
     if (artificier) h.skills = [...h.skills, { id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 5 }];
-    banc.setState({ party: [h], pendingTest: null });
+    banc.setState({ party: [h], pendingCascade: null });
     const annonce = testAnnonce(detect, { cc: condCtx(banc.getState), groupe: banc.getState().party });
     runFlow(banc.getState, banc.setState, detect);
     expect(annonce?.difficulty).toBe(attendue);
-    expect(banc.getState().pendingTest?.difficulty).toBe(annonce?.difficulty);
+    expect(testOuvert(banc.getState())?.difficulty).toBe(annonce?.difficulty);
   });
 
   it('entrer dans l’auditorium baisse les lumières et programme la soirée (pétards + mèche)', () => {
@@ -202,10 +203,10 @@ describe('Opéra — Théâtre : intrigue n°1 (la bombe de la loge royale)', ()
 
   it('la Comtesse remercie si la bombe a été déjouée (branche gatée par flag)', () => {
     const dlg = scenarioConstruit.scene.dialogues.find((d) => d.id === 'dlg-comtesse')!;
-    const grateful = dlg.nodes.find((n) => n.id === 'n0')!.choices.find((c) => c.when?.kind === 'flag' && c.when.expr === 'bombeDesamorcee');
+    const grateful = dlg.nodes.find((n) => n.id === 'n0')!.choix.find((c) => c.when?.kind === 'flag' && c.when.expr === 'bombeDesamorcee');
     expect(grateful?.next).toEqual({ id: 'merci' });
     const merci = dlg.nodes.find((n) => n.id === 'merci')!;
-    expect(merci.choices[0].flow && flowEffects(merci.choices[0].flow).some((e) => e.type === 'ops' && e.ops.some((op) => op.op === 'money' && op.groupe))).toBe(true);
+    expect(merci.choix[0].flow && flowEffects(merci.choix[0].flow).some((e) => e.type === 'ops' && e.ops.some((op) => op.op === 'money' && op.groupe))).toBe(true);
   });
 
   it('chaque intrigue résolue récompense les PX canoniques (50 / 15 / 10)', () => {
@@ -220,7 +221,7 @@ describe('Opéra — Théâtre : intrigue n°1 (la bombe de la loge royale)', ()
     const enc = scenarioConstruit.scene.encounters.find((e) => e.id === 'enc-etudiants')!;
     expect(enc.members?.map((m) => m.entityId.id)).toEqual(['etudiant-1', 'etudiant-2']);
     const dlg = scenarioConstruit.scene.dialogues.find((d) => d.id === 'dlg-etudiants')!;
-    const fight = dlg.nodes.flatMap((n) => n.choices).flatMap((c) => c.flow ? flowEffects(c.flow) : []);
+    const fight = dlg.nodes.flatMap((n) => n.choix).flatMap((c) => c.flow ? flowEffects(c.flow) : []);
     expect(fight.some((e) => e.type === 'startCombat' && e.encounter.id === 'enc-etudiants')).toBe(true);
   });
 
@@ -229,10 +230,10 @@ describe('Opéra — Théâtre : intrigue n°1 (la bombe de la loge royale)', ()
     applyEffects(banc.getState, banc.setState, flowEffects(arm.flow));
     banc.getState().avancerLeTemps(60);
     // Le Test de Perception des pétards (20h30) tient la main : les échéances suivantes attendent son issue (#2689).
-    expect(banc.getState().pendingTest?.label).toBe('Repérer le voleur dans le brouhaha');
+    expect(testOuvert(banc.getState())?.label).toBe('Repérer le voleur dans le brouhaha');
     expect(banc.getState().party[0].wounds.current, 'la bombe attend').toBeGreaterThan(before - 15);
-    banc.getState().jetLancer('test');
-    banc.getState().jetValider('test');
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    banc.getState().jetValider('cascade');
     tomberLesDes(banc.getState, poseLeMaximum);
     expect(banc.getState().party[0].wounds.current).toBeLessThanOrEqual(before - 15);
   });

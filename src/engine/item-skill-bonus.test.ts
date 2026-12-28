@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { apportsDeLaFiche, type JetDUneFiche } from './apportsDeLaFiche';
 import { idsDeTest } from './idsDeTest.testkit';
-import { itemFromTrappingById } from './items';
+import { itemFromTrappingById } from './items/gabarit';
 import { castingValue, incantationArcane } from './magic';
 import { testValue } from './skills';
 import { cibleDuTest } from './tests';

@@ -8,7 +8,7 @@ import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { setDesFixes } from '../engine/fixedDie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { toBrass } from '../engine/money';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -17,7 +17,8 @@ import { garanti } from '../lib/garanti';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import type { AxeDe } from './choixDesFenetres';
 import { avecLaPosition } from './compagnies';
-import { pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
+import { pratiquer, tirerSansEffet, type Composee, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const [VILLE, BOURG] = ['ville', 'bourg'].map(lieuDeTest);
 const ORDINAIRE = 'alchimie-ordinaire';
@@ -49,10 +50,10 @@ const refusDEntrer = (banc: Banc, def: string) => reglage(banc, 'activite').find
 /** La séance de `def`, son Test posé au DR `dr` ; rend la Difficulté de ce Test. */
 function seance(banc: Banc, def: string, dr: number, c: Composee = {}) {
   pratiquer(banc.getState, 'A', def, c);
-  const difficulte = banc.getState().pendingActivity?.difficulty;
-  banc.actions.jetLancer('activite');
-  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: dr >= 0 ? 1 : 92, success: verdictFixe(dr >= 0), sl: drFixe(dr) } }));
-  banc.actions.jetValider('activite');
+  const difficulte = activiteOuverte(banc.getState())?.difficulty;
+  banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+  banc.setState((s) => issueDActivite(s, { roll: dr >= 0 ? 1 : 92, success: verdictFixe(dr >= 0), sl: drFixe(dr) }));
+  banc.actions.jetValider('cascade');
   return difficulte;
 }
 
@@ -68,10 +69,10 @@ describe('l’alchimie ordinaire (VDM 03 l.636-683)', () => {
     const paye = brass(banc);
     const { uid } = lui(banc).items!.find((i) => i.trappingId === 'tonnelet-de-poudre-noire-amelioree')!;
     pratiquer(banc.getState, 'A', VENDRE, { itemUid: uid });
-    expect(banc.getState().pendingTest).toMatchObject({ sujet: { skill: { id: 'ragot' } }, difficulty: 'complexe' });
-    banc.actions.jetLancer('test');
-    banc.actions.jetImposerLeResultat('test', 5);
-    banc.actions.jetValider('test');
+    expect(testOuvert(banc.getState())).toMatchObject({ sujet: { skill: { id: 'ragot' } }, difficulty: 'complexe' });
+    banc.actions.jetLancer('cascade', idDuTest(banc.getState()));
+    banc.actions.jetImposerLeResultat('cascade', 5, idDuTest(banc.getState()));
+    banc.actions.jetValider('cascade');
     expect([brass(banc) - paye, quantite(banc, 'tonnelet-de-poudre-noire-amelioree')]).toEqual([480, 0]);
   });
 

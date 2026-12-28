@@ -21,7 +21,6 @@ const FOYER = [
   'src/data/atelierDuCodex.ts',
   'src/data/overrides.ts',
   'src/data/_racines-vivantes.generated.ts',
-  'src/noyau/codex/registry.ts',
   'src/noyau/codex/relations.ts',
   'src/noyau/codex/session.ts',
 ];

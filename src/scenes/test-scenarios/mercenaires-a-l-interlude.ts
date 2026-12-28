@@ -11,12 +11,12 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 const aLInterlude = (flow: FlowDeScene): FlowDeScene => flowFromEffects([{ type: 'delayedEffect', auProchainInterlude: true, flow }]);
 /** L'offre de mener une Activité, au prix d'une journée. LDB 75 l.5 */
 const mener = (id: string, label: string, brass: number, confiee: Omit<ConfierUneActivite, 'type'>) => ({
-  id, label, prix: { montant: { brass }, payeur: 'heros' as const }, flow: aLInterlude(flowFromEffects([{ type: 'confierUneActivite', ...confiee }])),
+  id, label, price: { montant: { brass }, payeur: 'heros' as const }, flow: aLInterlude(flowFromEffects([{ type: 'confierUneActivite', ...confiee }])),
 });
 
 /** L'offre d'aider à une Activité. HOW 02 l.17 */
 const aider = (id: string, label: string, brass: number, carriere: string, aide: Extract<EffectOp['ops'][number], { op: 'modificateurDActivite' }>) => ({
-  id, label, prix: { montant: { brass }, payeur: 'heros' as const },
+  id, label, price: { montant: { brass }, payeur: 'heros' as const },
   flow: aLInterlude(flowFromEffects([{ type: 'seFaireAider', carriere: { id: carriere }, aide: flowFromEffects([{ type: 'ops', on: 'heros', ops: [aide] }]) }])),
 });
 
@@ -38,13 +38,13 @@ const construireTaverne = (cat: Catalogue): Scene => buildScene({
       id: 'charlatan', kind: 'personnage', creature: { id: 'humain' }, label: 'Lothar Brandt', pos: { x: 5, y: 3 }, appearance: { species: 'humains-reiklander' },
       usable: { actions: [
         mener('mener-observer', 'Faire observer Ewald Krieger', 15, {
-          activite: { id: 'observer-une-cible' }, cible: { personne: { scene: { id: 'test-mercenaires-a-l-interlude' }, entite: { id: 'marchand' } } }, executant: { profil: { id: 'humain' }, carriere: { id: 'charlatan' }, niveau: 2 },
+          activite: { id: 'observer-une-cible' }, target: { personne: { scene: { id: 'test-mercenaires-a-l-interlude' }, entite: { id: 'marchand' } } }, executant: { profil: { id: 'humain' }, carriere: { id: 'charlatan' }, niveau: 2 },
           revers: { kind: 'si', condition: { kind: 'maladresse' }, alors: flowFromEffects([
             { type: 'setFlag', flag: 'cible-avertie' },
             { type: 'journal', desc: 'Lothar s’est fait prendre : la cible sait qu’on la surveille, et pour qui.' },
           ]) },
         }),
-        aider('aider-observer', 'Se faire aider à observer une cible', 5, 'charlatan', { op: 'modificateurDActivite', activites: ['observer-une-cible'], mod: 20, uneFois: true }),
+        aider('aider-observer', 'Se faire aider à observer une cible', 5, 'charlatan', { op: 'modificateurDActivite', activites: ['observer-une-cible'], mod: 20, once: true }),
       ] },
     },
     {
@@ -60,12 +60,12 @@ const construireTaverne = (cat: Catalogue): Scene => buildScene({
             { type: 'journal', desc: 'Greta a trop parlé : on sait en ville qui paie pour des rumeurs.' },
           ]) },
         }),
-        aider('aider-reputation', 'Faire courir votre nom', 3, 'messager', { op: 'modificateurDActivite', activites: ['reputation'], mod: 10, pctDuCout: -50, uneFois: true }),
+        aider('aider-reputation', 'Faire courir votre nom', 3, 'messager', { op: 'modificateurDActivite', activites: ['reputation'], mod: 10, pctDuCout: -50, once: true }),
       ] },
     },
   ],
   triggers: [
-    { id: 'sortie', rect: { x: 11, y: 0, w: 1, h: 8 }, once: true, flow: flowFromEffects([{ type: 'interlude', weeks: 3 }]) },
+    { id: 'sortie', rect: { x: 11, y: 0, w: 1, h: 8 }, once: true, flow: flowFromEffects([{ type: 'interlude', semaines: 3 }]) },
   ],
 }, cat);
 

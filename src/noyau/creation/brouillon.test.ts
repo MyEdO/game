@@ -300,7 +300,7 @@ describe('changer d’espèce ou de carrière écarte les spécialisations des e
 });
 
 describe('le physique et les rangs du nom se vident avec ce qui les a tirés (LDB 05 l.621-633, l.703)', () => {
-  const physique = ({ age, height, eyes, hair, jetsDuPhysique }: CreatorDraft) => [age, height, eyes, hair, jetsDuPhysique];
+  const physique = ({ age, height, yeux, cheveux, jetsDuPhysique }: CreatorDraft) => [age, height, yeux, cheveux, jetsDuPhysique];
   const humain = () => avecLeNom(avecLePhysique(withSpecies(newDraft(7, cat), 'humains-reiklander'), cat), cat);
   const offert = (d: CreatorDraft) => rubriquesDeLaPage(d, 'details', undefined, cat).some((r) => r.genre === 'geste' && r.geste.geste === 'tirerLePhysique');
 
@@ -310,7 +310,7 @@ describe('le physique et les rangs du nom se vident avec ce qui les a tirés (LD
     const nain = withSpecies(d, 'nains');
     expect([physique(nain), offert(nain), nain.jetsDuNom, nain.label]).toEqual([[undefined, undefined, undefined, undefined, undefined], true, undefined, d.label]);
     const tire = avecLePhysique(nain, cat);
-    expect([tire.eyes![0], refusDesJets(tire, cat)]).toMatchObject([{ colonne: 'nain' }, null]);
+    expect([tire.yeux![0], refusDesJets(tire, cat)]).toMatchObject([{ colonne: 'nain' }, null]);
     expect(withSpecies(d, d.speciesId), 'la même espèce ne vide rien').toBe(d);
   });
 
@@ -338,7 +338,7 @@ describe('le physique et les rangs du nom se vident avec ce qui les a tirés (LD
   it('un héros rouvert garde son physique, posé après son espèce', () => {
     const d = humain();
     const heros = buildHero(withCareer(d, 'soldat'), idsDeTest, 'h', cat);
-    expect(physique(draftFromHero(heros, 7, cat))).toEqual([d.age, d.height, d.eyes, d.hair, undefined]);
+    expect(physique(draftFromHero(heros, 7, cat))).toEqual([d.age, d.height, d.yeux, d.cheveux, undefined]);
   });
 });
 
@@ -371,13 +371,13 @@ describe('un brouillon dont un jet sort de son dé se refuse (#6048)', () => {
       ['dotation', (jet) => ({ ...d, jetsDesDotations: { [dotation.adresse]: jet } }), dotation.de.n, dotation.de.n * dotation.de.sides],
       ['nom', (jet) => ({ ...d, jetsDuNom: { ...d.jetsDuNom!, rangs: [jet, ...d.jetsDuNom!.rangs.slice(1)] } }), 1, premier],
       ...desDuPhysique(d, cat).filter((x, i, l) => l.findIndex((y) => y.trait === x.trait) === i).map(({ trait, de }): typeof poses[number] =>
-        [trait, (jet) => ({ ...d, jetsDuPhysique: { ...d.jetsDuPhysique, [trait]: trait === 'eyes' ? [de.n, jet] : jet } }), de.n, de.n * de.sides]),
+        [trait, (jet) => ({ ...d, jetsDuPhysique: { ...d.jetsDuPhysique, [trait]: trait === 'yeux' ? [de.n, jet] : jet } }), de.n, de.n * de.sides]),
     ];
     for (const [nom, pose, min, max] of poses) {
       expect([min, max].map((jet) => refusDesJets(pose(jet), cat)), nom).toEqual([null, null]);
       for (const jet of [min - 1, max + 1, 999, -5, min + 0.5, Number.NaN]) expect(refusDuBrouillon(pose(jet), cat), `${nom} ${jet}`).toEqual(illisible);
     }
-    expect(refusDesJets({ ...d, jetsDuPhysique: { ...d.jetsDuPhysique, eyes: [2, 3, 4] } }, cat), 'un jet de trop').toEqual(illisible);
+    expect(refusDesJets({ ...d, jetsDuPhysique: { ...d.jetsDuPhysique, yeux: [2, 3, 4] } }, cat), 'un jet de trop').toEqual(illisible);
     expect(refusDesJets({ ...d, jetsDuNom: { ...d.jetsDuNom!, rangs: [...d.jetsDuNom!.rangs, 1] } }, cat), 'un rang de trop').toEqual(illisible);
   });
 
@@ -652,7 +652,7 @@ describe('buildHero — bout en bout', () => {
   });
   it('héros conforme : PX bonus, Augmentations, libellés résolus, désignations posées', () => {
     let d = readyDraft();
-    d = { ...d, age: 20, height: 175, eyes: [{ id: 'bleu', colonne: 'humain' }], hair: { id: 'brun-clair', colonne: 'humain' } };
+    d = { ...d, age: 20, height: 175, yeux: [{ id: 'bleu', colonne: 'humain' }], cheveux: { id: 'brun-clair', colonne: 'humain' } };
     const hero = buildHero(d, idsDeTest, 'h-test', cat);
     expect(hero.xp).toBe(xpTotal(d, cat));
     expect(Object.values(hero.charAdvances ?? {}).reduce((a, b) => a + (b ?? 0), 0)).toBe(5);
@@ -747,7 +747,7 @@ describe('Possessions — emplacement `{wildcard:\'arme\'}` (LDB 05 l.542-583, c
     const [deUn, deDeux, deTrois] = [1, 2, 3].map((n) => ({ n, sides: 10 }));
     const niveau: CareerLevelData['trappings'] = [
       { id: 'dague' },
-      { id: 'caissette', valeur: { monnaie: 'gold', count: { roll: deUn } } },
+      { id: 'caissette', value: { monnaie: 'gold', count: { roll: deUn } } },
       { pick: 1, of: [{ id: 'masque' }, { lot: [{ id: 'arc' }, { id: 'fleche', count: { roll: deDeux } }] }] },
       { monnaie: 'gold', count: { roll: deTrois } },
     ];

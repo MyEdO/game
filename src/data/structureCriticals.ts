@@ -1,6 +1,6 @@
 import structureCriticalsJson from './structure-criticals.json';
 import { rangeesDe } from './schemas/rangees';
-import type * as critiquesDeStructure from './schemas/defs/structure-criticals';
+import type * as critiquesDeStructure from './schemas/defs/combat/structure-criticals';
 
 /**
  * Blessures critiques sur une STRUCTURE — Aux Armes « Tableau des Blessures critiques sur une Structure »

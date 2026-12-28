@@ -8,7 +8,8 @@ export { ecartsDeCleDElement, type CodeDEcartDeCle } from './apparence/cleDEleme
 export { emplacementDePiece, estEmplacement } from './apparence/gardeRobe';
 export { FIRE_ARCS, type FireArc } from '../engine/types';
 export type { Season } from '../engine/travelStages';
-export { saisonSchema, type Maniement } from '../data/schemas/grammaire/valeurs';
+export { saisonSchema } from '../data/schemas/grammaire/valeurs/meteo';
+export { type Maniement } from '../data/schemas/grammaire/valeurs/enums';
 export { matieresDeDecor } from './monde/volume/matieres';
 export type { EmprisesDesCases } from './planDeNavire';
 export { MANIEMENTS, ROLES_D_ANIMATION, type RoleDAnimation } from './animation';

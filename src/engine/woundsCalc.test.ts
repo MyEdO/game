@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { woundsFromHit } from './woundsCalc';
-import { itemFromTrappingById, recomputeLoadout } from './items';
+import { itemFromTrappingById } from './items/gabarit';
+import { recomputeLoadout } from './items/armesDuPorteur';
 import { applyOps } from './ops';
 import { idsDeTest } from './idsDeTest.testkit';
 import { blesseDeTest } from './combattantDeTest.testkit';
@@ -19,7 +20,7 @@ const cat = catalogueDeTest({
     { id: 'siege', type: 'qualities', label: 'Siège', polarite: 'atout', subType: 'arme', source, capabilities: { siege: true } },
   ],
   'structures.json': [
-    { id: 'porte', type: 'structures', label: 'Porte', kind: 'porte', char: { BE: 2, B: 8 }, traits: [], taille: 'grande', source },
+    { id: 'porte', type: 'structures', label: 'Porte', kind: 'porte', char: { BE: 2, B: 8 }, traits: [], size: 'grande', source },
   ],
 });
 

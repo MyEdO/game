@@ -1,5 +1,6 @@
 /** La scène de l’éditeur et son pointeur, sous les cadres du gabarit. MyEdO/game#6548, #6789 */
-import { surcoucheDeLEdition, terrainDeLEdition, type PionDuPlacement } from '../../src/hote/editeur';
+import { surcoucheDeLEdition, terrainDeLEdition } from '../../src/hote/editeur/gestes';
+import { type PionDuPlacement } from '../../src/hote/editeur/placement';
 import { diamondPath } from '../../src/geometry/iso';
 import type { DessinsDeLHote } from '../kit/elements';
 import { brancherLePointeur, monterLeZoom, planDeLEditeur } from './surfaceDEdition';
@@ -146,7 +147,6 @@ export function monterLaSceneDEdition(surface: HTMLElement, dessins: DessinsDeLH
   };
   window.addEventListener('resize', cadrer);
   return {
-    cadrer,
     rendre(s: SessionDEdition, url?: string) {
       const precedent = plateau;
       const autre = sceneId !== s.historique.present.sceneId;

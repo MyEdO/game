@@ -5,7 +5,7 @@
  * le boniment de son hôte, l'accueil qu'il réserve à chaque héros (`visiteursEnVue`, #7489) et ce qu'on y fait, ses offres, écrites en verbe du noyau avec ce qui les ferme maintenant, les points
  * d'intérêt de son plan qui mènent à une scène et le choix d'y entrer (`entreesDuLieu`, #3611), puis les trajets qui en partent
  * (`trajetsDepuis`). Lecteur PUR, lu par les hôtes du noyau
- * (`hote/ecran.ts`, `hotes/texte/vue.ts`).
+ * (`hote/ecran/`, `hotes/texte/vue.ts`).
  */
 import { refusDeReparerEnRoute, seRepareEnRoute } from './reparationEnRoute';
 import { visiteursEnVue, type VisiteurEnVue } from './accueil';
@@ -37,7 +37,7 @@ import type { RecitEnVue } from './recitEnVue';
 import { marcheursEnVue, type MarcheurEnVue } from './travelPostes';
 import { expeditionsDepuis, type ExpeditionEnVue } from './preparerLeDepart';
 import { ECRAN_DU_PLAN_DU_LIEU, planDepuis, trajetsDepuis, type PlanMisEnPage, type TrajetEnVue } from './carteEnVue';
-import { chantierEnVue } from './seaVoyageFlow';
+import { chantierEnVue } from './voyageEnMer/reparationPermanente';
 import { entreesDuLieu, offreTenue, refusDEntrerAuPoint, refusDePrendreLOffre, servicesDuLieu } from './lieuFlow';
 import { libelleDAction } from './monde/usable';
 import { codexLookupById } from './codex/registry';
@@ -49,7 +49,7 @@ import { nomEtNombre, t } from '../i18n';
 import { nomEnVue } from './visionDuGroupe';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { montantAuSoldeDeLObjectif } from './combatEffects';
+import { montantAuSoldeDeLObjectif } from './effets/objectifs';
 import { gagesDeLaPersonne } from './creation/engagement';
 import { referentDeScene } from './navireOps';
 import { fermeALaFaction, walkFlow } from '../engine/flowCore';
@@ -172,7 +172,7 @@ function gestesDuService(s: Jeu & Partial<CatalogueDeLaPartie>, svc: ResolvedPla
   const offres = svc.offres.filter((offre) => !offreTenue(s, offre)).map((offre): GesteDuService => {
     const engage = engagementDuFlow(s, offre.flow);
     const test = testAnnonce(offre.flow, { cc: condCtx(() => s), groupe: s.party, catalogue: catalogueDu(s) });
-    return { id: offre.id, libelle: libelleDAction(offre), geste: { verbe: 'prendreLOffre', args: [svc.id, offre.id] }, refus: refusDePrendreLOffre(s, svc.id, offre.id), ...(offre.prix ? { prix: prixHorsChoix(s, offre.prix).montant } : {}), ...(test ? { test } : {}), ...(engage ? { engage } : {}), ...(ferme || fermeALaFaction(offre, ctx) ? { jamais: true } : {}) };
+    return { id: offre.id, libelle: libelleDAction(offre), geste: { verbe: 'prendreLOffre', args: [svc.id, offre.id] }, refus: refusDePrendreLOffre(s, svc.id, offre.id), ...(offre.price ? { prix: prixHorsChoix(s, offre.price).montant } : {}), ...(test ? { test } : {}), ...(engage ? { engage } : {}), ...(ferme || fermeALaFaction(offre, ctx) ? { jamais: true } : {}) };
   });
   return [...offres, ...recrutementAuService(s, svc)];
 }

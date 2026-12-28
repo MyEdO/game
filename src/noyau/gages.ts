@@ -35,7 +35,8 @@ import {
   sedentairesParmi,
   type VoyageursDuTrajet,
 } from './compagnies';
-import { applyEffects, jouerFlowEntier } from './combatEffects';
+import { applyEffects } from './effets/effets';
+import { jouerFlowEntier } from './effets/marche';
 import type { CombatHook } from './combatHooks';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { IdDeCompagnie } from './designations';

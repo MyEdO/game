@@ -1,6 +1,6 @@
 /** Les pièces qu'une arête porte (`PieceDArete`, `src/noyau/monde/aretes.ts`) : un mur plein, une porte fermée ou
  *  ouverte, une fenêtre aux volets ouverts ou clos, la brèche d'une structure abattue, ou une échelle. Module sans import,
- *  que lisent aussi le schéma des apparences d'arête (`defs/structureAppearance.ts`, les dessins de leurs pièces) et la
+ *  que lisent aussi le schéma des apparences d'arête (`defs/scene/structureAppearance.ts`, les dessins de leurs pièces) et la
  *  chaîne 3D (`scripts/personnage-3d/arete/pieces.mjs`, `positions.mjs`). */
 export const PIECES_D_ARETE = ['mur', 'porte-fermee', 'porte-ouverte', 'fenetre', 'fenetre-close', 'breche', 'echelle'] as const;
 

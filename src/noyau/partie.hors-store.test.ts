@@ -31,12 +31,14 @@ import { choisirLaPreference } from './proprietaireDuJeu';
 import { ditParLAppel, entreesDeLAppel } from './banc.testkit';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { coutureStep, displayStep, openSequence } from './rollSeam';
-import type { CascadeStep, PendingCascade } from './pendings';
+import type { CascadeStep, PendingCascade } from './pendings/cascade';
 import { composerLeJeu } from '../hote/catalogue';
 import { entiteDeLaLigne } from './combatLog';
 import { fixtureText } from '../i18n/fixtureText';
 import { texteRedige } from '../hote/journal.testkit';
 import { naitreDOffice } from './cascade.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque } from './attaque.testkit';
 
 /** Les textes que l'hôte rédige des entrées que l'appel `r` écrit au journal. */
 const textesDeLAppel = (r: ResultatDeLAppel): string[] => entreesDeLAppel(r).map(texteRedige);
@@ -116,19 +118,19 @@ describe('creerPartie — une attaque jouée par la seule surface du noyau', () 
       // `etat` est un `Get` : un lecteur de la surface s'y branche sans cast.
       expect(previewAttack(partie.etat, combattant(partie, H.id), combattant(partie, E.id)).inRange, 'l’aperçu ne mesure pas la cible').toBe(true);
       partie.envoyer({ type: 'cliquerLaCase', args: [{ ...E.pos! }, E.id, { confirm: true }] });
-      expect(partie.etat().pendingAttack, 'la déclaration n’a pas ouvert la fenêtre d’attaque').toMatchObject({ targetId: E.id, result: null });
-      partie.envoyer({ type: 'jetLancer', args: ['attaque'] });
-      partie.envoyer({ type: 'jetImposerLeResultat', args: ['attaque', 11] });
-      const res = partie.etat().pendingAttack!.result!;
+      expect(attaqueEnCours(partie.etat()), 'la déclaration n’a pas ouvert la fenêtre d’attaque').toMatchObject({ targetId: E.id, result: null });
+      partie.envoyer({ type: 'jetLancer', args: ['cascade', idDeLAttaque(partie.etat())] });
+      partie.envoyer({ type: 'jetImposerLeResultat', args: ['cascade', 11, idDeLAttaque(partie.etat())] });
+      const res = attaqueEnCours(partie.etat())!.result!;
       expect(res.attackerRoll, 'le dé fixé de l’entrée n’a pas été posé').toBe(11);
       expect(res.defenderDetail, 'la défense du Mutant n’a pas été jouée').toBeTruthy();
       expect(res).toMatchObject({ hit: true, critical: true });
 
-      const confirmation = partie.envoyer({ type: 'jetValider', args: ['attaque'] });
+      const confirmation = partie.envoyer({ type: 'jetValider', args: ['cascade'] });
       expect(confirmation.issue).toBe('appliquee');
       expect(emis(confirmation)).toContain('anim_attack');
-      expect(confirmation.journal.flatMap((l) => (l.de === 'combat' ? [l.evenement] : [])), 'l’appel ne rend pas les lignes de combat qu’il a écrites').toEqual(partie.etat().battle!.log.slice(-4));
-      expect(partie.etat().battle!.log.slice(-4).map((l) => l.kind)).toEqual(['attaque', 'critique', 'critique', 'information']);
+      expect(confirmation.journal.flatMap((l) => (l.de === 'combat' ? [l.evenement] : [])), 'l’appel ne rend pas les lignes de combat qu’il a écrites').toEqual(partie.etat().battle!.log.slice(-5));
+      expect(partie.etat().battle!.log.slice(-5).map((l) => l.kind)).toEqual(['attaque', 'critique', 'critique', 'information', 'information']);
       expect(combattant(partie, E.id).conditions).toEqual(expect.arrayContaining([expect.objectContaining({ id: 'inconscient' })]));
       expect(confirmation.evenements, 'l’État gagné par l’appel se rend, une fois').toEqual(expect.arrayContaining([{ type: 'marqueGagnee', porteur: E.id, marque: { kind: 'etat', id: 'inconscient' }, perte: null }]));
       expect(partie.envoyer({ type: 'jetValider', args: ['cascade'] }).evenements.filter((e) => e.type === 'marqueGagnee' && e.marque.id === 'inconscient'), 'un État déjà porté ne se regagne pas').toEqual([]);
@@ -288,7 +290,7 @@ describe('creerPartie — l’intention sans siège joue l’action de l’état
       const envoi = vi.fn();
       partie.etat().transmettreLesIntentions(envoi);
       const avant = horsJournal(partie);
-      const appel = partie.envoyer({ type: 'jetLancer', args: ['attaque'], siege: 1 });
+      const appel = partie.envoyer({ type: 'jetLancer', args: ['cascade'], siege: 1 });
       expect(appel.evenements, 'le refus a émis').toEqual([]);
       expect(partie.etat().refus?.raison).toEqual({ motif: 'siegeHoteSeul' });
       expect(JSON.stringify({ ...partie.etat(), refus: undefined, journal: undefined, lignesAuJournal: undefined, faitsDuTour: undefined }), 'l’intention du siège s’est jouée').toBe(JSON.stringify({ ...JSON.parse(avant), refus: undefined }));
@@ -577,9 +579,9 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
     const { E, patch } = auContact(garde);
     const [suite] = chezLHote({ ...garde, ...patch }, (hote, diffuser) => {
       hote.envoyer({ type: 'cliquerLaCase', args: [{ ...E.pos! }, E.id, { confirm: true }] });
-      hote.envoyer({ type: 'jetLancer', args: ['attaque'] });
-      hote.envoyer({ type: 'jetImposerLeResultat', args: ['attaque', 11] });
-      hote.envoyer({ type: 'jetValider', args: ['attaque'] });
+      hote.envoyer({ type: 'jetLancer', args: ['cascade', idDeLAttaque(hote.etat())] });
+      hote.envoyer({ type: 'jetImposerLeResultat', args: ['cascade', 11, idDeLAttaque(hote.etat())] });
+      hote.envoyer({ type: 'jetValider', args: ['cascade'] });
       diffuser();
     });
     const log = (i: Record<string, unknown>) => (i.battle as { log: unknown[] }).log;
@@ -607,9 +609,9 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
     try {
       avantLeCoup = instantane(hote);
       hote.envoyer({ type: 'cliquerLaCase', args: [{ ...E.pos! }, E.id, { confirm: true }] });
-      hote.envoyer({ type: 'jetLancer', args: ['attaque'] });
-      hote.envoyer({ type: 'jetImposerLeResultat', args: ['attaque', 11] });
-      hote.envoyer({ type: 'jetValider', args: ['attaque'] });
+      hote.envoyer({ type: 'jetLancer', args: ['cascade', idDeLAttaque(hote.etat())] });
+      hote.envoyer({ type: 'jetImposerLeResultat', args: ['cascade', 11, idDeLAttaque(hote.etat())] });
+      hote.envoyer({ type: 'jetValider', args: ['cascade'] });
       apresLeCoup = instantane(hote);
     } finally {
       hote.fermer();

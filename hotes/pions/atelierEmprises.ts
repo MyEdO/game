@@ -659,7 +659,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
         }
       }
       const cheminToit = toits ? toit(e).map(([a, b]) => `M${a.x} ${a.y}L${b.x} ${b.y}`).join('') : '';
-      const coiffes = toits ? tourelles(e).map((t) => planTourelle(t, t.rayonM / repere.metresPerTile, t.coiffe)).join('') : '';
+      const coiffes = toits ? tourelles(e).map((t) => planTourelle(t, t.radiusM / repere.metresPerTile, t.coiffe)).join('') : '';
       const style = e.batisseur?.type === 'cloture' ? ' style="fill:#38584fc0;stroke:#b7e1ce"' : '';
       const lien = pilierDe(e)?.portailVers;
       const autre = murs && lien && parId.get(lien.pilier);
@@ -759,7 +759,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
   }
   const estOuverture = (a: Ajout): a is Ouverture => a.type === 'porteDeFacade' || a.type === 'portail' || a.type === 'fenetre';
   const estEnseigne = (a: Ajout): a is Enseigne => a.type === 'enseignePeinte' || a.type === 'enseigneSuspendue';
-  const demiOuverture = (a: Ouverture) => (a.type === 'fenetre' ? a.w : a.largeur) / 2;
+  const demiOuverture = (a: Ouverture) => (a.type === 'fenetre' ? a.w : a.largeurM) / 2;
   const niveauDe = (a: Habillage, maison: Maison) =>
     'y' in a ? Math.max(0, Math.min(maison.floors - 1, Math.floor(a.y / maison.story))) : 0;
   const auNiveau = (a: Ajout, maison: Maison): a is Ouverture & { cote: number } =>
@@ -940,9 +940,9 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
       if (acces === 'porte') {
         const modele = modelePorte.value as Extract<Ajout, { type: 'porteDeFacade' }>['modele'];
         if (modele === 'cintree' && hauteur.valueAsNumber <= largeur.valueAsNumber / 2) return { erreur: 'La hauteur totale de la porte doit dépasser la moitié de sa largeur.' };
-        ajout = { type: 'porteDeFacade', modele, cote, x, z: 0.1, largeur: largeur.valueAsNumber, hauteur: hauteur.valueAsNumber, couleur: maison.pierre, teinte };
+        ajout = { type: 'porteDeFacade', modele, cote, x, z: 0.1, largeurM: largeur.valueAsNumber, hauteurM: hauteur.valueAsNumber, couleur: maison.pierre, teinte };
       } else {
-        ajout = { type: 'portail', cote, x, largeur: largeur.valueAsNumber, hauteur: hauteur.valueAsNumber, treuil: entree('treuil').checked, teinte, modele: modelePortail.value as Extract<Ajout, { type: 'portail' }>['modele'] };
+        ajout = { type: 'portail', cote, x, largeurM: largeur.valueAsNumber, hauteurM: hauteur.valueAsNumber, treuil: entree('treuil').checked, teinte, modele: modelePortail.value as Extract<Ajout, { type: 'portail' }>['modele'] };
       }
     }
     const { bas, haut, demi, decalage = 0 } = encombrementDHabillage(ajout, maison);
@@ -1022,7 +1022,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
       formes.push(`<polygon points="${chemin(contour.map(ecran))}" class="ae-choisi"/>`);
       if (entree('toits').checked && prise?.type !== 'sommet' && !pans.length) for (const [a, b] of toit(e)) ligne(a, b, 'ae-toit');
       if (mode === 'tourelle' && entree('toits').checked) tourelles(e).forEach((t, i) => {
-        const centreTour = ecran(t), rayon = t.rayonM * taille() / repere.metresPerTile;
+        const centreTour = ecran(t), rayon = t.radiusM * taille() / repere.metresPerTile;
         if (i === Number(tours.value)) formes.push(`<path class="ae-tour-active" d="${planTourelle(centreTour, rayon, coiffeChoisie())}"/>`);
         formes.push(`<text x="${centreTour.x}" y="${centreTour.y + 4}">${i + 1}</text>`);
       });
@@ -1222,7 +1222,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     if (lien) oppose.value = lien.pilier;
     oppose.disabled = !candidats.length;
     if (!candidats.length) oppose.add(new Option('Aucun autre pilier disponible', ''));
-    hauteurCour.value = lien ? String(lien.hauteur) : hauteurCour.defaultValue;
+    hauteurCour.value = lien ? String(lien.hauteurM) : hauteurCour.defaultValue;
     teinteCour.value = lien?.teinte ?? teinteCour.defaultValue;
     grilleCour.value = lien?.grille ?? '';
     entree('ouvert-cour').checked = !!lien?.ouverteAuDepart;
@@ -1332,7 +1332,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     diagonaleArmee = false;
     if (suite === 'tourelle') {
       tours.innerHTML = '<option value="-1">Nouvelle tourelle</option>' + tourelles(selection()).map((t, i) =>
-        `<option value="${i}">${i + 1} · ${COIFFES[t.coiffe ?? 'poivriere'].nom} · rayon ${t.rayonM.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} m</option>`).join('');
+        `<option value="${i}">${i + 1} · ${COIFFES[t.coiffe ?? 'poivriere'].nom} · rayon ${t.radiusM.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} m</option>`).join('');
       chargerHauteurs();
     }
     reprises.length = 0;
@@ -1671,7 +1671,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     const i = Number(tours.value);
     for (const champ of [entree('fut'), entree('fleche'), entree('lacet-de-la-figure')]) if (!champ.reportValidity()) return;
     remplacer(modifierTourelle(e, repere, i < 0 ? tourelles(e).length : i, {
-      ...xy(centreTour), rayonM, coiffe: coiffeChoisie(), futM: entree('fut').valueAsNumber, flecheM: entree('fleche').valueAsNumber,
+      ...xy(centreTour), radiusM: rayonM, coiffe: coiffeChoisie(), futM: entree('fut').valueAsNumber, flecheM: entree('fleche').valueAsNumber,
       ...(COIFFES[coiffeChoisie()].sansTeinte && {
         ...(!heritageCoiffe.checked && { couleurDeCoiffe: teinteCoiffe.value }),
         ...(figureDuSommet.value && { couronnement: figureDuSommet.value as Figure, lacetDeLaFigure: entree('lacet-de-la-figure').valueAsNumber }),
@@ -2061,7 +2061,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     if (!distance(de, vers)) throw new Error('Écartez les piliers pour poser le portail.');
     const rueM = pavesRue.valueAsNumber, courM = pavesCour.valueAsNumber, grille = grilleCour.value as NonNullable<typeof pilier.portailVers>['grille'] | '', enseigne = pilier.portailVers?.enseigne;
     const portailVers = {
-      pilier: autre.id, hauteur: hauteurCour.valueAsNumber, teinte: teinteCour.value,
+      pilier: autre.id, hauteurM: hauteurCour.valueAsNumber, teinte: teinteCour.value,
       ...(enseigne && { enseigne }), ...(grille && { grille }), ouverteAuDepart: entree('ouvert-cour').checked,
       ...(rueM || courM ? { parvis: { rueM, courM } } : {}),
     };
@@ -2115,7 +2115,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
   };
   clic('hauteur-tour', () => {
     const t = tourelles(selection())[Number(tours.value)];
-    if (t) enregistrerTour(t, t.rayonM);
+    if (t) enregistrerTour(t, t.radiusM);
   });
   clic('retirer-tour', () => remplacer(modifierTourelle(selection()!, repere, Number(tours.value))));
   clic('appliquer-vis', () => enregistrerVis());

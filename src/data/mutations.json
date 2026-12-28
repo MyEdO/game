@@ -518,7 +518,7 @@
     "passive": [
       {
         "op": "ap",
-        "loc": "tete",
+        "localisation": "tete",
         "amount": 1
       },
       {
@@ -850,7 +850,7 @@
         "psychType": {
           "id": "animosite"
         },
-        "cible": {
+        "target": {
           "id": "autres-races"
         }
       }
@@ -1470,7 +1470,7 @@
       },
       {
         "op": "ap",
-        "loc": "tete",
+        "localisation": "tete",
         "amount": 1
       }
     ],
@@ -1711,7 +1711,7 @@
         "trait": {
           "id": "haine"
         },
-        "cible": {
+        "target": {
           "pick": 1,
           "table": {
             "id": "obsessions"
@@ -1743,7 +1743,7 @@
                 "trait": {
                   "id": "haine"
                 },
-                "cible": {
+                "target": {
                   "pick": 1,
                   "table": {
                     "id": "obsessions"
@@ -2063,7 +2063,7 @@
         "trait": {
           "id": "effraye"
         },
-        "cible": {
+        "target": {
           "pick": 1,
           "table": {
             "id": "obsessions"
@@ -3349,7 +3349,7 @@
     "passive": [
       {
         "op": "ap",
-        "loc": "tete",
+        "localisation": "tete",
         "amount": 1
       },
       {
@@ -3387,7 +3387,7 @@
     "passive": [
       {
         "op": "ap",
-        "loc": "tete",
+        "localisation": "tete",
         "amount": 1
       },
       {
@@ -3425,7 +3425,7 @@
     "passive": [
       {
         "op": "ap",
-        "loc": "tete",
+        "localisation": "tete",
         "amount": 1
       },
       {
@@ -3606,7 +3606,7 @@
     "passive": [
       {
         "op": "ap",
-        "loc": "tete",
+        "localisation": "tete",
         "amount": 1
       },
       {
@@ -3651,7 +3651,7 @@
     "passive": [
       {
         "op": "ap",
-        "loc": "tete",
+        "localisation": "tete",
         "amount": 1
       },
       {

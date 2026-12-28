@@ -31,6 +31,7 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { effectiveMovement } from '../engine/encumbrance';
 import { cliquerSurLeCombattant } from './combatOrParty';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 /** Combat témoin : un héros au tour ENTIER, les ennemis parqués au loin (grille libre autour de lui). */
 function setup() {
@@ -177,7 +178,7 @@ describe('(c) NON-RÉGRESSION : les gestes par défaut du grid ne changent pas',
     const { H, E } = setup();
     E.pos = { x: H.pos!.x + 1, y: H.pos!.y };
     cliquerSurLeCombattant(get, E.id, { confirm: true });
-    expect(get().pendingAttack).toMatchObject({ attackerId: H.id, targetId: E.id });
+    expect(attaqueEnCours(get())).toMatchObject({ attackerId: H.id, targetId: E.id });
   });
 
   it('AVEC intention, le MÊME clic commet le geste et dissout l’intention', () => {

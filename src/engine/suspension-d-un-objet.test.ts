@@ -8,7 +8,9 @@ import { effectiveArmourAt, effectiveChar } from './characteristics';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { echoirLesEffets, echuAHorloge, testStatePenalty } from './conditions';
 import { idsDeTest } from './idsDeTest.testkit';
-import { applyOps, charDRBonusOf, type GameOp } from './ops';
+import { applyOps } from './ops';
+import { charDRBonusOf } from './ops/passifs';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { effetsAgissants } from './suspension';
 import { sommeDesModificateursDR, type Combatant } from './types';
 

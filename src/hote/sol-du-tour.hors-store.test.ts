@@ -16,6 +16,8 @@ import { scenario } from '../scenes/test-scenarios/rue-du-48';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
 import { solDuTourEnVue, terrainEnVue } from './projection';
+import { incantationEnCours } from '../noyau/etapeDIncantation';
+import { idDeLIncantation } from '../noyau/incantation.testkit';
 
 const { partie } = ouvrirLaPartie([scenario], contenu, nouvelEntete([scenario], scenario.id, { graine: 1, cadence: 'manuel' }), () => {});
 const depart = partie.etat();
@@ -115,15 +117,15 @@ describe('la zone d’un sort en pose', () => {
     naitreDOffice(() => jeu.etat());
     jouer('fenetreValider', 'debutDuRound');
     jouer('incanterLeSort', jeu.etat().battle!.combatants[0].id, 'explosion');
-    jouer('jetLancer', 'incantation');
-    jouer('jetImposerLeResultat', 'incantation', 2);
-    jouer('jetValider', 'incantation');
+    jouer('jetLancer', 'cascade', idDeLIncantation(jeu.etat()));
+    jouer('jetImposerLeResultat', 'cascade', 2, idDeLIncantation(jeu.etat()));
+    jouer('jetValider', 'cascade');
     const sol = solDuTourEnVue(jeu.etat())!, visee = sol.viser({ x: 33, y: 41 }, REZ)!;
     expect([...sol.portees(REZ)]).toEqual([]);
     expect(visee).toMatchObject({ genre: 'zone', valide: true });
     expect(visee.genre === 'zone' && dansLeContour({ x: 33.7, y: 41 }, visee.contours[0])).toBe(true);
     jouer(visee.jeu!.type, ...visee.jeu!.args);
-    expect(jeu.etat().pendingCast?.zone?.placing ?? false).toBe(false);
+    expect(incantationEnCours(jeu.etat())?.zone?.placing ?? false).toBe(false);
     expect(solDuTourEnVue(jeu.etat())?.viser({ x: 33, y: 41 }, REZ)?.genre).not.toBe('zone');
   });
 });

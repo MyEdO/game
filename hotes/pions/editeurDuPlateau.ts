@@ -1,7 +1,7 @@
 /** L'éditeur 2D sur le gabarit d'édition. MyEdO/game#6789 */
-import {
-  calqueAffiche, jouerDansLEdition, reperesDuPlan, zonesDeLEditeur,
-} from '../../src/hote/editeur';
+import { calqueAffiche } from '../../src/hote/editeur/calques';
+import { jouerDansLEdition } from '../../src/hote/editeur/gestes';
+import { reperesDuPlan, zonesDeLEditeur } from '../../src/hote/editeur/vues';
 import { ligne } from '../../src/hote/elements';
 import { ErreurDeGeste } from '../../src/hote/partie';
 import { ajusterLaScene } from '../kit/ecran';

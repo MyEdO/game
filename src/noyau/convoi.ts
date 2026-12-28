@@ -7,7 +7,8 @@ import { hasSkillAdvance } from '../engine/skills';
 import { activitiesFor, type ActivityDef } from '../engine/activities';
 import { catalogueDu } from '../engine/catalogueDu';
 import { encDeLObjet } from '../engine/qualities/dispatch';
-import { maxEncumbrance, totalEncumbrance, valeurDeLObjet } from '../engine/items';
+import { maxEncumbrance, totalEncumbrance } from '../engine/items/charge';
+import { valeurDeLObjet } from '../engine/items/inventaire';
 import { cargoTotalEnc, valeurDeLaCargaison, type CargoLot } from '../engine/cargo';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -37,7 +38,7 @@ export function livraisonDe(quand: ConditionCondCtx | undefined): Livraison | un
 
 /** Les livraisons en cours de la compagnie `id`. PUR. */
 export const livraisonsDe = (s: Jeu, id: IdDeCompagnie): Livraison[] =>
-  objectifsEnCours(s, porteurDeLaCompagnie(s, id)).flatMap(({ objectif }) => livraisonDe(objectif.quand) ?? []);
+  objectifsEnCours(s, porteurDeLaCompagnie(s, id)).flatMap(({ objectif }) => livraisonDe(objectif.when) ?? []);
 
 /** Les objets de `h` que demandent les `livraisons`. */
 export const ballotsDe = (h: Combatant, livraisons: readonly Livraison[]): ItemInstance[] =>

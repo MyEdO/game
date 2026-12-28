@@ -7,7 +7,9 @@ import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, avanceJusquAuGenre, draineEtapes, type ChoisitCle, type PoseDe } from './cascade.testkit';
-import { advanceTurn, applyCast, castCommitZone } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
+import { applyCast } from './combat/resolutionDuSort';
+import { castCommitZone } from './combat/lancement';
 import { castZoneSpell, sortsDissipables } from './combat/incantation';
 import { netDuTest } from './contre-sort.testkit';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
@@ -18,6 +20,8 @@ import type { BattleZone } from './monde/zones';
 import { t } from '../i18n';
 import { lireSave, snapshotSave } from './persistance/save';
 import { PASSE } from './laissezPasser.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const COMETE = 'comete-de-cassandora';
 poserLeDataset('spells', (livre) => livre.map((s) => (s.id === COMETE ? { ...s, cn: 2 } : s)));
@@ -50,10 +54,10 @@ const etats = (banc: Banc, id: string): string[] => lu(banc, id).conditions.map(
 function lancer(banc: Banc): void {
   const { getState: jeu } = banc;
   castZoneSpell(jeu, banc.setState, lu(banc, 'lanceur'), COMETE, null);
-  jeu().jetLancer('incantation');
-  jeu().jetImposerLeResultat('incantation', 13);
-  expect(jeu().pendingCast?.result).toMatchObject({ cast: true });
-  jeu().jetValider('incantation');
+  jeterLIncantation(jeu());
+  jeu().jetImposerLeResultat('cascade', 13, idDeLIncantation(jeu()));
+  expect(incantationEnCours(jeu())?.result).toMatchObject({ cast: true });
+  jeu().jetValider('cascade');
   castCommitZone(jeu, banc.setState, { x: 12, y: 10 });
   draineEtapes(jeu, 20);
 }

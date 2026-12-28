@@ -345,7 +345,7 @@
      "label": "Cambuse du port (rations/eau)",
      "facing": "N",
      "merchant": {
-      "archetype": {
+      "merchantArchetype": {
        "id": "taverniere"
       }
      },
@@ -368,7 +368,7 @@
      "label": "Arsenal du port (munitions/pièces)",
      "facing": "N",
      "merchant": {
-      "archetype": {
+      "merchantArchetype": {
        "id": "armurier"
       }
      },
@@ -391,7 +391,7 @@
      "label": "Chandelier du quai (eau, rations de mer, pièces, boulets)",
      "facing": "S",
      "merchant": {
-      "archetype": {
+      "merchantArchetype": {
        "id": "avitailleur"
       }
      },
@@ -465,7 +465,7 @@
       {
        "id": "k1",
        "desc": "« Capitaine. Le Grimm est vôtre pour cette traversée — porter à Erengrad une cargaison d'armes, en rapporter de la laine kislevite avant les glaces. Voici votre lettre de mission, et une avance de 40 couronnes. Dame Kramer voyage avec vous : sa cargaison, sa cabine, son contrat. Les trois pièces du Grimm sont servies, soutes garnies de poudre et de boulets pour la traversée ; mais le fond de cale est avitaillé au minimum — le chandelier du quai vous vendra l'eau et les vivres du voyage. »",
-       "choices": [
+       "choix": [
         {
          "id": "accepter-commission",
          "label": "Accepter la commission (40 CO, le Grimm à quai)",
@@ -507,27 +507,27 @@
              "waterLitres": 516,
              "crew": [
               {
-               "roleId": "navigateur",
+               "role": "navigateur",
                "count": 1
               },
               {
-               "roleId": "chirurgien",
+               "role": "chirurgien",
                "count": 1
               },
               {
-               "roleId": "cuisinier",
+               "role": "cuisinier",
                "count": 1
               },
               {
-               "roleId": "chansonnier",
+               "role": "chansonnier",
                "count": 1
               },
               {
-               "roleId": "vigie",
+               "role": "vigie",
                "count": 1
               },
               {
-               "roleId": "mousse",
+               "role": "mousse",
                "count": 25
               }
              ]
@@ -593,7 +593,7 @@
       {
        "id": "k-careene",
        "desc": "« L’avance de 40 couronnes est tout ce que la Seconde Flotte peut avancer, capitaine. Le reste sort de votre poche — ou vous partez sale, et vous traînerez la salissure dans chaque manœuvre. »",
-       "choices": [
+       "choix": [
         {
          "id": "revenir-commission",
          "label": "Revenir à la commission",
@@ -614,7 +614,7 @@
       {
        "id": "a1",
        "desc": "« Un navire qui appareille sans la bénédiction de Manann navigue nu, capitaine. Un petit sacrifice, et je bénis la coque. »",
-       "choices": [
+       "choix": [
         {
          "id": "demander-benediction-navire",
          "label": "Demander la bénédiction du navire",
@@ -817,7 +817,7 @@
       {
        "id": "a-benediction",
        "desc": "Frère Aldo asperge la proue d’eau de mer et prie Manann à voix basse. L’équipage se signe. « La coque est bénie, capitaine. Manann veille. »",
-       "choices": [
+       "choix": [
         {
          "id": "remercier",
          "label": "Le remercier",
@@ -830,7 +830,7 @@
       {
        "id": "a-petit",
        "desc": "Une pièce tombe dans l’écume. Aldo hoche la tête, satisfait. « Manann prend note, capitaine. »",
-       "choices": [
+       "choix": [
         {
          "id": "revenir",
          "label": "Revenir",
@@ -843,7 +843,7 @@
       {
        "id": "a-moyen",
        "desc": "La gemme disparaît sous les vagues. « Un sacrifice qui compte, capitaine. Manann s’en souviendra. »",
-       "choices": [
+       "choix": [
         {
          "id": "revenir",
          "label": "Revenir",
@@ -856,7 +856,7 @@
       {
        "id": "a-grand",
        "desc": "La vache est jetée par-dessus bord avec la moitié des provisions. L’équipage retient son souffle — puis Aldo sourit. « Manann ne vous oubliera pas. »",
-       "choices": [
+       "choix": [
         {
          "id": "revenir",
          "label": "Revenir",
@@ -869,7 +869,7 @@
       {
        "id": "a-origine",
        "desc": "« J’ai prêché sur tous les quais de la Mer des Griffes, capitaine. Je connais le Requin — Stromfels, le dieu des naufrageurs — mieux que je ne le voudrais. On ne le paie pas : on le nourrit. »",
-       "choices": [
+       "choix": [
         {
          "id": "revenir",
          "label": "Revenir",
@@ -890,7 +890,7 @@
       {
        "id": "kr1",
        "desc": "« Ma cargaison est dans la cale, capitaine, et j'entends qu'elle y reste jusqu'à Erengrad. »",
-       "choices": [
+       "choix": [
         {
          "id": "enquerir-fret",
          "label": "S’enquérir du fret",
@@ -976,7 +976,7 @@
       {
        "id": "kr-fret",
        "desc": "« Des étoffes, des piécettes d’ambre. Rien qui vous regarde, capitaine. »",
-       "choices": [
+       "choix": [
         {
          "id": "revenir",
          "label": "Revenir",
@@ -997,7 +997,7 @@
       {
        "id": "g1",
        "desc": "« Une chanson pour la route, capitaine ? »",
-       "choices": [
+       "choix": [
         {
          "id": "ecouter-chanson",
          "label": "Écouter sa chanson",
@@ -1052,7 +1052,7 @@
       {
        "id": "g-chant",
        "desc": "Griet entonne « Jacques Bret a rencontré notre acier ». Le refrain court de bouche en bouche ; les gabiers tapent du pied sur le pont et reprennent en chœur.",
-       "choices": [
+       "choix": [
         {
          "id": "applaudir",
          "label": "Applaudir",
@@ -1065,7 +1065,7 @@
       {
        "id": "g-chant-encore",
        "desc": "« Toujours la même rengaine ? » Elle rit et enchaîne une complainte plus douce, pour ceux qui restent à quai.",
-       "choices": [
+       "choix": [
         {
          "id": "saluer",
          "label": "La saluer",
@@ -1529,7 +1529,7 @@
        },
        "side": "tribord",
        "crewIds": [],
-       "ammo": {
+       "munitions": {
         "boulet-et-poudre": 12,
         "mitraille-et-poudre": 4
        },
@@ -1543,7 +1543,7 @@
        },
        "side": "babord",
        "crewIds": [],
-       "ammo": {
+       "munitions": {
         "boulet-et-poudre": 12,
         "mitraille-et-poudre": 4
        },
@@ -1557,7 +1557,7 @@
        },
        "side": "proue",
        "crewIds": [],
-       "ammo": {
+       "munitions": {
         "balles-et-poudre-pierrier": 16
        },
        "selectedAmmo": {
@@ -1671,7 +1671,7 @@
        },
        "side": "tribord",
        "crewIds": [],
-       "ammo": {
+       "munitions": {
         "boulet-et-poudre": 12
        },
        "selectedAmmo": {
@@ -1684,7 +1684,7 @@
        },
        "side": "babord",
        "crewIds": [],
-       "ammo": {
+       "munitions": {
         "boulet-et-poudre": 12
        },
        "selectedAmmo": {
@@ -1697,7 +1697,7 @@
        },
        "side": "proue",
        "crewIds": [],
-       "ammo": {
+       "munitions": {
         "boulet-et-poudre": 8
        },
        "selectedAmmo": {
@@ -2252,7 +2252,7 @@
       {
        "id": "r1",
        "desc": "« Vous naviguez vers Salzenmund ? Faites gaffe à Olg Blóðsalt — un skaeling qui « boit la saumure » et écume la route avec son langskip. La guilde marchande a mis une prime sur sa tête. »",
-       "choices": [
+       "choix": [
         {
          "id": "merci-pour-avertissement",
          "label": "Merci pour l’avertissement",
@@ -2288,7 +2288,7 @@
       {
        "id": "nc1",
        "desc": "Au matin de l'appareillage, le chat du bord est malade et un albatros mort est cloué au beaupré. Kramer était « à terre toute la nuit ».",
-       "choices": [
+       "choix": [
         {
          "id": "interroger-sur-nuit",
          "label": "L’interroger sur sa nuit",
@@ -2382,7 +2382,7 @@
       {
        "id": "rp1",
        "desc": "« Calfeutrons la coque avant de reprendre la mer, capitaine — la traversée l'a mise à mal. »",
-       "choices": [
+       "choix": [
         {
          "id": "superviser-reparation",
          "label": "Superviser la réparation",
@@ -2882,7 +2882,7 @@
        },
        "side": "tribord",
        "crewIds": [],
-       "ammo": {
+       "munitions": {
         "boulet-et-poudre": 12,
         "mitraille-et-poudre": 4
        },
@@ -2896,7 +2896,7 @@
        },
        "side": "babord",
        "crewIds": [],
-       "ammo": {
+       "munitions": {
         "boulet-et-poudre": 12,
         "mitraille-et-poudre": 4
        },
@@ -2910,7 +2910,7 @@
        },
        "side": "poupe",
        "crewIds": [],
-       "ammo": {
+       "munitions": {
         "balles-et-poudre-pierrier": 16
        },
        "selectedAmmo": {
@@ -3024,7 +3024,7 @@
        },
        "side": "tribord",
        "crewIds": [],
-       "ammo": {
+       "munitions": {
         "boulet-et-poudre": 10
        },
        "selectedAmmo": {
@@ -3037,7 +3037,7 @@
        },
        "side": "babord",
        "crewIds": [],
-       "ammo": {
+       "munitions": {
         "boulet-et-poudre": 10
        },
        "selectedAmmo": {
@@ -3050,7 +3050,7 @@
        },
        "side": "proue",
        "crewIds": [],
-       "ammo": {
+       "munitions": {
         "boulet-et-poudre": 8
        },
        "selectedAmmo": {
@@ -3521,7 +3521,7 @@
       {
        "id": "e1",
        "desc": "« La Seconde Flotte manque de coques, capitaine. La prise du Serpent-de-Sel est à vendre ? »",
-       "choices": [
+       "choix": [
         {
          "id": "toucher-solde-mission",
          "label": "Toucher la solde de la mission (parts + prime)",

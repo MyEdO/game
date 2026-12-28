@@ -17,7 +17,7 @@ import { attaqueImposee, conditionGating, isActionLocked, isOutOfAction, refusVe
 import { isInanimate } from '../engine/structures';
 import { isFrenzied } from '../engine/psychology';
 import { campOf } from '../engine/relations';
-import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs';
+import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs/enums';
 import { sourcesEnVue } from './monde/porteurs';
 import { distanceDeCombat, type VoileDeVue } from './monde/lineOfSight';
 import { effetsAgissants } from '../engine/suspension';
@@ -116,7 +116,7 @@ export function refusDuMouvementImpose(battle: Pick<BattleState, 'combatants'>, 
 
 /** Les sources DONNÉE d'une attaque d'Arme gratuite « DISPONIBLE » (`grantFreeAttack when:'available'`) sur SON tour,
  *  plafonnées à 1 /Round chacune : les États PSY, seuls passifs que la grammaire ouvre à l'attaque gratuite
- *  (`defs/psychology.ts`). L'état Frénésie porte LUI-MÊME son `grantFreeAttack` (LDB 21 l.33) → HÉROS comme ENNEMI, MÊME
+ *  (`defs/sante/psychology.ts`). L'état Frénésie porte LUI-MÊME son `grantFreeAttack` (LDB 21 l.33) → HÉROS comme ENNEMI, MÊME
  *  donnée ; le frappeur la joue par l'offre `arme`. */
 export function sourcesDesGratuitesDArme(c: Combatant, cat: Catalogue): EffectSource[] {
   const out: EffectSource[] = [];

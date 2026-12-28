@@ -43,7 +43,7 @@ describe('dialogue-multi — la reprise par `when` dans le dialogue de Gustav', 
   beforeEach(() => {
     banc.setState({
       screen: 'campaign', mode: 'exploration', battle: null, scene: scenarioConstruit.scene, flags: {},
-      party: scenario.construire(idsDeTest, CAT).party, dialogueHistory: [], merchant: null, document: null, pendingTest: null,
+      party: scenario.construire(idsDeTest, CAT).party, dialogueHistory: [], merchant: null, document: null, pendingCascade: null,
     });
     parlerAGustav();
   });

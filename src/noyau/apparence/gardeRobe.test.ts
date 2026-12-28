@@ -10,7 +10,7 @@ import {
   piecesDEnsemble,
 } from './gardeRobe';
 import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { CorpsId, EmplacementId, HabilleDEnsemble, PieceId, TenueId } from '../../data/schemas/defs/garde-robe';
+import type { CorpsId, EmplacementId, HabilleDEnsemble, PieceId, TenueId } from '../../data/schemas/defs/apparence/garde-robe';
 
 const PIECE = 'garde-robe-temoin-piece' as PieceId;
 const AUTRE_PIECE = 'garde-robe-temoin-autre-piece' as PieceId;

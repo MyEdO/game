@@ -10,10 +10,13 @@ import { toucheAuJetPose } from '../engine/combat';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import { spellOps } from '../engine/flowCore';
-import { applyOps, type GameOp, type OpsCtx } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { exposureFailureRank } from '../engine/exposure';
 import { nomDe } from '../engine/nom';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -22,13 +25,16 @@ import { texteRedige } from '../hote/journal.testkit';
 import { t } from '../i18n';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, type PoseDe } from './cascade.testkit';
-import { applyAttackResult, applyCast } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { applyCast } from './combat/resolutionDuSort';
 import { resolveManeuver } from './combatManeuvers';
 import { PASSE } from './laissezPasser.testkit';
 import { emptyScene } from './monde/scene';
 import { priseDeLaTraversee, prisesDuRound, type BattleZone } from './monde/zones';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
-import { applyEffects, applyLeafOps, MAIN_RENDUE } from './combatEffects';
+import { applyEffects } from './effets/effets';
+import { applyLeafOps } from './effets/ops';
+import { MAIN_RENDUE } from './effets/marche';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { runCombatHooks } from './combatHooks';
 import { jouerLaPriseDeZone } from './combat/triggeredTest';
@@ -149,12 +155,22 @@ describe('l’objet qui absorbe (ADE II 04 l.481)', () => {
     expect([perdues(b, 'v'), sonne(b, 'v')]).toEqual([0, false]);
   });
 
-  it.each([['un héros', 'heros', 'ennemi'], ['un ennemi, sans fenêtre', 'ennemi', 'heros']] as const)('%s : le dé retranché, l’État subi, l’objet servi une fois', (_nom, kind, adverse) => {
-    const b = monter([cracheur('electrique', { kind: adverse }), opale(corps('v', 8, { id: 'v', kind }))]);
+  it('un héros : le dé retranché, l’État subi, l’objet servi une fois', () => {
+    const b = monter([cracheur('electrique'), opale(corps('v', 8))]);
     expect(souffler(b).filter((k) => k === 'absorption')).toHaveLength(1);
     expect([perdues(b, 'v'), sonne(b, 'v'), servie(b, 'v')]).toEqual([INDICE - BE - 4, true, true]);
     expect(souffler(b)).not.toContain('absorption');
     expect(perdues(b, 'v')).toBe(2 * (INDICE - BE) - 4);
+  });
+
+  it('un ennemi : le même dé, tiré sans fenêtre, une seule fois', () => {
+    const b = monter([cracheur('electrique', { kind: 'heros' }), opale(corps('v', 8, { id: 'v', kind: 'ennemi' }))]);
+    expect(souffler(b)).not.toContain('absorption');
+    const absorbees = INDICE - BE - perdues(b, 'v');
+    expect(absorbees).toBeGreaterThanOrEqual(1);
+    expect([sonne(b, 'v'), servie(b, 'v')]).toEqual([true, true]);
+    souffler(b);
+    expect(perdues(b, 'v')).toBe(2 * (INDICE - BE) - absorbees);
   });
 
   it('s’ajoute à l’amorti', () => {
@@ -284,7 +300,7 @@ describe('un coup qui ignore le Bonus d’Endurance (ACE 05 l.708 ; LDB 46 l.101
     ['Résistance de la cible', undefined, resistant, nu, DEGATS - 2],
     ['Résistance du prêtre', undefined, nu, resistant, DEGATS],
   ] as const)('Martyr, %s : les Dégâts de la cible, réduits par le prêtre selon le Projectile (LDB 43 l.107 ; LDB 48 l.106, l.399)', (_, domaine, surLaCible, surLePretre, degats) => {
-    const sort = { ...trait(false), domainId: domaine && { id: domaine } } as SpellData;
+    const sort = { ...trait(false), domain: domaine && { id: domaine } } as SpellData;
     const b = monter([corps('l', 7, { id: 'l', kind: 'ennemi', characteristics: { 'force-mentale': 30 } }), garde(surLaCible(corps('v', 8))), surLePretre(pretre())]);
     applyCast(b.getState, b.setState, PASSE, relu(b, 'l'), [relu(b, 'v')], sort, evaluateMissile(relu(b, 'l'), relu(b, 'v'), sort, INCANTATION, undefined, 0, CAT), true, undefined, undefined);
     drainer(b);
@@ -398,7 +414,7 @@ describe('le Martyr, pour tout Dégât (LDB 43 l.107 ; CRB 067 l.288)', () => {
     ['5e', 'la Faim', CAT_5E, 'inflictHunger', recu(10, 2)], ['5e', 'la Soif', CAT_5E, 'inflictThirst', recu(10, 2)],
   ] as const)('%s, %s que l’aventure impose (LDB 18 l.340, l.342 ; CRB 037 l.65-67)', (_coeur, _nom, cat, type, attendu) => {
     const b = monter([garde(corps('v', 8), cat), pretre()], cat);
-    applyEffects(b.getState, b.setState, [{ type, target: 'heros', heroId: 'v', days: 2 }]);
+    applyEffects(b.getState, b.setState, [{ type, target: 'heros', heroId: 'v', jours: 2 }]);
     drainer(b);
     expect([perdues(b, 'pretre'), perdues(b, 'v')]).toEqual([attendu, 0]);
   });
@@ -413,7 +429,7 @@ describe('le Martyr, pour tout Dégât (LDB 43 l.107 ; CRB 067 l.288)', () => {
   it('5e, la Soif d’une cible déjà à 0 Blessure : la perte du prêtre ne compte pas ses jours (CRB 037 l.65)', () => {
     const v = garde(corps('v', 8, { id: 'v', wounds: { ...blessuresDeBase(PB), current: 0 } }), CAT_5E);
     const b = monter([v, pretre()], CAT_5E);
-    applyEffects(b.getState, b.setState, [{ type: 'inflictThirst', target: 'heros', heroId: 'v', days: 2 }]);
+    applyEffects(b.getState, b.setState, [{ type: 'inflictThirst', target: 'heros', heroId: 'v', jours: 2 }]);
     drainer(b);
     expect([perdues(b, 'pretre'), relu(b, 'v').thirst?.joursAvantMort]).toEqual([recu(10, 2), undefined]);
   });
@@ -488,6 +504,6 @@ describe('le Martyr, pour tout Dégât (LDB 43 l.107 ; CRB 067 l.288)', () => {
   });
 
   it('`degats` ne se dit que d’une op qui ignore le Bonus d’Endurance', () => {
-    expect([true, false].map((ignoreTB) => gameOpSchema.safeParse(degats({ ignoreTB, degats: true })).success)).toEqual([true, false]);
+    expect([true, false].map((ignoreTB) => gameOpSchema.safeParse(degats({ ignoreTB, enDegats: true })).success)).toEqual([true, false]);
   });
 });

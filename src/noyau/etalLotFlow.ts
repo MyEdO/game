@@ -5,8 +5,8 @@
  *
  * La surface tranche : un lot dont un dé au moins est public s'ouvre à la pose quand un siège tient le monde
  * (`surfaceDuMonde`), un lot tout au MJ quand ses dés se montrent (`desDuMJMontres`) ; sinon il s'applique sans fenêtre.
- * La validation rejoue le générateur sur les dés du lot : un dé posé qui en appelle de neufs les fait tomber dans la
- * fenêtre, qui reste ouverte. Le lot appliqué dit ses dés au journal.
+ * La fenêtre est une étape de la cascade, au monde, qui porte ses dés (`CascadeStep.lot`). Sa validation rejoue le générateur
+ * sur eux : un dé posé qui en appelle de neufs les fait tomber dans une étape à la suite. Le lot appliqué dit ses dés au journal.
  */
 import type { IdDeCompagnie } from './designations';
 import type { Get, Set } from './flowTypes';
@@ -16,7 +16,8 @@ import type { AchatAuPort, PortState } from './portFlow';
 import type { AchatALaHalle, LandMarketState, VenteALaHalle } from './landMarketFlow';
 import type { ReassortATirer } from './merchantFlow';
 import type { IdentiteDeLaPrise } from './lieuFlow';
-import type { ContrepartieDeMarchandage, EtalLotRow, OpposantDeMarchandage } from './pendings';
+import type { ContrepartieDeMarchandage, OpposantDeMarchandage } from './pendings/test';
+import type { DeTombe, LotDeDes } from './pendings/lotDeDes';
 import type { IdDeCargaison } from './designations';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { PlayerText } from '../i18n/playerText';
@@ -27,9 +28,9 @@ import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { battleRng } from './battleRng';
 import { piloteIAAgit, tirageVisible } from './netOwnership';
-import { surfaceDuMonde } from './rollSeam';
-import type { CloturesDuJet } from './rollFlowSpecs';
-import { tablesPosees } from './tablesPosees';
+import { displayStep, idDansLaSequence, surfaceDuMonde } from './rollSeam';
+import { tablesPosees, type PartDeTable } from './tablesPosees';
+import { purposeDeLaCascadeEnCours, pushStep, startCascade, type CascadeApplier } from './cascade';
 
 /** L'état qu'un générateur lit. */
 export type EtatDeLEtal = Jeu & CatalogueDeLaPartie;
@@ -89,8 +90,8 @@ export function tirerALaGraine(graine: string): TirerAuLot {
 
 /** Joue le générateur de `lot` sur les dés `tombes`, ceux qui manquent lancés à `rng` : ce qu'il rend, tous ses dés dans
  *  l'ordre où il les demande, et le nombre de ceux qui viennent de tomber. */
-function jouerLeLot<K extends CibleDEtal>(s: EtatDeLEtal, lot: LotDe<K>, tombes: readonly EtalLotRow[], rng: RNG): { rendu: RenduDuLot | null; des: EtalLotRow[]; neufs: number } {
-  const des: EtalLotRow[] = [];
+function jouerLeLot<K extends CibleDEtal>(s: EtatDeLEtal, lot: LotDe<K>, tombes: readonly DeTombe[], rng: RNG): { rendu: RenduDuLot | null; des: DeTombe[]; neufs: number } {
+  const des: DeTombe[] = [];
   let neufs = 0;
   const rendu = entreeDuLot(lot.cible).gen(s, lot, ({ id, label, spec, auMJ }) => {
     if (des.some((d) => d.id === id)) throw new Error(`[lot de dés] le lot « ${lot.cible} » demande deux fois le dé « ${id} »`);
@@ -108,24 +109,27 @@ function jouerLeLot<K extends CibleDEtal>(s: EtatDeLEtal, lot: LotDe<K>, tombes:
 export const desDuMJMontres = (s: Pick<Jeu, 'net'>): boolean => tirageVisible(s) || (desFixes() && !piloteIAAgit());
 
 /** Les dés du lot dits au journal, ceux du MJ à lui seul, sauf quand la fenêtre les a montrés à une table sans MJ (`ouverts`). */
-const entreesDuLot = (label: PlayerText, des: readonly EtalLotRow[], ouverts: boolean): EntreeDuJournal[] =>
+const entreesDuLot = (label: PlayerText, des: readonly DeTombe[], ouverts: boolean): EntreeDuJournal[] =>
   [des.filter((d) => ouverts || !d.auMJ), des.filter((d) => !ouverts && d.auMJ)].flatMap((part, k): EntreeDuJournal[] => (part.length ? [{
     sorte: 'lotDeDes', libelle: label,
     des: part.map((d) => ({ libelle: d.label, roll: d.value, total: totalDuDe(d.spec, d.value) })),
     ...(k ? { auMJ: true } : {}),
   }] : []));
 
-function appliquerLeLot(get: Get, set: Set, label: PlayerText, des: readonly EtalLotRow[], rendu: RenduDuLot | null): void {
+function appliquerLeLot(get: Get, set: Set, label: PlayerText, des: readonly DeTombe[], rendu: RenduDuLot | null): void {
   const dites = entreesDuLot(label, des, get().net.gmSeat == null && desDuMJMontres(get()));
   if (dites.length) get().ecrireAuJournal(dites);
   rendu?.poser(get, set);
 }
 
+const LOT_DE_DES = 'lotDeDes' as const;
+const etapeDuLot = (id: string, label: PlayerText, lot: LotDeDes) => displayStep({ id, kind: LOT_DE_DES, label, worldOwner: true, lot });
+
 /** Ouvre le lot `lot`, titré `label` : ses dés tombent, puis la fenêtre les offre à la pose, ou ils s'appliquent. */
 export function ouvrirLeLot(get: Get, set: Set, lot: LotDuMarche, label: PlayerText): void {
   const { rendu, des } = jouerLeLot(get(), lot, [], rngDuLot(lot));
   const montre = des.some((d) => !d.auMJ) ? surfaceDuMonde(get) : des.length > 0 && desDuMJMontres(get());
-  if (montre) set({ pendingEtalLot: { label, lot, participants: des } });
+  if (montre) startCascade(get, set, { title: label, purpose: 'test', steps: [etapeDuLot(idDansLaSequence(get, LOT_DE_DES), label, { lot, participants: des })] });
   else appliquerLeLot(get, set, label, des, rendu);
 }
 
@@ -148,25 +152,24 @@ export function rangerLEtal(s: Pick<Jeu, 'etalsDuJour' | 'gameTime'>, quitte: { 
   return [...etalsDuJour(s).filter((e) => !estLEtal(e, quitte.cible, quitte.etal.placeId)), { ...quitte, jour: dayIndex(s.gameTime) }];
 }
 
-/** Ce que les dés du lot ouvert mettent à l'étal ; `null` pour un lot sans étal, ou quand un dé posé en appelle un que le
- *  lot n'a pas. PUR. */
+/** Ce que les dés du lot ouvert mettent à l'étal ; `null` hors d'un lot, pour un lot sans étal, ou quand un dé posé en appelle
+ *  un que le lot n'a pas. PUR. */
 export function offresDuLot(s: EtatDeLEtal): readonly OffreTiree[] | null {
-  const p = garanti(s.pendingEtalLot, 'etalLot', 'lot de dés de la fenêtre');
-  const { rendu, neufs } = jouerLeLot(s, p.lot, p.participants, { int: (min) => min });
+  const ouvert = s.pendingCascade?.participants[s.pendingCascade.cursor]?.lot;
+  if (!ouvert) return null;
+  const { rendu, neufs } = jouerLeLot(s, ouvert.lot, ouvert.participants, { int: (min) => min });
   return neufs ? null : rendu?.offres ?? null;
 }
 
-/** La validation du lot (`jetValider('etalLot')`) : la fenêtre reste ouverte sur les dés qu'un dé posé fait tomber,
- *  sinon le lot s'applique. */
-function validerLeLot(get: Get, set: Set): void {
-  const p = get().pendingEtalLot;
-  if (!p) return;
-  const { rendu, des, neufs } = jouerLeLot(get(), p.lot, p.participants, battleRng());
-  if (neufs) return void set({ pendingEtalLot: { ...p, participants: des } });
-  set({ pendingEtalLot: null });
-  appliquerLeLot(get, set, p.label, des, rendu);
-}
+/** La validation de l'étape du lot : les dés qu'un dé posé fait tomber s'ouvrent à la suite, sinon le lot s'applique. */
+const validerLeLot: CascadeApplier = (get, set, step) => {
+  const ouvert = garanti(step.lot, step.id, 'lot de dés de l’étape');
+  const label = garanti(step.label, step.id, 'titre du lot de dés');
+  const { rendu, des, neufs } = jouerLeLot(get(), ouvert.lot, ouvert.participants, battleRng());
+  if (neufs) pushStep(set, (n) => etapeDuLot(`${LOT_DE_DES}-${n}`, label, { ...ouvert, participants: des }), purposeDeLaCascadeEnCours);
+  else appliquerLeLot(get, set, label, des, rendu);
+};
 
-export function cloturesDuLotDEtal(get: Get, set: Set) {
-  return { etalLot: () => validerLeLot(get, set) } satisfies Partial<CloturesDuJet>;
-}
+/** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
+export const GENRES_D_ETAPE = [LOT_DE_DES] as const;
+export const TABLES = { appliers: { [LOT_DE_DES]: validerLeLot } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE> };

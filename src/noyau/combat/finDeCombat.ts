@@ -7,14 +7,18 @@ import type { PlayerText } from '../../i18n/playerText';
 import { nomDejaVu, porteurEnVue } from '../visionDuGroupe';
 import type { Jeu, BattleState } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
-import type { PendingVictory, Perte, PertesDuMembre, SouffleAuPoint, SouffleDeSort, FileDeFrappes, LootGear } from '../pendings';
+import type { PendingVictory, Perte, PertesDuMembre } from '../pendings/echeances';
+import type { SouffleAuPoint } from '../pendings/cloture';
+import type { SouffleDeSort } from '../pendings/gels';
+import type { FileDeFrappes } from '../pendings/fuite';
+import type { LootGear } from '../pendings/butin';
 import type { Combatant, Difficulty, DiseaseExposure } from '../../engine/types';
 import { DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
 import { entiteDAction, ev, evDuGeste, evLines, journaliser, prolonger } from '../combatLog';
 import type { AuteurDuGeste, CombatEventKind } from '../combatLog';
 import { t as tr } from '../../i18n';
 import type { Applique } from '../../engine/faits';
-import { setVesselHull, persistHullWounds, coqueDuNavireDeCampagne, ecrireLesEffetsDuNavire } from '../seaVoyageFlow';
+import { setVesselHull, persistHullWounds, coqueDuNavireDeCampagne, ecrireLesEffetsDuNavire } from '../voyageEnMer/coque';
 import { postesDeLaCoque } from '../../engine/vehicle';
 import { estLeNavireDeCampagne, garderLaCoque, rendreLesPieces } from '../monde/coqueDeCampagne';
 import type { IssueDuGroupe } from '../../engine/combat';
@@ -25,7 +29,7 @@ import { expositionDesDecors, distanceAuSol, porteeDuContact } from '../monde/fo
 import { freeAttackSourcesOf, exposeChaqueJour } from '../triggeredEffects';
 import { maitriseLaMalepierre, malepierreItemOf } from '../../engine/magic';
 import { flattenFlow } from '../../engine/flowCore';
-import { estOpDAttaquesSubies } from '../../engine/ops';
+import { estOpDAttaquesSubies } from '../../engine/famillesDOps';
 import { kindDeLInvoque, poserEnScene, survitALaRencontre } from '../summonFlow';
 import { etapeDExposition, liesParLaCorruption } from '../corruptionFlow';
 import { degresDExposition, pireExposition, recoitLaCorruption } from '../../engine/corruption';
@@ -114,19 +118,10 @@ import { moveEnv } from '../monde/combatGeometry';
 import { garderLesFichesDesPnj, removeEntities } from '../combatPlacement';
 import { releaseSeat, releaseUnavailableSeats } from '../monde/seating';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import {
-  applyEffects,
-  gearFromEffects,
-  butinDesVaincus,
-  vaincusADepouiller,
-  verserLesBourses,
-  avantLesPertes,
-  pertesDuCombat,
-  drainPendingLog,
-  cloturer,
-  comptePorteursDeSuite,
-  echoirLesReconstitutions,
-} from '../combatEffects';
+import { applyEffects, echoirLesReconstitutions } from '../effets/effets';
+import { gearFromEffects, butinDesVaincus, vaincusADepouiller, verserLesBourses, avantLesPertes, pertesDuCombat } from '../effets/butin';
+import { drainPendingLog } from '../effets/journal';
+import { cloturer, comptePorteursDeSuite } from '../effets/suites';
 import { bandeTenue, jetSurfaced } from '../sieges';
 import { routeTriggeredTest, acheverLesEffetsSansEtat } from './triggeredTest';
 import { defaireLesCouples } from './desarconnement';
@@ -177,7 +172,7 @@ import { coupEnCours } from './defense';
  * Test de la fiche `fuite` raté, puis libération de TOUS les Engagements et budget de Course dans la direction
  * opposée à l'adversaire (« Une fois que ce coup gratuit est résolu, vous pouvez vous déplacer jusqu'à
  * la limite de votre Mouvement de Course […] dans la direction opposée à celle de votre adversaire »).
- * SOURCE UNIQUE des deux chemins : application directe (`jetValider('fuite')`) et reprise APRÈS une étape de
+ * SOURCE UNIQUE des deux chemins : application directe (`rompreLeContact.ts`) et reprise APRÈS une étape de
  * Déviation Critique (applier `mouvementDeFuite` ci-dessous) — le Mouvement se calcule donc toujours sur l'état
  * du fuyard APRÈS le coup (une Blessure critique à la jambe le ralentit).
  */
@@ -214,11 +209,11 @@ export function jouerLeMouvementImpose(get: Get, set: SetFn, c: Combatant): void
   }
   const couple = corpsDuCouple(battle, c);
   const lanceur = inBattleId(battle, impose.lanceurId);
-  const cible = impose.op.geste === 'rejoindre' && impose.op.qui === 'lanceur' ? lanceur && !isOutOfAction(lanceur, cat) ? lanceur : undefined
-    : impose.op.geste === 'rejoindre' && impose.op.qui === 'objet' ? tenantDeLObjetDuSort(battle, impose)
+  const cible = impose.op.geste === 'rejoindre' && impose.op.who === 'lanceur' ? lanceur && !isOutOfAction(lanceur, cat) ? lanceur : undefined
+    : impose.op.geste === 'rejoindre' && impose.op.who === 'objet' ? tenantDeLObjetDuSort(battle, impose)
     : battle.combatants.filter((k) => k.pos && !couple.includes(k) && !isInanimate(k) && !isOutOfAction(k, cat))
       .sort((a, b) => distanceDeCombat(scene, c, a, cat) - distanceDeCombat(scene, c, b, cat))[0];
-  const but = impose.op.geste === 'rejoindre' && impose.op.qui === 'point' ? milieuDuSort(battle, impose) : cible?.pos && { ...cible, pos: cible.pos };
+  const but = impose.op.geste === 'rejoindre' && impose.op.who === 'point' ? milieuDuSort(battle, impose) : cible?.pos && { ...cible, pos: cible.pos };
   if (!but) return;
   const geom = mountOf(battle, c) ?? c;
   const { vers } = distancesDeMarcheVers(scene, placesAPortee(scene, geom, but, porteeDuContact(scene), cat), moveEnv(scene, battle, geom, cat), cat);
@@ -808,7 +803,7 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   emitCombatEvent('onCombatEnd', {
     get, set, battle, sink: (entree) => endLines.push(entree),
     audience: battle.combatants.filter((c) => !isOutOfAction(c, cat)),
-    
+
   });
   // Couture de RETOUR complète (`REPORT_DE_COMBATTANT`, #2312) : ce qui est propre à la rencontre
   // (`outOfRencontre`, LDB 17 l.31) n'en sort pas.
@@ -936,7 +931,7 @@ function resolveSurrenderThreshold(battle: BattleState, vc: VictoryCondition | u
  *  No-op si la cible est déjà sortie/morte, ou hors `firstBlood`. */
 function resolveFirstBlood(target: Combatant, auteur: string | null, vc: VictoryCondition | undefined, lostThisHit: number, sink: EntreeDuJournal[], cat: Catalogue): void {
   if (vc?.type !== 'firstBlood' || target.outOfRencontre || target.dead) return;
-  const threshold = vc.threshold ?? 3;
+  const threshold = vc.seuil ?? 3;
   if (lostThisHit <= threshold) return;
   sortirDeLaRencontre(target, 'firstBlood', auteur, sink, cat);
 }
@@ -1060,7 +1055,7 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
     // Slot occupé par une cascade de SETUP (Surprise, purpose 'combat') : on DIFFÈRE sans ouvrir plutôt
     // que d'y APPENDRE les Tests de fin (`startCascade` appende à même `purpose`, #942 L1) —
     // l'écran de victoire ne doit pas dépendre de la résolution d'une séquence de setup. À la clôture de
-    // cette cascade 'combat', `dispatchCascadeDone` (combatSlice) RE-VÉRIFIE `checkBattleOver` — slot LIBRE
+    // cette cascade 'combat', `dispatchCascadeDone` (combat/clotureDeLaCascade) RE-VÉRIFIE `checkBattleOver` — slot LIBRE
     // → il OUVRE alors la cascade de fin (#345). C'est ce re-check déterministe (PAS `resumeSuspendedAI`, qui
     // est un no-op pour la Surprise hors-tour) qui porte la continuation, sans dépendre d'un clic joueur.
     if (!enemiesAlive && !get().pendingCascade && !coupEnCours(get()) && jouerLesAttaquesDeFin(get, set))

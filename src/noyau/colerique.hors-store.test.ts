@@ -23,12 +23,14 @@ import { actorIn } from './monde/combatants';
 import { castOvercastSurplus } from '../engine/magic';
 import { cransDOption } from '../engine/overcast';
 import { findSpellById } from '../data/index';
-import { resolveFormula } from '../engine/ops';
+import { resolveFormula } from '../engine/formule';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { ciblePsy } from '../engine/psych/ciblage';
 import type { Combatant } from '../engine/types';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { drFixe } from '../engine/tests.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
 
 const SOURCE = { kind: 'sort', id: 'colerique' } as const;
 const HEURE = 60;
@@ -37,16 +39,16 @@ const HEURE = 60;
 interface Gestes { sentiment?: 'haine' | 'animosite' | 'prejuge'; personne?: string; calme?: number }
 
 function reussirLIncantation(banc: Banc, dr: number): void {
-  if (!banc.getState().pendingCast!.result) banc.getState().jetLancer('incantation');
-  const pc = banc.getState().pendingCast!;
+  if (!incantationEnCours(banc.getState())!.result) jeterLIncantation(banc.getState());
+  const pc = incantationEnCours(banc.getState())!;
   const result = { ...pc.result!, cast: true, sl: drFixe(dr), isCritical: false, isFumble: false };
   const lanceur = actorIn(banc.getState(), pc.casterId)!;
   const sort = findSpellById(pc.spellId)!;
-  banc.setState({ pendingCast: { ...pc, result, ...surincantationDuMoteur(banc.getState(), pc, lanceur, sort, result, undefined) } });
+  reglerLIncantation(banc.setState, { result, ...surincantationDuMoteur(banc.getState(), pc, lanceur, sort, result, undefined) });
   const cran = Math.max(0, ...cransDOption(sort, castOvercastSurplus(sort, result, undefined, lanceur)));
-  if (!aiDriven(banc.getState(), lanceur)) banc.getState().jetRegler('incantation', 'surincantationOption', cran);
-  expect(banc.getState().pendingCast!.overcast?.option ?? 0, 'le plus haut palier que le surplus paie').toBe(cran);
-  banc.getState().jetValider('incantation');
+  if (!aiDriven(banc.getState(), lanceur)) banc.getState().jetRegler('cascade', 'surincantationOption', cran, idDeLIncantation(banc.getState()));
+  expect(incantationEnCours(banc.getState())!.overcast?.option ?? 0, 'le plus haut palier que le surplus paie').toBe(cran);
+  banc.getState().jetValider('cascade');
 }
 
 /** L'incantation ouverte réussit à `dr` DR, le surplus au-delà du NI 2 allé au plus haut palier (LDB 47 l.17), puis la cascade se joue selon `gestes` ; rend ses étapes. */

@@ -11,7 +11,8 @@ import { executeesDe, mecaniqueDe } from './mecanique/opsRecursives';
 import { REGIMES_DU_MONDE } from './mecanique/regimes';
 import { nommerChamps } from './meta';
 import { ref } from './ref';
-import { difficultySchema, favorLevelSchema } from './valeurs';
+import { difficultySchema } from './valeurs/difficulte';
+import { favorLevelSchema } from './valeurs/recolte';
 
 const D_UNE_ACTIVITE = { raison: 'ce qu’un détenu fait d’une Activité, que seul `activities` compose', ticket: 7420 } as const;
 
@@ -23,16 +24,16 @@ export const activiteEnGeoleSchema = structureDuDomaine(
 );
 
 /** L'évasion : la table de ses issues, lue par valeur (1 l'évadé, 2 le complice reconnu, 3 le complice pris, 4 le
- *  complice resté dans l'ombre), celle d'un prisonnier de guerre (`captif`, MyEdO/game#7707), et en prison, par gravité du délit, la Difficulté (`difficultes`) et le total de DR à
- *  atteindre (`cibles`) en `tentativesMax` Rounds ; aux cellules d'un poste, les Tests de l'Activité, une fois.
+ *  complice resté dans l'ombre), celle d'un prisonnier de guerre (`captif`, MyEdO/game#7707), et en prison, par gravité du délit, la Difficulté (`difficulties`) et le total de DR à
+ *  atteindre (`drCible`) en `tentativesMax` Rounds ; aux cellules d'un poste, les Tests de l'Activité, une fois.
  *  DSLF 095 l.7-17 */
 export const evasionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   table: ref('table', undefined, 'parValeur'),
   captif: ref('table', undefined, 'parValeur'),
   tentativesMax: z.number().int().min(1),
-  difficultes: z.record(graviteSchema, difficultySchema),
-  cibles: z.record(graviteSchema, z.number().int().min(1)),
-}), { table: { label: 'table des issues', texte: { regime: 'technique' } }, captif: { label: 'table des issues d’un prisonnier de guerre', texte: { regime: 'technique' } }, tentativesMax: { label: 'Rounds' }, difficultes: { label: 'Difficulté en prison, par gravité du délit' }, cibles: { label: 'DR à atteindre en prison, par gravité du délit' } }), D_UNE_ACTIVITE);
+  difficulties: z.record(graviteSchema, difficultySchema),
+  drCible: z.record(graviteSchema, z.number().int().min(1)),
+}), { table: { label: 'table des issues', texte: { regime: 'technique' } }, captif: { label: 'table des issues d’un prisonnier de guerre', texte: { regime: 'technique' } }, tentativesMax: { label: 'Rounds' }, difficulties: { label: 'Difficulté en prison, par gravité du délit' }, drCible: { label: 'DR à atteindre en prison, par gravité du délit' } }), D_UNE_ACTIVITE);
 
 const duMonde = mecaniqueDe(REGIMES_DU_MONDE);
 

@@ -52,7 +52,7 @@ describe('Venin — la touche qui blesse pose Empoisonné à la Difficulté du V
     serpent.traits = [...(serpent.traits ?? []), { id: 'venin', arg: 'difficile' }];
     touche(serpent, H, 4);
     expect(banc.getState().pendingCascade).toBeNull();
-    expect(empoisonne(H)).toMatchObject({ value: 1, pionsLies: [{ rang: 1, difficulte: 'difficile' }] });
+    expect(empoisonne(H)).toMatchObject({ value: 1, pionsLies: [{ rang: 1, difficulty: 'difficile' }] });
     expect(banc.getState().pendingLogQueue.some((q) => /Résistance/.test(texteRedige(q.entree)))).toBe(false);
   });
 
@@ -61,7 +61,7 @@ describe('Venin — la touche qui blesse pose Empoisonné à la Difficulté du V
     serpent.traits = [...(serpent.traits ?? []), { id: 'venin' }];
     touche(serpent, proie, 4);
     expect(empoisonne(proie)).toBeDefined();
-    expect(empoisonne(proie)!.pionsLies?.[0].difficulte).toBeUndefined();
+    expect(empoisonne(proie)!.pionsLies?.[0].difficulty).toBeUndefined();
   });
 
   it('une touche sans Point de Blessure infligé ne pose rien', () => {

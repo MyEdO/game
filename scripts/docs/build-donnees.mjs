@@ -6,7 +6,9 @@
 // Le lanceur des dérivés applique le mode `--check` en CLI et depuis `build-all.mjs`.
 // Patron : `scripts/docs/build-systemes.mjs`.
 import { readFileSync, existsSync } from 'node:fs'
+import { basename } from 'node:path'
 import { listerDossier } from '../guards/lib/lister.mjs'
+import { modulesDeDefs } from '../gen-registry.mjs'
 import { sortieOutilLocal } from '../lancer-local.mjs'
 import { lancerDepuisCLI } from './lib/ecriture-derives.mjs'
 import { FOLIO_RATCHET } from '../guards/lib/folioRatchetStock.mjs'
@@ -34,7 +36,7 @@ function rendu() {
 
   // --- inventaire réel ---
   const filesOnDisk = listerDossier(DATA_DIR).filter((f) => f.endsWith('.json'))
-  const defBasenames = new Set(listerDossier(DEFS_DIR).filter((f) => f.endsWith('.ts')).map((f) => f.replace(/\.ts$/, '')))
+  const defBasenames = new Set(modulesDeDefs(DEFS_DIR).map((f) => basename(f, '.ts')))
 
   /** Def de schéma d'un `xxx.json` : même basename, points remplacés par des tirets
    *  (`primitives.manifest.json` → `primitives-manifest.ts`, cf. convention _registry.generated.ts). */
@@ -43,7 +45,7 @@ function rendu() {
 
   // --- complétude du manifeste : bijection avec les fichiers réels ---
   const manifestFiles = new Set()
-  for (const r of MANIFEST.rubriques) for (const e of r.entrees) for (const f of e.files) manifestFiles.add(f)
+  for (const r of MANIFEST.rubriques) for (const e of r.entrees) for (const f of e.fichiers) manifestFiles.add(f)
 
   for (const f of filesOnDisk) {
     if (!manifestFiles.has(f)) errors.push(`${f} existe sur disque mais n'est cartographié dans aucune rubrique de donnees.manifest.json`)
@@ -67,7 +69,7 @@ function rendu() {
   // --- vérification des cas d'homonymes du manifeste : chaque fichier cité existe réellement ---
   for (const cas of MANIFEST.homonymes.cas) {
     for (const e of cas.entrees) {
-      if (!existsSync(`${DATA_DIR}/${e.file}`)) errors.push(`homonyme « ${cas.mot} » : ${e.file} cité mais absent de ${DATA_DIR}/`)
+      if (!existsSync(`${DATA_DIR}/${e.fichier}`)) errors.push(`homonyme « ${cas.mot} » : ${e.fichier} cité mais absent de ${DATA_DIR}/`)
     }
   }
 
@@ -135,9 +137,9 @@ function rendu() {
     out += `### ${r.label}\n`
     out += `| Fichier | Contient | Exposition (Codex — édition) |\n|---|---|---|\n`
     for (const e of r.entrees) {
-      const label = e.files.map((f) => `\`${f}\``).join(' · ')
-      const shapes = e.files.map(shapeOf).join(' · ')
-      const expo = e.files.map(expositionOf).join(' ; ')
+      const label = e.fichiers.map((f) => `\`${f}\``).join(' · ')
+      const shapes = e.fichiers.map(shapeOf).join(' · ')
+      const expo = e.fichiers.map(expositionOf).join(' ; ')
       out += `| ${label} | ${e.desc} (${shapes}) | ${expo} |\n`
     }
     out += `\n`
@@ -155,7 +157,7 @@ function rendu() {
   out += `- **\`source.book\`** = l'\`id\` STABLE d'un livre de \`src/data/books.json\` (slug neutre, ex.\n`
   out += `  \`livre-de-base\`, \`archives-de-l-empire-2\`, \`mer-des-griffes\`) — **jamais** l'abréviation d'affichage ni\n`
   out += `  le libellé. Relation **id-pure** (i18n-safe) : \`books.json\` est la source de vérité : un id hors\n`
-  out += `  d'elle est refusé au parse (\`idDe('book')\`, \`src/data/schemas/grammaire/valeurs.ts\`). L'affichage résout\n`
+  out += `  d'elle est refusé au parse (\`idDe('book')\`, \`src/data/schemas/grammaire/valeurs/source.ts\`). L'affichage résout\n`
   out += `  id→\`abr\` via \`bookAbr\` (choke-point \`registry.ts\` \`src()\`). Pour un ajout : copier l'\`id\` d'une entrée\n`
   out += `  voisine du même livre (\`grep '"book"' <fichier>\`), ou le lire dans \`books.json\`.\n`
   out += `- **\`source.page\`** = la **page IMPRIMÉE du livre** (le folio), comme la donnée existante (ex. LDB « À\n`
@@ -216,7 +218,7 @@ function rendu() {
   out += '  ```\n'
   out += `  (Lot 2, #563 : 15 entrées migrées — republications identiques et scissions prose/ligne-de-stats.)\n`
   out += `- **\`variants?\`** (#563/#564, #1816, \`variantOf\`) — variante d'une entrée, gatée par sa garde \`when\`\n`
-  out += `  (\`variantWhenSchema\`, \`src/data/schemas/grammaire/valeurs.ts\`) : \`when.coeur\` (le cœur de règles de la partie,\n`
+  out += `  (\`variantWhenSchema\`, \`src/data/schemas/grammaire/valeurs/variantes.ts\`) : \`when.coeur\` (le cœur de règles de la partie,\n`
   out += `  \`coeurSchema\`), \`when.rule\` (un id du registre des règles optionnelles, refusé au parse hors de ses ids) et\n`
   out += `  \`when.equals\` (défaut \`true\`, jamais sans \`rule\`) ; chaque champ présent est une condition, et la garde en porte\n`
   out += `  au moins une. \`desc\`/\`source\` PROPRES portent la règle 5 **par variante** (le walk \`citedEntriesOf\` de\n`
@@ -256,7 +258,7 @@ function rendu() {
   for (const cas of MANIFEST.homonymes.cas) {
     out += `| Fichier | Ce que « ${cas.mot} » y est |\n|---|---|\n`
     for (const e of cas.entrees) {
-      out += `| \`${e.file}\` | ${e.desc} |\n`
+      out += `| \`${e.fichier}\` | ${e.desc} |\n`
     }
     out += `\n${cas.lecon}\n\n`
   }
@@ -278,7 +280,7 @@ function rendu() {
     "fabrique, une fois, ou pas du tout).",
     "",
     "```ts",
-    "// src/data/schemas/defs/classes.ts — la forme réelle d'un def simple",
+    "// src/data/schemas/defs/personnages/classes.ts — la forme réelle d'un def simple",
     "export const file = 'classes.json';",
     "export const famille = 'entite';",
     "",
@@ -405,7 +407,7 @@ function rendu() {
     "**Formes RÉELLES par dataset** (comparer une référence, une valeur, une enveloppe d'un document à",
     "l'autre) : `docs/structures-donnees.md`, GÉNÉRÉ (`npm run docs:structures`).",
     "",
-    "**Geste « ajouter un document »** : créer le `.json` **et** son def (`schemas/defs/<nom>.ts` pour",
+    "**Geste « ajouter un document »** : créer le `.json` **et** son def (`schemas/defs/<domaine>/<nom>.ts` pour",
     "`src/data`, `schemas/defs-scenes/<nom>.ts` pour `src/scenes`) — appel à `document()` plus les 4",
     "exports plats — dans le même commit, puis `npm run gen` : sinon la garde EXHAUSTIVITÉ échoue",
     "(orphelin ni registré ni PENDING).",

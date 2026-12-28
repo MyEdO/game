@@ -32,7 +32,7 @@ const catalogue = (coeur: (typeof COEURS)[number]): Catalogue => {
       talent('pied-de-test', 1, [{ op: 'moveMod', mod: 1 }]),
     ] as never,
     'traits.json': [{ id: 'indice-de-test', type: 'traits', label: 'Indice de test', source }] as never,
-    'creatureTemplates.json': [{ id: 'gabarit-de-test', type: 'creatureTemplates', label: 'Gabarit de test', source, caracteristiques: { force: 10 }, talents: [{ id: GUERRIER }], ajouteTraits: [] }] as never,
+    'creatureTemplates.json': [{ id: 'gabarit-de-test', type: 'creatureTemplates', label: 'Gabarit de test', source, characteristics: { force: 10 }, talents: [{ id: GUERRIER }], ajouteTraits: [] }] as never,
   }, { regles: {}, coeur });
 };
 

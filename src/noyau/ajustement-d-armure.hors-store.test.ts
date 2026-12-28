@@ -8,7 +8,7 @@ import { draineCascade } from './cascade.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { DESIGNATIONS } from './designations';
 import { gestesDeLObjet } from './gestesDeLObjet';
-import { pratiquer, tirerSansEffet } from './interlude.testkit';
+import { pratiquer, tirerSansEffet, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { objetsAReparer } from './merchantFlow';
 import { emptyScene } from './monde/scene';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
@@ -16,13 +16,16 @@ import { refusDeReparerParLeMetier } from './reparationFlow';
 import { withBourseMoney, bourseOf } from '../engine/bourse';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout, totalEncumbrance, trappingDuCatalogue } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { totalEncumbrance } from '../engine/items/charge';
+import { trappingDuCatalogue } from '../engine/items/naissance';
 import { fromBrass, toBrass } from '../engine/money';
 import type { Possession } from '../engine/possession';
 import { cleDuTravail, paARendre, repairCostBrass } from '../engine/repair';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { zonesDeLEcran } from '../hote/ecran';
+import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import { gesteDuVerbe } from '../hote/geste';
 import { fenetreADessiner } from '../hote/gestes';
 import { zonesDeLaFiche } from '../hote/fiche';
@@ -31,6 +34,7 @@ import { PROJECTION_SANS_BORNE, projeter } from '../hote/projection';
 import { garanti } from '../lib/garanti';
 import { partagesDeLEtat } from '../scenes/partage.testkit';
 import { validerLeLotDeDes } from './cargaison.testkit';
+import { jouerLeRound, testEtendu } from './testEtendu.testkit';
 
 const LDB = catalogueDuBanc();
 const ADE3 = catalogueDuBanc({ 'armures-ade3': true });
@@ -50,7 +54,7 @@ function apresEssai(piece: ItemInstance, { catalogue = LDB, essai = 5 } = {}) {
   };
   const metier: Partial<Combatant> = { skills: [{ id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 20 }] };
   const scene = emptyScene('place', 4, 4);
-  scene.entities.push({ id: 'armurier', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 2, y: 1 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } });
+  scene.entities.push({ id: 'armurier', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 2, y: 1 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } });
   banc.setState({ party: [heros('a', [], metier), heros('b', [piece, objet('outils-professionnels-forgeron')], metier)], scene, partyPos: { x: 1, y: 1 } });
   const { getState: s } = banc;
   const chez = (id: string, uid = piece.uid) => s().party.find((h) => h.id === id)!.items!.find((i) => i.uid === uid);
@@ -138,19 +142,14 @@ describe('par un héros, sans la règle des armures d’ADE3 (LDB 63 l.66)', () 
 
 describe('par un héros, sous la règle des armures d’ADE3 : un Test étendu (ADE3 24 l.17-24)', () => {
   type G = ReturnType<typeof apresEssai>;
-  const round = (g: G, dr: number): void => {
-    const p = g.s().pendingExtendedTest!;
-    const courant = p.rounds[p.rounds.length - 1];
-    g.banc.setState({ pendingExtendedTest: { ...p, rounds: [...p.rounds.slice(0, -1), { ...courant, result: { target: 50, roll: 13, sl: drFixe(dr), success: verdictFixe(true) } }] } });
-    g.s().jetValider('testEtendu');
-  };
+  const round = (g: G, dr: number): void => jouerLeRound(g.banc, dr);
   /** Le chantier de la cotte, arrêté à 25 DR sur 40. */
   const aMiOuvrage = () => {
     const g = apresEssai(objet(COTTE), { catalogue: ADE3 });
     g.s().reparerParLeMetier(COTTE, true);
-    expect(g.s().pendingExtendedTest).toMatchObject({ drCible: 40, label: 'Ajuster Cotte de mailles' });
+    expect(testEtendu(g.s())).toMatchObject({ drCible: 40, label: 'Ajuster Cotte de mailles' });
     round(g, 25);
-    g.s().jetAnnuler('testEtendu');
+    g.s().jetAnnuler('cascade');
     return g;
   };
 
@@ -161,7 +160,7 @@ describe('par un héros, sous la règle des armures d’ADE3 : un Test étendu (
     const zones = zonesDeLEcran(s, projeter(s, 0, 0, PROJECTION_SANS_BORNE), fenetreADessiner(s), null, null, []);
     const enjeux = Object.values(zones).flat().flatMap((e) => (e.id === 'cascade/enjeu' && 'texte' in e ? [e.texte] : []));
     expect(enjeux).toEqual([expect.stringMatching(/une heure.*à l’arrêt, chaque tranche entière du DR.*rendu.*ajustement.*heures passées comptent/)]);
-    expect(s.pendingExtendedTest!.skill).toEqual({ id: 'metier', spec: 'forgeron' });
+    expect(testEtendu(s)!.teste.skill).toEqual({ id: 'metier', spec: 'forgeron' });
     expect(partagesDeLEtat(s)).toEqual([]); // #2097
   });
 
@@ -170,7 +169,7 @@ describe('par un héros, sous la règle des armures d’ADE3 : un Test étendu (
     expect(g.chez('a')!.mesures).toMatchObject({ essais: { a: 'mal' }, ouvrage: 2 });
     expect([g.enc(), g.dits()]).toEqual([4, ['a avance l’ajustement de Cotte de mailles : 2 PA d’ouvrage fait(s), 2 à faire.']]);
     g.s().reparerParLeMetier(COTTE, true);
-    expect(g.s().pendingExtendedTest).toMatchObject({ drCible: 20 });
+    expect(testEtendu(g.s())).toMatchObject({ drCible: 20 });
     round(g, 20);
     expect([g.chez('a')!.mesures, g.enc()]).toEqual([undefined, 3]);
   });
@@ -260,9 +259,9 @@ it('en Activité, 1 PA d’ouvrage par DR, reporté d’un Test à l’autre (AD
     const offre = reglageDuChoixDeFenetre(g.s(), 'interlude', 'objet', 'a').valeurs!;
     expect(offre.map((v) => v.libelle)).toEqual(['Cotte de mailles', 'Ajuster Cotte de mailles']);
     pratiquer(g.s, 'a', 'reparer-une-armure', { itemUid: offre[1].valeur as string });
-    g.s().jetLancer('activite');
-    g.banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 12, success: verdictFixe(true), sl: drFixe(dr) } }));
-    g.s().jetValider('activite');
+    g.s().jetLancer('cascade', idDeLActivite(g.s()));
+    g.banc.setState((s) => issueDActivite(s, { roll: 12, success: verdictFixe(true), sl: drFixe(dr) }));
+    g.s().jetValider('cascade');
     return g.chez('a')!;
   };
   expect(jouer(3)).toMatchObject({ mesures: { essais: { a: 'mal' }, ouvrage: 3 }, usure: { corps: 1 } });

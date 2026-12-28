@@ -38,7 +38,7 @@ const EXPLOREE := 128
 const INCONNUE := 0
 ## L'écart toléré entre la part de lumière lue et l'attendue, sous l'éclairage du jeu.
 const TOLERANCE := 0.04
-## `CREUX_DU_PILOTE` de `hotes/godot/recette.mjs` ; `projet/scripts/monde.gd`, `@contrat Monde`.
+## `CREUX_DU_PILOTE` de `hotes/godot/parcours/vision.mjs` ; `projet/scripts/monde.gd`, `@contrat Monde`.
 const CREUX_DU_PILOTE := 0.1
 ## Le mur sépare la case (2, 4), la sienne, de sa voisine (2, 3) ; la boîte, (5, 4) de (5, 3).
 const MUR := {cle = "mur", famille = AU_PIED.FAMILLE_SANS_MODELE, milieu = {x = 2.0, y = 3.5},

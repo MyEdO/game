@@ -12,12 +12,12 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { buildScene } from './mapSpec';
 import { engage } from './creation/engagement.testkit';
 import type { Catalogue, Composition } from '../data/schemas/catalogue/catalogue';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { FaitDuTour } from '../engine/journal';
 import type { WorldMap } from './worldMap';
 import type { Scene } from './monde/scene';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
-import type { OrdreDeCampagne, ReglageDuTour } from './tourDeCampagne';
+import type { OrdreDeCampagne, ReglageDuTour } from './tourDeCampagne/etat';
 import type { Partie } from './partie';
 
 export const [A, B, C, D, E] = ['a', 'b', 'c', 'd', 'e'].map((id) => lieuDeTest(`tour-${id}`));

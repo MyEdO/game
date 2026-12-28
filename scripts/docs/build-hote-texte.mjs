@@ -6,7 +6,7 @@
  *  - les bornes de sortie (`BORNES`, hotes/texte/vue.ts), par l'AST TypeScript ;
  *  - les catégories d'erreur (`CategorieDErreur`), src/hote/partie.ts, et le plafond de reprises de l'horloge
  *    virtuelle (`PLAFOND_DE_REPRISES`), src/noyau/horlogeVirtuelle.ts ; les cadences (`CADENCE_MODES`, src/engine/cadence.ts) ;
- *    les cœurs de règles (`coeurSchema`, src/data/schemas/grammaire/valeurs.ts) ;
+ *    les cœurs de règles (`coeurSchema`, src/data/schemas/grammaire/valeurs/enums.ts) ;
  *  - les verbes de la partie et la forme de leurs arguments, lus du type du noyau par le vérificateur
  *    (`verbesDeLaPartie`, scripts/docs/lib/verbesDeLaPartie.mjs), écrits par `parametresEcrits` (src/hote/formes.ts) :
  *    la même lecture que celle de la cible de code `src/hote/verbes.generated.ts` (scripts/gen-verbes.mjs), qui
@@ -31,7 +31,7 @@ const OUTIL = 'build-hote-texte'
 const OUT = 'docs/hote-texte.md'
 const OUTILS = 'hotes/texte/outils.ts'
 const CADENCE = 'src/engine/cadence.ts'
-const VALEURS = 'src/data/schemas/grammaire/valeurs.ts'
+const VALEURS = 'src/data/schemas/grammaire/valeurs/enums.ts'
 const VUE = 'hotes/texte/vue.ts'
 const PROJECTION = 'src/hote/projection.ts'
 const COMMUN = 'src/hote/partie.ts'
@@ -82,7 +82,7 @@ const PROVENANCE = [
   ['combat.voisins, carte : engagé', 'Combatant.engagedWith'],
   ['fenetre', 'fenetreDuJeu (et stepInteraction pour l’étape de cascade)'],
   ['fenetre.fermes', 'fermeturesDeLaFenetre : chaque verbe de la fenêtre que son flux de jet ferme maintenant, avec sa raison (libelleDeLaFermeture)'],
-  ['fenetre.gestes, fenetre.pid', 'fenetreDuJeu : le drive de la politique (JET_AUTO, MODAL_DEFS), les verbes de jet du flux (FLOW_VERBS), chacun avec son flux, ses réglages (jetRegler, REGLAGES_DU_JET), ceux du flux réactif ouvert (FENETRE_DU_JET.reactives), ceux de l’interaction d’étape, les clôtures de la cascade ; pid = l’id de l’étape courante'],
+  ['fenetre.gestes, fenetre.pid', 'fenetreDuJeu : le drive de la politique (MODAL_DEFS), les verbes de jet du flux (FLOW_VERBS), chacun avec son flux, ses réglages (jetRegler, REGLAGES_DU_JET), ceux de l’interaction d’étape, les clôtures de la cascade ; pid = l’id de l’étape courante'],
   ['jets', 'jetsEnVue : les lignes de jet de la fenêtre (Test, table, dé), jetées ou à jeter, la gagnante et le DR net d’un Test opposé (netSL, le badge « DR net » du web)'],
   ['combat.apercu', 'battle.preview (l’aperçu du premier clic)'],
   ['cases', 'porteesDuTour (displayedReach, computeRunReach, intentReach : la surbrillance du champ)'],

@@ -63,16 +63,17 @@ import {
 } from '../engine/profilsDeVoyageDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import { entreeDeRefus } from '../engine/journal';
-import { itemLabel } from '../engine/items';
+import { itemLabel } from '../engine/items/don';
 import { evalCondition } from '../engine/flowCore';
 import { conditionCtxDe } from './bourseFlow';
-import { previsualiserLeTest } from './combatEffects';
+import { previsualiserLeTest } from './effets/branches';
 import { refusDOpDuMonde } from './opsDuMonde';
 import { mecaniqueDe } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique/regimes';
 import { testeDeLaCle } from '../engine/skills';
 import { libelleDuTeste } from './rollSeam';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -113,7 +114,7 @@ function livreDesEtapes(voyageParEtapes: boolean, variante: Variante): Catalogue
     'profils-de-voyage.json': [...LIVRE_DES_PROFILS['profils-de-voyage.json'].map((p) => ({ ...p, ...(variante.duProfil ? { activites: variante.duProfil } : {}) })), LIVRE_DE_LA_CARTE.profil, LIVRE_DES_DEUX_SAISONS.profil],
     'trappings.json': [...fond['trappings.json'], LIVRE_DE_LA_CARTE.carte],
     regles: { ...fond.composition.regles, 'voyage-etapes': voyageParEtapes, 'voyage-etapes-km-par-etape': 50, 'voyage-etapes-supplementaires': false, 'voyage-etapes-groupe-lent': 1, 'voyage-attraper-froid': true, 'voyage-allures': true, 'voyage-etapes-duree': variante.dureeDEtape ?? false },
-    'books.json': [...fond['books.json'], { id: SOURCE.book, type: 'books', label: 'Le livre des Étapes', abbr: 'TEST', language: 'VF', folder: null }],
+    'books.json': [...fond['books.json'], { id: SOURCE.book, type: 'books', label: 'Le livre des Étapes', abbr: 'TEST', langue: 'VF', folder: null }],
     ...livreAugmente(fond, { ...LIVRE_DE_LA_BETE, 'montures.json': LIVRE_DE_LA_BETE['montures.json']!.map((m) => ({ ...m, m: 8 })) }),
     ...(variante.sansActivite ? { 'activities.json': fond['activities.json'].filter((a) => !a.contexts.includes('voyage')) } : {}),
     ...(variante.activites ? { 'activities.json': [...fond['activities.json'], ...variante.activites] } : {}),
@@ -121,7 +122,7 @@ function livreDesEtapes(voyageParEtapes: boolean, variante: Variante): Catalogue
     'maladies.json': [...fond['maladies.json'], MALADIE_DE_TEST],
     'weather.json': {
       ...fond['weather.json'],
-      seasons: [
+      saisons: [
         ...saisonsDuCalendrierDeFixture(variante.meteos ?? [{ min: 1, max: null, weather: { id: 'pluie' } }], { n: 1, sides: 100 }),
         ...LIVRE_DES_DEUX_SAISONS.saisons,
       ],
@@ -242,7 +243,6 @@ function poursuivreJusquALArrivee(poserLeDe?: PoseDe, choisir?: ChoisitCle): num
   for (let i = 0; i < 400 && get().travelPlan; i++) {
     jours = Math.max(jours, (get().travelPlan?.log?.length ?? 0) + 1);
     if (get().pendingCascade) avanceEtapeCascade(get, poserLeDe, choisir);
-    else if (get().pendingTest) { get().jetLancer('test'); get().jetValider('test'); }
     else if (get().pendingRest) get().fenetreValider('repos');
     else banc.reprendreTout();
     if (get().travelPlan?.log) log = get().travelPlan!.log!;
@@ -349,15 +349,15 @@ const otto = (): Combatant => ({ ...hilda(), id: 'o', label: 'Otto', characteris
 
 /** Avance la journée du départ jusqu'au Test qu'ouvre l'étape d'Orientation, et le rend. */
 function jusquAuTestDOrientation() {
-  for (let i = 0; i < 20 && get().pendingCascade && !get().pendingTest; i++) avanceEtapeCascade(get);
-  return garanti(get().pendingTest, 'etapeOrientation', 'Test d’Orientation ouvert');
+  for (let i = 0; i < 20 && get().pendingCascade && !testOuvert(get()); i++) avanceEtapeCascade(get);
+  return garanti(testOuvert(get()), 'etapeOrientation', 'Test d’Orientation ouvert');
 }
 
 /** Lance le Test de scène ouvert au d100 `d100` et le valide. */
 function jeterLeTest(d100: number): void {
   prochainD100 = d100;
-  get().jetLancer('test');
-  get().jetValider('test');
+  get().jetLancer('cascade', idDuTest(get()));
+  get().jetValider('cascade');
 }
 
 describe('le Test d’Orientation au départ change le nombre d’Étapes ; EDOC 08 l.27 ; Lustria 83 l.17', () => {
@@ -386,8 +386,8 @@ describe('le Test d’Orientation au départ change le nombre d’Étapes ; EDOC
     partir();
     const test = jusquAuTestDOrientation();
     expect([test.actorId, candidatsDuTest(get()).map((c) => c.id)], 'prémisse : Otto proposé, Hilda candidate').toEqual(['o', ['h', 'o']]);
-    get().jetRegler('test', 'participants', ['h']);
-    expect(get().pendingTest?.actorId).toBe('h');
+    get().jetRegler('cascade', 'participants', ['h'], idDuTest(get()));
+    expect(testOuvert(get())?.actorId).toBe('h');
     // Au d100 de 50, Otto (70, soutenu) réussirait ; Hilda (30) échoue. LDB 12 l.189
     jeterLeTest(50);
     expect(get().travelPlan?.etapes).toBe(3);
@@ -398,8 +398,8 @@ describe('le Test d’Orientation au départ change le nombre d’Étapes ; EDOC
     poser(enEtapes(3), true, {}, TEST_AVANCE_AU_DEPART);
     const jouees = relever();
     partir();
-    for (let i = 0; i < 20 && get().pendingCascade && !get().pendingTest && !compte(jouees, 'etape-meteo'); i++) avanceEtapeCascade(get);
-    expect([compte(jouees, 'etapeOrientation'), get().pendingTest, compte(jouees, 'etape-meteo'), get().travelPlan?.etapes]).toEqual([1, null, 1, 3]);
+    for (let i = 0; i < 20 && get().pendingCascade && !testOuvert(get()) && !compte(jouees, 'etape-meteo'); i++) avanceEtapeCascade(get);
+    expect([compte(jouees, 'etapeOrientation'), testOuvert(get()), compte(jouees, 'etape-meteo'), get().travelPlan?.etapes]).toEqual([1, null, 1, 3]);
   });
 
   it('une orientation que son Effet refuse : l’étape dit le refus au journal, ne joue rien, et le trajet garde ses Étapes', () => {
@@ -414,7 +414,7 @@ describe('le Test d’Orientation au départ change le nombre d’Étapes ; EDOC
     } } });
     partir();
     for (let i = 0; i < 20 && get().pendingCascade && !appliques.length; i++) avanceEtapeCascade(get);
-    expect([appliques, get().pendingTest, get().travelPlan?.etapes]).toEqual([[{ joue: [], applique: [entreeDeRefus({ motif: 'sansNavire' })] }], null, 3]);
+    expect([appliques, testOuvert(get()), get().travelPlan?.etapes]).toEqual([[{ joue: [], applique: [entreeDeRefus({ motif: 'sansNavire' })] }], null, 3]);
   });
 
   it('un profil sans Test d’Orientation n’ouvre pas d’étape au départ', () => {
@@ -438,7 +438,7 @@ describe('le Test d’Orientation au départ change le nombre d’Étapes ; EDOC
 
 describe('la Météo d’Étape se tire dans la saison du profil de voyage de la route ; EDOC 08 l.50, l.62-66, l.92 ; Lustria 83 l.21, l.25', () => {
   /** 8 h, le jour `day` du mois d'index `mois` de l'année de la campagne. */
-  const le = (mois: number, day: number) => fromDate({ year: toDate(campaignStart()).year, mois, day, hour: 8, minute: 0 });
+  const le = (mois: number, day: number) => fromDate({ annee: toDate(campaignStart()).annee, mois, jour: day, heure: 8, minute: 0 });
   /** L'étape de Météo de la première Étape, ouverte au départ. */
   const meteoOuverte = () => garanti(get().pendingCascade?.participants.find((st) => st.kind === 'etape-meteo')?.table, 'etape-meteo', 'Météo d’Étape ouverte');
 
@@ -475,7 +475,7 @@ describe('la Météo d’Étape se tire dans la saison du profil de voyage de la
     poser({ ...enEtapes(1), km: 20, modes: ['pied', 'diligence'] });
     reglerLaPartie('voyage-heure-de-depart', false);
     const cocher = { ...hilda(), skills: [{ id: 'conduite-d-attelage', advances: 40 }] } as Combatant;
-    banc.setState({ party: [cocher], gameTime: le(debut.month, debut.day) - 10 * 60 });
+    banc.setState({ party: [cocher], gameTime: le(debut.mois, debut.jour) - 10 * 60 });
     creditBourse(get, banc.setState, 'h', { gold: 500, silver: 0, brass: 0 });
     get().partirEnVoyage('r1', 'diligence', { allure: 'galop', cadence: 'jourParJour' });
     let tiree: string | undefined;
@@ -496,7 +496,7 @@ describe('la Météo d’Étape se tire dans la saison du profil de voyage de la
   for (const [{ debut }, nom, maladie] of [[CALENDRIER_DE_FIXTURE.hiver, 'au jour où s’ouvre l’hiver, saison froide', [MALADIE_DE_TEST.id]], [CALENDRIER_DE_FIXTURE.ete, 'au jour où s’ouvre l’été', []]] as const) {
     it(`Hilda rate son Exposition sous la Pluie ${nom} : ${maladie.length ? 'la maladie' : 'aucune maladie'}`, () => {
       poser(enEtapes(1));
-      banc.setState({ gameTime: le(debut.month, debut.day) });
+      banc.setState({ gameTime: le(debut.mois, debut.jour) });
       const jouees = relever();
       voyagerJusquALArrivee(rateLExposition);
       expect(compte(jouees, 'etapeExposition'), 'prémisse : un Test d’Exposition').toBe(1);
@@ -582,11 +582,11 @@ describe('le Test au départ est d’Orientation ou du Savoir du lieu, jeté sur
   const etape = () => garanti(get().pendingCascade?.participants[get().pendingCascade!.cursor], 'test', 'étape du Test au départ');
   const laVoie = () => [etape().voie, Object.keys(etape().voies ?? {})];
   const candidats = () => candidatsDuTest(get()).map((c) => [c.id, c.teste, c.difficulty]);
-  const jetDuTest = () => { const p = garanti(get().pendingTest, 'test', 'Test au départ'); return [p.actorId, p.sujet, p.skill, p.support?.ids ?? []]; };
+  const jetDuTest = () => { const p = garanti(testOuvert(get()), 'test', 'Test au départ'); return [p.actorId, p.sujet, p.rollLabel, p.support?.ids ?? []]; };
   /** Le libellé de la voie `cle`, que porte le Test qui s'y jette. */
   const libelle = (cle: string) => libelleDuTeste(testeDeLaCle(cle), get().catalogue);
   /** Le titre de la fenêtre : celui de la séquence, et l'intitulé du Test. */
-  const titre = () => [get().pendingCascade?.title, get().pendingTest?.label];
+  const titre = () => [get().pendingCascade?.title, testOuvert(get())?.label];
   /** Le titre nomme le Test entier, toutes ses voies. */
   const leTestEntier = () => { const l = testSkillLabel(LIVRE_DE_LA_CARTE.profil.orientation.test, get().catalogue); return [l, l]; };
 
@@ -604,12 +604,12 @@ describe('le Test au départ est d’Orientation ou du Savoir du lieu, jeté sur
     jusquAuTestDOrientation();
     const avant = titre();
     expect(avant).toEqual(leTestEntier());
-    get().jetRegler('test', 'voie', ORIENTATION);
+    get().jetRegler('cascade', 'voie', ORIENTATION, idDuTest(get()));
     expect(laVoie()).toEqual([ORIENTATION, [ORIENTATION, SAVOIR]]);
     expect(candidats()).toEqual([['savant', { skill: { id: 'orientation' } }, 'intermediaire'], ['guide', { skill: { id: 'orientation' } }, 'intermediaire']]);
     expect(jetDuTest()).toEqual(['guide', { skill: { id: 'orientation' } }, libelle(ORIENTATION), ['savant']]);
     expect(titre()).toEqual(avant);
-    get().jetRegler('test', 'voie', SAVOIR);
+    get().jetRegler('cascade', 'voie', SAVOIR, idDuTest(get()));
     expect(jetDuTest()).toEqual(['savant', { skill: { id: 'savoir', spec: 'reikland' } }, libelle(SAVOIR), []]);
     expect(titre()).toEqual(avant);
   });
@@ -617,7 +617,7 @@ describe('le Test au départ est d’Orientation ou du Savoir du lieu, jeté sur
   it('sur Savoir (Reikland), le guide, sans Augmentation, n’est ni jeteur ni aidant : le réglage des participants ne s’offre pas', () => {
     partirAvec('reikland');
     jusquAuTestDOrientation();
-    get().jetRegler('test', 'participants', ['guide']);
+    get().jetRegler('cascade', 'participants', ['guide'], idDuTest(get()));
     expect(jetDuTest()).toEqual(['savant', { skill: { id: 'savoir', spec: 'reikland' } }, libelle(SAVOIR), []]);
     expect(fenetreDesParticipants(get())?.participants).toBeUndefined();
   });
@@ -625,11 +625,11 @@ describe('le Test au départ est d’Orientation ou du Savoir du lieu, jeté sur
   it('participants réglés puis voie changée : la voie remet l’équipe à son proposé, Soutien recalculé', () => {
     partirAvec('reikland');
     jusquAuTestDOrientation();
-    get().jetRegler('test', 'voie', ORIENTATION);
-    get().jetRegler('test', 'participants', ['savant']);
+    get().jetRegler('cascade', 'voie', ORIENTATION, idDuTest(get()));
+    get().jetRegler('cascade', 'participants', ['savant'], idDuTest(get()));
     expect(jetDuTest()).toEqual(['savant', { skill: { id: 'orientation' } }, libelle(ORIENTATION), []]);
-    get().jetRegler('test', 'voie', SAVOIR);
-    get().jetRegler('test', 'voie', ORIENTATION);
+    get().jetRegler('cascade', 'voie', SAVOIR, idDuTest(get()));
+    get().jetRegler('cascade', 'voie', ORIENTATION, idDuTest(get()));
     expect(jetDuTest()).toEqual(['guide', { skill: { id: 'orientation' } }, libelle(ORIENTATION), ['savant']]);
   });
 
@@ -640,7 +640,7 @@ describe('le Test au départ est d’Orientation ou du Savoir du lieu, jeté sur
     expect([fenetre?.participants, fenetre?.voie?.choisie, fenetre?.voie?.options]).toEqual([
       undefined, SAVOIR, [{ valeur: ORIENTATION, libelle: libelle(ORIENTATION) }, { valeur: SAVOIR, libelle: libelle(SAVOIR) }],
     ]);
-    get().jetRegler('test', 'voie', ORIENTATION);
+    get().jetRegler('cascade', 'voie', ORIENTATION, idDuTest(get()));
     expect([jetDuTest(), fenetreDesParticipants(get())?.voie?.choisie]).toEqual([['savant', { skill: { id: 'orientation' } }, libelle(ORIENTATION), []], ORIENTATION]);
   });
 
@@ -836,7 +836,7 @@ describe('ce que le temps d’une Étape change à ses Activités, ses voyageurs
 
   describe('un temps qui effraie les bêtes d’un Trait : le Test de chaque cavalier, sinon la bête s’enfuit ; Lustria 83 l.56 ; EDOC 08 l.233', () => {
     const effraie = (trait: Id<'trait'>): Variante['pluie'] => ({ consequence: {
-      kind: 'test', test: { skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire', chacun: 'pourSoi', gate: { kind: 'beteAuTrait', trait: { id: trait } } },
+      kind: 'test', test: { skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire', chacun: 'pourSoi', when: { kind: 'beteAuTrait', trait: { id: trait } } },
       reussite: { kind: 'sequence', etapes: [] },
       echec: { kind: 'sequence', etapes: [
         { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'montureEnFuite', auTrait: { id: 'dresse-monture' } }] } },

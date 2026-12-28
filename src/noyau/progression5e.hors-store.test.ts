@@ -8,11 +8,11 @@ import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { pratiquer, expertDeTest } from './interlude.testkit';
+import { pratiquer, expertDeTest, activiteOuverte } from './interlude.testkit';
 import { createHero } from '../engine/character';
 import { adresseDeCreation } from '../engine/adresseDeCreation';
 import { makeRNG } from '../engine/dice';
-import { preparerLesObjetsDuCatalogue } from '../engine/items';
+import { preparerLesObjetsDuCatalogue } from '../engine/items/dotations';
 import { coutDeLAugmentation } from '../engine/advancement';
 import { casesDuNiveau } from '../engine/casesDeCarriere';
 import { perdreUnStanding } from '../engine/social';
@@ -136,7 +136,7 @@ describe('Talents et hors carrière (CRB 045 l.58-60 ; CRB 018 l.67-73)', () => 
     const { banc, lu } = banc5e(voleur('5e'), regles);
     banc.getState().acheterLaCaracteristique(lu().id, 'force');
     expect(lu().charAdvances?.force).toBe(5);
-    expect(buildAdvancementView(banc.getState(), lu()).targets.map((c) => c.level)).toEqual([2]);
+    expect(buildAdvancementView(banc.getState(), lu()).targets.map((c) => c.niveau)).toEqual([2]);
     const quatre = banc5e(voleur(), regles);
     quatre.banc.getState().acheterLaCaracteristique(quatre.lu().id, 'force');
     expect(quatre.lu().charAdvances?.force, 'témoin 4e : le mentor manque').toBeUndefined();
@@ -198,7 +198,7 @@ describe('Cases de carrière et passage de niveau (CRB 018 l.19-27 ; CRB 048 l.2
     aLIntermede(banc);
     acheter(banc, lu().id, ['agilite', 'initiative', 'force-mentale'], 10);
     const avant = structuredClone(lu().items);
-    const offre = buildAdvancementView(banc.getState(), lu()).targets.find((cible) => cible.level === 2);
+    const offre = buildAdvancementView(banc.getState(), lu()).targets.find((cible) => cible.niveau === 2);
     expect(offre?.refus).toBeNull();
     const geste = offre!.geste;
     if (geste.verbe !== 'changerDeCarriere') throw new Error(geste.verbe);
@@ -261,7 +261,7 @@ describe('Changement de carrière (CRB 048 l.72)', () => {
 describe('Entraînement et Apprentissage hors carrière (CRB 048 l.214-226)', () => {
   function interlude(h: Combatant) {
     const banc = ouvrirLeBanc();
-    banc.setState({ party: [h], battle: null, interlude: null, bank: [], pendingOrders: [], pendingActivity: null, journal: [] });
+    banc.setState({ party: [h], battle: null, interlude: null, bank: [], pendingOrders: [], pendingCascade: null, journal: [] });
     banc.getState().lancerLaScene(testScene());
     creditBourse(banc.getState, banc.setState, h.id, fromBrass(100_000));
     banc.getState().ensemencerLeTirage(13);
@@ -289,7 +289,7 @@ describe('Entraînement et Apprentissage hors carrière (CRB 048 l.214-226)', ()
     expect(o.xpCost).toBe(100);
     const avant = argent();
     pratiquer(banc.getState, lu().id, 'learn-5e', { talentId: cleDuTalentAApprendre(o), tuteur: 4 });
-    expect(banc.getState().pendingActivity, 'aucun Test ne s’ouvre').toBeNull();
+    expect(activiteOuverte(banc.getState()), 'aucun Test ne s’ouvre').toBeNull();
     expect(lu().talents.find((t) => t.talentId === o.id)?.times).toBe(1);
     expect(lu().xp).toBe(100_000 - 100);
     expect(avant - argent()).toBe(4 * PA_PER_SC);

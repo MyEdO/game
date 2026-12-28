@@ -11,6 +11,7 @@
  *     désignent le MÊME siège ;
  *  6. SOLO bit-à-bit, en combat ET hors combat : le joueur unique garde TOUTES ses dépenses.
  */
+import { etapeDuSoinDe, soinTenu } from './soin.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { nomDe } from '../engine/nom';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -28,8 +29,9 @@ import { testScene } from '../scenes/test-fixture';
 import { createHero } from '../engine/character';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { pratiquer } from './interlude.testkit';
+import { pratiquer, activiteOuverte, idDeLActivite } from './interlude.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
+import { etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -67,10 +69,8 @@ const etapeDeCourse = () => g().pendingCascade?.participants.find((e) => e.kind 
 
 const INFLUENCE: RollVerb[] = ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat'];
 const CORRUPTION_VERBS = verbs('cascadeEnBande', [...INFLUENCE, 'deciderLIssue']);
-const HEAL_VERBS = verbs('soins', INFLUENCE);
 const RUN_VERBS = verbs('cascade', ['lancer', 'relancer', 'ajouterUnDR', 'forcerLaReussite', 'imposerLeResultat', 'pactiser']);
-const DISENGAGE_VERBS = verbs('desengagement', ['relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat']);
-const ACTIVITY_VERBS = verbs('activite', INFLUENCE);
+const ACTIVITY_VERBS = verbs('cascade', INFLUENCE);
 
 describe('#1015 — sonde 1 : `corruption` sous une fenêtre PRIORITAIRE d’un autre siège', () => {
   it('le siège du CORROMPU dépense, celui de la fenêtre active non', () => {
@@ -92,21 +92,16 @@ describe('#1015 — sonde 1 : `corruption` sous une fenêtre PRIORITAIRE d’un 
 });
 
 describe('#1015 — sonde 2 : `heal` par un SOIGNEUR PNJ (hors `actorIn`)', () => {
-  it('AUCUN siège n’influence le jet d’un soigneur PNJ ; son lancer suit le repli universel', () => {
-    // Un PNJ n'a ni Chance ni Résilience à dépenser : personne n'influence son jet, et l'AFFICHAGE
-    // comme l'INTENT répondent pareil (même prédicat `seatInfluences`). Le pending porte l'id du PNJ
-    // (`soinDeLActe` : `healerId: soigneur.id ?? 'pnj-soigneur'`), absent du groupe ET du combat — le Test
-    // roule sur une valeur BAKÉE (`p.skillValue`, `jetDuSoin` de `rollFlowSpecs.ts`).
+  it('AUCUN siège n’influence le jet d’un soigneur PNJ ; celui de son patient le lance', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Blessé', seed: 1 });
     hero.id = 'b';
     hero.wounds = { ...hero.wounds, current: hero.wounds.max - 5 };
     banc.setState({ battle: null, mode: 'exploration', scene: testScene(), party: [hero], net: NET_COOP });
     ouvrirLeMedecin(g, banc.setState, 'b', { id: 'medecin-de-scene', label: nomDe({ id: 'medecin-de-scene', label: 'Barbier-chirurgien' }), skill: { id: 'guerison', value: 45 }, intBonus: 3, acts: [{ act: 'blessures' }] });
-    expect(g().pendingHeal?.healerId, 'précondition : le brouillon du soin, au PNJ de scène').toBe('medecin-de-scene');
-    for (const i of HEAL_VERBS.filter((v) => v !== 'jetLancer@soins')) expect(seats(i), `${i} : un PNJ n’a ni Chance ni Résilience à dépenser`).toEqual([false, false, false]);
-    // Le lancer ne dépense rien : sans siège au porteur, il suit le repli universel — l'infirmerie, à tous tant
-    // qu'aucun jet n'est lancé (`decideurDuSoin`).
-    expect(seats('jetLancer@soins')).toEqual([true, true, true]);
+    const { id } = etapeDuSoinDe(banc);
+    expect(soinTenu(g())?.healerId, 'précondition : le soin est au PNJ de scène').toBe('medecin-de-scene');
+    for (const i of RUN_VERBS.filter((v) => v !== 'jetLancer@cascade')) expect(seats(i, id), `${i} : un PNJ n’a ni Chance ni Résilience à dépenser`).toEqual([false, false, false]);
+    expect(seats('jetLancer@cascade', id)).toEqual([false, true, false]);
   });
 });
 
@@ -119,11 +114,11 @@ describe('#1015 — sonde 4 : `disengage`, Test OPPOSÉ — le porteur est le MO
     const e = mk('e', 'ennemi', { x: 1, y: 0 }, { engagedWith: ['a'], advantage: elanFixe(0)});
     banc.setState({ battle: arena([a, e]), mode: 'battle', scene: testScene(), net: NET_COOP, party: [a] });
     g().rompreLEngagement();
-    const pd = g().pendingDisengage!;
-    expect([pd.moverId, pd.foeId], 'précondition : mover et foe sont deux sièges DIFFÉRENTS').toEqual(['a', 'e']);
-    for (const i of DISENGAGE_VERBS) {
-      // Le champ `foeId` donnerait [false,false,true] : l'Esquive du fuyard influencée par son adversaire.
-      expect(seats(i), `${i} : la Chance de l’Esquive appartient au fuyard`).toEqual([true, false, false]);
+    prendreLaVoie(g, 'esquive');
+    const { id, actorId, meta } = etapeTenue(g(), 'esquiveDuDesengagement')!;
+    expect([actorId, meta?.opposed?.attackerId], 'précondition : mover et foe sont deux sièges DIFFÉRENTS').toEqual(['a', 'e']);
+    for (const i of RUN_VERBS) {
+      expect(seats(i, id), `${i} : la Chance de l’Esquive appartient au fuyard`).toEqual([true, false, false]);
     }
   });
 });
@@ -132,16 +127,16 @@ describe('#1015 — sonde 5 : `activity` (hors combat) — accord avec la route 
   it('le propriétaire du héros joue son Activité, et les deux routes d’`intentAllowedFor` concordent', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'charlatan', label: 'H', seed: 1 });
     hero.id = 'b';
-    banc.setState({ party: [hero], battle: null, interlude: null, bank: [], pendingOrders: [], pendingActivity: null, net: NET_COOP });
+    banc.setState({ party: [hero], battle: null, interlude: null, bank: [], pendingOrders: [], pendingCascade: null, net: NET_COOP });
     g().lancerLaScene(testScene());
     banc.setState({ net: NET_COOP });
     g().ouvrirLInterlude(3);
     draineCascade(banc.getState); // les dés d'Événement sont des étapes de séquence : elle se joue avant les Activités
     withActingSeat(1, () => pratiquer(g, 'b', 'revenus'));
-    expect(g().pendingActivity?.heroId, 'précondition : l’Activité du héros `b` est ouverte').toBe('b');
+    expect(activiteOuverte(g())?.heroId, 'précondition : l’Activité du héros `b` est ouverte').toBe('b');
     // Route du choix de l'interlude (le héros de la rangée) et route par PORTEUR nomment le même siège.
     expect([0, 1, 2].map((s) => intentAllowedFor(g(), s, 'fenetreChoisir', ['interlude', 'pratiquer', true, 'b']))).toEqual([false, true, false]);
-    for (const i of ACTIVITY_VERBS) expect(seats(i), i).toEqual([false, true, false]);
+    for (const i of ACTIVITY_VERBS) expect(seats(i, idDeLActivite(g())), i).toEqual([false, true, false]);
   });
 });
 
@@ -158,13 +153,13 @@ describe('#1015 — sonde 6 : SOLO bit-à-bit', () => {
   it('HORS COMBAT (Activité d’interlude) : idem', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'charlatan', label: 'H', seed: 2 });
     hero.id = 'a';
-    banc.setState({ party: [hero], battle: null, interlude: null, bank: [], pendingOrders: [], pendingActivity: null, net: NET_SOLO });
+    banc.setState({ party: [hero], battle: null, interlude: null, bank: [], pendingOrders: [], pendingCascade: null, net: NET_SOLO });
     g().lancerLaScene(testScene());
     banc.setState({ net: NET_SOLO });
     g().ouvrirLInterlude(3);
     draineCascade(banc.getState); // les dés d'Événement sont des étapes de séquence : elle se joue avant les Activités
     pratiquer(g, 'a', 'revenus');
-    expect(g().pendingActivity?.heroId).toBe('a');
-    for (const i of ACTIVITY_VERBS) expect(intentAllowedFor(g(), 0, ...geste(i)), i).toBe(true);
+    expect(activiteOuverte(g())?.heroId).toBe('a');
+    for (const i of ACTIVITY_VERBS) expect(intentAllowedFor(g(), 0, ...geste(i, idDeLActivite(g()))), i).toBe(true);
   });
 });

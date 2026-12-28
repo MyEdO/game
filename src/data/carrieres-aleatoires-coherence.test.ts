@@ -9,7 +9,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { careers, carrieresAleatoires } from './index';
-import { tableDeCarrieres } from './schemas/defs/carrieres-aleatoires';
+import { tableDeCarrieres } from './schemas/defs/personnages/carrieres-aleatoires';
 import { bibliothequeDe, collectionDuCatalogue, composer } from './schemas/catalogue/catalogue';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 

@@ -12,7 +12,8 @@ import type { IssueDeTest } from './issueDeTest';
 import { viseLeTest } from './talentsPossedes';
 import { getTestPolicy } from './testPolicy';
 import { extendedTestStep } from './tests';
-import type { GameOp, PassiveMod } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { PassiveMod } from './ops/passifs';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { passifsSubis, passiveMods } from './trauma';
@@ -59,8 +60,8 @@ export function consignerLInspection(porteur: Combatant, id: string, { label, so
 /** Le geste d'inspecter un être en vue que chaque passif `sensDeLaMagie` de `c` lui offre, un par source. LDB 46 l.5-15 ; LDB 10 l.917-923 */
 const gestesDuSensDeLaMagie = (c: Combatant, cat: Catalogue): GesteOffertPorte[] => passiveMods(c, cat).flatMap(({ op, src }) => {
   if (op.op !== 'sensDeLaMagie' || !src) return [];
-  const { champs: [premier, ...suite], vents, test: { contre: _contre, talent: _talent, ...test }, seuil = 0, cout } = op, source = sourceDuCodex(src);
-  const dire = (champs: typeof op.champs): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'reveler', quoi: 'personne', champs, sensMagique: true, ...(vents ? { vents } : {}) } satisfies GameOp] } });
+  const { champs: [premier, ...suite], ventsDeMagie: vents, test: { contre: _contre, talent: _talent, ...test }, seuil = 0, cout } = op, source = sourceDuCodex(src);
+  const dire = (champs: typeof op.champs): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'reveler', quoi: 'personne', champs, sensMagique: true, ...(vents ? { ventsDeMagie: vents } : {}) } satisfies GameOp] } });
   return [{ id: `${src.category}/${src.id}`, ref: src, effet: {
     label: refLabel(src.category, src, undefined, cat), bonus: 0, duration: { scale: 'permanent' }, ...(source ? { source } : {}),
     gesteOffert: { viseUnEtre: true, ...(cout ? { cout } : {}), flow: { kind: 'test', test, echec: EMPTY_FLOW, reussite: suite.length

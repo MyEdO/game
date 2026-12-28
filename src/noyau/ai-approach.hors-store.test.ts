@@ -2,7 +2,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { aiApproachPlan } from './combat/deplacement';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { chooseEnemyAction, type EnemyTurnInput } from './monde/ai';
 import type { Combatant } from '../engine/types';
 import { chebyshev } from '../engine/grid';

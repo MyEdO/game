@@ -146,7 +146,7 @@ describe('heroDeFiche — le héros d\'une fiche imprimée', () => {
   });
 
   it('une possession hors catalogue devient autant d\'objets sans stats que sa quantité imprimée', () => {
-    const h = heroDeFiche({ ...HALFLING_HERBORISTE, trappings: [...HALFLING_HERBORISTE.trappings, { text: 'Gamelles', qte: 2 }] }, idsDeTest, cat);
+    const h = heroDeFiche({ ...HALFLING_HERBORISTE, trappings: [...HALFLING_HERBORISTE.trappings, { texte: 'Gamelles', qte: 2 }] }, idsDeTest, cat);
     const gamelles = (h.items ?? []).filter((i) => i.label === 'Gamelles');
     expect(gamelles.map((i) => [i.kind, i.trappingId, i.enc])).toEqual([['misc', undefined, 0], ['misc', undefined, 0]]);
     expect(new Set(gamelles.map((i) => i.uid)).size).toBe(2);

@@ -21,6 +21,8 @@ import {
   naitreDOffice,
   draineEtapes,
 } from '../../noyau/cascade.testkit';
+import { idDeLIncantation } from '../../noyau/incantation.testkit';
+import { incantationEnCours } from '../../noyau/etapeDIncantation';
 
 const NET = (mode: 'hote' | 'invite', mySeat: number, invite: string): NetState => ({
   ...initialNet(), mode, mySeat, roomCode: 'ABCDEF', seatNames: { 0: 'Hôte', 1: 'Antoine' }, presence: {},
@@ -63,10 +65,10 @@ describe('Incantation en coop : la même fenêtre des deux côtés, le choix au 
     host.addGuest(a, 1);
     guest.connect(b);
     castSpell(banc.getState, banc.setState, lanceurEnCombat, lanceurEnCombat, 'arme-aethyrique', null);
-    expect(banc.getState().pendingCast, 'chemin : l’incantation du héros de l’invité s’ouvre chez l’hôte').toMatchObject({ casterId: L.id, result: null });
-    guest.sendIntent('jetLancer', ['incantation']);
-    guest.sendIntent('jetImposerLeResultat', ['incantation', 11]);
-    expect(banc.getState().pendingCast!.result, 'chemin : le jet de l’invité est tombé chez l’hôte, au Critique').toMatchObject({ isCritical: true });
+    expect(incantationEnCours(banc.getState()), 'chemin : l’incantation du héros de l’invité s’ouvre chez l’hôte').toMatchObject({ casterId: L.id, result: null });
+    guest.sendIntent('jetLancer', ['cascade', idDeLIncantation(banc.getState())]);
+    guest.sendIntent('jetImposerLeResultat', ['cascade', 11, idDeLIncantation(banc.getState())]);
+    expect(incantationEnCours(banc.getState())!.result, 'chemin : le jet de l’invité est tombé chez l’hôte, au Critique').toMatchObject({ isCritical: true });
     host.broadcastSnapshot();
     const chezLInvite = appliquerLInstantane(recus[recus.length - 1], { ...etatInitialDuJeu(), net: NET('invite', 1, L.id) }).etat;
     const vueHote = fenetreDIncantation(banc.getState());
@@ -76,9 +78,9 @@ describe('Incantation en coop : la même fenêtre des deux côtés, le choix au 
     const puissance = (v: FenetreDIncantation | null) => v?.critique?.options.find((o) => o.valeur === 'puissance')?.refus ?? null;
     expect(puissance(vueHote), 'chez l’hôte, l’effet du lanceur de l’invité est refusé').toBeTruthy();
     expect(puissance(vueInvite), 'chez l’invité, il est offert').toBeNull();
-    banc.getState().jetRegler('incantation', 'effetCritique', 'puissance');
-    expect(banc.getState().pendingCast!.critChoice, 'l’hôte ne tranche pas l’effet du lanceur de l’invité').toBeUndefined();
-    guest.sendIntent('jetRegler', ['incantation', 'effetCritique', 'puissance']);
-    expect(banc.getState().pendingCast!.critChoice).toBe('puissance');
+    banc.getState().jetRegler('cascade', 'effetCritique', 'puissance', idDeLIncantation(banc.getState()));
+    expect(incantationEnCours(banc.getState())!.critChoice, 'l’hôte ne tranche pas l’effet du lanceur de l’invité').toBeUndefined();
+    guest.sendIntent('jetRegler', ['cascade', 'effetCritique', 'puissance', idDeLIncantation(banc.getState())]);
+    expect(incantationEnCours(banc.getState())!.critChoice).toBe('puissance');
   });
 });

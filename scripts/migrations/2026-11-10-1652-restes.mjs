@@ -4,7 +4,7 @@
  *
  *   rangée (table)                       geste
  *   `culte-de-la-personnalite` (bord)    le second d10, le nombre d'initiés, est tiré et annoncé : `narrative`
- *                                        verbatim à `nombre` 1d10 après la table de l'allégeance   MDG 15 l.154-155
+ *                                        verbatim à `count` 1d10 après la table de l'allégeance   MDG 15 l.154-155
  *   `passager-clandestin` (escale)       échec du Test de Perception : la table du passager se joue sous une op
  *                                        `delayed` de 1d10 jours, ouverte par la découverte verbatim     MDG 15 l.258
  *   `offre-de-mission` (escale)          `choice` accepter le colis : op navire `commission` de 200 CO  MDG 15 l.261
@@ -38,8 +38,8 @@ const CONSIGNE = 'consigne utilisateur 2026-11-07';
 const d10 = { dice: { n: 1, sides: 10 } };
 const CO = 240;
 
-const INITIES = { op: 'narrative', text: "combien d'initiés sensibles à ses paroles il a rassemblés", nombre: d10 };
-const DECOUVERTE = { op: 'narrative', text: 'vous découvrez sa présence' };
+const INITIES = { op: 'narrative', texte: "combien d'initiés sensibles à ses paroles il a rassemblés", count: d10 };
+const DECOUVERTE = { op: 'narrative', texte: 'vous découvrez sa présence' };
 const COMMISSION = { kind: 'choix', invite: 'Accepter le colis', options: [{ id: 'oui', label: 'Oui', flow: { kind: 'effet', effet: { type: 'ops', on: 'navire', ops: [{ op: 'commission', montant: { brass: 200 * CO } }] } } }, { id: 'non', label: 'Non' }] };
 const VOILE_SANS_PROFIL = 51;
 const MAISON_DE_LA_POURSUITE = "Un navire hostile dont ni le chef ni l'équipage n'ont de profil à Voile (MDG 15 l.150, l.171 n'en donnent pas) mène sa Poursuite avec la Voile 51 du profil Marin (MDG 14 l.321).";

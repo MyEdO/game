@@ -13,7 +13,7 @@ import {
   collapsedTileKey, FABRIQUES_DE_CLE_D_ARETE, isWalkable, poserLesSols, type ArchitectureBody, type BatimentDeplace, type Layer, type Scene, type SceneDeLaPartie, type WallSeg,
 } from './monde/scene';
 import { porterLEntite } from './planDeNavire';
-import { bodyFootCells } from './sceneEdit';
+import { bodyFootCells } from './sceneEdit/toitures';
 import { decalage, porterLesCases } from './translationDeLaScene';
 
 const cle = (x: number, y: number): string => `${x},${y}`;

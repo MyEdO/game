@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { listerArbre, listerDossier } from '../../scripts/guards/lib/lister.mjs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { schema as characteristicsSchema } from './schemas/defs/characteristics';
+import { schema as characteristicsSchema } from './schemas/defs/personnages/characteristics';
 import { DEFS_DE_DOCUMENT, validateDataset } from './schemas/validate';
 import type { RacineDocument } from './schemas/types';
 import { catalogueDuProcessus } from './catalogueDuProcessus';

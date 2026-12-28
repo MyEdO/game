@@ -7,7 +7,7 @@ import { autresCarrieres, buildAdvancementView, changementVers, type CareerTarge
 import { exigenceDuNiveau, niveauSuivant, planDuNiveau } from './monde/planDuNiveau';
 import { emptyScene } from './monde/scene';
 import { valeurDuCombattant } from './valeurDuCombattant';
-import { activiteDuChangement } from './verdictsDInterlude';
+import { activiteDuChangement } from './verdictsDInterlude/accueil';
 import { alternatifDeTest, lignesDeTest, niveauxDeTest } from '../data/carriereDeTest.testkit';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';

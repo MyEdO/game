@@ -13,6 +13,8 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 const CATALOGUE = catalogueDeTest(livreDe(catalogueDuBanc({ 'combat-aa-blessures': 'aa' })));
 let banc: Banc;
@@ -39,11 +41,11 @@ function attaqueForcee(current: number) {
   banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), movementUsed: 0, movedPreAction: false, acted: false } });
   cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
   seedBattleRng(3);
-  banc.getState().jetLancer('attaque');
-  expect(banc.getState().pendingAttack!.result!.hit, 'la graine fait rater le jet').toBe(false);
-  banc.getState().jetForcerLaReussite('attaque');
-  banc.getState().jetImposerLeResultat('attaque', 21);
-  expect(banc.getState().pendingAttack!.result!.hit).toBe(true);
+  lancerLAttaque(banc.getState());
+  expect(attaqueEnCours(banc.getState())!.result!.hit, 'la graine fait rater le jet').toBe(false);
+  banc.getState().jetForcerLaReussite('cascade', idDeLAttaque(banc.getState()));
+  banc.getState().jetImposerLeResultat('cascade', 21, idDeLAttaque(banc.getState()));
+  expect(attaqueEnCours(banc.getState())!.result!.hit).toBe(true);
 }
 
 describe('fenetreDAttaque.critiqueALocaliser — LDB 17 l.68', () => {
@@ -51,9 +53,9 @@ describe('fenetreDAttaque.critiqueALocaliser — LDB 17 l.68', () => {
     attaqueForcee(0);
     const f = fenetreDAttaque(banc.getState())!;
     expect(f.critiqueALocaliser).not.toBeNull();
-    expect(f.critiqueALocaliser!.geste).toMatchObject({ verbe: 'jetRegler', flux: 'attaque', reglage: 'localisationDuCritique' });
+    expect(f.critiqueALocaliser!.geste).toMatchObject({ verbe: 'jetRegler', flux: 'cascade', reglage: 'localisationDuCritique' });
     expect([...f.critiqueALocaliser!.options.map((o) => o.valeur)].sort()).toEqual([...LOCALISATIONS_DE_COUP].sort());
-    banc.getState().jetRegler('attaque', 'localisationDuCritique', 'jambeG');
+    banc.getState().jetRegler('cascade', 'localisationDuCritique', 'jambeG', idDeLAttaque(banc.getState()));
     expect(fenetreDAttaque(banc.getState())!.critiqueALocaliser!.choisie).toBe('jambeG');
   });
 

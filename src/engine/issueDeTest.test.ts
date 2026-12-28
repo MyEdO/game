@@ -4,7 +4,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { LIVRE_D_EXPOSITION } from './expositionDeTest.testkit';
 import { issueDeLaCible, issueDeMarge, issueDeTest, type IssueDeTest } from './issueDeTest';
-import type { OpsCtx } from './ops';
+import type { OpsCtx } from './ops/contexte';
 import { getTestPolicy } from './testPolicy';
 import { bumpSL, cibleBrute, ECHEC_SANS_JET, evaluateTest, jetPose } from './tests';
 import { drFixe, verdictFixe } from './tests.testkit';

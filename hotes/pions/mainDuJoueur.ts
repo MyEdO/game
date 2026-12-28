@@ -6,7 +6,8 @@
  * kit (`recitDeLaFenetre`, `GABARITS.recit`) ; et le refus du dernier geste, ou ce que la carte attend du joueur (`consigneDeLaCarte`). L'écran de combat la pose quand sa
  * file est rattrapée et la retire tant qu'un pas reste à poser (`hotes/pions/ecranDeCombat.ts`). Aucune règle n'y entre.
  */
-import { garnitureDuRapide, zonesDeLEcran } from '../../src/hote/ecran';
+import { garnitureDuRapide } from '../../src/hote/ecran/tour';
+import { zonesDeLEcran } from '../../src/hote/ecran/ensemble';
 import type { PanneauDeLHote } from '../../src/hote/elements';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { clesARetenir, fenetreDuCombat, fenetreSansLecture, seDeploie } from '../../src/hote/fenetreDeCombat';

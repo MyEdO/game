@@ -13,6 +13,8 @@ import type { Suite } from './pont';
 const { appel } = table();
 const jouer = (b: Bouton): Suite => drainer(appel, appel('jouer', b.jeu)).suite;
 const focus = (suite: Suite): Bouton => enFocus(suite.vue)!;
+/** Le geste qui clôt l'étape au dé tombé. */
+const clore = (suite: Suite): Suite => jouer(suite.vue.zones['fenetre.gestes'].find((b): b is Bouton => b.type === 'bouton' && b.libelle === 'Appliquer')!);
 const corps = (suite: Suite) => Object.fromEntries(suite.vue.zones['fenetre.corps'].map((e) => [e.id, e]));
 const parId = (e: Entite) => Object.fromEntries(e.elements.map((x: Element) => [x.id, x]));
 
@@ -39,7 +41,7 @@ describe('la bataille de masse par le pont', () => {
     expect(suite.vue.projection.fenetre?.cle, 'le jet de la Scène tient la main').toBe('cascade');
     expect(suite.vue.zones['fenetre.corps'].some((e) => e.id.startsWith('scene/')), 'la bataille ne se montre pas sous le jet').toBe(false);
     suite = jouer(focus(suite));
-    suite = jouer(suite.vue.zones['fenetre.gestes'].find((b): b is Bouton => b.type === 'bouton' && b.libelle === 'Continuer')!);
+    suite = clore(suite);
     c = corps(suite);
     expect((parId(c['scene/motivation'] as Entite).engager as Bouton).refus, 'la Scène résolue se ferme').toBe('Cette Scène est déjà résolue.');
 
@@ -47,7 +49,7 @@ describe('la bataille de masse par le pont', () => {
     for (const armee of ['alliée', 'ennemie']) {
       expect(suite.vue.projection.fenetre?.cle, `le Test de Puissance de l’armée ${armee} tient la main`).toBe('cascade');
       suite = jouer(focus(suite));
-      suite = jouer(suite.vue.zones['fenetre.gestes'].find((b): b is Bouton => b.type === 'bouton' && b.libelle === 'Continuer')!);
+      suite = clore(suite);
     }
     c = corps(suite);
     expect(c['bataille/geste/0'], 'le Rassemblement entre deux Rounds').toMatchObject({ libelle: 'Rassemblement', refus: null });

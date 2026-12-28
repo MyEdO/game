@@ -1,6 +1,7 @@
 import type { Jeu } from '../etat';
 import type { Get } from '../flowTypes';
-import type { RituelEnCours, SortJoue } from '../pendings';
+import type { RituelEnCours } from '../pendings/incantation';
+import type { SortJoue } from '../pendings/coup';
 import type { Combatant } from '../../engine/types';
 import type { ModLine } from '../../engine/combat';
 import { isMagicMissile, castInfoIsPrayer, domaineQuiRegit } from '../../engine/magic';
@@ -23,7 +24,7 @@ import { porteeEnCases } from '../../engine/grid';
 import { degatsMoyensDuSort, drsMedians } from '../monde/aiSpellValue';
 import { spellIsOffensive } from '../../engine/polariteDesOps';
 import { combatantsWithinRadius } from '../monde/combatGeometry';
-import { modsDeLaPeriode } from '../verdictsDInterlude';
+import { modsDeLaPeriode } from '../verdictsDInterlude/periode';
 import { valeurDeLaZone } from '../combatManeuvers';
 import { effetsAgissants } from '../../engine/suspension';
 import type { SouffleDuSort } from './lancer';
@@ -54,7 +55,7 @@ export function castWardLine(s: JeuAvecCatalogue, target: Combatant, spell: Spel
     if (isOutOfAction(w, cat) || !w.pos) continue;
     for (const e of effetsAgissants(w)) {
       if (!e.castWard || (e.castWard.sorts && !(spell.id !== undefined && e.castWard.sorts.includes(spell.id)))) continue;
-      if (!combatantsWithinRadius(s.scene, w.pos, w.altitude, porteeEnCases(e.castWard.radiusMeters, echelleDe(s.scene)), [target], undefined, (_centre, c) => distanceDeCombat(s.scene, w, c, cat)).length) continue;
+      if (!combatantsWithinRadius(s.scene, w.pos, w.altitude, porteeEnCases(e.castWard.radiusM, echelleDe(s.scene)), [target], undefined, (_centre, c) => distanceDeCombat(s.scene, w, c, cat)).length) continue;
       if (!best || Math.abs(e.castWard.mod) > Math.abs(best.value))
         best = { label: e.label, value: e.castWard.mod, famille: 'jet', ref: effectRef(e), by: [{ id: w.id }] };
     }
@@ -84,7 +85,7 @@ export function castContextMods(
   const env = domainEnvironmentBonus(sousLePrisme(sortDuDomaine, magieDuLieu(s, caster)), sceneDuLieu(s)?.environment, test, cat);
   // La ligne de Domaine (attribut ET environnement) porte SON Domaine en référence : c'est lui, pas une
   // règle générique, qui décrit le bonus (Aqshy/Ghyran — LDB 48 l.203/690).
-  const dref = sortDuDomaine.domainId ? { category: 'domains', id: sortDuDomaine.domainId.id } : undefined;
+  const dref = sortDuDomaine.domain ? { category: 'domains', id: sortDuDomaine.domain.id } : undefined;
   const garde = opts?.skipWard || castInfoIsPrayer(spell) || !spellIsOffensive(spell, cat) ? [] : passiveMods(target, cat).flatMap((m): ModLine[] =>
     (m.op.op === 'incomingAttackMod' && m.op.incantation ? [{ ...passivePartLine(m, m.op.amount, cat), famille: 'circonstance' }] : [])); // DPG 34 l.231
   const mods: ModLine[] = [

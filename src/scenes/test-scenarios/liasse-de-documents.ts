@@ -66,7 +66,7 @@ export const scenario: TestScenario = {
             {
               id: LIASSE,
               desc: 'La liasse est rangée par chapitre.',
-              choices: [
+              choix: [
                 ...CHAPITRES.map((ch) => ({ id: ch.id, label: ch.label, next: { id: ch.id } })),
                 { id: 'refermer-liasse', label: 'Refermer la liasse.' },
               ],
@@ -74,7 +74,7 @@ export const scenario: TestScenario = {
             ...CHAPITRES.map((ch) => ({
               id: ch.id,
               desc: ch.label,
-              choices: [
+              choix: [
                 ...ch.documents.map((d) => ({
                   id: `lire-${d.id}`,
                   label: `Lire « ${d.titre} ».`,

@@ -142,7 +142,7 @@ describe('état civil', () => {
 
   it('le physique tiré (graine 7, Reiklander) ; sans espèce, inchangé', () => {
     expect(avecLePhysique(pret(), cat)).toMatchObject({
-      age: 25, height: 172, eyes: [{ id: 'gris', colonne: 'humain' }], hair: { id: 'brun-clair', colonne: 'humain' },
+      age: 25, height: 172, yeux: [{ id: 'gris', colonne: 'humain' }], cheveux: { id: 'brun-clair', colonne: 'humain' },
     });
     const vide = page();
     expect(physiqueATirer(vide, cat)).toBe(vide);

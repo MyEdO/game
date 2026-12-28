@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps } from './meta';
 import { ref } from './ref';
-import { enumNomme } from './valeurs';
+import { enumNomme } from './valeurs/enums';
 
 /** La table où se tire la prédiction, ce qu'une mort conforme laisse au prochain personnage du joueur (`succession`), et la
  *  Chance rendue aux alliés. LDB 10 l.315 ; CRB 021 l.203 */

@@ -9,7 +9,7 @@ import { nouvelEntete, scenarioDeTest } from '../hote/partieDeTest';
 import { catalogueDeLaPartie } from '../hote/contenu';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { fabriqueLocale } from '../engine/fabriqueDId';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
 
 const CATALOGUE = catalogueDeLaPartie([]);

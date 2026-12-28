@@ -14,18 +14,20 @@ import { estUnPoison } from '../engine/consumables';
 import { drDExposition } from '../engine/exposure';
 import { applyHealWounds } from '../engine/healing';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, itemFromTrappingRef } from '../engine/items';
-import { applyOps, type GameOp } from '../engine/ops';
+import { itemFromTrappingById, itemFromTrappingRef } from '../engine/items/gabarit';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { blessuresDExposition } from '../engine/passifsDePrivation';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { catalogueDuBanc, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { offresDeLActif } from './actionRegistry';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { touchActors } from './combatOrParty';
 import { testScene } from '../scenes/test-fixture';
 import { gestesDeLObjet } from './gestesDeLObjet';
+import { idDuTest } from './testDeScene.testkit';
 
 const source = { book: 'core-rulebook-5e', page: 183 } as const;
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
@@ -51,15 +53,15 @@ const catalogueDe = (coeur: '4e' | '5e'): Catalogue => {
     ...livre,
     'trappings.json': [...(livre['trappings.json'] ?? []),
       objet(HERBE, {
-        preparation: 'cru', consumable: feuille(agilite(1)), consumableDuration: { hours: 1 },
+        preparation: 'cru', consumable: feuille(agilite(1)), consumableDuration: { heures: 1 },
         preparations: [{ id: 'cataplasme', consumable: siHerboriste(feuille({ op: 'heal', amount: { dice: { n: 1, sides: 10 } }, perdues: 'froid' })), dose: 'jour' }],
         variants: [{ when: { coeur: '5e' }, source, consumable: feuille(agilite(2)) }],
       }),
       objet(RACINE, {
-        preparation: 'cru', consumable: resistePuis(feuille(agilite(-10))), consumableDuration: { hours: 4 },
+        preparation: 'cru', consumable: resistePuis(feuille(agilite(-10))), consumableDuration: { heures: 4 },
         preparations: [
-          { id: 'cataplasme', consumable: siHerboriste(feuille(agilite(20))), consumableDuration: { days: 1 } },
-          { id: 'potion', consumable: resistePuis(feuille(agilite(-5))), consumableDuration: { hours: 4 } },
+          { id: 'cataplasme', consumable: siHerboriste(feuille(agilite(20))), consumableDuration: { jours: 1 } },
+          { id: 'potion', consumable: resistePuis(feuille(agilite(-5))), consumableDuration: { heures: 4 } },
         ],
       }),
       objet(SOLVANT, { specsSource: 'poisons', consumable: feuille({ op: 'leverLEffetDurable', origine: { id: '$arg' } } as GameOp) }),
@@ -214,9 +216,9 @@ describe('l’antidote d’un objet à préparations (ZI 13 l.520, l.549-551)', 
   const antidote = (): ItemInstance => ({ ...itemFromTrappingRef({ id: idDObjet(SOLVANT, CAT)!, spec: RACINE }, idsDeTest, undefined, undefined, CAT)!, uid: 'antidote' });
   const empoisonner = (banc: Banc, uid: string, preparation?: 'potion'): void => {
     banc.actions.utiliserLObjet(uid, preparation);
-    banc.getState().jetLancer('test');
-    banc.getState().jetImposerLeResultat('test', 98);
-    banc.getState().jetValider('test');
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    banc.getState().jetImposerLeResultat('cascade', 98, idDuTest(banc.getState()));
+    banc.getState().jetValider('cascade');
   };
 
   it('lève les préparations qui empoisonnent, par défaut ou non, et laisse le bienfait du cataplasme', () => {

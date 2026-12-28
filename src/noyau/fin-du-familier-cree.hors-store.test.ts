@@ -14,7 +14,7 @@ import type { Combatant } from '../engine/types';
 import { texteRedige } from '../hote/journal.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { advanceTurn } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
 import { constaterLesMisesHorsDeCombat, finalizeBattle } from './combat/finDeCombat';
 import { finalizeHeroDeath, instantaneAvantLeCoup } from './combat/critique';
 import { touchActors } from './combatOrParty';

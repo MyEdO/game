@@ -8,7 +8,7 @@ import { jugerSousCatalogue, parserSousCatalogue } from './schemas/catalogue/ref
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { idDe, reperesDuParse, type RepereDeMesure } from './schemas/grammaire/ref';
 import { idsDe } from './schemas/catalogue/ids';
-import { especeDApparenceSchema } from './schemas/grammaire/valeurs';
+import { especeDApparenceSchema } from './schemas/grammaire/valeurs/objets';
 import { SCHEMA_DEFS } from './schemas/_registry.generated';
 import { projetSchema } from './schemas/defs-scenes/projet';
 import { BIBLIOTHEQUE } from './_racines-vivantes.generated';

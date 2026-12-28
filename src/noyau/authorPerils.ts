@@ -1,13 +1,13 @@
 /**
  * PÉRILS D'AUTEUR D'UNE ROUTE (#1426) — SOURCE UNIQUE, partagée par le voyage TERRESTRE
- * (`travelFlow`) et MARITIME (`seaVoyageFlow`). Un péril d'auteur (`MapRoute.perils`) est une chance
- * par jour (`chancePct`) posée à l'ÉDITEUR ; s'il se déclenche, ses `Effect[]` s'appliquent, et un
+ * (`travelFlow`) et MARITIME (`voyageEnMer/`). Un péril d'auteur (`MapRoute.perils`) est une chance
+ * par jour (`chance`) posée à l'ÉDITEUR ; s'il se déclenche, ses `Effect[]` s'appliquent, et un
  * effet `transition` INTERROMPT le trajet.
  *
- * Ce que ce module remplace : deux boucles `for (peril of route.perils) { if (d100 > chancePct)
+ * Ce que ce module remplace : deux boucles `for (peril of route.perils) { if (d100 > chance)
  * continue; … }` qui roulaient leur dé en silence — un dé de MONDE que le siège qui possède
  * l'environnement ne voyait jamais. Chaque péril est UNE étape (`worldStep`, évaluation
- * `'seuil'` : `dé ≤ chancePct`, ni bande ni DR — un pourcentage d'auteur n'est pas un Test), donc
+ * `'seuil'` : `dé ≤ chance`, ni bande ni DR — un pourcentage d'auteur n'est pas un Test), donc
  * posable sous « Dés fixés » et TRACÉE au journal qu'elle se déclenche ou non.
  *
  * L'INTERRUPTION passe par le verbe du séquenceur (`stopSequence`) : les périls suivants n'ont plus
@@ -30,7 +30,8 @@ import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { BuiltCascadeStep } from './stepBrand';
 import { worldStep } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { applyEffects, applyEffectsLoot, jouerFlowEntier } from './combatEffects';
+import { applyEffects, applyEffectsLoot } from './effets/effets';
+import { jouerFlowEntier } from './effets/marche';
 import { t } from '../i18n';
 import { tablesPosees, type FragmentDeTables, type InterruptionDePeril, type PartDeTable } from './tablesPosees';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -62,7 +63,7 @@ export function buildAuthorPerilSteps(route: MapRoute, interruptId: Interruption
     kind: AUTHOR_PERIL_KIND, worldOwner: true,
     label: dataLabel(peril.label),
     icon: 'interface/attention',
-    cible: Math.max(0, Math.min(100, peril.chancePct)),
+    cible: Math.max(0, Math.min(100, peril.chance)),
     rollLabel: peril.label,
     verdict: { reussite: t('seuil.survient'), echec: t('seuil.evite') },
     meta: { perilIndex: i, interruptId },

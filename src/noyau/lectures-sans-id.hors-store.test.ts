@@ -5,7 +5,10 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, expect, it } from 'vitest';
-import { attacherLaMutation, giveTrappingQualities, itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { attacherLaMutation } from '../engine/items/usure';
+import { giveTrappingQualities } from '../engine/items/don';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { mutationById } from '../data/mutations';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { apercuDuHeros } from './creation/brouillon';

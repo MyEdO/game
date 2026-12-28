@@ -5,7 +5,8 @@ import { facteurDeLaJaugeSchema } from './jauge';
 import { listeSansCle } from './liste-sans-cle';
 import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
 import { ref } from './ref';
-import { enumNomme, plageOuverteSchema } from './valeurs';
+import { enumNomme } from './valeurs/enums';
+import { plageOuverteSchema } from './valeurs/plages';
 
 const facteur = { facteur: { label: 'Facteur', texte: { regime: 'technique' } } } as const;
 const admission = { raison: 'ce que le bord fait au Moral d’équipage : seul `crew-morale.json` le porte', ticket: 7488 };
@@ -13,11 +14,11 @@ const admission = { raison: 'ce que le bord fait au Moral d’équipage : seul `
 /** MDG 14 l.151-177 */
 export const paieSchema = structureDuDomaine(nommerChamps(z.strictObject({
   facteur: facteurDeLaJaugeSchema,
-  mul: z.number().min(0),
+  foisLaSolde: z.number().min(0),
   recommandee: z.literal(true).optional(),
 }), {
   ...facteur,
-  mul: { label: 'Multiplicateur de la solde' },
+  foisLaSolde: { label: 'Multiplicateur de la solde' },
   recommandee: { label: 'Paie recommandée' },
 }), admission);
 

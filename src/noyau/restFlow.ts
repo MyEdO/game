@@ -63,7 +63,8 @@ import {
   issueDeLaPlaie,
   issueDeLInfection,
 } from '../engine/disease';
-import type { GameOp, OpsCtx } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { issueDeTest } from '../engine/issueDeTest';
 import { flattenFlow } from '../engine/flowCore';
 import { applyFractureEnd } from '../engine/trauma';
@@ -85,7 +86,7 @@ import { nightBands, bandeDeNuit, ISSUES_DUES, type NightRowApplier, nextExposur
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
 import { coutureStep, dieStep, idDansLaSequence, monoStep, choiceStep, displayStep, pousseSi, tableStep, testeurDOffice } from './rollSeam';
 import { jouerLaRangee } from './rangeesDeTable';
-import { enjeuDuTirage } from './verdictsDInterlude';
+import { enjeuDuTirage } from './verdictsDInterlude/tirage';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { porteursABord, porteursDeMaladies, porteursDesBetes } from './shipCrew';
 import { slBonus } from '../engine/formule';
@@ -95,10 +96,12 @@ import { etapeDeLEpreuve, etapeDuRisque, etapeDuTemps } from './maladiesALaPorte
 import { membresALaSceneDuGroupe, serviceDuLieu } from './lieuDeLaReserve';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { calculerLesTestsDExposition, exposer, groupeAuMemeLieu, incubationPendantLeVoyage, type GroupeExpose } from './expositionAMaladie';
-import { WORLD_STEP_OWNER } from './pendings';
+import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { type BuiltCascadeStep } from './stepBrand';
-import type { CascadeStep, CascadeStepMeta, Cloture, PendingCascade } from './pendings';
-import { isRation } from '../engine/items';
+import type { CascadeStep, PendingCascade } from './pendings/cascade';
+import type { CascadeStepMeta } from './pendings/etape';
+import type { Cloture } from './pendings/cloture';
+import { isRation } from '../engine/items/inventaire';
 import {
   aCourtDeVivres,
   feedFromMeal,
@@ -123,12 +126,14 @@ import { entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schema
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { libelleOuAbsence, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
-import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
+import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs/enums';
 import { aubeApresNuits, MINUTES_PER_DAY, dayIndex } from '../engine/clock';
 import { caleDuGroupe, differe, reservistesAuCamp, runDailyUpkeep, testDeLaBeteNegligee, testDeLInfection } from './upkeep';
 import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
-import { comptePorteursDeSuite, confierLaSuite, jouerDesOps, jouerLesClotures, MAIN_RENDUE } from './combatEffects';
+import { comptePorteursDeSuite, confierLaSuite, jouerLesClotures } from './effets/suites';
+import { jouerDesOps } from './effets/ops';
+import { MAIN_RENDUE } from './effets/marche';
 import { attendSonDestin } from './combat/hitModifiers';
 import { checkPartyWiped } from './partyWipe';
 import { appliquerLEchecDePrivation, appliquerLeDeDePrivation } from './echecDePrivation';
@@ -219,13 +224,13 @@ export interface PendingRest extends PendingBase {
   lieu: LieuDuRepos;
   /** Qualité de la chambre et du repas (`QUALITE_DU_REPOS`). */
   quality: QualiteDeRepos;
-  days: number;
+  jours: number;
   perHero: Record<string, { lodging: RestLodging; food: RestFood }>;
   phase: 'setup';
   /** COOP : ✓ par siège avant de dormir (l'hôte dort à l'unanimité). */
   readyBySeat?: Record<number, boolean>;
   /** Halte de NUIT d'un voyage (travelFlow) : portée par la DERNIÈRE cascade de nuit du séjour
-   *  (`openRestNight`) — sa clôture reprend la route (`dispatchCascadeDone`, `combatSlice.ts`). */
+   *  (`openRestNight`) — sa clôture reprend la route (`dispatchCascadeDone`, `combat/clotureDeLaCascade.ts`). */
   travelHalt?: boolean;
   /** HALTE de voyage À PIED au-delà des heures RAW : héros à tester en MARCHE FORCÉE (LDB 51 l.195) — leurs
    *  jets ouvrent la cascade de la nuit (influençables), avant l'abri/la récupération. */
@@ -440,7 +445,7 @@ function groupesDeLaNuit(get: Get, set: Set, p: PendingRest): GroupeExpose[] {
 /** Symptôme JOUÉ par un Test d'entretien différé, quand le producteur en nomme un — l'ENTRÉE que la
  *  clé d'enjeu doit nommer pour que le renvoi descende à SA fiche (et non à l'intro du chapitre). */
 function symptomOf(meta: CascadeStepMeta | undefined): string | undefined {
-  return typeof meta?.symptomId === 'string' ? meta.symptomId : undefined;
+  return typeof meta?.symptom === 'string' ? meta.symptom : undefined;
 }
 
 /** Les campeurs vivants d'ids `ids`, relus dans l'état courant ; ni qui attend son Destin (`attendSonDestin`). */
@@ -902,7 +907,7 @@ const SERVICES_DU_REPOS: Record<CouchageDuRepos['id'], { id: string; multiplicat
 
 /** LDB 66 l.5 */
 export function prixDuCouchage(couchage: CouchageDuRepos, qualite: QualiteDeRepos, facteur = 1, cat: Catalogue = catalogueDuProcessus()): Money {
-  if (couchage.prix) return fromBrass(toBrass(toMoney(couchage.prix)) * facteur);
+  if (couchage.price) return fromBrass(toBrass(toMoney(couchage.price)) * facteur);
   const service = SERVICES_DU_REPOS[couchage.id];
   const prix = serviceBrass(service.id, cat) * service.multiplicateur;
   return fromBrass(Math.ceil(prix * QUALITE_DU_REPOS[qualite].prix * facteur));
@@ -1023,7 +1028,7 @@ export function nourrituresDeTroupe(p: Pick<PendingRest, 'places' | 'couchages'>
 }
 
 /** Ce que la note d'une nuit lit d'elle. */
-type PartsDeLaNuit = Pick<PendingRest, 'couchages' | 'quality' | 'perHero' | 'days'>;
+type PartsDeLaNuit = Pick<PendingRest, 'couchages' | 'quality' | 'perHero' | 'jours'>;
 
 /** Part de chaque héros vivant réglé dans la note du repos, par nuit × days, au prix de chaque couchage pris
  *  (`prixDuCouchage`) ; d'une chambre partagée, un sou du reste à chacun de ses premiers occupants (ingénierie). La somme
@@ -1039,7 +1044,7 @@ export function partsDuRepos(p: PartsDeLaNuit, party: Combatant[], cat: Catalogu
   for (const h of party.filter((x) => !x.dead && p.perHero[x.id])) {
     const { lodging, food } = p.perHero[h.id];
     const brass = (lodging === 'commune' ? prixDe('commune') : 0) + (food === 'repas' ? prixDe('repas') : 0);
-    parts[h.id] = fromBrass(((enChambre.get(h.id) ?? 0) + brass) * Math.max(1, p.days));
+    parts[h.id] = fromBrass(((enChambre.get(h.id) ?? 0) + brass) * Math.max(1, p.jours));
   }
   return parts;
 }
@@ -1071,7 +1076,7 @@ export interface OpenRestOpts {
   /** Les couchages d'auberge de la nuit : ceux de l'établissement résolus par `placeServices`, ou ceux que la scène
    *  déclare (`Scene.rest.couchages`, `restPlacesHere`) ; absents : ceux d'une auberge de scène (`couchagesDeLAubergeDeScene`). */
   couchages?: readonly CouchageDuRepos[];
-  days?: number;
+  jours?: number;
   travelHalt?: boolean;
   /** Le jour de voyage CLOS par cette halte — rejoint `travelPlan.log`, sa seule demeure. */
   travelDay?: import('./travelFlow').TravelRecapDay;
@@ -1131,7 +1136,7 @@ function nuitParDefaut(s: Jeu & CatalogueDeLaPartie, nuit: Omit<PartsDeLaNuit, '
   const toits: ((h: Combatant) => RestLodging)[] = [
     ...(chambres ? [(h: Combatant) => chambres[h.id]] : []), ...sansChambre.filter((c) => c !== 'dehors').map((c) => () => c),
   ];
-  const pitances = vivants.map((h): RestFood[] => (nuit.days === 1 && h.hunger?.coveredDay === true ? ['rien'] : foodOptions(s, nuit, vivants, cat)));
+  const pitances = vivants.map((h): RestFood[] => (nuit.jours === 1 && h.hunger?.coveredDay === true ? ['rien'] : foodOptions(s, nuit, vivants, cat)));
   const rangs = [...Array(Math.max(1, ...pitances.map((p) => p.length))).keys()];
   const nuits = [toits, sansChambre.filter((c) => c === 'dehors').map((c) => () => c)].flatMap((couchages) => rangs.flatMap((k) => couchages.map((couchage) =>
     Object.fromEntries(vivants.map((h, i) => [h.id, { lodging: couchage(h), food: pitances[i][Math.min(k, pitances[i].length - 1)] }])))));
@@ -1154,17 +1159,17 @@ export function ouvrirLeRepos(get: Get, set: Set, opts: OpenRestOpts): void {
     places,
     couchages: repasRefuse ? couchages.filter((couchage) => couchage !== repas)
       : facteurAliments === 1 ? couchages
-      : couchages.map((couchage) => couchage === repas ? { ...couchage, prix: prixDuCouchage(couchage, quality, facteurAliments, st.catalogue) } : couchage),
+      : couchages.map((couchage) => couchage === repas ? { ...couchage, price: prixDuCouchage(couchage, quality, facteurAliments, st.catalogue) } : couchage),
   };
-  const days = Math.max(1, opts.days ?? 1);
-  const perHero = nuitParDefaut(st, { ...nuit, quality, days });
+  const days = Math.max(1, opts.jours ?? 1);
+  const perHero = nuitParDefaut(st, { ...nuit, quality, jours: days });
   // CHRONIQUE de voyage (#333) : une halte de voyage porte le jour FINALISÉ — on l'accumule sur le plan
   // (même `set` que la nuit à régler) pour que le trajet en vue (`voyageEnVue`) en tienne le journal (une journée par
   // jour passé), source unique (STRUCTURE `TravelRecapDay`, jamais une chaîne recomposée). No-op hors halte.
   const logPatch = opts.travelDay && st.travelPlan
     ? { travelPlan: { ...st.travelPlan, log: [...(st.travelPlan.log ?? []), opts.travelDay] } }
     : {};
-  set({ ...logPatch, pendingRest: { ...nuit, lieu: opts.lieu, quality, days, perHero, phase: 'setup', travelHalt: opts.travelHalt, travelMarch: opts.travelMarch } });
+  set({ ...logPatch, pendingRest: { ...nuit, lieu: opts.lieu, quality, jours: days, perHero, phase: 'setup', travelHalt: opts.travelHalt, travelMarch: opts.travelMarch } });
   if (repasRefuse) get().ecrireAuJournal(repasRefuse);
 }
 
@@ -1204,7 +1209,7 @@ export function risquesDesCouchages(p: Pick<PendingRest, 'couchages' | 'quality'
 }
 
 function risqueDuCouchage(c: CouchageDuRepos, qualite: QualiteDeRepos): { maladie: string; pourcent: number }[] {
-  if (c.risque) return [{ maladie: c.risque.maladie.id, pourcent: c.risque.pourcent }];
+  if (c.risque) return [{ maladie: c.risque.disease.id, pourcent: c.risque.pct }];
   const courante = SERVICES_DU_REPOS[c.id].risqueDuRepas ? QUALITE_DU_REPOS[qualite].courante : 0;
   return courante > 0 ? [{ maladie: 'courante-galopante', pourcent: courante }] : [];
 }
@@ -1274,10 +1279,10 @@ function dormir(get: Get, set: Set): void {
   //    pré-résolu. Un repos de PLUSIEURS jours n'est PAS pré-construit d'un coup (l'entretien de la
   //    nuit N+1 lit l'état MUTÉ par la nuit N — compteurs de faim/soif, jours de maladie…) : chaque
   //    nuit est reconstruite APRÈS que la précédente ait été validée, chaînée par `dispatchCascadeDone`
-  //    (`combatSlice.ts`, `done.restNights`) — une nuit UNIQUE est le cas `days=1` de la même primitive.
+  //    (`combat/clotureDeLaCascade.ts`, `done.restNights`) — une nuit UNIQUE est le cas `days=1` de la même primitive.
   //    Le report de voyage du jour a déjà été lu en phase RÉGLAGES (`voyageEnVue`).
   set({ pendingRest: null });
-  openRestNight(get, set, p, p.days, extraContagion);
+  openRestNight(get, set, p, p.jours, extraContagion);
 }
 
 /** Le toit d'une nuit : l'auberge, un logis, le bord, ou le campement. */
@@ -1319,7 +1324,7 @@ export function openRestNight(
     protegerAuCoucher(get, p);
     const { party, catalogue } = get();
     // Les repas de chaque nuit ont été payés à l'ouverture (partsDuRepos). Le premier est déjà servi.
-    if (nightsLeft < p.days) {
+    if (nightsLeft < p.jours) {
       const repas = party.flatMap((h) => (!h.dead && !attendSonDestin(get(), h) && p.perHero[h.id] ? servirLaPitance(h, p.perHero[h.id].food) : []));
       if (repas.length) get().ecrireAuJournal(repas);
     }
@@ -1409,7 +1414,7 @@ function preparerLaNuitReglee(
   if (reprise.phase === 'entretien') {
     const avant = comptePorteursDeSuite(get());
     const entretien = effectuerLEntretienDeLaNuitReglee(get, set, p, pas, reprise.contagion, extraContagion, pas.minuit ? {} : {
-      nuitPayee: partsDuRepos({ ...p, days: 1 }, get().party, get().catalogue),
+      nuitPayee: partsDuRepos({ ...p, jours: 1 }, get().party, get().catalogue),
     });
     if (!pas.minuit) reveillerLeGroupe(get, set);
     reprise = { phase: 'etapes', entretien, pas };
@@ -1422,7 +1427,7 @@ function preparerLaNuitReglee(
   return construireLesEtapesDeLaNuitReglee(get, set, p, pas, reprise.entretien);
 }
 
-/** Reprend le repos MULTI-JOURS (#347) à la clôture d'une nuit (`dispatchCascadeDone`, `combatSlice.ts`,
+/** Reprend le repos MULTI-JOURS (#347) à la clôture d'une nuit (`dispatchCascadeDone`, `combat/clotureDeLaCascade.ts`,
  *  `done.restNights`) : ouvre la nuit SUIVANTE tant que `nightsLeft > 0`. No-op silencieux — le
  *  travelHalt de fin de séjour est repris par `openRestNight` lui-même sur la DERNIÈRE nuit. */
 export function continueRestNights(get: Get, set: Set, ctx: NonNullable<PendingCascade['restNights']>, etapes: CascadeStep[]): void {
@@ -1600,7 +1605,7 @@ export const TABLES = {
       if (row.result!.success) return {};
       const opsEchec = row.meta?.opsEchec ?? [];
       // L'issue du Test (DR négatif de l'échec) → alimente `rollTable{drAjoute}` (Vers de carie : « ajoutez le
-      // nombre de DR négatifs », MSRC 16 l.90) et les échelles `perSL` de ces ops.
+      // nombre de DR négatifs », MSRC 16 l.90) et les échelles `parDR` de ces ops.
       // L'ORIGINE du symptôme (sa maladie, ou l'objet qui l'octroie) est l'entité SOURCE de ce qu'il inflige : tout effet
       // actif posé par ces ops (Trait octroyé, État durable) porte son ancrage de règle, donc sa fiche à l'écran.
       return { applique: opsDeLaSource(get, set, hero, opsEchec, row.meta?.source, { issue: issueDeTest(row.result!, { requis: 0 }, get().catalogue) }) };
@@ -1633,7 +1638,7 @@ export const TABLES = {
       const cat = get().catalogue;
       const maladies = (row.meta?.maladies ?? []) as string[];
       const jour = Number(row.meta?.jour);
-      const { aLaReussite, perSL } = garanti(entreeDe('regles', 'traitement-des-maladies', cat)?.protegesDuSoin, 'traitement-des-maladies', 'protégés du soin');
+      const { aLaReussite, parDR } = garanti(entreeDe('regles', 'traitement-des-maladies', cat)?.protegesDuSoin, 'traitement-des-maladies', 'protégés du soin');
       const exposes = new Set((get().pendingCascade?.participants ?? [])
         .filter((st) => st.kind === 'contagion' && maladies.includes(String(st.meta?.diseaseName)))
         .flatMap((st) => (st.participants ?? []).filter((r) => r.meta?.jour === jour).map((r) => r.id)));
@@ -1642,7 +1647,7 @@ export const TABLES = {
         .filter((p) => presents.includes(p.id) && p.id !== hero.id && p.id !== row.meta?.patientId)
         .sort((a, b) => Number(exposes.has(b.id)) - Number(exposes.has(a.id)));
       protegerDeLaMaladie(hero, maladies, jour);
-      for (const p of autres.slice(0, aLaReussite + slBonus({ issue: issueDeTest(row.result!, { requis: 0 }, cat) }, perSL) - 1)) {
+      for (const p of autres.slice(0, aLaReussite + slBonus({ issue: issueDeTest(row.result!, { requis: 0 }, cat) }, parDR) - 1)) {
         protegerDeLaMaladie(p.porteur, maladies, jour);
         p.ecrire();
       }
@@ -1651,7 +1656,7 @@ export const TABLES = {
     // LDB 20 l.163 ; CRB 039 l.197
     'maladie-fin-de-symptome': bandeDeNuit((get, set, _band, row, hero) => {
       const { catalogue } = get();
-      const symptome = String(row.meta?.symptomId);
+      const symptome = String(row.meta?.symptom);
       const noeud = garanti(entreeDe('symptoms', symptome, catalogue)?.aLaFin, symptome, 'Test à la fin du symptôme');
       const jet = garanti(estJete(row.result) ? row.result : undefined, row.id, 'jet de fin du symptôme');
       if (jet.success) return {};

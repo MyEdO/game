@@ -3,10 +3,11 @@
  * compose. Vivent hors de `src/data/index.ts` pour rester importables sans traverser le chargeur app-owned.
  */
 import type { EntreeDe } from './datasets';
-import type * as trappingsDef from './defs/trappings';
-import type { EmplacementId } from './defs/garde-robe';
+import type * as trappingsDef from './defs/objets/trappings';
+import type { EmplacementId } from './defs/apparence/garde-robe';
 import type { QualiteDObjetRef, QualityRef } from './grammaire/reference';
-import type { MatiereDObjet, SecondaryRef, SourceRef } from './grammaire/valeurs';
+import type { MatiereDObjet } from './grammaire/valeurs/armure';
+import type { SecondaryRef, SourceRef } from './grammaire/valeurs/source';
 import type { Availability, Weapon, WeaponEnchant } from '../../engine/types';
 import type { ConsumableDuration, RegimeDeDose } from '../../engine/consumables';
 import type { Recharge } from '../../engine/recharge';
@@ -15,7 +16,7 @@ import type { TriggeredEffect } from '../../engine/flowCore';
 import type { Money } from '../../engine/money';
 
 /** VOCABULAIRE FERMÉ des catégories de possession (`TrappingData.categorie`), miroir de l'enum du
- *  schéma `src/data/schemas/defs/trappings.ts` — une union, pas un registre de données. */
+ *  schéma `src/data/schemas/defs/objets/trappings.ts` — une union, pas un registre de données. */
 export type TrappingTypeId = 'melee' | 'distance' | 'ammunition' | 'armor' | 'trapping';
 /** Capacités IRRÉDUCTIBLES d'un objet (drapeaux NON exprimables en GameOp) — canal `capabilities`, MÊME
  *  logique que `TraitCapabilities`/`QualityCapabilities` : règles que le moteur INTERROGE par id, jamais
@@ -57,12 +58,12 @@ export interface ItemCapabilities {
    *  Entretien du navire » — NON gaté (stock de cale). */
   shipParts?: boolean;
   /** Arme SOLIDEMENT FIXÉE au porteur (Poing de fer ogre, ADE II 02 l.737-741 : « il ne pourra pas en
-   *  être désarmé ») — immunité PERMANENTE et INCONDITIONNELLE au retrait (`case 'disarm'`, `engine/ops.ts`),
+   *  être désarmé ») — immunité PERMANENTE et INCONDITIONNELLE au retrait (op `disarm`, `engine/ops/objets.ts`),
    *  distincte du Gantelet verrouillé (`preventForcedDrop`, AA folio 94 : protection À USAGE UNIQUE par
    *  période avec pénalité de -20). Lue par-objet (`itemCapability`), pas gatée sur le port : l'arme est
    *  fixée à la main qui la tient. */
   disarmImmune?: boolean;
-  /** Objet lancé détruit, qui ne tombe pas au sol (`appliquerLaTouche`, `noyau/combat/enchainement.ts`). #4330 */
+  /** Objet lancé détruit, qui ne tombe pas au sol (`appliquerLaTouche`, `noyau/combat/toucheDuCoup.ts`). #4330 */
   detruitAuLancer?: boolean;
   /** Employé contre une porte ou un mur, il en vient à bout (`enfoncerUnePorte.ts`). VDM 03 l.752 */
   dissoutLObstacle?: boolean;
@@ -71,7 +72,7 @@ export interface ItemCapabilities {
   /** Arme à corde séparable (Lance-harpon, ADE II 02 l.720 : « Si la corde est séparée de la flèche, la
    *  portée passe à 60 et l'arme ne possède plus l'Atout Immobilisante ») — active le mode de tir
    *  `WeaponContext.harpoonRopeCut` (`effectiveWeapon`, `noyau/combat/arme.ts` `weaponContextOf`), choisi
-   *  par le joueur avant le jet (`PendingAttack.harpoonRopeCut`). Lue par-objet (`itemCapability`). */
+   *  par le joueur avant le jet (`AttaqueDue.harpoonRopeCut`). Lue par-objet (`itemCapability`). */
   ropeMode?: boolean;
   /** Contenant d'eau (Outre à eau, LDB 64 l.18 / Seau, LDB 67 l.59) : consommé par l'action de combat « Asperger
    *  d'eau » (MDG 16 l.19, #497) qui pose `Combatant.wateredThisRound` sur une Créature marine
@@ -80,7 +81,7 @@ export interface ItemCapabilities {
   /** Ce que l'objet a perdu ne se répare pas (`engine/repair.ts`). TOS 20 l.9 */
   irreparable?: boolean;
 }
-export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'variants' | 'qualitesAuChoix' | 'atoutsPayants' | 'sousLaFlottaison' | 'incidentDeTir' | 'qualitesHorsArme' | 'traverse' | 'contre' | 'groups' | 'gatedByRule' | 'avantagesDuModele' | 'remplace' | 'valeurDeRevente' | 'clientele' | 'horsCommerce' | 'consequences' | 'aliment' | 'liquide' | 'lassitude' | 'reutilisable' | 'doses' | 'dosesParUsage' | 'permanentAuNiemeUsage' | 'payeDuMouvement' | 'roundsDeTraitement' | 'milieux' | 'gibier' | 'saisons' | 'difficulteDesIngredients' | 'specsSource' | 'lecture' | 'ecriture' | 'refraction' | 'outillage' | 'extinction' | 'modsDOuvrage' | 'reglesIgnorees' | 'penalitesDePort' | 'editionExclusive' | 'preparation' | 'preparations' | 'fabrication'> {
+export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'variants' | 'qualitesAuChoix' | 'atoutsPayants' | 'sousLaFlottaison' | 'incidentDeTir' | 'qualitesHorsArme' | 'traverse' | 'contre' | 'groupes' | 'gatedByRule' | 'avantagesDuModele' | 'remplace' | 'valeurDeRevente' | 'clientele' | 'horsCommerce' | 'consequences' | 'aliment' | 'liquide' | 'lassitude' | 'reutilisable' | 'doses' | 'dosesParUsage' | 'permanentAuNiemeUsage' | 'payeDuMouvement' | 'roundsDeTraitement' | 'milieux' | 'gibier' | 'saisons' | 'difficulteDesIngredients' | 'specsSource' | 'lecture' | 'ecriture' | 'refraction' | 'outillage' | 'extinction' | 'modsDOuvrage' | 'reglesIgnorees' | 'penalitesDePort' | 'editionExclusive' | 'preparation' | 'preparations' | 'fabrication'> {
   /** id STABLE (slug du libellé) — cible des `TrappingRef`, robuste au renommage. */
   id: string;
   label: string;
@@ -132,7 +133,7 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
   effects?: TriggeredEffect[];
   /** Passifs de l'ARME elle-même (vocabulaire de `weaponPassiveOps`), ≠ `passive` du PORTEUR. Propagé
    *  Trapping → ItemInstance → Weapon (`passifDArme`). ZI 13 l.199 */
-  passifDArme?: import('../../engine/ops').OpPassive[];
+  passifDArme?: import('./grammaire/mecanique/typesDesOps').OpPassive[];
   /** PORTÉE MINIMALE de tir (bande) : la cible plus proche que cette bande REFUSE le tir (≠ malus). Machines
    *  de siège à distance = `'courte'` (pas de Bout Portant, ADE II 8 l.253) ; trébuchet/mortier =
    *  `'moyenne'` (« distance inférieure à leur Portée Courte » interdite, l.251). Propagé jusqu'à `Weapon`,
@@ -190,7 +191,7 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
   energie?: { id: string };
   availability: Availability | 'ND' | null;
   /** Allonge de MÊLÉE — vocabulaire FERMÉ `ReachValue` (les sept longueurs de LDB 62 l.156-164, plus
-   *  « Variable » l.31) ou null, VALIDÉ au chargement par le schéma zod (`schemas/defs/trappings.ts`).
+   *  « Variable » l.31) ou null, VALIDÉ au chargement par le schéma zod (`schemas/defs/objets/trappings.ts`).
    *  NE conflate AUCUNE Portée de tir : ni nombre, ni formule « BFx3 » (→ `range:{bf}`), ni
    *  modificateur de munition « Moitié de l'arme »/« +50 »/« Comme l'arme » (→ `ammoRangeMod`). */
   reach?: import('../../engine/types').ReachValue | null;
@@ -198,11 +199,11 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
    *  pistolet…), `{bf}` = Bonus de Force × bf mètres (armes de JET — javelot/bombe…). Absent/null pour
    *  la mêlée et les munitions (qui héritent de l'arme). Résolue à l'usage par `effectiveRange`. */
   range?: import('../../engine/types').WeaponRangeSpec | null;
-  /** MUNITION : modificateur STRUCTURÉ de la Portée de l'arme de tir (`AmmoRangeMod` : `{mult}` fraction /
+  /** MUNITION : modificateur STRUCTURÉ de la Portée de l'arme de tir (`AmmoRangeMod` : `{facteur}` fraction /
    *  `{add}` mètres ±). Appliqué en combat (`porteeDeTir`) à l'arme qui tire cette munition. « Comme
    *  l'arme » = absent/null (Portée de l'arme inchangée). Sorti de `reach` (qui n'est qu'une Allonge mêlée). */
   ammoRangeMod?: import('../../engine/types').AmmoRangeMod | null;
-  loc?: string | null;
+  localisation?: string | null;
   pa?: number | null;
   /** Dégâts d'arme STRUCTURÉS (cf. `WeaponDamageSpec`) — remplace la chaîne « +BF+4 » re-parsée au runtime. */
   damage?: import('../../engine/types').WeaponDamageSpec | null;
@@ -265,7 +266,7 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
   /** Modificateurs PASSIFS continus de l'objet (OpPassive[], MÊME vocabulaire que traits/qualités/sorts) —
    *  appliqués tant que l'objet est PORTÉ ou TENU (collecteur `passiveMods`). Ex. Bésicles → `skillMod`
    *  +20 Langue/Perception (LDB 67). */
-  passive?: import('../../engine/ops').OpPassive[];
+  passive?: import('./grammaire/mecanique/typesDesOps').OpPassive[];
   /** Tarif d'un SERVICE (LDB 66 l.12-14), pas un objet possédable : marqueur de la sous-liste
    *  `INSTANCIABLE_PAR_ID` (`schemas/grammaire/sousListes.ts`), hors de `trappingsInstanciables` ;
    *  reste la source de PRIX de son consommateur (référencée par id) et visible au Codex/Compendium. */
@@ -276,14 +277,14 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
 /** L'objet `id` résolu (catalogue ou campagne), `undefined` s'il est inconnu. */
 export type TrappingResolver = (id: string) => TrappingData | undefined;
 /** Profil d'arme d'une DONNÉE (`TrappingData.derivedWeapon`) : la `Weapon` du moteur, ses Groupes désignés
- *  par `ref('weaponGroup')`. Le moteur l'arme par `armeDeLaDonnee` (`engine/items.ts`). */
+ *  par `ref('weaponGroup')`. Le moteur l'arme par `armeDeLaDonnee` (`engine/items/arme.ts`). */
 export type ArmeDerivee = Omit<Weapon, 'subType' | 'weaponGroup'> & { subType?: { id: string }; weaponGroup?: { id: string } };
-/** Ce que subit une arme maniée hors de sa Spécialisation ou tirée sans équipe : `qualites` remplacent celles de même
+/** Ce que subit une arme maniée hors de sa Spécialisation ou tirée sans équipe : `qualities` remplacent celles de même
  *  id de l'arme, `removeQualities` ôte les qualités nommées (de l'arme ou de son Groupe), `removeType` tous ses Atouts,
  *  `dr` pèse sur le Test d'attaque, `damageBonus` s'ajoute à ses Dégâts, signé. Au vocabulaire de `WeaponEnchant`.
  *  LDB 62 l.139 ; CRB 086 l.19 ; CRB 086 l.98 ; AA 10 l.148 */
 export interface ConsequenceDeManiement extends Pick<WeaponEnchant, 'removeQualities' | 'damageBonus'> {
-  qualites?: QualityRef[];
+  qualities?: QualityRef[];
   removeType?: 'atout';
   dr?: number;
 }

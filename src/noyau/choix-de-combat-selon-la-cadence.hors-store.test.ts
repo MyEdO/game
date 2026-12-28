@@ -19,18 +19,19 @@ import { acquerirLeTrait } from './cibleAcquise';
 import { runCombatFlow } from './combat/triggeredTest';
 import { resolveActGates } from './combat/turnHooks';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { jouerLesClotures } from './combatEffects';
+import { jouerLesClotures } from './effets/suites';
 import { willAutoResolve } from './combatAuto';
 import { MELEE } from './combatDeTest.testkit';
-import { openRoundEndCascade } from './combat/enchainement';
+import { openRoundEndCascade } from './combat/passageDuTour';
 import { poursuivreLesFrappes } from './combat/gratuites';
 import { startGrapple } from './combat/incantation';
 import { runCombatHooks } from './combatHooks';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { tablesPosees } from './tablesPosees';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 interface Champ { banc: Banc; h: Combatant; a: Combatant; b: Combatant }
 interface Cas { nom: string; kind: string; heros?: Partial<Combatant>; jouer: (c: Champ) => void }
@@ -49,11 +50,11 @@ const LANGUE = { id: 'langue-de-fixture', type: 'maneuvers', label: 'Langue de f
 const CAS: readonly Cas[] = [
   { nom: 'la Cible d’un Trait acquis', kind: 'cibleAcquise',
     jouer: ({ banc, h }) => { const [x, y] = [ciblePsy.groupe('orque'), ciblePsy.groupe('skaven')]; acquerirLeTrait(banc.getState, banc.setState, h, PSY.animosite, { candidats: [x, y], parDefaut: x }); } },
-  { nom: 'l’adversaire que l’auteur désigne', kind: 'cibleChoisie', jouer: (c) => jouerLeFlow(c, { kind: 'pourChaque', qui: { auChoix: { nombre: 1 } }, faire: blesse(1) }) },
+  { nom: 'l’adversaire que l’auteur désigne', kind: 'cibleChoisie', jouer: (c) => jouerLeFlow(c, { kind: 'pourChaque', who: { auChoix: { count: 1 } }, faire: blesse(1) }) },
   { nom: 'l’option d’un effet', kind: 'choixDeclenche',
     jouer: (c) => jouerLeFlow(c, { kind: 'choix', invite: 'Frapper ?', options: [{ id: 'oui', label: 'Oui', flow: blesse(1) }, { id: 'non', label: 'Non' }] }) },
   { nom: 'la personne d’un Trait', kind: 'personneChoisie', jouer: (c) => jouerLeFlow(c, { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'grantPsychTrait', psychType: { id: 'prejuge' }, envers: 'personneChoisie' }] } }) },
-  { nom: 'la cible d’une répartition', kind: 'cibleRepartie', jouer: (c) => jouerLeFlow(c, { kind: 'repartition', nombre: 1, effets: blesse(1) }) },
+  { nom: 'la cible d’une répartition', kind: 'cibleRepartie', jouer: (c) => jouerLeFlow(c, { kind: 'repartition', count: 1, effects: blesse(1) }) },
   { nom: 'le corps à frapper', kind: 'corpsAFrapper',
     jouer: ({ banc }) => poursuivreLesFrappes(banc.getState, banc.setState, { fin: [], frappes: [{ frappeurId: 'h', cibles: ['a', 'b'], cle: 'fixture', label: 'Fixture',
       flow: FRAPPE_OFFERTE }] }) },
@@ -149,7 +150,7 @@ describe('Une clôture qui ouvre un jet d’attaque garde la main : la suivante 
     const avant = minutes();
     const frappe = { frappeurId: 'h', cibles: ['a'], cle: 'fixture', label: 'Fixture', flow: FRAPPE_OFFERTE };
     jouerLesClotures(banc.getState, banc.setState, [{ verbe: 'poursuivreLesFrappes', file: { fin: [], frappes: [frappe] } }, { verbe: 'avancerHorloge', minutes: 5 }]);
-    expect({ attaque: !!banc.getState().pendingAttack, ecoulees: minutes() - avant }).toEqual({ attaque: true, ecoulees: 0 });
+    expect({ attaque: !!attaqueEnCours(banc.getState()), ecoulees: minutes() - avant }).toEqual({ attaque: true, ecoulees: 0 });
     for (let i = 0; i < 20 && banc.getState().pendingCascade; i++) avanceEtapeCascade(banc.getState);
     expect(minutes() - avant).toBe(5);
   });

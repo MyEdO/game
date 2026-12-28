@@ -6,9 +6,10 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
-import { changerLesZones } from './combatEffects';
+import { changerLesZones } from './effets/echeances';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
-import { advanceTurn, applyCast } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
+import { applyCast } from './combat/resolutionDuSort';
 import { checkBattleOver } from './combat/finDeCombat';
 import { collectRoundEndPsych } from './combat/psychologie';
 import { crochetDeLaFrayeur } from './combat/crochets';
@@ -24,8 +25,10 @@ import { sceneEntitySchema } from '../data/schemas/defs-scenes/scene';
 import { blessuresDeBase, combattantDeTest, profilDeTest } from '../engine/combattantDeTest.testkit';
 import { dissipateSpell } from '../engine/dispel';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
-import { applyOps, type OpsCtx } from '../engine/ops';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { applyOps } from '../engine/ops';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { opIsHostileControl } from '../engine/polariteDesOps';
 import { opPsy } from '../engine/psych/opsPsy';
 import { drFixe } from '../engine/tests.testkit';
@@ -38,7 +41,7 @@ import type { Combatant, EffectSource } from '../engine/types';
 const peur = (indice: number) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [opPsy.pose('peur', { indice })] } });
 /** VDM 08 l.374 */
 const OMBRE = sortDeTest('ombre-de-test', {
-  label: 'Ombre', effects: { kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: 4, de: 'option' }, alors: peur(3), sinon: peur(1) }, range: { kind: 'distance', value: 30, unit: 'm' }, target: { kind: 'area', span: 'diameter', meters: 6 },
+  label: 'Ombre', effects: { kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: 4, de: 'option' }, alors: peur(3), sinon: peur(1) }, range: { kind: 'distance', value: 30, unite: 'm' }, target: { kind: 'area', span: 'diameter', metres: 6 },
   duration: { kind: 'rounds', value: 2 },
 } as never);
 /** VDM 09 l.299-303 */

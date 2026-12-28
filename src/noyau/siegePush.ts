@@ -4,7 +4,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { groupeDeSiege } from '../data/schemas/catalogue/objets';
 import type { BattleState } from './etat';
-import { mannedPosteWeapon } from '../engine/items';
+import { mannedPosteWeapon } from '../engine/items/postes';
 import { warMachineCrewRequired, warMachineCrewPenalty } from '../engine/warMachineCrew';
 import { exposedCrew } from '../engine/shipCritical';
 import { distanceDeContact, footprintN, footprintTiles } from './monde/footprint';

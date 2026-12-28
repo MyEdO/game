@@ -1,6 +1,6 @@
 /** La campagne du comptoir (MyEdO/game#6497, #6504, #6506, #6509). Les choix du trajet,
  * du marché et de la fouille restent ceux de la partie. Aucune progression parallèle à la sauvegarde. */
-import { libelleDuMode } from '../../src/hote/ecran';
+import { libelleDuMode } from '../../src/hote/ecran/carte';
 import type { Jeu, Ligne } from '../../src/hote/elements';
 import { jouerLeJeu, jouerLeResultat, refusDesResultats, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';

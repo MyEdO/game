@@ -4,6 +4,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
+import { etapeTenue } from './rompreLeContact.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -35,7 +36,7 @@ describe('Désengagement & Taille (store)', () => {
     banc.setState({ battle: { ...b, turn, action: null, movementUsed: 0, acted: false } });
   }
 
-  it('plus grand que TOUS ses Engagés → déplacement libre, sans pendingDisengage, liens levés', () => {
+  it('plus grand que TOUS ses Engagés → déplacement libre, sans choix de voie, liens levés', () => {
     const { H, enemies } = setup();
     H.size = 'grande';
     const E = enemies[0];
@@ -46,7 +47,7 @@ describe('Désengagement & Taille (store)', () => {
     banc.getState().rompreLEngagement();
 
     const st = banc.getState();
-    expect(st.pendingDisengage).toBeNull(); // court-circuité : aucun menu de Désengagement
+    expect(st.pendingCascade).toBeNull(); // court-circuité : aucun menu de Désengagement
     expect(st.battle!.action).toBeNull(); expect(st.battle!.reachable.size).toBeGreaterThan(0); // déplacement libre rouvert (budget posé)
     expect(st.battle!.reachable.size).toBeGreaterThan(0);
     const h = st.battle!.combatants.find((c) => c.id === H.id)!;
@@ -65,7 +66,7 @@ describe('Désengagement & Taille (store)', () => {
 
     banc.getState().rompreLEngagement();
 
-    expect(banc.getState().pendingDisengage?.phase).toBe('choix'); // pas de court-circuit
+    expect(etapeTenue(banc.getState(), 'desengagement')).toBeDefined(); // pas de court-circuit
   });
 
   it('plus grand qu’un seul de deux Engagés (pas tous) → Désengagement normal', () => {
@@ -79,7 +80,7 @@ describe('Désengagement & Taille (store)', () => {
 
     banc.getState().rompreLEngagement();
 
-    expect(banc.getState().pendingDisengage?.phase).toBe('choix');
+    expect(etapeTenue(banc.getState(), 'desengagement')).toBeDefined();
     // les liens ne sont PAS levés tant que le Désengagement n'a pas réussi
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.engagedWith).toContain(E1.id);
   });

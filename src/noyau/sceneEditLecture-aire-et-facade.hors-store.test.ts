@@ -7,7 +7,7 @@ import { catalogueDeTest } from './../data/schemas/catalogue/catalogueDeTest.tes
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { describe, it, expect } from 'vitest';
 import { effectZoneArea, pickArchitectureEdge } from './sceneEditLecture';
-import { addArchitectureBody, addFacadeSection } from './sceneEdit';
+import { addArchitectureBody, addFacadeSection } from './sceneEdit/architecture';
 import { emptyScene } from './monde/scene';
 
 const CAT = catalogueDeTest(LIVRE_DE_SCENE);

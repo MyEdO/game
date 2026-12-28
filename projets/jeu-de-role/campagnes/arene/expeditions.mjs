@@ -284,7 +284,7 @@ const VILLAGE_ARCHITECTURE = [
     })),
     facades: [],
     masses: VILLAGE_HOUSES.map((h) => ({
-      id: h.id, z: 0, footprint: [h.foot], levels: 1, profile: 'gable', ...(h.ridge ? { ridge: h.ridge } : {}), pitchDeg: 28, material: h.material,
+      id: h.id, z: 0, footprint: [h.foot], niveaux: 1, profilDuToit: 'gable', ...(h.ridge ? { ridge: h.ridge } : {}), pitchDeg: 28, material: h.material,
     })),
   },
 ];

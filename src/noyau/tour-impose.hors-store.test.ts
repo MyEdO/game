@@ -9,7 +9,7 @@ import { projeterLesEtats } from '../engine/conditions';
 import type { Flow } from '../engine/flowCore';
 import type { CastResult } from '../engine/magic';
 import { nomDe } from '../engine/nom';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { distanceEntre } from '../engine/grid';
@@ -21,7 +21,9 @@ import { JEU_DE_TEST_5E, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { auContact } from './monde/footprint';
 import { seedBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
-import { accorderLAttaqueGratuite, applyCast, maybeRunEnemyTurn } from './combat/enchainement';
+import { accorderLAttaqueGratuite } from './combat/suiteDuCoup';
+import { applyCast } from './combat/resolutionDuSort';
+import { maybeRunEnemyTurn } from './combat/passageDuTour';
 import { buildAiInput } from './combat/vueIA';
 import { checkBattleOver } from './combat/finDeCombat';
 import { computeMoveReach, resolveMovement } from './combat/deplacement';
@@ -38,6 +40,8 @@ import { cibleImposee, refusDeCharge, refusDeCourse } from './refusDuTour';
 import { jetSurfaced } from './sieges';
 import { applySummon } from './summonFlow';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 const ops = (...o: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: o } }) as Flow;
 const sort = (id: string, rounds: number, ...o: GameOp[]): SpellData =>
@@ -47,15 +51,15 @@ const SORTS = [
   sort('rage-aveugle', 5, { op: 'tourImpose', geste: 'attaquer', parmi: 'tous' }),
   sort('provocation', 5, { op: 'tourImpose', geste: 'attaquer', parmi: 'adversaires' }),
   sort('egarement', 5, { op: 'tourImpose', geste: 'errer' }),
-  sort('attraction', 5, { op: 'tourImpose', geste: 'rejoindre', qui: 'plusProche' }),
-  sort('appel', 5, { op: 'tourImpose', geste: 'rejoindre', qui: 'lanceur' }),
+  sort('attraction', 5, { op: 'tourImpose', geste: 'rejoindre', who: 'plusProche' }),
+  sort('appel', 5, { op: 'tourImpose', geste: 'rejoindre', who: 'lanceur' }),
   sort('paix', 5, interdire(['all'])),
   sort('main-close', 5, interdire(['melee'])),
   sort('paralysie', 5, { op: 'restriction', gating: { action: 'none' } }),
   sort('reptation', 5, { op: 'restriction', gating: { movement: 'crawl' } }),
   sort('second-souffle', 5, { op: 'gesteOffert', flow: { kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'intermediaire' }, reussite: ops({ op: 'heal', amount: 90 }), echec: ops() } } as never),
   sort('emprise-breve', 1, { op: 'allegeance', conduite: 'soi' }),
-  { ...sort('trait-noir', 0, { op: 'wounds', amount: 5, type: 'magique' } as never), range: { kind: 'distance', value: 48, unit: 'm' }, target: { kind: 'count', value: 1 } } as never as SpellData,
+  { ...sort('trait-noir', 0, { op: 'wounds', amount: 5, type: 'magique' } as never), range: { kind: 'distance', value: 48, unite: 'm' }, target: { kind: 'count', value: 1 } } as never as SpellData,
 ];
 const CAT = catalogueAvec({ 'spells.json': SORTS });
 const CAT_5E = catalogueAvec({ 'spells.json': SORTS }, JEU_DE_TEST_5E.composition);
@@ -71,7 +75,7 @@ const lancer = (id: string, sur: string, de = 'h2'): void => {
 };
 const places = (p: Record<string, [number, number]>) => { for (const [id, [x, y]] of Object.entries(p)) lu(id).pos = { x, y }; };
 const refusDuClic = (cible: string): unknown => {
-  banc.setState({ refus: null, pendingAttack: null });
+  banc.setState({ refus: null, pendingCascade: null });
   s().cliquerLeCombattant(cible, { confirm: true });
   return s().refus?.raison;
 };
@@ -98,7 +102,7 @@ describe('l’attaque imposée (`attaquer`)', () => {
     lancer('rage-aveugle', 'h1', e1);
     donnerUnTourNeuf(banc, 'h1');
     expect(refusDuClic(e1)).toEqual({ motif: 'attaqueImposee', qui: nomDe(lu('h1')), cible: nomDe(lu('h2')), source: 'rage-aveugle' });
-    expect([refusDuClic('h2'), s().pendingAttack?.targetId]).toEqual([undefined, 'h2']);
+    expect([refusDuClic('h2'), attaqueEnCours(s())?.targetId]).toEqual([undefined, 'h2']);
   });
 
   it('parmi tous : l’IA frappe la même cible, son allié', () => {
@@ -108,7 +112,7 @@ describe('l’attaque imposée (`attaquer`)', () => {
     expect(cibleImposee(s(), () => voileDuLieu(s(), lu(e1)), lu(e1), CAT)?.id).toBe(e2);
     expect(chooseEnemyAction(buildAiInput(lu(e1), banc.getState))).toMatchObject({ kind: 'melee', targetId: e2 });
     maybeRunEnemyTurn(banc.getState, banc.setState);
-    banc.jusquA((x) => !!x.pendingAttack || !!x.pendingDefense || x.battle!.order[x.battle!.turn] !== e1 || x.battle!.acted, 60);
+    banc.jusquA((x) => !!attaqueEnCours(x) || !!defenseEnCours(x) || x.battle!.order[x.battle!.turn] !== e1 || x.battle!.acted, 60);
     expect(s().refus).toBeNull();
     expect(lu(e1).engagedWith).toContain(e2);
   });
@@ -292,7 +296,7 @@ describe('les refus nomment le sort', () => {
     places({ h1: [10, 10], [e1]: [11, 10] });
     const pistolet = { label: 'Pistolet', type: 'distance', range: 20, uid: 'pistolet', hand: 'secondaire', damage: { flat: 8 }, qualities: [{ id: 'pistolet' }], loaded: true };
     lu('h1').weapons = [{ ...MELEE, uid: 'epee', hand: 'main' }, pistolet] as never;
-    const prises = () => { accorderLAttaqueGratuite(banc.getState, banc.setState, lu('h1'), { op: 'grantFreeAttack', when: 'immediate', weapon: 'autreMain' } as never, { key: 'seconde', cap: 9, targetId: e1, apresLeCoup: { armeUid: 'epee', touche: true } } as never, {}); banc.setState({ pendingAttack: null, pendingCascade: null }); return lu('h1').freeAttacksThisRound?.seconde ?? 0; };
+    const prises = () => { accorderLAttaqueGratuite(banc.getState, banc.setState, lu('h1'), { op: 'grantFreeAttack', when: 'immediate', weapon: 'autreMain' } as never, { key: 'seconde', cap: 9, targetId: e1, apresLeCoup: { armeUid: 'epee', touche: true } } as never, {}); banc.setState({ pendingCascade: null }); return lu('h1').freeAttacksThisRound?.seconde ?? 0; };
     expect(prises()).toBe(1);
     expect(prises()).toBe(2);
     lancer('main-close', 'h1');

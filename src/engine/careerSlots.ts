@@ -66,7 +66,7 @@ export interface CareerSlot {
   /** Clé stable de désignation : `${niveau}:${kind}:${index}:${résumé}`, le niveau dit par son rang, un alternatif par son
    *  id, le résumé fait des ids des options (`resumeDesOptions`). */
   key: string;
-  level: number;
+  niveau: number;
   kind: 'skill' | 'talent';
   /** Libellé brut de l'entrée de carrière. */
   entry: string;
@@ -130,7 +130,7 @@ export const parcoursDonne = (careerId: string, talentId: string, cat: Catalogue
   entreesDeNiveau(careerId, cat).some((l) => l.talents.some((slot) => slotOptionsFromRef('talents', slot, cat).some((o) => o.optionId === talentId)));
 
 /** Ce que les emplacements d'un Niveau de Carrière lisent : son rang, ses Compétences, ses Talents, et l'id d'un alternatif. */
-export type EmplacementsDuNiveau = Pick<NiveauDeCarriere, 'level' | 'skills' | 'talents'> & Partial<Pick<NiveauDeCarriere, 'id' | 'alternatifA'>>;
+export type EmplacementsDuNiveau = Pick<NiveauDeCarriere, 'niveau' | 'skills' | 'talents'> & Partial<Pick<NiveauDeCarriere, 'id' | 'alternatifA'>>;
 
 function slotsOfLevel(level: EmplacementsDuNiveau, kind: 'skill' | 'talent', cat: Catalogue, maitre?: Pick<Combatant, 'skills'>): CareerSlot[] {
   const refs = kind === 'skill' ? level.skills : level.talents;
@@ -139,13 +139,13 @@ function slotsOfLevel(level: EmplacementsDuNiveau, kind: 'skill' | 'talent', cat
     const options = slotOptionsFromRef(category, ref, cat, maitre); // DIRECT depuis la structure (zéro re-parse)
     const entry = advancementLabel(category, ref, cat); // libellé d'AFFICHAGE seulement (formateur)
     const needsChoice = options.length > 1 || options.some((o) => o.wildcard && !o.toutes);
-    return { key: `${positionDeSlot(level, kind, i)}:${resumeDesOptions(options)}`, level: level.level, kind, entry, options, needsChoice };
+    return { key: `${positionDeSlot(level, kind, i)}:${resumeDesOptions(options)}`, niveau: level.niveau, kind, entry, options, needsChoice };
   });
 }
 
 /** Position d'un emplacement dans les listes de carrière — le préfixe de sa clé. */
 function positionDeSlot(niveau: EmplacementsDuNiveau, kind: 'skill' | 'talent', i: number): string {
-  return `${niveau.alternatifA ? niveau.id : niveau.level}:${kind}:${i}`;
+  return `${niveau.alternatifA ? niveau.id : niveau.niveau}:${kind}:${i}`;
 }
 
 /** Résumé d'un emplacement en ids : `refKey` de chaque option, un joker marqué `*`. */
@@ -157,7 +157,7 @@ function resumeDesOptions(options: SlotOption[]): string {
  *  sans désignation que couvre déjà un emplacement antérieur aux mêmes options omis ; `maitre` : le propriétaire de la
  *  bête qui les tient (`slotOptionsFromRef`). LDB 07 l.124 ; #6163 */
 export function skillSlots(levels: readonly EmplacementsDuNiveau[], level: number, cat: Catalogue = catalogueDuProcessus(), maitre?: Pick<Combatant, 'skills'>): CareerSlot[] {
-  const slots = levels.filter((l) => l.level <= level).flatMap((l) => slotsOfLevel(l, 'skill', cat, maitre));
+  const slots = levels.filter((l) => l.niveau <= level).flatMap((l) => slotsOfLevel(l, 'skill', cat, maitre));
   const resumes = slots.map((s) => resumeDesOptions(s.options));
   return slots.filter((s, i) => s.needsChoice || slots.findIndex((x, j) => !x.needsChoice && resumes[j] === resumes[i]) === i);
 }
@@ -170,18 +170,18 @@ export function competenceDeGain(hero: Pick<Combatant, 'career' | 'species'>, ca
 
 /** Slots de TALENTS achetables : niveau courant UNIQUEMENT (LDB 07 l.103). */
 export function talentSlots(levels: readonly EmplacementsDuNiveau[], level: number, cat: Catalogue = catalogueDuProcessus()): CareerSlot[] {
-  const cur = levels.find((l) => l.level === level);
+  const cur = levels.find((l) => l.niveau === level);
   return cur ? slotsOfLevel(cur, 'talent', cat) : [];
 }
 
 /** TOUS les slots de talents des niveaux ≤ courant (pour l'unicité des désignations). */
 export function talentSlotsUpTo(levels: readonly EmplacementsDuNiveau[], level: number, cat: Catalogue = catalogueDuProcessus()): CareerSlot[] {
-  return levels.filter((l) => l.level <= level).flatMap((l) => slotsOfLevel(l, 'talent', cat));
+  return levels.filter((l) => l.niveau <= level).flatMap((l) => slotsOfLevel(l, 'talent', cat));
 }
 
 /** Caractéristiques de carrière disponibles : cumul des niveaux ≤ courant (LDB 07 l.43). */
-export function availableChars(levels: readonly Pick<NiveauDeCarriere, 'level' | 'characteristics'>[], level: number): CharKey[] {
-  return levels.filter((l) => l.level <= level).flatMap((l) => l.characteristics);
+export function availableChars(levels: readonly Pick<NiveauDeCarriere, 'niveau' | 'characteristics'>[], level: number): CharKey[] {
+  return levels.filter((l) => l.niveau <= level).flatMap((l) => l.characteristics);
 }
 
 /** Une (id, spec) concrète est-elle couverte par CE slot (désignations ignorées) ? Compare par
@@ -274,7 +274,7 @@ export function takenRefs(slots: CareerSlot[], designations: Record<string, stri
 /** Références tenues par les AUTRES emplacements du niveau de `slot` (`takenRefs`) : le pool libre
  *  d'un joker en est privé (LDB 05 l.535 ; LDB 08 l.140). */
 export function prisParLesAutres(slot: CareerSlot, allSlots: CareerSlot[], designations: Record<string, string>): Set<string> {
-  const autres = allSlots.filter((s) => s.level === slot.level && s.key !== slot.key);
+  const autres = allSlots.filter((s) => s.niveau === slot.niveau && s.key !== slot.key);
   const cles = new Set(autres.map((s) => s.key));
   return takenRefs(autres, Object.fromEntries(Object.entries(designations).filter(([k]) => cles.has(k))));
 }
@@ -433,7 +433,7 @@ export function arcaneDomainGate(hero: Combatant, domainId: string, cat: Catalog
     const prev = held.normal[held.normal.length - 1];
     const advances = hero.skills.find((s) => s.id === 'focalisation' && (s.spec ?? '') === prev)?.advances ?? 0;
     const known = domainSpellsKnown(hero, prev, cat, held.normal.slice(0, -1)); // HEPG 35 l.25
-    const { sorts, augmentations = 0 } = seuils;
+    const { spells: sorts, augmentations = 0 } = seuils;
     if (advances < augmentations || known < sorts) {
       return { ok: false, reason: { motif: 'prevDomain', domain: { id: prev }, advances, known, sorts, augmentations } };
     }

@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
 import { facteurDuneJaugeDeLieuSchema } from './jauge';
 import { nommerChamps } from './meta';
-import { idDIconeSchema, maisonSchema, sourceRefSchema } from './valeurs';
+import { idDIconeSchema } from './valeurs/enums';
+import { maisonSchema, sourceRefSchema } from './valeurs/source';
 
 /** Ses journées de travail, le plus de bras qu'il occupe par jour, ce qu'il ajoute à la Puissance de qui y soutient un siège, et le
  *  facteur d'une jauge de lieu que son achèvement note. EERC 103 l.11-15, l.39 ; EERC 104 l.25 */

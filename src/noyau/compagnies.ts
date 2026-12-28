@@ -126,7 +126,7 @@ export const employeurDuGroupe = (s: EtatDesCompagnies): Compagnie | undefined =
 export type VoyageursDuTrajet = 'groupe' | { compagnie: IdDeCompagnie };
 
 /** Les membres logés de `c` (`MembreDeLaReserve.lieu`) qui le restent quand elle part : aucun pour une compagnie pilotée,
- *  dont le départ clôt chaque logement (`quitterLeLogement`, `tourDeCampagne.ts`). MyEdO/game#5906, MyEdO/game#7127 */
+ *  dont le départ clôt chaque logement (`quitterLeLogement`, `tourDeCampagne/`). MyEdO/game#5906, MyEdO/game#7127 */
 export const logesQuiRestent = (c: Compagnie): ReadonlySet<string> =>
   new Set(c.pilotage ? [] : c.reserve.flatMap((m) => (m.lieu ? [m.heros.id] : [])));
 
@@ -538,7 +538,7 @@ export function tenantDeLaCompagnie(s: EtatDesCompagniesEtPlaces, tenant: Tenant
 
 /** Le nœud `ref`, lieu ou établissement, est-il une place de la compagnie `c` : son tenant (`tenantDe`) la désigne
  *  (`tenantDeLaCompagnie`), ou, lieu, il déclare sa faction présente (`presences`). Seule lecture de la place d'une
- *  compagnie : le but `defendre` (`CANDIDATS`, `tourDeCampagne.ts`) et la compagnie qui tient un nœud
+ *  compagnie : le but `defendre` (`CANDIDATS`, `tourDeCampagne/`) et la compagnie qui tient un nœud
  *  (`compagnieQuiTientLeNoeud`). PUR. MyEdO/game#7129 */
 export function estUnePlaceDeLaCompagnie(s: EtatDesCompagniesEtPlaces & Pick<Jeu, 'worldMap' | 'tenants'>, c: Pick<Compagnie, 'id' | 'faction'>, ref: RefDeLieu): boolean {
   return tenantDeLaCompagnie(s, tenantDe(s, ref), c)
@@ -567,7 +567,7 @@ export const compagniesQuiTiennent = (s: Parameters<typeof compagnieQuiTientLeNo
 
 /** Le lieu `lieu` est-il un lieu de la faction de la compagnie `c` (`lieuDeLaFaction`, alliées comprises) : où elle se
  *  replie et recrute, non sa place (`estUnePlaceDeLaCompagnie`) ; sans faction, ceux de ses alliées. Lu par le but `replier`
- *  (`CANDIDATS`, `tourDeCampagne.ts`) et le recrutement du pilote (`piloteDesCompagnies.ts`). MyEdO/game#5959 ;
+ *  (`CANDIDATS`, `tourDeCampagne/`) et le recrutement du pilote (`piloteDesCompagnies.ts`). MyEdO/game#5959 ;
  *  MyEdO/game#7129 */
 export const estUnLieuDeSaFaction = (s: Pick<Jeu, 'worldMap' | 'tenants' | 'ententes' | 'reputations' | 'accords'> & { readonly catalogue?: Catalogue }, c: Pick<Compagnie, 'id' | 'faction'>, lieu: IdDeLieu): boolean =>
   lieuDeLaFaction({ worldMap: s.worldMap, tenants: s.tenants, ...relationsDe(s) }, c, lieu);

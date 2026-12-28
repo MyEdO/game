@@ -18,7 +18,7 @@ import { ecrireLeCorpsDeLaBete, type Possession } from '../engine/possession';
 import { applyTalentAcquisition, maximaDesReserves, reporterLaHausseDesMaxima } from '../engine/talentEffects';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { activityById, cleDEntrainement, entrainementOptions, learnableTalents } from '../engine/activities';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { toBrass } from '../engine/money';
 import { testValue } from '../engine/skills';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -28,15 +28,20 @@ import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { humanizeOp } from './codex/humanize';
 import { texteRedige } from '../hote/journal.testkit';
 import { humanizeRefus } from './codex/refus';
-import { applyLeafOps, soutiensPossibles } from './combatEffects';
-import { clore, confirmerLeTestDuFlow, offreALOp, pratiquer, tirerSansEffet } from './interlude.testkit';
+import { applyLeafOps } from './effets/ops';
+import { soutiensPossibles } from './effets/testEtendu';
+import { clore, confirmerLeTestDuFlow, offreALOp, pratiquer, tirerSansEffet, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { interludeEnVue } from './interludeEnVue';
 import { porteurParId } from './monde/combatants';
 import { laBeteHorsRencontre } from './monde/spawn';
-import { coutDeLActivite, refusDeLaComposition, offreDe, preJetDActivite, refusDeLActivite } from './verdictsDInterlude';
+import { coutDeLActivite, offreDe } from './verdictsDInterlude/offre';
+import { refusDeLaComposition } from './verdictsDInterlude/composition';
+import { preJetDActivite } from './verdictsDInterlude/voiesDuTest';
+import { refusDeLActivite } from './verdictsDInterlude/apprentissage';
 import { tableTotale } from '../lib/tableTotale';
 import { corruptionDue } from './corruptionDue.testkit';
+import { testOuvert } from './testDeScene.testkit';
 
 type Bete = Possession & { nature: 'bete' };
 const COMBAT = 'familier-de-combat';
@@ -63,7 +68,7 @@ function poser(fiches: readonly Fiche[], sues: object[] = [], autres: (ownerId: 
   const maitre = { ...nu, characteristics: { ...nu.characteristics, intelligence: 45 }, skills: [RECHERCHE, { id: 'savoir', spec: 'magie', characteristic: 'intelligence', advances: 10 }] } as Combatant;
   banc.setState({ party: [{ ...maitre, aiControlled: true }], possessions: [] });
   for (const id of fiches) {
-    applyLeafOps(g, banc.setState, g().party[0], { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id }, domaine: { id: 'feu' }, traits: [] } }] },
+    applyLeafOps(g, banc.setState, g().party[0], { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id }, domain: { id: 'feu' }, traits: [] } }] },
       { idNeuf: idsDeTest, auteurId: maitre.id });
   }
   banc.setState({ party: [maitre], possessions: [...betes().map((p) => ({ ...p, corps: { ...p.corps, skills: sues } }) as Bete), ...autres(maitre.id)] });
@@ -151,7 +156,7 @@ describe('le familier visé (VDM 02 l.783)', () => {
     expect(composition.find((c) => c.axe === 'animal')!.libelle).toBe('Familier');
     expect(humanizeRefus(geste!.refus, cat())).toBe('Choisissez un familier.');
     pratiquer(g, maitre.id, AMELIORER(), { animalUid: 'lie' });
-    expect(g().pendingTest).toBeNull();
+    expect(testOuvert(g())).toBeNull();
     expect(refusDeLActivite(g(), 'lie', activityById('learn', cat())!)).toMatchObject({ motif: 'activiteHorsDuFamilier' });
   });
 
@@ -166,7 +171,7 @@ describe('le Soutien du familier (VDM 02 l.783 ; VDM 13 l.528 ; LDB 12 l.195)', 
   it.each([['avec une Augmentation', [RECHERCHE], 10], ['sans Augmentation', [], 0]] as const)('au Test de Recherche Difficile, %s', (_nom, sues, bonus) => {
     const maitre = poser([SORTS], [...sues]);
     pratiquer(g, maitre.id, AMELIORER(), { animalUid: betes()[0].uid });
-    expect(g().pendingTest).toMatchObject({ actorId: maitre.id, difficulty: 'difficile', target: testValue(maitre, { skill: { id: 'recherche' } }) - 20 + bonus });
+    expect(testOuvert(g())).toMatchObject({ actorId: maitre.id, difficulty: 'difficile', target: testValue(maitre, { skill: { id: 'recherche' } }) - 20 + bonus });
   });
 
   it.each([[[RECHERCHE], 10], [[], 0]] as const)('à une autre Activité du créateur, en ligne de son pré-jet', (sues, bonus) => {
@@ -205,7 +210,7 @@ describe('un seul Soutien, sous le plafond (LDB 12 l.187-198 ; VDM 02 l.511 ; AD
   it('au Test d’un Flow, six familiers instruits donnent le Bonus d’Intelligence du maître au plus, cinq', () => {
     const maitre = poser([SORTS, SORTS, SORTS, SORTS, SORTS, SORTS], [RECHERCHE]);
     pratiquer(g, maitre.id, AMELIORER(), { animalUid: betes()[0].uid });
-    expect(g().pendingTest!.target).toBe(testValue(maitre, sujet) - 20 + 50);
+    expect(testOuvert(g())!.target).toBe(testValue(maitre, sujet) - 20 + 50);
   });
 });
 
@@ -225,9 +230,9 @@ const familier = () => porteurParId(g(), betes()[0].uid)!;
 const bourse = () => toBrass(bourseOf(g().party[0]));
 /** Lance le Test de l'Activité, le pose, puis le confirme. */
 function tester(success: boolean, sl: number, roll = success ? 10 : 95): void {
-  banc.actions.jetLancer('activite');
-  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll, success: verdictFixe(success), sl: drFixe(sl) } }));
-  banc.actions.jetValider('activite');
+  banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+  banc.setState((s) => issueDActivite(s, { roll, success: verdictFixe(success), sl: drFixe(sl) }));
+  banc.actions.jetValider('cascade');
 }
 /** Le familier est le même après sauvegarde, et son offre est prise. */
 function relu(): void {
@@ -258,7 +263,7 @@ describe('le familier accomplit son Activité (VDM 02 l.783-790)', () => {
     const avant = { xp: familier().xp!, bourse: bourse(), maitre: sansLaBourse(g().party[0]) };
     const { xpCost } = learnableTalents(familier(), cat()).find((o) => o.id === TALENT)!;
     pratiquer(g, uid, 'learn', { talentId: TALENT, tuteur: 5 });
-    expect(g().pendingActivity).toMatchObject({ heroId: uid, talent: TALENT, difficulty: 'difficile' });
+    expect(activiteOuverte(g())).toMatchObject({ heroId: uid, talent: TALENT, difficulty: 'difficile' });
     tester(reussi, reussi ? 1 : -1);
     expect((familier().talents ?? []).filter((x) => x.talentId === TALENT)).toHaveLength(fois);
     expect(familier().xp).toBe(avant.xp - xpCost);
@@ -273,7 +278,7 @@ describe('le familier accomplit son Activité (VDM 02 l.783-790)', () => {
     const rare = { ...itemFromTrappingById('dague', () => 'rare', undefined, undefined, cat())!, requiresMastery: true };
     banc.setState({ possessions: betes().map((p) => ({ ...p, items: [...p.items, rare] })) });
     pratiquer(g, uid, ARME, { itemUid: 'rare' });
-    expect(g().pendingActivity).toMatchObject({ heroId: uid, difficulty: 'complexe' });
+    expect(activiteOuverte(g())).toMatchObject({ heroId: uid, difficulty: 'complexe' });
     tester(true, 1);
     expect(familier().masteredWeapons).toEqual(['dague']);
     expect(g().party[0].masteredWeapons).toBeUndefined();
@@ -285,7 +290,7 @@ describe('le familier accomplit son Activité (VDM 02 l.783-790)', () => {
     const objet = { ...itemFromTrappingById('dague', () => 'mystere', undefined, undefined, cat())!, identified: false as const };
     banc.setState({ party: g().party.map((h) => ({ ...h, items: [...h.items!, objet] })) });
     pratiquer(g, uid, OBJETS, { itemUid: 'mystere' });
-    expect(g().pendingActivity).toMatchObject({ heroId: uid, skillValue: testValue(familier(), { skill: { id: 'recherche' } }) });
+    expect(activiteOuverte(g())).toMatchObject({ heroId: uid, teste: { skill: { id: 'recherche' } } });
     tester(true, 4);
     expect(g().party[0].items!.find((i) => i.uid === 'mystere')).toMatchObject({ magicKnown: true });
     expect(g().party[0].items!.find((i) => i.uid === 'mystere')!.identified).not.toBe(false);
@@ -298,7 +303,7 @@ describe('le familier accomplit son Activité (VDM 02 l.783-790)', () => {
     banc.setState({ party: g().party.map((h) => ({ ...h, items: [...h.items!, objet] })) });
     pratiquer(g, uid, OBJETS, { itemUid: 'mystere' });
     tester(false, -5);
-    expect(corruptionDue(g())).toMatchObject({ heroId: uid, level: 'mineure' });
+    expect(corruptionDue(g())).toMatchObject({ heroId: uid, niveau: 'mineure' });
   });
 
   it('tout ce qu’un Talent écrit sur lui se relit de la bête', () => {
@@ -381,7 +386,7 @@ describe('sous l’édition 5e, la progression du familier reste celle de la 4e'
     banc = ouvrirLeBanc({ graine: 7, catalogue: catalogueDuJeu5e() });
     const nu = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Maître', seed: 1, careerTalent: { id: 'magie-mineure' } }, cat());
     banc.setState({ party: [{ ...nu, aiControlled: true }], possessions: [] });
-    applyLeafOps(g, banc.setState, g().party[0], { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id: fiche }, domaine: { id: 'feu' }, traits: [] } }] },
+    applyLeafOps(g, banc.setState, g().party[0], { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id: fiche }, domain: { id: 'feu' }, traits: [] } }] },
       { idNeuf: idsDeTest, auteurId: nu.id });
     const cles = familier().skills.map((s) => `${s.id}:${s.spec ?? ''}`);
     expect(cles.length).toBeGreaterThan(0);

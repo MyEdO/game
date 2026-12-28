@@ -7,12 +7,13 @@
  * (`travelPlan.vehicle`) reste une COPIE DE TRAVAIL nécessaire à `applyOps` (langue unique des effets)
  * et au combat ; sa mutation passe TOUJOURS par `damageHull`/`healHull` ci-dessous, jamais un accès
  * direct à `.wounds`. La PERSISTANCE vers `vessel.wounds` (le seam qui rend cette copie de travail
- * réconciliable) vit dans `damageVesselHull`/`healVesselHull` (`seaVoyageFlow.ts`, réutilisées par
+ * réconciliable) vit dans `damageVesselHull`/`healVesselHull` (`voyageEnMer/coque.ts`, réutilisées par
  * `riverVoyageFlow.ts`) — UNE écriture par appel, jamais un chemin bare parallèle.
  */
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Combatant } from '../../engine/types';
-import { applyOps, type OpsCtx } from '../../engine/ops';
+import { applyOps } from '../../engine/ops';
+import type { OpsCtx } from '../../engine/ops/contexte';
 
 /** Le lot des Dégâts d'une coque : sa source, et `sansDeduction` quand ni BE ni PA ne s'en déduisent. */
 export type LotDeCoque = Pick<OpsCtx, 'label' | 'source'> & { sansDeduction?: true };

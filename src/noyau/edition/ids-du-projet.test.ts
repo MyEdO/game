@@ -7,7 +7,8 @@
 import { describe, expect, it } from 'vitest';
 import paquetDeTest from '../../scenes/fixtures/paquet-de-test.json';
 import { parseProject } from '../worldMap';
-import { addEnemyMember, duplicateProjectScene } from '../sceneEdit';
+import { addEnemyMember } from '../sceneEdit/rencontres';
+import { duplicateProjectScene } from '../sceneEdit/projet';
 import { idsDesAutresScenes } from '../monde/idsDEntites';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
@@ -25,7 +26,7 @@ const SORT: EntreeVivante<SpellData> = {
   id: 'sort-de-fixture', type: 'spells', label: 'Sort de fixture', ecole: 'Béni', subType: null, cn: null,
   range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' }, desc: '',
   effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'heal', amount: 1 }] } }] },
-  source: { book: 'livre-de-base', page: 1 }, family: 'beni',
+  source: { book: 'livre-de-base', page: 1 }, famille: 'beni',
 };
 poserLeDataset('spells', (livre) => [...livre, SORT]);
 
@@ -64,7 +65,7 @@ describe('les gestes de l’éditeur qui posent un personnage gardent son id uni
     const navale = doc.scenes[rang];
     navale.entities[0].crewIds = ['matelot-de-test-1', 'heros-de-test'];
     navale.triggers = [{ id: 'declencheur-naval', rect: { x: 0, y: 0, w: 1, h: 1 }, flow: { kind: 'sequence', etapes: [
-      { kind: 'effet', effet: { type: 'castSpell', casterId: 'matelot-de-test-1', sort: { id: SORT.id }, targetId: 'matelot-de-test-2' } },
+      { kind: 'effet', effet: { type: 'castSpell', casterId: 'matelot-de-test-1', spell: { id: SORT.id }, targetId: 'matelot-de-test-2' } },
     ] } }];
     const p = duplicateProjectScene(autour(doc.scenes, rang), 'scene-copie', catalogueDuProcessus());
     doc.scenes = [...p.avant, p.scene, ...p.apres];

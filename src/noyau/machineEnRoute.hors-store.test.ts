@@ -13,7 +13,7 @@ import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import type { Possession } from '../engine/possession';
 import type { TravelMode } from '../engine/travel';
 import type { Combatant, Difficulty } from '../engine/types';
-import { libelleDuMode } from '../hote/ecran';
+import { libelleDuMode } from '../hote/ecran/carte';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { trajetsDepuis } from './carteEnVue';
@@ -21,7 +21,7 @@ import { avanceJusquAuGenre, draineCascade, draineEtapes } from './cascade.testk
 import { positionDuGroupe } from './compagnies';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { emptyScene, type Scene } from './monde/scene';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { devisDeTrajet, refusDeDepart } from './travelFlow';
 import type { MapRouteTrace, WorldMap } from './worldMap';
@@ -39,11 +39,11 @@ beforeEach(() => {
   const fond = g().catalogue;
   const machine = entreeDe('propulsions', 'machine-a-vapeur-imperiale', fond)!;
   const tank = entreeDe('vehicles', TANK, fond)!;
-  const { competence: _, ...service } = machine.machiniste!;
+  const { skill: _, ...service } = machine.machiniste!;
   banc.recomposer(catalogueDeTest({
     ...livreDe(fond), regles: fond.composition.regles,
     ...livreAugmente(fond, {
-      'propulsions.json': [{ ...machine, id: MACHINE, label: 'Machine de fixture', periodeDeTravail: 6, forcerLeRythme: [{ bonusM: 3, difficulty: 'facile' as const }], machiniste: { ...service, competence: { id: 'metier' as const, spec: 'forgeron' as const }, difficulty: 'accessible' as const, seul: undefined }, passageLibre: ['marais' as const] }],
+      'propulsions.json': [{ ...machine, id: MACHINE, label: 'Machine de fixture', periodeDeTravail: 6, forcerLeRythme: [{ bonusM: 3, difficulty: 'facile' as const }], machiniste: { ...service, skill: { id: 'metier' as const, spec: 'forgeron' as const }, difficulty: 'accessible' as const, seul: undefined }, passageLibre: ['marais' as const] }],
       'vehicles.json': [{ ...tank, id: LOCOMOBILE, label: 'Locomobile de fixture', propulsions: [{ propulsion: { id: MACHINE as typeof machine.id }, m: 6, crew: 1 }] }],
     }),
   }));

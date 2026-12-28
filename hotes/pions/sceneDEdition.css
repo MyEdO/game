@@ -15,7 +15,7 @@
 .rencontres-en-scene > .surface-de-l-ecran { position: absolute; inset: 0; }
 .rencontres-en-scene :is(.penombre, .ambiance) { display: none; }
 /* au téléphone, le zoom tient la marge que le terrain laisse à droite (`.gs-libre`) */
-@media (max-width: 899px) and (orientation: portrait) { .rencontres-en-scene:has(.gs-terrain) .ronds-du-zoom { transform: translate(calc(-100% + 60px), -100%); } }
+@media (max-width: 899px) and (orientation: portrait) { .rencontres-en-scene .ronds-du-zoom { transform: translate(calc(-100% + 60px), -100%); } }
 .nom-du-pion {
   position: absolute; left: 50%; bottom: calc(20px + var(--haut) + 32px); transform: translateX(-50%); width: max-content; padding: 2px 10px;
   font: 600 17px/22px "Spectral", serif; color: var(--ivoire); background: rgba(13, 8, 6, .88); box-shadow: 0 0 0 1px var(--filet-or); border-radius: 2px;

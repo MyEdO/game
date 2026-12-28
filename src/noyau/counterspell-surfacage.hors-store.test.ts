@@ -2,7 +2,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import type { Jeu } from './etat';
-import { castSpell, openCastCascade } from './combat/incantation';
+import { castSpell, ouvrirLIncantation } from './combat/incantation';
 import { counterspellCandidates } from './combat/contreSort';
 import { intentAllowedFor, influencesLocally, canFixDie } from './netOwnership';
 import { seedBattleRng } from './battleRng';
@@ -13,6 +13,9 @@ import type { Combatant } from '../engine/types';
 import { entreesDuContreSort, reluDans } from './combatDeTest.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { voileDuLieu } from './meteoDuLieu';
+import { incantationEnCours } from './etapeDIncantation';
+import { jeterLIncantation } from './incantation.testkit';
+import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -55,12 +58,11 @@ function setup() {
 function freezeHeroCast(H: Combatant, E: Combatant) {
   banc.setState({
     pendingCascade: null,
-    pendingCast: {
-      casterId: H.id, targetId: E.id, spellId: 'flechette', missile: true,
-      result: { cast: true, roll: 30, target: 60, sl: 3, isCritical: false, isFumble: false },
-    },
   } as unknown as Partial<Jeu>);
-  openCastCascade(banc.getState, banc.setState, H);
+  ouvrirLIncantation(banc.getState, banc.setState, H, {
+      casterId: H.id, targetId: E.id, spellId: 'flechette', missile: true,
+      result: { cast: true, roll: 30, target: 60, sl: drFixe(3), isCritical: false, isFumble: false },
+    });
   E.dispelledThisRound = undefined;
 }
 
@@ -76,8 +78,8 @@ describe('#1028 — Contre-sort : la POSSESSION décide du surfaçage, jamais le
     const { H, E } = setup();
     net({ gmSeat: 0 });
     castSpell(banc.getState, banc.setState, H, E, 'flechette', null);
-    banc.getState().jetLancer('incantation');
-    banc.getState().jetValider('incantation');
+    jeterLIncantation(banc.getState());
+    banc.getState().jetValider('cascade');
     expect(auCurseur(), 'le MJ déclare au lieu d’un chant d’office').toMatchObject({ kind: 'declaration-de-contre-sort', actorId: E.id });
     expect(E.dispelledThisRound, 'l’essai du Round n’est pas engagé sans déclaration').toBeFalsy();
     banc.getState().jetRegler('cascade', 'choix', 'solo', auCurseur().id);
@@ -93,7 +95,7 @@ describe('#1028 — Contre-sort : la POSSESSION décide du surfaçage, jamais le
     const { H, E } = setup();
     net({ mode: 'hote', mySeat: 2, gmSeat: 2, ownership: { [H.id]: 1 }, slots: [0, 1, 0, 0] } as Partial<Jeu['net']>);
     freezeHeroCast(H, E);
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     banc.getState().jetRegler('cascade', 'choix', 'solo', auCurseur().id);
     banc.getState().jetValider('cascade');
     expect(auCurseur().participants![0].id).toBe(E.id);
@@ -117,26 +119,26 @@ describe('#1028 — Contre-sort : la POSSESSION décide du surfaçage, jamais le
     // (1) SOLO : déclarée d'office, sa rangée naît roulée contre le jet figé.
     freezeHeroCast(H, E);
     seedBattleRng(11);
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     expect(auCurseur().participants!.map((p) => [p.id, p.interactive])).toEqual([[E.id, false]]);
     banc.getState().jetValider('cascade');
-    const inline = banc.getState().pendingCast!.result;
+    const inline = incantationEnCours(banc.getState())!.result;
     expect(entreesDuContreSort(banc.getState, H.id).map((e) => e.actorId), 'le Contre-sort a bien été joué').toEqual([E.id]);
     expect(E.dispelledThisRound).toBe(true);
-    banc.getState().jetValider('incantation');
-    expect(banc.getState().pendingCast, 'l’hôte qui reprend applique').toBeNull();
+    banc.getState().jetValider('cascade');
+    expect(incantationEnCours(banc.getState()), 'l’hôte qui reprend applique').toBeNull();
 
     // (2) MÊME jet, siège MJ : sa déclaration (« Contrer seul », le défaut posé d'office en solo), puis sa rangée jouée.
-    // À dés égaux, l'issue écrite dans `pendingCast` est la MÊME — la tenue ne change QUE qui lance le dé.
+    // À dés égaux, l'issue écrite sur l'étape est la MÊME — la tenue ne change QUE qui lance le dé.
     freezeHeroCast(H, E);
     net({ gmSeat: 0 });
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     banc.getState().jetRegler('cascade', 'choix', 'solo', auCurseur().id);
     seedBattleRng(11);
     banc.getState().jetValider('cascade');
     banc.getState().jetLancer('cascadeEnBande', E.id);
     banc.getState().jetValider('cascade');
-    expect(banc.getState().pendingCast!.result).toEqual(inline);
+    expect(incantationEnCours(banc.getState())!.result).toEqual(inline);
   });
 
   it('D — Sort ENNEMI (IA) : chaque contre-lanceur héros garde SA rangée, à SON siège', () => {
@@ -151,7 +153,7 @@ describe('#1028 — Contre-sort : la POSSESSION décide du surfaçage, jamais le
     expect(counterspellCandidates(banc.getState().battle, banc.getState().scene, (c) => voileDuLieu(banc.getState(), c), E, H, banc.getState().catalogue).map((c) => c.id))
       .toEqual(expect.arrayContaining([H.id, h2.id]));
     castSpell(banc.getState, banc.setState, E, H, 'carreau', null); // lanceur IA : jet figé, « Valider » à la table
-    banc.getState().jetValider('incantation');
+    banc.getState().jetValider('cascade');
     const declarants: (string | undefined)[] = [];
     for (let k = 0; k < 2 && auCurseur().kind === 'declaration-de-contre-sort'; k++) {
       declarants.push(auCurseur().actorId);

@@ -63,7 +63,10 @@ const ATTENDU = {
     'scripts/guards/lib/arbreProcessus.test.mjs',
     'scripts/test/suspendeurDeMesure.mjs',
     'scripts/guards/lib/protectionWorktree.test.mjs',
-    'scripts/guards/lib/racinesBalayees.test.mjs',
+    'scripts/guards/lib/racinesBalayees-cles.test.mjs',
+    'scripts/guards/lib/racinesBalayees-contrats.test.mjs',
+    'scripts/guards/lib/racinesBalayees-dossiers.test.mjs',
+    'scripts/guards/lib/racinesBalayeesDeBanc.mjs',
     // +1 le 2026-10-17 (#2586) : chaque banc de `spawnBorne` pose son fichier de sortie sous un `mkdtempSync`
     // d'os.tmpdir(), retiré par `t.after` ; l'arbre n'est jamais écrit.
     'scripts/guards/lib/processusBorne.test.mjs',
@@ -161,6 +164,8 @@ const ATTENDU = {
     // +2 le 2026-11-13 (#4178) : le pilote de fusion des imports écrit %A, le fichier que git lui tend ; son banc
     // pose %O, %A et %B sous un `mkdtempSync` de os.tmpdir(), retiré par `rmSync` en finally. L'arbre du dépôt
     // n'est jamais écrit.
+    'scripts/git-hooks/merge-cles.mjs',
+    'scripts/git-hooks/merge-cles.test.mjs',
     'scripts/git-hooks/merge-imports.mjs',
     'scripts/git-hooks/merge-imports.test.mjs',
     'scripts/git-hooks/merge-stocks.mjs',
@@ -437,7 +442,13 @@ const ATTENDU = {
     'scripts/ops/publicationIsolee.mjs',
     'scripts/ops/publicationIsolee.test.mjs',
     'scripts/ops/publierTrain.mjs',
-    'scripts/ops/publier.test.mjs',
+    'scripts/ops/publier-contexte.test.mjs',
+    'scripts/ops/publier-fin-tuee.test.mjs',
+    'scripts/ops/publier-journal.test.mjs',
+    'scripts/ops/publier-lancement.test.mjs',
+    'scripts/ops/publier-veille-cli.test.mjs',
+    'scripts/ops/publier-veille.test.mjs',
+    'scripts/ops/publierDeBanc.mjs',
     'scripts/ops/reprendre-file.mjs',
     'scripts/ops/reprendre-file.test.mjs',
     'scripts/ops/worktrees.test.mjs',
@@ -1117,8 +1128,8 @@ test('le corpus de chaque gate ne compte que des FICHIERS', () => {
 })
 
 test('les imports effacés n’entrent pas au corpus réel', () => {
-  // `renvoi.ts` n'importe `valeurs.ts` que pour le TYPE `SourceRef`, et `decoupe.ts` pour du code.
+  // `renvoi.ts` n'importe `valeurs/source.ts` que pour le TYPE `SourceRef`, et `decoupe.ts` pour du code.
   const corpus = transitif(['src/data/schemas/source/renvoi.ts'], RACINE)
   assert.ok(corpus.includes('src/data/schemas/source/decoupe.ts'))
-  assert.ok(!corpus.includes('src/data/schemas/grammaire/valeurs.ts'))
+  assert.ok(!corpus.includes('src/data/schemas/grammaire/valeurs/source.ts'))
 })

@@ -7,7 +7,8 @@ import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrir
 import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
-import { advanceTurn, applyCast } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
+import { applyCast } from './combat/resolutionDuSort';
 import { castTargetBlock, refusDIncanter, sortsDissipables } from './combat/incantation';
 import { effectiveSpellOf } from './combat/surincantation';
 import { etatDeTourNeuf } from './combat/tour';
@@ -36,10 +37,11 @@ import { drDesEffets, drPassifs, hasCondition, inattaquable, stacks, testStatePe
 import { severiteDuPorteur } from '../engine/critical';
 import { effectiveMovement } from '../engine/encumbrance';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { CastResult } from '../engine/magic';
-import { applyOps, incomingTestLines } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import { incomingTestLines } from '../engine/ops/passifs';
 import { apercoit } from '../engine/perception';
 import { psychImmuneToFrom } from '../engine/psychology';
 import { testValue } from '../engine/skills';
@@ -316,7 +318,7 @@ describe('Aqshy, la forge, la fournaise et la tête', () => {
       return [perdues(b, 'e'), stacks(e, 'en-flammes'), e.psychState?.map((p) => [p.type, p.indice, p.sourceId])];
     };
     expect([sous(RATE), sous(REUSSIT)]).toEqual([[4 + 6 + 4 - 9, 2, [['peur', 1, 'mage']]], [6 + 4 - 9, 2, [['peur', 1, 'mage']]]]);
-    expect(sort(ouvrir('4e', [mage(), loin()]), 'tete-enflammee').target).toEqual({ kind: 'area', span: 'ligne-largeur', meters: 1 });
+    expect(sort(ouvrir('4e', [mage(), loin()]), 'tete-enflammee').target).toEqual({ kind: 'area', span: 'ligne-largeur', metres: 1 });
   });
 });
 
@@ -373,7 +375,7 @@ describe('Ghur, le Domaine de la Bête', () => {
     lancer(b, 'vaporisation-de-musc', { sur: ['e'], choix: 'asperger' });
     const lignes = (contexte?: string) => incomingTestLines(lu(b, 'e'), { skill: { id: 'perception' }, ...(contexte ? { contexte } : {}) } as never, undefined, cat(b));
     expect([JSON.stringify(lignes('localiser')).includes('2'), JSON.stringify(lignes()) === JSON.stringify(lignes('influence'))]).toEqual([true, true]);
-    expect(sort(b, 'vaporisation-de-musc', 'asperger').surincantation![0].options).toMatchObject([{ dr: 2, chaque: true, ajoute: { duree: 1 } }]);
+    expect(sort(b, 'vaporisation-de-musc', 'asperger').surincantation![0].options).toMatchObject([{ dr: 2, chaque: true, ajoute: { duration: 1 } }]);
   });
   it('Vaporisation de musc : le territoire tient l’animal sauvage au prix d’un Calme, jamais le monstre ni l’animal domestique (VDM 11 l.490)', () => {
     const b = ouvrir('4e', [mage(), pion('loup', 'ennemi', 12, { groups: ['bete'] as never }), pion('monstre', 'ennemi', 12, { groups: ['bete', 'monstres'] as never }), pion('chien', 'ennemi', 12, { groups: ['bete', 'animaux-domestiques'] as never })]);

@@ -2350,7 +2350,7 @@
             "onlyGroups": [
               "elfe"
             ],
-            "gate": {
+            "when": {
               "kind": "has",
               "who": "target",
               "what": "skill",

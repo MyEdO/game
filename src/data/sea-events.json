@@ -48,7 +48,7 @@
                 "op": "combatEnMer",
                 "adversaire": {
                   "id": "triton",
-                  "nombre": 1
+                  "count": 1
                 },
                 "victoire": {
                   "kind": "effet",
@@ -196,7 +196,7 @@
                         "op": "combatEnMer",
                         "adversaire": {
                           "id": "hydre-d-os",
-                          "nombre": 1
+                          "count": 1
                         },
                         "repousseAPct": 50
                       }
@@ -210,7 +210,7 @@
                         "op": "combatEnMer",
                         "adversaire": {
                           "id": "sangsue-des-abysses",
-                          "nombre": 1
+                          "count": 1
                         },
                         "repousseAPct": 50
                       }
@@ -224,7 +224,7 @@
                         "op": "combatEnMer",
                         "adversaire": {
                           "id": "gargantuan",
-                          "nombre": 1
+                          "count": 1
                         },
                         "repousseAPct": 50
                       }
@@ -238,7 +238,7 @@
                         "op": "combatEnMer",
                         "adversaire": {
                           "id": "leviathan-noir",
-                          "nombre": 1
+                          "count": 1
                         },
                         "repousseAPct": 50
                       }
@@ -301,7 +301,7 @@
               "ops": [
                 {
                   "op": "shipCritical",
-                  "location": {
+                  "localisation": {
                     "id": "greement"
                   },
                   "count": 3
@@ -412,9 +412,9 @@
                 "navire": {
                   "id": "langskip"
                 },
-                "equipage": {
+                "crew": {
                   "id": "humain",
-                  "nombre": 45
+                  "count": 45
                 }
               }
             ]
@@ -453,7 +453,7 @@
             "ops": [
               {
                 "op": "shipCritical",
-                "location": "aleatoire",
+                "localisation": "aleatoire",
                 "count": 1
               }
             ]
@@ -503,7 +503,7 @@
                     "ops": [
                       {
                         "op": "narrative",
-                        "text": "une opinion politique révolutionnaire comme le nouveau millénarisme (voir page 140 de Middenheim) ou le kloszowskisme (voir page 34 d'Altdorf)"
+                        "texte": "une opinion politique révolutionnaire comme le nouveau millénarisme (voir page 140 de Middenheim) ou le kloszowskisme (voir page 34 d'Altdorf)"
                       }
                     ]
                   },
@@ -513,7 +513,7 @@
                     "ops": [
                       {
                         "op": "narrative",
-                        "text": "une entreprise criminelle, comme la contrebande"
+                        "texte": "une entreprise criminelle, comme la contrebande"
                       }
                     ]
                   },
@@ -523,7 +523,7 @@
                     "ops": [
                       {
                         "op": "narrative",
-                        "text": "le culte de Stromfels"
+                        "texte": "le culte de Stromfels"
                       }
                     ]
                   },
@@ -533,7 +533,7 @@
                     "ops": [
                       {
                         "op": "narrative",
-                        "text": "le culte de Tzeentch"
+                        "texte": "le culte de Tzeentch"
                       }
                     ]
                   }
@@ -541,8 +541,8 @@
               },
               {
                 "op": "narrative",
-                "text": "combien d'initiés sensibles à ses paroles il a rassemblés",
-                "nombre": {
+                "texte": "combien d'initiés sensibles à ses paroles il a rassemblés",
+                "count": {
                   "dice": {
                     "n": 1,
                     "sides": 10
@@ -684,7 +684,7 @@
                             ]
                           }
                         },
-                        "nombre": {
+                        "count": {
                           "dice": {
                             "n": 1,
                             "sides": 10
@@ -744,7 +744,7 @@
                         "op": "combatEnMer",
                         "adversaire": {
                           "id": "kharibde",
-                          "nombre": 1
+                          "count": 1
                         },
                         "repousseAPct": 50
                       }
@@ -758,7 +758,7 @@
                         "op": "combatEnMer",
                         "adversaire": {
                           "id": "anguille-macheprise",
-                          "nombre": 1,
+                          "count": 1,
                           "optionals": [
                             {
                               "id": "nuee"
@@ -777,7 +777,7 @@
                         "op": "combatEnMer",
                         "adversaire": {
                           "id": "syrene-bleue",
-                          "nombre": 3
+                          "count": 3
                         },
                         "repousseAPct": 50
                       }
@@ -791,7 +791,7 @@
                         "op": "combatEnMer",
                         "adversaire": {
                           "id": "wyrm-des-mers",
-                          "nombre": 1
+                          "count": 1
                         },
                         "repousseAPct": 50
                       }
@@ -877,9 +877,9 @@
                 "navire": {
                   "id": "cogue"
                 },
-                "equipage": {
+                "crew": {
                   "id": "humain",
-                  "nombre": 25
+                  "count": 25
                 },
                 "chef": {
                   "id": "jaego-roth"
@@ -890,10 +890,10 @@
                   "kind": "si",
                   "condition": {
                     "kind": "regle",
-                    "regle": {
+                    "rule": {
                       "id": "mer-moral-deplaisir-de-manann-au-tribut"
                     },
-                    "valeur": true
+                    "value": true
                   },
                   "alors": {
                     "kind": "effet",
@@ -1042,7 +1042,7 @@
                             ]
                           }
                         },
-                        "nombre": {
+                        "count": {
                           "dice": {
                             "n": 1,
                             "sides": 10
@@ -1399,7 +1399,7 @@
                                     "sides": 10
                                   }
                                 },
-                                "factor": 240
+                                "facteur": 240
                               }
                             }
                           },
@@ -1526,7 +1526,7 @@
                   "entryCategory": "seaBoardEvents"
                 }
               },
-              "gate": {
+              "when": {
                 "kind": "talent",
                 "id": "beni",
                 "spec": "manann"
@@ -2106,7 +2106,7 @@
                           "ops": [
                             {
                               "op": "narrative",
-                              "text": "un chat de navire"
+                              "texte": "un chat de navire"
                             }
                           ]
                         }
@@ -2559,7 +2559,7 @@
                   "entryCategory": "seaBoardEvents"
                 }
               },
-              "gate": {
+              "when": {
                 "kind": "talent",
                 "id": "beni",
                 "spec": "manann"
@@ -2772,7 +2772,7 @@
                             }
                           }
                         },
-                        "factor": -1
+                        "facteur": -1
                       }
                     }
                   }
@@ -2809,7 +2809,7 @@
                         {
                           "id": "rancon",
                           "label": "Payer la rançon",
-                          "prix": {
+                          "price": {
                             "montant": {
                               "brass": {
                                 "tire": "rancon",
@@ -2821,7 +2821,7 @@
                                         "sides": 10
                                       }
                                     },
-                                    "factor": 240
+                                    "facteur": 240
                                   }
                                 }
                               }
@@ -2894,7 +2894,7 @@
                                             "sides": 10
                                           }
                                         },
-                                        "factor": -1
+                                        "facteur": -1
                                       }
                                     }
                                   }
@@ -2925,7 +2925,7 @@
                                     "sides": 10
                                   }
                                 },
-                                "factor": -1
+                                "facteur": -1
                               }
                             }
                           }
@@ -2975,7 +2975,7 @@
             {
               "id": "oui",
               "label": "Oui",
-              "prix": {
+              "price": {
                 "montant": {
                   "brass": {
                     "tire": "benediction",
@@ -2989,7 +2989,7 @@
                                 "sides": 10
                               }
                             },
-                            "factor": 240
+                            "facteur": 240
                           }
                         },
                         {
@@ -2997,7 +2997,7 @@
                             "of": {
                               "tailleDuNavire": true
                             },
-                            "factor": 12
+                            "facteur": 12
                           }
                         }
                       ]
@@ -3084,7 +3084,7 @@
               {
                 "id": "potDeVin",
                 "label": "Verser le pot-de-vin",
-                "prix": {
+                "price": {
                   "montant": {
                     "brass": {
                       "tire": "potDeVin",
@@ -3096,7 +3096,7 @@
                               "sides": 10
                             }
                           },
-                          "factor": 240
+                          "facteur": 240
                         }
                       }
                     }
@@ -3108,7 +3108,7 @@
               {
                 "id": "droits",
                 "label": "Payer les droits de douane",
-                "prix": {
+                "price": {
                   "montant": {
                     "brass": {
                       "parTranche": 10,
@@ -3146,7 +3146,7 @@
               {
                 "id": "oui",
                 "label": "Oui",
-                "prix": {
+                "price": {
                   "montant": {
                     "brass": {
                       "parTranche": 10,
@@ -3496,8 +3496,8 @@
             "ops": [
               {
                 "op": "constructeurDEscale",
-                "competence": 68,
-                "duree": {
+                "value": 68,
+                "duration": {
                   "dice": {
                     "n": 1,
                     "sides": 10
@@ -3774,7 +3774,7 @@
                   "ops": [
                     {
                       "op": "narrative",
-                      "text": "vous découvrez sa présence"
+                      "texte": "vous découvrez sa présence"
                     },
                     {
                       "op": "rollTable",
@@ -4172,7 +4172,7 @@
                       "of": {
                         "blessuresMax": true
                       },
-                      "factor": 3
+                      "facteur": 3
                     }
                   }
                 },
@@ -4181,7 +4181,7 @@
               },
               {
                 "op": "shipCritical",
-                "location": "aleatoire",
+                "localisation": "aleatoire",
                 "count": 3,
                 "equipageEpargne": true
               }
@@ -4240,7 +4240,7 @@
               },
               {
                 "op": "shipCritical",
-                "location": "aleatoire",
+                "localisation": "aleatoire",
                 "count": 2,
                 "equipageEpargne": true
               }
@@ -4299,7 +4299,7 @@
               },
               {
                 "op": "shipCritical",
-                "location": "aleatoire",
+                "localisation": "aleatoire",
                 "count": 1,
                 "equipageEpargne": true
               }

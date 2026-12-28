@@ -2,7 +2,7 @@
  *  `src/data/schemas/grammaire/grammaire.test.ts`. */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { entreePartielle as creaturePartielle } from '../../../src/data/schemas/defs/creatures';
+import { entreePartielle as creaturePartielle } from '../../../src/data/schemas/defs/creatures/creatures';
 import { cheminsDesProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
 import { parserSousCatalogue } from '../../../src/data/schemas/catalogue/references';
 import { catalogueDuBanc } from '../../../src/noyau/banc.testkit';

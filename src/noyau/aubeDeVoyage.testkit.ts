@@ -2,7 +2,8 @@
 import { axesImposes, type SeaWeather, type WindDirection } from '../engine/seaWeather';
 import { meteosActives } from '../engine/seaVoyage';
 import { buildRiverPlan, type RiverVoyageState } from './riverVoyageFlow';
-import { buildSeaPlan, type SeaVoyageState } from './seaVoyageFlow';
+import { buildSeaPlan } from './voyageEnMer/traversee';
+import { type SeaVoyageState } from './voyageEnMer/etat';
 import type { TravelPlan } from './travelFlow';
 
 const METEO: SeaWeather = { precipitations: 'aucune', temperature: 'mediane', visibilite: 'degage', vent: 'brise-fraiche' };

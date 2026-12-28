@@ -17,7 +17,7 @@ const LIVRE = idDeFixture('book', ID_DU_LIVRE);
 const CAT = catalogueDeTest({
   'groups.json': [{ id: GROUPE, type: 'groups', label: 'Groupe du catalogue des portes' }],
   'skills.json': [{ id: COMPETENCE, type: 'skills', label: 'Compétence du catalogue des portes', characteristic: 'force-mentale', acces: 'base', specs: [], source: { book: LIVRE, page: 1 } }],
-  'books.json': [{ id: ID_DU_LIVRE, type: 'books', label: 'Livre du catalogue des portes', abbr: 'LCP', language: null, folder: null }],
+  'books.json': [{ id: ID_DU_LIVRE, type: 'books', label: 'Livre du catalogue des portes', abbr: 'LCP', langue: null, folder: null }],
 });
 
 /** Un `gods.json` d'un seul dieu, qui accorde le groupe `groupe`. */

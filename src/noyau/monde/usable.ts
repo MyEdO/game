@@ -18,7 +18,7 @@
  *     qu'il en reste un, il n'offre qu'eux.
  *
  * `jouer` (jeu de taverne) n'est PAS une offre : `ouvrirLesJeux` n'a aucun appelant hors du nœud
- * de dialogue `tavernGames` (`noyau/combatEffects.ts`, mesuré) — une entrée ici serait une
+ * de dialogue `tavernGames` (`noyau/effets/`, mesuré) — une entrée ici serait une
  * affordance morte. Le rôle `tavernGame` reste sur l'entité et se joue par son dialogue.
  *
  * PUR et FEUILLE : aucune lecture de store, aucun rendu. L'ÉTAT de jeu qu'il lit (`EtatDesOffres` : drapeaux
@@ -29,7 +29,7 @@ import { t, type MsgKey } from '../../i18n';
 import { actionNommeeAuCatalogue, type Offre } from '../../data/schemas/grammaire/offre';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { itemLabel } from '../../engine/items';
+import { itemLabel } from '../../engine/items/don';
 import type { Combatant, ItemInstance } from '../../engine/types';
 import { placesJouables } from './seating';
 import { EMPTY_FLOW } from '../../engine/flowCore';

@@ -36,7 +36,7 @@ function scene(id: string, entities: SceneEntity[]): Scene {
     layers: [{ z: 0, tiles: Array(16).fill('herbe') }], entities, dialogues: [], triggers: [], encounters: [], flags: {},
   } as unknown as Scene;
 }
-const ARAI = (id: string) => ent({ id, statblock: { label: 'Araignée', char: { B: 10 }, groups: ['bete'] } as never });
+const ARAI = (id: string) => ent({ id, statblock: { label: 'Araignée', char: { B: 10 }, groupes: ['bete'] } as never });
 
 /** Héros au Calme plancher (FM 1, aucune avance) : son Test de rencontre échoue de façon déterministe. */
 function phobique(label = 'H') {

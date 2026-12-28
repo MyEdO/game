@@ -20,7 +20,9 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, jetSansEffet } from './cascade.testkit';
 import { confirmerLeTestDuFlow, offreALOp, pratiquer, tirerSansEffet, expertDeTest } from './interlude.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { tableDIntermede, evenementDuJet, refusDeLActivite } from './verdictsDInterlude';
+import { tableDIntermede, evenementDuJet } from './verdictsDInterlude/tirage';
+import { refusDeLActivite } from './verdictsDInterlude/apprentissage';
+import { testOuvert } from './testDeScene.testkit';
 
 const REGIONAUX = 'evenements-regionaux';
 const PERSONNAGE = 'evenements-de-personnage';
@@ -82,9 +84,9 @@ describe('They’re a Witch! — accusé jusqu’à laver son nom (CRB 047 l.87-
     expect(refusDeLActivite(banc.getState(), 'A', laver)).toBeNull();
     expect(refusDeLActivite(banc.getState(), 'B', laver)).toEqual({ motif: 'accesReserve', texte: laver.refus!.texte });
     pratiquer(banc.getState, 'B', laver.id);
-    expect(banc.getState().pendingTest).toBeNull();
+    expect(testOuvert(banc.getState())).toBeNull();
     pratiquer(banc.getState, 'A', laver.id);
-    expect(banc.getState().pendingTest?.actorId).toBe('A');
+    expect(testOuvert(banc.getState())?.actorId).toBe('A');
   });
 
   it('la réussite lève l’accusation de l’accusé ; l’échec la laisse', () => {
@@ -112,7 +114,7 @@ describe('They’re a Witch! — accusé jusqu’à laver son nom (CRB 047 l.87-
 
     const avant = recharge.getState().interlude!.perHero.A.left;
     recharge.actions.fenetreChoisir('interlude', 'pratiquer', true, 'A');
-    expect(recharge.getState().pendingTest).toBeNull();
+    expect(testOuvert(recharge.getState())).toBeNull();
     expect(recharge.getState().interlude!.perHero.A.left).toBe(avant);
   });
 });
@@ -154,7 +156,7 @@ describe('budget net : une rangée qui coûte une Activité juge ce qui reste au
 });
 
 describe('achat de rangée : la Bourse du porteur, jamais celle du groupe (CRB 047 l.47)', () => {
-  const r = rangee(PERSONNAGE, (x) => x.consequence?.kind === 'choix' && x.consequence.options[0].prix?.payeur === 'heros');
+  const r = rangee(PERSONNAGE, (x) => x.consequence?.kind === 'choix' && x.consequence.options[0].price?.payeur === 'heros');
 
   it('héros à bourse vide dans un groupe riche : l’achat ne lui est pas offert', () => {
     const { choix } = intermede([heros('A', { gold: 0, silver: 0, brass: 0 }), heros('B', { gold: 50, silver: 0, brass: 0 })], { A: r.min });

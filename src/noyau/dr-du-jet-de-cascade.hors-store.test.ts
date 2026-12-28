@@ -16,7 +16,7 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { catalogueAvec, depense, remplacerLesEntrees, reserve } from '../data/catalogueAvec.testkit';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { composer } from '../data/schemas/catalogue/catalogue';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { testFlow } from './monde/flow';
 import { JEU_DE_TEST_5E } from './banc.testkit';
@@ -26,9 +26,11 @@ import { tablesDuJeu } from './tablesDuJeu';
 import { bandStep, monoStep, type BandSpec } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { combatStakeRef } from '../data';
-import type { BatchParticipant, CascadeRoll, CascadeSecondRead, CascadeStep, CascadeStepMeta } from './pendings';
+import type { BatchParticipant, CascadeRoll, CascadeSecondRead, CascadeStep } from './pendings/cascade';
+import type { CascadeStepMeta } from './pendings/etape';
 import type { Combatant, LigneDeSource } from '../engine/types';
 import type { TestDesigne } from '../engine/skills';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const KIND = cleDeFixture('dr-du-jet-de-cascade');
 let banc: Banc;
@@ -246,14 +248,14 @@ describe('cœur 5e à la Chance « +1 DR » : le DR du porteur, déjà jugé, ne
     return [avant, issue(jetDe('a'))];
   };
   const enScene = (de: number) => {
-    banc.setState({ party: [{ ...chanceux(), characteristics: { ...chanceux().characteristics, 'capacite-de-combat': 50 } }], pendingCascade: null, pendingTest: null });
-    runFlow(g, banc.setState, testFlow({ characteristic: 'capacite-de-combat', difficulty: 'intermediaire', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
-    expect(g().pendingTest?.target, 'prémisse : la cible du banc').toBe(50);
+    banc.setState({ party: [{ ...chanceux(), characteristics: { ...chanceux().characteristics, 'capacite-de-combat': 50 } }], pendingCascade: null });
+    runFlow(g, banc.setState, testFlow({ characteristic: 'capacite-de-combat', difficulty: 'intermediaire', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    expect(testOuvert(g())?.target, 'prémisse : la cible du banc').toBe(50);
     imposerLesD100(de);
-    g().jetLancer('test');
-    const avant = issue(g().pendingTest!);
-    g().jetAjouterUnDR('test');
-    return [avant, issue(g().pendingTest!)];
+    g().jetLancer('cascade', idDuTest(g()));
+    const avant = issue(testOuvert(g())!);
+    g().jetAjouterUnDR('cascade', idDuTest(g()));
+    return [avant, issue(testOuvert(g())!)];
   };
 
   it.each([['étape mono', enMono({})], ['rangée de bande', enBande], ['Test de scène', enScene]] as const)('%s : chaque issue ne prend que 1, un échec peut réussir', (_nom, jouerLe) => {

@@ -17,7 +17,7 @@ import { faitsDe } from '../engine/faits';
 import type { Combatant } from '../engine/types';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE } from './banc.testkit';
-import { advanceTurn } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
 import { etatDeTourNeuf } from './combat/tour';
 import { emptyScene } from './monde/scene';
 
@@ -35,7 +35,7 @@ const etats = (coeur: Coeur) => {
 
 /** La Détermination de la fixture : le retrait d'un État au cœur 4e, le retrait verrou compris à fenêtre d'un Round au 5e. */
 const DETERMINATION = reserve('determination', [depense('retirerUnEtat', '4e')],
-  [depense('retirerUnEtat', '5e', { resolveWindow: { scale: 'rounds', left: 1 }, verrouCompris: true })]);
+  [depense('retirerUnEtat', '5e', { resolveWindow: { echelle: 'rounds', left: 1 }, verrouCompris: true })]);
 
 const catalogueDe = (coeur: Coeur): Catalogue => composer({
   ...base,

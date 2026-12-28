@@ -6,7 +6,8 @@
 import { describe, expect, it } from 'vitest';
 import { SANS_DEROUTE, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { advanceTurn, applyCast } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
+import { applyCast } from './combat/resolutionDuSort';
 import { etatDeTourNeuf } from './combat/tour';
 import { menerLeCouple } from './combat/crochets';
 import { applyZoneCrossings } from './combatPlacement';
@@ -21,7 +22,7 @@ import { effectiveChar } from '../engine/characteristics';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { hasCondition } from '../engine/conditions';
 import type { CastResult } from '../engine/magic';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { manqueDAir } from '../engine/suffocation';
 import { effectiveTalents } from '../engine/talentEffects';
 import { drFixe } from '../engine/tests.testkit';
@@ -83,12 +84,12 @@ describe('la durée d’une zone', () => {
   });
 
   const pose = (duration: object, ...zones: object[]) => sortDeTest(`zone-${JSON.stringify(duration)}-${zones.length}`, {
-    range: { kind: 'self' }, target: { kind: 'area', span: 'radius', meters: 2, anchor: 'caster' }, duration,
+    range: { kind: 'self' }, target: { kind: 'area', span: 'radius', metres: 2, anchor: 'caster' }, duration,
     effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: zones.map((z) => ({ op: 'zone', shape: 'disc', ...z })) } },
   } as unknown as Partial<SpellData>);
   const SORTS = {
-    rounds: pose({ kind: 'rounds', value: 3 }, {}), minutes: pose({ kind: 'clock', value: 90, unit: 'minutes' }, {}), instant: pose({ kind: 'instant' }, {}),
-    special: pose({ kind: 'special', text: 'Spécial' }, {}), deux: pose({ kind: 'rounds', value: 3 }, { perRound: BLESSE }, { passive: [{ op: 'suffocate' }] }),
+    rounds: pose({ kind: 'rounds', value: 3 }, {}), minutes: pose({ kind: 'clock', value: 90, unite: 'minutes' }, {}), instant: pose({ kind: 'instant' }, {}),
+    special: pose({ kind: 'special', texte: 'Spécial' }, {}), deux: pose({ kind: 'rounds', value: 3 }, { perRound: BLESSE }, { passive: [{ op: 'suffocate' }] }),
   };
   poserLesSorts(...Object.values(SORTS));
   const lancer = (id: keyof typeof SORTS): Banc => {
@@ -192,7 +193,7 @@ describe('la barrière à Test', () => {
     expect([passe.pos, hasCondition(passe, 'sonne')]).toEqual([{ x: 9, y: 5 }, true]);
   });
   it('un Test que son porteur ne doit pas laisse passer et la suite se joue', () => {
-    const banc = combat([{ ...garde, barriere: { test: { ...AGILITE, gate: MORT_VIVANT } } }, fosse], pion('c', 'heros', 3));
+    const banc = combat([{ ...garde, barriere: { test: { ...AGILITE, when: MORT_VIVANT } } }, fosse], pion('c', 'heros', 3));
     suivre(banc, 'c', 3, 4, 5, 6, 7, 8, 9);
     expect([qui(banc, 'c').pos, 40 - pv(banc, 'c')]).toEqual([{ x: 9, y: 5 }, 3]);
   });

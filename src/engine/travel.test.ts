@@ -42,7 +42,7 @@ it('le véhicule, sa vitesse et son billet proviennent du même catalogue reçu'
   for (const [cat, label, mouvement, tarif] of [[a, 'Diligence A', 6, 8], [b, 'Diligence B', 4, 3], [a, 'Diligence A', 6, 8]] as const) {
     expect(travelModeLabels(cat).diligence).toBe(label);
     expect(travelSpeed([], [], 'diligence', undefined, undefined, cat)).toBe(mouvement);
-    expect(Object.values(billetImplicite(5, 'diligence', cat)!.prix)).toEqual(
+    expect(Object.values(billetImplicite(5, 'diligence', cat)!.price)).toEqual(
       vehicleTravel('diligence', cat)!.classes.map(() => tarif * 5),
     );
   }

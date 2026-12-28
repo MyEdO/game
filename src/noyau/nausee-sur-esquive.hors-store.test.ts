@@ -1,7 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -33,7 +33,7 @@ describe('Nausée : l’Esquive ratée pose le Sonné, dit par son fait à la so
     const H = b.combatants.find((c) => c.kind === 'heros')!;
     const E = b.combatants.find((c) => c.kind === 'ennemi')!;
     H.wounds = blessuresDeBase(20, 20, H);
-    H.diseases = [{ id: 'maladie-du-banc', phase: 'active', minutesLeft: 100, durationMinutes: 100, symptoms: [{ symptomId: SYMPTOME }] }];
+    H.diseases = [{ id: 'maladie-du-banc', phase: 'active', minutesLeft: 100, durationMinutes: 100, symptoms: [{ symptom: SYMPTOME }] }];
     banc.setState({ battle: { ...b } });
     const esquiveRatee: AttackResult = {
       hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 2, woundsLost: 2,
@@ -60,7 +60,7 @@ describe('Nausée : l’Esquive ratée pose le Sonné, dit par son fait à la so
     const H = b.combatants.find((c) => c.kind === 'heros')!;
     const E = b.combatants.find((c) => c.kind === 'ennemi')!;
     H.wounds = blessuresDeBase(20, 20, H);
-    H.diseases = [{ id: 'maladie-du-banc', phase: 'active', minutesLeft: 100, durationMinutes: 100, symptoms: [{ symptomId: SYMPTOME }] }];
+    H.diseases = [{ id: 'maladie-du-banc', phase: 'active', minutesLeft: 100, durationMinutes: 100, symptoms: [{ symptom: SYMPTOME }] }];
     banc.setState({ battle: { ...b } });
     const esquiveRatee: AttackResult = {
       hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 2, woundsLost: 2,

@@ -52,7 +52,6 @@ export const combat = {
   // Les choix de la Défense (`fenetreDeDefense`) et la raison qui ferme chacun. AA 13 l.84 ; LDB 10 l.1037 ; LDB 13 l.123.
   'defense.porteBouclier': 'Porte-bouclier ({cout})',
   'elan.reglage.depense.momentum': 'Élan dépensé',
-  'elan.reglage.sacrifier.momentum': 'Sacrifier l’Élan',
   // Fenêtre d'attaque — libellés lus par `fenetreDAttaque` (`noyau/fenetreDAttaque.ts`), le web et tout hôte.
   // Dégâts d'arme avant le DR du jet : en-tête de la fenêtre web et réticule du stage (`gameIso/stage/AimOverlay.tsx`).
   'attaque.degats': 'Dégâts +{dmg}',
@@ -113,8 +112,6 @@ export const combat = {
   // ── Phase C : narration moteur de tour (psychologie/Frénésie de l'IA, noyau/combat/turnHooks). ──
   'turn.reperage': 'Repérer un adversaire inaperçu',
   'turn.testDAgir': 'Garder ses moyens ({label})',
-  'turn.issueAgirLibre': 'Action et Mouvement',
-  'turn.issueAgirEntrave': 'garde son Action, perd son Mouvement',
   'turn.choixDAgir': 'Que garder ce Round ?',
   'turn.testDAgirOptionAction': 'L’Action (perdre le Mouvement)',
   'turn.testDAgirOptionMouvement': 'Le Mouvement (perdre l’Action)',
@@ -132,7 +129,7 @@ export const combat = {
   'manv.smokeZone': 'Fumée',
   'fx.resists': 'Résiste',
   'fx.dodge': 'Esquive',
-  // ── Phase C : narration des actions de combat (noyau/combatSlice). ──
+  // ── Phase C : narration des actions de combat (noyau/combat/gestes). ──
   'cs.skillAdvantageTest': 'Cumuler l’Avantage',
   'cs.skillMomentumTest': 'Gagner l’Élan',
   'cs.teamCommandTest': 'Commandant d’équipe',
@@ -225,7 +222,7 @@ export const combat = {
   'cible.porteur': 'le porteur',
   'if.acharnement': 'Acharnement',
   'if.activiteOfferteAuFamilier': '{nom} peut entreprendre une Activité avant la fin de l’intermède, au choix : {activites}.',
-  // INTERLUDE (`noyau/interludeFlow.ts`, LDB 22-23) — narration de journal, étapes et Activités.
+  // INTERLUDE (`noyau/interlude/`, LDB 22-23) — narration de journal, étapes et Activités.
   'if.drawTitle': 'Les nouvelles de la période',
   'if.eventGeneric': 'événement de la période',
   'if.activiteEnAttente': '{name} : {activite}. Rien n’est joué tant que {autres} ne l’ont pas pris aussi, pendant cet intermède.',
@@ -387,7 +384,7 @@ export const combat = {
   'cs.oocInCombat': 'En combat, les sorts se lancent depuis la console.',
   'cf.talentBeni': 'Béni',
   'cf.talentInvocation': 'Invocation',
-  // ── #1318 V8c₅ — MUNITION attendue par une arme à distance (`engine/items.ts`, `ammo.*`, hint
+  // ── #1318 V8c₅ — MUNITION attendue par une arme à distance (`engine/items/`, `ammo.*`, hint
   // d'achat/chargement quand carquois et coffre sont vides ; LDB 62 l.110-123, MDG 12 l.412-426).
   'ammo.artillerie': 'Boulet et poudre',
   'ammo.poudreIngenierie': 'Balles et poudre',

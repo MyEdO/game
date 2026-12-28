@@ -1,7 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { flowFromEffects } from './monde/flow';
 import { createHero } from '../engine/character';
 import type { Effect } from '../data/schemas/defs-scenes/effets';

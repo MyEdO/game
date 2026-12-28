@@ -2,7 +2,7 @@ import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { resolveAttack } from './combat/resolution';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { inBattleId } from './monde/combatants';
@@ -21,7 +21,7 @@ import {
   type AttackResult,
 } from '../engine/combat';
 import { reverseRoll } from '../engine/tests';
-import { recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { armureUtilisable } from '../engine/pieceDArmure';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { testScene } from '../scenes/test-fixture';
@@ -33,6 +33,9 @@ import { deDeLaLocalisation } from '../engine/critical.testkit';
 import { bus, EVT } from './bus';
 import { t } from '../i18n';
 import { PASSE } from './laissezPasser.testkit';
+import { attaquePosee } from './attaque.testkit';
+import { incantationEnCours } from './etapeDIncantation';
+import { incantationPosee, jeterLIncantation } from './incantation.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -133,7 +136,7 @@ describe('aperçu au jet, puis application au lieu tiré, par `compteDuCoup`', (
       const H = banc.getState().battle!.combatants.find((x) => x.kind === 'heros')!;
       H.pos = { x: 0, y: 0 };
       c.pos = { x: 12, y: 12 };
-      c.activeEffects = [{ label: 'Bouclier', bonus: 0, arrowWard: { radiusMeters: 4 } }] as unknown as Combatant['activeEffects'];
+      c.activeEffects = [{ label: 'Bouclier', bonus: 0, arrowWard: { radiusM: 4 } }] as unknown as Combatant['activeEffects'];
       const fleche = { ...arc, organicProjectile: true } as Weapon;
       return hitModifiers().find((h) => h.id === 'arrow-ward')!.toucher({ etat: banc.getState(), attacker: H, target: c, weapon: fleche, attaque: 'distance', res: r, differe: false }).res;
     }],
@@ -183,11 +186,11 @@ describe('le verdict de relance naît sur la cible au compte', () => {
       cible.wounds = blessuresDeBase(20, current, cible);
       cible.important = true;
       if (sauve) cible.traits = [...(cible.traits ?? []), { id: 'protection', value: 1 }];
-      banc.setState({ pendingCast: { casterId: H.id, targetId: cible.id, spellId: 'flechette', missile: true, result: null } as never });
-      banc.getState().jetLancer('incantation');
-      const jet = banc.getState().pendingCast!.result!;
+      banc.setState({ ...incantationPosee({ casterId: H.id, targetId: cible.id, spellId: 'flechette', missile: true, result: null } as never) });
+      jeterLIncantation(banc.getState());
+      const jet = incantationEnCours(banc.getState())!.result!;
       if (!jet.cast || jet.isCritical || jet.isFumble) continue;
-      banc.getState().jetValider('incantation');
+      banc.getState().jetValider('cascade');
       draineCascade(banc.getState, 200, () => 1);
       return {
         journal: banc.getState().battle!.log.map((l) => texteRedige(l.entree)).join('\n'),
@@ -240,14 +243,14 @@ function devieePuisApplication(cas: 'tas' | 'melee') {
   const tirer = () => resolveAttack(banc.getState, H, cible, arc, () => 44, undefined, false, dansLeTas)!;
   H.characteristics['capacite-de-tir'] += (dansLeTas ? 90 : 30) - tirer().res.attackerDetail!.target;
   const { res: jet, defenseEnv } = tirer();
-  banc.setState({ pendingAttack: { passe: PASSE, attackerId: H.id, targetId: cible.id, location: null, result: jet, defenseEnv, weapon: arc, dansLeTas } });
+  banc.setState({ ...attaquePosee({ passe: PASSE, attackerId: H.id, targetId: cible.id, location: null, result: jet, defenseEnv, weapon: arc, dansLeTas }) });
   const fenetre = fenetreDAttaque(banc.getState());
   const debutDuJournal = banc.getState().battle!.log.length;
   const avant = structuredClone(victime);
   const visee = structuredClone(cible);
   let appliquee = jet;
   const lache = bus.on(EVT.ANIM_ATTACK, (p) => { if (p.kind === 'distance' && p.to === victime.id) appliquee = p.result; });
-  banc.getState().jetValider('attaque');
+  banc.getState().jetValider('cascade');
   const etapes = draineCascade(banc.getState, 200, (e) => (e.kind === 'victimeDuTir' ? e.meta!.tirAuHasard!.parmi.indexOf(victime.id) + 1 : 1));
   lache();
   const bataille = banc.getState().battle!;

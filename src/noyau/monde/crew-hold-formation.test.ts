@@ -3,7 +3,7 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { crewPosteOf } from './shipPostes';
 import { chooseEnemyAction, type EnemyTurnInput } from './ai';
-import { hydratePoste } from '../../engine/items';
+import { hydratePoste } from '../../engine/items/postes';
 import { emptyScene } from './scene';
 import type { Combatant, ShipPoste } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';

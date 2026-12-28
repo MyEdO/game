@@ -17,7 +17,7 @@ import { reparationDuCritique, reparerDeFortune, tientDeFortune } from './critiq
 import { critiqueLu, critiquesDe, documentDeCritiques } from './shipCritical.testkit';
 import { critiquesDeLaTable } from '../data/schemas/catalogue/shipCriticals';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { hydratePoste } from './items';
+import { hydratePoste } from './items/postes';
 import { applyOps } from './ops';
 import { sourceDeLEtat, stacks, projeterLesEtats } from './conditions';
 import { inanimateCombatant } from './inanimate';

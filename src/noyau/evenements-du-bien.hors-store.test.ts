@@ -24,7 +24,8 @@ import { effectTableDie } from '../data/schemas/catalogue/effectTables';
 import { catalogueDu } from '../engine/catalogueDu';
 import { lireSave } from './persistance/save';
 import { sauverLeBanc } from './persistance/save.testkit';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
+import { testOuvert } from './testDeScene.testkit';
 
 const REPAIRE = 'repaire-de-fixture';
 const TABLE = 'evenements-de-fixture';
@@ -59,19 +60,19 @@ const RANGEES = {
   demarque: [{ op: 'demarquer', sorte, marques: ['compte', 'levable'] }],
   dissous: [{ op: 'niveauPerdu', sorte, tous: true }],
   vendu: [{ op: 'entrepriseRachetee', sorte }],
-  relance: [{ op: 'tirageCommun', table: { id: TABLE }, cible: 'heros' }],
-  autrui: [{ op: 'tirageCommun', table: { id: TABLE }, cible: 'autreHeros' }],
-  evenementDAutrui: [{ op: 'tirageCommun', cible: 'autreHeros' }],
+  relance: [{ op: 'tirageCommun', table: { id: TABLE }, target: 'heros' }],
+  autrui: [{ op: 'tirageCommun', table: { id: TABLE }, target: 'autreHeros' }],
+  evenementDAutrui: [{ op: 'tirageCommun', target: 'autreHeros' }],
   activiteEnMoins: [{ op: 'activitesDIntermede', delta: -1 }],
   aide: [{ op: 'modificateurDActivite', mod: 10, dr: 1 }],
-  aideUneFois: [{ op: 'modificateurDActivite', activites: [METIER], mod: 10, uneFois: true }],
-  horsClasse: [{ op: 'modificateurDActivite', sansMalusDeClasse: true, uneFois: true }],
-  amende: { kind: 'choix', invite: 'Payer ?', options: [{ id: 'oui', label: 'Oui', prix: { montant: { deLEntreprise: { base: 'dernierCout', pct: 10, sorte } }, payeur: 'heros' }, flow: RIEN }, { id: 'non', label: 'Non', flow: ops({ op: 'activitesDIntermede', delta: -1 }) }] },
+  aideUneFois: [{ op: 'modificateurDActivite', activites: [METIER], mod: 10, once: true }],
+  horsClasse: [{ op: 'modificateurDActivite', sansMalusDeClasse: true, once: true }],
+  amende: { kind: 'choix', invite: 'Payer ?', options: [{ id: 'oui', label: 'Oui', price: { montant: { deLEntreprise: { base: 'dernierCout', pct: 10, sorte } }, payeur: 'heros' }, flow: RIEN }, { id: 'non', label: 'Non', flow: ops({ op: 'activitesDIntermede', delta: -1 }) }] },
   guerre: { kind: 'sequence', etapes: [
     ops(marquer('guerre')),
-    { kind: 'test', test: { skill: { id: 'intimidation' }, difficulty: 'intermediaire', difficultyBy: [{ cond: marque('levable'), difficulty: 'difficile' }], opposed: {
+    { kind: 'test', test: { skill: { id: 'intimidation' }, difficulty: 'intermediaire', difficultyBy: [{ when: marque('levable'), difficulty: 'difficile' }], opposed: {
       attacker: 'force', attackerSkill: { id: 'intimidation' }, adversaire: { id: RIVAL }, modificateurs: [{ when: marque('compte'), mod: 10, label: 'Rival averti' }] },
-      bonusSL: [{ dr: 1, label: 'Repaire' }, { when: bien({ niveau: 3 }), dr: 2, label: 'Grand repaire' }] },
+      drAjoutes: [{ dr: 1, label: 'Repaire' }, { when: bien({ niveau: 3 }), dr: 2, label: 'Grand repaire' }] },
     reussite: ops(marquer('gagne', 'dr')), echec: ops(marquer('perdu', 'dr')) },
   ] },
 } satisfies Record<string, object>;
@@ -81,14 +82,14 @@ const de = (r: Rangee) => NOMS.indexOf(r) + 1;
 
 const CATALOGUE = catalogueAvec({
   'creatures.json': [{ id: RIVAL, type: 'creatures', label: 'Rival', source, char: { M: 4, 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 50, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30, B: 10 }, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [] } as never],
-  'tables.json': [{ id: TABLE, type: 'tables', kind: 'tiree', label: 'Table de fixture', source, die: { n: 1, sides: NOMS.length }, enjeu: { key: { dataset: 'combat', kind: 'interlude-evenement' } },
+  'tables.json': [{ id: TABLE, type: 'tables', kind: 'tiree', label: 'Table de fixture', source, die: { n: 1, sides: NOMS.length }, stake: { key: { dataset: 'combat', kind: 'interlude-evenement' } },
     entries: NOMS.map((nom) => ({ id: `rangee-${nom}`, min: de(nom), max: de(nom), label: nom, ...(Array.isArray(RANGEES[nom]) ? { ops: RANGEES[nom] } : { ops: [], consequence: RANGEES[nom] }) })) } as never],
   'lieux-services.json': [{ id: REPAIRE, type: 'lieux-services', label: 'Repaire', icon: 'objet/dague', source,
-    niveaux: COUTS.map((brass) => ({ cout: { montant: { brass }, payeur: 'heros' }, source })), bienDeHeros: true, entretien: [TENIR], evenementDInterlude: { table: { id: TABLE } },
+    niveaux: COUTS.map((brass) => ({ price: { montant: { brass }, payeur: 'heros' }, source })), bienDeHeros: true, entretien: [TENIR], evenementDInterlude: { table: { id: TABLE } },
     marques: [
-      { id: 'interlude', label: 'Interlude', duree: { borne: 'cloture', n: 1 }, interdit: [TENIR] },
-      { id: 'suivant', label: 'Suivant', duree: { borne: 'cloture', n: 1 }, desLInterludeSuivant: true, interdit: [TENIR] },
-      { id: 'aventures', label: 'Aventures', duree: { borne: 'aventure', n: 2 } },
+      { id: 'interlude', label: 'Interlude', duration: { borne: 'cloture', n: 1 }, interdit: [TENIR] },
+      { id: 'suivant', label: 'Suivant', duration: { borne: 'cloture', n: 1 }, desLInterludeSuivant: true, interdit: [TENIR] },
+      { id: 'aventures', label: 'Aventures', duration: { borne: 'aventure', n: 2 } },
       { id: 'levable', label: 'Levable', interdit: [TENIR], leveePar: [METIER] },
       { id: 'compte', label: 'Compte' },
       { id: 'petit', label: 'Petit', niveau: { ecart: -1 } },
@@ -98,9 +99,9 @@ const CATALOGUE = catalogueAvec({
     ] } as never],
   'activities.json': [
     activite(TENIR, { when: bien(), flow: ops({ op: 'money', montant: { brass: 1 } }) }),
-    activite(RACHETER, { when: marque('compte'), prix: { montant: { deLEntreprise: { base: 'cout', pct: 50, sorte } }, payeur: 'heros' }, flow: ops({ op: 'demarquer', sorte, marques: ['compte'] }) }),
+    activite(RACHETER, { when: marque('compte'), price: { montant: { deLEntreprise: { base: 'cout', pct: 50, sorte } }, payeur: 'heros' }, flow: ops({ op: 'demarquer', sorte, marques: ['compte'] }) }),
     activite(OUVRIR, { when: bien({ niveau: 2, pour: { id: TENIR } }), flow: RIEN }),
-    activite(METIER, { flow: { kind: 'test', test: { ...TEST, difficultyBy: [{ cond: { kind: 'not', of: { kind: 'classeDeCarriere', classes: ['roublards'] } }, crans: -1 }] }, reussite: RIEN, echec: RIEN } }),
+    activite(METIER, { flow: { kind: 'test', test: { ...TEST, difficultyBy: [{ when: { kind: 'not', of: { kind: 'classeDeCarriere', classes: ['roublards'] } }, crans: -1 }] }, reussite: RIEN, echec: RIEN } }),
   ] as never,
 }); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 
@@ -145,7 +146,7 @@ const refus = (banc: Banc, a: string) => refusDuChoix(banc.getState(), 'interlud
 const tirages = (etapes: CascadeStep[]) => etapes.filter((e) => e.kind === 'evenementDuBien').map((e) => e.actorId);
 const cibleDuMetier = (banc: Banc) => {
   pratiquer(banc.getState, BOSS, METIER);
-  const { target, difficulty } = banc.getState().pendingTest!;
+  const { target, difficulty } = testOuvert(banc.getState())!;
   return { target, difficulty };
 };
 

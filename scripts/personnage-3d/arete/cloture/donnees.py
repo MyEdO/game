@@ -1,7 +1,7 @@
 """Données de la clôture de clayonnage (#4471) : le GLB `arete--cloture`, les pièces que l'hôte pose sur les arêtes
 des apparences dont `kit` vaut `cloture` dans `src/data/structureAppearance.json`. Sa forme se lit dans ce fichier, aux
-seuls champs de forme de `MUR` (`wallHeightM`, `detail.courses` : `hM`, `edgeWobble` ; `detail.timber` : `postEveryM`,
-`wM`). Aucune couleur ne s'y lit : chaque surface nomme l'emplacement de palette que l'hôte teint de la couleur de
+seuls champs de forme de `MUR` (`wallHeightM`, `detail.courses` : `hauteurM`, `edgeWobble` ; `detail.timber` : `postEveryM`,
+`largeurM`). Aucune couleur ne s'y lit : chaque surface nomme l'emplacement de palette que l'hôte teint de la couleur de
 l'apparence posée.
 
 La clôture : des pieux fichés en terre, espacés d'au plus `ENTRAXE`, un demi-pieu à chaque bout de l'arête, que la
@@ -27,7 +27,7 @@ LONGUEUR = 2.0
 """`sceneMetresPerTile`, LDB 15 l.12."""
 HAUTEUR = hauteur(apparence(KIT, MUR))
 """La hauteur (m) des arêtes de la clôture, à la tête de ses pieux."""
-ENTRAXE, PIEU = (apparence(KIT, MUR)["detail"]["timber"][champ] for champ in ("postEveryM", "wM"))
+ENTRAXE, PIEU = (apparence(KIT, MUR)["detail"]["timber"][champ] for champ in ("postEveryM", "largeurM"))
 """Le plus grand écart (m) entre deux pieux ; le diamètre (m) d'un pieu."""
 BAGUETTE = 0.04
 """L'épaisseur (m) d'une baguette, en travers de la clôture."""
@@ -58,7 +58,7 @@ pieu s'arrondissent, le creux entre deux lits et la tête d'un pieu gardent leur
 # (m), ce dont la tête des pieux dépasse du dernier lit, où le jour passe entre eux.
 _assises = apparence(KIT, MUR)["detail"]["courses"]
 APPAREIL = {
-    "assise": _assises["hM"], "ondulation": _assises["edgeWobble"], "recouvrement": 0.002, "embrasse": 0.09,
+    "assise": _assises["hauteurM"], "ondulation": _assises["edgeWobble"], "recouvrement": 0.002, "embrasse": 0.09,
     "couronnement": {"hauteur": 0.08},
 }
 

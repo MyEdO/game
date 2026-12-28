@@ -12,7 +12,7 @@
  */
 import { DIFFICULTY_NAMES } from '../../../engine/types';
 import { SIZE_LABEL } from '../../../engine/size';
-import { exposureLevelSchema } from './valeurs';
+import { exposureLevelSchema } from './valeurs/enums';
 import { valeursDe } from './meta';
 import { lireCleDEspace, vocabulaireDuFichier } from './cle-d-espace';
 import { VOCABULAIRES_D_ART } from '../_vocabulaires-d-art.generated';
@@ -27,7 +27,7 @@ function tableDe(noeud: unknown, nom: string): Readonly<Record<string, string>> 
 /** Chaque vocabulaire, par son nom d'espace. Difficultés : `LDB 12 l.143-151` ; Expositions :
  *  `LDB 19 l.33-56` ; Tailles : `LDB 85 l.348-354`. */
 export const VOCABULAIRES = {
-  difficultes: DIFFICULTY_NAMES,
+  difficulties: DIFFICULTY_NAMES,
   expositions: tableDe(exposureLevelSchema, 'expositions'),
   tailles: SIZE_LABEL,
   ...VOCABULAIRES_D_ART,

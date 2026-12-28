@@ -4,11 +4,14 @@
  */
 import { describe, expect, it } from 'vitest';
 import { bourseBrass } from '../engine/bourse';
-import { applyOps, opSansObjet } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import { opSansObjet } from '../engine/ops/sansObjet';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { isWeatherWarded } from '../engine/exposure';
-import { damageArmour, endommagerLArmeTenue, itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { damageArmour, endommagerLArmeTenue } from '../engine/items/usure';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { auCombat, CAT, incanter, jeter, poserUnDecor, prendre, repondre, valider } from './optionsDeSurincantation.testkit';
 import { plusGrandeDimensionM } from './monde/decorVise';
@@ -17,12 +20,14 @@ import type { Banc } from './banc.testkit';
 import { findTrappingById } from '../data';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { optionsDeTroc, sellRefusal } from './merchantFlow';
+import { idDeLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const objet = (id: string, plus: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id, ...plus });
 const porteur = (...items: ItemInstance[]): Partial<Combatant> => ({ items });
 const cles = (banc: Banc) => { const c = banc.getState().pendingCascade; return c?.participants[c.cursor]?.options?.map((o) => o.key) ?? []; };
 const uids = (c: Combatant) => (c.items ?? []).map((i) => i.uid);
-const dr = (banc: Banc, n: number) => { banc.getState().jetRegler('incantation', 'surincantationOption', n); expect(banc.getState().pendingCast?.overcast?.option ?? 0).toBe(n); };
+const dr = (banc: Banc, n: number) => { banc.getState().jetRegler('cascade', 'surincantationOption', n, idDeLIncantation(banc.getState())); expect(incantationEnCours(banc.getState())?.overcast?.option ?? 0).toBe(n); };
 
 describe('Malédiction de la rouille (VDM 05 l.411-413)', () => {
   const cible = () => auCombat({ id: 'c', x: 3, kind: 'heros', plus: porteur(objet('dague'), objet('hallebarde'), objet('veste-de-cuir'), objet('epee', { qualities: [{ id: 'magique' }] }), objet('marteau-de-guerre', { qualities: [{ id: 'incassable' }], enc: 1 })) });
@@ -170,7 +175,7 @@ describe('Croissance vitale (VDM 06 l.347)', () => {
     const { banc, qui } = auCombat({ id: 'c', x: 9 });
     poserUnDecor(banc, 'plante', 'tonneau');
     expect(incanter({ banc, qui }, 'croissance-vitale', 'plante')).toBe(0);
-    expect(banc.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(banc.getState())).toBeNull();
   });
 });
 
@@ -181,7 +186,7 @@ describe('Abri de Rhya (LDB 43 l.9)', () => {
       jeter({ banc, qui }, 'abri-de-rhya');
       if (designes.length) {
         prendre(banc, 'abri-de-rhya', ...designes.map(() => 'individu'));
-        banc.getState().jetRegler('incantation', 'ciblesSupplementaires', designes);
+        banc.getState().jetRegler('cascade', 'ciblesSupplementaires', designes, idDeLIncantation(banc.getState()));
       }
       valider(banc);
       expect(qui('l').activeEffects?.find((e) => e.weatherImmune)?.duration).toMatchObject({ scale: 'clock' });

@@ -21,7 +21,7 @@ describe('registre — la donnée porte le chapitre 14 en entier', () => {
 
   it('les huit Vents portent leur rangée d’Effets de Saturation, chacune rattachée à un Domaine', () => {
     expect(windSaturationEffects).toHaveLength(8);
-    expect(findWindSaturationEffects('feu')?.wind).toBe('Aqshy');
+    expect(findWindSaturationEffects('feu')?.ventDeMagie).toBe('Aqshy');
     expect(findWindSaturationEffects('feu')?.effects.find((e) => e.tier === 'extreme')?.label).toBe('feux de forêt soudains');
     expect(findWindSaturationEffects('sorcellerie')).toBeUndefined();
   });
@@ -54,10 +54,10 @@ describe('registre — la donnée porte le chapitre 14 en entier', () => {
   });
 
   it('Flux magique : le d10 désigne les huit Vents, puis la Sorcellerie, puis la Magie noire et le Chaos', () => {
-    expect(rollArcaneTable('vdm-flux-magique', 1, catalogueDuProcessus()).domainIds).toEqual(['bete']);
-    expect(rollArcaneTable('vdm-flux-magique', 9, catalogueDuProcessus()).domainIds).toEqual(['sorcellerie']);
+    expect(rollArcaneTable('vdm-flux-magique', 1, catalogueDuProcessus()).domains).toEqual(['bete']);
+    expect(rollArcaneTable('vdm-flux-magique', 9, catalogueDuProcessus()).domains).toEqual(['sorcellerie']);
     const dix = rollArcaneTable('vdm-flux-magique', 10, catalogueDuProcessus());
-    expect(dix.domainIds).toEqual(['dhar', 'necromancie', 'demonologie']);
+    expect(dix.domains).toEqual(['dhar', 'necromancie', 'demonologie']);
     expect(dix.chaosMagic).toBe(true);
   });
 
@@ -141,7 +141,7 @@ describe('lieux magiques sous les règles de base (EER 040 l.15 ; EER 084 l.7-42
   const lanceur = (talentId?: string, spec?: string): Combatant =>
     ({ id: 'c1', label: 'Lanceur', talents: talentId ? [{ talentId, spec, times: 1 }] : [] }) as unknown as Combatant;
   const sort = (id: string) => entreeDe('spells', id, CAT)!;
-  const auDomaine = (id: string) => ({ domainId: { id } });
+  const auDomaine = (id: string) => ({ domain: { id } });
   const dr = (id: string, s: Parameters<typeof lignesDuLieu>[0], test: PhenomenonTest, part: 'toujours' | 'reussite' = 'toujours', c = lanceur(), cat = CAT) =>
     sommeDesModificateursDR(lignesDuLieu(s, test, part, { phenomena: [{ id }] }, c, cat));
   const TESTS = ['incantation', 'focalisation', 'dissipation'] as const;
@@ -153,7 +153,7 @@ describe('lieux magiques sous les règles de base (EER 040 l.15 ; EER 084 l.7-42
       ...arcanePhenomena.filter((p) => p.gatedByRule).map((p) => ({ phenomena: [{ id: p.id }] })),
     ];
     const joue = (cat: typeof CAT) => envs.filter((env) => domaines.some((d) => TESTS.some((test) =>
-      sommeDesModificateursDR(lignesDuLieu({ ...auDomaine(d), family: 'chaos' }, test, 'toujours', env, undefined, cat)) !== 0))).length;
+      sommeDesModificateursDR(lignesDuLieu({ ...auDomaine(d), famille: 'chaos' }, test, 'toujours', env, undefined, cat)) !== 0))).length;
     expect([envs.length, joue(CAT)]).toEqual([30, 0]);
     expect(joue(VDM)).toBeGreaterThan(15);
   });

@@ -14,7 +14,7 @@ const personnage = (id: string, age: number | undefined, plus: Partial<Combatant
   combattantDeTest({ id, label: id, kind: 'heros', details: { age }, ...plus });
 const AN = daysPerYear() * MINUTES_PER_DAY;
 /** La dernière minute de l'an 2512. */
-const VEILLE = fromDate({ year: 2513, intercalaire: 'hexenstag', hour: 0, minute: 0 }) - 1;
+const VEILLE = fromDate({ annee: 2513, intercalaire: 'hexenstag', heure: 0, minute: 0 }) - 1;
 
 let banc: Banc;
 const ages = () => banc.getState().party.map((h) => h.details?.age);

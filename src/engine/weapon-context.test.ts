@@ -5,7 +5,10 @@ import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalo
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { effectiveWeapon, effectiveWeaponDamage } from './weaponDamage';
 import { resolveMelee, hasWeaponGroupSkill, combatValue, attackTestOf } from './combat';
-import { weaponHands, recomputeLoadout, itemFromTrappingById, weaponFromItem, setADeuxMains, loadoutSetSlot, activeLoadout } from './items';
+import { weaponHands, setADeuxMains } from './items/maniement';
+import { recomputeLoadout } from './items/armesDuPorteur';
+import { itemFromTrappingById } from './items/gabarit';
+import { weaponFromItem, loadoutSetSlot, activeLoadout } from './items/lots';
 import { maniementRetenu } from './weaponGroup';
 import { resolveQualities } from './qualities/dispatch';
 import { hasQuality } from './qualities/dispatch';
@@ -55,12 +58,12 @@ const sous = (regles: LivreDeTest['regles'] = {}): Catalogue => catalogueDeTest(
     },
     {
       ...melee, id: 'sabre', label: 'Sabre', subType: { id: 'cavalerie' }, reach: 'Moyenne', damage: { plusBF: true, flat: 4 },
-      qualities: [{ id: 'taillade', value: 1 }], manieAussi: { base: { qualites: [{ id: 'taillade', value: 2 }], aPied: true }, escrime: { aPied: true } },
+      qualities: [{ id: 'taillade', value: 1 }], manieAussi: { base: { qualities: [{ id: 'taillade', value: 2 }], aPied: true }, escrime: { aPied: true } },
     },
     {
       ...melee, id: 'epee-batarde', label: 'Épée bâtarde', subType: { id: 'deux-mains' }, hands: 2, reach: 'Longue',
       damage: { plusBF: true, flat: 5 }, qualities: [{ id: 'devastatrice' }, { id: 'defensive' }],
-      variants: [{ when: AA, source: SOURCE, manieAussi: { base: { qualites: [{ id: 'epuisante' }, { id: 'lente' }], mains: 1 } } }],
+      variants: [{ when: AA, source: SOURCE, manieAussi: { base: { qualities: [{ id: 'epuisante' }, { id: 'lente' }], mains: 1 } } }],
     },
     {
       ...melee, id: 'bouclier', label: 'Bouclier', subType: { id: 'base' }, shield: true, reach: 'Très courte',

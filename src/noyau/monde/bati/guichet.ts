@@ -8,7 +8,7 @@ const FER = 0x3f4040, PLANCHE_M = 0.19;
 /** L'avancée (m) du comptoir et celle de l'auvent, puis ce dont l'auvent se relève. */
 const COMPTOIR_M = 0.52, AUVENT_M = 0.78, LEVEE_M = 0.2, NU_M = 0.17;
 
-export function poserGuichet({ box, rod }: AtelierDeBati, { x, y, largeur, hauteur, teinte }: Guichet) {
+export function poserGuichet({ box, rod }: AtelierDeBati, { x, y, largeurM: largeur, hauteurM: hauteur, teinte }: Guichet) {
   const bois = couleur(teinte), chene = patine(bois, 0.78), haut = y + hauteur, n = Math.round(largeur / PLANCHE_M), planche = largeur / n;
   const auvent = (t: number, dessous = 0): [number, number] => [haut + LEVEE_M * t - dessous, NU_M + AUVENT_M * t];
   for (const s of [-1, 1]) {

@@ -7,23 +7,26 @@ import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
 import type { AttackResult } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, deSelonLaPlage } from '../engine/dice.testkit';
-import { recomputeLoadout, weaponWithAmmo } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { weaponWithAmmo } from '../engine/items/munitions';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { battleRng, poserBattleRng } from './battleRng';
 import { lesDesA } from './battleRng.testkit';
 import { avanceJusquAuGenre, draineEtapes } from './cascade.testkit';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { etatDeTourNeuf } from './combat/tour';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { emptyScene, type Scene } from './monde/scene';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 const qualite = (id: string, capabilities: object) => ({ ...qualiteDeFixture(id, {}), subType: 'arme', capabilities });
 const livre = {
   'qualities.json': [
-    qualite('volee-fx', { objetMagique: true, volee: { nombre: { n: 1, sides: 10 }, rayonMeters: 1.5 } }),
+    qualite('volee-fx', { objetMagique: true, volee: { count: { n: 1, sides: 10 }, radiusM: 1.5 } }),
     qualite('magique-fx', { objetMagique: true }),
   ],
 } as never; // ids de fixture hors de l'index des ids (`catalogueAvec`)
@@ -87,15 +90,15 @@ describe.each(COEURS)('la volée (ADE II 04 l.287), cœur %s', (nom, cat) => {
 
   it('chaque projectile suivant se jette, et se relance, dans la fenêtre du tireur tenu (#1474)', () => {
     const banc = tirer(cat, ['volee-fx'], touche, { seule: true });
-    const enAttente = () => banc.getState().pendingAttack;
+    const enAttente = () => attaqueEnCours(banc.getState());
     avanceJusquAuGenre(banc.getState, 'jetDAttaque');
     expect([enAttente()?.targetId, enAttente()?.result, tirs(banc).length], 'un seul tir porté').toEqual(['cible', null, 1]);
     de(banc, 'h').fortune = 1;
-    lesDesA(3, 96, () => banc.getState().jetLancer('attaque'));
+    lesDesA(3, 96, () => lancerLAttaque(banc.getState()));
     expect(enAttente()?.result?.hit).toBe(false);
-    lesDesA(3, 12, () => banc.getState().jetRelancer('attaque'));
+    lesDesA(3, 12, () => banc.getState().jetRelancer('cascade', idDeLAttaque(banc.getState())));
     expect([enAttente()?.rerolled, enAttente()?.result?.attackerRoll]).toEqual([true, 12]);
-    banc.getState().jetValider('attaque');
+    banc.getState().jetValider('cascade');
     expect(tirs(banc)).toEqual(['cible', 'cible']);
     draineEtapes(banc.getState, 60);
     expect(tirs(banc)).toEqual(['cible', 'cible', 'cible']);

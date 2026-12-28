@@ -16,9 +16,10 @@ import { garanti } from '../../lib/garanti';
 import { lancementDuScenario } from '../../scenes/test-scenarios/_shared';
 import { scenario } from '../../scenes/test-scenarios/accueil-selon-le-statut';
 import { accueilDuGroupe, refusDInteragir } from '../accueil';
+import { TEST_DE_SCENE } from '../effets/testDuFlux';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { lieuEnVue } from '../lieuEnVue';
-import type { CascadeStep } from '../pendings';
+import type { CascadeStep } from '../pendings/cascade';
 import { estDeLAccueil } from '../monde/accueil';
 import { ficheDuPnjDeScene } from '../monde/sceneNpc';
 
@@ -67,7 +68,7 @@ describe('en 4e', () => {
     expect(accueils(p)).toEqual([2, 2, 0]);
     jouer(() => s().jouerAction('dame', 'parler'));
     expect(s().dialogue?.speakerId).toBe('dame');
-    expect(repondre(p, 'complimenter', 5).map((e) => [e.jet, e.actorId])).toEqual([['test', NOBLE]]);
+    expect(repondre(p, 'complimenter', 5).map((e) => [e.kind, e.actorId])).toEqual([[TEST_DE_SCENE, NOBLE]]);
     jouer(() => s().jouerAction('cadet', 'commercer'));
     expect(s().merchant?.entityId).toBe('cadet');
     jouer(() => s().fenetreFermer('marchand'));

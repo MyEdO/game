@@ -84,7 +84,7 @@ describe('contribution psy d’un Trait accordé : retrait PAR PROVENANCE (#1853
 describe('op grantTrait (ops) + expiration de fin de Round', () => {
   it('Effrayant : Peur 1 (+1 par +3 DR) — Indice échelonné au DR du jet', () => {
     const c = dummy({});
-    applyOps(c, [{ op: 'grantTrait', trait: { id: 'peur', value: 1 }, indicePerSL: { every: 3, amount: 1 } }], { auteurId: null, idNeuf: idsDeTest, label: 'Effrayant', defaultDurationRounds: 4, issue: issueDeMarge(6),
+    applyOps(c, [{ op: 'grantTrait', trait: { id: 'peur', value: 1 }, indiceParDR: { every: 3, amount: 1 } }], { auteurId: null, idNeuf: idsDeTest, label: 'Effrayant', defaultDurationRounds: 4, issue: issueDeMarge(6),
     });
     expect(c.traits).toContainEqual({ id: 'peur', value: 3 }); // 1 + ⌊6/3⌋
     expect(c.causesPeur).toBe(3);

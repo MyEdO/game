@@ -1,7 +1,7 @@
 import { traitsPortes } from '../../engine/talentsPossedes';
 import type { Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
-import type { TempsDApresCoup, QueueDuCoup } from '../pendings';
+import type { TempsDApresCoup, QueueDuCoup } from '../pendings/suiteDuCoup';
 import type { Combatant, Weapon, ItemInstance } from '../../engine/types';
 import { journaliser } from '../combatLog';
 import { t as tr } from '../../i18n';
@@ -10,13 +10,13 @@ import { belowMinRangeBand, armeDeMainPrincipale } from '../../engine/combat';
 import type { AttackResult } from '../../engine/combat';
 import { resolveQualities } from '../../engine/qualities/dispatch';
 import type { LaissezPasser } from '../../engine/actesReconnus';
-import type { OpsCtx } from '../../engine/ops';
+import type { OpsCtx } from '../../engine/ops/contexte';
 import type { TestResult } from '../../engine/tests';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { touchActors } from '../combatOrParty';
 import { campOf } from '../../engine/relations';
 import { objetSourceDeLArme } from '../../engine/weaponLoad';
-import { porteeDeTir } from '../../engine/items';
+import { porteeDeTir } from '../../engine/items/munitions';
 import { isOutOfAction } from '../../engine/conditions';
 import { attaqueDeCle } from '../../engine/creatureAttacks';
 import type { CreatureAttack } from '../../engine/creatureAttacks';
@@ -35,7 +35,9 @@ import { jouerSurChacun } from '../integrite';
 import { maladresseDeLAlea } from '../aleaDeBataille';
 import { maladresseDuPassage } from '../monde/passages';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import { confierLaSuite, payerDeLaReserve, MAIN_RENDUE } from '../combatEffects';
+import { confierLaSuite } from '../effets/suites';
+import { payerDeLaReserve } from '../effets/ops';
+import { MAIN_RENDUE } from '../effets/marche';
 import { destinEnAttente } from './hitModifiers';
 import { poserLeDelai, resolveManeuver, avantageDebite, offreDeManoeuvre } from '../combatManeuvers';
 import { pushChoice } from '../rollSeam';
@@ -143,7 +145,7 @@ export function maladresseDuDefenseur(get: Get, set: SetFn, target: Combatant, r
  *  EW 19 l.5-7, l.66 ; LDB 14 l.19 ; ZI 13 l.621 */
 export function jouerLaManoeuvre(get: Get, set: SetFn, passe: LaissezPasser, attaquant: Combatant, { def, indice }: Pick<CreatureAttack, 'def' | 'indice'>, atk: TestResult | null, avantage: number, cible?: Combatant): void {
   if (def.activation !== 'action') attaquant.freeAttacksThisTurn = { ...attaquant.freeAttacksThisTurn, [def.id]: (attaquant.freeAttacksThisTurn?.[def.id] ?? 0) + 1 };
-  if (def.mouvement) set({ battle: { ...get().battle!, ...prendreToutLeMouvement(get().battle!, attaquant, echelleDe(get().scene), get().catalogue) } });
+  if (def.movement) set({ battle: { ...get().battle!, ...prendreToutLeMouvement(get().battle!, attaquant, echelleDe(get().scene), get().catalogue) } });
   poserLeDelai(get, attaquant, def);
   const coque = def.cout && vehiculeDeBord(get().battle!.combatants, attaquant, get().catalogue);
   if (def.cout && coque) journaliser(get, set, payerDeLaReserve(get, set, attaquant, coque, def.cout), 'detail');

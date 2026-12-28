@@ -27,7 +27,7 @@ import { COMPTOIR, FOUILLES, RANGEES, poserLaTableDesSites, poserLesRangees } fr
 import { ALEAS_DE_FIXTURE, CONQUERANTS, ENTREES, REGLAGE, REGLES, jeu, poserSous, sceneDu } from './noyau/tourDeCampagne.testkit';
 import { draineLeTour, resoudreAuSiege } from './tourAuSiege.testkit';
 import type { ProfilDeCompagnie } from './noyau/profilsDeCompagnie';
-import type { ReglageDuTour } from './noyau/tourDeCampagne';
+import type { ReglageDuTour } from './noyau/tourDeCampagne/etat';
 import type { WorldMap } from './noyau/worldMap';
 import type { Scene } from './noyau/monde/scene';
 import type { Ambition, ClotureBlock } from './data/schemas/defs-scenes/narratif';

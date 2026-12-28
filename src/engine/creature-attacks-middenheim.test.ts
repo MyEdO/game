@@ -17,7 +17,7 @@ describe('#60 attaques spéciales du bestiaire de Middenheim', () => {
     expect(atk!.stat).toBe('capacite-de-combat');
     const ops = JSON.stringify(atk!.def.effects);
     expect(ops).toContain('"id":"sonne"');
-    expect(ops).toContain('"valuePerSL"');
+    expect(ops).toContain('"valueParDR"');
     expect(ops).not.toContain('"op":"wounds"'); // n'inflige jamais de dégâts
   });
 

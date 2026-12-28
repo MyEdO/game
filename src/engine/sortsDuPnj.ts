@@ -52,7 +52,7 @@ export interface ListeDeSorts {
 
 /** Les quotas de sorts qu'un gabarit de créature fixe : Magie mineure, Domaine, et sorts de Domaines nommés. CRB 113 l.119 ;
  *  TNP 08 l.19 ; MyEdO/game#6005 */
-export type QuotasDeSorts = NonNullable<EntreeDuDataset<'creatureTemplates'>['sorts']>;
+export type QuotasDeSorts = NonNullable<EntreeDuDataset<'creatureTemplates'>['spells']>;
 
 /** Les sorts que le profil du porteur `p` imprime, `undefined` s'il n'en fige aucun : une fiche de héros fige les siens,
  *  même aucun (#5704). */
@@ -67,18 +67,18 @@ export function sortsImprimes(p: PorteurDeFiche | undefined, cat: Catalogue = ca
 function quotaDuTalent(c: Combatant, ct: CasterTalent, cat: Catalogue, quotas: QuotasDeSorts | undefined): number | undefined {
   const { kind, spec, apprentissage } = ct;
   if (quotas && kind === 'mineure') return quotas.mineure;
-  const nomme = kind === 'arcane' ? quotas?.parDomaine?.find((q) => q.domaine.id === spec) : undefined;
-  if (nomme) return nomme.nombre;
-  if (quotas && !apprentissage?.domaines && (kind === 'arcane' || kind === 'chaos')) return quotas.domaine;
+  const nomme = kind === 'arcane' ? quotas?.parDomaine?.find((q) => q.domain.id === spec) : undefined;
+  if (nomme) return nomme.count;
+  if (quotas && !apprentissage?.domains && (kind === 'arcane' || kind === 'chaos')) return quotas.domain;
   return offertsDuTalent(c, ct, cat);
 }
 
 /** Le sort `sp` est-il de la liste que les `quotas` d'un gabarit comptent au Talent `ct` : les seuls sorts d'un Domaine
  *  nommé, les seuls sorts d'Arcane communs d'un Talent sans Domaine. TNP 07 l.19 ; TNP 08 l.19 */
 function admisParLesQuotas(ct: CasterTalent, sp: SpellData, cat: Catalogue, quotas: QuotasDeSorts | undefined): boolean {
-  if (!quotas || ct.kind !== 'arcane' || ct.apprentissage?.domaines) return true;
+  if (!quotas || ct.kind !== 'arcane' || ct.apprentissage?.domains) return true;
   if (ct.spec === undefined) return sp.commun === true;
-  return !quotas.parDomaine?.some((q) => q.domaine.id === ct.spec) || arcaneDomainsOf(sp, cat)?.includes(ct.spec) === true;
+  return !quotas.parDomaine?.some((q) => q.domain.id === ct.spec) || arcaneDomainsOf(sp, cat)?.includes(ct.spec) === true;
 }
 
 /** LDB 85 l.207 ; LDB 47 l.5-11 ; EDOC 13 l.262-266. */
@@ -90,8 +90,8 @@ function ouvertureDuDomaine(tr: TraitInstance, cat: Catalogue): ListeDeSorts['ad
 }
 
 function domainesDuSort(sp: SpellData, cat: Catalogue): readonly string[] {
-  if (sp.family === 'arcane') return sp.vents ? [] : arcaneDomainsOf(sp, cat) ?? [];
-  if (sp.family !== 'chaos') return [];
+  if (sp.famille === 'arcane') return sp.ventsDeMagie ? [] : arcaneDomainsOf(sp, cat) ?? [];
+  if (sp.famille !== 'chaos') return [];
   return collectionDuCatalogue('gods', cat).flatMap((dieu) => dieu.chaosSpells?.includes(sp.id) ? [dieu.id] : []);
 }
 
@@ -99,7 +99,7 @@ function domainesDuSort(sp: SpellData, cat: Catalogue): readonly string[] {
 export function sortDeDomaineAccessibleParTrait(sp: SpellData, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (sp.ritual) return false;
   const domaines = domainesDuSort(sp, cat);
-  return sp.family === 'arcane'
+  return sp.famille === 'arcane'
     ? domaines.some((id) => !!entreeDe('domains', id, cat)?.arcane)
     : domaines.length > 0;
 }
@@ -179,7 +179,7 @@ export function listesDeSorts(c: Combatant, cat: Catalogue = catalogueDuProcessu
     const ouverture = cap?.spellcaster && temporaires.some((temporaire) => sameInstance(temporaire, tr))
       ? ouvertureDuDomaine(tr, cat) : undefined;
     const admet = cap?.spellcaster
-      ? ouverture ?? ((sp: SpellData) => sp.family === 'mineure' || sp.family === 'arcane' || sp.family === 'chaos')
+      ? ouverture ?? ((sp: SpellData) => sp.famille === 'mineure' || sp.famille === 'arcane' || sp.famille === 'chaos')
       : kind ? (sp: SpellData) => talentOuvre({ kind, spec: tr.arg }, sp, cat)
       : undefined;
     const libelle = cap?.spellcaster ? dataLabel(traitLisible(tr, undefined, cat)) : refLabel('traits', { id: tr.id, spec: tr.arg }, undefined, cat);

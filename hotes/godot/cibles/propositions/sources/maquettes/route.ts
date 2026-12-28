@@ -1,6 +1,6 @@
 /**
  * LA ROUTE EN MAQUETTE (#4411, #7160) : les fabriques d'une journée de voyage, aux formes que l'hôte lui donne (`voyage`,
- * `bord`, `src/hote/ecran.ts`) : le temps, la carte et la frise du trajet, le récit, l'état du navire, ce que fait chaque
+ * `bord`, `src/hote/ecran/`) : le temps, la carte et la frise du trajet, le récit, l'état du navire, ce que fait chaque
  * héros, ce qui arrête la route.
  */
 import type { Bouton, Choix, Element, Entite, Jet, Ligne, Paysage, Plan, Puce } from '../../../../../../src/hote/elements.ts';

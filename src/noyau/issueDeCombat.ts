@@ -1,13 +1,8 @@
 /** Issue d'un combat : victoire, défaite, fuite, butin, vol de cargaison (#327). */
 import { entreeDeSansObjet } from '../engine/journal';
-import {
-  applyEffects,
-  cloturer,
-  attribuerLaLigne,
-  destinerLaLigne,
-  livrerLeButin,
-  harvestVictoryCreature,
-} from './combatEffects';
+import { applyEffects, harvestVictoryCreature } from './effets/effets';
+import { cloturer } from './effets/suites';
+import { attribuerLaLigne, destinerLaLigne, livrerLeButin } from './effets/butin';
 import * as massBattleFlow from './massBattleFlow';
 import { resumeSuspendedCascade } from './cascade';
 import { applyLandCargoRaid, faitsDeCargaison } from './carriers';

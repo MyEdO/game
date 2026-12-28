@@ -4,7 +4,8 @@
  * qui dort où et la note, ou la page du jeu et sa mise ; ce que chacun mange, sur sa case du bandeau. Chaînes HTML que
  * dessinent `nuit.css` et `scene.css`.
  */
-import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
+import type { ZonesDeLaSuite } from '../../src/hote/ecran/ensemble';
 import type { Bouton, Choix, Element, Entite, Formulaire, Ligne, Puce, Saisie } from '../../src/hote/elements';
 import { bandeauDesHeros } from './bandeau';
 import { ditDuHeros, partsDesBourses, servicesDeLaMaison } from './commerce';

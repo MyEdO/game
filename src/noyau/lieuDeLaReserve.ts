@@ -83,7 +83,7 @@ export interface ServiceDuLieu {
 export function noteDuService(h: Combatant, nuit: ServiceDuLieu['nuit'], prise: PendingRest['perHero'][string], cat: Catalogue): Money {
   if (nuit.offerte) return fromBrass(0);
   if (nuit.auTrainDeVie) return fromBrass(prise.food === 'rien' ? 0 : coutDUnJour(h));
-  return garanti(partsDuRepos({ ...nuit, perHero: { [h.id]: prise }, days: 1 }, [h], cat)[h.id], h.id, 'note d’un membre vivant');
+  return garanti(partsDuRepos({ ...nuit, perHero: { [h.id]: prise }, jours: 1 }, [h], cat)[h.id], h.id, 'note d’un membre vivant');
 }
 
 /** Ce qu'un logement lit de l'état pour servir un membre : sa carte, ses Entreprises, et qui tient l'établissement. */

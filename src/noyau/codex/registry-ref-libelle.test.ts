@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { CODEX, type CodexRow, type CodexSection } from './registry';
+import { CODEX } from './registry';
+import type { CodexRow, CodexSection } from './fiche';
 import { specLabel } from '../../data';
 
 /**

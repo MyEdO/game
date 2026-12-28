@@ -12,6 +12,7 @@ import { emptyScene } from './monde/scene';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { incantationPosee } from './incantation.testkit';
 
 const CAT = catalogueDeTest({
   ...LIVRE_DE_SCENE,
@@ -21,8 +22,8 @@ const CAT = catalogueDeTest({
       group: 'Magie', kind: 'flag', default: false },
   ],
   'etats.json': ETATS_DU_COMBAT,
-  'spells.json': [{ id: 'projectile-du-balayage', type: 'spells', label: 'Projectile du témoin', family: 'arcane',
-    ecole: 'Fixture', subType: null, cn: 0, range: { kind: 'distance', value: 10, unit: 'm' },
+  'spells.json': [{ id: 'projectile-du-balayage', type: 'spells', label: 'Projectile du témoin', famille: 'arcane',
+    ecole: 'Fixture', subType: null, cn: 0, range: { kind: 'distance', value: 10, unite: 'm' },
     target: null, duration: null, desc: '', missile: true, damage: 3, source: { book: 'livre-de-base', page: 1 } }],
 });
 
@@ -50,14 +51,14 @@ function combat() {
     turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   } as never;
-  banc.setState({ battle, mode: 'battle', scene: arene(), gameTime: 12 * 60, lightLevel: 1, party: [hero, ally], pendingCleave: null, pendingDualStrike: null, pendingCast: null, pendingAttack: null, pendingSiegeAim: null, refus: null });
+  banc.setState({ battle, mode: 'battle', scene: arene(), gameTime: 12 * 60, lightLevel: 1, party: [hero, ally], pendingCleave: null, pendingDualStrike: null, pendingCascade: null, pendingSiegeAim: null, refus: null });
   return { hero, ally, e1, e2, e3 };
 }
 
 describe('Surincantation +Cible — LDB 47 l.28', () => {
   it('le réticule n’accroche que les cibles supplémentaires éligibles, jamais la cible principale ni un allié', () => {
     const { hero, ally, e1, e2 } = combat();
-    banc.setState({ pendingCast: { casterId: 'h1', targetId: 'e1', spellId: 'projectile-du-balayage', missile: true, pickingTargets: true, result: { cast: true } } as never });
+    banc.setState({ ...incantationPosee({ casterId: 'h1', targetId: 'e1', spellId: 'projectile-du-balayage', missile: true, pickingTargets: true, result: { cast: true } } as never) });
     const mode = currentTargetingMode(banc.getState);
     expect(mode.id).toBe('surincantation');
     const eligibles = mode.candidates!(banc.getState, hero).map((c) => c.id);

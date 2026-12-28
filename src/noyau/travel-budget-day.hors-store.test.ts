@@ -21,7 +21,7 @@ import { sceneLieu } from './restFlow';
 import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { COND, stacks } from '../engine/conditions';
-import { applyEffects } from './combatEffects';
+import { applyEffects } from './effets/effets';
 import { lesDesA } from './battleRng.testkit';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -276,8 +276,8 @@ it('en route, deux Rounds puis un effet programmé rendent la main avant le seul
       jets.push(...draineCascade(get, 1, ({ de }) => (de ? undefined : pertes === 1 ? 10 : 95)));
     }
   });
-  expect(jets.filter((k) => ['jetDeTestDeScene', 'hemorragieInconscient', 'recuperation'].includes(k)))
-    .toEqual(['hemorragieInconscient', 'hemorragieInconscient', 'jetDeTestDeScene', 'recuperation']);
+  expect(jets.filter((k) => ['testDeScene', 'hemorragieInconscient', 'recuperation'].includes(k)))
+    .toEqual(['hemorragieInconscient', 'hemorragieInconscient', 'testDeScene', 'recuperation']);
   expect(get().party[0].deces).toEqual({ genre: 'hemorragie' });
   expect(get().flags['arrivee-a-minuit']).toBe(true);
   expect(get().lastUpkeepDay).toBe(1);

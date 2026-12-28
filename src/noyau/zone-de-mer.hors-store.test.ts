@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -8,7 +8,7 @@ import { seedBattleRng } from './battleRng';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { carteDeMer } from './carteDeMer.testkit';
 import { avecLaPosition } from './compagnies';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 
 /** Les Îles changeantes : un navire les passe, s'y arrête, s'y égare ou en est rejeté. SWC 02 l.35-67 */
 
@@ -31,7 +31,7 @@ function appareiller({ plus = {}, retour = false, fast = false, port = 'tor-koru
     worldMap: { ...carteDeMer, places: [a, { ...b, port: { ...b.port!, ref: port } }], routes: [{ ...carteDeMer.routes[0], km: MILLES }] },
     ...avecLaPosition(get(), { lieu: retour ? b.id : a.id }),
     gameTime: 8 * 60, lastUpkeepDay: 0, journal: [],
-    vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: {}, crew: [{ roleId: 'mousse', count: 15 }], meteosImposees: [BRISE] },
+    vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: {}, crew: [{ role: 'mousse', count: 15 }], meteosImposees: [BRISE] },
   });
   seedBattleRng(1);
   get().partirEnVoyage(carteDeMer.routes[0].id, 'mer', { cadence: 'jourParJour', ...(fast ? { fast: true } : {}) });

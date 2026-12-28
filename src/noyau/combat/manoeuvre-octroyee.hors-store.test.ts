@@ -7,7 +7,8 @@ import { poserLeDataset } from '../../data/datasetDeTest.testkit';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { elanDe, poserLElan } from '../../engine/elan';
-import { itemFromTrappingById, recomputeLoadout } from '../../engine/items';
+import { itemFromTrappingById } from '../../engine/items/gabarit';
+import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
 import { traitsPortes } from '../../engine/talentsPossedes';
 import { isFrenzyCapable } from '../../engine/psychology';
 import type { Combatant } from '../../engine/types';
@@ -19,6 +20,8 @@ import { fileDesGratuites } from './gratuites';
 import { availableAttacks } from '../combatManeuvers';
 import { cliquerSurLeCombattant } from '../combatOrParty';
 import { humanizeRefus } from '../codex/refus';
+import { attaqueEnCours } from './attaqueEnCours';
+import { lancerLAttaque } from '../attaque.testkit';
 
 const SOURCE = { book: 'LDB', page: 0 };
 const ARME = 'lame-de-test';
@@ -116,9 +119,9 @@ describe('la même manœuvre, d’où que vienne son Trait', () => {
     poser();
     g().armerLAttaque('croc-de-test');
     cliquerSurLeCombattant(g, E.id, { confirm: true });
-    expect(g().pendingAttack?.freeManeuverId).toBe('croc-de-test');
-    g().jetLancer('attaque');
-    g().jetValider('attaque');
+    expect(attaqueEnCours(g())?.freeManeuverId).toBe('croc-de-test');
+    lancerLAttaque(g());
+    g().jetValider('cascade');
     expect(comptes()).toMatchObject({ 'croc-de-test': 1 });
     expect(comptes()).not.toHaveProperty('morsure');
   });
@@ -148,8 +151,8 @@ describe('la même manœuvre, d’où que vienne son Trait', () => {
     expect(surSoi()).toHaveLength(1);
     g().armerLAttaque('croc-de-test');
     cliquerSurLeCombattant(g, E.id, { confirm: true });
-    g().jetLancer('attaque');
-    g().jetValider('attaque');
+    lancerLAttaque(g());
+    g().jetValider('cascade');
     expect(attaques()).toEqual([]);
   });
 });
@@ -182,7 +185,7 @@ describe('la Condition d’ouverture', () => {
     const avant = elanDe(reluDans(g, H));
     banc.setState({ battle: { ...g().battle!, action: null, selectedAttack: 'taille-de-test' } });
     cliquerSurLeCombattant(g, E.id, { confirm: true });
-    expect([g().pendingAttack ?? null, g().battle!.acted, elanDe(reluDans(g, H))]).toEqual([null, false, avant]);
+    expect([attaqueEnCours(g()) ?? null, g().battle!.acted, elanDe(reluDans(g, H))]).toEqual([null, false, avant]);
   });
 
   it('l’IA ne met pas à sa file une attaque fermée', () => {
@@ -213,8 +216,8 @@ describe('le compteur des gratuites, à l’id de la manœuvre', () => {
     poser();
     g().armerLAttaque('croc-de-test');
     cliquerSurLeCombattant(g, E.id, { confirm: true });
-    g().jetLancer('attaque');
-    g().jetValider('attaque');
+    lancerLAttaque(g());
+    g().jetValider('cascade');
     poserLElan(reluDans(g, H), 5);
     expect(availableAttacks(g().scene, reluDans(g, H), g().battle!, g().catalogue).flatMap((o) => o.freeManeuverId ?? [])).toEqual(['griffe-de-test']);
   });

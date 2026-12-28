@@ -12,7 +12,7 @@ import { createHero } from '../engine/character';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, desEnSuite } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import {
   dotationsDeLaClasse,
   dotationsDuPnj,
@@ -30,6 +30,8 @@ import type { BattleState } from './etat';
 import { buildAdvancementView } from './monde/advancement';
 import { HORS_COMBAT } from './monde/planDuNiveau';
 import { emptyScene } from './monde/scene';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { lancerLAttaque } from './attaque.testkit';
 
 const cat = catalogueDuBanc();
 const [ORDINAIRE, MAITRESSE] = ['magie-des-runes', 'magie-des-runes-maitresses'];
@@ -137,9 +139,9 @@ describe('les objets gravés des dotations (DPG 20 l.275, l.413, l.476, l.514, l
       });
       openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: e.id, weaponUid: objetTenu(arme), location: 'corps', result: null }, 'Attaque', 'action/attaquer' as never);
       poserBattleRng(deDeLaPartie(desEnSuite([12], { ensuite: 50 })));
-      banc.getState().jetLancer('attaque');
-      const { damage } = banc.getState().pendingAttack!.result!;
-      banc.getState().jetValider('attaque');
+      lancerLAttaque(banc.getState());
+      const { damage } = attaqueEnCours(banc.getState())!.result!;
+      banc.getState().jetValider('cascade');
       draineCascade(banc.getState, 30, () => 50);
       return { damage, enFlammes: banc.getState().battle!.combatants[1].conditions.some((c) => c.id === 'en-flammes') };
     };

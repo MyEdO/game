@@ -4,7 +4,7 @@ import { conditionSchema, type Condition } from './mecanique/conditions';
 import { flowSchema, gameOpSchema, mecaniqueDe, passifsDe } from './mecanique/opsRecursives';
 import { REGIMES_DU_MONDE } from './mecanique/regimes';
 import type { EffectOp, FlowTest } from '../../../engine/flowCore';
-import type { GameOp } from '../../../engine/ops';
+import type { GameOp } from './mecanique/typesDesOps';
 
 const feuilleDeScene = mecaniqueDe(REGIMES_DU_MONDE).effectOp;
 type EffectOpAuteur = z.output<typeof feuilleDeScene>;

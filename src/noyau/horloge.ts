@@ -1,6 +1,9 @@
 /** Horloge de jeu : l'avance du temps et ce qui la suit hors combat (#668, #T2, #T3). */
 import type { RaisonDuRefus } from '../engine/journal';
-import { comptePorteursDeSuite, confierLaSuite, drainPendingLog, fireScheduledEffects, MAIN_RENDUE, pushReveal } from './combatEffects';
+import { comptePorteursDeSuite, confierLaSuite } from './effets/suites';
+import { drainPendingLog, pushReveal } from './effets/journal';
+import { fireScheduledEffects } from './effets/effets';
+import { MAIN_RENDUE } from './effets/marche';
 import {
   echeancesDuPas,
   type EcheanceDHorloge,
@@ -12,7 +15,7 @@ import {
   releverLesCadences,
   reserveEpuisee,
 } from './clockHooks';
-import { persistHullWounds } from './seaVoyageFlow';
+import { persistHullWounds } from './voyageEnMer/coque';
 import { touchActors } from './combatOrParty';
 import {
   dissipationsEnAttente,
@@ -30,7 +33,7 @@ import { DIFFICULTE_PAR_DEFAUT } from '../engine/types';
 import { meteoDuLieu } from './meteoDuLieu';
 import { tenirLExpositionDesEtapes } from './voyageursDuTrajet';
 import { groupeEnJeu } from './monde/combatants';
-import type { Cloture } from './pendings';
+import type { Cloture } from './pendings/cloture';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
 import { compteurDeSequence, ouvertureAuSlotLibre } from './cascade';

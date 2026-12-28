@@ -42,7 +42,7 @@ const construireAuberge = (cat: Catalogue): Scene => buildScene({
           // Pas de speakerId : hérite du locuteur de SESSION (Gustav, l'entité cliquée par interagirAvecLEntite).
           id: 'a1',
           desc: '« Vous tombez bien — on refaisait le monde. Isolde soutient qu’un dragon a survolé le Nordland la semaine dernière. »',
-          choices: [
+          choix: [
             { id: 'dragon', label: '« Un dragon ? »', when: { kind: 'flag', expr: '!tablee_faite' }, next: { id: 'a2' } },
             { id: 'encore-dragon', label: '« Encore ce dragon ? »', when: { kind: 'flag', expr: 'tablee_faite' }, next: { id: 'a2' } },
             { id: 'autre-fois', label: '« Une autre fois. »', when: { kind: 'flag', expr: 'tablee_faite' }, flow: flowFromEffects([{ type: 'endDialogue' }]) },
@@ -52,19 +52,19 @@ const construireAuberge = (cat: Catalogue): Scene => buildScene({
           id: 'a2',
           speakerId: { id: 'isolde' },
           desc: '« Je l’ai VU, de mes yeux. Une ombre plus grande qu’une grange, au-dessus de la lisière. Phillipe ne me croit pas. »',
-          choices: [{ id: 'vous-phillipe', label: '« Et vous, Phillipe ? »', next: { id: 'a3' } }],
+          choix: [{ id: 'vous-phillipe', label: '« Et vous, Phillipe ? »', next: { id: 'a3' } }],
         },
         {
           id: 'a3',
           speakerId: { id: 'phillipe' },
           desc: 'Il hausse les épaules. « Une ombre de nuage, plutôt. Isolde voit des dragons partout depuis qu’elle a lu ce roman de gare. »',
-          choices: [{ id: 'vous-vous-chamaillez', label: '« Vous vous chamaillez souvent ? »', next: { id: 'a4' } }],
+          choix: [{ id: 'vous-vous-chamaillez', label: '« Vous vous chamaillez souvent ? »', next: { id: 'a4' } }],
         },
         {
           id: 'a4',
           // Retour au locuteur de session (Gustav) sans le redéclarer.
           desc: 'Gustav rit et lève sa chope. « Tous les soirs, l’ami. Ça fait la conversation. »',
-          choices: [{ id: 'trinquer-avec-eux', label: 'Trinquer avec eux.', flow: flowFromEffects([{ type: 'setFlag', flag: 'tablee_faite' }, { type: 'endDialogue' }]) }],
+          choix: [{ id: 'trinquer-avec-eux', label: 'Trinquer avec eux.', flow: flowFromEffects([{ type: 'setFlag', flag: 'tablee_faite' }, { type: 'endDialogue' }]) }],
         },
       ],
     },

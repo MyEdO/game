@@ -36,6 +36,8 @@ import type { Combatant } from '../engine/types';
 import type { CastResult } from '../engine/magic';
 import { drFixe } from '../engine/tests.testkit';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
+import { incantationEnCours } from './etapeDIncantation';
+import { incantationPosee } from './incantation.testkit';
 
 const MAINTENANT = 8 * 60;
 const GUERISON = 'benediction-de-guerison';
@@ -43,7 +45,7 @@ const GUERISON = 'benediction-de-guerison';
 let banc: Banc;
 beforeEach(() => {
   banc = ouvrirLeBanc();
-  banc.setState({ battle: null, pendingCast: null, pendingCascade: null, party: [], journal: [], gameTime: MAINTENANT });
+  banc.setState({ battle: null, pendingCascade: null, party: [], journal: [], gameTime: MAINTENANT });
   banc.getState().ensemencerLeTirage(11);
 });
 afterEach(() => resetDesFixes());
@@ -60,8 +62,8 @@ function pretreEtAllie(peche: number) {
  *  de table non tombé posé à `deDeTable` (dé NATUREL de la Colère). */
 function benir(casterId: string, targetId: string, roll: number, deDeTable = 50) {
   const result: CastResult = { cast: true, roll, target: 60, sl: drFixe(1), isCritical: false, isFumble: false };
-  banc.setState({ pendingCast: { casterId, targetId, spellId: GUERISON, missile: false, result } });
-  banc.getState().jetValider('incantation');
+  banc.setState({ ...incantationPosee({ casterId, targetId, spellId: GUERISON, missile: false, result }) });
+  banc.getState().jetValider('cascade');
   draineEtapes(banc.getState, 50, poseSurDeNonTombe(deDeTable));
 }
 
@@ -132,7 +134,7 @@ describe('Colère des dieux — 41-45 sous la divinité de la Prière (#4574, #6
     return { aTerre: hasCondition(heros(allie.id), 'a-terre'), dieu: ban?.deityBan, jours };
   }
 
-  /** MUTATION : `deityBan` ignore `ctx.divinite` (`applyOps`, `engine/ops.ts`) ; `avecLaBenediction` ne pose pas `dieu`
+  /** MUTATION : `deityBan` ignore `ctx.divinite` (`applyOps`, `engine/ops/esprit.ts`) ; `avecLaBenediction` ne pose pas `dieu`
    *  (`engine/croissances.ts`). */
   it('S3d : la Bénédiction du Monument priée sans culte, Colère 41 : la cible tombe À Terre, bannie par la divinité du Monument (Lustria 86 l.82)', () => {
     const [soldat] = groupeDeScenario(idsDeTest, 'soldat');
@@ -147,7 +149,7 @@ describe('Colère des dieux — 41-45 sous la divinité de la Prière (#4574, #6
     expect(banniAuMonument(pretre).dieu).toBe('shallya');
   });
 
-  /** MUTATION : inverser `absent` de la conséquence perdue (`finishMiscast`, `noyau/combat/enchainement.ts`). */
+  /** MUTATION : inverser `absent` de la conséquence perdue (`finishMiscast`, `noyau/combat/contrecoupDuSort.ts`). */
   it('la cible sortie avant la table : la conséquence de la rangée est perdue, faute de cible', () => {
     const { pretre, allie } = pretreEtAllie(3);
     const journal = colere41(pretre, allie, () => banc.setState({ party: [heros(pretre.id)] }));
@@ -194,10 +196,10 @@ describe('Colère des dieux — 76-80 « Vous avez péché contre moi » (LDB 40
     expect(gate(H, 'usage-objet').ok, 'Action gratuite, LDB 13 l.106').toBe(true);
 
     castSpell(banc.getState, banc.setState, reluDans(banc.getState, H), reluDans(banc.getState, E), 'arme-aethyrique', null);
-    expect(banc.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(banc.getState())).toBeNull();
     expect(banc.getState().refus?.raison).toEqual({ motif: 'priereImposee', qui: 'Prêtre', source: 'Effet' });
     castSpell(banc.getState, banc.setState, reluDans(banc.getState, H), reluDans(banc.getState, H), GUERISON, null);
-    expect(banc.getState().pendingCast?.spellId).toBe(GUERISON);
+    expect(incantationEnCours(banc.getState())?.spellId).toBe(GUERISON);
   });
 
   it('la contrainte tombe après N Rounds', () => {

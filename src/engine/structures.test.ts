@@ -36,10 +36,10 @@ const SOURCE = { book: 'archives-de-l-empire-2', page: 89 };
 const CAT = catalogueDeTest({
   'structures.json': [
     { ...structureDeTest('porte', 'porte'), label: 'Porte', traits: [{ id: RESISTANT }] },
-    { ...structureDeTest('porte-de-ville', 'porte'), taille: 'enorme', char: { BE: 10, B: 30 }, traits: [{ id: IMPENETRABLE }] },
+    { ...structureDeTest('porte-de-ville', 'porte'), size: 'enorme', char: { BE: 10, B: 30 }, traits: [{ id: IMPENETRABLE }] },
     { ...structureDeTest('mur-en-bois', 'mur'), char: { BE: 6, B: 15 }, traits: [{ id: RESISTANT }] },
-    { ...structureDeTest('mur-en-pierre', 'mur'), taille: 'enorme', char: { BE: 12, B: 40 }, traits: [{ id: IMPENETRABLE }] },
-    { ...structureDeTest('mur-de-chateau', 'mur'), taille: 'enorme', char: { BE: 6, B: 100 } },
+    { ...structureDeTest('mur-en-pierre', 'mur'), size: 'enorme', char: { BE: 12, B: 40 }, traits: [{ id: IMPENETRABLE }] },
+    { ...structureDeTest('mur-de-chateau', 'mur'), size: 'enorme', char: { BE: 6, B: 100 } },
   ],
   'traits.json': [
     { id: RESISTANT, type: 'traits', label: 'Résistant du banc', capabilities: { structResistant: true }, source: SOURCE },
@@ -151,7 +151,7 @@ describe('woundsFromHit — structures (ADE II 8)', () => {
 describe('Bonus d’Endurance compté par catégorie de Taille (AA 10 l.98)', () => {
   it('L’EXEMPLE du RAW : mur de château (Énorme, BE 6) à l’épée par un humain Moyen ⇒ BE 18', () => {
     const mur = struct('mur-de-chateau');
-    expect(entreeDe('structures', 'mur-de-chateau', CAT)!.taille).toBe('enorme'); // la Taille vient de la DONNÉE, pas du code
+    expect(entreeDe('structures', 'mur-de-chateau', CAT)!.size).toBe('enorme'); // la Taille vient de la DONNÉE, pas du code
     expect(bonus(mur.characteristics.endurance)).toBe(6);
     expect(structureEnduranceMult(epee, mur, 'moyenne', CAT)).toBe(3); // 6 × 3 = 18, verbatim RAW
     // 30 Dégâts − 18 = 12 (au lieu de 30 − 6 = 24 sans la règle).
@@ -174,7 +174,7 @@ describe('Bonus d’Endurance compté par catégorie de Taille (AA 10 l.98)', ()
 
   it('Structure GRANDE contre attaquant Moyen : ×2 (une catégorie d’écart)', () => {
     const porte = struct('porte');
-    expect(entreeDe('structures', 'porte', CAT)!.taille).toBe('grande');
+    expect(entreeDe('structures', 'porte', CAT)!.size).toBe('grande');
     expect(structureEnduranceMult(epee, porte, 'moyenne', CAT)).toBe(2);
     expect(structureEnduranceMult(epee, porte, 'petite', CAT)).toBe(3); // deux catégories d'écart
   });
@@ -239,7 +239,7 @@ describe('La Taille d’une Structure ne compte QUE son Bonus d’Endurance (AA 
     const porteurs = structures.filter((s) => structureCombatant(s, undefined, CAT).size !== undefined).map((s) => s.id);
     expect(porteurs).toEqual([]);
     // Toutes portent pourtant leur Taille en DONNÉE : c'est bien la lecture par le catalogue qui la sert.
-    expect(structures.filter((s) => !s.taille).map((s) => s.id)).toEqual([]);
+    expect(structures.filter((s) => !s.size).map((s) => s.id)).toEqual([]);
   });
 
   it('le terme du BE se lit au CATALOGUE : mur de château Énorme ⇒ ×3 contre un attaquant Moyen', () => {

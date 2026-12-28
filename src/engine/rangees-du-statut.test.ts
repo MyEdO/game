@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { schema } from '../data/schemas/defs/regles';
+import { schema } from '../data/schemas/defs/regles/regles';
 
 const cat = catalogueDuProcessus();
 const refus = (id: 'statut' | 'main-secondaire', rangee: object, plus: object = {}): string[] => {

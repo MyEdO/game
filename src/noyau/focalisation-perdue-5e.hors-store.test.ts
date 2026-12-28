@@ -4,7 +4,7 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyMiscast } from './combat/enchainement';
+import { applyMiscast } from './combat/contrecoupDuSort';
 import { buildAiInput } from './combat/vueIA';
 import { castSpell, refusDuLancer } from './combat/incantation';
 import { checkFocusInterruption } from './combat/focalisation';
@@ -20,11 +20,12 @@ import { emptyScene } from './monde/scene';
 import type { BattleState } from './etat';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { applyOps } from '../engine/ops';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { ouvrirChute } from './combatEffects';
-import type { CascadeStep } from './pendings';
+import { ouvrirChute } from './effets/ops';
+import type { CascadeStep } from './pendings/cascade';
+import { incantationEnCours } from './etapeDIncantation';
 
 const DU_LDB = { book: 'livre-de-base', page: 237 } as const;
 const DU_CRB = { book: 'core-rulebook-5e', page: 236 } as const;
@@ -37,7 +38,7 @@ const table = (gravite: 'mineure' | 'majeure', edition: Pick<Table, 'source' | '
   entries: Array.from({ length: 20 }, (_, i) => ({
     id: `${gravite}-${i * 5 + 1}`, label: `${gravite} ${i * 5 + 1}`, min: i === 0 ? null : i * 5 + 1, max: i === 19 ? null : i * 5 + 5,
     ...(gravite === 'mineure' && i === 18 ? { relance: { fois: 2, relancerDes: 91 } } : {}), ...(gravite === 'mineure' && i === 19 ? { relance: { gravite: 'majeure' as const } } : {}),
-    ...(gravite === 'majeure' && i === 0 ? { ops: [{ op: 'push' as const, meters: 3, direction: 'E' as const }, { op: 'summon' as const, creature: { id: 'rat-geant' }, count: 1, camp: 'adverse' }] } : {}),
+    ...(gravite === 'majeure' && i === 0 ? { ops: [{ op: 'push' as const, metres: 3, direction: 'E' as const }, { op: 'summon' as const, creature: { id: 'rat-geant' }, count: 1, camp: 'adverse' }] } : {}),
   })),
 });
 type Regle = NonNullable<LivreDeTest['regles.json']>[number];
@@ -207,15 +208,7 @@ describe('l’interruption par un État, un seul Test par touche (CRB 070 l.65)'
     const { E, W } = auCombat(4);
     deDeCombat(5);
     castSpell(banc.getState, banc.setState, E, W, SORT_QUI_FRAPPE.id, null);
-    const vues: CascadeStep[] = [];
-    while (g().pendingCascade) {
-      const p = g().pendingCascade!;
-      const courante = p.participants[p.cursor];
-      vues.push(courante);
-      if (courante.kind === 'incantation') g().jetValider('incantation');
-      else avanceEtapeCascade(banc.getState, undefined, () => 'passer');
-    }
-    return vues;
+    return draineEtapes(banc.getState, 40, undefined, () => 'passer');
   };
 
   it('un État seul fait jeter le Test', () => {
@@ -329,7 +322,7 @@ describe('le Talent suspendu n’incante plus (CRB 070 l.193)', () => {
     suspendre(W);
     expect(refusDe(W, E)).toMatchObject({ motif: 'talentSuspendu', talent: { id: TALENT_ARCANE.id } });
     castSpell(banc.getState, banc.setState, W, E, SORT_A.id, null);
-    expect(g().pendingCast).toBeNull();
+    expect(incantationEnCours(g())).toBeNull();
   });
 
   it('l’IA n’a plus le Sort', () => {

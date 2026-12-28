@@ -9,7 +9,9 @@ import { firedAttackBlock } from './combat/environnement';
 import { resolveAttack } from './combat/resolution';
 import { resolveWeaponArea, areaTargets, type AreaHit } from './combatArea';
 import { crewedFireWeapon } from '../engine/crewedWeapon';
-import { hydratePoste, mannedPosteWeapon, itemFromTrappingById, weaponWithAmmo } from '../engine/items';
+import { hydratePoste, mannedPosteWeapon } from '../engine/items/postes';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { weaponWithAmmo } from '../engine/items/munitions';
 import { spawnEnemy } from './monde/spawn';
 import { seedBattleRng } from './battleRng';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -71,7 +73,7 @@ const groundScene = (): Scene =>
     layers: [{ z: 0, tiles: new Array(40 * 40).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [] }) as unknown as Scene;
 
 const mkGet = (sc: Scene, combatants: Combatant[], facing: Record<string, string> = {}, movementUsed = 0): (() => JeuDuNoyau) =>
-  (() => ({ scene: sc, battle: { combatants, movementUsed }, facing, gameTime: 0, catalogue: catalogueDuProcessus(), net: initialNet(), ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
+  (() => ({ scene: sc, battle: { combatants, movementUsed }, facing, gameTime: 0, pendingCascade: null, suspendedCascades: [], catalogue: catalogueDuProcessus(), net: initialNet(), ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
 
 // (A) SERVICE — la SceneEntity au sol qui PORTE des postes se spawn avec `Combatant.postes` ; au combat,
 //     `applyShipPostes` (kind-agnostique) sert la pièce au chef d'équipage. SANS `side` (tir omni).
@@ -116,7 +118,7 @@ describe('(B) Tir — le chef sert la pièce et touche la cible (resolveAttack, 
     const affut = spawnEnemy({ engin: id }, 'emplacement', { x: 5, y: 5 }, sourceDeLaGraine, { postes: [{
       engin: { id: id },
       crewIds: artilleurs.map((c) => c.id),
-      ammo: { 'carreau-de-baliste': 2 },
+      munitions: { 'carreau-de-baliste': 2 },
       selectedAmmo: { id: 'carreau-de-baliste' },
     }] });
     const poste = affut.postes![0];
@@ -249,7 +251,7 @@ describe('(E) AoE — mortier + bombe explosion frappe un groupe au sol (branche
     const b = mkEnemy('b', 12, 0, 0, 50); // 2 cases ≤ rayon
     const far = mkEnemy('far', 14, 0, 0, 50); // 4 cases > rayon
     const combatants = [chef, cible, a, b, far];
-    banc.setState({ battle: { combatants, order: combatants.map((c) => c.id), turn: 0, round: 1, acted: false, log: [], zones: [] } as never, scene: groundScene() as never, party: [], facing: {}, pendingShipBattery: null });
+    banc.setState({ battle: { combatants, order: combatants.map((c) => c.id), turn: 0, round: 1, acted: false, log: [], zones: [] } as never, scene: groundScene() as never, party: [], facing: {} });
     const get = () => banc.getState();
     const set = ((p: never) => banc.setState(p)) as never;
     const hit: AreaHit = { passe: PASSE, attacker: chef, primaryTarget: cible, weapon: w, damage: 12, jet: { roll: 31, critical: false }, issue: issueDeMarge(0), location: 'corps', distanceTiles: 10 };

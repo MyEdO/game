@@ -34,7 +34,8 @@ import { fromBrass, toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
-import { isRation, itemFromTrappingById } from '../engine/items';
+import { isRation } from '../engine/items/inventaire';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { degatsSubis } from '../engine/repair';
 import { jouerPourLIA } from './cascade';
 import { emplettesDesPreparatifs, faireLesEmplettes, faireReparer } from './achatsALEtal';
@@ -44,15 +45,15 @@ import { orDeLaPartie } from './bourseFlow';
 import { acheteurDesPrises, coursDuProchain, devisDeVente, refusDeLaBoutique } from './merchantFlow';
 import { snapshotSave } from './persistance/save';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
-import { runFlow } from './combatEffects';
+import { runFlow } from './effets/effets';
 import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { COMBAT_DE_ROUTE, CONQUERANTS, ENTREES, REGLAGE, enVilleSur, jeu, poserSous, sceneDu } from './tourDeCampagne.testkit';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
-import { ordreDeLIA } from './tourDeCampagne';
+import { ordreDeLIA } from './tourDeCampagne/forces';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import type { JeuOuvert } from '../hote/partie';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Tenant } from '../data/schemas/grammaire/faction';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import type { ItemInstance } from '../engine/types';
@@ -81,9 +82,9 @@ const LIVRE = {
     trapping(PRISE_CHERE, { availability: null, price: { gold: 5, silver: 0, brass: 0 }, valeurDeRevente: true }),
     ...[ECLAT, RAFFINE].map((id) => trapping(id, { availability: null, price: { gold: 3, silver: 0, brass: 0 }, valeurDeRevente: { cours: { marche: 'eclats', parts: [100, 60, 45, 40] } } })),
     trapping(SAC, { container: { capacity: 4 }, price: { gold: 0, silver: 2, brass: 0 } }),
-    trapping(ARMURE, { categorie: 'armor', subType: { id: 'cuir-souple' }, enc: 0, loc: 'Tête', pa: 1, price: { gold: 0, silver: 8, brass: 0 } }),
+    trapping(ARMURE, { categorie: 'armor', subType: { id: 'cuir-souple' }, enc: 0, localisation: 'Tête', pa: 1, price: { gold: 0, silver: 8, brass: 0 } }),
   ],
-  'merchants.json': [{ id: ARCHETYPE, type: 'merchants', label: 'Marchand de test', category: { categories: ['trapping'] }, resaleRate: 0.5, curated: [ARTICLE, VIVRES, PELISSE] }],
+  'merchants.json': [{ id: ARCHETYPE, type: 'merchants', label: 'Marchand de test', categorie: { categories: ['trapping'] }, resaleRate: 0.5, curated: [ARTICLE, VIVRES, PELISSE] }],
   'lieux-services.json': [{ id: SORTE, type: 'lieux-services', label: 'Échoppe de test', merchantArchetype: { id: ARCHETYPE }, offres: [{ id: 'entrer', label: 'Entrer', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'ouvrirLEtablissement', ecran: 'boutique' } } }] }],
   'creatures.json': [{ ...entreeDe('creatures', 'chevalier', catalogueDuProcessus()), id: FRANC_TIREUR, embauche: { semaines: 4, refuse: [] } }],
   ...LIVRE_DES_FACTIONS,
@@ -521,12 +522,12 @@ describe('le but `commercer` d’une compagnie de l’IA (MyEdO/game#7016)', () 
   /** L'Ambition de groupe dont l'étape, qui ne se solde pas, conduit à défendre le Hameau. */
   const GARDER_LE_HAMEAU: Ambition = {
     id: 'garder-le-hameau', titre: 'Garder le Hameau.', desc: 'Le récit.', sorte: { id: 'ambition-de-groupe-longue' },
-    etapes: [{ id: 'hameau-garde', desc: 'Garder le Hameau.', quand: { kind: 'flag', expr: 'jamais' }, conduite: { but: 'defendre', lieu: { id: Y } } }],
+    etapes: [{ id: 'hameau-garde', desc: 'Garder le Hameau.', when: { kind: 'flag', expr: 'jamais' }, conduite: { but: 'defendre', lieu: { id: Y } } }],
   };
 
   const GARDER_LA_RIVE: Ambition = {
     ...GARDER_LE_HAMEAU, id: 'garder-la-rive', titre: 'Garder la Rive.',
-    etapes: [{ id: 'rive-gardee', desc: 'Garder la Rive.', quand: { kind: 'flag', expr: 'jamais' }, conduite: { but: 'defendre', lieu: { id: Z } } }],
+    etapes: [{ id: 'rive-gardee', desc: 'Garder la Rive.', when: { kind: 'flag', expr: 'jamais' }, conduite: { but: 'defendre', lieu: { id: Z } } }],
   };
   /** `carteDuTour`, et la Rive au bout de la route du Hameau, sans échoppe. */
   const carteDeLaRive: WorldMap = {

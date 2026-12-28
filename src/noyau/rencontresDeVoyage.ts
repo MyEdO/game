@@ -21,12 +21,13 @@ import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { t } from '../i18n';
 import type { TableStepDef } from './cascade';
-import { entreesDeLEmission, refusDOuvrirLeFlow } from './combatEffects';
+import { entreesDeLEmission } from './effets/journal';
+import { refusDOuvrirLeFlow } from './effets/effets';
 import { emitCombatEvent } from './combatEvents';
 import { noteEvent } from './evenementDuJour';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
-import type { CascadeStepMeta } from './pendings';
+import type { CascadeStepMeta } from './pendings/etape';
 import { jouerLaRangee } from './rangeesDeTable';
 import { choiceStep, tableStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -80,7 +81,7 @@ function tirageDeLaTable(table: TableDeRencontre, voyageurs: VoyageursDuTrajet, 
     id: tirees.jets.length ? `${id}-${tirees.jets.length + 1}` : id, kind: RENCONTRE, worldOwner: true, icon: 'interface/attention', label: dataLabel(table.label),
     table: { tableId: table.id, ...(inverse && table.die && facesDuDe(deDeLaTableTiree({ die: table.die })) === 100 ? { inverse } : {}) },
     // #2097. Le tirage en attente possède l’enjeu et sa clé, même quand un choix de camp le précède.
-    stake: structuredClone(garanti(table.enjeu, table.id, 'enjeu de la table de rencontre')),
+    stake: structuredClone(garanti(table.stake, table.id, 'enjeu de la table de rencontre')),
     meta: { tirageDeRencontre: id, ...tirees, ...(inverse ? { deInverse: true } : {}), ...metaDesVoyageurs(voyageurs) },
   });
 }
@@ -200,7 +201,7 @@ export function rangeeDeRencontreDuJour(s: Jeu & { catalogue: Catalogue }): Code
 }
 
 /** La FAMILLE des tables tirables du dé du jour : une table par face du dé de chaque cadence des modèles de progression ;
- *  les tables de rencontre sont celles de `tables.json` (`combatEffects.ts › tablesDeLOperation`). LDB 51 l.208 ;
+ *  les tables de rencontre sont celles de `tables.json` (`effets/etapes.ts › tablesDeLOperation`). LDB 51 l.208 ;
  *  CRB 076 l.183 */
 const tablesDuDeDuJour = memoParIdentite((_cat: Catalogue) => {
   const tables = new Map<string, TableStepDef>();

@@ -21,7 +21,7 @@ import { distanceDeContact } from './monde/footprint';
 import { testScene } from '../scenes/test-fixture';
 import { jeterLeD100 } from './battleRng.testkit';
 import { surLOccupant, traverseeGardee } from './monde/zones.testkit';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { BattleZone } from './monde/zones';
 import { sourceDeLaGraine } from './rollSeam';
 

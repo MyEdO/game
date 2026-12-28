@@ -10,7 +10,7 @@ import { describe, it, expect } from 'vitest';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { poserLEtat } from '../engine/conditions';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { entreeEnRencontre, sortieDeRencontre } from '../engine/persistence';
 import { resolveCritique } from '../engine/critical';

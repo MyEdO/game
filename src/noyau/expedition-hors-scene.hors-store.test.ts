@@ -22,7 +22,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { FaitDuTour } from '../engine/journal';
 import { lireSave, snapshotSave } from './persistance/save';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
-import { ordreDeLIA, premierTour } from './tourDeCampagne';
+import { ordreDeLIA } from './tourDeCampagne/forces';
+import { premierTour } from './tourDeCampagne/reglage';
 import { placesOffertes } from './creation/engagement';
 import { engage } from './creation/engagement.testkit';
 import { visiterLeSite } from './sites';
@@ -34,7 +35,7 @@ import { jeuAccompagne, jeuDeLExpedition, lancer, leFait, objets, poserLeBancDeL
 import { REGLAGE, jeu, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
 import { resoudreAuSiege } from '../tourAuSiege.testkit';
 import type { WorldMap } from './worldMap';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 
 poserLeBancDeLExpedition();
@@ -410,7 +411,7 @@ const carteDesDefricheurs = (profil: string, ambitionId: string): WorldMap => {
 /** L'Ambition de groupe `id`, à court terme, à ses étapes `etapes`. */
 const deGroupe = (id: string, etapes: Ambition['etapes']): Ambition => ({ id, titre: `Ambition ${id}`, desc: `Ambition ${id}.`, sorte: { id: 'ambition-de-groupe-courte' }, etapes });
 /** L'étape « une carte en main » : la plaque des fouilles chez un membre, le but `explorer`. */
-const CARTE_EN_MAIN: Ambition['etapes'][number] = { id: 'carte-en-main', desc: 'Tenir la carte.', quand: { kind: 'hasItem', objet: { id: OBJETS.plaque } }, conduite: { but: 'explorer' } };
+const CARTE_EN_MAIN: Ambition['etapes'][number] = { id: 'carte-en-main', desc: 'Tenir la carte.', when: { kind: 'hasItem', objet: { id: OBJETS.plaque } }, conduite: { but: 'explorer' } };
 /** Le jeu du tour, ses conquérants et ses explorateurs. */
 const jeuDeLAmbition = (): JeuOuvert => {
   const j = jeuDeLExpedition();
@@ -439,7 +440,7 @@ describe('l’étape en cours d’une Ambition de groupe donne son but à la com
   }, 60_000);
 
   it('l’étape soldée dans le tour où la compagnie prend l’objet : l’ordre suivant lit l’étape suivante', () => {
-    const conquerirLeSite = { id: 'prendre-le-site', desc: 'Prendre le site.', quand: { kind: 'flag', expr: 'jamais' }, conduite: { but: 'conquerir', lieu: { id: RUINES } } } as const;
+    const conquerirLeSite = { id: 'prendre-le-site', desc: 'Prendre le site.', when: { kind: 'flag', expr: 'jamais' }, conduite: { but: 'conquerir', lieu: { id: RUINES } } } as const;
     const o = lancer(carteDesDefricheurs('explorateurs', 'huatl'), jeuDeLAmbition(), {}, { ambitions: [deGroupe('huatl', [CARTE_EN_MAIN, conquerirLeSite])] });
     try {
       const c = lesDefricheurs(o);
@@ -458,7 +459,7 @@ describe('l’étape en cours d’une Ambition de groupe donne son but à la com
   it('deux Ambitions en cours : leurs buts s’unissent, l’une par la compagnie de départ, l’autre par le Flow d’un membre', () => {
     const o = lancer(carteDesDefricheurs('conquerants', 'garde'), jeuDeLAmbition(), {}, {
       ambitions: [
-        deGroupe('garde', [{ id: 'tenir-le-comptoir', desc: 'Tenir le comptoir.', quand: { kind: 'flag', expr: 'jamais' }, conduite: { but: 'defendre' } }]),
+        deGroupe('garde', [{ id: 'tenir-le-comptoir', desc: 'Tenir le comptoir.', when: { kind: 'flag', expr: 'jamais' }, conduite: { but: 'defendre' } }]),
         deGroupe('huatl', [CARTE_EN_MAIN]),
       ],
     });

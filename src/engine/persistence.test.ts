@@ -12,7 +12,8 @@ import { traumaAuxDes, type Convalescence } from './trauma.testkit';
 import type { HitLocation } from './types';
 const tk = (k: 'dechirure' | 'fracture', s: 'mineur' | 'majeur', loc: HitLocation, convalescence: Convalescence = { be: 3, d10: 5 }) => traumaAuxDes(dechirureFractureFicheId(k, s, loc), convalescence, loc, cat);
 import type { Combatant } from './types';
-import { applyOps, type GameOp } from './ops';
+import { applyOps } from './ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { idsDeTest } from './idsDeTest.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 
@@ -126,7 +127,7 @@ describe('persistence — carryOverState', () => {
 });
 
 describe('persistence — un État dont le verrou tient sort de la rencontre (LDB 18 l.15, l.53)', () => {
-  const sansHemorragie: Condition = { kind: 'compare', subject: { who: 'target', condition: 'hemorragique' }, op: '==', value: 0 };
+  const sansHemorragie: Condition = { kind: 'compare', subject: { who: 'target', etat: 'hemorragique' }, op: '==', value: 0 };
   const sortie = (c: Combatant) => carryOverState(c, [], cat).conditions!.map((x) => x.id);
   const entree = (c: Combatant) => entreeEnRencontre(c, [], cat).conditions.map((x) => x.id);
   const auxDeuxCoutures = (c: Combatant, id: string, garde: boolean) => {

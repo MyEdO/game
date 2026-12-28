@@ -56,7 +56,7 @@ it('la zone en pose, l’écran offre de renoncer au sort jeté ; le geste joué
   const tour = vue.zones['combat.offres'];
   expect(tour.flatMap((c) => c.valeurs.map((b) => [c.id, b.id, b.refus !== null]))).toEqual([['economie/aucun', 'retour-zone', false], ['economie/aucun', 'renoncement-zone', false], ['economie/aucun', 'fin-de-tour', true]]);
   const renoncer = tour[0].valeurs[1];
-  expect([renoncer.libelle, renoncer.jeu]).toEqual(['Renoncer au sort (il est perdu)', { type: 'jetAnnuler', args: ['incantation'] }]);
+  expect([renoncer.libelle, renoncer.jeu]).toEqual(['Renoncer au sort (il est perdu)', { type: 'jetAnnuler', args: ['cascade'] }]);
   const { suite } = drainer(appel, appel('jouer', renoncer.jeu as never));
   expect([suite.vue.zones['combat.offres'].flatMap((c) => c.valeurs).some((b) => b.id === 'renoncement-zone'), suite.vue.projection.combat?.actif?.action]).toEqual([false, 'prise']);
 });

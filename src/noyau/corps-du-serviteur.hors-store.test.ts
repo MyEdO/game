@@ -11,7 +11,8 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { contractDisease } from '../engine/disease';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { attacherLaMutation, itemFromTrappingById } from '../engine/items';
+import { attacherLaMutation } from '../engine/items/usure';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { enJours } from '../engine/maladie.testkit';
 import { applyOps } from '../engine/ops';
 import { estVivante, possessionLoadEnc, type PossessionVivante } from '../engine/possession';
@@ -33,7 +34,7 @@ const source = { book: 'livre-de-base', page: 1 } as const;
 type Creature = NonNullable<LivreDeTest['creatures.json']>[number];
 type Trapping = NonNullable<LivreDeTest['trappings.json']>[number];
 const creature = (id: string, champs: Partial<Creature>): Creature => ({
-  id, type: 'creatures', label: `Créature ${id}`, title: null, folder: null, source,
+  id, type: 'creatures', label: `Créature ${id}`, titre: null, folder: null, source,
   char: { M: 4, 'capacite-de-combat': 25, force: 30, endurance: 30, initiative: 20, agilite: 30, 'force-mentale': 20, B: 12 },
   traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], ...champs,
 } as Creature);
@@ -47,14 +48,14 @@ const [LIVREE, PLAQUE, BALLOT] = ['livree-de-la-fixture', 'plaque-de-la-fixture'
 const MALADIE = idDeFixtureSousCatalogue('maladie', 'maladie-de-la-fixture', undefined, vide);
 const VALET = 'valet-de-la-fixture', AUX_DES = 'valet-aux-des-de-la-fixture';
 const POINGS = 'poings-de-la-fixture', ACCORDE = 'griffes-de-la-fixture', DE_CHASSE = 'chasse-de-la-fixture', EMACIE = 'maigreur-de-la-fixture';
-const JOURS = { dice: { n: 1, sides: 10 }, unit: 'days' } as const;
+const JOURS = { dice: { n: 1, sides: 10 }, unite: 'days' } as const;
 
 const livre = livreDe(catalogueDuBanc());
 const cat = catalogueDeTest({
   ...livre,
   'trappings.json': [...livre['trappings.json']!,
     trapping(LIVREE, {}), trapping(BALLOT, {}),
-    trapping(PLAQUE, { categorie: 'armor', subType: { id: 'mailles' }, loc: 'Corps', pa: 2 }),
+    trapping(PLAQUE, { categorie: 'armor', subType: { id: 'mailles' }, localisation: 'Corps', pa: 2 }),
   ],
   'traits.json': [...livre['traits.json']!,
     ...[POINGS, ACCORDE].map((id) => ({ id, type: 'traits', label: `Trait ${id}`, indice: { label: 'Indice' }, source, capabilities: { naturalWeapon: {} }, attaque: true, bfInclus: true })),
@@ -248,7 +249,7 @@ describe('ce qu’un serviteur n’est pas (#6536)', () => {
     const [serviteur, bete] = (['serviteur', 'bete'] as const).map((nature) => acquerir(VALET, [], nature));
     expect(betesHorsRencontre(banc.getState()).map((c) => c.id)).toEqual([serviteur, bete]);
     expect(betesDeChasse(banc.getState(), 'groupe').map((c) => c.id)).toEqual([bete]);
-    const pending = { places: { auberge: true }, couchages: [{ id: 'commune' }], quality: 'normale', days: 1, phase: 'setup', perHero: { [maitre.id]: { lodging: 'chambre-1', food: 'repas' } } } as never;
+    const pending = { places: { auberge: true }, couchages: [{ id: 'commune' }], quality: 'normale', jours: 1, phase: 'setup', perHero: { [maitre.id]: { lodging: 'chambre-1', food: 'repas' } } } as never;
     const { steps } = buildNightCascade(banc.getState, banc.setState, pending, { fedDaily: 'offert' });
     expect(steps.filter((s) => s.kind === 'animal-neglige').flatMap((s) => s.participants?.map((r) => r.id) ?? [])).toEqual([bete]);
     expect([serviteur, bete].map((uid) => possession(uid).corps?.hunger?.days)).toEqual([undefined, 1]);

@@ -15,7 +15,7 @@ import { emptyScene } from './monde/scene';
 import { toBrass, priceToMoney, add as moneyAdd, fromBrass } from '../engine/money';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import type { ItemInstance } from '../engine/types';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { choixDuTroc } from './marchand.testkit';
 import { reglerUneRegleMaison, remettreUneRegleMaison } from '../hote/reglesMaison';
 import { catalogEntryOf } from '../engine/articles';
@@ -30,7 +30,7 @@ const bourseDuGroupe = (p: Partie) => toBrass(p.etat().party.reduce((s, h) => mo
 function ouvrir(tenirComptes: boolean, objets: ItemInstance[] = [], net?: (heros: string) => Partial<Jeu['net']>): { partie: Partie; budget: number } {
   const { career, careerLevel, budget } = statutLePlusHaut();
   const scene = { ...emptyScene('marche', 4, 4), id: 'marche' };
-  scene.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville', buyMarkup: MAJORATION } } as never);
+  scene.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville', buyMarkup: MAJORATION } } as never);
   const entrees: EntreesDeLaPartie = { graine: 4, catalogue: composerLeJeu({ regles: { 'marche-tenir-comptes': tenirComptes } }), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
   const partie = creerPartie({
     ...etatInitialDuJeu(),

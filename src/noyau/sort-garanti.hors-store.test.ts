@@ -6,15 +6,16 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
-import { runFlow, jouerFlowEntier } from './combatEffects';
+import { runFlow } from './effets/effets';
+import { jouerFlowEntier } from './effets/marche';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
-import { resolveFormula } from '../engine/ops';
+import { resolveFormula } from '../engine/formule';
 import { ciblePsy } from '../engine/psych/ciblage';
 import type { Flow } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 
 const garanti = (casterId: string, spellId: string, targetId: string) =>
-  ({ kind: 'effet', effet: { type: 'castSpell', casterId, sort: { id: spellId }, targetId, mode: 'forcerLaReussite' } }) as unknown as Flow;
+  ({ kind: 'effet', effet: { type: 'castSpell', casterId, spell: { id: spellId }, targetId, mode: 'forcerLaReussite' } }) as unknown as Flow;
 const bfm = (lanceur: Combatant) => resolveFormula({ bonusOf: 'force-mentale' }, lanceur);
 
 describe('castSpell forcerLaReussite : le Flow du Sort, à DR = NI', () => {

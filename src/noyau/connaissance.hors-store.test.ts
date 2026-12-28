@@ -20,7 +20,8 @@ import { CARTE_DE_FIXTURE, LIVRE_DE_LA_CARTE } from '../engine/profilsDeVoyageDe
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, type ContexteDeNaissanceDObjet } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { type ContexteDeNaissanceDObjet } from '../engine/items/naissance';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { auxDes, desDuTest } from '../engine/dice.testkit';
 import type { ActivityDef } from '../engine/activities';
@@ -38,7 +39,7 @@ import { applyOpsDeLActivite } from './activityIssue';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { ordreDeLIA } from './tourDeCampagne';
+import { ordreDeLIA } from './tourDeCampagne/forces';
 import { C, D, E, ENTREES, JEU, carte, poser, sceneDu } from './tourDeCampagne.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 

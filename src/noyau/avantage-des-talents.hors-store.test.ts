@@ -19,18 +19,20 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { heroFaceAUnEnnemi, MELEE } from './combatDeTest.testkit';
 import { jetDeLaRangee, jetDeLEtape, jeterLEtape } from './cascade';
 import { bandeTriggeredTest, resolveFlowTest } from './combat/triggeredTest';
-import { previsualiserLeTest, runFlow } from './combatEffects';
+import { previsualiserLeTest } from './effets/branches';
+import { runFlow } from './effets/effets';
 import { hitProbability } from './monde/aiSpellValue';
 import { testFlow } from './monde/flow';
 import { designeGaranti } from './ligneDeJet';
 import { frequenceDuDe } from './frequenceDuDe.testkit';
 import { monoStep } from './rollSeam';
-import { rollCrewRole } from '../engine/crewMorale';
 import { chancesDuJet, conditionsTenues, seuilDuJet } from './soldeDuJet';
 import { sourcesDAvantage } from '../engine/conditions';
 import { difficulteDEntreeEnFrenesie } from '../engine/psychology';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { fixtureText } from '../i18n/fixtureText';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { jeterLeRole } from './equipageEnCombat.testkit';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 const talent = (id: string, matches: NonNullable<Talent['test']>['matches']): Talent =>
@@ -60,11 +62,11 @@ afterEach(() => { vi.restoreAllMocks(); });
 describe('la source d’un Talent, sur la ligne avant le jet et une fois au dé', () => {
   it('Test de scène : la ligne porte la source, le dé la compte une fois', () => {
     const banc = banqueAvec(porteur());
-    runFlow(banc.getState, banc.setState, testFlow({ ...ESCALADE, difficulty: 'intermediaire', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
-    expect(causes(banc.getState().pendingTest!.sources)).toEqual([AU_TEST]);
+    runFlow(banc.getState, banc.setState, testFlow({ ...ESCALADE, difficulty: 'intermediaire', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    expect(causes(testOuvert(banc.getState())!.sources)).toEqual([AU_TEST]);
     imposerLesD100(61);
-    banc.getState().jetLancer('test');
-    expect(banc.getState().pendingTest!).toMatchObject({ roll: 16, success: true, soldeDAvantage: 1 });
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    expect(testOuvert(banc.getState())!).toMatchObject({ roll: 16, success: true, soldeDAvantage: 1 });
   });
 
   it('étape de cascade : la ligne porte la source, le dé la compte une fois', () => {
@@ -202,8 +204,7 @@ describe('un Test d’équipage : la ligne rendue avec le dé porte la source qu
     const banc = banqueAvec(porteur());
     const { H } = heroFaceAUnEnnemi(banc, testScene());
     H.talents = [{ talentId: 'au-round', times: 1 }];
-    const { result } = rollCrewRole(H, 'capitaine', { id: 'voile' }, { int: () => 61 }, false, undefined, undefined, CAT_5E)!;
-    if (result.sansJet) throw new Error('rôle non tentable');
+    const result = jeterLeRole(banc.getState, H, 'capitaine', { int: () => 61 });
     expect(result).toMatchObject({ soldeDAvantage: 1 });
     expect(causes(result.sources)).toEqual(['talents/au-round']);
   });

@@ -11,12 +11,14 @@ import { sequenceDrBonus } from './sequenceCore';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Jeu } from './etat';
 import type { Scene } from './monde/scene';
-import { itemFromTrappingById, porteeDeTir, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { porteeDeTir } from '../engine/items/munitions';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { freeAttackWeapon, resolveMelee } from '../engine/combat';
 import { creatureAttacks } from '../engine/creatureAttacks';
 import { weaponsFromTraits } from '../engine/creatureEquip';
 import { effectiveMaxWounds, forceDuPorteur } from '../engine/characteristics';
-import { formulaExpectation } from '../engine/ops';
+import { formulaExpectation } from '../engine/ops/formules';
 import { indiceSurLeProfil, valeurSansTirage } from '../engine/formule';
 import { findTavernGameById } from '../engine/tavernGame';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -41,8 +43,8 @@ const LIVRE = livreDe(catalogueDuBanc());
 const CAT = catalogueDeTest({
   ...LIVRE,
   'trappings.json': [...(LIVRE['trappings.json'] ?? []),
-    { id: ARME_DE_MELEE, type: 'trappings', label: 'Arme de mêlée de test', accord: 'feminin', categorie: 'melee', subType: { id: 'base' }, enc: 1, availability: 'commune', reach: 'Moyenne', loc: null, pa: null, damage: { plusBF: true, flat: 4 }, qualities: [], price: { gold: 0, silver: 0, brass: 1 }, source: SOURCE },
-    { id: ARME_DE_JET, type: 'trappings', label: 'Arme de jet de test', accord: 'feminin', categorie: 'distance', subType: { id: 'lancer' }, enc: 0, availability: 'commune', reach: null, range: { bf: 2 }, loc: null, pa: null, damage: { plusBF: true, flat: 2 }, qualities: [], price: { gold: 0, silver: 0, brass: 1 }, source: SOURCE },
+    { id: ARME_DE_MELEE, type: 'trappings', label: 'Arme de mêlée de test', accord: 'feminin', categorie: 'melee', subType: { id: 'base' }, enc: 1, availability: 'commune', reach: 'Moyenne', localisation: null, pa: null, damage: { plusBF: true, flat: 4 }, qualities: [], price: { gold: 0, silver: 0, brass: 1 }, source: SOURCE },
+    { id: ARME_DE_JET, type: 'trappings', label: 'Arme de jet de test', accord: 'feminin', categorie: 'distance', subType: { id: 'lancer' }, enc: 0, availability: 'commune', reach: null, range: { bf: 2 }, localisation: null, pa: null, damage: { plusBF: true, flat: 2 }, qualities: [], price: { gold: 0, silver: 0, brass: 1 }, source: SOURCE },
   ],
   'traits.json': [...(LIVRE['traits.json'] ?? []), ...LIVRE_DU_SOUFFLE['traits.json']!],
   'maneuvers.json': [...(LIVRE['maneuvers.json'] ?? []), ...LIVRE_DU_SOUFFLE['maneuvers.json']!],

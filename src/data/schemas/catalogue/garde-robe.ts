@@ -3,7 +3,7 @@
  * les pièces que revêt un objet porté (#3456), et la tenue d'une carrière ou de son culte (#5408).
  */
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from './catalogue';
-import { cleDHabille, type HabilleDEnsemble, type PieceId } from '../defs/garde-robe';
+import { cleDHabille, type HabilleDEnsemble, type PieceId } from '../defs/apparence/garde-robe';
 import { localisationsDeLoc } from '../../../engine/classementDeTrait';
 import type { HitLocation } from '../../../engine/types';
 import { memoParIdentiteEtDeps } from '../../../lib/memoParIdentite';
@@ -72,5 +72,5 @@ function piecesCouvrant(locs: readonly HitLocation[], cat: Catalogue): readonly 
  *  celles qui couvrent ses localisations, `locs`, à défaut celles de son trapping (`localisationsDeLoc`). #3456 */
 export function piecesDeLObjet(trappingId: string | undefined, locs: readonly HitLocation[] | undefined, cat: Catalogue): readonly PieceId[] {
   const ensemble = trappingId === undefined ? undefined : ensembleDe({ type: 'trapping', id: trappingId }, cat);
-  return ensemble?.pieces ?? piecesCouvrant(locs ?? localisationsDeLoc(entreeDe('trappings', trappingId, cat)?.loc), cat);
+  return ensemble?.pieces ?? piecesCouvrant(locs ?? localisationsDeLoc(entreeDe('trappings', trappingId, cat)?.localisation), cat);
 }

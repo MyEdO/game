@@ -8,7 +8,8 @@ import { createHero } from '../engine/character';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { testsDeConservation, valeurDInstance } from '../engine/harvest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, itemLabel } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { itemLabel } from '../engine/items/don';
 import { fromBrass, toBrass } from '../engine/money';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { composantsDeLOuvrage, prisesDesComposants } from '../engine/activities';
@@ -18,12 +19,15 @@ import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { depecer, outiller, piecesDe, pratiquer, tirerSansEffet, approcherLesOuvrages } from './interlude.testkit';
+import { depecer, outiller, piecesDe, pratiquer, tirerSansEffet, approcherLesOuvrages, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { refusDeConsommer } from './verdictDeConsommation';
+import { idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 const cat = catalogueDuProcessus();
 function chasseur(...objets: string[]): Combatant {
@@ -78,14 +82,14 @@ describe('conserver des pièces fraîches (l.392-394)', () => {
     const avant = pintes();
     banc.setState({ screen: 'campaign', pendingVictory: { xp: 0, gold: { gold: 0, silver: 0, brass: 0 }, gear: [], defeated: [{ nom: fixtureText('griffon'), count: 1, creatureId: 'griffon', enVue: true }], harvested: [] } } as never);
     banc.actions.fenetreChoisir('victoire', 'depecer', 'griffon');
-    banc.actions.jetLancer('test');
-    banc.setState((s) => ({ pendingTest: { ...s.pendingTest!, roll: 1, success: verdictFixe(true), sl: drFixe(2) } }));
-    banc.actions.jetValider('test');
+    banc.actions.jetLancer('cascade', idDuTest(banc.getState()));
+    banc.setState((s) => ({ pendingCascade: testAvec(s, { roll: 1, success: verdictFixe(true), sl: drFixe(2) }) }));
+    banc.actions.jetValider('cascade');
     avanceEtapeCascade(banc.getState, undefined, () => (issue === 'non' ? 'non' : 'oui'));
     if (issue !== 'non') {
-      banc.actions.jetLancer('test');
-      banc.setState((s) => ({ pendingTest: { ...s.pendingTest!, roll: issue === 'reussi' ? 1 : 99, success: verdictFixe(issue === 'reussi'), sl: drFixe(issue === 'reussi' ? 2 : -2) } }));
-      banc.actions.jetValider('test');
+      banc.actions.jetLancer('cascade', idDuTest(banc.getState()));
+      banc.setState((s) => ({ pendingCascade: testAvec(s, { roll: issue === 'reussi' ? 1 : 99, success: verdictFixe(issue === 'reussi'), sl: drFixe(issue === 'reussi' ? 2 : -2) }) }));
+      banc.actions.jetValider('cascade');
     }
     const lot = banc.getState().pendingLoot?.gear?.[0];
     if (lot) banc.actions.fenetreChoisir('butin', 'ligne', lot.uid, 'A');
@@ -144,9 +148,9 @@ describe('ce qu’on prépare d’une pièce, et combien de temps (l.447-466)', 
     pratiquer(banc.getState, 'A', 'craft', { ouvrage: 'boursoufleur' });
     approcherLesOuvrages(banc);
     pratiquer(banc.getState, 'A', 'craft');
-    banc.actions.jetLancer('activite');
-    banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(2) } }));
-    banc.actions.jetValider('activite');
+    banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+    banc.setState((s) => issueDActivite(s, { roll: 1, success: verdictFixe(true), sl: drFixe(2) }));
+    banc.actions.jetValider('cascade');
     expect(banc.getState().party[0].items!.find((i) => i.trappingId === 'boursoufleur')?.preparee).toEqual({ le: banc.getState().gameTime, etat });
     expect(toBrass(bourseOf(banc.getState().party[0]))).toBeLessThan(5000 * 240);
   });
@@ -167,8 +171,8 @@ describe('une pièce fraîche se prend telle quelle (l.459-462)', () => {
     const banc = porter(lot('p', 'arachnarok', 3, 10, 'frais'));
     banc.actions.utiliserLObjet('p');
     expect(banc.getState().party[0].items!.map((i) => [i.qty, toBrass(i.valeurDeMarche!)])).toEqual([[2, 20]]);
-    expect(banc.getState().pendingTest).toMatchObject({ actorId: 'A', difficulty: 'difficile' });
-    expect(JSON.stringify(banc.getState().pendingTest)).toContain('"id":"boursoufleur","preparation":"cru"');
+    expect(testOuvert(banc.getState())).toMatchObject({ actorId: 'A', difficulty: 'difficile' });
+    expect(JSON.stringify(testOuvert(banc.getState()))).toContain('"id":"boursoufleur","preparation":"cru"');
   });
   it('utile à deux objets, elle offre l’un et l’autre, chacun aux unités de sa fiche', () => {
     const { id: _id, ...fiche } = entreeDe('trappings', 'boursoufleur', cat)!;
@@ -179,7 +183,7 @@ describe('une pièce fraîche se prend telle quelle (l.459-462)', () => {
     expect('choix' in u && u.choix.map((c) => [c.cible, c.libelle, c.refus?.motif])).toEqual([['plume-de-fixture', 'Plume', 'composantManquant'], ['poudre-de-fixture', 'Poudre', undefined]]);
     banc.actions.utiliserLObjet('p', 'poudre-de-fixture');
     expect(banc.getState().party[0].items).toEqual([]);
-    expect(JSON.stringify(banc.getState().pendingTest)).toContain('"id":"poudre-de-fixture","preparation":"cru"');
+    expect(JSON.stringify(testOuvert(banc.getState()))).toContain('"id":"poudre-de-fixture","preparation":"cru"');
   });
   it('un objet de fixture fait de griffon la donne aussi, aux unités de sa fiche', () => {
     const fiche = entreeDe('trappings', 'boursoufleur', cat) as object;
@@ -197,12 +201,12 @@ describe('le sort Conservation (l.407 ; LDB 47 l.89-97)', () => {
     const banc = ouvrirLeBanc({ graine: 7, etat: { party: [{ ...mage, items: [...(mage.items ?? []), ...items] }], gameTime: 1000 } });
     for (let n = 0; n < lancers; n++) {
       banc.actions.incanterLeSort(mage.id, 'conservation', mage.id);
-      banc.actions.jetLancer('incantation');
-      if (!banc.getState().pendingCast!.result!.cast) {
+      jeterLIncantation(banc.getState());
+      if (!incantationEnCours(banc.getState())!.result!.cast) {
         banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, resilience: (h.resilience ?? 0) + 1 })) }));
-        banc.actions.jetForcerLaReussite('incantation');
+        banc.actions.jetForcerLaReussite('cascade', idDeLIncantation(banc.getState()));
       }
-      banc.actions.jetValider('incantation');
+      banc.actions.jetValider('cascade');
       draineEtapes(banc.getState);
     }
     return banc;
@@ -218,6 +222,6 @@ describe('le sort Conservation (l.407 ; LDB 47 l.89-97)', () => {
     expect(pieces(lancer([lot('a', 'griffon', 5, 10, 'frais')], 2)).filter((p) => p[3])).toEqual([['griffon', 2, 'conserve', true, 20]]);
   });
   it('il préserve toujours les vivres', () => {
-    expect(JSON.stringify(entreeDe('spells', 'conservation', cat)!.effects)).toContain('"op":"poserLEtatDeLObjet","etat":{"id":"conserve"},"nombre":1');
+    expect(JSON.stringify(entreeDe('spells', 'conservation', cat)!.effects)).toContain('"op":"poserLEtatDeLObjet","etat":{"id":"conserve"},"count":1');
   });
 });

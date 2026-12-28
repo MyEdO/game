@@ -1,6 +1,7 @@
 /** Recherche du Codex — filtre substring sur le repli des noms (`replier` : casse, accents, ligatures), + FACETTES
  *  (chips multi-sélection par catégorie : livre source, classe/famille/dossier…). Pur, testé. */
-import type { CodexItem, CodexFacet } from './registry';
+import type { CodexItem } from './fiche';
+import type { CodexFacet } from './registry';
 import { replier } from '../../lib/ordre.mjs';
 
 

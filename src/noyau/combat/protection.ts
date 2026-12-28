@@ -1,7 +1,8 @@
 import { nomDe } from '../../engine/nom';
 import type { PlayerText } from '../../i18n/playerText';
 import type { Get, Set as SetFn } from '../flowTypes';
-import type { CascadeStep, CascadeStepMeta } from '../pendings';
+import type { CascadeStep } from '../pendings/cascade';
+import type { CascadeStepMeta } from '../pendings/etape';
 import type { Combatant, Difficulty, TestDAgir, TestIds } from '../../engine/types';
 import { CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
 import { entiteDAction, journaliser } from '../combatLog';
@@ -13,7 +14,8 @@ import type { FlowTest } from '../../engine/flowCore';
 import { resoudreFlowTest } from '../../engine/decisionDuTest';
 import { combatConditionCtx } from './flowEval';
 import { faitsDuLieu } from '../faitsDuLieu';
-import { applyOps, gardeParFM, rangDeLaPlusFacile, testAvantLHostilite } from '../../engine/ops';
+import { applyOps } from '../../engine/ops';
+import { gardeParFM, rangDeLaPlusFacile, testAvantLHostilite } from '../../engine/ops/contexte';
 import { DIFFICULTY_LADDER } from '../../engine/tests';
 import { membreAuTest, possesses } from '../../engine/skills';
 import { porteurParId } from '../monde/combatants';
@@ -23,7 +25,7 @@ import { campOf } from '../../engine/relations';
 import { isOutOfAction, COND } from '../../engine/conditions';
 import { idsDuNoeud } from '../../engine/disease';
 import { combatStakeRef, stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
-import { pushCombatStep, drainPendingLog, enfilerAuJournal } from '../combatEffects';
+import { pushCombatStep, drainPendingLog, enfilerAuJournal } from '../effets/journal';
 import { runCombatFlow, rollFrozenOpposedAttacker, sujetDeLOpposition, frozenOpposedBatchStep } from './triggeredTest';
 import { gardesQuiVoient, sentinelleQuiAlerte } from './sentinelle';
 import { prevenirLesGraveurs, signalDUnRodeur, sonnerLAlerte } from './entreeDansLAura';
@@ -150,13 +152,11 @@ export function applySurprise(get: Get, set: SetFn, surprisedSide: 'groupe' | 'e
   enfilerAuJournal(get, set, veille.entrees, sneak.id);
   const aSurprendre = veille.alerte ? [] : surprised.filter((c) => !voyants.some((v) => v.garde === c));
   // SURFACE (#1262), pas affordance locale : le guetteur d'un AUTRE siège entre dans la bande — c'est SON
-  // joueur qui roulera sa rangée. Les deux boucles lisent le MÊME prédicat : décaler l'une perdrait le
-  // Test (ni rangée ni inline) ou le doublerait.
+  // joueur qui roulera sa rangée.
   const bande = aSurprendre.filter((c) => surfaceDuJet(get, c.id));
   const step = bande.length ? frozenOpposedBatchStep(bande, avecLeContexteDEtat({ test, reussite: branches.onSuccess, echec: branches.onFail }, cat).test, branches, EMPTY_FLOW, sneak, aT, whenHolds, cat, get().scene?.environment, faitsDuLieu(get)) : undefined;
   if (step) pushCombatStep(set, step);
-  for (const c of aSurprendre) {
-    if (surfaceDuJet(get, c.id)) continue; // sa rangée est dans la bande
+  for (const c of aSurprendre.filter((x) => !bande.includes(x))) {
     runCombatFlow({ get, set, target: c, caster: sneak, label: 'Surprise', opposedFreeze: aT }, testFlow<Effect>(test, branches.onSuccess, branches.onFail));
   }
   // Inline (embusqué ennemi / héros auto) : les lignes partent dans la file différée → on les folde dans le

@@ -18,7 +18,7 @@ const ESPECE_DE_FIXTURE = idDeFixture('planDeBestiaire', 'bete-de-fixture');
 /** La créature de fixture au profil `char`, son espèce d'apparence et son profil de monture (M 4, E 20, sans trot). */
 export const livreDeLaBete = (char: Parameters<typeof profilDeStatbloc>[0] = {}): Pick<LivreDeTest, 'creatures.json' | 'montures.json' | 'planDeBestiaire.json'> => ({
   'creatures.json': [{
-    id: BETE_DE_FIXTURE, type: 'creatures', label: 'Bête de fixture', title: null, folder: null, char: profilDeStatbloc(char),
+    id: BETE_DE_FIXTURE, type: 'creatures', label: 'Bête de fixture', titre: null, folder: null, char: profilDeStatbloc(char),
     traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], source: SOURCE,
     appearance: { species: ESPECE_DE_FIXTURE }, sansRecolte: 'Créature de fixture.',
   }],

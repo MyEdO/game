@@ -48,7 +48,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
         {
           id: 'accueil',
           desc: '« Vous regardez la demeure du marchand ? »',
-          choices: [
+          choix: [
             {
               id: 'tenue-par-la-main-pourpre',
               label: '[Tenue par la Main Pourpre] « Qui vit dans cette maison ? »',

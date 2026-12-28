@@ -12,7 +12,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import { parseRefKey, refKey } from './careerSlots';
 import { isTradable } from './disponibilite';
-import { estLieAUnDomaine, prixDeFicheDeLObjet } from './items';
+import { estLieAUnDomaine, prixDeFicheDeLObjet } from './items/gabarit';
 import type { Money } from './money';
 import { sujetDeLObjet } from './remedesDuCommerce';
 import type { Availability } from './types';

@@ -9,7 +9,8 @@ import { engage } from './creation/engagement.testkit';
 import { placeDuHeros } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
 import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
-import { MAIN_RENDUE, jouerFlowEntier, runFlow } from './combatEffects';
+import { MAIN_RENDUE, jouerFlowEntier } from './effets/marche';
+import { runFlow } from './effets/effets';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { formatMoney, fromBrass, toBrass } from '../engine/money';
@@ -20,7 +21,7 @@ import type { Jeu } from './etat';
 const drapeau = (flag: string): Flow => ({ kind: 'effet', effet: { type: 'setFlag', flag, value: true } as never });
 const INVITE = 'Payer la rançon';
 /** `choix` à prix lié 2d10 × 240 sc, payé par le groupe ; « oui » pose `X`, « non » pose `Y`. */
-const FLOW: Flow = { kind: 'choix', invite: INVITE, options: [{ id: 'oui', label: 'Oui', prix: { montant: { brass: { tire: 'rancon', de: { times: { of: { dice: { n: 2, sides: 10 } }, factor: 240 } } } }, payeur: 'groupe' }, flow: drapeau('X') }, { id: 'non', label: 'Non', flow: drapeau('Y') }] };
+const FLOW: Flow = { kind: 'choix', invite: INVITE, options: [{ id: 'oui', label: 'Oui', price: { montant: { brass: { tire: 'rancon', de: { times: { of: { dice: { n: 2, sides: 10 } }, facteur: 240 } } } }, payeur: 'groupe' }, flow: drapeau('X') }, { id: 'non', label: 'Non', flow: drapeau('Y') }] };
 /** Le prix au dé posé à 7. */
 const PRIX = 7 * 240;
 

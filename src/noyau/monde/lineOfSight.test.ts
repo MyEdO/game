@@ -13,7 +13,8 @@ import {
   tileAt,
 } from './scene';
 import { grilleDesPlanchers } from './opacite';
-import { addLayer, paintHeight, paintTiles } from '../sceneEdit';
+import { addLayer, paintTiles } from '../sceneEdit/terrain';
+import { paintHeight } from '../sceneEdit/murs';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_DE_SCENE, MUR_DE_CHATEAU_DU_BANC, decorBoiteDeTest, structureDeTest, terrainDeTest } from './sceneCatalogue.testkit';
 

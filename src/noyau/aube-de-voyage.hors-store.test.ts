@@ -15,7 +15,8 @@ import { carteDeMer } from './carteDeMer.testkit';
 import { avecLaPosition } from './compagnies';
 import { emptyScene } from './monde/scene';
 import { buildRiverPlan, continueRiverDayAfterExposure, runRiverDays } from './riverVoyageFlow';
-import { buildSeaPlan, continueSeaDayAfterExhaustion, runSeaDay, startFastVoyage } from './seaVoyageFlow';
+import { buildSeaPlan } from './voyageEnMer/traversee';
+import { continueSeaDayAfterExhaustion, runSeaDay, startFastVoyage } from './voyageEnMer/journee';
 import type { WorldMap } from './worldMap';
 
 let banc: Banc;
@@ -36,7 +37,7 @@ function aQuai(saison: Season = 'ete', carte: WorldMap = carteDeMer): void {
     scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
     battle: null, worldMap: carte, ...avecLaPosition(get(), { lieu: lieuDeTest('A') }), travelPlan: null, travelRecap: null, pendingRest: null,
     pendingCascade: null, suspendedCascades: [], gameTime: unJourDe(saison), lastUpkeepDay: 0, journal: [],
-    vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 15 }], daysToEvent: 5 },
+    vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 15 }], daysToEvent: 5 },
   });
 }
 

@@ -10,7 +10,7 @@ import { campDuJet, entreeDeDonnee, type EntreeDuJournal } from '../../engine/jo
 import {
   applyFullPower, castInfo, entreeDIncantation, evaluateCasting, incantationCritique, issueDuJetDIncantation, sousLeNi, spellSLFor,
 } from '../../engine/magic';
-import type { OpDeLOccupant } from '../../engine/ops';
+import type { OpDeLOccupant } from '../../engine/ops/contexte';
 import { qualitesQuiServent } from '../../engine/pieceDArmure';
 import { effectivelyHostile } from '../../engine/relations';
 import { CHAR_KEYS, DIFFICULTE_PAR_DEFAUT, type Combatant, type ItemInstance } from '../../engine/types';
@@ -35,7 +35,7 @@ const occupantEnLanceur = (porteur: Combatant, label: string, valeur: number, ca
 /** Le premier Sort de `parmi` qui a une cible, et cette cible : l'adversaire admis le plus blessé, à défaut le plus proche. */
 function sortEtCible(get: Get, lanceur: Combatant, parmi: SortDeLOccupant['parmi'], cat: Catalogue): { sort: EntreeDuDataset<'spells'>; cible: Combatant } | undefined {
   const { battle, scene } = get();
-  for (const { sort: { id }, cible: genre } of parmi) {
+  for (const { spell: { id }, target: genre } of parmi) {
     const sort = entreeDe('spells', id, cat);
     if (!sort) continue;
     const manque = (c: Combatant): number => c.wounds.max - c.wounds.current;
@@ -51,8 +51,8 @@ function sortEtCible(get: Get, lanceur: Combatant, parmi: SortDeLOccupant['parmi
 /** L'occupant de `it` tente de prendre la main à la minute `now`. */
 function tenterLEmprise(get: Get, it: ItemInstance, qualite: string, nom: NomDeDonnee, op: Extract<OpDeLOccupant, { op: 'empriseDeLOccupant' }>, now: number): EntreeDuJournal[] {
   const teste = { skill: { id: op.skill.id } };
-  const jet = jetSansPorteur(get, teste, op.valeur, op.difficulty, battleRng());
-  if (jet.success) it.emprise = { jusquA: now + op.heures * 60, sorts: op.sorts };
+  const jet = jetSansPorteur(get, teste, op.value, op.difficulty, battleRng());
+  if (jet.success) it.emprise = { jusquA: now + op.heures * 60, sorts: op.spells };
   else if (it.emprise && it.emprise.jusquA <= now) delete it.emprise;
   return [
     { sorte: 'jet', camp: campDuJet(nom, { teste, difficulte: op.difficulty }, jet), reussi: jet.success },
@@ -64,14 +64,14 @@ function tenterLEmprise(get: Get, it: ItemInstance, qualite: string, nom: NomDeD
 function essayerUnSort(get: Get, set: Set, porteur: Combatant, it: ItemInstance, nom: NomDeDonnee, op: SortDeLOccupant, now: number, cat: Catalogue): EntreeDuJournal[] {
   const { emprise } = it;
   if (!emprise || emprise.jusquA <= now) return [];
-  const lanceur = occupantEnLanceur(porteur, nom, op.valeur, cat);
+  const lanceur = occupantEnLanceur(porteur, nom, op.value, cat);
   const choisi = sortEtCible(get, lanceur, op.parmi, cat);
   if (!choisi) return [];
   if (emprise.sorts > 1) emprise.sorts -= 1;
   else delete it.emprise;
   const { sort, cible } = choisi;
-  const jet = jetSansPorteur(get, { skill: castInfo(sort).skill }, op.valeur, DIFFICULTE_PAR_DEFAUT, battleRng());
-  const res = { ...evaluateCasting(lanceur, sort, jet, false, {}, [], cat), base: op.valeur };
+  const jet = jetSansPorteur(get, { skill: castInfo(sort).skill }, op.value, DIFFICULTE_PAR_DEFAUT, battleRng());
+  const res = { ...evaluateCasting(lanceur, sort, jet, false, {}, [], cat), base: op.value };
   if (!res.cast && incantationCritique(res, sort)) {
     const total = applyFullPower(res);
     return [entreeDIncantation(lanceur, sort, { id: 'puissanceTotale' }), ...jouerLeSortLance(get, set, lanceur, cible, sort, spellSLFor(total.sl, cible, undefined, cat))];

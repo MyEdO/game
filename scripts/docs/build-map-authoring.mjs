@@ -16,6 +16,7 @@
  */
 import { readFileSync, existsSync } from 'node:fs'
 import { listerArbre } from '../guards/lib/lister.mjs'
+import { readCorpus } from '../guards/lib/sourceCorpus.mjs'
 import { estModule } from '../guards/lib/importGraph.mjs'
 import * as ts from 'typescript/ast'
 import {
@@ -131,8 +132,9 @@ function rendu() {
   }
 
   /** Constantes des schémas lus : les schémas de scène et la grammaire qu'ils importent (valeurs, arêtes). */
-  const FICHIERS_DE_SCHEMAS = [SCENE_SCHEMA, 'src/data/schemas/grammaire/valeurs.ts', 'src/data/schemas/grammaire/arete.ts']
-  const SCHEMAS = indexerConstantes(FICHIERS_DE_SCHEMAS)
+  const VALEURS = 'src/data/schemas/grammaire/valeurs/'
+  const FICHIERS_DE_SCHEMAS = [SCENE_SCHEMA, VALEURS, 'src/data/schemas/grammaire/arete.ts']
+  const SCHEMAS = indexerConstantes(FICHIERS_DE_SCHEMAS.flatMap((f) => (f === VALEURS ? readCorpus([VALEURS]).map(({ rel }) => rel) : f)))
 
   /** Propriétés d'un schéma objet zod lu (`SCHEMAS`) : clé → initialiseur et 1re phrase de JSDoc. */
   function proprietesZod(nomSchema) {
@@ -151,7 +153,7 @@ function rendu() {
     return init && ts.isObjectLiteralExpression(init) ? init : undefined
   }
 
-  /** Options d'un `enumNomme({ valeur: 'Libellé', … })` (`grammaire/valeurs.ts`) : les CLÉS de son
+  /** Options d'un `enumNomme({ valeur: 'Libellé', … })` (`grammaire/valeurs/enums.ts`) : les CLÉS de son
    *  littéral, écrit en place ou importé (`litteralObjet`), dans leur ordre ; `undefined` si le nœud n'a
    *  pas cette forme. */
   function clesDEnumNomme(init, entree) {
@@ -453,7 +455,7 @@ dans le script.
 
 \`buildScene\` est **PUR** et **Node-safe** (zéro import \`ui/\`/\`gameIso/\`) : le générateur d'arène
 l'exécute via \`tsx\`. Il ne fait que **rejouer les primitives pures de l'éditeur**
-(\`src/noyau/sceneEdit.ts\`) dans un **ordre figé** — donc tout ce que le format exprime est, par
+(\`src/noyau/sceneEdit/\`) dans un **ordre figé** — donc tout ce que le format exprime est, par
 construction, reproductible à la main dans l'éditeur (règle 2 d’\`AGENTS.md\`). Si un besoin ne
 s'exprime pas proprement, on **étend une primitive** (avec un golden), on ne bricole jamais le
 scénario.
@@ -511,7 +513,7 @@ ${tableChamps(ENC_FIELDS)}
   PRATICABLE. Le prédicat est unique (\`seatIsOccupiable\`, \`src/noyau/monde/seating.ts\`) : ce que le geste
   refuse, \`validateScene\` et \`buildScene\` le refusent aussi.
 - À la souris, ce champ s'authore dans l'inspecteur de l'éditeur
-  dans l’éditeur Godot. Toute mutation d’entité passe par \`normaliseAssises\` (\`src/noyau/sceneEdit.ts\`).
+  dans l’éditeur Godot. Toute mutation d’entité passe par \`normaliseAssises\` (\`src/noyau/sceneEdit/entites.ts\`).
 
 ## Ordre de compilation (${ETAPES} étapes, cité au JSDoc de tête de \`${MAPSPEC}\`)
 

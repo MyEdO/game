@@ -4,7 +4,7 @@
  */
 import { deepEqual, equal, ok } from 'node:assert/strict';
 import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
-import { estUneVraieArme, recomputeLoadout } from '../../src/engine/items';
+import { estUneVraieArme, recomputeLoadout } from '../../src/engine/items/armesDuPorteur';
 import type { CustomStatblock } from '../../src/engine/statblock';
 import { ouvrirLeLancement } from '../../src/hote/partie';
 import { jouerLaRencontre } from '../../src/hote/rencontre';

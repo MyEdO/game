@@ -20,7 +20,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { marcheursEnVue } from './travelPostes';
 import { avanceEtapeCascade } from './cascade.testkit';
 import type { Combatant } from '../engine/types';
-import type { BatchParticipant } from './pendings';
+import type { BatchParticipant } from './pendings/cascade';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';

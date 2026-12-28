@@ -6,7 +6,7 @@
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Compagnie, Jeu } from './etat';
-import type { GameOp } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant } from '../engine/types';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -81,7 +81,7 @@ function gestesDArrestation(s: Jeu & CatalogueDeLaPartie): GesteDeJustice[] {
       if (!c || (c.pilotage && !delitsDe(s, c))) return [];
       const debout = new Set(membresDebout(s, id).map((h) => h.id));
       return effectifDeLaCompagnie(s, id).filter((h) => !h.dead && !auLoinEnEclaireur(s, id, h.id))
-        .map((h): GesteDeJustice => ({ heros: h.id, op: { op: 'rangeeDeTable', table, valeur: debout.has(h.id) ? 2 : 1 } }));
+        .map((h): GesteDeJustice => ({ heros: h.id, op: { op: 'rangeeDeTable', table, value: debout.has(h.id) ? 2 : 1 } }));
     });
   });
 }
@@ -92,7 +92,7 @@ function gestesDesChasses(s: Jeu): GesteDeJustice[] {
   return s.faitsDuTour.flatMap(({ fait }): GesteDeJustice[] => {
     if (fait.genre !== 'chasse' || fait.numero !== s.tourDeCampagne!.numero || !fait.justice) return [];
     const heros = fait.issue === 'pris' ? fait.cible.id : membresDebout(s, fait.chasseur.id)[0]?.id;
-    return heros === undefined ? [] : [{ heros, op: { op: 'rangeeDeTable', table: { id: fait.issue === 'pris' ? TABLE_DU_CAPTIF : TABLE_DU_MEURTRIER }, valeur: 1 } }];
+    return heros === undefined ? [] : [{ heros, op: { op: 'rangeeDeTable', table: { id: fait.issue === 'pris' ? TABLE_DU_CAPTIF : TABLE_DU_MEURTRIER }, value: 1 } }];
   });
 }
 
@@ -109,12 +109,12 @@ function gestesDuTour(s: Jeu & CatalogueDeLaPartie): GesteDeJustice[] {
     ...chasses,
     ...gestesDArrestation(s).filter(({ heros }) => !chasses.some((g) => g.heros === heros)),
     ...enPlace.flatMap((c) => membresDebout(s, c.id).filter((h) => h.casier?.horsLaLoi?.includes(c.position!.lieu))
-      .map((h): GesteDeJustice => ({ heros: h.id, op: { op: 'rangeeDeTable', table: { id: TABLE_DU_HORS_LA_LOI }, valeur: 1 } }))),
+      .map((h): GesteDeJustice => ({ heros: h.id, op: { op: 'rangeeDeTable', table: { id: TABLE_DU_HORS_LA_LOI }, value: 1 } }))),
     ...enPlace.flatMap((c) => {
       const motif = c.pilotage?.motif;
       const table = motif?.but === 'sevir' && motif.cible.lieu === c.position!.lieu ? delitsDe(s, c) : undefined;
       const auteur = table && auteurDuDelit(s, c);
-      return auteur ? [{ heros: auteur.id, op: { op: 'tirageCommun', table, cible: 'heros' } } satisfies GesteDeJustice] : [];
+      return auteur ? [{ heros: auteur.id, op: { op: 'tirageCommun', table, target: 'heros' } } satisfies GesteDeJustice] : [];
     }),
   ];
 }

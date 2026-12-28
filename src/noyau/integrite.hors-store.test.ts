@@ -4,7 +4,7 @@
  * LSS 38 l.78-118
  */
 import { describe, it, expect } from 'vitest';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { resolveAttack } from './combat/resolution';
 import { poserBattleRng } from './battleRng';
 import { runCombatFlow } from './combat/triggeredTest';
@@ -23,7 +23,7 @@ import { hasCondition, poserLEtat } from '../engine/conditions';
 import type { Combatant, Weapon } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
 import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import type { ActeDeRisque } from '../data/schemas/grammaire/valeurs';
+import type { ActeDeRisque } from '../data/schemas/grammaire/valeurs/plages';
 import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
 
@@ -44,10 +44,10 @@ const CAT = catalogueAvec({
       colonnes: [50, 100],
       risques: [
         { id: 'secousse', label: 'Secousse', actes: ['secousse'], issues: ['degradation', 'eboulement', 'effondrement'] },
-        { id: 'lourde', label: 'Arme lourde', actes: ['attaque'], qualites: ['lourde-du-banc' as never], issues: ['effondrement', 'effondrement', 'effondrement'] },
-        { id: 'geste', label: 'Geste', actes: ['maladresse', 'course', 'renversement'], tailles: ['moyenne'], issues: ['aucune', 'degradation', 'eboulement'] },
+        { id: 'lourde', label: 'Arme lourde', actes: ['attaque'], qualities: ['lourde-du-banc' as never], issues: ['effondrement', 'effondrement', 'effondrement'] },
+        { id: 'geste', label: 'Geste', actes: ['maladresse', 'course', 'renversement'], sizes: ['moyenne'], issues: ['aucune', 'degradation', 'eboulement'] },
       ],
-      eboulement: { rayonM: 2, flow: { kind: 'test', test: { skill: { id: 'esquive' }, difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] }, echec: coup(5) } },
+      eboulement: { radiusM: 2, flow: { kind: 'test', test: { skill: { id: 'esquive' }, difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] }, echec: coup(5) } },
       effondrement: {
         flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 7, ignoreTB: true, ignoreAP: true }, { op: 'condition', id: { id: A_TERRE }, value: 1 }] } },
         degagement: { voies: [{ skill: { id: 'resistance' }, difficulty: 'accessible' }, { skill: { id: 'savoir', spec: 'geologie' }, difficulty: 'accessible' }], drCible: 6 },
@@ -67,7 +67,7 @@ const COTE = 12;
 const egout = (score: number | null): Scene => ({
   id: 's', label: 's', dimensions: { w: COTE, h: 1 }, ambiance: 'interieur', metresPerTile: 2, ambientLight: 'jour',
   layers: [{ z: 0, tiles: Array<string>(COTE).fill('dalle-du-banc') }], entities: [], dialogues: [], triggers: [], encounters: [], flags: {},
-  ...(score === null ? {} : { integrite: { regle: VOUTE, score } }),
+  ...(score === null ? {} : { integrite: { rule: VOUTE, score } }),
 } as unknown as Scene);
 
 interface Combat { banc: Banc; de: (id: string) => Combatant; score: () => number | undefined; risquer: (acte: ActeDeRisque, de: number, auteur?: string) => void }
@@ -134,11 +134,11 @@ describe('ce qu’un geste fait du lieu (LSS 38 l.96-98)', () => {
     const { banc, risquer } = ouvrir(0, mk('h', 1));
     risquer('secousse', 1);
     const mutation = captureMutation(banc.getState().scene!, egout(0));
-    expect(applyMutation(egout(0), mutation, undefined, CAT).integrite).toEqual({ regle: VOUTE, score: 10 });
+    expect(applyMutation(egout(0), mutation, undefined, CAT).integrite).toEqual({ rule: VOUTE, score: 10 });
   });
 
   it('la scène quittée garde son plafond tombé, le score inchangé', () => {
-    const tombee = { ...egout(0), integrite: { regle: VOUTE, score: 0, effondre: true as const } };
+    const tombee = { ...egout(0), integrite: { rule: VOUTE, score: 0, effondre: true as const } };
     expect(applyMutation(egout(0), captureMutation(tombee, egout(0)), undefined, CAT).integrite).toEqual(tombee.integrite);
   });
 });

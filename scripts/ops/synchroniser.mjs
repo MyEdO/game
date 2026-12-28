@@ -100,9 +100,9 @@ const CONFLITS = 'synchro-conflits'
 const OPERATIONS = Object.freeze(['CHERRY_PICK_HEAD', 'REVERT_HEAD', 'BISECT_LOG'])
 
 /** Les valeurs de l'attribut `merge` sous lesquelles la fusion en texte vaut : celles où git fusionne en texte
- *  (`git help gitattributes`, « merge ») et `imports`, dont le pilote rend la fusion en texte quand elle est propre
- *  (`scripts/git-hooks/merge-imports.mjs`, `.gitattributes`). */
-const FUSION_TEXTE = new Set(['unspecified', 'set', 'imports'])
+ *  (`git help gitattributes`, « merge »), `imports` et `cles`, dont le pilote rend la fusion en texte quand elle est propre
+ *  (`scripts/git-hooks/merge-imports.mjs`, `scripts/git-hooks/merge-cles.mjs`, `.gitattributes`). */
+const FUSION_TEXTE = new Set(['unspecified', 'set', 'imports', 'cles'])
 
 /** La ligne sans sa fin. PURE. @param {string} ligne */
 const nue = (ligne) => ligne.replace(/\r?\n$/, '')

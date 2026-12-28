@@ -327,20 +327,15 @@ describe('la page Rencontres', () => {
       expect(places()).toEqual([depart, autre]);
     });
 
-    it('« Placer les pions » écarte les camps ; « Terminé » les rend, « Jouer » y lance le combat, dont on revient à la rencontre', () => {
+    it('« Jouer » lance le combat à la place où un pion vient d’être glissé, et l’on revient à la rencontre', () => {
       const { racine } = surLeTerrain();
-      const camps = () => racine.querySelectorAll('.gs-camp').length;
-      presser(racine, 'placerSurLePlateau');
       toucher(racine, 'Duel', { x: 4, y: 4 });
-      expect([camps(), places()[0]]).toEqual([0, { x: 4, y: 4 }]);
-      presser(racine, 'finirDePlacer');
-      expect([camps(), document.activeElement]).toEqual([2, bouton(racine, 'placerSurLePlateau')]);
-      presser(racine, 'placerSurLePlateau');
+      expect(places()[0]).toEqual({ x: 4, y: 4 });
       presser(racine, 'jouerLaRencontre');
       vi.runAllTimers();
       expect(combatOuvert()).toBe(true);
       quitter(racine.querySelector<HTMLElement>('.combat')!);
-      expect([combatOuvert(), camps(), document.activeElement]).toEqual([false, 2, bouton(racine, 'jouerLaRencontre')]);
+      expect([combatOuvert(), document.activeElement]).toEqual([false, bouton(racine, 'jouerLaRencontre')]);
     });
   });
 

@@ -13,9 +13,13 @@ import { seedBattleRng } from './battleRng';
 import { fenetreDeDefense } from './fenetreDeDefense';
 import { fenetreADessiner } from '../hote/gestes';
 import { testScene } from '../scenes/test-fixture';
-import { itemFromTrappingById, weaponFromItem } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { weaponFromItem } from '../engine/items/lots';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense } from './defenseReactive.testkit';
+import { lancerLAttaque } from './attaque.testkit';
 
 const CATALOGUE = catalogueDeTest(livreDe(catalogueDuBanc({ 'combat-aa-avantage-groupe': true })));
 let banc: Banc;
@@ -46,13 +50,13 @@ function ouvrirLaDefense(avantage: number, dejaUtilise = false, projete = avanta
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
     advantagePools: { allies: avantage, adversaires: 0 },
   } as unknown as BattleState;
-  banc.setState({ battle, mode: 'battle', scene: testScene(), pendingDefense: null, pendingAttack: null, pendingCascade: null, net: { ...initialNet(), mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} } });
+  banc.setState({ battle, mode: 'battle', scene: testScene(), pendingCascade: null, net: { ...initialNet(), mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} } });
   openAttackCascade(g, banc.setState, { attackerId: ennemi.id, targetId: heros.id, location: null, result: null, weaponUid: 'ep' }, 'Attaque', 'action/attaquer');
-  g().jetLancer('attaque');
-  g().jetValider('attaque');
-  expect(g().pendingDefense, 'chemin : la Défense du héros s’ouvre').toBeTruthy();
-  g().jetRegler('defense', 'reaction', 'parade');
-  g().jetRegler('defense', 'armeDeParade', 'sh');
+  lancerLAttaque(g());
+  g().jetValider('cascade');
+  expect(defenseEnCours(g()), 'chemin : la Défense du héros s’ouvre').toBeTruthy();
+  g().jetRegler('cascade', 'reaction', 'parade', idDeLaDefense(g()));
+  g().jetRegler('cascade', 'armeDeParade', 'sh', idDeLaDefense(g()));
 }
 
 const refus = () => Object.fromEntries(fenetreDeDefense(g())!.porteBouclier!.options.map((o) => [String(o.valeur), o.refus]));
@@ -62,7 +66,7 @@ describe('fenêtre de Défense — Porte-Bouclier (AA 13 l.84)', () => {
     ouvrirLaDefense(2);
     const f = fenetreDeDefense(g())!;
     expect(f.porteBouclier, 'la parade au bouclier ouvre la réaction').not.toBeNull();
-    const geste = fenetreADessiner(g())!.gestes.find((x) => x.cle === 'jetRegler@defense#porteBouclier')!;
+    const geste = fenetreADessiner(g())!.gestes.find((x) => x.cle === 'jetRegler@cascade#porteBouclier')!;
     expect([f.porteBouclier!.libelle, geste.libelle], 'l’écran dit le coût').toEqual(['Porte-bouclier (2 Av.)', 'Porte-bouclier (2 Av.)']);
     expect(refus()).toEqual({ null: null, degats: null, repousser: null });
   });
@@ -86,8 +90,8 @@ describe('fenêtre de Défense — Porte-Bouclier (AA 13 l.84)', () => {
 
   it('après le jet : la poussée ne se règle plus, les Dégâts exigent une Défense gagnée', () => {
     ouvrirLaDefense(2);
-    g().jetLancer('defense');
-    g().jetImposerLeResultat('defense', 99);
+    g().jetLancer('cascade', idDeLaDefense(g()));
+    g().jetImposerLeResultat('cascade', 99, idDeLaDefense(g()));
     const r = refus();
     expect([r.repousser, r.degats, r.null]).toEqual([
       { motif: 'jetFerme', fermeture: 'jetLance' }, { motif: 'defenseNonGagnee', geste: 'degats' }, { motif: 'jetFerme', fermeture: 'jetLance' },

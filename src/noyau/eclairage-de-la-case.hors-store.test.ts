@@ -3,7 +3,7 @@ import { attackEnv, defenseEnv } from './combat/environnement';
 import { openAttackCascade } from './combat/attaque';
 import { previewDefense } from './combat/apercu';
 import { resolveAttack } from './combat/resolution';
-import { ouvrirLaDefense } from './defenseReactive.testkit';
+import { ouvrirLaDefense, idDeLaDefense } from './defenseReactive.testkit';
 import { battleRng, poserBattleRng, seedBattleRng } from './battleRng';
 import { initialNet } from './etat';
 import { jetsEnVue } from './index';
@@ -27,6 +27,9 @@ import type { Combatant, LigneDeModificateur, Weapon } from '../engine/types';
 import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { AUCUN_VOYAGE } from './meteoDuLieu.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque, offrePosee } from './attaque.testkit';
 
 /**
  * L'éclairage de la case (`eclairageDeLaCase`) : la primitive, sur le catalogue de fixture de l'ambiance, puis l'attaque
@@ -116,7 +119,7 @@ describe('eclairageDeLaCase — la primitive (catalogue de fixture)', () => {
 const avecPorteurs = (composition: Composition) => catalogueAvec({
   'terrains.json': [terrainDeTest('pelouse-du-banc')],
   'traits.json': [{ id: 'yeux-du-banc', type: 'traits', label: 'Yeux du banc', source: { book: 'livre-de-base', page: 1 }, passive: [{ op: 'grantTalent', talent: { id: 'nyctalope-du-banc' } }] }],
-  'talents.json': [{ id: 'nyctalope-du-banc', type: 'talents', label: 'Nyctalope du banc', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null, specs: [], passive: [{ op: 'visionNocturne', porteeM: 20, extensionM: 20 }] }],
+  'talents.json': [{ id: 'nyctalope-du-banc', type: 'talents', label: 'Nyctalope du banc', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null, specs: [], passive: [{ op: 'visionNocturne', rangeM: 20, extensionM: 20 }] }],
 }, composition);
 const CAT_4E = avecPorteurs({ regles: {} });
 const CAT_5E = avecPorteurs({ regles: {}, coeur: '5e' });
@@ -128,7 +131,7 @@ const scene = (ambientLight?: string): Scene =>
   ({ id: 's', name: 's', dimensions: { w: 60, h: 20 }, ambiance: 'exterieur', metresPerTile: 2, ambientLight,
      layers: [{ z: 0, tiles: new Array(60 * 20).fill('pelouse-du-banc') }], entities: [], dialogues: [], triggers: [], encounters: [] }) as unknown as Scene;
 const etat = (cat: Catalogue, combattants: Combatant[], sc: Scene, gameTime = MIDI) =>
-  (() => ({ scene: sc, battle: { combatants: combattants, movementUsed: 0 }, facing: {}, gameTime, catalogue: cat, net: initialNet(), ecrireAuJournal: () => {} })) as unknown as Get & (() => JeuDuNoyau);
+  (() => ({ suspendedCascades: [], scene: sc, battle: { combatants: combattants, movementUsed: 0 }, facing: {}, gameTime, catalogue: cat, net: initialNet(), ecrireAuJournal: () => {} })) as unknown as Get & (() => JeuDuNoyau);
 const montants = (l: LigneDeModificateur[]) => l.map((x) => ('value' in x ? x.value : 'dr' in x ? `DR ${x.dr}` : x.sens));
 
 describe('l’éclairage de la cible à l’attaque, par la production, aux deux cœurs', () => {
@@ -265,14 +268,14 @@ describe('la défense dans le noir, de `defenseEnv` au jet, aux deux cœurs', ()
     banc.setState({ party: [heros], mode: 'battle', scene: scene('tenebres'), gameTime: MIDI, battle: { combatants: [orque, heros], order: [orque.id, heros.id], turn: 0, round: 1, movementUsed: 0, log: [] } as never });
     seedBattleRng(4);
     expect(ouvrirLaDefense(banc.getState, banc.setState, orque, heros, EPEE, { passe: PASSE }), 'la fenêtre s’ouvre').toBe(true);
-    expect(montants(banc.getState().pendingDefense!.defenseEnv.parade)).toEqual([-20]);
+    expect(montants(defenseEnCours(banc.getState())!.defenseEnv.parade)).toEqual([-20]);
     banc.setState({ scene: scene('jour') });
     const noir = (d: RollBreakdown | undefined) => [...(d?.mods ?? []), ...(d?.difficultyParts ?? [])].filter((l) => l.ref?.id === 'cible-dissimulee').map((l) => l.value);
-    banc.getState().jetRegler('defense', 'reaction', 'parade');
-    banc.getState().jetLancer('defense');
-    expect(noir(banc.getState().pendingDefense!.result!.defenderDetail), 'le jet').toEqual([-20]);
-    banc.getState().jetForcerLaReussite('defense');
-    expect(noir(banc.getState().pendingDefense!.result!.defenderDetail), 'la Résilience').toEqual([-20]);
+    banc.getState().jetRegler('cascade', 'reaction', 'parade', idDeLaDefense(banc.getState()));
+    banc.getState().jetLancer('cascade', idDeLaDefense(banc.getState()));
+    expect(noir(defenseEnCours(banc.getState())!.result!.defenderDetail), 'le jet').toEqual([-20]);
+    banc.getState().jetForcerLaReussite('cascade', idDeLaDefense(banc.getState()));
+    expect(noir(defenseEnCours(banc.getState())!.result!.defenderDetail), 'la Résilience').toEqual([-20]);
   });
 
   it('au 5e, la ligne du défenseur de la fenêtre porte la source de la Parade dans le noir, avant le jet (CRB 024 l.31, l.50-54)', () => {
@@ -282,8 +285,8 @@ describe('la défense dans le noir, de `defenseEnv` au jet, aux deux cœurs', ()
     banc.setState({ party: [heros], mode: 'battle', scene: scene('tenebres'), gameTime: MIDI, battle: { combatants: [orque, heros], order: [orque.id, heros.id], turn: 0, round: 1, movementUsed: 0, log: [] } as never });
     seedBattleRng(4);
     ouvrirLaDefense(banc.getState, banc.setState, orque, heros, EPEE, { passe: PASSE });
-    banc.getState().jetRegler('defense', 'reaction', 'parade');
-    const ligne = jetsEnVue(banc.getState()).find((v) => v.flux === 'defense')?.lignes.find((l) => l.genre === 'test' && l.qui === heros.id);
+    banc.getState().jetRegler('cascade', 'reaction', 'parade', idDeLaDefense(banc.getState()));
+    const ligne = jetsEnVue(banc.getState()).find((v) => v.flux === 'cascade')?.lignes.find((l) => l.genre === 'test' && l.qui === heros.id);
     expect(ligne && 'sources' in ligne ? ligne.sources?.map((l) => l.cause) : null).toEqual(['regles/cible-dissimulee/obscurite']);
   });
 
@@ -295,12 +298,13 @@ describe('la défense dans le noir, de `defenseEnv` au jet, aux deux cœurs', ()
     seedBattleRng(1);
     banc.setState({ party: [heros], mode: 'battle', scene: scene('tenebres'), gameTime: MIDI,
       battle: { combatants: [heros, pareurEngage], order: ['h', 'f'], turn: 0, round: 1, log: [], acted: false, movementUsed: 0, movedPreAction: false, loadoutSwapped: false, reachable: new Map() } as never,
-      pendingDualStrike: { attackerId: 'h', offWeaponUid: 'o', jet: 30 } as never });
+      pendingDualStrike: { attackerId: 'h', offWeaponUid: 'o', jet: 30 } as never,
+      ...offrePosee('h') });
     banc.getState().frapperDeLaSecondeArme('f');
     const noir = (d: RollBreakdown | undefined) => [d?.mode, ...[...(d?.mods ?? []), ...(d?.difficultyParts ?? [])].filter((l) => l.ref?.id === 'cible-dissimulee').map((l) => l.value)];
-    expect(noir(banc.getState().pendingAttack!.result!.defenderDetail), 'le jet').toEqual(['parade', -20]);
-    banc.getState().jetAjouterUnDR('attaque');
-    expect(noir(banc.getState().pendingAttack!.result!.defenderDetail), 'après +1 DR').toEqual(['parade', -20]);
+    expect(noir(attaqueEnCours(banc.getState())!.result!.defenderDetail), 'le jet').toEqual(['parade', -20]);
+    banc.getState().jetAjouterUnDR('cascade', idDeLAttaque(banc.getState()));
+    expect(noir(attaqueEnCours(banc.getState())!.result!.defenderDetail), 'après +1 DR').toEqual(['parade', -20]);
   });
 
   it('l’attaque pilotée fige les lignes de défense de son jet, et la défense surfacée les reprend, la lumière revenue (LDB 14 l.79 ; LDB 13 l.123)', () => {
@@ -311,10 +315,10 @@ describe('la défense dans le noir, de `defenseEnv` au jet, aux deux cœurs', ()
       battle: { combatants: [orque, heros], order: [orque.id, heros.id], turn: 0, round: 1, log: [], acted: false, movementUsed: 0, movedPreAction: false, reachable: new Map() } as never });
     seedBattleRng(4);
     openAttackCascade(banc.getState, banc.setState, { attackerId: orque.id, targetId: heros.id, location: null, result: null, weaponUid: EPEE.uid }, 'Attaque', 'action/attaquer');
-    banc.getState().jetLancer('attaque');
-    expect(montants(banc.getState().pendingAttack!.defenseEnv!.parade), 'figées au jet').toEqual([-20]);
+    lancerLAttaque(banc.getState());
+    expect(montants(attaqueEnCours(banc.getState())!.defenseEnv!.parade), 'figées au jet').toEqual([-20]);
     banc.setState({ scene: scene('jour') });
-    banc.getState().jetValider('attaque');
-    expect(montants(banc.getState().pendingDefense!.defenseEnv.parade), 'reprises par la fenêtre').toEqual([-20]);
+    banc.getState().jetValider('cascade');
+    expect(montants(defenseEnCours(banc.getState())!.defenseEnv.parade), 'reprises par la fenêtre').toEqual([-20]);
   });
 });

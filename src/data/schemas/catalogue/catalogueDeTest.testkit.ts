@@ -4,7 +4,8 @@
  */
 import type { EntreeVivante } from '../datasets';
 import { idDe, type Id, type PorteeLocale, type TypeEntite } from '../grammaire/ref';
-import type { DescRef, SourceRef } from '../grammaire/valeurs';
+import type { DescRef } from '../grammaire/valeurs/prose';
+import type { SourceRef } from '../grammaire/valeurs/source';
 import { TAILLES_DU_BANC } from '../../../engine/tailles.testkit';
 import { jugerSousCatalogue } from './references';
 import { bibliothequeDe, composer, type Catalogue, type Composition } from './catalogue';
@@ -38,7 +39,7 @@ export const MAINS_NUES_DE_TEST = {
 
 /** AA 07 : le supplément des catalogues privés qui choisissent sa variante de blessures (#6164). */
 export const AUX_ARMES_DE_TEST = {
-  'books.json': [{ id: 'aux-armes', type: 'books', label: 'Supplément de test', abbr: 'AA', language: null, folder: null }],
+  'books.json': [{ id: 'aux-armes', type: 'books', label: 'Supplément de test', abbr: 'AA', langue: null, folder: null }],
 } satisfies LivreDeTest;
 
 const SOURCE_DE_NAVIRE = { book: 'mer-des-griffes', page: 1 } as const;
@@ -47,8 +48,8 @@ const decorDeVoie = { relief: [], avant: [] };
 /** Les propulsions, les voies et leurs tables de coque que lit tout navire ou véhicule d'un catalogue privé. */
 export const NAVIGATION_DE_TEST = {
   'propulsions.json': [
-    { id: 'voile', type: 'propulsions', label: 'Voile', source: SOURCE_DE_NAVIRE, competence: { id: 'voile' }, vent: 'voiles', colonne: 'voile', localisations: ['greement'], forcerLeRythme: [{ bonusM: 1, difficulty: 'tresDifficile' }], periodeDeTravail: 8 },
-    { id: 'avirons', type: 'propulsions', label: 'Avirons', source: SOURCE_DE_NAVIRE, competence: { id: 'ramer' }, vent: 'autres', colonne: 'avirons', localisations: ['avirons'], forcerLeRythme: [{ bonusM: 1, difficulty: 'difficile' }, { bonusM: 2, difficulty: 'tresDifficile' }], periodeDeTravail: 2 },
+    { id: 'voile', type: 'propulsions', label: 'Voile', source: SOURCE_DE_NAVIRE, skill: { id: 'voile' }, vent: 'voiles', colonne: 'voile', localisations: ['greement'], forcerLeRythme: [{ bonusM: 1, difficulty: 'tresDifficile' }], periodeDeTravail: 8 },
+    { id: 'avirons', type: 'propulsions', label: 'Avirons', source: SOURCE_DE_NAVIRE, skill: { id: 'ramer' }, vent: 'autres', colonne: 'avirons', localisations: ['avirons'], forcerLeRythme: [{ bonusM: 1, difficulty: 'difficile' }, { bonusM: 2, difficulty: 'tresDifficile' }], periodeDeTravail: 2 },
   ],
   'tables-de-coque.json': [
     { id: 'navire', type: 'tables-de-coque', label: 'Navire', source: SOURCE_DE_NAVIRE, critiqueAZero: 'toutCoup', comparaisonDesTailles: true },
@@ -61,7 +62,12 @@ export const NAVIGATION_DE_TEST = {
   ],
 } satisfies LivreDeTest;
 
-/** Les règles optionnelles que tout jet, tout dégât et toute vue lisent (`rule`, `regle`) : un livre dont la suite joue un
+/** L'enjeu d'un Test de scène qui n'en déclare pas (`openSkillTest`) : un livre dont la suite en ouvre un le déclare. */
+export const ENJEU_DU_TEST_SIMPLE: NonNullable<LivreDeTest['stakes.json']> = [
+  { id: 'test-simple', type: 'stakes', label: 'Test simple', cascade: 'flux', template: 'Le Test.', form: 'descripteur', source: { book: 'livre-de-base', page: 149, note: 'LDB 12 l.7-15' } },
+];
+
+/** Les règles optionnelles que tout jet, tout dégât et toute vue lisent (`rule`) : un livre dont la suite joue un
  *  flux les déclare. */
 export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']> = [
   { type: 'reglesOptionnelles', id: 'test-bandes-auto', label: 'Réussite / échec automatiques', ref: 'LDB 12 l.28/32',
@@ -118,16 +124,16 @@ export const REGLES_DU_TRAITEMENT: NonNullable<LivreDeTest['regles.json']> = [
   { id: 'traitement-des-maladies', type: 'regles', label: 'Traitement des maladies', desc: 'Traitement de fixture.',
     source: { book: 'livre-de-base', page: 123 }, plancherDuSoin: 1,
     tests: [{ id: 'protection-du-soignant', label: 'Protection du soignant', source: { book: 'livre-de-base', page: 123 }, test: { skill: { id: 'guerison' }, difficulty: 'intermediaire' } }],
-    protegesDuSoin: { aLaReussite: 1, perSL: { every: 1, amount: 1 } },
+    protegesDuSoin: { aLaReussite: 1, parDR: { every: 1, amount: 1 } },
     variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 182 }, plancherDuSoin: 0,
-      protegesDuSoin: { aLaReussite: 1, perSL: { every: 1, amount: 1, apresLePremier: true } }, soinAuRepos: true }] },
+      protegesDuSoin: { aLaReussite: 1, parDR: { every: 1, amount: 1, apresLePremier: true } }, soinAuRepos: true }] },
 ];
 
 /** La Faim et la Soif que tout entretien et tout Test de privation lisent (`penaliteDEchec`, `chuteSansCritique`, rangée
  *  `test-suivant`) : un livre dont la suite joue l'un de ces flux la déclare. LDB 18 l.336-342 ; CRB 037 l.61-67 */
 export const REGLES_DE_FAIM_ET_SOIF: NonNullable<LivreDeTest['regles.json']> = [
   { id: 'faim-et-soif', type: 'regles', label: 'Faim et Soif', desc: 'Privation de fixture.', source: { book: 'livre-de-base', page: 181 },
-    penaliteDEchec: 'caracteristiques', chuteSansCritique: false, rangees: [{ id: 'test-suivant', label: 'Tests déjà subis', valeur: -10, famille: 'jet' }],
+    penaliteDEchec: 'caracteristiques', chuteSansCritique: false, rangees: [{ id: 'test-suivant', label: 'Tests déjà subis', value: -10, famille: 'jet' }],
     variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 170 }, penaliteDEchec: 'desavantage', chuteSansCritique: true,
       rangees: [{ id: 'test-suivant', label: 'Tests déjà subis', dr: -1, famille: 'jet' }] }] },
 ];
@@ -156,10 +162,10 @@ const DU_CRB = { book: 'core-rulebook-5e', page: 235 } as const;
 export const REGLES_DE_MAGIE: NonNullable<LivreDeTest['regles.json']> = [
   { id: 'incantation', type: 'regles', label: "Test d'Incantation", desc: 'Incantation de fixture.', source: { book: 'livre-de-base', page: 234 },
     puissanceTotale: 'lance', forceIneluctableExigeLeNi: true, magieMineureSimple: false, composant: { partDuNi: 1 }, malepierreEpuisable: false,
-    drApresContreSort: 'net', grimoireSurincante: true, influenceCorruptrice: { chiffres: [{ quand: { unites: 8 }, imparfaite: 'mineure', aggrave: true }], lanceurCompris: true },
+    drApresContreSort: 'net', grimoireSurincante: true, influenceCorruptrice: { chiffres: [{ resultat: { unites: 8 }, imparfaite: 'mineure', aggrave: true }], lanceurCompris: true },
     niDuGrimoire: [{ ...AU_GRIMOIRE, multiply: 2, scope: { kinds: ['sort'] } }, { ...AU_GRIMOIRE, multiply: 4, scope: { kinds: ['rituel'] } }],
     variants: [
-      { when: SOUS_VDM, source: DE_VDM, puissanceTotale: 'lanceEtDizaines', forceIneluctableExigeLeNi: false, malepierreEpuisable: true, influenceCorruptrice: { chiffres: [{ quand: { echec: true }, imparfaite: 'mineure', aggrave: true }] } },
+      { when: SOUS_VDM, source: DE_VDM, puissanceTotale: 'lanceEtDizaines', forceIneluctableExigeLeNi: false, malepierreEpuisable: true, influenceCorruptrice: { chiffres: [{ resultat: { echec: true }, imparfaite: 'mineure', aggrave: true }] } },
       { when: { coeur: '5e' }, source: DU_CRB, puissanceTotale: 'lanceEtDizaines', forceIneluctableExigeLeNi: false, magieMineureSimple: true, composant: { prixSansNi: 10, partDuNi: 0.5 },
         malepierreEpuisable: true, drApresContreSort: 'incantation', niDuGrimoire: [], grimoireSurincante: false, influenceCorruptrice: { tableRelevee: true } },
     ] },
@@ -197,6 +203,6 @@ export const documentDeRaceDeTest = (id: string, source: { readonly book: string
   maleFirstNames: ['Prenom-m'], femaleFirstNames: ['Prenom-f'], lastNames: ['Nom'],
   age: { dice: { n: 1, sides: 10, plus: 20 }, source },
   taille: { dice: { n: 1, sides: 10, plus: 150 }, source },
-  eyes: { source, tirages: 1, entries: [{ id: 'yeux-de-test', label: 'Yeux de test', min: 2, max: 20 }] },
-  hairs: { source, entries: [{ id: 'cheveux-de-test', label: 'Cheveux de test', min: 2, max: 20 }] },
+  yeux: { source, tirages: 1, entries: [{ id: 'yeux-de-test', label: 'Yeux de test', min: 2, max: 20 }] },
+  cheveux: { source, entries: [{ id: 'cheveux-de-test', label: 'Cheveux de test', min: 2, max: 20 }] },
 });

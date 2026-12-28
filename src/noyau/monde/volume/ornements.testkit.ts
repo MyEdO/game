@@ -5,7 +5,7 @@
  * cheminée adossée au mur nord ; une taverne (cases x 8 à 10, y 1 à 3) à porte au sud, en (9, 4) ; un foyer de forge
  * dehors, au bord de la rue.
  */
-import type { RectDeCases } from '../../../data/schemas/grammaire/valeurs';
+import type { RectDeCases } from '../../../data/schemas/grammaire/valeurs/plan';
 import {
   emptyScene, type BuildingMass, type FacadeFeature, type Scene, type SceneEntity, type WallSeg,
 } from '../scene';
@@ -32,7 +32,7 @@ export const FOYER_DEHORS: SceneEntity = {
 };
 
 const masse = (foot: RectDeCases): BuildingMass => ({
-  id: 'corps', z: 0, footprint: [foot], levels: 1, profile: 'gable', ridge: 'x', pitchDeg: 30,
+  id: 'corps', z: 0, footprint: [foot], niveaux: 1, profilDuToit: 'gable', ridge: 'x', pitchDeg: 30,
   material: { id: 'tuile' },
 });
 

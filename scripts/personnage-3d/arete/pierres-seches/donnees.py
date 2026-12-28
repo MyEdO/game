@@ -1,6 +1,6 @@
 """Données du mur de pierres sèches (#4471) : le GLB `arete--pierres-seches`, les pièces que l'hôte pose sur les
 arêtes des apparences dont `kit` vaut `pierres-seches` dans `src/data/structureAppearance.json`. Sa forme se lit dans
-ce fichier, aux seuls champs de forme de `MUR` (`wallHeightM`, `detail.courses` : `hM`, `jointW`, `stagger`,
+ce fichier, aux seuls champs de forme de `MUR` (`wallHeightM`, `detail.courses` : `hauteurM`, `jointW`, `stagger`,
 `blockWM`, `edgeWobble`). Aucune couleur ne s'y lit : chaque surface nomme l'emplacement de palette que l'hôte teint
 de la couleur de l'apparence posée.
 

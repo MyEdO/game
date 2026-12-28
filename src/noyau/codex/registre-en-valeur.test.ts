@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { file as fichierDesLivres } from '../../data/schemas/defs/books';
-import { file as fichierDesCompetences } from '../../data/schemas/defs/skills';
+import { file as fichierDesLivres } from '../../data/schemas/defs/regles/books';
+import { file as fichierDesCompetences } from '../../data/schemas/defs/personnages/skills';
 import { categoriesIn, categoryByKey, codexLookupById } from './registry';
 
 const ID_DU_LIVRE = 'atlas-registre-de-test';
 const ID_DE_LA_COMPETENCE = 'competence-registre-de-test';
 
 const atlasA = {
-  [fichierDesLivres]: [{ id: ID_DU_LIVRE, type: 'books', label: 'Atlas A', abbr: 'ATA', language: 'VF', folder: 'Atlas' }],
+  [fichierDesLivres]: [{ id: ID_DU_LIVRE, type: 'books', label: 'Atlas A', abbr: 'ATA', langue: 'VF', folder: 'Atlas' }],
 } satisfies LivreDeTest;
 const catalogueA = catalogueDeTest(atlasA);
 const atlasB = {
-  [fichierDesLivres]: [{ id: ID_DU_LIVRE, type: 'books', label: 'Atlas B', abbr: 'ATB', language: 'VF', folder: 'Atlas' }],
+  [fichierDesLivres]: [{ id: ID_DU_LIVRE, type: 'books', label: 'Atlas B', abbr: 'ATB', langue: 'VF', folder: 'Atlas' }],
 } satisfies LivreDeTest;
 const catalogueB = catalogueDeTest(atlasB);
 

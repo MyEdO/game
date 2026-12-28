@@ -17,7 +17,7 @@ import { entreeDeFait, type Applique } from '../engine/faits';
 import { entreeDeDonnee } from '../engine/journal';
 import { degradation, palierDuLieu, plagesDuRisque, risqueDe, type GesteRisque } from '../engine/integrite';
 import { hasQuality } from '../engine/qualities/dispatch';
-import type { OpsCtx } from '../engine/ops';
+import type { OpsCtx } from '../engine/ops/contexte';
 import { effectiveSize } from '../engine/size';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { varierLaReserve } from '../engine/talentEffects';
@@ -39,14 +39,15 @@ import { pushStep, type TableStepDef } from './cascade';
 import { attackerFumbled } from './combat/focalisation';
 import { checkBattleOver } from './combat/finDeCombat';
 import type { CombatHook } from './combatHooks';
-import { drainPendingLog, voieDuHeros } from './combatEffects';
+import { drainPendingLog } from './effets/journal';
+import { voieDuHeros } from './effets/branches';
 import { ancreDuDeclencheur, bandeTriggeredTest, runCombatFlow } from './combat/triggeredTest';
 import { ouvrirLaFenetreDuDestin } from './combat/hitModifiers';
 import { journaliser } from './combatLog';
 import type { VoyageursDuTrajet } from './compagnies';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import type { Get, Set } from './flowTypes';
 import { combatantsWithinRadius } from './monde/combatGeometry';
 import { buildBand, choiceStep, displayStep, idDansLaSequence, surfaceDuChoix, tableStep } from './rollSeam';
@@ -65,7 +66,7 @@ export function lieuFragile(s: Jeu & Partial<CatalogueDeLaPartie>, auteurId: str
   const etape = trajetDEtape(s, voyageurs)?.stage;
   const enEtape = !!etape && !(s.battle && s.scene?.integrite);
   const lieu = enEtape ? etape.integrite : s.scene?.integrite;
-  const integrite = entreeDe('regles', lieu?.regle.id, catalogueDu(s))?.integrite;
+  const integrite = entreeDe('regles', lieu?.rule.id, catalogueDu(s))?.integrite;
   return lieu && integrite && { lieu, integrite, ...(enEtape ? { etape: voyageurs } : {}) };
 }
 
@@ -73,9 +74,9 @@ export function lieuFragile(s: Jeu & Partial<CatalogueDeLaPartie>, auteurId: str
  *  scène tient déjà ce palier (`courante`). */
 export const integritesDeLieu = (cat: Catalogue, courante?: IntegriteDuLieu) =>
   collectionDuCatalogue('regles', cat).flatMap(({ id, integrite }) => (integrite?.paliers ?? []).map((palier) => ({
-    integrite: { regle: { id }, score: palier.seuil },
+    integrite: { rule: { id }, score: palier.seuil },
     palier,
-    tenu: !!integrite && courante?.regle.id === id && palierDuLieu(integrite, courante.score) === palier,
+    tenu: !!integrite && courante?.rule.id === id && palierDuLieu(integrite, courante.score) === palier,
   })));
 
 /** Écrit ce que `change` fait du lieu fragile : son score, ou son effondrement. */
@@ -104,7 +105,7 @@ const tablesDesRisques = memoParIdentite((cat: Catalogue) => new Map(collectionD
 export function risquerLeLieu(get: Get, set: Set, auteur: Combatant, geste: GesteRisque, plus = 0): void {
   const fragile = lieuFragile(get(), auteur.id);
   if (!fragile || fragile.lieu.effondre) return;
-  const { integrite, lieu: { regle } } = fragile;
+  const { integrite, lieu: { rule: regle } } = fragile;
   if (plus) ecrireLeLieu(set, fragile, { score: fragile.lieu.score + plus });
   const risque = risqueDe(integrite, geste);
   if (!risque) return;
@@ -143,7 +144,7 @@ export function jouerSurChacun(get: Get, set: Set, cibles: readonly Combatant[],
 }
 
 /** L'éboulement autour de `auteur`, seul sous les pierres en route. LSS 38 l.100 ; LSS 35 l.65 */
-function ebouler(get: Get, set: Set, auteur: Combatant, regle: string, { eboulement: { rayonM, flow } }: Integrite): void {
+function ebouler(get: Get, set: Set, auteur: Combatant, regle: string, { eboulement: { radiusM: rayonM, flow } }: Integrite): void {
   const { battle, scene } = get();
   const voisins = battle && auteur.pos ? combatantsWithinRadius(scene, auteur.pos, auteur.altitude, porteeEnCases(rayonM, echelleDe(scene)), presents(get())) : [auteur];
   jouerSurChacun(get, set, voisins, flow, { kind: 'regle', id: regle });

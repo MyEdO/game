@@ -22,7 +22,7 @@ export const CHEMINS_ADRESSES: readonly { type: string; chemin: string }[] = [
   { type: 'spells', chemin: 'ritual.conditions' },
   { type: 'spells', chemin: 'ritual.sacrifices' },
   { type: 'spells', chemin: 'ritual.consequences' },
-  { type: 'activities', chemin: 'outcomes[].note' },
+  { type: 'activities', chemin: 'issues[].note' },
   { type: 'details', chemin: 'texts.age.bySpecies.<espèce>' },
   { type: 'details', chemin: 'texts.taille.bySpecies.<espèce>' },
   { type: 'details', chemin: 'texts.taille.all' },

@@ -35,7 +35,7 @@ const PORTEURS = [
   },
   {
     porteur: 'worldMap.routes[].perils[].effects › openPort.lieu', chemin: 'worldMap.routes.0.perils.0.effects.0.lieu',
-    avec: (lieu: unknown) => projet((c) => Object.assign(c.worldMap.routes[0], { perils: [{ label: 'Dérive', chancePct: 10, effects: [ouvrirLePort(lieu)] }] })),
+    avec: (lieu: unknown) => projet((c) => Object.assign(c.worldMap.routes[0], { perils: [{ label: 'Dérive', chance: 10, effects: [ouvrirLePort(lieu)] }] })),
   },
 ];
 

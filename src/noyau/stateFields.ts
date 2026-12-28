@@ -31,9 +31,7 @@ export type PendingKey = { [K in keyof EtatDeJeu]-?: K extends `pending${string}
  *  `satisfies` borne chaque clé à `keyof EtatDeJeu` ET lie `init` au type du champ : bidirectionnel
  *  (clé fantôme ou `init` mal typé = compile rouge). */
 const STATE_FIELDS = {
-  pendingTest: { init: null, resetOn: ['scene'] },
   expositionsDesLies: { init: [], resetOn: ['combatStart'] },
-  pendingAttack: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingSiegeAim: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingZoneADeplacer: { init: null, resetOn: ['scene', 'combatStart'] },
   actorAim: { init: null, resetOn: ['combatStart'] },
@@ -43,15 +41,9 @@ const STATE_FIELDS = {
   // télégraphe `actorAim` ci-dessus — un refus prononcé dans un combat n'ouvre pas le suivant, et
   // n'entre pas dans le checkpoint d'entrée de scène (`quitterLaScene` → `autoSave`).
   refus: { init: null, resetOn: ['scene', 'combatStart'] },
-  pendingDefense: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingMountTarget: { init: null, resetOn: ['combatStart'] },
-  pendingDisengage: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingInteract: { init: null, resetOn: ['scene', 'combatStart'] },
-  pendingCast: { init: null, resetOn: ['combatStart'] },
-  pendingExtendedTest: { init: null, resetOn: [] },
   /** LOT DE DÉS d'un étal (#1426) : ouvert AVANT l'écran de marché/port, refermé à sa validation. */
-  pendingEtalLot: { init: null, resetOn: ['scene'] },
-  pendingForceDoor: { init: null, resetOn: [] },
   // Désignation NON annulable (EDO 02 l.91) : elle survit au changement de scène jusqu'au choix.
   pendingDesignationHeros: { init: null, resetOn: [] },
   pendingCascade: { init: null, resetOn: ['scene', 'combatStart'] },
@@ -62,9 +54,6 @@ const STATE_FIELDS = {
   // `openCombatEndCascade`. Réinitialisés à chaque nouveau combat/scène (per-combat, jamais reportés).
   deferredUpkeepQueue: { init: [], resetOn: ['scene', 'combatStart'] },
   sequence: { init: null, resetOn: ['scene', 'combatStart'] },
-  pendingCastOpposition: { init: null, resetOn: ['combatStart'] }, // MÊME portée que l'incantation qu'elle oppose (pendingCast) : la fenêtre ne survit pas à son Sort
-  pendingHeal: { init: null, resetOn: ['combatStart'] },
-  pendingSurgery: { init: null, resetOn: [] }, // hors-combat, vit DANS l'infirmerie (medic, resetOn []) — purgé avec elle
   medic: { init: null, resetOn: [] },
   pendingRest: { init: null, resetOn: [] },
   pendingCouncil: { init: null, resetOn: [] },
@@ -73,9 +62,6 @@ const STATE_FIELDS = {
   pendingLogQueue: { init: [], resetOn: ['scene', 'combatStart'] },
   scheduledEffects: { init: [], resetOn: [] },
   detenus: { init: [], resetOn: [] },
-  pendingShipManeuver: { init: null, resetOn: ['scene', 'combatStart'] },
-  pendingShipBattery: { init: null, resetOn: ['scene', 'combatStart'] },
-  pendingShanty: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingRoundStart: { init: null, resetOn: [] },
   preemptAiming: { init: null, resetOn: ['scene', 'combatStart'] },
   pendingFateSave: { init: null, resetOn: [] },
@@ -113,9 +99,6 @@ const STATE_FIELDS = {
   // Commandes d'interlude (LDB 22-23) : purgées explicitement à l'ouverture du prochain interlude
   // (`ouvrirLInterlude`), jamais par `resetFields` (elles doivent SURVIVRE au combat/aux scènes entre-temps).
   pendingOrders: { init: [], resetOn: [] },
-  // Jet d'Activité d'interlude/bataille de masse : clos par `jetAnnuler('activite')`/`jetValider('activite')`, jamais
-  // par un changement de scène/combat (l'interlude n'ouvre pas de combat pendant qu'une Activité est en cours).
-  pendingActivity: { init: null, resetOn: [] },
   // Cadre de campagne (#717) : l'ouverture est posée par `chargerLeProjet` APRÈS `lancerLaScene` et le récap
   // est armé en plein jeu — tous deux doivent SURVIVRE aux transitions de scène et à l'ouverture d'un
   // combat (`resetOn: []`, patron `campaignDoc`) ; ils meurent avec la partie (`lancerLaScene` → init).

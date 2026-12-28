@@ -21,7 +21,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Get, Set } from './flowTypes';
 import { acteursEnJeu, ecrireActeur, inBattleId, porteurParId } from './monde/combatants';
 import type { IdParticipantDeCampagne } from './participantsDeCampagne';
-import { WORLD_STEP_OWNER, type CascadeStep } from './pendings';
+import { WORLD_STEP_OWNER, type CascadeStep } from './pendings/cascade';
 import { recapDe } from './recapLine';
 import { recitDeLaRangee } from './recitDeRangee';
 import { choiceStep } from './rollSeam';

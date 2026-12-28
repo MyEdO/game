@@ -9,7 +9,7 @@ import { enScene } from '../../../src/hote/enScene';
 import type { Jeu } from '../../../src/hote/elements';
 import { entreeDe, flowFromEffects, idDeLieuSchema, intentionDuClicDExploration, paquetDuJeu, porteursEnVue } from '../../../src/noyau';
 import { echoppesDuLieu, servicesDuLieu } from '../../../src/noyau/lieuFlow';
-import { cheminVers } from '../../../src/noyau/tourDeCampagne';
+import { cheminVers } from '../../../src/noyau/tourDeCampagne/conduite';
 import type { Effect } from '../../../src/data/schemas/defs-scenes/effets';
 import { bourseOf } from '../../../src/engine/bourse';
 import { toBrass } from '../../../src/engine/money';
@@ -262,7 +262,7 @@ describe('la première heure à Skeggi', () => {
 
   it('chaque offre d’un établissement se prend auprès de quelqu’un, ou de ce qui la montre', () => {
     avec(PRETS[0].id, (j, s) => {
-      const dites = new Set(PAQUET.scenes.flatMap((sc) => sc.dialogues.flatMap((d) => d.nodes.flatMap((n) => n.choices.flatMap((c) => (c.offre ? [`${c.offre.etablissement.id}/${c.offre.offre}`] : []))))));
+      const dites = new Set(PAQUET.scenes.flatMap((sc) => sc.dialogues.flatMap((d) => d.nodes.flatMap((n) => n.choix.flatMap((c) => (c.offre ? [`${c.offre.etablissement.id}/${c.offre.offre}`] : []))))));
       const offertes = PAQUET.worldMap!.places.flatMap((lieu) => {
         aller(j, lieu);
         return servicesDuLieu(s()).flatMap((x) => {
@@ -280,7 +280,7 @@ describe('la première heure à Skeggi', () => {
     const finis = new Set<string>();
     JSON.parse(JSON.stringify(PAQUET.scenes), (_, x) => {
       if (x?.type === 'setObjective') buts.push(x);
-      if (x?.type === 'clearObjective' || x?.quand) finis.add(x.id);
+      if (x?.type === 'clearObjective' || x?.when) finis.add(x.id);
       return x;
     });
     expect(buts.length).toBeGreaterThan(1);
@@ -290,7 +290,7 @@ describe('la première heure à Skeggi', () => {
       const scenes = new Set<string>([lieu.scene.id, ...(lieu.services ?? []).flatMap((x) => (x.scene ? [x.scene.id] : []))]);
       return PAQUET.scenes.filter((x) => scenes.has(x.id)).flatMap((x) => x.entities.map((e) => e.id as string));
     };
-    expect(buts.filter(({ vers }) => vers?.lieu && vers.qui && !gens(vers.lieu.id).includes(vers.qui)).map(({ id, vers }) => `${id} : ${vers!.qui} à ${vers!.lieu!.id}`)).toEqual([]);
+    expect(buts.filter(({ vers }) => vers?.lieu && vers.who && !gens(vers.lieu.id).includes(vers.who)).map(({ id, vers }) => `${id} : ${vers!.who} à ${vers!.lieu!.id}`)).toEqual([]);
   });
 
   it('chaque Classe de Carrière trouve à Skeggi quelqu’un qui reconnaît son métier', () => {
@@ -365,7 +365,7 @@ describe('la première heure à Skeggi', () => {
       const { parler, repondre, clore } = conteur(j, s, 'envie_riche');
       const { career, careerLevel } = s().party[0];
       const classe = entreeDe('careers', career, s().catalogue)!.class.id;
-      const aux = (cle: string) => PAQUET.scenes.flatMap((sc) => sc.dialogues.flatMap((d) => (d.nodes.some((n) => n.choices.some((c) => c.id === cle && JSON.stringify(c).includes(classe))) ? [[sc.id, d.id] as const] : [])))[0];
+      const aux = (cle: string) => PAQUET.scenes.flatMap((sc) => sc.dialogues.flatMap((d) => (d.nodes.some((n) => n.choix.some((c) => c.id === cle && JSON.stringify(c).includes(classe))) ? [[sc.id, d.id] as const] : [])))[0];
       const but = () => s().objectives.find((o) => o.id === `le-metier-${classe}`)?.titre;
       const [chef, ici] = [aux('r-metier'), aux('r-metier-ici')];
       parler(...chef, 'r-metier', 'r1');
@@ -389,7 +389,7 @@ describe('la première heure à Skeggi', () => {
       if (x?.type === 'setFlag') poses.add(x.flag);
       return x;
     });
-    const attendus = PAQUET.narratif!.ambitions.flatMap((a) => a.etapes.flatMap((e) => (e.quand?.kind === 'flag' ? e.quand.expr.split(',').map((f) => [e.id, f]) : [])));
+    const attendus = PAQUET.narratif!.ambitions.flatMap((a) => a.etapes.flatMap((e) => (e.when?.kind === 'flag' ? e.when.expr.split(',').map((f) => [e.id, f]) : [])));
     expect(attendus.length).toBeGreaterThan(1);
     expect(attendus.filter(([, f]) => !poses.has(f))).toEqual([]);
   });

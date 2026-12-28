@@ -126,7 +126,7 @@ export function eclairer(scene: Scene, rendu: WebGLRenderer, atmosphere: Atmosph
       if (v.brume) {
         resserrement = Math.min(resserrement, v.brume.povTightenK ?? 1);
         const transparence = v.brume.layers.reduce((p, couche) => p * (1 - couche.alpha), 1);
-        brume.color.lerp(ton.set(v.brume.color).multiplyScalar(0.13 + 0.87 * jour), 1 - transparence);
+        brume.color.lerp(ton.set(v.brume.couleur).multiplyScalar(0.13 + 0.87 * jour), 1 - transparence);
       }
     }
     ciel.voile.value = 1 - transmission * resserrement;

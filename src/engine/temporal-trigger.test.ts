@@ -5,7 +5,7 @@ import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testk
 
 const source = { book: 'livre-du-banc', page: 1 } as const;
 const calendrier = catalogueDeTest({
-  'calendarMonths.json': [{ id: 'mois-de-test', type: 'calendarMonths', label: 'Mois de test', days: 30, source }],
+  'calendarMonths.json': [{ id: 'mois-de-test', type: 'calendarMonths', label: 'Mois de test', jours: 30, source }],
   'calendarWeekdays.json': [{ id: 'jour-de-test', type: 'calendarWeekdays', label: 'Jour de test', source }],
 });
 

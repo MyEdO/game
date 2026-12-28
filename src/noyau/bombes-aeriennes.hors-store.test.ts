@@ -14,7 +14,9 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.t
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade, type PoseDe } from './cascade.testkit';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
-import { commitPlacedZone, enterRoundStartPause, runEnemyAI } from './combat/enchainement';
+import { commitPlacedZone } from './combat/lancement';
+import { enterRoundStartPause } from './combat/passageDuTour';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { distanceDeLAttaque } from './combat/environnement';
 import { placedZoneValidAt, placingZoneOf } from './combat/incantation';
 import { previewAttack, type AttackPreview } from './combat/apercu';
@@ -24,6 +26,8 @@ import { avecRencontres } from './monde/encounterAuthoring';
 import type { Pt } from './monde/path';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { applyShipManeuver } from './shipManeuver';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 
 const COQUE = 'enemy-e-0', PILOTE = 'enemy-e-1';
 const AERIENNES = 'ratelier-de-bombes-aeriennes', VENGERESSES = 'ratelier-de-bombes-vengeresses';
@@ -66,7 +70,7 @@ function lancer({ vehicule = 'gyrocoptere', altitude = 60, side = 'allie', poste
   banc.abandonner();
 }
 const aLui = (id: string): void => donnerUnTourNeuf(banc, id, { movedPreAction: false });
-const seul = (engin: string, ammo: object, chef = PILOTE): object[] => [{ engin: { id: engin }, crewIds: [chef], ammo }];
+const seul = (engin: string, ammo: object, chef = PILOTE): object[] => [{ engin: { id: engin }, crewIds: [chef], munitions: ammo }];
 const VENGE = { vehicule: 'gyrobombardier', postes: seul(VENGERESSES, { 'bombe-vengeresse': 8 }) };
 const ratelierEventuel = () => lu(COQUE).postes?.find((p) => p.item.trappingId === AERIENNES || p.item.trappingId === VENGERESSES);
 const ratelier = () => ratelierEventuel()!;
@@ -94,12 +98,12 @@ function larguer(pt: Pt, jet: number, des: number[] = [], chef = PILOTE): void {
   expect(g().refus?.raison).toBeUndefined();
   const pose = disperser(...des);
   dispersions.length = passes.length = 0;
-  g().jetLancer('attaque');
-  g().jetImposerLeResultat('attaque', jet);
-  g().jetValider('attaque');
+  lancerLAttaque(g());
+  g().jetImposerLeResultat('cascade', jet, idDeLAttaque(g()));
+  g().jetValider('cascade');
   draineCascade(banc.getState, 60, (e, r) => { if (e.kind === 'dispersionDe' && !dispersions.includes(e.id)) { dispersions.push(e.id); const chute = e.meta?.dispersion?.chute; passes.push(chute && 'passe' in chute ? chute.passe : undefined); } return pose(e, r); });
 }
-const refusSur = (pt: Pt) => { commitPlacedZone(banc.getState, banc.setState, pt); return [g().refus?.raison.motif, g().pendingAttack]; };
+const refusSur = (pt: Pt) => { commitPlacedZone(banc.getState, banc.setState, pt); return [g().refus?.raison.motif, attaqueEnCours(g())]; };
 const valide = (pt: Pt): boolean => placedZoneValidAt(banc.getState, placingZoneOf(g(), g().catalogue)!, pt);
 const avancer = (cases: number): void => applyShipManeuver(banc.getState, banc.setState, COQUE, { success: false, movement: 99, dr: 0 } as never, 0, cases * 2);
 
@@ -283,7 +287,7 @@ describe('l’IA largue (DPG 27 l.115 ; DPG 29 l.56)', () => {
     lancer({ side: 'ennemi', cibles: [{ x: 43, y: 10 }, { x: 41, y: 17 }, { x: 41, y: 18 }, { x: 41, y: 19 }] });
     aLui(PILOTE);
     const visees: Pt[] = [];
-    const cesser = banc.subscribe((s) => { if (s.pendingAttack?.center) visees.push(s.pendingAttack.center); });
+    const cesser = banc.subscribe((s) => { const centre = attaqueEnCours(s)?.center; if (centre) visees.push(centre); });
     tour();
     cesser();
     expect([capEnCombat(g(), COQUE), lu(COQUE).pos, visees[0]]).toMatchObject(['S', { x: 40, y: 18 }, { x: 40, y: 18 }]);
@@ -334,9 +338,9 @@ describe('les commandements d’un dieu à bord (LDB 40 l.25-31)', () => {
     armer();
     for (const cle of ['renoncer', 'persister'] as const) {
       commitPlacedZone(banc.getState, banc.setState, SOUS);
-      expect([porte()?.meta?.consentements, g().pendingAttack]).toEqual([[`gods/sigmar/nain@${CIBLES[0]}`], null]);
+      expect([porte()?.meta?.consentements, attaqueEnCours(g())]).toEqual([[`gods/sigmar/nain@${CIBLES[0]}`], null]);
       repondre(cle);
-      expect([!!g().pendingSiegeAim, !!g().pendingAttack]).toEqual([cle === 'renoncer', cle === 'persister']);
+      expect([!!g().pendingSiegeAim, !!attaqueEnCours(g())]).toEqual([cle === 'renoncer', cle === 'persister']);
     }
   });
 

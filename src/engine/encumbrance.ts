@@ -1,15 +1,15 @@
 /** LDB 61 l.31-48 ; CRB 085 l.32-51 */
 import type { Combatant, ItemInstance } from './types';
-import { encombrementPorte, itemsEncumbrance, maxEncumbrance } from './items';
+import { encombrementPorte, itemsEncumbrance, maxEncumbrance } from './items/charge';
 import { conditionGating, regleDeLaPose } from './conditions';
 import { piedsIndisponibles } from './jambes';
 import { passifsRecus } from './suspension';
 import { echelleDeMouvement, passiveMods, passiveMoveMod, prosthesisMoveRestore } from './trauma';
-import { offTerrainMoveCap } from './ops';
+import { offTerrainMoveCap } from './ops/passifs';
 import { flyMeters } from './traits/dispatch';
 import { malusAuPlancher } from './characteristics';
 import type { EntreeDe } from '../data/schemas/datasets';
-import type * as encumbranceTiersDef from '../data/schemas/defs/encumbranceTiers';
+import type * as encumbranceTiersDef from '../data/schemas/defs/objets/encumbranceTiers';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';

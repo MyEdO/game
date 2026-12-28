@@ -19,11 +19,11 @@ import {
   type OupsKind,
   type TableDIncident,
 } from '../data/schemas/catalogue/oups';
-import type { QualityCapabilities } from '../data/schemas/defs/qualities';
+import type { QualityCapabilities } from '../data/schemas/defs/objets/qualities';
 import { resolveQualities, hasQuality, isUnbreakable, qualiteACapacite } from './qualities/dispatch';
 import { solideSaveThreshold, sauvegardeImperdable } from './weaponDamage';
 import { lireSalveMisfire, TABLE_SALVE_MISFIRE } from './artilleryMisfire';
-import type { DemandeDe } from './ops';
+import type { DemandeDe } from './faitsDOp';
 import type { SourceDeSauvegarde } from './traits/dispatch';
 import { t } from '../i18n';
 import { objetSourceDeLArme } from './weaponLoad';

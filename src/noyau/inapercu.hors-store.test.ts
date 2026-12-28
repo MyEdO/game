@@ -7,14 +7,18 @@ import { setCadence } from '../engine/cadence';
 import { hasCondition } from '../engine/conditions';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { apercoit } from '../engine/perception';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
-import { applyCast, lancerLAttaque, doAttack, runPreemptShots } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
+import { lancerLAttaque } from './combat/lancement';
+import { doAttack } from './combat/porterLeCoup';
+import { runPreemptShots } from './combat/tirsPreventifs';
 import { attackEnv, defenseEnv } from './combat/environnement';
 import { buildAiInput } from './combat/vueIA';
 import { caseDeLaMontureEmportee, castOutOfSightTargetIds, computeMoveReach } from './combat/deplacement';
@@ -32,6 +36,7 @@ import { nomEnVue } from './visionDuGroupe';
 import { computeStateVisible } from './visionState';
 import { t } from '../i18n';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 const INVISIBLE: GameOp = { op: 'inapercu', forme: 'invisible' };
 const LEURRE: GameOp = { op: 'inapercu', forme: 'leurre' };
@@ -149,7 +154,7 @@ describe('le coup de l’invisible, et son repérage', () => {
     doAttack(banc.getState, banc.setState, PASSE, lu(e1), lu('h1'));
     expect(lu('h1').activeEffects?.filter((e) => e.source?.id === 'adversaire-invisible')).toHaveLength(1);
     expect(JSON.stringify(s().battle!.log.slice(lignes))).toContain('surpris');
-    expect(s().pendingDefense, 'une cible Surprise ne s’oppose pas').toBeNull();
+    expect(defenseEnCours(s()), 'une cible Surprise ne s’oppose pas').toBeNull();
   });
 
   /** `victime` se souvient du coup de `invisible`, puis son tour s'ouvre `rounds` Rounds plus tard, tous ses dés à `de`. */
@@ -157,7 +162,7 @@ describe('le coup de l’invisible, et son repérage', () => {
     if (invisible === 'h1') frapper();
     else doAttack(banc.getState, banc.setState, PASSE, lu(invisible), lu(victime));
     poserSur(victime, { op: 'removeCondition', id: { id: 'surpris' }, value: 1 });
-    banc.setState({ pendingAttack: null, pendingDefense: null, pendingCascade: null, battle: { ...s().battle!, round: s().battle!.round + rounds } });
+    banc.setState({ pendingCascade: null, battle: { ...s().battle!, round: s().battle!.round + rounds } });
     deDeCombat(de);
     ouvrirLeTourSuivant(banc, invisible, victime);
   };
@@ -210,7 +215,7 @@ describe('le coup de l’invisible, et son repérage', () => {
     expect(apercoit(lu(e1), lu('h1'), s().catalogue)).toBe(true);
   });
   /** `h2` porte une aura qui prête `ops` à ses alliés, `h1` compris. */
-  const aura = (...passive: GameOp[]): void => poserSur('h2', { op: 'aura', rangeMeters: 40, affects: 'allies', passive } as GameOp);
+  const aura = (...passive: GameOp[]): void => poserSur('h2', { op: 'aura', rangeM: 40, affects: 'allies', passive } as GameOp);
   it('l’invisibilité tenue d’une aura se repère par le même Test, de son seul observateur, et se perd avec la rencontre', () => {
     aura({ ...INVISIBLE, reperage: { characteristic: 'intelligence', difficulty: 'tresFacile' } } as GameOp);
     expect([e1, e2].map((e) => apercoit(lu(e), lu('h1'), s().catalogue))).toEqual([false, false]);
@@ -263,7 +268,7 @@ describe('la fumée percée', () => {
     banc.setState({ battle: { ...s().battle!, zones: [zone] as never } });
     const percee = () => [contre(), voileDuLieu(s(), lu('h1')).fumee.length];
     expect(percee()).toEqual([false, 7]);
-    poserSur('h2', { op: 'aura', rangeMeters: 40, affects: 'allies', passive: [{ op: 'percer', quoi: ['fumee'] }] } as GameOp);
+    poserSur('h2', { op: 'aura', rangeM: 40, affects: 'allies', passive: [{ op: 'percer', quoi: ['fumee'] }] } as GameOp);
     expect(percee()).toEqual([true, 0]);
     poserSur('h2', INVISIBLE);
     expect(contre()).toBe(true);
@@ -305,7 +310,7 @@ describe('se cacher', () => {
     banc.setState({ battle: { ...s().battle!, order: [e1, ...s().battle!.order.filter((id) => id !== e1)], turn: 0 } });
     for (const id of invisibles) poserSur(id, INVISIBLE);
     runPreemptShots(banc.getState, banc.setState);
-    expect(s().pendingDefense?.defenderId ?? s().battle!.log.find((l) => l.actorId === e1 && l.targetId)?.targetId).toBe(vise);
+    expect(defenseEnCours(s())?.defenderId ?? s().battle!.log.find((l) => l.actorId === e1 && l.targetId)?.targetId).toBe(vise);
     // Premier de l'ordre, il ouvre aussitôt le Round : son Action, due au tir, y est déjà prise.
     expect([s().battle!.order[s().battle!.turn], s().battle!.acted]).toEqual([e1, !!vise]);
   });

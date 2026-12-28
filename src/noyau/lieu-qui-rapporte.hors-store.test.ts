@@ -34,6 +34,7 @@ import type { MapPlace } from './worldMap';
 import { A, B, C, D, E, ENTREES, JEU, LIEUX, carte, faitsDuTour, jouerLesOps, ordonnerAuSiege, poserSous, sceneDu } from './tourDeCampagne.testkit';
 import { resoudreAuSiege } from '../tourAuSiege.testkit';
 import { corruptionDue, draineJusquALaCorruption, corruptionsDues, poserLeDeDeCorruption } from './corruptionDue.testkit';
+import { testOuvert } from './testDeScene.testkit';
 
 let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
 beforeAll(() => {
@@ -46,7 +47,7 @@ const SOUS = 240;
 const or: Effect = { type: 'ops', on: 'heros', ops: [{ op: 'money', montant: { brass: SOUS } }] };
 const MALEPIERRE = 'malepierre-brute';
 const eclat: Effect = { type: 'ops', on: 'heros', ops: [{ op: 'giveTrapping', objet: { id: MALEPIERRE } }] } as never;
-const exposition: Effect = { type: 'corruptionExposure', level: 'majeure', nature: 'physique' };
+const exposition: Effect = { type: 'corruptionExposure', niveau: 'majeure', nature: 'physique' };
 const PAIE = flowFromEffects([or]);
 const EPREUVE = testFlow({ characteristic: 'force', difficulty: 'intermediaire', label: 'Relever la caisse' }, PAIE, PAIE);
 
@@ -154,7 +155,7 @@ describe('un lieu tenu rapporte à la bande qui le tient (MyEdO/game#7431)', () 
       const ligue = poserSous(o, 'Ligue', ['l1'], E, LIGUE, undefined);
       const avant = [fortune(o, groupe), fortune(o, ligue)];
       clore(o, groupe, ligue);
-      expect(o.partie.etat().pendingTest?.actorId).toBe('meneur');
+      expect(testOuvert(o.partie.etat())?.actorId).toBe('meneur');
       expect([tour(o), rapports(o).length, gains(o, ligue, avant[1])], 'le lieu suivant attend, et rien n’est dit avant le jet').toEqual([1, 0, [0]]);
       draineCascade(() => o.partie.etat());
       expect([tour(o), gains(o, groupe, avant[0]), gains(o, ligue, avant[1])]).toEqual([2, [2 * SOUS], [SOUS]]);
@@ -166,7 +167,7 @@ describe('un lieu tenu rapporte à la bande qui le tient (MyEdO/game#7431)', () 
   });
 
   it('l’exposition d’un réserviste du groupe ouvre sa fenêtre, et son jet lui donne ses Points', () => {
-    const o = lancer({ [B]: { faction: GUILDE, rapporte: flowFromEffects([{ type: 'corruptionExposure', level: 'majeure', nature: 'physique' }]) } }, [heros('meneur', 40, [])]);
+    const o = lancer({ [B]: { faction: GUILDE, rapporte: flowFromEffects([{ type: 'corruptionExposure', niveau: 'majeure', nature: 'physique' }]) } }, [heros('meneur', 40, [])]);
     try {
       const groupe = groupeALaGuilde(o);
       jeuBranche()!.set((s) => ({ compagnies: s.compagnies.map((c) => (c.id === groupe ? { ...c, reserve: [...c.reserve, { heros: heros('renfort', 40, []), lieu: null }] } : c)) }));
@@ -174,7 +175,7 @@ describe('un lieu tenu rapporte à la bande qui le tient (MyEdO/game#7431)', () 
       clore(o, groupe);
       draineJusquALaCorruption(o.partie.etat); // LDB 09 l.554 : le camp du renfort
       const etat = () => o.partie.etat();
-      expect(corruptionDue(etat())).toMatchObject({ heroId: 'renfort', level: 'majeure' });
+      expect(corruptionDue(etat())).toMatchObject({ heroId: 'renfort', niveau: 'majeure' });
       expect(expositionEnJeu(etat())?.origine, 'le lieu qui expose se nomme').toBe(etat().worldMap!.places.find((p) => p.id === B)!.label);
       expect(jetsEnVue(etat()).find((j) => j.flux === 'cascadeEnBande')?.lignes, 'la cible du jet s’annonce').toMatchObject([{ genre: 'test', cible: expect.any(Number) }]);
       etat().jetLancer('cascadeEnBande', corruptionDue(etat())!.heroId);
@@ -229,7 +230,7 @@ describe('un lieu tenu rapporte à la bande qui le tient (MyEdO/game#7431)', () 
       const vus: number[] = [];
       while (o.partie.etat().pendingCascade) {
         o = rouverteChangee(o, (data) => data, JEU);
-        expect([tour(o), o.partie.etat().pendingTest?.actorId], 'le jet attend encore').toEqual([1, 'meneur']);
+        expect([tour(o), testOuvert(o.partie.etat())?.actorId], 'le jet attend encore').toEqual([1, 'meneur']);
         vus.push(rapports(o).length);
         avanceEtapeCascade(() => o.partie.etat());
       }

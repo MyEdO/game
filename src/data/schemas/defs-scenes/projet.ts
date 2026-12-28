@@ -4,7 +4,7 @@
  *
  * C'est la porte UNIQUE du seam `parseProject`. Le document ADOPTE la fabrique `document()`
  * (`../grammaire/document.ts`, #1552) en famille `config` — même code que les defs de configuration
- * sur objet unique (patron `defs/crew-morale.ts`) : l'enveloppe pose `type`, `id`, `label`, `desc`,
+ * sur objet unique (patron `defs/mer/crew-morale.ts`) : l'enveloppe pose `type`, `id`, `label`, `desc`,
  * `icon` et la provenance (`source` ∨ `maison`), la fabrique scelle, et les sémantiques restantes du
  * seam passent par `options.affinerEntree` — FK intra-document des références narratives
  * (`refsNarrativesPendantes` : `entity.presetId`, Effects). `activeAxes` résout au registre par `refs('axe')`. Les invariants du bloc narratif restent portés par
@@ -26,7 +26,7 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { nommerChamps, metaDesChamps } from '../grammaire/meta';
 import { refs } from '../grammaire/ref';
-import { OBJETS_DU_PROJET } from '../grammaire/valeurs';
+import { OBJETS_DU_PROJET } from '../grammaire/valeurs/objets';
 import { listeCle, ouvrirPortees } from '../grammaire/collection-cle';
 import { SCENES_DU_PROJET } from './communs';
 import { LIEUX_DU_PROJET } from '../grammaire/route';

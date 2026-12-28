@@ -6,7 +6,9 @@ import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { idDe } from './ref';
 import { listeSansCle } from './liste-sans-cle';
-import { difficultySchema, enumNomme, objetDonneSchema } from './valeurs';
+import { difficultySchema } from './valeurs/difficulte';
+import { enumNomme } from './valeurs/enums';
+import { objetDonneSchema } from './valeurs/objets';
 
 /** CANON de l'arête de mur — arête cardinale N/E, diagonales `\` (NO→SE) et `/` (NE→SO). Source
  *  UNIQUE de l'union : `noyau/monde/scene.ts` (`WallSide`) et `engine/types.ts` (`WallEdgeSide`) en
@@ -128,7 +130,7 @@ export const wallSegSchema = nommerChamps(z.strictObject({
  * seule lecture de « quels segments tiennent cette arête ? », et ses consommateurs prennent le
  * PREMIER (`aretesA(...)[0]`, composé par `noyau/monde/volume/toits.ts`) : un second segment sur la
  * même clé `x,y,side,z` serait une donnée MUETTE, jamais rendue ni lue. `setEdgeWall`
- * (`noyau/sceneEdit.ts`) dédoublonne à la pose, mais l'authoring littéral, `asciiMap` et les
+ * (`noyau/sceneEdit/murs.ts`) dédoublonne à la pose, mais l'authoring littéral, `asciiMap` et les
  * documents relus par la porte (`parseProject`, `parseSceneDeProjet`, `noyau/worldMap.ts`) ne passent
  * pas par lui : le verrou est ICI. La clé est la MÊME graphie que l'index d'arêtes.
  */

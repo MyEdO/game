@@ -1,5 +1,5 @@
 /**
- * Migration #7491 — le moteur d'une propulsion nomme la Compétence de son mécanicien (`moteur.competence`, MDG 12 l.315), la
+ * Migration #7491 — le moteur d'une propulsion nomme la Compétence de son mécanicien (`moteur.skill`, MDG 12 l.315), la
  * sienne : un moteur sans elle prend la Compétence de sa propulsion, qu'il lisait jusqu'ici.
  *
  * ENTRÉES :
@@ -21,8 +21,8 @@ if (import.meta.main) {
     console.error(`ARRÊT — ${PROPULSIONS} : forme non canonique, AUCUNE écriture`);
     process.exit(1);
   }
-  const muets = doc.filter((p) => p.moteur && !p.moteur.competence);
-  for (const p of muets) p.moteur.competence = { ...p.competence };
+  const muets = doc.filter((p) => p.moteur && !p.moteur.skill);
+  for (const p of muets) p.moteur.skill = { ...p.skill };
   if (muets.length) writeFileSync(chemin, serializeDataset(doc), 'utf8');
   console.log(`${PROPULSIONS} — ${muets.length} moteur(s) nommé(s)`);
 }

@@ -48,7 +48,7 @@ const LIVRE: Livre = {
     id: SOUS_TABLE, type: 'mutationTables', label: SOUS_TABLE, die: { n: 1, sides: 6 }, source: SOURCE, entries: [{ id: MUTATION_DE_LA_SOUS_TABLE, min: 1, max: 6 }],
   }],
   'creatures.json': [{
-    id: PROFIL, type: 'creatures', label: 'Profil à variantes', source: SOURCE, title: null, folder: null, char: {}, traits: [], skills: [],
+    id: PROFIL, type: 'creatures', label: 'Profil à variantes', source: SOURCE, titre: null, folder: null, char: {}, traits: [], skills: [],
     talents: [], trappings: [], spells: [], appearance: { species: ESPECE_DE_LA_RECRUE }, sansRecolte: 'Créature de banc.',
     optionals: [{ id: HORS_CREATION }, { id: PORTE }, { id: ORDINAIRE }, { id: TAILLE, arg: TAILLE_DU_TALENT }, { id: TAILLE, arg: 'minuscule' }, { id: MUTATION }],
   }],

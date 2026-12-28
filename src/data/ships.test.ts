@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { findNavalTrait, findVehicleById, vehicles, voiesDeDeplacement } from './index';
-import { schema as schemaDesVehicules } from './schemas/defs/vehicles';
+import { schema as schemaDesVehicules } from './schemas/defs/voyage/vehicles';
 import { vehicleCombatant } from '../engine/vehicle';
 import { installCost, rigDuNavire, tableDeLaCoque } from '../engine/shipBuild';
 import { effectiveMaxWounds } from '../engine/characteristics';
@@ -9,7 +9,8 @@ import { collectionDuCatalogue, entreeDe } from './schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { joursDeMer, mDeCroisiere, refusDAppareiller } from '../noyau/seaVoyageFlow';
+import { joursDeMer } from '../noyau/voyageEnMer/traversee';
+import { mDeCroisiere, refusDAppareiller } from '../noyau/voyageEnMer/croisiere';
 
 /** MDG 12 l.88-105 */
 const EXEMPLES_DE_BATEAUX = [
@@ -46,9 +47,9 @@ describe('Navires MDG (ch.12) — profils en donnée', () => {
     ['barge-fluviale', 20, 15, 8, 100],
     ['grande-barge', 30, 25, 6, 180],
     ['bateau-de-patrouille', 25, 20, 9, 420],
-  ] as const)('gabarits sourcés de %s', (id, lengthM, longueurFluviale, m, enc) => {
+  ] as const)('gabarits sourcés de %s', (id, longueurM, longueurFluviale, m, enc) => {
     const bateau = findVehicleById(id)!;
-    expect([bateau.ship!.lengthM, bateau.enc, bateau.voies]).toEqual([lengthM, enc, expect.arrayContaining([{ voie: { id: 'fluvial' }, m, lengthM: longueurFluviale }])]);
+    expect([bateau.ship!.longueurM, bateau.enc, bateau.voies]).toEqual([longueurM, enc, expect.arrayContaining([{ voie: { id: 'fluvial' }, m, longueurM: longueurFluviale }])]);
   });
 
   it.each([null, 0])('le schéma refuse à une voie un Mouvement de %s', (m) => {
@@ -82,7 +83,7 @@ describe('Navires MDG (ch.12) — profils en donnée', () => {
     expect(bt.purchase!.price!.gold).toBe(10000);
     expect(bt.hull!.char).toEqual({ endurance: 50, B: 400 });
     expect(rigDuNavire(bt, catalogueDuProcessus())).toBe('voile');
-    expect(bt).toMatchObject({ manoeuvre: 0, ship: { crew: 220, lengthM: 130, capacity: 4000 } });
+    expect(bt).toMatchObject({ manoeuvre: 0, ship: { crew: 220, longueurM: 130, capacity: 4000 } });
     expect(bt.propulsions).toEqual([{ propulsion: { id: 'voile' }, m: 9, crew: 200, spec: expect.any(String) }]);
   });
 
@@ -219,9 +220,9 @@ describe('Navires des Hauts elfes (HEPG 11 l.37-44 ; HEPG 13 l.11-15)', () => {
     ['albatros', 75, 10, 30, 1, 50, 65, 200, 700, 6],
     ['aigle-royal', 20, 8, 10, 1, 40, 65, 150, 450, 7],
     ['torda', 4, 6, 2, 1, 20, 40, 65, 50, 10],
-  ] as const)('%s : profil imprimé, appareille et tient sa vitesse', (id, crew, m, voiliers, manoeuvre, lengthM, endurance, B, capacity, jours) => {
+  ] as const)('%s : profil imprimé, appareille et tient sa vitesse', (id, crew, m, voiliers, manoeuvre, longueurM, endurance, B, capacity, jours) => {
     const navire = findVehicleById(id)!;
-    expect(navire.ship).toMatchObject({ crew, lengthM, capacity });
+    expect(navire.ship).toMatchObject({ crew, longueurM, capacity });
     expect(navire.manoeuvre).toBe(manoeuvre);
     expect(navire.hull!.char).toEqual({ endurance, B });
     expect(navire.propulsions).toEqual([expect.objectContaining({ m, crew: voiliers })]);

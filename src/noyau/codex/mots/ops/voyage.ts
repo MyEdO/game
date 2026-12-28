@@ -1,0 +1,81 @@
+/** Les phrases des ops : le navire et le trajet. */
+import { t } from '../../../../i18n';
+import { formuleSignee, humanizeFormula, humanizePerSL, montantEnSous, plural } from '../nombres';
+import { refLabel, testSkillLabel } from '../../../../data/schemas/catalogue/libelles';
+import { avecSigne } from '../../../../lib/avecSigne';
+import { findSeaHazard, findWhirlpool } from '../../../../engine/seaPerils';
+import { dureeEnJours } from '../../../../engine/clock';
+import { humanizeFlow } from '../flux';
+import { libelleDeDifficulte } from '../../../../engine/types';
+import { coeurDeLaPartie, entreeDe } from '../../../../data/schemas/catalogue/catalogue';
+import { traitLisible } from '../../../../engine/traits/dispatch';
+import { libelleDeValeur } from '../../../../data/schemas/grammaire/meta';
+import { acteDeRisqueSchema } from '../../../../data/schemas/grammaire/valeurs/plages';
+import type { MotsDesOps } from '../../humanize';
+
+export const MOTS_DU_VOYAGE = {
+  shipCritical: (o, cat) => t('codex.op.critiqueDeNavire', {
+    n: humanizeFormula(o.count, cat), s: plural(o.count, '', 's'),
+    loc: o.localisation === 'aleatoire' ? t('codex.op.critiqueDeNavire.aleatoire') : refLabel('localisationsDeCoque', o.localisation, undefined, cat),
+  }) + (o.rangee ? t('codex.op.critiqueDeNavire.rangee', { rangee: refLabel('rangeesDeCritiqueDeCoque', { id: o.rangee.par }, undefined, cat) }) : '') + (o.equipageEpargne ? t('codex.op.critiqueDeNavire.equipageEpargne') : ''),
+  navireMod: (o, cat) => t('codex.op.modificateurDeNavire', {
+    axes: [
+      ...(o.m !== undefined ? [t('eff.modificateurDuNavireM', { m: avecSigne(o.m) })] : []),
+      ...(o.manDR !== undefined ? [t('eff.modificateurDuNavireManoeuvre', { dr: avecSigne(o.manDR) })] : []),
+      ...(o.evite ? [t('eff.modificateurDuNavireEvite', { perils: o.evite.map((id) => findSeaHazard(id, cat)?.label ?? id).join(', ') })] : []),
+    ].join(', '),
+    duree: o.jusqua === 'carenage' ? t('eff.jusquAuCarenage') : o.jusqua === 'evenementDeBord' ? t('eff.jusquAuProchainEvenement') : t('codex.op.pendantJours', { n: humanizeFormula(o.jusqua.jours, cat), s: plural(o.jusqua.jours, '', 's') }),
+  }),
+  cargaison: (o, cat) => o.perteAuDechargement !== undefined
+    ? t('codex.op.cargaison.perte', { enc: humanizeFormula(o.perteAuDechargement, cat) })
+    : o.perduePct !== undefined
+      ? t('codex.op.cargaison.perdueEnPourcentage', { pct: o.perduePct })
+      : o.perdueEnc !== undefined
+        ? t('codex.op.cargaison.perdueEnEncombrement', { enc: humanizeFormula(o.perdueEnc, cat) })
+        : t('codex.op.cargaison', { enc: humanizeFormula(o.enc, cat) }),
+  equipage: (o, cat) => o.perdusPct !== undefined
+    ? t('codex.op.equipage.perdusEnPourcentage', { pct: o.perdusPct })
+    : `${t('codex.op.equipage', { delta: humanizeFormula(o.delta, cat) })}${o.role ? t('codex.op.equipage.role', { role: refLabel('crewRoles', o.role, undefined, cat) }) : ''}${o.sansSolde ? t('codex.op.equipage.sansSolde', { terme: o.sansSolde === 'jusquAuPort' ? t('codex.op.equipage.jusquAuPort') : t('codex.op.pendantJours', { n: Math.ceil(dureeEnJours(o.sansSolde, cat)), s: plural(Math.ceil(dureeEnJours(o.sansSolde, cat)), '', 's') }) }) : ''}`,
+  provisions: (o, cat) => o.gateesPct !== undefined
+    ? t('codex.op.provisions.gatees', { pct: o.gateesPct })
+    : o.rations !== undefined
+      ? t('codex.op.provisions.rations', { n: humanizeFormula(o.rations, cat), s: plural(o.rations, '', 's'), vivre: refLabel('trappings', o.vivre, undefined, cat) })
+      : o.eauTonneaux !== undefined
+        ? o.eauTonneaux === 'pleins' ? t('codex.op.provisions.eauPleine') : t('codex.op.provisions.eau', { n: humanizeFormula(o.eauTonneaux, cat) })
+        : t('codex.op.provisions.jours', { n: humanizeFormula(o.jours, cat), s: plural(o.jours, '', 's'), vivre: refLabel('trappings', o.vivre, undefined, cat) }),
+  perilDeMer: (o, cat) => o.collision !== undefined
+    ? t('codex.op.perilDeMer.collision', { peril: findSeaHazard(o.collision.id, cat)?.label ?? o.collision.id })
+    : o.apaise ? t('codex.op.perilDeMer.apaise')
+    : t('codex.op.perilDeMer.tourbillon', { tourbillon: findWhirlpool(o.tourbillon.id, cat)?.label ?? o.tourbillon.id }),
+  navireHostile: (o, cat) => `${t('codex.op.navireHostile', { navire: refLabel('vehicles', o.navire, undefined, cat), nombre: o.crew.count, equipage: refLabel('creatures', { id: o.crew.id }, undefined, cat) })}`
+    + `${o.chef ? t('codex.op.navireHostile.chef', { chef: refLabel('creatures', { id: o.chef.id }, undefined, cat) }) : ''}`
+    + `${o.grandsCanons ? t('codex.op.navireHostile.canons', { n: o.grandsCanons, s: plural(o.grandsCanons, '', 's') }) : ''}`
+    + `${o.exigence === 'fouille' ? t('codex.op.navireHostile.fouille') : ''}`
+    + `${o.tributLivre ? t('codex.op.navireHostile.tribut', { tribut: humanizeFlow(o.tributLivre, [], cat) }) : ''}`,
+  infestation: (o, cat) => t('codex.op.infestation', {
+    test: testSkillLabel(o.test, cat) ?? o.test.crewTestType,
+    difficulte: libelleDeDifficulte(o.test.difficulty, coeurDeLaPartie(cat)), dr: o.drCible,
+    nuit: humanizeFlow(o.chaqueNuit, [], cat),
+  }) + `${o.surDRNegatif ? t('codex.op.infestation.attaques', { assaut: humanizeFlow(o.surDRNegatif, [], cat) }) : ''}`,
+  combatEnMer: (o, cat) => t('codex.op.combatEnMer', { nombre: o.adversaire.count, adversaire: refLabel('creatures', { id: o.adversaire.id }, undefined, cat) })
+    + `${o.adversaire.optionals ? t('codex.op.combatEnMer.facultatifs', { traits: o.adversaire.optionals.map((p) => traitLisible(p, undefined, cat)).join(', ') }) : ''}`
+    + `${o.repousseAPct !== undefined ? t('codex.op.combatEnMer.repousse', { pct: o.repousseAPct, s: plural(o.adversaire.count, '', 's') }) : ''}`
+    + `${o.victoire ? t('codex.op.combatEnMer.victoire', { victoire: humanizeFlow(o.victoire, [], cat) }) : ''}`,
+  commission: (o, cat) => t('codex.op.commission', { valeur: montantEnSous(o.montant.brass, cat) }),
+  constructeurDEscale: (o, cat) => t('codex.op.constructeurDEscale', { competence: o.value, duree: humanizeFormula(o.duration, cat), s: plural(o.duration, '', 's') }),
+  rationsDEscale: (o, cat) => t('codex.op.rationsDEscale', { valeur: montantEnSous(o.montant.brass, cat) }),
+  meteoDuProchainJet: (o, cat) => t('codex.op.meteoDuProchainJet', { mod: formuleSignee(o.mod, cat) }),
+  etapes: (o) => t('codex.op.etapes', { n: avecSigne(o.n), s: plural(o.n, '', 's') }),
+  vivresGates: () => t('codex.op.vivresGates'),
+  activiteDeVoyageSupplementaire: () => t('codex.op.activiteDeVoyageSupplementaire'),
+  poursuiteDeRoute: (o, cat) => t('codex.op.poursuiteDeRoute', { nombre: o.poursuivants.count, adversaire: refLabel('creatures', { id: o.poursuivants.id }, undefined, cat), skill: refLabel('skills', o.skill, undefined, cat), distance: o.parDR ? `${o.distance} (${humanizePerSL(o.parDR)})` : o.distance, rattrape: humanizeFlow(o.rattrape, [], cat) }),
+  perilDuLieu: (o) => t(o.plus === undefined ? 'codex.op.perilDuLieu' : 'codex.op.perilDuLieu.plus', { plus: o.plus ?? 0, acte: libelleDeValeur(acteDeRisqueSchema, o.acte) }),
+  perilDuBateau: (o, cat) => t('codex.op.perilDuBateau', { peril: entreeDe('riverPerils', o.peril.id, cat)?.label ?? o.peril.id }),
+  embuscadeDeRoute: (o) => t(o.surpris ? 'codex.op.embuscadeDeRoute' : 'codex.op.embuscadeDeRoute.averti'),
+  jourDeRetard: () => t('codex.op.jourDeRetard'),
+  montureEnFuite: (o, cat) => o.auTrait ? t('codex.op.montureEnFuite.auTrait', { trait: refLabel('traits', o.auTrait, undefined, cat) }) : t('codex.op.montureEnFuite'),
+  montureRetrouvee: () => t('codex.op.montureRetrouvee'),
+  monturePerdue: () => t('codex.op.monturePerdue'),
+  testDExposition: () => t('codex.op.testDExposition'),
+  noyade: (o, cat) => t('codex.op.noyade', { etat: refLabel('etats', o.etat, undefined, cat) }),
+} satisfies Partial<MotsDesOps>;

@@ -9,7 +9,7 @@ const RETENUE = 'retenue';
 type Rangee = NonNullable<EntreeDuDataset<'regles'>['rangees']>[number];
 
 const rangee = (valeur: number): Rangee => ({
-  id: RETENUE, label: 'Retenue', famille: 'circonstance', valeur,
+  id: RETENUE, label: 'Retenue', famille: 'circonstance', value: valeur,
 });
 
 const catalogueDuGantelet = (rangees: Rangee[]) => catalogueDeTest({

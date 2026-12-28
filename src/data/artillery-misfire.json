@@ -16,7 +16,7 @@
       "max": 4,
       "id": "bras-principal",
       "label": "Bras principal",
-      "location": "brasPrincipal",
+      "localisation": "brasPrincipal",
       "perSalveIndex": false,
       "destroyed": true,
       "note": "Tous les membres de l'équipe subissent les Dégâts à la Localisation de leur bras principal en utilisant le dé des unités comme DR pour toucher. La pièce d'artillerie est détruite."
@@ -26,7 +26,7 @@
       "max": 7,
       "id": "localisation-aleatoire",
       "label": "Localisation aléatoire",
-      "location": "random",
+      "localisation": "random",
       "perSalveIndex": false,
       "destroyed": true,
       "note": "Tous les membres de l'équipe subissent les Dégâts à une Localisation tirée au hasard en utilisant le dé des unités comme DR pour toucher. La pièce d'artillerie est détruite."
@@ -36,7 +36,7 @@
       "max": 9,
       "id": "rafale-par-indice",
       "label": "Rafale par Indice de Salve",
-      "location": "random",
+      "localisation": "random",
       "perSalveIndex": true,
       "destroyed": true,
       "note": "Pour chaque Indice de Salve restant, tous les membres de l'équipe subissent les Dégâts à une Localisation tirée au hasard en utilisant le dé des unités comme DR pour toucher. La pièce d'artillerie est détruite."
@@ -46,7 +46,7 @@
       "max": 10,
       "id": "tir-perdu",
       "label": "Tir perdu",
-      "location": "random",
+      "localisation": "random",
       "perSalveIndex": true,
       "destroyed": false,
       "strayFire": {

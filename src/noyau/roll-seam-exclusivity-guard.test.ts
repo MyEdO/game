@@ -376,8 +376,8 @@ function prodFiles(...dirs: string[]): Pick<CorpusFile, 'rel' | 'text'>[] {
 const rollers = detenteur(() => engineRollerExports(prodFiles('src/engine')));
 /** Table `{ module: [rouleurs] }` de (D), lue par `scanEngineDelegatedRoll` — détenue, comme `rollers()`. */
 const delegues = detenteur(() => tableDesExports(prodFiles('src/engine'), rollers().keys()));
-/** Table d'une fixture de (D) : le module de `rollCrewRole`. */
-const CREW_MORALE = { 'src/engine/crewMorale.ts': ['rollCrewRole'] };
+/** Table d'une fixture de (D) : le module de `opposedTest`. */
+const MODULE_DES_TESTS = { 'src/engine/tests.ts': ['opposedTest'] };
 
 type Stock = Map<string, { n: number; kind: string; why?: string; porteurs?: Record<string, string[]> }>;
 
@@ -539,13 +539,13 @@ describe('REGISTRE des chemins de jet (#1066) — (D) roulage délégué à un e
   };
 
   it('la table des exports compte un export RÉEXPORTÉ sous le nom qu’il exporte', () => {
-    const fichier = { rel: 'src/engine/x.ts', text: "export { rollCrewRole as melee } from './crewMorale';\nexport const autre = () => 0;\n" };
-    expect(tableDesExports([fichier], ['rollCrewRole', 'autre'])).toEqual({ 'src/engine/x.ts': ['melee', 'autre'] });
+    const fichier = { rel: 'src/engine/x.ts', text: "export { opposedTest as melee } from './tests';\nexport const autre = () => 0;\n" };
+    expect(tableDesExports([fichier], ['opposedTest', 'autre'])).toEqual({ 'src/engine/x.ts': ['melee', 'autre'] });
   });
 
   it('la liste des rouleurs est DÉRIVÉE, transitivement', () => {
     const r = rollers();
-    expect(r.get('rollCrewRole')?.file).toBe('src/engine/crewMorale.ts');
+    expect(r.get('opposedTest')?.file).toBe('src/engine/tests.ts');
     const relais = engineRollerExports([
       { rel: 'src/engine/a.ts', text: 'export function direct(rng) { return rollTest(1, 2, rng); }\n' },
       { rel: 'src/engine/b.ts', text: "import { direct } from './a';\nexport function relais(rng) { return direct(rng); }\n" },
@@ -568,11 +568,11 @@ describe('REGISTRE des chemins de jet (#1066) — (D) roulage délégué à un e
   });
 
   it('(S) position de spec : le MÊME appel dans un callback `resolve` de spec n’est pas un site', () => {
-    const imp = "import { rollCrewRole } from '../engine/crewMorale';\n";
-    const spec = `${imp}export const F = makeRollFlow({ resolve: (p) => rollCrewRole(p.a, p.b, battleRng()) });`;
-    expect(scanEngineDelegatedRoll('src/state/x.ts', spec, CREW_MORALE)).toEqual([]);
-    const libre = `${imp}function go(p) { return rollCrewRole(p.a, p.b, battleRng()); }`;
-    expect(scanEngineDelegatedRoll('src/state/x.ts', libre, CREW_MORALE).length).toBe(1);
+    const imp = "import { opposedTest } from '../engine/tests';\n";
+    const spec = `${imp}export const F = makeRollFlow({ resolve: (p) => opposedTest(p.a, p.b, battleRng()) });`;
+    expect(scanEngineDelegatedRoll('src/state/x.ts', spec, MODULE_DES_TESTS)).toEqual([]);
+    const libre = `${imp}function go(p) { return opposedTest(p.a, p.b, battleRng()); }`;
+    expect(scanEngineDelegatedRoll('src/state/x.ts', libre, MODULE_DES_TESTS).length).toBe(1);
   });
 });
 
@@ -585,18 +585,18 @@ describe('REGISTRE des chemins de jet (#1066) — (D) roulage délégué à un e
 describe('REGISTRE des chemins de jet (#1066) — les angles morts DÉCLARÉS sont mesurés', () => {
   it('un import RENOMMÉ compte sous son nom exporté (liaison résolue)', () => {
     const renomme = [
-      "import { rollCrewRole as duel } from '../engine/crewMorale';",
+      "import { opposedTest as duel } from '../engine/tests';",
       'function go(p) { return duel(p.a, p.b, battleRng()); }',
     ].join('\n');
-    expect(scanEngineDelegatedRoll('src/state/x.ts', renomme, CREW_MORALE)).toEqual([{ line: 2, name: 'rollCrewRole' }]);
+    expect(scanEngineDelegatedRoll('src/state/x.ts', renomme, MODULE_DES_TESTS)).toEqual([{ line: 2, name: 'opposedTest' }]);
   });
 
-  it('un appel par NAMESPACE (`mb.rollCrewRole(…)`) compte', () => {
+  it('un appel par NAMESPACE (`mb.opposedTest(…)`) compte', () => {
     const ns = [
-      "import * as mb from '../engine/crewMorale';",
-      'function go(p) { return mb.rollCrewRole(p.a, p.b, battleRng()); }',
+      "import * as mb from '../engine/tests';",
+      'function go(p) { return mb.opposedTest(p.a, p.b, battleRng()); }',
     ].join('\n');
-    expect(scanEngineDelegatedRoll('src/state/x.ts', ns, CREW_MORALE)).toEqual([{ line: 2, name: 'rollCrewRole' }]);
+    expect(scanEngineDelegatedRoll('src/state/x.ts', ns, MODULE_DES_TESTS)).toEqual([{ line: 2, name: 'opposedTest' }]);
   });
 
   it('SURVEILLANCE : aucun rouleur d’engine n’a d’HOMONYME dans un autre module (l’index est à plat)', () => {
@@ -612,9 +612,9 @@ describe('REGISTRE des chemins de jet (#1066) — les angles morts DÉCLARÉS so
 
   it('angle mort : un dé qui n’est ni `rollTest` ni `d100` (ex. `rollDice`) n’est vu par AUCUN des trois scanners', () => {
     const differe = 'function tirer(spec: DiceSpec): number {\n  return rollDice(spec, battleRng());\n}';
-    expect(scanRollSeamExclusivity('src/noyau/combatEffects.ts', differe)).toEqual([]);
-    expect(scanPendingJetFabrication('src/noyau/combatEffects.ts', differe)).toEqual([]);
-    expect(scanEngineDelegatedRoll('src/noyau/combatEffects.ts', differe, delegues())).toEqual([]);
+    expect(scanRollSeamExclusivity('src/noyau/effets/etapes.ts', differe)).toEqual([]);
+    expect(scanPendingJetFabrication('src/noyau/effets/etapes.ts', differe)).toEqual([]);
+    expect(scanEngineDelegatedRoll('src/noyau/effets/etapes.ts', differe, delegues())).toEqual([]);
   });
 });
 
@@ -635,12 +635,6 @@ describe('REGISTRE des chemins de jet (#1066) — familles CANONIQUES énuméré
       ecarts,
       `Énumération des familles canoniques périmée — le registre est la SOURCE de docs/registre-jets.md (SEAM_CALLERS, scripts/guards/lib/rollSeamWhitelist.mjs) :\n${ecarts.join('\n')}`,
     ).toEqual([]);
-  });
-
-  it('la 3ᵉ famille navale `openCrewTestPending` est bien MODULE-LOCALE (le fait qui l’a tenue hors registre)', () => {
-    const src = readFileSync(join(ROOT, 'src/noyau/combatSlice.ts'), 'utf8');
-    expect(/^export\s+function\s+openCrewTestPending\b/m.test(src)).toBe(false);
-    expect(/^function\s+openCrewTestPending\b/m.test(src)).toBe(true);
   });
 });
 
@@ -726,21 +720,20 @@ describe('CLIQUET — l’arithmétique de ligne vit dans le monteur, pas dans l
  *
  * COUVERTURE DÉCLARÉE (ce que le scanner compte, dette ou pas — le stock est un COMPTE, pas un
  * verdict) : il attrape aussi (a) les DÉCLARATIONS de type qui portent `kind` + `target`
- * (`DeferredUpkeepTest`, `PendingExtendedTest`, `RestRoll`…) et (b) les RELAIS d'une ligne déjà
+ * (`DeferredUpkeepTest`, `RestRoll`…) et (b) les RELAIS d'une ligne déjà
  * montée ailleurs (`deferredUpkeepSteps` recopie `t.base`/`t.target` du wrapper d'entretien, par le
  * régime `MonoSpec.montee`). Ces deux familles sont annotées entrée par entrée ci-dessous. Angle
  * mort : une étape dont le littéral est éclaté sur plusieurs variables
  * (`const st = {...}; st.target = …`) échappe au scanner.
  */
 const HORS_PERIMETRE_COMBAT = [
-  'src/state/combat/', 'src/noyau/combat/', 'src/noyau/combatSlice.ts', 'src/noyau/combatEffects.ts',
+  'src/state/combat/', 'src/noyau/combat/', 'src/noyau/effets/',
   'src/noyau/combatManeuvers.ts', 'src/noyau/encounterPsychFlow.ts', 'src/noyau/shipManeuver.ts',
   'src/noyau/targetingModes.ts', 'src/noyau/rollFlowSpecs.ts', 'src/noyau/rollFlowFactory.ts',
 ];
 const ETAPE_A_LA_MAIN_STOCK: Record<string, number> = {
   // TYPES (aucun montage) — `kind` + `target` en position de DÉCLARATION
   'src/data/schemas/defs-scenes/effets.ts': 2, // schémas `inflictPsychology` et `exposureNight`
-  'src/noyau/interludeFlow.ts': 2, // PendingActivity (type) + `target: 0` sentinelle d'ouverture
   // RELAIS d'une ligne DÉJÀ montée par le monteur (rien à recalculer ici) — EXEMPTION AU SITE
   'src/noyau/restFlow.ts': 1, // `deferredUpkeepSteps` : `montee` recopie base/target/mods/clamped de la
   // ligne que `rollStep` a montée AU MOMENT DÛ (`differe`, `upkeep.ts`). Le scanner est TEXTUEL : il ne voit pas
@@ -766,6 +759,7 @@ const LITTERAL_RX = /\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}/gs;
  *  `...(cond ? { mods } : {})` est justement ce qui échappe à `LITTERAL_RX`). */
 const MONTEE_FORGEE_RX = /montee:\s*\{/g;
 
+/** La valeur d'une clé `target` qui nomme une CIBLE (référence, sélecteur, schéma), jamais le score d'un jet. */ const NOMME_UNE_CIBLE = /^(\{|'|ciblePsy)/;
 const sansEnveloppe = (e: ts.Expression): ts.Expression =>
   (ts.isParenthesizedExpression(e) || ts.isAsExpression(e) || ts.isSatisfiesExpression(e) || ts.isNonNullExpression(e) ? sansEnveloppe(e.expression) : e);
 
@@ -784,7 +778,7 @@ function litterauxProfonds(sf: ts.SourceFile, texte: string, lus: readonly [numb
   const cles = (o: ts.ObjectLiteralExpression, noms: Set<string>): boolean => {
     let monte = false;
     for (const p of o.properties) {
-      if (ts.isPropertyAssignment(p) && (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name)) && vive(p.name)) {
+      if (ts.isPropertyAssignment(p) && (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name)) && vive(p.name) && !(p.name.text === 'target' && NOMME_UNE_CIBLE.test(p.initializer.getText(sf)))) {
         noms.add(p.name.text);
         if (p.name.text === 'montee' && duMonteur(p.initializer)) monte = true;
       } else if (ts.isSpreadAssignment(p)) {
@@ -823,7 +817,7 @@ function etapesALaMain(src: string, rel = 'src/state/probe.ts', analyse?: Analys
     const lit = m[0];
     lus.push([m.index, m.index + lit.length]);
     if (!/(^|[\s,{])kind:\s/.test(lit)) continue;
-    if (!/(^|[\s,{])target:\s/.test(lit)) continue;
+    if (!/(^|[\s,{])target:\s(?!\{|'|ciblePsy)/.test(lit)) continue;
     if (/\.\.\.roll(Step|Line)\(/.test(lit)) continue;
     n++;
   }
@@ -842,8 +836,8 @@ describe('CLIQUET 2 — une étape-JET ne se monte plus à la main, même sans a
     expect(etapesALaMain(`import * as noms from '../data/schemas/grammaire/meta'; noms.nommerNoeud(schema, { kind: { label: 'Type' }, target: { label: 'Cible' } });`)).toBe(0);
     const physique = `{ target: z.number(), opposed: z.strictObject({ kind: z.literal('resist') }) }`;
     const nomme = `${importeur} const s = { target: z.number(), opposed: nommer(z.strictObject({ kind: z.literal('resist') }), { kind: { label: 'Type' } }) };`;
-    expect(etapesALaMain(physique)).toBe(1);
-    expect(etapesALaMain(nomme)).toBe(etapesALaMain(physique));
+    expect([physique, nomme].map((x) => etapesALaMain(x))).toEqual([1, 1]);
+    expect([`{ id: 'peau-verte' }`, `'heros'`, 'ciblePsyExecutee', 'cible'].map((v) => etapesALaMain(`const c = { kind: 'abattu', target: ${v} };`)), 'une Cible nommée n’est pas un score').toEqual([0, 0, 0, 1]);
   });
 
   it('le scanner VOIT bien la famille qu’il prétend mesurer (les 5 sites de restFlow d’avant migration)', () => {
@@ -1059,7 +1053,7 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
   /**
    * CRITÈRE DU `.int(` — un dé porte SA PLAGE (`RNG.int(min, max)`, `src/engine/dice.ts`), un
    * `.int()` de schéma zod ne porte rien et ne tire rien. Un `rng.int(1, 10)` et un RNG sous un autre nom restent VUS ;
-   * la forme zod de `sourceRefSchema` (`src/data/schemas/grammaire/valeurs.ts`) ne compte pas.
+   * la forme zod de `sourceRefSchema` (`src/data/schemas/grammaire/valeurs/source.ts`) ne compte pas.
    */
   it('CRITÈRE : un `.int()` de schéma zod n’est pas un dé, un `.int(min, max)` de RNG en est un', () => {
     const zod = "import { z } from 'zod';\nexport const s = z.strictObject({ n: z.number().int().min(1), m: z.number().int().positive() });\n";
@@ -1100,9 +1094,9 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
 // ---------------------------------------------------------------------------------------------
 
 /** Les points d'application d'un COUP (#1765) : `applyAttackResult` et ses enveloppes, qui rendent
- *  `SignalDeSuite` — leur suspension porte la suite du coup (`SuiteDeCoup`, `pendings.ts`). */
+ *  `SignalDeSuite` — leur suspension porte la suite du coup (`SuiteDeCoup`, `pendings/coup.ts`). */
 const POINTS_DU_COUP = ['applyAttackResult', 'doAttack', 'applyTalentFreeAttack'];
-/** Les fonctions qui appliquent des Effets/des ops et rendent `SignalDeSuite` (`noyau/combatEffects` ; et
+/** Les fonctions qui appliquent des Effets/des ops et rendent `SignalDeSuite` (`noyau/effets/marche` ; et
  *  les deux points d'application de COMBAT dont la grappe de dés part à la porte — `noyau/combat`
  *  `applyOups`/`applyBladeTrap`, #1508 T3b-4), plus les points d'application d'un coup. */
 const POINTS_DAPPLICATION = ['applyEffects', 'applyEffectsLoot', 'applyLeafOps', 'runFlow', 'applyOups', 'applyBladeTrap', ...POINTS_DU_COUP];
@@ -1364,7 +1358,7 @@ describe('#1508 — tout point d’application consomme son retour, ou le passe 
       perdus,
       'Un appel dont le retour se perd applique sa suite par-dessus un dé en vol (#1508).\n'
         + 'Trois issues : lire le retour (confier la suite, `confierLaSuite`), ou le passer à\n'
-        + '`cloturer(…)` / `jouerFlowEntier(…)` / `nePeutPasDifferer(…)` (cf. noyau/combatEffects.ts) :\n'
+        + '`cloturer(…)` / `jouerFlowEntier(…)` / `nePeutPasDifferer(…)` (cf. noyau/effets/marche.ts) :\n'
         + `${perdus.join('\n')}`,
     ).toEqual([]);
   });
@@ -1434,33 +1428,34 @@ describe('#1508 — angles morts du scan, mesurés (alias local, appel par objet
     // Une seule représentation jusqu'au dispatcher : #2639.
     expect(sondeVoit('function relais() { return applyTalentFreeAttack(g, s, a, op, fa); } relais();'), 'le scan par NOM voit le point, pas le relais').toBe(1);
     expect(relaisDuCoup().sites, 'un relais NEUF d’un point du coup : son appelant doit consommer son retour').toEqual([
-      'src/noyau/combat/enchainement.ts accorderLAttaqueGratuite',
-      'src/noyau/combat/enchainement.ts attaqueDeLaSerie',
-      'src/noyau/combat/enchainement.ts autoCleave',
-      'src/noyau/combat/enchainement.ts commencerLaSerieSubie',
-      'src/noyau/combat/enchainement.ts coupNonParti',
-      'src/noyau/combat/enchainement.ts denouerLeCoupRetenu',
-      'src/noyau/combat/enchainement.ts frapperDeLaSecondeParLaMachine',
-      'src/noyau/combat/enchainement.ts guiderLImpact',
-      'src/noyau/combat/enchainement.ts jouerLApresCoup',
-      'src/noyau/combat/enchainement.ts jouerLaDefenseVisee',
-      'src/noyau/combat/enchainement.ts jouerLaFrappePassive',
-      'src/noyau/combat/enchainement.ts jouerLaSuiteDuCoup',
-      'src/noyau/combat/enchainement.ts jouerLaVolee',
-      'src/noyau/combat/enchainement.ts jouerLeTirRapide',
-      'src/noyau/combat/enchainement.ts jouerLeTourbillon',
-      'src/noyau/combat/enchainement.ts jouerLesTirsDeBordee',
-      'src/noyau/combat/enchainement.ts porterLImpact',
-      'src/noyau/combat/enchainement.ts porterLeCoup',
-      'src/noyau/combat/enchainement.ts poursuivreLaSerie',
-      'src/noyau/combat/enchainement.ts poursuivreSansLeCoup',
-      'src/noyau/combat/enchainement.ts rendreLeCoup',
-      'src/noyau/combat/enchainement.ts resumeCleaveChain',
-      'src/noyau/combat/enchainement.ts runCleaveChain',
-      'src/noyau/combat/enchainement.ts runPreemptShots',
-      'src/noyau/combat/enchainement.ts tirerDeLaVolee',
-      'src/noyau/combatSlice.ts applyBatteryVolley',
-      'src/noyau/combatSlice.ts resoudreLeCoup',
+      'src/noyau/combat/apresLeCoup.ts jouerLApresCoup',
+      'src/noyau/combat/apresLeCoup.ts jouerLaDefenseVisee',
+      'src/noyau/combat/apresLeCoup.ts jouerLaFrappePassive',
+      'src/noyau/combat/apresLeCoup.ts jouerLaVolee',
+      'src/noyau/combat/apresLeCoup.ts tirerDeLaVolee',
+      'src/noyau/combat/bordee.ts lacherLaBordee',
+      'src/noyau/combat/coupAuJet.ts resoudreLeCoup',
+      'src/noyau/combat/impacts.ts guiderLImpact',
+      'src/noyau/combat/impacts.ts porterLImpact',
+      'src/noyau/combat/porterLeCoup.ts attaqueDeLaSerie',
+      'src/noyau/combat/porterLeCoup.ts commencerLaSerieSubie',
+      'src/noyau/combat/porterLeCoup.ts coupNonParti',
+      'src/noyau/combat/porterLeCoup.ts denouerLeCoupRetenu',
+      'src/noyau/combat/porterLeCoup.ts porterLeCoup',
+      'src/noyau/combat/porterLeCoup.ts poursuivreLaSerie',
+      'src/noyau/combat/porterLeCoup.ts poursuivreSansLeCoup',
+      'src/noyau/combat/porterLeCoup.ts rendreLeCoup',
+      'src/noyau/combat/suiteDuCoup.ts accorderLAttaqueGratuite',
+      'src/noyau/combat/suiteDuCoup.ts autoCleave',
+      'src/noyau/combat/suiteDuCoup.ts frapperDeLaSecondeParLaMachine',
+      'src/noyau/combat/suiteDuCoup.ts jouerLaSuiteDuCoup',
+      'src/noyau/combat/suiteDuCoup.ts jouerLeTourbillon',
+      'src/noyau/combat/suiteDuCoup.ts jouerLesTirsDeBordee',
+      'src/noyau/combat/suiteDuCoup.ts resumeCleaveChain',
+      'src/noyau/combat/suiteDuCoup.ts runCleaveChain',
+      'src/noyau/combat/tirsPreventifs.ts jouerLeTirRapide',
+      'src/noyau/combat/tirsPreventifs.ts runPreemptShots',
+      'src/noyau/rompreLeContact.ts porterLeCoupDansLeDos',
     ]);
   });
 

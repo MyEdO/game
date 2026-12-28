@@ -5,21 +5,12 @@
  * lire (`armeDeDessin`), keyés par ids stables.
  */
 import { MAINS, type Combatant, type Weapon, type Main } from '../engine/types';
-import {
-  apparencesCandidates,
-  apparencesObjetsDe,
-  armesRangees,
-  deciderApparencesDesArmes,
-  estUneVraieArme,
-  objetsDeLInventaire,
-  peutEtreTenu,
-  weaponFromItem,
-  weaponHands,
-  type ContexteDeManiement,
-  type TrappingResolver,
-  isShieldItem,
-  estUnProfilAjoute,
-} from '../engine/items';
+import { apparencesCandidates, apparencesObjetsDe, deciderApparencesDesArmes } from '../engine/items/apparence';
+import { armesRangees, estUneVraieArme, objetsDeLInventaire, peutEtreTenu } from '../engine/items/armesDuPorteur';
+import { weaponFromItem, estUnProfilAjoute } from '../engine/items/lots';
+import { weaponHands, type ContexteDeManiement } from '../engine/items/maniement';
+import { type TrappingResolver } from '../data/schemas/trappings.types';
+import { isShieldItem } from '../engine/items/arme';
 import { factionDe } from '../engine/groups';
 import { priestCult } from '../engine/magic';
 import { renderWeaponsFromTraits, traitsDevantLEquipement } from '../engine/creatureEquip';

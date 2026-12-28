@@ -55,7 +55,7 @@ import { paresseux } from '../../lib/paresseux';
 import type { Jeu } from '../etat';
 import type { GesteFermable } from '../actionsDuNoyau';
 import { gesteDAchatDuSort, offresDeTrait, type GesteDAchatDeProgression, type OffreDeTrait } from '../partyFlow';
-import { refusDuChangementDeCarriere, savoirsDuHeros, type EtatDeChangement } from '../verdictsDInterlude';
+import { refusDuChangementDeCarriere, savoirsDuHeros, type EtatDeChangement } from '../verdictsDInterlude/carriere';
 import type { RaisonDuRefus } from '../../engine/journal';
 import type { PlayerText } from '../../i18n/playerText';
 
@@ -163,7 +163,7 @@ export interface CareerTarget extends GesteFermable {
   /** L'id de l'entrée de Niveau visée. */
   id: string;
   career: string;
-  level: number;
+  niveau: number;
   label: string;
   cost: number;
   ok: boolean;
@@ -206,7 +206,7 @@ export interface AdvancementView {
 export type EtatDAvancement = Pick<Jeu, 'flags' | 'party' | 'compagnies' | 'detenus' | 'possessions'> & EtatDeChangement;
 
 /** Le rang auquel un héros entre dans la carrière `careerId`. LDB 07 l.144 ; #7492 */
-const rangDEntree = (careerId: string, cat: Catalogue): number => premierNiveau(careerId, cat)?.level ?? 1;
+const rangDEntree = (careerId: string, cat: Catalogue): number => premierNiveau(careerId, cat)?.niveau ?? 1;
 
 export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): AdvancementView {
   const cat = catalogueDu(s);
@@ -301,7 +301,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
 
   const rangeesDeTalent = (): TalentSlotRow[] => {
     const talents: TalentSlotRow[] = tSlots.flatMap((slot): TalentSlotRow[] => {
-      const duNiveau = slot.level === careerLevel;
+      const duNiveau = slot.niveau === careerLevel;
       let ref: { id: string; spec?: string } | null;
       if (slot.needsChoice) {
         const key = designations[slot.key];
@@ -363,16 +363,16 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
   const cibles = (completed: boolean): CareerTarget[] => {
     const gmJump = regleDeProgression(hero, 'progression-saut-de-niveau', cat);
     const targets: CareerTarget[] = [];
-    const tenue = (l: NiveauDeCarriere) => levels.find((x) => x.level === l.level)?.id === l.id;
-    for (const l of entreesDeNiveau(career, cat).map((n) => niveauDuPorteur(n, hero, cat)).sort((a, b) => a.level - b.level || Number(tenue(b)) - Number(tenue(a)))) {
+    const tenue = (l: NiveauDeCarriere) => levels.find((x) => x.niveau === l.niveau)?.id === l.id;
+    for (const l of entreesDeNiveau(career, cat).map((n) => niveauDuPorteur(n, hero, cat)).sort((a, b) => a.niveau - b.niveau || Number(tenue(b)) - Number(tenue(a)))) {
       if (l.id === cur?.id || niveauFerme(hero, l, cat)) continue;
-      if (!gmJump && l.level > careerLevel + 1) continue; // pas de saut de niveau sans l'accord du MJ
+      if (!gmJump && l.niveau > careerLevel + 1) continue; // pas de saut de niveau sans l'accord du MJ
       const alternatif = l.alternatifA ? l.id : undefined;
-      const v = validateCareerChange(hero, career, l.level, contexteDeChangement(hero, career, l.level, completed, cat, alternatif));
+      const v = validateCareerChange(hero, career, l.niveau, contexteDeChangement(hero, career, l.niveau, completed, cat, alternatif));
       targets.push({
-        id: l.id, career, level: l.level, label: displayLabelForSex(sex, l.label, l.labelF), cost: v.cost, ok: v.ok, reason: v.ok ? undefined : v.reason,
-        geste: { verbe: 'changerDeCarriere', args: alternatif ? [hero.id, career, l.level, alternatif] : [hero.id, career, l.level] },
-        refus: refusDuChangementDeCarriere(s, hero, career, l.level, completed, alternatif),
+        id: l.id, career, niveau: l.niveau, label: displayLabelForSex(sex, l.label, l.labelF), cost: v.cost, ok: v.ok, reason: v.ok ? undefined : v.reason,
+        geste: { verbe: 'changerDeCarriere', args: alternatif ? [hero.id, career, l.niveau, alternatif] : [hero.id, career, l.niveau] },
+        refus: refusDuChangementDeCarriere(s, hero, career, l.niveau, completed, alternatif),
       });
     }
     return targets;
@@ -393,7 +393,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     levelLabel: () => (cur ? displayLabelForSex(sex, cur.label, cur.labelF) : career),
     status: () => (cur ? libelleDuStatut(statutTenu(hero, cat)) : ''),
     completed: () => niveauAcheve(hero, career, careerLevel, cat),
-    talentDuNiveauAcquis: () => tientUnTalentDuNiveau(hero, tSlots.filter((slot) => slot.level === careerLevel), designations, cat),
+    talentDuNiveauAcquis: () => tientUnTalentDuNiveau(hero, tSlots.filter((slot) => slot.niveau === careerLevel), designations, cat),
     competencesDeCompletionValidees: () => competencesDeCompletionValidees(hero, careerLevel, { skillSlots: sSlots, designations }, cat),
     changeCost: () => coutDuChangement(hero, vue.completed),
     chars: rangeesDeCaracteristique,
@@ -413,7 +413,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
  *  rang, son nom, son Statut, et si c'est un `alternatif`. #7492 */
 export function niveauxDeLaCarriere(hero: Combatant, career: string, cat: Catalogue) {
   const sex = sexeDuPorteur(hero, cat);
-  return entreesDeNiveau(career, cat).filter((l) => !l.alternatifA || !niveauFerme(hero, l, cat)).map((n) => niveauDuPorteur(n, hero, cat)).map((l) => ({ id: l.id, level: l.level, alternatif: l.alternatifA !== undefined, label: displayLabelForSex(sex, l.label, l.labelF), statut: libelleDuStatut(l.status) }));
+  return entreesDeNiveau(career, cat).filter((l) => !l.alternatifA || !niveauFerme(hero, l, cat)).map((n) => niveauDuPorteur(n, hero, cat)).map((l) => ({ id: l.id, level: l.niveau, alternatif: l.alternatifA !== undefined, label: displayLabelForSex(sex, l.label, l.labelF), statut: libelleDuStatut(l.statut) }));
 }
 
 /** Le changement du héros vers le niveau `level` de la carrière `career`, à l'entrée `alternatif` s'il est donné : son coût (`validateCareerChange`), son geste

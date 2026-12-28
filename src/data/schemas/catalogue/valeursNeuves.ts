@@ -5,7 +5,8 @@ import { attitudeSchema } from '../grammaire/faction';
 import { ficheDeHerosSchema, type FicheDeHerosEcrite } from '../grammaire/ficheDeHeros';
 import { LIEU_NEUF } from '../grammaire/lieu';
 import { actorRefSchema, partyWhoSchema, startleCauseSchema, type Condition } from '../grammaire/mecanique/conditions';
-import { armeAdverseSchema, hitLocationSchema, marqueurDeGroupeSchema, ouvrageSchema } from '../grammaire/valeurs';
+import { armeAdverseSchema, hitLocationSchema, marqueurDeGroupeSchema } from '../grammaire/valeurs/armure';
+import { ouvrageSchema } from '../grammaire/valeurs/enums';
 import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from './catalogue';
 import {
   actionSemee,
@@ -131,7 +132,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'sorts': {
       if (cond.kind === kind) return cond;
       const id = collectionDuCatalogue('spells', cat)[0]?.id;
-      return id === undefined ? undefined : { kind, sorts: [id], min: 1, who: HEROS };
+      return id === undefined ? undefined : { kind, spells: [id], min: 1, who: HEROS };
     }
     case 'career': return cond.kind === 'career' ? cond : { kind: 'career', id: '', who: HEROS };
     case 'species': return cond.kind === 'species' ? cond : { kind: 'species', id: '', who: HEROS };
@@ -193,7 +194,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'abattu': {
       if (cond.kind === kind) return cond;
       const id = groupeSeme(cat);
-      return id === undefined ? undefined : { kind, cible: { id } };
+      return id === undefined ? undefined : { kind, target: { id } };
     }
     case 'faveurDue': return cond.kind === kind ? cond : { kind, niveaux: ['majeure'] };
     case 'gereUneEntreprise': return cond.kind === kind ? cond : { kind };
@@ -226,7 +227,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'regle': {
       if (cond.kind === kind) return cond;
       const regle = regleSemee(cat);
-      return regle === undefined ? undefined : { kind, regle: { id: regle.id }, valeur: regle.default };
+      return regle === undefined ? undefined : { kind, rule: { id: regle.id }, value: regle.default };
     }
     case 'all': return { kind: 'all', of: cond.kind === 'all' || cond.kind === 'any' ? cond.of : cond.kind === 'always' ? [] : [cond] };
     case 'any': return { kind: 'any', of: cond.kind === 'all' || cond.kind === 'any' ? cond.of : cond.kind === 'always' ? [] : [cond] };

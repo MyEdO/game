@@ -1,9 +1,10 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyAttackResult } from './combat/enchainement';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { critSeverityDecl, CRIT_TABLE_IDS, STRUCTURE_CRIT_TABLE } from './combat/critique';
-import { stepInteraction, rollTableStep, tableSpec, tableStepDef } from './cascade';
+import { rollTableStep, tableSpec, tableStepDef } from './cascade';
+import { stepInteraction } from './interactionDEtape';
 import { draineCascade, draineEtapes } from './cascade.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
 import { makeRNG } from '../engine/dice';
@@ -25,7 +26,7 @@ import type { Weapon, Combatant, HitLocation, ArmourPoints } from '../engine/typ
 const lastCrit = (c: Combatant): string | undefined => (c.critEntriesSuffered ?? [])[(c.critEntriesSuffered ?? []).length - 1];
 const SANS_PA: ArmourPoints = { tete: 0, corps: 0, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 };
 import type { AttackResult } from '../engine/combat';
-import { MAIN_RENDUE } from './combatEffects';
+import { MAIN_RENDUE } from './effets/marche';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';

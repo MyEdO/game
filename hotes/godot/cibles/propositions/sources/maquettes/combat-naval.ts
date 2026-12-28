@@ -4,8 +4,8 @@
  * `combat-naval*`, `meuble-piece-de-bord`). Manœuvre : MDG 13 l.119, en Test d'équipage MDG 14 l.74-76, Mousse
  * MDG 14 l.15, Peu maniable MDG 12 ; Tir de batterie : MDG 14 l.126-130 ; pièce servie et munition : LDB 13 l.106, MDG 12 ;
  * Chanson de marin : MDG 09 l.32-40 ; `ouvrirLaBordee`,
- * `chanterLaChanson`, `servirLePoste`, `quitterLePoste` (`src/noyau/combatSlice.ts`), les fenêtres `manoeuvreDuNavire` et
- * `tirDeBatterie` (`src/noyau/modalArbiter.ts`).
+ * `chanterLaChanson`, `servirLePoste`, `quitterLePoste` (`src/noyau/combat/gestes/equipage.ts`), les étapes `manoeuvreDuNavire`
+ * (`src/noyau/combat/manoeuvreDuNavire.ts`) et `tirDeBatterie` (`src/noyau/combat/bordee.ts`).
  */
 import { actifDuTour, avantLeDe, boutonsDuJet, offre, offreParCandidat, offres, regler, reservesDuJet, TOUR, type EntreeDuJournal } from './dome.ts';
 import { combattants, RESERVES } from './compagnie.ts';
@@ -51,18 +51,18 @@ export default {
       aSonPoste('jet', 'mira', 'Timonier', 'Voile', 41, { modificateurs: ROLE_ESSENTIEL }),
       puce('modificateur/man', 'Man de la cogue', '−1 DR'), puce('modificateur/peuManiable', 'Peu maniable', '−1 DR'),
       ...rangees(['greta', 'Capitaine', 'Commandement', 44], ['aldric', 'Navigateur', 'Orientation', 52], ['bjorn', 'Mousse', 'Voile ou Ramer', 31]),
-    ], [regler('manoeuvreDuNavire', 'virage', 'Virage', [['Bâbord 45°', -1], ['Cap tenu', 0], ['Tribord 45°', 1, { presse: true }]])]),
+    ], [regler('cascade', 'virage', 'Virage', [['Bâbord 45°', -1], ['Cap tenu', 0], ['Tribord 45°', 1, { presse: true }]])]),
     fenetre('combat-naval-bordee', 'Tir de batterie', 'bjorn', [
       ligne('fait', 'bordée de bâbord'), ligne('cible', `Cible : ${COMBATTANTS.cogue.nom}`), ligne('sorte', 'Test d’équipage'),
       aSonPoste('jet', 'bjorn', 'Artilleur', 'Projectiles (Poudre noire)', 47, { modificateurs: ROLE_ESSENTIEL }),
       puce('modificateur/pieces', '2 pièces à bâbord', null), puce('modificateur/unDR', 'Un DR pour toutes', null),
       ...rangees(['greta', 'Capitaine', 'Commandement', 44], ['mira', 'Timonier', 'Voile', 41]),
-    ], [regler('tirDeBatterie', 'munition', 'Munition des pièces qui portent', [['Boulet et poudre', 'boulet', { presse: true }], ['Mitraille et poudre', 'mitraille']])]),
+    ], [regler('cascade', 'munition', 'Munition des pièces qui portent', [['Boulet et poudre', 'boulet', { presse: true }], ['Mitraille et poudre', 'mitraille']])]),
     fenetre('combat-naval-chanson', 'Chanson de marin', 'aldric', [
       ligne('sujet', 'La Sterne · une seule chanson par quart'), ligne('sorte', 'Test simple'),
       aSonPoste('jet', 'aldric', 'Chansonnier', 'Divertissement (Chant)', 43),
       ligne('phrase', 'L’effet dure trois minutes plus un nombre de minutes égal au DR.'),
-    ], [regler('chansonDeMarin', 'chanson', 'Chanson', [
+    ], [regler('cascade', 'chanson', 'Chanson', [
       ['Naviguons tous ensemble, ho hisse, ho hisse…', 'naviguons', { presse: true, detail: '+10 sur les Tests individuels d’un Test d’équipage' }],
       ['Jacques Bret a rencontré notre acier sur les mers !', 'jacquesBret', { detail: '+1 DR sur tout Test de Corps à corps réussi' }],
     ])]),

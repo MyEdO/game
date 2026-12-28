@@ -1,8 +1,9 @@
-/** Le lieu où le groupe se tient, hors interlude (`ecranDuLieu` de `src/hote/ecran.ts`), ou, sa fenêtre fermée, le groupe
+/** Le lieu où le groupe se tient, hors interlude (`ecranDuLieu` de `src/hote/ecran/lieu.ts`), ou, sa fenêtre fermée, le groupe
  *  sur place et ses gestes, sur sa carte plein écran, aux
  *  places de la carte du monde (`PLACES_SUR_LA_SURFACE`) : ce qu'on y fait et d'où l'on part à droite, que son récit ou
  *  le journal remplacent, les ronds qui les ouvrent au-dessus. MyEdO/game#7025 */
-import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
+import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
+import type { ZonesDeLaSuite } from '../../src/hote/ecran/ensemble';
 import type { Bouton, Element, Entite } from '../../src/hote/elements';
 import type { Gabarit } from './gabarits';
 import { offresDe } from './carnet';

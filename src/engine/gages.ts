@@ -6,7 +6,7 @@ import { BOURSE_TRAPPING_ID } from './bourse';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { catalogueDu } from './catalogueDu';
 import { dayIndex, semainesCompletes } from './clock';
-import { valeurDeLEquipement } from './items';
+import { valeurDeLEquipement } from './items/inventaire';
 import { fromBrass, statusBudgetBrass, toBrass, type Money, type Status } from './money';
 import type {
   Combatant,

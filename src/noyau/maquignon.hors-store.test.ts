@@ -23,7 +23,7 @@ const hero = (id: string, name: string): Combatant =>
 
 const maquignonScene = () => {
   const sc = emptyScene('scene-test', 4, 4); sc.id = 'm';
-  sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'maquignon' }, settlement: 'ville' } } as never);
+  sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: 'maquignon' }, settlement: 'ville' } } as never);
   return sc;
 };
 
@@ -119,7 +119,7 @@ describe('un article dont le livre n’imprime pas le prix', () => {
     const cat = banc.getState().catalogue;
     for (const { id } of collectionDuCatalogue('merchants', cat)) {
       const scene = emptyScene('scene-test', 4, 4);
-      scene.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id }, settlement: 'ville' } } as never);
+      scene.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id }, settlement: 'ville' } } as never);
       banc.setState({ party: [hero('h', 'H')], scene, merchant: null, merchantStocks: {} });
       banc.getState().ouvrirLeMarchand('pnj');
       const rayon = banc.getState().merchant!.stock.map((l) => l.id);

@@ -15,7 +15,7 @@ import {
   type Weapon,
 } from '../engine/types';
 import { atteinteDuSens } from '../engine/sequellesDuTest';
-import { type PairedSense } from '../engine/ops';
+import type { PairedSense } from '../engine/ops/contexte';
 import type { ModLine } from '../engine/combat';
 import { combatBaseValue, combatValueModParts, conditionModLines, combatCharKey, combineMods, composeDifficulty } from '../engine/combat';
 import { volatileCharLines } from '../engine/characteristics';
@@ -39,7 +39,6 @@ import {
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
-import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { garanti } from '../lib/garanti';
 import type { RefusNonTentable } from '../engine/journal';
 import {
@@ -68,17 +67,6 @@ import { t as tr } from '../i18n';
 export function designeDuSujet(test: SujetDuJet | undefined): TestDesigne | undefined {
   if (test?.skill) return { skill: structuredClone(test.skill), ...(test.characteristic ? { characteristic: test.characteristic } : {}) }; // #2097
   return test?.characteristic ? { characteristic: test.characteristic } : undefined;
-}
-
-/** Le sujet du jet du jeteur qui prend la voie `teste` d'un Test au sujet `sujet` : `sujet` s'il la désigne, sa
- *  Caractéristique d'emprunt comprise (LDB 20), sinon `teste` ; `sujet` sans voie (Test d'équipage). EDOC 08 l.27 */
-export function sujetDeLaVoie(teste: TestDesigne | undefined, sujet: SujetDuJet): SujetDuJet {
-  if (!teste) return sujet;
-  const courant = designeDuSujet(sujet);
-  const meme = teste.skill
-    ? courant?.skill?.id === teste.skill.id && memeSpecialisation(courant.skill.spec, teste.skill.spec)
-    : courant?.characteristic === teste.characteristic;
-  return meme ? sujet : structuredClone(teste); // #2097
 }
 
 /** La part de la Difficulté `difficulty` dans la colonne de DR du cœur, nommée ; aucune quand elle ne pèse rien.
@@ -336,7 +324,7 @@ export function assertSeparabilite(surLaCible: ModLine[], combine: number, circC
  * GARDE D'EXACTITUDE : l'invariant arithmétique seul est TAUTOLOGIQUE (la base est une soustraction,
  * elle absorbe l'erreur). Une reconstruction ratée non déclarée — modificateur annoncé mais jamais
  * fondu, ou fondu ET redéclaré en double — THROW en DEV et se journalise en PROD (patron
- * `rollSansPilote`) : le mensonge se voit au premier passage au lieu de se lire comme une base juste.
+ * `rollSeam.refusePorte`) : le mensonge se voit au premier passage au lieu de se lire comme une base juste.
  * Une Difficulté inconnue est refusée de même : sans elle la cible serait `NaN`, en silence. Un soutien déclaré porte
  * l'aide de la cible (`cibleSoutenue`) sous le `5e`.
  */

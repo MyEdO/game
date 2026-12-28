@@ -15,7 +15,7 @@ it('gabarit, traits et chantier se lisent sous le catalogue passé', () => {
     ...NAVIGATION_DE_TEST,
     'vehicles.json': [{
       id: 'coque-du-temoin', type: 'vehicles', label: 'Coque du témoin', source, voies: [{ voie: { id: 'maritime' } }],
-      manoeuvre: 0, ship: { crew: 1, lengthM: 6, capacity: 1, traits: [{ id: 'lissage' }] }, propulsions: [{ propulsion: { id: 'avirons' }, m: variante ? 3 : 2, crew: 1 }],
+      manoeuvre: 0, ship: { crew: 1, longueurM: 6, capacity: 1, traits: [{ id: 'lissage' }] }, propulsions: [{ propulsion: { id: 'avirons' }, m: variante ? 3 : 2, crew: 1 }],
     }],
     'naval-traits.json': [{
       id: 'lissage', type: 'naval-traits', label: 'Lissage du témoin', kind: 'amelioration', desc: '', source,
@@ -24,7 +24,7 @@ it('gabarit, traits et chantier se lisent sous le catalogue passé', () => {
     'ship-construction.json': {
       id: 'chantier-du-temoin', type: 'ship-construction', label: 'Chantier du témoin',
       standard: [{ id: 'minuscule', size: 'minuscule', costGold: variante ? 20 : 10, crew: 1,
-        propulsions: [{ propulsion: { id: 'avirons' }, m: 2, crew: 1 }], lengthM: { min: 1, max: null }, e: 10, b: 5, capacity: 1, source }],
+        propulsions: [{ propulsion: { id: 'avirons' }, m: 2, crew: 1 }], longueurM: { min: 1, max: null }, e: 10, b: 5, capacity: 1, source }],
       propulsion: { secondaryMalus: 2, secondaryMinM: 3, source }, manoeuvrability: [],
       speedTraits: [{ id: 'moyen', label: 'Moyen', mMod: 0, capacityPct: 0, manDR: 0, costPct: 0, source }],
       constructionTraits: [],
@@ -163,7 +163,7 @@ describe('Table de correspondance des longueurs et Tailles (MDG 12 l.110-131)', 
     // La colonne « Taille » est une table d'ENTIERS contiguë depuis 1 m : entre deux bandes, il n'y a
     // pas de rangée à rendre. Les deux replis possibles mentent — la DERNIÈRE bande rendrait
     // « Monstrueuse » à une chaloupe, la PREMIÈRE rendrait « Minuscule » à un trois-mâts de 80,5 m.
-    // Le porteur, lui, est borné au schéma (`ship.lengthM: z.number().int().min(1)`).
+    // Le porteur, lui, est borné au schéma (`ship.longueurM: z.number().int().min(1)`).
     for (const hors of [0, -5, 0.5, 10.5, 15.5, 20.5, 35.5, 50.5, 80.5]) {
       expect(() => shipSizeOfLength(hors), `la longueur ${hors} m a reçu une Taille au lieu d’un refus`)
         .toThrowError(/ne tombe dans aucune bande de la colonne/);

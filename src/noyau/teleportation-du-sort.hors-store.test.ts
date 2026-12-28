@@ -6,6 +6,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 type Sort = NonNullable<LivreDeTest['spells.json']>[number];
 
@@ -13,17 +15,17 @@ const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 
 /** Un Sort de fixture qui téléporte de 4 m (2 cases à 2 m) sa cible, ou son lanceur. */
 const sortQuiTeleporte = (id: string, on: 'target' | 'caster', target: Sort['target']): Sort => ({
-  id, type: 'spells', label: id, family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 4,
-  range: on === 'target' ? { kind: 'distance', value: 20, unit: 'm' } : { kind: 'self' },
+  id, type: 'spells', label: id, famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 4,
+  range: on === 'target' ? { kind: 'distance', value: 20, unite: 'm' } : { kind: 'self' },
   target, duration: { kind: 'instant' },
   desc: 'Sort de test.', source: SOURCE,
-  effects: { kind: 'effet', effet: { type: 'ops', on, ops: [{ op: 'teleport', meters: 4 }] } },
+  effects: { kind: 'effet', effet: { type: 'ops', on, ops: [{ op: 'teleport', metres: 4 }] } },
 });
 
 const TELEPORTE_LA_CIBLE = sortQuiTeleporte('teleporte-la-cible-de-test', 'target', { kind: 'count', n: 1 });
 const TELEPORTE_LE_LANCEUR = sortQuiTeleporte('teleporte-le-lanceur-de-test', 'caster', { kind: 'self' });
 /** Zone de rayon 4 m autour du lanceur, qui l'exclut. */
-const TELEPORTE_LA_ZONE = { ...sortQuiTeleporte('teleporte-la-zone-de-test', 'target', { kind: 'area', span: 'radius', meters: 4, excludesCaster: true }), range: { kind: 'self' } } satisfies Sort;
+const TELEPORTE_LA_ZONE = { ...sortQuiTeleporte('teleporte-la-zone-de-test', 'target', { kind: 'area', span: 'radius', metres: 4, excludesCaster: true }), range: { kind: 'self' } } satisfies Sort;
 
 function ouvrirLeCombat() {
   const lanceur = combattantDeTest({
@@ -51,11 +53,11 @@ function lancer(banc: Banc, sortId: string, cibleId?: string): void {
   const { getState: jeu } = banc;
   jeu().incanterLeSort(jeu().battle!.order[0], sortId);
   if (cibleId) cliquerSurLeCombattant(jeu, cibleId, { confirm: true });
-  jeu().jetLancer('incantation');
-  jeu().jetImposerLeResultat('incantation', 13);
-  expect(jeu().pendingCast?.result).toMatchObject({ cast: true });
-  jeu().jetValider('incantation');
-  expect(jeu().pendingCast).toBeNull();
+  jeterLIncantation(jeu());
+  jeu().jetImposerLeResultat('cascade', 13, idDeLIncantation(jeu()));
+  expect(incantationEnCours(jeu())?.result).toMatchObject({ cast: true });
+  jeu().jetValider('cascade');
+  expect(incantationEnCours(jeu())).toBeNull();
 }
 
 describe('Téléportation d’un Sort (op teleport, crochet du walker de combat)', () => {

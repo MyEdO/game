@@ -13,7 +13,7 @@ import type { SaveGame } from '../../../src/noyau/index';
 import type { Pont, Suite } from './pont';
 import { garanti } from '../../../src/lib/garanti';
 import type { TravelRecapDay } from '../../../src/noyau/travelFlow';
-import type { SeaVoyageState } from '../../../src/noyau/seaVoyageFlow';
+import type { SeaVoyageState } from '../../../src/noyau/voyageEnMer/etat';
 import { DEFAULT_VOYAGE_ORDERS } from '../../../src/noyau/voyageCadence';
 import { t } from '../../../src/i18n';
 import { activityById } from '../../../src/engine/activities';
@@ -44,12 +44,13 @@ function enRoute(avecContagion = false) {
   }
   expect(contagions.length > 0, 'les heures de route exposent d’abord les marcheurs').toBe(avecContagion);
   const depart = s.vue.projection.fenetre;
-  expect(depart?.etape?.genre, 'le départ s’arrête au Test d’Orientation du groupe, un Test de scène (EDOC 8 l.27)').toBe('jetDeTestDeScene');
+  expect(depart?.etape?.genre, 'le départ s’arrête au Test d’Orientation du groupe, un Test de scène (EDOC 8 l.27)').toBe('testDeScene');
   expect(depart?.gestes.some((g) => g.verbe === 'jetRegler' && g.reglage === 'participants'), 'le groupe y choisit qui participe').toBe(true);
-  for (let pas = 0; s.vue.disposition !== 'voyage'; pas++) {
+  for (let pas = 0; s.vue.projection.fenetre?.etape?.genre === 'testDeScene'; pas++) {
     expect(pas, 'le Test d’Orientation se joue en deux gestes').toBeLessThan(2);
     s = jouer((geste(s, 'Lancer') ?? geste(s, 'Appliquer'))!.jeu);
   }
+  expect(s.vue.disposition, 'la journée se joue dans la scène du voyage').toBe('voyage');
   return { suite: s, contagions, lignes, jouer, appel, stockage };
 }
 
@@ -86,7 +87,7 @@ describe('la journée de route par le pont', () => {
     expect((c['voyage/titre'] as Ligne).texte, 'le titre de la carte : la route de l’arrivée').toBe('La route de Steinbruck');
     expect(c['voyage/reste'], 'un seul chiffre : les km qui restent avant l’arrivée, et leur unité').toMatchObject({ type: 'puce', valeur: '6', libelle: 'km' });
     expect(suite.vue.projection.voyage, 'la projection porte le trajet en données : ses distances exactes et leur unité').toMatchObject({ unite: 'km', km: 30, fait: 24, depart: 'p-village', arrivee: 'p-bourg' });
-    expect(suite.vue.projection.temps.date, 'la date impériale en données, par ids').toMatchObject({ year: expect.any(Number), intercalaire: null, mois: { id: expect.any(String) }, semaine: { nom: (c['scene/jour'] as Ligne).texte } });
+    expect(suite.vue.projection.temps.date, 'la date impériale en données, par ids').toMatchObject({ annee: expect.any(Number), intercalaire: null, mois: { id: expect.any(String) }, semaine: { nom: (c['scene/jour'] as Ligne).texte } });
     const frise = c['voyage/frise'] as Plan;
     expect(frise.points.map((p) => [p.id, p.nom, p.x, p.ton]), 'la frise : le départ nommé, le groupe à son km, l’arrivée nommée').toEqual([['depart', 'Weiler', 0, 'neutre'], ['ici', '', 0.8, 'reussite'], ['arrivee', 'Steinbruck', 1, 'neutre']]);
     expect(frise.traits.map((x) => x.ton), 'la route faite, puis celle qui reste').toEqual(['alerte', 'neutre']);
@@ -158,7 +159,7 @@ describe('la journée de route par le pont', () => {
     let s = r.suite;
     for (let pas = 0; s.vue.disposition === 'voyage'; pas++) {
       expect(pas, 'la journée se joue en quelques gestes').toBeLessThan(6);
-      s = r.jouer((geste(s, 'Lancer') ?? geste(s, 'Continuer'))!.jeu);
+      s = r.jouer((geste(s, 'Lancer') ?? geste(s, 'Appliquer') ?? geste(s, 'Continuer'))!.jeu);
     }
     expect(s.vue.projection.fenetre?.cle, 'la halte de nuit').toBe('repos');
     const textes = r.lignes.map((l) => l.texte);

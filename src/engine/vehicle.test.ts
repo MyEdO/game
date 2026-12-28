@@ -24,7 +24,7 @@ const cat = catalogueDeTest({
   'vehicles.json': [vehicule('voiture-temoin', 45, 50)],
   'regles.json': [{
     id: 'allure-forcee-attelage', type: 'regles', label: 'Pas de course du témoin', source, descRef: adresseDeTest(source.book),
-    rangees: [{ id: 'par-km', label: 'Km du témoin', valeur: -10, famille: 'jet' }],
+    rangees: [{ id: 'par-km', label: 'Km du témoin', value: -10, famille: 'jet' }],
   }],
 });
 const voiture = entreeDe('vehicles', 'voiture-temoin', cat)!;

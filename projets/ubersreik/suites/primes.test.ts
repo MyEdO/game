@@ -42,7 +42,7 @@ function unRecherche(parLeJoueur: boolean): { o: PartieAuGroupe; cible: string; 
   });
   save.data.detenus = [{ heros, compagnie: bande.id, lieu: { lieu: 'bastion', etablissement: 'caserne-du-guet' } as never, geole: 'poste', gravite: 'grave', depuis: gameTime, terme: gameTime + 1 }];
   save.data.scheduledEffects = [...scheduledEffects ?? [], { executeAt: gameTime + 1, detenu: heros.id, flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: heros.id, ops: [
-    { op: 'rangeeDeTable', table: { id: 'evasion' }, valeur: 1 },
+    { op: 'rangeeDeTable', table: { id: 'evasion' }, value: 1 },
   ] } } }];
   const lue = lireSave(JSON.stringify(save), null);
   if (typeof lue === 'string') throw new Error(`sauvegarde refusée : ${lue}`);
@@ -108,7 +108,7 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
       marcher(o, chasseurs, 'marktplatz');
       expect(contratsOuverts(o.partie.etat(), 'marktplatz' as never, chasseurs).map((c) => c.offre.id), 'l’avis au tableau').toContain(`mandat-marktplatz-${cible}`);
       o.partie.envoyer({ type: 'prendreLOffre', args: [TABLEAU, `mandat-marktplatz-${cible}`, chasseurs] } as never);
-      expect(o.partie.etat().objectives.filter((x) => x.mandat)).toMatchObject([{ mandat: { cible, lieu: 'marktplatz' } }]);
+      expect(o.partie.etat().objectives.filter((x) => x.mandat)).toMatchObject([{ mandat: { target: cible, lieu: 'marktplatz' } }]);
       poserLesDes(LA_SOMMATION_REUSSIT);
       for (let jour = 0; jour < 10 && !issues(o).some((i) => i.cible === cible); jour++) {
         const place = placeDuHeros(o.partie.etat(), cible)!;
@@ -164,7 +164,7 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
       expect(recherche).toMatchObject({ cachee: true });
       const cible = recherche.reserve[0].heros.id;
       o.partie.envoyer({ type: 'prendreLOffre', args: [TABLEAU, `mandat-marktplatz-${cible}`, chasseurs] } as never);
-      expect(o.partie.etat().objectives.filter((x) => x.mandat)).toMatchObject([{ mandat: { cible, lieu: 'marktplatz' } }]);
+      expect(o.partie.etat().objectives.filter((x) => x.mandat)).toMatchObject([{ mandat: { target: cible, lieu: 'marktplatz' } }]);
       jouerLeTour(o);
       marcher(o, chasseurs, recherche.position!.lieu);
       for (let jour = 0; jour < 12 && !issues(o).some((i) => i.issue === 'pris'); jour++) jouerLeTour(o);

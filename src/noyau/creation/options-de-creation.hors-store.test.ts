@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { draineEtapes, poseSansEffet } from '../cascade.testkit';
-import { applyEffects, relireLesConditionsDEtat } from '../combatEffects';
+import { applyEffects, relireLesConditionsDEtat } from '../effets/effets';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { emptyNarratif } from '../monde/campaignNarratif';
 import { emptyScene } from '../monde/scene';
@@ -68,7 +68,7 @@ describe('les dés d’une option passent par la porte des jets', () => {
 });
 
 describe('une option prise en jeu à la place d’un Point de Destin (DPG 19 l.105)', () => {
-  const AMBITION: Ambition = { id: 'ambition', titre: 'Ambition de test.', desc: 'Le récit.', sorte: { id: idDeFixtureSousCatalogue('sorteDAmbition', AMBITION_AU_DESTIN, undefined, cat) }, etapes: [{ id: 'etape', desc: 'Une étape.', quand: { kind: 'flag', expr: 'fini' } }] };
+  const AMBITION: Ambition = { id: 'ambition', titre: 'Ambition de test.', desc: 'Le récit.', sorte: { id: idDeFixtureSousCatalogue('sorteDAmbition', AMBITION_AU_DESTIN, undefined, cat) }, etapes: [{ id: 'etape', desc: 'Une étape.', when: { kind: 'flag', expr: 'fini' } }] };
   /** L'Ambition du groupe accomplie sur `h`, la question à chaque étape répondue `reponse`. */
   function recompense(h: Combatant, reponse: 'oui' | 'non', c: Catalogue = cat) {
     const banc = ouvrirLeBanc({ catalogue: c });

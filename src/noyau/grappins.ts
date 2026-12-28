@@ -74,12 +74,12 @@ export function poserLesGrappins(grappins: EncounterDef['grappins'], scene: Scen
   const amarrages = (grappins ?? []).map((g): Amarrage => {
     const bord = casesDe(flottaison, g.coque.id);
     const distance = (p: Pt) => Math.min(...bord.map((b) => chebyshev(p, b)));
-    const amarrage: Amarrage = { coque: g.coque.id, cible: g.cible.id, cordes: [], reunies: pontsAuContact(scene, g.coque.id, g.cible.id, cat) };
+    const amarrage: Amarrage = { coque: g.coque.id, cible: g.target.id, cordes: [], reunies: pontsAuContact(scene, g.coque.id, g.target.id, cat) };
     for (const { id } of g.lanceurs) {
       const lanceur = combatants.find((c) => c.id === id && c.pos);
       if (!lanceur) continue;
       const z = lanceur.pos!.z ?? 0;
-      const pont = casesDe(cases, g.cible.id).filter((p) => p.z === z)
+      const pont = casesDe(cases, g.target.id).filter((p) => p.z === z)
         .sort((a, b) => distance(a) - distance(b) || a.y - b.y || a.x - b.x);
       const tenues = casesTenues([...combatants, ...cordes], lanceur.altitude, () => true);
       const debout = pont.length ? tientDebout(scene, pont[0], tenues, cat) : () => false;

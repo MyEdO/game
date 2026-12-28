@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /** Le carnet du kit monté sans affaire d'enquête, sur les objectifs et les Ambitions du groupe (`objectif/<id>`,
- *  `ambition/<id>`, `zonesDuCarnet` de `src/hote/ecran.ts`), à la forme des états `objectifs` et `ambition` de la maquette
+ *  `ambition/<id>`, `zonesDuCarnet` de `src/hote/ecran/carnet.ts`), à la forme des états `objectifs` et `ambition` de la maquette
  *  `carnet` (`hotes/godot/cibles/propositions/sources/maquettes/carnet.ts`) ; le choix d'une Ambition, à son emplacement ou
  *  dans celle qu'il change ; l'intrigue d'un objectif, à la forme de `intrigueEnElement`. MyEdO/game#7024 ;
  *  MyEdO/game#7025 ; MyEdO/game#7315 ; MyEdO/game#7489 */

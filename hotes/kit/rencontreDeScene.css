@@ -18,14 +18,12 @@
 .gs-camp > .gs-panneau:not(:has(> footer > .gs-outils)) > footer { padding-bottom: calc(16 * var(--u)); }
 .gs-terrain { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .gs-terrain > .gs-libre { flex: 1; }
-.gs-du-terrain { align-self: center; padding: calc(8 * var(--u)) calc(20 * var(--u)) calc(4 * var(--u)); background: rgba(var(--gs-fond), .85); text-align: center; }
-.gs-du-terrain > p { font: max(16px, calc(20 * var(--u)))/1.25 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
+.gs-du-terrain { align-self: center; padding: calc(8 * var(--u)) calc(20 * var(--u)) calc(4 * var(--u)); background: rgba(var(--gs-fond), .93); text-align: center; }
+.gs-du-terrain > p { font: 500 max(17px, calc(24 * var(--u)))/1.25 Alegreya, serif; }
 .gs-du-terrain > .gs-outils { justify-content: center; }
 .gs-rencontre > footer { grid-column: 1 / -1; display: flex; align-items: stretch; gap: calc(12 * var(--u)); }
 .gs-rencontre > footer > .gs-reglage { flex: 1 1 0; min-width: 0; align-content: center; pointer-events: auto; }
 .gs-rencontre > footer > .gs-appel { flex: none; width: calc(470 * var(--u)); }
-/* le terrain seul */
-.gs-placement { grid-template-rows: auto minmax(0, 1fr) auto; }
 /* toutes les rencontres, leurs deux camps face à face */
 .gs-rencontres { isolation: isolate; grid-template-rows: auto minmax(0, 1fr) auto; }
 .gs-toutes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(600 * var(--u))), 700px)); align-content: start; justify-content: center; gap: calc(16 * var(--u)); overflow: auto; scrollbar-width: thin; pointer-events: auto; }
@@ -37,10 +35,8 @@
 .gs-face-a-face > span:not(:has(svg)) { display: none; }
 .gs-face-a-face > b { display: block; margin-top: calc(10 * var(--u)); font: 500 max(20px, calc(34 * var(--u)))/1.1 "Grenze Gotisch", serif; overflow-wrap: anywhere; }
 .gs-face-a-face > small { display: block; margin-top: calc(3 * var(--u)); }
-:is(.gs-rencontres, .gs-placement) > footer { display: flex; justify-content: center; }
-:is(.gs-rencontres, .gs-placement) > footer > .gs-appel { width: min(100%, calc(470 * var(--u))); }
-.gs-placement > footer { align-items: center; gap: calc(26 * var(--u)); }
-.gs-placement > footer > .gs-outils > .gs-outil { padding: calc(14 * var(--u)) calc(28 * var(--u)); background: rgba(var(--gs-fond), .9); font-size: max(17px, calc(24 * var(--u))); }
+.gs-rencontres > footer { display: flex; justify-content: center; }
+.gs-rencontres > footer > .gs-appel { width: min(100%, calc(470 * var(--u))); }
 /* au téléphone, le terrain en haut, le reste dessous, et ce qui lance toujours en vue */
 @media (max-width: 899px) and (orientation: portrait) {
   .gs-rencontre { grid-template: max-content 42vh / minmax(0, 1fr); grid-auto-rows: max-content; overflow: auto; padding-bottom: 0; }
@@ -49,11 +45,8 @@
   .gs-rencontre > footer { display: contents; }
   .gs-rencontre > footer > .gs-appel { position: sticky; z-index: 2; bottom: 0; width: 100%; }
   .gs-chrome.gs-rencontre > footer > .gs-appel[aria-disabled="true"] { background: rgb(var(--gs-fond)); }
-  .gs-placement > footer { padding-right: 56px; }
-  .gs-placement .gs-appel:not([aria-disabled="true"]) small { display: none; }
-  .gs-ecran:is(.gs-rencontre, .gs-rencontres, .gs-placement) > header > .gs-outils { order: 0; flex-wrap: nowrap; justify-content: space-between; margin-left: 0; }
-  .gs-ecran:is(.gs-rencontre, .gs-rencontres, .gs-placement) > header > .gs-outils > .gs-outil { padding-inline: 0; font-size: 15px; white-space: nowrap; }
-  .gs-placement > header > .gs-outils:nth-child(n) { gap: 24px; justify-content: flex-start; }
+  .gs-ecran:is(.gs-rencontre, .gs-rencontres) > header > .gs-outils { order: 0; flex-wrap: nowrap; justify-content: space-between; margin-left: 0; }
+  .gs-ecran:is(.gs-rencontre, .gs-rencontres) > header > .gs-outils > .gs-outil { padding-inline: 0; font-size: 15px; white-space: nowrap; }
   .gs-terrain > .gs-libre { margin-right: 56px; }
 }
 @media (max-width: 899px) { .gs-chrome .gs-titre { font-size: max(24px, 1em); } }

@@ -9,7 +9,7 @@ import { applyOps } from '../engine/ops';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { emptyScene } from './monde/scene';
 import { seedBattleRng } from './battleRng';
-import { runEnemyAI } from './combat/enchainement';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { stacks, projeterLesEtats } from '../engine/conditions';
 import type { CombatEvent } from './combatLog';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
@@ -32,8 +32,8 @@ function catalogueDeLaRecuperation() {
   return catalogueDeTest({
     ...base,
     'etats.json': [...(base['etats.json'] ?? []),
-      { ...ETAT, id: FLAMMES, label: 'Flammes de la fixture', recover: { skill: { id: 'athletisme' }, enjeu: 'Texte.', form: 'descripteur' } },
-      { ...ETAT, id: ENTRAVE, label: 'Entrave de la fixture', perStack: true, recover: { characteristic: 'force', opposedBy: 'source', enjeu: 'Texte.', form: 'descripteur' } },
+      { ...ETAT, id: FLAMMES, label: 'Flammes de la fixture', recover: { skill: { id: 'athletisme' }, stake: 'Texte.', form: 'descripteur' } },
+      { ...ETAT, id: ENTRAVE, label: 'Entrave de la fixture', perStack: true, recover: { characteristic: 'force', opposedBy: 'source', stake: 'Texte.', form: 'descripteur' } },
     ] as never,
     'actions.json': [...(base['actions.json'] ?? []), remede('roulade-de-la-fixture', FLAMMES), remede('liberation-de-la-fixture', ENTRAVE)] as never,
     'traits.json': [...(base['traits.json'] ?? []), { id: FRENETIQUE, type: 'traits', label: 'Frénétique de la fixture', desc: 'Texte.', source: SOURCE, capabilities: { frenzyCapable: true } }] as never,

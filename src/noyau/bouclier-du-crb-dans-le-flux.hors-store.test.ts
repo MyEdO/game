@@ -7,8 +7,9 @@ import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, JEU_DE_TEST_5E } from './banc.testkit';
 import { combatReduit, heroDuDuel, MELEE, reluDans } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
-import { advanceTurn, applyAttackResult } from './combat/enchainement';
-import { ouvrirLaDefense } from './defenseReactive.testkit';
+import { advanceTurn } from './combat/passageDuTour';
+import { applyAttackResult } from './combat/toucheDuCoup';
+import { ouvrirLaDefense, idDeLaDefense } from './defenseReactive.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { setEngaged } from '../engine/engagement';
@@ -18,6 +19,7 @@ import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import type { AttackResult } from '../engine/combat';
 import type { Combatant, Weapon } from '../engine/types';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 const CAT_FX_5E = catalogueAvec({ 'qualities.json': [QUALITE_SHIELD_FX] } as never, JEU_DE_TEST_5E.composition);
 const EPEE: Weapon = { ...MELEE, uid: 'epee', hand: 'main' };
@@ -45,10 +47,10 @@ function esquivePerdue(avecBouclier: boolean, moment: Moment): { netSL: number; 
   }
   imposerLesD100(21);
   expect(ouvrirLaDefense(banc.getState, banc.setState, vif(E), vif(H), MELEE, { passe: PASSE }), 'la fenêtre de défense s’ouvre').toBe(true);
-  banc.getState().jetRegler('defense', 'reaction', 'esquive');
-  banc.getState().jetLancer('defense');
-  banc.getState().jetImposerLeResultat('defense', 80);
-  const r = banc.getState().pendingDefense!.result!;
+  banc.getState().jetRegler('cascade', 'reaction', 'esquive', idDeLaDefense(banc.getState()));
+  banc.getState().jetLancer('cascade', idDeLaDefense(banc.getState()));
+  banc.getState().jetImposerLeResultat('cascade', 80, idDeLaDefense(banc.getState()));
+  const r = defenseEnCours(banc.getState())!.result!;
   return { netSL: r.netSL, woundsLost: r.woundsLost! };
 }
 

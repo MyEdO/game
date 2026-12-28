@@ -3,12 +3,14 @@
  * lancé, choisi ou relu, et le plafond de DR d'un Test réussi.
  * LDB 10 l.19 ; LDB 40 l.57 ; CRB 024 l.58-63 ; CRB 065 l.44 ; CRB 076 l.91
  */
+import { lancerLeSoin, soinTenu } from './soin.testkit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combatValue, resolveMelee } from '../engine/combat';
-import { applyOps, type GameOp } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deFixe, desDe } from '../engine/dice.testkit';
@@ -24,13 +26,15 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { avecLaSeconde, avecLaSecondeInversee, drDuJetDeCascade, issueEntiere, jetDeLEtape, jeterLEtape, secondReadOf } from './cascade';
 import { resolveFlowTest } from './combat/triggeredTest';
 import { heroFaceAUnEnnemi, MELEE } from './combatDeTest.testkit';
-import { previsualiserLeTest, runFlow } from './combatEffects';
+import { previsualiserLeTest } from './effets/branches';
+import { runFlow } from './effets/effets';
 import { frequenceDuDe } from './frequenceDuDe.testkit';
 import { previewCast } from './combat/apercu';
 import { hitProbability } from './monde/aiSpellValue';
 import { testFlow } from './monde/flow';
 import { tableTotale } from '../lib/tableTotale';
 import { d100 } from '../engine/dice';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 type Coeur = '4e' | '5e';
 type Issue = { success: boolean; sl: number };
@@ -44,7 +48,7 @@ const CATALOGUES: Record<Coeur, Catalogue> = {
   '4e': catalogueAvec({ 'talents.json': [TALENT_AU_DR, TALENT_HORS_COMBAT] }, JEU_DE_TEST.composition),
   '5e': catalogueAvec({ 'talents.json': [TALENT_AU_DR, TALENT_A_L_AVANTAGE, TALENT_HORS_COMBAT] }, JEU_DE_TEST_5E.composition),
 };
-const PRIERE = { id: 'temoin', label: 'Témoin', ecole: 'Béni', family: 'beni', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 } } as never;
+const PRIERE = { id: 'temoin', label: 'Témoin', ecole: 'Béni', famille: 'beni', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 } } as never;
 const COMPETENCES = ['escalade', 'commandement', 'priere', 'corps-a-corps', 'guerison'] as const;
 
 /** Un porteur à 43 partout dont un effet porte `bonus` DR à chaque Compétence des Tests joués ici. */
@@ -64,11 +68,11 @@ afterEach(() => { vi.restoreAllMocks(); });
 
 const testDeScene = (h: Combatant, coeur: Coeur): Banc => {
   const banc = banqueAvec([h], coeur, true);
-  runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'escalade' }, difficulty: 'intermediaire', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+  runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'escalade' }, difficulty: 'intermediaire', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
   return banc;
 };
 const issueDeScene = (banc: Banc): Issue => {
-  const p = banc.getState().pendingTest!;
+  const p = testOuvert(banc.getState())!;
   return { success: p.success!, sl: p.sl! };
 };
 /** L'étape de cascade d'un Test déclenché de `skill` par le porteur `h` en combat. */
@@ -92,7 +96,7 @@ const SITES: Record<string, (bonus: number, de: number, coeur: Coeur) => Issue> 
   'Test de scène': (bonus, de, coeur) => {
     const banc = testDeScene(porteur(bonus), coeur);
     imposerLesD100(de);
-    banc.getState().jetLancer('test');
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
     return issueDeScene(banc);
   },
   'Test déclenché en cascade': (bonus, de, coeur) => declenche(porteur(bonus), 'commandement', de, coeur),
@@ -116,8 +120,8 @@ const SITES: Record<string, (bonus: number, de: number, coeur: Coeur) => Issue> 
     ], coeur, true);
     banc.getState().ouvrirLeMedecin('patient');
     imposerLesD100(de);
-    banc.getState().jetLancer('soins');
-    const p = banc.getState().pendingHeal!;
+    lancerLeSoin(banc);
+    const p = soinTenu(banc.getState())!;
     return { success: p.success!, sl: p.sl! };
   },
 };
@@ -159,8 +163,8 @@ describe('le DR de l’effet, une fois sur un dé choisi, relu ou annoncé (CRB 
   it('le dé fixé d’un Test de scène rend l’issue du dé lancé', () => {
     const banc = testDeScene(porteur(-1), '5e');
     imposerLesD100(12);
-    banc.getState().jetLancer('test');
-    banc.getState().jetImposerLeResultat('test', 43);
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    banc.getState().jetImposerLeResultat('cascade', 43, idDuTest(banc.getState()));
     expect(issueDeScene(banc)).toEqual(SITES['Test de scène'](-1, 43, '5e'));
     expect(issueDeScene(banc)).toEqual({ success: false, sl: -1 });
   });
@@ -196,7 +200,7 @@ describe('le DR de l’effet, une fois sur un dé choisi, relu ou annoncé (CRB 
   });
 
   it('le DR borné à un Domaine juge le seul sort de ce Domaine, une fois (CRB 046 l.17)', () => {
-    const sort = (domaine: string) => ({ id: 'arcane', label: 'Arcane', ecole: 'Magie des Arcanes', family: 'arcane', domainId: { id: domaine }, cn: 0 }) as never;
+    const sort = (domaine: string) => ({ id: 'arcane', label: 'Arcane', ecole: 'Magie des Arcanes', famille: 'arcane', domain: { id: domaine }, cn: 0 }) as never;
     const mage = (bonus: number) => porteur(0, {
       skills: [{ id: 'langue', spec: 'magick', advances: 1, characteristic: 'intelligence' }],
       activeEffects: [{ label: 'Augures', bonus: 0, duration: { scale: 'rounds', left: 9 }, drBonus: [{ skill: { id: 'langue', spec: 'magick' }, domaine: 'cieux', bonus }] }],
@@ -217,7 +221,7 @@ describe('le DR de l’effet, une fois sur un dé choisi, relu ou annoncé (CRB 
     const sous = (coeur: Coeur, de: number): Issue => {
       const banc = testDeScene(porteur(0, { talents: [{ talentId: 'au-dr', times: 1 }] }), coeur);
       imposerLesD100(de);
-      banc.getState().jetLancer('test');
+      banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
       return issueDeScene(banc);
     };
     expect([sous('5e', 47), sous('4e', 47), sous('5e', 32), sous('4e', 32)])
@@ -343,7 +347,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s, le lancement lit les modifica
     const c = mage({ mutations: [{ ...pendante, roll: 1 }] as never });
     const nu = valeurs(mage());
     expect(valeurs(c)).toEqual({ ...nu, langue: nu.langue.map((v) => v - 10) });
-    const lu = previewCast(banqueAvec([c], coeur).getState(), { missile: false }, c, c, spells.find((s) => s.family === 'arcane')!, { success: false }, cat);
+    const lu = previewCast(banqueAvec([c], coeur).getState(), { missile: false }, c, c, spells.find((s) => s.famille === 'arcane')!, { success: false }, cat);
     expect(lu.mods).toEqual([expect.objectContaining({ label: pendante.label, value: -10 })]);
     expect(lu.base + lu.mods.reduce((n, l) => n + l.value, 0)).toBe(lu.target);
   });
@@ -390,7 +394,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s, le `skillMod` que porte chaqu
 
 describe('la Désorientation : −1 DR à tout Test d’Agilité, de Dextérité ou d’Intelligence (Lustria 79 l.140)', () => {
   const malade = (skill: string, coeur: Coeur, de: number, atteint: boolean) => {
-    const h = porteur(0, atteint ? { diseases: [{ id: 'thought-fog', phase: 'active', symptoms: [{ symptomId: 'desorientation-lustria' }] }] as never } : {});
+    const h = porteur(0, atteint ? { diseases: [{ id: 'thought-fog', phase: 'active', symptoms: [{ symptom: 'desorientation-lustria' }] }] as never } : {});
     banqueAvec([h], coeur);
     const { success, sl } = jeterLeDe({ porteur: 'h', teste: { skill: { id: skill } } }, de, cibleDuTest(43));
     return { success, sl };

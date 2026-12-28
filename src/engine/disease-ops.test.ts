@@ -2,7 +2,9 @@ import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { applyOps, opSansObjet, type GameOp } from './ops';
+import { applyOps } from './ops';
+import { opSansObjet } from './ops/sansObjet';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { opsAuxDes } from './opsAuxDes.testkit';
 import { cureDiseases } from './rest';
 import { avecSequelles } from './trauma';
@@ -24,7 +26,7 @@ const extenue = idDeFixtureSousCatalogue('etat', 'extenue', undefined, vide);
 const couveur = idDeFixtureSousCatalogue('symptome', 'couveur-du-banc', undefined, vide);
 const couveurInstantane = idDeFixtureSousCatalogue('symptome', 'couveur-instantane-du-banc', undefined, vide);
 const tanneur = idDeFixtureSousCatalogue('maladie', 'verole-du-tanneur', undefined, vide);
-const unDixJours = { dice: { n: 1, sides: 10 }, unit: 'days' } as const;
+const unDixJours = { dice: { n: 1, sides: 10 }, unite: 'days' } as const;
 const maladie = (
   id: string, label: string, details: Partial<NonNullable<LivreDeTest['maladies.json']>[number]> = {},
 ): NonNullable<LivreDeTest['maladies.json']>[number] => ({
@@ -33,12 +35,12 @@ const maladie = (
 });
 const catalogue = catalogueDeTest({
   'maladies.json': [
-    maladie('infection-mineure', 'Infection Mineure', { symptoms: [{ symptomId: malaise }] }),
-    maladie('blessure-purulente', 'Blessure Purulente', { symptoms: [{ symptomId: malaise }] }),
+    maladie('infection-mineure', 'Infection Mineure', { symptoms: [{ symptom: malaise }] }),
+    maladie('blessure-purulente', 'Blessure Purulente', { symptoms: [{ symptom: malaise }] }),
     maladie('verole-urticante', 'Vérole Urticante', { apresGuerison: 'immunite' }),
     maladie(tanneur, 'Vérole du Tanneur'),
-    maladie('couvee-du-banc', 'Couvée du banc', { symptoms: [{ symptomId: couveur }] }),
-    maladie('couvee-instantanee-du-banc', 'Couvée instantanée du banc', { symptoms: [{ symptomId: couveurInstantane }] }),
+    maladie('couvee-du-banc', 'Couvée du banc', { symptoms: [{ symptom: couveur }] }),
+    maladie('couvee-instantanee-du-banc', 'Couvée instantanée du banc', { symptoms: [{ symptom: couveurInstantane }] }),
   ],
   'symptoms.json': [{
     type: 'symptoms', id: malaise, label: 'Malaise', source,
@@ -114,7 +116,7 @@ describe('contractDisease — les temps de la maladie, sauf ceux que porte l’o
     const malade = dummy({ diseases: [sick('couvee-du-banc', 5)] });
     tickDisease(malade, MINUTES_PER_DAY, ouvrir, () => {}, undefined, catalogue);
     expect(malade.diseases).toContainEqual(attendue);
-    const empoisonne = dummy({ activeEffects: [{ label: 'Effet du banc', bonus: 0, duration: { scale: 'permanent' }, grantedSymptom: { symptomId: couveur } }] });
+    const empoisonne = dummy({ activeEffects: [{ label: 'Effet du banc', bonus: 0, duration: { scale: 'permanent' }, grantedSymptom: { symptom: couveur } }] });
     vivreUnJour(empoisonne, ouvrir, () => {}, false, undefined, catalogue);
     expect(empoisonne.diseases).toEqual([attendue]);
   });
@@ -135,7 +137,7 @@ describe('cureDisease — Amère catharsis (LDB 42)', () => {
     // Les deux Malaises PORTENT chacun leur État *Exténué* (LDB 20 l.188) : la réconciliation les pose.
     syncDerivedConditions(c, catalogue);
     expect(stacks(c, 'extenue', catalogue)).toBe(2);
-    applyOps(c, [{ op: 'cureDisease', count: 1, countPerSL: { every: 2, amount: 1 } }], { ...contexte, issue: issueDeMarge(2) });
+    applyOps(c, [{ op: 'cureDisease', count: 1, countParDR: { every: 2, amount: 1 } }], { ...contexte, issue: issueDeMarge(2) });
     expect(c.diseases).toHaveLength(0); // 1 + ⌊2/2⌋ = 2 purges
     expect(stacks(c, 'extenue', catalogue)).toBe(0); // malaise levé → Exténué rendu
   });
@@ -150,16 +152,16 @@ describe('cureDisease — Amère catharsis (LDB 42)', () => {
 describe('reduceDiseaseDays — Bénédiction de Convalescence (LDB 41) + extensions #46 (dice/disease)', () => {
   it('−1 jour (min 1), UNE seule fois par maladie (verrou `oncePerDisease` — porté par la donnée du Miracle)', () => {
     const c = dummy({ diseases: [sick('infection-mineure', 5)] });
-    applyOps(c, [{ op: 'reduceDiseaseDays', days: 1, oncePerDisease: true }], contexte);
+    applyOps(c, [{ op: 'reduceDiseaseDays', jours: 1, oncePerDisease: true }], contexte);
     expect(c.diseases![0].minutesLeft).toBe(4 * MINUTES_PER_DAY);
-    const log = applyOps(c, [{ op: 'reduceDiseaseDays', days: 1, oncePerDisease: true }], contexte); // 2e tentative : sans objet
+    const log = applyOps(c, [{ op: 'reduceDiseaseDays', jours: 1, oncePerDisease: true }], contexte); // 2e tentative : sans objet
     expect(c.diseases![0].minutesLeft).toBe(4 * MINUTES_PER_DAY);
     expect(log, 'une op sans objet ne produit rien').toEqual([]);
   });
   it('sans verrou (herbes « 1 dose/jour ») : reprise possible ; `disease` SCOPE la maladie ciblée', () => {
     const c = dummy({ diseases: [sick('infection-mineure', 5), sick('verole-du-tanneur', 9)] });
-    applyOps(c, [{ op: 'reduceDiseaseDays', days: 1, disease: { id: 'verole-du-tanneur' } }], contexte);
-    applyOps(c, [{ op: 'reduceDiseaseDays', days: 1, disease: { id: 'verole-du-tanneur' } }], contexte);
+    applyOps(c, [{ op: 'reduceDiseaseDays', jours: 1, disease: { id: 'verole-du-tanneur' } }], contexte);
+    applyOps(c, [{ op: 'reduceDiseaseDays', jours: 1, disease: { id: 'verole-du-tanneur' } }], contexte);
     expect(c.diseases![0].minutesLeft).toBe(5 * MINUTES_PER_DAY); // non ciblée : intacte
     expect(c.diseases![1].minutesLeft).toBe(7 * MINUTES_PER_DAY);
   });
@@ -170,14 +172,14 @@ describe('reduceDiseaseDays — Bénédiction de Convalescence (LDB 41) + extens
     expect(reduced).toBeGreaterThanOrEqual(1);
     expect(reduced).toBeLessThanOrEqual(10);
   });
-  it("`daysPerSL` échelle sur `ctx.issue` (Gesundheit : « un jour par DR obtenu », MSRC 04 l.184-186)", () => {
+  it("`joursParDR` échelle sur `ctx.issue` (Gesundheit : « un jour par DR obtenu », MSRC 04 l.184-186)", () => {
     const c = dummy({ diseases: [sick('blessure-purulente', 5)] });
-    applyOps(c, [{ op: 'reduceDiseaseDays', days: 0, daysPerSL: { every: 1, amount: 1 }, disease: { id: 'blessure-purulente' } }], { ...contexte, issue: issueDeMarge(3) });
+    applyOps(c, [{ op: 'reduceDiseaseDays', jours: 0, joursParDR: { every: 1, amount: 1 }, disease: { id: 'blessure-purulente' } }], { ...contexte, issue: issueDeMarge(3) });
     expect(c.diseases![0].minutesLeft).toBe(2 * MINUTES_PER_DAY); // 5 − 3 DR
   });
-  it('`daysPerSL` sans `ctx.issue` (Test non joué) → aucune réduction', () => {
+  it('`joursParDR` sans `ctx.issue` (Test non joué) → aucune réduction', () => {
     const c = dummy({ diseases: [sick('blessure-purulente', 5)] });
-    applyOps(c, [{ op: 'reduceDiseaseDays', days: 0, daysPerSL: { every: 1, amount: 1 }, disease: { id: 'blessure-purulente' } }], contexte);
+    applyOps(c, [{ op: 'reduceDiseaseDays', jours: 0, joursParDR: { every: 1, amount: 1 }, disease: { id: 'blessure-purulente' } }], contexte);
     expect(c.diseases![0].minutesLeft).toBe(5 * MINUTES_PER_DAY);
   });
 });
@@ -198,7 +200,7 @@ describe('preventInfection — Cautériser (LDB 47) & cureCriticalWound — Larm
         { label: 'Main/bras amputé (brasD)', location: 'brasD', ops: [{ op: 'maxWeaponHands', hands: 1 }] },
       ]),
     });
-    applyOps(c, [{ op: 'cureCriticalWound', count: 1, countPerSL: { every: 2, amount: 1 } }], { ...contexte, issue: issueDeMarge(4) }); // 1 + 2 = 3 tentées
+    applyOps(c, [{ op: 'cureCriticalWound', count: 1, countParDR: { every: 2, amount: 1 } }], { ...contexte, issue: issueDeMarge(4) }); // 1 + 2 = 3 tentées
     expect(c.traumas).toHaveLength(1); // l'amputation reste
     expect(c.traumas![0].label).toMatch(/amputé/);
     expect(c.criticalWounds).toBe(1); // 3 − 2 guéris

@@ -3,7 +3,8 @@ import type { z } from 'zod';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { IconId } from '../data/schemas/icons';
-import type { DureeEnJours, JourDuCalendrier, PeriodeDHorloge } from '../data/schemas/grammaire/valeurs';
+import type { DureeEnJours, PeriodeDHorloge } from '../data/schemas/grammaire/valeurs/durees';
+import type { JourDuCalendrier } from '../data/schemas/grammaire/valeurs/plages';
 import type { creneauHoraireSchema } from '../data/schemas/grammaire/mecanique/conditions';
 import { findTierEntry } from './tables';
 import { garanti } from '../lib/garanti';
@@ -40,7 +41,7 @@ export function minutesParSemaine(cat: Catalogue = catalogueDuProcessus()): numb
 export const EPOCH_YEAR = 2512; // minute 0 = Hexenstag 2512 00:00 (scalaire de config)
 
 /** Un « slot de jour » de l'année : soit un jour intercalaire (par id), soit un (index de mois, jour). */
-type YearSlot = { intercalaire: string } | { mois: number; day: number };
+type YearSlot = { intercalaire: string } | { mois: number; jour: number };
 
 /** Recalcule la structure de l'année depuis les tables de DONNÉE (mois + intercalaires). */
 const yearData = memoParIdentite((cat: Catalogue) => {
@@ -50,7 +51,7 @@ const yearData = memoParIdentite((cat: Catalogue) => {
   const inter = (after: number) => intercalaires.filter((i) => i.afterMonth === after);
   for (const i of inter(-1)) slots.push({ intercalaire: i.id });
   for (let m = 0; m < mois.length; m++) {
-    for (let d = 1; d <= mois[m].days; d++) slots.push({ mois: m, day: d });
+    for (let d = 1; d <= mois[m].jours; d++) slots.push({ mois: m, jour: d });
     for (const i of inter(m)) slots.push({ intercalaire: i.id });
   }
   // EDO 12 l.60-203
@@ -61,7 +62,7 @@ const yearData = memoParIdentite((cat: Catalogue) => {
     slots,
     monthDaysBeforeSlot,
     daysPerYear: slots.length,
-    monthDaysPerYear: mois.reduce((s, m) => s + m.days, 0),
+    monthDaysPerYear: mois.reduce((s, m) => s + m.jours, 0),
   };
 });
 
@@ -72,13 +73,13 @@ export const daysPerYear = (cat: Catalogue = catalogueDuProcessus()): number => 
 export interface NomDuCalendrier { id: string; nom: string }
 
 /** Date impériale : un jour intercalaire est hors du mois et du cycle hebdomadaire (EDO 12 l.60-203). */
-export type ImperialDate = { year: number; hour: number; minute: number } & (
-  | { intercalaire: NomDuCalendrier; mois: null; day: null; semaine: null }
-  | { intercalaire: null; mois: NomDuCalendrier & { index: number }; day: number; semaine: NomDuCalendrier }
+export type ImperialDate = { annee: number; heure: number; minute: number } & (
+  | { intercalaire: NomDuCalendrier; mois: null; jour: null; semaine: null }
+  | { intercalaire: null; mois: NomDuCalendrier & { index: number }; jour: number; semaine: NomDuCalendrier }
 );
 
 /** Forme d'entrée de `fromDate` : index 0-based du mois et jour 1-based, ou id d'intercalaire. */
-export type DateDuCalendrier = { year: number; hour: number; minute: number } & ({ mois: number; day: number } | { intercalaire: string });
+export type DateDuCalendrier = { annee: number; heure: number; minute: number } & ({ mois: number; jour: number } | { intercalaire: string });
 
 const nomDuCalendrier = (e: { id: string; label: string }): NomDuCalendrier => ({ id: e.id, nom: e.label });
 
@@ -91,29 +92,29 @@ export function toDate(minutes: number, cat: Catalogue = catalogueDuProcessus())
   const yd = yearData(cat);
   const totalDays = Math.floor(minutes / MINUTES_PER_DAY);
   const minOfDay = minutes - totalDays * MINUTES_PER_DAY;
-  const year = EPOCH_YEAR + Math.floor(totalDays / yd.daysPerYear);
+  const annee = EPOCH_YEAR + Math.floor(totalDays / yd.daysPerYear);
   const dayOfYear = jourDeLAnnee(minutes, yd);
   const slot = yd.slots[dayOfYear];
-  const base = { year, hour: Math.floor(minOfDay / 60), minute: minOfDay % 60 };
+  const base = { annee, heure: Math.floor(minOfDay / 60), minute: minOfDay % 60 };
   if ('intercalaire' in slot) {
     const inter = garanti(entreeDe('calendarIntercalary', slot.intercalaire, cat), slot.intercalaire, 'jour intercalaire');
-    return { ...base, intercalaire: nomDuCalendrier(inter), mois: null, day: null, semaine: null };
+    return { ...base, intercalaire: nomDuCalendrier(inter), mois: null, jour: null, semaine: null };
   }
   const weekdays = collectionDuCatalogue('calendarWeekdays', cat);
   const week = weekdays.length;
-  const monthDaysElapsed = (year - EPOCH_YEAR) * yd.monthDaysPerYear + yd.monthDaysBeforeSlot[dayOfYear];
+  const monthDaysElapsed = (annee - EPOCH_YEAR) * yd.monthDaysPerYear + yd.monthDaysBeforeSlot[dayOfYear];
   const semaine = nomDuCalendrier(weekdays[((monthDaysElapsed % week) + week) % week]);
   const mois = collectionDuCatalogue('calendarMonths', cat)[slot.mois];
-  return { ...base, intercalaire: null, mois: { ...nomDuCalendrier(mois), index: slot.mois }, day: slot.day, semaine };
+  return { ...base, intercalaire: null, mois: { ...nomDuCalendrier(mois), index: slot.mois }, jour: slot.jour, semaine };
 }
 
 /** Le rang du mois impérial des minutes `minutes`, un de plus à chaque mois qui commence ; un jour intercalaire est du mois
  *  qui le précède. */
 export function rangDuMois(minutes: number, cat: Catalogue = catalogueDuProcessus()): number {
   const { slots } = yearData(cat);
-  const { year } = toDate(minutes, cat);
+  const { annee } = toDate(minutes, cat);
   const mois = slots.slice(0, jourDeLAnnee(minutes, yearData(cat)) + 1).flatMap((slot) => ('mois' in slot ? [slot.mois] : [])).pop() ?? -1;
-  return year * collectionDuCatalogue('calendarMonths', cat).length + mois;
+  return annee * collectionDuCatalogue('calendarMonths', cat).length + mois;
 }
 
 /** Date impériale → minutes depuis l'époque (inverse de toDate). */
@@ -121,10 +122,10 @@ export function fromDate(d: DateDuCalendrier, cat: Catalogue = catalogueDuProces
   const yd = yearData(cat);
   const dayOfYear = yd.slots.findIndex((s) =>
     'intercalaire' in d ? 'intercalaire' in s && s.intercalaire === d.intercalaire
-      : 'mois' in s && s.mois === d.mois && s.day === d.day,
+      : 'mois' in s && s.mois === d.mois && s.jour === d.jour,
   );
-  const totalDays = (d.year - EPOCH_YEAR) * yd.daysPerYear + dayOfYear;
-  return totalDays * MINUTES_PER_DAY + d.hour * 60 + d.minute;
+  const totalDays = (d.annee - EPOCH_YEAR) * yd.daysPerYear + dayOfYear;
+  return totalDays * MINUTES_PER_DAY + d.heure * 60 + d.minute;
 }
 
 /** Une période de l'année qui s'ouvre au jour `debut`. */
@@ -136,8 +137,8 @@ export function periodeALaDate<P extends PeriodeDeLAnnee>(minutes: number, perio
   const yd = yearData(cat);
   const jour = jourDeLAnnee(minutes, yd);
   const ouvertures = periodes.map((p) => {
-    const rang = yd.slots.findIndex((s) => 'mois' in s && s.mois === p.debut.month && s.day === p.debut.day);
-    if (rang < 0) throw new Error(`periodeALaDate : le début ${p.debut.day}/${p.debut.month} n'est pas un jour du calendrier.`);
+    const rang = yd.slots.findIndex((s) => 'mois' in s && s.mois === p.debut.mois && s.jour === p.debut.jour);
+    if (rang < 0) throw new Error(`periodeALaDate : le début ${p.debut.jour}/${p.debut.mois} n'est pas un jour du calendrier.`);
     return { p, rang };
   }).sort((a, b) => b.rang - a.rang);
   return garanti(ouvertures.find((o) => o.rang <= jour) ?? ouvertures[0], 'periodeALaDate', 'période de l’année').p;
@@ -145,10 +146,10 @@ export function periodeALaDate<P extends PeriodeDeLAnnee>(minutes: number, perio
 
 /** « 30 Jahrdrung 2512 CI » ou « Hexenstag 2512 CI » (intercalaire). */
 export const jourImperial = (d: ImperialDate): string =>
-  (d.intercalaire ? `${d.intercalaire.nom} ${d.year} CI` : `${d.day} ${d.mois.nom} ${d.year} CI`);
+  (d.intercalaire ? `${d.intercalaire.nom} ${d.annee} CI` : `${d.jour} ${d.mois.nom} ${d.annee} CI`);
 
 /** « 14:30 ». */
-export const heureImperiale = (d: ImperialDate): string => `${String(d.hour).padStart(2, '0')}:${String(d.minute).padStart(2, '0')}`;
+export const heureImperiale = (d: ImperialDate): string => `${String(d.heure).padStart(2, '0')}:${String(d.minute).padStart(2, '0')}`;
 
 /** « 30 Jahrdrung 2512 CI · 14:30 » ou « Hexenstag 2512 CI · 08:00 » (intercalaire). */
 export function formatImperial(minutes: number, cat: Catalogue = catalogueDuProcessus()): string {
@@ -166,7 +167,7 @@ export function formatJourImperial(minutes: number, cat: Catalogue = catalogueDu
 export function campaignStart(cat: Catalogue = catalogueDuProcessus()): number {
   const mois = collectionDuCatalogue('calendarMonths', cat);
   const jahrdrung = mois[1];
-  return jahrdrung ? fromDate({ year: EPOCH_YEAR, mois: 1, day: jahrdrung.days, hour: 8, minute: 0 }, cat) : 0;
+  return jahrdrung ? fromDate({ annee: EPOCH_YEAR, mois: 1, jour: jahrdrung.jours, heure: 8, minute: 0 }, cat) : 0;
 }
 
 // ─── Phases du jour (#T1c) ─── affichage riche, découplé de l'obscurité mécanique ───
@@ -234,21 +235,21 @@ export const minutesJusquALAube = (now: number, cat: Catalogue = catalogueDuProc
 export function minutesDeCalendrier(now: number, unite: 'weeks' | 'months' | 'years', n: number, cat: Catalogue = catalogueDuProcessus()): number {
   if (unite === 'weeks') return n * minutesParSemaine(cat);
   const date = toDate(now, cat);
-  const { hour, minute } = date;
+  const { heure, minute } = date;
   if (unite === 'years') {
-    const an = { year: date.year + n, hour, minute };
-    return fromDate(date.intercalaire ? { ...an, intercalaire: date.intercalaire.id } : { ...an, mois: date.mois.index, day: date.day }, cat) - now;
+    const an = { annee: date.annee + n, heure, minute };
+    return fromDate(date.intercalaire ? { ...an, intercalaire: date.intercalaire.id } : { ...an, mois: date.mois.index, jour: date.jour }, cat) - now;
   }
   const mois = collectionDuCatalogue('calendarMonths', cat);
   const rang = rangDuMois(now, cat) + n;
   const index = ((rang % mois.length) + mois.length) % mois.length;
-  return fromDate({ year: Math.floor(rang / mois.length), mois: index, day: Math.min(date.day ?? mois[index].days, mois[index].days), hour, minute }, cat) - now;
+  return fromDate({ annee: Math.floor(rang / mois.length), mois: index, jour: Math.min(date.jour ?? mois[index].jours, mois[index].jours), heure, minute }, cat) - now;
 }
 
 /** Minutes jusqu'au début du prochain des jours intercalaires `fetes` ; le jour même, celui qui suit. EDO 12 l.60-203 */
 export function minutesJusquALaFete(now: number, fetes: readonly string[], cat: Catalogue = catalogueDuProcessus()): number {
-  const { year } = toDate(now, cat);
-  const debuts = fetes.flatMap((intercalaire) => [year, year + 1].map((an) => fromDate({ year: an, intercalaire, hour: 0, minute: 0 }, cat)));
+  const { annee } = toDate(now, cat);
+  const debuts = fetes.flatMap((intercalaire) => [annee, annee + 1].map((an) => fromDate({ annee: an, intercalaire, heure: 0, minute: 0 }, cat)));
   return Math.min(...debuts.filter((debut) => debut > now)) - now;
 }
 
@@ -309,7 +310,7 @@ export interface ScheduleSpec {
   /** Dans N jours (à partir d'AUJOURD'HUI), à l'heure `atHour:atMinute` (défaut minuit). */
   afterDays?: number;
   /** Date impériale ABSOLUE (année défaut = année courante de la partie). */
-  atDate?: { year?: number; jour: JourDuCalendrier; hour?: number; minute?: number };
+  atDate?: { annee?: number; jour: JourDuCalendrier; heure?: number; minute?: number };
   atHour?: number;
   atMinute?: number;
 }
@@ -317,8 +318,8 @@ export interface ScheduleSpec {
 /** Résout une `ScheduleSpec` en minute absolue `gameTime`. Source UNIQUE (delayedEffect ET setObjective). */
 export function scheduleAt(now: number, spec: ScheduleSpec, cat: Catalogue = catalogueDuProcessus()): number {
   if (spec.atDate) {
-    const { year, jour, hour = 0, minute = 0 } = spec.atDate;
-    return fromDate({ year: year ?? toDate(now, cat).year, mois: jour.month, day: jour.day, hour, minute }, cat);
+    const { annee, jour, heure = 0, minute = 0 } = spec.atDate;
+    return fromDate({ annee: annee ?? toDate(now, cat).annee, mois: jour.mois, jour: jour.jour, heure, minute }, cat);
   }
   if (spec.afterDays != null) return (dayIndex(now) + spec.afterDays) * MINUTES_PER_DAY + (spec.atHour ?? 0) * 60 + (spec.atMinute ?? 0);
   if (spec.afterMinutes != null) return now + Math.max(0, spec.afterMinutes);

@@ -1,7 +1,7 @@
 /** Le pilote de la partie de Lustrie au clic : il joue les gestes que l'hôte présente (`fenetre.gestes`, choix dépliés,
  *  et ceux des héros), puis le relais du cycle (`apres`). Partagé par les suites, la recette et l'équilibrage
  *  (`.claude/rules/tests.md`). MyEdO/game#6497, #2853 */
-import { zonesDeLEcran } from '../../src/hote/ecran';
+import { zonesDeLEcran } from '../../src/hote/ecran/ensemble';
 import type { Bouton, Jeu } from '../../src/hote/elements';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { jouerLeJeu, jouerLeResultat, refusDesResultats, type PartieDeLHote } from '../../src/hote/jouerLeJeu';

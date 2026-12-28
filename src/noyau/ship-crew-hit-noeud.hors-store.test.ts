@@ -22,7 +22,7 @@ import { describe, it, expect } from 'vitest';
 import { applyCrewHit, lireCritiqueDeNavire, stationOuverte } from '../engine/shipCritical';
 import { hullNavalTraits } from '../engine/navalTraits';
 import { spellOps } from '../engine/flowCore';
-import { hydratePoste } from '../engine/items';
+import { hydratePoste } from '../engine/items/postes';
 import { categorieDeLEntreeDeLEnjeu, texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
 import type { Combatant, ShipPoste } from '../engine/types';
 import { documentsDeCritiques } from '../data/schemas/catalogue/shipCriticals';

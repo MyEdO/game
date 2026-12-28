@@ -4,6 +4,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { attaquePosee } from './attaque.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -11,7 +13,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /**
  * Annuler une CHARGE (retour playtest) : dans un jeu vidéo, on annule un déplacement et une attaque —
  * on doit pouvoir annuler une charge (manœuvre combinée déplacement + attaque) tant qu'aucun dé n'est
- * lancé (misclic). `jetAnnuler('attaque')` restaure alors positions, Mouvement, Avantage (+1 de charge rendu) et
+ * lancé (misclic). `jetAnnuler` restaure alors positions, Mouvement, Avantage (+1 de charge rendu) et
  * `chargedThisTurn`. Une fois le dé lancé (`result` posé), la charge est ENGAGÉE (RAW LDB 15) → pas d'undo.
  */
 const chars = { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 40, endurance: 40, initiative: 40, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
@@ -38,26 +40,26 @@ function setup(): void {
 const chargeUndo = { pos: { h: { x: 2, y: 5 }, e: { x: 7, y: 5 } }, facing: {}, movedPreAction: false, movementUsed: 0, advGained: 1, gainedAdvBefore: false, chargedBefore: false, avecAvantageBefore: false };
 const h = () => banc.getState().battle!.combatants.find((c) => c.id === 'h')!;
 
-describe('jetAnnuler@attaque — annuler une charge (déplacement + attaque)', () => {
+describe('jetAnnuler — annuler une charge (déplacement + attaque)', () => {
   it('AVANT le jet : restaure position, Mouvement, Avantage (+1 rendu) et chargedThisTurn', () => {
     setup();
-    banc.setState({ pendingAttack: { attackerId: 'h', targetId: 'e', location: null, result: null, fromCharge: true, chargeUndo } as never });
-    banc.getState().jetAnnuler('attaque');
+    banc.setState({ ...attaquePosee({ attackerId: 'h', targetId: 'e', location: null, result: null, fromCharge: true, chargeUndo } as never) });
+    banc.getState().jetAnnuler('cascade');
     const s = banc.getState();
     expect(h().pos).toEqual({ x: 2, y: 5 }); // position d'avant la charge
     expect(s.battle!.movementUsed).toBe(0);   // Mouvement rendu
     expect(h().advantage).toBe(0);            // +1 de charge rendu
     expect(h().chargedThisTurn).toBe(false);
     expect(h().chargeAvecAvantage).toBe(false);
-    expect(s.pendingAttack).toBeNull();
+    expect(attaqueEnCours(s)).toBeNull();
   });
 
   it('APRÈS le jet (result posé) : refuse l’annulation (charge engagée, RAW LDB 15)', () => {
     setup();
     const pa = { attackerId: 'h', targetId: 'e', location: null, result: { hit: false } as never, fromCharge: true, chargeUndo } as never;
-    banc.setState({ pendingAttack: pa });
-    banc.getState().jetAnnuler('attaque');
-    expect(banc.getState().pendingAttack).toBe(pa); // inchangé — engagé
+    banc.setState({ ...attaquePosee(pa) });
+    banc.getState().jetAnnuler('cascade');
+    expect(attaqueEnCours(banc.getState())).toEqual(pa); // inchangé — engagé
     expect(h().pos).toEqual({ x: 6, y: 5 });           // reste au contact
   });
 });

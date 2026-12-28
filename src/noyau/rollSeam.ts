@@ -9,28 +9,13 @@
  *   M = modale influençable (`startCascade`, propriétaire = l'acteur humain) ;
  *   V = étape visible-lançable MJ (`startCascade`, propriétaire = le siège `gmSeat` — un `actorId`
  *       d'ennemi EN BATAILLE via `seatOwns` (`sieges.ts`), une étape MONDE sans acteur via
- *       le marqueur `CascadeStep.worldOwner` + le sentinel `WORLD_STEP_OWNER` (`pendings.ts`), Ronde 1) ;
+ *       le marqueur `CascadeStep.worldOwner` + le sentinel `WORLD_STEP_OWNER` (`pendings/cascade.ts`), Ronde 1) ;
  *   I = inline-PV (`runCascadeImmediate`, aucune influence, conséquence appliquée d'office).
  * Consommé (mesure du 2026-08-04) par SIX flux : `innFlow`, `landMarketFlow`, `merchantFlow`,
- * `portFlow`, `seaVoyageFlow`, `tavernFlow`. Les autres flux hors-combat — activités d'interlude,
+ * `portFlow`, `voyageEnMer/`, `tavernFlow`. Les autres flux hors-combat — activités d'interlude,
  * entretien, voyage terrestre et fluvial — n'appellent PAS la porte : leur population est inventoriée
  * dans `docs/registre-jets.md` (#1066). La garde d'exclusivité `roll-seam-exclusivity-guard.test.ts`
  * (#274) verrouille l'usage.
- *
- * ÉCARTS documentés vs le doc de conception (justifiés, à réconcilier aux rondes suivantes) :
- *  1. **Porteur MONDE → propriétaire MJ.** FERMÉ Ronde 1 : `monoStep` (porteur `monde`) et `worldStep`
- *     marquent `worldOwner:true` sur une étape sans `actorId` ; `modalArbiter.ts` (entrée `cascade`) route ce marqueur vers
- *     le sentinel `WORLD_STEP_OWNER`, que `sieges.seatOwns` résout au siège du monde (`worldSeat`)
- *     — couture la PLUS PETITE (aucune extension d'`intentAllowedFor`, le repli
- *     générique `seatOwns(s, seat, owner)` suffit déjà). `batch` (agrégat, pas de `worldOwner`) reste
- *     hors de cet écart — cf. 2.
- *  2. **`batch` utilise `CascadeStep.participants`.** FERMÉ Ronde 2 cran 2, DÉ-NAVALISÉ Ronde batch
- *     (#328) : `buildBatchStep` pose une étape À PARTICIPANTS GÉNÉRIQUES (`BatchParticipant`, flux
- *     `cascadeBatch`) — l'AGRÉGAT (`step.aggregate`) est calculé GÉNÉRIQUEMENT par
- *     `cascade.aggregateBatchStep` à la VALIDATION, kind-agnostique du nombre de contributeurs. Les
- *     paramètres de formule que `RollRequest` ne porte pas (Moral, Manque de bras, sabotage) transitent
- *     DÉJÀ CHIFFRÉS par le flux propriétaire via `meta` NEUTRE (`aggregateFlatDR`/`aggregateCapTo`/
- *     `aggregateOpposeSl`, `CascadeStepMeta`) ; par défaut 0/absent.
  */
 import type { Weather } from '../engine/travelStages';
 import { difficulteEnversLesFideles } from '../engine/magic';
@@ -40,17 +25,29 @@ import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { Combatant, CharKey, Difficulty, ContexteDeTest, LigneDeDR, LigneDeSource } from '../engine/types';
 import { modulationDeLaFiche } from '../engine/apportsDeLaFiche';
-import type { PairedSense } from '../engine/ops';
+import type { PairedSense } from '../engine/ops/contexte';
 import type { SeuilDeSauvegarde } from '../engine/traits/dispatch';
 import type {
-  CascadeStep, CascadeStepMeta, BatchParticipant, CascadeAggregate, CascadeSecondRead, PendingCascade, CascadeTableDecl, CascadeTableResult, RevealEntry,
-  PendingDeviation, PendingBladeTrap, PendingCritSeverity, PendingMiscastStep, PendingMutationStep,
-  SeuilVerdict, PendingWardSave, PendingAbsorption, PendingCasseDArme, PendingDeuxJets, CascadeDeResult, OpposedFreeze, CandidatDuTest, JetDuGroupe, LigneDuCran,
-} from './pendings';
+  CascadeStep,
+  BatchParticipant,
+  CascadeAggregate,
+  CascadeSecondRead,
+  PendingCascade,
+  CascadeTableDecl,
+  CascadeTableResult,
+  SeuilVerdict,
+  CascadeDeResult,
+} from './pendings/cascade';
+import type { CascadeStepMeta } from './pendings/etape';
+import type { IncantationDue } from './pendings/incantation';
+import type { RevealEntry, PendingDeviation, PendingCritSeverity } from './pendings/critique';
+import type { PendingBladeTrap, PendingMiscastStep, PendingMutationStep, PendingDeuxJets } from './pendings/incident';
+import type { PendingWardSave, PendingAbsorption, PendingCasseDArme } from './pendings/suiteDuCoup';
+import type { OpposedFreeze } from './pendings/gels';
+import type { CandidatDuTest, JetDuGroupe, LigneDuCran } from './pendings/test';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { PlayerText } from '../i18n/playerText';
-import { enchainementOuvert, PENDING_BY_JET, type HostJet } from './slotsDeJet';
-import { designeDuSujet, rollLine, type RollLineCombat, type RollLineDecl, type RollLineSpec } from './ligneDeJet';
+import { designeDuSujet, rollLine, type RollLineCombat, type RollLineDecl, type RollLineParts, type RollLineSpec } from './ligneDeJet';
 import type { RecapLine } from './recapLine';
 import type { FaitApplique } from '../engine/faits';
 import type { IssueDuGroupe, ModLine } from '../engine/combat';
@@ -81,6 +78,11 @@ import {
   type JetPose,
   type TestResult,
   sansCibleMesuree,
+  jeterLeD100,
+  jeterLeTest,
+  relancer,
+  type JetDeTest,
+  type Jeteur,
 } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import type { IdDeVoie } from './designations';
@@ -109,7 +111,7 @@ import { piloteTientLeMonde } from './netOwnership';
 import { tenuParUnHumain, seatOwns, conduitParLeSiegeDuMonde } from './sieges';
 import { tirageVisible } from './netOwnership';
 import { porteurParId } from './monde/combatants';
-import { WORLD_STEP_OWNER } from './pendings';
+import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { cadenceAuto, cadenceAutoCombat } from '../engine/cadence';
 import { resoluSousOrdres } from './voyageCadence';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -149,7 +151,7 @@ import type { MenaceId } from '../engine/menace';
 import { conditionsTenues } from './soldeDuJet';
 
 /** Agrégation d'un jet multi (porte/contresort/équipage) — SEULE variation de la famille multi.
- *  Canonique dans `pendings.ts` (`CascadeAggregate`, ré-exportée ici pour compat des call-sites du
+ *  Canonique dans `pendings/cascade.ts` (`CascadeAggregate`, ré-exportée ici pour compat des call-sites du
  *  seam) : `CascadeStep.participants` (Décision 4 cran 1) porte la MÊME union. */
 export type RollAggregate = CascadeAggregate;
 
@@ -373,7 +375,7 @@ export function surfaceDesEtapes(get: Get, steps: readonly CascadeStep[]): Surfa
   const s = get();
   const tenus = steps.flatMap((st) => (deDuMondeDOffice(s, st) ? [] : porteursDeLEtape(st).filter((id) => tenuParUnHumain(s, id) || relanceOfferte(s, st, id))));
   // MOMENT PARTAGÉ : une étape qui DÉCLARE `groupOwner` SANS rangées (l'incantation d'un ennemi,
-  // `combat/incantation.openCastCascade`) est possédée par TOUS les sièges (`modalArbiter` → `'*'`) : elle est
+  // `combat/incantation.etapeDIncantation`) est possédée par TOUS les sièges (`modalArbiter` → `'*'`) : elle est
   // tenue par construction, quel que soit son porteur. Une BANDE, elle, répond par ses rangées.
   const partage = steps.some((st) => st.groupOwner && !st.participants);
   return surfaceDesTenus(s, tenus, steps.map((st) => st.kind), partage);
@@ -384,7 +386,7 @@ export function surfaceDesEtapes(get: Get, steps: readonly CascadeStep[]): Surfa
  * TIENT son porteur (`sieges.tenuParUnHumain`, SEAT-AGNOSTIQUE) ET que la cadence n'est pas déférée
  * à un automate (`cadenceAuto`, cadence GLOBALE : il n'existe pas de cadence par siège — #1264).
  *
- * SOURCE UNIQUE pour le MONO (`surfaceDeLEtape`, `rollSansPilote`) comme pour les RANGÉES
+ * SOURCE UNIQUE pour le MONO (`surfaceDeLEtape`) comme pour les RANGÉES
  * (`surfaceRow`) et pour les TIRAGES d'étape (`cascade.tirageSansSiege`). Ce qu'elle N'EST PAS : un
  * prédicat d'affordance LOCALE (`pilotedByHuman`, `humanControlled`) — ceux-là disent « qui a la main
  * devant CET écran », et bâtir le surfaçage dessus fait rouler en silence, chez l'hôte, le jet du
@@ -435,13 +437,14 @@ export const deNuDOffice = (s: Pick<Jeu, 'reglageDuTour' | 'net' | 'battle'>, st
 /** Les dés du monde se montrent-ils à qui le tient (`surfaceOf`) ? MyEdO/game#7875 */
 export const surfaceDuMonde = (get: Get<Jeu>): boolean => !jetteLesDesDuMonde(get()) && surfaceOf(get, WORLD_STEP_OWNER);
 
-/** L'étape `step` se surface-t-elle : son jet (`surfaceDuJet`, une relance déjà payée comprise), sinon son porteur (`surfaceOf`). */
+/** L'étape `step` se surface-t-elle : son jet (`surfaceDuJet`, une relance déjà payée comprise), sinon son porteur
+ *  (`surfaceOf`), ou, à la main de son joueur (`CascadeStep.aLaMain`), comme un choix (`surfaceDuChoix`). */
 export const surfaceDeLEtapeA = (get: Get<Jeu>, step: CascadeStep, porteurId: string | undefined): boolean =>
-  !deDuMondeDOffice(get(), step) && (surfaceOf(get, porteurId) || (!cadenceAuto() && relanceOfferte(get(), step, porteurId)));
+  !deDuMondeDOffice(get(), step) && ((step.aLaMain ? surfaceDuChoix : surfaceOf)(get, porteurId) || (!cadenceAuto() && relanceOfferte(get(), step, porteurId)));
 
 /** Un siège humain peut-il faire relancer le jet de `step`, ou de sa rangée `porteurId`, ou l'a-t-il déjà payé ? */
 const relanceOfferte = (s: Jeu, step: CascadeStep, porteurId: string | undefined): boolean =>
-  (step.target != null || !!step.jet || !!step.participants) && (!!payeurHumain(s, porteurId) || !!payeurDeLEtape(s, step));
+  (step.target != null || !!step.meta?.incantation || !!step.participants || !!step.meta?.defense || !!step.meta?.coup) && (!!payeurHumain(s, porteurId) || !!payeurDeLEtape(s, step));
 
 /**
  * CONSTRUCTEUR de rangée surfacée ou TÉMOIN (#1262) — patron possédé par le socle (calque
@@ -451,17 +454,22 @@ const relanceOfferte = (s: Jeu, step: CascadeStep, porteurId: string | undefined
  *
  * Une rangée qui porte DÉJÀ un résultat (bande restaurée d'une sauvegarde) le garde : pas de second
  * dé, pas de seconde voie de témoin. `meta` : celle de la bande qui l'accueille (`BandSpec.meta`), dont le témoin
- * d'une bande opposée se roule contre le jet figé (`stepOpposedFreeze`).
+ * d'une bande opposée se roule contre le jet figé (`stepOpposedFreeze`) ; `aLaMain` : la bande garde sa fenêtre en cadence rapide.
  */
-export function surfaceRow(get: Get, porteurId: string | undefined, row: BatchParticipant, meta?: CascadeStepMeta): BatchParticipant {
-  if (surfaceDuJet(get, porteurId)) return { ...row, interactive: true, result: row.result ?? null };
-  return { ...row, interactive: false, result: row.result ?? rollBatchParticipant(row, battleRng(), stepOpposedFreeze({ meta })) };
+export function surfaceRow(get: Get, porteurId: string | undefined, row: BatchParticipant, { meta, aLaMain }: Pick<BandSpec, 'meta' | 'aLaMain'> = {}): BatchParticipant {
+  if (surfaceDuJet(get, porteurId) || (aLaMain && surfaceDuChoix(get, porteurId))) return { ...row, interactive: true, result: row.result ?? null };
+  return { ...row, interactive: false, result: row.result ?? rollBatchParticipant(row, battleRng(), stepOpposedFreeze({ meta }), get().catalogue) };
 }
 
 
+/** Qui a déclaré une bande annulable (`CascadeStep.annulable`). */
+export type BandeAnnulable = NonNullable<CascadeStep['annulable']> & { par: string };
+
 /** DÉCLARATION d'une bande : ce que l'appelant sait de la SITUATION (l'entrée de règle mise en jeu).
  *  La POSSESSION (`groupOwner`) n'y est pas — c'est `bandStep` qui la pose. */
-export interface BandSpec {
+export interface BandSpec extends Pick<CascadeStep, 'aLaMain' | 'candidats' | 'decideur'> {
+  /** Une bande annulable nomme qui l'a déclarée (`CascadeStep.annulable`). */
+  annulable?: BandeAnnulable;
   /** Id de l'étape. Dédoublé en `#n` par `bandStepId` quand la même clé revient dans une séquence. */
   id: string;
   kind: GenreDeCascade;
@@ -499,7 +507,7 @@ export interface BandSpec {
  * L'influence reste routée rangée par rangée (`netOwnership.seatInfluences`) : un siège ne dépense
  * jamais les ressources d'autrui, même sous owner `'*'`.
  *
- * `groupOwner` ne se DÉCLARE que sur une étape HÔTE (`hostStep`, moment PARTAGÉ) ; partout ailleurs il
+ * `groupOwner` ne se DÉCLARE que sur un moment PARTAGÉ, une incantation (`incantationStep`) ou un dé (`dieStep`) ; partout ailleurs il
  * se DÉDUIT des rangées, ici.
  *
  * `undefined` sans rangée : il n'y a pas de fenêtre à ouvrir sur zéro jet.
@@ -521,6 +529,10 @@ export function bandStep(spec: BandSpec, rows: readonly BatchParticipant[]): Bui
     ...(spec.psychologieDeRencontre ? { psychologieDeRencontre: spec.psychologieDeRencontre } : {}),
     ...(spec.contexte ? { contexte: spec.contexte } : {}),
     ...(spec.requireSL ? { requireSL: spec.requireSL } : {}),
+    ...(spec.annulable ? { annulable: spec.annulable } : {}),
+    ...(spec.aLaMain ? { aLaMain: spec.aLaMain } : {}),
+    ...(spec.candidats ? { candidats: spec.candidats } : {}),
+    ...(spec.decideur ? { decideur: spec.decideur } : {}),
     ...(spec.meta ? { meta: spec.meta } : {}),
   // eslint-disable-next-line murs/marques -- #1262 : porte `bandStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
@@ -668,15 +680,14 @@ export function pousseSi(out: BuiltCascadeStep[], st: BuiltCascadeStep | undefin
 /** Ligne de jet ÉTALÉE en champs d'étape — la forme que rend `rollStep`, et la seule par laquelle une
  *  ligne déjà montée entre dans un mint (`MonoSpec.montee`). Type STRUCTUREL : il dit la FORME, pas la
  *  provenance — ce qu'elle vaut est tenu par le cliquet, cf. le JSDoc de `MonoSpec`. */
-export type LigneMontee = { base: number; mods?: ModLine[]; modsDR?: LigneDeDR[]; refus?: RefusNonTentable; result?: EchecSansJet; contexte?: ContexteDeTest; psych?: string } & Omit<CibleMesuree, 'forcee' | 'drDAvantage'>;
+export type LigneMontee = { base: number; mods?: ModLine[]; modsDR?: LigneDeDR[]; refus?: RefusNonTentable; result?: EchecSansJet; contexte?: ContexteDeTest; psych?: string } & Partial<Pick<RollLineParts, 'difficulty' | 'difficultyCombined' | 'difficultyParts'>> & Omit<CibleMesuree, 'forcee' | 'drDAvantage'>;
+/** La Difficulté d'une ligne montée en mode plafonné, telle que ses circonstances la composent. LDB 14 l.91-96 */
+const difficulteComposee = ({ difficulty, difficultyCombined, difficultyParts }: Pick<RollLineParts, 'difficulty' | 'difficultyCombined' | 'difficultyParts'>) =>
+  ({ difficulty, ...(difficultyCombined != null ? { difficultyCombined } : {}), ...(difficultyParts ? { difficultyParts } : {}) });
+
 /** Étale une ligne montée en CHAMPS d'étape (`CascadeStep`/`BatchParticipant`) : `mods` et `clamped`
  *  ne sont posés que s'ils existent — un monteur local ne réécrit jamais cet étalement à la main.
- *
- *  N'étale NI `difficulty` NI `difficultyParts` : ses appelants posent eux-mêmes la Difficulté
- *  après l'étalement, et AUCUN n'ouvre le mode plafonné (le seul régime qui DÉRIVE un palier). Le
- *  jour où l'un le fait, il lui faut relayer les deux champs ensemble — sans quoi les chips
- *  amputées de leurs circonstances laisseraient un écart « autres ». Verrouillé par la garde
- *  « `rollStep` + `plafond` » (`src/noyau/roll-line-combat.hors-store.test.ts`). */
+ *  Le mode plafonné étale aussi la Difficulté que les circonstances composent. LDB 14 l.91-96 */
 export function rollStep(spec: RollLineSpec, cat: Catalogue = catalogueDuProcessus()): LigneMontee {
   const line = rollLine(spec, cat);
   return {
@@ -684,6 +695,7 @@ export function rollStep(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
     ...(line.mods.length ? { mods: line.mods } : {}),
     ...(line.modsDR ? { modsDR: line.modsDR } : {}),
     ...cibleMesuree(line),
+    ...(spec.plafond ? difficulteComposee(line) : {}),
     ...(spec.refus != null ? ligneSansJet(spec.refus) : {}),
     ...(spec.test?.contexte ? { contexte: spec.test.contexte } : {}),
     ...(spec.test?.psych ? { psych: spec.test.psych } : {}),
@@ -821,10 +833,10 @@ export function candidatsDuTest(
       const aidant = garanti([...(groupe.soutiens?.(actor, test) ?? membres)].find((c) => c.id === id), id, 'aidant du Test étendu');
       const siennes = ligne.sources?.(aidant) ?? [];
       const sesDR = surLeDRDe(aidant);
-      return { id, ...cibleMesuree(rollStep({
+      return { id, difficulty, ...rollStep({
         actor: aidant, test: sujet, difficulty, whenHolds: ligne.whenHolds, ...(siennes.length ? { sources: siennes } : {}),
         ...(surLaCible.length ? { surLaCible } : {}), ...(sesDR.length ? { surLeDR: sesDR } : {}),
-      }, cat)) };
+      }, cat) };
     }) : [];
     return {
       id: actor.id, chance, valeur, difficulty, ...(teste ? { teste } : {}), eligibles, lignes: crans, ...(aidants.length ? { aidants } : {}),
@@ -912,12 +924,12 @@ export function testeurDOffice<V extends VoieDuTest = VoieDuTest>(
   return c ? { actor: c.actor, voie: c.voie, value: c.soutenue, support: c.support ?? SANS_SOUTIEN } : null;
 }
 
-/** Les champs de la ligne d'un Test que la désignation remplace (`ligneDuCandidat`, sa Difficulté, son Soutien) : chaque
+/** Les champs de la ligne d'un Test que la désignation remplace (`ligneDuCandidat`, sa Difficulté, son Soutien, son outil) : chaque
  *  clé de `CibleMesuree`, ni plus ni moins, sans quoi la liste ne compile pas. */
 const CHAMPS_DE_LA_LIGNE: readonly string[] = Object.keys({
-  base: true, mods: true, modsDR: true, difficulty: true, support: true, aidants: true,
+  base: true, mods: true, modsDR: true, difficulty: true, support: true, aidants: true, itemUid: true, drSiRate: true,
   target: true, clamped: true, drComptes: true, drDAvantage: true, drDeSequelle: true, drDeReussite: true, echecImpose: true, deNaturel: true, deEcarte: true, soldeDAvantage: true, combat: true, sources: true, plafondDR: true, forcee: true, secondeLecture: true, sansDe: true,
-} satisfies Record<keyof CibleMesuree | 'base' | 'mods' | 'modsDR' | 'difficulty' | 'support' | 'aidants', true>);
+} satisfies Record<keyof CibleMesuree | 'base' | 'mods' | 'modsDR' | 'difficulty' | 'support' | 'aidants' | 'itemUid' | 'drSiRate', true>);
 
 /** La ligne montée du jet `c` : base, lignes et cible mesurée, ses champs absents omis. */
 const ligneDuCandidat = (c: JetDuGroupe): LigneMontee => ({ base: c.base, ...(c.mods ? { mods: c.mods } : {}), ...(c.modsDR ? { modsDR: c.modsDR } : {}), ...cibleMesuree(c) });
@@ -925,17 +937,47 @@ const ligneDuCandidat = (c: JetDuGroupe): LigneMontee => ({ base: c.base, ...(c.
 /** Le Soutien du jet `c` : ses aidants qui jettent avec lui (Test étendu au `5e`, CRB 076 l.115), sinon son Soutien fondu. */
 const soutienDuCandidat = (c: JetDuGroupe) => (c.aidants ? { aidants: c.aidants } : c.support ? { support: c.support } : {});
 
+/** L'outil du jet `c`, et ce qu'il ajoute à son Test raté. LDB 60 l.22, l.50, l.58 */
+const outilDuCandidat = (c: JetDuGroupe) => ({ ...(c.itemUid !== undefined ? { itemUid: c.itemUid } : {}), ...(c.drSiRate ? { drSiRate: c.drSiRate } : {}) });
+
 /** `porteur` sans les champs de sa ligne. */
 const sansLaLigne = (porteur: object) => Object.fromEntries(Object.entries(sansCibleMesuree(porteur)).filter(([k]) => !CHAMPS_DE_LA_LIGNE.includes(k)));
 
 /** `porteur` (l'étape ou le pending qui porte le Test) avec la ligne du jet `c` à la place de la sienne. */
 export function avecLaLigneDe<T extends object>(porteur: T, c: JetDuGroupe): T {
-  return { ...sansLaLigne(porteur), ...ligneDuCandidat(c), ...soutienDuCandidat(c), difficulty: c.difficulty } as T;
+  return { ...sansLaLigne(porteur), ...ligneDuCandidat(c), ...soutienDuCandidat(c), ...outilDuCandidat(c), difficulty: c.difficulty } as T;
 }
 
-/** `porteur` qui ne tient que la cible mesurée (le Test étendu, sa Difficulté fondue dans `target`), avec celle de `c`. */
-export function avecLaCibleDe<T extends object>(porteur: T, c: JetDuGroupe): T {
-  return { ...sansLaLigne(porteur), ...cibleMesuree(c), ...soutienDuCandidat(c) } as T;
+/** Les rangées d'un Round du Test étendu que compose le jet `jet`, au cumul `cumul` : son meneur, puis chacun de ses aidants.
+ *  CRB 076 l.115 */
+export function rangeesDuTestEtendu(jet: JetDuGroupe, cumul: Required<Pick<BatchParticipant, 'extendedDrTarget' | 'extendedDrDone'>>): Omit<BatchParticipant, 'interactive'>[] {
+  const commun = { teste: garanti(jet.teste, jet.id, 'sujet du Test étendu'), result: null, extendedDrPartage: true, ...cumul };
+  return [
+    { id: jet.id, difficulty: jet.difficulty, ...ligneDuCandidat(jet), ...(jet.support ? { support: jet.support } : {}), ...commun },
+    ...(jet.aidants ?? []).map((a) => ({ ...a, ...commun })),
+  ];
+}
+
+/** Les champs d'une rangée de Test étendu que son Round suivant reprend, son dé et ses influences rendus. */
+const CHAMPS_DU_ROUND = ['id', 'teste', 'difficulty', 'base', 'mods', 'modsDR', 'support', 'contexte', 'psych', 'extendedDrTarget', 'extendedDrPartage'] as const;
+
+/** La rangée `r` au Round suivant de son Test étendu, au cumul `cumul`. LDB 12 l.174 */
+export const rangeeDuRoundSuivant = (r: BatchParticipant, cumul: number): Omit<BatchParticipant, 'interactive'> => ({
+  ...(Object.fromEntries(CHAMPS_DU_ROUND.flatMap((k) => (r[k] === undefined ? [] : [[k, r[k]]]))) as Pick<BatchParticipant, (typeof CHAMPS_DU_ROUND)[number]>),
+  ...cibleMesuree({ ...r, forcee: undefined, sansDe: undefined }), extendedDrDone: cumul, result: null,
+});
+
+/** La bande `etape` d'un Test étendu, redite avec les rangées `rows`. */
+export const bandeDuTestEtendu = ({ id, kind, label, stake, contexte, annulable, aLaMain, candidats, meta }: CascadeStep, rows: Omit<BatchParticipant, 'interactive'>[]): BandRowsSpec & { meta?: CascadeStepMeta } =>
+  ({ id, kind, label, stake, contexte, ...(annulable?.par === undefined ? {} : { annulable: { ...annulable, par: annulable.par } }), aLaMain, candidats, meta, rows });
+
+/** La bande `etape` d'un Test étendu que jette `jet` ; la rangée dont la ligne ne change pas garde son dé de témoin.
+ *  LDB 12 l.187-200 ; CRB 076 l.115 */
+export function avecLesRangeesDe(get: Get, etape: CascadeStep, jet: JetDuGroupe): CascadeStep {
+  const { participants = [] } = etape;
+  const { extendedDrTarget = 0, extendedDrDone = 0 } = garanti(participants[0], etape.id, 'meneur du Test étendu');
+  const rows = rangeesDuTestEtendu(jet, { extendedDrTarget, extendedDrDone }).map((r) => ({ ...r, result: participants.find((p) => p.id === r.id && p.target === r.target)?.result ?? null }));
+  return garanti(buildBand(get, bandeDuTestEtendu(etape, rows)), etape.id, 'bande du Test étendu');
 }
 
 /** Refus de la porte pour un jet qui ne nomme pas ce qu'il teste (#4848) : aucun jet ouvert. */
@@ -945,7 +987,7 @@ function refusSansSujet(ou: string): undefined {
 }
 
 /** Résout un test skill/characteristic SIMPLE (mono, côté `actorId`) en `CascadeStep`
- *  prêt pour `startCascade`/`runCascadeImmediate` — calque `openSkillTest` (`combatEffects.ts`)
+ *  prêt pour `startCascade`/`runCascadeImmediate` — calque `openSkillTest` (`effets/testDuFlux.ts`)
  *  réduit au cas générique (pas de candidats/mod social : hors périmètre du seam Ronde 0). */
 function buildMonoStep(get: Get, req: RollRequest, kind: GenreDEtape, meta?: CascadeStepMeta): CascadeStep | undefined {
   const { catalogue: cat } = get();
@@ -1025,7 +1067,7 @@ export function openRoll(get: Get, set: Set, req: RollRequest, kind: GenreDEtape
  *  l'étape tenue que les ordres d'une traversée commandent ; M/V : la fenêtre, `undefined`. Cette surface porte
  *  la cadence ; celle d'un choix (`openChoice`) passe par `openSequence`, qui ne la subit pas. */
 export function ouvrirLEtape(get: Get, set: Set, step: CascadeStep, title: string): CascadeStep[] | undefined {
-  if (surfaceDeLEtape(get, step) === 'I') {
+  if (!step.aLaMain && surfaceDeLEtape(get, step) === 'I') {
     const commandee = porteursDeLEtape(step).some((id) => surfaceOf(get, id));
     return runCascadeImmediate(get, set, [step], commandee ? undefined : { title, purpose: 'test', arret: 'vraisChoix' });
   }
@@ -1105,7 +1147,7 @@ export function openWorldTest(
  *  alors de la DÉGRADATION (fenêtre ouverte diminuée, rangée écartée), jamais du silence.
  *
  *  EXPORTÉ pour les fabriques qui montent PAR les mints sans être des mints (`nightBands` : elle
- *  regroupe des déclarations et appelle `bandStep`) et la porte sans fenêtre (`rollSansPilote`) — elles refusent par le MÊME canal, jamais par un
+ *  regroupe des déclarations et appelle `bandStep`) et les dés sans fenêtre (`testSansFenetre.ts`) — elles refusent par le MÊME canal, jamais par un
  *  `console.warn` local qui ne casserait rien en DEV. */
 export function refusePorte(msg: string): void {
   const m = `[seam] ${msg}`;
@@ -1145,6 +1187,8 @@ interface BandPorteurBase {
   essential?: boolean;
   /** Le cadre du Test de CETTE rangée (`RollParticipant.cadreDuTest`). */
   cadreDuTest?: CadreDuTest;
+  /** Le Test de CETTE rangée défend son porteur (`RollParticipant.enDefense`). */
+  enDefense?: true;
   /** Paramètres sérialisables de la conséquence PROPRE à cette rangée (jumeau du `meta` d'étape). */
   meta?: CascadeStepMeta;
 }
@@ -1171,6 +1215,7 @@ function bandRow(p: BandPorteur, difficulty: Difficulty, cat: Catalogue): BatchP
     teste,
     ...(p.essential ? { essential: true } : {}),
     ...(p.cadreDuTest ? { cadreDuTest: p.cadreDuTest } : {}),
+    ...(p.enDefense ? { enDefense: p.enDefense } : {}),
     ...(p.meta ? { meta: p.meta } : {}),
   };
 }
@@ -1201,14 +1246,14 @@ export type BandOpenSpec = BandRowsSpec & { title: string; purpose: PendingCasca
  * Rangée ORPHELINE (un `id` qu'aucun combattant ne porte) : refusée. Surfacée, elle nommerait un
  * propriétaire fantôme ; en témoin, elle roulerait un dé pour personne.
  */
-function rowSurfacee(get: Get, r: Omit<BatchParticipant, 'interactive'>, cle: string, meta: CascadeStepMeta | undefined): BatchParticipant | undefined {
+function rowSurfacee(get: Get, r: Omit<BatchParticipant, 'interactive'>, cle: string, bande: Pick<BandSpec, 'meta' | 'aLaMain'>): BatchParticipant | undefined {
   const actor = porteurParId(get(), r.id);
   if (!actor) {
     refusePorte(`bande « ${cle} » : rangée « ${r.id} » sans combattant — ni jet, ni propriétaire à lui donner. Rangée écartée.`);
     return undefined;
   }
   if (r.result) return { ...r, interactive: false };
-  return surfaceRow(get, actor.id, { ...r, interactive: true }, meta);
+  return surfaceRow(get, actor.id, { ...r, interactive: true }, bande);
 }
 
 /**
@@ -1222,8 +1267,8 @@ function rowSurfacee(get: Get, r: Omit<BatchParticipant, 'interactive'>, cle: st
 export function buildBand(get: Get, spec: BandRowsSpec): BuiltCascadeStep | undefined {
   const { catalogue: cat } = get();
   const rows = spec.porteurs
-    ? spec.porteurs.flatMap((p) => { const row = bandRow(p, spec.difficulty, cat); return row ? [surfaceRow(get, row.id, row, spec.meta)] : []; })
-    : (spec.rows ?? []).flatMap((r) => rowSurfacee(get, r, spec.id, spec.meta) ?? []);
+    ? spec.porteurs.flatMap((p) => { const row = bandRow(p, spec.difficulty, cat); return row ? [surfaceRow(get, row.id, row, spec)] : []; })
+    : (spec.rows ?? []).flatMap((r) => rowSurfacee(get, r, spec.id, spec) ?? []);
   return bandStep(spec, rows);
 }
 
@@ -1256,9 +1301,8 @@ export interface ChoiceSpec {
    *  étape de choix n'a donc QUE cette possession (cf. `groupOwner` ci-dessous). */
   actorId: string;
   /** POSSESSION DE GROUPE REFUSÉE AU TYPE (#1262 V4) : sous owner `'*'`, le choix se posant au niveau de
-   *  l'ÉTAPE (`setCascadeChoice`), n'importe quel siège trancherait la voie d'autrui. Calque de
-   *  `HostOwner` : un littéral frais était déjà refusé (propriété excédentaire), ce `never` ferme en
-   *  plus la voie d'un objet ÉLARGI passé par variable ou épandage. */
+   *  l'ÉTAPE (`setCascadeChoice`), n'importe quel siège trancherait la voie d'autrui. Ce
+   *  `never` ferme aussi la voie d'un objet ÉLARGI passé par variable ou épandage. */
   groupOwner?: never;
   /** Les VOIES offertes. `label` est du TEXTE JOUEUR marqué (#1318 V8a₁) : un bouton de choix est lu
    *  par le joueur au même titre que le titre de l'étape — le murage vaut donc aussi pour lui. `refus` =
@@ -1424,7 +1468,7 @@ export function quantityStep(spec: QuantitySpec): BuiltCascadeStep | undefined {
 
 /** Ce qui est vrai de TOUTE étape mono : un porteur, un jet, sa situation. `actorId`/`base`/`mods`/
  *  `target` ne sont PAS des champs de déclaration — le mint les pose. */
-interface MonoBase {
+interface MonoBase extends Pick<CascadeStep, 'annulable' | 'decideur' | 'aLaMain' | 'enDefense' | 'autrePartie' | 'vsGroups' | 'vsStatus' | 'etat'> {
   id: string;
   kind: GenreDEtape;
   label: PlayerText;
@@ -1444,6 +1488,8 @@ interface MonoBase {
   cadreDuTest?: CadreDuTest;
   /** Valeur cible d'un Test étendu (`RollParticipant.extendedDrTarget`). */
   extendedDrTarget?: number;
+  /** DR déjà cumulé d'un Test étendu (`RollParticipant.extendedDrDone`). */
+  extendedDrDone?: number;
   /** ENJEU du jet (#1117) — DÉCLARATION REQUISE (#1262 V2 L6d) : le champ est requis, une
    *  étape mono ne se déclare pas sans parler de son enjeu. La valeur peut être `undefined`
    *  (résiduel : un porteur non résoluble, cf. `monoStep`, qui le REFUSE bruyamment) — ce que le type
@@ -1466,8 +1512,6 @@ interface MonoBase {
   /** Les issues du jet tombé, que l'étape porte en `options` : la première, son défaut (`defaultChoice`), retenue
    *  d'avance (`chosen`), que le réglage `cascade.issue` remplace par l'autre. */
   issues?: readonly [defaut: NonNullable<CascadeStep['options']>[number], autre: NonNullable<CascadeStep['options']>[number]];
-  /** L'étape s'annule avant son dé (`annulerLEtapeCourante`), ses étapes de `remplacement` posées derrière elle. */
-  annulable?: CascadeStep['annulable'];
 }
 
 /**
@@ -1561,13 +1605,12 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
     teste,
     ...parts,
     result: parts.result ?? null,
-    ...(menace ? { menace } : {}),
-    ...(contexte ? { contexte } : {}),
+    ...contexteDuJet({ ...spec, contexte, menace }),
     ...(sujet && 'competenceAdverse' in sujet ? { competenceAdverse: sujet.competenceAdverse, vsStatus: sujet.vsStatus } : {}),
-    ...(spec.domaine ? { domaine: spec.domaine } : {}),
     ...(spec.requireSL ? { requireSL: spec.requireSL } : {}),
     ...(spec.cadreDuTest ? { cadreDuTest: spec.cadreDuTest } : {}),
     ...(spec.extendedDrTarget != null ? { extendedDrTarget: spec.extendedDrTarget } : {}),
+    ...(spec.extendedDrDone != null ? { extendedDrDone: spec.extendedDrDone } : {}),
     ...(spec.stake ? { stake: spec.stake } : {}),
     ...(spec.second ? { second: spec.second } : {}),
     ...(spec.reveal ? { reveal: spec.reveal } : {}),
@@ -1575,6 +1618,8 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
     ...(spec.meta ? { meta: spec.meta } : {}),
     ...(spec.issues ? { options: spec.issues.map((o) => ({ ...o })), defaultChoice: spec.issues[0].key, chosen: spec.issues[0].key } : {}),
     ...(spec.annulable ? { annulable: spec.annulable } : {}),
+    ...(spec.decideur ? { decideur: spec.decideur } : {}),
+    ...(spec.aLaMain ? { aLaMain: spec.aLaMain } : {}),
   // eslint-disable-next-line murs/marques -- #1262 : porte `monoStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
 }
@@ -1587,12 +1632,20 @@ export const libelleDuTeste = (teste: CeQueTeste, cat: Catalogue): string =>
  *  `undefined` : personne ne peut tenter. */
 function etapeDuGroupe(spec: Extract<MonoSpec, { groupe: GroupeDuTest }>, cat: Catalogue): BuiltCascadeStep | undefined {
   const { groupe, test, ligne, ...base } = spec;
-  const g = candidatsDuTest(groupe, test, { ...ligne, ...contexteDuJet(spec), difficulty: spec.difficulty }, cat);
-  if (!g) return undefined;
-  const teste = g.propose.teste;
-  if (!teste) return refusSansSujet(`mono « ${spec.id} » (${spec.kind})`);
-  const etape = monoStep({ ...base, rollLabel: libelleDuTeste(teste, cat), difficulty: g.propose.difficulty, actor: g.acteur, montee: ligneDuCandidat(g.propose), teste }, cat);
-  return etape && { ...etape, ...(g.propose.support ? { support: g.propose.support } : {}), ...champsDuJeuDeGroupe(g) };
+  const jeu = candidatsDuTest(groupe, test, { ...ligne, ...contexteDuJet(spec), difficulty: spec.difficulty }, cat);
+  return jeu ? etapeDuJeuDeGroupe(base, jeu, cat) : undefined;
+}
+
+/** L'étape du Test de groupe `jeu`, déjà préparé par la porte (`candidatsDuTest`) : `etapeDuGroupe`, et le Test de scène,
+ *  dont l'ouvreur habille chaque candidat de son outil. */
+export function etapeDuJeuDeGroupe(
+  base: Omit<MonoBase, 'difficulty' | 'rollLabel'>, jeu: { propose: JetDuGroupe; acteur: Combatant; candidats: CandidatDuTest[] } & Pick<CascadeStep, 'voie' | 'voies'>, cat: Catalogue,
+): BuiltCascadeStep | undefined {
+  const { propose, acteur } = jeu;
+  const { teste } = propose;
+  if (!teste) return refusSansSujet(`mono « ${base.id} » (${base.kind})`);
+  const etape = monoStep({ ...base, rollLabel: libelleDuTeste(teste, cat), difficulty: propose.difficulty, actor: acteur, montee: ligneDuCandidat(propose), teste }, cat);
+  return etape && { ...etape, ...soutienDuCandidat(propose), ...outilDuCandidat(propose), ...champsDuJeuDeGroupe(jeu) };
 }
 
 /** DÉCLARATION d'une étape à TABLE : quel tirage, pour qui. La DÉCLARATION du tirage (`table`) est
@@ -1616,16 +1669,14 @@ export interface TableSpec {
    *  le compilateur y remplace le cliquet textuel ; l'enjeu redescend ensuite à la ligne jouée (`stakeAtTableRow`, `cascade.ts`). `MonoSpec` l'a
    *  rejoint (#1262 V2 L6d).
    *
-   *  LES TROIS FAMILLES QUI RESTENT OUVERTES, chiffrées au TYPE le 2026-08-12 (sonde : rendre le champ
+   *  LES DEUX FAMILLES QUI RESTENT OUVERTES, chiffrées au TYPE le 2026-08-12 (sonde : rendre le champ
    *  requis, compter les sites de PRODUCTION qui ne compilent plus) — aucune ne tombe à 0, donc aucune
    *  ne se mure :
    *   · `RollRequest` : les 2 RELAIS génériques ici même (`openPartyTest`/`openWorldTest` transmettent
    *     l'enjeu de leur appelant). Compte VIVANT :
    *     `BASELINE_REQ` de `cascade-step-stake-guard.test.ts`, seul chiffre qui se re-mesure ;
    *   · `BandSpec` : 9 sites (dont 4 FABRIQUES de bande génériques — `nightBands`, `combatEndBands`,
-   *     `pursuitFlow`, les 2 batch de `combat/triggeredTest` — qui transmettent l'enjeu de l'étape) ;
-   *   · `HostSpec` : 13 sites (les jets HÔTES d'attaque/défense/incantation/maladresse, dont l'enjeu
-   *     est porté par la fenêtre du jet lui-même, cf. #1262 V2 lot 5a).
+   *     `pursuitFlow`, les 2 batch de `combat/triggeredTest` — qui transmettent l'enjeu de l'étape).
    *  La mesure textuelle survivante vit dans `cascade-step-stake-guard.test.ts` (baselines nominatives). */
   stake: StakeRef;
   /** VOIES offertes APRÈS le dé (#1426) — une étape porte une table ET un choix quand la décision se
@@ -1825,7 +1876,7 @@ function deGarde(etape: DieStepSpec, garde: CascadeDeResult): BuiltCascadeStep |
 
 /** Ce qui est vrai de TOUTE étape d'AFFICHAGE : une conséquence DÉJÀ arrivée, donnée à LIRE. Zéro dé,
  *  zéro décision — l'étape est l'interaction `'affichage'` (`stepInteraction`), acquittée par « Continuer ». */
-interface DisplayBase {
+interface DisplayBase extends Pick<CascadeStep, 'annulable' | 'decideur' | 'aLaMain' | 'lot'> {
   id: string;
   kind: GenreDeCascade;
   label: PlayerText;
@@ -1838,6 +1889,8 @@ interface DisplayBase {
    *  rangs de Brisé attendent la fin du coup gratuit (LDB 15 l.68). */
   fuite?: NonNullable<CascadeStep['fuite']>;
   meta?: CascadeStepMeta;
+  /** L'étape attend ce qu'un réglage engage (`CascadeStep.aEngager`). */
+  aEngager?: true;
 }
 
 /**
@@ -1861,8 +1914,8 @@ export type DisplaySpec = DisplayBase & (
  * plus, ce mint DÉRIVE `id` et `kind` de la `RevealEntry`, ce que les appliers déclarés par `kind`
  * ne survivraient pas.
  *
- * Rien à refuser ici : une étape d'affichage est toujours prête (`stepReady`), il n'existe pas de
- * déclaration qui la rendrait injouable.
+ * Rien à refuser ici : une étape d'affichage est prête (`stepReady`) dès que rien ne lui reste à engager
+ * (`aEngager`).
  */
 export function displayStep(spec: DisplaySpec): BuiltCascadeStep {
   return {
@@ -1875,6 +1928,11 @@ export function displayStep(spec: DisplaySpec): BuiltCascadeStep {
     ...(spec.faits ? { faits: spec.faits } : {}),
     ...(spec.fuite ? { fuite: spec.fuite } : {}),
     ...(spec.meta ? { meta: spec.meta } : {}),
+    ...(spec.annulable ? { annulable: spec.annulable } : {}),
+    ...(spec.decideur ? { decideur: spec.decideur } : {}),
+    ...(spec.aLaMain ? { aLaMain: spec.aLaMain } : {}),
+    ...(spec.aEngager ? { aEngager: true } : {}),
+    ...(spec.lot ? { lot: spec.lot } : {}),
   // eslint-disable-next-line murs/marques -- #1262 : porte `displayStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
 }
@@ -1956,6 +2014,8 @@ export interface DieStepSpec {
    *  (`worldOwner`), où aucun personnage n'est concerné — même exclusion que `TableSpec`. */
   actorId?: string;
   worldOwner?: boolean;
+  /** Un moment PARTAGÉ : le dé d'un porteur qu'aucun siège ne tient, montré à tous (owner `'*'`). */
+  groupOwner?: true;
   mod?: number;
   /** Dé IMPOSÉ par le producteur (injection d'un résolveur moteur) — le tirage n'en est pas moins
    *  posé par la porte : l'étape naît NON RÉSOLUE, la fenêtre la joue. */
@@ -2002,6 +2062,7 @@ export function dieStep(spec: DieStepSpec): BuiltCascadeStep | undefined {
     label: spec.label,
     ...(spec.icon ? { icon: spec.icon } : {}),
     ...(spec.worldOwner ? { worldOwner: true } : { actorId: spec.actorId }),
+    ...(spec.groupOwner ? { groupOwner: true } : {}),
     de: {
       spec: { ...spec.spec }, // #2097
       ...(spec.mod != null ? { mod: spec.mod } : {}),
@@ -2030,7 +2091,7 @@ export const deEnSilence = (get: Get, spec: DiceSpec): number | undefined => (ti
  *
  * Le COMPTEUR MONOTONE de la séquence (`PendingCascade.seq`) est versé dans l'id : c'est lui qui rend
  * l'étape UNIQUE, et c'est donc cet id qui sert d'identité à une grappe de dés
- * (`noyau/combatEffects.groupeDe`). Un compteur, jamais la longueur du tableau : celle-ci recule à
+ * (`noyau/effets/ops.groupeDe`). Un compteur, jamais la longueur du tableau : celle-ci recule à
  * chaque troncature, et re-servirait l'id d'une étape survivante.
  */
 export function pushDie(set: Set, spec: DieStepSpec, purpose: PendingCascade['purpose'] | ((s: Jeu) => PendingCascade['purpose'])): void {
@@ -2044,7 +2105,7 @@ export function pushDie(set: Set, spec: DieStepSpec, purpose: PendingCascade['pu
  * in-adressable, et la garde d'unicité (`cascade.assertIdsUniques`) refuserait l'append.
  *
  * Le rang vient de la DÉRIVATION UNIQUE du compteur (`cascade.compteurDeSequence`, celle-là même que
- * `pushStep` applique à l'append) : fenêtre d'insertion comprise — un hôte minté PENDANT l'application
+ * `pushStep` applique à l'append) : fenêtre d'insertion comprise — une étape mintée PENDANT l'application
  * d'une étape prenait sinon un rang périmé, donc un id déjà pris. `purpose` omis = la séquence en
  * place, quelle qu'elle soit (sous-jeux à séquence unique : poursuite, taverne, voyage).
  */
@@ -2052,71 +2113,21 @@ export function idDansLaSequence(get: Get, base: string, purpose?: PendingCascad
   return `${base}-${compteurDeSequence(get(), purpose)}`;
 }
 
-/** Ce qui est vrai de TOUTE étape hôte : elle nomme son jet, et rien du montage. */
-interface HostBase {
-  id: string;
-  kind: GenreDeCascade;
-  label?: PlayerText;
-  icon?: IconId;
-  stake?: StakeRef;
-  meta?: CascadeStepMeta;
-  /** Les candidats du Test de groupe que l'étape héberge (`candidatsDuTest`). #6561 */
-  candidats?: CandidatDuTest[];
-  /** La voie retenue et chaque voie du Test de groupe à voies que l'étape héberge, ses candidats et l'équipe proposée
-   *  (`candidatsDuTest`). LDB 12 l.195 */
-  voie?: IdDeVoie;
-  voies?: CascadeStep['voies'];
+/** DÉCLARATION d'une étape d'incantation : le lancement qu'elle joue (`CascadeStepMeta.incantation`), son lanceur, les candidats de son
+ *  Test de groupe (`candidatsDuTest`, #6561) ; `groupOwner`, le Sort d'un ennemi, un moment partagé (owner `'*'`). */
+export interface IncantationSpec extends Pick<DisplayBase, 'id' | 'label' | 'icon'>, Pick<CascadeStep, 'candidats'> {
+  actorId: string;
+  incantation: IncantationDue;
+  groupOwner?: true;
 }
 
-/**
- * POSSESSION d'une étape HÔTE — deux formes, et le compilateur tient l'exclusion (calque `DisplaySpec`) :
- *  - `actorId` : le JETEUR, dont la possession route la fenêtre (`modalArbiter`, entrée `cascade`).
- *    `groupOwner` peut s'y ajouter pour un moment PARTAGÉ (Sort d'un ennemi : opposition de cible +
- *    Contre-sort multi, désengagement à deux acteurs joués) → owner `'*'`, le porteur restant nommé ;
- *  - `groupOwner` SEUL : un jet de GROUPE sans porteur nommé (enfoncer une porte à plusieurs, EDO
- *    Appendice 2) — chacun pilote ses héros, aucun acteur unique n'existe. Sans cette forme, le
- *    dernier producteur de `groupOwner` devait monter son étape À LA MAIN, hors de la porte (#1262 V2 L4).
- *
- * Une étape hôte dit donc TOUJOURS à qui elle appartient : `{}` ne compile pas — et `undefined`
- * rendrait la fenêtre au SIÈGE DU MONDE SEUL (`sieges.siegeDe`), volant le jet des autres sièges.
- */
-type HostOwner =
-  | { actorId: string; groupOwner?: boolean }
-  | { groupOwner: true; actorId?: never };
-
-/** DÉCLARATION d'une étape HÔTE : sa donnée vit dans le `pending*` de son `jet` (`PENDING_BY_JET`). */
-export type HostSpec = HostOwner & HostBase & { jet: HostJet };
-
-/**
- * CONSTRUCTEUR d'étape HÔTE (#1262 B6) — « une situation = une modale » : le jet d'attaque/défense/
- * incantation/… EST l'étape, et ses données vivent dans le `pending*` coexistant que la fenêtre rend
- * (`modalArbiter`, entrée `cascade`, `covers`).
- *
- * Le pending DOIT déjà être posé : une étape hôte sans sa donnée ouvre une fenêtre que son hook ne
- * sait pas rendre, et que l'auto-résolution de cadence valide à vide. Le mint le VÉRIFIE (DEV :
- * throw), d'où le `get` — un constructeur pur ne pourrait pas le savoir. L'offre de frappe suivante a pour
- * donnée l'enchaînement ouvert de son acteur (`slotsDeJet.enchainementOuvert`, #5636).
- */
-export function hostStep(get: Get, spec: HostSpec): BuiltCascadeStep | undefined {
-  const slot = PENDING_BY_JET[spec.jet];
-  if (get()[slot] == null && !enchainementOuvert(get(), spec)) {
-    refusePorte(`hôte « ${spec.id} » (jet:'${spec.jet}') : \`${slot}\` n'est pas posé — la fenêtre n'aurait `
-      + 'aucune donnée à rendre, et la cadence auto la validerait à vide. Aucune fenêtre ouverte.');
-    return undefined;
-  }
+/** CONSTRUCTEUR d'étape d'incantation : son jet vit sous sa charge (`etapeDIncantation.ts`), jamais dans l'étape. */
+export function incantationStep(spec: IncantationSpec): BuiltCascadeStep {
   return {
-    id: spec.id,
-    kind: spec.kind,
-    jet: spec.jet,
-    ...(spec.actorId ? { actorId: spec.actorId } : {}),
-    ...(spec.label ? { label: spec.label } : {}),
-    ...(spec.icon ? { icon: spec.icon } : {}),
+    ...displayStep({ id: spec.id, kind: 'incantation', label: spec.label, icon: spec.icon, actorId: spec.actorId, meta: { incantation: spec.incantation } }),
     ...(spec.groupOwner ? { groupOwner: true } : {}),
-    ...(spec.stake ? { stake: spec.stake } : {}),
-    ...(spec.meta ? { meta: spec.meta } : {}),
     ...champsDuJeuDeGroupe(spec),
-  // eslint-disable-next-line murs/marques -- #1262 : porte `hostStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
-  } as BuiltCascadeStep;
+  };
 }
 
 /**
@@ -2170,14 +2181,17 @@ export function openSequence(get: Get, set: Set, opts: {
 }
 
 /**
- * Joue une séquence d'étapes : elle s'ouvre (`openSequence`) dès qu'une étape attend un vrai choix (`attendUnVraiChoix`,
- * un dé que le siège peut poser compris), sinon ses dés tombent et s'appliquent sur place, dits au journal. L'appelant lit
- * à ses porteurs de suite (`comptePorteursDeSuite`) si une étape lui a pris la main. #1474
+ * Joue une séquence d'étapes : elle s'ouvre (`openSequence`, sa `borne` comprise) dès qu'une étape attend un vrai choix
+ * (`attendUnVraiChoix`, un dé que le siège peut poser compris), sinon ses dés tombent et s'appliquent sur place, dits au journal, et la
+ * suite de l'appelant ne porte pas la borne. Rend `true` si elle s'est ouverte. L'appelant lit à ses porteurs de suite
+ * (`comptePorteursDeSuite`) si une étape jouée sur place lui a pris la main. #1474
  */
-export function jouerLaSequence(get: Get, set: Set, sequence: { title: string; icon?: IconId; purpose: PendingCascade['purpose']; steps: readonly BuiltCascadeStep[] }): void {
+export function jouerLaSequence(get: Get, set: Set, sequence: Pick<Parameters<typeof openSequence>[2], 'title' | 'icon' | 'purpose' | 'steps' | 'borne'>): boolean {
   const { steps, title, purpose } = sequence;
-  if (steps.some((e) => attendUnVraiChoix(get, e))) openSequence(get, set, sequence);
+  const ouverte = steps.some((e) => attendUnVraiChoix(get, e));
+  if (ouverte) openSequence(get, set, sequence);
   else if (steps.length) runCascadeImmediate(get, set, [...steps], { title, purpose, arret: 'vraisChoix' });
+  return ouverte;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -2219,11 +2233,6 @@ export function pushTable(set: Set, spec: Declaree<TableSpec>): void {
 /** APPEND d'un AFFICHAGE à la séquence de combat. */
 export function pushDisplay(set: Set, spec: Declaree<DisplaySpec>): void {
   pushStep(set, (index) => displayStep(declare(spec, index)), 'combat');
-}
-
-/** APPEND d'une étape HÔTE à la séquence de combat. */
-export function pushHost(get: Get, set: Set, spec: Declaree<HostSpec>): void {
-  pushStep(set, (index) => hostStep(get, declare(spec, index)), 'combat');
 }
 
 /** Un jet demandé à une source de dés : sa clé (`cleDeDe`, son rang dans son flux et le flux), son flux, son dé entier, ce
@@ -2287,3 +2296,10 @@ export function facesMoyennes(naitre: (des: SourceDeDes) => void): FacesDeNaissa
 
 /** La source sans dé : lève `DeSansPorte` au premier dé demandé. */
 export const sourceSansDe: SourceDeDes = frapperUneSource((jet) => { throw new DeSansPorte(jet.flux, jet.libelle); });
+
+/** Le d100 du jeteur, dans sa fenêtre. */
+export const jeterAuDe = (cat: Catalogue): Jeteur => (jet, cible) => jeterLeD100(jet, cible, battleRng(), cat);
+
+/** Le jet posé `t` rejeté pour `jet`, sur la même cible. LDB 12 l.40 */
+export const rejeter = (jet: JetDeTest, t: JetPose & Pick<TestResult, 'base'>, cat: Catalogue): TestResult =>
+  relancer(() => jeterLeTest(jet, cibleDe({ ...t, drDAvantage: undefined }), battleRng(), t.base, undefined, cat));

@@ -17,13 +17,13 @@ export function formeDeLocalisation(shape: BodyShape, cat: Catalogue): BodyShape
 
 /** LDB « Point d'Impact des Créatures » p.312. */
 export function hitLocationByShape(reversed: number, shape: BodyShape = 'humanoide', cat: Catalogue = catalogueDuProcessus()): HitLocation {
-  return findTableEntry(tablesDuCorps(cat).shapes[formeDeLocalisation(shape, cat)], reversed).loc;
+  return findTableEntry(tablesDuCorps(cat).shapes[formeDeLocalisation(shape, cat)], reversed).localisation;
 }
 
 /** Les bras que `c` porte encore, dans l'ordre des mains : ceux de sa forme, sans ceux qu'il a perdus. CRB 038 l.160 ; #6164 */
 export function brasPresents(c: Combatant, cat: Catalogue): HitLocation[] {
   const { shapes } = garanti(cat['localisation.json'], 'localisation', 'table de localisation');
   const forme = shapes[c.bodyShape ?? 'humanoide'] ?? shapes.humanoide;
-  return MAINS.map(brasDeLaMain).filter((loc) => forme.some((e) => e.loc === loc)
+  return MAINS.map(brasDeLaMain).filter((loc) => forme.some((e) => e.localisation === loc)
     && !c.traumas?.some((t) => t.location === loc && t.partieDuBras === 'bras'));
 }

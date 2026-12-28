@@ -4,12 +4,14 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { openAttackCascade } from './combat/attaque';
-import { startDisengage } from './combat/deplacement';
-import { openCastCascade, openCastOpposition, shareCastStep } from './combat/incantation';
-import { applyMiscast, resolveDeviation } from './combat/enchainement';
+import { startDisengage } from './rompreLeContact';
+import { etapeTenue } from './rompreLeContact.testkit';
+import { ouvrirLIncantation } from './combat/incantation';
+import { applyMiscast } from './combat/contrecoupDuSort';
+import { resolveDeviation } from './combat/suiteDuCoup';
 import { previewCritEntry } from './combat/critique';
 import { subirLeCritiqueDeStructure } from './critiqueDeStructure.testkit';
-import { ouvrirLaDefense } from './defenseReactive.testkit';
+import { ouvrirLaDefense, idDeLaDefense } from './defenseReactive.testkit';
 import { stakeAtTableRow } from './cascade';
 import { combatStakeRef } from '../data';
 import { ownsLocal } from './netOwnership';
@@ -19,11 +21,11 @@ import { seedBattleRng } from './battleRng';
 import { resolveCritique } from '../engine/critical';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep } from './pendings/cascade';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { entreeDeNarration } from '../engine/journal';
-import { fixtureText } from '../i18n/fixtureText';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours, etapeDeLaDefense } from './combat/oppositionDuCoup';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -31,13 +33,11 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /**
  * LES HÔTES DE JET DE COMBAT PAR LA PORTE (#1262 V1 lot 5a) — Désengagement, Défense (×3),
  * Attaque, Maladresse, Incantation. Ce que ces tests verrouillent, site par site :
- *  - l'étape hôte NAÎT du mint (`hostStep`), qui exige le `pending*` porteur de sa donnée : le site
- *    pose donc son pending AVANT d'ouvrir, et une fenêtre fantôme (étape sans donnée, validée à vide
+ *  - l'étape NAÎT de son mint, avec sa donnée : une fenêtre fantôme (étape sans donnée, validée à vide
  *    par la cadence auto) n'est pas atteignable depuis ces chemins ;
  *  - la POSSESSION de la fenêtre est celle du porteur, mesurée EN COOP (#1262 B7 : en solo tous les
  *    prédicats de siège coïncident — un test local ne prouve rien) ;
- *  - `groupOwner` du CAST (moment PARTAGÉ d'incantation) ne se pose que par le mint, à l'ouverture
- *    comme à la bascule `shareCastStep` ;
+ *  - `groupOwner` du CAST (moment PARTAGÉ d'incantation) ne se pose que par le mint, à l'ouverture ;
  *  - les AFFICHAGES adossés à ces situations (Imparfaite/Colère, Critique de Structure) passent par
  *    leur mint sans rien perdre de leur en-tête ni de leur enjeu.
  */
@@ -67,22 +67,23 @@ function setup(enemyPos: { x: number; y: number }, enemyWeapons: Weapon[], net: 
   } as unknown as BattleState;
   banc.setState({
     battle, mode: 'battle', scene: testScene(), party: [hero],
-    pendingDefense: null, pendingAttack: null, pendingDisengage: null, pendingCast: null,
     pendingCascade: null, suspendedCascades: [],
     net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {}, ...net },
   } as never);
   return { enemy, hero };
 }
 
-const etape = (jet: CascadeStep['jet']): CascadeStep | undefined =>
-  banc.getState().pendingCascade?.participants.find((s) => s.jet === jet);
+const etapeDAttaque = (): CascadeStep | undefined =>
+  banc.getState().pendingCascade?.participants.find((s) => s.kind === 'jetDAttaque');
+const etapeDIncantation = (): CascadeStep | undefined =>
+  banc.getState().pendingCascade?.participants.find((s) => s.kind === 'incantation');
 
 describe('#1262 lot 5a — DÉFENSE : la fenêtre naît du pending, et va au siège du défenseur', () => {
-  it('mêlée réactive : `pendingDefense` posé PUIS l’étape hôte mintée (jamais l’inverse)', () => {
+  it('mêlée réactive : l’étape porte la défense due', () => {
     const { enemy, hero } = setup({ x: 1, y: 0 }, [sword]);
     expect(ouvrirLaDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], { passe: PASSE })).toBe(true);
-    expect(banc.getState().pendingDefense, 'la donnée que la fenêtre rend').not.toBeNull();
-    const st = etape('defense')!;
+    expect(defenseEnCours(banc.getState()), 'la donnée que la fenêtre rend').not.toBeNull();
+    const st = etapeDeLaDefense(banc.getState())!;
     // Id DÉRIVÉ du compteur de la séquence (#1852) : une seconde défense (attaque gratuite) rejoint la
     // même séquence, et deux étapes d'un id constant y seraient in-adressables.
     expect(st.id).toBe('defense-jet-0');
@@ -102,26 +103,26 @@ describe('#1262 lot 5a — DÉFENSE : la fenêtre naît du pending, et va au si�
   it('tir réactif (Bout Portant) : même mint, même possession', () => {
     const { enemy, hero } = setup({ x: 1, y: 0 }, [bow]);
     expect(ouvrirLaDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], { passe: PASSE })).toBe(true);
-    expect(banc.getState().pendingDefense!.modes).toContain('esquive');
-    expect(etape('defense')!.actorId).toBe(hero.id);
+    expect(defenseEnCours(banc.getState())!.modes).toContain('esquive');
+    expect(etapeDeLaDefense(banc.getState())!.actorId).toBe(hero.id);
     expect(modalOwnerOf(banc.getState())).toBe(hero.id);
   });
 
-  it('interposition du chemin PILOTÉ (`openSurfacedDefense`) : l’attaque qu’aucun humain ne tient, jouée d’office (#3892), interpose la Défense du héros — étape hôte + pending cohérents', () => {
+  it('interposition du chemin PILOTÉ (`openSurfacedDefense`) : l’attaque qu’aucun humain ne tient, jouée d’office (#3892), interpose la Défense du héros — étape au défenseur', () => {
     const { enemy, hero } = setup({ x: 1, y: 0 }, [sword]);
     openAttackCascade(banc.getState, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
-    expect(etape('attaque')!.committed, 'l’attaque a été lancée et validée par ses verbes').toBe(true);
-    expect(banc.getState().pendingDefense).not.toBeNull();
-    expect(etape('defense')!.actorId).toBe(hero.id);
+    expect(etapeDAttaque()!.committed, 'l’attaque a été lancée et validée par ses verbes').toBe(true);
+    expect(defenseEnCours(banc.getState())).not.toBeNull();
+    expect(etapeDeLaDefense(banc.getState())!.actorId).toBe(hero.id);
   });
 });
 
-describe('#1262 lot 5a — ATTAQUE : l’étape hôte suit son `pendingAttack`', () => {
-  it('l’étape `attack-jet` est mintée sur le pending posé, et porte l’ATTAQUANT', () => {
+describe('#1262 lot 5a — ATTAQUE : l’étape porte son coup', () => {
+  it('l’étape `attack-jet` porte le coup et l’ATTAQUANT', () => {
     const { hero, enemy } = setup({ x: 1, y: 0 }, [sword]);
     openAttackCascade(banc.getState, banc.setState, { attackerId: hero.id, targetId: enemy.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
-    expect(banc.getState().pendingAttack).not.toBeNull();
-    const st = etape('attaque')!;
+    expect(attaqueEnCours(banc.getState())).not.toBeNull();
+    const st = etapeDAttaque()!;
     expect(st.id).toBe('attack-jet-0'); // id DÉRIVÉ du compteur de la séquence d'accueil (#1852)
     expect(st.kind).toBe('jetDAttaque');
     expect(st.actorId).toBe(hero.id);
@@ -135,31 +136,25 @@ describe('#1262 lot 5a — ATTAQUE : l’étape hôte suit son `pendingAttack`',
   });
 });
 
-describe('#1262 lot 5a — DÉSENGAGEMENT : le menu est hôté sur `pendingDisengage`', () => {
-  it('l’étape `disengage` est mintée après la pose du pending, et porte le fuyard', () => {
+describe('Désengagement : la voie est un choix de la cascade', () => {
+  it('l’étape `desengagement` porte le fuyard', () => {
     const { enemy, hero } = setup({ x: 1, y: 0 }, [sword]);
     hero.engagedWith = [enemy.id];
     enemy.engagedWith = [hero.id];
     startDisengage(banc.getState, banc.setState, hero);
-    expect(banc.getState().pendingDisengage!.moverId).toBe(hero.id);
-    const st = etape('desengagement')!;
-    expect(st.id).toBe('disengage');
-    expect(st.kind).toBe('desengagement');
-    expect(st.actorId).toBe(hero.id);
+    expect(etapeTenue(banc.getState(), 'desengagement')).toMatchObject({ actorId: hero.id, meta: { choiceTargetId: enemy.id } });
     expect(modalOwnerOf(banc.getState()), 'COOP : le fuyard de l’invité tranche SON désengagement').toBe(hero.id);
   });
 });
 
 describe('#1262 lot 5a — INCANTATION : `groupOwner` ne se pose QUE par le mint', () => {
-  function poseCast(casterId: string, targetId: string) {
-    banc.setState({ pendingCast: { casterId, targetId, spellId: 'chute', missile: false, result: null } } as never);
-  }
+  const incanter = (lanceur: Combatant, cible: Combatant) =>
+    ouvrirLIncantation(banc.getState, banc.setState, lanceur, { casterId: lanceur.id, targetId: cible.id, spellId: 'chute', missile: false, result: null });
 
   it('lanceur HÉROS : l’étape porte le lanceur, pas de possession partagée', () => {
     const { hero, enemy } = setup({ x: 1, y: 0 }, [sword]);
-    poseCast(hero.id, enemy.id);
-    openCastCascade(banc.getState, banc.setState, hero);
-    const st = etape('incantation')!;
+    incanter(hero, enemy);
+    const st = etapeDIncantation()!;
     expect(st.id).toBe(`incantation-${hero.id}-0`); // id DÉRIVÉ du compteur de la séquence d'accueil (#1852)
     expect(st.kind).toBe('incantation');
     expect(st.groupOwner).toBeUndefined();
@@ -168,73 +163,11 @@ describe('#1262 lot 5a — INCANTATION : `groupOwner` ne se pose QUE par le mint
 
   it('lanceur ENNEMI : le MINT pose `groupOwner` (moment partagé), l’arbitre ouvre à tous', () => {
     const { enemy, hero } = setup({ x: 1, y: 0 }, [sword]);
-    poseCast(enemy.id, hero.id);
-    openCastCascade(banc.getState, banc.setState, enemy);
-    expect(etape('incantation')!.groupOwner, 'posé par le mint, jamais à la main au call-site').toBe(true);
+    incanter(enemy, hero);
+    expect(etapeDIncantation()!.groupOwner, 'posé par le mint, jamais à la main au call-site').toBe(true);
     expect(modalOwnerOf(banc.getState())).toBe('*');
   });
 
-  /** Deux HÉROS de sièges distincts : la cible du Sort est JOUÉE, donc sa rangée d'opposition est
-   *  interactive — la seule configuration où `shareCastStep` bascule sur le chemin RÉEL. */
-  function deuxHeros() {
-    const wiz = mk('h', 'heros', { x: 0, y: 0 }, [sword]);
-    const cible = mk('h2', 'heros', { x: 1, y: 0 }, [sword]);
-    const battle = {
-      combatants: [wiz, cible], order: [wiz.id, cible.id], baseOrder: [wiz.id, cible.id],
-      turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
-      movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
-    } as unknown as BattleState;
-    banc.setState({
-      battle, mode: 'battle', scene: testScene(), party: [wiz, cible],
-      pendingCast: null, pendingCastOpposition: null, pendingCascade: null, suspendedCascades: [],
-      net: { ...banc.getState().net, mode: 'hote', mySeat: 0, gmSeat: undefined, ownership: { h2: 1 } },
-    } as never);
-    return { wiz, cible };
-  }
-
-  it('CHEMIN RÉEL (opposition de cible, jet posé) : le remint ne perd AUCUN champ de l’étape', () => {
-    const { wiz, cible } = deuxHeros();
-    banc.setState({ pendingCast: { casterId: wiz.id, targetId: cible.id, spellId: 'fauche-demon', missile: false, result: null } } as never);
-    openCastCascade(banc.getState, banc.setState, wiz);
-    // `jetLancer('incantation')` pose le résultat DANS `pendingCast` (jamais sur l'étape hôte) : l'état d'avant-bascule
-    // est donc celui d'un jet DÉJÀ lancé, pas celui d'une cascade fraîche.
-    const pc0 = banc.getState().pendingCast!;
-    banc.setState({ pendingCast: { ...pc0, result: { cast: true, roll: 21, target: 60, sl: 2, isCritical: false, isFumble: false } } } as never);
-    const avant = { ...etape('incantation')! };
-    expect(openCastOpposition(banc.getState, banc.setState, banc.getState().pendingCast!, [cible])).toBe(true);
-    const apres = etape('incantation')!;
-    expect(Object.keys(avant).filter((k) => !(k in apres)), 'aucun champ de l’étape réelle n’est perdu au remint').toEqual([]);
-    expect({ ...apres, groupOwner: undefined }, 'seule la possession change').toEqual({ ...avant, groupOwner: undefined });
-    expect(apres.groupOwner).toBe(true);
-    expect(modalOwnerOf(banc.getState()), 'la fenêtre porte les jets de DEUX sièges').toBe('*');
-  });
-
-  it('CONTRAT du remint : une étape hôte ne porte QUE sa déclaration — le reste ne survit pas', () => {
-    const { wiz, cible } = deuxHeros();
-    banc.setState({ pendingCast: { casterId: wiz.id, targetId: cible.id, spellId: 'fauche-demon', missile: false, result: null } } as never);
-    openCastCascade(banc.getState, banc.setState, wiz);
-    // Champs POSÉS À LA MAIN sur l'étape hôte — ce qu'aucune couture de cast ne fait (la situation vit
-    // dans `pendingCast`). Le remint les DÉTRUIT : c'est le contrat, pas un accident.
-    const p = banc.getState().pendingCascade!;
-    banc.setState({ pendingCascade: { ...p, participants: p.participants.map((s, i) => (i === 0
-      ? { ...s, result: { roll: 12, target: 60, sl: 4, success: true }, outcome: [{ entree: entreeDeNarration(fixtureText('déjà affiché')) }], fixed: true } : s)) } } as never);
-    shareCastStep(banc.getState, banc.setState, [wiz.id, cible.id], wiz.id);
-    const apres = etape('incantation')! as unknown as Record<string, unknown>;
-    expect(apres.groupOwner).toBe(true);
-    expect(apres.result, 'un jet n’est jamais scellé sur l’étape hôte (il vit dans le pending)').toBeUndefined();
-    expect(apres.outcome).toBeUndefined();
-    expect(apres.fixed).toBeUndefined();
-    expect(Object.keys(apres).sort(), 'la déclaration, et rien d’autre').toEqual(['actorId', 'groupOwner', 'id', 'jet', 'kind']);
-  });
-
-  it('`shareCastStep` SANS `pendingCast` ne bascule rien (le mint refuse la fenêtre orpheline)', () => {
-    const { hero, enemy } = setup({ x: 1, y: 0 }, [sword]);
-    poseCast(hero.id, enemy.id);
-    openCastCascade(banc.getState, banc.setState, hero);
-    banc.setState({ pendingCast: null } as never); // la donnée a disparu : plus rien à partager
-    expect(() => shareCastStep(banc.getState, banc.setState, [hero.id, enemy.id], hero.id)).toThrow(/pendingCast/);
-    expect(etape('incantation')!.groupOwner, 'l’étape n’a PAS été mutée par un chemin de secours').toBeUndefined();
-  });
 });
 
 describe('#1262 lot 5a — MALADRESSE : sa charge vit sur l’étape', () => {
@@ -245,8 +178,8 @@ describe('#1262 lot 5a — MALADRESSE : sa charge vit sur l’étape', () => {
       const { enemy, hero } = setup({ x: 1, y: 0 }, [sword]);
       seedBattleRng(sd);
       if (!ouvrirLaDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], { passe: PASSE })) continue;
-      banc.getState().jetLancer('defense');
-      const pd = banc.getState().pendingDefense!;
+      banc.getState().jetLancer('cascade', idDeLaDefense(banc.getState()));
+      const pd = defenseEnCours(banc.getState())!;
       const d = pd.result?.defenderDetail;
       if (d && !d.success && d.roll % 11 === 0) seed = sd;
     }
@@ -255,12 +188,12 @@ describe('#1262 lot 5a — MALADRESSE : sa charge vit sur l’étape', () => {
     const { enemy, hero } = setup({ x: 1, y: 0 }, [sword]);
     seedBattleRng(seed);
     ouvrirLaDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], { passe: PASSE });
-    banc.getState().jetLancer('defense');
-    const res = banc.getState().pendingDefense!.result!;
+    banc.getState().jetLancer('cascade', idDeLaDefense(banc.getState()));
+    const res = defenseEnCours(banc.getState())!.result!;
     const crit = resolveCritique('ldb', hero, 'corps', { forcedRoll: 30 });
     // Reprise d'une attaque SUSPENDUE par la fenêtre de Critique de la victime (`resolveDeviation` est
     // le corps de l'applier `deviation`) : c'est là que la Maladresse du défenseur s'appende.
-    banc.setState({ pendingDefense: null, pendingCascade: null } as never);
+    banc.setState({ pendingCascade: null } as never);
     resolveDeviation(banc.getState, banc.setState, 'cons-deviation-reprise', {
       mode: 'melee', suite: { passe: PASSE }, attackerId: enemy.id, targetId: hero.id, weapon: sword, res,
       crit, decides: [], reveal: previewCritEntry(hero, crit, 'coup-critique', { attackerId: enemy.id, weapon: sword.label }), resumeAfter: false,

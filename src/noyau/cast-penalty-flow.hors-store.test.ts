@@ -9,6 +9,7 @@ import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { carryOverState } from '../engine/persistence';
 import type { Combatant } from '../engine/types';
 import { FIN } from '../engine/journal.testkit';
+import { incantationEnCours } from './etapeDIncantation';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -32,7 +33,7 @@ describe('gates d\'incantation', () => {
     p.castPenalties = [{ label: 'Vous abusez de ma patience', skill: 'priere', blocked: true, roundsLeft: 5 }];
     banc.setState({ party: [p] as Combatant[] });
     banc.getState().incanterLeSort(p.id, 'benediction-de-guerison', p.id);
-    expect(banc.getState().pendingCast).toBeNull();
+    expect(incantationEnCours(banc.getState())).toBeNull();
     expect(banc.getState().refus?.raison).toEqual({ motif: 'priereBloquee', qui: 'Prêtre', par: 'Vous abusez de ma patience' });
   });
 

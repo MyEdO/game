@@ -8,20 +8,21 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { composer, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { schema as vehiculesSchema } from '../data/schemas/defs/vehicles';
+import { schema as vehiculesSchema } from '../data/schemas/defs/voyage/vehicles';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import vehiculesJson from '../data/vehicles.json';
 import { stacks } from '../engine/conditions';
 import { applyOps } from '../engine/ops';
 import { blessuresPosees } from '../engine/characteristics';
-import { loadedAmmo, weaponWithAmmo } from '../engine/items';
+import { loadedAmmo, weaponWithAmmo } from '../engine/items/munitions';
 import { etatDeLaJauge, jaugesTenues } from '../engine/jauges';
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
 import type { Combatant, ShipPoste } from '../engine/types';
 import { catalogueDuBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade, type PoseDe } from './cascade.testkit';
-import { codexLookupById, type CodexRow } from './codex/registry';
+import { codexLookupById } from './codex/registry';
+import type { CodexRow } from './codex/fiche';
 import { atteintsDuCoup } from './combat/critique';
 import { refusDeLaManoeuvre, refusDeLaPiece } from './combatManeuvers';
 import { cliquerSurLeCombattant } from './combatOrParty';
@@ -30,6 +31,8 @@ import type { SceneEntity } from './monde/scene';
 import { bordQuiSepare, serveAtPoste } from './monde/shipPostes';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { attaqueEnCours } from './combat/attaqueEnCours';
+import { lancerLAttaque } from './attaque.testkit';
 
 const AU_TRIPLE_CANON = 'tank-a-vapeur-au-triple-canon';
 const AU_CANON = 'tank-a-vapeur-au-canon-a-vapeur';
@@ -39,7 +42,7 @@ const BOULET = 'boulet-de-tank-et-poudre';
 
 poserLeDataset('vehicles', (l) => {
   const tank = l.find((v) => v.id === AU_CANON)!;
-  const piece = (engin: 'mortier-a-vapeur' | 'pierrier-de-tank' | 'triple-canon-feu-d-enfer', ammo: Record<string, number>, plus: object = {}) => ({ engin: { id: engin }, nombre: 1, station: { id: 'tir' as const }, ammo, ...plus });
+  const piece = (engin: 'mortier-a-vapeur' | 'pierrier-de-tank' | 'triple-canon-feu-d-enfer', ammo: Record<string, number>, plus: object = {}) => ({ engin: { id: engin }, count: 1, station: { id: 'tir' as const }, munitions: ammo, ...plus });
   return [...l,
     { ...tank, id: 'tank-au-mortier-de-test', label: 'Tank au mortier', postes: [piece('mortier-a-vapeur', { 'bombe-de-mortier': 2, 'bombe-incendiaire-mortier': 2 }, { cout: { ...VAPEUR, points: 4 }, unParRound: true }), piece('pierrier-de-tank', { 'balles-et-poudre-pierrier': 5, 'petites-munitions-et-poudre-pierrier': 5 })] },
     // La même pièce sans son tir unique : sa Salve s'enchaîne au même Tour. EW 19 l.104
@@ -75,11 +78,11 @@ function tirer(cible: string, de = 35, autre = 95): number | undefined {
   let seuil: number | undefined;
   lesDesA(5, de, () => {
     if (g().battle!.selectedAttack !== 'poste') g().armerLAttaque('poste');
-    for (let n = 0; n < 2 && !g().pendingAttack && !g().pendingCascade; n++) cliquerSurLeCombattant(banc.getState, cible);
-    if (g().pendingAttack) {
-      g().jetLancer('attaque');
-      seuil = g().pendingAttack?.result?.attackerDetail?.target;
-      g().jetValider('attaque');
+    for (let n = 0; n < 2 && !attaqueEnCours(g()) && !g().pendingCascade; n++) cliquerSurLeCombattant(banc.getState, cible);
+    if (attaqueEnCours(g())) {
+      lancerLAttaque(g());
+      seuil = attaqueEnCours(g())?.result?.attackerDetail?.target;
+      g().jetValider('cascade');
     } else if (g().pendingCascade) g().jetLancer('cascade');
   });
   lesDesA(5, autre, () => { draineCascade(banc.getState, 200); });
@@ -150,10 +153,10 @@ describe('un coup de 20 Blessures (EW 17 ; EW 19 l.112-131)', () => {
       tourDe(banc, 'h0');
       lu('h0').weapons = [{ label: 'Masse', uid: 'masse', type: 'melee', damage: { plusBF: false, flat }, qualities: [{ id: 'inoffensive' }] }];
       const deja = pertes('char');
-      for (let i = 0; i < 2 && !g().pendingAttack; i++) cliquerSurLeCombattant(banc.getState, 'char');
+      for (let i = 0; i < 2 && !attaqueEnCours(g()); i++) cliquerSurLeCombattant(banc.getState, 'char');
       if (g().pendingMountTarget) g().fenetreChoisir('cibleDeMonture', 'cible', 'char');
-      lesDesA(5, 12, () => { g().jetLancer('attaque'); });
-      lesDesA(5, de, () => { g().jetValider('attaque'); });
+      lesDesA(5, 12, () => { lancerLAttaque(g()); });
+      lesDesA(5, de, () => { g().jetValider('cascade'); });
       if (essai) expect(pertes('char') - deja).toBe(blessures);
       flat -= pertes('char') - deja - blessures;
     }
@@ -288,9 +291,9 @@ describe('la Salve du triple canon (EW 19 l.34, l.91-110)', () => {
     servir('h0', 0);
     lesDesA(5, 88, () => {
       g().armerLAttaque('poste');
-      for (let n = 0; n < 2 && !g().pendingAttack; n++) cliquerSurLeCombattant(banc.getState, 'proche');
-      g().jetLancer('attaque');
-      g().jetValider('attaque');
+      for (let n = 0; n < 2 && !attaqueEnCours(g()); n++) cliquerSurLeCombattant(banc.getState, 'proche');
+      lancerLAttaque(g());
+      g().jetValider('cascade');
     });
     const file = [4];
     draineCascade(banc.getState, 200, (e) => (('de' in e && e.de && !e.de.result) || (e.table && !e.table.result) ? file.shift() : undefined));

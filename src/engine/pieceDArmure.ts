@@ -4,7 +4,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import type { QualityCapabilities } from '../data/schemas/defs/qualities';
+import type { QualityCapabilities } from '../data/schemas/defs/objets/qualities';
 import { refKey } from './careerSlots';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { sauveDe, type CoupASauver } from './traits/dispatch';

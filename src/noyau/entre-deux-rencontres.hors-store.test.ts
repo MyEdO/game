@@ -2,8 +2,9 @@
  * ENTRE DEUX RENCONTRES (#4833) : sur une scène générée, le repos du noyau joue la récupération et dit pourquoi elle est
  * nulle (LDB 16 l.74 ; LDB 18 l.296, l.338) ; la nuit joue ses Rounds (LDB 16 l.76, l.105) ; la fin de convalescence
  * d'une fracture passe par la nuit du noyau (LDB 18 l.202) ; l'infirmerie dit toujours pourquoi elle ne soigne pas (LDB 09 l.260) et son soigneur se choisit
- * (réglage `soins.soigneur`, Soutien LDB 12).
+ * (réglage `cascade.soigneur`, Soutien LDB 12).
  */
+import { reglerLeSoin, soinTenu } from './soin.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { arena } from './mapSpec';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -34,7 +35,7 @@ const blesse = (id: string, over: Partial<Combatant> = {}) => heros(id, { wounds
 /** Le groupe `party` hors combat, sur une arène générée. */
 function surLArene(party: Combatant[], rest?: { maison: true }): void {
   const scene = arena({ id: 'arene', label: 'Arène', w: 8, h: 8 });
-  banc.setState({ mode: 'exploration', battle: null, party, journal: [], pendingRest: null, pendingCascade: null, medic: null, pendingHeal: null, scene: rest ? { ...scene, rest } : scene } as never);
+  banc.setState({ mode: 'exploration', battle: null, party, journal: [], pendingRest: null, pendingCascade: null, medic: null, scene: rest ? { ...scene, rest } : scene } as never);
 }
 
 /** La nuit réglée par défaut, puis chaque jet de la nuit joué (`draineCascade`). */
@@ -110,38 +111,38 @@ describe('l’infirmerie dit toujours pourquoi elle ne soigne pas', () => {
     surLArene([heros('doc', { skills: guerison(20) }), blesse('p', { soinRencontreUtilise: true }), blesse('q')]);
     g().ouvrirLeMedecin();
     expect(g().medic?.patientId).toBe('q');
-    expect(g().pendingHeal).toMatchObject({ targetId: 'q', mode: 'blessures' });
+    expect(soinTenu(g())).toMatchObject({ targetId: 'q', mode: 'blessures' });
   });
 });
 
-describe('le soigneur de l’infirmerie se choisit (réglage `soins.soigneur`)', () => {
+describe('le soigneur de l’infirmerie se choisit (réglage `cascade.soigneur`)', () => {
   it('le soigneur choisi jette, soutenu par les moins forts que lui (LDB 12 l.189)', () => {
     surLArene([heros('fort', { skills: guerison(30) }), heros('moyen', { skills: guerison(15) }), heros('faible', { skills: guerison(5) }), blesse('p')]);
     g().ouvrirLeMedecin('p');
-    expect(g().pendingHeal, 'le meilleur par défaut, soutenu par les deux autres').toMatchObject({ healerId: 'fort', support: { ids: ['moyen', 'faible'] } });
-    g().jetRegler('soins', 'soigneur', 'moyen');
-    expect(g().pendingHeal).toMatchObject({ healerId: 'moyen', support: { ids: ['faible'] } });
+    expect(soinTenu(g()), 'le meilleur par défaut, soutenu par les deux autres').toMatchObject({ healerId: 'fort', support: { ids: ['moyen', 'faible'] } });
+    reglerLeSoin(banc, 'soigneur', 'moyen');
+    expect(soinTenu(g())).toMatchObject({ healerId: 'moyen', support: { ids: ['faible'] } });
     expect(fenetreDuSoin(g())?.soigneur?.choisie).toBe('moyen');
     g().fenetreChoisir('infirmerie', 'patient', 'fort');
-    expect(g().pendingHeal?.healerId, 'le choix tient d’un patient à l’autre').toBe('moyen');
+    expect(soinTenu(g())?.healerId, 'le choix tient d’un patient à l’autre').toBe('moyen');
   });
 
   it('un soigneur Inconscient ne prend pas le soin : refusé, le soin reste au soigneur (LDB 16 l.113)', () => {
     surLArene([heros('doc', { skills: guerison(30) }), heros('ko', { skills: guerison(40), conditions: [{ id: 'inconscient', value: 1 }] }), blesse('p')]);
     g().ouvrirLeMedecin('p');
-    expect(g().pendingHeal?.healerId).toBe('doc');
-    g().jetRegler('soins', 'soigneur', 'ko');
-    expect(g().pendingHeal?.healerId).toBe('doc');
+    expect(soinTenu(g())?.healerId).toBe('doc');
+    reglerLeSoin(banc, 'soigneur', 'ko');
+    expect(soinTenu(g())?.healerId).toBe('doc');
     expect(fenetreDuSoin(g())?.soigneur?.options.map((o) => o.valeur)).toEqual(['doc']);
   });
 
   it('un héros sans Guérison ne prend pas le soin : refusé, le soin reste au soigneur', () => {
     surLArene([heros('doc', { skills: guerison(30) }), blesse('p')]);
     g().ouvrirLeMedecin('p');
-    g().jetRegler('soins', 'soigneur', 'p');
-    expect(g().pendingHeal?.healerId).toBe('doc');
+    reglerLeSoin(banc, 'soigneur', 'p');
+    expect(soinTenu(g())?.healerId).toBe('doc');
     expect(g().refus?.raison).toEqual({ motif: 'soigneurSansActe', qui: 'p' });
-    const soin = g().pendingHeal!;
+    const soin = soinTenu(g())!;
     expect(refusDeLActeALInfirmerie({ ...g(), medic: { ...g().medic!, soigneurId: 'p' } }, soin.mode)).toEqual({ motif: 'soigneurSansActe', qui: nomDe(g().party.find((h) => h.id === 'p')!) });
     expect(fenetreDuSoin(g())?.soigneur?.options.map((o) => o.valeur)).toEqual(['doc']);
   });

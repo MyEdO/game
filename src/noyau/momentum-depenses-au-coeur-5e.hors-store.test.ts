@@ -12,15 +12,16 @@ import { testScene } from '../scenes/test-fixture';
 import { apprendre, combatDeLElan, herosDeLElan, DUEL_5E, ASSAUT, MORSURE } from './elanDuDuel.testkit';
 import { stacks, COND } from '../engine/conditions';
 import { availableAttacks } from './combatManeuvers';
-import { advanceTurn } from './combat/enchainement';
+import { advanceTurn } from './combat/passageDuTour';
 import { resolveFreeAttacks } from './combat/gratuites';
 import { testValue } from '../engine/skills';
 import { offresDeLActif } from './actionRegistry';
 import type { Combatant } from '../engine/types';
 import { redigerLEntree } from '../hote/journal';
 import { nomDe } from '../engine/nom';
-import { fenetreDuJeu } from './combatAuto';
-import { libelleDuGeste } from './libelles';
+import { etapeTenue, prendreLaVoie, voiesOffertes } from './rompreLeContact.testkit';
+import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { jouerLaDefense } from './defenseReactive.testkit';
 
 describe('Dépenses du Momentum au cœur 5e', () => {
   let banc: Banc;
@@ -34,9 +35,8 @@ describe('Dépenses du Momentum au cœur 5e', () => {
   /** Le fuyard se défend de la frappe d'un créneau : sa fenêtre de Défense, jetée puis validée. */
   function seDefendre(): void {
     const p = banc.getState().pendingCascade!;
-    expect(p.participants[p.cursor]?.jet, 'la fenêtre de Défense du fuyard').toBe('defense');
-    banc.getState().jetLancer('defense');
-    banc.getState().jetValider('defense');
+    expect(p.participants[p.cursor]?.kind, 'la fenêtre de Défense du fuyard').toBe('jetDeDefense');
+    jouerLaDefense(banc.getState);
   }
   /** La cascade menée à son terme par son pilote canonique (`draineCascade`). */
   function jouerLaCascade(): void {
@@ -54,7 +54,7 @@ describe('Dépenses du Momentum au cœur 5e', () => {
     const { H: [H], E } = combat([herosDeLElan()], 2);
     expect(E.map((e) => elanDe(vif(e))), 'prémisse : sans Momentum avant la Fuite').toEqual([0, 0]);
     desengager(H, E);
-    banc.getState().jetRegler('desengagement', 'fuir', true);
+    prendreLaVoie(banc.getState, 'fuir');
     seDefendre();
     seDefendre();
     jouerLaCascade();
@@ -69,7 +69,7 @@ describe('Dépenses du Momentum au cœur 5e', () => {
     vif(E).traits = [...(vif(E).traits ?? []), { id: MORSURE, value: 3 }];
     apprendre(vif(E), ASSAUT);
     desengager(H, [E]);
-    banc.getState().jetRegler('desengagement', 'fuir', true);
+    prendreLaVoie(banc.getState, 'fuir');
     seDefendre();
     jouerLaCascade();
     expect(vif(E).freeAttacksThisTurn?.momentum, 'prémisse : l’attaque contre le fuyard est achetée').toBe(1);
@@ -89,36 +89,32 @@ describe('Dépenses du Momentum au cœur 5e', () => {
     poserLElan(H, 1);
     poserLElan(E, 1);
     desengager(H, [E]);
-    expect(banc.getState().pendingDisengage?.canSacrifice, 'l’option est ouverte').toBe(true);
-    const s = banc.getState();
-    const sacrifier = fenetreDuJeu(s)?.gestes.find((g) => g.flux === 'desengagement' && g.reglage === 'sacrifier');
-    expect(sacrifier && libelleDuGeste(sacrifier, s.catalogue, s), 'la fenêtre nomme l’Élan').toBe('Sacrifier l’Élan');
-    banc.getState().jetRegler('desengagement', 'sacrifier', true);
+    expect(etapeTenue(banc.getState(), 'desengagement')?.options?.find((o) => o.key === 'sacrifier')?.label, 'la fenêtre nomme l’Élan').toBe('Sacrifier l’Élan');
+    prendreLaVoie(banc.getState, 'sacrifier');
     expect([elanDe(vif(H)), vif(H).engagedWith ?? []]).toEqual([0, []]);
   });
 
   it('Représentation (Acrobaties) est offerte au lieu de l’Esquive à qui en a des Avancements, à personne d’autre (CRB 035 l.49)', () => {
     const sans = combat([herosDeLElan()], 1);
     desengager(sans.H[0], sans.E);
-    expect(banc.getState().pendingDisengage?.acrobaties, 'sans Avancement').toBeUndefined();
+    expect(voiesOffertes(banc.getState())?.acrobaties, 'sans Avancement').toBeUndefined();
     const { H: [H], E: [E] } = combat([herosDeLElan()], 1);
     vif(H).skills = [...vif(H).skills, { id: 'representation', spec: 'acrobaties', characteristic: 'agilite', advances: 30 }];
     desengager(H, [E]);
-    expect(banc.getState().pendingDisengage?.acrobaties, 'avec des Avancements').toBe(true);
-    banc.getState().jetRegler('desengagement', 'acrobaties', true);
-    banc.getState().jetLancer('desengagement');
+    expect(voiesOffertes(banc.getState())?.acrobaties, 'avec des Avancements').toBeNull();
+    prendreLaVoie(banc.getState, 'acrobaties');
     const sujet = { skill: { id: 'representation', spec: 'acrobaties' } };
-    expect(banc.getState().pendingDisengage?.def?.target, 'le Test se fait en Acrobaties').toBe(testValue(vif(H), sujet, undefined, DUEL_5E));
+    expect(etapeTenue(banc.getState(), 'esquiveDuDesengagement')?.target, 'le Test se fait en Acrobaties').toBe(testValue(vif(H), sujet, undefined, DUEL_5E));
   });
 
   it.each([[true, 1], [false, 0]] as const)('Commandement réussi %s : l’allié gagne le Momentum (%s), le meneur le perd (CRB 037 l.29)', (reussi, attendu) => {
     const { H: [M, A] } = combat([herosDeLElan(), herosDeLElan('A')], 1);
     poserLElan(M, 1);
     banc.getState().transmettreLeMomentum(A.id);
-    expect(banc.getState().pendingTest?.sujet.skill?.id, 'prémisse : le Test de Commandement').toBe('commandement');
-    banc.getState().jetLancer('test');
-    banc.getState().jetImposerLeResultat('test', reussi ? 1 : 100);
-    banc.getState().jetValider('test');
+    expect(testOuvert(banc.getState())?.sujet.skill?.id, 'prémisse : le Test de Commandement').toBe('commandement');
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    banc.getState().jetImposerLeResultat('cascade', reussi ? 1 : 100, idDuTest(banc.getState()));
+    banc.getState().jetValider('cascade');
     expect([elanDe(vif(M)), elanDe(vif(A))]).toEqual([0, attendu]);
   });
 
@@ -131,9 +127,9 @@ describe('Dépenses du Momentum au cœur 5e', () => {
     expect(offres.map((o) => o.porteurId).sort(), 'un candidat par allié').toEqual([A.id, B.id].sort());
     const { verbe, args } = offres.find((o) => o.porteurId === B.id)!.geste!;
     (s[verbe] as (...a: unknown[]) => void)(...args);
-    banc.getState().jetLancer('test');
-    banc.getState().jetImposerLeResultat('test', 1);
-    banc.getState().jetValider('test');
+    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+    banc.getState().jetImposerLeResultat('cascade', 1, idDuTest(banc.getState()));
+    banc.getState().jetValider('cascade');
     expect([elanDe(vif(M)), elanDe(vif(A)), elanDe(vif(B))]).toEqual([0, 0, 1]);
   });
 });

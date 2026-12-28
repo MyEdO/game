@@ -2,7 +2,7 @@
 import type { TestResult } from '../engine/tests';
 import type { PlayerText } from '../i18n/playerText';
 import { TESTE_DE_TEST } from './cascade.testkit';
-import type { BatchParticipant } from './pendings';
+import type { BatchParticipant } from './pendings/cascade';
 import type { MancheClose } from './sequenceContract';
 import { HABITUE, TAVERN_ROUND_KIND, type TavernPayload } from './tavernFlow';
 

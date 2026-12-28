@@ -18,7 +18,9 @@ import {
   type RecalculDeJauge,
 } from './jauges';
 import type { EntreeDuJournal, SourceDuFait } from './journal';
-import type { Formula, GameOp, RaisonSansObjet } from './ops';
+import type { Formula } from './ops/formules';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { RaisonSansObjet } from './ops/sansObjet';
 import { campOf } from './relations';
 import type { Combatant } from './types';
 

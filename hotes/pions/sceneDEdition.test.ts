@@ -2,7 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { editer, emptyNarratif, emptyScene, ouvrirLEdition } from '../../src/noyau/index';
 import type { ProjetDEdition } from '../../src/noyau/sceneEditLecture';
-import type { PionDuPlacement } from '../../src/hote/editeur';
+import type { PionDuPlacement } from '../../src/hote/editeur/placement';
 import type { DessinsDeLHote } from '../kit/elements';
 import { centre, pointer, poserLePointeurDeJsdom } from './editeurDuPlateau.testkit';
 import { monterLaSceneDEdition } from './sceneDEdition';

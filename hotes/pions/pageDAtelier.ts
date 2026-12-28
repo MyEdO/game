@@ -174,16 +174,15 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
     else if (!memeEtape(posee, ici)) history.pushState({ atelier: ici }, '');
     posee = ici;
   }
-  /** « Retour » et « Suivant » du navigateur : ils ferment le dialogue ouvert, laissent un combat, un placement ou une
+  /** « Retour » et « Suivant » du navigateur : ils ferment le dialogue ouvert, laissent un combat ou une
    *  création en cours, sinon mènent à l'étape `voulue`. */
   addEventListener('popstate', ({ state }) => {
     const voulue = (state as { atelier?: Etape } | null)?.atelier;
     if (!voulue || !posee || !racine.isConnected) return;
-    if (couverte || dialogueOuvert || projet.pageDesRencontres.dialogue() || enScene.enPlacement()) {
+    if (couverte || dialogueOuvert || projet.pageDesRencontres.dialogue()) {
       history.pushState({ atelier: posee }, '');
       if (couverte) dialogueOuvert = undefined;
-      else if (dialogueOuvert || projet.pageDesRencontres.dialogue()) fermerLeDialogue();
-      else enScene.jouer('finirDePlacer');
+      else fermerLeDialogue();
       return;
     }
     lieu = voulue.lieu;
@@ -379,7 +378,6 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
   /** Joue un geste de la page Rencontres ou de ses dialogues, et ce qu'il demande à la page. */
   function menerLesRencontres(action: string, saisie: SaisieDAtelier): void {
     const rencontres = projet.pageDesRencontres;
-    if (action === 'placerSurLePlateau') rencontres.saisir('arreterLaMesure', saisie);
     if (enScene.jouer(action)) return;
     rencontres.saisir(action, saisie);
     switch (action) {

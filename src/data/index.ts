@@ -7,7 +7,8 @@ import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import { dataLabel } from './schemas/dataLabel';
 import type { TrappingData } from './schemas/trappings.types';
 import type { CreatureData } from './schemas/creatures.types';
-import type { SourceRef, SpecsSource } from './schemas/grammaire/valeurs';
+import type { SourceRef } from './schemas/grammaire/valeurs/source';
+import type { SpecsSource } from './schemas/grammaire/valeurs/sources';
 import {
   type FeuilleDeSpec,
   type FeuilleDId,
@@ -35,9 +36,7 @@ import type { SkillRef, TalentRef } from './schemas/catalogue/refFormatLivre';
 import type { BrancheDeDotation } from './schemas/catalogue/objets';
 import type { Somme, TrappingRef } from './schemas/grammaire/reference';
 import type { IdsParEspace } from './schemas/_ids.generated';
-import {
-  charKeySchema,
-} from './schemas/grammaire/valeurs';
+import { charKeySchema } from './schemas/grammaire/valeurs/profil';
 import { resoutEnEntree, sourceAuCatalogue, SOURCES_DE_SPECS, type SourceDeCatalogue } from './schemas/grammaire/sourcesDeSpecs';
 // Types de la SCÈNE, en TYPE seul (aucun cycle runtime) : les semences d'une scène neuve portent
 // EXACTEMENT les types des champs qu'elles alimentent — les redéclarer ici en ferait une seconde vérité.
@@ -58,7 +57,7 @@ import skillsJson from './skills.json';
 import talentsJson from './talents.json';
 import etatsJson from './etats.json';
 import psychologyJson from './psychology.json';
-import type * as psychologyDef from './schemas/defs/psychology';
+import type * as psychologyDef from './schemas/defs/sante/psychology';
 import maladiesJson from './maladies.json';
 import traitsJson from './traits.json';
 import qualitiesJson from './qualities.json';
@@ -126,130 +125,130 @@ import {
   type StakeDataset,
   type StakeKey,
 } from './schemas/catalogue/enjeux';
-import type * as stakesDef from './schemas/defs/stakes';
-import type * as careersDef from './schemas/defs/careers';
-import type * as careerLevelsDef from './schemas/defs/careerLevels';
-import type * as speciesDef from './schemas/defs/species';
+import type * as stakesDef from './schemas/defs/regles/stakes';
+import type * as careersDef from './schemas/defs/personnages/careers';
+import type * as careerLevelsDef from './schemas/defs/personnages/careerLevels';
+import type * as speciesDef from './schemas/defs/personnages/species';
 import type { TirageDeTalents } from './schemas/grammaire/avancement';
-import type * as disponibiliteDef from './schemas/defs/disponibilite';
-import type * as recolteDef from './schemas/defs/recolte';
-import type * as navalPortsDef from './schemas/defs/naval-ports';
-import type * as navalTraitsDef from './schemas/defs/naval-traits';
-import type * as lieuxServicesDef from './schemas/defs/lieux-services';
-import type * as stationsDef from './schemas/defs/stations';
-import type * as crewRolesDef from './schemas/defs/crew-roles';
-import type * as groupsDef from './schemas/defs/groups';
-import type * as weaponGroupsDef from './schemas/defs/weaponGroups';
-import type * as lightLevelsDef from './schemas/defs/lightLevels';
-import type * as lightTonesDef from './schemas/defs/lightTones';
-import type * as rendusDef from './schemas/defs/rendus';
-import type * as detailsDef from './schemas/defs/details';
-import type * as semencesDeSceneDef from './schemas/defs/semences-de-scene';
-import type * as defautsDeCompilationDef from './schemas/defs/defauts-de-compilation';
-import type * as astrologyDef from './schemas/defs/astrology';
-import type * as locationsDef from './schemas/defs/locations';
-import type * as factionsDef from './schemas/defs/factions';
-import type * as milieuxDef from './schemas/defs/milieux';
-import type * as terrainsDElectionDef from './schemas/defs/terrains-d-election';
-import type * as lisieresDef from './schemas/defs/lisieres';
-import type * as propulsionsDef from './schemas/defs/propulsions';
-import type * as voiesDeDeplacementDef from './schemas/defs/voies-de-deplacement';
-import type * as localisationsDeCoqueDef from './schemas/defs/localisations-de-coque';
-import type * as tablesDeCoqueDef from './schemas/defs/tables-de-coque';
-import type * as critiquesDeCoqueDef from './schemas/defs/critiques-de-coque';
-import type * as profilsDeVoyageDef from './schemas/defs/profils-de-voyage';
-import type * as reseauRoutierDef from './schemas/defs/reseau-routier';
-import type * as generateursDef from './schemas/defs/generateurs';
-import type * as methodesDIntrigueDef from './schemas/defs/methodes-d-intrigue';
-import type * as croissancesDef from './schemas/defs/croissances';
-import type * as affairesDeVilleDef from './schemas/defs/affaires-de-ville';
-import type * as accordsDef from './schemas/defs/accords';
-import type * as artefactsDef from './schemas/defs/artefacts';
-import type * as astresDef from './schemas/defs/astres';
-import type * as jaugesDef from './schemas/defs/jauges';
-import type * as contactsDef from './schemas/defs/contacts';
-import type * as motivationsDef from './schemas/defs/motivations';
-import type * as sortesDAmbitionDef from './schemas/defs/sortesDAmbition';
-import type * as plansDeCarriereDef from './schemas/defs/plans-de-carriere';
-import type * as creatureTemplatesDef from './schemas/defs/creatureTemplates';
-import type * as doctrinesDef from './schemas/defs/doctrines';
-import type * as godsDef from './schemas/defs/gods';
-import type * as racesDef from './schemas/defs/races';
-import type * as breathTypesDef from './schemas/defs/breath-types';
-import type * as damageTypesDef from './schemas/defs/damage-types';
-import type * as characteristicsDef from './schemas/defs/characteristics';
-import type * as seaWeatherDef from './schemas/defs/sea-weather';
-import type * as shipConstructionDef from './schemas/defs/ship-construction';
-import type * as riverNavigationDef from './schemas/defs/river-navigation';
-import type * as airNavigationDef from './schemas/defs/air-navigation';
-import type * as axesDef from './schemas/defs/axes';
-import type * as calendarMonthsDef from './schemas/defs/calendarMonths';
-import type * as calendarIntercalaryDef from './schemas/defs/calendarIntercalary';
-import type * as calendarPhasesDef from './schemas/defs/calendarPhases';
-import type * as merchantsDef from './schemas/defs/merchants';
-import type * as buildingsDef from './schemas/defs/buildings';
-import type * as modelesDeBatimentDef from './schemas/defs/modeles-de-batiment';
-import type * as structuresDef from './schemas/defs/structures';
-import type * as calendarWeekdaysDef from './schemas/defs/calendarWeekdays';
-import type * as qualitySubtypesDef from './schemas/defs/qualitySubtypes';
-import type * as etatsDObjetDef from './schemas/defs/etats-d-objet';
-import type * as qualityTypesDef from './schemas/defs/qualityTypes';
-import type * as weatherDef from './schemas/defs/weather';
-import type * as planDeBestiaireDef from './schemas/defs/planDeBestiaire';
-import type * as booksDef from './schemas/defs/books';
+import type * as disponibiliteDef from './schemas/defs/objets/disponibilite';
+import type * as recolteDef from './schemas/defs/objets/recolte';
+import type * as navalPortsDef from './schemas/defs/mer/naval-ports';
+import type * as navalTraitsDef from './schemas/defs/mer/naval-traits';
+import type * as lieuxServicesDef from './schemas/defs/lieux/lieux-services';
+import type * as stationsDef from './schemas/defs/voyage/stations';
+import type * as crewRolesDef from './schemas/defs/mer/crew-roles';
+import type * as groupsDef from './schemas/defs/creatures/groups';
+import type * as weaponGroupsDef from './schemas/defs/combat/weaponGroups';
+import type * as lightLevelsDef from './schemas/defs/combat/lightLevels';
+import type * as lightTonesDef from './schemas/defs/scene/lightTones';
+import type * as rendusDef from './schemas/defs/scene/rendus';
+import type * as detailsDef from './schemas/defs/personnages/details';
+import type * as semencesDeSceneDef from './schemas/defs/scene/semences-de-scene';
+import type * as defautsDeCompilationDef from './schemas/defs/scene/defauts-de-compilation';
+import type * as astrologyDef from './schemas/defs/personnages/astrology';
+import type * as locationsDef from './schemas/defs/lieux/locations';
+import type * as factionsDef from './schemas/defs/lieux/factions';
+import type * as milieuxDef from './schemas/defs/lieux/milieux';
+import type * as terrainsDElectionDef from './schemas/defs/creatures/terrains-d-election';
+import type * as lisieresDef from './schemas/defs/scene/lisieres';
+import type * as propulsionsDef from './schemas/defs/voyage/propulsions';
+import type * as voiesDeDeplacementDef from './schemas/defs/voyage/voies-de-deplacement';
+import type * as localisationsDeCoqueDef from './schemas/defs/mer/localisations-de-coque';
+import type * as tablesDeCoqueDef from './schemas/defs/mer/tables-de-coque';
+import type * as critiquesDeCoqueDef from './schemas/defs/mer/critiques-de-coque';
+import type * as profilsDeVoyageDef from './schemas/defs/voyage/profils-de-voyage';
+import type * as reseauRoutierDef from './schemas/defs/voyage/reseau-routier';
+import type * as generateursDef from './schemas/defs/regles/generateurs';
+import type * as methodesDIntrigueDef from './schemas/defs/regles/methodes-d-intrigue';
+import type * as croissancesDef from './schemas/defs/lieux/croissances';
+import type * as affairesDeVilleDef from './schemas/defs/lieux/affaires-de-ville';
+import type * as accordsDef from './schemas/defs/lieux/accords';
+import type * as artefactsDef from './schemas/defs/magie/artefacts';
+import type * as astresDef from './schemas/defs/magie/astres';
+import type * as jaugesDef from './schemas/defs/sante/jauges';
+import type * as contactsDef from './schemas/defs/personnages/contacts';
+import type * as motivationsDef from './schemas/defs/personnages/motivations';
+import type * as sortesDAmbitionDef from './schemas/defs/personnages/sortesDAmbition';
+import type * as plansDeCarriereDef from './schemas/defs/personnages/plans-de-carriere';
+import type * as creatureTemplatesDef from './schemas/defs/creatures/creatureTemplates';
+import type * as doctrinesDef from './schemas/defs/combat/doctrines';
+import type * as godsDef from './schemas/defs/magie/gods';
+import type * as racesDef from './schemas/defs/personnages/races';
+import type * as breathTypesDef from './schemas/defs/creatures/breath-types';
+import type * as damageTypesDef from './schemas/defs/combat/damage-types';
+import type * as characteristicsDef from './schemas/defs/personnages/characteristics';
+import type * as seaWeatherDef from './schemas/defs/mer/sea-weather';
+import type * as shipConstructionDef from './schemas/defs/mer/ship-construction';
+import type * as riverNavigationDef from './schemas/defs/voyage/river-navigation';
+import type * as airNavigationDef from './schemas/defs/voyage/air-navigation';
+import type * as axesDef from './schemas/defs/regles/axes';
+import type * as calendarMonthsDef from './schemas/defs/voyage/calendarMonths';
+import type * as calendarIntercalaryDef from './schemas/defs/voyage/calendarIntercalary';
+import type * as calendarPhasesDef from './schemas/defs/voyage/calendarPhases';
+import type * as merchantsDef from './schemas/defs/commerce/merchants';
+import type * as buildingsDef from './schemas/defs/lieux/buildings';
+import type * as modelesDeBatimentDef from './schemas/defs/scene/modeles-de-batiment';
+import type * as structuresDef from './schemas/defs/combat/structures';
+import type * as calendarWeekdaysDef from './schemas/defs/voyage/calendarWeekdays';
+import type * as qualitySubtypesDef from './schemas/defs/objets/qualitySubtypes';
+import type * as etatsDObjetDef from './schemas/defs/objets/etats-d-objet';
+import type * as qualityTypesDef from './schemas/defs/objets/qualityTypes';
+import type * as weatherDef from './schemas/defs/voyage/weather';
+import type * as planDeBestiaireDef from './schemas/defs/apparence/planDeBestiaire';
+import type * as booksDef from './schemas/defs/regles/books';
 import booksJson from './books.json';
-import type * as vehiclesDef from './schemas/defs/vehicles';
-import type * as qualitiesDef from './schemas/defs/qualities';
-import type * as tavernGamesDef from './schemas/defs/tavernGames';
-import type * as talentsDef from './schemas/defs/talents';
-import type * as traitsDef from './schemas/defs/traits';
-import type * as creaturesDef from './schemas/defs/creatures';
-import type * as spellsDef from './schemas/defs/spells';
-import type * as maneuversDef from './schemas/defs/maneuvers';
-import type * as domainsDef from './schemas/defs/domains';
-import type * as etatsDef from './schemas/defs/etats';
-import type * as maladiesDef from './schemas/defs/maladies';
-import type * as symptomsDef from './schemas/defs/symptoms';
-import type * as mutationsDef from './schemas/defs/mutations';
-import type * as tablesDeCorruption from './schemas/defs/mutationTables';
-import type * as activitiesDef from './schemas/defs/activities';
+import type * as vehiclesDef from './schemas/defs/voyage/vehicles';
+import type * as qualitiesDef from './schemas/defs/objets/qualities';
+import type * as tavernGamesDef from './schemas/defs/lieux/tavernGames';
+import type * as talentsDef from './schemas/defs/personnages/talents';
+import type * as traitsDef from './schemas/defs/creatures/traits';
+import type * as creaturesDef from './schemas/defs/creatures/creatures';
+import type * as spellsDef from './schemas/defs/magie/spells';
+import type * as maneuversDef from './schemas/defs/creatures/maneuvers';
+import type * as domainsDef from './schemas/defs/magie/domains';
+import type * as etatsDef from './schemas/defs/combat/etats';
+import type * as maladiesDef from './schemas/defs/sante/maladies';
+import type * as symptomsDef from './schemas/defs/sante/symptoms';
+import type * as mutationsDef from './schemas/defs/sante/mutations';
+import type * as tablesDeCorruption from './schemas/defs/sante/mutationTables';
+import type * as activitiesDef from './schemas/defs/regles/activities';
 import { datasetDe, type DatasetDe, type EntreeDe } from './schemas/datasets';
-import type * as pregensDef from './schemas/defs/pregens';
+import type * as pregensDef from './schemas/defs/personnages/pregens';
 import type { MerchantArchetypeDef } from './schemas/merchants.types';
-import type * as crewTestTypesDef from './schemas/defs/crew-test-types';
-import type * as signesAstrologiques from './schemas/defs/stars';
-import type * as couleurDesYeux from './schemas/defs/eyes';
-import type * as couleurDesCheveux from './schemas/defs/hairs';
-import type * as tableauDesOups from './schemas/defs/oups';
-import type * as tableDesTalentsAleatoires from './schemas/defs/talents-aleatoires';
-import type * as optionsDeCreationDef from './schemas/defs/options-de-creation';
+import type * as crewTestTypesDef from './schemas/defs/mer/crew-test-types';
+import type * as signesAstrologiques from './schemas/defs/personnages/stars';
+import type * as couleurDesYeux from './schemas/defs/personnages/eyes';
+import type * as couleurDesCheveux from './schemas/defs/personnages/hairs';
+import type * as tableauDesOups from './schemas/defs/combat/oups';
+import type * as tableDesTalentsAleatoires from './schemas/defs/personnages/talents-aleatoires';
+import type * as optionsDeCreationDef from './schemas/defs/personnages/options-de-creation';
 import * as carrieresSousCatalogue from './schemas/catalogue/carrieresAleatoires';
 import * as creationSousCatalogue from './schemas/catalogue/creation';
-import type * as tableDesCarrieresAleatoires from './schemas/defs/carrieres-aleatoires';
-import type * as tableauDesRacesAleatoires from './schemas/defs/especes-aleatoires';
-import type * as tableauDeLaNatureDeMutation from './schemas/defs/mutation-nature';
-import type * as especesCrbDef from './schemas/defs/especesCrb';
-import type * as tableauDesCargaisons from './schemas/defs/cargaisons-aleatoires';
-import type * as sitesDef from './schemas/defs/sites';
+import type * as tableDesCarrieresAleatoires from './schemas/defs/personnages/carrieres-aleatoires';
+import type * as tableauDesRacesAleatoires from './schemas/defs/personnages/especes-aleatoires';
+import type * as tableauDeLaNatureDeMutation from './schemas/defs/sante/mutation-nature';
+import type * as especesCrbDef from './schemas/defs/personnages/especesCrb';
+import type * as tableauDesCargaisons from './schemas/defs/commerce/cargaisons-aleatoires';
+import type * as sitesDef from './schemas/defs/lieux/sites';
 import { catalogueDesEngins, findSiegeEngineById, findTrappingById } from './apparencesObjets';
 export { catalogueDesEngins, trappings, apparences, findSiegeEngineById, findTrappingById } from './apparencesObjets';
 import vehiclesJson from './vehicles.json';
 import merchantsJson from './merchants.json';
 import structuresJson from './structures.json';
 import structureAppearanceJson from './structureAppearance.json';
-import type * as structureAppearanceDef from './schemas/defs/structureAppearance';
+import type * as structureAppearanceDef from './schemas/defs/scene/structureAppearance';
 import materialsJson from './materials.json';
 import type { MaterialDomain, MatiereDe, PropMaterialData, RoofMaterialDef, TeinteDObjet, CouleurNommee } from './schemas/materials.types';
 import { couleurDe } from './schemas/catalogue/apparences';
-import type * as materialsDef from './schemas/defs/materials';
+import type * as materialsDef from './schemas/defs/scene/materials';
 import terrainsJson from './terrains.json';
-import type * as terrainsDef from './schemas/defs/terrains';
+import type * as terrainsDef from './schemas/defs/scene/terrains';
 import buildingsJson from './buildings.json';
 import modelesDeBatimentJson from './modeles-de-batiment.json';
 import ambianceJson from './ambiance.json';
 import localisationJson from './localisation.json';
-import type * as localisationDef from './schemas/defs/localisation';
-import type * as ambianceDef from './schemas/defs/ambiance';
+import type * as localisationDef from './schemas/defs/combat/localisation';
+import type * as ambianceDef from './schemas/defs/scene/ambiance';
 import navalTraitsJson from './naval-traits.json';
 import navalPortsJson from './naval-ports.json';
 import lieuxServicesJson from './lieux-services.json';
@@ -316,12 +315,12 @@ import racesJson from './races.json';
 import raceAppearanceJson from './raceAppearance.json';
 import gabaritsJson from './gabarits.json';
 import planDeBestiaireJson from './planDeBestiaire.json';
-import type * as gabaritsDef from './schemas/defs/gabarits';
+import type * as gabaritsDef from './schemas/defs/apparence/gabarits';
 import gardeRobeJson from './garde-robe.json';
-import { type HabilleDEnsemble, type PieceId } from './schemas/defs/garde-robe';
-import type * as gardeRobeDef from './schemas/defs/garde-robe';
+import { type HabilleDEnsemble, type PieceId } from './schemas/defs/apparence/garde-robe';
+import type * as gardeRobeDef from './schemas/defs/apparence/garde-robe';
 import presetsDePersonnageJson from './presets-de-personnage.json';
-import type * as presetsDePersonnageDef from './schemas/defs/presets-de-personnage';
+import type * as presetsDePersonnageDef from './schemas/defs/personnages/presets-de-personnage';
 import godsJson from './gods.json';
 import pregensJson from './pregens.json';
 import oupsJson from './oups.json';
@@ -335,9 +334,9 @@ import cargaisonsAleatoiresJson from './cargaisons-aleatoires.json';
 import sitesJson from './sites.json';
 import tavernGamesJson from './tavernGames.json';
 import massBattleJson from './mass-battle.json';
-import type * as massBattleDef from './schemas/defs/mass-battle';
+import type * as massBattleDef from './schemas/defs/combat/mass-battle';
 import grappleJson from './grapple.json';
-import type * as grappleDef from './schemas/defs/grapple';
+import type * as grappleDef from './schemas/defs/combat/grapple';
 import reglesJson from './regles.json';
 import disponibiliteJson from './disponibilite.json';
 import recolteJson from './recolte.json';
@@ -345,10 +344,10 @@ import waterExposureJson from './water-exposure.json';
 import stakesJson from './stakes.json';
 import activitiesStakeJson from './activities.json';
 import actionsJson from './actions.json';
-import type * as classesDef from './schemas/defs/classes';
-import type * as skillsDef from './schemas/defs/skills';
-import type * as raceAppearanceDef from './schemas/defs/raceAppearance';
-import type * as actionsDef from './schemas/defs/actions';
+import type * as classesDef from './schemas/defs/personnages/classes';
+import type * as skillsDef from './schemas/defs/personnages/skills';
+import type * as raceAppearanceDef from './schemas/defs/apparence/raceAppearance';
+import type * as actionsDef from './schemas/defs/combat/actions';
 import axesJson from './axes.json';
 import seaNavigationJson from './sea-navigation.json';
 import seaPerilsJson from './sea-perils.json';
@@ -362,17 +361,17 @@ import crewMoraleJson from './crew-morale.json';
 import landCargoJson from './land-cargo.json';
 import contrebandeJson from './contrebande.json';
 import { CharKey, type HitLocation, VehicleData, StructureData } from '../engine/types';
-import type * as seaNavigationDef from './schemas/defs/sea-navigation';
-import type * as seaCargoDef from './schemas/defs/sea-cargo';
-import type * as crewMoraleDef from './schemas/defs/crew-morale';
-import type * as propsDef from './schemas/defs/props';
-import type * as reglesDef from './schemas/defs/regles';
-import type * as waterExposureDef from './schemas/defs/water-exposure';
-import type * as seaPerilsDef from './schemas/defs/sea-perils';
-import type * as seaShantiesDef from './schemas/defs/sea-shanties';
-import type * as seaEventsDef from './schemas/defs/sea-events';
-import type * as landCargoDef from './schemas/defs/land-cargo';
-import type * as contrebandeDef from './schemas/defs/contrebande';
+import type * as seaNavigationDef from './schemas/defs/mer/sea-navigation';
+import type * as seaCargoDef from './schemas/defs/commerce/sea-cargo';
+import type * as crewMoraleDef from './schemas/defs/mer/crew-morale';
+import type * as propsDef from './schemas/defs/scene/props';
+import type * as reglesDef from './schemas/defs/regles/regles';
+import type * as waterExposureDef from './schemas/defs/voyage/water-exposure';
+import type * as seaPerilsDef from './schemas/defs/mer/sea-perils';
+import type * as seaShantiesDef from './schemas/defs/mer/sea-shanties';
+import type * as seaEventsDef from './schemas/defs/mer/sea-events';
+import type * as landCargoDef from './schemas/defs/commerce/land-cargo';
+import type * as contrebandeDef from './schemas/defs/commerce/contrebande';
 
 /** La donnée de l'Empoignade : `init` à la touche déclarée, `win` par issue du Test gagné, jouée avec `ctx.issue` au DR par
  *  l'étape `issueDEmpoignade`. LDB 14 l.159-169 */
@@ -381,12 +380,12 @@ export const GRAPPLE = datasetDe<typeof grappleDef>(grappleJson);
 /** Tables d'exposition hydrique (MSRC 16 l.13-63), lues par `engine/waterExposure.ts`. */
 export type WaterExposureData = DatasetDe<typeof waterExposureDef>;
 /** Un modificateur d'exposition hydrique (MSRC 16 l.13, l.23-47). */
-export type WaterExposureModifier = WaterExposureData['modifiers'][number];
+export type WaterExposureModifier = WaterExposureData['modificateurs'][number];
 /** Mode d'exposition hydrique (MSRC 16 l.5, l.37). */
 export type WaterExposureMode = WaterExposureModifier['appliesTo'][number];
 export const WATER_EXPOSURE = datasetDe<typeof waterExposureDef>(waterExposureJson);
 
-/** ENJEUX des jets de cascade (#1117, collection #1681) — cf. `schemas/defs/stakes.ts`. */
+/** ENJEUX des jets de cascade (#1117, collection #1681) — cf. `schemas/defs/regles/stakes.ts`. */
 export const STAKES = datasetDe<typeof stakesDef>(stakesJson);
 /** Ids des enjeux d'une cascade : l'union GÉNÉRÉE des ids de l'espace de la cascade (`scripts/gen-espaces.mts`),
  *  l'argument de sa porte typée. */
@@ -505,7 +504,7 @@ const STAKE_ENTRY_POOLS = {
   imparfaiteRows: (id) => catalogueDuProcessus()['miscast.json'].some((table) => table.entries.some((r) => r.id === id)),
   // Le profil de voyage qui porte le Test au départ (`orientation`) : le foyer de son enjeu. EDOC 08 l.27
   profilsDeVoyage: (id) => profilsDeVoyage.some((p) => p.id === id),
-  // L'incident de monte dont la séquelle porte le Test (`siForcee.prix`) : le foyer de son enjeu. EDOC 07 l.159
+  // L'incident de monte dont la séquelle porte le Test (`siForcee.price`) : le foyer de son enjeu. EDOC 07 l.159
   incidentsMonture: (id) => entreeDe('incidentsMonture', id, catalogueDuProcessus()) !== undefined,
   // Le temps d'Étape qui porte le Test de son épreuve ou de sa suite (`epreuve`, `consequence`) : le foyer de son enjeu.
   // EDOC 08 l.86 ; LSS 35 l.65 ; Lustria 83 l.56
@@ -531,14 +530,14 @@ function poolDeLaCategorie(categorie: string): PoolDEntrees | undefined {
  *  (b) DYNAMIQUE BORNÉE : le producteur fournit `key.entryCategory`, valide seulement si la catégorie
  *      a un pool (`categorieAPool`) — pour un `kind` jouant sur N catégories connues au tirage
  *      (les Critiques par localisation).
- *  (c) PAR LA SOURCE : le dataset pose `entryFromSource: true` (schéma `defs/stakes.ts`),
+ *  (c) PAR LA SOURCE : le dataset pose `entryFromSource: true` (schéma `defs/regles/stakes.ts`),
  *      qui déclare que la catégorie ne se connaît qu'au RUNTIME — le producteur la tire de
  *      `ActiveEffect.source` (`CATEGORY_BY_SOURCE_KIND`) et la verse par la porte (b) ; le kind
  *      `agir-malgre-effet` en vit (un même gate est exigé par un objet, un Talent, une maladie…).
  *      CRITÈRE : `entryFromSource` ne se déclare que si la catégorie est irréductiblement dynamique
  *      (le même `kind` sert N natures de source) — si une déclaration statique peut la dire, c'est
  *      (a) ou (b).
- *  Une catégorie déclarée sans pool est refusée au parse de `stakes.json` (`schemas/defs/stakes.ts`). */
+ *  Une catégorie déclarée sans pool est refusée au parse de `stakes.json` (`schemas/defs/regles/stakes.ts`). */
 function entryCategoryOf(key: StakeKey): { category: string; has: PoolDEntrees } | undefined {
   const category = categorieDeLEntreeDeLEnjeu(key, catalogueDuProcessus());
   const has = category === undefined ? undefined : poolDeLaCategorie(category);
@@ -692,13 +691,13 @@ export function regleDeLEnjeu(ref: StakeRef): ResolvedStake['rule'] {
   return found && { category: found.category, id: ref.from.id };
 }
 
-/** Une espèce jouable, au type de son schéma (`schemas/defs/species.ts`) : `id` STABLE (cible de `Combatant.species`,
+/** Une espèce jouable, au type de son schéma (`schemas/defs/personnages/species.ts`) : `id` STABLE (cible de `Combatant.species`,
  *  pregens, draft), le `label` ne sert qu'à l'affichage. */
 export type SpeciesData = EntreeDe<typeof speciesDef>;
 export type ClassData = EntreeDe<typeof classesDef>;
 export type DoctrineData = EntreeDe<typeof doctrinesDef>;
 export type CareerData = EntreeDe<typeof careersDef>;
-/** Un Niveau de Carrière, au type de son schéma (`schemas/defs/careerLevels.ts`). LDB 7 */
+/** Un Niveau de Carrière, au type de son schéma (`schemas/defs/personnages/careerLevels.ts`). LDB 7 */
 export type CareerLevelData = EntreeDe<typeof careerLevelsDef>;
 /** Entrée `specs[]` d'une Compétence/Talent — id STABLE (résolu par `specLabel`, cf. `langue`/
  *  `chevaucher`/`discretion`/`art`/talent `resistance`) + libellé d'affichage FR. Un domaine
@@ -711,7 +710,7 @@ export type SpecEntry = NonNullable<SkillData['specs']>[number];
 export function specEntryId(e: SpecEntry): string {
   return e.id;
 }
-export type { SpecsSource } from './schemas/grammaire/valeurs';
+export type { SpecsSource } from './schemas/grammaire/valeurs/sources';
 export type SkillData = EntreeDe<typeof skillsDef>;
 /** Talent (LDB 10), son id fermé sur l'union générée (`Id<'talent'>`). */
 export type TalentData = EntreeDe<typeof talentsDef>;
@@ -720,7 +719,7 @@ export type { ItemCapabilities, TrappingData, TrappingTypeId } from './schemas/t
  *  d'hast…), famille de MUNITION (Arc, Arbalète, Poudre noire…), type d'ARMURE (Plate, Mailles, Cuir
  *  souple/bouilli) ou catégorie d'INVENTAIRE (Outils, Possessions diverses…). `id` = cible de
  *  `Trapping/Weapon/ItemInstance.subType` (réf, ≠ libellé). Union discriminée par `kind`, chaque cas sa
- *  CHARGE (`defs/weaponGroups.ts`). */
+ *  CHARGE (`defs/combat/weaponGroups.ts`). */
 export type WeaponGroupData = EntreeDe<typeof weaponGroupsDef>;
 /** Un Groupe d'ARME. */
 export type GroupeDArme = Extract<WeaponGroupData, { kind: 'weapon' }>;
@@ -832,7 +831,7 @@ export const symptomLabel = (id: string): PlayerText => dataLabel(findSymptomByI
 /** Les paliers de SÉVÉRITÉ d'une instance de symptôme, dans l'ordre CROISSANT (LDB 20 l.157 « (Modéré) »,
  *  l.170 « (Grave) ») — SOURCE UNIQUE de l'énumération (canaux `passiveBySeverity`/`difficultyBySeverity`,
  *  atelier du Codex). La LOGIQUE reste keyée par ces ids ; leur AFFICHAGE vit sur le nœud
- *  `symptomSeveritySchema` (`schemas/grammaire/valeurs.ts`), lu par `libelleDeValeur`. */
+ *  `symptomSeveritySchema` (`schemas/grammaire/valeurs/enums.ts`), lu par `libelleDeValeur`. */
 export const SYMPTOM_SEVERITIES = ['moderee', 'grave'] as const;
 // Mutations (entités) + Tables de Corruption (plages de leur dé → réf), DÉCOUPLÉES (cf. data/mutations.ts) —
 // app-owned éditables au Codex. Le runtime du tirage (`rollMutation`) vit dans `mutations.ts`.
@@ -893,7 +892,7 @@ const structureParId = indexParId('structures', structures);
 export const findStructureById: (id: string) => StructureData | undefined = structureParId;
 /** Apparence de RENDU des structures (murs/portes) — donnée pure, découplée des règles ci-dessus. */
 export const structureAppearances = datasetDe<typeof structureAppearanceDef>(structureAppearanceJson);
-/** Apparence PARTAGÉE d'une structure d'arête (mur/porte), au type de son schéma (`schemas/defs/structureAppearance.ts`). */
+/** Apparence PARTAGÉE d'une structure d'arête (mur/porte), au type de son schéma (`schemas/defs/scene/structureAppearance.ts`). */
 export type StructureAppearanceDef = EntreeDe<typeof structureAppearanceDef>;
 
 /** ADE II 08 l.13-321. */
@@ -978,7 +977,7 @@ export function findNavalPortById(id: string): NavalPortData | undefined {
 
 /** LOT 1 #422 : 4 datasets NAVAUX de contenu (tables MDG 12/13/15) exposés au Codex — mêmes garanties
  *  de référence LIVE (singleton ESM, même fichier physique relu par `engine/seaNavigation.ts`,
- *  `engine/seaWeather.ts`, `engine/shipBuild.ts`) que `WATER_EXPOSURE` ci-dessus. Types réutilisés DEPUIS le schéma zod (`schemas/defs/*`, porte
+ *  `engine/seaWeather.ts`, `engine/shipBuild.ts`) que `WATER_EXPOSURE` ci-dessus. Types réutilisés DEPUIS le schéma zod (`schemas/defs/**`, porte
  *  `datasetDe`) — pas de redéclaration divergente. */
 export const seaNavigation = datasetDe<typeof seaNavigationDef>(seaNavigationJson);
 /** MDG 13 l.423-564 */
@@ -1011,7 +1010,7 @@ export const contrebande = datasetDe<typeof contrebandeDef>(contrebandeJson);
  *  marché d'un lieu, qui gardent leur propre schéma riche — id STABLE → libellé/icône d'affichage du hub de lieu. */
 export const lieuxServices = datasetDe<typeof lieuxServicesDef>(lieuxServicesJson);
 /** Chanson de marins (MDG 09 l.218-248), payload du Talent Chanson de marin ; ses ops jouées par `chanterLaChanson`
- *  (`noyau/combatSlice`). */
+ *  (`noyau/combat/gestes/equipage`). */
 export type SeaShantyData = EntreeDe<typeof seaShantiesDef>;
 export const seaShanties = datasetDe<typeof seaShantiesDef>(seaShantiesJson);
 const chansonMarinParId = indexParId('seaShanties', seaShanties);
@@ -1071,7 +1070,7 @@ export const props = datasetDe<typeof propsDef>(propsJson);
  *  n'en résout aucun, exactement comme une ref hors registre (#877). */
 export const findPropById = indexParId('props', props);
 /** Un type de décor rend-il en VOLUME (recette authorée) plutôt qu'en billboard sous `cat` ? Le marqueur `volume`
- *  (`defs/props.ts`), le MÊME que lit le schéma de scène (`defs-scenes/scene.ts`) : l'émetteur de décor et
+ *  (`defs/scene/props.ts`), le MÊME que lit le schéma de scène (`defs-scenes/scene.ts`) : l'émetteur de décor et
  *  l'inspecteur le lisent ici. `ref` absente = aucun type résolu, donc aucun volume : la même absence qu'une ref hors
  *  registre (#877). */
 export const refEstVolumique = (ref: string | undefined, cat: Catalogue = catalogueDuProcessus()): boolean => ref !== undefined && porteLeMarqueur('prop', 'volume', ref, cat);
@@ -1084,7 +1083,7 @@ export const findTeinteById = (id: string | undefined): TeinteDObjet | undefined
 export const findCouleurById = (id: string, cat: Catalogue = catalogueDuProcessus()): CouleurNommee | undefined =>
   couleurDe(id, cat);
 /** Domaines de magie app-owned (LDB 48) — ENTITÉ éditable au Codex (attributs en données : onHit,
- *  projectile, post-incantation). Le RUNTIME résout par `id` STABLE (= `SpellData.domainId.id`, cf.
+ *  projectile, post-incantation). Le RUNTIME résout par `id` STABLE (= `SpellData.domain.id`, cf.
  *  `findDomainById`). */
 export const domains = datasetDe<typeof domainsDef>(domainsJson);
 /** Le Domaine `id` (id STABLE) du catalogue du processus, sous sa forme EFFECTIVE (`composer`), comme `findSpellById`. */
@@ -1108,14 +1107,14 @@ export const calendarMonths = datasetDe<typeof calendarMonthsDef>(calendarMonths
 export const calendarIntercalary = datasetDe<typeof calendarIntercalaryDef>(calendarIntercalaryJson);
 export const calendarWeekdays = datasetDe<typeof calendarWeekdaysDef>(calendarWeekdaysJson);
 export const calendarPhases = datasetDe<typeof calendarPhasesDef>(calendarPhasesJson);
-/** Table de Météo de voyage TERRESTRE (EDOC 8). `seasons` = plages du dé `die` → météo par saison ;
+/** Table de Météo de voyage TERRESTRE (EDOC 8). `saisons` = plages du dé `die` → météo par saison ;
  *  `conditions` = EFFETS par météo (mêmes formes de donnée que `sea-weather.json`). Éditable au Codex. */
 const weatherData = datasetDe<typeof weatherDef>(weatherJson);
 /** 1 entrée par saison, `entries` = plages de son dé `die` → météo (lecture par `weatherFromRoll`, `weatherDie`). */
-export const weather = weatherData.seasons;
+export const weather = weatherData.saisons;
 /**
  * Libellé d'affichage d'une SAISON (`Season`, `src/engine/travelStages.ts`) — SOURCE UNIQUE, keyée par
- * l'id STABLE : le nom FR vit dans la donnée éditable (`weather.json › seasons[].label`), jamais en
+ * l'id STABLE : le nom FR vit dans la donnée éditable (`weather.json › saisons[].label`), jamais en
  * table d'écran. Même patron que `specLabel`/`refLabel` ci-dessous. Une saison sans fiche météo n'a
  * pas de nom à afficher : elle est NOMMÉE par sa clé plutôt que passée sous silence.
  */
@@ -1145,7 +1144,7 @@ export const starSubDie = (): DeDeTable => deDeLaTableTiree(starsJson.sub);
 /** Les 5 demeures célestes (ADE II 3 l.502-512, « Déterminer les demeures célestes ») — ossature
  *  narrative du thème astral (flavor pur, aucun effet mécanique). `rand` = borne haute de sa bande imprimée (l.504-512). */
 export const celestialHouses = datasetDe<typeof astrologyDef>(astrologyJson);
-/** Apparences d'espèce (app-owned, éditable) — lues par le Codex (`noyau/codex/registry.ts`), la
+/** Apparences d'espèce (app-owned, éditable) — lues par le Codex (`noyau/codex/categories/tables.ts`), la
  *  composition (`noyau/apparence/composition.ts`) et `scripts/personnage-3d/base/`. */
 export const raceAppearance = datasetDe<typeof raceAppearanceDef>(raceAppearanceJson);
 /** Le plan de bestiaire (`planDeBestiaire.json`, #2993) : lu par la composition d'un combattant
@@ -1251,7 +1250,7 @@ export const races = datasetDe<typeof racesDef>(racesJson);
 /** Prétirés officiels (fiches imprimées) — éditables au Codex ; la FABRIQUE (`heroDeFiche`)
  *  vit dans `pregens.ts`, qui consomme CE tableau (même référence → mutation live de l'éditeur). */
 export const pregens = datasetDe<typeof pregensDef>(pregensJson);
-/** Une entrée de `pregens.json` : la fiche imprimée d'un prétiré officiel, au type de son schéma (`schemas/defs/pregens.ts`). */
+/** Une entrée de `pregens.json` : la fiche imprimée d'un prétiré officiel, au type de son schéma (`schemas/defs/personnages/pregens.ts`). */
 export type PregenDef = EntreeDe<typeof pregensDef>;
 /** Tableau des Oups ! (LDB Maladresses) — app-owned éditable ; consommé par `oups.ts` (même référence). */
 export const oups = rangeesDe<typeof tableauDesOups>(oupsJson);
@@ -1292,7 +1291,7 @@ export function tableDesRacesAleatoires(races: ReadonlySet<string>): (typeof esp
 }
 /** Les documents du tableau corps ou esprit de la mutation, un par race (LDB 19 l.76-81 ; ADE II 02 l.172-177 ;
  *  NADJ 15 l.174) — app-owned éditable au Codex (`setDataset`), même référence ; chaque rangée tire l'une des deux
- *  natures (`affinerDataset` de `schemas/defs/mutation-nature.ts`). */
+ *  natures (`affinerDataset` de `schemas/defs/sante/mutation-nature.ts`). */
 export const mutationNature = datasetDe<typeof tableauDeLaNatureDeMutation>(mutationNatureJson);
 /** Les documents du Tableau des cargaisons, un par voie et colonne saisonnière (MDG 15 l.404-418 ;
  *  MSRC 13 l.69-78) — app-owned éditable au Codex (`setDataset`), même référence. */
@@ -1508,7 +1507,7 @@ export const qualityIdByLabel = (label: string, cat: Catalogue): string | undefi
 
 /** Le Sort `id` (id STABLE) du catalogue du processus, sous sa forme EFFECTIVE (`composer`) : POINT UNIQUE de lecture
  *  d'un sort par id pour le moteur, le store et l'UI. Une variante active (`variantWhenSchema`) y republie ses champs de
- *  `VARIANT_RESOLVED_FIELDS` (`src/data/schemas/defs/spells.ts`) ; sans elle, l'entrée de base est rendue telle quelle. */
+ *  `VARIANT_RESOLVED_FIELDS` (`src/data/schemas/defs/magie/spells.ts`) ; sans elle, l'entrée de base est rendue telle quelle. */
 export function findSpellById(id: string): SpellData | undefined {
   return entreeDe('spells', id, catalogueDuProcessus());
 }
@@ -1559,7 +1558,7 @@ export function chaosSpellsOf(god: string): string[] {
  *  Une ref `{id}` peut aussi porter des Atouts d'objet ATTACHÉS (`qualities`, ex. Fabrication LDB
  *  ch.60 « Solide »/« Raffiné »/« Léger »/« Pratique ») ou un EMPLACEMENT « Atouts au choix »
  *  (`qualityChoice`, sa classe de qualité, LDB 60 l.7 ; LDB 60 l.11) — résolu par `resolveTrappingChoices` en `qualities`
- *  (#657 Lot 1, moteur fondation — matérialisé par `inventaireDesDotations`, `src/engine/items.ts`). Annotation de
+ *  (#657 Lot 1, moteur fondation — matérialisé par `inventaireDesDotations`, `src/engine/items/armesDuPorteur.ts`). Annotation de
  *  `trappingRefSchema` (`schemas/grammaire/reference.ts`). */
 export type { Somme, TrappingRef };
 export { estMention } from './schemas/catalogue/objets';

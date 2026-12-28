@@ -12,7 +12,7 @@ import { emptyScene } from './monde/scene';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { ecrireActeur } from './monde/combatants';
 import { placeDuHeros } from './compagnies';
-import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
+import { applyEffects, relireLesConditionsDEtat } from './effets/effets';
 import { checkBattleOver } from './combat/finDeCombat';
 import { franchirLesEtapes } from './paieDesAmbitions';
 import { refusDAcquerirLeTalent } from './depenseDePx';
@@ -36,22 +36,22 @@ const drapeau = (expr: string): ConditionCondCtx => ({ kind: 'flag', expr });
 const SORTES = [
   sorte('grief', { when: { kind: 'race', id: 'haut-elfe', who: 'any' }, places: { auDepart: 5 }, tantQuElleCourt: { trait: { id: 'haine' } }, auSolde: px(10), retenueAuDeces: 10, commune: true, repriseParUnParent: true,
     talents: [{ talent: { id: TALENT }, victoire: { px: 30, pxSurUneTribu: 40 } }] }, [{
-    id: 'du-livre', titre: 'du-livre', desc: 'Le récit.', cible: { id: 'peau-verte' }, heritiers: [{ quand: drapeau('pere-mort'), cible: { id: 'mort-vivant' } }],
-    etapes: [{ id: 'du-livre-reglee', desc: 'Obtenir réparation.', quand: drapeau('du-livre-reglee') }],
+    id: 'du-livre', titre: 'du-livre', desc: 'Le récit.', target: { id: 'peau-verte' }, heritiers: [{ when: drapeau('pere-mort'), target: { id: 'mort-vivant' } }],
+    etapes: [{ id: 'du-livre-reglee', desc: 'Obtenir réparation.', when: drapeau('du-livre-reglee') }],
   }]),
   sorte('griefs-tus', { aLaPlaceDe: { id: 'grief' }, auSolde: px(5) }),
 ];
 const CAT = catalogueAvec({ 'sortesDAmbition.json': SORTES as never }, { regles: {}, coeur: '5e' });
 
 const ambition = (id: string, champs: object = {}, sorteId = 'grief'): Ambition => ({
-  id, titre: id, desc: 'Le récit.', sorte: { id: sorteId }, etapes: [{ id: `${id}-reglee`, desc: 'Obtenir réparation.', quand: drapeau(`${id}-reglee`) }], ...champs,
+  id, titre: id, desc: 'Le récit.', sorte: { id: sorteId }, etapes: [{ id: `${id}-reglee`, desc: 'Obtenir réparation.', when: drapeau(`${id}-reglee`) }], ...champs,
 }) as Ambition;
-const abattu = (cible: object, min?: number) => ({ kind: 'abattu', cible, ...(min ? { min } : {}) });
+const abattu = (cible: object, min?: number) => ({ kind: 'abattu', target: cible, ...(min ? { min } : {}) });
 const AMBITIONS = [
-  ambition('affront', { cible: { personnage: 'pere' }, heritiers: [{ quand: drapeau('pere-mort'), cible: { personnage: 'fils' } }, { quand: drapeau('fils-mort'), cible: { personnage: 'petit-fils' } }] }),
+  ambition('affront', { target: { personnage: 'pere' }, heritiers: [{ when: drapeau('pere-mort'), target: { personnage: 'fils' } }, { when: drapeau('fils-mort'), target: { personnage: 'petit-fils' } }] }),
   ambition('vol'), ambition('silence', {}, 'griefs-tus'),
-  ambition('meurtre', { cible: { personnage: 'chef' }, etapes: [{ id: 'meurtre-reglee', desc: 'Le tuer.', quand: abattu({ personnage: 'chef' }) }] }),
-  ambition('horde', { cible: { id: 'peau-verte' }, etapes: [{ id: 'horde-reglee', desc: 'En tuer deux.', quand: abattu({ id: 'peau-verte' }, 2) }] }),
+  ambition('meurtre', { target: { personnage: 'chef' }, etapes: [{ id: 'meurtre-reglee', desc: 'Le tuer.', when: abattu({ personnage: 'chef' }) }] }),
+  ambition('horde', { target: { id: 'peau-verte' }, etapes: [{ id: 'horde-reglee', desc: 'En tuer deux.', when: abattu({ id: 'peau-verte' }, 2) }] }),
 ];
 
 /** Le banc au cœur 5e, `e1`, `e2` et `h1`, elfes ceux d'`elfes`. */
@@ -100,10 +100,10 @@ describe('l’offenseur mort, son héritier (DPG 22 l.53)', () => {
 
   it('refusés : un héritier sans Cible, et celui que sa mort ne règle pas quand celle de la Cible règle', () => {
     const fautes = (a: Ambition) => parserSousCatalogue(narratifSchema, { ...emptyNarratif(), ambitions: [a] }, CAT).error?.issues.map((i) => i.path.join('.'));
-    const heritiers = [{ quand: abattu({ personnage: 'chef' }), cible: { personnage: 'fils' } }];
-    const tue = (quand: object) => ambition('x', { cible: { personnage: 'chef' }, heritiers, etapes: [{ id: 'x-reglee', desc: 'x', quand }] });
+    const heritiers = [{ when: abattu({ personnage: 'chef' }), target: { personnage: 'fils' } }];
+    const tue = (quand: object) => ambition('x', { target: { personnage: 'chef' }, heritiers, etapes: [{ id: 'x-reglee', desc: 'x', when: quand }] });
     expect(fautes(ambition('x', { heritiers }))).toEqual(['ambitions.0.heritiers']);
-    expect(fautes(tue(abattu({ personnage: 'chef' })))).toEqual(['ambitions.0.heritiers.0.cible']);
+    expect(fautes(tue(abattu({ personnage: 'chef' })))).toEqual(['ambitions.0.heritiers.0.target']);
     expect(fautes(tue(abattu({ personnage: 'fils' })))).toBeUndefined();
     expect(fautes(tue({ kind: 'any', of: [abattu({ personnage: 'chef' }), abattu({ personnage: 'fils' })] }))).toBeUndefined();
   });

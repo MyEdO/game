@@ -19,8 +19,8 @@ type Bareme = NonNullable<NonNullable<Talent['combat']>['apprentissage']>;
 const source = { book: 'core-rulebook-5e', page: 1 };
 const ids = (nom: string, n: number) => Array.from({ length: n }, (_, i) => idDeFixture('spell', `${nom}-${i}`));
 const [FEU, METAL, NOIR, MINEURS, MIRACLES, PACTES, COMMUNS] = ['feu', 'metal', 'dhar', 'mineur', 'miracle', 'pacte', 'commun'].map((n) => ids(n, 27));
-const sort = (id: string, family: Sort['family'], domaine?: string): Sort => ({
-  id, type: 'spells', label: id, ecole: 'sort', family, subType: null, ...(domaine ? { domainId: { id: domaine } } : {}), cn: 4, range: null, target: null, duration: null, desc: 'Sort de test.', source,
+const sort = (id: string, famille: Sort['famille'], domaine?: string): Sort => ({
+  id, type: 'spells', label: id, ecole: 'sort', famille, subType: null, ...(domaine ? { domain: { id: domaine } } : {}), cn: 4, range: null, target: null, duration: null, desc: 'Sort de test.', source,
 } as Sort);
 const talent = (id: string, castingKind: NonNullable<Talent['combat']>['castingKind'], apprentissage: Bareme): Talent =>
   ({ id, type: 'talents', label: id, source, max: null, test: null, combat: { castingKind, apprentissage } });
@@ -30,11 +30,11 @@ const [ARCANES, CHAOS, INVOCATION, MINEURE, SORCIER, ARCANES_LDB, CHAOS_LDB, INV
 const PAR_CINQ = { cout: 100, pas: 100, tranche: 5, plafond: 5 };
 const CAT = catalogueDeTest({
   'talents.json': [
-    { ...talent(ARCANES, 'arcane', { offerts: 1, ...PAR_CINQ, domaineSombreSeul: true, domaineSuivant: { sorts: 8 } }), grantsArcaneDomain: true },
+    { ...talent(ARCANES, 'arcane', { offerts: 1, ...PAR_CINQ, domaineSombreSeul: true, domaineSuivant: { spells: 8 } }), grantsArcaneDomain: true },
     talent(CHAOS, 'chaos', { offerts: 1, ...PAR_CINQ, corruption: 1 }),
     talent(INVOCATION, 'invocation', { offerts: 1, ...PAR_CINQ }),
     talent(MINEURE, 'mineure', { offerts: 3, ...PAR_CINQ, cout: 50, pas: 50 }),
-    talent(SORCIER, 'arcane', { offerts: 1, cout: 200, pas: 100, tranche: 1, domaines: ['feu', 'dhar'] }),
+    talent(SORCIER, 'arcane', { offerts: 1, cout: 200, pas: 100, tranche: 1, domains: ['feu', 'dhar'] }),
     talent(ARCANES_LDB, 'arcane', { offerts: 0, cout: 100, pas: 100, tranche: { bonusOf: 'intelligence' } }),
     talent(CHAOS_LDB, 'chaos', { offerts: 1, cout: 100, pas: 0, tranche: 1, unePrise: true, corruption: 1 }),
     talent(INVOCATION_LDB, 'invocation', { offerts: 1, cout: 100, pas: 100, tranche: 1 }),

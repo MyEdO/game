@@ -92,7 +92,7 @@ describe('Détermination « ignorer modifs de critique » (LDB 17 l.60) annule l
  */
 describe('la Détermination ne lève AUCUNE pénalité de MALADIE (LDB 17 l.59-61)', () => {
   // Fièvre (LDB 20 l.170) = −10 aux Tests Physiques/Sociaux ; `characteristics` requis (le collecteur itère ses clés).
-  const sick = () => C({ characteristics: { force: 30, sociabilite: 30 } as never, diseases: [{ phase: 'active', symptoms: [{ symptomId: 'fievre' }] } as never] });
+  const sick = () => C({ characteristics: { force: 30, sociabilite: 30 } as never, diseases: [{ phase: 'active', symptoms: [{ symptom: 'fievre' }] } as never] });
   it('actif : fièvre = −10 aux Tests de Force, la Force elle-même intacte', () => {
     expect(passiveTestMod(sick(), 'force')).toBe(-10);
     expect(traumaCharPenalties(sick(), 'force')).toEqual([]);

@@ -257,7 +257,7 @@
       "id": "arme-contondante"
     },
     "sansAugmentation": {
-      "qualites": [
+      "qualities": [
         {
           "id": "dangereuse"
         }
@@ -695,7 +695,7 @@
         "spec": "forgeron"
       },
       "drParPoint": 10,
-      "difficulte": "intermediaire",
+      "difficulty": "intermediaire",
       "when": {
         "kind": "any",
         "of": [
@@ -763,7 +763,7 @@
             "spec": "tailleur"
           },
           "drParPoint": 5,
-          "difficulte": "intermediaire",
+          "difficulty": "intermediaire",
           "when": {
             "kind": "hasItem",
             "objet": {
@@ -797,7 +797,7 @@
             "spec": "forgeron"
           },
           "drParPoint": 5,
-          "difficulte": "accessible",
+          "difficulty": "accessible",
           "when": {
             "kind": "any",
             "of": [
@@ -883,7 +883,7 @@
             "spec": "tailleur"
           },
           "drParPoint": 5,
-          "difficulte": "intermediaire",
+          "difficulty": "intermediaire",
           "when": {
             "kind": "hasItem",
             "objet": {
@@ -917,7 +917,7 @@
             "spec": "forgeron"
           },
           "drParPoint": 5,
-          "difficulte": "accessible",
+          "difficulty": "accessible",
           "when": {
             "kind": "any",
             "of": [
@@ -996,10 +996,10 @@
     },
     "penalitesDePort": [
       {
-        "competence": {
+        "skill": {
           "id": "discretion"
         },
-        "valeur": -10
+        "value": -10
       }
     ],
     "variants": [
@@ -1014,7 +1014,7 @@
             "spec": "forgeron"
           },
           "drParPoint": 10,
-          "difficulte": "intermediaire",
+          "difficulty": "intermediaire",
           "when": {
             "kind": "any",
             "of": [
@@ -1056,7 +1056,7 @@
         },
         "penalitesDePort": [
           {
-            "competence": {
+            "skill": {
               "id": "discretion"
             },
             "dr": -1
@@ -1068,7 +1068,7 @@
             "spec": "forgeron"
           },
           "drParPoint": 5,
-          "difficulte": "accessible",
+          "difficulty": "accessible",
           "when": {
             "kind": "any",
             "of": [
@@ -1162,7 +1162,7 @@
         "spec": "tailleur"
       },
       "drParPoint": 7,
-      "difficulte": "intermediaire",
+      "difficulty": "intermediaire",
       "when": {
         "kind": "hasItem",
         "objet": {
@@ -1211,10 +1211,10 @@
     },
     "penalitesDePort": [
       {
-        "competence": {
+        "skill": {
           "id": "discretion"
         },
-        "valeur": -10
+        "value": -10
       }
     ],
     "variants": [
@@ -1229,7 +1229,7 @@
             "spec": "forgeron"
           },
           "drParPoint": 15,
-          "difficulte": "intermediaire",
+          "difficulty": "intermediaire",
           "when": {
             "kind": "all",
             "of": [
@@ -1304,7 +1304,7 @@
         },
         "penalitesDePort": [
           {
-            "competence": {
+            "skill": {
               "id": "discretion"
             },
             "dr": -1
@@ -1316,7 +1316,7 @@
             "spec": "forgeron"
           },
           "drParPoint": 5,
-          "difficulte": "accessible",
+          "difficulty": "accessible",
           "when": {
             "kind": "all",
             "of": [

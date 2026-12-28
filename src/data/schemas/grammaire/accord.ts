@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps } from './meta';
-import { enumNomme } from './valeurs';
+import { enumNomme } from './valeurs/enums';
 
 const D_UN_ACCORD = { raison: 'une clause d’un accord : seul leur catalogue (`accords.json`) la compose', ticket: 7712 } as const;
 /** L'entente d'une partie pour l'autre, telle qu'un accord la demande (`engine/entente.ts`). */

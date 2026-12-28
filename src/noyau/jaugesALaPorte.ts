@@ -13,7 +13,8 @@ import { touchActors } from './combatOrParty';
 import type { Get, Set } from './flowTypes';
 import { direLHumeur, ecrireLaJauge } from './humeurDesLieux';
 import { navireVise } from './navireOps';
-import { WORLD_STEP_OWNER, type CascadeStep, type CascadeStepMeta } from './pendings';
+import { WORLD_STEP_OWNER, type CascadeStep } from './pendings/cascade';
+import { type CascadeStepMeta } from './pendings/etape';
 import { dieStep, stepPrecision } from './rollSeam';
 import { noterAuConseil } from './shipCrew';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -26,7 +27,7 @@ export type DeDuRecalcul = Extract<Parameters<UpkeepDeferTest>[0], { kind: 'eche
 
 /** Les dés que `recalcul` attend encore, un par facteur dû. MDG 14 l.143 */
 export const desDuRecalcul = ({ jauge, dus, acquis, etat }: Pick<RecalculDeJauge, 'jauge' | 'dus' | 'acquis' | 'etat'>): DeDuRecalcul[] => dus.map((facteur) => ({
-  kind: 'echeance-de-jauge', label: stepPrecision(dataLabel(jauge.label), dataLabel(facteur.label)), de: { spec: facteur.effect.dice },
+  kind: 'echeance-de-jauge', label: stepPrecision(dataLabel(jauge.label), dataLabel(facteur.label)), de: { spec: facteur.effet.dice },
   meta: { jaugeRecalculee: jauge.id, facteurDeJauge: facteur.id, echeanceDuRecalcul: etat.depuis, acquisDuRecalcul: acquis },
 }));
 
@@ -47,7 +48,7 @@ export function ouvrirLeRecalculDuNavire(get: Get, set: Set, des: readonly DeDuR
 
 /** L'effet signé du dé tombé de l'étape `step` sur `jauge`. */
 const effetTombe = (step: CascadeStep, jauge: Jauge): number =>
-  totalSigne(facteurDeLaJauge(jauge, garanti(step.meta?.facteurDeJauge, step.id, 'facteur de jauge tiré')).effect, () => garanti(step.de?.result, step.id, 'dé de jauge tombé').total);
+  totalSigne(facteurDeLaJauge(jauge, garanti(step.meta?.facteurDeJauge, step.id, 'facteur de jauge tiré')).effet, () => garanti(step.de?.result, step.id, 'dé de jauge tombé').total);
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {

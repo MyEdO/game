@@ -26,7 +26,9 @@ import { compagnieParId } from './compagnies';
 import { ententeEnvers } from './ententes';
 import type { Jeu } from './etat';
 import { conduiteDuSiege } from './placeAssiegee';
-import { ordreDeLIA, refusDOrdonner, type OrdreDeCampagne } from './tourDeCampagne';
+import { ordreDeLIA } from './tourDeCampagne/forces';
+import { refusDOrdonner } from './tourDeCampagne/ordres';
+import { type OrdreDeCampagne } from './tourDeCampagne/etat';
 import { A, B, CONQUERANTS, D, ordonnerAuSiege, poserSous } from './tourDeCampagne.testkit';
 
 const [LA_GUILDE, LA_LIGUE] = LIVRE_DES_FACTIONS['factions.json'];

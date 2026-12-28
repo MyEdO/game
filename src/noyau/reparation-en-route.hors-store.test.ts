@@ -6,7 +6,7 @@ import { createHero, skillCharacteristicById } from '../engine/character';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { materielDeBord } from '../engine/feuDeCoque';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avarieDeLaPropulsion, plafondEnVigueur } from '../engine/shipCritical';
 import type { Combatant, SkillInstance } from '../engine/types';

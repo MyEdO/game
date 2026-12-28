@@ -55,7 +55,7 @@ import {
   type EtatDesCompagniesEtPlaces,
 } from './compagnies';
 import { jouerPourLIA } from './cascade';
-import { WORLD_STEP_OWNER } from './pendings';
+import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { ecrireActeur } from './monde/combatants';
 import { spawnEnemy } from './monde/spawn';
 import { sourceDeLaGraine } from './rollSeam';
@@ -411,7 +411,7 @@ type Rang = { readonly lieu?: IdDeLieu; readonly homme: HommeDuLieu; readonly tr
 function deplacerDesHommes(get: Get, set: Set, id: IdDeCompagnie, de: Rang, vers: Rang, nombre: number): void {
   for (const [rang, n] of [[de, -nombre], [vers, nombre]] as const) {
     if ('role' in rang) {
-      get().ecrireAuJournal(applyVesselCrewLoss(get, set, -n, { roleId: rang.role, registre: 'crew' }, n > 0 ? 'recrue' : 'congedie').applique);
+      get().ecrireAuJournal(applyVesselCrewLoss(get, set, -n, { role: rang.role, registre: 'crew' }, n > 0 ? 'recrue' : 'congedie').applique);
       continue;
     }
     const { lieu, homme } = rang;
@@ -497,7 +497,7 @@ export function refusDAffecter(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, 
   }
   if (rangs.some(({ lieu, poste }) => chefRival(s, lieu, poste, id))) return { motif: 'chefRival' };
   if (a.de.lieu !== undefined && a.de.travail === undefined && postesRefuses(s, a.de.lieu).includes(a.de.poste)) return { motif: 'posteRefuseDeServir', poste: a.de.poste };
-  const hommes = a.de.role === undefined ? auPoste(s, c, a.profil, a.de) : (s.vessel?.crew ?? []).reduce((n, h) => n + (h.roleId === a.de.role ? h.count : 0), 0);
+  const hommes = a.de.role === undefined ? auPoste(s, c, a.profil, a.de) : (s.vessel?.crew ?? []).reduce((n, h) => n + (h.role === a.de.role ? h.count : 0), 0);
   return refusDuBord(s, c, a) ?? refusDuTravail(s, a) ?? (hommes < a.nombre ? { motif: 'hommesManquants', hommes } : null);
 }
 

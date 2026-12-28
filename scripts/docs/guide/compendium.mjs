@@ -19,7 +19,7 @@ export async function compendiumParEdition() {
     "export { composerLeJeu } from '/src/hote/catalogue.ts';",
     "export { categoriesOffertes, ouvrirLeCompendium } from '/src/noyau/codex/session.ts';",
     "export { CODEX_GROUPS } from '/src/noyau/codex/registry.ts';",
-    "export { coeurSchema } from '/src/data/schemas/grammaire/valeurs.ts';",
+    "export { coeurSchema } from '/src/data/schemas/grammaire/valeurs/enums.ts';",
     "export { advancementLabel } from '/src/data/index.ts';",
   ])
   const { module: m } = await runnerImport(entree.id, {

@@ -325,7 +325,7 @@ describe('« Ajouter à une rencontre »', () => {
 
 it('chaque état se dessine, et chaque dialogue', () => {
   const p = peuplee();
-  expect(rencontresEnScene(p.page.donnees(), { enPlacement: false, choisi: null, defait: { annuler: false, retablir: false }, refus: null })).toMatchObject({ sorte: 'ouverte', nom: { valeur: 'Rencontre 1' } });
+  expect(rencontresEnScene(p.page.donnees(), { choisi: null, defait: { annuler: false, retablir: false }, refus: null })).toMatchObject({ sorte: 'ouverte', nom: { valeur: 'Rencontre 1' } });
   for (const a of ['tirerUneBande', 'changerDeTerrain', 'supprimerLaRencontre', 'dansUneRencontre']) {
     p.jouer(a, { k: 'fiche' });
     expect(dialogueDesRencontres(p.page.dialogue()!).titre, a).toBeTruthy();

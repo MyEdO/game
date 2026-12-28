@@ -11,7 +11,7 @@
  * LDB 17 l.61 : « Retirez un État : si vous retirez l'État à Terre, regagnez 1 Point de Blessure
  * lorsque vous vous mettez debout. » — UN État, jamais la source entière.
  *
- * CHEMIN RÉEL de bout en bout : le Sort du catalogue est lancé par `applyCast` (`noyau/combat/enchainement`,
+ * CHEMIN RÉEL de bout en bout : le Sort du catalogue est lancé par `applyCast` (`noyau/combat/resolutionDuSort`,
  * l'appel même que la confirmation d'incantation fait, `resoudreLeSortDeZone`), la Surincantation de
  * Durée passe par ses pas (`overcast.duration` → `overcastDurationParts`), la Détermination par le
  * noyau (`depenserLaDetermination`) et la fin de Round par ses hooks (`runCombatHooks('onRoundEnd')`,
@@ -22,7 +22,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import { applyCast } from './combat/enchainement';
+import { applyCast } from './combat/resolutionDuSort';
 import { runCombatHooks } from './combatHooks';
 import { effectSourcesOf } from './triggeredEffects';
 import { seedBattleRng } from './battleRng';
@@ -38,7 +38,7 @@ import { applyOps } from '../engine/ops';
 import { gameOpSchema, mecaniqueDe } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { CHAMPS_EXCLUS_DE_CARRIED } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { versDisque } from '../data/schemas/grammaire/prose';
-import { entree as spellEntreeSchema } from '../data/schemas/defs/spells';
+import { entree as spellEntreeSchema } from '../data/schemas/defs/magie/spells';
 import type { Combatant, ActiveEffect } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { Applique } from '../engine/faits';
@@ -82,7 +82,7 @@ const vue = (id: string): Combatant => banc.getState().battle!.combatants.find((
 
 /**
  * Lance Transmutation de Chamon sur `cible`, `steps` pas de Surincantation de DURÉE — MÊME appel que la
- * confirmation d'incantation (`resoudreLeSortDeZone`, `noyau/combat/enchainement.ts` : `overcastDurationParts(overcastSourceOf(spell),
+ * confirmation d'incantation (`resoudreLeSortDeZone`, `noyau/combat/lancement.ts` : `overcastDurationParts(overcastSourceOf(spell),
  * pc.overcast?.duration ?? 0)` → `durationMult`/`durationBonusRounds`).
  */
 function lancerChamon(caster: Combatant, cible: Combatant, steps = 0): void {
@@ -282,7 +282,7 @@ describe('Verrou d’État (LDB 18) et source d’un pion dérivé', () => {
     // Un Critique pose un 2ᵉ Aveuglé, VERROUILLÉ « tant que tous les Hémorragique ne sont pas éliminés »
     // (Tête 46-50) — le porteur en a un, le verrou tient.
     poserLEtat(c, 'hemorragique', 1, catalogueDuProcessus(), { auteur: null });
-    poserLEtat(c, 'aveugle', 1, catalogueDuProcessus(), { pose: { lockedUntil: { kind: 'compare', subject: { who: 'target', condition: 'hemorragique' }, op: '==', value: 0 } } });
+    poserLEtat(c, 'aveugle', 1, catalogueDuProcessus(), { pose: { lockedUntil: { kind: 'compare', subject: { who: 'target', etat: 'hemorragique' }, op: '==', value: 0 } } });
     expect(stacks(c, 'aveugle')).toBe(2);
     for (let i = 0; i < 3; i++) finDeRound(); // le Sort expire
     const apres = vue(cible.id);
@@ -317,7 +317,7 @@ describe('op `condition { carried }` — refus NOMINATIFS (#1695)', () => {
   const valeurs: Record<(typeof CHAMPS_EXCLUS_DE_CARRIED)[number], unknown> = {
     finDeRencontre: true, perRound: true,
     lockedUntil: { kind: 'always' }, unlockBy: 'medicalAid',
-    escapeStrength: 40, escapeThreshold: 3, entangleOnFail: true, struggleDamage: 2, difficulte: 'difficile', argDifficulty: true, grapple: true,
+    escapeStrength: 40, escapeThreshold: 3, entangleOnFail: true, struggleDamage: 2, difficulty: 'difficile', argDifficulty: true, grapple: true,
   };
 
   it('chaque champ de `CHAMPS_EXCLUS_DE_CARRIED` est refusé en se NOMMANT — fin de rencontre, récurrence, verrous ET champs de lutte', () => {
@@ -370,7 +370,7 @@ describe('pose d’un État porté : la durée dite au journal (#4948)', () => {
 /** LRCC 23 l.459-467. Le DR compté est celui DU LANCER ; chaque site d'un lancement (effet, zone,
  *  invocation) reçoit la MÊME durée résolue. BFM 3 et DR 3 : 6 Rounds. */
 describe('Durée au DR du lancer (LRCC 23 l.459-467)', () => {
-  const DUREE_AU_DR: SpellDuration = { kind: 'rounds', value: { sum: [{ bonusOf: 'force-mentale' }, { sl: true }] } };
+  const DUREE_AU_DR: SpellDuration = { kind: 'rounds', value: { sum: [{ bonusOf: 'force-mentale' }, { dr: true }] } };
   const auDR = (id: string) => ({ ...findSpellById(id)!, duration: DUREE_AU_DR });
   const aDR3 = (): CastResult => ({ ...cr(), sl: drFixe(3) });
 

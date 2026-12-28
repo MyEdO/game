@@ -12,7 +12,7 @@ import { creatures, gods } from '../../data';
  * Ce que ce contrat VERROUILLE, c'est le CO-INVARIANT des deux sens, pas un compte gelé : un `title`
  * posé s'affiche À L'IDENTIQUE, un `title` nul n'affiche RIEN. Sans lui, deux dérives passeraient
  * muettes — un repli qui REMPLIRAIT le sous-titre absent (le libellé, la carrière, un « — »), et une
- * curation qui viderait des sous-titres réels. Le champ vit à `registry.ts` (`sub: c.title ??
+ * curation qui viderait des sous-titres réels. Le champ vit à `categories/monde.ts` (`sub: c.title ??
  * undefined` pour les créatures, `sub: c.title` pour les dieux).
  */
 describe('Codex — sous-titre : la donnée décide, y compris quand elle dit RIEN (#1541)', () => {
@@ -25,8 +25,8 @@ describe('Codex — sous-titre : la donnée décide, y compris quand elle dit RI
     for (const c of creatures) {
       const item = parId.get(c.id);
       if (!item) continue;
-      if (c.title == null && item.sub != null) rempli.push(`${c.id} : sous-titre INVENTÉ « ${item.sub} » (la donnée dit null)`);
-      if (c.title != null && item.sub !== c.title) perdu.push(`${c.id} : « ${c.title} » rendu « ${item.sub} »`);
+      if (c.titre == null && item.sub != null) rempli.push(`${c.id} : sous-titre INVENTÉ « ${item.sub} » (la donnée dit null)`);
+      if (c.titre != null && item.sub !== c.titre) perdu.push(`${c.id} : « ${c.titre} » rendu « ${item.sub} »`);
     }
     expect(rempli, rempli.join('\n')).toEqual([]);
     expect(perdu, perdu.join('\n')).toEqual([]);
@@ -42,8 +42,8 @@ describe('Codex — sous-titre : la donnée décide, y compris quand elle dit RI
     const parId = new Map(categoryByKey('gods')!.items.map((i) => [i.id, i]));
     const ecarts = gods
       .filter((g) => parId.has(g.id))
-      .filter((g) => (g.title ?? undefined) !== parId.get(g.id)!.sub)
-      .map((g) => `${g.id} : « ${g.title} » rendu « ${parId.get(g.id)!.sub} »`);
+      .filter((g) => (g.titre ?? undefined) !== parId.get(g.id)!.sub)
+      .map((g) => `${g.id} : « ${g.titre} » rendu « ${parId.get(g.id)!.sub} »`);
     expect(ecarts, ecarts.join('\n')).toEqual([]);
   });
 });
