@@ -5848,6 +5848,20 @@
                 }
               }
             ]
+          },
+          "conditionDeLancement": {
+            "kind": "terrain",
+            "who": "caster",
+            "est": [
+              "bois",
+              "boue",
+              "herbe",
+              "route",
+              "sable",
+              "sol",
+              "terre",
+              "tourbe"
+            ]
           }
         },
         {
@@ -5956,6 +5970,20 @@
                   ]
                 }
               }
+            ]
+          },
+          "conditionDeLancement": {
+            "kind": "terrain",
+            "who": "caster",
+            "est": [
+              "bois",
+              "boue",
+              "herbe",
+              "route",
+              "sable",
+              "sol",
+              "terre",
+              "tourbe"
             ]
           }
         }
@@ -11122,7 +11150,7 @@
                   "camp": "lanceur",
                   "addTraits": [
                     {
-                      "id": "immunite-attaques-ordinaires"
+                      "id": "indestructible"
                     }
                   ]
                 },
@@ -11165,6 +11193,30 @@
               "ops": [
                 {
                   "op": "weatherWard"
+                },
+                {
+                  "op": "effetsDeclenches",
+                  "effects": [
+                    {
+                      "trigger": "onDeplacement",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "abri-de-rhya"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               ]
             }
@@ -14924,15 +14976,21 @@
           "on": "caster",
           "ops": [
             {
-              "op": "corruptionExposure",
-              "easeSteps": 2
-            },
-            {
-              "op": "testMod",
-              "amount": 1,
-              "unite": "dr",
-              "contexte": "dissipation",
-              "siVise": true
+              "op": "zone",
+              "shape": "disc",
+              "passive": [
+                {
+                  "op": "corruptionExposure",
+                  "easeSteps": 2
+                },
+                {
+                  "op": "testMod",
+                  "amount": 1,
+                  "unite": "dr",
+                  "contexte": "dissipation",
+                  "siVise": true
+                }
+              ]
             }
           ]
         }
@@ -20341,7 +20399,7 @@
                   {
                     "op": "allegeance",
                     "conduite": "lanceur",
-                    "prudent": true
+                    "prudent": "danger"
                   },
                   {
                     "op": "effetsDeclenches",
@@ -20971,19 +21029,145 @@
                     }
                   },
                   {
-                    "op": "wounds",
-                    "amount": {
-                      "sum": [
-                        6,
-                        {
-                          "surLaCible": {
-                            "bonusOf": "force"
-                          }
-                        }
-                      ]
+                    "op": "rollTable",
+                    "die": {
+                      "n": 1,
+                      "sides": 100
                     },
-                    "ignoreTB": false,
-                    "ignoreAP": true
+                    "entries": [
+                      {
+                        "min": 1,
+                        "max": 50,
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": {
+                              "sum": [
+                                6,
+                                {
+                                  "surLaCible": {
+                                    "bonusOf": "force"
+                                  }
+                                }
+                              ]
+                            },
+                            "ignoreTB": false,
+                            "ignoreAP": true,
+                            "localisation": "tete"
+                          }
+                        ]
+                      },
+                      {
+                        "min": 51,
+                        "max": 58,
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": {
+                              "sum": [
+                                6,
+                                {
+                                  "surLaCible": {
+                                    "bonusOf": "force"
+                                  }
+                                }
+                              ]
+                            },
+                            "ignoreTB": false,
+                            "ignoreAP": true,
+                            "localisation": "brasG"
+                          }
+                        ]
+                      },
+                      {
+                        "min": 59,
+                        "max": 69,
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": {
+                              "sum": [
+                                6,
+                                {
+                                  "surLaCible": {
+                                    "bonusOf": "force"
+                                  }
+                                }
+                              ]
+                            },
+                            "ignoreTB": false,
+                            "ignoreAP": true,
+                            "localisation": "brasD"
+                          }
+                        ]
+                      },
+                      {
+                        "min": 70,
+                        "max": 88,
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": {
+                              "sum": [
+                                6,
+                                {
+                                  "surLaCible": {
+                                    "bonusOf": "force"
+                                  }
+                                }
+                              ]
+                            },
+                            "ignoreTB": false,
+                            "ignoreAP": true,
+                            "localisation": "corps"
+                          }
+                        ]
+                      },
+                      {
+                        "min": 89,
+                        "max": 94,
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": {
+                              "sum": [
+                                6,
+                                {
+                                  "surLaCible": {
+                                    "bonusOf": "force"
+                                  }
+                                }
+                              ]
+                            },
+                            "ignoreTB": false,
+                            "ignoreAP": true,
+                            "localisation": "jambeG"
+                          }
+                        ]
+                      },
+                      {
+                        "min": 95,
+                        "max": 100,
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": {
+                              "sum": [
+                                6,
+                                {
+                                  "surLaCible": {
+                                    "bonusOf": "force"
+                                  }
+                                }
+                              ]
+                            },
+                            "ignoreTB": false,
+                            "ignoreAP": true,
+                            "localisation": "jambeD"
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               }
@@ -21027,19 +21211,145 @@
                                 }
                               },
                               {
-                                "op": "wounds",
-                                "amount": {
-                                  "sum": [
-                                    6,
-                                    {
-                                      "surLaCible": {
-                                        "bonusOf": "force"
-                                      }
-                                    }
-                                  ]
+                                "op": "rollTable",
+                                "die": {
+                                  "n": 1,
+                                  "sides": 100
                                 },
-                                "ignoreTB": false,
-                                "ignoreAP": true
+                                "entries": [
+                                  {
+                                    "min": 1,
+                                    "max": 50,
+                                    "ops": [
+                                      {
+                                        "op": "wounds",
+                                        "amount": {
+                                          "sum": [
+                                            6,
+                                            {
+                                              "surLaCible": {
+                                                "bonusOf": "force"
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "ignoreTB": false,
+                                        "ignoreAP": true,
+                                        "localisation": "tete"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "min": 51,
+                                    "max": 58,
+                                    "ops": [
+                                      {
+                                        "op": "wounds",
+                                        "amount": {
+                                          "sum": [
+                                            6,
+                                            {
+                                              "surLaCible": {
+                                                "bonusOf": "force"
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "ignoreTB": false,
+                                        "ignoreAP": true,
+                                        "localisation": "brasG"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "min": 59,
+                                    "max": 69,
+                                    "ops": [
+                                      {
+                                        "op": "wounds",
+                                        "amount": {
+                                          "sum": [
+                                            6,
+                                            {
+                                              "surLaCible": {
+                                                "bonusOf": "force"
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "ignoreTB": false,
+                                        "ignoreAP": true,
+                                        "localisation": "brasD"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "min": 70,
+                                    "max": 88,
+                                    "ops": [
+                                      {
+                                        "op": "wounds",
+                                        "amount": {
+                                          "sum": [
+                                            6,
+                                            {
+                                              "surLaCible": {
+                                                "bonusOf": "force"
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "ignoreTB": false,
+                                        "ignoreAP": true,
+                                        "localisation": "corps"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "min": 89,
+                                    "max": 94,
+                                    "ops": [
+                                      {
+                                        "op": "wounds",
+                                        "amount": {
+                                          "sum": [
+                                            6,
+                                            {
+                                              "surLaCible": {
+                                                "bonusOf": "force"
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "ignoreTB": false,
+                                        "ignoreAP": true,
+                                        "localisation": "jambeG"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "min": 95,
+                                    "max": 100,
+                                    "ops": [
+                                      {
+                                        "op": "wounds",
+                                        "amount": {
+                                          "sum": [
+                                            6,
+                                            {
+                                              "surLaCible": {
+                                                "bonusOf": "force"
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "ignoreTB": false,
+                                        "ignoreAP": true,
+                                        "localisation": "jambeD"
+                                      }
+                                    ]
+                                  }
+                                ]
                               }
                             ]
                           }
@@ -21263,6 +21573,21 @@
             "alors": {
               "kind": "sequence",
               "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "leverLEffetDurable",
+                        "sort": {
+                          "id": "contraindre-les-esprits"
+                        }
+                      }
+                    ]
+                  }
+                },
                 {
                   "kind": "test",
                   "test": {
@@ -24143,6 +24468,27 @@
                   ],
                   "radiusMeters": {
                     "charOf": "initiative"
+                  },
+                  "parmi": {
+                    "kind": "any",
+                    "of": [
+                      {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "group",
+                        "ref": {
+                          "id": "animaux"
+                        }
+                      },
+                      {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "group",
+                        "ref": {
+                          "id": "vegetal"
+                        }
+                      }
+                    ]
                   }
                 }
               ]
@@ -25143,6 +25489,14 @@
                   "skill": {
                     "id": "projectiles",
                     "spec": "poudre-noire"
+                  },
+                  "bonus": -2
+                },
+                {
+                  "op": "skillDRBonus",
+                  "skill": {
+                    "id": "projectiles",
+                    "spec": "ingenierie"
                   },
                   "bonus": -2
                 },
@@ -26258,7 +26612,30 @@
                       "id": "calme"
                     },
                     "difficulty": "intermediaire",
-                    "menace": "magie"
+                    "menace": "magie",
+                    "difficultyBy": [
+                      {
+                        "cond": {
+                          "kind": "any",
+                          "of": [
+                            {
+                              "kind": "phenomene",
+                              "est": [
+                                "corruption-necromantique",
+                                "empreint-de-shyish"
+                              ]
+                            },
+                            {
+                              "kind": "milieu",
+                              "est": [
+                                "cimetiere"
+                              ]
+                            }
+                          ]
+                        },
+                        "crans": -1
+                      }
+                    ]
                   },
                   "reussite": {
                     "kind": "sequence",
@@ -26446,7 +26823,8 @@
                   "ops": [
                     {
                       "op": "allegeance",
-                      "conduite": "lanceur"
+                      "conduite": "lanceur",
+                      "prudent": "blessure"
                     }
                   ]
                 }
@@ -27273,6 +27651,23 @@
                     "domaine": {
                       "id": "ruse"
                     },
+                    "bonus": -2
+                  },
+                  {
+                    "op": "skillDRBonus",
+                    "skill": {
+                      "id": "langue",
+                      "spec": "magick"
+                    },
+                    "chaosMagic": true,
+                    "bonus": -2
+                  },
+                  {
+                    "op": "skillDRBonus",
+                    "skill": {
+                      "id": "focalisation"
+                    },
+                    "chaosMagic": true,
                     "bonus": -2
                   }
                 ]

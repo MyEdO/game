@@ -373,6 +373,23 @@ describe('tenir un être en son pouvoir', () => {
     expect(refus(b)).toBe(motif);
   });
 
+  it.each([[true, 'ordreTropDangereux'], [false, undefined]])('Embobiner, une zone qui blesse sur son chemin : %s, l’ordre refusé : %s (DSLF 022 l.13)', (feu, motif) => {
+    const b = ouvrir('4e', [mage(), pion('dupe', 'ennemi', 9), loin()]);
+    lancer(b, 'embobiner', { sur: ['dupe'] });
+    tourDe(b, 'dupe');
+    b.setState((s) => ({ battle: { ...s.battle!, zones: feu ? [{ label: 'feu', tiles: [{ x: 9, y: 6 }], duration: { scale: 'permanent' }, perRound: BLESSE } as never] : [] } }));
+    b.getState().cliquerLaCaseDuCombat({ x: 9, y: 7 }, { confirm: true });
+    expect([refus(b), lu(b, 'dupe').pos]).toEqual([motif, feu ? { x: 9, y: 5 } : { x: 9, y: 7 }]);
+  });
+
+  it('Embobiner, sommée d’attaquer plus grand qu’elle : elle obéit, l’ordre ne la blesse pas directement (DSLF 022 l.13)', () => {
+    const b = ouvrir('4e', [mage(), pion('dupe', 'ennemi', 9, ARME), pion('geant', 'ennemi', 10, { size: 'enorme' }), loin()]);
+    lancer(b, 'embobiner', { sur: ['dupe'] });
+    tourDe(b, 'dupe');
+    b.getState().cliquerLeCombattant('geant', { confirm: true });
+    expect(refus(b)).toBeUndefined();
+  });
+
   describe('Traître de Tarn, que l’IA mène', () => {
     const MURAILLE = { label: 'feu', tiles: Array.from({ length: 11 }, (_, y) => ({ x: 7, y })), duration: { scale: 'permanent' }, perRound: BLESSE };
     /** Ce que l'IA décide pour le traître du mage adverse, devant `proie`, des zones posées. */

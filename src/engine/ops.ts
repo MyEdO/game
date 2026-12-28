@@ -792,7 +792,7 @@ function passifsDesObjets(c: Combatant, domaine: string | undefined, cat: Catalo
 
 /** Ce qui borne un `skillDRBonus` : le Domaine du sort, les milieux et le contexte du Test, et l'issue qu'il exige.
  *  MDG 09 l.232, l.236 ; LDB 47 l.366 */
-interface ContexteDuBonusDeDR extends Pick<JetDeTest, 'contexte' | 'psych'> { domaine?: string; milieux?: () => readonly string[]; surReussite?: boolean }
+interface ContexteDuBonusDeDR extends Pick<JetDeTest, 'contexte' | 'psych' | 'chaosMagic'> { domaine?: string; milieux?: () => readonly string[]; surReussite?: boolean }
 
 /** Les DR à la Compétence `skill` (Spécialisation comprise) que porte `c`, une ligne par passif ou effet, au nom de son
  *  octroyeur et liée à sa fiche : op `skillDRBonus` de ses Traits, passifs et passifs projetés (`drDesOps`), de ses objets
@@ -801,14 +801,14 @@ interface ContexteDuBonusDeDR extends Pick<JetDeTest, 'contexte' | 'psych'> { do
  *  (`surReussite`) ou de toute issue. Distincts de `skillMod` (valeur du Test). LDB 10 l.19 ; LDB 85 l.29 ; MDG 09 l.228 ;
  *  MDG 14 l.275 ; LDB 18 l.61, l.72 ; DSLF 125 l.16 ; CRB 046 l.17 */
 export function skillDRBonusLines(c: Combatant, skill: RefDesignee, contexte: ContexteDuBonusDeDR = {}, cat: Catalogue = catalogueDuProcessus()): LigneDeDR[] {
-  const { domaine, milieux = () => [], surReussite = false } = contexte;
-  const matches = (s: RefDesignee | undefined, d?: string, m?: readonly string[], r?: true, q?: ContexteDeTest): boolean => s != null && refCouvre(s, skill)
-    && !!r === surReussite && (q === undefined || contexteTenu(q, contexte, cat)) && (d === undefined || d === domaine) && (m === undefined || trouveDans(milieux(), m, cat));
-  const drDe = (op: GameOp): number => (op.op === 'skillDRBonus' && 'skill' in op && matches(op.skill, op.domaine?.id, op.milieux, op.surReussite, op.contexte) ? valeurSansTirage(op.bonus, c, cat) : 0);
+  const { domaine, chaosMagic, milieux = () => [], surReussite = false } = contexte;
+  const matches = (s: RefDesignee | undefined, d?: string, m?: readonly string[], r?: true, q?: ContexteDeTest, chaos?: true): boolean => s != null && refCouvre(s, skill)
+    && !!r === surReussite && (q === undefined || contexteTenu(q, contexte, cat)) && (d === undefined || d === domaine) && (!chaos || !!chaosMagic) && (m === undefined || trouveDans(milieux(), m, cat));
+  const drDe = (op: GameOp): number => (op.op === 'skillDRBonus' && 'skill' in op && matches(op.skill, op.domaine?.id, op.milieux, op.surReussite, op.contexte, op.chaosMagic) ? valeurSansTirage(op.bonus, c, cat) : 0);
   return [
     ...drDesOps(c, drDe, cat),
     ...drDesPassifs(passifsDesObjets(c, domaine ?? skill.spec, cat), drDe, cat),
-    ...drDesEffetsActifs(c, (b) => 'skill' in b && matches(b.skill, b.domaine, b.milieux, b.surReussite, b.contexte)),
+    ...drDesEffetsActifs(c, (b) => 'skill' in b && matches(b.skill, b.domaine, b.milieux, b.surReussite, b.contexte, b.chaosMagic)),
   ];
 }
 
@@ -2919,7 +2919,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           lines.push(...ctx.onCorruptionExposure(target, { niveau, ...(o.surEchec === undefined ? {} : { surEchec: o.surEchec }), ...(o.mutation && { mutation: o.mutation.id }), entite: ctx.source, auteurId: ctx.auteurId, sort: ctx.sortDuContrecoup ?? ctx.sourceSpellId, ...(o.align ? { align: o.align } : {}), ...(ctx.label !== undefined && { origine: ctx.label }) }, garanti(o.nature, 'corruptionExposure', 'nature de l’Influence'), o.difficulty));
           break;
         }
-        const level = easeExposure(niveau, corruptionEaseSteps(target));
+        const level = easeExposure(niveau, corruptionEaseSteps(target, cat));
         if (level == null) {
           if (recoitLaCorruption(target, cat)) emettre(target, { genre: 'corruption', ...sur(target), valeur: 0, contre: 'protection' });
           break;
@@ -4604,7 +4604,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         appliquer(o, duree);
         target.activeEffects = [{
           label: nomDeSource(ctx), bonus: 0, duration: duree, effectId: 'allegeance',
-          allegeance: { camp: campOf(ctx.caster), ...(o.conduite === 'lanceur' ? { conducteur: ctx.caster.id } : {}), ...(o.prudent ? { prudent: true as const } : {}), ...(o.portage ? { portage: maxEncumbrance(target, cat) } : {}) },
+          allegeance: { camp: campOf(ctx.caster), ...(o.conduite === 'lanceur' ? { conducteur: ctx.caster.id } : {}), ...(o.prudent ? { prudent: o.prudent } : {}), ...(o.portage ? { portage: maxEncumbrance(target, cat) } : {}) },
         }, ...(target.activeEffects ?? [])];
         if (o.portage) lines.push(...(ctx.onBetePossedee?.(target, o, ctx) ?? []));
         break;
@@ -4717,7 +4717,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if ('testType' in o && o.testType) target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [{ op: 'skillDRBonus', testType: o.testType, bonus }] });
         else target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0, duration: duree,
-          drBonus: [{ skill: o.skill ? structuredClone(o.skill) : undefined, ...('domaine' in o && o.domaine ? { domaine: o.domaine.id } : {}), ...('milieux' in o && o.milieux ? { milieux: [...o.milieux] } : {}), ...('contexte' in o && o.contexte ? { contexte: o.contexte } : {}), ...('surReussite' in o && o.surReussite ? { surReussite: true } : {}), bonus }],
+          drBonus: [{ skill: o.skill ? structuredClone(o.skill) : undefined, ...('domaine' in o && o.domaine ? { domaine: o.domaine.id } : {}), ...('chaosMagic' in o && o.chaosMagic ? { chaosMagic: true } : {}), ...('milieux' in o && o.milieux ? { milieux: [...o.milieux] } : {}), ...('contexte' in o && o.contexte ? { contexte: o.contexte } : {}), ...('surReussite' in o && o.surReussite ? { surReussite: true } : {}), bonus }],
         });
         appliquer({ ...sansDuree(o), bonus }, duree);
         break;

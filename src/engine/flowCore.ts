@@ -1885,7 +1885,10 @@ export function lierLesTirages<F>(flow: F, valeurDe: (de: Formula, nom: string) 
     if (Array.isArray(v)) return v.map(lier);
     if (!v || typeof v !== 'object') return v;
     const o = v as Record<string, unknown>;
-    if (typeof o.tire === 'string' && !estUneQuantite(v)) return valeurs.has(o.tire) ? valeurs.get(o.tire) : v;
+    if (typeof o.tire === 'string' && !estUneQuantite(v)) {
+      const valeur = valeurs.get(o.tire);
+      return typeof valeur === 'number' ? valeur * (typeof o.factor === 'number' ? o.factor : 1) : valeur ?? v;
+    }
     return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, lier(x)]));
   };
   return lier(flow) as F;

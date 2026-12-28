@@ -928,7 +928,7 @@ function ligne(qui: string | null | undefined, test: string, r: JetLu, annonce: 
   };
 }
 
-type TestEnVue = { teste?: CeQueTeste; contexte?: ContexteDeTest; psych?: string; domaine?: string; menace?: MenaceId; combat?: true; cadreDuTest?: CadreDuTest; composeSonDR?: true };
+type TestEnVue = { teste?: CeQueTeste; contexte?: ContexteDeTest; psych?: string; domaine?: string; chaosMagic?: true; menace?: MenaceId; combat?: true; cadreDuTest?: CadreDuTest; composeSonDR?: true };
 
 /** Les DR que la fiche de `qui` ajoute à son Test `x` (`drDuPorteur`). */
 function partsDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, qui: string | null | undefined, x: TestEnVue, cat: Catalogue): ReturnType<typeof drDuPorteur> {

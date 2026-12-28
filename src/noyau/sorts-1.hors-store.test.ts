@@ -2,7 +2,8 @@
  * Sorts des Vents de Magie joués de l'incantation à leur effet : Hysh, Chamon, Ghyran. VDM 04 ; VDM 05 ; VDM 06 ; #6255
  */
 import { describe, expect, it } from 'vitest';
-import { drDesEffets, drPassifs, stacks, testStatePenaltyParts, COND } from '../engine/conditions';
+import { corruptionEaseSteps } from '../engine/corruption';
+import { drContreLeSortQuiVise, drDesEffets, drPassifs, stacks, testStatePenaltyParts, COND } from '../engine/conditions';
 import { vapeursPercees } from '../engine/perception';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { gestesDesEffets } from '../engine/gesteOffert';
@@ -207,6 +208,14 @@ describe('Chamon, le Domaine du Métal', () => {
       return avant - s.wounds.current;
     });
     expect([perd({}), perd({ sourceSpellId: 'carreau' })]).toEqual([[0, 3], [3, 3]]);
+  });
+
+  it('Bouclier en acier doré : qui s’y abrite, lanceur ou non, y gagne ; le lanceur au loin, rien (VDM 05 l.269)', () => {
+    const combat = auCombat(E('a', 5, {}, 'heros'), E('c', 20));
+    combat.banc.setState((e) => ({ scene: { ...e.scene!, metresPerTile: 1 } }));
+    lancer(combat, 'bouclier-en-acier-dore', { en: { x: 5, y: 4 } });
+    const abri = (id: string) => [corruptionEaseSteps(combat.qui(id), CAT), drContreLeSortQuiVise(combat.qui(id), CAT).reduce((n, l) => n + l.dr, 0)];
+    expect([abri('a'), abri('l')]).toEqual([[2, 1], [0, 0]]);
   });
 
   it('Cage dorée : elle abat le mur qui l’entrave (VDM 05 l.293)', () => {

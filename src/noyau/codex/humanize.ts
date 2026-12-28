@@ -499,7 +499,7 @@ function comparePhrase(c: Extract<Condition, { kind: 'compare' }>, neg: boolean,
       return t(carries ? 'codex.cmp.porte' : 'codex.cmp.nePortePas', { qui: who, etat: stateItal(c.subject.condition, cat) });
     }
   }
-  const rhs = typeof c.value === 'number' ? String(c.value) : 'tire' in c.value ? t('codex.f.tire', { nom: c.value.tire }) : subjectNoun(c.value, cat, auteur);
+  const rhs = typeof c.value === 'number' ? String(c.value) : 'tire' in c.value ? `${c.value.factor === undefined ? '' : `${c.value.factor} × `}${t('codex.f.tire', { nom: c.value.tire })}` : subjectNoun(c.value, cat, auteur);
   return `${subjectNoun(c.subject, cat, auteur)} ${opWord(c.op, neg)} ${rhs}`;
 }
 
@@ -1471,6 +1471,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       + (o.depuisLeLanceur ? t('codex.op.teleportation.lanceur') : '')
       + (o.auRoundSuivant ? t('codex.op.teleportation.round.suivant') : '')
       + (o.survolM === undefined ? '' : t('codex.op.teleportation.survol', { n: humanizeFormula(o.survolM, cat) }))
+      + (o.terrainsFermes ? t('codex.op.teleportation.fermes', { terrains: ouLesLibelles('terrains', o.terrainsFermes, cat) }) : '')
       + (o.devie ? t('codex.op.teleportation.devie', { sujet: `${deElide(testSkillLabel(o.devie, cat) ?? '')}${precisionsDuJet(o.devie, [], cat)}` }) : '')
       + (o.surLOccupant ? t('codex.op.teleportation.place', { n: o.surLOccupant.recul, etats: etatsNommes(o.surLOccupant.etats, cat) }) : '')
       + (o.surLesEngages ? t(`codex.op.teleportation.engages${o.surLesEngages.depart && o.surLesEngages.arrivee ? '' : o.surLesEngages.depart ? '.depart' : '.entree'}`, { etats: etatsNommes(o.surLesEngages.etats, cat) }) : '')
@@ -1720,6 +1721,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
         : o.testType === 'tous' ? t(perte ? 'codex.op.bonusDeDRDEquipage.tous.perd' : 'codex.op.bonusDeDRDEquipage.tous', { n })
           : t(perte ? 'codex.op.bonusDeDRDEquipage.perd' : 'codex.op.bonusDeDRDEquipage', { n, quoi: garanti(testSkillLabel({ crewTestType: o.testType.id }, cat), o.testType.id, 'type de Test d’équipage') }))
       + ('domaine' in o && o.domaine ? t('codex.op.bonusDeDRDeCompetence.domaine', { domaine: refLabel('domains', { id: o.domaine.id }, undefined, cat) }) : '')
+      + ('chaosMagic' in o && o.chaosMagic ? t('codex.op.bonusDeDRDeCompetence.chaos') : '')
       + ('milieux' in o && o.milieux ? t('codex.c.testDActivite.terrain', { milieux: ouLesLibelles('milieux', o.milieux, cat) }) : '')
       + ('contexte' in o && o.contexte ? ` ${libelleDeValeur(contexteDeTestSchema, o.contexte)}` : '')
       + ('surReussite' in o && o.surReussite ? t('codex.op.surReussite') : '')
@@ -1853,7 +1855,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'reserveFermee': return t('codex.op.reserveFermee', { reserve: libelleDeValeur(reserveVarieeSchema, o.reserve) });
     case 'restriction': return t('codex.op.restriction', { actes: actesInterdits(o.gating, cat).join(', ') });
     case 'tourImpose': return (o.geste === 'attaquer' ? t(`codex.op.tourImpose.attaquer.${o.parmi}`) : o.geste === 'rejoindre' ? t(`codex.op.tourImpose.rejoindre.${o.qui}`) : t('codex.op.tourImpose.errer')) + ('durationRounds' in o ? pendant(o, cat) : '');
-    case 'allegeance': return o.prudent ? t('codex.op.allegeance.prudent', { conduite: t(`codex.op.allegeance.${o.conduite}`) }) : o.portage ? t('codex.op.allegeance.portage', { conduite: t(`codex.op.allegeance.${o.conduite}`) }) : t(`codex.op.allegeance.${o.conduite}`);
+    case 'allegeance': return o.prudent ? t(`codex.op.allegeance.prudent.${o.prudent}`, { conduite: t(`codex.op.allegeance.${o.conduite}`) }) : o.portage ? t('codex.op.allegeance.portage', { conduite: t(`codex.op.allegeance.${o.conduite}`) }) : t(`codex.op.allegeance.${o.conduite}`);
     case 'detourneDeLAuteur': {
       const interdit = o.manoeuvre ? t(o.finDeRencontre ? 'codex.op.detourneDeLAuteur.manoeuvre.rencontre' : 'codex.op.detourneDeLAuteur.manoeuvre', { manoeuvre: refLabel('maneuvers', o.manoeuvre, undefined, cat) }) : t(o.jusquALaChute ? 'codex.op.detourneDeLAuteur.jusquALaChute' : o.connu ? 'codex.op.detourneDeLAuteur.connu' : 'codex.op.detourneDeLAuteur');
       const averti = o.avertit ? t('codex.op.detourneDeLAuteur.avertit', { fait: interdit }) : interdit;

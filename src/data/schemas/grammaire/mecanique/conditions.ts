@@ -200,7 +200,7 @@ const compareValueSchema = z.union([
   }), { who: { label: "acteur"  }, field: { label: "champ"  }, factor: { label: "facteur" } }),
   nommerChamps(z.strictObject({ who: actorRefSchema, condition: etatsComptesSchema, factor: z.number().optional() }), { who: { label: "acteur"  }, condition: { label: "condition" , hint: "Plusieurs : leur somme ; liste vide : tous les États", texte: { regime: "technique"} }, factor: { label: "facteur" } }),
   valeurDeCaracteristiqueSchema,
-  variante('Valeur liée', nommerChamps(z.strictObject({ tire: z.string().min(1) }), { tire: { label: "valeur liée", texte: { regime: "technique" } } })),
+  variante('Valeur liée', nommerChamps(z.strictObject({ tire: z.string().min(1), factor: z.number().optional() }), { tire: { label: "valeur liée", texte: { regime: "technique" } }, factor: { label: "facteur" } })),
 ]);
 
 /** Condition `skill` : sa Compétence et sa spécialisation résolvent au catalogue (`refOuSpec`). */

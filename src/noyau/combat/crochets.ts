@@ -56,15 +56,15 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Scene } from '../monde/scene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { bornesDeLaScene } from '../monde/espaceDeLaScene';
-import { placerLeCouple, positionPosee } from '../monde/spawn';
+import { placerLeCouple, positionPosee, terrainSousLeCorps } from '../monde/spawn';
 import { mountOf, riderOf, dismount, desengagerLeCouple } from '../mount';
-import { trajetDegage, trajetSubi } from '../monde/lineOfSight';
+import { trajetDegage, trajetSousTerre, trajetSubi } from '../monde/lineOfSight';
 import { adversairesEnVue } from '../visee';
 import { canalSubi, idDeSource, libelleDeSource, sourceDejaAffrontee, sansPeurVs, isPsychImmune, PSY, sourceCombattant } from '../../engine/psychology';
 import type { SourceEnVue } from '../../engine/psychology';
 import { opPsy } from '../../engine/psych/opsPsy';
 import { voileDuLieu } from '../meteoDuLieu';
-import { flyReachable, reachable, sensDepuis, tileKey, tileFromKey } from '../monde/path';
+import { flyReachable, porteeFiltree, reachable, sensDepuis, tileKey, tileFromKey } from '../monde/path';
 import type { MoveEnv, pushAway, Pt } from '../monde/path';
 import { casesDansLaPortee, distanceEntre, porteeEnCases } from '../../engine/grid';
 import { harmOfOps, FRIENDLY_FIRE_AVERSION, bestAttackEV } from '../monde/aiSpellValue';
@@ -372,8 +372,13 @@ function arriveesPossibles(scene: Scene, b: BattleState, c: Combatant, op: OpDeT
   const ici = garanti(c.pos, c.id, 'case du téléporté'), depart = origine ?? ici;
   const possibles = (op.terrain ? reachable : flyReachable)(scene, depart, cases, op.surLOccupant ? { ...env, ...barrieresContre(scene, b, c, cat), noStop: undefined, corpsTraverses: undefined } : env, cat);
   if (origine && tileKey(origine.x, origine.y, origine.z) !== tileKey(ici.x, ici.y, ici.z)) possibles.delete(tileKey(origine.x, origine.y, origine.z));
-  if (typeof op.survolM === 'number') for (const k of [...possibles.keys()]) if (!trajetDegage(scene, depart, tileFromKey(k), op.survolM, cat)) possibles.delete(k);
-  return possibles;
+  const { survolM, terrainsFermes } = op;
+  if (typeof survolM !== 'number' && !terrainsFermes) return possibles;
+  return porteeFiltree(possibles, (k) => {
+    const p = tileFromKey(k);
+    return (typeof survolM !== 'number' || trajetDegage(scene, depart, p, survolM, cat))
+      && (!terrainsFermes || (!terrainsFermes.some((t) => t === terrainSousLeCorps(scene, p, cat)) && trajetSousTerre(scene, depart, p, terrainsFermes, cat)));
+  });
 }
 
 /** Les cases (`tileKey`) de l'empreinte du décor `id`. */

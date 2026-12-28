@@ -940,6 +940,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'ferme'
   | 'fermee'
   | 'fermer'
+  | 'fermes'
   | 'feu'
   | 'feuDuDecor'
   | 'fideles'

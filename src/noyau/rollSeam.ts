@@ -583,7 +583,7 @@ export function bandCommonMeta(metas: readonly (CascadeStepMeta | undefined)[]):
  *  fraîchement construite, peuplés sur une étape venue d'une sauvegarde. */
 const ROW_DEPUIS_ETAPE = [
   'base', 'target', 'mods', 'modsDR', 'clamped', 'difficulty', 'menace', 'teste',
-  'contexte', 'psych', 'domaine', 'cadreDuTest', 'extendedDrTarget', 'rerolled', 'relanceTenue', 'forcee', 'fixed', 'outcome',
+  'contexte', 'psych', 'domaine', 'chaosMagic', 'cadreDuTest', 'extendedDrTarget', 'rerolled', 'relanceTenue', 'forcee', 'fixed', 'outcome',
 ] as const;
 
 /** RANGÉE dérivée d'une étape MONO — le jet descend, la situation reste à la bande. Le `meta` ENTIER
@@ -1437,6 +1437,8 @@ interface MonoBase {
   contexte?: ContexteDeTest;
   /** Le Domaine du Sort lancé ou focalisé (`CascadeStepCore.domaine`). */
   domaine?: string;
+  /** Ce Sort est d'un Domaine du Chaos (`CascadeStepCore.chaosMagic`). */
+  chaosMagic?: true;
   /** Le DR exigé du Test (`CascadeStepCore.requireSL`). */
   requireSL?: number;
   /** Le cadre du Test (`RollParticipant.cadreDuTest`). */
@@ -1564,6 +1566,7 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
     ...(contexte ? { contexte } : {}),
     ...(sujet && 'competenceAdverse' in sujet ? { competenceAdverse: sujet.competenceAdverse, vsStatus: sujet.vsStatus } : {}),
     ...(spec.domaine ? { domaine: spec.domaine } : {}),
+    ...(spec.chaosMagic ? { chaosMagic: spec.chaosMagic } : {}),
     ...(spec.requireSL ? { requireSL: spec.requireSL } : {}),
     ...(spec.cadreDuTest ? { cadreDuTest: spec.cadreDuTest } : {}),
     ...(spec.extendedDrTarget != null ? { extendedDrTarget: spec.extendedDrTarget } : {}),

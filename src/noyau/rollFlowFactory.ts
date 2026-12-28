@@ -509,7 +509,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
     /** Le genre du jet, hors d'une défense que dit `enDefense`, pour la relance que garde son porteur (`relanceTenueDe`). TT 11 l.96, l.104 */
     jetRelance?: JetRelance;
     /** Le contexte du Test que jette le dé du slot, quand le slot ne le porte pas (`contexteDuJet`). */
-    contexte?: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant | undefined, p: P) => Pick<JetDeTest, 'contexte' | 'domaine' | 'enDefense' | 'relanceOfferte'>;
+    contexte?: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant | undefined, p: P) => Pick<JetDeTest, 'contexte' | 'domaine' | 'chaosMagic' | 'enDefense' | 'relanceOfferte'>;
     /** Le dé est au choix de l'acteur par la règle, sans l'option « Dés fixés » ni dépense : cible sans défense
      *  (`deAuChoixContre`). CRB 036 l.183 */
     auChoix?: (s: Jeu & Partial<CatalogueDeLaPartie>, p: P) => boolean;
@@ -1011,8 +1011,8 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     };
   };
   const contexteDuSlot = (s2: Jeu, a: Combatant | undefined, slot: Slot, p2: P): ReturnType<typeof contexteDuJet> => {
-    const { contexte, psych, domaine, menace, vsStatus, competenceAdverse, autrePartie, enDefense } = slot as Slot & Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'vsStatus' | 'competenceAdverse' | 'autrePartie' | 'enDefense'>;
-    return contexteDuJet({ contexte, psych, domaine, menace: menace ?? p2.menace, vsStatus, competenceAdverse, autrePartie, enDefense, ...spec.die?.contexte?.(s2, slot, a, p2) });
+    const { contexte, psych, domaine, chaosMagic, menace, vsStatus, competenceAdverse, autrePartie, enDefense } = slot as Slot & Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'chaosMagic' | 'vsStatus' | 'competenceAdverse' | 'autrePartie' | 'enDefense'>;
+    return contexteDuJet({ contexte, psych, domaine, chaosMagic, menace: menace ?? p2.menace, vsStatus, competenceAdverse, autrePartie, enDefense, ...spec.die?.contexte?.(s2, slot, a, p2) });
   };
   /** Le jet du dé choisi ou fixé : ce qu'il teste vient de la source de l'écrivain (`die.teste`, sinon `lens.teste`).
    *  `null` : le dé n'est pas un Test. */
@@ -1553,6 +1553,8 @@ export interface RollParticipant extends PendingBase {
   psych?: string;
   /** Le Domaine où CE jet lance ou focalise un Sort (`JetDeTest.domaine`). */
   domaine?: string;
+  /** Ce Sort est d'un Domaine du Chaos (`JetDeTest.chaosMagic`). */
+  chaosMagic?: true;
 }
 
 /** Le pending d'un flux multi (parallèle ou séquentiel) porte SES slots. Le câblage vit dans

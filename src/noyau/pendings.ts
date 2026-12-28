@@ -347,6 +347,8 @@ export interface PendingTest extends CibleMesuree, Pick<PendingBase, 'decidee'> 
   etat?: string;
   /** Le Domaine où le jet lance ou focalise un Sort, ou celui du Sort qu'il dissipe (`JetDeTest.domaine`). */
   domaine?: string;
+  /** Le jet lance ou focalise un Sort d'un Domaine du Chaos (`JetDeTest.chaosMagic`). */
+  chaosMagic?: true;
   /** Jet de la table Capricieux tiré par l'interlocuteur (MSRC 15 l.160-170), UNE fois par Test, seedé —
    *  porté pour l'affichage (la table est celle de la créature, pas un mod de l'acteur). */
   capriciousRoll?: number;

@@ -784,16 +784,16 @@ export function fearedSourcesTowards(get: Get, battle: BattleState, active: Comb
   });
 }
 
-/** L'allégeance de `c` est-elle `prudente` ? VDM 08 l.548 */
+/** L'allégeance de `c` lui laisse-t-elle refuser un ordre ? VDM 08 l.548 ; DSLF 022 l.13 */
 export const estPrudent = (c: Combatant): boolean => !!effetAgissant(c, 'allegeance')?.allegeance?.prudent;
 
-/** Le refus de `c`, dont l'allégeance est `prudente`, de sauter, de suivre un `chemin` que coupe une zone qui blesse, ou
- *  d'attaquer une `cible` plus grande que lui de deux crans ; `null` : il obéit. VDM 08 l.548 */
+/** Le refus de `c`, dont l'allégeance est `prudente`, de sauter, de suivre un `chemin` que coupe une zone qui blesse, ou, devant tout
+ *  `danger`, d'attaquer une `cible` plus grande que lui de deux crans ; `null` : il obéit. VDM 08 l.548 ; DSLF 022 l.13 */
 export function refusDuPrudent(get: Get<JeuAvecCatalogue>, c: Combatant, ordre: { saut: true } | { chemin: readonly Pt[] } | { cible: Combatant }): RaisonDuRefus | null {
   if (!estPrudent(c)) return null;
   const s = get(), cat = catalogueDu(s);
   const blesse = (z: BattleZone): boolean => [z.onCross, z.perRound].some((flow) => flow && flowPorteUneOp(flow, opIsDamage));
-  const perilleux = 'saut' in ordre || ('cible' in ordre ? sizeGap(ordre.cible.size, c.size, cat) >= 2
+  const perilleux = 'saut' in ordre || ('cible' in ordre ? effetAgissant(c, 'allegeance')?.allegeance?.prudent === 'danger' && sizeGap(ordre.cible.size, c.size, cat) >= 2
     : zonesEnJeu(s).some((z) => blesse(z) && zoneTraversee(z, c, ordre.chemin, s.scene, cat)));
   return perilleux ? { motif: 'ordreTropDangereux', qui: nomDe(c) } : null;
 }
