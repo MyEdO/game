@@ -12,6 +12,7 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { MELEE, poser } from './combatDeTest.testkit';
 import { openAttackCascade } from './combat/attaque';
 import { fenetreDeDefense } from './fenetreDeDefense';
+import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 
 const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 50, hand: 'main', uid: 'arc', qualities: [] };
 const EPEE: Weapon = { ...MELEE, uid: 'epee', hand: 'main' };
@@ -56,7 +57,7 @@ describe('arme de parade par défaut', () => {
   it('la fenêtre de défense offre les seules armes de mêlée, la première choisie', () => {
     const banc = frapper('heros', [ARC, EPEE, DAGUE]);
     banc.getState().jetValider('attaque');
-    banc.getState().jetRegler('defense', 'reaction', 'parade');
+    banc.getState().jetRegler('cascade', 'reaction', 'parade', idDeLaDefense(banc.getState()));
     const { armeDeParade, parade } = fenetreDeDefense(banc.getState())!;
     expect(armeDeParade?.options.map((o) => o.valeur)).toEqual(['epee', 'dague']);
     expect(armeDeParade?.choisie).toBe('epee');
@@ -66,10 +67,9 @@ describe('arme de parade par défaut', () => {
   it('la Maladresse d’une Esquive porte sur l’arme principale tenue, fût-elle à distance (LDB 14 l.13)', () => {
     const banc = frapper('heros', [ARC, EPEE]);
     banc.getState().jetValider('attaque');
-    banc.getState().jetRegler('defense', 'reaction', 'esquive');
+    banc.getState().jetRegler('cascade', 'reaction', 'esquive', idDeLaDefense(banc.getState()));
     imposerLesD100(99);
-    banc.getState().jetLancer('defense');
-    banc.getState().jetValider('defense');
+    jouerLaDefense(banc.getState);
     const reprises = banc.getState().pendingCascade?.participants.flatMap((e) => (e.casse?.reprise.mode === 'oups' ? [e.casse.reprise.weapon.uid] : []));
     expect(reprises).toEqual(['arc']);
   });

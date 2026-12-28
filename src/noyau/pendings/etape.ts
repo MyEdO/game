@@ -57,6 +57,7 @@ import type { CorruptionDue, CoupALocaliser, CritiqueSansTouche, IllusionDeCriti
 import type { CritiqueDeStructureDu, TirAuHasardDu, TirsDeBordee } from './coup';
 import type { EtapeDeVortex, PendingAmorti, QueueDuCoup, RenvoiDuCoup, PendingWardSave, PendingAbsorption, PendingCasseDArme } from './suiteDuCoup';
 import type { SoinDeclare, SoinJoue } from './soin';
+import type { DefenseDue } from './defense';
 import type { LotDeDes } from './lotDeDes';
 import type { PorteurDuFlow } from './dialogue';
 import type { RepartitionEnCours } from './butin';
@@ -101,6 +102,7 @@ export interface CascadeStepMeta {
     | CoutChiffre
     | readonly DeclarationDeContreSort[]
     | DeDeNaissance
+    | DefenseDue
     | DesarmementEnSuspens
     | DesignationEnCours
     | DispersionDifferee
@@ -562,6 +564,8 @@ export interface CascadeStepMeta {
   /** Jet ATTAQUANT FIGÉ d'un `testDeclenche` OPPOSÉ — présent ⇒ l'issue du défenseur vient de
    *  `resolveOpposed(jetDéfenseur, aT)` au lieu de `roll ≤ target` (Assommante). Absent ⇒ Test simple. */
   opposed?: OpposedFreeze;
+  /** Le coup auquel l'étape oppose la défense de son porteur (applier `jetDeDefense`). LDB 13 l.123 */
+  defense?: DefenseDue;
   /** Le jet déjà tranché qui impose ce Test à son jeteur, lu en face du sien : le coup reçu dans le dos d'une Fuite. LDB 15 l.63-66 */
   jetSubi?: JetSubi;
   /** Le jet de l'étape est celui d'un coup, que l'entrée de ce coup dit au journal : l'étape ne le trace pas. #1291 */
@@ -663,11 +667,10 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** Héros qui lance (résolu via `actorIn`). Absent → étape de groupe (rare). */
   actorId?: string;
   icon?: IconId;
-  /** Étape-JET : le jet d'attaque/défense/magie/désengagement EST l'étape 0 de
+  /** Étape-JET : le jet d'attaque ou de magie EST l'étape 0 de
    *  la séquence, rendu dans la fenêtre de la cascade → une seule fenêtre. Les données vivent dans `pendingAttack`/
-   *  `pendingDefense`/`pendingCast`
-   *  (coexistants — comme l'attaque), résolus par leur `jetValider(flux)` qui ferme la cascade. */
-  jet?: 'attaque' | 'defense' | 'incantation';
+   *  `pendingCast` (coexistants — comme l'attaque), résolus par leur `jetValider(flux)` qui ferme la cascade. */
+  jet?: 'attaque' | 'incantation';
   /** Étape de GROUPE (action collective : enfoncer une porte à plusieurs) — l'arbitre coop lui donne
    *  l'owner '*' (chacun pilote ses héros) au lieu de `actorId`. Absent sur les autres `kind` → repli sur `actorId` (identique à aujourd'hui). */
   groupOwner?: boolean;

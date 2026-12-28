@@ -25,6 +25,8 @@ import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/
 import { setCadence } from '../engine/cadence';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { etapeTenue } from './rompreLeContact.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { jouerLaDefense } from './defenseReactive.testkit';
 
 /**
  * #5042 — le tour de l'IA se joue par les GESTES du joueur (`cliquerLaCase` sous le pilote IA). V1, le déplacement : la
@@ -293,7 +295,7 @@ describe('cadence manuelle : l’attaque de l’IA ne bloque jamais son tour (fr
     poser([e, h], ['e', 'h']);
     tourDe('e', 1);
     for (let i = 0; i < 10 && g().battle!.turn === 0; i++) {
-      if (g().pendingDefense) { g().jetLancer('defense'); g().jetValider('defense'); } else if (g().pendingCascade) avanceEtapeCascade(g); // ses fenêtres, à lui
+      if (defenseEnCours(g())) jouerLaDefense(g); else if (g().pendingCascade) avanceEtapeCascade(g); // ses fenêtres, à lui
       banc.reprendreTout();
     }
     expect(attaquesDe('e', 'h').length, 'la frappe, puis la Morsure').toBe(2);
@@ -418,7 +420,7 @@ describe('la cible d’attaque du joueur lit sa pulsion (`cibleDAttaque` : LDB 2
     g().cliquerLaCase({ x: 9, y: 10 }, 'b', { confirm: true });
     expect([g().pendingAttack, g().pendingCascade], 'l’allié hors de la pulsion n’est pas une cible').toEqual([null, null]);
     g().cliquerLaCase({ x: 11, y: 10 }, 'a', { confirm: true });
-    expect(g().pendingAttack?.targetId ?? g().pendingDefense?.defenderId, 'l’allié que vise la pulsion l’est').toBe('a');
+    expect(g().pendingAttack?.targetId ?? defenseEnCours(g())?.defenderId, 'l’allié que vise la pulsion l’est').toBe('a');
   });
 });
 
@@ -435,6 +437,6 @@ describe('la porte fermée qui barre seule la route (#7605)', () => {
     poser([e, h], ['e', 'h'], pieceFermee());
     tourDe('e', 3);
     expect(doorIsOpen(g().scene!, g().scene!.walls!.find((w) => w.door)!)).toBe(true);
-    expect([ici('e').pos!.x, g().pendingDefense?.attackerId, g().pendingDefense?.defenderId]).toEqual([7, 'e', 'h']);
+    expect([ici('e').pos!.x, defenseEnCours(g())?.attackerId, defenseEnCours(g())?.defenderId]).toEqual([7, 'e', 'h']);
   });
 });

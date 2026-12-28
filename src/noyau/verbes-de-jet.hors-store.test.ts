@@ -40,8 +40,8 @@ describe('frontière : un geste de jet que son flux refuse se dit, et ne change 
     expect(g().battle!.combatants).toBe(avant.battle!.combatants);
   });
 
-  it('la possession refuse à TOUT siège un geste que le flux n’accepte pas : l’annulation d’une Défense', () => {
-    for (const seat of [0, 1, 2]) expect(intentAllowedFor(g(), seat, 'jetAnnuler', ['defense']), `siège ${seat}`).toBe(false);
+  it('la possession refuse à TOUT siège un geste que le flux n’accepte pas : l’annulation d’une opposition au Sort', () => {
+    for (const seat of [0, 1, 2]) expect(intentAllowedFor(g(), seat, 'jetAnnuler', ['opposition', 'x']), `siège ${seat}`).toBe(false);
   });
 });
 

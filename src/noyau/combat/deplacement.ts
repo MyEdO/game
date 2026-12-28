@@ -5,7 +5,6 @@ import type { Jeu, BattleState, AllureDeLIA } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { FreeAttackFreeze } from '../pendings/gels';
 import type { FileDeFrappes } from '../pendings/fuite';
-import type { IssueOpposee } from '../pendings/attaque';
 import type { Combatant } from '../../engine/types';
 import { hitLocationByShape } from '../../engine/localisationDuCoup';
 import { journaliser } from '../combatLog';
@@ -34,7 +33,7 @@ import { ouiOuNon } from '../noeudDeChoix';
 import { applyOps } from '../../engine/ops';
 import type { GameOp, OpsCtx } from '../../engine/ops';
 import { reverseRoll } from '../../engine/tests';
-import type { VainqueurOppose, TestResult } from '../../engine/tests';
+import type { TestResult } from '../../engine/tests';
 import { effectiveChar } from '../../engine/characteristics';
 import type { TestDesigne } from '../../engine/skills';
 import { inBattleId } from '../monde/combatants';
@@ -304,12 +303,6 @@ export function castOutOfSightTargetIds(get: Get): Set<string> {
     if (sortSansVoirSaCible(get(), active, c) || castTargetSightBlocked(get, active, c)) ids.add(c.id);
   }
   return ids;
-}
-
-/** Issue du Test opposé d'Esquive du Désengagement : le mover est l'« attaquant » du test ;
- *  une égalité parfaite (`egalite`) = statu quo (ni fuite, ni avantage à l'adversaire — LDB Tests). */
-export function disengageOutcome(winner: VainqueurOppose): IssueOpposee {
-  return winner === 'attaquant' ? 'reussite' : winner === 'egalite' ? 'egalite' : 'echec';
 }
 
 /** Lève l'Engagement de `mover` par le sacrifice de l'Avantage, dépensé par `campSpend` : la réserve du camp en mode

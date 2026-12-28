@@ -24,6 +24,8 @@ import { buildAiInput } from './combat/vueIA';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { emptyScene } from './monde/scene';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense } from './defenseReactive.testkit';
 
 const SOURCE = { book: 'core-rulebook-5e', page: 167 } as const;
 const PARADE = 'parade-de-fixture';
@@ -291,10 +293,10 @@ describe('Seconde arme de l’IA au cœur 5e', () => {
     const { a, d } = duel(e, combattant('c', 'heros', 1, { weapons: [arme('epee', 'main')] }));
     banc.setState({ party: [d], net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} } } as never);
     applyAttackResult(banc.getState, banc.setState, a, d, a.weapons[0], touche(), { suite: { passe: PASSE, gratuitesALaTouche: true } });
-    for (let k = 0; k < 20 && banc.getState().pendingDefense; k++) {
+    for (let k = 0; k < 20 && defenseEnCours(banc.getState()); k++) {
       const g = banc.getState();
-      if (!g.pendingDefense!.result) { g.jetLancer('defense'); g.jetImposerLeResultat('defense', 97); }
-      banc.getState().jetValider('defense');
+      if (!defenseEnCours(g)!.result) { g.jetLancer('cascade', idDeLaDefense(g)); g.jetImposerLeResultat('cascade', 97, idDeLaDefense(g)); }
+      banc.getState().jetValider('cascade');
     }
     expect(coups.map((c) => c.uid)).toEqual([...frappes]);
   });

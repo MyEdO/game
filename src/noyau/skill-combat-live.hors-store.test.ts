@@ -18,6 +18,8 @@ import { skillAdvantageCap } from '../engine/skillCombatApps';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { testAvec, testOuvert } from './testDeScene.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense, monterLaDefense } from './defenseReactive.testkit';
 
 const documents = livreDe(catalogueDuBanc());
 const cat = catalogueDeTest(documents);
@@ -43,12 +45,10 @@ describe('Substitution sociale en défense LIVE (LDB 09 l.287)', () => {
   beforeEach(() => { banc.setState({ screen: 'campaign' }); });
 
   function setDefense(H: Combatant, E: Combatant) {
-    banc.setState({
-      pendingDefense: {
-        attackerId: E.id, defenderId: H.id, weapon: E.weapons[0], location: null, defenseEnv: { parade: [], esquive: [] },
-        atk: { roll: 55, target: 40, success: verdictFixe(false), sl: drFixe(-1), isDouble: false },
-        mode: 'parade', def: null, result: null, suite: { mode: 'machine', coup: { passe: PASSE } },
-      },
+    monterLaDefense(banc.getState, banc.setState, {
+      attackerId: E.id, defenderId: H.id, weapon: E.weapons[0], location: null,
+      atk: { roll: 55, target: 40, base: 40, success: verdictFixe(false), sl: drFixe(-1), isDouble: false },
+      mode: 'parade', suite: { mode: 'machine', coup: { passe: PASSE } },
     });
   }
 
@@ -58,9 +58,9 @@ describe('Substitution sociale en défense LIVE (LDB 09 l.287)', () => {
     E.psychState = [{ type: 'peur', sourceId: H.id, indice: 2, calmeDR: 0 } as never]; // l'attaquant a peur de H
     seedBattleRng(1);
     setDefense(H, E);
-    banc.getState().jetRegler('defense', 'reaction', 'substituee:intimidation');
-    banc.getState().jetLancer('defense');
-    const dd = banc.getState().pendingDefense!.result!.defenderDetail!;
+    banc.getState().jetRegler('cascade', 'reaction', 'substituee:intimidation', idDeLaDefense(banc.getState()));
+    banc.getState().jetLancer('cascade', idDeLaDefense(banc.getState()));
+    const dd = defenseEnCours(banc.getState())!.result!.defenderDetail!;
     expect(dd.mode).toBe('substituee');
     expect(dd.label).toBe('Intimidation');
     expect(dd.base).toBe(skillBaseValue(H, { skill: { id: 'intimidation' } }, cat));
@@ -79,9 +79,9 @@ describe('Substitution sociale en défense LIVE (LDB 09 l.287)', () => {
 
     const fenetre = fenetreDeDefense(banc.getState())!;
     expect(fenetre.reaction?.options.find((option) => option.valeur === 'substituee:intimidation')?.cible).toBe(66);
-    banc.getState().jetRegler('defense', 'reaction', 'substituee:intimidation');
-    banc.getState().jetLancer('defense');
-    expect(banc.getState().pendingDefense?.result?.defenderDetail?.base).toBe(66);
+    banc.getState().jetRegler('cascade', 'reaction', 'substituee:intimidation', idDeLaDefense(banc.getState()));
+    banc.getState().jetLancer('cascade', idDeLaDefense(banc.getState()));
+    expect(defenseEnCours(banc.getState())?.result?.defenderDetail?.base).toBe(66);
   });
 
   it('la substitution NE casse PAS la Parade (Corps à corps intact)', () => {
@@ -90,9 +90,9 @@ describe('Substitution sociale en défense LIVE (LDB 09 l.287)', () => {
     E.psychState = [{ type: 'peur', sourceId: H.id, indice: 2, calmeDR: 0 } as never];
     seedBattleRng(1);
     setDefense(H, E);
-    banc.getState().jetRegler('defense', 'reaction', 'parade');
-    banc.getState().jetLancer('defense');
-    const dd = banc.getState().pendingDefense!.result!.defenderDetail!;
+    banc.getState().jetRegler('cascade', 'reaction', 'parade', idDeLaDefense(banc.getState()));
+    banc.getState().jetLancer('cascade', idDeLaDefense(banc.getState()));
+    const dd = defenseEnCours(banc.getState())!.result!.defenderDetail!;
     expect(dd.mode).toBe('parade');
     expect(dd.base).toBe(combatValue(H, 'melee', H.weapons[0]));
   });

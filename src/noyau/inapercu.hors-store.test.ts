@@ -32,6 +32,7 @@ import { nomEnVue } from './visionDuGroupe';
 import { computeStateVisible } from './visionState';
 import { t } from '../i18n';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 const INVISIBLE: GameOp = { op: 'inapercu', forme: 'invisible' };
 const LEURRE: GameOp = { op: 'inapercu', forme: 'leurre' };
@@ -149,7 +150,7 @@ describe('le coup de l’invisible, et son repérage', () => {
     doAttack(banc.getState, banc.setState, PASSE, lu(e1), lu('h1'));
     expect(lu('h1').activeEffects?.filter((e) => e.source?.id === 'adversaire-invisible')).toHaveLength(1);
     expect(JSON.stringify(s().battle!.log.slice(lignes))).toContain('surpris');
-    expect(s().pendingDefense, 'une cible Surprise ne s’oppose pas').toBeNull();
+    expect(defenseEnCours(s()), 'une cible Surprise ne s’oppose pas').toBeNull();
   });
 
   /** `victime` se souvient du coup de `invisible`, puis son tour s'ouvre `rounds` Rounds plus tard, tous ses dés à `de`. */
@@ -157,7 +158,7 @@ describe('le coup de l’invisible, et son repérage', () => {
     if (invisible === 'h1') frapper();
     else doAttack(banc.getState, banc.setState, PASSE, lu(invisible), lu(victime));
     poserSur(victime, { op: 'removeCondition', id: { id: 'surpris' }, value: 1 });
-    banc.setState({ pendingAttack: null, pendingDefense: null, pendingCascade: null, battle: { ...s().battle!, round: s().battle!.round + rounds } });
+    banc.setState({ pendingAttack: null, pendingCascade: null, battle: { ...s().battle!, round: s().battle!.round + rounds } });
     deDeCombat(de);
     ouvrirLeTourSuivant(banc, invisible, victime);
   };
@@ -305,7 +306,7 @@ describe('se cacher', () => {
     banc.setState({ battle: { ...s().battle!, order: [e1, ...s().battle!.order.filter((id) => id !== e1)], turn: 0 } });
     for (const id of invisibles) poserSur(id, INVISIBLE);
     runPreemptShots(banc.getState, banc.setState);
-    expect(s().pendingDefense?.defenderId ?? s().battle!.log.find((l) => l.actorId === e1 && l.targetId)?.targetId).toBe(vise);
+    expect(defenseEnCours(s())?.defenderId ?? s().battle!.log.find((l) => l.actorId === e1 && l.targetId)?.targetId).toBe(vise);
     // Premier de l'ordre, il ouvre aussitôt le Round : son Action, due au tir, y est déjà prise.
     expect([s().battle!.order[s().battle!.turn], s().battle!.acted]).toEqual([e1, !!vise]);
   });

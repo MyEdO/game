@@ -164,12 +164,12 @@ describe('Cascade séquentielle influençable', () => {
     expect(stepReady({ ...choix, chosen: 'a' }, banc.getState())).toBe(true);
     expect(stepReady(aff, banc.getState())).toBe(true);
     // Étape HÔTE (#1765) : prête une fois sa fenêtre validée (`committed`) ou son slot rendu.
-    const hote: CascadeStep = { id: 'h', kind: 'jetDeDefense', jet: 'defense', actorId: 'x' };
-    const vivante = { pendingDefense: {} } as unknown as Parameters<typeof stepReady>[1];
+    const hote: CascadeStep = { id: 'h', kind: cleDeFixture('castJet'), jet: 'incantation', actorId: 'x' };
+    const vivante = { pendingCast: {} } as unknown as Parameters<typeof stepReady>[1];
     expect(stepInteraction(hote)).toBe('affichage');
-    expect(stepReady(hote, vivante), 'la défense attend sa fenêtre').toBe(false);
-    expect(stepReady({ ...hote, committed: true }, vivante), 'validée : le slot vivant est celui de la frappe suivante').toBe(true);
-    expect(stepReady(hote, { pendingDefense: null }), 'slot rendu').toBe(true);
+    expect(stepReady(hote, vivante), 'l’incantation attend sa fenêtre').toBe(false);
+    expect(stepReady({ ...hote, committed: true }, vivante), 'validée : le slot vivant est celui du geste suivant').toBe(true);
+    expect(stepReady(hote, { pendingCast: null }), 'slot rendu').toBe(true);
   });
 
   it('étape « choix » : no-op sans choix, puis l’option pilote la conséquence + insertion', () => {

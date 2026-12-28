@@ -33,6 +33,8 @@ import type { SceneEntity } from './monde/scene';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense } from './defenseReactive.testkit';
 
 const BANC = { id: idDeFixture('station', 'banc-de-test') };
 const SOURCE = { book: 'LDB', page: 0 };
@@ -216,10 +218,10 @@ describe('le conducteur attaqué en mêlée', () => {
     expect(f.reaction!.options.map((o) => o.valeur).includes('substituee:conduite-d-attelage')).toBe(offerte);
     expect(f.reaction!.choisie === 'substituee:conduite-d-attelage').toBe(offerte);
     if (!offerte) return;
-    g().jetRegler('defense', 'reaction', 'esquive');
-    g().jetRegler('defense', 'reaction', 'substituee:conduite-d-attelage');
-    lesDesA(5, 20, () => { g().jetLancer('defense'); });
-    expect(g().pendingDefense!.result!.defenderDetail!.competenceSubstituee).toEqual({ id: 'conduite-d-attelage' });
+    g().jetRegler('cascade', 'reaction', 'esquive', idDeLaDefense(g()));
+    g().jetRegler('cascade', 'reaction', 'substituee:conduite-d-attelage', idDeLaDefense(g()));
+    lesDesA(5, 20, () => { g().jetLancer('cascade', idDeLaDefense(g())); });
+    expect(defenseEnCours(g())!.result!.defenderDetail!.competenceSubstituee).toEqual({ id: 'conduite-d-attelage' });
   });
 });
 

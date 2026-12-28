@@ -21,6 +21,7 @@ import { redigerLEntree } from '../hote/journal';
 import { nomDe } from '../engine/nom';
 import { etapeTenue, prendreLaVoie, voiesOffertes } from './rompreLeContact.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { jouerLaDefense } from './defenseReactive.testkit';
 
 describe('Dépenses du Momentum au cœur 5e', () => {
   let banc: Banc;
@@ -34,9 +35,8 @@ describe('Dépenses du Momentum au cœur 5e', () => {
   /** Le fuyard se défend de la frappe d'un créneau : sa fenêtre de Défense, jetée puis validée. */
   function seDefendre(): void {
     const p = banc.getState().pendingCascade!;
-    expect(p.participants[p.cursor]?.jet, 'la fenêtre de Défense du fuyard').toBe('defense');
-    banc.getState().jetLancer('defense');
-    banc.getState().jetValider('defense');
+    expect(p.participants[p.cursor]?.kind, 'la fenêtre de Défense du fuyard').toBe('jetDeDefense');
+    jouerLaDefense(banc.getState);
   }
   /** La cascade menée à son terme par son pilote canonique (`draineCascade`). */
   function jouerLaCascade(): void {

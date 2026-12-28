@@ -27,6 +27,8 @@ import { fermerLeSiege } from './sieges';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { FLOWS } from './rollFlowSpecs';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 
 const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 60, uid: 'arme', qualities: [] };
 const EPEE: Weapon = { ...MELEE, uid: 'arme' };
@@ -343,20 +345,20 @@ describe.each([['du siège', false], ['de la machine', true]] as const)('un tir 
       expect(fenetreDAttaque(g())).toMatchObject({ defenseAttendue: true, issue: null });
       g().jetValider('attaque');
     }
-    expect(g().pendingDefense, 'la fenêtre de défense s’ouvre').toMatchObject({ defenderId: 'B', result: null });
+    expect(defenseEnCours(g()), 'la fenêtre de défense s’ouvre').toMatchObject({ defenderId: 'B', result: null });
     const avant = { B: lu('B').wounds.current, C: lu('C').wounds.current };
     const etapes: string[] = [];
     return { banc, lu, etapes, clore: () => {
-      g().jetValider('defense');
-      expect(g().pendingDefense).toBeNull();
+      g().jetValider('cascade');
+      expect(defenseEnCours(g())).toBeNull();
       etapes.push(...derouler(banc));
       return { B: avant.B - lu('B').wounds.current, C: avant.C - lu('C').wounds.current };
     } };
   };
   const jetee = (banc: ReturnType<typeof attaqueOuverte>, de: number) => {
     imposerLesD100(de);
-    banc.getState().jetLancer('defense');
-    return banc.getState().pendingDefense!.result!;
+    banc.getState().jetLancer('cascade', idDeLaDefense(banc.getState()));
+    return defenseEnCours(banc.getState())!.result!;
   };
   const AGILE: Partial<Combatant> = { skills: [{ id: 'esquive', characteristic: 'agilite', advances: 60 }] };
 
@@ -392,7 +394,7 @@ describe.each([['du siège', false], ['de la machine', true]] as const)('un tir 
 
   it.each([['hors du bout portant, l’engagé est touché', 6, false], ['à bout portant, la cible sans défense l’est d’office', 2, true]] as const)('le défenseur renonce à s’opposer : %s', (_n, cases, surB) => {
     const { banc, clore } = defendre(19, { characteristics: ENDURANT, weapons: [bouclierDeFixture(2)] }, CAT_5E, cases);
-    banc.getState().jetRegler('defense', 'reaction', 'renoncement');
+    banc.getState().jetRegler('cascade', 'reaction', 'renoncement', idDeLaDefense(banc.getState()));
     const { B, C } = clore();
     expect([B > 0, C > 0]).toEqual([surB, !surB]);
   });
@@ -416,7 +418,7 @@ describe.each([['du siège', false], ['de la machine', true]] as const)('un tir 
   it('le Critique de sa Parade frappe le tireur au cœur 5e (CRB 036 l.72)', () => {
     const critiques = (de: number, defense: number) => {
       const { banc, clore } = defendre(de, { weapons: [{ ...bouclierDeFixture(2) }], engagedWith: ['A', 'C'] }, CAT_5E, 1, { engagedWith: ['B'], characteristics: ENDURANT });
-      banc.getState().jetRegler('defense', 'reaction', 'parade');
+      banc.getState().jetRegler('cascade', 'reaction', 'parade', idDeLaDefense(banc.getState()));
       expect(jetee(banc, defense), 'prémisse').toMatchObject({ hit: false, defenderDetail: { mode: 'parade', success: true } });
       const { C } = clore();
       return { devie: C > 0, critiques: auJournal(banc, '"circonstance":"enDefense"') };
@@ -429,7 +431,7 @@ describe.each([['du siège', false], ['de la machine', true]] as const)('un tir 
   it('la cible visée gagne à sa Parade le Momentum du cœur 5e, aucun Avantage au 4e (LDB 13 l.125 ; CRB 037 l.11)', () => {
     const elan = (de: number, defense: number, catalogue?: Catalogue, defenseur: Partial<Combatant> = { weapons: [bouclierDeFixture(2)], characteristics: { ...ENDURANT, 'capacite-de-combat': 60 }, engagedWith: ['A', 'C'] }, cases = 1) => {
       const { banc, lu, clore } = defendre(de, defenseur, catalogue, cases, cases === 1 ? { engagedWith: ['B'] } : {});
-      banc.getState().jetRegler('defense', 'reaction', 'parade');
+      banc.getState().jetRegler('cascade', 'reaction', 'parade', idDeLaDefense(banc.getState()));
       expect(jetee(banc, defense), 'prémisse').toMatchObject({ hit: false, defenderDetail: { mode: 'parade', success: true } });
       const { C } = clore();
       return [C > 0, elanDe(lu('B')), auJournal(banc, '"fait":{"genre":"avantage","cible":"B"')];
@@ -446,7 +448,7 @@ describe.each([['du siège', false], ['de la machine', true]] as const)('un tir 
     reglerLaPartie('combat-aa-avantage-groupe', true);
     const camp = machine ? 'allies' : 'adversaires';
     banc.setState((s) => ({ battle: { ...s.battle!, advantagePools: { allies: 0, adversaires: 0, [camp]: 3 } } }));
-    banc.getState().jetRegler('defense', 'porteBouclier', 'repousser');
+    banc.getState().jetRegler('cascade', 'porteBouclier', 'repousser', idDeLaDefense(banc.getState()));
     expect(jetee(banc, 29), 'prémisse').toMatchObject({ hit: false, parryWeapon: { uid: 'bouclier' } });
     lu('A').pos = { x: 2, y: 0 };
     const { B, C } = clore();
@@ -473,7 +475,7 @@ describe('un tir du siège qui n’ouvre aucune défense, contre un défenseur j
     expect(g().pendingAttack!.result!.hit, 'prémisse').toBe(false);
     expect(fenetreDAttaque(g())!.defenseAttendue).toBe(false);
     g().jetValider('attaque');
-    expect(g().pendingDefense).toBeNull();
+    expect(defenseEnCours(g())).toBeNull();
   });
 
   it('en pilonnage, manqué de la seule pénalité : l’engagé est touché sans attendre (AA 10 l.169)', () => {
@@ -499,13 +501,13 @@ describe('le siège du défenseur change entre le jet et la validation', () => {
 
   it('repris après la déviation : aucune fenêtre ne s’ouvre, l’engagé est touché', () => {
     const { g, perdues } = jeter(false);
-    expect(g().pendingDefense).toBeNull();
+    expect(defenseEnCours(g())).toBeNull();
     expect(perdues()).toBeGreaterThan(0);
   });
 
   it('parti avant la défense due : elle se joue d’office, puis le tir dévie', () => {
     const { g, perdues } = jeter(true);
-    expect(g().pendingDefense).toBeNull();
+    expect(defenseEnCours(g())).toBeNull();
     expect(perdues()).toBeGreaterThan(0);
   });
 
@@ -529,7 +531,7 @@ describe('le siège du défenseur change entre le jet et la validation', () => {
       const annoncee = fenetreDAttaque(g())!.defenseAttendue;
       imposerLesD100(1);
       g().jetValider('attaque');
-      fenetres.push(annoncee, !!g().pendingDefense);
+      fenetres.push(annoncee, !!defenseEnCours(g()));
       derouler(banc);
     } finally { taire(); }
     return { jets, fenetres, perdues: avant.map((n, i) => n - pv()[i]) };
@@ -676,7 +678,7 @@ describe('le siège du défenseur, repris entre le jet et la validation, ne chan
       const plusUn = frappe(banc);
       const plein = C();
       g().jetValider('attaque');
-      expect(g().pendingDefense).toBeNull();
+      expect(defenseEnCours(g())).toBeNull();
       derouler(banc);
       return { victimes: [relance.victimes, plusUn.victimes], touches: [relance.touche, plusUn.touche], perdues: plein - C() };
     };
@@ -757,7 +759,7 @@ describe('le double d’un tir se lit sur le Test joué (LDB 13 l.183 ; LDB 14 l
     try {
       imposerLesD100(60, 45);
       g().jetLancer('attaque');
-      if (siege) { g().jetValider('attaque'); imposerLesD100(45); g().jetLancer('defense'); g().jetValider('defense'); }
+      if (siege) { g().jetValider('attaque'); imposerLesD100(45); jouerLaDefense(g); }
       else { expect(frappe(banc).victimes, 'prémisse : dévié').toEqual(['C']); g().jetValider('attaque'); }
       etapes = derouler(banc);
     } finally { taire(); }

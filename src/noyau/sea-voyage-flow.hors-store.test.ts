@@ -171,6 +171,8 @@ import { toMoney } from '../engine/money';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDe, moralDeTest } from '../engine/moralDeTest.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 
 /** L'entrée d'une manche de Poursuite en mer (MDG 13 l.354-370). */
 const estMancheEnMer = (e: EntreeDuJournal): boolean => e.sorte === 'compte' && e.compte.flux === 'poursuite' && 'enMer' in e.compte;
@@ -1027,10 +1029,10 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
     avanceEtapeCascade(get, () => 1);
     expect(get().serieSubie).toBeTruthy();
     imposerLesD100(...des);
-    get().jetLancer('defense');
-    get().jetImposerLeResultat('defense', 97);
-    const coup = get().pendingDefense!.result!;
-    get().jetValider('defense');
+    get().jetLancer('cascade', idDeLaDefense(get()));
+    get().jetImposerLeResultat('cascade', 97, idDeLaDefense(get()));
+    const coup = defenseEnCours(get())!.result!;
+    get().jetValider('cascade');
     return coup;
   }
 
@@ -1046,11 +1048,10 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
     expect(etape.meta!.attaquesSubies![0].assaillant.statblock).toMatchObject({ label: 'Rats géants', char: { 'capacite-de-combat': 35 } });
     avanceEtapeCascade(get, () => 3);
     expect(get().serieSubie).toMatchObject({ cibleId: 'soldat-de-test', restantes: 3 });
-    expect(get().pendingDefense).toMatchObject({ attackerId: get().serieSubie!.assaillant.id, defenderId: 'soldat-de-test' });
+    expect(defenseEnCours(get())).toMatchObject({ attackerId: get().serieSubie!.assaillant.id, defenderId: 'soldat-de-test' });
     for (let i = 0; i < 40 && !get().pendingRest; i++) {
-      if (!get().pendingDefense) { avanceEtapeCascade(get); continue; }
-      get().jetLancer('defense');
-      get().jetValider('defense');
+      if (!defenseEnCours(get())) { avanceEtapeCascade(get); continue; }
+      jouerLaDefense(get);
     }
     const nuit = get();
     expect(nuit.pendingRest).toBeTruthy();
@@ -1103,7 +1104,7 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
     expect(get().party[0].size).toBe('petite');
     journeeInfestee('infestation-de-rats', (cible) => cible + 10);
     avanceEtapeCascade(get, () => 1);
-    const pd = get().pendingDefense!;
+    const pd = defenseEnCours(get())!;
     expect(pd.defenderId).toBe('voleur-de-test');
     expect(ligneDe(pd.atkCompo!.difficultyParts, refDeRegle('taille-modificateurs-en-combat'))?.value).toBe(10);
   });

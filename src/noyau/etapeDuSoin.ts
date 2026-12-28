@@ -11,7 +11,7 @@ import { extractionDe } from '../engine/trauma';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { cibleDeLOperation, estOperation, HEAL_STAKE, patientDe, roundSansTest, soinAEngager, soinDeLEtape, type ActeOperatoire } from './acteDeSoin';
-import { poserLaCourante } from './cascade';
+import { reposerLaCourante } from './cascade';
 import { entiteDAction } from './combatLog';
 import type { Get, Set } from './flowTypes';
 import { libelleDuSoin } from './jetsEnVue';
@@ -77,8 +77,5 @@ export function ouvrirLeSoin(get: Get<JeuDuNoyau>, set: Set, soin: SoinPret): vo
 export function poserLeSoin(get: Get<JeuDuNoyau>, set: Set, soin: SoinPret): void {
   const { etape } = garanti(soinDeLEtape(get()) ?? undefined, SOIN_KIND, 'soin à régler');
   const refaite = etapeDuSoin(get, soin, etape.id);
-  if (!refaite) return;
-  const { avantageAchete, sansMalus, modificateurJoue } = etape;
-  const prises = { ...(avantageAchete ? { avantageAchete } : {}), ...(sansMalus ? { sansMalus } : {}), ...(modificateurJoue ? { modificateurJoue } : {}) };
-  poserLaCourante(get, set, refaite.actorId === etape.actorId ? { ...refaite, ...prises } : refaite);
+  if (refaite) reposerLaCourante(get, set, refaite);
 }

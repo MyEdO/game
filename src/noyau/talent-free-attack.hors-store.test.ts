@@ -148,7 +148,7 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
     H.characteristics.initiative = 99; // Test d'Initiative quasi-garanti
     resolveFreeAttacks(banc.getState, banc.setState, H, 'onCharged', E);
     // Cadence auto : choix + Test d'Init inline. Graine 2 : la riposte rate sur un double (88) → sa
-    // Maladresse est un dé du HÉROS (`jetSurfaced`), que le pilote mène par `JET_AUTO.fumble`.
+    // Maladresse est un dé du HÉROS (`jetSurfaced`), que le pilote mène (`combatAuto.autoResolveCascade`).
     const pc = banc.getState().pendingCascade!;
     expect(pc.participants[pc.cursor]).toMatchObject({ kind: 'jetDeMaladresse', actorId: H.id });
     jouerLaMaladresse(banc.getState);

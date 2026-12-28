@@ -27,7 +27,6 @@ export function combatAdvanceBlocked(
   if ((opts?.cast ?? true) && s.pendingCast) return true;
   // NB : la Maladresse et la révélation sont des ÉTAPES de `pendingCascade` (#942 L8), déjà couvertes. Les lister
   // à part créait une 2ᵉ source de vérité désynchronisable → soft-lock.
-  // Une défense vivante attend SA fenêtre (#1765) : le combat n'avance pas par-dessus.
-  if (s.pendingFateSave || s.pendingCascade || s.pendingDefense) return true;
+  if (s.pendingFateSave || s.pendingCascade) return true;
   return false;
 }

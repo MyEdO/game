@@ -141,7 +141,7 @@ function tirage(etat: Partie, e: Jet, table: boolean, dits: readonly string[], t
 function defense(etat: Partie, p: Projection, corps: readonly Element[]): Element[] {
   const d = fenetreDeDefense(etat);
   if (!d) return [];
-  const vu = p.jets.find((j) => j.flux === 'defense');
+  const vu = p.jets.find((j) => j.flux === 'cascade');
   const rangees = places(vu?.lignes ?? []);
   const repond = rangees.get('defenseur');
   const jets = jetsDe(corps);
@@ -336,8 +336,8 @@ export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADe
   const pc = etat.pendingCascade;
   const etape = pc?.participants[pc.cursor];
   const [ouvrante] = pc?.participants ?? [];
-  const nommeeParSonOuverture = etape !== ouvrante && !!(ouvrante?.jet || ouvrante?.reveal);
-  const propre = !!fenetre.etape && !!(etape?.jet || etape?.reveal || nommeeParSonOuverture);
+  const seNomme = (e: typeof etape): boolean => !!(e?.jet || e?.reveal || e?.meta?.defense);
+  const propre = !!fenetre.etape && (seNomme(etape) || seNomme(ouvrante));
   const titre = propre ? fenetre.etape! : fenetre.titre;
   // Un Marchandage dit son lot ; son étape redit son titre.
   const situe = !propre && !!fenetre.etape && fenetre.etape !== titre && !p.jets[0]?.marchandage;
@@ -347,7 +347,7 @@ export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADe
     'fenetre.titre': [ligne('titre', titre)], 'fenetre.etape': situe ? [ligne('etape', fenetre.etape!)] : [],
     'fenetre.corps': c, 'fenetre.reglages': r, 'fenetre.gestes': g,
   });
-  if (etape?.jet === 'defense' && fenetreDeDefense(etat)) return rendre(defense(etat, p, corps));
+  if (etape?.meta?.defense && fenetreDeDefense(etat)) return rendre(defense(etat, p, corps));
   const testeur = places(jetsDe(corps)).get('jet');
   if (testeur) {
     const repond = places(corps).has('defense');

@@ -16,6 +16,7 @@ import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import { issuesDesTestsDe } from '../engine/journal.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -127,7 +128,7 @@ describe('attaque déclarée de la machine : la même étape, jouée d’office'
     declarer(f, h);
     expect(etape(), 'aucune fenêtre du Test').toBeUndefined();
     expect(testsDeMain()).toEqual([true]);
-    expect(banc.getState().pendingDefense, 'le coup part, la Défense du héros s’ouvre').toMatchObject({ attackerId: 'f', defenderId: 'h' });
+    expect(defenseEnCours(banc.getState()), 'le coup part, la Défense du héros s’ouvre').toMatchObject({ attackerId: 'f', defenderId: 'h' });
   });
 
   it('échec : elle lâche son arme et renonce au coup', () => {
@@ -143,7 +144,7 @@ describe('attaque déclarée de la machine : la même étape, jouée d’office'
     const { h, f } = setup(mkHero(), mkFoe('f', bleeding({ loadouts: [{ id: 'loe', secondaire: 'e' }] as never })));
     declarer(f, h, 'e');
     expect(testsDeMain()).toEqual([]);
-    expect(banc.getState().pendingDefense, 'le coup part, la Défense du héros s’ouvre').toMatchObject({ attackerId: 'f', defenderId: 'h' });
+    expect(defenseEnCours(banc.getState()), 'le coup part, la Défense du héros s’ouvre').toMatchObject({ attackerId: 'f', defenderId: 'h' });
   });
 });
 

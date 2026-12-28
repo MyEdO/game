@@ -19,6 +19,8 @@ import { actionDeLaMonturePrise, ciblesDeLaMonture, mountUp, sansTourPropre } fr
 import { seedBattleRng } from './battleRng';
 import { sourceDeLaGraine } from './rollSeam';
 import { testOuvert } from './testDeScene.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { jouerLaDefense } from './defenseReactive.testkit';
 
 const EPEE = { uid: 'ep', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
 const CENTRE = { x: 10, y: 10 };
@@ -177,9 +179,9 @@ describe('la monture dirigée au cœur 4e', () => {
     else premier.pos = { x: 22, y: 21 };
     for (let i = 0; i < 20; i++) {
       banc.reprendreLesEnAttente();
-      const { pendingAttack, pendingDefense, pendingCascade, jetLancer, jetValider } = banc.getState();
+      const { pendingAttack, pendingCascade, jetLancer, jetValider } = banc.getState();
       if (pendingAttack) { jetLancer('attaque'); jetValider('attaque'); }
-      else if (pendingDefense) { jetLancer('defense'); jetValider('defense'); }
+      else if (defenseEnCours(banc.getState())) jouerLaDefense(banc.getState);
       else if (pendingCascade) avanceEtapeCascade(banc.getState);
     }
     expect(banc.getState().battle!.acted, 'prémisse : la monture a frappé, ou non').toBe(agit);
@@ -206,9 +208,8 @@ describe('la monture dirigée au cœur 4e', () => {
     selle({ camp: 'ennemi', emerite: true, traits: [GUERRE, NERVEUX] });
     runEnemyAI(banc.getState, banc.setState, cavalier.id);
     banc.reprendreTout();
-    expect(banc.getState().pendingDefense, 'prémisse : le cavalier frappe d’abord').toMatchObject({ attackerId: cavalier.id });
-    banc.getState().jetLancer('defense');
-    banc.getState().jetValider('defense');
+    expect(defenseEnCours(banc.getState()), 'prémisse : le cavalier frappe d’abord').toMatchObject({ attackerId: cavalier.id });
+    jouerLaDefense(banc.getState);
     banc.reprendreTout();
     expect(banc.getState().battle!.log.some((l) => JSON.stringify(l).includes('diriger-la-monture-gratuite'))).toBe(true);
   });

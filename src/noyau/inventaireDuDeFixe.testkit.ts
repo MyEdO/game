@@ -56,17 +56,6 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
     state: { pendingAttack: { attackerId: 'H', targetId: 'E', location: null, result: atkResult, defenseEnv: { parade: [], esquive: [] } } },
     read: (s) => ({ roll: P<{ result: { attackerRoll: number } }>(s, 'pendingAttack').result.attackerRoll, success: P<{ result: { attackerDetail: { success: boolean } } }>(s, 'pendingAttack').result.attackerDetail.success }),
   },
-  defense: {
-    state: {
-      pendingDefense: {
-        attackerId: 'E', defenderId: 'H', weapon: { name: 'Gourdin', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] },
-        location: null, defenseEnv: { parade: [], esquive: [] }, atk: { roll: 30, target: 40, success: true, sl: 1, isDouble: false }, mode: 'esquive',
-        def: rateTR, result: { ...atkResult, defenderDetail: { ...atkDetail, label: 'Esquive' } },
-        suite: { mode: 'machine', coup: {} },
-      },
-    },
-    read: (s) => ({ roll: P<{ def: { roll: number } }>(s, 'pendingDefense').def.roll, success: P<{ def: { success: boolean } }>(s, 'pendingDefense').def.success }),
-  },
   incantation: {
     state: { pendingCast: { casterId: 'H', targetId: 'H', spellId: 'drain', missile: false, result: { cast: false, roll: 88, target: T, sl: -4, isCritical: false, isFumble: false } } },
     read: (s) => ({ roll: P<{ result: { roll: number } }>(s, 'pendingCast').result.roll, success: P<{ result: { cast: boolean } }>(s, 'pendingCast').result.cast }),

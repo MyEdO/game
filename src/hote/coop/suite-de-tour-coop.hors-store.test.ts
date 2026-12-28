@@ -28,6 +28,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDe
 import { nomDe } from '../../engine/nom';
 import type { RaisonDuRefus } from '../../engine/journal';
 import { humanizeRefus } from '../../noyau/codex/refus';
+import { defenseEnCours } from '../../noyau/combat/oppositionDuCoup';
 
 afterEach(resetCadence);
 
@@ -111,7 +112,7 @@ function jouerUnTour(banc: Banc, liaison: ReturnType<typeof relierLeBanc>, conte
     const s = banc.getState();
     const tour = s.battle!.tourEnCours;
     const suite = tour?.suite;
-    defense ??= s.pendingDefense?.defenderId;
+    defense ??= defenseEnCours(s)?.defenderId;
     if (suite?.geste.kind === 'frappe') armements.add(suite.n);
     diffuse ??= suite ? tour : undefined;
     if (contesterLaFin && !contestation && s.battle!.acted && suite?.geste.kind === 'poursuivre') {
@@ -303,13 +304,13 @@ describe('#3059 — coop : seul l’hôte rejoue la frappe pilotée d’un invit
       combatants: [h, e], order: ids, baseOrder: ids, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
       movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
     } as unknown as BattleState;
-    banc.setState({ battle, mode: 'battle', scene: testScene(), party: [h], pendingDefense: null, pendingAttack: null, pendingCascade: null, suspendedCascades: [], net: { ...NET('hote', 0), ownership: { h: 1 } } } as never);
+    banc.setState({ battle, mode: 'battle', scene: testScene(), party: [h], pendingAttack: null, pendingCascade: null, suspendedCascades: [], net: { ...NET('hote', 0), ownership: { h: 1 } } } as never);
     expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'cliquerLaCase', [{ x: 0, y: 0 }, 'e', { confirm: true, intentionId: 'charge' }]), 'chemin : l’intent est appliqué chez l’hôte').toBe('appliquee');
     banc.reprendreTout();
     const tour = banc.getState().battle!.tourEnCours;
-    expect([tour?.suite?.geste.kind, tour?.parquee, !!banc.getState().pendingDefense], 'chemin : chez l’hôte, la frappe échue pendant la défense est parquée').toEqual(['frappePilotee', true, true]);
+    expect([tour?.suite?.geste.kind, tour?.parquee, !!defenseEnCours(banc.getState())], 'chemin : chez l’hôte, la frappe échue pendant la défense est parquée').toEqual(['frappePilotee', true, true]);
     const chezLInvite = appliquerLInstantane(instantaneDeLaCoop(banc.getState()), { ...etatInitialDuJeu(), net: { ...NET('invite', 1), ownership: { h: 1 } } }).etat;
-    banc.setState({ ...chezLInvite, pendingDefense: null, pendingCascade: null, suspendedCascades: [] } as never);
+    banc.setState({ ...chezLInvite, pendingCascade: null, suspendedCascades: [] } as never);
     banc.getState().reprendreLaCadence();
     banc.reprendreTout();
     expect([banc.getState().net.mode, banc.getState().pendingAttack], 'l’invité n’ouvre aucune frappe de lui-même').toEqual(['invite', null]);

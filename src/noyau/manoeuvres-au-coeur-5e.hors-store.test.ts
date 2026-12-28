@@ -27,6 +27,7 @@ import { EFFET_DISTRAIT } from '../engine/effetsActifs';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import { etapeTenue } from './rompreLeContact.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 
 /** Le Talent de Distraire de la fixture : sa forme du LDB, et sa variante du cœur 5e. LDB 10 l.364 ; CRB 021 l.199 */
@@ -253,8 +254,8 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       setEngaged(vif(H), vif(E));
       donnerUnTourNeuf(banc, E.id);
       runEnemyAI(banc.getState, banc.setState, E.id);
-      for (let i = 0; i < 6 && banc.enAttente() && !banc.getState().pendingDefense; i++) banc.reprendreLesEnAttente();
-      const pd = banc.getState().pendingDefense;
+      for (let i = 0; i < 6 && banc.enAttente() && !defenseEnCours(banc.getState()); i++) banc.reprendreLesEnAttente();
+      const pd = defenseEnCours(banc.getState());
       expect(pd, 'prémisse : la fenêtre de Défense de H').not.toBeNull();
       expect([pd?.feinte, pd?.feinte ? pd.competenceSubstituee?.id : undefined]).toEqual(feinte ? [true, INTUITION.id] : [undefined, undefined]);
     });

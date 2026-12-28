@@ -215,8 +215,8 @@ export const TABLES = {
       get().ecrireAuJournal(entreeDuTestEtendu({ ...joue, ...nomme }));
       return roundSuivant(get, step, { ...bandeDuTestEtendu(step, rangees.map((r) => rangeeDuRoundSuivant(r, joue.total))), meta: { ...step.meta, testEtendu: { ...joue, round: joue.round + 1 } } });
     },
-    /** Un Round à enfoncer la porte : elle cède, ou les héros la frappent encore. L'objet qui dissout l'obstacle se consomme. EDO 11
-     *  l.89-95 ; VDM 03 l.752 */
+    /** Un Round à enfoncer la porte : elle cède, ou les héros la frappent encore. L'objet qui dissout l'obstacle se consomme.
+     *  EDO 11 l.89-95 ; VDM 03 l.752 */
     [ENFONCER_LA_PORTE]: (get, set, step) => {
       const porte = garanti(step.meta?.porte, step.id, 'porte de l’étape');
       const rangees = garanti(step.participants, step.id, 'rangées de la porte');

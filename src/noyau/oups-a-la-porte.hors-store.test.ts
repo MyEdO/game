@@ -39,11 +39,10 @@ import { tablesDuJeu } from './tablesDuJeu';
 import { emptyScene } from './monde/scene';
 import { applierDe, runCascadeImmediate, stepInteraction } from './cascade';
 import { jetsEnVue } from './jetsEnVue';
-import { cascadeDeTest, spyApplier, jouerLaMaladresse } from './cascade.testkit';
+import { spyApplier, jouerLaMaladresse } from './cascade.testkit';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import type { CascadeStep } from './pendings/cascade';
 import type { BladeTrapFreeze } from './pendings/gels';
-import type { PendingDefense } from './pendings/defense';
 import type { SuiteDeCoup } from './pendings/coup';
 import type { Combatant, Weapon } from '../engine/types';
 import { hydratePoste } from '../engine/items/postes';
@@ -70,6 +69,8 @@ import { texteRedige } from '../hote/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { defensePosee } from './defenseReactive.testkit';
+import { verdictFixe, drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -672,31 +673,22 @@ describe('la casse suspend le coup — mais la reprise rend EXACTEMENT ce que la
     qualities: solide ? [{ id: 'bacle' }, { id: 'solide', value: 1 }] : [{ id: 'bacle' }],
   }) as unknown as Weapon;
 
-  /** Les DEUX Tests ratés sur un double du MÊME échange (LDB 14 l.13) : l'ennemi attaque, le héros pare. */
-  const echangeBacle = (): AttackResult => ({
-    hit: true, attackerRoll: 33, netSL: 1, location: 'corps', damage: 5, woundsLost: 3,
-    critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-    attackerDetail: { roll: 33, success: false, sl: -2 },
-    defenderDetail: { roll: 44, success: false, sl: -3 },
-  }) as unknown as AttackResult;
-
   // Le siège MJ tient la brute : son dé de casse est un geste de siège, jamais posé d'office
   // (`cascade.tirageSansSiege`) quand le curseur quitte la défense.
   let net: ReturnType<typeof banc.getState>['net'];
   beforeEach(() => { net = banc.getState().net; banc.setState({ net: { ...net, gmSeat: 0 } }); });
 
-  /** Le chemin JOUEUR d'une fenêtre de défense #1858 mode `machine` : c'est `jetValider('defense')` qui applique. */
+  /** Le chemin JOUEUR d'une fenêtre de défense #1858 mode `machine` : c'est `jetValider('cascade')` qui applique. Les deux
+   *  Tests ratés sur un double (LDB 14 l.13). */
   function monteDefense(armeAttaquant: Weapon, coup: SuiteDeCoup): { hero: Combatant; brute: Combatant } {
     const hero = mk('heros', 'heros', { pos: { x: 0, y: 0 }, weapons: [EPEE_HERO()] });
     const brute = mk('ennemi', 'brute', { pos: { x: 1, y: 0 }, weapons: [armeAttaquant] });
     setBattle([brute, hero], [hero]);
-    const result = echangeBacle();
-    banc.setState({ pendingDefense: {
+    banc.setState(defensePosee({
       attackerId: brute.id, defenderId: hero.id, weapon: armeAttaquant, location: 'corps', mode: 'parade',
-      atk: { roll: 33, success: false, sl: -2, target: 45 }, def: { roll: 44, success: false, sl: -3, target: 45 },
-      result, suite: { mode: 'machine', coup },
-    } as unknown as PendingDefense,
-    pendingCascade: cascadeDeTest([{ id: 'defense-jet', kind: 'jetDeDefense', jet: 'defense', actorId: hero.id }], { title: 'Défense', purpose: 'combat' }) });
+      atk: { roll: 33, success: verdictFixe(false), sl: drFixe(-2), target: 25, base: 25, isDouble: true },
+      suite: { mode: 'machine', coup },
+    }, { roll: 44, success: verdictFixe(false), sl: drFixe(-3), target: 25 }));
     return { hero, brute };
   }
   const etapes = (): string[] => (banc.getState().pendingCascade?.participants ?? []).map((s) => `${s.kind}:${s.id}`);
@@ -708,14 +700,14 @@ describe('la casse suspend le coup — mais la reprise rend EXACTEMENT ce que la
 
   it('témoin SANS Solide et cas AVEC Solide : la Maladresse du héros défenseur s’ouvre dans les DEUX', () => {
     monteDefense(bacle(false), { passe: PASSE, enchainement: { mode: 'aucun' } });
-    banc.getState().jetValider('defense');
+    banc.getState().jetValider('cascade');
     maladresseDeLaBrute();
     const temoin = etapes();
     expect(temoin.some((s) => s.startsWith('jetDeMaladresse:') && s.includes('heros')),
       `témoin : ${temoin.join(' | ')}`).toBe(true);
 
     monteDefense(bacle(true), { passe: PASSE, enchainement: { mode: 'aucun' } });
-    banc.getState().jetValider('defense');
+    banc.getState().jetValider('cascade');
     maladresseDeLaBrute();
     expect(etapeCourante()!.kind, 'le dé de casse part à la porte AVANT la Maladresse du héros').toBe('casseDArme');
     expect(etapes().some((s) => s.startsWith('jetDeMaladresse:') && s.includes('heros')), 'rien de la queue ne joue devant le dé').toBe(false);
@@ -727,7 +719,7 @@ describe('la casse suspend le coup — mais la reprise rend EXACTEMENT ce que la
 
   it('la SUITE portée par la fenêtre (Action gratuite) est rendue par la reprise, une seule fois', () => {
     monteDefense(bacle(true), { passe: PASSE, restitution: { prevActed: false }, manoeuvre: { id: 'frappe-reactive' }, enchainement: { mode: 'aucun' } });
-    banc.getState().jetValider('defense');
+    banc.getState().jetValider('cascade');
     maladresseDeLaBrute();
     expect(banc.getState().battle!.acted, 'l’Action du coup est consommée ; la suite n’a PAS joué').toBe(true);
     poser(9);
@@ -744,7 +736,7 @@ describe('la casse suspend le coup — mais la reprise rend EXACTEMENT ce que la
     banc.setState({ net });
     expect(banc.getState().net.gmSeat, 'aucun siège MJ ne tient la brute').toBeUndefined();
     monteDefense(bacle(true), { passe: PASSE, restitution: { prevActed: false }, manoeuvre: { id: 'frappe-reactive' }, enchainement: { mode: 'aucun' } });
-    banc.getState().jetValider('defense');
+    banc.getState().jetValider('cascade');
     expect(etapeCourante(), 'les dés de la brute sont tirés d’office : le curseur est au héros').toMatchObject({ kind: 'jetDeMaladresse', actorId: 'heros' });
     expect(etapes().filter((s) => s.startsWith('casseDArme:')), 'le dé de casse est né à la porte, une fois').toHaveLength(1);
     expect(entreesLues(), JSON.stringify(entreesLues())).toContainEqual(expect.objectContaining({ sorte: 'de', nom: 'brute', libelle: 'Sauvegarde Solide — Épée bâclée' }));
@@ -757,7 +749,7 @@ describe('la casse suspend le coup — mais la reprise rend EXACTEMENT ce que la
   it('le maillon de BALAYAGE porté par la fenêtre (#1858 `ChaineDeBalayage`) voyage jusqu’à la reprise', () => {
     const chaine = { mode: 'chaine' as const, hitIds: ['heros'], n: 1, bcc: 2, fm: true };
     monteDefense(bacle(true), { passe: PASSE, enchainement: chaine });
-    banc.getState().jetValider('defense');
+    banc.getState().jetValider('cascade');
     maladresseDeLaBrute();
     const casse = etapeCourante()!;
     expect(casse.kind).toBe('casseDArme');

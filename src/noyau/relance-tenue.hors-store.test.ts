@@ -11,12 +11,13 @@ import { imposerLesD100, jeterLeD100 } from './battleRng.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { lancerLIncantation } from './combat/incantation';
 import { resolveDualSecond } from './combat/resolution';
-import { ouvrirLaDefense } from './defenseReactive.testkit';
+import { ouvrirLaDefense, idDeLaDefense } from './defenseReactive.testkit';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { fermeturesDuFlux, relanceGratuiteDeLaFenetre } from './verbesOuverts';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hand: 'main' };
 const SORT = sortDeTest('relance', { cn: 2, range: { kind: 'distance', value: 10, unit: 'm' }, target: { kind: 'count', n: 1 } } as never);
@@ -43,14 +44,17 @@ function lice(op: Omit<Extract<GameOp, { op: 'relanceTenue' }>, 'op'> | undefine
     defense: () => { ouvrirLaDefense(g, banc.setState, acteur('c'), acteur('h'), acteur('c').weapons![0], { passe: PASSE }); },
     incantation: () => { g().incanterLeSort('h', SORT.id); cliquerSurLeCombattant(g, 'c', { confirm: true }); },
   };
+  /** Le flux de la porte et l'étape qui jouent le jet `flux`. */
+  const geste = (flux: Flux): ['attaque' | 'cascade' | 'incantation', string?] => (flux === 'defense' ? ['cascade', idDeLaDefense(g())] : [flux]);
   /** Le jet du flux tombe à `de` ; rend ce qui ferme sa relance, et si elle ne coûte rien. */
   const jeter = (flux: Flux, de: number) => {
     ouvrir[flux]();
-    g().jetLancer(flux);
-    g().jetImposerLeResultat(flux, de);
-    return { ferme: fermeturesDuFlux(g(), flux).relancer, gratuite: relanceGratuiteDeLaFenetre(g()) };
+    const [jet, pid] = geste(flux);
+    g().jetLancer(jet, pid);
+    g().jetImposerLeResultat(jet, de, pid);
+    return { ferme: fermeturesDuFlux(g(), jet, pid).relancer, gratuite: relanceGratuiteDeLaFenetre(g()) };
   };
-  return { g, banc, acteur, jeter, chance: () => acteur('h').fortune };
+  return { g, banc, acteur, geste, jeter, chance: () => acteur('h').fortune };
 }
 
 describe('la relance gardée, dans la fenêtre du jet', () => {
@@ -58,10 +62,10 @@ describe('la relance gardée, dans la fenêtre du jet', () => {
 
   it.each([['attaque', '4e'], ['attaque', '5e'], ['defense', '4e']] as const)('%s (%s) : sans Chance, après un échec comme une réussite, et le second résultat tient', (flux, coeur) => {
     for (const de of [97, 12]) {
-      const { g, jeter, chance } = lice({ jets: [flux] }, coeur);
+      const { g, geste, jeter, chance } = lice({ jets: [flux] }, coeur);
       expect(jeter(flux, de), `dé ${de}`).toEqual({ ferme: null, gratuite: true });
-      g().jetRelancer(flux);
-      expect([fermeturesDuFlux(g(), flux).relancer, chance()]).toEqual(['dejaRelance', 3]);
+      g().jetRelancer(...geste(flux));
+      expect([fermeturesDuFlux(g(), ...geste(flux)).relancer, chance()]).toEqual(['dejaRelance', 3]);
     }
   });
 
@@ -105,7 +109,7 @@ describe('la relance gardée, dans la fenêtre du jet', () => {
     const { g, banc, acteur, arme } = assaillant(garde);
     imposerLesD100(95, 5);
     ouvrirLaDefense(g, banc.setState, acteur('c'), acteur('h'), arme, { passe: PASSE });
-    expect(g().pendingDefense!.atk.roll).toBe(retenu);
+    expect(defenseEnCours(g())!.atk.roll).toBe(retenu);
   });
 
   it.each([[true, false, 5], [false, false, 95], [true, true, 95]])('la frappe de la seconde arme (gardée : %s ; tenue par une main : %s) retient le dé %i', (garde, tenu, retenu) => {

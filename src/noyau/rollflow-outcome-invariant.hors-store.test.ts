@@ -122,20 +122,10 @@ const areneDEquipage = () => ({
  * qui bascule ci-dessous. Les flux absents sont documentés dans `SKIP` (fixture trop lourde/hors-jet).
  */
 const FIXTURES: Partial<Record<FlowKey, Fix>> = {
-  // ── Attaque / défense / piétinement (issue = `attackerDetail.success` / `def.success`) ──
+  // ── Attaque (issue = `attackerDetail.success`) ──
   attaque: { make: (win) => ({
     battle: arena(), scene: testScene(), // resolveAttack (re-résolution) lit la scène (LdV/couvert) sans garde
     pendingAttack: { attackerId: 'A', targetId: 'B', location: null, result: { hit: win, attackerRoll: win ? 20 : 88, netSL: win ? 2 : -4, critical: false, advantageTo: win ? 'attaquant' : 'defenseur', defenderDefeated: false, issue: issueDuCoupDeTest(win), attackerDetail: atkDetail(win) } },
-  }) },
-  defense: { plancherOppose: 2, make: (win) => ({
-    battle: { combatants: [hero({ pos: { x: 1, y: 0 } }), foe({ pos: { x: 0, y: 0 } })], log: [] },
-    pendingDefense: {
-      attackerId: 'B', defenderId: 'A', weapon: { name: 'Gourdin', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] },
-      location: null, atk: { roll: 30, target: 45, success: verdictFixe(true), sl: drFixe(1), isDouble: false }, mode: 'esquive',
-      def: win ? WIN : LOSE,
-      result: { hit: !win, attackerRoll: 30, netSL: win ? -1 : 5, critical: false, advantageTo: win ? 'defenseur' : 'attaquant', defenderDefeated: false, issue: issueDuCoupDeTest(!win), attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: 30, success: verdictFixe(true), sl: drFixe(1) }, defenderDetail: { label: 'Esquive', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: win ? 8 : 95, success: verdictFixe(win), sl: drFixe(win ? 3 : -5) } },
-      suite: { mode: 'machine', coup: {} },
-    },
   }) },
   // ── Incantation / Focalisation (jet propre / DR) ──
   // Le lanceur porte la Compétence d'incantation, à la cible 45 de son jet posé (LDB 46 l.22-24).
@@ -201,7 +191,7 @@ beforeEach(() => {
 
 describe('Issue canonique (outcome) — la Chance est gatée par l’issue RÉELLE (failed dérivé == won)', () => {
   // Les flux « à risque » (issues multi-valeurs : combiné/opposé/DR/jet-propre-vs-issue) DOIVENT être couverts.
-  const REQUIRED: readonly FlowKey[] = ['attaque', 'defense', 'incantation', 'opposition', 'cascadeEnBande'];
+  const REQUIRED: readonly FlowKey[] = ['attaque', 'incantation', 'opposition', 'cascadeEnBande'];
   it('couvre tous les flux à risque (multi-valeurs)', () => {
     const missing = REQUIRED.filter((p) => !(p in FIXTURES));
     expect(missing, 'flux à risque sans fixture').toEqual([]);

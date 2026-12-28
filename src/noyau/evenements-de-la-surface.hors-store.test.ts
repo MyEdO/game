@@ -24,6 +24,8 @@ import { aiCreatureFreeAttacks } from './combat/vueIA';
 import { naitreDOffice } from './cascade.testkit';
 import { estJete } from '../engine/tests';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense } from './defenseReactive.testkit';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: SANS_DEROUTE }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -163,11 +165,11 @@ describe('événements du noyau — lus par la seule surface', () => {
       suivre(partie.envoyer({ type: 'terminerLeTour', args: [] }));
       if (partie.etat().battle!.round === round) suivre(partie.envoyer({ type: 'terminerLeTour', args: [] }));
       suivre(partie.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] }));
-      for (let pas = 0; file.length && pas < 200 && !partie.etat().pendingDefense; pas++) suivre(partie.reprendre(file.shift()!));
-      const pd = partie.etat().pendingDefense;
+      for (let pas = 0; file.length && pas < 200 && !defenseEnCours(partie.etat()); pas++) suivre(partie.reprendre(file.shift()!));
+      const pd = defenseEnCours(partie.etat());
       expect(pd?.attackerId, 'l’ennemi n’a pas attaqué le héros').toBe(E.id);
       expect(jetes.filter((j) => j.porteur === E.id && j.reference.genre === 'competence'), 'le coup figé ne sort pas avant la défense').toEqual([]);
-      const defense = testsJetes(partie.envoyer({ type: 'jetLancer', args: ['defense'] }));
+      const defense = testsJetes(partie.envoyer({ type: 'jetLancer', args: ['cascade', idDeLaDefense(partie.etat())] }));
       expect(defense).toMatchObject([{ porteur: E.id, issue: { roll: pd!.atk.roll } }, { porteur: H.id }]);
     } finally {
       partie.fermer();
@@ -184,13 +186,13 @@ describe('événements du noyau — lus par la seule surface', () => {
       suivre(partie.envoyer({ type: 'terminerLeTour', args: [] }));
       if (partie.etat().battle!.round === round) suivre(partie.envoyer({ type: 'terminerLeTour', args: [] }));
       suivre(partie.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] }));
-      for (let pas = 0; file.length && pas < 200 && !partie.etat().pendingDefense; pas++) suivre(partie.reprendre(file.shift()!));
+      for (let pas = 0; file.length && pas < 200 && !defenseEnCours(partie.etat()); pas++) suivre(partie.reprendre(file.shift()!));
       const garde = partie.etat();
-      expect(garde.pendingDefense?.attackerId, 'l’ennemi n’a pas attaqué le héros').toBe(E.id);
+      expect(defenseEnCours(garde)?.attackerId, 'l’ennemi n’a pas attaqué le héros').toBe(E.id);
       partie.fermer();
       rouverte = creerPartie(garde, ENTREES);
-      const defense = testsJetes(rouverte.envoyer({ type: 'jetLancer', args: ['defense'] }));
-      expect(defense).toMatchObject([{ porteur: E.id, issue: { roll: garde.pendingDefense!.atk.roll } }, { porteur: H.id }]);
+      const defense = testsJetes(rouverte.envoyer({ type: 'jetLancer', args: ['cascade', idDeLaDefense(rouverte.etat())] }));
+      expect(defense).toMatchObject([{ porteur: E.id, issue: { roll: defenseEnCours(garde)!.atk.roll } }, { porteur: H.id }]);
     } finally {
       rouverte.fermer();
     }

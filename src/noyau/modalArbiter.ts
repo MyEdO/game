@@ -135,8 +135,7 @@ export const MODAL_DEFS = [
   // (Une RÉVÉLATION — jet subi / sur table / d'entretien — est une ÉTAPE d'AFFICHAGE de la cascade
   //  (`CascadeStep.reveal`), rendue par l'entrée `cascade` ci-dessous : son owner est celui de l'étape
   //  courante (`actorId` = le concerné), comme tout pas de séquence.)
-  // (La Défense est une étape `jet:'defense'` de la cascade `combat`, rendue par `cascade` ci-dessous
-  //  (CascadeModal → useDefenseJetProps) — `pendingDefense` coexiste comme porteur de données. La défense
+  // (La Défense est une étape de la cascade `combat` (`CascadeStepMeta.defense`), rendue par `cascade` ci-dessous. La défense
   //  ET son Critique/Maladresse vivent dans UNE seule fenêtre. Owner = `actorId` (le défenseur) de l'étape.)
   // (La Psychologie, EN COMBAT comme À LA RENCONTRE, est une cascade à N étapes — une par héros — rendue
   //  par `cascade`. Combat : passes de Round `openRoundStartPsych` / `openRoundEndCascade` (LDB 21 l.9,
@@ -203,7 +202,7 @@ export const MODAL_DEFS = [
   // (L'attaque est une étape `jet:'attaque'` de la cascade `combat`, rendue par `cascade` ci-dessus
   //  (CascadeModal → useAttackJetProps) — `pendingAttack` coexiste comme porteur de données. TOUS les
   //  chemins d'attaque (Charge / normale / gratuite + balayage/dual qui réutilisent) ouvrent une cascade.
-  //  L'auto-résolution passe donc par `JET_AUTO['attack']` (combatAuto).)
+  //  L'auto-résolution passe donc par `JET_AUTO.attaque` (combatAuto).)
 ] as const satisfies readonly ModalDef[];
 
 export type ModalKey = (typeof MODAL_DEFS)[number]['key'];

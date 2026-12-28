@@ -65,6 +65,8 @@ import { fermerLesGestes, infractionsDuGeste } from '../engine/magic';
 import { focaliserJusquA } from './sortDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { faireFuir } from './rompreLeContact.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { jouerLaDefense } from './defenseReactive.testkit';
 
 const CAT = catalogueDuBanc();
 const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 40 };
@@ -510,9 +512,9 @@ describe('le croyant de l’IA au contact d’une cible interdite (LDB 40 l.25-3
     engage(h, n);
     deDeCombat(de);
     runEnemyAI(banc.getState, banc.setState, 'h');
-    banc.jusquA((s) => !!s.pendingDefense || s.battle?.turn !== 0);
+    banc.jusquA((s) => !!defenseEnCours(s) || s.battle?.turn !== 0);
   }
-  const vise = () => g().pendingDefense?.defenderId;
+  const vise = () => defenseEnCours(g())?.defenderId;
 
   it('une cible permise hors d’atteinte, il se désengage vers elle, sans pécher', () => {
     tour({ chars: { agilite: 95 }, de: 3 });
@@ -541,7 +543,7 @@ it('le balayage de l’IA saute qui son dieu protège, sans y perdre un enchaîn
   const [touche, n, humain] = [combattant({ id: 'touche', pos: { x: 2, y: 3 } }), combattant({ id: 'nain', pos: { x: 3, y: 2 }, groups: ['nain'] } as never), combattant({ id: 'humain', pos: { x: 1, y: 2 } })];
   bataille(h, touche, n, humain);
   resumeCleaveChain(banc.getState, banc.setState, vif(), vif('touche'), { hitIds: ['touche'], n: 0, bcc: 1, fm: false }, true);
-  expect([g().pendingDefense?.defenderId, vif('nain').wounds.current, vif().sinPoints ?? 0]).toEqual(['humain', 30, 0]);
+  expect([defenseEnCours(g())?.defenderId, vif('nain').wounds.current, vif().sinPoints ?? 0]).toEqual(['humain', 30, 0]);
 });
 
 it('supprimer la panoplie en main n’arme pas la suivante sans la porte (LDB 31 l.39)', () => {
@@ -595,14 +597,14 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
   /** Mène jusqu'à leur terme les fenêtres ouvertes ; rend les Tests de Conscience joués. */
   function terme(de: number, choix: Record<string, string> = {}): number {
     let fenetres = 0;
-    for (let i = 0; i < 60 && (g().pendingCascade || g().pendingDefense); i++) {
-      if (g().pendingDefense) { if (!g().pendingDefense!.result) g().jetLancer('defense'); g().jetValider('defense'); }
+    for (let i = 0; i < 60 && (g().pendingCascade || defenseEnCours(g())); i++) {
+      if (defenseEnCours(g())) jouerLaDefense(g);
       else fenetres += combien(mener(choix, de), 'protection');
       banc.avancer(1);
     }
     return Math.max(fenetres, jetsDeConscience());
   }
-  const reste = () => [!!g().pendingCascade, !!g().pendingDefense, g().suspendedCascades.length];
+  const reste = () => [!!g().pendingCascade, !!defenseEnCours(g()), g().suspendedCascades.length];
   const VIDE = [false, false, 0];
   /** Un tireur au talent Tir rapide. */
   const tireur = (id: string, y: number, garde: Partial<Combatant> = {}) => combattant({ ...garde, id, kind: 'ennemi', pos: { x: 8, y }, weapons: [ARC], items: [{ uid: 'arc', label: 'Arc', kind: 'distance', qualities: [] }], loadouts: [{ id: 's', main: 'arc' }], activeLoadoutId: 's', talents: [talent('tir-rapide')] } as never);
@@ -692,7 +694,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       expect(vif('nain').conditions.find((c) => c.id === 'brise')?.value).toBe(coeur === '4e' ? undefined : adversaires);
       expect(['nain', 'h', 'second'].map((id) => g().battle!.combatants.find((c) => c.id === id)?.engagedWith?.length ?? 0)).toEqual([0, 0, 0]);
       if (coeur === '4e') expect(vif('nain').wounds.current < 90).toBe(de === 5);
-      expect([tests, g().battle!.rupture?.voie, g().pendingDefense, reste()]).toEqual([protege ? 1 : 0, 'fuite', null, VIDE]);
+      expect([tests, g().battle!.rupture?.voie, defenseEnCours(g()), reste()]).toEqual([protege ? 1 : 0, 'fuite', null, VIDE]);
     });
   });
 
@@ -703,9 +705,9 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     engage(vif(), vif('nain'));
     faireFuir(g, banc.setState, vif('nain'));
     const film: unknown[] = [];
-    for (let i = 0; i < 20 && (g().pendingCascade || g().pendingDefense); i++) {
-      film.push([g().pendingDefense ? 'defense' : kinds()[0], g().battle!.rupture?.voie]);
-      if (g().pendingDefense) { g().jetLancer('defense'); g().jetValider('defense'); }
+    for (let i = 0; i < 20 && (g().pendingCascade || defenseEnCours(g())); i++) {
+      film.push([defenseEnCours(g()) ? 'defense' : kinds()[0], g().battle!.rupture?.voie]);
+      if (defenseEnCours(g())) jouerLaDefense(g);
       else avanceEtapeCascade(g, (s) => (s.kind === 'protection' ? de : 20), (s) => ({ choixDeclenche: 'oui' } as Record<string, string>)[s.kind]);
       banc.avancer(1);
     }
@@ -735,7 +737,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       for (const id of ['nain', 'autre']) engage(vif(), vif(id));
       deDeCombat(5);
       runEnemyAI(banc.getState, banc.setState, 'h');
-      for (let i = 0; i < 5 && g().battle!.turn === 0; i++) { banc.jusquA((s) => !!s.pendingDefense || !!s.pendingCascade || s.battle?.turn !== 0); terme(5); }
+      for (let i = 0; i < 5 && g().battle!.turn === 0; i++) { banc.jusquA((s) => !!defenseEnCours(s) || !!s.pendingCascade || s.battle?.turn !== 0); terme(5); }
       expect([g().battle!.log.some((l) => l.kind === 'attaque' && l.actorId === 'h'), vif('nain').wounds.current, refus()]).toEqual([true, 90, []]);
     });
 
@@ -748,8 +750,8 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       runEnemyAI(banc.getState, banc.setState, 'h');
       const vises: string[] = [];
       for (let i = 0; i < 5 && g().battle!.turn === 0; i++) {
-        banc.jusquA((s) => !!s.pendingDefense || s.battle!.turn !== 0);
-        if (g().pendingDefense) vises.push(g().pendingDefense!.defenderId);
+        banc.jusquA((s) => !!defenseEnCours(s) || s.battle!.turn !== 0);
+        if (defenseEnCours(g())) vises.push(defenseEnCours(g())!.defenderId);
         terme(5);
       }
       expect([vises, vif('nain').wounds.current, refus(), reste()]).toEqual([['autre', 'autre'], 80, [], VIDE]);
@@ -849,7 +851,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       for (const c of [n, ...(autre ? [p] : [])]) engage(vif(), vif(c.id));
       deDeCombat(5);
     }
-    const vise = () => { banc.jusquA((s) => !!s.pendingDefense || s.battle!.turn !== 0, 10); return g().pendingDefense?.defenderId; };
+    const vise = () => { banc.jusquA((s) => !!defenseEnCours(s) || s.battle!.turn !== 0, 10); return defenseEnCours(g())?.defenderId; };
     const coups = (sorte: string) => g().battle!.log.filter((l) => l.kind === sorte && l.actorId === 'h').length;
 
     it('le Tir rapide prend l’autre, plus loin, ou ne part pas (LDB 11 l.97-103)', () => {
@@ -866,7 +868,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       const lames = [{ ...arme('m'), hand: 'main', hands: 1 }, { ...arme('o'), hand: 'secondaire', hands: 1 }] as never as Weapon[];
       poser(pretre({ weapons: lames }), cible(true, true, { characteristics: { ...CARS, endurance: 10 } }));
       applyAttackResult(banc.getState, banc.setState, vif(), vif('nain'), vif().weapons[0], TOUCHE, { suite: { ...SUITE, dualMain: { offWeaponUid: 'o' } } });
-      expect(g().pendingDefense?.defenderId).toBe(autre ? 'autre' : undefined);
+      expect(defenseEnCours(g())?.defenderId).toBe(autre ? 'autre' : undefined);
       terme(5);
       expect([vif('nain').wounds.current, refus(), g().battle!.acted, reste()]).toEqual([88, [], false, VIDE]);
     });
@@ -965,8 +967,8 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       glacis();
       deDeCombat(5);
       runEnemyAI(banc.getState, banc.setState, 'h');
-      banc.jusquA((s) => !!s.pendingDefense || s.battle!.turn !== 0);
-      expect([g().pendingDefense?.defenderId, vif().chargedThisTurn, refus()]).toEqual([autre ? 'autre' : 'nain', true, []]);
+      banc.jusquA((s) => !!defenseEnCours(s) || s.battle!.turn !== 0);
+      expect([defenseEnCours(g())?.defenderId, vif().chargedThisTurn, refus()]).toEqual([autre ? 'autre' : 'nain', true, []]);
     });
 
     it('l’arme à Explosion ne vise personne dont l’aire prendrait une protégée (LDB 62 l.254)', () => {
@@ -1280,7 +1282,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     glacis();
     deDeCombat(de);
     runEnemyAI(banc.getState, banc.setState, 'h');
-    for (let i = 0; i < 5 && g().battle!.turn === 0; i++) { banc.jusquA((s) => !!s.pendingDefense || !!s.pendingCascade || s.battle?.turn !== 0); terme(de); }
+    for (let i = 0; i < 5 && g().battle!.turn === 0; i++) { banc.jusquA((s) => !!defenseEnCours(s) || !!s.pendingCascade || s.battle?.turn !== 0); terme(de); }
     expect([g().battle!.turn, reste()]).toEqual([1, VIDE]);
   });
 
@@ -1375,7 +1377,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
         cible(true, true), ...(avec ? [autre({ kind: 'heros' })] : []));
       deDeCombat(20);
       drainerLesGratuites(banc.getState, vif());
-      expect([g().pendingDefense?.defenderId ?? (vif('autre')?.wounds.current < 90 ? 'autre' : undefined), vif('nain').wounds.current, vif().sinPoints ?? 0]).toEqual([vise, 90, 0]);
+      expect([defenseEnCours(g())?.defenderId ?? (vif('autre')?.wounds.current < 90 ? 'autre' : undefined), vif('nain').wounds.current, vif().sinPoints ?? 0]).toEqual([vise, 90, 0]);
     });
 
     it('la machine ne balaie pas non plus une protégée de la monture dirigée (AA 09 l.27 ; LDB 85 l.362)', () => {
@@ -1467,7 +1469,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
         glacis();
         deDeCombat(de);
         armerLaSuite(banc.getState, banc.setState, vif(), { kind: 'zone', spellId: POUSSEE, centre: { x: 12, y: 12 } }, 0);
-        for (let i = 0; i < 12 && g().battle!.turn === 0; i++) { banc.jusquA((s) => !!s.pendingDefense || !!s.pendingCascade || s.battle?.turn !== 0); terme(de); }
+        for (let i = 0; i < 12 && g().battle!.turn === 0; i++) { banc.jusquA((s) => !!defenseEnCours(s) || !!s.pendingCascade || s.battle?.turn !== 0); terme(de); }
         expect([g().battle!.turn, !!g().pendingCast, vif('nain').conditions.length, jetsDeConscience() > 0]).toEqual([1, false, tombe, true]);
       });
     });

@@ -44,6 +44,8 @@ import { nomDe } from '../engine/nom';
 import type { Get } from './flowTypes';
 import { composerLeJeu } from '../hote/catalogue';
 import { etapeTenue, voiesOffertes } from './rompreLeContact.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense } from './defenseReactive.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -189,8 +191,8 @@ describe('Course : un seul verdict pour l’offre, le geste et la zone (`refusDe
       jouer(partie, partie.lancer({ ...lancementDuScenario(testScenarios.find((s) => s.id === 'entrainement')!, idsDeTest, CAT), combatDirect: 'enc-entrainement' }));
       for (let pas = 0; pas < 40 && !(activeCombatant(partie.etat().battle!)?.kind === 'heros'); pas++) {
         const e = partie.etat();
-        const intentions: Intention[] = e.pendingDefense
-          ? [{ type: 'jetLancer', args: ['defense'] }, { type: 'jetValider', args: ['defense'] }]
+        const intentions: Intention[] = defenseEnCours(e)
+          ? [{ type: 'jetLancer', args: ['cascade', idDeLaDefense(e)] }, { type: 'jetValider', args: ['cascade'] }]
           : e.pendingCascade ? [{ type: 'jetLancer', args: ['cascadeEnBande'] }, { type: 'jetValider', args: ['cascade'] }]
           : activeCombatant(e.battle!) ? [{ type: 'terminerLeTour', args: [] }] : [{ type: 'fenetreValider', args: ['debutDuRound'] }];
         for (const intention of intentions) jouer(partie, partie.envoyer(intention));

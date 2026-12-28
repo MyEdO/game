@@ -17,6 +17,7 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { chebyshev } from '../engine/grid';
 import { refusDeCharge } from './refusDuTour';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 const FORME = 'forme-de-test';
 const MANOEUVRE = {
@@ -72,7 +73,7 @@ describe('IA — la suite du tour sur son budget vivant (#5179, #5185)', () => {
     deDeCombat(1);
     jouerLeTourDeLIA(banc, H.id, E.id);
     expect((reluDans(g, E).activeEffects ?? []).some((x) => x.effectId === FORME), 'la manœuvre a pris l’Action').toBe(true);
-    expect(g().pendingDefense?.attackerId === E.id).toBe(frappe);
+    expect(defenseEnCours(g())?.attackerId === E.id).toBe(frappe);
   });
 
   it('une attaque gratuite qui reste : il Court au contact et la porte', () => {
@@ -86,7 +87,7 @@ describe('IA — la suite du tour sur son budget vivant (#5179, #5185)', () => {
     const e = reluDans(g, E);
     expect(chebyshev(e.pos!, H.pos), 'la Course l’a mené au contact').toBe(1);
     expect(g().battle!.acted, 'la Course a pris l’Action').toBe(true);
-    expect(g().pendingDefense?.attackerId, 'sa frappe gratuite attend la défense du héros').toBe(E.id);
+    expect(defenseEnCours(g())?.attackerId, 'sa frappe gratuite attend la défense du héros').toBe(E.id);
   });
 
   it('la Charge est la porte du joueur : refusée l’Action prise sans attaque gratuite, ouverte avec une attaque gratuite qui reste (LDB 15 l.35)', () => {

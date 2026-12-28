@@ -84,16 +84,6 @@ export interface ReglagesDuJet {
     /** AA 12 l.13 */
     localisationAuPalier: HitLocation;
   };
-  defense: {
-    /** `renoncement` : aucune défense, où la règle l'offre (`defenseRenoncable`). LDB 13 l.123 ; LDB 09 l.105, l.207, l.287 ; CRB 036 l.187 */
-    reaction: ModeDeDefenseArmee | IdDeDefenseSubstituee | 'renoncement';
-    /** `null` : la main principale. */
-    armeDeParade: IdDArme | null;
-    /** AA 13 l.84 ; `null` : aucune. */
-    porteBouclier: ReactionDeBouclier | null;
-    /** LDB 10 l.1037 */
-    riposte: boolean;
-  };
   incantation: {
     /** LDB 46 l.26-32 */
     effetCritique: 'critique' | 'puissance' | 'ineluctable';
@@ -132,6 +122,14 @@ export interface ReglagesDuJet {
     carte: 'cibles' | 'zone' | null;
   };
   cascade: {
+    /** `renoncement` : aucune défense, où la règle l'offre (`defenseRenoncable`). LDB 13 l.123 ; LDB 09 l.105, l.207, l.287 ; CRB 036 l.187 */
+    reaction: ModeDeDefenseArmee | IdDeDefenseSubstituee | 'renoncement';
+    /** `null` : la main principale. */
+    armeDeParade: IdDArme | null;
+    /** AA 13 l.84 ; `null` : aucune. */
+    porteBouclier: ReactionDeBouclier | null;
+    /** LDB 10 l.1037 */
+    riposte: boolean;
     /** L'abandon de la séquence en cours (`SequenceDef.abandon`). */
     abandon: true;
     /** La clé de l'option retenue à l'étape « choix » courante (`CascadeStep.options`). */
@@ -249,10 +247,15 @@ const offreDesIssues = (s: Jeu): FermetureDuJet | null => {
 /** Le soin ne se règle que sur l'étape courante qui le joue, avant son dé (`soinDeLEtape`). */
 const offreDuSoin = (s: Pick<Jeu, 'pendingCascade'>): FermetureDuJet | null => (soinDeLEtape(s) ? null : 'nonOffert');
 
+/** La défense ne se règle que sur l'étape courante qui l'oppose à un coup. LDB 13 l.123 */
+const offreDeLaDefense = ({ pendingCascade: pc }: Jeu): FermetureDuJet | null => {
+  const due = pc?.participants[pc.cursor]?.meta?.defense;
+  return due && !due.sansOpposition ? null : 'nonOffert';
+};
+
 /** La déclaration de chaque réglage, table TOTALE sur `ReglagesDuJet`. */
 export const REGLAGES_DU_JET = {
   attaque: { localisation: avant, localisationDuCritique: apres, arme: avant, atoutOptionnel: avant, deuxArmes: avant, retenirSesCoups: avant, feinte: { ...avant, offre: (s) => (feinteDuCoupEnAttente(s) ? null : 'nonOffert') }, imposerLeDe: { ...avant, offre: (s) => (tirImposeEnAttente(s) ? null : 'nonOffert') }, sansLaCorde: avant, empoigner: avant, tourbillon: { ...avant, offre: (s) => (tourbillonOffert(s) === undefined ? 'nonOffert' : null) }, manoeuvre: { ...avant, offre: (s) => (manoeuvreOfferte(s) ? null : 'nonOffert') }, localisationAuPalier: { ...apres, offre: (s) => (localisationAuPalierEnAttente(s) ? null : 'nonOffert') } },
-  defense: { reaction: avant, armeDeParade: avant, porteBouclier: avant, riposte: avant },
   incantation: {
     effetCritique: offertDuSort(apres, 'effetCritique'), domaine: offertDuSort(avant, 'domaine'), formeConjuree: offertDuSort(horsDuJet, 'formeConjuree'),
     choixDeCibles: offertDuSort(avant, 'choixDeCibles'), effetAuChoix: offertDuSort(avant, 'effetAuChoix'),
@@ -279,6 +282,10 @@ export const REGLAGES_DU_JET = {
     // LDB 74 l.41 ; `user-arbitrage-coop-inventaire-par-proprietaire-bg3`
     fourniture: { ...avant, portee: 'rangee', offre: offreDuSoin, porteurDeLaValeur: (s, valeur) => porteurDeLObjet(s, typeof valeur === 'string' ? valeur : soinDeLEtape(s)?.soin.fourniture ?? '') },
     soigneur: { ...avant, portee: 'rangee', offre: (s) => (s.battle ? 'nonOffert' : offreDuSoin(s)) },
+    reaction: { ...avant, portee: 'rangee', offre: offreDeLaDefense },
+    armeDeParade: { ...avant, portee: 'rangee', offre: offreDeLaDefense },
+    porteBouclier: { ...avant, portee: 'rangee', offre: offreDeLaDefense },
+    riposte: { ...avant, portee: 'rangee', offre: offreDeLaDefense },
   },
   manoeuvreDuNavire: { virage: horsDuJet, distance: { ...avant, offre: (s) => (s.pendingShipManeuver?.distance === undefined ? 'nonOffert' : null) } },
   cascadeEnBande: { arme: { ...avant, portee: 'rangee', offre: offreDeLArmeDEnfoncement } },

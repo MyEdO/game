@@ -75,12 +75,14 @@ import {
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { offresDeLActif } from './actionRegistry';
 import { creneauxDuHeros, designationDeCompetence } from './partyFlow';
-import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { etapeDuGenre, marchanderChezLeMarchand, validerLeMarchandage } from './cargaison.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { cascadeDuTest, idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense, defensePosee, monterLaDefense } from './defenseReactive.testkit';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
 
@@ -114,7 +116,6 @@ function reset() {
     dialogue: null,
     battle: null,
     pendingAttack: null,
-    pendingDefense: null,
     pendingCast: null,
     pendingRoundStart: null,
     pendingFateSave: null,
@@ -471,28 +472,13 @@ describe('Boucle de jeu (store)', () => {
     const b = banc.getState().battle!;
     const h = b.combatants.find((c) => c.kind === 'heros')!;
     const e = b.combatants.find((c) => c.kind === 'ennemi')!;
-    // Résultat d'un Test opposé où la DÉFENSE du héros est ratée sur un double (33).
-    const result = {
-      hit: false, attackerRoll: 50, netSL: 0, critical: false, advantageTo: null, defenderDefeated: false,
-      attackerDetail: { label: 'CC', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: 50, success: verdictFixe(false), sl: drFixe(-1) },
-      defenderDetail: { label: 'Parade', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: 33, success: verdictFixe(false), sl: drFixe(0) },
-      issue: MANQUE_DE_TEST,
-     
-    } as any;
-    banc.setState({
-      battle: { ...b },
-      pendingDefense: {
-        attackerId: e.id, defenderId: h.id, weapon: e.weapons[0], location: null, defenseEnv: { parade: [], esquive: [] },
-        atk: { roll: 50, target: 40, success: verdictFixe(false), sl: drFixe(-1), isDouble: false },
-        mode: 'parade',
-        def: { roll: 33, target: 40, success: verdictFixe(false), sl: drFixe(0), isDouble: true },
-        result,
-        suite: { mode: 'machine', coup: { passe: PASSE } },
-      },
-      // La défense est une étape de cascade combat (Lot 1) → on la pose comme en jeu (maybeOpenDefense).
-      pendingCascade: cascadeDeTest([{ id: 'defense-jet', kind: 'jetDeDefense', jet: 'defense', actorId: h.id }], { title: 'Défense', icon: 'action/se-defendre', purpose: 'combat' }),
-    });
-    banc.getState().jetValider('defense');
+    // Attaque manquée, défense ratée sur un double (33 contre 30).
+    banc.setState(defensePosee({
+      attackerId: e.id, defenderId: h.id, weapon: e.weapons[0], location: null,
+      atk: { roll: 50, target: 40, base: 40, success: verdictFixe(false), sl: drFixe(-1), isDouble: false },
+      mode: 'parade', suite: { mode: 'machine', coup: { passe: PASSE } },
+    }, { roll: 33, target: 30, success: verdictFixe(false), sl: drFixe(0) }));
+    banc.getState().jetValider('cascade');
     const st = banc.getState();
     // La Maladresse est l'étape COURANTE de la cascade combat ; sa charge vit SUR l'étape.
     const cur = st.pendingCascade?.participants[st.pendingCascade!.cursor];
@@ -505,9 +491,6 @@ describe('Boucle de jeu (store)', () => {
   });
 
   it('Déviation Critique — défenseur héros crité : le curseur AVANCE sur l’étape deviation (anti soft-lock Auto-combat)', () => {
-    // Régression : un héros crité en DÉFENSE → applyAttackResult empile l'étape 'deviation' et suspend ;
-    // jetValider('defense') doit avancer le curseur HORS de l'étape défense (pendingDefense déjà nulle), sinon le
-    // pilote Auto-combat boucle dessus (jetValider('defense') no-op) = soft-lock vécu.
     reglerLaPartie('combat-deviation-critique', true);
     seedBattleRng(424242);
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 1 });
@@ -519,25 +502,17 @@ describe('Boucle de jeu (store)', () => {
     const b = banc.getState().battle!;
     const h = b.combatants.find((c) => c.kind === 'heros')!;
     const e = b.combatants.find((c) => c.kind === 'ennemi')!;
-    const result = {
-      hit: true, attackerRoll: 12, netSL: 4, location: 'corps', critLocation: 'corps', damage: 8, woundsLost: 3,
-      critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-    } as any; // critLocation figée sur la zone armée (LDB 18 l.55, #80) → la Déviation #43.2 y est offerte
-    banc.setState({
-      battle: { ...b },
-      pendingDefense: {
-        attackerId: e.id, defenderId: h.id, weapon: e.weapons[0], location: 'corps', defenseEnv: { parade: [], esquive: [] },
-        atk: { roll: 12, target: 40, success: verdictFixe(true), sl: drFixe(4), isDouble: false }, mode: 'parade',
-        def: { roll: 60, target: 40, success: verdictFixe(false), sl: drFixe(0), isDouble: false }, result,
-        suite: { mode: 'machine', coup: { passe: PASSE } },
-      },
-      pendingCascade: cascadeDeTest([{ id: 'defense-jet', kind: 'jetDeDefense', jet: 'defense', actorId: h.id }], { title: 'Défense', icon: 'action/se-defendre', purpose: 'combat' }),
-    });
-    banc.getState().jetValider('defense');
+    // Localisation du Critique figée sur la zone armée (LDB 18 l.55, #80) : la Déviation y est offerte.
+    banc.setState(defensePosee({
+      attackerId: e.id, defenderId: h.id, weapon: e.weapons[0], location: 'corps', critLocation: 'corps',
+      atk: { roll: 11, target: 40, base: 40, success: verdictFixe(true), sl: drFixe(4), isDouble: true },
+      mode: 'parade', suite: { mode: 'machine', coup: { passe: PASSE } },
+    }, { roll: 60, target: 40, success: verdictFixe(false), sl: drFixe(-2) }));
+    banc.getState().jetValider('cascade');
     const st = banc.getState();
     const cur = st.pendingCascade?.participants[st.pendingCascade!.cursor];
     expect(cur?.kind).toBe('deviation'); // le curseur a QUITTÉ l'étape défense orpheline
-    expect(st.pendingDefense).toBeNull();
+    expect(defenseEnCours(st)).toBeNull();
   });
 
   it('Maladresse — « agir en dernier » (21-40) ne dure qu’UN Round (ordre canonique restauré)', () => {
@@ -753,33 +728,24 @@ describe('Boucle de jeu (store)', () => {
     const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
     const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
     H.fortune = 2;
-    banc.setState({
-      pendingDefense: {
-        attackerId: E.id,
-        defenderId: H.id,
-        weapon: E.weapons[0],
-        location: null, defenseEnv: { parade: [], esquive: [] },
-        atk: { roll: 35, target: 50, success: verdictFixe(true), sl: drFixe(1), isDouble: false },
-        mode: 'parade',
-        def: null,
-        result: null,
-        suite: { mode: 'machine', coup: { passe: PASSE } },
-      },
-      pendingCascade: cascadeDeTest([{ id: 'defense-jet', kind: 'jetDeDefense', jet: 'defense', actorId: H.id }], { title: 'Défense', purpose: 'combat' }),
+    monterLaDefense(banc.getState, banc.setState, {
+      attackerId: E.id, defenderId: H.id, weapon: E.weapons[0], location: null,
+      atk: { roll: 35, target: 50, base: 50, success: verdictFixe(true), sl: drFixe(1), isDouble: false },
+      mode: 'parade', suite: { mode: 'machine', coup: { passe: PASSE } },
     });
-    banc.getState().jetLancer('defense'); // « Défendre » : roule la défense + résout
-    let pd = banc.getState().pendingDefense!;
+    banc.getState().jetLancer('cascade', idDeLaDefense(banc.getState())); // « Défendre » : roule la défense + résout
+    let pd = defenseEnCours(banc.getState())!;
     expect(pd.result).not.toBeNull();
     expect(pd.def).not.toBeNull();
-    // Forcer une défense propre RATÉE pour exercer la relance (gate « jet raté », LDB 12 l.13).
-    banc.setState({ pendingDefense: { ...pd, def: { ...pd.def!, success: verdictFixe(false) } } });
+    // La relance suit un jet raté (LDB 12 l.13).
+    banc.getState().jetImposerLeResultat('cascade', 97, idDeLaDefense(banc.getState()));
     const atkRoll = pd.atk.roll;
-    banc.getState().jetRelancer('defense'); // Chance : relance la DÉFENSE
-    pd = banc.getState().pendingDefense!;
+    banc.getState().jetRelancer('cascade', idDeLaDefense(banc.getState())); // Chance : relance la DÉFENSE
+    pd = defenseEnCours(banc.getState())!;
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.fortune).toBe(1); // 1 point dépensé
     expect(pd.atk.roll).toBe(atkRoll); // l'attaque (pd.atk) n'est JAMAIS relancée
-    banc.getState().jetValider('defense'); // Appliquer → ferme
-    expect(banc.getState().pendingDefense).toBeNull();
+    banc.getState().jetValider('cascade'); // Appliquer → ferme
+    expect(defenseEnCours(banc.getState())).toBeNull();
   });
 
   it('un ennemi qui attaque un héros en mêlée OUVRE la modale de défense (tour de l’IA suspendu)', () => {
@@ -797,15 +763,14 @@ describe('Boucle de jeu (store)', () => {
     for (const c of st.battle!.combatants) if (c.kind === 'ennemi' && c.id !== E.id) c.dead = true; // un seul ennemi vivant
     banc.setState({
       battle: { ...st.battle!, order: [H.id, E.id], turn: 0, action: null, movementUsed: 0, movedPreAction: false, acted: false },
-      pendingDefense: null,
       pendingRoundStart: null, // on pilote le combat → la pause d'ouverture est levée (sinon l'IA est gelée)
     });
     advanceTurn(banc.getState, banc.setState); // H finit son tour → advanceTurn → E actif → IA
     banc.avancer(2000); // laisse tourner les setTimeout de l'IA (450 + 350)
     st = banc.getState();
-    expect(st.pendingDefense).not.toBeNull();
-    expect(st.pendingDefense!.defenderId).toBe(H.id);
-    expect(st.pendingDefense!.result).toBeNull(); // figé sur le choix, pas encore défendu
+    expect(defenseEnCours(st)).not.toBeNull();
+    expect(defenseEnCours(st)!.defenderId).toBe(H.id);
+    expect(defenseEnCours(st)!.result).toBeNull(); // figé sur le choix, pas encore défendu
     expect(st.battle!.order[st.battle!.turn]).toBe(E.id); // tour SUSPENDU sur l'attaquant (non avancé)
   });
 
@@ -832,15 +797,14 @@ describe('Boucle de jeu (store)', () => {
     banc.setState({
       battle: { ...st.battle!, combatants: [...st.battle!.combatants, horse], order: [H.id, E.id], turn: 0, action: null, movementUsed: 0, movedPreAction: false, acted: false },
       facing: { ...banc.getState().facing, [H.id]: 'E' }, // face à l'attaquant → pas de Flanc/dos parasite
-      pendingDefense: null,
       pendingRoundStart: null,
     });
     advanceTurn(banc.getState, banc.setState); // H finit → E (cavalier) actif → IA attaque
     banc.avancer(2000);
     st = banc.getState();
-    expect(st.pendingDefense).not.toBeNull();
+    expect(defenseEnCours(st)).not.toBeNull();
     // +20 Combat monté (l.180), sans Surnombre : le cavalier et sa monture comptent un. LDB 14 l.110 ; #4202
-    expect(st.pendingDefense!.atk.target).toBe(combatValue(E, 'melee', E.weapons[0]) + 20);
+    expect(defenseEnCours(st)!.atk.target).toBe(combatValue(E, 'melee', E.weapons[0]) + 20);
   });
 
   it('Sonné : un héros actif ne peut PAS attaquer/incanter, mais peut se déplacer (LDB 16 l.125)', () => {
@@ -878,12 +842,11 @@ describe('Boucle de jeu (store)', () => {
     const woundsBefore = H.wounds.current;
     banc.setState({
       battle: { ...st.battle!, order: [H.id, E.id], turn: 0, action: null, movementUsed: 0, movedPreAction: false, acted: false },
-      pendingDefense: null,
     });
     advanceTurn(banc.getState, banc.setState); // H finit → E actif → IA : Sonné → renonce
     banc.avancer(2000);
     st = banc.getState();
-    expect(st.pendingDefense).toBeNull(); // aucune attaque → aucune modale de défense
+    expect(defenseEnCours(st)).toBeNull(); // aucune attaque → aucune modale de défense
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.wounds.current).toBe(woundsBefore); // héros intact
   });
 

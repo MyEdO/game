@@ -22,7 +22,8 @@ import { esquiveInterdite } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
 import { avanceDeRupture } from '../engine/pursuit';
 import { ligneDeRegle, testDeRegle } from '../engine/reglesChiffrees';
-import { estJete, hydrateTR } from '../engine/tests';
+import { estJete, type TestResult } from '../engine/tests';
+import { jetDuCoup } from './combat/oppositionDuCoup';
 import type { Combatant, LigneDeSource } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -279,13 +280,13 @@ function frapperDansLeDos(get: Get, set: Set, passe: LaissezPasser, mover: Comba
 
 /** Porte le coup dans le dos que l'étape `step` a jeté, attaque gratuite qui rend son Action au tour, puis ce que la
  *  touche doit au fuyard : son Test (`toucheEnFuyant`), ou son départ, après ce que le coup suspend. LDB 15 l.63-68 */
-function porterLeCoupDansLeDos(get: Get, set: Set, step: CascadeStep, result: Parameters<typeof hydrateTR>[0]): ReturnType<typeof confierLaSuiteDeLEtape> {
+function porterLeCoupDansLeDos(get: Get, set: Set, step: CascadeStep, jet: TestResult): ReturnType<typeof confierLaSuiteDeLEtape> {
   const { catalogue: cat } = get();
   const { mover, foe } = lesDeux(get, step.meta?.choiceTargetId, step.actorId, step.id);
   const acted = garanti(get().battle, step.id, 'combat de la Fuite').acted;
   journaliser(get, set, [], 'information', { extra: [evDeRupture(mover, foe, { voie: 'fuite' })] });
   const weapon = backstabWeapon(foe, cat);
-  const coup = rederivePassiveAttack(foe, mover, weapon, hydrateTR({ ...result, base: step.base }, cat), 'melee', { catalogue: cat }, undefined, false, composeAttack(compositionDuCoupDansLeDos(foe, cat), cat), { gratuite: true });
+  const coup = rederivePassiveAttack(foe, mover, weapon, jet, 'melee', { catalogue: cat }, undefined, false, composeAttack(compositionDuCoupDansLeDos(foe, cat), cat), { gratuite: true });
   const suspendu = applyAttackResult(get, set, foe, mover, weapon, coup, {
     suite: { passe: garanti(step.meta?.passe, step.id, 'laissez-passer du coup dans le dos'), restitution: { prevActed: acted }, manoeuvre: { id: 'dos' }, enchainement: { mode: 'balayage', wasChain: false } },
   });
@@ -333,7 +334,10 @@ export const TABLES = {
       const moverId = garanti(step.meta?.choiceTargetId, step.id, 'fuyard du choix');
       confierLaSuite(set, [{ verbe: 'jouerLaFuite', moverId, foeId: garanti(step.actorId, step.id, 'adversaire du choix'), issue: step.chosen === 'poursuivre' || step.chosen === 'laisser' ? step.chosen : 'frapper' }]);
     },
-    coupDansLeDos: (get, set, step) => (estJete(step.result) ? porterLeCoupDansLeDos(get, set, step, step.result) : {}),
+    coupDansLeDos: (get, set, step) => {
+      const jet = jetDuCoup(step, get().catalogue);
+      return jet ? porterLeCoupDansLeDos(get, set, step, jet) : {};
+    },
     // LDB 15 l.66
     toucheEnFuyant: (get, set, step) => {
       const { result } = step;

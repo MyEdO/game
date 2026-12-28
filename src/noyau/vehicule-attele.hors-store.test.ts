@@ -624,7 +624,7 @@ describe('les manœuvres de combat', () => {
   it.each([['égale', 40, true], ['plus haute', 41, true], ['plus basse', 39, false]])('Initiative %s à celle du conducteur : riposte %s', (_nom, initiative, riposte) => {
     passer(8, 9, { allure: 8, initiative });
     reussir(2);
-    const suspendue = etape()?.jet === 'defense';
+    const suspendue = etape()?.kind === 'jetDeDefense';
     jouerLeReste();
     expect([suspendue, coups.slice(0, 2), coups.slice(2).map(([de, a]) => [de, ['char', hero(), 'v1', 'v2', ...BETES].includes(a)])]).toEqual([riposte, [['v1', 'passant'], ['v2', 'passant']], riposte ? [['passant', true]] : []]);
     expect(course()).toEqual([{ x: 13, y: 10 }, 'E', { allure: 8, avanceAuRound: 1 }]);
@@ -633,7 +633,7 @@ describe('les manœuvres de combat', () => {
   it('la riposte suspend la course ; relue d’une sauvegarde, elle finit sans rejouer son début', () => {
     passer(8, 9, { allure: 8, initiative: 41 });
     reussir(2);
-    expect([etape()!.jet, coups, course()]).toEqual(['defense', [['v1', 'passant'], ['v2', 'passant']], [{ x: 6, y: 10 }, 'E', { allure: 8, avanceAuRound: 1, parcouru: 1 }]]);
+    expect([etape()!.kind, coups, course()]).toEqual(['jetDeDefense', [['v1', 'passant'], ['v2', 'passant']], [{ x: 6, y: 10 }, 'E', { allure: 8, avanceAuRound: 1, parcouru: 1 }]]);
     const relu = ouvrirLeBanc({ catalogue: cat() });
     chargerSurLeBanc(relu, sauverLeBanc(banc));
     banc = relu;

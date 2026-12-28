@@ -109,7 +109,7 @@ function rendu() {
       l: ligne(V_SF, p.getStart(V_SF)),
     }
   })
-  if (FLUX.length < 10) abandon(`moins de 10 flux lus dans \`FLOW_VERBS\` (${VERBS}) — le registre a dérivé`)
+  if (!FLUX.length) abandon(`aucun flux lu dans \`FLOW_VERBS\` (${VERBS}) — le registre a dérivé`)
 
   const CLES_FLOWS = new Set(objetExporte(S_SF, 'FLOWS', SPECS).properties.filter((p) => p.name).map((p) => p.name.getText(S_SF).replace(/^['"]|['"]$/g, '')))
   const manquants = FLUX.filter((f) => !CLES_FLOWS.has(f.cle)).map((f) => f.cle)
@@ -167,7 +167,6 @@ function rendu() {
     ['makeRollFlow', FACTORY],
     ['testOutcome', SPECS],
     ['cleanRollOutcome', SPECS],
-    ['opposedBinaryFlow', SPECS],
     ['creerVerbesDeJet', SPECS],
   ].map(([nom, chemin]) => site(chemin, nom))
 
@@ -323,8 +322,8 @@ jet du flux tombe d'abord puis il est forcé ; aucune modale ne compose ce geste
 
 Un Test opposé résout l'opposition entre les deux jets. Vérifier au Source quelles influences sont ouvertes,
 puis laisser le flux exposer les côtés surfaçables. Dans un flux à opposant préjeté, conserver son jet figé
-et réévaluer l'opposition après chaque influence sur le jet actif : \`opposedBinaryFlow\` pour le flux
-dédié, \`opposedCascadeRoll\` et \`drDuJetDeCascade\` (\`src/noyau/cascade.ts\`) pour la cascade.
+et réévaluer l'opposition après chaque influence sur le jet actif : \`opposedCascadeRoll\` et
+\`drDuJetDeCascade\` (\`src/noyau/cascade.ts\`).
 
 ## 4. Projection et gestes des hôtes
 

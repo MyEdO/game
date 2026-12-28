@@ -24,6 +24,7 @@ import { ligneDe } from '../../engine/modLine.testkit';
 import { isVehicle } from '../../engine/coque';
 import { engage } from '../../engine/engagement';
 import type { Combatant } from '../../engine/types';
+import { defenseEnCours } from '../combat/oppositionDuCoup';
 
 /**
  * #4090 : deux combattants que sépare un sol plein ne sont pas au contact. LDB 13 l.114 ; LDB 15 l.12 ; LDB 14 l.67.
@@ -66,7 +67,7 @@ describe('#4090 — la barge d’embuscade-fluviale : sa cale sous son pont', ()
     (E.psychState ??= []).push({ type: 'frenesie' });
     sonTourActionPrise(E);
     expect(aiAvailableFreeAttack(banc.getState, E)).toBe(false);
-    expect(banc.getState().pendingDefense).toBeFalsy();
+    expect(defenseEnCours(banc.getState())).toBeFalsy();
   });
 
   it('colonne voisine : la cale (5,9,0) et le pont (5,10,1) séparés', () => {
@@ -106,7 +107,7 @@ describe('#4090 — la barge d’embuscade-fluviale : sa cale sous son pont', ()
     (E.psychState ??= []).push({ type: 'frenesie' });
     sonTourActionPrise(E);
     expect(aiAvailableFreeAttack(banc.getState, E)).toBe(true);
-    expect(banc.getState().pendingDefense?.defenderId).toBe(H2.id);
+    expect(defenseEnCours(banc.getState())?.defenderId).toBe(H2.id);
   });
 
   it('la Charge réelle du joueur vers la cale pose sa position d’arrivée : sous le pont, hors de contact du pont, et aucun Engagement à travers lui', () => {
@@ -189,14 +190,14 @@ describe('#4090 — embuscade-fluviale : le Surnombre ne compte que des Personna
     if (D) poser(D, { x: 5, y: 1, z: 0 });
     E.aiControlled = true;
     H.psychState = [{ type: 'peur', sourceId: E.id }];
-    banc.setState({ battle: { ...banc.getState().battle!, order: [H.id, E.id], turn: 0, deroute: undefined }, pendingDefense: null });
+    banc.setState({ battle: { ...banc.getState().battle!, order: [H.id, E.id], turn: 0, deroute: undefined } });
     return { H, E, B, D };
   }
   /** La mêlée réelle de E sur H : la fin du tour de H rend la main à l'IA, dont l'attaque ouvre la défense de H. */
   const attaqueDeE = (H: Combatant, E: Combatant) => {
     advanceTurn(banc.getState, banc.setState);
     banc.avancer(2000);
-    const def = banc.getState().pendingDefense;
+    const def = defenseEnCours(banc.getState());
     expect(def?.attackerId).toBe(E.id);
     expect(def?.defenderId).toBe(H.id);
     return ligneDe(def!.env, refDeRegle('superiorite-numerique'));

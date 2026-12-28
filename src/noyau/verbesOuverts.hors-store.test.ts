@@ -25,7 +25,6 @@ import type { AttackResult, RollBreakdown } from '../engine/combat';
 import type { CascadeStep, PendingCascade } from './pendings/cascade';
 import type { OppositionParticipant, PendingCast, PendingCastOpposition } from './pendings/incantation';
 import type { PendingAttack } from './pendings/attaque';
-import type { PendingDefense } from './pendings/defense';
 import type { HostJet } from './slotsDeJet';
 import type { FermetureDuJet } from '../engine/journal';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -36,6 +35,7 @@ import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { LIGNE_D_ANIMOSITE, cascadeDuTest, type TestEcrit } from './testDeScene.testkit';
+import { defensePosee } from './defenseReactive.testkit';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -65,12 +65,10 @@ const cascade = (step: CascadeStep): PendingCascade => ({ title: 'Témoin', curs
 const etape = (jet: HostJet): CascadeStep => ({ id: `hote-${jet}`, kind: 'testDeclenche', actorId: H.id, jet, label: fixtureText(`hote-${jet}`) });
 
 const attaque = (result: AttackResult | null = null): PendingAttack => (result ? { passe: PASSE, attackerId: H.id, targetId: E.id, location: null, result, defenseEnv: { parade: [], esquive: [] } } : { attackerId: H.id, targetId: E.id, location: null, result: null });
-const defense = (jete: boolean, def = tr(60, 40)): PendingDefense => ({
-  attackerId: E.id, defenderId: H.id, weapon: E.weapons[0], location: null, defenseEnv: { parade: [], esquive: [] }, atk: tr(21, 45), mode: 'esquive',
-  def: jete ? def : null,
-  result: jete ? COUP : null,
+const defense = (jete: boolean, def = tr(60, 40)): PatchDePartie => defensePosee({
+  attackerId: E.id, defenderId: H.id, weapon: E.weapons[0], location: null, atk: tr(21, 45), mode: 'esquive',
   suite: { mode: 'pilotee', pa: { passe: PASSE, attackerId: E.id, targetId: H.id, location: null, result: COUP, defenseEnv: { parade: [], esquive: [] } } },
-});
+}, jete ? def : null);
 /** Un Test de scène, annulable avant son dé, lancé ou non. */
 const test = (jete: boolean, surcharge: Partial<TestEcrit> = {}): PatchDePartie => ({
   pendingCascade: cascadeDuTest({ actorId: H.id, target: 40, annulable: {}, ...(jete ? { roll: 25, success: verdictFixe(true), sl: drFixe(1) } : {}), ...surcharge }),
@@ -127,12 +125,12 @@ describe('fermeturesDeLaFenetre — une étape-jet de combat n’ouvre que ce qu
   });
 
   it('défense : avant le jet, le jet ou la Résilience ; après, la clôture et toute l’influence d’un jet raté', () => {
-    const avant = verbes(enEtape('defense', { pendingDefense: defense(false) }));
-    expect(avant.ouverts).toEqual(['jetForcerLaReussite@defense', 'jetLancer@defense']);
-    expect(avant.fermes).toMatchObject({ 'jetValider@defense': 'jetNonLance', 'jetRelancer@defense': 'jetNonLance', 'jetImposerLeResultat@defense': 'jetNonLance' });
-    const apres = verbes(enEtape('defense', { pendingDefense: defense(true) }));
-    expect(apres.ouverts).toEqual(['jetAjouterUnDR@defense', 'jetForcerLaReussite@defense', 'jetImposerLeResultat@defense', 'jetPactiser@defense', 'jetRelancer@defense', 'jetValider@defense']);
-    expect(apres.fermes).toMatchObject({ 'jetLancer@defense': 'jetLance' });
+    const avant = verbes(defense(false));
+    expect(avant.ouverts).toEqual(['jetForcerLaReussite@cascade', 'jetLancer@cascade']);
+    expect(avant.fermes).toMatchObject({ 'jetValider@cascade': 'jetNonLance', 'jetRelancer@cascade': 'jetNonLance', 'jetImposerLeResultat@cascade': 'jetNonLance' });
+    const apres = verbes(defense(true));
+    expect(apres.ouverts).toEqual(['jetAjouterUnDR@cascade', 'jetForcerLaReussite@cascade', 'jetImposerLeResultat@cascade', 'jetPactiser@cascade', 'jetRelancer@cascade', 'jetValider@cascade']);
+    expect(apres.fermes).toMatchObject({ 'jetLancer@cascade': 'jetLance' });
   });
 
   it('Test : avant le jet, lancer, annuler ou la Résilience, la Détermination sans malus psychologique fermée ; après, la clôture', () => {
@@ -179,13 +177,13 @@ describe('fermeturesDeLaFenetre — une étape-jet de combat n’ouvre que ce qu
 
   it('Résilience : sans point, ni avant ni après le jet', () => {
     expect(verbes({ ...enEtape('attaque', { pendingAttack: attaque() }), ...resilienceA(0) }).fermes['jetForcerLaReussite@attaque']).toBe('sansResilience');
-    expect(verbes({ ...enEtape('defense', { pendingDefense: defense(true) }), ...resilienceA(0) }).fermes['jetForcerLaReussite@defense']).toBe('sansResilience');
+    expect(verbes({ ...defense(true), ...resilienceA(0) }).fermes['jetForcerLaReussite@cascade']).toBe('sansResilience');
   });
 
   it('Résilience : un jet propre réussi dont l’issue est perdue la laisse ouverte (LDB 17 l.68)', () => {
-    const touche = verbes(enEtape('defense', { pendingDefense: defense(true, tr(30, 40)) }));
-    expect(touche.ouverts).toContain('jetForcerLaReussite@defense');
-    expect(touche.fermes['jetRelancer@defense'], 'la Chance, elle, suit le jet propre').toBe('jetReussi');
+    const touche = verbes(defense(true, tr(30, 40)));
+    expect(touche.ouverts).toContain('jetForcerLaReussite@cascade');
+    expect(touche.fermes['jetRelancer@cascade'], 'la Chance, elle, suit le jet propre').toBe('jetReussi');
   });
 
   it('Résilience : une incantation au d100 réussi mais au NI non atteint la laisse ouverte (LDB 17 l.68, l.75)', () => {

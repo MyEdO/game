@@ -25,6 +25,7 @@ import { scenario } from '../scenes/test-scenarios/entrainement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { placeCombatant } from './monde/spawn';
 import type { Combatant } from '../engine/types';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 const CAT = catalogueDuBanc();
 
@@ -124,8 +125,8 @@ describe('Stupide au début du Round : même Test, même perte, quel que soit le
     franchirLeRound(banc, [P.id]);
     lancerLeRoundDu(banc);
     expect(budgetDe(P.id)).toEqual(attendu(P.id, true));
-    banc.jusquA((s) => !tientLeTour(s.battle, P.id) || !!s.pendingDefense, 20);
-    expect(g().pendingDefense).toBeNull();
+    banc.jusquA((s) => !tientLeTour(s.battle, P.id) || !!defenseEnCours(s), 20);
+    expect(defenseEnCours(g())).toBeNull();
     expect(g().battle!.order[g().battle!.turn]).not.toBe(P.id);
     expect(relu(H.id).wounds.current).toBe(blessures);
   });

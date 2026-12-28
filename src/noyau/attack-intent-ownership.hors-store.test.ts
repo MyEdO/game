@@ -3,12 +3,12 @@
  * (`FLOW_VERBS.attaque/defense.jetOwner`), jamais le owner de la FENÊTRE ACTIVE.
  *
  * Défaut mesuré avant la correction, sur le flux RÉEL (attaque pilotée par le siège MJ, défense
- * SURFACÉE du héros du siège 1, #989) : pendant l'étape `jet:'defense'` le owner de modale est le
+ * SURFACÉE du héros du siège 1, #989) : pendant l'étape de défense le owner de modale est le
  * DÉFENSEUR, donc `attack*` retombait sur LUI — possession exactement inversée (le défenseur
  * dépensait la Chance/la Résilience/le Pacte de l'ATTAQUANT). Miroir mesuré pendant l'étape
  * `jet:'attaque'` : les verbes `defense*` étaient acceptés du siège de l'ATTAQUANT.
  *
- * La clôture (`jetValider`) suit le même porteur ; la fenêtre de Défense interposée (#989 : `jetValider('defense')`
+ * La clôture (`jetValider`) suit le même porteur ; la fenêtre de Défense interposée (#989 : `jetValider('cascade')`
  * ré-entre dans `jetValider('attaque')`) se joue de bout en bout — vérifié ci-dessous.
  */
 import { elanFixe } from '../engine/elan.testkit';
@@ -16,7 +16,7 @@ import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet, type BattleState } from './etat';
 import { openAttackCascade } from './combat/attaque';
-import { ouvrirLaDefense } from './defenseReactive.testkit';
+import { ouvrirLaDefense, idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 import { intentAllowedFor, ROUTES } from './netOwnership';
 import { modalOwnerOf } from './modalArbiter';
 import { FLOW_VERBS, NOM_DU_VERBE_DE_JET } from './flowVerbs';
@@ -26,6 +26,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -51,7 +52,7 @@ function setup(net: Record<string, unknown> = {}) {
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   } as unknown as BattleState;
   banc.setState({
-    battle, mode: 'battle', scene: testScene(), pendingDefense: null, pendingAttack: null, pendingCascade: null,
+    battle, mode: 'battle', scene: testScene(), pendingAttack: null, pendingCascade: null,
     net: { ...NET0, mode: 'hote', mySeat: 0, gmSeat: 2, ownership: { h: 1 }, slots: [0, 1, 0, 0], seatNames: { 0: 'Hôte', 1: 'Joueur', 2: 'MJ' }, ...net },
   });
   return { enemy, hero };
@@ -59,13 +60,14 @@ function setup(net: Record<string, unknown> = {}) {
 
 const g = () => banc.getState();
 /** Les gestes d'influence d'un flux, par leur identité `verbe@flux` (`cleDuGeste`). */
-const influences = (flux: 'attaque' | 'defense') => ['jetRelancer', 'jetAjouterUnDR', 'jetPactiser', 'jetForcerLaReussite', 'jetImposerLeResultat', 'jetInverser'].map((v) => `${v}@${flux}`);
+const influences = (flux: 'attaque' | 'cascade') => ['jetRelancer', 'jetAjouterUnDR', 'jetPactiser', 'jetForcerLaReussite', 'jetImposerLeResultat', 'jetInverser'].map((v) => `${v}@${flux}`);
 const ATTACK_VERBS = influences('attaque');
-const DEFENSE_VERBS = influences('defense');
+const DEFENSE_VERBS = influences('cascade');
 /** Le verbe et les arguments du geste `verbe@flux` (`VerbesDeJet`). */
 const gesteDe = (cle: string): [string, unknown[]] => {
   const [verbe, flux] = cle.split('@');
-  return [verbe, verbe === 'jetImposerLeResultat' ? [flux, 42] : [flux]];
+  const pid = flux === 'cascade' ? [idDeLaDefense(g())] : [];
+  return [verbe, verbe === 'jetImposerLeResultat' ? [flux, 42, ...pid] : [flux, ...pid]];
 };
 const permis = (seat: number, cle: string) => intentAllowedFor(g(), seat, ...gesteDe(cle));
 /** Verdict des 3 sièges pour un geste : [hôte, joueur du héros, MJ]. */
@@ -81,9 +83,8 @@ function playToDefenseWindow() {
 }
 
 describe('#1013 — la table DÉRIVE les intents d’attaque/défense', () => {
-  it('les verbes de jet sur les deux flux sont routés par porteur (sinon les gardes ne mesurent rien)', () => {
+  it('les verbes de l’attaque sont routés par porteur (sinon les gardes ne mesurent rien)', () => {
     expect(FLOW_VERBS.attaque.jetOwner).toEqual({ pending: 'pendingAttack', field: 'attackerId' });
-    expect(FLOW_VERBS.defense.jetOwner).toEqual({ pending: 'pendingDefense', field: 'defenderId' });
     // `jetAnnuler('attaque')` ferme la situation : il ne dépense rien, mais il est routé par le porteur comme les autres
     // (#1017) — sur une fenêtre PARTAGÉE (`'*'`), le repli `modalOwnerOf` laissait n'importe quel siège fermer le jet
     // d'autrui.
@@ -97,7 +98,7 @@ describe('#1013 — la table DÉRIVE les intents d’attaque/défense', () => {
 describe('#1013 — fenêtre de DÉFENSE ouverte : les verbes `attack*` n’appartiennent PLUS au défenseur', () => {
   it('sonde A — défense SURFACÉE interposée (attaque du siège MJ sur le héros du siège 1)', () => {
     const { hero } = playToDefenseWindow();
-    expect(g().pendingDefense, 'précondition : la fenêtre de défense s’est interposée').toBeTruthy();
+    expect(defenseEnCours(g()), 'précondition : la fenêtre de défense s’est interposée').toBeTruthy();
     expect(modalOwnerOf(g()), 'le owner de la fenêtre est le DÉFENSEUR').toBe(hero.id);
     expect(g().pendingAttack, 'le jet d’attaque est CLOS pendant la fenêtre du défenseur').toBeNull();
     for (const i of ATTACK_VERBS) {
@@ -118,19 +119,8 @@ describe('#1013 — fenêtre de DÉFENSE ouverte : les verbes `attack*` n’appa
     openAttackCascade(g, banc.setState, { attackerId: hero.id, targetId: enemy.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
     g().jetLancer('attaque');
     g().jetValider('attaque');
-    expect(g().pendingDefense!.defenderId).toBe(enemy.id);
+    expect(defenseEnCours(g())!.defenderId).toBe(enemy.id);
     for (const i of ATTACK_VERBS) expect(seats(i), i).toEqual([false, false, false]);
-  });
-});
-
-describe('#1013 — symétrique : fenêtre d’ATTAQUE ouverte, les verbes `defense*` n’appartiennent PLUS à l’attaquant', () => {
-  it('aucune défense n’est en jeu : les trois sièges sont refusés', () => {
-    const { enemy, hero } = setup();
-    openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
-    g().jetLancer('attaque');
-    expect(modalOwnerOf(g()), 'le owner de la fenêtre est l’ATTAQUANT').toBe(enemy.id);
-    expect(g().pendingDefense).toBeNull();
-    for (const i of DEFENSE_VERBS) expect(seats(i), `${i} : le siège de l’attaquant ne tient pas les verbes de défense`).toEqual([false, false, false]);
   });
 });
 
@@ -171,7 +161,7 @@ describe('#1013 — quadrants du POSSESSEUR LÉGITIME (la correction ne ferme ri
     g().jetLancer('attaque');
     for (const i of ATTACK_VERBS) expect(permis(0, i), i).toBe(true);
     g().jetValider('attaque');
-    expect(g().pendingDefense, 'l’ennemi conduit par le MJ local défend').toBeTruthy();
+    expect(defenseEnCours(g()), 'l’ennemi conduit par le MJ local défend').toBeTruthy();
     for (const i of DEFENSE_VERBS) expect(permis(0, i), i).toBe(true);
   });
 });
@@ -187,13 +177,12 @@ describe('#1013/#2961/#3324 — le jet d’attaque suit l’attaquant, clôture 
   it('la fenêtre interposée se joue de bout en bout : le défenseur roule, applique, et le tour n’avance pas', () => {
     const { hero } = playToDefenseWindow();
     const turnBefore = g().battle!.turn;
-    expect(permis(1, 'jetLancer@defense'), 'le siège du défenseur roule SA défense').toBe(true);
-    expect(permis(2, 'jetLancer@defense'), 'le MJ ne roule pas la défense du héros').toBe(false);
-    expect(permis(1, 'jetValider@defense'), 'le défenseur clôt SA défense').toBe(true);
-    expect(permis(2, 'jetValider@defense'), 'le MJ ne clôt pas la défense du héros').toBe(false);
-    g().jetLancer('defense');
-    g().jetValider('defense');
-    expect(g().pendingDefense, 'la fenêtre est refermée').toBeNull();
+    expect(permis(1, 'jetLancer@cascade'), 'le siège du défenseur roule SA défense').toBe(true);
+    expect(permis(2, 'jetLancer@cascade'), 'le MJ ne roule pas la défense du héros').toBe(false);
+    expect(permis(1, 'jetValider@cascade'), 'le défenseur clôt SA défense').toBe(true);
+    expect(permis(2, 'jetValider@cascade'), 'le MJ ne clôt pas la défense du héros').toBe(false);
+    jouerLaDefense(g);
+    expect(defenseEnCours(g()), 'la fenêtre est refermée').toBeNull();
     expect(g().battle!.turn, 'la reprise `jetValider(\'attaque\')` n’a pas fait avancer le tour').toBe(turnBefore);
     expect(g().battle!.combatants.some((c) => c.id === hero.id)).toBe(true);
   });

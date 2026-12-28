@@ -44,6 +44,7 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { corruptionDue } from './corruptionDue.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
@@ -166,7 +167,7 @@ describe('le Test sans modificateur négatif (CRB 021 l.652)', () => {
       const { cible } = ligneDuJet(b);
       imposerLesD100(31, 99);
       b.getState().jetLancer('attaque');
-      const r = b.getState().pendingAttack?.result ?? b.getState().pendingDefense?.result;
+      const r = b.getState().pendingAttack?.result ?? defenseEnCours(b.getState())?.result;
       return { cible, usages: reluDans(b.getState, H).usagesDeSeance, sl: garanti(r?.attackerDetail, H.id, 'jet d’attaque').sl };
     };
     it('viser la Tête ne coûte plus rien', () => {

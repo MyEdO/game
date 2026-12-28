@@ -59,6 +59,7 @@ import { PROJECTILE_DE_ZONE, poserLesSorts } from './sortDeTest.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { jouerAuxDes, testEtendu } from './testEtendu.testkit';
 import { frapperLaPorte, porteFrappee } from './porteAEnfoncer.testkit';
+import { idDeLaDefense } from './defenseReactive.testkit';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
 
@@ -1327,9 +1328,9 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
       banc.getState().jetImposerLeResultat('attaque', 21);
       banc.getState().jetValider('attaque');
       if (defendu) {
-        banc.getState().jetLancer('defense');
-        banc.getState().jetImposerLeResultat('defense', 96);
-        banc.getState().jetValider('defense');
+        banc.getState().jetLancer('cascade', idDeLaDefense(banc.getState()));
+        banc.getState().jetImposerLeResultat('cascade', 96, idDeLaDefense(banc.getState()));
+        banc.getState().jetValider('cascade');
       }
       const c = banc.getState().pendingCascade;
       const st = c?.participants[c.cursor];

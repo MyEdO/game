@@ -34,6 +34,9 @@ import type { Combatant } from '../engine/types';
 import type { IdDIntimidation } from './designations';
 import { startIntimider } from './combatManeuvers';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense, monterLaDefense, jouerLaDefense } from './defenseReactive.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -135,16 +138,15 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
 
     /** L'attaque de `E` sur `H`, que `H` défend par sa Compétence sociale `competence` au résultat `d100`. */
     function defendre(E: Combatant, H: Combatant, d100: number, competence: string): void {
-      banc.setState({ pendingDefense: {
-        attackerId: E.id, defenderId: H.id, weapon: vif(E).weapons[0], location: null, defenseEnv: { parade: [], esquive: [] },
-        atk: { roll: 35, target: 40, success: verdictFixe(true), sl: drFixe(0), isDouble: false },
-        mode: 'parade', def: null, result: null, suite: { mode: 'machine', coup: {} },
-      } as never });
-      banc.getState().jetRegler('defense', 'reaction', `substituee:${competence}`);
+      monterLaDefense(banc.getState, banc.setState, {
+        attackerId: E.id, defenderId: H.id, weapon: vif(E).weapons[0], location: null,
+        atk: { roll: 35, target: 40, base: 40, success: verdictFixe(true), sl: drFixe(0), isDouble: false },
+        mode: 'parade', suite: { mode: 'machine', coup: { passe: PASSE } },
+      });
+      banc.getState().jetRegler('cascade', 'reaction', `substituee:${competence}`, idDeLaDefense(banc.getState()));
       imposerLesD100(d100);
-      banc.getState().jetLancer('defense');
-      banc.getState().jetValider('defense');
-      banc.jusquA((s) => !s.pendingDefense);
+      jouerLaDefense(banc.getState);
+      banc.jusquA((s) => !defenseEnCours(s));
     }
 
     it('4e : la défense en Intimidation perdue ôte la Peur de ses Intimidations à tous, pas celle de son Trait', () => {

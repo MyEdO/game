@@ -820,7 +820,7 @@ export interface AttackResult {
 export type SuiteDuMode = 'repousseAuBouclier' | 'repoussePerturbante' | 'desarmement' | 'battement' | 'coupBas';
 
 /** Reprend un jet de combat (attaque ou défense) avant ses modificateurs de DR pour une nouvelle résolution. */
-export function hydrateAttackTR(d: RollBreakdown, cat: Catalogue): TestResult {
+export function hydrateAttackTR(d: Parameters<typeof hydrateTR>[0] & Pick<RollBreakdown, 'modsDR'>, cat: Catalogue): TestResult {
   return bumpSL(hydrateTR(d), -sommeDesDRComptes(d, d.modsDR), getTestPolicy(cat));
 }
 

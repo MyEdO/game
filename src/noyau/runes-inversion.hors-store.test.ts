@@ -33,6 +33,9 @@ import { PASSE } from './laissezPasser.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { corruptionDue } from './corruptionDue.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { monterLaDefense, idDeLaDefense } from './defenseReactive.testkit';
+import { verdictFixe, drFixe } from '../engine/tests.testkit';
 
 const CATS = { '4e': catalogueAvec({}, { regles: {}, coeur: '4e' }), '5e': catalogueAvec({}, { regles: {}, coeur: '5e' }) } as const;
 type Coeur = keyof typeof CATS;
@@ -67,7 +70,7 @@ function auCombat(coeur: Coeur, combatants: Combatant[], ...faces: number[]): Ba
   poserBattleRng(deDeLaPartie(desEnSuite(faces, { ensuite: 50 })));
   return banc;
 }
-type FluxMono = 'attaque' | 'defense' | 'incantation' | 'cascadeEnBande' | 'cascade' | 'opposition';
+type FluxMono = 'attaque' | 'incantation' | 'cascadeEnBande' | 'cascade' | 'opposition';
 /** Lance le jet du flux `flux`, l'inverse s'il l'offre, et rend le dé retenu. */
 function joue(banc: Banc, flux: FluxMono, de: () => number | null | undefined, pid?: string): number | null | undefined {
   const { getState: get, setState: set } = banc;
@@ -107,9 +110,9 @@ describe('le jet de l’arme', () => {
         const h = corps('h', 0, grave('epee', runes), { skills: [{ id: 'corps-a-corps', spec: 'base', advances: 5 }, { id: 'esquive', advances: 5 }] as Combatant['skills'] });
         const e = ennemi('e', 1, grave(attaquante, []));
         const banc = auCombat(coeur, [h, e], 82);
-        const atk = { roll: 30, target: 40, base: 40, success: true, sl: 1, isDouble: false };
-        banc.setState({ pendingDefense: { attackerId: 'e', defenderId: 'h', weapon: e.weapons[0], location: null, atk, mode, def: null, result: null, suite: { mode: 'machine', coup: {} } } as never });
-        return joue(banc, 'defense', () => banc.getState().pendingDefense?.def?.roll);
+        const atk = { roll: 30, target: 40, base: 40, success: verdictFixe(true), sl: drFixe(1), isDouble: false };
+        monterLaDefense(banc.getState, banc.setState, { attackerId: 'e', defenderId: 'h', weapon: e.weapons[0], location: null, atk, mode, suite: { mode: 'machine', coup: { passe: PASSE } } });
+        return joue(banc, 'cascade', () => defenseEnCours(banc.getState())?.def?.roll, idDeLaDefense(banc.getState()));
       };
       const RUNE = 'rune-de-parade';
       expect([defense('parade', 'epee'), defense('parade', 'epee', RUNE), defense('esquive', 'epee', RUNE), defense('parade', 'arc', RUNE)]).toEqual([82, 28, 82, 82]);

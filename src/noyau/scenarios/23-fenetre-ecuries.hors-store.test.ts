@@ -14,6 +14,7 @@ import { poserLeGroupe } from '../../noyau/marcheDuGroupe';
 import { computeVisible } from '../../noyau/monde/vision';
 import { lineOfSightCover } from '../../noyau/monde/lineOfSight';
 import { testOuvert } from '../testDeScene.testkit';
+import { defenseEnCours } from '../combat/oppositionDuCoup';
 
 const CAT = catalogueDuBanc();
 
@@ -139,7 +140,7 @@ describe('Scénario « La fenêtre sur les écuries » — l’homme de main se 
     g().lancerLeCombat('enc-homme-de-main');
     const homme = () => g().battle!.combatants.find((c) => c.id === 'homme-de-main')!;
     expect(homme().pos!.z).toBe(1);
-    for (let i = 0; i < 80 && !g().pendingDefense; i++) {
+    for (let i = 0; i < 80 && !defenseEnCours(g()); i++) {
       if (g().pendingRoundStart) g().fenetreValider('debutDuRound');
       while (g().pendingCascade) avanceEtapeCascade(g);
       const b = g().battle!;
@@ -148,7 +149,7 @@ describe('Scénario « La fenêtre sur les écuries » — l’homme de main se 
       banc.avancer(1000);
       expect(homme().pos!.z, `tour ${i} : l’homme de main a quitté l’étage`).toBe(1);
     }
-    const def = g().pendingDefense!;
+    const def = defenseEnCours(g())!;
     expect(def.attackerId).toBe('homme-de-main');
     const cible = g().battle!.combatants.find((c) => c.id === def.defenderId)!;
     expect(cible.pos!.z).toBe(1);

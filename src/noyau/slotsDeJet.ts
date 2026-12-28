@@ -22,7 +22,6 @@ export type HostJet = NonNullable<CascadeStep['jet']>;
  */
 export const PENDING_BY_JET = {
   attaque: 'pendingAttack',
-  defense: 'pendingDefense',
   incantation: 'pendingCast',
 } as const satisfies Record<HostJet, PendingKey>;
 
@@ -91,7 +90,6 @@ export function sansCorps(s: Partial<Jeu>, step: CascadeStep | undefined): boole
   const present = (id: string | undefined): boolean => !!id && pool.some((c) => c.id === id);
   switch (step.jet) {
     case 'attaque': return !present(s.pendingAttack?.attackerId) || !present(s.pendingAttack?.targetId);
-    case 'defense': return !present(s.pendingDefense?.attackerId) || !present(s.pendingDefense?.defenderId);
     default: return false; // cast / disengage : leur corps ne tient qu'au slot
   }
 }

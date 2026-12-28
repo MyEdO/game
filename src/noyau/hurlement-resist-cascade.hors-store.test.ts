@@ -14,9 +14,12 @@ import { aiCreatureFreeAttacks } from './combat/vueIA';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 
-import { avanceJusquAuGenre, cascadeDeTest, draineCascade } from './cascade.testkit';
+import { avanceJusquAuGenre, draineCascade } from './cascade.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { MANQUE_DE_TEST } from '../engine/journal.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { defensePosee } from './defenseReactive.testkit';
+import { verdictFixe, drFixe } from '../engine/tests.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -81,41 +84,31 @@ describe('Hurlement fantomatique — Test de Résistance influençable (héros m
   });
 
   it('après l’ATTAQUE PRINCIPALE : le Hurlement gratuit APPEND ses Tests DERRIÈRE l’étape défense — le curseur AVANCE (anti soft-lock)', () => {
-    // Séquence PRODUCTION : attaque de mêlée (étape `jetDeDefense` résolue) → `jetValider('defense')` →
+    // Séquence PRODUCTION : attaque de mêlée (étape `jetDeDefense` résolue) → `jetValider('cascade')` →
     // `aiCreatureFreeAttacks` → Hurlement gratuit → son nœud `test` APPEND des `testDeclenche` DERRIÈRE
-    // la défense (via pushCombatStep, ≠ maybeOpenDefense qui REMPLACE). Sans avance du curseur, la fenêtre
-    // reste bloquée sur la défense résolue (pendingDefense null → `useDefenseJetProps` rend null = vide).
+    // la défense.
     const { E } = setup();
     const b = banc.getState().battle!;
     const H1 = b.combatants.find((c) => c.label === 'H1')!;
     E.pos = { x: 6, y: 5 }; // adjacent à H1 (attaque de mêlée)
-    // Défense de l'attaque principale DÉJÀ résolue (raté → pas de Critique/Maladresse à folder) : on la pose
-    // comme en jeu (calque store.test.ts) puis on valide → la reprise déclenche le Hurlement gratuit.
-    const result = {
-      hit: false, attackerRoll: 55, netSL: 0, critical: false, advantageTo: null, defenderDefeated: false,
-      attackerDetail: { label: 'CC', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: 55, success: false, sl: -1 },
-      defenderDetail: { label: 'Esquive', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: 30, success: true, sl: 1 },
-      issue: MANQUE_DE_TEST,
-    } as never;
+    // La défense de l'attaque principale est jetée et perdue, sans double : la créature garde ses Avantages. On la
+    // valide, et la reprise déclenche le Hurlement gratuit.
     banc.setState({
       battle: { ...b, acted: true },
-      pendingDefense: {
+      ...defensePosee({
         attackerId: E.id, defenderId: H1.id, weapon: E.weapons[0], location: null,
-        atk: { roll: 55, target: 40, success: false, sl: -1, isDouble: false },
-        mode: 'esquive', def: { roll: 30, target: 40, success: true, sl: 1, isDouble: false }, result,
-        suite: { mode: 'machine', coup: {} },
-      } as never,
-      pendingCascade: cascadeDeTest([{ id: 'defense-jet', kind: 'jetDeDefense', jet: 'defense', actorId: H1.id }], { title: 'Défense', purpose: 'combat' }),
+        atk: { roll: 35, target: 40, base: 40, success: verdictFixe(true), sl: drFixe(1), isDouble: false },
+        mode: 'esquive', suite: { mode: 'machine', coup: { passe: PASSE } },
+      }, { roll: 56, target: 40, success: verdictFixe(false), sl: drFixe(-1) }),
     });
-    banc.getState().jetValider('defense');
+    banc.getState().jetValider('cascade');
 
     avanceJusquAuGenre(banc.getState, 'testDeclenche');
     const p = banc.getState().pendingCascade;
     expect(p, 'le Hurlement gratuit doit ouvrir/étendre une cascade').toBeTruthy();
-    expect(banc.getState().pendingDefense, 'la défense principale est résolue').toBeNull();
+    expect(defenseEnCours(banc.getState()), 'la défense principale est résolue').toBeNull();
     // ANTI SOFT-LOCK : le curseur n'est PAS resté sur l'étape défense résolue.
     const cur = p!.participants[p!.cursor];
-    expect(cur?.jet, `le curseur ne doit pas rester sur la défense résolue (jet=${cur?.jet})`).not.toBe('defense');
     expect(cur?.kind, 'le curseur pointe une étape RÉSOLUBLE (Test de Résistance influençable)').toBe('testDeclenche');
     expect(cur?.result, 'Test de Résistance non encore lancé (influençable)').toBeFalsy();
     // La cascade porte bien le tag de reprise du tour de la créature.

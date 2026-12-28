@@ -36,6 +36,8 @@ import { chebyshev } from '../engine/grid';
 import { poserLElan } from '../engine/elan';
 import type { Combatant, ShipPoste, Weapon } from '../engine/types';
 import type { Jeu } from './etat';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { jouerLaDefense } from './defenseReactive.testkit';
 
 const REGLE = 'monture-non-dressee-fuit';
 const DRESSE = 'dresse-guerre-de-la-fixture-6793';
@@ -90,10 +92,9 @@ function ouvrirLaBataille(combatants: Combatant[], order: string[], cat: Catalog
 
 /** Les fenêtres ouvertes par le tour en cours se jouent (Défenses comprises), puis le combat avance jusqu'à `fin`. */
 function jouerJusquA(fin: (s: Jeu) => boolean): void {
-  for (let i = 0; i < 10 && (g().pendingDefense || g().pendingCascade); i++) {
-    if (g().pendingDefense) {
-      g().jetLancer('defense');
-      g().jetValider('defense');
+  for (let i = 0; i < 10 && (defenseEnCours(g()) || g().pendingCascade); i++) {
+    if (defenseEnCours(g())) {
+      jouerLaDefense(g);
     }
     draineCascade(g);
     banc.reprendreTout();

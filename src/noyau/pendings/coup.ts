@@ -214,8 +214,8 @@ export interface SuiteDeCoup {
 
 /**
  * CE QUI SUIT LA FERMETURE D'UNE FENÊTRE DE DÉFENSE (#1858) — union par SITE DE REPRISE, patron
- * `SuiteDeCoup`/#1508 : posée par celui qui OUVRE la fenêtre, dans le littéral même du pending, lue par
- * le SEUL `jetValider('defense')`. Deux reprises, donc deux variantes :
+ * `SuiteDeCoup`/#1508 : posée par celui qui OUVRE la fenêtre, dans le littéral même de la défense due, lue par
+ * le SEUL applier de son étape (`jetDeDefense`). Deux reprises, donc deux variantes :
  *  - `pilotee` : l'attaque FIGÉE d'un siège humain (MJ ou héros) est résolue avec le résultat OPPOSÉ par le
  *    chemin d'application de l'attaque (`combatSlice.resoudreLeCoup` : balayage, gratuites onHit, Maladresse, tir
  *    immobile…), qui reste UNIQUE ; le forçage de l'attaquant (LDB 17 l.68) voyage sur cette attaque ;

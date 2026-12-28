@@ -45,25 +45,25 @@ export function payeurHumain(s: Partie, porteurId: string | null | undefined): C
   return c && tenuParUnHumain(s, c.id) ? c : null;
 }
 
+/** Le porteur du jet figé qui fait face à l'étape `st`. LDB 48 l.197 */
+const adversaireFige = (st: CascadeStep | undefined): string | undefined => st?.meta?.opposed?.attackerId ?? st?.meta?.defense?.attackerId;
+
 /** Le payeur humain de l'étape `st` : celui qui a déjà payé, sinon celui du jet figé qui lui fait face, sinon celui de son acteur. */
 export function payeurDeLEtape(s: Partie, st: CascadeStep): string | null {
-  const hote = st.jet === 'defense' ? s.pendingDefense : null;
-  const enFace = st.jet === 'defense' ? s.pendingDefense?.attackerId : st.meta?.opposed?.attackerId;
-  return st.relanceImposee ?? hote?.relanceImposee ?? payeurHumain(s, enFace)?.id ?? payeurHumain(s, st.actorId)?.id ?? null;
+  return st.relanceImposee ?? payeurHumain(s, adversaireFige(st))?.id ?? payeurHumain(s, st.actorId)?.id ?? null;
 }
 
 /** Ceux dont un geste sur la rangée `pid` de `flux` peut faire relancer le jet, l'adversaire figé d'abord. */
 function porteursDuFlux(s: Partie, flux: FlowKey, pid: string | undefined): (string | undefined)[] {
   const w: FlowVerbs = FLOW_VERBS[flux];
-  if (flux === 'cascadeEnBande') return [s.pendingCascade?.participants[s.pendingCascade.cursor]?.meta?.opposed?.attackerId, pid];
+  if (flux === 'cascadeEnBande') return [adversaireFige(s.pendingCascade?.participants[s.pendingCascade.cursor]), pid];
   if (w.kind === 'multi' && w.pidIsActor) return [pid];
   if (w.kind === 'multi') {
     const st = s.pendingCascade?.participants.find((x) => x.id === pid);
-    return [st?.meta?.opposed?.attackerId, st?.actorId];
+    return [adversaireFige(st), st?.actorId];
   }
   const pending = (s as unknown as Record<string, Record<string, unknown> | null | undefined>)[w.jetOwner.pending];
-  const enFace = flux === 'defense' ? s.pendingDefense?.attackerId : undefined;
-  return [enFace, typeof pending?.[w.jetOwner.field] === 'string' ? (pending[w.jetOwner.field] as string) : undefined];
+  return [typeof pending?.[w.jetOwner.field] === 'string' ? (pending[w.jetOwner.field] as string) : undefined];
 }
 
 /** Celui qui paie la relance du jet de la rangée `pid` de `flux` ; `null` : personne. LDB 48 l.197 */

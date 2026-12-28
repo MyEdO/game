@@ -38,6 +38,7 @@ import { cibleImposee, refusDeCharge, refusDeCourse } from './refusDuTour';
 import { jetSurfaced } from './sieges';
 import { applySummon } from './summonFlow';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 const ops = (...o: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: o } }) as Flow;
 const sort = (id: string, rounds: number, ...o: GameOp[]): SpellData =>
@@ -108,7 +109,7 @@ describe('l’attaque imposée (`attaquer`)', () => {
     expect(cibleImposee(s(), () => voileDuLieu(s(), lu(e1)), lu(e1), CAT)?.id).toBe(e2);
     expect(chooseEnemyAction(buildAiInput(lu(e1), banc.getState))).toMatchObject({ kind: 'melee', targetId: e2 });
     maybeRunEnemyTurn(banc.getState, banc.setState);
-    banc.jusquA((x) => !!x.pendingAttack || !!x.pendingDefense || x.battle!.order[x.battle!.turn] !== e1 || x.battle!.acted, 60);
+    banc.jusquA((x) => !!x.pendingAttack || !!defenseEnCours(x) || x.battle!.order[x.battle!.turn] !== e1 || x.battle!.acted, 60);
     expect(s().refus).toBeNull();
     expect(lu(e1).engagedWith).toContain(e2);
   });

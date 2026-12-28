@@ -108,7 +108,9 @@ import {
   siegeBlastRadiusTiles,
 } from './combat/critique';
 import { openAttackCascade, fermerLEnchainement, ciblesDuBalayage, frapperDeLaSeconde, confierLaSuiteDeLEtape } from './combat/attaque';
-import { withArmedStance, coupEnCours, openSurfacedDefense } from './combat/defense';
+import { withArmedStance, coupEnCours, openSurfacedDefense, reglerLaDefense } from './combat/defense';
+import { coupSansOpposition, defenseDeLEtape, parryWeaponOf } from './combat/oppositionDuCoup';
+import type { DefenseDue } from './pendings/defense';
 import {
   startAuContact,
   resolveMovement,
@@ -558,9 +560,7 @@ import { checkPartyWiped } from './partyWipe';
 import {
   jetImmunise,
   type CloturesDuJet,
-  parryWeaponOf,
   rederiveAttack,
-  coupSansOpposition,
   perdreDesBlessuresContreDR,
 } from './rollFlowSpecs';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
@@ -1317,7 +1317,7 @@ export function dispatchCascadeDone(get: Get, set: Set, done: ReturnType<typeof 
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['victimeDuTir'] as const;
+export const GENRES_D_ETAPE = ['victimeDuTir', 'jetDeDefense'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -1330,6 +1330,23 @@ export const TABLES = {
       const suspendu = resoudreLeCoup(get, set, hasard.pa, hasard.parmi[step.de.result.total - 1]);
       return confierLaSuiteDeLEtape(set, step, suspendu);
     },
+    /** Le défenseur s'est opposé, ou a renoncé : le coup se résout avec son issue, celui d'une attaque pilotée par le jet qui
+     *  l'attend (`openSurfacedDefense`), sinon celui de la machine. Une étape close sans jet n'en porte aucun.
+     *  LDB 13 l.123 ; AA 13 l.84 ; CRB 021 l.592 */
+    jetDeDefense: (get, set, step) => {
+      const d = defenseDeLEtape(get(), step);
+      // Hors bataille, l'assaillant est celui de la série d'attaques subies (`porteurParId`). MDG 15 l.145
+      const attacker = porteurParId(get(), d.attackerId);
+      const defender = porteurParId(get(), d.cibleId ?? d.defenderId);
+      const lance = d.renonce && attacker && defender ? coupSansOpposition(get(), attacker, defender, d) : d.result;
+      if (!attacker || !defender || !lance) return {};
+      const { suite, weapon, withhold, defenseEnv: env, renonce, riposte, shieldReaction } = d;
+      const oppose = { result: lance, defended: renonce, defenseEnv: env, ...(shieldReaction && !renonce ? { reaction: shieldReaction } : {}), ...(riposte != null ? { riposte } : {}) };
+      const signal = resoudreLeCoup(get, set, suite.mode === 'pilotee'
+        ? { ...suite.pa, ...oppose, location: lance.location ?? suite.pa.location }
+        : { ...oppose, attackerId: attacker.id, targetId: defender.id, location: null, weapon, withhold, passe: suite.coup.passe, suite: suite.coup });
+      return confierLaSuiteDeLEtape(set, step, signal);
+    },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
     denouerLaSequence: (get, set, c) => dispatchCascadeDone(get, set, c.done),
@@ -1337,6 +1354,12 @@ export const TABLES = {
     reprendreLePilote: (get, set, c) => reprendreLePilote(get, set, c.sequence),
   },
 } satisfies FragmentDeTables;
+
+/** La défense due de l'étape courante `pid`, à régler ; `null` hors d'elle. */
+function defenseCourante({ pendingCascade: pc }: Pick<Jeu, 'pendingCascade'>, pid: string | undefined): DefenseDue | null {
+  const etape = pc?.participants[pc.cursor];
+  return (etape?.id === pid && etape?.meta?.defense) || null;
+}
 
 /** « Terminer » : ferme la cascade et enchaîne la suite (reprise de voyage…). Le joueur ne la joue qu'au bilan
  *  (`fenetreFermer('cascade')`, `MODAL_DEFS.cascade.sortieFermee`) ; l'abandon d'une manche à son ouverture la joue
@@ -1346,8 +1369,8 @@ function terminerLaCascade(get: Get, set: Set): void {
 }
 
 /** RÉSOUDRE LE COUP d'une attaque pilotée au jet FINAL (#5636) : interposition de la défense surfacée, Tir rapide,
- *  pilonnage ou coup normal. Suite de la sortie d'hôte (`sortirDeLHote`) des flux `attaque` et `defense` : ce qu'elle
- *  pousse suit immédiatement l'hôte, et elle n'avance aucun curseur. `victimeId` : celui que le dé d'un tir au hasard a
+ *  pilonnage ou coup normal. Suite de la sortie d'hôte (`sortirDeLHote`) du flux `attaque` et de l'étape de la défense : ce
+ *  qu'elle pousse les suit immédiatement, et elle n'avance aucun curseur. `victimeId` : celui que le dé d'un tir au hasard a
  *  désigné (`victimeDuTir`). Rend `MAIN_RENDUE` quand une fenêtre ou le coup tient la main. */
 function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee, victimeId?: string): SignalDeSuite {
   const { battle } = get();
@@ -1361,7 +1384,7 @@ function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee, victimeId?: string
   // verdicts d'interposition opposés pour le même `pa`.
   const portee = attacker && target ? attackWeaponOf(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, battle, attacker, target, pa, get().catalogue) : undefined;
   // Défense SURFACÉE du défenseur (#989) : le jet d'attaquant est FINAL (influence jouée) — SA fenêtre de
-  // défense s'interpose AVANT toute application : son étape est la suite immédiate de l'hôte. `jetValider('defense')`
+  // défense s'interpose AVANT toute application : son étape est la suite immédiate de l'hôte, et
   // rend la main ICI avec le résultat opposé → un seul chemin d'application, l'interruption Tir
   // rapide comprise (#997). Un tir dans le tas et le pilonnage de zone n'opposent personne
   // (LDB 14 l.106 ; AA 10 l.169) : gardes portées par `surfacedDefensePending`, prédicat PARTAGÉ avec l'affichage de la
@@ -3273,7 +3296,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
 }
 
 /** Les réglages des jets du combat (`CorpsDesReglages`) : `jetRegler` les joue, dans leur phase (`REGLAGES_DU_JET`). */
-export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'attaque' | 'defense' | 'incantation' | 'cascade' | 'manoeuvreDuNavire'> {
+export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'attaque' | 'incantation' | 'cascade' | 'manoeuvreDuNavire'> {
   /** Refait le soin de l'étape courante `pid`, ou dit le refus que `regler` rend ; `null` : rien ne change. */
   const reglerLeSoin = (pid: string | undefined, regler: (s: JeuDuNoyau, soin: SoinDeclare) => SoinPret | RaisonDuRefus | null): void => {
     const tenu = soinDeLEtape(get());
@@ -3376,35 +3399,6 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const arme = attackWeaponOf(objetDuNarratif(s.campaignNarratif, get().catalogue), s.scene, battle, attaquant, cible, pa, get().catalogue);
         const localisee = localiserLeCritique(s, pa, attaquant, cible, arme, loc);
         if (localisee) set({ pendingAttack: localisee });
-      },
-    },
-    defense: {
-      // Jugée par les options que la fenêtre offre.
-      reaction: (reaction) => {
-        const pd = get().pendingDefense;
-        const fenetre = fenetreDeDefense(get());
-        if (!pd || !fenetre?.reaction?.options.some((o) => o.valeur === reaction)) return;
-        if (reaction === 'renoncement') return set({ pendingDefense: { ...pd, renonce: true } });
-        const mode = reaction === 'parade' || reaction === 'esquive' ? reaction : 'substituee';
-        set({ pendingDefense: { ...pd, mode, competenceSubstituee: fenetre.substituees.find((o) => o.valeur === reaction)?.competence, renonce: undefined } });
-      },
-      // L'arme déclarée est une entrée des lignes de contexte de la Parade (`defenseEnv`) : elles se recalculent pour elle.
-      armeDeParade: (uid) => {
-        const s = get();
-        const pd = s.pendingDefense;
-        if (!pd) return;
-        const declaree = { ...pd, parryWeaponUid: uid ?? undefined };
-        const defenseur = s.battle && inBattleId(s.battle, pd.defenderId);
-        const attaquant = s.battle && inBattleId(s.battle, pd.attackerId);
-        set({ pendingDefense: defenseur ? { ...declaree, defenseEnv: defenseEnv(s, defenseur, attaquant ?? undefined, parryWeaponOf(defenseur, declaree, catalogueDu(s))) } : declaree });
-      },
-      porteBouclier: (kind) => {
-        const pd = get().pendingDefense;
-        if (pd && (!kind || reactionsDuBouclier(get().catalogue).includes(kind))) set({ pendingDefense: { ...pd, shieldReaction: kind ?? undefined } });
-      },
-      riposte: (riposte) => {
-        const pd = get().pendingDefense;
-        if (pd) set({ pendingDefense: { ...pd, riposte } });
       },
     },
     incantation: {
@@ -3537,6 +3531,33 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         if (etapeDeLaChanson(get())?.id === pid && chansonsDuChanteur(get()).includes(id)) poserLaChanson(get, set, id);
       },
       voie: (voie, pid) => poserLaVoie(get, set, voie, garanti(pid, 'cascade', 'étape du Test de groupe')),
+      // Jugée par les options que la fenêtre offre.
+      reaction: (reaction, pid) => {
+        const due = defenseCourante(get(), pid);
+        const fenetre = fenetreDeDefense(get());
+        if (!due || !fenetre?.reaction?.options.some((o) => o.valeur === reaction)) return;
+        if (reaction === 'renoncement') return reglerLaDefense(get, set, { ...due, renonce: true });
+        const mode = reaction === 'parade' || reaction === 'esquive' ? reaction : 'substituee';
+        reglerLaDefense(get, set, { ...due, mode, competenceSubstituee: fenetre.substituees.find((o) => o.valeur === reaction)?.competence, renonce: undefined });
+      },
+      // L'arme déclarée est une entrée des lignes de contexte de la Parade (`defenseEnv`) : elles se recalculent pour elle.
+      armeDeParade: (uid, pid) => {
+        const s = get();
+        const due = defenseCourante(s, pid);
+        if (!due) return;
+        const declaree = { ...due, parryWeaponUid: uid ?? undefined };
+        const defenseur = s.battle && inBattleId(s.battle, due.defenderId);
+        const attaquant = s.battle && inBattleId(s.battle, due.attackerId);
+        reglerLaDefense(get, set, defenseur ? { ...declaree, defenseEnv: defenseEnv(s, defenseur, attaquant ?? undefined, parryWeaponOf(defenseur, declaree, catalogueDu(s))) } : declaree);
+      },
+      porteBouclier: (kind, pid) => {
+        const due = defenseCourante(get(), pid);
+        if (due && (!kind || reactionsDuBouclier(get().catalogue).includes(kind))) reglerLaDefense(get, set, { ...due, shieldReaction: kind ?? undefined });
+      },
+      riposte: (riposte, pid) => {
+        const due = defenseCourante(get(), pid);
+        if (due) reglerLaDefense(get, set, { ...due, riposte });
+      },
       /** Jugé par `refusDuModeDuSoin` ; la Difficulté dépend de l'acte (`difficulteDuSoin`). */
       acte: (acte, pid) => reglerLeSoin(pid, (s, soin) => refusDuModeDuSoin(s, soin, acte) ?? soinSousLActe(s, soin, acte)),
       /** Jugé par `refusDuTestDuSoin` ; valeur, Difficulté et ligne re-dérivées du soigneur combattant (un PNJ soigneur ne
@@ -3655,36 +3676,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
       if (!pa) return;
       const lance = garanti(pa.result ? pa : null, pa.attackerId, 'jet de l’attaque');
       sortirDeLHote(get, set, { pendingAttack: null }, () => { return resoudreLeCoup(get, set, lance); });
-    },
-    // Sans `annuler`. LDB 13 l.123
-    defense: () => {
-      const pd = get().pendingDefense;
-      if (!pd) return;
-      // Hors bataille, l'assaillant est celui de la série d'attaques subies (`porteurParId`). MDG 15 l.145
-      const attacker = porteurParId(get(), pd.attackerId);
-      const defender = porteurParId(get(), pd.cibleId ?? pd.defenderId);
-      const lance = garanti(pd.renonce && attacker && defender ? coupSansOpposition(get(), attacker, defender, pd) : pd.result, pd.defenderId, 'issue de la défense');
-      // CE QUE CETTE FENÊTRE FERA APRÈS LE COUP (#1858) : la DÉCLARATION de celui qui l'a ouverte, lue
-      // ICI et nulle part ailleurs. Une sauvegarde « 1d10 ≥ Indice » (LDB 85 l.98) ou une Déviation
-      // ouverte par l'application l'emporte dans SA charge (#1508) : c'est la reprise qui la joue.
-      const suite = pd.suite;
-      // Réaction de Porte-Bouclier (AA 13 l.84 ; CRB 021 l.592) DÉCLARÉE à cette fenêtre : elle entre avec le
-      // coup, et son temps d'après-coup la joue APRÈS l'application.
-      const reaction = pd.renonce ? undefined : pd.shieldReaction;
-      const riposte = pd.riposte != null ? { riposte: pd.riposte } : {};
-      // L'hôte `defense` se clôt par la sortie d'hôte : le coup, issue opposée comprise, est sa suite. Défense
-      // SURFACÉE d'une attaque PILOTÉE (#989, `openSurfacedDefense`) : le chemin d'application UNIQUE de l'attaque
-      // (`resoudreLeCoup`) ; sinon le coup de la machine, que le dénouement de la séquence suit (reprise de l'IA).
-      sortirDeLHote(get, set, { pendingDefense: null }, () => {
-        if (!attacker || !defender) return undefined;
-        if (suite.mode === 'pilotee') {
-          return resoudreLeCoup(get, set, { ...suite.pa, result: lance, defended: pd.renonce, defenseEnv: pd.defenseEnv, location: lance.location ?? suite.pa.location, ...(reaction ? { reaction } : {}), ...riposte });
-        }
-        return resoudreLeCoup(get, set, {
-          attackerId: attacker.id, targetId: defender.id, location: null, weapon: pd.weapon, result: lance, defended: pd.renonce, withhold: pd.withhold, defenseEnv: pd.defenseEnv,
-          passe: suite.coup.passe, suite: suite.coup, ...(reaction ? { reaction } : {}), ...riposte,
-        });
-      });
     },
     incantation: () => {
       const { pendingCast: pc } = get();

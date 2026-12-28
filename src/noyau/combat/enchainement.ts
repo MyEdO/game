@@ -1623,7 +1623,7 @@ export function pilonner(get: Get, set: SetFn, passe: LaissezPasser, attacker: C
  * TOUTE reprise d'une fenêtre ouverte par un de ses temps (dé de casse d'arme, Maladresse du défenseur).
  * Les temps (`APRES_COUP`) se jouent dans l'ordre à partir de `q.depuis` ; un temps qui ouvre une fenêtre
  * lui confie la queue au temps SUIVANT (le curseur) et rend `true`. Le temps `suite` est le dernier : ce
- * qu'il ouvre (fenêtre de défense du maillon suivant) porte sa PROPRE reprise (`PendingDefense.suite`),
+ * qu'il ouvre (fenêtre de défense du maillon suivant) porte sa PROPRE reprise (`DefenseDue.suite`),
  * et sa suspension remonte de même.
  * Les combattants se lisent dans tout l'univers de jeu (`porteurParId`) : hors bataille (série d'attaques subies,
  * `serieSubie`), les Maladresses se jouent (LDB 14 l.13, l.19) et la réaction n'a pas lieu (#3892, P3).
@@ -2254,7 +2254,7 @@ function jouerLeTourbillon(get: Get, set: SetFn, passe: LaissezPasser, attacker:
 
 /** Poursuit la chaîne de balayage. Chaque enchaînement passe par la MÊME couture d'ouverture que l'attaque
  *  principale (`maybeOpenDefense`) : le maillon SUIVANT est la suite que le coup
- *  emporte, que la fenêtre du défenseur SURFACÉ s'interpose (`jetValider('defense')` la joue) ou non — la chaîne
+ *  emporte, que la fenêtre du défenseur SURFACÉ s'interpose (son étape la joue) ou non — la chaîne
  *  n'est jamais roulée en silence. La `restitution` du coup voyage dans chaque maillon. Rend `true` quand
  *  un maillon tient la main (fenêtre de défense, ou suspension de son propre coup). */
 function runCleaveChain(get: Get, set: SetFn, attacker: Combatant, chain: ChaineDeBalayage, restitution?: SuiteDeCoup['restitution']): boolean {

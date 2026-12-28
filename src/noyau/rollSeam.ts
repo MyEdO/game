@@ -439,7 +439,7 @@ export const surfaceDeLEtapeA = (get: Get<Jeu>, step: CascadeStep, porteurId: st
 
 /** Un siège humain peut-il faire relancer le jet de `step`, ou de sa rangée `porteurId`, ou l'a-t-il déjà payé ? */
 const relanceOfferte = (s: Jeu, step: CascadeStep, porteurId: string | undefined): boolean =>
-  (step.target != null || !!step.jet || !!step.participants) && (!!payeurHumain(s, porteurId) || !!payeurDeLEtape(s, step));
+  (step.target != null || !!step.jet || !!step.participants || !!step.meta?.defense) && (!!payeurHumain(s, porteurId) || !!payeurDeLEtape(s, step));
 
 /**
  * CONSTRUCTEUR de rangée surfacée ou TÉMOIN (#1262) — patron possédé par le socle (calque

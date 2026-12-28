@@ -31,6 +31,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { defensePosee } from './defenseReactive.testkit';
 
 const CATALOGUE = catalogueDeTest(livreDe(catalogueDuBanc()));
 const ENTREES: EntreesDeLaPartie = { graine: 7, catalogue: CATALOGUE, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
@@ -78,14 +79,6 @@ const FENETRES_A_JET: Partial<Record<ModalKey, Fixture>> = {
 /** Chaque étape-JET hôte de cascade (`HostJet`) et les flux que sa fenêtre héberge. Table TOTALE. */
 const ETAPES_HOTES: Record<HostJet, Fixture> = {
   attaque: { patch: { pendingCascade: cascade(etapeHote('attaque')), pendingAttack: ATTAQUE }, flux: ['attaque'], oppose: true },
-  defense: {
-    patch: {
-      pendingCascade: cascade(etapeHote('defense')),
-      pendingDefense: { attackerId: E.id, defenderId: H.id, weapon: E.weapons[0], location: null, defenseEnv: { parade: [], esquive: [] }, atk: tr(21, 45), mode: 'esquive', def: tr(60, 40), result: { ...COUP, attackerDetail: bd('Attaque', 21, 45) }, suite: { mode: 'pilotee', pa: { ...ATTAQUE, attackerId: E.id, targetId: H.id } } },
-    },
-    flux: ['defense'],
-    oppose: true,
-  },
   incantation: {
     patch: {
       pendingCascade: cascade(etapeHote('incantation')),
@@ -104,9 +97,14 @@ const esquiveOpposee = (aT: TestResult, result: CascadeRoll | null): CascadeStep
 
 const PART = { id: H.id, difficulty: 'intermediaire' as const, teste: { skill: { id: 'calme' } }, base: 40, target: 40, result: jet(25, 40) };
 
+const DEFENSE: Parameters<typeof defensePosee>[0] = {
+  attackerId: E.id, defenderId: H.id, weapon: E.weapons[0], location: null, atk: tr(21, 45), mode: 'esquive', suite: { mode: 'pilotee', pa: { ...ATTAQUE, attackerId: E.id, targetId: H.id } },
+};
+
 /** Les interactions de cascade qui lancent un dé, hors étape hôte. */
-const INTERACTIONS: Record<'jet' | 'jetOppose' | 'jetSubi' | 'batch' | 'batchOppose' | 'table' | 'de' | 'lot' | 'bilan', Fixture> = {
+const INTERACTIONS: Record<'defense' | 'jet' | 'jetOppose' | 'jetSubi' | 'batch' | 'batchOppose' | 'table' | 'de' | 'lot' | 'bilan', Fixture> = {
   lot: { patch: { pendingCascade: cascade({ id: 'lot', kind: 'lotDeDes', worldOwner: true, label: fixtureText('Étal'), lot: { lot: { cible: 'milieu' }, participants: [{ id: 'q', label: fixtureText('Quantité'), spec: { n: 1, sides: 6 }, value: 4, interactive: true, result: null }] } }) }, flux: ['lotDeDes'] },
+  defense: { patch: defensePosee(DEFENSE, jet(60, 40)), flux: ['cascade'], oppose: true },
   jet: { patch: { pendingCascade: cascade({ id: 'j', kind: 'testDeclenche', actorId: H.id, rollLabel: 'Résistance', difficulty: 'intermediaire', teste: RESISTANCE, target: 45, base: 45, result: jet(30, 45) }) }, flux: ['cascade'] },
   jetOppose: {
     patch: { pendingCascade: cascade({ id: 'j', kind: 'testDeclenche', actorId: H.id, rollLabel: 'Résistance', difficulty: 'intermediaire', teste: RESISTANCE, target: 45, base: 45, result: { ...jet(30, 45), success: verdictFixe(true) }, meta: { opposed: { aT: tr(40, 50), attackerId: E.id, attackerName: fixtureText(E.label) } } }) },
@@ -210,8 +208,8 @@ describe('jetsEnVue — la classe des fenêtres à jet', () => {
     expect(attaque.lignes[0].reference).toEqual(preAttaque.lignes[0].reference);
     expect(attaque.lignes[1].reference).toEqual({ genre: 'competence', id: 'esquive' });
 
-    const defense = { ...BASE, ...ETAPES_HOTES.defense.patch } as Jeu;
-    const preDefense = jetsEnVue({ ...defense, pendingDefense: { ...defense.pendingDefense!, def: null, result: null } })[0];
+    const defense = { ...BASE, ...INTERACTIONS.defense.patch } as Jeu;
+    const preDefense = jetsEnVue({ ...defense, ...defensePosee(DEFENSE) })[0];
     expect(preDefense.lignes.map((l) => l.reference)).toEqual(jetsEnVue(defense)[0].lignes.map((l) => l.reference));
     expect(preDefense.lignes[1].reference).toEqual({ genre: 'competence', id: 'esquive' });
   });

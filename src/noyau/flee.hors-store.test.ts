@@ -16,6 +16,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { etapeTenue, fuirSousLeCoup } from './rompreLeContact.testkit';
 import { startDisengage } from './rompreLeContact';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -229,9 +230,9 @@ describe('La Fuite, jouée par la cascade (LDB 15 l.63-68)', () => {
     voisin.engagedWith = [E.id];
     E.engagedWith = [fuyard.id, voisin.id];
     fuir(fuyard);
-    for (let i = 0; i < 10 && !banc.getState().pendingDefense; i++) draineCascade(banc.getState, 1);
-    expect(banc.getState().pendingDefense?.attackerId, 'le frappeur enchaîne').toBe(E.id);
-    expect(banc.getState().pendingDefense?.defenderId).toBe(voisin.id);
+    for (let i = 0; i < 10 && !defenseEnCours(banc.getState()); i++) draineCascade(banc.getState, 1);
+    expect(defenseEnCours(banc.getState())?.attackerId, 'le frappeur enchaîne').toBe(E.id);
+    expect(defenseEnCours(banc.getState())?.defenderId).toBe(voisin.id);
   });
 
   // LDB 63 l.30 ; LDB 15 l.68

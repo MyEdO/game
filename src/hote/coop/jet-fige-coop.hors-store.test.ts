@@ -39,6 +39,8 @@ import { MINUTES_PER_DAY } from '../../engine/clock';
 import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
 import { planEnMer } from '../../noyau/aubeDeVoyage.testkit';
 import { moralDeTest } from '../../engine/moralDeTest.testkit';
+import { defenseEnCours } from '../../noyau/combat/oppositionDuCoup';
+import { idDeLaDefense } from '../../noyau/defenseReactive.testkit';
 
 const sorcierDeTest = () => herosDeScenario(idsDeTest, 'sorcier');
 
@@ -81,7 +83,7 @@ const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number })
 
 /** Ce que la Défense montre de l'attaque figée : son verdict de révélation, et la ligne de l'attaquant. */
 function attaqueVue(s: Jeu): { revele: boolean; ligne: unknown } {
-  const pd = s.pendingDefense!;
+  const pd = defenseEnCours(s)!;
   return { revele: jetFigeRevele(s, JET_FIGE.defense(pd)), ligne: pd.result ? pd.result.attackerDetail : pd.atk };
 }
 
@@ -130,22 +132,22 @@ describe('Test opposé à jet figé en coop : masqué chez l’invité avant sa 
     banc.getState().jetLancer('attaque');
     const attaqueJouee = banc.getState().pendingAttack!.result!.attackerDetail!;
     banc.getState().jetValider('attaque');
-    const pd = banc.getState().pendingDefense;
+    const pd = defenseEnCours(banc.getState());
     expect(pd?.result, 'chemin : la Défense du héros de l’invité s’ouvre, sans réponse').toBeNull();
     const modsDR = enMer ? [expect.objectContaining({ label: 'Brouillard', dr: -2 })] : undefined;
     expect(attaqueJouee.modsDR).toEqual(modsDR);
     expect(attaqueVue(banc.getState()).revele, 'l’hôte a jeté l’attaque : il la voit').toBe(true);
     expect(attaqueVue(chezLInvite()).revele, 'l’invité n’a pas répondu : l’attaque lui est masquée').toBe(false);
     const jetDeLAttaque = { d100: attaqueJouee.roll, dr: attaqueJouee.sl, reussi: attaqueJouee.success };
-    expect(ligneEnVue(banc.getState(), 'defense', 'e'), 'jets en vue de l’hôte : l’attaque tombée')
+    expect(ligneEnVue(banc.getState(), 'cascade', 'e'), 'jets en vue de l’hôte : l’attaque tombée')
       .toMatchObject({ jet: jetDeLAttaque, ...(modsDR ? { modsDR } : {}) });
-    expect(ligneEnVue(chezLInvite(), 'defense', 'e'), 'jets en vue de l’invité : l’attaque à lancer, sans d100 ni DR ni verdict')
+    expect(ligneEnVue(chezLInvite(), 'cascade', 'e'), 'jets en vue de l’invité : l’attaque à lancer, sans d100 ni DR ni verdict')
       .toMatchObject({ genre: 'test', qui: 'e', etat: 'masque', cible: null, jet: null });
-    expect(jetsEnVue(chezLInvite()).find((v) => v.flux === 'defense')?.oppose, 'aucune gagnante ni DR net chez l’invité').toBeNull();
-    guest.sendIntent('jetLancer', ['defense']);
-    expect(banc.getState().pendingDefense?.result, 'la réponse de l’invité est posée chez l’hôte').toBeTruthy();
+    expect(jetsEnVue(chezLInvite()).find((v) => v.flux === 'cascade')?.oppose, 'aucune gagnante ni DR net chez l’invité').toBeNull();
+    guest.sendIntent('jetLancer', ['cascade', idDeLaDefense(banc.getState())]);
+    expect(defenseEnCours(banc.getState())?.result, 'la réponse de l’invité est posée chez l’hôte').toBeTruthy();
     expect(attaqueVue(chezLInvite())).toEqual({ ...attaqueVue(banc.getState()), revele: true });
-    expect(ligneEnVue(chezLInvite(), 'defense', 'e'), 'après la réponse : l’attaque tombée chez l’invité')
+    expect(ligneEnVue(chezLInvite(), 'cascade', 'e'), 'après la réponse : l’attaque tombée chez l’invité')
       .toMatchObject({ jet: jetDeLAttaque, ...(modsDR ? { modsDR } : {}) });
     expect(jetsEnVue(chezLInvite()), 'après la réponse : les mêmes jets en vue des deux côtés').toEqual(jetsEnVue(banc.getState()));
   });

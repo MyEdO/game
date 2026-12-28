@@ -70,7 +70,7 @@ const attackRoll = () => banc.getState().pendingAttack!.result!.attackerRoll;
 beforeEach(() => {
   resetDesFixes();
   banc.setState({
-    pendingAttack: null, pendingDefense: null, pendingCast: null, battle: null,
+    pendingAttack: null, pendingCast: null, battle: null,
     net: { mode: 'local', mySeat: 0, roomCode: null, seatNames: {}, presence: {}, ownership: {} } as never,
   });
 });

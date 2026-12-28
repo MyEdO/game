@@ -33,6 +33,8 @@ import { openBand, openSequence } from './rollSeam';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { PASSE } from './laissezPasser.testkit';
 import { idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { idDeLaDefense } from './defenseReactive.testkit';
 
 let banc: Banc;
 const s = () => banc.getState();
@@ -52,7 +54,7 @@ const enCombat = (chance = 2, ennemis = 1): void => {
   const { battle } = s();
   banc.setState({ battle: { ...battle!, order: battle!.order.map((id) => ids.get(id) ?? id), bandes: {} } } as never);
 };
-const defense = () => fermeturesDuFlux(s(), 'defense').imposerLaRelance;
+const defense = () => fermeturesDuFlux(s(), 'cascade', idDeLaDefense(s())).imposerLaRelance;
 const attaquer = (de: number): void => { des(de); doAttack(banc.getState, banc.setState, PASSE, lu('e1'), lu('h2')); };
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -61,14 +63,14 @@ describe('la relance imposée à une attaque figée', () => {
     enCombat();
     maudire('e1', 'h1');
     attaquer(5);
-    expect(s().pendingDefense!.atk.roll).toBe(5);
+    expect(defenseEnCours(s())!.atk.roll).toBe(5);
     expect(defense()).toBeNull();
     des(97, 3);
-    s().jetImposerLaRelance('defense');
-    expect([s().pendingDefense!.atk.roll, s().pendingDefense!.atk.success, lu('h1').fortune]).toEqual([97, false, 1]);
+    s().jetImposerLaRelance('cascade', idDeLaDefense(s()));
+    expect([defenseEnCours(s())!.atk.roll, defenseEnCours(s())!.atk.success, lu('h1').fortune]).toEqual([97, false, 1]);
     expect(defense()).toBe('dejaRelance');
-    s().jetImposerLaRelance('defense');
-    expect([s().pendingDefense!.atk.roll, lu('h1').fortune]).toEqual([97, 1]);
+    s().jetImposerLaRelance('cascade', idDeLaDefense(s()));
+    expect([defenseEnCours(s())!.atk.roll, lu('h1').fortune]).toEqual([97, 1]);
   });
 
   it('après la défense jetée, l’issue du coup se relit, le dé du défenseur gardé', () => {
@@ -76,12 +78,12 @@ describe('la relance imposée à une attaque figée', () => {
     maudire('e1', 'h1');
     attaquer(5);
     des(60);
-    s().jetLancer('defense');
-    const def = s().pendingDefense!.def!.roll;
-    expect(s().pendingDefense!.result!.hit).toBe(true);
+    s().jetLancer('cascade', idDeLaDefense(s()));
+    const def = defenseEnCours(s())!.def!.roll;
+    expect(defenseEnCours(s())!.result!.hit).toBe(true);
     des(97);
-    s().jetImposerLaRelance('defense');
-    expect([s().pendingDefense!.def!.roll, s().pendingDefense!.result!.hit, s().pendingDefense!.result!.attackerDetail!.roll]).toEqual([def, false, 97]);
+    s().jetImposerLaRelance('cascade', idDeLaDefense(s()));
+    expect([defenseEnCours(s())!.def!.roll, defenseEnCours(s())!.result!.hit, defenseEnCours(s())!.result!.attackerDetail!.roll]).toEqual([def, false, 97]);
   });
 
   it('réserve vide : fermée ; sans le Sort : non offerte', () => {
@@ -89,8 +91,8 @@ describe('la relance imposée à une attaque figée', () => {
     maudire('e1', 'h1');
     attaquer(5);
     expect(defense()).toBe('sansChance');
-    s().jetImposerLaRelance('defense');
-    expect(s().pendingDefense!.atk.roll).toBe(5);
+    s().jetImposerLaRelance('cascade', idDeLaDefense(s()));
+    expect(defenseEnCours(s())!.atk.roll).toBe(5);
     enCombat();
     attaquer(5);
     expect(defense()).toBe('nonOffert');
@@ -101,7 +103,7 @@ describe('la relance imposée à une attaque figée', () => {
     maudire('e1', 'h1');
     attaquer(5);
     des(97);
-    s().jetImposerLaRelance('defense');
+    s().jetImposerLaRelance('cascade', idDeLaDefense(s()));
     poserBattleRng(makeRNG(1));
     const cat = s().catalogue, lue = lireSave(exporterLaSauvegarde(snapshotSave(s(), '2026-12-25T00:00:00Z')), null, cat);
     if (typeof lue === 'string') throw new Error(lue);
@@ -114,7 +116,7 @@ describe('la relance imposée à une attaque figée', () => {
     maudire('e1', 'h1');
     attaquer(5);
     banc.setState({ net: { ...s().net, mode: 'hote', mySeat: 0, seatNames: { 0: 'a', 1: 'b' }, ownership: { h1: 1, h2: 0 } } } as never);
-    const sieges = (verbe: string) => [0, 1].map((x) => intentAllowedFor(s(), x, verbe as never, ['defense']));
+    const sieges = (verbe: string) => [0, 1].map((x) => intentAllowedFor(s(), x, verbe as never, ['cascade', idDeLaDefense(s())]));
     expect({ relance: sieges('jetImposerLaRelance'), lancer: sieges('jetLancer'), relancer: sieges('jetRelancer'), valider: sieges('jetValider'), fenetre: modalOwnerOf(s()) })
       .toEqual({ relance: [false, true], lancer: [true, false], relancer: [true, false], valider: [true, false], fenetre: '*' });
   });
@@ -208,14 +210,14 @@ describe('le Test adverse sans fenêtre', () => {
     des(5, 97);
     const avant = lu('h2').wounds.current;
     doAttack(banc.getState, banc.setState, PASSE, lu('e1'), lu('h2'));
-    expect(s().pendingDefense!.result!.hit).toBe(true);
+    expect(defenseEnCours(s())!.result!.hit).toBe(true);
     expect(lu('h2').wounds.current).toBe(avant);
     expect(modalOwnerOf(s())).toBe('h1');
     des(96);
-    s().jetImposerLaRelance('defense');
-    expect(s().pendingDefense!.result!.hit).toBe(false);
-    s().jetValider('defense');
-    expect([s().pendingDefense ?? null, lu('h2').wounds.current]).toEqual([null, avant]);
+    s().jetImposerLaRelance('cascade', idDeLaDefense(s()));
+    expect(defenseEnCours(s())!.result!.hit).toBe(false);
+    s().jetValider('cascade');
+    expect([defenseEnCours(s()) ?? null, lu('h2').wounds.current]).toEqual([null, avant]);
   });
 });
 
@@ -234,25 +236,25 @@ describe('les autres coups et l’opposition d’une bande', () => {
     doAttack(banc.getState, banc.setState, PASSE, lu('e1'), lu('h2'));
   };
   const cible = () => attaqueDuTir().target;
-  const attaqueDuTir = () => s().pendingDefense!.result!.attackerDetail!;
+  const attaqueDuTir = () => defenseEnCours(s())!.result!.attackerDetail!;
 
   it('un tir dévié se montre avant le dé de sa victime ; relancé, il manque, touche celle qu’il visait, ou dévie de nouveau', () => {
     tirer(1);
     const seuil = cible();
     const issue = (de: number) => {
       tirer(seuil + 5);
-      expect([s().pendingDefense!.defenderId, s().pendingDefense!.result!.hit], 'dévié').toEqual(['h2', false]);
+      expect([defenseEnCours(s())!.defenderId, defenseEnCours(s())!.result!.hit], 'dévié').toEqual(['h2', false]);
       des(de, SEUL_ENGAGE);
-      s().jetImposerLaRelance('defense');
-      const pd = s().pendingDefense!;
+      s().jetImposerLaRelance('cascade', idDeLaDefense(s()));
+      const pd = defenseEnCours(s())!;
       return [pd.defenderId, pd.result!.hit, lu('h1').fortune, defense()];
     };
     expect([issue(97), issue(2), issue(seuil + 6)]).toEqual([['h2', false, 1, 'dejaRelance'], ['h2', true, 1, 'dejaRelance'], ['h2', false, 1, 'dejaRelance']]);
     const avant = lu('e2').wounds.current;
     des(SEUL_ENGAGE);
-    s().jetValider('defense');
+    s().jetValider('cascade');
     draineCascade(banc.getState, 5);
-    expect(s().pendingDefense ?? null).toBeNull();
+    expect(defenseEnCours(s()) ?? null).toBeNull();
     expect(lu('e2').wounds.current).toBeLessThan(avant);
   });
 
@@ -287,13 +289,13 @@ describe('les autres coups et l’opposition d’une bande', () => {
     des(5, 97);
     const attaque = resolveAttack(banc.getState, lu('e1'), lu('h2'), lu('e1').weapons[0], jeterLeD100)!;
     applyAttackResult(banc.getState, banc.setState, lu('e1'), lu('h2'), attaque.weapon, attaque.res, { suite: { dualMain: { offWeaponUid: 'o', par: 'machine' } } } as never);
-    while (s().pendingCascade && !s().pendingDefense) avanceEtapeCascade(banc.getState);
-    const pd = s().pendingDefense!;
+    while (s().pendingCascade && !defenseEnCours(s())) avanceEtapeCascade(banc.getState);
+    const pd = defenseEnCours(s())!;
     expect(pd.suite).toMatchObject({ mode: 'machine', coup: { secondeFrappe: true } });
     expect(pd.atk.roll).toBe(reverseRoll(attaque.res.attackerRoll));
     des(98);
-    s().jetImposerLaRelance('defense');
-    expect([s().pendingDefense!.atk.roll, s().pendingDefense!.atk.success, lu('h1').fortune]).toEqual([98, false, 1]);
+    s().jetImposerLaRelance('cascade', idDeLaDefense(s()));
+    expect([defenseEnCours(s())!.atk.roll, defenseEnCours(s())!.atk.success, lu('h1').fortune]).toEqual([98, false, 1]);
   });
 });
 

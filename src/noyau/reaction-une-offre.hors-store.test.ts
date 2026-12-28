@@ -27,6 +27,7 @@ import { jetDe } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 type TraitDeTest = NonNullable<LivreDeTest['traits.json']>[number];
 type EffetDuTrait = NonNullable<TraitDeTest['effects']>[number];
@@ -102,8 +103,8 @@ describe('#3159 — une réaction n’est offerte qu’une fois par déclencheur
       expect(banc.getState().pendingCascade).toBeNull();
       expect(vif(H.id).freeAttacksThisRound).toBeUndefined();
     }
-    for (let i = 0; i < 6 && banc.enAttente() && !banc.getState().pendingDefense; i++) banc.reprendreLesEnAttente();
-    expect(banc.getState().pendingDefense?.attackerId).toBe(E.id);
+    for (let i = 0; i < 6 && banc.enAttente() && !defenseEnCours(banc.getState()); i++) banc.reprendreLesEnAttente();
+    expect(defenseEnCours(banc.getState())?.attackerId).toBe(E.id);
   });
 
   it('B : un héros en Auto-combat charge un porteur ENNEMI — UN Test d’Initiative, une riposte', () => {
@@ -170,7 +171,7 @@ describe('#3159 — une réaction n’est offerte qu’une fois par déclencheur
     let charge = false;
     const fin = banc.subscribe((st) => { if (st.battle?.combatants.find((c) => c.id === E.id)?.chargedThisTurn) charge = true; });
     runEnemyAI(banc.getState, banc.setState, E.id);
-    for (let i = 0; i < 2 && banc.enAttente() && !banc.getState().pendingCascade && !banc.getState().pendingDefense; i++) banc.reprendreLesEnAttente();
+    for (let i = 0; i < 2 && banc.enAttente() && !banc.getState().pendingCascade && !defenseEnCours(banc.getState()); i++) banc.reprendreLesEnAttente();
     fin();
     expect(distanceDeContact(banc.getState().scene, vif(E.id), vif(H.id), banc.getState().catalogue), 'au contact').toBeLessThanOrEqual(1);
     expect(charge).toBe(false);

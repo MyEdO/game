@@ -408,7 +408,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
     /** Flux SÉQUENTIEL : le refus du slot `pid` qui ne se joue pas maintenant, `null` s'il se joue. Un verbe refusé
      *  le dit (`refuserGeste`) et ne fait rien ; une lecture (`reverseAvailable`) n'en écrit rien. Absent : tout slot
      *  se joue. */
-    refusDuSlot?: (s: Jeu & Partial<CatalogueDeLaPartie>, pid: string) => RaisonDuRefus | null;
+    refusDuSlot?: (s: Jeu & Partial<CatalogueDeLaPartie>, pid: string, enFace?: boolean) => RaisonDuRefus | null;
     /** Le jet sans rangée de la fenêtre, quand il n'est pas celui de chaque rangée à lancer (`rangeesALancer`) : la
      *  séquence entière (« Tout résoudre », `cascade`). Absent : chaque rangée à lancer. */
     sansRangee?: (get: Get, set: Set) => void;
@@ -568,7 +568,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
    *  (`rejeterPourTous`). `null` : aucun. Absent : le flux n'en porte pas. LDB 48 l.197 */
   jetEnFace?: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, p: P, get: Get) => ({ porteur: string; fermeture: FermetureDuJet | null } & JetARejeter<P, Slot>) | null;
   /** Test OPPOSÉ : le slot PERD l'opposition, jet propre réussi compris (`RollInfluenceView.lost`, LDB 17 l.68). */
-  perdu?: (slot: Slot) => boolean;
+  perdu?: (slot: Slot, s: Jeu & Partial<CatalogueDeLaPartie>) => boolean;
   /** Les slots dont l'issue du Test (`jouerLIssueDuTest`) se joue ailleurs qu'à la clôture de la fenêtre : au corps de
    *  cette clôture, ou à une clôture passée. Absent : aucun. */
   issueDejaJouee?: (slot: Slot, p: P) => boolean;
@@ -878,7 +878,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     ...('target' in patch ? { ...sansCibleMesuree(slot), ...(slot.forcee ? { forcee: true } : {}) } : slot), ...patch,
     ...(opts?.rerolled ? { rerolled: true } : {}), ...(opts?.tenue ? { relanceTenue: true } : {}), ...(opts?.forced ? { forcee: true, fixed: false } : {}), ...(opts?.fixed ? { fixed: true } : {}),
   } as Slot);
-  const locate = (set: Set, get: Get, p: P, pid?: string): { slot: Slot; commit: Commit<Slot> } | null => {
+  const locate = (set: Set, get: Get, p: P, pid?: string, enFace?: boolean): { slot: Slot; commit: Commit<Slot> } | null => {
     if (!spec.multi) {
       const slot = p as unknown as Slot;
       return { slot, commit: (patch, opts) => {
@@ -891,7 +891,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       } };
     }
     const s = get();
-    const refus = pid != null ? spec.multi.refusDuSlot?.(s, pid) : null;
+    const refus = pid != null ? spec.multi.refusDuSlot?.(s, pid, enFace) : null;
     if (refus) {
       refuserGeste(get, set, refus);
       return null;
@@ -1093,7 +1093,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     if (passive(slot, s, get, p)) return 'rangeeTemoin';
     if (!actor) return 'sansActeur';
     if (!spec.rolled(slot, s) && echoueraDOffice(s, slot, actor, p)) return 'jetImpose';
-    return fermetureDeLaResilience(actorInfluenceView(actor, undefined, undefined, catalogueDu(s)), { rolled: spec.rolled(slot, s), failed: isFailed(slot, s), rerolled: slot.rerolled, lost: !!spec.perdu?.(slot) });
+    return fermetureDeLaResilience(actorInfluenceView(actor, undefined, undefined, catalogueDu(s)), { rolled: spec.rolled(slot, s), failed: isFailed(slot, s), rerolled: slot.rerolled, lost: !!spec.perdu?.(slot, s) });
   };
   /** Le slot est-il le jet d'un porteur qu'aucun siège humain ne tient, montré au lanceur du Sort qui peut le faire relancer ? Ses
    *  propres dépenses restent fermées. LDB 48 l.197 */
@@ -1157,7 +1157,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
   const jetARelancer = (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant | undefined, p: P): JetLuParLaRelance =>
 {
     const jet = jetDuDe(s, slot, actor, p);
-    return { teste: jet?.teste, psych: jet?.psych, domaine: jet?.domaine, relanceOfferte: jet?.relanceOfferte, ...voyageDuJet(s, actor?.id, jet), ...(spec.attaque ? { attaque: { manquee: !!spec.perdu?.(slot) } } : {}), relance: slot.rerolled };
+    return { teste: jet?.teste, psych: jet?.psych, domaine: jet?.domaine, relanceOfferte: jet?.relanceOfferte, ...voyageDuJet(s, actor?.id, jet), ...(spec.attaque ? { attaque: { manquee: !!spec.perdu?.(slot, s) } } : {}), relance: slot.rerolled };
   };
   /** La décision de `issue` offerte sur le slot, la première de ses sources qui soit ouverte, au DR qu'elle pose ; ou ce qui la
    *  ferme. Lue par le verbe et par `fermetures`. LDB 10 l.1016-1020 ; CRB 021 l.514 ; HEPG 17 l.21 */
@@ -1225,7 +1225,10 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const valider = spec.clotures?.valider === 'toujours' || jetPose(p, s) ? spec.cloture?.(p, s) ?? null : 'jetNonLance';
       const slot = fenetre ? slotDe(p, s) : slotLu(get, p, pid);
       const sansJet = fenetre || pid == null ? null : spec.multi?.fermetureSansJet?.(p, pid) ?? null;
-      if (!slot) return fenetre || sansJet ? { ...partout(sansJet ?? 'sansJet'), annuler: fermetureDeLAnnulation(s, p), valider } : partout('sansJet');
+      if (!slot) {
+        const tiers = sansJet && pid != null ? relanceDuTiers(s, get as Get, p, garanti(slotDe(p, s, pid) ?? undefined, pid, 'rangée sans jet')) : null;
+        return fenetre || sansJet ? { ...partout(sansJet ?? 'sansJet'), ...(tiers ? { imposerLaRelance: typeof tiers === 'string' ? tiers : null } : {}), annuler: fermetureDeLAnnulation(s, p), valider } : partout('sansJet');
+      }
       const actor = spec.actor(s, slot, p);
       const rolled = spec.rolled(slot, s);
       const faits: RollInfluenceView = { rolled, failed: isFailed(slot, s), rerolled: slot.rerolled, relanceTenue: slot.relanceTenue, forcee: slot.forcee };
@@ -1382,7 +1385,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     },
     imposerLaRelance(get, set, pid) {
       const p = pendingJouable(get()); const s = get(); if (!p) return;
-      const loc = locate(set, get, p, pid); if (!loc) return;
+      const loc = locate(set, get, p, pid, true); if (!loc) return;
       const tiers = spec.jetFige?.(p) ? 'jetFige' : relanceDuTiers(s, get, p, loc.slot);
       if (typeof tiers === 'string') { refuserGesteDuSiege(get, set, { motif: 'jetFerme', fermeture: tiers }); return; }
       if ('rejeterPourTous' in tiers.jet) {

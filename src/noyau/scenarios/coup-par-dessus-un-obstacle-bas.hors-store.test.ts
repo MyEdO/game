@@ -19,6 +19,7 @@ import { ligneDe } from '../../engine/modLine.testkit';
 import { montantDe, type Combatant, type LigneDeModificateur, type ModLine, type Weapon } from '../../engine/types';
 import { jeterLeD100 } from '../battleRng.testkit';
 import { PASSE } from '../laissezPasser.testkit';
+import { defenseEnCours } from '../combat/oppositionDuCoup';
 
 /**
  * #4105 lot 2 : le coup par-dessus un obstacle bas prend le couvert de l'arête qui abrite sa cible, celui du tir.
@@ -89,7 +90,7 @@ describe('#4105 lot 2 — un muret de l’enceinte', () => {
     poser(E, DEHORS);
     seedBattleRng(1);
     doAttack(banc.getState, banc.setState, PASSE, E, H);
-    expect(couvertDe(banc.getState().pendingDefense?.env)).toBe(-10);
+    expect(couvertDe(defenseEnCours(banc.getState())?.env)).toBe(-10);
   });
 
   it('la Charge du joueur par-dessus le muret porte la ligne, mesurée de sa case d’arrivée', () => {

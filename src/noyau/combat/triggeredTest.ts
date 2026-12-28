@@ -938,10 +938,10 @@ export function acheverLesEffetsSansEtat(get: Get, set: SetFn): void {
 
 /** Dit, à l'appel, si la main a été rendue depuis ce relevé : une étape qui attend, ou la fenêtre d'un coup, s'est ouverte. */
 function releverLaMain(get: Get): () => boolean {
-  const { pendingAttack: attaque, pendingDefense: defense } = get(), porteurs = comptePorteursDeSuite(get());
+  const { pendingAttack: attaque } = get(), porteurs = comptePorteursDeSuite(get());
   return () => {
     const s = get();
-    return comptePorteursDeSuite(s) > porteurs || (!!s.pendingAttack && s.pendingAttack !== attaque) || (!!s.pendingDefense && s.pendingDefense !== defense);
+    return comptePorteursDeSuite(s) > porteurs || (!!s.pendingAttack && s.pendingAttack !== attaque);
   };
 }
 

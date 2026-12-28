@@ -154,15 +154,10 @@ describe('possession réseau (netOwnership)', () => {
   });
 
   it('modale ouverte : seul son CONCERNÉ agit (défense du héros de l’invité)', () => {
-    // La défense est une étape `jet:'defense'` de la cascade `combat` (pendingDefense = porteur de
-    // données) ; l'owner de la modale `cascade` = l'actorId de l'étape (le défenseur h2).
-    const s = base({
-      pendingDefense: { attackerId: 'e1', defenderId: 'h2' } as Jeu['pendingDefense'],
-      pendingCascade: cascadeDeTest([{ id: 'd', jet: 'defense', kind: 'jetDeDefense', actorId: 'h2' }]),
-    });
+    const s = base({ pendingCascade: cascadeDeTest([{ id: 'd', kind: 'jetDeDefense', actorId: 'h2' }]) });
     expect(modalOwnerOf(s)).toBe('h2');
-    expect(intentAllowedFor(s, 1, 'jetLancer', ['defense'])).toBe(true);
-    expect(intentAllowedFor(s, 0, 'jetLancer', ['defense'])).toBe(false);
+    expect(intentAllowedFor(s, 1, 'jetLancer', ['cascade', 'd'])).toBe(true);
+    expect(intentAllowedFor(s, 0, 'jetLancer', ['cascade', 'd'])).toBe(false);
   });
 
   it("sort ENNEMI ('*') : tout le monde peut agir (Contre-sort multi)", () => {

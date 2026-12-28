@@ -211,11 +211,11 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
 - Bandeau « Défense » avant le dé du défenseur : le dé de l'Orc est tombé à droite (24 sous 35, DR +1) ; au centre la
   réaction en deux cartes à seuil (« Parade ≤ 41 », « Esquive ≤ 34 »), puis « Parer avec » et, selon l'arme qui pare,
   « Porte-bouclier (2 Av.) » (Aucun, Dégâts, Repousser) ou « Riposte » (Oui, Non).
-- Verbes : `jetRegler('defense', 'reaction' | 'armeDeParade' | 'porteBouclier' | 'riposte', valeur)`, puis
-  `jetLancer('defense')` ; « Résilience », `jetForcerLaReussite('defense')`. Pas d'« Annuler » : le flux n'en a pas.
+- Verbes : `jetRegler('cascade', 'reaction' | 'armeDeParade' | 'porteBouclier' | 'riposte', valeur, étape)`, puis
+  `jetLancer('cascade', étape)` ; « Résilience », `jetForcerLaReussite('cascade', étape)`. Pas d'« Annuler ».
 - Réfs : LDB 13 l.167 (réaction), LDB 13 l.123, AA 13 l.76-84 (Porte-bouclier : bouclier, 2 Avantages, une fois par
   Round), LDB 10 l.1028-1037 (Riposte : arme Rapide) ; ce que le noyau offre : `src/noyau/fenetreDeDefense.ts:118-140` ;
-  libellés `reglage.defense.*`, `defense.porteBouclier`, `defense.secondaire` (`src/i18n/messages/fr/`).
+  libellés `reglage.cascade.*`, `defense.porteBouclier`, `defense.secondaire` (`src/i18n/messages/fr/`).
 - À valider : deux images parce que le noyau n'offre jamais Porte-bouclier et Riposte ensemble (l'un veut un bouclier
   qui pare, l'autre une arme Rapide) ; la Rapière de `defense-riposte` est un exemple hors de la fiche de Berta ;
   colonnes inégales (330, centre, 384) pour loger le dé tombé de l'attaquant ; un réglage que le jet n'offre pas est
@@ -318,7 +318,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   porte la Compétence et son seuil. Pas de « Parer avec » ni de Porte-bouclier : ils ne s'offrent qu'à la Parade.
   Sous les cartes, « À la place de Corps à corps » (mots du livre) et ce qui ouvre la substitution : « Orc a peur de
   Berta ».
-- Verbes : `jetRegler('defense', 'reaction', 'substituee:intimidation')`, `jetLancer('defense')`, `jetForcerLaReussite('defense')`.
+- Verbes : `jetRegler('cascade', 'reaction', 'substituee:intimidation', étape)`, `jetLancer('cascade', étape)`, `jetForcerLaReussite('cascade', étape)`.
 - Réfs : LDB 09 l.287 (Intimidation), LDB 09 l.207 (Dressage) ; offerte en mêlée à qui possède la Compétence, face à
   qui a peur de lui (`combatSubstitute`, `src/engine/skillCombatApps.ts` ; `src/noyau/fenetreDeDefense.ts`).
 - À valider : trois cartes serrées à la mesure de leur nom ; la raison de l'offre en étiquette ; seuil 38 d'exemple

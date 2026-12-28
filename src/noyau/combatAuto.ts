@@ -93,7 +93,6 @@ const VERBES_DE_L_OFFRE_DE_SOIN = ['ouvrirLeMedecin'] as const satisfies VerbesD
  *  Record total : un `jet` neuf nomme son flux. */
 export const FENETRE_DU_JET: Record<NonNullable<CascadeStep['jet']>, { flux: FlowKey; rangees?: (s: Jeu) => readonly RangeeDeFenetre[] | undefined; reactives?: readonly FenetreReactive[]; verbes?: VerbesDeFenetre }> = {
   attaque: { flux: 'attaque' },
-  defense: { flux: 'defense' },
   incantation: {
     flux: 'incantation',
     reactives: [
@@ -146,7 +145,6 @@ export function jouerLaPaireDuJet(get: Get, jet: HostJet): void {
  */
 export const JET_AUTO: Record<NonNullable<CascadeStep['jet']>, AutoPolicy> = {
   attaque: { mode: 'self', drive: paireDuJet('attaque') },
-  defense: { mode: 'self', drive: paireDuJet('defense') },
   incantation: { mode: 'choice', autoDrive: paireDuJet('incantation') }, // Rapide : le joueur décide (surincantation) ; Auto-combat : l'IA incante et surincante (`aiOvercastPlan`)
 };
 
@@ -517,13 +515,14 @@ function autoResolveCascade(get: Get, set: Set, siege: number): void {
       if (choix == null) return; // pas de défaut → décision au joueur (la modale reste visible)
       jouerPourLeSiege(get(), siege, () => get().jetRegler('cascade', 'choix', choix, cur.id));
     }
-    // Combat : avancer d'UNE étape (comme le joueur) → les étapes-jet en aval (Maladresse…) gardent leur
-    // driver bespoke au tick suivant, au lieu d'être écrasées par un « tout résoudre » global.
-    if (pc.purpose === 'combat') {
-      jouerPourLeSiege(get(), siege, () => get().jetValider('cascade'));
-      programmer(() => tickCombatAuto(get, set), beatHold(get, 'autoResolve'));
-      return;
-    }
+  }
+  // Combat : avancer d'UNE étape (comme le joueur) → les étapes-jet en aval (Maladresse…) gardent leur
+  // driver bespoke au tick suivant, au lieu d'être écrasées par un « tout résoudre » global.
+  if (pc.purpose === 'combat' && (stepInteraction(cur) === 'choix' || cur.meta?.defense)) {
+    if (stepInteraction(cur) === 'jet' && !cur.result) jouerPourLeSiege(get(), siege, () => get().jetLancer('cascade', cur.id));
+    jouerPourLeSiege(get(), siege, () => get().jetValider('cascade'));
+    programmer(() => tickCombatAuto(get, set), beatHold(get, 'autoResolve'));
+    return;
   }
   jouerPourLeSiege(get(), siege, () => get().jetLancer('cascade'));
   programmer(() => tickCombatAuto(get, set), beatHold(get, 'autoResolve')); // gérer le bilan / l'étape suivante

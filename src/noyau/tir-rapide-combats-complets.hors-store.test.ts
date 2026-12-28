@@ -12,6 +12,8 @@ import { pickActiveModalKey } from './modalArbiter';
 import { avanceEtapeCascade } from './cascade.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
+import { lancerLaDefense, validerLaDefense } from './defenseReactive.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -54,18 +56,18 @@ function deroule(main: boolean, pilote = main): Issue {
   for (let i = 0; i < 4000; i++) {
     const s = g();
     if (!s.battle || s.battle.over) return { issue: 'fin', fenetresTirRapide };
-    const pd = s.pendingDefense;
-    if (pd && !pd.result && pd.suite.mode === 'machine' && pd.suite.coup.enchainement?.mode === 'tirRapide') fenetresTirRapide++;
+    const pd = defenseEnCours(s);
+    if (pd && pd.suite.mode === 'machine' && pd.suite.coup.enchainement?.mode === 'tirRapide') fenetresTirRapide++;
     if (s.pendingRoundStart) { g().fenetreValider('debutDuRound'); continue; }
     if (main) {
-      const surDef = !s.pendingCascade || s.pendingCascade.participants[s.pendingCascade.cursor]?.jet === 'defense';
-      if (surDef && pd && !pd.result) { g().jetLancer('defense'); continue; }
-      if (surDef && pd?.result) { g().jetValider('defense'); continue; }
+      const surDef = !s.pendingCascade || s.pendingCascade.participants[s.pendingCascade.cursor]?.kind === 'jetDeDefense';
+      if (surDef && pd && !pd.result) { lancerLaDefense(g); continue; }
+      if (surDef && pd?.result) { validerLaDefense(g); continue; }
       if (s.pendingFateSave) { g().fenetreChoisir('destin', 'issue', 'eviter'); if (g().pendingFateSave) g().fenetreChoisir('destin', 'issue', 'survivre'); continue; }
       const c = s.battle.combatants.find((x) => x.id === s.battle!.order[s.battle!.turn]);
       if (c?.kind === 'heros' && !ouverts().length && s.battle.turn >= 0) { advanceTurn(banc.getState, banc.setState); banc.avancer(100); continue; }
     }
-    if (pilote && s.pendingCascade && s.pendingCascade.participants[s.pendingCascade.cursor]?.jet !== 'defense') {
+    if (pilote && s.pendingCascade && s.pendingCascade.participants[s.pendingCascade.cursor]?.kind !== 'jetDeDefense') {
       const c = s.pendingCascade; const cur = c.participants[c.cursor];
       if (cur?.jet !== 'attaque') avanceEtapeCascade(g);
       banc.avancer(50);

@@ -21,6 +21,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { gardesDesCommandements } from '../engine/magic';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 const CAT = catalogueDuBanc();
 const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 40 };
@@ -74,7 +75,7 @@ describe('l’ennemi béni que conduit l’IA', () => {
     bataille(brigand(), heros(), 'shallya');
     deDeCombat(de);
     runEnemyAI(banc.getState, banc.setState, 'e');
-    banc.jusquA((s) => !!s.pendingDefense || !s.battle || s.battle.turn !== 0);
+    banc.jusquA((s) => !!defenseEnCours(s) || !s.battle || s.battle.turn !== 0);
   }
 
   it('raté : son Action est perdue, son tour s’achève après un seul Test', () => {
@@ -85,7 +86,7 @@ describe('l’ennemi béni que conduit l’IA', () => {
 
   it('réussi : il frappe, et n’encourt aucun Péché', () => {
     tourDuBrigand(5);
-    expect([g().pendingDefense?.attackerId, jetsDe('e'), vif('e').sinPoints ?? 0]).toEqual(['e', 1, 0]);
+    expect([defenseEnCours(g())?.attackerId, jetsDe('e'), vif('e').sinPoints ?? 0]).toEqual(['e', 1, 0]);
   });
 
   it.each([['raté : son bombardement n’a pas lieu', 95, false], ['réussi : il part', 5, true]])('dont l’Explosion prendrait un passant nain, il passe le Test pour lui ; %s (LDB 62 l.254)', (_nom, de, part) => {
@@ -96,8 +97,8 @@ describe('l’ennemi béni que conduit l’IA', () => {
     banc.setState((s) => ({ battle: { ...s.battle!, combatants: [...s.battle!.combatants, passant], order: [...s.battle!.order, 'n'] } }));
     deDeCombat(de);
     runEnemyAI(banc.getState, banc.setState, 'e');
-    banc.jusquA((s) => !!s.pendingDefense || !s.battle || s.battle.turn !== 0);
-    const tirs = g().battle!.log.filter((l) => l.kind === 'tir').length + (g().pendingDefense ? 1 : 0);
+    banc.jusquA((s) => !!defenseEnCours(s) || !s.battle || s.battle.turn !== 0);
+    const tirs = g().battle!.log.filter((l) => l.kind === 'tir').length + (defenseEnCours(g()) ? 1 : 0);
     banc.abandonner();
     expect([jetsDe('e'), tirs > 0]).toEqual([1, part]);
   });

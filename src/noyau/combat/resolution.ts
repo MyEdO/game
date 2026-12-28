@@ -5,7 +5,7 @@ import type { Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { AttaqueJetee, PendingAttack } from '../pendings/attaque';
 import type { SuiteDeCoup } from '../pendings/coup';
-import { defenseSubOf, parryWeaponOf } from '../rollFlowSpecs';
+import { defenseSubOf, parryWeaponOf } from './oppositionDuCoup';
 import type { Combatant, HitLocation, Weapon } from '../../engine/types';
 import { t as tr } from '../../i18n';
 import { deDuJeteur } from '../testSansFenetre';

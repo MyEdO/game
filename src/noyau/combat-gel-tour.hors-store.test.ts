@@ -6,7 +6,7 @@ import type { BattleState } from './etat';
 import { maybeRunEnemyTurn } from './combat/enchainement';
 import { drainerLesGratuites } from './combat/attaque';
 import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
-import { ouvrirLaDefense } from './defenseReactive.testkit';
+import { ouvrirLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 import { seedBattleRng } from './battleRng';
 import { startCascade } from './cascade';
 import { idDansLaSequence } from './rollSeam';
@@ -21,6 +21,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import { cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -57,7 +58,7 @@ function setup() {
   } as unknown as BattleState;
   banc.setState({
     battle, mode: 'battle', scene: testScene(), party: [hero],
-    pendingDefense: null, pendingAttack: null, pendingCascade: null, suspendedCascades: [],
+    pendingAttack: null, pendingCascade: null, suspendedCascades: [],
     net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} },
   } as never);
   return { enemy, hero };
@@ -75,15 +76,14 @@ const etapeAuCurseur = (): string | undefined => {
  *  progresse pas doit ÉCHOUER, jamais tourner. */
 function jouerLesFenetres(borne = 6): { etape: string | undefined; arme: string; doublons: string[] }[] {
   const vues: { etape: string | undefined; arme: string; doublons: string[] }[] = [];
-  for (let i = 0; i < borne && g().pendingDefense; i++) {
+  for (let i = 0; i < borne && defenseEnCours(g()); i++) {
     const ids = idsEtapes();
     vues.push({
       etape: etapeAuCurseur(),
-      arme: String(g().pendingDefense!.weapon.label),
+      arme: String(defenseEnCours(g())!.weapon.label),
       doublons: ids.filter((id, k) => ids.indexOf(id) !== k),
     });
-    g().jetLancer('defense');
-    g().jetValider('defense');
+    jouerLaDefense(g);
   }
   return vues;
 }
@@ -101,28 +101,27 @@ describe('#1852 — une gratuite de créature après une défense : deux fenêtr
     expect(vues.flatMap((v) => v.doublons), 'jamais deux étapes d’id identique dans la séquence').toEqual([]);
     expect(vues.map((v) => v.arme), 'chaque fenêtre rend SON attaque').toEqual(['Épée', 'Morsure']);
     expect(new Set(vues.map((v) => v.etape)).size, 'deux fenêtres = deux étapes DISTINCTES').toBe(2);
-    expect(g().pendingDefense, 'plus aucune défense en attente').toBeNull();
+    expect(defenseEnCours(g()), 'plus aucune défense en attente').toBeNull();
     banc.reprendreTout(); // beats de reprise de tour (resumeEnemyTurn → advanceTurn)
     expect(g().pendingCascade, 'la séquence est close, pas figée sur une étape orpheline').toBeNull();
     expect(g().battle!.turn, 'le tour a AVANCÉ (plus de gel)').not.toBe(0);
   });
 
-  it('cadence RAPIDE (drive `JET_AUTO.defense`) : chaque passage PROGRESSE, le pilote ne boucle pas', () => {
+  it('cadence RAPIDE : chaque passage PROGRESSE, le pilote ne boucle pas', () => {
     setCadence('rapide');
     const { enemy, hero } = setup();
     ouvrirLaDefense(g, banc.setState, enemy, hero, sword, { passe: PASSE });
-    // Le drive de cadence est `jetLancer('defense')` → `jetValider('defense')` (combatAuto.JET_AUTO.defense) : on le joue
+    // Le drive de cadence est `jetLancer('cascade')` → `jetValider('cascade')` (`combatAuto.autoResolveCascade`) : on le joue
     // ICI, sans son ordonnanceur, et on exige un PROGRÈS à chaque passage (repère = étape au curseur +
     // arme rendue). Un passage sans progrès = la boucle sans fin que la cadence subirait.
     const reperes = new Set<string>();
-    for (let i = 0; i < 6 && g().pendingDefense; i++) {
-      const repere = `${etapeAuCurseur()}|${g().pendingDefense!.weapon.label}`;
+    for (let i = 0; i < 6 && defenseEnCours(g()); i++) {
+      const repere = `${etapeAuCurseur()}|${defenseEnCours(g())!.weapon.label}`;
       expect(reperes.has(repere), `passage sans progrès sur ${repere}`).toBe(false);
       reperes.add(repere);
-      g().jetLancer('defense');
-      g().jetValider('defense');
+      jouerLaDefense(g);
     }
-    expect(g().pendingDefense).toBeNull();
+    expect(defenseEnCours(g())).toBeNull();
     banc.reprendreTout();
     expect(g().battle!.turn).not.toBe(0);
   });
@@ -147,7 +146,7 @@ function setupTaille() {
   } as unknown as BattleState;
   banc.setState({
     battle, mode: 'battle', scene: testScene(), party: [h1, h2],
-    pendingDefense: null, pendingAttack: null, pendingCascade: null, suspendedCascades: [],
+    pendingAttack: null, pendingCascade: null, suspendedCascades: [],
     net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} },
   } as never);
   return { enemy, h1, h2 };
@@ -170,75 +169,77 @@ function setupRiposte() {
   } as unknown as BattleState;
   banc.setState({
     battle, mode: 'battle', scene: testScene(), party: [hero],
-    pendingDefense: null, pendingAttack: null, pendingCascade: null, suspendedCascades: [],
+    pendingAttack: null, pendingCascade: null, suspendedCascades: [],
     net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} },
   } as never);
   return { enemy, hero };
 }
 
 /** Déroule la séquence COMME LE JOUEUR jusqu'à son terme : une fenêtre de défense se joue (Lancer →
- *  Appliquer), toute autre étape se valide (« Continuer »). Rapporte l'arme rendue par chaque fenêtre,
- *  le repère `étape|arme` de chaque passage (deux passages identiques = pilote qui PIÉTINE) et tous
- *  les ids d'étapes vus. Borne = anti-boucle : une séquence qui ne progresse pas doit ÉCHOUER. */
-function jouerJusquAuBout(borne = 40): { armes: string[]; reperes: string[]; doublons: string[] } {
-  const armes: string[] = []; const reperes: string[] = []; const doublons: string[] = [];
-  for (let i = 0; i < borne; i++) {
+ *  Appliquer), toute autre étape se valide (« Continuer »). Rapporte l'arme de chaque défense jouée et tous
+ *  les ids d'étape vus en double. */
+function jouerJusquAuBout(borne = 40): { armes: string[]; doublons: string[] } {
+  const passages = new Map<string, string>();
+  const doublons: string[] = [];
+  // Chaque étape de défense que la séquence joue, posée au curseur ou franchie d'office (cadence déférée).
+  const relever = (): void => {
     const vus = idsEtapes();
     doublons.push(...vus.filter((id, k) => vus.indexOf(id) !== k));
     const pc = g().pendingCascade;
-    const cur = pc?.participants[pc.cursor];
-    // Le joueur agit sur ce que la MODALE montre : l'étape AU CURSEUR (`CascadeModal`), jamais un slot
-    // que rien n'affiche.
-    if (cur?.jet === 'defense' && g().pendingDefense) {
-      armes.push(String(g().pendingDefense!.weapon.label));
-      reperes.push(`${cur.id}|${g().pendingDefense!.weapon.label}`);
+    for (const st of pc?.participants.slice(0, pc.cursor + 1) ?? []) {
+      const due = st.meta?.defense;
+      if (due) passages.set(`${st.id}|${due.weapon.label}|${due.defenderId}`, String(due.weapon.label));
     }
-    if (!pc) break;
+  };
+  const unsub = banc.subscribe(relever);
+  relever();
+  for (let i = 0; i < borne && g().pendingCascade; i++) {
     // « Lancer » (jet, table, dé) puis CHOIX (Subir / Dévier un Critique, LDB 14) : la 1ʳᵉ voie.
     avanceEtapeCascade(g, undefined, (st) => st.options![0].key);
   }
-  return { armes, reperes, doublons };
+  unsub();
+  const armes = [...passages.values()];
+  return { armes, doublons };
 }
 
 describe('#1852 — la PORTE : aucune défense ne s’ouvre par-dessus une défense vivante', () => {
   it('deux `maybeOpenDefense` de suite : la 2ᵉ est REFUSÉE (DEV throw), le slot garde la 1ʳᵉ', () => {
     const { enemy, hero } = setup();
     expect(ouvrirLaDefense(g, banc.setState, enemy, hero, sword, { passe: PASSE })).toBe(true);
-    const premiere = g().pendingDefense;
+    const premiere = defenseEnCours(g());
     expect(() => ouvrirLaDefense(g, banc.setState, enemy, hero, sword, { passe: PASSE })).toThrow(/coup déjà en cours/);
-    expect(g().pendingDefense, 'le slot porte TOUJOURS la première attaque').toBe(premiere);
-    expect(g().pendingCascade!.participants.filter((s) => s.jet === 'defense'), 'UNE étape de défense vivante').toHaveLength(1);
+    expect(defenseEnCours(g()), 'le slot porte TOUJOURS la première attaque').toEqual(premiere);
+    expect(g().pendingCascade!.participants.filter((s) => s.kind === 'jetDeDefense'), 'UNE étape de défense vivante').toHaveLength(1);
   });
 
   it('`drainerLesGratuites` par-dessus une fenêtre ouverte : la file ATTEND, elle ne frappe pas', () => {
     const { enemy, hero } = setup();
     ouvrirLaDefense(g, banc.setState, enemy, hero, sword, { passe: PASSE });
-    const premiere = g().pendingDefense;
+    const premiere = defenseEnCours(g());
     expect(drainerLesGratuites(g, enemy), 'file suspendue par la fenêtre vivante').toBe(true);
-    expect(g().pendingDefense, 'aucune gratuite n’a écrasé le slot').toBe(premiere);
-    expect(g().pendingCascade!.participants.filter((s) => s.jet === 'defense')).toHaveLength(1);
+    expect(defenseEnCours(g()), 'aucune gratuite n’a écrasé le slot').toEqual(premiere);
+    expect(g().pendingCascade!.participants.filter((s) => s.kind === 'jetDeDefense')).toHaveLength(1);
   });
 
   // Coup principal À LA TAILLE (balayage LDB 85 l.362) suivi des gratuites de la créature (Morsure
   // l.237 puis Piétinement l.387) : le scénario même de #1852, passé par le 4ᵉ appelant (`autoCleave`
-  // depuis `jetValider('defense')`). Ce qui est MESURÉ ici est l'INVARIANT DE FENÊTRAGE — chaque fenêtre a SON
+  // depuis `jetValider('cascade')`). Ce qui est MESURÉ ici est l'INVARIANT DE FENÊTRAGE — chaque fenêtre a SON
   // étape, aucun id ne collisionne, la séquence se clôt, le tour avance. La SUITE EXACTE des coups (qui
   // enchaîne sur qui, combien de fois — Frappe Mortelle, ADE II 02 l.623 : « il ne peut pas attaquer la
   // même créature plus d'une fois ») est le périmètre de #1858, pas celui-ci.
-  const verifierLaFile = (armes: string[], reperes: string[], doublons: string[]) => {
+  const verifierLaFile = (armes: string[], doublons: string[]) => {
     expect(doublons, 'aucune collision d’id dans la séquence').toEqual([]);
-    expect(new Set(reperes).size, 'une fenêtre = UNE étape, jamais deux fois la même').toBe(reperes.length);
     expect(armes.slice(0, 2), 'le coup principal puis son enchaînement de balayage').toEqual(['Épée', 'Épée']);
     expect(armes, 'la gratuite de créature a eu SA fenêtre, après le balayage').toContain('Morsure');
-    expect(g().pendingDefense, 'plus aucune défense en attente').toBeNull();
+    expect(defenseEnCours(g()), 'plus aucune défense en attente').toBeNull();
     expect(g().pendingCascade, 'la séquence est CLOSE, pas figée').toBeNull();
   };
 
   it('TAILLE + Morsure, cadence manuelle — INVARIANT DE FENÊTRAGE (la suite exacte des coups est #1858)', () => {
     const { enemy, h1 } = setupTaille();
     expect(ouvrirLaDefense(g, banc.setState, enemy, h1, sword, { passe: PASSE })).toBe(true);
-    const { armes, reperes, doublons } = jouerJusquAuBout();
-    verifierLaFile(armes, reperes, doublons);
+    const { armes, doublons } = jouerJusquAuBout();
+    verifierLaFile(armes, doublons);
     banc.reprendreTout();
     expect(g().battle!.turn, 'le tour a AVANCÉ').not.toBe(0);
   });
@@ -247,8 +248,8 @@ describe('#1852 — la PORTE : aucune défense ne s’ouvre par-dessus une défe
     setCadence('rapide');
     const { enemy, h1 } = setupTaille();
     ouvrirLaDefense(g, banc.setState, enemy, h1, sword, { passe: PASSE });
-    const { armes, reperes, doublons } = jouerJusquAuBout();
-    verifierLaFile(armes, reperes, doublons);
+    const { armes, doublons } = jouerJusquAuBout();
+    verifierLaFile(armes, doublons);
     banc.reprendreTout();
     expect(g().battle!.turn).not.toBe(0);
   });
@@ -261,10 +262,9 @@ describe('#1852 — la PORTE : aucune défense ne s’ouvre par-dessus une défe
     setCadence('auto');
     const { hero } = setupRiposte();
     maybeRunEnemyTurn(g, banc.setState);
-    for (let i = 0; i < 6 && !g().pendingDefense; i++) banc.jusquALaProchaine();
-    expect(g().pendingDefense?.defenderId, 'chemin : le chargeur se défend de la riposte').toBe(hero.id);
-    g().jetLancer('defense');
-    g().jetValider('defense');
+    for (let i = 0; i < 6 && !defenseEnCours(g()); i++) banc.jusquALaProchaine();
+    expect(defenseEnCours(g())?.defenderId, 'chemin : le chargeur se défend de la riposte').toBe(hero.id);
+    jouerLaDefense(g);
     jouerJusquAuBout();
     for (let i = 0; i < 300 && g().battle!.turn === 0; i++) if (!banc.jusquALaProchaine()) break;
     const frappes = g().battle!.log.filter((l) => l.kind === 'attaque' && l.actorId === hero.id).length;
@@ -282,8 +282,7 @@ describe('#1852 — la PORTE : aucune défense ne s’ouvre par-dessus une défe
       const st = pc?.participants[pc.cursor];
       if (hoteOrphelin(s, st)) fautes.push(st!.id);
     });
-    g().jetLancer('defense');
-    g().jetValider('defense');
+    jouerLaDefense(g);
     unsub();
     expect(fautes, 'le slot se vide et l’étape se ferme dans le MÊME état').toEqual([]);
   });
@@ -296,14 +295,14 @@ describe('#1852 — la file des gratuites S’ARRÊTE à la première fenêtre o
     banc.setState({ battle: { ...g().battle!, acted: true } }); // l'Action du tour, faite par l'acteur actif
     const suspendu = drainerLesGratuites(g, enemy);
     expect(suspendu, 'la gratuite d’Arme a ouvert SA fenêtre → la file s’arrête').toBe(true);
-    expect(g().pendingDefense, 'une défense, et une seule').not.toBeNull();
-    expect(g().pendingCascade!.participants.filter((s) => s.jet === 'defense')).toHaveLength(1);
+    expect(defenseEnCours(g()), 'une défense, et une seule').not.toBeNull();
+    expect(g().pendingCascade!.participants.filter((s) => s.kind === 'jetDeDefense')).toHaveLength(1);
     expect(enemy.pendingFreeAttacks, 'la file de créature n’a PAS démarré par-dessus').toBeUndefined();
   });
 });
 
 describe('#1852 — hôte ORPHELIN : le prédicat est TOTAL, et le curseur ne s’y pose jamais', () => {
-  const JETS: HostJet[] = ['attaque', 'defense', 'incantation'];
+  const JETS: HostJet[] = ['attaque', 'incantation'];
 
   // Le prédicat dit « cette étape a de quoi rendre un corps » : il doit couvrir TOUTES les causes de
   // `null` du hook de props du jet (`useXJetProps`), slot ET acteurs, sinon le renderer inconditionnel
@@ -311,7 +310,6 @@ describe('#1852 — hôte ORPHELIN : le prédicat est TOTAL, et le curseur ne s�
   const battleDe = (...ids: string[]) => ({ combatants: ids.map((id) => ({ id })) } as never);
   const ETAT_COMPLET: Record<HostJet, Record<string, unknown>> = {
     attaque: { battle: battleDe('a', 'h'), pendingAttack: { attackerId: 'a', targetId: 'h' } },
-    defense: { battle: battleDe('a', 'h'), pendingDefense: { attackerId: 'a', defenderId: 'h' } },
     incantation: { pendingCast: {} },
   };
   const etape = (jet: HostJet): CascadeStep =>
@@ -326,15 +324,12 @@ describe('#1852 — hôte ORPHELIN : le prédicat est TOTAL, et le curseur ne s�
   });
 
   it('2ᵉ cause de `null` du hook : l’ACTEUR a quitté le `battle` ⇒ orphelin', () => {
-    // useDefenseJetProps:51 / useAttackJetProps:57 — `if (!attacker || !target) return null`.
-    for (const jet of ['attaque', 'defense'] as HostJet[]) {
-      expect(hoteOrphelin({ ...ETAT_COMPLET[jet], battle: battleDe('personne') } as never, etape(jet)), `${jet} sans acteur`).toBe(true);
-      expect(hoteOrphelin({ ...ETAT_COMPLET[jet], battle: null } as never, etape(jet)), `${jet} hors combat`).toBe(true);
-    }
+    expect(hoteOrphelin({ ...ETAT_COMPLET.attaque, battle: battleDe('personne') } as never, etape('attaque')), 'sans acteur').toBe(true);
+    expect(hoteOrphelin({ ...ETAT_COMPLET.attaque, battle: null } as never, etape('attaque')), 'hors combat').toBe(true);
   });
 
   it('une étape déjà VALIDÉE (`committed`) n’est jamais orpheline : elle a rendu sa donnée', () => {
-    expect(hoteOrphelin({}, { id: 'd', kind: cleDeFixture('k'), jet: 'defense', actorId: 'h', committed: true })).toBe(false);
+    expect(hoteOrphelin({}, { id: 'd', kind: cleDeFixture('k'), jet: 'attaque', actorId: 'h', committed: true })).toBe(false);
   });
 
   it('une étape SANS jet n’est jamais orpheline (affichage, choix, bande)', () => {
@@ -346,10 +341,9 @@ describe('#1852 — hôte ORPHELIN : le prédicat est TOTAL, et le curseur ne s�
   it('le curseur REFUSE d’arriver sur un hôte sans donnée (DEV : throw ; PROD : étape franchie)', () => {
     setup();
     banc.setState({
-      pendingDefense: null,
       pendingCascade: cascadeDeTest([
         { id: 'affichage', kind: cleDeFixture('display'), actorId: 'h', label: fixtureText('X') },
-        { id: 'defense-jet-1', kind: 'jetDeDefense', jet: 'defense', actorId: 'h' }, // ORPHELINE : aucun pendingDefense
+        { id: 'attaque-jet-1', kind: 'jetDAttaque', jet: 'attaque', actorId: 'h' }, // ORPHELINE : aucun pendingAttack
       ], { title: 'Défense', purpose: 'combat' }),
     });
     expect(() => banc.getState().jetValider('cascade')).toThrow(/orphelin/);

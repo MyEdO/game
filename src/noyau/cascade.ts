@@ -1003,15 +1003,25 @@ function etapeServie(get: Get, set: Set, stepId: string, sert: AttenteDEtape, re
   return p!.participants[p!.cursor];
 }
 
-/** Le refus du jet de l'étape `stepId` (`refusDEtape`), `null` s'il se joue maintenant. Garde des verbes du flux `cascade`. */
-export function refusDuJetDEtape(s: Pick<Jeu, 'pendingCascade'>, stepId: string): RaisonDuRefus | null {
-  return refusDEtape(s.pendingCascade, stepId, 'jet');
+/** Le refus du jet de l'étape `stepId` (`refusDEtape`), `null` s'il se joue maintenant ; `enFace` : celui du jet figé auquel elle
+ *  répond, qu'elle ait un dé à jeter ou non. Garde des verbes du flux `cascade`. */
+export function refusDuJetDEtape(s: Pick<Jeu, 'pendingCascade'>, stepId: string, enFace = false): RaisonDuRefus | null {
+  return refusDEtape(s.pendingCascade, stepId, 'jet', (cur) => enFace && !!cur.meta?.defense);
 }
 
 /** Remplace l'étape COURANTE de la séquence. */
 export function poserLaCourante(get: Get, set: Set, etape: CascadeStep): void {
   const p = get().pendingCascade!;
   set({ pendingCascade: { ...p, participants: p.participants.map((x, k) => (k === p.cursor ? etape : x)) } });
+}
+
+/** L'étape courante refaite en `refaite`, à son id, ce qu'on a réglé avant son dé : elle garde la suite qu'on lui a confiée et,
+ *  à son même porteur, ce qu'il a pris pour ce jet. */
+export function reposerLaCourante(get: Get, set: Set, refaite: CascadeStep): void {
+  const { participants, cursor } = get().pendingCascade!;
+  const { actorId, avantageAchete, sansMalus, modificateurJoue, meta } = participants[cursor];
+  const prises = refaite.actorId === actorId ? { ...(avantageAchete ? { avantageAchete } : {}), ...(sansMalus ? { sansMalus } : {}), ...(modificateurJoue ? { modificateurJoue } : {}) } : {};
+  poserLaCourante(get, set, { ...refaite, ...prises, meta: { ...meta, ...refaite.meta } });
 }
 
 /** Pose le choix du joueur sur l'étape « choix » COURANTE, ou sur l'étape-jet jetée qui porte ses issues
@@ -2537,6 +2547,11 @@ export function resolveRemainingCascade(get: Get, set: Set): PendingCascade | nu
   let fondu: PendingCascade = p; // les bornes des fragments collectés par les appliers
   for (let i = p.cursor; i < steps.length; i++) {
     const st = steps[i];
+    // Le jet du coup se règle avant d'être lancé (sa réaction, son arme) : il attend son tour de main.
+    if (i > p.cursor && st.meta?.defense) {
+      set({ pendingCascade: curseurPose(get, { ...fondu, participants: steps, seq }, i) });
+      return null;
+    }
     const interaction = stepInteraction(st);
     if (interaction === 'jet' || interaction === 'table' || interaction === 'de') {
       const porteur = porteurDe(st);

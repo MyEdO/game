@@ -27,6 +27,7 @@ import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './p
 import { fermeturesDuFlux } from './verbesOuverts';
 import { PASSE } from './laissezPasser.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { defenseEnCours } from './combat/oppositionDuCoup';
 
 let banc: Banc;
 const s = () => banc.getState();
@@ -130,7 +131,7 @@ describe('deux dés, le moins bon des deux', () => {
       if (op) poser(e.id, op);
       des(10, 80);
       doAttack(banc.getState, banc.setState, PASSE, lu(e.id), lu('h1'));
-      return s().pendingDefense!.atk.roll;
+      return defenseEnCours(s())!.atk.roll;
     };
     expect([roll(), roll({ op: 'deuxJets', characteristic: 'capacite-de-combat' })]).toEqual([10, 80]);
   });

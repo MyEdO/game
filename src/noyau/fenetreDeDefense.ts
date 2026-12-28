@@ -13,7 +13,7 @@ import { porteurParId } from './monde/combatants';
 import { vehiculeDeBord } from './monde/shipPostes';
 import { avantageDiffere, coupDApresLElan, spendableAdvantage } from './combat/advantagePool';
 import type { FaitApplique } from '../engine/faits';
-import { cibleDeLaDefense, defenseSubOf, parryWeaponOf } from './rollFlowSpecs';
+import { cibleDeLaDefense, defenseEnCours, defenseSubOf, parryWeaponOf } from './combat/oppositionDuCoup';
 import { ligneDeDefense } from './combat/apercu';
 import { faitsAuJet } from './combat/critique';
 import { difficultyText } from './difficultyText';
@@ -40,11 +40,11 @@ import type {
 } from '../engine/journal';
 import { libelleDElan } from '../engine/elan';
 
-/** Ce que le réglage `defense.reaction` pose : un mode de défense, ou aucune. */
-type Reaction = ReglagesDuJet['defense']['reaction'];
+/** Ce que le réglage `cascade.reaction` pose : un mode de défense, ou aucune. */
+type Reaction = ReglagesDuJet['cascade']['reaction'];
 
 /** La réaction de la Défense : chaque mode offert porte la cible de son jet (`ligneDeDefense`), réglé comme le réglage
- *  `defense.reaction` le pose ; `null` pour qui renonce à s'opposer. */
+ *  `cascade.reaction` le pose ; `null` pour qui renonce à s'opposer. */
 export type ChoixDeReaction = Omit<ChoixNomme<Reaction>, 'options'> & { options: (ChoixNomme<Reaction>['options'][number] & { cible: number | null })[] };
 
 /** La fenêtre de la Défense : ses combattants par id, l'arme de l'attaque, le Test de la réaction, et ses choix (l'arme
@@ -84,9 +84,9 @@ export interface FenetreDeDefense {
 /** Le libellé d'une arme de parade : la main secondaire se dit. */
 const libelleDeParade = (w: Weapon): string => (w.hand === 'secondaire' ? t('defense.secondaire', { arme: w.label }) : w.label);
 
-/** La fenêtre de la Défense en attente (`pendingDefense`), `null` sans Défense. PUR. */
+/** La fenêtre de la défense en cours (`defenseEnCours`), `null` sans défense. PUR. */
 export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreDeDefense | null {
-  const pd = s.pendingDefense;
+  const pd = defenseEnCours(s);
   if (!pd) return null;
   const attaquant: Combatant | undefined = porteurParId(s, pd.attackerId);
   const defenseur: Combatant | undefined = porteurParId(s, pd.defenderId);
@@ -104,7 +104,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
   const substituees = substituts.map(({ competence, gate }) => ({ ...enCompetence(competence), gate }));
   const armesDeParade = defenseur.weapons.filter((w) => w.type === 'melee' && !isUnarmed(w) && !!w.uid);
   const parade = parryWeaponOf(defenseur, pd, cat);
-  // Le jet du mode `mode`, sa Compétence substituée `competence` posée comme le réglage `defense.reaction` la pose.
+  // Le jet du mode `mode`, sa Compétence substituée `competence` posée comme le réglage `cascade.reaction` la pose.
   const ligneDu = (mode: DefenseMode, competence = pd.competenceSubstituee) => ligneDeDefense(defenseur, {
     mode, parryWeapon: parade, vsWeapon: pd.weapon, defenseEnv: pd.defenseEnv,
     sub: defenseSubOf(s, defenseur, { ...pd, mode, competenceSubstituee: competence }),
@@ -114,7 +114,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
     ...substituees.map(({ valeur, libelle, competence }) => ({ valeur, libelle, cible: seuilDeReussite(ligneDu('substituee', competence), undefined, cat) })),
     ...(pd.cibleId === undefined && defenseRenoncable(cat) ? [{ valeur: 'renoncement' as const, libelle: t('valeur.renoncement'), cible: null }] : []), // CRB 036 l.187
   ];
-  const choix = <V extends string | boolean>(reglage: ReglageDu<'defense'>, choisie: V | null, options: ChoixNomme<V>['options'], libelle = libelleDuReglage('defense', reglage, cat)): ChoixNomme<V> => ({ geste: gesteDuReglage('defense', reglage), libelle, choisie, options });
+  const choix = <V extends string | boolean>(reglage: ReglageDu<'cascade'>, choisie: V | null, options: ChoixNomme<V>['options'], libelle = libelleDuReglage('cascade', reglage, cat)): ChoixNomme<V> => ({ geste: gesteDuReglage('cascade', reglage), libelle, choisie, options });
   const res = pd.result;
   const gagnee = !!res && defenseGagneeEnMelee(attaquant, cible, pd.weapon, res, cat);
   const jetLance: RaisonDuRefus = { motif: 'jetFerme', fermeture: 'jetLance' };
@@ -151,7 +151,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
     substituees,
     armesDeParade,
     parade,
-    reaction: res ? null : { geste: gesteDuReglage('defense', 'reaction'), libelle: libelleDuReglage('defense', 'reaction', cat), choisie: pd.renonce ? 'renoncement' : choisie.valeur, options: reactions },
+    reaction: res ? null : { geste: gesteDuReglage('cascade', 'reaction'), libelle: libelleDuReglage('cascade', 'reaction', cat), choisie: pd.renonce ? 'renoncement' : choisie.valeur, options: reactions },
     armeDeParade: !res && !pd.renonce && pd.mode === 'parade' && armesDeParade.length >= 2
       ? choix('armeDeParade', pd.parryWeaponUid ?? parade.uid ?? null, armesDeParade.map((w) => ({ valeur: w.uid!, libelle: libelleDeParade(w) })))
       : null,

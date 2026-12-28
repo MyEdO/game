@@ -318,14 +318,18 @@ function manoeuvreAnnoncee(etat: Jeu): Ligne[] {
   return [ligne('manoeuvre/pointe', t('ecran.manoeuvre.pointe', { difficulte: difficultyText(difficulte), metres, auPlus, dr: avecSigne(-drDEchec), des: formatDice(altitude) }))];
 }
 
+/** L'étape courante oppose-t-elle une défense à un coup ? */
+const defenseCourante = ({ pendingCascade: pc }: Jeu): boolean => !!pc?.participants[pc.cursor]?.meta?.defense;
+
 /** Le groupe est normalement la réponse. Quand son jet est figé et l'autre camp répond,
  * sa place et le verdict restent ceux du groupe, sans permuter les rangées du noyau. */
 function elementsDuJet(etat: Jeu & { readonly catalogue?: Catalogue }, j: JetEnVue, i: number): Element[] {
   const id = `jets/${i}`;
-  const duel = j.flux === 'cascade' && j.sorte === 'oppose' && j.lignes.length === 2;
+  const defend = defenseCourante(etat);
+  const duel = !defend && j.flux === 'cascade' && j.sorte === 'oppose' && j.lignes.length === 2;
   const duGroupe = (l: LigneDeJet) => l.qui !== null && estDuGroupe(etat, l.qui);
   const gauche = duel && duGroupe(j.lignes[0]) && !duGroupe(j.lignes[1]) ? 0 : 1;
-  const jets = j.lignes.map((l, k) => j.flux === 'defense' && l.genre === 'test' && l.id === 'defenseur' && l.etat === 'aJouer'
+  const jets = j.lignes.map((l, k) => defend && l.genre === 'test' && l.id === 'defenseur' && l.etat === 'aJouer'
     ? jetDuDuel(etat, 'defense/jet', l) : jetDeLaLigne(etat, `${id}/${duel ? k === 0 ? 'fige' : 'reponse' : k}`, l));
   if (duel && gauche === 1) jets.reverse();
   if (j.marchandage) jets[0].marchandage = true;
@@ -456,8 +460,8 @@ export function corpsDeLaFenetre(etat: Jeu & { readonly catalogue?: Catalogue },
   if (attaque) return corpsDeLAttaque(etat, attaque, jets.find((j) => j.flux === 'attaque'));
   const incantation = jetDeLEtape === 'incantation' ? fenetreDIncantation(etat) : null;
   if (incantation) return corpsDeLIncantation(etat, incantation, jets.find((j) => j.flux === 'incantation')?.lignes[0]);
-  const defense = jetDeLEtape === 'defense' ? fenetreDeDefense(etat) : null;
-  const defenseVisible = jets.find((j) => j.flux === 'defense')?.lignes.every((l) => l.etat === 'revele');
+  const defense = defenseCourante(etat) ? fenetreDeDefense(etat) : null;
+  const defenseVisible = !!defense && jets.find((j) => j.flux === 'cascade')?.lignes.every((l) => l.etat === 'revele');
   const nom = (id: string) => garanti(nomEnVue(etat, id), id, 'combattant de la Défense');
   return [
     ...(defense ? [ligne('defense/qui', t('ecran.defense.qui', { attaquant: nom(defense.attaquantId), defenseur: nom(defense.defenseurId), arme: defense.arme }))] : []),
@@ -482,7 +486,7 @@ export function corpsDeLaFenetre(etat: Jeu & { readonly catalogue?: Catalogue },
     ...jetsRestants,
     ...manoeuvreAnnoncee(etat),
     ...arrivage(etat),
-    ...(defenseVisible && defense?.issue ? [ligne('defense/issue', texteDuCoup(defense.issue.coup))] : []),
+    ...(defenseVisible && defense.issue ? [ligne('defense/issue', texteDuCoup(defense.issue.coup))] : []),
     ...revelationDeLEtape(etat),
     ...issueDeLEtape(etat),
     ...corruptionEnJeu(etat, cle),
