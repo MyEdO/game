@@ -808,7 +808,7 @@ export function testDeCombatBrut(c: Combatant, kind: 'melee' | 'distance', weapo
     teste: attackTestOf(c, weapon, kind, { cat }),
     ligne: {
       combat: { kind, ...(weapon ? { weapon } : {}) },
-      surLaCible: baseTestModLines(lu, kind === 'melee' ? 'capacite-de-combat' : 'capacite-de-tir', { skill: weaponSkillId(kind) }, cat),
+      surLaCible: baseTestModLines(lu, kind === 'melee' ? 'capacite-de-combat' : 'capacite-de-tir', { skill: { id: weaponSkillId(kind) } }, cat),
     },
   };
 }
@@ -819,7 +819,7 @@ export function testDeLAttaquant(attacker: Combatant, a: CreatureAttack, avantag
   const { stat } = a;
   if (typeof stat === 'object') {
     const teste: TestDesigne = { skill: structuredClone(stat) };
-    return { teste, ligne: { test: teste, combat: { kind: 'test' as const }, surLaCible: lignesDuRound(sansLElanEngage(attacker, avantage), effectiveSkillCharKey(attacker, teste, undefined, cat), stat.id, cat) } };
+    return { teste, ligne: { test: teste, combat: { kind: 'test' as const }, surLaCible: lignesDuRound(sansLElanEngage(attacker, avantage), effectiveSkillCharKey(attacker, teste, undefined, cat), stat, cat) } };
   }
   return testDeCombatBrut(attacker, stat === 'capacite-de-combat' ? 'melee' : 'distance', a.def.subType ? freeAttackWeapon(a, cat) : undefined, cat, avantage);
 }

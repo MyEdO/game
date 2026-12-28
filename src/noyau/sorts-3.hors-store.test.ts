@@ -357,7 +357,7 @@ describe('Ghur, le Domaine de la Bête', () => {
   it('Suivre le fumet : +20 à la Perception et au Pistage par l’odorat, et à la Seconde vue (VDM 11 l.436)', () => {
     const b = ouvrir('4e', [mage(), loin()]);
     lancer(b, 'suivre-le-fumet');
-    const bonus = (competence: string, contexte: object) => testStatePenaltyParts(lu(b, 'mage'), competence as never, contexte as never, cat(b)).reduce((n, l) => n + l.value, 0);
+    const bonus = (competence: string, contexte: object) => testStatePenaltyParts(lu(b, 'mage'), { id: competence }, contexte as never, cat(b)).reduce((n, l) => n + l.value, 0);
     expect([bonus('perception', { sense: 'odorat' }), bonus('pistage', { sense: 'odorat' }), bonus('perception', { sense: 'vue' }), bonus('perception', { contexte: 'secondeVue' })]).toEqual([20, 20, 0, 20]);
   });
   it.each([[RATE, true], [REUSSIT, false]] as const)('Transe ambrée, le Calme au dé %i : statue %s, que le premier coup ne blesse pas mais délivre (VDM 11 l.446)', (de, prise) => {

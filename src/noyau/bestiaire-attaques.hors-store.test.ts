@@ -163,7 +163,7 @@ it('le Momentum que la manœuvre dépense ne vaut plus Avantage à son Test, cel
 });
 
 describe('aura en DR sur les seuls vivants (CRB 115 l.96)', () => {
-  const dr = (id: string) => drPassifs(vif(id), { skill: 'calme' }, g().catalogue).map((l) => l.dr);
+  const dr = (id: string) => drPassifs(vif(id), { skill: { id: 'calme' } }, g().catalogue).map((l) => l.dr);
   it('deux porteurs ne cumulent pas, un Mort-vivant n’y est pas soumis, hors de portée non plus', () => {
     poser(
       combattant({ id: 'h', pos: { x: 5, y: 5 } }),

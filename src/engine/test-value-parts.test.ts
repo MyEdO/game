@@ -360,14 +360,14 @@ describe('un DR que borne une Caractéristique (TOS 28 l.198 ; CRB 024 l.58-75)'
     hero({ activeEffects: [{ label: 'Gêne', bonus: 0, duration: { scale: 'rounds', left: 3 }, testModDR: -4, ...borne }] });
   it('pèse sur chaque Test de cette Caractéristique, et sur lui seul, une fois', () => {
     const c = gene({ testModChar: 'force-mentale' });
-    expect(drDesEffets(c, { skill: 'calme' }, cat).map((l) => l.dr)).toEqual([-4]);
+    expect(drDesEffets(c, { skill: { id: 'calme' } }, cat).map((l) => l.dr)).toEqual([-4]);
     expect(drDesEffets(c, { characteristic: 'force-mentale' }, cat).map((l) => l.dr)).toEqual([-4]);
-    expect(drDesEffets(c, { skill: 'charme' }, cat)).toEqual([]);
+    expect(drDesEffets(c, { skill: { id: 'charme' } }, cat)).toEqual([]);
     expect(activeCharTestDRParts(c, 'force-mentale', {}, cat)).toEqual([]);
   });
   it('borné au déplacement ou à une main, ne pèse que là', () => {
     const enMarche = gene({ testModChar: 'agilite', testModMovementOnly: true });
-    expect([drDesEffets(enMarche, { skill: 'esquive', movement: true }, cat).length, drDesEffets(enMarche, { characteristic: 'agilite' }, cat).length]).toEqual([1, 0]);
+    expect([drDesEffets(enMarche, { skill: { id: 'esquive' }, movement: true }, cat).length, drDesEffets(enMarche, { characteristic: 'agilite' }, cat).length]).toEqual([1, 0]);
     const duBras = gene({ testModChar: 'capacite-de-combat', testModHand: 'main' });
     expect(drDesEffets(duBras, { characteristic: 'capacite-de-combat' }, cat)).toEqual([]);
     expect(activeCharTestDRParts(duBras, 'capacite-de-combat', { weaponHand: 'main' }, cat).map((l) => l.dr)).toEqual([-4]);

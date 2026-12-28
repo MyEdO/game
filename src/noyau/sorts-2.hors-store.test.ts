@@ -105,7 +105,7 @@ describe('Ghyran, le Domaine de la Vie', () => {
 
   it('Trouver des lignes de force : +2 DR à l’Orientation qui les localise, à elle seule (VDM 06 l.506)', () => {
     const { qui } = lancer(auCombat(), 'trouver-des-lignes-de-force-telluriques');
-    const dr = (contexte?: 'lieuxMagiques') => drDesEffets(qui('l'), { skill: 'orientation', ...(contexte ? { contexte } : {}) }, CAT).map((x) => x.dr);
+    const dr = (contexte?: 'lieuxMagiques') => drDesEffets(qui('l'), { skill: { id: 'orientation' }, ...(contexte ? { contexte } : {}) }, CAT).map((x) => x.dr);
     expect([dr('lieuxMagiques'), dr()]).toEqual([[2], []]);
   });
 });
@@ -144,8 +144,8 @@ describe('Azyr, le Domaine des Cieux', () => {
     combat.banc.setState(temps as never);
     scene(combat, { ambiance } as never);
     lancer(combat, 'lentille-celeste');
-    expect(drDesEffets(combat.qui('l'), { skill: 'orientation' }, CAT).map((x) => x.dr)).toEqual(dr);
-    const loin = (contexte?: 'objetsEloignes') => drDesEffets(combat.qui('l'), { skill: 'perception', ...(contexte ? { contexte } : {}) }, CAT).map((x) => x.dr);
+    expect(drDesEffets(combat.qui('l'), { skill: { id: 'orientation' } }, CAT).map((x) => x.dr)).toEqual(dr);
+    const loin = (contexte?: 'objetsEloignes') => drDesEffets(combat.qui('l'), { skill: { id: 'perception' }, ...(contexte ? { contexte } : {}) }, CAT).map((x) => x.dr);
     expect([loin('objetsEloignes'), loin()]).toEqual([[2], []]);
   });
 

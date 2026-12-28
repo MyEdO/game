@@ -103,7 +103,7 @@ describe('openSkillTest × monteur canonique — la cible est BIT-IDENTIQUE (#11
     } as unknown as Partial<Combatant>);
     banc.setState({ party: [h1, h2] });
     // Le fixture EXERCE bien les trois postes (sinon la parité ne mesurerait rien).
-    expect(testStatePenalty(h1, 'charme')).toBeLessThan(0);
+    expect(testStatePenalty(h1, { id: 'charme' })).toBeLessThan(0);
     runFlow(banc.getState, banc.setState, testFlow(
       { skill: { id: 'charme' }, difficulty: 'difficile', vsGroups: ['elfe'], requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW,
     ));

@@ -74,7 +74,7 @@ it('le bonus de Compétence ne vaut que pour la spécialisation nommée (ADE II 
 it('le bonus contre l’attrape d’une maladie ne vaut que pour elle (ADE II 04 l.494)', () => {
   const c = porteur('faience');
   const { contexte } = sujetDeContraction('infection-mineure', cat);
-  expect([combatTestPenalty(c, { skill: 'resistance', contexte }, cat), combatTestPenalty(c, { skill: 'resistance' }, cat)]).toEqual([10, 0]);
+  expect([combatTestPenalty(c, { skill: { id: 'resistance' }, contexte }, cat), combatTestPenalty(c, { skill: { id: 'resistance' } }, cat)]).toEqual([10, 0]);
 });
 
 it('se met en usage l’objet à passif ou à effet, pas les autres, ni celui dont l’effet joue sans usage', () => {

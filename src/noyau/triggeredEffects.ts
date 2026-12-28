@@ -825,7 +825,7 @@ function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx
       ? applyTriggeredTestBranch(c, issue, { onSuccess: flow.reussite, onFail: flow.echec }, { get, set, opsCtx: { ...ctx, caster: porteur } })
       : runPureFlowLines(c, porteur, branch, { ...ctx, caster: porteur, issue }, faitsDuLieu(get)))];
   }, {
-    modifier: combatTestPenalty(c, { ...contexteDesEtats(c, ft, undefined, cat), skill: ft.skill?.id }, cat) + apports.value,
+    modifier: combatTestPenalty(c, contexteDesEtats(c, ft, undefined, cat), cat) + apports.value,
     dr: apports.dr, ...porteeDuSujet(ft), sense: ft.sense, ...contexteDuJet(ft), set, tue: ctx.issueTue,
   });
 }

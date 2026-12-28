@@ -532,7 +532,7 @@ describe('deux Sorts qui modifient en DR un même Test ne se cumulent pas (LDB 4
         idNeuf: g().forgerUnId, auteurId: null, label: id, source: { kind: 'sort', id }, sourceSpellId: id, defaultDurationRounds: 3, catalogue: CAT,
       });
     banc.setState(touchActors(g()));
-    expect(drDesEffets(lu('lanceur'), { skill: 'calme' }, CAT).map((l) => l.dr).sort((x, y) => x - y)).toEqual([-3, 2]);
+    expect(drDesEffets(lu('lanceur'), { skill: { id: 'calme' } }, CAT).map((l) => l.dr).sort((x, y) => x - y)).toEqual([-3, 2]);
   });
 });
 

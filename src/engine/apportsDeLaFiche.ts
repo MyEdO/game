@@ -59,7 +59,7 @@ export function drDuPorteur(
   { carac, sequelles } = lectureDuJet(c, jet, combat, cat),
 ): PartsDeDR {
   const { teste, contexte, psych, domaine, menace, vsGroups, vsStatus } = jet;
-  const ctx = { skill: teste.skill?.id, spec: teste.skill?.spec, characteristic: carac, contexte, psych, domaine, menace, vsGroups, vsStatus };
+  const ctx = { skill: teste.skill, characteristic: carac, contexte, psych, domaine, menace, vsGroups, vsStatus };
   const nus = [
     ...drDesTestsBruts(c, teste), ...drDeForceOpposee(c, { ...teste, contexte }, cat), ...(sequelles?.drs ?? []), ...(sequelles ? activeDRDuBras(c, sequelles.prise) : []),
     ...(combat ? [] : [...drDesEtats(c, ctx, cat), ...drPassifs(c, ctx, cat, milieux)]),

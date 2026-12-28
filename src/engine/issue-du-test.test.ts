@@ -69,7 +69,7 @@ it('une issue vide, ou un échec sous un plancher, se refuse', () => {
 });
 
 describe('`testMod.jusqua` : la Difficulté que des crans ne passent pas (ISS 15 l.19)', () => {
-  const montant = (difficulte: Difficulty, amount: number) => cransPassifs(porte(ldb, { op: 'testMod', unite: 'cran', amount, jusqua: 'accessible' }), { skill: 'survie-en-exterieur' }, difficulte, ldb)
+  const montant = (difficulte: Difficulty, amount: number) => cransPassifs(porte(ldb, { op: 'testMod', unite: 'cran', amount, jusqua: 'accessible' }), { skill: { id: 'survie-en-exterieur' } }, difficulte, ldb)
     .reduce((n, l) => n + ('value' in l ? l.value : 0), 0);
   it.each([
     ['tresDifficile', 2, 20], ['intermediaire', 2, 20], ['accessible', 2, 0], ['facile', 1, 0], ['tresFacile', -5, -40],

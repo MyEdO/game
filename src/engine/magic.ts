@@ -330,7 +330,7 @@ export function testDuLancement(caster: Combatant, spell: SpellLike, cat: Catalo
 
 /** Le Test de lancement `test` de `c` tel que le lisent les effets et les passifs qui le bornent. LDB 46 l.119 ; HEPG 16 l.42 */
 export const etatsDuLancement = (c: Combatant, { teste, contexte, domaine }: ReturnType<typeof testDuLancement>, cat: Catalogue): EtatTestCtx =>
-  ({ skill: teste.skill.id, spec: teste.skill.spec, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, domaine });
+  ({ skill: teste.skill, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, domaine });
 
 /** Vrai pour les Sorts d'Arcane/Domaine pouvant être alimentés par Focalisation. */
 export function isArcaneSpell(spell: SpellLike): boolean {

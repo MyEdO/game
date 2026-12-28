@@ -206,7 +206,7 @@ describe('Magie naturelle', () => {
   });
   it.each(COEURS)('Revigorer ôte le malus d’Exténué sans ôter l’État (%s)', (c) => {
     const b = ouvrir(c, [mage(), pion('h', 'heros', 6, { conditions: [{ id: 'extenue', value: 2 }] as never })]);
-    const calme = () => testValue(lu(b, 'h'), { skill: { id: 'calme' } } as never, undefined, cat(b)) + 10 * drDesEtats(lu(b, 'h'), { skill: 'calme' }, cat(b)).reduce((s, l) => s + l.dr, 0);
+    const calme = () => testValue(lu(b, 'h'), { skill: { id: 'calme' } } as never, undefined, cat(b)) + 10 * drDesEtats(lu(b, 'h'), { skill: { id: 'calme' } }, cat(b)).reduce((s, l) => s + l.dr, 0);
     const avant = calme();
     lancer(b, 'revigorer', { sur: ['h'] });
     expect([calme() > avant, stacks(lu(b, 'h'), 'extenue')]).toEqual([true, 2]);
@@ -226,14 +226,14 @@ describe('Magie naturelle', () => {
     const poison = () => testValue(lu(b, 'h'), { skill: { id: 'resistance' }, menace: 'poison' } as never, undefined, cat(b));
     const nu = poison();
     lancer(b, 'bourse-de-protection', { sur: ['h'], dr: 2 });
-    const peur = (g: string) => drDe(b, 'h', { skill: 'calme', contexte: 'psych', psych: 'peur', psychGroups: [g] });
-    expect([drDe(b, 'h', { skill: 'calme', menace: 'magie' }), drDe(b, 'h', { skill: 'calme' }), peur('mort-vivant'), peur('bete'), poison() - nu]).toEqual([1, 0, 1, 0, 10]);
+    const peur = (g: string) => drDe(b, 'h', { skill: { id: 'calme' }, contexte: 'psych', psych: 'peur', psychGroups: [g] });
+    expect([drDe(b, 'h', { skill: { id: 'calme' }, menace: 'magie' }), drDe(b, 'h', { skill: { id: 'calme' } }), peur('mort-vivant'), peur('bete'), poison() - nu]).toEqual([1, 0, 1, 0, 10]);
     expect(effetsDe(lu(b, 'h'), 'bourse-de-protection')[0].duration).toEqual({ scale: 'clock', until: 720 + minutesDeCalendrier(720, 'weeks', 3, cat(b)) });
   });
   it('Pas voilé : +2 DR à la Discrétion envers un démon ou un esprit seuls', () => {
     const b = ouvrir('4e', [mage()], {}, false);
     lancer(b, 'pas-voile');
-    const face = (g: string) => drDe(b, 'mage', { skill: 'discretion', vsGroups: [g] });
+    const face = (g: string) => drDe(b, 'mage', { skill: { id: 'discretion' }, vsGroups: [g] });
     expect([face('demon'), face('morts-vivants-etheres'), face('humain')]).toEqual([2, 2, 0]);
   });
   it.each([['ruine', -2], ['peste', -2], ['ruse', -2], ['necromancie', -2], ['feu', 0]])('Garde du wyrd, Domaine %s : %i DR', (domaine, dr) => {

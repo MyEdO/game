@@ -111,7 +111,7 @@ const offertes = (): [string, string | null][] =>
     .map((k) => [k.nom, humanizeRefus(k.refus, cat())]);
 const chance = (): number => reluDans(g, H).fortune!;
 const etats = (c: Combatant): string[] => reluDans(g, c).conditions.map((x) => x.id);
-const drDe = (skill: string, id = H): number => [...drDesEffets(reluDans(g, id), { skill }, cat()), ...drPassifs(reluDans(g, id), { skill }, cat())].reduce((n, l) => n + l.dr, 0);
+const drDe = (skill: string, id = H): number => [...drDesEffets(reluDans(g, id), { skill: { id: skill } }, cat()), ...drPassifs(reluDans(g, id), { skill: { id: skill } }, cat())].reduce((n, l) => n + l.dr, 0);
 const armeEmpoisonnee = (): boolean => (reluDans(g, H).activeEffects ?? []).some((x) => JSON.stringify(x).includes('empoisonne'))
   || JSON.stringify(reluDans(g, H).weapons).includes('empoisonne');
 

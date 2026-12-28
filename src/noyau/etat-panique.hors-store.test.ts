@@ -22,7 +22,7 @@ describe('Paniqué (EER 084 l.77-85)', () => {
   it('+10 en Perception, −10 à tout autre Test, un seul pion', () => {
     const { c } = panique();
     poserLEtat(c, 'panique', 1, cat);
-    expect([stacks(c, 'panique', cat), testStatePenalty(c, 'perception', {}, cat), testStatePenalty(c, 'athletisme', {}, cat), testStatePenalty(c, 'calme', {}, cat)]).toEqual([1, 10, -10, -10]);
+    expect([stacks(c, 'panique', cat), testStatePenalty(c, { id: 'perception' }, {}, cat), testStatePenalty(c, { id: 'athletisme' }, {}, cat), testStatePenalty(c, { id: 'calme' }, {}, cat)]).toEqual([1, 10, -10, -10]);
   });
   it('un État Brisé reçu le retire', () => {
     const { c } = panique();

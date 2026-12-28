@@ -78,8 +78,8 @@ describe('Hysh, le Domaine de la Lumière', () => {
 
   it('Bibliothécaire instantané : 1 + DR au prochain Test de Recherche, une fois (VDM 04 l.292)', () => {
     const { qui, dr } = lancer(auCombat(), 'bibliothecaire-instantane-de-meissner');
-    expect(drDesEffets(qui('l'), { skill: 'recherche' }, CAT).map((l) => l.dr)).toEqual([1 + dr]);
-    expect([...drDesEffets(qui('l'), { skill: 'perception' }, CAT), ...drPassifs(qui('l'), { skill: 'perception' }, CAT)]).toEqual([]);
+    expect(drDesEffets(qui('l'), { skill: { id: 'recherche' } }, CAT).map((l) => l.dr)).toEqual([1 + dr]);
+    expect([...drDesEffets(qui('l'), { skill: { id: 'perception' } }, CAT), ...drPassifs(qui('l'), { skill: { id: 'perception' } }, CAT)]).toEqual([]);
   });
 
   it('Crevasse : une fosse de 3 m, qui se referme avec le Sort (VDM 04 l.329-345)', () => {
@@ -143,9 +143,9 @@ describe('Hysh, le Domaine de la Lumière', () => {
 
   it('Yeux de Volans : −2 DR à la vue seule, +20 à la Seconde vue (VDM 04 l.533)', () => {
     const { qui } = lancer(auCombat(), 'yeux-de-volans');
-    const dr = (plus: object) => [...drDesEffets(qui('l'), { skill: 'perception', ...plus }, CAT), ...drPassifs(qui('l'), { skill: 'perception', ...plus }, CAT)].map((x) => x.dr);
+    const dr = (plus: object) => [...drDesEffets(qui('l'), { skill: { id: 'perception' }, ...plus }, CAT), ...drPassifs(qui('l'), { skill: { id: 'perception' }, ...plus }, CAT)].map((x) => x.dr);
     expect([dr({ sense: 'vue' }), dr({ sense: 'ouie' }), dr({ sense: 'vue', contexte: 'secondeVue' })]).toEqual([[-2], [], []]);
-    expect(testStatePenaltyParts(qui('l'), 'perception', { contexte: 'secondeVue' }, CAT).map((x) => x.value)).toEqual([20]);
+    expect(testStatePenaltyParts(qui('l'), { id: 'perception' }, { contexte: 'secondeVue' }, CAT).map((x) => x.value)).toEqual([20]);
   });
 });
 
@@ -163,7 +163,7 @@ describe('Chamon, le Domaine du Métal', () => {
 
   it('Boussole d’argent : +2 DR à l’Orientation qui localise la magie, à elle seule (VDM 03 l.765)', () => {
     const { qui } = lancer(auCombat(), 'boussole-d-argent-de-puchta', { cible: 'l' });
-    const dr = (contexte?: 'lieuxMagiques') => drDesEffets(qui('l'), { skill: 'orientation', ...(contexte ? { contexte } : {}) }, CAT).map((x) => x.dr);
+    const dr = (contexte?: 'lieuxMagiques') => drDesEffets(qui('l'), { skill: { id: 'orientation' }, ...(contexte ? { contexte } : {}) }, CAT).map((x) => x.dr);
     expect([dr('lieuxMagiques'), dr()]).toEqual([[2], []]);
   });
 
@@ -279,7 +279,7 @@ describe('Ghyran, le Domaine de la Vie', () => {
   it('Chant revigorant : les seuls végétaux guérissent et gagnent les DR (VDM 06 l.304)', () => {
     const plante = { groups: ['vegetal'], wounds: { ...blessuresDeBase(60), current: 40 } } as Partial<Combatant>;
     const c = lancer(auCombat(E('p', 3, plante), E('chair', 5, { wounds: { ...blessuresDeBase(60), current: 40 } })), 'chant-revigorant', { en: { x: 4, y: 4 } });
-    const dr = (id: string) => drDesEffets(c.qui(id), { skill: 'calme' }, CAT).map((l) => l.dr);
+    const dr = (id: string) => drDesEffets(c.qui(id), { skill: { id: 'calme' } }, CAT).map((l) => l.dr);
     expect([c.qui('p').wounds.current, c.qui('chair').wounds.current, dr('p'), dr('chair')]).toEqual([40 + c.dr, 40, [c.dr], []]);
   });
 

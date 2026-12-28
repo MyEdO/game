@@ -71,9 +71,9 @@ describe("Endurance de l'anachorète — « ne subit aucune pénalité causée p
     const c = mk();
     poserLEtat(c, 'empoisonne', 1, catalogueDuProcessus(), { auteur: null });
     poserLEtat(c, 'a-terre', 1, catalogueDuProcessus());
-    expect(testStatePenalty(c, 'athletisme')).toBe(-20);
+    expect(testStatePenalty(c, { id: 'athletisme' })).toBe(-20);
     c.activeEffects = [{ label: 'Endurance', bonus: 0, duration: { scale: 'rounds', left: 3 }, ignoreStatePenalties: true }];
-    expect(testStatePenalty(c, 'athletisme')).toBe(0);
+    expect(testStatePenalty(c, { id: 'athletisme' })).toBe(0);
   });
   it("op ignoreStatePenalties : pose l'effet actif à la durée du sort, et son fait", () => {
     const c = mk();

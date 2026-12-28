@@ -95,11 +95,11 @@ function voiesDuContact(get: Get, lanceur: Combatant, cible: Combatant, spell: S
   return [
     ...(aPortee(null) ? sujetsDeLaMain : []).filter((sujet) => peutTenter(lanceur, sujet, cat)).map((sujet) => voie(sujet, {
       combat: { kind: 'test' },
-      ...modificateursDuContact(get, lanceur, cible, main, lignesDuRound(lanceur, effectiveSkillCharKey(lanceur, sujet, undefined, cat), sujet.skill?.id, cat)),
+      ...modificateursDuContact(get, lanceur, cible, main, lignesDuRound(lanceur, effectiveSkillCharKey(lanceur, sujet, undefined, cat), sujet.skill, cat)),
     })),
     ...armesDuContact(lanceur, spell).filter(aPortee).map((arme) => voie(attackTestOf(lanceur, arme, 'melee', { cat }), {
       combat: { kind: 'melee', weapon: arme },
-      ...modificateursDuContact(get, lanceur, cible, arme, baseTestModLines(lanceur, 'capacite-de-combat', { skill: weaponSkillId('melee') }, cat)),
+      ...modificateursDuContact(get, lanceur, cible, arme, baseTestModLines(lanceur, 'capacite-de-combat', { skill: { id: weaponSkillId('melee') } }, cat)),
     }, arme)),
   ];
 }

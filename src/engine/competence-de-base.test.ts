@@ -65,7 +65,7 @@ describe('Compétence donnée par un Trait (CRB 115 l.33, l.280, l.288)', () => 
 
   it('un Trait donne +1 DR aux Tests de sa Compétence, et à eux seuls (CRB 115 l.11)', () => {
     const c = porteur(NAGEUR.id);
-    const dr = (id: string) => drPassifs(c, { skill: id }, CAT).map((l) => l.dr);
+    const dr = (id: string) => drPassifs(c, { skill: { id } }, CAT).map((l) => l.dr);
     expect([dr('natation'), dr('escalade')]).toEqual([[1], []]);
   });
 });

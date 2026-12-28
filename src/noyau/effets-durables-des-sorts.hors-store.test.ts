@@ -198,10 +198,10 @@ describe('le malus posé par un Sort (#6368)', () => {
 describe('le `testMod` restreint posé par une op ne touche que ses Tests (LDB 16 l.29)', () => {
   const malus = (contexte: Parameters<typeof combatTestPenalty>[1]) => combatTestPenalty(E, contexte, CAT);
   it.each([
-    ['d’un sens', { sense: 'vue' }, { skill: 'perception', sense: 'vue' }, { skill: 'perception', sense: 'ouie' }],
-    ['d’une Compétence', { skills: [{ id: 'charme' }] }, { skill: 'charme' }, { skill: 'perception' }],
-    ['hors d’une Compétence', { exceptSkills: [{ id: 'charme' }] }, { skill: 'perception' }, { skill: 'charme' }],
-    ['d’une maladie', { diseases: ['variole-du-boucher'] }, { skill: 'resistance', disease: 'variole-du-boucher' }, { skill: 'resistance' }],
+    ['d’un sens', { sense: 'vue' }, { skill: { id: 'perception' }, sense: 'vue' }, { skill: { id: 'perception' }, sense: 'ouie' }],
+    ['d’une Compétence', { skills: [{ id: 'charme' }] }, { skill: { id: 'charme' } }, { skill: { id: 'perception' } }],
+    ['hors d’une Compétence', { exceptSkills: [{ id: 'charme' }] }, { skill: { id: 'perception' } }, { skill: { id: 'charme' } }],
+    ['d’une maladie', { diseases: ['variole-du-boucher'] }, { skill: { id: 'resistance' }, disease: 'variole-du-boucher' }, { skill: { id: 'resistance' } }],
   ] as const)('%s', (_cas, borne, vise, autre) => {
     poser(E, { op: 'testMod', amount: -20, ...borne } as unknown as GameOp);
     expect([malus(vise), malus(autre)]).toEqual([-20, 0]);
@@ -210,7 +210,7 @@ describe('le `testMod` restreint posé par une op ne touche que ses Tests (LDB 1
   it('deux Sorts ne se cumulent pas, un Sort restreint et un global compris (LDB 46 l.119)', () => {
     poser(E, { op: 'testMod', amount: -20, skills: [{ id: 'charme' }] } as unknown as GameOp);
     applyOps(E, [{ op: 'testMod', amount: -10 } as GameOp], ctx({ sourceSpellId: 'autre-sort', sourceSpell: { spellId: 'autre-sort', ni: 1, casterId: H.id, label: 'A' }, source: { kind: 'sort', id: 'autre-sort' } }));
-    expect([malus({ skill: 'charme' }), malus({ skill: 'perception' })]).toEqual([-20, -10]);
+    expect([malus({ skill: { id: 'charme' } }), malus({ skill: { id: 'perception' } })]).toEqual([-20, -10]);
   });
 });
 

@@ -19,6 +19,7 @@
  * générés ici — câblés dans le store sous des noms `*Roll`/`*Reroll`/… que le test statique
  * `roll-modal-invariant.hors-store.test.ts` continue de vérifier.
  */
+import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { FermetureDuJet, RaisonDuRefus } from '../engine/journal';
 import type { Jeu } from './etat';
 import { compagnieDeLaPlace, effectifDeLaCompagnie, placeDuHeros } from './compagnies';
@@ -187,7 +188,7 @@ export interface RollInfluenceView {
 const reussiteAchetee = (slot: PendingBase): boolean => !!slot.forcee && !slot.sansDe;
 
 /** La Compétence (id) d'un Test, ou `undefined`. */
-const competenceDuTest = (teste: CeQueTeste | undefined): string | undefined => (teste && 'skill' in teste ? teste.skill?.id : undefined);
+const competenceDuTest = (teste: CeQueTeste | undefined): RefDesignee | undefined => (teste && 'skill' in teste ? teste.skill : undefined);
 
 /** Ce que la relance lit d'un jet : ce qu'il teste, ce qu'en lit une relance gratuite, et celle que lui offre l'adversaire
  *  (`relanceContreLui`) ou son porteur (`relanceTenueDe`). */
@@ -196,7 +197,7 @@ type JetLuParLaRelance = Partial<Pick<JetDeTest, 'teste' | 'relanceOfferte'>> & 
 /** La relance gratuite de `actor` pour `jet`, à défaut celle que porte un de ses `compagnons`. DSLF 079 l.69 */
 function relanceDuJet(actor: Combatant, jet: JetLuParLaRelance | null | undefined, echec: boolean): { porteur: Combatant; effet: ActiveEffect } | undefined {
   for (const porteur of [actor, ...(jet?.compagnons ?? [])]) {
-    const effet = relanceGratuite(porteur, competenceDuTest(jet?.teste), echec, { ...jet, dAutrui: porteur !== actor });
+    const effet = relanceGratuite(porteur, competenceDuTest(jet?.teste)?.id, echec, { ...jet, dAutrui: porteur !== actor });
     if (effet) return { porteur, effet };
   }
   return undefined;
@@ -1003,7 +1004,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     const { cadreDuTest: cadre } = slot as Slot & Pick<RollParticipant, 'cadreDuTest'>;
     const contexte = contexteDuSlot(s2, a, slot, p2);
     const genre = contexte.enDefense ? 'defense' : spec.die?.jetRelance;
-    const tenue = a && genre && relanceTenueDe(a, genre, competenceDuTest(teste), catalogueDu(s2));
+    const tenue = a && genre && relanceTenueDe(a, genre, competenceDuTest(teste)?.id, catalogueDu(s2));
     return {
       porteur: a?.id ?? null, teste, ...(cadre ? { cadre } : {}), ...(spec.die?.composeSonDR ? { composeSonDR: true as const } : {}),
       ...contexte, ...(tenue ? { relanceOfferte: tenue.offerte } : {}),

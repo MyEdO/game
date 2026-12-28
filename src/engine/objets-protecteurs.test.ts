@@ -153,8 +153,8 @@ describe('portée du `testMod` d’un objet (ADE II 04 l.483)', () => {
   it('ne vaut que pour sa Compétence et son contexte, en combat comme en dehors', () => {
     const c = porteur('cuivre');
     for (const lire of [
-      (skill: string, contexte?: 'poison') => combatTestPenalty(c, { skill, contexte }, cat),
-      (skill: string, contexte?: 'poison') => testStatePenalty(c, skill, { contexte }, cat),
+      (skill: string, contexte?: 'poison') => combatTestPenalty(c, { skill: { id: skill }, contexte }, cat),
+      (skill: string, contexte?: 'poison') => testStatePenalty(c, { id: skill }, { contexte }, cat),
     ]) {
       expect(lire('resistance', 'poison')).toBe(30);
       expect(lire('resistance')).toBe(0);

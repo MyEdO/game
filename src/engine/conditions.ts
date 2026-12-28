@@ -1270,7 +1270,7 @@ export function isMagicallyAsleep(c: Combatant): boolean {
 }
 
 /** Ce qu'un `testMod` lit du Test pour sa portée (`porteeDuTestMod`). */
-export type PorteeDuTest = Pick<EtatTestCtx, 'skill' | 'spec' | 'contexte' | 'psych' | 'vsGroups' | 'psychGroups' | 'domaine' | 'menace'>;
+export type PorteeDuTest = Pick<EtatTestCtx, 'skill' | 'contexte' | 'psych' | 'vsGroups' | 'psychGroups' | 'domaine' | 'menace'>;
 
 /** La portée d'un `testMod`, passif ou effet actif. */
 type PorteeDuModificateur = Pick<Extract<GameOp, { op: 'testMod' }>, 'contexte' | 'saufContexte' | 'menace' | 'siVise'> & { skills?: readonly { readonly id: string; readonly spec?: string }[]; psych?: readonly string[]; groupes?: readonly string[]; domains?: readonly string[] };
@@ -1282,7 +1282,7 @@ type PorteeDuModificateur = Pick<Extract<GameOp, { op: 'testMod' }>, 'contexte' 
  *  lit au Contre-sort seul (`drContreLeSortQuiVise`).
  *  LDB 09 l.126 ; CRB 028 l.220 ; DSLF 060 l.49 ; GMB 23 l.23 ; HEPG 16 l.42 ; HEPG 30 l.57 ; MSRC 04 l.128 ; RM 48 l.183 */
 export function porteeDuTestMod(portee: PorteeDuModificateur, ctx: PorteeDuTest, cat: Catalogue): boolean {
-  return !portee.siVise && (portee.skills == null || portee.skills.some((r) => r.id === ctx.skill && (r.spec === undefined || r.spec === ctx.spec)))
+  return !portee.siVise && (portee.skills == null || portee.skills.some((r) => ctx.skill !== undefined && refCouvre(r, ctx.skill)))
     && (portee.contexte == null || contexteTenu(portee.contexte, ctx, cat))
     && (portee.saufContexte == null || !contexteTenu(portee.saufContexte, ctx, cat))
     && (portee.menace == null || portee.menace === ctx.menace)
@@ -1433,7 +1433,7 @@ export type SujetDAvantage = SujetDeLaLigneTests & Omit<EtatTestCtx, 'skill' | '
  *  donne l'Avantage ou le dé des unités (`matchApplies`, `whenHolds` pour ses Conditions). Seul lieu qui les rend.
  *  CRB 024 l.50-54 ; CRB 115 l.62 ; CRB 021 l.5, l.680 */
 export function sourcesDAvantage(c: Combatant, sujet: SujetDAvantage, whenHolds: JugeDesConditions, cat: Catalogue): LigneDeSource[] {
-  const ctx: EtatTestCtx = { ...sujet, skill: sujet.skill?.id, spec: sujet.skill?.spec, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) };
+  const ctx: EtatTestCtx = { ...sujet, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) };
   const sources: { ref: CodexTarget; sens: LigneDeSource['sens'] }[] = [
     ...passifsAvecLesTraits(c, cat).flatMap((m) => (m.op.op === 'testMod' && (m.op.unite === 'avantage' || (m.op.unite === 'desavantage' && m.kind !== 'etat')) && m.src && etatScopeApplies(c, m.op, ctx, cat) ? [{ ref: m.src, sens: m.op.unite }] : [])),
     ...effectiveTalents(c, cat)
@@ -1508,7 +1508,7 @@ export function cransPassifs(c: Combatant, ctx: EtatTestCtx, difficulty: Difficu
 /** Ce que les effets actifs (`drDesEffets`) et les crans de Difficulté des passifs (`cransPassifs`) de `c` ajoutent à son Test
  *  `sujet` de Difficulté `difficulty` : lu par la ligne d'un jet et par le dé jeté sans elle. LDB 12 l.92-94 ; CRB 024 l.58-75 */
 export function lignesDuTesteur(c: Combatant, sujet: SujetContextualise & Pick<EtatTestCtx, 'sense'>, difficulty: Difficulty, cat: Catalogue): ModificateursDuTest {
-  const ctx: EtatTestCtx = { ...contexteDesEtats(c, sujet, sujet.sense, cat), skill: sujet.skill?.id };
+  const ctx = contexteDesEtats(c, sujet, sujet.sense, cat);
   const lues: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
   verser(lues, ...drDesEffets(c, ctx, cat), ...cransPassifs(c, ctx, difficulty, cat));
   return lues;
@@ -1587,10 +1587,7 @@ export function isMovementSkill(skill: string | undefined = undefined, cat: Cata
 /** CONTEXTE d'un Test lu par le pool d'États (LDB 16 l.13) : Compétence testée, sens sollicité,
  *  maladie à laquelle le Test résiste, déplacement déclaré, Caractéristique testée (absente : celle de la Compétence),
  *  portée de l'attaque quand le Test en est une. */
-export interface EtatTestCtx { skill?: string;
-  /** La Spécialisation de la Compétence testée. VDM 03 l.485 */
-  spec?: string;
-  sense?: PairedSense; disease?: string; movement?: boolean; characteristic?: CharKey; attaque?: Exclude<PorteeDAssaut, 'all'>; contexte?: ContexteDeTest; psych?: string;
+export interface EtatTestCtx { skill?: RefDesignee; sense?: PairedSense; disease?: string; movement?: boolean; characteristic?: CharKey; attaque?: Exclude<PorteeDAssaut, 'all'>; contexte?: ContexteDeTest; psych?: string;
   /** Le Domaine d'une incantation (`JetDeTest.domaine`). */
   domaine?: string;
   /** Les Groupes de l'interlocuteur du Test (`FlowTest.vsGroups`). */
@@ -1615,11 +1612,11 @@ export interface EtatTestCtx { skill?: string;
 /** Le Test implique-t-il un déplacement (LDB 16 l.35, l.64) ? Compétence classée `movement`, ou Test que
  *  l'appelant déclare tel (`movement` — l'Empoignade, LDB 16 l.64). */
 function impliqueDeplacement(ctx: EtatTestCtx, cat: Catalogue): boolean {
-  return !!ctx.movement || isMovementSkill(ctx.skill, cat);
+  return !!ctx.movement || isMovementSkill(ctx.skill?.id, cat);
 }
 
 /** La Caractéristique du Test `ctx` : celle qu'il nomme, sinon celle de sa Compétence. */
-const caracteristiqueDuTest = (ctx: PorteeDuTest & Pick<EtatTestCtx, 'characteristic'>, cat: Catalogue): CharKey | undefined => ctx.characteristic ?? entreeDe('skills', ctx.skill, cat)?.characteristic;
+const caracteristiqueDuTest = (ctx: PorteeDuTest & Pick<EtatTestCtx, 'characteristic'>, cat: Catalogue): CharKey | undefined => ctx.characteristic ?? entreeDe('skills', ctx.skill?.id, cat)?.characteristic;
 
 /** Une pénalité d'État RESTREINTE pèse-t-elle sur ce Test ? Sens (LDB 16 l.29, l.45) : la Compétence
  *  l'implique (`SkillData.senses`) et le Test, s'il nomme son sens, nomme celui-là. Déplacement (LDB 16 l.35, l.64). Contexte et Trait Psychologique
@@ -1638,8 +1635,8 @@ type PorteeDUnPassif = PorteeDuModificateur & Pick<Extract<GameOp, { op: 'testMo
 function porteeAtteinte(c: Combatant, op: PorteeDUnPassif, ctx: EtatTestCtx, cat: Catalogue): boolean {
   if (!porteeDuTestMod(op, ctx, cat)) return false;
   if (op.movementOnly && !impliqueDeplacement(ctx, cat)) return false;
-  if (op.sense && !(entreeDe('skills', ctx.skill, cat)?.senses?.includes(op.sense) && (ctx.sense == null || ctx.sense === op.sense))) return false;
-  if (op.exceptSkills?.some((r) => r.id === ctx.skill)) return false;
+  if (op.sense && !(entreeDe('skills', ctx.skill?.id, cat)?.senses?.includes(op.sense) && (ctx.sense == null || ctx.sense === op.sense))) return false;
+  if (op.exceptSkills?.some((r) => r.id === ctx.skill?.id)) return false;
   if (op.characteristic && op.characteristic !== caracteristiqueDuTest(ctx, cat)) return false;
   if (op.attaque && !(ctx.attaque && (op.attaque === 'all' || op.attaque === ctx.attaque))) return false;
   if (op.diseases && !op.diseases.some((id) => id === ctx.disease)) return false;
@@ -1650,7 +1647,7 @@ function porteeAtteinte(c: Combatant, op: PorteeDUnPassif, ctx: EtatTestCtx, cat
 function contexteDuJetDe(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, cat: Catalogue, monde?: () => ConditionCtx['monde']): EtatTestCtx | null {
   const { teste, contexte, psych, domaine, menace, attaque, autrePartie } = jet;
   return 'puissance' in teste ? null : {
-    skill: teste.skill?.id, spec: teste.skill?.spec, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, psych, domaine, menace, autrePartie,
+    skill: teste.skill, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, psych, domaine, menace, autrePartie,
     ...(attaque ? { attaque: attaque.mode, autrePartie: attaque.contre } : {}),
     get monde() { return monde?.(); },
   };
@@ -1781,12 +1778,12 @@ export function activeCharTestMod(c: Combatant, ck: import('./types').CharKey, c
 }
 /** Pénalité aux Tests HORS COMBAT de la Compétence `skill`, en lignes nommées : celles de `combatTestPenaltyParts`, lues au
  *  contexte de ce Test. `testStatePenalty` en est la somme. */
-export const testStatePenaltyParts = (c: Combatant, skill: string | undefined = undefined, ctx: Omit<EtatTestCtx, 'skill'> = {}, cat: Catalogue = catalogueDuProcessus()): ModLine[] =>
+export const testStatePenaltyParts = (c: Combatant, skill: RefDesignee | undefined = undefined, ctx: Omit<EtatTestCtx, 'skill'> = {}, cat: Catalogue = catalogueDuProcessus()): ModLine[] =>
   combatTestPenaltyParts(c, { ...ctx, skill }, cat);
 
 /** Σ de `testStatePenaltyParts` — la VALEUR que roule `testValue` (l'affichage et le jet ne peuvent
  *  pas diverger : ils lisent les mêmes composantes), miroir de `combatTestPenalty`. */
-export function testStatePenalty(c: Combatant, skill: string | undefined = undefined, ctx: Omit<EtatTestCtx, 'skill'> = {}, cat: Catalogue = catalogueDuProcessus()): number {
+export function testStatePenalty(c: Combatant, skill: RefDesignee | undefined = undefined, ctx: Omit<EtatTestCtx, 'skill'> = {}, cat: Catalogue = catalogueDuProcessus()): number {
   return testStatePenaltyParts(c, skill, ctx, cat).reduce((s, p) => s + p.value, 0);
 }
 

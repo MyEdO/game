@@ -95,7 +95,7 @@ describe('ce que l’aura prête (DPG 34 l.283-337)', () => {
   it('Bravoure : +10 par rune aux Tests de Psychologie, en combat comme hors de lui, à aucun autre (l.283)', () => {
     expect([gains('rune-de-bravoure', 1, PSYCH), gains('rune-de-bravoure', 3, PSYCH), gains('rune-de-bravoure', 3, { skill: { id: 'calme' } })]).toEqual([[10, 10, 0], [30, 30, 0], [0, 0, 0]]);
     const [porteur] = lus(auCombat([corps('porteur', 0, 'nain', { items: [grave('relique', 'rune-de-bravoure')] })]));
-    expect(combatTestPenalty(porteur, { skill: 'calme', contexte: 'psych' }, cat)).toBe(10);
+    expect(combatTestPenalty(porteur, { skill: { id: 'calme' }, contexte: 'psych' }, cat)).toBe(10);
   });
   it('Bravoure en exploration : le groupe la partage, et la perd quand l’objet s’en va (l.283)', () => {
     const banc = ouvrirLeBanc();

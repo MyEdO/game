@@ -429,8 +429,8 @@ describe('chasser une proie', () => {
     b.setState((s) => ({ personnesVues: { [s.scene!.id]: { proie: 'La proie' } } as never }));
     lancer(b, 'seigneur-de-la-chasse', { choix: 'chasser/proie' });
     const vers = (contre: string) => {
-      const sujet = { skill: 'corps-a-corps', attaque: 'melee', autrePartie: contre } as const;
-      return [testStatePenalty(lu(b, 'mage'), 'corps-a-corps', sujet, cat(b)), drDesEffets(lu(b, 'mage'), sujet, cat(b)).reduce((n, l) => n + l.dr, 0)];
+      const sujet = { skill: { id: 'corps-a-corps' }, attaque: 'melee', autrePartie: contre } as const;
+      return [testStatePenalty(lu(b, 'mage'), { id: 'corps-a-corps' }, sujet, cat(b)), drDesEffets(lu(b, 'mage'), sujet, cat(b)).reduce((n, l) => n + l.dr, 0)];
     };
     expect([vers('proie'), vers('autre')]).toEqual([[points, dr], [0, 0]]);
   });
@@ -473,7 +473,7 @@ describe('faire dire, faire voir', () => {
     const b = ouvrir('4e', [mage(), pion('sorcier', 'ennemi', 7), loin()]);
     lancer(b, 'malediction-de-la-langue-traitresse', { sur: ['sorcier'], de: 99, choix });
     const c = lu(b, 'sorcier');
-    expect([castBlockedBy(c, 'langue', cat(b)) !== null, testStatePenalty(c, 'charme', {}, cat(b))]).toEqual([empechee, points]);
+    expect([castBlockedBy(c, 'langue', cat(b)) !== null, testStatePenalty(c, { id: 'charme' }, {}, cat(b))]).toEqual([empechee, points]);
   });
 
   it.each([[[], false], [[{ id: 'demoniaque', value: 8 }], true]])('Détection de démon : le corps aux Traits %j se dit : %s (LDB 50 l.23)', (traits, dit) => {

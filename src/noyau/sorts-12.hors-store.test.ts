@@ -189,7 +189,7 @@ describe('Bête, Cieux et Feu', () => {
     lancer(b, 'couronne-de-flammes');
     const c = lu(b, 'mage');
     expect([skillDRBonus(c, { id: 'focalisation', spec: 'feu' } as never, { domaine: 'feu' } as never, cat(b)), skillDRBonus(c, { id: 'focalisation', spec: 'bete' } as never, { domaine: 'bete' } as never, cat(b))]).toEqual([1, 0]);
-    expect([drDe(b, 'mage', { skill: 'langue', contexte: 'incantation', domaine: 'feu' }), drDe(b, 'mage', { skill: 'langue', contexte: 'incantation', domaine: 'bete' })]).toEqual([1, 0]);
+    expect([drDe(b, 'mage', { skill: { id: 'langue' }, contexte: 'incantation', domaine: 'feu' }), drDe(b, 'mage', { skill: { id: 'langue' }, contexte: 'incantation', domaine: 'bete' })]).toEqual([1, 0]);
   });
 });
 
@@ -260,7 +260,7 @@ describe('Magie naturelle et Sorcellerie', () => {
   it('Charme protecteur : +2 DR contre la magie et la Corruption', () => {
     const b = ouvrir('5e', [mage(), loin()]);
     lancer(b, 'charme-protecteur');
-    expect(['magie', 'corruption', 'poison'].map((menace) => drDe(b, 'mage', { skill: 'calme', menace }))).toEqual([2, 2, 0]);
+    expect(['magie', 'corruption', 'poison'].map((menace) => drDe(b, 'mage', { skill: { id: 'calme' }, menace }))).toEqual([2, 2, 0]);
   });
   it('Bonne volonté : +1 DR aux Tests de Sociabilité dans la zone', () => {
     const b = ouvrir('5e', [mage(), pion('h', 'heros', 6), loin()]);
@@ -287,7 +287,7 @@ describe('Magie naturelle et Sorcellerie', () => {
     const b = ouvrir('5e', [mage(), pion('h', 'heros', 9, { fortune }), loin()]);
     lancer(b, 'malediction-de-malchance', { sur: ['h'] });
     expect([relanceDOffice(b.getState(), 'h', de), relanceDOffice(b.getState(), 'mage', de)]).toEqual([relance, false]);
-    expect(drDe(b, 'h', { skill: 'calme' })).toBe(-1);
+    expect(drDe(b, 'h', { skill: { id: 'calme' } })).toBe(-1);
   });
   it.each([[false, 1], [true, 6]] as const)('Malédiction de malchance posée %s : au premier dé de 5, la Résistance laisse %i Sonné', (maudite, n) => {
     const b = ouvrir('5e', [mage(), pion('e', 'ennemi', 9), loin()]);
@@ -350,7 +350,7 @@ describe('Miracles', () => {
   it('Secours de Rhya : +1 DR à qui n’a plus d’État', () => {
     const b = ouvrir('5e', [mage({ conditions: [{ id: 'aveugle', value: 1 }] as never }), loin()]);
     lancer(b, 'secours-de-rhya');
-    expect([hasCondition(lu(b, 'mage'), 'aveugle'), drDe(b, 'mage', { skill: 'calme' })]).toEqual([false, 1]);
+    expect([hasCondition(lu(b, 'mage'), 'aveugle'), drDe(b, 'mage', { skill: { id: 'calme' } })]).toEqual([false, 1]);
   });
   it.each([[['e', 'h'], ['e', 'h']], [['h'], ['mage']]] as const)('Comète à deux queues sur %j frappe %j', (dans, frappes) => {
     const b = ouvrir('5e', [mage(), pion('e', 'ennemi', 12), pion('h', 'heros', 13), loin()]);

@@ -316,7 +316,7 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): ActGateOutc
       if (res.success) return [jete];
       if (!echec) { rate = true; return [jete]; }
       return [jete, ...subirLEchec(get, c, { ops: echec, ...(src ? { source: src } : {}) })];
-    }, { modifier: combatTestPenalty(c, { ...contexteDesEtats(c, teste, undefined, cat), skill: teste.skill?.id }, cat) }));
+    }, { modifier: combatTestPenalty(c, contexteDesEtats(c, teste, undefined, cat), cat) }));
   }
   if (rate) trancher();
   return out;

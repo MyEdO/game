@@ -5,7 +5,7 @@
  *    table du navire, que `appliquerAuNavire` programme ;
  *  - `zone` (`zones`) : sort (sa zone, `placeSpellZone`), effet déclenché d'une source que `effectSourcesOf` énumère
  *    (crochet `onZone` du walker de combat), hors des déclencheurs tirés hors du combat (`DECLENCHEURS_HORS_COMBAT`) ;
- *  - `grantFreeAttack` (`attaquesGratuites`) : sort (`mettreLesFrappesEnFile`), effet déclenché à `onHit`, `onCharged`, `onGainCondition` ou `onCombatEnd` (`resolveFreeAttacks`), passif
+ *  - `grantFreeAttack` (`attaquesGratuites`) : sort (`mettreLesFrappesEnFile`), effet déclenché à `onHit`, `onCharged`, `onGainCondition`, `onRoundStart` ou `onCombatEnd` (`resolveFreeAttacks`), passif
  *    de Psychologie (`sourcesDesGratuitesDArme`), effet d'une manœuvre (`poursuivreLesFrappes`, #7491) ;
  *  - `breakBlade` (`marqueursDeCombat`) : aucun conteneur d'auteur ;
  *  - `summon`, `scheduleRespawn`, `interruptFocus`, `incantationImparfaite`, `lierLaBete`, `naitreLeFamilier`, `desapprendreLeTrait` (`opsDuWalkerDeCombat`, #5698, #7465) : sort, effet déclenché d'une source que
@@ -292,10 +292,10 @@ describe('#5676 — l’attaque gratuite passive d’un État psychologique ne s
   });
 });
 
-describe('#5676 — l’attaque gratuite d’un effet déclenché ne se joue qu’à `onHit`, `onCharged`, `onGainCondition` ou `onCombatEnd`', () => {
+describe('#5676 — l’attaque gratuite d’un effet déclenché ne se joue qu’à `onHit`, `onCharged`, `onGainCondition`, `onRoundStart` ou `onCombatEnd`', () => {
   const effets = champ('traits.json', 'effects');
 
-  it.each(['onHit', 'onCharged', 'onGainCondition'])('%s : admise', (trigger) => {
+  it.each(['onHit', 'onCharged', 'onGainCondition', 'onRoundStart'])('%s : admise', (trigger) => {
     expect(fautes(effets, declenche([GRATUITE], trigger))).toEqual([]);
   });
 
@@ -307,9 +307,9 @@ describe('#5676 — l’attaque gratuite d’un effet déclenché ne se joue qu�
     expect(fautes(effets, declenche([versLePlusProche], 'onHit'))).toEqual([faute]);
   });
 
-  it.each(['onTurnStart', 'onCrit', 'onRoundStart'])('%s : refusée à son déclencheur', (trigger) => {
+  it.each(['onTurnStart', 'onCrit'])('%s : refusée à son déclencheur', (trigger) => {
     expect(fautes(effets, declenche([GRATUITE], trigger))).toEqual([
-      `0.trigger attaque gratuite au déclencheur « ${trigger} » : « grantFreeAttack » ne se joue qu’à « onHit » ou « onCharged » ou « onGainCondition » ou « onCombatEnd ».`,
+      `0.trigger attaque gratuite au déclencheur « ${trigger} » : « grantFreeAttack » ne se joue qu’à « onHit » ou « onCharged » ou « onGainCondition » ou « onRoundStart » ou « onCombatEnd ».`,
     ]);
   });
 });

@@ -258,7 +258,7 @@ describe('`baseTestModLines` — les Précipitations lisent la Compétence que l
   const meteo = (lines: ReturnType<typeof baseTestModLines>) => lignesDe(lines, RULE_REF['meteo-maritime']).map((l) => l.value);
 
   it('un Test d’Athlétisme porte le −30 de sa Compétence, pas le −10 du Test de Caractéristique', () => {
-    expect(meteo(baseTestModLines(surLePont(), 'agilite', { skill: 'athletisme' }, catMeteo))).toEqual([-30]);
+    expect(meteo(baseTestModLines(surLePont(), 'agilite', { skill: { id: 'athletisme' } }, catMeteo))).toEqual([-30]);
   });
 
   it('sans Compétence déclarée (Empoignade, Test de Force) : le −10 de « tous les autres Tests »', () => {

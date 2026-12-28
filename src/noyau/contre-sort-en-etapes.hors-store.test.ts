@@ -265,7 +265,7 @@ describe('#6586 — Contre-sort en étapes : la valeur de la rangée', () => {
     };
     const saine = cible([]);
     const extenuee = cible([{ id: COND.extenue, value: 2 }]);
-    const etats = testStatePenalty(combattant('ilyanwe'), 'langue', {}, g().catalogue);
+    const etats = testStatePenalty(combattant('ilyanwe'), { id: 'langue' }, {}, g().catalogue);
     expect(etats, 'prémisse : l’État pénalise Langue (Magick)').toBeLessThan(0);
     expect(extenuee).toBe(saine + etats);
   });

@@ -88,7 +88,7 @@ describe('une liste passive porte ses quantités en nombre', () => {
 describe('deux Sorts qui donnent des DR au même Test ne s’additionnent pas (LDB 46 l.119)', () => {
   const global = (amount: number) => ({ op: 'testMod', amount, unite: 'dr' }) as GameOp;
   const borne = (amount: number) => ({ op: 'testMod', amount, unite: 'dr', skills: [{ id: 'charme' }] }) as GameOp;
-  const drs = (c: Combatant, skill: string) => [...drDesEffets(c, { skill }, CAT_5E), ...drPassifs(c, { skill }, CAT_5E)].map((l) => l.dr);
+  const drs = (c: Combatant, skill: string) => [...drDesEffets(c, { skill: { id: skill } }, CAT_5E), ...drPassifs(c, { skill: { id: skill } }, CAT_5E)].map((l) => l.dr);
   const avec = (a: GameOp, b: GameOp) => { const c = hero(); poser(c, [a], 'sort-a', {}, CAT_5E); poser(c, [b], 'sort-b', {}, CAT_5E); return c; };
 
   it('le meilleur des deux vaut, qu’il soit global ou borné à la Compétence', () => {

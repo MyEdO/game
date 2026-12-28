@@ -60,7 +60,7 @@ function lancer(combat: ReturnType<typeof auCombat>, id: string, cible: string, 
 const jet = <T extends JetDeTest['teste']>(porteur: string, teste: T, plus: Partial<JetDeTest> = {}): JetDeTest & { readonly teste: T } => ({ ...plus, porteur, teste });
 /** La cible à 50 de `c`, sous ce que ses effets donnent au Test `j`, comme la compose la ligne du jet. */
 const cibleDe = (c: Combatant, { teste, attaque, ...q }: JetDUneFiche) => {
-  const ctx = { ...q, skill: teste.skill?.id, attaque: attaque?.mode };
+  const ctx = { ...q, skill: teste.skill, attaque: attaque?.mode };
   return cibleDuTest(50, 'intermediaire', combatTestPenalty(c, ctx, CAT), undefined, sommeDesModificateursDR(drDesEffets(c, ctx, CAT)));
 };
 /** Le DR et le dé du Test `j` de `c`, le dé à 35. */
@@ -315,7 +315,7 @@ describe('Les contextes de Test nommés', () => {
 
   it('Traversée rapide : +10 pour éviter Empêtré, porté par les Tests dont l’échec le pose (VDM 11 l.475)', () => {
     const { qui } = choisir(auCombat({ id: 'c', x: 3 }), 'traversee-rapide', 'l');
-    const lignes = (contexte?: 'empetre') => testStatePenaltyParts(qui('l'), 'esquive', contexte ? { contexte } : {}, CAT).reduce((n, l) => n + l.value, 0);
+    const lignes = (contexte?: 'empetre') => testStatePenaltyParts(qui('l'), { id: 'esquive' }, contexte ? { contexte } : {}, CAT).reduce((n, l) => n + l.value, 0);
     expect([lignes(), lignes('empetre')]).toEqual([0, 10]);
   });
 });
@@ -446,7 +446,7 @@ describe('Les clauses sous un choix', () => {
     const sons = (['c>l', 'c>loin', 'loin>c'] as const).filter((p) => { const [de, vers] = p.split('>'); return sonParvient(qui(de), qui(vers)); });
     expect(sons).toEqual([]);
     expect(sansVoix(qui('c'), CAT)).toBeNull();
-    const magie = (id: string) => [...drDesEffets(qui(id), { skill: 'langue', contexte: 'incantation' }, CAT), ...drDuPorteur(qui(id), { teste: LANGUE, contexte: 'incantation' }, false, {}, CAT).toute].map((l) => [l.dr, l.ref?.id]);
+    const magie = (id: string) => [...drDesEffets(qui(id), { skill: { id: 'langue' }, contexte: 'incantation' }, CAT), ...drDuPorteur(qui(id), { teste: LANGUE, contexte: 'incantation' }, false, {}, CAT).toute].map((l) => [l.dr, l.ref?.id]);
     expect([magie('l'), magie('c'), magie('loin')]).toEqual([[[-3, 'silence']], [[-3, 'silence']], []]);
   });
 

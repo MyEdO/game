@@ -326,7 +326,7 @@ describe('Augure : le Tableau d’Augure par le DR du Test du preneur, les symbo
       return banc.getState().journal.slice(n).flatMap((e) => ('revele' in e && (e.revele as { quoi: string }).quoi === 'presages' ? [(e.revele as unknown as { effets: string[] }).effets] : []));
     };
     const jeter = (id: string) => jeterLeTest({ porteur: a.id, teste: { skill: { id } } }, cibleDuTest(50 as never, 'intermediaire'), battleRng()).sl;
-    const portes = (id: string) => sommeDesModificateursDR(drDesEffets(sien(), { skill: id }, banc.getState().catalogue));
+    const portes = (id: string) => sommeDesModificateursDR(drDesEffets(sien(), { skill: { id } }, banc.getState().catalogue));
     expect([symboles(), lus()]).toEqual([[effet], [[effet]]]);
     for (const [i, id] of competences.entries()) {
       expect(portes(id)).toBe(dr);
@@ -344,7 +344,7 @@ describe('Augure : le Tableau d’Augure par le DR du Test du preneur, les symbo
     pratiquer(banc.getState, a.id, 'augure');
     confirmerLeTestDuFlow(banc, true, 4);
     draineEtapes(banc.getState, 40, poseSurDeNonTombe(8));
-    const porte = (spec: string) => sommeDesModificateursDR(drDesEffets(banc.getState().party.find((c) => c.id === a.id)!, { skill: 'corps-a-corps', spec }, banc.getState().catalogue));
+    const porte = (spec: string) => sommeDesModificateursDR(drDesEffets(banc.getState().party.find((c) => c.id === a.id)!, { skill: { id: 'corps-a-corps', spec } }, banc.getState().catalogue));
     const jeter = (spec: string) => jeterLeTest({ porteur: a.id, teste: { skill: { id: 'corps-a-corps', spec } } }, cibleDuTest(50 as never, 'intermediaire'), battleRng());
     expect([porte('escrime'), porte('base')]).toEqual([0, 1]);
     jeter('escrime');

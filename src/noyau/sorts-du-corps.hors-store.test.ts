@@ -78,7 +78,7 @@ describe('Fauche-démon (LDB 48 l.341)', () => {
 describe('Destrier d’Ombre (LDB 48 l.605 ; VDM 08 l.364)', () => {
   it.each([['ombres', 20], ['feu', -20]] as const)('au Domaine %s, le cavalier du Destrier monte à %i, et lui seul', (spec, ecart) => {
     const b = ouvrir('4e', [mage(talent('magie-des-arcanes', spec)), pion('ami', 'heros', 5), loin()]);
-    const monter = (id: string) => testStatePenaltyParts(lu(b, id), 'chevaucher', {} as never, cat(b)).reduce((n, l) => n + l.value, 0);
+    const monter = (id: string) => testStatePenaltyParts(lu(b, id), { id: 'chevaucher' }, {} as never, cat(b)).reduce((n, l) => n + l.value, 0);
     const avant = monter('mage'), ami = monter('ami');
     lancer(b, 'destrier-d-ombre');
     const destrier = b.getState().battle!.combatants.find((c) => c.summon)!;
@@ -521,7 +521,7 @@ describe('Commander la Légion (AA 06 l.477)', () => {
     b.setState((s) => ({ scene: { ...s.scene!, metresPerTile: 20 } }));
     const avant = entendent();
     lancer(b, 'commander-la-legion', { sur: ['mage'] });
-    const [vus, dos] = [entendent(), testStatePenaltyParts(lu(b, 'mage'), 'commandement', {}, cat(b)).map((l) => l.value)];
+    const [vus, dos] = [entendent(), testStatePenaltyParts(lu(b, 'mage'), { id: 'commandement' }, {}, cat(b)).map((l) => l.value)];
     expect([avant, vus, dos]).toEqual([[], ['loup'], [10]]);
   });
 });
