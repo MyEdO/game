@@ -123,11 +123,12 @@ function branches(d: Deroulee): Branche[] {
 }
 /** Les colonnes qu'ouvre le plus long chemin de `b`, la sienne comprise. */
 const profondeur = (b: Branche): number => 1 + Math.max(0, ...(b.groupes ?? []).map(profondeur));
+type Resultat = { entree: Entree; chemin: string; rang: number };
 /** Les entrées de `b` dont le texte, chemin compris, contient chaque mot du filtre, chacune à son `rang` : 0 si son nom
  *  commence par la saisie, 1 s'il en contient chaque mot, 2 sinon. Chaque groupe les range par rang, et ses groupes par
  *  leur meilleure entrée, l'ordre de l'arbre départageant ; les entrées de la racine, sans en-tête, restent en tête.
  *  MyEdO/game#6554 */
-function aPlat(b: Branche, mots: string[], chemin: string[] = []): { entree: Entree; chemin: string; rang: number }[] {
+function aPlat(b: Branche, mots: string[], chemin: string[] = []): Resultat[] {
   const ici = (b.entrees ?? []).flatMap((entree) => {
     const nom = pourLeFiltre(entree.nom);
     const texte = pourLeFiltre([...chemin, entree.nom, entree.precision ?? ''].join(' '));
@@ -138,9 +139,25 @@ function aPlat(b: Branche, mots: string[], chemin: string[] = []): { entree: Ent
   const parRang = (blocs: (typeof ici)[]) => blocs.filter((x) => x.length).sort((x, y) => x[0].rang - y[0].rang).flat();
   return chemin.length ? parRang([ici, ...groupes]) : [...ici, ...parRang(groupes)];
 }
+/** Le début du mot `m` que son féminin et son pluriel gardent, de quatre lettres au moins. */
+const racineDuMot = (m: string): string => {
+  const racine = m.replace(/(?:esse|euse|ere|ienne|rice|e)?s?$/, '');
+  return racine.length < 4 ? m.slice(0, 4) : racine;
+};
+/** Ce que la saisie `saisie` trouve dans `arbre` : ses mots, sinon leurs racines (`racineDuMot`) ; à défaut, sous `proche`,
+ *  ce qui en contient un, le mot le plus long d'abord. */
+function resultats(arbre: Branche, saisie: string): { trouves: Resultat[]; proche: boolean } {
+  const mots = motsDuFiltre(saisie), racines = mots.map(racineDuMot);
+  for (const cherches of [mots, racines]) {
+    const trouves = aPlat(arbre, cherches);
+    if (trouves.length) return { trouves: trouves.slice(0, RESULTATS), proche: false };
+  }
+  const parMot = racines.length > 1 ? racines.filter((m) => m.length >= 4).sort((a, b) => b.length - a.length).map((m) => aPlat(arbre, [m])) : [];
+  return { trouves: (parMot.find((r) => r.length) ?? []).slice(0, RESULTATS), proche: true };
+}
 /** Les lignes de la colonne `col` : les groupes puis les entrées de sa branche, ou les résultats du filtre. */
 function lignes(d: Deroulee, col: number): LigneDeLaListe[] {
-  if (d.filtre) return aPlat(d.arbre, motsDuFiltre(d.filtre)).slice(0, RESULTATS);
+  if (d.filtre) return resultats(d.arbre, d.filtre).trouves;
   const b = branches(d)[col];
   return [...(b.groupes ?? []).map((groupe) => ({ groupe })), ...(b.entrees ?? []).map((entree) => ({ entree, chemin: '' }))];
 }
@@ -164,11 +181,10 @@ function dessiner(d: Deroulee, montrer = false): void {
   };
   let colonnes: string;
   if (d.filtre) {
-    const resultats = lignes(d, 0);
-    colonnes = `<div class="colonne">${resultats.map((l, rang) => {
-      const chemin = 'chemin' in l ? l.chemin : '';
-      const avant = resultats[rang - 1];
-      return `${chemin && (!avant || !('chemin' in avant) || avant.chemin !== chemin) ? `<div class="en-tete">${esc(chemin)}</div>` : ''}${ligne(l, 0, rang)}`;
+    const { trouves, proche } = resultats(d.arbre, d.filtre);
+    colonnes = `<div class="colonne">${proche && trouves.length ? '<p class="aucun">Rien de tel. Au plus près :</p>' : ''}${trouves.map((l, rang) => {
+      const { chemin } = l;
+      return `${chemin && trouves[rang - 1]?.chemin !== chemin ? `<div class="en-tete">${esc(chemin)}</div>` : ''}${ligne(l, 0, rang)}`;
     }).join('') || '<p class="aucun">Aucun résultat</p>'}</div>`;
   } else {
     const colonne = (col: number) => lignes(d, col).map((l, rang) => ligne(l, col, rang)).join('');

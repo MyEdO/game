@@ -40,7 +40,7 @@ export type { Get } from './flowTypes';
 export type { Jeton } from './plateforme';
 export { horlogeVirtuelle, PLAFOND_DE_REPRISES, type Programme } from './horlogeVirtuelle';
 export { integritesDeLieu } from './integrite';
-export { argsAvecIntentionLocale, porteesDuTour } from './localIntent';
+export { argsAvecIntentionLocale, armedIntentPortee, porteesDuTour } from './localIntent';
 export { marcheDe, routeDuTrace } from './conduiteDeCoque';
 export { previewAttack } from './combat/apercu';
 export { activeCombatant } from './combat/arme';
@@ -416,6 +416,7 @@ export {
   type PorteeDeComposition,
 } from './apparence/composition';
 export {
+  couleursTirees,
   formeDuCombattant,
   porteeDuCombattant,
   vehiculeDuCombattant,

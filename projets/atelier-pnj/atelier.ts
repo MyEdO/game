@@ -61,6 +61,7 @@ import {
   refusDuParcours,
   texteDeLaFaute,
   libelleDuStatut,
+  couleursTirees,
   libelleDeCouleur,
   makeRNG,
   ouvrirLEdition,
@@ -765,15 +766,20 @@ export function identifie(ent: SceneEntity, sexe: 'M' | 'F', graine: number, nom
 }
 
 /** L'apparence que le noyau tire à `ent` sur la graine `graine` (âge, taille, yeux, cheveux, `ficheEditee` d'un individu
- *  de race), en une ligne ; `undefined` s'il n'est pas d'une race qui en tire. MyEdO/game#5815 */
-export function apparenceTiree(ent: SceneEntity, graine: number): string | undefined {
-  const d = ficheEditee(aLaGraine(ent, graine), NARRATIF, catalogue())?.details;
-  return d && physiqueEnUneLigne(d);
+ *  de race), en une ligne, et `ent` dessiné à ses couleurs ; `undefined` s'il n'est pas d'une race qui en tire.
+ *  MyEdO/game#5815, #7945 */
+export function avecApparenceTiree(ent: SceneEntity, graine: number): { ent: SceneEntity; apparence: string } | undefined {
+  const details = ficheEditee(aLaGraine(ent, graine), NARRATIF, catalogue())?.details;
+  if (!details) return undefined;
+  const couleurs = { ...ent.appearance?.couleurs, ...couleursTirees({ details }, catalogue()) };
+  return { ent: { ...ent, appearance: { ...ent.appearance, couleurs } }, apparence: physiqueEnUneLigne(details) };
 }
 
-/** Le physique `d` (âge, taille, yeux, cheveux) en une ligne, vide sans aucun trait. */
+/** Le physique `d` (âge, taille, yeux, cheveux) en une ligne, vide sans aucun trait, sans la couleur que sa rangée laisse au
+ *  choix. */
 export function physiqueEnUneLigne(d: Pick<CreatorDraft, 'age' | 'height' | 'yeux' | 'cheveux'>): string {
-  const yeux = (d.yeux ?? []).map((x) => libelleDeCouleur('yeux', x, catalogue())).filter((x) => x).join(' et ');
+  const auChoix = (x: NonNullable<typeof d.yeux>[number]) => 'id' in x && !!entreeDe('races', x.colonne, catalogue())?.yeux.entries.find((r) => r.id === x.id)?.choixLibre;
+  const yeux = (d.yeux ?? []).filter((x) => !auChoix(x)).map((x) => libelleDeCouleur('yeux', x, catalogue())).filter((x) => x).join(' et ');
   const cheveux = libelleDeCouleur('cheveux', d.cheveux, catalogue());
   return [d.age !== undefined && `${d.age} ans`, d.height !== undefined && `${d.height} cm`, yeux && `yeux ${yeux}`, cheveux && `cheveux ${cheveux}`].filter((x) => x).join(', ');
 }

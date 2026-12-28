@@ -43,7 +43,7 @@ const THEMES = {
   edition: [...cadres, 'lieu.css', ...edition],
   campagne: [...gestion, 'piecesDeScene.css', 'grandeScene.css', 'citeDeScene.css', 'comptoirDeScene.css', 'devantLaScene.css', 'pauseDeScene.css', 'fenetresDeScene.css', 'combatDeScene.css', '../pions/pageDeCampagne.css', '../pions/immersion/immersion.css'],
   gestion,
-  atelier: [...cadres, 'heros.css', 'parcours.css', ...edition, '../pions/plateaux/plateaux.css', 'paysage.css', 'piecesDeScene.css', 'grandeScene.css', 'fenetresDeScene.css', 'rencontreDeScene.css', 'personnageDeScene.css', 'themes/atelier.css', '../pions/ficheDePnj.css', 'themes/atelier/impression.css'],
+  atelier: [...cadres, 'heros.css', 'parcours.css', ...edition, '../pions/plateaux/plateaux.css', 'paysage.css', 'piecesDeScene.css', 'grandeScene.css', 'devantLaScene.css', 'pauseDeScene.css', 'fenetresDeScene.css', 'combatDeScene.css', 'rencontreDeScene.css', 'personnageDeScene.css', 'themes/atelier.css', '../pions/ficheDePnj.css', 'themes/atelier/impression.css'],
   'atelier-de-ville': [page, 'ecran.css', 'signalement.css', '../pions/immersion/immersion.css', '../pions/immersion/atelierEmprises.css'],
   aventure: [page, pions, 'tour.css', 'themes/aventure/base.css', 'ecran.css', 'signalement.css', ...menuDeLaPartie, 'themes/aventure/ecran.css', 'themes/aventure/pieces.css',
     'fiche.css', 'themes/aventure/fiche.css', 'themes/aventure/services.css', 'themes/aventure/lieux.css'],

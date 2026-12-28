@@ -32,7 +32,15 @@ import { combatAutomatique } from './cadence';
 import { idDuRang, montrerLaZone, poserLaMain, RANGS_A_JOUER, retirerLaMain } from './mainDuJoueur';
 import { cleDuJeu } from '../../src/hote/fenetreDeCombat';
 import { libelleDeLaSource, redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
-import { deploiementEnVue, portesDuTour, solDuTourEnVue, type CombattantProjete, type SolDuTourEnVue, type ViseeDuSol } from '../../src/hote/projection';
+import {
+  caseDeLaCle,
+  deploiementEnVue,
+  portesDuTour,
+  solDuTourEnVue,
+  type CombattantProjete,
+  type SolDuTourEnVue,
+  type ViseeDuSol,
+} from '../../src/hote/projection';
 import { esc, jauge, plaque, portrait, rondsDuZoom, ruban } from '../kit/kit';
 import { reconnaitreLesGestes, zoomDuChamp } from '../kit/gestes';
 import { poserLeDialogue } from '../kit/pose';
@@ -376,11 +384,11 @@ const RIEN_DE_VU: Vus = { pas: null, journal: 0, coups: 0, effets: 0 };
  *  `arreterLesEffets` annule ensemble, l'avis posé tant que le sol se dresse (`attente`, `dresserLeSol`), le calque qui peint les effets sur le plateau, les animations des pions arrêtées
  *  sur image, l'arrêt du son en boucle de chaque marque qui dure, par sa clé (`bouclerLesMarques`) ; au sol d'un combat sans
  *  cases, ses dessins en train (`dessinerParACoups`), ce que l'actif du joueur peut en faire (`porterLeTour`) et le point visé
- *  (`viserLeSol`). */
+ *  (`viserLeSol`) ; si le joueur `regarde` ailleurs que son actif, la vue menée par lui ; l'instant où la main a été posée (ms). */
 let enCours: (Required<Pick<CombatDuProjet, 'gloser' | 'stockage'>> & {
   scene: HTMLElement; pas: Pas[]; fige: SourceFigee | null; vivant: Vivant | null; i: number; vus: Vus; journalOuvert: boolean; pause: 'menu' | OptionsTenues | null; pauseDeScene: ReturnType<typeof ouvrirLaPauseDeScene> | null; minuteur: number; impact: number;
   minuteurs: Set<number>; attente: HTMLElement | null; calque: CalqueDEffets | null; figees: Animation[]; boucles: Map<string, () => void>;
-  travaux: Map<string, Iterator<void, void>>; tour: SolDuTourEnVue | null; vise: { x: number; y: number } | null;
+  travaux: Map<string, Iterator<void, void>>; tour: SolDuTourEnVue | null; vise: { x: number; y: number } | null; regarde: boolean; mainPosee: number;
 }) | null = null;
 /** La scène et le plateau du dernier écran de combat, que `mettreALEchelle` cadre encore après sa fermeture. */
 let scene: HTMLElement | null = null;
@@ -520,16 +528,20 @@ function garderLActifEnVue(anime = false) {
   if (actif && plateau) amenerEnVue([piedDe(actif)], anime);
 }
 
-/** Garde en vue ce que la barre demande : l'actif, ou les cibles du geste armé (ce que `desarmerLeMode` désarme), la plus
- *  proche de lui en premier, amenées quand le champ n'en montre aucune. Une fenêtre qui tient la main, ou un impact, laisse la vue où elle est. */
+/** Un geste de l'actif attend-il sa cible, ou l'endroit où il se joue (ce que `desarmerLeMode` désarme) ? */
+const gesteArme = (v: Vivant): boolean => {
+  const { battle, localIntent } = v.partie.partie.etat();
+  return localIntent !== null || !!battle?.action;
+};
+
+/** Garde en vue ce que la barre demande : l'actif, ou les cibles du geste armé (`gesteArme`), la plus
+ *  proche de lui en premier, amenés quand le champ n'en montre aucun, l'actif tant que le joueur ne regarde pas ailleurs. Une fenêtre qui tient la main, ou un impact, laisse la vue où elle est. */
 function suivreLaMain(anime = false) {
   if (enCours!.impact || !scene!.querySelector('.main #barre')) return;
-  const { battle, localIntent } = enCours!.vivant!.partie.partie.etat();
-  const arme = localIntent !== null || battle!.action !== null;
-  const cibles = arme ? [...$('.pions').querySelectorAll<HTMLElement>('.pion.ciblable')].map(piedDe) : [];
-  if (!cibles.length) return garderLActifEnVue(anime);
-  if (cibles.some(enVue)) return;
+  const cibles = gesteArme(enCours!.vivant!) ? [...$('.pions').querySelectorAll<HTMLElement>('.pion.ciblable')].map(piedDe) : [];
   const actif = pionActif();
+  if (!cibles.length) return enCours!.regarde || (actif && enVue(piedDe(actif))) ? undefined : garderLActifEnVue(anime);
+  if (cibles.some(enVue)) return;
   const [ax, ay] = actif ? piedDe(actif) : cibles[0];
   const loin = ([x, y]: Point) => Math.hypot(x - ax, y - ay);
   amenerEnVue(cibles.sort((a, b) => loin(a) - loin(b)), true);
@@ -541,6 +553,12 @@ function lacherLaVue() {
   clearTimeout(r.impact);
   r.minuteurs.delete(r.impact);
   r.impact = 0;
+}
+
+/** Laisse la vue au joueur jusqu'à ce que l'actif change ou bouge. */
+function menerLaVue() {
+  lacherLaVue();
+  enCours!.regarde = true;
 }
 
 /** Tient la vue aux impacts d'un pas pendant `ms` millisecondes de l'écran de combat, puis la rend à la main. */
@@ -627,6 +645,9 @@ function differer(f: () => void, ms: number): number {
   return id;
 }
 
+/** Ce qu'il faut au joueur pour voir la main qui vient de se poser (ms). */
+const TEMPS_DE_VOIR_MS = 350;
+
 /** Les éléments où l'écran de combat a branché ses clics (`brancherLesClics`). */
 const branches = new WeakSet<HTMLElement>();
 
@@ -639,6 +660,10 @@ const branches = new WeakSet<HTMLElement>();
 function brancherLesClics(ecran: HTMLElement, vie: AbortSignal) {
   if (branches.has(ecran)) return;
   branches.add(ecran);
+  // Un second toucher parti trop vite ne joue pas ce que la main vient de poser sous le doigt.
+  ecran.addEventListener('click', (ev) => {
+    if (ev.detail > 0 && enCours?.scene === ecran && (ev.target as Element).closest('.main [data-jeu]') && performance.now() - enCours.mainPosee < TEMPS_DE_VOIR_MS) ev.stopPropagation();
+  }, { capture: true });
   ecran.addEventListener('click', (ev) => {
     if (enCours?.scene === ecran) cliquer(ev);
   });
@@ -719,17 +744,17 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet): Ecra
   });
   champ.addEventListener('scroll', montrerLeChamp);
   // Un doigt qui glisse : le navigateur défile et reprend le pointeur.
-  champ.addEventListener('pointercancel', lacherLaVue);
+  champ.addEventListener('pointercancel', menerLaVue);
   suivreLeCurseur(champ);
   reconnaitreLesGestes(champ, {
     glisser: (dx, dy) => {
-      lacherLaVue();
+      menerLaVue();
       champ.scrollLeft -= dx;
       champ.scrollTop -= dy;
     },
     zoomer: zoom.zoomer,
   });
-  const etat = { scene: ecran, gloser, stockage, i: 0, vus: RIEN_DE_VU, journalOuvert: false, pause: null, pauseDeScene: null, minuteur: 0, impact: 0, minuteurs: new Set<number>(), attente: null, calque: null, figees: [], boucles: new Map(), travaux: new Map(), tour: null, vise: null };
+  const etat = { scene: ecran, gloser, stockage, i: 0, vus: RIEN_DE_VU, journalOuvert: false, pause: null, pauseDeScene: null, minuteur: 0, impact: 0, minuteurs: new Set<number>(), attente: null, calque: null, figees: [], boucles: new Map(), travaux: new Map(), tour: null, vise: null, regarde: false, mainPosee: -Infinity };
   if (!vivante) {
     enCours = { ...etat, pas: source.issue.pas, fige: source, vivant: null };
     poserLeRondDuMenu();
@@ -973,7 +998,7 @@ function viserLeSol(ev: MouseEvent | null) {
   r.vise = ev && pointSous(ev);
   if (r.tour && r.vise && !(ev!.target as Element).closest('.porte-du-tour')) visee = r.tour.viser(r.vise, libre.coupe());
   if (pion && visee?.genre !== 'zone') visee = r.tour?.approcher(pion.dataset.id!) ?? null;
-  libre.viser($('.plateau'), visee);
+  libre.viser($('.plateau'), visee?.genre === 'chemin' && visee.jeu && !pion && ev && auDoigt(ev) ? { ...visee, mots: encore(visee.mots) } : visee);
   if (visee?.jeu && !pion) champ.dataset.jeu = JSON.stringify(visee.jeu);
   else delete champ.dataset.jeu;
 }
@@ -981,15 +1006,36 @@ function viserLeSol(ev: MouseEvent | null) {
 /** À combien d'unités du plan du point déjà montré un toucher le joue. */
 const PRES_DU_POINT = 0.4;
 
+const auDoigt = (ev: MouseEvent): boolean => (ev as PointerEvent).pointerType === 'touch';
+/** Les `mots` d'un premier toucher, et ce que fera le second. */
+const encore = (mots: string): string => [mots, t('ecran.sol.encore')].filter(Boolean).join('\n');
+
+/** Montre au doigt la case `laCase` d'un sol en cases, ce que couvrirait la zone en pose, et `mots` au-dessus d'elle, tenus dans le champ ; `null` l'efface. */
+function montrerLaCase(laCase: SVGElement | null, mots = '') {
+  const partie = enCours!.vivant?.partie, plan = $('.plateau');
+  if (!partie) return;
+  montrerLaZone(plan, partie.partie.etat(), laCase);
+  plan.querySelector('.case.touchee')?.classList.remove('touchee');
+  plan.querySelector('.mots-de-la-visee.de-la-case')?.remove();
+  if (!laCase) return;
+  laCase.classList.add('touchee');
+  const texte = Object.assign(document.createElement('div'), { className: 'mots-de-la-visee de-la-case', textContent: mots });
+  const { x, y, z = 0 } = caseDeLaCle(laCase.dataset.cle!), [gauche, haut] = plateau!.centre(x, y, 1, z);
+  Object.assign(texte.style, { left: `${gauche}px`, top: `${haut}px` });
+  plan.append(texte);
+  const dit = texte.getBoundingClientRect(), champ = $('.champ-de-bataille').getBoundingClientRect();
+  texte.style.marginLeft = `${(Math.max(0, champ.left - dit.left) - Math.max(0, dit.right - champ.right)) / echelleDuCadre()}px`;
+  if (dit.top < champ.top) texte.style.marginTop = `${(champ.top - dit.top - 18) / echelleDuCadre()}px`;
+}
+
 /** Suit au champ `champ` le curseur sur le sol du tour, une visée par image ; un toucher montre ce qu'il vise, le suivant au
  *  même point le joue. Sur un sol en cases, la case se dit au survol, la zone en pose s'y montre
- *  (`montrerLaZone`), et le clic la joue ; le toucher, de même. */
+ *  (`montrerLaZone`), et le clic la joue ; un premier toucher la montre (`montrerLaCase`), le second la joue, et celui d'une case hors d'atteinte le dit. */
 function suivreLeCurseur(champ: HTMLElement) {
-  let dernier: PointerEvent | null = null, touchee: Element | null = null;
-  const tactile = (ev: MouseEvent) => (ev as PointerEvent).pointerType === 'touch';
+  let dernier: PointerEvent | null = null, touchee: Element | null = null, doigt = false;
   const auSol = () => enCours?.scene === scene && !!enCours?.tour && !!plateau?.libre;
   champ.addEventListener('pointermove', (ev) => {
-    if (tactile(ev) || ev.buttons || !auSol()) return;
+    if (auDoigt(ev) || ev.buttons || !auSol()) return;
     if (!dernier) requestAnimationFrame(() => {
       const ici = dernier;
       dernier = null;
@@ -997,13 +1043,15 @@ function suivreLeCurseur(champ: HTMLElement) {
     });
     dernier = ev;
   });
+  // Un doigt fait naître un survol après son toucher : il n'efface pas ce que le toucher montre.
+  champ.addEventListener('pointerdown', (ev) => { doigt = auDoigt(ev); });
   champ.addEventListener('mouseover', (ev) => {
-    const partie = enCours?.scene === scene && !plateau?.libre ? enCours.vivant?.partie : undefined;
+    const partie = !doigt && enCours?.scene === scene && !plateau?.libre ? enCours.vivant?.partie : undefined;
     if (partie) montrerLaZone($('.plateau'), partie.partie.etat(), (ev.target as Element).closest<HTMLElement | SVGElement>('.plateau [data-jeu]'));
   });
   champ.addEventListener('pointerleave', (ev) => {
     dernier = null;
-    if (auSol() && !tactile(ev)) viserLeSol(null);
+    if (auSol() && !auDoigt(ev)) viserLeSol(null);
   });
   // un combattant qui ne se vise pas laisse le clic à la cible qu'il recouvre
   champ.addEventListener('click', (ev) => {
@@ -1014,18 +1062,20 @@ function suivreLeCurseur(champ: HTMLElement) {
     recouverte.dispatchEvent(new MouseEvent('click', ev));
   }, { capture: true });
   champ.addEventListener('click', (ev) => {
-    const laCase = (ev.target as Element).closest('.case.jouable[data-jeu]'), dejaTouchee = touchee;
+    const enCases = auDoigt(ev) && enCours?.scene === scene && !plateau?.libre, dejaTouchee = touchee;
+    const laCase = enCases ? (ev.target as Element).closest<SVGElement>('.plateau .case') : null, jouable = !!laCase?.dataset.jeu;
     touchee = laCase;
-    if (laCase && tactile(ev) && laCase !== dejaTouchee) {
-      ev.stopPropagation();
-      laCase.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    if (enCases && (!jouable || laCase !== dejaTouchee || !laCase!.classList.contains('touchee'))) {
+      const auTour = !!$('.plateau').querySelector('.case.jouable');
+      montrerLaCase(auTour ? laCase : null, jouable ? encore(laCase!.dataset.bulle ?? '') : t('ecran.sol.impossible'));
+      if (jouable) ev.stopPropagation();
       return;
     }
     if (!auSol() || (ev.target as Element).closest('.plateau [data-jeu]')) return;
     const [avant, ici] = [enCours!.vise, pointSous(ev)];
     const montre = !!avant && Math.hypot(avant.x - ici.x, avant.y - ici.y) <= PRES_DU_POINT;
-    if (!tactile(ev) || !montre) viserLeSol(ev);
-    if (tactile(ev) && !montre) ev.stopPropagation();
+    if (!auDoigt(ev) || !montre) viserLeSol(ev);
+    if (auDoigt(ev) && !montre) ev.stopPropagation();
   });
 }
 
@@ -1092,6 +1142,7 @@ function rattraper() {
     $('.attente-du-tour').replaceChildren();
     const actif = r.pas[r.i]?.actif ?? null;
     if (v.barre.actif !== actif) v.barre = { actif, onglet: null, liste: null, garnie: null };
+    if (!$('.main').querySelector('[data-jeu]')) r.mainPosee = performance.now();
     const { jeteurs, aRetenir } = poserLaMain($('.plateau'), $('.chrome-du-combat'), $('.main'), v.partie, v.panneau, v.refus, v.dessins, v.retenue, v.barre.liste ?? v.barre.onglet ?? undefined, v.barre.garnie);
     v.aRetenir = aRetenir;
     offrirLesPortes(v.partie.partie.etat());
@@ -1540,7 +1591,9 @@ function poserLePasALEcran(p: Pas, anime = true) {
   const actif = pions.find((q) => q.id === p.actif);
   const joue = anime && !r.attente;
   lacherLaVue();
-  if (actif && !(joue && p.effets.some((e) => impactDe(e))) && placeDeLActif(p) !== placeDeLActif(r.vus.pas)) garderLActifEnVue(anime);
+  const bouge = placeDeLActif(p) !== placeDeLActif(r.vus.pas);
+  if (bouge) r.regarde = false;
+  if (actif && bouge && !(joue && p.effets.some((e) => impactDe(e)))) garderLActifEnVue(anime);
   $('.annonce-du-coup').replaceChildren();
   if (r.vivant) {
     const rang = p['combat.ordre'].find((e): e is Entite => e.type === 'entite' && e.id === `ordre/${p.actif}`);
@@ -1658,12 +1711,9 @@ function passer() {
   planifier();
 }
 
-/** Referme la demande de quitter, ou la pause, si elle est posée ; sinon ferme l'écran de combat de source figée depuis son issue ; avant elle, ou en
- *  source vivante, passe (`passer`) : « Échap » ne fait jamais manquer l'issue, ni ne quitte une rencontre ouverte. */
+/** Ferme l'écran de combat de source figée depuis son issue ; avant elle, ou en source vivante, passe (`passer`). */
 export function fermerLeCombat() {
   if (!enCours) return;
-  if ($('.dialogues').firstChild) return demanderDeQuitter(false);
-  if (enCours.pause !== null) return tenirLaPause(null);
   const f = enCours.fige;
   if (!f || !recitPose()) return passer();
   retirerLEcran();
@@ -1683,7 +1733,7 @@ function retirerLEcran() {
 
 /** Les clics des commandes de l'écran de combat ouvert : le rond qui ouvre le menu de la partie, « Reprendre » qui le
  *  referme, la réponse à la demande de quitter (`demanderDeQuitter`), ce qu'un clic change aux options tenues (`clicAuxOptions`), le zoom, l'onglet et la liste de la barre de l'actif
- *  (`barre`), l'emplacement rapide qu'on garnit (`garnir`), le journal ouvert en entier ou refermé (`poserLeChrome`). */
+ *  (`barre`), le combattant d'un rang de l'ordre du tour, amené en vue, l'emplacement rapide qu'on garnit (`garnir`), le journal ouvert en entier ou refermé (`poserLeChrome`). */
 function cliquer(ev: MouseEvent) {
   const r = enCours!;
   const cible = ev.target as Element;
@@ -1702,6 +1752,11 @@ function cliquer(ev: MouseEvent) {
   }
   const rond = cible.closest<HTMLElement>('[data-zoom]');
   if (rond) return zoom!.zoomer(Number(rond.dataset.zoom));
+  const enOrdre = cible.closest<HTMLElement>(RANGS_A_JOUER), sien = enOrdre && figureDe(idDuRang(enOrdre));
+  if (sien) {
+    menerLaVue();
+    amenerEnVue([piedDe(sien)], !enOrdre.dataset.jeu);
+  }
   const pris = cible.closest<HTMLElement>('.pion.a-placer')?.dataset.id;
   if (pris) {
     r.vivant!.tenu = pris;
@@ -1724,18 +1779,24 @@ function cliquer(ev: MouseEvent) {
   poserLeChrome();
 }
 
-/** Les touches de l'écran de combat ouvert : 1 à 6 pressent la case de ce rang (`TOUCHES_RAPIDES`), à sa place au clavier quelle
- *  que soit la langue, une lettre le geste qui la porte (`data-touche`) ; Échap referme la liste ouverte, sinon reprend la partie en pause. MyEdO/game#7796 */
+/** « Échap » : referme ce qui est posé par-dessus le combat, la demande de quitter, la pause, puis la liste ouverte ; désarme le
+ *  geste armé ; ferme l'issue lue ; sinon ouvre le menu. */
+function echapper() {
+  const r = enCours!, v = r.vivant;
+  if ($('.dialogues').firstChild) return demanderDeQuitter(false);
+  if (r.pause !== null) return tenirLaPause(null);
+  if (v && (v.barre.liste !== null || v.barre.garnie !== null)) return garnir(null);
+  if (v && !v.enTrain && gesteArme(v)) return jouerDansLaPartie(() => suivreLeResultat(v, jouerLAppel(v.partie.partie, { type: 'desarmerLeMode', args: [] })));
+  return r.fige && recitPose() ? fermerLeCombat() : tenirLaPause('menu');
+}
+
+/** Les touches de l'écran de combat ouvert : Échap (`echapper`) ; 1 à 6 pressent la case de ce rang (`TOUCHES_RAPIDES`), à sa place au clavier quelle
+ *  que soit la langue, une lettre le geste qui la porte (`data-touche`). MyEdO/game#7796 */
 function auClavier(ev: KeyboardEvent) {
   const r = enCours!;
-  if (ev.repeat || ev.ctrlKey || ev.altKey || ev.metaKey || (ev.target as Element).closest?.('input, select, textarea')) return;
-  if (ev.key === 'Escape') {
-    if (r.pause !== null) return tenirLaPause(null);
-    const barre = r.vivant?.barre;
-    if (!barre || (barre.liste === null && barre.garnie === null)) return;
-    Object.assign(barre, { liste: null, garnie: null });
-    return montrerLaListe();
-  }
+  if (ev.repeat || ev.ctrlKey || ev.altKey || ev.metaKey) return;
+  if (ev.key === 'Escape') return echapper();
+  if ((ev.target as Element).closest?.('input, select, textarea')) return;
   if (r.pause === null && presserDevant($('.main'), ev)) return;
   const rang = r.pause === null ? /^(?:Digit|Numpad)([1-6])$/.exec(ev.code)?.[1] : undefined;
   if (rang) $('.main').querySelector<HTMLElement>(`#rapides .case-r:nth-child(${rang}) .plaque`)?.click();

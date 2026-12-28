@@ -3,7 +3,7 @@
  *  Atouts et défauts, niveaux de carrière, texte, source), ou depuis l'aide de création qu'elle désigne. Aucun texte de
  *  livre ici : tout vient du catalogue. MyEdO/game#5814 */
 import { t } from '../../src/i18n';
-import { codexLookupById, entreesDeNiveau, estEquipee, parseRefKey, refKey, type PossessionDeLaFiche } from '../../src/noyau';
+import { codexLookupById, entreeDe, entreesDeNiveau, estEquipee, parseRefKey, refKey, type PossessionDeLaFiche } from '../../src/noyau';
 import { REFERENCE_DES_AIDES, type Aide, type CompetenceDAide } from './aides';
 import {
   aidesDeCreation, carrieresOuvertes, catalogue, entreesDuCodex, especesDeCreation, especesDuProfil, libelleDe, niveauxDeLaCarriere, personnageDuProfil,
@@ -69,6 +69,12 @@ export const arbreDesProfils = (): Branche => {
 /** La clé d'une aide de création dans son menu. */
 export const cleDAide = (a: Aide): string => `${a.sorte}:${a.id}`;
 
+/** Ce que dit d'une carrière de magie sa précision : qu'elle est d'un Sorcier, et son domaine. */
+function domaineDeLaCarriere(id: string): string {
+  const arcanes = entreeDuCodex('careers', id)?.tabs?.[0]?.sections.flatMap((s) => s.rows).find((r) => r.t === 'ref' && r.id === 'magie-des-arcanes');
+  return arcanes?.t === 'ref' && id !== 'sorcier' ? ` · ${libelleDe('careers', 'sorcier')}, ${arcanes.show}` : '';
+}
+
 /** Les PNJ que « Quel PNJ ? » offre, par source : les profils du bestiaire (`parLivre`, clé `profil|<id>`), chaque
  *  Niveau, sous sa classe et sa carrière, des carrières qu'ouvre une espèce de création que désigne un profil du bestiaire (`<niveau>|<carrière>`), et
  *  les modèles de carrière (`cleDAide`) ; les deux premières clés de `refKey`. MyEdO/game#6554 */
@@ -76,8 +82,10 @@ export function arbreDesPnj(): Branche {
   const profils = profilsDuBestiaire();
   const auBestiaire = new Set(profils.flatMap((p) => especesDuProfil(personnageDuProfil(p.id)).map((s) => s.id)));
   const prenables = new Set(especesDeCreation().filter((s) => auBestiaire.has(s.id)).flatMap((s) => carrieresOuvertes(s.id, false).map((c) => c.id)));
-  const niveaux = carrieresOuvertes(undefined, true).filter((c) => prenables.has(c.id)).flatMap((c) =>
-    niveauxDeLaCarriere(c.id).map((n) => ({ id: refKey(String(n.niveau), c.id), label: n.label, precision: `${c.label}, Niveau ${n.niveau}` })));
+  const niveaux = carrieresOuvertes(undefined, true).filter((c) => prenables.has(c.id)).flatMap((c) => {
+    const domaine = domaineDeLaCarriere(c.id);
+    return niveauxDeLaCarriere(c.id).map((n) => ({ id: refKey(String(n.niveau), c.id), label: n.label, precision: `${c.label}, Niveau ${n.niveau}${domaine}` }));
+  });
   const modeles = aidesDeCreation().filter((a) => a.sorte === 'modele');
   return { groupes: [
     { nom: 'Bestiaire', ...parLivre(profils, (id) => refKey('profil', id)) },
@@ -86,9 +94,15 @@ export function arbreDesPnj(): Branche {
   ] };
 }
 
+/** Le livre d'abréviation `abr` se lit-il en français ? Celui qui n'est pas traduit ne donne pas son texte. */
+const estTraduit = (abr: string | undefined): boolean => {
+  const id = entreesDuCodex('books').find((b) => b.sub === abr)?.id;
+  return id === undefined || entreeDe('books', id, catalogue())?.langue !== 'VO';
+};
+
 function ficheDe(x: CodexItem, faits: FaitDuCatalogue[], sections?: SectionsDuCatalogue): FicheDuCatalogue {
   return {
-    titre: x.label, faits, sections, texte: x.desc,
+    titre: x.label, faits, sections, texte: estTraduit(x.source?.book) ? x.desc : undefined,
     profil: x.statblock?.profile.map((f) => [f.label, f.value]),
     traits: x.statblock?.traits.flatMap((r) => (r.t === 'ref' ? [r.show] : [])),
     source: x.source ? `${x.source.book}${folioDe(x.source)}` : undefined,

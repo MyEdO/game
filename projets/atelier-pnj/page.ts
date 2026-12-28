@@ -48,7 +48,7 @@ import {
   sortsEcrits,
   ajouterAuStatbloc,
   appliquerLesAides,
-  apparenceTiree,
+  avecApparenceTiree,
   auNomFixe,
   auProfil,
   auRangDuTalent,
@@ -293,6 +293,8 @@ const NAISSANCES: ReadonlySet<string> = new Set(['auHasard', 'unAutre', 'partirD
 const TITRES_DES_CADENAS: Record<Cadenas, string> = { profil: 'le profil ou l’espèce', carriere: 'la carrière', classe: 'la classe de la carrière', niveau: 'le Niveau', nom: 'le nom', genre: 'le genre', dieu: 'le dieu' };
 
 
+/** Le plus d'Augmentations, ou de rangs, qu'une saisie accepte : une valeur maison, contre la faute de frappe. */
+const AUGMENTATIONS_AU_PLUS = 99;
 /** Le nombre de personnages gardés à partir duquel leur liste se filtre. */
 const SEUIL_DU_FILTRE = 8;
 
@@ -960,11 +962,12 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
   /** Les personnages gardés que vise un geste (« Supprimer », « Ajouter à une rencontre ») : les choisis, ou celui qui est ouvert. */
   const vises = (choisies: boolean): PnjGarde[] => (choisies ? selection() : e.mes.slice(rangOuvert(), rangOuvert() + 1));
 
-  /** Les Augmentations ou le rang que dit la saisie `valeur`, jamais sous 0, et le dit. */
+  /** Les Augmentations ou le rang que dit la saisie `valeur`, de 0 à `AUGMENTATIONS_AU_PLUS` ; hors de là, le dit. */
   function augmentation(valeur: string): number {
     const n = Number(valeur) || 0;
     if (n < 0) e.message = 'Une valeur sous 0 revient à 0.';
-    return Math.max(0, n);
+    if (n > AUGMENTATIONS_AU_PLUS) e.message = `Une valeur au-dessus de ${AUGMENTATIONS_AU_PLUS} revient à ${AUGMENTATIONS_AU_PLUS}.`;
+    return Math.min(AUGMENTATIONS_AU_PLUS, Math.max(0, n));
   }
 
   function geste(a: string, saisie: SaisieDAtelier): void {
@@ -1105,9 +1108,9 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
       case 'sousTitre': e.sousTitre = valeur; break;
       case 'peuple': e.ent = dEspece(e.ent, valeur); break;
       case 'tirerApparence': {
-        const tiree = apparenceTiree(e.ent, tirerUneGraine());
+        const tiree = avecApparenceTiree(e.ent, tirerUneGraine());
         if (tiree === undefined) e.message = 'Ce profil n’est d’aucune espèce dont l’apparence se tire.';
-        else Object.assign(e, { apparence: tiree, apparenceDansLEncadre: true });
+        else Object.assign(e, { ...tiree, apparenceDansLEncadre: true });
         break;
       }
       case 'apparenceDansLEncadre': e.apparenceDansLEncadre = saisie.cochee; break;

@@ -35,7 +35,7 @@ import { OUVRIR_LE_MENU, rondDuMenu } from '../kit/ouverture';
 import { deALancer } from '../kit/pieces';
 import { etiquette, glose, nom } from '../kit/textes';
 import { carteFigee, VUE_D_ENSEMBLE, type MondeAMontrer } from './carte';
-import { combatOuvert, fermerLeCombat } from './ecranDeCombat';
+import { combatOuvert } from './ecranDeCombat';
 import { installerLaPage } from './page';
 import {
   clicAuxOptions,
@@ -162,7 +162,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
   });
   document.addEventListener('keydown', (ev) => {
     if (ev.key !== 'Escape' || !racine.isConnected) return;
-    if (combatOuvert()) return fermerLeCombat();
+    if (combatOuvert()) return;
     if (!pause.hidden) return void (ev.preventDefault(), poserLaPause(false));
     if (!(ev.target as Element).closest('input, textarea, select')) {
       const visible = (motif: string) => [...racine.querySelectorAll<HTMLElement>(motif)].find((b) => !b.closest('[hidden]'));

@@ -66,14 +66,15 @@ function membres(nom: string): [string | undefined, string][] {
   const enc = r.scene.encounters.find((x) => x.id === r.combat);
   return (enc?.members ?? []).map((m) => [r.scene.entities.find((x) => x.id === m.entityId.id)?.label, m.side === 'allie' ? 'allie' : 'ennemi']);
 }
-/** Appuie le premier personnage posé de la rencontre gardée `nom` sur le terrain et le relâche à `vers`, sa case d'office. */
-function toucher(racine: HTMLElement, nom: string, vers?: { x: number; y: number }): void {
+/** Appuie le premier personnage posé de la rencontre gardée `nom` sur le terrain, le glisse par `trajet` et le relâche à sa
+ *  dernière case, la sienne d'office. */
+function toucher(racine: HTMLElement, nom: string, ...trajet: { x: number; y: number }[]): void {
   const { scene } = rencontresGardees().find((x) => x.nom === nom)!;
   const { x, y } = scene.entities.find((e) => e.kind === 'personnage')!.pos;
-  const but = vers ?? { x, y };
+  const but = trajet[trajet.length - 1] ?? { x, y };
   const losange = (c: { x: number; y: number }) => racine.querySelector(`.rencontres-en-scene .case[data-cle="${c.x},${c.y}"]`)!;
   pointer('pointerdown', losange({ x, y }), centre(x, y, scene.dimensions));
-  if (vers) pointer('pointermove', losange(vers), centre(vers.x, vers.y, scene.dimensions));
+  for (const c of trajet) pointer('pointermove', losange(c), centre(c.x, c.y, scene.dimensions));
   pointer('pointerup', losange(but), centre(but.x, but.y, scene.dimensions), 0);
 }
 
@@ -91,7 +92,7 @@ const paquetDeTest = () => {
 };
 /** Quitte le combat ouvert sur `ecran` par son menu. */
 function quitter(ecran: HTMLElement): void {
-  for (const sel of ['.combat-tete [data-geste="menu"]', '.pause [data-id="quitter"]', '.dialogues [data-geste="quitterLeCombat"]']) cliquer(ecran.querySelector(sel)!);
+  for (const sel of ['.combat-tete [data-geste="menu"]', '.gs-pause [data-jeu*="quitter"]', '.dialogues [data-geste="quitterLeCombat"]']) cliquer(ecran.querySelector(sel)!);
 }
 
 describe('la page Rencontres', () => {
@@ -326,6 +327,9 @@ describe('la page Rencontres', () => {
       expect([places(), refus(racine)]).toEqual([[{ x: 4, y: 4 }, autre], 'Personne ne tient ici : visez une case libre du terrain.']);
       toucher(racine, 'Duel', { x: 5, y: 4 });
       expect([places(), refus(racine)]).toEqual([[{ x: 5, y: 4 }, autre], undefined]);
+      toucher(racine, 'Duel', { x: 5, y: 5 }, autre);
+      expect([places(), refus(racine)]).toEqual([[{ x: 5, y: 5 }, autre], undefined]);
+      presser(racine, 'annulerLePlacement');
       presser(racine, 'annulerLePlacement');
       presser(racine, 'annulerLePlacement');
       expect(places()).toEqual([depart, autre]);
@@ -497,6 +501,10 @@ describe('la cadence du joueur', () => {
     dirige('ordinateur').click();
     presser(racine, 'cadenceDuCombat', 'manuel');
     expect(lue(), 'Manuel rend les alliés au joueur').toEqual(['manuel tenue', 'rapide', 'auto', 'vous']);
+    presser(racine, 'jouerLaRencontre');
+    reglerUnePreference(localStorage, 'combat-cadence', 'auto');
+    quitter(racine.querySelector<HTMLElement>('.combat')!);
+    expect(lue(), 'la cadence prise au combat se retrouve').toEqual(['manuel', 'rapide', 'auto tenue', 'ordinateur']);
   });
 
   it('un combat mesuré et un personnage tiré au hasard rendent au joueur sa cadence et ses dés fixés : il mène ses alliés au combat suivant', () => {

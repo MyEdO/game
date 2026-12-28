@@ -4,14 +4,11 @@ import { apercuDe } from './kit';
 import { mention } from './listes';
 import { gloserAvec, installerLesSurvols } from './survols';
 
-/** Le texte d'un aperçu, rendu en un paragraphe marqué. */
-const texte = (t: string) => { const p = document.createElement('p'); p.className = 'rendu'; p.textContent = t; return [p]; };
-
 /** La bulle et l'aperçu que ce fichier pose, les derniers de la page (`isolate: false` la partage entre fichiers). */
 let bulle: HTMLElement;
 let apercu: HTMLElement;
 beforeAll(() => {
-  installerLesSurvols(texte);
+  installerLesSurvols();
   const derniere = (classe: string) => [...document.querySelectorAll<HTMLElement>(classe)].pop()!;
   bulle = derniere('.bulle-du-jeu');
   apercu = derniere('.apercu-du-jeu');
@@ -33,11 +30,11 @@ describe('les survols du kit', () => {
   });
 
   it('posent l’aperçu d’un `[data-apercu]` survolé : son nom, sa nature, son texte rendu, et la bulle du porteur au pied', () => {
-    survoler(`<button data-bulle="Trop cher"${apercuDe({ nom: 'Épée', nature: 'Arme', texte: 'Dégâts +4' })}>Acheter</button>`);
+    survoler(`<button data-bulle="Trop cher"${apercuDe({ nom: 'Épée', nature: 'Arme', texte: 'Dégâts **+4** \\*' })}>Acheter</button>`);
     expect([apercu.hidden, bulle.hidden]).toEqual([false, true]);
     expect(apercu.querySelector('.tete .nom-propre')?.textContent).toBe('Épée');
     expect(apercu.querySelector('.tete .sous-titre')?.textContent).toBe('Arme');
-    expect(apercu.querySelector('.corps-apercu > p.rendu')?.textContent).toBe('Dégâts +4');
+    expect(apercu.querySelector('.corps-apercu > p.prose')?.innerHTML, 'son gras rendu, un signe échappé tel quel').toBe('Dégâts <b>+4</b> *');
     expect(apercu.querySelector('.pied')?.textContent).toBe('Trop cher');
   });
 
@@ -81,7 +78,10 @@ describe('les survols du kit', () => {
       cible.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
     };
     beforeEach(() => { vi.useFakeTimers(); });
-    afterEach(() => { vi.useRealTimers(); });
+    afterEach(() => {
+      vi.useRealTimers();
+      document.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse' }));
+    });
 
     it('un toucher bref montre un mot et le motif d’un geste refusé ; le toucher suivant cache', () => {
       toucher(poser('<span data-bulle="Bonus de Force">BF</span>').cible);
@@ -181,7 +181,7 @@ describe('les survols du kit', () => {
     survoler('<span data-bulle="Finir le tour ?">Fin</span>');
     expect(bulle.textContent).toBe('Finir le tour\u00a0?');
     survoler(`<button${apercuDe({ nom: 'Épée', nature: 'Arme', texte: 'Dégâts : +4' })}>Voir</button>`);
-    expect(apercu.querySelector('.corps-apercu > p.rendu')?.textContent).toBe('Dégâts\u00a0: +4');
+    expect(apercu.querySelector('.corps-apercu > p.prose')?.textContent).toBe('Dégâts\u00a0: +4');
   });
 
   it('un nombre ne quitte pas son unité, ni « CO » la somme qui la suit (#7160)', () => {

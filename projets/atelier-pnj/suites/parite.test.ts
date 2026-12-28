@@ -278,12 +278,14 @@ describe('Traits, Talents et Augm. de Caractéristique d’un profil du bestiair
     expect(ficheDuNoyau(ent).traits.map((x) => x.libelle).filter((l) => l.includes('au choix'))).toEqual([]);
   });
 
-  it('une Augm. sous 0 revient à 0 et le dit ; un Talent du profil mis à 0 dit qu’il y reste (MyEdO/game#7800)', () => {
+  it('une Augm. sous 0 revient à 0, une trop grande à 99, et le dit ; un Talent du profil mis à 0 dit qu’il y reste (MyEdO/game#7800)', () => {
     const racine = page();
     const dit = () => racine.querySelector('#toast')!.textContent;
     choisir(racine, 'profil', profilDEspece);
     saisir(champ(racine, 'caracteristiques', 'augmCar', 'force'), '-5');
     expect([dit(), ecrite(racine).combat?.charAdvances]).toEqual(['Une valeur sous 0 revient à 0.', undefined]);
+    saisir(champ(racine, 'caracteristiques', 'augmCar', 'force'), '2000');
+    expect([dit(), ecrite(racine).combat?.charAdvances]).toEqual(['Une valeur au-dessus de 99 revient à 99.', { force: 99 }]);
     choisir(racine, 'profil', profilATalent);
     saisir(champ(racine, 'talents', 'rangTalent', 'ambidextre'), '0');
     expect(dit()).toMatch(/vient de son profil : il y reste au rang 1\.$/);
@@ -371,7 +373,7 @@ describe('Comme un PJ', () => {
 });
 
 describe('Profil, identité et sources des Modif.', () => {
-  const sousTitreMontre = (racine: HTMLElement) => racine.querySelector('.gs-personnages header p')?.textContent?.split(' · Valeur ')[0];
+  const sousTitreMontre = (racine: HTMLElement) => racine.querySelector('.gs-personnages header p')?.textContent?.split(' · Force au combat ')[0];
 
   it('« Aucun » ouvre un statbloc vide, hors du bestiaire, qui se rend en fiche', () => {
     const racine = page();

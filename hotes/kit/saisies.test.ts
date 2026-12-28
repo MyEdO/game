@@ -92,6 +92,17 @@ describe('la liste à choisir', () => {
     expect(deroulant().querySelector('.aucun')!.textContent).toBe('Aucun résultat');
   });
 
+  it('un mot au féminin ou au pluriel trouve l’entrée ; sans entrée qui les porte tous, les plus proches se montrent et se disent', () => {
+    monter('', { arbre: { entrees: [{ cle: 'sorcier', nom: 'Sorcier' }, { cle: 'pyromancien', nom: 'Pyromancien', precision: 'Sorcier, Feu' }, { cle: 'soldat', nom: 'Soldat' }] } });
+    const dit = () => deroulant().querySelector('.aucun')?.textContent;
+    taper('sorcières');
+    expect([colonnes(), dit()]).toEqual([[['Sorcier', 'Pyromancien']], undefined]);
+    taper('sorcière du feu');
+    expect([colonnes(), dit()]).toEqual([[['Pyromancien']], undefined]);
+    taper('sorcière volante');
+    expect([colonnes(), dit()]).toEqual([[['Sorcier', 'Pyromancien']], 'Rien de tel. Au plus près :']);
+  });
+
   it('la frappe range les plus proches d’abord : le nom qui commence par la saisie, celui qui la contient, le reste ; les groupes par leur meilleure entrée, à égalité l’ordre de l’arbre', () => {
     monter('', { arbre: { groupes: [
       { nom: 'Lointains', entrees: [{ cle: 'reste', nom: 'Veilleur', precision: 'Garde' }, { cle: 'contient', nom: 'Jeune gardé' }, { cle: 'contient-2', nom: 'Vieux garde' }] },

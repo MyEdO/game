@@ -25,6 +25,8 @@ export function monterLaSceneDesRencontres(racine: HTMLElement, { donnees, renco
   const dessins = dessinsSansPartie();
   let ouverte: { nom: string; session: Session; scene: ReturnType<typeof monterLaSceneDEdition> } | undefined;
   let refus: string | null = null;
+  /** L'état où le geste du pointeur en cours a pris son personnage. */
+  let prise: Session['historique']['present'] | undefined;
 
   /** Ce que la page laisse libre au terrain. */
   const libre = () => {
@@ -34,8 +36,10 @@ export function monterLaSceneDesRencontres(racine: HTMLElement, { donnees, renco
   const jouer = (jeu: object): void => {
     if (!ouverte) return;
     const { nom, session } = ouverte;
-    // Le refus d'une case se lit encore une fois le personnage relâché.
-    if (!('edition' in jeu && (jeu.edition as { geste?: unknown }).geste === 'relache')) refus = null;
+    const geste = 'edition' in jeu ? (jeu.edition as { geste?: unknown }).geste : undefined;
+    if (geste === 'appui') prise = session.historique.present;
+    // Le refus d'une case se lit encore une fois relâché le personnage qui n'a pas bougé.
+    if (geste !== 'relache' || session.historique.present !== prise) refus = null;
     try {
       ouverte.session = jouerDansLEdition(session, jeu);
       rencontre(nom).editer(ouverte.session);

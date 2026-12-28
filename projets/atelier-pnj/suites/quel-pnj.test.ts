@@ -5,10 +5,10 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe, newDraft, parseRefKey, recrueDeLaCarriere } from '../../../src/noyau';
 import { replier } from '../../../src/lib/ordre.mjs';
 import {
-  aidesDeCreation, carrieresOuvertes, especesDeCreation, especesDuProfil, fautesDuPersonnage, ficheDIndividuNomme, leve, niveauxDeLaCarriere,
+  aidesDeCreation, carrieresOuvertes, entreesDuCodex, especesDeCreation, especesDuProfil, fautesDuPersonnage, ficheDIndividuNomme, leve, niveauxDeLaCarriere,
   personnageDuProfil, profilDeLEspece, profilsDuBestiaire, tirageDuHasard,
 } from '../atelier';
-import { arbreDesPnj, cleDAide } from '../listes';
+import { arbreDesPnj, cleDAide, ficheDuCodex } from '../listes';
 import { projetDeLAtelier } from '../page';
 import { chargerLePnjEnCours } from '../mesPnj';
 import { cat, choisir, cles, galerie, garder, garderEnTroupe, gardes, GRAINE, montreLaFiche, nomMontre, page, presser } from './page.testkit';
@@ -160,6 +160,18 @@ describe('« Quel PNJ ? »', () => {
     const tire = prendre(anonyme.id);
     expect([tire.nom === anonyme.label, ['M', 'F'].includes(tire.sexe!)]).toEqual([false, true]);
     for (const p of [nomme, bete]) expect(prendre(p.id)).toEqual({ nom: p.label, sexe: undefined });
+  });
+
+  it('« sorcière du feu » trouve la carrière de Sorcier de ce domaine', () => {
+    const racine = page();
+    taper(racine, 'sorcière du feu');
+    expect(premier(racine).textContent).toMatch(/Sorcier, .*\(Feu\)/);
+  });
+
+  it('une carrière d’un livre non traduit n’en montre pas le texte anglais', () => {
+    const anglais = entreesDuCodex('books').filter((b) => entreeDe('books', b.id, cat)?.langue === 'VO').map((b) => b.sub);
+    const { id } = entreesDuCodex('careers').find((c) => c.desc && anglais.includes(c.source?.book))!;
+    expect(ficheDuCodex('careers', id)!.texte).toBeUndefined();
   });
 
   it('« Mes personnages » se filtre sans accents, d’un côté comme de l’autre', () => {

@@ -4,7 +4,7 @@
  *  paraît pour seulement dire qu'il est sans objet ; l'onglet Identité porte les champs de l'identité. MyEdO/game#6541 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { careersForSpecies, entreeDe, especesOffertes, newDraft } from '../../../src/noyau';
-import { profilsDuBestiaire } from '../atelier';
+import { avecApparenceTiree, figureDuPersonnage, personnageDuProfil, profilsDuBestiaire } from '../atelier';
 import { LONGUEURS, SANS_COMPLEMENT, sortesDecrites, termeDuCodex } from '../../../src/hote/ficheDePnj';
 import { cat, choisir, cles, ecrite, ficheDuNoyau, page, presser } from './page.testkit';
 
@@ -110,5 +110,12 @@ describe('les bases du PNJ', () => {
     choisir(racine, 'apparence', 'Borgne');
     choisir(racine, 'notes', 'Note de test');
     expect(options()).toEqual(['apparenceDansLEncadre', 'notesDansLEncadre', 'bourseDansLEncadre', ...decrites]);
+  });
+
+  it('les cheveux et les yeux tirés sont ceux de la figurine ; une rangée « Au choix » n’en écrit rien (MyEdO/game#7945)', () => {
+    const tirees = Array.from({ length: 300 }, (_, graine) => avecApparenceTiree(personnageDuProfil(profilDEspece), graine)!);
+    for (const { ent } of tirees) for (const [ou, { id }] of Object.entries(ent.appearance!.couleurs!)) expect(figureDuPersonnage(ent)!.portee!.palette).toMatchObject({ [ou]: entreeDe('materials', id, cat)!.couleur });
+    expect(new Set(tirees.map(({ ent }) => ent.appearance!.couleurs!.cheveux?.id)).size).toBeGreaterThan(1);
+    expect(tirees.filter(({ apparence }) => /choix/.test(apparence))).toEqual([]);
   });
 });

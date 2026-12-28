@@ -96,7 +96,13 @@
   .en-scene .combat-ecran #barre { padding: 8px 12px 14px !important; }
   .en-scene .combat-ecran #barre > .fond { height: auto !important; min-height: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0; }
   .en-scene .combat-ecran #barre > .fond > #etat { flex: 0 0 100%; }
-  .en-scene .combat-ecran #barre #gestes { flex-wrap: wrap; justify-content: center; }
+  .en-scene .combat-ecran #barre #gestes { flex-wrap: wrap; justify-content: center; align-items: stretch; }
+  /* rien ne survole au doigt : les petits gestes y disent leur nom comme les autres */
+  .en-scene .combat-ecran #barre #gestes > .petits { display: contents; }
+  .en-scene .combat-ecran #barre #gestes > .petits > .plaque { display: flex; flex-direction: column; width: 62px; height: auto; min-height: 58px; }
+  .en-scene .combat-ecran #barre #gestes > .petits > .plaque > div { height: auto; padding: 8px 2px 3px; }
+  .en-scene .combat-ecran #barre #gestes > .petits svg { width: 24px; height: 24px; }
+  .en-scene .combat-ecran #barre #gestes > .petits > .plaque::after { content: attr(aria-label); padding: 0 2px 5px; font: 500 10.5px/12px var(--police-unie); text-align: center; hyphens: auto; color: var(--encre-vive); }
   .en-scene .combat-ecran #tour-outils > :disabled { display: none; }
 }
 @media (min-width: 900px), (orientation: landscape) {

@@ -317,7 +317,7 @@ function lignesImprimees(nom: string, faits: readonly string[], desc = '', retra
 export function contenuSurPapier(f: FicheDuPorteur, h: Habillage = {}, c: Complements = SANS_COMPLEMENT): EncadreImprime {
   const d = h.descriptions ?? DESCRIPTIONS_D_OFFICE;
   const rubriques: EncadreImprime['rubriques'] = [];
-  if (c.valeur !== undefined) rubriques.push({ titre: 'Valeur', lignes: [{ texte: String(Math.round(c.valeur)) }] });
+  if (c.valeur !== undefined) rubriques.push({ titre: 'Force au combat', lignes: [{ texte: `${Math.round(c.valeur)} PX` }] });
   if (h.bourse) rubriques.push({ titre: t('ecran.bourse'), lignes: [{ texte: formatMoney(f.bourse) }] });
   for (const { cle, bandeau, liste } of sections(f, c, d)) {
     const lignes: EncadreImprime['rubriques'][number]['lignes'] = [];

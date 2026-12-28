@@ -18,6 +18,9 @@ function cadenceDeLaRencontre({ allie }: Record<Equipe, boolean>): Cadence {
   return !allie ? 'auto' : choisie === 'auto' ? 'manuel' : choisie;
 }
 
+/** Le joueur dirige-t-il les alliés du combat ouvert, à la cadence qu'il y a prise ? */
+export const alliesALaMain = (): boolean => preferenceDef('combat-cadence')!.get() !== 'auto';
+
 /** Les cadences d'une rencontre, celle qu'elle tient (`cadenceDeLaRencontre`) et ce qu'elle fait. */
 export function choixDeLaCadence(aLaMain: Record<Equipe, boolean>): { tenue: Cadence; offres: [string, string][]; aide: string } {
   const { libelles, aides } = preferenceDef('combat-cadence')!;

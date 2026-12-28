@@ -13,7 +13,7 @@ import {
   type Equipe,
   type SceneEntity,
 } from './atelier';
-import { choixDeLaCadence, mesurerLaRencontre, ouvrirLaRencontre, survivantsDeLaRencontre, type MesureDeLaRencontre } from './combatDeRencontre';
+import { alliesALaMain, choixDeLaCadence, mesurerLaRencontre, ouvrirLaRencontre, survivantsDeLaRencontre, type MesureDeLaRencontre } from './combatDeRencontre';
 import { compteRendu, enTexte, type CombatGarde } from './compteRendu';
 import { arbre } from './listes';
 import { ecrireLeDocument, rencontreNeuve, type PnjGarde, type RencontreGardee } from './mesPnj';
@@ -301,13 +301,14 @@ export function gestesDesRencontres(e: Document, { tirerUneGraine, enregistrer, 
     },
 
     /** Ouvre le combat de la rencontre ouverte ; sa `fin` en garde le bilan, et comme `quitter` les raccourcis
-     *  (`auxBarresDuCombat`). */
+     *  (`auxBarresDuCombat`) et qui y dirigeait les alliés. */
     jouer() {
       const r = courante();
       effacer(r.nom);
       const { partie, recus } = ouvrirLaRencontre(r.scene, r.combat!, tirerUneGraine(), e.aLaMain);
       const clore = (combat: CombatGarde): void => {
         joue = combat;
+        e.aLaMain = { ...e.aLaMain, allie: alliesALaMain() };
         const { rencontre, mes } = auxBarresDuCombat(r, e.mes, combat.combattants);
         Object.assign(e, { mes, rencontres: e.rencontres.map((x) => (x.nom === r.nom ? rencontre : x)) });
         enregistrer();

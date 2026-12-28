@@ -498,7 +498,7 @@ export function monterLaPlanche(racine: HTMLElement, icone: (id: string) => Dess
   installerLesListesAChoisir();
   installerLesMenus();
   cliquerAuClavier(racine);
-  installerLesSurvols((texte) => { const p = document.createElement('p'); p.textContent = texte; return [p]; });
+  installerLesSurvols();
   const panneau = racine.querySelector<HTMLElement>('[data-comptoir]')!;
   let filtre = '';
   panneau.addEventListener('input', (e) => {

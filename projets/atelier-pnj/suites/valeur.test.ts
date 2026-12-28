@@ -30,6 +30,6 @@ describe('la valeur sous le nom', () => {
     gestes(racine);
     const valeur = valeurDuPersonnage(ecrite(racine));
     expect(valeur).toBeGreaterThan(0);
-    expect(sansInsecables(racine.querySelector('.gs-personnages header p')!.textContent!)).toMatch(new RegExp(`Valeur ${sansInsecables(Math.round(valeur!).toLocaleString('fr-FR'))}$`));
+    expect(sansInsecables(racine.querySelector('.gs-personnages header p')!.textContent!)).toMatch(new RegExp(`Force au combat ${sansInsecables(Math.round(valeur!).toLocaleString('fr-FR'))} PX$`));
   });
 });

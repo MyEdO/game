@@ -140,7 +140,7 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
   let dialogueOuvert: (() => DialogueDAtelier) | undefined;
   const { vue, scene, message, fichiers, combat, creation, impression, dialogues } = poserLesCouches(racine, {
     vue: { classes: 'vue atelier grande-scene en-scene' }, scene: { classes: 'grande-scene en-scene rencontres-en-scene', cachee: true }, message: { classes: 'message', cachee: true }, fichiers: { classes: 'fichiers', cachee: true },
-    combat: { classes: 'combat', cachee: true }, creation: { classes: 'creation en-scene', cachee: true },
+    combat: { classes: 'combat en-scene', cachee: true }, creation: { classes: 'creation en-scene', cachee: true },
     impression: { classes: 'impression atelier parchemin' }, dialogues: { classes: 'dialogues atelier en-scene' },
   });
   message.id = 'toast';
@@ -430,7 +430,7 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
       rendreLeFocus('jouerLaRencontre');
     };
     ouvrirLeCombat(combat, {
-      vie: VIE_DE_LA_PAGE, partie, recus, dessins: dessinsDeLaPage(() => partie.partie.etat()),
+      vie: VIE_DE_LA_PAGE, enScene: {}, partie, recus, dessins: dessinsDeLaPage(() => partie.partie.etat()),
       fin(issue) {
         fin(issue);
         revenir();

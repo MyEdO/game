@@ -22,13 +22,14 @@ export type VueDuPersonnage = { outils: readonly GesteDeScene[] } & (
     choix?: { dit: string; gestes: readonly GesteDeScene[]; appel: Appel };
   }
   | {
-    sorte: 'fiche'; nom: string; sous: string; appel: Appel;
+    /** `aide` : ce qu'explique le survol de `sous`. */
+    sorte: 'fiche'; nom: string; sous: string; aide: string; appel: Appel;
     /** Sa fiche, ou les fautes (HTML) qui l'empêchent de se lire. */
     fiche: Omit<VueDeLaFiche, 'refus'> | { fautes: string };
   }
   | {
     /** Ses réglages (HTML) sous leurs onglets ; `cle` : leur défilement repart du haut quand elle change. */
-    sorte: 'reglages'; id: string; nom: string; sous: string; appel: Appel; onglets: readonly ValeurDeScene[]; cle: string; html: string;
+    sorte: 'reglages'; id: string; nom: string; sous: string; aide: string; appel: Appel; onglets: readonly ValeurDeScene[]; cle: string; html: string;
   }
 );
 
@@ -59,16 +60,19 @@ export const PERSONNAGE_DE_SCENE = { cadres: [], socle: [], classe: 'grande-scen
 const personnage = ({ attrs, courant, choisi, bulle, ...p }: PersonnageEnScene, d: DessinsDeLHote): string =>
   `<button type="button" class="gs-compagnon" ${attrs}${courant ? ' aria-current="true"' : ''}${choisi === undefined ? '' : ` aria-pressed="${choisi}"`}${bulle ? ` data-bulle="${esc(bulle)}"` : ''}>${compagnonDebout({ ...p, rang: undefined, vie: null }, d)}</button>`;
 
+/** Ce qui se lit sous le nom, et son aide au survol. */
+const sousTitre = ({ sous, aide }: { sous: string; aide: string }): string => sous && `<p${aide && ` data-bulle="${esc(aide)}"`}>${esc(sous)}</p>`;
+
 export function personnageDeScene(v: VueDuPersonnage, d: DessinsDeLHote): string {
   const page = (classe: string, titre: string, corps: string, sous = '') =>
     pageDeScene({ classe: `gs-personnages ${classe}`, titre, sous, outils: v.outils, refus: null, corps: fondDeLEmpire(d) + corps });
   if (v.sorte === 'fiche') {
-    const { nom, sous, fiche } = v;
+    const { nom, fiche } = v;
     const appel = appelDeScene(v.appel);
-    return page('gs-fiche', nom, 'fautes' in fiche ? `<div class="gs-page">${fiche.fautes}</div><div class="gs-a-droite">${appel}</div>` : corpsDeLaFiche(fiche, d, appel), sous && `<p>${esc(sous)}</p>`);
+    return page('gs-fiche', nom, 'fautes' in fiche ? `<div class="gs-page">${fiche.fautes}</div><div class="gs-a-droite">${appel}</div>` : corpsDeLaFiche(fiche, d, appel), sousTitre(v));
   }
   if (v.sorte === 'reglages') {
-    return page('en-reglage', v.nom, `${piedDeScene(v.id, undefined, d)}<div class="gs-saisie">${ongletsDeScene(v.onglets)}${panneauDeScene({ corps: v.html, cle: v.cle }, d)}</div>${appelDeScene(v.appel)}`, v.sous && `<p>${esc(v.sous)}</p>`);
+    return page('en-reglage', v.nom, `${piedDeScene(v.id, undefined, d)}<div class="gs-saisie">${ongletsDeScene(v.onglets)}${panneauDeScene({ corps: v.html, cle: v.cle }, d)}</div>${appelDeScene(v.appel)}`, sousTitre(v));
   }
   return page('gs-tous', 'Personnages', `<div class="gs-naissance">${panneauDeScene({
     titre: 'Nouveau personnage', corps: `<div class="gs-renfort">${v.recherche}</div>${v.naissances.map(ligneDeScene).join('')}`, pied: appelDeScene(v.hasard),
