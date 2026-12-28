@@ -7,7 +7,7 @@ import { schema } from './stakes';
 const livre = {
   'books.json': [{
     id: 'livre-des-enjeux-de-test', type: 'books', label: 'Livre des enjeux de test',
-    abbr: 'LET', language: null, folder: null,
+    abbr: 'LET', langue: null, folder: null,
   }],
 } satisfies LivreDeTest;
 const catalogueSansFoyer = catalogueDeTest(livre);

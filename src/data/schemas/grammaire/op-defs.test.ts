@@ -66,12 +66,12 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
   });
   it('une op TYPÉE valide son payload et refuse un champ étranger', () => {
     expect(gameOpSchema.safeParse({ op: 'heal', amount: { dice: { n: 1, sides: 10 } } }).success).toBe(true);
-    expect(gameOpSchema.safeParse({ op: 'heal', amount: 2, perSL: { every: 2, amount: 1 } }).success).toBe(true);
+    expect(gameOpSchema.safeParse({ op: 'heal', amount: 2, parDR: { every: 2, amount: 1 } }).success).toBe(true);
     const res = gameOpSchema.safeParse({ op: 'heal', amount: 2, champInvente: true });
     expect(res.success).toBe(false);
     expect(JSON.stringify(res.error?.issues)).toMatch(/GameOp « heal »/);
     expect(gameOpSchema.safeParse({ op: 'kill' }).success).toBe(true);
-    expect(gameOpSchema.safeParse({ op: 'kill', cible: 'x' }).success).toBe(false);
+    expect(gameOpSchema.safeParse({ op: 'kill', target: 'x' }).success).toBe(false);
   });
 
   it('une échéance au Turn est seule : ni Rounds, ni fin de rencontre, qu’elle porte déjà (CRB 021 l.63 ; CRB 021 l.199)', () => {
@@ -102,11 +102,11 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
   });
 
   it('narrative est typée : texte et provenance locaux, aucun champ étranger', () => {
-    expect(gameOpSchema.safeParse({ op: 'narrative', text: 'un récit' }).success).toBe(true);
-    expect(parserSousCatalogue(gameOpSchema, { op: 'narrative', text: 'un récit', source: { book: 'ennemi-dans-l-ombre', page: 12 } }, catalogueDuProcessus()).success).toBe(true);
-    expect(parserSousCatalogue(gameOpSchema, { op: 'narrative', text: 'un récit', adapteDe: { book: 'ennemi-dans-l-ombre', page: 14 } }, catalogueDuProcessus()).success).toBe(true);
-    expect(gameOpSchema.safeParse({ op: 'narrative', text: 'un récit', count: { dice: { n: 1, sides: 10 } } }).success).toBe(true);
-    expect(gameOpSchema.safeParse({ op: 'narrative', text: 'un récit', quoiQueCeSoit: 3 }).success).toBe(false);
+    expect(gameOpSchema.safeParse({ op: 'narrative', texte: 'un récit' }).success).toBe(true);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'narrative', texte: 'un récit', source: { book: 'ennemi-dans-l-ombre', page: 12 } }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'narrative', texte: 'un récit', adapteDe: { book: 'ennemi-dans-l-ombre', page: 14 } }, catalogueDuProcessus()).success).toBe(true);
+    expect(gameOpSchema.safeParse({ op: 'narrative', texte: 'un récit', count: { dice: { n: 1, sides: 10 } } }).success).toBe(true);
+    expect(gameOpSchema.safeParse({ op: 'narrative', texte: 'un récit', quoiQueCeSoit: 3 }).success).toBe(false);
   });
 
   /** La combinaison que `applyOps` lève en plein combat (récurrence comptée en Rounds vs durée d'HORLOGE)
@@ -216,8 +216,8 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
 
   it('`skillDRBonus` : cible EXCLUSIVE — `skill` OU `testType`, jamais les deux, jamais aucune, refus NOMMÉ', () => {
     expect(parserSousCatalogue(gameOpSchema, { op: 'skillDRBonus', skill: { id: 'calme' }, bonus: 1 }, catalogueDuProcessus()).success).toBe(true);
-    expect(parserSousCatalogue(gameOpSchema, { op: 'skillDRBonus', testType: { id: 'progression-poursuite' }, bonus: 1 }, catalogueDuProcessus()).success).toBe(true);
-    for (const cible of [{ skill: { id: 'calme' }, testType: { id: 'progression-poursuite' } }, {}]) {
+    expect(parserSousCatalogue(gameOpSchema, { op: 'skillDRBonus', crewTestType: { id: 'progression-poursuite' }, bonus: 1 }, catalogueDuProcessus()).success).toBe(true);
+    for (const cible of [{ skill: { id: 'calme' }, crewTestType: { id: 'progression-poursuite' } }, {}]) {
       const res = parserSousCatalogue(gameOpSchema, { op: 'skillDRBonus', ...cible, bonus: 1 }, catalogueDuProcessus());
       expect(res.success).toBe(false);
       expect(res.error!.issues.map((i) => i.code)).toEqual(['invalid_union']);

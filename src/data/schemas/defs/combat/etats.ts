@@ -31,11 +31,11 @@ const recoverSchema = nommerChamps(z.strictObject({
   opposedBy: z.literal('source').optional(),
   opposedDifficulty: difficultySchema.optional(),
   /** Enjeu du jet de récupération, porté par l'État (patron `ActivityDef.stake`) — lu par `stakeEntry`. */
-  enjeu: z.string(),
+  stake: z.string(),
   /** Forme déclarée de `enjeu` (garde `stake-form.test.ts`). */
   form: stakeFormSchema,
   /** Pions retirés en plus du premier. Absent : un par DR. CRB 042 l.43 */
-  perSL: perSLSchema.optional(),
+  parDR: perSLSchema.optional(),
   /** Pions retirés dès la réussite, avant ceux du DR. Absent : un. MDG 13 l.676 */
   aLaReussite: z.number().int().min(0).optional(),
   /** Le total de DR du Test étendu qui retire l'État entier. MDG 13 l.491 */
@@ -53,9 +53,9 @@ const recoverSchema = nommerChamps(z.strictObject({
   ...metaDesChamps(jetSchema, { exigees: true }),
   opposedBy: { label: 'opposition' },
   opposedDifficulty: { label: 'difficulté de l’opposant', hint: 'Absente : Intermédiaire (LDB 12 l.166)' },
-  enjeu: { label: 'enjeu' },
+  stake: { label: 'enjeu' },
   form: { label: 'forme' },
-  perSL: { label: 'pions en plus, par DR', hint: 'Absent : un pion de plus par DR' },
+  parDR: { label: 'pions en plus, par DR', hint: 'Absent : un pion de plus par DR' },
   aLaReussite: { label: 'pions retirés à la réussite', hint: 'Absent : un pion' },
   ...metaDesChamps(cibleEtendueSchema, { exigees: true }),
   rounds: { label: 'Rounds consacrés avant le Test', hint: 'Absent : aucun' },
@@ -76,7 +76,7 @@ const doc = document(
     condition: z.literal(true).optional(),
     effects: z.array(mecaniqueDe({ ...REGIMES_DES_EFFETS_DECLENCHES, critiquesDeCoque: 'admis' }).triggeredEffect).optional(),
     gating: gatingDeStatutSchema.optional(),
-    severity: z.number().optional(),
+    gravite: z.number().optional(),
     perStack: z.boolean().optional(),
 
     restrictsAction: z.boolean().optional(),
@@ -123,7 +123,7 @@ const doc = document(
     localisation: { label: 'Localisation de coque', hint: 'La partie du navire que l’État frappe : ses effets passifs ne pèsent que sur les propulsions de cette localisation ; vide : sur tout le navire' },
     effects: { label: 'Effets déclenchés' },
     gating: { label: 'Restrictions Action/Mouvement/défense', hint: 'Limite Action/Mouvement/défense pendant l’État' },
-    severity: { label: 'Sévérité' },
+    gravite: { label: 'Sévérité' },
     perStack: { label: 'Par cumul', hint: 'L’effet se recalcule à chaque palier de cumul, pas une seule fois' },
     nonCumulable: { label: 'Ne se cumule pas', hint: 'Un seul pion, quelle que soit la cause — le porteur l’a ou ne l’a pas' },
     restrictsAction: {

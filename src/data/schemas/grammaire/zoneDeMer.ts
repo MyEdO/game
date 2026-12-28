@@ -33,15 +33,15 @@ const modificateurSchema = structureDuDomaine(nommerChamps(z.strictObject({
   prealable: { label: 'Test combiné préalable' },
 }), ADMISSION);
 
-const META_DE_L_ISSUE = { outcome: { label: 'Issue' } };
+const META_DE_L_ISSUE = { kind: { label: 'Issue' } };
 
 /** SWC 02 l.63-67 */
-const issueSchema = z.discriminatedUnion('outcome', [
-  structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({ outcome: z.literal('avance'), diviseur: z.number().min(1) }), { ...META_DE_L_ISSUE, diviseur: { label: 'Diviseur du trajet restant' } }), { label: 'Avance' }), ADMISSION),
-  structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({ outcome: z.literal('traverse') }), META_DE_L_ISSUE), { label: 'Traversée' }), ADMISSION),
-  structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({ outcome: z.literal('attente'), heures: tirageSchema }), { ...META_DE_L_ISSUE, heures: { label: 'Heures d’attente avant un nouveau Test' } }), { label: 'Attente' }), ADMISSION),
-  structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({ outcome: z.literal('derive'), milles: tirageSchema }), { ...META_DE_L_ISSUE, milles: { label: 'Milles d’écart à la sortie de la zone' } }), { label: 'Dérive' }), ADMISSION),
-  structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({ outcome: z.literal('demi-tour') }), META_DE_L_ISSUE), { label: 'Demi-tour' }), ADMISSION),
+const issueSchema = z.discriminatedUnion('kind', [
+  structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({ kind: z.literal('avance'), diviseur: z.number().min(1) }), { ...META_DE_L_ISSUE, diviseur: { label: 'Diviseur du trajet restant' } }), { label: 'Avance' }), ADMISSION),
+  structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({ kind: z.literal('traverse') }), META_DE_L_ISSUE), { label: 'Traversée' }), ADMISSION),
+  structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({ kind: z.literal('attente'), heures: tirageSchema }), { ...META_DE_L_ISSUE, heures: { label: 'Heures d’attente avant un nouveau Test' } }), { label: 'Attente' }), ADMISSION),
+  structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({ kind: z.literal('derive'), milles: tirageSchema }), { ...META_DE_L_ISSUE, milles: { label: 'Milles d’écart à la sortie de la zone' } }), { label: 'Dérive' }), ADMISSION),
+  structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({ kind: z.literal('demi-tour') }), META_DE_L_ISSUE), { label: 'Demi-tour' }), ADMISSION),
 ]);
 
 const repereSchema = structureDuDomaine(nommerChamps(z.strictObject({

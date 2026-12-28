@@ -109,7 +109,7 @@ export function articleDuCatalogue(id: string): ArticleDuCatalogue {
     label: t?.label ?? id, ...(t ? { categorie: t.categorie } : {}), ...(t?.subType ? { groupe: t.subType.id } : {}), enc: Number(t?.enc ?? 0),
     ...(t?.damage ? { degats: damageString(t.damage) } : {}),
     ...(t?.hands ? { mains: Number(t.hands) } : {}), ...(t?.reach ? { allonge: String(t.reach) } : {}), ...(typeof t?.range === 'number' ? { portee: t.range } : {}),
-    ...(isShieldTrapping(id) ? { bouclier: true as const } : {}), ...(t?.pa ? { pa: Number(t.pa) } : {}), ...(t?.loc ? { zones: String(t.loc) } : {}),
+    ...(isShieldTrapping(id) ? { bouclier: true as const } : {}), ...(t?.pa ? { pa: Number(t.pa) } : {}), ...(t?.localisation ? { zones: String(t.localisation) } : {}),
     qualites: qualitesDites((t?.qualities ?? []) as { id: string; value?: number }[]),
   };
 }

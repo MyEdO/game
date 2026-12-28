@@ -18,7 +18,7 @@ export const ZONES_DE_LA_SCENE = { collection: 'effectZones', catalogue: 'zones 
 /** Camp d'un membre/d'une circonstance de rencontre. */
 export const campSchema = z.enum(['groupe', 'ennemis']);
 
-/** Une arrivée de `reachZone` : le camp qui gagne quand `nombre` de ses combattants tiennent `rect`, porteurs chacun d'un
+/** Une arrivée de `reachZone` : le camp qui gagne quand `count` de ses combattants tiennent `rect`, porteurs chacun d'un
  *  objet du scénario sous `avecLObjet`. MyEdO/game#5215 */
 export const arriveeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   camp: campSchema,

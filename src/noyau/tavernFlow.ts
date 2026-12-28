@@ -410,7 +410,7 @@ export function tavernParams(jeu: TavernGame, joueurs = 0): SequenceParams {
   const borne = bornePot || borneVolee || borneCombinee;
   return {
     ...(borne > 0 ? { maxRounds: borne } : {}),
-    ...(game.target != null ? { target: game.target } : {}),
+    ...(game.drCible != null ? { target: game.drCible } : {}),
     ...(game.drCap != null ? { drCap: game.drCap } : {}),
     ...(game.tieBreak ? { tieBreak: game.tieBreak } : {}),
     ...(game.drBonus ? { drBonus: game.drBonus } : {}),

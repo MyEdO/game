@@ -17,17 +17,17 @@ export const drivingMishapOutcomeSchema = enumNomme({
 export const file = 'driving-mishap.json';
 export const famille = 'config';
 
-/** Une rangée du 1d10 : `outcome` = identifiant de l'ISSUE tirée. */
+/** Une rangée du 1d10 : `issue` = identifiant de l'ISSUE tirée. */
 export const rangee = nommerChamps(proseAdressable(z.strictObject({
   ...plageSchema.shape,
   id: z.string(),
   label: z.string(),
-  outcome: drivingMishapOutcomeSchema,
+  issue: drivingMishapOutcomeSchema,
 }), { type: 'driving-mishap', exigeProse: true }), {
   ...metaDesChamps(plageSchema, { exigees: true }),
   id: { label: 'identifiant' },
   label: { label: 'libellé' },
-  outcome: { label: 'issue' },
+  issue: { label: 'issue' },
   ...META_PROSE,
 });
 

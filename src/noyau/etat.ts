@@ -439,13 +439,13 @@ export interface BattleState {
 export type PorteurDObjectif = { compagnie: IdDeCompagnie } | { heros: IdDeHerosPlace };
 
 /** Un objectif de la pile (#238), à sa clé (`porteur`, `id`) (`memeCleDObjectif`) : re-poser la même clé met à jour le
- *  `text`, la consigne du joueur. `porteur` absent : la partie. `poseur` et `montantAuSolde` : la compagnie qui paie et
+ *  `texte`, la consigne du joueur. `porteur` absent : la partie. `poseur` et `montantAuSolde` : la compagnie qui paie et
  *  ce qu'elle paie en sous de cuivre au solde atteint, figés par l'Effet `setObjective` qui le pose. MyEdO/game#7017 */
 export interface Objective {
   id: string;
-  /** Le nom de l'affaire, court, figé par l'Effet qui le pose comme `text`, son récit. MyEdO/game#7024 */
+  /** Le nom de l'affaire, court, figé par l'Effet qui le pose comme `texte`, son récit. MyEdO/game#7024 */
   titre: string;
-  text: string;
+  texte: string;
   /** Échéance absolue `gameTime`, posée par `setObjective` avec une `ScheduleSpec` (#668) ; passée, l'objectif échoue
    *  (`relireLesConditionsDEtat`). MyEdO/game#7017 */
   deadline?: number;
@@ -465,9 +465,9 @@ export interface Objective {
   /** La chasse à un recherché : le héros `cible` et le lieu `lieu` de son mandat (`Casier.mandats`), figés par l'Effet
    *  `setObjective` ; `piste`, le porteur sait où il se cache (`Compagnie.cachee`) ; `refus`, il ne s'est pas rendu et se
    *  bat (`noyau/chasse.ts`). Le mandat clos, l'objectif échoue. MyEdO/game#7467 */
-  mandat?: { cible: IdDeHerosPlace; lieu: IdDeLieu; piste?: true; refus?: true };
-  /** Où il mène : le lieu de la carte, et le personnage de sa scène à y voir (`qui`, `SceneEntity.id`). MyEdO/game#7827 */
-  vers?: { lieu: { id: IdDeLieu }; qui?: string };
+  mandat?: { target: IdDeHerosPlace; lieu: IdDeLieu; piste?: true; refus?: true };
+  /** Où il mène : le lieu de la carte, et le personnage de sa scène à y voir (`who`, `SceneEntity.id`). MyEdO/game#7827 */
+  vers?: { lieu: { id: IdDeLieu }; who?: string };
   /** Posé par `setObjective` : il attend derrière ceux qui sont déjà ouverts (`objectifEnTete`). MyEdO/game#7898 */
   enRetrait?: true;
   /** Celui que le joueur suit, un seul à la fois ; seul écrivain, `epinglerLObjectif`. MyEdO/game#7898 */

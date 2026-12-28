@@ -63,7 +63,7 @@ export const LIVRE_DE_CREATION = {
   'races.json': [
     documentDeRaceDeTest('humain', source), documentDeRaceDeTest('halfling', source),
     { ...documentDeRaceDeTest('nain', source), age: { dice: { n: 3, sides: 10, plus: 15 }, source } },
-    { ...documentDeRaceDeTest('gnome', source), eyes: { source, tirages: 2, entries: [
+    { ...documentDeRaceDeTest('gnome', source), yeux: { source, tirages: 2, entries: [
       { id: 'yeux-clairs', label: 'Yeux clairs', min: 2, max: 10 }, { id: 'yeux-sombres', label: 'Yeux sombres', min: 11, max: 20 },
     ] } },
     documentDeRaceDeTest('ogre', source),

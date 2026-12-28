@@ -67,7 +67,7 @@ const TABLEAUX_DES_RACES = [
   { id: 'races-gnome-du-livre-de-test', type: 'especes-aleatoires', label: 'Races avec le Gnome', die: { n: 1, sides: 100 }, source: SOURCE, entries: [{ id: ESPECE_OUVERTE, min: 1, max: 99 }, { id: ESPECE, min: 100, max: 100 }] },
 ];
 
-const LIVRES: LivreDeTest['books.json'] = [{ id: ID_DU_LIVRE, type: 'books', label: 'Livre extrait de test', abbr: 'LDT', dir: 'Source/livre-de-test', language: null, folder: null }];
+const LIVRES: LivreDeTest['books.json'] = [{ id: ID_DU_LIVRE, type: 'books', label: 'Livre extrait de test', abbr: 'LDT', dir: 'Source/livre-de-test', langue: null, folder: null }];
 
 const CAT = catalogueDeTest({
   'traits.json': [
@@ -79,9 +79,9 @@ const CAT = catalogueDeTest({
     { id: TRAIT_DE_MUTATION, type: 'traits', label: 'Mutation du livre de test', capabilities: { mutationAtSpawn: 'physique' }, source: SOURCE },
   ],
   'psychology.json': [
-    { id: PSY, type: 'psychology', marqueCouleur: '#c0301e', rendu: null, label: 'Haine du livre', cibles: ['groupe'], source: SOURCE },
-    { id: PSY_AMOUR, type: 'psychology', marqueCouleur: '#c0301e', rendu: null, label: 'Amour', cibles: ['individu'], source: SOURCE },
-    { id: PSY_D_AMOUR, type: 'psychology', marqueCouleur: '#c0301e', rendu: null, label: 'Amour du livre', cibles: ['individu'], source: SOURCE },
+    { id: PSY, type: 'psychology', marqueCouleur: '#c0301e', rendu: null, label: 'Haine du livre', targets: ['groupe'], source: SOURCE },
+    { id: PSY_AMOUR, type: 'psychology', marqueCouleur: '#c0301e', rendu: null, label: 'Amour', targets: ['individu'], source: SOURCE },
+    { id: PSY_D_AMOUR, type: 'psychology', marqueCouleur: '#c0301e', rendu: null, label: 'Amour du livre', targets: ['individu'], source: SOURCE },
   ],
   'groups.json': [{ id: GROUPE, type: 'groups', label: 'Groupe du livre de test' }],
   'species.json': ESPECES,
@@ -111,7 +111,7 @@ describe('le trait octroyé (`grantTrait`) se lit dans le catalogue passé', () 
 
 describe('la Cible tirée d’un trait octroyé (`grantTrait.cible`) se lit dans les rangées du catalogue passé', () => {
   it('une rangée du seul catalogue qui tire un Groupe hors des spécialisations du Trait est refusée', () => {
-    expect(messages(gameOpSchema, { op: 'grantTrait', trait: { id: TRAIT_A_CIBLE_TIREE }, cible: { pick: 1, table: { id: 'obsessions' } } })).toContain(
+    expect(messages(gameOpSchema, { op: 'grantTrait', trait: { id: TRAIT_A_CIBLE_TIREE }, target: { pick: 1, table: { id: 'obsessions' } } })).toContain(
       `GameOp « grantTrait » : Trait « ${TRAIT_A_CIBLE_TIREE} » : la table de Cibles « obsessions » tire un Groupe absent du catalogue de spécialisations de ce Trait (« ${GROUPE_TIRE} »…).`,
     );
   });
@@ -139,8 +139,8 @@ describe('le Trait posé (`traitInstanceSchema`) se lit dans le catalogue passé
   });
 
   it('l’alignement d’une pose ne s’admet que sur un Trait qui tire ses mutations (EDOC 12 l.58 ; TT 10 l.153)', () => {
-    expect(messages(traitInstanceSchema, { id: TRAIT_DE_MUTATION, value: 2, alignement: 'khorne' })).toEqual([]);
-    expect(messages(traitInstanceSchema, { id: TRAIT_A_DISTANCE, alignement: 'khorne' })).toContain(`Trait « ${TRAIT_A_DISTANCE} » : sa def ne déclare pas « mutationAtSpawn » — « alignement » ne s'y pose pas.`);
+    expect(messages(traitInstanceSchema, { id: TRAIT_DE_MUTATION, value: 2, align: 'khorne' })).toEqual([]);
+    expect(messages(traitInstanceSchema, { id: TRAIT_A_DISTANCE, align: 'khorne' })).toContain(`Trait « ${TRAIT_A_DISTANCE} » : sa def ne déclare pas « mutationAtSpawn » — « alignement » ne s'y pose pas.`);
   });
 });
 
@@ -184,7 +184,7 @@ describe('la Cible d’individu d’une péripétie de route (`refuserLesIndivid
   /** L'entrée minimale qui fait de l'`arg` d'un Trait une Cible psy, sa `specsSource`, et les champs qu'exige son type. */
   const TRAIT_A_CIBLE = 'trait-a-cible-du-livre-de-test';
   const CAT_AU_TRAIT_A_CIBLE = catalogueDeTest({ 'traits.json': [{ id: TRAIT_A_CIBLE, type: 'traits', label: 'Trait à Cible', specsSource: 'ciblesPsy', source: SOURCE }] });
-  const peril = { label: 'Péril', chancePct: 10, effects: [{ type: 'givePossession', nature: 'bete', ref: { custom: { type: 'statblock', label: 'Chien', char: {}, traits: [{ id: TRAIT_A_CIBLE, arg: '@p' }] } } }] };
+  const peril = { label: 'Péril', chance: 10, effects: [{ type: 'givePossession', nature: 'bete', ref: { custom: { type: 'statblock', label: 'Chien', char: {}, traits: [{ id: TRAIT_A_CIBLE, arg: '@p' }] } } }] };
 
   it('un statbloc qui nomme un individu par un Trait à Cible du seul catalogue est refusé', () => {
     expect(messages(routePerilSchema, peril, CAT_AU_TRAIT_A_CIBLE)).toContain('Cible psy « p » : une péripétie de route n\'a pas de personnages de scène, sa Cible est un Groupe.');
@@ -266,7 +266,7 @@ describe('l’apparence d’un objet se lit dans le catalogue passé', () => {
 
 describe('la Cible d’un état psy posé (`beginPsych`) se lit dans le catalogue passé', () => {
   it('un état du seul catalogue qui vise un Groupe en admet un', () => {
-    expect(messages(gameOpSchema, { op: 'beginPsych', type: { id: PSY }, cible: { id: GROUPE } })).toEqual([]);
+    expect(messages(gameOpSchema, { op: 'beginPsych', type: { id: PSY }, target: { id: GROUPE } })).toEqual([]);
   });
 });
 
@@ -312,8 +312,8 @@ describe('l’enjeu d’un dataset (`catalogStakeSchema`) se lit dans le catalog
   const METEO = 'sec';
   const catAvecLaMeteo = (enjeu?: string) => catalogueDeTest({
     'weather.json': {
-      id: 'weather', type: 'weather', label: 'Météo du livre', seasons: [], physicalTestChars: [],
-      conditions: [{ id: METEO, label: 'Météo du livre', icon: 'meteo/beau', ...(enjeu ? { enjeu } : {}) }],
+      id: 'weather', type: 'weather', label: 'Météo du livre', saisons: [], physicalTestChars: [],
+      conditions: [{ id: METEO, label: 'Météo du livre', icon: 'meteo/beau', ...(enjeu ? { stake: enjeu } : {}) }],
       temperatures: [],
     },
   });
@@ -394,7 +394,7 @@ describe('les règles d’un preset (`compositionSchema`) se lisent dans la gard
   const OBJET_HABILLE = 'objet-habille-du-livre-de-test';
   const OBJET_DE_TETE = 'objet-de-tete-du-livre-de-test';
   const TENUE = 'tenue-du-livre-de-test';
-  const objet = (id: string, loc?: string): NonNullable<LivreDeTest['trappings.json']>[number] => ({ id, type: 'trappings', label: id, accord: 'masculin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, ...(loc ? { loc } : {}), source: SOURCE });
+  const objet = (id: string, loc?: string): NonNullable<LivreDeTest['trappings.json']>[number] => ({ id, type: 'trappings', label: id, accord: 'masculin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, ...(loc ? { localisation: loc } : {}), source: SOURCE });
   const CAT_DE_LA_GARDE_ROBE = catalogueDeTest({
     'garde-robe.json': [
       { id: 'tete-du-livre-de-test', type: 'garde-robe', label: 'Tête', kind: 'tete', svg: '<svg viewBox="-20 -30 40 40"></svg>', sommet: -10 },
@@ -434,7 +434,7 @@ describe('la collision d’un id narratif (`collisionneAvecLeGlobal`) se lit dan
   const CREATURE = 'creature-du-livre-de-test';
   const SOUS_LA_CREATURE = catalogueDeTest({
     'creatures.json': [{
-      id: CREATURE, type: 'creatures', label: 'Créature du livre de test', source: SOURCE, title: null, folder: null,
+      id: CREATURE, type: 'creatures', label: 'Créature du livre de test', source: SOURCE, titre: null, folder: null,
       char: { B: 10 }, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: 'humain' },
     }],
   });

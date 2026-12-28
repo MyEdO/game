@@ -31,18 +31,18 @@ export const talentDeGabaritSchema = unionDeFormes([
 
 /** Les sorts de seuls Domaines nommés, chacun à son nombre. TNP 07 l.19 ; TT 11 l.57 */
 const sortsParDomaineSchema = listeSansCle(z.array(structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({
-  domaine: ref('domain'),
+  domain: ref('domain'),
   count: z.number().int().positive(),
-}), { domaine: { label: 'Domaine' }, count: { label: 'sorts' } }), { label: 'sorts d’un Domaine' }), DU_GABARIT)).min(1));
+}), { domain: { label: 'Domaine' }, count: { label: 'sorts' } }), { label: 'sorts d’un Domaine' }), DU_GABARIT)).min(1));
 
 /** Les quotas de sorts d'un gabarit : Magie mineure, sorts du Domaine et sorts d'Arcane communs, et sorts des seuls Domaines
  *  `parDomaine`. CRB 113 l.119 ; TT 03 l.465, l.483 ; TNP 07 l.19 ; TNP 08 l.19 */
 export const sortsDeGabaritSchema = structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({
   mineure: z.number().int().positive(),
-  domaine: z.number().int().positive(),
+  domain: z.number().int().positive(),
   parDomaine: sortsParDomaineSchema.optional(),
 }), {
-  mineure: { label: 'Magie mineure' }, domaine: { label: 'sorts du Domaine', hint: 'Sorts d’Arcane communs seuls quand le Talent ne nomme aucun Domaine' },
+  mineure: { label: 'Magie mineure' }, domain: { label: 'sorts du Domaine', hint: 'Sorts d’Arcane communs seuls quand le Talent ne nomme aucun Domaine' },
   parDomaine: { label: 'sorts par Domaine', hint: 'Les sorts de ce seul Domaine, pour le Talent qui le nomme' },
 }), { label: 'quotas de sorts' }), DU_GABARIT);
 

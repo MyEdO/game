@@ -56,7 +56,7 @@ const carriere = (tier: StatusTier) => `carriere-${tier}`;
 const TIERS: StatusTier[] = ['bronze', 'argent', 'or'];
 const CATALOGUE = catalogueAvec({
   'lieux-services.json': [{ id: BANDE, type: 'lieux-services', label: 'Bande de fixture', icon: 'objet/dague', source, bienDeHeros: true, quotaParNiveau: 1,
-    niveaux: RECELS.map((recel) => ({ cout: { montant: { brass: 100 }, payeur: 'heros' }, recel, source })) } as never],
+    niveaux: RECELS.map((recel) => ({ price: { montant: { brass: 100 }, payeur: 'heros' }, recel, source })) } as never],
   'activities.json': [
     activite(FONDER, { kind: 'effet', effet: { type: 'batir', sortes: [BANDE] } }),
     activite(REJOINDRE, { kind: 'test', test: { skill: { id: 'ragot' }, difficulty: 'facile' }, reussite: ops({ op: 'adherer', sorte }), echec: RIEN }, adhesion('aRejoindre')),
@@ -65,7 +65,7 @@ const CATALOGUE = catalogueAvec({
   'factions.json': [{ id: 'faction-de-fixture', type: 'factions', label: 'Faction de fixture', source }] as never,
   'trappings.json': [objet('objet-a', 600), objet('objet-b', 500), objet('objet-c', 400)] as never,
   'careers.json': TIERS.map((tier) => ({ id: carriere(tier), type: 'careers', label: tier, desc: 'Fixture.', source: { book: 'livre-de-base', page: 1 }, class: { id: 'citadins' } })) as never,
-  'careerLevels.json': TIERS.map((tier) => ({ id: `${carriere(tier)}-1`, type: 'careerLevels', label: tier, source: { book: 'livre-de-base', page: 1 }, carriere: { id: carriere(tier) }, level: 1, skills: [], talents: [], characteristics: [], statut: { tier, standing: 3 }, trappings: [] })) as never,
+  'careerLevels.json': TIERS.map((tier) => ({ id: `${carriere(tier)}-1`, type: 'careerLevels', label: tier, source: { book: 'livre-de-base', page: 1 }, carriere: { id: carriere(tier) }, niveau: 1, skills: [], talents: [], characteristics: [], statut: { tier, standing: 3 }, trappings: [] })) as never,
 }, { coeur: '4e', regles: { 'argent-a-gaspiller': true } }); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 const SORTE = idDeFixtureSousCatalogue('serviceDeLieu', BANDE, undefined, CATALOGUE);
 

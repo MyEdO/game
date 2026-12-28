@@ -48,7 +48,7 @@ const catalogueDeRound = (regles: LivreDeTest['regles'] = {}, documents: LivreDe
     { id: 'perception', type: 'skills', label: 'Perception', characteristic: 'initiative', acces: 'base', source },
   ],
   'spells.json': [{
-    id: 'arme-aethyrique', type: 'spells', label: 'Arme aethyrique', family: 'arcane', ecole: 'Magie des Arcanes',
+    id: 'arme-aethyrique', type: 'spells', label: 'Arme aethyrique', famille: 'arcane', ecole: 'Magie des Arcanes',
     commun: true, subType: null, cn: null, range: null, target: null, source, desc: 'Sort du témoin.',
     duration: { kind: 'rounds', value: 1, plus: true },
   }],
@@ -277,7 +277,7 @@ it('maintient ou retire l’affliction privée de sa source morte selon le catal
   const avecAffliction = catalogueDeRound({}, {
     'psychology.json': [{
       id: idPsy, type: 'psychology', label: 'Défense du témoin', marqueCouleur: '#779966', rendu: null,
-      source, cibles: ['individu'], triggerOn: 'threatened', immuneWhileActive: ['peur'],
+      source, targets: ['individu'], triggerOn: 'threatened', immuneWhileActive: ['peur'],
     }],
   });
   const jouer = (catalogue: Catalogue) => {

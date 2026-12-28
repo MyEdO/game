@@ -59,9 +59,9 @@ const SITES: Record<keyof typeof PROSES_NOMMEES, { schema: z.ZodType; nu: Record
   'grantFavor.desc': { schema: grantFavorSchema, nu: { type: 'grantFavor', niveau: 'mineure', owedTo: 'Créancier', desc: 'Texte.' } },
   'journal.desc': { schema: journalSchema, nu: { type: 'journal', desc: 'Texte.' } },
   'designerHeros.invite': { schema: designerHerosSchema, nu: { type: 'designerHeros', etat: 'etat', invite: 'Texte.' } },
-  'dialogues[].nodes[].desc': { schema: dialogueNodeSchema, nu: { id: 'n', choices: [], desc: 'Texte.' } },
+  'dialogues[].nodes[].desc': { schema: dialogueNodeSchema, nu: { id: 'n', choix: [], desc: 'Texte.' } },
   'stake.authored': { schema: authoredStakeSchema, nu: { authored: 'Texte.' } },
-  'narrative.text': { schema: OP_DEFS.narrative, nu: { op: 'narrative', text: 'Texte.' } },
+  'narrative.texte': { schema: OP_DEFS.narrative, nu: { op: 'narrative', texte: 'Texte.' } },
   'flow.choice.invite': { schema: (() => { let choix: z.ZodType | undefined; descendre([sceneFlowSchema], ({ noeud }) => { if (declarationProseNommee(noeud) === PROSES_NOMMEES['flow.choice.invite']) choix = noeud as z.ZodType; }); return choix!; })(), nu: { kind: 'choix', invite: 'Texte.', options: [{ id: 'oui', label: 'Oui' }, { id: 'non', label: 'Non' }] } },
 };
 
@@ -103,7 +103,7 @@ describe('prose nommée — déclaration et provenance locales', () => {
     expect(fautesProseFinale([schema], primitives)).toContain(' : opacité dispatch-op sans payloads déclarés');
   });
   it('le payload narrative strict refuse un champ inconnu', () => {
-    expect(OP_DEFS.narrative.safeParse({ op: 'narrative', text: 'Texte.', inconnu: 'Texte.' }).success).toBe(false);
+    expect(OP_DEFS.narrative.safeParse({ op: 'narrative', texte: 'Texte.', inconnu: 'Texte.' }).success).toBe(false);
   });
   it.each([
     ['abrégé', () => { const nouveau = z.string(); return z.object({ nouveau }); }],
@@ -158,7 +158,7 @@ describe('prose nommée — déclaration et provenance locales', () => {
   it('un choix sourcé ne source ni le journal ni la narration maison de ses branches', () => {
     const flow = { kind: 'choix', invite: 'Entrer ?', source: SOURCE, options: [
       { id: 'oui', label: 'Oui', flow: { kind: 'effet', effet: { type: 'journal', desc: 'Journal maison.' } } },
-      { id: 'non', label: 'Non', flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'narrative', text: 'Narration maison.' }] } } },
+      { id: 'non', label: 'Non', flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'narrative', texte: 'Narration maison.' }] } } },
     ] };
     expect(parserSousCatalogue(sceneFlowSchema, flow, catalogueDuProcessus()).error?.issues).toBeUndefined();
     const trouves: string[] = [];

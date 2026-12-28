@@ -267,7 +267,7 @@ describe('careerLevels — le `gain` de chaque Niveau 1 est la Compétence que l
       if (source.length !== n.skills.length || marquees.length > 1) return [dit];
       if (!n.gain) return marquees.length === 0 ? [] : [dit];
       if (marquees.length === 0) return [dit];
-      const vo = findBookById(n.source.book)?.language === 'VO';
+      const vo = findBookById(n.source.book)?.langue === 'VO';
       const juste = vo ? rangDeLEmplacement(n.skills, n.gain) === marquees[0] : nomme(source[marquees[0]], n.gain);
       return juste ? [] : [dit];
     }), { cites: cites.filter((c): c is Cite => c.cite !== null) });

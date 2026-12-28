@@ -50,6 +50,7 @@ let sansTypes = 0;
 
 const sortie = Array.isArray(data)
   ? data.map((e, i) => {
+      if (e?.categorie !== undefined) { dejaMigres++; return e; }
       const c = e?.category;
       if (c == null || typeof c !== 'object') { echecs.push(`merchants #${i} (${e?.id}) : \`category\` absent ou non objet`); return e; }
       const aTypes = c.types !== undefined;

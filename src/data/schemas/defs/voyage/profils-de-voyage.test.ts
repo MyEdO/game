@@ -29,7 +29,7 @@ describe('le schéma des profils de voyage (MyEdO/game#6498)', () => {
   });
 
   it('un profil dont chaque saison nomme un lieu est refusé, nommé ; une saison sans lieu l’admet. LSS 35 l.13', () => {
-    const duLieu = catalogueDuProcessus()['weather.json'].seasons.filter((s) => s.lieu).map((s) => s.id);
+    const duLieu = catalogueDuProcessus()['weather.json'].saisons.filter((s) => s.lieu).map((s) => s.id);
     const doc = (saisons: string[]) => [{ ...PROFILS[0], saisons }];
     expect(duLieu.length, 'prémisse : une saison d’un lieu').toBeGreaterThan(0);
     expect(messages(profils(doc(duLieu)))).toContain(`${EMPIRE} : chaque saison nomme un lieu`);

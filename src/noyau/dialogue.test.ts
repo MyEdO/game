@@ -42,7 +42,7 @@ const contexte = { cc, catalogue };
 const hero = (brass: number): Combatant =>
   withBourseMoney(combattantDeTest({ id: 'h1', kind: 'heros' }), { gold: 0, silver: 0, brass }, idsDeTest, catalogue);
 
-const noeud = (choices: DialogueNode['choices']): Dialogue => ({ id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: '…', choices }] } as Dialogue);
+const noeud = (choices: DialogueNode['choix']): Dialogue => ({ id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: '…', choix: choices }] } as Dialogue);
 
 const initial = etatInitialDuJeu(0);
 
@@ -70,7 +70,7 @@ describe('reponsesDuNoeud — le RANG est celui de la liste VISIBLE', () => {
       { id: 'une', label: 'Une' },
       { id: 'cachee', label: 'Cachée', when: { kind: 'flag', expr: 'jamais' } },
       { id: 'trois', label: 'Trois' },
-    ] as DialogueNode['choices']);
+    ] as DialogueNode['choix']);
     const r = reponsesDuNoeud(etat(dlg));
     expect(r.map((x) => x.label)).toEqual(['Une', 'Trois']);
     expect(r.map((x) => x.rang)).toEqual([1, 2]);
@@ -78,13 +78,13 @@ describe('reponsesDuNoeud — le RANG est celui de la liste VISIBLE', () => {
   });
 
   it('hors dialogue : aucune réponse — la touche n’a rien à adresser', () => {
-    expect(reponsesDuNoeud(etat(noeud([{ id: 'une', label: 'Une' }] as DialogueNode['choices']), { dialogue: null }))).toEqual([]);
+    expect(reponsesDuNoeud(etat(noeud([{ id: 'une', label: 'Une' }] as DialogueNode['choix']), { dialogue: null }))).toEqual([]);
   });
 });
 
 describe('reponsesDuNoeud — l’OFFRE, verdict partagé par le clic et par la touche', () => {
   it('bourse trop courte : la réponse payante est VISIBLE mais FERMÉE, avec sa raison', () => {
-    const dlg = noeud([{ id: 'payer', label: 'Payer', price: { montant: { brass: 60 }, payeur: 'groupe' } }] as DialogueNode['choices']);
+    const dlg = noeud([{ id: 'payer', label: 'Payer', price: { montant: { brass: 60 }, payeur: 'groupe' } }] as DialogueNode['choix']);
     const pauvre = reponsesDuNoeud(etat(dlg))[0];
     expect(pauvre.refus).toEqual({ motif: 'bourseInsuffisante', cout: pauvre.prix! });
     const riche = reponsesDuNoeud(etat(dlg, { party: [hero(240)] }))[0];
@@ -131,7 +131,7 @@ describe('testAnnonce — le jet vient du FLUX, en ids stables', () => {
       'skills.json': [{ id: 'nage-de-test', type: 'skills', label: 'Nage de test', characteristic: 'force', acces: 'avancee', specs: [], source } as never],
     });
     const plongeon = (de: object = {}): Flow => ({ ...testDIntuition, test: { skill: { id: 'nage-de-test' }, difficulty: 'difficile', label: 'Plonger', ...de } }) as Flow;
-    const refus = (de?: object) => reponsesDuNoeud(etat(noeud([{ id: 'plonger', label: 'Plonger', flow: plongeon(de) }] as DialogueNode['choices']), {}, cat))[0].refus;
+    const refus = (de?: object) => reponsesDuNoeud(etat(noeud([{ id: 'plonger', label: 'Plonger', flow: plongeon(de) }] as DialogueNode['choix']), {}, cat))[0].refus;
     expect(refus()).toEqual({ motif: 'nonTentable', qui: null, quoi: { skill: { id: 'nage-de-test' } } });
     expect(refus({ ou: [{ characteristic: 'force' }] }), 'une autre voie').toBeUndefined();
     expect(refus({ interlocuteur: true }), 'l’interlocuteur le jette').toBeUndefined();
@@ -143,13 +143,13 @@ describe('testAnnonce — le jet vient du FLUX, en ids stables', () => {
   });
 
   it('le tag SORT dans la réponse : la fenêtre n’a rien à recalculer', () => {
-    const dlg = noeud([{ id: 'observer', label: 'L’observer discrètement', flow: testDIntuition }] as DialogueNode['choices']);
+    const dlg = noeud([{ id: 'observer', label: 'L’observer discrètement', flow: testDIntuition }] as DialogueNode['choix']);
     expect(reponsesDuNoeud(etat(dlg))[0].test).toEqual({ skill: { id: 'intuition' }, difficulty: 'difficile' });
   });
 });
 
 describe('ouvrirDialogue — une conversation naît avec sa SESSION', () => {
-  const dlg = noeud([{ id: 'une', label: 'Une' }] as DialogueNode['choices']);
+  const dlg = noeud([{ id: 'une', label: 'Une' }] as DialogueNode['choix']);
   const archive = (session: number): DialogueTurn => ({ nodeText: 'n', choiceText: 'c', at: 0, dialogueId: 'd', session });
 
   it('l’id est DÉRIVÉ de l’archive, sans état caché : deux appels sur le MÊME historique concordent', () => {
@@ -194,7 +194,7 @@ describe('ouvrirDialogue — une conversation naît avec sa SESSION', () => {
 });
 
 describe('conversationEnVue — la conversation en données (#4574)', () => {
-  const dlg = noeud([{ id: 'sonder', label: 'Le sonder', flow: testDIntuition }, { id: 'payer', label: 'Payer', price: { montant: { brass: 60 }, payeur: 'groupe' } }] as DialogueNode['choices']);
+  const dlg = noeud([{ id: 'sonder', label: 'Le sonder', flow: testDIntuition }, { id: 'payer', label: 'Payer', price: { montant: { brass: 60 }, payeur: 'groupe' } }] as DialogueNode['choix']);
   const avec = (entities: object[]) => etat(dlg, { scene: { entities } as never, dialogue: { dialogue: dlg, nodeId: 'n1', speakerId: 'gustav', session: 1 } });
 
   it('l’orateur par son id et son nom ; chaque réponse porte son Test en ids, son coût en Money, sans annonce composée', () => {
@@ -233,9 +233,9 @@ describe('Dialogue sous le catalogue de la partie', () => {
   const b = composer(bibliothequeDe(sousLeLivre(classeDeVeille, 'Vérification', 'Basile')), { regles: {}, coeur: '5e' });
   const c = sousLeLivre(classeDeVeille, 'Copie', 'Camille');
   const catalogues = [a, b, a];
-  const condition = { kind: 'classeDeCarriere', classes: [classeDeLecture] } satisfies NonNullable<DialogueNode['choices'][number]['when']>;
+  const condition = { kind: 'classeDeCarriere', classes: [classeDeLecture] } satisfies NonNullable<DialogueNode['choix'][number]['when']>;
   const porteur = combattantDeTest({ kind: 'heros', career: carriere });
-  type FluxDeReponse = NonNullable<DialogueNode['choices'][number]['flow']>;
+  type FluxDeReponse = NonNullable<DialogueNode['choix'][number]['flow']>;
   const jet = (
     characteristic: CharKey,
     decision: Pick<Extract<FluxDeReponse, { kind: 'test' }>['test'], 'gate' | 'difficultyBy'> = {},

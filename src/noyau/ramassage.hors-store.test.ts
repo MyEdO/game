@@ -21,7 +21,7 @@ import { corruptionDue } from './corruptionDue.testkit';
 
 poserLeBancDeLExpedition({}, { gardes: false });
 poserLeDataset('activities', (toutes) => toutes.map((a) => ((a.id as string) === FOUILLES.sansTest
-  ? { ...a, stake: 'Une trouvaille.', stakeForm: 'descripteur', onSuccess: [...a.onSuccess ?? [], { op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' }] } as typeof a : a)));
+  ? { ...a, stake: 'Une trouvaille.', stakeForm: 'descripteur', reussite: [...a.reussite ?? [], { op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' }] } as typeof a : a)));
 
 const JEU = jeuDeLExpedition({ ...REGLAGE, fouille: { vainqueur: 10 } });
 const etat = (o: PartieAuGroupe) => o.partie.etat();

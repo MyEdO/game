@@ -68,7 +68,7 @@ function situerAmputation(flow: Flow, enjeu: CatalogStake, location: HitLocation
       ...n,
       effet: {
         ...n.effet,
-        ops: n.effet.ops.map((op) => op.op === 'amputer' ? { ...op, loc: location } : op),
+        ops: n.effet.ops.map((op) => op.op === 'amputer' ? { ...op, localisation: location } : op),
       },
     };
   });
@@ -495,8 +495,8 @@ export function opsIllusoires(ops: readonly GameOp[], sauf: readonly { id: strin
     if (o.op === 'wounds' || o.op === 'contractDisease' || o.op === 'handGate') return [];
     if (o.op === 'condition') {
       if (sauf.some((e) => e.id === o.id.id)) return [];
-      const { id, value, valuePerSL, durationRounds } = o;
-      return [{ op: 'condition', id, ...(value === undefined ? {} : { value }), ...(valuePerSL ? { valuePerSL } : {}), ...dureeDuSort(durationRounds, rounds), carried: true, sansSuite: true }];
+      const { id, value, valueParDR, durationRounds } = o;
+      return [{ op: 'condition', id, ...(value === undefined ? {} : { value }), ...(valueParDR ? { valueParDR } : {}), ...dureeDuSort(durationRounds, rounds), carried: true, sansSuite: true }];
     }
     if (o.op === 'amputer') return [{ ...o, passagere: true }];
     if (!('durationRounds' in o || 'durationHours' in o || 'durationMinutes' in o || 'durationDays' in o || 'durationWeeks' in o)) return [o];

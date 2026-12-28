@@ -10,5 +10,5 @@ export const demasqueLeFaux = (c: Combatant, cat: Catalogue): boolean => passive
 /** `c` profane les morts, en les dépouillant ou par un Sort du Domaine `domaine` : chaque op `chatieLesProfanateurs` qu'il
  *  porte pose son État. DPG 34 l.313 */
 export const chatierLeProfanateur = (c: Combatant, cat: Catalogue, domaine?: string): Applique =>
-  passiveMods(c, cat).flatMap(({ op }) => (op.op === 'chatieLesProfanateurs' && (domaine === undefined || op.domaine.id === domaine)
+  passiveMods(c, cat).flatMap(({ op }) => (op.op === 'chatieLesProfanateurs' && (domaine === undefined || op.domain.id === domaine)
     ? poserLEtat(c, op.etat.id, 1, cat, { auteur: null }) : []));

@@ -11,7 +11,7 @@ import { ciblePsy, refDeCible } from './psych/ciblage';
 
 const SOURCE = { kind: 'sort', id: 'colerique' } as const;
 const haineDuRival = (heures: number): GameOp => ({
-  op: 'grantPsychTrait', psychType: { id: 'haine' }, cible: refDeCible(ciblePsy.individu('rival')), durationHours: heures,
+  op: 'grantPsychTrait', psychType: { id: 'haine' }, target: refDeCible(ciblePsy.individu('rival')), durationHours: heures,
 });
 const echu = (now: number) => (e: { duration: { scale: string; until?: number } }) => e.duration.scale === 'clock' && e.duration.until! <= now;
 const haineDe = (c: { psychTraits?: { type: string }[] }) => (c.psychTraits ?? []).filter((p) => p.type === 'haine');
@@ -61,7 +61,7 @@ describe('grantPsychTrait.durationHours : le Trait vit sous un effet d’horloge
     applyOps(c, [haineDuRival(1)], { auteurId: null, idNeuf: idsDeTest, now: 0, source: SOURCE });
     applyOps(c, [{ op: 'removePsychTrait', psychType: { id: 'haine' } }], { auteurId: null, idNeuf: idsDeTest });
     expect(c.activeEffects?.some((e) => e.grantedPsychTrait) ?? false).toBe(false);
-    applyOps(c, [{ op: 'grantPsychTrait', psychType: { id: 'haine' }, cible: refDeCible(ciblePsy.individu('rival')) }], { auteurId: null, idNeuf: idsDeTest, source: SOURCE });
+    applyOps(c, [{ op: 'grantPsychTrait', psychType: { id: 'haine' }, target: refDeCible(ciblePsy.individu('rival')) }], { auteurId: null, idNeuf: idsDeTest, source: SOURCE });
     removeActiveEffects(c, echu(60), []);
     expect(haineDe(c), 'le Trait reposé sans durée survit').toHaveLength(1);
   });

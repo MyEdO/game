@@ -22,7 +22,7 @@ import { charKeySchema } from '../../grammaire/valeurs/profil';
 export const file = 'plans-de-carriere.json';
 export const famille = 'entite';
 
-const PAR_NIVEAU = ['talents', 'sorts', 'skills', 'characteristics', 'equipement'] as const;
+const PAR_NIVEAU = ['talents', 'spells', 'skills', 'characteristics', 'equipement'] as const;
 const parNiveau = <T extends z.ZodType>(pas: T) => z.record(z.string(), nommerNoeud(z.array(pas).min(1), { nom: 'niveau' }));
 
 const doc = document(
@@ -31,7 +31,7 @@ const doc = document(
   {
     carriere: ref('career'),
     talents: parNiveau(refOuSpec('talent')),
-    sorts: parNiveau(ref('spell')).optional(),
+    spells: parNiveau(ref('spell')).optional(),
     skills: parNiveau(refOuSpec('skill')),
     characteristics: parNiveau(charKeySchema),
     equipement: parNiveau(refOuSpec('trapping')),
@@ -39,7 +39,7 @@ const doc = document(
   {
     carriere: { label: 'Carrière', hint: 'Carrière que suit le plan' },
     talents: { label: 'Talents', hint: 'Par niveau, un rang de plus par occurrence ; sans spécialisation : toute spécialisation offerte' },
-    sorts: { label: 'Sorts', hint: 'Par niveau, un sort, une Bénédiction ou un Miracle appris par occurrence' },
+    spells: { label: 'Sorts', hint: 'Par niveau, un sort, une Bénédiction ou un Miracle appris par occurrence' },
     skills: { label: 'Compétences', hint: 'Par niveau, +5 Augmentations par occurrence ; sans spécialisation : toute spécialisation offerte' },
     characteristics: { label: 'Caractéristiques', hint: 'Par niveau, +5 Augmentations par occurrence' },
     equipement: { label: 'Équipement', hint: 'Par niveau, dans l’ordre d’achat, un objet du catalogue par occurrence' },

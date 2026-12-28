@@ -45,7 +45,7 @@ import { yeuxDe } from './visionState';
 import { purgeClockEffects } from './upkeep';
 
 const INDICES = ['un', 'deux'].map((id) => ({ id, titre: `Indice ${id}`, stades: [{ id: 's', prose: 'Texte.' }] }));
-const dialogue = (id: string, ...choices: object[]) => ({ id, start: { id: 'n' }, nodes: [{ id: 'n', text: 'Texte.', speaker: { nom: id }, choices }] });
+const dialogue = (id: string, ...choices: object[]) => ({ id, start: { id: 'n' }, nodes: [{ id: 'n', texte: 'Texte.', speaker: { nom: id }, choix: choices }] });
 const pnj = (id: string, x: number, plus: object = {}) => ({ id, kind: 'personnage', label: id, creature: { id: 'humain' }, pos: { x, y: 5 }, dialogueId: { id: `d-${id}` }, ...plus }) as unknown as SceneEntity;
 const DIRE = { id: 'dire', label: 'Dire', flow: { kind: 'effet', effet: { type: 'setFlag', flag: 'dit', value: true } } };
 const DONNER = { id: 'donner', label: 'Donner', flow: { kind: 'effet', effet: { type: 'giveMoney', amount: 5 } } };
@@ -76,7 +76,7 @@ const mener = (b: Banc, id: string, x: number) => {
   draineCascade(b.getState, 20);
 };
 const paroles = (b: Banc) => [...b.getState().journal, ...(b.getState().battle?.log ?? []).map((e) => e.entree)].flatMap((e) => (e.sorte === 'revelation' && e.revele.quoi === 'parole' ? [e.revele] : []));
-const choixOffert = (b: Banc) => b.getState().dialogue?.dialogue.nodes[0].choices.map((c) => c.id);
+const choixOffert = (b: Banc) => b.getState().dialogue?.dialogue.nodes[0].choix.map((c) => c.id);
 const vieillir = (b: Banc, minutes: number, des?: Des) => { b.setState((s) => ({ gameTime: s.gameTime + minutes })); purgeClockEffects(b.getState, b.setState); jouer(b, des); };
 
 describe('parler à une bête', () => {
@@ -346,6 +346,6 @@ describe('faire dire, faire voir', () => {
     const ops = () => passiveMods(lu(b, 'mage'), cat(b)).map(({ op }) => op).filter((o) => o.op === 'visionLointaine' || o.op === 'percer');
     expect(ops()).toEqual([]);
     lancer(b, 'lentille-celeste');
-    expect(ops()).toEqual([{ op: 'visionLointaine', porteeM: 4800 }, { op: 'percer', quoi: ['fumee'] }]);
+    expect(ops()).toEqual([{ op: 'visionLointaine', rangeM: 4800 }, { op: 'percer', quoi: ['fumee'] }]);
   });
 });

@@ -26,8 +26,8 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue }); });
 const dlg: Dialogue = {
   id: 'd-surface', start: { id: 'n1' },
   nodes: [
-    { id: 'n1', desc: '…', choices: [{ id: 'oui', label: 'Oui', next: { id: 'n2' } }, { id: 'non', label: 'Non', next: { id: 'n2' } }] },
-    { id: 'n2', desc: 'Suite', choices: [] },
+    { id: 'n1', desc: '…', choix: [{ id: 'oui', label: 'Oui', next: { id: 'n2' } }, { id: 'non', label: 'Non', next: { id: 'n2' } }] },
+    { id: 'n2', desc: 'Suite', choix: [] },
   ],
 } as Dialogue;
 

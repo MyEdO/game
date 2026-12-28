@@ -54,8 +54,8 @@ describe('roster — lecture et écriture sous `FORMAT_ROSTER`', () => {
       { id: 'gris-pale', colonne: 'elfe-sylvain' },
     ];
     for (const lue of [dansLeRoster, dansLExport]) {
-      expect(lue?.hero.details?.eyes).toEqual(attendu);
-      expect(lue?.draft.eyes).toEqual(attendu);
+      expect(lue?.hero.details?.yeux).toEqual(attendu);
+      expect(lue?.draft.yeux).toEqual(attendu);
     }
   });
 

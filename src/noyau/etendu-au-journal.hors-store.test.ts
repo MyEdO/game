@@ -222,7 +222,7 @@ describe('C1-f — la dissipation dit son cumul vers le NI, son achèvement avan
 
 describe('C1-g, C1-j — la Focalisation dit son cumul, et son critique par son issue (LDB 46 l.128-136 ; VDM 02 l.145)', () => {
   const DOME = {
-    id: 'dome-de-la-fixture-6921', type: 'spells', label: 'Dôme', family: 'arcane', ecole: 'Magie des Arcanes', subType: null,
+    id: 'dome-de-la-fixture-6921', type: 'spells', label: 'Dôme', famille: 'arcane', ecole: 'Magie des Arcanes', subType: null,
     cn: 7, range: 'Vous', target: 'Vous', duration: '1 Round', desc: 'Sort de test.', source: { book: 'livre-de-base', page: 1 },
   } as const;
   /** Ilyanwe la Voilée, qui focalise le Dôme de fixture sous `regles`, hors combat. */

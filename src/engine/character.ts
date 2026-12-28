@@ -417,7 +417,7 @@ export interface CreateHeroOptions extends ChoixDeCreation {
   label: string;
   /** Caractéristiques saisies manuellement (sinon `rollCharacteristics`). */
   manualChars?: Partial<Characteristics>;
-  /** Signe astral choisi (ADE II) — `id` STABLE (≠ libellé) ; son `effect` (charMod / grantTalent) est
+  /** Signe astral choisi (ADE II) — `id` STABLE (≠ libellé) ; son `effet` (charMod / grantTalent) est
    *  appliqué aux attributs de départ via appliquerLesOpsDeNaissance. Absent = pas de signe. */
   starId?: string;
   /** Les 5 Augmentations gratuites réparties sur les 3 Caractéristiques de carrière

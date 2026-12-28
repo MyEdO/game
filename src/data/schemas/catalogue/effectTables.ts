@@ -26,12 +26,12 @@ const projeterTable = (table: EffectTable): EffectTableLue => {
 const tablesLues = memoParIdentite((_cat: Catalogue) => memoParIdentite(projeterTable));
 
 /** Une table à rangées identifiées peut rendre la fiche Codex de chaque issue à la porte de jet. */
-export function issueDeTable<R extends { id?: string }>({ entries, enjeu }: {
+export function issueDeTable<R extends { id?: string }>({ entries, stake }: {
   entries: readonly R[];
-  enjeu?: CatalogStake;
-}): { entries: (R & { id: string })[]; enjeu: CatalogStake } | undefined {
-  if (!enjeu || entries.length === 0 || !entries.every((r): r is R & { id: string } => r.id !== undefined)) return undefined;
-  return { entries: [...entries], enjeu };
+  stake?: CatalogStake;
+}): { entries: (R & { id: string })[]; stake: CatalogStake } | undefined {
+  if (!stake || entries.length === 0 || !entries.every((r): r is R & { id: string } => r.id !== undefined)) return undefined;
+  return { entries: [...entries], stake };
 }
 
 type Etapes = EntreeDuDataset<'generateurs'>['etapes'];

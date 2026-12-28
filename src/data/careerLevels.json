@@ -4077,7 +4077,7 @@
       },
       {
         "id": "bijoux",
-        "valeur": {
+        "value": {
           "monnaie": "gold",
           "count": {
             "roll": {
@@ -4202,7 +4202,7 @@
       },
       {
         "id": "bijoux",
-        "valeur": {
+        "value": {
           "monnaie": "gold",
           "count": {
             "fixed": 50
@@ -4281,7 +4281,7 @@
       },
       {
         "id": "bijoux",
-        "valeur": {
+        "value": {
           "monnaie": "gold",
           "count": {
             "fixed": 200
@@ -4364,7 +4364,7 @@
       },
       {
         "id": "bijoux",
-        "valeur": {
+        "value": {
           "monnaie": "gold",
           "count": {
             "fixed": 500
@@ -8464,7 +8464,7 @@
       {
         "id": "marchandises",
         "spec": "biens",
-        "valeur": {
+        "value": {
           "monnaie": "brass",
           "count": {
             "roll": {
@@ -8549,7 +8549,7 @@
       {
         "id": "marchandises",
         "spec": "biens",
-        "valeur": {
+        "value": {
           "monnaie": "silver",
           "count": {
             "roll": {
@@ -8628,7 +8628,7 @@
       {
         "id": "marchandises",
         "spec": "biens",
-        "valeur": {
+        "value": {
           "monnaie": "gold",
           "count": {
             "roll": {
@@ -8696,7 +8696,7 @@
       {
         "id": "marchandises",
         "spec": "biens",
-        "valeur": {
+        "value": {
           "monnaie": "gold",
           "count": {
             "roll": {
@@ -13653,7 +13653,7 @@
         "type": "creature"
       },
       {
-        "text": "Objet magique"
+        "texte": "Objet magique"
       }
     ],
     "characteristics": [
@@ -16710,17 +16710,17 @@
       "of": [
         {
           "kind": "regle",
-          "regle": {
+          "rule": {
             "id": "mener-une-bande"
           },
-          "valeur": false
+          "value": false
         },
         {
           "kind": "regle",
-          "regle": {
+          "rule": {
             "id": "interlude-actif"
           },
-          "valeur": false
+          "value": false
         },
         {
           "kind": "etablissements",
@@ -16803,17 +16803,17 @@
       "of": [
         {
           "kind": "regle",
-          "regle": {
+          "rule": {
             "id": "mener-une-bande"
           },
-          "valeur": false
+          "value": false
         },
         {
           "kind": "regle",
-          "regle": {
+          "rule": {
             "id": "interlude-actif"
           },
-          "valeur": false
+          "value": false
         },
         {
           "kind": "etablissements",
@@ -17482,7 +17482,7 @@
       {
         "id": "marchandises",
         "spec": "volées",
-        "valeur": {
+        "value": {
           "monnaie": "silver",
           "count": {
             "roll": {
@@ -28806,7 +28806,7 @@
         "type": "creature"
       },
       {
-        "text": "Objet magique"
+        "texte": "Objet magique"
       },
       {
         "id": "robe-de-sorcier-ordinaire",
@@ -29113,7 +29113,7 @@
         "type": "creature"
       },
       {
-        "text": "Objet magique"
+        "texte": "Objet magique"
       },
       {
         "id": "robe-de-sorcier-ordinaire",
@@ -29408,7 +29408,7 @@
         "spec": "en or"
       },
       {
-        "text": "Objet magique"
+        "texte": "Objet magique"
       },
       {
         "id": "robe-de-sorcier-ordinaire",
@@ -29709,7 +29709,7 @@
         "type": "creature"
       },
       {
-        "text": "Objet magique"
+        "texte": "Objet magique"
       },
       {
         "id": "robe-de-sorcier-ordinaire",
@@ -30002,7 +30002,7 @@
         "type": "creature"
       },
       {
-        "text": "Objet magique"
+        "texte": "Objet magique"
       },
       {
         "id": "robe-de-sorcier-ordinaire",
@@ -30302,7 +30302,7 @@
         "type": "creature"
       },
       {
-        "text": "Objet magique"
+        "texte": "Objet magique"
       },
       {
         "id": "robe-de-sorcier-ordinaire",
@@ -30585,7 +30585,7 @@
         "nature": "personne"
       },
       {
-        "text": "Objet magique"
+        "texte": "Objet magique"
       },
       {
         "id": "robe-de-sorcier-ordinaire",
@@ -30850,7 +30850,7 @@
     ],
     "trappings": [
       {
-        "text": "Objet magique"
+        "texte": "Objet magique"
       }
     ],
     "characteristics": [
@@ -31121,7 +31121,7 @@
         "type": "creature"
       },
       {
-        "text": "Objet magique"
+        "texte": "Objet magique"
       },
       {
         "id": "robe-de-sorcier-ordinaire",
@@ -35844,7 +35844,7 @@
       {
         "id": "marchandises",
         "spec": "volés",
-        "valeur": {
+        "value": {
           "monnaie": "silver",
           "count": {
             "roll": {
@@ -40221,7 +40221,7 @@
       },
       {
         "id": "bijoux",
-        "valeur": {
+        "value": {
           "monnaie": "gold",
           "count": {
             "roll": {
@@ -40329,7 +40329,7 @@
       },
       {
         "id": "bijoux",
-        "valeur": {
+        "value": {
           "monnaie": "gold",
           "count": {
             "fixed": 50
@@ -40429,7 +40429,7 @@
       },
       {
         "id": "bijoux",
-        "valeur": {
+        "value": {
           "monnaie": "gold",
           "count": {
             "fixed": 200
@@ -40500,7 +40500,7 @@
       },
       {
         "id": "bijoux",
-        "valeur": {
+        "value": {
           "monnaie": "gold",
           "count": {
             "fixed": 500
@@ -41052,17 +41052,17 @@
       "of": [
         {
           "kind": "regle",
-          "regle": {
+          "rule": {
             "id": "mener-une-bande"
           },
-          "valeur": false
+          "value": false
         },
         {
           "kind": "regle",
-          "regle": {
+          "rule": {
             "id": "interlude-actif"
           },
-          "valeur": false
+          "value": false
         },
         {
           "kind": "etablissements",
@@ -41145,17 +41145,17 @@
       "of": [
         {
           "kind": "regle",
-          "regle": {
+          "rule": {
             "id": "mener-une-bande"
           },
-          "valeur": false
+          "value": false
         },
         {
           "kind": "regle",
-          "regle": {
+          "rule": {
             "id": "interlude-actif"
           },
-          "valeur": false
+          "value": false
         },
         {
           "kind": "etablissements",
@@ -41252,7 +41252,7 @@
       {
         "id": "marchandises",
         "spec": "biens",
-        "valeur": {
+        "value": {
           "monnaie": "brass",
           "count": {
             "roll": {
@@ -41346,7 +41346,7 @@
       {
         "id": "marchandises",
         "spec": "biens",
-        "valeur": {
+        "value": {
           "monnaie": "brass",
           "count": {
             "roll": {
@@ -41430,7 +41430,7 @@
       {
         "id": "marchandises",
         "spec": "biens",
-        "valeur": {
+        "value": {
           "monnaie": "silver",
           "count": {
             "roll": {
@@ -41509,7 +41509,7 @@
       {
         "id": "marchandises",
         "spec": "biens",
-        "valeur": {
+        "value": {
           "monnaie": "silver",
           "count": {
             "roll": {
@@ -49737,7 +49737,7 @@
         "type": "creature"
       },
       {
-        "text": "Objet magique"
+        "texte": "Objet magique"
       }
     ],
     "characteristics": [
@@ -58197,7 +58197,7 @@
     },
     "when": {
       "kind": "sorts",
-      "sorts": [
+      "spells": [
         "benir-une-fleche",
         "apaiser",
         "oter-la-salete",
@@ -59482,7 +59482,7 @@
       },
       {
         "id": "bijoux",
-        "valeur": {
+        "value": {
           "monnaie": "gold",
           "count": {
             "roll": {
@@ -59595,7 +59595,7 @@
       },
       {
         "id": "bijoux",
-        "valeur": {
+        "value": {
           "monnaie": "gold",
           "count": {
             "fixed": 50
@@ -59681,7 +59681,7 @@
       },
       {
         "id": "bijoux",
-        "valeur": {
+        "value": {
           "monnaie": "gold",
           "count": {
             "fixed": 200
@@ -59781,7 +59781,7 @@
       },
       {
         "id": "bijoux",
-        "valeur": {
+        "value": {
           "monnaie": "gold",
           "count": {
             "fixed": 500
@@ -61292,7 +61292,7 @@
         "id": "minerai-d-ithilmar"
       },
       {
-        "text": "Objet magique"
+        "texte": "Objet magique"
       },
       {
         "label": "Apprenti prêtre-forgeron",

@@ -1208,7 +1208,7 @@ export function risquesDesCouchages(p: Pick<PendingRest, 'couchages' | 'quality'
 }
 
 function risqueDuCouchage(c: CouchageDuRepos, qualite: QualiteDeRepos): { maladie: string; pourcent: number }[] {
-  if (c.risque) return [{ maladie: c.risque.disease.id, pourcent: c.risque.pourcent }];
+  if (c.risque) return [{ maladie: c.risque.disease.id, pourcent: c.risque.pct }];
   const courante = SERVICES_DU_REPOS[c.id].risqueDuRepas ? QUALITE_DU_REPOS[qualite].courante : 0;
   return courante > 0 ? [{ maladie: 'courante-galopante', pourcent: courante }] : [];
 }
@@ -1604,7 +1604,7 @@ export const TABLES = {
       if (row.result!.success) return {};
       const opsEchec = row.meta?.opsEchec ?? [];
       // L'issue du Test (DR négatif de l'échec) → alimente `rollTable{drAjoute}` (Vers de carie : « ajoutez le
-      // nombre de DR négatifs », MSRC 16 l.90) et les échelles `perSL` de ces ops.
+      // nombre de DR négatifs », MSRC 16 l.90) et les échelles `parDR` de ces ops.
       // L'ORIGINE du symptôme (sa maladie, ou l'objet qui l'octroie) est l'entité SOURCE de ce qu'il inflige : tout effet
       // actif posé par ces ops (Trait octroyé, État durable) porte son ancrage de règle, donc sa fiche à l'écran.
       return { applique: opsDeLaSource(get, set, hero, opsEchec, row.meta?.source, { issue: issueDeTest(row.result!, { requis: 0 }, get().catalogue) }) };
@@ -1637,7 +1637,7 @@ export const TABLES = {
       const cat = get().catalogue;
       const maladies = (row.meta?.maladies ?? []) as string[];
       const jour = Number(row.meta?.jour);
-      const { aLaReussite, perSL } = garanti(entreeDe('regles', 'traitement-des-maladies', cat)?.protegesDuSoin, 'traitement-des-maladies', 'protégés du soin');
+      const { aLaReussite, parDR } = garanti(entreeDe('regles', 'traitement-des-maladies', cat)?.protegesDuSoin, 'traitement-des-maladies', 'protégés du soin');
       const exposes = new Set((get().pendingCascade?.participants ?? [])
         .filter((st) => st.kind === 'contagion' && maladies.includes(String(st.meta?.diseaseName)))
         .flatMap((st) => (st.participants ?? []).filter((r) => r.meta?.jour === jour).map((r) => r.id)));
@@ -1646,7 +1646,7 @@ export const TABLES = {
         .filter((p) => presents.includes(p.id) && p.id !== hero.id && p.id !== row.meta?.patientId)
         .sort((a, b) => Number(exposes.has(b.id)) - Number(exposes.has(a.id)));
       protegerDeLaMaladie(hero, maladies, jour);
-      for (const p of autres.slice(0, aLaReussite + slBonus({ issue: issueDeTest(row.result!, { requis: 0 }, cat) }, perSL) - 1)) {
+      for (const p of autres.slice(0, aLaReussite + slBonus({ issue: issueDeTest(row.result!, { requis: 0 }, cat) }, parDR) - 1)) {
         protegerDeLaMaladie(p.porteur, maladies, jour);
         p.ecrire();
       }

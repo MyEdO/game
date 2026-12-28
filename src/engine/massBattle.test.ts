@@ -48,7 +48,7 @@ const cat = catalogueDeTest({
       aspect('taille-monstrueuse', 30, 'any', { kind: 'compare', subject: { who: 'target', field: 'size' }, op: '==', value: 6 }),
     ],
     warMachines: [],
-    structures: [{ id: 'mur-en-pierre', label: 'Mur en pierre', be: 12, wounds: 40, traits: '', source }],
+    structures: [{ id: 'mur-en-pierre', label: 'Mur en pierre', be: 12, blessures: 40, traits: '', source }],
     travaux: [],
     hazards: {
       die: { n: 1, sides: 10 },
@@ -137,7 +137,7 @@ describe('Puissance de départ de deux camps (ADE II 08 l.24-48)', () => {
   it('sous le cœur 5e, où Petite et Moyenne partagent un cran, un membre Moyen ne déclenche pas « Taille Petite »', () => {
     const parTaille = { minuscule: 0, tresPetite: 0, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 };
     const cinquieme = catalogueDeTest({ ...livreDe(cat), coeur: '5e', 'sizes.json': {
-      id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du 5e',
+      id: 'sizes', type: 'sizes', value: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du 5e',
       blessures: BLESSURES_DU_BANC, cranCRB: parTaille, compteAuSurnombre: parTaille, shipboardEnc: parTaille, vehicleEnc: parTaille, footprintSide: parTaille,
     } } as LivreDeTest);
     expect(puissancesDeDepart([membre({ size: 'moyenne' }, cinquieme)], [membre({ size: 'petite' }, cinquieme)], cinquieme))
@@ -254,7 +254,7 @@ describe('Issue de la bataille (l.124) & aléa (l.309)', () => {
     expect(collectionDuCatalogue('massBattleHazards', cat)).toHaveLength(facesDuDe(deDAleaDeBataille(cat)!));
     expect(battleHazard(1, cat).label).toBe('Tempête');
     expect(battleHazard(10, cat).label).toBe('Peur');
-    expect(entreeDe('massBattleStructures', 'mur-en-pierre', cat)).toMatchObject({ be: 12, wounds: 40 });
+    expect(entreeDe('massBattleStructures', 'mur-en-pierre', cat)).toMatchObject({ be: 12, blessures: 40 });
   });
 
   it('clampMight borne et arrondit', () => {

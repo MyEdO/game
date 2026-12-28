@@ -64,7 +64,7 @@ describe('Arène — la boucle tourne sur le moteur existant (zéro code)', () =
     runFlow(banc.getState, banc.setState, zone1.encounters[0].onVictory!);
     const hub = banc.getState().scene!;
     const dlgHub = hub.dialogues.find((d) => d.id === 'dlg-hub')!;
-    const ruines = dlgHub.nodes.flatMap((n) => n.choices).find((c) => c.label.includes('Ruines'))!;
+    const ruines = dlgHub.nodes.flatMap((n) => n.choix).find((c) => c.label.includes('Ruines'))!;
     expect(condOk(ruines.when!)).toBe(true); // zone1_clear && !zone2_clear
   });
 
@@ -103,7 +103,7 @@ describe('Arène — la boucle tourne sur le moteur existant (zéro code)', () =
     banc.getState().fixerLeGroupe(groupeVitrineDeScenario(idsDeTest));
     expect(poserLaCampagne(banc.getState, campagneDuJeu(areneCampaign), 'arene-zone1')).toBeNull();
     const dlgHub = project.find((s) => s.id === 'arene-hub')!.dialogues.find((d) => d.id === 'dlg-hub')!;
-    const choices = dlgHub.nodes.flatMap((n) => n.choices);
+    const choices = dlgHub.nodes.flatMap((n) => n.choix);
     for (let n = 1; n <= 13; n++) {
       // la porte de la zone N est OUVERTE (condition satisfaite) avant sa victoire…
       const porte = choices.find((c) => c.flow && flowEffects(c.flow).some((e) => e.type === 'transition' && e.scene.id === `arene-zone${n}`))!;
@@ -156,7 +156,7 @@ describe('Arène — la boucle tourne sur le moteur existant (zéro code)', () =
     runFlow(banc.getState, banc.setState, bande.onVictory!);
     expect(banc.getState().flags.contrat_foret_fait).toBe(true);
     const dlgHub = project.find((s) => s.id === 'arene-hub')!.dialogues.find((d) => d.id === 'dlg-hub')!;
-    const prime = dlgHub.nodes.flatMap((n) => n.choices).find((c) => (c.when?.kind === 'flag' ? c.when.expr : '').includes('contrat_foret_fait'))!;
+    const prime = dlgHub.nodes.flatMap((n) => n.choix).find((c) => (c.when?.kind === 'flag' ? c.when.expr : '').includes('contrat_foret_fait'))!;
     expect(condOk(prime.when!)).toBe(true);
   });
 
@@ -193,7 +193,7 @@ describe('Médecin (PNJ) — soins payants (LDB 75), via l’infirmerie', () => 
   it('les 5 actes payants (Guérison/hémorragie/déchirure/Chirurgie/Aide médicale) sont tarifés 4-6 pa ; le Médecin (Bourg) les offre TOUS', () => {
     // TOUT-EN-SCÈNE : le médecin (place) ET Prêtre (chapelle) vivent tous deux dans `arene-hub`.
     const dlgs = [hub.dialogues.find((d) => d.id === 'dlg-medecin')!, hub.dialogues.find((d) => d.id === 'dlg-frere')!];
-    const aids = dlgs.flatMap((d) => d.nodes.flatMap((n) => n.choices.flatMap((c) => (c.flow ? flowEffects(c.flow) : []).filter((e) => e.type === 'medicalAid'))));
+    const aids = dlgs.flatMap((d) => d.nodes.flatMap((n) => n.choix.flatMap((c) => (c.flow ? flowEffects(c.flow) : []).filter((e) => e.type === 'medicalAid'))));
     const acts = aids.flatMap((e: any) => e.acts as { act: string; montant?: { brass?: unknown } }[]);
     expect(acts.every((a) => typeof a.montant?.brass === 'number' && a.montant.brass >= 4 * 12 && a.montant.brass <= 6 * 12)).toBe(true); // 4-6 pistoles RAW
     const medecin = aids.find((e: any) => e.entityId.id === 'medecin') as any;

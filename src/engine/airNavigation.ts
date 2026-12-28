@@ -23,7 +23,7 @@ type AirNavigationData = Catalogue['air-navigation.json'];
 type Carburant = PropulsionDuNavire['carburant'];
 
 /** Une cellule du tableau des vents en vol. EER 014 l.17-23 */
-export type EffetDuVentEnVol = AirNavigationData['effets'][string][RiverWindDirId];
+export type EffetDuVentEnVol = AirNavigationData['effects'][string][RiverWindDirId];
 
 /** Le barème de la navigation aérienne de la partie : vents, pilotage, carburant, remorquage. EER 014 l.7-43. PUR. */
 export const navigationAerienne = (cat: Catalogue): AirNavigationData => garanti(cat['air-navigation.json'], 'air-navigation.json', 'document air-navigation.json');
@@ -35,7 +35,7 @@ export const estUnAeronef = (vehicleId: string | undefined, cat: Catalogue): boo
 
 /** L'effet en vol du vent de force `force` venu de `dir`. EER 014 l.17-23. PUR. */
 export const effetDuVentEnVol = (force: string, dir: RiverWindDirId, cat: Catalogue): EffetDuVentEnVol =>
-  garanti(navigationAerienne(cat).effets[force], force, 'force de vent en vol')[dir];
+  garanti(navigationAerienne(cat).effects[force], force, 'force de vent en vol')[dir];
 
 /** Les pieds d'un yard. DPG 27 l.115 */
 export const PIEDS_PAR_YARD = 3;

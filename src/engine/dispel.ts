@@ -139,7 +139,7 @@ export function dissipateSpell(combatants: Combatant[], spellId: string, casterI
 
 /** Retire de `porteur` les effets des Bénédictions et Miracles qu'il porte, comme `dissipateSpell` ceux d'un Sort. HEPG 42 l.95 */
 export const dissiperLesPrieres = (porteur: Combatant, recueil: Applique, cat: Catalogue): EffetsRetires[] =>
-  retirer(porteur, (e) => !!e.sourceSpellId && isPrayerFamily(entreeDe('spells', e.sourceSpellId, cat)?.family), recueil, cat);
+  retirer(porteur, (e) => !!e.sourceSpellId && isPrayerFamily(entreeDe('spells', e.sourceSpellId, cat)?.famille), recueil, cat);
 
 /** Le Sort `sort`, lancé sur autrui sans rien lui donner, lui nuit-il plus tard (`effetsDeclenches`) ? RM 48 l.49-51 */
 function nuitApresCoup(sort: SpellData, cat: Catalogue): boolean {
@@ -155,8 +155,8 @@ export function estUnMalefice(spellId: string, cat: Catalogue): boolean {
 }
 
 /** Les Sorts de `cible` que vise l'op `dissiper`. RM 48 l.49-51 ; HEPG 42 l.93, l.151 ; VDM 02 l.196 */
-export function sortsQueDissipe({ sorts, domaines, chaos }: Extract<GameOp, { op: 'dissiper' }>, cible: Combatant, cat: Catalogue): DispellableSpell[] {
-  const duDomaine = (s: DispellableSpell): boolean => (!domaines && !chaos) || (!!chaos && entreeDe('spells', s.spellId, cat)?.family === 'chaos')
+export function sortsQueDissipe({ spells: sorts, domains: domaines, chaos }: Extract<GameOp, { op: 'dissiper' }>, cible: Combatant, cat: Catalogue): DispellableSpell[] {
+  const duDomaine = (s: DispellableSpell): boolean => (!domaines && !chaos) || (!!chaos && entreeDe('spells', s.spellId, cat)?.famille === 'chaos')
     || !!cible.activeEffects?.some((e) => isFromSpell(e, s.spellId, s.casterId) && domaines?.some((d) => d === e.spell?.domaine));
   return sorts ? dispellableSpellsOn([cible], [], () => undefined, cat).filter((s) => duDomaine(s) && (sorts === 'tous' || estUnMalefice(s.spellId, cat))) : [];
 }

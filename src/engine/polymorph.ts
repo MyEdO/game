@@ -53,7 +53,7 @@ export function polymorphOps(target: Combatant, op: OpDeMetamorphose, choisie: s
     const valeur = imprimee ?? (op.entiere ? 0 : undefined);
     return valeur === undefined ? 0 : valeur - actuelle;
   };
-  const mouvement = op.mouvement ? difference(cr.char.M, target.movement) : 0;
+  const mouvement = op.movement ? difference(cr.char.M, target.movement) : 0;
   return [
     ...op.remplace.flatMap((k): GameOp[] => {
       const mod = difference(cr.char[k], caracDeProfil(target, k, cat));

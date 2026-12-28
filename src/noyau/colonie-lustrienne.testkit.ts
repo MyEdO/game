@@ -51,14 +51,14 @@ const gain = (facteur: number) => [{ op: 'money', montant: { brass: { times: { o
 const LIVRE = {
   'careers.json': [{ id: CARRIERE, type: 'careers', label: 'Colon de fixture', desc: 'Carrière de fixture.', class: { id: 'citadins' }, source }],
   'careerLevels.json': ([[1, 'bronze', 1], [2, 'or', 1]] as const).map(([level, tier, standing]) => ({
-    id: `${CARRIERE}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, source, carriere: { id: CARRIERE }, level,
+    id: `${CARRIERE}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, source, carriere: { id: CARRIERE }, niveau: level,
     skills: [], talents: [], characteristics: ['sociabilite'], statut: { tier, standing }, trappings: [],
   })),
-  'lieux-services.json': [SALLE, SIEGE, CHANTIER, GRENIER].map((id) => ({ id, type: 'lieux-services', label: id, niveaux: [{ cout: { montant: { brass: 0 }, payeur: 'groupe' }, source }] })),
+  'lieux-services.json': [SALLE, SIEGE, CHANTIER, GRENIER].map((id) => ({ id, type: 'lieux-services', label: id, niveaux: [{ price: { montant: { brass: 0 }, payeur: 'groupe' }, source }] })),
   'cargoes.json': [{ id: BOIS, type: 'cargoes', label: 'Bois de fixture', voie: 'mer', price: { printemps: 1, ete: 1, automne: 1, hiver: 1 }, source }],
   'vehicles.json': [bateau(BARQUE, 6), bateau(ESQUIF, 45)],
   'tables.json': [{
-    id: TABLE, type: 'tables', kind: 'tiree', label: 'Expédition de fixture', source, die: { n: 1, sides: 100 }, enjeu: { key: { dataset: 'combat', kind: TABLE } },
+    id: TABLE, type: 'tables', kind: 'tiree', label: 'Expédition de fixture', source, die: { n: 1, sides: 100 }, stake: { key: { dataset: 'combat', kind: TABLE } },
     entries: [
       { id: 'abjecte', min: 1, max: 55, label: 'Abjecte', ops: [] },
       { id: 'echec', min: 56, max: 80, label: 'Échec', ops: [] },
@@ -91,7 +91,7 @@ const LIVRE = {
       type: 'activities', id: EXPERT, label: 'Expert de fixture', contexts: ['interlude'], source, temps: { activites: 1 },
       flow: {
         kind: 'test', test: { skill: { id: 'ragot' }, difficulty: 'intermediaire', modificateurs: [{
-          when: { kind: 'regle', regle: { id: REGLE_TAILLE }, valeur: true }, mod: { times: { of: { sum: [{ tailleDuLieu: true }, -2] }, facteur: 10 } }, label: 'Taille du lieu',
+          when: { kind: 'regle', rule: { id: REGLE_TAILLE }, value: true }, mod: { times: { of: { sum: [{ tailleDuLieu: true }, -2] }, facteur: 10 } }, label: 'Taille du lieu',
         }] },
         reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] },
       },

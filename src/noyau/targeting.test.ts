@@ -22,13 +22,13 @@ import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 
 type SortDeTest = NonNullable<LivreDeTest['spells.json']>[number];
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
-const SORT = { type: 'spells', family: 'arcane', ecole: 'Magie de test', target: null, subType: null, cn: 0, duration: null, desc: '', source: SOURCE } as const;
+const SORT = { type: 'spells', famille: 'arcane', ecole: 'Magie de test', target: null, subType: null, cn: 0, duration: null, desc: '', source: SOURCE } as const;
 const SORTS: SortDeTest[] = [
   { ...SORT, id: 'projectile-du-reticule', label: 'Projectile du témoin', range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' }, missile: true, damage: 4 },
   { ...SORT, id: 'barriere-du-reticule', label: 'Barrière du témoin', range: { kind: 'self' }, effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'ap', amount: 1 }] } } },
   { ...SORT, id: 'contact-du-reticule', label: 'Contact du témoin', range: { kind: 'touch' }, effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' } }] } } },
   { ...SORT, id: 'contrainte-du-reticule', label: 'Contrainte du témoin', range: null, effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'empetre' } }] } } },
-  { ...SORT, id: 'eclairage-du-reticule', label: 'Éclairage du témoin', range: null, effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'narrative', text: 'Texte de fixture.' }] } } },
+  { ...SORT, id: 'eclairage-du-reticule', label: 'Éclairage du témoin', range: null, effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'narrative', texte: 'Texte de fixture.' }] } } },
   { ...SORT, id: 'poussee-du-reticule', label: 'Poussée du témoin', range: null, effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'push', metres: 2 }] } } },
   { ...SORT, id: 'armure-signee-du-reticule', label: 'Armure signée du témoin', range: { kind: 'distance', value: 12, unite: 'm' }, effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'ap', amount: { sum: [{ rule: 'combat-plafond-malus-difficulte' }, -5] } }] } } },
 ];
@@ -51,14 +51,14 @@ const CAT = catalogueDeTest({
     ...REGLES_DE_MAGIE,
     { id: 'portee-d-une-arme', type: 'regles', label: 'Bandes du témoin', source: SOURCE, desc: '',
       rangees: RANGEES_DE_REGLE['portee-d-une-arme'].map((id, i) => ({
-        id, label: id, valeur: 0, famille: 'circonstance', plafond: [0.1, 0.5, 1, 2, 3][i],
+        id, label: id, value: 0, famille: 'circonstance', plafond: [0.1, 0.5, 1, 2, 3][i],
       })) },
     { id: 'taille-cible-au-tir', type: 'regles', label: 'Tailles du témoin', source: SOURCE, desc: '',
-      rangees: RANGEES_DE_REGLE['taille-cible-au-tir'].map((id) => ({ id, label: id, valeur: 0, famille: 'circonstance' })) },
+      rangees: RANGEES_DE_REGLE['taille-cible-au-tir'].map((id) => ({ id, label: id, value: 0, famille: 'circonstance' })) },
     { id: 'tir-en-mouvement', type: 'regles', label: 'Tir mobile du témoin', source: SOURCE, desc: '',
-      rangees: [{ id: 'tir-en-mouvement', label: 'Tir mobile', valeur: -10, famille: 'circonstance' }] },
+      rangees: [{ id: 'tir-en-mouvement', label: 'Tir mobile', value: -10, famille: 'circonstance' }] },
     { id: 'tir-dans-un-combat-au-corps-a-corps', type: 'regles', label: 'Tir dans la mêlée du témoin', source: SOURCE, desc: '',
-      rangees: [{ id: 'tir-dans-la-melee', label: 'Tir dans la mêlée', valeur: -20, famille: 'circonstance', engageeAvec: 'allie' }] },
+      rangees: [{ id: 'tir-dans-la-melee', label: 'Tir dans la mêlée', value: -20, famille: 'circonstance', engageeAvec: 'allie' }] },
   ],
   'spells.json': SORTS,
 });

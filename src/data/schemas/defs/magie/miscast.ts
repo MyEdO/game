@@ -28,14 +28,14 @@ const KINDS_DES_IMPARFAITES: ReadonlySet<Condition['kind']> = new Set<Condition[
 const testImbriqueSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   gate: conditionSchema.optional(),
   test: testFixeSchema,
-  onFail: executeesDe(opDeContrecoupSchema),
+  echec: executeesDe(opDeContrecoupSchema),
   onFailHard: nommerChamps(z.strictObject({ dr: z.number(), ops: executeesDe(opDeContrecoupSchema), remplace: z.literal(true).optional() }), {
     dr: { label: 'DR' }, ops: { label: 'opérations' }, remplace: { label: 'remplace l’échec simple', hint: 'Vide : ses opérations s’y ajoutent' },
   }).optional(),
 }), 'difficulty'), {
   gate: { label: 'condition d’accès', hint: 'Vide : tout lanceur le passe' },
   test: { label: 'Test' },
-  onFail: { label: 'échec' },
+  echec: { label: 'échec' },
   onFailHard: { label: 'échec aggravé' },
 });
 

@@ -80,7 +80,7 @@ describe('l’engin possédé', () => {
       walls: [{ x: 6, y: 5, side: 'N', structure: 'porte-de-ville' }],
       encounters: [{ id: 'assaut', siege: 'groupe', enemies: [{ creature: { id: 'gobelin' }, pos: { x: 6, y: 2 } }] }],
     });
-    scene.entities.push({ id: 'armurier', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 7, y: 10 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } });
+    scene.entities.push({ id: 'armurier', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 7, y: 10 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } });
     banc.actions.lancerLaScene(scene);
     banc.setState({ possessions: [] });
     const [{ id }] = party;

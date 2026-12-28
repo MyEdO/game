@@ -229,9 +229,9 @@ export const META_DE_L_EXIGENCE = { label: 'demande', hint: 'Ce qu’il faut pou
 
 /** L'autre Test qui retire un État entier, au choix de qui le porte. EDOC 07 l.182 */
 export const autreSortieSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  ...jetSchema.shape, enjeu: z.string(), form: stakeFormSchema, exige: exigenceDeSortieSchema.optional(),
+  ...jetSchema.shape, stake: z.string(), form: stakeFormSchema, exige: exigenceDeSortieSchema.optional(),
 }), {
-  ...metaDesChamps(jetSchema, { exigees: true }), enjeu: { label: 'enjeu', texte: { regime: 'designation' } }, form: { label: 'forme' }, exige: META_DE_L_EXIGENCE,
+  ...metaDesChamps(jetSchema, { exigees: true }), stake: { label: 'enjeu', texte: { regime: 'designation' } }, form: { label: 'forme' }, exige: META_DE_L_EXIGENCE,
 }), { raison: 'le second Test qu’offre un État, que seule sa Guérison compose', ticket: 4884 });
 
 /** Tag `menace` d'un Test : une spécialisation de l'entrée `resistance` de `talents.json`
@@ -307,21 +307,21 @@ const champsDeLOpposition = {
   /** LDB 62 l.235, l.280 ; LDB 12 l.160 */
   defenderMustWin: z.boolean().optional(),
   /** La valeur contre laquelle le Test s'oppose, au lieu de celle de la fiche de l'attaquant (`ligneDeLOpposition`). TT 11 l.224 */
-  valeur: z.number().int().positive().optional(),
+  value: z.number().int().positive().optional(),
 };
-const metaDeLOpposition: MetaDesChamps<typeof champsDeLOpposition> = { attacker: { label: "attaquant"  }, attackerSkill: { label: "Compétence de l’attaquant" , texte: { regime: "technique"} }, attackerLabel: { label: "nom de l’attaquant" , texte: { regime: "technique"} }, defenderMustWin: { label: "le défenseur doit l’emporter" }, valeur: { label: "valeur de l’attaquant", hint: "Absente : celle de sa fiche" } };
+const metaDeLOpposition: MetaDesChamps<typeof champsDeLOpposition> = { attacker: { label: "attaquant"  }, attackerSkill: { label: "Compétence de l’attaquant" , texte: { regime: "technique"} }, attackerLabel: { label: "nom de l’attaquant" , texte: { regime: "technique"} }, defenderMustWin: { label: "le défenseur doit l’emporter" }, value: { label: "valeur de l’attaquant", hint: "Absente : celle de sa fiche" } };
 const opposeSchema = nommerChamps(z.strictObject(champsDeLOpposition), metaDeLOpposition);
 
-/** Test OPPOSÉ d'un Sort : `attackerSL`, les DR que l'attaquant ajoute au sien ; `drCible`, le total de DR nets qu'un camp
+/** Test OPPOSÉ d'un Sort : `drDeLAttaquant`, les DR que l'attaquant ajoute au sien ; `drCible`, le total de DR nets qu'un camp
  *  doit atteindre, l'opposition rejouée Round après Round. LDB 49 l.72 ; LDB 12 l.160-174 ; PDTC 27 l.303 */
 const opposeDeSortSchema = nommerChamps(z.strictObject({
   ...champsDeLOpposition,
-  attackerSL: formuleAuDRSchema.optional(),
-  attackerBonusSL: enumNomme({ choc: 'ceux du choc des Améliorations de son véhicule' }).optional(),
+  drDeLAttaquant: formuleAuDRSchema.optional(),
+  drBonusDeLAttaquant: enumNomme({ choc: 'ceux du choc des Améliorations de son véhicule' }).optional(),
   ...cibleEtendueSchema.partial().shape,
 }).superRefine(({ drCible }, ctx) => {
   if (drCible !== undefined && (!Number.isInteger(drCible) || drCible < 1)) ctx.addIssue({ code: 'custom', path: ['drCible'], message: 'le DR à atteindre d’un Test opposé étendu est un entier d’au moins 1.' });
-}), { ...metaDeLOpposition, attackerSL: { label: "DR ajoutés à l’attaquant", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, attackerBonusSL: { label: "DR ajoutés au jet gardé de l’auteur" }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }) });
+}), { ...metaDeLOpposition, drDeLAttaquant: { label: "DR ajoutés à l’attaquant", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, drBonusDeLAttaquant: { label: "DR ajoutés au jet gardé de l’auteur" }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }) });
 
 /** Test OPPOSÉ hors combat : `adversaire`, la créature dont la fiche jette pour l'autre camp, sous ses `modificateurs`.
  *  DSLF 060 */
@@ -340,7 +340,7 @@ const champsDuTestAvantLaDecision = {
   sense: senseSchema.optional(),
   /** MDG 15 l.139 */
   crewTestType: idDe('crewTestType').optional(),
-  requireSL: z.number().optional(),
+  drRequis: z.number().optional(),
   label: z.string().optional(),
   tool: z.string().optional(),
   /** LDB 21 */
@@ -365,7 +365,7 @@ const champsDuTestApresLaDecision = {
   contexte: contexteDeTestSchema.optional(),
 };
 
-const metaDuTestAvantLaDecision: MetaDesChamps<typeof champsDuTestAvantLaDecision> = { ...metaDesChamps(jetSchema, { exigees: true }), sense: { label: "sens"  }, crewTestType: { label: "Test d’équipage" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, requireSL: { label: "DR requis" }, label: { label: "libellé" , texte: { regime: "designation"} }, tool: { label: "outil" , texte: { regime: "technique"} }, vsGroups: { label: "contre les groupes" , texte: { regime: "technique"} }, vsStatus: { label: "contre le statut" }, avisSurLeStatut: { label: "avis de l’interlocuteur sur le Statut" }, vsCapricieux: { label: "contre Capricieux" } };
+const metaDuTestAvantLaDecision: MetaDesChamps<typeof champsDuTestAvantLaDecision> = { ...metaDesChamps(jetSchema, { exigees: true }), sense: { label: "sens"  }, crewTestType: { label: "Test d’équipage" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, drRequis: { label: "DR requis" }, label: { label: "libellé" , texte: { regime: "designation"} }, tool: { label: "outil" , texte: { regime: "technique"} }, vsGroups: { label: "contre les groupes" , texte: { regime: "technique"} }, vsStatus: { label: "contre le statut" }, avisSurLeStatut: { label: "avis de l’interlocuteur sur le Statut" }, vsCapricieux: { label: "contre Capricieux" } };
 const metaDuTestApresLaDecision: MetaDesChamps<typeof champsDuTestApresLaDecision> = { noSupport: { label: "sans assistance" }, menace: { label: "menace" , texte: { regime: "technique"} }, contexte: { label: "contexte du Test" } };
 
 /** UN JET NOMME CE QU'IL TESTE (#1657 B3-3). Sans `skill` ni `characteristic`, la porte n'a rien à
@@ -454,17 +454,17 @@ function borneLesVoies(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCt
   designeUneVoie(v, ctx);
 }
 
-/** Le DR requis (`requireSL`) : celui d'un Test simple, jamais d'un Test opposé (`opposed`), que la comparaison des DR
+/** Le DR requis (`drRequis`) : celui d'un Test simple, jamais d'un Test opposé (`opposed`), que la comparaison des DR
  *  tranche. LDB 12 l.160 ; ZI 02 l.176 */
 function tranchePlutotQueSeuil(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCtx): void {
-  if (v.opposed !== undefined && v.requireSL !== undefined) ctx.addIssue({ code: 'custom', path: ['requireSL'], message: '`requireSL` : un Test opposé se tranche par la comparaison des DR (`opposed`), jamais par un DR requis.' });
-  if (v.contre !== undefined && (v.opposed !== undefined || v.requireSL !== undefined)) ctx.addIssue({ code: 'custom', path: ['contre'], message: '`contre` : l’Incantation fixe le DR à battre ; retirer `opposed` et `requireSL`.' });
+  if (v.opposed !== undefined && v.drRequis !== undefined) ctx.addIssue({ code: 'custom', path: ['drRequis'], message: '`drRequis` : un Test opposé se tranche par la comparaison des DR (`opposed`), jamais par un DR requis.' });
+  if (v.contre !== undefined && (v.opposed !== undefined || v.drRequis !== undefined)) ctx.addIssue({ code: 'custom', path: ['contre'], message: '`contre` : l’Incantation fixe le DR à battre ; retirer `opposed` et `drRequis`.' });
 }
 
 /** Le jeteur (`jeteur`) : celui d'un Test simple, jamais d'un Test opposé, que le visé jette contre son auteur ; lui seul
- *  compte une valeur que le livre lui prête (`valeur`). #7491 ; TT 11 l.248 */
+ *  compte une valeur que le livre lui prête (`value`). #7491 ; TT 11 l.248 */
 function jetteSansOpposition(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCtx): void {
-  if (v.valeur !== undefined && v.jeteur === undefined) ctx.addIssue({ code: 'custom', path: ['valeur'], message: '`valeur` : celle que compte l’auteur qui jette le Test (`jeteur`).' });
+  if (v.value !== undefined && v.jeteur === undefined) ctx.addIssue({ code: 'custom', path: ['value'], message: '`value` : celle que compte l’auteur qui jette le Test (`jeteur`).' });
   if (v.opposed !== undefined && v.jeteur !== undefined) ctx.addIssue({ code: 'custom', path: ['jeteur'], message: '`jeteur` : un Test opposé se jette par le visé contre l’auteur (`opposed`), jamais par l’auteur seul.' });
 }
 
@@ -497,9 +497,9 @@ function regardeALaVue(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCt
 
 /** Les DR que le jeteur ajoute à son Test, opposé ou non, chacun sous sa Condition. LDB 62 l.280 ; CRB 086 l.272 ; DSLF 060 ; TOS 29 */
 export const champsDuDRAjoute = {
-  bonusSL: z.array(nommerChamps(z.strictObject({ when: conditionDuTestSchema.optional(), dr: z.number().int(), label: z.string().min(1).optional() }), { when: { label: 'condition' }, dr: { label: 'DR' }, label: { label: 'nom', texte: { regime: 'designation' } } })).min(1).optional(),
+  drAjoutes: z.array(nommerChamps(z.strictObject({ when: conditionDuTestSchema.optional(), dr: z.number().int(), label: z.string().min(1).optional() }), { when: { label: 'condition' }, dr: { label: 'DR' }, label: { label: 'nom', texte: { regime: 'designation' } } })).min(1).optional(),
 };
-export const metaDuDRAjoute: MetaDesChamps<typeof champsDuDRAjoute> = { bonusSL: { label: "DR ajoutés" } };
+export const metaDuDRAjoute: MetaDesChamps<typeof champsDuDRAjoute> = { drAjoutes: { label: "DR ajoutés" } };
 
 /** Ce que le Test de flux ajoute au Test de donnée : sa décision (`decisionDuTestSchema`), que `resoudreFlowTest` lit
  *  seule, ses modificateurs de situation, et les marqueurs `argDifficulty` (LDB 85 l.423-425) et `argGroup`, le Groupe qui
@@ -539,11 +539,11 @@ export const flowTestAJeteurSchema = testDeDonnee(
   stakeRefSchema,
   {
     ...ajoutDuTestDeSort, jeteur: enumNomme({ auteur: 'l’auteur du sort ou de la manœuvre' }).optional(), parLaMonture: z.literal(true).optional(),
-    valeur: z.number().int().positive().optional(), parPion: ref('etat').optional(),
+    value: z.number().int().positive().optional(), parPion: ref('etat').optional(),
     deImpose: nommerChamps(z.strictObject({ when: conditionSchema, de: z.literal(100) }), { when: { label: 'condition' }, de: { label: 'dé' } }).optional(),
   },
   {
-    ...metaDeLAjoutDuTestDeSort, valeur: { label: 'valeur du jeteur', hint: 'Celle qu’il compte au moins ; absente : la sienne' },
+    ...metaDeLAjoutDuTestDeSort, value: { label: 'valeur du jeteur', hint: 'Celle qu’il compte au moins ; absente : la sienne' },
     parPion: { label: 'refait pour chaque pion de l’État' }, parLaMonture: { label: 'ou par la monture', hint: 'La cible montée peut faire jeter sa monture à sa place ; ses branches jouent sur la cible' },
     jeteur: { label: 'jeté par', hint: 'Vide : la cible jette le Test ; ses branches jouent toujours sur la cible' },
     deImpose: { label: 'dé imposé', hint: 'Sous la condition, le Test vaut ce dé, sans jet ni relance' },

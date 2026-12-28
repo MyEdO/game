@@ -30,7 +30,7 @@ const EFFETS: Record<string, Record<'arriere' | 'cote' | 'contraire', EffetDuVen
 const palier = (i: number) => ({ id: `p${i}`, pctDepuis: 100 + 10 * i, label: `Palier ${i}`, mMod: 0, drDeManoeuvre: -i });
 const AIR = {
   id: 'air-navigation' as const, type: 'air-navigation' as const, label: 'Navigation aérienne de test', source,
-  effets: EFFETS,
+  effects: EFFETS,
   louvoyage: { difficulty: 'accessible' as const, source }, decollageEtAtterrissage: { difficulty: 'accessible' as const, source },
   tenirLAir: { difficulty: 'complexe' as const, source }, guet: { difficulty: 'intermediaire' as const, source },
   altitudeDeCroisiere: 100, hauteAltitude: { audelaDe: 200, tranche: 100, encParHeure: 3, source }, tempete: { altitudePerdue: { dice: { n: 2, sides: 10 } }, facteurDeCarburant: 2, source, maison: 'test' }, brecheHorsBataille: { rounds: 10, source, maison: 'test' },
@@ -63,7 +63,7 @@ const propulsion = (id: string) => ({
 });
 
 const cat = catalogueDeTest({
-  'books.json': [{ id: source.book, type: 'books', label: 'Livre aérien de test', abbr: 'TEST', language: 'VF', folder: null }],
+  'books.json': [{ id: source.book, type: 'books', label: 'Livre aérien de test', abbr: 'TEST', langue: 'VF', folder: null }],
   'calendarPhases.json': [
     { id: 'aube', type: 'calendarPhases', label: 'Aube', seuil: 320, icon: 'temps/aube' },
     { id: 'crepuscule', type: 'calendarPhases', label: 'Crépuscule', seuil: 1100, icon: 'temps/crepuscule' },
@@ -127,7 +127,7 @@ describe('le tableau des vents en vol (EER 014 l.17-23)', () => {
 
   it('une force que le fleuve ignore, ou une force du fleuve sans effet, est refusée au parse', () => {
     const { calme, ...reste } = EFFETS;
-    const refus = (effets: typeof EFFETS) => (parserSousCatalogue(schema, { ...AIR, effets }, cat).error?.issues ?? []).map((i) => i.path);
+    const refus = (effets: typeof EFFETS) => (parserSousCatalogue(schema, { ...AIR, effects: effets }, cat).error?.issues ?? []).map((i) => i.path);
     expect(refus(EFFETS)).toEqual([]);
     expect(refus({ ...reste, ouragan: calme })).toEqual([['effets', 'ouragan'], ['effets', 'calme']]);
   });

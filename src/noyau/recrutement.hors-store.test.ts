@@ -192,7 +192,7 @@ describe('la compagnie de l’IA à qui manque un poste de son profil', () => {
   /** Le tour d'une compagnie riche dont le profil veut le poste à la valeur `valeur`, sous la graine `graine`. */
   function jouer(valeur: number, graine: number, tours: number): { s: Jeu; id: IdDeCompagnie; poste: PosteARecruter } {
     const poste = posteDeFixture(catalogueDuBanc()).id;
-    const voyageurs = { ...CONQUERANTS, ordres: { buts: { conquerir: 1 }, portee: 10, postes: [{ poste, valeur }] } };
+    const voyageurs = { ...CONQUERANTS, ordres: { buts: { conquerir: 1 }, portee: 10, postes: [{ poste, value: valeur }] } };
     const o = ouvrirLeLancement({ ...ENTREES, graine } as unknown as typeof ENTREES, { ...JEU_D_UN_JOUR, profilsDeCompagnie: { conquerants: CONQUERANTS, voyageurs } } as JeuOuvert,
       () => lancementDuProjet({ scenes: [...CARTE.places.map((p) => p.id), 'route'].map((l) => sceneDu(l)), worldMap: CARTE }, [], `scene-${A}`, null), () => {});
     try {
@@ -237,7 +237,7 @@ describe('la compagnie de l’IA à qui manque un poste de son profil', () => {
     const p = rouvrirLaSauvegarde({ ...save, data: {
       ...save.data,
       compagnies: save.data.compagnies!.map((c) => ({ ...c, reserve: c.reserve.map((m) => (m.heros.id === 'h2' ? { ...m, heros: { ...m.heros, items: [...(m.heros.items ?? []), ...ballots] } } : m)) })),
-      objectives: charge ? [...save.data.objectives, { id: 'livraison', titre: 'Livrer.', text: 'Livrer.', quand, porteur } as never] : save.data.objectives,
+      objectives: charge ? [...save.data.objectives, { id: 'livraison', titre: 'Livrer.', texte: 'Livrer.', quand, porteur } as never] : save.data.objectives,
     } }, jeuDuBanc, () => {});
     try {
       resoudreLeTour(p);

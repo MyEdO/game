@@ -11,8 +11,8 @@ import type { Combatant } from './types';
 const source = { book: 'livre-des-temoins' };
 const cat = catalogueDeTest({
   'localisation.json': { ...LOCALISATION_DU_COMBAT, shapes: {
-    humanoide: [{ min: 1, max: 10, loc: 'brasG' }, { min: 11, max: 20, loc: 'brasD' }, { min: 21, max: 100, loc: 'corps' }],
-    serpent: [{ min: 1, max: 100, loc: 'corps' }],
+    humanoide: [{ min: 1, max: 10, localisation: 'brasG' }, { min: 11, max: 20, localisation: 'brasD' }, { min: 21, max: 100, localisation: 'corps' }],
+    serpent: [{ min: 1, max: 100, localisation: 'corps' }],
   } },
   'stakes.json': [{ id: 'critique-ligne-test', type: 'stakes', cascade: 'combat', label: 'Test de blessure',
     template: 'Résoudre le Critique.', form: 'descripteur', entryFromSource: true, source }],

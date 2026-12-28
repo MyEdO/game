@@ -90,7 +90,7 @@ describe('repos des bêtes possédées (#4804, LDB 18 l.296)', () => {
 it('projette une même possession séparément sous chaque catalogue de la partie', () => {
   const id = 'bete-de-la-fixture';
   const sous = (mouvement: number) => catalogueDeTest({ ...livreDe(cat), 'creatures.json': [{
-    id, type: 'creatures', label: 'Bête de la fixture', title: null, folder: null, source,
+    id, type: 'creatures', label: 'Bête de la fixture', titre: null, folder: null, source,
     appearance: { species: idDeFixtureSousCatalogue('planDeBestiaire', ESPECE.id, undefined, catalogueDeTest({})) },
     char: { M: mouvement, force: 30, endurance: 30, 'force-mentale': 20 }, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [],
   }] });

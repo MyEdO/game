@@ -31,9 +31,9 @@ export function resoudreLesDotations(refs: readonly TrappingRef[], jet: (de: Dic
     ...(dotation.count === undefined ? {} : { n: compteDeLaDotation(dotation, (de) => jet(de, dotation)) }),
   }));
   const objets = comptes.map(({ dotation, ...compte }) => {
-    const { id, spec, qualities, valeur, appearance: apparence } = dotation;
+    const { id, spec, qualities, value: valeur, appearance: apparence } = dotation;
     return {
-      ref: { id, ...(spec === undefined ? {} : { spec }), ...(qualities === undefined ? {} : { qualities }), ...(apparence === undefined ? {} : { apparence }) },
+      ref: { id, ...(spec === undefined ? {} : { spec }), ...(qualities === undefined ? {} : { qualities }), ...(apparence === undefined ? {} : { appearance: apparence }) },
       ...compte,
       ...(valeur === undefined ? {} : { valeur: sommeTiree(valeur, (de) => jet(de, dotation)) }),
     };

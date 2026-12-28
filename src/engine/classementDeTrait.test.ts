@@ -21,15 +21,15 @@ import {
 
 /** Catalogue d'armures de fixture, colonne Emplacements de LDB 63 l.42-58. */
 const pieces = emplacementsDesPieces([
-  { label: 'Calotte de cuir', loc: 'Tête' },
-  { label: 'Veste de cuir', loc: 'Bras, Corps' },
-  { label: 'Jambières de cuir', loc: 'Jambes' },
-  { label: 'Cotte de mailles', loc: 'Bras, Corps' },
-  { label: 'Heaume', loc: 'Tête' },
-  { label: 'Heaume ouvert', loc: 'Tête' },
-  { label: 'Plastron', loc: 'Corps' },
-  { label: 'Plastron de cuir', loc: 'Corps' },
-  { label: 'Corde', loc: null },
+  { label: 'Calotte de cuir', localisation: 'Tête' },
+  { label: 'Veste de cuir', localisation: 'Bras, Corps' },
+  { label: 'Jambières de cuir', localisation: 'Jambes' },
+  { label: 'Cotte de mailles', localisation: 'Bras, Corps' },
+  { label: 'Heaume', localisation: 'Tête' },
+  { label: 'Heaume ouvert', localisation: 'Tête' },
+  { label: 'Plastron', localisation: 'Corps' },
+  { label: 'Plastron de cuir', localisation: 'Corps' },
+  { label: 'Corde', localisation: null },
 ]);
 const restreinte = (locs: Partial<Record<'tete' | 'brasG' | 'brasD' | 'corps' | 'jambeG' | 'jambeD', number>>) =>
   ({ tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0, ...locs });
@@ -62,8 +62,8 @@ describe('emplacementsDesPieces', () => {
   });
   it('un nom abrégé ne désigne pas une pièce propre à une règle optionnelle, que son nom entier désigne', () => {
     const table = emplacementsDesPieces([
-      { label: 'Veste de cuir', loc: 'Bras, Corps', pa: 1, subType: { id: 'cuir' } },
-      { label: 'Veste de brigandine', loc: 'Bras, Corps', pa: 2, subType: { id: 'metal' }, gatedByRule: { id: 'regle' } },
+      { label: 'Veste de cuir', localisation: 'Bras, Corps', pa: 1, subType: { id: 'cuir' } },
+      { label: 'Veste de brigandine', localisation: 'Bras, Corps', pa: 2, subType: { id: 'metal' }, gatedByRule: { id: 'regle' } },
     ], (groupe) => (groupe === 'cuir' ? 'leather' : 'metal'));
     expect(table('Veste')).toEqual({ locs: ['brasG', 'brasD', 'corps'], pa: 1, matiere: 'leather' });
     expect(table('Veste de brigandine')).toEqual({ locs: ['brasG', 'brasD', 'corps'], pa: 2, matiere: 'metal' });
@@ -152,14 +152,14 @@ describe('lireMatiere', () => {
   /** Catalogue de fixture à Groupes et PA, LDB 63 l.41-58 ; matières des Groupes de `weaponGroups.json`. */
   const MATIERES: Record<string, 'leather' | 'metal'> = { 'cuir-souple': 'leather', 'cuir-bouilli': 'leather', mailles: 'metal', plate: 'metal' };
   const table = emplacementsDesPieces([
-    { label: 'Calotte de cuir', loc: 'Tête', pa: 1, subType: { id: 'cuir-souple' } },
-    { label: 'Veste de cuir', loc: 'Bras, Corps', pa: 1, subType: { id: 'cuir-souple' } },
-    { label: 'Jambières de cuir', loc: 'Jambes', pa: 1, subType: { id: 'cuir-souple' } },
-    { label: 'Chemise de mailles', loc: 'Corps', pa: 2, subType: { id: 'mailles' } },
-    { label: 'Cotte de mailles', loc: 'Bras, Corps', pa: 2, subType: { id: 'mailles' } },
-    { label: 'Heaume', loc: 'Tête', pa: 2, subType: { id: 'plate' } },
-    { label: 'Plastron', loc: 'Corps', pa: 2, subType: { id: 'plate' } },
-    { label: "Jambières d'acier", loc: 'Jambes', pa: 2, subType: { id: 'plate' } },
+    { label: 'Calotte de cuir', localisation: 'Tête', pa: 1, subType: { id: 'cuir-souple' } },
+    { label: 'Veste de cuir', localisation: 'Bras, Corps', pa: 1, subType: { id: 'cuir-souple' } },
+    { label: 'Jambières de cuir', localisation: 'Jambes', pa: 1, subType: { id: 'cuir-souple' } },
+    { label: 'Chemise de mailles', localisation: 'Corps', pa: 2, subType: { id: 'mailles' } },
+    { label: 'Cotte de mailles', localisation: 'Bras, Corps', pa: 2, subType: { id: 'mailles' } },
+    { label: 'Heaume', localisation: 'Tête', pa: 2, subType: { id: 'plate' } },
+    { label: 'Plastron', localisation: 'Corps', pa: 2, subType: { id: 'plate' } },
+    { label: "Jambières d'acier", localisation: 'Jambes', pa: 2, subType: { id: 'plate' } },
   ], (groupe) => MATIERES[groupe]);
   it('pièces de la table : la matière de leur Groupe (MCLB 02 l.101, EDO 03 l.303, EDO 02 l.284)', () => {
     expect(lireMatiere('Plastron et Heaume', { indice: 2, pieces: table })).toBe('metal');

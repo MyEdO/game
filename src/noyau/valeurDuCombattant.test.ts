@@ -53,7 +53,7 @@ const caracteristique = (id: Caracteristique['id'], compteALaValeur: boolean): C
 
 const PROFIL = { M: 4, B: 12, ...profilDeTest() };
 const creature = (id: string, o: Partial<Omit<CreatureData, 'id'>> = {}): CreatureData => ({
-  id: id as CreatureData['id'], type: 'creatures', label: id, title: null, folder: null, char: PROFIL, traits: [], optionals: [], skills: [], talents: [],
+  id: id as CreatureData['id'], type: 'creatures', label: id, titre: null, folder: null, char: PROFIL, traits: [], optionals: [], skills: [], talents: [],
   trappings: [], spells: [], source, appearance: LIVRE_DU_PERSONNAGE['creatures.json'][0].appearance, ...o,
 });
 
@@ -72,7 +72,7 @@ const cat = catalogueDeTest({
   'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
   'sizes.json': {
     id: 'sizes', type: 'sizes', label: 'Tailles de test', source, blessures: BLESSURES_DU_BANC, cranCRB: PAR_TAILLE, compteAuSurnombre: PAR_TAILLE, shipboardEnc: PAR_TAILLE, vehicleEnc: PAR_TAILLE, footprintSide: PAR_TAILLE,
-    valeur: { grande: 100, enorme: 200 }, provenanceDeLaValeur: maison,
+    value: { grande: 100, enorme: 200 }, provenanceDeLaValeur: maison,
   },
   'advancementCosts.json': [
     { id: 'adv-de-test', type: 'advancementCosts', label: 'Tout rang', min: 0, max: 100, coutCarac: 25, coutCompetence: 10, source },
@@ -88,12 +88,12 @@ const cat = catalogueDeTest({
     { id: SAVOIR, type: 'skills', label: 'Savoir de test', characteristic: 'intelligence', acces: 'avancee', specs: [], source },
   ],
   'traits.json': [
-    trait('arme', { indice: { label: 'Indice' }, specsSource: 'weaponsMelee', specsOpen: true, attaque: true, bfInclus: true, valeur: { base: 0, parPoint: 20 }, provenanceDeLaValeur: maison }),
-    trait('armure', { indice: { label: 'Indice' }, specsOpen: true, parLocalisation: true, valeur: { base: 0, parPoint: 30 }, provenanceDeLaValeur: maison }),
+    trait('arme', { indice: { label: 'Indice' }, specsSource: 'weaponsMelee', specsOpen: true, attaque: true, bfInclus: true, value: { base: 0, parPoint: 20 }, provenanceDeLaValeur: maison }),
+    trait('armure', { indice: { label: 'Indice' }, specsOpen: true, parLocalisation: true, value: { base: 0, parPoint: 30 }, provenanceDeLaValeur: maison }),
     trait('taille', { specsSource: 'sizes' }),
-    trait(GRIFFES, { indice: { label: 'Indice' }, valeur: { base: 50, parPoint: 10 }, provenanceDeLaValeur: maison }),
-    trait(TERREUR, { valeur: { base: 150 }, provenanceDeLaValeur: maison }),
-    trait(DEMONIAQUE, { indice: { label: 'Indice' }, valeur: { base: 400, parPoint: -50 }, provenanceDeLaValeur: maison }),
+    trait(GRIFFES, { indice: { label: 'Indice' }, value: { base: 50, parPoint: 10 }, provenanceDeLaValeur: maison }),
+    trait(TERREUR, { value: { base: 150 }, provenanceDeLaValeur: maison }),
+    trait(DEMONIAQUE, { indice: { label: 'Indice' }, value: { base: 400, parPoint: -50 }, provenanceDeLaValeur: maison }),
     trait(ENDURANT, { capabilities: { bonusWoundsBE: true } }),
     trait(NUEE, { capabilities: { swarm: true } }),
     trait(BESTIAL),
@@ -104,7 +104,7 @@ const cat = catalogueDeTest({
   'trappings.json': [
     ...LIVRE_DES_ASSISES['trappings.json'].filter((o) => o.id === 'mains-nues'),
     { id: BATON, type: 'trappings', label: 'Bâton de test', accord: 'masculin', categorie: 'melee', subType: null, availability: null, qualities: [], price: { gold: 2, silver: 0, brass: 0 }, source, damage: { plusBF: true, flat: 4 } },
-    { id: PLASTRON, type: 'trappings', label: 'Plastron de test', accord: 'masculin', categorie: 'armor', subType: null, availability: null, qualities: [], price: { gold: 5, silver: 0, brass: 0 }, source, loc: 'Corps', pa: 2 },
+    { id: PLASTRON, type: 'trappings', label: 'Plastron de test', accord: 'masculin', categorie: 'armor', subType: null, availability: null, qualities: [], price: { gold: 5, silver: 0, brass: 0 }, source, localisation: 'Corps', pa: 2 },
   ],
   'creatures.json': [
     creature(REFERENCE),
@@ -114,7 +114,7 @@ const cat = catalogueDeTest({
   'classes.json': [{ id: CLASSE, type: 'classes', label: 'Classe de test', desc: 'Classe de test.', source, trappings: [] }],
   'careers.json': CARRIERES.map((id) => ({ id, type: 'careers' as const, label: id, desc: 'Carrière de test.', class: { id: CLASSE }, source })),
   'careerLevels.json': ([[CARRIERES[0], 1], [CARRIERES[0], 2], [CARRIERES[1], 1]] as const).map(([career, level]) => ({
-    id: `${career}-${level}`, type: 'careerLevels' as const, label: `${career} ${level}`, carriere: { id: career }, level,
+    id: `${career}-${level}`, type: 'careerLevels' as const, label: `${career} ${level}`, carriere: { id: career }, niveau: level,
     skills: [], talents: [], trappings: [], characteristics: [], statut: { tier: 'bronze' as const, standing: 1 }, source,
   })),
 });

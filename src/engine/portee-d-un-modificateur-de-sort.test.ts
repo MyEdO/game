@@ -69,7 +69,7 @@ describe('`testMod.quand` juge l’autre partie (VDM 08 l.548 ; ADE3 34 l.55)', 
 
   it('l’id figé reste après un aller-retour en JSON', () => {
     const c = JSON.parse(JSON.stringify(poser(hero(), OP, SORT_A, { victime: hero('cible') }))) as Combatant;
-    expect(c.activeEffects?.[0].passive).toEqual([{ ...OP, quand: { kind: 'interlocuteur', cibleDuSort: 'cible' } }]);
+    expect(c.activeEffects?.[0].passive).toEqual([{ ...OP, when: { kind: 'interlocuteur', cibleDuSort: 'cible' } }]);
     expect(face(c, 'cible') - face(c, 'tiers')).toBe(20);
   });
 
@@ -148,7 +148,7 @@ describe('ce que lit une comparaison sur l’acteur', () => {
 
   it('les pions d’un État, la somme de plusieurs, et de tous sous une liste vide (LDB 43 l.42)', () => {
     const c = hero('h', { conditions: [{ id: 'extenue', value: 2 }, { id: 'aveugle', value: 1 }, { id: 'sonne', value: 1 }] });
-    const pions = (condition: string | string[], n: number) => lire(c, { who: 'target', condition }, n);
+    const pions = (condition: string | string[], n: number) => lire(c, { who: 'target', etat: condition }, n);
     expect([pions('extenue', 2), pions(['extenue', 'aveugle'], 3), pions([], 4)]).toEqual([true, true, true]);
   });
 });

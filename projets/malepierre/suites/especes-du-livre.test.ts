@@ -80,7 +80,7 @@ describe('les espèces du livre Peuples du bestiaire', () => {
       expect(colonneDe(espece)).toContain(heros.career);
       expect(heros.progression).toBe('5e');
       expect(heros.label.trim()).not.toBe('');
-      expect(heros.details).toMatchObject({ age: expect.any(Number), height: expect.any(Number), eyes: expect.any(Array), hair: expect.any(Object) });
+      expect(heros.details).toMatchObject({ age: expect.any(Number), height: expect.any(Number), yeux: expect.any(Array), cheveux: expect.any(Object) });
       expect(Object.values(heros.characteristics).every((v) => Number.isInteger(v) && v >= 0)).toBe(true);
       expect(heros.skills.length).toBeGreaterThan(0);
       expect(heros.talents.length).toBeGreaterThan(0);

@@ -261,7 +261,7 @@ describe('un jet relancé ne garde rien de l’ancien porteur (CRB 024 l.58-63)'
     const banc = ouvrirLeBanc({ catalogue: JEU['5e'], desFixes: true, cadence: 'manuel' });
     const h = heros(effet('escalade', -2));
     banc.setState({ battle: null, mode: 'exploration', party: [h] });
-    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'escalade' }, difficulty: 'intermediaire', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'escalade' }, difficulty: 'intermediaire', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     imposerLesD100(72, 21);
     banc.getState().jetLancer('test');
     expect(banc.getState().pendingTest).toMatchObject({ drComptes: -2, drDeSequelle: -2 });

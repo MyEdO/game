@@ -53,7 +53,7 @@ describe('clearObjective — l’objectif soldé est ARCHIVÉ, jamais perdu (#71
     expect(get().objectives.map((o) => o.id)).toEqual(['obj-1']);
     applyEffects(get, set, [{ type: 'clearObjective', id: 'obj-1' }]);
     expect(get().objectives).toEqual([]);
-    expect(get().objectifsSoldes.map((o) => o.text)).toEqual(['Atteindre Altdorf']);
+    expect(get().objectifsSoldes.map((o) => o.texte)).toEqual(['Atteindre Altdorf']);
     applyEffects(get, set, [{ type: 'setObjective', id: 'obj-1', titre: 'Atteindre Altdorf', desc: 'Atteindre Altdorf' }]);
     applyEffects(get, set, [{ type: 'clearObjective', id: 'obj-1' }]);
     expect(get().objectifsSoldes).toHaveLength(1);
@@ -93,7 +93,7 @@ describe('deriveChapterRecap — le récap est une DIFFÉRENCE, pas un journal (
     const depuis = snapshotChapitre([hero('mort', 0)], 0);
     const r = deriveChapterRecap({
       cloture: CLOTURE, depuis,
-      objectifsSoldes: [{ id: 'o1', titre: 'Passe', text: 'Passe franchie (fixture)' }],
+      objectifsSoldes: [{ id: 'o1', titre: 'Passe', texte: 'Passe franchie (fixture)' }],
       party: [hero('mort', 0, { dead: true })], lieux: [],
     });
     expect(r).toEqual({ titre: CLOTURE.titre, px: 0, objectifs: ['Passe franchie (fixture)'], tombes: [{ id: 'mort', label: 'MORT' }], lieux: [] });
@@ -168,11 +168,11 @@ describe('cycle de vie de la borne (#717)', () => {
   it('save/load : la borne et l’archive entrent au snapshot (sinon le récap mentirait)', () => {
     banc.setState({
       party: [hero('h1', 50)],
-      objectifsSoldes: [{ id: 'o', titre: 'Altdorf', text: 'Atteindre Altdorf' }],
+      objectifsSoldes: [{ id: 'o', titre: 'Altdorf', texte: 'Atteindre Altdorf' }],
       chapitreDepuis: snapshotChapitre([hero('h1', 10)], 0),
     });
     const save = snapshotSave(get(), '2026-08-31T00:00:00.000Z');
-    expect(save.data.objectifsSoldes).toEqual([{ id: 'o', titre: 'Altdorf', text: 'Atteindre Altdorf' }]);
+    expect(save.data.objectifsSoldes).toEqual([{ id: 'o', titre: 'Altdorf', texte: 'Atteindre Altdorf' }]);
     expect(save.data.chapitreDepuis).toEqual({ xpParHeros: { h1: 10 }, vivants: ['h1'], gameTime: 0 });
     expect(save.data.clotureConsommee).toBe(false);
   });
@@ -235,7 +235,7 @@ describe('cadre de campagne en COOP — l’invité VOIT, l’hôte TOURNE LA PA
       party: [hero('h1', 10)],
       pendingOuverture: { titre: 'T', pitch: 'P' },
       pendingChapterRecap: { titre: 'C', px: 0, objectifs: [], tombes: [], lieux: [] },
-      objectifsSoldes: [{ id: 'o', titre: 'Altdorf', text: 'Atteindre Altdorf' }],
+      objectifsSoldes: [{ id: 'o', titre: 'Altdorf', texte: 'Atteindre Altdorf' }],
     });
     guest();
 
@@ -248,7 +248,7 @@ describe('cadre de campagne en COOP — l’invité VOIT, l’hôte TOURNE LA PA
 
     banc.getState().fenetreValider('finDeChapitre');
     expect(get().pendingChapterRecap?.titre).toBe('C');
-    expect(get().objectifsSoldes).toEqual([{ id: 'o', titre: 'Altdorf', text: 'Atteindre Altdorf' }]);
+    expect(get().objectifsSoldes).toEqual([{ id: 'o', titre: 'Altdorf', texte: 'Atteindre Altdorf' }]);
     expect(get().clotureConsommee).toBe(false);
   });
 

@@ -10,9 +10,9 @@ import { catalogueDeTest } from '../../catalogue/catalogueDeTest.testkit';
 import { gameOpSchema } from '../../grammaire/mecanique/opsRecursives';
 import { qualityRefSchema } from '../../grammaire/reference';
 
-const LIVRE_4E = { id: 'livre-du-coeur-4e', type: 'books', label: 'Livre du cœur 4e', abbr: 'L4', language: 'VF', folder: null, coeur: '4e' } as const;
-const SUPPLEMENT = { id: 'supplement-sans-coeur', type: 'books', label: 'Supplément', abbr: 'SUP', language: 'VF', folder: null } as const;
-const LIVRE_5E = { id: 'livre-du-coeur-5e', type: 'books', label: 'Livre du cœur 5e', abbr: 'L5', language: 'VO', folder: null, coeur: '5e' } as const;
+const LIVRE_4E = { id: 'livre-du-coeur-4e', type: 'books', label: 'Livre du cœur 4e', abbr: 'L4', langue: 'VF', folder: null, coeur: '4e' } as const;
+const SUPPLEMENT = { id: 'supplement-sans-coeur', type: 'books', label: 'Supplément', abbr: 'SUP', langue: 'VF', folder: null } as const;
+const LIVRE_5E = { id: 'livre-du-coeur-5e', type: 'books', label: 'Livre du cœur 5e', abbr: 'L5', langue: 'VO', folder: null, coeur: '5e' } as const;
 const cat = catalogueDeTest({ 'books.json': [LIVRE_4E, SUPPLEMENT, LIVRE_5E] });
 
 const qualite = (book: string, variants?: unknown[]) => ({
@@ -149,11 +149,11 @@ describe('l’argument d’une Qualité (ADE II 04 l.118-133, l.167, #738)', () 
     expect(juge(schema, [q('avec-source-738', { ...lit, specsSource: 'remedes' })])).toEqual([]);
   });
   it('`poserDesQualites` tire la Cible d’une seule Qualité, sans argument posé, dont la source admet toute la table', () => {
-    const pose = (qualities: object[]) => ({ op: 'poserDesQualites', qualities, cible: { pick: 1, table: { id: 'creature-aleatoire' } } });
+    const pose = (qualities: object[]) => ({ op: 'poserDesQualites', qualities, target: { pick: 1, table: { id: 'creature-aleatoire' } } });
     expect(juge(gameOpSchema, pose([{ id: 'tueuse-738' }]), 'nain')).toEqual([]);
-    expect(juge(gameOpSchema, pose([{ id: 'tueuse-738' }]), 'nain', 'inconnu-738')).toEqual(['cible']);
-    expect(juge(gameOpSchema, pose([{ id: 'nue-738' }]), 'nain')).toEqual(['cible']);
-    expect(juge(gameOpSchema, pose([{ id: 'tueuse-738', arg: 'nain' }]), 'nain')).toEqual(['cible']);
-    expect(juge(gameOpSchema, pose([{ id: 'tueuse-738' }, { id: 'nue-738' }]), 'nain')).toEqual(['cible']);
+    expect(juge(gameOpSchema, pose([{ id: 'tueuse-738' }]), 'nain', 'inconnu-738')).toEqual(['target']);
+    expect(juge(gameOpSchema, pose([{ id: 'nue-738' }]), 'nain')).toEqual(['target']);
+    expect(juge(gameOpSchema, pose([{ id: 'tueuse-738', arg: 'nain' }]), 'nain')).toEqual(['target']);
+    expect(juge(gameOpSchema, pose([{ id: 'tueuse-738' }, { id: 'nue-738' }]), 'nain')).toEqual(['target']);
   });
 });

@@ -14,7 +14,7 @@ import { cleDeFixture } from './noyau.testkit';
 type SpellData = EntreeDuDataset<'spells'>;
 
 const epreuve = (id: string, champs: Partial<SpellData>): EntreeVivante<SpellData> => ({
-  id, label: id, type: 'spells', ecole: 'Magie des Arcanes', family: 'arcane', subType: null, cn: 0,
+  id, label: id, type: 'spells', ecole: 'Magie des Arcanes', famille: 'arcane', subType: null, cn: 0,
   range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' },
   target: { kind: 'count', n: 1 },
   duration: { kind: 'instant' },
@@ -78,7 +78,7 @@ describe('le catalogue du banc sert la fenêtre d’incantation', () => {
   });
 
   it('une Prière propre au catalogue n’offre le ton que sous sa règle de composition', () => {
-    const priere = epreuve('priere-propre-au-catalogue-fenetre', { family: 'beni' });
+    const priere = epreuve('priere-propre-au-catalogue-fenetre', { famille: 'beni' });
     const catalogueDeLaPriere = (regles: LivreDeTest['regles'] = {}) => catalogueDeTest({
       ...LIVRE_D_INCANTATION,
       regles,
@@ -101,7 +101,7 @@ describe('le catalogue du banc sert la fenêtre d’incantation', () => {
   });
 
   it('la ligne d’incantation reçoit le bonus d’environnement du domaine composé', () => {
-    const sort = epreuve('sort-de-vie-du-banc', { domainId: { id: 'vie' } });
+    const sort = epreuve('sort-de-vie-du-banc', { domain: { id: 'vie' } });
     const banc = ouvrirLeBanc();
     const mage = combattantDeTest({ id: 'mage-de-la-vie-du-banc' });
     banc.setState({

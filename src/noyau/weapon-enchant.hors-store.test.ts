@@ -21,7 +21,7 @@ const TALENT_D_INVOCATION = 'invocation-de-test';
 
 const MIRACLE: EntreeVivante<SpellData> = {
   id: 'priere-d-enchantement', type: 'spells', label: 'Prière d’enchantement', ecole: 'Invocation',
-  subType: null, family: 'invocation', cn: null, range: { kind: 'self' }, target: { kind: 'self' },
+  subType: null, famille: 'invocation', cn: null, range: { kind: 'self' }, target: { kind: 'self' },
   duration: { kind: 'rounds', value: 4 }, source: { book: 'livre-de-base', page: 224 },
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [
     { op: 'augmentWeapon', requiresWeapon: ['pertuisane_lance'], addQualities: ['percutante', 'magique'] },

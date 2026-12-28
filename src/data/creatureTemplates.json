@@ -468,9 +468,9 @@
         "id": "seconde-vue"
       }
     ],
-    "sorts": {
+    "spells": {
       "mineure": 3,
-      "domaine": 3
+      "domain": 3
     }
   },
   {
@@ -572,9 +572,9 @@
         "id": "sixieme-sens"
       }
     ],
-    "sorts": {
+    "spells": {
       "mineure": 6,
-      "domaine": 9
+      "domain": 9
     }
   },
   {
@@ -1464,15 +1464,15 @@
         "id": "arme-simple"
       },
       {
-        "text": "Tenue rituelle"
+        "texte": "Tenue rituelle"
       },
       {
         "id": "baton-de-combat"
       }
     ],
-    "sorts": {
+    "spells": {
       "mineure": 3,
-      "domaine": 3
+      "domain": 3
     },
     "options": [
       {
@@ -1994,15 +1994,15 @@
         "id": "arme-simple"
       },
       {
-        "text": "Tenue rituelle"
+        "texte": "Tenue rituelle"
       },
       {
         "id": "baton-de-combat"
       }
     ],
-    "sorts": {
+    "spells": {
       "mineure": 6,
-      "domaine": 9
+      "domain": 9
     },
     "options": [
       {
@@ -2108,7 +2108,7 @@
         ],
         "parDomaine": [
           {
-            "domaine": {
+            "domain": {
               "id": "waaagh-majeure"
             },
             "count": 2
@@ -2139,7 +2139,7 @@
         ],
         "parDomaine": [
           {
-            "domaine": {
+            "domain": {
               "id": "waaagh-mineure"
             },
             "count": 2
@@ -2265,7 +2265,7 @@
       {
         "id": "mutation",
         "value": 2,
-        "alignement": "khorne"
+        "align": "khorne"
       },
       {
         "id": "vomissement",
@@ -2343,7 +2343,7 @@
       "initiative": -5,
       "force-mentale": 5
     },
-    "mouvement": -1,
+    "movement": -1,
     "talents": [
       {
         "id": "bon-marcheur",
@@ -2385,7 +2385,7 @@
       "intelligence": -5,
       "force-mentale": -10
     },
-    "mouvement": 1,
+    "movement": 1,
     "ajouteTraits": [
       {
         "id": "frenesie"
@@ -2413,7 +2413,7 @@
       "initiative": -3,
       "agilite": -5
     },
-    "mouvement": -1,
+    "movement": -1,
     "ajouteTraits": [
       {
         "id": "insensible-a-la-douleur"
@@ -3276,15 +3276,15 @@
         "id": "arme-simple"
       },
       {
-        "text": "Tenue rituelle"
+        "texte": "Tenue rituelle"
       },
       {
         "id": "baton-de-combat"
       }
     ],
-    "sorts": {
+    "spells": {
       "mineure": 3,
-      "domaine": 3
+      "domain": 3
     },
     "seulement": [
       "ogre"
@@ -3418,15 +3418,15 @@
         "id": "arme-simple"
       },
       {
-        "text": "Tenue rituelle"
+        "texte": "Tenue rituelle"
       },
       {
         "id": "baton-de-combat"
       }
     ],
-    "sorts": {
+    "spells": {
       "mineure": 6,
-      "domaine": 9
+      "domain": 9
     },
     "seulement": [
       "ogre"
@@ -3525,15 +3525,15 @@
         "id": "arme-simple"
       },
       {
-        "text": "Tenue rituelle"
+        "texte": "Tenue rituelle"
       },
       {
         "id": "baton-de-combat"
       }
     ],
-    "sorts": {
+    "spells": {
       "mineure": 3,
-      "domaine": 3
+      "domain": 3
     },
     "seulement": [
       "ogre"
@@ -3872,12 +3872,12 @@
         "id": "baton-de-combat"
       }
     ],
-    "sorts": {
+    "spells": {
       "mineure": 3,
-      "domaine": 2,
+      "domain": 2,
       "parDomaine": [
         {
-          "domaine": {
+          "domain": {
             "id": "necromancie"
           },
           "count": 1
@@ -4041,12 +4041,12 @@
         "id": "baton-de-combat"
       }
     ],
-    "sorts": {
+    "spells": {
       "mineure": 4,
-      "domaine": 8,
+      "domain": 8,
       "parDomaine": [
         {
-          "domaine": {
+          "domain": {
             "id": "necromancie"
           },
           "count": 3
@@ -4393,7 +4393,7 @@
         "vol"
       ]
     },
-    "mouvement": -1,
+    "movement": -1,
     "ajouteTraits": [
       {
         "id": "fabrique"
@@ -5295,12 +5295,12 @@
         "id": "robes"
       },
       {
-        "text": "Objet magique"
+        "texte": "Objet magique"
       }
     ],
-    "sorts": {
+    "spells": {
       "mineure": 3,
-      "domaine": 6
+      "domain": 6
     },
     "options": [
       {
@@ -5500,12 +5500,12 @@
         "id": "robes"
       },
       {
-        "text": "Objet magique"
+        "texte": "Objet magique"
       }
     ],
-    "sorts": {
+    "spells": {
       "mineure": 6,
-      "domaine": 12
+      "domain": 12
     },
     "options": [
       {
@@ -6975,10 +6975,10 @@
     ],
     "dotations": [
       {
-        "text": "Chaînes"
+        "texte": "Chaînes"
       },
       {
-        "text": "Haillons"
+        "texte": "Haillons"
       }
     ]
   },
@@ -7201,7 +7201,7 @@
         "pick": 1,
         "of": [
           {
-            "text": "Cravache"
+            "texte": "Cravache"
           },
           {
             "id": "fouet"
@@ -7379,13 +7379,13 @@
         "id": "sixieme-sens"
       }
     ],
-    "sorts": {
+    "spells": {
       "mineure": 5,
-      "domaine": 7
+      "domain": 7
     },
     "dotations": [
       {
-        "text": "Diadème"
+        "texte": "Diadème"
       },
       {
         "id": "arme-simple"
@@ -7611,16 +7611,16 @@
         "id": "sixieme-sens"
       }
     ],
-    "sorts": {
+    "spells": {
       "mineure": 5,
-      "domaine": 12
+      "domain": 12
     },
     "dotations": [
       {
-        "text": "Bâton de fonction noir"
+        "texte": "Bâton de fonction noir"
       },
       {
-        "text": "Diadème"
+        "texte": "Diadème"
       },
       {
         "id": "arme-simple"

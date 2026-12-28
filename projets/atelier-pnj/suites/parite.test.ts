@@ -48,7 +48,7 @@ const profilDecrit = 'profil-decrit';
 const profilDeRace = 'profil-de-race';
 /** Un profil du bestiaire de fixture, d'id `id`, à l'apparence de l'espèce ou de la race `espece`. */
 const profilDeFixture = (id: string, espece: typeof ESPECE | typeof RACE = ESPECE) => ({
-  id, type: 'creatures' as const, label: `Profil ${id}`, title: null, folder: null, source, appearance: { species: espece },
+  id, type: 'creatures' as const, label: `Profil ${id}`, titre: null, folder: null, source, appearance: { species: espece },
   char: { M: 4, ...CHAR, B: 10 }, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [],
 });
 poserLeDataset('races', (livre) => [...livre, documentDeRaceDeTest(RACE, source)]);
@@ -63,7 +63,7 @@ poserLeDataset('species', (livre) => [...livre, ...[ESPECE, AUTRE_ESPECE].map((i
 }))]);
 poserLeDataset('careers', (livre) => [...livre, { id: carriere, type: 'careers', label: 'Carrière de la fixture', class: { id: 'citadins' }, races: [RACE], source }]);
 poserLeDataset('careerLevels', (livre) => [...livre, ...[1, 2, 3, 4].map((level) => ({
-  id: `${carriere}-${level}`, type: 'careerLevels' as const, label: `Niveau ${level} de la fixture`, carriere: { id: carriere }, level,
+  id: `${carriere}-${level}`, type: 'careerLevels' as const, label: `Niveau ${level} de la fixture`, carriere: { id: carriere }, niveau: level,
   skills: [{ id: 'charme' as const }, { id: 'calme' as const }], gain: { id: 'charme' as const }, talents: [{ id: 'affable' as const }, { id: 'sociable' as const }], trappings: [],
   characteristics: ['force' as const], statut: { tier: 'bronze' as const, standing: level }, source,
 }))]);

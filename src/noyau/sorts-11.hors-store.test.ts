@@ -120,7 +120,7 @@ const echoir = (b: Banc, id: string, sortId: string, test?: number): void => {
 
 /** Le Test de `skill` que le mage passe hors combat, dé à `de` ; `auChoix` : il y joue son modificateur. */
 function tester(b: Banc, skill: string, de: number, auChoix = false): number {
-  runFlow(b.getState, b.setState, testFlow({ skill: { id: skill as never }, difficulty: 'intermediaire', requireSL: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
+  runFlow(b.getState, b.setState, testFlow({ skill: { id: skill as never }, difficulty: 'intermediaire', drRequis: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
   if (auChoix) b.getState().jetJouerLeModificateur('test');
   imposerLesD100(de);
   b.getState().jetLancer('test');

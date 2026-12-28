@@ -37,7 +37,7 @@ const OUVERTE_PAR_SA_REGLE = 'chevaucheur-de-blaireau';
 const CATALOGUE = catalogueAvec({
   'plans-de-carriere.json': ([[PLAN_A, 'soldat'], [PLAN_B, 'chasseur']] as const).map(([id, carriere]) => ({
     id, type: 'plans-de-carriere' as const, label: id, maison: 'plan de test', carriere: { id: carriere },
-    talents: {}, competences: {}, caracteristiques: { 1: ['endurance'], 2: ['endurance'] }, equipement: {},
+    talents: {}, skills: {}, characteristics: { 1: ['endurance'], 2: ['endurance'] }, equipement: {},
   })),
 } as never); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 

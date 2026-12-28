@@ -85,7 +85,7 @@ const catalogue = catalogueDeTest({
   ],
   'localisation.json': {
     type: 'localisation', id: 'localisation', label: 'Localisations du banc',
-    shapes: { humanoide: [{ min: 1, max: 9, loc: 'tete' }, { min: 10, max: 89, loc: 'corps' }, { min: 90, max: 100, loc: 'jambeD' }] },
+    shapes: { humanoide: [{ min: 1, max: 9, localisation: 'tete' }, { min: 10, max: 89, localisation: 'corps' }, { min: 90, max: 100, localisation: 'jambeD' }] },
   },
   'maladies.json': [
     maladie('tenace-du-banc', { symptoms: [{ symptom: persistant, difficulty: 'intermediaire' }] }),

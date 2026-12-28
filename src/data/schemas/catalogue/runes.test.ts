@@ -21,7 +21,7 @@ const capacite = (id: string, artefacts: string[], rune?: object) => ({
 const enMetal = { matiere: 'metal' };
 
 const cat = catalogueDeTest({
-  'books.json': [{ id: source.book, type: 'books', label: 'Livre de fixture', abbr: 'LF', language: 'VF', folder: null }],
+  'books.json': [{ id: source.book, type: 'books', label: 'Livre de fixture', abbr: 'LF', langue: 'VF', folder: null }],
   'artefacts.json': [
     genre('arme', { cout: { base: 'prix', facteur: 50 }, semaines: 8, categories: ['melee', 'distance'] }),
     genre('rune-de-lame', {

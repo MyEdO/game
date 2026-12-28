@@ -2802,7 +2802,7 @@
             "skill": {
               "id": "perception"
             },
-            "valeur": -10
+            "value": -10
           }
         ]
       }
@@ -3822,7 +3822,7 @@
     "passive": [
       {
         "op": "immunitePsy",
-        "psych": [
+        "psychTypes": [
           "peur"
         ]
       },
@@ -3830,7 +3830,7 @@
         "op": "testMod",
         "unite": "dr",
         "contexte": "psych",
-        "psych": [
+        "psychTypes": [
           "terreur"
         ],
         "amount": 2
@@ -5349,7 +5349,7 @@
     "capabilities": {
       "objetMagique": true,
       "severiteDesCritiques": {
-        "valeur": 40,
+        "value": 40,
         "localisations": [
           "tete"
         ]
@@ -5397,7 +5397,7 @@
         "amount": 2,
         "unite": "dr",
         "contexte": "psych",
-        "psych": [
+        "psychTypes": [
           "peur",
           "terreur"
         ]
@@ -6296,10 +6296,10 @@
                 "skill": {
                   "id": "crochetage"
                 },
-                "valeur": 58,
+                "value": 58,
                 "difficulty": "difficile",
                 "heures": 24,
-                "sorts": 3,
+                "spells": 3,
                 "bruit": "un bruit métallique"
               }
             ]
@@ -6317,19 +6317,19 @@
             "ops": [
               {
                 "op": "sortDeLOccupant",
-                "valeur": 47,
+                "value": 47,
                 "parmi": [
                   {
-                    "sort": {
+                    "spell": {
                       "id": "regeneration"
                     },
-                    "cible": "adversaireBlesse"
+                    "target": "adversaireBlesse"
                   },
                   {
-                    "sort": {
+                    "spell": {
                       "id": "ecorce"
                     },
-                    "cible": "adversaire"
+                    "target": "adversaire"
                   }
                 ]
               }
@@ -6894,7 +6894,7 @@
         "groupes": [
           "plate"
         ],
-        "retire": [
+        "remove": [
           "points-faibles"
         ]
       }
@@ -7253,7 +7253,7 @@
     "capabilities": {
       "objetMagique": true,
       "protectriceMajoree": {
-        "valeur": 1
+        "value": 1
       },
       "matiereSeule": true
     },
@@ -7297,7 +7297,7 @@
     "capabilities": {
       "objetMagique": true,
       "protectriceMajoree": {
-        "valeur": 2,
+        "value": 2,
         "contre": "distance"
       }
     },
@@ -8056,7 +8056,7 @@
     "capabilities": {
       "objetMagique": true,
       "severiteDesCritiques": {
-        "valeur": 20,
+        "value": 20,
         "localisations": [
           "jambe"
         ]
@@ -8452,7 +8452,7 @@
             "sum": [
               1,
               {
-                "sl": true
+                "dr": true
               }
             ]
           }
@@ -8534,7 +8534,7 @@
             "sum": [
               1,
               {
-                "sl": true
+                "dr": true
               }
             ]
           }
@@ -8869,7 +8869,7 @@
       "objetMagique": true,
       "repetable": true,
       "severiteDesCritiques": {
-        "valeur": 20,
+        "value": 20,
         "localisations": [
           "tete",
           "bras",
@@ -10352,7 +10352,7 @@
                   {
                     "op": "castPenalty",
                     "blocked": true,
-                    "sort": "dissipe",
+                    "spell": "dissipe",
                     "rounds": {
                       "bonusOf": "force-mentale"
                     }
@@ -10379,7 +10379,7 @@
                   {
                     "op": "castPenalty",
                     "blocked": true,
-                    "sort": "dissipe",
+                    "spell": "dissipe",
                     "heures": {
                       "bonusOf": "force-mentale"
                     }
@@ -10405,7 +10405,7 @@
                   {
                     "op": "castPenalty",
                     "blocked": true,
-                    "sort": "dissipe",
+                    "spell": "dissipe",
                     "semaines": {
                       "bonusOf": "force-mentale"
                     }
@@ -11070,7 +11070,7 @@
               {
                 "op": "castPenalty",
                 "blocked": true,
-                "sorts": [
+                "spells": [
                   "serrure-ouverte",
                   "invitation"
                 ]
@@ -11181,7 +11181,7 @@
             "etat": {
               "id": "en-flammes"
             },
-            "domaine": {
+            "domain": {
               "id": "necromancie"
             }
           }

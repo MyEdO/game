@@ -72,7 +72,7 @@ const rangeeSchema = nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string().min(1),
   palier: difficultySchema.optional(),
-  valeur: z.number().optional(),
+  value: z.number().optional(),
   dr: z.number().int().optional(),
   sens: sensDuJetonSchema.optional(),
   famille: enumNomme(
@@ -90,7 +90,7 @@ const rangeeSchema = nommerChamps(z.strictObject({
   when: conditionDuTestSchema.optional(),
   mendicite: z.literal(true).optional(),
 }).superRefine((r, ctx) => {
-  const montants = [r.palier, r.valeur, r.dr, r.sens].filter((x) => x !== undefined).length;
+  const montants = [r.palier, r.value, r.dr, r.sens].filter((x) => x !== undefined).length;
   if (montants > 1 || (montants === 0 && r.seuil === undefined))
     ctx.addIssue({ code: 'custom', path: ['palier'], message: `rangée « ${r.id} » : exactement un de \`palier\`, \`valeur\`, \`dr\` ou \`sens\`, ou aucun sur une bande à \`seuil\`.` });
   if (r.plafond !== undefined && r.plafondMetres !== undefined)
@@ -99,7 +99,7 @@ const rangeeSchema = nommerChamps(z.strictObject({
   id: { label: 'Identifiant', texte: { regime: 'technique' } },
   label: { label: 'Libellé', texte: { regime: 'designation' } },
   palier: { label: 'Palier de Difficulté', hint: 'Le palier nommé par le livre ; le modificateur en dérive' },
-  valeur: { label: 'Modificateur', hint: 'Le nombre nu donné par le livre, quand il ne nomme aucun palier' },
+  value: { label: 'Modificateur', hint: 'Le nombre nu donné par le livre, quand il ne nomme aucun palier' },
   dr: { label: 'DR', hint: 'Le modificateur de DR donné par le livre' },
   sens: { label: 'Source', hint: 'Une source d’Avantage ou de Désavantage, sans montant' },
   famille: { label: 'Famille' },
@@ -408,7 +408,7 @@ const doc = document(
         if (duStatut && !r.skills) ctx.addIssue({ code: 'custom', path: ['rangees', i, 'skills'], message: `rangée « ${r.id} » : une rangée du Statut nomme ses Compétences.` });
         for (const champ of duStatut ? [] : ['skills', 'when', 'mendicite'] as const)
           if (r[champ] !== undefined) ctx.addIssue({ code: 'custom', path: ['rangees', i, champ], message: `rangée « ${r.id} » : \`${champ}\` ne se lit que sur la règle « ${REGLE_DU_STATUT} ».` });
-        if (regle.opinionsExtremes && r.valeur === undefined) ctx.addIssue({ code: 'custom', path: ['rangees', i, 'valeur'], message: `rangée « ${r.id} » : \`opinionsExtremes\` ne modifie qu’une \`valeur\`.` });
+        if (regle.opinionsExtremes && r.value === undefined) ctx.addIssue({ code: 'custom', path: ['rangees', i, 'value'], message: `rangée « ${r.id} » : \`opinionsExtremes\` ne modifie qu’une \`valeur\`.` });
       }
       if ((regle.exclusDeCorruption === undefined) === (regle.motifExclusionDeCorruption === undefined)) return;
       ctx.addIssue({

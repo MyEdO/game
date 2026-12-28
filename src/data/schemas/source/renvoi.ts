@@ -6,7 +6,7 @@
 // calculé ICI par `empreinteDe`, jamais écrit en donnée.
 //
 // Module PUR : aucune entrée/sortie. Les chapitres arrivent déjà parsés (`parseChapitre`), le livre
-// par son id et sa `language` (`src/data/books.json`) ; la garde `scripts/raw/check-renvois.mjs` et
+// par son id et sa `langue` (`src/data/books.json`) ; la garde `scripts/raw/check-renvois.mjs` et
 // les bancs les lisent sur le disque par `scripts/source/lecteur-fs.mjs`.
 //
 // NIVEAUX, du plus au moins prouvé :
@@ -80,7 +80,7 @@ export interface MotifsDeRenvoi {
 }
 
 /**
- * Motifs par LANGUE (`books.json#language`). VO : comptage du CRB, mesure du 2026-09-25 sur 451 renvois —
+ * Motifs par LANGUE (`books.json#langue`). VO : comptage du CRB, mesure du 2026-09-25 sur 451 renvois —
  * introducteurs `(see` 143, `(` 129, `see` 85, `on` 26, `found on` 7, `listed on`, `described on`,
  * `explained on`, `presented on` 1 chacun ; plages `–` 8, `-` 1, `and` 3, `to` 1 ; listes `, ` 1
  * (`081 - Consumer Guide.md:13`), `, and ` 1 (`016 - 5. Talents, Trappings, and Final Game Details.md:45`) ;

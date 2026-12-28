@@ -86,7 +86,7 @@ export const identiteCouverte = (identite: Identite): Identite => ({
   ...identite,
   lignes: identite.lignes.map((l) => {
     const manquants = identite.reperes.filter((r) => !l.valeurs.some((v) => v.repere === r.id));
-    return manquants.length ? { ...l, valeurs: [...l.valeurs, ...manquants.map((r) => ({ repere: r.id, valeur: '' }))] } : l;
+    return manquants.length ? { ...l, valeurs: [...l.valeurs, ...manquants.map((r) => ({ repere: r.id, value: '' }))] } : l;
   }),
 });
 

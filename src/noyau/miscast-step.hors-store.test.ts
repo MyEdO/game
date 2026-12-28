@@ -81,7 +81,7 @@ const poser = (id: string, roll: number) => banc.getState().jetImposerLeResultat
 const suivant = () => banc.getState().jetValider('cascade');
 
 /** Une Condition vraie sous le livre comme sous VDM. */
-const JAMAIS_FAUSSE: Condition = { kind: 'any', of: [true, false].map((valeur) => ({ kind: 'regle' as const, regle: { id: 'magie-vdm-incantation' }, valeur })) };
+const JAMAIS_FAUSSE: Condition = { kind: 'any', of: [true, false].map((valeur) => ({ kind: 'regle' as const, rule: { id: 'magie-vdm-incantation' }, value: valeur })) };
 
 /** La rangée de tête que la graine `seed` tire sur la table Mineure en vigueur : le dé authoré de la table, sur
  *  `battleRng`, comme l'étape le tire. */

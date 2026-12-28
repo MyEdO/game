@@ -24,7 +24,7 @@ import { PASSE } from './laissezPasser.testkit';
 type SpellData = EntreeDuDataset<'spells'>;
 
 const SORT: EntreeVivante<SpellData> = {
-  id: 'epreuve-ni-6', label: 'Épreuve', type: 'spells', ecole: 'Magie des Arcanes', family: 'arcane', subType: null, cn: 6,
+  id: 'epreuve-ni-6', label: 'Épreuve', type: 'spells', ecole: 'Magie des Arcanes', famille: 'arcane', subType: null, cn: 6,
   range: { kind: 'self' }, target: { kind: 'self' }, duration: { kind: 'rounds', value: { charOf: 'force-mentale' } }, desc: '',
   source: { book: 'livre-de-base', page: 238 },
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'ap', amount: 1 }] } },

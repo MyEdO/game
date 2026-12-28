@@ -70,9 +70,9 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
     const rencontres = docs.flatMap((d) => d.scenes.flatMap((sc) => sc.encounters));
     const muettes = Object.entries({
       'amélioration navale d’instance': entites.some((e) => e.upgrades?.length),
-      'coffre à munitions de poste': entites.some((e) => (e.postes ?? []).some((p) => p.ammo)),
+      'coffre à munitions de poste': entites.some((e) => (e.postes ?? []).some((p) => p.munitions)),
       'équipage exposé (crewIds)': entites.some((e) => e.crewIds?.length),
-      'marchand à archétype': entites.some((e) => e.merchant?.archetype),
+      'marchand à archétype': entites.some((e) => e.merchant?.merchantArchetype),
       'CustomStatblock d’auteur': entites.some((e) => e.statblock),
       'victoire par seuil de Blessures': rencontres.some((enc) => enc.victoryCondition?.type === 'woundsThreshold'),
       'dialogue joueur': docs.some((d) => d.scenes.some((sc) => sc.dialogues.length > 0)),
@@ -197,7 +197,7 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
       for (const d of sc.dialogues)
         for (const n of d.nodes) {
           if (n.desc && jargon.test(n.desc)) fautifs.push(`${sc.id}/${d.id}/${n.id} : node.desc`);
-          for (const c of n.choices) if (jargon.test(c.label)) fautifs.push(`${sc.id}/${d.id}/${n.id} : choix « ${c.label} »`);
+          for (const c of n.choix) if (jargon.test(c.label)) fautifs.push(`${sc.id}/${d.id}/${n.id} : choix « ${c.label} »`);
         }
     for (const { sceneId, eff } of effetsDuProjet(doc)) {
       if (eff.type === 'journal' && eff.desc && jargon.test(eff.desc)) fautifs.push(`${sceneId} : journal « ${eff.desc} »`);
@@ -366,7 +366,7 @@ describe('identité d’un état `heros` dans les paquets livrés (EDO 02 l.112-
   it('chaque valeur `source` est contenue À L’OCTET dans son livre', () => {
     const citations = identites.flatMap(({ f, etat, identite }) => identite.lignes.flatMap((l) => l.valeurs
       .flatMap((v): Citation[] => (v.source
-        ? [{ book: v.source.book, texte: v.valeur, manque: `${f} ${etat} ${l.race} ${l.sex} ${v.repere} : « ${v.valeur} » absent de ${v.source.book}` }]
+        ? [{ book: v.source.book, texte: v.value, manque: `${f} ${etat} ${l.race} ${l.sex} ${v.repere} : « ${v.value} » absent de ${v.source.book}` }]
         : []))));
     expect(absentsDeLeurLivre(citations)).toEqual([]);
   });

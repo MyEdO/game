@@ -6,7 +6,7 @@ import { schema } from './naval-progression';
 
 const source = { book: 'livre-de-progression-de-test', page: 1 };
 const cat = catalogueDeTest({
-  'books.json': [{ id: source.book, type: 'books', label: 'Livre de Progression de test', abbr: 'LPT', language: null, folder: null }],
+  'books.json': [{ id: source.book, type: 'books', label: 'Livre de Progression de test', abbr: 'LPT', langue: null, folder: null }],
 });
 const bandes = [
   { id: 'half', mode: 'half', min: null, max: 0, desc: 'Bande basse de test.', source },

@@ -1333,7 +1333,7 @@ export const entreeDuJetCache = (nom: PlayerText, test: TestDesigne): EntreeDuJo
 export const entreeDeJalon = (jalon: JalonDeFlux): EntreeDuJournal => ({ sorte: 'jalon', jalon });
 
 /** L'effet chiffré qu'une issue de bataille a appliqué, son camp résolu. ADE II 08 l.65-225 */
-export type EffetDeBataille = Omit<BattleOutcome, 'scale' | 'side'> & (
+export type EffetDeBataille = Omit<BattleOutcome, 'echelle' | 'side'> & (
   | { target: Extract<BattleOutcomeTarget, 'might' | 'startMight'>; side: Equipe }
   | { target: BattleTestModPool }
 );
@@ -1458,9 +1458,9 @@ export type GesteJoue =
   /** `levee` : la pause au prochain Round demandée, sinon retirée. */
   | { verbe: 'demanderLaPause'; levee: boolean }
   | { verbe: 'renoncer'; dr: number }
-  /** `chanson` : `{ category: 'seaShanties', id }`. */
+  /** `chanson` : `{ categorie: 'seaShanties', id }`. */
   | { verbe: 'entonner'; chanson: CodexTarget }
-  /** `obstacle` : `{ category: 'riverPerils', id }`. */
+  /** `obstacle` : `{ categorie: 'riverPerils', id }`. */
   | { verbe: 'deblayer'; obstacle: CodexTarget }
   /** `critique` : la note du Critique de navire réparé ; `pieces` et `bois`, l'Enc consommé. MDG 15 l.306 */
   | { verbe: 'reparerLeCritique'; critique: PlayerText; pieces: number; bois: number }

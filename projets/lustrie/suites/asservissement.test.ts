@@ -42,7 +42,7 @@ function pris(gravite: Gravite, fois = 0): string {
   poserLesDes({ 'corps-a-corps': 99 });
   const [{ id }] = s().party;
   for (let n = 0; n < fois; n++) surLui({ op: 'delit', gravite: 'mineur' }, { op: 'delitSolde', issue: 'coupable' });
-  surLui({ op: 'delit', gravite, flagrant: true }, { op: 'rangeeDeTable', table: { id: 'sanction-du-guet' }, valeur: 1 });
+  surLui({ op: 'delit', gravite, flagrant: true }, { op: 'rangeeDeTable', table: { id: 'sanction-du-guet' }, value: 1 });
   if (s().pendingCascade) lesDesA(5, 14, () => draineCascade(x.partie.etat, 50, poseSansEffet));
   return id;
 }

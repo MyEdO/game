@@ -40,4 +40,4 @@ export const momentLabel = ({ trigger, tousLes }: TriggeredEffect): string => (e
 
 /** L'en-tête d'un effet déclenché : son moment et le type d'attaque qui le filtre, puis la cible de son effet. */
 export const enteteDEffetDeclenche = (e: TriggeredEffect, cat: Catalogue): string =>
-  `${momentLabel(e)}${e.attackType ? ` (${libelleDeValeur(genreDArmeSchema, e.attackType)})` : ''}${e.psych ? ` (${refLabel('psychologies', { id: e.psych }, undefined, cat)})` : ''}${e.memeRange ? t('codex.trigger.memeRange') : ''}${e.surLeSortOuvert ? t('codex.declencheur.surLeSortOuvert') : ''}${e.parLeLanceur ? t('codex.declencheur.parLeLanceur') : ''} — ${onLabel(e.on, cat)}`;
+  `${momentLabel(e)}${e.attackType ? ` (${libelleDeValeur(genreDArmeSchema, e.attackType)})` : ''}${e.psychType ? ` (${refLabel('psychologies', { id: e.psychType }, undefined, cat)})` : ''}${e.memeRange ? t('codex.trigger.memeRange') : ''}${e.surLeSortOuvert ? t('codex.declencheur.surLeSortOuvert') : ''}${e.parLeLanceur ? t('codex.declencheur.parLeLanceur') : ''} — ${onLabel(e.on, cat)}`;

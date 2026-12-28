@@ -73,7 +73,7 @@ describe('matières — toute vue du document est VIVANTE (aucun index figé à 
       id: 'toiture', label: 'Toiture',
       architecture: [{
         id: 'corps', storeys: [], facades: [],
-        masses: [{ id: 'toit', z: 0, footprint: [{ x: 0, y: 0, w: 2, h: 2 }], niveaux: 1, profile: 'gable', pitchDeg: 40, material: { id: materiau }, ridge: 'x' }],
+        masses: [{ id: 'toit', z: 0, footprint: [{ x: 0, y: 0, w: 2, h: 2 }], niveaux: 1, profilDuToit: 'gable', pitchDeg: 40, material: { id: materiau }, ridge: 'x' }],
       }],
     });
     const erreursDeCouverture = (materiau: string) =>

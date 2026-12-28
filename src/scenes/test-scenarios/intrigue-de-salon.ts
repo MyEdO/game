@@ -59,7 +59,7 @@ const affaires: readonly { offre: string; flag: string; pose: Affaire }[] = [
         { type: 'journal', desc: 'Reuss signe le laissez-passer, et vous glisse une couronne pour la discrétion.' },
       ]),
       intrigue: {
-        methode: { id: 'intrigue' }, cible: { presetId: INTENDANT }, complexite: { id: 'mineure' }, leviers: [{ id: 'cherche-un-ami' }],
+        methode: { id: 'intrigue' }, target: { presetId: INTENDANT }, complexite: { id: 'mineure' }, leviers: [{ id: 'cherche-un-ami' }],
         demasque: flowFromEffects([{ type: 'journal', desc: 'Reuss vous fait reconduire à la porte de son cabinet.' }]),
       },
     },
@@ -76,7 +76,7 @@ const affaires: readonly { offre: string; flag: string; pose: Affaire }[] = [
         { type: 'journal', desc: 'Dame von Grau signe le contrat et paie d’avance.' },
       ]),
       intrigue: {
-        methode: { id: 'intrigue' }, cible: { presetId: DAME }, complexite: { id: 'moderee' },
+        methode: { id: 'intrigue' }, target: { presetId: DAME }, complexite: { id: 'moderee' },
         leviers: [{ id: 'vaniteuse' }, { id: 'craint-pour-les-siens' }, { id: 'dettes', inverse: true }],
         cadres: [{ when: { kind: 'flag', expr: 'laissez-passer-obtenu' }, dr: 1, tactiques: ['charme'], label: 'L’intendant parle de vous en bien' }],
         demasque: flowFromEffects([{ type: 'journal', desc: 'Dame von Grau raconte votre manège à toute la salle.' }]),
@@ -91,7 +91,7 @@ const aborder = (id: string, objectif: string, accueil: string) => ({
   nodes: [{
     id: 'accueil',
     desc: accueil,
-    choices: [
+    choix: [
       { id: 'persuader', label: 'Plaider votre affaire.', when: { kind: 'intrigue', objectif } as const, flow: flowFromEffects([{ type: 'intriguer', acte: { id: 'persuader' }, objectif }]) },
       { id: 'sonder', label: 'Lire sa réponse sur son visage.', when: { kind: 'intrigue', objectif, acte: { id: 'sonder' } } as const, flow: flowFromEffects([{ type: 'intriguer', acte: { id: 'sonder' }, objectif }]) },
       { id: 'partir', label: 'Prendre congé.' },
@@ -127,7 +127,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
       nodes: [{
         id: 'accueil',
         desc: '« Ces messieurs-dames désirent ? »',
-        choices: [
+        choix: [
           ...affaires.map(({ offre, flag, pose }) => ({ id: pose.id, label: offre, when: { kind: 'flag', expr: `!${flag}` } as const, flow: flowFromEffects([{ type: 'setFlag', flag }, pose]) })),
           { id: 'rester', label: 'Rester trois jours au salon.', flow: flowFromEffects([{ type: 'rest', jours: 3, lodging: 'maison' }]) },
           { id: 'partir', label: 'Rien pour l’instant.' },
@@ -140,7 +140,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
       nodes: [{
         id: 'accueil',
         desc: '« Moi, je ne dis jamais rien. Enfin, presque. »',
-        choices: [
+        choix: [
           { id: 'se-renseigner', label: 'Le faire parler de vos cibles.', flow: flowFromEffects([{ type: 'intriguer', acte: { id: 'se-renseigner' } }]) },
           { id: 'partir', label: 'Le laisser à son plateau.' },
         ],

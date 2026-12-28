@@ -232,7 +232,7 @@ const posteSchema = structureDuDomaine(nommerChamps(z.strictObject({
 }), ADMISSION);
 
 /** Une pièce qu'un aménagement livre à l'Entreprise, à chaque investisseur sous `parInvestisseur` : `nombre` exemplaires du
- *  `modele`, bête, véhicule ou objet, la bête sous son harnachement (`porte`), la pièce sous la Qualité `qualite`, la bête dressée à `dresse`. ADE3 10 l.19, l.23 ; ADE3 14 l.25 ;
+ *  `modele`, bête, véhicule ou objet, la bête sous son harnachement (`porte`), la pièce sous la Qualité `quality`, la bête dressée à `dresse`. ADE3 10 l.19, l.23 ; ADE3 14 l.25 ;
  *  ADE3 17 l.27 */
 const bienDeMarqueSchema = structureDuDomaine(nommerChamps(z.strictObject({
   modele: refTypee(enumNomme({ creature: 'Créature', vehicle: 'Véhicule', trapping: 'Objet' })),

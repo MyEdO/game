@@ -41,7 +41,7 @@ const sort = (nom: string, champs: object) => sortDeTest(nom, { ...commun, ...ch
 
 const prochain = (dr: unknown, champs: object = {}) => ({ op: 'reussiteDOffice', skills: ['savoir', 'langue'], prochainTest: { dr, sauf: [{ id: 'langue', spec: 'magick' }], ...champs } });
 const BRUME = sort('brume', { ...dansUnDisque, effects: surLaCible({ op: 'effetDurable', effet: 'brumes-tournoyantes', dansLAire: true, passive: [{ op: 'incomingAttackMod', mode: 'distance', amount: -20 }] }) });
-const MEMOIRE = sort('memoire', { target: { kind: 'self' }, effects: surLaCible(prochain({ sl: true })) });
+const MEMOIRE = sort('memoire', { target: { kind: 'self' }, effects: surLaCible(prochain({ dr: true })) });
 const errante = (nombre?: number) => duLanceur({ op: 'zone', shape: 'disc', vortex: { mouvements: { id: 'vdm-mouvements-du-vortex' }, auPoint: true, ...(nombre ? { count: nombre } : {}) } });
 const ESPRITS = sort('esprits', { ...dansUnDisque, effects: errante(), surincantation: [{ options: [2, 3].map((n) => ({ id: `esprits-${n}`, label: `Esprits ${n}`, dr: n, remplace: true, effects: errante(n) })) }] });
 const PURETE = sort('purete', { ...dansUnDisque, duration: { kind: 'clock', value: 10, unite: 'minutes' }, effects: duLanceur({
@@ -263,7 +263,7 @@ it('l’étude gagne ses DR dans l’Entreprise du héros à la marque voulue, l
   const ajoute = (champs: Parameters<typeof monter>[0]) => {
     const banc = monter(champs);
     const bonusSL = [{ when: { kind: 'etablissements', sortes: [FORGE], min: 1, duHeros: true, marque: { id: 'veilleurs' } }, dr: 2, label: 'Bibliothèque' }];
-    runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'extendedTest', characteristic: 'intelligence', difficulty: 'intermediaire', label: 'Étude', drCible: 30, bonusSL } } as never, 'Étude', { heroId: PATRON });
+    runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'extendedTest', characteristic: 'intelligence', difficulty: 'intermediaire', label: 'Étude', drCible: 30, drAjoutes: bonusSL } } as never, 'Étude', { heroId: PATRON });
     const p = banc.getState().pendingExtendedTest!;
     banc.getState().jetLancer('testEtendu', p.rounds[0].id);
     banc.getState().jetImposerLeResultat('testEtendu', 11, p.rounds[0].id);

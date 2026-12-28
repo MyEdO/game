@@ -3,7 +3,7 @@
  * chaîne utiliserLObjet→runSceneConsumableFlow→openSkillTest→jetValider('test')→runFlow→applyEffectsLoot→
  * applyEffects→handler 'ops' (`effets/effets.ts`), symétrique au chemin combat (`applyTriggeredTestBranch`
  * de `combat/triggeredTest.ts` → `runPureFlowLines`, contexte `{ sl: t.sl }`). Donnée réelle : Gesundheit (`trappings.json`, MSRC 4 l.186) —
- * `reduceDiseaseDays.daysPerSL` sur `blessure-purulente`.
+ * `reduceDiseaseDays.joursParDR` sur `blessure-purulente`.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -44,7 +44,7 @@ beforeEach(() => {
   banc.setState({ gameTime: 8 * 60, lastUpkeepDay: 0 });
 });
 
-describe('Gesundheit hors combat (#458) — le DR du Test de scène atteint reduceDiseaseDays.daysPerSL', () => {
+describe('Gesundheit hors combat (#458) — le DR du Test de scène atteint reduceDiseaseDays.joursParDR', () => {
   it('Test réussi à DR+3 : la Blessure Purulente perd 3 jours', () => {
     const h = sickHero();
     giveItem(h, 'gesundheit', 'g1');

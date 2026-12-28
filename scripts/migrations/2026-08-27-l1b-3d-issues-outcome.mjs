@@ -68,7 +68,7 @@ for (const { rel, chemins } of CIBLES) {
   let deja = 0;
   const rangees = noeud.map((r, i) => {
     const aEffect = r?.effect !== undefined;
-    const aOutcome = r?.outcome !== undefined;
+    const aOutcome = (r?.issue ?? r?.outcome) !== undefined;
     if (aEffect && aOutcome) { echecs.push(`${rel} › ${chemin.join('.')}[${i}] : porte À LA FOIS \`effect\` et \`outcome\``); return r; }
     if (aOutcome) { deja++; return r; }
     if (!aEffect) { echecs.push(`${rel} › ${chemin.join('.')}[${i}] : ni \`effect\` ni \`outcome\` — issue PERDUE`); return r; }
@@ -78,7 +78,7 @@ for (const { rel, chemins } of CIBLES) {
     return Object.fromEntries(Object.entries(r).map(([k, v]) => [k === 'effect' ? 'outcome' : k, v]));
   });
 
-  rapports.push({ rel, chemin, abs, brut, doc, rangees, migres, deja, avant: noeud.map((r) => r.effect ?? r.outcome) });
+  rapports.push({ rel, chemin, abs, brut, doc, rangees, migres, deja, avant: noeud.map((r) => r.effect ?? r.issue ?? r.outcome) });
 }
 
 if (echecs.length) {
@@ -99,7 +99,7 @@ for (const r of rapports) {
   let apres = JSON.parse(out);
   for (const k of r.chemin) apres = apres[k];
   const residus = apres.filter((x) => x.effect !== undefined).length;
-  const apresVals = apres.map((x) => x.outcome).join(',');
+  const apresVals = apres.map((x) => x.issue ?? x.outcome).join(',');
   if (residus || r.avant.join(',') !== apresVals) {
     console.error(`VÉRIFICATION POST-ÉCRITURE ROUGE — ${r.rel} : ${residus} \`effect\` résiduel(s) ; issues ${r.avant.join(',') === apresVals ? 'conservées' : `ALTÉRÉES (${r.avant.join(',')} → ${apresVals})`}`);
     process.exit(1);

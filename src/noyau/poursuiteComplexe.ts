@@ -340,7 +340,7 @@ const enjeu = (cat: Catalogue) => derivedStake(REGLE, cat);
 /** La Difficulté de course de `c` : celle de la règle, à pied celle de son Mouvement quand il est lent. AA 10 l.328-330 */
 function difficulteDeCourse(s: JeuLu, c: Coureur, mouvement: number): Difficulty {
   const regle = regleLue(s);
-  const lent = c.allure === 'aPied' ? [...regle.allures].sort((a, b) => a.mouvement - b.mouvement).find((a) => mouvement <= a.mouvement) : undefined;
+  const lent = c.allure === 'aPied' ? [...regle.allures].sort((a, b) => a.movement - b.movement).find((a) => mouvement <= a.movement) : undefined;
   return lent?.difficulty ?? garanti(testDeRegle('poursuite', c.allure === 'aPied' ? 'a-pied' : c.allure === 'enSelle' ? 'en-selle' : 'a-l-attelage', catalogueDu(s)).difficulty, 'poursuite', 'Difficulté de la course');
 }
 

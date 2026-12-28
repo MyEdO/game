@@ -31,7 +31,7 @@ const SOIN: EntreeVivante<EntreeDuDataset<'spells'>> = {
   id: 'soin-de-fixture', type: 'spells', label: 'Soin de fixture', ecole: 'Béni', subType: null, cn: null,
   range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' }, desc: '',
   effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'heal', amount: 1 }] } }] },
-  source: { book: 'livre-de-base', page: 1 }, family: 'beni',
+  source: { book: 'livre-de-base', page: 1 }, famille: 'beni',
 };
 beforeEach(() => {
   const base = catalogueDuBanc();
@@ -50,7 +50,7 @@ function soignerParLaBenediction(patient: (c: Combatant) => void): Combatant {
   patient(blesse);
   banc.setState({ party: [pretre, blesse], battle: null, pendingCast: null });
   applyEffects(banc.getState, banc.setState, [
-    { type: 'castSpell', casterId: pretre.id, sort: { id: SOIN.id }, targetId: blesse.id, mode: 'forcerLaReussite' },
+    { type: 'castSpell', casterId: pretre.id, spell: { id: SOIN.id }, targetId: blesse.id, mode: 'forcerLaReussite' },
   ]);
   return banc.getState().party.find((c) => c.id === blesse.id)!;
 }

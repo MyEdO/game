@@ -518,7 +518,7 @@ function validateBuildingMasses(scene: Scene, cat: Catalogue): void {
     const footByZ = bodyFootCellsByZ(body);
     for (const mass of body.masses) {
       if (!Number.isInteger(mass.niveaux) || mass.niveaux < 1)
-        throw new Error(`masse « ${mass.id} » (corps « ${body.id} ») : \`levels\` invalide (${mass.niveaux}) — entier ≥ 1 attendu`);
+        throw new Error(`masse « ${mass.id} » (corps « ${body.id} ») : \`niveaux\` invalide (${mass.niveaux}) — entier ≥ 1 attendu`);
       if (!Number.isFinite(mass.pitchDeg) || mass.pitchDeg < PENTE_TOIT_DEG.min || mass.pitchDeg > PENTE_TOIT_DEG.max)
         throw new Error(`masse « ${mass.id} » (corps « ${body.id} ») : pente ${mass.pitchDeg}° hors plage sensée [${PENTE_TOIT_DEG.min}°, ${PENTE_TOIT_DEG.max}°] — corrige \`pitchDeg\``);
       const cells = massFootprintCells(mass.footprint);
@@ -526,7 +526,7 @@ function validateBuildingMasses(scene: Scene, cat: Catalogue): void {
         throw new Error(`masse « ${mass.id} » (corps « ${body.id} ») : emprise vide — \`footprint\` doit contenir au moins un rectangle`);
       if (!isContiguous(cells))
         throw new Error(`masse « ${mass.id} » (corps « ${body.id} ») : emprise NON CONTIGUË — une masse est un seul bloc connexe (4-adjacence) ; scinde-la en plusieurs masses`);
-      if ((mass.profile === 'gable' || mass.profile === 'hip') && !mass.ridge) {
+      if ((mass.profilDuToit === 'gable' || mass.profilDuToit === 'hip') && !mass.ridge) {
         const xs = [...cells].map((k) => Number(k.split(',')[0]));
         const ys = [...cells].map((k) => Number(k.split(',')[1]));
         const bw = Math.max(...xs) - Math.min(...xs) + 1;
@@ -534,7 +534,7 @@ function validateBuildingMasses(scene: Scene, cat: Catalogue): void {
         if (bw === bh)
           throw new Error(`masse « ${mass.id} » (corps « ${body.id} ») : emprise carrée (${bw}×${bh}) — l'axe de faîtage (\`ridge\`) est ambigu, déclare-le ('x' ou 'y')`);
       }
-      if (mass.profile === 'shed' && !mass.eaveSide)
+      if (mass.profilDuToit === 'shed' && !mass.eaveSide)
         throw new Error(`masse « ${mass.id} » (corps « ${body.id} ») : profil \`shed\` sans \`eaveSide\` déclaré — précise le côté d'égout bas ('N'|'E'|'S'|'O'|'cour')`);
       if (appentisDeCourSansCour(mass))
         throw new Error(`masse « ${mass.id} » (corps « ${body.id} ») : égout \`cour\` sans cour — l'emprise n'enclôt aucun vide ; ferme l'anneau ou déclare un côté ('N'|'E'|'S'|'O')`);

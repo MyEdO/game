@@ -18,7 +18,7 @@ export type PalierDeJauge = NonNullable<Jauge['paliers']>[number];
 /** Une jauge sur son porteur. */
 export interface EtatDeJauge {
   score: number;
-  /** L'effet obtenu de chaque facteur déjà compté, par id, d'une jauge `uneFois`. */
+  /** L'effet obtenu de chaque facteur déjà compté, par id, d'une jauge `once`. */
   appliques?: Record<string, number>;
   /** Les facteurs (ids) que le prochain recalcul d'une jauge à `cadence` tirera. MDG 14 l.143 */
   notes?: string[];
@@ -152,7 +152,7 @@ export function varier(etat: EtatDeJauge, jauge: Jauge, delta: number): { etat: 
 
 /** Les dés que le compte de `facteur` demande sur `etat`, s'il en lance un (`compterLeFacteur`). MDG 14 l.143 ; MDG 15 l.85 */
 export const deDuFacteur = (etat: EtatDeJauge, jauge: Jauge, facteur: FacteurDeJauge): DiceSpec | undefined =>
-  (jauge.cadence || !facteur.effect.dice.n || dejaCompte(etat, jauge, facteur.id) ? undefined : facteur.effect.dice);
+  (jauge.cadence || !facteur.effet.dice.n || dejaCompte(etat, jauge, facteur.id) ? undefined : facteur.effet.dice);
 
 /** Ce que rend le compte d'un facteur : l'état d'après, et sa variation, ou sa note au prochain recalcul, ou pourquoi il reste
  *  sans objet. */
@@ -171,25 +171,25 @@ export function noterLeFacteur(etat: EtatDeJauge, jauge: Jauge, facteur: Facteur
   return { ...etat, notes: [...autres, facteur.id] };
 }
 
-/** Le facteur `id` a-t-il déjà sa note au prochain recalcul de `jauge`, ou déjà compté sur une jauge `uneFois` ? */
+/** Le facteur `id` a-t-il déjà sa note au prochain recalcul de `jauge`, ou déjà compté sur une jauge `once` ? */
 export const dejaCompte = (etat: EtatDeJauge, jauge: Jauge, id: string): boolean =>
-  (jauge.cadence ? !!etat.notes?.includes(id) : !!jauge.uneFois && etat.appliques?.[id] !== undefined);
+  (jauge.cadence ? !!etat.notes?.includes(id) : !!jauge.once && etat.appliques?.[id] !== undefined);
 
 /** Compte le facteur `facteur` de `jauge` sur `etat` : noté au prochain recalcul d'une jauge à `cadence`, sinon son effet
  *  aux dés que rend `lancer`. MDG 14 l.143 ; MDG 15 l.85 */
 export function compterLeFacteur(etat: EtatDeJauge, jauge: Jauge, facteur: FacteurDeJauge, lancer: (de: DiceSpec) => number): CompteDuFacteur {
   if (dejaCompte(etat, jauge, facteur.id)) return { etat, sansObjet: 'dejaCompte' };
   if (jauge.cadence) return { etat: noterLeFacteur(etat, jauge, facteur), note: true };
-  if (!jauge.uneFois) return varier(etat, jauge, totalSigne(facteur.effect, lancer));
+  if (!jauge.once) return varier(etat, jauge, totalSigne(facteur.effet, lancer));
   const deja = etat.appliques ?? {};
-  const obtenu = totalSigne(facteur.effect, lancer);
+  const obtenu = totalSigne(facteur.effet, lancer);
   const duGroupe = facteur.groupe === undefined ? []
     : jauge.facteurs.flatMap((f) => (f.groupe === facteur.groupe && deja[f.id] !== undefined ? [deja[f.id]] : []));
   const apres = varier({ ...etat, appliques: { ...deja, [facteur.id]: obtenu } }, jauge, duGroupe.length ? Math.max(0, obtenu - Math.max(...duGroupe)) : obtenu);
   return duGroupe.length && !apres.delta ? { etat: apres.etat, sansObjet: 'depasse' } : apres;
 }
 
-/** Retire de `etat` l'effet obtenu du `facteur` compté d'une jauge `uneFois`, qui peut de nouveau compter. SWC 03 l.418 ; HEPG 46 l.83 */
+/** Retire de `etat` l'effet obtenu du `facteur` compté d'une jauge `once`, qui peut de nouveau compter. SWC 03 l.418 ; HEPG 46 l.83 */
 export function decompterLeFacteur(etat: EtatDeJauge, jauge: Jauge, facteur: FacteurDeJauge): { etat: EtatDeJauge; delta: number } {
   const { [facteur.id]: obtenu = 0, ...reste } = etat.appliques ?? {};
   return varier({ ...etat, appliques: reste }, jauge, -obtenu);
@@ -209,10 +209,10 @@ export interface Recalcul {
 export function recalculer(etat: EtatDeJauge, jauge: Jauge, suscites: readonly string[], quand: number): Recalcul {
   const { notes = [], ...reste } = etat;
   const facteurs = [...new Set([...suscites, ...notes])].flatMap((id) => jauge.facteurs.find((f) => f.id === id) ?? []);
-  const dus = facteurs.filter((f) => f.effect.dice.n);
+  const dus = facteurs.filter((f) => f.effet.dice.n);
   let acquis = 0;
   const comptes = facteurs.filter((f) => !dus.includes(f)).map((facteur) => {
-    const delta = totalSigne(facteur.effect, (de) => totalDuDe(de, 0));
+    const delta = totalSigne(facteur.effet, (de) => totalDuDe(de, 0));
     acquis += delta;
     return { facteur, delta, score: deplacer(jauge, etat.score, acquis) };
   });
@@ -263,7 +263,7 @@ export function compterAuxEcheances(
   return echeancesDeLaJauge(avant, jauge, now, cat).reduce<{ etat: EtatDeJauge; comptes: FacteurCompte[] }>(({ etat, comptes }, quand) => {
     const recalcul = recalculer(etat, jauge, suscites(etat), quand);
     if (!recalcul.dus.length) return { etat: recalcul.etat, comptes };
-    const effets = recalcul.dus.map((f) => ({ facteur: f.id, effet: totalSigne(f.effect, lancer) }));
+    const effets = recalcul.dus.map((f) => ({ facteur: f.id, effet: totalSigne(f.effet, lancer) }));
     const somme = effets.reduce((n, e) => n + e.effet, recalcul.acquis);
     const tombe = tomberAuRecalcul(recalcul.etat, jauge, somme, true).etat;
     return { etat: { ...tombe, score: arreter(tombe.score, etat) }, comptes: [...effets, ...comptes] };

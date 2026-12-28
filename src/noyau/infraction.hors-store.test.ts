@@ -410,7 +410,7 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
   });
 
   it('la cible que la Surincantation ajoute passe la porte à la conclusion', () => {
-    incantation('flechette', { targetId: 'e', missile: true, overcast: { cibles: 1 }, extraTargetIds: ['n'] }, ennemi({ pos: { x: 5, y: 2 } }), neutre({ pos: { x: 6, y: 3 } }));
+    incantation('flechette', { targetId: 'e', missile: true, overcast: { targets: 1 }, extraTargetIds: ['n'] }, ennemi({ pos: { x: 5, y: 2 } }), neutre({ pos: { x: 6, y: 3 } }));
     g().jetValider('incantation');
     expect([infractions(), consentis(), vif('e').wounds.current]).toEqual([1, violence('n'), 20]);
     repondre('persister');

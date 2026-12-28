@@ -46,14 +46,14 @@ describe('Météo maritime — Précipitations injectées au Test réel (#183, M
 
   it('Athlétisme, hors voyage en mer : pas de malus', () => {
     banc.setState({ party: [sailor()] });
-    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'athletisme' }, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'athletisme' }, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     expect(banc.getState().pendingTest!.target).toBe(40); // Ag 40, aucun mod
     expect(meteo()).toEqual([]);
   });
 
   it('Athlétisme sous Précipitations Abondantes (−20) : le breakdown porte le malus', () => {
     banc.setState({ party: [sailor()], travelPlan: seaPlan('abondantes') });
-    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'athletisme' }, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'athletisme' }, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     const pt = banc.getState().pendingTest!;
     expect(pt.skillValue).toBe(40); // base INCHANGÉE (le mod reste une ligne à part, pas fondu)
     expect(pt.target).toBe(20); // 40 − 20
@@ -62,19 +62,19 @@ describe('Météo maritime — Précipitations injectées au Test réel (#183, M
 
   it('Escalade sous Précipitations Légères (−10)', () => {
     banc.setState({ party: [sailor()], travelPlan: seaPlan('legeres') });
-    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'escalade' }, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'escalade' }, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     expect(banc.getState().pendingTest!.target).toBe(30); // Ag 40 − 10
   });
 
   it('Projectiles (Poudre noire) sous Précipitations Très abondantes (−30) : la spécialisation gate le mod', () => {
     banc.setState({ party: [sailor()], travelPlan: seaPlan('tres-abondantes') });
-    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'projectiles', spec: 'poudre-noire' }, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'projectiles', spec: 'poudre-noire' }, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     expect(banc.getState().pendingTest!.target).toBe(15); // Dex 40 + 5 − 30
   });
 
   it('Projectiles (Arc) sous la MÊME météo (Abondantes) : AUCUN malus (spécialisation non ciblée par la Précipitation)', () => {
     banc.setState({ party: [sailor()], travelPlan: seaPlan('abondantes') });
-    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'projectiles', spec: 'arc' }, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'projectiles', spec: 'arc' }, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     const pt = banc.getState().pendingTest!;
     expect(pt.target).toBe(45); // Dex 40 + 5, inchangé (le −10 « tous les autres Tests » n'existe qu'en Très abondantes)
     expect(meteo()).toEqual([]);

@@ -52,12 +52,12 @@ const CREUSET = projectile('creuset', {
   damage: 6, bypass: 'all', ignoreBE: true, cibleObjet: METAL, variants: [{ when: { coeur: '5e' }, ignoreBE: false, cibleObjet: { ...METAL, unePartie: true } }],
   effects: suite(ops('target', { op: 'objetPerdu', tirage: 'vise' })),
 } as never);
-const CARESSE = projectile('caresse', { domainId: { id: 'mort' } as never, range: { kind: 'touch' }, bypass: 'all', ignoreBE: true, contactALaMain: true, effects: suite(
+const CARESSE = projectile('caresse', { domain: { id: 'mort' } as never, range: { kind: 'touch' }, bypass: 'all', ignoreBE: true, contactALaMain: true, effects: suite(
   ops('target', { op: 'attrMod', attr: 'wounds', mod: { times: { of: { parTranche: 2, of: { woundsDealt: true } }, facteur: -1 } } }),
   ops('caster', { op: 'gainFocus', amount: { parTranche: 2, of: { woundsDealt: true } } })) });
 const TOUCHER = projectile('toucher', { range: { kind: 'touch' } });
-const MIRACLE = projectile('miracle', { range: { kind: 'touch' }, family: 'invocation' });
-const BENEDICTION = projectile('benediction', { range: { kind: 'touch' }, family: 'beni' });
+const MIRACLE = projectile('miracle', { range: { kind: 'touch' }, famille: 'invocation' });
+const BENEDICTION = projectile('benediction', { range: { kind: 'touch' }, famille: 'beni' });
 const zone = { kind: 'area', span: 'diameter', metres: 4 } as never;
 const COMETE_AUX_DES = projectile('comete-aux-des', { target: zone, impactDiffere: { rounds: 1, tests: [{ characteristic: 'capacite-de-tir', difficulty: 'intermediaire' }], metresParDR: FM, metresParDRNegatif: { n: 1, sides: 10 }, maison: 'fixture' } });
 const COMETE_FIXE = projectile('comete-fixe', { target: zone, impactDiffere: { rounds: 1, tests: [{ characteristic: 'capacite-de-tir', difficulty: 'intermediaire' }], metresParDR: FM, metresParDRNegatif: FM, maison: 'fixture' } });

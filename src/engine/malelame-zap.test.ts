@@ -20,7 +20,7 @@ import { sourceDeLaGraine } from '../noyau/rollSeam';
 /** Profil de créature de fixture : seuls son Endurance et son Trait Armure comptent ici. */
 const cible = (armure: TraitInstance): Combatant =>
   creatureToCombatant({
-    id: idDeFixture('creature', 'fixture'), type: 'creatures', label: 'Fixture', title: null, folder: null,
+    id: idDeFixture('creature', 'fixture'), type: 'creatures', label: 'Fixture', titre: null, folder: null,
     char: { M: 4, 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 40, sociabilite: 30, B: 15 },
     traits: [armure], optionals: [], skills: [], talents: [], trappings: [], spells: [],
     source: { book: 'livre-de-base', page: 0 }, appearance: { species: 'humains-reiklander' },

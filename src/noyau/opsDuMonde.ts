@@ -262,7 +262,7 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
       const fuyards = ctx.heros().flatMap((id) => membreParId(get(), id) ?? []);
       const route = trajetTerrestre(get())?.land && worldMap?.routes.find((r) => r.id === travelPlan?.routeId);
       startGroundPursuit(get, set, {
-        distance: o.distance + slBonus(ctx, o.perSL), skill: o.skill.id,
+        distance: o.distance + slBonus(ctx, o.parDR), skill: o.skill.id,
         foes: Array.from({ length: o.poursuivants.count }, () => ({ id: o.poursuivants.id })),
         suite: route && route.ambush?.scene.id && route.ambush.encounter
           ? { verbe: 'rejoindreLEmbuscade', route: route.id, bande: [{ profil: o.poursuivants.id, effectif: o.poursuivants.count }] }
@@ -414,7 +414,7 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
   if (estOpDeLevee(o)) {
     if (leveeAuPlafond(get(), o.faction.id)) return [entreeDeRefus({ motif: 'leveeAuPlafond', faction: { id: o.faction.id } })];
     const lieu = lieuDuHeros(get(), garanti(ctx.heros()[0], o.op, 'héros de la levée'))?.lieu;
-    if (lieu !== undefined) cloturer(get, set, undefined, [{ verbe: 'leverDesCompagnies', faction: o.faction.id, nombre: o.count + slBonus(ctx, o.countPerSL), entour: lieu }]);
+    if (lieu !== undefined) cloturer(get, set, undefined, [{ verbe: 'leverDesCompagnies', faction: o.faction.id, nombre: o.count + slBonus(ctx, o.countParDR), entour: lieu }]);
     return [];
   }
   if (estOpDesContacts(o)) return ctx.heros().flatMap((id) => lignesOuDe(get, set, o, ctx, jouerLOpDesContacts(get, set, o, id, ctx)));
@@ -423,7 +423,7 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
   if (estOpDeLExpert(o)) return ctx.heros().flatMap((id) => lignesOuDe(get, set, o, { ...ctx, heros: () => [id] }, connaitreUnExpert(get, set, o, id, ctx)));
   if (estOpDesAmbitions(o)) return jouerLOpDesAmbitions(get, set, o, ctx.heros());
   if (estOpDeRangeeDeTable(o)) {
-    const rangee = findTableEntry(findEffectTableById(o.table.id, catalogueDu(get())).entries, o.valeur);
+    const rangee = findTableEntry(findEffectTableById(o.table.id, catalogueDu(get())).entries, o.value);
     return jouerLaRangee(get, set, rangee, ctx.heros().flatMap((id) => membreParId(get(), id) ?? []), 'chaqueHeros');
   }
   if (!estOpDeLaBourseDuGroupe(o)) return [];
@@ -867,16 +867,16 @@ function jouerLeTirageCommun(get: Get, set: Set, o: Extract<GameOp, { op: 'tirag
   const autres = get().party.filter((h) => h.id !== vise && !h.dead && get().interlude?.perHero[h.id]);
   const cleDuHeros = cleDeDe(0, 'autreHeros');
   const rang = autres.length === 1 ? 1 : ctx.des?.get(cleDuHeros);
-  if (o.cible === 'autreHeros') {
+  if (o.target === 'autreHeros') {
     if (!autres.length) return [];
     if (rang === undefined) return lignesOuDe(get, set, o, ctx, { cle: cleDuHeros, spec: { n: 1, sides: autres.length }, libelle: t('op.tirageCommun.autreHeros.de') });
   }
-  const heroId = o.cible === 'autreHeros' ? garanti(autres[garanti(rang, o.op, 'rang tiré') - 1], o.op, 'autre héros tiré').id : vise;
+  const heroId = o.target === 'autreHeros' ? garanti(autres[garanti(rang, o.op, 'rang tiré') - 1], o.op, 'autre héros tiré').id : vise;
   const tableId = o.table?.id ?? tableDuHeros(garanti(membreParId(get(), heroId), heroId, 'héros visé'), get());
   const tirage = tirageAuLieu(get, tableId, heroId, ctx.des, (table) => t('op.tirageCommun.de', { table }));
   if ('cle' in tirage) return lignesOuDe(get, set, o, ctx, tirage);
   const { jet, rangee } = tirage;
-  if (o.cible) for (const e of jouerLaRangee(get, set, rangee, [garanti(membreParId(get(), heroId), heroId, 'héros visé')], 'chaqueHeros')) get().ecrireAuJournal(e);
+  if (o.target) for (const e of jouerLaRangee(get, set, rangee, [garanti(membreParId(get(), heroId), heroId, 'héros visé')], 'chaqueHeros')) get().ecrireAuJournal(e);
   else jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'porteurs', heroId, ops: rangee.ops, ...(ctx.label ? { label: ctx.label } : {}) }], undefined, undefined, { heroId, ...(ctx.source ? { source: ctx.source } : {}) }));
   return [entreeDeDonnee({ category: 'effectTableRows', id: garanti(rangee.id, tableId, 'id de rangée') }, { nature: 'rangeeCommune', jet, libelle: dataLabel(garanti(rangee.label, tableId, 'libellé de rangée')) })];
 }

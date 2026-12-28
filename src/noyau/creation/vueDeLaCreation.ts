@@ -557,8 +557,8 @@ function physiqueDuBrouillon(d: CreatorDraft, cat: Catalogue): Extract<RubriqueD
       valeur('age', { genre: 'age', ans: d.age, jet: jetDe('age') }),
       ...(d.height === undefined ? [] : [valeur('taille', { genre: 'taille', cm: d.height, jet: jetDe('height') })]),
     ]),
-    ...(d.age !== undefined || d.eyes ? [valeur('yeux', { genre: 'yeux', couleurs: d.eyes?.flatMap((c) => couleurEnVue('eyes', c, cat) ?? []) ?? [], jet: jetDe('eyes') })] : []),
-    ...(d.age === undefined ? [] : [valeur('cheveux', { genre: 'cheveux', couleur: couleurEnVue('hairs', d.hair, cat), jet: jetDe('hair') })]),
+    ...(d.age !== undefined || d.yeux ? [valeur('yeux', { genre: 'yeux', couleurs: d.yeux?.flatMap((c) => couleurEnVue('yeux', c, cat) ?? []) ?? [], jet: jetDe('yeux') })] : []),
+    ...(d.age === undefined ? [] : [valeur('cheveux', { genre: 'cheveux', couleur: couleurEnVue('cheveux', d.cheveux, cat), jet: jetDe('cheveux') })]),
   ];
 }
 
@@ -1057,7 +1057,7 @@ function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
       return { genre: 'talent', nom, talent: talentEnVue(r, duNiveau, cat), geste: geste('talentDeCarriere', r), choisie: memeRef(d.careerTalent, r), refus: refusDuTalentVise(probe, r, cat) };
     })),
     ...choixDeSortsDuBrouillon(d, cat).map(({ cle, libelle, quota, retenus, offerts }) => {
-      const prieres = offerts.some((id) => isPrayerFamily(entreeDe('spells', id, cat)?.family));
+      const prieres = offerts.some((id) => isPrayerFamily(entreeDe('spells', id, cat)?.famille));
       const deCarriere = d.careerTalent && cle === cleDeLaListe({ talentId: d.careerTalent.id, spec: d.careerTalent.spec });
       return choix(deCarriere ? 'sorts' : `sorts/${cle}`, { genre: 'sorts', liste: libelle, prieres, quota }, offerts.map((id) => {
         const retenu = retenus.includes(id);
@@ -1142,11 +1142,11 @@ function couleurEnVue(tableau: TableauDeCouleur, c: CouleurDePersonnage | undefi
 function choixDeCouleurDesYeux(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const { couleurs, premierePourUnePaire } = choixDesYeux(d, cat);
   if (!couleurs.length) return [];
-  const de = deDuTableauDeCouleur('eyes', cat);
+  const de = deDuTableauDeCouleur('yeux', cat);
   const optionsDeCouleur = (rang: 0 | 1): OptionDeCreation[] => {
-    const actuelle = d.eyes?.[rang];
+    const actuelle = d.yeux?.[rang];
     return couleurs.map((c) => {
-      const { label, min, max } = garanti(rangeeDeCouleur('eyes', c, cat), c.id, 'rangée du tableau des yeux');
+      const { label, min, max } = garanti(rangeeDeCouleur('yeux', c, cat), c.id, 'rangée du tableau des yeux');
       return {
         ...nomme(dataLabel(label), geste('couleurDesYeux', rang, c.id), !!actuelle && 'id' in actuelle && actuelle.id === c.id && actuelle.colonne === c.colonne),
         plage: { de, min, max },
@@ -1156,7 +1156,7 @@ function choixDeCouleurDesYeux(d: CreatorDraft, cat: Catalogue): RubriqueDeCreat
   return [
     choix('choixYeux', null, optionsDeCouleur(0)),
     ...(premierePourUnePaire ? [choix('choixSecondeCouleur', null, [
-      { genre: 'uneSeuleCouleur', geste: geste('couleurDesYeux', 1, null), choisie: !d.eyes?.[1], refus: null },
+      { genre: 'uneSeuleCouleur', geste: geste('couleurDesYeux', 1, null), choisie: !d.yeux?.[1], refus: null },
       ...optionsDeCouleur(1),
     ])] : []),
   ];

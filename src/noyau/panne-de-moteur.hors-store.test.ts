@@ -69,7 +69,7 @@ const CAT = (() => {
     }],
     'etats.json': [...base['etats.json']!, {
       id: GRIPPE, type: 'etats', label: 'Tourniquet grippé', desc: 'Il grippe.', source: SOURCE, marqueCouleur: '#779966', persistsAfterCombat: true,
-      localisation: { id: TOURNIQUET }, passive: [{ op: 'moveScale', num: 0, den: 1 }], recover: { skill: { id: 'charme' }, enjeu: 'Dégripper.', form: 'descripteur' },
+      localisation: { id: TOURNIQUET }, passive: [{ op: 'moveScale', num: 0, den: 1 }], recover: { skill: { id: 'charme' }, stake: 'Dégripper.', form: 'descripteur' },
     }],
     'vehicles.json': [...base['vehicles.json']!,
       navire(NEF, [{ propulsion: { id: 'voile' }, m: 8, crew: 2 }]),

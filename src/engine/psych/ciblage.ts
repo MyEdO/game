@@ -118,7 +118,7 @@ export function varianteDe(cible: CiblePsy): VarianteDeCible {
 
 /** Le type de psychologie `type` de `cat` admet-il la `variante` (`psychology.json`, `cibles`) ? */
 export function varianteAdmise(type: string, variante: VarianteDeCible, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return !!entreeDe('psychologies', type, cat)?.cibles?.includes(variante);
+  return !!entreeDe('psychologies', type, cat)?.targets?.includes(variante);
 }
 
 /** Identité d'un Trait psy ou d'une affliction : son type, et sa Cible s'il en porte une. Deux entrées de même
@@ -172,5 +172,5 @@ export function libelleDePsy(
 
 /** Le type de psychologie `type` de `cat` vise-t-il une Cible (`psychology.json`, `cibles`) ? */
 export function estCibleType(type: string, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return entreeDe('psychologies', type, cat)?.cibles !== undefined;
+  return entreeDe('psychologies', type, cat)?.targets !== undefined;
 }

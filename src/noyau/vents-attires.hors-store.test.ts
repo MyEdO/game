@@ -128,7 +128,7 @@ describe('ce que l’objet n’atteint pas', () => {
     expect(etapes().length).toBeGreaterThan(0);
   });
   it('la Prière (LDB 46 l.181)', () => {
-    const cat = catalogueAvec({ 'spells.json': [{ ...SORT_COMMUN, id: PRIERE, label: 'Prière sur soi', commun: undefined, family: 'beni', ...surSoi } as never] });
+    const cat = catalogueAvec({ 'spells.json': [{ ...SORT_COMMUN, id: PRIERE, label: 'Prière sur soi', commun: undefined, famille: 'beni', ...surSoi } as never] });
     banc.recomposer(cat);
     combat(null, lanceur({ items: [venteux()], spells: [PRIERE], talents: [{ talentId: 'beni', spec: 'sigmar', times: 1 }], skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 30 }] as never }));
     const c = banc.getState().battle!.combatants[0];

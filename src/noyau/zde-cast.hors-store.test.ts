@@ -41,7 +41,7 @@ describe('parsing ZdE / portée (engine/magic)', () => {
     expect(zdeDiameterMeters({ target: { kind: 'area', span: 'diameter', metres: { bonusOf: 'force-mentale' } } }, caster, 0)).toBe(4);
     const forme = (target: Parameters<typeof formeDeLaZdE>[0]['target']) => formeDeLaZdE({ target }, caster, { zone: 0, range: 0 }, 2);
     expect(forme({ kind: 'area', span: 'diameter', metres: { bonusOf: 'force-mentale' } })).toEqual({ kind: 'disque', rayon: 1 });
-    expect(forme({ kind: 'special', text: 'ZdE (Spécial)' })).toBeNull(); // mur/lieu : non chiffrable
+    expect(forme({ kind: 'special', texte: 'ZdE (Spécial)' })).toBeNull(); // mur/lieu : non chiffrable
     expect(forme({ kind: 'count', n: 1 })).toBeNull(); // cible dénombrée : pas une ZdE
   });
   it('portée : distance littérale / (Caractéristique) / self / touch', () => {

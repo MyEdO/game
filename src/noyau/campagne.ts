@@ -321,7 +321,7 @@ export function carnetEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
   const objectif = (o: Objective & { issue?: 'echoue' }, etat: 'en-cours' | 'rempli' | 'echoue', suivi?: boolean) => ({
     nature: 'objectif' as const,
     objectif: { id: o.id, nom: o.titre } satisfies Designe,
-    texte: o.text,
+    texte: o.texte,
     ...(o.poseur === undefined ? {} : { poseur: designeLaCompagnie(s, o.poseur) }),
     ...(o.deadline === undefined ? {} : { echeance: dayIndex(o.deadline) }),
     ...(o.deadline === undefined || etat !== 'en-cours' ? {} : { restant: dayIndex(o.deadline) - dayIndex(s.gameTime) }),

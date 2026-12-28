@@ -282,7 +282,7 @@ describe('Verrou d’État (LDB 18) et source d’un pion dérivé', () => {
     // Un Critique pose un 2ᵉ Aveuglé, VERROUILLÉ « tant que tous les Hémorragique ne sont pas éliminés »
     // (Tête 46-50) — le porteur en a un, le verrou tient.
     poserLEtat(c, 'hemorragique', 1, catalogueDuProcessus(), { auteur: null });
-    poserLEtat(c, 'aveugle', 1, catalogueDuProcessus(), { pose: { lockedUntil: { kind: 'compare', subject: { who: 'target', condition: 'hemorragique' }, op: '==', value: 0 } } });
+    poserLEtat(c, 'aveugle', 1, catalogueDuProcessus(), { pose: { lockedUntil: { kind: 'compare', subject: { who: 'target', etat: 'hemorragique' }, op: '==', value: 0 } } });
     expect(stacks(c, 'aveugle')).toBe(2);
     for (let i = 0; i < 3; i++) finDeRound(); // le Sort expire
     const apres = vue(cible.id);
@@ -370,7 +370,7 @@ describe('pose d’un État porté : la durée dite au journal (#4948)', () => {
 /** LRCC 23 l.459-467. Le DR compté est celui DU LANCER ; chaque site d'un lancement (effet, zone,
  *  invocation) reçoit la MÊME durée résolue. BFM 3 et DR 3 : 6 Rounds. */
 describe('Durée au DR du lancer (LRCC 23 l.459-467)', () => {
-  const DUREE_AU_DR: SpellDuration = { kind: 'rounds', value: { sum: [{ bonusOf: 'force-mentale' }, { sl: true }] } };
+  const DUREE_AU_DR: SpellDuration = { kind: 'rounds', value: { sum: [{ bonusOf: 'force-mentale' }, { dr: true }] } };
   const auDR = (id: string) => ({ ...findSpellById(id)!, duration: DUREE_AU_DR });
   const aDR3 = (): CastResult => ({ ...cr(), sl: drFixe(3) });
 

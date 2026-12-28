@@ -61,8 +61,8 @@ const arme = (id: string, label: string, options: Partial<ObjetDeTest> = {}): Ob
   id, label, type: 'trappings', accord: 'masculin', categorie: 'melee', subType: null, availability: null, price: null, qualities: [],
   damage: { flat: 2, plusBF: true }, source, ...options,
 });
-const priereDeTest = (id: string, family: 'beni' | 'invocation', mod: number): NonNullable<LivreDeTest['spells.json']>[number] => ({
-  id, type: 'spells', label: id, ecole: 'Prières de test', subType: null, family, cn: null, range: null, target: null, duration: null, source,
+const priereDeTest = (id: string, famille: 'beni' | 'invocation', mod: number): NonNullable<LivreDeTest['spells.json']>[number] => ({
+  id, type: 'spells', label: id, ecole: 'Prières de test', subType: null, famille, cn: null, range: null, target: null, duration: null, source,
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'capacite-de-combat', mod }] } },
 });
 const cat = catalogueDeTest({
@@ -104,7 +104,7 @@ const cat = catalogueDeTest({
   }],
   'regles.json': [{
     id: 'retenue-du-gantelet-verrouille', type: 'regles', label: 'Retenue de test', desc: '', source,
-    rangees: [{ id: 'retenue', label: 'Retenue de test', famille: 'circonstance', valeur: -15 }],
+    rangees: [{ id: 'retenue', label: 'Retenue de test', famille: 'circonstance', value: -15 }],
   }],
   'spells.json': [priereDeTest(benediction, 'beni', 7), priereDeTest(invocation, 'invocation', 13)],
 });
@@ -128,7 +128,7 @@ describe('immunité psychologique sous le catalogue de l’opération', () => {
     const catalogue = (psychImmune: boolean) => catalogueDeTest({
       'psychology.json': [
         { id: immunite, type: 'psychology', marqueCouleur: '#c0301e', rendu: null, label: 'Veille immunisante du témoin', source, psychImmune },
-        { id: choc, type: 'psychology', marqueCouleur: '#c0301e', rendu: null, label: 'Choc du témoin', cibles: ['individu'], source },
+        { id: choc, type: 'psychology', marqueCouleur: '#c0301e', rendu: null, label: 'Choc du témoin', targets: ['individu'], source },
       ],
     });
     const avec = catalogue(true);
@@ -139,7 +139,7 @@ describe('immunité psychologique sous le catalogue de l’opération', () => {
     const op: Extract<GameOp, { op: 'beginPsych' }> = {
       op: 'beginPsych',
       type: { id: idDeFixtureSousCatalogue('psychology', choc, undefined, avec) },
-      cible: { personnage: 'interlocuteur-du-temoin' },
+      target: { personnage: 'interlocuteur-du-temoin' },
     };
     const jouer = (cat: Catalogue) => {
       const cible = hero({ psychState: [{ type: immunite }] });
@@ -210,7 +210,7 @@ describe('amputation sous le catalogue de l’opération', () => {
     const moignon = idDeFixtureSousCatalogue('trauma', 'moignon-du-temoin', undefined, catalogue);
     expect(entreeDe('traumas', moignon, cat)).toBeUndefined();
     const c = hero();
-    applyOps(c, [{ op: 'amputer', sequels: [moignon], loc: 'brasD' }], { catalogue, auteurId: null, idNeuf: idsDeTest });
+    applyOps(c, [{ op: 'amputer', sequels: [moignon], localisation: 'brasD' }], { catalogue, auteurId: null, idNeuf: idsDeTest });
     expect(c.traumas?.map((t) => [t.traumaId, t.label, t.location])).toEqual([
       ['amputation-plaie', 'Plaie du témoin', 'brasD'],
       ['moignon-du-temoin', 'Moignon du témoin', 'brasD'],
@@ -442,20 +442,20 @@ describe('applyOps — opérations unitaires', () => {
   it('giveTrapping : crée l’objet du catalogue dans l’inventaire, échelle au DR', () => {
     const c = hero({ items: [] });
     // Générosité de Manann : 1 Ration + 1 par +2 DR → à DR 4, 1 + floor(4/2) = 3 Rations.
-    applyOps(c, [{ op: 'giveTrapping', objet: { id: provision }, perSL: { every: 2, amount: 1 } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(4) });
+    applyOps(c, [{ op: 'giveTrapping', objet: { id: provision }, parDR: { every: 2, amount: 1 } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(4) });
     const rations = (c.items ?? []).filter((it) => it.trappingId === provision);
     expect(rations.length).toBe(3);
   });
 
   it('giveTrapping `aLUnite` : le nombre compte les unités d’une munition vendue par lot, une seule pile (LSS 42 l.79)', () => {
     const c = hero({ items: [] });
-    applyOps(c, [{ op: 'giveTrapping', objet: { id: 'fleche' }, count: 12, perSL: { every: 1, amount: 1 }, aLUnite: true }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(3) });
+    applyOps(c, [{ op: 'giveTrapping', objet: { id: 'fleche' }, count: 12, parDR: { every: 1, amount: 1 }, aLUnite: true }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(3) });
     expect((c.items ?? []).map((it) => it.qty)).toEqual([15]);
   });
 
   it.each([[0, 1], [1, 1], [2, 2], [3, 2], [4, 3]])('giveTrapping `parTranche` : à %i DR, 2 et 2 par DR font %i objets par tranche de 3, un au moins', (sl, objets) => {
     const c = hero({ items: [] });
-    applyOps(c, [{ op: 'giveTrapping', objet: { id: provision }, count: 2, perSL: { every: 1, amount: 2 }, parTranche: 3 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(sl) });
+    applyOps(c, [{ op: 'giveTrapping', objet: { id: provision }, count: 2, parDR: { every: 1, amount: 2 }, parTranche: 3 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(sl) });
     expect((c.items ?? []).filter((it) => it.trappingId === provision).length).toBe(objets);
   });
 
@@ -1152,9 +1152,9 @@ describe('op `narrative` : une entrée `narration`, la prose de la donnée telle
   it('la prose seule, puis la prose et le nombre tiré, entier de son dé, sans aucune ligne', () => {
     const c = combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros' });
     const ctx = { auteurId: null, idNeuf: idsDeTest };
-    expect(applyOps(c, [{ op: 'narrative', text: 'Une prose d’auteur.' }], ctx)).toEqual([{ sorte: 'narration', texte: 'Une prose d’auteur.' }]);
+    expect(applyOps(c, [{ op: 'narrative', texte: 'Une prose d’auteur.' }], ctx)).toEqual([{ sorte: 'narration', texte: 'Une prose d’auteur.' }]);
     for (let graine = 1; graine <= 10; graine++) {
-      const [e, ...reste] = opsAuxDes(c, [{ op: 'narrative', text: 'combien', count: { dice: { n: 1, sides: 10 } } }], { ...ctx }, makeRNG(graine));
+      const [e, ...reste] = opsAuxDes(c, [{ op: 'narrative', texte: 'combien', count: { dice: { n: 1, sides: 10 } } }], { ...ctx }, makeRNG(graine));
       expect(reste).toEqual([]);
       expect(e).toEqual({ sorte: 'narration', texte: 'combien', nombre: expect.any(Number) });
       const { nombre } = e as { nombre: number };

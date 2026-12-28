@@ -84,8 +84,8 @@ describe('renommeRef — le renommage propagé, PUR', () => {
   it('une valeur d’état renommée : la valeur posée (`poserEtat.valeur`) et comparée (`etat.value`) de CET état bougent, pas une homonyme', () => {
     const p = projet();
     p.scenes[1].triggers = [{ id: 'u', when: { kind: 'etat', etat: 'issue', value: 'relache' }, flow: { kind: 'sequence', etapes: [
-      { kind: 'effet', effet: { type: 'poserEtat', etat: 'issue', valeur: 'relache' } },
-      { kind: 'effet', effet: { type: 'poserEtat', etat: 'autre', valeur: 'relache' } },
+      { kind: 'effet', effet: { type: 'poserEtat', etat: 'issue', value: 'relache' } },
+      { kind: 'effet', effet: { type: 'poserEtat', etat: 'autre', value: 'relache' } },
     ] } }] as never;
     expect(referencesA(p, { registre: 'etats', id: 'issue', sous: 'relache' }, []).map((x) => `${x.chemin.join('.')}:${'cle' in x ? x.cle : ''}`))
       .toEqual(['scenes.1.triggers.0.flow.etapes.0.effet:valeur', 'scenes.1.triggers.0.when:value']);
@@ -152,12 +152,12 @@ describe('fautes — la FK de la porte lit le MÊME visiteur', () => {
 
   it('l’intrigue d’un objectif : sa cible, sa condition de solde et ses cadres, renommés avec leur entrée (MyEdO/game#7489)', () => {
     const vue = { kind: 'clue', indiceId: 'ind' };
-    const pose = { type: 'setObjective', id: 'pacte', when: vue, intrigue: { cible: { presetId: 'pnj' }, cadres: [{ when: vue, dr: 1, label: 'x' }] } };
+    const pose = { type: 'setObjective', id: 'pacte', when: vue, intrigue: { target: { presetId: 'pnj' }, cadres: [{ when: vue, dr: 1, label: 'x' }] } };
     const p = { ...projet(), worldMap: { places: [{ id: 'cap', rapporte: { kind: 'effet', effet: pose } }] } };
     const ici = 'worldMap.places.0.rapporte.effet';
     expect(sitesDuProjet(p).map((x) => `${x.chemin.join('.')}:${x.cle}`))
-      .toEqual(expect.arrayContaining([`${ici}.intrigue.cible:presetId`, `${ici}.quand:indiceId`, `${ici}.intrigue.cadres.0.when:indiceId`]));
-    expect(refsNarrativesPendantes(p, { ...narratif(), presetsPnj: [] }).map((f) => f.chemin.join('.'))).toContain(`${ici}.intrigue.cible.presetId`);
-    expect(renommeRef(p, { registre: 'presetsPnj', id: 'pnj' }, 'dame', []).worldMap.places[0].rapporte.effet.intrigue.cible.presetId).toBe('dame');
+      .toEqual(expect.arrayContaining([`${ici}.intrigue.target:presetId`, `${ici}.quand:indiceId`, `${ici}.intrigue.cadres.0.when:indiceId`]));
+    expect(refsNarrativesPendantes(p, { ...narratif(), presetsPnj: [] }).map((f) => f.chemin.join('.'))).toContain(`${ici}.intrigue.target.presetId`);
+    expect(renommeRef(p, { registre: 'presetsPnj', id: 'pnj' }, 'dame', []).worldMap.places[0].rapporte.effet.intrigue.target.presetId).toBe('dame');
   });
 });

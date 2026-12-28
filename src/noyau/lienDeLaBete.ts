@@ -195,7 +195,7 @@ function cederUnPoint(get: Get, set: Set, bete: Bete, naissance: NaissanceEnCour
 /** Crée le familier de `maitre`, avec lui, sans objet offert ; sa Taille du Rituel prime sur celle de sa fiche, ses autres
  *  Traits lui sont acquis. VDM 02 l.507-533 ; VDM 13 l.420-424 */
 function creer(get: Get, set: Set, maitre: Combatant, { creation }: Extract<GameOp, { op: 'naitreLeFamilier' }>): EntreeDuJournal[] {
-  const { creature, domaine, traits } = garanti(creation, maitre.id, 'création du familier');
+  const { creature, domain: domaine, traits } = garanti(creation, maitre.id, 'création du familier');
   const taille = sizeFromTraits(traits);
   const portes = traits.filter((x) => !sizeFromTraits([x]));
   const uid = inscrireLaPossession(get, set, {

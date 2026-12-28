@@ -110,7 +110,7 @@ describe('nouveaux symptômes — pénalités (LDB 20 l.99-200)', () => {
   it('convulsions : (Grave) n’est JAMAIS plus léger que (Modéré)', () => {
     const par = (severity?: 'moderee' | 'grave'): number => {
       const dz = active('convulsions-du-banc');
-      dz.symptoms = dz.symptoms.map((s) => ({ ...s, ...(severity ? { severity } : {}) }));
+      dz.symptoms = dz.symptoms.map((s) => ({ ...s, ...(severity ? { gravite: severity } : {}) }));
       const c = mk({ diseases: [dz] });
       return Math.min(...pen(c, 'agilite'));
     };

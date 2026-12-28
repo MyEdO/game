@@ -315,7 +315,7 @@ export interface FaitDePx extends FaitSurUneCible {
  *  n'est pas une formule. */
 type Resolue<O> = { [K in keyof O]: number extends O[K] ? (Exclude<O[K], number | string | undefined> extends never ? O[K] : number) : O[K] };
 /** Les champs qu'une pose consomme : sa durée et ses échelles de DR. */
-type ChampsConsommes<O> = Extract<keyof O, `duration${string}` | 'perSL' | `${string}PerSL`>;
+type ChampsConsommes<O> = Extract<keyof O, `duration${string}` | 'parDR' | `${string}ParDR`>;
 /** Le constructeur d'escale garde la formule de sa durée, tirée à chaque travail (MDG 15 l.254), l'état posé à un lieu la sienne en unités de calendrier, l'atténuation celle de son montant,
  *  lue à l'issue du Test que chaque coup appelle (VDM 11 l.288), la foule comptée celle du nombre de chaque exemplaire (TT 11 l.88). */
 type Appliquee<O> = O extends { op: 'constructeurDEscale' | 'poserLEtatDuLieu' | 'mitigateIncoming' | 'fouleComptee' } ? O : Resolue<Omit<O, ChampsConsommes<O>>> & { [K in ChampsConsommes<O>]?: never };

@@ -22,7 +22,7 @@ const CARGAISON = 'cargaison-du-livre-de-test';
 
 /** La créature que seule la suite déclare. */
 const creature: NonNullable<LivreDeTest['creatures.json']>[number] = {
-  id: CREATURE, type: 'creatures', label: CREATURE, source: { book: 'LDB', page: 1 }, title: null, folder: null,
+  id: CREATURE, type: 'creatures', label: CREATURE, source: { book: 'LDB', page: 1 }, titre: null, folder: null,
   char: { B: 10 }, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: 'humain' },
 };
 /** La cargaison maritime que seule la suite déclare. */

@@ -106,7 +106,7 @@ describe('dotations : ce que le catalogue NOMME est une référence (#1463 L-ref
   it('aucun libellé libre de dotation (`{text}`, `label` d’une mention) ne nomme une possession du catalogue', () => {
     const aLier: string[] = [];
     for (const { porteur, ref } of dotations()) {
-      const libre = 'text' in ref ? ref.text : estMention(ref) ? ref.label : undefined;
+      const libre = 'texte' in ref ? ref.texte : estMention(ref) ? ref.label : undefined;
       if (libre === undefined) continue;
       const exact = PAR_LABEL.get(normaliser(libre));
       if (exact) {
@@ -156,7 +156,7 @@ describe('dotations : ce que le catalogue NOMME est une référence (#1463 L-ref
     const libelles = ([
       { monnaie: 'gold', count: { fixed: 20 } },
       { monnaie: 'silver', count: { roll: { n: 3, sides: 10 } } },
-      { id: 'bijoux', valeur: { monnaie: 'gold', count: { roll: { n: 3, sides: 10 } } } },
+      { id: 'bijoux', value: { monnaie: 'gold', count: { roll: { n: 3, sides: 10 } } } },
       { label: 'Pamphlétaires', nature: 'personne', count: { fixed: 3 } },
       { pick: 1, of: [{ label: 'Ferme', nature: 'immeuble' }, { label: 'Droits de pâturage', nature: 'titre' }] },
     ] satisfies TrappingRef[]).map((ref) => trappingRefLabel(ref));

@@ -137,7 +137,7 @@ function regleDuType(regles: BreathTypeData[], difficulte: Difficulty | undefine
 
 /** Une tranche de la feuille des Dégâts : ses ops, les effets qui les suivent, et le Type de Dégâts auquel une Immunité
  *  les annule. */
-interface Tranche { ops: OpDeManoeuvre[]; effets?: FluxDeManoeuvre; typeDeDegats?: BreathTypeData['typeDeDegats'] }
+interface Tranche { ops: OpDeManoeuvre[]; effects?: FluxDeManoeuvre; typeDeDegats?: BreathTypeData['typeDeDegats'] }
 
 /** LDB 85 l.174 */
 const sansImmunite = (typeDeDegats: NonNullable<Tranche['typeDeDegats']>): Extract<FluxDeManoeuvre, { kind: 'si' }>['condition'] => ({ kind: 'not', of: { kind: 'has', who: 'target', what: 'immunity', ref: typeDeDegats } });
@@ -150,15 +150,15 @@ const enSequence = (etapes: FluxDeManoeuvre[]): FluxDeManoeuvre => (etapes.lengt
  *  lisent les Blessures subies, `woundsDealt`), les effets d'une tranche après ses ops. Les Dégâts d'un Type
  *  composé n'ont pas de Type. LDB 85 l.174, l.326-328 ; EDOC 13 l.237 ; VDM 10 l.153 ; LDB 51 l.17 */
 function feuilleTypee(feuille: NoeudDOpsDeManoeuvre, tranches: Tranche[]): FluxDeManoeuvre {
-  const fusion = tranches.filter((tr) => tr.ops.length || tr.effets).reduce<Tranche[]>((acc, tr) => {
+  const fusion = tranches.filter((tr) => tr.ops.length || tr.effects).reduce<Tranche[]>((acc, tr) => {
     const der = acc[acc.length - 1];
-    if (der && !der.effets && der.typeDeDegats?.id === tr.typeDeDegats?.id) acc[acc.length - 1] = { ...tr, ops: [...der.ops, ...tr.ops] };
+    if (der && !der.effects && der.typeDeDegats?.id === tr.typeDeDegats?.id) acc[acc.length - 1] = { ...tr, ops: [...der.ops, ...tr.ops] };
     else acc.push({ ...tr, ops: [...tr.ops] });
     return acc;
   }, []);
-  return enSequence(fusion.map(({ ops: nues, effets, typeDeDegats }): FluxDeManoeuvre => {
+  return enSequence(fusion.map(({ ops: nues, effects, typeDeDegats }): FluxDeManoeuvre => {
     const ops = typeDeDegats ? nues.map((o) => (o.op === 'wounds' ? { ...o, typeDeDegats } : o)) : nues;
-    const f = enSequence([...(ops.length ? [{ ...feuille, effet: { ...feuille.effet, ops } }] : []), ...(effets ? [effets] : [])]);
+    const f = enSequence([...(ops.length ? [{ ...feuille, effet: { ...feuille.effet, ops } }] : []), ...(effects ? [effects] : [])]);
     return typeDeDegats ? { kind: 'si', condition: sansImmunite(typeDeDegats), alors: f } : f;
   }));
 }
@@ -180,13 +180,13 @@ export function souffleDuType(
   const sousTest = (degats: FluxDeManoeuvre): FluxDeManoeuvre => (eprouve?.testDesDegats
     ? enSequence([
       { ...eprouve.testDesDegats, echec: enSequence([degats, eprouve.testDesDegats.echec]) },
-      ...(eprouve.effets ? [eprouve.effets] : []),
+      ...(eprouve.effects ? [eprouve.effects] : []),
     ])
     : degats);
   const effets = (base.effects ?? []).map((e) => ({ ...e, flow: reecrireFlow(e.flow, (n) => (n.kind === 'effet' && n.effet.ops.some((o) => o.op === 'wounds')
     ? sousTest(feuilleTypee({ ...n, effet: n.effet }, [
       { ops: n.effet.ops.map((o) => (o.op === 'wounds' ? { ...o, ...(bypass === 'all' ? { ignoreAP: true } : bypass ? { bypassArmour: bypass } : {}), ...(type?.typeDeDegats ? { typeDeDegats: type.typeDeDegats } : {}) } : o)), typeDeDegats: type?.typeDeDegats },
-      ...regles.map((r) => ({ ops: opsDeLaRegle(r, difficulte), effets: r === eprouve ? undefined : r.effets, typeDeDegats: r.typeDeDegats })),
+      ...regles.map((r) => ({ ops: opsDeLaRegle(r, difficulte), effects: r === eprouve ? undefined : r.effects, typeDeDegats: r.typeDeDegats })),
     ]))
     : n)) }));
   return {
@@ -233,7 +233,7 @@ export function creatureAttacks(traits: TraitList, cat: Catalogue = catalogueDuP
         ...(def.ciblage === 'zone' ? { aoe: true } : {}), ...(def.magic ? { magic: true } : {}),
         ...(def.kind === 'tentacules' ? { perTentacle: true } : {}),
         ...(inst.profilDArme?.qualities ? { qualites: inst.profilDArme.qualities } : {}),
-        ...(inst.profilDArme?.valeur !== undefined ? { valeur: inst.profilDArme.valeur } : {}),
+        ...(inst.profilDArme?.value !== undefined ? { valeur: inst.profilDArme.value } : {}),
         ...(inst.value != null && trait.bfInclus ? { bfInclus: true as const } : {}),
         ...(inst.talentsInclus ? { talentsInclus: inst.talentsInclus } : {}),
         ...(inst.profilDArme ? { profilDArme: inst.profilDArme } : {}),

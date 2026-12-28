@@ -22,7 +22,7 @@ const cape = (id: string, champs: Partial<Pick<Objet, 'passive' | 'qualities'>>)
 });
 type Lame = Extract<Objet, { categorie: 'melee' }>;
 const lame = (id: string, champs: Partial<Lame>): Lame => ({
-  id, type: 'trappings', label: id, accord: 'feminin', categorie: 'melee', subType: { id: 'base' }, enc: 1, availability: null, reach: 'Moyenne', loc: null, pa: null,
+  id, type: 'trappings', label: id, accord: 'feminin', categorie: 'melee', subType: { id: 'base' }, enc: 1, availability: null, reach: 'Moyenne', localisation: null, pa: null,
   damage: { plusBF: true, flat: 4 }, qualities: [], price: null, source, ...champs,
 });
 const REGENERATION: Objet['passive'] = [{ op: 'grantTrait', trait: { id: 'regeneration' } }];

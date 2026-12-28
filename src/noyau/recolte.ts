@@ -138,7 +138,7 @@ export const PETIT_GIBIER = 'petitGibier';
  *  des crans du domaine au gibier visé. */
 function testDeChasse(chasseur: Combatant, c: Chasse, gibier: string | undefined, cat: Catalogue) {
   const def = garanti(activityById(c.activite.id, cat), c.activite.id, 'Activité de chasse');
-  const spec = travelActivitySpec(chasseur, def, { voies: voiesDuGibier(def, gibier, cat, c.domaine?.crans) }, cat);
+  const spec = travelActivitySpec(chasseur, def, { voies: voiesDuGibier(def, gibier, cat, c.terresGardees?.crans) }, cat);
   return { def, spec: garanti(spec?.target == null ? undefined : spec, c.activite.id, 'Test de l’Activité de chasse') };
 }
 
@@ -148,7 +148,7 @@ function testDeChasse(chasseur: Combatant, c: Chasse, gibier: string | undefined
 export function choixDeChasse(s: Jeu & Partial<CatalogueDeLaPartie>, id: string, chasseur: Combatant, porteur: PorteurDuFlow, c: Chasse): ChoiceSpec {
   const cat = catalogueDu(s);
   const difficulte = (gibier?: string) => libelleDeDifficulte(testDeChasse(chasseur, c, gibier, cat).spec.difficulty, coeurDeLaPartie(cat));
-  const gibiers = c.domaine ? trappingsEnVente(cat).filter((o) => o.gibier?.noble).map((o) => o.id) : gibierAuxSites(s, sitesAUneJournee(s));
+  const gibiers = c.terresGardees ? trappingsEnVente(cat).filter((o) => o.gibier?.noble).map((o) => o.id) : gibierAuxSites(s, sitesAUneJournee(s));
   const auDelit = (prise: PlayerText, gibier?: string) => {
     const delit = delitDeLaPrise(c, gibier);
     return delit ? t('chasse.delit', { prise, gravite: libelleDeValeur(graviteSchema, delit).toLowerCase() }) : prise;
@@ -179,14 +179,14 @@ const gibierDuChoix = (choix: string): string | undefined => (choix === PETIT_GI
 
 /** La gravité du délit que commet la prise de `gibier`, petit gibier sans, à la chasse `c` ; aucun hors d'un domaine.
  *  DSLF 122 l.9-11 */
-const delitDeLaPrise = (c: Chasse, gibier: string | undefined): Gravite | undefined => (gibier === undefined ? c.domaine?.delit : c.domaine?.delitNoble);
+const delitDeLaPrise = (c: Chasse, gibier: string | undefined): Gravite | undefined => (gibier === undefined ? c.terresGardees?.delit : c.terresGardees?.delitNoble);
 
 const surLeChasseur = (op: GameOp): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [op] } });
 /** Le chasseur répond d'un délit. */
 const REPOND_D_UN_DELIT: Condition = { kind: 'casier', gravite: 'mineur' };
 
 /** Le Flow du retour de la chasse `c` : sur un domaine, le délit resté inconnu s'éteint. DSLF 122 l.9 */
-export const flowDuRetour = (c: Chasse): Flow => (c.domaine ? surLeChasseur({ op: 'delitSolde', issue: 'ignore' }) : EMPTY_FLOW);
+export const flowDuRetour = (c: Chasse): Flow => (c.terresGardees ? surLeChasseur({ op: 'delitSolde', issue: 'ignore' }) : EMPTY_FLOW);
 
 /** Le Flow d'un Test de la chasse `c` que joue `chasseur` sur l'option `choix` : la prise à la réussite (`priseDeChasse`),
  *  rien à l'échec, puis la chasse aux Tests qui restent, ou le retour (`flowDuRetour`). Sur un domaine, la prise est un délit,
@@ -204,10 +204,10 @@ export function flowDeLaChasse(chasseur: Combatant, c: Chasse, choix: string, ca
       reussite: delit ? { kind: 'sequence', etapes: [prise, surLeChasseur({ op: 'delit', gravite: delit })] } : prise,
       echec: EMPTY_FLOW,
     },
-    c.domaine ? {
+    c.terresGardees ? {
       kind: 'si', condition: REPOND_D_UN_DELIT,
       alors: { kind: 'sequence', etapes: [
-        surLeChasseur({ op: 'tirageCommun', table: c.domaine.ronde, cible: 'heros' }),
+        surLeChasseur({ op: 'tirageCommun', table: c.terresGardees.ronde, target: 'heros' }),
         { kind: 'si', condition: REPOND_D_UN_DELIT, alors: suite, sinon: EMPTY_FLOW },
       ] },
       sinon: suite,

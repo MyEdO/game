@@ -79,7 +79,7 @@ export function appliquerProfilDuTrait(arme: Weapon, profil: ProfilDArmePorte | 
     ...(traitsConferes?.length ? { traitsConferes } : {}),
   };
   if (!ajustements) return w;
-  const { reach: allonge, ajusteeAuPorteur, groupesDeManiement, qualities: qualites, removeQualities, sansSpecialisation, valeur } = ajustements;
+  const { reach: allonge, ajusteeAuPorteur, groupesDeManiement, qualities: qualites, removeQualities, sansSpecialisation, value: valeur } = ajustements;
   if (allonge !== undefined) w.reach = allonge;
   if (ajusteeAuPorteur) w.sizeless = true;
   if (groupesDeManiement) {

@@ -70,14 +70,14 @@ const structureRowSchema = nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string(),
   be: z.number(),
-  wounds: z.number(),
+  blessures: z.number(),
   traits: z.string(),
   source: sourceRefSchema,
 }), {
   id: { label: 'identifiant' },
   label: { label: 'libellé' },
   be: { label: 'Bonus d’Endurance' },
-  wounds: { label: 'Blessures' },
+  blessures: { label: 'Blessures' },
   traits: { label: 'Traits' },
   source: { label: 'source' },
 });

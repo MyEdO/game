@@ -55,7 +55,7 @@ function rendu() {
   const CLE_ABBR = ['abbr', 'abr', 'abrev'].find((k) => BOOKS.every((b) => typeof b[k] === 'string' && b[k].length))
   if (!CLE_ABBR) abandon(`aucune clé d'abréviation présente sur les ${BOOKS.length} entrées de books.json (abbr/abr/abrev)`)
   const ABBRS = BOOKS.map((b) => b[CLE_ABBR])
-  const ABBR_VF = BOOKS.filter((b) => b.language === 'VF').map((b) => b[CLE_ABBR])
+  const ABBR_VF = BOOKS.filter((b) => b.langue === 'VF').map((b) => b[CLE_ABBR])
 
   // ── L'ENVELOPPE de tout document : lue par AST à la fabrique ─────────────────────────────────────
 

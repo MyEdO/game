@@ -12,7 +12,7 @@ export type ShipCrewHit = NonNullable<ShipCritEntry['crewHit']>;
 export type CrewTarget = ShipCrewHit['crewTarget'];
 
 /** Table de hauteur de chute (« Tomber du gréement », `MDG 13 l.684-688`) — la cible de l'op `fall`
- *  (`{ hauteur: { table } }`) ; ses bandes lisent la hauteur PAR CLÉ de station (`stations.json`). */
+ *  (`{ hauteurM: { table } }`) ; ses bandes lisent la hauteur PAR CLÉ de station (`stations.json`). */
 type FallHeightTable = NonNullable<EntreeDuDataset<'tablesDeCoque'>['tablesDeChute']>[number];
 
 /** Les Critiques d'une localisation de coque, son dé et les fourchettes de ses rangées quand ils se tirent. */

@@ -24,7 +24,7 @@ import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
 
 /**
- * Le sol sous le combattant (`terrains.json › difficulte`) et l'espace clos de sa case, par la production (`attackEnv` →
+ * Le sol sous le combattant (`terrains.json › terrainDifficile`) et l'espace clos de sa case, par la production (`attackEnv` →
  * `attackModifiers` → jet ; `defenseEnv` → `defenseModifiers` → jet de défense ; les aperçus), aux deux cœurs.
  * LDB 14 l.68, l.74, l.82 ; CRB 036 l.151, l.167-168 ; LDB 10 « Combattant en espace clos », « Tireur d'élite »
  */

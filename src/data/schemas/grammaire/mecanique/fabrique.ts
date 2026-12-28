@@ -173,7 +173,7 @@ function opsDeLaTable(id: string, cat: Catalogue, vues = new Set<string>()): rea
   if (vues.has(id)) return [];
   vues.add(id);
   const deployer = (ops: readonly OpParcourue[]): readonly OpParcourue[] => ops.flatMap((o) => [
-    o, ...deployer([...(o.entries ?? []), ...(o.thresholds ?? [])].flatMap((r) => r.ops)), ...deployer(o.ops ?? []),
+    o, ...deployer([...(o.entries ?? []), ...(o.seuils ?? [])].flatMap((r) => r.ops)), ...deployer(o.ops ?? []),
     ...(o.op === 'rollTable' && o.table ? opsDeLaTable(o.table.id, cat, vues) : []),
   ]);
   return deployer((entreeDe('effectTables', id, cat)?.entries ?? []).flatMap((r) => r.ops));
@@ -366,8 +366,8 @@ function optionsDeChoix<C, D, R>(condition: z.ZodType<D>, cout: z.ZodType<C>, re
   return listeSansCle(z.array(option).min(1, 'un choix offre au moins deux options.').superRefine(refuserLesOptions));
 }
 
-/** Les adversaires que l'auteur désigne une fois son Test réussi : au plus `nombre`, à `portee` mètres, Engagés avec lui ou en
- *  Ligne de Vue. `autourDeLaCible` : la cible du Flow d'abord, puis au plus `nombre` autres, mesurés d'elle, qu'il laisse s'il veut.
+/** Les adversaires que l'auteur désigne une fois son Test réussi : au plus `count`, à `range` mètres, Engagés avec lui ou en
+ *  Ligne de Vue. `autourDeLaCible` : la cible du Flow d'abord, puis au plus `count` autres, mesurés d'elle, qu'il laisse s'il veut.
  *  HEPG 30 l.29-33, l.65-69 ; TOS 28 l.180 ; TOS 29 ; SWC 04 l.147 */
 const auChoixDeLAuteurSchema = nommerChamps(z.strictObject({
   count: formuleAuDRSchema,
@@ -440,7 +440,7 @@ function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodTy
     autour: marquerProduit(nommerChamps(z.strictObject({ de: enumNomme({ cible: 'la cible', lanceur: 'le lanceur' }), metres: formuleSansTirageSchema }), {
       de: { label: 'autour de' }, metres: { label: 'rayon (m)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
     }), 'arbreDeFlow', 'flow.repartition.autour').optional(),
-    effets: renvoi.optional(),
+    effects: renvoi.optional(),
   }), {
     kind: { label: 'type' },
     count: { label: 'désignations de base', hint: 'Absent : aucune sans DR', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
@@ -449,18 +449,18 @@ function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodTy
     dispersion: { label: 'mètres entre deux cibles, au plus', hint: 'Absent : nulle limite', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
     parmi: { label: 'désignable si', hint: 'Jugée sur chaque cible que le sort touche ou, sans zone ni nombre de cibles, à sa portée' },
     autour: { label: 'dans un rayon', hint: 'Absent : ceux que le sort touche ou atteint' },
-    effets: { label: 'effets sur la cible désignée', hint: 'Absent : ceux du sort, sur sa Zone d’Effet autour de la cible désignée' },
+    effects: { label: 'effets sur la cible désignée', hint: 'Absent : ceux du sort, sur sa Zone d’Effet autour de la cible désignée' },
   }), 'arbreDeFlow', 'flow.repartition'));
   // HEPG 30 ; TOS 29
   const parAdversaire = () => variante('Pour chaque adversaire', marquerProduit(nommerChamps(z.strictObject({
     kind: z.literal('pourChaque'),
-    qui: z.union([
+    who: z.union([
       variante('Tous les Engagés', enumNomme({ engages: 'adversaires Engagés avec l’auteur' })),
       variante('Au choix de l’auteur', marquerProduit(nommerChamps(z.strictObject({ auChoix: auChoixDeLAuteurSchema }), { auChoix: { label: 'au choix' } }), 'arbreDeFlow', 'flow.each.auChoix')),
     ]),
     aPortee: z.literal(true).optional(),
     faire: renvoi,
-  }), { kind: { label: "type" }, qui: { label: "pour chacun des" }, aPortee: { label: "à portée de son arme" }, faire: { label: "faire" } }), 'arbreDeFlow', 'flow.each'));
+  }), { kind: { label: "type" }, who: { label: "pour chacun des" }, aPortee: { label: "à portée de son arme" }, faire: { label: "faire" } }), 'arbreDeFlow', 'flow.each'));
   // EW 18 l.9, l.19-21
   const quantite = () => variante('Choisir une quantité', marquerProduit(nommerChamps(z.strictObject({
     kind: z.literal('quantite'),
@@ -584,16 +584,16 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
     /** Filtre du déclencheur `onGainCondition` : ne réagit que si l'État GAGNÉ a cet `id` (Mâchoires
      *  d'acier : `condition:'sonne'`). Absent = réagit à n'importe quel État gagné. Inerte pour les
      *  autres triggers. */
-    condition: idDe('etat').optional(),
+    etat: idDe('etat').optional(),
     /** Filtre du déclencheur `onEtatPsychologique`, au patron de `condition`. */
-    psych: idDe('psychology').optional(),
+    psychType: idDe('psychology').optional(),
     /** Filtre des déclencheurs de l'issue d'un Test du porteur : ces Compétences seules. LDB 47 l.342 */
     skills: listeSansCle(z.array(ref('skill')).min(1)).optional(),
     /** Filtre par TYPE d'attaque (`onHit`/`onHitTaken`/`onAttacked`/`onKill`) : ne réagit que si la touche ou la mise hors de combat provient d'une
      *  attaque de ce type (`melee`/`distance`). Absent = tout type. Lu via `ctx.attackType`. */
     attackType: genreDArmeSchema.optional(),
     /** Filtre d'`onCastResolved` : un autre Sort que la source de l'effet, abouti, d'un de ces Domaines. HEPG 42 l.197 */
-    domaines: refs('domain', { min: 1 }).optional(),
+    domains: refs('domain', { min: 1 }).optional(),
     /** Filtre par l'AUTEUR : l'autre partie de l'événement est le lanceur du Sort qui a posé l'effet. HEPG 42 l.151, l.213 */
     parLeLanceur: z.literal(true).optional(),
     /** Filtre d'`onMiscast` : le Sort en cause est celui que la source de l'effet ouvre au porteur (`sortOuvert`). EDOC 13 l.416 */
@@ -622,11 +622,11 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
       if (v.on.auHasard)
         ctx.addIssue({ code: 'custom', path: ['on', 'auHasard'], message: 'cible au hasard au déclencheur « onRoundEnd » : cet événement se lit deux fois, sa cible ne se tire pas.' });
     }
-    if (v.domaines && trigger !== 'onCastResolved') ctx.addIssue({ code: 'custom', path: ['domaines'], message: '« domaines » filtre le Sort lancé : le seul déclencheur « onCastResolved » en porte un.' });
+    if (v.domains && trigger !== 'onCastResolved') ctx.addIssue({ code: 'custom', path: ['domains'], message: '« domains » filtre le Sort lancé : le seul déclencheur « onCastResolved » en porte un.' });
     if (v.surLeSortOuvert && trigger !== 'onMiscast') ctx.addIssue({ code: 'custom', path: ['surLeSortOuvert'], message: '« surLeSortOuvert » filtre le Sort de l’Imparfaite : le seul déclencheur « onMiscast » en porte un.' });
     const arbre: unknown = (v as { flow?: unknown }).flow;
     if (typeof v.on === 'object' && 'near' in v.on) {
-      const sansValeur = termeDeJet(v.on.radiusM, (terme, valeur) => terme === 'tire' || terme === 'surLaCible' || (terme === 'sl' && valeur === 'incantation'));
+      const sansValeur = termeDeJet(v.on.radiusM, (terme, valeur) => terme === 'tire' || terme === 'surLaCible' || (terme === 'dr' && valeur === 'incantation'));
       if (sansValeur) ctx.addIssue({ code: 'custom', path: ['on', 'radiusM'], message: `le terme \`{${sansValeur}}\` n’a pas de valeur au rayon d’un effet déclenché, qui se résout avant ses cibles, hors du lancer et du Flow.` });
       // Le dé du ciblage s'ouvre à la porte : il faut un combat, et un émetteur que l'attente ne dépasse pas.
       const ferme = (DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger)
@@ -666,7 +666,7 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à crochet au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun crochet ne la joue.` });
     if ((DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger) && !walkFlow(arbre, (n) => (n.kind === 'effet' && isEffectOp(n.effet) && n.effet.on === TEMOINS_DE_L_EVENEMENT ? 'stop' : undefined)))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `cible « compagnonsTemoins » au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun témoin ne se relève.` });
-  }).check(controlerLaJaugeDeLEffet), { trigger: { label: "déclenchement"  }, on: { label: "cible"  }, flow: { label: "enchaînement", transparent: true, texte: { regime: "technique", usage: "Flow paramétré par son schéma" } }, condition: { label: "condition" , texte: { regime: "technique"} }, psych: { label: "état psychologique", texte: { regime: "technique" } }, skills: { label: "Compétences du Test" }, attackType: { label: "type d’attaque"  }, domaines: { label: 'Domaines du Sort lancé', texte: { regime: 'technique' } }, parLeLanceur: { label: "du fait du lanceur" }, surLeSortOuvert: { label: "sur le Sort que la source ouvre" }, coupCritique: { label: "sur Coup Critique seulement" }, optional: { label: "facultatif" }, memeRange: { label: "même rangé", hint: "L’effet se joue aussi quand l’objet n’est pas porté" }, tousLes: { label: "période", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }), 'construire', 'triggeredEffect');
+  }).check(controlerLaJaugeDeLEffet), { trigger: { label: "déclenchement"  }, on: { label: "cible"  }, flow: { label: "enchaînement", transparent: true, texte: { regime: "technique", usage: "Flow paramétré par son schéma" } }, etat: { label: "condition" , texte: { regime: "technique"} }, psychType: { label: "état psychologique", texte: { regime: "technique" } }, skills: { label: "Compétences du Test" }, attackType: { label: "type d’attaque"  }, domains: { label: 'Domaines du Sort lancé', texte: { regime: 'technique' } }, parLeLanceur: { label: "du fait du lanceur" }, surLeSortOuvert: { label: "sur le Sort que la source ouvre" }, coupCritique: { label: "sur Coup Critique seulement" }, optional: { label: "facultatif" }, memeRange: { label: "même rangé", hint: "L’effet se joue aussi quand l’objet n’est pas porté" }, tousLes: { label: "période", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }), 'construire', 'triggeredEffect');
 }
 
 const CIBLES_UNIQUES: readonly unknown[] = ['heros', 'membreAuHasard'] satisfies z.infer<typeof cibleDeFeuilleSchema>[];

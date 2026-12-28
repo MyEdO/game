@@ -28,7 +28,7 @@ import type { PendingCast } from './pendings/incantation';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const sort = (id: string, champs: object) => ({
-  id, type: 'spells', label: id, family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 0, range: { kind: 'touch' },
+  id, type: 'spells', label: id, famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 0, range: { kind: 'touch' },
   target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 }, desc: '', source: SOURCE, ...champs,
 });
 const auCible = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } });
@@ -46,11 +46,11 @@ function documents(): Record<string, unknown> {
   return {
     ...base,
     'spells.json': [...(base['spells.json'] ?? []),
-      sort(TOUCHER, { effects: FORCE }), sort(DU_DOMAINE, { effects: FORCE, domainId: { id: 'feu' } }), sort(A_LA_MAIN, { effects: FORCE, contactALaMain: true }),
-      sort(MIRACLE, { effects: FORCE, family: 'invocation', ecole: 'Invocation' }), sort(FRAPPER, { missile: true, damage: 6 })],
+      sort(TOUCHER, { effects: FORCE }), sort(DU_DOMAINE, { effects: FORCE, domain: { id: 'feu' } }), sort(A_LA_MAIN, { effects: FORCE, contactALaMain: true }),
+      sort(MIRACLE, { effects: FORCE, famille: 'invocation', ecole: 'Invocation' }), sort(FRAPPER, { missile: true, damage: 6 })],
     'trappings.json': [...(base['trappings.json'] ?? []), {
       id: BATON, type: 'trappings', label: 'Bâton de fixture', accord: 'masculin', categorie: 'melee', subType: { id: 'armes-d-hast' }, enc: 2, availability: null, hands: 2,
-      reach: 'Très longue', loc: null, pa: null, damage: { plusBF: true, flat: 4 }, qualities: [], price: null, source: SOURCE, capabilities: { prolongeLeContact: true },
+      reach: 'Très longue', localisation: null, pa: null, damage: { plusBF: true, flat: 4 }, qualities: [], price: null, source: SOURCE, capabilities: { prolongeLeContact: true },
     }],
   };
 }

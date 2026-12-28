@@ -514,7 +514,7 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
   const libres = effectifDeLaCompagnie(s, s.compagnieDuGroupe);
   const rangs = rangsDeLaBande(s, s.compagnieDuGroupe);
   const geole = libres.some((h) => !h.dead) ? undefined : retenusDuGroupe(s).find((d) => !d.heros.dead);
-  const vers = but?.vers?.qui !== undefined && but.vers.lieu.id === ici?.id ? versLaPersonne(s, but.vers.qui) : null;
+  const vers = but?.vers?.who !== undefined && but.vers.lieu.id === ici?.id ? versLaPersonne(s, but.vers.who) : null;
   const porteurs = geole ? [] : porteursEnVue(s).flatMap(({ id, genre, nom, pos }): PorteurEnScene[] => (nom === undefined ? [] : [{
     id, nom, role: genre === 'personnage' ? metierEnVue(s, id) : roleDeLaChose(s, id), pos: { ...pos, z: pos.z ?? 0 }, personne: genre === 'personnage',
     cle: vers !== null && vers !== 'sortir' && vers.entite === id,
@@ -537,7 +537,7 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
     ambition: tenues[0]?.ambition.titre ?? null,
     chapitre: tenues[0] && !but?.vers ? chapitreClos(tenues[0]) : null,
     but: geole ? { titre: t('ecran.enScene.captif'), texte: texteDeLaGeole(s, geole), ou: null, depart: null, aborder: null } : but ? {
-      titre: but.titre, texte: but.text,
+      titre: but.titre, texte: but.texte,
       ou: s.worldMap?.places.find((p) => p.id === but.vers?.lieu.id)?.label ?? null,
       depart: but.vers && (vers === null || vers === 'sortir') ? departEnScene(s, but.vers.lieu.id) : null,
       aborder: cle ? { geste: t(cle.personne ? 'ecran.enScene.parler' : 'ecran.enScene.approcher', { nom: cle.nom }), jeu: cle.jeu }

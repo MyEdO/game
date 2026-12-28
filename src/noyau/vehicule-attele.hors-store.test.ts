@@ -47,7 +47,7 @@ import { fermeturesDuFlux } from './verbesOuverts';
 const SOURCE = { book: 'LDB', page: 0 };
 const feuille = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: liste } });
 const ops = (...liste: object[]) => [{ trigger: 'onHit', on: 'soi', flow: feuille(...liste) }];
-const geste = (id: string, label: string, effects: object[]) => ({ id, type: 'maneuvers', label, kind: 'technique', activation: 'free', coutEnAvantage: 0, mouvement: 'entier', ciblage: 'soi', effects, rendu: null, source: SOURCE });
+const geste = (id: string, label: string, effects: object[]) => ({ id, type: 'maneuvers', label, kind: 'technique', activation: 'free', coutEnAvantage: 0, movement: 'entier', ciblage: 'soi', effects, rendu: null, source: SOURCE });
 
 poserLeDataset('maneuvers', (l) => [...l,
   geste('ruee-de-test', 'Ruée', ops({ op: 'avancerLaCoque' })),
@@ -1319,7 +1319,7 @@ describe('un véhicule incontrôlable', () => {
     aLui(hero());
     const zones = zonesDeLEcran(g(), projeter(g(), 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(g()), null, null, []);
     const actif = zones['combat.actif'].flatMap((e) => (e.type === 'entite' ? e.elements : []));
-    expect(actif.find((e) => e.id === 'vehicule/etat/vehicule-incontrolable')).toMatchObject({ libelle: 'Véhicule incontrôlable', detail: `Encore 3 Rounds. ${entreeDe('etats', 'vehicule-incontrolable', cat())!.recover!.enjeu}` });
+    expect(actif.find((e) => e.id === 'vehicule/etat/vehicule-incontrolable')).toMatchObject({ libelle: 'Véhicule incontrôlable', detail: `Encore 3 Rounds. ${entreeDe('etats', 'vehicule-incontrolable', cat())!.recover!.stake}` });
   });
 
   it('conducteur assommé en marche : incontrôlable de même', () => {

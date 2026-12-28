@@ -33,7 +33,7 @@ type Niveau = NonNullable<LivreDeTest['careerLevels.json']>[number];
 
 const armure = (id: string, pa: number): Armure => ({
   id, type: 'trappings', label: id, accord: 'masculin', categorie: 'armor', subType: null,
-  availability: null, qualities: [], price: null, source: SOURCE, pa, loc: 'Corps',
+  availability: null, qualities: [], price: null, source: SOURCE, pa, localisation: 'Corps',
 });
 
 const niveau = (level: number, trappings: Niveau['trappings']): Niveau => ({
@@ -152,7 +152,7 @@ it('juge et porte le parcours d’un PNJ à un niveau du seul catalogue transmis
   const source: LivreDeTest = {
     ...livre,
     'creatures.json': [{
-      id: creature, type: 'creatures', label: 'PNJ de test', source: SOURCE, title: null, folder: null,
+      id: creature, type: 'creatures', label: 'PNJ de test', source: SOURCE, titre: null, folder: null,
       char: { force: 30, B: 10 }, traits: [], optionals: [], skills: [], talents: [], trappings: [],
       spells: [], grantGroups: [], appearance: { species: 'humain' },
     }],
@@ -265,7 +265,7 @@ it('juge l’ouverture de l’interlude et lit sa rangée et sa compétence de g
     'skills.json': [{ id: skill, type: 'skills', label: 'Compétence de gain', characteristic: 'sociabilite', acces: 'base', source: SOURCE }],
     'tables.json': [{
       id: table, type: 'tables', kind: 'tiree', label: 'Table privée', die: { n: 1, sides: 10 },
-      enjeu: { key: { dataset: 'combat', kind: 'interlude-evenement' } },
+      stake: { key: { dataset: 'combat', kind: 'interlude-evenement' } },
       entries: [{ id: rang, label: rang, min: 1, max: 10, ops: [] }],
     }],
   });
@@ -304,8 +304,8 @@ it('rend et joue les tirages de création sous le catalogue de la même partie',
     'races.json': [{
       id: 'humain', type: 'races', label: 'Humain', individu: 'Humain', groupe: 'Humains', source: SOURCE, maleFirstNames: [prenom], femaleFirstNames: [], lastNames: ['Test'],
       age: { dice: { n: 1, sides: 10, plus: 15 }, source: SOURCE }, taille: { dice: { n: 5, sides: 10, plus: 145 }, source: SOURCE },
-      eyes: { source: SOURCE, tirages: 1, entries: [{ id: 'couleur', label: 'Couleur', min: 2, max: 20 }] },
-      hairs: { source: SOURCE, entries: [{ id: 'couleur', label: 'Couleur', min: 2, max: 20 }] },
+      yeux: { source: SOURCE, tirages: 1, entries: [{ id: 'couleur', label: 'Couleur', min: 2, max: 20 }] },
+      cheveux: { source: SOURCE, entries: [{ id: 'couleur', label: 'Couleur', min: 2, max: 20 }] },
     }],
     'eyes.json': { id: 'couleur-des-yeux', type: 'eyes', label: 'Yeux', source: SOURCE, tirage: { die: { n: 2, sides: 10 } } },
   });

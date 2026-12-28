@@ -266,7 +266,7 @@ export function avecLaBenediction<O extends GameOp>(ops: readonly O[], benedicti
     if (o.op === 'sortOuvert' && !o.spell) return { ...o, spell: { id: benediction }, ...(dieu === undefined ? {} : { dieu: { id: dieu } }) };
     if (o.op !== 'grantReverseToken' || !o.deLaBenediction) return o;
     const { deLaBenediction: _, ...jeton } = o;
-    return { ...jeton, sort: { id: benediction } } as O;
+    return { ...jeton, spell: { id: benediction } } as O;
   });
 }
 

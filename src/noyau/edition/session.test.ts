@@ -139,7 +139,7 @@ const point = (x: number, y: number) => ({ case: { x, y }, f: { x, y } });
 const RADE: Scene = {
   ...emptyScene('rade', 24, 14),
   entities: [
-    { id: 'cogue-pirate', kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 18, y: 7 }, facing: 'O', upgrades: [{ id: 'renforce', value: 1 }], postes: [{ engin: { id: 'canon-moyen' }, side: 'tribord', crewIds: [], ammo: { 'boulet-et-poudre': 12 }, selectedAmmo: { id: 'boulet-et-poudre' } }] },
+    { id: 'cogue-pirate', kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 18, y: 7 }, facing: 'O', upgrades: [{ id: 'renforce', value: 1 }], postes: [{ engin: { id: 'canon-moyen' }, side: 'tribord', crewIds: [], munitions: { 'boulet-et-poudre': 12 }, selectedAmmo: { id: 'boulet-et-poudre' } }] },
     { id: 'louve', kind: 'personnage', vehicule: { id: 'loup-imperial' }, pos: { x: 3, y: 7 }, facing: 'E' },
     { id: 'pirate-1', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 11, y: 2 } },
     { id: 'pirate-2', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 11, y: 11 } },
@@ -853,7 +853,7 @@ describe('le retrait d’un champ que son objet exige (#3606)', () => {
   const FLUX = { kind: 'si', condition: { kind: 'flag', expr: 'porte_ouverte' }, alors: { kind: 'effet', effet: { type: 'setFlag', flag: 'entre' } }, sinon: { kind: 'effet', effet: { type: 'setFlag', flag: 'refoule' } } };
 
   it('vidé, le drapeau de la condition d’un flux `si` est requis : le flux, qui exige encore sa suite, reste entier', () => {
-    const dialogue = { id: 'dlg1', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Une porte close.', choices: [{ id: 'choix1', label: 'Entrer', flow: FLUX }] }] };
+    const dialogue = { id: 'dlg1', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Une porte close.', choix: [{ id: 'choix1', label: 'Entrer', flow: FLUX }] }] };
     const s = ouverteSur({ ...emptyScene('retrait', 6, 6), dialogues: [dialogue] } as unknown as Scene);
     const g = retrait('dialogue', 'dlg1', ['nodes', 0, 'choices', 0, 'flow', 'condition', 'expr']);
     expect(refusDeLaValeur(s, g)).toBe('requis');
@@ -951,7 +951,7 @@ describe('le porteur `entite` du geste `valeur` (#3606 M1a à M1d)', () => {
     const ecrit = jouer(pose, valeur(id, ['merchant'], valeurNeuveDe(merchant.noeud)), valeur(id, ['merchant', 'archetype', 'id'], second.id),
       valeur(id, ['merchant', 'settlement'], 'ville'), valeur(id, ['merchant', 'resaleRate'], 0.25), valeur(id, ['merchant', 'buyMarkup'], 1.5), valeur(id, ['merchant', 'restockDays'], 3),
       valeur(id, ['merchant', 'guild'], true), valeur(id, ['merchant', 'marketMode'], 'simplifie'), valeur(id, ['merchant', 'tenirComptes'], false));
-    expect(marchand(ecrit)).toEqual({ archetype: { id: second.id }, settlement: 'ville', resaleRate: 0.25, buyMarkup: 1.5, restockDays: 3, guild: true, marketMode: 'simplifie', tenirComptes: false });
+    expect(marchand(ecrit)).toEqual({ merchantArchetype: { id: second.id }, settlement: 'ville', resaleRate: 0.25, buyMarkup: 1.5, restockDays: 3, guild: true, marketMode: 'simplifie', tenirComptes: false });
     expect([
       refusDeLaValeur(ecrit, valeur(id, ['merchant', 'archetype', 'id'], 'inconnu')),
       refusDeLaValeur(ecrit, valeur(id, ['merchant', 'settlement'], 'hameau')),
@@ -984,7 +984,7 @@ describe('le porteur `entite` du geste `valeur` (#3606 M1a à M1d)', () => {
   });
 
   it('le dialogue se choisit parmi exactement ceux que sa scène déclare, entier ou par son identifiant ; une scène sans dialogue ne l’offre pas (#3606 M1d)', () => {
-    const dialogue = (id: string) => ({ id, start: { id: 'n1' }, nodes: [{ id: 'n1', choices: [] }] });
+    const dialogue = (id: string) => ({ id, start: { id: 'n1' }, nodes: [{ id: 'n1', choix: [] }] });
     const scene = { ...emptyScene('m1d', 6, 6), dialogues: [dialogue('dlg-a'), dialogue('dlg-b')] };
     const pose = poser('humain', 1, NARRATIF_VIDE, scene);
     const id = idDe(pose);
@@ -1003,7 +1003,7 @@ describe('le porteur `entite` du geste `valeur` (#3606 M1a à M1d)', () => {
     const place: Scene = {
       ...emptyScene('place', 6, 6),
       entities: [
-        { id: 'medecin', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 1, y: 1 }, merchant: { archetype: { id: 'medecin' } } },
+        { id: 'medecin', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 1, y: 1 }, merchant: { merchantArchetype: { id: 'medecin' } } },
         { id: 'badaud', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 2, y: 1 } },
         { id: 'brasero', kind: 'prop', decor: { id: 'brasero' }, pos: { x: 3, y: 3 } },
       ],
@@ -1020,8 +1020,8 @@ describe('le porteur `entite` du geste `valeur` (#3606 M1a à M1d)', () => {
 
   it.each([
     [{ type: 'setVessel', navire: { id: 'cogue' } }, 'navire', 'loup-imperial', ['diligence', 'navire-inconnu']],
-    [{ type: 'castSpell', casterId: 'lanceur', sort: { id: 'chute' } }, 'sort', 'flechette', ['sort-inconnu']],
-    [{ type: 'learnSpell', sort: { id: 'chute' } }, 'sort', 'flechette', ['sort-inconnu']],
+    [{ type: 'castSpell', casterId: 'lanceur', spell: { id: 'chute' } }, 'sort', 'flechette', ['sort-inconnu']],
+    [{ type: 'learnSpell', spell: { id: 'chute' } }, 'sort', 'flechette', ['sort-inconnu']],
   ] as const satisfies readonly (readonly [Effect, string, string, readonly string[]])[])(
     'la référence de l’effet %j se choisit et s’écrit dans son catalogue',
     (effet, champ, cible, refuses) => {
@@ -1104,7 +1104,7 @@ describe('le porteur `entite` du geste `valeur` (#3606 M1a à M1d)', () => {
     const posee = jouer(avecTrait, valeur(id, ['combat', 'optionals', 0], note));
     expect(entiteDeLaSelection(sceneEditee(posee), posee.sel)?.combat?.optionals).toEqual([note]);
     const editee = jouer(posee, valeur(id, ['combat', 'optionals', 0, 'wounds'], 30));
-    expect(entiteDeLaSelection(sceneEditee(editee), editee.sel)?.combat?.optionals?.[0], 'posée, la note s’édite').toEqual({ ...note, wounds: 30 });
+    expect(entiteDeLaSelection(sceneEditee(editee), editee.sel)?.combat?.optionals?.[0], 'posée, la note s’édite').toEqual({ ...note, blessures: 30 });
   });
 
   it('les fautes croisées d’une entité (`refusDeLEntite`) : le type non nommé, deux corps, le PNJ de carrière fautif, le calage et le cap d’un décor, que le `superRefine` de `sceneEntitySchema` dit à leur champ (#1882)', () => {
@@ -1195,7 +1195,7 @@ describe('le navire de la scène éditée (#3772)', () => {
       // Les ponts du navire se posent dans la vue de l'éditeur : les documents qu'une pose lit sont ceux du banc.
       ...livreDe(banc),
       'terrains.json': [eauDuBassin, ...banc['terrains.json'].filter((t) => t.id !== eauDuBassin.id)],
-      'books.json': [...banc['books.json'], { id: 'livre-du-navire-de-test', type: 'books', label: 'Livre du navire', abbr: 'NAV', language: 'VF', folder: null }],
+      'books.json': [...banc['books.json'], { id: 'livre-du-navire-de-test', type: 'books', label: 'Livre du navire', abbr: 'NAV', langue: 'VF', folder: null }],
       'vehicles.json': [fiche],
     });
     const catB = catalogueDeTest({ ...livreDe(catA), 'vehicles.json': [vehiculeDuLivreDeTest(fiche.id)] });
@@ -1421,13 +1421,13 @@ describe('les postes d’une coque au formulaire tiré du schéma (#3606 M1f)', 
     expect([...(choix(cogue, ['postes', 0, 'ammo']) as string[])].sort(), 'canon → boulet et mitraille seulement').toEqual(['boulet-et-poudre', 'mitraille-et-poudre']);
     expect(choix(jouer(ajoute, valeur(['postes', postes.length, 'engin', 'id'], 'belier-ade2')), ['postes', postes.length, 'ammo']), 'bélier → aucune').toEqual([]);
     expect(refusDeLaValeur(cogue, valeur(['postes', 0, 'ammo', 'carreau-de-baliste'], 2)), 'un carreau n’est pas offert au coffre d’un canon').toBe('nonOffert');
-    const canonACarreaux = { ...coque(cogue), postes: [{ engin: { id: 'canon-moyen' }, ammo: { 'carreau-de-baliste': 2, 'boulet-et-poudre': 4 } }] };
+    const canonACarreaux = { ...coque(cogue), postes: [{ engin: { id: 'canon-moyen' }, munitions: { 'carreau-de-baliste': 2, 'boulet-et-poudre': 4 } }] };
     expect(refusDeLEntite(canonACarreaux as EntiteAJuger, catalogueDuProcessus()), 'le parse refuse un carreau au coffre d’un canon')
       .toEqual([{ chemin: ['postes', 0, 'ammo', 'carreau-de-baliste'], message: expect.stringContaining('ne charge pas') }]);
     const dote = jouer(cogue, valeur(['postes', 0, 'ammo', 'mitraille-et-poudre'], 3));
-    expect(coque(dote).postes![0].ammo).toMatchObject({ 'mitraille-et-poudre': 3 });
+    expect(coque(dote).postes![0].munitions).toMatchObject({ 'mitraille-et-poudre': 3 });
     expect(refusDeLaValeur(dote, valeur(['postes', 0, 'ammo', 'mitraille-et-poudre'], 0)), 'une quantité nulle').toEqual({ regle: 'Trop petit : nombre doit être >=1' });
-    expect(choix(dote, ['postes', 0, 'selectedAmmo', 'id'])).toEqual(Object.keys(coque(dote).postes![0].ammo!));
+    expect(choix(dote, ['postes', 0, 'selectedAmmo', 'id'])).toEqual(Object.keys(coque(dote).postes![0].munitions!));
     const choisie = jouer(dote, valeur(['postes', 0, 'selectedAmmo', 'id'], 'mitraille-et-poudre'));
     expect(coque(choisie).postes![0].selectedAmmo).toEqual({ id: 'mitraille-et-poudre' });
     expect(refusDeLaValeur(choisie, valeur(['postes', 0, 'ammo', 'mitraille-et-poudre'], undefined)), 'la munition choisie quitte le coffre')
@@ -1443,7 +1443,7 @@ describe('les postes d’une coque au formulaire tiré du schéma (#3606 M1f)', 
 
 describe('les dialogues de la scène éditée, par la table d’écriture de leur sorte (#3606 M3b1b)', () => {
   const jouer = (s: SessionDEdition, ...gestes: GesteDEdition[]) => gestes.reduce(editer, s);
-  const dialogue = (id: string, nodes: Scene['dialogues'][number]['nodes'] = [{ id: 'n1', choices: [] }]) => ({ id, start: { id: nodes[0].id }, nodes });
+  const dialogue = (id: string, nodes: Scene['dialogues'][number]['nodes'] = [{ id: 'n1', choix: [] }]) => ({ id, start: { id: nodes[0].id }, nodes });
   /** Le dialogue `accueil`, ouvert par le PNJ `aubergiste` ; `rumeurs`, par le déclencheur `seuil` ; `libre`, par personne. */
   const AUBERGE: Scene = {
     ...emptyScene('auberge', 6, 6),
@@ -1490,10 +1490,10 @@ describe('les dialogues de la scène éditée, par la table d’écriture de leu
   });
 
   it('identifier un nœud du dialogue sélectionné le renomme, propagé au départ et à chaque suite ; un nom pris est sans objet', () => {
-    const scene = { ...AUBERGE, dialogues: [dialogue('libre', [{ id: 'n1', choices: [{ id: 'c1', label: 'Et ?', next: { id: 'n2' } }] }, { id: 'n2', choices: [{ id: 'c2', label: 'Encore', next: { id: 'n2' } }] }])] };
+    const scene = { ...AUBERGE, dialogues: [dialogue('libre', [{ id: 'n1', choix: [{ id: 'c1', label: 'Et ?', next: { id: 'n2' } }] }, { id: 'n2', choix: [{ id: 'c2', label: 'Encore', next: { id: 'n2' } }] }])] };
     const s = jouer(ouverteSur(scene), { geste: 'selectionner', porteur: { sorte: 'dialogue', id: 'libre' } });
     const suite = sceneEditee(jouer(s, { geste: 'identifier', element: 'n2', id: ' suite ' })).dialogues[0];
-    expect([suite.nodes.map((n) => n.id), suite.nodes.map((n) => n.choices[0].next?.id)]).toEqual([['n1', 'suite'], ['suite', 'suite']]);
+    expect([suite.nodes.map((n) => n.id), suite.nodes.map((n) => n.choix[0].next?.id)]).toEqual([['n1', 'suite'], ['suite', 'suite']]);
     expect(sceneEditee(jouer(s, { geste: 'identifier', element: 'n1', id: 'tete' })).dialogues[0].start).toEqual({ id: 'tete' });
     expect(jouer(s, { geste: 'identifier', element: 'n1', id: 'n2' })).toBe(s);
     expect([refusDuRenommage(s, { geste: 'identifier', element: 'n1', id: 'n2' }), refusDuRenommage(s, { geste: 'identifier', element: 'n1', id: ' ' })]).toEqual(['Identifiant « n2 » déjà porté par le nœud 2', 'Identifiant vide']);
@@ -1501,14 +1501,14 @@ describe('les dialogues de la scène éditée, par la table d’écriture de leu
 
   it('identifier une réponse d’un nœud, adressée par son nœud, la renomme sur un cran ; vide ou déjà portée dans le nœud, le refus se dit ; libre dans un autre nœud (#4234)', () => {
     const scene = { ...AUBERGE, dialogues: [dialogue('libre', [
-      { id: 'n1', choices: [{ id: 'choix-1', label: 'Oui', next: { id: 'n2' } }, { id: 'choix-2', label: 'Non' }] },
-      { id: 'n2', choices: [{ id: 'choix-1', label: 'Fin' }] },
+      { id: 'n1', choix: [{ id: 'choix-1', label: 'Oui', next: { id: 'n2' } }, { id: 'choix-2', label: 'Non' }] },
+      { id: 'n2', choix: [{ id: 'choix-1', label: 'Fin' }] },
     ])] };
     const s = jouer(ouverteSur(scene), { geste: 'selectionner', porteur: { sorte: 'dialogue', id: 'libre' } });
     const accepter: GesteDEdition = { geste: 'identifier', parent: 'n1', element: 'choix-1', id: ' accepter ' };
     const renomme = jouer(s, accepter);
-    expect(sceneEditee(renomme).dialogues[0].nodes.map((n) => n.choices.map((c) => c.id))).toEqual([['accepter', 'choix-2'], ['choix-1']]);
-    expect(sceneEditee(renomme).dialogues[0].nodes[0].choices[0]).toEqual({ id: 'accepter', label: 'Oui', next: { id: 'n2' } });
+    expect(sceneEditee(renomme).dialogues[0].nodes.map((n) => n.choix.map((c) => c.id))).toEqual([['accepter', 'choix-2'], ['choix-1']]);
+    expect(sceneEditee(renomme).dialogues[0].nodes[0].choix[0]).toEqual({ id: 'accepter', label: 'Oui', next: { id: 'n2' } });
     expect(renomme.historique.passe.length, 'un seul cran').toBe(s.historique.passe.length + 1);
     expect(sceneEditee(jouer(renomme, { geste: 'annuler' }))).toEqual(sceneEditee(s));
     const doublon: GesteDEdition = { geste: 'identifier', parent: 'n1', element: 'choix-2', id: 'accepter' };
@@ -1517,7 +1517,7 @@ describe('les dialogues de la scène éditée, par la table d’écriture de leu
     expect([jouer(renomme, vide), refusDuRenommage(renomme, vide)]).toEqual([renomme, 'Identifiant vide']);
     const ailleurs: GesteDEdition = { geste: 'identifier', parent: 'n2', element: 'choix-1', id: 'accepter' };
     expect(refusDuRenommage(renomme, ailleurs), 'l’identité d’une réponse est unique dans son nœud').toBeNull();
-    expect(sceneEditee(jouer(renomme, ailleurs)).dialogues[0].nodes.map((n) => n.choices.map((c) => c.id))).toEqual([['accepter', 'choix-2'], ['accepter']]);
+    expect(sceneEditee(jouer(renomme, ailleurs)).dialogues[0].nodes.map((n) => n.choix.map((c) => c.id))).toEqual([['accepter', 'choix-2'], ['accepter']]);
   });
 
   it('le déclencheur se renomme et se retire par la table de sa sorte, comme avant elle', () => {
@@ -1530,7 +1530,7 @@ describe('les dialogues de la scène éditée, par la table d’écriture de leu
   });
 
   it('un avertissement d’un dialogue sélectionne ce dialogue', () => {
-    const casse = { ...AUBERGE, dialogues: [...AUBERGE.dialogues, { id: 'casse', start: { id: 'absent' }, nodes: [{ id: 'n1', choices: [] }] }] };
+    const casse = { ...AUBERGE, dialogues: [...AUBERGE.dialogues, { id: 'casse', start: { id: 'absent' }, nodes: [{ id: 'n1', choix: [] }] }] };
     const s = ouverteSur(casse);
     const rang = avertissementsDeLaSession(s).findIndex((w) => w.scope === 'dialogue' && w.refId === 'casse');
     expect(rang).toBeGreaterThanOrEqual(0);
@@ -1647,7 +1647,7 @@ describe('les rencontres de la scène éditée, par la table d’écriture de le
     const ship = { crew: 1, longueurM: 5, capacity: 1, oars: { m: 2, crew: 1 }, traits: [] };
     const catA = catalogueDeTest({
       'terrains.json': [...CAT['terrains.json'].filter((t) => t.id !== eauDuBassin.id), eauDuBassin],
-      'books.json': [{ id: 'livre-du-navire-de-test', type: 'books', label: 'Livre du quai', abbr: 'QUAI', language: 'VF', folder: null }],
+      'books.json': [{ id: 'livre-du-navire-de-test', type: 'books', label: 'Livre du quai', abbr: 'QUAI', langue: 'VF', folder: null }],
       'vehicles.json': [{ ...fiche, manoeuvre: 0, ship }, routier],
     });
     const catB = catalogueDeTest({ ...livreDe(catA), 'vehicles.json': [{ ...fiche, hull: undefined, manoeuvre: 0, ship }, routier] });
@@ -1860,7 +1860,7 @@ describe('l’historique de l’éditeur tient le projet et sa scène montrée (
 
 describe('les renommages de scène, d’entrée et de dialogue du projet (#3483)', () => {
   const transition = (id: string, entry = 'quai'): Effect => ({ type: 'transition', scene: { id }, entry });
-  const dialogue = (id: string) => ({ id, start: { id: 'debut' }, nodes: [{ id: 'debut', desc: 'Bienvenue sur les deux rives.', choices: [] }] });
+  const dialogue = (id: string) => ({ id, start: { id: 'debut' }, nodes: [{ id: 'debut', desc: 'Bienvenue sur les deux rives.', choix: [] }] });
   const objet = objetDeCampagne({}, CAT);
   const bourg: Scene = {
     ...emptyScene('charge', 4, 4),
@@ -1897,7 +1897,7 @@ describe('les renommages de scène, d’entrée et de dialogue du projet (#3483)
     routes: [{
       id: 'route', a: { id: lieuDeTest('lieu-bourg') }, b: { id: lieuDeTest('lieu-val') }, km: 12, modes: ['pied'],
       ambush: { scene: { id: 'charge' }, entry: 'quai', encounter: 'embuscade' },
-      perils: [{ label: 'Détour', chancePct: 10, effects: [transition('charge')] }],
+      perils: [{ label: 'Détour', chance: 10, effects: [transition('charge')] }],
     }],
   };
   const campagne = {
@@ -2645,7 +2645,7 @@ describe('le narratif, document ouvert du menu Fichier, ses registres par la tab
     expect(jouer(s, { geste: 'forme', kind: 'enum' }), 'sa forme').toBe(s);
     const avecIdentite = jouer(heros, valeur('etats', 'humeur', ['forme', 'identite'], identiteNeuve()));
     expect([refusDeForme(projetEdite(avecIdentite), 'humeur', avecIdentite.catalogue), jouer(avecIdentite, { geste: 'forme', kind: 'enum' })]).toEqual(['Retirez d’abord l’identité de l’état : une autre forme n’en porte pas.', avecIdentite]);
-    const pose: Scene = { ...RELAIS, triggers: [{ ...RELAIS.triggers[0], id: 't1', flow: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'poserEtat', etat: 'humeur', valeur: 'calme' } }] } }] } as Scene;
+    const pose: Scene = { ...RELAIS, triggers: [{ ...RELAIS.triggers[0], id: 't1', flow: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'poserEtat', etat: 'humeur', value: 'calme' } }] } }] } as Scene;
     const designe = choisir(jouer(ouvrirLEdition({ scenes: [pose], narratif: NARRATIF } as ProjetDEdition, { duDepot: false }), { geste: 'document', document: 'narratif' }), 'etats', 'humeur');
     expect(refusDeForme(projetEdite(designe), 'humeur', designe.catalogue)).toMatch(/^Encore désigné par : scène « Le relais »/);
     expect(jouer(designe, { geste: 'forme', kind: 'heros' })).toBe(designe);
@@ -2664,10 +2664,10 @@ describe('le narratif, document ouvert du menu Fichier, ses registres par la tab
       { valeur: { espece: 'humain', sexe: 'F', valeurs: [] }, libelle: 'Humain féminin', refus: null },
     ]);
     const ligne = jouer(pose, valeur('etats', 'humeur', ici('lignes', 0), lignes[0].valeur));
-    expect(identite(ligne).lignes).toEqual([{ espece: 'humain', sexe: 'M', valeurs: [{ repere: 'repere-1', valeur: '' }] }]);
+    expect(identite(ligne).lignes).toEqual([{ race: 'humain', sex: 'M', valeurs: [{ repere: 'repere-1', value: '' }] }]);
     expect(choixDuChamp('etats', etat(ligne), ici('lignes', 1), cadreDeLaSession(ligne))!.some((c) => jsonCanonique(c.valeur) === jsonCanonique(lignes[0].valeur)), 'une espèce et un sexe pris').toBe(false);
     const repere = jouer(ligne, valeur('etats', 'humeur', ici('reperes', 1), { id: 'repere-2', fragment: '' }));
-    expect(identite(repere).lignes[0].valeurs).toEqual([{ repere: 'repere-1', valeur: '' }, { repere: 'repere-2', valeur: '' }]);
+    expect(identite(repere).lignes[0].valeurs).toEqual([{ repere: 'repere-1', value: '' }, { repere: 'repere-2', value: '' }]);
     const renomme = jouer(repere, { geste: 'identifier', element: 'repere-2', id: 'titre' });
     expect([identite(renomme).reperes.map((r) => r.id), identite(renomme).lignes[0].valeurs.map((v) => v.repere)]).toEqual([['repere-1', 'titre'], ['repere-1', 'titre']]);
     expect(refusDuRenommage(renomme, { geste: 'identifier', element: 'titre', id: 'repere-1' })).toBe('Identifiant « repere-1 » déjà porté par le repère 1');
@@ -2684,7 +2684,7 @@ describe('le narratif, document ouvert du menu Fichier, ses registres par la tab
     const forme = (x: SessionDEdition) => narratif(x).etats[0].forme as { kind: string; identite?: ReturnType<typeof identiteNeuve> };
     const pose = jouer(s, valeur('etats', 'humeur', ici(), identiteNeuve()), valeur('etats', 'humeur', ici('lignes', 0), { espece: 'humain', sexe: 'M', valeurs: [] }), valeur('etats', 'humeur', ici('lignes', 1), { espece: 'humain', sexe: 'F', valeurs: [] }));
     const sansLigne = jouer(pose, valeur('etats', 'humeur', ici('lignes', 0)));
-    expect([forme(sansLigne).identite?.lignes, sansLigne.historique.passe.length]).toEqual([[{ espece: 'humain', sexe: 'F', valeurs: [{ repere: 'repere-1', valeur: '' }] }], pose.historique.passe.length + 1]);
+    expect([forme(sansLigne).identite?.lignes, sansLigne.historique.passe.length]).toEqual([[{ race: 'humain', sex: 'F', valeurs: [{ repere: 'repere-1', value: '' }] }], pose.historique.passe.length + 1]);
     expect(refusDeLaValeur(sansLigne, valeur('etats', 'humeur', ici('lignes', 0, 'valeurs', 0, 'repere'), 'autre'))).toBe('nonOffert');
     const sansIdentite = jouer(sansLigne, valeur('etats', 'humeur', ici()));
     expect([forme(sansIdentite), refusDeForme(projetEdite(sansIdentite), 'humeur', sansIdentite.catalogue)]).toEqual([{ kind: 'heros' }, undefined]);

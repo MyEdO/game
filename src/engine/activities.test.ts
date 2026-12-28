@@ -79,7 +79,7 @@ const talent = (id: string, extra: Partial<TalentDeTest> = {}): TalentDeTest =>
   ({ id, type: 'talents', label: `Talent ${id}`, max: 3, test: null, specs: [], source, ...extra });
 const competence = (id: string, characteristic: CompetenceDeTest['characteristic'], acces: CompetenceDeTest['acces'], extra: Partial<CompetenceDeTest> = {}): CompetenceDeTest =>
   ({ id, type: 'skills', label: `Compétence ${id}`, characteristic, acces, specs: [], source, ...extra });
-const PAR_DR = { aLaReussite: 1, perSL: { every: 1, amount: 1 } };
+const PAR_DR = { aLaReussite: 1, parDR: { every: 1, amount: 1 } };
 const vide = catalogueDeTest({});
 const CARRIERE = idDeFixtureSousCatalogue('career', 'carriere-de-test', undefined, vide);
 const cat = catalogueDeTest({
@@ -90,9 +90,9 @@ const cat = catalogueDeTest({
     fourrage: { recherche: PAR_DR, chasse: PAR_DR, piegeage: PAR_DR },
   }, BAREME_DE_TEST],
   'books.json': [
-    { id: 'livre-de-test', type: 'books', label: 'Livre de test', abbr: 'T', language: 'VF', folder: null },
-    { id: 'livre-4e', type: 'books', label: 'Cœur 4e', abbr: 'T4', language: 'VF', folder: null, coeur: '4e' },
-    { id: 'livre-5e', type: 'books', label: 'Cœur 5e', abbr: 'T5', language: 'VF', folder: null, coeur: '5e' },
+    { id: 'livre-de-test', type: 'books', label: 'Livre de test', abbr: 'T', langue: 'VF', folder: null },
+    { id: 'livre-4e', type: 'books', label: 'Cœur 4e', abbr: 'T4', langue: 'VF', folder: null, coeur: '4e' },
+    { id: 'livre-5e', type: 'books', label: 'Cœur 5e', abbr: 'T5', langue: 'VF', folder: null, coeur: '5e' },
   ],
   'skills.json': [
     competence('perception', 'initiative', 'base'),
@@ -303,7 +303,7 @@ describe('postes d’Étape : agrégation des issues (EDOC 8 l.131)', () => {
   });
 
   it('l’issue d’Étape d’une bande remplace celle de l’Activité ; un seul échec qui la porte la vaut au groupe ; Lustria 83 l.80', () => {
-    const garde = { ...entreeDe('activities', 'guet', cat)!, outcomes: [{ on: 'echec' as const, palier: 'impressionnant' as const, stageOutcome: 'rencontreInversee' as const }] };
+    const garde = { ...entreeDe('activities', 'guet', cat)!, issues: [{ on: 'echec' as const, palier: 'impressionnant' as const, stageOutcome: 'rencontreInversee' as const }] };
     const jouee = (success: boolean, sl: number) =>
       applyTravelActivityResult({ activityId: 'guet', actorId: 'h', value: 40, target: 40, skillMod: 0 } as unknown as TravelActivitySpec, garde, { roll: success ? 5 : 95, target: 40, ...issue(sl, success) }, cat);
     const issues = [jouee(true, 4), jouee(false, -1), jouee(false, -4)];
@@ -352,7 +352,7 @@ describe('rôle de marche persistant (travelRole) — « les mêmes au même pos
   it('seTenteAuSite : sans rien à y perdre, à la moindre chance ; l’échec qui coûte, à la cible du site (MyEdO/game#7616)', () => {
     const def = (o: Partial<ActivityDef>) => o as ActivityDef;
     const seuil = (d: ActivityDef) => Array.from({ length: 101 }, (_, cible) => cible).find((cible) => seTenteAuSite(d, cible));
-    expect([def({}), def({ failExtenue: true }), def({ outcomes: [{ on: 'echec', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] }] as never })].map(seuil)).toEqual([1, CIBLE_AU_SITE, CIBLE_AU_SITE]);
+    expect([def({}), def({ failExtenue: true }), def({ issues: [{ on: 'echec', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] }] as never })].map(seuil)).toEqual([1, CIBLE_AU_SITE, CIBLE_AU_SITE]);
   });
 
   // CRB 042 l.13 ; CRB 024 l.58-63 ; MyEdO/game#7616
@@ -431,16 +431,16 @@ const de = (roll: number, reussi: boolean, sl: number) =>
   ({ roll, issue: issueDeTest({ roll, target: 50, ...issue(sl, reussi) }, { requis: 0 }, cat) });
 
 describe('matchOutcomes — bandes d’issue par DR (ACE Annexe I)', () => {
-  const avec = (outcomes: NonNullable<ActivityDef['outcomes']>) => ({ outcomes }) as ActivityDef;
+  const avec = (outcomes: NonNullable<ActivityDef['issues']>) => ({ issues: outcomes }) as ActivityDef;
   const notes = (def: ActivityDef, res: Parameters<typeof matchOutcomes>[1]) => matchOutcomes(def, res, cat).map((b) => b.note);
   const paliers = avec([
-    { on: 'reussite', minSL: 4, note: 'grand' },
-    { on: 'reussite', maxSL: 3, note: 'petit' },
+    { on: 'reussite', drMin: 4, note: 'grand' },
+    { on: 'reussite', drMax: 3, note: 'petit' },
     { on: 'echec', note: 'echec' },
     { on: 'maladresse', note: 'maladresse' },
   ]);
 
-  it('les bornes `minSL`/`maxSL` d’une réussite départagent ses bandes', () => {
+  it('les bornes `drMin`/`drMax` d’une réussite départagent ses bandes', () => {
     expect(notes(paliers, de(42, true, 2))).toEqual(['petit']);
     expect(notes(paliers, de(42, true, 4))).toEqual(['grand']);
   });
@@ -451,7 +451,7 @@ describe('matchOutcomes — bandes d’issue par DR (ACE Annexe I)', () => {
   });
 
   it('bandes ±0 : « +0 à +1 » réussit, « −0 à −1 » échoue — distinguées par `on`', () => {
-    const zero = avec([{ on: 'reussite', minSL: 0, maxSL: 1, note: 'ok' }, { on: 'echec', minSL: -1, maxSL: 0, note: 'ko' }]);
+    const zero = avec([{ on: 'reussite', drMin: 0, drMax: 1, note: 'ok' }, { on: 'echec', drMin: -1, drMax: 0, note: 'ko' }]);
     expect(notes(zero, de(42, true, 0))).toEqual(['ok']);
     expect(notes(zero, de(42, false, 0))).toEqual(['ko']);
   });
@@ -463,7 +463,7 @@ describe('matchOutcomes — bandes d’issue par DR (ACE Annexe I)', () => {
 });
 
 describe('matchOutcomes — bandes `palier` et `jet`', () => {
-  const avec = (outcomes: NonNullable<ActivityDef['outcomes']>) => ({ outcomes }) as ActivityDef;
+  const avec = (outcomes: NonNullable<ActivityDef['issues']>) => ({ issues: outcomes }) as ActivityDef;
   const notes = (def: ActivityDef, res: Parameters<typeof matchOutcomes>[1], catalogue = cat) => matchOutcomes(def, res, catalogue).map((b) => b.note);
 
   it('une bande `palier: impressionnant` matche à DR +4 et +5, ni à +3 ni à +6', () => {
@@ -493,8 +493,8 @@ describe('matchOutcomes — bandes `palier` et `jet`', () => {
     expect(matchBattleOutcomes(def, bataille, doubles).map((b) => b.note)).toEqual(['stupefiant']);
   });
 
-  it('le schéma refuse une bande à `palier` et `minSL`', () => {
-    const doc = collectionDuCatalogue('activities', cat).map((a, i) => (i === 0 ? { ...a, outcomes: [{ palier: 'impressionnant', minSL: 4 }] } : a));
+  it('le schéma refuse une bande à `palier` et `drMin`', () => {
+    const doc = collectionDuCatalogue('activities', cat).map((a, i) => (i === 0 ? { ...a, issues: [{ palier: 'impressionnant', drMin: 4 }] } : a));
     const r = parserSousCatalogue(activitesSchema, doc, cat);
     expect(r.error?.issues).toEqual([expect.objectContaining({ path: [expect.any(Number), 'outcomes', 0, 'palier'] })]);
   });

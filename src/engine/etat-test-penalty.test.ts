@@ -31,7 +31,7 @@ it('fait jouer restrictions et pénalités de déplacement sous le seul catalogu
     id, type: 'etats', label: 'Gel du témoin', source, marqueCouleur: '#7799cc',
     nonCumulable: true,
     passive: [{ op: 'testMod', amount: -17, movementOnly: true }],
-    severity: 42,
+    gravite: 42,
   } satisfies NonNullable<LivreDeTest['etats.json']>[number];
   const competence = {
     id: 'athletisme', type: 'skills', label: 'Athlétisme', characteristic: 'agilite', acces: 'base', source,

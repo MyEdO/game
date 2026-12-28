@@ -15,18 +15,18 @@ const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const sort = (id: string, cn: number, autre: object = {}) => ({ ...SORT_A, id, label: id, cn, ...autre }) as never;
 const TABLE = 'parchemins-de-test';
 const rangee = (min: number, max: number, ni: number, domaine: string) => ({
-  min, max, ops: [{ op: 'giveTrapping', objet: { id: 'parchemin-de-test' }, sortTire: { famille: 'arcane', domaine: { id: domaine }, ni, table: { id: TABLE } } }],
+  min, max, ops: [{ op: 'giveTrapping', objet: { id: 'parchemin-de-test' }, sortTire: { famille: 'arcane', domain: { id: domaine }, ni, table: { id: TABLE } } }],
 });
 const CAT = catalogueAvec({
   'domains.json': [DOMAINE_A, DOMAINE_B],
   'spells.json': [
     sort('ni-3', 3), sort('ni-5', 5), sort('ni-5-bis', 5), sort('ni-9', 9), sort('rituel', 4, { isRitual: true }),
-    sort('autre-domaine', 1, { domainId: { id: DOMAINE_B.id } }), { ...SORT_COMMUN, id: 'commun', label: 'commun', cn: 37 },
+    sort('autre-domaine', 1, { domain: { id: DOMAINE_B.id } }), { ...SORT_COMMUN, id: 'commun', label: 'commun', cn: 37 },
   ],
   'trappings.json': [{ id: 'parchemin-de-test', type: 'trappings', accord: 'masculin', availability: null, price: null, label: 'Parchemin', categorie: 'trapping', subType: null, specsSource: 'sorts', qualities: [], source: SOURCE } as never],
   'tables.json': [{ id: TABLE, type: 'tables', kind: 'tiree', label: 'Parchemins', die: { n: 1, sides: 100 }, source: SOURCE, entries: [rangee(1, 50, 5, DOMAINE_A.id), rangee(51, 100, 0, DOMAINE_B.id)] } as never],
 });
-const A = { famille: 'arcane', domaine: { id: DOMAINE_A.id } } as never;
+const A = { famille: 'arcane', domain: { id: DOMAINE_A.id } } as never;
 const ids = (tire: Parameters<typeof sortsAuNi>[0], ni: number) => sortsAuNi(tire, ni, CAT).map((s) => s.id).sort();
 
 describe('le Sort d’un parchemin trouvé', () => {

@@ -203,7 +203,7 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
    *  `{add}` mètres ±). Appliqué en combat (`porteeDeTir`) à l'arme qui tire cette munition. « Comme
    *  l'arme » = absent/null (Portée de l'arme inchangée). Sorti de `reach` (qui n'est qu'une Allonge mêlée). */
   ammoRangeMod?: import('../../engine/types').AmmoRangeMod | null;
-  loc?: string | null;
+  localisation?: string | null;
   pa?: number | null;
   /** Dégâts d'arme STRUCTURÉS (cf. `WeaponDamageSpec`) — remplace la chaîne « +BF+4 » re-parsée au runtime. */
   damage?: import('../../engine/types').WeaponDamageSpec | null;

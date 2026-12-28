@@ -16,13 +16,13 @@ export const rangee = nommerChamps(z.strictObject({
   mod: z.number(),
   label: z.string(),
   /** SWC 06 l.69-79 */
-  effets: listeSansCle(z.array(effetsSurLesPorteursSchema)).optional(),
+  effects: listeSansCle(z.array(effetsSurLesPorteursSchema)).optional(),
 }), {
   ...metaDesChamps(plageSchema, { exigees: true }),
   id: { label: 'Identifiant' },
   mod: { label: 'Modificateur' },
   label: { label: 'Libellé' },
-  effets: { label: 'Effets sur les porteurs d’un Trait', hint: 'Joués à chaque tirage, à la place de ceux du tirage précédent' },
+  effects: { label: 'Effets sur les porteurs d’un Trait', hint: 'Joués à chaque tirage, à la place de ceux du tirage précédent' },
 });
 
 const doc = document(

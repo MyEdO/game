@@ -820,7 +820,7 @@ function entreeDeDisponibilite(l: StockLine): EntreeDuJournal {
 /** Un étal d'archétype `arch` vend-il le trapping `t` : ceux de son `rayon`, sinon ceux de ses catégories, jamais un `exclus`. */
 const vendLeTrapping = (arch: MerchantArchetypeDef, { rayon, exclus }: { rayon?: readonly string[]; exclus?: readonly string[] }, t: TrappingData): boolean =>
   !exclus?.some((id) => id === t.id) && (rayon ? rayon.some((id) => id === t.id)
-    : (!arch.category.categories || arch.category.categories.includes(t.categorie)) && (!arch.category.subTypes || (t.subType !== null && arch.category.subTypes.some((id) => id === t.subType?.id))));
+    : (!arch.categorie.categories || arch.categorie.categories.includes(t.categorie)) && (!arch.categorie.subTypes || (t.subType !== null && arch.categorie.subTypes.some((id) => id === t.subType?.id))));
 
 /** L'étal d'archétype `archetype` vend-il des vivres ? MyEdO/game#5602 */
 export function vendDesVivres(archetype: string, cat: Catalogue): boolean {
@@ -982,7 +982,7 @@ function sansLesHais(s: Jeu, pnj: Combatant | undefined, heros: readonly Combata
 export function ouvrirLeMarchand(get: Get, set: Set, entityId: string): void {
   const ent = marchandDeLaScene(get(), entityId);
   if (!ent?.merchant) return;
-  openMerchantByArchetype(get, set, entityId, get().compagnieDuGroupe, ent.merchant.archetype.id, lieuDeLaScene(get().worldMap, get().scene?.id), ent);
+  openMerchantByArchetype(get, set, entityId, get().compagnieDuGroupe, ent.merchant.merchantArchetype.id, lieuDeLaScene(get().worldMap, get().scene?.id), ent);
 }
 
 /** Marchand de LIEU (#369) — ouvre le système marchand EXISTANT pour l'échoppe `echoppeId` du lieu où se tient la

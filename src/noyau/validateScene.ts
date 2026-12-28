@@ -539,9 +539,9 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
       // Intention de toiture (`RoofDefaults`) : un appentis sans côté d'égout ne se devine pas — la
       // dérivation ne pose alors AUCUN `eaveSide` et chaque masse produite est invalide. Nommé sur le
       // CORPS, là où le réglage se fait.
-      if (body.roofDefaults?.profile === 'shed' && !body.roofDefaults.eaveSide)
+      if (body.roofDefaults?.profilDuToit === 'shed' && !body.roofDefaults.eaveSide)
         add('error', 'architecture', body.id, `Corps « ${body.label ?? body.id} » : toiture en appentis sans côté d’égout — déclare le versant bas (N/E/S/O) ou la cour`, { type: 'architectureBody', id: body.id });
-      if (body.roofDefaults?.profile === 'shed' && body.roofDefaults.eaveSide === 'cour'
+      if (body.roofDefaults?.profilDuToit === 'shed' && body.roofDefaults.eaveSide === 'cour'
         && effectiveArchitecture(s, cat).find((b) => b.id === body.id)!.masses.some((mass) => mass.derived && appentisDeCourSansCour(mass)))
         add('error', 'architecture', body.id, `Corps « ${body.label ?? body.id} » : toiture en appentis de cour sans cour — son emprise n’enclôt aucun vide`, { type: 'architectureBody', id: body.id });
       for (const storey of body.storeys) {
@@ -573,7 +573,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
           add('error', 'architecture', mass.id, `Masse « ${mass.id} » sans partie`, massRef);
         for (const part of mass.footprint)
           if (!validRect(part)) add('error', 'architecture', mass.id, `Masse « ${mass.id} » hors carte ou d’emprise invalide`, massRef);
-        if (mass.profile === 'shed' && !mass.eaveSide) add('error', 'architecture', mass.id, `Masse « ${mass.id} » : profil appentis sans côté d’égout`, massRef);
+        if (mass.profilDuToit === 'shed' && !mass.eaveSide) add('error', 'architecture', mass.id, `Masse « ${mass.id} » : profil appentis sans côté d’égout`, massRef);
         if (appentisDeCourSansCour(mass))
           add('error', 'architecture', mass.id, `Masse « ${mass.id} » : appentis de cour sans cour — son emprise n’enclôt aucun vide`, massRef);
         if (nonCouvrantes.has(mass.material.id))
@@ -616,7 +616,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
       }
     }
     /** Bornes des fenêtres horaires d'une Condition — chaque site de l'énumérateur unique (`sitesDeLaScene`,
-     *  `sites-de-paquet.ts` : `when`, `si`, `gate`, `difficultyBy`, `crossTest`). */
+     *  `sites-de-paquet.ts` : `when`, `gate`, `difficultyBy`, `crossTest`). */
     const checkCondTimes = (cond: Condition, refId: string, scope: Warning['scope']) =>
       walkConditionLeaves(cond, (feuille) => {
         if (feuille.kind !== 'time') return;
@@ -662,7 +662,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
       checkCondTimes(site.condition as Condition, site.porteur.id, PORTEE_DU_LIEU[site.porteur.liste]?.([site.porteur.id]).scope ?? 'scene');
     for (const d of s.dialogues)
       for (const n of d.nodes)
-        for (const c of n.choices) {
+        for (const c of n.choix) {
           const terme = termeRecopie(c, vocabulaire);
           if (terme) add('warn', 'dialogue', d.id, avisLibelleRecopie(d.id, c.label, terme));
         }

@@ -75,8 +75,8 @@ describe('trappings — invariant Allonge (reach) ⊥ Portée (range)', () => {
     expect(withMod.length).toBeGreaterThanOrEqual(12); // Moitié/Quart/+50/-10/+10…
     expect(withMod.every((t) => isAmmoMod(t.ammoRangeMod) && t.reach == null)).toBe(true);
     // échantillon : mitraille = ¼ ; baton-pointu = ½ ; flèche elfique = +50 m.
-    expect(rows.find((t) => t.id === 'mitraille-et-poudre')!.ammoRangeMod).toEqual({ mult: 0.25 });
-    expect(rows.find((t) => t.id === 'baton-pointu')!.ammoRangeMod).toEqual({ mult: 0.5 });
+    expect(rows.find((t) => t.id === 'mitraille-et-poudre')!.ammoRangeMod).toEqual({ facteur: 0.25 });
+    expect(rows.find((t) => t.id === 'baton-pointu')!.ammoRangeMod).toEqual({ facteur: 0.5 });
     expect(rows.find((t) => t.id === 'fleche-elfique')!.ammoRangeMod).toEqual({ add: 50 });
   });
 });

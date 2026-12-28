@@ -3445,7 +3445,7 @@
           {
             "op": "revenusInterdits",
             "parLEntreprise": true,
-            "uneFois": true
+            "once": true
           },
           {
             "op": "suiteDEvenement",
@@ -5902,10 +5902,10 @@
           "of": [
             {
               "kind": "regle",
-              "regle": {
+              "rule": {
                 "id": "marchandage-contre-faveur"
               },
-              "valeur": true
+              "value": true
             },
             {
               "kind": "not",
@@ -10722,7 +10722,7 @@
                                     }
                                   }
                                 },
-                                "psych": "frenesie"
+                                "psychType": "frenesie"
                               }
                             ]
                           }

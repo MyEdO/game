@@ -62,8 +62,8 @@ poserLeDataset('jauges', (livre) => [...livre, { id: CLARTE, type: 'jauges', lab
 const TROUBLE = idDeFixture('jauge', 'trouble-du-banc');
 poserLeDataset('jauges', (livre) => [...livre, { id: TROUBLE, type: 'jauges', label: 'Trouble', porteur: 'personnage', base: 0, source, paliers: [{ id: 'trouble', label: 'Trouble', min: 1, max: 1, passive: [{ op: 'testMod', amount: -2, unite: 'dr' }], source }] } as unknown as (typeof livre)[number]]);
 const FAVEUR = idDeFixture('jauge', 'faveur-du-banc');
-poserLeDataset('jauges', (livre) => [...livre, { id: FAVEUR, type: 'jauges', label: 'Faveur', porteur: 'navire', base: 0, uneFois: true, source,
-  facteurs: [{ id: 'veilleur', label: 'Un veilleur à bord', effect: { sign: 1, dice: { n: 1, sides: 10, plus: 5 } }, aBord: { when: { kind: 'career', id: 'soldat' }, min: 1 }, source }] } as unknown as (typeof livre)[number]]);
+poserLeDataset('jauges', (livre) => [...livre, { id: FAVEUR, type: 'jauges', label: 'Faveur', porteur: 'navire', base: 0, once: true, source,
+  facteurs: [{ id: 'veilleur', label: 'Un veilleur à bord', effet: { sign: 1, dice: { n: 1, sides: 10, plus: 5 } }, aBord: { when: { kind: 'career', id: 'soldat' }, min: 1 }, source }] } as unknown as (typeof livre)[number]]);
 const CLAIR = { kind: 'compare', subject: { who: 'caster', jauge: { id: CLARTE } }, op: '>=', value: 1 };
 const SACRIFICE = { kind: 'any', of: [{ kind: 'has', who: 'caster', what: 'effet', effet: OFFRANDE }, { kind: 'has', who: 'caster', what: 'sequelle', ref: { id: 'cecite' } }] };
 const portee = { range: { kind: 'distance', value: 40, unite: 'm' } };
@@ -72,7 +72,7 @@ const RESERVE = sortDeTest('reserve', { cn: 2, ...portee, target: { kind: 'count
 const COURONNES = sortDeTest('couronnes', { cn: 2, ...portee, target: { kind: 'area', span: 'radius', metres: 4, excludesCaster: true }, missile: true, damage: 6, bypass: 'all',
   effects: ops('target', etat('en-flammes'), etat('en-flammes')), voisins: { metres: 8, damage: 3, effects: ops('target', etat('en-flammes')) } } as unknown as Partial<SpellData>);
 const court = { duration: { kind: 'rounds', value: 3 } };
-const GRELE = { op: 'shipCritical', location: { id: 'greement' }, count: 1 };
+const GRELE = { op: 'shipCritical', localisation: { id: 'greement' }, count: 1 };
 const SUR_LE_NAVIRE = sortDeTest('sur-le-navire', { cn: 2, ...portee, ...court, target: { kind: 'navire' }, effects: surLeNavire({ op: 'ap', amount: 2 }, { op: 'incomingAttackMod', mode: 'distance', amount: -3, unite: 'dr' }) } as unknown as Partial<SpellData>);
 const EN_MER = sortDeTest('en-mer', { cn: 2, ...portee, duration: { kind: 'clock', value: 30, unite: 'minutes' }, target: { kind: 'navire' }, effects: surLeNavire({ op: 'ap', amount: 2 }) } as unknown as Partial<SpellData>);
 const VENT = sortDeTest('vent', { cn: 2, ...portee, ...court, target: { kind: 'area', span: 'radius', metres: 4 }, effects: { kind: 'sequence', etapes: [
@@ -212,7 +212,7 @@ describe('Sort sur l’ouvrage en cours (HEPG 45 l.87-215)', () => {
 
 it('le Statut tombe tant que le porteur sait un Sort du Domaine avant ceux de son culte (HEPG 44 l.211)', () => {
   const cat = composer({ ...BIBLIOTHEQUE, 'careers.json': (BIBLIOTHEQUE['careers.json'] as { id: string }[]).map((c) => (c.id === 'soldat' ? { ...c, statutSous: {
-    when: { kind: 'all', of: [{ kind: 'not', of: { kind: 'sorts', sorts: ['dard'], min: 1 } }, { kind: 'sorts', domaine: { id: 'feu' }, hors: ['dard'], min: 1 }] }, statut: { tier: 'bronze', standing: 0 },
+    when: { kind: 'all', of: [{ kind: 'not', of: { kind: 'sorts', spells: ['dard'], min: 1 } }, { kind: 'sorts', domain: { id: 'feu' }, hors: ['dard'], min: 1 }] }, statut: { tier: 'bronze', standing: 0 },
   } } : c)) } as never, { regles: {}, coeur: '4e' });
   const statut = (...spells: string[]) => statutTenu(combattantDeTest({ kind: 'heros', career: 'soldat', careerLevel: 2, spells }), cat);
   const plein = statut();
@@ -225,7 +225,7 @@ describe('Offres d’un héros (HEPG 44 l.195 ; HEPG 45 l.55, l.69)', () => {
   const LIEU = 'sanctuaire-du-banc';
   const priere = (reussite: object) => ({ kind: 'test', test: { skill: { id: 'priere' }, difficulty: 'intermediaire' }, reussite, echec: RIEN });
   const offre = (id: string, flow: object, champs: object = {}) => ({ id, label: `Offre ${id}`, flow, ...champs });
-  const DUREE = { sum: [{ dice: { n: 1, sides: 10 } }, { dice: { n: { sl: true }, sides: 10 } }] };
+  const DUREE = { sum: [{ dice: { n: 1, sides: 10 } }, { dice: { n: { dr: true }, sides: 10 } }] };
   const talent = { id: TALENT, type: 'talents', label: 'Méditant', max: 3, specs: [], source, offres: [
     offre('mediter', priere(surSoi({ op: 'effetDurable', effet: 'esprit-domine-le-corps', durationHours: DUREE })), { temps: { minutes: 20 } }),
     offre('sacrifier', surSoi({ op: 'objetPerdu', tirage: 'moinsPrecieux', valeurMin: 240 }, { op: 'effetDurable', effet: OFFRANDE, durationHours: 3 })),
@@ -372,7 +372,7 @@ it('l’invoquée repart avec le Sort, sauf celle qui demeure (HEPG 46 l.167, l.
 describe('Chant qui envoûte (HEPG 46 l.205-209)', () => {
   const CHANT = idDeFixture('trait', 'chant-du-banc');
   poserLeDataset('traits', (livre) => [...livre, { id: CHANT, type: 'traits', label: 'Chant', source, effects: [{ trigger: 'onRoundStart', on: { near: 'soi', radiusM: 20 }, flow: { kind: 'si',
-    condition: { kind: 'not', of: { kind: 'has', who: 'target', what: 'effet', effet: 'sourd-au-chant' } }, alors: ops('target', { op: 'effetDurable', effet: 'envoute', durationRounds: 1, passive: [{ op: 'sansDefense' }] }, { op: 'loseTurn' }, { op: 'push', metres: { surLaCible: { mouvement: true } }, direction: 'lanceur' }) } }] } as unknown as (typeof livre)[number]]);
+    condition: { kind: 'not', of: { kind: 'has', who: 'target', what: 'effet', effet: 'sourd-au-chant' } }, alors: ops('target', { op: 'effetDurable', effet: 'envoute', durationRounds: 1, passive: [{ op: 'sansDefense' }] }, { op: 'loseTurn' }, { op: 'push', metres: { surLaCible: { movement: true } }, direction: 'lanceur' }) } }] } as unknown as (typeof livre)[number]]);
 
   it('l’envoûté avance vers la voix, Sans défense, son tour perdu ; le sourd et le lointain restent', () => {
     const chanteuse = combattantDeTest({ id: 'chanteuse', label: 'Chanteuse', kind: 'ennemi', pos: { x: 2, y: 6 }, wounds: blessuresDeBase(60), traits: [{ id: CHANT }], movement: 1 } as SurchargeDeCombattant);

@@ -59,8 +59,8 @@ const REGLE_D_ESSAI: EntreeDuDataset<'regles'> = {
   id: REGLE_DU_LIEU, type: 'regles', label: 'Lieu du Test d’Entretien',
   source: SOURCE_D_ESSAI, desc: 'Modificateurs de lieu injectés pour le test.',
   rangees: [
-    { id: 'en-mer', label: 'En mer', famille: 'circonstance', valeur: -10 },
-    { id: 'chantier-specialise', label: 'Au chantier', famille: 'circonstance', valeur: 30 },
+    { id: 'en-mer', label: 'En mer', famille: 'circonstance', value: -10 },
+    { id: 'chantier-specialise', label: 'Au chantier', famille: 'circonstance', value: 30 },
   ],
 };
 

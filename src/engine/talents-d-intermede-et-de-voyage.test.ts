@@ -46,7 +46,7 @@ const livre = (combat: Combat, { coeur = '5e', autre, plus = {} }: { coeur?: Coe
   'talents.json': [talent(TALENT, { combat, ...plus }, coeur), talent(AUTRE, autre ? { combat: autre } : {}, coeur)],
   'careers.json': [AVEC, SANS].map((id) => ({ id, type: 'careers', label: id, desc: 'Carrière de test.', source: sourceDuCoeur(coeur), class: { id: CLASSE } })),
   'careerLevels.json': [AVEC, SANS].flatMap((career) => [1, 2].map((level) => ({
-    id: `${career}-${level}`, type: 'careerLevels', label: `${career} ${level}`, carriere: { id: career }, level, statut: { tier: 'argent', standing: level }, source: sourceDuCoeur(coeur),
+    id: `${career}-${level}`, type: 'careerLevels', label: `${career} ${level}`, carriere: { id: career }, niveau: level, statut: { tier: 'argent', standing: level }, source: sourceDuCoeur(coeur),
     skills: [{ id: 'langue', spec: 'bretonnien' }], characteristics: [], trappings: [], talents: career === AVEC && level === 2 ? [{ id: TALENT }] : [],
   }))),
 } as never, { regles: {}, coeur });

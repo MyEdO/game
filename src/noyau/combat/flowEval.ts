@@ -60,7 +60,7 @@ export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps, 
   };
 }
 
-/** Les options d'un `choix` de sort sur sa cible (`deployerLesOptions`), dont la Condition `quand` tient sur elle, son lanceur et leur `lieu`. */
+/** Les options d'un `choix` de sort sur sa cible (`deployerLesOptions`), dont la Condition `when` tient sur elle, son lanceur et leur `lieu`. */
 export const optionsAdmises = <E>(options: readonly OptionDeChoix<E>[], lanceur: Combatant | undefined, cible: Combatant | undefined, cat: Catalogue, lieu: ReturnType<typeof faitsDuLieu> | undefined): OptionDeChoix<E>[] =>
   deployerLesOptions(options, cible, cat, 0, lieu?.entreesDuMonde(lanceur ?? cible)).filter((o) => !o.when || evalCondition(o.when, combatConditionCtx(cible, { caster: lanceur, catalogue: cat }, lieu), cat));
 

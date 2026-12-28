@@ -10,9 +10,9 @@ import { structureDuDomaine } from './interne/domaine';
 export const etatSansDegatsSchema = structureDuDomaine(nommerChamps(z.strictObject({
   etat: ref('etat'),
   talent: ref('talent'),
-  domaine: ref('domain'),
+  domain: ref('domain'),
 }), {
   etat: { label: 'État' },
   talent: { label: 'Talent exigé' },
-  domaine: { label: 'Domaine sans Dégâts', hint: 'Domaine des Sorts dont l’État reste sans Dégâts ; toute autre source magique blesse' },
+  domain: { label: 'Domaine sans Dégâts', hint: 'Domaine des Sorts dont l’État reste sans Dégâts ; toute autre source magique blesse' },
 }), { raison: 'l’exception du familier créé à un État : seul un Trait la compose', ticket: 7465 });

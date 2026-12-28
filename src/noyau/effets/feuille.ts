@@ -145,11 +145,11 @@ function messageOpDesHerosHorsDesHeros(e: { on?: EffectOp['on']; ops: readonly G
 function operationImmediatePourUnMembre(o: GameOp): boolean {
   switch (o.op) {
     case 'money': return typeof o.montant.brass === 'number';
-    case 'giveTrapping': return (o.count === undefined || typeof o.count === 'number') && o.perSL === undefined && !o.price;
-    case 'heal': return typeof o.amount === 'number' && o.perSL === undefined;
-    case 'cureCriticalWound': return o.countPerSL === undefined;
+    case 'giveTrapping': return (o.count === undefined || typeof o.count === 'number') && o.parDR === undefined && !o.price;
+    case 'heal': return typeof o.amount === 'number' && o.parDR === undefined;
+    case 'cureCriticalWound': return o.countParDR === undefined;
     case 'removeCondition': return true;
-    case 'gainResource': return o.perSL === undefined && !o.temporary && !o.finDeRencontre;
+    case 'gainResource': return o.parDR === undefined && !o.temporary && !o.finDeRencontre;
     default: return false;
   }
 }

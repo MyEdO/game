@@ -14,7 +14,7 @@ import {
 
 const source = { book: 'livre-de-test', page: 1 };
 const livre = {
-  id: source.book, type: 'books', label: 'Livre témoin', abbr: 'TEST', language: 'VF', folder: null,
+  id: source.book, type: 'books', label: 'Livre témoin', abbr: 'TEST', langue: 'VF', folder: null,
 } satisfies NonNullable<LivreDeTest['books.json']>[number];
 const vehicule = { id: 'navire-temoin', label: 'Navire témoin', type: 'vehicles', source } as const;
 const routier = { ...vehicule, id: 'voiture-temoin', label: 'Voiture témoin' };

@@ -505,7 +505,7 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
   CreatureData: ['provenanceDeLAjustement', 'provenanceDesMilieux'],
   DetailRecipe: ['courses', 'timber'],
   DomainData: ['grantGroups'],
-  EtatData: ['severity'],
+  EtatData: ['gravite'],
   LocationData: ['prefix', 'provenanceDeLaTaille', 'suffix'],
   ManeuverDef: ['stakeForm'],
   MaterialEntry: [

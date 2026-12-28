@@ -90,13 +90,13 @@ import { issueDuRisqueSchema, type Integrite } from '../../data/schemas/grammair
 import type { Passage } from '../../data/schemas/grammaire/passage';
 import { familleDEnginSchema } from '../../data/schemas/grammaire/valeurs/enums';
 import { shipSizeSchema } from '../../data/schemas/grammaire/valeurs/plan';
+import { file as fichierActivites } from '../../data/schemas/defs/regles/activities';
 import {
-  file as fichierActivites,
   outcomeOnSchema,
   battleCondSchema,
   battleOutcomeTargetSchema,
   battleOutcomeScaleSchema,
-} from '../../data/schemas/defs/regles/activities';
+} from '../../data/schemas/grammaire/issuesDActivite';
 import { equipeSchema } from '../../data/schemas/grammaire/valeurs/enums';
 import { file as fichierPhenomenes, phenomenonKindSchema, phenomenonTestSchema, saturationTierSchema } from '../../data/schemas/defs/magie/arcane-phenomena';
 import { procedureDeVoieSchema } from '../../data/schemas/defs/voyage/voies-de-deplacement';
@@ -737,7 +737,7 @@ const gabaritDeCreatureAuCodex = (g: GabaritDeCreature, cat: Catalogue): Pick<Co
   return {
     group: g.source && entreeDe('books', g.source.book, cat)?.label,
     meta: facts(
-      fact(tr('codex.fiche.mouvement'), g.mouvement === undefined ? undefined : avecSigne(g.mouvement)),
+      fact(tr('codex.fiche.mouvement'), g.movement === undefined ? undefined : avecSigne(g.movement)),
       fact(tr('codex.fiche.gabaritRequis'), g.requiert && refLabelAuCatalogue('creatureTemplates', { id: g.requiert }, undefined, cat)),
     ),
     sections: sections(
@@ -747,12 +747,12 @@ const gabaritDeCreatureAuCodex = (g: GabaritDeCreature, cat: Catalogue): Pick<Co
       chips(tr('codex.fiche.traitsAjoutes'), traitRefRows(g.ajouteTraits, undefined, cat)),
       chips(tr('codex.fiche.traitsRetires'), (g.retireTraits ?? []).map((id) => idRefRow('traits', id, undefined, undefined, cat))),
       chips(tr('codex.fiche.indicesDeMoitie'), (g.moitie?.traits ?? []).map((id) => idRefRow('traits', id, undefined, undefined, cat))),
-      g.sorts ? {
+      g.spells ? {
         title: tr('codex.fiche.sorts'), layout: 'list',
         rows: [
-          { t: 'kv', k: tr('codex.fiche.sortsMineurs'), v: String(g.sorts.mineure) },
-          { t: 'kv', k: tr('codex.fiche.sortsDuDomaine'), v: String(g.sorts.domaine) },
-          ...(g.sorts.parDomaine ?? []).map(({ domaine, count: nombre }): CodexRow => ({ t: 'kv', k: refLabelAuCatalogue('domains', domaine, undefined, cat), v: String(nombre) })),
+          { t: 'kv', k: tr('codex.fiche.sortsMineurs'), v: String(g.spells.mineure) },
+          { t: 'kv', k: tr('codex.fiche.sortsDuDomaine'), v: String(g.spells.domain) },
+          ...(g.spells.parDomaine ?? []).map(({ domain: domaine, count: nombre }): CodexRow => ({ t: 'kv', k: refLabelAuCatalogue('domains', domaine, undefined, cat), v: String(nombre) })),
         ],
       } : null,
       chips(tr('codex.fiche.sortsConnus'), (g.sortsConnus ?? []).map((id) => idRefRow('spells', id, undefined, undefined, cat))),
@@ -859,7 +859,7 @@ const equipementDeTemperature = (t: EntreeDuDataset<'weatherTemperatures'>): str
   const e = t.equipement;
   if (!e) return null;
   const pieces = [
-    ...e.capacites.map((c) => libelleDeValeur(capaciteDObjetSchema, c)),
+    ...e.capabilities.map((c) => libelleDeValeur(capaciteDObjetSchema, c)),
     ...(e.abri ? [metaDesChamps(temperatureSchema.shape.equipement.unwrap(), { exigees: true }).abri.label] : []),
   ];
   const regles = [
@@ -895,7 +895,7 @@ function outcomeBandsSection(bands: OutcomeBand[] | undefined, cat: Catalogue): 
   for (const [i, b] of bands.entries()) {
     const head = [
       b.on ? libelleDeValeur(outcomeOnSchema, b.on) : tr('codex.fiche.touteIssue'),
-      b.minSL != null || b.maxSL != null ? `DR ${fourchette(b.minSL ?? null, b.maxSL ?? null)}` : null,
+      b.drMin != null || b.drMax != null ? `DR ${fourchette(b.drMin ?? null, b.drMax ?? null)}` : null,
       b.when ? libelleDeValeur(battleCondSchema, b.when) : null,
     ].filter(Boolean).join(' · ');
     rows.push({ t: 'sub', label: head });
@@ -906,7 +906,7 @@ function outcomeBandsSection(bands: OutcomeBand[] | undefined, cat: Catalogue): 
     if (b.ops?.length) rows.push(...opRows(b.ops, undefined, cat));
     rows.push(...spellFlowSection(b.consequence, ETATS_DU_CODEX, tr('codex.fiche.issuesParDegresDeReussite'), cat)?.rows ?? []);
     for (const o of b.battle ?? [])
-      rows.push({ t: 'kv', k: tr('codex.fiche.bataille'), v: `${libelleDeValeur(battleOutcomeTargetSchema, o.target)} ${libelleDeValeur(battleOutcomeScaleSchema, o.scale)} ${avecSigne(o.amount)}${o.side ? ` (${libelleDeValeur(equipeSchema, o.side)})` : ''}` });
+      rows.push({ t: 'kv', k: tr('codex.fiche.bataille'), v: `${libelleDeValeur(battleOutcomeTargetSchema, o.target)} ${libelleDeValeur(battleOutcomeScaleSchema, o.echelle)} ${avecSigne(o.amount)}${o.side ? ` (${libelleDeValeur(equipeSchema, o.side)})` : ''}` });
     if (b.chains?.length) rows.push({ t: 'kv', k: tr('codex.fiche.enchaine'), v: b.chains.join(', ') });
     if (b.stageOutcome) rows.push({ t: 'kv', k: tr('codex.fiche.issueDEtape'), v: libelleDeValeur(stageOutcomeSchema, b.stageOutcome) });
   }
@@ -985,7 +985,7 @@ export function raceDetailSection(s: EntreeDuDataset<'species'>, cat: Catalogue)
   };
   rows.push({ t: 'sub', label: tr('codex.fiche.age') }, { t: 'text', text: tr('codex.fiche.ans', { v: formatDice(race.age.dice) }) }, ...aide('age'));
   rows.push({ t: 'sub', label: tr('codex.fiche.taille') }, { t: 'text', text: `${formatDice(race.taille.dice)} cm` }, ...aide('taille'));
-  for (const [tableau, titre] of [['eyes', tr('codex.fiche.yeux')], ['hairs', tr('codex.fiche.cheveux')]] as const) {
+  for (const [tableau, titre] of [['yeux', tr('codex.fiche.yeux')], ['cheveux', tr('codex.fiche.cheveux')]] as const) {
     if (couleurs(tableau).length) rows.push({ t: 'sub', label: titre }, { t: 'text', text: couleurs(tableau).join(', ') });
   }
   const nom = aide('nom');
@@ -1301,7 +1301,7 @@ function shipCritEntryItem(document: EntreeDuDataset<'critiquesDeCoque'>, e: Shi
       passiveSection(e.passive, undefined, cat),
       passiveSection(e.ops, tr('codex.fiche.effetImmediat'), cat),
       ...(e.crewHit ? sectionsDuCoup(tr('codex.fiche.coupALEquipage'), e.crewHit, cat) : []),
-      passiveSection(e.rupture?.ops, e.rupture && tr('codex.fiche.rupture', { test: refLabelAuCatalogue('crewTestTypes', e.rupture.testType, undefined, cat), dr: e.rupture.drDEchec }), cat),
+      passiveSection(e.rupture?.ops, e.rupture && tr('codex.fiche.rupture', { test: refLabelAuCatalogue('crewTestTypes', e.rupture.crewTestType, undefined, cat), dr: e.rupture.drDEchec }), cat),
       ...(e.aLaMontee ? sectionsDuCoup(tr('codex.fiche.aLaMontee', { chance: e.aLaMontee.chance }), e.aLaMontee.coup, cat) : []),
       passiveSection(typeof e.reparation === 'object' ? e.reparation.fortune : undefined, tr('codex.fiche.reparationDeFortune'), cat),
     ),
@@ -1320,12 +1320,12 @@ function seaEventItem(e: EntreeDuDataset<'seaBoardEvents'>, faces: number | unde
 function jaugeItem(j: EntreeDuDataset<'jauges'>, bibliotheque: BibliothequeDuCodex, cat: Catalogue): CodexItem {
   return depuisEnveloppe(j, {
     meta: facts(
-      fact(tr('codex.fiche.jaugeBase'), j.base), fact(tr('codex.fiche.jaugeUneFois'), j.uneFois ? tr('codex.fiche.oui') : null),
+      fact(tr('codex.fiche.jaugeBase'), j.base), fact(tr('codex.fiche.jaugeUneFois'), j.once ? tr('codex.fiche.oui') : null),
       fact(tr('codex.fiche.jaugeCadence'), j.cadence ? libelleDePeriode(j.cadence) : null),
     ),
     sections: sections({
       title: tr('codex.fiche.jaugeFacteurs'), layout: 'list',
-      rows: j.facteurs.map((f): CodexRow => ({ t: 'kv', k: f.label, v: `${formatEffetSigne(f.effect)}${f.groupe ? tr('codex.fiche.jaugeNonCumulatif') : ''}` })),
+      rows: j.facteurs.map((f): CodexRow => ({ t: 'kv', k: f.label, v: `${formatEffetSigne(f.effet)}${f.groupe ? tr('codex.fiche.jaugeNonCumulatif') : ''}` })),
     }, j.circonstances ? {
       title: tr('codex.fiche.jaugeCirconstances'), layout: 'list',
       rows: j.circonstances.map((c): CodexRow => ({ t: 'kv', k: [libelleDeValeur(constatDeJaugeSchema, c.fait), ...(c.caractere ? [libelleDeValeur(caractereDeChefSchema, c.caractere)] : [])].join(' · '), v: j.facteurs.find((f) => f.id === c.facteur.id)?.label ?? c.facteur.id })),
@@ -1342,7 +1342,7 @@ function jaugeItem(j: EntreeDuDataset<'jauges'>, bibliotheque: BibliothequeDuCod
 
 /** Section « Modificateurs » d'Exposition hydrique — groupée par table (Source d'eau / Blessures et
  *  États), chaque ligne portant son contexte d'application (Ingestion/Immersion). */
-function waterModifiersSection(mods: Catalogue[typeof fichierExposition]['modifiers']): CodexSection | null {
+function waterModifiersSection(mods: Catalogue[typeof fichierExposition]['modificateurs']): CodexSection | null {
   if (!mods.length) return null;
   const groups = [...new Set(mods.map((m) => m.table))];
   const rows: CodexRow[] = [];
@@ -1465,7 +1465,7 @@ function miscastAmountLabel(a: unknown): string {
 function miscastOpRow(o: GameOp | OpAuPeche, cat: Catalogue): CodexRow {
   switch (o.op) {
     case 'condition': {
-      if (o.valuePerSL) return { t: 'text', text: humanizeOp(o as GameOp, cat) };
+      if (o.valueParDR) return { t: 'text', text: humanizeOp(o as GameOp, cat) };
       const { id } = o.id as { id: string };
       const label = refLabelAuCatalogue('etats', { id }, id, cat);
       const value = o.value != null ? miscastAmountLabel(o.value) : null;
@@ -1517,7 +1517,7 @@ function miscastTestSection(t: NonNullable<MiscastRowEntry['test']>, cat: Catalo
   const rows: CodexRow[] = [
     { t: 'kv', k: tr('codex.fiche.test'), v: `${who} ${libelleDeDifficulte(t.test.difficulty!, coeurDeLaPartie(cat))}` },
     { t: 'sub', label: tr('codex.fiche.echec') },
-    ...t.onFail.map((op) => miscastOpRow(op, cat)),
+    ...t.echec.map((op) => miscastOpRow(op, cat)),
   ];
   if (t.onFailHard) rows.push({ t: 'sub', label: tr(t.onFailHard.remplace ? 'codex.fiche.echecDrRemplace' : 'codex.fiche.echecDr', { dr: t.onFailHard.dr }) }, ...t.onFailHard.ops.map((op) => miscastOpRow(op, cat)));
   return { title: tr('codex.fiche.testImbrique'), layout: 'list', rows };
@@ -1619,7 +1619,7 @@ function arcaneTableRows(t: ArcaneTable, cat: Catalogue): CodexRow[] {
   return t.entries.map((r) => ({
     t: 'kv',
     k: fourchette(r.min, r.max, facesDuDe(deDeLaTableTiree(t))),
-    v: [r.label, r.domainIds?.length ? `(${r.domainIds.map((d) => refLabelAuCatalogue('domains', { id: d }, undefined, cat)).join(', ')})` : undefined].filter(Boolean).join(' '),
+    v: [r.label, r.domains?.length ? `(${r.domains.map((d) => refLabelAuCatalogue('domains', { id: d }, undefined, cat)).join(', ')})` : undefined].filter(Boolean).join(' '),
   } as CodexRow));
 }
 
@@ -1680,7 +1680,7 @@ function faitsDeLaTouche(s: SortDuCodex, cat: Catalogue): (CodexFact | null)[] {
     fact(tr('codex.fiche.degatsDuSouffle'), souffle ? humanizeFormula(souffle.indice, cat) : null),
     ...(souffle?.types ?? []).map((l) => fact(refLabelAuCatalogue('breathTypes', l.type, undefined, cat), join(
       l.damage === undefined ? tr('codex.fiche.sansDegats') : avecSigne(l.damage),
-      [...l.domaines.map((id) => refLabelAuCatalogue('domains', { id }, undefined, cat)), ...(l.dieux ?? []).map((id) => refLabelAuCatalogue('gods', { id }, undefined, cat))].join(', '),
+      [...l.domains.map((id) => refLabelAuCatalogue('domains', { id }, undefined, cat)), ...(l.dieux ?? []).map((id) => refLabelAuCatalogue('gods', { id }, undefined, cat))].join(', '),
     ))),
   ];
 }
@@ -1692,7 +1692,7 @@ const CODEX_SPECS = {
       const d = cat[fichierPhenomenes];
       if (!d) return [];
       return [
-        ...[...d.saturationLevels].sort((a, b) => a.order - b.order).map((l) => depuisEnveloppe(l, {
+        ...[...d.saturationLevels].sort((a, b) => a.ordre - b.ordre).map((l) => depuisEnveloppe(l, {
           group: tr('codex.fiche.paliersDeSaturation'),
           meta: facts(
             fact(tr('codex.fiche.effetsDeSaturation'), fourchette(l.effectsMin, l.effectsMax)),
@@ -1701,7 +1701,7 @@ const CODEX_SPECS = {
           ),
           sections: l.testMods?.length ? sections({ title: tr('codex.fiche.modificateursDeTest'), layout: 'list', rows: l.testMods.map((m) => testModRow(m, cat)) }) : undefined,
         }, cat)),
-        ...d.windSaturationEffects.map((w) => depuisEnveloppe({ ...w, label: `${w.wind} — ${refLabelAuCatalogue('domains', w.domainId, undefined, cat)}` }, {
+        ...d.windSaturationEffects.map((w) => depuisEnveloppe({ ...w, label: `${w.ventDeMagie} — ${refLabelAuCatalogue('domains', w.domain, undefined, cat)}` }, {
           group: tr('codex.fiche.effetsDeSaturationParVent'),
           sub: w.environments.join(', '),
           sections: sections(
@@ -1822,7 +1822,7 @@ const CODEX_SPECS = {
       const de = deDeTirageDe<typeof accidents>(tableau);
       return rangeesDe<typeof accidents>(tableau).map((e) => ({
         id: e.id, label: e.label, sub: bandeAuDe(de, e.min, e.max), desc: e.desc,
-        meta: facts(fact(tr('codex.fiche.type'), libelleDeValeur(accidents.drivingMishapOutcomeSchema, e.outcome))),
+        meta: facts(fact(tr('codex.fiche.type'), libelleDeValeur(accidents.drivingMishapOutcomeSchema, e.issue))),
       }));
     },
   },
@@ -1871,7 +1871,7 @@ const CODEX_SPECS = {
       const de = deDeTirageDe<typeof ivresse>(tableau);
       return rangeesDe<typeof ivresse>(tableau).map((e) => ({
         id: e.id, label: e.label, sub: bandeAuDe(de, e.min, e.max), desc: e.desc,
-        meta: facts(fact(tr('codex.fiche.type'), libelleDeValeur(drunkennessOutcomeSchema, e.outcome))),
+        meta: facts(fact(tr('codex.fiche.type'), libelleDeValeur(drunkennessOutcomeSchema, e.issue))),
         sections: sections(passiveSection(e.ops, tr('codex.fiche.effet'), cat)),
       }));
     },
@@ -1969,7 +1969,7 @@ const CODEX_SPECS = {
           {
             title: tr('codex.fiche.effetDuVentForceDirection'), layout: 'list',
             rows: fleuve.windForces.entries.flatMap((f) => fleuve.windDirections.entries.map((d) => ({
-              t: 'kv', k: `${f.label} · ${d.label}`, v: effet(n.effets[f.id]?.[d.id] ?? {}),
+              t: 'kv', k: `${f.label} · ${d.label}`, v: effet(n.effects[f.id]?.[d.id] ?? {}),
             } as CodexRow))),
           },
           sectionDeSurcharge(n.surcharge),
@@ -2283,7 +2283,7 @@ const CODEX_SPECS = {
       const fixes = resolveQualities({ qualities: t.qualities.filter((q) => !auChoix.includes(q.id)), removedQualities: t.removedQualities, subType: t.subType?.id }, cat);
       return depuisEnveloppe(t, {
         sub: join(libelleDeValeur(trappingCategorieSchema, t.categorie), weaponGroupLabel(groupeDeLArme(t, cat), cat) || undefined),
-        meta: facts(fact(tr('codex.fiche.prix'), priceLabel(prixDeLaFiche(t, 1, cat) ?? t.price)), fact(tr('codex.fiche.enc2'), typeof t.enc === 'number' ? Math.max(0, encDeLObjet({ enc: t.enc, qualities: t.qualities }, cat)) : t.enc), fact(tr('codex.fiche.disponibilite'), t.availability && libelleDeValeur(availabilitySchema, t.availability)), fact(tr('codex.fiche.emplacement'), t.loc), fact(tr('codex.fiche.degats'), damageFact(t, cat)), fact('PA', t.pa), reachFact,
+        meta: facts(fact(tr('codex.fiche.prix'), priceLabel(prixDeLaFiche(t, 1, cat) ?? t.price)), fact(tr('codex.fiche.enc2'), typeof t.enc === 'number' ? Math.max(0, encDeLObjet({ enc: t.enc, qualities: t.qualities }, cat)) : t.enc), fact(tr('codex.fiche.disponibilite'), t.availability && libelleDeValeur(availabilitySchema, t.availability)), fact(tr('codex.fiche.emplacement'), t.localisation), fact(tr('codex.fiche.degats'), damageFact(t, cat)), fact('PA', t.pa), reachFact,
           fact(tr('codex.fiche.clientele'), t.clientele && tr('codex.fiche.clienteleTrouvee', { difficulte: libelleDeValeur(difficultySchema, t.clientele.difficulty), partout: t.clientele.partout ? tr('codex.fiche.clientelePartout') : '' })),
           fact(tr('codex.fiche.sousLaFlottaison'), t.sousLaFlottaison && refLabelAuCatalogue('localisationsDeCoque', t.sousLaFlottaison, undefined, cat))),
         sections: sections(
@@ -2291,7 +2291,7 @@ const CODEX_SPECS = {
           chips(tr('codex.fiche.incidentsDeTir'), (t.incidentDeTir?.table.entries ?? []).map(({ id }) => idRefRow('issuesDIncidentDeTir', id, undefined, undefined, cat))), // DPG 30 l.161-167
           atoutsAuChoixSection(t, cat),
           outillageSection(t.outillage, cat),
-          chips(tr('codex.fiche.modsDOuvrage'), (t.modsDOuvrage ?? []).map(({ skill: { id }, valeur }) => idRefRow('skills', id, undefined, `${refLabelAuCatalogue('skills', { id }, undefined, cat)} ${avecSigne(valeur)}`, cat))),
+          chips(tr('codex.fiche.modsDOuvrage'), (t.modsDOuvrage ?? []).map(({ skill: { id }, value: valeur }) => idRefRow('skills', id, undefined, `${refLabelAuCatalogue('skills', { id }, undefined, cat)} ${avecSigne(valeur)}`, cat))),
           props.length ? { title: tr('codex.fiche.proprietes'), layout: 'list', rows: [{ t: 'text', text: props.join(' · ') }] } : null,
           prixParSujetSection(t, cat),
           passiveSection([...(t.passive ?? []), ...(t.passifDArme ?? [])], undefined, cat),
@@ -2404,7 +2404,7 @@ const CODEX_SPECS = {
             const objet = [...(c.type ? [libelleDeValeur(genreDArmeSchema, c.type)] : []), ...(c.groupes ?? []).map((g) => weaponGroupLabel(g, cat)), ...(c.exemplaires ? [tr('codex.fiche.selonLObjet.exemplaires', { n: c.exemplaires })] : []), ...(c.exemplairesMax ? [tr('codex.fiche.selonLObjet.exemplairesMax', { n: c.exemplairesMax })] : [])].join(', ');
             return [
               chips(tr('codex.fiche.qualitesConfereesSelonLObjet', { objet }), rangeesDeQualites(c.confere, cat)),
-              chips(tr('codex.fiche.qualitesRetireesSelonLObjet', { objet }), rangeesDeQualites(c.retire?.map((id) => ({ id })), cat)),
+              chips(tr('codex.fiche.qualitesRetireesSelonLObjet', { objet }), rangeesDeQualites(c.remove?.map((id) => ({ id })), cat)),
               passiveSection(c.passive, tr('codex.fiche.modificateurs2', { v: objet }), cat),
               effectsSection(c.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenchesSelonLObjet', { objet }), cat),
             ];
@@ -2454,7 +2454,7 @@ const CODEX_SPECS = {
         rows: symptoms.map((s) => ({
           // `spec` = localisation/précision imprimée de l'instance (« Gonflement (Visage et tête) », EDO 11 l.119).
           t: 'kv', k: `${refLabelAuCatalogue('symptoms', { id: s.symptom }, undefined, cat)}${s.spec ? ` (${s.spec})` : ''}`,
-          v: [s.severity ? libelleDeValeur(symptomSeveritySchema, s.severity) : null, s.difficulty ? tr('codex.fiche.test2', { v: libelleDeDifficulte(s.difficulty, coeurDeLaPartie(cat)) }) : null, s.epargne ? tr('codex.fiche.epargneDe', { v: humanizeCondition(s.epargne, [], false, cat) }) : null].filter(Boolean).join(' · ') || '—',
+          v: [s.gravite ? libelleDeValeur(symptomSeveritySchema, s.gravite) : null, s.difficulty ? tr('codex.fiche.test2', { v: libelleDeDifficulte(s.difficulty, coeurDeLaPartie(cat)) }) : null, s.epargne ? tr('codex.fiche.epargneDe', { v: humanizeCondition(s.epargne, [], false, cat) }) : null].filter(Boolean).join(' · ') || '—',
         } as CodexRow)),
       }))),
     }, cat)),
@@ -2551,7 +2551,7 @@ const CODEX_SPECS = {
           fact(nom('blast'), m.blast && m.ciblage === 'zone' ? formatManeuverMeasure(m.blast) : null),
           fact(nom('ouverte'), m.ouverte ? humanizeCondition(m.ouverte, ETATS_DU_CODEX, false, cat, tr('codex.qui.porteur')) : null),
           fact(nom('difficulty'), m.difficulty && m.difficulty !== DIFFICULTE_PAR_DEFAUT ? libelleDeDifficulte(m.difficulty, coeurDeLaPartie(cat)) : null),
-          ...(['mouvement', 'modeDAvantage', 'stat', 'defense', 'entraine'] as const).map((cle) => {
+          ...(['movement', 'modeDAvantage', 'stat', 'defense', 'entraine'] as const).map((cle) => {
             const valeur = m[cle];
             return fact(nom(cle), !valeur ? null : typeof valeur === 'object' ? refLabelAuCatalogue('skills', valeur, undefined, cat) : valeurFR(fichierManoeuvres, cle, valeur));
           }),
@@ -2610,15 +2610,15 @@ const CODEX_SPECS = {
       sub: join(s.ecole, s.subType),
       meta: facts(
         fact('NI', withReduced(s.cn ?? s.ritual?.cnFrom, s.ritual?.reduced?.cn)),
-        fact(tr('codex.fiche.vents'), s.vents?.map((id) => refLabelAuCatalogue('domains', { id }, undefined, cat)).join(', ')),
+        fact(tr('codex.fiche.vents'), s.ventsDeMagie?.map((id) => refLabelAuCatalogue('domains', { id }, undefined, cat)).join(', ')),
         fact(tr('codex.fiche.pxDApprentissage'), withReduced(s.ritual?.xp, s.ritual?.reduced?.xp)),
         fact(tr('codex.fiche.portee'), s.range ? formatSpellRange(s.range) : null),
         fact(tr('codex.fiche.cible'), s.target ? formatSpellTarget(s.target) : null),
         fact(tr('codex.fiche.duree'), s.duration ? formatSpellDuration(s.duration, cat) : null),
         fact(tr('codex.fiche.conditionDeLancement'), s.conditionDeLancement ? humanizeCondition(s.conditionDeLancement, [], false, cat) : null),
-        fact(tr('codex.fiche.usageUnique'), s.uneFois ? tr(`codex.fiche.usageUnique.${s.uneFois}`) : null),
+        fact(tr('codex.fiche.usageUnique'), s.once ? tr(`codex.fiche.usageUnique.${s.once}`) : null),
         fact(tr('codex.fiche.origineVO'), s.titreVO ? join(s.titreVO, s.livreVO ? refLabelAuCatalogue('books', s.livreVO, undefined, cat) : null) : null),
-        fact(tr('codex.fiche.projectile'), s.missile ? tr('codex.fiche.degatsDrBfm', { v: s.damage ? `${humanizeFormula(s.damage, cat)} + ` : '', v2: mentionDesPAIgnores(s.bypass), v3: `${s.bonusFromBypass ? tr('codex.fiche.paAjoutes') : ''}${s.ignoreBE ? tr('codex.fiche.ignoreBe') : ''}${s.damagePerSL ? ` · ${humanizePerSL(s.damagePerSL)}` : ''}${s.severiteDesCritiques ? ` · ${tr('codex.op.armeAugmentee.severite', { n: s.severiteDesCritiques })}` : ''}` }) : null),
+        fact(tr('codex.fiche.projectile'), s.missile ? tr('codex.fiche.degatsDrBfm', { v: s.damage ? `${humanizeFormula(s.damage, cat)} + ` : '', v2: mentionDesPAIgnores(s.bypass), v3: `${s.bonusFromBypass ? tr('codex.fiche.paAjoutes') : ''}${s.ignoreBE ? tr('codex.fiche.ignoreBe') : ''}${s.damageParDR ? ` · ${humanizePerSL(s.damageParDR)}` : ''}${s.severiteDesCritiques ? ` · ${tr('codex.op.armeAugmentee.severite', { n: s.severiteDesCritiques })}` : ''}` }) : null),
         ...faitsDeLaTouche(s, cat),
       ),
       sections: sections(
@@ -2636,7 +2636,7 @@ const CODEX_SPECS = {
   gods: {
     label: 'codex.fiche.dieux', genre: 'codex.genre.dieux', group: 'magie',
     build: (_bibliotheque, cat) => collectionDuCatalogue('gods', cat).map((c) => depuisEnveloppe(c, {
-      sub: c.title,
+      sub: c.titre,
       meta: facts(
         fact(tr('codex.fiche.commandements'), commandementsDe(c.id, cat).map((k) => `${k.label} (${tr('codex.fiche.peche', { n: k.peche, s: pluriel(k.peche) })})`).join(' ; ')),
         fact(tr('codex.fiche.penitences'), penitencesDe(c.id, cat).map((p) => p.label).join(' ; ')),
@@ -2671,7 +2671,7 @@ const CODEX_SPECS = {
     build: (_bibliotheque, cat) => collectionDuCatalogue('creatures', cat).map((c) => {
       const recolte = harvestProfileFor(c.id, cat);
       return depuisEnveloppe(c, {
-        sub: c.title ?? undefined, group: c.folder ?? undefined,
+        sub: c.titre ?? undefined, group: c.folder ?? undefined,
         statblock: creatureStatblock(c, cat),
         meta: facts(
           // pastille d'en-tête TOUJOURS visible : marque l'individu nommé (lu via `isNamed`, jamais via `title`).
@@ -2980,11 +2980,11 @@ const CODEX_SPECS = {
   },
   eyes: {
     label: 'codex.fiche.couleurDesYeux', group: 'tables', cluster: 'codex.fiche.creationDePersonnage',
-    build: (_bibliotheque, cat) => couleursDuTableau('eyes', cat),
+    build: (_bibliotheque, cat) => couleursDuTableau('yeux', cat),
   },
   hairs: {
     label: 'codex.fiche.couleurDesCheveux', group: 'tables', cluster: 'codex.fiche.creationDePersonnage',
-    build: (_bibliotheque, cat) => couleursDuTableau('hairs', cat),
+    build: (_bibliotheque, cat) => couleursDuTableau('cheveux', cat),
   },
   calendarMonths: {
     ordre: 'livre', label: 'codex.fiche.calendrierMois', group: 'tables', cluster: 'codex.fiche.calendrier',
@@ -3029,7 +3029,7 @@ const CODEX_SPECS = {
           fact(tr('codex.fiche.mouvement'), c.movementWalkOnly ? tr('codex.fiche.marcheSeulement') : null),
           fact(tr('codex.fiche.poudreExposee'), c.powderUseless ? tr('codex.fiche.inutilisable') : null),
           fact(tr('codex.fiche.creneauDuTemps'), c.creneau ? timePhrase(c.creneau) : null),
-          fact(tr('codex.fiche.testsDeContraction'), c.contraction ? (c.contraction.dr !== undefined ? tr('codex.fiche.drSigne', { dr: avecSigne(c.contraction.dr) }) : avecSigne(c.contraction.cible!)) : null),
+          fact(tr('codex.fiche.testsDeContraction'), c.contraction ? (c.contraction.dr !== undefined ? tr('codex.fiche.drSigne', { dr: avecSigne(c.contraction.dr) }) : avecSigne(c.contraction.target!)) : null),
           fact(tr('codex.fiche.temperature'), c.temperature ? refLabelAuCatalogue('weatherTemperatures', c.temperature, undefined, cat) : null),
           fact(tr('codex.fiche.activitesSeules'), c.activitesSeules?.map((id) => refLabelAuCatalogue('activities', { id }, undefined, cat)).join(', ')),
         ),
@@ -3097,8 +3097,8 @@ const CODEX_SPECS = {
       sections: sections(
         chips(tr('codex.fiche.testsAuChoixListe'), testsDeLActivite(a).flatMap((t) => (t.skill ? [idRefRow('skills', t.skill.id, t.skill.spec, undefined, cat)] : charRefRows([t.characteristic])))),
         chips(tr('codex.fiche.competenceLibre'), (a.freeSkill ?? []).map((s) => idRefRow('skills', s.id, s.spec, undefined, cat))),
-        passiveSection(a.onSuccess, tr('codex.fiche.effetDeReussite'), cat),
-        outcomeBandsSection(a.outcomes, cat),
+        passiveSection(a.reussite, tr('codex.fiche.effetDeReussite'), cat),
+        outcomeBandsSection(a.issues, cat),
         regleChips(a.rule, cat),
       ),
     }, cat)),
@@ -3133,7 +3133,7 @@ const CODEX_SPECS = {
   massBattleStructures: {
     label: 'codex.fiche.batailleDeMasseStructures', group: 'tables', cluster: 'codex.fiche.batailleDeMasse',
     build: (_bibliotheque, cat) => collectionDuCatalogue('massBattleStructures', cat).map((s) => depuisEnveloppe(s, {
-      meta: facts(fact('BE', s.be), fact(tr('codex.fiche.blessures'), s.wounds), fact(tr('codex.fiche.atouts'), s.traits)),
+      meta: facts(fact('BE', s.be), fact(tr('codex.fiche.blessures'), s.blessures), fact(tr('codex.fiche.atouts'), s.traits)),
     }, cat)),
   },
   massBattleTravaux: {
@@ -3390,7 +3390,7 @@ const CODEX_SPECS = {
         chips(tr('codex.fiche.stationsABord'), (v.stations ?? []).map(({ station, count: nombre }) => ({ ...idRefRow('stations', station.id, undefined, undefined, cat), ...(nombre === undefined ? {} : { right: String(nombre) }) }))),
         {
           title: tr('codex.fiche.artillerieDeSerie'), layout: 'list',
-          rows: (v.postes ?? []).map(({ engin, side, count: nombre, ammo, cout }): CodexRow => {
+          rows: (v.postes ?? []).map(({ engin, side, count: nombre, munitions: ammo, cout }): CodexRow => {
             const nom = libelleDUnEnginAuCodex(engin.id, cat);
             const coffre = Object.entries(ammo ?? {}).map(([id, n]) => `${n} ${refLabelAuCatalogue('trappings', { id }, undefined, cat)}`);
             return { t: 'ref', category: 'siegeEngines', id: engin.id, label: nom, show: nombre > 1 ? `${nombre} × ${nom}` : nom, badge: join(side && libelleDuBord(side), cout && tr('codex.vehicule.prixDuTir', { points: cout.points, jauge: refLabelAuCatalogue('jauges', cout.en, undefined, cat) }), ...coffre) ?? undefined };
@@ -3403,7 +3403,7 @@ const CODEX_SPECS = {
           } as CodexRow])),
         },
         // EW 16 l.11-15
-        { title: tr('codex.vehicule.places'), layout: 'list', rows: (v.bords ?? []).map(({ ferme, places, chargement }): CodexRow => ({ t: 'kv', k: tr(ferme ? 'ecran.bord.ferme' : 'ecran.bord.ouvert'), v: chargement === undefined ? String(places) : tr('codex.vehicule.placesEtCharge', { places, enc: chargement }) })) },
+        { title: tr('codex.vehicule.places'), layout: 'list', rows: (v.bords ?? []).map(({ closed: ferme, places, chargement }): CodexRow => ({ t: 'kv', k: tr(ferme ? 'ecran.bord.ferme' : 'ecran.bord.ouvert'), v: chargement === undefined ? String(places) : tr('codex.vehicule.placesEtCharge', { places, enc: chargement }) })) },
         chips(tr('codex.fiche.traits'), traitRefRows(v.hull?.traits, undefined, cat)),
         chips(tr('codex.vehicule.traits'), (v.ship?.traits ?? []).map(({ id, value }) => idRefRow('navalTraits', id, undefined, [refLabelAuCatalogue('navalTraits', { id }, undefined, cat), value].filter(Boolean).join(' '), cat))),
       ),
@@ -3441,7 +3441,7 @@ const CODEX_SPECS = {
         fact(tr('codex.fiche.traitNavalRequis'), st.requiresTrait ? refLabelAuCatalogue('navalTraits', st.requiresTrait, undefined, cat) : null),
         fact(tr('codex.fiche.penaliteDeCouvert'), COUVERT_DIFFICULTES.filter((d) => couvertDepuisDifficulte(d) === st.cover).map((d) => libelleDeDifficulte(d, coeurDeLaPartie(cat)))[0]),
       ),
-      sections: sections(passiveSection(st.passive, undefined, cat), regleChips(st.regle && { ...st.regle, type: 'regle' }, cat), chips(tr('codex.fiche.perdueSous'), (st.perdueSous ?? []).map((id) => idRefRow('etats', id, undefined, undefined, cat))), ...reverseSections('stations', st.id, bibliotheque, cat)),
+      sections: sections(passiveSection(st.passive, undefined, cat), regleChips(st.rule && { ...st.rule, type: 'regle' }, cat), chips(tr('codex.fiche.perdueSous'), (st.perdueSous ?? []).map((id) => idRefRow('etats', id, undefined, undefined, cat))), ...reverseSections('stations', st.id, bibliotheque, cat)),
     }, cat)),
   },
   crewRoles: {
@@ -3480,7 +3480,7 @@ const CODEX_SPECS = {
   traumas: {
     label: 'codex.fiche.traumatismesSequelles', genre: 'codex.genre.traumatismesSequelles', group: 'effets',
     build: (_bibliotheque, cat) => collectionDuCatalogue('traumas', cat).map((f) => depuisEnveloppe(f, {
-      sub: f.kind ? `${f.kind === 'dechirure' ? tr('codex.fiche.dechirure') : tr('codex.fiche.fracture')}${f.severity ? ` (${f.severity})` : ''}` : undefined,
+      sub: f.kind ? `${f.kind === 'dechirure' ? tr('codex.fiche.dechirure') : tr('codex.fiche.fracture')}${f.gravite ? ` (${f.gravite})` : ''}` : undefined,
       sections: sections(passiveSection(f.ops, tr('codex.fiche.effetPermanent'), cat)),
     }, cat)),
   },
@@ -3585,10 +3585,10 @@ const CODEX_SPECS = {
         id: 'waterExposure', label: w.label, desc: w.desc, source: src(w.source, cat),
         meta: facts(
           fact(tr('codex.fiche.test'), `${refLabelAuCatalogue('skills', w.test.skill, undefined, cat)} ${libelleDeDifficulte(w.test.difficulty, coeurDeLaPartie(cat))}`),
-          fact(tr('codex.fiche.malusParDrNegatifJetDe'), `+${w.rollModPerNegativeSL}`),
+          fact(tr('codex.fiche.malusParDrNegatifJetDe'), `+${w.modDuJetParDRNegatif}`),
         ),
         sections: sections(
-          waterModifiersSection(w.modifiers),
+          waterModifiersSection(w.modificateurs),
           {
             title: tr('codex.fiche.maladiesJetApresEchecDu', { die: formatDice(deDeLaTableTiree(w.diseases)) }), layout: 'list',
             rows: w.diseases.entries.map((d) => {
@@ -3674,7 +3674,7 @@ const CODEX_SPECS = {
     build: (_bibliotheque, cat) => {
       const n = cat[fichierNavigationMaritime];
       if (!n) return [];
-      const derive = n.orientation.reperes.find((r) => r.outcome === 'derive-majeure'); // MDG 13 l.320
+      const derive = n.orientation.reperes.find((r) => r.issue === 'derive-majeure'); // MDG 13 l.320
       return [{
         id: 'seaNavigation', label: tr('codex.fiche.navigationMaritime'), source: src(n.epuisement.source, cat),
         sections: sections(
@@ -3862,7 +3862,7 @@ const CODEX_SPECS = {
               { t: 'kv', k: tr('codex.fiche.drAAtteindre'), v: String(opportunite.drCible) },
               { t: 'kv', k: tr('codex.fiche.tentativesMaximales'), v: String(opportunite.tentativesMax) },
               ...(opportunite.encInvestiMax ? [{ t: 'kv', k: tr('codex.fiche.investissementMaximalEnc'), v: tr('codex.fiche.oui') } as CodexRow] : []),
-              ...opportunite.outcomes.map((o) => ({
+              ...opportunite.issues.map((o) => ({
                 t: 'kv',
                 k: [
                   libelleDeValeur(issueDuTestSchema, o.on),
@@ -4013,7 +4013,7 @@ const CODEX_SPECS = {
           sp.effet === 'cran' ? tr('codex.fiche.cranPlusFacile', { steps: sp.steps, v: sp.steps > 1 ? 's' : '' }) : libelleDeDifficulte(sp.difficulty, coeurDeLaPartie(cat))}`).join(' ; ') : null),
         fact(tr('codex.fiche.mode'), g.pot ? tr('codex.fiche.miseEtPotD', { die: formatDice(deDeLaTableTiree(g.pot)) })
           : g.volley ? tr('codex.fiche.voleeDeLancers', { throws: g.volley.throws })
-            : g.mode === 'etendu' ? tr('codex.fiche.etenduDr', { v: g.target ?? '?' }) : tr('codex.fiche.opposeSimple')),
+            : g.mode === 'etendu' ? tr('codex.fiche.etenduDr', { v: g.drCible ?? '?' }) : tr('codex.fiche.opposeSimple')),
         fact(tr('codex.fiche.plafondDeDr'), g.drCap ?? null),
         fact(tr('codex.fiche.nombreCible'), g.pot?.targetRange ? fourchette(g.pot.targetRange.min, g.pot.targetRange.max) : null),
         fact(tr('codex.fiche.totalExact'), g.volley?.exact ?? null),
@@ -4084,7 +4084,7 @@ const CODEX_SPECS = {
       return tableOuverte(collectionDuCatalogue('structureCriticals', cat)).map((c) => ({
         id: c.id, label: c.label, sub: bandeAuDe(de, c.min, c.max), desc: c.note,
         meta: facts(
-          c.wounds != null ? fact(tr('codex.fiche.blessures'), c.wounds) : null,
+          c.blessures != null ? fact(tr('codex.fiche.blessures'), c.blessures) : null,
           c.trivial ? fact(tr('codex.fiche.type'), tr('codex.fiche.trivialeT')) : null,
           c.destroyed ? fact(tr('codex.fiche.effondrement'), tr('codex.fiche.oui')) : null,
         ),
@@ -4099,7 +4099,7 @@ const CODEX_SPECS = {
       return collectionDuCatalogue('artilleryMisfire', cat).map((e) => ({
         id: e.id, label: e.label, sub: bandeAuDe(de, e.min, e.max), desc: e.note,
         meta: facts(
-          fact(tr('codex.fiche.localisation'), e.location === 'brasPrincipal' ? tr('codex.fiche.brasPrincipal') : tr('codex.fiche.aleatoire')),
+          fact(tr('codex.fiche.localisation'), e.localisation === 'brasPrincipal' ? tr('codex.fiche.brasPrincipal') : tr('codex.fiche.aleatoire')),
           e.perSalveIndex ? fact(tr('codex.fiche.repetition'), tr('codex.fiche.parIndiceDeSalveRestant')) : null,
           e.destroyed ? fact(tr('codex.fiche.pieceDetruite'), tr('codex.fiche.oui')) : null,
           e.strayFire ? fact(tr('codex.fiche.tirPerdu'), tr('codex.fiche.tirPerdu.ligne', { distance: formatDice(e.strayFire.distance), difficulte: libelleDeDifficulte(e.strayFire.esquive, coeurDeLaPartie(cat)) })) : null,

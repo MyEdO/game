@@ -98,7 +98,7 @@ const FICHES: Record<string, () => Combatant> = {
 const OPS: GameOp[] = [
   { op: 'sinMod', amount: -2 }, { op: 'sinMod', amount: 0 }, { op: 'sinMod', amount: 1 }, { op: 'penitenceAchevee' },
   { op: 'removePsychTrait' }, { op: 'removePsychTrait', psychType: { id: 'peur' } }, { op: 'removePsychTrait', psychType: { id: 'haine' } },
-  { op: 'removePsychTrait', psychType: { id: 'haine' }, cible: { id: 'elfe' } }, { op: 'removePsychTrait', psychType: { id: 'haine' }, cible: { id: 'gobelin' } },
+  { op: 'removePsychTrait', psychType: { id: 'haine' }, target: { id: 'elfe' } }, { op: 'removePsychTrait', psychType: { id: 'haine' }, target: { id: 'gobelin' } },
   { op: 'endPsych', type: { id: 'peur' } }, { op: 'endPsych', type: { id: 'haine' } },
   { op: 'removeCondition', id: { id: 'extenue' } }, { op: 'removeCondition', id: { id: 'a-terre' } }, { op: 'removeCondition' },
   { op: 'removeTrait', trait: { id: 'amphibie' } },
@@ -175,7 +175,7 @@ describe('une garde jugée sur la cible seule est `opSansObjet` : `applyOps` la 
   /** MUTATION : retirer le `case 'augmentWeapon'` d'`opSansObjet` (`engine/ops.ts`) — la raison manque. */
   it.each<[titre: string, o: GameOp, raison: RaisonSansObjet]>([
     ['arme tenue à enchanter', { op: 'augmentWeapon', damageBonus: 1 }, { op: 'augmentWeapon' }],
-    ['cuir à user', { op: 'damageArmour', material: 'cuir' }, { op: 'damageArmour' }],
+    ['cuir à user', { op: 'damageArmour', matiere: 'cuir' }, { op: 'damageArmour' }],
     ['Trait psychologique à suspendre', { op: 'suppressPsych' }, { op: 'suppressPsych' }],
     ['Compétence de la divinité', { op: 'deitySkillMod', mod: -10, pick: 'all', durationHours: 1 }, { op: 'deitySkillMod' }],
   ])('%s', (_titre, o, raison) => {
@@ -211,7 +211,7 @@ describe('opSansObjet ≡ applyOps ne change rien', () => {
 
   it.each([[0, true], [2, false]] as const)('Gesundheit (« days: 0 », +1 jour par DR) à DR %s : sans objet = %s', (sl, sansObjet) => {
     const c = { ...FICHES.vierge(), diseases: [{ ...maladie(5 * MINUTES_PER_DAY), id: 'blessure-purulente' }] };
-    const o: GameOp = { op: 'reduceDiseaseDays', jours: 0, daysPerSL: { every: 1, amount: 1 }, disease: { id: 'blessure-purulente' } };
+    const o: GameOp = { op: 'reduceDiseaseDays', jours: 0, joursParDR: { every: 1, amount: 1 }, disease: { id: 'blessure-purulente' } };
     const avant = JSON.stringify(c);
     expect(opSansObjet(c, o, { catalogue: catalogueDeLaMatrice, issue: issueDeMarge(sl) }) != null).toBe(sansObjet);
     applyOps(c, [o], { catalogue: catalogueDeLaMatrice, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(sl) });

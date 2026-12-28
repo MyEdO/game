@@ -264,12 +264,12 @@ const doc = document(
         const { marche, reserve } = v as { marche?: unknown; reserve?: unknown };
         if (marche && !reserve) ctx.addIssue({ code: 'custom', path: ['marche'], message: `${id} : une marche sans la réserve qui la paie` });
         if (marche && (propulsions as { betes?: unknown }[] | undefined)?.some((p) => p.betes)) ctx.addIssue({ code: 'custom', path: ['marche'], message: `${id} : un véhicule que meut sa réserve n’est tiré par aucune bête` });
-        const { bords, defense, postes } = v as { bords?: { id: string; ferme?: true; trappe?: { id: string } }[]; defense?: { station: { id: string } }; postes?: z.infer<typeof posteDeSerieSchema>[] };
+        const { bords, defense, postes } = v as { bords?: { id: string; closed?: true; trappe?: { id: string } }[]; defense?: { station: { id: string } }; postes?: z.infer<typeof posteDeSerieSchema>[] };
         const declaree = (s: { id: string } | undefined) => !s || !!stations?.some(({ station }) => station.id === s.id);
         if (marche && (v as { choc?: unknown }).choc && !defense) ctx.addIssue({ code: 'custom', path: ['defense'], message: `${id} : un engin qui éperonne dit qui le conduit` });
         if (!declaree(defense?.station)) ctx.addIssue({ code: 'custom', path: ['defense', 'station'], message: `${id} : sa défense nomme une station qu’il n’a pas` });
-        bords?.forEach(({ ferme, trappe }, i) => {
-          if (trappe && (!ferme || !declaree(trappe))) ctx.addIssue({ code: 'custom', path: ['bords', i, 'trappe'], message: `${id} : la trappe d’un bord fermé est une de ses stations` });
+        bords?.forEach(({ closed, trappe }, i) => {
+          if (trappe && (!closed || !declaree(trappe))) ctx.addIssue({ code: 'custom', path: ['bords', i, 'trappe'], message: `${id} : la trappe d’un bord fermé est une de ses stations` });
         });
         // EW 16 l.17-31 ; EW 19 l.5-9
         postes?.forEach(({ station, cout }, i) => {
@@ -295,7 +295,7 @@ const doc = document(
           if ((profondeurSure === undefined) === voies.some(({ voie }) => entreeDe('voiesDeDeplacement', voie.id, cat())?.procedure === 'plongee'))
             ctx.addIssue({ code: 'custom', path: ['profondeurSure'], message: `${id} : une voie sous la surface va avec une profondeur sûre` });
           postes?.forEach((piece, i) => {
-            for (const munition of munitionsRefusees(piece, pieces())) ctx.addIssue({ code: 'custom', path: ['postes', i, 'ammo', munition], message: `${id} : munition « ${munition} » que la pièce « ${piece.engin.id} » ne charge pas` });
+            for (const munition of munitionsRefusees(piece, pieces())) ctx.addIssue({ code: 'custom', path: ['postes', i, 'munitions', munition], message: `${id} : munition « ${munition} » que la pièce « ${piece.engin.id} » ne charge pas` });
           });
           const tables = tableDeCoque ? [tableDeCoque.id] : voies.map(({ voie }) => entreeDe('voiesDeDeplacement', voie.id, cat())?.tableDeCoque?.id);
           const aColonnes = tables.find((t) => entreeDe('tablesDeCoque', t, cat())?.tirage?.selon === 'propulsion');

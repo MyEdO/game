@@ -139,7 +139,7 @@ describe('Mécénat (ACE 12 l.60-62) : jeton de Sociabilité face à l’amateur
     roll: 64, success: verdictFixe(false), sl: drFixe(-1), isDouble: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW, after: EMPTY_FLOW,
     ...(contexte ? { contexte } : {}),
   } as PendingTest);
-  const bande = (minSL: number) => activityById('mecenat')!.outcomes!.find((b) => b.on === 'reussite' && b.minSL === minSL)!;
+  const bande = (drMin: number) => activityById('mecenat')!.issues!.find((b) => b.on === 'reussite' && b.drMin === drMin)!;
 
   it('+6 DR : jeton de Sociabilité face à un amateur de théâtre, jamais consommé', () => {
     const banc = ouvrirLeBanc();

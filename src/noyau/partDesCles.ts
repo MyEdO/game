@@ -172,7 +172,7 @@ const compagnieDeLEntree = (s: EtatDesCompagniesEtPlaces, cle: CleAPorteur, entr
  *  (`chasseEncore`). DSLF 102 */
 const chasseUnAbsent = (entree: EntreeAPorteur, joue: (heros: string) => boolean): boolean => {
   const { mandat } = entree as Partial<Objective>;
-  return mandat !== undefined && !joue(mandat.cible);
+  return mandat !== undefined && !joue(mandat.target);
 };
 
 /** Le héros `id` de `s` est-il d'une compagnie que `portee` admet ou, sans place, un personnage du participant

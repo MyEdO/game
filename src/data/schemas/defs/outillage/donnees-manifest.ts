@@ -11,9 +11,9 @@ export const file = 'donnees.manifest.json';
 export const famille = 'config';
 
 const entreeSchema = nommerChamps(z.strictObject({
-  files: z.array(z.string()),
+  fichiers: z.array(z.string()),
   desc: z.string(),
-}), { files: { label: 'fichiers' }, desc: { label: 'texte' } });
+}), { fichiers: { label: 'fichiers' }, desc: { label: 'texte' } });
 
 const rubriqueSchema = nommerChamps(z.strictObject({
   label: z.string().min(1),
@@ -28,9 +28,9 @@ const rubriqueSchema = nommerChamps(z.strictObject({
 });
 
 const homonymeEntreeSchema = nommerChamps(z.strictObject({
-  file: z.string(),
+  fichier: z.string(),
   desc: z.string(),
-}), { file: { label: 'fichier' }, desc: { label: 'texte' } });
+}), { fichier: { label: 'fichier' }, desc: { label: 'texte' } });
 
 const homonymeCasSchema = nommerChamps(z.strictObject({
   mot: z.string(),

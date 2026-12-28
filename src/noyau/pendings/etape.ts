@@ -195,7 +195,7 @@ export interface CascadeStepMeta {
    *  et `cascade.commitStep` (`effets/suites.comptePorteursDeSuite`), qui n'ont ainsi aucune liste de `kind` à tenir —
    *  un kind de plus déclare le même champ et il est servi. */
   differeLaSuite?: boolean;
-  /** La saison d'Étape (`weather.json › seasons[]`) dont l'étape `etape-meteo` tire la table, relue par son applier. EDOC 08 l.50, l.92 */
+  /** La saison d'Étape (`weather.json › saisons[]`) dont l'étape `etape-meteo` tire la table, relue par son applier. EDOC 08 l.50, l.92 */
   saison?: SaisonDeMeteo['id'];
   /** Le temps de l'Étape dont l'étape joue l'épreuve (`etapeEpreuve`). EDOC 08 l.86 */
   temps?: Weather;

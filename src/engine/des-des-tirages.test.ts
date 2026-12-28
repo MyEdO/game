@@ -59,7 +59,7 @@ describe('les dés d’un tirage d’op', () => {
 
   it('`grantTrait` à Cible tirée : le dé de la table des Cibles (EDOC 12 l.217)', () => {
     const c = combattantDeTest({ id: 'h', kind: 'heros' });
-    const op = { op: 'grantTrait', trait: { id: 'haine' }, cible: { pick: 1, table: { id: 'obsessions' } } } as GameOp;
+    const op = { op: 'grantTrait', trait: { id: 'haine' }, target: { pick: 1, table: { id: 'obsessions' } } } as GameOp;
     expect(jouer(c, op, 3)).toEqual([deDeCible('obsessions', cat)]);
     expect(c.traits?.map((x) => [x.id, x.arg])).toEqual([['haine', cibleTiree('obsessions', 3, cat)]]);
   });

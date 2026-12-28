@@ -38,7 +38,7 @@ const objet = (id: string, champs: Pick<Objet, 'passive' | 'effects' | 'consumab
 const eau: Objet['consumable'] = { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'premierEvite', quoi: 'etat', etat: { id: 'hemorragique' }, periode: 'jour' }] } };
 const catalogue = catalogueAvec({
   'trappings.json': [
-    objet('crane', { passive: [{ op: 'sentinelle', skill: { id: 'perception' }, valeur: 300, tailleMin: 'petite' }] }),
+    objet('crane', { passive: [{ op: 'sentinelle', skill: { id: 'perception' }, value: 300, tailleMin: 'petite' }] }),
     objet('manteau', { passive: [
       { op: 'incomingAttackMod', mode: 'distance', amount: -20, environments: ['rural'] },
       { op: 'incomingTestMod', skills: [{ id: 'perception' }], amount: -20, environments: ['rural'] },
@@ -182,7 +182,7 @@ describe('le document présenté à l’interlocuteur, qui en fait le Test (ADE 
     const drapeau = (flag: string) => ({ kind: 'effet', effet: { type: 'setFlag', flag } }) as const;
     banc.setState({
       scene: { ...emptyScene('poste-de-garde'), entities: [{ id: 'garde', kind: 'personnage', creature: { id: 'humain' }, label: 'Garde', pos: { x: 3, y: 0 } }] },
-      dialogue: { nodeId: 'n1', session: 1, speakerId: 'garde', dialogue: { id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Vos papiers ?', choices: [{
+      dialogue: { nodeId: 'n1', session: 1, speakerId: 'garde', dialogue: { id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Vos papiers ?', choix: [{
         id: 'presenter', label: 'Présenter la licence',
         flow: { kind: 'test', test: { skill: { id: 'perception' }, difficulty: 'accessible', interlocuteur: true, contexte: 'document' }, reussite: drapeau('demasque'), echec: drapeau('passe') },
       }] }] } },

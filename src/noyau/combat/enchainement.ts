@@ -3057,7 +3057,7 @@ export const crochetDuProjectile = (get: Get, set: SetFn): Required<Pick<OpsCtx,
       sortie.push(entreeDeConsequencePerdue({ entite: { kind: 'sort', id: sort.id } }, 'cible'));
       return 0;
     }
-    if (immuniseAuSort(cible.traits, { family: sort.family, domaine: domaineDuLancement(caster, sort, cat) }, cat)) {
+    if (immuniseAuSort(cible.traits, { famille: sort.famille, domaine: domaineDuLancement(caster, sort, cat) }, cat)) {
       sortie.push(entreeDeSansObjet(nomDe(cible), { motif: 'immuniteAuxSorts', sort: sort.id }));
       return 0;
     }
@@ -3393,7 +3393,7 @@ export function applyCast(
 ) {
   const suitesAvant = comptePorteursDeSuite(get());
   const rituel = extras?.rituel;
-  const degatsDOption = slBonus({ drDOption: extras?.drDOption ?? 0 }, sort.damagePerSL); // LDB 51 l.17
+  const degatsDOption = slBonus({ drDOption: extras?.drDOption ?? 0 }, sort.damageParDR); // LDB 51 l.17
   const spell: SortJoue = {
     ...avecLesPresents(get, caster, sort), ...(degatsDOption ? { damage: valeurSansTirage(sort.damage ?? 0, caster, get().catalogue) + degatsDOption } : {}),
     ...(extras?.optionsDeSurincantation?.length || extras?.drDOption ? { lancement: get().forgerUnId('lancement') } : {}),
@@ -3479,7 +3479,7 @@ export function applyCast(
   // LDB 46 l.31 ; VDM 02 l.55 ; CRB 070 l.16
   const puissanceTotale = effetCritique === 'puissance' && !res.cast;
   if (effetCritique === 'puissance') { const full = applyFullPower(res); res = premiere ? evaluer(premiere, full) : full; }
-  const portee = porteeDuLancement(res, targets, get().catalogue, { domainId: auDomaineDuLancement(caster, spell, get().catalogue).domainId, family: spell.family });
+  const portee = porteeDuLancement(res, targets, get().catalogue, { domain: auDomaineDuLancement(caster, spell, get().catalogue).domain, famille: spell.famille });
   const zoneMod = (t: Combatant): number => modDeZoneContre(portee, t, get().catalogue);
   /** DR du Sort tel que le subit `t` — lu par les Flows, les zones, l'invocation, le NI. */
   const slFor = (t: Combatant): number => drDuSortContre(portee, t, get().catalogue);
@@ -3518,7 +3518,7 @@ export function applyCast(
     if (effets) runConsumable(get, set, caster, parchemin, { flow: effets });
   }
   const sortDuDomaine = auDomaineDuLancement(caster, spell, get().catalogue); // LRCC 23 l.105 ; LDB 47 l.309
-  const domaine = sortDuDomaine.domainId?.id;
+  const domaine = sortDuDomaine.domain?.id;
   const imposee = spell.lecture && 'sansTest' in spell.lecture ? spell.lecture.imparfaite : undefined;
   const optsDuSort = { ...regimeDuSort(caster, contrecoups, spell, componentUsed && !imposee, get().catalogue), dr: res.sl };
   const jetReussi = evaluateTest(res.roll, cibleBrute(res), undefined, getTestPolicy(get().catalogue)).success;
@@ -3695,7 +3695,7 @@ export function applyCast(
     if (spellOps(spell.echec, 'target').length) for (const t of targets) logLines.push(...runCastFlow(get, set, t, caster, spellFlowFor(spell.echec, 'target'), ctxDuLancer(get, set, caster, spell, passe)));
     if (spellOps(spell.echec, 'caster').length) logLines.push(...runCastFlow(get, set, caster, caster, spellFlowFor(spell.echec, 'caster'), { ...ctxDuLancer(get, set, caster, spell, passe), ...(targets[0] ? { victime: targets[0] } : {}) }));
   }
-  if (spell.uneFois && res.cast && !res.dispelled) {
+  if (spell.once && res.cast && !res.dispelled) {
     const sousLeDomaine = domaineDuLancement(caster, spell, get().catalogue) ?? '';
     for (const t of targets.filter((c) => !contactManque(contactDe(c)))) (t.sortsSubis ??= {})[spell.id] = [...new Set([...(t.sortsSubis[spell.id] ?? []), sousLeDomaine])];
   }
@@ -4014,7 +4014,7 @@ export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'o
       if (tenant && caster && retenuPar) {
         runCombatFlow({ get, set, target: tenant, caster, label: ctx.label ?? nomDe(corps), opsCtx: ctx }, {
           kind: 'test', test: { characteristic: retenuPar, difficulty: 'intermediaire', menace: 'magie', opposed: { attacker: 'force-mentale' }, stake: combatStakeRef('combat-objet-retenu', undefined, get().catalogue) },
-          reussite: EMPTY_FLOW, echec: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ ...librement, metres: metres, perSL: undefined, decor: corps.id }] } },
+          reussite: EMPTY_FLOW, echec: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ ...librement, metres: metres, parDR: undefined, decor: corps.id }] } },
         });
         return immobile;
       }
@@ -4754,7 +4754,7 @@ export function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep 
   jouerLesOpsDuDe(get, set, caster, suites.ops);
   const regime = { ...regimeDuSort(caster, contrecoups, spell, composant, cat), dr };
   for (const { severite, zone, sansRemede } of suites.tirages) lignes.push(...applyMiscast(get, set, caster, severite, { ...regime, ...sujetsDuTirage(get, caster, zone), sansRemede }));
-  if (!success) lignes.push(...subirLEnergieEtrangere(get, set, caster, [spell.domainId?.id, ...energiesManiees(caster, cat)], suites.tirages.length ? spell.domainId?.id : undefined));
+  if (!success) lignes.push(...subirLEnergieEtrangere(get, set, caster, [spell.domain?.id, ...energiesManiees(caster, cat)], suites.tirages.length ? spell.domain?.id : undefined));
   const enCombat = get().battle;
   if (enCombat) set({ battle: tenirLaReserve(enCombat, 'focalisation') }); // VDM 02 l.139 ; CRB 070 l.59
   noterLaMagieDuTour(get, set, caster);

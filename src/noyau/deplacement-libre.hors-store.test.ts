@@ -41,7 +41,7 @@ const ATYPIQUE = echelleDe({ metresPerTile: M_ATYPIQUE, deplacement: 'libre' });
 const marcheur = (movement: number) => combattantDeTest({ movement });
 const enCombat = (c: Combatant) => ({ combatants: [c] }) as unknown as BattleState;
 const melee = (reach: string) => ({ type: 'melee', reach }) as unknown as Weapon;
-const CIBLE = (target: SpellTarget) => formeDeLaZdE({ target, range: { kind: 'distance', value: 13, unite: 'm' }, family: 'arcane' }, marcheur(3), { zone: 0, range: 0 }, LIBRE);
+const CIBLE = (target: SpellTarget) => formeDeLaZdE({ target, range: { kind: 'distance', value: 13, unite: 'm' }, famille: 'arcane' }, marcheur(3), { zone: 0, range: 0 }, LIBRE);
 const rayon = (target: SpellTarget) => { const f = CIBLE(target); return f?.kind === 'disque' ? f.rayon : null; };
 const LIGNE = CIBLE({ kind: 'area', span: 'ligne-longueur', metres: 9, largeurM: 3 });
 

@@ -89,7 +89,7 @@ describe('miscast.json — `jours` formulaire et État RÉCURRENT à durée intr
     const rangee = (onFail: unknown[]) => {
       const [colere, ...normales] = table([]);
       const [eprouvee, ...autres] = colere.entries;
-      const test = { test: { characteristic: 'force-mentale', difficulty: 'accessible' }, onFail };
+      const test = { test: { characteristic: 'force-mentale', difficulty: 'accessible' }, echec: onFail };
       return [{ ...colere, entries: [{ ...eprouvee, ops: undefined, test }, ...autres] }, ...normales];
     };
     expect(parserSousCatalogue(schema, rangee([{ op: 'condition', id: { id: 'sonne' }, value: 1 }]), catalogueDuProcessus()).success).toBe(true);
@@ -103,7 +103,7 @@ describe('miscast.json — `jours` formulaire et État RÉCURRENT à durée intr
 });
 
 describe('miscast.json — gravité, remplacement et relance d’une table', () => {
-  const VDM = { kind: 'regle', regle: { id: 'magie-vdm-incantation' }, valeur: true };
+  const VDM = { kind: 'regle', rule: { id: 'magie-vdm-incantation' }, value: true };
   /** Le document, chaque table passée par `f` (`undefined` l'ôte). */
   const modifie = (f: (t: Record<string, unknown> & { id: string; entries: unknown[] }) => unknown) => miscastJson.map((t) => f(t)).filter((t) => t !== undefined);
 

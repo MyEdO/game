@@ -27,7 +27,7 @@ const TAILLES = { ...TAILLES_DU_BANC, source: SOURCE };
 /** La bibliothèque des documents du livre de test. */
 const BIB = bibliothequeDe(catalogueDeTest({
   'sizes.json': TAILLES,
-  'books.json': [{ id: ID_DU_LIVRE, type: 'books', label: 'Livre de la composition', abbr: 'LDC', language: null, folder: null }],
+  'books.json': [{ id: ID_DU_LIVRE, type: 'books', label: 'Livre de la composition', abbr: 'LDC', langue: null, folder: null }],
   'races.json': [documentDeRaceDeTest('humain', SOURCE)],
   'reglesOptionnelles.json': [
     { id: REGLE, type: 'reglesOptionnelles', label: 'Règle de la composition', ref: 'LDB 12 l.127', source: SOURCE, group: 'Test', kind: 'flag', default: false },
@@ -175,7 +175,7 @@ const BASE_DU_PROJET = { ...BIB, ...bibliothequeDe(catalogueDeTest({
     tableauDuLdb: true, die: { n: 1, sides: 10 }, entries: [{ id: CARRIERE, min: 1, max: 10 }],
   }],
   'creatures.json': [{
-    id: CREATURE, type: 'creatures', label: 'Créature de la composition', source: SOURCE, title: null, folder: null,
+    id: CREATURE, type: 'creatures', label: 'Créature de la composition', source: SOURCE, titre: null, folder: null,
     char: {}, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: ESPECE_DE_BASE }, sansRecolte: 'Créature de banc.',
   }],
   'species.json': [espece(ESPECE_DE_BASE, SOURCE)],
@@ -185,7 +185,7 @@ const BASE_DU_PROJET = { ...BIB, ...bibliothequeDe(catalogueDeTest({
 
 /** Le livre d'un projet : son entrée `books`, et une espèce jouable sous les deux procédures, tirée du bestiaire. */
 const LIVRE_DU_JEU: Livre = {
-  'books.json': [{ id: LIVRE_DU_PROJET, type: 'books', label: 'Livre du projet de la composition', abbr: 'LPC', language: null, folder: null, sansFolio: true }],
+  'books.json': [{ id: LIVRE_DU_PROJET, type: 'books', label: 'Livre du projet de la composition', abbr: 'LPC', langue: null, folder: null, sansFolio: true }],
   'species.json': [{ ...espece(ESPECE_DU_LIVRE, SOURCE_DU_PROJET), profilStandard: { id: CREATURE } }],
   'especesCrb.json': [{
     id: ESPECE_DU_LIVRE, type: 'especesCrb', label: 'Espèce du livre', source: SOURCE_DU_PROJET,
@@ -277,7 +277,7 @@ describe('composerLaComposition — un livre incohérent est refusé, la chaîne
   });
 
   it('une entrée du livre qui reprend un id de la bibliothèque est `id-pris`', () => {
-    const r = composerLaComposition(BASE_DU_PROJET, { regles: {}, livre: { 'books.json': [{ id: ID_DU_LIVRE, type: 'books', label: 'Doublon', abbr: 'DBL', language: null, folder: null }] } });
+    const r = composerLaComposition(BASE_DU_PROJET, { regles: {}, livre: { 'books.json': [{ id: ID_DU_LIVRE, type: 'books', label: 'Doublon', abbr: 'DBL', langue: null, folder: null }] } });
     expect(r).toEqual({ ok: false, refus: [{ kind: 'id-pris', fichier: 'books.json', id: ID_DU_LIVRE }] });
     expect(!r.ok && texteDuRefus(r.refus[0]!)).toBe(`id pris : « ${ID_DU_LIVRE} » est déjà une entrée de books.json`);
   });

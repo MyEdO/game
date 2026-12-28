@@ -51,7 +51,7 @@ export interface ChoixDOp {
 }
 
 /** `o` laisse-t-elle son choix à l'auteur de l'effet ? */
-export const choixDeLAuteur = (o: OpAChoix): boolean => o.op === 'suspendreLObjet' || o.op === 'objetPerdu' || o.op === 'effetsDeclenches' || o.op === 'push' || (o.op === 'grantPsychTrait' && (o.cible !== undefined || o.envers !== undefined)) || o.op === 'aura' || o.op === 'meteoImposee';
+export const choixDeLAuteur = (o: OpAChoix): boolean => o.op === 'suspendreLObjet' || o.op === 'objetPerdu' || o.op === 'effetsDeclenches' || o.op === 'push' || (o.op === 'grantPsychTrait' && (o.target !== undefined || o.envers !== undefined)) || o.op === 'aura' || o.op === 'meteoImposee';
 
 /** La clé d'une source suspendue au choix : sa catégorie, puis son id. */
 export const cleDeSource = (category: 'trappings' | 'spells', id: string): string => `${category}/${id}`;
@@ -103,7 +103,7 @@ export function resoudreLeChoixDOp(o: OpAChoix, cle: string, cat: Catalogue = ca
   }
   if (o.op === 'suspendreLObjet') {
     const [category, id] = cle.split('/');
-    return category === 'spells' ? { op: o.op, sort: { id: id as Id<'spell'> } } : { op: o.op, origine: { id: id as Id<'trapping'> } };
+    return category === 'spells' ? { op: o.op, spell: { id: id as Id<'spell'> } } : { op: o.op, origine: { id: id as Id<'trapping'> } };
   }
   if (o.op === 'poserDesQualites') {
     const { auChoix: _auChoix, ...pose } = o;

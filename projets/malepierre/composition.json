@@ -511,7 +511,7 @@
       "difficulty": "difficile"
      }
     ],
-    "onSuccess": [
+    "reussite": [
      {
       "op": "money",
       "montant": {
@@ -557,7 +557,7 @@
       "difficulty": "intermediaire"
      }
     ],
-    "onSuccess": [
+    "reussite": [
      {
       "op": "money",
       "montant": {
@@ -603,7 +603,7 @@
       "difficulty": "intermediaire"
      }
     ],
-    "onSuccess": [
+    "reussite": [
      {
       "op": "money",
       "montant": {
@@ -649,7 +649,7 @@
       "difficulty": "intermediaire"
      }
     ],
-    "onSuccess": [
+    "reussite": [
      {
       "op": "money",
       "montant": {
@@ -702,7 +702,7 @@
       "difficulty": "intermediaire"
      }
     ],
-    "onSuccess": [
+    "reussite": [
      {
       "op": "giveTrapping",
       "objet": {
@@ -730,7 +730,7 @@
      "page": 28
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "onSuccess": [
+    "reussite": [
      {
       "op": "giveTrapping",
       "objet": {
@@ -763,7 +763,7 @@
      "page": 28
     },
     "maison": "Table des ruines de Mordheim, bornes, Tests et butins, valeurs d’adaptation MyEdO/game#5215.",
-    "onSuccess": [
+    "reussite": [
      {
       "op": "giveTrapping",
       "objet": {
@@ -1964,7 +1964,7 @@
     "id": "gladiateur-a-louer",
     "type": "creatures",
     "label": "Gladiateur",
-    "title": null,
+    "titre": null,
     "folder": "Les peuples du Reikland",
     "char": {
      "M": 4,
@@ -2076,7 +2076,7 @@
     "id": "ogre-a-louer",
     "type": "creatures",
     "label": "Ogre",
-    "title": null,
+    "titre": null,
     "folder": "Les peuples du Reikland",
     "char": {
      "M": 6,
@@ -2208,7 +2208,7 @@
     "id": "halfling-a-louer",
     "type": "creatures",
     "label": "Archer halfling",
-    "title": null,
+    "titre": null,
     "folder": "Les peuples du Reikland",
     "char": {
      "M": 3,
@@ -2317,7 +2317,7 @@
     "id": "mage-a-louer",
     "type": "creatures",
     "label": "Mage",
-    "title": null,
+    "titre": null,
     "folder": "Les peuples du Reikland",
     "char": {
      "M": 4,
@@ -2433,7 +2433,7 @@
     "id": "chevalier-solitaire",
     "type": "creatures",
     "label": "Chevalier solitaire",
-    "title": "Argent 5",
+    "titre": "Argent 5",
     "folder": "Les peuples du Reikland",
     "char": {
      "M": 4,
@@ -2523,7 +2523,7 @@
     "maison": "Franc-tireur de la campagne de Mordheim, profil « chevalier », valeurs d’adaptation MyEdO/game#5215.",
     "trappings": [
      {
-      "text": "armure de plates et de mailles"
+      "texte": "armure de plates et de mailles"
      },
      {
       "id": "lance-de-cavalerie"
@@ -2570,7 +2570,7 @@
     "id": "eclaireur-elfe",
     "type": "creatures",
     "label": "Éclaireur elfe",
-    "title": null,
+    "titre": null,
     "folder": "Les peuples du Reikland",
     "char": {
      "M": 5,
@@ -2681,7 +2681,7 @@
     "id": "tueur-de-trolls-a-louer",
     "type": "creatures",
     "label": "Tueur de trolls",
-    "title": null,
+    "titre": null,
     "folder": "Les peuples du Reikland",
     "char": {
      "M": 3,
@@ -2808,7 +2808,7 @@
     "id": "aenur",
     "type": "creatures",
     "label": "Aenur, l’épée du crépuscule",
-    "title": null,
+    "titre": null,
     "folder": "Les peuples du Reikland",
     "char": {
      "M": 5,
@@ -2920,7 +2920,7 @@
     "id": "johann-le-surin",
     "type": "creatures",
     "label": "Johann le Surin",
-    "title": "Niveau 3",
+    "titre": "Niveau 3",
     "folder": "Protagoniste",
     "char": {
      "M": 4,
@@ -3129,7 +3129,7 @@
     "id": "bertha-bestraufrung",
     "type": "creatures",
     "label": "Bertha Bestraufrung",
-    "title": null,
+    "titre": null,
     "folder": "Les peuples du Reikland",
     "char": {
      "M": 4,
@@ -3247,7 +3247,7 @@
     "id": "veskit",
     "type": "creatures",
     "label": "Veskit",
-    "title": "Niveau 3",
+    "titre": "Niveau 3",
     "folder": "Clan Eshin",
     "char": {
      "M": 5,

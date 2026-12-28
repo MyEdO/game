@@ -29,7 +29,7 @@ const CATALOGUE = catalogueDeTest({
     skills: [{ id: 'metier', choix: true }], talents: [{ id: 'sens-aiguise', choix: true }], trappings: [],
     characteristics: ['dexterite'], statut: { tier: 'bronze', standing: 1 }, source,
   }],
-  'spells.json': [{ id: SORT, type: 'spells', label: 'Sort du banc', family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 5, range: null, target: null, duration: null, desc: 'Sort de test.', source }],
+  'spells.json': [{ id: SORT, type: 'spells', label: 'Sort du banc', famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 5, range: null, target: null, duration: null, desc: 'Sort de test.', source }],
   'trappings.json': [MAINS_NUES_DE_TEST, {
     id: COMPOSANT, type: 'trappings', label: 'Composant du banc', accord: 'masculin', categorie: 'trapping', subType: null,
     availability: null, qualities: [], price: null, source, capabilities: { isSpellComponent: true },

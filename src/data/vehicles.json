@@ -137,7 +137,7 @@
     ],
     "manoeuvre": -2,
     "choc": {
-      "mouvement": true
+      "movement": true
     }
   },
   {
@@ -938,7 +938,7 @@
     "choc": {
       "parTranche": 2,
       "of": {
-        "mouvement": true
+        "movement": true
       }
     }
   },
@@ -1110,7 +1110,7 @@
     "choc": {
       "parTranche": 2,
       "of": {
-        "mouvement": true
+        "movement": true
       }
     }
   },
@@ -1213,7 +1213,7 @@
     ],
     "manoeuvre": -2,
     "choc": {
-      "mouvement": true
+      "movement": true
     }
   },
   {
@@ -1315,7 +1315,7 @@
     ],
     "manoeuvre": -2,
     "choc": {
-      "mouvement": true
+      "movement": true
     }
   },
   {
@@ -5262,7 +5262,7 @@
     "choc": {
       "parTranche": 2,
       "of": {
-        "mouvement": true
+        "movement": true
       }
     },
     "hull": {
@@ -5346,7 +5346,7 @@
           "id": "oeil-d-aigle"
         },
         "count": 1,
-        "ammo": {
+        "munitions": {
           "carreau-de-baliste": 12
         }
       }
@@ -5372,7 +5372,7 @@
     "choc": {
       "parTranche": 2,
       "of": {
-        "mouvement": true
+        "movement": true
       }
     },
     "hull": {
@@ -5477,7 +5477,7 @@
     "choc": {
       "parTranche": 2,
       "of": {
-        "mouvement": true
+        "movement": true
       }
     },
     "hull": {
@@ -5579,7 +5579,7 @@
       }
     ],
     "choc": {
-      "mouvement": true
+      "movement": true
     },
     "hull": {
       "char": {
@@ -5675,7 +5675,7 @@
     "choc": {
       "sum": [
         {
-          "mouvement": true
+          "movement": true
         },
         1
       ]
@@ -5774,7 +5774,7 @@
     "choc": {
       "sum": [
         {
-          "mouvement": true
+          "movement": true
         },
         1
       ]
@@ -5871,7 +5871,7 @@
       }
     ],
     "choc": {
-      "mouvement": true
+      "movement": true
     },
     "hull": {
       "char": {
@@ -5960,7 +5960,7 @@
       }
     ],
     "choc": {
-      "mouvement": true
+      "movement": true
     },
     "hull": {
       "char": {
@@ -6051,7 +6051,7 @@
     "choc": {
       "sum": [
         {
-          "mouvement": true
+          "movement": true
         },
         1
       ]
@@ -6241,7 +6241,7 @@
         },
         "side": "babord",
         "count": 1,
-        "ammo": {
+        "munitions": {
           "carreau-de-baliste": 12
         }
       },
@@ -6251,7 +6251,7 @@
         },
         "side": "tribord",
         "count": 1,
-        "ammo": {
+        "munitions": {
           "carreau-de-baliste": 12
         }
       },
@@ -6261,7 +6261,7 @@
         },
         "side": "poupe",
         "count": 1,
-        "ammo": {
+        "munitions": {
           "carreau-de-baliste": 12
         }
       }
@@ -6416,7 +6416,7 @@
           "id": "ratelier-de-bombes-aeriennes"
         },
         "count": 1,
-        "ammo": {
+        "munitions": {
           "bombe-aerienne": 4
         }
       },
@@ -6502,7 +6502,7 @@
           "id": "ratelier-de-bombes-vengeresses"
         },
         "count": 1,
-        "ammo": {
+        "munitions": {
           "bombe-vengeresse": 8
         }
       },
@@ -6588,7 +6588,7 @@
           "id": "ratelier-de-bombes-aeriennes"
         },
         "count": 1,
-        "ammo": {
+        "munitions": {
           "bombe-aerienne": 4
         }
       },
@@ -6674,7 +6674,7 @@
           "id": "ratelier-de-bombes-aeriennes"
         },
         "count": 1,
-        "ammo": {
+        "munitions": {
           "bombe-aerienne": 4
         }
       }
@@ -7183,7 +7183,7 @@
         },
         "side": "proue",
         "count": 2,
-        "ammo": {
+        "munitions": {
           "boulet-et-poudre": 10
         }
       }
@@ -8040,7 +8040,7 @@
         },
         "side": "proue",
         "count": 1,
-        "ammo": {
+        "munitions": {
           "boulet-et-poudre": 10
         }
       },
@@ -8050,7 +8050,7 @@
         },
         "side": "poupe",
         "count": 1,
-        "ammo": {
+        "munitions": {
           "boulet-et-poudre": 10
         }
       },
@@ -8060,7 +8060,7 @@
         },
         "side": "proue",
         "count": 2,
-        "ammo": {
+        "munitions": {
           "torpille-du-nautilus": 2
         }
       }
@@ -8330,7 +8330,7 @@
           "points": 4
         },
         "side": "proue",
-        "ammo": {
+        "munitions": {
           "boulet-de-tank-et-poudre": 12
         }
       },
@@ -8400,7 +8400,7 @@
       {
         "id": "dedans",
         "places": 5,
-        "ferme": true,
+        "closed": true,
         "trappe": {
           "id": "trappe"
         },
@@ -8519,7 +8519,7 @@
           "points": 4
         },
         "side": "proue",
-        "ammo": {
+        "munitions": {
           "boulet-de-tank-et-poudre": 8,
           "mitraille-et-poudre": 4
         }
@@ -8590,7 +8590,7 @@
       {
         "id": "dedans",
         "places": 5,
-        "ferme": true,
+        "closed": true,
         "trappe": {
           "id": "trappe"
         },
@@ -8912,7 +8912,7 @@
         },
         "side": "proue",
         "count": 2,
-        "ammo": {
+        "munitions": {
           "carreau-de-baliste": 12
         }
       },
@@ -8922,7 +8922,7 @@
         },
         "side": "babord",
         "count": 2,
-        "ammo": {
+        "munitions": {
           "carreau-de-baliste": 12
         }
       },
@@ -8932,7 +8932,7 @@
         },
         "side": "tribord",
         "count": 2,
-        "ammo": {
+        "munitions": {
           "carreau-de-baliste": 12
         }
       }
@@ -9021,7 +9021,7 @@
         },
         "side": "babord",
         "count": 3,
-        "ammo": {
+        "munitions": {
           "carreau-de-baliste": 12
         }
       },
@@ -9031,7 +9031,7 @@
         },
         "side": "tribord",
         "count": 3,
-        "ammo": {
+        "munitions": {
           "carreau-de-baliste": 12
         }
       }
@@ -9120,7 +9120,7 @@
         },
         "side": "proue",
         "count": 2,
-        "ammo": {
+        "munitions": {
           "carreau-de-baliste": 12
         }
       }
@@ -9206,7 +9206,7 @@
         },
         "side": "proue",
         "count": 2,
-        "ammo": {
+        "munitions": {
           "carreau-de-baliste": 12
         }
       }
@@ -9292,7 +9292,7 @@
         },
         "side": "proue",
         "count": 1,
-        "ammo": {
+        "munitions": {
           "carreau-de-baliste": 12
         }
       }
@@ -9374,7 +9374,7 @@
         },
         "side": "proue",
         "count": 1,
-        "ammo": {
+        "munitions": {
           "carreau-de-baliste": 12
         }
       },
@@ -9384,7 +9384,7 @@
         },
         "side": "babord",
         "count": 2,
-        "ammo": {
+        "munitions": {
           "carreau-de-baliste": 12
         }
       },
@@ -9394,7 +9394,7 @@
         },
         "side": "tribord",
         "count": 2,
-        "ammo": {
+        "munitions": {
           "carreau-de-baliste": 12
         }
       }
@@ -9476,7 +9476,7 @@
         },
         "side": "babord",
         "count": 1,
-        "ammo": {
+        "munitions": {
           "carreau-de-baliste": 12
         }
       },
@@ -9486,7 +9486,7 @@
         },
         "side": "tribord",
         "count": 1,
-        "ammo": {
+        "munitions": {
           "carreau-de-baliste": 12
         }
       }
@@ -9836,7 +9836,7 @@
         },
         "side": "babord",
         "count": 6,
-        "ammo": {
+        "munitions": {
           "carreau-de-baliste": 12
         }
       },
@@ -9846,7 +9846,7 @@
         },
         "side": "tribord",
         "count": 6,
-        "ammo": {
+        "munitions": {
           "carreau-de-baliste": 12
         }
       }
@@ -9935,7 +9935,7 @@
         },
         "side": "babord",
         "count": 9,
-        "ammo": {
+        "munitions": {
           "carreau-de-baliste": 12
         }
       },
@@ -9945,7 +9945,7 @@
         },
         "side": "tribord",
         "count": 9,
-        "ammo": {
+        "munitions": {
           "carreau-de-baliste": 12
         }
       }
@@ -10039,7 +10039,7 @@
         },
         "side": "proue",
         "count": 1,
-        "ammo": {
+        "munitions": {
           "carreau-de-baliste": 12
         }
       },
@@ -10049,7 +10049,7 @@
         },
         "side": "poupe",
         "count": 1,
-        "ammo": {
+        "munitions": {
           "carreau-de-baliste": 12
         }
       }

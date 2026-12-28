@@ -1291,7 +1291,7 @@ describe('la partie d’une bande chez son joueur', () => {
     o.partie.etat().ecrireAuJournal(chronique(nom, ligne));
     effet({ type: 'revealClue', indiceId: `indice-de-${nom}` } as Effect);
     garanti(jeuBranche(), 'jeu', 'partie branchée').set({
-      dialogue: { dialogue: { id: `dialogue-de-${nom}`, nodes: [{ id: 'n', desc: 'Qui va là ?', choices: [{ id: 'oui', label: nom }] }] }, nodeId: 'n', session: 1 } as never,
+      dialogue: { dialogue: { id: `dialogue-de-${nom}`, nodes: [{ id: 'n', desc: 'Qui va là ?', choix: [{ id: 'oui', label: nom }] }] }, nodeId: 'n', session: 1 } as never,
     });
     expect(geste(o, 'fenetreChoisir', 'dialogue', 'reponse', 'oui')).toBeNull();
     draineLeTour(o);
@@ -1414,7 +1414,7 @@ describe('la partie d’une bande chez son joueur', () => {
 
   it('un mandat qui vise un membre d’une autre bande ne lève ni n’échoue chez son chasseur, et court toujours au monde', () => {
     const { o, bande } = session();
-    const chasse = { id: 'chasse', titre: 'Chasse', text: 'Le meneur.', porteur: { compagnie: bande }, mandat: { cible: 'meneur', lieu: B } };
+    const chasse = { id: 'chasse', titre: 'Chasse', texte: 'Le meneur.', porteur: { compagnie: bande }, mandat: { cible: 'meneur', lieu: B } };
     garanti(jeuBranche(), 'jeu', 'partie branchée').set((s: Jeu) => ({
       party: s.party.map((h) => ({ ...h, casier: { mandats: [{ lieu: B, gravite: 'grave', vivant: 240, mort: 120 }] } as never })), objectives: [chasse as never],
     }));

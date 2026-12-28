@@ -88,16 +88,16 @@ export const preparationDObjetSchema = nommerChamps(z.strictObject({
   dosesParUsage: { label: 'Doses par usage', hint: 'Les doses de l’unité que prend cet usage ; une par défaut' },
 });
 const effetsDeLaLectureSchema = flowDeConsommableSchema.optional();
-const metaDesEffetsDeLaLecture = { effets: { label: 'Effets à l’usage réussi' } };
+const metaDesEffetsDeLaLecture = { effects: { label: 'Effets à l’usage réussi' } };
 /** Le Sort que lance un objet : lu par un Test de Langue (parchemin), ou lancé `sansTest` (anneau de sort), celui de sa fiche
- *  (`sort`) ou de sa spécialisation ; ou les runes d'une famille, frappées sur l'objet posé. ADE II 04 l.418-422, l.459-467 ;
+ *  (`spell`) ou de sa spécialisation ; ou les runes d'une famille, frappées sur l'objet posé. ADE II 04 l.418-422, l.459-467 ;
  *  VDM 12 l.61-67 ; SHP 06 l.23 ; DPG 34 l.441-443 */
 export const lectureDeSortSchema = z.union([variante('Lu par un Test', nommerChamps(z.strictObject({
   talent: ref('talent'),
   langue: specDe('skill', 'langue'),
   difficulty: difficultySchema,
   difficulteDesAutresLangues: difficultySchema,
-  effets: effetsDeLaLectureSchema,
+  effects: effetsDeLaLectureSchema,
 }), {
   talent: { label: 'Talent requis', hint: 'Talent sans lequel personne ne lit l’objet' },
   langue: { label: 'Langue des mots de commande', texte: { regime: 'technique' }, hint: 'Spécialisation de Langue de l’objet qui n’en nomme pas une autre' },
@@ -106,13 +106,13 @@ export const lectureDeSortSchema = z.union([variante('Lu par un Test', nommerCha
   ...metaDesEffetsDeLaLecture,
 })), variante('Lancé sans Test', nommerChamps(z.strictObject({
   sansTest: z.literal(true),
-  sort: ref('spell').optional(),
+  spell: ref('spell').optional(),
   condition: conditionDeLectureSchema.optional(),
   imparfaite: enumNomme({ mineure: 'Mineure' }).optional(),
-  effets: effetsDeLaLectureSchema,
+  effects: effetsDeLaLectureSchema,
 }), {
   sansTest: { label: 'Sans Test', hint: 'Le Sort part à +0 DR' },
-  sort: { label: 'Sort de l’objet', hint: 'Sans lui, le Sort est la spécialisation de l’exemplaire' },
+  spell: { label: 'Sort de l’objet', hint: 'Sans lui, le Sort est la spécialisation de l’exemplaire' },
   condition: { label: 'Condition de l’usage', hint: 'Hors d’elle, l’objet ne lance rien' },
   imparfaite: { label: 'Incantation Imparfaite à chaque usage' },
   ...metaDesEffetsDeLaLecture,

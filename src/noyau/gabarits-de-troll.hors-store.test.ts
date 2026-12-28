@@ -34,8 +34,8 @@ const sage = {
 /** LDB 85 l.300 (Régénération), à la forme de sa donnée. */
 const regeneration = {
   kind: 'si', condition: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '>=', value: 1 },
-  alors: ops([{ op: 'rollThreshold', sides: 10, thresholds: [{ atLeast: 1, ops: [{ op: 'heal', amount: { rolled: true } }] }, { atLeast: 10, ops: [{ op: 'cureCriticalWound', count: 1 }] }] }]),
-  sinon: ops([{ op: 'rollThreshold', sides: 10, thresholds: [{ atLeast: 8, ops: [{ op: 'heal', amount: 1 }] }, { atLeast: 10, ops: [{ op: 'cureCriticalWound', count: 1 }] }] }]),
+  alors: ops([{ op: 'rollThreshold', sides: 10, seuils: [{ atLeast: 1, ops: [{ op: 'heal', amount: { rolled: true } }] }, { atLeast: 10, ops: [{ op: 'cureCriticalWound', count: 1 }] }] }]),
+  sinon: ops([{ op: 'rollThreshold', sides: 10, seuils: [{ atLeast: 8, ops: [{ op: 'heal', amount: 1 }] }, { atLeast: 10, ops: [{ op: 'cureCriticalWound', count: 1 }] }] }]),
 };
 const TRAITS_DE_TEST = [
   { id: 'vomi-de-test', type: 'traits', label: 'Vomi', source, effects: exposition('moderee'), rendu: null },

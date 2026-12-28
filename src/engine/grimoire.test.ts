@@ -133,7 +133,7 @@ describe('coûts de mémorisation (Talents LDB 10)', () => {
 
   it('Arcanes — bande INCLUSIVE : à exactement BInt connus, le suivant reste à 100 PX', () => {
     const c = hero({ talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] }); // Int 42 → BInt 4
-    const arcanes = sorts.filter((s) => s.commun || s.domainId?.id === 'feu');
+    const arcanes = sorts.filter((s) => s.commun || s.domain?.id === 'feu');
     c.spells = arcanes.slice(0, 4).map((s) => s.id); // « Jusqu'à BInt ×1 » plein
     expect(spellCost(c, arcanes[4], CAT)).toBe(100);
     c.spells = arcanes.slice(0, 5).map((s) => s.id); // 5 connus → « Jusqu'à BInt ×2 » = 200
@@ -235,7 +235,7 @@ describe('le contenu d’un grimoire (VDM 12 l.645-653 ; VDM 02 l.23, l.367-369)
     return catalogueDeTest({
       ...livre, regles: { ...CAT.composition.regles, 'grimoire-rituel-pourcent': pourcent },
       'reglesOptionnelles.json': [...livre['reglesOptionnelles.json']!, { type: 'reglesOptionnelles', id: 'grimoire-rituel-pourcent', label: 'Rituels', ref: 'VDM 12 l.645-653', group: 'Magie', kind: 'param', default: 10, min: 0, max: 100 }],
-      'domains.json': livre['domains.json']!.map((d) => (d.id === 'feu' ? { ...d, wind: 'Aqshy' } : d)),
+      'domains.json': livre['domains.json']!.map((d) => (d.id === 'feu' ? { ...d, ventDeMagie: 'Aqshy' } : d)),
       'spells.json': [...livre['spells.json']!, RITUEL],
       'trappings.json': [...(livre['trappings.json'] ?? []), MAINS_NUES_DE_TEST],
     } as never);
@@ -255,7 +255,7 @@ describe('le contenu d’un grimoire (VDM 12 l.645-653 ; VDM 02 l.23, l.367-369)
     ecrireLesGrimoires(c, cat);
     const ecrits = c.items![0].sortsEcrits!;
     expect(new Set(ecrits).size).toBe(4);
-    expect(ecrits.every((id) => id === SORT_LISTE_PAR_LE_FEU || entreeDe('spells', id, cat)!.domainId?.id === 'feu')).toBe(true);
+    expect(ecrits.every((id) => id === SORT_LISTE_PAR_LE_FEU || entreeDe('spells', id, cat)!.domain?.id === 'feu')).toBe(true);
     ecrireLesGrimoires(c, cat);
     expect(c.items![0].sortsEcrits).toEqual(ecrits);
     const apprenti = hero({ items: [livreVierge()] });

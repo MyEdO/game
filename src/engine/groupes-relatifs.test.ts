@@ -41,7 +41,7 @@ const cat = catalogueDeTest({
   ],
   'mutations.json': [{
     id: mutationId, type: 'mutations', label: 'Rancune du test', desc: '', kind: 'mentale',
-    passive: [{ op: 'grantPsychTrait', psychType: { id: 'haine' }, cible: { id: relatifs.autresRacesQueLePorteur.id } }],
+    passive: [{ op: 'grantPsychTrait', psychType: { id: 'haine' }, target: { id: relatifs.autresRacesQueLePorteur.id } }],
   }],
 });
 const pulsions = mutationById(mutationId, cat)!;

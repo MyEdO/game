@@ -94,7 +94,7 @@ describe('Canon à flammes nain — 2 + DR En flammes (ADE II 8 l.243)', () => {
     expect(w.damage).toEqual({ literal: 'Spéciaux' }); // « Spéciaux » (RAW) → aucune Blessure de base
   });
 
-  it('cible PRIMAIRE : DR 3 → 2 + 3 = 5 États En flammes (valuePerSL = +1/DR)', () => {
+  it('cible PRIMAIRE : DR 3 → 2 + 3 = 5 États En flammes (valueParDR = +1/DR)', () => {
     const atk = foe('tireur', 0); (atk as { kind: string }).kind = 'heros';
     const tgt = foe('cible', 5);
     mountBattle([atk, tgt]);

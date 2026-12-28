@@ -231,7 +231,7 @@ describe('l’établissement d’un lieu', () => {
     expect(elements(s, SOUS)).toEqual([`${SOUS}/tirer/${TAVERNE.id}`, `${SOUS}/imposer/${TAVERNE.id}`]);
     expect(elements(s, `lieu/etablissement/${LA}/tirage`)).toEqual([`lieu/etablissement/${LA}/tirage/tirer/${BOUTIQUE.id}`, `lieu/etablissement/${LA}/tirage/imposer/${BOUTIQUE.id}`]);
     const tire = jouer(s, TIRER_ICI);
-    expect(ici(tire)).toMatchObject({ id: ICI, kind: { id: AUBERGE }, ...gardes, label: expect.stringMatching(/^Rangée [01]$/), rest: { quality: expect.stringMatching(/^(pietre|normale)$/) }, tirage: { generateur: { id: TAVERNE.id } } });
+    expect(ici(tire)).toMatchObject({ id: ICI, kind: { id: AUBERGE }, ...gardes, label: expect.stringMatching(/^Rangée [01]$/), rest: { qualiteDuRepos: expect.stringMatching(/^(pietre|normale)$/) }, tirage: { generateur: { id: TAVERNE.id } } });
     expect(services(tire)[1]).toEqual(services(s)[1]);
     expect(tire.historique.passe).toHaveLength(s.historique.passe.length + 1);
   });

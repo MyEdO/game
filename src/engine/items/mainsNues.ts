@@ -31,7 +31,7 @@ export function unarmedWeapon(resolveTrapping: TrappingResolver | undefined = un
  *  (trait, mutation : `recomputeLoadout`) et Sort (`ops.ts`, effet actif). Les attaques naturelles des
  *  Traits de créature ont leur propre construction (`creatureEquip.weaponFromTrait`, `LDB 85 l.35`). */
 export function armeNaturelleAccordee(
-  op: { label: string; attackKind?: string; subType?: { id: string }; plusBF?: boolean; bare?: boolean; qualities?: string[]; valeur?: number },
+  op: { label: string; attackKind?: string; subType?: { id: string }; plusBF?: boolean; bare?: boolean; qualities?: string[]; value?: number },
   flat: number,
   extra: Pick<WeaponSpec, 'uid' | 'source'>,
 ): Weapon {
@@ -40,6 +40,6 @@ export function armeNaturelleAccordee(
     damage: { plusBF: op.plusBF !== false, flat, bare: op.bare ? true : undefined },
     qualities: (op.qualities ?? []).map((id) => ({ id })), ...extra,
   });
-  if (op.valeur !== undefined) arme.valeurAuMoins = op.valeur;
+  if (op.value !== undefined) arme.valeurAuMoins = op.value;
   return arme;
 }

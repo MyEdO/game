@@ -125,8 +125,8 @@ describe('suppressions', () => {
     expect(apres.routes.map((r) => r.id)).toEqual(['ab', 'bc']);
     expect(apres.routes[0].billets?.diligence?.suite).toEqual(['bc']);
     const sansBc = supprimerRoute(m, 'bc');
-    expect(sansBc.routes.find((r) => r.id === 'ab')!.billets!.diligence).toEqual({ prix: {} });
-    expect(sansBc.routes.find((r) => r.id === 'cd')!.billets!.diligence).toEqual({ prix: {}, depuis: { id: 'c' } });
+    expect(sansBc.routes.find((r) => r.id === 'ab')!.billets!.diligence).toEqual({ price: {} });
+    expect(sansBc.routes.find((r) => r.id === 'cd')!.billets!.diligence).toEqual({ price: {}, depuis: { id: 'c' } });
   });
 
   it('supprimer un lieu coupe aussi la suite des billets qui couvraient ses routes', () => {
@@ -203,8 +203,8 @@ describe('couchages d’auberge d’un établissement (#4277)', () => {
   const ACE = { book: 'altdorf-couronne-de-l-empire', page: 50, note: 'ACE 04 l.247' };
   /** L'asile de nuit de Miriam : chambre commune 5 sc (vérole urticante 5 %), repas 3 sc (courante galopante 5 %), sans chambre. ACE 04 l.247 */
   const ASILE: CouchageDAuberge[] = [
-    { id: 'commune', price: { brass: 5 }, risque: { disease: { id: 'verole-urticante' }, pourcent: 5 }, source: ACE },
-    { id: 'repas', price: { brass: 3 }, risque: { disease: { id: 'courante-galopante' }, pourcent: 5 }, source: ACE },
+    { id: 'commune', price: { brass: 5 }, risque: { disease: { id: 'verole-urticante' }, pct: 5 }, source: ACE },
+    { id: 'repas', price: { brass: 3 }, risque: { disease: { id: 'courante-galopante' }, pct: 5 }, source: ACE },
   ];
   const avec = (...services: PlaceService[]): MapPlace => ({ ...lieu('a', 10), services });
   const auberge: PlaceService = { id: etablissementDeTest('auberge'), kind: { id: 'auberge' } };
@@ -219,7 +219,7 @@ describe('couchages d’auberge d’un établissement (#4277)', () => {
 
   it('l’asile vend en plus une chambre du livre, sans prix ni risque propres, ses couchages déclarées et sa qualité gardées', () => {
     const patch = couchageAjoute(avec(asile, auberge), 'asile', 'chambre', CAT);
-    expect(patch?.services?.[0].rest).toEqual({ quality: 'pietre', couchages: [...ASILE, { id: 'chambre', source: { book: 'registre-du-bourg', page: 12 } }] });
+    expect(patch?.services?.[0].rest).toEqual({ qualiteDuRepos: 'pietre', couchages: [...ASILE, { id: 'chambre', source: { book: 'registre-du-bourg', page: 12 } }] });
     expect(patch?.services?.[1], 'l’autre établissement inchangé').toBe(auberge);
   });
 

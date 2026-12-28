@@ -218,7 +218,7 @@ describe('conditions du marché pour la prochaine aventure', () => {
     });
     scene.entities.push(...[PREMIER, SECOND].map((id, x) => ({
       id, kind: 'personnage' as const, creature: { id: 'humain' }, pos: { x, y: 0 },
-      merchant: { archetype: { id: 'armurier' }, settlement: mj ? 'ville' as const : 'village' as const, rayon: [ALIMENT, BOISSON, LIMITE, EXOTIQUE], buyMarkup: 1 },
+      merchant: { merchantArchetype: { id: 'armurier' }, settlement: mj ? 'ville' as const : 'village' as const, rayon: [ALIMENT, BOISSON, LIMITE, EXOTIQUE], buyMarkup: 1 },
     })));
     const copie = snapshotSave(partie.etat(), '2026-11-30T00:00:00Z');
     partie.fermer();

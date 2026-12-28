@@ -25,7 +25,7 @@ export type CleDOption = `${'spells' | 'talents' | 'domains'}:${string}:${string
 /** Une option offerte, sous sa clé. */
 export type OptionDuLancement = NonNullable<GroupeDeSurincantation['options']>[number] & { cle: CleDOption };
 
-/** Un groupe offert : `source` nomme son porteur, `ouvert` dit sa condition tenue par le lanceur et sa cible, `prix` se paie une fois pour tout le groupe,
+/** Un groupe offert : `source` nomme son porteur, `ouvert` dit sa condition tenue par le lanceur et sa cible, `price` se paie une fois pour tout le groupe,
  *  `echelle` dit que condition et prix valent aussi pour l'option « par +N DR » du Sort (`cransDOption`). */
 export interface GroupeDuLancement extends Omit<GroupeDeSurincantation, 'options'> {
   source: EffectSource;
@@ -51,9 +51,9 @@ const attributDeLOption = (attribut: NonNullable<OptionDuLancement['attribut']>,
 /** Les groupes d'options offerts à `lanceur` pour `sort` sous la forme `forme` (`formesAuChoix`), visant `cible`, ceux du Sort d'abord, puis du Domaine qui le régit (`domaineQuiRegit`), puis par Talent ; aucun quand sa famille ne se
  *  surincante pas (`magieMineureSimple`, CRB 071 l.63). */
 export function optionsDuLancement(
-  lanceur: Combatant, sort: Pick<SpellData, 'id' | 'domainId' | 'surincantation'> & Parameters<typeof sortInfligeDesDegats>[0] & Pick<SpellData, 'family' | 'effects'>, cat: Catalogue = catalogueDuProcessus(), forme?: string, cible?: Combatant,
+  lanceur: Combatant, sort: Pick<SpellData, 'id' | 'domain' | 'surincantation'> & Parameters<typeof sortInfligeDesDegats>[0] & Pick<SpellData, 'famille' | 'effects'>, cat: Catalogue = catalogueDuProcessus(), forme?: string, cible?: Combatant,
 ): GroupeDuLancement[] {
-  if (sort.family === 'mineure' && politiqueDIncantation('magieMineureSimple', cat)) return [];
+  if (sort.famille === 'mineure' && politiqueDIncantation('magieMineureSimple', cat)) return [];
   const domaine = domaineDuLancement(lanceur, sort, cat);
   const regissant = domaineQuiRegit(lanceur, sort, cat);
   const talents = [...new Set(effectiveTalents(lanceur, cat).filter((t) => (t.times ?? 1) >= 1).map((t) => t.talentId))];
@@ -62,7 +62,7 @@ export function optionsDuLancement(
     ...(regissant === undefined ? [] : [{ porteur: `domains:${regissant}` as const, source: { kind: 'domaine', id: regissant } as const, groupes: entreeDe('domains', regissant, cat)?.surincantation ?? [] }]),
     ...talents.map((id) => {
       const offre = entreeDe('talents', id, cat)?.surincantation;
-      return { porteur: `talents:${id}` as const, source: { kind: 'talent', id } as const, groupes: offre && offre.domaine.id === domaine ? offre.groupes : [] };
+      return { porteur: `talents:${id}` as const, source: { kind: 'talent', id } as const, groupes: offre && offre.domain.id === domaine ? offre.groupes : [] };
     }),
   ];
   const caster = porteurs.some((p) => p.groupes.length) ? buildActorView(lanceur, cat) : undefined;

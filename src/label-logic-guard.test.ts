@@ -302,7 +302,7 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
     }
   });
 
-  const livres = [{ id: 'livre-de-test', type: 'books', label: 'Livre de test', abbr: 'T', language: null, folder: null }] as const;
+  const livres = [{ id: 'livre-de-test', type: 'books', label: 'Livre de test', abbr: 'T', langue: null, folder: null }] as const;
   const source = { book: 'livre-de-test', page: 1 };
 
   it('relit le domaine hors du pool des vents uniquement dans le catalogue qui le déclare', () => {
@@ -365,7 +365,7 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
       }],
       'trappings.json': [{
         id: `piece-${suffixe}`, type: 'trappings', label: 'Coque', accord: 'feminin', categorie: 'armor', subType: { id: 'plate' },
-        loc: suffixe === 'ambre' ? 'Tête' : 'Corps', pa: 2, availability: null, qualities: [], price: null, source,
+        localisation: suffixe === 'ambre' ? 'Tête' : 'Corps', pa: 2, availability: null, qualities: [], price: null, source,
       }],
     });
     const ambre = catalogue('ambre');

@@ -32,7 +32,7 @@ const MORT = 'id-mort-du-catalogue-des-portes';
 
 const CAT = catalogueAvec({
   'groups.json': [{ id: GROUPE, type: 'groups', label: 'Groupe du catalogue des portes' }],
-  'books.json': [{ id: LIVRE, type: 'books', label: 'Livre du catalogue des portes', abbr: 'LCP', language: 'VF', folder: null }],
+  'books.json': [{ id: LIVRE, type: 'books', label: 'Livre du catalogue des portes', abbr: 'LCP', langue: 'VF', folder: null }],
   'materials.json': [{ id: COULEUR, type: 'materials', label: 'Couleur du catalogue des portes', domain: 'couleur', couleur: '#123456' }],
   'garde-robe.json': [{ id: EMBLEME, type: 'garde-robe', label: 'Emblème du catalogue des portes', kind: 'embleme', svg: '<svg xmlns="http://www.w3.org/2000/svg"/>' }],
 });

@@ -102,7 +102,7 @@ describe('la table et l’accueil du karak (LSS 40 l.7-11 ; LSS 41 l.7)', () => 
 
   it('sous la règle des exceptions, l’humain garde son budget pour les Activités qu’elle ouvre, et elles seules', () => {
     const exceptions = FACTION.accueil!.exceptions!;
-    const banc = auKarak(aLOp('attrMod'), [heros('Humain', 'humains-reiklander')], undefined, 50, undefined, catalogueDuBanc({ [exceptions.regle.id]: true }));
+    const banc = auKarak(aLOp('attrMod'), [heros('Humain', 'humains-reiklander')], undefined, 50, undefined, catalogueDuBanc({ [exceptions.rule.id]: true }));
     const s = banc.getState();
     expect(reste(banc, 'Humain')).toBe(3);
     const refusees = collectionDuCatalogue('activities', catalogueDuProcessus()).filter((a) => a.contexts.includes('interlude') && refusDeLActivite(s, 'Humain', a)?.motif === 'activiteHorsAccueil');
@@ -115,7 +115,7 @@ describe('la table et l’accueil du karak (LSS 40 l.7-11 ; LSS 41 l.7)', () => 
   });
 
   it('sous la règle des exceptions, l’humain construit son invention et garde la progression de sa Faveur (LDB 23 l.149)', () => {
-    const { regle } = FACTION.accueil!.exceptions!;
+    const { rule: regle } = FACTION.accueil!.exceptions!;
     const banc = auKarak(aLOp('attrMod'), [heros('Humain', 'humains-reiklander')], undefined, 50, ({ setState }) => setState({
       favors: [{ id: 'f', heroId: 'Humain', niveau: 'majeure', sens: 'due', owedTo: 'X', desc: '', progress: 1 }],
     }), catalogueDuBanc({ [regle.id]: true }));
@@ -167,7 +167,7 @@ describe('les Revenus de la période (LSS 41 l.9, l.33, l.53, l.97, l.101)', () 
     const ost = activityById(activiteDe(r).id)!;
     expect(refusDeLActivite(banc.getState(), 'Guerrier', ost)).toBeNull();
     expect(refusDeLActivite(banc.getState(), 'Forgeron', ost)).not.toBeNull();
-    expect(ost.outcomes!.map((o) => [o.on, o.payoutPct])).toEqual([['reussite', 150], ['echec', 150]]);
+    expect(ost.issues!.map((o) => [o.on, o.payoutPct])).toEqual([['reussite', 150], ['echec', 150]]);
     for (const [de, sens] of [[1, 'acquise'], [99, 'due']] as const) {
       const joue = auKarak(r, [heros('Guerrier')]);
       pratiquer(joue.getState, 'Guerrier', ost.id);

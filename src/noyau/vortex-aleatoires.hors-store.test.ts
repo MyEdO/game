@@ -123,7 +123,7 @@ describe('Vortex aléatoires : la pose et le premier déplacement', () => {
     const off = bus.on(EVT.ANIM_AOE, (z) => { domaines.push(z.domaine); });
     jouer(banc);
     off();
-    expect(domaines, 'son passage se peint au Domaine du Sort').toEqual([entreeDe('spells', CENDRE, banc.getState().catalogue)!.domainId!.id]);
+    expect(domaines, 'son passage se peint au Domaine du Sort').toEqual([entreeDe('spells', CENDRE, banc.getState().catalogue)!.domain!.id]);
     expect(vortex()[0].vortex?.centre).toMatchObject({ x: 18, y: 10 });
     // 8 Dégâts, moins le Bonus d'Endurance 2.
     expect([perdu(lu('proche')), perdu(lu('chemin')), perdu(lu('hors')), perdu(lu('lanceur'))]).toEqual([6, 6, 0, 0]);

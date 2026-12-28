@@ -348,7 +348,7 @@ describe('références de campagne dans la scène, les dotations et les objets e
   const feuille = (effet: Jouet) => ({ kind: 'effet', effet });
   const ops = (...operations: Jouet[]) => ({ type: 'ops', ops: operations });
   const touche = (op: Jouet) => ({ trigger: 'onHit', on: 'victime', flow: feuille(ops(op)) });
-  const invocation = (id: string, chooseForm = false) => ({ op: 'grantWeapon', label: 'Arme invoquée', damage: 3, form: { id }, chooseForm });
+  const invocation = (id: string, chooseForm = false) => ({ op: 'grantWeapon', label: 'Arme invoquée', damage: 3, objet: { id }, chooseForm });
   const pnj = (champs: Jouet) => ({ id: 'pnj', kind: 'personnage', pos: { x: 1, y: 1 }, ...champs });
   const action = (effet: Jouet) => ({
     id: 'coffre', kind: 'prop', decor: { id: 'coffre' }, pos: { x: 2, y: 2 },
@@ -366,7 +366,7 @@ describe('références de campagne dans la scène, les dotations et les objets e
     { chemin: ['narratif', 'objets', 1, 'onHitEffects', 0, 'flow', 'effet', 'ops', 0, 'objet', 'id'], id, parCle: false },
     { chemin: ['narratif', 'presetsPnj', 0, 'profil', 'trappings', 0, 'id'], id, parCle: false },
     { chemin: ['scenes', 0, 'entities', 0, 'inventaire', id], id, parCle: true },
-    { chemin: ['scenes', 0, 'entities', 1, 'usable', 'actions', 0, 'flow', 'effet', 'ops', 0, 'form', 'id'], id, parCle: false },
+    { chemin: ['scenes', 0, 'entities', 1, 'usable', 'actions', 0, 'flow', 'effet', 'ops', 0, 'objet', 'id'], id, parCle: false },
   ];
 
   const lire = (doc: unknown) =>
@@ -625,8 +625,8 @@ describe('références de campagne dans la scène, les dotations et les objets e
 
   it.each([
     [pnj({ creature: { id: 'humain' }, postes: [{ engin: { id: objet.id } }] }), 'postes.0.engin.id', 'siege-engines.json'],
-    [pnj({ creature: { id: 'humain' }, postes: [{ engin: { id: 'baliste' }, ammo: { [objet.id]: 1 } }] }), 'postes.0.ammo.' + objet.id, 'ammunition'],
-    [pnj({ creature: { id: 'humain' }, postes: [{ engin: { id: 'baliste' }, ammo: { 'carreau-de-baliste': 1 }, selectedAmmo: { id: objet.id } }] }), 'postes.0.selectedAmmo.id', 'ammunition'],
+    [pnj({ creature: { id: 'humain' }, postes: [{ engin: { id: 'baliste' }, munitions: { [objet.id]: 1 } }] }), 'postes.0.munitions.' + objet.id, 'ammunition'],
+    [pnj({ creature: { id: 'humain' }, postes: [{ engin: { id: 'baliste' }, munitions: { 'carreau-de-baliste': 1 }, selectedAmmo: { id: objet.id } }] }), 'postes.0.selectedAmmo.id', 'ammunition'],
     [pnj({ engin: { id: objet.id } }), 'engin.id', 'siege-engines.json'],
     [action({ type: 'setVessel', navire: { id: 'cogue' }, provisions: 1, vivre: { id: objet.id } }), 'usable.actions.0.flow.effet.vivre.id', 'trappings.json'],
     [action({ type: 'adjustVessel', provisions: 1, vivre: { id: objet.id } }), 'usable.actions.0.flow.effet.vivre.id', 'trappings.json'],
@@ -1159,7 +1159,7 @@ describe('`couvre` (#2290) — sur chaque porteur du projet', () => {
     scène: (couvre) => projet({ scenes: [sceneMinimale({ couvre })] }),
     entité: (couvre) => projet({ scenes: [sceneMinimale({ entities: [{ id: 'coffre', kind: 'prop', pos: { x: 1, y: 1 }, decor: { id: 'coffre' }, couvre }] })] }),
     déclencheur: (couvre) => projet({ scenes: [sceneMinimale({ triggers: [{ id: 'trig-1', rect: { x: 0, y: 0, w: 1, h: 1 }, flow: FLOW, couvre }] })] }),
-    dialogue: (couvre) => projet({ scenes: [sceneMinimale({ dialogues: [{ id: 'dlg-1', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Bonjour.', choices: [] }], couvre }] })] }),
+    dialogue: (couvre) => projet({ scenes: [sceneMinimale({ dialogues: [{ id: 'dlg-1', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Bonjour.', choix: [] }], couvre }] })] }),
     rencontre: (couvre) => projet({ scenes: [sceneMinimale({ encounters: [{ id: 'enc-1', couvre }] })] }),
     'zone d’effet': (couvre) => projet({ scenes: [sceneMinimale({ effectZones: [{ id: 'zone-1', label: 'Cour', area: { kind: 'rect', x: 0, y: 0, w: 1, h: 1 }, couvre }] })] }),
     'lieu de carte': (couvre) => projet(carte({ place: { couvre } })),

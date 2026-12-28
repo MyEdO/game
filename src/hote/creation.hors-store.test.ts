@@ -429,8 +429,8 @@ describe('l’hôte compose la création depuis ses données', () => {
     const jets = d.jetsDuPhysique!;
     const deDe = (id: string) => de<Puce>(d, 'details', id).page!.elements.find((e): e is Puce => e.id === 'de');
     expect([deDe('age')?.libelle, deDe('age')?.valeur]).toEqual([formatDice(deDAge(race, catalogueDuProcessus())), String(jets.age)]);
-    expect([deDe('yeux')?.libelle, deDe('yeux')?.valeur]).toEqual([formatDice(deDuTableauDeCouleur('eyes', catalogueDuProcessus())), jets.eyes!.join(' · ')]);
-    expect(deDe('cheveux')?.valeur).toBe(String(jets.hair));
+    expect([deDe('yeux')?.libelle, deDe('yeux')?.valeur]).toEqual([formatDice(deDuTableauDeCouleur('yeux', catalogueDuProcessus())), jets.yeux!.join(' · ')]);
+    expect(deDe('cheveux')?.valeur).toBe(String(jets.cheveux));
     expect(corps(soldat(), 'details').find((e) => e.id === 'age')).toBeUndefined();
   });
 

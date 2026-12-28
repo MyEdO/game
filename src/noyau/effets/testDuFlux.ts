@@ -187,7 +187,7 @@ export function jouerLeTestSecret(get: Get, spec: FlowTest, cc: ConditionCtx, qu
   const { propose } = preparation;
   const teste = garanti(propose.teste, propose.id, 'ce que teste le Test secret');
   s.ecrireAuJournal(entreeDuJetCache(nomDe(garanti(porteurParId(s, propose.id), propose.id, 'jeteur du Test secret')), teste));
-  return tirerEnSecret({ porteur: propose.id, teste, ...contexteDuJet(spec) }, cibleDe(propose), spec.requireSL ?? 0, s.catalogue);
+  return tirerEnSecret({ porteur: propose.id, teste, ...contexteDuJet(spec) }, cibleDe(propose), spec.drRequis ?? 0, s.catalogue);
 }
 
 /** Ouvre la modale d'un Test de compétence — SOURCE UNIQUE (le nœud Flow `test` ET `Effect.test` y
@@ -236,7 +236,7 @@ export function openSkillTest(
     pendingTest: {
       actorId: def.id, label, skill, skillValue: def.value, difficulty: def.difficulty,
       sujet: sujetDeLaVoie(def.teste, { skill: spec.skill && structuredClone(spec.skill), characteristic: spec.characteristic }), // #2097 ; réf structurée pour `niveauxAuDR` (LDB 10)
-      requireSL: spec.requireSL ?? 0, ...cibleMesuree(def), base: def.base, mods: def.mods, ...(def.modsDR ? { modsDR: def.modsDR } : {}), psychMod: def.psychMod, psychDetail: def.psychDetail,
+      requireSL: spec.drRequis ?? 0, ...cibleMesuree(def), base: def.base, mods: def.mods, ...(def.modsDR ? { modsDR: def.modsDR } : {}), psychMod: def.psychMod, psychDetail: def.psychDetail,
       itemUid: def.itemUid, roll: null, ...ISSUE_AVANT_LE_JET,
       support: def.support, easedBy,
       capriciousRoll: capricieuxTire, capriciousDR: capDR || undefined,

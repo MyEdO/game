@@ -39,7 +39,7 @@ export const MAINS_NUES_DE_TEST = {
 
 /** AA 07 : le supplément des catalogues privés qui choisissent sa variante de blessures (#6164). */
 export const AUX_ARMES_DE_TEST = {
-  'books.json': [{ id: 'aux-armes', type: 'books', label: 'Supplément de test', abbr: 'AA', language: null, folder: null }],
+  'books.json': [{ id: 'aux-armes', type: 'books', label: 'Supplément de test', abbr: 'AA', langue: null, folder: null }],
 } satisfies LivreDeTest;
 
 const SOURCE_DE_NAVIRE = { book: 'mer-des-griffes', page: 1 } as const;
@@ -62,7 +62,7 @@ export const NAVIGATION_DE_TEST = {
   ],
 } satisfies LivreDeTest;
 
-/** Les règles optionnelles que tout jet, tout dégât et toute vue lisent (`rule`, `regle`) : un livre dont la suite joue un
+/** Les règles optionnelles que tout jet, tout dégât et toute vue lisent (`rule`) : un livre dont la suite joue un
  *  flux les déclare. */
 export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']> = [
   { type: 'reglesOptionnelles', id: 'test-bandes-auto', label: 'Réussite / échec automatiques', ref: 'LDB 12 l.28/32',
@@ -117,16 +117,16 @@ export const REGLES_DU_TRAITEMENT: NonNullable<LivreDeTest['regles.json']> = [
   { id: 'traitement-des-maladies', type: 'regles', label: 'Traitement des maladies', desc: 'Traitement de fixture.',
     source: { book: 'livre-de-base', page: 123 }, plancherDuSoin: 1,
     tests: [{ id: 'protection-du-soignant', label: 'Protection du soignant', source: { book: 'livre-de-base', page: 123 }, test: { skill: { id: 'guerison' }, difficulty: 'intermediaire' } }],
-    protegesDuSoin: { aLaReussite: 1, perSL: { every: 1, amount: 1 } },
+    protegesDuSoin: { aLaReussite: 1, parDR: { every: 1, amount: 1 } },
     variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 182 }, plancherDuSoin: 0,
-      protegesDuSoin: { aLaReussite: 1, perSL: { every: 1, amount: 1, apresLePremier: true } }, soinAuRepos: true }] },
+      protegesDuSoin: { aLaReussite: 1, parDR: { every: 1, amount: 1, apresLePremier: true } }, soinAuRepos: true }] },
 ];
 
 /** La Faim et la Soif que tout entretien et tout Test de privation lisent (`penaliteDEchec`, `chuteSansCritique`, rangée
  *  `test-suivant`) : un livre dont la suite joue l'un de ces flux la déclare. LDB 18 l.336-342 ; CRB 037 l.61-67 */
 export const REGLES_DE_FAIM_ET_SOIF: NonNullable<LivreDeTest['regles.json']> = [
   { id: 'faim-et-soif', type: 'regles', label: 'Faim et Soif', desc: 'Privation de fixture.', source: { book: 'livre-de-base', page: 181 },
-    penaliteDEchec: 'caracteristiques', chuteSansCritique: false, rangees: [{ id: 'test-suivant', label: 'Tests déjà subis', valeur: -10, famille: 'jet' }],
+    penaliteDEchec: 'caracteristiques', chuteSansCritique: false, rangees: [{ id: 'test-suivant', label: 'Tests déjà subis', value: -10, famille: 'jet' }],
     variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 170 }, penaliteDEchec: 'desavantage', chuteSansCritique: true,
       rangees: [{ id: 'test-suivant', label: 'Tests déjà subis', dr: -1, famille: 'jet' }] }] },
 ];
@@ -196,6 +196,6 @@ export const documentDeRaceDeTest = (id: string, source: { readonly book: string
   maleFirstNames: ['Prenom-m'], femaleFirstNames: ['Prenom-f'], lastNames: ['Nom'],
   age: { dice: { n: 1, sides: 10, plus: 20 }, source },
   taille: { dice: { n: 1, sides: 10, plus: 150 }, source },
-  eyes: { source, tirages: 1, entries: [{ id: 'yeux-de-test', label: 'Yeux de test', min: 2, max: 20 }] },
-  hairs: { source, entries: [{ id: 'cheveux-de-test', label: 'Cheveux de test', min: 2, max: 20 }] },
+  yeux: { source, tirages: 1, entries: [{ id: 'yeux-de-test', label: 'Yeux de test', min: 2, max: 20 }] },
+  cheveux: { source, entries: [{ id: 'cheveux-de-test', label: 'Cheveux de test', min: 2, max: 20 }] },
 });

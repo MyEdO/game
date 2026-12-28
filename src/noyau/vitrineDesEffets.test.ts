@@ -119,7 +119,7 @@ const catalogueDeLaVitrine = (couleurDeLaLame: string, nomDeLaMarque: string, co
     pov: { skyTop: '#d5e5f5', fogIndoor: '#302010', fogOutdoor: '#dbdbcd', depth: { outdoor: BRUME_EN_IMMERSION, indoor: BRUME_EN_IMMERSION } },
   },
   'weather.json': {
-    id: 'weather', type: 'weather', label: 'Météo de la vitrine', maison: 'Témoin', seasons: [], physicalTestChars: [],
+    id: 'weather', type: 'weather', label: 'Météo de la vitrine', maison: 'Témoin', saisons: [], physicalTestChars: [],
     conditions: [{ id: 'pluie', label: 'Pluie de la vitrine', icon: 'meteo/beau' }],
     temperatures: [],
   },

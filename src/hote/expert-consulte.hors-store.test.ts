@@ -79,7 +79,7 @@ describe('qui l’on trouve se tire à la taille du lieu (LDB 23 l.118-122)', ()
       const etapes = chercherUnExpert(banc, HERTA, consulter, true, de);
       expect(etapes, 'le dé de la table, puis les deux du nom').toHaveLength(3);
       const e = connu(banc)!;
-      expect(e).toMatchObject({ profil: { id: 'humain' }, niveau: 3, sexe: 'M' });
+      expect(e).toMatchObject({ profil: { id: 'humain' }, niveau: 3, sex: 'M' });
       expect(e.nom.length).toBeGreaterThan(0);
       return e.carriere.id;
     });

@@ -82,7 +82,7 @@ describe('un objectif à Condition se solde à la fin du verbe qui la rend vraie
     expect(partie.etat().objectives.map((o) => o.id)).toEqual(['herse']);
     const resultat = jouer(partie, poser('herse-levee'));
     expect(partie.etat().objectives).toEqual([]);
-    expect(partie.etat().objectifsSoldes).toEqual([{ id: 'herse', titre: TEXTE, text: TEXTE, quand: drapeau('herse-levee') }]);
+    expect(partie.etat().objectifsSoldes).toEqual([{ id: 'herse', titre: TEXTE, texte: TEXTE, when: drapeau('herse-levee') }]);
     expect(pistes(resultat)).toContainEqual(ACCOMPLI);
   });
 
@@ -119,7 +119,7 @@ describe('un objectif à Condition se solde à la fin du verbe qui la rend vraie
     const lue = lireSave(JSON.stringify(snapshotSave(avant.etat(), '2026-12-01T00:00:00Z')), null, cat);
     if (typeof lue === 'string') throw new Error(lue);
     const apres = ouvrir(chargerLaSave(lue, cat).etat);
-    expect(apres.etat().objectives).toEqual([{ id: 'herse', titre: TEXTE, text: TEXTE, quand: drapeau('herse-levee') }]);
+    expect(apres.etat().objectives).toEqual([{ id: 'herse', titre: TEXTE, texte: TEXTE, when: drapeau('herse-levee') }]);
     jouer(apres, poser('herse-levee'));
     expect(apres.etat().objectives).toEqual([]);
   });

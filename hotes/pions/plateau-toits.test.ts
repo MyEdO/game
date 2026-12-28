@@ -22,7 +22,7 @@ const BOUTS = [1, 5].flatMap((x) => [2, 3].map((y) => ({ x, y, side: 'E' as cons
 const scene = (): Scene => ({
   ...emptyScene('toits-d-epreuve', 8, 6),
   walls: [{ x: 2, y: 2, side: 'N' }, { x: 0, y: 5, side: 'N' }, ...BOUTS],
-  architecture: [{ id: 'corps', storeys: [], facades: [], masses: [{ id: 'nef', z: 0, footprint: [{ x: 2, y: 2, w: 4, h: 2 }], niveaux: 1, profile: 'gable', ridge: 'x', pitchDeg: 45, material: { id: 'tuile' } }] }],
+  architecture: [{ id: 'corps', storeys: [], facades: [], masses: [{ id: 'nef', z: 0, footprint: [{ x: 2, y: 2, w: 4, h: 2 }], niveaux: 1, profilDuToit: 'gable', ridge: 'x', pitchDeg: 45, material: { id: 'tuile' } }] }],
 });
 
 describe('la projection des toits (#6476)', () => {

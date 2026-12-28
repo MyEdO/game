@@ -16,8 +16,8 @@ export type OpDuCycleCertain =
 
 /** Les champs que l'applieur lit de chaque op : tout autre champ serait ignoré, donc refusé. */
 const CHAMPS_LUS: { readonly [K in OpDuCycleCertain['op']]: readonly string[] } = {
-  aggravateSymptom: ['op', 'disease', 'symptom', 'severity', 'sinon'],
-  grantSymptom: ['op', 'disease', 'symptom', 'severity'],
+  aggravateSymptom: ['op', 'disease', 'symptom', 'gravite', 'sinon'],
+  grantSymptom: ['op', 'disease', 'symptom', 'gravite'],
   contractDisease: ['op', 'disease', 'incubation', 'duration'],
   kill: ['op'],
   wounds: ['op', 'amount', 'ignoreTB', 'ignoreAP'],

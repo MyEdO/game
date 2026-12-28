@@ -174,7 +174,7 @@ describe('cible `navire` d’un EffectOp (#1652 G2 — MDG 15 l.83-125, l.143)',
 
   it('l’op qui suit un Coup critique attend le dernier dé de sa file (#6389)', () => {
     applyEffects(get, set, [surLeNavire([
-      { op: 'shipCritical', location: { id: 'coque' }, count: 2 },
+      { op: 'shipCritical', localisation: { id: 'coque' }, count: 2 },
       { op: 'jauge', jauge: { id: 'moral-d-equipage' }, delta: { sign: -1, dice: { n: 0, sides: 10, plus: 3 } } },
     ])]);
     const moral = (): number => moralDe(get().vessel).score;
@@ -195,7 +195,7 @@ describe('cible `navire` d’un EffectOp (#1652 G2 — MDG 15 l.83-125, l.143)',
       { op: 'wounds', amount: 5 },
       { op: 'jauge', jauge: { id: 'moral-d-equipage' }, delta: { sign: -1, dice: { n: 0, sides: 10, plus: 3 } } },
       { op: 'jauge', jauge: { id: 'humeur-de-manann' }, delta: { sign: 1, dice: { n: 0, sides: 10, plus: 4 } } },
-      { op: 'shipCritical', location: { id: 'coque' }, count: 1 },
+      { op: 'shipCritical', localisation: { id: 'coque' }, count: 1 },
     ])]);
     expect(jouerLaFile(get, { critique: 1 })).toEqual(['critiqueDeNavire']);
     const v = get().vessel!;
@@ -885,11 +885,11 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 15, vale
   it('la donnée porte la RAW : tourbillons, Rocher, équipages et grands canons, Vents favorables M +1, Marsouin 1d10 jours', () => {
     expect(consequence('maelstrom')).toEqual(surLeNavire([{ op: 'perilDeMer', tourbillon: { id: 'maelstrom' } }])); // l.140-141
     expect(consequence('puissant-vortex')).toEqual(surLeNavire([{ op: 'perilDeMer', tourbillon: { id: 'puissant-vortex' } }])); // l.146
-    expect(consequence('langskip-skaeling')).toEqual(surLeNavire([{ op: 'navireHostile', navire: { id: 'langskip' }, equipage: { id: 'humain', count: 45 } }])); // l.150-151
+    expect(consequence('langskip-skaeling')).toEqual(surLeNavire([{ op: 'navireHostile', navire: { id: 'langskip' }, crew: { id: 'humain', count: 45 } }])); // l.150-151
     expect(consequence('cogue-pirate')).toEqual(surLeNavire([{ // l.171-173
-      op: 'navireHostile', navire: { id: 'cogue' }, equipage: { id: 'humain', count: 25 }, chef: { id: 'jaego-roth' }, grandsCanons: 6, exigence: 'fouille',
+      op: 'navireHostile', navire: { id: 'cogue' }, crew: { id: 'humain', count: 25 }, chef: { id: 'jaego-roth' }, grandsCanons: 6, exigence: 'fouille',
       tributLivre: { // MDG 14 l.170, valeur maison
-        kind: 'si', condition: { kind: 'regle', regle: { id: 'mer-moral-deplaisir-de-manann-au-tribut' }, valeur: true },
+        kind: 'si', condition: { kind: 'regle', rule: { id: 'mer-moral-deplaisir-de-manann-au-tribut' }, value: true },
         alors: surLeNavire([{ op: 'jauge', jauge: { id: 'moral-d-equipage' }, facteur: { id: 'deplaisir-de-manann' } }]),
       },
     }]));
@@ -957,7 +957,7 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 15, vale
   it('C17 — navire hostile moins nombreux et moins armé : il passe son chemin, une entrée sans objet à son nom (seuil `cible-vulnerable-pct`, maison ; #7051)', () => {
     const cat = get().catalogue;
     const doc = cat['sea-events.json'];
-    const hostile = { op: 'navireHostile', navire: { id: NAVIRE_A_PORTE }, equipage: { id: BETE_DE_FIXTURE, count: 1 } };
+    const hostile = { op: 'navireHostile', navire: { id: NAVIRE_A_PORTE }, crew: { id: BETE_DE_FIXTURE, count: 1 } };
     const langskip = { min: -200, max: -199, id: 'langskip-de-fixture', label: 'Langskip (fixture)', desc: 'Fixture.', consequence: surLeNavire([hostile]), source: { book: 'livre-de-base', page: 1 } };
     banc.recomposer(catalogueDeTest({
       ...livreDe(cat),
@@ -1006,7 +1006,7 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 15, vale
     banc.recomposer(catalogueDuBanc({ 'abordage-taille-de-vague': 2, 'cible-vulnerable-pct': 300 }));
     const cat = get().catalogue;
     const doc = cat['sea-events.json'];
-    const hostile = { op: 'navireHostile', navire: { id: NAVIRE_A_PORTE }, equipage: { id: BETE_DE_FIXTURE, count: 5 }, grandsCanons: 6, exigence: 'fouille' };
+    const hostile = { op: 'navireHostile', navire: { id: NAVIRE_A_PORTE }, crew: { id: BETE_DE_FIXTURE, count: 5 }, grandsCanons: 6, exigence: 'fouille' };
     const pirate = { min: -200, max: -199, id: 'pirate-a-ponts-de-fixture', label: 'Pirate à ponts de fixture', desc: 'Fixture.', consequence: surLeNavire([hostile]), source: { book: 'livre-de-base', page: 1 } };
     banc.recomposer(catalogueDeTest({
       ...livreDe(cat),
@@ -1043,7 +1043,7 @@ describe('Voyage rapide en grammaire (#1652 lot 5 — MDG 15 l.33-37, l.49-51)',
     { op: 'equipage', perdusPct: equipage },
     { op: 'cargaison', perduePct: cargaison },
     { op: 'wounds', amount: coque, ignoreTB: true, ignoreAP: true },
-    { op: 'shipCritical', location: 'aleatoire', count: critiques, equipageEpargne: true },
+    { op: 'shipCritical', localisation: 'aleatoire', count: critiques, equipageEpargne: true },
   ];
 
   it('la donnée porte la RAW : équipage, cargaison, Blessures et Critiques de chaque palier, l’équipage épargné par les Critiques', () => {
@@ -1876,7 +1876,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
 
   it('Constructeur de navires itinérant : la réparation de l’escale se teste à Constructeur de navires 68 et prend 1d10 jours ; il part à l’appareillage (l.255)', () => {
     escale('constructeur-de-navires-itinerant');
-    expect(get().vessel!.constructeurDEscale).toEqual({ competence: 68, duree: { dice: { n: 1, sides: 10 } } });
+    expect(get().vessel!.constructeurDEscale).toEqual({ value: 68, duration: { dice: { n: 1, sides: 10 } } });
     const { etapes, duree, entrees } = reparer(6, (st) => (st.kind === TEST ? 1 : 6));
     expect(etapes.map((st) => [st.kind, st.target])).toEqual([[TEST, 68], [BLESSURES, undefined]]);
     expect(get().vessel!.wounds).toEqual({ current: 50, max: 50 });

@@ -29,11 +29,11 @@ const INSTANT = { duration: { kind: 'instant' } };
 const surLaCible = (...ops: object[]) => feuilleDOps('target', ...ops);
 const AVEUGLE = { op: 'condition', id: { id: 'aveugle' } };
 
-const AUTOUR = sortEnCombat('autour', { kind: 'pourChaque', qui: { auChoix: { count: 2, portee: 4, autourDeLaCible: true } }, faire: surLaCible(AVEUGLE) });
+const AUTOUR = sortEnCombat('autour', { kind: 'pourChaque', who: { auChoix: { count: 2, portee: 4, autourDeLaCible: true } }, faire: surLaCible(AVEUGLE) });
 const ENTRAVE = sortEnCombat('entrave', surLaCible({ op: 'condition', id: { id: 'empetre' }, value: 3 }, { op: 'effetsDeclenches', sansEcheance: true, effects: [{ trigger: 'onTurnStart', on: 'soi',
   flow: { kind: 'test', test: { characteristic: 'force', difficulty: 'intermediaire', parPion: { id: 'empetre' } }, reussite: surLaCible({ op: 'removeCondition', id: { id: 'empetre' }, value: 1 }), echec: RIEN } }] }));
 const MARCHE = sortEnCombat('marche', surLaCible({ op: 'effetsDeclenches', sansEcheance: true, effects: [{ trigger: 'onTurnStart', on: 'soi',
-  flow: surLaCible({ op: 'push', metres: { times: { of: { mouvement: true }, facteur: 2 } }, direction: 'auChoixAChaqueFois' }) }] }));
+  flow: surLaCible({ op: 'push', metres: { times: { of: { movement: true }, facteur: 2 } }, direction: 'auChoixAChaqueFois' }) }] }));
 const PERTE_AU_TOUR = sortEnCombat('perte-au-tour', surLaCible({ op: 'effetsDeclenches', sansEcheance: true, effects: [{ trigger: 'onTurnStart', on: 'soi',
   flow: { kind: 'test', test: { characteristic: 'force', difficulty: 'intermediaire' }, reussite: RIEN, echec: surLaCible({ op: 'loseTurn' }) } }] }));
 const PORTES = sortEnCombat('portes', feuilleDOps('caster', { op: 'zone', shape: 'disc', jumelle: true }), { target: { kind: 'area', span: 'diameter', metres: 4 } });
@@ -48,9 +48,9 @@ const CHARME = sortEnCombat('charme', surLaCible({ op: 'testDAgir', tests: [{ sk
 const NAPPE = sortEnCombat('nappe', surLaCible({ op: 'wounds', amount: 2, ignoreTB: true, ignoreAP: true }), { target: { kind: 'area', span: 'diameter', metres: 8 }, ...INSTANT });
 const OUVERT = sortEnCombat('ouvert', RIEN, { missile: true, damage: 2, ...INSTANT });
 const DON = sortEnCombat('don', feuilleDOps('caster', { op: 'sortOuvert', auChoix: true }, { op: 'effetsDeclenches', effects: [{ trigger: 'onMiscast', on: 'soi', surLeSortOuvert: true,
-  flow: surLaCible({ op: 'leverLEffetDurable', sort: { id: 'don' } }, { op: 'oublierLeSort', sort: { id: 'don' }, ecrits: true }) }] }), { target: { kind: 'self' }, duration: { kind: 'rounds', value: 9 } });
+  flow: surLaCible({ op: 'leverLEffetDurable', spell: { id: 'don' } }, { op: 'oublierLeSort', spell: { id: 'don' }, ecrits: true }) }] }), { target: { kind: 'self' }, duration: { kind: 'rounds', value: 9 } });
 
-const DU_CHAOS = sortEnCombat('du-chaos', RIEN, { family: 'chaos', ...INSTANT });
+const DU_CHAOS = sortEnCombat('du-chaos', RIEN, { famille: 'chaos', ...INSTANT });
 
 const SORTS = [DU_CHAOS, AUTOUR, ENTRAVE, MARCHE, PERTE_AU_TOUR, PORTES, POUSSE, SPASME, VIDE, HANTE, RAGE, CIEL, CHARME, NAPPE, OUVERT, DON];
 const ouvrir = (cible: SurchargeDeCombattant = {}, autres: Combatant[] = [], lanceur: SurchargeDeCombattant = {}) => ouvrirLeCombatDeSorts(SORTS, cible, autres, { lanceur });

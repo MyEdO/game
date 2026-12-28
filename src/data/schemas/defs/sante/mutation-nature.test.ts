@@ -15,7 +15,7 @@ const tablesDeMutation = ['physique', 'mentale', tableEtrangere].map((id) => ({
   entries: [{ id: mutation, min: 1, max: 1 }],
 }));
 const livre = {
-  'books.json': [{ id: source.book, type: 'books', label: 'Livre des mutations de test', abbr: 'LMT', language: null, folder: null }],
+  'books.json': [{ id: source.book, type: 'books', label: 'Livre des mutations de test', abbr: 'LMT', langue: null, folder: null }],
   'races.json': RACES.map((race) => documentDeRaceDeTest(race, source)),
   'mutationTables.json': tablesDeMutation,
 } satisfies LivreDeTest;

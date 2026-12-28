@@ -31,7 +31,7 @@ const LIVRE = {
   'lieux-services.json': [
     { id: SORTE, type: 'lieux-services', label: 'Structure de test' },
     { id: LIEU_DE_SPECTACLE, type: 'lieux-services', label: 'Spectacle de test' },
-    { id: A_NIVEAUX, type: 'lieux-services', label: 'Chantier de test', niveaux: [{ cout: { montant: { brass: 0 }, payeur: 'groupe' }, source }] },
+    { id: A_NIVEAUX, type: 'lieux-services', label: 'Chantier de test', niveaux: [{ price: { montant: { brass: 0 }, payeur: 'groupe' }, source }] },
   ],
   'reglesOptionnelles.json': [{ type: 'reglesOptionnelles', id: REGLE, label: 'Croissance partout de test', ref: 'Lustria 86 l.5', group: 'Activités', kind: 'flag', default: false }],
   'croissances.json': [{
@@ -126,7 +126,7 @@ describe('le commerce d’un lieu, fermé par la croissance qu’il déclare seu
   const PORT_BATI = 'port-bati-de-test';
   const COMMERCANTE = 'croissance-commercante-de-test';
   const livre = {
-    'lieux-services.json': [{ id: PORT_BATI, type: 'lieux-services', label: 'Port bâti de test', niveaux: [{ cout: { montant: { brass: 0 }, payeur: 'groupe' }, source }] }],
+    'lieux-services.json': [{ id: PORT_BATI, type: 'lieux-services', label: 'Port bâti de test', niveaux: [{ price: { montant: { brass: 0 }, payeur: 'groupe' }, source }] }],
     'reglesOptionnelles.json': [{ type: 'reglesOptionnelles', id: REGLE, label: 'Croissance partout de test', ref: 'Lustria 86 l.5', group: 'Activités', kind: 'flag', default: false }],
     'croissances.json': [{
       id: COMMERCANTE, type: 'croissances', label: 'Croissance commerçante de test', source, partoutSous: { id: REGLE }, paliers: [],

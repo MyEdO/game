@@ -80,7 +80,7 @@ describe('le tirage d’un générateur', () => {
 describe('le PNJ que rend un générateur', () => {
   const aubergiste = (porte: Partial<SceneEntity>): SceneEntity => ({ id: 'aubergiste', kind: 'personnage', pos: { x: 2, y: 3 }, z: 1, ...porte });
   const GARDES = {
-    label: 'Greta', dialogueId: { id: 'accueil' }, faction: { id: 'faction-de-fixture' as never }, merchant: { archetype: { id: 'armurier' as never } },
+    label: 'Greta', dialogueId: { id: 'accueil' }, faction: { id: 'faction-de-fixture' as never }, merchant: { merchantArchetype: { id: 'armurier' as never } },
     combat: { hiddenUntilCombat: true },
   } satisfies Partial<SceneEntity>;
   const tirage = (espece: number, lieu = 1) => ({ generateur: { id: PNJ.id }, des: { espece, carriere: 1, lieu } });
@@ -230,13 +230,13 @@ describe('l’établissement que rend un générateur', () => {
     expect(enBas.rest?.couchages?.map((c) => c.price)).toEqual([{ brass: 10 }]);
     expect(prixDe(rendu(aLaCuisine({ complet: { prixPct: -130 } }), DES))).toEqual([['ragout', 0]]);
     const formule = { rule: 'regle-de-fixture' } as never;
-    const aFormule: Gen = { ...TAVERNE, sortie: { ...TAVERNE.sortie, offres: TAVERNE.sortie.offres.map((o) => ({ ...o, prix: { montant: { brass: formule }, payeur: 'groupe' } })) } };
+    const aFormule: Gen = { ...TAVERNE, sortie: { ...TAVERNE.sortie, offres: TAVERNE.sortie.offres.map((o) => ({ ...o, price: { montant: { brass: formule }, payeur: 'groupe' } })) } };
     expect(prixDe(rendu(aFormule, { ...DES, cuisine: REDUIT }))).toEqual([['mauvais-ragout', formule]]);
   });
 
   it('le repos réunit la qualité et les couchages de ses étapes ; une taverne sans lit écrit une liste vide', () => {
-    expect(rendu(TAVERNE, DES).rest).toEqual({ quality: 'pietre', couchages: [] });
-    expect(rendu(TAVERNE, { ...DES, rang: ARGENT, lit: SECOND_LIT }).rest).toMatchObject({ quality: 'normale', couchages: [{ id: 'commune' }, { id: 'chambre' }] });
+    expect(rendu(TAVERNE, DES).rest).toEqual({ qualiteDuRepos: 'pietre', couchages: [] });
+    expect(rendu(TAVERNE, { ...DES, rang: ARGENT, lit: SECOND_LIT }).rest).toMatchObject({ qualiteDuRepos: 'normale', couchages: [{ id: 'commune' }, { id: 'chambre' }] });
     const enDeux = aLaCuisine({ complet: { rest: { couchages: [{ id: 'repas', source: { book: 'livre-de-base', page: 1 } }] } } });
     expect(rendu(enDeux, DES).rest?.couchages?.map((c) => c.id)).toEqual(['repas']);
     expect(rendu(enDeux, { ...DES, lit: SECOND_LIT }).rest?.couchages?.map((c) => c.id)).toEqual(['repas', 'commune']);

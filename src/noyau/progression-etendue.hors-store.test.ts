@@ -159,7 +159,7 @@ describe('Focalisation — Test étendu, un échec cumule son DR négatif (LDB 4
   const catalogueDuSort = () => {
     const base = livreDe(catalogueDuBanc());
     return catalogueDeTest({ ...base, 'spells.json': [...(base['spells.json'] ?? []), {
-      id: SORT, label: 'Sort du banc', type: 'spells', ecole: 'Magie des Arcanes', family: 'arcane', subType: null,
+      id: SORT, label: 'Sort du banc', type: 'spells', ecole: 'Magie des Arcanes', famille: 'arcane', subType: null,
       cn: 8, range: null, target: null, duration: null, desc: '', source: { book: 'livre-de-base', page: 238 },
     }] as never });
   };

@@ -11,7 +11,7 @@ const source = { book: 'livre-de-test', page: 1 };
 const trait = { type: 'traits', source, desc: 'Trait de fixture.' } as const;
 const indice = { label: 'Indice' };
 const cat = catalogueDeTest({
-  'books.json': [{ id: source.book, type: 'books', label: 'Livre de test', abbr: 'T', language: null, folder: null }],
+  'books.json': [{ id: source.book, type: 'books', label: 'Livre de test', abbr: 'T', langue: null, folder: null }],
   'traits.json': [
     { ...trait, id: 'armure', label: 'Armure', indice, parLocalisation: true, specsOpen: true },
     { ...trait, id: 'arme', label: 'Arme', indice, attaque: true, specsOpen: true },

@@ -13,7 +13,7 @@
     "tables": {
       "arcaneMark": "vdm-marques-arcaniques-feu"
     },
-    "wind": "Aqshy",
+    "ventDeMagie": "Aqshy",
     "descRef": {
       "book": "livre-de-base",
       "ch": "48",
@@ -199,7 +199,7 @@
     "tables": {
       "arcaneMark": "vdm-marques-arcaniques-lumiere"
     },
-    "wind": "Hysh",
+    "ventDeMagie": "Hysh",
     "descRef": {
       "book": "livre-de-base",
       "ch": "48",
@@ -494,7 +494,7 @@
     "tables": {
       "arcaneMark": "vdm-marques-arcaniques-mort"
     },
-    "wind": "Shyish",
+    "ventDeMagie": "Shyish",
     "descRef": {
       "book": "livre-de-base",
       "ch": "48",
@@ -581,7 +581,7 @@
                   "kind": "compare",
                   "subject": {
                     "who": "target",
-                    "condition": "extenue"
+                    "etat": "extenue"
                   },
                   "op": ">=",
                   "value": 1
@@ -798,7 +798,7 @@
     "tables": {
       "arcaneMark": "vdm-marques-arcaniques-vie"
     },
-    "wind": "Ghyran",
+    "ventDeMagie": "Ghyran",
     "descRef": {
       "book": "livre-de-base",
       "ch": "48",
@@ -1243,7 +1243,7 @@
     "tables": {
       "arcaneMark": "vdm-marques-arcaniques-cieux"
     },
-    "wind": "Azyr",
+    "ventDeMagie": "Azyr",
     "descRef": {
       "book": "livre-de-base",
       "ch": "48",
@@ -1283,10 +1283,10 @@
             "kind": "si",
             "condition": {
               "kind": "regle",
-              "regle": {
+              "rule": {
                 "id": "magie-vdm-incantation"
               },
-              "valeur": true
+              "value": true
             },
             "alors": {
               "kind": "effet",
@@ -1331,7 +1331,7 @@
                         }
                       ]
                     },
-                    "perSL": {
+                    "parDR": {
                       "every": 1,
                       "amount": 1,
                       "de": "incantation"
@@ -1476,7 +1476,7 @@
     "tables": {
       "arcaneMark": "vdm-marques-arcaniques-metal"
     },
-    "wind": "Chamon",
+    "ventDeMagie": "Chamon",
     "descRef": {
       "book": "livre-de-base",
       "ch": "48",
@@ -1609,7 +1609,7 @@
     "tables": {
       "arcaneMark": "vdm-marques-arcaniques-ombres"
     },
-    "wind": "Ulgu",
+    "ventDeMagie": "Ulgu",
     "descRef": {
       "book": "livre-de-base",
       "ch": "48",
@@ -1831,7 +1831,7 @@
     "tables": {
       "arcaneMark": "vdm-marques-arcaniques-bete"
     },
-    "wind": "Ghur",
+    "ventDeMagie": "Ghur",
     "descRef": {
       "book": "livre-de-base",
       "ch": "48",
@@ -2208,7 +2208,7 @@
     "arcane": {
       "id": "poison"
     },
-    "wind": "Dhar",
+    "ventDeMagie": "Dhar",
     "descRef": {
       "book": "livre-de-base",
       "ch": "45",
@@ -2252,7 +2252,7 @@
       "chiffres": [
         {
           "resultat": {
-            "valeur": 88
+            "value": 88
           },
           "zone": {
             "radiusM": {
@@ -2340,7 +2340,7 @@
                       "of": {
                         "times": {
                           "of": {
-                            "sl": true
+                            "dr": true
                           },
                           "facteur": 2
                         }
@@ -3238,7 +3238,7 @@
         }
       }
     ],
-    "wind": "Qhaysh",
+    "ventDeMagie": "Qhaysh",
     "plafondDeFocalisation": [
       "feu",
       "cieux",

@@ -33,7 +33,7 @@ const CAT = catalogueDeTest({
   ...LIVRE_DE_SCENE,
   'lightLevels.json': LIVRE_D_AMBIANCE['lightLevels.json'].filter((niveau) => niveau.id === 'jour'),
   'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
-  'sizes.json': { id: 'sizes', type: 'sizes', label: 'Tailles de la fixture', valeur: {},
+  'sizes.json': { id: 'sizes', type: 'sizes', label: 'Tailles de la fixture', value: {},
     provenanceDeLaValeur: { maison: 'Fixture de ciblage.' }, blessures: BLESSURES_DU_BANC, cranCRB: TAILLES, compteAuSurnombre: TAILLES, shipboardEnc: TAILLES, vehicleEnc: TAILLES, footprintSide: TAILLES },
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT,
     { id: 'combat-croisee-melee-difficulte', type: 'reglesOptionnelles', label: 'Couvert de test', ref: 'LDB 14 l.86',
@@ -45,7 +45,7 @@ const CAT = catalogueDeTest({
   'regles.json': [
     ...REGLES_DE_MAGIE,
     { id: 'avantage', type: 'regles', label: 'Avantage de test', desc: '', source: SOURCE,
-      rangees: [{ id: 'par-point', label: 'Avantage', valeur: 10, famille: 'jet' }] },
+      rangees: [{ id: 'par-point', label: 'Avantage', value: 10, famille: 'jet' }] },
     ...LIVRE_DES_COMPETENCES['regles.json'],
   ],
   'etats.json': [...ETATS_DU_COMBAT,
@@ -62,7 +62,7 @@ const CAT = catalogueDeTest({
   'maneuvers.json': [{ id: 'pietinement', type: 'maneuvers', label: 'Piétinement du témoin', kind: 'pietinement',
     activation: 'free', coutEnAvantage: 1, stat: 'capacite-de-combat', defense: 'auto', ciblage: 'melee',
     ecartDeTailleMin: 1, subType: { id: 'bagarre' }, damage: { plusBF: true, flat: 0 }, effects: [], source: SOURCE, rendu: null }],
-  'spells.json': [{ id: 'projectile-des-modes', type: 'spells', label: 'Projectile des modes', family: 'arcane',
+  'spells.json': [{ id: 'projectile-des-modes', type: 'spells', label: 'Projectile des modes', famille: 'arcane',
     ecole: 'Fixture', subType: null, cn: 0, range: { kind: 'distance', value: 10, unite: 'm' },
     target: null, duration: null, desc: '', missile: true, damage: 3, source: SOURCE }],
   'actions.json': [

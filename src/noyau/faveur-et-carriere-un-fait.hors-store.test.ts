@@ -90,7 +90,7 @@ describe('À l’interlude : la Faveur avancée puis acquittée, et le Niveau de
   const CATALOGUE = catalogueAvec({
     'careers.json': [{ id: CARRIERE, type: 'careers', label: 'Carrière du rang de fixture', desc: 'Carrière de fixture.', class: { id: 'citadins' }, source: sourceDuCoeur('5e') }],
     'careerLevels.json': [1, 2, 3].map((level) => ({
-      id: `${CARRIERE}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, source: sourceDuCoeur('5e'), carriere: { id: CARRIERE }, level,
+      id: `${CARRIERE}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, source: sourceDuCoeur('5e'), carriere: { id: CARRIERE }, niveau: level,
       skills: [{ id: 'ragot' }], talents: [], characteristics: ['sociabilite'], statut: { tier: 'bronze', standing: 2 }, trappings: [],
       ...(level === 1 ? { gain: { id: 'ragot' } } : {}),
     })),

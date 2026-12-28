@@ -22,10 +22,10 @@ export type Attitude = z.output<typeof attitudeSchema>;
 export const relationSchema = nommerChamps(z.strictObject({ faction: ref('faction'), attitude: attitudeSchema }), { faction: { label: 'envers' }, attitude: { label: 'attitude' } });
 export type Relation = z.output<typeof relationSchema>;
 
-/** Les Activités d'interlude que la règle optionnelle `regle` ouvre à qui l'accueil refuse. LSS 40 l.9 */
+/** Les Activités d'interlude que la règle optionnelle `rule` ouvre à qui l'accueil refuse. LSS 40 l.9 */
 const exceptionsDAccueilSchema = structureDuDomaine(nommerChamps(
-  z.strictObject({ regle: ref('regleOptionnelle'), activites: refs('activity', { min: 1 }) }),
-  { regle: { label: 'Règle optionnelle' }, activites: { label: 'Activités ouvertes aux autres' } },
+  z.strictObject({ rule: ref('regleOptionnelle'), activites: refs('activity', { min: 1 }) }),
+  { rule: { label: 'Règle optionnelle' }, activites: { label: 'Activités ouvertes aux autres' } },
 ), { raison: 'les exceptions d’un accueil : seul l’accueil d’une faction les déclare', ticket: 7493 });
 
 /** L'accueil des lieux que tient une faction, réservé aux membres de `groupes`, sauf ses `exceptions`. LSS 40 l.7-9 */

@@ -48,7 +48,7 @@ export const sizeShipboardEnc = (cat: Catalogue): Record<SizeCategory, number> =
 export const sizeVehicleEnc = (cat: Catalogue): Record<SizeCategory, number> => taillesDe(cat).vehicleEnc;
 
 /** PX que chaque Taille ajoute à la valeur d'un combattant, au catalogue `cat`. MyEdO/game#6609 */
-export const sizeValeur = (cat: Catalogue): Partial<Record<SizeCategory, number>> => taillesDe(cat).valeur;
+export const sizeValeur = (cat: Catalogue): Partial<Record<SizeCategory, number>> => taillesDe(cat).value;
 
 /** Libellés des 7 catégories — graphies de la table du LDB 85 l.348-354. */
 export const SIZE_LABEL: Record<SizeCategory, string> = {

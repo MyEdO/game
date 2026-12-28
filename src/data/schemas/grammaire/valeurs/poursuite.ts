@@ -16,15 +16,15 @@ export const apportDePoursuiteSchema = structureDuDomaine(nommerChamps(z.strictO
   mouvementPar: ref('skill').optional(),
   surSonTerrain: z.literal(true).optional(),
   dr: z.number().int().positive().optional(),
-  mouvement: z.number().int().positive().optional(),
+  movement: z.number().int().positive().optional(),
 }).superRefine((a, ctx) => {
-  if (a.dr === undefined && a.mouvement === undefined) ctx.addIssue({ code: 'custom', path: ['dr'], message: 'Un apport de poursuite donne un DR ou un Mouvement.' });
+  if (a.dr === undefined && a.movement === undefined) ctx.addIssue({ code: 'custom', path: ['dr'], message: 'Un apport de poursuite donne un DR ou un Mouvement.' });
 }), {
   role: { label: 'Rôle', hint: 'Absent : les deux' },
   mouvementPar: { label: 'Compétence de Mouvement', hint: 'La Compétence dont le porteur court la poursuite ; absente : toute' },
   surSonTerrain: { label: 'Sur son terrain', hint: 'Seulement dans un des milieux de sa spécialisation' },
   dr: { label: 'DR' },
-  mouvement: { label: 'Mouvement' },
+  movement: { label: 'Mouvement' },
 }), { raison: 'l’apport d’un Talent à une poursuite, sous ses conditions propres', ticket: 7389 });
 
 /** Un Test au choix d'un Obstacle, offert à son rôle ou à qui court par sa Compétence de Mouvement, avec Avantage pour

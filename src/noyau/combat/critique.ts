@@ -353,7 +353,7 @@ export function natureDuCoup(s: Jeu & Partial<CatalogueDeLaPartie>, ctx: Pick<De
   const sort = entreeDe('spells', source.sourceSpellId, cat);
   const typesDesDegats = [
     ...(ctx?.typesDesDegats ?? []), ...(source.weapon ? typesDeLArme(source.weapon, cat) : []),
-    ...(sort ? typesDuSort(sort.id, (caster ? auDomaineDuLancement(caster, sort, cat) : sort).domainId?.id, cat) : []),
+    ...(sort ? typesDuSort(sort.id, (caster ? auDomaineDuLancement(caster, sort, cat) : sort).domain?.id, cat) : []),
   ];
   return { ...(vientDeMagie(cible, source, cat) ? { magique: true } : {}), ...(typesDesDegats.length ? { typesDesDegats } : {}) };
 }

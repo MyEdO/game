@@ -33,7 +33,7 @@ const LINGUISTIQUE = {
 } satisfies NonNullable<LivreDeTest['talents.json']>[number];
 
 const CAT = catalogueDeTest({
-  'books.json': [{ id: SOURCE.book, type: 'books', label: 'Livre de la suite', abbr: 'LS', language: 'VF', folder: null }],
+  'books.json': [{ id: SOURCE.book, type: 'books', label: 'Livre de la suite', abbr: 'LS', langue: 'VF', folder: null }],
   'materials.json': [
     { id: 'relief-de-la-suite', type: 'materials', label: 'Relief de la suite', domain: 'relief', face: '#665544' },
     { id: 'toit-de-la-suite', type: 'materials', label: 'Toit de la suite', domain: 'roof', couverture: true },

@@ -51,7 +51,7 @@ import { applyTriggeredEffects, faitsDeLArmeAdverse, fireConditionEffects, sourc
 const ENVELOPPE = ['desc', 'descRef', 'source', 'alsoIn', 'maison'];
 const VARIANTE_VIDE = tableTotale(CHAMPS_D_ETAT.filter((k) => !ENVELOPPE.includes(k)), () => null);
 const ops = (...o: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: o } });
-const retrait = (id: string, perSL?: object) => ops({ op: 'removeCondition', id: { id }, value: 1, ...(perSL && { valuePerSL: perSL }) });
+const retrait = (id: string, parDR?: object) => ops({ op: 'removeCondition', id: { id }, value: 1, ...(parDR && { valueParDR: parDR }) });
 const testDe = (skill: string, reussite: object, over: object = {}) =>
   ({ kind: 'test', test: { skill: { id: skill }, difficulty: 'intermediaire', label: skill, ...over }, reussite, echec: { kind: 'sequence', etapes: [] } });
 const APRES_LE_PREMIER = { every: 1, amount: 1, apresLePremier: true };
@@ -82,7 +82,7 @@ const ETATS = [
       HORS_COMBAT_SANS_TEST,
       { trigger: 'onRoundEnd', on: 'soi', flow: testDe('resistance', retrait('sonne', APRES_LE_PREMIER), { gate: { kind: 'roundDeCombat' } }) },
       { trigger: 'onGainCondition', on: 'soi', condition: 'sonne', flow: {
-        kind: 'si', condition: { kind: 'compare', subject: { who: 'target', condition: 'sonne' }, op: '>', value: { who: 'target', characteristic: 'endurance', bonus: true } },
+        kind: 'si', condition: { kind: 'compare', subject: { who: 'target', etat: 'sonne' }, op: '>', value: { who: 'target', characteristic: 'endurance', bonus: true } },
         alors: ops({ op: 'condition', id: { id: 'inconscient' }, value: 1, durationHours: 3 }) } },
     ],
     aLaSortie: [{ op: 'condition', id: { id: 'extenue' }, unlessCondition: { id: 'extenue' } }],
@@ -130,7 +130,7 @@ const ETATS = [
   }, {
     passive: [{ op: 'testMod', amount: -1, unite: 'dr' }], condition: true, perStack: true, bloqueLeSoinAZero: true,
     aLaSortie: [{ op: 'condition', id: { id: 'extenue' } }],
-    retireParSoins: { libelle: 'Traiter', difficulty: 'intermediaire', perSL: APRES_LE_PREMIER }, effects: [PERTE_DU_POISON],
+    retireParSoins: { libelle: 'Traiter', difficulty: 'intermediaire', parDR: APRES_LE_PREMIER }, effects: [PERTE_DU_POISON],
   }),
   etat('en-flammes', {
     perStack: true, effects: [{ trigger: 'onRoundEnd', on: 'soi', flow: ops({ op: 'wounds', amount: { sum: [{ dice: { n: 1, sides: 10 } }, { stacks: 'self' }, -1] }, ignoreTB: false, ignoreAP: false, apFrom: 'least', min: 1 }) }],

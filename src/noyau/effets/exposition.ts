@@ -81,7 +81,7 @@ export const appliquerLExpositionHydrique: CascadeApplier = (get, _set, step, he
   if (!hero || !step.result) return;
   if (step.result.success) return { applique: [] };
   const cat = get().catalogue;
-  const mod = waterExposureDe(cat).rollModPerNegativeSL * Math.max(0, -step.result.sl);
+  const mod = waterExposureDe(cat).modDuJetParDRNegatif * Math.max(0, -step.result.sl);
   return { insert: [etapeDeMaladieDeLEau(hero, step.id, mod, 0, cat)] };
 };
 

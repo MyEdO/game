@@ -10,12 +10,12 @@ const etat = (id: string, label: string) => ({ id, type: 'etats', label, source,
 const poser = (id: string) => ({ op: 'condition', id: { id }, value: 1 });
 const effet = (id: string) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [poser(id)] } });
 const groupes = (option: object) => [
-  { condition: { kind: 'compare', subject: { who: 'caster', condition: 'aveugle' }, op: '>=', value: 1 }, price: [poser('extenue')], echelle: true,
+  { condition: { kind: 'compare', subject: { who: 'caster', etat: 'aveugle' }, op: '>=', value: 1 }, price: [poser('extenue')], echelle: true,
     options: [{ id: 'a', label: 'Éblouir', dr: 3, remplace: true, effects: effet('sonne'), ...option }] },
 ];
 const GROUPES = groupes({ sort: { range: { kind: 'touch' }, damage: 4 } });
-const sort = { id: 'sort-a-option', type: 'spells', family: 'arcane', ecole: 'sort', subType: null, cn: 0, label: 'Sort', source, range: null, target: null, duration: null, missile: true, damage: 1, desc: 'Prose.' };
-const talent = { id: 'pacte', type: 'talents', label: 'Pacte', max: null, test: null, source, surincantation: { domaine: { id: 'feu' }, groupes: groupes({}) } };
+const sort = { id: 'sort-a-option', type: 'spells', famille: 'arcane', ecole: 'sort', subType: null, cn: 0, label: 'Sort', source, range: null, target: null, duration: null, missile: true, damage: 1, desc: 'Prose.' };
+const talent = { id: 'pacte', type: 'talents', label: 'Pacte', max: null, test: null, source, surincantation: { domain: { id: 'feu' }, groupes: groupes({}) } };
 const livre = {
   'etats.json': [etat('aveugle', 'Aveugle'), etat('extenue', 'Exténué'), etat('sonne', 'Sonné')],
   'spells.json': [{ ...sort, surincantation: GROUPES }], 'talents.json': [talent],
@@ -36,7 +36,7 @@ describe('options de Surincantation au Codex', () => {
 
   it('une option « chaque » se dit pour chaque +N DR, avec son maximum et ce qu’elle ajoute', () => {
     const rangees = (option: object) => surincantationSection([{ options: [{ id: 'a', label: 'Élargir', dr: 2, chaque: true, ...option }] }] as never, [], cat)!.rows;
-    expect(rangees({ ajoute: { zone: { bonusOf: 'sociabilite' }, cibles: 1, duration: 2 } }))
+    expect(rangees({ ajoute: { zone: { bonusOf: 'sociabilite' }, targets: 1, duration: 2 } }))
       .toEqual([{ t: 'kv', k: 'Élargir (pour chaque +2 DR)', v: 'Zone d’Effet : +le Bonus de Sociabilité m ; Cibles : +1 ; Durée : +2' }]);
     expect(rangees({ max: 3, effects: effet('sonne') })).toEqual([{ t: 'kv', k: 'Élargir (pour chaque +2 DR, 3 au plus)', v: expect.stringContaining('Sonné') }]);
   });

@@ -17,12 +17,12 @@ import { structureDuDomaine } from './interne/domaine';
 const typeDuSouffleDuDomaineSchema = structureDuDomaine(nommerChamps(z.strictObject({
   type: ref('breathType'),
   damage: z.number().int().optional(),
-  domaines: refs('domain'),
+  domains: refs('domain'),
   dieux: refs('god').optional(),
 }), {
   type: { label: 'Type' },
   damage: { label: 'Dégâts en plus', hint: 'Absents, le Souffle de ce Type n’inflige aucun Dégât' },
-  domaines: { label: 'Domaines qui le lancent' },
+  domains: { label: 'Domaines qui le lancent' },
   dieux: { label: 'Domaines du Chaos qui le lancent' },
 }), { raison: 'la rangée Domaine vers Type du Sort Souffle, que seul le def des Sorts compose', ticket: 7377 });
 

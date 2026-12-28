@@ -18,7 +18,7 @@ import { fixtureText } from '../i18n/fixtureText';
 const source = { book: 'livre-de-moral-du-temoin', page: 1 };
 const JAUGE = 'moral-du-temoin';
 
-const facteur = (id: string, sign: -1 | 1, n: number) => ({ id, label: id, effect: { sign, dice: { n, sides: 10 } }, source });
+const facteur = (id: string, sign: -1 | 1, n: number) => ({ id, label: id, effet: { sign, dice: { n, sides: 10 } }, source });
 
 const paies = [
   { facteur: { id: 'paie-genereuse' }, foisLaSolde: 2 },
@@ -82,7 +82,7 @@ describe('Choix de paie du Conseil de bord (#229) — `paies` EN DONNÉE (crew-m
     expect(payChoiceCostBrass(288, 'inconnu', cat)).toBe(0);
   });
   it('éditer une paie en donnée change la solde versée ET la liste des choix offerts', () => {
-    const plusDePaie = catalogueDeMoral({ paies: paies.map((p) => (p.facteur.id === 'paie-genereuse' ? { ...p, mul: 3 } : p)) as DocumentDuMoral['paies'] });
+    const plusDePaie = catalogueDeMoral({ paies: paies.map((p) => (p.facteur.id === 'paie-genereuse' ? { ...p, foisLaSolde: 3 } : p)) as DocumentDuMoral['paies'] });
     const autresPaies = catalogueDeMoral({ paies: [...paies.filter((p) => p.facteur.id !== 'paie-chiche'), { facteur: { id: 'paie-irreguliere' }, foisLaSolde: 0.75 }] as DocumentDuMoral['paies'] });
     expect([cat, plusDePaie, cat].map((c) => payChoiceCostBrass(288, 'paie-genereuse', c))).toEqual([576, 864, 576]);
     expect(isPayChoice('paie-chiche', autresPaies)).toBe(false);

@@ -239,7 +239,7 @@ describe('relancer et lever un Sort', () => {
   it('l’effet à la touche d’une arme enchantée ne lève que le Sort de son lanceur (LDB 46 l.119)', () => {
     for (const casterId of [H.id, 'autre']) applyOps(E, [{ op: 'testMod', amount: -10 } as GameOp], ctx({ sourceSpell: { spellId: S, ni: 1, casterId, label: 'S' } }));
     const arme = garanti(H.weapons.find((w) => w.uid), H.id, 'arme tenue');
-    applyOps(H, [{ op: 'augmentWeapon', onHitEffects: [{ trigger: 'onHit', on: 'victime', flow: effet('target', { op: 'leverLEffetDurable', sort: { id: S } } as unknown as GameOp) }] } as unknown as GameOp], ctx());
+    applyOps(H, [{ op: 'augmentWeapon', onHitEffects: [{ trigger: 'onHit', on: 'victime', flow: effet('target', { op: 'leverLEffetDurable', spell: { id: S } } as unknown as GameOp) }] } as unknown as GameOp], ctx());
     const enchantee = garanti(H.weapons.find((w) => w.onHitEffects?.length), arme.uid!, 'arme enchantée');
     fireTriggers(banc.getState, H, 'onHit', { set: banc.setState, victim: E, weapon: enchantee } as never);
     expect((E.activeEffects ?? []).filter((e) => e.testMod === -10).map((e) => e.spell?.casterId)).toEqual(['autre']);

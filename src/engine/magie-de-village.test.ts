@@ -38,7 +38,7 @@ const jouer = (c: Combatant, ops: GameOp[], { rng = desDuTest, ...ctx }: Partial
   opsAuxDes(c, ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Sort du banc', ...ctx }, rng);
 
 describe('abréger une fracture (RM 48 l.35)', () => {
-  const abreger: GameOp = { op: 'abregerLaFracture', dice: { n: 1, sides: 10 }, dicePerSL: { every: 1, amount: 1 } };
+  const abreger: GameOp = { op: 'abregerLaFracture', dice: { n: 1, sides: 10 }, diceParDR: { every: 1, amount: 1 } };
   const blesse = (jours: number, total: number): Combatant => {
     const t = traumaAuxDes(dechirureFractureFicheId('fracture', 'mineur', 'brasD'), { be: 3, d10: 5 }, 'brasD', cat);
     return combattantDeTest({ traumas: [{ ...t, uid: 'os', recoveryDays: jours, recoveryTotal: total }] });
@@ -68,7 +68,7 @@ it('fracturer : une Fracture mineure à la Localisation touchée (RM 48 l.273)',
 });
 
 describe('retirer un État qui en devient un autre (RM 48 l.285)', () => {
-  const coaguler: GameOp = { op: 'removeCondition', id: { id: 'aveugle' }, value: 1, valuePerSL: { every: 1, amount: 1 }, devient: { id: 'extenue' } };
+  const coaguler: GameOp = { op: 'removeCondition', id: { id: 'aveugle' }, value: 1, valueParDR: { every: 1, amount: 1 }, devient: { id: 'extenue' } };
   it('chaque pion retiré devient un pion de l’autre, ceux qui restent demeurent', () => {
     const c = combattantDeTest();
     poserLEtat(c, 'aveugle', 4, cat);

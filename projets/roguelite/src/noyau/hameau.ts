@@ -109,7 +109,7 @@ export function achatALEchoppe(echoppe: Echoppe, id: string, beneficiaire?: stri
   const marchand = {
     id: `echoppe-${echoppe.archetype}`, kind: 'prop', decor: { id: 'table' }, pos: { x: DEPART.x, y: DEPART.y + 1 },
     merchant: {
-      archetype: { id: echoppe.archetype }, settlement: 'village', rayon: [...echoppe.rayon], buyMarkup: echoppe.majoration,
+      merchantArchetype: { id: echoppe.archetype }, settlement: 'village', rayon: [...echoppe.rayon], buyMarkup: echoppe.majoration,
       marketMode: 'sans-disponibilite', tenirComptes: false, portee: 'compagnie', resaleRate: 0, restockDays: 0,
     },
   } satisfies Scene['entities'][number];

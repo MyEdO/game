@@ -88,7 +88,7 @@
             "characteristic": "force-mentale",
             "difficulty": "accessible"
           },
-          "onFail": [
+          "echec": [
             {
               "op": "corruption",
               "amount": 1
@@ -260,7 +260,7 @@
             },
             "difficulty": "intermediaire"
           },
-          "onFail": [
+          "echec": [
             {
               "op": "condition",
               "id": {
@@ -316,7 +316,7 @@
             },
             "difficulty": "difficile"
           },
-          "onFail": [
+          "echec": [
             {
               "op": "condition",
               "id": {
@@ -418,7 +418,7 @@
             },
             "difficulty": "accessible"
           },
-          "onFail": [
+          "echec": [
             {
               "op": "corruption",
               "amount": 1
@@ -477,7 +477,7 @@
             },
             "difficulty": "accessible"
           },
-          "onFail": [
+          "echec": [
             {
               "op": "condition",
               "id": {
@@ -817,10 +817,10 @@
       ],
       "when": {
         "kind": "regle",
-        "regle": {
+        "rule": {
           "id": "magie-vdm-incantation"
         },
-        "valeur": true
+        "value": true
       }
     },
     "entries": [
@@ -1010,7 +1010,7 @@
             },
             "difficulty": "intermediaire"
           },
-          "onFail": [
+          "echec": [
             {
               "op": "condition",
               "id": {
@@ -1076,7 +1076,7 @@
             "characteristic": "force-mentale",
             "difficulty": "accessible"
           },
-          "onFail": [
+          "echec": [
             {
               "op": "corruption",
               "amount": 1
@@ -1101,7 +1101,7 @@
             },
             "difficulty": "difficile"
           },
-          "onFail": [
+          "echec": [
             {
               "op": "condition",
               "id": {
@@ -1220,10 +1220,10 @@
       ],
       "when": {
         "kind": "regle",
-        "regle": {
+        "rule": {
           "id": "magie-vdm-incantation"
         },
-        "valeur": true
+        "value": true
       }
     },
     "entries": [
@@ -1239,7 +1239,7 @@
             },
             "difficulty": "accessible"
           },
-          "onFail": [
+          "echec": [
             {
               "op": "corruption",
               "amount": 1
@@ -1278,7 +1278,7 @@
             },
             "difficulty": "accessible"
           },
-          "onFail": [
+          "echec": [
             {
               "op": "condition",
               "id": {
@@ -1851,7 +1851,7 @@
             },
             "difficulty": "intermediaire"
           },
-          "onFail": [
+          "echec": [
             {
               "op": "condition",
               "id": {
@@ -1929,7 +1929,7 @@
             },
             "difficulty": "intermediaire"
           },
-          "onFail": [
+          "echec": [
             {
               "op": "charDRBonus",
               "characteristic": "capacite-de-tir",
@@ -2044,7 +2044,7 @@
             },
             "difficulty": "difficile"
           },
-          "onFail": [
+          "echec": [
             {
               "op": "condition",
               "id": {
@@ -2227,7 +2227,7 @@
             },
             "difficulty": "accessible"
           },
-          "onFail": [
+          "echec": [
             {
               "op": "corruption",
               "amount": 1
@@ -2655,7 +2655,7 @@
             },
             "difficulty": "accessible"
           },
-          "onFail": [
+          "echec": [
             {
               "op": "condition",
               "id": {
@@ -2707,7 +2707,7 @@
             },
             "difficulty": "accessible"
           },
-          "onFail": [
+          "echec": [
             {
               "op": "condition",
               "id": {
@@ -2816,7 +2816,7 @@
                       "main-bras-ampute"
                     ],
                     "partieDuBras": "bras",
-                    "loc": "brasG",
+                    "localisation": "brasG",
                     "passagere": true
                   }
                 ]
@@ -2831,7 +2831,7 @@
                       "main-bras-ampute"
                     ],
                     "partieDuBras": "bras",
-                    "loc": "brasD",
+                    "localisation": "brasD",
                     "passagere": true
                   }
                 ]
@@ -2846,7 +2846,7 @@
                       "membre-inferieur-ampute"
                     ],
                     "partieDeJambe": "jambe",
-                    "loc": "jambeG",
+                    "localisation": "jambeG",
                     "passagere": true
                   }
                 ]
@@ -2861,7 +2861,7 @@
                       "membre-inferieur-ampute"
                     ],
                     "partieDeJambe": "jambe",
-                    "loc": "jambeD",
+                    "localisation": "jambeD",
                     "passagere": true
                   }
                 ]
@@ -3220,7 +3220,7 @@
             },
             "difficulty": "accessible"
           },
-          "onFail": [
+          "echec": [
             {
               "op": "corruption",
               "amount": 1
@@ -3364,7 +3364,7 @@
             },
             "difficulty": "accessible"
           },
-          "onFail": [
+          "echec": [
             {
               "op": "condition",
               "id": {
@@ -3468,7 +3468,7 @@
                       "kind": "compare",
                       "subject": {
                         "who": "target",
-                        "condition": "a-terre"
+                        "etat": "a-terre"
                       },
                       "op": ">",
                       "value": 0
@@ -3543,7 +3543,7 @@
                     "kind": "compare",
                     "subject": {
                       "who": "target",
-                      "condition": "a-terre"
+                      "etat": "a-terre"
                     },
                     "op": "==",
                     "value": 0
@@ -3692,7 +3692,7 @@
             },
             "difficulty": "accessible"
           },
-          "onFail": [
+          "echec": [
             {
               "op": "condition",
               "id": {
@@ -3809,7 +3809,7 @@
             },
             "difficulty": "intermediaire"
           },
-          "onFail": [
+          "echec": [
             {
               "op": "condition",
               "id": {
@@ -3930,7 +3930,7 @@
                       "kind": "compare",
                       "subject": {
                         "who": "target",
-                        "condition": "aveugle"
+                        "etat": "aveugle"
                       },
                       "op": ">",
                       "value": 0
@@ -3951,7 +3951,7 @@
                                 "id": "aveugle"
                               },
                               "value": 1,
-                              "valuePerSL": {
+                              "valueParDR": {
                                 "every": 1,
                                 "amount": 1
                               },
@@ -3966,7 +3966,7 @@
                           "kind": "compare",
                           "subject": {
                             "who": "target",
-                            "condition": "aveugle"
+                            "etat": "aveugle"
                           },
                           "op": "==",
                           "value": 0
@@ -4002,7 +4002,7 @@
                     "kind": "compare",
                     "subject": {
                       "who": "target",
-                      "condition": "aveugle"
+                      "etat": "aveugle"
                     },
                     "op": "==",
                     "value": 0
@@ -4065,7 +4065,7 @@
             },
             "difficulty": "complexe"
           },
-          "onFail": [
+          "echec": [
             {
               "op": "condition",
               "id": {
@@ -4143,7 +4143,7 @@
             },
             "difficulty": "difficile"
           },
-          "onFail": [
+          "echec": [
             {
               "op": "condition",
               "id": {
@@ -4393,7 +4393,7 @@
                 "psychType": {
                   "id": "phobie"
                 },
-                "cible": {
+                "target": {
                   "id": "figures-symboles-religieux"
                 }
               },
@@ -4401,7 +4401,7 @@
                 "psychType": {
                   "id": "phobie"
                 },
-                "cible": {
+                "target": {
                   "id": "mort-vivant"
                 }
               },
@@ -4409,7 +4409,7 @@
                 "psychType": {
                   "id": "phobie"
                 },
-                "cible": {
+                "target": {
                   "id": "demon"
                 }
               },
@@ -4417,7 +4417,7 @@
                 "psychType": {
                   "id": "haine"
                 },
-                "cible": {
+                "target": {
                   "id": "heretiques"
                 }
               },
@@ -4425,7 +4425,7 @@
                 "psychType": {
                   "id": "animosite"
                 },
-                "cible": {
+                "target": {
                   "id": "lanceurs-de-sorts"
                 }
               },
@@ -4433,7 +4433,7 @@
                 "psychType": {
                   "id": "prejuge"
                 },
-                "cible": {
+                "target": {
                   "id": "ceux-qui-ne-partagent-pas-sa-foi"
                 }
               }
@@ -4706,7 +4706,7 @@
                 },
                 "difficulty": "accessible"
               },
-              "onFail": [
+              "echec": [
                 {
                   "op": "condition",
                   "id": {
@@ -4838,7 +4838,7 @@
                           "kind": "compare",
                           "subject": {
                             "who": "target",
-                            "condition": "a-terre"
+                            "etat": "a-terre"
                           },
                           "op": ">",
                           "value": 0
@@ -4880,7 +4880,7 @@
                         "kind": "compare",
                         "subject": {
                           "who": "target",
-                          "condition": "a-terre"
+                          "etat": "a-terre"
                         },
                         "op": "==",
                         "value": 0
@@ -5058,7 +5058,7 @@
                 },
                 "difficulty": "accessible"
               },
-              "onFail": [
+              "echec": [
                 {
                   "op": "condition",
                   "id": {
@@ -5175,7 +5175,7 @@
                 },
                 "difficulty": "intermediaire"
               },
-              "onFail": [
+              "echec": [
                 {
                   "op": "condition",
                   "id": {
@@ -5304,7 +5304,7 @@
                           "kind": "compare",
                           "subject": {
                             "who": "target",
-                            "condition": "aveugle"
+                            "etat": "aveugle"
                           },
                           "op": ">",
                           "value": 0
@@ -5325,7 +5325,7 @@
                                     "id": "aveugle"
                                   },
                                   "value": 1,
-                                  "valuePerSL": {
+                                  "valueParDR": {
                                     "every": 1,
                                     "amount": 1
                                   },
@@ -5340,7 +5340,7 @@
                               "kind": "compare",
                               "subject": {
                                 "who": "target",
-                                "condition": "aveugle"
+                                "etat": "aveugle"
                               },
                               "op": "==",
                               "value": 0
@@ -5376,7 +5376,7 @@
                         "kind": "compare",
                         "subject": {
                           "who": "target",
-                          "condition": "aveugle"
+                          "etat": "aveugle"
                         },
                         "op": "==",
                         "value": 0
@@ -5453,7 +5453,7 @@
                 },
                 "difficulty": "complexe"
               },
-              "onFail": [
+              "echec": [
                 {
                   "op": "condition",
                   "id": {
@@ -5531,17 +5531,17 @@
                 },
                 "difficulty": "difficile"
               },
-              "onFail": [
+              "echec": [
                 {
                   "op": "condition",
                   "id": {
                     "id": "sonne"
                   },
                   "value": 1,
-                  "valuePerSL": {
+                  "valueParDR": {
                     "every": 1,
                     "amount": 1,
-                    "onFailure": true
+                    "enCasDEchec": true
                   }
                 }
               ]
@@ -5876,7 +5876,7 @@
             },
             "difficulty": "accessible"
           },
-          "onFail": [
+          "echec": [
             {
               "op": "grantPsychTrait",
               "psychType": {
@@ -5981,7 +5981,7 @@
             },
             "difficulty": "accessible"
           },
-          "onFail": [
+          "echec": [
             {
               "op": "damageWornGear"
             },
@@ -6142,7 +6142,7 @@
                     "op": "phenomene",
                     "pose": {
                       "id": "vent-dominant",
-                      "winds": [
+                      "ventsDeMagie": [
                         "bete"
                       ]
                     },
@@ -6158,7 +6158,7 @@
                     "op": "phenomene",
                     "pose": {
                       "id": "vent-dominant",
-                      "winds": [
+                      "ventsDeMagie": [
                         "cieux"
                       ]
                     },
@@ -6174,7 +6174,7 @@
                     "op": "phenomene",
                     "pose": {
                       "id": "vent-dominant",
-                      "winds": [
+                      "ventsDeMagie": [
                         "feu"
                       ]
                     },
@@ -6190,7 +6190,7 @@
                     "op": "phenomene",
                     "pose": {
                       "id": "vent-dominant",
-                      "winds": [
+                      "ventsDeMagie": [
                         "lumiere"
                       ]
                     },
@@ -6206,7 +6206,7 @@
                     "op": "phenomene",
                     "pose": {
                       "id": "vent-dominant",
-                      "winds": [
+                      "ventsDeMagie": [
                         "metal"
                       ]
                     },
@@ -6222,7 +6222,7 @@
                     "op": "phenomene",
                     "pose": {
                       "id": "vent-dominant",
-                      "winds": [
+                      "ventsDeMagie": [
                         "mort"
                       ]
                     },
@@ -6238,7 +6238,7 @@
                     "op": "phenomene",
                     "pose": {
                       "id": "vent-dominant",
-                      "winds": [
+                      "ventsDeMagie": [
                         "ombres"
                       ]
                     },
@@ -6254,7 +6254,7 @@
                     "op": "phenomene",
                     "pose": {
                       "id": "vent-dominant",
-                      "winds": [
+                      "ventsDeMagie": [
                         "vie"
                       ]
                     },
@@ -6584,7 +6584,7 @@
             },
             "difficulty": "intermediaire"
           },
-          "onFail": [
+          "echec": [
             {
               "op": "kill"
             }
@@ -6666,7 +6666,7 @@
             },
             "difficulty": "accessible"
           },
-          "onFail": [
+          "echec": [
             {
               "op": "condition",
               "id": {
@@ -6772,7 +6772,7 @@
               "id": "sonne"
             },
             "value": 1,
-            "valuePerSL": {
+            "valueParDR": {
               "every": 1,
               "amount": 1,
               "apresLePremier": true
@@ -6827,7 +6827,7 @@
             },
             "difficulty": "intermediaire"
           },
-          "onFail": [
+          "echec": [
             {
               "op": "wounds",
               "amount": 1,
@@ -7102,7 +7102,7 @@
             },
             "difficulty": "intermediaire"
           },
-          "onFail": [
+          "echec": [
             {
               "op": "wounds",
               "amount": 3,
@@ -7279,7 +7279,7 @@
             "sequels": [
               "oeil-perdu"
             ],
-            "loc": "tete",
+            "localisation": "tete",
             "unites": 2
           },
           {
@@ -7374,7 +7374,7 @@
             },
             "difficulty": "tresDifficile"
           },
-          "onFail": [
+          "echec": [
             {
               "op": "kill"
             }

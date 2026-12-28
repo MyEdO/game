@@ -544,7 +544,7 @@ describe('le but `servir` d’une compagnie de l’IA (MyEdO/game#7018)', () => 
   const ACHAT: OffreDEtablissement = {
     id: 'achat', label: 'Acheter le plan', negoce: 'achat', price: { montant: { brass: PRIX }, payeur: 'groupe' },
     when: { kind: 'not', of: { kind: 'etat', etat: VENTE, value: 'vendu' } }, refus: { texte: 'Vendu.' },
-    flow: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'giveTrapping', objet: { id: PLAN } } }, { kind: 'effet', effet: { type: 'poserEtat', etat: VENTE, valeur: 'vendu' } }] },
+    flow: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'giveTrapping', objet: { id: PLAN } } }, { kind: 'effet', effet: { type: 'poserEtat', etat: VENTE, value: 'vendu' } }] },
   };
   const carteDuPlan: WorldMap = {
     ...carteDuTour,

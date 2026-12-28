@@ -105,7 +105,7 @@ export const prixDeFicheDeLObjet = (i: Pick<ItemInstance, 'spec'>, t: Pick<Trapp
 export function gabaritDuCatalogue(fiche: TrappingData): GabaritDObjet {
   const t = structuredClone(fiche); // #2097
   const kind = kindOf(t.categorie);
-  const locs = t.loc != null ? localisationsDeLoc(t.loc) : undefined;
+  const locs = t.localisation != null ? localisationsDeLoc(t.localisation) : undefined;
   return {
     ...copierIntrinseques({ ...t, range: t.range ?? null }),
     trappingId: t.id,

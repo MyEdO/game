@@ -285,7 +285,7 @@ const NOMMES = [
   'masculin|feminin|masculinPluriel|femininPluriel',
   // `voie` du catalogue des cargaisons (#1684) : la table du livre qui porte l'entrée (MDG 15, MSRC 13).
   'mer|terre',
-  // `spells[].uneFois` (#6255) : ce qu'un sort à effet unique ne reçoit qu'une fois.
+  // `spells[].once` (#6255) : ce qu'un sort à effet unique ne reçoit qu'une fois.
   'parCible|parDomaine',
   // `buildingAnchorSchema` (#1715) : où un ornement d'identité s'accroche sur un bâtiment.
   'ridge|facade|front',

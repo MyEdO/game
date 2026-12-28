@@ -181,7 +181,7 @@ describe('la description du formulaire d’une zone d’effet', () => {
   });
 
   it('décrit le Test présent : la référence de Compétence au catalogue, la caractéristique et la difficulté au choix, les nombres bornés, sa garde en Condition, ses listes, son enjeu authoré (#4056)', () => {
-    const z = zone({ crossTest: { skill: { id: 'athletisme' as never }, characteristic: 'force', requireSL: 2 } });
+    const z = zone({ crossTest: { skill: { id: 'athletisme' as never }, characteristic: 'force', drRequis: 2 } });
     const champs = formulaireDe('zone', z, CADRE_VIDE);
     const competence = champ(champs, z, 'crossTest', 'skill', 'id');
     expect(competence).toMatchObject({ nullable: false });
@@ -190,7 +190,7 @@ describe('la description du formulaire d’une zone d’effet', () => {
     expect(choixDuNoeud(champ(champs, z, 'crossTest', 'characteristic').noeud)?.map((o) => o.valeur)).toContain('force');
     expect(choixDuNoeud(champ(champs, z, 'crossTest', 'difficulty').noeud)).toEqual(Object.entries(DIFFICULTY_NAMES).map(([valeur, libelle]) => ({ valeur, libelle })));
     expect(choixDuNoeud(champ(champs, z, 'crossTest', 'noSupport').noeud)).toEqual([{ valeur: false, libelle: 'Non' }, { valeur: true, libelle: 'Oui' }]);
-    expect(champ(champs, z, 'crossTest', 'requireSL')).toMatchObject({ kind: 'number', bornes: { entier: false, min: null, max: null } });
+    expect(champ(champs, z, 'crossTest', 'drRequis')).toMatchObject({ kind: 'number', bornes: { entier: false, min: null, max: null } });
     const opposition = champ(champs, z, 'crossTest', 'opposed');
     expect(champsDeclares(opposition.noeud), 'un objet absent s’ajoute').toBeDefined();
     expect(valeurNeuveDe(opposition.noeud)).toEqual({ attacker: 'capacite-de-combat' });
@@ -398,7 +398,7 @@ describe('l’écriture bornée par le formulaire', () => {
   });
 
   it('un retrait refuse la faute qu’il fait naître au parse de l’objet, dite ; un retrait sans faute neuve et un ajout incomplet s’écrivent (#3606, décision 3)', () => {
-    const noeud = (id: string, next?: string) => ({ ...(valeurNeuveDe(dialogueNodeSchema) as object), id, desc: `Réplique ${id}.`, choices: next ? [{ id: `${id}-suite`, label: 'suite', next: { id: next } }] : [] });
+    const noeud = (id: string, next?: string) => ({ ...(valeurNeuveDe(dialogueNodeSchema) as object), id, desc: `Réplique ${id}.`, choix: next ? [{ id: `${id}-suite`, label: 'suite', next: { id: next } }] : [] });
     const dialogue = { id: 'd', start: { id: 'a' }, nodes: [noeud('a', 'c'), noeud('b'), noeud('c', 'mort')] };
     const deja = parserSousCatalogue(dialogueSchema, dialogue, catalogueDuProcessus()).error?.issues.map((i) => i.path.slice(0, 5));
     expect(deja, 'la référence morte du nœud `c` est une faute préexistante').toEqual([['nodes', 2, 'choices', 0, 'next']]);
@@ -440,11 +440,11 @@ describe('le geste `valeur` de la session', () => {
     const ajoute = jouer(depart, ['crossTest'], {});
     expect(laZone(ajoute).crossTest).toEqual({});
     expect(jouer(ajoute, ['crossTest', 'characteristic']), 'retirer un champ absent ne vide pas le Test ajouté').toBe(ajoute);
-    const ecrit = jouer(jouer(jouer(ajoute, ['crossTest', 'characteristic'], 'force'), ['crossTest', 'difficulty'], 'difficile'), ['crossTest', 'requireSL'], 1.5);
-    expect(laZone(ecrit).crossTest).toEqual({ characteristic: 'force', difficulty: 'difficile', requireSL: 1.5 });
+    const ecrit = jouer(jouer(jouer(ajoute, ['crossTest', 'characteristic'], 'force'), ['crossTest', 'difficulty'], 'difficile'), ['crossTest', 'drRequis'], 1.5);
+    expect(laZone(ecrit).crossTest).toEqual({ characteristic: 'force', difficulty: 'difficile', drRequis: 1.5 });
     expect(jouer(ecrit, ['crossTest', 'characteristic'], 'force'), 'la même valeur n’ajoute aucun cran').toBe(ecrit);
 
-    const vide = jouer(jouer(jouer(ecrit, ['crossTest', 'requireSL']), ['crossTest', 'difficulty']), ['crossTest', 'characteristic']);
+    const vide = jouer(jouer(jouer(ecrit, ['crossTest', 'drRequis']), ['crossTest', 'difficulty']), ['crossTest', 'characteristic']);
     expect(laZone(vide).crossTest, 'le Test vidé quitte la zone').toBeUndefined();
     const annule = editer(vide, { geste: 'annuler' });
     expect(laZone(annule).crossTest).toEqual({ characteristic: 'force' });
@@ -495,8 +495,8 @@ describe('le geste `valeur` de la session', () => {
     const opInconnue = { regle: "GameOp « pas-une-op » : op inconnue de OP_DEFS." };
     for (const [chemin, valeur, refus] of [
       [['crossTest', 'characteristic'], 'vigueur', { regle: 'Option invalide : une valeur parmi "capacite-de-combat"|"capacite-de-tir"|"force"|"endurance"|"initiative"|"agilite"|"dexterite"|"intelligence"|"force-mentale"|"sociabilite" attendue' }],
-      [['crossTest', 'requireSL'], 'deux', { regle: 'Entrée invalide : nombre attendu, chaîne de caractères reçu' }],
-      [['crossTest', 'requireSL'], Number.POSITIVE_INFINITY, { regle: 'Entrée invalide : nombre attendu, nombre reçu' }],
+      [['crossTest', 'drRequis'], 'deux', { regle: 'Entrée invalide : nombre attendu, chaîne de caractères reçu' }],
+      [['crossTest', 'drRequis'], Number.POSITIVE_INFINITY, { regle: 'Entrée invalide : nombre attendu, nombre reçu' }],
       [['crossTest', 'label'], 3, { regle: 'Entrée invalide : chaîne de caractères attendu, nombre reçu' }],
       [['crossTest', 'easierIf'], { steps: 1 }, 'horsSorte'],
       [['crossTest', 'skill', 'id'], 'athletisme', 'nonOffert'],
@@ -611,8 +611,8 @@ const DIALOGUE: Dialogue = {
   id: 'd',
   start: { id: 'a' },
   nodes: [
-    { id: 'a', choices: [{ id: 'suivre', label: 'Suivre', when: { kind: 'flag', expr: 'x' }, price: { montant: { brass: 240 }, payeur: 'groupe' }, flow: { kind: 'effet', effet: { type: 'fall', target: 'groupe', metres: 4 } }, next: { id: 'b' } }] },
-    { id: 'b', choices: [] },
+    { id: 'a', choix: [{ id: 'suivre', label: 'Suivre', when: { kind: 'flag', expr: 'x' }, price: { montant: { brass: 240 }, payeur: 'groupe' }, flow: { kind: 'effet', effet: { type: 'fall', target: 'groupe', metres: 4 } }, next: { id: 'b' } }] },
+    { id: 'b', choix: [] },
   ],
 };
 
@@ -639,8 +639,8 @@ describe('le formulaire d’un dialogue (#3606 M3b1a)', () => {
   });
 
   it('au rang qui suit le dernier, le nœud neuf et le choix neuf ont un id frais, posés par leur id ; ailleurs, aucun (#3606)', () => {
-    const pris = { ...DIALOGUE, nodes: [...DIALOGUE.nodes, { id: 'n3', choices: [] }] };
-    expect(choixDuChamp('dialogue', pris, ['nodes', 3], CADRE_DU_DIALOGUE)).toEqual([{ valeur: { id: 'n4', choices: [] }, libelle: 'n4', refus: null }]);
+    const pris = { ...DIALOGUE, nodes: [...DIALOGUE.nodes, { id: 'n3', choix: [] }] };
+    expect(choixDuChamp('dialogue', pris, ['nodes', 3], CADRE_DU_DIALOGUE)).toEqual([{ value: { id: 'n4', choix: [] }, libelle: 'n4', refus: null }]);
     expect(choixDuChamp('dialogue', DIALOGUE, ['nodes', 0, 'choices', 1], CADRE_DU_DIALOGUE)).toEqual([{ valeur: { id: 'choix-0', label: '' }, libelle: 'choix-0', refus: null }]);
     expect(choixDuChamp('dialogue', DIALOGUE, ['nodes', 1, 'choices', 0], CADRE_DU_DIALOGUE)?.[0].valeur).toEqual({ id: 'choix-0', label: '' });
     for (const chemin of [['nodes', 1], ['nodes', 0, 'choices', 0], ['nodes', 5, 'choices', 0]] as Segment[][]) expect(choixDuChamp('dialogue', DIALOGUE, chemin, CADRE_DU_DIALOGUE), chemin.join('/')).toBeUndefined();
@@ -657,7 +657,7 @@ describe('le formulaire d’un dialogue (#3606 M3b1a)', () => {
     const jouer = (s: SessionDEdition, chemin: Segment[], ...valeur: unknown[]): SessionDEdition =>
       editer(s, { geste: 'valeur', porteur: { sorte: 'dialogue', id: 'd' }, chemin, ...(valeur.length ? { valeur: valeur[0] } : {}) });
     const leDialogue = (s: SessionDEdition) => sceneEditee(s).dialogues[0];
-    const laReponse = (s: SessionDEdition) => leDialogue(s).nodes[0].choices[0];
+    const laReponse = (s: SessionDEdition) => leDialogue(s).nodes[0].choix[0];
 
     it('écrit le départ, ajoute un nœud et une réponse, écrit son libellé, son suivant, le locuteur, le prix et la condition d’une réponse, les entrées couvertes', () => {
       const [neuf] = choixDuChamp('dialogue', DIALOGUE, ['nodes', 2], CADRE_DU_DIALOGUE)!;
@@ -678,9 +678,9 @@ describe('le formulaire d’un dialogue (#3606 M3b1a)', () => {
         start: { id: 'n3' },
         couvre: ['EDO-01#beat1'],
         nodes: [
-          { id: 'a', choices: [{ ...DIALOGUE.nodes[0].choices[0], when: { kind: 'flag', expr: 'y' }, price: { montant: { brass: 36 }, payeur: 'groupe' } }] },
+          { id: 'a', choix: [{ ...DIALOGUE.nodes[0].choix[0], when: { kind: 'flag', expr: 'y' }, price: { montant: { brass: 36 }, payeur: 'groupe' } }] },
           DIALOGUE.nodes[1],
-          { id: 'n3', speakerId: { id: 'pnj' }, choices: [{ id: 'choix-0', label: 'Partir', next: { id: 'a' } }] },
+          { id: 'n3', speakerId: { id: 'pnj' }, choix: [{ id: 'choix-0', label: 'Partir', next: { id: 'a' } }] },
         ],
       });
     });
@@ -764,8 +764,8 @@ describe('le formulaire d’une rencontre (#3606 M4b)', () => {
     { type: 'woundsThreshold', atOrBelowPercent: 50.5 },
     { type: 'woundsThreshold', atOrBelowPercent: 100 },
     { type: 'firstBlood' },
-    { type: 'firstBlood', threshold: 0 },
-    { type: 'firstBlood', threshold: 5 },
+    { type: 'firstBlood', seuil: 0 },
+    { type: 'firstBlood', seuil: 5 },
   ] as const)('conserve l’objectif valide %j après le parse', (victoryCondition) => {
     expect(encounterDefSchema.parse({ ...RENCONTRE, victoryCondition }).victoryCondition).toEqual(victoryCondition);
   });
@@ -775,8 +775,8 @@ describe('le formulaire d’une rencontre (#3606 M4b)', () => {
     [{ type: 'surviveRounds', rounds: 0.01 }, 'rounds'],
     [{ type: 'woundsThreshold', atOrBelowPercent: -0.01 }, 'atOrBelowPercent'],
     [{ type: 'woundsThreshold', atOrBelowPercent: 100.01 }, 'atOrBelowPercent'],
-    [{ type: 'firstBlood', threshold: -1 }, 'threshold'],
-    [{ type: 'firstBlood', threshold: 0.01 }, 'threshold'],
+    [{ type: 'firstBlood', seuil: -1 }, 'seuil'],
+    [{ type: 'firstBlood', seuil: 0.01 }, 'seuil'],
   ] as const)('refuse la valeur de l’objectif %j au champ %s', (victoryCondition, champ) => {
     const resultat = encounterDefSchema.safeParse({ ...RENCONTRE, victoryCondition });
     expect(resultat.error?.issues.map((i) => i.path)).toEqual([['victoryCondition', champ]]);
@@ -1106,7 +1106,7 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
 
   it('le niveau d’un établissement s’offre quand sa sorte se développe, borné par les niveaux qu’elle déclare', () => {
     const SORTE = 'relais-a-niveaux-de-test';
-    const niveau = { cout: { montant: { brass: 0 }, payeur: 'groupe' }, source: { book: 'livre-de-base', page: 302 } };
+    const niveau = { price: { montant: { brass: 0 }, payeur: 'groupe' }, source: { book: 'livre-de-base', page: 302 } };
     const SANS_NIVEAUX = 'echoppe-de-test';
     const catalogue = catalogueAvec({ 'lieux-services.json': [
       { id: SORTE, type: 'lieux-services', label: 'Relais à niveaux', niveaux: [niveau, niveau] },
@@ -1309,7 +1309,7 @@ describe('une sous-référence se choisit parmi les sous-entrées de l’entrée
 
   it('la valeur comparée de la clôture, la valeur posée d’un effet et la valeur d’une condition de déclencheur : les valeurs déclarées de l’état désigné', () => {
     expect(choixDuChamp('clotures', { id: 'fin', when: { kind: 'etat', etat: 'humeur' }, titre: '' }, ['when', 'value'], CADRE)).toEqual(VALEURS);
-    expect(choixDuChamp('declencheur', avecEffet({ type: 'poserEtat', etat: 'humeur', valeur: 'calme' }), ['flow', 'effet', 'valeur'], CADRE)).toEqual(VALEURS);
+    expect(choixDuChamp('declencheur', avecEffet({ type: 'poserEtat', etat: 'humeur', value: 'calme' }), ['flow', 'effet', 'valeur'], CADRE)).toEqual(VALEURS);
     expect(choixDuChamp('declencheur', declencheur({ kind: 'etat', etat: 'humeur' } as Condition), ['when', 'value'], CADRE)).toEqual(VALEURS);
   });
 

@@ -225,7 +225,7 @@ describe('à l’auberge, l’écurie soigne la bête du maître qui y dort (LDB
 describe('l’écurie d’une Entreprise de la compagnie (AA 09 l.15 ; ADE3 15 l.21)', () => {
   const [RELAIS, RELAIS_VORACE] = ['relais-de-fixture', 'relais-vorace-de-fixture'];
   const source = { book: 'archives-de-l-empire-3', page: 21 };
-  const niveau = (plus: object) => ({ cout: { montant: { brass: 100 }, payeur: 'heros' }, source, ...plus });
+  const niveau = (plus: object) => ({ price: { montant: { brass: 100 }, payeur: 'heros' }, source, ...plus });
   const PERSONNEL = [{ id: 'valets', count: 1 }];
   const catalogue = catalogueAvec({
     'lieux-services.json': [{

@@ -1,7 +1,7 @@
 /**
  * ISSUE D'UNE ACTIVITÉ — source UNIQUE de ce qu'une Activité tenue applique à son acteur, à terre (postes
  * d’Étape, EDOC 8), en mer (chemin générique, MDG 15 l.266-300) comme sur un site (Lustria 84 l.44). Elle applique ce que la DONNÉE
- * déclare (`ActivityDef.onSuccess`, `outcomes`, `failExtenue`, `stageOutcome`) et rien d'autre : une Activité en mer
+ * déclare (`ActivityDef.reussite`, `issues`, `failExtenue`, `stageOutcome`) et rien d'autre : une Activité en mer
  * qui ne déclare pas `failExtenue` n'épuise personne, sans branche de contexte.
  */
 import { applyTravelActivityResult, type ActivityDef, type TravelActivityResult, type TravelActivitySpec } from '../engine/activities';
@@ -21,7 +21,7 @@ import { trajetDEtape, voyageursDuHeros } from './voyageursDuTrajet';
  *  pour une Activité sans Test) sont donnés. Rend l'issue PURE (`TravelActivityResult`, que l'agrégation
  *  d'Étape relit) et ce qu'elle a appliqué (`Applique`, #295, #4574) :
  *   - spec FERMÉE sans Test → son refus nommé (#2588) ;
- *   - `onSuccess` et ops des bandes `outcomes` du jet → appliqués par `jouerDesOps` ;
+ *   - `reussite` et ops des bandes `issues` du jet → appliqués par `jouerDesOps` ;
  *   - `failExtenue` → op `condition` Exténué, ses faits appliqués (EDOC 8 l.133) ;
  *   - `reverseToken` → jeton d'inversion de la Compétence pratiquée (EDOC 8 l.172 ; décision de règle
  *     2026-11-03, #3059). */

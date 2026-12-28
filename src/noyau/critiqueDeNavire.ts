@@ -79,7 +79,7 @@ type TeteDeCritique = (NonNullable<DerivationDeTouche['emplacement']> & Pick<OpD
 type OpDeCritique = Extract<GameOp, { op: 'shipCritical' }>;
 
 /** Les `n` têtes de file qu'ouvre l'op `op`. MDG 15 l.143 ; MDG 13 l.716 */
-export const tetesDeLOp = ({ location, rangee }: OpDeCritique, n: number): TeteDeCritique[] =>
+export const tetesDeLOp = ({ localisation: location, rangee }: OpDeCritique, n: number): TeteDeCritique[] =>
   Array.from({ length: Math.round(n) }, () => (location === 'aleatoire' ? 'aTirer' as const : { id: location.id, ...(rangee ? { rangee } : {}) }));
 
 /** LA FILE des Critiques d'un navire, et ce qui est déjà tombé pour sa tête. */
@@ -333,7 +333,7 @@ export function rompreAuTestManque(get: Get, set: Set, coque: Combatant, testTyp
   const rompu = (ops: readonly GameOp[]) => ops.some((op) => op.op === 'condition' && stacks(coque, op.id.id, cat) > 0);
   const applique = critiquesEnVigueur(coque.critEntriesSuffered).flatMap((cle) => {
     const { entree: { id, rupture, label }, deFortune } = entreeDuCritiqueDeNavire(cle, cat);
-    return !rupture || deFortune || rupture.testType.id !== testType || sl > -rupture.drDEchec || rompu(rupture.ops) ? []
+    return !rupture || deFortune || rupture.crewTestType.id !== testType || sl > -rupture.drDEchec || rompu(rupture.ops) ? []
       : applyOps(coque, structuredClone(rupture.ops), { idNeuf: forgerUnId, auteurId: null, effectId: id, catalogue: cat, now: gameTime, label: dataLabel(label) });
   });
   if (!applique.length) return [];

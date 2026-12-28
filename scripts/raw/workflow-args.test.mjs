@@ -39,10 +39,10 @@ const LOT = ['domaine-un']
 const opts = (extra) => ({ supplements: true, lot: LOT, registre: FIXTURE, registreDomaines: DOMAINES, ...extra })
 
 const FIXTURE = [
-  { id: 'base-alpha', abbr: 'BKA', dir: 'Source/Fixture - Base Alpha', language: 'Langue-A', coeur: 'alpha' },
-  { id: 'base-beta', abbr: 'BKB', dir: 'Source/Fixture - Base Beta', language: 'Langue-B', coeur: 'beta' },
-  { id: 'supplement-gamma', abbr: 'SPG', dir: 'Source/Fixture - Supplement Gamma', language: 'Langue-B' },
-  { id: 'sans-extraction', abbr: 'SXX', language: 'Langue-A' },
+  { id: 'base-alpha', abbr: 'BKA', dir: 'Source/Fixture - Base Alpha', langue: 'Langue-A', coeur: 'alpha' },
+  { id: 'base-beta', abbr: 'BKB', dir: 'Source/Fixture - Base Beta', langue: 'Langue-B', coeur: 'beta' },
+  { id: 'supplement-gamma', abbr: 'SPG', dir: 'Source/Fixture - Supplement Gamma', langue: 'Langue-B' },
+  { id: 'sans-extraction', abbr: 'SXX', langue: 'Langue-A' },
 ]
 
 test('coeursDuRegistre : les cœurs déclarés, dans l’ordre du fichier, sans doublon', () => {
@@ -56,8 +56,8 @@ test('perimetreDeCoeur : `supplements: true` ajoute les suppléments ; l’AUTRE
     domaines: DOMAINES.alpha,
     lot: LOT,
     livres: [
-      { ab: 'BKA', dir: 'Source/Fixture - Base Alpha', coeur: 'alpha', language: 'Langue-A' },
-      { ab: 'SPG', dir: 'Source/Fixture - Supplement Gamma', coeur: null, language: 'Langue-B' },
+      { ab: 'BKA', dir: 'Source/Fixture - Base Alpha', coeur: 'alpha', langue: 'Langue-A' },
+      { ab: 'SPG', dir: 'Source/Fixture - Supplement Gamma', coeur: null, langue: 'Langue-B' },
     ],
   })
   assert.deepEqual(perimetreDeCoeur('beta', opts({ lot: ['domaine-trois'] })).livres.map((l) => l.ab), ['BKB', 'SPG'])
@@ -197,9 +197,9 @@ test('valeurDeDrapeau : les DEUX graphies d’un drapeau à argument, et `undefi
   assert.equal(valeurDeDrapeau(['--coeur-seul'], '--reprise'), undefined)
 })
 
-test('perimetreDeCoeur : un livre du périmètre sans `language` LÈVE — la langue des citations ne se devine pas', () => {
-  const muet = FIXTURE.map((b) => (b.abbr === 'SPG' ? { ...b, language: undefined } : b))
-  assert.throws(() => perimetreDeCoeur('alpha', opts({ registre: muet })), /sans champ `language` \(SPG\)/)
+test('perimetreDeCoeur : un livre du périmètre sans `langue` LÈVE — la langue des citations ne se devine pas', () => {
+  const muet = FIXTURE.map((b) => (b.abbr === 'SPG' ? { ...b, langue: undefined } : b))
+  assert.throws(() => perimetreDeCoeur('alpha', opts({ registre: muet })), /sans champ `langue` \(SPG\)/)
 })
 
 test('registre RÉEL : chaque cœur déclaré projette, sous les DEUX choix, un périmètre non vide à langues complètes', () => {
@@ -223,7 +223,7 @@ test('registre RÉEL : chaque cœur déclaré projette, sous les DEUX choix, un 
       )
       assert.ok(livres.length > 0, `périmètre vide pour le cœur ${coeur} (supplements=${supplements})`)
       assert.ok(livres.some((l) => l.coeur === coeur), `aucun livre de cœur dans le périmètre ${coeur}`)
-      assert.deepEqual(livres.filter((l) => !l.language), [], `livres sans langue au périmètre ${coeur}`)
+      assert.deepEqual(livres.filter((l) => !l.langue), [], `livres sans langue au périmètre ${coeur}`)
       if (!supplements) assert.deepEqual(livres.filter((l) => l.coeur !== coeur), [], 'un supplement a fui dans `--coeur-seul`')
     }
   }

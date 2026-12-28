@@ -83,13 +83,13 @@ describe('calendrier impérial sous catalogue', () => {
 
   it('place les intercalaires hors mois et enchaîne les jours de semaine de part et d’autre', () => {
     expect(toDate(0, catA)).toEqual({
-      year: 2512, hour: 0, minute: 0, intercalaire: { id: 'an-neuf', nom: 'An neuf A' },
-      mois: null, day: null, semaine: null,
+      annee: 2512, heure: 0, minute: 0, intercalaire: { id: 'an-neuf', nom: 'An neuf A' },
+      mois: null, jour: null, semaine: null,
     });
     expect(toDate(2 * jour, catA).semaine).toEqual({ id: 'foire', nom: 'foire A' });
     expect(toDate(3 * jour, catA)).toMatchObject({ intercalaire: { id: 'fete', nom: 'Fête A' }, semaine: null });
     expect(toDate(4 * jour, catA)).toMatchObject({
-      mois: { id: 'pluie', nom: 'Pluie A', index: 1 }, day: 1, semaine: { id: 'marche', nom: 'marche A' },
+      mois: { id: 'pluie', nom: 'Pluie A', index: 1 }, jour: 1, semaine: { id: 'marche', nom: 'marche A' },
     });
     expect(toDate(4 * jour, catB)).toMatchObject({ intercalaire: { id: 'fete', nom: 'Fête B' }, semaine: null });
   });

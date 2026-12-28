@@ -88,7 +88,7 @@ describe('la durée d’une zone', () => {
   } as unknown as Partial<SpellData>);
   const SORTS = {
     rounds: pose({ kind: 'rounds', value: 3 }, {}), minutes: pose({ kind: 'clock', value: 90, unite: 'minutes' }, {}), instant: pose({ kind: 'instant' }, {}),
-    special: pose({ kind: 'special', text: 'Spécial' }, {}), deux: pose({ kind: 'rounds', value: 3 }, { perRound: BLESSE }, { passive: [{ op: 'suffocate' }] }),
+    special: pose({ kind: 'special', texte: 'Spécial' }, {}), deux: pose({ kind: 'rounds', value: 3 }, { perRound: BLESSE }, { passive: [{ op: 'suffocate' }] }),
   };
   poserLesSorts(...Object.values(SORTS));
   const lancer = (id: keyof typeof SORTS): Banc => {

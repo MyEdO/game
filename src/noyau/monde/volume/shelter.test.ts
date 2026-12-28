@@ -22,7 +22,7 @@ const CAT = catalogueDeTest({
 
 const masse = (patch: Partial<BuildingMass> = {}): BuildingMass => ({
   id: 'nef', z: 0, footprint: [{ x: 2, y: 2, w: 4, h: 2 }], niveaux: 1,
-  profile: 'gable', ridge: 'x', pitchDeg: 45, material: { id: 'tuile' }, ...patch,
+  profilDuToit: 'gable', ridge: 'x', pitchDeg: 45, material: { id: 'tuile' }, ...patch,
 });
 
 const sceneAvec = (masses: BuildingMass[], w = 12): Scene => {

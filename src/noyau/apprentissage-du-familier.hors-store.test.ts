@@ -169,8 +169,8 @@ const DU_FEU = ['cauteriser', 'couronne-de-flammes', 'mur-de-feu'];
 
 describe('les Sorts que le maître enseigne au familier de sorts (VDM 13 l.284)', () => {
   const [autreDomaine, commun] = [
-    collectionDuCatalogue('spells', CAT).find((s) => s.domainId?.id === 'cieux' && !s.isRitual)!.id,
-    collectionDuCatalogue('spells', CAT).find((s) => s.family === 'arcane' && s.commun && !s.isRitual)!.id,
+    collectionDuCatalogue('spells', CAT).find((s) => s.domain?.id === 'cieux' && !s.isRitual)!.id,
+    collectionDuCatalogue('spells', CAT).find((s) => s.famille === 'arcane' && s.commun && !s.isRitual)!.id,
   ];
   const enseignes = [...MINEURS, ...DU_FEU, autreDomaine, commun];
 

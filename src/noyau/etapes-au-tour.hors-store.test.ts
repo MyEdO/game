@@ -72,12 +72,12 @@ const CONTAGION = { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op
 /** Une table d'Étape de fixture, sans catégorie : elle vaut à chaque Étape. */
 const tableDEtape = (id: string, ops: readonly unknown[], consequence?: object) => ({
   type: 'tables', kind: 'tiree', id, label: id, source, die: { n: 1, sides: 100 }, nature: 'rencontre',
-  enjeu: { key: { dataset: 'voyage', kind: 'etape-rencontre' } }, entries: [{ id: `${id}-rangee`, label: id, min: 1, max: 100, ops, ...(consequence ? { consequence } : {}) }],
+  stake: { key: { dataset: 'voyage', kind: 'etape-rencontre' } }, entries: [{ id: `${id}-rangee`, label: id, min: 1, max: 100, ops, ...(consequence ? { consequence } : {}) }],
 });
 
-/** La suite de la Pluie : la bête en selle de chaque voyageur s'enfuit au Test de son cavalier, manqué d'avance (`requireSL`). */
+/** La suite de la Pluie : la bête en selle de chaque voyageur s'enfuit au Test de son cavalier, manqué d'avance (`drRequis`). */
 const EFFROI = {
-  kind: 'test', test: { characteristic: 'force', chacun: 'pourSoi', requireSL: 90, gate: { kind: 'beteAuTrait', trait: { id: 'dresse-monture' } } },
+  kind: 'test', test: { characteristic: 'force', chacun: 'pourSoi', drRequis: 90, gate: { kind: 'beteAuTrait', trait: { id: 'dresse-monture' } } },
   reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'montureEnFuite', auTrait: { id: 'dresse-monture' } }] } },
 };
 
@@ -101,8 +101,8 @@ poserLeBancDeLExpedition({
   ],
   'maladies.json': [{ id: MALADIE, type: 'maladies', label: 'Maladie d’Étape', source, contractDifficulty: 'intermediaire', incubation: JOURS, duration: JOURS, symptoms: [] }],
 }, { changer: (documents) => {
-  const meteo = documents['weather.json'] as { seasons: readonly object[]; conditions: readonly { id: string }[] };
-  return { ...documents, 'weather.json': { ...meteo, conditions: meteo.conditions.map((c) => (c.id === 'pluie' ? { ...c, consequence: EFFROI } : c)), seasons: meteo.seasons.map((saison) => ({ ...saison, froide: true, entries: [{ min: 1, max: null, weather: { id: 'pluie' } }] })) } };
+  const meteo = documents['weather.json'] as { saisons: readonly object[]; conditions: readonly { id: string }[] };
+  return { ...documents, 'weather.json': { ...meteo, conditions: meteo.conditions.map((c) => (c.id === 'pluie' ? { ...c, consequence: EFFROI } : c)), saisons: meteo.saisons.map((saison) => ({ ...saison, froide: true, entries: [{ min: 1, max: null, weather: { id: 'pluie' } }] })) } };
 } });
 
 /** Le catalogue de la partie `o`. */

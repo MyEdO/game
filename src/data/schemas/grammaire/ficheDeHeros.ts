@@ -100,7 +100,7 @@ export function partDeLaFiche(d: FicheDeHerosEcrite): PartDeLaFiche {
     charAdvances: d.charAdvances,
     skills: d.skills,
     talents: d.talents.map(({ id, spec, times }) => ({ id, ...(spec ? { spec } : {}), times: times ?? 1 })),
-    trappings: d.trappings.filter((t) => !estTiree(t)).map((t) => ('text' in t ? { text: t.text, qte: quantiteImprimee(t.count) } : { id: t.id, ...(t.spec ? { spec: t.spec } : {}), ...(t.qualities ? { qualities: t.qualities } : {}), qte: quantiteImprimee(t.count) })),
+    trappings: d.trappings.filter((t) => !estTiree(t)).map((t) => ('texte' in t ? { texte: t.texte, qte: quantiteImprimee(t.count) } : { id: t.id, ...(t.spec ? { spec: t.spec } : {}), ...(t.qualities ? { qualities: t.qualities } : {}), qte: quantiteImprimee(t.count) })),
     spells: d.spells,
     ...(d.sortsParDomaine ? { sortsParDomaine: d.sortsParDomaine } : {}),
     fate: d.fate,

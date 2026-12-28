@@ -30,7 +30,7 @@ const ops = (liste: object[], on = 'target') => ({ kind: 'effet', effet: { type:
 const suite = (...etapes: object[]) => ({ kind: 'sequence', etapes });
 const etat = (id: string) => ops([{ op: 'condition', id: { id } }]);
 const frappe = (plus: object = {}, on = 'caster') => ops([{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate', ...plus }], on);
-const chaque = (faire: object, plus: object = {}) => ({ kind: 'pourChaque', qui: 'engages', ...plus, faire });
+const chaque = (faire: object, plus: object = {}) => ({ kind: 'pourChaque', who: 'engages', ...plus, faire });
 const test = (jet: object, reussite: object, echec: object = ops([])) => ({ kind: 'test', test: jet, reussite, echec });
 const effets = (on: unknown, ...flows: object[]) => flows.map((flow) => ({ trigger: 'onHit', on, flow }));
 const AUTEUR = { characteristic: 'agilite', jeteur: 'auteur' };
@@ -41,12 +41,12 @@ const sur = (id: string, effects: object[], plus: object = {}) => technique(id, 
 const blessures = (amount: number, plus: object = {}) => ops([{ op: 'wounds', amount, ignoreTB: true, ignoreAP: true, ...plus }]);
 const NUEE = { kind: 'has', who: 'target', what: 'trait', ref: { id: 'nuee' } };
 const AU_MOINS_AUSSI_VIF = { kind: 'compare', subject: { who: 'target', field: 'initiativeDeCombat' }, op: '>=', value: { who: 'caster', field: 'initiativeDeCombat' } };
-const PAS_DE_CHAT = { minimum: 5, of: { times: { of: { mouvement: true }, facteur: { sl: 'auteur' } } } };
+const PAS_DE_CHAT = { minimum: 5, of: { times: { of: { movement: true }, facteur: { dr: 'auteur' } } } };
 
 const M = {
   cascade: technique('cascade-de-test', effets('soi', chaque({ kind: 'si', condition: NUEE, alors: suite(frappe(), frappe(), frappe()), sinon: frappe() }, { aPortee: true }))),
   volte: technique('volte-de-test', effets('soi', suite(chaque(frappe()), etat('assourdi')))),
-  jetee: technique('jetee-de-test', effets('soi', test({ ...AUTEUR, requireSL: 3 }, suite(chaque(frappe()), etat('assourdi'))))),
+  jetee: technique('jetee-de-test', effets('soi', test({ ...AUTEUR, drRequis: 3 }, suite(chaque(frappe()), etat('assourdi'))))),
   finale: sur('finale-de-test', effets('victime', test(AUTEUR, test({ characteristic: 'initiative', difficulty: 'tresDifficile' }, ops([]), frappe({ surLeJetDeLAuteur: true, bonusDegats: 4 }))))),
   dague: sur('dague-de-test', effets('victime', frappe({ weapon: { objet: { id: 'dague' } } }))),
   lame: sur('lame-de-test', effets('victime', frappe({ weapon: { objet: { id: 'dague' } } })), { activation: 'free' }),

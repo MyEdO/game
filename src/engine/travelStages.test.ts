@@ -54,7 +54,7 @@ const meteoA = {
   type: 'weather',
   label: 'Météo A',
   maison: 'Témoin',
-  seasons: [{ id: saisonId, label: 'Saison A', ...debut, die: { n: 1, sides: 6 }, entries: rangs }],
+  saisons: [{ id: saisonId, label: 'Saison A', ...debut, die: { n: 1, sides: 6 }, entries: rangs }],
   physicalTestChars: ['force'],
   conditions: [{ id: 'pluie', label: 'Bruine A', icon: 'meteo/beau', physicalTestMod: -4 }],
   temperatures: [],
@@ -62,7 +62,7 @@ const meteoA = {
 const meteoB = {
   ...meteoA,
   label: 'Météo B',
-  seasons: [{
+  saisons: [{
     id: saisonId, label: 'Saison B', ...debut, die: { n: 1, sides: 8 },
     entries: [{ min: 1, max: 8, weather: { id: 'blizzard' } }],
   }],
@@ -122,7 +122,7 @@ describe('Tables et modificateurs sous le catalogue', () => {
     const inverse = catalogueDeTest({
       'weather.json': {
         ...meteoA,
-        seasons: [{ ...meteoA.seasons[0], entries: [...rangs].reverse() }],
+        saisons: [{ ...meteoA.saisons[0], entries: [...rangs].reverse() }],
       },
     });
     for (let jet = 1; jet <= 6; jet++) {
@@ -282,14 +282,14 @@ describe('severiteDExposition (LDB 18 l.328) — la sévérité se dérive de la
 /** La règle du fourrage de fixture : les rendements du livre de base, et la variante du cœur 5e. LDB 09 l.562-564 ; CRB 030 l.25 */
 const sousLeFourrage = (coeur: '4e' | '5e'): Catalogue => {
   const fixture = { book: 'livre-du-fourrage', page: 1 };
-  const parLeCrb = { aLaReussite: 1, perSL: { every: 1, amount: 1, apresLePremier: true as const } };
-  const deuxParDr = { aLaReussite: 2, perSL: { every: 1, amount: 2 } };
+  const parLeCrb = { aLaReussite: 1, parDR: { every: 1, amount: 1, apresLePremier: true as const } };
+  const deuxParDr = { aLaReussite: 2, parDR: { every: 1, amount: 2 } };
   return catalogueDeTest({
     coeur,
-    'books.json': [{ id: fixture.book, type: 'books', label: 'Le livre du fourrage', abbr: 'TEST', language: 'VF', folder: null }],
+    'books.json': [{ id: fixture.book, type: 'books', label: 'Le livre du fourrage', abbr: 'TEST', langue: 'VF', folder: null }],
     'regles.json': [{
       id: 'trouver-de-la-nourriture', type: 'regles', label: 'Fourrage de fixture', desc: 'Fourrage de fixture.', source: fixture,
-      fourrage: { recherche: { aLaReussite: 1, perSL: { every: 1, amount: 1 } }, chasse: deuxParDr, piegeage: deuxParDr },
+      fourrage: { recherche: { aLaReussite: 1, parDR: { every: 1, amount: 1 } }, chasse: deuxParDr, piegeage: deuxParDr },
       variants: [{ when: { coeur: '5e' }, fourrage: { recherche: parLeCrb, chasse: parLeCrb, piegeage: parLeCrb } }],
     }],
   });

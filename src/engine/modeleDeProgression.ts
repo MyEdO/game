@@ -81,8 +81,8 @@ const RECOMPENSES_5E = {
 /** Un poste du barème de récompense, d'une édition ou de l'autre. */
 export type PosteDeRecompense = keyof typeof RECOMPENSES_4E | keyof typeof RECOMPENSES_5E;
 
-/** Le terme de `Formula` qui lit un poste du barème sur le modèle du référent ; `valeur` choisit dans la fourchette. */
-export interface TermeDeBareme { bareme: PosteDeRecompense; valeur?: number }
+/** Le terme de `Formula` qui lit un poste du barème sur le modèle du référent ; `value` choisit dans la fourchette. */
+export interface TermeDeBareme { bareme: PosteDeRecompense; value?: number }
 
 /** D'où viennent les espèces : `species.json`, ou les entrées de `especesCrb.json`, chacune surchargeant l'espèce de
  *  même id (`especeDuModele`), ses langues à `pointsDesLangues`. */
@@ -208,12 +208,12 @@ export const POSTES_DE_RECOMPENSE = [...Object.keys(RECOMPENSES_4E), ...Object.k
 const recompenseDuPoste = (bareme: PosteDeRecompense): Recompense =>
   garanti(Object.values(MODELES_DE_PROGRESSION).map((m) => m.recompenses[bareme]).find((r) => r !== undefined), bareme, 'poste du barème');
 
-/** Ce qui refuse le terme de barème `terme` : une `valeur` posée sur un poste fixe, ou absente, non entière ou hors de la
+/** Ce qui refuse le terme de barème `terme` : une `value` posée sur un poste fixe, ou absente, non entière ou hors de la
  *  fourchette du poste ; `null` s'il est admis. */
 export function refusDuTermeDeBareme(terme: TermeDeBareme): FauteDeDonnee | null {
   const r = recompenseDuPoste(terme.bareme);
-  if (typeof r === 'number') return terme.valeur === undefined ? null : { motif: 'baremePosteFixe', poste: terme.bareme, px: r };
-  return terme.valeur !== undefined && Number.isInteger(terme.valeur) && terme.valeur >= r[0] && terme.valeur <= r[1]
+  if (typeof r === 'number') return terme.value === undefined ? null : { motif: 'baremePosteFixe', poste: terme.bareme, px: r };
+  return terme.value !== undefined && Number.isInteger(terme.value) && terme.value >= r[0] && terme.value <= r[1]
     ? null
     : { motif: 'baremeHorsFourchette', poste: terme.bareme, min: r[0], max: r[1] };
 }
@@ -223,5 +223,5 @@ export function refusDuTermeDeBareme(terme: TermeDeBareme): FauteDeDonnee | null
 export function pxDuBareme(hero: Pick<Combatant, 'progression'>, t: TermeDeBareme): number {
   const r = modeleDe(hero).recompenses[t.bareme];
   if (r === undefined) return 0;
-  return typeof r === 'number' ? r : garanti(t.valeur, t.bareme, 'valeur choisie dans la fourchette du poste');
+  return typeof r === 'number' ? r : garanti(t.value, t.bareme, 'valeur choisie dans la fourchette du poste');
 }

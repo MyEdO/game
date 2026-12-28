@@ -296,7 +296,7 @@ describe('projection du temps, du voyage et de la carte', () => {
     const { banc } = surLaCarte(heure);
     const vue = projeter(banc.getState(), 0, 0, bornes);
     expect(vue.temps).toEqual({ date: toDate(heure), moment: { id: dayPhase(heure).id, nom: dayPhase(heure).label } });
-    expect(vue.temps).toMatchObject({ date: { mois: { id: 'jahrdrung' }, day: 9, semaine: { id: 'wellentag' } }, moment: { id: 'apresmidi' } });
+    expect(vue.temps).toMatchObject({ date: { mois: { id: 'jahrdrung' }, jour: 9, semaine: { id: 'wellentag' } }, moment: { id: 'apresmidi' } });
   });
 
   it('en route : le voyage du lecteur, et aucune carte', () => {
@@ -350,7 +350,7 @@ describe('projection du temps, du voyage et de la carte', () => {
 
   it('la conversation en cours : la conversation du lecteur, en données, sans fenêtre qui tienne la main', () => {
     const { banc } = surLaCarte(8 * 60);
-    const dialogue = { id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Bien le bonjour.', choices: [{ id: 'r1', label: 'Bonjour' }] }] } as Dialogue;
+    const dialogue = { id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Bien le bonjour.', choix: [{ id: 'r1', label: 'Bonjour' }] }] } as Dialogue;
     banc.setState({ dialogue: ouvrirDialogue(banc.getState(), dialogue) });
     const vue = projeter(banc.getState(), 0, 0, bornes);
     expect(vue.fenetre).toBeNull();

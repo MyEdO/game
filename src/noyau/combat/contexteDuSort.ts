@@ -85,7 +85,7 @@ export function castContextMods(
   const env = domainEnvironmentBonus(sousLePrisme(sortDuDomaine, magieDuLieu(s, caster)), sceneDuLieu(s)?.environment, test, cat);
   // La ligne de Domaine (attribut ET environnement) porte SON Domaine en référence : c'est lui, pas une
   // règle générique, qui décrit le bonus (Aqshy/Ghyran — LDB 48 l.203/690).
-  const dref = sortDuDomaine.domainId ? { category: 'domains', id: sortDuDomaine.domainId.id } : undefined;
+  const dref = sortDuDomaine.domain ? { category: 'domains', id: sortDuDomaine.domain.id } : undefined;
   const garde = opts?.skipWard || castInfoIsPrayer(spell) || !spellIsOffensive(spell, cat) ? [] : passiveMods(target, cat).flatMap((m): ModLine[] =>
     (m.op.op === 'incomingAttackMod' && m.op.incantation ? [{ ...passivePartLine(m, m.op.amount, cat), famille: 'circonstance' }] : [])); // DPG 34 l.231
   const mods: ModLine[] = [

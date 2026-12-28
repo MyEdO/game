@@ -263,7 +263,7 @@ describe('des troupes qui s’aguerrissent (MyEdO/game#7709)', () => {
     let s = { compagnies: [c], catalogue: CAT } as unknown as Jeu;
     const montes = aguerrirLesSurvivants(() => s as never, ((f: (x: Jeu) => Partial<Jeu>) => { s = { ...s, ...f(s) }; }) as never, ['x' as never], 9);
     expect([montes.map((m) => m.hommes), nombreDHommes(s.compagnies[0].effectif)]).toEqual([[1], 1]);
-    expect(s.compagnies[0].effectif!.garnison).toEqual([{ id: SERGENT, nombre: 1 }]);
+    expect(s.compagnies[0].effectif!.garnison).toEqual([{ id: SERGENT, count: 1 }]);
     s = { ...s, compagnies: [{ ...s.compagnies[0], effectif: {} }] };
     aguerrirLesSurvivants(() => s as never, ((f: (x: Jeu) => Partial<Jeu>) => { s = { ...s, ...f(s) }; }) as never, ['x' as never], 9);
     expect(s.compagnies[0].reserve.map((m) => m.homme!.id)).toEqual([SERGENT, SOLDAT]);
@@ -279,7 +279,7 @@ describe('des troupes qui s’aguerrissent (MyEdO/game#7709)', () => {
     fermer(o, () => {
       const vus = [1, 2].map(() => { tour(o); return rang(o, A); });
       expect(vus).toEqual([{ [RECRUE]: 4, [SOLDAT]: 16 }, { [SOLDAT]: 20 }]);
-      expect(o.partie.etat().worldMap!.places.find((p) => p.id === A)!.effectif!.milice).toEqual([{ id: RECRUE, nombre: 10 }]);
+      expect(o.partie.etat().worldMap!.places.find((p) => p.id === A)!.effectif!.milice).toEqual([{ id: RECRUE, count: 10 }]);
       expect(faits(o, 'recrues-formees')).toMatchObject([{ lieu: { id: A }, poste: 'garnison' }]);
     });
     const sans = partie({ [A]: recrues(10) }, { sous: deJours(8), regles: { 'entrainement-pct': 30 }, chefs: { [A]: KURT } });

@@ -102,9 +102,9 @@ function pxDesCarrieres(c: Combatant, cat: Catalogue): number {
 function valeurDesTraits(c: Combatant, bf: number, cat: Catalogue): number {
   return traitsDevantLEquipement(c.traits ?? [], c.items ?? [], undefined, cat).reduce((px, t) => {
     const def = entreeDe('traits', t.id, cat);
-    if (!def?.valeur) return px;
+    if (!def?.value) return px;
     const points = def.indice ? indiceDuTrait(t) - (def.bfInclus ? bf : 0) : 0;
-    return px + Math.max(0, def.valeur.base + (def.valeur.parPoint ?? 0) * points);
+    return px + Math.max(0, def.value.base + (def.value.parPoint ?? 0) * points);
   }, 0);
 }
 

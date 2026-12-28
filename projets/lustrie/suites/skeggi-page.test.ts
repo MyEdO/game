@@ -97,7 +97,7 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
   it('le seul héros vendu au sterk : sa scène dit où il est captif et son prix ; sa semaine d’interlude s’ouvre sur ses gestes de thrall (MyEdO/game#7658)', () => {
     const x = leGroupeEnSceneALaTour();
     const heroId = x.partie.etat().party[0].id;
-    x.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'heros', heroId, ops: [{ op: 'delit', gravite: 'odieux' }, { op: 'rangeeDeTable', table: { id: 'sanction-du-guet' }, valeur: 1 }] }]) });
+    x.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'heros', heroId, ops: [{ op: 'delit', gravite: 'odieux' }, { op: 'rangeeDeTable', table: { id: 'sanction-du-guet' }, value: 1 }] }]) });
     partie.jouerLeTour(x);
     aLaTour(({ $, page, clic }) => {
       expect(texteDe($('.gs-chrome'))).toContain('Captif : Les esclaves du sterk, La tour d’Eriksson, 10 CO pour sa liberté.');

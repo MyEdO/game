@@ -31,7 +31,7 @@ const arme = (id: string, label: string, champs: Partial<Objet>): Objet => ({
 const cat = catalogueDeTest({
   'regles.json': [{
     id: 'possession-pas-a-sa-taille', type: 'regles', label: 'Possession pas prévue pour sa taille', source,
-    rangees: [{ id: 'possession-pas-a-sa-taille', label: 'Possession pas à sa taille', valeur: -20, famille: 'jet' }],
+    rangees: [{ id: 'possession-pas-a-sa-taille', label: 'Possession pas à sa taille', value: -20, famille: 'jet' }],
   }],
   'reglesOptionnelles.json': REGLES_DU_COMBAT,
   'trappings.json': [

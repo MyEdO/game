@@ -59,19 +59,19 @@ const RANGEES = {
   demarque: [{ op: 'demarquer', sorte, marques: ['compte', 'levable'] }],
   dissous: [{ op: 'niveauPerdu', sorte, tous: true }],
   vendu: [{ op: 'entrepriseRachetee', sorte }],
-  relance: [{ op: 'tirageCommun', table: { id: TABLE }, cible: 'heros' }],
-  autrui: [{ op: 'tirageCommun', table: { id: TABLE }, cible: 'autreHeros' }],
-  evenementDAutrui: [{ op: 'tirageCommun', cible: 'autreHeros' }],
+  relance: [{ op: 'tirageCommun', table: { id: TABLE }, target: 'heros' }],
+  autrui: [{ op: 'tirageCommun', table: { id: TABLE }, target: 'autreHeros' }],
+  evenementDAutrui: [{ op: 'tirageCommun', target: 'autreHeros' }],
   activiteEnMoins: [{ op: 'activitesDIntermede', delta: -1 }],
   aide: [{ op: 'modificateurDActivite', mod: 10, dr: 1 }],
-  aideUneFois: [{ op: 'modificateurDActivite', activites: [METIER], mod: 10, uneFois: true }],
-  horsClasse: [{ op: 'modificateurDActivite', sansMalusDeClasse: true, uneFois: true }],
+  aideUneFois: [{ op: 'modificateurDActivite', activites: [METIER], mod: 10, once: true }],
+  horsClasse: [{ op: 'modificateurDActivite', sansMalusDeClasse: true, once: true }],
   amende: { kind: 'choix', invite: 'Payer ?', options: [{ id: 'oui', label: 'Oui', price: { montant: { deLEntreprise: { base: 'dernierCout', pct: 10, sorte } }, payeur: 'heros' }, flow: RIEN }, { id: 'non', label: 'Non', flow: ops({ op: 'activitesDIntermede', delta: -1 }) }] },
   guerre: { kind: 'sequence', etapes: [
     ops(marquer('guerre')),
     { kind: 'test', test: { skill: { id: 'intimidation' }, difficulty: 'intermediaire', difficultyBy: [{ when: marque('levable'), difficulty: 'difficile' }], opposed: {
       attacker: 'force', attackerSkill: { id: 'intimidation' }, adversaire: { id: RIVAL }, modificateurs: [{ when: marque('compte'), mod: 10, label: 'Rival averti' }] },
-      bonusSL: [{ dr: 1, label: 'Repaire' }, { when: bien({ niveau: 3 }), dr: 2, label: 'Grand repaire' }] },
+      drAjoutes: [{ dr: 1, label: 'Repaire' }, { when: bien({ niveau: 3 }), dr: 2, label: 'Grand repaire' }] },
     reussite: ops(marquer('gagne', 'dr')), echec: ops(marquer('perdu', 'dr')) },
   ] },
 } satisfies Record<string, object>;
@@ -81,10 +81,10 @@ const de = (r: Rangee) => NOMS.indexOf(r) + 1;
 
 const CATALOGUE = catalogueAvec({
   'creatures.json': [{ id: RIVAL, type: 'creatures', label: 'Rival', source, char: { M: 4, 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 50, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30, B: 10 }, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [] } as never],
-  'tables.json': [{ id: TABLE, type: 'tables', kind: 'tiree', label: 'Table de fixture', source, die: { n: 1, sides: NOMS.length }, enjeu: { key: { dataset: 'combat', kind: 'interlude-evenement' } },
+  'tables.json': [{ id: TABLE, type: 'tables', kind: 'tiree', label: 'Table de fixture', source, die: { n: 1, sides: NOMS.length }, stake: { key: { dataset: 'combat', kind: 'interlude-evenement' } },
     entries: NOMS.map((nom) => ({ id: `rangee-${nom}`, min: de(nom), max: de(nom), label: nom, ...(Array.isArray(RANGEES[nom]) ? { ops: RANGEES[nom] } : { ops: [], consequence: RANGEES[nom] }) })) } as never],
   'lieux-services.json': [{ id: REPAIRE, type: 'lieux-services', label: 'Repaire', icon: 'objet/dague', source,
-    niveaux: COUTS.map((brass) => ({ cout: { montant: { brass }, payeur: 'heros' }, source })), bienDeHeros: true, entretien: [TENIR], evenementDInterlude: { table: { id: TABLE } },
+    niveaux: COUTS.map((brass) => ({ price: { montant: { brass }, payeur: 'heros' }, source })), bienDeHeros: true, entretien: [TENIR], evenementDInterlude: { table: { id: TABLE } },
     marques: [
       { id: 'interlude', label: 'Interlude', duration: { borne: 'cloture', n: 1 }, interdit: [TENIR] },
       { id: 'suivant', label: 'Suivant', duration: { borne: 'cloture', n: 1 }, desLInterludeSuivant: true, interdit: [TENIR] },

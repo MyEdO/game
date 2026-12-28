@@ -130,7 +130,7 @@ export function refusDeLaBranche(f: Flow | undefined, decideur: Combatant, allie
   if (f.effet.ops.some((o) => o.op === 'objetPerdu' && o.tirage !== 'reclames' && o.tirage !== 'designe' && o.tirage !== 'vise' && !objetsAPerdre(decideur, o, cat).length)) return { motif: 'sansBienDePrix' };
   if (f.effet.ops.some((o) => o.op === 'alliePerdu') && allies.length < fois) return { motif: 'sansAllie' };
   for (const o of f.effet.ops) {
-    const stock = o.op === 'gainResource' && !o.perSL ? valeurDeLaReserve(decideur, o.resource) : Infinity;
+    const stock = o.op === 'gainResource' && !o.parDR ? valeurDeLaReserve(decideur, o.resource) : Infinity;
     if (o.op === 'gainResource' && stock < -o.amount * fois) return { motif: 'reserveInsuffisante', qui: nomDe(decideur), reserve: o.resource, n: -o.amount * fois, stock };
     const { max } = decideur.wounds;
     if (o.op === 'attrMod' && o.attr === 'wounds' && o.auTotal && typeof o.mod === 'number' && max <= -o.mod * fois) return { motif: 'blessuresInsuffisantes', qui: nomDe(decideur), n: -o.mod * fois, max };
@@ -255,7 +255,7 @@ export function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, {
     aggregate: node.test.chacun === 'pourSoi' ? 'none' : node.test.chacun,
     difficulty: resoudreFlowTest(node.test, { cc, catalogue: cat }).difficulty, porteurs,
     ...(node.test.stake ? { stake: node.test.stake } : {}),
-    ...(node.test.requireSL ? { requireSL: node.test.requireSL } : {}),
+    ...(node.test.drRequis ? { requireSL: node.test.drRequis } : {}),
     meta: metaDeBranche(node, label, porteur),
     title: label, purpose: 'test',
   });

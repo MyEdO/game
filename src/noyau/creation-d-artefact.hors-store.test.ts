@@ -215,7 +215,7 @@ describe('mener l’ouvrage à 20 DR (ADE II 04 l.94-104)', () => {
 
 describe('ce que sa donnée ajoute à une séance qui n’achève pas (DPG 33 l.49)', () => {
   const livre = livreDe(catalogueDuBanc());
-  const catalogue = catalogueDeTest({ ...livre, 'activities.json': livre['activities.json']!.map((a) => (a.id === ARTISANAT ? { ...a, outcomes: [{ on: 'reussite', consequence: {
+  const catalogue = catalogueDeTest({ ...livre, 'activities.json': livre['activities.json']!.map((a) => (a.id === ARTISANAT ? { ...a, issues: [{ on: 'reussite', consequence: {
     kind: 'choix', invite: 'Tout donner ?', options: [
       { id: 'oui', label: 'Oui', flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } } }, { id: 'non', label: 'Non' },
     ],

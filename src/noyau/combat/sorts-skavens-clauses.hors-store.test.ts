@@ -15,7 +15,7 @@ import { PASSE } from '../laissezPasser.testkit';
 
 /**
  * Un sort de fixture à la forme de Flétrissement (LRCC 23 l.299) : en échec au Test de Résistance Intermédiaire de la
- * cible, `charDamage` lui retire 1 point d'Endurance par DR du Test d'Incantation (`{ sl: 'incantation' }`), lu dans la
+ * cible, `charDamage` lui retire 1 point d'Endurance par DR du Test d'Incantation (`{ dr: 'incantation' }`), lu dans la
  * branche du Test de cible, inline (cible ennemie) comme en cascade (cible héros). #5924
  */
 const FLETRISSEMENT = sortDeTest('fletrissement-de-fixture', {
@@ -23,7 +23,7 @@ const FLETRISSEMENT = sortDeTest('fletrissement-de-fixture', {
   effects: {
     kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' },
     reussite: { kind: 'sequence', etapes: [] },
-    echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charDamage', characteristic: 'endurance', amount: { sl: 'incantation' } }] } },
+    echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charDamage', characteristic: 'endurance', amount: { dr: 'incantation' } }] } },
   },
 });
 poserLesSorts(FLETRISSEMENT);

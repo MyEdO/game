@@ -37,7 +37,7 @@ describe('#1064 — le pending PORTE le détail du Soutien (couture)', () => {
     const help1 = skilled('h2', undefined);
     const help2 = skilled('h3', undefined);
     banc.setState({ party: [leader, help1, help2] });
-    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'perception' }, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'perception' }, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     const pt = banc.getState().pendingTest!;
     expect(pt.skillValue).toBe(55); // 35 + 2×10 (Soutien FONDU, inchangé)
     // …et DÉTAILLÉ pour l'affichage, NOMS COMPRIS (`ids` : la provenance de la chip « +20 Soutien »).
@@ -52,7 +52,7 @@ describe('#1064 — le pending PORTE le détail du Soutien (couture)', () => {
   it('Test NON soutenu : aucun détail inventé (pas de ligne « Soutien +0 »)', () => {
     const leader = skilled('h1', undefined, 'perception', 5);
     banc.setState({ party: [leader] });
-    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'perception' }, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'perception' }, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     expect(banc.getState().pendingTest!.support).toBeUndefined();
   });
 
@@ -61,7 +61,7 @@ describe('#1064 — le pending PORTE le détail du Soutien (couture)', () => {
     const crocheteur = skilled('h2', undefined, 'crochetage', 3);
     banc.setState({ party: [leader, crocheteur] });
     runFlow(banc.getState, banc.setState, testFlow(
-      { skill: { id: 'perception' }, requireSL: 0, difficulty: 'intermediaire', easierIf: { hasSkill: { id: 'crochetage' }, steps: 1 } },
+      { skill: { id: 'perception' }, drRequis: 0, difficulty: 'intermediaire', easierIf: { hasSkill: { id: 'crochetage' }, steps: 1 } },
       EMPTY_FLOW, EMPTY_FLOW,
     ));
     const pt = banc.getState().pendingTest!;
@@ -73,7 +73,7 @@ describe('#1064 — le pending PORTE le détail du Soutien (couture)', () => {
     const leader = skilled('h1', undefined, 'perception', 5);
     banc.setState({ party: [leader] });
     runFlow(banc.getState, banc.setState, testFlow(
-      { skill: { id: 'perception' }, requireSL: 0, difficulty: 'intermediaire', easierIf: { hasSkill: { id: 'crochetage' }, steps: 1 } },
+      { skill: { id: 'perception' }, drRequis: 0, difficulty: 'intermediaire', easierIf: { hasSkill: { id: 'crochetage' }, steps: 1 } },
       EMPTY_FLOW, EMPTY_FLOW,
     ));
     expect(banc.getState().pendingTest!.easedBy).toBeUndefined();
@@ -83,7 +83,7 @@ describe('#1064 — le pending PORTE le détail du Soutien (couture)', () => {
     // Cible calculée 135 (Ag 30 + 105 Augmentations) → bornée à 99 : l'écrêtage réel est −36.
     const colosse = skilled('h1', undefined, 'perception', 105);
     banc.setState({ party: [colosse] });
-    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'perception' }, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'perception' }, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     const pt = banc.getState().pendingTest!;
     expect(pt.target).toBe(99);
     expect(pt.clamped).toBe(-36); // 99 − 135
@@ -91,7 +91,7 @@ describe('#1064 — le pending PORTE le détail du Soutien (couture)', () => {
     // Cible qui VAUT 99 sans aucun bornage : rien à nommer.
     const juste = skilled('h2', undefined, 'perception', 69);
     banc.setState({ party: [juste], pendingTest: null });
-    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'perception' }, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'perception' }, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     expect(banc.getState().pendingTest!.target).toBe(99);
     expect(banc.getState().pendingTest!.clamped).toBeUndefined();
   });

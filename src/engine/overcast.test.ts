@@ -30,18 +30,18 @@ const VDM = catalogueDeTest({
 
 describe('overcastSourceOf — dérivé de la famille du sort (aucun champ ajouté)', () => {
   it('beni → bénédiction ; invocation → miracle ; arcane/domaine/chaos → arcane', () => {
-    expect(overcastSourceOf({ family: 'beni' })).toBe('blessing');
-    expect(overcastSourceOf({ family: 'invocation' })).toBe('miracle');
-    expect(overcastSourceOf({ family: 'arcane' })).toBe('arcane');
-    expect(overcastSourceOf({ family: 'mineure' })).toBe('arcane');
-    expect(overcastSourceOf({ family: 'feu' })).toBe('arcane');
-    expect(overcastSourceOf({ family: 'chaos' })).toBe('arcane');
+    expect(overcastSourceOf({ famille: 'beni' })).toBe('blessing');
+    expect(overcastSourceOf({ famille: 'invocation' })).toBe('miracle');
+    expect(overcastSourceOf({ famille: 'arcane' })).toBe('arcane');
+    expect(overcastSourceOf({ famille: 'mineure' })).toBe('arcane');
+    expect(overcastSourceOf({ famille: 'feu' })).toBe('arcane');
+    expect(overcastSourceOf({ famille: 'chaos' })).toBe('arcane');
   });
 });
 
 /** Sort d'épreuve ouvert sur les quatre axes : Portée chiffrée, ZdE, Durée en Rounds. */
-const ouvert = (family: string) => ({
-  family, range: { kind: 'distance', value: 6, unite: 'm' }, target: { kind: 'area', span: 'diameter', metres: 4 },
+const ouvert = (famille: string) => ({
+  famille, range: { kind: 'distance', value: 6, unite: 'm' }, target: { kind: 'area', span: 'diameter', metres: 4 },
   duration: { kind: 'rounds', value: 3 },
 } as const);
 
@@ -56,7 +56,7 @@ describe('overcastAxesFor — ZdE réservée à l’arcane (`LDB 41 l.21-27`, `L
     expect(overcastAxesFor(projectile, true, LDB)).toEqual(['range', 'duration', 'targets']); // option OFF
     expect(overcastAxesFor(projectile, true, VDM)).toEqual(['range', 'duration', 'targets', 'damage']);
     expect(overcastAxesFor(projectile, false, VDM)).toEqual(['range', 'duration', 'targets']);
-    expect(overcastAxesFor({ ...projectile, family: 'invocation' }, true, VDM)).toEqual(['range', 'duration', 'targets']); // Miracle jamais VDM
+    expect(overcastAxesFor({ ...projectile, famille: 'invocation' }, true, VDM)).toEqual(['range', 'duration', 'targets']); // Miracle jamais VDM
   });
   it('une Cible « maximum » n’en ajoute aucune (`CRB 071 l.63`, `l.85`)', () => {
     const cible = (over: object) => overcastAxesFor({ ...ouvert('arcane'), target: { kind: 'count', n: 1, ...over } } as never, false, LDB).includes('targets');
@@ -69,10 +69,10 @@ describe('overcastAxesFor — ZdE réservée à l’arcane (`LDB 41 l.21-27`, `L
     const avec = (duration: object) => overcastAxesFor({ ...ouvert('arcane'), duration } as never, false, LDB).includes('duration');
     expect(avec({ kind: 'clock', value: 1, unite: 'hours' })).toBe(true);
     expect(avec({ kind: 'instant' })).toBe(false);
-    expect(avec({ kind: 'special', text: 'Spécial' })).toBe(false);
+    expect(avec({ kind: 'special', texte: 'Spécial' })).toBe(false);
   });
   it('Cible « Spécial » : aucune Cible ajoutée (`LDB 47 l.28`)', () => {
-    expect(overcastAxesFor({ ...ouvert('arcane'), target: { kind: 'special', text: 'Spécial' } }, false, LDB)).toEqual(['range', 'duration']);
+    expect(overcastAxesFor({ ...ouvert('arcane'), target: { kind: 'special', texte: 'Spécial' } }, false, LDB)).toEqual(['range', 'duration']);
   });
 });
 

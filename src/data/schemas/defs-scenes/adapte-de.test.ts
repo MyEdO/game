@@ -45,7 +45,7 @@ const SITES: readonly Site[] = [
   { nom: 'narratif.indices[].stades[]', schema: indiceStadeSchema, nu: { id: 's1', prose: 'Une trace.' }, verbatim: 'source', valeurVerbatim: SOURCE },
   { nom: 'narratif.presetsPnj[]', schema: presetPnjSchema, nu: { id: 'pnj', base: { id: 'humain' } }, verbatim: 'source', valeurVerbatim: SOURCE },
   { nom: 'narratif.ouverture', schema: ouvertureSchema, nu: { titre: 'Titre', pitch: 'Un pitch.' }, verbatim: 'source', valeurVerbatim: SOURCE },
-  { nom: 'dialogues[].nodes[]', schema: dialogueNodeSchema, nu: { id: 'n1', choices: [] }, verbatim: 'descRef', valeurVerbatim: DESC_REF },
+  { nom: 'dialogues[].nodes[]', schema: dialogueNodeSchema, nu: { id: 'n1', choix: [] }, verbatim: 'descRef', valeurVerbatim: DESC_REF },
   { nom: 'journal', schema: journalSchema, nu: { type: 'journal' }, verbatim: 'descRef', valeurVerbatim: DESC_REF },
 ];
 

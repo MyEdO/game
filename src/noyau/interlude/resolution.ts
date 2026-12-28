@@ -399,12 +399,12 @@ export const appliquerLActivite: CascadeApplier = (get, set, { id, result, teste
     const { artefacts, sorts } = ciblesDActivite(get(), h, def);
     const etudie = artefacts.find((i) => i.uid === pa.itemUid);
     const appris = sorts.find((x) => cleDuSortAApprendre(x) === pa.spellId);
-    lines.push(...subirLEnergieEtrangere(get, set, h, [etudie && energieDe(etudie, get().catalogue), appris?.domaine ?? appris?.spell.domainId?.id]));
+    lines.push(...subirLEnergieEtrangere(get, set, h, [etudie && energieDe(etudie, get().catalogue), appris?.domaine ?? appris?.spell.domain?.id]));
   }
   // Sans bandes propres, l'Activité à résolveur lit celles de l'Activité du verbe (`activiteDuVerbe`). Lustria 88 l.49
   const seance = pa.chantier && def.ouvrage ? seanceDeLOuvrage(get, set, pa, h, def) : undefined;
   if (seance) lines.push(...seance.lines);
-  const outcomes = def.outcomes?.length || !def.resolver || !ownedByInterlude(def.resolver) ? def.outcomes : activiteDuVerbe(h, def.resolver, get().catalogue)?.outcomes;
+  const outcomes = def.issues?.length || !def.resolver || !ownedByInterlude(def.resolver) ? def.issues : activiteDuVerbe(h, def.resolver, get().catalogue)?.issues;
   const resoudre = (resolver: ActivityResolver, bande?: OutcomeBand): void => {
     const r = runActivityResolver(get, set, resolver, pa, h, st, bande);
     lines.push(...r.lines);
@@ -415,7 +415,7 @@ export const appliquerLActivite: CascadeApplier = (get, set, { id, result, teste
   // ils agissent/consomment MÊME sur échec (RAW). Les résolveurs de BANDE restent dans la boucle.
   if (def.resolver && !outcomes?.length) resoudre(def.resolver);
   else {
-    for (const band of matchOutcomes({ ...def, outcomes }, { issue, roll: result.roll }, get().catalogue)) {
+    for (const band of matchOutcomes({ ...def, issues: outcomes }, { issue, roll: result.roll }, get().catalogue)) {
       if (band.note) lines.push(entreeDeNarration(dataLabel(band.note)));
       opsDuMonde.push(...(band.ops ?? []).filter(estOpDuMonde));
       lines.push(...jouerLesOpsDIssue(get, set, h, (band.ops ?? []).filter((o) => !estOpDuMonde(o)), def, issue));

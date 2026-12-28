@@ -121,7 +121,7 @@ describe('références narratives des Effects — résolues au parse du projet',
 
   it('`revealClue.indiceId` inconnu et `stade` inconnu : refusés, nommés', () => {
     const choix = (id: string, effect: Jouet) => ({ id, label: 'Lire', flow: { kind: 'si', condition: { kind: 'flag', expr: 'x' }, alors: { kind: 'effet', effet: effect } } });
-    const dialogue = { id: 'dlg', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Un meunier.', choices: [
+    const dialogue = { id: 'dlg', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Un meunier.', choix: [
       choix('lire-fantome', { type: 'revealClue', indiceId: 'ind-fantome' }),
       choix('lire-moulin', { type: 'revealClue', indiceId: 'ind-moulin', stade: 's9' }),
       choix('lire-perdu', { type: 'discreditClue', indiceId: 'ind-perdu' }),
@@ -137,7 +137,7 @@ describe('références narratives des Effects — résolues au parse du projet',
     const worldMap = {
       id: 'carte', label: 'Carte',
       places: [{ id: 'a', label: 'A', pos: { x: 0, y: 0 }, scene: { id: 'scene-1' } }, { id: 'b', label: 'B', pos: { x: 1, y: 0 }, scene: { id: 'scene-1' } }],
-      routes: [{ id: 'r', a: { id: 'a' }, b: { id: 'b' }, km: 1, modes: ['pied'], perils: [{ label: 'Crieur', chancePct: 5, effects: [{ type: 'document', documentId: 'doc-fantome' }] }] }],
+      routes: [{ id: 'r', a: { id: 'a' }, b: { id: 'b' }, km: 1, modes: ['pied'], perils: [{ label: 'Crieur', chance: 5, effects: [{ type: 'document', documentId: 'doc-fantome' }] }] }],
     };
     const f = fautes(projet({ worldMap }));
     expect(f).toHaveLength(1);
@@ -204,13 +204,13 @@ describe('états de campagne (#2539) — lus et posés résolus au parse du proj
   });
 
   it('une valeur hors des valeurs déclarées est refusée, posée (`poserEtat`) comme comparée (`etat` + `value`)', () => {
-    expect(messages(avecEtats([scene({ triggers: [declencheur({ kind: 'etat', etat: 'issue', value: 'gracie' }, { type: 'poserEtat', etat: 'issue', valeur: 'pendu' })] })])))
+    expect(messages(avecEtats([scene({ triggers: [declencheur({ kind: 'etat', etat: 'issue', value: 'gracie' }, { type: 'poserEtat', etat: 'issue', value: 'pendu' })] })])))
       .toEqual(["valeur non déclarée « pendu » de l'état de campagne « issue ».", "valeur non déclarée « gracie » de l'état de campagne « issue »."]);
   });
 
   it('`poserEtat` sur un état de forme `heros` est refusé ; `designerHeros` sur un énuméré aussi', () => {
     expect(messages(avecEtats([scene({ triggers: [
-      declencheur(undefined, { type: 'poserEtat', etat: 'sosie', valeur: 'h1' }),
+      declencheur(undefined, { type: 'poserEtat', etat: 'sosie', value: 'h1' }),
       { ...declencheur(undefined, { type: 'designerHeros', etat: 'issue' }), id: 'tr2' },
     ] })]))).toEqual([
       "l'état « sosie » (Héros du groupe) ne se prête pas à : poser une valeur.",
@@ -221,7 +221,7 @@ describe('états de campagne (#2539) — lus et posés résolus au parse du proj
   it('les mêmes usages, conformes à leur forme, passent', () => {
     expect(fautes(avecEtats([scene({ triggers: [
       declencheur({ kind: 'partyDead', who: { etat: 'sosie' } }, { type: 'designerHeros', etat: 'sosie' }),
-      { ...declencheur({ kind: 'etat', etat: 'issue', value: 'condamne' }, { type: 'poserEtat', etat: 'issue', valeur: 'relache' }), id: 'tr2' },
+      { ...declencheur({ kind: 'etat', etat: 'issue', value: 'condamne' }, { type: 'poserEtat', etat: 'issue', value: 'relache' }), id: 'tr2' },
     ] })]))).toEqual([]);
   });
 });

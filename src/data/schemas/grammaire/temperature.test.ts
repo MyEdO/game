@@ -10,7 +10,7 @@ import { idDeFixture } from '../../idDeFixture.testkit';
 
 const SOURCE = { book: idDeFixture('book', 'livre-de-la-fixture-6655'), page: 1 };
 const CAT = catalogueAvec({
-  'books.json': [{ id: SOURCE.book, type: 'books', label: 'Livre de la fixture', abbr: 'F.+', language: 'VF', folder: null }],
+  'books.json': [{ id: SOURCE.book, type: 'books', label: 'Livre de la fixture', abbr: 'F.+', langue: 'VF', folder: null }],
 } as never);
 
 /** Les chemins refusés d'une température de froid à l'équipement `equipement`. */
@@ -21,19 +21,19 @@ const refus = (equipement: object): string[] => {
 
 describe('l’équipement qui protège d’une température', () => {
   it('le manteau et l’abri, la dispense quand rien ne manque : admis', () => {
-    expect(refus({ capacites: ['weatherProtection'], abri: true, dispenseSiComplet: true, cransParPieceManquante: 0 })).toEqual([]);
+    expect(refus({ capabilities: ['weatherProtection'], abri: true, dispenseSiComplet: true, cransParPieceManquante: 0 })).toEqual([]);
   });
 
   it('une capacité répétée : refusée', () => {
-    expect(refus({ capacites: ['weatherProtection', 'weatherProtection'], abri: true, dispenseSiComplet: false, cransParPieceManquante: 1 })).toEqual(['equipement.capacites']);
+    expect(refus({ capabilities: ['weatherProtection', 'weatherProtection'], abri: true, dispenseSiComplet: false, cransParPieceManquante: 1 })).toEqual(['equipement.capacites']);
   });
 
   it('ni dispense ni cran : refusé', () => {
-    expect(refus({ capacites: ['weatherProtection'], abri: true, dispenseSiComplet: false, cransParPieceManquante: 0 })).toEqual(['equipement.dispenseSiComplet']);
+    expect(refus({ capabilities: ['weatherProtection'], abri: true, dispenseSiComplet: false, cransParPieceManquante: 0 })).toEqual(['equipement.dispenseSiComplet']);
   });
 
   it('ni capacité ni abri : refusé', () => {
-    expect(refus({ capacites: [], abri: false, dispenseSiComplet: true, cransParPieceManquante: 0 })).toEqual(['equipement.capacites']);
+    expect(refus({ capabilities: [], abri: false, dispenseSiComplet: true, cransParPieceManquante: 0 })).toEqual(['equipement.capacites']);
   });
 });
 

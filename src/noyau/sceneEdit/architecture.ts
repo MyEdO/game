@@ -244,7 +244,7 @@ export function addBuildingMass(scene: Scene, bodyId: string, foot: RectDeCases,
     niveaux: 1,
     // Le PROFIL est le geste : une masse posée à la main est un pignon jusqu'à ce que l'auteur en
     // change, tandis que matière et pente viennent de la toiture EFFECTIVE du corps (#1715).
-    profile: 'gable',
+    profilDuToit: 'gable',
     pitchDeg: toiture.penteReference,
     material: toiture.material,
   };

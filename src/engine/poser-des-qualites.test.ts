@@ -30,7 +30,7 @@ describe('poserDesQualites par le tirage de la table (ADE II 04 l.150-183)', () 
     const posees = [{ id: 'solide', value: 1 }, { id: 'raffine' }, { id: 'runes-naines' }];
     expect(qualitesDe(c)).toEqual(posees);
     expect(qualitesDe(c, 'autre-738')).toEqual([]);
-    expect(faitsDe(sortie)).toEqual([expect.objectContaining({ genre: 'effet', cible: 'cobaye', op: { op: 'poserDesQualites', qualites: posees }, arme: expect.objectContaining({ id: EPEE.uid }) })]);
+    expect(faitsDe(sortie)).toEqual([expect.objectContaining({ genre: 'effet', cible: 'cobaye', op: { op: 'poserDesQualites', qualities: posees }, arme: expect.objectContaining({ id: EPEE.uid }) })]);
   });
   it('une Qualité non répétable déjà présente ne se pose pas deux fois, et le tirage n’en dit rien', () => {
     const c = porteur({ id: 'laid' });
@@ -77,7 +77,7 @@ describe('poserDesQualites par le tirage de la table (ADE II 04 l.150-183)', () 
     const c = combattantDeTest({ id: 'cobaye', kind: 'heros', items: [{ ...EPEE, identified: false }] });
     const [fait] = faitsDe(tirer(c, 72));
     expect(qualitesDe(c)!.map((q) => q.id)).toEqual(['laid']);
-    expect(fait).toMatchObject({ genre: 'effet', op: { op: 'poserDesQualites', qualites: [] } });
+    expect(fait).toMatchObject({ genre: 'effet', op: { op: 'poserDesQualites', qualities: [] } });
   });
   it('l’objet en jeu voyage dans le contexte gelé', () => {
     expect(gelerOpsCtx({ auteurId: null, idNeuf: idsDeTest, objet: EPEE.uid }).objet).toBe(EPEE.uid);
@@ -107,7 +107,7 @@ describe('l’argument d’une Particularité, tiré par sa rangée (ADE II 04 l
 describe('l’argument d’une Qualité, tiré sur le Tableau de créature aléatoire (ADE II 04 l.118-133)', () => {
   const cat = catalogueAvec({ 'qualities.json': [{ ...qualiteDeFixture('tueuse-738', {}), specsSource: 'ciblesPsy' }] as never });
   const poser = (c: Combatant, pick: number, ...jets: number[]) =>
-    opsAuxDes(c, [{ op: 'poserDesQualites', qualities: [{ id: 'tueuse-738' as never }], cible: { pick, table: { id: 'creature-aleatoire' } } }], { auteurId: null, idNeuf: idsDeTest, label: 'Tirage', objet: EPEE.uid, catalogue: cat }, desEnSuite(jets));
+    opsAuxDes(c, [{ op: 'poserDesQualites', qualities: [{ id: 'tueuse-738' as never }], target: { pick, table: { id: 'creature-aleatoire' } } }], { auteurId: null, idNeuf: idsDeTest, label: 'Tirage', objet: EPEE.uid, catalogue: cat }, desEnSuite(jets));
   it.each([[1, 'gobelins-et-snotlings'], [19, 'gobelins-et-snotlings'], [20, 'orcs'], [55, 'demon'], [90, 'sans-raison'], [100, 'jabberslythes']])('un résultat de %i vise %s', (jet, arg) => {
     const c = porteur();
     poser(c, 1, jet);

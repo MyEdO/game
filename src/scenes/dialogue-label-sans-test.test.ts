@@ -18,7 +18,7 @@
  * INJECTÉES comme les autres vocabulaires.
  *
  * Le `test.label` d'un `FlowTest` (« Intuition — quelque chose cloche chez Kramer ») est hors masque
- * PAR CONSTRUCTION : il n'est pas un `choices[].label`, et il nomme légitimement la fenêtre de jet.
+ * PAR CONSTRUCTION : il n'est pas un `choix[].label`, et il nomme légitimement la fenêtre de jet.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -60,7 +60,7 @@ function depotJouet(label: string, flow: unknown = fluxDeTest(), brass?: number)
   fs.mkdirSync(path.join(racine, 'src/scenes/jouet'), { recursive: true });
   fs.writeFileSync(path.join(racine, 'src/data/skills.json'), JSON.stringify([{ id: 'crochetage', label: 'Crochetage' }]));
   const doc = {
-    dialogues: [{ id: 'd', start: { id: 'n' }, nodes: [{ id: 'n', desc: '…', choices: [{ id: 'choix', label, flow, ...(brass ? { price: { montant: { brass }, payeur: 'groupe' } } : {}) }] }] }],
+    dialogues: [{ id: 'd', start: { id: 'n' }, nodes: [{ id: 'n', desc: '…', choix: [{ id: 'choix', label, flow, ...(brass ? { price: { montant: { brass }, payeur: 'groupe' } } : {}) }] }] }],
   };
   fs.writeFileSync(path.join(racine, JOUET), JSON.stringify(doc, null, 1));
   return racine;
@@ -153,7 +153,7 @@ describe('#1869 — le MÊME masque à la validation de scène rendue à l’éd
     ...emptyScene('scene-test'),
     id: 'jouet',
     entities: [{ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 1, y: 1 }, dialogueId: { id: 'd' } }],
-    dialogues: [{ id: 'd', start: { id: 'n' }, nodes: [{ id: 'n', desc: '…', choices: [{ id: 'choix', label, flow: testFlow({ skill: { id: 'crochetage' }, difficulty: 'difficile', label: 'Crocheter la cage' }, EMPTY_FLOW, EMPTY_FLOW) }] }] }],
+    dialogues: [{ id: 'd', start: { id: 'n' }, nodes: [{ id: 'n', desc: '…', choix: [{ id: 'choix', label, flow: testFlow({ skill: { id: 'crochetage' }, difficulty: 'difficile', label: 'Crocheter la cage' }, EMPTY_FLOW, EMPTY_FLOW) }] }] }],
   }];
   const avertissements = (label: string) => validateScene(projet(label)).filter((w) => w.scope === 'dialogue' && w.level === 'warn');
 
@@ -166,8 +166,8 @@ describe('#1869 — le MÊME masque à la validation de scène rendue à l’éd
 
   it('un libellé qui répète le COÛT de sa réponse sort en AVERTISSEMENT, terme nommé', () => {
     const [scene] = projet('Repas chaud pour le groupe — 4 pa.');
-    const choix = scene.dialogues[0].nodes[0].choices[0];
-    const w = validateScene([{ ...scene, dialogues: [{ ...scene.dialogues[0], nodes: [{ ...scene.dialogues[0].nodes[0], choices: [{ id: choix.id, label: choix.label, price: { montant: { brass: 48 }, payeur: 'groupe' } }] }] }] }])
+    const choix = scene.dialogues[0].nodes[0].choix[0];
+    const w = validateScene([{ ...scene, dialogues: [{ ...scene.dialogues[0], nodes: [{ ...scene.dialogues[0].nodes[0], choix: [{ id: choix.id, label: choix.label, price: { montant: { brass: 48 }, payeur: 'groupe' } }] }] }] }])
       .filter((x) => x.scope === 'dialogue' && x.level === 'warn');
     expect(w.map((x) => x.message)).toEqual([avisLibelleRecopie('d', 'Repas chaud pour le groupe — 4 pa.', '4 pa')]);
   });

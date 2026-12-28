@@ -46,8 +46,8 @@ describe('lireIndexImprime — règles sur fixtures', () => {
 
 /** Le domaine : chaque livre extrait dont la LANGUE a des motifs d'index (`MOTIFS_D_INDEX_IMPRIME`) ; hors d'elle,
  *  `lireIndexImprime` lève par construction. */
-const LIVRES_A_MOTIFS = books.filter((b) => estLivreExtrait(b) && b.language != null && MOTIFS_D_INDEX_IMPRIME[b.language])
-  .map((b) => ({ book: b.id, langue: b.language as string }));
+const LIVRES_A_MOTIFS = books.filter((b) => estLivreExtrait(b) && b.langue != null && MOTIFS_D_INDEX_IMPRIME[b.langue])
+  .map((b) => ({ book: b.id, langue: b.langue as string }));
 
 /** Les violations d'`invariant` sur chaque index imprimé du domaine (le chapitre de titre « Index », `titreDuFichier`),
  *  lu en entrées et joué contre son livre indexé ; `juges` compte les entrées, pour refuser le vert sur le vide. */

@@ -49,7 +49,7 @@ function dansLaRue(): Banc {
   const banc = ouvrirLeBanc();
   const rue: Scene = { ...emptyScene('rue', 10, 10), zoneJouable: { x: 1, y: 1, w: 8, h: 8 }, entities: [depart(2, 7), chose('porte', 5, 2, ATELIER), chose('affiche', 2, 5, PANNEAU)] };
   const atelier: Scene = { ...emptyScene('atelier', 6, 6), label: 'Chez Berthe', entities: [depart(3, 4), forgeron], dialogues: [{
-    id: 'forge', start: { id: 'n' }, nodes: [{ id: 'n', desc: 'Oui ?', choices: [{ id: 'graver', label: 'Gravez ceci.', offre: { etablissement: { id: ATELIER }, offre: 'graver' } }, { id: 'partir', label: 'Non.' }] }],
+    id: 'forge', start: { id: 'n' }, nodes: [{ id: 'n', desc: 'Oui ?', choix: [{ id: 'graver', label: 'Gravez ceci.', offre: { etablissement: { id: ATELIER }, offre: 'graver' } }, { id: 'partir', label: 'Non.' }] }],
   }] as unknown as Scene['dialogues'] };
   banc.getState().chargerLeProjet({ scenes: [rue, atelier, emptyScene('fort', 6, 6)], entryId: 'rue', worldMap: carte, narratif: emptyNarratif(), projet: null });
   banc.getState().recruterLeHeros(engage('h1'));

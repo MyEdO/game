@@ -151,7 +151,7 @@ function situationsSous(cat: Catalogue) {
   };
   /** `c` en lanceur vêtu de cuir, qui focalise un Sort de Nécromancie. */
   const lanceur = (c: Combatant, acquises = aguerris): Combatant => {
-    const sort = garanti(sortsDuCombat(cat).find((s) => s.domainId?.id === 'necromancie'), 'necromancie', 'sort de Domaine');
+    const sort = garanti(sortsDuCombat(cat).find((s) => s.domain?.id === 'necromancie'), 'necromancie', 'sort de Domaine');
     c.items = [...c.items!, { ...garanti(itemFromTrappingById('veste-de-cuir', idsDeTest, undefined, undefined, cat), 'veste-de-cuir', 'armure'), equipped: true }];
     c.skills = acquises;
     c.spells = [sort.id];
@@ -223,7 +223,7 @@ function situationsSous(cat: Catalogue) {
     adversaireNocturne: (e) => auContact(porteur(e), adversaire(1, 4, 5, { traits: [{ id: 'vision-nocturne' }] }), allie(3, 6)),
     adversaireFrenetique: (e) => auContact(porteur(e), adversaire(1, 4, 5, { traits: [{ id: 'frenesie' }] }), allie(1, 7)),
     adversaireTombe: (e) => auContact(porteur(e), blesse(adversaire(1, 4, 5, { criticalWounds: 2 }), 0, COND.aTerre), allie(1, 7)),
-    allieMutile: (e) => [porteur(e), allie(3, 6, { career: 'mendiant', careerLevel: 1, criticalWounds: 1, traumas: [{ id: 'jambe', crb: true, kind: 'dechirure', location: 'jambeG', severity: 'mineur', label: 'Déchirure' }] as unknown as Combatant['traumas'] }), adversaire(1, 8, 5)],
+    allieMutile: (e) => [porteur(e), allie(3, 6, { career: 'mendiant', careerLevel: 1, criticalWounds: 1, traumas: [{ id: 'jambe', crb: true, kind: 'dechirure', localisation: 'jambeG', gravite: 'mineur', label: 'Déchirure' }] as unknown as Combatant['traumas'] }), adversaire(1, 8, 5)],
     allieEstropie: (e) => [porteur(e), allie(3, 6, { traumas: avecSequelles(undefined, [traumaAuxDes('fracture-torse-majeure', { be: 3 }, 'corps', cat)]) }), adversaire(1, 8, 5)],
     alliePhobique: (e) => [porteur(e), ...auContact(allie(4, 5, { psychTraits: [{ type: PSY.phobie, indice: 2, cible: ciblePsy.individu('adversaire-1') }] }), adversaire(1, 5, 5))],
     demonInvisible: (e) => auContact(porteur(e), adversaire(1, 4, 5, { ...cache('invisible'), groups: ['demon'], traits: [{ id: 'demoniaque', value: 8 }] }), adversaire(2, 9, 8), allie(1, 7)),
@@ -242,7 +242,7 @@ function situationsSous(cat: Catalogue) {
 
 /** L'objet posé où se frappe `sort`, et comment (`TrappingData.lecture`). DPG 34 l.441-443 */
 function supportDeFrappe(sort: SpellData, cat: Catalogue) {
-  return collectionDuCatalogue('trappings', cat).flatMap(({ id, lecture }) => (lecture && 'famille' in lecture && lecture.famille === sort.family ? [{ id, lecture }] : []))[0];
+  return collectionDuCatalogue('trappings', cat).flatMap(({ id, lecture }) => (lecture && 'famille' in lecture && lecture.famille === sort.famille ? [{ id, lecture }] : []))[0];
 }
 
 /** Le Groupe que porte un membre du Groupe `id`, le premier qu'inclut un Groupe composite (`GroupData.inclut`). */
@@ -920,7 +920,7 @@ export function gestesOffertsNonServis(banc: Banc, sources: readonly SourceDeGes
       const elan = elanDe(enJeu(banc, PORTEUR));
       deDeCombat(100);
       if (offreUnGeste(objet.consumable)) banc.actions.utiliserLObjet(objet.id);
-      else for (const e of objet.effects ?? []) if (e.condition) runCombatFlow({ get: banc.getState, set: banc.setState, target: enJeu(banc, PORTEUR), caster: enJeu(banc, PORTEUR), label: objet.id }, { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: e.condition } }] } });
+      else for (const e of objet.effects ?? []) if (e.etat) runCombatFlow({ get: banc.getState, set: banc.setState, target: enJeu(banc, PORTEUR), caster: enJeu(banc, PORTEUR), label: objet.id }, { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: e.etat } }] } });
       draineCascade(banc.getState);
       poserLElan(enJeu(banc, PORTEUR), elan);
       donnerUnTourNeuf(banc, PORTEUR);

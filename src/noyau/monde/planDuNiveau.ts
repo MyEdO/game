@@ -295,7 +295,7 @@ function cibleDuPas(achat: AchatDuPlan, fois: number): number {
  *  sorts, puis les Compétences, puis les Caractéristiques ; le k-ième pas d'un même achat vise le rang k d'un Talent, k
  *  `PAS` d'une Compétence ou d'une Caractéristique ; un sort vise d'être connu. */
 export function pasDuPlan(plan: PlanDeCarriere, jusquA = Infinity): PasDuPlan[] {
-  const sorts = plan.sorts ?? {};
+  const sorts = plan.spells ?? {};
   const niveaux = [...new Set([plan.talents, sorts, plan.skills, plan.characteristics].flatMap((r) => Object.keys(r).map(Number)))]
     .filter((n) => n <= jusquA).sort((a, b) => a - b);
   const vus = new Map<string, number>();

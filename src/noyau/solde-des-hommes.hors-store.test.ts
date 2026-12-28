@@ -50,7 +50,7 @@ import { REGLAGE } from './tourDeCampagne.testkit';
 
 const { composition } = catalogueDuProcessus();
 const [MARCHAND] = DECLARES['merchants.json'];
-const ETAL = { ...DECLARES, 'merchants.json': [{ ...MARCHAND, category: { categories: ['trapping', 'melee'] }, curated: [ARTICLE, 'dague'] }] };
+const ETAL = { ...DECLARES, 'merchants.json': [{ ...MARCHAND, categorie: { categories: ['trapping', 'melee'] }, curated: [ARTICLE, 'dague'] }] };
 const SOUS_LA_REGLE = catalogueAvec(ETAL as never, { ...composition, regles: { ...composition.regles, 'solde-des-hommes-de-main': true } });
 const SANS_LA_REGLE = catalogueAvec(ETAL as never);
 const RANGS = { ...REGLAGE, lieutenants: { max: 5, fondation: 1, batailles: 3 } } as EtatDeJeu['reglageDuTour'];
@@ -275,7 +275,7 @@ describe('ce que la bande peut payer est ce que le pot porte', () => {
 describe('ce que touche la bande', () => {
   const contrat = (lu: BancDuPlan) => {
     const { getState: g, setState } = lu.banc;
-    setState({ objectives: [{ id: 'livraison', titre: 'La livraison', text: 'Livrer.', montantAuSolde: 600, porteur: { compagnie: g().compagnieDuGroupe } }] });
+    setState({ objectives: [{ id: 'livraison', titre: 'La livraison', texte: 'Livrer.', montantAuSolde: 600, porteur: { compagnie: g().compagnieDuGroupe } }] });
     solderLesObjectifs(g, setState, g().objectives);
   };
   const rancon = ({ banc: { getState: g, setState } }: BancDuPlan) => toucherLaRancon(g, setState, { lieu: g().compagnies[0].position!.lieu, gardien: g().compagnieDuGroupe }, 600);
@@ -386,7 +386,7 @@ describe('ce que possède qui s’équipe seul', () => {
   const PLAN_D_ARCHER = catalogueAvec({
     ...ETAL,
     'plans-de-carriere.json': DECLARES['plans-de-carriere.json'].map((p) => ({ ...p, equipement: { 1: [{ id: 'dague' }, { id: 'arc' }, { id: 'fleche' }] } })),
-    'merchants.json': [{ ...MARCHAND, category: { categories: ['trapping', 'melee', 'distance', 'ammunition'] }, curated: [ARTICLE, 'dague', 'arc', 'fleche'] }],
+    'merchants.json': [{ ...MARCHAND, categorie: { categories: ['trapping', 'melee', 'distance', 'ammunition'] }, curated: [ARTICLE, 'dague', 'arc', 'fleche'] }],
   } as never, SOUS_LA_REGLE.composition);
   /** `id` sans arme ni armure, ses panoplies vides. */
   const denuder = (lu: BancDuPlan, id: string) => lu.banc.setState((s) => ecrireActeur(s, [id], (h) => ({

@@ -31,7 +31,7 @@ import type { GameOp } from './ops';
 /** EDOC 08 l.52-59 */
 export type Season = (typeof saisonSchema.options)[number];
 
-/** Une saison de météo (`weather.json › seasons[]`), que tire une Étape ou que nomme le calendrier. */
+/** Une saison de météo (`weather.json › saisons[]`), que tire une Étape ou que nomme le calendrier. */
 export type SaisonDeMeteo = EntreeDuDataset<'weather'>;
 
 /** La saison du calendrier à la minute `gameTime` : celle des saisons de `saisonSchema` dont le début (`weather.json`)
@@ -172,7 +172,7 @@ export function lignesDeContractionDuTemps(w: Weather | undefined, cat: Catalogu
   const { label, contraction } = weatherCondition(w, cat);
   const ligne = { label: t('tp.modWeather', { weather: label }), famille: 'circonstance', ref: weatherRef(w) } as const;
   return {
-    mods: contraction?.cible === undefined ? [] : [{ ...ligne, value: contraction.cible }],
+    mods: contraction?.target === undefined ? [] : [{ ...ligne, value: contraction.target }],
     modsDR: contraction?.dr === undefined ? [] : [{ ...ligne, dr: contraction.dr }],
   };
 }
@@ -212,16 +212,16 @@ const rendementDuFourrage = (methode: ForageMethod, cat: Catalogue) =>
  *  CRB 030 l.25, l.27 */
 export function forageYield(test: { success: boolean; sl: number }, methode: ForageMethod, cat: Catalogue): number {
   if (!test.success) return 0;
-  const { aLaReussite, perSL } = rendementDuFourrage(methode, cat);
-  return aLaReussite + slBonus({ issue: issueDeMarge(test.sl) }, perSL);
+  const { aLaReussite, parDR } = rendementDuFourrage(methode, cat);
+  return aLaReussite + slBonus({ issue: issueDeMarge(test.sl) }, parDR);
 }
 
 /** Ce que rapporte au chasseur un Test réussi de la méthode `methode`, au DR du Test : le `gibier` visé, autant de bêtes que
  *  le rendement (`rendementDuFourrage`) nourrit ses jours, une au moins ; sans lui, le rendement en rations.
  *  DSLF 121 l.13-15 ; MyEdO/game#7466 */
 export function priseDeChasse(methode: ForageMethod, gibier: string | undefined, cat: Catalogue): Extract<GameOp, { op: 'giveTrapping' }> {
-  const { aLaReussite: count, perSL } = rendementDuFourrage(methode, cat);
-  if (gibier === undefined) return { op: 'giveTrapping', objet: { id: 'ration' }, count, perSL };
+  const { aLaReussite: count, parDR } = rendementDuFourrage(methode, cat);
+  if (gibier === undefined) return { op: 'giveTrapping', objet: { id: 'ration' }, count, parDR };
   const { jours } = garanti(entreeDe('trappings', gibier, cat)?.gibier, gibier, 'gibier');
-  return { op: 'giveTrapping', objet: { id: gibier }, count, perSL, parTranche: jours };
+  return { op: 'giveTrapping', objet: { id: gibier }, count, parDR, parTranche: jours };
 }

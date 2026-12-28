@@ -22,7 +22,7 @@ const CHAR = {
   dexterite: 20, intelligence: 30, 'force-mentale': 30, sociabilite: 20, B: 11,
 };
 const PROFIL = {
-  id: ID, type: 'creatures', label: 'Profil republié', title: null, folder: null, source: { book: 'livre-de-base', page: 1 },
+  id: ID, type: 'creatures', label: 'Profil republié', titre: null, folder: null, source: { book: 'livre-de-base', page: 1 },
   char: CHAR, traits: [{ id: 'arme', value: 7 }, { id: 'vision-nocturne' }], optionals: [{ id: 'furtif' }],
   skills: [], talents: [], trappings: [], spells: ['choc'], appearance: { species: 'humain' },
   variants: [{

@@ -30,7 +30,7 @@ const especes = [{
 }];
 const table = (id: string, entree: { id: string; label: string; ops: unknown[] }, remplacees: string[]) => ({
   id, type: 'tables', kind: 'tiree', label: `Table ${id}`, source: sourceDuCoeur('4e'), die: { n: 1, sides: 1 },
-  enjeu: { key: { dataset: 'combat', kind: 'interlude-evenement' } },
+  stake: { key: { dataset: 'combat', kind: 'interlude-evenement' } },
   remplace: { tables: remplacees, when: { kind: 'always' } },
   entries: [{ ...entree, min: 1, max: 1 }],
 });

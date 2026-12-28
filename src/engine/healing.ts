@@ -281,7 +281,7 @@ export function actesDeSoin(cat: Catalogue): HealMode[] {
   return [blessures, ...collectionDuCatalogue('etats', cat).filter((e) => e.retireParSoins).map((e) => e.id as ActeDEtat), ...suite];
 }
 
-/** Le nom de l'acte `mode` : celui d'un acte du corps, ou celui que l'État déclare (`retireParSoins.libelle`). */
+/** Le nom de l'acte `mode` : celui d'un acte du corps, ou celui que l'État déclare (`retireParSoins.label`). */
 export function libelleDeLActe(mode: HealMode, cat: Catalogue): string {
   return estActeDuCorps(mode) ? t(`valeur.${mode}`) : garanti(retraitParSoins(mode, cat), mode, 'acte de soin d’un État').label;
 }
@@ -395,8 +395,8 @@ export function pionsRetiresParSoins(retrait: NonNullable<EtatData['retireParSoi
     const soin = success && p.test !== 'dexterite' ? healWoundsDelta(intBonus, dr, true, p.test) : 0;
     return Math.min(stacks, soin + bandage);
   }
-  if (p.test !== 'guerison') return recoveredStacks(0, stacks, success, retrait.perSL);
-  return success ? Math.min(stacks, recoveredStacks(dr, stacks, true, retrait.perSL) + bandage) : 0;
+  if (p.test !== 'guerison') return recoveredStacks(0, stacks, success, retrait.parDR);
+  return success ? Math.min(stacks, recoveredStacks(dr, stacks, true, retrait.parDR) + bandage) : 0;
 }
 
 /** Les Blessures que les États portés par `target` retiennent, un par pion d'un État `blessureRetenueParPion`. LDB 62 l.250 ;
@@ -437,7 +437,7 @@ export function guerisonReservee(target: Combatant, voie: VoieDuSoin | undefined
   const porteur = traitALaCapacite(target.traits, 'seuleGuerison', cat);
   const seule = porteur && entreeDe('traits', porteur.id, cat)?.capabilities?.seuleGuerison;
   if (!seule) return false;
-  if (voie?.attackKind !== undefined && voie.attackKind === entreeDe('maneuvers', seule.maneuver.id, cat)?.kind) return false;
+  if (voie?.attackKind !== undefined && voie.attackKind === entreeDe('maneuvers', seule.manoeuvre.id, cat)?.kind) return false;
   const source = voie?.source;
   return !(source?.kind === 'trait' && seule.saufDe?.some((t) => t === source.id));
 }

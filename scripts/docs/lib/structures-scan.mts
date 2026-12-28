@@ -174,7 +174,7 @@ const regimePrix = (v: unknown): string =>
               : 'autre';
 
 /**
- * Texte normalisé pour la résolution d'un `{text}` vers un libellé d'entité : casse, accents,
+ * Texte normalisé pour la résolution d'un `{texte}` vers un libellé d'entité : casse, accents,
  * PONCTUATION (repliée en espace) et espaces multiples.
  */
 const normaliserLibelle = (s: string): string =>
@@ -360,7 +360,7 @@ export type FormeObservee = {
   statut: 'cible' | 'historique' | 'declaree' | 'divergente';
   note: string;
   occurrences: number;
-  /** Occurrences dont un `{text}` narratif résout vers le `label` d'une entité (références seules). */
+  /** Occurrences dont un `{texte}` narratif résout vers le `label` d'une entité (références seules). */
   resolvables: number;
   /** Datasets vers lesquels les valeurs de cette forme résolvent (références seulement). */
   cibles: string[];
@@ -443,9 +443,9 @@ const trieCles = (cles: Map<string, CleNiveau1>): CleNiveau1[] =>
 /**
  * Graphies dont la valeur n'est PAS un id (objet enveloppé, texte narratif) : un objet dont la
  * signature n'est faite QUE de celles-là est une forme de référence même quand rien ne résout —
- * `{wildcard:{…}}`, `{text:"…"}` (#1463).
+ * `{wildcard:{…}}`, `{texte:"…"}` (#1463).
  */
-const GRAPHIES_SANS_ID: ReadonlySet<string> = new Set<string>([...GRAPHIES_ENVELOPPANTES, 'text']);
+const GRAPHIES_SANS_ID: ReadonlySet<string> = new Set<string>([...GRAPHIES_ENVELOPPANTES, 'texte']);
 
 /** Clés d'ENVELOPPE d'un document : elles ne comptent pas comme charge utile dans les tells. */
 const CLES_HORS_CHARGE: ReadonlySet<string> = new Set<string>([
@@ -453,7 +453,7 @@ const CLES_HORS_CHARGE: ReadonlySet<string> = new Set<string>([
   ...CLES_PROSE_SANS_REFERENCE,
   'desc',
   'source',
-  'text',
+  'texte',
 ]);
 
 type Obj = Record<string, unknown>;
@@ -776,8 +776,8 @@ export function scannerDonnees(
 
   /**
    * Libellés d'entité, normalisés, SCOPÉS PAR DATASET (`libellé → Set<dataset>`) : c'est ce qui
-   * permet de dire vers QUEL dataset un `{text}` résout, donc de le confronter aux cibles
-   * majoritaires de son site (#1463 L0, forme `text (résolvable)`).
+   * permet de dire vers QUEL dataset un `{texte}` résout, donc de le confronter aux cibles
+   * majoritaires de son site (#1463 L0, forme `texte (résolvable)`).
    */
   const libelles = new Map<string, Set<string>>();
   for (const p of prepares)
@@ -823,11 +823,11 @@ export function scannerDonnees(
     return espace ? new Set([espace]) : index.get(v);
   };
 
-  /** Résolution BRUTE (l'id est indexé quelque part, ou le `{text}` égale un libellé). */
+  /** Résolution BRUTE (l'id est indexé quelque part, ou le `{texte}` égale un libellé). */
   const resoutIndex = (dataset: string, porteur: Obj, k: string, v: unknown): boolean =>
     typeof v === 'string' &&
     ouvreReference(dataset, porteur, k, v) &&
-    (index.has(v) || (k === 'text' && libelles.has(normaliserLibelle(v))));
+    (index.has(v) || (k === 'texte' && libelles.has(normaliserLibelle(v))));
 
   // --- passe 2 : SITES ------------------------------------------------------
   // `sitesDeCle` mesure, pour chaque SITE (dataset, champ, clé), la part des valeurs qui résolvent
@@ -932,7 +932,7 @@ export function scannerDonnees(
     const cumul: Site = { resolvent: 0, total: 0, cibles: new Map() };
     for (const [k2, s] of sitesDeCle) {
       const [d, c, k] = k2.split('|');
-      if (d !== dataset || c !== champ || k === 'text' || !siteDeReference(d, c, k)) continue;
+      if (d !== dataset || c !== champ || k === 'texte' || !siteDeReference(d, c, k)) continue;
       cumul.resolvent += s.resolvent;
       cumul.total += s.total;
       for (const [cible, n] of s.cibles) inc(cumul.cibles, cible, n);
@@ -943,10 +943,10 @@ export function scannerDonnees(
   };
 
   /**
-   * Datasets vers lesquels un `{text}` RÉSOUT : ceux où son texte normalisé est le `label` d'une
+   * Datasets vers lesquels un `{texte}` RÉSOUT : ceux où son texte normalisé est le `label` d'une
    * entité, RESTREINTS aux cibles majoritaires du site quand le site en a une. Un site sans cible
    * (aucune de ses valeurs ne résout vers un id indexé) accepte n'importe quel dataset. Liste vide
-   * = le texte est du narratif irréductible, forme `text` `declaree` (#1463 L0, #624).
+   * = le texte est du narratif irréductible, forme `texte` `declaree` (#1463 L0, #624).
    */
   const datasetsDuTexte = (p: Prepare, o: Obj, champ: string, v: string): string[] => {
     const trouves = libelles.get(normaliserLibelle(v));
@@ -957,7 +957,7 @@ export function scannerDonnees(
 
   const resoutSite = (p: Prepare, o: Obj, champ: string, k: string, v: unknown): boolean => {
     if (!resoutIndex(p.nom, o, k, v)) return false;
-    if (k === 'text') return datasetsDuTexte(p, o, champ, v as string).length > 0;
+    if (k === 'texte') return datasetsDuTexte(p, o, champ, v as string).length > 0;
     if (espaceNomme(o, k, v as string)) return true;
     const datasets = index.get(v as string);
     if (!datasets) return false;
@@ -983,7 +983,7 @@ export function scannerDonnees(
   // --- passe 5 : MESURE -----------------------------------------------------
   /** CHAMPS PORTEURS de référence, MESURÉS : les clés de parent dont au moins un site (quel que
    *  soit le dataset) porte majoritairement des références. C'est sous eux qu'une GRAPHIE compte
-   *  comme forme même sans résoudre — ailleurs, un `{text}` est de la prose. */
+   *  comme forme même sans résoudre — ailleurs, un `{texte}` est de la prose. */
   const champsPorteurs = new Set<string>();
   for (const [k2] of sitesDeCle) {
     const [dataset, champ, cle] = k2.split('|');
@@ -1039,12 +1039,12 @@ export function scannerDonnees(
       : statutDe(CONCEPT_REFERENCE, sig, poses.get(o));
 
   /**
-   * Une signature dont le `text` RÉSOUT porte le suffixe ` (résolvable)` : le lexique ne la connaît
-   * pas, elle sort donc `divergente` — la forme `text` `declaree` ne couvre QUE l'irréductible
+   * Une signature dont le `texte` RÉSOUT porte le suffixe ` (résolvable)` : le lexique ne la connaît
+   * pas, elle sort donc `divergente` — la forme `texte` `declaree` ne couvre QUE l'irréductible
    * narratif (#1463 design v2, #624).
    */
   const resolvableTexte = (cl: Classement, resolvantes: ReadonlySet<string>): Classement =>
-    resolvantes.has('text') ? statutDe(CONCEPT_REFERENCE, `${cl.signature} (résolvable)`) : cl;
+    resolvantes.has('texte') ? statutDe(CONCEPT_REFERENCE, `${cl.signature} (résolvable)`) : cl;
 
   /**
    * La valeur `v` de la clé `k` est-elle une RÉF CANONIQUE qui résout : un objet que le classement
@@ -1180,15 +1180,15 @@ export function scannerDonnees(
         if (k === identite || !resoutSite(p, o, champ, k, v)) continue;
         resolvantes.add(k);
         if (typeof v !== 'string') continue;
-        for (const d of k === 'text' ? datasetsDuTexte(p, o, champ, v) : ciblesDe(o, k, v) ?? []) cibles.add(d);
+        for (const d of k === 'texte' ? datasetsDuTexte(p, o, champ, v) : ciblesDe(o, k, v) ?? []) cibles.add(d);
       }
 
-      // ---- `{text}` : mesuré même quand il ne résout pas (T6)
-      if (typeof o.text === 'string') {
+      // ---- `{texte}` : mesuré même quand il ne résout pas (T6)
+      if (typeof o.texte === 'string') {
         if (!textes.has(sig)) textes.set(sig, { occurrences: 0, resolvables: 0 });
         const t = textes.get(sig)!;
         t.occurrences += 1;
-        if (datasetsDuTexte(p, o, champ, o.text).length) t.resolvables += 1;
+        if (datasetsDuTexte(p, o, champ, o.texte).length) t.resolvables += 1;
       }
 
       // ---- VALEUR d'abord (pose, sinon noyau propre), RÉFÉRENCE ensuite (index des ids)
@@ -1210,15 +1210,15 @@ export function scannerDonnees(
         ligneForme(c, p, champ, valeur, o).occurrences += 1;
         classe = true;
       } else if (resolvantes.size && !estDocument) {
-        // Un `{text}` qui RÉSOUT est une forme à part entière : `text (résolvable)`, divergente, à
-        // migrer en `{id}` (#624). Seul le `{text}` NON résolvable reste la forme `declaree`.
+        // Un `{texte}` qui RÉSOUT est une forme à part entière : `texte (résolvable)`, divergente, à
+        // migrer en `{id}` (#624). Seul le `{texte}` NON résolvable reste la forme `declaree`.
         const ligne = inscrireReference(CONCEPT_REFERENCE, p, champ, resolvableTexte(classementDeGraphie(o, champ, signatureProjetee(cles, new Set([...resolvantes, ...refsCanoniques]))), resolvantes), o, resolvantes);
         for (const d of cibles) ligne.ciblesSet.add(d);
-        if (resolvantes.has('text')) ligne.resolvables += 1;
+        if (resolvantes.has('texte')) ligne.resolvables += 1;
         classe = true;
       } else if (!estDocument && cles.length && cles.every((k) => GRAPHIES_SANS_ID.has(k)) && champsPorteurs.has(champ)) {
         // GRAPHIE de référence sous un champ porteur MESURÉ, qu'elle résolve ou non : l'enveloppe
-        // `{ref:{…}}` et la dotation `{text:"…"}` sont des FORMES, pas des objets hors strate.
+        // `{ref:{…}}` et la dotation `{texte:"…"}` sont des FORMES, pas des objets hors strate.
         inscrireReference(CONCEPT_REFERENCE, p, champ, classementDeGraphie(o, champ, sig), o, cles);
         classe = true;
       } else if (resolvantes.size && estDocument) {
@@ -1358,7 +1358,7 @@ export function scannerDonnees(
     .map(([id, ds]) => ({ id, datasets: [...ds].sort() }))
     .sort((a, b) => b.datasets.length - a.datasets.length || parUnitesDeCode(a.id, b.id));
 
-  /** Angle mort MESURÉ : un `label` qui est aussi un id indexé rend la résolution `{text}` ambiguë. */
+  /** Angle mort MESURÉ : un `label` qui est aussi un id indexé rend la résolution `{texte}` ambiguë. */
   const labelsQuiSontDesIds = [...index.keys()].filter((id) => libelles.has(normaliserLibelle(id))).sort();
 
   return {

@@ -118,7 +118,7 @@ describe('emplacementsDeDotation — énumération canonique (classe PUIS niveau
 
   it('`estEmplacementDeDotation` : `{pick, of}`, `{wildcard}`, `{id, qualityChoice}` ; une ref concrète n\'en est pas un', () => {
     expect([{ pick: 1, of: [] }, { wildcard: 'arme' }, { wildcard: 'arme', groupe: { id: 'lancer' } }, { id: 'fleuret', qualityChoice: 'qualite' }].map((r) => estEmplacementDeDotation(r as TrappingRef))).toEqual([true, true, true, true]);
-    expect(([{ id: 'dague' }, { text: 'Toges' }, { id: 'cheval', type: 'creature' }, { id: 'charrette', type: 'vehicle' }, { id: 'canon-petit', type: 'engin' }] as TrappingRef[]).map(estEmplacementDeDotation)).toEqual([false, false, false, false, false]);
+    expect(([{ id: 'dague' }, { texte: 'Toges' }, { id: 'cheval', type: 'creature' }, { id: 'charrette', type: 'vehicle' }, { id: 'canon-petit', type: 'engin' }] as TrappingRef[]).map(estEmplacementDeDotation)).toEqual([false, false, false, false, false]);
   });
 });
 
@@ -210,7 +210,7 @@ describe('resolveTrappingChoices — les choix par adresse', () => {
   });
 
   it('trappingRefLabel({pick, of}) joint les branches par " ou "', () => {
-    expect(trappingRefLabel({ pick: 1, of: [{ text: 'A' }, { text: 'B' }] }, cat)).toBe('A ou B');
+    expect(trappingRefLabel({ pick: 1, of: [{ texte: 'A' }, { texte: 'B' }] }, cat)).toBe('A ou B');
   });
 
   it('trappingRefLabel affiche « (qualité au choix) » / les Atouts attachés', () => {

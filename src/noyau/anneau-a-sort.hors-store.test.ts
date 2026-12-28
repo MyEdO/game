@@ -31,7 +31,7 @@ const LIVRE = { book: 'livre-de-base', page: 1 } as const;
 const NOIR = { ...DOMAINE_B, id: 'domaine-noir-de-test' };
 const sort = (id: string, domaine?: string) => ({
   ...SORT_COMMUN, id, label: `Sort ${id}`, cn: 4, range: { kind: 'self' }, target: { kind: 'self' },
-  effects: { kind: 'sequence', etapes: [] }, ...(domaine ? { commun: undefined, domainId: { id: domaine } } : {}),
+  effects: { kind: 'sequence', etapes: [] }, ...(domaine ? { commun: undefined, domain: { id: domaine } } : {}),
 }) as never;
 const SORT = 'sort-sur-soi-de-test';
 const SORT_NOIR = 'sort-noir-de-test';
@@ -50,14 +50,14 @@ const CAT = catalogueAvec({
   'domains.json': [NOIR],
   'spells.json': [sort(SORT), sort(SORT_NOIR, NOIR.id), { ...SORT_COMMUN, id: PROJECTILE, label: 'Projectile de test', cn: 4, missile: true, damage: 4 }],
   'trappings.json': [
-    bijou(ANNEAU, { specsSource: 'sorts', lecture: { sansTest: true, effets: EXPOSE }, recharge: { heures: 24 } }),
-    bijou(RUBIS, { lecture: { sansTest: true, sort: { id: PROJECTILE } }, recharge: { heures: 24, usages: 3 } }),
-    bijou(OBSCUR, { lecture: { sansTest: true, sort: { id: SORT }, condition: { kind: 'not', of: { kind: 'astreVisible', astre: { id: 'soleil' } } }, imparfaite: 'mineure' }, recharge: { heures: 24 } }),
+    bijou(ANNEAU, { specsSource: 'sorts', lecture: { sansTest: true, effects: EXPOSE }, recharge: { heures: 24 } }),
+    bijou(RUBIS, { lecture: { sansTest: true, spell: { id: PROJECTILE } }, recharge: { heures: 24, usages: 3 } }),
+    bijou(OBSCUR, { lecture: { sansTest: true, spell: { id: SORT }, condition: { kind: 'not', of: { kind: 'astreVisible', astre: { id: 'soleil' } } }, imparfaite: 'mineure' }, recharge: { heures: 24 } }),
     bijou(ECORCE, { specsSource: 'groupesDAppartenance' }),
   ],
   'tables.json': [{
     id: TABLE, type: 'tables', kind: 'tiree', label: 'Table des Sorts de test', die: { n: 1, sides: 100 }, source: LIVRE,
-    entries: [{ min: 1, max: 100, id: 'noir', label: 'Noir', ops: [{ op: 'giveTrapping', objet: { id: ANNEAU }, sortTire: { famille: 'arcane', domaine: { id: NOIR.id }, ni: 12, table: { id: TABLE } } }] }],
+    entries: [{ min: 1, max: 100, id: 'noir', label: 'Noir', ops: [{ op: 'giveTrapping', objet: { id: ANNEAU }, sortTire: { famille: 'arcane', domain: { id: NOIR.id }, ni: 12, table: { id: TABLE } } }] }],
   }] as never,
 });
 
@@ -217,7 +217,7 @@ describe('le tirage de ce que porte l’anneau', () => {
   });
   it('la Créature sort du Tableau de créature aléatoire (l.468)', () => {
     const h = porteur(objet(ANNEAU, SORT));
-    opsAuxDes(h, [{ op: 'giveTrapping', objet: { id: ECORCE }, cible: { id: 'creature-aleatoire' } }] as never, { idNeuf: idsDeTest, catalogue: CAT } as never, makeRNG(4));
+    opsAuxDes(h, [{ op: 'giveTrapping', objet: { id: ECORCE }, target: { id: 'creature-aleatoire' } }] as never, { idNeuf: idsDeTest, catalogue: CAT } as never, makeRNG(4));
     const groupes = CAT['tables.json']!.find((x) => x.id === 'creature-aleatoire')!.entries.map((r) => r.id);
     expect(groupes).toContain(h.items!.find((i) => i.trappingId === ECORCE)!.spec);
   });

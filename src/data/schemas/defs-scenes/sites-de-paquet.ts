@@ -126,7 +126,7 @@ export function sitesDeLaScene(scene: unknown, chemin: Chemin = []): SitesDuPaqu
     const ou = { lieu: `${nom} › dialogue ${id}`, porteur: { liste: 'dialogues' as const, id } };
     liste(objet(d).reprises).forEach((r, j) => pousseCondition(out, objet(r).when, [...chemin, 'dialogues', i, 'reprises', j, 'when'], ou));
     liste(objet(d).nodes).forEach((n, j) =>
-      liste(objet(n).choices).forEach((c, k) => pousseCondition(out, objet(c).when, [...chemin, 'dialogues', i, 'nodes', j, 'choices', k, 'when'], ou)),
+      liste(objet(n).choix).forEach((c, k) => pousseCondition(out, objet(c).when, [...chemin, 'dialogues', i, 'nodes', j, 'choix', k, 'when'], ou)),
     );
   });
   for (const r of racinesDeFlow(scene))

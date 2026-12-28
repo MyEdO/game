@@ -10,7 +10,7 @@ const talents = ['talent-de-l-aube', 'talent-de-brume', 'talent-du-soir'].map((i
 }));
 const [premier, median, dernier] = talents;
 const livre = {
-  'books.json': [{ id: source.book, type: 'books', label: 'Livre des Talents de test', abbr: 'LTT', language: null, folder: null }],
+  'books.json': [{ id: source.book, type: 'books', label: 'Livre des Talents de test', abbr: 'LTT', langue: null, folder: null }],
   'talents.json': talents,
 } satisfies LivreDeTest;
 const catalogue = catalogueDeTest(livre);

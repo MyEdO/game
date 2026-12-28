@@ -193,7 +193,7 @@ export function resolveQualities(w: QualityCarrier | undefined, cat: Catalogue =
   };
   merged.forEach(retenir);
   for (const q of out.flatMap((r) => qualitesConferees(r.data, r.clauses))) if (!lues.has(refKey(q.id, q.arg))) retenir(q); // ADE II 04 l.216
-  const ecartees = new Set<string>(out.flatMap((r) => [...(r.caps?.beats ?? []), ...r.clauses.flatMap((c) => c.retire ?? [])]));
+  const ecartees = new Set<string>(out.flatMap((r) => [...(r.caps?.beats ?? []), ...r.clauses.flatMap((c) => c.remove ?? [])]));
   return indicesBaisses(out.filter((r) => !ecartees.has(r.id)).map(({ clauses: _clauses, ...r }) => r));
 }
 
@@ -511,7 +511,7 @@ export function qualiteACapacite(
 /** Ce que l'arme `w`, ses Qualités et ses altérations, ajoute au jet du Tableau des Critiques de la Blessure critique
  *  qu'elle inflige à `lieu` (`severiteDesCritiques`). ADE II 04 l.147 ; HEPG 30 l.45 */
 export const severiteDesCritiquesDe = (w: (QualityCarrier & Pick<Weapon, 'severiteDesCritiques'>) | undefined, lieu: HitLocation, cat: Catalogue): number =>
-  resolveQualities(w, cat).reduce((n, { caps }) => n + (caps?.severiteDesCritiques?.localisations.includes(critTableKeyFor(lieu)) ? caps.severiteDesCritiques.valeur : 0), w?.severiteDesCritiques ?? 0);
+  resolveQualities(w, cat).reduce((n, { caps }) => n + (caps?.severiteDesCritiques?.localisations.includes(critTableKeyFor(lieu)) ? caps.severiteDesCritiques.value : 0), w?.severiteDesCritiques ?? 0);
 
 /** Indice de Protectrice de `w` contre `attaque`, majorations comprises (`protectriceMajoree`), 0 si la qualité `cap` est
  *  absente. LDB 62 l.296 ; CRB 087 l.32-40 ; ADE II 04 l.393-394 */
@@ -520,7 +520,7 @@ function indiceDeProtectrice(w: QualityCarrier | undefined, cap: 'parryAP' | 'pa
   const base = qualites.find((r) => r.caps?.[cap]);
   return base ? qualites.reduce((n, { caps }) => {
     const m = caps?.protectriceMajoree;
-    return m && (m.contre === undefined || m.contre === attaque) ? n + m.valeur : n;
+    return m && (m.contre === undefined || m.contre === attaque) ? n + m.value : n;
   }, base.indice ?? 1) : 0;
 }
 

@@ -264,7 +264,7 @@ export interface PatchDeScene {
   lisiere?: Id<'lisiere'> | null;
 }
 
-/** Les groupes que le lieu déclare (`Scene.groups`), chacun sa valeur et son libellé (`choixDuNoeud`). */
+/** Les groupes que le lieu déclare (`Scene.groupes`), chacun sa valeur et son libellé (`choixDuNoeud`). */
 export const groupesDuLieu = (cat: Catalogue = catalogueDuProcessus()): readonly ValeurDuChoix[] => choixDuNoeud(elementDuNoeud(sceneSchema.shape.groupes), cat)!;
 
 /** La validation du projet (`validateScene`), sous le catalogue de la session et datée par la version des datasets
@@ -454,11 +454,11 @@ export interface PatchDArchitecture {
   pieces?: string[];
   apparence?: string;
   z?: number;
-  masse?: { niveaux?: number; profile?: BuildingMass['profile']; pitchDeg?: number; material?: BuildingMass['material']; ridge?: 'x' | 'y' | null; eaveSide?: BuildingMass['eaveSide'] | null };
+  masse?: { niveaux?: number; profile?: BuildingMass['profilDuToit']; pitchDeg?: number; material?: BuildingMass['material']; ridge?: 'x' | 'y' | null; eaveSide?: BuildingMass['eaveSide'] | null };
 }
 
 /** Les profils de toit et leur libellé (`roofProfileSchema`). */
-export const PROFILS_DE_TOIT = optionsDuNoeud(roofProfileSchema) as [NonNullable<RoofDefaults['profile']>, string][];
+export const PROFILS_DE_TOIT = optionsDuNoeud(roofProfileSchema) as [NonNullable<RoofDefaults['profilDuToit']>, string][];
 
 /** Les côtés d'égout bas d'un appentis (`eaveSideSchema`). */
 export const COTES_D_EGOUT = eaveSideSchema.options;

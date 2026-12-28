@@ -48,8 +48,8 @@ const source = { book: 'livre-de-base', page: 257 };
 const ops = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: liste } });
 const assourdi = { trigger: 'onHit', on: 'victime', flow: ops({ op: 'condition', id: { id: 'assourdi' }, value: 1 }) };
 const souffleDeSort = sortDeTest('souffle-de-fixture', {
-  family: 'arcane', commun: true, missile: true, effects: { kind: 'sequence', etapes: [] },
-  range: { kind: 'special', text: 'Spécial' }, target: { kind: 'special', text: 'Spécial' },
+  famille: 'arcane', commun: true, missile: true, effects: { kind: 'sequence', etapes: [] },
+  range: { kind: 'special', texte: 'Spécial' }, target: { kind: 'special', texte: 'Spécial' },
   breathAttack: { indice: { bonusOf: 'endurance' }, range: { sum: [20, { bonusOf: 'endurance' }] } },
 } as Partial<SpellData>) as SpellData;
 const TRAIT_MAGIQUE = sortDeTest('trait-de-fixture', { missile: true, damage: 8 }) as SpellData;

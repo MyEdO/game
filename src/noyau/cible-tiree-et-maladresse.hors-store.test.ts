@@ -85,7 +85,7 @@ describe('rayon en Formule', () => {
 
   it('un rayon composé se calcule sur le dé posé, avec le contexte de l’événement', () => {
     arene(joueur(0), enLigne(8));
-    dejouer({ ...blesse({ near: 'soi', radiusM: { sum: [{ sl: true }, { indiceOf: true }, D10] } }), trigger: 'onHit' }, { issue: issueDeMarge(2), indice: 1 });
+    dejouer({ ...blesse({ near: 'soi', radiusM: { sum: [{ dr: true }, { indiceOf: true }, D10] } }), trigger: 'onHit' }, { issue: issueDeMarge(2), indice: 1 });
     pose(3);
     expect(blesses()).toEqual(['a1', 'a2', 'a3', 'a4', 'a5', 'a6']);
   });
@@ -207,7 +207,7 @@ describe('schéma', () => {
     expect(fautes('onMiscast', { near: 'soi', radiusM: D10, parmi: NON_JOUEUR, auHasard: true })).toEqual([]);
   });
 
-  it.each([{ tire: 'n' }, { surLaCible: { bonusOf: 'force' } }, { sl: 'incantation' }])('refuse au rayon %j, que le déclenchement ne sait pas valoriser', (terme) => {
+  it.each([{ tire: 'n' }, { surLaCible: { bonusOf: 'force' } }, { dr: 'incantation' }])('refuse au rayon %j, que le déclenchement ne sait pas valoriser', (terme) => {
     expect(fautes('onMiscast', { near: 'soi', radiusM: { sum: [D10, { times: { of: terme, facteur: 2 } }] } })).toEqual(['on.radiusM']);
   });
 
@@ -215,7 +215,7 @@ describe('schéma', () => {
     const aDe = { near: 'soi', radiusM: D10, auHasard: true };
     for (const trigger of ['onWake', 'onOwnTestFailed']) expect(fautes(trigger, aDe)).toEqual(['on.radiusM', 'on.auHasard']);
     expect(fautes('onHorloge', aDe)).toEqual(['tousLes', 'on.radiusM', 'on.auHasard']);
-    expect(fautes('onOwnTestFailed', { near: 'soi', radiusM: { sl: true } })).toEqual([]);
+    expect(fautes('onOwnTestFailed', { near: 'soi', radiusM: { dr: true } })).toEqual([]);
     const gratuite = (on: unknown) => (parserSousCatalogue(triggeredEffectSchema, { trigger: 'onHit', on, flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate' }] } } }, catalogueDuProcessus()).error?.issues ?? []).map((i) => i.path.join('.'));
     expect(gratuite(aDe)).toEqual(['on.radiusM', 'on.auHasard']);
     expect(gratuite('soi')).toEqual([]);

@@ -69,12 +69,12 @@ export function nommerLaCible(s: Jeu & Partial<CatalogueDeLaPartie>, designee: C
   return { designee, nom: nomDeLaPersonne(s, designee.personne) };
 }
 
-/** `v` où chaque cible à désigner (`aDesigner`), à toute profondeur, est `cible`. Immuable. */
+/** `v` où chaque cible à désigner (`aDesigner`), à toute profondeur, est la `target` `cible`. Immuable. */
 export function avecLaCible<T>(v: T, cible: CibleNommee): T {
   if (Array.isArray(v)) return v.map((x: unknown) => avecLaCible(x, cible)) as T;
   if (typeof v !== 'object' || v === null) return v;
   const { aDesigner, ...reste } = v as { aDesigner?: true };
-  return { ...Object.fromEntries(Object.entries(reste).map(([k, x]) => [k, avecLaCible(x, cible)])), ...(aDesigner ? { cible } : {}) } as T;
+  return { ...Object.fromEntries(Object.entries(reste).map(([k, x]) => [k, avecLaCible(x, cible)])), ...(aDesigner ? { target: cible } : {}) } as T;
 }
 
 /** Les offres que décline l'offre `offre` au lieu `lieu` (`OffreDEtablissement.parCible`), à prendre par chaque héros vivant du groupe
@@ -191,7 +191,7 @@ function faitsDeLaCible(s: Jeu & Partial<CatalogueDeLaPartie>, c: CibleDesignee,
 
 /** Ce que le héros `heroId` apprend de la cible de l'op `o` (`faitsDeLaCible`), une entrée par fait. LDB 23 l.218 ; CRB 048 l.212 */
 export function renseignerSurLaCible(s: Jeu & Partial<CatalogueDeLaPartie>, o: Extract<GameOp, { op: 'renseignerSurLaCible' }>, heroId: string): EntreeDuJournal[] {
-  const cible = garanti(o.cible, o.op, 'cible posée par la composition (`flowDeLActivite`)');
+  const cible = garanti(o.target, o.op, 'cible posée par la composition (`flowDeLActivite`)');
   const nom = nomDe(garanti(membreParId(s, heroId), heroId, 'héros renseigné'));
   return faitsDeLaCible(s, cible.designee, o.revele, !!o.faux)
     .map(({ fait, id }) => entreeDeDonnee({ category: CATEGORIE_DU_FAIT[fait], id }, { nature: 'renseignement', nom, cible: dataLabel(cible.nom), fait }));

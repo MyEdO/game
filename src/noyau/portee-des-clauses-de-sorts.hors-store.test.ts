@@ -184,7 +184,7 @@ describe('Crevasse : la chute (VDM 04 l.339)', () => {
   });
   it('dix mètres au plus', () => {
     const chute = JSON.stringify(sort('crevasse-lumiere').effects);
-    expect(chute).toContain('"hauteur":{"metres":3,"perSL":{"every":2,"formule":1,"de":"option"},"max":10}');
+    expect(chute).toContain('"hauteur":{"metres":3,"parDR":{"every":2,"formule":1,"de":"option"},"max":10}');
   });
 });
 

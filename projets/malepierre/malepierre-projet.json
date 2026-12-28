@@ -6387,7 +6387,7 @@
       {
        "id": "accueil",
        "desc": "« Asseyez-vous. Non, pas là, il y a du sang. Montrez-moi où vous avez mal. »\n\n*Elle lave ses mains dans une eau déjà rouge.*",
-       "choices": [
+       "choix": [
         {
          "id": "r1",
          "label": "« Personne n’est blessé. Pas encore. »",
@@ -6418,7 +6418,7 @@
       {
        "id": "pas-encore",
        "desc": "« Alors vous n’êtes pas encore allés dans la cité. Revenez me voir après. Tout le monde revient me voir après. Enfin, presque tout le monde. »",
-       "choices": [
+       "choix": [
         {
          "id": "r1",
          "label": "« Où fait-on soigner les blessés graves ? »",
@@ -6435,7 +6435,7 @@
       {
        "id": "ou",
        "desc": "« Ici, je bande et je prie. Pour recoudre, il faut un hospice. Il y en a un au Havre de Sigmar, au nord. Et des lits au Temple de Morr et au Roc, si leurs maîtres vous laissent entrer. »",
-       "choices": [
+       "choix": [
         {
          "id": "r1",
          "label": "« La pierre verte rend-elle malade ? »",
@@ -6452,7 +6452,7 @@
       {
        "id": "pierre",
        "desc": "« J’ai soigné un homme qui en gardait un éclat dans sa poche. Un petit. »\n\n*Elle regarde sa propre main, et compte ses doigts.*\n\n« Il en avait sept, à la fin. Ne la gardez pas sur vous. Vendez-la, enterrez-la, mais ne la gardez pas. »",
-       "choices": [
+       "choix": [
         {
          "id": "r1",
          "label": "« Merci, ma sœur. »"
@@ -6470,7 +6470,7 @@
       {
        "id": "accueil",
        "desc": "« Halte. Ah, vous sortez ? Alors ce n’est pas halte. C’est bonne chance. »\n\n*Il note quelque chose sur une planche. La colonne des départs est bien plus longue que celle des retours.*",
-       "choices": [
+       "choix": [
         {
          "id": "r1",
          "label": "« Qu’y a-t-il derrière cette porte ? »",
@@ -6494,7 +6494,7 @@
       {
        "id": "porte",
        "desc": "« La route, puis la Porte Sud. Les gens d’Essen passent par là, il n’y a pas d’autre chemin. Fouillez l’arche avant de passer dessous. Ceux d’hier ne l’ont pas fait. »",
-       "choices": [
+       "choix": [
         {
          "id": "r1",
          "label": "« Qui tient les rues, en ce moment ? »",
@@ -6511,7 +6511,7 @@
       {
        "id": "rues",
        "desc": "« Ça change chaque semaine. Regardez votre plan avant de partir : ce qui est à quelqu’un porte sa couleur. Ce qui n’est à personne, c’est pire. On ne sait pas pourquoi. »",
-       "choices": [
+       "choix": [
         {
          "id": "r1",
          "label": "« Qu’y a-t-il derrière cette porte ? »",
@@ -6638,7 +6638,7 @@
           "lieu": {
            "id": "bourg"
           },
-          "qui": "hedda"
+          "who": "hedda"
          },
          "when": {
           "kind": "any",
@@ -19234,7 +19234,7 @@
           "lieu": {
            "id": "quartier-pauvre"
           },
-          "qui": "kratch"
+          "who": "kratch"
          },
          "when": {
           "kind": "any",
@@ -22774,7 +22774,7 @@
           "lieu": {
            "id": "manoir-des-sorciers"
           },
-          "qui": "joost"
+          "who": "joost"
          },
          "when": {
           "kind": "any",
@@ -33885,7 +33885,7 @@
           "lieu": {
            "id": "quais"
           },
-          "qui": "ambros"
+          "who": "ambros"
          },
          "when": {
           "kind": "any",
@@ -47182,7 +47182,7 @@
           "lieu": {
            "id": "roc"
           },
-          "qui": "hiltrud"
+          "who": "hiltrud"
          },
          "when": {
           "kind": "any",
@@ -51401,7 +51401,7 @@
           "lieu": {
            "id": "porte-ouest"
           },
-          "qui": "grozag"
+          "who": "grozag"
          },
          "when": {
           "kind": "any",
@@ -79962,7 +79962,7 @@
           "lieu": {
            "id": "executions"
           },
-          "qui": "eberhart"
+          "who": "eberhart"
          },
          "when": {
           "kind": "any",
@@ -83883,7 +83883,7 @@
           "lieu": {
            "id": "temple-de-morr"
           },
-          "qui": "casimir"
+          "who": "casimir"
          },
          "when": {
           "kind": "any",
@@ -93138,7 +93138,7 @@
         }
        ],
        "niveaux": 1,
-       "profile": "gable",
+       "profilDuToit": "gable",
        "pitchDeg": 52,
        "material": {
         "id": "toit-ardoise"
@@ -93157,7 +93157,7 @@
         }
        ],
        "niveaux": 1,
-       "profile": "gable",
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "tuile"
@@ -93176,7 +93176,7 @@
         }
        ],
        "niveaux": 1,
-       "profile": "gable",
+       "profilDuToit": "gable",
        "pitchDeg": 66,
        "material": {
         "id": "toit-ardoise"
@@ -93195,7 +93195,7 @@
         }
        ],
        "niveaux": 1,
-       "profile": "gable",
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "chaume"
@@ -104444,7 +104444,7 @@
         }
        ],
        "niveaux": 1,
-       "profile": "hip",
+       "profilDuToit": "hip",
        "pitchDeg": 44,
        "material": {
         "id": "chaume"
@@ -104463,7 +104463,7 @@
         }
        ],
        "niveaux": 1,
-       "profile": "hip",
+       "profilDuToit": "hip",
        "pitchDeg": 44,
        "material": {
         "id": "chaume"
@@ -104482,7 +104482,7 @@
         }
        ],
        "niveaux": 1,
-       "profile": "hip",
+       "profilDuToit": "hip",
        "pitchDeg": 44,
        "material": {
         "id": "chaume"
@@ -104501,7 +104501,7 @@
         }
        ],
        "niveaux": 1,
-       "profile": "hip",
+       "profilDuToit": "hip",
        "pitchDeg": 44,
        "material": {
         "id": "chaume"
@@ -104520,7 +104520,7 @@
         }
        ],
        "niveaux": 1,
-       "profile": "hip",
+       "profilDuToit": "hip",
        "pitchDeg": 44,
        "material": {
         "id": "chaume"
@@ -104539,7 +104539,7 @@
         }
        ],
        "niveaux": 1,
-       "profile": "gable",
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "chaume"
@@ -104558,7 +104558,7 @@
         }
        ],
        "niveaux": 1,
-       "profile": "gable",
+       "profilDuToit": "gable",
        "pitchDeg": 52,
        "material": {
         "id": "chaume"
@@ -108584,7 +108584,7 @@
         }
        ],
        "niveaux": 1,
-       "profile": "gable",
+       "profilDuToit": "gable",
        "pitchDeg": 66,
        "material": {
         "id": "toit-ardoise"
@@ -108603,7 +108603,7 @@
         }
        ],
        "niveaux": 1,
-       "profile": "gable",
+       "profilDuToit": "gable",
        "pitchDeg": 68,
        "material": {
         "id": "toit-ardoise"
@@ -108622,7 +108622,7 @@
         }
        ],
        "niveaux": 1,
-       "profile": "gable",
+       "profilDuToit": "gable",
        "pitchDeg": 55,
        "material": {
         "id": "tuile"
@@ -108641,7 +108641,7 @@
         }
        ],
        "niveaux": 1,
-       "profile": "gable",
+       "profilDuToit": "gable",
        "pitchDeg": 62,
        "material": {
         "id": "toit-ardoise"
@@ -108660,7 +108660,7 @@
         }
        ],
        "niveaux": 1,
-       "profile": "gable",
+       "profilDuToit": "gable",
        "pitchDeg": 58,
        "material": {
         "id": "tuile"
@@ -108679,7 +108679,7 @@
         }
        ],
        "niveaux": 1,
-       "profile": "gable",
+       "profilDuToit": "gable",
        "pitchDeg": 62,
        "material": {
         "id": "toit-ardoise"
@@ -108698,7 +108698,7 @@
         }
        ],
        "niveaux": 1,
-       "profile": "gable",
+       "profilDuToit": "gable",
        "pitchDeg": 60,
        "material": {
         "id": "tuile"
@@ -108717,7 +108717,7 @@
         }
        ],
        "niveaux": 1,
-       "profile": "gable",
+       "profilDuToit": "gable",
        "pitchDeg": 52,
        "material": {
         "id": "chaume"
@@ -108736,7 +108736,7 @@
         }
        ],
        "niveaux": 1,
-       "profile": "gable",
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "chaume"
@@ -115224,7 +115224,7 @@
         }
        ],
        "niveaux": 2,
-       "profile": "gable",
+       "profilDuToit": "gable",
        "pitchDeg": 46,
        "material": {
         "id": "toit-ardoise"
@@ -115243,7 +115243,7 @@
         }
        ],
        "niveaux": 2,
-       "profile": "hip",
+       "profilDuToit": "hip",
        "pitchDeg": 72,
        "material": {
         "id": "toit-ardoise"
@@ -120304,7 +120304,7 @@
         }
        ],
        "niveaux": 2,
-       "profile": "gable",
+       "profilDuToit": "gable",
        "pitchDeg": 32,
        "material": {
         "id": "toit-ardoise"
@@ -135624,7 +135624,7 @@
         }
        ],
        "niveaux": 2,
-       "profile": "hip",
+       "profilDuToit": "hip",
        "pitchDeg": 68,
        "material": {
         "id": "toit-ardoise"
@@ -139993,7 +139993,7 @@
         }
        ],
        "niveaux": 1,
-       "profile": "gable",
+       "profilDuToit": "gable",
        "pitchDeg": 40,
        "material": {
         "id": "tuile"
@@ -140012,7 +140012,7 @@
         }
        ],
        "niveaux": 1,
-       "profile": "gable",
+       "profilDuToit": "gable",
        "pitchDeg": 50,
        "material": {
         "id": "tuile"
@@ -142467,7 +142467,7 @@
       {
        "id": "accueil",
        "desc": "« Entrez, mais essuyez vos bottes. On a lavé ce matin, et on lavera encore ce soir. »\n\n« Il me reste des lits. C’est une bonne nouvelle pour vous. Pour ceux qui les ont laissés, un peu moins. »",
-       "choices": [
+       "choix": [
         {
          "id": "r1",
          "label": "« Qui soigne, ici ? »",
@@ -142491,7 +142491,7 @@
       {
        "id": "soin",
        "desc": "« Sœur Mathilde, sous l’enseigne. Elle recousait des selles avant la comète. Elle dit que c’est pareil, en plus bruyant. »",
-       "choices": [
+       "choix": [
         {
          "id": "r1",
          "label": "« Priez pour nous, mon père. »",
@@ -142508,7 +142508,7 @@
       {
        "id": "priere",
        "desc": "*Il ferme les yeux un moment, puis les rouvre.*\n\n« C’est fait. Maintenant, faites votre part : revenez. »",
-       "choices": [
+       "choix": [
         {
          "id": "r1",
          "label": "« Qui soigne, ici ? »",
@@ -148797,7 +148797,7 @@
       {
        "id": "accueil",
        "desc": "« Montre-montre où ça saigne. Non, pas toi, l’autre. Celui qui ne couine plus. »\n\n*Il enfile un boyau de chat dans une aiguille à filet, puis lèche l’aiguille.*",
-       "choices": [
+       "choix": [
         {
          "id": "soins",
          "label": "« Recouds les blessés. »",
@@ -148860,7 +148860,7 @@
       {
        "id": "n1",
        "desc": "« Trois-quatre. Peut-être deux. »\n\n*Il compte sur ses griffes, s’arrête, et cache sa patte.*\n\n« Les morts ne paient pas. Alors Snikt fait attention-attention. »",
-       "choices": [
+       "choix": [
         {
          "id": "retour",
          "label": "« Autre chose, Recouseur. »",
@@ -148877,7 +148877,7 @@
       {
        "id": "n2",
        "desc": "« Non-non-non ! Ça guérit trop. Ça guérit des choses qui n’étaient pas là avant. »",
-       "choices": [
+       "choix": [
         {
          "id": "retour",
          "label": "« Autre chose, Recouseur. »",
@@ -148902,7 +148902,7 @@
       {
        "id": "accueil",
        "desc": "*Une jeune ratte, l’oreille collée à la voûte. Elle lève une griffe pour vous faire taire.*\n\n« Bottes-bottes, là-haut. Deux paires. Une seule revient. »",
-       "choices": [
+       "choix": [
         {
          "id": "r1",
          "label": "« Qui marche au-dessus de nous ? »",
@@ -148926,7 +148926,7 @@
       {
        "id": "n1",
        "desc": "« Tout le monde ! Les chapeaux noirs qui brûlent, les morts qui traînent, les grands verts qui crient. Personne ne regarde par terre. Jamais-jamais. »",
-       "choices": [
+       "choix": [
         {
          "id": "retour",
          "label": "« Écoute encore. »",
@@ -148943,7 +148943,7 @@
       {
        "id": "n2",
        "desc": "« Haute-haute. Des échelles, des cordes, des trous partout. Le clan y verrait tout. Mais pas tout seuls : Kratch a des rats qui attendent. »",
-       "choices": [
+       "choix": [
         {
          "id": "retour",
          "label": "« Écoute encore. »",
@@ -150429,7 +150429,7 @@
       {
        "id": "accueil",
        "desc": "« Asseyez-vous là. Non, pas là : là, c’est pour les autres clients. »\n\n*Il lave un crochet, puis un second, plus petit.*\n\n« Je sais où passent les veines. C’est le métier. »",
-       "choices": [
+       "choix": [
         {
          "id": "soins",
          "label": "« Remets nos blessés debout. »",
@@ -150492,7 +150492,7 @@
       {
        "id": "n1",
        "desc": "« Qui d’autre ? Je connais chaque os par le bruit qu’il fait. Un os qui casse et un os qu’on remet, c’est le même bruit, à l’envers. »",
-       "choices": [
+       "choix": [
         {
          "id": "retour",
          "label": "« Encore un mot, bourreau. »",
@@ -150509,7 +150509,7 @@
       {
        "id": "n2",
        "desc": "*Il regarde longuement vos mains, l’une après l’autre.*\n\n« Ceux-là ne s’allongent pas sur cette table. »",
-       "choices": [
+       "choix": [
         {
          "id": "retour",
          "label": "« Encore un mot, bourreau. »",
@@ -150534,7 +150534,7 @@
       {
        "id": "accueil",
        "desc": "« Priez avant de sortir. Au retour, on n’a plus toujours les deux mains pour les joindre. »\n\n*Il relève une bougie tombée devant l’autel.*",
-       "choices": [
+       "choix": [
         {
          "id": "r1",
          "label": "« Que voit-on dans les ateliers des Artisans ? »",
@@ -150558,7 +150558,7 @@
       {
        "id": "n1",
        "desc": "« Des lueurs vertes, la nuit. Et des coups de marteau. Il n’y a plus un artisan là-bas depuis trois ans. »",
-       "choices": [
+       "choix": [
         {
          "id": "retour",
          "label": "« Une autre question, mon frère. »",
@@ -150575,7 +150575,7 @@
       {
        "id": "n2",
        "desc": "« Un signe de Sigmar, disent les uns. Une punition, disent les autres. Moi, je balaie la chapelle. La poussière y est verte, depuis. »",
-       "choices": [
+       "choix": [
         {
          "id": "retour",
          "label": "« Une autre question, mon frère. »",
@@ -151958,7 +151958,7 @@
       {
        "id": "accueil",
        "desc": "« Viens là, petit. Ça pousse ou ça saigne ? Si ça pousse, on laisse. »\n\n*Elle chantonne une berceuse. Une deuxième voix la suit, sans que sa bouche bouge.*",
-       "choices": [
+       "choix": [
         {
          "id": "soins",
          "label": "« Ça saigne, Mère. Referme-nous. »",
@@ -152021,7 +152021,7 @@
       {
        "id": "n1",
        "desc": "« Alors on aurait de la chance. »\n\n*Elle remonte son châle sur son cou. Trop tard : le cou a cligné.*",
-       "choices": [
+       "choix": [
         {
          "id": "retour",
          "label": "« Dis-moi autre chose, Mère. »",
@@ -152038,7 +152038,7 @@
       {
        "id": "n2",
        "desc": "« Ici. Pose ta main sur la coque. Tu les sens ? Ils ont chaud, maintenant. »",
-       "choices": [
+       "choix": [
         {
          "id": "retour",
          "label": "« Dis-moi autre chose, Mère. »",
@@ -152063,7 +152063,7 @@
       {
        "id": "accueil",
        "desc": "*Une grande bête à cornes monte la garde près de l’idole. Elle vous flaire, puis s’écarte d’un pas.*\n\n« Toi. Odeur de la maison. »",
-       "choices": [
+       "choix": [
         {
          "id": "r1",
          "label": "« Que dit la voix, cette nuit ? »",
@@ -152080,7 +152080,7 @@
       {
        "id": "n1",
        "desc": "« Dit : dehors. Dit : la rue des marchands. »\n\n*Il gratte le pont du sabot. Le bois gémit comme une personne.*\n\n« Dit : vite. »",
-       "choices": [
+       "choix": [
         {
          "id": "retour",
          "label": "« Écoute-moi encore. »",
@@ -153601,7 +153601,7 @@
       {
        "id": "accueil",
        "desc": "« Chirurgien de marine, douze ans. J’ai amputé pendant des tempêtes. Ici au moins, le sol ne bouge pas. »\n\n*Une lame du parquet se soulève lentement derrière lui, puis retombe.*",
-       "choices": [
+       "choix": [
         {
          "id": "soins",
          "label": "« Occupez-vous de nos blessés. »",
@@ -153664,7 +153664,7 @@
       {
        "id": "n1",
        "desc": "« Non. Page quatre du contrat, en petits caractères. Je les ai lus après, moi aussi. »",
-       "choices": [
+       "choix": [
         {
          "id": "retour",
          "label": "« Une autre question, docteur. »",
@@ -153681,7 +153681,7 @@
       {
        "id": "n2",
        "desc": "« Deux fois. La première, j’ai coupé trop tard. La seconde, trop tôt. »",
-       "choices": [
+       "choix": [
         {
          "id": "retour",
          "label": "« Une autre question, docteur. »",
@@ -153706,7 +153706,7 @@
       {
        "id": "accueil",
        "desc": "« Les bailleurs demandent un rapport par semaine. J’écris “en bonne voie”. C’est toujours vrai, en route vers quelque chose. »",
-       "choices": [
+       "choix": [
         {
          "id": "r1",
          "label": "« Pourquoi la Tour de l’Horloge ? »",
@@ -153730,7 +153730,7 @@
       {
        "id": "n1",
        "desc": "« On y voit tout le monde arriver. Une concurrence qu’on voit venir coûte moitié moins cher à enterrer. J’ai fait le calcul. »",
-       "choices": [
+       "choix": [
         {
          "id": "retour",
          "label": "« Revenons aux comptes. »",
@@ -153747,7 +153747,7 @@
       {
        "id": "n2",
        "desc": "« Alors la ligne est barrée, et on engage les suivants. »\n\n*Elle vous montre la page. Il y a beaucoup de lignes barrées.*",
-       "choices": [
+       "choix": [
         {
          "id": "retour",
          "label": "« Revenons aux comptes. »",
@@ -155144,7 +155144,7 @@
       {
        "id": "accueil",
        "desc": "« Vivant ? Ah. C’est plus long, alors. »\n\n*Elle range un bocal, en sort un autre, et vous sourit comme on sourit à un beau tissu.*",
-       "choices": [
+       "choix": [
         {
          "id": "soins",
          "label": "« Recousez ceux qui servent encore. »",
@@ -155207,7 +155207,7 @@
       {
        "id": "n1",
        "desc": "« Du fil, de la cire, un peu de rembourrage. Eux, au moins, ne bougent pas pendant qu’on travaille. Sauf un. »",
-       "choices": [
+       "choix": [
         {
          "id": "retour",
          "label": "« Autre chose, dame Elfriede. »",
@@ -155224,7 +155224,7 @@
       {
        "id": "n2",
        "desc": "« Des morts ? Ils tiennent leurs promesses, eux. »",
-       "choices": [
+       "choix": [
         {
          "id": "retour",
          "label": "« Autre chose, dame Elfriede. »",
@@ -155249,7 +155249,7 @@
       {
        "id": "accueil",
        "desc": "*Un tout jeune homme en livrée, gris comme un cierge. Il s’incline. Quelque chose craque.*\n\n« Mon… maître… reçoit… »",
-       "choices": [
+       "choix": [
         {
          "id": "r1",
          "label": "« Que se passe-t-il à la Porte Sud ? »",
@@ -155266,7 +155266,7 @@
       {
        "id": "n1",
        "desc": "« Ils… entrent. Chauds. Bruyants. »\n\n*Il met longtemps à trouver le mot suivant.*\n\n« Ils… ne ferment… jamais… la porte. »",
-       "choices": [
+       "choix": [
         {
          "id": "retour",
          "label": "*Vous attendez qu’il ait fini de se redresser.*",
@@ -156785,7 +156785,7 @@
       {
        "id": "accueil",
        "desc": "« Respirez. Encore. Bien : vous n’êtes pas venue mourir, seulement vous plaindre. »\n\n*Elle déchire une bande de lin avec les dents.*",
-       "choices": [
+       "choix": [
         {
          "id": "soins",
          "label": "« Pansez nos blessées. »",
@@ -156848,7 +156848,7 @@
       {
        "id": "n1",
        "desc": "« Je leur tiens la main. Puis je garde le marteau, et je le donne à la suivante. »",
-       "choices": [
+       "choix": [
         {
          "id": "retour",
          "label": "« Encore une question, ma sœur. »",
@@ -156865,7 +156865,7 @@
       {
        "id": "n2",
        "desc": "« Elle tient l’hospice, dehors, pour qui franchit la porte. Moi, je tiens les Sœurs. Ce sont de plus mauvaises malades. »",
-       "choices": [
+       "choix": [
         {
          "id": "retour",
          "label": "« Encore une question, ma sœur. »",
@@ -156890,7 +156890,7 @@
       {
        "id": "accueil",
        "desc": "*Elle frappe un mannequin de paille, compte, recommence. Le mannequin porte un collier de dents peintes.*\n\n« Quarante-neuf. Cinquante. Pardon, ma sœur, je ne vous avais pas vue. »",
-       "choices": [
+       "choix": [
         {
          "id": "r1",
          "label": "« Pourquoi garder le Pont du Milieu ? »",
@@ -156914,7 +156914,7 @@
       {
        "id": "n1",
        "desc": "« Tout passe dessus. Les chariots de pierre verte aussi. Mère Hiltrud dit qu’un pont, ça se tient à quatre. Elle a dit ça en nous regardant toutes les trois. »",
-       "choices": [
+       "choix": [
         {
          "id": "retour",
          "label": "« Reposez votre bras un instant. »",
@@ -156931,7 +156931,7 @@
       {
        "id": "n2",
        "desc": "« Oui. Mais je frappe quand même. On m’a dit que c’était tout le secret. »",
-       "choices": [
+       "choix": [
         {
          "id": "retour",
          "label": "« Reposez votre bras un instant. »",
@@ -158395,7 +158395,7 @@
       {
        "id": "accueil",
        "desc": "« Ça bouge encore ? Alors ça s’répare. »\n\n*Il fouille un seau de clous, en choisit un, l’essuie sur sa langue.*",
-       "choices": [
+       "choix": [
         {
          "id": "soins",
          "label": "« Répare les gars. »",
@@ -158458,7 +158458,7 @@
       {
        "id": "n1",
        "desc": "« Sur Brogg. Et sur Zag. Et sur l’aut’ Zag. »\n\n*Il réfléchit.*\n\n« Maint’nant y a plus qu’un Zag. »",
-       "choices": [
+       "choix": [
         {
          "id": "retour",
          "label": "« Attends, j’ai pas fini. »",
@@ -158475,7 +158475,7 @@
       {
        "id": "n2",
        "desc": "« Moi ? Non. »",
-       "choices": [
+       "choix": [
         {
          "id": "retour",
          "label": "« Attends, j’ai pas fini. »",
@@ -158500,7 +158500,7 @@
       {
        "id": "accueil",
        "desc": "« J’ai rien volé ! Enfin, rien à toi. Enfin, pas aujourd’hui. »\n\n*Il cache une botte derrière son dos. Il y a encore un pied dedans.*",
-       "choices": [
+       "choix": [
         {
          "id": "r1",
          "label": "« T’as vu quoi, aux Baraquements ? »",
@@ -158524,7 +158524,7 @@
       {
        "id": "n1",
        "desc": "« Des piques ! Des casques ! Des tas ! Et pas beaucoup d’monde pour les garder. Enfin, si, un peu. Enfin, prends des orcs devant. »",
-       "choices": [
+       "choix": [
         {
          "id": "retour",
          "label": "« Et encore ? »",
@@ -158541,7 +158541,7 @@
       {
        "id": "n2",
        "desc": "« C’est toi, chef ! »\n\n*Il jette un coup d’œil à Grozag, puis baisse la voix.*\n\n« C’est lui, chef. »",
-       "choices": [
+       "choix": [
         {
          "id": "retour",
          "label": "« Et encore ? »",

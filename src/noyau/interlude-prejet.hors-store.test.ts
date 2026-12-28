@@ -36,7 +36,7 @@ const COUTEAU_DE_HARALD = { uid: 'arme-1', trappingId: 'couteau-de-harald', labe
 const AMULETTE = { uid: 'art-1', label: 'Amulette étrange', kind: 'trapping', qualities: [], enc: 0, equipped: false, identified: false } as unknown as ItemInstance;
 /** Les Compétences avancées que le Vétéran instruit a apprises. */
 const INSTRUCTION: [string, string?][] = [['priere'], ['recherche'], ['projectiles', 'arc'], ['augure']];
-const SORTS_DE_FEU = spells.filter((sp) => sp.family === 'arcane' && sp.subType === 'Feu').map((sp) => sp.id).slice(0, 4);
+const SORTS_DE_FEU = spells.filter((sp) => sp.famille === 'arcane' && sp.subType === 'Feu').map((sp) => sp.id).slice(0, 4);
 
 /** Le Vétéran (soldat), sorcier du Feu instruit en Savoir (Magie), forgeron, riche de 1000 PX, qui porte une arme inhabituelle, un artefact,
  *  une Peur et un Péché : chaque Activité du catalogue trouve sa cible. */

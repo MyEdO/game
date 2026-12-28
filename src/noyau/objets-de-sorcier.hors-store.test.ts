@@ -36,19 +36,19 @@ const ARCANES = 'magie-des-arcanes-de-la-robe';
 const ROBE = 'robe-temoin';
 const BATON = 'baton-temoin';
 const domaine = (id: string, reste: Partial<Domaine> = {}): Domaine => ({ id, type: 'domains', label: id, arcane: { id: 'feu' }, windModifiers: [], source, ...reste } as Domaine);
-const SORT_A = sortDeTest('sort-a-de-la-robe', { domainId: { id: A } as never });
-const SORT_SOMBRE = sortDeTest('sort-sombre-de-la-robe', { domainId: { id: SOMBRE } as never });
-const PRIERE = sortDeTest('priere-de-la-robe', { family: 'beni' });
+const SORT_A = sortDeTest('sort-a-de-la-robe', { domain: { id: A } as never });
+const SORT_SOMBRE = sortDeTest('sort-sombre-de-la-robe', { domain: { id: SOMBRE } as never });
+const PRIERE = sortDeTest('priere-de-la-robe', { famille: 'beni' });
 const sortANi = (nom: string, cn: number, reste: Parameters<typeof sortDeTest>[1]) => sortDeTest(nom, { cn, ...reste });
 const anatomie = (domains: readonly string[]) => ({ type: 'Type', domains, xp: 0, components: '', conditions: '', sacrifices: '', consequences: '' });
 const SORTS_A_NI = {
-  associe: sortANi('associe-au-baton', 3, { domainId: { id: A } as never }),
-  nul: sortANi('nul-au-baton', 0, { domainId: { id: A } as never }),
-  autre: sortANi('autre-que-le-baton', 3, { domainId: { id: B } as never }),
+  associe: sortANi('associe-au-baton', 3, { domain: { id: A } as never }),
+  nul: sortANi('nul-au-baton', 0, { domain: { id: A } as never }),
+  autre: sortANi('autre-que-le-baton', 3, { domain: { id: B } as never }),
   commun: sortANi('commun-au-baton', 3, { commun: true }),
-  rituel: sortANi('rituel-au-baton', 5, { domainId: { id: A } as never, isRitual: true, ritual: anatomie([A]) as never }),
+  rituel: sortANi('rituel-au-baton', 5, { domain: { id: A } as never, isRitual: true, ritual: anatomie([A]) as never }),
   rituelOuvert: sortANi('rituel-ouvert-au-baton', 5, { isRitual: true, ritual: anatomie([]) as never }),
-  mineure: sortANi('mineure-au-baton', 3, { family: 'mineure' }),
+  mineure: sortANi('mineure-au-baton', 3, { famille: 'mineure' }),
 };
 
 const catalogueDeLaRobe = (fond: Catalogue): Catalogue => {
@@ -131,12 +131,12 @@ describe('le DR d’une robe selon son Domaine (VDM 12 l.11, l.23)', () => {
 
 describe('la tenue appropriée au Vent (LDB 46 l.150), règle optionnelle éteinte par défaut', () => {
   const [VENT_A, VENT_B] = ['vent-a-de-la-tenue', 'vent-b-de-la-tenue'];
-  const [SORT_VA, SORT_VB] = [VENT_A, VENT_B].map((id) => sortDeTest(`sort-${id}`, { domainId: { id } as never }));
+  const [SORT_VA, SORT_VB] = [VENT_A, VENT_B].map((id) => sortDeTest(`sort-${id}`, { domain: { id } as never }));
   const sousLaRegle = (cat: Catalogue, active?: boolean): Catalogue => {
     const livre = livreDe(cat);
     const c = catalogueDeTest({
       ...livre, coeur: cat.composition.coeur,
-      'domains.json': [...(livre['domains.json'] ?? []), domaine(VENT_A, { wind: 'Vent A' } as Partial<Domaine>), domaine(VENT_B, { wind: 'Vent B' } as Partial<Domaine>)],
+      'domains.json': [...(livre['domains.json'] ?? []), domaine(VENT_A, { ventDeMagie: 'Vent A' } as Partial<Domaine>), domaine(VENT_B, { ventDeMagie: 'Vent B' } as Partial<Domaine>)],
       'spells.json': [...(livre['spells.json'] ?? []), SORT_VA, SORT_VB] as never,
     });
     return active === undefined ? c : { ...c, composition: { ...c.composition, regles: { ...c.composition.regles, 'magie-tenue-du-vent': active } } };

@@ -54,7 +54,7 @@ const SOUFFLE = {
 /** ZI 02 l.60 */
 const BAVE = {
   id: 'bave-de-test', type: 'breath-types', label: 'Bave', source: zoo, bypass: 'all', rendu: { id: 'souffle-gluant' },
-  effets: ops({ op: 'effetsDeclenches', effet: 'bave-gluante', durationRounds: { bonusOf: 'endurance' }, effects: [{ trigger: 'onTurnStart', on: 'soi', flow: {
+  effects: ops({ op: 'effetsDeclenches', effet: 'bave-gluante', durationRounds: { bonusOf: 'endurance' }, effects: [{ trigger: 'onTurnStart', on: 'soi', flow: {
     kind: 'test', test: { characteristic: 'agilite', difficulty: 'accessible' }, reussite: rien, echec: ops({ op: 'condition', id: { id: 'a-terre' } }),
   } }] }),
 };
@@ -63,13 +63,13 @@ const cauchemars = (parDR: object) => ({
   kind: 'si', condition: { kind: 'compare', subject: { who: 'target', field: 'blessuresRecues' }, op: '>', value: 0 },
   alors: { kind: 'sequence', etapes: [
     { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire', contexte: 'toxineAmbiante' }, reussite: rien,
-      echec: ops({ op: 'condition', id: { id: 'brise' }, value: 2, valuePerSL: { every: 1, amount: 1, onFailure: true, ...parDR } }) },
+      echec: ops({ op: 'condition', id: { id: 'brise' }, value: 2, valueParDR: { every: 1, amount: 1, enCasDEchec: true, ...parDR } }) },
     ops({ op: 'beginPsych', type: { id: 'peur' }, indice: 2 }),
   ] },
 });
 const CAUCHEMARS = {
   id: 'cauchemars-de-test', type: 'breath-types', label: 'Cauchemars', source: zoo, bypass: 'all', rendu: { id: 'souffle-de-cauchemars' },
-  effets: cauchemars({}), variants: [{ when: { coeur: '5e' }, effets: cauchemars({ apresLePremier: true }) }],
+  effects: cauchemars({}), variants: [{ when: { coeur: '5e' }, effects: cauchemars({ apresLePremier: true }) }],
 };
 
 const livre = livreDe(catalogueDuBanc(SANS_DEROUTE));

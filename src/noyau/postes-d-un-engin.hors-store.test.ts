@@ -59,7 +59,7 @@ poserLeDataset('vehicles', (l) => {
   const engin = (id: string, reserve: string, plus: object) => ({ ...charrette, id, label: id, reserve: { id: reserve }, hull: { char: { endurance: 25, B: 60 }, bodyShape: 'vehicule' }, ...plus });
   return [...l,
     engin('blinde-de-test', VAPEUR, {
-      bords: [{ id: 'dedans', places: 5, ferme: true }, { id: 'dessus', places: 2 }],
+      bords: [{ id: 'dedans', places: 5, closed: true }, { id: 'dessus', places: 2 }],
       stations: [{ ...ligne('chaudiere', 1, 'dedans'), unParRound: true }, ligne('tir', 2, 'dedans'), ligne('banc-de-test', 5, 'dedans'), ligne('vanne-de-test', 1, 'dedans'), ligne('trappe', 1, 'dessus'), ligne('toit-de-test', 5, 'dessus')],
     }),
     engin('manege-de-test', RESSORT, { stations: [{ station: { id: 'tir' } }] }),
@@ -83,7 +83,7 @@ const homme = (id: string, x: number, y: number, station?: string, plus: object 
 }) as unknown as SceneEntity;
 interface Piece { engin?: string; prix?: number; en?: string; station?: string | null; unParRound?: true }
 const arme = ({ engin = 'canon-de-test', prix, en = VAPEUR, station = 'tir', unParRound }: Piece) =>
-  ({ engin: { id: engin }, loaded: true, ammo: { [MUNITION]: 9 }, ...(prix ? { cout: { en: { id: en }, points: prix } } : {}), ...(station ? { station: { id: station } } : {}), ...(unParRound ? { unParRound } : {}) });
+  ({ engin: { id: engin }, loaded: true, munitions: { [MUNITION]: 9 }, ...(prix ? { cout: { en: { id: en }, points: prix } } : {}), ...(station ? { station: { id: station } } : {}), ...(unParRound ? { unParRound } : {}) });
 interface Mise { heros?: (string | undefined)[]; pieces?: Piece[]; type?: string; camp?: 'allie' | 'ennemi'; gens?: SceneEntity[]; adversaire?: [number, number] }
 /** Le combat, l'engin en (5, 10) et ses gens à bord ; chaque héros à sa station, l'adversaire dehors. */
 function lancer(n: number, { heros = [undefined], pieces = [{ prix: 4 }], type = 'blinde-de-test', camp = 'allie', gens = [], adversaire = [16, 10] }: Mise = {}): void {

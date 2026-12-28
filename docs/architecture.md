@@ -1091,7 +1091,7 @@ Deux restrictions posées en 0cd24a01 (#232/#91) sans ticket au moment du commit
   campagne du registre `narratif.etats`, formes `defs-scenes/formes-d-etat.ts`), journal, document, **giveTrapping**
   (donner un objet — `trappingId` = id du CATALOGUE → objet à stats ; `custom` = nom libre hors-base → objet
   `misc` ; aucun inventaire de groupe), **ops** (GameOps, dont `px` pour les PX et `money` à `groupe` pour la bourse du groupe), startCombat, **transition**
-  (scène+entry), startDialogue, **test** (compétence + difficulté + `onSuccess`/`onFailure`),
+  (scène+entry), startDialogue, **test** (compétence + difficulté + `reussite`/`enCasDEchec`),
   endDialogue, **engendrer** (tirer un générateur composé : un personnage réécrit, une affaire en objectif ou un établissement de la carte), **engagerAGages** (une personne
   entre au groupe à gages), **intriguer** (jouer un acte de l’intrigue qu’un objectif mène). Tout est appliqué par `applyEffects` dans le store. Les sites de Condition et d'Effet d'un paquet
   s'énumèrent par UN module (`defs-scenes/sites-de-paquet.ts`), que lisent les références narratives et la

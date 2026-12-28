@@ -53,7 +53,7 @@ const FIXTURES: Omit<LivreDeTest, 'regles'> = {
   ] as unknown as NonNullable<LivreDeTest['qualities.json']>,
   'trappings.json': [{
     id: BOLAS, type: 'trappings', label: BOLAS, accord: 'masculin', categorie: 'distance', subType: { id: 'lancer' }, enc: 0, availability: 'rare',
-    reach: null, range: { bf: 3 }, loc: null, pa: null, damage: { plusBF: true, flat: 0, bare: true }, qualities: [], price: null, source: sourceDuCoeur('4e'),
+    reach: null, range: { bf: 3 }, localisation: null, pa: null, damage: { plusBF: true, flat: 0, bare: true }, qualities: [], price: null, source: sourceDuCoeur('4e'),
     variants: [{ when: { coeur: '5e' }, source: sourceDuCoeur('5e'), onHitEffects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'si', condition: SUR_UNE_JAMBE, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [
       { op: 'condition', id: { id: 'empetre' }, value: 1, escapeStrength: 35 }, { op: 'condition', id: { id: 'a-terre' } }] } } } }] }],
   }] as unknown as NonNullable<LivreDeTest['trappings.json']>,

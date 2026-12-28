@@ -69,7 +69,7 @@ const GIBIER: ObjetDeTest[] = [
 ];
 const FOURRAGE = {
   id: 'trouver-de-la-nourriture', type: 'regles', label: 'Fourrage de fixture', desc: 'Fourrage de fixture.', source: SOURCE,
-  fourrage: { recherche: { aLaReussite: 1, perSL: { every: 1, amount: 1 } }, chasse: { aLaReussite: 2, perSL: { every: 1, amount: 2 } }, piegeage: { aLaReussite: 3, perSL: { every: 1, amount: 3 } } },
+  fourrage: { recherche: { aLaReussite: 1, parDR: { every: 1, amount: 1 } }, chasse: { aLaReussite: 2, parDR: { every: 1, amount: 2 } }, piegeage: { aLaReussite: 3, parDR: { every: 1, amount: 3 } } },
 } satisfies RegleDeTest;
 const OUTILS = { id: 'fourrage-outils', type: 'reglesOptionnelles', label: 'Outils de fixture', ref: 'CRB 030 l.27', maison: 'Témoin.', group: 'Voyage', kind: 'flag', default: true, coeur: '5e' } as const;
 
@@ -95,7 +95,7 @@ function composer({ coeur = '4e', outils, tempsLibre, enjeu, betes }: { coeur?: 
   banc.recomposer(catalogueDeTest({
     ...fond, ...LIVRE_DES_PROFILS, coeur,
     regles: { ...fond.regles, 'voyage-etapes': true, ...(outils === undefined ? {} : { 'fourrage-outils': outils }) },
-    'books.json': [...fond['books.json']!, { id: SOURCE.book, type: 'books', label: 'Le livre du fourrage', abbr: 'TEST', language: 'VF', folder: null }],
+    'books.json': [...fond['books.json']!, { id: SOURCE.book, type: 'books', label: 'Le livre du fourrage', abbr: 'TEST', langue: 'VF', folder: null }],
     'activities.json': enjeu ? ACTIVITES.map((a) => ({ ...a, stake: ENJEU, stakeForm: 'descripteur' })) : ACTIVITES,
     'milieux.json': [...(fond['milieux.json'] ?? []), ...LIVRE_DES_MILIEUX['milieux.json']],
     'trappings.json': [...fond['trappings.json']!, objet(ARC), objet(PIEGE), ...GIBIER, ...(betes ? [objet(TRUITE, { gibier: { jours: 1, difficulty: 'intermediaire', peche: true }, milieux: [FORET] })] : [])],
@@ -106,7 +106,7 @@ function composer({ coeur = '4e', outils, tempsLibre, enjeu, betes }: { coeur?: 
     'talents.json': [...(fond['talents.json'] ?? []), TALENT],
     'regles.json': [...fond['regles.json']!.filter((r) => r.id !== FOURRAGE.id), FOURRAGE],
     'reglesOptionnelles.json': [...fond['reglesOptionnelles.json']!.filter((r) => r.id !== OUTILS.id), OUTILS],
-    'weather.json': { ...fond['weather.json']!, seasons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: 'beau' } }], { n: 1, sides: 100 }) },
+    'weather.json': { ...fond['weather.json']!, saisons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: 'beau' } }], { n: 1, sides: 100 }) },
     'tables.json': avecLesTablesDEtape(fond['tables.json']!, { n: 1, sides: 6 }, (c) => [{ min: 1, max: 6, id: `rencontre-${c}`, label: 'Une rencontre', ...(tempsLibre ? { consequence: TEMPS_LIBRE } : {}) }]),
   }));
 }

@@ -21,7 +21,7 @@ export const BIEN = etablissementDeTest('forge-du-patron');
 export const REF = { lieu: VILLE, etablissement: BIEN };
 const source = { book: 'archives-de-l-empire-3', page: 6 };
 const RAGOT = { skill: { id: 'ragot' } };
-const niveau = (plus: object) => ({ cout: { montant: { brass: 100 }, payeur: 'heros' }, credit: { minimum: 0, interet: 1 }, source, ...plus });
+const niveau = (plus: object) => ({ price: { montant: { brass: 100 }, payeur: 'heros' }, credit: { minimum: 0, interet: 1 }, source, ...plus });
 
 export const LIVRE = {
   'lieux-services.json': [{

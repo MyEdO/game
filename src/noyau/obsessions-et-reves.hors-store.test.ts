@@ -43,7 +43,7 @@ const COMPROMIS = 'test-compromis';
 
 const source = sourceDuCoeur('4e');
 const px = (amount: number) => [{ op: 'px', amount }];
-const elfe = { kind: 'all', of: [{ kind: 'species', id: 'hauts-elfes' }, { kind: 'regle', regle: { id: REGLE }, valeur: true }] };
+const elfe = { kind: 'all', of: [{ kind: 'species', id: 'hauts-elfes' }, { kind: 'regle', rule: { id: REGLE }, value: true }] };
 const ops = (...o: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: o } });
 const revers = (op: string, value: number) => ({ kind: 'si', condition: { kind: 'compare', subject: { who: 'target', jauge: { id: HUMEUR } }, op, value }, alors: ops({ op: 'testMod', amount: -2, unite: 'dr', effet: COMPROMIS }) });
 const leve = (trigger: string) => ({ trigger, on: 'soi', flow: ops({ op: 'leverLEffetDurable', effet: COMPROMIS }) });

@@ -2,7 +2,7 @@
  * LES ÉTATS DES LIEUX (MyEdO/game#5480, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.3), tenus par id de lieu : les lots de
  * marchandise (`CargoLot`) que tient un lieu de la carte (`EtatDeJeu.fretDesLieux`), en points d'Encombrement, et son
  * échange de ravitaillement (`EtatDeJeu.ravitaillementEchange`), signé. L'op `apporterDuFret` pose des lots au lieu où se
- * tient le groupe ; un prix en fret (`Prix.objets`, ligne `{ fret, enc }`) les y prend, tout ou rien, par la couture du prix
+ * tient le groupe ; un prix en fret (`Prix.objets`, ligne `{ cargo, enc }`) les y prend, tout ou rien, par la couture du prix
  * (`refusDuPrix`, `payerLePrix`, `noyau/bourseFlow.ts`) ; l'op `echangerDuRavitaillement` y importe ou y vend du
  * ravitaillement. Les états des événements de colonie : la ruine annoncée (`ruinesAnnoncees`), le blocus (`blocus`) et la
  * jungle qui avance (`jungle`, en Déforestations restantes). Le jour où l'on y a cherché la contrebande (`recherchesDuMilieu`). Les postes d'un lieu, leurs

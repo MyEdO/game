@@ -31,7 +31,7 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const ESTRADE: string = 'estrade-de-test', ACROBATE: string = 'acrobate-de-test';
 const REGLE = { id: 'plate-forme-de-combat' as const };
-poserLeDataset('stations', (l) => [...l, { ...l.find((s) => s.id === 'toit')!, id: ESTRADE as 'toit', label: 'Estrade', regle: REGLE, perdueSous: ['sonne'] }]);
+poserLeDataset('stations', (l) => [...l, { ...l.find((s) => s.id === 'toit')!, id: ESTRADE as 'toit', label: 'Estrade', rule: REGLE, perdueSous: ['sonne'] }]);
 poserLeDataset('talents', (l) => [...l, { id: ACROBATE, type: 'talents', label: 'Acrobate', source: SOURCE, max: 1, test: null, specs: [], combat: { reglesIgnorees: ['esquive-montee'] } }]);
 poserLeDataset('vehicles', (l) => {
   const { vues: _vues, sommetDesVues: _sommet, ...charrette } = l.find((v) => v.id === 'charrette')!;

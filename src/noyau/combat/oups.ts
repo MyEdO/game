@@ -353,7 +353,7 @@ function desDeLaMaladresse(s: Jeu, c: Combatant, weapon: Weapon, m: Maladresse, 
   const lots: TouchesAuHasard[] = [];
   if (exploseAuHasard(weapon, r, cat)) lots.push(touchesDeLExplosionDe(c, weapon, r, exposes));
   const salve = r.kind === 'misfire' ? salveDeLOups(s, c, weapon, des, cat) : null;
-  if (salve && salve.entry.location !== 'brasPrincipal') lots.push({ grappe: 'salve', coups: salve.hits, cibles: salve.touches });
+  if (salve && salve.entry.localisation !== 'brasPrincipal') lots.push({ grappe: 'salve', coups: salve.hits, cibles: salve.touches });
   for (const { cle, cible, tableId } of lots.flatMap((lot) => jetsDesTouches(lot, cat)))
     suite.push({ cle, libelle: tr('step.localisationDe', { name: nomDe(cible) }), lecture: { kind: 'table', tableId } });
   if (salve?.entry.strayFire) {
@@ -551,7 +551,7 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, ma
       // AA 10 l.264, l.270-277
       if (salve) {
         log.push({ ...entreeDeDonnee({ category: 'artilleryMisfire', id: salve.id }, { nature: 'prose' }), rattache: true });
-        if (salve.entry.location !== 'brasPrincipal') auHasard({ grappe: 'salve', coups: salve.hits, cibles: salve.touches }, degats);
+        if (salve.entry.localisation !== 'brasPrincipal') auHasard({ grappe: 'salve', coups: salve.hits, cibles: salve.touches }, degats);
         else for (let coup = 1; coup <= salve.hits; coup++) {
           for (const s of salve.touches) log.push(...toucherDeLOups(c, weapon, s, brasDeLaMain('main'), degats, jetDeLOups(r, null), catalogue, perdre));
         }

@@ -51,11 +51,11 @@ import { PASSE } from './laissezPasser.testkit';
 const OPPOSE = sortDeTest('oppose-de-fixture', { opposed: { characteristic: 'force-mentale' } } as Partial<SpellData>);
 const surLaCible = (op: object) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [op] } });
 const zone = (id: string, op: object, target: object = {}) => sortDeTest(id, {
-  family: 'arcane', range: { kind: 'self' }, target: { kind: 'area', span: 'radius', metres: 6, anchor: 'caster', ...target }, effects: surLaCible(op),
+  famille: 'arcane', range: { kind: 'self' }, target: { kind: 'area', span: 'radius', metres: 6, anchor: 'caster', ...target }, effects: surLaCible(op),
 } as unknown as Partial<SpellData>) as SpellData;
 const BLESSE = { op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true };
 const [ZONE, ZONE_SANS_LUI, ZONE_MORTELLE] = [zone('zone-a', BLESSE), zone('zone-b', BLESSE, { excludesCaster: true }), zone('zone-d', { op: 'kill' }, { excludesCaster: true })];
-const durable = (id: string, unite: string) => sortDeTest(id, { family: 'arcane', duration: { kind: 'clock', value: 1, unite }, effects: surLaCible({ op: 'charMod', characteristic: 'force', mod: 10 }) } as unknown as Partial<SpellData>) as SpellData;
+const durable = (id: string, unite: string) => sortDeTest(id, { famille: 'arcane', duration: { kind: 'clock', value: 1, unite }, effects: surLaCible({ op: 'charMod', characteristic: 'force', mod: 10 }) } as unknown as Partial<SpellData>) as SpellData;
 const [UN_MOIS, UNE_HEURE] = [durable('un-mois', 'months'), durable('une-heure', 'hours')];
 poserLesSorts(OPPOSE, ZONE, ZONE_SANS_LUI, ZONE_MORTELLE, UN_MOIS, UNE_HEURE);
 

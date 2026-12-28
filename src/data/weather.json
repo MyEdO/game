@@ -2,7 +2,7 @@
   "id": "weather",
   "type": "weather",
   "label": "Météo de voyage",
-  "seasons": [
+  "saisons": [
     {
       "id": "printemps",
       "label": "Printemps",
@@ -674,7 +674,7 @@
           }
         }
       },
-      "enjeu": "Les Personnages qui se déplacent dans la neige doivent faire un Test de **Résistance Accessible (+20)** ou subir un État *Exténué*.",
+      "stake": "Les Personnages qui se déplacent dans la neige doivent faire un Test de **Résistance Accessible (+20)** ou subir un État *Exténué*.",
       "icon": "meteo/neige",
       "couche": "meteo-neige",
       "descRef": {
@@ -745,7 +745,7 @@
           }
         }
       },
-      "enjeu": "Les Personnages voyageant dans un blizzard doivent faire un Test de **Résistance Intermédiaire (+0)** gagner un État *Exténué.*",
+      "stake": "Les Personnages voyageant dans un blizzard doivent faire un Test de **Résistance Intermédiaire (+0)** gagner un État *Exténué.*",
       "icon": "meteo/blizzard",
       "couche": "meteo-blizzard",
       "descRef": {
@@ -905,7 +905,7 @@
         "id": "tir-sous-la-pluie-diluvienne"
       },
       "contraction": {
-        "cible": -10
+        "target": -10
       },
       "consequence": {
         "kind": "test",
@@ -1029,7 +1029,7 @@
         "id": "tir-sous-la-pluie-diluvienne"
       },
       "contraction": {
-        "cible": -10
+        "target": -10
       },
       "activitesSeules": [
         "trouver-un-abri"
@@ -1201,7 +1201,7 @@
         "note": "LSS 35 l.31-41"
       },
       "integrite": {
-        "regle": {
+        "rule": {
           "id": "souterrain"
         },
         "score": 0
@@ -1231,7 +1231,7 @@
         "note": "LSS 35 l.43-49"
       },
       "integrite": {
-        "regle": {
+        "rule": {
           "id": "souterrain"
         },
         "score": 0
@@ -1287,7 +1287,7 @@
         "note": "LSS 35 l.51-59"
       },
       "integrite": {
-        "regle": {
+        "rule": {
           "id": "souterrain"
         },
         "score": 10
@@ -1386,7 +1386,7 @@
         "note": "LSS 35 l.61-69"
       },
       "integrite": {
-        "regle": {
+        "rule": {
           "id": "souterrain"
         },
         "score": 20
@@ -1444,7 +1444,7 @@
               {
                 "op": "poursuiteDeRoute",
                 "distance": 2,
-                "perSL": {
+                "parDR": {
                   "every": 1,
                   "amount": 1
                 },
@@ -1484,7 +1484,7 @@
         "note": "LSS 35 l.71-83"
       },
       "integrite": {
-        "regle": {
+        "rule": {
           "id": "souterrain"
         },
         "score": 10
@@ -1558,7 +1558,7 @@
       "difficulty": "intermediaire",
       "exposure": "froid",
       "equipement": {
-        "capacites": [
+        "capabilities": [
           "weatherProtection"
         ],
         "abri": true,
@@ -1618,7 +1618,7 @@
       "difficulty": "intermediaire",
       "exposure": "froid",
       "equipement": {
-        "capacites": [
+        "capabilities": [
           "weatherProtection"
         ],
         "abri": true,

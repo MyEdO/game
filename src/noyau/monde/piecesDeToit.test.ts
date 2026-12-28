@@ -17,7 +17,7 @@ import { catalogueDuBanc } from '../banc.testkit';
  */
 
 const masse = (patch: Partial<BuildingMass> = {}): BuildingMass => ({
-  id: 'nef', z: 0, footprint: [{ x: 2, y: 2, w: 6, h: 3 }], niveaux: 1, profile: 'gable', ridge: 'x', pitchDeg: 45,
+  id: 'nef', z: 0, footprint: [{ x: 2, y: 2, w: 6, h: 3 }], niveaux: 1, profilDuToit: 'gable', ridge: 'x', pitchDeg: 45,
   material: { id: 'toit-ardoise' }, ...patch,
 });
 const sceneDe = (...masses: BuildingMass[]): Scene => {
@@ -87,7 +87,7 @@ describe('piecesDeToitDeLaScene — le faîte d’un pignon (#4471)', () => {
 
   it('une croupe n’a qu’un faîte, raccourci des deux croupes, ses demi-cases de bout jointes à leur voisine ; les arêtiers n’en reçoivent aucun', () => {
     // faîte de x = 3 à 6 (centres de case) : coupé à 3,5 / 4,5 / 5,5, ses bouts d’une demi-case rejoignent leur voisine
-    expect(bouts(piecesDeFaite(sceneDe(masse({ profile: 'hip' }))))).toEqual([[3, 4.5], [4.5, 6]]);
+    expect(bouts(piecesDeFaite(sceneDe(masse({ profilDuToit: 'hip' }))))).toEqual([[3, 4.5], [4.5, 6]]);
   });
 
   it.each([
@@ -100,7 +100,7 @@ describe('piecesDeToitDeLaScene — le faîte d’un pignon (#4471)', () => {
     // Une borne : un bout libre, ou `[nœud, côté]`, le croisement reculé de `r` d'un côté ou de l'autre.
     const borne = (b: number | number[]) => (typeof b === 'number' ? b : b[0] + b[1] * r);
     const parFaite = new Map<string, [number, number][]>();
-    for (const f of piecesDeFaite({ ...sceneDe(masse({ footprint, profile: 'hip' })), metresPerTile: metresParCase })) {
+    for (const f of piecesDeFaite({ ...sceneDe(masse({ footprint, profilDuToit: 'hip' })), metresPerTile: metresParCase })) {
       const selonX = Math.abs(f.sens.x) > 1e-9;
       const [c, l] = selonX ? [f.milieu.x, Math.abs(f.sens.x)] : [f.milieu.y, Math.abs(f.sens.y)];
       const k = selonX ? `y=${f.milieu.y}` : `x=${f.milieu.x}`;
@@ -127,8 +127,8 @@ describe('piecesDeToitDeLaScene — le faîte d’un pignon (#4471)', () => {
   });
 
   it('un appentis et une terrasse n’ont aucun faîte', () => {
-    expect(piecesDeToitDeLaScene(sceneDe(masse({ profile: 'shed', eaveSide: 'N' })))).toEqual([]);
-    expect(piecesDeToitDeLaScene(sceneDe(masse({ profile: 'flat' })))).toEqual([]);
+    expect(piecesDeToitDeLaScene(sceneDe(masse({ profilDuToit: 'shed', eaveSide: 'N' })))).toEqual([]);
+    expect(piecesDeToitDeLaScene(sceneDe(masse({ profilDuToit: 'flat' })))).toEqual([]);
   });
 });
 
@@ -217,7 +217,7 @@ function aretesDe(pieces: readonly PieceDeToitPosee[]): Record<string, number> {
 
 describe('piecesDeToitDeLaScene — arêtiers et noues d’une croupe (#4471)', () => {
   const croupe = (footprint: BuildingMass['footprint'], patch: Partial<BuildingMass> = {}, metresPerTile = 2) =>
-    piecesDeToitDeLaScene({ ...sceneDe(masse({ footprint, profile: 'hip', pitchDeg: 30, ...patch })), metresPerTile });
+    piecesDeToitDeLaScene({ ...sceneDe(masse({ footprint, profilDuToit: 'hip', pitchDeg: 30, ...patch })), metresPerTile });
 
   it.each([
     { nom: 'L', footprint: [{ x: 2, y: 5, w: 8, h: 3 }, { x: 2, y: 2, w: 4, h: 3 }], attendu: { aretier: 6, faitiere: 2, noue: 1 } },
@@ -296,7 +296,7 @@ describe('piecesDeToitDeLaScene — chaque bras de chaque pièce repose sur le t
     ['L', [R(2, 5, 8, 3), R(2, 2, 4, 3)]], ['T', [R(2, 2, 9, 3), R(5, 5, 3, 5)]],
     ['U', [R(2, 2, 3, 6), R(5, 6, 3, 2), R(8, 2, 3, 6)]], ['croix', [R(5, 2, 3, 9), R(2, 5, 9, 3)]],
   ].flatMap(([nom, footprint]) => [2, 3].map((metresParCase) => ({ nom, footprint, metresParCase }))))('$nom à $metresParCase m par case', ({ footprint, metresParCase }) => {
-    const scene = { ...sceneDe(masse({ footprint: footprint as BuildingMass['footprint'], profile: 'hip', pitchDeg: 30 })), metresPerTile: metresParCase };
+    const scene = { ...sceneDe(masse({ footprint: footprint as BuildingMass['footprint'], profilDuToit: 'hip', pitchDeg: 30 })), metresPerTile: metresParCase };
     const pans = [...pansDesNappes(scene).values()].flat().flatMap((p) => [p.face, ...p.faces.filter((f) => f.material.part === 'soffite')].map((f) => ({ poly: f.poly, gx: p.gx, gy: p.gy })));
     const bras = DEMI_LARGEUR_DE_POSE_M / metresParCase;
     const enfonces: string[] = [];

@@ -269,7 +269,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     expect(blessures(true) - blessures(false)).toBe(6);
     const pa = effectiveArmourAt(c, loc, cat);
     for (const id of ['cieux', 'metal']) {
-      expect(domainMissileMods(c, { domainId: { id } }, loc, pa, cat)).toEqual({ apIgnored: 0, bonusDamage: 0 });
+      expect(domainMissileMods(c, { domain: { id } }, loc, pa, cat)).toEqual({ apIgnored: 0, bonusDamage: 0 });
     }
   });
 
@@ -297,8 +297,8 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     const sansPerforante = woundsFromHit(undefined, vrisk, loc, 30, 0, 1, undefined, cat);
     const avecPerforante = woundsFromHit(armePerforante, vrisk, loc, 30, 0, 1, undefined, cat);
     expect(avecPerforante - sansPerforante).toBe(1);
-    expect(domainMissileMods(vrisk, { domainId: { id: 'cieux' } }, loc, 4, cat)).toEqual({ apIgnored: pa, bonusDamage: 0 });
-    expect(domainMissileMods(vrisk, { domainId: { id: 'metal' } }, loc, 4, cat)).toEqual({ apIgnored: pa, bonusDamage: pa });
+    expect(domainMissileMods(vrisk, { domain: { id: 'cieux' } }, loc, 4, cat)).toEqual({ apIgnored: pa, bonusDamage: 0 });
+    expect(domainMissileMods(vrisk, { domain: { id: 'metal' } }, loc, 4, cat)).toEqual({ apIgnored: pa, bonusDamage: pa });
   });
 
   it('MDG 16 l.466 : Wulfrik joue 4 PA partout, plates et mailles sur les zones qu’elles couvrent', () => {
@@ -385,7 +385,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     const base = entreeDe('creatures', 'kanker-flett', cat)!;
     const presetCreature: CreatureData = { ...base, trappings: [
       { id: 'bequille' },
-      { text: 'Une poignée de souvenirs' },
+      { texte: 'Une poignée de souvenirs' },
       { monnaie: 'gold', count: { fixed: 1 } },
       { id: 'cheval-de-monte', type: 'creature' },
       { id: 'diligence', type: 'vehicle' },
@@ -393,7 +393,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     const c = spawnEnemy({ presetCreature, presetId: 'alter-ego' }, 'alter-ego', undefined, sourceDeLaGraine, undefined, cat);
     expect(c.items?.map((it) => it.trappingId)).toEqual(['bequille', 'bourse']);
     expect(bourseOf(c).gold).toBe(1);
-    expect(presetCreature.trappings[1]).toEqual({ text: 'Une poignée de souvenirs' });
+    expect(presetCreature.trappings[1]).toEqual({ texte: 'Une poignée de souvenirs' });
   });
 
   it('AA 09 l.184-188 : le demigriffon porte sa barde, même si le cavalier en apporte une autre', () => {
@@ -507,7 +507,7 @@ describe('Trait conféré (`confereTrait`) — LDB 85 l.108 ; CRB 115 l.346 ; DS
     'traits.json': [...documents['traits.json'] ?? [], trait(TERRITOIRE.id, { capabilities: { territorial: true } }), trait(GARDE.id, { confereTrait: TERRITOIRE })],
   } as LivreDeTest);
   const bete = (...traits: { id: string }[]): CreatureData => ({
-    id: 'bete-de-test', type: 'creatures', label: 'Bête de test', title: null, folder: null, char: { force: 30, endurance: 30 },
+    id: 'bete-de-test', type: 'creatures', label: 'Bête de test', titre: null, folder: null, char: { force: 30, endurance: 30 },
     traits, optionals: [], skills: [], talents: [], trappings: [], spells: [], source,
   } as unknown as CreatureData);
   const swap = (...remove: string[]): SpawnExtras => ({ optionals: [{ note: 'swap', label: 'Variante', remove, grant: [] }] } as unknown as SpawnExtras);
@@ -704,7 +704,7 @@ describe('PNJ de campagne — compétences/talents/sorts de la donnée (Eusapia 
     'creatures.json': [
       ...(documents['creatures.json'] ?? []),
       {
-        id: CREATURE, type: 'creatures', label: 'Créature de test', title: null, folder: null,
+        id: CREATURE, type: 'creatures', label: 'Créature de test', titre: null, folder: null,
         char: { M: 4, ...tableTotale(CHAR_KEYS, () => 30), B: 99 }, appearance: { species: 'humain' },
         traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], source: SOURCE_5815,
       },
@@ -955,7 +955,7 @@ describe('spawnEnemy — le nombre d’un objet d’auteur et ses objets hors ca
   });
 
   it('chaque objet hors catalogue devient un objet sans stats, autant de fois que son nombre', () => {
-    const c = ficheDEntite(pnj({ objetsLibres: [{ text: 'Lettre de la fixture', count: { fixed: 2 } }, { text: 'Clé de la fixture' }] }), sansPreset, sourceDeLaGraine, undefined, cat);
+    const c = ficheDEntite(pnj({ objetsLibres: [{ texte: 'Lettre de la fixture', count: { fixed: 2 } }, { texte: 'Clé de la fixture' }] }), sansPreset, sourceDeLaGraine, undefined, cat);
     expect((c.items ?? []).filter((i) => !i.trappingId).map((i) => i.label)).toEqual(['Lettre de la fixture', 'Lettre de la fixture', 'Clé de la fixture']);
   });
 
@@ -1007,12 +1007,12 @@ describe('PNJ anonyme : nom, âge, taille, yeux et cheveux tirés à la graine d
     expect(details?.age).toBeLessThanOrEqual(25);
     expect(details?.height).toBeGreaterThanOrEqual(150); // 145 + 5d10 cm, LDB 05 l.724
     expect(details?.height).toBeLessThanOrEqual(195);
-    expect(details?.eyes).toMatchObject([{ colonne: 'humain' }]);
-    expect(details?.hair).toMatchObject({ colonne: 'humain' });
+    expect(details?.yeux).toMatchObject([{ colonne: 'humain' }]);
+    expect(details?.cheveux).toMatchObject({ colonne: 'humain' });
     expect(ficheDEntite(humain('garde-1'), sansPreset, sourceDeLaGraine, undefined, cat).details).toEqual(details);
     expect(ficheDEntite(humain('garde-1', { appearance: { species: 'halflings' } }), sansPreset, sourceDeLaGraine, undefined, cat).details).toMatchObject({
-      eyes: [{ id: 'gris-pale', colonne: 'halfling' }],
-      hair: { id: 'noir', colonne: 'halfling' },
+      yeux: [{ id: 'gris-pale', colonne: 'halfling' }],
+      cheveux: { id: 'noir', colonne: 'halfling' },
     });
   });
 
@@ -1084,7 +1084,7 @@ describe('PNJ anonyme : nom, âge, taille, yeux et cheveux tirés à la graine d
 describe('les sorts d’un PNJ au spawn : choisis par l’auteur, complétés aux quotas du livre (#3715)', () => {
   const sansPreset = () => undefined;
   const at = { x: 0, y: 0 };
-  const famille = (id: string) => entreeDe('spells', id, cat)!.family;
+  const famille = (id: string) => entreeDe('spells', id, cat)!.famille;
 
   it('un PNJ du Bestiaire à Invocation sans liste imprimée : un Miracle de son culte, avec ses Bénédictions (frère Bengt)', () => {
     const c = spawnEnemy({ ref: 'frere-bengt' }, 'bengt', at, sourceDeLaGraine, undefined, cat);

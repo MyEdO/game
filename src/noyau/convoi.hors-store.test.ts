@@ -78,7 +78,7 @@ const ballots = (n: number): ItemInstance[] =>
 const charger = (heroId: string, ...items: ItemInstance[]) => banc.setState((s) => ecrireActeur(s, heroId, (h) => ({ ...h, items: [...(h.items ?? []), ...items] })));
 const quand = { kind: 'all', of: [{ kind: 'hasItem', objet: { id: BALLOT }, count: 20 }, { kind: 'position', lieu: { lieu: { id: FLORISSANT } } }] } as never;
 /** Pose à la compagnie `id` la livraison des ballots au Florissant. */
-const livrer = (id: IdDeCompagnie) => banc.setState((s) => ({ objectives: [...s.objectives, { id: 'livraison', titre: 'Livrer.', text: 'Livrer.', quand, porteur: porteurDeLaCompagnie(s, id) } as never] }));
+const livrer = (id: IdDeCompagnie) => banc.setState((s) => ({ objectives: [...s.objectives, { id: 'livraison', titre: 'Livrer.', texte: 'Livrer.', quand, porteur: porteurDeLaCompagnie(s, id) } as never] }));
 
 describe('la cargaison d’une compagnie', () => {
   it('une livraison détient des objets à un lieu ; toute autre Condition n’en est pas une', () => {

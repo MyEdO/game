@@ -52,7 +52,7 @@ const doc = document(
     /** Absent : aucune Taille n'a de corps sur une scène au déplacement libre. LDB 15 l.12 */
     radiusM: z.partialRecord(sizeCategorySchema, z.number().positive()).optional(),
     /** PX que la Taille ajoute à la valeur d'un combattant (`valeurDuCombattant`, `noyau/valeurDuCombattant.ts`). LDB 85 l.342 ; MyEdO/game#6609 */
-    valeur: z.partialRecord(sizeCategorySchema, z.number().int().min(0)),
+    value: z.partialRecord(sizeCategorySchema, z.number().int().min(0)),
     provenanceDeLaValeur: provenanceDeValeurSchema,
     /** Absent : aucune possession n'a de version à la Taille de son porteur. ADE II 02 l.751 ; CRB 087 l.56 */
     versionDePossession: versionDePossession.optional(),
@@ -71,7 +71,7 @@ const doc = document(
     blessures: { label: 'Blessures de Taille', hint: 'Les Blessures de base d’un être de cette Taille' },
     degatsDeTaille: { label: 'Dégâts de Taille', hint: 'Ce que la Taille du frappeur ajoute à ses Dégâts de mêlée' },
     radiusM: { label: 'Rayon du corps', hint: 'En mètres, sur une scène au déplacement libre (barre chiffrée maison)' },
-    valeur: { label: 'Valeur de la Taille', hint: 'PX ajoutés à la valeur d’un combattant de cette Taille, au-delà de ses Blessures ; vide : aucun' },
+    value: { label: 'Valeur de la Taille', hint: 'PX ajoutés à la valeur d’un combattant de cette Taille, au-delà de ses Blessures ; vide : aucun' },
     provenanceDeLaValeur: { label: 'Provenance de la valeur' },
     versionDePossession: { label: 'Version à la Taille', hint: 'Ce que coûte et pèse une possession ordinaire faite pour une autre Taille' },
     dosage: { label: 'Dosage du 5e', hint: 'Sous le cœur 5e, la menace dont les doses se comptent selon la Taille du sujet, et ce qu’elles comptent à chaque cran' },

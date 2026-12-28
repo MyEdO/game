@@ -135,7 +135,7 @@ describe('MyEdO/game#5786 — `buildEncounter` recopie chaque champ partagé de 
     creature: { id: 'creature-de-la-fixture' }, vehicule: { id: 'coque-de-la-fixture' }, engin: { id: 'engin-de-la-fixture' },
     statblock: { type: 'statblock', label: 'Statbloc de la fixture', char: { B: 9 } }, presetId: 'preset-de-la-fixture',
     heros: FICHE_DE_HEROS_DE_TEST, crewIds: ['equipage-de-la-fixture'], station: { id: 'pont' }, altitude: 30, postes: [{ engin: { id: 'piece-de-la-fixture' }, crewIds: ['equipage-de-la-fixture'] }],
-    upgrades: [{ id: 'amelioration-de-la-fixture' }], appearance: { species: 'humains' }, inventaire: { 'objet-de-la-fixture': false }, objetsLibres: [{ text: 'objet libre de la fixture' }],
+    upgrades: [{ id: 'amelioration-de-la-fixture' }], appearance: { species: 'humains' }, inventaire: { 'objet-de-la-fixture': false }, objetsLibres: [{ texte: 'objet libre de la fixture' }],
     facing: 'NE', label: 'Personnage de la fixture', anim: 'priere', carrieres: { 'carriere-de-la-fixture': 2 },
     talentsDeCarriere: { 'carriere-de-la-fixture': [{ id: 'talent-de-la-fixture' }] },
     competencesDeCarriere: { 'carriere-de-la-fixture': [{ id: 'competence-de-la-fixture' }] },

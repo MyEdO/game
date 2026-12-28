@@ -55,7 +55,7 @@ const parler = (id: string) => ({ id: `parler-${id}`, label: `Parler à ${id}`, 
 const CLIENTS = { conteur: { offres: ['parler-conteur', 'engager-conteur'] }, famille: { offres: ['parler-famille'] } };
 const table = (id: string, rangees: readonly string[]) => ({
   id: tableId(id), type: 'tables' as const, kind: 'tiree' as const, label: id, source: { book: 'livre-de-base', page: 1 }, die: { n: 1, sides: rangees.length },
-  enjeu: { key: { dataset: 'flux' as const, kind: 'tirage-de-generateur' } }, entries: rangees.map((r, i) => ({ id: r, label: r, min: i + 1, max: i + 1, ops: [] })),
+  stake: { key: { dataset: 'flux' as const, kind: 'tirage-de-generateur' } }, entries: rangees.map((r, i) => ({ id: r, label: r, min: i + 1, max: i + 1, ops: [] })),
 });
 const etape = (id: string, laTable: string) => ({ id, label: id, tirage: { sur: 'table' as const, table: { id: tableId(laTable), type: 'table' as const } } });
 /** Les apports de `GENERATEUR`, par leur étape. */

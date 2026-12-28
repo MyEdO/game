@@ -49,11 +49,11 @@ const LANGUE = { id: 'langue-de-fixture', type: 'maneuvers', label: 'Langue de f
 const CAS: readonly Cas[] = [
   { nom: 'la Cible d’un Trait acquis', kind: 'cibleAcquise',
     jouer: ({ banc, h }) => { const [x, y] = [ciblePsy.groupe('orque'), ciblePsy.groupe('skaven')]; acquerirLeTrait(banc.getState, banc.setState, h, PSY.animosite, { candidats: [x, y], parDefaut: x }); } },
-  { nom: 'l’adversaire que l’auteur désigne', kind: 'cibleChoisie', jouer: (c) => jouerLeFlow(c, { kind: 'pourChaque', qui: { auChoix: { count: 1 } }, faire: blesse(1) }) },
+  { nom: 'l’adversaire que l’auteur désigne', kind: 'cibleChoisie', jouer: (c) => jouerLeFlow(c, { kind: 'pourChaque', who: { auChoix: { count: 1 } }, faire: blesse(1) }) },
   { nom: 'l’option d’un effet', kind: 'choixDeclenche',
     jouer: (c) => jouerLeFlow(c, { kind: 'choix', invite: 'Frapper ?', options: [{ id: 'oui', label: 'Oui', flow: blesse(1) }, { id: 'non', label: 'Non' }] }) },
   { nom: 'la personne d’un Trait', kind: 'personneChoisie', jouer: (c) => jouerLeFlow(c, { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'grantPsychTrait', psychType: { id: 'prejuge' }, envers: 'personneChoisie' }] } }) },
-  { nom: 'la cible d’une répartition', kind: 'cibleRepartie', jouer: (c) => jouerLeFlow(c, { kind: 'repartition', count: 1, effets: blesse(1) }) },
+  { nom: 'la cible d’une répartition', kind: 'cibleRepartie', jouer: (c) => jouerLeFlow(c, { kind: 'repartition', count: 1, effects: blesse(1) }) },
   { nom: 'le corps à frapper', kind: 'corpsAFrapper',
     jouer: ({ banc }) => poursuivreLesFrappes(banc.getState, banc.setState, { fin: [], frappes: [{ frappeurId: 'h', cibles: ['a', 'b'], cle: 'fixture', label: 'Fixture',
       flow: FRAPPE_OFFERTE }] }) },

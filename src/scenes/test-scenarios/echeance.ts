@@ -34,7 +34,7 @@ const construireAuberge = (cat: Catalogue): Scene => buildScene({
         {
           id: 'accueil',
           desc: 'Une chambre pour la nuit, l’ami ? À ce train, vous allez user le plancher.',
-          choices: [
+          choix: [
             { id: 'dormir-jusqu-lendemain', label: 'Dormir jusqu’au lendemain.', flow: flowFromEffects([{ type: 'rest', lodging: 'auberge', jours: 1 }]) },
             { id: 'pas-encore', label: 'Pas encore.' },
           ],

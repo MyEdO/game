@@ -54,7 +54,7 @@ import { redigerLEntree } from '../hote/journal';
 import { depense, reserve } from '../data/catalogueAvec.testkit';
 
 type Activite = Extract<NonNullable<LivreDeTest['activities.json']>[number], { flow?: undefined }>;
-type Bande = NonNullable<Activite['outcomes']>[number];
+type Bande = NonNullable<Activite['issues']>[number];
 type EffetDeBataille = NonNullable<Bande['battle']>[number];
 
 const source = { book: 'archives-de-l-empire-2', page: 83 };
@@ -65,8 +65,8 @@ const testDe = (id: string, spec?: string) => ({
   difficulty: 'intermediaire' as const,
 });
 const effet = (
-  target: EffetDeBataille['target'], amount: number, side?: EffetDeBataille['side'], scale: EffetDeBataille['scale'] = 'fixed',
-): EffetDeBataille => ({ target, scale, amount, side });
+  target: EffetDeBataille['target'], amount: number, side?: EffetDeBataille['side'], scale: EffetDeBataille['echelle'] = 'fixed',
+): EffetDeBataille => ({ target, echelle: scale, amount, side });
 const reussite = (...battle: EffetDeBataille[]): Bande => ({ on: 'reussite', battle });
 const selonLePalier = (ordinaire: EffetDeBataille, stupefiant: EffetDeBataille): Bande[] => [
   { ...reussite(stupefiant), palier: 'stupefiant' },
@@ -138,69 +138,69 @@ const catalogueDeBataille = catalogueDeTest({
   'activities.json': [
     preparation('inspire', 'Discours inspirant', {
       tests: [testDe('commandement')], difficultyFrom: { gap: 'armyMight', roundTo: 10 },
-      outcomes: [reussite(effet('firstRoundBonus', 10))],
+      issues: [reussite(effet('firstRoundBonus', 10))],
     }),
     preparation('planification', 'Planification', {
       tests: [testDe('savoir', 'guerre')], assisted: true, grantsFlag: 'planned', testModFrom: 'planningBonus',
-      outcomes: selonLePalier(effet('allyTestMod', 10), effet('allyTestMod', 20)),
+      issues: selonLePalier(effet('allyTestMod', 10), effet('allyTestMod', 20)),
     }),
     preparation('infiltration', 'Infiltration', {
       tests: [testDe('discretion'), testDe('perception')], combined: true, requires: ['planned'],
-      outcomes: [reussite(effet('planningBonus', 20))],
+      issues: [reussite(effet('planningBonus', 20))],
     }),
     preparation('rassembler-des-forces', 'Rassembler des forces', {
       tests: [testDe('commandement'), testDe('charme'), testDe('intimidation')],
-      outcomes: [
+      issues: [
         ...selonLePalier(effet('startMight', 5, 'allie'), effet('startMight', 10, 'allie')),
         { on: 'echec', palier: 'stupefiant', battle: [effet('startMight', -10, 'allie')] },
       ],
     }),
     preparation('reperage', 'Repérage', {
       tests: [testDe('chevaucher'), testDe('perception')], combined: true, grantsFlag: 'scouted',
-      outcomes: [reussite(effet('planningBonus', 10))],
+      issues: [reussite(effet('planningBonus', 10))],
     }),
     preparation('sabotage', 'Sabotage', {
       tests: [testDe('discretion'), testDe('divertissement')], requires: ['scouted'],
-      outcomes: selonLePalier(effet('startMight', -5, 'ennemi'), effet('startMight', -10, 'ennemi')),
+      issues: selonLePalier(effet('startMight', -5, 'ennemi'), effet('startMight', -10, 'ennemi')),
     }),
     scene('motivation', 'Motivation', 'test', {
       tests: [testDe('commandement'), testDe('intimidation'), testDe('charme')],
-      outcomes: [reussite(effet('might', 1, 'allie', 'perDR'))],
+      issues: [reussite(effet('might', 1, 'allie', 'perDR'))],
     }),
-    scene('pluie-de-fleches', 'Pluie de flèches', 'combat', { rounds: 2, outcomes: [combatDeRound] }),
+    scene('pluie-de-fleches', 'Pluie de flèches', 'combat', { rounds: 2, issues: [combatDeRound] }),
     scene('tenez-votre-position', 'Tenez votre position', 'hold', {
       rounds: 5, tests: [testDe('corps-a-corps'), testDe('athletisme')],
       hold: { breakpoint: 10, maxRounds: 5, enemyBonusPerHold: 10 },
-      outcomes: [reussite(effet('might', -2, 'ennemi'))],
+      issues: [reussite(effet('might', -2, 'ennemi'))],
     }),
     scene('compte-a-rebours', 'Compte à rebours', 'test', {
       rounds: 3, tests: [testDe('corps-a-corps'), testDe('athletisme')],
-      outcomes: [reussite(effet('might', -10)), { on: 'echec', chains: [sceneId('motivation')] }],
+      issues: [reussite(effet('might', -10)), { on: 'echec', chains: [sceneId('motivation')] }],
     }),
     scene('percee', 'Percée', 'combat', {
-      rounds: 3, outcomes: [
+      rounds: 3, issues: [
         { ...reussite(effet('might', 10, 'allie')), when: 'combatWon' },
         { on: 'echec', when: 'combatLost', chains: [sceneId('charge')] },
       ],
     }),
     scene('ligne-de-mire', 'Ligne de mire', 'test', {
       tests: [testDe('corps-a-corps'), testDe('projectiles')], generalDownOn: 'success',
-      outcomes: [
+      issues: [
         reussite(effet('might', -5, 'ennemi')),
         { ...reussite(effet('might', -5, 'ennemi')), when: 'generalDown' },
       ],
     }),
     scene('survol', 'Survol', 'test', {
       tests: [testDe('chevaucher')], generalDownOn: 'stupefying',
-      outcomes: [
+      issues: [
         reussite(effet('might', -5, 'ennemi')),
         { ...reussite(effet('might', -15, 'ennemi')), when: 'generalDown' },
         { on: 'echec', palier: 'stupefiant', chains: [sceneId('charge')] },
       ],
     }),
-    scene('charge', 'Charge', 'combat', { rounds: 2, outcomes: [combatDeRound] }),
+    scene('charge', 'Charge', 'combat', { rounds: 2, issues: [combatDeRound] }),
     scene('duel', 'Duel', 'combat', {
-      outcomes: [
+      issues: [
         { ...reussite(effet('might', -20, 'ennemi')), when: 'noIntervention' },
         { ...reussite(effet('might', -10, 'ennemi')), when: 'intervention', chains: [sceneId('charge')] },
         { on: 'echec', when: 'combatLost', battle: [effet('might', -20, 'allie')] },
@@ -728,7 +728,7 @@ describe('Scènes cinématiques — les PJ postés y participent (l.116-118)', (
         ...livre['activities.json']!,
         scene(id, 'Survol du banc', 'test', {
           tests: [{ characteristic: 'initiative', difficulty: 'intermediaire' }], generalDownOn: 'stupefying',
-          outcomes: [{ ...reussite(effet('might', -15, 'ennemi')), when: 'generalDown' }],
+          issues: [{ ...reussite(effet('might', -15, 'ennemi')), when: 'generalDown' }],
         }),
       ],
     });
@@ -767,7 +767,7 @@ describe('Scènes cinématiques — les PJ postés y participent (l.116-118)', (
     const livre = livreDe(origine);
     const catalogue = catalogueDeTest({ ...livre, 'activities.json': [
       ...livre['activities.json']!,
-      { ...survol, id: idSurvol, outcomes: survol.outcomes!.map((bande) => bande.chains
+      { ...survol, id: idSurvol, issues: survol.issues!.map((bande) => bande.chains
         ? { ...bande, chains: bande.chains.map((id) => id === charge.id ? idCharge : id) } : bande) },
       { ...charge, id: idCharge, label: nomCharge },
     ] });
@@ -1740,7 +1740,7 @@ describe('Le facteur environnemental pèse sur la bataille (ADE II 08 l.309-322)
   it('chaque héros vivant joue sa fin de Round, puis la troupe alliée passe son Test, dont l’échec joue le sien (l.315-316)', () => {
     poser({
       finDeRound: perte('groupe', 2),
-      troupe: { test: { ...testDe('resistance'), difficulty: 'facile' }, valeur: 35, echec: perte('groupe', 1) },
+      troupe: { test: { ...testDe('resistance'), difficulty: 'facile' }, value: 35, echec: perte('groupe', 1) },
     });
     choquer();
     expect(blessures()).toEqual([0, 0]);
@@ -1755,7 +1755,7 @@ describe('Le facteur environnemental pèse sur la bataille (ADE II 08 l.309-322)
   });
 
   it('la troupe qui réussit son Test ne fait rien subir (l.316)', () => {
-    poser({ troupe: { test: { ...testDe('resistance'), difficulty: 'facile' }, valeur: 35, echec: perte('groupe', 1) } });
+    poser({ troupe: { test: { ...testDe('resistance'), difficulty: 'facile' }, value: 35, echec: perte('groupe', 1) } });
     choquer();
     jeter(10);
     expect(blessures()).toEqual([0, 0]);

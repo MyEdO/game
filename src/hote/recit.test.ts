@@ -66,7 +66,7 @@ describe('recitDeLaFenetre : le duel au premier sang (NADJ 06 l.175-177)', () =>
   it.each([['orc', 'Orc', 'Victoire'], ['kurt', 'kurt', 'Défaite']])('%s saigne : la bannière le dit', (saigne, nom, titre) => {
     const kurt = membre('kurt');
     const touche = (c: Combatant): Combatant => (c.id === saigne ? { ...c, outOfRencontre: true, exitReason: 'firstBlood' } : c);
-    const r = recitDeLaFenetre(finDuCombat([kurt], [{ ...structuredClone(kurt), pos: { x: 2, y: 2 } }, { ...debout('orc', 'Orc'), pos: { x: 3, y: 2 } }].map(touche), {}, { type: 'firstBlood', threshold: 0 }).getState())!;
+    const r = recitDeLaFenetre(finDuCombat([kurt], [{ ...structuredClone(kurt), pos: { x: 2, y: 2 } }, { ...debout('orc', 'Orc'), pos: { x: 3, y: 2 } }].map(touche), {}, { type: 'firstBlood', seuil: 0 }).getState())!;
     expect(r['recit.titre'][0].nom).toBe(titre);
     expect(textes(r['recit.titre'][0].elements).join(' ')).toContain(`${nom} saigne : le duel s’arrête là.`);
   });

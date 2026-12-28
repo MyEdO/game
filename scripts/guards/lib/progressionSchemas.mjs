@@ -251,7 +251,7 @@ export function auditProgressionSchemas(sources = {}) {
 
   /** @type {Map<string, any>} niveaux par `carriere`+`level` */
   const levelOf = new Map()
-  for (const l of levels) levelOf.set(`${l.carriere.id}::${l.level}`, l)
+  for (const l of levels) levelOf.set(`${l.carriere.id}::${l.niveau}`, l)
 
   const violations = []
   const ambigus = []

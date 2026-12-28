@@ -122,7 +122,7 @@ function sceneDuToit(id: string, cat: Catalogue): Scene {
     const foot = { x: BORD + rang * (pied.w + BORD), y: BORD, ...pied };
     const corps = addArchitectureBody(murerLEmprise(s, foot, cat), undefined, foot);
     const masse = addBuildingMass(corps.scene, corps.id, foot, 0, cat)!;
-    return patchBuildingMass(masse.scene, corps.id, masse.id, { profile, material: { id }, ...(profile === 'shed' ? { eaveSide: eaveSideSchema.options[0] } : {}) });
+    return patchBuildingMass(masse.scene, corps.id, masse.id, { profilDuToit: profile, material: { id }, ...(profile === 'shed' ? { eaveSide: eaveSideSchema.options[0] } : {}) });
   }, scene);
 }
 

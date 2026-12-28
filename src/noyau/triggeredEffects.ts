@@ -411,7 +411,7 @@ export function prendreLActe(get: Get, c: Combatant, acte: ActeReconnu): boolean
 function acteAPayer(s: Jeu, c: Combatant, acte: ActeReconnu, fait: FaitAccompli, cat: Catalogue): boolean {
   if (dejaPaye(s, c, acte, cat)) return false;
   if (!acte.consenti) return acteVise(acte, c, fait, cat);
-  return !!c.infractionsConsenties?.includes(cleDuConsentement(acte.cle, fait.victime)) && acteVise({ ...acte, cible: undefined }, c, fait, cat);
+  return !!c.infractionsConsenties?.includes(cleDuConsentement(acte.cle, fait.victime)) && acteVise({ ...acte, target: undefined }, c, fait, cat);
 }
 
 /** Note sur `c` que l'acte `acte` vient de payer, consentement consommé, et oublie ceux dont la période a tourné.
@@ -710,9 +710,9 @@ export interface TriggerCtx {
   /** TYPE de l'attaque courante (`weapon.type` : 'melee'/'distance') — filtre les effets `onHit`/`onKill`
    *  dont `attackType` ne le matche pas. Posé par les émetteurs onHit/onHitTaken/onAttacked/onKill. */
   attackType?: 'melee' | 'distance';
-  /** Le Sort abouti d'`onCastResolved` — filtre les effets `domaines` —, ou celui de l'Imparfaite d'`onMiscast` — filtre les effets
+  /** Le Sort abouti d'`onCastResolved` — filtre les effets `domains` —, ou celui de l'Imparfaite d'`onMiscast` — filtre les effets
    *  `surLeSortOuvert`. */
-  sortLance?: { id: string; domainId?: SpellData['domainId'] };
+  sortLance?: { id: string; domain?: SpellData['domain'] };
   /** D'où naît la Blessure critique (`onCrit`) — filtre les effets `coupCritique` par `estUnCoupCritique`. */
   origine?: OrigineCritique;
   /** Le Critique ne pose aucune Blessure critique (`onCrit`) — seuls les effets `coupCritique` s'exercent.
@@ -773,7 +773,7 @@ function flowHasChoiceSeulement(flow: Flow): boolean {
     // jet, Déstabilisante). Sans descendre, un `test` enfoui sous un `choix` serait rendu MUET par
     // `runPureFlowLines`, qui n'a aucun `case 'choix'`.
     case 'choix': return flow.options.every((o) => !o.flow || flowHasChoiceSeulement(o.flow));
-    case 'repartition': return !flow.effets || flowHasChoiceSeulement(flow.effets);
+    case 'repartition': return !flow.effects || flowHasChoiceSeulement(flow.effects);
     case 'sequence': return flow.etapes.every(flowHasChoiceSeulement);
     case 'si': return flowHasChoiceSeulement(flow.alors) && (flow.sinon ? flowHasChoiceSeulement(flow.sinon) : true);
     case 'pourChaque':
@@ -809,7 +809,7 @@ function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx
   const apports = apportsAuJetBrut(c, ft, difficulty, cc, cat, get().battle);
   return rollSansPilote(get, c, teste, base, difficulty, battleRng(), (res) => {
     // La branche suit le verdict au DR exigé (`issueDeTest`). LDB 12 l.92-94
-    const issue = issueDeTest(res, { requis: ft.requireSL ?? 0 }, cat);
+    const issue = issueDeTest(res, { requis: ft.drRequis ?? 0 }, cat);
     const branch = issue.reussi ? flow.reussite : flow.echec;
     // Une branche que seul le walker de combat joue (op à crochet, op à dé) y passe dès que `set` est là. #5676
     return [entreeDuTestDeclenche(c, teste, ft, difficulty, res, ctx.source), ...(set && brancheDuWalkerDeCombat(branch)
@@ -891,12 +891,12 @@ export function ciblesDeLEffet(
   const aucune = { cibles: [], eff };
   if (eff.trigger !== trigger) return aucune;
   // Filtre `onGainCondition` : ne réagit qu'à l'État effectivement gagné (Mâchoires → 'sonne').
-  if (eff.condition && eff.condition !== ctx.conditionName) return aucune;
-  if (eff.psych && eff.psych !== ctx.etatPsychologique) return aucune;
+  if (eff.etat && eff.etat !== ctx.conditionName) return aucune;
+  if (eff.psychType && eff.psychType !== ctx.etatPsychologique) return aucune;
   if (eff.skills && !eff.skills.some((s) => s.id === ctx.test?.teste.skill?.id)) return aucune;
   // Filtre par TYPE d'attaque : un effet `attackType` ne réagit qu'à ce type.
   if (eff.attackType && eff.attackType !== ctx.attackType) return aucune;
-  if (eff.domaines && (!ctx.sortLance || (eff.source?.kind === 'sort' && eff.source.id === ctx.sortLance.id) || !eff.domaines.some((id) => id === ctx.sortLance!.domainId?.id))) return aucune;
+  if (eff.domains && (!ctx.sortLance || (eff.source?.kind === 'sort' && eff.source.id === ctx.sortLance.id) || !eff.domains.some((id) => id === ctx.sortLance!.domain?.id))) return aucune;
   if (eff.surLeSortOuvert && !actor.activeEffects?.some((e) => e.sortOuvert && e.sortOuvert.spell === ctx.sortLance?.id && e.source?.kind === eff.source?.kind && e.source?.id === eff.source?.id)) return aucune;
   if (eff.parLeLanceur && (!eff.lanceurId || eff.lanceurId !== ctx.victim?.id)) return aucune;
   if (eff.coupCritique && !estUnCoupCritique(ctx.origine)) return aucune;
@@ -977,7 +977,7 @@ export function figerLEvenement(s: ReturnType<Get>, porteur: Combatant, eff: Tri
     const effet = { ...n.effet, ops: n.effet.ops.flatMap((o) => {
       if (o.op === 'grantPsychTrait' && o.groupeAdverse) {
         const { groupeAdverse: _lu, ...op } = o;
-        return adverse === undefined ? [] : [{ ...op, cible: { id: adverse } }];
+        return adverse === undefined ? [] : [{ ...op, target: { id: adverse } }];
       }
       if (o.op !== 'testMod' || !o.groupesAdverses) return [o];
       const { groupesAdverses: _lus, ...op } = o;

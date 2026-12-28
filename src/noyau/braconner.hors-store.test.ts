@@ -40,7 +40,7 @@ const ENJEU = [{ genre: 'reussite', titre: 'Réussite', effet: 'Une prise de fix
 const objet = (id: string, extra: object = {}) => ({
   type: 'trappings', id, label: `Objet ${id}`, accord: 'masculin', categorie: 'trapping', subType: null, qualities: [], availability: null, price: null, source, ...extra,
 });
-const rendement = { aLaReussite: 2, perSL: { every: 1, amount: 2 } };
+const rendement = { aLaReussite: 2, parDR: { every: 1, amount: 2 } };
 const ops = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: liste } });
 const rien = { kind: 'sequence', etapes: [] };
 const COUPABLE = { op: 'delitSolde', issue: 'coupable' };
@@ -48,7 +48,7 @@ const CRITIQUE = { op: 'blessureCritique', lieu: 'aleatoire' };
 const oppose = (skill: object, attacker: string, attackerSkill: string, adversaire: string) =>
   ({ skill, difficulty: 'intermediaire', opposed: { attacker, attackerSkill: { id: attackerSkill }, adversaire: { id: adversaire } } });
 const profil = (id: string, skill: string) => ({
-  id, type: 'creatures', label: id, title: null, folder: 'Fixture', source, traits: [], optionals: [], talents: [], trappings: [], spells: [], skills: [{ id: skill, value: 40 }],
+  id, type: 'creatures', label: id, titre: null, folder: 'Fixture', source, traits: [], optionals: [], talents: [], trappings: [], spells: [], skills: [{ id: skill, value: 40 }],
   char: { M: 4, 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30, B: 12 },
   appearance: { species: 'humain' }, grantGroups: ['humain'], milieux: [CONIFERES], provenanceDesMilieux: { maison: 'fixture' },
 });
@@ -58,7 +58,7 @@ const TABLES = [
     { id: 'personne-de-fixture', min: 1, max: 5, label: 'Personne', ops: [] },
     { id: 'garde-en-ronde-de-fixture', min: 6, max: 10, label: 'Un garde', ops: [], consequence: { kind: 'test', test: oppose({ id: 'discretion', spec: 'rurale' }, 'initiative', 'perception', GARDE), reussite: rien,
       echec: { kind: 'si', condition: { kind: 'all', of: [{ kind: 'casier', gravite: 'grave' }, { kind: 'not', of: { kind: 'talent', id: NOBLE } }] },
-        alors: ops({ op: 'tirageCommun', table: { id: PEINE }, cible: 'heros' }), sinon: ops({ op: 'delitSolde', issue: 'ignore' }) } } },
+        alors: ops({ op: 'tirageCommun', table: { id: PEINE }, target: 'heros' }), sinon: ops({ op: 'delitSolde', issue: 'ignore' }) } } },
   ] },
   { id: PEINE, type: 'tables', kind: 'tiree', label: 'Peine', source, die: { n: 1, sides: 10 }, entries: [
     { id: 'doigt-de-fixture', min: 1, max: 6, label: 'Doigt', ops: [], consequence: ops({ op: 'amputer', sequels: ['doigt-ampute'], partieDuBras: 'main' }, COUPABLE) },
@@ -90,7 +90,7 @@ const CATALOGUE = catalogueAvec({
     { type: 'activities', id: CHASSE_DE_VOYAGE, label: 'Chasse de voyage', contexts: ['voyage'], source, failExtenue: true, resolver: 'forage', fourrage: 'chasse',
       when: { kind: 'hasItem', objet: { id: ARC } }, refus: { texte: 'Il faut un arc.' }, tests: [{ skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }] },
     interludeDe(CHASSER, {}),
-    interludeDe(BRACONNER, { when: { kind: 'presenceDuGuet' }, refus: { texte: REFUS } }, { domaine: { crans: 1, delit: 'mineur', delitNoble: 'grave', ronde: { id: RONDE } } }),
+    interludeDe(BRACONNER, { when: { kind: 'presenceDuGuet' }, refus: { texte: REFUS } }, { terresGardees: { crans: 1, delit: 'mineur', delitNoble: 'grave', ronde: { id: RONDE } } }),
   ],
 } as never, composition);
 

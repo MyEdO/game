@@ -149,11 +149,11 @@ export function fireRoundStartTriggers(get: Get, set: SetFn, sink: CombatHookCtx
 function effetsDesVents(battle: BattleState, roll: number, catalogue: Catalogue, idNeuf: OpsCtx['idNeuf']): { entree: EntreeDuJournal; porteur: Combatant }[] {
   const rangees = collectionDuCatalogue('ventsTourbillonnants', catalogue);
   const tiree = findTableEntry(rangees, roll);
-  const nommes = new Set(rangees.flatMap((r) => (r.effets ?? []).map((e) => e.trait.id)));
+  const nommes = new Set(rangees.flatMap((r) => (r.effects ?? []).map((e) => e.trait.id)));
   return battle.combatants.flatMap((c) => [...nommes].filter((id) => c.traits?.some((tr) => tr.id === id)).flatMap((id) => {
     const lignes: EntreeDuJournal[] = [];
     removeActiveEffects(c, (e) => e.source?.kind === 'trait' && e.source.id === id, lignes, catalogue);
-    for (const { trait, ops } of tiree.effets ?? []) {
+    for (const { trait, ops } of tiree.effects ?? []) {
       if (trait.id === id) lignes.push(...runPureFlowLines(c, c, { kind: 'effet', effet: { type: 'ops', ops } }, { idNeuf, auteurId: c.id, catalogue, source: { kind: 'trait', id } }));
     }
     return lignes.map((entree) => ({ entree, porteur: c }));

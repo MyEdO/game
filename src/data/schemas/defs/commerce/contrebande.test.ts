@@ -21,7 +21,7 @@ const DOC = {
   rumeurs: { ragot: 'intermediaire', die: { n: 1, sides: 4 }, source, entries: [rumeur('a', 1, 2, { demande: ['drap-de-test'] }), rumeur('b', 3, 4, { offre })] },
 } as const;
 const CAT = catalogueDeTest({
-  'books.json': [{ id: 'livre-de-test', type: 'books', label: 'Livre de test', abbr: 'LCT', language: null, folder: null }],
+  'books.json': [{ id: 'livre-de-test', type: 'books', label: 'Livre de test', abbr: 'LCT', langue: null, folder: null }],
   'cargoes.json': [
     { id: 'drap-de-test', type: 'cargoes', label: 'Drap', voie: 'terre', price: { printemps: 1, ete: 1, automne: 1, hiver: 1 }, source },
     { id: 'algue-de-test', type: 'cargoes', label: 'Algue', voie: 'mer', price: { printemps: 1, ete: 1, automne: 1, hiver: 1 }, source },

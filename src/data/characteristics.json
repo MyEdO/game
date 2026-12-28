@@ -800,7 +800,7 @@
               "note": "CRB 025 l.11 ; CRB 042 l.137 ; CRB 116 l.35"
             },
             "resolveWindow": {
-              "scale": "rounds",
+              "echelle": "rounds",
               "left": 1
             },
             "verrouCompris": true

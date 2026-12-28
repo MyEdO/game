@@ -255,10 +255,10 @@ describe('Détails (LDB 05 l.701-768)', () => {
     expect(tirerLesDetails('gnome', 'g', des, cat)).toEqual({
       details: {
         age: 24, height: 155,
-        eyes: [{ id: 'yeux-clairs', colonne: 'gnome' }, { id: 'yeux-sombres', colonne: 'gnome' }],
-        hair: { id: 'cheveux-de-test', colonne: 'gnome' },
+        yeux: [{ id: 'yeux-clairs', colonne: 'gnome' }, { id: 'yeux-sombres', colonne: 'gnome' }],
+        cheveux: { id: 'cheveux-de-test', colonne: 'gnome' },
       },
-      jets: { age: 4, height: 5, eyes: [3, 18], hair: 7 },
+      jets: { age: 4, height: 5, yeux: [3, 18], cheveux: 7 },
     });
     expect(jets()).toHaveLength(5);
   });
@@ -268,10 +268,10 @@ describe('Détails (LDB 05 l.701-768)', () => {
     expect(tirerLesDetails('humain', 'h', des, cat)).toEqual({
       details: {
         age: 27, height: 151,
-        eyes: [{ id: 'yeux-de-test', colonne: 'humain' }],
-        hair: { id: 'cheveux-de-test', colonne: 'humain' },
+        yeux: [{ id: 'yeux-de-test', colonne: 'humain' }],
+        cheveux: { id: 'cheveux-de-test', colonne: 'humain' },
       },
-      jets: { age: 7, height: 1, eyes: [4], hair: 4 },
+      jets: { age: 7, height: 1, yeux: [4], cheveux: 4 },
     });
     expect(jets()).toHaveLength(4);
   });
@@ -284,10 +284,9 @@ describe('Couleurs des yeux et des cheveux au dé de leur table', () => {
     { id: 'premiere', label: 'Première', min: 2, max: race === 'gnome' ? 4 : 3 },
   ];
   it.each([
-    { tableau: 'eyes', trait: traitsDuPhysique.eyes },
-    { tableau: 'hairs', trait: traitsDuPhysique.hair },
-  ] as const)('$tableau suit les plages du document de chaque race et nomme les jets hors bande', ({ tableau, trait }) => {
-    const fichier = `${tableau}.json` as const;
+    { tableau: 'yeux', fichier: 'eyes.json', trait: traitsDuPhysique.yeux },
+    { tableau: 'cheveux', fichier: 'hairs.json', trait: traitsDuPhysique.cheveux },
+  ] as const)('$tableau suit les plages du document de chaque race et nomme les jets hors bande', ({ tableau, fichier, trait }) => {
     const sous = (sides: number) => catalogueDeTest({
       ...LIVRE_DE_CREATION,
       'races.json': LIVRE_DE_CREATION['races.json'].map((race) => ({ ...race, [tableau]: { source, entries: rangees(race.id) } })),

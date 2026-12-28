@@ -27,9 +27,9 @@ export const dureeDeMaladieSchema = z.union([
 
 /** Ce qu'un temps ajoute aux Tests pour éviter une maladie : sur la cible, ou au DR. Lustria 83 l.52, l.56 */
 export const modDeContractionSchema = structureDuDomaine(nommerChamps(
-  z.strictObject({ cible: z.number().int().optional(), dr: z.number().int().optional() })
-    .refine((c) => (c.cible === undefined) !== (c.dr === undefined), 'le modificateur de contraction pèse sur la cible ou au DR, exactement l’un des deux'),
-  { cible: { label: 'Sur la cible' }, dr: { label: 'Au DR' } },
+  z.strictObject({ target: z.number().int().optional(), dr: z.number().int().optional() })
+    .refine((c) => (c.target === undefined) !== (c.dr === undefined), 'le modificateur de contraction pèse sur la cible ou au DR, exactement l’un des deux'),
+  { target: { label: 'Sur la cible' }, dr: { label: 'Au DR' } },
 ), {
   raison: 'le poids d’un temps sur les Tests de contraction d’une maladie, que seule la météo compose', ticket: 6498,
 });
@@ -71,7 +71,7 @@ export const incisionSchema = structureDuDomaine(nommerChamps(porteurDeTestFixe(
 /** LDB 20 */
 export const diseaseSymptomSchema = nommerChamps(z.strictObject({
   symptom: idDe('symptome'),
-  severity: symptomSeveritySchema.optional(),
+  gravite: symptomSeveritySchema.optional(),
   difficulty: difficultySchema.optional(),
   spec: z.string().optional(),
   /** Lustria 79 l.105 */
@@ -80,7 +80,7 @@ export const diseaseSymptomSchema = nommerChamps(z.strictObject({
   epargne: hasConditionSchema.optional(),
 }), {
   symptom: { label: 'symptôme' },
-  severity: { label: 'gravité' },
+  gravite: { label: 'gravité' },
   difficulty: { label: 'difficulté' },
   spec: { label: 'spécialisation' },
   localisation: { label: 'Localisation imposée' },

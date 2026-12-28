@@ -96,7 +96,7 @@ function rangeeSonneSurLaCible() {
 const RECUPERATION_DU_SONNE: NoeudTest = {
   kind: 'test',
   test: { skill: { id: 'resistance' }, difficulty: 'intermediaire', label: 'Récupération de fixture' },
-  reussite: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'removeCondition', id: { id: 'sonne' }, value: 1, valuePerSL: { every: 1, amount: 1 } }] } },
+  reussite: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'removeCondition', id: { id: 'sonne' }, value: 1, valueParDR: { every: 1, amount: 1 } }] } },
   echec: { kind: 'sequence', etapes: [] },
 };
 
@@ -116,7 +116,7 @@ function feuilles(f: Flow | undefined): { on?: string; ops: GameOp[] }[] {
   if (f.kind === 'test') return [...feuilles(f.reussite), ...feuilles(f.echec)];
   if (f.kind === 'pourChaque' || f.kind === 'repeter') return feuilles(f.faire);
   if (f.kind === 'quantite') return feuilles(f.puis);
-  if (f.kind === 'repartition') return feuilles(f.effets);
+  if (f.kind === 'repartition') return feuilles(f.effects);
   return f.options.flatMap((o) => feuilles(o.flow));
 }
 /** Tous les nœuds `test` d'un Flow, racine comprise. */

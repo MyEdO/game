@@ -226,7 +226,7 @@ export function toucherQuiEntre(get: Get, set: SetFn, mover: Combatant, path: re
       touches.push(...parLeNuage.map((x) => x.id));
       zone.vortex.touchesAuCoeur = touchesAuCoeur;
       touchesAuCoeur.push(...parLeCoeur.map((x) => x.id));
-      journaliser(get, set, toucherLesCouverts(get, set, lanceur, lancer, parLeNuage, coeur && { effets: coeur.effets, cibles: parLeCoeur }), 'etat', { actorId: c.id });
+      journaliser(get, set, toucherLesCouverts(get, set, lanceur, lancer, parLeNuage, coeur && { effets: coeur.effects, cibles: parLeCoeur }), 'etat', { actorId: c.id });
     }
   }
 }
@@ -250,7 +250,7 @@ function deplacer(get: Get, set: SetFn, zoneId: string, cap: Dir8 | null, metres
   const presents = combatants.filter((c) => !isOutOfAction(c, cat) && aSonAltitude(c));
   const obstacles = scene && mouvement.coeur ? obstaclesNus(scene, cat).filter(aSonAltitude) : [];
   const couverts = balayes(scene, presents, trajet, rayon, cat);
-  const coeur = mouvement.coeur && { effets: mouvement.coeur.effets, cibles: auCoeur(scene, [...presents, ...obstacles], trajet, rayonDuCoeur(scene, mouvement.coeur, lanceur, cat), cat) };
+  const coeur = mouvement.coeur && { effets: mouvement.coeur.effects, cibles: auCoeur(scene, [...presents, ...obstacles], trajet, rayonDuCoeur(scene, mouvement.coeur, lanceur, cat), cat) };
   const arrivee: ZoneVortex = { ...zone, tiles, vortex: { ...zone.vortex, centre, deplaceAu: round, touches: couverts.map((c) => c.id), ...(coeur ? { touchesAuCoeur: coeur.cibles.map((c) => c.id) } : {}) } };
   const demeure = tiles.length > 0 && !ephemere;
   const etiquette = etiquetteDeLaZone(zone);
@@ -385,7 +385,7 @@ function produireUnPetit(get: Get, set: SetFn, parent: ZoneVortex, petits: NonNu
   const { perRound: _perRound, onCross: _onCross, ...zone } = parent;
   const petit: ZoneVortex = {
     ...structuredClone(zone), id: get().forgerUnId('zone'), tiles: clampZoneTiles(discTiles(parent.vortex.centre, rayon, parent.vortex.centre.z, echelleDe(get().scene)), get().scene?.dimensions), // #2097
-    vortex: structuredClone({ ...mobile, rayon, ephemere: true as const, mouvement: { mouvements }, lancer: { ...lancer, spell: { ...lancer.spell, damage: petits.damage, effects: petits.effets as SpellData['effects'] } } }), // #2097
+    vortex: structuredClone({ ...mobile, rayon, ephemere: true as const, movement: { mouvements }, lancer: { ...lancer, spell: { ...lancer.spell, damage: petits.damage, effects: petits.effects as SpellData['effects'] } } }), // #2097
   };
   const battle = garanti(get().battle, petit.id, 'combat du vortex');
   battle.zones = [...(battle.zones ?? []), petit];
@@ -447,7 +447,7 @@ export const TABLES = {
       const v = vortexDe(get, zoneId);
       if (!v || !step.table?.result) return {};
       const { id } = step.table.result;
-      const mouvement = garanti(findEffectTableById(step.table.tableId, get().catalogue).entries.find((r) => r.id === id)?.mouvement, id, 'mouvement du vortex');
+      const mouvement = garanti(findEffectTableById(step.table.tableId, get().catalogue).entries.find((r) => r.id === id)?.mouvementDuVortex, id, 'mouvement du vortex');
       if (mouvement === 'disparition') return { applique: changerLaZone(get, set, v.zone, null) };
       if (mouvement === 'immobile') return { applique: deplacer(get, set, zoneId, null, 0) };
       ouvrirLaDistance(get, set, zoneId, mouvement);

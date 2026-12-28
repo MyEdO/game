@@ -339,7 +339,7 @@
               "kind": "compare",
               "subject": {
                 "who": "target",
-                "condition": "hemorragique"
+                "etat": "hemorragique"
               },
               "op": "==",
               "value": 0
@@ -711,7 +711,7 @@
         "escalation": {
           "onNextCritWhileCondition": {
             "label": "Commotion cérébrale",
-            "location": "tete",
+            "localisation": "tete",
             "whileCondition": "extenue",
             "test": {
               "kind": "test",
@@ -5191,10 +5191,10 @@
                         "sequels": [
                           "orteil-ampute"
                         ],
-                        "unitesPerSL": {
+                        "unitesParDR": {
                           "every": 1,
                           "amount": 1,
-                          "onFailure": true
+                          "enCasDEchec": true
                         }
                       }
                     ]
@@ -10586,10 +10586,10 @@
                         "sequels": [
                           "orteil-ampute"
                         ],
-                        "unitesPerSL": {
+                        "unitesParDR": {
                           "every": 1,
                           "amount": 1,
-                          "onFailure": true
+                          "enCasDEchec": true
                         }
                       }
                     ]
@@ -11378,7 +11378,7 @@
               "kind": "compare",
               "subject": {
                 "who": "target",
-                "condition": "hemorragique"
+                "etat": "hemorragique"
               },
               "op": "==",
               "value": 0
@@ -16018,10 +16018,10 @@
                         "sequels": [
                           "orteil-ampute"
                         ],
-                        "unitesPerSL": {
+                        "unitesParDR": {
                           "every": 1,
                           "amount": 1,
-                          "onFailure": true
+                          "enCasDEchec": true
                         }
                       }
                     ]

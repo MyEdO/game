@@ -32,7 +32,7 @@ const surLeDecor = (id: string, op: object) => sortDeTest(id, {
 } as unknown as Partial<SpellData>);
 const POUSSER = surLeDecor('pousser-un-decor', { op: 'push', metres: 3, direction: 'E' });
 const TELEPORTER = surLeDecor('teleporter-un-decor', { op: 'teleport', metres: 6 });
-const LEGER = { ...surLeDecor('pousser-un-decor-leger', { op: 'push', metres: 3, direction: 'E' }), target: { kind: 'decor', quoi: ['objet'], tailleMax: { sl: true } } } as unknown as SpellData;
+const LEGER = { ...surLeDecor('pousser-un-decor-leger', { op: 'push', metres: 3, direction: 'E' }), target: { kind: 'decor', quoi: ['objet'], tailleMax: { dr: true } } } as unknown as SpellData;
 poserLesSorts(POUSSER, TELEPORTER, LEGER);
 
 const prop = (id: string, x: number, y: number, plus: Partial<SceneEntity> = {}): SceneEntity => ({ id, kind: 'prop', decor: { id: 'caisse' }, pos: { x, y }, ...plus }) as SceneEntity;

@@ -141,7 +141,7 @@ const estLoffreDeCommerce = (offre: ActionOfferte | undefined): boolean =>
 /** La conversation de `ent` ouvre-t-elle son commerce (Effet `openMerchant`) ? MyEdO/game#7827 */
 const vendEnParlant = (scene: Scene, ent: SceneEntity): boolean =>
   !!(ent.dialogueId && dialoguesDeLaScene(scene).get(ent.dialogueId.id))?.nodes.some((n) =>
-    n.choices.some((c) => c.flow && flowEffects(c.flow).some((e) => e.type === 'openMerchant' && e.entityId.id === ent.id)));
+    n.choix.some((c) => c.flow && flowEffects(c.flow).some((e) => e.type === 'openMerchant' && e.entityId.id === ent.id)));
 
 /** Les offres de `ent` que son clic sert : son commerce y manque quand sa conversation l'ouvre. */
 const offresServies = (s: JeuDExploration, scene: Scene, ent: SceneEntity): OffreAPrix[] => {

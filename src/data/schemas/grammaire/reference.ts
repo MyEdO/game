@@ -134,7 +134,7 @@ export function lireLesCiblesPsy(lire: LecturesDuRaffinement) {
 }
 
 /** Refus de l'`arg` du Trait psy `id` dont le type (`capabilities.psychType`) n'admet pas la variante de Cible
- *  (`psychology.json`, `cibles`) — message nommé, sinon `null`. */
+ *  (`psychology.json`, `targets`) — message nommé, sinon `null`. */
 function refusDeVarianteDeCible(id: string, arg: string, cat: Catalogue): string | null {
   const trait = entreeDe('traits', id, cat);
   const type = trait?.capabilities?.psychType;
@@ -237,11 +237,11 @@ export const embaucheSchema = z.union([
 export const penaliteDePortSchema = nommerChamps(
   z.strictObject({
     skill: ref('skill'),
-    valeur: z.number().int().negative().optional(),
+    value: z.number().int().negative().optional(),
     dr: z.number().int().negative().optional(),
-  }).refine((p) => (p.valeur === undefined) !== (p.dr === undefined), { message: 'une pénalité de port porte une valeur ou un DR, un seul des deux' }),
+  }).refine((p) => (p.value === undefined) !== (p.dr === undefined), { message: 'une pénalité de port porte une valeur ou un DR, un seul des deux' }),
   {
-    skill: { label: 'Compétence' }, valeur: { label: 'Pénalité', hint: 'En pourcentage' }, dr: { label: 'Pénalité en DR' },
+    skill: { label: 'Compétence' }, value: { label: 'Pénalité', hint: 'En pourcentage' }, dr: { label: 'Pénalité en DR' },
   },
 );
 
@@ -253,7 +253,7 @@ const ajustementsDArmeSchema = nommerChamps(z.strictObject({
   ajusteeAuPorteur: z.literal(true).optional(),
   groupesDeManiement: refs('weaponGroup', { sousListe: 'melee', min: 1 }).optional(),
   sansSpecialisation: z.literal(true).optional(),
-  valeur: z.number().int().positive().optional(),
+  value: z.number().int().positive().optional(),
 }).refine((p) => Object.values(p).some((v) => v !== undefined), {
   message: 'Indiquer au moins un écart au profil de l’arme.',
 }), {
@@ -263,14 +263,14 @@ const ajustementsDArmeSchema = nommerChamps(z.strictObject({
   ajusteeAuPorteur: { label: 'Ajustée au porteur' },
   groupesDeManiement: { label: 'Groupes de maniement alternatifs' },
   sansSpecialisation: { label: 'Compétence sans spécialisation imprimée' },
-  valeur: { label: 'Valeur du Test d’attaque', hint: 'Celle que la fiche imprime pour cette attaque, à la place de sa Compétence de combat' },
+  value: { label: 'Valeur du Test d’attaque', hint: 'Celle que la fiche imprime pour cette attaque, à la place de sa Compétence de combat' },
 });
 
 /** Les clés qui disent la valeur d'un Trait posé : une seule par pose. AA 09 l.184 ; ZI 13 l.31 */
 export const CLES_DE_VALEUR_DU_TRAIT = ['value', 'plage', 'parLocalisation'] as const;
 
 /** Les libellés des champs du Trait posé. */
-const CHAMPS_DU_TRAIT_POSE = { id: { label: "identifiant" }, value: { label: "valeur" }, arg: { label: "argument" }, count: { label: "nombre" }, range: { label: "portée" }, plage: { label: "fourchette" }, parLocalisation: { label: "par Localisation" }, matiere: { label: "matière" }, difficulty: { label: "Difficulté" }, alignement: { label: "alignement" }, confere: { label: "Traits conférés" }, profilDArme: { label: "Profil d’arme" }, shape: { label: "forme" }, natural: { label: "naturel" }, hidden: { label: "caché" }, source: { label: "source" }, alsoIn: { label: "autres sources" }, maison: { label: "arbitrage maison" } } as const;
+const CHAMPS_DU_TRAIT_POSE = { id: { label: "identifiant" }, value: { label: "valeur" }, arg: { label: "argument" }, count: { label: "nombre" }, range: { label: "portée" }, plage: { label: "fourchette" }, parLocalisation: { label: "par Localisation" }, matiere: { label: "matière" }, difficulty: { label: "Difficulté" }, align: { label: "alignement" }, confere: { label: "Traits conférés" }, profilDArme: { label: "Profil d’arme" }, shape: { label: "forme" }, natural: { label: "naturel" }, hidden: { label: "caché" }, source: { label: "source" }, alsoIn: { label: "autres sources" }, maison: { label: "arbitrage maison" } } as const;
 
 /** Les refus du Trait posé : une seule clé de valeur, la capacité de la def, l'`arg` (un individu, hors du
  *  registre, n'est admis que dans une scène, `regime`). EDOC 11 l.648 ; #3045 */
@@ -294,8 +294,8 @@ function refusDuTraitPose(lire: LecturesDuRaffinement, regime: RegimeDeCible) {
       const refus = t[champ] === undefined || (champ === 'matiere' && armant) ? null : refusDeCapaciteDeTrait(t.id, champ, admet);
       if (refus) ctx.addIssue({ code: 'custom', path: [champ], message: refus });
     }
-    if (t.alignement !== undefined && !entreeDe('traits', t.id, cat())?.capabilities?.mutationAtSpawn)
-      ctx.addIssue({ code: 'custom', path: ['alignement'], message: `Trait « ${t.id} » : sa def ne déclare pas « mutationAtSpawn » — « alignement » ne s'y pose pas.` });
+    if (t.align !== undefined && !entreeDe('traits', t.id, cat())?.capabilities?.mutationAtSpawn)
+      ctx.addIssue({ code: 'custom', path: ['align'], message: `Trait « ${t.id} » : sa def ne déclare pas « mutationAtSpawn » — « align » ne s'y pose pas.` });
     if (t.profilDArme !== undefined) {
       if (!armant && !entreeDe('traits', t.id, cat())?.attaque)
         ctx.addIssue({ code: 'custom', path: ['profilDArme'], message: 'Ce Trait ne définit pas de profil d’arme.' });
@@ -344,7 +344,7 @@ const champsDuTraitPose = {
   difficulty: difficultySchema.optional(),
   /** Puissance dont la colonne tire les mutations du Trait sous la règle `corruption-tables-edoc` ; admise si la def
    *  déclare `mutationAtSpawn`. EDOC 12 l.58, l.63 ; TT 10 l.153 */
-  alignement: chaosAlignSchema.optional(),
+  align: chaosAlignSchema.optional(),
   profilDArme: ajustementsDArmeSchema.optional(),
   /** Forme racine de l'arme générique du Trait d'arme, lue au dessin par `armeDuTrait`. #5409 */
   shape: ref('apparence', undefined, RACINE_D_APPARENCE).optional(),
@@ -387,9 +387,9 @@ const poseDeTrait = (regime: RegimeDeCible): z.ZodType<TraitPose> => {
 export const traitInstanceSchema = nommerNoeud(poseDeTrait('catalogue'), { label: 'Trait' });
 
 /** Un Trait ajouté à une créature invoquée, son Indice accru au DR du jet. VDM 08 l.374 */
-export const traitInvoqueSchema = nommerNoeud(nommerChamps((traitInstanceSchema as unknown as z.ZodObject).safeExtend({ indicePerSL: perSLSchema.optional() }), {
-  ...metaDesChamps(traitInstanceSchema as unknown as z.ZodObject, { exigees: true }), indicePerSL: { label: 'Indice par DR' },
-}), { label: 'Trait' }) as unknown as z.ZodType<TraitPose & { indicePerSL?: z.output<typeof perSLSchema> }>;
+export const traitInvoqueSchema = nommerNoeud(nommerChamps((traitInstanceSchema as unknown as z.ZodObject).safeExtend({ indiceParDR: perSLSchema.optional() }), {
+  ...metaDesChamps(traitInstanceSchema as unknown as z.ZodObject, { exigees: true }), indiceParDR: { label: 'Indice par DR' },
+}), { label: 'Trait' }) as unknown as z.ZodType<TraitPose & { indiceParDR?: z.output<typeof perSLSchema> }>;
 
 /** Refuse la fourchette d'un Trait qu'une op accorde, à lui ou à un Trait qu'il confère : l'op ne la tire pas
  *  (`traitsSansTirage`). #7587 */
@@ -440,8 +440,8 @@ export const optionalSwapSchema = nommerNoeud(nommerChamps(z.strictObject({
   /** Les Talents facultatifs de la note. SYL 19 l.39 */
   ajouteTalents: listeSansCle(z.array(talentRefSchema)).optional(),
   size: sizeCategorySchema.optional(),
-  wounds: z.number().optional(),
-}), { note: { label: "note" }, label: { label: "libellé" }, remove: { label: "retirer" }, grant: { label: "ajouts" }, ajouteTraits: { label: "Traits posés" }, ajouteTalents: { label: "Talents posés" }, size: { label: "Taille" }, wounds: { label: "Blessures" } }), { label: 'remplacement de Traits' });
+  blessures: z.number().optional(),
+}), { note: { label: "note" }, label: { label: "libellé" }, remove: { label: "retirer" }, grant: { label: "ajouts" }, ajouteTraits: { label: "Traits posés" }, ajouteTalents: { label: "Talents posés" }, size: { label: "Taille" }, blessures: { label: "Blessures" } }), { label: 'remplacement de Traits' });
 
 /** Le Trait posé du statbloc d'une SCÈNE : la Cible d'un Trait psy y est aussi un individu (`@id`,
  *  EDOC 11 l.648), dont `validateScene` juge l'existence. #3045 */
@@ -561,9 +561,9 @@ const objetDeCatalogueSansApparence = nommerNoeud(nommerChamps(marquerProduit(z.
   spec: z.string().optional(),
   count: countSpecSchema.optional(),
   qualities: listeSansCle(z.array(qualityRefSchema)).optional(),
-  valeur: sommeSchema.optional(),
+  value: sommeSchema.optional(),
 }), 'dotationDObjet', 'objet', { id: idDObjetDeCatalogue }), {
-  id: { label: 'identifiant' }, spec: { label: 'précision' }, count: { label: 'nombre' }, qualities: { label: 'qualités' }, valeur: { label: 'valeur' },
+  id: { label: 'identifiant' }, spec: { label: 'précision' }, count: { label: 'nombre' }, qualities: { label: 'qualités' }, value: { label: 'valeur' },
 }), { label: 'objet du catalogue' });
 
 const avecApparenceDeDotation = <N extends z.ZodType<{ appearance?: { id: string } }>>(noeud: N): N =>
@@ -636,7 +636,7 @@ export const dotationDeMentionSchema = nommerNoeud(nommerChamps(z.strictObject({
 export type DotationDeMention = z.infer<typeof dotationDeMentionSchema>;
 
 /** Dotation d'une ligne hors catalogue : son texte imprimé et sa quantité. */
-export const dotationDeTexteSchema = nommerNoeud(nommerChamps(z.strictObject({ text: z.string(), count: countSpecSchema.optional() }), { text: { label: "texte" }, count: { label: "nombre" } }), { label: 'ligne de texte' });
+export const dotationDeTexteSchema = nommerNoeud(nommerChamps(z.strictObject({ texte: z.string(), count: countSpecSchema.optional() }), { texte: { label: "texte" }, count: { label: "nombre" } }), { label: 'ligne de texte' });
 
 /** Un objet de l'inventaire d'auteur d'un personnage de scène : vrai s'il le porte, ou son port, le nombre d'exemplaires
  *  qu'il en tient, zéro pour celui de sa fiche que l'auteur lui retire, et la somme que l'objet tient (`ItemInstance.money`, celle de la Bourse) ; le nombre d'une munition

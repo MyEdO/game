@@ -138,8 +138,8 @@ describe('#841 — chaque champ du document de scène a un chemin d’écriture 
       const avant = auChemin(e.avant, e.chemin);
       const apres = auChemin(e.apres, e.chemin);
       return typeof rang === 'number' && Array.isArray(avant) && Array.isArray(apres) &&
-        apres.some((poste, i) => i >= rang && poste === avant[i + 1] && estObjet(poste) && poste.ammo !== undefined &&
-          !isDeepStrictEqual(poste.ammo, avant[i]?.ammo));
+        apres.some((poste, i) => i >= rang && poste === avant[i + 1] && estObjet(poste) && poste.munitions !== undefined &&
+          !isDeepStrictEqual(poste.munitions, avant[i]?.munitions));
     })!;
     expect(retrait, 'le retrait décale un poste dont les munitions diffèrent à ce rang').toBeDefined();
     expect(cheminsCreditesJoues([retrait]).map((e) => e.chemin)).toEqual([retrait.chemin]);

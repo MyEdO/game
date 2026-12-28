@@ -71,7 +71,7 @@ export type EffectHandlerMap = {
  *  sort au catalogue. LDB 46 l.14-20 ; PUR. */
 export function apprentiDuSort(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: string | undefined, e: Extract<Effect, { type: 'learnSpell' }>): { sp: SpellData; who: Combatant } | { refus: RaisonDuRefus } | null {
   const cat = catalogueDu(s);
-  const sp = entreeDe('spells', e.sort.id, cat);
+  const sp = entreeDe('spells', e.spell.id, cat);
   if (!sp) return null;
   const who = choisirHeros(s, porteurId, e.heroId, (heros) => heros.findIndex((h) => verdictApprentissage(h, sp, cat) === 'eligible'));
   if (!who) return { refus: e.heroId ? { motif: 'herosInconnu', id: e.heroId } : { motif: 'sansApprenti', sort: { id: sp.id } } };
@@ -107,8 +107,8 @@ export function lancerDeLEffet(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract
   const target = targetId === e.casterId ? caster : actorIn(s, targetId);
   if (!target) return { refus: { motif: 'cibleAbsente', id: targetId } };
   const cat = catalogueDu(s);
-  const spell = entreeDe('spells', e.sort.id, cat);
-  if (!spell) return { refus: { motif: 'sortAbsent', id: e.sort.id } };
+  const spell = entreeDe('spells', e.spell.id, cat);
+  if (!spell) return { refus: { motif: 'sortAbsent', id: e.spell.id } };
   if (!peutTenter(caster, {}, cat)) return { refus: refusNePeutTenter(caster, { action: dataLabel(spell.label) }) };
   return { caster, spell, target };
 }

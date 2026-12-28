@@ -18,10 +18,10 @@ const admission = (raison: string, ticket = 740) => ({ raison, ticket });
 
 /** ADE II 04 l.393-394 */
 export const protectriceMajoreeSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  valeur: z.number(),
+  value: z.number(),
   contre: enumNomme({ distance: 'Arme à distance' }).optional(),
 }), {
-  valeur: { label: 'Majoration' },
+  value: { label: 'Majoration' },
   contre: { label: 'Contre', hint: 'Vide, contre toute attaque' },
 }), admission('la majoration de l’Atout Protectrice : seule la capacité d’une Qualité la déclare'));
 
@@ -40,10 +40,10 @@ export const sauvegardeSchema = nommerChamps(z.strictObject({
 
 /** ADE II 04 l.147 */
 export const severiteDesCritiquesSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  valeur: z.number(),
+  value: z.number(),
   localisations: z.array(critTableSchema).min(1),
 }), {
-  valeur: { label: 'Modificateur' },
+  value: { label: 'Modificateur' },
   localisations: { label: 'Localisations' },
 }), admission('ce qu’une arme ajoute au jet du Tableau des Critiques : seule la capacité d’une Qualité le déclare', 738));
 
@@ -127,7 +127,7 @@ export const clauseDObjetDe = <C,>(capacites: z.ZodType<C>) => structureDuDomain
   exemplairesMax: z.number().int().positive().optional(),
   capabilities: capacites.optional(),
   ...donsDeLaQualite(),
-  retire: refs('quality', { min: 1 }).optional(),
+  remove: refs('quality', { min: 1 }).optional(),
 }).refine((c) => c.type !== undefined || c.groupes !== undefined || c.exemplaires !== undefined, { message: 'Une clause nomme le type ou les Groupes de son objet, ou les exemplaires qu’elle demande.' })
   .refine((c) => c.exemplairesMax === undefined || (c.exemplaires !== undefined && c.exemplaires <= c.exemplairesMax), { path: ['exemplairesMax'], message: 'Une clause bornée en exemplaires nomme aussi son minimum, qui ne la dépasse pas.' }), {
   type: { label: 'Type d’arme' },
@@ -136,7 +136,7 @@ export const clauseDObjetDe = <C,>(capacites: z.ZodType<C>) => structureDuDomain
   exemplairesMax: { label: 'Exemplaires au plus', hint: 'Au-delà de ce nombre d’exemplaires, la clause ne joue plus' },
   capabilities: { label: 'Capacités mécaniques' },
   ...LIBELLES_DES_DONS,
-  retire: { label: 'Qualités retirées' },
+  remove: { label: 'Qualités retirées' },
 }), 'clauseDObjetDe', 'clause', { capabilities: capacites }), admission('ce qu’une Qualité donne selon son objet : seule `qualities.json` le déclare'));
 
 /** D'où une Qualité agit encore sur son porteur, l'objet ni porté ni tenu : au fourreau, ou où qu'il soit sur lui. ADE II 04 l.171, l.212 */

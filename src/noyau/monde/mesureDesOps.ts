@@ -124,7 +124,7 @@ export type MesureDOp<K extends NomDOpDuCombattant> = 'fiche' | 'horsCombat' | P
 export const incante = (c: Combatant, juge?: string): boolean => !!c.spells?.some((id) => id !== juge);
 
 /** Ce que lit d'un Test la chance de le réussir. */
-export type TestAJauger = SujetContextualise & Pick<FlowTest, 'opposed' | 'bonusSL' | 'requireSL'>;
+export type TestAJauger = SujetContextualise & Pick<FlowTest, 'opposed' | 'drAjoutes' | 'drRequis'>;
 /** Un Test qu'un combat impose, ou qu'un geste y ouvre. */
 type TestDuCombat = SujetContextualise & { skill: RefDesignee; difficulty?: Difficulty };
 /** Le Test de la Psychologie `type` que `source` inspire, Peur écartée ou non. */
@@ -266,7 +266,7 @@ export const voirDansLeNoir = (m: Mesurage): number => (m.dansLeNoir() ? PART_DU
  *  sa part de ses coups s'il n'y résiste pas ; sinon l'adverse. VDM 10 l.326-327 */
 function enversLaPersonneChoisie(op: OpDe<'grantPsychTrait'>, m: Mesurage): number | GameOp {
   const { envers: _envers, resistanceSiAmis: resistance, ...trait } = op;
-  if (!effectivelyHostile(m.auteur, m.sujet)) return { ...trait, cible: refDeCible(ciblePsy.individu(m.adverse.id)) };
+  if (!effectivelyHostile(m.auteur, m.sujet)) return { ...trait, target: refDeCible(ciblePsy.individu(m.adverse.id)) };
   const eprouve = resistance ? 1 - m.reussiteDuFlow(resistance, m.sujet) : 1;
   return -eprouve * m.rounds * PART_DUN_TOUR_DETOURNE * m.coup(m.sujet, m.adverse);
 }
@@ -275,7 +275,7 @@ function enversLaPersonneChoisie(op: OpDe<'grantPsychTrait'>, m: Mesurage): numb
 function incantationGenee(op: OpDe<'castPenalty'>, m: Mesurage): number {
   const connus = m.sujet.spells?.filter((id) => id !== m.juge).length ?? 0;
   if (!connus) return 0;
-  const part = op.sort ? 1 / connus : op.sorts ? op.sorts.filter((s) => m.sujet.spells?.includes(s)).length / connus : 1;
+  const part = op.spell ? 1 / connus : op.spells ? op.spells.filter((s) => m.sujet.spells?.includes(s)).length / connus : 1;
   return m.rounds * magie(m, m.sujet, part * (op.blocked || op.maxZeroDR ? -1 : (op.mod ?? 0) / 100));
 }
 
@@ -284,7 +284,7 @@ function incantationGenee(op: OpDe<'castPenalty'>, m: Mesurage): number {
  *  moins, les coups que gênent ses ténèbres, et sa clarté. LDB 47 l.150-162 ; VDM 08 l.365-374 ; LDB 14 l.79 */
 function abriDeLaZone(op: OpDe<'zone'>, m: Mesurage): number {
   if (m.horsDeSaZone) return 0;
-  const { barriere, qui } = op;
+  const { barriere, who: qui } = op;
   const aDistance = (de: Combatant, sur: Combatant): number => Math.max(m.coup(de, sur, 'distance'), magie(m, de, 1));
   const assaut = m.sujet.engagedWith?.includes(m.adverse.id) ? 0 : m.coup(m.adverse, m.sujet, 'melee');
   const test = barriere?.test;
@@ -338,7 +338,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   reduceToZero: (op, m) => coutDeLaMiseHorsDeCombat(m.degats(op), m),
   banish: (op, m) => coutDeLaMiseHorsDeCombat(m.degats(op), m),
   kill: (_op, m) => coutDeLaMiseHorsDeCombat(Math.max(1, m.sujet.wounds.current), m),
-  heal: (op, m) => soin(m.attendu(op.amount, op.perSL), op.perdues ? blessuresDExposition(m.sujet, op.perdues) : manqueDe(m.sujet), m),
+  heal: (op, m) => soin(m.attendu(op.amount, op.parDR), op.perdues ? blessuresDExposition(m.sujet, op.perdues) : manqueDe(m.sujet), m),
   guerisonComplete: (_op, m) => manqueDe(m.sujet),
   healCaster: (op, m) => pourLAuteur(m, Math.min(m.attendu(op.amount), manqueDe(m.auteur))),
   lifeSteal: (op, m) => pourLAuteur(m, Math.min(m.perdues * op.num / op.den, manqueDe(m.auteur))),
@@ -368,8 +368,8 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   retraitDiffere: (op, m) => -PART_DUNE_GARDE * menaceDeLEtat(op.etat.id, m),
   // Gardes : ce qu'elles écartent, à la part des combats où elles servent.
   conditionWard: (op, m) => PART_DUNE_GARDE * Math.max(0, ...op.etats.map((e) => menaceDeLEtat(e, m))),
-  premierEvite: (op, m) => (op.quoi === 'testDePsy' ? psychologieEcartee(op.psych.id, m) : PART_DUNE_GARDE * (op.quoi === 'etat' ? menaceDeLEtat(op.etat.id, m) : POIDS_DUN_CRITIQUE)),
-  immunitePsy: (op, m) => Math.max(0, ...op.psych.map((p) => psychologieEcartee(p, m))),
+  premierEvite: (op, m) => (op.quoi === 'testDePsy' ? psychologieEcartee(op.psychType.id, m) : PART_DUNE_GARDE * (op.quoi === 'etat' ? menaceDeLEtat(op.etat.id, m) : POIDS_DUN_CRITIQUE)),
+  immunitePsy: (op, m) => Math.max(0, ...op.psychTypes.map((p) => psychologieEcartee(p, m))),
   severiteSubie: (op) => -Math.sign(op.amount) * PART_DUNE_GARDE * POIDS_DUN_CRITIQUE,
   critTwice: () => PART_DUNE_GARDE * POIDS_DUN_CRITIQUE,
   mitigateIncoming: coupsAttenues,
@@ -384,7 +384,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   premierCoupAmorti: (_op, m) => Math.min(m.coup(m.adverse, m.sujet), bonus(effectiveChar(m.sujet, 'endurance', m.cat))),
   briseALaPlaceDeLArmure: () => PART_DUNE_GARDE * POIDS_DUN_CONTRETEMPS,
   // La fiche ne montre que l'usure du corps : ailleurs, une touche sur quatre la trouve.
-  damageArmour: (op, m) => Math.min(m.surLaFiche(op), op.material || op.objet ? -PART_DUNE_GARDE * PART_DUNE_TOUCHE * m.rounds : 0),
+  damageArmour: (op, m) => Math.min(m.surLaFiche(op), op.matiere || op.objet ? -PART_DUNE_GARDE * PART_DUNE_TOUCHE * m.rounds : 0),
   assiseFerme: (_op, m) => PART_DUNE_GARDE * m.rounds * m.coup(m.adverse, m.sujet, 'melee'),
   noBreath: (_op, m) => (manqueDAir(m.sujet, m.cat) ? POIDS_DUN_MAL_DURABLE : 0),
   jetDeTraitDivise: (op, m) => (hasTrait(m.sujet.traits, op.trait.id, m.cat) ? PART_DUNE_GARDE * manqueDe(m.sujet) : 0),
@@ -392,7 +392,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   reportDesBlessures: (_op, m) => PART_DUNE_GARDE * m.rounds * m.coup(m.adverse, m.sujet),
   inapercu: (_op, m) => m.rounds * PART_DUN_TOUR_DETOURNE * m.coup(m.adverse, m.sujet),
   // Une main sur deux, faute de bras nommé. AA 07 l.144
-  disarm: (op, m) => (op.loc ? m.surLaFiche(op) : (m.surLaFiche({ ...op, loc: 'brasD' }) + m.surLaFiche({ ...op, loc: 'brasG' })) / 2),
+  disarm: (op, m) => (op.localisation ? m.surLaFiche(op) : (m.surLaFiche({ ...op, localisation: 'brasD' }) + m.surLaFiche({ ...op, localisation: 'brasG' })) / 2),
   augmentWeapon: (op, m) => m.surLaFiche(op) + (op.severiteDesCritiques === undefined ? 0 : PART_DUNE_GARDE * POIDS_DUN_CRITIQUE),
   // Un seul Round : son tir la montre.
   invisibleJusquAuTir: (_op, m) => PART_DUN_TOUR_DETOURNE * m.coup(m.adverse, m.sujet),
@@ -456,7 +456,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   // La manœuvre offerte et ce qu'elle laisse, à la part des combats où elle sert.
   manoeuvreOfferte: (_op, m) => PART_DUNE_GARDE * m.action('melee'),
   grantFreeAttack: (op, m) => (op.when === 'available' ? m.rounds : 1) * m.coup(m.sujet, m.adverse),
-  gainResource: (op, m) => POIDS_DUNE_RESSOURCE * m.attendu(op.amount, op.perSL),
+  gainResource: (op, m) => POIDS_DUNE_RESSOURCE * m.attendu(op.amount, op.parDR),
   relanceTenue: (op, m) => m.rounds * relance(op.skills, m),
   freeReroll: (op, m) => (op.cadence === 'illimitee' ? m.rounds : 1) * relance(op.skills, m),
   grantReverseToken: (op, m) => (op.illimite ? m.rounds : 1) * relance(op.skill && [op.skill.id], m),
@@ -481,7 +481,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   ralentitLAssaut: (op, m) => -valeurDuDeplacement(m, op.metres),
   soulever: (_op, m) => -m.rounds * mouvementDuSujet(m),
   desarconner: (_op, m) => (m.sujet.mountId ? -menaceDeLEtat(COND.aTerre, m) : 0),
-  aLAutreEnSelle: (op, m) => ((op.qui === 'cavalier' ? m.sujet.riderId : m.sujet.mountId) ? -menaceDeLEtat(COND.aTerre, m) : 0),
+  aLAutreEnSelle: (op, m) => ((op.who === 'cavalier' ? m.sujet.riderId : m.sujet.mountId) ? -menaceDeLEtat(COND.aTerre, m) : 0),
   // Porteuses : la mesure de ce qu'elles portent.
   aura: auraPosee,
   tantQue: (op, m) => (m.tient(op.when) ? m.desPassifs(op.passive) : 0),
@@ -492,6 +492,6 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   atExpiry: (op, m) => (op.surDissipation || (op.durationRounds === undefined ? !m.acheveAuCombat : m.attendu(op.durationRounds) > m.rounds) ? 0 : m.duFlow(op.flow, 'soi', m.sujet)),
   gesteOffert: (op, m) => Math.max(0, m.duFlow(op.flow, op.viseUnAdversaire ? 'victime' : 'soi', op.viseUnAdversaire ? m.adverse : m.sujet) - (op.cout === 'gratuit' ? 0 : actionDuSujet(m))),
   rollTable: rangeesTirees,
-  rollThreshold: (op, m) => op.thresholds.reduce((n, { atLeast, ops }) => n + ((op.sides - m.attendu(atLeast) + 1) / op.sides) * m.desOps(ops), 0),
+  rollThreshold: (op, m) => op.seuils.reduce((n, { atLeast, ops }) => n + ((op.sides - m.attendu(atLeast) + 1) / op.sides) * m.desOps(ops), 0),
   zone: abriDeLaZone,
 };

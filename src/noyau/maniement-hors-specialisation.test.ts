@@ -43,7 +43,7 @@ const PROJECTILES: NonNullable<LivreDeTest['skills.json']>[number] = {
 };
 
 const creature = (id: string, skills: Creature['skills']): Creature =>
-  ({ id, type: 'creatures', label: id, source: SOURCE, title: null, folder: null, char: { B: 10 }, traits: [], optionals: [], skills, talents: [], trappings: [], spells: [], appearance: { species: 'humain' } });
+  ({ id, type: 'creatures', label: id, source: SOURCE, titre: null, folder: null, char: { B: 10 }, traits: [], optionals: [], skills, talents: [], trappings: [], spells: [], appearance: { species: 'humain' } });
 const SANS_COMPETENCES = 'creature-sans-competences';
 const A_COMPETENCES = 'creature-a-competences';
 

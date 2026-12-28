@@ -217,7 +217,7 @@ describe('la bête subit la Corruption comme un humain (ADE3 70 l.47)', () => {
       const reprise = projeterLaBete(mutee, undefined, cat());
       const etat = (x: Combatant) => ({ traits: x.traits, psy: x.psychTraits, armes: x.weapons.map((w) => w.label), armure: x.armour, mutations: x.mutations });
       expect(etat(reprise), m.id).toEqual(etat(c));
-      const octrois = (m.passive ?? []).filter((op) => op.op === 'grantTrait' && !op.cible).length + tablesDeCiblesDe(m).length;
+      const octrois = (m.passive ?? []).filter((op) => op.op === 'grantTrait' && !op.target).length + tablesDeCiblesDe(m).length;
       expect(reprise.traits!.filter((x) => x.src?.kind === 'mutation' && x.src.id === m.id), m.id).toHaveLength(octrois);
       expect(ecrireLeCorpsDeLaBete(mutee, reprise), m.id).toBe(mutee);
     }

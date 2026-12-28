@@ -47,7 +47,7 @@ let banc: Banc;
 function servir(engin: string, catalogue: Catalogue = catalogueDuBanc(), distance = 10) {
   banc = ouvrirLeBanc({ catalogue });
   const servants = ['chef', 's1', 's2', 's3', 's4'];
-  const poste = hydratePoste({ engin: { id: engin }, crewIds: servants, ammo: { 'boulet-et-poudre': 5 }, selectedAmmo: { id: 'boulet-et-poudre' } }, 'piece', catalogue);
+  const poste = hydratePoste({ engin: { id: engin }, crewIds: servants, munitions: { 'boulet-et-poudre': 5 }, selectedAmmo: { id: 'boulet-et-poudre' } }, 'piece', catalogue);
   const equipe = servants.map((id, i) => membre(id, i === 0 ? 'heros' : 'pnj', 5 - i));
   const affut = combattantDeTest({ id: 'affut', label: 'Affût', kind: 'pnj', pos: { x: 5, y: 6 }, conditions: [], weapons: [], inert: true, wounds: blessuresDeBase(0), advantage: elanFixe(0), postes: [poste] });
   const cible = membre('cible', 'ennemi', 5 + distance);
@@ -284,7 +284,7 @@ const marin = (id: string, kind: Combatant['kind'], x: number): Combatant => mem
 const coque = (id: string, over: Partial<Combatant>): Combatant => combattantDeTest({
   id, label: id, bodyShape: 'vehicule', creatureId: 'cogue', wounds: blessuresDeBase(400), characteristics: { endurance: 40 }, ...over });
 const briseur = (over: Partial<AuthoredShipPoste> = {}): AuthoredShipPoste => ({
-  engin: { id: 'canon-briseur' }, side: 'tribord', crewIds: ['chef', 'aide'], ammo: { 'boulet-et-poudre': 5, 'mitraille-et-poudre': 5 }, ...over } as AuthoredShipPoste);
+  engin: { id: 'canon-briseur' }, side: 'tribord', crewIds: ['chef', 'aide'], munitions: { 'boulet-et-poudre': 5, 'mitraille-et-poudre': 5 }, ...over } as AuthoredShipPoste);
 
 interface Monture { postes: AuthoredShipPoste[]; cases: number; metres?: number; camp?: 'heros' | 'ennemi' }
 /** La nef et ses pièces au travers d'une cible à `cases` cases de `metres` mètres. */
@@ -328,7 +328,7 @@ describe('portée d’une pièce : celle de la munition qu’elle porte (LDB 62 
       'trappings.json': [...livre['trappings.json']!, { ...boulet, id: 'long-boulet', label: 'Long boulet', ammoRangeMod: { facteur: 10 } }] as never,
       'siege-engines.json': livre['siege-engines.json']!.map((e) => (e.id === 'canon-briseur' ? { ...e, munitions: [...e.munitions!, 'long-boulet'] } : e)) as never,
     }));
-    const a900m = (id: string) => { monter({ postes: [briseur({ ammo: { [id]: 5 }, selectedAmmo: { id } as never })], cases: 90, metres: 10 }); return refusDuGeste(); };
+    const a900m = (id: string) => { monter({ postes: [briseur({ munitions: { [id]: 5 }, selectedAmmo: { id } as never })], cases: 90, metres: 10 }); return refusDuGeste(); };
     expect([a900m('long-boulet'), a900m('boulet-et-poudre')]).toEqual([null, { motif: 'bordeeHorsPortee', navire: 'nef' }]);
   });
 

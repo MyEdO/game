@@ -49,7 +49,7 @@ describe('Corruption personnelle au combat (#4096)', () => {
 
   it.each(['bestiaire', 'campagne'])('une exclusion maison suit le profil de %s, malgré un changement d’espèce et de camp', (origine) => {
     const fiche: CreatureData = {
-      id: 'marta-gerbenshreiber', type: 'creatures', label: 'Fiche exclue', title: null, folder: null,
+      id: 'marta-gerbenshreiber', type: 'creatures', label: 'Fiche exclue', titre: null, folder: null,
       char: { endurance: 30, 'force-mentale': 30 }, traits: [{ id: 'corruption', arg: 'mineure' }],
       skills: [], talents: [], optionals: [], trappings: [], spells: [],
       appearance: { species: 'nain' }, followsCharacterRules: true,

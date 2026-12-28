@@ -61,7 +61,7 @@ describe('l’Auberge relais', () => {
           expect(lieu(e, h.c.id)?.noeud).toEqual(LOGEMENT_DU_RELAIS);
         }
         expect(reposDuRelais(e)).toMatchObject({
-          quality: qualite, couchages: [{ id: 'chambre', prix: { brass: 0 } }, { id: 'repas', prix: { brass: 0 } }],
+          quality: qualite, couchages: [{ id: 'chambre', price: { brass: 0 } }, { id: 'repas', price: { brass: 0 } }],
         });
         if (qualite === 'grande') break;
         poserLesTrophees(e, 10);

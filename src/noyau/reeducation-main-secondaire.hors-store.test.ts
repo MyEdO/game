@@ -28,7 +28,7 @@ function catalogue(coeur: '4e' | '5e', aa = false, perLevel = 0) {
     'regles.json': [{
       id: 'main-secondaire', type: 'regles', label: 'Malus de test', desc: '', source,
       rangees: ['main-secondaire', 'parade-main-secondaire'].map((id) => ({
-        id, label: id, famille: 'circonstance' as const, ...(coeur === '4e' ? { valeur: -20 } : { dr: -2 }),
+        id, label: id, famille: 'circonstance' as const, ...(coeur === '4e' ? { value: -20 } : { dr: -2 }),
       })),
     }],
     'talents.json': [{

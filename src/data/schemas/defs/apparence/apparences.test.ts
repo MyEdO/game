@@ -59,8 +59,8 @@ describe('apparences.json — racines et variantes (#2948)', () => {
 
   it('une racine qui porte une étiquette de naissance est refusée, nommément', () => {
     const doc = avec();
-    doc[0].especes = ['humains-reiklander'];
-    expect(refus(doc)).toMatch(new RegExp(`« ${doc[0].id} » est une racine \\(sans \`forme\`\\) — l’étiquette « especes »`));
+    doc[0].species = ['humains-reiklander'];
+    expect(refus(doc)).toMatch(new RegExp(`« ${doc[0].id} » est une racine \\(sans \`shape\`\\) — l’étiquette « species »`));
   });
 
   it.each([

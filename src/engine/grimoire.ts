@@ -68,7 +68,7 @@ function sortsDuTalentBorne(c: Combatant, talent: RefDesignee, cat: Catalogue): 
     const borne = entreeDe('careers', id, cat)?.talentBorne;
     return { id, borne: borne && borne.talent.id === talent.id && memeSpecialisation(borne.talent.spec, talent.spec) ? borne : undefined };
   });
-  const bornes = siennes.flatMap(({ borne }) => borne?.sorts ?? []);
+  const bornes = siennes.flatMap(({ borne }) => borne?.spells ?? []);
   if (!bornes.length) return undefined;
   const ouverte = siennes.some(({ id, borne }) => !borne
     && talentSlotsUpTo(entreesDeNiveau(id, cat), Infinity, cat).some((s) => slotCovers(s, talent.id, talent.spec, cat)));
@@ -88,16 +88,16 @@ function collecterLesTalentsDeLanceur(c: Combatant, cat: Catalogue): CasterTalen
     if (!combat?.castingKind) continue;
     const sortsAdmis = sortsDuTalentBorne(c, { id: t.talentId, spec: t.spec }, cat);
     out.push({
-      kind: combat.castingKind, spec: combat.domaine?.id ?? (t.spec || undefined), talentId: t.talentId, niveau: t.times ?? 1,
-      ...(combat.domaine ? { seulDomaine: true as const } : {}), ...(combat.apprentissage ? { apprentissage: combat.apprentissage } : {}), ...(sortsAdmis ? { sortsAdmis } : {}),
+      kind: combat.castingKind, spec: combat.domain?.id ?? (t.spec || undefined), talentId: t.talentId, niveau: t.times ?? 1,
+      ...(combat.domain ? { seulDomaine: true as const } : {}), ...(combat.apprentissage ? { apprentissage: combat.apprentissage } : {}), ...(sortsAdmis ? { sortsAdmis } : {}),
     });
   }
   return out;
 }
 
 /** Famille d'achat d'un sort (pour le comptage et l'éligibilité). */
-function familyOf(spell: SpellData): SpellData['family'] {
-  return spell.family; // famille STABLE portée par la donnée, jamais déduite du libellé `type` (multilangue)
+function familyOf(spell: SpellData): SpellData['famille'] {
+  return spell.famille; // famille STABLE portée par la donnée, jamais déduite du libellé `type` (multilangue)
 }
 
 /** Les Domaines d'Arcane que `c` pratique, dans l'ordre de ses Talents. */
@@ -122,14 +122,14 @@ export function sortsRetenus(c: Pick<Combatant, 'spells' | 'sortsParDomaine'>): 
 }
 
 /** Le sort `spell` se retient-il sous un Domaine : commun ou à plusieurs Vents. HEPG 35 l.27, l.43 */
-const seRetientSousUnDomaine = (spell: SpellData): boolean => spell.commun === true || spell.vents !== undefined;
+const seRetientSousUnDomaine = (spell: SpellData): boolean => spell.commun === true || spell.ventsDeMagie !== undefined;
 
 /** Les Domaines sous lesquels `c` peut encore retenir `spell` : chaque Domaine qu'il pratique pour un Sort commun, un
  *  seul des siens pour un Sort à plusieurs Vents ; aucun pour un sort déjà connu sans inscription. HEPG 35 l.27, l.43 */
 export function domainesOuRetenir(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): string[] {
   if (!seRetientSousUnDomaine(spell)) return [];
   const retenus = domainesRetenus(c, spell.id);
-  if (c.spells?.includes(spell.id) && (spell.vents || !retenus.length)) return [];
+  if (c.spells?.includes(spell.id) && (spell.ventsDeMagie || !retenus.length)) return [];
   return domainesOuvrant(c, spell, cat).filter((d) => !retenus.includes(d));
 }
 
@@ -165,11 +165,11 @@ export function nomDuSort(c: Combatant, id: string, cat: Catalogue = catalogueDu
 }
 
 /** Nombre de sorts de la famille parmi `connus` (référence des bandes de coût). */
-export function knownCount(connus: readonly string[], family: CasterTalent['kind'], cat: Catalogue = catalogueDuProcessus()): number {
+export function knownCount(connus: readonly string[], famille: CasterTalent['kind'], cat: Catalogue = catalogueDuProcessus()): number {
   let n = 0;
   for (const x of connus) {
     const sp = entreeDe('spells', x, cat);
-    if (sp && familyOf(sp) === family) n++;
+    if (sp && familyOf(sp) === famille) n++;
   }
   return n;
 }
@@ -181,7 +181,7 @@ export function domainSpellsKnown(c: Combatant, domainId: string, cat: Catalogue
   const sous = (id: string, domaine: string): boolean => {
     if (entreeDe('domains', domaine, cat)?.extraSpells?.some((x) => x === id)) return true;
     const sp = entreeDe('spells', id, cat);
-    if (!sp || !seRetientSousUnDomaine(sp)) return sp?.domainId?.id === domaine;
+    if (!sp || !seRetientSousUnDomaine(sp)) return sp?.domain?.id === domaine;
     const retenus = domainesRetenus(c, id);
     return retenus.length ? retenus.includes(domaine) : domainesDuLancement(c, sp, cat)[0] === domaine;
   };
@@ -201,14 +201,14 @@ export function arcaneDomainsOf(spell: SpellData, cat: Catalogue = catalogueDuPr
   const listed = spell.ritual?.domains;
   if (listed) return listed.length ? listed : null;
   if (spell.commun) return null;
-  if (spell.vents) return [...spell.vents];
+  if (spell.ventsDeMagie) return [...spell.ventsDeMagie];
   const listants = collectionDuCatalogue('domains', cat).filter((d) => d.extraSpells?.includes(spell.id)).map((d) => d.id);
-  return spell.domainId ? [spell.domainId.id, ...listants] : listants;
+  return spell.domain ? [spell.domain.id, ...listants] : listants;
 }
 
 /** Le sort est-il un Sort d'Arcanes du Chaos : de la Magie du Chaos, d'aucun Dieu Sombre (`gods.json`). EDOC 13 l.264-266 */
 function estArcaneDuChaos(spell: SpellData, cat: Catalogue): boolean {
-  return spell.family === 'chaos' && !collectionDuCatalogue('gods', cat).some((g) => g.chaosSpells?.includes(spell.id));
+  return spell.famille === 'chaos' && !collectionDuCatalogue('gods', cat).some((g) => g.chaosSpells?.includes(spell.id));
 }
 
 /** Le nombre de Bénédictions au choix que donne chaque Talent de Prière du culte de `t` (`gods.json › prieresAuChoix`),
@@ -229,7 +229,7 @@ export function talentOuvre(t: Pick<CasterTalent, 'kind' | 'spec' | 'seulDomaine
   if (fam !== (benitAuChoix ? 'beni' : t.kind)) return false;
   if (fam === 'arcane') {
     const allowed = arcaneDomainsOf(spell, cat);
-    const libres = t.apprentissage?.domaines;
+    const libres = t.apprentissage?.domains;
     if (libres) return !spell.ritual && libres.some((d) => allowed?.includes(d));
     return allowed == null ? !t.seulDomaine : t.spec == null || allowed.includes(t.spec);
   }
@@ -245,7 +245,7 @@ export const sortDeLEdition = (spell: SpellData, cat: Catalogue): boolean =>
 
 /** Les Sorts de n'importe quel Domaine que l'édition offre, Rituels et sort de l'effet `source` exceptés. EDOC 13 l.416 */
 export const sortsDeToutDomaine = (source: string | undefined, cat: Catalogue): SpellData[] =>
-  collectionDuCatalogue('spells', cat).filter((s) => (s.family === 'arcane' || s.family === 'chaos') && s.cn !== null && !s.isRitual && s.id !== source && sortDeLEdition(s, cat));
+  collectionDuCatalogue('spells', cat).filter((s) => (s.famille === 'arcane' || s.famille === 'chaos') && s.cn !== null && !s.isRitual && s.id !== source && sortDeLEdition(s, cat));
 
 /**
  * Le porteur des Groupes `groupes` peut-il apprendre `spell`, de l'édition de la partie (`entreeDeLEdition`) : l'un des
@@ -259,7 +259,7 @@ export function sortAccessible(groupes: readonly string[], spell: SpellData, cat
   const aListesPropres = collectionDuCatalogue('groups', cat).filter((g) => g.pettySpells?.length);
   const listants = aListesPropres.filter((g) => g.pettySpells!.includes(spell.id));
   if (listants.length) return listants.some((g) => groupMatch(g.id, groupes, cat));
-  if (spell.family !== 'mineure' && spell.commun !== true) return true;
+  if (spell.famille !== 'mineure' && spell.commun !== true) return true;
   return !aListesPropres.some((g) => groupMatch(g.id, groupes, cat)) || regle('magie-skaven-sorts-ordinaires', cat);
 }
 
@@ -287,9 +287,9 @@ export const surplusDesTalents = (c: Combatant, domaine: string | undefined, cat
 
 /** `c` pratique-t-il chaque Vent du Sort `spell`, et en a-t-il la Focalisation ; vrai d'un Sort sans `vents`. HEPG 37 l.5 */
 export function canaliseSesVents(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (!spell.vents) return true;
+  if (!spell.ventsDeMagie) return true;
   const pratiques = domainesPratiques(c, cat);
-  return spell.vents.every((v) => pratiques.includes(v) && focalisationDuDomaine(c, v, cat) !== undefined);
+  return spell.ventsDeMagie.every((v) => pratiques.includes(v) && focalisationDuDomaine(c, v, cat) !== undefined);
 }
 
 /**
@@ -300,7 +300,7 @@ export function canaliseSesVents(c: Combatant, spell: SpellData, cat: Catalogue 
  */
 export function domainesDuLancement(c: Combatant, spell: Pick<SortAuDomaine, 'id'>, cat: Catalogue = catalogueDuProcessus()): string[] {
   const sp = entreeDe('spells', spell.id, cat);
-  if (sp?.family !== 'arcane' || sp.ritual) return [];
+  if (sp?.famille !== 'arcane' || sp.ritual) return [];
   return collecteDeLaFiche(c, `domaines|${sp.id}`, cat, () => collecterLesDomaines(c, sp, cat));
 }
 
@@ -318,17 +318,17 @@ function collecterLesDomaines(c: Combatant, sp: SpellData, cat: Catalogue): stri
 export function domaineDuLancement(c: Combatant, spell: SortAuDomaine, cat: Catalogue = catalogueDuProcessus()): string | undefined {
   const possibles = domainesDuLancement(c, spell, cat);
   const focalise = c.focus?.spell === spell.id ? c.focus?.domaine : undefined;
-  return [spell.domainId?.id, focalise].find((d) => d !== undefined && possibles.includes(d))
-    ?? possibles[0] ?? spell.domainId?.id ?? entreeDe('spells', spell.id, cat)?.vents?.[0];
+  return [spell.domain?.id, focalise].find((d) => d !== undefined && possibles.includes(d))
+    ?? possibles[0] ?? spell.domain?.id ?? entreeDe('spells', spell.id, cat)?.ventsDeMagie?.[0];
 }
 
 /** Ce que `domaineDuLancement` lit d'un sort : son id au catalogue et son Domaine. */
-type SortAuDomaine = { id?: string; domainId?: { id: string } };
+type SortAuDomaine = { id?: string; domain?: { id: string } };
 
 /** `spell` rendu au Domaine où `c` le lance (`domaineDuLancement`), pour les lecteurs d'attributs de Domaine. */
 export function auDomaineDuLancement<S extends SortAuDomaine>(c: Combatant, spell: S, cat: Catalogue = catalogueDuProcessus()): S {
   const id = domaineDuLancement(c, spell, cat);
-  return id === spell.domainId?.id ? spell : { ...spell, domainId: id ? { id } : undefined };
+  return id === spell.domain?.id ? spell : { ...spell, domain: id ? { id } : undefined };
 }
 
 /** Un Sort payé est-il une prise de plus du Talent `t` (`unePrise`) ? Un Rituel ne coûte que ses PX imprimés.
@@ -345,7 +345,7 @@ export const corruptionDuSort = (t: Pick<CasterTalent, 'apprentissage'>, spell: 
  */
 export function dieuDuLancement(c: Combatant, spell: SortAuDomaine, cat: Catalogue = catalogueDuProcessus()): string | undefined {
   const sp = entreeDe('spells', spell.id, cat);
-  if (!sp || (sp.family !== 'chaos' && !sp.commun)) return undefined;
+  if (!sp || (sp.famille !== 'chaos' && !sp.commun)) return undefined;
   const siens = casterTalents(c, cat).flatMap((t) => (t.kind === 'chaos' && t.spec ? [t.spec] : []));
   const accordants = collectionDuCatalogue('gods', cat).filter((g) => g.chaosSpells?.includes(sp.id)).map((g) => g.id);
   if (accordants.length) return accordants.find((g) => siens.includes(g)) ?? accordants[0];
@@ -357,8 +357,8 @@ export const domaineDeLaFamille = (famille: string | undefined, cat: Catalogue):
   famille && collectionDuCatalogue('domains', cat).find((d) => d.famille === famille)?.id;
 
 /** Le Domaine d'un Sort pour un objet qui en sert un : le sien, sinon celui de sa famille. */
-export const domaineAssocie = (spell: SortAuDomaine & { family?: string }, cat: Catalogue): string | undefined =>
-  spell.domainId?.id ?? domaineDeLaFamille(spell.family, cat);
+export const domaineAssocie = (spell: SortAuDomaine & { famille?: string }, cat: Catalogue): string | undefined =>
+  spell.domain?.id ?? domaineDeLaFamille(spell.famille, cat);
 
 /** Le Talent `t`, de `talents`, prend-il `spell` parmi les Prières au choix de son culte (`prieresAuChoixDe`) : Béni les
  *  premières que `c` connaît, à son nombre, Invocation celles qui les suivent ; vrai de tout autre culte. ADE3 53 l.13-15 */
@@ -477,7 +477,7 @@ export function plafondDesSorts(c: Pick<Combatant, 'species'>, maitre: MaitreDes
 export function spellCost(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus(), conditions: ApprentissageDuSort = {}): number | null {
   if (verdictApprentissage(c, spell, cat, conditions) !== 'eligible') return null;
   const px = prixDuSort(c, spell, sortsRetenus(c), cat, conditions.domaine);
-  return px === null ? null : prixRemise(c, px, (o) => o.sorts === true, cat); // HEPG 19 l.23
+  return px === null ? null : prixRemise(c, px, (o) => o.spells === true, cat); // HEPG 19 l.23
 }
 
 /** Le prix en PX de `spell` pour `c`, sous `domaine` s'il s'y retient, quand il connaît déjà les sorts `connus` (`sortsRetenus`),
@@ -493,7 +493,7 @@ export function prixDuSort(c: Combatant, spell: SpellData, connus: readonly stri
   if (!bareme) return 0;
   const tenus = sortsDuTalent(avecLesConnus, talent, cat).length;
   if (tenus < (offertsDuTalent(c, talent, cat) ?? 0)) return 0;
-  const comptes = bareme.domaines || talent.seulDomaine || talent.kind === 'chaos' || prieresAuChoixDe(talent, cat) ? tenus : knownCount(connus, talent.kind, cat);
+  const comptes = bareme.domains || talent.seulDomaine || talent.kind === 'chaos' || prieresAuChoixDe(talent, cat) ? tenus : knownCount(connus, talent.kind, cat);
   const tranche = Math.min(bareme.plafond ?? Infinity, Math.ceil(comptes / Math.max(1, nombreDuBareme(c, bareme.tranche, cat))));
   return bareme.cout + bareme.pas * (Math.max(1, tranche) - 1);
 }
@@ -524,7 +524,7 @@ const SORTS_D_UN_GRIMOIRE = 4;
 
 /** Les Sorts du Domaine `domaine` qu'un grimoire peut contenir : d'Arcane à NI imprimé, hors Rituel. VDM 02 l.23 */
 const sortsDeGrimoire = (domaine: string, cat: Catalogue): string[] => collectionDuCatalogue('spells', cat)
-  .filter((sp) => sp.family === 'arcane' && !sp.ritual && sp.cn != null && arcaneDomainsOf(sp, cat)?.includes(domaine)).map((sp) => sp.id);
+  .filter((sp) => sp.famille === 'arcane' && !sp.ritual && sp.cn != null && arcaneDomainsOf(sp, cat)?.includes(domaine)).map((sp) => sp.id);
 
 /** Les jets qui écrivent un grimoire. VDM 12 l.645-653 */
 export type ChampDuGrimoire = 'grimoire' | 'rituel' | 'domaine' | `ecrit${number}`;
@@ -561,7 +561,7 @@ function contenuDeGrimoire(lancer: LancerDuGrimoire, cat: Catalogue): string[] |
     const rituel = designe(rituels, 'rituel', lancer);
     return rituel === undefined ? undefined : [rituel];
   }
-  const domaines = collectionDuCatalogue('domains', cat).filter((d) => d.wind && sortsDeGrimoire(d.id, cat).length >= SORTS_D_UN_GRIMOIRE).map((d) => d.id);
+  const domaines = collectionDuCatalogue('domains', cat).filter((d) => d.ventDeMagie && sortsDeGrimoire(d.id, cat).length >= SORTS_D_UN_GRIMOIRE).map((d) => d.id);
   if (!domaines.length) return [];
   const domaine = designe(domaines, 'domaine', lancer);
   return domaine === undefined ? undefined : sortsTires(domaine, lancer, cat);
@@ -601,8 +601,8 @@ function lectureAuGrimoire(c: Combatant, cat: Catalogue): (spell: SpellData) => 
   const disponibles = new Set(sortsDisponibles(c, cat));
   const oublies = sortsOublies(c);
   const groupes = groupesDe(c, cat);
-  const talents = casterTalents(c, cat).filter((ct) => !ct.apprentissage?.domaines);
-  return (spell) => ecrits.has(spell.id) && spell.family === 'arcane' && spell.cn != null && !disponibles.has(spell.id) && !oublies.has(spell.id)
+  const talents = casterTalents(c, cat).filter((ct) => !ct.apprentissage?.domains);
+  return (spell) => ecrits.has(spell.id) && spell.famille === 'arcane' && spell.cn != null && !disponibles.has(spell.id) && !oublies.has(spell.id)
     && talents.some((ct) => talentOuvre(ct, spell, cat)) && sortAccessible(groupes, spell, cat) && canaliseSesVents(c, spell, cat);
 }
 

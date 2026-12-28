@@ -81,7 +81,7 @@ const CAS: Record<string, Cas> = {
   multiplieLesBlessures: { ops: [ARME({ op: 'multiplieLesBlessures', facteur: 2 })], signe: -1, inerte: NU },
   attackKeyword: { ops: [{ op: 'grantTrait', trait: { id: 'magique' } }], agit: { auteurEst: { traits: [{ id: 'ethere' }] } }, signe: -1, inerte: {} },
   maxWeaponHands: { ops: [{ op: 'maxWeaponHands', hands: 1 }], agit: { armes: ['hallebarde'] }, signe: 1, inerte: {} },
-  senseLoss: { ops: [{ op: 'senseLoss', sense: 'vue', entier: true }], agit: { over: { traumas: [{ id: 't', crb: true, kind: 'dechirure', location: 'jambeG', severity: 'mineur', label: 'Déchirure' }] as unknown as Combatant['traumas'] } }, signe: 1, inerte: null },
+  senseLoss: { ops: [{ op: 'senseLoss', sense: 'vue', entier: true }], agit: { over: { traumas: [{ id: 't', crb: true, kind: 'dechirure', localisation: 'jambeG', gravite: 'mineur', label: 'Déchirure' }] as unknown as Combatant['traumas'] } }, signe: 1, inerte: null },
   sbBonus: { ops: [{ op: 'sbBonus', amount: 2 }], signe: -1, inerte: null },
   premierCoupAmorti: { ops: [{ op: 'premierCoupAmorti', durationHours: 1 }], signe: -1, inerte: null },
   blessuresContreDR: { ops: [{ op: 'blessuresContreDR', plafond: 3 }], agit: { over: LANCEUR }, signe: -1, inerte: {} },
@@ -174,7 +174,7 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
   it('les pions que pose chaque DR d’échec comptent', () => {
     const { auteur, ctx } = face(coeur);
     const flow: Flow = { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] },
-      echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'hemorragique' }, value: 0, valuePerSL: { every: 1, amount: 1, onFailure: true } }] } } };
+      echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'hemorragique' }, value: 0, valueParDR: { every: 1, amount: 1, enCasDEchec: true } }] } } };
     expect(valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'soi', flow }] }, auteur, [auteur], { ...ctx(), elan: 0 })).toBeLessThan(0);
   });
 
@@ -187,7 +187,7 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
 
   it('écarter la Peur vaut ce que l’infliger vaut, à la chance qu’un adversaire l’inspire', () => {
     const effroi = { over: { traits: [{ id: 'peur', value: 1 }], causesPeur: 1 } };
-    const immunite: GameOp[] = [{ op: 'immunitePsy', psych: ['peur'] }];
+    const immunite: GameOp[] = [{ op: 'immunitePsy', psychTypes: ['peur'] }];
     expect(surSoi([{ op: 'peurInspiree', indice: 1 }])).toBeGreaterThan(0);
     expect(surSoi(immunite)).toBeGreaterThan(0);
     expect(surSoi(immunite, effroi)).toBeCloseTo(-surSoi([{ op: 'beginPsych', type: { id: 'peur' }, indice: 1, sourceId: 'adverse' }], effroi));
@@ -217,7 +217,7 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
   });
 
   it('un Point de Chance vaut par ce que le DR en donne', () => {
-    expect(surSoi([{ op: 'gainResource', resource: 'fortune', amount: 0, perSL: { every: 1, amount: 1 } }])).toBeGreaterThan(0);
+    expect(surSoi([{ op: 'gainResource', resource: 'fortune', amount: 0, parDR: { every: 1, amount: 1 } }])).toBeGreaterThan(0);
   });
 
   it('la mise à mort ne compte que les Blessures : un coup qui étourdit sans tuer n’en reçoit pas la prime', () => {
@@ -336,13 +336,13 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
   });
 
   it('un Trait psychologique vaut par la chance qu’il s’éveille face à qui l’éveille, et le lever vaut autant', () => {
-    const phobie: GameOp[] = [{ op: 'grantPsychTrait', psychType: { id: 'phobie' }, cible: refDeCible(ciblePsy.groupe('mort-vivant')) }] as GameOp[];
+    const phobie: GameOp[] = [{ op: 'grantPsychTrait', psychType: { id: 'phobie' }, target: refDeCible(ciblePsy.groupe('mort-vivant')) }] as GameOp[];
     const mortVivant = { over: { groups: ['mort-vivant'] } };
     expect(surSoi(phobie, mortVivant)).toBeLessThan(0);
     expect(surSoi(phobie)).toBeCloseTo(0);
     const phobique = { ...mortVivant, auteurEst: { psychTraits: [{ type: 'phobie', cible: ciblePsy.groupe('mort-vivant') }] } };
     expect(surSoi([{ op: 'removePsychTrait', psychType: { id: 'phobie' } }] as GameOp[], phobique)).toBeCloseTo(-surSoi(phobie, mortVivant));
-    const animosite: GameOp[] = [{ op: 'grantPsychTrait', psychType: { id: 'animosite' }, cible: refDeCible(ciblePsy.groupe('mort-vivant')) }] as GameOp[];
+    const animosite: GameOp[] = [{ op: 'grantPsychTrait', psychType: { id: 'animosite' }, target: refDeCible(ciblePsy.groupe('mort-vivant')) }] as GameOp[];
     const hostile = { ...mortVivant, auteurEst: { psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('mort-vivant') }] } };
     // CRB 116 l.3-35
     const auCoup = !!entreeDe('psychologies', 'animosite', CATALOGUES[coeur])?.attackDR;
@@ -351,7 +351,7 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
   });
 
   it('un bonus au Test que sa Compétence, sa menace ou sa Psychologie nomme vaut là où ce Test se joue', () => {
-    const calme = (groupes: string[]): GameOp[] => [{ op: 'testMod', amount: 1, unite: 'dr', skills: [{ id: 'calme' }], contexte: 'psych', psych: ['peur', 'terreur'], groupes }] as GameOp[];
+    const calme = (groupes: string[]): GameOp[] => [{ op: 'testMod', amount: 1, unite: 'dr', skills: [{ id: 'calme' }], contexte: 'psych', psychTypes: ['peur', 'terreur'], groupes }] as GameOp[];
     const mortVivant = { over: { groups: ['mort-vivant'] } };
     expect(surSoi(calme(['mort-vivant']), mortVivant)).toBeGreaterThan(0);
     expect(surSoi(calme(['mort-vivant']))).toBeCloseTo(0);
@@ -421,7 +421,7 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
 
   it('ce qu’une manœuvre joue sur chaque adversaire après son Test le frappe, lui', () => {
     const { auteur, adverse, ctx } = face(coeur, { auteurEst: { engagedWith: ['adverse'] }, over: { engagedWith: ['auteur'] } });
-    const flow = { kind: 'pourChaque', qui: 'engages', faire: { kind: 'test', test: { characteristic: 'initiative', difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] },
+    const flow = { kind: 'pourChaque', who: 'engages', faire: { kind: 'test', test: { characteristic: 'initiative', difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] },
       echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 10 }] } } } } as unknown as Flow;
     expect(valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'soi', flow }] }, auteur, [auteur], { ...ctx(), elan: 0 })).toBeGreaterThan(0);
     expect(adverse.wounds.current).toBe(9);
@@ -512,7 +512,7 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
       for (const sur of [allie, adverse]) expect(spellTargetHarm(auteur, sur, s, cat, undefined, lieu()), `${s.id} sur ${sur.id}`).toBeGreaterThanOrEqual(0);
       expect(valeurNetteDeZone(auteur, s, [adverse], [auteur, allie], ctx()), s.id).toEqual(expect.any(Number));
     }
-    const designe: Flow = { kind: 'repartition', count: 1, effets: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 5 }] } } } as unknown as Flow;
+    const designe: Flow = { kind: 'repartition', count: 1, effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 5 }] } } } as unknown as Flow;
     const mal = (sur: Combatant): number => spellTargetHarm(auteur, sur, { ...sortDe([]), effects: designe } as unknown as SpellData, cat, undefined, lieu());
     expect(mal(adverse)).toBeCloseTo(5);
     expect(mal(allie)).toBe(0);

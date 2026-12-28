@@ -59,7 +59,7 @@
       "page": 75,
       "note": "ZI 08 l.28"
     },
-    "domaine": {
+    "domain": {
       "id": "feu"
     },
     "deFeu": true
@@ -73,7 +73,7 @@
       "page": 175,
       "note": "VDM 13 l.61"
     },
-    "domaine": {
+    "domain": {
       "id": "mort"
     }
   },

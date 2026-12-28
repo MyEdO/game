@@ -29,7 +29,7 @@ import { PASSE } from './laissezPasser.testkit';
 
 /** Un Projectile magique à ZdE d'un Domaine : (Bonus d'Initiative) mètres de diamètre, (Initiative) mètres de portée. */
 const COMETE = sortDeTest('comete-de-fixture', {
-  domainId: { id: 'cieux' } as SpellData['domainId'], missile: true, damage: 12,
+  domain: { id: 'cieux' } as SpellData['domain'], missile: true, damage: 12,
   range: { kind: 'distance', value: { charOf: 'initiative' }, unite: 'm' }, target: { kind: 'area', span: 'diameter', metres: { bonusOf: 'initiative' } },
 });
 poserLesSorts(COMETE);
@@ -101,7 +101,7 @@ describe('les zones d’effet de l’appel (#3783)', () => {
     castCommitZone(banc.getState, banc.setState, { x: 9, y: 5 });
     expect(zones[0]).toMatchObject({ de: 'lanceur', centre: { x: 9, y: 5 }, sort: COMETE.id });
     expect(zones[0].tiles).toHaveLength(9);
-    const domaine = findDomainById(COMETE.domainId?.id)!;
+    const domaine = findDomainById(COMETE.domain?.id)!;
     expect(laZone()).toMatchObject({ couleur: domaine.couleur, trajet: { projectile: 'eclair' } });
   });
 
@@ -169,7 +169,7 @@ describe('les zones qui durent telles que le groupe les voit (#3834, #3950)', ()
       { label: 'Fumée', tiles: cases, duration: { scale: 'rounds', left: 2 }, rendu: { id: 'souffle-de-fumee' } },
     ]);
     const [feu, fumee, seconde] = vues();
-    expect(feu).toMatchObject({ cases, centre: { x: 5, y: 3 }, couleur: findDomainById(sort.domainId!.id)!.couleur, visuel: 'nappe-de-flammes', boucle: { id: 'crepitement' } });
+    expect(feu).toMatchObject({ cases, centre: { x: 5, y: 3 }, couleur: findDomainById(sort.domain!.id)!.couleur, visuel: 'nappe-de-flammes', boucle: { id: 'crepitement' } });
     expect(fumee).toMatchObject({ visuel: 'nuage', boucle: null });
     expect(seconde.cle, 'deux zones au même rendu et au même centre gardent chacune sa clé').not.toBe(fumee.cle);
     poser([{ label: 'Piège', tiles: cases, duration: { scale: 'rounds', left: 1 } }]);

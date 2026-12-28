@@ -117,7 +117,7 @@
     },
     "drCible": 10,
     "tentativesMax": 3,
-    "outcomes": [
+    "issues": [
       {
         "on": "echec",
         "manquantMin": 6,

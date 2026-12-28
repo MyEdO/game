@@ -460,7 +460,7 @@ export function symptomOnTick(
     ...(tick.once !== undefined ? { once: tick.once } : {}),
   };
   if (!tick.test) return { onFail: enOpsCertaines(tick.ops ?? [], inst.symptom), ...cadence };
-  const bySeverity = inst.severity && tick.difficultyBySeverity?.[inst.severity];
+  const bySeverity = inst.gravite && tick.difficultyBySeverity?.[inst.gravite];
   const difficulty = bySeverity || tick.test.test.difficulty;
   return { difficulty, test: idsDuNoeud(tick.test, cat), onFail: opsDeLEchec(tick.test), ...cadence };
 }
@@ -584,8 +584,8 @@ export function aggravateDiseaseSymptom(
 ): IssueAggravation {
   const visee = instanceVisee(c, o);
   if (!visee) return 'absent';
-  if (visee.inst.severity === o.severity) return 'deja';
-  const aggravee = { ...visee.inst, severity: o.severity };
+  if (visee.inst.gravite === o.gravite) return 'deja';
+  const aggravee = { ...visee.inst, gravite: o.gravite };
   const { origine } = visee;
   if ('effet' in origine) origine.effet.grantedSymptom = aggravee;
   else origine.maladie.symptoms = origine.maladie.symptoms.map((s) => (s === visee.inst ? aggravee : s));
@@ -628,7 +628,7 @@ export function grantDiseaseSymptom(
 ): Applique {
   const dz = (c.diseases ?? []).find((d) => d.id === o.disease.id);
   if (!dz || dz.symptoms.some((s) => s.symptom === o.symptom.id && !s.incise)) return [];
-  dz.symptoms = [...dz.symptoms.filter((s) => s.symptom !== o.symptom.id), { symptom: o.symptom.id, ...(o.severity ? { severity: o.severity } : {}) }];
+  dz.symptoms = [...dz.symptoms.filter((s) => s.symptom !== o.symptom.id), { symptom: o.symptom.id, ...(o.gravite ? { gravite: o.gravite } : {}) }];
   const { durationMinutes: _sansDureePropre, durationHours: _ni, ...pose } = o;
   return [entreeDeSymptome(c, pose, source)];
 }
@@ -1034,8 +1034,8 @@ export function muerLaMaladie(c: Combatant, de: string, vers: string, cat: Catal
   const portes = dz.symptoms;
   dz.symptoms = symptomesChez(vers, c, cat).map((s) => {
     const porte = portes.find((p) => p.symptom === s.symptom);
-    const severity = plusGrave(s.severity, porte?.severity);
-    return { ...porte, ...s, ...(severity ? { severity } : {}) };
+    const severity = plusGrave(s.gravite, porte?.gravite);
+    return { ...porte, ...s, ...(severity ? { gravite: severity } : {}) };
   });
   for (const e of c.activeEffects ?? []) if (e.attenuatedSymptom?.disease === de) e.attenuatedSymptom = { ...e.attenuatedSymptom, disease: vers };
   if (dz.fin !== 'echeance') dz.persistDifficulty = difficulteDePersistance(vers, dz.symptoms, cat);
@@ -1375,7 +1375,7 @@ export function cycleDuSymptome(
   c: Combatant, s: SymptomeActif, contractOnce: ContracterAuCycle, log: EntreeDuJournal[], defer: UpkeepDeferTest, cat: Catalogue,
   perdre: NonNullable<OpsCtx['onPerteHorsCoup']>,
 ): void {
-  const tick = symptomOnTick({ ...s.inst, severity: severiteDuSymptome(c, s) }, cat);
+  const tick = symptomOnTick({ ...s.inst, gravite: severiteDuSymptome(c, s) }, cat);
   if (!tick) return;
   const { origine } = s;
   if ('maladie' in origine) {

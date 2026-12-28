@@ -188,7 +188,7 @@ describe('`reveler` une personne', () => {
     expect(revelations).toHaveLength(4);
     expect(revelations.some((e) => seLitAuSiege(e, s))).toBe(false);
   });
-  const DIALOGUE = { id: 'd', start: 'n', nodes: { n: { id: 'n', text: 'Halte.', choices: [{ label: 'Non.', flow: { kind: 'effet', effet: { type: 'startCombat', encounter: { id: 'e' } } } }] } } };
+  const DIALOGUE = { id: 'd', start: 'n', nodes: { n: { id: 'n', texte: 'Halte.', choix: [{ label: 'Non.', flow: { kind: 'effet', effet: { type: 'startCombat', encounter: { id: 'e' } } } }] } } };
   it.each([[true, 'journal.revelation.intention.attaque'], [false, 'journal.revelation.intention.rien']] as const)('hors combat, un PNJ de la scène dont le dialogue mène au combat (%s) le trahit', (mene, cle) => {
     const banc = ouvrir([pion('mage', 'heros', 0, { spells: [TOUT_DIRE.id] })], false, { dialogues: [DIALOGUE] as never, entities: [habitant('garde', 1, mene ? { dialogueId: { id: 'd' } } : {})] });
     expect(gesteDIncantation(banc.getState(), 'mage', TOUT_DIRE.id, 'garde')?.refus).toBeNull();

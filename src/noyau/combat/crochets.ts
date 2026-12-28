@@ -175,16 +175,16 @@ function ordonnerAuxInvoques(get: Get, set: SetFn, op: Extract<GameOp, { op: 'do
   const surLElu = (ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } });
   if (cible.id === auteur.id) {
     const vus = adversairesEnVue(battle, scene, voileDuLieu(get(), auteur), auteur, cat).filter((c) => !invoques.includes(c));
-    if (siege) jouerLaRepartition(ici, { noeud: { kind: 'repartition', effets: surLElu([op]) }, rang: 1, total: 1, ids: vus.map((c) => c.id) }, EMPTY_FLOW);
+    if (siege) jouerLaRepartition(ici, { noeud: { kind: 'repartition', effects: surLElu([op]) }, rang: 1, total: 1, ids: vus.map((c) => c.id) }, EMPTY_FLOW);
     const blesse = siege ? undefined : maxBy(vus, (c) => -c.wounds.current)?.item;
     return blesse ? ordonnerAuxInvoques(get, set, op, blesse, ctx) : [];
   }
   const ordre = surLElu([{ op: 'tourImpose', geste: 'attaquer', parmi: 'designee' },
-    ...(op.uneFois ? [{ op: 'effetsDeclenches', effects: [{ trigger: 'onAttackResolved', on: 'soi', flow: surLElu([{ op: 'banish' }]) }] } as GameOp] : [])]);
+    ...(op.once ? [{ op: 'effetsDeclenches', effects: [{ trigger: 'onAttackResolved', on: 'soi', flow: surLElu([{ op: 'banish' }]) }] } as GameOp] : [])]);
   const total = op.count === undefined ? invoques.length : Math.min(invoques.length, valeurSansTirage(op.count, auteur, cat));
   const vers: ExecCtx = { ...ici, opsCtx: { ...ctx, victime: cible } };
   const libres = invoques.filter((c) => !c.activeEffects?.some((e) => e.cibleDesignee !== undefined)), elus = libres.length === total ? libres : invoques;
-  if (siege && elus.length > 1) jouerLaRepartition(vers, { noeud: { kind: 'repartition', distinctes: true, effets: ordre }, rang: 1, total, ids: elus.map((c) => c.id) }, EMPTY_FLOW);
+  if (siege && elus.length > 1) jouerLaRepartition(vers, { noeud: { kind: 'repartition', distinctes: true, effects: ordre }, rang: 1, total, ids: elus.map((c) => c.id) }, EMPTY_FLOW);
   else for (const c of elus.slice(0, total)) runCombatFlow({ ...vers, target: c }, ordre);
   return [];
 }
@@ -220,7 +220,7 @@ export function crochetDuCavalier(get: Get, set: SetFn): Required<Pick<OpsCtx, '
       const { battle, scene } = get();
       if (!battle || !scene) return [];
       if (op.op === 'aLAutreEnSelle') {
-        const autre = op.qui === 'cavalier' ? riderOf(battle, cible) : mountOf(battle, cible);
+        const autre = op.who === 'cavalier' ? riderOf(battle, cible) : mountOf(battle, cible);
         if (autre) routeTriggeredTest(get, set, autre, ctx.caster ?? autre, op.flow, { ...ctx }, true);
         return [];
       }
@@ -532,7 +532,7 @@ function laisserDevier(get: Get, set: SetFn, t: Teleportation, test: FlowTest): 
   const ici = c.pos, vaut = (cap: Dir8): number => valeurDeLArrivee(scene, battle, c, { op: 'teleport', metres: 0 }, { ...ici, x: ici.x + DIR8_DELTA[cap].gx, y: ici.y + DIR8_DELTA[cap].gy }, cat);
   const sur = (ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } });
   const options = [...DIR8_ORDER].sort((a, b) => vaut(b) - vaut(a))
-    .map((cap) => ({ id: cap, label: tr(`incantation.direction.${cap}`), flow: sur([{ op: 'push', metres: 0, perSL: { every: 1, formule: 1 }, direction: cap }]) }));
+    .map((cap) => ({ id: cap, label: tr(`incantation.direction.${cap}`), flow: sur([{ op: 'push', metres: 0, parDR: { every: 1, formule: 1 }, direction: cap }]) }));
   runCombatFlow({ get, set, target: c, caster: c, label: t.label, opsCtx: { source: t.source } }, {
     kind: 'test', test, echec: EMPTY_FLOW,
     reussite: { kind: 'choix', invite: tr('step.devierLArrivee'), options: [...options, { id: 'rester', label: tr('step.devierLArrivee.rester'), flow: EMPTY_FLOW }] },
@@ -689,7 +689,7 @@ function typeDuSouffleDuSort(caster: Combatant, spell: SortJoue, souffle: Souffl
   const dieu = ouvert === undefined ? chaosDomainOf(caster, cat) : undefined;
   const domaine: string | undefined = ouvert
     ?? (dieu === undefined ? casterTalents(caster, cat).flatMap((talent) => domaineDeLaFamille(talent.kind, cat) ?? [])[0] : undefined);
-  const directe = souffle.types?.find((l) => l.domaines.some((d) => d === domaine) || l.dieux?.some((d) => d === dieu));
+  const directe = souffle.types?.find((l) => l.domains.some((d) => d === domaine) || l.dieux?.some((d) => d === dieu));
   const type = directe?.type.id ?? entreeDe('domains', domaine, cat)?.arcane?.id;
   return { type, ligne: directe ?? souffle.types?.find((l) => l.type.id === type) };
 }
@@ -704,7 +704,7 @@ export function souffleDuSort(caster: Combatant, spell: SortJoue, souffle: Souff
   const { defense, ...sansDefense } = composee;
   return {
     type,
-    indice: mesure(souffle.indice) + (ligne?.damage ?? 0) + slBonus(drs, spell.damagePerSL),
+    indice: mesure(souffle.indice) + (ligne?.damage ?? 0) + slBonus(drs, spell.damageParDR),
     def: {
       ...sansDefense,
       ...(souffle.sansOpposition || sansDegats || !defense ? {} : { defense }),

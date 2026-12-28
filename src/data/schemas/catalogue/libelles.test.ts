@@ -18,7 +18,7 @@ describe('libellés de carrière', () => {
     const catalogueAvecCarriere = (label: string, labelF: string, sex: Sexe) => catalogueDeTest({
       'careers.json': [{ id: career, type: 'careers', class: classe, label, labelF, desc: 'Carrière du livre de test.', source }],
       'creatures.json': [{
-        id: creatureId, type: 'creatures', label: 'Créature du livre de test', source, title: null, folder: null,
+        id: creatureId, type: 'creatures', label: 'Créature du livre de test', source, titre: null, folder: null,
         char: {}, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species, sex },
       }],
     });

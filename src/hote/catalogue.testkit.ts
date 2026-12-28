@@ -69,7 +69,7 @@ export const CARACTERISTIQUES_DU_LIVRE = { 'capacite-de-combat': 20, 'capacite-d
  *  `baseChar`, jouable sous les deux procédures de création, ses cinq compétences d'espèce du CRB prises à
  *  `BIBLIOTHEQUE` (MyEdO/game#5218). */
 export const livreDUneEspece = (baseChar: Readonly<Record<keyof typeof CARACTERISTIQUES_DU_LIVRE, number | null>>): Livre => ({
-  'books.json': [{ id: LIVRE_DU_PROJET, type: 'books', label: 'Livre du projet', abbr: 'LDP', language: null, folder: null, sansFolio: true }],
+  'books.json': [{ id: LIVRE_DU_PROJET, type: 'books', label: 'Livre du projet', abbr: 'LDP', langue: null, folder: null, sansFolio: true }],
   'species.json': [{
     id: ESPECE_DU_LIVRE, type: 'species', label: 'Espèce du livre', source: { book: LIVRE_DU_PROJET }, refChar: 'humain',
     refCareer: 'humain', movement: 4, fate: { fate: 0, resilience: 0, extra: 0 }, skills: [], talents: [], grantGroups: [], baseChar,
@@ -128,7 +128,7 @@ export const LIVRE_D_UNE_RECRUE = {
     [1, ['capacite-de-combat', 'endurance', 'force-mentale']], [2, ['capacite-de-tir']], [3, ['initiative']], [4, ['sociabilite']],
   ] as const).map(([level, characteristics]) => ({
     id: `${CARRIERE_DE_LA_RECRUE}-${level}`, type: 'careerLevels', label: `Niveau ${level} de la recrue`, source: SOURCE_DE_LA_RECRUE,
-    carriere: { id: CARRIERE_DE_LA_RECRUE }, level, skills: level === 1 ? COMPETENCES_DE_LA_RECRUE : [], talents: level === 1 ? TALENTS_DE_LA_RECRUE : [],
+    carriere: { id: CARRIERE_DE_LA_RECRUE }, niveau: level, skills: level === 1 ? COMPETENCES_DE_LA_RECRUE : [], talents: level === 1 ? TALENTS_DE_LA_RECRUE : [],
     characteristics, statut: { tier: 'argent', standing: level }, trappings: [],
   } as const)),
   'species.json': [{

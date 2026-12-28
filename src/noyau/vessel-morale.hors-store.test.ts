@@ -134,7 +134,7 @@ describe('Moral du navire de campagne — recalcul hebdomadaire dans l’entreti
     const b = catalogueDeTest({
       ...livreDe(a),
       'jauges.json': a['jauges.json'].map((j) => ({ ...j, facteurs: j.facteurs.map((f) => f.id === 'nourriture-biscuits-de-mer'
-        ? { ...f, label: 'Biscuits du catalogue B', effect: { ...f.effect, dice: { n: 2, sides: 10 } } }
+        ? { ...f, label: 'Biscuits du catalogue B', effet: { ...f.effet, dice: { n: 2, sides: 10 } } }
         : f) })),
     });
     const semaines = [a, b].map((cat) => resolveVesselWeek(vessel, [], null, minutesParSemaine(), [], cat));

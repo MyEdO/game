@@ -40,7 +40,7 @@ export const deDuTableauDeCouleur = (tableau: TableauDeCouleur, cat: Catalogue) 
 
 /** Le catalogue porte-t-il ce que `tirerLesDetails` lit : les documents de race et les deux tableaux de couleur ? */
 export const porteLesDetails = (cat: Catalogue): boolean =>
-  !!(cat['races.json'] && documentDuTableau('eyes', cat) && documentDuTableau('hairs', cat));
+  !!(cat['races.json'] && documentDuTableau('yeux', cat) && documentDuTableau('cheveux', cat));
 
 /** Le document de Talents aléatoires désigné par le tirage d'une espèce. LDB 05 l.514-531 */
 export function tableDeTalents({ id }: TirageDeTalents['table'], cat: Catalogue) {

@@ -101,7 +101,7 @@ const CATALOGUE = catalogueDeTest({
     {
       id: 'mort', type: 'domains', label: 'Domaine de la Mort',
       effects: [aLaTouche(
-        { kind: 'all', of: [adverse, { kind: 'not', of: mortVivant }, { kind: 'not', of: { kind: 'compare', subject: { who: 'target', condition: 'extenue' }, op: '>=', value: 1 } }] },
+        { kind: 'all', of: [adverse, { kind: 'not', of: mortVivant }, { kind: 'not', of: { kind: 'compare', subject: { who: 'target', etat: 'extenue' }, op: '>=', value: 1 } }] },
         [{ op: 'condition', id: { id: 'extenue' } }],
       )],
     },
@@ -138,7 +138,7 @@ const CATALOGUE = catalogueDeTest({
  *  les vues d'acteur du lanceur/cible). `caster` adverse = camp ≠ (hero vs enemy). `domainId` = id STABLE. */
 const applyDomain = (caster: Combatant, target: Combatant, domainId: string): Applique => {
   const lines: Applique = [];
-  for (const eff of effetsDesAttributs(caster, { domainId: { id: domainId } }, CATALOGUE)) lines.push(...runPureFlowLines(target, caster, eff.flow, { auteurId: caster.id, idNeuf: idsDeTest, caster, catalogue: CATALOGUE }));
+  for (const eff of effetsDesAttributs(caster, { domain: { id: domainId } }, CATALOGUE)) lines.push(...runPureFlowLines(target, caster, eff.flow, { auteurId: caster.id, idNeuf: idsDeTest, caster, catalogue: CATALOGUE }));
   return lines;
 };
 
@@ -183,12 +183,12 @@ describe('Métal / Cieux / Ombres — mitigation des Projectiles (LDB 48 l.399/1
   it('Métal : ignore les PA métalliques ET les ajoute en Dégâts', () => {
     const t = mk({ items: [mail(3), leather(1)], armour: { tete: 0, brasG: 0, brasD: 0, corps: 4, jambeG: 0, jambeD: 0 } as Combatant['armour'] });
     expect(metalAPAt(t, 'corps', CATALOGUE)).toBe(3);
-    const mods = domainMissileMods(t, { domainId: { id: 'metal' } }, 'corps', 4, CATALOGUE);
+    const mods = domainMissileMods(t, { domain: { id: 'metal' } }, 'corps', 4, CATALOGUE);
     expect(mods).toEqual({ apIgnored: 3, bonusDamage: 3 });
   });
   it('Cieux : ignore les PA métalliques, sans bonus', () => {
     const t = mk({ items: [mail(3)], armour: { tete: 0, brasG: 0, brasD: 0, corps: 3, jambeG: 0, jambeD: 0 } as Combatant['armour'] });
-    expect(domainMissileMods(t, { domainId: { id: 'cieux' } }, 'corps', 3, CATALOGUE)).toEqual({ apIgnored: 3, bonusDamage: 0 });
+    expect(domainMissileMods(t, { domain: { id: 'cieux' } }, 'corps', 3, CATALOGUE)).toEqual({ apIgnored: 3, bonusDamage: 0 });
   });
   it('Cieux : lit la matière de la pièce portée dans le catalogue reçu (LDB 48 l.106)', () => {
     const groupe = {
@@ -202,7 +202,7 @@ describe('Métal / Cieux / Ombres — mitigation des Projectiles (LDB 48 l.399/1
         enc: 0, equipped: true, qualities: [],
       }],
     });
-    const sort = { domainId: { id: 'cieux' } };
+    const sort = { domain: { id: 'cieux' } };
     expect(domainMissileMods(porteur, sort, 'corps', 3, a)).toEqual({ apIgnored: 3, bonusDamage: 0 });
     expect(domainMissileMods(porteur, sort, 'corps', 3, b)).toEqual({ apIgnored: 0, bonusDamage: 0 });
     expect(domainMissileMods(porteur, sort, 'corps', 3, a)).toEqual({ apIgnored: 3, bonusDamage: 0 });
@@ -213,12 +213,12 @@ describe('Métal / Cieux / Ombres — mitigation des Projectiles (LDB 48 l.399/1
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 2, jambeG: 0, jambeD: 0 } as Combatant['armour'],
       activeEffects: [{ label: 'Armure Aethyrique', bonus: 0, duration: { scale: 'rounds', left: 5 }, apAll: 1 }],
     });
-    expect(domainMissileMods(t, { domainId: { id: 'ombres' } }, 'corps', 3, CATALOGUE)).toEqual({ apIgnored: 2, bonusDamage: 0 });
+    expect(domainMissileMods(t, { domain: { id: 'ombres' } }, 'corps', 3, CATALOGUE)).toEqual({ apIgnored: 2, bonusDamage: 0 });
   });
   it('evaluateMissile intègre l’attribut (Métal : +PA métal en Dégâts, PA métal ignorées)', () => {
     const caster = mk({ id: 'w', label: 'Doré' }); // BFM 4
     const t = mk({ id: 't', items: [mail(3)], armour: { tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 } as Combatant['armour'] });
-    const spell = { label: 'Test Métal', ecole: 'Magie des Arcanes', subType: 'Métal', domainId: { id: 'metal' }, missile: true, damage: 4, cn: 0, range: null, target: 1, duration: null, desc: 'Il s’agit d’un Projectile magique avec Dégâts +4.' };
+    const spell = { label: 'Test Métal', ecole: 'Magie des Arcanes', subType: 'Métal', domain: { id: 'metal' }, missile: true, damage: 4, cn: 0, range: null, target: 1, duration: null, desc: 'Il s’agit d’un Projectile magique avec Dégâts +4.' };
     const cr = { cast: true, roll: 54, target: 60, sl: 2, isCritical: false, isFumble: false }; // jet inversé 45 → corps
     const r = evaluateMissile(caster, t, spell as never, cr as never, undefined, undefined, CATALOGUE);
     // Dégâts = 4 (sort) + 2 (DR) + 4 (BFM) + 3 (PA métal) = 13 ; mitigation = BE 3 + (PA 3 − 3 ignorées) = 3.
@@ -300,10 +300,10 @@ describe('Cieux — arc d’Azyr (LDB 48 l.106) : géométrie on:{near} + bypass
     const parTaille = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 };
     const cat = catalogueDeTest({
       ...livreDe(CATALOGUE),
-      'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles de test', blessures: BLESSURES_DU_BANC, cranCRB: parTaille, compteAuSurnombre: parTaille, shipboardEnc: parTaille, vehicleEnc: parTaille, footprintSide: parTaille },
+      'sizes.json': { id: 'sizes', type: 'sizes', value: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles de test', blessures: BLESSURES_DU_BANC, cranCRB: parTaille, compteAuSurnombre: parTaille, shipboardEnc: parTaille, vehicleEnc: parTaille, footprintSide: parTaille },
     });
     const get = (() => ({ battle: { combatants: all }, catalogue: cat })) as unknown as Get;
-    applyTriggeredEffects(get, caster, effetsDesAttributs(caster, { domainId: { id: 'cieux' } }, cat), 'onHit', { victim });
+    applyTriggeredEffects(get, caster, effetsDesAttributs(caster, { domain: { id: 'cieux' } }, cat), 'onHit', { victim });
 
     expect(nearMail.wounds.current).toBe(10);   // 12 − 2 : métal percé
     expect(nearLeather.wounds.current).toBe(12); // armure non-métal intacte
@@ -314,11 +314,11 @@ describe('Cieux — arc d’Azyr (LDB 48 l.106) : géométrie on:{near} + bypass
 });
 
 describe('Magie des mers (MDG 02 l.178-186) — 4 Domaines, seaModifier (DomainData)', () => {
-  const feuSpell = { label: 'Test Feu', ecole: 'Magie des Arcanes', subType: 'Feu', domainId: { id: 'feu' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
-  const vieSpell = { label: 'Test Vie', ecole: 'Magie des Arcanes', subType: 'Vie', domainId: { id: 'vie' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
-  const cieuxSpell = { label: 'Test Cieux', ecole: 'Magie des Arcanes', subType: 'Cieux', domainId: { id: 'cieux' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
-  const beteSpell = { label: 'Test Bête', ecole: 'Magie des Arcanes', subType: 'Bête', domainId: { id: 'bete' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
-  const otherSpell = { label: 'Autre', ecole: 'Magie des Arcanes', subType: 'Métal', domainId: { id: 'metal' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
+  const feuSpell = { label: 'Test Feu', ecole: 'Magie des Arcanes', subType: 'Feu', domain: { id: 'feu' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
+  const vieSpell = { label: 'Test Vie', ecole: 'Magie des Arcanes', subType: 'Vie', domain: { id: 'vie' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
+  const cieuxSpell = { label: 'Test Cieux', ecole: 'Magie des Arcanes', subType: 'Cieux', domain: { id: 'cieux' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
+  const beteSpell = { label: 'Test Bête', ecole: 'Magie des Arcanes', subType: 'Bête', domain: { id: 'bete' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
+  const otherSpell = { label: 'Autre', ecole: 'Magie des Arcanes', subType: 'Métal', domain: { id: 'metal' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
 
   const caster = (domainSpec: string): Combatant => mk({
     id: 'w', kind: 'heros',
@@ -387,18 +387,18 @@ describe('Magie des mers (MDG 02 l.178-186) — 4 Domaines, seaModifier (DomainD
 
 describe('Bete — Peur 1 pour 1d10 Rounds apres un Sort de la Bete reussi (LDB 48 l.9)', () => {
   it('le Flow du Domaine pose le Trait Peur 1 au nom du Domaine, sa durée à un dé de la porte', () => {
-    const { flow, source } = flowDuDomaine({ domainId: { id: 'bete' } }, CATALOGUE)!;
+    const { flow, source } = flowDuDomaine({ domain: { id: 'bete' } }, CATALOGUE)!;
     expect(source).toEqual({ kind: 'domaine', id: 'bete' });
     expect(flow).toMatchObject({ kind: 'effet', effet: { on: 'target', ops: [{ op: 'grantTrait', trait: { id: 'peur', value: 1 }, durationRounds: { dice: { n: 1, sides: 10 } } }] } });
   });
   it('aucun Flow pour un Domaine sans casterOps', () => {
-    expect(flowDuDomaine({ domainId: { id: 'feu' } }, CATALOGUE)).toBeNull();
+    expect(flowDuDomaine({ domain: { id: 'feu' } }, CATALOGUE)).toBeNull();
   });
 });
 
 describe('Rubrique de VENT du Domaine (VDM 04 l.48-56, folio 55) — windModifiers (DomainData)', () => {
-  const hyshSpell = { label: 'Test Lumière', ecole: 'Magie des Arcanes', subType: 'Lumière', domainId: { id: 'lumiere' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
-  const metalSpell = { label: 'Test Métal', ecole: 'Magie des Arcanes', subType: 'Métal', domainId: { id: 'metal' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
+  const hyshSpell = { label: 'Test Lumière', ecole: 'Magie des Arcanes', subType: 'Lumière', domain: { id: 'lumiere' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
+  const metalSpell = { label: 'Test Métal', ecole: 'Magie des Arcanes', subType: 'Métal', domain: { id: 'metal' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
 
   const wizard = (domainSpec: string): Combatant => mk({
     id: 'w', kind: 'heros',
@@ -497,7 +497,7 @@ describe('Ruine — +1 DR aux Tests d’Initiative et d’Agilité pendant 1d10 
   });
   it('les deux bonus tiennent la même durée, tirée une fois', () => {
     const w = mk({ id: 'w' });
-    const { flow } = flowDuDomaine({ domainId: { id: 'ruine' } }, RUINE)!;
+    const { flow } = flowDuDomaine({ domain: { id: 'ruine' } }, RUINE)!;
     const lie = lierLesTirages(flow, (de) => valeurAuxDes(de, w, () => 4, RUINE));
     if (lie.kind !== 'effet') throw new Error('feuille attendue');
     opsAuxDes(w, lie.effet.ops, { idNeuf: idsDeTest, auteurId: null, catalogue: RUINE }, aucunDe);

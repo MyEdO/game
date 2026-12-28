@@ -32,7 +32,7 @@ const blesse = (amount: unknown): Manoeuvre['effects'] => [{ trigger: 'onHit', o
 const BASE = { type: 'maneuvers', rendu: null, source: SOURCE, stake: 'Enjeu.', stakeForm: 'descripteur' } as const;
 const GERBE = {
   ...BASE, id: 'gerbe-de-test', label: 'Gerbe de test', kind: 'vomi', activation: 'action', coutEnAvantage: 0, stat: 'capacite-de-tir', difficulty: 'facile', defense: 'esquive',
-  ciblage: 'toutAutour', range: { plus: 2 }, ouverte: { kind: 'engaged' }, mouvement: 'entier', delaiHeures: 12, effects: blesse(3),
+  ciblage: 'toutAutour', range: { plus: 2 }, ouverte: { kind: 'engaged' }, movement: 'entier', delaiHeures: 12, effects: blesse(3),
 } as Manoeuvre;
 const CRI = {
   ...BASE, id: 'cri-de-test', label: 'Cri de test', kind: 'hurlement', activation: 'free', coutEnAvantage: 1, modeDAvantage: 'tout', defense: 'resist',

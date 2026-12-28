@@ -259,7 +259,7 @@ export function refusDeLaCibleNommee(s: Jeu & Partial<CatalogueDeLaPartie>, lanc
   }
   const ctx = combatConditionCtx(cible, { caster: lanceur, now: s.gameTime, catalogue: cat }, faitsDuLieu(() => ({ ...s, catalogue: cat })));
   if (target.kind === 'count') {
-    const filtres = [target, ...(spell.surincantation ?? []).flatMap((g) => (g.options ?? []).flatMap((o) => o.sort?.target ?? []))].map((c) => filtreDeCiblesDuSort(c));
+    const filtres = [target, ...(spell.surincantation ?? []).flatMap((g) => (g.options ?? []).flatMap((o) => o.valeursDuSort?.target ?? []))].map((c) => filtreDeCiblesDuSort(c));
     return !target.affects || filtres.some((f) => !f || evalCondition(f, ctx, cat)) ? null : { motif: 'conditionDeLancement', sort: { id: spell.id }, condition: target.affects };
   }
   const nature: Condition = target.kind === 'decor' ? { kind: 'ouvrage', who: 'target', sortes: ['structure'] } : { kind: 'navire', who: 'target' };
@@ -271,7 +271,7 @@ export function refusDeLaCibleNommee(s: Jeu & Partial<CatalogueDeLaPartie>, lanc
  *  lancement fermée, ou son usage unique déjà dépensé sur elle. LDB 43 l.91, l.115 ; LDB 42 l.86 ; EDOC 13 l.370 */
 export function refusSelonLaCible(s: JeuAvecCatalogue, caster: Combatant, spell: SortJoue, cible: Combatant): RaisonDuRefus | null {
   const cat = catalogueDu(s);
-  const { conditionDeLancement: condition, uneFois } = spell;
+  const { conditionDeLancement: condition, once: uneFois } = spell;
   if (condition && !evalCondition(condition, combatConditionCtx(cible, { caster, now: s.gameTime, catalogue: cat }, faitsDuLieu(() => s)), cat)) {
     return { motif: 'conditionDeLancement', sort: { id: spell.id }, condition };
   }
@@ -306,7 +306,7 @@ export function castTargetBlock(get: Get<JeuAvecCatalogue>, caster: Combatant, s
   if (spell.unSeulParCible && sortsActifs([target], [], cat).some((a) => a.spellId === spell.id && a.casterId === caster.id)) {
     return { reason: 'cible-invalide', refus: { motif: 'sortDejaActif', qui: nomDe(caster), sort: { id: spell.id } } };
   }
-  if (target.dead && (minutesDuCorpsPerdu(target, s.gameTime) > 0 || (spell.domainId && target.corpsConsacre?.includes(spell.domainId.id)))) {
+  if (target.dead && (minutesDuCorpsPerdu(target, s.gameTime) > 0 || (spell.domain && target.corpsConsacre?.includes(spell.domain.id)))) {
     return { reason: 'cible-invalide', refus: { motif: 'corpsConsacre', qui: nomDe(target), sort: { id: spell.id } } };
   }
   const refuse = refusSelonLaCible(s, caster, spell, target);
@@ -461,7 +461,7 @@ export function refusDIncanter(s: JeuAvecCatalogue & Parameters<typeof magieDuLi
   const sinLock = prayerSinLock(caster, spell, cat);
   if (!priere && supportUid === undefined && estUnHeros(caster) && !composantLie(caster, spell.id) && !(caster.focus?.spell === spell.id && caster.focus.composant)
     && entreeDe('domains', domaineDuLancement(caster, spell, cat), cat)?.composant?.requis) return { motif: 'composantRequis', qui: nomDe(caster), sort: { id: spell.id } };
-  if (sinLock) return { motif: 'talentRetireParLePeche', qui: nomDe(caster), talent: sinLock.family, culte: { id: sinLock.cult }, peche: caster.sinPoints ?? 0, seuil: sinLock.threshold };
+  if (sinLock) return { motif: 'talentRetireParLePeche', qui: nomDe(caster), talent: sinLock.famille, culte: { id: sinLock.cult }, peche: caster.sinPoints ?? 0, seuil: sinLock.threshold };
   const actif = refusDuSortActif(s, caster, spell);
   if (actif || caster.items?.some((i) => i.uid === supportUid && i.ebauche)) return actif;
   const surSoi = spell.range?.kind === 'self' || spell.target?.kind === 'self';
@@ -576,7 +576,7 @@ export function optionDeDepart(s: JeuAvecCatalogue, caster: Combatant, target: C
 function domaineDeLIA(s: JeuAvecCatalogue, lanceur: Combatant, cible: Combatant, spell: SpellData): Pick<PendingCast, 'domaine'> {
   const cat = catalogueDu(s);
   if (!s.battle || !aiDriven(s, lanceur)) return {};
-  const domaine = [domaineDuLancement(lanceur, spell, cat), ...domainesDuLancement(lanceur, spell, cat)].find((d) => d !== undefined && !immuniseAuSort(cible.traits, { family: spell.family, domaine: d }, cat));
+  const domaine = [domaineDuLancement(lanceur, spell, cat), ...domainesDuLancement(lanceur, spell, cat)].find((d) => d !== undefined && !immuniseAuSort(cible.traits, { famille: spell.famille, domaine: d }, cat));
   return domaine ? { domaine } : {};
 }
 
@@ -871,7 +871,7 @@ export const porteeDuSort = (caster: Combatant, spell: SortJoue, echelle: Echell
 
 /** Les options de Surincantation ouvertes à `caster` qui changent la Portée de `spell`. LDB 47 l.17 ; CRB 072 l.150 */
 export const optionsDePortee = (caster: Combatant, spell: SortJoue, cat: Catalogue): OptionDuLancement[] =>
-  optionsDuLancement(caster, spell, cat).filter((g) => g.ouvert).flatMap((g) => g.options).filter((o) => o.sort?.range);
+  optionsDuLancement(caster, spell, cat).filter((g) => g.ouvert).flatMap((g) => g.options).filter((o) => o.valeursDuSort?.range);
 
 /** La plus grande portée en cases que le Sort ou une de ses options (`optionsDePortee`) atteint ; `null` non chiffrée. */
 function porteeAvecSesOptions(caster: Combatant, spell: SortJoue, echelle: Echelle, cat: Catalogue): number | null {
@@ -900,7 +900,7 @@ export const objetEnJeu = (spell: SortJoue, objets: readonly ObjetVise[], choisi
   (spell.cibleObjet?.count === 'tous' ? objets.map((o) => o.uid) : (objets.find((o) => o.uid === choisi) ?? objets[0])?.uid);
 
 /** Le Domaine du Sort effectif `spell`, pour la charge de ses appels. */
-export const domaineDe = (spell: Pick<SpellData, 'domainId'>): { domaine?: string } => (spell.domainId ? { domaine: spell.domainId.id } : {});
+export const domaineDe = (spell: Pick<SpellData, 'domain'>): { domain?: string } => (spell.domain ? { domain: spell.domain.id } : {});
 
 /** Aucun pas de Surincantation : la forme initiale d'une ZdE. */
 export const SANS_PALIER = { zone: 0, range: 0 } as const;
@@ -908,7 +908,7 @@ export const SANS_PALIER = { zone: 0, range: 0 } as const;
 /** La forme de la ZdE du lancement `pc`, après ses pas de Surincantation, à l'échelle de la scène (#1507) : dérivée du
  *  lancement, jamais cachée sur lui. LDB 47 l.15 */
 export function formeDuLancer(
-  s: Pick<Jeu, 'scene'>, pc: Pick<PendingCast, 'overcast'>, spell: Pick<SpellData, 'target' | 'range' | 'family' | 'effects'>, caster: Combatant, cat: Catalogue = catalogueDuProcessus(),
+  s: Pick<Jeu, 'scene'>, pc: Pick<PendingCast, 'overcast'>, spell: Pick<SpellData, 'target' | 'range' | 'famille' | 'effects'>, caster: Combatant, cat: Catalogue = catalogueDuProcessus(),
 ): FormeDeZdE | null {
   return formeDeLaZdE(spell, caster, { zone: pc.overcast?.zone ?? 0, range: pc.overcast?.range ?? 0, option: pc.overcast?.option ?? 0 }, echelleDe(s.scene), cat);
 }
@@ -1558,7 +1558,7 @@ function placeSpellZone(
   for (const { pz, vortex } of zones) {
     const nombre = pz.count === undefined ? 1 : Math.max(1, Math.floor(valeurSansTirage(pz.count, caster, catalogue)));
     for (let n = 0; n < nombre; n++) placeZoneFromOp(get, set, caster, n ? poseVoisine(pose, n, scene) : pose, pz, spell.label, duration, drs, logLines, source,
-      spell.domainId?.id, spell.missile && jet !== undefined ? hitLocationByShape(reverseRoll(jet), undefined, catalogue) : undefined, vortex); // LDB 46 l.101 ; LDB 48 l.286
+      spell.domain?.id, spell.missile && jet !== undefined ? hitLocationByShape(reverseRoll(jet), undefined, catalogue) : undefined, vortex); // LDB 46 l.101 ; LDB 48 l.286
     if (nombre > 1 && get().battle && !aiDriven(get(), caster)) {
       const deplacee = { spellId: spell.id, casterId: caster.id }, seconde = zonesDuLancer(get().battle, deplacee)[1]?.id;
       if (seconde !== undefined) set({ pendingZoneADeplacer: { ...deplacee, zoneId: seconde } });
@@ -1664,7 +1664,7 @@ export function etapeDeFocalisation(get: Get, lanceur: Combatant, sort: SpellDat
     stake: stakeRef('flux', 'focalisation-test', { values: { ni } }, cat),
     domaine: domaineDuLancement(lanceur, spell, cat),
     extendedDrTarget: ni,
-    meta: { sort: spell.id, ...domaineDe(spell), ...(sort.canal ? { canal: sort.canal } : {}), source: entiteDAction('focalisation'), ...(rituel ? { apresSuite: [{ verbe: 'avancerHorloge', minutes: TIME_COST.combatRound }, { verbe: 'poursuivreLeRituel', rituel, etape: 'tour' }] } : {}) },
+    meta: { spell: spell.id, ...domaineDe(spell), ...(sort.canal ? { canal: sort.canal } : {}), source: entiteDAction('focalisation'), ...(rituel ? { apresSuite: [{ verbe: 'avancerHorloge', minutes: TIME_COST.combatRound }, { verbe: 'poursuivreLeRituel', rituel, etape: 'tour' }] } : {}) },
     ...(rituel ? {} : { annulable: {} }),
   }, cat);
 }

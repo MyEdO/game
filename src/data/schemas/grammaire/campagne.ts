@@ -124,22 +124,22 @@ export const etapeDAmbitionSchema = proseNommee(nommerChamps(z.strictObject({
   conduite: conduiteSchema.optional(),
 }).refine((e) => !e.declaree || e.when === undefined, { path: ['declaree'], message: 'Une étape se solde par sa condition ou par la parole du joueur, jamais les deux.' }), { id: { label: "identifiant" , texte: { regime: "technique"} }, when: { label: "condition de solde", hint: 'Absente, le joueur la déclare ou un effet la ferme' }, declaree: { label: 'déclarée par le joueur' }, conduite: { label: 'conduite' } }), 'narratif.ambitions[].etapes[].desc');
 
-/** Celui qui répond d'une Ambition à la place de sa Cible (`ambitionSchema`, `cible`) dès que `quand` est vraie. DPG 22 l.53 */
+/** Celui qui répond d'une Ambition à la place de sa Cible (`ambitionSchema`, `target`) dès que `when` est vraie. DPG 22 l.53 */
 const heritierDeLaCibleSchema = nommerChamps(z.strictObject({
   when: conditionCondCtxSchema,
-  cible: ciblePsyExecutee,
-}), { when: { label: 'Dès que' }, cible: { label: 'Cible' } });
+  target: ciblePsyExecutee,
+}), { when: { label: 'Dès que' }, target: { label: 'Cible' } });
 
 const champsDAmbition = {
   id: z.string().min(1, 'id vide.'),
   titre: z.string().min(1, 'titre vide.'),
-  cible: ciblePsyExecutee.optional(),
+  target: ciblePsyExecutee.optional(),
   heritiers: listeSansCle(z.array(heritierDeLaCibleSchema).min(1)).optional(),
   etapes: listeCle(etapeDAmbitionSchema, 'id'),
 };
 const metaDAmbition = {
   id: { label: "identifiant", texte: { regime: "technique" } }, titre: { label: "titre", texte: { regime: "designation" } },
-  cible: { label: 'Cible', hint: 'Envers qui sa sorte fait tenir un Trait psychologique tant qu’elle court ; absente, un inconnu ou une chose, et aucun Trait' },
+  target: { label: 'Cible', hint: 'Envers qui sa sorte fait tenir un Trait psychologique tant qu’elle court ; absente, un inconnu ou une chose, et aucun Trait' },
   heritiers: { label: 'Héritiers de la Cible', hint: 'Chacun prend sa place dès que sa condition est vraie ; le dernier l’emporte' },
   etapes: { label: "étapes" },
 } as const;
@@ -191,14 +191,14 @@ export const repereDIdentiteSchema = nommerChamps(z.strictObject({
  *  (`source`) ou adaptation (`adapteDe`) d'un passage. */
 export const valeurDIdentiteSchema = nommerChamps(z.strictObject({
   repere: z.string().min(1, 'repère vide.'),
-  valeur: sansMarkdown('valeur'),
+  value: sansMarkdown('valeur'),
   source: sourceRefSchema.optional(),
   ...champAdapteDe(),
 })
   .superRefine(refineAdapteDe)
   .superRefine((v, ctx) => {
     if (v.source === undefined && v.adapteDe === undefined) ctx.addIssue({ code: 'custom', path: ['source'], message: 'provenance manquante : la page copiée (source) ou le passage adapté (adapté de).' });
-  }), { repere: { label: "repère", texte: { regime: "technique" } }, valeur: { label: "valeur", texte: { regime: "designation" } }, source: { label: "source" }, ...META_ADAPTE_DE });
+  }), { repere: { label: "repère", texte: { regime: "technique" } }, value: { label: "valeur", texte: { regime: "designation" } }, source: { label: "source" }, ...META_ADAPTE_DE });
 
 /** Une ligne d'identité : la valeur de chaque repère pour une race et un sexe. */
 export const ligneDIdentiteSchema = nommerChamps(z.strictObject({
@@ -257,7 +257,7 @@ export const clotureSchema = structureDuDomaine(nommerChamps(z.strictObject({
 
 /** Pose la VALEUR `valeur` (id déclaré) de l'état de campagne ÉNUMÉRÉ `etat` (`narratif.etats`, #2539) —
  *  EDO 01 l.241. Forme et valeur contrôlées au chargement (`fautesDUsageDEtat`). */
-export const poserEtatSchema = nommerChamps(z.strictObject({ type: z.literal('poserEtat'), etat: z.string(), valeur: z.string() }), { type: { label: "type"  }, etat: { label: "état de campagne" , texte: { regime: "technique"} }, valeur: { label: "valeur" , texte: { regime: "technique"} } });
+export const poserEtatSchema = nommerChamps(z.strictObject({ type: z.literal('poserEtat'), etat: z.string(), value: z.string() }), { type: { label: "type"  }, etat: { label: "état de campagne" , texte: { regime: "technique"} }, value: { label: "valeur" , texte: { regime: "technique"} } });
 
 /** Ouvre la DÉSIGNATION d'un héros vivant pour l'état de campagne `etat` de forme `heros` — choix du
  *  joueur, non annulable (EDO 02 l.91) ; `invite` = la prose que la modale affiche. */

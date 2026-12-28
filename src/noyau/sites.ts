@@ -536,7 +536,7 @@ function jourDeVisite(get: Get, set: Set, compagnie: IdDeCompagnie, etat: EtatDu
 }
 
 /** L'Exposition à la Corruption que la réussite de l'Activité `def` coûte à qui la joue. LDB 19 l.29 */
-const expositionDe = (def: ActivityDef) => def.onSuccess?.find((o) => o.op === 'corruptionExposure' && o.niveau !== undefined);
+const expositionDe = (def: ActivityDef) => def.reussite?.find((o) => o.op === 'corruptionExposure' && o.niveau !== undefined);
 
 /** Les membres debout de la compagnie `compagnie` qui peuvent se risquer à l'Activité `def` (`seTenteAuSite`), le plus résistant à son Exposition d'abord, et sa `valeur` au
  *  Test `test` qu'elle lui coûte (`testDExposition`). PUR. LDB 19 l.29 ; valeur maison MyEdO/game#7875 */
@@ -555,7 +555,7 @@ const LAISSER = 'laisser', UN_AUTRE = 'autre';
 function demanderQuiRamasse(get: Get, set: Set, compagnie: IdDeCompagnie, def: ActivityDef, etat: EtatDuSite, tous: boolean): void {
   const s = get(), cat = s.catalogue;
   const membres = parResistance(s, compagnie, def);
-  const objets = def.onSuccess?.reduce((n, o) => n + (o.op === 'giveTrapping' && typeof o.count !== 'object' ? o.count ?? 1 : 0), 0) ?? 0;
+  const objets = def.reussite?.reduce((n, o) => n + (o.op === 'giveTrapping' && typeof o.count !== 'object' ? o.count ?? 1 : 0), 0) ?? 0;
   const plusieurs = objets > 1;
   const { desc } = garanti(rangeeDeSite(etat.rangee, cat), etat.rangee, 'rangée du site de la question');
   const lieu = designeLeLieu(s.worldMap, garanti(etat.lieu, compagnie, 'lieu du site de la question')).nom;

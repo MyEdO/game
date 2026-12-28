@@ -50,7 +50,7 @@ describe('humanize — registre JOUEUR', () => {
     expect(jet({ characteristic: 'force' })).toBe('Jet de Force');
     expect(jet({ characteristic: 'force', difficulty: 'accessible' })).toBe(`Jet de Force ${accessible}`);
     expect(jet({ characteristic: 'force', difficulty: 'accessible', ou: [{ characteristic: 'agilite', difficulty: 'complexe' }] })).toBe(`Jet de Force ou Agilité ${accessible} (Agilité : ${complexe})`);
-    const cond: Condition = { kind: 'compare', subject: { who: 'target', condition: 'extenue' }, op: '>=', value: 1 };
+    const cond: Condition = { kind: 'compare', subject: { who: 'target', etat: 'extenue' }, op: '>=', value: 1 };
     expect(jet({ characteristic: 'force', difficultyBy: [{ when: cond, difficulty: 'complexe' }, { when: cond, crans: 1 }, { when: cond, crans: -2 }] })).toMatch(/^Jet de Force \(.* si .*\) \(1 cran plus facile si .*\) \(2 crans plus difficile si .*\)$/);
   });
 
@@ -83,7 +83,7 @@ describe('humanize — registre JOUEUR', () => {
   });
 
   it('humanizeCondition : compare sur un État → « porte / ne porte pas »', () => {
-    const has: Condition = { kind: 'compare', subject: { who: 'target', condition: 'extenue' }, op: '>=', value: 1 };
+    const has: Condition = { kind: 'compare', subject: { who: 'target', etat: 'extenue' }, op: '>=', value: 1 };
     expect(humanizeCondition(has, AUCUN_ETAT, false, CAT)).toBe('la cible porte *Exténué*');
     expect(humanizeCondition({ kind: 'not', of: has }, AUCUN_ETAT, false, CAT)).toBe('la cible ne porte pas *Exténué*');
   });
@@ -196,9 +196,9 @@ describe('humanizeOp — grantTrait à Portée (LDB 85 l.209 ; LDB 79 l.145)', (
   });
 
   it('une Cible tirée dit sa table (EDOC 12 l.217)', () => {
-    expect(humanizeOp({ op: 'grantTrait', trait: { id: 'haine' }, cible: { pick: 1, table: { id: 'obsessions' } } }, CAT))
+    expect(humanizeOp({ op: 'grantTrait', trait: { id: 'haine' }, target: { pick: 1, table: { id: 'obsessions' } } }, CAT))
       .toBe('gagne le Trait Haine (Cible tirée sur le Tableau des Obsessions)');
-    expect(humanizeOp({ op: 'poserDesQualites', qualities: [{ id: 'solide' }], cible: { pick: 2, table: { id: 'creature-aleatoire' } } }, CAT))
+    expect(humanizeOp({ op: 'poserDesQualites', qualities: [{ id: 'solide' }], target: { pick: 2, table: { id: 'creature-aleatoire' } } }, CAT))
       .toContain('(Cible tirée sur le Tableau de créature aléatoire, 2 fois)');
   });
 });
@@ -247,10 +247,10 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     const CAT_DES_SYMPTOMES = catalogueDeTest({ 'symptoms.json': [{ id: 'fievre', type: 'symptoms', label: 'Fièvre', source }] });
     const symptome = { disease: { id: 'pneumonie' }, symptom: { id: 'fievre' } } as const;
     expect([
-      humanizeOp({ op: 'aggravateSymptom', ...symptome, severity: 'grave' }, CAT_DES_SYMPTOMES),
-      humanizeOp({ op: 'aggravateSymptom', ...symptome, severity: 'moderee' }, CAT_DES_SYMPTOMES),
-      humanizeOp({ op: 'aggravateSymptom', symptom: symptome.symptom, severity: 'grave' }, CAT_DES_SYMPTOMES),
-      humanizeOp({ op: 'grantSymptom', ...symptome, severity: 'grave' }, CAT_DES_SYMPTOMES),
+      humanizeOp({ op: 'aggravateSymptom', ...symptome, gravite: 'grave' }, CAT_DES_SYMPTOMES),
+      humanizeOp({ op: 'aggravateSymptom', ...symptome, gravite: 'moderee' }, CAT_DES_SYMPTOMES),
+      humanizeOp({ op: 'aggravateSymptom', symptom: symptome.symptom, gravite: 'grave' }, CAT_DES_SYMPTOMES),
+      humanizeOp({ op: 'grantSymptom', ...symptome, gravite: 'grave' }, CAT_DES_SYMPTOMES),
       humanizeOp({ op: 'grantSymptom', ...symptome }, CAT_DES_SYMPTOMES),
     ]).toEqual([
       'voit le symptôme Fièvre devenir Grave',
@@ -263,7 +263,7 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
 
   it('un montant négatif se perd, jamais « +-1 » ni « perd -1 »', () => {
     expect(dit({ op: 'ap', amount: -1 })).toBe('perd 1 PA à toutes les Localisations');
-    expect(dit({ op: 'ap', amount: 2, loc: 'tete' })).toBe('gagne +2 PA (Tête)');
+    expect(dit({ op: 'ap', amount: 2, localisation: 'tete' })).toBe('gagne +2 PA (Tête)');
     expect(dit({ op: 'skillDRBonus', skill: { id: 'calme' }, bonus: -1 })).toBe('perd 1 DR aux Tests de Calme');
     expect(dit({ op: 'charDRBonus', characteristic: 'agilite', bonus: 2 })).toBe('gagne +2 DR aux Tests d’Agilité');
     expect(dit({ op: 'statusMod', amount: -1, pourLaProchaineAventure: 'pendant' })).toBe('perd 1 Standing pour la prochaine aventure');
@@ -376,7 +376,7 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'effetDurable', effet: 'accuse-de-sorcellerie' })).toBe('est sous l’effet durable « Accusé de sorcellerie »');
     expect(dit({ op: 'freeReroll', skills: ['calme', 'athletisme'], pourLaProchaineAventure: 'pendant' })).toBe('peut relancer un Test (Calme, Athlétisme) pour la prochaine aventure');
     expect(dit({ op: 'freeReroll', surEchecSeulement: true })).toBe('peut relancer son prochain Test raté');
-    expect(dit({ op: 'skillDRBonus', testType: { id: 'affaler' }, bonus: 1 })).toBe('gagne +1 DR au Test d’équipage « Affaler les voiles »');
+    expect(dit({ op: 'skillDRBonus', crewTestType: { id: 'affaler' }, bonus: 1 })).toBe('gagne +1 DR au Test d’équipage « Affaler les voiles »');
     expect(dit({ op: 'castPenalty', skill: { id: 'athletisme' }, mod: -10 })).toBe('subit −10 aux Tests d’Athlétisme');
     expect(dit({ op: 'castPenalty', mod: -10 })).toBe('subit −10 aux Tests de magie');
     expect(dit({ op: 'castPenalty', skill: { id: 'athletisme' }, blocked: true })).toBe('ne peut plus effectuer de Tests d’Athlétisme');

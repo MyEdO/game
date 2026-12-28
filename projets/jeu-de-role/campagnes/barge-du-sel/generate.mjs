@@ -25,7 +25,7 @@ export function build() {
 /** Poste d'artillerie ARMÉ (#241) : le `poste()` doté de son coffre (`coffre`, chaque munition du catalogue par son id, sa
  *  quantité) et de sa munition choisie, la première. MDG 12 l.412-426 */
 function armedPoste(trappingId, side, coffre) {
-  return { ...poste(trappingId, side), ammo: coffre, selectedAmmo: { id: Object.keys(coffre)[0] } };
+  return { ...poste(trappingId, side), munitions: coffre, selectedAmmo: { id: Object.keys(coffre)[0] } };
 }
 
 /** Entité-COQUE brute (chemin `entities` du MapSpec, JAMAIS normalisée par `creatureId`) — une coque

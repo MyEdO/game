@@ -304,7 +304,7 @@ interface Etape { pos: Pt; cap: Dir8; reste: number; cases: number; gestes: (Pas
 const quiArrete = (combatants: readonly Combatant[], coque: Combatant, cat: Catalogue): Combatant[] =>
   combatants.filter((c) => !entreeDe('vehicles', coque.creatureId, cat)?.choc || isInanimate(c) || !!vehiculeDeBord(combatants, c, cat));
 
-/** `coque` entrerait-elle, l'ancre en `pos`, sur un terrain qui gêne (`terrains.json › difficulte`) ? EW 18 l.35 */
+/** `coque` entrerait-elle, l'ancre en `pos`, sur un terrain qui gêne (`terrains.json › terrainDifficile`) ? EW 18 l.35 */
 const terrainGenant = (scene: Scene, coque: Combatant, pos: Pt, cat: Catalogue): boolean =>
   footprintTiles(pos, footprintN(coque, cat)).some(({ x, y }) => !!terrainEntree(terrainSousLeCorps(scene, { x, y, z: coque.pos?.z }, cat), cat)?.terrainDifficile);
 

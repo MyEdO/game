@@ -24,7 +24,7 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 type Bete = Possession & { nature: 'bete' };
 type Creation = NonNullable<Extract<GameOp, { op: 'naitreLeFamilier' }>['creation']>;
 type Fiche = Creation['creature']['id'];
-type Domaine = Creation['domaine']['id'];
+type Domaine = Creation['domain']['id'];
 
 const COMBAT = 'familier-de-combat';
 const POUVOIR = 'familier-de-pouvoir';
@@ -48,7 +48,7 @@ const mage = (b: Banc) => b.getState().party[0];
 const etape = (b: Banc): CascadeStep | undefined => { const p = b.getState().pendingCascade; return p?.participants[p.cursor]; };
 const choisir = (b: Banc, cle: string) => avanceEtapeCascade(b.getState, () => undefined, () => cle);
 const creer = (b: Banc, creature: Fiche, domaine: Domaine, traits: Creation['traits'] = []) =>
-  applyLeafOps(b.getState, b.setState, mage(b), { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id: creature }, domaine: { id: domaine }, traits } }] },
+  applyLeafOps(b.getState, b.setState, mage(b), { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id: creature }, domain: { id: domaine }, traits } }] },
     { idNeuf: idsDeTest, auteurId: mage(b).id });
 const familier = (b: Banc): Bete => garanti(b.getState().possessions.find((p): p is Bete => p.nature === 'bete'), 'familier', 'Possession');
 const projete = (b: Banc) => laBeteHorsRencontre(familier(b), b.getState().catalogue);

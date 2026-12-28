@@ -25,16 +25,16 @@ const affaiblir = { op: 'charMod', characteristic: 'force', mod: -10 };
 const FM_INTERMEDIAIRE = { characteristic: 'force-mentale', difficulty: 'intermediaire' };
 
 const EPROUVE = sortEnCombat('eprouve', feuilleDOps('target', affaiblir), { surincantation: [{ options: [
-  { id: 'durer', label: 'Durer', dr: 2, epreuve: { test: FM_INTERMEDIAIRE, sort: { duration: { kind: 'rounds', value: 9 } } } }] }] });
+  { id: 'durer', label: 'Durer', dr: 2, epreuve: { test: FM_INTERMEDIAIRE, spell: { duration: { kind: 'rounds', value: 9 } } } }] }] });
 const MALEFICE = sortEnCombat('malefice', feuilleDOps('target', affaiblir));
 const FAVEUR = sortEnCombat('faveur', feuilleDOps('target', { ...affaiblir, mod: 10 }));
-const PRIERE = sortEnCombat('priere', feuilleDOps('target', { ...affaiblir, characteristic: 'agilite', mod: 10 }), { family: 'invocation', cn: null });
-const DISSIPE_LES_SORTS = sortEnCombat('dissipe-les-sorts', feuilleDOps('target', { op: 'dissiper', sorts: 'tous' }), { duration: { kind: 'instant' } });
+const PRIERE = sortEnCombat('priere', feuilleDOps('target', { ...affaiblir, characteristic: 'agilite', mod: 10 }), { famille: 'invocation', cn: null });
+const DISSIPE_LES_SORTS = sortEnCombat('dissipe-les-sorts', feuilleDOps('target', { op: 'dissiper', spells: 'tous' }), { duration: { kind: 'instant' } });
 const DISSIPE_LES_PRIERES = sortEnCombat('dissipe-les-prieres', feuilleDOps('target', { op: 'dissiper', prieres: true }), { duration: { kind: 'instant' } });
 const DISSIPE_LA_RESERVE = sortEnCombat('dissipe-la-reserve', feuilleDOps('target', { op: 'interruptFocus', sansContrecoup: true }), { duration: { kind: 'instant' } });
 const AURA = sortEnCombat('aura', enSequence(feuilleDOps('target', { op: 'grantTrait', trait: { id: 'protection', value: 9 } }),
-  feuilleDOps('caster', { op: 'effetsDeclenches', effects: [{ trigger: 'onCastResolved', on: 'porteurs', domaines: [HAUTE], flow: feuilleDOps('target', { op: 'indiceMod', trait: { id: 'protection' }, amount: -1 }) }] })), { domainId: { id: HAUTE } });
-const HAUT = sortEnCombat('haut', feuilleDOps('target', AVEUGLE), { domainId: { id: HAUTE } });
+  feuilleDOps('caster', { op: 'effetsDeclenches', effects: [{ trigger: 'onCastResolved', on: 'porteurs', domains: [HAUTE], flow: feuilleDOps('target', { op: 'indiceMod', trait: { id: 'protection' }, amount: -1 }) }] })), { domain: { id: HAUTE } });
+const HAUT = sortEnCombat('haut', feuilleDOps('target', AVEUGLE), { domain: { id: HAUTE } });
 const TEMPETE = sortEnCombat('tempete', enSequence(feuilleDOps('target', AVEUGLE),
   feuilleDOps('caster', { op: 'zone', shape: 'disc', vortex: { mouvements: { id: 'vdm-mouvements-du-vortex' }, auPoint: true } })), { target: { kind: 'area', span: 'radius', metres: 2 } });
 const PARTAGE = sortEnCombat('partage', feuilleDOps('target', { ...affaiblir, mod: { tire: 'gain', de: { dice: { n: 3, sides: 10 } } } }, { ...affaiblir, characteristic: 'agilite', mod: { tire: 'gain' } }));
@@ -129,7 +129,7 @@ describe('Errance (HEPG 42 l.137 ; VDM 08 l.111)', () => {
 
 describe('Relances gardées pour un Domaine (HEPG 40)', () => {
   poserLesSorts(...SORTS);
-  const RUNE = { op: 'freeReroll', domaines: [HAUTE], max: { bonusOf: 'force-mentale' }, aPorteeDeBras: true } as GameOp;
+  const RUNE = { op: 'freeReroll', domains: [HAUTE], max: { bonusOf: 'force-mentale' }, aPorteeDeBras: true } as GameOp;
   const tracer = (c: Combatant, n: number) => { for (let k = 0; k < n; k++) applyOps(c, [RUNE], { auteurId: c.id, idNeuf: idsDeTest, source: { kind: 'domaine', id: HAUTE } }); };
   const runes = (c: Combatant) => (c.activeEffects ?? []).filter((e) => e.freeReroll).length;
 

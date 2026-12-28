@@ -236,7 +236,7 @@ export const nomDeCreature = (id: string, cat: Catalogue): string => entreeDe('c
  *  ou des Arcanes communs à tous les domaines, et que le moteur joue (`spellSupportOf` mécanique ou partiel). LDB 47 l.309 */
 export const sortsDeLaVoie = (talent: 'magie-des-arcanes' | 'invocation', spec: string, cat: Catalogue): string[] => {
   const kind = castingKindOf(talent, cat)!;
-  return collectionDuCatalogue('spells', cat).filter((s) => talentOuvre({ kind, spec }, s, cat) && !s.vents && (s.family !== 'arcane' || !s.domainId || s.domainId.id === spec) && spellSupportOf(s) !== 'narratif').map((s) => s.id);
+  return collectionDuCatalogue('spells', cat).filter((s) => talentOuvre({ kind, spec }, s, cat) && !s.ventsDeMagie && (s.famille !== 'arcane' || !s.domain || s.domain.id === spec) && spellSupportOf(s) !== 'narratif').map((s) => s.id);
 };
 
 /** Les sorts de la voie du Talent `talent` spécialisé en `spec` (`sortsDeLaVoie`) au plan de carrière de `c` sous le

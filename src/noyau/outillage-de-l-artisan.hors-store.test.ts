@@ -69,7 +69,7 @@ const PLAIES = 'de-plaies-atroces';
 const TAILLE = 'atelier-a-la-taille';
 
 const possession = (id: string, champs: object) => ({ id, type: 'trappings', label: id, accord: 'masculin', categorie: 'trapping', subType: null, qualities: [], price: { gold: 0, silver: 0, brass: 80 }, availability: 'commune', source, ...champs });
-const niveau = (apporte?: object) => ({ cout: { montant: { brass: COUT }, payeur: 'heros' }, credit: { minimum: 120, interet: 60 }, source, ...(apporte ? { apporte } : {}) });
+const niveau = (apporte?: object) => ({ price: { montant: { brass: COUT }, payeur: 'heros' }, credit: { minimum: 120, interet: 60 }, source, ...(apporte ? { apporte } : {}) });
 const CAT = catalogueAvec({
   'trappings.json': [
     possession(OUTILS, { outillage: { role: 'outils', metiers: ['forgeron'] } }),

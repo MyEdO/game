@@ -174,7 +174,7 @@
                   {
                     "op": "tourImpose",
                     "geste": "rejoindre",
-                    "qui": "point",
+                    "who": "point",
                     "durationRounds": 1
                   }
                 ]
@@ -746,7 +746,7 @@
                   {
                     "op": "tourImpose",
                     "geste": "rejoindre",
-                    "qui": "point",
+                    "who": "point",
                     "durationRounds": 1
                   }
                 ]
@@ -856,7 +856,7 @@
                     "ops": [
                       {
                         "op": "damageArmour",
-                        "material": "cuir"
+                        "matiere": "cuir"
                       }
                     ]
                   }
@@ -1120,7 +1120,7 @@
                           "ops": [
                             {
                               "op": "leverLEffetDurable",
-                              "sort": {
+                              "spell": {
                                 "id": "aura-ordinaire"
                               }
                             }
@@ -1144,7 +1144,7 @@
                           "ops": [
                             {
                               "op": "leverLEffetDurable",
-                              "sort": {
+                              "spell": {
                                 "id": "aura-ordinaire"
                               }
                             }
@@ -1292,7 +1292,7 @@
                   "metres": {
                     "bonusOf": "force-mentale"
                   },
-                  "perSL": {
+                  "parDR": {
                     "every": 2,
                     "formule": {
                       "bonusOf": "force-mentale"
@@ -2164,7 +2164,7 @@
                   "op": "gainResource",
                   "resource": "fortune",
                   "amount": 0,
-                  "perSL": {
+                  "parDR": {
                     "every": 1,
                     "amount": 1
                   },
@@ -2174,7 +2174,7 @@
                   "op": "gainResource",
                   "resource": "fortune",
                   "amount": 0,
-                  "perSL": {
+                  "parDR": {
                     "every": 2,
                     "amount": 1,
                     "de": "option"
@@ -2411,7 +2411,7 @@
                 {
                   "op": "castPenalty",
                   "mod": 10,
-                  "domaine": {
+                  "domain": {
                     "id": "feu"
                   }
                 },
@@ -2678,7 +2678,7 @@
                     "id": "en-flammes"
                   },
                   "value": 0,
-                  "valuePerSL": {
+                  "valueParDR": {
                     "every": 1,
                     "amount": 1
                   }
@@ -2810,7 +2810,7 @@
                       "op": "testMod",
                       "amount": -20,
                       "contexte": "psych",
-                      "psych": [
+                      "psychTypes": [
                         "peur"
                       ]
                     }
@@ -3466,7 +3466,7 @@
                     "amount": 8,
                     "ignoreTB": false,
                     "ignoreAP": false,
-                    "perSL": {
+                    "parDR": {
                       "every": 1,
                       "amount": -1
                     },
@@ -3511,7 +3511,7 @@
                             "kind": "compare",
                             "subject": {
                               "who": "target",
-                              "condition": "empetre"
+                              "etat": "empetre"
                             },
                             "op": ">=",
                             "value": 1
@@ -3544,7 +3544,7 @@
                         "kind": "compare",
                         "subject": {
                           "who": "target",
-                          "condition": "empetre"
+                          "etat": "empetre"
                         },
                         "op": ">=",
                         "value": 1
@@ -3593,7 +3593,7 @@
                 },
                 {
                   "op": "narrative",
-                  "text": "Trollboyaux : Tout Personnage autre qu'un ogre qui récupère des Blessures sous l'effet de ce sort doit se soumettre à un Test de Résistance Accessible (+20). En cas d'échec, la chair qui se forme sur les blessures prend une apparence verdâtre ou d'un bleu tacheté, qui ressemble fortement à la peau d'un troll."
+                  "texte": "Trollboyaux : Tout Personnage autre qu'un ogre qui récupère des Blessures sous l'effet de ce sort doit se soumettre à un Test de Résistance Accessible (+20). En cas d'échec, la chair qui se forme sur les blessures prend une apparence verdâtre ou d'un bleu tacheté, qui ressemble fortement à la peau d'un troll."
                 }
               ]
             }
@@ -3823,7 +3823,7 @@
                         "ops": [
                           {
                             "op": "leverLEffetDurable",
-                            "sort": {
+                            "spell": {
                               "id": "filet-d-amyntok"
                             }
                           },
@@ -3872,7 +3872,7 @@
                     "id": "aveugle"
                   },
                   "value": 0,
-                  "valuePerSL": {
+                  "valueParDR": {
                     "every": 1,
                     "amount": 1
                   }
@@ -4416,7 +4416,7 @@
                 {
                   "op": "zone",
                   "shape": "disc",
-                  "qui": {
+                  "who": {
                     "kind": "has",
                     "who": "target",
                     "what": "group",
@@ -4617,7 +4617,7 @@
                                       "ops": [
                                         {
                                           "op": "aLAutreEnSelle",
-                                          "qui": "cavalier",
+                                          "who": "cavalier",
                                           "flow": {
                                             "kind": "effet",
                                             "effet": {
@@ -4649,7 +4649,7 @@
                               "ops": [
                                 {
                                   "op": "leverLEffetDurable",
-                                  "sort": {
+                                  "spell": {
                                     "id": "destrier-d-ombre"
                                   }
                                 }
@@ -4685,7 +4685,7 @@
                   "op": "zone",
                   "shape": "disc",
                   "blocksLoS": true,
-                  "qui": {
+                  "who": {
                     "kind": "all",
                     "of": [
                       {
@@ -4711,7 +4711,7 @@
                 {
                   "op": "zone",
                   "shape": "disc",
-                  "qui": {
+                  "who": {
                     "kind": "all",
                     "of": [
                       {
@@ -4794,7 +4794,7 @@
                       "op": "zone",
                       "shape": "disc",
                       "blocksLoS": true,
-                      "qui": {
+                      "who": {
                         "kind": "all",
                         "of": [
                           {
@@ -4820,7 +4820,7 @@
                     {
                       "op": "zone",
                       "shape": "disc",
-                      "qui": {
+                      "who": {
                         "kind": "all",
                         "of": [
                           {
@@ -4903,7 +4903,7 @@
                       "op": "zone",
                       "shape": "disc",
                       "blocksLoS": true,
-                      "qui": {
+                      "who": {
                         "kind": "all",
                         "of": [
                           {
@@ -4957,7 +4957,7 @@
                     {
                       "op": "zone",
                       "shape": "disc",
-                      "qui": {
+                      "who": {
                         "kind": "all",
                         "of": [
                           {
@@ -5157,7 +5157,7 @@
                           "ops": [
                             {
                               "op": "leverLEffetDurable",
-                              "sort": {
+                              "spell": {
                                 "id": "linceul-d-invisibilite"
                               }
                             }
@@ -5176,7 +5176,7 @@
                           "ops": [
                             {
                               "op": "leverLEffetDurable",
-                              "sort": {
+                              "spell": {
                                 "id": "linceul-d-invisibilite"
                               }
                             }
@@ -5418,7 +5418,7 @@
           "ops": [
             {
               "op": "narrative",
-              "text": "Après avoir communié pendant 1 minute"
+              "texte": "Après avoir communié pendant 1 minute"
             },
             {
               "op": "reveler",
@@ -5432,7 +5432,7 @@
                   "facteur": 1000
                 }
               },
-              "perSL": {
+              "parDR": {
                 "every": 2,
                 "formule": {
                   "times": {
@@ -5933,7 +5933,7 @@
                     },
                     {
                       "op": "immunitePsy",
-                      "psych": [
+                      "psychTypes": [
                         "animosite",
                         "haine"
                       ]
@@ -5966,7 +5966,7 @@
               "count": 1,
               "camp": "lanceur",
               "conduite": "lanceur",
-              "mouvement": true,
+              "movement": true,
               "characteristics": {
                 "initiative": {
                   "charOf": "initiative"
@@ -6089,7 +6089,7 @@
                             "ops": [
                               {
                                 "op": "leverLEffetDurable",
-                                "sort": {
+                                "spell": {
                                   "id": "nepenthes"
                                 }
                               },
@@ -6114,7 +6114,7 @@
                             "ops": [
                               {
                                 "op": "leverLEffetDurable",
-                                "sort": {
+                                "spell": {
                                   "id": "nepenthes"
                                 }
                               }
@@ -6154,7 +6154,7 @@
                 {
                   "op": "cureDisease",
                   "count": 1,
-                  "countPerSL": {
+                  "countParDR": {
                     "every": 2,
                     "amount": 1,
                     "de": "option"
@@ -6262,7 +6262,7 @@
                           {
                             "times": {
                               "of": {
-                                "sl": true
+                                "dr": true
                               },
                               "facteur": -1
                             }
@@ -6321,7 +6321,7 @@
                 {
                   "op": "zone",
                   "shape": "disc",
-                  "qui": {
+                  "who": {
                     "kind": "not",
                     "of": {
                       "kind": "has",
@@ -6525,14 +6525,14 @@
                     "ops": [
                       {
                         "op": "disarm",
-                        "loc": "brasG"
+                        "localisation": "brasG"
                       },
                       {
                         "op": "amputer",
                         "sequels": [
                           "main-bras-ampute"
                         ],
-                        "loc": "brasG",
+                        "localisation": "brasG",
                         "passagere": true
                       }
                     ]
@@ -6550,14 +6550,14 @@
                     "ops": [
                       {
                         "op": "disarm",
-                        "loc": "brasD"
+                        "localisation": "brasD"
                       },
                       {
                         "op": "amputer",
                         "sequels": [
                           "main-bras-ampute"
                         ],
-                        "loc": "brasD",
+                        "localisation": "brasD",
                         "passagere": true
                       }
                     ]
@@ -6588,7 +6588,7 @@
                             "kind": "compare",
                             "subject": {
                               "who": "target",
-                              "condition": "a-terre"
+                              "etat": "a-terre"
                             },
                             "op": "==",
                             "value": 0
@@ -6628,7 +6628,7 @@
                             "sequels": [
                               "membre-inferieur-ampute"
                             ],
-                            "loc": "jambeG",
+                            "localisation": "jambeG",
                             "passagere": true
                           }
                         ]
@@ -6661,7 +6661,7 @@
                             "kind": "compare",
                             "subject": {
                               "who": "target",
-                              "condition": "a-terre"
+                              "etat": "a-terre"
                             },
                             "op": "==",
                             "value": 0
@@ -6701,7 +6701,7 @@
                             "sequels": [
                               "membre-inferieur-ampute"
                             ],
-                            "loc": "jambeD",
+                            "localisation": "jambeD",
                             "passagere": true
                           }
                         ]
@@ -6853,14 +6853,14 @@
                               "ops": [
                                 {
                                   "op": "disarm",
-                                  "loc": "brasG"
+                                  "localisation": "brasG"
                                 },
                                 {
                                   "op": "amputer",
                                   "sequels": [
                                     "main-bras-ampute"
                                   ],
-                                  "loc": "brasG",
+                                  "localisation": "brasG",
                                   "passagere": true
                                 }
                               ]
@@ -6878,14 +6878,14 @@
                               "ops": [
                                 {
                                   "op": "disarm",
-                                  "loc": "brasD"
+                                  "localisation": "brasD"
                                 },
                                 {
                                   "op": "amputer",
                                   "sequels": [
                                     "main-bras-ampute"
                                   ],
-                                  "loc": "brasD",
+                                  "localisation": "brasD",
                                   "passagere": true
                                 }
                               ]
@@ -6916,7 +6916,7 @@
                                       "kind": "compare",
                                       "subject": {
                                         "who": "target",
-                                        "condition": "a-terre"
+                                        "etat": "a-terre"
                                       },
                                       "op": "==",
                                       "value": 0
@@ -6956,7 +6956,7 @@
                                       "sequels": [
                                         "membre-inferieur-ampute"
                                       ],
-                                      "loc": "jambeG",
+                                      "localisation": "jambeG",
                                       "passagere": true
                                     }
                                   ]
@@ -6989,7 +6989,7 @@
                                       "kind": "compare",
                                       "subject": {
                                         "who": "target",
-                                        "condition": "a-terre"
+                                        "etat": "a-terre"
                                       },
                                       "op": "==",
                                       "value": 0
@@ -7029,7 +7029,7 @@
                                       "sequels": [
                                         "membre-inferieur-ampute"
                                       ],
-                                      "loc": "jambeD",
+                                      "localisation": "jambeD",
                                       "passagere": true
                                     }
                                   ]
@@ -7097,8 +7097,8 @@
             "attackerSkill": {
               "id": "intimidation"
             },
-            "attackerSL": {
-              "sl": "incantation"
+            "drDeLAttaquant": {
+              "dr": "incantation"
             }
           }
         },
@@ -7125,7 +7125,7 @@
                       "of": {
                         "times": {
                           "of": {
-                            "sl": true
+                            "dr": true
                           },
                           "facteur": -1
                         }
@@ -7635,7 +7635,7 @@
                 },
                 {
                   "op": "narrative",
-                  "text": "ou qu'il soit lié à un artefact"
+                  "texte": "ou qu'il soit lié à un artefact"
                 }
               ]
             }
@@ -7716,7 +7716,7 @@
                                     "ops": [
                                       {
                                         "op": "donnerUnOrdre",
-                                        "uneFois": true
+                                        "once": true
                                       }
                                     ]
                                   }
@@ -7732,7 +7732,7 @@
                               "ops": [
                                 {
                                   "op": "leverLEffetDurable",
-                                  "sort": {
+                                  "spell": {
                                     "id": "manifestation-de-demon-mineur"
                                   }
                                 }
@@ -7768,7 +7768,7 @@
                 {
                   "op": "zone",
                   "shape": "disc",
-                  "qui": {
+                  "who": {
                     "kind": "has",
                     "who": "target",
                     "what": "group",
@@ -7937,7 +7937,7 @@
                 },
                 {
                   "op": "narrative",
-                  "text": "La réussite d'un Test de Perception Difficile (-20) révèle que quelque chose ne va pas, mais sans révéler quoi."
+                  "texte": "La réussite d'un Test de Perception Difficile (-20) révèle que quelque chose ne va pas, mais sans révéler quoi."
                 }
               ]
             }
@@ -7990,7 +7990,7 @@
                           "id": "demonette-de-slaanesh"
                         },
                         "count": 1,
-                        "countPerSL": {
+                        "countParDR": {
                           "every": 5,
                           "amount": 1,
                           "de": "option"
@@ -8022,7 +8022,7 @@
                             "id": "porte-peste-de-nurgle"
                           },
                           "count": 1,
-                          "countPerSL": {
+                          "countParDR": {
                             "every": 5,
                             "amount": 1,
                             "de": "option"
@@ -8054,7 +8054,7 @@
                               "id": "horreur-rose"
                             },
                             "count": 1,
-                            "countPerSL": {
+                            "countParDR": {
                               "every": 5,
                               "amount": 1,
                               "de": "option"
@@ -8080,7 +8080,7 @@
                               "id": "furie-du-chaos"
                             },
                             "count": 1,
-                            "countPerSL": {
+                            "countParDR": {
                               "every": 5,
                               "amount": 1,
                               "de": "option"
@@ -8124,7 +8124,7 @@
                   }
                 }
               },
-              "qui": {
+              "who": {
                 "kind": "has",
                 "who": "target",
                 "what": "group",
@@ -8799,13 +8799,13 @@
                           "ops": [
                             {
                               "op": "leverLEffetDurable",
-                              "sort": {
+                              "spell": {
                                 "id": "avantage-de-tzeentch"
                               }
                             },
                             {
                               "op": "oublierLeSort",
-                              "sort": {
+                              "spell": {
                                 "id": "avantage-de-tzeentch"
                               },
                               "ecrits": true
@@ -9008,7 +9008,7 @@
                   {
                     "op": "corruption",
                     "amount": 1,
-                    "perSL": {
+                    "parDR": {
                       "every": 2,
                       "amount": 1,
                       "de": "option"
@@ -9147,7 +9147,7 @@
                       "of": {
                         "times": {
                           "of": {
-                            "sl": true
+                            "dr": true
                           },
                           "facteur": -1
                         }
@@ -9179,7 +9179,7 @@
                   "op": "gainResource",
                   "resource": "fortune",
                   "amount": 0,
-                  "perSL": {
+                  "parDR": {
                     "every": 1,
                     "amount": 1
                   },
@@ -9232,7 +9232,7 @@
                             {
                               "times": {
                                 "of": {
-                                  "sl": true
+                                  "dr": true
                                 },
                                 "facteur": -1
                               }
@@ -9292,7 +9292,7 @@
                                   "kind": "compare",
                                   "subject": {
                                     "who": "target",
-                                    "condition": []
+                                    "etat": []
                                   },
                                   "op": "==",
                                   "value": 0
@@ -9306,7 +9306,7 @@
                                   "ops": [
                                     {
                                       "op": "leverLEffetDurable",
-                                      "sort": {
+                                      "spell": {
                                         "id": "parole-de-tzeentch"
                                       }
                                     }
@@ -9324,7 +9324,7 @@
                                       "ops": [
                                         {
                                           "op": "leverLEffetDurable",
-                                          "sort": {
+                                          "spell": {
                                             "id": "parole-de-tzeentch"
                                           }
                                         }
@@ -9506,7 +9506,7 @@
               "ops": [
                 {
                   "op": "giveTrapping",
-                  "perSL": {
+                  "parDR": {
                     "every": 2,
                     "amount": 1,
                     "de": "option"
@@ -9696,7 +9696,7 @@
                 },
                 {
                   "op": "skillDRBonus",
-                  "testType": {
+                  "crewTestType": {
                     "id": "manoeuvre"
                   },
                   "bonus": 1
@@ -9817,7 +9817,7 @@
                   "op": "zone",
                   "shape": "wall",
                   "longueurM": 8,
-                  "qui": {
+                  "who": {
                     "kind": "all",
                     "of": [
                       {
@@ -9844,7 +9844,7 @@
                   "op": "zone",
                   "shape": "wall",
                   "longueurM": 8,
-                  "qui": {
+                  "who": {
                     "kind": "all",
                     "of": [
                       {
@@ -10004,7 +10004,7 @@
                     "id": "aveugle"
                   },
                   "value": 1,
-                  "valuePerSL": {
+                  "valueParDR": {
                     "every": 2,
                     "amount": 1,
                     "de": "option"
@@ -10040,7 +10040,7 @@
             },
             {
               "op": "narrative",
-              "text": "Commander la Légion : Vous pouvez donner un ordre à n'importe quel allié dans votre ligne de vue."
+              "texte": "Commander la Légion : Vous pouvez donner un ordre à n'importe quel allié dans votre ligne de vue."
             }
           ]
         }
@@ -10081,7 +10081,7 @@
               "ops": [
                 {
                   "op": "narrative",
-                  "text": "Connais Ton Ennemi : Le MJ doit vous permettre de consulter le profil, les Traits, les Compétences et les Talents de la cible."
+                  "texte": "Connais Ton Ennemi : Le MJ doit vous permettre de consulter le profil, les Traits, les Compétences et les Talents de la cible."
                 }
               ]
             }
@@ -10131,7 +10131,7 @@
               "ops": [
                 {
                   "op": "narrative",
-                  "text": "Frappe Rapide : Tant que le Miracle est actif, au début de chaque Round, vous pouvez tenter un Test d'Initiative Intermédiaire (+0) pour gagner une attaque gratuite immédiate en dehors de l'ordre normal du Tour."
+                  "texte": "Frappe Rapide : Tant que le Miracle est actif, au début de chaque Round, vous pouvez tenter un Test d'Initiative Intermédiaire (+0) pour gagner une attaque gratuite immédiate en dehors de l'ordre normal du Tour."
                 }
               ]
             }
@@ -10173,7 +10173,7 @@
                   },
                   {
                     "op": "narrative",
-                    "text": "Dévotion de la Vierge Guerrière : un individu en particulier"
+                    "texte": "Dévotion de la Vierge Guerrière : un individu en particulier"
                   }
                 ]
               }
@@ -10292,7 +10292,7 @@
                   "op": "porteDuDecor",
                   "geste": "deverrouiller",
                   "count": 1,
-                  "perSL": {
+                  "parDR": {
                     "every": 2,
                     "formule": 1,
                     "de": "option"
@@ -10322,7 +10322,7 @@
                   "op": "gainResource",
                   "resource": "fortune",
                   "amount": 1,
-                  "perSL": {
+                  "parDR": {
                     "every": 2,
                     "amount": 1,
                     "de": "option"
@@ -10354,7 +10354,7 @@
                             "ops": [
                               {
                                 "op": "leverLEffetDurable",
-                                "sort": {
+                                "spell": {
                                   "id": "que-la-chance-persiste"
                                 }
                               }
@@ -10388,7 +10388,7 @@
                             "ops": [
                               {
                                 "op": "leverLEffetDurable",
-                                "sort": {
+                                "spell": {
                                   "id": "que-la-chance-persiste"
                                 }
                               }
@@ -10563,7 +10563,7 @@
                           "ops": [
                             {
                               "op": "leverLEffetDurable",
-                              "sort": {
+                              "spell": {
                                 "id": "vous-ne-m-avez-pas-vu-n-est-ce-pas"
                               }
                             }
@@ -10582,7 +10582,7 @@
                           "ops": [
                             {
                               "op": "leverLEffetDurable",
-                              "sort": {
+                              "spell": {
                                 "id": "vous-ne-m-avez-pas-vu-n-est-ce-pas"
                               }
                             }
@@ -10601,7 +10601,7 @@
                           "ops": [
                             {
                               "op": "leverLEffetDurable",
-                              "sort": {
+                              "spell": {
                                 "id": "vous-ne-m-avez-pas-vu-n-est-ce-pas"
                               }
                             }
@@ -10625,7 +10625,7 @@
                           "ops": [
                             {
                               "op": "leverLEffetDurable",
-                              "sort": {
+                              "spell": {
                                 "id": "vous-ne-m-avez-pas-vu-n-est-ce-pas"
                               }
                             }
@@ -10649,7 +10649,7 @@
                           "ops": [
                             {
                               "op": "leverLEffetDurable",
-                              "sort": {
+                              "spell": {
                                 "id": "vous-ne-m-avez-pas-vu-n-est-ce-pas"
                               }
                             }
@@ -10854,7 +10854,7 @@
               "kind": "compare",
               "subject": {
                 "who": "target",
-                "condition": []
+                "etat": []
               },
               "op": "==",
               "value": 1
@@ -10950,7 +10950,7 @@
                   "kind": "compare",
                   "subject": {
                     "who": "target",
-                    "condition": "empoisonne"
+                    "etat": "empoisonne"
                   },
                   "op": ">=",
                   "value": 1
@@ -11154,7 +11154,7 @@
                                       "ops": [
                                         {
                                           "op": "leverLEffetDurable",
-                                          "sort": {
+                                          "spell": {
                                             "id": "baume-pour-un-esprit-blesse"
                                           }
                                         }
@@ -11174,7 +11174,7 @@
                                       "kind": "compare",
                                       "subject": {
                                         "who": "target",
-                                        "condition": "inconscient"
+                                        "etat": "inconscient"
                                       },
                                       "op": "==",
                                       "value": 0
@@ -11187,7 +11187,7 @@
                                         "ops": [
                                           {
                                             "op": "leverLEffetDurable",
-                                            "sort": {
+                                            "spell": {
                                               "id": "baume-pour-un-esprit-blesse"
                                             }
                                           }
@@ -11230,7 +11230,7 @@
                                     "ops": [
                                       {
                                         "op": "leverLEffetDurable",
-                                        "sort": {
+                                        "spell": {
                                           "id": "baume-pour-un-esprit-blesse"
                                         }
                                       }
@@ -11250,7 +11250,7 @@
                                     "kind": "compare",
                                     "subject": {
                                       "who": "target",
-                                      "condition": "inconscient"
+                                      "etat": "inconscient"
                                     },
                                     "op": "==",
                                     "value": 0
@@ -11263,7 +11263,7 @@
                                       "ops": [
                                         {
                                           "op": "leverLEffetDurable",
-                                          "sort": {
+                                          "spell": {
                                             "id": "baume-pour-un-esprit-blesse"
                                           }
                                         }
@@ -11326,7 +11326,7 @@
                 {
                   "op": "corruption",
                   "amount": -1,
-                  "perSL": {
+                  "parDR": {
                     "every": 2,
                     "amount": -1,
                     "de": "option"
@@ -11369,7 +11369,7 @@
                         "sides": 10
                       }
                     },
-                    "perSL": {
+                    "parDR": {
                       "every": 1,
                       "amount": 1
                     },
@@ -11488,7 +11488,7 @@
                             "ops": [
                               {
                                 "op": "leverLEffetDurable",
-                                "sort": {
+                                "spell": {
                                   "id": "flambeau-de-vertu"
                                 }
                               }
@@ -11736,7 +11736,7 @@
                   },
                   {
                     "op": "narrative",
-                    "text": "Si votre proie entre dans une zone habitée, la piste s'arrête là."
+                    "texte": "Si votre proie entre dans une zone habitée, la piste s'arrête là."
                   }
                 ]
               }
@@ -11777,7 +11777,7 @@
                 {
                   "op": "zone",
                   "shape": "disc",
-                  "qui": {
+                  "who": {
                     "kind": "not",
                     "of": {
                       "kind": "relation",
@@ -11872,7 +11872,7 @@
                   "kind": "compare",
                   "subject": {
                     "who": "target",
-                    "condition": "brise"
+                    "etat": "brise"
                   },
                   "op": ">",
                   "value": 0
@@ -12040,7 +12040,7 @@
                     }
                   ],
                   "damageBonus": {
-                    "sl": true
+                    "dr": true
                   }
                 }
               ]
@@ -12350,7 +12350,7 @@
                     "id": "empetre"
                   },
                   "value": 1,
-                  "valuePerSL": {
+                  "valueParDR": {
                     "every": 2,
                     "amount": 1,
                     "de": "option"
@@ -12506,7 +12506,7 @@
                                           "ops": [
                                             {
                                               "op": "leverLEffetDurable",
-                                              "sort": {
+                                              "spell": {
                                                 "id": "benediction-de-l-albatros"
                                               }
                                             }
@@ -12591,7 +12591,7 @@
                 },
                 {
                   "op": "skillDRBonus",
-                  "testType": {
+                  "crewTestType": {
                     "id": "manoeuvre"
                   },
                   "bonus": -1
@@ -12790,7 +12790,7 @@
                           "ops": [
                             {
                               "op": "leverLEffetDurable",
-                              "sort": {
+                              "spell": {
                                 "id": "repousser-une-creature-marine"
                               }
                             }
@@ -12809,7 +12809,7 @@
                           "ops": [
                             {
                               "op": "leverLEffetDurable",
-                              "sort": {
+                              "spell": {
                                 "id": "repousser-une-creature-marine"
                               }
                             }
@@ -13018,7 +13018,7 @@
                   },
                   "value": {
                     "surLaCible": {
-                      "condition": "voie-d-eau"
+                      "etat": "voie-d-eau"
                     }
                   }
                 }
@@ -13072,7 +13072,7 @@
                 },
                 {
                   "op": "skillDRBonus",
-                  "testType": {
+                  "crewTestType": {
                     "id": "manoeuvre"
                   },
                   "bonus": -3
@@ -13124,13 +13124,13 @@
                     }
                   },
                   "cumul": {
-                    "cible": {
+                    "drCible": {
                       "sum": [
                         {
                           "bonusOf": "force-mentale"
                         },
                         {
-                          "sl": "incantation"
+                          "dr": "incantation"
                         }
                       ]
                     },
@@ -13142,7 +13142,7 @@
                         "ops": [
                           {
                             "op": "leverLEffetDurable",
-                            "sort": {
+                            "spell": {
                               "id": "bourbier-vivant"
                             }
                           }
@@ -13250,7 +13250,7 @@
               "ops": [
                 {
                   "op": "skillDRBonus",
-                  "testType": {
+                  "crewTestType": {
                     "id": "batterie"
                   },
                   "bonus": 1
@@ -13350,7 +13350,7 @@
                 "sum": [
                   1,
                   {
-                    "sl": "incantation"
+                    "dr": "incantation"
                   }
                 ]
               },
@@ -13380,7 +13380,7 @@
                     "bonusOf": "force-mentale"
                   },
                   {
-                    "sl": "incantation"
+                    "dr": "incantation"
                   }
                 ]
               }
@@ -13479,7 +13479,7 @@
                   "sol": {
                     "hauteurM": {
                       "metres": -3,
-                      "perSL": {
+                      "parDR": {
                         "every": 2,
                         "formule": 1,
                         "de": "option"
@@ -13487,7 +13487,7 @@
                       "max": 10
                     }
                   },
-                  "lengthPerSL": {
+                  "longueurParDR": {
                     "every": 2,
                     "formule": 1,
                     "de": "option"
@@ -13495,7 +13495,7 @@
                 },
                 {
                   "op": "narrative",
-                  "text": "Crevasse : les véhicules y tombent automatiquement"
+                  "texte": "Crevasse : les véhicules y tombent automatiquement"
                 }
               ]
             }
@@ -13520,7 +13520,7 @@
                     "op": "fall",
                     "hauteur": {
                       "metres": 3,
-                      "perSL": {
+                      "parDR": {
                         "every": 2,
                         "formule": 1,
                         "de": "option"
@@ -13581,7 +13581,7 @@
                         "op": "fall",
                         "hauteur": {
                           "metres": 3,
-                          "perSL": {
+                          "parDR": {
                             "every": 2,
                             "formule": 1,
                             "de": "option"
@@ -13700,7 +13700,7 @@
                   "id": "magique"
                 }
               },
-              "qui": {
+              "who": {
                 "kind": "any",
                 "of": [
                   {
@@ -13736,7 +13736,7 @@
                       {
                         "op": "wounds",
                         "amount": {
-                          "sl": "incantation"
+                          "dr": "incantation"
                         },
                         "ignoreTB": true,
                         "ignoreAP": true
@@ -13749,7 +13749,7 @@
             {
               "op": "zone",
               "shape": "disc",
-              "qui": {
+              "who": {
                 "kind": "compare",
                 "subject": {
                   "who": "target",
@@ -13809,7 +13809,7 @@
                           "demonologie",
                           "dhar"
                         ],
-                        "perSL": {
+                        "parDR": {
                           "every": 1,
                           "amount": 1,
                           "de": "incantation"
@@ -13860,7 +13860,7 @@
                           "demonologie",
                           "dhar"
                         ],
-                        "perSL": {
+                        "parDR": {
                           "every": 1,
                           "amount": 1,
                           "de": "incantation"
@@ -13911,7 +13911,7 @@
                           "demonologie",
                           "dhar"
                         ],
-                        "perSL": {
+                        "parDR": {
                           "every": 1,
                           "amount": 1,
                           "de": "incantation"
@@ -14040,7 +14040,7 @@
             },
             {
               "op": "narrative",
-              "text": "ainsi qu'à travers l'obscurité magique en réussissant un Test opposé de **Force Mentale** contre le lanceur du Sort."
+              "texte": "ainsi qu'à travers l'obscurité magique en réussissant un Test opposé de **Force Mentale** contre le lanceur du Sort."
             }
           ]
         }
@@ -14373,7 +14373,7 @@
                 },
                 {
                   "op": "narrative",
-                  "text": "Orbe de Hysh : Si l'objet a une Influence malveillante (**WFJDR**, page 236), l'orbe l'emprisonne et les Tests de Corruption engendrés par son exposition sont Accessible (+20)."
+                  "texte": "Orbe de Hysh : Si l'objet a une Influence malveillante (**WFJDR**, page 236), l'orbe l'emprisonne et les Tests de Corruption engendrés par son exposition sont Accessible (+20)."
                 }
               ]
             }
@@ -14434,7 +14434,7 @@
             },
             {
               "op": "narrative",
-              "text": "Une mutation cachée sous des vêtements peut toujours passer inaperçue."
+              "texte": "Une mutation cachée sous des vêtements peut toujours passer inaperçue."
             }
           ]
         }
@@ -14537,7 +14537,7 @@
             {
               "op": "zone",
               "shape": "disc",
-              "qui": {
+              "who": {
                 "kind": "compare",
                 "subject": {
                   "who": "target",
@@ -14674,7 +14674,7 @@
                               "ops": [
                                 {
                                   "op": "leverLEffetDurable",
-                                  "sort": {
+                                  "spell": {
                                     "id": "contact-dore"
                                   }
                                 }
@@ -14820,7 +14820,7 @@
                           "danger"
                         ],
                         "count": 0,
-                        "perSL": {
+                        "parDR": {
                           "every": 2,
                           "formule": 1,
                           "de": "option"
@@ -14854,7 +14854,7 @@
                           "traits"
                         ],
                         "count": 0,
-                        "perSL": {
+                        "parDR": {
                           "every": 2,
                           "formule": 1,
                           "de": "option"
@@ -15013,7 +15013,7 @@
                               "ops": [
                                 {
                                   "op": "leverLEffetDurable",
-                                  "sort": {
+                                  "spell": {
                                     "id": "globe-dore-de-gehenna"
                                   }
                                 }
@@ -15177,7 +15177,7 @@
                 "ops": [
                   {
                     "op": "narrative",
-                    "text": "Inscription : l'inscription peut être cryptée en tant que rune secrète. Un autre sorcier Doré peut révéler la rune secrète en lançant ce Sort sur sa surface, sans quoi elle est invisible."
+                    "texte": "Inscription : l'inscription peut être cryptée en tant que rune secrète. Un autre sorcier Doré peut révéler la rune secrète en lançant ce Sort sur sa surface, sans quoi elle est invisible."
                   }
                 ]
               }
@@ -15567,7 +15567,7 @@
                             }
                           }
                         },
-                        "dicePerSL": {
+                        "diceParDR": {
                           "every": 2,
                           "amount": 1,
                           "de": "option"
@@ -15599,7 +15599,7 @@
               "ops": [
                 {
                   "op": "narrative",
-                  "text": "Almanach : À la fin de la journée, vous pouvez prévoir les principaux évènements saisonniers et météorologiques de l'année à venir (comme la dernière gelée, une bonne ou une mauvaise récolte, une tempête importante…)"
+                  "texte": "Almanach : À la fin de la journée, vous pouvez prévoir les principaux évènements saisonniers et météorologiques de l'année à venir (comme la dernière gelée, une bonne ou une mauvaise récolte, une tempête importante…)"
                 }
               ]
             }
@@ -15620,7 +15620,7 @@
                 "ops": [
                   {
                     "op": "narrative",
-                    "text": "Almanach : avec +4 DR, ce sera au jour près."
+                    "texte": "Almanach : avec +4 DR, ce sera au jour près."
                   }
                 ]
               }
@@ -15641,7 +15641,7 @@
                   "ops": [
                     {
                       "op": "narrative",
-                      "text": "Almanach : Si votre résultat est de +2 DR, vous pourrez affiner vos prédictions à la semaine près"
+                      "texte": "Almanach : Si votre résultat est de +2 DR, vous pourrez affiner vos prédictions à la semaine près"
                     }
                   ]
                 }
@@ -15654,7 +15654,7 @@
                   "ops": [
                     {
                       "op": "narrative",
-                      "text": "Almanach : vous n'en connaissez pas les dates exactes."
+                      "texte": "Almanach : vous n'en connaissez pas les dates exactes."
                     }
                   ]
                 }
@@ -15808,7 +15808,7 @@
               "kind": "compare",
               "subject": {
                 "who": "target",
-                "condition": "inconscient"
+                "etat": "inconscient"
               },
               "op": ">=",
               "value": 1
@@ -15842,7 +15842,7 @@
                 {
                   "op": "heal",
                   "amount": 0,
-                  "perSL": {
+                  "parDR": {
                     "every": 1,
                     "amount": 1
                   }
@@ -15859,7 +15859,7 @@
                 {
                   "op": "testMod",
                   "amount": {
-                    "sl": "incantation"
+                    "dr": "incantation"
                   },
                   "unite": "dr"
                 }
@@ -16051,7 +16051,7 @@
               "op": "zone",
               "shape": "disc",
               "radiusM": 10,
-              "qui": {
+              "who": {
                 "kind": "all",
                 "of": [
                   {
@@ -16076,7 +16076,7 @@
                     "kind": "not",
                     "of": {
                       "kind": "effetDurable",
-                      "sort": {
+                      "spell": {
                         "id": "escalier-en-colimacon"
                       }
                     }
@@ -16215,7 +16215,7 @@
               "formule": 1,
               "de": "option"
             },
-            "effets": {
+            "effects": {
               "kind": "effet",
               "effet": {
                 "type": "ops",
@@ -16327,7 +16327,7 @@
                         "agilite",
                         "dexterite"
                       ],
-                      "mouvement": true,
+                      "movement": true,
                       "entiere": true
                     },
                     {
@@ -16376,7 +16376,7 @@
                       "agilite",
                       "dexterite"
                     ],
-                    "mouvement": true,
+                    "movement": true,
                     "entiere": true
                   },
                   {
@@ -16538,7 +16538,7 @@
                       "id": "bon-marcheur",
                       "spec": "regions-boisees"
                     },
-                    "perSL": {
+                    "parDR": {
                       "every": 2,
                       "formule": 1,
                       "de": "option"
@@ -16607,7 +16607,7 @@
                             "ops": [
                               {
                                 "op": "leverLEffetDurable",
-                                "sort": {
+                                "spell": {
                                   "id": "la-voie-de-paranoth"
                                 }
                               }
@@ -16647,7 +16647,7 @@
                             "ops": [
                               {
                                 "op": "leverLEffetDurable",
-                                "sort": {
+                                "spell": {
                                   "id": "la-voie-de-paranoth"
                                 }
                               }
@@ -16776,7 +16776,7 @@
                   },
                   {
                     "op": "narrative",
-                    "text": "dont les symboles et symboles inversés d'Augure actifs"
+                    "texte": "dont les symboles et symboles inversés d'Augure actifs"
                   }
                 ]
               }
@@ -17198,7 +17198,7 @@
                 },
                 {
                   "op": "narrative",
-                  "text": "Il accorde également un bonus de +2 DR aux Tests de Perception impliquant une longue distance."
+                  "texte": "Il accorde également un bonus de +2 DR aux Tests de Perception impliquant une longue distance."
                 }
               ]
             }
@@ -17416,7 +17416,7 @@
                                     {
                                       "op": "echecDExposition",
                                       "volet": "froid",
-                                      "retire": true
+                                      "remove": true
                                     }
                                   ]
                                 }
@@ -17485,7 +17485,7 @@
                                       {
                                         "op": "echecDExposition",
                                         "volet": "froid",
-                                        "retire": true
+                                        "remove": true
                                       }
                                     ]
                                   }
@@ -17831,7 +17831,7 @@
               "count": 1,
               "camp": "lanceur",
               "conduite": "lanceur",
-              "mouvement": true,
+              "movement": true,
               "characteristics": {
                 "initiative": {
                   "charOf": "initiative"
@@ -17896,7 +17896,7 @@
                               "ops": [
                                 {
                                   "op": "leverLEffetDurable",
-                                  "sort": {
+                                  "spell": {
                                     "id": "projection-astrale"
                                   }
                                 }
@@ -17952,7 +17952,7 @@
                             "ops": [
                               {
                                 "op": "leverLEffetDurable",
-                                "sort": {
+                                "spell": {
                                   "id": "projection-astrale"
                                 }
                               }
@@ -18024,7 +18024,7 @@
                   "metres": {
                     "bonusOf": "force-mentale"
                   },
-                  "perSL": {
+                  "parDR": {
                     "every": 2,
                     "formule": {
                       "bonusOf": "force-mentale"
@@ -18126,7 +18126,7 @@
                       "is": "soi"
                     }
                   },
-                  "effets": {
+                  "effects": {
                     "kind": "effet",
                     "effet": {
                       "type": "ops",
@@ -18215,7 +18215,7 @@
                   "is": "soi"
                 }
               },
-              "effets": {
+              "effects": {
                 "kind": "effet",
                 "effet": {
                   "type": "ops",
@@ -18945,7 +18945,7 @@
                     "op": "zone",
                     "shape": "disc",
                     "blocksLoS": true,
-                    "qui": {
+                    "who": {
                       "kind": "all",
                       "of": [
                         {
@@ -18971,7 +18971,7 @@
                   {
                     "op": "zone",
                     "shape": "disc",
-                    "qui": {
+                    "who": {
                       "kind": "all",
                       "of": [
                         {
@@ -19048,7 +19048,7 @@
                         "id": "planches"
                       }
                     },
-                    "qui": {
+                    "who": {
                       "kind": "all",
                       "of": [
                         {
@@ -19149,7 +19149,7 @@
               "count": 1,
               "camp": "lanceur",
               "conduite": "lanceur",
-              "mouvement": true
+              "movement": true
             },
             {
               "op": "regardDepuis",
@@ -19427,7 +19427,7 @@
                               "ops": [
                                 {
                                   "op": "leverLEffetDurable",
-                                  "sort": {
+                                  "spell": {
                                     "id": "substance-de-l-ombre"
                                   }
                                 }
@@ -19459,7 +19459,7 @@
                               "ops": [
                                 {
                                   "op": "leverLEffetDurable",
-                                  "sort": {
+                                  "spell": {
                                     "id": "substance-de-l-ombre"
                                   }
                                 }
@@ -19517,7 +19517,7 @@
                               "ops": [
                                 {
                                   "op": "leverLEffetDurable",
-                                  "sort": {
+                                  "spell": {
                                     "id": "substance-de-l-ombre"
                                   }
                                 }
@@ -19549,7 +19549,7 @@
                               "ops": [
                                 {
                                   "op": "leverLEffetDurable",
-                                  "sort": {
+                                  "spell": {
                                     "id": "substance-de-l-ombre"
                                   }
                                 }
@@ -19655,7 +19655,7 @@
                               "ops": [
                                 {
                                   "op": "leverLEffetDurable",
-                                  "sort": {
+                                  "spell": {
                                     "id": "traitre-de-tarn"
                                   }
                                 }
@@ -19786,7 +19786,7 @@
                             "ops": [
                               {
                                 "op": "leverLEffetDurable",
-                                "sort": {
+                                "spell": {
                                   "id": "ame-emprisonnee"
                                 }
                               },
@@ -19829,15 +19829,15 @@
                 },
                 {
                   "op": "narrative",
-                  "text": "Âme emprisonnée : Les corps comateux doivent être nourris et hydratés, sans quoi ils finiront par mourir."
+                  "texte": "Âme emprisonnée : Les corps comateux doivent être nourris et hydratés, sans quoi ils finiront par mourir."
                 },
                 {
                   "op": "narrative",
-                  "text": "Âme emprisonnée : sous réserve que votre victime l'ait déjà rencontré."
+                  "texte": "Âme emprisonnée : sous réserve que votre victime l'ait déjà rencontré."
                 },
                 {
                   "op": "narrative",
-                  "text": "Âme emprisonnée : Si le Sort donne lieu à une Incantation Imparfaite, le réceptacle se brise et l'âme est relâchée comme décrit plus haut."
+                  "texte": "Âme emprisonnée : Si le Sort donne lieu à une Incantation Imparfaite, le réceptacle se brise et l'âme est relâchée comme décrit plus haut."
                 }
               ]
             }
@@ -20008,7 +20008,7 @@
                     },
                     "coeur": {
                       "diametre": 1,
-                      "effets": {
+                      "effects": {
                         "kind": "si",
                         "condition": {
                           "kind": "slThreshold",
@@ -20180,7 +20180,7 @@
                       "id": "fantome"
                     },
                     "count": 0,
-                    "countPerSL": {
+                    "countParDR": {
                       "every": 1,
                       "amount": 1
                     },
@@ -20315,7 +20315,7 @@
               "de": "option"
             },
             "distinctes": true,
-            "effets": {
+            "effects": {
               "kind": "test",
               "test": {
                 "characteristic": "force-mentale",
@@ -20392,7 +20392,7 @@
                 "ops": [
                   {
                     "op": "immunitePsy",
-                    "psych": [
+                    "psychTypes": [
                       "peur"
                     ]
                   },
@@ -20407,7 +20407,7 @@
                   },
                   {
                     "op": "leverLEffetDurable",
-                    "sort": {
+                    "spell": {
                       "id": "apercu-de-la-mort"
                     }
                   }
@@ -20556,7 +20556,7 @@
                           "kind": "compare",
                           "subject": {
                             "who": "target",
-                            "condition": "sonne"
+                            "etat": "sonne"
                           },
                           "op": ">=",
                           "value": 3
@@ -20627,7 +20627,7 @@
                                       "kind": "compare",
                                       "subject": {
                                         "who": "target",
-                                        "condition": "sonne"
+                                        "etat": "sonne"
                                       },
                                       "op": ">=",
                                       "value": 3
@@ -20684,7 +20684,7 @@
                     "sequels": [
                       "main-bras-ampute"
                     ],
-                    "loc": "brasG",
+                    "localisation": "brasG",
                     "passagere": true
                   }
                 ]
@@ -20705,7 +20705,7 @@
                     "sequels": [
                       "main-bras-ampute"
                     ],
-                    "loc": "brasD",
+                    "localisation": "brasD",
                     "passagere": true
                   }
                 ]
@@ -20726,7 +20726,7 @@
                     "sequels": [
                       "membre-inferieur-ampute"
                     ],
-                    "loc": "jambeG",
+                    "localisation": "jambeG",
                     "passagere": true
                   }
                 ]
@@ -20747,7 +20747,7 @@
                     "sequels": [
                       "membre-inferieur-ampute"
                     ],
-                    "loc": "jambeD",
+                    "localisation": "jambeD",
                     "passagere": true
                   }
                 ]
@@ -20792,7 +20792,7 @@
                                         "sequels": [
                                           "main-bras-ampute"
                                         ],
-                                        "loc": "brasG",
+                                        "localisation": "brasG",
                                         "passagere": true,
                                         "durationDays": {
                                           "bonusOf": "force-mentale"
@@ -20809,7 +20809,7 @@
                                         "sequels": [
                                           "main-bras-ampute"
                                         ],
-                                        "loc": "brasD",
+                                        "localisation": "brasD",
                                         "passagere": true,
                                         "durationDays": {
                                           "bonusOf": "force-mentale"
@@ -20826,7 +20826,7 @@
                                         "sequels": [
                                           "membre-inferieur-ampute"
                                         ],
-                                        "loc": "jambeG",
+                                        "localisation": "jambeG",
                                         "passagere": true,
                                         "durationDays": {
                                           "bonusOf": "force-mentale"
@@ -20843,7 +20843,7 @@
                                         "sequels": [
                                           "membre-inferieur-ampute"
                                         ],
-                                        "loc": "jambeD",
+                                        "localisation": "jambeD",
                                         "passagere": true,
                                         "durationDays": {
                                           "bonusOf": "force-mentale"
@@ -20868,7 +20868,7 @@
                             "ops": [
                               {
                                 "op": "leverLEffetDurable",
-                                "sort": {
+                                "spell": {
                                   "id": "membre-fletri"
                                 }
                               }
@@ -21085,7 +21085,7 @@
                     }
                   },
                   "count": 1,
-                  "perSL": {
+                  "parDR": {
                     "every": 1,
                     "formule": 1,
                     "de": "option"
@@ -21141,7 +21141,7 @@
             "label": "Passer par l’âme emprisonnée pour joindre",
             "when": {
               "kind": "effetDurable",
-              "sort": {
+              "spell": {
                 "id": "ame-emprisonnee"
               }
             },
@@ -21304,7 +21304,7 @@
                 {
                   "op": "wounds",
                   "amount": 0,
-                  "perSL": {
+                  "parDR": {
                     "every": 1,
                     "amount": 1
                   },
@@ -21362,7 +21362,7 @@
                             {
                               "op": "wounds",
                               "amount": 8,
-                              "perSL": {
+                              "parDR": {
                                 "every": 1,
                                 "amount": 1,
                                 "de": "incantation"
@@ -21608,7 +21608,7 @@
                                 {
                                   "op": "wounds",
                                   "amount": 8,
-                                  "perSL": {
+                                  "parDR": {
                                     "every": 1,
                                     "amount": 1,
                                     "de": "incantation"
@@ -21717,7 +21717,7 @@
           "kind": "compare",
           "subject": {
             "who": "target",
-            "condition": "en-flammes"
+            "etat": "en-flammes"
           },
           "op": ">=",
           "value": 1
@@ -21748,7 +21748,7 @@
                 "de": "cible",
                 "metres": 2
               },
-              "effets": {
+              "effects": {
                 "kind": "effet",
                 "effet": {
                   "type": "ops",
@@ -21927,7 +21927,7 @@
                           },
                           {
                             "op": "leverLEffetDurable",
-                            "sort": {
+                            "spell": {
                               "id": "flamme-fascinante"
                             }
                           }
@@ -22052,7 +22052,7 @@
                 {
                   "op": "zone",
                   "shape": "disc",
-                  "qui": {
+                  "who": {
                     "kind": "relation",
                     "who": "target",
                     "is": "adversaire"
@@ -22079,7 +22079,7 @@
                       "kind": "not",
                       "of": {
                         "kind": "effetDurable",
-                        "sort": {
+                        "spell": {
                           "id": "fournaise-fletrissante"
                         }
                       }
@@ -22119,7 +22119,7 @@
                                         {
                                           "op": "wounds",
                                           "amount": {
-                                            "sl": "incantation"
+                                            "dr": "incantation"
                                           },
                                           "ignoreTB": true,
                                           "ignoreAP": true
@@ -22202,7 +22202,7 @@
                               {
                                 "op": "wounds",
                                 "amount": {
-                                  "sl": "incantation"
+                                  "dr": "incantation"
                                 },
                                 "ignoreTB": true,
                                 "ignoreAP": true
@@ -22403,7 +22403,7 @@
                                   {
                                     "op": "wounds",
                                     "amount": 10,
-                                    "perSL": {
+                                    "parDR": {
                                       "every": 1,
                                       "amount": 1,
                                       "de": "incantation"
@@ -22526,7 +22526,7 @@
                         "bonusOf": "force-mentale"
                       },
                       "damage": 4,
-                      "effets": {
+                      "effects": {
                         "kind": "effet",
                         "effet": {
                           "type": "ops",
@@ -22778,7 +22778,7 @@
                 "ops": [
                   {
                     "op": "aLAutreEnSelle",
-                    "qui": "cavalier",
+                    "who": "cavalier",
                     "flow": {
                       "kind": "test",
                       "test": {
@@ -22997,7 +22997,7 @@
                         "bonusOf": "force-mentale"
                       },
                       {
-                        "sl": true
+                        "dr": true
                       }
                     ]
                   },
@@ -23109,7 +23109,7 @@
                           },
                           {
                             "op": "aLAutreEnSelle",
-                            "qui": "cavalier",
+                            "who": "cavalier",
                             "flow": {
                               "kind": "effet",
                               "effet": {
@@ -23135,7 +23135,7 @@
                                           "ops": [
                                             {
                                               "op": "aLAutreEnSelle",
-                                              "qui": "monture",
+                                              "who": "monture",
                                               "flow": {
                                                 "kind": "effet",
                                                 "effet": {
@@ -23180,7 +23180,7 @@
                 {
                   "op": "zone",
                   "shape": "disc",
-                  "qui": {
+                  "who": {
                     "kind": "relation",
                     "who": "target",
                     "is": "adversaire"
@@ -23266,14 +23266,14 @@
                     "id": "brise"
                   },
                   "value": 1,
-                  "valuePerSL": {
+                  "valueParDR": {
                     "every": 1,
                     "amount": 1
                   }
                 },
                 {
                   "op": "immunitePsy",
-                  "psych": [
+                  "psychTypes": [
                     "peur",
                     "terreur"
                   ]
@@ -23398,7 +23398,7 @@
                 },
                 {
                   "op": "narrative",
-                  "text": "et leurs excréments."
+                  "texte": "et leurs excréments."
                 }
               ]
             }
@@ -23488,7 +23488,7 @@
                               "ops": [
                                 {
                                   "op": "leverLEffetDurable",
-                                  "sort": {
+                                  "spell": {
                                     "id": "transe-ambree"
                                   }
                                 }
@@ -23555,7 +23555,7 @@
                             "ops": [
                               {
                                 "op": "leverLEffetDurable",
-                                "sort": {
+                                "spell": {
                                   "id": "transe-ambree"
                                 }
                               }
@@ -23615,7 +23615,7 @@
                           "talent": {
                             "id": "grimpeur"
                           },
-                          "perSL": {
+                          "parDR": {
                             "every": 2,
                             "formule": 1,
                             "de": "option"
@@ -23664,7 +23664,7 @@
                             "id": "bon-marcheur",
                             "choix": true
                           },
-                          "perSL": {
+                          "parDR": {
                             "every": 2,
                             "formule": 1,
                             "de": "option"
@@ -23754,7 +23754,7 @@
                         "facteur": 0.5
                       }
                     },
-                    "qui": {
+                    "who": {
                       "kind": "has",
                       "who": "target",
                       "what": "group",
@@ -24065,7 +24065,7 @@
                   "id": {
                     "id": "empetre"
                   },
-                  "valuePerSL": {
+                  "valueParDR": {
                     "every": 2,
                     "amount": 1,
                     "de": "option"
@@ -24379,7 +24379,7 @@
                     "id": "langue",
                     "spec": "magick"
                   },
-                  "domaine": {
+                  "domain": {
                     "id": "feu"
                   },
                   "bonus": -2
@@ -24421,7 +24421,7 @@
                 {
                   "op": "zone",
                   "shape": "disc",
-                  "qui": {
+                  "who": {
                     "kind": "all",
                     "of": [
                       {
@@ -24680,7 +24680,7 @@
                               "bonusOf": "force-mentale"
                             },
                             {
-                              "sl": "incantation"
+                              "dr": "incantation"
                             }
                           ]
                         }
@@ -24740,7 +24740,7 @@
                           "of": {
                             "times": {
                               "of": {
-                                "sl": true
+                                "dr": true
                               },
                               "facteur": -1
                             }
@@ -24757,7 +24757,7 @@
                           "of": {
                             "times": {
                               "of": {
-                                "sl": true
+                                "dr": true
                               },
                               "facteur": -1
                             }
@@ -25231,7 +25231,7 @@
                     "id": "sonne"
                   },
                   "value": 1,
-                  "valuePerSL": {
+                  "valueParDR": {
                     "every": 1,
                     "amount": 1,
                     "de": "incantation"
@@ -25246,7 +25246,7 @@
               "kind": "compare",
               "subject": {
                 "who": "target",
-                "condition": "sonne"
+                "etat": "sonne"
               },
               "op": ">",
               "value": {
@@ -25328,10 +25328,10 @@
             "kind": "si",
             "condition": {
               "kind": "regle",
-              "regle": {
+              "rule": {
                 "id": "combat-aa-avantage-groupe"
               },
-              "valeur": true
+              "value": true
             },
             "alors": {
               "kind": "effet",
@@ -25433,7 +25433,7 @@
                           "ops": [
                             {
                               "op": "leverLEffetDurable",
-                              "sort": {
+                              "spell": {
                                 "id": "suspendre-la-mort"
                               }
                             }
@@ -25477,7 +25477,7 @@
                   "champs": [
                     "magie"
                   ],
-                  "vents": [
+                  "ventsDeMagie": [
                     "mort"
                   ],
                   "test": {
@@ -25727,7 +25727,7 @@
                         }
                       },
                       {
-                        "sl": true
+                        "dr": true
                       }
                     ]
                   },
@@ -25761,7 +25761,7 @@
               "ops": [
                 {
                   "op": "narrative",
-                  "text": "Any creature you meet must pass a **Hard (-20) Cool** Test to remember more than two facts about your appearance."
+                  "texte": "Any creature you meet must pass a **Hard (-20) Cool** Test to remember more than two facts about your appearance."
                 }
               ]
             }
@@ -25821,7 +25821,7 @@
                             "standing": true
                           },
                           {
-                            "sl": true
+                            "dr": true
                           }
                         ]
                       }
@@ -25838,14 +25838,14 @@
                           "standing": true
                         },
                         {
-                          "sl": true
+                          "dr": true
                         }
                       ]
                     },
                     "ops": [
                       {
                         "op": "leverLEffetDurable",
-                        "sort": {
+                        "spell": {
                           "id": "lutte-des-classes"
                         }
                       }
@@ -25859,7 +25859,7 @@
       },
       "duration": {
         "kind": "special",
-        "text": "1 jour par niveau de Standing Or, +1 par DR"
+        "texte": "1 jour par niveau de Standing Or, +1 par DR"
       }
     }
   },
@@ -25960,7 +25960,7 @@
                       "ops": [
                         {
                           "op": "leverLEffetDurable",
-                          "sort": {
+                          "spell": {
                             "id": "sous-ma-protection"
                           }
                         }
@@ -26015,7 +26015,7 @@
                   "auHasard": {
                     "parTranche": 1,
                     "of": {
-                      "sl": "option"
+                      "dr": "option"
                     }
                   }
                 }
@@ -26105,7 +26105,7 @@
             }
           ]
         },
-        "effets": {
+        "effects": {
           "kind": "effet",
           "effet": {
             "type": "ops",
@@ -26150,7 +26150,7 @@
             }
           ]
         },
-        "effets": {
+        "effects": {
           "kind": "si",
           "condition": {
             "kind": "has",
@@ -26388,7 +26388,7 @@
                       "id": "langue",
                       "spec": "magick"
                     },
-                    "domaine": {
+                    "domain": {
                       "id": "sorcellerie"
                     },
                     "bonus": -2
@@ -26398,7 +26398,7 @@
                     "skill": {
                       "id": "focalisation"
                     },
-                    "domaine": {
+                    "domain": {
                       "id": "sorcellerie"
                     },
                     "bonus": -2
@@ -26409,7 +26409,7 @@
                       "id": "langue",
                       "spec": "magick"
                     },
-                    "domaine": {
+                    "domain": {
                       "id": "necromancie"
                     },
                     "bonus": -2
@@ -26419,7 +26419,7 @@
                     "skill": {
                       "id": "focalisation"
                     },
-                    "domaine": {
+                    "domain": {
                       "id": "necromancie"
                     },
                     "bonus": -2
@@ -26430,7 +26430,7 @@
                       "id": "langue",
                       "spec": "magick"
                     },
-                    "domaine": {
+                    "domain": {
                       "id": "demonologie"
                     },
                     "bonus": -2
@@ -26440,7 +26440,7 @@
                     "skill": {
                       "id": "focalisation"
                     },
-                    "domaine": {
+                    "domain": {
                       "id": "demonologie"
                     },
                     "bonus": -2
@@ -26451,7 +26451,7 @@
                       "id": "langue",
                       "spec": "magick"
                     },
-                    "domaine": {
+                    "domain": {
                       "id": "ruine"
                     },
                     "bonus": -2
@@ -26462,7 +26462,7 @@
                       "id": "langue",
                       "spec": "magick"
                     },
-                    "domaine": {
+                    "domain": {
                       "id": "peste"
                     },
                     "bonus": -2
@@ -26473,7 +26473,7 @@
                       "id": "langue",
                       "spec": "magick"
                     },
-                    "domaine": {
+                    "domain": {
                       "id": "ruse"
                     },
                     "bonus": -2
@@ -26483,7 +26483,7 @@
                     "skill": {
                       "id": "focalisation"
                     },
-                    "domaine": {
+                    "domain": {
                       "id": "ruine"
                     },
                     "bonus": -2
@@ -26493,7 +26493,7 @@
                     "skill": {
                       "id": "focalisation"
                     },
-                    "domaine": {
+                    "domain": {
                       "id": "peste"
                     },
                     "bonus": -2
@@ -26503,7 +26503,7 @@
                     "skill": {
                       "id": "focalisation"
                     },
-                    "domaine": {
+                    "domain": {
                       "id": "ruse"
                     },
                     "bonus": -2

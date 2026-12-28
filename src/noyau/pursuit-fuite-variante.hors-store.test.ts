@@ -35,7 +35,7 @@ const a = catalogueDeTest({
   'talents.json': [{
     type: 'talents', id: 'fuite', label: 'Fuite !', max: null, test: null, source,
     combat: { fleeBonus: true },
-    variants: [{ when: { rule: RULE }, combat: { fleeBonus: true, poursuite: { role: 'fleeing', mouvement: 1 } } }],
+    variants: [{ when: { rule: RULE }, combat: { fleeBonus: true, poursuite: { role: 'fleeing', movement: 1 } } }],
   }],
   regles: { [RULE]: false, 'test-bandes-auto': 'normal' },
 });

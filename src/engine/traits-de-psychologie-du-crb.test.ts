@@ -66,7 +66,7 @@ const TALENTS = [
   {
     id: 'sans-peur', type: 'talents', label: 'Sans peur', max: 1, test: null, source: sourceDuCoeur('4e'),
     specsSource: 'groupesDAppartenance', combat: { fearImmune: true },
-    variants: [{ ...V5E, combat: {}, passive: [{ op: 'immunitePsy', psych: ['peur'] }] }],
+    variants: [{ ...V5E, combat: {}, passive: [{ op: 'immunitePsy', psychTypes: ['peur'] }] }],
   },
   talent('coeur-vaillant', { combat: { braveheart: true } }, { combat: {}, passive: [{ op: 'premierEvite', quoi: 'etat', etat: { id: 'brise' }, periode: 'rencontre' }] }),
   talent('effrayant', { max: 3, combat: { causesFear: true } }, { combat: { peurChiffree: { indice: 1, parTaille: { grande: 2 } } } }),
@@ -81,7 +81,7 @@ const ETATS = [...livre['etats.json'], { id: 'surpris', type: 'etats', label: 'S
 
 
 const CRANS = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 2, grande: 3, enorme: 4, monstrueuse: 5 };
-const TAILLES = { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles de test', blessures: BLESSURES_DU_BANC, cranCRB: CRANS, compteAuSurnombre: CRANS, shipboardEnc: CRANS, vehicleEnc: CRANS, footprintSide: CRANS };
+const TAILLES = { id: 'sizes', type: 'sizes', value: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles de test', blessures: BLESSURES_DU_BANC, cranCRB: CRANS, compteAuSurnombre: CRANS, shipboardEnc: CRANS, vehicleEnc: CRANS, footprintSide: CRANS };
 
 const sous = (coeur: '4e' | '5e'): Catalogue => composer(
   {

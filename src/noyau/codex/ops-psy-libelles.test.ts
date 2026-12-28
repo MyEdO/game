@@ -11,7 +11,7 @@ const psy = { id: 'psy-du-test', label: 'Méfiance' };
 const groupe = { id: 'groupe-du-test', label: 'Sentinelles' };
 const CAT = catalogueDeTest({
   'psychology.json': [{
-    ...psy, type: 'psychology', marqueCouleur: '#c0301e', rendu: null, cibles: ['groupe'], source: { book: 'livre-du-test', page: 1 },
+    ...psy, type: 'psychology', marqueCouleur: '#c0301e', rendu: null, targets: ['groupe'], source: { book: 'livre-du-test', page: 1 },
   }],
   'groups.json': [{ ...groupe, type: 'groups' }],
 });
@@ -40,7 +40,7 @@ describe('ops psychologiques : libellés, jamais ids', () => {
   });
 
   it('testMod : la psychologie que le modificateur vise', () => {
-    const texte = humanizeOp({ op: 'testMod', amount: 10, psych: [idDeFixture('psychology', psy.id)] }, CAT);
+    const texte = humanizeOp({ op: 'testMod', amount: 10, psychTypes: [idDeFixture('psychology', psy.id)] }, CAT);
     expect(texte).toContain(psy.label);
     expect(texte).not.toContain(psy.id);
   });

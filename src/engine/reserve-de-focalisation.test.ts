@@ -48,7 +48,7 @@ function wiz(focus?: Combatant['focus'], focalisation: { spec?: string } = { spe
 const PETIT = { ...SORT_A, id: 'petit-sort-de-reserve', cn: 4 };
 const GRAND = { ...SORT_A, id: 'grand-sort-de-reserve', cn: 8 };
 const AUTRE_VENT = { ...SORT_B, id: 'grand-sort-d-un-autre-vent', cn: 8 };
-const PRIERE = { ...SORT_COMMUN, id: 'priere-de-reserve', family: 'beni' as const };
+const PRIERE = { ...SORT_COMMUN, id: 'priere-de-reserve', famille: 'beni' as const };
 const sous = (option: boolean) => catalogueDesVents(catalogueDuProcessus(), { [RULE]: option }, PETIT, GRAND, AUTRE_VENT, PRIERE);
 const LDB = sous(false);
 const VDM = sous(true);
@@ -153,7 +153,7 @@ describe('Maladresse de Focalisation : LDB 46 l.140 ; VDM 02 l.149 sous option',
     const domaine = { ...DOMAINE_A, id: 'domaine-de-mer-de-test', seaModifier: { critFumbleOnTens: true as const } };
     const livre = livreDe(VDM);
     const enMer = catalogueDeTest({ ...livre, 'domains.json': [...(livre['domains.json'] ?? []), domaine] });
-    const marin = { ...PETIT, domainId: { id: domaine.id } };
+    const marin = { ...PETIT, domain: { id: domaine.id } };
     expect(critiqueEtMaladresseDeFocalisation(rate(90, false), marin, true, enMer).isFumble).toBe(true);
     expect(critiqueEtMaladresseDeFocalisation(rate(90, false), marin, false, enMer).isFumble).toBe(false);
     expect(critiqueEtMaladresseDeFocalisation({ roll: 30, success: verdictFixe(true), isDouble: false }, marin, true, enMer).isCritical).toBe(true);
@@ -178,7 +178,7 @@ describe('une réserve, un Vent, rompue par une autre Action (VDM 02 l.131, l.13
   it('option VDM : un Sort d’un autre Vent nomme le Vent de la réserve ; même Vent ou Arcane commun : aucun refus', () => {
     const cat = sous(true);
     const c = lanceur(2);
-    expect(reserveDUnAutreVent(c, SORT_B, cat)).toBe(DOMAINE_A.wind);
+    expect(reserveDUnAutreVent(c, SORT_B, cat)).toBe(DOMAINE_A.ventDeMagie);
     expect(reserveDUnAutreVent(c, SORT_A_BIS, cat)).toBeNull();
     expect(reserveDUnAutreVent(c, SORT_COMMUN, cat)).toBeNull();
     expect(reserveDUnAutreVent(lanceur(0), SORT_B, cat)).toBeNull();

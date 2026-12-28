@@ -45,7 +45,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
       z: 0,
       footprint: [FOOT],
       niveaux: 1,
-      profile: 'gable',
+      profilDuToit: 'gable',
       pitchDeg: 42,
       material: { id: 'tuile' },
       ridge: 'x',

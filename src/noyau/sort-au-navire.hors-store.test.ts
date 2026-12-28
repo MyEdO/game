@@ -30,13 +30,13 @@ const feuille = (on: string, ...ops: object[]) => ({ kind: 'effet', effet: { typ
 const surLaCoque = (nom: string, ...ops: object[]) => sortDeTest(nom, {
   range: { kind: 'distance', value: 40, unite: 'm' }, target: { kind: 'navire' }, duration: { kind: 'clock', value: 30, unite: 'minutes' }, effects: feuille('target', ...ops),
 });
-const COURANTS = surLaCoque('courants', { op: 'moveMod', mod: -1 }, { op: 'skillDRBonus', testType: { id: 'manoeuvre' }, bonus: -1 });
-const VOIE = { ...surLaCoque('voie', { op: 'condition', id: { id: 'voie-d-eau' }, value: { surLaCible: { condition: 'voie-d-eau' } } }), target: { kind: 'navire', affects: { kind: 'compare', subject: { who: 'target', condition: 'voie-d-eau' }, op: '>=', value: 1 } } } as typeof COURANTS;
+const COURANTS = surLaCoque('courants', { op: 'moveMod', mod: -1 }, { op: 'skillDRBonus', crewTestType: { id: 'manoeuvre' }, bonus: -1 });
+const VOIE = { ...surLaCoque('voie', { op: 'condition', id: { id: 'voie-d-eau' }, value: { surLaCible: { etat: 'voie-d-eau' } } }), target: { kind: 'navire', affects: { kind: 'compare', subject: { who: 'target', etat: 'voie-d-eau' }, op: '>=', value: 1 } } } as typeof COURANTS;
 const HUMEUR = sortDeTest('humeur', { effects: feuille('navire', { op: 'jauge', jauge: { id: 'humeur-de-manann' }, delta: { sign: 1, dice: { n: 0, sides: 10, plus: 3 } } }) });
 /** Un Sort à plusieurs cibles dont la feuille du navire lit le DR, et une avarie tirée au dé. */
 const BENIE = sortDeTest('benie', { target: { kind: 'targets', n: 3 }, effects: { kind: 'sequence', etapes: [
-  feuille('navire', { op: 'navireMod', m: 1, jusqua: { jours: { sum: [2, { sl: true }] } } }),
-  feuille('navire', { op: 'meteoImposee', jours: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { sl: true }, facteur: 100 } }] }, ventInverse: true }),
+  feuille('navire', { op: 'navireMod', m: 1, jusqua: { jours: { sum: [2, { dr: true }] } } }),
+  feuille('navire', { op: 'meteoImposee', jours: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { dr: true }, facteur: 100 } }] }, ventInverse: true }),
 ] } } as never);
 const VOILES = { ...surLaCoque('voiles', { op: 'moveMod', mod: 1 }, { op: 'skillDRBonus', skill: { id: 'voile' }, bonus: 1 }), target: { kind: 'navire', affects: { kind: 'navire', who: 'target', voiles: true } } } as typeof COURANTS;
 poserLesSorts(COURANTS, VOIE, HUMEUR, BENIE, VOILES);
@@ -87,7 +87,7 @@ describe('Cible « navire »', () => {
 
   it('en voyage : la coque du trajet, sans la nommer ; à terre, refus', () => {
     expect(lancer(COURANTS.id)).toBeNull();
-    expect(coque().activeEffects?.flatMap((e) => e.passive ?? [])).toEqual([{ op: 'moveMod', mod: -1 }, { op: 'skillDRBonus', testType: { id: 'manoeuvre' }, bonus: -1 }]);
+    expect(coque().activeEffects?.flatMap((e) => e.passive ?? [])).toEqual([{ op: 'moveMod', mod: -1 }, { op: 'skillDRBonus', crewTestType: { id: 'manoeuvre' }, bonus: -1 }]);
     banc.setState({ travelPlan: null });
     expect(lancer(COURANTS.id)).toMatchObject({ motif: 'conditionDeLancement' });
   });

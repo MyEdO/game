@@ -12,7 +12,7 @@
     "enc": 2,
     "availability": "commune",
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -85,7 +85,7 @@
     "enc": 3,
     "availability": "commune",
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -164,7 +164,7 @@
     "enc": 2,
     "availability": "commune",
     "reach": "Très longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -234,7 +234,7 @@
     "enc": 4,
     "availability": "rare",
     "reach": "Considérable",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -287,7 +287,7 @@
     "enc": 0,
     "availability": null,
     "reach": "Personnelle",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -328,7 +328,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": "Personnelle",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -377,7 +377,7 @@
     "enc": "Variable",
     "availability": "ND",
     "reach": "Variable",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -448,7 +448,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -531,7 +531,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -571,7 +571,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": "Très courte",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -653,7 +653,7 @@
     "enc": 3,
     "availability": "commune",
     "reach": "Très courte",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -734,7 +734,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": "Personnelle",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -813,7 +813,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": "Très courte",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -866,7 +866,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": "Très courte",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -915,7 +915,7 @@
     "enc": 1,
     "availability": "limitee",
     "reach": "Courte",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -978,7 +978,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": "Très courte",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -1046,7 +1046,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -1105,7 +1105,7 @@
     "enc": 1,
     "availability": "limitee",
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -1162,7 +1162,7 @@
     "enc": 3,
     "availability": "rare",
     "reach": "Très longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -1269,7 +1269,7 @@
     "enc": 3,
     "availability": "limitee",
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -1336,7 +1336,7 @@
     "enc": 3,
     "availability": "limitee",
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -1436,7 +1436,7 @@
     "enc": 3,
     "availability": "limitee",
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -1529,7 +1529,7 @@
     "enc": 3,
     "availability": "commune",
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -1609,7 +1609,7 @@
     "enc": 3,
     "availability": "commune",
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -1684,7 +1684,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -1741,7 +1741,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -1797,7 +1797,7 @@
     "enc": 2,
     "availability": "limitee",
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -1856,7 +1856,7 @@
     "enc": 2,
     "availability": "commune",
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -1915,7 +1915,7 @@
     "enc": 2,
     "availability": "limitee",
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -1993,7 +1993,7 @@
     "enc": 4,
     "availability": "limitee",
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -2055,7 +2055,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -2111,7 +2111,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -2166,7 +2166,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -2211,7 +2211,7 @@
     "enc": 2,
     "availability": "rare",
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -2266,7 +2266,7 @@
     "enc": 3,
     "availability": "commune",
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -2318,7 +2318,7 @@
     "enc": 3,
     "availability": "commune",
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -2366,7 +2366,7 @@
     "enc": 3,
     "availability": "commune",
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -2411,7 +2411,7 @@
     "enc": 3,
     "availability": "rare",
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -2455,7 +2455,7 @@
     "enc": 1,
     "availability": "exotique",
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -2506,7 +2506,7 @@
     "enc": 1,
     "availability": "exotique",
     "reach": "Personnelle",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -2549,7 +2549,7 @@
     "enc": 3,
     "availability": "limitee",
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -2617,7 +2617,7 @@
     "enc": 1,
     "availability": "limitee",
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -2704,7 +2704,7 @@
     "enc": 1,
     "availability": "limitee",
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -2760,7 +2760,7 @@
     "enc": 1,
     "availability": "limitee",
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -2833,7 +2833,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -2910,7 +2910,7 @@
     "enc": 2,
     "availability": "rare",
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -2993,7 +2993,7 @@
     "enc": 1,
     "availability": "limitee",
     "reach": "Courte",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -3084,7 +3084,7 @@
     "enc": 0,
     "availability": "rare",
     "reach": "Très courte",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -3173,7 +3173,7 @@
     "availability": "commune",
     "reach": null,
     "range": 60,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -3228,7 +3228,7 @@
     "availability": "limitee",
     "reach": null,
     "range": 10,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -3293,7 +3293,7 @@
     "availability": "rare",
     "reach": null,
     "range": 100,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -3368,7 +3368,7 @@
     "availability": "rare",
     "reach": null,
     "range": 80,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -3462,7 +3462,7 @@
     "availability": "commune",
     "reach": null,
     "range": 50,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -3516,7 +3516,7 @@
     "availability": "commune",
     "reach": null,
     "range": 20,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -3571,7 +3571,7 @@
     "availability": "exotique",
     "reach": null,
     "range": 150,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -3617,7 +3617,7 @@
     "availability": "limitee",
     "reach": null,
     "range": 100,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -3676,7 +3676,7 @@
     "availability": "commune",
     "reach": null,
     "range": 6,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -3762,7 +3762,7 @@
     "range": {
       "bf": 2
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "aucun": true
@@ -3838,7 +3838,7 @@
     "availability": "commune",
     "reach": null,
     "range": 6,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -3919,7 +3919,7 @@
     "range": {
       "bf": 1
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -4002,7 +4002,7 @@
     "range": {
       "bf": 1
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -4113,7 +4113,7 @@
     "range": {
       "bf": 1
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -4172,7 +4172,7 @@
     "range": {
       "bf": 1
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "literal": "Spécial"
@@ -4263,7 +4263,7 @@
                   "id": "en-flammes"
                 },
                 "value": 0,
-                "valuePerSL": {
+                "valueParDR": {
                   "every": 1,
                   "amount": 1
                 }
@@ -4287,7 +4287,7 @@
     "availability": "commune",
     "reach": null,
     "range": 60,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -4337,7 +4337,7 @@
     "availability": "limitee",
     "reach": null,
     "range": 100,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -4389,7 +4389,7 @@
     "range": {
       "bf": 3
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -4497,7 +4497,7 @@
     "range": {
       "bf": 2
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -4549,7 +4549,7 @@
     "range": {
       "bf": 2
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -4593,7 +4593,7 @@
     "range": {
       "bf": 2
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -4696,7 +4696,7 @@
     "range": {
       "bf": 3
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -4751,7 +4751,7 @@
     "range": {
       "bf": 3
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -4853,7 +4853,7 @@
     "range": {
       "bf": 3
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -4909,7 +4909,7 @@
     "availability": "rare",
     "reach": null,
     "range": 30,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -5010,7 +5010,7 @@
     "availability": "exotique",
     "reach": null,
     "range": 20,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -5131,7 +5131,7 @@
     "availability": "rare",
     "reach": null,
     "range": 30,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -5188,7 +5188,7 @@
     "availability": "exotique",
     "reach": null,
     "range": 50,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -5239,7 +5239,7 @@
     "availability": "exotique",
     "reach": null,
     "range": 30,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -5296,7 +5296,7 @@
     "availability": "rare",
     "reach": null,
     "range": 10,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -5404,7 +5404,7 @@
     "availability": "limitee",
     "reach": null,
     "range": 50,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -5504,7 +5504,7 @@
     "availability": "exotique",
     "reach": null,
     "range": 100,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -5614,7 +5614,7 @@
     "availability": "rare",
     "reach": null,
     "range": 20,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -5716,7 +5716,7 @@
     "availability": "limitee",
     "reach": null,
     "range": 20,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -5831,7 +5831,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [
@@ -5881,7 +5881,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [
@@ -5933,7 +5933,7 @@
     "ammoRangeMod": {
       "add": 50
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -6029,7 +6029,7 @@
     "enc": 0,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [
@@ -6104,7 +6104,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -6161,7 +6161,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [
@@ -6216,7 +6216,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -6294,7 +6294,7 @@
     "ammoRangeMod": {
       "facteur": 0.5
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -6363,7 +6363,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [
@@ -6435,7 +6435,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": "Tête",
+    "localisation": "Tête",
     "pa": 1,
     "damage": null,
     "qualities": [
@@ -6511,7 +6511,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": "Jambes",
+    "localisation": "Jambes",
     "pa": 1,
     "damage": null,
     "qualities": [],
@@ -6571,7 +6571,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": "Corps",
+    "localisation": "Corps",
     "pa": 1,
     "damage": null,
     "qualities": [],
@@ -6631,7 +6631,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": "Bras, Corps",
+    "localisation": "Bras, Corps",
     "pa": 1,
     "damage": null,
     "qualities": [],
@@ -6691,7 +6691,7 @@
     "enc": 2,
     "availability": "limitee",
     "reach": null,
-    "loc": "Corps",
+    "localisation": "Corps",
     "pa": 2,
     "damage": null,
     "qualities": [
@@ -6725,7 +6725,7 @@
     "enc": 3,
     "availability": "limitee",
     "reach": null,
-    "loc": "Jambes",
+    "localisation": "Jambes",
     "pa": 2,
     "damage": null,
     "qualities": [
@@ -6787,7 +6787,7 @@
     "enc": 2,
     "availability": "limitee",
     "reach": null,
-    "loc": "Corps",
+    "localisation": "Corps",
     "pa": 2,
     "damage": null,
     "qualities": [
@@ -6851,14 +6851,14 @@
     "enc": 2,
     "availability": "limitee",
     "reach": null,
-    "loc": "Tête",
+    "localisation": "Tête",
     "pa": 2,
     "penalitesDePort": [
       {
         "skill": {
           "id": "perception"
         },
-        "valeur": -10
+        "value": -10
       }
     ],
     "damage": null,
@@ -6926,7 +6926,7 @@
     "enc": 3,
     "availability": "commune",
     "reach": null,
-    "loc": "Bras, Corps",
+    "localisation": "Bras, Corps",
     "pa": 2,
     "damage": null,
     "qualities": [
@@ -6990,7 +6990,7 @@
     "enc": 3,
     "availability": "rare",
     "reach": null,
-    "loc": "Bras",
+    "localisation": "Bras",
     "pa": 2,
     "damage": null,
     "qualities": [
@@ -7067,14 +7067,14 @@
     "enc": 2,
     "availability": "rare",
     "reach": null,
-    "loc": "Tête",
+    "localisation": "Tête",
     "pa": 2,
     "penalitesDePort": [
       {
         "skill": {
           "id": "perception"
         },
-        "valeur": -20
+        "value": -20
       }
     ],
     "damage": null,
@@ -7153,14 +7153,14 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": "Tête",
+    "localisation": "Tête",
     "pa": 2,
     "penalitesDePort": [
       {
         "skill": {
           "id": "perception"
         },
-        "valeur": -10
+        "value": -10
       }
     ],
     "damage": null,
@@ -7224,14 +7224,14 @@
     "enc": 3,
     "availability": "rare",
     "reach": null,
-    "loc": "Jambes",
+    "localisation": "Jambes",
     "pa": 2,
     "penalitesDePort": [
       {
         "skill": {
           "id": "discretion"
         },
-        "valeur": -10
+        "value": -10
       }
     ],
     "damage": null,
@@ -7310,7 +7310,7 @@
     "enc": 3,
     "availability": "limitee",
     "reach": null,
-    "loc": "Corps",
+    "localisation": "Corps",
     "pa": 2,
     "damage": null,
     "qualities": [
@@ -7386,7 +7386,7 @@
     "enc": 1,
     "availability": "limitee",
     "reach": null,
-    "loc": "Bras, Corps, Jambes",
+    "localisation": "Bras, Corps, Jambes",
     "damage": null,
     "qualities": [],
     "price": {
@@ -7418,7 +7418,7 @@
     "enc": 1,
     "availability": "limitee",
     "reach": null,
-    "loc": "Bras, Corps, Jambes",
+    "localisation": "Bras, Corps, Jambes",
     "pa": 1,
     "damage": null,
     "qualities": [
@@ -7458,7 +7458,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": "Tête",
+    "localisation": "Tête",
     "damage": null,
     "qualities": [],
     "price": {
@@ -7490,7 +7490,7 @@
     "enc": 1,
     "availability": "limitee",
     "reach": null,
-    "loc": "Tête",
+    "localisation": "Tête",
     "pa": 1,
     "damage": null,
     "qualities": [
@@ -7530,7 +7530,7 @@
     "enc": 3,
     "availability": "limitee",
     "reach": null,
-    "loc": "Bras, Corps",
+    "localisation": "Bras, Corps",
     "pa": 2,
     "damage": null,
     "qualities": [
@@ -7567,7 +7567,7 @@
     "enc": 2,
     "availability": "limitee",
     "reach": null,
-    "loc": "Corps",
+    "localisation": "Corps",
     "pa": 2,
     "damage": null,
     "qualities": [
@@ -7604,14 +7604,14 @@
     "enc": 2,
     "availability": "rare",
     "reach": null,
-    "loc": "Tête",
+    "localisation": "Tête",
     "pa": 3,
     "penalitesDePort": [
       {
         "skill": {
           "id": "perception"
         },
-        "valeur": -20
+        "value": -20
       }
     ],
     "damage": null,
@@ -7672,14 +7672,14 @@
     "enc": 2,
     "availability": "rare",
     "reach": null,
-    "loc": "Tête",
+    "localisation": "Tête",
     "pa": 3,
     "penalitesDePort": [
       {
         "skill": {
           "id": "perception"
         },
-        "valeur": -20
+        "value": -20
       }
     ],
     "damage": null,
@@ -7773,14 +7773,14 @@
     "enc": 2,
     "availability": "rare",
     "reach": null,
-    "loc": "Tête",
+    "localisation": "Tête",
     "pa": 3,
     "penalitesDePort": [
       {
         "skill": {
           "id": "perception"
         },
-        "valeur": -20
+        "value": -20
       }
     ],
     "damage": null,
@@ -7841,7 +7841,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": "Tous",
+    "localisation": "Tous",
     "pa": 1,
     "damage": null,
     "qualities": [
@@ -7907,20 +7907,20 @@
     "enc": 5,
     "availability": "limitee",
     "reach": null,
-    "loc": "Tous",
+    "localisation": "Tous",
     "pa": 2,
     "penalitesDePort": [
       {
         "skill": {
           "id": "perception"
         },
-        "valeur": -10
+        "value": -10
       },
       {
         "skill": {
           "id": "discretion"
         },
-        "valeur": -10
+        "value": -10
       }
     ],
     "damage": null,
@@ -7995,20 +7995,20 @@
     "enc": 6,
     "availability": "rare",
     "reach": null,
-    "loc": "Tous",
+    "localisation": "Tous",
     "pa": 3,
     "penalitesDePort": [
       {
         "skill": {
           "id": "perception"
         },
-        "valeur": -20
+        "value": -20
       },
       {
         "skill": {
           "id": "discretion"
         },
-        "valeur": -20
+        "value": -20
       }
     ],
     "damage": null,
@@ -8092,7 +8092,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": "Tête, Corps, Pattes avant",
+    "localisation": "Tête, Corps, Pattes avant",
     "pa": 2,
     "damage": null,
     "qualities": [],
@@ -8122,7 +8122,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": "Tête, Corps",
+    "localisation": "Tête, Corps",
     "pa": 2,
     "damage": null,
     "qualities": [],
@@ -8152,7 +8152,7 @@
     "enc": 6,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -8201,7 +8201,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -8250,7 +8250,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -8280,7 +8280,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -8324,7 +8324,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -8390,7 +8390,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -8416,7 +8416,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -8456,7 +8456,7 @@
     "enc": 4,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -8485,7 +8485,7 @@
     "enc": 3,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -8531,7 +8531,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -8591,7 +8591,7 @@
     "enc": 2,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -8634,7 +8634,7 @@
     "enc": 2,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -8695,7 +8695,7 @@
     "enc": 2,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -8738,7 +8738,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -8762,7 +8762,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -8786,7 +8786,7 @@
     "enc": 2,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -8810,7 +8810,7 @@
     "enc": 4,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -8843,7 +8843,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -8869,7 +8869,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -8905,7 +8905,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -8949,7 +8949,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -8995,7 +8995,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -9045,7 +9045,7 @@
     "enc": 1,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -9074,7 +9074,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -9100,7 +9100,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -9126,7 +9126,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -9184,7 +9184,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -9227,7 +9227,7 @@
     "enc": 0,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -9267,7 +9267,7 @@
     "enc": 1,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -9295,7 +9295,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -9334,7 +9334,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -9378,7 +9378,7 @@
     "enc": 1,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -9439,7 +9439,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -9497,7 +9497,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -9524,7 +9524,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -9550,7 +9550,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -9594,7 +9594,7 @@
     "enc": 1,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -9640,7 +9640,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -9669,7 +9669,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -9695,7 +9695,7 @@
     "enc": 1,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -9738,7 +9738,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -9782,7 +9782,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -9806,7 +9806,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -9830,7 +9830,7 @@
     "enc": 1,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -9877,7 +9877,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -9904,7 +9904,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -9928,7 +9928,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -9952,7 +9952,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -9976,7 +9976,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -10001,7 +10001,7 @@
     "enc": 2,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -10025,7 +10025,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -10049,7 +10049,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -10073,7 +10073,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -10141,7 +10141,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -10213,7 +10213,7 @@
     "enc": 2,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -10254,7 +10254,7 @@
     "enc": 0,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -10295,7 +10295,7 @@
     "enc": null,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -10336,7 +10336,7 @@
     "enc": null,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -10377,7 +10377,7 @@
     "enc": null,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -10404,7 +10404,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -10443,7 +10443,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -10481,7 +10481,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -10508,7 +10508,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -10535,7 +10535,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -10606,7 +10606,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -10645,7 +10645,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -10682,7 +10682,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -10723,7 +10723,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -10748,7 +10748,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -10857,7 +10857,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -10893,7 +10893,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -10918,7 +10918,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -10945,7 +10945,7 @@
     "enc": 2,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -10971,7 +10971,7 @@
     "enc": 2,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -10997,7 +10997,7 @@
     "enc": 0,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -11107,7 +11107,7 @@
     "enc": 2,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -11133,7 +11133,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -11159,7 +11159,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -11185,7 +11185,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -11211,7 +11211,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -11238,7 +11238,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -11283,7 +11283,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -11310,7 +11310,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -11335,7 +11335,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -11378,7 +11378,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -11404,7 +11404,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -11431,7 +11431,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -11458,7 +11458,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -11499,7 +11499,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -11525,7 +11525,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -11552,7 +11552,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -11610,7 +11610,7 @@
     "enc": 0,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -11653,7 +11653,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -11737,7 +11737,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -11794,7 +11794,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -11836,7 +11836,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -11893,7 +11893,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -11954,7 +11954,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -11995,7 +11995,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12040,7 +12040,7 @@
     "enc": 2,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12067,7 +12067,7 @@
     "enc": 3,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12132,7 +12132,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12159,7 +12159,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12200,7 +12200,7 @@
     "enc": 2,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12232,7 +12232,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12258,7 +12258,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12285,7 +12285,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12312,7 +12312,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12338,7 +12338,7 @@
     "enc": 1,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12382,7 +12382,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12408,7 +12408,7 @@
     "enc": 2,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12434,7 +12434,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12464,7 +12464,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12490,7 +12490,7 @@
     "enc": 2,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12516,7 +12516,7 @@
     "enc": 0,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12564,7 +12564,7 @@
     "enc": 0,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12596,7 +12596,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12620,7 +12620,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12644,7 +12644,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12668,7 +12668,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12692,7 +12692,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12716,7 +12716,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12740,7 +12740,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12765,7 +12765,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12790,7 +12790,7 @@
     "enc": 2,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12814,7 +12814,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12838,7 +12838,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12862,7 +12862,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12886,7 +12886,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12910,7 +12910,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12934,7 +12934,7 @@
     "enc": 3,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12961,7 +12961,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -12988,7 +12988,7 @@
     "enc": 1,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13015,7 +13015,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13040,7 +13040,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13064,7 +13064,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13088,7 +13088,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13112,7 +13112,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13139,7 +13139,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13179,7 +13179,7 @@
     "enc": 0,
     "availability": "ND",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13215,7 +13215,7 @@
     "enc": 0,
     "availability": "ND",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13239,7 +13239,7 @@
     "enc": 0,
     "availability": "ND",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13266,7 +13266,7 @@
     "enc": 1,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13310,7 +13310,7 @@
     "enc": 1,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13354,7 +13354,7 @@
     "enc": 1,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13398,7 +13398,7 @@
     "enc": 1,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13442,7 +13442,7 @@
     "enc": 1,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13486,7 +13486,7 @@
     "enc": 1,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13530,7 +13530,7 @@
     "enc": 1,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13574,7 +13574,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13621,7 +13621,7 @@
     "enc": 1,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13665,7 +13665,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13689,7 +13689,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13719,7 +13719,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13745,7 +13745,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13772,7 +13772,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13797,7 +13797,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13821,7 +13821,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13845,7 +13845,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13869,7 +13869,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13893,7 +13893,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13917,7 +13917,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13941,7 +13941,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13965,7 +13965,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -13989,7 +13989,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -14013,7 +14013,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -14037,7 +14037,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -14061,7 +14061,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -14085,7 +14085,7 @@
     "enc": "ND",
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -14142,7 +14142,7 @@
     "enc": "ND",
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -14201,7 +14201,7 @@
     "enc": "ND",
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -14264,7 +14264,7 @@
     "enc": "ND",
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -14328,7 +14328,7 @@
     "enc": "ND",
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -14387,7 +14387,7 @@
     "enc": "ND",
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -14448,7 +14448,7 @@
     "enc": "ND",
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -14507,7 +14507,7 @@
     "enc": "ND",
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -14566,7 +14566,7 @@
     "enc": "ND",
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -14619,7 +14619,7 @@
     "enc": 1,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -14676,7 +14676,7 @@
     "enc": 1,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -14735,7 +14735,7 @@
     "enc": 1,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -14798,7 +14798,7 @@
     "enc": 1,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -14862,7 +14862,7 @@
     "enc": 1,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -14921,7 +14921,7 @@
     "enc": 1,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -14982,7 +14982,7 @@
     "enc": 1,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -15041,7 +15041,7 @@
     "enc": 1,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -15100,7 +15100,7 @@
     "enc": 1,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -15153,7 +15153,7 @@
     "enc": 1,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -15206,7 +15206,7 @@
     "enc": "ND",
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -15236,7 +15236,7 @@
     "enc": 3,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -15270,7 +15270,7 @@
     "enc": null,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -15303,7 +15303,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -15329,7 +15329,7 @@
     "enc": 4,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -15355,7 +15355,7 @@
     "enc": 4,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -15383,7 +15383,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -15409,7 +15409,7 @@
     "enc": 0,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -15454,7 +15454,7 @@
           "ops": [
             {
               "op": "narrative",
-              "text": "perdu dans un fantasme très réaliste, que le MJ doit gérer. Durée : 1d10 minutes."
+              "texte": "perdu dans un fantasme très réaliste, que le MJ doit gérer. Durée : 1d10 minutes."
             }
           ]
         }
@@ -15474,7 +15474,7 @@
     "enc": 0,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -15606,7 +15606,7 @@
     "enc": 0,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -15690,7 +15690,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -15797,7 +15797,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -15960,7 +15960,7 @@
     "enc": 0,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -16119,10 +16119,10 @@
                                   "id": "empoisonne"
                                 },
                                 "value": 2,
-                                "valuePerSL": {
+                                "valueParDR": {
                                   "every": 1,
                                   "amount": 1,
-                                  "onFailure": true
+                                  "enCasDEchec": true
                                 }
                               }
                             ]
@@ -16150,7 +16150,7 @@
     },
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -16225,7 +16225,7 @@
     },
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -16301,7 +16301,7 @@
     "enc": 0,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -16515,7 +16515,7 @@
     "enc": 0,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -16601,7 +16601,7 @@
     "enc": 0,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -16692,7 +16692,7 @@
                 "symptom": {
                   "id": "toxine"
                 },
-                "severity": "grave"
+                "gravite": "grave"
               },
               {
                 "op": "aggravateSymptom",
@@ -16702,7 +16702,7 @@
                 "symptom": {
                   "id": "toxine"
                 },
-                "severity": "grave"
+                "gravite": "grave"
               }
             ]
           }
@@ -16729,7 +16729,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -16786,7 +16786,7 @@
     "enc": 0,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -16861,7 +16861,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -16940,7 +16940,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -17002,7 +17002,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -17084,7 +17084,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -17147,7 +17147,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -17210,7 +17210,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -17262,7 +17262,7 @@
               {
                 "op": "reduceDiseaseDays",
                 "jours": 0,
-                "daysPerSL": {
+                "joursParDR": {
                   "every": 1,
                   "amount": 1
                 },
@@ -17322,7 +17322,7 @@
                   {
                     "op": "cureDisease",
                     "count": 0,
-                    "countPerSL": {
+                    "countParDR": {
                       "every": 2,
                       "amount": 1
                     },
@@ -17358,7 +17358,7 @@
     "enc": 0,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -17625,7 +17625,7 @@
     "enc": 0,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -17766,7 +17766,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -17844,7 +17844,7 @@
                       {
                         "times": {
                           "of": {
-                            "sl": true
+                            "dr": true
                           },
                           "facteur": -10
                         }
@@ -17999,7 +17999,7 @@
     "enc": 0,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -18075,10 +18075,10 @@
                         "id": "extenue"
                       },
                       "value": 1,
-                      "valuePerSL": {
+                      "valueParDR": {
                         "every": 1,
                         "amount": 1,
-                        "onFailure": true
+                        "enCasDEchec": true
                       }
                     }
                   ]
@@ -18374,7 +18374,7 @@
     "enc": 0,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -18521,7 +18521,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -18600,7 +18600,7 @@
     "enc": 0,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -18754,7 +18754,7 @@
     "enc": 0,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -19000,7 +19000,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -19047,7 +19047,7 @@
                   "id": "hemorragique"
                 },
                 "value": 0,
-                "valuePerSL": {
+                "valueParDR": {
                   "every": 1,
                   "amount": 1
                 }
@@ -19126,7 +19126,7 @@
     "enc": 0,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -19154,7 +19154,7 @@
           {
             "op": "rollThreshold",
             "sides": 10,
-            "thresholds": [
+            "seuils": [
               {
                 "atLeast": {
                   "dosesDuJour": {
@@ -19232,7 +19232,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -19309,10 +19309,10 @@
                           "id": "extenue"
                         },
                         "value": 0,
-                        "valuePerSL": {
+                        "valueParDR": {
                           "every": 1,
                           "amount": 1,
-                          "onFailure": true
+                          "enCasDEchec": true
                         }
                       }
                     ]
@@ -19364,7 +19364,7 @@
     "enc": 0,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -19433,7 +19433,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -19598,7 +19598,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -19671,7 +19671,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -19759,7 +19759,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -19783,7 +19783,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -19846,7 +19846,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -19916,7 +19916,7 @@
     "enc": 0,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -19968,7 +19968,7 @@
     "enc": 2,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -20032,7 +20032,7 @@
     "enc": 1,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -20073,7 +20073,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -20113,7 +20113,7 @@
     "enc": 0,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -20154,7 +20154,7 @@
     "enc": 2,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -20180,7 +20180,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -20206,7 +20206,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -20232,7 +20232,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -20259,7 +20259,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -20285,7 +20285,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -20337,7 +20337,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -20363,7 +20363,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -20389,7 +20389,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -20415,7 +20415,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -20487,7 +20487,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -20514,7 +20514,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -20540,7 +20540,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -20581,7 +20581,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -20608,7 +20608,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -20635,7 +20635,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -20661,7 +20661,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -20687,7 +20687,7 @@
     "enc": 1,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -20728,7 +20728,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -20752,7 +20752,7 @@
     "enc": 1,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -20792,7 +20792,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -20816,7 +20816,7 @@
     "enc": 1,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -20856,7 +20856,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -20919,7 +20919,7 @@
     "enc": 1,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -20990,7 +20990,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -21060,7 +21060,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -21119,7 +21119,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -21146,7 +21146,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -21172,7 +21172,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -21196,7 +21196,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -21222,7 +21222,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -21246,7 +21246,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -21272,7 +21272,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -21298,7 +21298,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -21328,7 +21328,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -21398,7 +21398,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -21427,7 +21427,7 @@
     "enc": 2,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -21484,7 +21484,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -21508,7 +21508,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -21532,7 +21532,7 @@
     "enc": 3,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -21556,7 +21556,7 @@
     "enc": 4,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -21580,7 +21580,7 @@
     "enc": 4,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -21604,7 +21604,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -21628,7 +21628,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -21652,7 +21652,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -21676,7 +21676,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -21700,7 +21700,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -21724,7 +21724,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -21748,7 +21748,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -21772,7 +21772,7 @@
     "enc": 3,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -21806,7 +21806,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -21830,7 +21830,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -21854,7 +21854,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -21879,7 +21879,7 @@
     "enc": 4,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -21937,7 +21937,7 @@
     "enc": 1,
     "availability": "rare",
     "reach": "Courte",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -22014,7 +22014,7 @@
     "enc": 2,
     "availability": "limitee",
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -22082,7 +22082,7 @@
     "enc": 1,
     "availability": "limitee",
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -22152,7 +22152,7 @@
     "enc": 1,
     "availability": "limitee",
     "reach": "Courte",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -22213,7 +22213,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": "Courte",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -22267,7 +22267,7 @@
     "enc": 1,
     "availability": "limitee",
     "reach": "Personnelle",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -22321,7 +22321,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": "Très courte",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -22369,7 +22369,7 @@
     "enc": 1,
     "availability": "limitee",
     "reach": "Personnelle",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -22424,7 +22424,7 @@
     "enc": 0,
     "availability": "rare",
     "reach": "Personnelle",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -22503,7 +22503,7 @@
     "enc": 0,
     "availability": "rare",
     "reach": "Personnelle",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -22549,7 +22549,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": "Courte",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -22616,7 +22616,7 @@
     "enc": 2,
     "availability": "limitee",
     "reach": "Très longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -22674,7 +22674,7 @@
     "enc": 3,
     "availability": "rare",
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -22732,7 +22732,7 @@
     "enc": 3,
     "availability": "limitee",
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -22812,7 +22812,7 @@
     "enc": 3,
     "availability": "limitee",
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -22890,7 +22890,7 @@
     "enc": 3,
     "availability": "limitee",
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -22963,7 +22963,7 @@
     "enc": 3,
     "availability": "exotique",
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -23028,7 +23028,7 @@
     "ammoRangeMod": {
       "facteur": 0.5
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -23079,7 +23079,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [
@@ -23129,7 +23129,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [
@@ -23181,7 +23181,7 @@
     "ammoRangeMod": {
       "add": -10
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -23237,7 +23237,7 @@
     "ammoRangeMod": {
       "add": -10
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -23285,7 +23285,7 @@
     "availability": "exotique",
     "reach": null,
     "range": 50,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -23349,7 +23349,7 @@
     "availability": "rare",
     "reach": null,
     "range": 50,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -23409,7 +23409,7 @@
     "availability": "rare",
     "reach": null,
     "range": 30,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -23501,7 +23501,7 @@
     "availability": "rare",
     "reach": null,
     "range": 30,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -23600,7 +23600,7 @@
     "availability": "exotique",
     "reach": null,
     "range": 30,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -23663,7 +23663,7 @@
     "availability": "exotique",
     "reach": null,
     "range": 30,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -23733,7 +23733,7 @@
     "availability": "exotique",
     "reach": null,
     "range": 40,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -23805,7 +23805,7 @@
     "availability": "exotique",
     "reach": null,
     "range": 10,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -23876,7 +23876,7 @@
     "availability": "rare",
     "reach": null,
     "range": 20,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -23951,7 +23951,7 @@
     "availability": "exotique",
     "reach": null,
     "range": 10,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -24021,7 +24021,7 @@
     "availability": "exotique",
     "reach": null,
     "range": 30,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -24096,7 +24096,7 @@
     "availability": "rare",
     "reach": null,
     "range": 10,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -24169,7 +24169,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -24229,7 +24229,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -24290,7 +24290,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [
@@ -24348,7 +24348,7 @@
                   "id": "en-flammes"
                 },
                 "value": 1,
-                "valuePerSL": {
+                "valueParDR": {
                   "every": 1,
                   "amount": 1
                 }
@@ -24372,7 +24372,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -24429,7 +24429,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -24497,7 +24497,7 @@
     "ammoRangeMod": {
       "facteur": 0.5
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -24558,7 +24558,7 @@
     "ammoRangeMod": {
       "facteur": 0.5
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -24621,7 +24621,7 @@
     "ammoRangeMod": {
       "add": 10
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -24678,7 +24678,7 @@
     "subType": null,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -24704,7 +24704,7 @@
     "subType": null,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -24727,7 +24727,7 @@
     "subType": null,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -24750,7 +24750,7 @@
     "subType": null,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -24776,7 +24776,7 @@
     "sizeFor": "enorme",
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -24799,7 +24799,7 @@
     "sizeFor": "enorme",
     "availability": null,
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -24858,7 +24858,7 @@
     },
     "reach": null,
     "range": 100,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -24941,7 +24941,7 @@
     },
     "availability": null,
     "reach": "Très courte",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -24999,7 +24999,7 @@
     },
     "reach": null,
     "range": 40,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -25104,7 +25104,7 @@
     },
     "reach": null,
     "range": 8,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -25209,7 +25209,7 @@
     },
     "reach": null,
     "range": 20,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -25292,7 +25292,7 @@
     "availability": null,
     "price": null,
     "reach": "Considérable",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -25449,7 +25449,7 @@
     "price": null,
     "reach": null,
     "range": 10,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -25518,7 +25518,7 @@
     "availability": null,
     "price": null,
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -25653,7 +25653,7 @@
     },
     "reach": null,
     "range": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -25687,7 +25687,7 @@
     "availability": null,
     "price": null,
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -25729,7 +25729,7 @@
     "price": null,
     "reach": null,
     "range": 40,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -25776,7 +25776,7 @@
     "range": {
       "bf": 2
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -25822,7 +25822,7 @@
     "range": {
       "bf": 3
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "aucun": true
@@ -25886,7 +25886,7 @@
     "enc": 0,
     "availability": null,
     "reach": "Très courte",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -25942,7 +25942,7 @@
     "availability": null,
     "price": null,
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -26059,7 +26059,7 @@
     "availability": null,
     "price": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -26105,7 +26105,7 @@
     "availability": null,
     "price": null,
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -27298,7 +27298,7 @@
     },
     "liquide": true,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "range": {
       "bf": 3
@@ -27320,7 +27320,7 @@
         "ops": [
           {
             "op": "narrative",
-            "text": "Une seule flasque suffit pour traverser 8 points d'Encombrement d'Équipement"
+            "texte": "Une seule flasque suffit pour traverser 8 points d'Encombrement d'Équipement"
           }
         ]
       }
@@ -27385,7 +27385,7 @@
           },
           {
             "op": "narrative",
-            "text": "Un flacon confère 4 PA contre les Dégâts de feu de toutes sortes (y compris magiques)"
+            "texte": "Un flacon confère 4 PA contre les Dégâts de feu de toutes sortes (y compris magiques)"
           }
         ]
       }
@@ -27555,11 +27555,11 @@
               "ops": [
                 {
                   "op": "narrative",
-                  "text": "Il est alors possible de lui poser trois questions. La personne ranimée n'est pas obligée de répondre, mais elle ne peut pas mentir, comme avec le sort *Dernières paroles*."
+                  "texte": "Il est alors possible de lui poser trois questions. La personne ranimée n'est pas obligée de répondre, mais elle ne peut pas mentir, comme avec le sort *Dernières paroles*."
                 },
                 {
                   "op": "narrative",
-                  "text": "Si on ne pose que trois questions à la créature, elle retrouve le repos éternel après quelques minutes."
+                  "texte": "Si on ne pose que trois questions à la créature, elle retrouve le repos éternel après quelques minutes."
                 }
               ]
             }
@@ -27575,7 +27575,7 @@
               "ops": [
                 {
                   "op": "narrative",
-                  "text": "Il est alors possible de lui poser trois questions. La personne ranimée n'est pas obligée de répondre, mais elle ne peut pas mentir, comme avec le sort *Dernières paroles*."
+                  "texte": "Il est alors possible de lui poser trois questions. La personne ranimée n'est pas obligée de répondre, mais elle ne peut pas mentir, comme avec le sort *Dernières paroles*."
                 },
                 {
                   "op": "summon",
@@ -27841,7 +27841,7 @@
     },
     "liquide": true,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "range": {
       "bf": 1
@@ -27868,7 +27868,7 @@
                       "id": "en-flammes"
                     },
                     "value": 0,
-                    "valuePerSL": {
+                    "valueParDR": {
                       "every": 1,
                       "amount": 1
                     }
@@ -27882,7 +27882,7 @@
                 "kind": "compare",
                 "subject": {
                   "who": "target",
-                  "condition": "en-flammes"
+                  "etat": "en-flammes"
                 },
                 "op": ">",
                 "value": 0
@@ -27950,7 +27950,7 @@
                 "kind": "compare",
                 "subject": {
                   "who": "target",
-                  "condition": "en-flammes"
+                  "etat": "en-flammes"
                 },
                 "op": ">",
                 "value": 0
@@ -28413,7 +28413,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "L'utilisateur n'a plus aucun contrôle sur ce qu'il perçoit, si tant est qu'il perçoive quoi que ce soit."
+                "texte": "L'utilisateur n'a plus aucun contrôle sur ce qu'il perçoit, si tant est qu'il perçoive quoi que ce soit."
               }
             ]
           }
@@ -28520,7 +28520,7 @@
                 "sum": [
                   3,
                   {
-                    "sl": true
+                    "dr": true
                   }
                 ]
               }
@@ -28531,7 +28531,7 @@
                 "sum": [
                   3,
                   {
-                    "sl": true
+                    "dr": true
                   }
                 ]
               },
@@ -29151,7 +29151,7 @@
                     "kind": "compare",
                     "subject": {
                       "who": "target",
-                      "condition": "empoisonne"
+                      "etat": "empoisonne"
                     },
                     "op": "==",
                     "value": 0
@@ -29185,7 +29185,7 @@
                     "kind": "compare",
                     "subject": {
                       "who": "target",
-                      "condition": "empoisonne"
+                      "etat": "empoisonne"
                     },
                     "op": "==",
                     "value": 0
@@ -29247,7 +29247,7 @@
       ]
     },
     "reach": "Très courte",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -29306,7 +29306,7 @@
       ]
     },
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -29373,7 +29373,7 @@
       ]
     },
     "reach": "Très courte",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -29433,7 +29433,7 @@
       ]
     },
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [
@@ -29492,7 +29492,7 @@
     "ammoRangeMod": {
       "add": 50
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -29554,7 +29554,7 @@
       ]
     },
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [
@@ -29603,7 +29603,7 @@
       ]
     },
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -29735,7 +29735,7 @@
       ]
     },
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -29841,7 +29841,7 @@
       ]
     },
     "reach": "Très courte",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -29872,7 +29872,7 @@
     "passive": [
       {
         "op": "immunitePsy",
-        "psych": [
+        "psychTypes": [
           "peur"
         ],
         "groupe": {
@@ -30103,7 +30103,7 @@
     "effects": [
       {
         "trigger": "onGainCondition",
-        "condition": "hemorragique",
+        "etat": "hemorragique",
         "on": "soi",
         "flow": {
           "kind": "test",
@@ -30223,7 +30223,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [
@@ -30256,7 +30256,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [
@@ -30292,7 +30292,7 @@
     "enc": 1,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [
@@ -30327,7 +30327,7 @@
     "enc": 1,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [
@@ -30366,7 +30366,7 @@
     "ammoRangeMod": {
       "facteur": 0.25
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -30408,7 +30408,7 @@
     "enc": 0,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -30456,7 +30456,7 @@
     "enc": 1,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -30483,7 +30483,7 @@
     "enc": 1,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -30571,7 +30571,7 @@
         ]
       }
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [
@@ -30635,7 +30635,7 @@
     "ammoRangeMod": {
       "facteur": 0.5
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [
@@ -30694,7 +30694,7 @@
                   "id": "en-flammes"
                 },
                 "value": 1,
-                "valuePerSL": {
+                "valueParDR": {
                   "every": 1,
                   "amount": 1
                 }
@@ -30717,7 +30717,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -30765,7 +30765,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [
@@ -30805,7 +30805,7 @@
     "enc": 2,
     "availability": "commune",
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -30858,7 +30858,7 @@
     "enc": 2,
     "availability": "limitee",
     "reach": "Courte",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -30921,7 +30921,7 @@
     "enc": 6,
     "availability": "commune",
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -30980,7 +30980,7 @@
     "availability": "exotique",
     "reach": null,
     "range": 20,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -31048,7 +31048,7 @@
     "range": {
       "bf": 2
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -31106,7 +31106,7 @@
     "range": {
       "bf": 3
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -31163,7 +31163,7 @@
     "availability": "exotique",
     "reach": null,
     "range": 50,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -31227,7 +31227,7 @@
     "availability": "exotique",
     "reach": null,
     "range": 20,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -31286,7 +31286,7 @@
     "enc": 0,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [
@@ -31320,7 +31320,7 @@
     "ammoRangeMod": {
       "facteur": 0.5
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [
@@ -31352,7 +31352,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -31406,7 +31406,7 @@
     "enc": 4,
     "availability": "rare",
     "reach": null,
-    "loc": "Corps",
+    "localisation": "Corps",
     "pa": 3,
     "damage": null,
     "qualities": [
@@ -31482,7 +31482,7 @@
     "enc": null,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -31512,7 +31512,7 @@
         "ops": [
           {
             "op": "narrative",
-            "text": "Manann n'est jamais prévisible. Le sel sacré a 50 % de chances de fonctionner quand il est utilisé pour produire les effets suivants :"
+            "texte": "Manann n'est jamais prévisible. Le sel sacré a 50 % de chances de fonctionner quand il est utilisé pour produire les effets suivants :"
           }
         ]
       }
@@ -31530,7 +31530,7 @@
     "enc": 9,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -31571,7 +31571,7 @@
     "enc": 9,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -31612,7 +31612,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -31668,7 +31668,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -31724,7 +31724,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -31781,7 +31781,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -31830,7 +31830,7 @@
     "enc": null,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -31867,7 +31867,7 @@
     "enc": 1,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -31910,7 +31910,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -32151,7 +32151,7 @@
     "enc": 2,
     "availability": null,
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -32326,7 +32326,7 @@
     "enc": 0,
     "availability": null,
     "reach": "Variable",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -32389,7 +32389,7 @@
     "enc": 0,
     "availability": null,
     "reach": "Variable",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -32452,7 +32452,7 @@
     "enc": 0,
     "availability": null,
     "reach": "Variable",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -32516,7 +32516,7 @@
     "enc": 0,
     "availability": null,
     "reach": "Variable",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -32599,7 +32599,7 @@
     "enc": 0,
     "availability": null,
     "reach": "Variable",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -32695,7 +32695,7 @@
       "langue": "magick",
       "difficulty": "intermediaire",
       "difficulteDesAutresLangues": "difficile",
-      "effets": {
+      "effects": {
         "kind": "si",
         "condition": {
           "kind": "domaineDeLObjet",
@@ -32817,7 +32817,7 @@
         "ops": [
           {
             "op": "narrative",
-            "text": "Le buveur réussit automatiquement n’importe quel Test de Résistance à l’alcool."
+            "texte": "Le buveur réussit automatiquement n’importe quel Test de Résistance à l’alcool."
           }
         ]
       }
@@ -32878,7 +32878,7 @@
         "ops": [
           {
             "op": "narrative",
-            "text": "Le buveur réduit de moitié, arrondi au supérieur, le NI des Sorts et des Rituels."
+            "texte": "Le buveur réduit de moitié, arrondi au supérieur, le NI des Sorts et des Rituels."
           }
         ]
       }
@@ -33120,7 +33120,7 @@
         "ops": [
           {
             "op": "narrative",
-            "text": "Le buveur ressent un besoin irrépressible de dire la vérité. S’il veut mentir, il doit d’abord réussir un Test de **Calme Difficile (−20)**."
+            "texte": "Le buveur ressent un besoin irrépressible de dire la vérité. S’il veut mentir, il doit d’abord réussir un Test de **Calme Difficile (−20)**."
           }
         ]
       }
@@ -33272,7 +33272,7 @@
               },
               {
                 "op": "narrative",
-                "text": "Les Blessures critiques peuvent également être soignées ; reportez-vous au tableau ci-dessous :"
+                "texte": "Les Blessures critiques peuvent également être soignées ; reportez-vous au tableau ci-dessous :"
               }
             ]
           }
@@ -33353,7 +33353,7 @@
         "ops": [
           {
             "op": "narrative",
-            "text": "La potion rend le buveur invisible et il ne peut pas être perçu avec les sens ordinaires."
+            "texte": "La potion rend le buveur invisible et il ne peut pas être perçu avec les sens ordinaires."
           }
         ]
       }
@@ -33414,7 +33414,7 @@
         "ops": [
           {
             "op": "narrative",
-            "text": "Le buveur peut faire un Test d’**Augure Facile (+40)**, en utilisant son Intelligence s’il ne possède pas cette Compétence."
+            "texte": "Le buveur peut faire un Test d’**Augure Facile (+40)**, en utilisant son Intelligence s’il ne possède pas cette Compétence."
           }
         ]
       }
@@ -33544,7 +33544,7 @@
           },
           {
             "op": "narrative",
-            "text": "Ses Bonus de Force et d’Endurance augmentent de 2"
+            "texte": "Ses Bonus de Force et d’Endurance augmentent de 2"
           }
         ]
       }
@@ -34214,7 +34214,7 @@
     "availability": null,
     "reach": null,
     "range": 50,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -34348,7 +34348,7 @@
     "enc": 3,
     "availability": null,
     "reach": null,
-    "loc": "Bras, Corps",
+    "localisation": "Bras, Corps",
     "pa": 3,
     "damage": null,
     "qualities": [
@@ -34391,7 +34391,7 @@
     "enc": 0,
     "availability": null,
     "reach": "Très courte",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -34479,7 +34479,7 @@
     "enc": 1,
     "availability": null,
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -34617,7 +34617,7 @@
     "enc": 1,
     "availability": null,
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -34704,7 +34704,7 @@
     "enc": 1,
     "availability": null,
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -34763,7 +34763,7 @@
     "enc": 1,
     "availability": null,
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -34818,7 +34818,7 @@
     "availability": null,
     "reach": null,
     "range": 20,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -34919,7 +34919,7 @@
     "enc": 0,
     "availability": null,
     "reach": "Personnelle",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -34990,7 +34990,7 @@
     "enc": 0,
     "availability": null,
     "reach": "Personnelle",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "aucun": true
@@ -35078,7 +35078,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -35123,7 +35123,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -35200,7 +35200,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -35251,7 +35251,7 @@
               "durationHours": {
                 "times": {
                   "of": {
-                    "sl": true
+                    "dr": true
                   },
                   "facteur": -1
                 }
@@ -35263,16 +35263,16 @@
                 "id": "sonne"
               },
               "value": 0,
-              "valuePerSL": {
+              "valueParDR": {
                 "every": 1,
                 "amount": 1,
-                "onFailure": true
+                "enCasDEchec": true
               },
               "carried": true,
               "durationHours": {
                 "times": {
                   "of": {
-                    "sl": true
+                    "dr": true
                   },
                   "facteur": -1
                 }
@@ -35296,7 +35296,7 @@
     "enc": 0,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -35347,10 +35347,10 @@
                 "id": "sonne"
               },
               "value": 2,
-              "valuePerSL": {
+              "valueParDR": {
                 "every": 1,
                 "amount": 1,
-                "onFailure": true
+                "enCasDEchec": true
               }
             }
           ]
@@ -35371,7 +35371,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -35454,7 +35454,7 @@
     "enc": 0,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -35537,7 +35537,7 @@
     "enc": 0,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -35632,7 +35632,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -35727,7 +35727,7 @@
     "enc": null,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -35751,7 +35751,7 @@
     "enc": null,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -35775,7 +35775,7 @@
     "enc": null,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -35799,7 +35799,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -35845,7 +35845,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -35886,7 +35886,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -35932,7 +35932,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -35978,7 +35978,7 @@
     "enc": 4,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -36023,7 +36023,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -36068,7 +36068,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -36113,7 +36113,7 @@
     "enc": 2,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -36158,7 +36158,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -36199,7 +36199,7 @@
     "categorie": "melee",
     "availability": null,
     "price": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "hands": 2,
     "subType": {
@@ -36253,7 +36253,7 @@
     "categorie": "melee",
     "availability": null,
     "price": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "hands": 2,
     "subType": {
@@ -36307,7 +36307,7 @@
     "categorie": "melee",
     "availability": null,
     "price": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "subType": {
       "id": "base"
@@ -36362,7 +36362,7 @@
     "categorie": "melee",
     "availability": null,
     "price": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "subType": {
       "id": "base"
@@ -36420,7 +36420,7 @@
     "categorie": "melee",
     "availability": null,
     "price": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "subType": {
       "id": "base"
@@ -36471,7 +36471,7 @@
     "categorie": "melee",
     "availability": null,
     "price": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "subType": {
       "id": "base"
@@ -36552,7 +36552,7 @@
     "categorie": "melee",
     "availability": null,
     "price": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "subType": {
       "id": "base"
@@ -36608,7 +36608,7 @@
     "availability": null,
     "price": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "subType": {
       "id": "entraves"
@@ -36665,7 +36665,7 @@
     "availability": null,
     "price": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "hands": 2,
     "subType": {
@@ -36731,7 +36731,7 @@
     "availability": null,
     "price": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "hands": 2,
     "subType": {
@@ -36797,7 +36797,7 @@
     "availability": null,
     "price": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "hands": 2,
     "subType": {
@@ -36851,7 +36851,7 @@
     "availability": null,
     "price": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "subType": {
       "id": "lancer"
@@ -36920,7 +36920,7 @@
     "availability": null,
     "price": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "subType": {
       "id": "lancer"
@@ -36974,7 +36974,7 @@
     "availability": null,
     "price": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "subType": {
       "id": "lancer"
@@ -37029,7 +37029,7 @@
     "availability": "exotique",
     "price": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "packSize": 4,
@@ -37060,7 +37060,7 @@
     "availability": "exotique",
     "price": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "enc": 2,
@@ -37091,7 +37091,7 @@
     "availability": "exotique",
     "price": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "enc": 1,
@@ -37119,7 +37119,7 @@
     "availability": "exotique",
     "price": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "enc": 1,
@@ -37150,7 +37150,7 @@
     "availability": "exotique",
     "price": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "enc": 0,
@@ -37186,7 +37186,7 @@
     "availability": "exotique",
     "price": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -37223,7 +37223,7 @@
     "availability": null,
     "price": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -37262,7 +37262,7 @@
     "availability": null,
     "price": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -37304,7 +37304,7 @@
     "availability": null,
     "price": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -37343,7 +37343,7 @@
     "availability": null,
     "price": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -37383,7 +37383,7 @@
     "availability": null,
     "price": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -37422,7 +37422,7 @@
     "availability": null,
     "price": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -37464,7 +37464,7 @@
     "availability": null,
     "price": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -37503,7 +37503,7 @@
     "availability": null,
     "price": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -37545,7 +37545,7 @@
     "availability": null,
     "price": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -37604,7 +37604,7 @@
     "availability": null,
     "price": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -37646,7 +37646,7 @@
     "availability": null,
     "price": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -37686,7 +37686,7 @@
       "brass": 0
     },
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -37723,7 +37723,7 @@
     "availability": null,
     "price": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -37776,7 +37776,7 @@
     "label": "Massue d'obsinite",
     "accord": "feminin",
     "categorie": "melee",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "subType": {
       "id": "base"
@@ -37833,7 +37833,7 @@
     "label": "Masse cloutée d'obsinite",
     "accord": "feminin",
     "categorie": "melee",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "subType": {
       "id": "base"
@@ -37897,7 +37897,7 @@
       "id": "vetements-et-accessoires"
     },
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -37933,7 +37933,7 @@
       "id": "vetements-et-accessoires"
     },
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -37969,7 +37969,7 @@
       "id": "possessions-diverses"
     },
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -38001,7 +38001,7 @@
     "label": "Épée de peste",
     "accord": "feminin",
     "categorie": "melee",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "subType": null,
     "availability": null,
@@ -38089,7 +38089,7 @@
     "label": "Bâton de corruption",
     "accord": "masculin",
     "categorie": "melee",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "hands": 2,
     "subType": {
@@ -38149,7 +38149,7 @@
       "id": "possessions-diverses"
     },
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -38185,7 +38185,7 @@
       "id": "possessions-diverses"
     },
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -38217,7 +38217,7 @@
     "label": "Lame du dragon",
     "accord": "feminin",
     "categorie": "melee",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "subType": null,
     "availability": null,
@@ -38275,7 +38275,7 @@
       "id": "vetements-et-accessoires"
     },
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -38329,7 +38329,7 @@
     "label": "Les Lames rouges",
     "accord": "femininPluriel",
     "categorie": "melee",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "subType": null,
     "availability": null,
@@ -38375,7 +38375,7 @@
     "label": "Épée magique de distorsion",
     "accord": "feminin",
     "categorie": "melee",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "subType": null,
     "availability": null,
@@ -38425,7 +38425,7 @@
       "id": "vetements-et-accessoires"
     },
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -38480,7 +38480,7 @@
       "id": "possessions-diverses"
     },
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -38516,7 +38516,7 @@
       "id": "outils-professionnels-et-ateliers"
     },
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -38552,7 +38552,7 @@
       "id": "outils-et-necessaires"
     },
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -38593,7 +38593,7 @@
       "id": "outils-et-necessaires"
     },
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -38634,7 +38634,7 @@
       "id": "outils-et-necessaires"
     },
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -38677,7 +38677,7 @@
       "id": "outils-et-necessaires"
     },
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -38719,7 +38719,7 @@
       "id": "outils-et-necessaires"
     },
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -38760,7 +38760,7 @@
       "id": "outils-et-necessaires"
     },
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -38812,7 +38812,7 @@
       "id": "outils-et-necessaires"
     },
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -38855,7 +38855,7 @@
       "id": "outils-et-necessaires"
     },
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -38896,7 +38896,7 @@
       "id": "vetements-et-accessoires"
     },
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -38932,7 +38932,7 @@
       "id": "vetements-et-accessoires"
     },
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -38976,7 +38976,7 @@
     "label": "Drakesmalice",
     "accord": "feminin",
     "categorie": "melee",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "subType": null,
     "availability": null,
@@ -39026,7 +39026,7 @@
       "id": "vetements-et-accessoires"
     },
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -39087,7 +39087,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -39140,7 +39140,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -39185,7 +39185,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -39233,7 +39233,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -39281,7 +39281,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -39329,7 +39329,7 @@
     "enc": 2,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -39376,7 +39376,7 @@
     "enc": 2,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -39424,7 +39424,7 @@
     "enc": 6,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -39471,7 +39471,7 @@
     "enc": 10,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -39518,7 +39518,7 @@
     "enc": 5,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -39566,7 +39566,7 @@
     "enc": 25,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -39618,7 +39618,7 @@
     "enc": 6,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -39667,7 +39667,7 @@
     "enc": 20,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -39716,7 +39716,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -39747,7 +39747,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -39776,7 +39776,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -39805,7 +39805,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -39834,7 +39834,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -39863,7 +39863,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -39892,7 +39892,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -39921,7 +39921,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -39950,7 +39950,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -39979,7 +39979,7 @@
     "enc": 2,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -40008,7 +40008,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -40037,7 +40037,7 @@
     "enc": 2,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -40066,7 +40066,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -40107,7 +40107,7 @@
     "enc": 3,
     "availability": null,
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -40238,7 +40238,7 @@
     "enc": 3,
     "availability": null,
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -40378,7 +40378,7 @@
     "enc": 3,
     "availability": null,
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -40479,7 +40479,7 @@
     "enc": 1,
     "availability": null,
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -40540,7 +40540,7 @@
     "enc": 1,
     "availability": null,
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -40618,7 +40618,7 @@
     "enc": 3,
     "availability": null,
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -40686,7 +40686,7 @@
     },
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -40740,7 +40740,7 @@
     },
     "availability": null,
     "reach": null,
-    "loc": "Tous",
+    "localisation": "Tous",
     "pa": 4,
     "damage": null,
     "qualities": [
@@ -40807,7 +40807,7 @@
     "enc": 1,
     "availability": null,
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -40868,7 +40868,7 @@
     "enc": 0,
     "availability": null,
     "reach": "Très courte",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -40953,7 +40953,7 @@
     "range": {
       "bf": 1
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "aucun": true
@@ -41040,7 +41040,7 @@
     "enc": 2,
     "availability": null,
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -41096,7 +41096,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [
@@ -41137,7 +41137,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [
@@ -41177,7 +41177,7 @@
     },
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -41233,7 +41233,7 @@
     },
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -41289,7 +41289,7 @@
     },
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -41339,7 +41339,7 @@
     },
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -41382,7 +41382,7 @@
     },
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -41440,7 +41440,7 @@
     },
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -41489,7 +41489,7 @@
     },
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -41531,7 +41531,7 @@
     },
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -41567,7 +41567,7 @@
     },
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -41603,7 +41603,7 @@
     },
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -41639,7 +41639,7 @@
     },
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -41675,7 +41675,7 @@
     },
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -41711,7 +41711,7 @@
     },
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -41755,7 +41755,7 @@
     },
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -41791,7 +41791,7 @@
     },
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -41827,7 +41827,7 @@
     },
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -41889,7 +41889,7 @@
     },
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -41940,7 +41940,7 @@
     },
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -41980,7 +41980,7 @@
     },
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -42022,7 +42022,7 @@
     },
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -42079,7 +42079,7 @@
     },
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -42119,7 +42119,7 @@
     },
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -42197,7 +42197,7 @@
     },
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -42234,7 +42234,7 @@
     "enc": 0,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -42323,7 +42323,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -42382,7 +42382,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -42434,7 +42434,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -42494,7 +42494,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -42549,7 +42549,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -42614,14 +42614,14 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
     "passive": [
       {
         "op": "immunitePsy",
-        "psych": [
+        "psychTypes": [
           "peur"
         ]
       },
@@ -42630,7 +42630,7 @@
         "amount": 2,
         "unite": "dr",
         "contexte": "psych",
-        "psych": [
+        "psychTypes": [
           "terreur"
         ]
       }
@@ -42679,7 +42679,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -42730,7 +42730,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -42843,7 +42843,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -42902,7 +42902,7 @@
     "enc": 0,
     "availability": null,
     "reach": "Très courte",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "aucun": true
@@ -42945,7 +42945,7 @@
     "enc": 2,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -43005,7 +43005,7 @@
     "range": {
       "bf": 2
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "aucun": true
@@ -43086,7 +43086,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -43139,7 +43139,7 @@
     "enc": 0,
     "availability": null,
     "reach": "Personnelle",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "aucun": true
@@ -43215,7 +43215,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -43225,7 +43225,7 @@
         "skill": {
           "id": "perception"
         },
-        "valeur": 75,
+        "value": 75,
         "tailleMin": "petite"
       }
     ],
@@ -43266,7 +43266,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -43318,7 +43318,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -43359,7 +43359,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -43653,7 +43653,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -43718,7 +43718,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -43768,7 +43768,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -43820,14 +43820,14 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
     "specsSource": "sorts",
     "lecture": {
       "sansTest": true,
-      "effets": {
+      "effects": {
         "kind": "si",
         "condition": {
           "kind": "domaineDeLObjet",
@@ -43917,13 +43917,13 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
     "lecture": {
       "sansTest": true,
-      "sort": {
+      "spell": {
         "id": "grands-feux-d-u-zhul"
       }
     },
@@ -43965,7 +43965,7 @@
     "enc": null,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -43989,7 +43989,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -44064,7 +44064,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -44139,7 +44139,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -44285,7 +44285,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -44360,7 +44360,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -44435,7 +44435,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -44510,7 +44510,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -44585,7 +44585,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -44707,7 +44707,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -44829,7 +44829,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -44883,7 +44883,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -44936,7 +44936,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -44989,7 +44989,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -45044,7 +45044,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -45098,7 +45098,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -45151,7 +45151,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -45204,7 +45204,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -45284,7 +45284,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -45363,7 +45363,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -45442,7 +45442,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -45524,7 +45524,7 @@
     "enc": 1,
     "availability": null,
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -45590,7 +45590,7 @@
     "enc": 1,
     "availability": null,
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -45668,7 +45668,7 @@
     "enc": 3,
     "availability": null,
     "reach": null,
-    "loc": "Jambes",
+    "localisation": "Jambes",
     "pa": 2,
     "damage": null,
     "qualities": [
@@ -45719,7 +45719,7 @@
     "enc": 3,
     "availability": null,
     "reach": null,
-    "loc": "Bras, Corps",
+    "localisation": "Bras, Corps",
     "pa": 2,
     "damage": null,
     "qualities": [
@@ -45770,14 +45770,14 @@
     "enc": 2,
     "availability": null,
     "reach": null,
-    "loc": "Tête",
+    "localisation": "Tête",
     "pa": 2,
     "penalitesDePort": [
       {
         "skill": {
           "id": "perception"
         },
-        "valeur": -10
+        "value": -10
       }
     ],
     "damage": null,
@@ -45845,7 +45845,7 @@
     },
     "enc": 3,
     "reach": null,
-    "loc": "Corps",
+    "localisation": "Corps",
     "damage": null,
     "shape": {
       "id": "plastron"
@@ -45891,13 +45891,13 @@
     },
     "enc": 1,
     "reach": null,
-    "loc": "Tête",
+    "localisation": "Tête",
     "penalitesDePort": [
       {
         "skill": {
           "id": "perception"
         },
-        "valeur": -10
+        "value": -10
       }
     ],
     "damage": null,
@@ -45942,7 +45942,7 @@
     },
     "enc": 3,
     "reach": null,
-    "loc": "Bras",
+    "localisation": "Bras",
     "damage": null,
     "shape": {
       "id": "brassards"
@@ -45988,13 +45988,13 @@
     },
     "enc": 3,
     "reach": null,
-    "loc": "Jambes",
+    "localisation": "Jambes",
     "penalitesDePort": [
       {
         "skill": {
           "id": "discretion"
         },
-        "valeur": -10
+        "value": -10
       }
     ],
     "damage": null,
@@ -46042,13 +46042,13 @@
     },
     "enc": 2,
     "reach": null,
-    "loc": "Tête",
+    "localisation": "Tête",
     "penalitesDePort": [
       {
         "skill": {
           "id": "perception"
         },
-        "valeur": -20
+        "value": -20
       }
     ],
     "damage": null,
@@ -46097,7 +46097,7 @@
     "enc": 0,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -46141,7 +46141,7 @@
           "ops": [
             {
               "op": "narrative",
-              "text": "A bearer of a wayshard may use it to aid in Yenlui meditation (page 46) and may make a **Challenging (+0) Pray** Test in order to sense the direction of the nearest waystone."
+              "texte": "A bearer of a wayshard may use it to aid in Yenlui meditation (page 46) and may make a **Challenging (+0) Pray** Test in order to sense the direction of the nearest waystone."
             }
           ]
         }
@@ -46165,7 +46165,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -46204,7 +46204,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -46242,7 +46242,7 @@
     "enc": 2,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -46257,7 +46257,7 @@
         "spec": "ingenieur"
       },
       "difficulty": "accessible",
-      "retire": {
+      "remove": {
         "dice": {
           "n": 2,
           "sides": 10
@@ -46284,7 +46284,7 @@
     "enc": 2,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -46298,7 +46298,7 @@
         "id": "athletisme"
       },
       "difficulty": "complexe",
-      "retire": {
+      "remove": {
         "dice": {
           "n": 1,
           "sides": 10
@@ -46325,7 +46325,7 @@
     "enc": 10,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -46354,7 +46354,7 @@
     "enc": 2,
     "availability": "exotique",
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -46430,7 +46430,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -46527,7 +46527,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -46594,7 +46594,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -46653,7 +46653,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -46753,7 +46753,7 @@
                           "of": {
                             "times": {
                               "of": {
-                                "sl": true
+                                "dr": true
                               },
                               "facteur": -2
                             }
@@ -46768,7 +46768,7 @@
                           "of": {
                             "times": {
                               "of": {
-                                "sl": true
+                                "dr": true
                               },
                               "facteur": -2
                             }
@@ -46879,7 +46879,7 @@
     "enc": 2,
     "availability": "exotique",
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -46924,7 +46924,7 @@
                   "id": "en-flammes"
                 },
                 "value": 0,
-                "valuePerSL": {
+                "valueParDR": {
                   "every": 1,
                   "amount": 1
                 }
@@ -46976,7 +46976,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [
@@ -47023,7 +47023,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [
@@ -47067,7 +47067,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -47129,7 +47129,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -47196,7 +47196,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -47249,7 +47249,7 @@
     "enc": 1,
     "availability": null,
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -47311,7 +47311,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [
@@ -47374,14 +47374,14 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
     "price": null,
     "lecture": {
       "sansTest": true,
-      "sort": {
+      "spell": {
         "id": "portail-d-ombre"
       },
       "condition": {
@@ -47430,7 +47430,7 @@
     "enc": 1,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -47458,7 +47458,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -47495,7 +47495,7 @@
     "enc": 1,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [
@@ -47530,7 +47530,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [
@@ -47565,7 +47565,7 @@
     "enc": 2,
     "availability": null,
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -47649,7 +47649,7 @@
     "enc": 1,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -47694,7 +47694,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -47731,7 +47731,7 @@
     "enc": 2,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -47768,7 +47768,7 @@
     "enc": 0,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -47809,7 +47809,7 @@
     "enc": 3,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -47850,7 +47850,7 @@
     "enc": 1,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -47891,7 +47891,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -47932,7 +47932,7 @@
     "enc": 1,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -47960,7 +47960,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -47984,7 +47984,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -48008,7 +48008,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -48032,7 +48032,7 @@
     "enc": 2,
     "availability": "limitee",
     "reach": null,
-    "loc": "Jambes",
+    "localisation": "Jambes",
     "pa": 2,
     "damage": null,
     "qualities": [
@@ -48069,7 +48069,7 @@
     "enc": 20,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [
@@ -48087,7 +48087,7 @@
         "skill": {
           "id": "forgeage-de-runes"
         },
-        "valeur": 20
+        "value": 20
       }
     ],
     "lecture": {
@@ -48157,7 +48157,7 @@
     "enc": 1,
     "availability": "commune",
     "reach": null,
-    "loc": "Tête",
+    "localisation": "Tête",
     "pa": 2,
     "damage": null,
     "qualities": [
@@ -48183,7 +48183,7 @@
         "skill": {
           "id": "perception"
         },
-        "valeur": -10
+        "value": -10
       }
     ],
     "passive": [
@@ -48209,7 +48209,7 @@
     "enc": 4,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -48250,7 +48250,7 @@
     "enc": 3,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -48298,7 +48298,7 @@
                 "op": "testMod",
                 "amount": 20,
                 "contexte": "psych",
-                "psych": [
+                "psychTypes": [
                   "terreur"
                 ]
               },
@@ -48334,7 +48334,7 @@
     "enc": 2,
     "availability": null,
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -48434,7 +48434,7 @@
     "enc": 2,
     "availability": null,
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -48550,7 +48550,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -48609,7 +48609,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -48671,7 +48671,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -48732,7 +48732,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -48842,7 +48842,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -48960,7 +48960,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -49056,7 +49056,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -49158,7 +49158,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -49251,7 +49251,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -49343,7 +49343,7 @@
     "enc": 1,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -49369,7 +49369,7 @@
     },
     "lecture": {
       "sansTest": true,
-      "sort": {
+      "spell": {
         "id": "carreau-de-la-mort-ardente"
       },
       "condition": {
@@ -49379,7 +49379,7 @@
           "id": "sceptre-qui-se-recharge"
         }
       },
-      "effets": {
+      "effects": {
         "kind": "sequence",
         "etapes": [
           {
@@ -49442,7 +49442,7 @@
     "enc": 1,
     "availability": null,
     "reach": "Moyenne",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -49512,7 +49512,7 @@
       "brass": 0
     },
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -49553,7 +49553,7 @@
       "brass": 0
     },
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -49605,7 +49605,7 @@
       "brass": 0
     },
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -49646,7 +49646,7 @@
       "brass": 0
     },
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -49738,7 +49738,7 @@
       "brass": 0
     },
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -49801,7 +49801,7 @@
       "brass": 0
     },
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -49865,7 +49865,7 @@
     "ammoRangeMod": {
       "facteur": 0.25
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [
@@ -49908,7 +49908,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -49948,7 +49948,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -49972,7 +49972,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -49996,7 +49996,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -50020,7 +50020,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -50044,7 +50044,7 @@
     "enc": 1,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -50085,7 +50085,7 @@
     "enc": 3,
     "availability": "exotique",
     "reach": null,
-    "loc": "Corps",
+    "localisation": "Corps",
     "pa": 2,
     "damage": null,
     "qualities": [
@@ -50136,7 +50136,7 @@
     "enc": 3,
     "availability": "exotique",
     "reach": null,
-    "loc": "Corps",
+    "localisation": "Corps",
     "pa": 2,
     "damage": null,
     "qualities": [
@@ -50187,14 +50187,14 @@
     "enc": 1,
     "availability": "exotique",
     "reach": null,
-    "loc": "Tête",
+    "localisation": "Tête",
     "pa": 2,
     "penalitesDePort": [
       {
         "skill": {
           "id": "perception"
         },
-        "valeur": -10
+        "value": -10
       }
     ],
     "damage": null,
@@ -50243,14 +50243,14 @@
     "enc": 1,
     "availability": "exotique",
     "reach": null,
-    "loc": "Tête",
+    "localisation": "Tête",
     "pa": 2,
     "penalitesDePort": [
       {
         "skill": {
           "id": "perception"
         },
-        "valeur": -10
+        "value": -10
       }
     ],
     "damage": null,
@@ -50299,7 +50299,7 @@
     "enc": 3,
     "availability": "exotique",
     "reach": null,
-    "loc": "Bras",
+    "localisation": "Bras",
     "pa": 2,
     "damage": null,
     "qualities": [
@@ -50350,7 +50350,7 @@
     "enc": 3,
     "availability": "exotique",
     "reach": null,
-    "loc": "Bras",
+    "localisation": "Bras",
     "pa": 2,
     "damage": null,
     "qualities": [
@@ -50401,14 +50401,14 @@
     "enc": 3,
     "availability": "exotique",
     "reach": null,
-    "loc": "Jambes",
+    "localisation": "Jambes",
     "pa": 2,
     "penalitesDePort": [
       {
         "skill": {
           "id": "discretion"
         },
-        "valeur": -10
+        "value": -10
       }
     ],
     "damage": null,
@@ -50460,14 +50460,14 @@
     "enc": 3,
     "availability": "exotique",
     "reach": null,
-    "loc": "Jambes",
+    "localisation": "Jambes",
     "pa": 2,
     "penalitesDePort": [
       {
         "skill": {
           "id": "discretion"
         },
-        "valeur": -10
+        "value": -10
       }
     ],
     "damage": null,
@@ -50519,14 +50519,14 @@
     "enc": 2,
     "availability": "exotique",
     "reach": null,
-    "loc": "Tête",
+    "localisation": "Tête",
     "pa": 2,
     "penalitesDePort": [
       {
         "skill": {
           "id": "perception"
         },
-        "valeur": -20
+        "value": -20
       }
     ],
     "damage": null,
@@ -50578,14 +50578,14 @@
     "enc": 2,
     "availability": "exotique",
     "reach": null,
-    "loc": "Tête",
+    "localisation": "Tête",
     "pa": 2,
     "penalitesDePort": [
       {
         "skill": {
           "id": "perception"
         },
-        "valeur": -20
+        "value": -20
       }
     ],
     "damage": null,
@@ -50637,14 +50637,14 @@
     "enc": 2,
     "availability": "exotique",
     "reach": null,
-    "loc": "Tête",
+    "localisation": "Tête",
     "pa": 2,
     "penalitesDePort": [
       {
         "skill": {
           "id": "perception"
         },
-        "valeur": -20
+        "value": -20
       }
     ],
     "damage": null,
@@ -50703,7 +50703,7 @@
     "enc": 2,
     "availability": "exotique",
     "reach": null,
-    "loc": "Corps",
+    "localisation": "Corps",
     "pa": 2,
     "damage": null,
     "qualities": [
@@ -50758,7 +50758,7 @@
     "enc": 0,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -50802,7 +50802,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -50930,7 +50930,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -50988,7 +50988,7 @@
     "enc": 0,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -51033,7 +51033,7 @@
           "ops": [
             {
               "op": "ignoreAnimosity",
-              "psychologies": [
+              "psychTypes": [
                 "frenesie",
                 "prejuge",
                 "animosite",
@@ -51045,7 +51045,7 @@
               "skills": [
                 "calme"
               ],
-              "psychologies": [
+              "psychTypes": [
                 "peur",
                 "terreur"
               ],
@@ -51080,7 +51080,7 @@
     "enc": 0,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -51151,7 +51151,7 @@
     "enc": 0,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -51222,7 +51222,7 @@
     "enc": 1,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -51257,7 +51257,7 @@
       {
         "op": "incomingSpellDRMod",
         "amount": -3,
-        "domaines": [
+        "domains": [
           "sorcellerie",
           "demonologie",
           "necromancie",
@@ -51281,7 +51281,7 @@
     "enc": 1,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [
@@ -51330,7 +51330,7 @@
     "enc": 0,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -51371,7 +51371,7 @@
     "enc": 1,
     "availability": "exotique",
     "reach": "Courte",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -51438,7 +51438,7 @@
     "enc": 3,
     "availability": "exotique",
     "reach": "Longue",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -51504,7 +51504,7 @@
     "enc": 0,
     "availability": "exotique",
     "reach": "Personnelle",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -51568,7 +51568,7 @@
     "enc": 1,
     "availability": "exotique",
     "reach": "Courte",
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -51640,7 +51640,7 @@
     "availability": "exotique",
     "reach": null,
     "range": 48,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -51705,7 +51705,7 @@
     "availability": "exotique",
     "reach": null,
     "range": 10,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -51775,7 +51775,7 @@
     "range": {
       "bf": 4
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": true,
@@ -51830,7 +51830,7 @@
     "enc": 1,
     "availability": "exotique",
     "reach": null,
-    "loc": "Corps",
+    "localisation": "Corps",
     "pa": 2,
     "damage": null,
     "qualities": [
@@ -51957,7 +51957,7 @@
     "enc": 1,
     "availability": "exotique",
     "reach": null,
-    "loc": "Tête",
+    "localisation": "Tête",
     "pa": 2,
     "damage": null,
     "qualities": [],
@@ -51998,7 +51998,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -52037,7 +52037,7 @@
           {
             "op": "echecDExposition",
             "volet": "froid",
-            "retire": true
+            "remove": true
           }
         ]
       }
@@ -52056,7 +52056,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -52182,7 +52182,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -52293,7 +52293,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -52495,7 +52495,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -52682,7 +52682,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -52817,7 +52817,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -52865,7 +52865,7 @@
             "psychType": {
               "id": "haine"
             },
-            "cible": {
+            "target": {
               "id": "tout"
             }
           },
@@ -52943,7 +52943,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -53019,13 +53019,13 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
     "lecture": {
       "sansTest": true,
-      "sort": {
+      "spell": {
         "id": "illusion"
       }
     },
@@ -53066,7 +53066,7 @@
     "enc": null,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -53103,7 +53103,7 @@
     "enc": 0,
     "availability": null,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -53178,7 +53178,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -53224,7 +53224,7 @@
     "enc": 0,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -53269,7 +53269,7 @@
     "enc": 2,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -53330,7 +53330,7 @@
     "enc": 2,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -53391,7 +53391,7 @@
     "enc": 0,
     "availability": "limitee",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -53436,7 +53436,7 @@
     "enc": 0,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -53481,7 +53481,7 @@
     "enc": 0,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -53526,7 +53526,7 @@
     "enc": 0,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -53571,7 +53571,7 @@
     "enc": 0,
     "availability": "rare",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -53625,7 +53625,7 @@
     "enc": 0,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -53668,7 +53668,7 @@
       "id": "explosifs"
     },
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "range": {
       "bf": 1
@@ -53717,7 +53717,7 @@
                   "id": "en-flammes"
                 },
                 "value": 0,
-                "valuePerSL": {
+                "valueParDR": {
                   "every": 1,
                   "amount": 1
                 }
@@ -53790,7 +53790,7 @@
       "id": "explosifs"
     },
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "range": {
       "bf": 1
@@ -53840,7 +53840,7 @@
                   "id": "en-flammes"
                 },
                 "value": 5,
-                "valuePerSL": {
+                "valueParDR": {
                   "every": 1,
                   "amount": 1
                 }
@@ -53902,7 +53902,7 @@
     },
     "enc": 0,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -53950,7 +53950,7 @@
     },
     "enc": 0,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -54005,7 +54005,7 @@
     },
     "enc": 0,
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -54080,7 +54080,7 @@
     "range": {
       "bf": 1
     },
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": {
       "plusBF": false,
@@ -54172,7 +54172,7 @@
     "enc": 0,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],
@@ -54230,7 +54230,7 @@
     "enc": 0,
     "availability": "exotique",
     "reach": null,
-    "loc": null,
+    "localisation": null,
     "pa": null,
     "damage": null,
     "qualities": [],

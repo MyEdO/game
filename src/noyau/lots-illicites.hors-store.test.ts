@@ -82,7 +82,7 @@ describe('la Condition `lotsIllicites`', () => {
 describe('l’op du monde `lotsIllicites`', () => {
   it('saisit les lots illicites de chaque porteur et le dit porteur par porteur', () => {
     const banc = monter({ charrette: [LAINE, SEL, VIN], cale: [TRACT, LAINE], ici: B });
-    expect(jouer(banc, { op: 'lotsIllicites', sort: 'saisis' })).toMatchObject([
+    expect(jouer(banc, { op: 'lotsIllicites', devenir: 'saisis' })).toMatchObject([
       { genre: 'chargement', cible: 'g1', contenu: 'cargaison', valeur: -10, total: 20, objet: { id: 'sel' }, porteur: { id: CHARRETTE } },
       { genre: 'chargement', cible: 'g1', contenu: 'cargaison', valeur: -10, total: 10, objet: { id: 'vin-eau-de-vie' }, porteur: { id: CHARRETTE } },
       { genre: 'chargement', contenu: 'cargaison', valeur: -5, total: 10, objet: { id: 'laine-terre' } },
@@ -92,7 +92,7 @@ describe('l’op du monde `lotsIllicites`', () => {
 
   it('met chacun en règle pour la nature dont il répond là, sans toucher aux licites', () => {
     const banc = monter({ charrette: [LAINE, SEL, VIN], cale: [TRACT], ici: B });
-    const op = { op: 'lotsIllicites', sort: 'enRegle' } as const;
+    const op = { op: 'lotsIllicites', devenir: 'enRegle' } as const;
     const faits = jouer(banc, op);
     expect(faits).toMatchObject([{ genre: 'effet', cible: 'g1', op, valeur: 1 }, { genre: 'effet', op, valeur: 1 }]);
     expect(faits.map((f) => f.cible)).toHaveLength(new Set(faits.map((f) => f.cible)).size);
@@ -103,7 +103,7 @@ describe('l’op du monde `lotsIllicites`', () => {
   it('sans lot illicite, ne change ni ne dit rien, en route comprise', () => {
     const banc = monter({ charrette: [LAINE], ici: null });
     const avant = porte(banc);
-    expect([jouer(banc, { op: 'lotsIllicites', sort: 'saisis' }), porte(banc)]).toEqual([[], avant]);
+    expect([jouer(banc, { op: 'lotsIllicites', devenir: 'saisis' }), porte(banc)]).toEqual([[], avant]);
   });
 });
 

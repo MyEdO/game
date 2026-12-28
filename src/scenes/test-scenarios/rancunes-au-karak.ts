@@ -26,8 +26,8 @@ const construireNarratif = (): NarratifBlock => ({
   ambitions: [
     {
       id: 'rancune-du-pont', titre: 'Le pont souillé', desc: 'Des gobelins ont pris le pont des ancêtres.',
-      sorte: { id: 'rancune' }, cible: { id: 'peau-verte' },
-      etapes: [{ id: 'pont-repris', desc: 'Abattre un gobelin du pont.', when: { kind: 'abattu', cible: { id: 'peau-verte' } } }],
+      sorte: { id: 'rancune' }, target: { id: 'peau-verte' },
+      etapes: [{ id: 'pont-repris', desc: 'Abattre un gobelin du pont.', when: { kind: 'abattu', target: { id: 'peau-verte' } } }],
     },
     {
       id: 'rancune-du-peage', titre: 'Le péage volé', desc: 'Un péage payé deux fois, jamais rendu.',
@@ -36,8 +36,8 @@ const construireNarratif = (): NarratifBlock => ({
     },
     {
       id: 'rancune-des-mineurs', titre: 'Le sang des mineurs', desc: 'Trois mineurs du clan ne sont jamais remontés.',
-      sorte: { id: 'rancune-de-sang' }, cible: { id: 'mort-vivant' },
-      etapes: [{ id: 'mineurs-venges', desc: 'Abattre trois morts-vivants.', when: { kind: 'abattu', cible: { id: 'mort-vivant' }, min: 3 } }],
+      sorte: { id: 'rancune-de-sang' }, target: { id: 'mort-vivant' },
+      etapes: [{ id: 'mineurs-venges', desc: 'Abattre trois morts-vivants.', when: { kind: 'abattu', target: { id: 'mort-vivant' }, min: 3 } }],
     },
   ],
 });
@@ -70,7 +70,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
     nodes: [{
       id: 'accueil',
       desc: '« Le Livre est ouvert. Parlez. »',
-      choices: [
+      choix: [
         {
           id: 'plaider-pour-le-groupe',
           label: '« Ouvrez-nous la salle des anciens. »',

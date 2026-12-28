@@ -44,7 +44,7 @@ const bete = (plus: object = {}) => ({ modele: { type: 'creature', id: BETE_DE_F
 const char = (plus: object = {}) => ({ modele: { type: 'vehicle', id: CHAR }, ...plus });
 const outil = (plus: object = {}) => ({ modele: { type: 'trapping', id: OUTIL }, ...plus });
 const revenu = (id: string, plus: object = {}) => ({ id, label: `Source ${id}`, tests: [RAGOT], statut: { tier: 'argent', standing: 2 }, ...plus });
-const niveau = (plus: object = {}) => ({ cout: { montant: { brass: 100 }, payeur: 'heros' }, credit: { minimum: 0, interet: 1 }, source, ...plus });
+const niveau = (plus: object = {}) => ({ price: { montant: { brass: 100 }, payeur: 'heros' }, credit: { minimum: 0, interet: 1 }, source, ...plus });
 const marque = (id: string, plus: object) => ({ id, label: `Marque ${id}`, ...plus });
 const choix = (id: string, parmi: string[], plus: object = {}) => ({ id, parmi, ...plus });
 

@@ -59,13 +59,13 @@ describe('apparence décidée à la naissance', () => {
       itemFromTrappingRef({ id: 'arme-simple' }, idsDeTest),
       itemFromGive({ trappingId: 'arme-simple' }, idsDeTest),
       itemFromTrappingById('arme-simple', idsDeTest, undefined, { espece: 'humains-reiklander' }),
-    ]) expect(objet).not.toHaveProperty('apparence');
+    ]) expect(objet).not.toHaveProperty('appearance');
   });
 
   it('les listes sont alternatives sur un axe, et les axes renseignés sont cumulatifs', () => {
     poserVariantesDeNaissance(varianteDeNaissance({ species: ['humains-reiklander', 'nains'], classes: ['guerriers'] }));
     expect(itemFromTrappingById('arme-simple', idsDeTest, undefined, { espece: 'nains', classe: 'guerriers' })?.apparence).toBe('naissance-naine');
-    expect(itemFromTrappingById('arme-simple', idsDeTest, undefined, { espece: 'nains', classe: 'courtisans' })).not.toHaveProperty('apparence');
+    expect(itemFromTrappingById('arme-simple', idsDeTest, undefined, { espece: 'nains', classe: 'courtisans' })).not.toHaveProperty('appearance');
   });
 
   it('la spécificité prime, puis l’id tranche sans dépendre de l’ordre du catalogue', () => {
@@ -80,7 +80,7 @@ describe('apparence décidée à la naissance', () => {
 
   it('la naissance ne change pas la forme de départ et ne choisit pas une variante sans étiquette', () => {
     poserVariantesDeNaissance(varianteDeNaissance({ shape: { id: 'hache' } }), varianteDeNaissance({ id: 'sans-etiquette', species: undefined }));
-    expect(itemFromTrappingById('arme-simple', idsDeTest, undefined, { espece: 'nains' })).not.toHaveProperty('apparence');
+    expect(itemFromTrappingById('arme-simple', idsDeTest, undefined, { espece: 'nains' })).not.toHaveProperty('appearance');
   });
 
   it('une décision d’auteur prime le contexte, même en son absence', () => {

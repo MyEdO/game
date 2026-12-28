@@ -16,7 +16,7 @@ type PorteurDEffets = { readonly activeEffects?: readonly ActiveEffect[] };
 export const maladieDeclaree = (d: Pick<Disease, 'phase'>): boolean => d.phase !== 'incubation';
 
 /** LDB 20 l.157 */
-function symptomPassive(symptome: EntreeDuDataset<'symptoms'>, severity: DiseaseSymptom['severity']): OpPassive[] {
+function symptomPassive(symptome: EntreeDuDataset<'symptoms'>, severity: DiseaseSymptom['gravite']): OpPassive[] {
   const out: OpPassive[] = [...(symptome.passive ?? [])];
   if (!severity) return out;
   for (const palier of symptomSeveritySchema.options) {
@@ -34,7 +34,7 @@ function symptomPassive(symptome: EntreeDuDataset<'symptoms'>, severity: Disease
  *  même État, Trait psychologique de la même Cible ? LDB 20 l.157 ; FOH 48 l.23, l.33 */
 function memeCible(a: GameOp, b: GameOp): boolean {
   if (a.op === 'condition') return b.op === 'condition' && a.id.id === b.id.id;
-  if (a.op === 'grantPsychTrait') return b.op === 'grantPsychTrait' && (a.cible && cibleDeRef(a.cible)) === (b.cible && cibleDeRef(b.cible));
+  if (a.op === 'grantPsychTrait') return b.op === 'grantPsychTrait' && (a.target && cibleDeRef(a.target)) === (b.target && cibleDeRef(b.target));
   return (a.op === 'testMod' || a.op === 'charMod') && a.op === b.op && a.characteristic != null && a.characteristic === (b as typeof a).characteristic;
 }
 
@@ -49,7 +49,7 @@ export function symptomSuppressed(c: PorteurDEffets, symptomId: string): boolean
 }
 
 /** La plus grave de deux gravités, l'absence comprise. LDB 20 l.159 */
-export const plusGrave = (a: DiseaseSymptom['severity'], b: DiseaseSymptom['severity']): DiseaseSymptom['severity'] =>
+export const plusGrave = (a: DiseaseSymptom['gravite'], b: DiseaseSymptom['gravite']): DiseaseSymptom['gravite'] =>
   [a, b].includes('grave') ? 'grave' : a ?? b;
 
 const ECHELON_INFERIEUR: Record<'moderee' | 'grave', 'moderee' | undefined> = { grave: 'moderee', moderee: undefined };
@@ -62,7 +62,7 @@ export function attenuationEchelons(c: PorteurDEffets, diseaseId: string, sympto
 
 /** LDB 20 l.159 */
 export function severiteEffective(c: PorteurDEffets, diseaseId: string, inst: DiseaseSymptom): 'moderee' | 'grave' | undefined {
-  let sev = inst.severity;
+  let sev = inst.gravite;
   for (let n = attenuationEchelons(c, diseaseId, inst.symptom); n > 0 && sev; n--) sev = ECHELON_INFERIEUR[sev];
   return sev;
 }
@@ -86,8 +86,8 @@ export function activeSymptoms(c: PorteurDeSymptomes): SymptomeActif[] {
 }
 
 /** La sévérité que joue l'instance `s`, l'atténuation de sa maladie comprise. LDB 20 l.159 */
-export function severiteDuSymptome(c: PorteurDEffets, s: SymptomeActif): DiseaseSymptom['severity'] {
-  return 'maladie' in s.origine ? severiteEffective(c, s.origine.maladie.id, s.inst) : s.inst.severity;
+export function severiteDuSymptome(c: PorteurDEffets, s: SymptomeActif): DiseaseSymptom['gravite'] {
+  return 'maladie' in s.origine ? severiteEffective(c, s.origine.maladie.id, s.inst) : s.inst.gravite;
 }
 
 /** LDB 20 l.12-14, l.157-159 ; LDB 72 l.28 ; MSRC 16 l.140 */

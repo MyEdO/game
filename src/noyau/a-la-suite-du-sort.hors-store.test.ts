@@ -63,11 +63,11 @@ const EXPLOSE = sort('sang-qui-explose', {
   duration: { kind: 'rounds', value: 1 },
   effects: ops('target', { op: 'effetsDeclenches', jusquALaFinDuTourDuPorteur: true, effects: [{ trigger: 'onTurnStart', on: 'soi', flow: ops('target', { op: 'wounds', amount: 10, ignoreTB: true, ignoreAP: true }) }] }),
   declenches: [{ trigger: 'onDeath', on: { near: 'soi', radiusM: 2 }, flow: si(PAR_CE_SORT, ops('target', {
-    op: 'wounds', amount: { sum: [1, { bonusOf: 'force-mentale' }] }, perSL: { every: 1, amount: 1, de: 'incantation' }, ignoreTB: false, ignoreAP: false,
+    op: 'wounds', amount: { sum: [1, { bonusOf: 'force-mentale' }] }, parDR: { every: 1, amount: 1, de: 'incantation' }, ignoreTB: false, ignoreAP: false,
   })) }],
 });
 const TANT_QUE = sort('tant-que-son-etat-tient', {
-  duration: { kind: 'special', text: 'Spéciale' },
+  duration: { kind: 'special', texte: 'Spéciale' },
   effects: ops('target', etat('empetre'), { op: 'effetsDeclenches', effet: 'bourbier-d-abattement', sansEcheance: true, effects: [
     { trigger: 'onRoundEnd', on: 'soi', flow: si({ kind: 'not', of: sousLEtat('empetre') }, ops('target', { op: 'leverLEffetDurable', effet: 'bourbier-d-abattement' })) },
   ] }),

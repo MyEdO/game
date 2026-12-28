@@ -16,8 +16,8 @@ import type { Combatant, ItemInstance } from './types';
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const BATON = 'baton-de-test';
 const LISTE = { ...SORT_COMMUN, id: 'sort-liste-de-test', commun: undefined };
-const DU_CHAOS = { ...LISTE, id: 'sort-du-chaos-de-test', family: 'chaos' };
-const MINEUR = { ...LISTE, id: 'sort-mineur-de-test', family: 'mineure' };
+const DU_CHAOS = { ...LISTE, id: 'sort-du-chaos-de-test', famille: 'chaos' };
+const MINEUR = { ...LISTE, id: 'sort-mineur-de-test', famille: 'mineure' };
 const passive = [{ op: 'castingNumberMod', modificateur: { delta: -1, min: 0, scope: { domains: ['$arg'], commun: true }, source: SOURCE } }];
 const CAT = catalogueAvec({
   'domains.json': [{ ...DOMAINE_A, extraSpells: [LISTE.id] as never }, DOMAINE_B],

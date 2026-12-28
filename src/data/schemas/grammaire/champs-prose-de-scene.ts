@@ -20,7 +20,7 @@ export const PROSES_NOMMEES = {
   'narratif.origines[].selonLePersonnage[].desc': { champ: 'desc', label: 'ce que le personnage y change', regime: 'narration', presence: 'requis', porteur: 'folio' },
   'grantFavor.desc': { champ: 'desc', label: 'faveur', regime: 'narration', presence: 'requis', porteur: 'adresse' },
   'stake.authored': { champ: 'authored', label: 'enjeu rédigé', regime: 'narration', presence: 'requis', porteur: 'folio' },
-  'narrative.text': { champ: 'text', label: 'texte', regime: 'narration', presence: 'requis', porteur: 'folio' },
+  'narrative.texte': { champ: 'texte', label: 'texte', regime: 'narration', presence: 'requis', porteur: 'folio' },
   'flow.choice.invite': { champ: 'invite', label: 'invite', regime: 'narration', presence: 'requis', porteur: 'folio' },
   'dialogues[].nodes[].desc': { champ: 'desc', label: 'réplique', regime: 'narration', presence: 'requis', porteur: 'adresse' },
   'journal.desc': { champ: 'desc', label: 'texte', regime: 'narration', presence: 'requis', porteur: 'adresse' },

@@ -224,7 +224,7 @@ describe('ouvrirLeRepos / choix par héros', () => {
     banc.setState({ pendingCascade: bande('bande-dz1') });
     banc.getState().jetValider('cascade');
     const fievre = () => banc.getState().party[0].diseases![0].symptoms.find((s) => s.symptom === 'fievre');
-    expect(fievre()!.severity, '1er échec : la Fièvre passe Grave').toBe('grave');
+    expect(fievre()!.gravite, '1er échec : la Fièvre passe Grave').toBe('grave');
 
     banc.setState({ pendingCascade: bande('bande-dz2') });
     banc.getState().jetValider('cascade');
@@ -361,7 +361,7 @@ describe('repos MULTI-JOURS (#347) — chaîne de cascades nuit-par-nuit, jamais
     expect(banc.getState().pendingRest).toBeNull(); // basculé en cascade, plus de bilan
     const cas1 = banc.getState().pendingCascade!;
     expect(cas1.purpose).toBe('night');
-    expect(cas1.restNights).toEqual({ p: expect.objectContaining({ days: 4 }), nightsLeft: 3 }); // 3 nuits ENCORE à enchaîner
+    expect(cas1.restNights).toEqual({ p: expect.objectContaining({ jours: 4 }), nightsLeft: 3 }); // 3 nuits ENCORE à enchaîner
     const faim1 = cas1.participants.find((s) => s.kind === 'faim')!;
     expect(faim1).toBeTruthy();
     expect(banc.getState().party[0].hunger!.tests).toBe(0); // DIFFÉRÉ, pas roulé en eager
@@ -518,8 +518,8 @@ describe('effet `rest` (éditeur)', () => {
   it('trois qualités : la nuit à l’auberge porte la qualité de l’effet, et le schéma refuse une autre', () => {
     applyEffects(banc.getState, banc.setState, [{ type: 'rest', lodging: 'auberge', qualiteDuRepos: 'grande' }]);
     expect(banc.getState().pendingRest!.quality).toBe('grande');
-    expect(restSchema.safeParse({ type: 'rest', quality: 'grande' }).success).toBe(true);
-    expect(restSchema.safeParse({ type: 'rest', quality: 'luxe' }).success).toBe(false);
+    expect(restSchema.safeParse({ type: 'rest', qualiteDuRepos: 'grande' }).success).toBe(true);
+    expect(restSchema.safeParse({ type: 'rest', qualiteDuRepos: 'luxe' }).success).toBe(false);
   });
 });
 

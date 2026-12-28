@@ -56,7 +56,7 @@ poserLeDataset('siegeEngines', (l) => {
 poserLeDataset('vehicles', (l) => {
   const { vues: _vues, sommetDesVues: _sommet, traction: _traction, manoeuvre: _manoeuvre, propulsions: _propulsions, reserve: _reserve, ...charrette } = l.find((v) => v.id === 'charrette')!;
   const place = (id: Station, nombre: number, bord: string) => ({ station: { id }, count: nombre, bord: { id: bord } });
-  const engin = (id: string, table: Table, ouvertPar: Etat) => ({ ...charrette, id, label: id, hull: { char: { endurance: 80, B: 80 }, bodyShape: 'vehicule' as const }, bords: [{ id: 'dedans', places: 9, ferme: true as const, ouvertPar: { id: ouvertPar } }, { id: 'dessus', places: 3 }],
+  const engin = (id: string, table: Table, ouvertPar: Etat) => ({ ...charrette, id, label: id, hull: { char: { endurance: 80, B: 80 }, bodyShape: 'vehicule' as const }, bords: [{ id: 'dedans', places: 9, closed: true as const, ouvertPar: { id: ouvertPar } }, { id: 'dessus', places: 3 }],
     stations: [place('locomotion', 1, 'dedans'), place('chaudiere', 1, 'dedans'), place('tir', 3, 'dedans'), place('trappe', 2, 'dessus')], tableDeCoque: { id: table } });
   return [...l, engin('tank-de-test', 'engin-a-vapeur', 'acces-detruit'), engin('manege-de-test', MANEGE as Table, 'fuite-de-vapeur')];
 });
@@ -258,7 +258,7 @@ describe('un accès (EW 19 l.131)', () => {
     const { propulsions: _betes, ...fiche } = vehiculesJson.find((v) => v.id === 'diligence')!;
     const refus = (bord: object): number => parserSousCatalogue(vehiculesSchema, [{ ...fiche, bords: [bord] }], cat()).error?.issues.filter((i) => i.path.includes('ouvertPar')).length ?? 0;
     const dedans = { id: 'dedans', places: 9 }, ouvertPar = { id: 'acces-detruit' };
-    expect([{ ferme: true }, { ferme: true, ouvertPar }, { ouvertPar }, { ferme: true, ouvertPar: { id: 'inconnu' } }].map((x) => refus({ ...dedans, ...x }))).toEqual([0, 0, 1, 1]);
+    expect([{ closed: true }, { closed: true, ouvertPar }, { ouvertPar }, { closed: true, ouvertPar: { id: 'inconnu' } }].map((x) => refus({ ...dedans, ...x }))).toEqual([0, 0, 1, 1]);
   });
 });
 
@@ -309,7 +309,7 @@ describe('reprise et table à plusieurs', () => {
 
 it('le schéma refuse une visée qui ne mène nulle part', () => {
   const fautes = (visee: object, autres = false): string => {
-    const relanceSi = { kind: 'compare', subject: { who: 'target', condition: 'epave' }, op: '>=', value: 1 };
+    const relanceSi = { kind: 'compare', subject: { who: 'target', etat: 'epave' }, op: '>=', value: 1 };
     const document = { ...RESSORT, entries: RESSORT.entries.map((e, i) => (i ? { ...e, ...(autres ? { relanceSi } : {}) } : { ...e, siVise: [visee] })) };
     return parserSousCatalogue(critiquesSchema, [document], cat()).error?.issues.map((i) => i.message).join() ?? '';
   };

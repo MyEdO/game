@@ -32,16 +32,16 @@ const rangee = (id: string, min: number, max: number | null, reste: object = {})
 const etat = (id: string, value = 1) => ({ op: 'condition', id: { id }, value });
 const RANGEES = [
   rangee('rien', 1, 20),
-  rangee('dr', 21, 30, { ops: [{ ...etat('sonne'), valuePerSL: { every: 1, amount: 1, apresLePremier: true } }] }),
+  rangee('dr', 21, 30, { ops: [{ ...etat('sonne'), valueParDR: { every: 1, amount: 1, apresLePremier: true } }] }),
   rangee('hasard', 31, 40, { sortAuHasard: { radiusM: 10 } }),
   rangee('aire', 41, 50, { ops: [etat('extenue')], autour: { radiusM: 10, parmi: { kind: 'has', who: 'target', what: 'group', ref: { id: 'orcs' } }, auLanceur: [etat('a-terre')] } }),
   rangee('oubli', 51, 60, { ops: [{ op: 'oublierLeSort', auHasard: true }] }),
-  rangee('poussee', 61, 70, { test: { gate: { kind: 'has', who: 'target', what: 'group', ref: { id: 'gobelins' } }, test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' }, onFail: [etat('assourdi')] } }),
+  rangee('poussee', 61, 70, { test: { gate: { kind: 'has', who: 'target', what: 'group', ref: { id: 'gobelins' } }, test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' }, echec: [etat('assourdi')] } }),
   rangee('milieu', 71, 100),
   rangee('ouverte', 101, null),
 ];
 const CHANCE = { id: 'chance-de-test', label: 'Chance de test', dr: 1, attribut: [{ trigger: 'onCastResolved', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'gainResource', resource: 'fortune', amount: 1, finDeRencontre: true }] } } }] };
-const PETIT = { ...SORT_COMMUN, id: 'petit-sort-de-test', label: 'Petit Sort', family: 'mineure' as const, commun: undefined, cn: 0 };
+const PETIT = { ...SORT_COMMUN, id: 'petit-sort-de-test', label: 'Petit Sort', famille: 'mineure' as const, commun: undefined, cn: 0 };
 const GRAND = { ...SORT_A, id: 'grand-sort-de-la-foule', label: 'Grand Sort', cn: 24 };
 const TRAIT = { ...SORT_A, id: 'projectile-de-la-foule', label: 'Projectile de la foule', missile: true, damage: 4, effects: undefined };
 

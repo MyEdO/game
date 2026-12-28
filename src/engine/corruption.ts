@@ -320,7 +320,7 @@ export function detachMutation(c: Combatant, m: Mutation): void {
   const deLaMutation = (src: EffectSource | undefined): boolean => src?.kind === 'mutation' && src.id === attachee.id;
   for (const op of attachee.passive ?? []) {
     if (op.op === 'grantTrait') {
-      for (let n = op.cible?.pick ?? 1; n > 0; n--) {
+      for (let n = op.target?.pick ?? 1; n > 0; n--) {
         const k = dernierIndex(c.traits ?? [], (t) => t.id === op.trait.id && deLaMutation(t.src));
         if (k >= 0) removeGrantedTrait(c, c.traits![k]);
       }
@@ -351,7 +351,7 @@ export function dropExpiredGrantedMutations(c: Combatant, expired: { grantedMuta
 function paDeLaMutation(m: Mutation, loc: HitLocation): { deviables: number; horsDeviation: number } {
   const pa = { deviables: 0, horsDeviation: 0 };
   for (const op of m.passive ?? []) {
-    if (op.op !== 'ap' || (op.loc != null && op.loc !== loc) || typeof op.amount !== 'number') continue;
+    if (op.op !== 'ap' || (op.localisation != null && op.localisation !== loc) || typeof op.amount !== 'number') continue;
     pa[op.noDeviation === true ? 'horsDeviation' : 'deviables'] += op.amount;
   }
   const usure = m.usure?.[loc] ?? 0;

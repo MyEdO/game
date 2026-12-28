@@ -5,12 +5,12 @@
     "label": "Humeur de Manann",
     "porteur": "navire",
     "base": 0,
-    "uneFois": true,
+    "once": true,
     "facteurs": [
       {
         "id": "vaincre-stromfels",
         "label": "Vaincre ou contrer des suivants de Stromfels",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 3,
@@ -26,7 +26,7 @@
       {
         "id": "grand-sacrifice",
         "label": "Grand sacrifice à Manann (une vache entière, la moitié des provisions du navire, un canot)",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 2,
@@ -44,7 +44,7 @@
       {
         "id": "coiffe-de-naissance",
         "label": "Un membre de l'équipage possède une coiffe de naissance (une membrane de placenta préservée)",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 2,
@@ -60,7 +60,7 @@
       {
         "id": "sacrifice-moyen",
         "label": "Sacrifice moyen à Manann (un gros poisson comestible ou un lapin, une gemme, un objet auquel son propriétaire tient ou tout autre équivalent)",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -78,7 +78,7 @@
       {
         "id": "pretre-sans-peche",
         "label": "Un prêtre de Manann est à bord (et n'a pas de Point de Péché)",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -95,7 +95,7 @@
       {
         "id": "prieres-jouees",
         "label": "Les Personnages prient Manann à chaque quart et jouent ce qu'ils lui disent précisément",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -111,7 +111,7 @@
       {
         "id": "mannslieb-pleine",
         "label": "Mannslieb est pleine",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -127,7 +127,7 @@
       {
         "id": "chat-heureux",
         "label": "Le chat du navire est en bonne santé, heureux et bien traité",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -143,7 +143,7 @@
       {
         "id": "petit-sacrifice",
         "label": "Petit sacrifice à Manann (une pièce, un petit poisson ou quelque chose de similaire)",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 0,
@@ -161,7 +161,7 @@
       {
         "id": "prieres-chaque-quart",
         "label": "Les Personnages prient Manann à chaque quart",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 0,
@@ -178,7 +178,7 @@
       {
         "id": "pretre-1-3-peches",
         "label": "Un prêtre de Manann est à bord (et a 1-3 Points de Péché)",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 0,
@@ -195,7 +195,7 @@
       {
         "id": "ne-en-mer",
         "label": "Un membre de l'équipage est né en mer",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 0,
@@ -212,7 +212,7 @@
       {
         "id": "ciel-rouge",
         "label": "Le navire vogue vers un ciel rouge",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 0,
@@ -229,7 +229,7 @@
       {
         "id": "mannslieb-decroissante",
         "label": "Mannslieb est décroissante",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 0,
@@ -246,7 +246,7 @@
       {
         "id": "chapeau-perdu",
         "label": "Un membre d'équipage perd son chapeau par-dessus bord",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 0,
@@ -263,7 +263,7 @@
       {
         "id": "mots-interdits",
         "label": "Un membre d'équipage utilise les mots « se noyer » ou « au revoir »",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 0,
@@ -280,7 +280,7 @@
       {
         "id": "depart-festag",
         "label": "Le voyage a commencé un Festag",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -296,7 +296,7 @@
       {
         "id": "nom-change",
         "label": "Le nom du bateau a changé",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -312,7 +312,7 @@
       {
         "id": "chat-maltraite",
         "label": "Le chat du navire est malade, mal traité ou tué",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -328,7 +328,7 @@
       {
         "id": "bananes",
         "label": "La cargaison inclut des bananes",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -344,7 +344,7 @@
       {
         "id": "pretre-6-peches",
         "label": "Un prêtre de Manann est à bord (et a 6 Points de Péché ou plus)",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 0,
@@ -361,7 +361,7 @@
       {
         "id": "invoquer-autres-dieux",
         "label": "Invoquer des dieux autre que Manann en mer",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -378,7 +378,7 @@
       {
         "id": "depart-treizieme-jour",
         "label": "Le voyage a commencé le treizième jour du mois",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 2,
@@ -394,7 +394,7 @@
       {
         "id": "insulter-la-mer",
         "label": "Un membre de l'équipage insulte la mer",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 2,
@@ -410,7 +410,7 @@
       {
         "id": "tuer-un-albatros",
         "label": "Tuer un albatros",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 2,
@@ -427,7 +427,7 @@
       {
         "id": "invoquer-ruine-ou-stromfels",
         "label": "Invoquer les Puissances de la Ruine ou Stromfels",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 5,
@@ -443,7 +443,7 @@
       {
         "id": "pretre-de-mathlann-a-bord",
         "label": "Un Tisseur de tempêtes à bord, au yenlui clair ou équilibré",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -486,7 +486,7 @@
       {
         "id": "heritiers-de-mathlann-a-bord",
         "label": "Une unité d’au moins dix Héritiers de Mathlann à bord",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 2,
@@ -531,7 +531,7 @@
       {
         "id": "paie-genereuse",
         "label": "La paie est généreuse",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 2,
@@ -547,7 +547,7 @@
       {
         "id": "capitaine-competent",
         "label": "Le capitaine est compétent et/ou prend de bonnes décisions",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 2,
@@ -563,7 +563,7 @@
       {
         "id": "faveur-de-manann",
         "label": "Les circonstances à bord vont très certainement attirer la faveur de Manann",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -579,7 +579,7 @@
       {
         "id": "un-officier-pour-10",
         "label": "Un officier au moins pour 10 membres d'équipage",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -595,7 +595,7 @@
       {
         "id": "capitaine-vaillant",
         "label": "Le capitaine se montre vaillant face au danger",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -611,7 +611,7 @@
       {
         "id": "nourriture-au-dessus-des-rations",
         "label": "La nourriture ne se résume pas à de simples rations de base",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -628,7 +628,7 @@
       {
         "id": "bon-presage",
         "label": "Un bon présage a été vu",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -644,7 +644,7 @@
       {
         "id": "paie-reguliere",
         "label": "La paie est régulière",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -660,7 +660,7 @@
       {
         "id": "relache-a-terre-accordee",
         "label": "Le navire a accosté dans un port et l'équipage a eu la permission de faire relâche à terre",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -676,7 +676,7 @@
       {
         "id": "manque-de-bras",
         "label": "L'équipage manque de bras",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -692,7 +692,7 @@
       {
         "id": "pas-de-port-depuis-une-semaine",
         "label": "Le navire n'a pas vu de port depuis une semaine",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -708,7 +708,7 @@
       {
         "id": "mauvais-presage",
         "label": "Un mauvais présage a été vu",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -724,7 +724,7 @@
       {
         "id": "paie-irreguliere",
         "label": "La paie est irrégulière",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -740,7 +740,7 @@
       {
         "id": "eaux-non-cartographiees",
         "label": "Le bateau navigue dans des eaux non cartographiées",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -756,7 +756,7 @@
       {
         "id": "monstre-marin-vu",
         "label": "Un monstre marin a été vu",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -772,7 +772,7 @@
       {
         "id": "nourriture-biscuits-de-mer",
         "label": "La nourriture est uniquement composée de biscuits de mer",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -789,7 +789,7 @@
       {
         "id": "relache-a-terre-refusee",
         "label": "Le navire a accosté dans un port, mais l'équipage n'a pas eu la permission de faire relâche à terre",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 2,
@@ -805,7 +805,7 @@
       {
         "id": "eaux-hostiles",
         "label": "Le bateau se trouve dans des eaux hostiles",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 2,
@@ -821,7 +821,7 @@
       {
         "id": "moins-un-officier-pour-30",
         "label": "Moins d'un officier pour 30 membres d'équipage",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 2,
@@ -837,7 +837,7 @@
       {
         "id": "deplaisir-de-manann",
         "label": "Les circonstances à bord vont très certainement susciter le déplaisir de Manann",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 2,
@@ -853,7 +853,7 @@
       {
         "id": "nourriture-insuffisante",
         "label": "La nourriture n'est même pas suffisante pour constituer une ration de base",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 2,
@@ -870,7 +870,7 @@
       {
         "id": "maladie-fait-rage",
         "label": "La maladie fait rage au sein de l'équipage",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 2,
@@ -886,7 +886,7 @@
       {
         "id": "capitaine-lache",
         "label": "Le capitaine se montre lâche face au danger",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 2,
@@ -902,7 +902,7 @@
       {
         "id": "capitaine-manque-de-respect",
         "label": "Le capitaine traite l'équipage avec un manque de respect manifeste",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 2,
@@ -918,7 +918,7 @@
       {
         "id": "capitaine-incompetent",
         "label": "Le capitaine est incompétent et/ou prend de mauvaises décisions",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 2,
@@ -934,7 +934,7 @@
       {
         "id": "paie-chiche",
         "label": "La paie est chiche",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 2,
@@ -950,7 +950,7 @@
       {
         "id": "pas-de-paie",
         "label": "Pas de paie",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 3,
@@ -966,7 +966,7 @@
       {
         "id": "moins-un-officier-pour-50",
         "label": "Moins d'un officier pour 50 membres d'équipage",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 3,
@@ -982,7 +982,7 @@
       {
         "id": "famine",
         "label": "L'équipage souffre de la famine",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 4,
@@ -1007,7 +1007,7 @@
         "passive": [
           {
             "op": "skillDRBonus",
-            "testType": "tous",
+            "crewTestType": "tous",
             "bonus": 1
           }
         ],
@@ -1094,7 +1094,7 @@
         "passive": [
           {
             "op": "skillDRBonus",
-            "testType": "tous",
+            "crewTestType": "tous",
             "bonus": -1
           },
           {
@@ -1155,7 +1155,7 @@
       {
         "id": "acte-de-cruaute",
         "label": "Commettre un acte de cruauté",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 0,
@@ -1172,7 +1172,7 @@
       {
         "id": "exces-de-plaisirs",
         "label": "S’abandonner aux plaisirs sans mesure",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 0,
@@ -1189,7 +1189,7 @@
       {
         "id": "gain-de-corruption",
         "label": "Gagner un Point de Corruption",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 0,
@@ -1206,7 +1206,7 @@
       {
         "id": "magie-noire",
         "label": "Lancer un Sort de Magie noire",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 0,
@@ -1223,7 +1223,7 @@
       {
         "id": "bonte-exceptionnelle",
         "label": "Faire preuve d’une bonté exceptionnelle",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 0,
@@ -1240,7 +1240,7 @@
       {
         "id": "abstinence",
         "label": "S’abstenir des plaisirs",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 0,
@@ -1257,7 +1257,7 @@
       {
         "id": "meditation",
         "label": "Méditer profondément avec un éclat de pierre gardienne ou au sanctuaire d’un dieu Cadai",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 0,
@@ -1727,7 +1727,7 @@
       {
         "id": "corvee-des-habitants",
         "label": "Des habitants sont mis aux travaux",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -1744,7 +1744,7 @@
       {
         "id": "sans-corvee",
         "label": "Une semaine sans corvée",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -1761,7 +1761,7 @@
       {
         "id": "faubourgs-rases",
         "label": "Les faubourgs sont rasés",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 3,
@@ -1777,7 +1777,7 @@
       {
         "id": "rues-tenues",
         "label": "Le Guet tient les rues",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -1793,7 +1793,7 @@
       {
         "id": "rues-degarnies",
         "label": "Trop peu d’hommes du Guet dans les rues",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -1809,7 +1809,7 @@
       {
         "id": "indemnisation",
         "label": "Les habitants lésés sont indemnisés",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 2,
@@ -1825,7 +1825,7 @@
       {
         "id": "impot-haut",
         "label": "L’impôt est trop lourd",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 2,
@@ -1841,7 +1841,7 @@
       {
         "id": "impot-bas",
         "label": "L’impôt est léger",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -1857,7 +1857,7 @@
       {
         "id": "rues-laissees",
         "label": "Les rues ne sont plus entretenues",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -1873,7 +1873,7 @@
       {
         "id": "lieu-pille",
         "label": "Le lieu est pillé",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 3,
@@ -1889,7 +1889,7 @@
       {
         "id": "bienfait-de-la-ville",
         "label": "La ville donne à ses habitants",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 2,
@@ -1905,7 +1905,7 @@
       {
         "id": "couvre-feu",
         "label": "Un couvre-feu est imposé",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -1921,7 +1921,7 @@
       {
         "id": "couvre-feu-sans-hommes",
         "label": "Un couvre-feu que nul ne fait respecter",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -1937,7 +1937,7 @@
       {
         "id": "refugies-en-ville",
         "label": "Des réfugiés engorgent le lieu",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -1953,7 +1953,7 @@
       {
         "id": "refugies-renvoyes",
         "label": "Les réfugiés sont renvoyés",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -2198,7 +2198,7 @@
             "ops": [
               {
                 "op": "shipCritical",
-                "location": "aleatoire",
+                "localisation": "aleatoire",
                 "count": 1
               }
             ]
@@ -2427,7 +2427,7 @@
       {
         "id": "victoire",
         "label": "Une victoire",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -2443,7 +2443,7 @@
       {
         "id": "defaite",
         "label": "Une défaite",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -2459,7 +2459,7 @@
       {
         "id": "battu-sans-secours",
         "label": "Battu sans secours",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 2,
@@ -2475,7 +2475,7 @@
       {
         "id": "battu-sans-secours-orgueil",
         "label": "L’orgueil d’un chef battu sans secours",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -2491,7 +2491,7 @@
       {
         "id": "sans-gages",
         "label": "Une semaine sans solde",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 3,
@@ -2507,7 +2507,7 @@
       {
         "id": "sans-gages-interet",
         "label": "L’intérêt d’un chef sans solde",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -2523,7 +2523,7 @@
       {
         "id": "soldats-aux-travaux",
         "label": "Ses soldats mis aux travaux",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -2539,7 +2539,7 @@
       {
         "id": "soldats-aux-travaux-orgueil",
         "label": "L’orgueil d’un chef dont les soldats creusent",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -2555,7 +2555,7 @@
       {
         "id": "place-manquee",
         "label": "Une place briguée donnée à un autre",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -2571,7 +2571,7 @@
       {
         "id": "camarade-releve",
         "label": "Un autre chef du lieu relevé",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -2587,7 +2587,7 @@
       {
         "id": "promu",
         "label": "Une promotion",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 2,
@@ -2603,7 +2603,7 @@
       {
         "id": "promu-ambition",
         "label": "L’ambition d’un chef promu",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -2619,7 +2619,7 @@
       {
         "id": "laisse-captif",
         "label": "Une semaine de captivité",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -2635,7 +2635,7 @@
       {
         "id": "rachete",
         "label": "Racheté par les siens",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 3,
@@ -2651,7 +2651,7 @@
       {
         "id": "ecoute",
         "label": "Son seigneur lui a parlé",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -2667,7 +2667,7 @@
       {
         "id": "present",
         "label": "Un présent de son seigneur",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -2683,7 +2683,7 @@
       {
         "id": "present-interet",
         "label": "L’intérêt d’un chef comblé",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -2699,7 +2699,7 @@
       {
         "id": "semaine-sans-grief",
         "label": "Une semaine sans grief",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -2715,7 +2715,7 @@
       {
         "id": "semaine-sans-grief-devoir",
         "label": "Le devoir d’un chef bien traité",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -2980,7 +2980,7 @@
       {
         "id": "vaincu-ensemble",
         "label": "Une victoire à vos côtés",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -2996,7 +2996,7 @@
       {
         "id": "combattu",
         "label": "Combattu par vous",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -3012,7 +3012,7 @@
       {
         "id": "relache",
         "label": "Relâché sans rançon",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 3,
@@ -3028,7 +3028,7 @@
       {
         "id": "promu-par-vous",
         "label": "Promu par vous",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 2,
@@ -3044,7 +3044,7 @@
       {
         "id": "bien-parle",
         "label": "Une bonne parole",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -3060,7 +3060,7 @@
       {
         "id": "mal-parle",
         "label": "Une parole de trop",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -3076,7 +3076,7 @@
       {
         "id": "present-de-vous",
         "label": "Un présent",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -3092,7 +3092,7 @@
       {
         "id": "present-de-vous-interet",
         "label": "L’intérêt d’un chef comblé",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -3220,7 +3220,7 @@
       {
         "id": "hommes-combattus",
         "label": "Vous avez combattu ses hommes",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -3236,7 +3236,7 @@
       {
         "id": "lieu-pris",
         "label": "Vous lui avez pris un lieu",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 3,
@@ -3252,7 +3252,7 @@
       {
         "id": "a-cede",
         "label": "Vous l’avez fait céder en ville",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -3268,7 +3268,7 @@
       {
         "id": "combat-commun",
         "label": "Une victoire commune",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -3284,7 +3284,7 @@
       {
         "id": "captifs-rendus",
         "label": "Des prisonniers rendus sans rançon",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -3300,7 +3300,7 @@
       {
         "id": "chef-perdu",
         "label": "Vous lui avez pris un chef",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -3316,7 +3316,7 @@
       {
         "id": "cadeau",
         "label": "Un présent",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -3332,7 +3332,7 @@
       {
         "id": "du-regle",
         "label": "Un engagement tenu",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -3348,7 +3348,7 @@
       {
         "id": "du-manque",
         "label": "Un dû qui n’est pas venu",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 2,
@@ -3364,7 +3364,7 @@
       {
         "id": "parjure",
         "label": "Vous avez trahi un accord avec une autre",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -3380,7 +3380,7 @@
       {
         "id": "rancune-oubliee",
         "label": "Une rancune s’oublie",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 1,
@@ -3396,7 +3396,7 @@
       {
         "id": "amitie-refroidie",
         "label": "Une amitié se refroidit",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -3574,7 +3574,7 @@
       {
         "id": "pays-pille",
         "label": "Le lieu est mis à sac",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 4,
@@ -3590,7 +3590,7 @@
       {
         "id": "pays-en-guerre",
         "label": "On s’y est battu",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -3606,7 +3606,7 @@
       {
         "id": "pays-assiege",
         "label": "Un siège ferme ses routes",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 2,
@@ -3622,7 +3622,7 @@
       {
         "id": "routes-peu-sures",
         "label": "On détrousse les voyageurs sur ses routes",
-        "effect": {
+        "effet": {
           "sign": -1,
           "dice": {
             "n": 1,
@@ -3638,7 +3638,7 @@
       {
         "id": "une-semaine-de-paix",
         "label": "Une semaine de paix",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 0,
@@ -3655,7 +3655,7 @@
       {
         "id": "une-garde-au-complet",
         "label": "Une garde au complet",
-        "effect": {
+        "effet": {
           "sign": 1,
           "dice": {
             "n": 0,

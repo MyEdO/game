@@ -8,7 +8,7 @@ import type { Combatant } from './types';
 
 const source = { book: 'livre-de-base', page: 1 };
 const PRIERE = { id: 'priere' } as const;
-const MIRACLE = { id: 'condamne', family: 'invocation' } as unknown as SpellLike & { id: string };
+const MIRACLE = { id: 'condamne', famille: 'invocation' } as unknown as SpellLike & { id: string };
 const cat = catalogueAvec({
   'traits.json': [{
     id: 'oracle-fx', type: 'traits', label: 'Oracle', desc: 'Trait du banc.', source,

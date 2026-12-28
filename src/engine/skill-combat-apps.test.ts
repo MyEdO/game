@@ -16,7 +16,7 @@ const cat = catalogueDeTest({
   ...LIVRE_DES_COMPETENCES,
   'localisation.json': {
     id: 'localisation', type: 'localisation', label: 'Localisation de test', source: { book: 'livre-de-base', page: 159 },
-    shapes: { humanoide: [{ min: 1, max: 100, loc: 'corps' }] },
+    shapes: { humanoide: [{ min: 1, max: 100, localisation: 'corps' }] },
   },
   'reglesOptionnelles.json': [
     ...LIVRE_DES_COMPETENCES['reglesOptionnelles.json'], ...REGLES_DES_FLUX,

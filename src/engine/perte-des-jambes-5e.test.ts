@@ -18,7 +18,7 @@ const contexte = { catalogue, auteurId: null, idNeuf: idsDeTest };
 /** CRB 038 l.171+276+284 */
 it('la perte bilatérale laisse une seule plaie au Corps, distincte des séquelles des jambes', () => {
   const c = combattantDeTest();
-  applyOps(c, [{ op: 'amputer', sequels, loc: 'corps', partieDeJambe: 'jambe', deuxJambes: true }], contexte);
+  applyOps(c, [{ op: 'amputer', sequels, localisation: 'corps', partieDeJambe: 'jambe', deuxJambes: true }], contexte);
   expect(c.traumas?.filter((t) => t.needsSurgery)).toMatchObject([{ location: 'corps' }]);
   removeSurgicalTrauma(c, surgeryTraumas(c)[0].uid);
   expect(c.traumas).toMatchObject([{ location: 'jambeG', partieDeJambe: 'jambe' }, { location: 'jambeD', partieDeJambe: 'jambe' }]);
@@ -28,7 +28,7 @@ it('la perte bilatérale laisse une seule plaie au Corps, distincte des séquell
 it('la perte du pied se distingue de celle de la jambe au même endroit', () => {
   for (const partieDeJambe of ['pied', 'jambe'] as const) {
     const c = combattantDeTest();
-    applyOps(c, [{ op: 'amputer', sequels, loc: 'jambeG', partieDeJambe }], contexte);
+    applyOps(c, [{ op: 'amputer', sequels, localisation: 'jambeG', partieDeJambe }], contexte);
     removeSurgicalTrauma(c, surgeryTraumas(c)[0].uid);
     expect(c.traumas).toMatchObject([{ location: 'jambeG', partieDeJambe }]);
   }

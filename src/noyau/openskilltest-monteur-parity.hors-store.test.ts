@@ -81,7 +81,7 @@ describe('openSkillTest × monteur canonique — la cible est BIT-IDENTIQUE (#11
   it('(a) acteur SAIN, Difficulté Intermédiaire : ancien calcul === rollStep', () => {
     const h = hero('h1', { skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 5 }] } as Partial<Combatant>);
     banc.setState({ party: [h] });
-    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'athletisme' }, difficulty: 'intermediaire', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'athletisme' }, difficulty: 'intermediaire', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     const pt = banc.getState().pendingTest!;
     expect(pt.skillValue).toBe(45); // Ag 40 + 5 avances, rien d'autre
     const vieux = cibleHistorique(pt.skillValue, 'intermediaire');
@@ -105,7 +105,7 @@ describe('openSkillTest × monteur canonique — la cible est BIT-IDENTIQUE (#11
     // Le fixture EXERCE bien les trois postes (sinon la parité ne mesurerait rien).
     expect(testStatePenalty(h1, 'charme')).toBeLessThan(0);
     runFlow(banc.getState, banc.setState, testFlow(
-      { skill: { id: 'charme' }, difficulty: 'difficile', vsGroups: ['elfe'], requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW,
+      { skill: { id: 'charme' }, difficulty: 'difficile', vsGroups: ['elfe'], drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW,
     ));
     const pt = banc.getState().pendingTest!;
     expect(pt.actorId).toBe('h1');
@@ -134,7 +134,7 @@ describe('openSkillTest × monteur canonique — la cible est BIT-IDENTIQUE (#11
     banc.setState({ party: [h1] });
     runFlow(banc.getState, banc.setState, testFlow(
       {
-        skill: { id: 'marchandage' }, difficulty: 'difficile', vsGroups: ['nain'], requireSL: 0,
+        skill: { id: 'marchandage' }, difficulty: 'difficile', vsGroups: ['nain'], drRequis: 0,
         easierIf: { hasSkill: { id: 'commerage' }, steps: 1 },
       }, EMPTY_FLOW, EMPTY_FLOW,
     ));
@@ -156,7 +156,7 @@ describe('openSkillTest × monteur canonique — la cible est BIT-IDENTIQUE (#11
   it('(d) météo maritime : le mod reste SUR LA CIBLE, hors de la valeur', () => {
     const h = hero('h1', { skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 0 }] } as Partial<Combatant>);
     banc.setState({ party: [h], travelPlan: seaPlan('abondantes') });
-    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'athletisme' }, difficulty: 'intermediaire', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'athletisme' }, difficulty: 'intermediaire', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     const pt = banc.getState().pendingTest!;
     const meteo = lignesDe(pt.mods, RULE_REF['meteo-maritime']);
     expect(meteo.map((m) => m.value)).toEqual([-20]);
@@ -218,7 +218,7 @@ describe('openSkillTest × monteur canonique — la cible est BIT-IDENTIQUE (#11
       skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 15 }],
     } as unknown as Partial<Combatant>);
     banc.setState({ party: [h] });
-    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'athletisme' }, difficulty: 'tresFacile', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'athletisme' }, difficulty: 'tresFacile', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     const pt = banc.getState().pendingTest!;
     const vieux = cibleHistorique(pt.skillValue, 'tresFacile');
     expect(vieux.clamped).toBeLessThan(0); // le fixture DÉPASSE bien le plafond
@@ -259,7 +259,7 @@ describe('la LIGNE MONTÉE voyage jusqu’au pending (#1153 L2’ R4)', () => {
     const h = noble('h1');
     banc.setState({ party: [h] });
     runFlow(banc.getState, banc.setState, testFlow(
-      { skill: { id: 'charme' }, difficulty: 'intermediaire', vsStatus: { tier: 'bronze', standing: 1 }, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW,
+      { skill: { id: 'charme' }, difficulty: 'intermediaire', vsStatus: { tier: 'bronze', standing: 1 }, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW,
     ));
     const pt = banc.getState().pendingTest!;
     const statut = ligneDe(pt.mods, refDeRegle('statut'))!;
@@ -276,7 +276,7 @@ describe('la LIGNE MONTÉE voyage jusqu’au pending (#1153 L2’ R4)', () => {
     const int = vi.spyOn(battleRng(), 'int').mockReturnValue(9);
     try {
       runFlow(banc.getState, banc.setState, testFlow(
-        { skill: { id: 'charme' }, difficulty: 'intermediaire', vsStatus: { tier: 'bronze', standing: 1 }, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW,
+        { skill: { id: 'charme' }, difficulty: 'intermediaire', vsStatus: { tier: 'bronze', standing: 1 }, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW,
       ));
       const pt = banc.getState().pendingTest!;
       expect(int.mock.calls).toEqual([[1, 10]]);
@@ -327,7 +327,7 @@ describe('la LIGNE MONTÉE voyage jusqu’au pending (#1153 L2’ R4)', () => {
       skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 2 }],
     } as unknown as Partial<Combatant>);
     banc.setState({ party: [h1, h2] });
-    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'athletisme' }, difficulty: 'intermediaire', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'athletisme' }, difficulty: 'intermediaire', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     const pt = banc.getState().pendingTest!;
     expect(candidatsDuTest(banc.getState()).map((c) => c.id)).toEqual(['h1', 'h2']);
     expect(pt.actorId).toBe('h1');

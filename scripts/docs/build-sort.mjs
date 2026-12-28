@@ -171,7 +171,7 @@ function rendu() {
     return [...m.entries()].sort((a, b) => b[1] - a[1])
   }
   const RITUELS = SORTS.filter((s) => s.isRitual === true).length
-  const FAMILLES = compte((s) => s.family)
+  const FAMILLES = compte((s) => s.famille)
   const PAR_PORTEE = new Map(compte((s) => s.range?.kind))
   const PAR_CIBLE = new Map(compte((s) => s.target?.kind))
   const PAR_DUREE = new Map(compte((s) => s.duration?.kind))
@@ -264,7 +264,7 @@ Fichier **généré** (\`npm run docs:sorts\`) : chaque sort avec son état ✅ 
 d'entrée pour repérer un sort à curer, ou vérifier qu'un ajout a bien basculé.
 
 **État du catalogue au moment de cette génération** : ${SORTS.length} entrées, dont ${RITUELS} Rituels (\`isRitual\`), ${AVEC_EFFETS} portant un \`effects\`.
-Répartition par \`family\` : ${FAMILLES.map(([k, n]) => `\`${k}\` ${n}`).join(' · ')}.
+Répartition par \`famille\` : ${FAMILLES.map(([k, n]) => `\`${k}\` ${n}`).join(' · ')}.
 
 ## 1. La forme d'une entrée
 
@@ -318,7 +318,7 @@ traits/mutations/talents/consommables. **Ne jamais réinventer un widget de list
 
 Cas particuliers, mesurés sur la donnée :
 
-- **Projectile magique** — pas un \`GameOp\` : champs dédiés \`missile\`, \`damage\`, \`damagePerSL\`, \`bypass\`,
+- **Projectile magique** — pas un \`GameOp\` : champs dédiés \`missile\`, \`damage\`, \`damageParDR\`, \`bypass\`,
   \`ignoreBE\`, lus par \`missileDamage\`/\`isMagicMissile\` (\`src/engine/magic.ts\`) et résolus comme
   une attaque. ${MISSILES} entrées aujourd'hui.
 - **Souffle** — \`breathAttack\`, délégué à l'attaque de zone du Trait Souffle, pas un \`GameOp\`.

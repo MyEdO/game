@@ -552,7 +552,7 @@ describe('la référence est ANCRÉE sur l’index des ids (contrats positifs)',
     expect(slotsDuParse({ brutParNom: new Map([[PAQUET_DE_TEST, paquetDeTest]]) }, DEFS)).toEqual(expect.arrayContaining([
       expect.objectContaining({
         dataset: PAQUET_DE_TEST,
-        path: 'scenes[].dialogues[].nodes[].choices[].flow.etapes[].effet.ops[].jauge.id',
+        path: 'scenes[].dialogues[].nodes[].choix[].flow.etapes[].effet.ops[].jauge.id',
         type: 'jauge',
       }),
     ]));
@@ -637,7 +637,7 @@ describe('les concepts de VALEUR sont reconnus à leur noyau (contrats positifs)
   it('un service à `prix` n’est ni une offre d’auberge ni un billet hors de leur pose (MyEdO/game#5468)', () => {
     const service = { id: 'offrir', label: 'Offrir', price: {} };
     expect(classement(service, 'actions', PAQUET_DE_TEST), 'la clé `prix` seule ne nomme aucun concept.').toBeNull();
-    expect(classement({ price: {} }, 'choices', PAQUET_DE_TEST)).toBeNull();
+    expect(classement({ price: {} }, 'choix', PAQUET_DE_TEST)).toBeNull();
     expect(classerValeur('id,prix,source', ['id', 'prix', 'source'], { dataset: PAQUET_DE_TEST, champ: 'couchages', poses: new Set(['offre-d-auberge']) })).toMatchObject({ concept: 'offre-d-auberge', statut: 'cible' });
   });
 
@@ -1109,14 +1109,14 @@ describe('l’enveloppe : ce qu’un document doit porter (contrats positifs)', 
 
   it('un document EMBARQUÉ n’est sommé de rien : seules ses clés DIVERGENTES comptent', () => {
     const embarque = mesurerEnveloppe([
-      { document: 'flow.json', chemin: 'etapes[].effet', portee: 'embarqué', famille: 'entité', nbEntrees: 5, cles: [cle('text', 'string', 5), cle('nom', 'string', 5), cle('title', 'string', 5), cle('type', 'string', 5)] },
+      { document: 'flow.json', chemin: 'etapes[].effet', portee: 'embarqué', famille: 'entité', nbEntrees: 5, cles: [cle('texte', 'string', 5), cle('nom', 'string', 5), cle('titre', 'string', 5), cle('type', 'string', 5)] },
     ]);
-    // `title` est la forme CIBLE de son rôle (sous-titre) : il ne compte pas — seules `text` et `nom`,
+    // `titre` est la forme CIBLE de son rôle (sous-titre) : il ne compte pas — seules `texte` et `nom`,
     // graphies divergentes de la prose et du libellé, sont relevées.
     expect(embarque.map((e) => `${e.role} | ${e.cle} | ${e.motif}`).sort()).toEqual([
       'identité | nom | clé divergente',
       'libellé | nom | clé divergente',
-      'prose | text | clé divergente',
+      'prose | texte | clé divergente',
     ]);
   });
 
@@ -1128,10 +1128,10 @@ describe('l’enveloppe : ce qu’un document doit porter (contrats positifs)', 
     const prose = (doc: string, c: string) =>
       mesurerEnveloppe([groupe(doc, c)]).filter((e) => e.role === 'prose').map((e) => `${e.cle} | ${e.motif}`);
 
-    expect(prose('divergente.json', 'text'), 'une divergente DÉCLARÉE est mesurée.').toEqual(['text | clé divergente']);
+    expect(prose('divergente.json', 'texte'), 'une divergente DÉCLARÉE est mesurée.').toEqual(['texte | clé divergente']);
     expect(prose('cible.json', 'desc'), 'la CIBLE du rôle n’est pas une divergence.').toEqual([]);
     // La mesure ne voit que ses divergentes déclarées — une graphie hors lexique lui échappe.
-    // La clé sonde est FORGÉE pour n'entrer JAMAIS au lexique : une graphie plausible (`texte`) ferait
+    // La clé sonde est FORGÉE pour n'entrer JAMAIS au lexique : une graphie plausible (`paragraphe`) ferait
     // rougir cette assertion le jour où elle y entrerait, et l'angle mort disparaîtrait de la mesure.
     expect(prose('inconnue.json', 'proseInconnueSonde')).toEqual([]);
   });
@@ -1162,7 +1162,7 @@ describe('l’enveloppe : ce qu’un document doit porter (contrats positifs)', 
   });
 });
 
-describe('`{text}` : la forme DÉCLARÉE ne couvre que l’irréductible narratif (#1463 L0, #624)', () => {
+describe('`{texte}` : la forme DÉCLARÉE ne couvre que l’irréductible narratif (#1463 L0, #624)', () => {
   const forme = (source: typeof scan, signature: string) =>
     source.formes.find(
       (f) => f.concept === 'reference' && f.dataset === 'careerLevels.json' && f.champ === 'trappings' && f.signature === signature,
@@ -1173,15 +1173,15 @@ describe('`{text}` : la forme DÉCLARÉE ne couvre que l’irréductible narrati
     const defs: SchemaDef[] = [
       { file: 'trappings.json', root: 'src/data', famille: 'entite', schema: catalogue },
       { file: 'careers.json', root: 'src/data', famille: 'entite', schema: catalogue },
-      { file: 'careerLevels.json', root: 'src/data', famille: 'entite', schema: z.array(z.strictObject({ id: z.string(), label: z.string(), trappings: z.array(z.union([ref('trapping'), z.strictObject({ text: z.string() })])) })) },
+      { file: 'careerLevels.json', root: 'src/data', famille: 'entite', schema: z.array(z.strictObject({ id: z.string(), label: z.string(), trappings: z.array(z.union([ref('trapping'), z.strictObject({ texte: z.string() })])) })) },
     ];
     const mesure = scannerFixtureDeReferences('structures-dotation-homonymes-', {
       'trappings.json': [{ id: 'dague', label: 'Dague' }, { id: 'arme-simple', label: 'Arme simple' }, { id: 'bouclier', label: 'Bouclier' }],
       'careers.json': [{ id: 'intrus', label: 'Métier étranger' }, { id: 'Dague', label: 'Rôle étranger' }],
-      'careerLevels.json': [{ id: 'niveau-temoin', label: 'Niveau témoin', trappings: [{ id: 'dague' }, { id: 'arme-simple' }, { id: 'bouclier' }, { text: 'Dague' }, { text: 'intrus' }, { text: 'Sa Honte' }] }],
+      'careerLevels.json': [{ id: 'niveau-temoin', label: 'Niveau témoin', trappings: [{ id: 'dague' }, { id: 'arme-simple' }, { id: 'bouclier' }, { texte: 'Dague' }, { texte: 'intrus' }, { texte: 'Sa Honte' }] }],
     }, defs);
-    expect(forme(mesure, 'text (résolvable)')).toMatchObject({ statut: 'divergente', occurrences: 1, cibles: ['trappings.json'] });
-    expect(forme(mesure, 'text')).toMatchObject({ statut: 'declaree', occurrences: 2 });
+    expect(forme(mesure, 'texte (résolvable)')).toMatchObject({ statut: 'divergente', occurrences: 1, cibles: ['trappings.json'] });
+    expect(forme(mesure, 'texte')).toMatchObject({ statut: 'declaree', occurrences: 2 });
   });
 });
 

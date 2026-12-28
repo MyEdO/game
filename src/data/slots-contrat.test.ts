@@ -57,7 +57,7 @@ const slotsAuPath = (dataset: string, path: string) => SLOTS.filter((s) => s.dat
 /** Le paquet de test du commun (`defs-scenes/paquet-de-test.ts`), par son import : ses slots se lisent par le parse de son def, à l’identité de ses objets. */
 type EffetDeTest = { skill?: object };
 const PAQUET = paquetDeTest as unknown as {
-  scenes: { layers: { tiles: string[] }[]; entities: { decor?: object }[]; dialogues: { nodes: { choices: { flow: { etapes: { effet: EffetDeTest }[] } }[] }[] }[] }[];
+  scenes: { layers: { tiles: string[] }[]; entities: { decor?: object }[]; dialogues: { nodes: { choix: { flow: { etapes: { effet: EffetDeTest }[] } }[] }[] }[] }[];
 };
 const slotsDuPaquet = (path: string) => slotsDuParse({ brutParNom: new Map([['paquet-de-test.json', PAQUET]]) }, DEFS).filter((s) => s.path === path);
 const couplesTouches = (slots: readonly Slot[]) => [...new Set([...occurrencesTouchees(scan, slots)].map((o) => `${o.dataset} | ${o.champ}`))].sort();
@@ -158,7 +158,7 @@ describe('registre des SLOTS — déclaré × observé (#1466 L1a, volet A)', ()
   });
 
   it('RÉCURSION : un `test.skill` sous un flux de dialogue est un slot (`paquet-de-test.json › skill`)', () => {
-    const effets = PAQUET.scenes.flatMap((sc) => sc.dialogues.flatMap((d) => d.nodes.flatMap((n) => n.choices.flatMap((c) => c.flow.etapes.map((e) => e.effet)))));
+    const effets = PAQUET.scenes.flatMap((sc) => sc.dialogues.flatMap((d) => d.nodes.flatMap((n) => n.choix.flatMap((c) => c.flow.etapes.map((e) => e.effet)))));
     const competences = effets.flatMap((e) => (e.skill ? [e.skill] : []));
     expect(competences.length).toBeGreaterThan(0);
     expect(slotsDuPaquet('scenes[].dialogues[].nodes[].choices[].flow.etapes[].effet.skill.id').map((s) => [s.porteur, s.type])).toEqual(competences.map((c) => [c, 'skill']));

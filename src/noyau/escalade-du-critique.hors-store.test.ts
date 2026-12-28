@@ -37,7 +37,7 @@ function mainOuverte() {
   } }, 'brasG', c, [], undefined, catalogue);
   const critiqueId = ouvrirLeCritique(c, 'main-ouverte', 'crb')!;
   poserLesSequelles(c, poses, critiqueId);
-  opsAuxDes(c, [{ op: 'amputer', sequels: ['doigt-ampute'], unites: 4, loc: 'brasG' }], { catalogue, auteurId: null, idNeuf: idsDeTest, critiqueId }, rng);
+  opsAuxDes(c, [{ op: 'amputer', sequels: ['doigt-ampute'], unites: 4, localisation: 'brasG' }], { catalogue, auteurId: null, idNeuf: idsDeTest, critiqueId }, rng);
   cloreLeCritique(c, critiqueId, catalogue);
   set({ party: [c], battle: null, scene: null, gameTime: 540 });
   return { get, set, recomposer, critiqueId, porteur: () => get().party[0] };
@@ -96,7 +96,7 @@ it.each([true, false])('sous AA, le seuil de perte de la main suit la rangée CR
   const c = combattantDeTest({ kind: 'heros' });
   const critiqueId = ouvrirLeCritique(c, 'rang', crb ? 'crb' : 'aa');
   const contexte = { catalogue: cat, auteurId: null, idNeuf: idsDeTest, critiqueId };
-  const perdre = (unites: number) => applyOps(c, [{ op: 'amputer', sequels: ['doigt-ampute'], unites, loc: 'brasG' }], contexte);
+  const perdre = (unites: number) => applyOps(c, [{ op: 'amputer', sequels: ['doigt-ampute'], unites, localisation: 'brasG' }], contexte);
   perdre(2);
   perdre(2);
   if (crb) {

@@ -299,7 +299,7 @@ export function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpA
     }
     case 'constructeurDEscale': {
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');
-      set({ vessel: { ...vessel, constructeurDEscale: { valeur: o.valeur, duration: o.duration } } });
+      set({ vessel: { ...vessel, constructeurDEscale: { valeur: o.value, duration: o.duration } } });
       return poser(o);
     }
     case 'rationsDEscale': {
@@ -547,7 +547,7 @@ export function ouvrirLeTestDEquipage(get: Get, set: Set, node: Extract<Flow, { 
   const reparation = entreeDe('crewTestTypes', type, get().catalogue)?.steering ? reparationTemporaireDuNavire(get, get().travelPlan?.vehicle, st.id) : undefined;
   startCascade(get, set, {
     title: label, icon: 'voyage/ancre', purpose: 'test',
-    steps: [{ ...st, ...(node.test.requireSL ? { requireSL: node.test.requireSL } : {}), meta: { ...st.meta, ...metaDeBranche(node, label, porteur) } }, ...(reparation ? [reparation] : [])],
+    steps: [{ ...st, ...(node.test.drRequis ? { requireSL: node.test.drRequis } : {}), meta: { ...st.meta, ...metaDeBranche(node, label, porteur) } }, ...(reparation ? [reparation] : [])],
   });
   return true;
 }

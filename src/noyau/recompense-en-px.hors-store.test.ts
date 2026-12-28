@@ -41,7 +41,7 @@ describe('op `px` sur le groupe', () => {
 
   it('la valeur choisie d’un poste à fourchette', () => {
     banc.setState({ party: [heros('c', { progression: '5e' })], journal: [] });
-    applyEffects(banc.getState, banc.setState, [pxDuGroupe({ bareme: 'objectifPrincipal', valeur: 60 })]);
+    applyEffects(banc.getState, banc.setState, [pxDuGroupe({ bareme: 'objectifPrincipal', value: 60 })]);
     expect(xp('c')).toBe(60);
   });
 });
@@ -58,11 +58,11 @@ describe('barème de récompense', () => {
   it('le schéma refuse un poste inconnu, une valeur hors fourchette, une valeur sur un poste fixe', () => {
     expect({
       fixe: px({ bareme: 'survie' }),
-      fourchette: px({ bareme: 'bonus', valeur: 25 }),
+      fourchette: px({ bareme: 'bonus', value: 25 }),
       inconnu: px({ bareme: 'heroisme' }),
-      horsFourchette: px({ bareme: 'bonus', valeur: 51 }),
+      horsFourchette: px({ bareme: 'bonus', value: 51 }),
       sansValeur: px({ bareme: 'objectifMineur' }),
-      valeurSurFixe: px({ bareme: 'seance/bonne', valeur: 100 }),
+      valeurSurFixe: px({ bareme: 'seance/bonne', value: 100 }),
     }).toEqual({ fixe: true, fourchette: true, inconnu: false, horsFourchette: false, sansValeur: false, valeurSurFixe: false });
   });
 });

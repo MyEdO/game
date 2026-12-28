@@ -12,7 +12,7 @@ import { idDeFixture } from '../../idDeFixture.testkit';
 type Schema = Parameters<typeof parserSousCatalogue>[0];
 
 const livre = idDeFixture('book', 'livre-de-la-fixture-5876');
-const CAT = catalogueAvec({ 'books.json': [{ id: livre, type: 'books', label: 'Livre de la fixture', abbr: 'F.+', language: 'VF', folder: null }] } as never);
+const CAT = catalogueAvec({ 'books.json': [{ id: livre, type: 'books', label: 'Livre de la fixture', abbr: 'F.+', langue: 'VF', folder: null }] } as never);
 const EFFETS = [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'heal', amount: 1 }] } } }];
 
 /** Les champs propres à chaque dataset, hors du rendu. */

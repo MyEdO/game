@@ -66,7 +66,7 @@ const PIECES_HORS_TABLE: Readonly<Record<string, string>> = { casque: 'heaume' }
 /** Localisations d'une zone nommée (« Tête », « Pattes avant »), ou `undefined`. */
 export const localisationsDeZone = (mot: string): readonly HitLocation[] | undefined => ZONES.get(norm(mot).replace(/\s+/g, ' '));
 
-/** Localisations que couvre une pièce d'armure du catalogue, lues à son `loc` (« Bras, Corps ») ; vide sans `loc`. */
+/** Localisations que couvre une pièce d'armure du catalogue, lues à sa `localisation` (« Bras, Corps ») ; vide sans elle. */
 export const localisationsDeLoc = (loc: string | null | undefined): HitLocation[] => (loc ? loc.split(',').flatMap((zone) => localisationsDeZone(zone) ?? []) : []);
 
 const singulier = (mot: string): string => mot.replace(/s$/, '');
@@ -97,17 +97,17 @@ export function aspectAToutesLocalisations(aspect: string): boolean {
   });
 }
 
-/** La pièce d'armure nommée, lue au catalogue des armures (`{ label, loc, pa, subType }`) : le nom de la pièce,
+/** La pièce d'armure nommée, lue au catalogue des armures (`{ label, localisation, pa, subType }`) : le nom de la pièce,
  *  ou son début quand le profil sous-entend la matière (« Calotte et Veste de cuir », EDO 03 l.303), qui ne désigne pas
  *  une pièce propre à une règle optionnelle (`gatedByRule`, « Veste de brigandine »). Sa matière
  *  est celle de son Groupe (`subType`), que `matiereDuGroupe` lit à chaque lecture. Un nom que le catalogue ne
  *  nomme pas, ou dont les pièces candidates divergent par leurs Emplacements, rend `undefined`. LDB 63 l.13 ;
  *  LDB 63 l.39-58. */
 export function emplacementsDesPieces(
-  catalogue: readonly { label: string; loc?: string | null; pa?: number | null; subType?: { id: string } | null; gatedByRule?: { id: string } }[],
+  catalogue: readonly { label: string; localisation?: string | null; pa?: number | null; subType?: { id: string } | null; gatedByRule?: { id: string } }[],
   matiereDuGroupe: (groupe: string) => MatiereDArmure | undefined = () => undefined,
 ): PiecesDArmure {
-  const pieces = catalogue.flatMap((p) => (p.loc ? [{ nom: nomDePiece(p.label), locs: localisationsDeLoc(p.loc), pa: p.pa ?? undefined, groupe: p.subType?.id, propreAUneRegle: p.gatedByRule !== undefined }] : []));
+  const pieces = catalogue.flatMap((p) => (p.localisation ? [{ nom: nomDePiece(p.label), locs: localisationsDeLoc(p.localisation), pa: p.pa ?? undefined, groupe: p.subType?.id, propreAUneRegle: p.gatedByRule !== undefined }] : []));
   return (nom) => {
     const cle = PIECES_HORS_TABLE[nomDePiece(nom)] ?? nomDePiece(nom);
     const exactes = pieces.filter((p) => p.nom === cle);

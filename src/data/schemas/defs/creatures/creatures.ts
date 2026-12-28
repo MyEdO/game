@@ -104,12 +104,12 @@ const competenceChiffreeAEmplacementSchema = refOuSpec('skill', { value: nommerN
 const champs = {
   /** SOUS-TITRE de statbloc (« Bandit humain », « Prince démon de Slaanesh »). Mesuré 2026-08-31 :
      *  493/493 porteuses, dont 440 à `null` et 53 à valeur recopiée du livre. LECTEUR NOMINATIF :
-     *  `src/noyau/codex/registry.ts` (rubrique `creatures`, `sub: c.title ?? undefined`) — c'est le
+     *  `src/noyau/codex/registry.ts` (rubrique `creatures`, `sub: c.titre ?? undefined`) — c'est le
      *  sous-titre de la fiche Codex. Le `null` est un ÉTAT VOULU, pas un trou : le co-invariant des
      *  deux sens (posé → rendu à l'identique, nul → aucun sous-titre, jamais un repli) est verrouillé
      *  par `src/noyau/codex/registry-sous-titre-null.test.ts`. Ce champ n'infère JAMAIS la
      *  nommé-ité : `isNamed` lit `named`. */
-    title: z.string().nullable(),
+    titre: z.string().nullable(),
     named: z.boolean().optional(),
     folder: z.string().nullable(),
     /** Ids de `groups.json` de cette créature (`groupsFor`) : sa CATÉGORIE (« demon », « bete »…) et,
@@ -225,7 +225,7 @@ const doc = document(
   famille,
   champs,
   {
-    title: {
+    titre: {
       label: 'Sous-titre (Codex)',
       hint: 'Second nom affiché sous le libellé — jamais lu pour détecter un individu nommé (c’est `named` qui le dit)',
     },

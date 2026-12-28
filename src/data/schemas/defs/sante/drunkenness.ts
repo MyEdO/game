@@ -10,18 +10,18 @@ import { plageSchema } from '../../grammaire/valeurs/plages';
 export const file = 'drunkenness.json';
 export const famille = 'config';
 
-/** Un palier du 1d10 : `outcome` = id de l'ISSUE tirée, `ops` = la mécanique exécutable, posée sous l'effet d'Ivresse. */
+/** Un palier du 1d10 : `issue` = id de l'ISSUE tirée, `ops` = la mécanique exécutable, posée sous l'effet d'Ivresse. */
 export const rangee = nommerChamps(proseAdressable(z.strictObject({
   ...plageSchema.shape,
   id: z.string(),
   label: z.string(),
-  outcome: drunkennessOutcomeSchema,
+  issue: drunkennessOutcomeSchema,
   ops: executeesDe().optional(),
 }), { type: 'drunkenness', exigeProse: false }), {
   ...metaDesChamps(plageSchema, { exigees: true }),
   id: { label: 'identifiant' },
   label: { label: 'libellé' },
-  outcome: { label: 'issue' },
+  issue: { label: 'issue' },
   ...META_PROSE,
   ops: { label: 'opérations' },
 });

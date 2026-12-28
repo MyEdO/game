@@ -70,7 +70,7 @@ export const metiersIllegaux = (c: Combatant, cat: Catalogue): { metier: MetierI
 
 /** La réserve que `metier` laisse à `c` chez les siens, sous sa règle ; `undefined` pour une autre race. DPG 20 l.53 */
 export const reserveChezLesSiens = (c: Pick<Combatant, 'species'>, metier: MetierIllegal, cat: Catalogue): MetierIllegal['auChoixChezLesSiens'] | undefined =>
-  (regleActive(metier.auChoixChezLesSiens.regle.id, cat) && entreeDe('species', c.species, cat)?.refChar === metier.auChoixChezLesSiens.race.id ? metier.auChoixChezLesSiens : undefined);
+  (regleActive(metier.auChoixChezLesSiens.rule.id, cat) && entreeDe('species', c.species, cat)?.refChar === metier.auChoixChezLesSiens.race.id ? metier.auChoixChezLesSiens : undefined);
 
 /** Le public `devant` tient-il `c` pour un criminel, d'un Statut inférieur au sien ? LDB 10 l.146, l.300 ; DPG 20 l.53 */
 const malVuDe = (c: Combatant, devant: readonly string[], cat: Catalogue): boolean => {

@@ -511,10 +511,10 @@ export const viseLesRevenus = (m: { parLEntreprise?: true; sourceId?: IdDeSource
   !m.parLEntreprise || (sourceId !== undefined && (m.sourceId === undefined || m.sourceId === sourceId));
 
 /** Le modificateur de `mods` qui interdit les Revenus par la Source `sourceId` de l'Entreprise à qui en a pris `prises`
- *  par ses Sources cet interlude (`uneFois` : après le premier) ; `undefined` : aucun. ADE3 09 l.15, l.35, l.67 ;
+ *  par ses Sources cet interlude (`once` : après le premier) ; `undefined` : aucun. ADE3 09 l.15, l.35, l.67 ;
  *  ADE3 12 l.39 */
 export const sourceInterditeDe = (mods: readonly ModificateurDIntermede[], sourceId: IdDeSource, prises = 0): ModificateurDIntermede | undefined =>
-  mods.find((m) => m.op === 'revenusInterdits' && m.parLEntreprise && viseLesRevenus(m, sourceId) && (!m.uneFois || prises >= 1));
+  mods.find((m) => m.op === 'revenusInterdits' && m.parLEntreprise && viseLesRevenus(m, sourceId) && (!m.once || prises >= 1));
 
 /** Les Sources de l'Entreprise du héros `heroId` qui servent maintenant : ni au repos (`sourcesEnRepos`), ni interdites par
  *  la période de l'Entreprise (`sourceInterditeDe`), ni sans pièce que n'occupe une des Sources `prises` par d'autres

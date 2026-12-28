@@ -26,7 +26,7 @@ const doc = document(
   'air-navigation',
   famille,
   {
-    effets: effetsParForce,
+    effects: effetsParForce,
     pilotage: reussiteDuPiloteSchema,
     louvoyage: testDuPiloteSchema,
     decollageEtAtterrissage: testDuPiloteSchema,
@@ -46,7 +46,7 @@ const doc = document(
     remorquage: remorquageSchema,
   },
   {
-    effets: { label: 'Effets du vent', hint: 'Par force de vent du fleuve et vent relatif : % de vitesse, louvoyage, tempête' },
+    effects: { label: 'Effets du vent', hint: 'Par force de vent du fleuve et vent relatif : % de vitesse, louvoyage, tempête' },
     pilotage: { label: 'Réussite du pilote', hint: 'Les DR sous lesquels un Test réussi au dé compte pour un échec' },
     louvoyage: { label: 'Louvoyage', hint: 'Le Test qui gagne le bonus d’un vent de côté' },
     decollageEtAtterrissage: { label: 'Décollage et atterrissage', hint: 'Le Test de chaque décollage et de chaque atterrissage' },

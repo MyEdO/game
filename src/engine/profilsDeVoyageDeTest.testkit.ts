@@ -68,7 +68,7 @@ export type RangeeDEtape = Omit<RangeeDeTable, 'ops'> & { ops?: RangeeDeTable['o
 export const tablesDEtapeDeFixture = (die: NonNullable<DocumentDeTable['die']>, rangees: (categorie: (typeof CATEGORIES)[number]) => RangeeDEtape[]): DocumentDeTable[] =>
   CATEGORIES.map((categorie, i) => ({
     type: 'tables', kind: 'tiree', id: TABLES_D_ETAPE[i], label: `Rencontres ${categorie}`, source, die, nature: 'rencontre', categorie,
-    enjeu: { key: { dataset: 'voyage', kind: 'etape-rencontre' } }, entries: rangees(categorie).map((rangee) => ({ ops: [], ...rangee })),
+    stake: { key: { dataset: 'voyage', kind: 'etape-rencontre' } }, entries: rangees(categorie).map((rangee) => ({ ops: [], ...rangee })),
   }));
 /** Les documents `tables` de `tables.json`, leurs tables d'Étape de fixture remplacées par celles au dé `die` et aux rangées
  *  `rangees` (`tablesDEtapeDeFixture`). */
@@ -106,7 +106,7 @@ export interface TableDuJourDeFixture { id: IdsParEspace['tables.json']; lieu?: 
 export function avecLesTablesDuJour(cat: Catalogue, tables: readonly TableDuJourDeFixture[], coeur: Coeur): Catalogue {
   const poses: DocumentDeTable[] = tables.map(({ id, lieu, rangee }) => ({
     type: 'tables', kind: 'tiree', id, label: id, source: { book: 'livre-de-base', page: 263 }, die: { n: 1, sides: 10 }, nature: 'rencontre',
-    enjeu: { key: { dataset: 'voyage', kind: 'route-peripetie-table' } }, ...(lieu ? { lieu: { id: lieu } } : {}), entries: [{ ops: [], ...rangee, min: 1, max: 10 }],
+    stake: { key: { dataset: 'voyage', kind: 'route-peripetie-table' } }, ...(lieu ? { lieu: { id: lieu } } : {}), entries: [{ ops: [], ...rangee, min: 1, max: 10 }],
   }));
   const { regles, ...fond } = livreDe(cat);
   return composer({ ...fond, 'tables.json': [...(fond['tables.json'] ?? []).filter((d) => !tables.some((t) => t.id === d.id)), ...poses] }, { regles: regles ?? {}, coeur });
@@ -189,7 +189,7 @@ export const MOIS_DE_FIXTURE: NonNullable<LivreDeTest['calendarMonths.json']> = 
  *  la saison d'une date se lit au calendrier de la fixture. */
 export const avecLeCalendrierDeFixture = (cat: Catalogue): Catalogue => {
   const { regles, ...documents } = livreDe(cat);
-  return composer({ ...documents, 'weather.json': { ...cat['weather.json'], seasons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: 'beau' } }]) } }, { regles: regles ?? {} });
+  return composer({ ...documents, 'weather.json': { ...cat['weather.json'], saisons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: 'beau' } }]) } }, { regles: regles ?? {} });
 };
 
 /** Le profil à la carte : le Test d'Orientation ou de Savoir du lieu au départ, Intermédiaire, Accessible quand le groupe

@@ -15,7 +15,7 @@ const doc = document(
   famille,
   {
     /** VDM 13 l.24, l.61 ; ZI 08 l.28 */
-    domaine: ref('domain').optional(),
+    domain: ref('domain').optional(),
     /** LDB 85 l.59, l.298 ; CRB 115 l.23, l.202 */
     deFeu: z.literal(true).optional(),
     /** EERC 030 l.17 */
@@ -24,7 +24,7 @@ const doc = document(
     critiques: z.literal(true).optional(),
   },
   {
-    domaine: { label: 'Domaine', hint: 'L’Immunité à ce Type rend le porteur insensible aux effets des Sorts de ce Domaine' },
+    domain: { label: 'Domaine', hint: 'L’Immunité à ce Type rend le porteur insensible aux effets des Sorts de ce Domaine' },
     deFeu: { label: 'De feu', hint: 'Les Blessures de ce Type ne se régénèrent pas' },
     coups: { label: 'Coups d’arme', hint: 'L’Immunité à ce Type annule les Blessures des coups de ces armes ; un seul critère suffit' },
     critiques: { label: 'Blessures critiques', hint: 'L’Immunité à ce Type écarte toute Blessure critique ; les Blessures du coup restent' },

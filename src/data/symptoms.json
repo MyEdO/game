@@ -62,7 +62,7 @@
             "id": "inconscient"
           },
           "resolveWindow": {
-            "scale": "clock",
+            "echelle": "clock",
             "minutes": {
               "rule": "maladie-conscience-determination-minutes"
             }
@@ -1304,7 +1304,7 @@
                     "symptom": {
                       "id": "toxine"
                     },
-                    "severity": "grave",
+                    "gravite": "grave",
                     "sinon": [
                       {
                         "op": "kill"
@@ -2005,7 +2005,7 @@
         "psychType": {
           "id": "haine"
         },
-        "cible": {
+        "target": {
           "id": "vivant"
         }
       },
@@ -2467,7 +2467,7 @@
         "psychType": {
           "id": "prejuge"
         },
-        "cible": {
+        "target": {
           "id": "elfe"
         }
       }
@@ -2479,7 +2479,7 @@
           "psychType": {
             "id": "animosite"
           },
-          "cible": {
+          "target": {
             "id": "elfe"
           }
         }
@@ -2490,7 +2490,7 @@
           "psychType": {
             "id": "haine"
           },
-          "cible": {
+          "target": {
             "id": "elfe"
           }
         }

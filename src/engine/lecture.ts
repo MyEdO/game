@@ -35,7 +35,7 @@ export type LectureDeSort = { uid: string; langue: string; difficulty: Difficult
 
 /** Le Sort que la fiche `t` porte elle-même, `undefined` sans lui. ADE II 04 l.467 */
 export const sortDeLaFiche = (t: Pick<TrappingData, 'lecture'> | undefined): string | undefined =>
-  (t?.lecture && 'sort' in t.lecture ? t.lecture.sort?.id : undefined);
+  (t?.lecture && 'spell' in t.lecture ? t.lecture.spell?.id : undefined);
 
 /** La fiche de lecture de l'objet `item` et le Sort qu'il porte, celui de sa fiche ou de sa spécialisation ; `null` s'il n'en
  *  porte aucun, ou s'il reste à achever (`ebauche`). */
@@ -85,13 +85,13 @@ export function lectureDe(
 export function runesAFrapper(c: Combatant, { trappingId }: Pick<ItemInstance, 'trappingId'>, cat: Catalogue): string[] {
   const lecture = entreeDe('trappings', trappingId, cat)?.lecture;
   if (!lecture || !('famille' in lecture) || !hasTalent(c, lecture.talent.id, cat)) return [];
-  return collectionDuCatalogue('spells', cat).flatMap((s) => (s.family === lecture.famille ? [s.id] : []));
+  return collectionDuCatalogue('spells', cat).flatMap((s) => (s.famille === lecture.famille ? [s.id] : []));
 }
 
 /** Ce que frappe `c` de la rune `sort` sur l'objet `objet`, posé à la case `pos` à sa portée, ou ce qui la refuse. DPG 34 l.441-443 */
 export function frappeDe(c: Combatant, objet: ItemInstance, pos: Position, sort: string, cat: Catalogue): { lecture: LectureDeSort } | { refus: RaisonDuRefus } {
   const lecture = entreeDe('trappings', objet.trappingId, cat)?.lecture;
-  if (!lecture || !('famille' in lecture) || entreeDe('spells', sort, cat)?.family !== lecture.famille) return { refus: { motif: 'supportSansCeSort', qui: nomDe(c), sort: { id: sort } } };
+  if (!lecture || !('famille' in lecture) || entreeDe('spells', sort, cat)?.famille !== lecture.famille) return { refus: { motif: 'supportSansCeSort', qui: nomDe(c), sort: { id: sort } } };
   const { talent, skill, difficulty: difficulte, outillage: { role, metiers } } = lecture;
   if (!hasTalent(c, talent.id, cat)) return { refus: { motif: 'talentManquant', qui: nomDe(c), talent } };
   if (!possesses(c, skill, cat)) return { refus: refusNePeutTenter(c, { skill }) };
@@ -102,7 +102,7 @@ export function frappeDe(c: Combatant, objet: ItemInstance, pos: Position, sort:
 /** Ce que l'usage réussi du parchemin `item` fait à son lecteur, `undefined` sans effet. ADE II 04 l.418 ; VDM 12 l.61 */
 export function effetsDeLaLecture(item: ItemInstance, resoudre: TrappingResolver, cat: Catalogue): Flow | undefined {
   const fiche = ficheDObjetPorte(item, resoudre);
-  const effets = fiche?.lecture && 'effets' in fiche.lecture ? fiche.lecture.effets : undefined;
+  const effets = fiche?.lecture && 'effects' in fiche.lecture ? fiche.lecture.effects : undefined;
   return effets && avecLArgument(effets, argumentDeLObjet(item, fiche, cat));
 }
 
@@ -136,9 +136,9 @@ export function refusDEcrire(c: Combatant, { talent, outil, test: { skill } }: N
 
 /** Les Sorts de `tire` au Niveau d'Incantation le plus proche de `ni` sans le dépasser, au plus bas quand tous le dépassent ;
  *  jamais un Rituel. ADE II 04 l.402 */
-export function sortsAuNi(tire: Pick<SortTireDeRangee, 'famille' | 'domaine'>, ni: number, cat: Catalogue): EntreeDuDataset<'spells'>[] {
-  const sorts = collectionDuCatalogue('spells', cat).flatMap((s) => (s.family === tire.famille && s.cn !== null && !s.isRitual && sortDeLEdition(s, cat)
-    && (tire.domaine ? s.domainId?.id === tire.domaine.id : s.family !== 'arcane' || !!s.commun) ? [{ s, cn: s.cn }] : []));
+export function sortsAuNi(tire: Pick<SortTireDeRangee, 'famille' | 'domain'>, ni: number, cat: Catalogue): EntreeDuDataset<'spells'>[] {
+  const sorts = collectionDuCatalogue('spells', cat).flatMap((s) => (s.famille === tire.famille && s.cn !== null && !s.isRitual && sortDeLEdition(s, cat)
+    && (tire.domain ? s.domain?.id === tire.domain.id : s.famille !== 'arcane' || !!s.commun) ? [{ s, cn: s.cn }] : []));
   const atteints = sorts.filter(({ cn }) => cn <= ni);
   const retenu = atteints.length ? Math.max(...atteints.map(({ cn }) => cn)) : Math.min(...sorts.map(({ cn }) => cn));
   return sorts.filter(({ cn }) => cn === retenu).map(({ s }) => s);
@@ -160,5 +160,5 @@ export function tirerLeSort(tire: SortTire, lancer: (champ: 'famille' | 'niveau'
   if (!niveau) return undefined;
   const sorts = sortsAuNi(porte, niveau.ni, cat);
   const rang = sorts.length > 1 ? lancer('sort', { n: 1, sides: sorts.length }) : 1;
-  return rang === undefined ? undefined : garanti(sorts[rang - 1], porte.domaine?.id ?? porte.famille, 'Sort tiré').id;
+  return rang === undefined ? undefined : garanti(sorts[rang - 1], porte.domain?.id ?? porte.famille, 'Sort tiré').id;
 }

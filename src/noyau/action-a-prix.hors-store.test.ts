@@ -118,7 +118,7 @@ describe('le flow à prix que l’hôte joue (`jouerLeFlowDeScene`, MyEdO/game#5
 describe('le payeur `heros` d’un prix hors choix : le meneur, seul (MyEdO/game#5468)', () => {
   const DIALOGUE = {
     id: 'd-tronc', start: { id: 'n1' },
-    nodes: [{ id: 'n1', desc: '…', choices: [{ id: 'payer', label: 'Payer', price: prix('heros'), flow: TEMOIN }] }],
+    nodes: [{ id: 'n1', desc: '…', choix: [{ id: 'payer', label: 'Payer', price: prix('heros'), flow: TEMOIN }] }],
   } as Dialogue;
 
   it('l’action : sa bourse seule couvre le prix, ou l’offre se refuse', () => {

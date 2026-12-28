@@ -716,7 +716,7 @@ function refusDuSortIndisponible(lanceur: Combatant, sort: SpellData, cat: Catal
   if (!castInfoIsPrayer(sort) && sort.cn === null) return { motif: 'rituelNoFormula', sort: { id: sort.id } };
   if (sortsOublies(lanceur).has(sort.id)) return { motif: 'sortOublie', qui: nomDe(lanceur), sort: { id: sort.id } };
   if (sortsDisponibles(lanceur, cat).includes(sort.id) || canCastFromGrimoire(lanceur, sort, cat)) return null;
-  return sort.family === 'arcane' || sortDeDomaineAccessibleParTrait(sort, cat) ? { motif: 'grimoireRefuse', qui: nomDe(lanceur), sort: { id: sort.id } } : null;
+  return sort.famille === 'arcane' || sortDeDomaineAccessibleParTrait(sort, cat) ? { motif: 'grimoireRefuse', qui: nomDe(lanceur), sort: { id: sort.id } } : null;
 }
 
 /** Refus de `porteur` de jouer en combat l'entrée `entree` du registre sur les arguments `args` : le tour (`refusDuTourDe`), le sien ou celui de
@@ -1650,11 +1650,11 @@ export function createCombatSlice(get: Get, set: Set) {
       const cat = get().catalogue;
       if (refuseParSonEntree(get, set, 'calmer-la-monture', active, battle)) return;
       const monture = garanti(mountOf(battle, active), active.id, 'monture à calmer');
-      const { aLaReussite, perSL } = garanti(entreeDe('regles', 'calmer-la-monture', cat)?.calmeDeLaMonture, 'calmer-la-monture', 'calme de la monture');
+      const { aLaReussite, parDR } = garanti(entreeDe('regles', 'calmer-la-monture', cat)?.calmeDeLaMonture, 'calmer-la-monture', 'calme de la monture');
       set({ battle: { ...markActed(get, set), action: null } });
       journaliser(get, set, [], 'information', { extra: [evDuGeste('information', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'calmer-la-monture' } })] });
       openSkillTest(get, set, { ...testDeRegle('calmer-la-monture', 'calmer', cat), skill: chevaucher(monture, cat), stake: derivedStake({ kind: 'regle', id: 'calmer-la-monture' }, cat) },
-        combatConditionCtx(active, {}, faitsDuLieu(get)), { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: monture.id, ops: [{ op: 'removeCondition', id: { id: etat }, value: aLaReussite, valuePerSL: perSL }] } }, EMPTY_FLOW, { actorId: active.id });
+        combatConditionCtx(active, {}, faitsDuLieu(get)), { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: monture.id, ops: [{ op: 'removeCondition', id: { id: etat }, value: aLaReussite, valueParDR: parDR }] } }, EMPTY_FLOW, { actorId: active.id });
       bus.emit(EVT.SCENE_DIRTY);
     },
 
@@ -2232,7 +2232,7 @@ export function createCombatSlice(get: Get, set: Set) {
             const value = 1 - retiresAvant;
             const lien = retiresAvant ? { kind: 'si' as const, condition: { kind: 'slThreshold' as const, op: '>=' as const, value: retiresAvant + 1 }, alors: lierAuChef(c, active) } : lierAuChef(c, active);
             retiresAvant += Math.max(1, stacks(c, etat, cat)); // EER 084 l.77-85
-            return [{ kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: c.id, ops: [{ op: 'removeCondition', id: { id: etat }, value, valuePerSL: { every: 1, amount: 1, apresLePremier: true } }] } }, lien];
+            return [{ kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: c.id, ops: [{ op: 'removeCondition', id: { id: etat }, value, valueParDR: { every: 1, amount: 1, apresLePremier: true } }] } }, lien];
           }),
         };
       }

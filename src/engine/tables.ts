@@ -46,9 +46,9 @@ export function tableOuverte<T extends BandeOuverte>(bandes: readonly T[]): (T &
 
 /** L'issue `{ reussi, sl }` tombe-t-elle dans la bande de DR `bande`, bornes incluses, au verdict `on` si elle en exige un ?
  *  PUR. */
-export function estDansLaBande(bande: { readonly on?: string; readonly minSL?: number; readonly maxSL?: number }, { reussi, sl }: { readonly reussi: boolean; readonly sl: number }): boolean {
+export function estDansLaBande(bande: { readonly on?: string; readonly drMin?: number; readonly drMax?: number }, { reussi, sl }: { readonly reussi: boolean; readonly sl: number }): boolean {
   return (bande.on === undefined || bande.on === (reussi ? 'reussite' : 'echec'))
-    && (bande.minSL === undefined || sl >= bande.minSL) && (bande.maxSL === undefined || sl <= bande.maxSL);
+    && (bande.drMin === undefined || sl >= bande.drMin) && (bande.drMax === undefined || sl <= bande.drMax);
 }
 
 /** GRAPHIE UNIQUE d'une bande, telle qu'elle se lit sur le tableau imprimé : bornes cadrées sur les

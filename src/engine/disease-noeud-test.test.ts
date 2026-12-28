@@ -37,7 +37,7 @@ const symptome = {
   onTick: { test: noeud('tresFacile', { op: 'kill' }), difficultyBySeverity: { moderee: 'facile', grave: 'accessible' } },
 } satisfies NonNullable<LivreDeTest['symptoms.json']>[number];
 const aggravation = {
-  op: 'aggravateSymptom', disease: { id: maladieId }, symptom: { id: fievre }, severity: 'grave',
+  op: 'aggravateSymptom', disease: { id: maladieId }, symptom: { id: fievre }, gravite: 'grave',
   sinon: [{ op: 'grantSymptom', disease: { id: maladieId }, symptom: { id: toxine } }],
 } satisfies OpDAuteur;
 const maladie = {
@@ -162,7 +162,7 @@ describe('le moteur diffère l’épreuve écrite dans le nœud', () => {
     { severity: 'moderee', difficulty: 'facile' },
     { severity: 'grave', difficulty: 'accessible' },
   ] as const)('le cycle Toxine transmet $difficulty et sa branche d’échec', ({ severity, difficulty }) => {
-    const inst = { symptom: toxine, severity };
+    const inst = { symptom: toxine, gravite: severity };
     const opsEchec = [{ op: 'kill' }];
     expect(symptomOnTick(inst, cat)).toEqual({ difficulty, test, onFail: opsEchec });
 

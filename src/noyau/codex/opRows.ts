@@ -56,13 +56,13 @@ const textRow = (o: GameOp | OpAppliquee, cat: Catalogue): RangeeDOp => ({ t: 't
 export type OpRowCtx = DrsDuCtx;
 
 /** Quantité d'État telle qu'`applyOps` l'appliquera une fois le DR connu (`ops.ts` : `Math.max(1,
- *  value + slBonus(ctx, valuePerSL))`) — MÊME arithmétique, jamais une seconde. `undefined` quand
+ *  value + slBonus(ctx, valueParDR))`) — MÊME arithmétique, jamais une seconde. `undefined` quand
  *  le DR est inconnu ou que la base n'est pas un littéral (dé, Bonus de Caractéristique). */
-function resolvedCount(value: Formula | undefined, perSL: PerSL | undefined, ctx: OpRowCtx | undefined): number | undefined {
-  if (perSL == null || !ctx || (perSL.de === 'auteur' ? ctx?.jetDeLAuteur?.sl : perSL.de ? ctx[CHAMP_DU_DR[perSL.de]] : ctx.issue) == null) return undefined;
+function resolvedCount(value: Formula | undefined, parDR: PerSL | undefined, ctx: OpRowCtx | undefined): number | undefined {
+  if (parDR == null || !ctx || (parDR.de === 'auteur' ? ctx?.jetDeLAuteur?.sl : parDR.de ? ctx[CHAMP_DU_DR[parDR.de]] : ctx.issue) == null) return undefined;
   const base = value ?? 1;
   if (typeof base !== 'number') return undefined;
-  return Math.max(1, base + slBonus(ctx, perSL));
+  return Math.max(1, base + slBonus(ctx, parDR));
 }
 
 /** Une op → SA ligne Codex. Ancre nominative quand un id résout dans une catégorie EXISTANTE, sinon
@@ -79,7 +79,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     case 'moveMod':
       return {
         t: 'ref', category: 'characteristics', id: 'mouvement', label: t('codex.ligne.mouvement'), show: t('codex.ligne.mouvement'),
-        badge: [typeof o.mod === 'number' ? avecSigne(o.mod) : `+${humanizeFormula(o.mod, cat)}`, o.perSL ? humanizePerSL(o.perSL) : undefined, plafond(o)].filter((s): s is string => !!s).join(' · '),
+        badge: [typeof o.mod === 'number' ? avecSigne(o.mod) : `+${humanizeFormula(o.mod, cat)}`, o.parDR ? humanizePerSL(o.parDR) : undefined, plafond(o)].filter((s): s is string => !!s).join(' · '),
       };
     case 'moveScale':
       return { t: 'ref', category: 'characteristics', id: 'mouvement', label: t('codex.ligne.mouvement'), show: t('codex.ligne.mouvement'), badge: o.num === 1 && o.den === 2 ? '½' : `×${o.num}/${o.den}` };
@@ -92,7 +92,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     }
     // PA (Points d'Armure) : aucune entrée Codex glossaire dédiée — repli texte SEC (jamais de lien inventé).
     case 'ap':
-      return { t: 'text', text: `${formuleSignee(o.amount, cat)} PA${o.loc ? ` (${HIT_LOCATION_LABELS[o.loc]})` : t('codex.ligne.toutesLocalisations')}${o.attackType ? t('codex.op.pa.contre', { attaque: libelleDeValeur(genreDArmeSchema, o.attackType) }) : ''}` };
+      return { t: 'text', text: `${formuleSignee(o.amount, cat)} PA${o.localisation ? ` (${HIT_LOCATION_LABELS[o.localisation]})` : t('codex.ligne.toutesLocalisations')}${o.attackType ? t('codex.op.pa.contre', { attaque: libelleDeValeur(genreDArmeSchema, o.attackType) }) : ''}` };
     case 'grantTalent':
     case 'grantCareerTalent': {
       const l = refLabel('talents', o.talent, undefined, cat);
@@ -107,7 +107,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
       return { t: 'ref', category: 'skills', id: o.skill.id, label: statName(l), show: l, badge: avecSigne(o.mod) };
     }
     case 'skillDRBonus': {
-      if (!o.skill) return textRow(o, cat); // ancré sur un `testType` naval (hors catégorie Codex) → repli
+      if (!o.skill) return textRow(o, cat); // ancré sur un `crewTestType` naval (hors catégorie Codex) → repli
       const terrain = o.milieux ? t('codex.c.testDActivite.terrain', { milieux: ouLesLibelles('milieux', o.milieux, cat) }) : '';
       const l = refLabel('skills', o.skill, undefined, cat);
       return { t: 'ref', category: 'skills', id: o.skill.id, label: statName(l), show: l, badge: t('difficulty.montantDR', { mod: formuleSignee(o.bonus, cat) }) + terrain + (o.contexte ? ` ${libelleDeValeur(contexteDeTestSchema, o.contexte)}` : '') };
@@ -140,7 +140,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
       const entree = o.active != null ? entreeDe('psychologies', o.type.id, cat) : undefined;
       const sociales = entree ? lignesSocialesDeLaPsy(entree, o.active === true) : [];
       const badge = [
-        (o.cible ? libelleDeCible(cibleDeRef(o.cible), undefined, cat) : undefined) ?? (o.indice != null ? humanizeFormula(o.indice, cat) : undefined),
+        (o.target ? libelleDeCible(cibleDeRef(o.target), undefined, cat) : undefined) ?? (o.indice != null ? humanizeFormula(o.indice, cat) : undefined),
         ...sociales.map((l) => t('codex.ligne.sociabilite', { mod: montantAffiche(l) })),
       ].filter((s) => !!s).join(' · ') || undefined;
       return { t: 'ref', category: 'psychologies', id: o.type.id, label, show: label, badge };
@@ -150,22 +150,22 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
       // Quantité : le nombre RÉSOLU dès que le DR du jet est connu (verdict) — sinon la base, et la
       // progression par DR passe en badge, pour que l'annonce dise la règle ENTIÈRE et jamais un
       // nombre que la résolution démentira.
-      const n = resolvedCount(o.value, o.valuePerSL, ctx);
+      const n = resolvedCount(o.value, o.valueParDR, ctx);
       const show = n != null ? `${n} × ${label}`
         : o.value != null && o.value !== 1 ? `${humanizeFormula(o.value, cat)} × ${label}` : label;
       const duree = dureePropre(o, cat);
       const badge = [
         duree ?? (o.perRound ? t('codex.ligne.parRound') : undefined),
-        n == null && o.valuePerSL ? humanizePerSL(o.valuePerSL) : undefined,
+        n == null && o.valueParDR ? humanizePerSL(o.valueParDR) : undefined,
       ].filter((s) => !!s).join(' · ') || undefined;
       return { t: 'ref', category: 'etats', id: o.id.id, label, show, badge };
     }
     case 'removeCondition': {
       if (!o.id) return textRow(o, cat); // « au choix » : pas d'ancre
       const label = refLabel('etats', { id: o.id.id }, undefined, cat);
-      const n = resolvedCount(o.value, o.valuePerSL, ctx); // même contrat de quantité que `condition`
+      const n = resolvedCount(o.value, o.valueParDR, ctx); // même contrat de quantité que `condition`
       const show = n != null ? `${n} × ${label}` : label;
-      const badge = n == null && o.valuePerSL ? humanizePerSL(o.valuePerSL) : undefined;
+      const badge = n == null && o.valueParDR ? humanizePerSL(o.valueParDR) : undefined;
       return { t: 'ref', category: 'etats', id: o.id.id, label, show, badge };
     }
     case 'giveTrapping': {
@@ -197,7 +197,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     case 'summon': {
       if (o.creature.id === SERVITEUR_DIVIN) return textRow(o, cat); // le dieu du lanceur la désigne : pas d'ancre
       const label = refLabel('creatures', { id: o.creature.id }, undefined, cat);
-      return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label, badge: `×${humanizeFormula(o.count, cat)}${o.countPerSL ? ` · ${humanizePerSL(o.countPerSL, cat)}` : ''}${o.aDistance != null ? t('codex.op.invocation.aDistance', { n: humanizeFormula(o.aDistance, cat) }) : ''}${o.camp && o.camp !== 'lanceur' ? t(`codex.op.invocation.${o.camp}`) : ''}` };
+      return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label, badge: `×${humanizeFormula(o.count, cat)}${o.countParDR ? ` · ${humanizePerSL(o.countParDR, cat)}` : ''}${o.aDistance != null ? t('codex.op.invocation.aDistance', { n: humanizeFormula(o.aDistance, cat) }) : ''}${o.camp && o.camp !== 'lanceur' ? t(`codex.op.invocation.${o.camp}`) : ''}` };
     }
     case 'scheduleRespawn': {
       const label = refLabel('creatures', { id: o.creature.id }, undefined, cat);

@@ -6,10 +6,10 @@ import { schema } from './crew-morale';
 
 const source = { book: 'livre-du-moral-de-test', page: 1 };
 const jauge = (id: string, plus: object = {}) => ({
-  id, type: 'jauges', label: id, porteur: 'navire', base: 0, facteurs: [{ id: 'solde-de-test', label: 'Solde de test', effect: { sign: 1, dice: { n: 1, sides: 10 } }, source }], source, ...plus,
+  id, type: 'jauges', label: id, porteur: 'navire', base: 0, facteurs: [{ id: 'solde-de-test', label: 'Solde de test', effet: { sign: 1, dice: { n: 1, sides: 10 } }, source }], source, ...plus,
 });
 const cat = catalogueDeTest({
-  'books.json': [{ id: source.book, type: 'books', label: 'Livre du Moral de test', abbr: 'LMT', language: null, folder: null }],
+  'books.json': [{ id: source.book, type: 'books', label: 'Livre du Moral de test', abbr: 'LMT', langue: null, folder: null }],
   'jauges.json': [jauge('moral-de-test', { cadence: { semaines: 1 } }), jauge('jauge-sans-cadence')] as unknown as LivreDeTest['jauges.json'],
   'creatures.json': [{ id: 'officier-de-test', type: 'creatures', label: 'Officier de test' }] as unknown as LivreDeTest['creatures.json'],
 });

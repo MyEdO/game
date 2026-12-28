@@ -41,7 +41,7 @@ poserLeDataset('lieuxServices', (livre) => [...livre, {
   id: VEILLEE, type: 'lieux-services', label: 'Veillée de fixture', icon: 'foi/chapelle', source,
   offres: [{ id: 'veiller', label: 'Veiller', flow: { kind: 'choix', invite: 'Veiller', chacunParmi: ['humain'], options: [{ id: 'oui', label: 'Oui', flow: effet('heros',
     { op: 'corruptionExposure', parade: { skill: { id: 'calme' }, difficulty: 'facile' } },
-    { op: 'effetsDeclenches', effects: [{ trigger: 'onEtatPsychologique', psych: 'peur', on: 'soi', flow: effet('target', { op: 'gainResource', resource: 'determination', amount: 1 }) }] }) }, { id: 'non', label: 'Non' }] } }],
+    { op: 'effetsDeclenches', effects: [{ trigger: 'onEtatPsychologique', psychType: 'peur', on: 'soi', flow: effet('target', { op: 'gainResource', resource: 'determination', amount: 1 }) }] }) }, { id: 'non', label: 'Non' }] } }],
 } as never]);
 poserLeDataset('regles', (livre) => [...livre, {
   id: PACTE, type: 'regles', label: 'Pacte de fixture', source,

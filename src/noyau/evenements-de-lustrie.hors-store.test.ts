@@ -76,7 +76,7 @@ const RAVITAILLE = { kind: 'ravitaillement', min: 1 } as const;
 /** Un Test de Contraction échoué. */
 const ECHEC = 96;
 const niveau = (ravitaillement?: number, prerequis?: object, auSejour?: object) => ({
-  cout: { montant: { brass: 0 }, payeur: 'groupe' }, ...(prerequis ? { prerequis } : {}),
+  price: { montant: { brass: 0 }, payeur: 'groupe' }, ...(prerequis ? { prerequis } : {}),
   ...(ravitaillement === undefined && !auSejour ? {} : { apporte: { ...(ravitaillement === undefined ? {} : { ravitaillement }), ...(auSejour ? { auSejour } : {}) } }), source,
 });
 /** Le groupe dirige le lieu évalué : il tient, ou une faction alliée tient, son Capitole en fonction, sous la Réputation de
@@ -123,7 +123,7 @@ const LIVRE = {
       { id: 'poxes-de-fixture-froide', min: 6, max: 10, label: 'Fièvre froide', ops: [{ op: 'exposeDisease', disease: { id: FROIDE } }] },
     ] },
     {
-      id: LUSTRIE, type: 'tables', kind: 'tiree', label: 'Lustrie de fixture', die: { n: 1, sides: 100 }, source, enjeu: { key: { dataset: 'combat', kind: 'interlude-evenement' } },
+      id: LUSTRIE, type: 'tables', kind: 'tiree', label: 'Lustrie de fixture', die: { n: 1, sides: 100 }, source, stake: { key: { dataset: 'combat', kind: 'interlude-evenement' } },
       remplace: { tables: ['tableau-des-evenements', 'evenements-de-personnage', 'evenements-regionaux'], when: { kind: 'croissance', croissance: { id: CROISSANCE } } },
       entries: [
         { id: SANS_EFFET, min: 1, max: 50, label: 'Sans effet', ops: [] },

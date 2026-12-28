@@ -1029,7 +1029,7 @@ function choixDesPostes(ent: SceneEntity, reste: readonly Segment[], { scene, pr
   if (cle === 'engin' && (element === undefined || element === 'id')) return engins((id) => element === undefined ? { id } : id);
   if (cle === 'ammo' && element === undefined) return munitionsDeLaPiece(poste.engin.id, catalogue);
   if (cle === 'selectedAmmo' && (element === undefined || element === 'id')) {
-    return Object.keys(poste.ammo ?? {}).map((id) => ({ valeur: element === undefined ? { id } : id, libelle: entreeDe('trappings', id, catalogue)?.label ?? id, refus: null }));
+    return Object.keys(poste.munitions ?? {}).map((id) => ({ valeur: element === undefined ? { id } : id, libelle: entreeDe('trappings', id, catalogue)?.label ?? id, refus: null }));
   }
   if (cle !== 'crewIds' || typeof element !== 'number') return undefined;
   const servants = postes.flatMap((p) => p.crewIds ?? []);
@@ -1107,11 +1107,11 @@ function choixDuDecor(ent: SceneEntity, chemin: readonly Segment[], cadre: Cadre
 export function noeudNeuf(dialogue: Pick<Dialogue, 'nodes'>): DialogueNode {
   let n = dialogue.nodes.length + 1;
   while (dialogue.nodes.some((x) => x.id === `n${n}`)) n++;
-  return { id: `n${n}`, choices: [] };
+  return { id: `n${n}`, choix: [] };
 }
 
 /** Le choix neuf du nœud `noeud` : sans libellé, d'id frais parmi ses choix (`nextEntityId`). */
-export const choixNeuf = (noeud: Pick<DialogueNode, 'choices'>): DialogueChoice => ({ id: nextEntityId('choix', noeud.choices.map((c) => c.id)), label: '' });
+export const choixNeuf = (noeud: Pick<DialogueNode, 'choix'>): DialogueChoice => ({ id: nextEntityId('choix', noeud.choix.map((c) => c.id)), label: '' });
 
 /** Les choix que le contexte du dialogue `dlg` pose au chemin `chemin` de sa donnée : au rang qui suit son dernier nœud,
  *  le nœud neuf (`noeudNeuf`) ; au rang qui suit le dernier choix d'un de ses nœuds, le choix neuf (`choixNeuf`) ;
@@ -1122,7 +1122,7 @@ function choixDuDialogue(dlg: Dialogue, chemin: readonly Segment[]): readonly Ch
   const pose = (valeur: { id: string }) => [{ valeur, libelle: valeur.id, refus: null }];
   if (choices === undefined) return rang === dlg.nodes.length ? pose(noeudNeuf(dlg)) : undefined;
   const noeud = dlg.nodes[rang];
-  return noeud && choices === 'choices' && rangDuChoix === noeud.choices.length ? pose(choixNeuf(noeud)) : undefined;
+  return noeud && choices === 'choices' && rangDuChoix === noeud.choix.length ? pose(choixNeuf(noeud)) : undefined;
 }
 
 /** Les champs d'une rencontre que son formulaire offre entiers. */

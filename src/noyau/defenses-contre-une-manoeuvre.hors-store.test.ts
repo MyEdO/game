@@ -287,7 +287,7 @@ describe('un coup qui ignore le Bonus d’Endurance (ACE 05 l.708 ; LDB 46 l.101
     ['Résistance de la cible', undefined, resistant, nu, DEGATS - 2],
     ['Résistance du prêtre', undefined, nu, resistant, DEGATS],
   ] as const)('Martyr, %s : les Dégâts de la cible, réduits par le prêtre selon le Projectile (LDB 43 l.107 ; LDB 48 l.106, l.399)', (_, domaine, surLaCible, surLePretre, degats) => {
-    const sort = { ...trait(false), domainId: domaine && { id: domaine } } as SpellData;
+    const sort = { ...trait(false), domain: domaine && { id: domaine } } as SpellData;
     const b = monter([corps('l', 7, { id: 'l', kind: 'ennemi', characteristics: { 'force-mentale': 30 } }), garde(surLaCible(corps('v', 8))), surLePretre(pretre())]);
     applyCast(b.getState, b.setState, PASSE, relu(b, 'l'), [relu(b, 'v')], sort, evaluateMissile(relu(b, 'l'), relu(b, 'v'), sort, INCANTATION, undefined, 0, CAT), true, undefined, undefined);
     drainer(b);

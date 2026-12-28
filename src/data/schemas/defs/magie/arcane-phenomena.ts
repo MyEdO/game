@@ -141,7 +141,7 @@ const tableArcanique = tableTiree(
     ...plageSchema.shape,
     label: z.string(),
 
-    domainIds: refs('domain', { min: 1 }).optional(),
+    domains: refs('domain', { min: 1 }).optional(),
 
     chaosMagic: z.boolean().optional(),
 
@@ -149,7 +149,7 @@ const tableArcanique = tableTiree(
   }), {
     ...metaDesChamps(plageSchema, { exigees: true }),
     label: { label: 'libellé' },
-    domainIds: { label: 'domaines' },
+    domains: { label: 'domaines' },
     chaosMagic: { label: 'magie du Chaos' },
     maison: { label: 'arbitrage maison' },
   }),
@@ -168,7 +168,7 @@ const doc = document(
       id: z.string(),
       label: z.string(),
       /** Rang du palier (1 = Basse … 5 = Corrompue) — l'ORDRE est une donnée, pas l'index du tableau. */
-      order: z.number(),
+      ordre: z.number(),
       gatedByRule: ref('regleOptionnelle').optional(),
 
       effectsMin: z.number(),
@@ -180,7 +180,7 @@ const doc = document(
     }), PROSE), {
       id: { label: 'identifiant' },
       label: { label: 'libellé' },
-      order: { label: 'ordre' },
+      ordre: { label: 'ordre' },
       gatedByRule: { label: 'règle optionnelle requise', hint: 'Présente : le palier ne joue que si cette règle optionnelle est active' },
       effectsMin: { label: 'nombre minimal d’effets' },
       effectsMax: { label: 'nombre maximal d’effets' },
@@ -196,9 +196,9 @@ const doc = document(
     nommerChamps(z.strictObject({
       id: z.string(),
       /** Domaine porté par le Vent. */
-      domainId: ref('domain'),
-      /** Nom du Vent tel qu'imprimé (`DomainData.wind`). */
-      wind: z.string(),
+      domain: ref('domain'),
+      /** Nom du Vent tel qu'imprimé (`DomainData.ventDeMagie`). */
+      ventDeMagie: z.string(),
 
       environments: z.array(z.string()).min(1),
 
@@ -208,8 +208,8 @@ const doc = document(
       source: sourceRefSchema,
     }), {
       id: { label: 'identifiant' },
-      domainId: { label: 'domaine' },
-      wind: { label: 'Vent' },
+      domain: { label: 'domaine' },
+      ventDeMagie: { label: 'Vent' },
       environments: { label: 'environnements' },
       effects: { label: 'effets' },
       surnoms: { label: 'surnoms' },

@@ -265,7 +265,7 @@ const capaciteDeTraitSchema = enumNomme(tableTotale(traitCapabilitiesSchema.keyo
 export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'capabilities', 'effects', 'grantsManeuvers', 'passive', 'aura', 'incompatible'] as const;
 
 /** MyEdO/game#6609 */
-const provenancesExigees = exigerLesProvenances([['valeur', 'provenanceDeLaValeur', 'de la valeur du Trait']]);
+const provenancesExigees = exigerLesProvenances([['value', 'provenanceDeLaValeur', 'de la valeur du Trait']]);
 
 const doc = document(
   'traits',
@@ -318,7 +318,7 @@ const doc = document(
     rendu: ref('rendu').nullable().optional(),
     /** PX que le Trait ajoute à la valeur de son porteur (`valeurDuCombattant`, `noyau/valeurDuCombattant.ts`) ; refusée au
      *  Trait de Taille (`specsSource: 'sizes'`, `affinerEntree`). MyEdO/game#6609 */
-    valeur: valeurParIndiceSchema.optional(),
+    value: valeurParIndiceSchema.optional(),
     provenanceDeLaValeur: provenanceDeValeurSchema.optional(),
     ...champsDeMarqueFacultative,
   },
@@ -379,7 +379,7 @@ const doc = document(
     standard: { label: 'Trait standard' },
     incompatible: metaDIncompatible,
     rendu: { label: 'Rendu du geste', hint: 'Rendu dont l’impact joue sous la vignette du geste (`rendus.json`) ; vide : la vignette seule' },
-    valeur: { label: 'Valeur du Trait', hint: 'PX ajoutés à la valeur du porteur, jamais sous 0 ; vide : le Trait ne pèse pas' },
+    value: { label: 'Valeur du Trait', hint: 'PX ajoutés à la valeur du porteur, jamais sous 0 ; vide : le Trait ne pèse pas' },
     provenanceDeLaValeur: { label: 'Provenance de la valeur' },
     ...META_DE_LA_MARQUE,
   },
@@ -394,8 +394,8 @@ const doc = document(
       entree.superRefine((v, ctx) => {
         exigerLeRenduDuGeste(v as EntreeAGeste, ctx);
         provenancesExigees(v, ctx);
-        if (v.valeur !== undefined && v.specsSource === 'sizes') {
-          ctx.addIssue({ code: 'custom', path: ['valeur'], message: 'Le Trait de Taille ne porte pas de valeur : la Taille se chiffre par ses Blessures et par la valeur de sa catégorie (`sizes.json`).' });
+        if (v.value !== undefined && v.specsSource === 'sizes') {
+          ctx.addIssue({ code: 'custom', path: ['value'], message: 'Le Trait de Taille ne porte pas de valeur : la Taille se chiffre par ses Blessures et par la valeur de sa catégorie (`sizes.json`).' });
         }
         const bonus = v.bonusDeCaracteristiqueAppris as object | undefined;
         if (bonus !== undefined && Object.keys(bonus).length !== 1) {

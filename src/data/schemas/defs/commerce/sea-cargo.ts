@@ -85,7 +85,7 @@ const champs = {
     test: testFixeSchema,
     ...cibleEtendueSchema.shape,
     tentativesMax: z.number(),
-    outcomes: z.array(
+    issues: z.array(
       nommerChamps(z.strictObject({
         on: issueDuTestSchema,
         manquantMin: z.number().optional(),
@@ -104,7 +104,7 @@ const champs = {
     test: { label: 'Test' },
     ...metaDesChamps(cibleEtendueSchema, { exigees: true }),
     tentativesMax: { label: 'Tentatives maximales' },
-    outcomes: { label: 'Issues' },
+    issues: { label: 'Issues' },
     source: { label: 'Source' },
   }),
 };

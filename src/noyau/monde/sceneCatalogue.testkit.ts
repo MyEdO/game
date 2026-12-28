@@ -80,7 +80,7 @@ export const LIVRE_DU_PERSONNAGE = {
     id: PERSONNAGE_DE_SCENE,
     type: 'creatures',
     label: 'Personnage de la scène de test',
-    title: null,
+    titre: null,
     folder: null,
     char: {
       M: 4, B: 12, 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30,

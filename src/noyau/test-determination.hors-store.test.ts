@@ -114,7 +114,7 @@ describe('Test de scène — Détermination contre un malus psy social (LDB 17 l
   it('Test de groupe ouvert : la dépense ferme le réglage des participants, le Test garde sa ligne immunisée (#6561)', () => {
     const autre = { ...mk('h2', 0), characteristics: { ...mk('h2', 0).characteristics, sociabilite: 40 } } as Combatant;
     banc.setState({ party: [{ ...avecAnimosite(2), characteristics: { ...mk('h1', 2).characteristics, sociabilite: 70 } } as Combatant, autre] });
-    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'charme' }, vsGroups: ['elfe'], requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'charme' }, vsGroups: ['elfe'], drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     expect(banc.getState().pendingTest!.actorId, 'h1 proposé : 70 − 20 l’emporte sur 40').toBe('h1');
     banc.getState().depenserLaDetermination('h1', 'immuniserALaPsychologie');
     expect(candidatsDuTest(banc.getState())).toEqual([]);

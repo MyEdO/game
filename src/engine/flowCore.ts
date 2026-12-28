@@ -219,7 +219,7 @@ export type CharRef = { who: ActorRef; characteristic: CharKey; bonus?: boolean 
 /** SUJET d'une comparaison `compare` : `who` (cible/lanceur) × (une donnée fixe, la valeur/stacks d'un
  *  État nommé, une Caractéristique, les doses d'un objet prises ce jour, son écart de Statut avec l'autre acteur ou avec le lieu, ou la valeur d'une Compétence — 0 si absent → « la cible a l'État X » ⇔
  *  `{who:'target', condition:X} >= 1`). */
-export type CompareSubject = { who: ActorRef; field: ActorField } | { who: ActorRef; condition: string | string[] } | CharRef | { who: ActorRef; skill: { id: string } } | { who: ActorRef; dosesDuJour: { id: string } } | { who: ActorRef; ecart: EcartDeStatut } | { who: ActorRef; ecartAvecLeLieu: 'echelon' } | { who: ActorRef; jauge: { id: string } };
+export type CompareSubject = { who: ActorRef; field: ActorField } | { who: ActorRef; etat: string | string[] } | CharRef | { who: ActorRef; skill: { id: string } } | { who: ActorRef; dosesDuJour: { id: string } } | { who: ActorRef; ecart: EcartDeStatut } | { who: ActorRef; ecartAvecLeLieu: 'echelon' } | { who: ActorRef; jauge: { id: string } };
 /** Opérateur de comparaison (Condition `compare`). */
 export type CompareOp = '>=' | '<=' | '==' | '<' | '>';
 /** Vue d'un acteur lue par les Conditions d'acteur (`compare`/`relation`/`has`) : id + PB + Taille/
@@ -568,8 +568,8 @@ function objetsDuTrajet<I extends { spec?: string }>(porteurs: readonly { items?
 function lireLeSujet(sel: CompareSubject, ctx: ConditionCtx): number | undefined {
   const a = ctx[sel.who];
   if (!a) return undefined;
-  if ('condition' in sel) {
-    const { condition } = sel;
+  if ('etat' in sel) {
+    const { etat: condition } = sel;
     if (typeof condition === 'string') return a.conditions[condition] ?? 0;
     return (condition.length ? condition : Object.keys(a.conditions)).reduce((n, id) => n + (a.conditions[id] ?? 0), 0);
   }
@@ -701,7 +701,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'mouvementDuGroupe': return !!ctx.enRoute?.groupe && applyCompareOp(ctx.enRoute.groupe.mouvementMin, cond.op, cond.value);
     case 'groupeEnSelle': return ctx.enRoute?.groupe?.enSelle === true;
     case 'beteAuTrait': return (ctx.party ?? []).some((m) => m.id !== undefined && !m.dead && ctx.enRoute?.betes?.[m.id]?.includes(cond.trait.id));
-    case 'abattu': return (ctx.abattus ?? []).some((combat) => abattusVises(combat, cibleDeRef(cond.cible), cat).length >= (cond.min ?? 1));
+    case 'abattu': return (ctx.abattus ?? []).some((combat) => abattusVises(combat, cibleDeRef(cond.target), cat).length >= (cond.min ?? 1));
     case 'faveurDue': {
       const heros = (ctx.party ?? []).flatMap((m) => (m.id === undefined || m.dead ? [] : [m.id]));
       return !!ctx.monde && faveursDe(ctx.monde, cond.auHeros ? 'acquise' : 'due', heros, cond.niveaux, cond.continent).length > 0;
@@ -762,7 +762,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const factions = cond.rivales ? factionsRivales(monde) : sienne === undefined ? [] : [sienne];
       return factions.reduce((n, f) => n + monde.membresVivants(f), 0) >= cond.min;
     }
-    case 'regle': return regleActive(cond.regle.id, ctx.monde?.cat ?? cat) === cond.valeur;
+    case 'regle': return regleActive(cond.rule.id, ctx.monde?.cat ?? cat) === cond.value;
     case 'etat': {
       const v = ctx.etats?.[cond.etat];
       return v !== undefined && (cond.value === undefined || v === cond.value);
@@ -922,13 +922,13 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'expertConnu': return matchParty(ctx, 'any', (m) => m.expertConnu !== undefined && (!cond.trompeur || !!m.expertConnu.trompeur));
     case 'effetDurable': {
-      const { id, sort, who, surLeSort } = cond;
+      const { id, spell: sort, who, surLeSort } = cond;
       const pnj = ctx.enDialogue;
       if (who) return !!pnj && (sort ? isSpellActive(sort.id, undefined, [pnj], [], cat) : id !== undefined && effetAgit(pnj, id, surLeSort?.id));
       return matchParty(ctx, 'any', (m) => (sort ? isSpellActive(sort.id, undefined, [m], [], cat) : id !== undefined && effetAgit(m, id, surLeSort?.id)));
     }
     case 'talent': return matchParty(cond.portee === 'compagnie' ? { ...ctx, party: ctx.compagnie?.porteurs } : ctx, cond.who ?? 'any', (m) => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec }) && (t.times ?? 1) >= (cond.rang ?? 1)));
-    case 'sorts': return matchParty(ctx, cond.who ?? 'any', (m) => (cond.domaine ? domainSpellsKnown({ ...m, spells: m.spells?.filter((id) => !cond.hors?.some((x) => x === id)) }, cond.domaine.id, cat) : (m.spells ?? []).filter((id) => cond.sorts?.some((x) => x === id)).length) >= cond.min);
+    case 'sorts': return matchParty(ctx, cond.who ?? 'any', (m) => (cond.domain ? domainSpellsKnown({ ...m, spells: m.spells?.filter((id) => !cond.hors?.some((x) => x === id)) }, cond.domain.id, cat) : (m.spells ?? []).filter((id) => cond.spells?.some((x) => x === id)).length) >= cond.min);
     case 'species': return matchParty(ctx, cond.who ?? 'any', (m) => m.species === cond.id);
     case 'race': return matchParty(ctx, cond.who ?? 'any', (m) => entreeDe('species', m.species, cat)?.refChar === cond.id);
     case 'motivation': return matchParty(ctx, cond.who ?? 'any', (m) => m.motivation === cond.id);
@@ -954,7 +954,7 @@ export function cibleLue(cond: Condition): 'corps' | 'case' | undefined {
     }
     case 'not': return cibleLue(cond.of);
     case 'eclairage': case 'terrain': return cond.who === 'caster' ? undefined : 'case';
-    case 'regarde': return cond.qui ? undefined : 'corps';
+    case 'regarde': return cond.who ? undefined : 'corps';
     case 'compare': return luDuLanceurSeul(cond.subject) && (typeof cond.value === 'number' || luDuLanceurSeul(cond.value)) ? undefined : 'corps';
     case 'capability': case 'has': case 'visiblePassive': case 'personnageJoueur': case 'navire': case 'ouvrage': case 'immunitePsychologique': case 'profane': return cond.who === 'caster' ? undefined : 'corps';
     default: return KINDS_SANS_CORPS.has(cond.kind) ? undefined : 'corps';
@@ -1027,7 +1027,7 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   /** La cible montée peut faire jeter sa monture à sa place, ses branches visant la cible. VDM 06 l.403 */
   parLaMonture?: true;
   /** La valeur que l'auteur qui jette le Test compte au moins (`skillBaseValue`). TT 11 l.248 */
-  valeur?: number;
+  value?: number;
   /** Le Test se refait pour chacun des pions de cet État que la cible porte quand il s'ouvre, aucun sans pion. TOS 28 l.107 */
   parPion?: { id: Id<'etat'> };
   /** Tiré par le noyau sans fenêtre ni influence. LDB 23 l.118 ; CRB 048 l.90 */
@@ -1067,7 +1067,7 @@ export type JetFixe<K extends 'skill' | 'difficulty' = never> = z.output<typeof 
  *    (Frappe Réactive « vous POUVEZ tenter », Déstabilisante « vous POUVEZ dépenser 2 Av ») et, à
  *    terme, des choix de dialogue/pièges. Son exécuteur (`resolveFlowChoice`) pousse une étape-choix
  *    GÉNÉRIQUE `choixDeclenche` (`pushCombatStep` + applier unique) — il n'invente pas de mécanisme ;
- *  - `repartition` : l'auteur du Flow désigne une cible, `nombre` + `parDR` fois, et `effets` se joue sur elle, ou, sans
+ *  - `repartition` : l'auteur du Flow désigne une cible, `count` + `parDR` fois, et `effects` se joue sur elle, ou, sans
  *    eux, les effets du sort sur sa Zone d'Effet autour d'elle ; seul un sort en porte, joué une fois par lancer. VDM 06 l.427 ; VDM 07 l.465 ;
  *  - `pourChaque` : un sous-Flow contre chaque adversaire Engagé, d'une manœuvre (`parAdversaireEngage`) ;
  *  - `repeter`  : `faire` joué `fois` fois, en passages ordinaires (`passagesDuFlow`), d'un Sort (`repetitions`).
@@ -1227,7 +1227,7 @@ const refuseLAdversaire = (c: Condition): boolean =>
 export function opsContreUnAdversaire(flow: Flow | undefined): GameOp[] {
   if (!flow) return [];
   const ouvert = reecrireFlow(flow, (n) => (n.kind === 'si' && refuseLAdversaire(n.condition) ? n.sinon ?? EMPTY_FLOW : n));
-  return [...spellOpsVisees(ouvert, 'target'), ...spellOps(ouvert, 'caster').flatMap((o) => (o.op === 'zone' && !o.barriere && !o.qui ? opsContreUnAdversaire(o.quiLaVoit) : []))];
+  return [...spellOpsVisees(ouvert, 'target'), ...spellOps(ouvert, 'caster').flatMap((o) => (o.op === 'zone' && !o.barriere && !o.who ? opsContreUnAdversaire(o.quiLaVoit) : []))];
 }
 
 function opsDuSort<E>(flow: Flow<E> | undefined, on: 'target' | 'caster' | 'navire', visees: boolean): GameOp[] {
@@ -1321,7 +1321,7 @@ export function spellFlowFor<E = EffectOp>(flow: Flow<E> | undefined, on: 'targe
       case 'quantite':
       case 'repeter':
         return passeDuNoeud(f) === on ? f : vide;
-      case 'repartition': return on === 'caster' && f.effets ? f : vide;
+      case 'repartition': return on === 'caster' && f.effects ? f : vide;
     }
   };
   return keep(flow);
@@ -1443,7 +1443,7 @@ export function flowPorteUneOp<E = EffectOp>(flow: Flow<E>, pred: (o: GameOp) =>
     case 'si': return flowPorteUneOp(flow.alors, pred) || (flow.sinon ? flowPorteUneOp(flow.sinon, pred) : false);
     case 'test': return flowPorteUneOp(flow.reussite, pred) || flowPorteUneOp(flow.echec, pred);
     case 'choix': return flow.options.some((o) => o.flow && flowPorteUneOp(o.flow, pred));
-    case 'repartition': return !!flow.effets && flowPorteUneOp(flow.effets, pred);
+    case 'repartition': return !!flow.effects && flowPorteUneOp(flow.effects, pred);
     case 'pourChaque':
     case 'repeter': return flowPorteUneOp(flow.faire, pred);
     case 'quantite': return flowPorteUneOp(flow.puis, pred);
@@ -1567,8 +1567,8 @@ export function racinesDeFlow(scene: unknown): RacineDeFlow[] {
   );
   listeDe(sc.dialogues).forEach((d, i) =>
     listeDe(objetDe(d).nodes).forEach((n, j) =>
-      listeDe(objetDe(n).choices).forEach((c, k) =>
-        pousse(objetDe(c).flow, ['dialogues', i, 'nodes', j, 'choices', k, 'flow'], 'dialogue', idDe(objetDe(d))),
+      listeDe(objetDe(n).choix).forEach((c, k) =>
+        pousse(objetDe(c).flow, ['dialogues', i, 'nodes', j, 'choix', k, 'flow'], 'dialogue', idDe(objetDe(d))),
       ),
     ),
   );
@@ -1583,7 +1583,7 @@ export function avecLesParticipants<E, T, C, D>(flow: ArbreDeFlow<E, T, C, D>, p
     case 'sequence': return { ...flow, etapes: flow.etapes.map((s) => avecLesParticipants(s, participants)) };
     case 'si': return { ...flow, alors: avecLesParticipants(flow.alors, participants), ...(flow.sinon ? { sinon: avecLesParticipants(flow.sinon, participants) } : {}) };
     case 'choix': return parOption(flow, (f) => avecLesParticipants(f, participants));
-    case 'repartition': return flow.effets ? { ...flow, effets: avecLesParticipants(flow.effets, participants) } : flow;
+    case 'repartition': return flow.effects ? { ...flow, effects: avecLesParticipants(flow.effects, participants) } : flow;
     case 'pourChaque':
     case 'repeter': return { ...flow, faire: avecLesParticipants(flow.faire, participants) };
     case 'quantite': return { ...flow, puis: avecLesParticipants(flow.puis, participants) };
@@ -1611,7 +1611,7 @@ export function participantsHorsDeLeurTest<E, T extends { crewTestType?: unknown
     case 'sequence': return flow.etapes.flatMap((s, i) => participantsHorsDeLeurTest(s, [...chemin, 'etapes', i], sousSonTest));
     case 'si': return [...dans(flow.alors, 'alors'), ...dans(flow.sinon, 'sinon')];
     case 'choix': return flow.options.flatMap((o, i) => dans(o.flow, ['options', i, 'flow']));
-    case 'repartition': return dans(flow.effets, 'effets');
+    case 'repartition': return dans(flow.effects, 'effects');
     case 'pourChaque':
     case 'repeter': return dans(flow.faire, 'faire');
     case 'quantite': return dans(flow.puis, 'puis');
@@ -1639,7 +1639,7 @@ export function reecrireFlow<E, T, C, D>(
     case 'si': return f({ ...flow, alors: reecrireFlow(flow.alors, f), ...(flow.sinon ? { sinon: reecrireFlow(flow.sinon, f) } : {}) });
     case 'test': return f({ ...flow, reussite: reecrireFlow(flow.reussite, f), echec: reecrireFlow(flow.echec, f) });
     case 'choix': return f(parOption(flow, (n) => reecrireFlow(n, f)));
-    case 'repartition': return f(flow.effets ? { ...flow, effets: reecrireFlow(flow.effets, f) } : flow);
+    case 'repartition': return f(flow.effects ? { ...flow, effects: reecrireFlow(flow.effects, f) } : flow);
     case 'pourChaque':
     case 'repeter': return f({ ...flow, faire: reecrireFlow(flow.faire, f) });
     case 'quantite': return f({ ...flow, puis: reecrireFlow(flow.puis, f) });
@@ -1923,7 +1923,7 @@ export const drQuiBatLIncantation = (dr: number): number => dr + 1;
 
 /** Le Test `ft` au DR qui bat l'Incantation de `drDIncantation` DR quand il s'y oppose (`contre`). CRB 071 l.527 */
 export const contreLIncantation = (ft: FlowTest, { drDIncantation: dr }: Pick<DrsDuCtx, 'drDIncantation'> = {}): FlowTest =>
-  (ft.contre && dr !== undefined ? { ...ft, requireSL: drQuiBatLIncantation(dr) } : ft);
+  (ft.contre && dr !== undefined ? { ...ft, drRequis: drQuiBatLIncantation(dr) } : ft);
 
 /** Visite RÉCURSIVE de tous les nœuds d'un Flow (branches `si`/`test` comprises) — pour la validation
  *  (effets référencés, bornes des conditions horaires) sur l'arbre ENTIER, pas seulement le 1er niveau.
@@ -1951,7 +1951,7 @@ export function walkFlow<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condit
       return walkFlow(flow.reussite, visit, [...chemin, 'reussite']) && walkFlow(flow.echec, visit, [...chemin, 'echec']);
     case 'choix':
       return flow.options.every((o, i) => !o.flow || walkFlow(o.flow, visit, [...chemin, 'options', i, 'flow']));
-    case 'repartition': return !flow.effets || walkFlow(flow.effets, visit, [...chemin, 'effets']);
+    case 'repartition': return !flow.effects || walkFlow(flow.effects, visit, [...chemin, 'effects']);
     case 'pourChaque':
     case 'repeter':
       return walkFlow(flow.faire, visit, [...chemin, 'faire']);

@@ -32,7 +32,7 @@ const doc = document(
     saufAllies: z.literal(true).optional(),
     /** CRB 041 l.23, l.43 */
     testUniqueAuPlusHaut: z.literal(true).optional(),
-    cibles: z.array(varianteDeCibleSchema).min(1).optional(),
+    targets: z.array(varianteDeCibleSchema).min(1).optional(),
     endedByOtherPsych: z.boolean().optional(),
     immuneToFromTarget: refs('psychology').optional(),
     /** CRB 041 l.39 */
@@ -56,7 +56,7 @@ const doc = document(
      *  `becomes`), donc un texte au `kind` serait tautologique. Patron `ActivityDef.stake` : l'entité
      *  qui PORTE la règle porte aussi ce que son jet met en jeu. `{indice}` = trou rempli par le flux. */
     stake: enjeuParIssueSchema.optional(),
-    /** FORME DÉCLARÉE du `stake` (même contrat que `stakes.form`/`activities`). */
+    /** FORME DÉCLARÉE du `stake` (même contrat que `stakes.objet`/`activities`). */
     stakeForm: stakeFormSchema.optional(),
     resolution: z.enum(['etendu', 'terreur', 'simple']).optional(),
     failCondition: ref('etat').optional(),
@@ -84,7 +84,7 @@ const doc = document(
       label: 'Un seul Test au plus haut Indice',
       hint: 'Plusieurs sources se testent en un seul Test contre l’Indice le plus haut, dont l’issue vaut pour toute source d’Indice égal ou inférieur',
     },
-    cibles: {
+    targets: {
       label: 'Cibles admises',
       hint: 'Ce que la Cible peut désigner : un Groupe, une personne (Amour : des individus seulement)',
     },

@@ -45,7 +45,7 @@ const [OUVRAGE, EPAIS] = ['ouvrage-de-fixture-7490', 'ouvrage-epais-de-fixture-7
 
 const refus = (texte: string) => ({ texte });
 const sorteDeBien = (id: string, marques: string[]) => ({
-  id, type: 'lieux-services', label: id, source, bienDeHeros: true, niveaux: [{ cout: { montant: { brass: 0 }, payeur: 'heros' }, source }], marques: marques.map((m) => ({ id: m, label: m })),
+  id, type: 'lieux-services', label: id, source, bienDeHeros: true, niveaux: [{ price: { montant: { brass: 0 }, payeur: 'heros' }, source }], marques: marques.map((m) => ({ id: m, label: m })),
 });
 const pose = (marque: string) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'marquer', sorte: { id: TOUR }, marque }] } });
 const leve = (marque: string) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'demarquer', sorte: { id: TOUR }, marques: [marque] }] } });
@@ -65,14 +65,14 @@ const CAT = catalogueAvec({
   'activities.json': [
     {
       id: RECOMPENSE, type: 'activities', label: RECOMPENSE, contexts: ['interlude'], source, tests: [{ skill: { id: 'resistance' }, difficulty: 'accessible' }],
-      outcomes: [{ on: 'reussite', ops: [{ op: 'money', montant: { brass: 1 } }], consequence: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'money', montant: { brass: 7 } }] } } }],
+      issues: [{ on: 'reussite', ops: [{ op: 'money', montant: { brass: 1 } }], consequence: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'money', montant: { brass: 7 } }] } } }],
     },
     activite(FACONNER, {
       dr: 4, materiaux: { brass: 10 }, outillage: true, donne: { objet: { id: STATUETTE }, unites: 2 },
       options: [
         { id: 'pierre', label: 'Pierre', valeurs: [{ id: 'tendre', specialisation: 'facile' }, { id: 'dure', specialisation: 'difficile', dr: 5 }] },
         { id: 'soins', label: 'Soins', auPlus: 2, valeurs: [
-          { id: 'polie', qualite: { id: POLIE }, dr: 3 }, { id: 'esquisse', label: 'Esquisse', moitie: true }, { id: 'hative', label: 'Hâtive', dr: -9 },
+          { id: 'polie', quality: { id: POLIE }, dr: 3 }, { id: 'esquisse', label: 'Esquisse', moitie: true }, { id: 'hative', label: 'Hâtive', dr: -9 },
         ] },
       ],
     }, { tests: [{ skill: { id: 'metier', spec: 'forgeron' }, difficulty: 'accessible' }] }),

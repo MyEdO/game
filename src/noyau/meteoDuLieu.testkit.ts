@@ -24,7 +24,7 @@ const maladieDeTest = (champs: { contraction?: false }): SuiteDeTest =>
 const SUITE_DE_TEST: SuiteDeTest = { kind: 'si', condition: { kind: 'etapeEnSaisonFroide' }, alors: maladieDeTest({}), sinon: maladieDeTest({ contraction: false }) };
 
 /** Les capacités d'objet qui protègent des températures de fixture, l'abri en plus : le manteau. EDOC 08 l.90 */
-const CAPACITES_DE_TEST: NonNullable<NonNullable<LivreDeTest['weather.json']>['temperatures'][number]['equipement']>['capacites'] = ['weatherProtection'];
+const CAPACITES_DE_TEST: NonNullable<NonNullable<LivreDeTest['weather.json']>['temperatures'][number]['equipement']>['capabilities'] = ['weatherProtection'];
 
 /** Les températures froides des temps d'une suite (`weather.json › temperatures`), sévérité « difficile » (4 h) et
  *  « extrême » (2 h), à des libellés de fixture, sous l'option « Attraper froid », chacune son équipement qui
@@ -32,11 +32,11 @@ const CAPACITES_DE_TEST: NonNullable<NonNullable<LivreDeTest['weather.json']>['t
 export const TEMPERATURES_DE_TEST = [
   {
     id: 'froid-de-test', label: 'Froid de test', testEveryHours: 4, difficulty: 'intermediaire', exposure: 'froid', gatedByRule: { id: 'voyage-attraper-froid' }, consequence: SUITE_DE_TEST,
-    equipement: { capacites: CAPACITES_DE_TEST, abri: true, dispenseSiComplet: true, cransParPieceManquante: 0 }, source: { book: 'livre-meteo-de-test', page: 1 },
+    equipement: { capabilities: CAPACITES_DE_TEST, abri: true, dispenseSiComplet: true, cransParPieceManquante: 0 }, source: { book: 'livre-meteo-de-test', page: 1 },
   },
   {
     id: 'grand-froid-de-test', label: 'Grand froid de test', testEveryHours: 2, difficulty: 'intermediaire', exposure: 'froid', gatedByRule: { id: 'voyage-attraper-froid' }, consequence: SUITE_DE_TEST,
-    equipement: { capacites: CAPACITES_DE_TEST, abri: true, dispenseSiComplet: false, cransParPieceManquante: 1 }, source: { book: 'livre-meteo-de-test', page: 1 },
+    equipement: { capabilities: CAPACITES_DE_TEST, abri: true, dispenseSiComplet: false, cransParPieceManquante: 1 }, source: { book: 'livre-meteo-de-test', page: 1 },
   },
 ] as const satisfies NonNullable<LivreDeTest['weather.json']>['temperatures'];
 const FROID = { id: idDeFixture('temperature', TEMPERATURES_DE_TEST[0].id) };

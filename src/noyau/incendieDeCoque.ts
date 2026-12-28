@@ -202,7 +202,7 @@ function eteindre(get: Get, set: Set, step: CascadeStep, i: Incendie & { geste: 
   if (estLeNavireDeCampagne(coque, get().vessel)) fixerLUsureDuMateriel(get, set, { materielUse: coque.materielUse });
   pushStep(set, () => dieStep({
     id: idDansLaSequence(get, `de-d-extinction-${step.actorId}`), kind: 'deDExtinction', icon: 'navigation/des', actorId: step.actorId,
-    label: stepPrecision(t('step.extinction'), nomDuLieu(get, lieu)), spec: extinction.retire.dice,
+    label: stepPrecision(t('step.extinction'), nomDuLieu(get, lieu)), spec: extinction.remove.dice,
     stake: combatStakeRef('extinction-du-feu', undefined, catalogue), meta: step.meta,
   }), accueilDuMonde);
   return [];

@@ -260,7 +260,7 @@ it('renommer une créature par setDataset reconstruit le graphe inverse et l’i
   const source = { book: 'livre-de-test-fraicheur', page: 1 };
   const trait = { id: traitId, type: 'traits', label: 'Trait de fraîcheur', desc: 'Trait de test.', source } as const;
   const creature = {
-    id: 'creature-de-test-fraicheur', type: 'creatures', label: 'Créature de fraîcheur initiale', title: null, folder: null,
+    id: 'creature-de-test-fraicheur', type: 'creatures', label: 'Créature de fraîcheur initiale', titre: null, folder: null,
     char: {}, traits: [{ id: traitId }], optionals: [], skills: [], talents: [], trappings: [], spells: [],
     appearance: { species: 'humain' }, source,
   } satisfies NonNullable<LivreDeTest['creatures.json']>[number];

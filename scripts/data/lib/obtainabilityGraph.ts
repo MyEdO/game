@@ -98,7 +98,7 @@ export function computeObtainability(root: string, paquets: readonly string[] = 
     walkNode(json, (n) => {
       if (n.op === 'grantTalent') addTalentSource((n.talent as { id: string }).id, `scene:${f}`);
       if (n.type === 'learnSpell') {
-        const id = auChemin(n, ['sort', 'id']);
+        const id = auChemin(n, ['spell', 'id']);
         if (typeof id === 'string') learnSpellIds.add(id);
       }
     });
@@ -154,7 +154,7 @@ export function computeObtainability(root: string, paquets: readonly string[] = 
   for (const sp of spells) {
     const via: string[] = [];
     if (learnSpellIds.has(sp.id)) via.push('scene:learnSpell');
-    const fam = sp.family;
+    const fam = sp.famille;
     // DPG 34 l.443 : la famille que frappe un objet posé s'ouvre par le Talent que nomme sa `lecture`.
     for (const { id, lecture } of collectionDuCatalogue('trappings', catalogueDuProcessus()))
       if (lecture && 'famille' in lecture && lecture.famille === fam && talentSources.has(lecture.talent.id)) via.push(`objet:${id}(${lecture.talent.id})`);
@@ -169,9 +169,9 @@ export function computeObtainability(root: string, paquets: readonly string[] = 
       if (!c.obtainable) continue;
       if (t.specsSource == null) { via.push(`talent:${t.id}`); continue; }
       if (t.grantsArcaneDomain) {
-        if (sp.domainId == null) via.push(`talent:${t.id}(commun)`);
+        if (sp.domain == null) via.push(`talent:${t.id}(commun)`);
         else if (c.anyUnspecialized) via.push(`talent:${t.id}(non-spécialisé, matche tout Domaine)`);
-        else if (c.specs.has(sp.domainId.id)) via.push(`talent:${t.id}(${sp.domainId.id})`);
+        else if (c.specs.has(sp.domain.id)) via.push(`talent:${t.id}(${sp.domain.id})`);
         continue;
       }
       if (c.anyUnspecialized) { via.push(`talent:${t.id}(non-spécialisé)`); continue; }
@@ -189,7 +189,7 @@ export function computeObtainability(root: string, paquets: readonly string[] = 
     CASTER_TALENTS.filter((t) => t.codexOnly === true).map((t) => t.combat!.castingKind!)
       .filter((k) => CASTER_TALENTS.filter((t) => t.combat!.castingKind === k).every((t) => t.codexOnly === true)),
   );
-  const familyById = new Map<string, SpellData['family']>(spells.map((sp) => [sp.id, sp.family]));
+  const familyById = new Map<string, SpellData['famille']>(spells.map((sp) => [sp.id, sp.famille]));
   const spellNever = spellVerdicts.filter((v) => {
     if (v.reachable) return false;
     if (famillesCodexOnly.has(familyById.get(v.id)!)) return false;

@@ -29,7 +29,7 @@ const herbe = (id: string, availability: Availability) => ({
 });
 const CATALOGUE = catalogueAvec({
   'trappings.json': [herbe(PRINTANIERE, 'rare'), herbe(COMMUNE, 'commune')],
-  'merchants.json': [{ id: ARCHETYPE, type: 'merchants', label: 'Herboriste de test', category: { categories: ['trapping'] }, resaleRate: 0.5 }],
+  'merchants.json': [{ id: ARCHETYPE, type: 'merchants', label: 'Herboriste de test', categorie: { categories: ['trapping'] }, resaleRate: 0.5 }],
   'lieux-services.json': [{ id: SORTE, type: 'lieux-services', label: 'Officine de test', merchantArchetype: { id: ARCHETYPE }, offres: [{ id: 'entrer', label: 'Entrer', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'ouvrirLEtablissement', ecran: 'boutique' } } }] }],
 } as never, { ...catalogueDuProcessus().composition, regles: { ...catalogueDuProcessus().composition.regles, 'marche-mode': 'sans-disponibilite' } }); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 const BOURG = lieuDeTest('bourg');

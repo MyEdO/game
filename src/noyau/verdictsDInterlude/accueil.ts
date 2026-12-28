@@ -87,6 +87,6 @@ export function tarifDeLEvasion(s: Pick<Jeu, 'detenus'>, heroId: string, def: Ac
   const detenu = detentionDe(s, heroId);
   if (!def.evasion || !detenu) return undefined;
   if (detenu.geole === 'poste') return { drCible: 0, tentativesMax: 1 };
-  const { difficulties: difficultes, cibles, tentativesMax } = def.evasion;
+  const { difficulties: difficultes, drCible: cibles, tentativesMax } = def.evasion;
   return { difficulty: difficultes[detenu.gravite], drCible: cibles[detenu.gravite], tentativesMax };
 }

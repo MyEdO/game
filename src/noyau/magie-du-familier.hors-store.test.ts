@@ -67,7 +67,7 @@ const poser = (fiches: readonly (typeof POUVOIR | typeof COMBAT)[], valeur = 35)
   const [maitre, autre] = [mage('Maître', 1, valeur), mage('Autre', 2, valeur)];
   banc.setState({ battle: null, party: [{ ...maitre, aiControlled: true }, autre], possessions: [] });
   for (const id of fiches) {
-    applyLeafOps(g, banc.setState, g().party[0], { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id }, domaine: { id: 'feu' }, traits: [] } }] },
+    applyLeafOps(g, banc.setState, g().party[0], { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id }, domain: { id: 'feu' }, traits: [] } }] },
       { idNeuf: idsDeTest, auteurId: maitre.id });
   }
   banc.setState({ party: g().party.map(({ aiControlled: _, ...h }) => h as Combatant) });
@@ -122,7 +122,7 @@ describe('Assistant magique (VDM 13 l.487-493)', () => {
   it('au Test de scène, à la Focalisation et à l’Incantation hors combat', () => {
     const { maitre } = poser([POUVOIR]);
     banc.setState({ party: g().party.slice(0, 1) });
-    runFlow(g, banc.setState, testFlow({ ...MAGIE, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(g, banc.setState, testFlow({ ...MAGIE, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     expect([g().pendingTest!.support?.bonus, g().pendingTest!.target]).toEqual([20, 65]);
     banc.setState({ pendingTest: null, pendingCascade: null });
     g().focaliserLeSort(maitre.id, SORT);
@@ -168,7 +168,7 @@ describe('Empreint de (Vent) (VDM 13 l.463-469)', () => {
   });
 
   it('un Sort d’un autre Domaine n’y gagne rien', () => {
-    const autreVent = collectionDuCatalogue('spells', cat()).find((s) => s.domainId?.id === 'vie' && s.target?.kind === 'count')!.id;
+    const autreVent = collectionDuCatalogue('spells', cat()).find((s) => s.domain?.id === 'vie' && s.target?.kind === 'count')!.id;
     const sous = (fiches: Parameters<typeof poser>[0]) => {
       const { maitre } = poser(fiches);
       banc.setState({ party: g().party.map((h) => (h.id === maitre.id ? { ...h, spells: [autreVent], talents: [{ talentId: 'magie-des-arcanes', spec: 'vie', times: 1 }] } : h)) });
@@ -210,7 +210,7 @@ describe('la Compétence à la place d’une autre (VDM 13 l.469-485)', () => {
     expect(PORTEURS()).toHaveLength(8);
     for (const { id, op, vent } of PORTEURS()) {
       const c = porteur(id, vent);
-      for (const { skill, characteristic, psych } of op.tests) {
+      for (const { skill, characteristic, psychType: psych } of op.tests) {
         const sujet = { ...(skill ? { skill } : {}), ...(characteristic ? { characteristic } : {}), ...(psych ? { psych: psych.id } : {}) };
         expect([id, testValue(c, sujet, undefined, cat())]).toEqual([id, 50]);
         expect(testValueParts(c, sujet, undefined, cat()).map((l) => [l.label, l.value])).toContainEqual([expect.stringMatching(/^Focalisation \(.+\) à la place$/), 20]);
@@ -269,7 +269,7 @@ describe('la donnée', () => {
     expect(domaines).toHaveLength(8);
     for (const d of domaines) {
       expect(entreeDe('talents', d.empreinte!.id, cat())!.aura).toEqual({
-        rangeM: 8, affects: 'tous', porteurCompris: true, sourceUnique: true, passive: [{ op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domaine: { id: d.id }, bonus: 1, surReussite: true }],
+        rangeM: 8, affects: 'tous', porteurCompris: true, sourceUnique: true, passive: [{ op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domain: { id: d.id }, bonus: 1, surReussite: true }],
       });
     }
   });

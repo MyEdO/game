@@ -294,7 +294,7 @@ export function exposureWaveBand(
       continue;
     }
     const manquantes = equipement
-      ? equipement.capacites.filter((c) => !hasCapability(h, c, cat)).length + (equipement.abri && !etape?.abri ? 1 : 0) : 0;
+      ? equipement.capabilities.filter((c) => !hasCapability(h, c, cat)).length + (equipement.abri && !etape?.abri ? 1 : 0) : 0;
     if (equipement?.dispenseSiComplet && !manquantes) continue;
     // CRB 085 l.34 ; CRB 037 l.59
     const surcharge = volet === 'chaleur' && encumbrancePenalties(h, cat).tier > 0 ? ligneDeRegle('encombrement', 'resister-a-l-extenue', undefined, cat) : null;

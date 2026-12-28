@@ -115,13 +115,13 @@ export function evaluer<J>(
   if ('dosesDuJour' in f) return ref.dosesDuJour?.(f.dosesDuJour.id) ?? 0;
   if ('paPortes' in f) return ref.paPortes?.() ?? 0;
   if ('paDuBouclier' in f) return ref.paDuBouclier?.() ?? 0;
-  if ('mouvement' in f) return ref.mouvement?.() ?? 0;
+  if ('movement' in f) return ref.mouvement?.() ?? 0;
   if ('cransSousLaTaille' in f) return ref.cransSousLaTaille?.(f.cransSousLaTaille) ?? 0;
   if ('niveauDuTalent' in f) return ref.niveauDuTalent?.(f.niveauDuTalent.id) ?? 0;
   if ('tailleDuLieu' in f || 'presents' in f || 'mise' in f) return 0;
   if ('reserve' in f) return ref.reserve?.(f.reserve) ?? 0;
   if ('standing' in f) return ref.standing?.() ?? 0;
-  if ('condition' in f) return ref.condition?.(f.condition) ?? 0;
+  if ('etat' in f) return ref.condition?.(f.etat) ?? 0;
   if ('surLaCible' in f) return evaluer((f as { surLaCible: FormuleDe<J> }).surLaCible, ref.cible ?? cibleNonLiee(), jet, indice, stacks, gap, woundsDealt, cat);
   if ('rule' in f) { const v = regleActive(f.rule, cat); return typeof v === 'number' && Number.isFinite(v) ? v : 0; }
   if ('minimum' in f) return Math.max(f.minimum, sous(f.of));
@@ -154,7 +154,7 @@ export function resolveFormula(
 
 /** Valeur d'une formule dont chaque terme `{dice}` vaut `de(spec, rang)`, `rang` comptant les termes de dés dans
  *  l'ordre d'évaluation : la valeur d'une définition liée sur les dés que la porte a posés. Hors Test, `{rolled}` et
- *  `{sl}` valent 0 ; `indice`, `stacks`, `gap`, `woundsDealt` et `drs` sont ceux de `resolveFormula`. PUR. */
+ *  `{dr}` valent 0 ; `indice`, `stacks`, `gap`, `woundsDealt` et `drs` sont ceux de `resolveFormula`. PUR. */
 export function valeurAuxDes(
   f: Formula, ref: Combatant | Referent, de: (spec: DiceSpec, rang: number) => number, cat: Catalogue = catalogueDuProcessus(),
   indice: number | undefined = undefined,
@@ -168,7 +168,7 @@ export function valeurAuxDes(
 }
 
 /** Le DR que lit le terme `t`, 0 hors d'un Test. */
-const valeurDuDR = (t: Extract<TermeDeJet, { sl: unknown }>, drs: DrsDuCtx): number => drLu(drs, t.sl === true ? undefined : t.sl) ?? 0;
+const valeurDuDR = (t: Extract<TermeDeJet, { dr: unknown }>, drs: DrsDuCtx): number => drLu(drs, t.dr === true ? undefined : t.dr) ?? 0;
 
 /** Les dés `spec` comptent-ils autant de dés que le DR ? */
 export const estAuDR = (spec: DiceSpec | DesAuDR): spec is DesAuDR => typeof spec.n === 'object';
@@ -188,9 +188,9 @@ const valeurDesDes = (spec: DiceSpec | DesAuDR, de: (spec: DiceSpec) => number, 
 
 /** Le terme de jet `t`, son dé résolu par `de`. */
 const valeurDuTerme = (t: TermeDeJet, de: (spec: DiceSpec) => number, rolled?: number, drs: DrsDuCtx = {}): number =>
-  ('rolled' in t ? rolled ?? 0 : 'sl' in t ? valeurDuDR(t, drs) : 'tire' in t ? valeurNonLiee(t) : valeurDesDes(t.dice, de, drs));
+  ('rolled' in t ? rolled ?? 0 : 'dr' in t ? valeurDuDR(t, drs) : 'tire' in t ? valeurNonLiee(t) : valeurDesDes(t.dice, de, drs));
 
-/** Le DR que lit un terme `{ sl }`, une échelle ou un palier : celui du Test courant, ou celui que nomme `de`. LRCC 23 l.235 ;
+/** Le DR que lit un terme `{ dr }`, une échelle ou un palier : celui du Test courant, ou celui que nomme `de`. LRCC 23 l.235 ;
  *  LDB 47 l.17 */
 export function drLu(drs: DrsDuCtx, de: PerSL['de']): number | undefined {
   if (de === undefined) return drs.issue?.sl;
@@ -263,7 +263,7 @@ export function slBonus(drs: DrsDuCtx, p?: PerSL): number {
   if (!p) return 0;
   const sl = drLu(drs, p.de);
   if (sl == null || !Number.isFinite(sl)) return 0; // DR absent OU non fini → 0 (jamais de NaN propagé)
-  const magnitude = p.onFailure ? Math.max(0, -sl) : Math.max(0, sl);
+  const magnitude = p.enCasDEchec ? Math.max(0, -sl) : Math.max(0, sl);
   const compte = p.apresLePremier ? Math.max(0, magnitude - 1) : magnitude; // CRB 024 l.26-27 ; CRB 042 l.105
   const ajout = Math.floor(compte / Math.max(1, p.every)) * p.amount;
   return p.max === undefined ? ajout : Math.min(p.max, ajout); // VDM 08 l.374 ; VDM 10 l.398

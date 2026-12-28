@@ -61,7 +61,7 @@ describe('le carnet à l’hôte texte', () => {
     const scene = emptyScene('scene-carnet', 6, 6);
     scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
     banc.getState().chargerLeProjet({ scenes: [scene], entryId: 'scene-carnet', narratif: { ...emptyNarratif(), presetsPnj: [{ id: 'dame', base: { id: 'humain' }, profil: { label: 'Dame Elviel' } }] }, projet: null });
-    applyEffects(banc.getState, banc.setState, [{ type: 'setObjective', id: 'pacte', titre: 'Pacte', desc: 'Pacte', intrigue: { methode: { id: 'intrigue' }, cible: { presetId: 'dame' }, complexite: { id: 'mineure' }, leviers: [{ id: 'cherche-un-ami' }, { id: 'avide' }] } }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'setObjective', id: 'pacte', titre: 'Pacte', desc: 'Pacte', intrigue: { methode: { id: 'intrigue' }, target: { presetId: 'dame' }, complexite: { id: 'mineure' }, leviers: [{ id: 'cherche-un-ami' }, { id: 'avide' }] } }]);
     expect(rendreLeCarnet(banc.getState()).slice(1)).toEqual([
       '  intrigue · cible Dame Elviel · complexité Mineure', '  acte Persuader (persuader)', '  acte Observer la cible (observer)', '  acte Se renseigner sur la cible (se-renseigner)',
       '  acte Sonder la cible (sonder) · Aucune réponse n’est à sonder.',

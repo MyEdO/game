@@ -48,7 +48,7 @@ const doc = document(
   'merchants',
   famille,
   {
-    category: famillesDObjetsSchema,
+    categorie: famillesDObjetsSchema,
     resaleRate: tauxDeRachatSchema,
     buyMarkup: majorationDAchatSchema.optional(),
     qualitesMinimales: qualitesMinimalesSchema.optional(),
@@ -64,7 +64,7 @@ const doc = document(
     unitKinds: z.array(z.enum(['bete', 'vehicule-terrestre', 'engin'])).optional(), // 'navire' non géré à l'achat (marchand.payer) -> #748
   },
   {
-    category: { label: 'Familles vendues', hint: 'Filtre le catalogue vendu par type/sous-type de possession' },
+    categorie: { label: 'Familles vendues', hint: 'Filtre le catalogue vendu par type/sous-type de possession' },
     resaleRate: { label: 'Taux de rachat', hint: 'Part du prix listé payée sur un Marchandage de vente gagné' },
     buyMarkup: { label: 'Majoration d’achat', hint: 'Multiplicateur du prix listé à l’achat (1 = prix normal)' },
     qualitesMinimales: { label: 'Qualités minimales', hint: 'Atouts de Fabrication que porte au moins tout objet vendu : ils entrent au prix, jamais à la Disponibilité' },

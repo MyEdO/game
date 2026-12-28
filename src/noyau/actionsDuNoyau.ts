@@ -190,7 +190,7 @@ export interface VerbesDeLaBarre {
   /** Le cavalier actif fait attaquer sa monture. AA 09 l.27-30 */
   dirigerLaMonture: (cibleId: IdDeCombattant) => void;
   /** L'actif, à bord ou au contact du véhicule `vehiculeId`, y prend la station `station` (`stationsAPrendre`) ;
-   *  en changer est le même geste. Refusée quand elle est pleine (`vehicles.json › stations[].nombre`). Même coût que
+   *  en changer est le même geste. Refusée quand elle est pleine (`vehicles.json › stations[].count`). Même coût que
    *  `monterEnSelle` : le Mouvement, sans jet ni Action. */
   prendreLaStation: (vehiculeId: IdDeCombattant, station: IdDeStation) => void;
   /** « Servir cette pièce » (MDG 12) : le héros actif sert le poste servable `posteUid` (chef s'il est libre, renfort

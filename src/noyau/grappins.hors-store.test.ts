@@ -58,7 +58,7 @@ const rade = (autres: SceneEntity[] = [], deroute?: NonNullable<Scene['encounter
   s.encounters = [{
     id: 'enc',
     members: [{ entityId: { id: 'p' } }, { entityId: { id: 'g' }, side: 'allie' }, { entityId: { id: 'l1' } }, { entityId: { id: 'l2' } }, ...autres.map((e) => ({ entityId: { id: e.id } }))],
-    grappins: [{ coque: { id: 'p' }, cible: { id: 'g' }, lanceurs: [{ id: 'l1' }, { id: 'l2' }], BE: 3, B: 8 }],
+    grappins: [{ coque: { id: 'p' }, target: { id: 'g' }, lanceurs: [{ id: 'l1' }, { id: 'l2' }], BE: 3, B: 8 }],
     ...(deroute ? { deroute } : {}),
   }];
   return s;

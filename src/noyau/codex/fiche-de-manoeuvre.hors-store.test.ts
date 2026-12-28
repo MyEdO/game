@@ -15,7 +15,7 @@ const manoeuvre = (id: string, plus: object) => ({
   id, type: 'maneuvers', label: id, kind: 'technique', activation: 'action', coutEnAvantage: 1, ciblage: 'melee', effects: [], rendu: null, source: SOURCE, ...plus,
 });
 const FIGURE = {
-  kind: 'test', test: { characteristic: 'capacite-de-combat', jeteur: 'auteur', requireSL: 2 },
+  kind: 'test', test: { characteristic: 'capacite-de-combat', jeteur: 'auteur', drRequis: 2 },
   reussite: ops(etat('empoisonne')),
   echec: { kind: 'si', condition: { kind: 'slThreshold', op: '<=', value: -6 }, alors: ops(etat('aveugle')) },
 };

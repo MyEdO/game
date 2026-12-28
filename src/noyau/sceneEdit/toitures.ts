@@ -99,7 +99,7 @@ export function toitureEffective(scene: Pick<Scene, 'roofDefaults'>, body: Archi
   material: SceneRoofDefaults['material'];
   riseMaxStoreys: number;
   penteReference: number;
-  profile?: RoofDefaults['profile'];
+  profile?: RoofDefaults['profilDuToit'];
   pitchDeg?: number;
   eaveSide?: RoofDefaults['eaveSide'];
 } {
@@ -109,7 +109,7 @@ export function toitureEffective(scene: Pick<Scene, 'roofDefaults'>, body: Archi
     material: corps?.material ?? buildingRoofMaterial(body.style, cat) ?? scenique.material,
     riseMaxStoreys: corps?.riseMaxStoreys ?? scenique.riseMaxStoreys,
     penteReference: scenique.pitchDeg,
-    ...(corps?.profile !== undefined ? { profile: corps.profile } : {}),
+    ...(corps?.profilDuToit !== undefined ? { profile: corps.profilDuToit } : {}),
     ...(corps?.pitchDeg !== undefined ? { pitchDeg: corps.pitchDeg } : {}),
     ...(corps?.eaveSide !== undefined ? { eaveSide: corps.eaveSide } : {}),
   };
@@ -274,8 +274,8 @@ export function coursDe(cells: ReadonlySet<string>): Set<string> {
 
 /** La masse `mass` est-elle un appentis d'égout `cour` dont l'emprise n'enclôt aucune cour (`coursDe`) ? Sa nappe
  *  resterait à plat : la donnée est refusée. */
-export const appentisDeCourSansCour = (mass: Pick<BuildingMass, 'profile' | 'eaveSide' | 'footprint'>): boolean =>
-  mass.profile === 'shed' && mass.eaveSide === 'cour' && !coursDe(massFootprintCells(mass.footprint)).size;
+export const appentisDeCourSansCour = (mass: Pick<BuildingMass, 'profilDuToit' | 'eaveSide' | 'footprint'>): boolean =>
+  mass.profilDuToit === 'shed' && mass.eaveSide === 'cour' && !coursDe(massFootprintCells(mass.footprint)).size;
 
 /** Cases de VOLÉE qui DÉBOUCHENT à l'étage `z` — leurs marches montent du plancher de `z-1` jusqu'à
  *  celui de `z` (`stairFlightCells`, `planDefects.ts`). Vide dès qu'une des deux couches manque : un
@@ -584,7 +584,7 @@ export function deriveArchitectureMasses(scene: SceneDesToits, cat: Catalogue = 
           niveaux: levels,
           // La portée ne choisit plus un NOMBRE de toits, elle choisit une FORME : au-delà de la portée
           // de pignon, le corps garde sa nappe unique et s'abat en croupe.
-          profile: defaults.profile
+          profilDuToit: defaults.profile
             ?? (span <= spanMaxTiles ? 'gable' : 'hip'),
           // La PENTE s'adapte à la portée sous la borne de comble ; une pente POSÉE par l'auteur ne
           // s'adapte jamais.

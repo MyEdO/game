@@ -163,7 +163,7 @@ export const libelleDeLigne = (l: { race: string; sex: Sexe }, cat: Catalogue): 
 function saisiesDuRepere(narratif: NarratifBlock, cible: CibleNarrative, cat: Catalogue): string[] {
   const etat = cible.registre === 'etats' ? narratif.etats.find((e) => e.id === cible.id) : undefined;
   const identite = etat && !FORMES_D_ETAT[etat.forme.kind].valeursDeclarees ? identiteDe(etat) : undefined;
-  return (identite?.lignes ?? []).filter((l) => l.valeurs.some((v) => v.repere === cible.sous && v.valeur.trim())).map((l) => libelleDeLigne(l, cat));
+  return (identite?.lignes ?? []).filter((l) => l.valeurs.some((v) => v.repere === cible.sous && v.value.trim())).map((l) => libelleDeLigne(l, cat));
 }
 
 /** La raison qui refuse de retirer `cible` : la dernière sous-entrée de son entrée, ou les lieux DISTINCTS

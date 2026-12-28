@@ -40,7 +40,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
         {
           id: 'accueil',
           desc: '« Halte-là ! Qu’est-ce qui vous amène ? »',
-          choices: [
+          choix: [
             {
               id: 'crochetage-on-sait',
               label: '[Crochetage] « On sait forcer une serrure, au besoin. »',

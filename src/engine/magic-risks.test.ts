@@ -28,9 +28,9 @@ const catalogueDIncantation = (regles: LivreDeTest['regles'] = {}, coeur?: Livre
   ...LIVRE_D_INCANTATION, coeur,
   regles,
   'domains.json': [
-    { id: 'brume-de-test', label: 'Ombres', type: 'domains', wind: 'Ulgu' },
-    { id: 'metal', label: 'Métal', type: 'domains', wind: 'Chamon', armureIgnoree: ['metal'] },
-    { id: 'bete', label: 'Bête', type: 'domains', wind: 'Ghur', armureIgnoree: ['leather'] },
+    { id: 'brume-de-test', label: 'Ombres', type: 'domains', ventDeMagie: 'Ulgu' },
+    { id: 'metal', label: 'Métal', type: 'domains', ventDeMagie: 'Chamon', armureIgnoree: ['metal'] },
+    { id: 'bete', label: 'Bête', type: 'domains', ventDeMagie: 'Ghur', armureIgnoree: ['leather'] },
   ],
   'skills.json': [
     { id: 'langue', type: 'skills', label: 'Langue', desc: 'Compétence de test.', source: SOURCE, acces: 'avancee', characteristic: 'intelligence' },
@@ -41,10 +41,10 @@ const catalogueDIncantation = (regles: LivreDeTest['regles'] = {}, coeur?: Livre
     { id: 'magie-du-chaos', type: 'talents', label: 'Talent du Chaos de test', source: SOURCE, max: null, test: null, combat: { castingKind: 'chaos' } },
   ],
   'spells.json': [
-    { id: SORT_DU_TEST, family: 'arcane' as const },
-    { id: PRIERE_DU_TEST, family: 'beni' as const },
-  ].map(({ id, family }) => ({
-    id, type: 'spells', family, label: id, ecole: family, subType: null, cn: null, range: null, target: null, duration: null,
+    { id: SORT_DU_TEST, famille: 'arcane' as const },
+    { id: PRIERE_DU_TEST, famille: 'beni' as const },
+  ].map(({ id, famille: family }) => ({
+    id, type: 'spells', famille: family, label: id, ecole: family, subType: null, cn: null, range: null, target: null, duration: null,
     desc: 'Sort de test.', source: SOURCE,
   })),
   'qualities.json': [{ id: 'flexible', type: 'qualities', label: 'Flexible', polarite: 'atout', subType: 'armure', source: SOURCE, capabilities: { layerable: true } }],
@@ -73,8 +73,8 @@ function wiz(p: Partial<Combatant> = {}): Combatant {
   }) as Combatant;
 }
 
-const SORT_FEU = { label: 'Boule', ecole: 'Magie des Arcanes', subType: 'Feu', domainId: { id: 'feu' }, cn: 5, desc: 'x' };
-const SORT_OMBRES = { label: 'Voile', ecole: 'Magie des Arcanes', subType: 'Ombres', domainId: { id: 'brume-de-test' }, cn: 4, desc: 'x' };
+const SORT_FEU = { label: 'Boule', ecole: 'Magie des Arcanes', subType: 'Feu', domain: { id: 'feu' }, cn: 5, desc: 'x' };
+const SORT_OMBRES = { label: 'Voile', ecole: 'Magie des Arcanes', subType: 'Ombres', domain: { id: 'brume-de-test' }, cn: 4, desc: 'x' };
 const SORT_COMMUN = { label: 'Arme aethyrique', ecole: 'Magie des Arcanes', subType: null, cn: 2, desc: 'x' };
 
 describe('Focalisation — spécialisation par Vent (LDB 46)', () => {

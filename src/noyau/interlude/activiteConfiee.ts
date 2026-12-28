@@ -148,7 +148,7 @@ function jouerLActiviteConfiee(get: Get, set: Set, effet: ConfierUneActivite, he
 /** Pose le Test de l'Activité confiée `c`, l'exécutant né aux faces tombées (`Cloture`) : une étape de l'interlude, jetée
  *  par l'exécutant, sa Difficulté jugée sur lui, porteuse de la suite (`differeLaSuite`), ou, secret, le tire et joue sa
  *  suite (`tirerEnSecret`). MyEdO/game#7489 */
-export function jeterLActiviteConfiee(get: Get, set: Set, { id, effet: { activite, executant, cible, revers }, heroId, label, malus, faces }: Extract<Cloture, { verbe: 'jeterLActiviteConfiee' }>): void {
+export function jeterLActiviteConfiee(get: Get, set: Set, { id, effet: { activite, executant, target: cible, revers }, heroId, label, malus, faces }: Extract<Cloture, { verbe: 'jeterLActiviteConfiee' }>): void {
   const cat = get().catalogue;
   const def = garanti(activityById(activite.id, cat), activite.id, 'Activité confiée');
   const cc = conditionCtxDe(get());
@@ -167,13 +167,13 @@ export function jeterLActiviteConfiee(get: Get, set: Set, { id, effet: { activit
   if (test.secret) {
     const teste = designeGaranti(decision.sujet, actor.id);
     get().ecrireAuJournal(entreeDuJetCache(nomDe(actor), teste));
-    const reussi = tirerEnSecret({ porteur: actor.id, teste, ...contexteDuJet(test) }, cibleDe(rollLine({ ...ligne, actor, difficulty: decision.difficulty }, cat)), test.requireSL ?? 0, cat);
+    const reussi = tirerEnSecret({ porteur: actor.id, teste, ...contexteDuJet(test) }, cibleDe(rollLine({ ...ligne, actor, difficulty: decision.difficulty }, cat)), test.drRequis ?? 0, cat);
     return jouerFlowEntier(runFlow(get, set, suite(reussi ? flow.reussite : flow.echec), label, { heroId }));
   }
   const etape = monoStep({
     id, kind: 'activiteConfiee', label: stepDetail(dataLabel(def.label), dataLabel(actor.label)), icon: def.icon, actor, difficulty: decision.difficulty,
     ligne,
-    stake: test.stake, ...(test.requireSL ? { requireSL: test.requireSL } : {}),
+    stake: test.stake, ...(test.drRequis ? { requireSL: test.drRequis } : {}),
     meta: {
       differeLaSuite: true, source: { kind: 'activite', id: def.id }, onSuccess: suite(flow.reussite), onFail: suite(flow.echec), flowLabel: label, flowPorteur: { heroId },
     },

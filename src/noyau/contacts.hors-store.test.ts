@@ -62,7 +62,7 @@ const EVOLUTIONS: Record<string, object> = {
   mort: { op: 'contactEvolue', depart: 'mort' },
   prise: { op: 'emprisonner', geole: 'poste', terme: { jours: 30, puis: [] } },
 };
-const table = (id: string, op?: object) => ({ id, type: 'tables', kind: 'tiree', label: id, source, enjeu: { key: { dataset: 'combat', kind: 'interlude-evenement' } }, die: { n: 1, sides: 10 }, entries: [{ id: `rangee-${id}`, min: 1, max: 10, label: id, ops: [], ...(op ? { consequence: ops(op) } : {}) }] });
+const table = (id: string, op?: object) => ({ id, type: 'tables', kind: 'tiree', label: id, source, stake: { key: { dataset: 'combat', kind: 'interlude-evenement' } }, die: { n: 1, sides: 10 }, entries: [{ id: `rangee-${id}`, min: 1, max: 10, label: id, ops: [], ...(op ? { consequence: ops(op) } : {}) }] });
 const sorteDe = (id: string, evolution: string, plus: object = {}) => ({ id, type: 'contacts', label: id, source, statut: { tier: 'argent', standing: 2 }, profil: { id: 'bandit' }, evenementDInterlude: { table: { id: evolution } }, ...plus });
 const RECEL = [100, 300, 600, 1200, 2400];
 const objet = (id: string, brass: number) => ({ ...findTrappingById('dague'), id, label: id, price: { gold: 0, silver: 0, brass } });
@@ -73,7 +73,7 @@ const CATALOGUE = catalogueAvec({
   ] as never,
   'tables.json': [table('calme'), ...Object.entries(EVOLUTIONS).map(([id, op]) => table(id, op))] as never,
   'lieux-services.json': [{ id: BANDE, type: 'lieux-services', label: 'Bande de fixture', icon: 'objet/dague', source, bienDeHeros: true, quotaParNiveau: 1,
-    niveaux: [{ contacts: [FOURGUE], avocat: 'modere' }, { contacts: [FOURGUE, MOUCHE], avocat: 'grave' }].map((n) => ({ cout: { montant: { brass: 100 }, payeur: 'heros' }, ...n, source })) } as never],
+    niveaux: [{ contacts: [FOURGUE], avocat: 'modere' }, { contacts: [FOURGUE, MOUCHE], avocat: 'grave' }].map((n) => ({ price: { montant: { brass: 100 }, payeur: 'heros' }, ...n, source })) } as never],
   'activities.json': [{ type: 'activities', id: ETABLIR, label: ETABLIR, contexts: ['interlude'], source, temps: { activites: 1 },
     flow: { kind: 'test', test: { skill: { id: 'ragot' }, difficulty: 'complexe', difficultyBy: [{ when: { kind: 'soutien', contacts: [FOURGUE, MOUCHE] }, crans: 2 }, { when: { kind: 'contact', sortes: [MOUCHE], service: 'correct' }, crans: 1 }] },
       reussite: etabli, echec: RIEN } },

@@ -373,7 +373,7 @@ describe('Ghur, le Domaine de la Bête', () => {
     lancer(b, 'vaporisation-de-musc', { sur: ['e'], choix: 'asperger' });
     const lignes = (contexte?: string) => incomingTestLines(lu(b, 'e'), { skill: { id: 'perception' }, ...(contexte ? { contexte } : {}) } as never, undefined, cat(b));
     expect([JSON.stringify(lignes('localiser')).includes('2'), JSON.stringify(lignes()) === JSON.stringify(lignes('influence'))]).toEqual([true, true]);
-    expect(sort(b, 'vaporisation-de-musc', 'asperger').surincantation![0].options).toMatchObject([{ dr: 2, chaque: true, ajoute: { duree: 1 } }]);
+    expect(sort(b, 'vaporisation-de-musc', 'asperger').surincantation![0].options).toMatchObject([{ dr: 2, chaque: true, ajoute: { duration: 1 } }]);
   });
   it('Vaporisation de musc : le territoire tient l’animal sauvage au prix d’un Calme, jamais le monstre ni l’animal domestique (VDM 11 l.490)', () => {
     const b = ouvrir('4e', [mage(), pion('loup', 'ennemi', 12, { groups: ['bete'] as never }), pion('monstre', 'ennemi', 12, { groups: ['bete', 'monstres'] as never }), pion('chien', 'ennemi', 12, { groups: ['bete', 'animaux-domestiques'] as never })]);

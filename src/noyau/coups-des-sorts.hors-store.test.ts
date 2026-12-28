@@ -229,7 +229,7 @@ describe('Ramener un mort à la vie (VDM 06 l.268-270)', () => {
 });
 
 describe('Mourir d’une Caractéristique à 0 (LRCC 23 l.301)', () => {
-  const FLETRIR = [{ op: 'charDamage', characteristic: 'endurance', amount: 90 }, { op: 'kill', survie: { characteristic: 'endurance', valeur: 1, blessures: 0 } }];
+  const FLETRIR = [{ op: 'charDamage', characteristic: 'endurance', amount: 90 }, { op: 'kill', survie: { characteristic: 'endurance', value: 1, blessures: 0 } }];
 
   it.each<[string, Partial<Combatant>, unknown[]]>([
     ['un PNJ meurt', {}, [true, 0]],

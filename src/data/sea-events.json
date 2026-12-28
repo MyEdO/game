@@ -301,7 +301,7 @@
               "ops": [
                 {
                   "op": "shipCritical",
-                  "location": {
+                  "localisation": {
                     "id": "greement"
                   },
                   "count": 3
@@ -412,7 +412,7 @@
                 "navire": {
                   "id": "langskip"
                 },
-                "equipage": {
+                "crew": {
                   "id": "humain",
                   "count": 45
                 }
@@ -453,7 +453,7 @@
             "ops": [
               {
                 "op": "shipCritical",
-                "location": "aleatoire",
+                "localisation": "aleatoire",
                 "count": 1
               }
             ]
@@ -503,7 +503,7 @@
                     "ops": [
                       {
                         "op": "narrative",
-                        "text": "une opinion politique révolutionnaire comme le nouveau millénarisme (voir page 140 de Middenheim) ou le kloszowskisme (voir page 34 d'Altdorf)"
+                        "texte": "une opinion politique révolutionnaire comme le nouveau millénarisme (voir page 140 de Middenheim) ou le kloszowskisme (voir page 34 d'Altdorf)"
                       }
                     ]
                   },
@@ -513,7 +513,7 @@
                     "ops": [
                       {
                         "op": "narrative",
-                        "text": "une entreprise criminelle, comme la contrebande"
+                        "texte": "une entreprise criminelle, comme la contrebande"
                       }
                     ]
                   },
@@ -523,7 +523,7 @@
                     "ops": [
                       {
                         "op": "narrative",
-                        "text": "le culte de Stromfels"
+                        "texte": "le culte de Stromfels"
                       }
                     ]
                   },
@@ -533,7 +533,7 @@
                     "ops": [
                       {
                         "op": "narrative",
-                        "text": "le culte de Tzeentch"
+                        "texte": "le culte de Tzeentch"
                       }
                     ]
                   }
@@ -541,7 +541,7 @@
               },
               {
                 "op": "narrative",
-                "text": "combien d'initiés sensibles à ses paroles il a rassemblés",
+                "texte": "combien d'initiés sensibles à ses paroles il a rassemblés",
                 "count": {
                   "dice": {
                     "n": 1,
@@ -877,7 +877,7 @@
                 "navire": {
                   "id": "cogue"
                 },
-                "equipage": {
+                "crew": {
                   "id": "humain",
                   "count": 25
                 },
@@ -890,10 +890,10 @@
                   "kind": "si",
                   "condition": {
                     "kind": "regle",
-                    "regle": {
+                    "rule": {
                       "id": "mer-moral-deplaisir-de-manann-au-tribut"
                     },
-                    "valeur": true
+                    "value": true
                   },
                   "alors": {
                     "kind": "effet",
@@ -2106,7 +2106,7 @@
                           "ops": [
                             {
                               "op": "narrative",
-                              "text": "un chat de navire"
+                              "texte": "un chat de navire"
                             }
                           ]
                         }
@@ -3496,7 +3496,7 @@
             "ops": [
               {
                 "op": "constructeurDEscale",
-                "valeur": 68,
+                "value": 68,
                 "duration": {
                   "dice": {
                     "n": 1,
@@ -3774,7 +3774,7 @@
                   "ops": [
                     {
                       "op": "narrative",
-                      "text": "vous découvrez sa présence"
+                      "texte": "vous découvrez sa présence"
                     },
                     {
                       "op": "rollTable",
@@ -4181,7 +4181,7 @@
               },
               {
                 "op": "shipCritical",
-                "location": "aleatoire",
+                "localisation": "aleatoire",
                 "count": 3,
                 "equipageEpargne": true
               }
@@ -4240,7 +4240,7 @@
               },
               {
                 "op": "shipCritical",
-                "location": "aleatoire",
+                "localisation": "aleatoire",
                 "count": 2,
                 "equipageEpargne": true
               }
@@ -4299,7 +4299,7 @@
               },
               {
                 "op": "shipCritical",
-                "location": "aleatoire",
+                "localisation": "aleatoire",
                 "count": 1,
                 "equipageEpargne": true
               }

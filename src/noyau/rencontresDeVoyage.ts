@@ -81,7 +81,7 @@ function tirageDeLaTable(table: TableDeRencontre, voyageurs: VoyageursDuTrajet, 
     id: tirees.jets.length ? `${id}-${tirees.jets.length + 1}` : id, kind: RENCONTRE, worldOwner: true, icon: 'interface/attention', label: dataLabel(table.label),
     table: { tableId: table.id, ...(inverse && table.die && facesDuDe(deDeLaTableTiree({ die: table.die })) === 100 ? { inverse } : {}) },
     // #2097. Le tirage en attente possède l’enjeu et sa clé, même quand un choix de camp le précède.
-    stake: structuredClone(garanti(table.enjeu, table.id, 'enjeu de la table de rencontre')),
+    stake: structuredClone(garanti(table.stake, table.id, 'enjeu de la table de rencontre')),
     meta: { tirageDeRencontre: id, ...tirees, ...(inverse ? { deInverse: true } : {}), ...metaDesVoyageurs(voyageurs) },
   });
 }

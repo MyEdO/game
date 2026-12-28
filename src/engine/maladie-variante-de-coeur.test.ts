@@ -105,7 +105,7 @@ it('le jour veillé raccourcit la Durée jusqu’au plancher de la règle du cœ
 /** Un symptôme partagé dont la variante 5e porte le Test quotidien, sur une maladie SANS variante : l'échec aggrave le
  *  symptôme dans la maladie du cycle, qu'il ne nomme pas. CRB 039 l.145-147 ; #7047 */
 describe('symptôme partagé dont l’échec aggrave sans nommer sa maladie', () => {
-  const echec = { op: 'aggravateSymptom', symptom: { id: 'toxine-de-fixture' }, severity: 'grave', sinon: [{ op: 'kill' }] };
+  const echec = { op: 'aggravateSymptom', symptom: { id: 'toxine-de-fixture' }, gravite: 'grave', sinon: [{ op: 'kill' }] };
   const nulles = { passive: null, effects: null, aLaFin: null, visiblePassive: null, visibleLocations: null, capabilities: null };
   const inconscient = { grave: [{ op: 'condition', id: { id: 'inconscient' }, resolveWindow: 'none' }] };
   const TOXINE = {
@@ -134,7 +134,7 @@ describe('symptôme partagé dont l’échec aggrave sans nommer sa maladie', ()
     const dz = maladieAuxDes(SANS_VARIANTE.id, aucunDe, undefined, cat)!;
     return { cat, c: combattantDeTest({ fate: 0, diseases: [{ ...dz, symptoms: dz.symptoms.filter((s) => s.symptom === symptome) }] }) };
   };
-  const severite = (c: ReturnType<typeof porteur>['c'], id: string) => c.diseases?.[0]?.symptoms.find((s) => s.symptom === id)?.severity;
+  const severite = (c: ReturnType<typeof porteur>['c'], id: string) => c.diseases?.[0]?.symptoms.find((s) => s.symptom === id)?.gravite;
   const inconscients = (c: ReturnType<typeof porteur>['c'], cat: ReturnType<typeof porteur>['cat'], id: string) =>
     diseasePassiveOps(c, cat).filter((m) => m.src?.id === id).map((m) => m.op);
   /** Un jour de cycle : les Tests différés de la Toxine, ratés par la même route que l'applier de nuit. */

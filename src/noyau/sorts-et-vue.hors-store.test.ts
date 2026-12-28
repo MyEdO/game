@@ -35,7 +35,7 @@ const SORT = 'sort-de-la-vue-de-fixture';
 const FORCE: GameOp = { op: 'charMod', characteristic: 'force', mod: 30 };
 const sort = (champs: object) => catalogueAvec({
   'spells.json': [{
-    id: SORT, type: 'spells', label: 'Sort de la vue', family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 0,
+    id: SORT, type: 'spells', label: 'Sort de la vue', famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 0,
     range: { kind: 'distance', value: 40, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 }, desc: 'Sort de fixture.', source: { book: 'livre-de-base', page: 1 },
     ...champs,
   }],
@@ -208,7 +208,7 @@ describe('op `regardDepuis`', () => {
   });
   it('sous un `tantQue`, prête ses yeux tant que la Condition est tenue', () => {
     const banc = ouvrir();
-    poser(banc, 'h', { op: 'tantQue', when: { kind: 'compare', subject: { who: 'target', condition: 'sonne' }, op: '>=', value: 1 }, passive: [{ op: 'regardDepuis', corps: 'lanceur' }] } as unknown as GameOp, 'oeil');
+    poser(banc, 'h', { op: 'tantQue', when: { kind: 'compare', subject: { who: 'target', etat: 'sonne' }, op: '>=', value: 1 }, passive: [{ op: 'regardDepuis', corps: 'lanceur' }] } as unknown as GameOp, 'oeil');
     const sonner = (value: number) => { Object.assign(lu(banc, 'h'), { conditions: value ? [{ id: 'sonne', value }] : [] }); banc.setState({ battle: { ...banc.getState().battle! } }); return vues(banc); };
     expect([sonner(0), sonner(1), sonner(0)]).toEqual([[true, false], [true, true], [true, false]]);
   });

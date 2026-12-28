@@ -38,7 +38,7 @@ const lue = () => rangee().valeurs.map((b: Bouton) => [b.libelle, (b.jeu as Appe
 describe('réglage des participants à la fenêtre', () => {
   beforeEach(() => {
     banc.setState({ battle: null, pendingTest: null, party: [heros('h1', 55), heros('h2', 35)] });
-    runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
   });
 
   it('une rangée de choix : chaque valeur pose sa liste, pressée quand elle ôte un participant retenu', () => {
@@ -66,7 +66,7 @@ describe('réglage de la voie à la fenêtre', () => {
 
   beforeEach(() => {
     banc.setState({ battle: null, pendingTest: null, party: [savant, guide] });
-    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'orientation' }, ou: [{ skill: { id: 'savoir', spec: 'reikland' } }], requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'orientation' }, ou: [{ skill: { id: 'savoir', spec: 'reikland' } }], drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
   });
 
   it('chaque voie que le groupe peut tenter, nommée ; la voie du meilleur, retenue', () => {

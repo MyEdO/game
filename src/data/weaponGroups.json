@@ -971,7 +971,7 @@
         "skill": {
           "id": "discretion"
         },
-        "valeur": -10
+        "value": -10
       }
     ],
     "variants": [
@@ -1184,7 +1184,7 @@
         "skill": {
           "id": "discretion"
         },
-        "valeur": -10
+        "value": -10
       }
     ],
     "variants": [

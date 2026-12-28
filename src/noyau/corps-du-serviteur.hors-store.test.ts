@@ -34,7 +34,7 @@ const source = { book: 'livre-de-base', page: 1 } as const;
 type Creature = NonNullable<LivreDeTest['creatures.json']>[number];
 type Trapping = NonNullable<LivreDeTest['trappings.json']>[number];
 const creature = (id: string, champs: Partial<Creature>): Creature => ({
-  id, type: 'creatures', label: `Créature ${id}`, title: null, folder: null, source,
+  id, type: 'creatures', label: `Créature ${id}`, titre: null, folder: null, source,
   char: { M: 4, 'capacite-de-combat': 25, force: 30, endurance: 30, initiative: 20, agilite: 30, 'force-mentale': 20, B: 12 },
   traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], ...champs,
 } as Creature);
@@ -55,7 +55,7 @@ const cat = catalogueDeTest({
   ...livre,
   'trappings.json': [...livre['trappings.json']!,
     trapping(LIVREE, {}), trapping(BALLOT, {}),
-    trapping(PLAQUE, { categorie: 'armor', subType: { id: 'mailles' }, loc: 'Corps', pa: 2 }),
+    trapping(PLAQUE, { categorie: 'armor', subType: { id: 'mailles' }, localisation: 'Corps', pa: 2 }),
   ],
   'traits.json': [...livre['traits.json']!,
     ...[POINGS, ACCORDE].map((id) => ({ id, type: 'traits', label: `Trait ${id}`, indice: { label: 'Indice' }, source, capabilities: { naturalWeapon: {} }, attaque: true, bfInclus: true })),

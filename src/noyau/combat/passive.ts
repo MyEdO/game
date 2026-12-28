@@ -145,7 +145,7 @@ export function maladresseDuDefenseur(get: Get, set: SetFn, target: Combatant, r
  *  EW 19 l.5-7, l.66 ; LDB 14 l.19 ; ZI 13 l.621 */
 export function jouerLaManoeuvre(get: Get, set: SetFn, passe: LaissezPasser, attaquant: Combatant, { def, indice }: Pick<CreatureAttack, 'def' | 'indice'>, atk: TestResult | null, avantage: number, cible?: Combatant): void {
   if (def.activation !== 'action') attaquant.freeAttacksThisTurn = { ...attaquant.freeAttacksThisTurn, [def.id]: (attaquant.freeAttacksThisTurn?.[def.id] ?? 0) + 1 };
-  if (def.mouvement) set({ battle: { ...get().battle!, ...prendreToutLeMouvement(get().battle!, attaquant, echelleDe(get().scene), get().catalogue) } });
+  if (def.movement) set({ battle: { ...get().battle!, ...prendreToutLeMouvement(get().battle!, attaquant, echelleDe(get().scene), get().catalogue) } });
   poserLeDelai(get, attaquant, def);
   const coque = def.cout && vehiculeDeBord(get().battle!.combatants, attaquant, get().catalogue);
   if (def.cout && coque) journaliser(get, set, payerDeLaReserve(get, set, attaquant, coque, def.cout), 'detail');

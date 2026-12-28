@@ -43,14 +43,14 @@ const CATALOGUE = catalogueAvec({
     { id: HONNETE, type: 'careers', label: 'Honnête', desc: 'Carrière de fixture.', class: { id: 'guerriers' }, source, races: ['humain'] },
   ],
   'careerLevels.json': [BRIGAND, HONNETE].flatMap((career) => [1, 2].map((level) => ({
-    id: `${career}-${level}`, type: 'careerLevels', label: `${career} ${level}`, source, carriere: { id: career }, level, trappings: [], statut: { tier: 'argent', standing: level },
+    id: `${career}-${level}`, type: 'careerLevels', label: `${career} ${level}`, source, carriere: { id: career }, niveau: level, trappings: [], statut: { tier: 'argent', standing: level },
     skills: level === 1 ? COMPETENCES : [], talents: level === 1 ? [{ id: 'infatigable' }] : [], characteristics: level === 1 ? CARACTERISTIQUES_DU_N1 : ['initiative'], ...(level === 1 ? { gain: { id: 'charme' } } : {}),
     ...(career === BRIGAND && level === 2 ? { when: partout, refus: { texte: REFUS, adapteDe: { book: source.book, page: source.page } } } : {}),
   }))),
   'lieux-services.json': [{ id: BANDE, type: 'lieux-services', label: 'Bande de fixture', icon: 'objet/dague', source,
-    niveaux: [{ cout: { montant: { brass: 0 }, payeur: 'heros' }, source }], bienDeHeros: true, entretien: [GAGNER, FORMER] }],
+    niveaux: [{ price: { montant: { brass: 0 }, payeur: 'heros' }, source }], bienDeHeros: true, entretien: [GAGNER, FORMER] }],
   'activities.json': [
-    activite(GAGNER, { difficulty: 'accessible', resolver: 'income', outcomes: [{ on: 'reussite', resolver: 'income', payoutPct: 100 }, { on: 'echec', resolver: 'income', payoutPct: 50 }],
+    activite(GAGNER, { difficulty: 'accessible', resolver: 'income', issues: [{ on: 'reussite', resolver: 'income', payoutPct: 100 }, { on: 'echec', resolver: 'income', payoutPct: 50 }],
       when: { kind: 'not', of: { kind: 'effetDurable', id: 'camp-menace' } }, refus: { texte: 'Le camp est menacé', adapteDe: { book: source.book, page: source.page } } }),
     activite(FORMER, { temps: { activites: 1 }, flow: { kind: 'effet', effet: { type: 'batir', sortes: [BANDE] } },
       when: { kind: 'not', of: partout }, refus: { texte: 'Refus de former', adapteDe: { book: source.book, page: source.page } } }),

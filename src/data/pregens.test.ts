@@ -50,6 +50,6 @@ describe('prétirés officiels — fiches imprimées figées (#3884)', () => {
   });
 
   it('aucune dotation texte n’imprime une quantité aux dés (elle est un `count.roll`, tiré à l’engagement)', () => {
-    for (const d of pregens) for (const t of d.trappings) if ('text' in t) expect(t.text, d.id).not.toMatch(/\d+d\d+/);
+    for (const d of pregens) for (const t of d.trappings) if ('texte' in t) expect(t.texte, d.id).not.toMatch(/\d+d\d+/);
   });
 });

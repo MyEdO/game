@@ -320,7 +320,7 @@ export interface SceneEffectZone {
   /** Son bord arrête qui veut entrer, et sortir sous `deuxSens` ; sous `test`, le Test franchit (cf. `BattleZone.barriere`). */
   barriere?: z.output<typeof sceneEffectZoneSchema.shape.barriere>;
   /** Les seuls que la zone concerne (cf. `BattleZone.qui`). */
-  qui?: z.output<typeof sceneEffectZoneSchema.shape.qui>;
+  qui?: z.output<typeof sceneEffectZoneSchema.shape.who>;
   /** Étage de la zone — défaut 0 (plan de combat). Les zones DESCRIPTIVES de pièce portent le z de leur
    *  étage pour l'affichage/atteignabilité par niveau ; le combat (2D) l'ignore. */
   z?: number;

@@ -117,7 +117,7 @@ describe('Effet learnSpell (trouvaille de campagne)', () => {
     w.talents.push({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }); // spec = id de Domaine (domains.json:3) ; rend le sort d'Arcane apprenable
     w.xp = 0;
     banc.setState({ party: [other, w] as Combatant[] });
-    applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', sort: { id: 'arme-aethyrique' } }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', spell: { id: 'arme-aethyrique' } }]);
     const after = banc.getState().party.find((h) => h.id === w.id)!;
     expect(after.spells).toContain('arme-aethyrique'); // id de sort (runtime) ; pas le guerrier : le Talent guide la cible
     expect(after.xp).toBe(0);
@@ -140,14 +140,14 @@ describe('Effet learnSpell (trouvaille de campagne)', () => {
 
   it('héros NOMMÉ sans Talent de lanceur : rien d’appris, refus NOMMÉ au journal', () => {
     const s = soldatNomme();
-    applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', sort: { id: 'cauteriser' }, heroId: s.id }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', spell: { id: 'cauteriser' }, heroId: s.id }]);
     expect(banc.getState().party[0].spells).toEqual([]);
     expect(banc.getState().journal).toEqual([refus(s)]);
   });
 
   it('héros NOMMÉ au Talent du Domaine : appris', () => {
     const s = soldatNomme({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }); // spec = id de Domaine (domains.json:3)
-    applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', sort: { id: 'cauteriser' }, heroId: s.id }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', spell: { id: 'cauteriser' }, heroId: s.id }]);
     expect(banc.getState().party[0].spells).toContain('cauteriser');
     expect(banc.getState().journal.map(donneeDe)).toContainEqual(faitDAcquis(s, { quoi: 'sort', sort: { id: 'cauteriser' } }, false));
   });
@@ -166,7 +166,7 @@ describe('Effet learnSpell (trouvaille de campagne)', () => {
       const s = soldatNomme({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 });
       banc.setState({ journal: [] });
       const get = () => ({ ...banc.getState(), catalogue });
-      applyEffects(get, banc.setState, [{ type: 'learnSpell', sort: { id }, heroId: s.id }]);
+      applyEffects(get, banc.setState, [{ type: 'learnSpell', spell: { id }, heroId: s.id }]);
       expect(banc.getState().party[0].spells).toEqual(appris ? [id] : []);
       expect(banc.getState().journal.map(donneeDe)).toEqual(appris ? [faitDAcquis(s, { quoi: 'sort', sort: { id } }, false)] : []);
       expect(entreeDe('spells', id, catalogueDu({}))).toBeUndefined();
@@ -178,7 +178,7 @@ describe('Effet learnSpell (trouvaille de campagne)', () => {
 
   it('Sort de Domaine + Talent d’un AUTRE Domaine : refus nommé', () => {
     const s = soldatNomme({ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }); // domains.json:815
-    applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', sort: { id: 'cauteriser' }, heroId: s.id }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', spell: { id: 'cauteriser' }, heroId: s.id }]);
     expect(banc.getState().party[0].spells).toEqual([]);
     expect(banc.getState().journal).toEqual([refus(s)]);
   });
@@ -187,21 +187,21 @@ describe('Effet learnSpell (trouvaille de campagne)', () => {
     const s = soldatNomme({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 });
     s.spells = ['cauteriser'];
     banc.setState({ party: [s] as Combatant[] });
-    applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', sort: { id: 'cauteriser' }, heroId: s.id }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', spell: { id: 'cauteriser' }, heroId: s.id }]);
     expect(banc.getState().party[0].spells).toEqual(['cauteriser']);
     expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'sortDejaConnu', qui: nomDe(s), sort: { id: 'cauteriser' } })]);
   });
 
   it('`heroId` authoré absent du groupe : le journal dit l’ID introuvable, pas le refus de GROUPE', () => {
     soldatNomme({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 });
-    applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', sort: { id: 'cauteriser' }, heroId: 'heros-qui-nexiste-pas' }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', spell: { id: 'cauteriser' }, heroId: 'heros-qui-nexiste-pas' }]);
     expect(banc.getState().party[0].spells).toEqual([]);
     expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'herosInconnu', id: 'heros-qui-nexiste-pas' })]);
   });
 
   it('sans héros désigné et personne d’éligible : rien d’appris, refus de GROUPE au journal', () => {
     soldatNomme();
-    applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', sort: { id: 'cauteriser' } }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', spell: { id: 'cauteriser' } }]);
     expect(banc.getState().party[0].spells).toEqual([]);
     expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'sansApprenti', sort: { id: 'cauteriser' } })]);
   });
@@ -211,7 +211,7 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
   const GRIMOIRE = { uid: 'g1', name: 'Grimoire', trappingId: 'grimoire', kind: 'misc', capabilities: { isGrimoire: true }, sortsEcrits: ['arme-aethyrique', 'rituel-reduit-de-test', 'rituel-sans-ni-de-test'], enc: 1, qualities: [] } as never;
 
   const rituel = (id: string, champs: Pick<Sort, 'cn' | 'ritual'>): Sort => ({
-    id, type: 'spells', label: `Rituel ${id}`, family: 'arcane', ecole: 'Magie des Arcanes', subType: null, isRitual: true,
+    id, type: 'spells', label: `Rituel ${id}`, famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, isRitual: true,
     range: null, target: { kind: 'self' }, duration: null, desc: 'Rituel de test.', source: { book: 'vents-de-la-magie', page: 1 }, ...champs,
   });
   const RUBRIQUES: NonNullable<Sort['ritual']> = { type: 'Domaine de la Nécromancie', domains: ['necromancie'], xp: 200, components: '', conditions: '', sacrifices: '', consequences: '' };

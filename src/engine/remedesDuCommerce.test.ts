@@ -39,8 +39,8 @@ const remede: Objet = {
 const livre = (coeur: '4e' | '5e'): Catalogue => catalogueDeTest({
   coeur,
   'books.json': [
-    { id: 'livre-coeur-4e-de-test', type: 'books', label: 'Cœur 4e de test', abbr: 'C4T', language: 'VF', folder: null, coeur: '4e' },
-    { id: 'livre-coeur-5e-de-test', type: 'books', label: 'Cœur 5e de test', abbr: 'C5T', language: 'VO', folder: null, coeur: '5e' },
+    { id: 'livre-coeur-4e-de-test', type: 'books', label: 'Cœur 4e de test', abbr: 'C4T', langue: 'VF', folder: null, coeur: '4e' },
+    { id: 'livre-coeur-5e-de-test', type: 'books', label: 'Cœur 5e de test', abbr: 'C5T', langue: 'VO', folder: null, coeur: '5e' },
   ],
   'skills.json': [{ id: 'resistance', type: 'skills', label: 'Résistance', characteristic: 'endurance', acces: 'base', specs: [], source: CRB }],
   'regles.json': [{

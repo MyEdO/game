@@ -67,7 +67,7 @@ const COTE = 12;
 const egout = (score: number | null): Scene => ({
   id: 's', label: 's', dimensions: { w: COTE, h: 1 }, ambiance: 'interieur', metresPerTile: 2, ambientLight: 'jour',
   layers: [{ z: 0, tiles: Array<string>(COTE).fill('dalle-du-banc') }], entities: [], dialogues: [], triggers: [], encounters: [], flags: {},
-  ...(score === null ? {} : { integrite: { regle: VOUTE, score } }),
+  ...(score === null ? {} : { integrite: { rule: VOUTE, score } }),
 } as unknown as Scene);
 
 interface Combat { banc: Banc; de: (id: string) => Combatant; score: () => number | undefined; risquer: (acte: ActeDeRisque, de: number, auteur?: string) => void }
@@ -134,11 +134,11 @@ describe('ce qu’un geste fait du lieu (LSS 38 l.96-98)', () => {
     const { banc, risquer } = ouvrir(0, mk('h', 1));
     risquer('secousse', 1);
     const mutation = captureMutation(banc.getState().scene!, egout(0));
-    expect(applyMutation(egout(0), mutation, undefined, CAT).integrite).toEqual({ regle: VOUTE, score: 10 });
+    expect(applyMutation(egout(0), mutation, undefined, CAT).integrite).toEqual({ rule: VOUTE, score: 10 });
   });
 
   it('la scène quittée garde son plafond tombé, le score inchangé', () => {
-    const tombee = { ...egout(0), integrite: { regle: VOUTE, score: 0, effondre: true as const } };
+    const tombee = { ...egout(0), integrite: { rule: VOUTE, score: 0, effondre: true as const } };
     expect(applyMutation(egout(0), captureMutation(tombee, egout(0)), undefined, CAT).integrite).toEqual(tombee.integrite);
   });
 });

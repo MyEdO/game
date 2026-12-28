@@ -287,7 +287,7 @@ export function deplierLeProfil(
     Object.assign(caracteristiquesFixees, def.caracteristiquesFixees);
     for (const k of def.moitie?.characteristics ?? []) charAdvances[k] = (charAdvances[k] ?? 0) + Math.floor(baseDuLivre[k] / 2) - baseDuLivre[k];
     traitsAMoitie.push(...def.moitie?.traits ?? []);
-    mouvement += def.mouvement ?? 0;
+    mouvement += def.movement ?? 0;
     for (const { plus, emplacements } of competencesDe(def, g)) {
       for (const e of emplacements) {
         const d = designer(e as Emplacement, g.choix?.skills ?? [], 'skills', cat);
@@ -336,7 +336,7 @@ export function deplierLesDotations(gabarits: readonly GabaritApplique[], invent
     const def = gabaritDe(g.id, cat);
     const dotations = [...def.dotations ?? [], ...optionsPrises(def, g).flatMap((o) => o.dotations ?? [])];
     for (const { ref } of resolveTrappingChoices(dotations, (g.choix?.dotations ?? {}) as ChoixDeDotation, cat)) {
-      if ('text' in ref) libres.push(ref);
+      if ('texte' in ref) libres.push(ref);
       else if ('id' in ref && !('type' in ref) && !(ref.id in out)) {
         const nombre = ref.count && 'fixed' in ref.count ? ref.count.fixed : 1;
         out[ref.id] = nombre > 1 ? { porte: true, count: nombre } : true;
@@ -352,7 +352,7 @@ export function quotasDesGabarits(gabarits: readonly GabaritApplique[] | undefin
   return (gabarits ?? []).reduce<QuotasDeSorts | undefined>((q, g) => {
     const def = gabaritDe(g.id, cat);
     const enPlus = optionsPrises(def, g).flatMap((o) => o.parDomaine ?? []);
-    return def.sorts ? { ...def.sorts, ...(enPlus.length ? { parDomaine: [...def.sorts.parDomaine ?? [], ...enPlus] } : {}) } : q;
+    return def.spells ? { ...def.spells, ...(enPlus.length ? { parDomaine: [...def.spells.parDomaine ?? [], ...enPlus] } : {}) } : q;
   }, undefined);
 }
 

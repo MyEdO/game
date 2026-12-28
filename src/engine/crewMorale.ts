@@ -97,14 +97,14 @@ export function isPayChoice(factorId: string, cat: Catalogue = catalogueDuProces
   return paie(factorId, cat) !== undefined;
 }
 
-/** Ce choix de paie est-il GRATUIT (`mul: 0` — l'équipage ne touche rien) ? Dérivé du
+/** Ce choix de paie est-il GRATUIT (`foisLaSolde: 0` — l'équipage ne touche rien) ? Dérivé du
  *  registre, jamais d'un id : c'est ce qui rend le choix toujours offrable (0 ≤ toute bourse) et ce
  *  qui fait cumuler la solde due en dette. Un choix inconnu n'est pas gratuit (il n'est pas un choix). PUR. */
 export function isFreePayChoice(factorId: string, cat: Catalogue = catalogueDuProcessus()): boolean {
   return paie(factorId, cat)?.foisLaSolde === 0;
 }
 
-/** Le choix de paie GRATUIT offert par le registre (`mul: 0`) — repli d'un groupe insolvable.
+/** Le choix de paie GRATUIT offert par le registre (`foisLaSolde: 0`) — repli d'un groupe insolvable.
  *  `null` si la donnée n'en offre aucun (le repli n'injecte alors aucun facteur). PUR. */
 export function freePayChoiceId(cat: Catalogue = catalogueDuProcessus()): string | null {
   return paies(cat).find((p) => p.foisLaSolde === 0)?.facteur.id ?? null;
@@ -235,7 +235,7 @@ export const estCompetenceDePropulsion = (ref: RefDesignee, cat: Catalogue = cat
   collectionDuCatalogue('propulsions', cat).some((p) => !p.station && refCouvre(p.skill, ref));
 
 /** Compétences du rôle `role` à bord d'un navire de Compétence de Navigation `navigation`
- *  (`PropulsionDuNavire.competence`) : un rôle à une seule Compétence de propulsion teste `navigation` ; un rôle qui en a
+ *  (`PropulsionDuNavire.skill`) : un rôle à une seule Compétence de propulsion teste `navigation` ; un rôle qui en a
  *  plusieurs garde son choix, celle du navire à sa Spécialisation (MDG 13 l.17-19, l.97 ; MDG 14 l.24-32). PUR. */
 export function competencesDuRole(role: CrewRoleData, navigation: RefDesignee, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
   const deNavigation = (role.skills ?? []).filter((s) => estCompetenceDePropulsion(s, cat));

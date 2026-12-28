@@ -168,7 +168,7 @@ describe('les contacts de Guilde par le pont (LDB 68 l.46-48)', () => {
       const scene = emptyScene('bourg', 4, 4);
       scene.entities.push({
         id: 'medecin-du-bourg', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 1, y: 1 },
-        merchant: { archetype: { id: 'medecin' }, settlement: 'village' },
+        merchant: { merchantArchetype: { id: 'medecin' }, settlement: 'village' },
       });
       const heros = withBourseMoney(combattantDeTest({ id: 'heros', kind: 'heros' }), { gold: 100, silver: 0, brass: 0 }, idsDeTest);
       banc.setState({ party: [heros], scene, gameTime: 8 * 60 });

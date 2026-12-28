@@ -925,8 +925,8 @@
           "id": "charme"
         }
       },
-      "valeur": 50,
-      "effets": {
+      "value": 50,
+      "effects": {
         "complexite": {
           "crans": 1
         }
@@ -948,12 +948,12 @@
         "complique": true,
         "issues": [
           {
-            "minSL": 6,
+            "drMin": 6,
             "complexite": {
               "id": "mineure"
             },
             "label": "La cible fait de l’idée une priorité durable.",
-            "effets": {
+            "effects": {
               "adhesion": {
                 "id": "priorite-durable"
               },
@@ -975,13 +975,13 @@
             }
           },
           {
-            "minSL": 4,
-            "maxSL": 5,
+            "drMin": 4,
+            "drMax": 5,
             "complexite": {
               "id": "mineure"
             },
             "label": "La cible prend un engagement solide pour l’idée.",
-            "effets": {
+            "effects": {
               "adhesion": {
                 "id": "engagement-solide"
               },
@@ -1003,13 +1003,13 @@
             }
           },
           {
-            "minSL": 2,
-            "maxSL": 3,
+            "drMin": 2,
+            "drMax": 3,
             "complexite": {
               "id": "mineure"
             },
             "label": "La cible adopte l’idée, par intérêt passager.",
-            "effets": {
+            "effects": {
               "adhesion": {
                 "id": "interet-passager"
               },
@@ -1032,13 +1032,13 @@
           },
           {
             "on": "reussite",
-            "minSL": 0,
-            "maxSL": 1,
+            "drMin": 0,
+            "drMax": 1,
             "complexite": {
               "id": "mineure"
             },
             "label": "La cible est bien disposée envers l’idée et la défend si d’autres en parlent, sans l’adopter.",
-            "effets": {
+            "effects": {
               "adhesion": {
                 "id": "sympathie"
               }
@@ -1060,21 +1060,21 @@
           },
           {
             "on": "echec",
-            "minSL": -1,
-            "maxSL": 0,
+            "drMin": -1,
+            "drMax": 0,
             "complexite": {
               "id": "mineure"
             },
             "label": "La cible reste indifférente."
           },
           {
-            "minSL": -3,
-            "maxSL": -2,
+            "drMin": -3,
+            "drMax": -2,
             "complexite": {
               "id": "mineure"
             },
             "label": "L’intrigue devient modérée.",
-            "effets": {
+            "effects": {
               "complexite": {
                 "id": "moderee"
               }
@@ -1095,35 +1095,35 @@
             }
           },
           {
-            "minSL": -5,
-            "maxSL": -4,
+            "drMin": -5,
+            "drMax": -4,
             "complexite": {
               "id": "mineure"
             },
             "label": "L’intrigue devient majeure.",
-            "effets": {
+            "effects": {
               "complexite": {
                 "id": "majeure"
               }
             }
           },
           {
-            "maxSL": -6,
+            "drMax": -6,
             "complexite": {
               "id": "mineure"
             },
             "label": "La cible comprend que l’intrigant la manipule, et dans quel but.",
-            "effets": {
+            "effects": {
               "demasque": true
             }
           },
           {
-            "minSL": 6,
+            "drMin": 6,
             "complexite": {
               "id": "moderee"
             },
             "label": "La cible adopte l’idée, par intérêt passager. L’intrigue devient mineure.",
-            "effets": {
+            "effects": {
               "adhesion": {
                 "id": "interet-passager"
               },
@@ -1147,13 +1147,13 @@
             }
           },
           {
-            "minSL": 4,
-            "maxSL": 5,
+            "drMin": 4,
+            "drMax": 5,
             "complexite": {
               "id": "moderee"
             },
             "label": "La cible est bien disposée envers l’idée et la défend si d’autres en parlent, sans l’adopter. L’intrigue devient mineure.",
-            "effets": {
+            "effects": {
               "adhesion": {
                 "id": "sympathie"
               },
@@ -1177,13 +1177,13 @@
             }
           },
           {
-            "minSL": 2,
-            "maxSL": 3,
+            "drMin": 2,
+            "drMax": 3,
             "complexite": {
               "id": "moderee"
             },
             "label": "L’intrigue devient mineure.",
-            "effets": {
+            "effects": {
               "complexite": {
                 "id": "mineure"
               }
@@ -1191,13 +1191,13 @@
           },
           {
             "on": "reussite",
-            "minSL": 0,
-            "maxSL": 1,
+            "drMin": 0,
+            "drMax": 1,
             "complexite": {
               "id": "moderee"
             },
             "label": "L’intrigue devient mineure.",
-            "effets": {
+            "effects": {
               "complexite": {
                 "id": "mineure"
               }
@@ -1205,54 +1205,54 @@
           },
           {
             "on": "echec",
-            "minSL": -1,
-            "maxSL": 0,
+            "drMin": -1,
+            "drMax": 0,
             "complexite": {
               "id": "moderee"
             },
             "label": "La cible reste indifférente."
           },
           {
-            "minSL": -3,
-            "maxSL": -2,
+            "drMin": -3,
+            "drMax": -2,
             "complexite": {
               "id": "moderee"
             },
             "label": "L’intrigue devient majeure.",
-            "effets": {
+            "effects": {
               "complexite": {
                 "id": "majeure"
               }
             }
           },
           {
-            "minSL": -5,
-            "maxSL": -4,
+            "drMin": -5,
+            "drMax": -4,
             "complexite": {
               "id": "moderee"
             },
             "label": "La cible comprend que l’intrigant la manipule, et dans quel but.",
-            "effets": {
+            "effects": {
               "demasque": true
             }
           },
           {
-            "maxSL": -6,
+            "drMax": -6,
             "complexite": {
               "id": "moderee"
             },
             "label": "La cible comprend que l’intrigant la manipule, et dans quel but.",
-            "effets": {
+            "effects": {
               "demasque": true
             }
           },
           {
-            "minSL": 6,
+            "drMin": 6,
             "complexite": {
               "id": "majeure"
             },
             "label": "La cible est bien disposée envers l’idée et la défend si d’autres en parlent, sans l’adopter. L’intrigue devient modérée.",
-            "effets": {
+            "effects": {
               "adhesion": {
                 "id": "sympathie"
               },
@@ -1276,13 +1276,13 @@
             }
           },
           {
-            "minSL": 4,
-            "maxSL": 5,
+            "drMin": 4,
+            "drMax": 5,
             "complexite": {
               "id": "majeure"
             },
             "label": "L’intrigue devient modérée.",
-            "effets": {
+            "effects": {
               "complexite": {
                 "id": "moderee"
               }
@@ -1303,13 +1303,13 @@
             }
           },
           {
-            "minSL": 2,
-            "maxSL": 3,
+            "drMin": 2,
+            "drMax": 3,
             "complexite": {
               "id": "majeure"
             },
             "label": "L’intrigue devient modérée.",
-            "effets": {
+            "effects": {
               "complexite": {
                 "id": "moderee"
               }
@@ -1331,13 +1331,13 @@
           },
           {
             "on": "reussite",
-            "minSL": 0,
-            "maxSL": 1,
+            "drMin": 0,
+            "drMax": 1,
             "complexite": {
               "id": "majeure"
             },
             "label": "La cible y réfléchit sans conclure : les persuasions suivantes gagnent +1 DR.",
-            "effets": {
+            "effects": {
               "modificateur": {
                 "dr": 1,
                 "label": "La cible y réfléchit"
@@ -1361,42 +1361,42 @@
           },
           {
             "on": "echec",
-            "minSL": -1,
-            "maxSL": 0,
+            "drMin": -1,
+            "drMax": 0,
             "complexite": {
               "id": "majeure"
             },
             "label": "La cible reste indifférente."
           },
           {
-            "minSL": -3,
-            "maxSL": -2,
+            "drMin": -3,
+            "drMax": -2,
             "complexite": {
               "id": "majeure"
             },
             "label": "La cible comprend que l’intrigant la manipule, et dans quel but.",
-            "effets": {
+            "effects": {
               "demasque": true
             }
           },
           {
-            "minSL": -5,
-            "maxSL": -4,
+            "drMin": -5,
+            "drMax": -4,
             "complexite": {
               "id": "majeure"
             },
             "label": "La cible comprend que l’intrigant la manipule, et dans quel but.",
-            "effets": {
+            "effects": {
               "demasque": true
             }
           },
           {
-            "maxSL": -6,
+            "drMax": -6,
             "complexite": {
               "id": "majeure"
             },
             "label": "La cible comprend que l’intrigant la manipule, et dans quel but.",
-            "effets": {
+            "effects": {
               "demasque": true
             }
           }
@@ -1439,9 +1439,9 @@
         "delai": 24,
         "issues": [
           {
-            "minSL": 6,
+            "drMin": 6,
             "label": "Les leviers de la cible et leur force sont connus, sans risque de retournement.",
-            "effets": {
+            "effects": {
               "revele": {
                 "precision": "degre",
                 "contrecoup": 0
@@ -1451,10 +1451,10 @@
             "maison": "Un rival est démasqué et s’arrête (HEPG 52 l.41, « unless exposed or found out »)."
           },
           {
-            "minSL": 4,
-            "maxSL": 5,
+            "drMin": 4,
+            "drMax": 5,
             "label": "Les leviers de la cible et leur force sont connus ; 5 % de risque de retournement.",
-            "effets": {
+            "effects": {
               "revele": {
                 "precision": "degre",
                 "contrecoup": 5
@@ -1464,10 +1464,10 @@
             "maison": "Un rival est démasqué et s’arrête (HEPG 52 l.41, « unless exposed or found out »)."
           },
           {
-            "minSL": 2,
-            "maxSL": 3,
+            "drMin": 2,
+            "drMax": 3,
             "label": "Les leviers de la cible sont connus ; 10 % de risque de retournement.",
-            "effets": {
+            "effects": {
               "revele": {
                 "precision": "raison",
                 "contrecoup": 10
@@ -1476,10 +1476,10 @@
           },
           {
             "on": "reussite",
-            "minSL": 0,
-            "maxSL": 1,
+            "drMin": 0,
+            "drMax": 1,
             "label": "Les leviers de la cible se devinent ; 15 % de risque de retournement.",
-            "effets": {
+            "effects": {
               "revele": {
                 "precision": "indice",
                 "contrecoup": 15
@@ -1489,14 +1489,14 @@
           },
           {
             "on": "echec",
-            "minSL": -3,
-            "maxSL": 0,
+            "drMin": -3,
+            "drMax": 0,
             "label": "Rien n’en ressort."
           },
           {
-            "maxSL": -4,
+            "drMax": -4,
             "label": "La cible devine que l’intrigant la manipule : l’intrigue échoue.",
-            "effets": {
+            "effects": {
               "demasque": true
             },
             "descRef": {
@@ -1548,9 +1548,9 @@
         "delai": 24,
         "issues": [
           {
-            "minSL": 6,
+            "drMin": 6,
             "label": "Les leviers de la cible et leur force sont connus, sans risque de retournement.",
-            "effets": {
+            "effects": {
               "revele": {
                 "precision": "degre",
                 "contrecoup": 0
@@ -1558,10 +1558,10 @@
             }
           },
           {
-            "minSL": 4,
-            "maxSL": 5,
+            "drMin": 4,
+            "drMax": 5,
             "label": "Les leviers de la cible et leur force sont connus ; 5 % de risque de retournement.",
-            "effets": {
+            "effects": {
               "revele": {
                 "precision": "degre",
                 "contrecoup": 5
@@ -1569,10 +1569,10 @@
             }
           },
           {
-            "minSL": 2,
-            "maxSL": 3,
+            "drMin": 2,
+            "drMax": 3,
             "label": "Les leviers de la cible sont connus ; 10 % de risque de retournement.",
-            "effets": {
+            "effects": {
               "revele": {
                 "precision": "raison",
                 "contrecoup": 10
@@ -1581,10 +1581,10 @@
           },
           {
             "on": "reussite",
-            "minSL": 0,
-            "maxSL": 1,
+            "drMin": 0,
+            "drMax": 1,
             "label": "Les leviers de la cible se devinent ; 15 % de risque de retournement.",
-            "effets": {
+            "effects": {
               "revele": {
                 "precision": "indice",
                 "contrecoup": 15
@@ -1594,14 +1594,14 @@
           },
           {
             "on": "echec",
-            "minSL": -3,
-            "maxSL": 0,
+            "drMin": -3,
+            "drMax": 0,
             "label": "Rien n’en ressort."
           },
           {
-            "maxSL": -4,
+            "drMax": -4,
             "label": "La cible apprend que l’intrigant la manipule : l’intrigue échoue.",
-            "effets": {
+            "effects": {
               "demasque": true
             },
             "descRef": {
@@ -1657,9 +1657,9 @@
         "attendUneReponse": true,
         "issues": [
           {
-            "minSL": 4,
+            "drMin": 4,
             "label": "L’intrigant lit la réponse entière : ce que pense la cible, et si l’intrigue peut se conclure.",
-            "effets": {
+            "effects": {
               "devine": "tout"
             },
             "descRef": {
@@ -1679,10 +1679,10 @@
           },
           {
             "on": "reussite",
-            "minSL": 0,
-            "maxSL": 3,
+            "drMin": 0,
+            "drMax": 3,
             "label": "L’intrigant sent si la cible est bien disposée.",
-            "effets": {
+            "effects": {
               "devine": "humeur"
             },
             "descRef": {
@@ -1702,8 +1702,8 @@
           },
           {
             "on": "echec",
-            "minSL": -3,
-            "maxSL": 0,
+            "drMin": -3,
+            "drMax": 0,
             "label": "L’intrigant ne lit rien.",
             "descRef": {
               "book": "guide-des-hauts-elfes",
@@ -1721,9 +1721,9 @@
             }
           },
           {
-            "maxSL": -4,
+            "drMax": -4,
             "label": "L’intrigant ne lit rien, et la cible le soupçonne.",
-            "effets": {
+            "effects": {
               "modificateur": {
                 "dr": -1,
                 "lAuteur": true,
@@ -1779,9 +1779,9 @@
         "issues": [
           {
             "on": "reussite",
-            "minSL": 0,
+            "drMin": 0,
             "label": "La rumeur prend : les persuasions suivantes gagnent +1 DR.",
-            "effets": {
+            "effects": {
               "modificateur": {
                 "dr": 1,
                 "label": "La cible est calomniée"
@@ -1805,10 +1805,10 @@
           },
           {
             "on": "echec",
-            "minSL": -5,
-            "maxSL": 0,
+            "drMin": -5,
+            "drMax": 0,
             "label": "La cible sait qui répand la rumeur.",
-            "effets": {
+            "effects": {
               "modificateur": {
                 "dr": -1,
                 "lAuteur": true,
@@ -1832,9 +1832,9 @@
             "maison": "La cible avertie coûte 1 DR à cet intrigant."
           },
           {
-            "maxSL": -6,
+            "drMax": -6,
             "label": "Tout le monde sait qui répand la rumeur.",
-            "effets": {
+            "effects": {
               "modificateur": {
                 "dr": -1,
                 "lAuteur": true,
@@ -1910,7 +1910,7 @@
         "max": 24,
         "id": "bienfaiteur-inattendu",
         "label": "Un bienfaiteur inattendu",
-        "effets": {
+        "effects": {
           "modificateur": {
             "dr": -1,
             "tactique": {
@@ -2001,7 +2001,7 @@
         "max": 34,
         "id": "intrigant-compromis",
         "label": "Intrigant compromis",
-        "effets": {
+        "effects": {
           "modificateur": {
             "dr": -3,
             "lAuteur": true,
@@ -2029,7 +2029,7 @@
         "max": 39,
         "id": "insecurite-naissante",
         "label": "Une insécurité naissante",
-        "effets": {
+        "effects": {
           "levierNeuf": true
         },
         "descRef": {
@@ -2053,7 +2053,7 @@
         "max": 45,
         "id": "retour-de-fortune",
         "label": "Retour de fortune",
-        "effets": {
+        "effects": {
           "tactiqueSourde": {
             "id": "subornation"
           }
@@ -2081,7 +2081,7 @@
         "tactiques": [
           "subornation"
         ],
-        "effets": {
+        "effects": {
           "modificateur": {
             "dr": 1,
             "tactique": {
@@ -2111,7 +2111,7 @@
         "max": 54,
         "id": "rival-jaloux",
         "label": "Un rival jaloux",
-        "effets": {
+        "effects": {
           "modificateur": {
             "dr": -1,
             "lAuteur": true,
@@ -2139,7 +2139,7 @@
         "max": 59,
         "id": "lasse-du-monde",
         "label": "Lassée du monde",
-        "effets": {
+        "effects": {
           "tactiqueSourde": {
             "id": "charme"
           }
@@ -2167,7 +2167,7 @@
         "tactiques": [
           "charme"
         ],
-        "effets": {
+        "effects": {
           "modificateur": {
             "dr": 1,
             "tactique": {
@@ -2197,7 +2197,7 @@
         "max": 70,
         "id": "besoin-de-se-concentrer",
         "label": "Besoin de se concentrer",
-        "effets": {
+        "effects": {
           "tactiqueSourde": {
             "id": "divertissement"
           }
@@ -2225,7 +2225,7 @@
         "tactiques": [
           "divertissement"
         ],
-        "effets": {
+        "effects": {
           "modificateur": {
             "dr": 1,
             "tactique": {
@@ -2255,7 +2255,7 @@
         "max": 80,
         "id": "sourde-aux-commerages",
         "label": "Sourde aux commérages",
-        "effets": {
+        "effects": {
           "tactiqueSourde": {
             "id": "ragot"
           }
@@ -2280,7 +2280,7 @@
         "max": 86,
         "id": "plus-besoin-de-heros",
         "label": "Plus besoin de héros",
-        "effets": {
+        "effects": {
           "tactiqueSourde": {
             "id": "commandement"
           }
@@ -2305,7 +2305,7 @@
         "max": 92,
         "id": "elle-se-rebiffe",
         "label": "Elle se rebiffe",
-        "effets": {
+        "effects": {
           "tactiqueSourde": {
             "id": "intimidation"
           }
@@ -2330,7 +2330,7 @@
         "max": 97,
         "id": "contre-intrigue",
         "label": "Contre-intrigue",
-        "effets": {
+        "effects": {
           "rival": {
             "tests": 1
           }
@@ -2356,7 +2356,7 @@
         "max": 100,
         "id": "contre-intrigue-determinee",
         "label": "Contre-intrigue déterminée",
-        "effets": {
+        "effects": {
           "rival": {
             "tests": {
               "n": 1,

@@ -147,7 +147,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
     banc.getState().jetValider('cascade');
 
     const fievre = banc.getState().party[0].diseases![0].symptoms.find((s) => s.symptom === 'fievre');
-    expect(fievre?.severity, 'échec du Test quotidien → la Fièvre passe Grave (EDOC 08 l.104-108)').toBe('grave');
+    expect(fievre?.gravite, 'échec du Test quotidien → la Fièvre passe Grave (EDOC 08 l.104-108)').toBe('grave');
   });
 
   it('sommeil MULTI-JOURS : chaque Test quotidien ouvre sa fenêtre, à la cible de la porte', () => {

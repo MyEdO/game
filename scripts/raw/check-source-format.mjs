@@ -441,7 +441,7 @@ export const EXEMPTIONS = { mobilier: EXEMPTIONS_MOBILIER, 'compose-soude': EXEM
 
 /** Le livre servi est-il jugé par les familles typographiques ? Au registre, hors VO, à `pdf` : la preuve d'une
  *  exemption se lit au PDF. PUR. */
-export const estTypographique = (livre) => livre != null && livre.language !== 'VO' && Boolean(livre.pdf)
+export const estTypographique = (livre) => livre != null && livre.langue !== 'VO' && Boolean(livre.pdf)
 
 /** Les sites MOT COMPOSÉ d'un dossier, `exempter` posé : la majorité se lit au DOSSIER, les sites fichier par fichier. PUR. */
 const composesSoudesDuDossier = (dir, fichiers, exemptions) => {
@@ -487,7 +487,7 @@ export function mesureDuDossier(dir, lus, exemptions = EXEMPTIONS, registre = RE
     ...nommes('mobilier', rougesAuSite(liste ? mobilierDuDossier(dir, texteDe, liste, ongletsDe(livre.id), { exemptions: mobilier }) : [], mobilier)),
     ...nommes('titre-soude', livre && livresATitres().includes(livre.id) ? titresSoudesDuDossier(dir, texteDe, decoupeDe(livre.id)) : []),
     ...nommes('titre-de-niveau', titresDeNiveauDuDossier(dir, fichiers, niveauDeSectionDe(livre?.abbr))),
-    ...nommes('imperatif-soude', livre?.language === 'VO' ? [] : fichiers.flatMap(({ nom, texte }) => sitesImperatifSoude(texte).map((s) => rougeDUnSite({ ...s, fichier: `${dir}/${nom}` })))),
+    ...nommes('imperatif-soude', livre?.langue === 'VO' ? [] : fichiers.flatMap(({ nom, texte }) => sitesImperatifSoude(texte).map((s) => rougeDUnSite({ ...s, fichier: `${dir}/${nom}` })))),
     ...nommes('compose-soude', rougesAuSite(typographique ? composesSoudesDuDossier(dir, fichiers, compose) : [], compose)),
     ...nommes('espace-ponctuation', rougesAuSite(typographique ? espacesPonctuationDuDossier(dir, fichiers, espace) : [], espace)),
   ]

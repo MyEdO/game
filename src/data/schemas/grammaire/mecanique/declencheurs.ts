@@ -61,7 +61,7 @@ export const effectTargetingSchema = z.union([
  *  porteur vient d'être la cible d'une attaque d'arme résolue, touché ou non, avec les mêmes faits (LDB 48 l.134) ;
  *  `onWoundLoss` : quand le porteur PERD des PB ;
  *  `onRoundStart` : au début de son Round ; `onStartled` : magie / bruit fort ; `onKill` : adversaire
- *  mis hors de combat ; `onGainCondition` : le porteur vient de GAGNER un État (filtré par `condition` —
+ *  mis hors de combat ; `onGainCondition` : le porteur vient de GAGNER un État (filtré par `etat` —
  *  Mâchoires d'acier : « chaque fois que vous gagnez un État Sonné »).
  *  `onWoundLoss` se produit pour TOUTE perte de PB (coup, Sort, op, entretien), sans type d'attaque (LDB 85 l.310).
  *  `onCrit` : chaque Blessure critique non létale infligée, et le Critique refusé par une coque routière,
@@ -106,7 +106,7 @@ export const effectTriggerSchema = enumNomme({
   onHitTaken: 'Quand touché',
   onAttacked: 'Quand attaqué',
   onGainCondition: 'En gagnant un État',
-  /** Un Trait Psychologique du PORTEUR, inactif jusque-là, vient de l'emporter (op `beginPsych`), filtré par `psych`. HEPG 49 l.45 */
+  /** Un Trait Psychologique du PORTEUR, inactif jusque-là, vient de l'emporter (op `beginPsych`), filtré par `psychType`. HEPG 49 l.45 */
   onEtatPsychologique: 'En entrant dans un état psychologique',
   onCombatStart: 'Au début du combat',
   /** Le PORTEUR prend en main une arme qu'il ne tenait pas (`tenirLaPanoplie`) ; celle de l'ouverture, `onCombatStart`. ADE II 04 l.225 */

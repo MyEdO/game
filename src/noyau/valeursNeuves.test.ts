@@ -59,7 +59,7 @@ const CAT = catalogueDeTest({
   'traumas.json': [{ id: 'sequelle-de-l-atelier', type: 'traumas', label: 'Séquelle de l’atelier', desc: 'Séquelle de test.', source }],
   'trappings.json': [OBJET_DE_L_ATELIER, {
     id: 'armure-de-l-atelier', type: 'trappings', label: 'Armure de l’atelier', accord: 'feminin', categorie: 'armor',
-    subType: { id: 'mailles' }, loc: 'Corps', pa: 1, availability: null, price: null, qualities: [], source,
+    subType: { id: 'mailles' }, localisation: 'Corps', pa: 1, availability: null, price: null, qualities: [], source,
   }],
   'weaponGroups.json': [
     { id: 'mailles', type: 'weaponGroups', label: 'Mailles de l’atelier', kind: 'armour', couche: 1, matiere: 'metal', source },
@@ -132,12 +132,12 @@ const CAT = catalogueDeTest({
   },
   'jauges.json': [{
     id: 'humeur-de-manann', type: 'jauges', label: 'Jauge de l’atelier', porteur: 'navire', base: 0,
-    facteurs: [{ id: 'facteur-de-l-atelier', label: 'Facteur du banc', effect: { sign: 1, dice: DE }, source }], source,
+    facteurs: [{ id: 'facteur-de-l-atelier', label: 'Facteur du banc', effet: { sign: 1, dice: DE }, source }], source,
   }, {
     id: 'moral-d-equipage', type: 'jauges', label: 'Moral de l’atelier', porteur: 'navire', base: 42, cadence: { semaines: 1 }, facteurs: [], source,
   }, {
     id: 'ferveur-de-l-atelier', type: 'jauges', label: 'Ferveur de l’atelier', porteur: 'personnage', base: 0,
-    facteurs: [{ id: 'office-de-l-atelier', label: 'Office de l’atelier', effect: { sign: 1, dice: DE }, source }], source,
+    facteurs: [{ id: 'office-de-l-atelier', label: 'Office de l’atelier', effet: { sign: 1, dice: DE }, source }], source,
   }],
   'sea-events.json': {
     id: 'evenements-de-l-atelier', type: 'sea-events', label: 'Événements de l’atelier',
@@ -163,7 +163,7 @@ const CAT = catalogueDeTest({
     id: 'fret-de-l-atelier', type: 'cargoes', label: 'Fret de l’atelier', voie: 'mer', price: { dice: DE }, source,
   }],
   'spells.json': [{
-    id: 'sort-de-l-atelier', type: 'spells', label: 'Sort de l’atelier', family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 5,
+    id: 'sort-de-l-atelier', type: 'spells', label: 'Sort de l’atelier', famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 5,
     range: null, target: null, duration: null, desc: 'Sort de test.', source,
   }],
   'maladies.json': [{

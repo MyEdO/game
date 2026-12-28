@@ -25,10 +25,10 @@ const neutre = { minuscule: 0, tresPetite: 0, petite: 0, moyenne: 0, grande: 0, 
  *  long comme `navire-temoin`, sur une voie sans table de coque. */
 const cat = catalogueDeTest({
   ...NAVIGATION_DE_TEST,
-  'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du tir', blessures: BLESSURES_DU_BANC, cranCRB: neutre, compteAuSurnombre: { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 1, enorme: 1, monstrueuse: 1 }, shipboardEnc: neutre, vehicleEnc: neutre, footprintSide: { ...neutre, moyenne: 1 } },
+  'sizes.json': { id: 'sizes', type: 'sizes', value: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du tir', blessures: BLESSURES_DU_BANC, cranCRB: neutre, compteAuSurnombre: { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 1, enorme: 1, monstrueuse: 1 }, shipboardEnc: neutre, vehicleEnc: neutre, footprintSide: { ...neutre, moyenne: 1 } },
   'regles.json': [{
     id: 'taille-cible-au-tir', type: 'regles', label: 'Taille de la cible au tir', desc: '', source: { book: 'livre-de-base', page: 162 },
-    rangees: RANGEES_DE_REGLE['taille-cible-au-tir'].map((id) => ({ id, label: id, valeur: 0, famille: 'circonstance' as const })),
+    rangees: RANGEES_DE_REGLE['taille-cible-au-tir'].map((id) => ({ id, label: id, value: 0, famille: 'circonstance' as const })),
   }],
   'vehicles.json': [navire('barque-temoin', 3), navire('navire-temoin', 25), navire('galion-temoin', 60), navire('appareil-temoin', 25, 'terrestre')],
   'ship-construction.json': {

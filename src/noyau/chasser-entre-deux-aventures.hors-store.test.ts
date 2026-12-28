@@ -49,7 +49,7 @@ const objet = (id: string, extra: object = {}) => ({
   type: 'trappings', id, label: `Objet ${id}`, accord: 'masculin', categorie: 'trapping', subType: null, qualities: [], availability: null, price: null, source, ...extra,
 });
 const survie = (difficulty: string) => [{ skill: { id: 'survie-en-exterieur' }, difficulty }];
-const rendement = (aLaReussite: number, amount: number, apresLePremier = false) => ({ aLaReussite, perSL: { every: 1, amount, ...(apresLePremier ? { apresLePremier } : {}) } });
+const rendement = (aLaReussite: number, amount: number, apresLePremier = false) => ({ aLaReussite, parDR: { every: 1, amount, ...(apresLePremier ? { apresLePremier } : {}) } });
 
 /** Le catalogue de la suite sous le cœur `coeur` : le rendement 2, +2 par DR en 4e ; 1, +1 par DR après le premier en 5e. */
 function catalogue(coeur: Coeur) {

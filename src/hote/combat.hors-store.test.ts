@@ -158,7 +158,7 @@ describe('MyEdO/game#5786 — deux camps d’entités personnage sans héros, ch
   poserLeDataset('traits', (livre) => [...livre,
     { id: ARME, type: 'traits', label: 'Arme de la fixture', desc: '', source, indice: { label: 'Indice' }, specsSource: 'weaponsMelee', attaque: true, bfInclus: true }]);
   poserLeDataset('creatures', (livre) => [...livre, {
-    id: 'creature-de-la-fixture-arene', type: 'creatures', label: 'Créature de la fixture', source, title: null, folder: null,
+    id: 'creature-de-la-fixture-arene', type: 'creatures', label: 'Créature de la fixture', source, titre: null, folder: null,
     char: { M: 4, ...CHAR, B: 12 }, traits: [{ id: ARME, value: 7 }], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: ESPECE },
   }]);
   poserLeDataset('races', (livre) => [...livre, documentDeRaceDeTest(CLE_DE_RACE, source)]);
@@ -370,7 +370,7 @@ describe('MyEdO/game#5794 — l’issue rend l’état de chaque combattant de l
     fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: CHAR, skills: [], talents: [], source, grantGroups: [],
   }]);
   poserLeDataset('creatures', (livre) => [...livre, {
-    id: CREATURE, type: 'creatures', label: 'Créature de la fixture', source, title: null, folder: null,
+    id: CREATURE, type: 'creatures', label: 'Créature de la fixture', source, titre: null, folder: null,
     char: { M: 4, ...CHAR, B: 20 }, traits: [{ id: ARME, value: 9 }], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: ESPECE },
   }]);
   /** Un allié faible, en statbloc d'auteur, du camp du groupe : il voit pour lui. */

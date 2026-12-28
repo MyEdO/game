@@ -37,13 +37,13 @@ const qualite = (id: string, label: string) => ({ id, type: 'qualities', label, 
 const reussite = (palier: 'stupefiant' | 'impressionnant' | 'normal' | 'minime') => ({ on: 'reussite', palier, resolver: 'identifyByResearch' }) as const;
 
 const LIVRE = {
-  'books.json': [{ id: 'livre-de-base', type: 'books', label: 'Livre de base (fixture)', abbr: 'LDB', language: null, folder: null }],
+  'books.json': [{ id: 'livre-de-base', type: 'books', label: 'Livre de base (fixture)', abbr: 'LDB', langue: null, folder: null }],
   'activities.json': [
     { id: IDENTIFICATION, type: 'activities', label: 'Identification (fixture)', icon: 'navigation/identifier', contexts: ['interlude'], source,
       tests: [{ skill: { id: 'savoir', spec: 'magie' }, difficulty: 'intermediaire' }], resolver: 'identify' },
     { id: RECHERCHE, type: 'activities', label: 'Recherche (fixture)', icon: 'navigation/identifier', contexts: ['interlude'], source,
       tests: [{ skill: { id: 'recherche' }, difficulty: 'complexe' }], resolver: 'identifyByResearch',
-      outcomes: [reussite('stupefiant'), reussite('impressionnant'), reussite('normal'), reussite('minime')] },
+      issues: [reussite('stupefiant'), reussite('impressionnant'), reussite('normal'), reussite('minime')] },
   ],
   'qualities.json': [qualite(Q0, 'Q0 (fixture)'), qualite(Q1, 'Q1 (fixture)'), qualite(Q2, 'Q2 (fixture)'),
     { id: 'atout-d-arme-6859', type: 'qualities', label: 'Atout d’arme (fixture)', polarite: 'atout', subType: 'arme', source }],

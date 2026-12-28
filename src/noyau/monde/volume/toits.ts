@@ -976,7 +976,7 @@ export function closureAppearance(
 
 /** Vérité de JEU pilotant le cutaway (PAS une caméra) : positions des ALLIÉS, ÉTAGE COMPRIS. Le `z`
  *  (défaut 0) n'est pas décoratif — c'est lui qui tranche la PIÈCE où se tient l'allié : deux pièces
- *  superposées portent des zones DISTINCTES, et une masse ne couvre que la plage `z-levels+1..z`. */
+ *  superposées portent des zones DISTINCTES, et une masse ne couvre que la plage `z-niveaux+1..z`. */
 export interface RoofView {
   allies?: { x: number; y: number; z?: number }[];
 }
@@ -1185,7 +1185,7 @@ export function resolveMass(scene: Pick<Scene, 'dimensions' | 'effectZones' | 'l
     topFloorM = Math.max(topFloorM, heightAt(scene, x, y, mass.z));
   }
   const eaveHeightM = topFloorM + WALL_H_M;
-  const shape: RoofShapeSpec = { profile: mass.profile, ridge, pitch, eaveHeightM, eaveSide: mass.eaveSide };
+  const shape: RoofShapeSpec = { profile: mass.profilDuToit, ridge, pitch, eaveHeightM, eaveSide: mass.eaveSide };
   return { cells, shape, roomZoneIds: massRoomZoneIds(scene, mass, cells) };
 }
 
@@ -1240,7 +1240,7 @@ function groupField(scene: Pick<Scene, 'metresPerTile' | 'roofDefaults'>, body: 
   const domain = new Set<string>();
   for (const r of group) for (const key of r.cells) domain.add(key);
   const ridge = group[0].shape.ridge;
-  const gable = group.every((r) => r.mass.profile === 'gable' && r.shape.ridge === ridge);
+  const gable = group.every((r) => r.mass.profilDuToit === 'gable' && r.shape.ridge === ridge);
   let portee = 0;
   if (gable) for (const { lo, hi } of localCrossSpans(domain, ridge).values()) portee = Math.max(portee, hi - lo);
   else {
@@ -1273,8 +1273,8 @@ function groupField(scene: Pick<Scene, 'metresPerTile' | 'roofDefaults'>, body: 
 const mayShareNappe = (a: ResolvedMass, b: ResolvedMass): boolean => {
   if (a.mass.derived && b.mass.derived) return true;
   for (const r of [a, b])
-    if (!r.mass.derived && (r.mass.profile === 'flat' || r.mass.profile === 'shed')) return false;
-  return a.mass.profile === b.mass.profile && a.mass.pitchDeg === b.mass.pitchDeg;
+    if (!r.mass.derived && (r.mass.profilDuToit === 'flat' || r.mass.profilDuToit === 'shed')) return false;
+  return a.mass.profilDuToit === b.mass.profilDuToit && a.mass.pitchDeg === b.mass.pitchDeg;
 };
 
 function nappesOfBody(scene: Pick<Scene, 'dimensions' | 'effectZones' | 'layers' | 'metresPerTile' | 'roofDefaults'>, body: ArchitectureBody, cat: Catalogue): NappeDeCorps[] {
@@ -1561,7 +1561,7 @@ function nappesParCase(nappes: ReadonlyMap<string, MassNappe>): Map<number, Map<
 
 function calculerLesPignons(scene: SceneDesToits, cat: Catalogue): ReadonlyMap<string, GableEnd[]> {
   const nappes = resolveNappes(scene, cat);
-  // Cases COUVERTES par un volume, à chaque niveau qu'il bâtit (`mass.z - levels + 1 .. mass.z`) — la jointure de
+  // Cases COUVERTES par un volume, à chaque niveau qu'il bâtit (`mass.z - niveaux + 1 .. mass.z`) — la jointure de
   // deux volumes contigus se lit ici, case par case (`gableEnds(..., covered)`).
   const roofedAtZ = new Map<number, Set<string>>();
   for (const body of effectiveArchitecture(scene, cat))

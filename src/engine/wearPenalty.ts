@@ -67,7 +67,7 @@ export function penalitesEnVigueur(c: PorteurDePieces, cat: Catalogue = catalogu
     const enVigueur = (penalites: readonly PenaliteDePort[]): PenaliteEnVigueur[] => penalites.flatMap((p) => {
       if (levees.has(p.skill.id)) return []; // ADE II 04 l.143
       const unite = p.dr !== undefined || enDR ? 'dr' : 'pourcent';
-      const value = sousLArtisanat(p.dr ?? (enDR ? drDuPourcentage(p.valeur!) : p.valeur!), unite, modulations);
+      const value = sousLArtisanat(p.dr ?? (enDR ? drDuPourcentage(p.value!) : p.value!), unite, modulations);
       // La pièce portée nomme la ligne du jet ; une pièce sans fiche se nomme par son libellé.
       return value ? [{ competence: p.skill, value, unite, label: piece.label, ...(piece.trappingId ? { src: { category: 'trappings', id: piece.trappingId } } : {}) }] : [];
     });

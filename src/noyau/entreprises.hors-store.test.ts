@@ -115,7 +115,7 @@ const statut = (tier: Echelon, standing: number) => ({ tier, standing });
 const sourceNeuve = (id: string, skill: string, tier: Echelon, standing: number, alterne?: true) =>
   ({ id, label: `Source ${id}`, tests: [{ skill: { id: skill } }], statut: statut(tier, standing), ...(alterne ? { alterne } : {}) });
 const niveau = (n: { cout: number; minimum: number; interet: number }) =>
-  ({ cout: { montant: { brass: n.cout }, payeur: 'heros' }, credit: { minimum: n.minimum, interet: n.interet }, source });
+  ({ price: { montant: { brass: n.cout }, payeur: 'heros' }, credit: { minimum: n.minimum, interet: n.interet }, source });
 const auHeros = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops } });
 const activite = (id: string, flow: object) => ({ type: 'activities', id, label: id, contexts: ['interlude'], source, temps: { activites: 1 }, flow });
 /** Les rangées de la table d'Événements d'Entreprise de fixture, au dé de leur rang : chacune les ops d'une rangée
@@ -135,7 +135,7 @@ const RANGEES_D_ENTREPRISE: readonly (readonly [string, object[], object?])[] = 
   ['rachat-de-fixture', [], { kind: 'choix', invite: 'Vendre ?', unanime: 'investisseurs', options: [{ id: 'oui', label: 'Oui', flow: auHeros({ op: 'entrepriseRachetee' }) }, { id: 'non', label: 'Non' }] }],
   ['expansion-de-fixture', [{ op: 'niveauProvisoire', pourLaProchaineAventure: 'jusquALaFin' }]],
   ['penurie-de-fixture', [{ op: 'revenusInterdits', parLEntreprise: true, investisseurs: true }, { op: 'suiteDEvenement', rangee: 'approvisionnement-de-fixture', moment: 'interludeSuivant' }]],
-  ['gros-coup-de-fixture', [{ op: 'revenusDIntermede', pct: 50, parLEntreprise: true }, { op: 'revenusInterdits', parLEntreprise: true, uneFois: true }, { op: 'suiteDEvenement', rangee: 'oubli-de-fixture', moment: 'interludeSuivant', duTireur: true }]],
+  ['gros-coup-de-fixture', [{ op: 'revenusDIntermede', pct: 50, parLEntreprise: true }, { op: 'revenusInterdits', parLEntreprise: true, once: true }, { op: 'suiteDEvenement', rangee: 'oubli-de-fixture', moment: 'interludeSuivant', duTireur: true }]],
   ['admirateur-de-fixture', [{ op: 'suiteDEvenement', rangee: 'mecene-suite-de-fixture', apres: { id: EVENEMENTS } }]],
   ['auditeurs-de-fixture', [], { kind: 'choix', invite: 'Payer ?', options: [{ id: 'oui', label: 'Oui', price: { montant: { deLEntreprise: { base: 'cout', pct: 10 } }, payeur: 'heros' } }, { id: 'non', label: 'Non', flow: auHeros({ op: 'activitesDIntermede', delta: -1 }) }] }],
   ['charite-de-fixture', [], { kind: 'choix', invite: 'Secourir ?', options: [{ id: 'oui', label: 'Oui', price: { montant: { deLEntreprise: { base: 'interet', pct: 100 } }, payeur: 'heros' }, flow: auHeros({ op: 'penalitesDeStatutIgnorees', pourLaProchaineAventure: 'jusquALaFin' }) }, { id: 'non', label: 'Non' }] }],
@@ -150,7 +150,7 @@ const RANGEES_D_ENTREPRISE: readonly (readonly [string, object[], object?])[] = 
 const SUITES_D_ENTREPRISE = [
   { id: 'approvisionnement-de-fixture', ops: [], consequence: { kind: 'choix', invite: 'Trouvé ?', options: [{ id: 'oui', label: 'Oui', flow: auHeros({ op: 'revenusDIntermede', pct: 100, parLEntreprise: true, investisseurs: true }) }, { id: 'non', label: 'Non' }] } },
   { id: 'oubli-de-fixture', ops: [{ op: 'revenusInterdits', parLEntreprise: true }] },
-  { id: 'mecene-suite-de-fixture', ops: [{ op: 'tirageCommun', table: { id: MECENE }, cible: 'heros' }] },
+  { id: 'mecene-suite-de-fixture', ops: [{ op: 'tirageCommun', table: { id: MECENE }, target: 'heros' }] },
 ];
 /** Le dé de la rangée `id` de la table de fixture. */
 const rangee = (id: string) => RANGEES_D_ENTREPRISE.findIndex(([x]) => x === id) + 1;
@@ -164,7 +164,7 @@ const LIVRE = {
     { id: TAVERNE, type: 'lieux-services', label: 'Taverne de fixture' },
     {
       id: RAVITAILLEUSE, type: 'lieux-services', label: 'Entreprise ravitailleuse de fixture', creanciers: [PRETEUR], hebergement: true,
-      niveaux: [{ ...niveau(N1), apporte: { ravitaillement: 1, rest: { quality: 'normale' } } }, { ...niveau(N2), apporte: { ravitaillement: 2, rest: { quality: 'grande' } } }],
+      niveaux: [{ ...niveau(N1), apporte: { ravitaillement: 1, rest: { qualiteDuRepos: 'normale' } } }, { ...niveau(N2), apporte: { ravitaillement: 2, rest: { qualiteDuRepos: 'grande' } } }],
     },
     {
       id: SOURCEE, type: 'lieux-services', label: 'Entreprise à Sources de fixture', creanciers: [PRETEUR], niveaux: [
@@ -175,7 +175,7 @@ const LIVRE = {
   ],
   'careers.json': [{ id: RENTIER, type: 'careers', label: 'Rentier de fixture', desc: 'Carrière de fixture.', class: { id: 'citadins' }, source }],
   'careerLevels.json': ([[1, 'bronze', 1], [2, 'or', 3]] as const).map(([level, tier, standing]) => ({
-    id: `${RENTIER}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, source, carriere: { id: RENTIER }, level,
+    id: `${RENTIER}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, source, carriere: { id: RENTIER }, niveau: level,
     skills: [{ id: 'ragot' }], talents: [], characteristics: ['sociabilite'], statut: { tier, standing }, trappings: [], ...(level === 1 ? { gain: { id: 'ragot' } } : {}),
   })),
   'activities.json': [
@@ -186,7 +186,7 @@ const LIVRE = {
   ],
   'tables.json': [{
     id: EVENEMENTS, type: 'tables', kind: 'tiree', label: 'Événements d’Entreprise de fixture', source, die: { n: 1, sides: RANGEES_D_ENTREPRISE.length },
-    enjeu: { key: { dataset: 'combat', kind: 'interlude-evenement' } },
+    stake: { key: { dataset: 'combat', kind: 'interlude-evenement' } },
     auChoix: { tables: ['tableau-des-evenements', 'evenements-de-personnage'], when: { kind: 'gereUneEntreprise' } },
     entries: RANGEES_D_ENTREPRISE.map(([id, ops, consequence], i) => ({ id, min: i + 1, max: i + 1, label: id, ops, ...(consequence ? { consequence } : {}) })),
   }, {
@@ -213,7 +213,7 @@ const auPorteur = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', 
 const palier = (id: string, min: number, max: number | null, sanction: object, level: string) => ({
   id, min, max, label: id, ops: [],
   consequence: {
-    kind: 'si', condition: { kind: 'regle', regle: { id: CHOIX_DU_CREANCIER }, valeur: 'faveur' },
+    kind: 'si', condition: { kind: 'regle', rule: { id: CHOIX_DU_CREANCIER }, value: 'faveur' },
     alors: auPorteur({ op: 'faveurAuCreancier', niveau: level }),
     sinon: { kind: 'choix', invite: id, options: [{ id: 'oui', label: 'Oui', flow: auPorteur(sanction) }, { id: 'non', label: 'Non', flow: auPorteur({ op: 'faveurAuCreancier', niveau: level }) }] },
   },

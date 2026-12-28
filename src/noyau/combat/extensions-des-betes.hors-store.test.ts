@@ -66,7 +66,7 @@ it('le délai se dit en jours ou en Rounds, jamais les deux ni aucun', () => {
 it('la valeur imprimée d’une arme de Trait se lit à l’attaque, à l’aperçu comme à la valeur du jet', () => {
   H.characteristics = { ...H.characteristics, 'capacite-de-combat': 40 };
   const griffes: Weapon = { label: 'Griffes', type: 'melee', natural: true, damage: { plusBF: true, flat: 3 }, qualities: [], uid: 'griffes' };
-  const arme = appliquerProfilDuTrait(griffes, { damage: griffes.damage, ajustements: { valeur: 62 } }, g().catalogue);
+  const arme = appliquerProfilDuTrait(griffes, { damage: griffes.damage, ajustements: { value: 62 } }, g().catalogue);
   const sans = combatValue(H, 'melee', griffes, g().catalogue);
   expect([combatValue(H, 'melee', arme, g().catalogue), previewAttack(banc.getState, H, E, undefined, { weapon: arme }).base]).toEqual([62, 62]);
   expect(sans).not.toBe(62);

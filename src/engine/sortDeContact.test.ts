@@ -13,14 +13,14 @@ const ALLIE_ACQUIS = regle(false);
 const L = combattantDeTest({ id: 'l', kind: 'heros' });
 const allie = combattantDeTest({ id: 'a', kind: 'heros' });
 const ennemi = combattantDeTest({ id: 'e', kind: 'ennemi' });
-const contact: SortDeContact = { range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, family: 'arcane' };
+const contact: SortDeContact = { range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, famille: 'arcane' };
 
 describe('testDuContact', () => {
   it.each([
     ['l’adversaire', ennemi, contact, ALLIE_TOUCHE, 'oppose'],
     ['l’allié que la règle veut touché', allie, contact, ALLIE_TOUCHE, 'simple'],
     ['l’allié que la règle laisse', allie, contact, ALLIE_ACQUIS, undefined],
-    ['l’allié d’un Miracle', allie, { ...contact, family: 'invocation' }, ALLIE_TOUCHE, undefined],
+    ['l’allié d’un Miracle', allie, { ...contact, famille: 'invocation' }, ALLIE_TOUCHE, undefined],
     ['le lanceur lui-même', L, contact, ALLIE_TOUCHE, undefined],
     ['la cible d’un Sort à distance', ennemi, { ...contact, range: { kind: 'distance', value: 6, unite: 'm' } }, ALLIE_TOUCHE, undefined],
   ] as const)('%s', (_nom, cible, spell, cat, attendu) => {

@@ -46,9 +46,9 @@ describe('CharKey fermé — les tokens courts ne s’écrivent pas (#311, #2724
     const profil: CreatureData['char'] = { 'capacite-de-combat': 40, M: 4, B: null };
     // @ts-expect-error TS2353
     const profilCourt: CreatureData['char'] = { CC: 40 };
-    const test: NonNullable<MiscastRowEntry['test']> = { test: { characteristic: 'force-mentale', difficulty: 'intermediaire' }, onFail: [] };
+    const test: NonNullable<MiscastRowEntry['test']> = { test: { characteristic: 'force-mentale', difficulty: 'intermediaire' }, echec: [] };
     // @ts-expect-error TS2322
-    const testCourt: NonNullable<MiscastRowEntry['test']> = { test: { characteristic: 'FM', difficulty: 'intermediaire' }, onFail: [] };
+    const testCourt: NonNullable<MiscastRowEntry['test']> = { test: { characteristic: 'FM', difficulty: 'intermediaire' }, echec: [] };
     const cavalier: NonNullable<MountIncidentEffects['riderTest']> = { test: { skill: { id: 'chevaucher' }, characteristic: 'agilite', difficulty: 'complexe' }, fallM: 2 };
     // @ts-expect-error TS2322
     const cavalierCourt: NonNullable<MountIncidentEffects['riderTest']> = { test: { skill: { id: 'chevaucher' }, characteristic: 'Ag', difficulty: 'complexe' }, fallM: 2 };
@@ -63,7 +63,7 @@ const SOURCE = { book: 'livre-de-base', page: 1 };
 
 /** Une créature minimale ; `champs` y pose la clé de Caractéristique sous test. */
 const creature = (champs: Record<string, unknown>) => [{
-  id: 'creature-fixture', type: 'creatures', label: 'Créature fixture', title: null, folder: null,
+  id: 'creature-fixture', type: 'creatures', label: 'Créature fixture', titre: null, folder: null,
   char: {}, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: 'humain' }, sansRecolte: 'Créature de banc.', source: SOURCE, ...champs,
 }];
 
@@ -79,7 +79,7 @@ describe('les champs de donnée qui nomment une Caractéristique refusent le tok
         ...table, entries: table.entries.map((r, i) => (i ? r : { id: r.id, min: r.min, max: r.max, label: r.label, test: { test: { characteristic: carac, difficulty: 'accessible' }, onFail: [] } })),
       })) },
     { nom: 'weather.physicalTestChars', schema: weatherSchema,
-      fixture: (carac) => ({ id: 'weather', type: 'weather', label: 'Météo fixture', seasons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: 'beau' } }]), physicalTestChars: [carac],
+      fixture: (carac) => ({ id: 'weather', type: 'weather', label: 'Météo fixture', saisons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: 'beau' } }]), physicalTestChars: [carac],
         conditions: [], temperatures: [] }) },
     { nom: 'incidents-monture.entries[].mount.riderTest.test.characteristic', schema: incidentsMontureSchema,
       fixture: (carac) => ({ id: 'incidents-fixture', type: 'incidents-monture', label: 'Incidents fixture', die: { n: 1, sides: 100 }, source: SOURCE,

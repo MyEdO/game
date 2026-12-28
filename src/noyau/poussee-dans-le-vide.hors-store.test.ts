@@ -41,7 +41,7 @@ const ajouts = { talents: [PORTE_BOUCLIER], qualities: [qualiteDeFixture(PERTURB
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 /** Un Sort qui pousse de 4 m, à l'impact de 30 Dégâts, chaque cible de sa zone autour du lanceur. LDB 47 l.479 */
 const SORT = {
-  id: 'poussee-de-fixture', type: 'spells', label: 'Poussée de fixture', family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 4,
+  id: 'poussee-de-fixture', type: 'spells', label: 'Poussée de fixture', famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 4,
   range: { kind: 'self' }, target: { kind: 'area', span: 'radius', metres: 4, excludesCaster: true }, duration: { kind: 'instant' }, desc: 'Texte.', source: SOURCE,
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'push', metres: 4, impact: { damage: 30 } }] } },
 };

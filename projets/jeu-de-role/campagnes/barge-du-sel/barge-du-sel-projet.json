@@ -713,7 +713,7 @@
        },
        "side": "tribord",
        "crewIds": [],
-       "ammo": {
+       "munitions": {
         "boulet-et-poudre": 12,
         "mitraille-et-poudre": 4
        },
@@ -727,7 +727,7 @@
        },
        "side": "babord",
        "crewIds": [],
-       "ammo": {
+       "munitions": {
         "boulet-et-poudre": 12,
         "mitraille-et-poudre": 4
        },
@@ -741,7 +741,7 @@
        },
        "side": "proue",
        "crewIds": [],
-       "ammo": {
+       "munitions": {
         "balles-et-poudre-pierrier": 16
        },
        "selectedAmmo": {
@@ -853,7 +853,7 @@
        },
        "side": "tribord",
        "crewIds": [],
-       "ammo": {
+       "munitions": {
         "boulet-et-poudre": 12
        },
        "selectedAmmo": {
@@ -866,7 +866,7 @@
        },
        "side": "babord",
        "crewIds": [],
-       "ammo": {
+       "munitions": {
         "boulet-et-poudre": 12
        },
        "selectedAmmo": {
@@ -879,7 +879,7 @@
        },
        "side": "proue",
        "crewIds": [],
-       "ammo": {
+       "munitions": {
         "boulet-et-poudre": 8
        },
        "selectedAmmo": {

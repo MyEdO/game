@@ -51,7 +51,7 @@ const cat = catalogueDeTest({
           kind: 'test', test: { skill: { id: resistance }, difficulty: 'intermediaire' },
           reussite: { kind: 'sequence', etapes: [] },
           echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{
-            op: 'aggravateSymptom', disease: { id: pneumonie }, symptom: { id: symptome('fievre') }, severity: 'grave',
+            op: 'aggravateSymptom', disease: { id: pneumonie }, symptom: { id: symptome('fievre') }, gravite: 'grave',
             sinon: [{ op: 'grantSymptom', disease: { id: pneumonie }, symptom: { id: symptome('toxine') } }],
           }] } },
         },
@@ -141,7 +141,7 @@ describe('Pneumonie : le Test de Résistance quotidien (EDOC 08 l.104-108)', () 
       for (const s of specs) applique(c, s, { success }, desDuTest, cat);
     };
     jour(false);
-    expect(fievre(c).severity).toBe('grave');
+    expect(fievre(c).gravite).toBe('grave');
     expect(symptomIds(c)).toEqual(['fievre', 'malaise', 'touxEternuements']); // pas encore de Toxine
 
     jour(false);
@@ -153,7 +153,7 @@ describe('Pneumonie : le Test de Résistance quotidien (EDOC 08 l.104-108)', () 
     const { specs, defer } = porteEntretien();
     tickDisease(c, MINUTES_PER_DAY, auxDes(seq([]), cat), defer, undefined, cat);
     for (const s of specs) applique(c, s, { success: true }, desDuTest, cat); // issue INJECTÉE : réussite
-    expect(fievre(c).severity).toBeUndefined();
+    expect(fievre(c).gravite).toBeUndefined();
     expect(symptomIds(c)).toEqual(['fievre', 'malaise', 'touxEternuements']);
   });
 
@@ -162,8 +162,8 @@ describe('Pneumonie : le Test de Résistance quotidien (EDOC 08 l.104-108)', () 
     const { specs, defer } = porteEntretien();
     tickDisease(c, MINUTES_PER_DAY, auxDes(seq([]), cat), defer, undefined, cat);
     for (const s of specs) applique(c, s, { success: false }, desDuTest, cat);
-    expect(fievre(c).severity).toBe('grave');
-    expect(diseaseDefs(cat)['pneumonie'].symptoms.find((s) => s.symptom === 'fievre')!.severity).toBeUndefined();
+    expect(fievre(c).gravite).toBe('grave');
+    expect(diseaseDefs(cat)['pneumonie'].symptoms.find((s) => s.symptom === 'fievre')!.gravite).toBeUndefined();
   });
 });
 
@@ -179,7 +179,7 @@ describe('Pneumonie : le Test quotidien passe par le canal INFLUENÇABLE de l’
     expect(specs[0].base, 'aucune valeur maison : la porte la calcule').toBeUndefined();
     expect(specs[0].meta?.source).toEqual({ kind: 'maladie', id: 'pneumonie' });
     expect(specs[0].meta?.symptom, 'l’étape NOMME le symptôme mis en jeu').toBe('fievre');
-    expect(fievre(c).severity, 'rien n’est pré-résolu').toBeUndefined();
+    expect(fievre(c).gravite, 'rien n’est pré-résolu').toBeUndefined();
   });
 
   it('vivreUnJour(defer) : la même étape remonte depuis l’entretien quotidien', () => {
@@ -193,7 +193,7 @@ describe('Pneumonie : le Test quotidien passe par le canal INFLUENÇABLE de l’
     const c = hero({ diseases: [maladieAuxDes('pneumonie', seq([5, 5, 5]), undefined, cat)!] });
     const onFail = spellOps(diseaseDefs(cat)['pneumonie'].dailyTest!.test.echec, 'target');
     applyOps(c, onFail, { auteurId: null, idNeuf: idsDeTest, catalogue: cat });
-    expect(fievre(c).severity).toBe('grave');
+    expect(fievre(c).gravite).toBe('grave');
     applyOps(c, onFail, { auteurId: null, idNeuf: idsDeTest, catalogue: cat });
     expect(symptomIds(c)).toContain('toxine');
   });
@@ -201,7 +201,7 @@ describe('Pneumonie : le Test quotidien passe par le canal INFLUENÇABLE de l’
 
 describe('`aggravateSymptom` : TROIS issues distinctes, jamais un booléen (EDOC 08 l.104-108)', () => {
   const onFail = () => spellOps(diseaseDefs(cat)['pneumonie'].dailyTest!.test.echec, 'target');
-  const fievreGrave = { op: 'aggravateSymptom', disease: { id: pneumonie }, symptom: { id: symptome('fievre') }, severity: 'grave' } as const;
+  const fievreGrave = { op: 'aggravateSymptom', disease: { id: pneumonie }, symptom: { id: symptome('fievre') }, gravite: 'grave' } as const;
   /** L'issue de l'aggravation de la Fièvre en Grave sur `c`, et ce qu'elle a dit. */
   const aggraver = (c: Combatant): [string, Applique] => {
     const a: Applique = [];
@@ -243,7 +243,7 @@ describe('`aggravateSymptom` : TROIS issues distinctes, jamais un booléen (EDOC
 
 describe('FK des ops de symptôme : une coquille est REFUSÉE AU PARSE (#674 M1)', () => {
   const op = (patch: Record<string, unknown>) =>
-    parserSousCatalogue(gameOpSchema, { op: 'aggravateSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'fievre' }, severity: 'grave', ...patch }, cat);
+    parserSousCatalogue(gameOpSchema, { op: 'aggravateSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'fievre' }, gravite: 'grave', ...patch }, cat);
 
   it('la forme JUSTE passe', () => {
     expect(op({}).success).toBe(true);

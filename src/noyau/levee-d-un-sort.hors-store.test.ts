@@ -27,7 +27,7 @@ import { PASSE } from './laissezPasser.testkit';
 const S = 'sort-de-la-levee';
 const effet = (on: 'target' | 'caster', ...ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on, ops } }) as Flow;
 const EXTENUE: GameOp = { op: 'condition', id: { id: COND.extenue } };
-const LEVER: GameOp = { op: 'leverLEffetDurable', sort: { id: S as never } };
+const LEVER: GameOp = { op: 'leverLEffetDurable', spell: { id: S as never } };
 const SORT = {
   ...findSpellById('alerte')!, id: S, label: 'Sort de la levée', duration: { kind: 'rounds', value: 5 },
   effects: effet('caster', { op: 'zone', shape: 'disc', radiusM: 2 }, { op: 'summon', creature: { id: 'loup' as never }, count: 1, camp: 'lanceur' } as GameOp),

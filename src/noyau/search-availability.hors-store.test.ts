@@ -30,7 +30,7 @@ const LIVRE = {
     type: 'trappings', id: `bien-de-la-recherche-${x}`, label: x, accord: 'masculin', categorie: 'trapping', subType: { id: GROUPE }, qualities: [], availability,
     price: { gold: 0, silver: 1, brass: 0 }, source,
   })),
-  'merchants.json': [{ id: ARCHETYPE, type: 'merchants', label: 'Marchand de la recherche', category: { subTypes: [GROUPE] }, resaleRate: 0.5, bargainSkill: 45 }],
+  'merchants.json': [{ id: ARCHETYPE, type: 'merchants', label: 'Marchand de la recherche', categorie: { subTypes: [GROUPE] }, resaleRate: 0.5, bargainSkill: 45 }],
 };
 /** Le catalogue du banc sous les règles `regles`, augmenté du marchand de la suite (`catalogueAvec`). */
 const catalogueDuMarchand = (regles: Parameters<typeof catalogueDuBanc>[0] = {}) => catalogueAvec(LIVRE as never, catalogueDuBanc(regles).composition);

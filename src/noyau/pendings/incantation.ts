@@ -133,7 +133,7 @@ export interface RituelEnCours {
   grimoire?: true;
   niMods: CastingNumberMod[];
   activite?: string;
-  domaine?: CreationDuRituel['domaine']['id'];
+  domaine?: CreationDuRituel['domain']['id'];
   familier?: FamilierDuRituel;
 }
 
@@ -190,7 +190,7 @@ export interface OppositionOutcome {
   oppose: TestResult;
   /** La cible l'emporte → le Sort est RÉSISTÉ. */
   resisted: boolean;
-  /** Marge de DR (incantation − opposition) quand le LANCEUR l'emporte (échelle `perSL` des ops). */
+  /** Marge de DR (incantation − opposition) quand le LANCEUR l'emporte (échelle `parDR` des ops). */
   margin: number;
 }
 /** Une cible qui OPPOSE son Test à l'incantation : participant du flux MULTI (son jet + influence). */

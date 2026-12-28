@@ -388,7 +388,7 @@ export function selonLeBrouillon(ent: SceneEntity, avant: BrouillonSuivi, apres:
     initiales: caracteristiquesDecalees(heros.initiales, a.initiales, b.initiales),
     charAdvances: Object.fromEntries(Object.entries(caracteristiquesDecalees(heros.charAdvances, a.charAdvances, b.charAdvances)).filter(([, n]) => n)),
     skills: decalees(heros.skills, a.skills, b.skills, designation, (x) => x.advances, (x, advances) => ({ ...x, advances }), true),
-    trappings: decalees(heros.trappings, a.trappings, b.trappings, (x) => JSON.stringify('text' in x ? [x.text] : [x.id, x.spec, x.qualities]), (x) => quantiteImprimee(x.count), ({ count: _c, ...x }, k) => (k > 1 ? { ...x, count: { fixed: k } } : x)),
+    trappings: decalees(heros.trappings, a.trappings, b.trappings, (x) => JSON.stringify('texte' in x ? [x.texte] : [x.id, x.spec, x.qualities]), (x) => quantiteImprimee(x.count), ({ count: _c, ...x }, k) => (k > 1 ? { ...x, count: { fixed: k } } : x)),
     spells: decalees(heros.spells, a.spells, b.spells, String, () => 1, (x) => x),
     fate: decale(heros.fate, a.fate, b.fate),
     resilience: decale(heros.resilience, a.resilience, b.resilience),
@@ -746,9 +746,9 @@ export function apparenceTiree(ent: SceneEntity, graine: number): string | undef
 }
 
 /** Le physique `d` (âge, taille, yeux, cheveux) en une ligne, vide sans aucun trait. */
-export function physiqueEnUneLigne(d: Pick<CreatorDraft, 'age' | 'height' | 'eyes' | 'hair'>): string {
-  const yeux = (d.eyes ?? []).map((x) => libelleDeCouleur('eyes', x, catalogue())).filter((x) => x).join(' et ');
-  const cheveux = libelleDeCouleur('hairs', d.hair, catalogue());
+export function physiqueEnUneLigne(d: Pick<CreatorDraft, 'age' | 'height' | 'yeux' | 'cheveux'>): string {
+  const yeux = (d.yeux ?? []).map((x) => libelleDeCouleur('yeux', x, catalogue())).filter((x) => x).join(' et ');
+  const cheveux = libelleDeCouleur('cheveux', d.cheveux, catalogue());
   return [d.age !== undefined && `${d.age} ans`, d.height !== undefined && `${d.height} cm`, yeux && `yeux ${yeux}`, cheveux && `cheveux ${cheveux}`].filter((x) => x).join(', ');
 }
 
@@ -1107,7 +1107,7 @@ export function possessionsDuPersonnage(ent: SceneEntity): PossessionDuPersonnag
     const cle = id ? `id:${id}` : `texte:${p.libelle}`;
     const deja = toutes.get(cle);
     if (deja) deja.nombre += p.nombre;
-    else toutes.set(cle, { ...(id ? { id } : { texte: p.libelle }), libelle: p.libelle, nombre: p.nombre, deLAuteur: id ? id in (ent.inventaire ?? {}) : (ent.objetsLibres ?? []).some((l) => l.text === p.libelle) });
+    else toutes.set(cle, { ...(id ? { id } : { texte: p.libelle }), libelle: p.libelle, nombre: p.nombre, deLAuteur: id ? id in (ent.inventaire ?? {}) : (ent.objetsLibres ?? []).some((l) => l.texte === p.libelle) });
   }
   return [...toutes.values()];
 }
@@ -1118,14 +1118,14 @@ function auxObjetsLibres(ent: SceneEntity, libres: NonNullable<SceneEntity['obje
   return libres.length ? { ...reste, objetsLibres: libres } : reste;
 }
 /** L'objet hors catalogue `texte` à `n` exemplaires. */
-const libre = (texte: string, n: number) => ({ text: texte, ...(n > 1 ? { count: { fixed: n } } : {}) });
+const libre = (texte: string, n: number) => ({ texte, ...(n > 1 ? { count: { fixed: n } } : {}) });
 
 /** `ent` qui tient la possession `p` à `n` exemplaires (unités d'une munition), au moins un : l'objet d'auteur du
  *  catalogue qui redéfinit celui que sa fiche tient, ou l'objet hors catalogue. MyEdO/game#5816 */
 export function aLaQuantite(ent: SceneEntity, p: Pick<PossessionDuPersonnage, 'id' | 'texte'>, n: number): SceneEntity {
   const k = Math.max(1, Math.trunc(n) || 1);
   if (p.id) return aLObjet(ent, p.id, (v) => auNombre(v, k));
-  return auxObjetsLibres(ent, (ent.objetsLibres ?? []).map((l) => (l.text === p.texte ? libre(l.text, k) : l)));
+  return auxObjetsLibres(ent, (ent.objetsLibres ?? []).map((l) => (l.texte === p.texte ? libre(l.texte, k) : l)));
 }
 
 /** `ent` qui tient de plus la possession `p` : un exemplaire de plus de celle que sa fiche tient déjà, sinon l'objet
@@ -1140,7 +1140,7 @@ export function avecLaPossession(ent: SceneEntity, p: Pick<PossessionDuPersonnag
 /** `ent` sans la possession `p` : ce que son auteur en écrit, et l'objet que sa fiche tient sans lui, à zéro exemplaire.
  *  MyEdO/game#5816, #7800 */
 export function sansLaPossession(ent: SceneEntity, { id, texte }: Pick<PossessionDuPersonnage, 'id' | 'texte'>): SceneEntity {
-  if (!id) return auxObjetsLibres(ent, (ent.objetsLibres ?? []).filter((l) => l.text !== texte));
+  if (!id) return auxObjetsLibres(ent, (ent.objetsLibres ?? []).filter((l) => l.texte !== texte));
   const sans = aLObjet(ent, id, () => undefined);
   return possessionsDuPersonnage(sans).some((x) => x.id === id) ? aLObjet(sans, id, () => ({ count: 0 })) : sans;
 }

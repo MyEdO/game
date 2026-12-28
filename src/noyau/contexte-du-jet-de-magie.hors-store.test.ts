@@ -40,7 +40,7 @@ import { garanti } from '../lib/garanti';
 import { d100 } from '../engine/dice';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
-const PRIERE = { ...SORT_COMMUN, id: 'priere-du-contexte', label: 'Prière de test', family: 'beni' as const };
+const PRIERE = { ...SORT_COMMUN, id: 'priere-du-contexte', label: 'Prière de test', famille: 'beni' as const };
 const PROJECTILE = { ...SORT_COMMUN, id: 'projectile-du-contexte', label: 'Projectile de test', missile: true, damage: 4, effects: undefined };
 /** Un Rituel et une Prière sans NI chiffré. */
 const SANS_NI = { ...SORT_COMMUN, id: 'sans-ni-du-contexte', label: 'Rituel sans NI de test', cn: null };

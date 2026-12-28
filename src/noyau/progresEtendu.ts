@@ -190,7 +190,7 @@ export function roundsDeFocalisationAttendus(
       const dr = issue.critique ? focusCriticalDR(lanceur, total, ni, cat) : total;
       if (dr >= ni) continue;
       const cle = `${issue.etage}|${dr}`;
-      const rang = rangs.get(cle) ?? porteurs.push({ c: { ...lanceur, items: issue.items, focus: { spell: sort.id, ...(sort.domainId ? { domaine: sort.domainId.id } : {}), dr } }, etage: issue.etage }) - 1;
+      const rang = rangs.get(cle) ?? porteurs.push({ c: { ...lanceur, items: issue.items, focus: { spell: sort.id, ...(sort.domain ? { domaine: sort.domain.id } : {}), dr } }, etage: issue.etage }) - 1;
       rangs.set(cle, rang);
       if (!pas.has(issue.etage)) pas.set(issue.etage, pasDeLEtage(issue.items));
       chances.set(rang, (chances.get(rang) ?? 0) + issue.poids);

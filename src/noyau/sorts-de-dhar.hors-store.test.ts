@@ -26,7 +26,7 @@ const LIEN = sortEnCombat('lien', surLaCible({ op: 'testDAgir', tests: [{ skill:
 const TRAIT = sortEnCombat('trait', RIEN, { missile: true, damage: 6, ...INSTANT });
 const SOUS_LE_JOUG = { op: 'testDAgir', tests: [{ skill: CALME, difficulty: 'tresDifficile' }], echec: [{ op: 'loseTurn' }] };
 const JOUG = sortEnCombat('joug', surLaCible(SOUS_LE_JOUG));
-const DOMAINE_DU_JOUG = sortEnCombat('domaine-du-joug', feuilleDOps('caster', { op: 'zone', shape: 'disc', qui: { kind: 'relation', who: 'target', is: 'adversaire' }, perRound: feuilleDOps('target', { ...SOUS_LE_JOUG, durationRounds: 1 }) }),
+const DOMAINE_DU_JOUG = sortEnCombat('domaine-du-joug', feuilleDOps('caster', { op: 'zone', shape: 'disc', who: { kind: 'relation', who: 'target', is: 'adversaire' }, perRound: feuilleDOps('target', { ...SOUS_LE_JOUG, durationRounds: 1 }) }),
   { target: { kind: 'area', span: 'diameter', metres: 12 } });
 const RONGE = sortEnCombat('ronge', surLaCible({ op: 'damageArmour', bypass: 'nonMagic', detruit: true }), INSTANT);
 const VOLE = sortEnCombat('vole', surLaCible({ op: 'lifeSteal', num: 1, den: 2, maximum: true }), { missile: true, damage: 6, bypass: 'all', ignoreBE: true, ...INSTANT });
@@ -35,11 +35,11 @@ const VOL = sortEnCombat('vol', feuilleDOps('caster', { op: 'teleport', metres: 
   test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire', gate: { kind: 'compare', subject: { who: 'target', field: 'size' }, op: '<=', value: 3 } }, echec: [{ op: 'condition', id: { id: 'a-terre' } }] } }),
 { target: { kind: 'self' }, ...INSTANT });
 const PAROLE = sortEnCombat('parole', RIEN, { missile: true, damage: 2, ...INSTANT, surincantation: [{ options: [{ id: 'plus', label: 'Plus', dr: 0,
-  epreuve: { test: { characteristic: 'intelligence', difficulty: 'intermediaire' }, sort: { damage: 12 }, echec: feuilleDOps('caster', { op: 'condition', id: { id: 'aveugle' } }) } }] }] });
+  epreuve: { test: { characteristic: 'intelligence', difficulty: 'intermediaire' }, spell: { damage: 12 }, echec: feuilleDOps('caster', { op: 'condition', id: { id: 'aveugle' } }) } }] }] });
 const DON = sortEnCombat('don', feuilleDOps('caster', { op: 'sortOuvert', auChoix: true, canal: { id: 'dhar' } }), { target: { kind: 'self' }, duration: { kind: 'rounds', value: 9 } });
 
-const CAPE = sortEnCombat('cape', feuilleDOps('caster', { op: 'drDeFocalisationDouble', domaines: ['dhar'] }), { target: { kind: 'self' } });
-const [DU_DHAR, DU_FEU] = ['dhar', 'feu'].map((id) => sortEnCombat(`du-${id}`, RIEN, { domainId: { id } })) as [EntreeVivante<SpellData>, EntreeVivante<SpellData>];
+const CAPE = sortEnCombat('cape', feuilleDOps('caster', { op: 'drDeFocalisationDouble', domains: ['dhar'] }), { target: { kind: 'self' } });
+const [DU_DHAR, DU_FEU] = ['dhar', 'feu'].map((id) => sortEnCombat(`du-${id}`, RIEN, { domain: { id } })) as [EntreeVivante<SpellData>, EntreeVivante<SpellData>];
 
 const SORTS = [CHARME, LIEN, TRAIT, JOUG, DOMAINE_DU_JOUG, RONGE, VOLE, PARTAGE, VOL, PAROLE, DON, CAPE, DU_DHAR, DU_FEU];
 const ouvrir = (cible: SurchargeDeCombattant = {}, autres: Combatant[] = [], lanceur: SurchargeDeCombattant = {}) => ouvrirLeCombatDeSorts(SORTS, cible, autres, { lanceur });

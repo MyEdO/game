@@ -159,17 +159,17 @@ export function miscastTableRows(tableId: string, cat: Catalogue): Row[] {
  *  le combattant qui subit la maladresse — c'est lui la « cible » du sous-Flow joué par `applyMiscast`). */
 const doOps = (ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } });
 
-/** Construit le nœud de Flow `test` d'une entrée (« Test de X Difficulté ou onFail » ; palier
- *  `onFailHard` via Condition Flow `slThreshold ≤ dr` dans la branche d'échec, en plus d'`onFail` ou à sa place, `remplace`). La
+/** Construit le nœud de Flow `test` d'une entrée (« Test de X Difficulté ou echec » ; palier
+ *  `onFailHard` via Condition Flow `slThreshold ≤ dr` dans la branche d'échec, en plus d'`echec` ou à sa place, `remplace`). La
  *  branche `reussite` est vide (le Test réussi = aucun effet). L'ENJEU (#1117) descend à la LIGNE qui
  *  exige ce Test : sa fiche est le foyer, et l'issue se lit aux chips d'ops de la branche d'échec —
  *  l'entrée de catalogue ne porte donc aucun gabarit. Forme DÉJÀ EMPLOYÉE par d'autres entrées de
  *  `stakes.json` (incantation-imparfaite-ligne-test, embuscade-reperer, embuscade-vigilance). */
 function mkTest(t: NestedTest, rowId: string, cat: Catalogue): Flow {
   const aggrave = t.onFailHard && { kind: 'si' as const, condition: { kind: 'slThreshold' as const, op: '<=' as const, value: t.onFailHard.dr }, alors: doOps(t.onFailHard.ops) };
-  const fail: Flow = !aggrave ? doOps(t.onFail)
-    : t.onFailHard?.remplace ? { ...aggrave, sinon: doOps(t.onFail) }
-      : { kind: 'sequence', etapes: [doOps(t.onFail), aggrave] };
+  const fail: Flow = !aggrave ? doOps(t.echec)
+    : t.onFailHard?.remplace ? { ...aggrave, sinon: doOps(t.echec) }
+      : { kind: 'sequence', etapes: [doOps(t.echec), aggrave] };
   const test: Flow = {
     kind: 'test',
     test: poserEnjeu(t.test, combatStakeRef('incantation-imparfaite-ligne-test', { entryId: rowId, entryCategory: CATEGORY_BY_SOURCE_KIND.imparfaite }, cat)),

@@ -40,11 +40,11 @@ export const GENERIC_DUMMY = memoParIdentite((cat: Catalogue): Combatant => {
   return { ...sansBlessures, wounds: blessuresPosees(sansBlessures, undefined, undefined, cat) };
 });
 
-/** Montant d'une op à quantité de base et quantité par DR (`perSL`) : son signe est celui de la quantité posée, une
+/** Montant d'une op à quantité de base et quantité par DR (`parDR`) : son signe est celui de la quantité posée, une
  *  Formule à son espérance sur la cible neutre. */
-function montantSigne(op: { amount: Formula; perSL?: { amount: number } }, cat: Catalogue): number {
+function montantSigne(op: { amount: Formula; parDR?: { amount: number } }, cat: Catalogue): number {
   const cible = GENERIC_DUMMY(cat);
-  return formulaExpectation(op.amount, cible, cat, cible) + (op.perSL?.amount ?? 0);
+  return formulaExpectation(op.amount, cible, cat, cible) + (op.parDR?.amount ?? 0);
 }
 
 /** L'issue que donne `o` sert-elle son porteur : une réussite plus haute, l'échec empirât-il avec elle. DSLF 019 l.53 */
@@ -114,7 +114,7 @@ const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: E
   skillDRBonus: (op, cat) => signe(montantSigne({ amount: op.bonus }, cat)),
   gainResource: (op, cat) => signe(montantSigne(op, cat)),
   corruption: (op, cat) => signe(-montantSigne(op, cat)),
-  indiceMod: (op, cat) => signe(montantSigne(op, cat) * (entreeDe('traits', op.trait.id, cat)?.valeur?.parPoint ?? 0)),
+  indiceMod: (op, cat) => signe(montantSigne(op, cat) * (entreeDe('traits', op.trait.id, cat)?.value?.parPoint ?? 0)),
   skillMod: (op) => signe(op.mod),
   deitySkillMod: (op) => signe(op.mod),
   diseaseTestMod: (op) => signe(op.amount),
@@ -127,10 +127,10 @@ const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: E
   castPenalty: (op) => (op.blocked || op.maxZeroDR || op.doublesImparfaits !== undefined || op.doublesRates !== undefined ? 'hostile' : signe(op.mod ?? 0)),
   augmentWeapon: (op) => (degradeLArme(op) ? 'hostile' : 'benefique'),
   issueDuTest: (op) => (issueFavorable(op) ? 'benefique' : 'hostile'),
-  echecDExposition: (op) => (op.retire ? 'benefique' : 'hostile'),
+  echecDExposition: (op) => (op.remove ? 'benefique' : 'hostile'),
   paliersDeCharge: (op) => (op.aucun ? 'benefique' : 'hostile'),
   gainMultiplie: (op) => (op.soin ? 'benefique' : 'hostile'),
-  dissiper: (op) => (op.sorts === 'hostiles' ? 'benefique' : 'hostile'),
+  dissiper: (op) => (op.spells === 'hostiles' ? 'benefique' : 'hostile'),
   suspendreLObjet: (op) => (op.origine ? 'benefique' : 'hostile'),
   fouleComptee: (op) => (!op.isole && !op.brutAuxImparfaites ? 'benefique' : 'neutre'),
   freeReroll: (op) => (op.contreLui ? 'hostile' : 'benefique'),
@@ -215,7 +215,7 @@ function effetParRelation(flow: SpellData['effects']): boolean {
 }
 
 /** Le sort tel que le vit qui se tient dans sa zone : sa lumière, ses passifs, ce qu'elle joue à sa traversée, à chaque Round ou sur qui la voit et l'arrêt d'une
- *  barrière à deux sens comptent comme des effets à la cible, sur ceux que la zone trie (`qui`). LDB 48 l.252, l.286, l.558 ; CRB 071 l.177 ; VDM 08 l.374 */
+ *  barrière à deux sens comptent comme des effets à la cible, sur ceux que la zone trie (`who`). LDB 48 l.252, l.286, l.558 ; CRB 071 l.177 ; VDM 08 l.374 */
 export function sortDansSaZone<S extends Pick<SpellData, 'effects'>>(spell: S): S {
   const vecues = spellOps(spell.effects, 'caster').flatMap((o) => (o.op === 'zone' ? vecuDansLaZone(o) : []));
   return vecues.length && spell.effects ? { ...spell, effects: { kind: 'sequence', etapes: [spell.effects, ...vecues] } } : spell;
@@ -234,5 +234,5 @@ function vecuDansLaZone(o: Extract<GameOp, { op: 'zone' }>): Flow[] {
     ...(arret ? [si ? { kind: 'si' as const, condition: si, alors: arret } : arret] : []),
   ];
   if (!etapes.length) return [];
-  return o.qui ? [{ kind: 'si', condition: o.qui, alors: { kind: 'sequence', etapes } }] : etapes;
+  return o.who ? [{ kind: 'si', condition: o.who, alors: { kind: 'sequence', etapes } }] : etapes;
 }

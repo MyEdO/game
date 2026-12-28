@@ -594,7 +594,7 @@
       {
         "id": "tir-en-vol",
         "label": "Tir en vol",
-        "valeur": -20,
+        "value": -20,
         "famille": "circonstance"
       }
     ],
@@ -661,7 +661,7 @@
       {
         "id": "cible-hors-de-vue",
         "label": "Cible hors de vue",
-        "valeur": -30,
+        "value": -30,
         "famille": "circonstance",
         "canal": "distance"
       }
@@ -694,13 +694,13 @@
       {
         "id": "avantage-le-plus-faible",
         "label": "Empoignade (cible bloquée)",
-        "valeur": 20,
+        "value": 20,
         "famille": "circonstance"
       },
       {
         "id": "avantage-le-plus-fort",
         "label": "Empoignade (cible bloquée)",
-        "valeur": 10,
+        "value": 10,
         "famille": "circonstance"
       }
     ]
@@ -1461,7 +1461,7 @@
       {
         "id": "sur-la-defensive",
         "label": "Sur la défensive",
-        "valeur": 20,
+        "value": 20,
         "famille": "jet"
       }
     ],
@@ -1526,21 +1526,21 @@
     "fourrage": {
       "recherche": {
         "aLaReussite": 1,
-        "perSL": {
+        "parDR": {
           "every": 1,
           "amount": 1
         }
       },
       "chasse": {
         "aLaReussite": 2,
-        "perSL": {
+        "parDR": {
           "every": 1,
           "amount": 2
         }
       },
       "piegeage": {
         "aLaReussite": 2,
-        "perSL": {
+        "parDR": {
           "every": 1,
           "amount": 2
         }
@@ -1573,7 +1573,7 @@
         "fourrage": {
           "recherche": {
             "aLaReussite": 1,
-            "perSL": {
+            "parDR": {
               "every": 1,
               "amount": 1,
               "apresLePremier": true
@@ -1581,7 +1581,7 @@
           },
           "chasse": {
             "aLaReussite": 1,
-            "perSL": {
+            "parDR": {
               "every": 1,
               "amount": 1,
               "apresLePremier": true
@@ -1589,7 +1589,7 @@
           },
           "piegeage": {
             "aLaReussite": 1,
-            "perSL": {
+            "parDR": {
               "every": 1,
               "amount": 1,
               "apresLePremier": true
@@ -1664,7 +1664,7 @@
       {
         "id": "test-suivant",
         "label": "Tests déjà subis",
-        "valeur": -10,
+        "value": -10,
         "famille": "jet"
       }
     ]
@@ -1768,7 +1768,7 @@
       {
         "id": "par-point",
         "label": "Avantage",
-        "valeur": 10,
+        "value": 10,
         "famille": "jet"
       }
     ],
@@ -2005,7 +2005,7 @@
       {
         "id": "arme-plus-longue",
         "label": "Allonge de l'adversaire",
-        "valeur": -10,
+        "value": -10,
         "famille": "circonstance"
       }
     ],
@@ -2071,7 +2071,7 @@
       {
         "id": "plus-petit",
         "label": "Taille (plus petit)",
-        "valeur": 10,
+        "value": 10,
         "famille": "circonstance"
       }
     ],
@@ -2233,43 +2233,43 @@
       {
         "id": "minuscule",
         "label": "Taille (cible) — Minuscule",
-        "valeur": -30,
+        "value": -30,
         "famille": "circonstance"
       },
       {
         "id": "tresPetite",
         "label": "Taille (cible) — Très petite",
-        "valeur": -20,
+        "value": -20,
         "famille": "circonstance"
       },
       {
         "id": "petite",
         "label": "Taille (cible) — Petite",
-        "valeur": -10,
+        "value": -10,
         "famille": "circonstance"
       },
       {
         "id": "moyenne",
         "label": "Taille (cible) — Moyenne",
-        "valeur": 0,
+        "value": 0,
         "famille": "circonstance"
       },
       {
         "id": "grande",
         "label": "Taille (cible) — Grande",
-        "valeur": 20,
+        "value": 20,
         "famille": "circonstance"
       },
       {
         "id": "enorme",
         "label": "Taille (cible) — Énorme",
-        "valeur": 40,
+        "value": 40,
         "famille": "circonstance"
       },
       {
         "id": "monstrueuse",
         "label": "Taille (cible) — Monstrueuse",
-        "valeur": 60,
+        "value": 60,
         "famille": "circonstance"
       }
     ],
@@ -2532,7 +2532,7 @@
       {
         "id": "tir-dans-la-melee",
         "label": "Tir dans la mêlée",
-        "valeur": -20,
+        "value": -20,
         "famille": "circonstance",
         "engageeAvec": "allie"
       }
@@ -2867,7 +2867,7 @@
       {
         "id": "pluie",
         "label": "Météo : Pluie",
-        "valeur": -10,
+        "value": -10,
         "famille": "circonstance",
         "canal": "distance"
       }
@@ -2935,7 +2935,7 @@
       {
         "id": "pluie-diluvienne",
         "label": "Météo : Pluie diluvienne",
-        "valeur": -20,
+        "value": -20,
         "famille": "circonstance",
         "canal": "distance"
       }
@@ -3003,7 +3003,7 @@
       {
         "id": "averses",
         "label": "Météo : Averses",
-        "valeur": -10,
+        "value": -10,
         "famille": "circonstance"
       }
     ]
@@ -3035,7 +3035,7 @@
       {
         "id": "vapeurs-persistantes",
         "label": "Météo : Vapeurs persistantes",
-        "valeur": -20,
+        "value": -20,
         "famille": "circonstance",
         "canal": "distance"
       }
@@ -3230,7 +3230,7 @@
       {
         "id": "par-km",
         "label": "Km déjà au pas de course",
-        "valeur": -10,
+        "value": -10,
         "famille": "jet"
       }
     ]
@@ -3367,13 +3367,13 @@
       {
         "id": "cible-plus-petite",
         "label": "Combat monté (cible plus petite)",
-        "valeur": 20,
+        "value": 20,
         "famille": "circonstance"
       },
       {
         "id": "cibler-le-cavalier",
         "label": "Cibler qui est porté (plus petit que la monture ou la bête de trait)",
-        "valeur": -10,
+        "value": -10,
         "famille": "circonstance",
         "canal": "melee"
       }
@@ -3674,7 +3674,7 @@
       ],
       "degatsAuPas": 1,
       "degatsPlusVite": {
-        "mouvement": true
+        "movement": true
       }
     }
   },
@@ -3998,7 +3998,7 @@
     ],
     "calmeDeLaMonture": {
       "aLaReussite": 1,
-      "perSL": {
+      "parDR": {
         "every": 1,
         "amount": 1
       }
@@ -4011,7 +4011,7 @@
         },
         "calmeDeLaMonture": {
           "aLaReussite": 1,
-          "perSL": {
+          "parDR": {
             "every": 1,
             "amount": 1,
             "apresLePremier": true
@@ -4099,7 +4099,7 @@
       {
         "id": "equipe-incomplete",
         "label": "Équipe incomplète",
-        "valeur": -20,
+        "value": -20,
         "famille": "jet"
       }
     ]
@@ -4132,7 +4132,7 @@
       {
         "id": "par-servant",
         "label": "Par servant manquant ou sans la Compétence",
-        "valeur": -10,
+        "value": -10,
         "famille": "jet"
       }
     ]
@@ -4289,13 +4289,13 @@
       {
         "id": "demi-solde",
         "label": "Demi-solde",
-        "valeur": -10,
+        "value": -10,
         "famille": "jet"
       },
       {
         "id": "solde-impayee",
         "label": "Solde impayée",
-        "valeur": -20,
+        "value": -20,
         "famille": "jet"
       }
     ],
@@ -4345,13 +4345,13 @@
       {
         "id": "vivres-epuises",
         "label": "Vivres épuisés",
-        "valeur": -10,
+        "value": -10,
         "famille": "jet"
       },
       {
         "id": "garnison-affamee",
         "label": "Garnison affamée",
-        "valeur": -20,
+        "value": -20,
         "famille": "jet"
       }
     ],
@@ -4684,7 +4684,7 @@
       {
         "id": "possession-pas-a-sa-taille",
         "label": "Possession pas à sa taille",
-        "valeur": -20,
+        "value": -20,
         "famille": "jet"
       }
     ]
@@ -5224,13 +5224,13 @@
       {
         "id": "en-mer",
         "label": "Travail en mer",
-        "valeur": -20,
+        "value": -20,
         "famille": "circonstance"
       },
       {
         "id": "chantier-specialise",
         "label": "Grand chantier naval",
-        "valeur": 20,
+        "value": 20,
         "famille": "circonstance"
       }
     ]
@@ -5687,7 +5687,7 @@
     ],
     "protegesDuSoin": {
       "aLaReussite": 1,
-      "perSL": {
+      "parDR": {
         "every": 1,
         "amount": 1
       }
@@ -5737,7 +5737,7 @@
         ],
         "protegesDuSoin": {
           "aLaReussite": 1,
-          "perSL": {
+          "parDR": {
             "every": 1,
             "amount": 1,
             "apresLePremier": true
@@ -6091,7 +6091,7 @@
       {
         "id": "dos-tourne",
         "label": "Dos tourné (adversaire en fuite)",
-        "valeur": 20,
+        "value": 20,
         "famille": "circonstance"
       }
     ],
@@ -6282,7 +6282,7 @@
           }
         ],
         "sautAuMouvement": {
-          "perSL": {
+          "parDR": {
             "every": 1,
             "amount": 1,
             "apresLePremier": true
@@ -6382,7 +6382,7 @@
     ],
     "reductionDeChute": {
       "aLaReussite": 0,
-      "perSL": {
+      "parDR": {
         "every": 1,
         "amount": 1
       }
@@ -6452,7 +6452,7 @@
         ],
         "reductionDeChute": {
           "aLaReussite": 1,
-          "perSL": {
+          "parDR": {
             "every": 1,
             "amount": 1,
             "apresLePremier": true
@@ -7543,15 +7543,15 @@
           ],
           "allures": [
             {
-              "mouvement": 3,
+              "movement": 3,
               "difficulty": "intermediaire"
             },
             {
-              "mouvement": 2,
+              "movement": 2,
               "difficulty": "difficile"
             },
             {
-              "mouvement": 1,
+              "movement": 1,
               "difficulty": "tresDifficile"
             }
           ],
@@ -8906,7 +8906,7 @@
       {
         "id": "mendicite",
         "label": "Mendicité auprès de l’Échelon supérieur",
-        "valeur": 10,
+        "value": 10,
         "famille": "jet",
         "skills": [
           "charme"
@@ -8917,10 +8917,10 @@
           "of": [
             {
               "kind": "regle",
-              "regle": {
+              "rule": {
                 "id": "social-mendicite-statut"
               },
-              "valeur": true
+              "value": true
             },
             {
               "kind": "ecartAvecLInterlocuteur",
@@ -8934,7 +8934,7 @@
       {
         "id": "charme-au-dessus",
         "label": "Échelon supérieur",
-        "valeur": 10,
+        "value": 10,
         "famille": "jet",
         "skills": [
           "charme"
@@ -8949,7 +8949,7 @@
       {
         "id": "charme-au-dessous",
         "label": "Échelon inférieur",
-        "valeur": -10,
+        "value": -10,
         "famille": "jet",
         "skills": [
           "charme"
@@ -8964,7 +8964,7 @@
       {
         "id": "standing-au-dessus",
         "label": "Standing supérieur",
-        "valeur": 10,
+        "value": 10,
         "famille": "jet",
         "skills": [
           "charme"
@@ -8974,10 +8974,10 @@
           "of": [
             {
               "kind": "regle",
-              "regle": {
+              "rule": {
                 "id": "social-statut-meme-echelon"
               },
-              "valeur": true
+              "value": true
             },
             {
               "kind": "ecartAvecLInterlocuteur",
@@ -8991,7 +8991,7 @@
       {
         "id": "standing-au-dessous",
         "label": "Standing inférieur",
-        "valeur": -10,
+        "value": -10,
         "famille": "jet",
         "skills": [
           "charme"
@@ -9001,10 +9001,10 @@
           "of": [
             {
               "kind": "regle",
-              "regle": {
+              "rule": {
                 "id": "social-statut-meme-echelon"
               },
-              "valeur": true
+              "value": true
             },
             {
               "kind": "ecartAvecLInterlocuteur",
@@ -9018,7 +9018,7 @@
       {
         "id": "intimidation-au-dessus",
         "label": "Statut supérieur",
-        "valeur": 10,
+        "value": 10,
         "famille": "jet",
         "skills": [
           "intimidation"
@@ -9033,7 +9033,7 @@
       {
         "id": "ragot-autre-echelon",
         "label": "Échelons différents",
-        "valeur": -10,
+        "value": -10,
         "famille": "jet",
         "skills": [
           "ragot"
@@ -9059,7 +9059,7 @@
       {
         "id": "commandement-deux-echelons",
         "label": "Deux Échelons au-dessus",
-        "valeur": 20,
+        "value": 20,
         "famille": "jet",
         "skills": [
           "commandement"
@@ -9074,7 +9074,7 @@
       {
         "id": "commandement-un-echelon",
         "label": "Échelon supérieur",
-        "valeur": 10,
+        "value": 10,
         "famille": "jet",
         "skills": [
           "commandement"
@@ -14165,7 +14165,7 @@
             "kind": "compare",
             "subject": {
               "who": "target",
-              "condition": "inconscient"
+              "etat": "inconscient"
             },
             "op": ">",
             "value": 0
@@ -14177,7 +14177,7 @@
             "kind": "compare",
             "subject": {
               "who": "target",
-              "condition": "surpris"
+              "etat": "surpris"
             },
             "op": ">",
             "value": 0
@@ -15138,7 +15138,7 @@
                       "plus": -1
                     }
                   },
-                  "perSL": {
+                  "parDR": {
                     "every": 1,
                     "amount": -1
                   },
@@ -15233,7 +15233,7 @@
             "id": "athletisme"
           },
           "difficulty": "intermediaire",
-          "requireSL": 3,
+          "drRequis": 3,
           "noSupport": true
         },
         "reussite": {

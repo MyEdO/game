@@ -423,7 +423,7 @@
       "id": "porte",
       "label": "Porte",
       "be": 2,
-      "wounds": 8,
+      "blessures": 8,
       "traits": "Résistant",
       "source": {
         "book": "archives-de-l-empire-2",
@@ -435,7 +435,7 @@
       "id": "porte-blindee",
       "label": "Porte blindée",
       "be": 5,
-      "wounds": 15,
+      "blessures": 15,
       "traits": "Résistant",
       "source": {
         "book": "archives-de-l-empire-2",
@@ -447,7 +447,7 @@
       "id": "porte-de-ville",
       "label": "Porte de ville",
       "be": 10,
-      "wounds": 30,
+      "blessures": 30,
       "traits": "Impénétrable",
       "source": {
         "book": "archives-de-l-empire-2",
@@ -459,7 +459,7 @@
       "id": "mur-en-bois",
       "label": "Mur en bois",
       "be": 6,
-      "wounds": 15,
+      "blessures": 15,
       "traits": "Résistant",
       "source": {
         "book": "archives-de-l-empire-2",
@@ -471,7 +471,7 @@
       "id": "mur-en-pierre",
       "label": "Mur en pierre",
       "be": 12,
-      "wounds": 40,
+      "blessures": 40,
       "traits": "Impénétrable",
       "source": {
         "book": "archives-de-l-empire-2",
@@ -1000,7 +1000,7 @@
             },
             "difficulty": "facile"
           },
-          "valeur": 35,
+          "value": 35,
           "echec": {
             "kind": "effet",
             "effet": {
@@ -1110,7 +1110,7 @@
                       "radiusM": 1000,
                       "centreCompris": true
                     },
-                    "condition": "en-flammes",
+                    "etat": "en-flammes",
                     "flow": {
                       "kind": "si",
                       "condition": {

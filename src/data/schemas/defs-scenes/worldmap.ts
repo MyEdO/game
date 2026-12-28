@@ -203,7 +203,7 @@ export function fauteDeLaBenediction(
     if (!lue && service[champ] && !seConsacre(service.kind.id, cat) && !(champ === 'dieu' && consacre)) return { champ, message: `${nom} : la sorte « ${service.kind.id} » n’en lit aucune.` };
   }
   if (!service.benediction || !service.dieu) return null;
-  if (entreeDe('spells', service.benediction.id, cat)?.family !== 'beni') return { champ: 'benediction', message: `Bénédiction : « ${service.benediction.id} » n’est pas une Bénédiction.` };
+  if (entreeDe('spells', service.benediction.id, cat)?.famille !== 'beni') return { champ: 'benediction', message: `Bénédiction : « ${service.benediction.id} » n’est pas une Bénédiction.` };
   return entreeDe('gods', service.dieu.id, cat)?.blessings.some((id) => id === service.benediction?.id)
     ? null : { champ: 'benediction', message: `Bénédiction : « ${service.benediction.id} » n’est pas une Bénédiction de « ${service.dieu.id} ».` };
 }
@@ -338,11 +338,11 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   }
 }), [SERVICES_DU_LIEU]);
 
-/** `RoutePeril` — péripétie d'AUTEUR tirée chaque jour de voyage à `chancePct` %. Hors de toute scène, elle en ouvre
+/** `RoutePeril` — péripétie d'AUTEUR tirée chaque jour de voyage à `chance` %. Hors de toute scène, elle en ouvre
  *  les portées VIDES (`ouvrirPortees`, source `'vide'`) : aucune référence locale de la scène n'y résout. */
 export const routePerilSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.strictObject({
   label: z.string(),
-  chancePct: z.number(),
+  chance: z.number(),
   effects: listeSansCle(z.array(effectSchema)),
 }), (lire) => {
   const cat = lire.catalogueLu('trait', 'groupe');
@@ -350,7 +350,7 @@ export const routePerilSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues
     refuserLesIndividus(peril.effects, ctx, 'une péripétie de route', cat());
     refuserLesParticipantsHorsDuTest(peril.effects, ctx, 'effects');
   };
-}), PORTEES_DE_LA_SCENE, 'vide'), { label: { label: "libellé" , texte: { regime: "designation"} }, chancePct: { label: "probabilité" }, effects: { label: "effets" } });
+}), PORTEES_DE_LA_SCENE, 'vide'), { label: { label: "libellé" , texte: { regime: "designation"} }, chance: { label: "probabilité" }, effects: { label: "effets" } });
 
 /** Une référence à un lieu de la carte, extrémité de route ou départ de billet. */
 type RefDuLieu = NonNullable<z.output<typeof routeBilletSchema>['depuis']>;
@@ -418,7 +418,7 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
    *  le lieu. » */
   horsPiste: z.boolean().optional(),
   /** Périls de rivière tirés chaque jour (`MSRC 7 l.119-166`, `river-perils.json`). */
-  riverPerils: z.array(nommerChamps(z.strictObject({ perilId: z.string(), chancePct: z.number() }), { perilId: { label: "péril" , texte: { regime: "technique"} }, chancePct: { label: "probabilité" } })).optional(),
+  riverPerils: z.array(nommerChamps(z.strictObject({ perilId: z.string(), chance: z.number() }), { perilId: { label: "péril" , texte: { regime: "technique"} }, chance: { label: "probabilité" } })).optional(),
   /** PRATICABILITÉ du trajet (`champsDAcces`) — axe ARÊTE du gating narratif, indépendant de `mapPlaceSchema.when`. */
   ...champsDAcces,
   /** Exposition HYDRIQUE de la descente (`MSRC 16 l.5-13`) — déclenche l'Effet `waterExposure`. */
@@ -426,8 +426,8 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
     .strictObject({
       source: z.string().optional(),
       mode: waterExposureModeSchema,
-      chancePct: z.number(),
-    }), { source: { label: "source" , texte: { regime: "technique"} }, mode: { label: "mode"  }, chancePct: { label: "probabilité" } })
+      chance: z.number(),
+    }), { source: { label: "source" , texte: { regime: "technique"} }, mode: { label: "mode"  }, chance: { label: "probabilité" } })
     .optional(),
   couvre: couvreSchema.optional(),
   provenances: provenancesDeRouteSchema.optional(),

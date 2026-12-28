@@ -64,7 +64,7 @@ function scene(id: string, effet: Effect): Scene {
   const sc = emptyScene(id, 8, 6, CAT);
   sc.entities = [{ id: 'depart', kind: 'heroStart', pos: { x: 2, y: 2 } }, VOYAGEUR, { id: 'brigand', kind: 'personnage', pos: { x: 6, y: 4 }, creature: { id: 'humain' } }];
   sc.encounters = [{ id: 'embuscade', members: [{ entityId: { id: 'brigand' } }] }];
-  sc.dialogues = [{ id: 'dlg', start: { id: 'n' }, nodes: [{ id: 'n', desc: '.', choices: [{ id: 'tirer', label: 'Tirer', flow: flowFromEffects([effet, { type: 'journal', desc: SUITE }]) }] }] }];
+  sc.dialogues = [{ id: 'dlg', start: { id: 'n' }, nodes: [{ id: 'n', desc: '.', choix: [{ id: 'tirer', label: 'Tirer', flow: flowFromEffects([effet, { type: 'journal', desc: SUITE }]) }] }] }];
   return sc;
 }
 
@@ -189,7 +189,7 @@ describe('la sortie « affaire »', () => {
     ]);
     const affaire = {
       id: AFFAIRE.id, titre: AFFAIRE.label, tirage: { generateur: { id: AFFAIRE.id }, des: DES },
-      text: 'Lieu : Rangée 1. Endroit : Rangée 0. Écart : Rangée 2. Témoin : Rangée 1.',
+      texte: 'Lieu : Rangée 1. Endroit : Rangée 0. Écart : Rangée 2. Témoin : Rangée 1.',
     };
     expect(s().objectives).toEqual([affaire]);
     expect(suites()).toBe(1);
@@ -259,7 +259,7 @@ describe('la sortie « établissement »', () => {
   const DE_L_AUTEUR: PlaceService = { id: ENSEIGNE, kind: { id: AUBERGE }, label: 'Ancien nom', scene: { id: 'relais' }, rest: { qualiteDuRepos: 'grande' } };
   const REECRIRE = { ...TIRER_LA_TAVERNE, lieu: { lieu: { id: BOURG }, etablissement: { id: ENSEIGNE } } } as const satisfies Effect;
   const ETABLISSEMENT = (des: Readonly<Record<string, number>>) => ({
-    kind: { id: AUBERGE }, label: 'Rangée 1', rest: { quality: 'pietre', couchages: [expect.objectContaining({ id: 'commune', prix: { brass: 10 } })] },
+    kind: { id: AUBERGE }, label: 'Rangée 1', rest: { qualiteDuRepos: 'pietre', couchages: [expect.objectContaining({ id: 'commune', prix: { brass: 10 } })] },
     offres: [expect.objectContaining({ id: 'ragout' })], tirage: { generateur: { id: TAVERNE.id }, des },
   });
 

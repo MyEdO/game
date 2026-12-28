@@ -49,7 +49,7 @@ const construireLaCour = (cat: Catalogue): Scene => buildScene({
     nodes: [{
       id: 'accueil',
       desc: 'Une chambre pour la nuit, ou la belle étoile ?',
-      choices: [
+      choix: [
         { id: 'dormir', label: 'Dormir jusqu’au lendemain.', flow: flowFromEffects([{ type: 'rest', lodging: 'auberge', jours: 1 }]) },
         { id: 'veiller', label: 'Attendre la nuit dehors.', flow: flowFromEffects([{ type: 'setTime', heure: 23 }]) },
         { id: 'plus-tard', label: 'Plus tard.' },
@@ -61,7 +61,7 @@ const construireLaCour = (cat: Catalogue): Scene => buildScene({
     nodes: [{
       id: 'papiers',
       desc: 'Votre licence de commerce, je vous prie.',
-      choices: [
+      choix: [
         {
           id: 'presenter', label: 'Présenter un parchemin : « La voici. »',
           flow: {

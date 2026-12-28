@@ -231,7 +231,7 @@ function bordFermeDe(combatants: readonly Combatant[], c: Combatant, cat: Catalo
   const fiche = vehicule && entreeDe('vehicles', vehicule.creatureId, cat);
   const id = fiche?.stations?.find((s) => s.station.id === station!.id)?.bord?.id;
   const bord = fiche?.bords?.find((b) => b.id === id);
-  return vehicule && bord?.ferme && !(bord.ouvertPar && hasCondition(vehicule, bord.ouvertPar.id, cat)) ? { vehicule, bord: bord.id } : undefined;
+  return vehicule && bord?.closed && !(bord.ouvertPar && hasCondition(vehicule, bord.ouvertPar.id, cat)) ? { vehicule, bord: bord.id } : undefined;
 }
 
 /** Le bord fermé de `c` (`bordFermeDe`) s'ouvre-t-il à `autre`, monté sur le même véhicule ? Par la trappe, tant que qui s'y tenait y gît

@@ -33,7 +33,7 @@ import { corruptionsDues } from './corruptionDue.testkit';
 const CINQ = catalogueDuJeu5e();
 const QUATRE = catalogueDuProcessus();
 const SOURCE = { book: 'temple-of-spite', page: 1 };
-const FICHE = { type: 'trappings', accord: 'masculin', categorie: 'trapping', subType: { id: 'herbes-et-potions' }, enc: 0, availability: 'commune', reach: null, loc: null, pa: null, damage: null, qualities: [], price: { gold: 1, silver: 0, brass: 0 }, source: SOURCE };
+const FICHE = { type: 'trappings', accord: 'masculin', categorie: 'trapping', subType: { id: 'herbes-et-potions' }, enc: 0, availability: 'commune', reach: null, localisation: null, pa: null, damage: null, qualities: [], price: { gold: 1, silver: 0, brass: 0 }, source: SOURCE };
 const ops = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', ops: liste } });
 const avec = (ajouts: object): Catalogue => catalogueAvec(ajouts as never, CINQ.composition);
 
@@ -65,7 +65,7 @@ describe('l’effet durable d’un exemplaire (TOS 20 l.9)', () => {
   const CAPE = 'cape-de-dragon-des-mers';
   const MANTEAU = 'manteau-de-fixture';
   const cat = avec({ 'trappings.json': [{
-    ...FICHE, id: MANTEAU, label: 'Manteau', categorie: 'armor', subType: { id: 'cuir-souple' }, loc: 'Corps', pa: 2, enc: 1, capabilities: { irreparable: true },
+    ...FICHE, id: MANTEAU, label: 'Manteau', categorie: 'armor', subType: { id: 'cuir-souple' }, localisation: 'Corps', pa: 2, enc: 1, capabilities: { irreparable: true },
     effects: [{ trigger: 'onHorloge', tousLes: { semaines: 1 }, on: 'soi', memeRange: true, flow: { ...ops({ op: 'damageArmour', objet: { id: MANTEAU }, epargne: 'souille' }), effet: { type: 'ops', on: 'target', ops: [{ op: 'damageArmour', objet: { id: MANTEAU }, epargne: 'souille' }] } } }],
   }, { ...FICHE, id: 'graisse-de-fixture', label: 'Graisse', consumable: ops({ op: 'effetDurable', effet: 'souille', objet: { id: MANTEAU } }) }] });
   const usures = (banc: Banc, ...ou: [string, string][]) => ou.map(([h, uid]) => piece(banc, h, uid)!.usure?.corps ?? 0);
@@ -89,7 +89,7 @@ describe('l’effet durable d’un exemplaire (TOS 20 l.9)', () => {
     [MANTEAU, 'suif-de-fixture', undefined, '5e', 1], ['veste-de-cuir', 'suif-de-fixture-de-veste', undefined, '5e', 0],
   ])('%s, %s %s au cœur %s : l’enduit frais laisse %i PA perdu', (id, enduit, preparation, coeur, reste) => {
     const suif = (idDuSuif: string, vise: string) => ({ ...FICHE, id: idDuSuif, label: 'Suif', consumable: ops({ op: 'effetDurable', effet: 'souille', objet: { id: vise }, remetEnEtat: true }) });
-    const c = coeur === '4e' ? QUATRE : avec({ 'trappings.json': [{ ...FICHE, id: MANTEAU, label: 'Manteau', categorie: 'armor', subType: { id: 'cuir-souple' }, loc: 'Corps', pa: 2, enc: 1, capabilities: { irreparable: true } }, suif('suif-de-fixture', MANTEAU), suif('suif-de-fixture-de-veste', 'veste-de-cuir')] });
+    const c = coeur === '4e' ? QUATRE : avec({ 'trappings.json': [{ ...FICHE, id: MANTEAU, label: 'Manteau', categorie: 'armor', subType: { id: 'cuir-souple' }, localisation: 'Corps', pa: 2, enc: 1, capabilities: { irreparable: true } }, suif('suif-de-fixture', MANTEAU), suif('suif-de-fixture-de-veste', 'veste-de-cuir')] });
     const banc = banc5e([objet(id, 'c', { equipped: true, usure: { corps: 1 } }, c), objet(enduit, 'e', {}, c)], {}, c);
     user(banc, 'e', preparation);
     expect([piece(banc, 'a', 'c')!.effetsDurables?.length, piece(banc, 'a', 'c')!.usure?.corps ?? 0]).toEqual([1, reste]);
@@ -97,7 +97,7 @@ describe('l’effet durable d’un exemplaire (TOS 20 l.9)', () => {
 
   it.each([[CAPE, '4e', [2, 2]], [CAPE, '5e', [1, 2]], ['tunique-de-fixture', '5e', [3, 3]]])('%s au cœur %s : une semaine puis deux sans enduit ôtent %j PA', (id, coeur, perdus) => {
     const c = coeur === '4e' ? QUATRE : avec({ 'trappings.json': [{
-      ...FICHE, id: 'tunique-de-fixture', label: 'Tunique', categorie: 'armor', subType: { id: 'cuir-souple' }, loc: 'Corps', pa: 3, enc: 1,
+      ...FICHE, id: 'tunique-de-fixture', label: 'Tunique', categorie: 'armor', subType: { id: 'cuir-souple' }, localisation: 'Corps', pa: 3, enc: 1,
       effects: [{ trigger: 'onHorloge', tousLes: { semaines: 1 }, on: 'soi', memeRange: true, flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'damageArmour', objet: { id: 'tunique-de-fixture' }, entiere: true }] } } }],
     }] });
     const banc = banc5e([objet(id, 'c', { equipped: true }, c)], {}, c);
@@ -199,7 +199,7 @@ describe('la malepierre gardée une semaine depuis qu’on l’a prise (LDB 19 l
 });
 
 describe('un Test d’Exposition raté se retranche (TOS 21 l.7)', () => {
-  const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'eau-de-fixture', label: 'Eau', consumable: ops({ op: 'echecDExposition', volet: 'chaleur', retire: true }) }] });
+  const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'eau-de-fixture', label: 'Eau', consumable: ops({ op: 'echecDExposition', volet: 'chaleur', remove: true }) }] });
   it.each([['barvalk', 'froid' as const, 'chaleur' as const], ['eau-de-fixture', 'chaleur' as const, 'froid' as const]])('%s retranche un échec de %s, pas de %s', (id, volet, autre) => {
     const banc = banc5e([objet(id, 'x', {}, cat)], {}, cat);
     for (const v of [volet, volet, autre]) applyExposureFailure(de(banc, 'a'), exposureFailureRank(de(banc, 'a'), v), null, v, 0, cat, perteSansCritique(cat));
@@ -296,7 +296,7 @@ describe('la table d’ivresse que nomme une boisson (HEPG 09 l.139-150)', () =>
 });
 
 describe('la relance limitée à des Traits Psychologiques (HEPG 09 l.158)', () => {
-  const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'tisane-de-fixture', label: 'Tisane', consumableDuration: { heures: 1 }, consumable: ops({ op: 'freeReroll', psychologies: ['haine'], surEchecSeulement: true, cadence: 'illimitee' }) }] });
+  const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'tisane-de-fixture', label: 'Tisane', consumableDuration: { heures: 1 }, consumable: ops({ op: 'freeReroll', psychTypes: ['haine'], surEchecSeulement: true, cadence: 'illimitee' }) }] });
   const CALME = { skill: { id: 'calme' } } as typeof TESTE_DE_TEST;
   const rate = (banc: Banc, psych?: string, rerolled = false): void => banc.setState({ pendingTest: {
     sujet: CALME, actorId: 'a', label: 'Calme', skillValue: 50, difficulty: 'intermediaire', requireSL: 0, target: 50, roll: 99,

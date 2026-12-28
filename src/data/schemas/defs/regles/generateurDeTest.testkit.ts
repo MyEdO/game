@@ -44,7 +44,7 @@ const CHAR = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endur
 /** Une table de fixture d'id `id` : chaque rangée de `ids`, ou sans id, sur deux faces de son dé. */
 const table = (id: string, ids: readonly (string | undefined)[], enjeu = true): Table => ({
   id: idDeFixtureSousCatalogue('table', id, undefined, VIDE), type: 'tables', kind: 'tiree', label: `Table ${id}`, source, die: { n: 1, sides: ids.length * 2 },
-  ...(enjeu ? { enjeu: { key: { dataset: 'flux', kind: 'tirage-de-generateur' } } } : {}),
+  ...(enjeu ? { stake: { key: { dataset: 'flux', kind: 'tirage-de-generateur' } } } : {}),
   entries: ids.map((rangee, i) => ({ ...(rangee === undefined ? {} : { id: rangee }), label: `Rangée ${i}`, min: i * 2 + 1, max: i * 2 + 2, ops: [] })),
 });
 /** Un Tableau de races de fixture d'id `id` : chaque espèce de `especes` sur une face de son dé. */
@@ -60,11 +60,11 @@ const especeDeFixture = (id: typeof ESPECE, refCareer: typeof COLONNE, profilSta
   skills: [], talents: [], source, grantGroups: [], ...(profilStandard ? { profilStandard: { id: profilStandard } } : {}),
 });
 const profilDeFixture = (id: typeof PROFIL): NonNullable<LivreDeTest['creatures.json']>[number] => ({
-  id, type: 'creatures', label: id, title: null, folder: null, source, appearance: { species: ESPECE },
+  id, type: 'creatures', label: id, titre: null, folder: null, source, appearance: { species: ESPECE },
   char: { M: 4, ...CHAR, B: 10 }, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [],
 });
 const niveauxDe = (id: typeof CARRIERE, sourceDuNiveau: typeof source): NonNullable<LivreDeTest['careerLevels.json']>[number][] => [1, 2, 3, 4].map((level) => ({
-  id: `${id}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, carriere: { id }, level, skills: [], gain: { id: 'charme' }, talents: [], trappings: [],
+  id: `${id}-${level}`, type: 'careerLevels', label: `Niveau ${level}`, carriere: { id }, niveau: level, skills: [], gain: { id: 'charme' }, talents: [], trappings: [],
   characteristics: ['force'], statut: { tier: 'bronze', standing: level }, source: sourceDuNiveau,
 }));
 
@@ -131,7 +131,7 @@ export const PNJ_A_CARACTERE = {
   ...PNJ, id: idDeFixtureSousCatalogue('generateur', 'pnj-a-caractere-de-fixture', undefined, VIDE), label: 'PNJ à caractère de fixture',
   etapes: [...PNJ.etapes, temoin, endroit], sortie: { ...PNJ.sortie, vues: ['temoin'] },
 } satisfies Generateur;
-const SOUS_REGLE = { genre: 'heros' as const, regle: { id: 'tables-de-personnage' as const } };
+const SOUS_REGLE = { genre: 'heros' as const, rule: { id: 'tables-de-personnage' as const } };
 export const CARACTERE = {
   ...enveloppe, id: idDeFixtureSousCatalogue('generateur', 'caractere-de-fixture', undefined, VIDE), label: 'Caractère de fixture',
   etapes: [temoin], sortie: SOUS_REGLE,

@@ -12,7 +12,7 @@ function fautes(effet: object): string[] {
 }
 const pose = (intrigue: object, plus: object = {}) => ({
   type: 'setObjective', id: 'o', titre: 'o', desc: 'o', ...plus,
-  intrigue: { methode: { id: RUMEUR.id }, cible: { presetId: 'dame' }, complexite: { id: 'rue' }, leviers: [{ id: 'curieuse', inverse: true }], cadres: [{ when: { kind: 'flag', expr: 'x' }, dr: -1, tactiques: ['murmure'], label: 'Cadre' }], ...intrigue },
+  intrigue: { methode: { id: RUMEUR.id }, target: { presetId: 'dame' }, complexite: { id: 'rue' }, leviers: [{ id: 'curieuse', inverse: true }], cadres: [{ when: { kind: 'flag', expr: 'x' }, dr: -1, tactiques: ['murmure'], label: 'Cadre' }], ...intrigue },
 });
 
 describe('l’intrigue posée par un objectif', () => {

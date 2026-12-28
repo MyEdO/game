@@ -52,9 +52,9 @@ const GABARITS_DE_TROLL = [
   { id: 'pierre-de-test', label: 'Troll de pierre', source: TT, characteristics: chars([0, 0, 0, 5, 0, 0, 0, 0, 0, 0]), skills: [g(10, sk('escalade'))],
     talents: [{ id: 'nomade' }, { id: 'bon-marcheur', spec: 'rocailleux' }],
     ajouteTraits: [{ id: 'armure', value: 3 }, { id: 'resistance-a-la-magie', value: 2 }, { id: 'vision-nocturne' }], exclusif: 'type-de-troll', ...TROLL_SEUL },
-  { id: 'vieux-de-test', label: 'Vieux troll', source: TT, characteristics: chars([10, 0, 10, 10, -5, 0, 0, 0, 5, 0]), mouvement: -1,
+  { id: 'vieux-de-test', label: 'Vieux troll', source: TT, characteristics: chars([10, 0, 10, 10, -5, 0, 0, 0, 5, 0]), movement: -1,
     talents: [{ id: 'bon-marcheur', choix: true }], ajouteTraits: [{ id: 'vision-nocturne' }, { id: 'insensible-a-la-douleur' }, { id: 'taille', arg: 'enorme' }], ...TROLL_SEUL },
-  { id: 'affame-de-test', label: 'Troll affamé', source: TT, characteristics: chars([10, 0, 0, 0, 10, 5, 0, -5, -10, 0]), mouvement: 1,
+  { id: 'affame-de-test', label: 'Troll affamé', source: TT, characteristics: chars([10, 0, 0, 0, 10, 5, 0, -5, -10, 0]), movement: 1,
     ajouteTraits: [{ id: 'frenesie' }, { id: 'affame' }], ...TROLL_SEUL },
   { id: 'sorciere-de-test', label: 'Sorcière troll des rivières', source: TT, characteristics: chars([0, 0, 10, 10, 5, 0, 0, 30, 20, 0]),
     skills: [g(20, sk('focalisation', 'mort'), sk('langue', 'magick'))],
@@ -64,7 +64,7 @@ const GABARITS_DE_TROLL = [
     requiert: 'riviere-de-test', ...TROLL_SEUL },
   /** TT 10 l.147-153 */
   { id: 'chaos-de-test', label: 'Troll du Chaos', source: TT, characteristics: chars([10, 0, 5, 0, 5, 0, 0, 0, 10, 0]),
-    ajouteTraits: [{ id: 'mutation', value: 2, alignement: 'khorne' }, { id: 'vomissement', confere: [{ id: 'vomi-corrupteur-de-test' }] }],
+    ajouteTraits: [{ id: 'mutation', value: 2, align: 'khorne' }, { id: 'vomissement', confere: [{ id: 'vomi-corrupteur-de-test' }] }],
     exclusif: 'type-de-troll', ...TROLL_SEUL },
 ];
 
@@ -78,7 +78,7 @@ const GABARITS = [
   { id: 'lanceur-de-test', label: 'Lanceur de sorts', source: CRB, characteristics: chars([0, 0, 0, 0, 10, 0, 0, 10, 10, 0].map((n) => n || undefined!)),
     skills: [g(10, { id: 'focalisation', choix: true }, sk('calme'), sk('esquive'), sk('intuition'), baseOuHast, sk('perception')), g(15, sk('langue', 'magick'))],
     talents: [{ pick: 1, of: [{ id: 'harmonisation-aethyrique' }, { id: 'diction-instinctive' }] }, { pick: 1, of: [{ id: 'magie-des-arcanes', choix: true }, { id: 'magie-du-chaos', choix: true }] }, { id: 'magie-mineure' }, { id: 'seconde-vue' }],
-    sorts: { mineure: 3, domaine: 3 } },
+    spells: { mineure: 3, domain: 3 } },
   { id: 'soldat-de-test', label: 'Soldat', source: TT, characteristics: chars([5, 0, 5, 5, 10, 0, 0, 0, 5, 0].map((n) => n || undefined!)),
     skills: [g(10, sk('calme'), sk('esquive'), baseOuHast)], dotations: [{ id: 'arme-simple' }, { id: 'veste-de-cuir' }, { id: 'bouclier' }, { id: 'lance' }] },
   { id: 'chef-de-test', label: 'Chef', source: TT, characteristics: chars([25, 10, 15, 15, 25, 20, 0, 10, 25, 10].map((n) => n || undefined!)),
@@ -101,16 +101,16 @@ const GABARITS = [
   ...GABARITS_DE_TROLL,
   /** TNP 14 l.11-15 ; TNP 12 l.7 */
   { id: 'monture-relevee-de-test', label: 'Monture relevée', source: TNP, characteristics: chars([0, 0, 0, 0, -25, -20, 0, 0, 0, 0]), caracteristiquesFixees: { intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
-    moitie: { characteristics: ['capacite-de-combat'], traits: ['vol'] }, mouvement: -1, ajouteTraits: [{ id: 'peur', value: 2 }], options: [{ id: 'territorial', ajouteTraits: [{ id: 'territorial' }] }],
+    moitie: { characteristics: ['capacite-de-combat'], traits: ['vol'] }, movement: -1, ajouteTraits: [{ id: 'peur', value: 2 }], options: [{ id: 'territorial', ajouteTraits: [{ id: 'territorial' }] }],
     admet: { traits: ['dresse-monture'], tailleMax: 'grande' } },
   /** TNP 08 l.13-19 */
   { id: 'liche-de-test', label: 'Liche', source: TNP, characteristics: chars([20, 20, 0, 20, 30, 0, 10, 65, 70, 20]),
     talents: [{ id: 'magie-des-arcanes', spec: 'mort' }, { id: 'magie-des-arcanes', spec: 'necromancie' }, { id: 'magie-mineure' }],
-    sorts: { mineure: 4, domaine: 8, parDomaine: [{ domaine: { id: 'necromancie' }, count: 3 }] } },
+    spells: { mineure: 4, domain: 8, parDomaine: [{ domain: { id: 'necromancie' }, count: 3 }] } },
   /** TNP 07 l.13-19 */
   { id: 'liche-mineure-de-test', label: 'Liche mineure', source: TNP, characteristics: chars([10, 20, 0, 10, 15, 0, 0, 40, 45, 10]),
     talents: [{ id: 'magie-des-arcanes' }, { id: 'magie-des-arcanes', spec: 'necromancie' }, { id: 'magie-mineure' }],
-    sorts: { mineure: 3, domaine: 2, parDomaine: [{ domaine: { id: 'necromancie' }, count: 1 }] } },
+    spells: { mineure: 3, domain: 2, parDomaine: [{ domain: { id: 'necromancie' }, count: 1 }] } },
   /** TNP 09 l.11 ; TNP 10 l.11 */
   { id: 'revenant-de-test', label: 'Revenant', source: TNP, characteristics: chars([15, 10, 10, 15, 10, 0, 0, 10, 10, 10]) },
   { id: 'champion-revenant-de-test', label: 'Champion revenant', source: TNP, characteristics: chars([30, 20, 20, 25, 20, 0, 0, 30, 40, 30]) },
@@ -121,7 +121,7 @@ const GABARITS = [
 ].map((e) => ({ type: 'creatureTemplates', ...e, characteristics: Object.fromEntries(Object.entries(e.characteristics).filter(([, n]) => n !== undefined && n !== 0)) }));
 
 const creature = (id: string, profil: readonly number[], M: number, B: number, extra: object) => ({
-  id, type: 'creatures', label: id, title: null, folder: null, char: { M, ...chars(profil), B }, appearance: { species: 'humain' },
+  id, type: 'creatures', label: id, titre: null, folder: null, char: { M, ...chars(profil), B }, appearance: { species: 'humain' },
   optionals: [], talents: [], trappings: [], spells: [], source: { book: 'livre-de-base', page: 1 }, ...extra,
 });
 /** CRB 109 l.19-39 */
@@ -552,8 +552,8 @@ describe('gabarit de créature — le Domaine que pratique un peuple (TT 11 l.25
   const NOTRE = { ...GOBELIN, id: 'gobelin-du-peuple-de-test', grantGroups: ['gobelins-et-snotlings'] };
   const AUTRE = { ...GOBELIN, id: 'gor-du-peuple-de-test', grantGroups: ['humains'] };
   const GRAND_CHAMAN = {
-    id: 'grand-chaman-de-test', type: 'creatureTemplates', label: 'Grand chaman', source: TT, characteristics: {}, talents: [{ id: 'magie-des-arcanes', choix: true }], sorts: { domaine: 2 },
-    options: [{ id: 'second-domaine', talents: [{ id: 'magie-des-arcanes', spec: 'feu' }], parDomaine: [{ domaine: { id: 'feu' }, count: 1 }] }],
+    id: 'grand-chaman-de-test', type: 'creatureTemplates', label: 'Grand chaman', source: TT, characteristics: {}, talents: [{ id: 'magie-des-arcanes', choix: true }], spells: { domain: 2 },
+    options: [{ id: 'second-domaine', talents: [{ id: 'magie-des-arcanes', spec: 'feu' }], parDomaine: [{ domain: { id: 'feu' }, count: 1 }] }],
   };
   const CHAMAN_RESERVE = { ...GRAND_CHAMAN, id: 'chaman-reserve-de-test', talents: [{ id: 'magie-des-arcanes', choix: ['bete'] }] };
   const reserve = catalogueDeTest({
@@ -592,7 +592,7 @@ describe('gabarit de créature — le Domaine que pratique un peuple (TT 11 l.25
   it('l’option qui ouvre un second Domaine en donne le Talent et les Sorts, en plus ; pas deux fois le même', () => {
     const c = spawnEnemy({ ref: NOTRE.id, gabarits: gabarit('bete', ['second-domaine']) }, 'n', undefined, sourceDeLaGraine, undefined, reserve);
     expect(c.talents.filter((x) => x.talentId === 'magie-des-arcanes').map((x) => x.spec)).toEqual(['bete', 'feu']);
-    const domaines = c.spells!.map((id) => entreeDe('spells', id, reserve)?.domainId?.id);
+    const domaines = c.spells!.map((id) => entreeDe('spells', id, reserve)?.domain?.id);
     expect([c.spells!.length, domaines.filter((x) => x === 'feu').length]).toEqual([3, 1]);
     expect(refus(NOTRE.id, 'feu', ['second-domaine'])).toBe(1);
   });

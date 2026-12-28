@@ -23,7 +23,7 @@ export const famille = 'entite';
 const composantesDePrenoms = z.array(z.string().regex(/^\S+$/, 'La composante doit former un seul mot.')).min(1);
 
 /** Le document de chaque tableau de couleur, qui porte son dé. LDB 05 l.744, l.758 */
-export const FICHIER_DU_TABLEAU = { eyes: fichierDesYeux, hairs: fichierDesCheveux } as const;
+export const FICHIER_DU_TABLEAU = { yeux: fichierDesYeux, cheveux: fichierDesCheveux } as const;
 const TABLEAUX_DE_COULEUR = Object.keys(FICHIER_DU_TABLEAU) as (keyof typeof FICHIER_DU_TABLEAU)[];
 
 /** Chaque tableau de couleur d'une race couvre le dé de son tableau. */
@@ -80,8 +80,8 @@ const champs = {
   nomDEmprunt: ref('race').optional(),
   age: jetDeRaceSchema,
   taille: jetDeRaceSchema,
-  eyes: tableauDesYeuxSchema,
-  hairs: tableauDeCouleurSchema,
+  yeux: tableauDesYeuxSchema,
+  cheveux: tableauDeCouleurSchema,
   echanges: echangesDeRaceSchema.optional(),
   adaptations: z.array(adaptationDeCarriereSchema).min(1).optional(),
 };
@@ -112,10 +112,10 @@ const doc = document(
     nomDEmprunt: { label: 'Nom d’emprunt', hint: 'Race dont la banque de noms s’offre aussi à cette race' },
     age: { label: 'Jet d’Âge', hint: 'Dés de l’Âge de départ de cette race' },
     taille: { label: 'Jet de Taille', hint: 'Dés de la Taille de départ de cette race, en cm' },
-    eyes: { label: 'Couleur des yeux', hint: 'Tableau de couleur des yeux de cette race' },
+    yeux: { label: 'Couleur des yeux', hint: 'Tableau de couleur des yeux de cette race' },
     echanges: { label: 'Échanges de dotations', hint: 'Dotations et Compétences d’armes de carrière que cette race peut échanger' },
     adaptations: { label: 'Adaptations de Carrières', hint: 'Niveaux de Carrière que des origines de cette race adaptent' },
-    hairs: { label: 'Couleur des cheveux', hint: 'Tableau de couleur des cheveux de cette race' },
+    cheveux: { label: 'Couleur des cheveux', hint: 'Tableau de couleur des cheveux de cette race' },
   },
   {
     codex: { keys: ['races'] },

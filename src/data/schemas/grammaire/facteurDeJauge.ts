@@ -9,7 +9,7 @@ import { sourceRefSchema } from './valeurs/source';
 export const facteurDeJaugeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   id: z.string().min(1),
   label: z.string().min(1),
-  effect: effetSigneSchema,
+  effet: effetSigneSchema,
   groupe: z.string().min(1).optional(),
   /** SWC 03 l.418 ; HEPG 46 l.83 */
   aBord: structureDuDomaine(nommerChamps(z.strictObject({ when: conditionDuPorteurSchema, min: z.number().int().min(1) }), {
@@ -20,7 +20,7 @@ export const facteurDeJaugeSchema = structureDuDomaine(nommerChamps(z.strictObje
 }), {
   id: { label: 'Identifiant' },
   label: { label: 'Libellé' },
-  effect: { label: 'Effet' },
+  effet: { label: 'Effet' },
   groupe: { label: 'Groupe non cumulatif', texte: { regime: 'technique' } },
   aBord: { label: 'Compté tant qu’il y a, à bord' },
   source: { label: 'Source' },

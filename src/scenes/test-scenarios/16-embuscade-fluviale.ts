@@ -55,7 +55,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
         { entityId: { id: 'barge-du-groupe' }, side: 'allie' },
         ...[...LANCEURS, ...TIREURS].map((id) => ({ entityId: { id } })),
       ],
-      grappins: [{ coque: { id: 'barge-pirate' }, cible: { id: 'barge-du-groupe' }, lanceurs: LANCEURS.map((id) => ({ id })), BE: 3, B: 8 }],
+      grappins: [{ coque: { id: 'barge-pirate' }, target: { id: 'barge-du-groupe' }, lanceurs: LANCEURS.map((id) => ({ id })), BE: 3, B: 8 }],
       deroute: { premierTest: 0, difficulty: 'accessible', abordage: { difficulty: 'intermediaire', fuiteDesAbordeurs: 50 } },
     },
   ],

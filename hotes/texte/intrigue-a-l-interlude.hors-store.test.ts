@@ -25,7 +25,7 @@ const SALON: TestScenario = {
       triggers: [{ id: 'sortie', rect: { x: 3, y: 0, w: 5, h: 8 }, once: true, flow: flowFromEffects([
         {
           type: 'setObjective', id: 'pacte', titre: 'Le pacte', desc: 'Rallier la dame.', when: { kind: 'intrigue', objectif: 'pacte', adhesion: { id: 'interet-passager' } },
-          intrigue: { methode: { id: 'intrigue' }, cible: { presetId: 'dame' }, complexite: { id: 'mineure' }, leviers: [{ id: 'cherche-un-ami' }] },
+          intrigue: { methode: { id: 'intrigue' }, target: { presetId: 'dame' }, complexite: { id: 'mineure' }, leviers: [{ id: 'cherche-un-ami' }] },
         },
         { type: 'interlude', semaines: 3 },
       ]) }],

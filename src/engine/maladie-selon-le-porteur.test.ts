@@ -19,8 +19,8 @@ const aveugle = (value: number) => [{ op: 'condition', id: { id: 'aveugle' }, va
 const est = (id: string) => ({ kind: 'has', who: 'target', what: 'group', ref: { id } });
 const LARMES = 'larmes-fx';
 const TENACE = 'tenace-fx';
-const larmesTenaces = [{ symptom: LARMES, severity: 'moderee' }, { symptom: TENACE, difficulty: 'accessible' }];
-const maladie = (id: string, champs: object) => ({ id, type: 'maladies', label: id, desc: 'Maladie du banc.', source, contractDifficulty: 'accessible', incubation: jours(0), duration: jours(3), symptoms: [{ symptom: LARMES, severity: 'moderee' }], ...champs });
+const larmesTenaces = [{ symptom: LARMES, gravite: 'moderee' }, { symptom: TENACE, difficulty: 'accessible' }];
+const maladie = (id: string, champs: object) => ({ id, type: 'maladies', label: id, desc: 'Maladie du banc.', source, contractDifficulty: 'accessible', incubation: jours(0), duration: jours(3), symptoms: [{ symptom: LARMES, gravite: 'moderee' }], ...champs });
 const cat = catalogueAvec({
   'groups.json': [{ id: 'trapus-fx', type: 'groups', label: 'Trapus' }, { id: 'sveltes-fx', type: 'groups', label: 'Sveltes' }] as never,
   'symptoms.json': [
@@ -32,15 +32,15 @@ const cat = catalogueAvec({
     maladie('larmoyante-fx', {
       symptoms: larmesTenaces,
       selonLePorteur: [
-        { porteur: est('trapus-fx'), contractDifficulty: 'intermediaire', symptoms: [{ symptom: LARMES, severity: 'grave' }, { symptom: 'rancune-fx' }] },
+        { porteur: est('trapus-fx'), contractDifficulty: 'intermediaire', symptoms: [{ symptom: LARMES, gravite: 'grave' }, { symptom: 'rancune-fx' }] },
         { porteur: est('sveltes-fx'), contractDifficulty: 'facile', symptoms: [{ symptom: LARMES }] },
       ],
       prolongations: [{ fois: 2, evitable: true, ops: [{ op: 'charDamage', characteristic: 'endurance', amount: 5 }] }],
     }),
-    maladie('bilieuse-fx', { endTestDifficulty: 'accessible', symptoms: [{ symptom: LARMES, severity: 'moderee' }, { symptom: 'rancune-fx' }],
-      prolongations: [{ fois: 1, ops: [{ op: 'aggravateSymptom', symptom: { id: 'rancune-fx' }, severity: 'moderee' }] },
+    maladie('bilieuse-fx', { endTestDifficulty: 'accessible', symptoms: [{ symptom: LARMES, gravite: 'moderee' }, { symptom: 'rancune-fx' }],
+      prolongations: [{ fois: 1, ops: [{ op: 'aggravateSymptom', symptom: { id: 'rancune-fx' }, gravite: 'moderee' }] },
         { fois: 2, evitable: true, ops: [{ op: 'charDamage', characteristic: 'endurance', amount: 5 }] },
-        { fois: 2, ops: [{ op: 'aggravateSymptom', symptom: { id: 'rancune-fx' }, severity: 'grave' }] }] }),
+        { fois: 2, ops: [{ op: 'aggravateSymptom', symptom: { id: 'rancune-fx' }, gravite: 'grave' }] }] }),
   ] as never,
 }, { regles: {}, coeur: '4e' }); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 
@@ -52,7 +52,7 @@ function malade(groups: readonly string[] = [], id = 'larmoyante-fx'): Combatant
 }
 const jouer = (c: Combatant, ops: GameOp[], ctx: Partial<OpsCtx> = {}) => applyOps(c, ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Remède du banc', ...ctx });
 const prolonger = (c: Combatant, marge = -1) => { c.diseases![0].endTestPending = true; applyDiseasePersist(c, c.diseases![0].id, issueDeMarge(marge), auxDes(desDuTest, cat), cat); };
-const rancune = (c: Combatant) => c.diseases![0].symptoms.find((s) => s.symptom === 'rancune-fx')?.severity;
+const rancune = (c: Combatant) => c.diseases![0].symptoms.find((s) => s.symptom === 'rancune-fx')?.gravite;
 const cecite = (c: Combatant): number => diseasePassiveOps(c, cat).reduce((n, { op }) => (op.op === 'condition' ? Math.max(n, Number(op.value)) : n), 0);
 
 it.each(PEUPLES.map(([nom, groups], i) => [nom, groups, (['accessible', 'intermediaire', 'facile'] as const)[i], ([2, 3, 1] as const)[i]] as const))(
@@ -104,7 +104,7 @@ it.each([[1, 'moderee', 0], [2, 'grave', 5]] as const)('muée après %i prolonga
   for (let i = 0; i < fois; i++) prolonger(c);
   const reste = c.diseases![0].minutesLeft;
   jouer(c, [{ op: 'muerLaMaladie', disease: { id: 'larmoyante-fx' }, into: { id: 'bilieuse-fx' } } as never]);
-  expect(c.diseases).toMatchObject([{ id: 'bilieuse-fx', minutesLeft: reste, prolongee: fois, symptoms: [{ symptom: LARMES }, { symptom: 'rancune-fx', severity }] }]);
+  expect(c.diseases).toMatchObject([{ id: 'bilieuse-fx', minutesLeft: reste, prolongee: fois, symptoms: [{ symptom: LARMES }, { symptom: 'rancune-fx', gravite: severity }] }]);
   expect(depart - c.characteristics.endurance).toBe(perte);
 });
 
@@ -113,7 +113,7 @@ it('la mue garde la gravité et l’atténuation des symptômes déjà portés (
   jouer(c, [{ op: 'attenuateSymptom', disease: { id: 'larmoyante-fx' }, symptom: { id: LARMES }, durationHours: 24 } as never]);
   const avant = cecite(c);
   jouer(c, [{ op: 'muerLaMaladie', disease: { id: 'larmoyante-fx' }, into: { id: 'bilieuse-fx' } } as never]);
-  expect([avant, cecite(c), c.diseases![0].symptoms[0].severity]).toEqual([2, 2, 'grave']);
+  expect([avant, cecite(c), c.diseases![0].symptoms[0].gravite]).toEqual([2, 2, 'grave']);
 });
 
 it.each([[[], [0, 0, 0, 1, 2, 2]], [['trapus-fx'], [0, 0, 0, 1, 2, 3]]] as const)('l’écoulement essuyé revient trois Rounds plus tard, un pion par Round (l.23) — groupes %s', (groups, attendu) => {

@@ -13,7 +13,7 @@ const MPT = 2;
 const PORTEE_12M: SpellRange = { kind: 'distance', value: 12, unite: 'm' };
 
 const forme = (target: SpellTarget, paliers: { zone: number; range: number }, range: SpellRange = PORTEE_12M) =>
-  formeDeLaZdE({ target, range, family: 'arcane' }, LANCEUR, paliers, MPT);
+  formeDeLaZdE({ target, range, famille: 'arcane' }, LANCEUR, paliers, MPT);
 
 describe('formeDeLaZdE : l’axe Zone multiplie la dimension que nomme la Cible', () => {
   it.each<[string, SpellTarget, unknown, unknown]>([

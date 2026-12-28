@@ -61,7 +61,7 @@ const cat = catalogueDeTest({
     { ...etat, id: 'a-terre', label: 'À Terre', nonCumulable: true, passive: [{ op: 'testMod', amount: -20, movementOnly: true }] },
     { ...etat, id: 'aveugle', label: 'Aveuglé' },
     { ...etat, id: 'brise', label: 'Brisé' },
-    { ...etat, id: 'empetre', label: 'Empêtré', recover: { characteristic: 'force', opposedBy: 'source', enjeu: 'Se libérer.', form: 'descripteur' } },
+    { ...etat, id: 'empetre', label: 'Empêtré', recover: { characteristic: 'force', opposedBy: 'source', stake: 'Se libérer.', form: 'descripteur' } },
     { ...etat, id: 'hemorragique', label: 'Hémorragique' },
     { ...etat, id: 'inconscient', label: 'Inconscient', nonCumulable: true },
     { ...etat, id: 'munition-logee', label: 'Munition logée' },
@@ -87,7 +87,7 @@ const cat = catalogueDeTest({
     } }] },
     { ...trait, id: 'regeneration', label: 'Régénération', effects: [{ trigger: 'onRoundStart', on: 'soi', flow: {
       kind: 'si', condition: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '>=', value: 1 },
-      alors: opsVers('target', { op: 'rollThreshold', sides: 10, thresholds: [{ atLeast: 1, ops: [{ op: 'heal', amount: { rolled: true } }] }] }),
+      alors: opsVers('target', { op: 'rollThreshold', sides: 10, seuils: [{ atLeast: 1, ops: [{ op: 'heal', amount: { rolled: true } }] }] }),
     } }] },
     { ...trait, id: 'affame', label: 'Affamé', effects: [{ trigger: 'onKill', on: 'soi', flow: {
       kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'accessible' }, reussite: EMPTY_FLOW,
@@ -393,7 +393,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     const caster = { id: 'c', woundsCurrent: 12, woundsMax: 12, size: 4, cranDeTaille: 4, advantage: 1, camp: 'groupe' as const, groups: [], talents: [{ id: 'magie-des-arcanes', spec: 'feu' }], traits: [], conditions: {} as Record<string, number>, chars: {} as Record<string, number> }; // Grande (4), mage de Feu
     const ctx = { flags: {}, gameTime: 0, target, caster };
     expect(evalCondition({ kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '>=', value: 1 }, ctx, cat)).toBe(true);
-    expect(evalCondition({ kind: 'compare', subject: { who: 'target', condition: 'brise' }, op: '>=', value: 3 }, ctx, cat)).toBe(true); // valeur d'État (stacks)
+    expect(evalCondition({ kind: 'compare', subject: { who: 'target', etat: 'brise' }, op: '>=', value: 3 }, ctx, cat)).toBe(true); // valeur d'État (stacks)
     expect(evalCondition({ kind: 'compare', subject: { who: 'caster', field: 'woundsCurrent' }, op: '>', value: 10 }, ctx, cat)).toBe(true); // données du LANCEUR
     // ACTEUR-vs-ACTEUR : « cible plus petite que l'attaquant » (Attaque caudale)
     expect(evalCondition({ kind: 'compare', subject: { who: 'target', field: 'cranDeTaille' }, op: '<', value: { who: 'caster', field: 'cranDeTaille' } }, ctx, cat)).toBe(true);
@@ -416,7 +416,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
 
   it('op rollThreshold : UN d10 → soin = la valeur du dé via Formula {rolled}', () => {
     const c = mk({ wounds: blessuresDeBase(20, 0) });
-    opsAuxDes(c, [{ op: 'rollThreshold', sides: 10, thresholds: [{ atLeast: 1, ops: [{ op: 'heal', amount: { rolled: true } }] }] }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest }, deFixe(7));
+    opsAuxDes(c, [{ op: 'rollThreshold', sides: 10, seuils: [{ atLeast: 1, ops: [{ op: 'heal', amount: { rolled: true } }] }] }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest }, deFixe(7));
     expect(c.wounds.current).toBe(7);
   });
 
@@ -738,7 +738,7 @@ describe('Traits conférés par une attaque, Difficulté portée par l’État',
   it('l’État `argDifficulty` d’un Trait prend la Difficulté de l’arg, et reste posé sans arg (LDB 85 l.423, l.425)', () => {
     const opsDuVenin = (arg?: string) => effectSourcesOf(mk({ traits: [{ id: 'venin', ...(arg ? { arg } : {}) }] }), objetDuTest, undefined, cat)
       .find((s) => s.key === 'trait:venin')!.effects.flatMap((e) => spellEffectOps(e.flow));
-    expect(opsDuVenin('difficile')).toEqual([{ op: 'condition', id: { id: 'empoisonne' }, difficulte: 'difficile' }]);
+    expect(opsDuVenin('difficile')).toEqual([{ op: 'condition', id: { id: 'empoisonne' }, difficulty: 'difficile' }]);
     expect(opsDuVenin()).toEqual([{ op: 'condition', id: { id: 'empoisonne' } }]);
   });
   it('le Test qui élimine Empoisonné prend la Difficulté que l’État porte', () => {

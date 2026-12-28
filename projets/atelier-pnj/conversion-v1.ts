@@ -279,8 +279,8 @@ function convertirUnPnj(v1: PnjV1, id: string): { pnj: PnjDeLaV2; pertes: string
   const inventaire = Object.fromEntries(v1.it.flatMap((x) => (x.i ? garde('Possession', 'trappings', x.i, x.i) : [])
     .map((id): [string, ObjetDAuteur] => [id, x.nb && x.nb > 1 ? { porte: true, count: x.nb } : true])));
   const objetsLibres = v1.it.flatMap((x) => {
-    const text = x.t ?? (x.c ? libelleDe('creatures', x.c) : undefined);
-    return text ? [{ text, ...(x.nb && x.nb > 1 ? { count: { fixed: x.nb } } : {}) }] : [];
+    const texte = x.t ?? (x.c ? libelleDe('creatures', x.c) : undefined);
+    return texte ? [{ texte, ...(x.nb && x.nb > 1 ? { count: { fixed: x.nb } } : {}) }] : [];
   });
   const bourse = bourseV1(v1.purseV);
   const espece = v1.origin && auCatalogue('species', v1.origin) ? v1.origin : undefined;

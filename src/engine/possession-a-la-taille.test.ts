@@ -37,18 +37,18 @@ const objet = (id: string, champs: Partial<Objet>): Objet => ({
 const arme = (id: string, champs: Partial<Objet> = {}): Objet =>
   objet(id, { categorie: 'melee', subType: { id: 'base' }, reach: 'Moyenne', damage: { plusBF: true, flat: 4 }, ...champs } as Partial<Objet>);
 const armure = (id: string, champs: Partial<Objet> = {}): Objet =>
-  objet(id, { accord: 'feminin', categorie: 'armor', subType: { id: 'cuir-souple' }, loc: 'Corps', pa: 1, enc: 2, ...champs } as Partial<Objet>);
+  objet(id, { accord: 'feminin', categorie: 'armor', subType: { id: 'cuir-souple' }, localisation: 'Corps', pa: 1, enc: 2, ...champs } as Partial<Objet>);
 
 const livre = (coeur: '4e' | '5e'): LivreDeTest => ({
   coeur,
   'regles.json': [{
     id: 'possession-pas-a-sa-taille', type: 'regles', label: 'Possession pas prévue pour sa taille', source,
-    rangees: [{ id: 'possession-pas-a-sa-taille', label: 'Possession pas à sa taille', valeur: -20, famille: 'jet' }],
+    rangees: [{ id: 'possession-pas-a-sa-taille', label: 'Possession pas à sa taille', value: -20, famille: 'jet' }],
   }, BAREME_DE_TEST],
   'reglesOptionnelles.json': REGLES_DU_COMBAT,
   'skills.json': [{ id: 'langue', type: 'skills', label: 'Langue', source, characteristic: 'intelligence', acces: 'avancee' }],
   'sizes.json': {
-    id: 'sizes', type: 'sizes', label: 'Barèmes de la fixture', source, valeur: {}, provenanceDeLaValeur: { maison: 'fixture' },
+    id: 'sizes', type: 'sizes', label: 'Barèmes de la fixture', source, value: {}, provenanceDeLaValeur: { maison: 'fixture' },
     blessures: BLESSURES_DU_BANC, cranCRB: CRANS, compteAuSurnombre: barre(() => 1), shipboardEnc: barre((_, i) => i), vehicleEnc: barre((_, i) => i), footprintSide: barre(() => 1),
     versionDePossession: {
       facteurs: { grande: { enc: 2, price: 2 } }, sauf: ['nourriture-boisson-et-hebergement'], armureParCran: { enc: 1, price: 2 },
@@ -60,7 +60,7 @@ const livre = (coeur: '4e' | '5e'): LivreDeTest => ({
     arme('massue-de-fixture', { sizeFor: 'grande', enc: 3 }),
     arme('pistolet-a-repetition', { categorie: 'ranged', subType: { id: 'base' } } as unknown as Partial<Objet>),
     armure('veste-de-fixture'),
-    armure('calotte-de-fixture', { loc: 'Tête', enc: 1 }),
+    armure('calotte-de-fixture', { localisation: 'Tête', enc: 1 }),
     objet('ration-de-fixture', { subType: { id: 'nourriture-boisson-et-hebergement' } }),
     objet('lorgnon-de-fixture', { passive: [{ op: 'skillMod', skill: { id: 'langue' }, mod: 20 }] } as Partial<Objet>),
   ],

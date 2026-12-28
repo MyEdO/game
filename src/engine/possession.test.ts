@@ -28,7 +28,7 @@ import { moralDeTest } from './moralDeTest.testkit';
 const source = { book: 'ennemi-dans-l-ombre-compagnon', page: 24 };
 type CreatureDeTest = NonNullable<LivreDeTest['creatures.json']>[number];
 const creature = (id: string, label: string, traits: CreatureDeTest['traits'], extra: Partial<CreatureDeTest> = {}): CreatureDeTest => ({
-  id, type: 'creatures', label, title: null, folder: 'Bêtes de test',
+  id, type: 'creatures', label, titre: null, folder: 'Bêtes de test',
   char: { M: 4, 'capacite-de-combat': 25, 'capacite-de-tir': null, force: 30, endurance: 45, initiative: 20, agilite: 30, dexterite: null, intelligence: 10, 'force-mentale': 10, sociabilite: 10, B: 12 },
   traits, optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: 'humain' }, source, ...extra,
 });
@@ -67,7 +67,7 @@ const cat = catalogueDeTest({
   ],
   'talents.json': [{ id: 'petit', type: 'talents', label: 'Petit', max: 1, test: null, specs: [], size: 'petite', source }],
   'sizes.json': {
-    id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Barèmes de test', source,
+    id: 'sizes', type: 'sizes', value: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Barèmes de test', source,
     blessures: BLESSURES_DU_BANC, cranCRB: { minuscule: 0, tresPetite: 0, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 },
     compteAuSurnombre: { minuscule: 0, tresPetite: 0, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 },
     shipboardEnc: { minuscule: 0, tresPetite: 1, petite: 3, moyenne: 6, grande: 18, enorme: 54, monstrueuse: 162 },

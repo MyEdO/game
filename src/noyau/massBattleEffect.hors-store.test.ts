@@ -27,7 +27,7 @@ const catalogue = catalogueDeTest({
     ] as const).map(([id, sceneKind, chains]) => ({
       id, sceneKind, type: 'activities' as const, label: id, icon: 'action/attaquer' as const, source,
       contexts: ['bataille-round' as const],
-      ...(chains ? { outcomes: [{ on: 'echec' as const, chains: chains.map((c) => idDeFixtureSousCatalogue('sceneDeBataille', c, undefined, catalogueDeTest({}))) }] } : {}),
+      ...(chains ? { issues: [{ on: 'echec' as const, chains: chains.map((c) => idDeFixtureSousCatalogue('sceneDeBataille', c, undefined, catalogueDeTest({}))) }] } : {}),
     })),
   ],
 });

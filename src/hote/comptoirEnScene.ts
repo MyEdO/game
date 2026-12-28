@@ -457,7 +457,7 @@ function magique(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
     if (regard.plusieurs) return choix('pieceCapacite', v.valeur);
     return retenus.length === 1 && retenus[0].valeur === v.valeur ? undefined : { suite: [...retenus.filter((r) => r.valeur !== v.valeur), ...(retenus.some((r) => r.valeur === v.valeur) ? [] : [v])].map((r) => choix('pieceCapacite', r.valeur)) };
   };
-  const domaineDe = (id: string) => { const sort = entreeDe('spells', id, cat); return sort?.domainId ? garanti(entreeDe('domains', sort.domainId.id, cat), id, 'Domaine du Sort').label : garanti(sort, id, 'Sort au catalogue').ecole; };
+  const domaineDe = (id: string) => { const sort = entreeDe('spells', id, cat); return sort?.domain ? garanti(entreeDe('domains', sort.domain.id, cat), id, 'Domaine du Sort').label : garanti(sort, id, 'Sort au catalogue').ecole; };
   const rayons = new Map<string, TuileAuComptoir[]>();
   const auRayon = (nom: string, tuile: TuileAuComptoir) => rayons.set(nom, [...(rayons.get(nom) ?? []), tuile]);
   if (pris && suivant) for (const v of suivant.valeurs) {

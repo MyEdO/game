@@ -83,7 +83,7 @@ describe('C10 — l’Événement tiré pour un héros se désigne par sa rangé
       ...AJOUTS,
       'tables.json': [...AJOUTS['tables.json'], {
         id: 'table-vieil-ami-fixture', type: 'tables', kind: 'tiree', label: 'Table du vieil ami de fixture', source: sourceDuCoeur('4e'), die: { n: 1, sides: 1 },
-        enjeu: { key: { dataset: 'combat', kind: 'interlude-evenement' } },
+        stake: { key: { dataset: 'combat', kind: 'interlude-evenement' } },
         remplace: { tables: ['tableau-des-evenements'], when: { kind: 'always' } },
         entries: [{ id: VIEIL_AMI, min: 1, max: 1, label: 'Vieil ami de fixture', ops: [] }],
       }],

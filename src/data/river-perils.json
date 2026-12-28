@@ -7,7 +7,7 @@
       "id": "debris",
       "label": "Débris flottants",
       "kind": "navigation",
-      "onFail": {
+      "echec": {
         "hullHits": 2,
         "damagePerHit": 10
       },
@@ -30,7 +30,7 @@
           }
         },
         "enduranceMult": 10,
-        "wounds": {
+        "blessures": {
           "dice": {
             "n": 2,
             "sides": 10
@@ -198,7 +198,7 @@
       "kind": "navigation",
       "difficulty": "complexe",
       "manoeuvre": true,
-      "onFail": {
+      "echec": {
         "hullHits": 1,
         "damagePerHit": 12,
         "plusDR": true,

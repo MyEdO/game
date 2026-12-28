@@ -372,7 +372,7 @@ describe('la faim qu’un repas lève se dit par son fait (LDB 18 l.337-343)', (
     const ogre = hero({ id: 'o', label: 'Ogre', traits: [{ id: 'ogre' }] });
     banc.setState({ party: [ogre, repu()], battle: null });
     const { scene } = scenarioDeVoyage.construire(idsDeTest, banc.getState().catalogue);
-    const repas = scene?.dialogues?.flatMap((d) => d.nodes).flatMap((n) => n.choices ?? []).find((c) => c.id === 'juste-repas');
+    const repas = scene?.dialogues?.flatMap((d) => d.nodes).flatMap((n) => n.choix ?? []).find((c) => c.id === 'juste-repas');
     nePeutPasDifferer(applyEffects(banc.getState, banc.setState, [garanti(repas?.flow?.kind === 'sequence' ? repas.flow.etapes[0] : undefined, 'juste-repas', 'effet du repas')].flatMap((f) => (f.kind === 'effet' ? [f.effet] : []))), 'rest.hors-store.test');
     expect(banc.getState().party.map((h) => h.hunger?.coveredDay)).toEqual([true, true]);
   });

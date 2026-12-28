@@ -34,7 +34,7 @@ describe('Scénario « Effets scriptés » : moteurs orphelins câblés à un d�
     const [blesse] = banc.getState().party;
     blesse.wounds = { ...blesse.wounds, current: blesse.wounds.current - 3 }; // un patient à soigner
     creditBourse(banc.getState, banc.setState, blesse.id, { gold: 0, silver: 5, brass: 0 }); // l'acte tarifé s'offre
-    const choice = scene.dialogues.find((d) => d.id === 'dlg-medecin')!.nodes[0].choices[0];
+    const choice = scene.dialogues.find((d) => d.id === 'dlg-medecin')!.nodes[0].choix[0];
     runFlow(banc.getState, banc.setState, choice.flow!);
     const medic = banc.getState().medic;
     expect(medic?.npc?.id).toBe('medecin');
@@ -61,7 +61,7 @@ describe('Scénario « Effets scriptés » : moteurs orphelins câblés à un d�
     hero.characteristics = { ...hero.characteristics, 'force-mentale': 10 }; // Calme Accessible (+20) → cible basse, échec garanti à la graine 1
     banc.setState({ party: [...banc.getState().party] });
     seedBattleRng(1);
-    const choice = scene.dialogues.find((d) => d.id === 'dlg-messager')!.nodes[0].choices[0];
+    const choice = scene.dialogues.find((d) => d.id === 'dlg-messager')!.nodes[0].choix[0];
     runFlow(banc.getState, banc.setState, choice.flow!);
     draineCascade(banc.getState, 10, undefined, (e) => (e.kind === 'traitDeTraumatisme' ? PSY.animosite : e.kind === 'cibleAcquise' ? ciblePsy.groupe('elfe') : undefined));
     expect(banc.getState().party[0].psychTraits).toEqual([{ type: PSY.animosite, cible: ciblePsy.groupe('elfe') }]);

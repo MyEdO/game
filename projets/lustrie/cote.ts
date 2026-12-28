@@ -18,7 +18,7 @@ const adaptation = 'Coûts de la compagnie sur la côte de Lustrie, valeurs d’
 /** Les quatre établissements de la compagnie se paient sur le fret de la colonie. Ils ne portent ni apport ni
  * consommation de ravitaillement et ne figurent pas dans les paliers de croissance du livre. */
 const niveau = (enc: number, sorte: string) => ({
-  cout: { montant: { brass: 0 }, objets: [{ cargo: { id: 'bois-mer' }, enc }], payeur: 'groupe' },
+  price: { montant: { brass: 0 }, objets: [{ cargo: { id: 'bois-mer' }, enc }], payeur: 'groupe' },
   prerequis: { kind: 'not', of: { kind: 'etablissements', sortes: [sorte], min: 1 } },
   maison: adaptation,
 });

@@ -64,7 +64,7 @@ describe('compendium', () => {
     const { idDe, ref } = await import('../../../src/data/schemas/grammaire/ref');
     const source = { book: 'codex-test-livre-renvois', page: 1 };
     const desc = 'Entrée de recette du pont.';
-    setDataset('books', [...datasetArray('books'), { id: source.book, label: 'Livre de test', type: 'books', abbr: 'CTR', language: null, folder: null }]);
+    setDataset('books', [...datasetArray('books'), { id: source.book, label: 'Livre de test', type: 'books', abbr: 'CTR', langue: null, folder: null }]);
     const competence = {
       id: 'codex-test-competence-renvois', label: 'Cartographie des brumes', type: 'skills' as const,
       characteristic: 'intelligence' as const, acces: 'base' as const, source, desc,
@@ -83,7 +83,7 @@ describe('compendium', () => {
       const level = index + 1;
       return {
         id: `${carriere.id}-${level}`, label: `Traceur au rang ${level}`, type: 'careerLevels' as const,
-        carriere: referenceDeCarriere, level, characteristics: [...characteristics],
+        carriere: referenceDeCarriere, niveau: level, characteristics: [...characteristics],
         skills: level === 1 || level === 4 ? [{ id: competence.id }] : [], talents: [], trappings: [],
         statut: { tier: 'bronze' as const, standing: 1 }, source,
       };
@@ -231,7 +231,7 @@ describe('compendium', () => {
 
   it('offre les psychologies qualifiées d’un Trait, enregistre le choix et peut le vider', () => {
     const source = { book: 'codex-test-livre-psychologie', page: 1 };
-    setDataset('books', [...datasetArray('books'), { id: source.book, label: 'Livre de test', type: 'books', abbr: 'CTP', language: null, folder: null }]);
+    setDataset('books', [...datasetArray('books'), { id: source.book, label: 'Livre de test', type: 'books', abbr: 'CTP', langue: null, folder: null }]);
     const initiale = { id: 'codex-test-psychologie-initiale', label: 'Psychologie initiale', type: 'psychology' as const, marqueCouleur: '#c0301e', rendu: null, desc: 'Psychologie de test.', source };
     const autre = { ...initiale, id: 'codex-test-psychologie-remplacement', label: 'Psychologie de remplacement' };
     const exclue = { ...initiale, id: 'codex-test-psychologie-exclue', label: 'Immunité de test', psychImmune: true };
@@ -401,7 +401,7 @@ describe('compendium', () => {
       {
         categorie: 'races', id: 'gnome', chemin: 'hairs/entries/0', max: 20,
         poser: () => {
-          setDataset('races', datasetArray('races').map((race) => (race.id === 'gnome' ? { ...race, hairs: { ...race.hairs, entries: [couleur] } } : race)));
+          setDataset('races', datasetArray('races').map((race) => (race.id === 'gnome' ? { ...race, cheveux: { ...race.cheveux, entries: [couleur] } } : race)));
         },
       },
       {

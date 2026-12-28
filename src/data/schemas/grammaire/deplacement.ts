@@ -39,12 +39,12 @@ export const BORDS_DU_VEHICULE = { collection: 'bords', catalogue: 'bords du vé
 export const bordDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
   places: z.number().int().positive(),
-  ferme: z.literal(true).optional(),
+  closed: z.literal(true).optional(),
   trappe: ref('station').optional(),
   ouvertPar: ref('etat').optional(),
   /** EW 16 l.17 */
   chargement: z.number().positive().optional(),
-}).refine((b) => b.ferme || !b.ouvertPar, { path: ['ouvertPar'], message: 'seul un bord fermé dit l’État qui l’ouvre.' }), { id: { label: 'identifiant', texte: { regime: 'technique' } }, places: { label: 'places' }, ferme: { label: 'fermé' }, trappe: { label: 'trappe', hint: 'La station par où il s’ouvre : personne pour la garder, et qui est monté dessus frappe dedans' }, ouvertPar: { label: 'État qui l’ouvre' }, chargement: { label: 'chargement', hint: 'Les Points d’Encombrement qu’il contient, en plus de ses places' } }), { raison: 'les places à bord d’un véhicule du catalogue', ticket: 7491 });
+}).refine((b) => b.closed || !b.ouvertPar, { path: ['ouvertPar'], message: 'seul un bord fermé dit l’État qui l’ouvre.' }), { id: { label: 'identifiant', texte: { regime: 'technique' } }, places: { label: 'places' }, closed: { label: 'fermé' }, trappe: { label: 'trappe', hint: 'La station par où il s’ouvre : personne pour la garder, et qui est monté dessus frappe dedans' }, ouvertPar: { label: 'État qui l’ouvre' }, chargement: { label: 'chargement', hint: 'Les Points d’Encombrement qu’il contient, en plus de ses places' } }), { raison: 'les places à bord d’un véhicule du catalogue', ticket: 7491 });
 
 /** Ce que chaque point de sa réserve fait parcourir à un véhicule. EW 18 l.31-35 */
 export const marcheDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
@@ -84,14 +84,14 @@ export const pieceMonteeSchema = nommerChamps(z.strictObject({
   engin: ref(idDe('engin', undefined, { nue: true })),
   /** Absent : pivot libre (`inFireArc`). */
   side: posteSideSchema.optional(),
-  ammo: coffreDePieceSchema.optional(),
+  munitions: coffreDePieceSchema.optional(),
   /** EW 19 l.7 */
   cout: coutEnReserveSchema.optional(),
   /** EW 19 l.5 */
   unParRound: z.literal(true).optional(),
   /** La station du véhicule où ses servants se tiennent. EW 16 l.17-31 */
   station: ref('station').optional(),
-}), { engin: { label: 'pièce' }, side: { label: 'côté' }, ammo: { label: 'munitions', texte: { regime: 'technique' } }, cout: { label: 'prix du tir' }, unParRound: { label: 'un seul tir par Round' }, station: { label: 'station' } });
+}), { engin: { label: 'pièce' }, side: { label: 'côté' }, munitions: { label: 'munitions', texte: { regime: 'technique' } }, cout: { label: 'prix du tir' }, unParRound: { label: 'un seul tir par Round' }, station: { label: 'station' } });
 
 export type PieceMontee = z.output<typeof pieceMonteeSchema>;
 
@@ -108,7 +108,7 @@ export const propulsionApporteeSchema = structureDuDomaine(nommerChamps(z.strict
   m: recordDIds('voieDeDeplacement', z.number().positive()).optional(),
 }), { propulsion: { label: 'Propulsion' }, m: { label: 'Mouvement par voie' } }), { raison: 'la propulsion qu’une Amélioration de navire ajoute', ticket: 7491 });
 
-/** Ce que brûle une propulsion : `cargaison.enc` de cette marchandise de la cale par `heures`, ou, sans cargaison, un
+/** Ce que brûle une propulsion : `cargo.enc` de cette marchandise de la cale par `heures`, ou, sans cargaison, un
  *  réservoir qui tient `heures`, ou `vapeurDUnePiece.heures` quand cette pièce, qui tire sa vapeur, sert à répétition.
  *  EER 014 l.43 ; DPG 29 l.52, l.66 */
 const carburantSchema = nommerChamps(z.strictObject({
@@ -293,7 +293,7 @@ export const remorquageSchema = structureDuDomaine(nommerChamps(z.strictObject({
   kmh: { label: 'Vitesse (km/h)' }, heuresParJour: { label: 'Heures par jour' }, maison: { label: 'Arbitrage maison' },
 }), { raison: 'le halage d’un aéronef', ticket: 7421 });
 /** Ce qu'une Amélioration change à l'arme de choc du véhicule (`armeDeChoc`), au vocabulaire de `ConsequenceDeManiement` ;
- *  `drDuConducteur` : ce que gagne le jet gardé du conducteur (`attackerBonusSL`). SWC 05 l.81-83 */
+ *  `drDuConducteur` : ce que gagne le jet gardé du conducteur (`drBonusDeLAttaquant`). SWC 05 l.81-83 */
 export const chocAmelioreSchema = structureDuDomaine(nommerChamps(z.strictObject({
   ...consequenceDeManiementSchema.pick({ qualities: true, removeQualities: true }).shape,
   drDuConducteur: z.number().int().optional(),

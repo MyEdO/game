@@ -1,6 +1,6 @@
 /**
  * Surincantation — SOURCE UNIQUE du « que fait un pas de surplus » selon le type de magie, dérivé de
- * la donnée (`spell.family`). Arcane : `LDB 47 l.13-17` ; Miracle : `LDB 42 l.7-13` ; Bénédiction :
+ * la donnée (`spell.famille`). Arcane : `LDB 47 l.13-17` ; Miracle : `LDB 42 l.7-13` ; Bénédiction :
  * `LDB 41 l.21-27`. La règle « Surincantation » de `regles.json` nomme la table en vigueur (`VDM 02 l.194-215` ;
  * `CRB 070 l.73-91`) et son plafond (`CRB 070 l.75`).
  *
@@ -36,9 +36,9 @@ const BLESSING_STEP = 6;
 
 /** Type de surincantation d'un sort, DÉRIVÉ de sa famille (spells.json) : `beni` → Bénédiction (FIXE),
  *  `invocation` → Miracle (×initial, sans ZdE), tout le reste (arcane/mineure/chaos/domaines) → Arcane. */
-export function overcastSourceOf(spell: { family?: string }): OvercastSource {
-  if (spell.family === 'beni') return 'blessing';
-  if (spell.family === 'invocation') return 'miracle';
+export function overcastSourceOf(spell: { famille?: string }): OvercastSource {
+  if (spell.famille === 'beni') return 'blessing';
+  if (spell.famille === 'invocation') return 'miracle';
   return 'arcane';
 }
 
@@ -57,13 +57,13 @@ function overcastAxes(source: OvercastSource, missile: boolean, cat: Catalogue):
 
 /** Ce que le prédicat des axes lit d'un sort. */
 export interface OvercastSpell {
-  family?: string;
+  famille?: string;
   range?: SpellRange | null;
   target?: SpellTarget | null;
   duration?: SpellDuration | null;
   effects?: SpellData['effects'];
   surincantation?: SpellData['surincantation'];
-  damagePerSL?: PerSL;
+  damageParDR?: PerSL;
 }
 
 /** Ce qu'un Sort sous option garde : les valeurs imprimées que ses options changent et, une fois lancé, l'identité du
@@ -76,13 +76,13 @@ export interface AuxValeursInitiales {
 }
 
 /** Les échelles et les paliers que l'option du Sort paie (`de: 'option'`), ceux des tables qu'il tire compris. */
-export function clausesDOption(spell: Pick<OvercastSpell, 'effects' | 'damagePerSL'>, cat: Catalogue): Record<string, unknown>[] {
+export function clausesDOption(spell: Pick<OvercastSpell, 'effects' | 'damageParDR'>, cat: Catalogue): Record<string, unknown>[] {
   const tables = [...opsRetenues(spell.effects, (n) => n.op === 'rollTable' && n.table !== undefined)]
     .map((o) => entreeDe('effectTables', (o.table as { id: string }).id, cat)?.entries);
-  const lues = [spell.damagePerSL, spell.effects, tables];
+  const lues = [spell.damageParDR, spell.effects, tables];
   return [
     ...opsRetenues(lues, (n) => n.de === 'option'),
-    ...[...opsRetenues(lues, (n) => (n.of as { sl?: unknown } | undefined)?.sl === 'option')].map((n) => ({ every: n.parTranche ?? 1 })),
+    ...[...opsRetenues(lues, (n) => (n.of as { dr?: unknown } | undefined)?.dr === 'option')].map((n) => ({ every: n.parTranche ?? 1 })),
   ];
 }
 
@@ -102,12 +102,12 @@ export function cransDOption(spell: OvercastSpell, surplus: number, cat: Catalog
  * fermé (LDB 47 l.15), sauf sous une table (`VDM 02 l.203`). Aucun pour une rune frappée (`DPG 34 l.443`).
  */
 export function overcastAxesFor(spell: OvercastSpell & AuxValeursInitiales, missile: boolean, cat: Catalogue = catalogueDuProcessus()): OvercastAxis[] {
-  if (spell.family === 'mineure' && politiqueDIncantation('magieMineureSimple', cat)) return [];
-  if (spell.family === 'runique') return [];
+  if (spell.famille === 'mineure' && politiqueDIncantation('magieMineureSimple', cat)) return [];
+  if (spell.famille === 'runique') return [];
   const source = overcastSourceOf(spell);
   // Un mur dont le sort dit le prix de la longueur l'allonge par son option. LDB 48 l.286
   const mur = murDuSort(spell);
-  const murAllonge = !!mur && !mur.lengthPerSL && !spell.surincantation?.some((g) => g.options?.some((o) => o.ajoute?.longueurM !== undefined));
+  const murAllonge = !!mur && !mur.longueurParDR && !spell.surincantation?.some((g) => g.options?.some((o) => o.ajoute?.longueurM !== undefined));
   const ouvre = ({ range, target, duration }: Pick<OvercastSpell, 'range' | 'target' | 'duration'>): Record<Exclude<OvercastAxis, 'damage' | 'option'>, boolean> => ({
     range: range?.kind === 'distance' || (range?.kind === 'touch' && source === 'blessing'),
     zone: target?.kind === 'area' || murAllonge,

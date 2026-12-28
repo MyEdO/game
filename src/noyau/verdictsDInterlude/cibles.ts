@@ -153,7 +153,7 @@ export interface SpecialisationChoisie {
  *  (`flowDeLActivite`). ADE II 09 l.33 ; VDM 12 l.364 */
 export function opsCiblees(ops: GameOp[], vise: TraitPsyVise | undefined, specialisation?: SpecialisationChoisie): GameOp[] {
   return ops.map((o): GameOp => {
-    if (o.op === 'removePsychTrait' && !o.psychType && vise) return { op: 'removePsychTrait', psychType: { id: vise.type }, ...(vise.cible ? { cible: vise.cible } : {}) };
+    if (o.op === 'removePsychTrait' && !o.psychType && vise) return { op: 'removePsychTrait', psychType: { id: vise.type }, ...(vise.cible ? { target: vise.cible } : {}) };
     return o.op === 'giveTrapping' && o.objet && !o.objet.spec && o.objet.id === specialisation?.objet
       ? { ...o, objet: { ...o.objet, spec: specialisation.ouvrage.id } } : o;
   });
@@ -217,13 +217,13 @@ export function flowDeLActivite(
       const lus = (test.modificateurs ?? []).flatMap((m) => (!litLeTerme(m.mod, 'tailleDuLieu') ? [m] : taille === undefined ? [] : [figerLeTerme(m, 'tailleDuLieu', taille)]));
       const modificateurs = [...lus, ...situation];
       const { modificateurs: _, ...sans } = test;
-      const bonusSL = [...(sans.bonusSL ?? []), ...(periode?.dr ? [{ dr: periode.dr }] : [])];
-      return { ...n, test: { ...sans, ...(modificateurs.length ? { modificateurs } : {}), ...(bonusSL.length ? { bonusSL } : {}) } };
+      const bonusSL = [...(sans.drAjoutes ?? []), ...(periode?.dr ? [{ dr: periode.dr }] : [])];
+      return { ...n, test: { ...sans, ...(modificateurs.length ? { modificateurs } : {}), ...(bonusSL.length ? { drAjoutes: bonusSL } : {}) } };
     }
     const sorte = n.kind === 'effet' && n.effet.type === 'batir' ? n.effet.sortes?.find((x) => x === batiment) : undefined;
     if (n.kind === 'effet' && sorte !== undefined) return { ...n, effet: { type: 'batir', sorte: { id: sorte }, ...(benediction === undefined ? {} : { benediction: { id: benediction } }), ...(dieu === undefined ? {} : { dieu: { id: dieu } }), ...(entreprise ? { entreprise } : {}) } };
-    if (n.kind === 'effet' && n.effet.type === 'developper' && !n.effet.cible && cible?.etablissement !== undefined) {
-      return { ...n, effet: { type: 'developper', cible: { lieu: { id: cible.lieu }, etablissement: { id: cible.etablissement } }, ...(entreprise ? { entreprise } : {}), ...(releve === undefined ? {} : { releve: { source: releve } }) } };
+    if (n.kind === 'effet' && n.effet.type === 'developper' && !n.effet.target && cible?.etablissement !== undefined) {
+      return { ...n, effet: { type: 'developper', target: { lieu: { id: cible.lieu }, etablissement: { id: cible.etablissement } }, ...(entreprise ? { entreprise } : {}), ...(releve === undefined ? {} : { releve: { source: releve } }) } };
     }
     if (n.kind === 'effet' && n.effet.type === 'givePossession' && !n.effet.auHasard) {
       const { parmi, fretEnRabais: _, ...don } = n.effet;
@@ -236,7 +236,7 @@ export function flowDeLActivite(
       if (o.op === 'giveTrapping' && o.aComposer && objet) { const { aComposer: _, ...don } = o; return { ...don, objet: { id: objet.id }, ...(objet.atouts.length ? { qualities: [...objet.atouts] } : {}) }; }
       if (o.op === 'giveTrapping' && o.aComposer && auNoir) { const { aComposer: _, ...don } = o; return [{ ...don, objet: { id: auNoir.id } }, { op: 'money', montant: { brass: -auNoir.prix } }]; }
       if (o.op === 'ecouler' && ecoule !== undefined) return { ...o, objet: ecoule };
-      if (o.op === 'statusMod' && o.aComposer && sens !== undefined) { const { aComposer: _, ...mod } = o; return sens === 'relever' ? mod : { ...mod, amount: { times: { of: mod.amount, facteur: -1 } }, ...(mod.perSL ? { perSL: { ...mod.perSL, amount: -mod.perSL.amount } } : {}) }; }
+      if (o.op === 'statusMod' && o.aComposer && sens !== undefined) { const { aComposer: _, ...mod } = o; return sens === 'relever' ? mod : { ...mod, amount: { times: { of: mod.amount, facteur: -1 } }, ...(mod.parDR ? { parDR: { ...mod.parDR, amount: -mod.parDR.amount } } : {}) }; }
       if (o.op === 'identiteDEmprunt' && identite) return { ...o, ...identite };
       if (o.op === 'blessureCritique' && o.severite === 'prixDeLObjet' && objet) return { ...o, severite: objet.prix };
       if (o.op === 'rembourser' && o.montant === undefined && montant !== undefined) return { ...o, montant };
@@ -261,15 +261,15 @@ export function refusDeCible(ids: string[], id: string | undefined, vide: Raison
 }
 
 /** Ops que pose une RÉUSSITE de l'Activité : celles de son Flow hors des branches d'échec (entrée d'offre), sinon
- *  `onSuccess` et ses bandes de succès ou sans `on` qu'un succès peut atteindre ; `null` si un résolveur, un ouvrage, un rendu de
+ *  `reussite` et ses bandes de succès ou sans `on` qu'un succès peut atteindre ; `null` si un résolveur, un ouvrage, un rendu de
  *  dépôt ou une issue de bataille la résout : son effet ne se lit pas en ops. Lu par le verdict et par l'Activité que la
  *  période compte aux Revenus. CRB 046 l.49 */
 export function opsDeReussite(def: ActivityDef): GameOp[] | null {
   if (def.flow) return opsHorsDeLEchec(def.flow);
-  const bandes = (def.outcomes ?? []).filter((b) => b.on === 'reussite' || (b.on == null && (b.maxSL == null || b.maxSL >= 0)));
+  const bandes = (def.issues ?? []).filter((b) => b.on === 'reussite' || (b.on == null && (b.drMax == null || b.drMax >= 0)));
   const horsOps = bandes.some((b) => b.resolver || b.payoutPct != null || b.battle?.length);
-  if (horsOps || ((def.resolver || def.ouvrage) && !def.outcomes?.length && !def.onSuccess?.length)) return null;
-  return [...(def.onSuccess ?? []), ...bandes.flatMap((b) => b.ops ?? [])];
+  if (horsOps || ((def.resolver || def.ouvrage) && !def.issues?.length && !def.reussite?.length)) return null;
+  return [...(def.reussite ?? []), ...bandes.flatMap((b) => b.ops ?? [])];
 }
 
 /** Les ops des feuilles de `flow` qu'aucune branche d'échec d'un Test ne porte : ce qu'une réussite peut poser. */

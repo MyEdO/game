@@ -35,7 +35,7 @@ export const dieuSeme = (cat: Catalogue) => collectionDuCatalogue('gods', cat)[0
 export const contactSeme = (cat: Catalogue) => collectionDuCatalogue('contacts', cat)[0]?.id;
 /** La sorte d'une op d'Ambition neuve. */
 export const sorteDAmbitionSemee = (cat: Catalogue) => collectionDuCatalogue('sortesDAmbition', cat)[0]?.id;
-/** La règle optionnelle d'une Condition `regle` neuve. */
+/** La règle optionnelle d'une Condition `rule` neuve. */
 export const regleSemee = (cat: Catalogue) => collectionDuCatalogue('reglesOptionnelles', cat)[0];
 /** La marchandise d'une op `apporterDuFret` neuve. */
 export const marchandiseSemee = (cat: Catalogue) => collectionDuCatalogue('cargoes', cat)[0]?.id;

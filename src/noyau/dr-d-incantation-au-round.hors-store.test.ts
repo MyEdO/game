@@ -27,7 +27,7 @@ const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', e
 const sort = (nom: string, effects: object, cn = 2): EntreeVivante<SpellData> => sortDeTest(nom, {
   cn, range: { kind: 'distance', value: 40, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 }, effects,
 } as Partial<SpellData>);
-const BLESSE = { op: 'wounds', amount: BASE, perSL: { every: 1, amount: 1, de: 'incantation' }, ignoreTB: true, ignoreAP: true } as const;
+const BLESSE = { op: 'wounds', amount: BASE, parDR: { every: 1, amount: 1, de: 'incantation' }, ignoreTB: true, ignoreAP: true } as const;
 const PORTE = { op: 'perRound', ops: [BLESSE] };
 
 const EFFET = sort('effet-au-round', ops('target', PORTE));
@@ -70,7 +70,7 @@ function incanter(banc: Banc, s: EntreeVivante<SpellData>): void {
 }
 /** Un lancer garanti : son DR est le NI du Sort. */
 const forcer = (banc: Banc, s: EntreeVivante<SpellData>): void => {
-  jouerFlowEntier(runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'castSpell', casterId: 'lanceur', sort: { id: s.id }, targetId: 'cible', mode: 'forcerLaReussite' } } as never));
+  jouerFlowEntier(runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'castSpell', casterId: 'lanceur', spell: { id: s.id }, targetId: 'cible', mode: 'forcerLaReussite' } } as never));
 };
 const vivant = (banc: Banc, id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 const cible = (banc: Banc) => vivant(banc, 'cible');

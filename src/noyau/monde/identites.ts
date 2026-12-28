@@ -48,7 +48,7 @@ export function identitesResolues(s: SourceDIdentites): Identites {
     if (!ligne) continue;
     for (const r of etat.forme.identite.reperes) {
       const v = ligne.valeurs.find((x) => x.repere === r.id);
-      if (v && !table.has(r.fragment)) table.set(r.fragment, v.valeur);
+      if (v && !table.has(r.fragment)) table.set(r.fragment, v.value);
     }
   }
   return table.size ? identitesDe(table) : AUCUNE_IDENTITE;

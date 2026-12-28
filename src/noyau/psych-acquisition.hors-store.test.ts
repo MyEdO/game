@@ -34,7 +34,7 @@ const reglerLAcquisition = (active: boolean) => banc.recomposer(catalogueDuBanc(
 const psyNomme = (id: string) => refLabel('psychologies', { id }, undefined, banc.getState().catalogue);
 /** L'entrée du Trait `type` accordé à `porteur` du groupe envers `cible` (`poserLeTraitAcquis`). */
 const traitAccorde = (porteur: Combatant, type: string, cible: CiblePsy) => entreeDeFait(porteur, {
-  genre: 'effet', cible: porteur.id, camp: 'groupe', op: { op: 'grantPsychTrait', psychType: { id: type }, cible: refDeCible(cible) }, valeur: 1,
+  genre: 'effet', cible: porteur.id, camp: 'groupe', op: { op: 'grantPsychTrait', psychType: { id: type }, target: refDeCible(cible) }, valeur: 1,
 });
 
 /**

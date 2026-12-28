@@ -16,7 +16,7 @@ const TOIT: BuildingMass = {
   z: 0,
   footprint: [{ x: 3, y: 3, w: 4, h: 4 }],
   niveaux: 1,
-  profile: 'gable',
+  profilDuToit: 'gable',
   ridge: 'x',
   pitchDeg: 45,
   material: { id: 'tuile' },

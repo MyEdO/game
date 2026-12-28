@@ -226,11 +226,11 @@ export const REGLAGE_DU_TOUR: ReglageDuTour = {
   sansLouage: true, sansEvenements: true, entretienDOffice: true, desDuMondeDOffice: true, depuisLeCamp: true,
   // Lues au premier tour : la page s'ouvre sans la carte ni les scènes du paquet (`complements.mjs`).
   get levees() { return levees ??= leveesDuPaquet(); },
-  combat: { survie: { bareme: 'survie' }, antagoniste: { bareme: 'antagoniste', valeur: 15 } },
+  combat: { survie: { bareme: 'survie' }, antagoniste: { bareme: 'antagoniste', value: 15 } },
   victoire: [
-    { rapport: 0, px: { bareme: 'objectifPrincipal', valeur: 50 } },
-    { rapport: 1.25, px: { bareme: 'objectifPrincipal', valeur: 75 } },
-    { rapport: 1.5, px: { bareme: 'objectifPrincipal', valeur: 100 } },
+    { rapport: 0, px: { bareme: 'objectifPrincipal', value: 50 } },
+    { rapport: 1.25, px: { bareme: 'objectifPrincipal', value: 75 } },
+    { rapport: 1.5, px: { bareme: 'objectifPrincipal', value: 100 } },
   ],
 };
 

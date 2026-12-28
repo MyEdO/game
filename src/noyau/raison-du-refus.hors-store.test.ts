@@ -203,7 +203,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
     { qui: HILDA, quoi: { talent: { id: 'lire-ecrire' } }, raison: { motif: 'talentMax' } },
     { qui: HILDA, quoi: { kind: 'competence', competence: { id: 'savoir' } }, raison: { motif: 'pxInsuffisants' } },
   ],
-  conditionDOptionNonTenue: [{ condition: { kind: 'compare', subject: { who: 'caster', condition: 'aveugle' }, op: '>=', value: 1 } }],
+  conditionDOptionNonTenue: [{ condition: { kind: 'compare', subject: { who: 'caster', etat: 'aveugle' }, op: '>=', value: 1 } }],
   poseEnDouble: [{ pose: 'zone' }, { pose: 'chain' }, { pose: 'remplace' }],
   editionHorsCoeur: [{ edition: '4e', coeur: '5e' }],
   refuseDInteragir: [{ qui: HILDA, psychologie: { id: 'haine' } }],
@@ -550,13 +550,13 @@ describe('un Effet ou un flux refusé écrit au journal sa raison typée, jamais
   it('`learnSpell` sur un héros absent du groupe : `herosInconnu`', () => {
     poserLeGroupe();
     const sort = premierOffert(collectionDuCatalogue('spells', banc.getState().catalogue), 'sort de l’apprentissage');
-    applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', sort: { id: sort }, heroId: 'absent' }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', spell: { id: sort }, heroId: 'absent' }]);
     expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'herosInconnu', id: 'absent' })]);
   });
 
   it('`castSpell` d’un lanceur absent : `lanceurAbsent`', () => {
     poserLeGroupe();
-    applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: 'absent', sort: { id: 'sort-absent' }, mode: 'jet' }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: 'absent', spell: { id: 'sort-absent' }, mode: 'jet' }]);
     expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'lanceurAbsent', id: 'absent' })]);
   });
 
@@ -723,11 +723,11 @@ describe('les verdicts d’offre du registre rendent leur raison typée', () => 
   it('la table rédige les raisons du registre, la clé de Focalisation choisie par le Vent du sort', () => {
     const cat = banc.getState().catalogue;
     const sorts = collectionDuCatalogue('spells', cat).filter((s) => isArcaneSpell(s));
-    const venteux = garanti(sorts.find((s) => ventDuDomaine(s.domainId?.id, cat)), 'venteux', 'sort d’Arcane à Vent');
+    const venteux = garanti(sorts.find((s) => ventDuDomaine(s.domain?.id, cat)), 'venteux', 'sort d’Arcane à Vent');
     const commun = garanti(sorts.find((s) => s.commun), 'commun', 'sort d’Arcane commun');
     const action = garanti(collectionDuCatalogue('actions', cat)[0], 'action', 'action');
     expect([
-      humanizeRefus({ motif: 'noFocusSkill', qui: HILDA, sort: { id: venteux.id }, canaux: [venteux.domainId!.id] }, cat),
+      humanizeRefus({ motif: 'noFocusSkill', qui: HILDA, sort: { id: venteux.id }, canaux: [venteux.domain!.id] }, cat),
       humanizeRefus({ motif: 'noFocusSkill', qui: HILDA, sort: { id: commun.id } }, cat),
       humanizeRefus({ motif: 'focusBlocked', par: DAGUE }),
       humanizeRefus({ motif: 'reserveDUnAutreVent', vent: MULE }),
@@ -737,7 +737,7 @@ describe('les verdicts d’offre du registre rendent leur raison typée', () => 
       humanizeRefus({ motif: 'mouvementEntrelace', qui: HILDA }),
       humanizeRefus({ motif: 'noTrample' }),
     ]).toEqual([
-      t('refus.noFocusSkill.vent', { qui: HILDA, vent: ventDuDomaine(venteux.domainId!.id, cat)! }),
+      t('refus.noFocusSkill.vent', { qui: HILDA, vent: ventDuDomaine(venteux.domain!.id, cat)! }),
       t('refus.noFocusSkill', { qui: HILDA }),
       t('refus.focusBlocked', { par: DAGUE }),
       t('refus.reserveDUnAutreVent', { vent: MULE }),

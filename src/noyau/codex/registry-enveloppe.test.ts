@@ -562,7 +562,7 @@ describe('Codex — défaut d’enveloppe (#1467 L1b)', () => {
 });
 
 describe('depuisEnveloppe — le défaut lui-même', () => {
-  const livre = { id: 'livre-de-test-enveloppe', type: 'books', label: 'Livre de test', abbr: 'LTE', language: null, folder: null } as const;
+  const livre = { id: 'livre-de-test-enveloppe', type: 'books', label: 'Livre de test', abbr: 'LTE', langue: null, folder: null } as const;
   const cat = catalogueDeTest({ [fichierDesLivres]: [livre] });
   const enveloppe = { id: 'x', label: 'X', desc: 'prose', source: { book: livre.id, page: 42 } };
 

@@ -64,7 +64,7 @@ const trappings = { type: 'trappings', accord: 'masculin', categorie: 'trapping'
 const gardeRobe = { type: 'garde-robe' } as const;
 const couleur = { type: 'materials', domain: 'couleur' } as const;
 const cat = catalogueDeTest({
-  'books.json': [{ id: LIVRE, type: 'books', label: 'Livre de test', abbr: 'TST', language: 'VF', folder: null }],
+  'books.json': [{ id: LIVRE, type: 'books', label: 'Livre de test', abbr: 'TST', langue: 'VF', folder: null }],
   'gabarits.json': [{ id: GABARIT, type: 'gabarits', label: 'Gabarit de test', sl: 1.2, st: 1.1, legs: 0.9 }],
   'raceAppearance.json': [{ id: RACE, type: 'raceAppearance', label: 'Race de test', gabarit: { id: GABARIT } }],
   'garde-robe.json': [
@@ -87,7 +87,7 @@ const cat = catalogueDeTest({
     { ...trappings, accord: 'feminin', id: LAME, label: 'Lame de test', shape: { id: FORME } },
     { ...trappings, accord: 'feminin', id: DAGUE, label: 'Dague de test', shape: { id: FORME }, rangement: { id: FLANC } },
     { ...trappings, id: OBJET_VETU, label: 'Objet d’ensemble', shape: { id: FORME } },
-    { ...trappings, accord: 'feminin', id: ARMURE, label: 'Armure de test', categorie: 'armor', loc: 'Corps' },
+    { ...trappings, accord: 'feminin', id: ARMURE, label: 'Armure de test', categorie: 'armor', localisation: 'Corps' },
     { ...trappings, id: SERVICE, label: 'Service de test', service: true, shape: { id: FORME }, rangement: { id: DOS } },
   ],
   'apparences.json': [{ id: FORME, type: 'apparences', label: 'Forme de test' }],

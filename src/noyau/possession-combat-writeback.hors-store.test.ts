@@ -23,7 +23,7 @@ const ESPECE = {
   id: 'espece-de-la-fixture', type: 'planDeBestiaire', label: 'Espèce de la fixture', omis: 'Fixture sans rendu.', localisations: 'quadrupede', maison: 'fixture',
 } satisfies NonNullable<LivreDeTest['planDeBestiaire.json']>[number];
 const BETE = {
-  id: 'bete-de-la-fixture', type: 'creatures', label: 'Bête de la fixture', title: null, folder: null, source,
+  id: 'bete-de-la-fixture', type: 'creatures', label: 'Bête de la fixture', titre: null, folder: null, source,
   appearance: { species: idDeFixtureSousCatalogue('planDeBestiaire', ESPECE.id, undefined, catalogueDeTest({})) },
   char: { M: 4, 'capacite-de-combat': 25, force: 30, endurance: 30, initiative: 20, agilite: 30, 'force-mentale': 20, B: 12 },
   traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [],

@@ -36,7 +36,7 @@ function heros(id: string, cc: number): Combatant {
 describe('Bestiaire non officiel, livre de la base commune (#4916)', () => {
   it('est au registre des livres, sans extraction', () => {
     const livre = books.find((b) => b.id === LIVRE);
-    expect(livre).toMatchObject({ abbr: 'BNO', language: 'VF' });
+    expect(livre).toMatchObject({ abbr: 'BNO', langue: 'VF' });
     expect(livre).not.toHaveProperty('dir');
   });
 

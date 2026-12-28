@@ -36,12 +36,12 @@ const hero = (brass = 0): Combatant =>
 const dlg: Dialogue = {
   id: 'd-garde', start: { id: 'n1' },
   nodes: [
-    { id: 'n1', desc: '…', choices: [
+    { id: 'n1', desc: '…', choix: [
       { id: 'tenter', label: 'Tenter', next: { id: 'n2' }, flow: { kind: 'test', test: { characteristic: 'force', label: 'Force' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } } },
       { id: 'secret', label: 'Secret', next: { id: 'n2' }, when: { kind: 'flag', expr: 'jamais' } },
       { id: 'acheter', label: 'Acheter', next: { id: 'n2' }, price: { montant: { brass: 1200 }, payeur: 'groupe' } },
     ] },
-    { id: 'n2', desc: 'Suite', choices: [] },
+    { id: 'n2', desc: 'Suite', choix: [] },
   ],
 } as Dialogue;
 
@@ -110,7 +110,7 @@ describe('dialogue.reponse — le prix des aliments après une mauvaise récolte
   const repas = flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'nourrir' }] }]);
   const menu: Dialogue = {
     id: 'carte', start: { id: 'n1' },
-    nodes: [{ id: 'n1', desc: 'Bienvenue.', choices: [
+    nodes: [{ id: 'n1', desc: 'Bienvenue.', choix: [
       { id: 'repas', label: 'Repas', price: { montant: { brass: 4 }, payeur: 'groupe' }, aliment: true, flow: repas },
       { id: 'peage', label: 'Péage', price: { montant: { brass: 4 }, payeur: 'groupe' }, flow: repas },
       { id: 'invitation', label: 'Invitation', price: { montant: { brass: 0 }, payeur: 'groupe' }, aliment: true, flow: repas },

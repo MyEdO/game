@@ -25,7 +25,7 @@ const pions = (c: Combatant, id: string) => c.conditions.find((x) => x.id === id
 
 describe('plancher de l’op `condition` : une valeur ≤ 0 ne pose rien', () => {
   it('« +DR État » à DR 0 : aucun pion, aucun fait ; à DR 2 : 2 pions', () => {
-    const op: GameOp = { op: 'condition', id: { id: 'aveugle' }, value: 0, valuePerSL: { every: 1, amount: 1 } };
+    const op: GameOp = { op: 'condition', id: { id: 'aveugle' }, value: 0, valueParDR: { every: 1, amount: 1 } };
     const zero = combattantDeTest();
     expect(jouer(zero, op, 0)).toEqual([]);
     expect(pions(zero, 'aveugle')).toBe(0);
@@ -50,7 +50,7 @@ describe('plancher de l’op `condition` : une valeur ≤ 0 ne pose rien', () =>
 });
 
 describe('« un État pour chaque niveau d’échec » : 1 à −0 (LDB 12 l.94), puis un par niveau', () => {
-  const parNiveauDEchec: GameOp = { op: 'condition', id: { id: 'sonne' }, value: { minimum: 1, of: { times: { of: { sl: true }, facteur: -1 } } } };
+  const parNiveauDEchec: GameOp = { op: 'condition', id: { id: 'sonne' }, value: { minimum: 1, of: { times: { of: { dr: true }, facteur: -1 } } } };
   it.each([[0, 1], [-1, 1], [-2, 2], [-4, 4]])('DR %i → %i État(s)', (sl, attendu) => {
     const c = combattantDeTest();
     jouer(c, parNiveauDEchec, sl);

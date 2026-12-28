@@ -37,15 +37,15 @@ const VOLE = surLaCible('vole', { op: 'objetPerdu', tirage: 'auChoix', aLaTire: 
 const PORTE = surLaCible('porte', { op: 'teleport', metres: 6, depuisLeLanceur: true });
 const DEPLACE = surLaCible('deplace', { op: 'teleport', metres: 6 });
 const FAUCHE = sortEnCombat('fauche', { kind: 'repartition', count: { tire: 'cibles', de: { dice: { n: 1, sides: 10 } } }, distinctes: true, dispersion: 6,
-  effets: feuilleDOps('target', { op: 'condition', id: { id: 'a-terre' } }) }, { target: { kind: 'special', text: 'Spécial' } });
+  effects: feuilleDOps('target', { op: 'condition', id: { id: 'a-terre' } }) }, { target: { kind: 'special', texte: 'Spécial' } });
 const EN_MELEE = surLaCible('en-melee', { op: 'avantageCompte', amount: 2, attaque: 'melee' });
 const PARTOUT = surLaCible('partout', { op: 'avantageCompte', amount: 1, attaque: 'all' });
 const AU_TOUR = surLaCible('au-tour', { op: 'avantageCompte', amount: 1, attaque: 'melee', auProchainTour: true });
 const TETE = surLaCible('tete', { op: 'blessureCritique', lieu: 'tete' });
 const COGNE = sortEnCombat('cogne', RIEN, { missile: true, damage: 12, localisation: 'tete', duration: { kind: 'instant' } });
-const CHERCHE = sortEnCombat('cherche', { kind: 'test', test: { characteristic: 'force', opposed: { attacker: 'force', valeur: 80 } }, reussite: RIEN, echec: feuilleDOps('target', { op: 'condition', id: { id: 'a-terre' } }) });
-const FOUILLE = sortEnCombat('fouille', { kind: 'test', test: { skill: { id: 'escamotage' }, difficulty: 'intermediaire', jeteur: 'auteur', valeur: 55 }, reussite: feuilleDOps('target', { op: 'condition', id: { id: 'a-terre' } }), echec: RIEN });
-const POINGS = surLaCible('poings', { op: 'grantNaturalWeapon', label: 'Poings', damage: 9, plusBF: false, subType: { id: 'bagarre' }, valeur: 55 });
+const CHERCHE = sortEnCombat('cherche', { kind: 'test', test: { characteristic: 'force', opposed: { attacker: 'force', value: 80 } }, reussite: RIEN, echec: feuilleDOps('target', { op: 'condition', id: { id: 'a-terre' } }) });
+const FOUILLE = sortEnCombat('fouille', { kind: 'test', test: { skill: { id: 'escamotage' }, difficulty: 'intermediaire', jeteur: 'auteur', value: 55 }, reussite: feuilleDOps('target', { op: 'condition', id: { id: 'a-terre' } }), echec: RIEN });
+const POINGS = surLaCible('poings', { op: 'grantNaturalWeapon', label: 'Poings', damage: 9, plusBF: false, subType: { id: 'bagarre' }, value: 55 });
 const MAUDIT = (groupe: string) => ({ op: 'critOnRoll', mod: 1, equals: 0, subi: [groupe] });
 const nappe = (groupe: string) => feuilleDOps('caster', { op: 'zone', shape: 'disc', passive: [MAUDIT(groupe)] });
 const NAPPE = sortEnCombat('nappe', { kind: 'si', condition: estUn('hobgobelins', 'caster'), alors: nappe('hobgobelins'), sinon: nappe('gobelins') }, { target: { kind: 'area', span: 'diameter', metres: 4 } });
@@ -190,7 +190,7 @@ describe('Une valeur que le livre prête (TT 11 l.224, l.248, l.382)', () => {
     const jet = (dexterite: number) => apres(FOUILLE, { lanceur: { characteristics: { dexterite, intelligence: 50, 'force-mentale': 40 }, skills: [{ id: 'escamotage', advances: 10, characteristic: 'dexterite' }, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }] } })
       .vues.find((v) => v.kind === 'testDeclenche');
     expect([jet(20), jet(70)].map((e) => [e?.actorId, e?.base])).toEqual([['lanceur', 55], ['lanceur', 80]]);
-    expect(testValue(pion('sans'), { skill: { id: 'escamotage' }, valeur: 55 }, undefined, CAT)).toBe(55);
+    expect(testValue(pion('sans'), { skill: { id: 'escamotage' }, value: 55 }, undefined, CAT)).toBe(55);
   });
   it('celle de l’arme naturelle accordée', () => {
     const attaque = (cc: number) => { const { visee } = apres(POINGS, { cible: { characteristics: { 'capacite-de-combat': cc } } }); return combatBaseValue(visee, 'melee', visee.weapons.find((w) => w.label === 'Poings'), { cat: CAT }); };

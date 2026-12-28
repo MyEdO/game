@@ -53,7 +53,7 @@ const CAT = catalogueDeTest({
 });
 /** La créature `id` à Blessures (`char.B`), aux Groupes `groupes`. */
 const creatureAuxGroupes = (id: string, groupes: (typeof GROUPE_SKAVEN)[]): NonNullable<LivreDeTest['creatures.json']>[number] => ({
-  id, type: 'creatures', label: id, source: SOURCE, title: null, folder: null, char: { B: 10 },
+  id, type: 'creatures', label: id, source: SOURCE, titre: null, folder: null, char: { B: 10 },
   traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], grantGroups: groupes, appearance: { species: 'humain' },
 });
 /** Les deux créatures déclarées, l'une au Groupe skaven, l'autre sans Groupe, sur la base vivante, qui porte encore la carrière du Soldat et le canon ratling
@@ -74,7 +74,7 @@ describe('les fautes croisées d’une entité de scène se jugent contre le cat
   });
 
   it('la munition et la pièce d’un poste du seul catalogue : la munition de sa famille est chargée, une flèche refusée à son coffre', () => {
-    const poste = (ammo: Record<string, number>) => navire('N', { postes: [{ engin: { id: PIECE }, ammo }] });
+    const poste = (ammo: Record<string, number>) => navire('N', { postes: [{ engin: { id: PIECE }, munitions: ammo }] });
     expect(parserSousCatalogue(sceneEntitySchema, poste({ [BOULET]: 2 }), CAT).success).toBe(true);
     expect(fautesCustom(parserSousCatalogue(sceneEntitySchema, poste({ [BOULET]: 2, [FLECHE]: 1 }), CAT))).toEqual([
       { path: ['postes', 0, 'ammo', FLECHE], message: `munition « ${FLECHE} » que la pièce « ${PIECE} » ne charge pas` },

@@ -17,7 +17,7 @@ const SOURCE = { book: 'livre-de-base', page: 1 };
  *  Standing de son rang. */
 export const niveauxDeTest = (carriere: Id<'career'>, premier: number, dernier: number): NiveauDeTest[] =>
   Array.from({ length: dernier - premier + 1 }, (_, i) => premier + i).map((level) => ({
-    id: `${carriere}-${level}`, type: 'careerLevels', label: `Rang ${level}`, carriere: { id: carriere }, level, skills: [], talents: [], trappings: [],
+    id: `${carriere}-${level}`, type: 'careerLevels', label: `Rang ${level}`, carriere: { id: carriere }, niveau: level, skills: [], talents: [], trappings: [],
     characteristics: level === premier ? CHAR_KEYS.slice(0, premier + 2) : [CHAR_KEYS[level + 1]], statut: { tier: 'bronze', standing: level }, source: SOURCE,
   }));
 
@@ -83,7 +83,7 @@ export function poserLaCarriereDeTest(nom: string, statuts: readonly Status[] = 
   poserLeDataset('talents', (livre) => [...livre, { id: talent, type: 'talents', label: `${nom} talent`, max: 1, test: null, specs: [], source: SOURCE }]);
   poserLeDataset('careers', (livre) => [...livre, { id: carriere, type: 'careers', label: nom, class: { id: livre[0].class.id }, source: SOURCE }]);
   poserLeDataset('careerLevels', (livre) => [...livre, ...statuts.map((status, i) => ({
-    id: `${carriere}-${i + 1}`, type: 'careerLevels' as const, label: nom, carriere: { id: carriere }, level: i + 1, skills: [{ id: competence }], talents: [{ id: talent }],
+    id: `${carriere}-${i + 1}`, type: 'careerLevels' as const, label: nom, carriere: { id: carriere }, niveau: i + 1, skills: [{ id: competence }], talents: [{ id: talent }],
     trappings: [], characteristics: ['sociabilite' as const], statut: status, source: SOURCE, ...(i === 0 ? { gain: { id: competence } } : {}),
   }))]);
   return { carriere, talent };

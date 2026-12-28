@@ -3128,7 +3128,7 @@
       "id": "dlg-medecin"
      },
      "merchant": {
-      "archetype": {
+      "merchantArchetype": {
        "id": "medecin"
       }
      },
@@ -3219,7 +3219,7 @@
       "id": "dlg-taverne"
      },
      "merchant": {
-      "archetype": {
+      "merchantArchetype": {
        "id": "taverniere"
       }
      },
@@ -3579,7 +3579,7 @@
       "id": "dlg-forgeron"
      },
      "merchant": {
-      "archetype": {
+      "merchantArchetype": {
        "id": "armurier"
       }
      },
@@ -3708,7 +3708,7 @@
       "id": "dlg-echoppier"
      },
      "merchant": {
-      "archetype": {
+      "merchantArchetype": {
        "id": "herboriste"
       }
      },
@@ -3839,7 +3839,7 @@
       {
        "id": "accueil",
        "desc": "Tu saignes encore ? Parfait, le sable boit tout. L’échelle t’attend — et pour les plus gourmands, j’ai des contrats au-delà de la palissade.",
-       "choices": [
+       "choix": [
         {
          "id": "echelle-arene",
          "label": "L’échelle de l’arène.",
@@ -3964,7 +3964,7 @@
       {
        "id": "echelle",
        "desc": "Treize portes, treize bourses. On ouvre la suivante quand la précédente est nettoyée. Équipe-toi avant d’entrer — le sable ne rend rien.",
-       "choices": [
+       "choix": [
         {
          "id": "entrer-zone1",
          "label": "Entrer — La Cour (échauffement).",
@@ -4276,7 +4276,7 @@
       {
        "id": "contrats",
        "desc": "Le Bourg paie pour ce qui rôde au-delà de la palissade. Accepte, puis prends la route par la carte du monde. Emporte des RATIONS — la Tavernière en vend : la route creuse l’estomac.",
-       "choices": [
+       "choix": [
         {
          "id": "contrat-foret",
          "label": "La Vieille Futaie : des hommes-bêtes ont dressé un camp — et la bande de Bella la Noire détrousse les convois.",
@@ -4552,7 +4552,7 @@
       {
        "id": "accueil",
        "desc": "Encore vivant ? Bien. J’ai des potions, du faxtoryll pour les saignements, des membres de rechange… et la scie, si vraiment il faut OPÉRER.",
-       "choices": [
+       "choix": [
         {
          "id": "voir-remedes-protheses",
          "label": "Voir les remèdes et prothèses.",
@@ -4651,7 +4651,7 @@
       {
        "id": "accueil",
        "desc": "L’arène est au sud, derrière la porte. La route de l’est mène à la Futaie, à la Tourbière et à Felsbach — si tu tiens à tes jambes, voyage de jour et le ventre plein.",
-       "choices": [
+       "choix": [
         {
          "id": "rien-signaler",
          "label": "« Rien à signaler ? »",
@@ -4679,7 +4679,7 @@
       {
        "id": "signalements",
        "desc": "Il hausse les épaules. « Des hurlements dans la Futaie, la nuit. Et plus une lumière à Felsbach depuis un mois. Si tu veux mon avis : reste du bon côté de la palissade. »",
-       "choices": [
+       "choix": [
         {
          "id": "merci-conseil",
          "label": "« Merci du conseil. »",
@@ -4722,7 +4722,7 @@
       {
        "id": "accueil",
        "desc": "Vous êtes les nouveaux gladiateurs ? On parie sur vous au lavoir. Enfin… certains.",
-       "choices": [
+       "choix": [
         {
          "id": "qui-se-raconte",
          "label": "« Qu’est-ce qui se raconte ? »",
@@ -4750,7 +4750,7 @@
       {
        "id": "lavoir",
        "desc": "Elle baisse la voix. « Le Maître garde un vieux coffre dont il a perdu la clef — il dit que c’est sans valeur, mais il dort dessus. Et passez voir Frère Anselm à la chapelle : il bénit ceux qui descendent sur le sable. »",
-       "choices": [
+       "choix": [
         {
          "id": "interessant",
          "label": "« Intéressant… »",
@@ -4793,7 +4793,7 @@
       {
        "id": "accueil",
        "desc": "Bienvenue au Trophée ! Table, chambre, et de quoi remplir les sacoches — la route ne nourrit personne, prenez des RATIONS avant de voyager.",
-       "choices": [
+       "choix": [
         {
          "id": "voir-garde-manger",
          "label": "Voir le garde-manger (rations, vivres, pintes).",
@@ -4897,7 +4897,7 @@
       {
        "id": "rumeurs",
        "desc": "On entend de tout ici, surtout après la troisième pinte…",
-       "choices": [
+       "choix": [
         {
          "id": "arene",
          "label": "« Et l’arène ? »",
@@ -4924,7 +4924,7 @@
       {
        "id": "rumeur-arene",
        "desc": "Elle essuie une chope, l’œil en coin. « Personne n’a jamais passé la treizième porte. Et entre nous : le Maître fait descendre des carcasses ENTIÈRES là-dessous. On ne nourrit pas un trophée. »",
-       "choices": [
+       "choix": [
         {
          "id": "bon-savoir",
          "label": "« Bon à savoir. »",
@@ -4959,7 +4959,7 @@
       {
        "id": "rumeur-routes",
        "desc": "« La diligence de Felsbach n’est jamais arrivée le mois dernier. Et les charognards qu’on croise en lisière de la Futaie… portent des cottes de voyageurs. Prenez des rations, et voyagez armés. »",
-       "choices": [
+       "choix": [
         {
          "id": "merci-tuyau",
          "label": "« Merci du tuyau. »",
@@ -5002,7 +5002,7 @@
       {
        "id": "accueil",
        "desc": "Sigmar garde les braves — et recoud les imprudents. Approche : la chapelle soigne, bénit, et accepte les dons.",
-       "choices": [
+       "choix": [
         {
          "id": "recevoir-soins",
          "label": "Recevoir des soins (actes payants).",
@@ -5210,7 +5210,7 @@
       {
        "id": "accueil",
        "desc": "Le sable bouffe le fil des lames plus vite que les monstres. Montre-moi ton acier — je vends, je rachète, je RÉPARE.",
-       "choices": [
+       "choix": [
         {
          "id": "armes-armures-reparations",
          "label": "Armes, armures et réparations.",
@@ -5258,7 +5258,7 @@
       {
        "id": "accueil",
        "desc": "Onguents, herbes, cordages, torches — tout ce qui manque quand la nuit tombe sur la route. Entrez, entrez : ma boutique a tout ce que le sable n’a pas encore mangé.",
-       "choices": [
+       "choix": [
         {
          "id": "voir-etal-herbes",
          "label": "Voir l’étal (herbes, potions, fournitures).",
@@ -6639,7 +6639,7 @@
         }
        ],
        "niveaux": 1,
-       "profile": "gable",
+       "profilDuToit": "gable",
        "pitchDeg": 30,
        "material": {
         "id": "tuile"
@@ -6657,7 +6657,7 @@
         }
        ],
        "niveaux": 1,
-       "profile": "gable",
+       "profilDuToit": "gable",
        "pitchDeg": 30,
        "material": {
         "id": "toit-ardoise"
@@ -6675,7 +6675,7 @@
         }
        ],
        "niveaux": 1,
-       "profile": "gable",
+       "profilDuToit": "gable",
        "pitchDeg": 30,
        "material": {
         "id": "toit-ardoise"
@@ -6693,7 +6693,7 @@
         }
        ],
        "niveaux": 1,
-       "profile": "gable",
+       "profilDuToit": "gable",
        "pitchDeg": 38,
        "material": {
         "id": "chaume"
@@ -17191,7 +17191,7 @@
       {
        "id": "accueil",
        "desc": "« Psst ! Par ici ! Les hommes-rats m’engraissent pour leur table — la serrure est grossière, sortez-moi de là ! »",
-       "choices": [
+       "choix": [
         {
          "id": "revenir-te-chercher",
          "label": "« On revient te chercher. » (Plus tard.)",
@@ -18370,7 +18370,7 @@
            "kind": "effet",
            "effet": {
             "type": "learnSpell",
-            "sort": {
+            "spell": {
              "id": "eblouissant"
             }
            }
@@ -26719,7 +26719,7 @@
         }
        ],
        "niveaux": 1,
-       "profile": "gable",
+       "profilDuToit": "gable",
        "ridge": "x",
        "pitchDeg": 28,
        "material": {
@@ -26738,7 +26738,7 @@
         }
        ],
        "niveaux": 1,
-       "profile": "gable",
+       "profilDuToit": "gable",
        "ridge": "x",
        "pitchDeg": 28,
        "material": {
@@ -26757,7 +26757,7 @@
         }
        ],
        "niveaux": 1,
-       "profile": "gable",
+       "profilDuToit": "gable",
        "ridge": "x",
        "pitchDeg": 28,
        "material": {
@@ -26776,7 +26776,7 @@
         }
        ],
        "niveaux": 1,
-       "profile": "gable",
+       "profilDuToit": "gable",
        "pitchDeg": 28,
        "material": {
         "id": "toit-ardoise"
@@ -26794,7 +26794,7 @@
         }
        ],
        "niveaux": 1,
-       "profile": "gable",
+       "profilDuToit": "gable",
        "ridge": "x",
        "pitchDeg": 28,
        "material": {
@@ -27709,7 +27709,7 @@
     "perils": [
      {
       "label": "Hurlements dans la nuit",
-      "chancePct": 25,
+      "chance": 25,
       "effects": [
        {
         "type": "journal",
@@ -27745,7 +27745,7 @@
     "perils": [
      {
       "label": "Charrette de réfugiés",
-      "chancePct": 20,
+      "chance": 20,
       "effects": [
        {
         "type": "journal",
@@ -27785,7 +27785,7 @@
     "perils": [
      {
       "label": "Feux follets",
-      "chancePct": 30,
+      "chance": 30,
       "effects": [
        {
         "type": "journal",

@@ -38,9 +38,9 @@ const GUEULE_4E: GueuleDeBois = { kind: 'effet', effet: { type: 'ops', ops: [{ o
 const GUEULE_5E: GueuleDeBois = { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 2 }] } };
 /** Une rangée telle que le document la déclare. */
 type Rangee = NonNullable<LivreDeTest['drunkenness.json']>['entries'][number];
-const VERTIGE: Rangee = { id: 'vertige', label: 'Vertige', outcome: 'staggering', min: 5, max: 6, ops: [{ op: 'mouvementOuAction' }] };
-const HARGNE: Rangee = { id: 'hargne', label: 'Hargne', outcome: 'belligerent', min: 7, max: 10, ops: [{ op: 'grantPsychTrait', psychType: { id: 'animosite' }, cible: { id: 'tout' } }] };
-const hardiesse = (mod: number): Rangee => ({ id: 'hardiesse', label: 'Hardiesse', outcome: 'bravoure', min: 1, max: 4, ops: [{ op: 'skillMod', skill: { id: 'calme' }, mod }] });
+const VERTIGE: Rangee = { id: 'vertige', label: 'Vertige', issue: 'staggering', min: 5, max: 6, ops: [{ op: 'mouvementOuAction' }] };
+const HARGNE: Rangee = { id: 'hargne', label: 'Hargne', issue: 'belligerent', min: 7, max: 10, ops: [{ op: 'grantPsychTrait', psychType: { id: 'animosite' }, target: { id: 'tout' } }] };
+const hardiesse = (mod: number): Rangee => ({ id: 'hardiesse', label: 'Hardiesse', issue: 'bravoure', min: 1, max: 4, ops: [{ op: 'skillMod', skill: { id: 'calme' }, mod }] });
 
 /** Une Qualité de boisson du témoin. */
 type Qualite = NonNullable<LivreDeTest['qualities.json']>[number];

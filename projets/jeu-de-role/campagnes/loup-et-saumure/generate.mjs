@@ -38,7 +38,7 @@ const DOCUMENTS = {
 /** Poste d'artillerie ARMÉ (#241) : le `poste()` doté de son coffre (`coffre`, chaque munition du catalogue par son id, sa
  *  quantité) et de sa munition choisie, la première. MDG 12 l.412-426 */
 function armedPoste(trappingId, side, coffre) {
-  return { ...poste(trappingId, side), ammo: coffre, selectedAmmo: { id: Object.keys(coffre)[0] } };
+  return { ...poste(trappingId, side), munitions: coffre, selectedAmmo: { id: Object.keys(coffre)[0] } };
 }
 
 // #241 — fond de cale du Grimm au départ, pour 43 personnes et 4 jours.
@@ -155,9 +155,9 @@ scenes.push(scene({
     NPC('aldo', 8, 3, 'Frère Aldo', { facing: 'S', dialogueId: { id: 'dlg-aldo' }, appearance: ALDO_APPEARANCE }),
     NPC('kramer', 11, 3, 'Dame Vasilika Kramer', { facing: 'S', dialogueId: { id: 'dlg-kramer' }, appearance: KRAMER_APPEARANCE }),
     NPC('griet', 5, 6, 'Griet', { facing: 'N', dialogueId: { id: 'dlg-griet' }, appearance: GRIET_APPEARANCE }),
-    NPC('avitailleuse', 9, 6, 'Cambuse du port (rations/eau)', { facing: 'N', merchant: { archetype: { id: 'taverniere' } }, appearance: { species: 'humains-reiklander', tenue: 'bourgeois', sex: 'F' } }),
-    NPC('armurier', 12, 6, 'Arsenal du port (munitions/pièces)', { facing: 'N', merchant: { archetype: { id: 'armurier' } }, appearance: { species: 'humains-reiklander', tenue: 'artisan', sex: 'M' } }),
-    NPC('avitailleur', 13, 4, 'Chandelier du quai (eau, rations de mer, pièces, boulets)', { facing: 'S', merchant: { archetype: { id: 'avitailleur' } }, appearance: { species: 'humains-reiklander', tenue: 'bourgeois', sex: 'M' } }),
+    NPC('avitailleuse', 9, 6, 'Cambuse du port (rations/eau)', { facing: 'N', merchant: { merchantArchetype: { id: 'taverniere' } }, appearance: { species: 'humains-reiklander', tenue: 'bourgeois', sex: 'F' } }),
+    NPC('armurier', 12, 6, 'Arsenal du port (munitions/pièces)', { facing: 'N', merchant: { merchantArchetype: { id: 'armurier' } }, appearance: { species: 'humains-reiklander', tenue: 'artisan', sex: 'M' } }),
+    NPC('avitailleur', 13, 4, 'Chandelier du quai (eau, rations de mer, pièces, boulets)', { facing: 'S', merchant: { merchantArchetype: { id: 'avitailleur' } }, appearance: { species: 'humains-reiklander', tenue: 'bourgeois', sex: 'M' } }),
     P(2, 8, 'tonneau', {
       label: 'La jetée d’appareillage',
       usable: { actions: [{
@@ -184,7 +184,7 @@ scenes.push(scene({
             "une avance de 40 couronnes. Dame Kramer voyage avec vous : sa cargaison, sa cabine, son contrat. " +
             "Les trois pièces du Grimm sont servies, soutes garnies de poudre et de boulets pour la traversée ; " +
             "mais le fond de cale est avitaillé au minimum — le chandelier du quai vous vendra l'eau et les vivres du voyage. »",
-          choices: [
+          choix: [
             {
               id: 'accepter-commission',
               label: 'Accepter la commission (40 CO, le Grimm à quai)',
@@ -229,7 +229,7 @@ scenes.push(scene({
         {
           id: 'k-careene',
           desc: '« L’avance de 40 couronnes est tout ce que la Seconde Flotte peut avancer, capitaine. Le reste sort de votre poche — ou vous partez sale, et vous traînerez la salissure dans chaque manœuvre. »',
-          choices: [{ id: 'revenir-commission', label: 'Revenir à la commission', next: { id: 'k1' } }],
+          choix: [{ id: 'revenir-commission', label: 'Revenir à la commission', next: { id: 'k1' } }],
         },
       ],
     },
@@ -241,7 +241,7 @@ scenes.push(scene({
           desc:
             "« Un navire qui appareille sans la bénédiction de Manann navigue nu, capitaine. Un petit sacrifice, " +
             "et je bénis la coque. »",
-          choices: [
+          choix: [
             {
               id: 'demander-benediction-navire',
               // Aldo est prêtre initié et sans Point de Péché (texte de présentation) — sa propre bénédiction,
@@ -279,27 +279,27 @@ scenes.push(scene({
         {
           id: 'a-benediction',
           desc: 'Frère Aldo asperge la proue d’eau de mer et prie Manann à voix basse. L’équipage se signe. « La coque est bénie, capitaine. Manann veille. »',
-          choices: [{ id: 'remercier', label: 'Le remercier', next: { id: 'a1' } }],
+          choix: [{ id: 'remercier', label: 'Le remercier', next: { id: 'a1' } }],
         },
         {
           id: 'a-petit',
           desc: 'Une pièce tombe dans l’écume. Aldo hoche la tête, satisfait. « Manann prend note, capitaine. »',
-          choices: [{ id: 'revenir', label: 'Revenir', next: { id: 'a1' } }],
+          choix: [{ id: 'revenir', label: 'Revenir', next: { id: 'a1' } }],
         },
         {
           id: 'a-moyen',
           desc: 'La gemme disparaît sous les vagues. « Un sacrifice qui compte, capitaine. Manann s’en souviendra. »',
-          choices: [{ id: 'revenir', label: 'Revenir', next: { id: 'a1' } }],
+          choix: [{ id: 'revenir', label: 'Revenir', next: { id: 'a1' } }],
         },
         {
           id: 'a-grand',
           desc: 'La vache est jetée par-dessus bord avec la moitié des provisions. L’équipage retient son souffle — puis Aldo sourit. « Manann ne vous oubliera pas. »',
-          choices: [{ id: 'revenir', label: 'Revenir', next: { id: 'a1' } }],
+          choix: [{ id: 'revenir', label: 'Revenir', next: { id: 'a1' } }],
         },
         {
           id: 'a-origine',
           desc: '« J’ai prêché sur tous les quais de la Mer des Griffes, capitaine. Je connais le Requin — Stromfels, le dieu des naufrageurs — mieux que je ne le voudrais. On ne le paie pas : on le nourrit. »',
-          choices: [{ id: 'revenir', label: 'Revenir', next: { id: 'a1' } }],
+          choix: [{ id: 'revenir', label: 'Revenir', next: { id: 'a1' } }],
         },
       ],
     },
@@ -310,7 +310,7 @@ scenes.push(scene({
           id: 'kr1',
           desc:
             "« Ma cargaison est dans la cale, capitaine, et j'entends qu'elle y reste jusqu'à Erengrad. »",
-          choices: [
+          choix: [
             { id: 'enquerir-fret', label: 'S’enquérir du fret', next: { id: 'kr-fret' } },
             {
               id: 'observer-discretement',
@@ -333,7 +333,7 @@ scenes.push(scene({
         {
           id: 'kr-fret',
           desc: '« Des étoffes, des piécettes d’ambre. Rien qui vous regarde, capitaine. »',
-          choices: [{ id: 'revenir', label: 'Revenir', next: { id: 'kr1' } }],
+          choix: [{ id: 'revenir', label: 'Revenir', next: { id: 'kr1' } }],
         },
       ],
     },
@@ -343,7 +343,7 @@ scenes.push(scene({
         {
           id: 'g1',
           desc: "« Une chanson pour la route, capitaine ? »",
-          choices: [
+          choix: [
             // Après écoute, le choix ne reboucle plus à l'identique : la réplique change (flag ls_chant_griet).
             { id: 'ecouter-chanson', label: 'Écouter sa chanson', when: { kind: 'flag', expr: '!ls_chant_griet' }, flow: flowOf([{ type: 'setFlag', flag: 'ls_chant_griet' }]), next: { id: 'g-chant' } },
             { id: 'demander-autre-air', label: 'Lui demander un autre air', when: { kind: 'flag', expr: 'ls_chant_griet' }, next: { id: 'g-chant-encore' } },
@@ -355,12 +355,12 @@ scenes.push(scene({
           // Narration VISIBLE : le refrain répond (le vrai effet « Camarades d'équipage »/« Jacques Bret »
           // est un buff de DR de COMBAT — inexprimable à quai, cf. journal d'authoring).
           desc: 'Griet entonne « Jacques Bret a rencontré notre acier ». Le refrain court de bouche en bouche ; les gabiers tapent du pied sur le pont et reprennent en chœur.',
-          choices: [{ id: 'applaudir', label: 'Applaudir', next: { id: 'g1' } }],
+          choix: [{ id: 'applaudir', label: 'Applaudir', next: { id: 'g1' } }],
         },
         {
           id: 'g-chant-encore',
           desc: '« Toujours la même rengaine ? » Elle rit et enchaîne une complainte plus douce, pour ceux qui restent à quai.',
-          choices: [{ id: 'saluer', label: 'La saluer', next: { id: 'g1' } }],
+          choix: [{ id: 'saluer', label: 'La saluer', next: { id: 'g1' } }],
         },
       ],
     },
@@ -496,7 +496,7 @@ scenes.push(scene({
         desc:
           "« Vous naviguez vers Salzenmund ? Faites gaffe à Olg Blóðsalt — un skaeling qui « boit la saumure » " +
           "et écume la route avec son langskip. La guilde marchande a mis une prime sur sa tête. »",
-        choices: [{ id: 'merci-pour-avertissement', label: 'Merci pour l’avertissement', flow: flowOf([{ type: 'setFlag', flag: 'ls_rumeur_olg' }, { type: 'endDialogue' }]) }],
+        choix: [{ id: 'merci-pour-avertissement', label: 'Merci pour l’avertissement', flow: flowOf([{ type: 'setFlag', flag: 'ls_rumeur_olg' }, { type: 'endDialogue' }]) }],
       }],
     },
     {
@@ -506,7 +506,7 @@ scenes.push(scene({
         desc:
           "Au matin de l'appareillage, le chat du bord est malade et un albatros mort est cloué au beaupré. " +
           "Kramer était « à terre toute la nuit ».",
-        choices: [
+        choix: [
           {
             id: 'interroger-sur-nuit',
             label: 'L’interroger sur sa nuit',
@@ -533,7 +533,7 @@ scenes.push(scene({
       nodes: [{
         id: 'rp1',
         desc: "« Calfeutrons la coque avant de reprendre la mer, capitaine — la traversée l'a mise à mal. »",
-        choices: [
+        choix: [
           {
             id: 'superviser-reparation',
             label: 'Superviser la réparation',
@@ -655,7 +655,7 @@ scenes.push(scene({
       nodes: [{
         id: 'e1',
         desc: "« La Seconde Flotte manque de coques, capitaine. La prise du Serpent-de-Sel est à vendre ? »",
-        choices: [
+        choix: [
           {
             id: 'toucher-solde-mission',
             label: 'Toucher la solde de la mission (parts + prime)',

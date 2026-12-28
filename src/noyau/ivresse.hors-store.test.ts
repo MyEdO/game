@@ -36,7 +36,7 @@ type Rangee = NonNullable<LivreDeTest['drunkenness.json']>['entries'][number];
 
 /** Le Test du réveil : raté, l'État Empoisonné. */
 const REVEIL: Rangee = {
-  id: 'reveil', label: 'Réveil', outcome: 'blackout', min: 9, max: 10,
+  id: 'reveil', label: 'Réveil', issue: 'blackout', min: 9, max: 10,
   ops: [{ op: 'atExpiry', flow: {
     kind: 'test', test: { skill: { id: 'resistance-a-l-alcool' }, difficulty: 'intermediaire', label: 'Réveil', stake: { key: { dataset: 'flux', kind: 'ivresse-reveil' } } },
     reussite: { kind: 'sequence', etapes: [] },
@@ -44,8 +44,8 @@ const REVEIL: Rangee = {
   } }],
 };
 const RANGEES: Rangee[] = [
-  { id: 'courage', label: 'Courage', outcome: 'bravoure', min: 1, max: 4, ops: [{ op: 'testMod', amount: 2, unite: 'dr', contexte: 'psych', psych: ['peur'] }] },
-  { id: 'vertige', label: 'Vertige', outcome: 'staggering', min: 5, max: 8, ops: [{ op: 'mouvementOuAction' }] },
+  { id: 'courage', label: 'Courage', issue: 'bravoure', min: 1, max: 4, ops: [{ op: 'testMod', amount: 2, unite: 'dr', contexte: 'psych', psychTypes: ['peur'] }] },
+  { id: 'vertige', label: 'Vertige', issue: 'staggering', min: 5, max: 8, ops: [{ op: 'mouvementOuAction' }] },
   REVEIL,
 ];
 /** La gueule de bois du Carousing : un Exténué de 12 – Bonus d'Endurance heures. */
@@ -157,7 +157,7 @@ describe('cœur 5e — la gueule de bois du Carousing (CRB 028 l.212-214)', () =
 
 describe('cœur 4e — la gueule de bois ne se retire pas avant son échéance (LDB 09 l.485)', () => {
   const GUEULE_4E: GameOp = {
-    op: 'condition', id: { id: 'extenue' }, value: 1, durationHours: { minimum: 1, of: { sum: [5, { times: { of: { sl: true }, facteur: -1 } }] } },
+    op: 'condition', id: { id: 'extenue' }, value: 1, durationHours: { minimum: 1, of: { sum: [5, { times: { of: { dr: true }, facteur: -1 } }] } },
     lockedUntil: { kind: 'not', of: { kind: 'always' } },
   };
   const extenues = () => stacks(g().party[0], 'extenue', g().catalogue);
@@ -193,10 +193,10 @@ describe('cœur 4e — la gueule de bois ne se retire pas avant son échéance (
 });
 
 describe('Ivre et Sonné pour –DR heures (CRB 031 l.89)', () => {
-  const heures = { times: { of: { sl: true }, facteur: -1 } } as const;
+  const heures = { times: { of: { dr: true }, facteur: -1 } } as const;
   const RACINE: GameOp[] = [
     { op: 'intoxicate', ivre: true, durationHours: heures },
-    { op: 'condition', id: { id: 'sonne' }, value: 0, valuePerSL: { every: 1, amount: 1, onFailure: true }, carried: true, durationHours: heures },
+    { op: 'condition', id: { id: 'sonne' }, value: 0, valueParDR: { every: 1, amount: 1, enCasDEchec: true }, carried: true, durationHours: heures },
   ];
   /** Un buveur de Bonus d'Endurance `be`, à huit heures. */
   function attable(be: number): void {

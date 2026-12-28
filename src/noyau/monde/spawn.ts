@@ -580,7 +580,7 @@ function profilDAuteur(base: Characteristics, imprimes: Partial<Record<CharKey, 
     /** Ce que la Taille facultative et les Augmentations ajoutent à la Force. LDB 85 l.340 ; LDB 05 l.463 */
     forceAjoutee: chars.force - forceDorigine,
     retires: new Set(swaps.flatMap((s) => s.remove)),
-    blessuresImposees: swaps.map((s) => s.wounds).find((w): w is number => w != null),
+    blessuresImposees: swaps.map((s) => s.blessures).find((w): w is number => w != null),
     competences: [...competencesDAuteur, ...skillsFromBook(swapSkillRefs, surLImprime(chars), `spec:swap:${id}`, des, cat)],
   };
 }
@@ -893,7 +893,7 @@ type ObjetLibre = ObjetsLibres[number];
  *  son nombre fixé (`quantiteImprimee` ; un nombre tiré aux dés est refusé, `refusDeLEntite`). MyEdO/game#5816 */
 function objetsLibresDe(libres: readonly ObjetLibre[], id: string): ItemInstance[] {
   let n = 0;
-  return libres.flatMap((l) => Array.from({ length: quantiteImprimee(l.count) }, () => customTrapping(l.text, () => `${id}-libre-${n++}`)));
+  return libres.flatMap((l) => Array.from({ length: quantiteImprimee(l.count) }, () => customTrapping(l.texte, () => `${id}-libre-${n++}`)));
 }
 
 /** Un PNJ de la fiche `porteur` nommé `label`, aux dés de `des`, sans case, rencontre ni bourse : le marin d'un rôle,
@@ -1025,9 +1025,9 @@ export function refusDuFigurant(ou: string, porteur: PorteurDeFiche, cat: Catalo
 export function refusDesFigurants(valeur: unknown, cat: Catalogue): string[] {
   if (Array.isArray(valeur)) return valeur.flatMap((v) => refusDesFigurants(v, cat));
   if (typeof valeur !== 'object' || valeur === null) return [];
-  const v = valeur as { op?: unknown; type?: unknown; foes?: LivingRef[]; equipage?: { id: string }; passant?: { id: string } };
+  const v = valeur as { op?: unknown; type?: unknown; foes?: LivingRef[]; crew?: { id: string }; passant?: { id: string } };
   const siens = [
-    v.op === 'navireHostile' && v.equipage ? refusDuFigurant('Équipage hostile', { ref: v.equipage.id }, cat) : null,
+    v.op === 'navireHostile' && v.crew ? refusDuFigurant('Équipage hostile', { ref: v.crew.id }, cat) : null,
     v.passant ? refusDuFigurant('Passant', { ref: v.passant.id }, cat) : null,
     ...(v.type === 'startPursuit' ? v.foes ?? [] : []).map((f) => refusDuFigurant('Poursuite', 'id' in f ? { ref: f.id } : { statblock: f.custom }, cat)),
   ].filter((r): r is string => r !== null);

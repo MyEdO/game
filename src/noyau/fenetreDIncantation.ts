@@ -427,7 +427,7 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
         ])
       : null,
     domaine: montre('domaine')
-      ? choix('domaine', sort.domainId?.id ?? null, domainesEnAttente(s).map((d) => ({ valeur: d.id, libelle: d.label, refus: refusDuReglage(s, 'domaine') })))
+      ? choix('domaine', sort.domain?.id ?? null, domainesEnAttente(s).map((d) => ({ valeur: d.id, libelle: d.label, refus: refusDuReglage(s, 'domaine') })))
       : null,
     effet: montre('effetAuChoix') && auLancement
       ? { ...choix('effetAuChoix', pc.effetAuChoix ?? optionsDuSortEnAttente(s)[0]?.id ?? null, optionsDuSortEnAttente(s).map((option) => ({

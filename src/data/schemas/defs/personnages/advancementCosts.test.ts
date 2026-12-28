@@ -7,7 +7,7 @@ import { catalogueDeTest } from '../../catalogue/catalogueDeTest.testkit';
 const FICHIER = 'advancementCosts.json';
 const source = { book: 'livre-des-couts-de-test', page: 1 };
 const cat = catalogueDeTest({
-  'books.json': [{ id: source.book, type: 'books', label: 'Livre des coûts de test', abbr: 'LCT', language: null, folder: null }],
+  'books.json': [{ id: source.book, type: 'books', label: 'Livre des coûts de test', abbr: 'LCT', langue: null, folder: null }],
 });
 
 /** Une bande de la table `progression` (absente : la table de base) de `min` à `max`, son libellé dérivé. */

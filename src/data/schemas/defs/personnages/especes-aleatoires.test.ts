@@ -23,7 +23,7 @@ const espece = (id: string, race: EspeceDeTest['refChar']): EspeceDeTest => ({
 const especeDeLaColline = espece('espece-de-la-colline', colline);
 const especeDeLaVallee = espece('espece-de-la-vallee', vallee);
 const livre: LivreDeTest = {
-  'books.json': [{ id: source.book, type: 'books', label: 'Livre des espèces de test', abbr: 'LET', language: null, folder: null }],
+  'books.json': [{ id: source.book, type: 'books', label: 'Livre des espèces de test', abbr: 'LET', langue: null, folder: null }],
   'races.json': [documentDeRaceDeTest(colline, source), documentDeRaceDeTest(vallee, source)],
   'species.json': [especeDeLaColline, { ...especeDeLaVallee, gatedByRule: { id: ouvrirLaVallee } }],
   'reglesOptionnelles.json': [

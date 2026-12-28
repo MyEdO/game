@@ -60,7 +60,7 @@ persistance — chaque combat spawn une coque fraîche.
 
 ## 3. Routes et voyage (`worldMap.routes`, `MapRoute`)
 
-- `a`/`b` bidirectionnels, `km` (MILLES si `sea`), `modes`, `perils` (péripéties d'auteur `chancePct`),
+- `a`/`b` bidirectionnels, `km` (MILLES si `sea`), `modes`, `perils` (péripéties d'auteur `chance`),
   `perilDie` (seuil d10 RAW). `a`, `b`, `from` et le `depuis` d'un billet désignent un lieu de
   `worldMap.places` par `{ id }`, la `suite` d'un billet des routes par leurs ids (`ref(portee)`, portée
   ouverte par `worldMapSchema`). DEUX routes entre les mêmes lieux sont OK (seul `id` est une clé) ;
@@ -202,7 +202,7 @@ mention de la fiche. Démonstration : scénario de test `tenue-d-une-maison`.
 `poste(trappingId, side, crewIds?)` de la lib émet la forme de RÉFÉRENCE `{ trappingId, side,
 crewIds }` ; l'uid de la pièce se dérive de sa place sur son porteur au spawn (#2907). La base (Dégâts/Qualités/Enc/Portée) N'est PAS matérialisée : elle est HYDRATÉE au spawn
 depuis `trappingId` par `hydratePoste()` (`src/engine/items/postes.ts`). `trappingId` désigne une pièce
-posable de `siege-engines.json`, le même catalogue que le corps `engin` (§ 7). Le coffre `ammo` contient
+posable de `siege-engines.json`, le même catalogue que le corps `engin` (§ 7). Le coffre `munitions` contient
 des munitions de `trappings.json` compatibles avec la pièce. `selectedAmmo` désigne une munition de ce coffre.
 Avec `crewIds` vide, un héros adjacent peut servir le poste (`serveAtPoste()`, `src/noyau/monde/shipPostes.ts`).
 Garde-fou : les projets ne portent AUCUN poste en forme ancienne (base copiée), cf. la garde #222 de
@@ -331,7 +331,7 @@ tant qu'une référence le désigne) un état et ses valeurs. Pas de compteur co
 
 ### 9bis. Dialogues (`Dialogue`, `DialogueNode.speakerId`, #669)
 
-Un `Dialogue` (`Scene.dialogues`) est un arbre de `DialogueNode` (`id`, `desc`, `choices`) — la
+Un `Dialogue` (`Scene.dialogues`) est un arbre de `DialogueNode` (`id`, `desc`, `choix`) — la
 réplique du nœud est de la PROSE (`desc`), l'étiquette d'un `DialogueChoice` est un LIBELLÉ (`label`),
 deux rôles distincts, deux clés (#1467 L1b). Chaque `DialogueChoice` porte son `id` stable, unique dans son nœud
 (refusé en double au chargement) : c'est lui que reçoit le choix `fenetreChoisir('dialogue', 'reponse', id)`, jamais son rang (#3369). **Aucun nom
@@ -407,7 +407,7 @@ dit avant qu'on entre. Quatre champs le règlent :
 recopie. En 5e, `{ kind: 'environnement', est: 'sauvage' }`, l'environnement que déclare la scène, retire à un Échelon Or
 son Avantage à l'Intimidation.
 
-**Convention d'affichage** — un choix gaté par un `when` de ce type se PRÉFIXE dans le `text` du
+**Convention d'affichage** — un choix gaté par un `when` de ce type se PRÉFIXE dans le `label` du
 descripteur entre crochets, pour que le joueur voie POURQUOI ce choix lui est offert :
 « **[Crochetage]** Forcer la serrure », « **[Halfling]** Se glisser par le soupirail »,
 « **[Statut : Argent+]** Négocier d'égal à égal ». Le préfixe reste PROSE de fixture/campagne (pas de
@@ -436,7 +436,7 @@ scène, tout reste en l'état).
 `magie` déclare ce que le lieu fait à la magie : son palier de Saturation (`saturationLevelId`), ses Vents
 dominants (`dominantWinds`, ids de `domains.json`) et ses phénomènes arcaniques (`phenomena`), paliers et
 phénomènes venant de `src/data/arcane-phenomena.json`. D'un phénomène, `dr` retient une valeur de sa fourchette
-(absent : la borne basse) et `winds` les Vents que le site réfracte. Chaque champ est facultatif ; un phénomène
+(absent : la borne basse) et `ventsDeMagie` les Vents que le site réfracte. Chaque champ est facultatif ; un phénomène
 inconnu, ou posé deux fois, est refusé au parse. À l'éditeur, il se règle à l'inspecteur de la scène.
 
 ```json
@@ -520,7 +520,7 @@ Une op `delayed` vise son héros et joue à son heure (`scheduleDelayedOps`,
 À la place d'une échéance d'horloge, `delayedEffect` porte `auProchainInterlude: true` : son `flow` se joue à l'ouverture de
 l'interlude suivant, porté par le héros qui a pris l'offre, sinon par le meneur qui l'a payée. L'aide d'un mercenaire à une
 Activité s'écrit ainsi : une offre à prix, ce `delayedEffect`, puis `seFaireAider { carriere, aide }`, dont l'`aide` joue l'op
-`modificateurDActivite` (`uneFois`). La Conscience professionnelle de l'employé se tire d'abord (règle optionnelle
+`modificateurDActivite` (`once`). La Conscience professionnelle de l'employé se tire d'abord (règle optionnelle
 `conscience-professionnelle`).
 
 L'Activité que le mercenaire mène à la place du héros s'écrit de même : une offre à prix, ce `delayedEffect`, puis
@@ -540,7 +540,7 @@ jouent, une Condition la lit. Exemple joué : `src/scenes/test-scenarios/intrigu
   "when": { "kind": "intrigue", "objectif": "laissez-passer", "adhesion": { "id": "interet-passager" } },
   "auSolde": { "kind": "effet", "effet": { "type": "setFlag", "flag": "laissez-passer-obtenu" } },
   "intrigue": {
-    "methode": { "id": "intrigue" }, "cible": { "presetId": "intendant" }, "complexite": { "id": "mineure" },
+    "methode": { "id": "intrigue" }, "target": { "presetId": "intendant" }, "complexite": { "id": "mineure" },
     "leviers": [{ "id": "cherche-un-ami" }, { "id": "dettes", "inverse": true }],
     "cadres": [{ "when": { "kind": "flag", "expr": "fete" }, "dr": 1, "tactiques": ["charme"], "label": "Le vin coule" }],
     "demasque": { "kind": "effet", "effet": { "type": "setFlag", "flag": "intendant-averti" } }
@@ -549,7 +549,7 @@ jouent, une Condition la lit. Exemple joué : `src/scenes/test-scenarios/intrigu
 ```
 
 - `methode` : une entrée de `methodes-d-intrigue.json` ; les ids de `complexite`, de `leviers` et de `tactiques` sont les siens.
-- `cible` : un preset de `narratif.presetsPnj` ; sa fiche oppose les Tests que la cible jette.
+- `target` : un preset de `narratif.presetsPnj` ; sa fiche oppose les Tests que la cible jette.
 - `complexite` : `mineure`, `moderee` ou `majeure`. Elle fixe le DR de l’adhésion, et change en cours d’intrigue.
 - `leviers` : ce qui touche la cible, inconnu du joueur jusqu’à un acte qui le révèle ; son DR joue de toute façon.
   `inverse` : le levier agace, son DR se retranche.
@@ -606,9 +606,9 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   (règle 5), non vide ; **`etats`** (`{ id, label, source?, maison?, forme }`, #2539) — les états de campagne
   (§ 9), provenance `source` (le passage qui pose l'état) OU `maison` (sa raison), exigée comme celle
   d'un billet (`refuserSansProvenance`), `forme` ∈ `heros { identite? }` | `enum { valeurs }`.
-- **Ambitions** (`Ambition`) — chacune a sa `sorte` (`sortesDAmbition.json`), sa `cible` quand la sorte fait tenir un
-  Trait, et ses `etapes`, franchies dès que leur Condition `when` est vraie. `heritiers` (`{ when, cible }`, dans
-  l'ordre) dit qui succède à la Cible. La Condition `abattu { cible, min? }` compte les adversaires que le groupe a mis
+- **Ambitions** (`Ambition`) — chacune a sa `sorte` (`sortesDAmbition.json`), sa `target` quand la sorte fait tenir un
+  Trait, et ses `etapes`, franchies dès que leur Condition `when` est vraie. `heritiers` (`{ when, target }`, dans
+  l'ordre) dit qui succède à la Cible. La Condition `abattu { target, min? }` compte les adversaires que le groupe a mis
   hors de combat ; quand une étape l'attend de la Cible, chaque héritier doit avoir la sienne. Les ops
   `accorderUneAmbition` et `accomplirUneAmbition` donnent une place de plus au carnet et règlent la plus ancienne.
   Une Ambition à long terme commence vague et se précise : l'Effet `poserAmbition` la pose, et `ambitionQuittee` nomme
@@ -641,7 +641,7 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   les sites de la portée qu'ouvre la racine du projet sur sa collection (`sitesDeLaPortee`, lu par
   `src/noyau/narratifEdit.ts`). `OBJETS_DU_PROJET` admet les objets possédables de `narratif.objets` dans
   `giveTrapping.trappingId`, `apparencesObjets`, l'inventaire d'une entité, la dotation directe du profil
-  d'un preset et la silhouette fixe `grantWeapon.form`. Une arme de campagne maniable sans poste peut
+  d'un preset et la silhouette fixe `grantWeapon.objet`. Une arme de campagne maniable sans poste peut
   désigner un autre objet du projet dans ses effets de touche, de critique et de fin d’attaque. Les opérations des
   flux de consommation et des effets d’un objet porté ou tenu peuvent aussi désigner les objets du projet, selon les
   fenêtres que leur chemin de jeu ouvre. Un effet facultatif qui désigne un objet du projet passe par une fenêtre de
@@ -670,7 +670,7 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   `refs`/`base` doivent résoudre, ids internes uniques.
 - **Références narratives : UN visiteur.** `sitesDuProjet` (`src/data/schemas/defs-scenes/refs-narratives.ts`)
   énumère chaque clé de `REFERENCES_NARRATIVES` (`affaireId`, `indiceId`, `presetId`, `documentId`, `etat`)
-  et chaque sous-référence (`SOUS_REFERENCES` : le `stade` d'un `indiceId`, la `valeur`/`value` d'un
+  et chaque sous-référence (`SOUS_REFERENCES` : le `stade` d'un `indiceId`, la `value` d'un
   `etat`), à son chemin complet : entités de scène (`presetId`), chaque site de
   Condition et d'Effet du paquet par l'énumérateur unique `sitesDuPaquet`
   (`src/data/schemas/defs-scenes/sites-de-paquet.ts` : `when` des déclencheurs, choix, lieux, routes et
@@ -821,12 +821,12 @@ Une fiche de dossier de chapitre (`projets/jeu-de-role/dossiers/<ABBR>/<NN>.json
 ## 10sexies. Cible d'individu d'un Trait psy (`@id`, #3045)
 
 Un Trait psy ciblé vise un Groupe (id de `groups.json`) ou un individu (EDOC 11 l.648 ; LDB 21 l.75). Les
-variantes que chaque type admet sont déclarées dans `psychology.json` (`cibles`).
+variantes que chaque type admet sont déclarées dans `psychology.json` (`targets`).
 
 - **Statbloc d'une entité de scène** : l'`arg` du Trait (source `ciblesPsy`) écrit l'individu `@` + id d'entité,
   `{ "id": "haine", "arg": "@kirstin" }` ; un Groupe s'écrit par son id nu. C'est la seule pose d'un individu
   en donnée : les cas du livre sont tous des statblocs.
-- **Op psy** (`beginPsych`, `grantPsychTrait`) : la Cible est un Groupe, `"cible": { "id": "nain" }`, dans tout
+- **Op psy** (`beginPsych`, `grantPsychTrait`) : la Cible est un Groupe, `"target": { "id": "nain" }`, dans tout
   document. Seul un Sort vise une personne que son lanceur désigne au lancement : `grantPsychTrait` y porte
   `"envers": "personneChoisie"` à la place de la Cible (Colérique, VDM 10 l.327 ; `noyau/personneChoisie.ts`).
   Lectures adoptées à titre révisable (#3045) : deux personnes sont amies

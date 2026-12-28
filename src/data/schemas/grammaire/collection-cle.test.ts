@@ -137,7 +137,7 @@ describe('complétude — toute liste d’objets à `id` du schéma de projet d�
       { type: 'setObjective', id: 'objectif', titre: 'Nouvelle consigne.', desc: 'Nouvelle consigne.' },
       { type: 'clearObjective', id: 'objectif' },
     ];
-    expect(jugerSousCatalogue(catalogueDuProcessus(), () => routePerilSchema.parse({ label: 'Épreuve', chancePct: 5, effects })).effects).toEqual(effects);
+    expect(jugerSousCatalogue(catalogueDuProcessus(), () => routePerilSchema.parse({ label: 'Épreuve', chance: 5, effects })).effects).toEqual(effects);
   });
 });
 
@@ -154,12 +154,12 @@ describe('unicité PROUVÉE à la porte — un id répété dans une liste à cl
   };
   const lieu = { id: 'lieu-1', label: 'Lieu', pos: { x: 1, y: 1 }, scene: { id: 'scene-de-test-a' } };
   const route = { id: 'route-1', a: { id: 'lieu-1' }, b: { id: 'lieu-1' }, km: 1, modes: ['pied'] };
-  const noeud = { id: 'n1', desc: 'x', choices: [] };
+  const noeud = { id: 'n1', desc: 'x', choix: [] };
   const CAS: [string, (d: Doc) => void, string][] = [
     ['une entité', (d) => repete(d.scenes[0].entities), 'entité'],
     ['un déclencheur', (d) => { d.scenes[0].triggers = [{ id: 't1', rect: { x: 0, y: 0, w: 1, h: 1 }, flow: { kind: 'sequence', etapes: [] } }]; repete(d.scenes[0].triggers); }, 'déclencheur'],
     ['un nœud de dialogue', (d) => { d.scenes[0].dialogues.push({ id: 'd1', start: { id: 'n1' }, nodes: [noeud, noeud] }); }, 'nœud'],
-    ['une réponse de dialogue', (d) => { const oui = { id: 'oui', label: 'Oui' }; d.scenes[0].dialogues.push({ id: 'd1', start: { id: 'n1' }, nodes: [{ ...noeud, choices: [oui, oui] }] }); }, 'réponse'],
+    ['une réponse de dialogue', (d) => { const oui = { id: 'oui', label: 'Oui' }; d.scenes[0].dialogues.push({ id: 'd1', start: { id: 'n1' }, nodes: [{ ...noeud, choix: [oui, oui] }] }); }, 'réponse'],
     ['un lieu', (d) => { d.worldMap = { id: 'carte', label: 'Carte', places: [lieu, lieu], routes: [] }; }, 'lieux'],
     ['une route', (d) => { d.worldMap = { id: 'carte', label: 'Carte', places: [lieu], routes: [route, route] }; }, 'routes'],
   ];

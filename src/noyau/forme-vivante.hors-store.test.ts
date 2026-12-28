@@ -28,7 +28,7 @@ function scene(noeud: Record<string, unknown>, journal: Record<string, unknown> 
   const sc = emptyScene('scene-test', 4, 4);
   sc.id = 's1';
   sc.label = 'Salle';
-  sc.dialogues = [{ id: 'dlg', start: { id: 'n1' }, nodes: [{ id: 'n1', choices: [], ...noeud }] }] as Scene['dialogues'];
+  sc.dialogues = [{ id: 'dlg', start: { id: 'n1' }, nodes: [{ id: 'n1', choix: [], ...noeud }] }] as Scene['dialogues'];
   sc.triggers = [{ id: 't', rect: { x: 0, y: 0, w: 1, h: 1 }, flow: flowFromEffects([{ type: 'journal', ...journal } as never]) }];
   return sc;
 }
@@ -57,7 +57,7 @@ describe('parseProject — forme vivante', () => {
       { kind: 'effet', effet: { type: 'setObjective', id: 'objectif', titre: 'Objectif', ...MATERIALISE } },
       { kind: 'effet', effet: { type: 'grantFavor', niveau: 'mineure', owedTo: 'Créancier', ...MATERIALISE } },
       { kind: 'test', test: { skill: { id: 'escalade' }, difficulty: 'intermediaire', stake: { authored: 'Enjeu.', adapteDe: ADAPTE } }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } },
-      { kind: 'choix', invite: 'Entrer ?', adapteDe: ADAPTE, options: [{ id: 'oui', label: 'Oui', flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'narrative', text: 'Narration.', adapteDe: ADAPTE }] } } }, { id: 'non', label: 'Non' }] },
+      { kind: 'choix', invite: 'Entrer ?', adapteDe: ADAPTE, options: [{ id: 'oui', label: 'Oui', flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'narrative', texte: 'Narration.', adapteDe: ADAPTE }] } } }, { id: 'non', label: 'Non' }] },
     ] };
     const recu = { ...projet(sc), narratif: { ...emptyNarratif(), ouverture: { titre: 'Titre', pitch: 'Pitch.', sousTitre: { texte: 'Ouverture.', adapteDe: ADAPTE } }, clotures: [{ id: 'la-fin', titre: 'Fin', sousTitre: { texte: 'Clôture.', adapteDe: ADAPTE }, when: { kind: 'flag', expr: 'fin' } }] }, worldMap: { ...emptyWorldMap('carte-test'), places: [{ id: 'a', label: 'A', scene: { id: 's1' }, pos: { x: 10, y: 10 } }, { id: 'b', label: 'B', scene: { id: 's1' }, pos: { x: 20, y: 10 } }], routes: [{ id: 'route', a: { id: 'a' }, b: { id: 'b' }, km: 1, modes: ['pied'], when: { kind: 'flag', expr: 'pont' }, refus: { texte: 'Pont fermé.', adapteDe: ADAPTE } }] } };
     const lu = parseProject(recu);
@@ -116,7 +116,7 @@ describe('parseProject — forme vivante', () => {
   it('T8 : `projetVersDepot` rend la forme disque — l’adresse seule', () => {
     const lu = parseProject(projet(scene(MATERIALISE)));
     const depot = projetVersDepot(lu);
-    expect(depot.scenes[0].dialogues[0].nodes[0]).toEqual({ id: 'n1', choices: [], descRef: DESC_REF });
+    expect(depot.scenes[0].dialogues[0].nodes[0]).toEqual({ id: 'n1', choix: [], descRef: DESC_REF });
   });
 });
 

@@ -11,10 +11,10 @@ import { sourceRefSchema } from './valeurs/source';
 import { ref } from './ref';
 import { listeCle } from './collection-cle';
 
-/** `RisqueDExposition` — le risque d'exposition à la maladie `maladie`, à `pourcent` %, de qui prend un couchage. ACE 04 l.247 */
+/** `RisqueDExposition` — le risque d'exposition à la maladie `maladie`, à `pct` %, de qui prend un couchage. ACE 04 l.247 */
 export const risqueDExpositionSchema = nommerChamps(
-  z.strictObject({ disease: ref('maladie'), pourcent: z.number().int().min(1).max(100) }),
-  { disease: { label: 'maladie' }, pourcent: { label: 'pourcentage' } },
+  z.strictObject({ disease: ref('maladie'), pct: z.number().int().min(1).max(100) }),
+  { disease: { label: 'maladie' }, pct: { label: 'pourcentage' } },
 );
 
 /** `CouchageDAuberge` — un couchage d'auberge : `price` absolu, jamais multiplié par la qualité ; `risque` d'exposition à une

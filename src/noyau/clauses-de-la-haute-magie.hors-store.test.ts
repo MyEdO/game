@@ -32,7 +32,7 @@ const effet = (trigger: string, flow: object, champs: object = {}) => ({ trigger
 const a = (trait: string) => ({ kind: 'has', who: 'target', what: 'trait', ref: { id: trait } });
 
 const CHUTE = sortEnCombat('chute', { kind: 'si', condition: a('vol'), alors: feuilleDOps('target', { op: 'fall', hauteur: { metres: 4 } }) }, { duration: { kind: 'instant' } });
-const SOUFFLE = sortEnCombat('souffle', feuilleDOps('target', { op: 'narrative', text: 'souffle' }), {
+const SOUFFLE = sortEnCombat('souffle', feuilleDOps('target', { op: 'narrative', texte: 'souffle' }), {
   missile: true, damage: 1, degatsContre: [{ contre: { kind: 'ouvrage', who: 'target', sortes: ['engin'] }, damage: 15 }] });
 
 const ERRE = { op: 'loseTurn' };
@@ -49,7 +49,7 @@ const MIRAGE_LONG = sortEnCombat('mirage-long', egarer({ durationHours: { bonusO
 
 const BRULE = sortEnCombat('brule', feuilleDOps('target', { op: 'condition', id: { id: 'en-flammes' } }, declencher({}, effet('onRoundStart', {
   kind: 'si', condition: { kind: 'terrain', who: 'target', est: ['eau'] },
-  alors: feuilleDOps('target', { op: 'removeCondition', id: { id: 'en-flammes' }, all: true }, { op: 'leverLEffetDurable', sort: { id: idDeFixture('spell', 'brule') } }),
+  alors: feuilleDOps('target', { op: 'removeCondition', id: { id: 'en-flammes' }, all: true }, { op: 'leverLEffetDurable', spell: { id: idDeFixture('spell', 'brule') } }),
   sinon: feuilleDOps('target', { op: 'charMod', characteristic: 'force', mod: -10 }),
 }))), LONGS);
 
@@ -57,7 +57,7 @@ const perdre = (champs: object = {}) => feuilleDOps('target', declencher({ durat
 const TUE = { missile: true, damage: 60, duration: { kind: 'instant' } };
 const POUDROIE = sortEnCombat('poudroie', perdre(), TUE);
 const BANNIT = sortEnCombat('bannit', perdre({ jours: 1001 }), TUE);
-const VISE = sortEnCombat('vise', feuilleDOps('target', { op: 'narrative', text: 'vise' }), { duration: { kind: 'instant' }, target: { kind: 'count', n: 1, corps: true } });
+const VISE = sortEnCombat('vise', feuilleDOps('target', { op: 'narrative', texte: 'vise' }), { duration: { kind: 'instant' }, target: { kind: 'count', n: 1, corps: true } });
 
 const PANIQUE = sortEnCombat('panique', feuilleDOps('target', { op: 'sansVoix' }, declencher({},
   effet('onTurnStart', feuilleDOps('target', { op: 'push', metres: 4, direction: 'E', impact: { damage: 'distance', attaque: true } }, { op: 'loseTurn' })))), LONGS);
@@ -231,7 +231,7 @@ describe('Grammaire des clauses', () => {
 
   it.each([
     ['le Test du lanceur, hors de la fin de Round que lit le collecteur', effet('onTurnEnd', DIRIGE), effet('onRoundEnd', DIRIGE)],
-    ['un terme au corps perdu, aucun au corps consacré', effet('onDeath', feuilleDOps('target', { op: 'consacrerLeCorps', jours: 3 })), effet('onDeath', feuilleDOps('target', { op: 'consacrerLeCorps', jours: 3, domaine: { id: 'necromancie' } }))],
+    ['un terme au corps perdu, aucun au corps consacré', effet('onDeath', feuilleDOps('target', { op: 'consacrerLeCorps', jours: 3 })), effet('onDeath', feuilleDOps('target', { op: 'consacrerLeCorps', jours: 3, domain: { id: 'necromancie' } }))],
     ['une seule échéance', effet('onDeath', feuilleDOps('target', declencher({ durationHours: 1 }, effet('onDeath', RIEN)))), effet('onDeath', feuilleDOps('target', declencher({ durationHours: 1, sansEcheance: true }, effet('onDeath', RIEN))))],
   ])('%s', (_nom, admis, refuse) => {
     expect([recu(admis), recu(refuse)]).toEqual([true, false]);

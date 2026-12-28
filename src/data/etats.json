@@ -57,7 +57,7 @@
       }
     ],
     "icon": "etat/assourdi",
-    "severity": 30,
+    "gravite": 30,
     "marqueCouleur": "#9aa4b0",
     "marqueVisuel": "bourdonnement",
     "variants": [
@@ -111,7 +111,7 @@
                         "id": "assourdi"
                       },
                       "value": 1,
-                      "valuePerSL": {
+                      "valueParDR": {
                         "every": 1,
                         "amount": 1,
                         "apresLePremier": true
@@ -129,7 +129,7 @@
           }
         ],
         "gating": null,
-        "severity": 30,
+        "gravite": 30,
         "perStack": true,
         "restrictsAction": null,
         "nonCumulable": null,
@@ -194,7 +194,7 @@
       "movement": "crawl"
     },
     "icon": "etat/a-terre",
-    "severity": 75,
+    "gravite": 75,
     "couche": true,
     "marqueCouleur": "#b08a5a",
     "variants": [
@@ -237,7 +237,7 @@
         "gating": {
           "movement": "crawl"
         },
-        "severity": 75,
+        "gravite": 75,
         "perStack": null,
         "restrictsAction": null,
         "nonCumulable": true,
@@ -311,7 +311,7 @@
         "gating": {
           "movement": "crawl"
         },
-        "severity": 75,
+        "gravite": 75,
         "perStack": null,
         "restrictsAction": null,
         "nonCumulable": true,
@@ -394,7 +394,7 @@
       }
     ],
     "icon": "etat/aveugle",
-    "severity": 65,
+    "gravite": 65,
     "marqueCouleur": "#8a8aa8",
     "marqueVisuel": "voile",
     "variants": [
@@ -486,7 +486,7 @@
             "distance"
           ]
         },
-        "severity": 65,
+        "gravite": 65,
         "perStack": true,
         "restrictsAction": null,
         "nonCumulable": null,
@@ -619,7 +619,7 @@
                   "kind": "compare",
                   "subject": {
                     "who": "target",
-                    "condition": "brise"
+                    "etat": "brise"
                   },
                   "op": ">",
                   "value": 0
@@ -655,7 +655,7 @@
                     "id": "brise"
                   },
                   "value": 1,
-                  "valuePerSL": {
+                  "valueParDR": {
                     "every": 1,
                     "amount": 1
                   }
@@ -671,7 +671,7 @@
       }
     ],
     "icon": "etat/brise",
-    "severity": 70,
+    "gravite": 70,
     "marqueCouleur": "#c060c0",
     "marqueVisuel": "effroi",
     "variants": [
@@ -766,7 +766,7 @@
                       "kind": "compare",
                       "subject": {
                         "who": "target",
-                        "condition": "brise"
+                        "etat": "brise"
                       },
                       "op": ">",
                       "value": 0
@@ -786,7 +786,7 @@
                         "id": "brise"
                       },
                       "value": 1,
-                      "valuePerSL": {
+                      "valueParDR": {
                         "every": 1,
                         "amount": 1,
                         "apresLePremier": true
@@ -803,7 +803,7 @@
           }
         ],
         "gating": null,
-        "severity": 70,
+        "gravite": 70,
         "perStack": true,
         "restrictsAction": true,
         "nonCumulable": null,
@@ -862,14 +862,14 @@
     "recover": {
       "characteristic": "force",
       "opposedBy": "source",
-      "enjeu": "Test opposé de Force contre la source — réussi : 1 pion Empêtré retiré, et 1 de plus par DR.",
+      "stake": "Test opposé de Force contre la source — réussi : 1 pion Empêtré retiré, et 1 de plus par DR.",
       "form": "descripteur"
     },
     "gating": {
       "movement": "none"
     },
     "icon": "etat/empetre",
-    "severity": 60,
+    "gravite": 60,
     "marqueCouleur": "#7aa050",
     "marqueVisuel": "liens",
     "variants": [
@@ -915,16 +915,16 @@
         "gating": {
           "movement": "none"
         },
-        "severity": 60,
+        "gravite": 60,
         "perStack": true,
         "restrictsAction": null,
         "nonCumulable": null,
         "recover": {
           "characteristic": "force",
           "opposedBy": "source",
-          "enjeu": "Test opposé de Force contre la source — gagné : 1 pion Empêtré retiré, et 1 de plus par DR au-delà du premier.",
+          "stake": "Test opposé de Force contre la source — gagné : 1 pion Empêtré retiré, et 1 de plus par DR au-delà du premier.",
           "form": "descripteur",
-          "perSL": {
+          "parDR": {
             "every": 1,
             "amount": 1,
             "apresLePremier": true
@@ -986,18 +986,18 @@
       "difficulty": "intermediaire",
       "drCible": 3,
       "exige": "sourceALArret",
-      "enjeu": "Test étendu d’Athlétisme Intermédiaire (+0), la monture à l’arrêt : au total de 3 DR, le pied sort de l’étrier.",
+      "stake": "Test étendu d’Athlétisme Intermédiaire (+0), la monture à l’arrêt : au total de 3 DR, le pied sort de l’étrier.",
       "form": "descripteur",
       "autrement": {
         "characteristic": "capacite-de-combat",
         "difficulty": "tresDifficile",
         "exige": "lameAPortee",
-        "enjeu": "Test de Capacité de Combat Très Difficile (–30) : réussi, la lame tranche la sangle de l’étrier.",
+        "stake": "Test de Capacité de Combat Très Difficile (–30) : réussi, la lame tranche la sangle de l’étrier.",
         "form": "descripteur"
       }
     },
     "icon": "etat/empetre",
-    "severity": 62,
+    "gravite": 62,
     "marqueCouleur": "#8a6a3a",
     "marqueVisuel": "liens"
   },
@@ -1038,7 +1038,7 @@
       "movement": "none"
     },
     "icon": "etat/empetre",
-    "severity": 64,
+    "gravite": 64,
     "marqueCouleur": "#8a6a3a",
     "marqueVisuel": "liens",
     "retireAvec": [
@@ -1182,7 +1182,7 @@
                     "id": "empoisonne"
                   },
                   "value": 1,
-                  "valuePerSL": {
+                  "valueParDR": {
                     "every": 1,
                     "amount": 1
                   }
@@ -1218,7 +1218,7 @@
                   "kind": "compare",
                   "subject": {
                     "who": "target",
-                    "condition": "inconscient"
+                    "etat": "inconscient"
                   },
                   "op": ">",
                   "value": 0
@@ -1254,7 +1254,7 @@
       }
     ],
     "icon": "etat/empoisonne",
-    "severity": 55,
+    "gravite": 55,
     "marqueCouleur": "#5fc05a",
     "marqueVisuel": "bulles",
     "variants": [
@@ -1379,7 +1379,7 @@
                         "id": "empoisonne"
                       },
                       "value": 1,
-                      "valuePerSL": {
+                      "valueParDR": {
                         "every": 1,
                         "amount": 1,
                         "apresLePremier": true
@@ -1416,7 +1416,7 @@
                       "kind": "compare",
                       "subject": {
                         "who": "target",
-                        "condition": "inconscient"
+                        "etat": "inconscient"
                       },
                       "op": ">",
                       "value": 0
@@ -1452,7 +1452,7 @@
           }
         ],
         "gating": null,
-        "severity": 55,
+        "gravite": 55,
         "perStack": true,
         "restrictsAction": null,
         "nonCumulable": null,
@@ -1465,7 +1465,7 @@
         "retireParSoins": {
           "label": "Traiter l’Empoisonnement",
           "difficulty": "intermediaire",
-          "perSL": {
+          "parDR": {
             "every": 1,
             "amount": 1,
             "apresLePremier": true
@@ -1569,11 +1569,11 @@
       "skill": {
         "id": "athletisme"
       },
-      "enjeu": "Test d’Athlétisme — réussi : 1 pion En flammes retiré, et 1 de plus par DR.",
+      "stake": "Test d’Athlétisme — réussi : 1 pion En flammes retiré, et 1 de plus par DR.",
       "form": "descripteur"
     },
     "icon": "etat/en-flammes",
-    "severity": 58,
+    "gravite": 58,
     "marqueCouleur": "#ff7a2a",
     "marqueVisuel": "feu",
     "marqueSon": {
@@ -1643,7 +1643,7 @@
           }
         ],
         "gating": null,
-        "severity": 58,
+        "gravite": 58,
         "perStack": true,
         "restrictsAction": null,
         "nonCumulable": null,
@@ -1652,9 +1652,9 @@
             "id": "athletisme"
           },
           "difficulty": "intermediaire",
-          "enjeu": "Test d’Athlétisme Intermédiaire (+0 DR) — réussi : 1 pion En flammes retiré, et 1 de plus par DR au-delà du premier.",
+          "stake": "Test d’Athlétisme Intermédiaire (+0 DR) — réussi : 1 pion En flammes retiré, et 1 de plus par DR au-delà du premier.",
           "form": "descripteur",
-          "perSL": {
+          "parDR": {
             "every": 1,
             "amount": 1,
             "apresLePremier": true
@@ -1718,7 +1718,7 @@
     ],
     "perStack": true,
     "icon": "etat/extenue",
-    "severity": 20,
+    "gravite": 20,
     "marqueCouleur": "#8a8aa0",
     "marqueVisuel": "souffle-court",
     "variants": [
@@ -1755,7 +1755,7 @@
         "condition": true,
         "effects": null,
         "gating": null,
-        "severity": 20,
+        "gravite": 20,
         "perStack": true,
         "restrictsAction": null,
         "nonCumulable": null,
@@ -1855,7 +1855,7 @@
       }
     ],
     "icon": "etat/hemorragique",
-    "severity": 52,
+    "gravite": 52,
     "marqueCouleur": "#d02828",
     "marqueVisuel": "saignement",
     "variants": [
@@ -1915,7 +1915,7 @@
           }
         ],
         "gating": null,
-        "severity": 52,
+        "gravite": 52,
         "perStack": true,
         "restrictsAction": null,
         "nonCumulable": null,
@@ -1997,7 +1997,7 @@
           }
         ],
         "gating": null,
-        "severity": 52,
+        "gravite": 52,
         "perStack": true,
         "restrictsAction": null,
         "nonCumulable": null,
@@ -2055,7 +2055,7 @@
       "cannotDefend": true
     },
     "icon": "etat/inconscient",
-    "severity": 100,
+    "gravite": 100,
     "couche": true,
     "marqueCouleur": "#6a6a90",
     "marqueVisuel": "sommeil",
@@ -2090,7 +2090,7 @@
           {
             "trigger": "onGainCondition",
             "on": "soi",
-            "condition": "inconscient",
+            "etat": "inconscient",
             "flow": {
               "kind": "effet",
               "effet": {
@@ -2114,7 +2114,7 @@
           "movement": "none",
           "cannotDefend": true
         },
-        "severity": 100,
+        "gravite": 100,
         "perStack": null,
         "restrictsAction": null,
         "nonCumulable": true,
@@ -2219,7 +2219,7 @@
                     "id": "sonne"
                   },
                   "value": 1,
-                  "valuePerSL": {
+                  "valueParDR": {
                     "every": 1,
                     "amount": 1
                   }
@@ -2245,7 +2245,7 @@
       ]
     },
     "icon": "etat/sonne",
-    "severity": 80,
+    "gravite": 80,
     "marqueCouleur": "#e0d060",
     "marqueVisuel": "etoiles",
     "aLaSortie": [
@@ -2349,7 +2349,7 @@
                         "id": "sonne"
                       },
                       "value": 1,
-                      "valuePerSL": {
+                      "valueParDR": {
                         "every": 1,
                         "amount": 1,
                         "apresLePremier": true
@@ -2367,14 +2367,14 @@
           {
             "trigger": "onGainCondition",
             "on": "soi",
-            "condition": "sonne",
+            "etat": "sonne",
             "flow": {
               "kind": "si",
               "condition": {
                 "kind": "compare",
                 "subject": {
                   "who": "target",
-                  "condition": "sonne"
+                  "etat": "sonne"
                 },
                 "op": ">",
                 "value": {
@@ -2406,7 +2406,7 @@
         "gating": {
           "movement": "half"
         },
-        "severity": 80,
+        "gravite": 80,
         "perStack": true,
         "restrictsAction": null,
         "nonCumulable": null,
@@ -2501,7 +2501,7 @@
       "sansCouvertDeStructure": true
     },
     "icon": "etat/surpris",
-    "severity": 40,
+    "gravite": 40,
     "marqueCouleur": "#e8b830",
     "marqueVisuel": "sursaut",
     "variants": [
@@ -2592,7 +2592,7 @@
           "cannotDefend": true,
           "sansCouvertDeStructure": true
         },
-        "severity": 40,
+        "gravite": 40,
         "perStack": null,
         "restrictsAction": null,
         "nonCumulable": true,
@@ -2712,7 +2712,7 @@
       },
       "difficulty": "intermediaire",
       "drCible": 20,
-      "enjeu": "Test étendu de Métier (Charpentier) Intermédiaire (+0) — au total de 20 DR, le trou est rebouché.",
+      "stake": "Test étendu de Métier (Charpentier) Intermédiaire (+0) — au total de 20 DR, le trou est rebouché.",
       "form": "descripteur"
     },
     "maison": "MDG 13 l.740-744 : la voie d’eau qu’ouvre un Critique se rebouche par la ligne de ce Critique ; celle qu’ouvre autre chose, sans barème, prend le plus léger, celui de la rangée 8. #7286"
@@ -2742,7 +2742,7 @@
                     "kind": "compare",
                     "subject": {
                       "who": "target",
-                      "condition": "inondation"
+                      "etat": "inondation"
                     },
                     "op": ">=",
                     "value": {
@@ -2755,7 +2755,7 @@
                     "kind": "compare",
                     "subject": {
                       "who": "target",
-                      "condition": "alourdi"
+                      "etat": "alourdi"
                     },
                     "op": "==",
                     "value": 0
@@ -2787,7 +2787,7 @@
                     "kind": "compare",
                     "subject": {
                       "who": "target",
-                      "condition": "inondation"
+                      "etat": "inondation"
                     },
                     "op": ">=",
                     "value": {
@@ -2799,7 +2799,7 @@
                     "kind": "compare",
                     "subject": {
                       "who": "target",
-                      "condition": "naufrage"
+                      "etat": "naufrage"
                     },
                     "op": "==",
                     "value": 0
@@ -2831,7 +2831,7 @@
                     "kind": "compare",
                     "subject": {
                       "who": "target",
-                      "condition": "inondation"
+                      "etat": "inondation"
                     },
                     "op": "<",
                     "value": {
@@ -2844,7 +2844,7 @@
                     "kind": "compare",
                     "subject": {
                       "who": "target",
-                      "condition": "alourdi"
+                      "etat": "alourdi"
                     },
                     "op": ">",
                     "value": 0
@@ -2879,7 +2879,7 @@
       "difficulty": "intermediaire",
       "aLaReussite": 0,
       "rounds": 10,
-      "enjeu": "Dix Rounds à écoper, puis Test de Force Intermédiaire (+0) — 1 pion Inondation retiré par DR positif.",
+      "stake": "Dix Rounds à écoper, puis Test de Force Intermédiaire (+0) — 1 pion Inondation retiré par DR positif.",
       "form": "descripteur"
     },
     "aLaSortie": [
@@ -3048,7 +3048,7 @@
               "ops": [
                 {
                   "op": "shipCritical",
-                  "location": {
+                  "localisation": {
                     "id": "greement"
                   },
                   "rangee": {
@@ -3132,7 +3132,7 @@
               "kind": "compare",
               "subject": {
                 "who": "target",
-                "condition": "ancre-prise"
+                "etat": "ancre-prise"
               },
               "op": "==",
               "value": 0
@@ -3146,7 +3146,7 @@
                   {
                     "op": "rollThreshold",
                     "sides": 100,
-                    "thresholds": [
+                    "seuils": [
                       {
                         "atLeast": 91,
                         "ops": [
@@ -3272,7 +3272,7 @@
       "characteristic": "force",
       "difficulty": "accessible",
       "drCible": 10,
-      "enjeu": "Test étendu de Force Accessible (+20) — au total de 10 DR, le navire est dégagé des débris.",
+      "stake": "Test étendu de Force Accessible (+20) — au total de 10 DR, le navire est dégagé des débris.",
       "form": "descripteur"
     }
   },
@@ -3391,7 +3391,7 @@
         "spec": "ingenieur"
       },
       "difficulty": "intermediaire",
-      "enjeu": "Test de Métier (Ingénieur) Intermédiaire (+0) : le moteur redémarre, et la pression remonte en 5 – DR Rounds.",
+      "stake": "Test de Métier (Ingénieur) Intermédiaire (+0) : le moteur redémarre, et la pression remonte en 5 – DR Rounds.",
       "form": "descripteur",
       "ensuite": [
         {
@@ -3408,7 +3408,7 @@
                 {
                   "times": {
                     "of": {
-                      "sl": true
+                      "dr": true
                     },
                     "facteur": -1
                   }
@@ -3497,7 +3497,7 @@
       "characteristic": "force",
       "difficulty": "intermediaire",
       "drCible": 10,
-      "enjeu": "Test étendu de Force Intermédiaire (+0) : au total de 10 DR, le charbon humide est retiré et remplacé.",
+      "stake": "Test étendu de Force Intermédiaire (+0) : au total de 10 DR, le charbon humide est retiré et remplacé.",
       "form": "descripteur",
       "ensuite": [
         {
@@ -3595,7 +3595,7 @@
       "characteristic": "force",
       "difficulty": "intermediaire",
       "drCible": 10,
-      "enjeu": "Test étendu de Force Intermédiaire (+0) : au total de 10 DR, le charbon humide est retiré et remplacé.",
+      "stake": "Test étendu de Force Intermédiaire (+0) : au total de 10 DR, le charbon humide est retiré et remplacé.",
       "form": "descripteur",
       "ensuite": [
         {
@@ -3705,7 +3705,7 @@
         "spec": "ingenieur"
       },
       "difficulty": "complexe",
-      "enjeu": "Test de Métier (Ingénieur) Complexe (–10) : le moteur est réparé, il reste à le redémarrer.",
+      "stake": "Test de Métier (Ingénieur) Complexe (–10) : le moteur est réparé, il reste à le redémarrer.",
       "form": "descripteur",
       "ensuite": [
         {
@@ -3806,7 +3806,7 @@
         "spec": "ingenieur"
       },
       "difficulty": "complexe",
-      "enjeu": "Test de Métier (Ingénieur) Complexe (–10) : le moteur est réparé, il reste à le redémarrer.",
+      "stake": "Test de Métier (Ingénieur) Complexe (–10) : le moteur est réparé, il reste à le redémarrer.",
       "form": "descripteur",
       "ensuite": [
         {
@@ -4041,7 +4041,7 @@
         "id": "conduite-d-attelage"
       },
       "difficulty": "intermediaire",
-      "enjeu": "Test de Conduite d’attelage Intermédiaire (+0), par qui conduit le véhicule : réussi, il le reprend. Jusque-là, le véhicule file droit devant à son allure, et aucune manœuvre ne se tente.",
+      "stake": "Test de Conduite d’attelage Intermédiaire (+0), par qui conduit le véhicule : réussi, il le reprend. Jusque-là, le véhicule file droit devant à son allure, et aucune manœuvre ne se tente.",
       "form": "descripteur",
       "stations": [
         "conduite"
@@ -4218,7 +4218,7 @@
                 "ops": [
                   {
                     "op": "shipCritical",
-                    "location": "aleatoire",
+                    "localisation": "aleatoire",
                     "count": {
                       "minimum": 0,
                       "of": {
@@ -4272,7 +4272,7 @@
       "stations": [
         "locomotion"
       ],
-      "enjeu": "Test de Conduite Intermédiaire (+0) : le véhicule obéit de nouveau à son conducteur.",
+      "stake": "Test de Conduite Intermédiaire (+0) : le véhicule obéit de nouveau à son conducteur.",
       "form": "descripteur"
     },
     "maison": "EW 17 l.20 laisse au MJ la direction : un dé la tire parmi les huit caps, et l’engin y va tout droit. Sans conducteur en fin de Round, il s’emballe là, même si un conducteur parti l’a vu courir dans ce Round. Un engin déjà emballé ne s’emballe pas davantage : l’incident se relance."
@@ -4484,7 +4484,7 @@
     "retireParSoins": {
       "label": "Retirer une munition",
       "difficulty": "intermediaire",
-      "perSL": {
+      "parDR": {
         "every": 1,
         "amount": 0
       }
@@ -4520,7 +4520,7 @@
         "condition": null,
         "effects": null,
         "gating": null,
-        "severity": null,
+        "gravite": null,
         "perStack": null,
         "restrictsAction": null,
         "nonCumulable": null,
@@ -4533,7 +4533,7 @@
         "retireParSoins": {
           "label": "Retirer une munition",
           "difficulty": "intermediaire",
-          "perSL": {
+          "parDR": {
             "every": 1,
             "amount": 0
           }
@@ -4580,7 +4580,7 @@
     "retireParSoins": {
       "label": "Retirer une munition",
       "difficulty": "intermediaire",
-      "perSL": {
+      "parDR": {
         "every": 1,
         "amount": 0
       }
@@ -4684,7 +4684,7 @@
     "effects": [
       {
         "trigger": "onGainCondition",
-        "condition": "brise",
+        "etat": "brise",
         "on": "soi",
         "flow": {
           "kind": "effet",
@@ -4803,7 +4803,7 @@
     "retireParSoins": {
       "label": "Arracher un harpon barbelé",
       "difficulty": "difficile",
-      "perSL": {
+      "parDR": {
         "every": 1,
         "amount": 0
       },

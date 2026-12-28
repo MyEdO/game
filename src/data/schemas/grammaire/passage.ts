@@ -1,7 +1,7 @@
 /**
  * Le PASSAGE que tient une règle (`regles.json › passage`) et que désigne un terrain (`terrains.json › passage`) : la plus
  * grande Taille qui s'y tient debout (`debout`), la plus grande qui y entre À Terre (`rampant`, absente : toutes), et ce
- * qu'y subit chaque occupant (`occupants`), sous la Condition jugée sur lui (`si`). Lu par `noyau/monde/passages.ts`.
+ * qu'y subit chaque occupant (`occupants`), sous la Condition jugée sur lui (`when`). Lu par `noyau/monde/passages.ts`.
  * LSS 38 l.13-27
  */
 import { z } from 'zod';
@@ -11,7 +11,7 @@ import { conditionSurLaVue } from './mecanique/conditions';
 import { executeesDe, passifsDe } from './mecanique/opsRecursives';
 import { structureDuDomaine } from './interne/domaine';
 
-/** Ce que subit qui se tient là, sous la Condition jugée sur lui (`si`) : dans un passage, ou sur le champ d'une bataille
+/** Ce que subit qui se tient là, sous la Condition jugée sur lui (`when`) : dans un passage, ou sur le champ d'une bataille
  *  (`mass-battle.json › hazards`). LSS 38 l.13-27 ; ADE II 08 l.311-322 */
 export const occupantSchema = nommerChamps(z.strictObject({
   when: conditionSurLaVue('Occupant').optional(),

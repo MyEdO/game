@@ -58,7 +58,7 @@ export interface StationAPrendre { vehicule: Combatant; station: StationData }
 function placeALAbordage(combatants: readonly Combatant[], c: Combatant, vehicule: Combatant, { id, passive, cover }: StationData, cat: Catalogue): boolean {
   const fiche = entreeDe('vehicles', vehicule.creatureId, cat), bord = fiche?.stations?.find((s) => s.station.id === id)?.bord?.id;
   return !passive?.length && !cover && (!fiche?.marche || !vehiculeDeBord(combatants, c, cat))
-    && !!fiche?.bords?.some((b) => b.id === bord && !b.ferme) && !fiche.bords.some((b) => b.trappe?.id === id);
+    && !!fiche?.bords?.some((b) => b.id === bord && !b.closed) && !fiche.bords.some((b) => b.trappe?.id === id);
 }
 
 /** Les stations que `c`, à pied, peut demander : celles qu'ouvre chaque véhicule de son camp où il est à bord ou qu'il

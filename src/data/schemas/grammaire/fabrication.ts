@@ -86,10 +86,10 @@ export const runeSchema = structureDuDomaine(nommerChamps(z.strictObject({
 /** Ce qu'un objet ajoute aux Tests étendus des ouvrages d'une Compétence. DPG 26 l.43 */
 export const modDOuvrageSchema = nommerChamps(z.strictObject({
   skill: ref('skill'),
-  valeur: z.number().int(),
+  value: z.number().int(),
 }), {
   skill: { label: 'Compétence' },
-  valeur: { label: 'Modificateur' },
+  value: { label: 'Modificateur' },
 });
 
 const ISSUES_D_UN_DEFAUT = {

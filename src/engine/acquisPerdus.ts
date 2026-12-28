@@ -42,7 +42,7 @@ export function acquisAPerdre(c: Combatant, o: Perte, cat: Catalogue): Acquis[] 
 }
 
 /** Le nombre d'acquis que `o` ôte sous `ctx`. */
-const nombreDAcquis = (o: Perte, ctx: OpsCtx): number => (o.perSL ? Math.max(0, slBonus(ctx, o.perSL)) : 1);
+const nombreDAcquis = (o: Perte, ctx: OpsCtx): number => (o.parDR ? Math.max(0, slBonus(ctx, o.parDR)) : 1);
 
 /** Les dés du tirage de `o` sur `c` : un par acquis perdu, ses faces ceux qui restent. */
 export function desDesAcquis(c: Combatant, o: Perte, ctx: OpsCtx, cat: Catalogue): DiceSpec[] {

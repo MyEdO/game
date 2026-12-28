@@ -98,13 +98,13 @@ export const ANGLES_MORTS: readonly string[] = [
   'La RÉSOLUTION est PAR SITE `(dataset, champ, clé)` : cible(s) MAJORITAIRE(S) = les datasets qui couvrent ≥ 50 % des valeurs résolvantes du site. Une valeur qui ne résout QUE vers une cible non majoritaire est comptée AMBIGUË (§1bis, imprimée avec son site et son dataset parasite) et n’ouvre PAS de référence.',
   'Les COLLISIONS d’ids restent un angle mort du PILOTAGE, pas de la résolution : la colonne « cibles » d’une forme liste tous les datasets atteignables par les valeurs de la ligne.',
   'Le LOT d’un site d’inventaire se DÉDUIT (`lotDeForme`, `LOT_CLE_RESERVEE`), il ne se mesure pas : une déduction que la colonne « cibles » trompe (COLLISIONS d’ids) se corrige au code de la déduction, et les décisions de revue d’avant #3021 sont archivées (`docs/plans/2026-10-26-decisions-de-revue-dette.md`).',
-  'La RÉSOLVABILITÉ d’un `{text}` se mesure sur le LIBELLÉ NORMALISÉ (casse, accents, ponctuation, espaces) d’une entité d’un dataset de la CIBLE MAJORITAIRE de son site — de n’importe quel dataset quand le site n’a pas de cible ; elle ne vérifie AUCUN type d’entité attendu, et un `label` qui est aussi un id peut la faire mordre sur un homonyme : la forme `text (résolvable)` est un candidat à migrer en `{id}`, pas un verdict.',
+  'La RÉSOLVABILITÉ d’un `{texte}` se mesure sur le LIBELLÉ NORMALISÉ (casse, accents, ponctuation, espaces) d’une entité d’un dataset de la CIBLE MAJORITAIRE de son site — de n’importe quel dataset quand le site n’a pas de cible ; elle ne vérifie AUCUN type d’entité attendu, et un `label` qui est aussi un id peut la faire mordre sur un homonyme : la forme `text (résolvable)` est un candidat à migrer en `{id}`, pas un verdict.',
   'Le partage d’un SITE tranche entre référence cassée et document embarqué, mais les TELLS de document passent avant le ratio (`label` + `source`, ou `label` + ≥ 2 clés de charge utile) et l’égalité tranche pour le DOCUMENT ; un site à UNE seule valeur est un document, sauf si la clé est `…Id`/`…Ids`/`…Ref`.',
   'L’ORDRE DES PASSES est un angle mort déclaré : l’index est complété par les documents EMBARQUÉS (passe 3) AVANT que la résolution ne soit mesurée (passe 4) — un site comme `<x>-projet.json › members {entityId}` ne résout que grâce à cet ordre.',
   'Une clé dont la valeur est un LITTÉRAL D’ENUM du schéma zod du document n’ouvre jamais de référence (discriminants `kind`/`type`/`class`/`op`…). Depuis #1466 L1a les DEUX racines sont au registre (`SCHEMA_DEFS` + `SCHEMA_DEFS_SCENES`, joints par BASENAME) : les discriminants des scènes sont fermés comme les autres. La fermeture reste bornée à ce que l’introspection atteint — un littéral sous une enveloppe qu’`enfantsDe` ne traverse pas y échappe.',
   'Une clé de RÉFÉRENCE SCOPÉE (`CLES_REFERENCE_SCOPEE`) n’ouvre jamais de référence vers l’index des ids : sa valeur nomme une identité d’un espace CLOS tenu par un document, dont la porte de ce document garde la résolution. Quatre familles : `entry` (lieu de carte, embuscade de route, effet `transition`), dont la cible est une CLÉ de `scenes[].entryPoints` — le scan n’indexant que des VALEURS porteuses d’identité, toute résolution de `entry` contre l’index serait une HOMONYMIE par construction (mesuré 2026-09-06, #1690 : un `entry: "route"` de paquet classé référence vers `terrains.json`) ; les RÉFÉRENCES NARRATIVES (`REFERENCES_NARRATIVES`, `src/data/schemas/defs-scenes/registres-narratifs.ts` : `documentId`, `indiceId`, `presetId`, `affaireId`, `etat`), dont la cible est une entrée d’un registre du `narratif` du même projet, résolue par `projetSchema` (#679) ; `suite` (billet de route), dont la cible est un `id` de `worldMap.routes[]` du même projet, résolu par `worldMapSchema` (#2534) ; `stade` (effet `revealClue`), dont la cible est un stade de l’indice que nomme son `indiceId`, résolu par `projetSchema` (#686).',
-  'Les clés de PROSE `label`/`nom`/`desc`/`title` n’ouvrent jamais de référence ; `text` sous un champ de dotation est l’exception unique (résolution NARRATIVE #624). Le porteur ADRESSÉ de la prose (`descRef`, #1389) suit la même règle, `descRef>book` compris : `book` désigne un LIVRE, pas un document indexé — une adresse de prose n’ouvre aucune référence.',
-  'La strate `Instance` du design v2 (SkillInstance, ItemInstance, saves) est DÉCLARÉE HORS PÉRIMÈTRE, pas absente : elle existe en SNAPSHOTS nommés dans les paquets de campagne, sous `scenes[].entities[].postes[].ammo[]` (des `ItemInstance` recopiées par `src/engine/items/postes.ts`). Ces chemins ne sont pas mesurés ; `saves` a en outre sa propre politique de version (`src/noyau/persistance/save.ts`).',
+  'Les clés de PROSE `label`/`nom`/`desc`/`titre` n’ouvrent jamais de référence ; `texte` sous un champ de dotation est l’exception unique (résolution NARRATIVE #624). Le porteur ADRESSÉ de la prose (`descRef`, #1389) suit la même règle, `descRef>book` compris : `book` désigne un LIVRE, pas un document indexé — une adresse de prose n’ouvre aucune référence.',
+  'La strate `Instance` du design v2 (SkillInstance, ItemInstance, saves) est DÉCLARÉE HORS PÉRIMÈTRE, pas absente : elle existe en SNAPSHOTS nommés dans les paquets de campagne, sous `scenes[].entities[].postes[].munitions[]` (des `ItemInstance` recopiées par `src/engine/items/postes.ts`). Ces chemins ne sont pas mesurés ; `saves` a en outre sa propre politique de version (`src/noyau/persistance/save.ts`).',
   'Les ABSENCES d’enveloppe ne se comptent que sur les ENTRÉES DE RACINE (`id` partout, `label` sur les familles `entité`/`table`, `source` ou `maison` sur tout type dont la fabrique exige la provenance — `exigeSource`, `src/data/schemas/grammaire/sans-livre.ts`) : un document EMBARQUÉ n’est jamais sommé de porter un `id`.',
   'Le RÉGIME D’ENTRÉES vient de la famille DÉCLARÉE par le schéma zod (`liste` → les éléments, `record` → les valeurs, `config` → le document EST son entrée) ; un document qu’aucune def ne déclare serait classé par sa racine JSON — depuis #1466 L1a il n’y en a plus aucun, les projets livrés de `src/scenes` sont déclarés `config`. La FAMILLE mesurée (`entité`/`table`/`config`/`record`) se déduit du régime : `record` et `config` RECOPIENT la déclaration (régime `valeurs` / `racine`), seule la partition `entité` ⊕ `table` est observée (part des entrées à bornes numériques). Depuis #1467 L1b V-FLIP-RECORD, le régime `valeurs` descend dans `entries` quand le record porte son enveloppe.',
   'Une valeur mesurée hors de sa forme propre est enregistrée sous sa PROJECTION sur le vocabulaire du concept, suffixée `+…` ; de même pour une référence (clés de graphie + clés qui résolvent, charge utile repliée).',
@@ -337,7 +337,7 @@ export const CONCEPTS: readonly Concept[] = [
       { sig: 'arg,id', statut: 'historique', note: 'paramètre d’entité non déclaré (#1463 S2 A11)' },
       { sig: 'arg,id,value', statut: 'historique' },
       { sig: 'count,id', statut: 'historique' },
-      { sig: 'count,text', statut: 'historique' },
+      { sig: 'count,texte', statut: 'historique' },
       { sig: 'id,times', statut: 'historique' },
       { sig: 'ref', statut: 'historique', note: 'ref emboîtée {ref:{id,spec}} ou id nu sous `ref`' },
       { sig: 'specOptions,wildcard', statut: 'historique' },
@@ -348,7 +348,7 @@ export const CONCEPTS: readonly Concept[] = [
       { sig: 'trappingId', statut: 'historique' },
       { sig: 'career', statut: 'historique' },
       { sig: 'random', statut: 'historique' },
-      { sig: 'text', statut: 'declaree', note: 'dotation narrative — occurrence de référence seulement quand le texte normalisé résout vers un `label` (#1463, #624)' },
+      { sig: 'texte', statut: 'declaree', note: 'dotation narrative — occurrence de référence seulement quand le texte normalisé résout vers un `label` (#1463, #624)' },
       { sig: 'id-nu', statut: 'historique', note: 'référence portée par un CHAMP SCALAIRE d’un document (`species: "humain"`) — la cible est un objet de référence' },
     ],
   },
@@ -695,7 +695,7 @@ export const CONCEPTS: readonly Concept[] = [
   //       (`src/data/schemas/grammaire/mecanique/tests.ts`, #1657 B3-3). Un porteur de `difficulty` sans
   //       `skill` ni `characteristic` sert un Test dont le sujet vit AILLEURS : au code (paramètre
   //       de règle, `critical.ts`, `landMarketFlow.ts`), sous une autre clé
-  //       (`testType`) ou sur le Test parent (`etats › difficultyBy`, `tavernGames › volley.rows`) ;
+  //       (`crewTestType`) ou sur le Test parent (`etats › difficultyBy`, `tavernGames › volley.rows`) ;
   //   (3) `horsDesignation` : un objet qui DÉSIGNE une entité (clé de `CLES_IDENTITE`, ou clé en
   //       `RX_CLE_REFERENCE`) EST cette entité ou sa référence — jamais le jet.
   // Partition MESURÉE sur les 2 racines (2026-11-05, 329 porteurs de `difficulty`) : plage 15,
@@ -703,7 +703,7 @@ export const CONCEPTS: readonly Concept[] = [
   // brute (`src/data/structures-contrat.test.ts`, volet (c)), sans cardinal écrit.
   // Chaque signature `+…` est cible pour la pose de la grammaire qui valide la charge repliée.
   // Aucun concept ne revendique les 3 jeux à manches de `tavernGames.json` — `boules`
-  // (`drCap`, `volley`), `torchon` (`table`, `throwerPenalty`), `pierres` (`target`, `phases`) : ce sont
+  // (`drCap`, `volley`), `torchon` (`table`, `throwerPenalty`), `pierres` (`drCible`, `phases`) : ce sont
   // trois RÈGLES, pas une forme. Un noyau qui les réunirait (leurs 10 clés, deux suffisant à classer)
   // ne nommerait aucune structure partagée et n'aurait aucune signature à viser ; ces 3 entrées de
   // racine sont des DOCUMENTS, que le compte nominatif de la synthèse (§1 du doc) porte.
@@ -920,10 +920,10 @@ export const CLES_DE_SPECIALISATION: ReadonlySet<string> = new Set(['spec', 'cho
 
 /**
  * Clés de PROSE : leur valeur est un texte d'affichage, jamais une référence — même quand le texte
- * égale par homonymie l'id ou le libellé d'une entité. Exception unique : `text` sous un champ de
+ * égale par homonymie l'id ou le libellé d'une entité. Exception unique : `texte` sous un champ de
  * dotation, dont la résolution NARRATIVE est déclarée (#624).
  */
-export const CLES_PROSE_SANS_REFERENCE = ['label', 'nom', 'desc', 'title'] as const;
+export const CLES_PROSE_SANS_REFERENCE = ['label', 'nom', 'desc', 'titre'] as const;
 
 /**
  * RÉFÉRENCES SCOPÉES — clés dont la valeur désigne une identité d'un espace de noms CLOS, tenu par un
@@ -1017,24 +1017,24 @@ export type RoleEnveloppe = {
 export const ROLES_ENVELOPPE: Record<string, RoleEnveloppe> = {
   identité: { cible: 'id', divergentes: ['key', 'nom'], typeAttendu: 'string', requise: true },
   libellé: { cible: 'label', divergentes: ['nom'], typeAttendu: 'string', requiseSurFamilles: ['entité', 'table'] },
-  // `title` est un SECOND champ d'affichage, qui COEXISTE avec le libellé (#1467 L1b V-P7) — d'où son
+  // `titre` est un SECOND champ d'affichage, qui COEXISTE avec le libellé (#1467 L1b V-P7) — d'où son
   // rôle propre. Mesuré : `creatures.json` (490 entrées) et `gods.json` (40) portent `label` ET
-  // `title`, et les deux sont RENDUS — `title` est le sous-titre de la fiche du Codex (`registry.ts`,
-  // specs `gods` et `creatures` : `sub: c.title`), `label` en est le nom. Les confondre en un seul rôle
+  // `titre`, et les deux sont RENDUS — `titre` est le sous-titre de la fiche du Codex (`registry.ts`,
+  // specs `gods` et `creatures` : `sub: c.titre`), `label` en est le nom. Les confondre en un seul rôle
   // détruirait un des deux affichages à la migration.
-  // Pas de `typeAttendu` : `title` admet `null` — 437 des 490 entrées de `creatures.json` le portent
+  // Pas de `typeAttendu` : `titre` admet `null` — 437 des 490 entrées de `creatures.json` le portent
   // ainsi (`z.string().nullable()`), l'absence de sous-titre étant un ÉTAT MODÉLISÉ du dataset. Le
   // devenir de ces 437 nuls et des 53 valeurs réelles se tranche en #1541, pas dans le détecteur.
-  'sous-titre': { cible: 'title', divergentes: [] },
-  // `effect` et `hint` ne sont pas des divergentes (#1467 L1b V-P2) : le détecteur classe par TYPE,
+  'sous-titre': { cible: 'titre', divergentes: [] },
+  // `effet` et `hint` ne sont pas des divergentes (#1467 L1b V-P2) : le détecteur classe par TYPE,
   // pas par NOM de clé, et ces deux-là ne portent pas de prose.
-  //   `jauges.json › facteurs[].effect` = effet de dés signé `{sign, dice}` (`effetSigneSchema`, `src/data/schemas/grammaire/valeurs/des.ts`) ;
+  //   `jauges.json › facteurs[].effet` = effet de dés signé `{sign, dice}` (`effetSigneSchema`, `src/data/schemas/grammaire/valeurs/des.ts`) ;
   //   `hint` = qualificatif d'affichage d'un marqueur de cargaison
   //     (`CLES_DE_MARQUEUR` de `src/data/schemas/defs/commerce/cargoes.ts`) et aide de saisie d'une règle
   //     optionnelle (`src/data/schemas/defs/regles/reglesOptionnelles.ts`).
-  // Les `effect` qui ÉTAIENT des issues ou une clé de registre ont, eux, été migrés (`outcome`,
+  // Les `effet` qui ÉTAIENT des issues ou une clé de registre ont, eux, été migrés (`issue`,
   // `potEffectId`, `ops`) plutôt que retirés de la mesure.
-  prose: { cible: 'desc', divergentes: ['text', 'description'] },
+  prose: { cible: 'desc', divergentes: ['texte', 'description'] },
   // Le SECOND porteur de la prose (#1389) : l'entrée ADRESSE le passage du livre au lieu de le
   // recopier. Rôle PROPRE et non une divergence de `prose` : les deux clés sont exclusives par
   // construction (verrou V1, `src/data/schemas/grammaire/prose.ts`) et ne portent pas la même chose

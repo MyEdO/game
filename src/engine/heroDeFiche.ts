@@ -48,7 +48,7 @@ export interface FicheDeHeros {
   talents: readonly (RefDesignee & { times: number })[];
   /** Possessions, chacune à sa quantité imprimée : un objet du catalogue avec ses Atouts attachés, ou la ligne de la
    *  fiche hors catalogue. */
-  trappings: readonly ((Pick<ObjetDeCatalogue, 'id' | 'spec' | 'qualities'> | { text: string }) & { qte: number })[];
+  trappings: readonly ((Pick<ObjetDeCatalogue, 'id' | 'spec' | 'qualities'> | { texte: string }) & { qte: number })[];
   /** Tous les sorts de la fiche, Bénédictions comprises. */
   spells: readonly string[];
   /** Les Domaines sous lesquels il les retient (`Combatant.sortsParDomaine`). HEPG 35 l.27 */
@@ -94,7 +94,7 @@ function inventaireDeLaFiche(fiche: FicheDeHeros, porteur: Parameters<typeof con
   const catalogue: DotationResolue[] = [];
   const horsCatalogue: string[] = [];
   for (const { qte, ...p } of fiche.trappings) {
-    if ('text' in p) horsCatalogue.push(...Array<string>(qte).fill(p.text));
+    if ('texte' in p) horsCatalogue.push(...Array<string>(qte).fill(p.texte));
     else catalogue.push({ ref: p, n: qte });
   }
   return [

@@ -40,9 +40,9 @@ function refractionIci(s: Jeu, hero: Combatant, usage: UsageDuPrisme, cat: Catal
   const sea = seaMagicContext(s);
   const { environment } = scene;
   const faveur = (vent: string, env: MagicEnvironment): number => faveurDuVent(hero, vent, { env, sea }, cat) * 2
-    + (domainEnvironmentBonus(sousLePrisme({ domainId: { id: vent } }, env), environment, 'focalisation', cat) || ventsDominants(env)?.includes(vent) ? 1 : 0);
-  const refractes = usage.de ? [usage.de.id] : collectionDuCatalogue('domains', cat).flatMap((d) => (d.wind && d.arcane && !d.famille ? [d.id] : []));
-  const paires = domainesPratiques(hero, cat).filter((v) => entreeDe('domains', v, cat)?.wind)
+    + (domainEnvironmentBonus(sousLePrisme({ domain: { id: vent } }, env), environment, 'focalisation', cat) || ventsDominants(env)?.includes(vent) ? 1 : 0);
+  const refractes = usage.de ? [usage.de.id] : collectionDuCatalogue('domains', cat).flatMap((d) => (d.ventDeMagie && d.arcane && !d.famille ? [d.id] : []));
+  const paires = domainesPratiques(hero, cat).filter((v) => entreeDe('domains', v, cat)?.ventDeMagie)
     .flatMap((vers) => refractes.map((de) => {
       const refraction = { de: { id: de }, vers: { id: vers }, ...(usage.de ? {} : { echange: true as const }) } as Refraction;
       return { refraction, gain: faveur(vers, { ...nu, refraction }) - faveur(vers, nu) };

@@ -57,7 +57,7 @@ const CATALOGUE = catalogueAvec({
     desc: 'Talent de fixture.', source: { book: 'livre-de-base', page: 1 }, combat: { deuxJets: ['mutation'] },
   }],
   'mutations.json': [mutationMentale(FM_MOINS, -10), mutationMentale(FM_PLUS, 10), mutationMentale(SANS_MOD), {
-    ...mutationMentale(CIBLEE), passive: [{ op: 'grantTrait', trait: { id: 'haine' }, cible: { pick: 1, table: { id: 'obsessions' } } }],
+    ...mutationMentale(CIBLEE), passive: [{ op: 'grantTrait', trait: { id: 'haine' }, target: { pick: 1, table: { id: 'obsessions' } } }],
   }],
   'mutationTables.json': [{
     id: TABLE_CIBLEE, type: 'mutationTables', label: 'Table de fixture', die: { n: 1, sides: 10 },

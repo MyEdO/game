@@ -213,12 +213,12 @@ export function empriseRetiree(scene: Scene, _id: string, element: string): Scen
 }
 
 /** Les éléments du dialogue `dialogue` sœurs de celui qu'adresse le parent `parent`, et le texte qui nomme le n-ième :
- *  ses nœuds sans parent, les réponses du nœud `parent` (`dialogueNodeSchema.choices`, liste-clé du nœud) ; `undefined`
+ *  ses nœuds sans parent, les réponses du nœud `parent` (`dialogueNodeSchema.choix`, liste-clé du nœud) ; `undefined`
  *  pour un nœud absent. */
 function soeursDansLeDialogue(dialogue: Dialogue, parent: string | undefined): { elements: readonly { id: string }[]; porteur: MsgKey } | undefined {
   if (parent === undefined) return { elements: dialogue.nodes, porteur: 'ecran.editeur.noeud.porteur' };
   const noeud = dialogue.nodes.find((n) => n.id === parent);
-  return noeud && { elements: noeud.choices, porteur: 'ecran.editeur.choix.porteur' };
+  return noeud && { elements: noeud.choix, porteur: 'ecran.editeur.choix.porteur' };
 }
 
 /** Le refus de donner l'identifiant `vers` à l'élément `element` du dialogue `id` de la scène `scene`, adressé par son
@@ -242,7 +242,7 @@ export function elementDuDialogueRenomme(scene: Scene, id: string, de: string, v
   const dialogue = scene.dialogues.find((d) => d.id === id);
   const next = vers.trim();
   if (!dialogue || !soeursDansLeDialogue(dialogue, parent)?.elements.some((e) => e.id === de) || next === de || refusDIdentifierDansLeDialogue(scene, id, next, de, parent)) return scene;
-  const reponseRenommee = (n: DialogueNode): DialogueNode => (n.id === parent ? { ...n, choices: n.choices.map((c) => (c.id === de ? { ...c, id: next } : c)) } : n);
+  const reponseRenommee = (n: DialogueNode): DialogueNode => (n.id === parent ? { ...n, choix: n.choix.map((c) => (c.id === de ? { ...c, id: next } : c)) } : n);
   return replaceDialogue(scene, id, parent === undefined ? renameDialogueNode(dialogue, de, next) : { ...dialogue, nodes: dialogue.nodes.map(reponseRenommee) });
 }
 

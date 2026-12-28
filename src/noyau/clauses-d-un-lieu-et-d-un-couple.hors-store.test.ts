@@ -108,7 +108,7 @@ const FERTILISER = sortQui('fertiliser', surLaCible({ op: 'poserLEtatDuLieu', et
 const POURRIR = sortQui('pourrir', surLaCible({ op: 'poserLEtatDuLieu', etatDuLieu: 'pourrie', duration: { n: 0, unite: 'saisons' } }));
 const STERILISER = sortQui('steriliser', surLaCible({ op: 'poserLEtatDuLieu', etatDuLieu: 'sterile', duration: { n: { dice: { n: 1, sides: 10 } }, unite: 'annees' } }));
 const SOURCIER = sortQui('sourcier', surLaCible({
-  op: 'gesteOffert', minutes: 60, cumul: { cible: { dice: { n: 1, sides: 11, plus: 4 } }, atteint: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'money', montant: { brass: 12 } }] } } },
+  op: 'gesteOffert', minutes: 60, cumul: { drCible: { dice: { n: 1, sides: 11, plus: 4 } }, atteint: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'money', montant: { brass: 12 } }] } } },
   flow: { kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'intermediaire', label: 'Suivre' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } },
 }), 1, HEURES);
 const UNIR = sortQui('unir', {

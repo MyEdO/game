@@ -411,7 +411,7 @@ export function arcaneDomainGate(hero: Combatant, domainId: string, cat: Catalog
     const prev = held.normal[held.normal.length - 1];
     const advances = hero.skills.find((s) => s.id === 'focalisation' && (s.spec ?? '') === prev)?.advances ?? 0;
     const known = domainSpellsKnown(hero, prev, cat, held.normal.slice(0, -1)); // HEPG 35 l.25
-    const { sorts, augmentations = 0 } = seuils;
+    const { spells: sorts, augmentations = 0 } = seuils;
     if (advances < augmentations || known < sorts) {
       return { ok: false, reason: { motif: 'prevDomain', domain: { id: prev }, advances, known, sorts, augmentations } };
     }

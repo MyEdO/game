@@ -24,10 +24,10 @@ const FERVEUR = idDeFixture('jauge', 'ferveur-du-banc');
 const DE = { n: 0, sides: 10, plus: 4 };
 poserLeDataset('jauges', (livrees) => [{
   id: RENOM, type: 'jauges', label: 'Renom du banc', porteur: 'navire', base: 10, source,
-  facteurs: [{ id: 'exploit', label: 'Un exploit', effect: { sign: 1, dice: DE }, source }],
+  facteurs: [{ id: 'exploit', label: 'Un exploit', effet: { sign: 1, dice: DE }, source }],
 }, {
   id: FERVEUR, type: 'jauges', label: 'Ferveur du banc', porteur: 'personnage', base: 0, source,
-  facteurs: [{ id: 'office', label: 'Un office', effect: { sign: 1, dice: DE }, source }],
+  facteurs: [{ id: 'office', label: 'Un office', effet: { sign: 1, dice: DE }, source }],
 }, ...livrees]);
 
 let banc: Banc;

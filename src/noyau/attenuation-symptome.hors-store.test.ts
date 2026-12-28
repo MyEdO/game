@@ -38,7 +38,7 @@ const fievreux = (): Combatant => {
     diseases: [contractDisease('pneumonie', { incubation: 'instant', duration: enJours(40) })!],
   }) as unknown as Combatant;
   const dz = c.diseases![0];
-  dz.symptoms = dz.symptoms.map((s) => (s.symptom === 'fievre' ? { ...s, severity: 'grave' as const } : s));
+  dz.symptoms = dz.symptoms.map((s) => (s.symptom === 'fievre' ? { ...s, gravite: 'grave' as const } : s));
   syncDerivedConditions(c);
   return c;
 };
@@ -54,7 +54,7 @@ describe('l’atténuation dure une JOURNÉE, puis l’échelon revient (LDB 20 
     const h = fievreux();
     expect(severiteEffective(h, 'pneumonie', fievre(h))).toBe('grave');
     applyOps(h, [{ op: 'attenuateSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'fievre' } }], { auteurId: null, idNeuf: idsDeTest, defaultUntilTime: MINUTES_PER_DAY, label: 'Mélange alchimique' });
-    expect(fievre(h).severity, 'l’instance a été mutée').toBe('grave');
+    expect(fievre(h).gravite, 'l’instance a été mutée').toBe('grave');
     expect(severiteEffective(h, 'pneumonie', fievre(h))).toBe('moderee');
     expect(stacks(h, 'inconscient'), 'l’Inconscient du palier Grave tient encore').toBe(0);
   });
@@ -91,11 +91,11 @@ describe('l’atténuation dure une JOURNÉE, puis l’échelon revient (LDB 20 
     // Toxine (Grave) : cycle Accessible (LDB 20 l.215). Atténuée → le cycle du palier Modéré (Facile).
     const h = fievreux();
     const dz = h.diseases![0];
-    dz.symptoms = [...dz.symptoms, { symptom: 'toxine', severity: 'grave' as const }];
+    dz.symptoms = [...dz.symptoms, { symptom: 'toxine', gravite: 'grave' as const }];
     const toxine = () => dz.symptoms.find((x) => x.symptom === 'toxine')!;
-    const graveDiff = symptomOnTick({ ...toxine(), severity: severiteEffective(h, 'pneumonie', toxine()) })!.difficulty;
+    const graveDiff = symptomOnTick({ ...toxine(), gravite: severiteEffective(h, 'pneumonie', toxine()) })!.difficulty;
     applyOps(h, [{ op: 'attenuateSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'toxine' } }], { auteurId: null, idNeuf: idsDeTest, defaultUntilTime: MINUTES_PER_DAY, label: 'Mélange alchimique' });
-    const attenueDiff = symptomOnTick({ ...toxine(), severity: severiteEffective(h, 'pneumonie', toxine()) })!.difficulty;
+    const attenueDiff = symptomOnTick({ ...toxine(), gravite: severiteEffective(h, 'pneumonie', toxine()) })!.difficulty;
     const parPalier = findSymptomById('toxine')!.onTick!.difficultyBySeverity!;
     expect(graveDiff, 'le palier Grave n’est pas celui de la donnée').toBe(parPalier.grave);
     expect(attenueDiff, 'le cycle est resté au palier Grave malgré l’atténuation').toBe(parPalier.moderee);
@@ -106,7 +106,7 @@ describe('l’atténuation dure une JOURNÉE, puis l’échelon revient (LDB 20 
     const catalogue = catalogueDeTest({ 'symptoms.json': [findSymptomById('convulsions')!] });
     const h = fievreux();
     projeterLesEtats(h, []);
-    h.diseases![0].symptoms = [{ symptom: 'convulsions', severity: 'moderee' }];
+    h.diseases![0].symptoms = [{ symptom: 'convulsions', gravite: 'moderee' }];
     banc.setState({ mode: 'exploration', party: [h], gameTime: 0, catalogue } as never);
     const penalites = (c: Combatant) => passiveTestModParts(c, 'endurance', {}, catalogue)
       .flatMap((m) => m.op.op === 'testMod' ? [m.op.amount] : []);

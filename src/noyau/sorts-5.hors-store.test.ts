@@ -286,7 +286,7 @@ describe('la Magie de village et la Sorcellerie', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 6), pion('loin', 'ennemi', 20)]);
     lancer(b, 'bonne-volonte', { centre: { x: 5, y: 5 } });
     const recus = (id: string) => (lu(b, id).passifsProjetes ?? []).flatMap(({ op }) => (op.op === 'tantQue' ? op.passive : [op]));
-    expect(recus('e')).toEqual([{ op: 'testMod', amount: 10, characteristic: 'sociabilite' }, { op: 'immunitePsy', psych: ['animosite', 'haine'] }]);
+    expect(recus('e')).toEqual([{ op: 'testMod', amount: 10, characteristic: 'sociabilite' }, { op: 'immunitePsy', psychTypes: ['animosite', 'haine'] }]);
     expect(recus('loin')).toEqual([]);
   });
 

@@ -45,7 +45,7 @@ function rendu() {
 
   // --- complétude du manifeste : bijection avec les fichiers réels ---
   const manifestFiles = new Set()
-  for (const r of MANIFEST.rubriques) for (const e of r.entrees) for (const f of e.files) manifestFiles.add(f)
+  for (const r of MANIFEST.rubriques) for (const e of r.entrees) for (const f of e.fichiers) manifestFiles.add(f)
 
   for (const f of filesOnDisk) {
     if (!manifestFiles.has(f)) errors.push(`${f} existe sur disque mais n'est cartographié dans aucune rubrique de donnees.manifest.json`)
@@ -69,7 +69,7 @@ function rendu() {
   // --- vérification des cas d'homonymes du manifeste : chaque fichier cité existe réellement ---
   for (const cas of MANIFEST.homonymes.cas) {
     for (const e of cas.entrees) {
-      if (!existsSync(`${DATA_DIR}/${e.file}`)) errors.push(`homonyme « ${cas.mot} » : ${e.file} cité mais absent de ${DATA_DIR}/`)
+      if (!existsSync(`${DATA_DIR}/${e.fichier}`)) errors.push(`homonyme « ${cas.mot} » : ${e.fichier} cité mais absent de ${DATA_DIR}/`)
     }
   }
 
@@ -137,9 +137,9 @@ function rendu() {
     out += `### ${r.label}\n`
     out += `| Fichier | Contient | Exposition (Codex — édition) |\n|---|---|---|\n`
     for (const e of r.entrees) {
-      const label = e.files.map((f) => `\`${f}\``).join(' · ')
-      const shapes = e.files.map(shapeOf).join(' · ')
-      const expo = e.files.map(expositionOf).join(' ; ')
+      const label = e.fichiers.map((f) => `\`${f}\``).join(' · ')
+      const shapes = e.fichiers.map(shapeOf).join(' · ')
+      const expo = e.fichiers.map(expositionOf).join(' ; ')
       out += `| ${label} | ${e.desc} (${shapes}) | ${expo} |\n`
     }
     out += `\n`
@@ -258,7 +258,7 @@ function rendu() {
   for (const cas of MANIFEST.homonymes.cas) {
     out += `| Fichier | Ce que « ${cas.mot} » y est |\n|---|---|\n`
     for (const e of cas.entrees) {
-      out += `| \`${e.file}\` | ${e.desc} |\n`
+      out += `| \`${e.fichier}\` | ${e.desc} |\n`
     }
     out += `\n${cas.lecon}\n\n`
   }

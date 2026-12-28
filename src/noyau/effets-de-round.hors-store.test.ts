@@ -34,7 +34,7 @@ const JET = 13;
 const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 const suite = (...etapes: object[]) => ({ kind: 'sequence', etapes });
 const etat = (id: string) => ({ op: 'condition', id: { id } });
-const PAR_DR = { perSL: { every: 1, amount: 1, de: 'incantation' } } as const;
+const PAR_DR = { parDR: { every: 1, amount: 1, de: 'incantation' } } as const;
 const BRUT = { ignoreTB: true, ignoreAP: true };
 const FRAPPE = { op: 'wounds', amount: 8, ...PAR_DR, ...BRUT };
 /** Un Test dont les deux issues posent l'État. */
@@ -44,7 +44,7 @@ const testPuis = (id: string, gate?: object) => ({
 const sort = (nom: string, effects: object, champs: object = {}): EntreeVivante<SpellData> => sortDeTest(nom, {
   cn: 2, range: { kind: 'distance', value: 40, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 5 }, effects, ...champs,
 } as Partial<SpellData>);
-const EMPETRE = { kind: 'compare', subject: { who: 'target', condition: 'empetre' }, op: '>=', value: 1 };
+const EMPETRE = { kind: 'compare', subject: { who: 'target', etat: 'empetre' }, op: '>=', value: 1 };
 const DEUX_BFM: Formula = { sum: [{ bonusOf: 'force-mentale' }, { bonusOf: 'force-mentale' }] };
 
 const ZONE = sort('zone-degats-puis-test', ops('caster', { op: 'zone', shape: 'disc', radiusM: 1, perRound: suite(ops('target', FRAPPE), testPuis('extenue')) }));
@@ -54,14 +54,14 @@ const TANT_QUE = sort('tant-que-l-etat-tient', ops('target', etat('empetre'), {
     { trigger: 'onRoundEnd', on: 'soi', flow: testPuis('extenue', EMPETRE) },
     { trigger: 'onRoundEnd', on: 'soi', flow: { kind: 'si', condition: { kind: 'not', of: EMPETRE }, alors: ops('target', { op: 'leverLEffetDurable', effet: 'bourbier-d-abattement' }) } },
   ],
-}), { duration: { kind: 'special', text: 'Spéciale' } });
+}), { duration: { kind: 'special', texte: 'Spéciale' } });
 const A_CHAQUE_ROUND = sort('tirage-a-chaque-round', ops('target', {
   op: 'effetsDeclenches', sansEcheance: true, effects: [{ trigger: 'onRoundStart', on: 'soi', flow: ops('target', {
     op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [etat('extenue')] }],
   }) }],
 }), { duration: { kind: 'instant' } });
 const MUR = sort('mur-qui-frappe', ops('caster', { op: 'zone', shape: 'wall', longueurM: 4, onCross: surLOccupant({ op: 'wounds', amount: DEUX_BFM, ...PAR_DR, ignoreTB: false, ignoreAP: true }) }));
-const DES_CIEUX = sort('eclair-des-cieux', ops('target', { op: 'wounds', amount: 1, ...BRUT }), { domainId: { id: 'cieux' } });
+const DES_CIEUX = sort('eclair-des-cieux', ops('target', { op: 'wounds', amount: 1, ...BRUT }), { domain: { id: 'cieux' } });
 const FOUET = sort('fouet', suite(
   ops('target', { op: 'wounds', amount: 5, ...BRUT, localisationAuHasard: true }),
   { ...testPuis('sonne'), test: { characteristic: 'force-mentale', difficulty: 'intermediaire', difficultyBy: [3, 2, 1].map((n) => ({ cond: { kind: 'slThreshold', op: '>=', value: n, de: 'incantation' }, crans: -n })) } },

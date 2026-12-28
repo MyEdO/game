@@ -259,7 +259,7 @@ describe('cascade du JOUR terrestre — les jets d’Étape sont influençables 
     // rendrait les MÊMES chiffres — c'est ce qui la rendait indétectable. On mesure donc la
     // construction sur une saison RÉORDONNÉE (ce que le Codex permet) : la rangée trouvée doit rester
     // celle que la fourchette authorée désigne.
-    for (const saison of get().catalogue['weather.json'].seasons) {
+    for (const saison of get().catalogue['weather.json'].saisons) {
       const desordre = [...saison.entries].reverse();
       const rows = stageWeatherRows(desordre);
       for (let jet = saison.die.n; jet <= saison.die.n * saison.die.sides; jet++) {
@@ -439,7 +439,7 @@ describe('Rencontre du bilan sous le catalogue du trajet', () => {
     const autre: RangeeDEtape = { min: die.n, max: die.n * die.sides, id: 'passage', label: 'Passage', ops: [] };
     return catalogueDeTest({
       ...bibliothequeDe(fond), regles: fond.composition.regles,
-      'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Rencontres au moulin', abbr: 'TEST', language: 'VF', folder: null }],
+      'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Rencontres au moulin', abbr: 'TEST', langue: 'VF', folder: null }],
       ...LIVRE_DES_PROFILS,
       'tables.json': avecLesTablesDEtape(fond['tables.json'], die, (c) => (c === 'positives' ? positives : c === 'fortuites' ? [autre] : [{ ...autre, id: 'detour' }])),
     });
@@ -561,7 +561,7 @@ describe('#4005 — la Rencontre tirée est l’événement du jour, rangé à l
   const DANGEREUSES = TABLES_D_ETAPE[2];
   const territoire = () => garanti(entreeDe('effectTables', DANGEREUSES, get().catalogue)?.entries[0], DANGEREUSES, 'rangée');
   /** Une péripétie d'auteur à 100 % : une étape du jour APRÈS la Rencontre, qui garde la journée ouverte. */
-  const colporteur: RoutePeril = { label: 'Un colporteur partage la route.', chancePct: 100, effects: [{ type: 'journal', desc: 'Il vend des amulettes.' }] };
+  const colporteur: RoutePeril = { label: 'Un colporteur partage la route.', chance: 100, effects: [{ type: 'journal', desc: 'Il vend des amulettes.' }] };
   /** Ouvre le jour de la Rencontre de la graine 2 (échec d'Approvisionnement → « Territoire hostile ») et avance pas à
    *  pas jusqu'à ce que l'étape de Rencontre soit appliquée, la journée encore ouverte. */
   function jourDeRencontre(wm: WorldMap): void {
@@ -605,7 +605,7 @@ describe('#4005 — la Rencontre tirée est l’événement du jour, rangé à l
   });
 
   it('interruption puis reprise : l’événement reste avec le jour interrompu et ne fuit pas dans le jour repris', () => {
-    jourDeRencontre(map({ km: 60, perilDie: 0, perils: [{ label: 'Brigands !', chancePct: 100, effects: [{ type: 'transition', scene: { id: 'lieu-b-scene' } }] }] }));
+    jourDeRencontre(map({ km: 60, perilDie: 0, perils: [{ label: 'Brigands !', chance: 100, effects: [{ type: 'transition', scene: { id: 'lieu-b-scene' } }] }] }));
     drainCascade();
     expect(get().travelPlan!.interrupted, 'la péripétie interrompt le jour de la Rencontre').toBe(true);
     expect(recitEnVue(get()), 'la transition différée attend : les lieux du récit se nomment par la carte').toMatchObject({ issue: 'embuscade', depart: 'pa', arrivee: 'pb', de: 'A', vers: 'B' });
@@ -668,7 +668,7 @@ describe('enchaînement JOUR → halte de nuit → reprise → arrivée', () => 
   it('péripétie de transition pendant le jour : le voyage est INTERROMPU (recap.then), pas de halte', () => {
     seedBattleRng(1);
     const h = hero({ items: [ration('r1')] });
-    setup(map({ km: 30, perils: [{ label: 'Brigands !', chancePct: 100, effects: [{ type: 'transition', scene: { id: 'lieu-b-scene' } }] }] }), [h]);
+    setup(map({ km: 30, perils: [{ label: 'Brigands !', chance: 100, effects: [{ type: 'transition', scene: { id: 'lieu-b-scene' } }] }] }), [h]);
     get().partirEnVoyage('r1', 'pied');
     drainCascade();
     const st = get();
@@ -1119,8 +1119,8 @@ describe('péril d’auteur dont l’effet ouvre un nœud de scène sous la jour
     seedBattleRng(1);
     const h = hero({ items: [ration('r1')], skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 200 } as any] });
     setup(map({ km: 30, perils: [
-      { label: 'Sanctuaire', chancePct: 100, effects: [{ type: 'petitePriere', heroId: h.id, reward }] },
-      { label: 'Rien', chancePct: 0, effects: [{ type: 'setFlag', flag: 'rien' }] },
+      { label: 'Sanctuaire', chance: 100, effects: [{ type: 'petitePriere', heroId: h.id, reward }] },
+      { label: 'Rien', chance: 0, effects: [{ type: 'setFlag', flag: 'rien' }] },
     ] }), [h]);
     get().partirEnVoyage('r1', 'pied');
   };
@@ -1167,8 +1167,8 @@ describe('péril d’auteur dont l’effet ouvre un nœud de scène sous la jour
     seedBattleRng(1);
     const h = hero({ items: [ration('r1')], skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 200 } as any] });
     setup(map({ km: 30, perils: [
-      { label: 'Sanctuaire', chancePct: 100, effects: [{ type: 'petitePriere', heroId: h.id, reward }] },
-      { label: 'Encore', chancePct: 100, effects: [{ type: 'setFlag', flag: 'encore' }] },
+      { label: 'Sanctuaire', chance: 100, effects: [{ type: 'petitePriere', heroId: h.id, reward }] },
+      { label: 'Encore', chance: 100, effects: [{ type: 'setFlag', flag: 'encore' }] },
     ] }), [h]);
     get().partirEnVoyage('r1', 'pied');
     for (let i = 0; i < 30 && (get().pendingTest || get().pendingCascade); i++) {
@@ -1195,8 +1195,8 @@ describe('péril d’auteur dont l’effet ouvre un nœud de scène sous la jour
     seedBattleRng(1);
     const h = hero({ items: [ration('r1')], skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 200 } as any] });
     setup(map({ km: 30, perils: [
-      { label: 'Sanctuaire', chancePct: 100, effects: effects(h.id) },
-      { label: 'Encore', chancePct: 100, effects: [{ type: 'setFlag', flag: 'encore' }] },
+      { label: 'Sanctuaire', chance: 100, effects: effects(h.id) },
+      { label: 'Encore', chance: 100, effects: [{ type: 'setFlag', flag: 'encore' }] },
     ] }), [h]);
     get().partirEnVoyage('r1', 'pied');
     for (let i = 0; i < 30 && (get().pendingTest || get().pendingCascade); i++) {
@@ -1232,7 +1232,7 @@ describe('péril d’auteur, dernière étape du jour tenu au slot, dont l’eff
     it(`${noeud}, par « ${geste} » : la journée se compte et la halte s’ouvre à la clôture du nœud, une fois`, () => {
       seedBattleRng(1);
       const h = hero({ items: [ration('r1')], skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 200 } as any] });
-      setup(map({ km: 30, perils: [{ label: 'Péril', chancePct: 100, effects: effects as any }] }), [h]);
+      setup(map({ km: 30, perils: [{ label: 'Péril', chance: 100, effects: effects as any }] }), [h]);
       get().partirEnVoyage('r1', 'pied');
       const jour = get().pendingCascade!;
       expect([jour.purpose, jour.cursor, jour.participants.length], `prémisse : le péril est la dernière étape du jour, au slot (${etat()})`).toEqual(['travelDay', 1, 2]);
@@ -1287,7 +1287,7 @@ describe('péril d’auteur qui émet une révélation, dernière étape du jour
    *  séquences tenues au slot (`purpose`, ou le titre pour une carte), sans répétition. Sous elles, aucune journée comptée. */
   const jouerLeJour = (effects: unknown[], auPremierSlot?: () => void) => {
     seedBattleRng(1);
-    setup(map({ km: 30, perils: [{ label: 'Péril', chancePct: 100, effects: effects as any }] }), [hero({ items: [ration('r1')] })]);
+    setup(map({ km: 30, perils: [{ label: 'Péril', chance: 100, effects: effects as any }] }), [hero({ items: [ration('r1')] })]);
     get().partirEnVoyage('r1', 'pied');
     const jour = get().pendingCascade!;
     expect([jour.purpose, jour.cursor, jour.participants.length], `prémisse : le péril est la dernière étape du jour, au slot (${etat()})`).toEqual(['travelDay', 1, 2]);
@@ -1314,7 +1314,7 @@ describe('péril d’auteur qui émet une révélation, dernière étape du jour
     const { catalogue } = get();
     banc.recomposer(catalogueDeTest({ ...livreDe(catalogue), regles: { ...catalogue.composition.regles, 'voyage-etapes': false } }));
     seedBattleRng(1);
-    setup(map({ km: 30, perils: [{ label: 'Péril', chancePct: 100, effects: [maladie] }] }), [hero({ items: [ration('r1')] })]);
+    setup(map({ km: 30, perils: [{ label: 'Péril', chance: 100, effects: [maladie] }] }), [hero({ items: [ration('r1')] })]);
 
     const branche: FlowDeScene = { kind: 'effet', effet: { type: 'setFlag', flag: 'test-joue' } };
     runFlow(banc.getState, banc.setState, { kind: 'test', test: { characteristic: 'force' }, reussite: branche, echec: branche });
@@ -1483,7 +1483,7 @@ describe('Rencontre d’Étape porteuse d’une conséquence : jouée sous la jo
     const rangee = (id: string): RangeeDEtape => ({ min: 1, max: 6, id, label: 'Le gué', consequence });
     return catalogueDeTest({
       ...bibliothequeDe(fond), regles: fond.composition.regles,
-      'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Rencontres au gué', abbr: 'TEST', language: 'VF', folder: null }],
+      'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Rencontres au gué', abbr: 'TEST', langue: 'VF', folder: null }],
       'maladies.json': [...fond['maladies.json'] ?? [], {
         id: MALADIE, type: 'maladies', label: 'Fièvre du gué', desc: 'Une fièvre.', source, contractDifficulty: 'intermediaire',
         incubation: { dice: { n: 1, sides: 10 }, unite: 'days' }, duration: { dice: { n: 1, sides: 10 }, unite: 'days' }, symptoms: [],
@@ -1614,10 +1614,10 @@ describe('Rencontre « Très mauvais temps » : +40 au prochain jet de Météo (
     ];
     return catalogueDeTest({
       ...bibliothequeDe(fond), regles: fond.composition.regles,
-      'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Le livre de l’orage', abbr: 'TEST', language: 'VF', folder: null }],
+      'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Le livre de l’orage', abbr: 'TEST', langue: 'VF', folder: null }],
       'weather.json': {
         ...fond['weather.json'],
-        seasons: saisonsDuCalendrierDeFixture([
+        saisons: saisonsDuCalendrierDeFixture([
           { min: 1, max: 60, weather: { id: 'beau' } }, { min: 61, max: 90, weather: { id: 'pluie' } }, { min: 91, max: null, weather: { id: 'blizzard' } },
         ], { n: 1, sides: 100 }),
         conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}`, icon: 'meteo/beau' })),
@@ -1775,11 +1775,11 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
     const rangee = (id: string): RangeeDEtape => ({ min: 1, max: 6, id, label: 'Le temps libre', consequence: tempsLibre });
     return catalogueDeTest({
       ...bibliothequeDe(fond), regles: fond.composition.regles,
-      'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Le livre du temps libre', abbr: 'TEST', language: 'VF', folder: null }],
+      'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Le livre du temps libre', abbr: 'TEST', langue: 'VF', folder: null }],
       'maladies.json': [...fond['maladies.json'], MALADIE_DE_TEST],
       'weather.json': {
         ...fond['weather.json'],
-        seasons: saisonsDuCalendrierDeFixture([
+        saisons: saisonsDuCalendrierDeFixture([
           ...(pluie ? [] : [{ min: 1, max: 60, weather: { id: 'beau' as const } }]), { min: pluie ? 1 : 61, max: null, weather: { id: 'pluie' as const } },
         ], { n: 1, sides: 100 }),
         conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}`, icon: 'meteo/beau', ...(id === 'pluie' ? { temperature: TEMPS_DE_TEST[0].temperature } : {}) })),
@@ -2187,7 +2187,7 @@ describe('Rester aux aguets, de l’Étape au combat (#4154)', () => {
   });
 
   it('l’embuscade configurée après minuit reste couverte si l’Étape n’a pas changé', () => {
-    miseEnPlace({ ...embuscade, perils: [{ label: 'Retard jusqu’à l’aube', chancePct: 100, effects: [{ type: 'setTime', heure: 6 }] }] });
+    miseEnPlace({ ...embuscade, perils: [{ label: 'Retard jusqu’à l’aube', chance: 100, effects: [{ type: 'setTime', heure: 6 }] }] });
     const jour = dayIndex(get().gameTime);
     const { etapes, test } = draineEtJoueLeTest(poser(21), 92);
     expect(test).toMatchObject({ roll: 92, success: false });
@@ -2229,7 +2229,7 @@ describe('Rester aux aguets, de l’Étape au combat (#4154)', () => {
   });
 
   it('une transition sans combat ne transmet pas la protection au combat libre dans la scène atteinte', () => {
-    miseEnPlace({ perils: [{ label: 'Arrivée au pont', chancePct: 100, effects: [transition] }] });
+    miseEnPlace({ perils: [{ label: 'Arrivée au pont', chance: 100, effects: [transition] }] });
     draineEtJoueLeTest(poser(21), 92);
     get().fenetreFermer('recitDeVoyage');
     expect(get().travelPlan?.interrupted).toBe(true);
@@ -2306,7 +2306,7 @@ describe('Rencontre « Territoire hostile » : traverser ou contourner (#4005)',
     const rangee = (id: string): RangeeDEtape => ({ min: 1, max: 6, id, label: 'La lande', consequence: territoire });
     return catalogueDeTest({
       ...bibliothequeDe(fond), regles: fond.composition.regles,
-      'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Rencontres de la lande', abbr: 'TEST', language: 'VF', folder: null }],
+      'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Rencontres de la lande', abbr: 'TEST', langue: 'VF', folder: null }],
       ...LIVRE_DES_PROFILS,
       'tables.json': avecLesTablesDEtape(fond['tables.json'], { n: 1, sides: 6 }, (c) => (c === 'positives' ? [rangee('lande-positive')] : c === 'fortuites' ? [rangee('lande-fortuite')] : [rangee('lande-dangereuse')])),
     });
@@ -2518,12 +2518,12 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
     const rangee = (id: string): RangeeDEtape => ({ min: 1, max: 6, id, label: 'La fuite', consequence: fuite });
     return catalogueDeTest({
       ...bibliothequeDe(fond), regles: fond.composition.regles,
-      'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Le livre de la fuite', abbr: 'TEST', language: 'VF', folder: null }],
+      'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Le livre de la fuite', abbr: 'TEST', langue: 'VF', folder: null }],
       ...livreAugmente(fond, LIVRE_DE_LA_BETE),
       'maladies.json': [...fond['maladies.json'], MALADIE_DE_TEST],
       'weather.json': {
         ...fond['weather.json'],
-        seasons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: meteo } }], { n: 1, sides: 100 }),
+        saisons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: meteo } }], { n: 1, sides: 100 }),
         conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}`, icon: 'meteo/beau', ...(id === 'pluie' ? { temperature: TEMPS_DE_TEST[0].temperature } : {}) })),
         temperatures: [...fond['weather.json'].temperatures, ...TEMPERATURES_DE_TEST],
         physicalTestChars: [],

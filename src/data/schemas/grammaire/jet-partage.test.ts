@@ -223,8 +223,8 @@ describe('`requireSL` — jamais sur un Test opposé ; LDB 12 l.160, ZI 02 l.176
   const oppose = (opposed: object) => ({ ...TEST_MINIMAL, opposed: { attacker: 'force', ...opposed } });
   it.each([['le Test de flux', flowTestSchema, oppose({})], ['le Test fixe', testFixeSchema, oppose({})], ['le Test de scène', testDeSceneSchema, oppose({ adversaire: { id: 'homme-du-guet' } })]] as const)('%s refuse `requireSL` avec `opposed`', (_, schema, OPPOSE) => {
     expect(parserSousCatalogue(schema, OPPOSE, catalogueDuProcessus()).success, 'témoin opposé').toBe(true);
-    expect(parserSousCatalogue(schema, { ...TEST_MINIMAL, requireSL: 2 }, catalogueDuProcessus()).success, 'témoin à DR requis').toBe(true);
-    const r = parserSousCatalogue(schema, { ...OPPOSE, requireSL: 2 }, catalogueDuProcessus());
-    expect(r.success ? [] : r.error.issues.map((i) => i.path.join('.'))).toEqual(['requireSL']);
+    expect(parserSousCatalogue(schema, { ...TEST_MINIMAL, drRequis: 2 }, catalogueDuProcessus()).success, 'témoin à DR requis').toBe(true);
+    const r = parserSousCatalogue(schema, { ...OPPOSE, drRequis: 2 }, catalogueDuProcessus());
+    expect(r.success ? [] : r.error.issues.map((i) => i.path.join('.'))).toEqual(['drRequis']);
   });
 });

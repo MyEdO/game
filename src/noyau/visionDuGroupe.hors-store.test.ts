@@ -316,7 +316,7 @@ describe('visionDuMonde — le plan `toit` porte l’état du pied de chaque nap
       layers: [{ z: 0, tiles: new Array(W * H).fill('herbe') }, { z: 1, tiles: t1, height: h1 }],
       walls: [...perimeterWallSegs([CORPS]), ...perimeterWallSegs([CORPS], 1)],
       architecture: [{ id: 'corps', style: { id: 'maison' }, storeys: [], facades: [], masses: [
-        { id: 'logis', z: 1, footprint: [CORPS], niveaux: 2, profile: 'hip', pitchDeg: 30, material: { id: 'tuile' } },
+        { id: 'logis', z: 1, footprint: [CORPS], niveaux: 2, profilDuToit: 'hip', pitchDeg: 30, material: { id: 'tuile' } },
       ] }],
     } as unknown as Scene;
   };

@@ -16,7 +16,7 @@ import { meilleureOption, spellActionValue } from './monde/aiSpellValue';
 import type { NoeudDeChoix, OptionDuNoeud } from './noeudDeChoix';
 
 const poser = (id: string, cible: object = { on: 'target' }): Flow => ({ kind: 'effet', effet: { type: 'ops', ...cible, ops: [{ op: 'condition', id: { id }, value: 1 }] } } as Flow);
-const FERMEE = { when: { kind: 'compare', subject: { who: 'target', condition: 'extenue' }, op: '>=', value: 1 } } as const;
+const FERMEE = { when: { kind: 'compare', subject: { who: 'target', etat: 'extenue' }, op: '>=', value: 1 } } as const;
 const choix = (...options: OptionDuNoeud[]): NoeudDeChoix => ({ kind: 'choix', invite: 'Choisir', options });
 
 type Executeur = (banc: ReturnType<typeof ouvrirLeBanc>, flow: Flow) => void;

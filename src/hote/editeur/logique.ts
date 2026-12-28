@@ -105,7 +105,7 @@ const LONGUEUR_DE_L_EXTRAIT = 60;
  *  identifiant et celui de chacune de ses réponses, adressée par lui (`identifiantsDesElements`). #3606 #4234 */
 function noeudsDuDialogue(_s: SessionDEdition, dlg: DonneeDuPorteur['dialogue']): (Choix | Ligne | Bouton | Formulaire)[] {
   return dlg.nodes.flatMap((n) => {
-    const vers = n.choices.flatMap((c) => (c.next ? [c.next.id] : []));
+    const vers = n.choix.flatMap((c) => (c.next ? [c.next.id] : []));
     const texte = [
       `${n.id === dlg.start.id ? '▶ ' : ''}${n.id}`,
       ...(typeof n.desc === 'string' && n.desc ? [`« ${coupeAuMot(n.desc, LONGUEUR_DE_L_EXTRAIT)} »`] : []),
@@ -114,7 +114,7 @@ function noeudsDuDialogue(_s: SessionDEdition, dlg: DonneeDuPorteur['dialogue'])
     return [
       ligne(`dialogue/noeud/${n.id}`, texte),
       ...identifiantsDesElements('noeud', [n.id], (id) => t('ecran.editeur.noeud.identifier', { id })),
-      ...identifiantsDesElements('choix', n.choices.map((c) => c.id), (id) => t('ecran.editeur.choix.identifier', { id }), n.id),
+      ...identifiantsDesElements('choix', n.choix.map((c) => c.id), (id) => t('ecran.editeur.choix.identifier', { id }), n.id),
     ];
   });
 }

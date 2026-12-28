@@ -32,7 +32,7 @@ import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 const source = { book: 'mer-des-griffes', page: 130 };
 const [HUMEUR, LUNE] = [idDeFixture('jauge', 'humeur-du-banc'), idDeFixture('jauge', 'lune-du-banc')];
 const pas = (sign: 1 | -1) => ({ sign, dice: { n: 0, sides: 10, plus: 1 } });
-const facteurs = [{ id: 'ombre', label: 'Un acte d’ombre', effect: pas(-1), source }, { id: 'lumiere', label: 'Un acte de lumière', effect: pas(1), source }];
+const facteurs = [{ id: 'ombre', label: 'Un acte d’ombre', effet: pas(-1), source }, { id: 'lumiere', label: 'Un acte de lumière', effet: pas(1), source }];
 const paliers = [
   { id: 'sombre', label: 'Sombre', desc: 'Sombre.', min: -1, max: -1, source, passive: [
     { op: 'skillMod', skill: { id: 'charme' }, mod: -10 }, { op: 'skillDRBonus', skill: { id: 'charme' }, bonus: -1 }, { op: 'charDRBonus', characteristic: 'force', bonus: -2 }, { op: 'testMod', amount: -10 },
@@ -54,7 +54,7 @@ const tableDuBanc = (id: string, op: object) =>
 poserLeDataset('effectTables', (livrees) => [
   tableDuBanc(TABLE, HAUSSE),
   tableDuBanc(TABLE_EN_LIGNE, { op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [HAUSSE] }] }),
-  tableDuBanc(TABLE_A_SEUIL, { op: 'rollThreshold', sides: 10, thresholds: [{ atLeast: 1, ops: [HAUSSE] }] }),
+  tableDuBanc(TABLE_A_SEUIL, { op: 'rollThreshold', sides: 10, seuils: [{ atLeast: 1, ops: [HAUSSE] }] }),
   ...livrees,
 ]);
 

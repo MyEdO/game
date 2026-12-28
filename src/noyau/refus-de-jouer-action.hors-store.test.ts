@@ -193,9 +193,9 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
   /** effet, état posé, raison attendue */
   const FERME = { type: 'extendedTest', characteristic: 'force', difficulty: 'intermediaire', label: 'Pousser', drCible: 5, flag: 'pousse', gate: { kind: 'flag', expr: 'jamais' } } as const satisfies Effect;
   const CAS: [string, Effect, () => Partial<Jeu>, RaisonDuRefus][] = [
-    ['castSpell', { type: 'castSpell', casterId: 'absent', sort: { id: 'fleche-aethyrique' }, mode: 'jet' }, () => ({}), { motif: 'lanceurAbsent', id: 'absent' }],
-    ['castSpell (cible absente)', { type: 'castSpell', casterId: SOEUR, sort: { id: 'fleche-aethyrique' }, targetId: 'absent', mode: 'jet' }, () => ({}), { motif: 'cibleAbsente', id: 'absent' }],
-    ['castSpell (Projectile hors combat)', { type: 'castSpell', casterId: SOEUR, sort: { id: 'flechette' }, mode: 'jet' }, () => ({}), { motif: 'projectileSansCible', sort: { id: 'flechette' } }],
+    ['castSpell', { type: 'castSpell', casterId: 'absent', spell: { id: 'fleche-aethyrique' }, mode: 'jet' }, () => ({}), { motif: 'lanceurAbsent', id: 'absent' }],
+    ['castSpell (cible absente)', { type: 'castSpell', casterId: SOEUR, spell: { id: 'fleche-aethyrique' }, targetId: 'absent', mode: 'jet' }, () => ({}), { motif: 'cibleAbsente', id: 'absent' }],
+    ['castSpell (Projectile hors combat)', { type: 'castSpell', casterId: SOEUR, spell: { id: 'flechette' }, mode: 'jet' }, () => ({}), { motif: 'projectileSansCible', sort: { id: 'flechette' } }],
     ['openWorldMap', { type: 'openWorldMap' }, () => ({ worldMap: null }), { motif: 'sansCarte' }],
     ['startCombat', { type: 'startCombat', encounter: { id: 'embuscade' } }, () => ({}), { motif: 'rencontreInconnue', id: 'embuscade' }],
     ['openPort', { type: 'openPort', lieu: { id: lieuDeTest('altdorf') } }, () => ({ worldMap: null }), { motif: 'lieuInconnu', id: lieuDeTest('altdorf') }],
@@ -214,7 +214,7 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
     ['setObjective', { type: 'setObjective', id: 'contrat', titre: 'Contrat', desc: 'Livrer', poseur: { faction: { id: GUILDE } } }, () => ({ worldMap: null }), { motif: 'poseurAbsent', faction: { id: GUILDE } }],
     ['ouvrirLEtablissement', { type: 'ouvrirLEtablissement', ecran: 'repos' }, () => ({}), { motif: 'etablissementNonDesigne' }],
     ['offrirDesRecrues', { type: 'offrirDesRecrues', profil: 'recrues', label: 'Candidats' }, () => ({ worldMap: null }), { motif: 'horsDesLieux' }],
-    ['developper', { type: 'developper', cible: { lieu: { id: lieuDeTest('altdorf') } } }, () => ({ worldMap: null }), { motif: 'lieuInconnu', id: lieuDeTest('altdorf') }],
+    ['developper', { type: 'developper', target: { lieu: { id: lieuDeTest('altdorf') } } }, () => ({ worldMap: null }), { motif: 'lieuInconnu', id: lieuDeTest('altdorf') }],
     ['batir', { type: 'batir', sortes: [SANS_NIVEAU], sorte: { id: SANS_NIVEAU } }, () => ({}), { motif: 'sansNiveau', sorte: { id: SANS_NIVEAU } }],
     ['medicalAid', { type: 'medicalAid', entityId: { id: 'absent' }, acts: [{ act: 'blessures' }] }, () => ({}), { motif: 'medecinAbsent', id: 'absent' }],
     ['extendedTest (fermé)', FERME, () => ({}), { motif: 'testFerme', qui: dataLabel(FERME.label) }],
@@ -238,7 +238,7 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
   /** effet, état posé, geste du jeu joué avant l'offre, raison attendue : l'effet qui ne ferait RIEN dans cet état. */
   const SANS_EFFET: [string, Effect, () => Partial<Jeu>, (() => void) | null, RaisonDuRefus][] = [
     ['corruptionExposure', { type: 'corruptionExposure', niveau: 'mineure', nature: 'physique' }, () => ({ party: [mort()] }), null, { motif: 'aucuneCible' }],
-    ['learnSpell', { type: 'learnSpell', sort: { id: 'arme-aethyrique' } }, () => ({}), null, { motif: 'sansApprenti', sort: { id: 'arme-aethyrique' } }],
+    ['learnSpell', { type: 'learnSpell', spell: { id: 'arme-aethyrique' } }, () => ({}), null, { motif: 'sansApprenti', sort: { id: 'arme-aethyrique' } }],
     ['adjustVessel', { type: 'adjustVessel', morale: 5 }, () => ({ vessel: null }), null, { motif: 'sansNavire' }],
     ['grantFavor', { type: 'grantFavor', niveau: 'mineure', owedTo: 'x', desc: 'y' }, () => ({ party: [mort()] }), null, { motif: 'aucuneCible' }],
     ['ops (rôle sans titulaire)', { type: 'ops', on: { role: { id: 'navigateur' } }, ops: [{ op: 'wounds', amount: 1 }] }, () => ({}), null, { motif: 'roleSansTitulaire', role: { id: 'navigateur' } }],
@@ -258,7 +258,7 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
     ['endDialogue', { type: 'endDialogue' }, () => ({}), null, { motif: 'aucunDialogue' }],
     ['inflictDisease (héros absent)', { type: 'inflictDisease', disease: 'infection-mineure', heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],
     ['ambitionLost (héros absent)', { type: 'ambitionLost', heroId: 'absent' }, () => { banc.recomposer(catalogueDuBanc({ 'psycho-acquisition-optionnelle': true })); return {}; }, null, { motif: 'aucuneCible' }],
-    ['inflictTrauma', { type: 'inflictTrauma', trauma: { id: 'fracture-bras-mineure' }, location: 'brasD', heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],
+    ['inflictTrauma', { type: 'inflictTrauma', trauma: { id: 'fracture-bras-mineure' }, localisation: 'brasD', heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],
     ['giveSin', { type: 'giveSin', amount: 1, heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],
     ['givePossession', { type: 'givePossession', nature: 'bete', ref: { id: 'cheval', type: 'creature' }, heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],
     ['inflictNightmares', { type: 'inflictNightmares', heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],

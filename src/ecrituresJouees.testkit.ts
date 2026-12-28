@@ -729,7 +729,7 @@ function jouerLesChargesEnContexte(s: SessionDEdition, ops: string, out: Ecritur
   const choisir = (nom: string) => jouer(avecOp, gesteDuChoix(avecOp, `${op}op`, (v) => estObjet(v) && v.op === nom));
 
   const psy = choisir('beginPsych');
-  const typesACible = new Set<string>(psychologies.filter((p) => p.cibles?.includes('groupe')).map((p) => p.id));
+  const typesACible = new Set<string>(psychologies.filter((p) => p.targets?.includes('groupe')).map((p) => p.id));
   const typePsy = gesteDuChoix(psy, `${op}type/id`, (v) => typeof v === 'string' && typesACible.has(v));
   jouerLInspecteur(jouer(psy, typePsy), out, [`${op}cible`]);
 
@@ -834,7 +834,7 @@ const SORTE_A_NIVEAUX = 'relais-a-niveaux-de-test';
  *  niveaux qui en apportent (`SORTE_A_NIVEAUX`), un établissement de cette sorte ajouté au premier lieu de la carte, son
  *  niveau, son ravitaillement en plus, sa Bénédiction, sa divinité et les issues de son évasion joués à l'inspecteur. MyEdO/game#5479 ; MyEdO/game#5480 ; #6733 */
 function ecrituresDuNiveau(out: EcritureJouee[]): void {
-  const niveau = { cout: { montant: { brass: 0 }, payeur: 'groupe' }, apporte: { ravitaillement: 1, auSejour: { ops: [{ op: 'sortOuvert', pourLaProchaineAventure: 'pendant' }] } }, source: { book: 'livre-de-base', page: 302 } };
+  const niveau = { price: { montant: { brass: 0 }, payeur: 'groupe' }, apporte: { ravitaillement: 1, auSejour: { ops: [{ op: 'sortOuvert', pourLaProchaineAventure: 'pendant' }] } }, source: { book: 'livre-de-base', page: 302 } };
   const catalogue = catalogueAvec({ 'lieux-services.json': [{ id: SORTE_A_NIVEAUX, type: 'lieux-services', label: 'Relais à niveaux', niveaux: [niveau, niveau], geole: 'prison' }] } as never);
   const carte = presser(ouvrir(paquetDuJeu(campagneDeTest), catalogue), 'document/carte');
   const lieu = presser(presser(presser(carte, 'outil/select'), `logique/lieu/${projetEdite(carte).worldMap!.places[0].id}`), 'lieu/plan');

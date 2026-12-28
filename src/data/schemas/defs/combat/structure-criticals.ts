@@ -13,7 +13,7 @@ export const rangee = nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string(),
   /** Blessures supplémentaires de la Structure (0 = Triviale ; null = détruite). */
-  wounds: z.number().nullable(),
+  blessures: z.number().nullable(),
   trivial: z.boolean().optional(),
   destroyed: z.boolean().optional(),
   note: z.string(),
@@ -21,7 +21,7 @@ export const rangee = nommerChamps(z.strictObject({
   ...metaDesChamps(plageOuverteSchema, { exigees: true }),
   id: { label: 'Identifiant' },
   label: { label: 'Libellé' },
-  wounds: { label: 'Blessures' },
+  blessures: { label: 'Blessures' },
   trivial: { label: 'Trivial' },
   destroyed: { label: 'Détruit' },
   note: { label: 'Note' },

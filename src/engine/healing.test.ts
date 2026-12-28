@@ -47,13 +47,13 @@ const sous = (regles: NonNullable<LivreDeTest['regles']> = {}, coeur: '4e' | '5e
     }),
     etat('empoisonne', {
       retireParSoins: { label: 'Traiter l’Empoisonnement', difficulty: 'intermediaire' },
-      variants: [variante({ coeur: '5e' }, { retireParSoins: { label: 'Traiter l’Empoisonnement', difficulty: 'intermediaire', perSL: { every: 1, amount: 1, apresLePremier: true } } })],
+      variants: [variante({ coeur: '5e' }, { retireParSoins: { label: 'Traiter l’Empoisonnement', difficulty: 'intermediaire', parDR: { every: 1, amount: 1, apresLePremier: true } } })],
     }),
     etat('inconscient', { nonCumulable: true, aLaSortie: [{ op: 'condition', id: { id: 'a-terre' } }, { op: 'condition', id: { id: 'extenue' } }] }),
     etat('a-terre', { nonCumulable: true }),
     etat('extenue'),
-    etat('munition-logee', { blessureRetenueParPion: true, retireParSoins: { label: 'Retirer une munition', difficulty: 'intermediaire', perSL: { every: 1, amount: 0 } } }),
-    etat('harpon-barbele', { retireParSoins: { label: 'Arracher un harpon barbelé', difficulty: 'difficile', perSL: { every: 1, amount: 0 }, blessures: 1 } }),
+    etat('munition-logee', { blessureRetenueParPion: true, retireParSoins: { label: 'Retirer une munition', difficulty: 'intermediaire', parDR: { every: 1, amount: 0 } } }),
+    etat('harpon-barbele', { retireParSoins: { label: 'Arracher un harpon barbelé', difficulty: 'difficile', parDR: { every: 1, amount: 0 }, blessures: 1 } }),
   ],
   'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
     type: 'reglesOptionnelles', id: 'structure-soin-magique', label: 'Soin magique d’une Structure', ref: 'AA 10 l.134',
@@ -365,7 +365,7 @@ describe('engine/healing — Empaleuse : munition logée bloque la Guérison (LD
 /** Infection mineure sur Échec Stupéfiant de Guérison, sous Aux Armes pour que le régime ne masque pas l'offre : la maladie
  *  sourcée à `livre`, les livres des deux cœurs déclarés. LDB 09 l.263 ; CRB 116 l.3-35 */
 describe('Infection mineure d’un Échec Stupéfiant de Guérison, lue sur l’offre de la maladie (LDB 09 l.263)', () => {
-  const livreDuCoeur = (id: string, coeur: '4e' | '5e') => ({ id, type: 'books' as const, label: id, abbr: id, language: 'VF', folder: null, coeur });
+  const livreDuCoeur = (id: string, coeur: '4e' | '5e') => ({ id, type: 'books' as const, label: id, abbr: id, langue: 'VF', folder: null, coeur });
   const sousInfection = (coeur: '4e' | '5e', livre: string): Catalogue => {
     const { regles, ...documents } = livreDe(sous({ 'combat-aa-blessures': 'aa' }, coeur));
     return composer({
@@ -401,7 +401,7 @@ describe('Infection mineure d’un Échec Stupéfiant de Guérison, lue sur l’
 describe('le refus d’un soin rend sa raison', () => {
   const HEMORRAGIE = {
     id: 'hemorragique', type: 'etats', label: 'Hémorragie de fixture', desc: 'x', source: { book: 'livre-de-base', page: 1 }, marqueCouleur: '#ffffff',
-    retireParSoins: { libelle: 'Panser la plaie', difficulty: 'intermediaire', bandage: true },
+    retireParSoins: { label: 'Panser la plaie', difficulty: 'intermediaire', bandage: true },
   };
   const sous = (coeur: '4e' | '5e') => composer({ 'etats.json': [HEMORRAGIE] }, { coeur, regles: {} });
   const sansFiche = hero({ skills: [] });

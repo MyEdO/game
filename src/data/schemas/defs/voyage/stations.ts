@@ -34,7 +34,7 @@ const doc = document(
     /** SWC 05 l.161 */
     posee: z.literal(true).optional(),
     /** SWC 05 l.157 */
-    regle: ref('regle').optional(),
+    rule: ref('regle').optional(),
     /** SWC 05 l.95, l.165 */
     perdueSous: refs('etat', { min: 1 }).optional(),
   },
@@ -46,7 +46,7 @@ const doc = document(
     passive: { label: 'Effets de la station', hint: 'Ce que la station donne à qui la tient en combat, le temps qu’il la tient' },
     cover: { label: 'Couvert', hint: 'Le couvert de qui tient la station contre les tirs' },
     posee: { label: 'Posée d’avance', hint: 'Elle se donne avec le véhicule : en combat, personne ne la prend ni ne la quitte de soi-même' },
-    regle: { label: 'Règle donnée à bord', hint: 'La règle chiffrée, à une seule rangée, que la station donne à tous les gens du véhicule en mêlée contre plus petit que lui', inverseCodex: true },
+    rule: { label: 'Règle donnée à bord', hint: 'La règle chiffrée, à une seule rangée, que la station donne à tous les gens du véhicule en mêlée contre plus petit que lui', inverseCodex: true },
     perdueSous: { label: 'Perdue sous', hint: 'Les États, de qui est à bord ou de la coque, sous lesquels la règle ne joue plus', inverseCodex: true },
   },
   {
@@ -56,10 +56,10 @@ const doc = document(
   {
     exiges: ['desc'],
     affinerEntree: (entree) => entree.superRefine((v, ctx) => {
-      const { passive, regle, perdueSous } = v as { passive?: unknown[]; regle?: { id: string }; perdueSous?: string[] };
+      const { passive, rule: regle, perdueSous } = v as { passive?: unknown[]; rule?: { id: string }; perdueSous?: string[] };
       refuserLesDes(passive, ctx, 'passive');
-      if (regle && !estRegleAUneRangee(regle.id)) ctx.addIssue({ code: 'custom', path: ['regle'], message: `la règle « ${regle.id} » doit être une règle chiffrée à une seule rangée (RANGEES_DE_REGLE).` });
-      if (perdueSous && !regle) ctx.addIssue({ code: 'custom', path: ['perdueSous'], message: 'aucune règle à perdre : `perdueSous` accompagne `regle`.' });
+      if (regle && !estRegleAUneRangee(regle.id)) ctx.addIssue({ code: 'custom', path: ['rule'], message: `la règle « ${regle.id} » doit être une règle chiffrée à une seule rangée (RANGEES_DE_REGLE).` });
+      if (perdueSous && !regle) ctx.addIssue({ code: 'custom', path: ['perdueSous'], message: 'aucune règle à perdre : `perdueSous` accompagne `rule`.' });
     }),
   },
 );

@@ -28,7 +28,7 @@ const PRIERE = 'priere-du-pool-de-test';
 const AUTRE_PRIERE = 'autre-priere-du-pool-de-test';
 const CAT = catalogueDeTest({
   'spells.json': [PRIERE, AUTRE_PRIERE].map((id) => ({
-    id, type: 'spells', label: id, family: 'beni', ecole: 'Béni', subType: null,
+    id, type: 'spells', label: id, famille: 'beni', ecole: 'Béni', subType: null,
     cn: null, range: null, target: null, duration: null,
     desc: 'Prière de test.', source: { book: 'livre-de-base', page: 1 },
   })),

@@ -19,8 +19,8 @@ import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 const ACE = { book: 'altdorf-couronne-de-l-empire', page: 50, note: 'ACE 04 l.247' };
 /** L'asile de nuit de Miriam : chambre commune 5 sc (vérole urticante 5 %), repas 3 sc (courante galopante 5 %). ACE 04 l.247 */
 const ASILE: CouchageDAuberge[] = [
-  { id: 'commune', price: { brass: 5 }, risque: { disease: { id: 'verole-urticante' }, pourcent: 5 }, source: ACE },
-  { id: 'repas', price: { brass: 3 }, risque: { disease: { id: 'courante-galopante' }, pourcent: 5 }, source: ACE },
+  { id: 'commune', price: { brass: 5 }, risque: { disease: { id: 'verole-urticante' }, pct: 5 }, source: ACE },
+  { id: 'repas', price: { brass: 3 }, risque: { disease: { id: 'courante-galopante' }, pct: 5 }, source: ACE },
 ];
 
 let banc: Banc;
@@ -58,7 +58,7 @@ describe('l’asile de nuit (ACE 04 l.247)', () => {
   });
 
   it('dormir joue le risque de chaque couchage pour qui le prend, et pour lui seul', () => {
-    const certain = ASILE.map((o) => ({ ...o, risque: { ...o.risque!, pourcent: 100 } }));
+    const certain = ASILE.map((o) => ({ ...o, risque: { ...o.risque!, pct: 100 } }));
     reposA({ id: etablissementDeTest('asile'), kind: { id: 'auberge' }, rest: { couchages: certain } });
     const [preneur, ...autres] = vivants();
     g().fenetreChoisir('repos', 'pitance', 'repas', preneur.id);
@@ -73,7 +73,7 @@ describe('l’asile de nuit (ACE 04 l.247)', () => {
   /** L'asile au risque certain : un preneur qui ne règle que `reglage`, les autres dehors et sans pitance ; les
    *  contagions de la nuit, par héros. */
   function contagionsDuPreneur(reglage: { couchage: 'commune' | 'dehors'; pitance: 'repas' | 'rien' }) {
-    const certain = ASILE.map((o) => ({ ...o, risque: { ...o.risque!, pourcent: 100 } }));
+    const certain = ASILE.map((o) => ({ ...o, risque: { ...o.risque!, pct: 100 } }));
     reposA({ id: etablissementDeTest('asile'), kind: { id: 'auberge' }, rest: { couchages: certain } });
     const [preneur, ...autres] = vivants();
     g().fenetreChoisir('repos', 'couchage', reglage.couchage, preneur.id);

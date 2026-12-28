@@ -79,7 +79,7 @@ describe('Scénario « Opéra — Théâtre » : Scene produite par buildScene(M
     expect(plante.usable?.actions?.[0].flow.kind).toBe('test');
     // le dialogue gaté de la Comtesse est présent (branche `when: flag bombeDesamorcee`)
     const dlg = scene.dialogues.find((d) => d.id === 'dlg-comtesse')!;
-    expect(dlg.nodes[0].choices.some((c) => c.when?.kind === 'flag' && c.when.expr === 'bombeDesamorcee')).toBe(true);
+    expect(dlg.nodes[0].choix.some((c) => c.when?.kind === 'flag' && c.when.expr === 'bombeDesamorcee')).toBe(true);
     // la rencontre optionnelle enrôle les DEUX étudiants pré-posés (members → entités existantes)
     const enc = scene.encounters.find((e) => e.id === 'enc-etudiants')!;
     expect(enc.members?.map((m) => m.entityId.id)).toEqual(['etudiant-1', 'etudiant-2']);
@@ -202,10 +202,10 @@ describe('Opéra — Théâtre : intrigue n°1 (la bombe de la loge royale)', ()
 
   it('la Comtesse remercie si la bombe a été déjouée (branche gatée par flag)', () => {
     const dlg = scenarioConstruit.scene.dialogues.find((d) => d.id === 'dlg-comtesse')!;
-    const grateful = dlg.nodes.find((n) => n.id === 'n0')!.choices.find((c) => c.when?.kind === 'flag' && c.when.expr === 'bombeDesamorcee');
+    const grateful = dlg.nodes.find((n) => n.id === 'n0')!.choix.find((c) => c.when?.kind === 'flag' && c.when.expr === 'bombeDesamorcee');
     expect(grateful?.next).toEqual({ id: 'merci' });
     const merci = dlg.nodes.find((n) => n.id === 'merci')!;
-    expect(merci.choices[0].flow && flowEffects(merci.choices[0].flow).some((e) => e.type === 'ops' && e.ops.some((op) => op.op === 'money' && op.groupe))).toBe(true);
+    expect(merci.choix[0].flow && flowEffects(merci.choix[0].flow).some((e) => e.type === 'ops' && e.ops.some((op) => op.op === 'money' && op.groupe))).toBe(true);
   });
 
   it('chaque intrigue résolue récompense les PX canoniques (50 / 15 / 10)', () => {
@@ -220,7 +220,7 @@ describe('Opéra — Théâtre : intrigue n°1 (la bombe de la loge royale)', ()
     const enc = scenarioConstruit.scene.encounters.find((e) => e.id === 'enc-etudiants')!;
     expect(enc.members?.map((m) => m.entityId.id)).toEqual(['etudiant-1', 'etudiant-2']);
     const dlg = scenarioConstruit.scene.dialogues.find((d) => d.id === 'dlg-etudiants')!;
-    const fight = dlg.nodes.flatMap((n) => n.choices).flatMap((c) => c.flow ? flowEffects(c.flow) : []);
+    const fight = dlg.nodes.flatMap((n) => n.choix).flatMap((c) => c.flow ? flowEffects(c.flow) : []);
     expect(fight.some((e) => e.type === 'startCombat' && e.encounter.id === 'enc-etudiants')).toBe(true);
   });
 

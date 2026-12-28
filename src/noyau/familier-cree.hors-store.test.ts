@@ -40,7 +40,7 @@ const personnage = (): Combatant => createHero({ idNeuf: idsDeTest, speciesId: '
 const TEMOINS: [string, () => Combatant][] = [['un personnage', personnage], ['un familier animal', () => bete('chat-familier')]];
 
 const sortDeFamille = (prieres: boolean, famille?: string): string =>
-  collectionDuCatalogue('spells', CAT).find((s) => isPrayerFamily(s.family) === prieres && (!famille || s.family === famille))!.id;
+  collectionDuCatalogue('spells', CAT).find((s) => isPrayerFamily(s.famille) === prieres && (!famille || s.famille === famille))!.id;
 const arme = (id: string): Weapon => itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)! as unknown as Weapon;
 
 type Source = [nom: string, ctx: (cible: Combatant) => Partial<OpsCtx>];

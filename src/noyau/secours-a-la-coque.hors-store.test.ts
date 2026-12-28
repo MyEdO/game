@@ -45,8 +45,8 @@ const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const etat = (id: string, corps: object) => ({ id, type: 'etats', label: id, desc: 'État de test.', source: SOURCE, marqueCouleur: '#779966', persistsAfterCombat: true, ...corps });
 const finDeRound = (flow: object) => ({ effects: [{ trigger: 'onRoundEnd', on: 'soi', flow }] });
 const ops = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: liste } });
-const ENJEU = { enjeu: 'Test de test.', form: 'descripteur' };
-const comparer = (condition: string, op: string, value: unknown) => ({ kind: 'compare', subject: { who: 'target', condition }, op, value });
+const ENJEU = { stake: 'Test de test.', form: 'descripteur' };
+const comparer = (condition: string, op: string, value: unknown) => ({ kind: 'compare', subject: { who: 'target', etat: condition }, op, value });
 
 const vehicule = (id: string, voies: string[]) => ({
   ...vehiculeDuLivreDeTest(id), voies: voies.map((voie) => ({ voie: { id: voie } })),

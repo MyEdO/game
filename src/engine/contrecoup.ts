@@ -32,8 +32,8 @@ export function contrecoupsDuTest(domaine: string | undefined, canaux: readonly 
 }
 
 /** Le contrecoup d'un Sort du Chaos, sous son option (`regles.incantation.contrecoupDuChaos`). EDOC 13 l.293-295 */
-export function contrecoupDuChaos(sort: { family?: string }, cat: Catalogue = catalogueDuProcessus()): ContrecoupEnJeu[] {
-  const contrecoup = sort.family === 'chaos' ? entreeDe('regles', 'incantation', cat)?.contrecoupDuChaos : undefined;
+export function contrecoupDuChaos(sort: { famille?: string }, cat: Catalogue = catalogueDuProcessus()): ContrecoupEnJeu[] {
+  const contrecoup = sort.famille === 'chaos' ? entreeDe('regles', 'incantation', cat)?.contrecoupDuChaos : undefined;
   return contrecoup?.gatedByRule && ouvertParSaRegle(contrecoup, cat) ? [{ source: { kind: 'regleOptionnelle', id: contrecoup.gatedByRule.id }, contrecoup }] : [];
 }
 
@@ -61,7 +61,7 @@ export function regimeDeLImparfaite(c: Pick<Combatant, 'talents'>, contrecoups: 
 const vaut = (quand: RangeeDeChiffres['resultat'], roll: number, reussi: boolean): boolean => {
   if ('double' in quand) return isDoubleRoll(roll);
   if ('echec' in quand) return !reussi;
-  if ('valeur' in quand) return roll === quand.valeur;
+  if ('value' in quand) return roll === quand.value;
   if ('unites' in quand) return roll % 10 === quand.unites;
   return String(roll % 100).padStart(2, '0').includes(String(quand.contient));
 };

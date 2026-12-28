@@ -25,8 +25,8 @@ describe('les effectifs (MyEdO/game#7672)', () => {
   it('ajouter puis retirer les mêmes hommes rend l’effectif ; une troupe neuve s’ajoute, une troupe vidée sort', () => {
     const homme = { poste: 'garnison', id: Y } as const;
     expect(avecLesHommes(avecLesHommes(VILLE, homme, 3), homme, -3)).toEqual(VILLE);
-    expect(avecLesHommes(VILLE, homme, -2).garnison).toEqual([{ id: X, nombre: 7 }]);
-    expect(avecLesHommes({}, homme, 4)).toEqual({ garnison: [{ id: Y, nombre: 4 }] });
+    expect(avecLesHommes(VILLE, homme, -2).garnison).toEqual([{ id: X, count: 7 }]);
+    expect(avecLesHommes({}, homme, 4)).toEqual({ garnison: [{ id: Y, count: 4 }] });
     expect(nombreDHommes(reunis(VILLE, VILLE))).toBe(200);
   });
 

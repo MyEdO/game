@@ -109,7 +109,7 @@ export function prendreLesStations(s: Jeu & CatalogueDeLaPartie, p: VehiculePoss
     ...(aLaMachine ? { [aLaMachine]: machine.machiniste.station.id } : {}), ...(aLaConduite ? { [aLaConduite]: fiche.defense?.station.id } : {}),
   };
   const bordDe = (station: string | undefined) => fiche.stations?.find((x) => x.station.id === station)?.bord?.id;
-  const places = [...(fiche.bords ?? [])].sort((a, b) => Number(!!b.ferme) - Number(!!a.ferme)).flatMap(({ id, places: n }) => {
+  const places = [...(fiche.bords ?? [])].sort((a, b) => Number(!!b.closed) - Number(!!a.closed)).flatMap(({ id, places: n }) => {
     const libre = fiche.stations?.find((x) => x.bord?.id === id && !x.unParRound && !x.count)?.station.id;
     return libre ? Array.from({ length: Math.max(0, n - Object.values(tenues).filter((x) => bordDe(x) === id).length) }, () => libre) : [];
   });

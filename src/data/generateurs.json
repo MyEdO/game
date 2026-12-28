@@ -3591,7 +3591,7 @@
                       "disease": {
                         "id": "courante-galopante"
                       },
-                      "pourcent": 10
+                      "pct": 10
                     },
                     "source": {
                       "book": "taverns-of-the-old-world",
@@ -3657,7 +3657,7 @@
                       "disease": {
                         "id": "courante-galopante"
                       },
-                      "pourcent": 10
+                      "pct": 10
                     },
                     "source": {
                       "book": "taverns-of-the-old-world",
@@ -3728,7 +3728,7 @@
                       "disease": {
                         "id": "courante-galopante"
                       },
-                      "pourcent": 10
+                      "pct": 10
                     },
                     "source": {
                       "book": "taverns-of-the-old-world",
@@ -3794,7 +3794,7 @@
                       "disease": {
                         "id": "courante-galopante"
                       },
-                      "pourcent": 10
+                      "pct": 10
                     },
                     "source": {
                       "book": "taverns-of-the-old-world",
@@ -4120,7 +4120,7 @@
                       "disease": {
                         "id": "courante-galopante"
                       },
-                      "pourcent": 10
+                      "pct": 10
                     },
                     "source": {
                       "book": "taverns-of-the-old-world",
@@ -4146,7 +4146,7 @@
                       "disease": {
                         "id": "courante-galopante"
                       },
-                      "pourcent": 10
+                      "pct": 10
                     },
                     "source": {
                       "book": "taverns-of-the-old-world",
@@ -4172,7 +4172,7 @@
                       "disease": {
                         "id": "courante-galopante"
                       },
-                      "pourcent": 10
+                      "pct": 10
                     },
                     "source": {
                       "book": "taverns-of-the-old-world",
@@ -4198,7 +4198,7 @@
                       "disease": {
                         "id": "courante-galopante"
                       },
-                      "pourcent": 10
+                      "pct": 10
                     },
                     "source": {
                       "book": "taverns-of-the-old-world",
@@ -4224,7 +4224,7 @@
                       "disease": {
                         "id": "courante-galopante"
                       },
-                      "pourcent": 10
+                      "pct": 10
                     },
                     "source": {
                       "book": "taverns-of-the-old-world",
@@ -4255,7 +4255,7 @@
                       "disease": {
                         "id": "courante-galopante"
                       },
-                      "pourcent": 10
+                      "pct": 10
                     },
                     "source": {
                       "book": "taverns-of-the-old-world",
@@ -4281,7 +4281,7 @@
                       "disease": {
                         "id": "courante-galopante"
                       },
-                      "pourcent": 10
+                      "pct": 10
                     },
                     "source": {
                       "book": "taverns-of-the-old-world",
@@ -4307,7 +4307,7 @@
                       "disease": {
                         "id": "courante-galopante"
                       },
-                      "pourcent": 10
+                      "pct": 10
                     },
                     "source": {
                       "book": "taverns-of-the-old-world",
@@ -4333,7 +4333,7 @@
                       "disease": {
                         "id": "courante-galopante"
                       },
-                      "pourcent": 10
+                      "pct": 10
                     },
                     "source": {
                       "book": "taverns-of-the-old-world",
@@ -4359,7 +4359,7 @@
                       "disease": {
                         "id": "courante-galopante"
                       },
-                      "pourcent": 10
+                      "pct": 10
                     },
                     "source": {
                       "book": "taverns-of-the-old-world",
@@ -4385,7 +4385,7 @@
                       "disease": {
                         "id": "courante-galopante"
                       },
-                      "pourcent": 10
+                      "pct": 10
                     },
                     "source": {
                       "book": "taverns-of-the-old-world",
@@ -4411,7 +4411,7 @@
                       "disease": {
                         "id": "courante-galopante"
                       },
-                      "pourcent": 10
+                      "pct": 10
                     },
                     "source": {
                       "book": "taverns-of-the-old-world",
@@ -4439,7 +4439,7 @@
                       "disease": {
                         "id": "courante-galopante"
                       },
-                      "pourcent": 10
+                      "pct": 10
                     },
                     "source": {
                       "book": "taverns-of-the-old-world",
@@ -4467,7 +4467,7 @@
                       "disease": {
                         "id": "courante-galopante"
                       },
-                      "pourcent": 10
+                      "pct": 10
                     },
                     "source": {
                       "book": "taverns-of-the-old-world",
@@ -4778,7 +4778,7 @@
                       "disease": {
                         "id": "verole-urticante"
                       },
-                      "pourcent": 10
+                      "pct": 10
                     },
                     "source": {
                       "book": "taverns-of-the-old-world",
@@ -4818,7 +4818,7 @@
                       "disease": {
                         "id": "verole-urticante"
                       },
-                      "pourcent": 10
+                      "pct": 10
                     },
                     "source": {
                       "book": "taverns-of-the-old-world",
@@ -4869,7 +4869,7 @@
                       "disease": {
                         "id": "verole-urticante"
                       },
-                      "pourcent": 10
+                      "pct": 10
                     },
                     "source": {
                       "book": "taverns-of-the-old-world",
@@ -6290,7 +6290,7 @@
     ],
     "sortie": {
       "genre": "heros",
-      "regle": {
+      "rule": {
         "id": "tables-de-personnage"
       }
     }
@@ -6320,7 +6320,7 @@
     "sortie": {
       "genre": "heros",
       "avec": true,
-      "regle": {
+      "rule": {
         "id": "tables-de-personnage"
       }
     }

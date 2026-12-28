@@ -2,7 +2,7 @@ import type { NomDeDonnee } from '../../i18n/playerText';
 
 /**
  * MINTEUR (b) de `PlayerText`, frappé `NomDeDonnee` (#1318 V8a₁, #6853) — le PASSAGE des textes AUTHORÉS (le `label` d'une entité
- * de catalogue, le `title` d'une entrée de table, l'`invite` d'un nœud de Flow, l'intitulé d'un péril
+ * de catalogue, le `titre` d'une entrée de table, l'`invite` d'un nœud de Flow, l'intitulé d'un péril
  * de scène) vers l'affichage. Ces textes ne sont PAS traduisibles par clé : ils vivent dans la donnée,
  * et une 2ᵉ langue les surcharge par fichier `id → label` (plan évacué → #320, Phase E).
  *

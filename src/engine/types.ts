@@ -268,8 +268,8 @@ export interface HeroDetails {
   age?: number;
   /** Taille en cm. */
   height?: number;
-  eyes?: CouleursDesYeux;
-  hair?: CouleurDePersonnage;
+  yeux?: CouleursDesYeux;
+  cheveux?: CouleurDePersonnage;
   /** L'`id` de la rangée imprimée de l'ascendant et celle de chaque demeure céleste (`house`, id de `celestialHouses`) ;
    *  le signe astral vit sur `Combatant.star`. ADE II 03 l.490-514 */
   ascendant?: string;
@@ -301,7 +301,7 @@ export type WeaponDamageSpec =
 export type WeaponRangeSpec = number | { bf: number };
 
 /** Modificateur de Portée d'une MUNITION sur la Portée de l'arme de tir (LDB 62, colonne « Portée ») :
- *  `{ mult }` = fraction de la Portée de l'arme (« Moitié de l'arme » → `{mult:0.5}`, « Quart » → `0.25`) ;
+ *  `{ facteur }` = fraction de la Portée de l'arme (« Moitié de l'arme » → `{facteur:0.5}`, « Quart » → `0.25`) ;
  *  `{ add }` = ± mètres (« +50 »/« -10 »). Appliqué à l'usage par `applyAmmoMod` quand la munition est
  *  SÉLECTIONNÉE pour le tir. « Comme l'arme » = AUCUN modificateur (absent/null → Portée de l'arme inchangée). */
 export type AmmoRangeMod = { facteur: number } | { add: number };
@@ -650,7 +650,7 @@ export interface ConditionInstance {
   finDeRencontre?: true;
   /** VERROU conditionnel (LDB 18 : Blessures critiques) : un État posé par un Critique ne peut être RETIRÉ
    *  que lorsque cette Condition (algèbre flowCore) est VRAIE. Ex. « Aveuglé qui ne peut pas être retiré
-   *  tant que tous les États Hémorragique n'ont pas été éliminés » (Tête 46-50) ⇒ `compare {condition:
+   *  tant que tous les États Hémorragique n'ont pas été éliminés » (Tête 46-50) ⇒ `compare {etat:
    *  'hemorragique'} == 0`. Tant que le verrou tient, `retirerLEtat` (dont l'auto-dissipation) est INERTE
    *  sur cet État. Évalué par `isConditionLocked`. */
   lockedUntil?: import('./flowCore').Condition;
@@ -1760,7 +1760,7 @@ export type AuthoredShipPoste = import('zod').z.input<typeof import('../data/sch
  *  avec l'arme HYDRATÉE (`item`, base résolue de `engin.id` au spawn par `hydratePoste`). Au spawn, le chef
  *  de pièce (`crewIds[0]`) la SERT via `Combatant.mannedPoste`. La LOGIQUE (arc, placement, support) vit en
  *  `noyau/monde/shipPostes.ts` ; ce TYPE pur vit ici pour que `Combatant` le porte sans dépendance engine→state. */
-export interface ShipPoste extends Omit<AuthoredShipPoste, 'engin' | 'ammo' | 'selectedAmmo'> {
+export interface ShipPoste extends Omit<AuthoredShipPoste, 'engin' | 'munitions' | 'selectedAmmo'> {
   /** L'arme HYDRATÉE (instance complète, profil d’engin via `trappingId`). Re-résolue à chaque spawn
    *  depuis la réf, cf. `hydratePoste`. */
   item: ItemInstance;
@@ -2310,7 +2310,7 @@ export interface Combatant {
   corruption?: number;
   /** Minute d'horloge (`gameTime`) de son dernier gain de Corruption. LDB 43 l.91 */
   derniereCorruption?: number;
-  /** Les Sorts et Prières à usage unique (`uneFois`) déjà lancés sur lui : par id, les Domaines sous lesquels il les a subis.
+  /** Les Sorts et Prières à usage unique (`once`) déjà lancés sur lui : par id, les Domaines sous lesquels il les a subis.
    *  LDB 42 l.86 ; EDOC 13 l.370 */
   sortsSubis?: Record<string, string[]>;
   /** Mutations subies (LDB 19, Tableaux p.184-185) — DONNÉE persistée ; les effets (caracs

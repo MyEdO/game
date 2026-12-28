@@ -638,14 +638,14 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     group: 'Narration', label: libelleEffet('setFlag'), icon: 'outil-de-carte/depart',
     make: () => ({ type: 'setFlag', flag: '', value: true }),
     refusDOuverture: sansRefus,
-    apply: (e, env) => ecrireLeDrapeau(env.get, env.set, env.porteurId, e.cible ? `${e.flag}:${cleDeLaCible(e.cible.designee)}` : e.flag, e.value ?? true),
+    apply: (e, env) => ecrireLeDrapeau(env.get, env.set, env.porteurId, e.target ? `${e.flag}:${cleDeLaCible(e.target.designee)}` : e.flag, e.value ?? true),
   },
   // États de campagne (#2539, registre `narratif.etats`) : forme et valeur contrôlées au chargement.
   poserEtat: {
     group: 'Narration', label: libelleEffet('poserEtat'), icon: 'outil-de-carte/depart',
-    make: () => ({ type: 'poserEtat', etat: '', valeur: '' }),
+    make: () => ({ type: 'poserEtat', etat: '', value: '' }),
     refusDOuverture: sansRefus,
-    apply: (e, env) => env.set((s: Jeu) => ({ etats: { ...s.etats, [e.etat]: e.valeur } })),
+    apply: (e, env) => env.set((s: Jeu) => ({ etats: { ...s.etats, [e.etat]: e.value } })),
   },
   designerHeros: {
     group: 'Narration', label: libelleEffet('designerHeros'), icon: 'navigation/point-d-entree',
@@ -675,7 +675,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         ...(montantAuSolde === undefined ? {} : { montantAuSolde }),
       };
       const tenue = e.pendantJours === undefined ? {} : { tenue: { minutes: e.pendantJours * MINUTES_PER_DAY } };
-      poserLObjectif(env.get, env.set, { id: e.id, titre: e.titre, text: texte, deadline, ...(e.when ? { when: e.when } : {}), ...(porteur ? { porteur } : {}), ...paie, ...(e.auSolde ? { auSolde: e.auSolde } : {}), ...tenue, ...(e.intrigue ? { intrigue: ouvrirLIntrigue(e.intrigue) } : {}), ...(e.mandat ? { mandat: e.mandat } : {}), ...(e.vers ? { vers: e.vers } : {}), ...(e.enRetrait ? { enRetrait: true } : {}) });
+      poserLObjectif(env.get, env.set, { id: e.id, titre: e.titre, texte, deadline, ...(e.when ? { when: e.when } : {}), ...(porteur ? { porteur } : {}), ...paie, ...(e.auSolde ? { auSolde: e.auSolde } : {}), ...tenue, ...(e.intrigue ? { intrigue: ouvrirLIntrigue(e.intrigue) } : {}), ...(e.mandat ? { mandat: e.mandat } : {}), ...(e.vers ? { vers: e.vers } : {}), ...(e.enRetrait ? { enRetrait: true } : {}) });
     },
   },
   poserAmbition: {
@@ -875,7 +875,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   },
   learnSpell: {
     group: 'Récompenses', label: libelleEffet('learnSpell'), icon: 'magie/puissance',
-    make: () => ({ type: 'learnSpell', sort: { id: '' }, heroId: '' }),
+    make: () => ({ type: 'learnSpell', spell: { id: '' }, heroId: '' }),
     refusDOuverture: (e, s, porteurId) => { const a = apprentiDuSort(s, porteurId, e); return a && 'refus' in a ? a.refus : null; },
     apply: (e, env) => {
       // LDB 46 l.14-20, #1702, #2312.
@@ -1092,7 +1092,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   },
   inflictTrauma: {
     group: 'Afflictions', label: libelleEffet('inflictTrauma'), icon: 'journal/critique',
-    make: (cat) => ({ type: 'inflictTrauma', trauma: { id: sequelleSemee(cat) }, location: 'jambeD', heroId: '' }),
+    make: (cat) => ({ type: 'inflictTrauma', trauma: { id: sequelleSemee(cat) }, localisation: 'jambeD', heroId: '' }),
     refusDOuverture: (e, s, porteurId) => refusSansHeros(s, porteurId, e.heroId),
     apply: (e, env) => {
       const cible = env.hero(e.heroId);
@@ -1235,7 +1235,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     refusDOuverture: sansRefus,
     apply: (e, env) => {
       // Saut EN AVANT jusqu'à la prochaine occurrence de la phase/heure visée (le temps ne recule jamais).
-      // `phase` ⊕ `hour` (XOR porté par `setTimeSchema`, defs-scenes/effets.ts).
+      // `phase` ⊕ `heure` (XOR porté par `setTimeSchema`, defs-scenes/effets.ts).
       const s = env.get();
       const target = e.phase !== undefined
         ? ancreDePhase(collectionDuCatalogue('calendarPhases', s.catalogue), e.phase)
@@ -1431,11 +1431,11 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   },
   developper: {
     group: 'Narration', label: libelleEffet('developper'), icon: 'navigation/atelier',
-    make: () => ({ type: 'developper', cible: { lieu: { id: LIEU_NEUF } } }),
-    refs: (e) => (e.cible ? [] : [{ level: 'error', message: 'Effet → aucun établissement à développer désigné' }]),
+    make: () => ({ type: 'developper', target: { lieu: { id: LIEU_NEUF } } }),
+    refs: (e) => (e.target ? [] : [{ level: 'error', message: 'Effet → aucun établissement à développer désigné' }]),
     // Sans `cible` : la composition de l'interlude la remplit et juge son refus (`refusDeLaComposition`).
-    refusDOuverture: (e, s) => (e.cible ? refusDeDevelopper(s, refDeLieuDe(e.cible)) : null),
-    apply: (e, env) => { if (e.cible) developper(env.get, env.set, refDeLieuDe(e.cible), e.entreprise, e.releve?.source); },
+    refusDOuverture: (e, s) => (e.target ? refusDeDevelopper(s, refDeLieuDe(e.target)) : null),
+    apply: (e, env) => { if (e.target) developper(env.get, env.set, refDeLieuDe(e.target), e.entreprise, e.releve?.source); },
   },
   batir: {
     group: 'Narration', label: libelleEffet('batir'), icon: 'navigation/atelier',
@@ -1465,7 +1465,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const chasseur = choisirHeros(s, porteurId, porteurId);
       const def = activityById(e.activite.id, cat);
       if (!chasseur || !def) return { motif: 'aucuneCible' };
-      if (e.domaine && chasseur.casier?.gravite) return { motif: 'repondDUnDelit', qui: nomDe(chasseur) };
+      if (e.terresGardees && chasseur.casier?.gravite) return { motif: 'repondDUnDelit', qui: nomDe(chasseur) };
       return refusCandidatActivite(chasseur, def, cat) ?? null;
     },
     apply: (e, env) => {
@@ -1521,7 +1521,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   },
   castSpell: {
     group: 'Combat & social', label: libelleEffet('castSpell'), icon: 'magie/puissance',
-    make: () => ({ type: 'castSpell', casterId: '', sort: { id: '' }, mode: 'jet' }),
+    make: () => ({ type: 'castSpell', casterId: '', spell: { id: '' }, mode: 'jet' }),
     // Le lancer garanti ne passe pas par `refusDuLancer` (`lancerLeSortGaranti`). #98
     refusDOuverture: (e, s) => {
       const lancer = lancerDeLEffet(s, e);
@@ -1555,10 +1555,10 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const cat = catalogueDu(ctx);
       const imprimes = sortsImprimes(npc.porteurDeFiche, cat);
       const refus = !imprimes
-        ? refusDesSortsChoisis(npc, [e.sort.id], cat) ?? null
-        : imprimes.includes(e.sort.id)
+        ? refusDesSortsChoisis(npc, [e.spell.id], cat) ?? null
+        : imprimes.includes(e.spell.id)
           ? undefined
-          : { motif: 'horsImprimes', sort: { id: e.sort.id } } as const;
+          : { motif: 'horsImprimes', sort: { id: e.spell.id } } as const;
       return refus ? [{ level: 'error', message: `Incanter → le PNJ « ${e.casterId} » : ${humanizeRefus(refus, cat)}` }] : [];
     },
   },
@@ -1674,12 +1674,12 @@ export function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Object
     if (beneficiaire && paye > 0) {
       const debits = o.poseur === undefined ? {} : payerUnHerosDeLaCompagnie(get, set, o.poseur, beneficiaire.id, fromBrass(paye), 'gages') ?? {};
       if (o.poseur === undefined) creditBourse(get, set, beneficiaire.id, fromBrass(paye));
-      const source = { libelle: dataLabel(o.titre ?? o.text) };
+      const source = { libelle: dataLabel(o.titre ?? o.texte) };
       get().ecrireAuJournal([...faitsDuMouvement(get(), debits, -1, source), ...faitsDuMouvement(get(), { [beneficiaire.id]: fromBrass(paye) }, 1, source)], porteuse);
       if (!(o.porteur && 'heros' in o.porteur)) get().ecrireAuJournal(partagerLeGain(get, set, beneficiaire.id, toBrass(bourseOf(beneficiaire))), porteuse);
     }
     const tour = s.tourDeCampagne;
-    const objectif = { id: o.id, nom: o.titre ?? o.text };
+    const objectif = { id: o.id, nom: o.titre ?? o.texte };
     const porteur = o.porteur ? { porteur: designeLePorteur(s, o.porteur) } : {};
     if (!tour) get().ecrireAuJournal(entreeDePiste({ genre: 'objectif', issue: echoue ? 'echoue' : 'accompli', objectif, ...porteur }), idDuPorteur(o.porteur));
     else get().ecrireAuJournal({ sorte: 'tour', fait: echoue ? { genre: 'objectif-echoue', numero: tour.numero, objectif, ...porteur }
@@ -1700,7 +1700,7 @@ export function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Object
     const s = get();
     const heroId = o.porteur && 'heros' in o.porteur ? o.porteur.heros
       : membresDeLaCotisation(s, cotisationDeLaCompagnie(s, o.porteur?.compagnie ?? s.compagnieDuGroupe))[0]?.id;
-    jouerFlowEntier(runFlow(get, set, o.auSolde, o.text, heroId === undefined ? undefined : { heroId }));
+    jouerFlowEntier(runFlow(get, set, o.auSolde, o.texte, heroId === undefined ? undefined : { heroId }));
   }
 }
 
@@ -1712,7 +1712,7 @@ export function solderCeQuiSEnVa(get: Get, set: SetFn, compagnie: IdDeCompagnie,
   solderLesObjectifs(get, set, get().objectives.filter(({ porteur }) => porteur && ('compagnie' in porteur ? porteur.compagnie === compagnie : membres.has(porteur.heros))), true);
 }
 
-/** Relit chaque objectif de la pile au contexte de son porteur (`contexteDuPorteur`), dans l'ordre : son `quand` vrai, il est atteint, à tenue
+/** Relit chaque objectif de la pile au contexte de son porteur (`contexteDuPorteur`), dans l'ordre : son `when` vrai, il est atteint, à tenue
  *  (`Objective.tenue`) seulement vrai à chaque relecture depuis au moins ses `minutes` (`relireLaTenue`) ; son échéance passée, son
  *  porteur absent, sa chasse finie (`chasseEncore`), ou son intrigue démasquée, il échoue. La minute `tenue.depuis` se pose à la première relecture vraie et s'efface à une fausse,
  *  l'état écrit seulement quand elle change, la pile dans son ordre. Une compagnie est absente hors des compagnies, un
@@ -1739,7 +1739,7 @@ function solderLesObjectifsAtteints(get: Get, set: SetFn): void {
 }
 
 /** Couture UNIQUE des Conditions d'état authorées (#717, #5213) : les abattus du combat (`consignerLesAbattus`), ce qu'un défunt laisse, ses Ambitions encore à la pile
- *  (`transmettreDesDefunts`), ce que son successeur en reprend (`proposerLesReprises`), les réponses échues des intrigues (`denouerLesReponsesEchues`), le `quand` d'un objectif, les Traits des Ambitions en
+ *  (`transmettreDesDefunts`), ce que son successeur en reprend (`proposerLesReprises`), les réponses échues des intrigues (`denouerLesReponsesEchues`), le `when` d'un objectif, les Traits des Ambitions en
  *  cours (`tenirLesTraitsDesAmbitions`), les contrats ouverts au groupe
  *  (`annoncerLesContrats`) puis la CLÔTURE du chapitre se relisent à la fin de CHAQUE verbe de premier niveau
  *  (`partie.ts`, `appeler`), jamais par un branchement chez un écrivain de fait (un `when` peut porter sur l'horloge, la

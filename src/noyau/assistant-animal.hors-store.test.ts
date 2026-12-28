@@ -102,7 +102,7 @@ const PORTES = [
     return etape();
   }],
   ['le Flow de scène', (skill: string) => {
-    runFlow(g, banc.setState, testFlow({ skill: { id: skill }, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(g, banc.setState, testFlow({ skill: { id: skill }, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     return g().pendingTest!;
   }],
 ] as const;

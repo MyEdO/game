@@ -40,7 +40,7 @@ const catalogue = catalogueDeTest({
   'stakes.json': [{ id: 'dessoulage', type: 'stakes', cascade: 'nuit', label: 'Enjeu dessoulage', template: 'Enjeu de fixture.', form: 'descripteur', source }],
   'drunkenness.json': {
     id: 'ivresse', type: 'drunkenness', label: 'Ivresse du témoin', die: { n: 1, sides: 10 }, source, gueuleDeBois: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } },
-    entries: [{ id: 'hardiesse', label: 'Hardiesse', outcome: 'bravoure', min: 1, max: 10 }],
+    entries: [{ id: 'hardiesse', label: 'Hardiesse', issue: 'bravoure', min: 1, max: 10 }],
   },
   'etats.json': [{ type: 'etats', id: 'extenue', label: 'Exténué (fixture)', marqueCouleur: '#ffffff', source }],
 });

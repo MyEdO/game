@@ -74,5 +74,5 @@ export const ETATS_DU_COMBAT: readonly Etat[] = [
 /** Une table de localisation humanoïde réduite à la Tête et au Corps. */
 export const LOCALISATION_DU_COMBAT: NonNullable<LivreDeTest['localisation.json']> = {
   type: 'localisation', id: 'localisation', label: 'Localisations de test',
-  shapes: { humanoide: [{ min: 1, max: 9, loc: 'tete' }, { min: 10, max: 100, loc: 'corps' }] },
+  shapes: { humanoide: [{ min: 1, max: 9, localisation: 'tete' }, { min: 10, max: 100, localisation: 'corps' }] },
 };

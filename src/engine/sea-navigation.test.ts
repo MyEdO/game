@@ -24,9 +24,9 @@ const source = { book: 'livre-de-navigation-du-temoin', page: 1 };
 const temoin = navigationDeTest(source);
 const vitesse = (min: number, max: number | null, difficulty: Difficulty, per: OverspeedRow['per'], damage: number) =>
   ({ min, max, difficulty, per, damage, source });
-const repere = (min: number | null, max: number | null, outcome: OrientationOutcome) => ({ min, max, outcome, desc: 'Repère', source });
-const changement = (min: number, max: number, outcome: ReturnType<typeof rangeesDuChangementDeCap>[number]['outcome'], delayPct?: number) =>
-  ({ min, max, outcome, delayPct, desc: 'Cap', source });
+const repere = (min: number | null, max: number | null, outcome: OrientationOutcome) => ({ min, max, issue: outcome, desc: 'Repère', source });
+const changement = (min: number, max: number, outcome: ReturnType<typeof rangeesDuChangementDeCap>[number]['issue'], delayPct?: number) =>
+  ({ min, max, issue: outcome, delayPct, desc: 'Cap', source });
 const delta = (min: number | null, max: number | null, delta: number) => ({ min, max, delta, source });
 
 const fiche: NonNullable<LivreDeTest['sea-navigation.json']> = {
@@ -61,7 +61,7 @@ const catalogueDeNavigation = (die = fiche.orientation.changementDeCap.die) => c
   'sea-navigation.json': { ...fiche, orientation: { ...fiche.orientation, changementDeCap: { ...fiche.orientation.changementDeCap, die } } },
   'trappings.json': [{
     type: 'trappings', id: 'boussole', label: 'Boussole', accord: 'feminin', categorie: 'trapping', subType: { id: 'outils-et-necessaires' },
-    enc: 0, availability: 'limitee', reach: null, loc: null, pa: null, damage: null, qualities: [], desc: '', source,
+    enc: 0, availability: 'limitee', reach: null, localisation: null, pa: null, damage: null, qualities: [], desc: '', source,
     price: null, passive: [{ op: 'skillDRBonus', skill: { id: 'orientation' }, bonus: 1 }],
   }],
 });
@@ -117,17 +117,17 @@ describe('Salissures (MDG 13 l.144-159)', () => {
 
 describe('Orientation — Repères & Changement de cap (MDG 13 l.307-331)', () => {
   it('bandes de Repères : 4+ exact ; 0-3 correct ; −1/−2 mineur (sans effet la 1ʳᵉ fois) ; −3/−4 dérive ; ≤−5 dérive majeure (+2)', () => {
-    expect(orientationOutcome(4, false, cat)).toMatchObject({ outcome: 'exact', changeDeCap: false });
-    expect(orientationOutcome(2, false, cat)).toMatchObject({ outcome: 'correct', changeDeCap: false });
-    expect(orientationOutcome(-1, false, cat)).toMatchObject({ outcome: 'derive-mineure', changeDeCap: false });
-    expect(orientationOutcome(-2, true, cat)).toMatchObject({ outcome: 'derive-mineure', changeDeCap: true }); // « s'il se reproduit »
-    expect(orientationOutcome(-3, false, cat)).toMatchObject({ outcome: 'derive', changeDeCap: true, courseChangeBonus: 0 });
-    expect(orientationOutcome(-6, false, cat)).toMatchObject({ outcome: 'derive-majeure', changeDeCap: true, courseChangeBonus: 2 });
+    expect(orientationOutcome(4, false, cat)).toMatchObject({ issue: 'exact', changeDeCap: false });
+    expect(orientationOutcome(2, false, cat)).toMatchObject({ issue: 'correct', changeDeCap: false });
+    expect(orientationOutcome(-1, false, cat)).toMatchObject({ issue: 'derive-mineure', changeDeCap: false });
+    expect(orientationOutcome(-2, true, cat)).toMatchObject({ issue: 'derive-mineure', changeDeCap: true }); // « s'il se reproduit »
+    expect(orientationOutcome(-3, false, cat)).toMatchObject({ issue: 'derive', changeDeCap: true, courseChangeBonus: 0 });
+    expect(orientationOutcome(-6, false, cat)).toMatchObject({ issue: 'derive-majeure', changeDeCap: true, courseChangeBonus: 2 });
   });
 
   it('Changement de cap : 1-3 sans conséquence ; 4-6 +10 % ; 7-9 +25 % ; 10-11 90° ; 12 demi-tour ; côté 1-5 tribord', () => {
     const rangees = rangeesDuChangementDeCap(cat);
-    expect([2, 5, 8, 10, 12].map((de) => findTableEntry(rangees, de)).map((r) => [r.outcome, r.delayPct])).toEqual([
+    expect([2, 5, 8, 10, 12].map((de) => findTableEntry(rangees, de)).map((r) => [r.issue, r.delayPct])).toEqual([
       ['aucun', undefined], ['retard', 10], ['retard', 25], ['quart-de-tour', undefined], ['demi-tour', undefined],
     ]);
     expect([1, 5, 6, 10].map((de) => coteDeLaDerive(de, cat))).toEqual(['tribord', 'tribord', 'babord', 'babord']);

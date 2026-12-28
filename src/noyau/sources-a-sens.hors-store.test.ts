@@ -69,7 +69,7 @@ describe('la rangée à sens est une source (CRB 024 l.50-54)', () => {
     const cat = catalogueDeTest({
       'regles.json': [{
         id: 'soutien', type: 'regles', label: 'Soutien', desc: '', source: { book: 'livre-de-base', page: 155 },
-        rangees: [{ id: 'aide', label: 'Aide', famille: 'jet', valeur: 10 }],
+        rangees: [{ id: 'aide', label: 'Aide', famille: 'jet', value: 10 }],
       }],
     });
     const meneur = combattantDeTest({ id: 'meneur', label: 'Meneur', kind: 'heros' });

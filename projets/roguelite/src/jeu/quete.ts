@@ -99,7 +99,7 @@ export const tutorielEnCours = (e: PartieDuRoguelite): boolean => objectifsDeLaP
 /** Pose les quêtes d'une partie neuve, la première étape au sommet de la pile. */
 export function poserLesQuetes(e: PartieDuRoguelite): void {
   const flow: FlowDeScene = { kind: 'sequence', etapes: [...ETAPES].reverse().map((q) => ({
-    kind: 'effet', effet: { type: 'setObjective', id: q.id, titre: q.titre, desc: q.titre, ...(q.when ? { quand: q.when } : {}) },
+    kind: 'effet', effet: { type: 'setObjective', id: q.id, titre: q.titre, desc: q.titre, ...(q.when ? { when: q.when } : {}) },
   })) };
   const { refus } = auComptoir(e, flow);
   if (refus) throw new Error(refus);

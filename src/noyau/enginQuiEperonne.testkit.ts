@@ -29,7 +29,7 @@ export function poserLesEngins(): void {
   poserLeDataset('vehicles', (l) => {
     const { vues: _vues, sommetDesVues: _sommet, traction: _traction, manoeuvre: _manoeuvre, propulsions: _propulsions, choc: _choc, ...charrette } = l.find((v) => v.id === 'charrette')!;
     const place = (id: Station, nombre: number, bord: 'dedans' | 'dessus' | null = 'dedans') => ({ station: { id }, count: nombre, ...(bord ? { bord: { id: bord } } : {}) });
-    const bords = [{ id: 'dedans' as const, places: 5, ferme: true as const, trappe: { id: 'trappe' as const } }, { id: 'dessus' as const, places: 2 }];
+    const bords = [{ id: 'dedans' as const, places: 5, closed: true as const, trappe: { id: 'trappe' as const } }, { id: 'dessus' as const, places: 2 }];
     const stations = [place('locomotion', 1), place('chaudiere', 1), place('tir', 2), place('trappe', 1, null), place('toit', 2, 'dessus')];
     const hull = { char: { endurance: 80, B: 80 }, bodyShape: 'vehicule' as const, footprint: 2 };
     return [...l,

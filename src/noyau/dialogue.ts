@@ -57,8 +57,8 @@ const EFFETS_DE_LA_PAROLE: ReadonlySet<unknown> = new Set(['setFlag', 'poserEtat
 /** Le dialogue `d` tel qu'il se tient de loin : les réponses sans prix ni effet sur le lieu ; un nœud qui n'en garde aucune offre de se taire. */
 function aDistance(d: Dialogue): Dialogue {
   return { ...d, nodes: d.nodes.map((n) => {
-    const choices = n.choices.filter((c) => !c.price && opsRetenues(c.flow, (x) => typeof x.type === 'string' && !EFFETS_DE_LA_PAROLE.has(x.type)).next().done);
-    return { ...n, choices: choices.length || !n.choices.length ? choices : [{ id: 'se-taire', label: t('dlg.seTaire') }] };
+    const choices = n.choix.filter((c) => !c.price && opsRetenues(c.flow, (x) => typeof x.type === 'string' && !EFFETS_DE_LA_PAROLE.has(x.type)).next().done);
+    return { ...n, choices: choices.length || !n.choix.length ? choices : [{ id: 'se-taire', label: t('dlg.seTaire') }] };
   }) };
 }
 
@@ -221,7 +221,7 @@ export function reponsesDuNoeud(s: Jeu & Partial<CatalogueDeLaPartie>): ReponseD
   const cc = condCtx(get);
   const cat = catalogueDu(s);
   const out: ReponseDeDialogue[] = [];
-  node.choices.forEach((c) => {
+  node.choix.forEach((c) => {
     if (c.when && !evalCondition(c.when, cc, cat)) return;
     const devis = devisDeReponse(s, c);
     const titre = c.when && titreDeLaCondition(c.when, cc, cat);

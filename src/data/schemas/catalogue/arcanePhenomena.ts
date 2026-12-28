@@ -32,5 +32,5 @@ export function findArcaneTableById(id: string, cat: Catalogue): ArcaneTable {
 
 /** Effets de Saturation du Vent d'un Domaine — `undefined` pour un Domaine sans Vent (Sorcellerie…). */
 export function findWindSaturationEffects(domainId: string | null | undefined, cat: Catalogue): WindSaturationEffects | undefined {
-  return domainId ? cat['arcane-phenomena.json']?.windSaturationEffects.find((w) => w.domainId.id === domainId) : undefined;
+  return domainId ? cat['arcane-phenomena.json']?.windSaturationEffects.find((w) => w.domain.id === domainId) : undefined;
 }

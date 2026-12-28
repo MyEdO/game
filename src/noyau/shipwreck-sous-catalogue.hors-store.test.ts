@@ -22,7 +22,7 @@ type Temoin = typeof a | typeof b;
 
 function catalogue({ version, diff, mod }: Temoin, avecEnjeu = true) {
   return catalogueDeTest({
-    'books.json': [{ id: source.book, type: 'books', label: 'Livre du banc', abbr: 'BANC', language: 'fr', folder: null }],
+    'books.json': [{ id: source.book, type: 'books', label: 'Livre du banc', abbr: 'BANC', langue: 'fr', folder: null }],
     'skills.json': [{
       id: 'natation', type: 'skills', label: `Nage ${version}`, characteristic: 'intelligence',
       desc: 'Compétence du banc', acces: 'base', tool: { capability: 'lockpicks', withoutMod: mod }, source,

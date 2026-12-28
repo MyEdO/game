@@ -183,7 +183,7 @@ export function appliquerLaRecuperation(get: Get, set: Set, porteur: Combatant, 
   const { catalogue, forgerUnId } = get();
   const { entrave } = tentative;
   const recover = entreeDe('etats', etat, catalogue)?.recover;
-  const retires = recoveredStacks(tentative.netSL, stacks(porteur, etat, catalogue), tentative.success, recover?.perSL, recover?.aLaReussite);
+  const retires = recoveredStacks(tentative.netSL, stacks(porteur, etat, catalogue), tentative.success, recover?.parDR, recover?.aLaReussite);
   if (entrave && retires > 0) mettreEnTete(porteur, etat, (p) => memeEntrave(entrave, p.entrave));
   const { sourceId = sourceDeLEtat(porteur, etat), ...imposee } = entrave ?? {};
   const ops: GameOp[] = [

@@ -51,7 +51,7 @@ const CAT: Catalogue = composer({
     objet(A_DE, { preparation: 'cru', dose: 'comptee', consumable: { kind: 'sequence', etapes: [feuille({ op: 'heal', amount: { dice: { n: 1, sides: 10 } } }), { kind: 'si', condition: deuxiemeDose(A_DE), alors: feuille(agilite(-20)) }] } }),
     objet(TIREE, {
       preparation: 'cru', dose: 'comptee',
-      consumable: feuille({ op: 'rollThreshold', sides: 10, thresholds: [{ atLeast: { dosesDuJour: { id: TIREE } }, ops: [
+      consumable: feuille({ op: 'rollThreshold', sides: 10, seuils: [{ atLeast: { dosesDuJour: { id: TIREE } }, ops: [
         { op: 'castPenalty', skill: { id: 'langue', spec: 'magick' }, mod: 10 },
         { op: 'effetsDeclenches', effects: [{ trigger: 'onCastResolved', on: 'soi', flow: feuille({ op: 'leverLEffetDurable', origine: { id: TIREE } }) }] },
       ] }] } as GameOp),
@@ -132,7 +132,7 @@ describe('la Dose comptée (MSRC 04 l.148, l.171, l.241)', () => {
   it('le dé d’une dose doit dépasser les doses déjà prises : au dé 1 la première agit, la deuxième non ; au dé 2 elle agit', () => {
     const avecDoses = (n: number, de: number) => {
       const c = heros({ dosesDuJour: { [TIREE]: n } });
-      jouer(c, [{ op: 'rollThreshold', sides: 10, thresholds: [{ atLeast: { dosesDuJour: { id: TIREE } }, ops: [agilite(1)] }] }], {}, deFixe(de));
+      jouer(c, [{ op: 'rollThreshold', sides: 10, seuils: [{ atLeast: { dosesDuJour: { id: TIREE } }, ops: [agilite(1)] }] }], {}, deFixe(de));
       return bonus(c);
     };
     expect([avecDoses(1, 1), avecDoses(2, 1), avecDoses(2, 2)]).toEqual([[1], [], [1]]);

@@ -26,8 +26,8 @@ export const genreDeDeuxJetsSchema = enumNomme({
 const nombreOuBonus = z.lazy(() => z.union([nommerNoeud(z.number().int().min(0), { label: 'nombre' }), termeBonusDe]));
 
 /** Ce que le dernier Domaine tenu exige avant un Domaine de plus. LDB 46 l.177 ; CRB 070 l.159 ; HEPG 35 l.23 */
-export const seuilsDesDomainesSchema = nommerChamps(z.strictObject({ sorts: z.number().int().min(1), augmentations: z.number().int().min(1).optional() }), {
-  sorts: { label: 'Sorts connus du Domaine précédent' }, augmentations: { label: 'Augmentations de sa Focalisation' },
+export const seuilsDesDomainesSchema = nommerChamps(z.strictObject({ spells: z.number().int().min(1), augmentations: z.number().int().min(1).optional() }), {
+  spells: { label: 'Sorts connus du Domaine précédent' }, augmentations: { label: 'Augmentations de sa Focalisation' },
 });
 
 /** Ce que coûtent les Sorts qu'un Talent de lanceur ouvre : `offerts` sans PX par instance du Talent, puis `cout`, plus `pas`
@@ -42,7 +42,7 @@ export const apprentissageDesSortsSchema = z.lazy(() => structureDuDomaine(nomme
   pas: z.number().int().min(0),
   tranche: nombreOuBonus,
   plafond: z.number().int().min(1).optional(),
-  domaines: refs('domain', { min: 1 }).optional(),
+  domains: refs('domain', { min: 1 }).optional(),
   unePrise: z.literal(true).optional(),
   corruption: z.number().int().min(1).optional(),
   domaineSombreSeul: z.literal(true).optional(),
@@ -53,7 +53,7 @@ export const apprentissageDesSortsSchema = z.lazy(() => structureDuDomaine(nomme
   pas: { label: 'PX en plus par tranche' },
   tranche: { label: 'Sorts connus par tranche' },
   plafond: { label: 'Tranches au plus', hint: 'Absent : sans limite' },
-  domaines: { label: 'Domaines ouverts', hint: 'Absent : celui de la spécialisation' },
+  domains: { label: 'Domaines ouverts', hint: 'Absent : celui de la spécialisation' },
   unePrise: { label: 'Un Sort payé est une prise' },
   corruption: { label: 'Corruption par Sort' },
   domaineSombreSeul: { label: 'Domaine sombre sans autre Domaine' },

@@ -66,7 +66,7 @@ const catalogue = catalogueDeTest({
   'river-perils.json': {
     id: 'river-perils', type: 'river-perils', label: 'Dangers de la fixture', source: SOURCE,
     perils: [
-      { id: BARRAGE, label: 'Barrage (fixture)', kind: 'obstacle', obstacle: { endurance: tirage, enduranceMult: 10, wounds: tirage, ramDamage: 10 }, ref: 'MSRC 07 l.128', source: SOURCE },
+      { id: BARRAGE, label: 'Barrage (fixture)', kind: 'obstacle', obstacle: { endurance: tirage, enduranceMult: 10, blessures: tirage, ramDamage: 10 }, ref: 'MSRC 07 l.128', source: SOURCE },
       { id: ROCHERS, label: 'Rochers (fixture)', kind: 'perception', onHit: { hullDamage: 5 }, ref: 'MSRC 07 l.140', source: SOURCE },
     ],
   },

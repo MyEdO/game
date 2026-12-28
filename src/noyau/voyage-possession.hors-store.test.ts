@@ -180,7 +180,7 @@ describe('#1262 V2 — la descente FLUVIALE : le barreur garde sa fenêtre, le p
     const gunnar = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'batelier', label: 'Gunnar', seed: 11, id: 'r-gunnar' });
     skill(gunnar, 'ramer', 50);
     get().fixerLeGroupe([gunnar]);
-    get().chargerLeProjet({ scenes: [quai('quai-a', 'Grünburg'), quai('quai-b', 'Altdorf')], entryId: 'quai-a', worldMap: riverMap({ riverPerils: [{ perilId: 'debris', chancePct: 100 }] }), projet: null });
+    get().chargerLeProjet({ scenes: [quai('quai-a', 'Grünburg'), quai('quai-b', 'Altdorf')], entryId: 'quai-a', worldMap: riverMap({ riverPerils: [{ perilId: 'debris', chance: 100 }] }), projet: null });
     set({ travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [] });
     deuxSieges(gunnar.id);
     poserLEtat(get().party[0], COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });

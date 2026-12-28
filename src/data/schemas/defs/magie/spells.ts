@@ -117,11 +117,11 @@ const champs = {
   /** VDM */
   ecole: z.string(),
   subType: z.string().nullable(),
-  domainId: ref('domain').optional(),
+  domain: ref('domain').optional(),
   /** LDB 47 l.309 ; VDM 02 l.268-270. MyEdO/game#5868 */
   commun: z.literal(true).optional(),
   /** HEPG 37 l.5 */
-  vents: refs('domain', { min: 2 }).optional(),
+  ventsDeMagie: refs('domain', { min: 2 }).optional(),
   /** Lustria 53 l.136 */
   onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }).optional(),
   /** VDM 02 l.363 ; VDM 12 l.646-647 ; VDM 14 l.489 */
@@ -129,7 +129,7 @@ const champs = {
   /** VDM 02 l.377-393 */
   ritual: ritualSchema.optional(),
   /** `runique` : DPG 34 l.441-443 */
-  family: castingKindSchema,
+  famille: castingKindSchema,
   cn: z.number().nullable(),
   range: spellRangeSchema.nullable(),
   target: spellTargetSchema.nullable(),
@@ -140,7 +140,7 @@ const champs = {
   /** HEPG 42 l.151 */
   degatsContre: degatsContreSchema.optional(),
   /** LDB 51 l.17 */
-  damagePerSL: perSLSchema.optional(),
+  damageParDR: perSLSchema.optional(),
   bypass: armourBypassSchema.optional(),
   /** LRCC 23 l.257 */
   bonusFromBypass: z.literal(true).optional(),
@@ -179,7 +179,7 @@ const champs = {
   /** LDB 43 l.91, l.115 ; VDM 02 l.326 */
   conditionDeLancement: conditionAuxKinds(KINDS_DU_LANCEMENT, (hors) => `Condition de lancement « ${hors.join(' », « ')} » : elle lit un état qu’un lancement ne porte pas.`).optional(),
   /** LDB 42 l.86 ; EDOC 13 l.370 */
-  uneFois: enumNomme({ parCible: 'Une fois par cible', parDomaine: 'Une fois par cible et par Domaine' }).optional(),
+  once: enumNomme({ parCible: 'Une fois par cible', parDomaine: 'Une fois par cible et par Domaine' }).optional(),
   /** Joués quand l'événement est causé par ce sort, ou vécu par qui porte un État dû à lui, Instantané compris, le lanceur pour
    *  référent (`declenchesDesSorts`). EDOC 13 l.443 ; VDM 10 l.518 */
   declenches: z.array(triggeredEffectSchema).min(1).optional(),
@@ -201,7 +201,7 @@ const champs = {
 
 /** Champs qu'une variante de `spells.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`findSpellById`, `entreeDe`) ; un champ n'entre dans la liste qu'une fois exercé par une donnée réelle. #729 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damagePerSL', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'imparfaite', 'breathAttack', 'effects', 'surincantation', 'contactALaMain', 'opposed', 'declenches', 'conditionDeLancement', 'maison'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damageParDR', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'imparfaite', 'breathAttack', 'effects', 'surincantation', 'contactALaMain', 'opposed', 'declenches', 'conditionDeLancement', 'maison'] as const;
 
 /** La Durée porte-t-elle le « + » de fin ? LDB 47 l.311 */
 const ajoutDeDuree = (d: object | null | undefined): boolean => !!d && 'plus' in d && d.plus !== undefined;
@@ -216,16 +216,16 @@ const doc = document(
       hint: 'Libellé d’école hérité, non normalisé (18 valeurs, casse double) — la famille de logique vit sur Famille de sort et Domaine',
     },
     subType: { label: 'Sous-type' },
-    domainId: { label: 'Domaine', inverseCodex: true, hint: 'Domaine arcanique ou de culte auquel le sort appartient' },
+    domain: { label: 'Domaine', inverseCodex: true, hint: 'Domaine arcanique ou de culte auquel le sort appartient' },
     commun: { label: 'Sort d’Arcane commun', hint: 'Ouvert au Talent Magie des Arcanes de tout Domaine' },
     onlyGroups: { label: 'Groupes autorisés', hint: 'Présent : seuls leurs membres apprennent ce Sort' },
-    vents: { label: 'Vents réunis', inverseCodex: true, hint: 'Les Domaines que le lanceur doit tous pratiquer et canaliser ; exclut le Domaine et le Sort d’Arcane commun' },
+    ventsDeMagie: { label: 'Vents réunis', inverseCodex: true, hint: 'Les Domaines que le lanceur doit tous pratiquer et canaliser ; exclut le Domaine et le Sort d’Arcane commun' },
     isRitual: { label: 'Est un Rituel' },
     ritual: {
       label: 'Rubriques de Rituel',
       hint: 'Rubriques qu’un Rituel imprime en plus d’un Sort : Type, Domaines, PX d’apprentissage, Composants, Conditions, Sacrifices, Conséquences — plus le NI porté par la cible et la Difficulté réduite pour certains Domaines',
     },
-    family: { label: 'Famille de sort', hint: 'Mineure/Arcane/Invocation/Béni/Chaos/Runique — discriminant de logique' },
+    famille: { label: 'Famille de sort', hint: 'Mineure/Arcane/Invocation/Béni/Chaos/Runique — discriminant de logique' },
     cn: { label: 'Niveau d’Incantation' },
     range: { label: 'Portée' },
     target: { label: 'Cible' },
@@ -233,7 +233,7 @@ const doc = document(
     missile: { label: 'Est un projectile magique' },
     damage: { label: 'Dégâts (projectile magique)', hint: 'Bonus additif de Dégâts du projectile magique', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
     degatsContre: { label: 'Dégâts contre certaines cibles', hint: 'La première rangée que la cible remplit remplace les Dégâts du projectile magique' },
-    damagePerSL: { label: 'Dégâts par DR (projectile magique)', hint: 'Dégâts que l’option du Sort ajoute au projectile magique, payés sur le surplus' },
+    damageParDR: { label: 'Dégâts par DR (projectile magique)', hint: 'Dégâts que l’option du Sort ajoute au projectile magique, payés sur le surplus' },
     bypass: { label: 'PA ignorés', hint: 'Les Points d’Armure de la cible que le projectile magique ignore : un nombre, ou une matière' },
     bonusFromBypass: { label: 'PA ignorés ajoutés aux Dégâts', hint: 'Les Points d’Armure que le projectile magique ignore s’ajoutent à ses Dégâts' },
     ignoreBE: { label: 'Ignore le Bonus d’Endurance', hint: 'Le projectile magique ignore le Bonus d’Endurance de la cible' },
@@ -254,7 +254,7 @@ const doc = document(
     effects: { label: 'Effets déclenchés' },
     echec: { label: 'Effets de l’échec', hint: 'Joués quand le Test d’Incantation ou de Prière échoue, jamais quand un Contre-sort dissipe le sort ; les conséquences d’un Rituel' },
     conditionDeLancement: { label: 'Condition de lancement', hint: 'Fermée, le sort ne se lance pas ; elle lit le lanceur, la cible et le lieu' },
-    uneFois: { label: 'Usage unique', hint: 'Une cible qui l’a déjà subi ne peut plus en être la cible' },
+    once: { label: 'Usage unique', hint: 'Une cible qui l’a déjà subi ne peut plus en être la cible' },
     declenches: { label: 'À la suite du sort', hint: 'Effets joués quand le sort, ou un État qu’il a posé, réduit à 0 Blessure, tue ou fait muter' },
     surincantation: { label: 'Options de Surincantation', hint: 'Bénéfices à prix fixe en DR que la description du sort offre, par groupe de même condition et de même prix' },
     plusieursExemplaires: { label: 'Plusieurs exemplaires', hint: 'Son texte permet de le relancer tant qu’il est actif' },
@@ -270,8 +270,8 @@ const doc = document(
   {
     exiges: ['desc', 'source'],
     variantes: VARIANT_RESOLVED_FIELDS,
-    nullables: ['damagePerSL', 'surincantation', 'opposed', 'maison'],
-    espace: { discriminant: 'family', marqueurs: ['cn'] },
+    nullables: ['damageParDR', 'surincantation', 'opposed', 'maison'],
+    espace: { discriminant: 'famille', marqueurs: ['cn'] },
     /** LDB 48 l.495 */
     affinerEntree: (entree) =>
       affinerAvecCatalogues(entree.superRefine((v, ctx) => {
@@ -298,30 +298,30 @@ const doc = document(
           ctx.addIssue({ code: 'custom', path: ['ritual', 'familier'], message: 'les choix d’un familier (« familier ») et l’op « naitreLeFamilier » vont ensemble.' });
         }
         // MyEdO/game#5868
-        const s = v as { commun?: true; family?: string; domainId?: unknown; ritual?: unknown; vents?: unknown };
-        if (s.vents && (s.family !== 'arcane' || s.domainId !== undefined || s.commun || s.ritual !== undefined)) {
-          ctx.addIssue({ code: 'custom', path: ['vents'], message: 'un Sort à plusieurs Vents est de la famille « arcane », sans Domaine propre, ni commun, ni rubriques de Rituel.' });
+        const s = v as { commun?: true; famille?: string; domain?: unknown; ritual?: unknown; ventsDeMagie?: unknown };
+        if (s.ventsDeMagie && (s.famille !== 'arcane' || s.domain !== undefined || s.commun || s.ritual !== undefined)) {
+          ctx.addIssue({ code: 'custom', path: ['ventsDeMagie'], message: 'un Sort à plusieurs Vents est de la famille « arcane », sans Domaine propre, ni commun, ni rubriques de Rituel.' });
         }
-        if (s.commun && (s.family !== 'arcane' || s.domainId !== undefined || s.ritual !== undefined)) {
+        if (s.commun && (s.famille !== 'arcane' || s.domain !== undefined || s.ritual !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['commun'], message: 'un Sort d’Arcane commun est de la famille « arcane », sans Domaine ni rubriques de Rituel.' });
         }
-        const { conditionDeLancement: lancement, uneFois } = v as { conditionDeLancement?: Condition; uneFois?: string };
+        const { conditionDeLancement: lancement, once } = v as { conditionDeLancement?: Condition; once?: string };
         const ancre = ancreDeLaZdE(v as Parameters<typeof ancreDeLaZdE>[0]);
         if (lancement && ancre === 'point' && cibleLue(lancement) === 'corps') {
           ctx.addIssue({ code: 'custom', path: ['conditionDeLancement'], message: 'un sort qui vise un point n’a pas de cible : sa Condition de lancement lit le lanceur ou le lieu.' });
         }
-        if (uneFois && (ancre === 'point' || ancre === 'caster')) {
-          ctx.addIssue({ code: 'custom', path: ['uneFois'], message: 'un sort à usage unique désigne sa cible : sans zone à un point ni au lanceur.' });
+        if (once && (ancre === 'point' || ancre === 'caster')) {
+          ctx.addIssue({ code: 'custom', path: ['once'], message: 'un sort à usage unique désigne sa cible : sans zone à un point ni au lanceur.' });
         }
-        const { missile, bypass, bonusFromBypass, damagePerSL, degatsContre, voisins } = v as { missile?: boolean; degatsContre?: unknown; bypass?: unknown; bonusFromBypass?: true; damagePerSL?: z.output<typeof perSLSchema>; voisins?: z.output<typeof voisinsDuProjectileSchema> };
+        const { missile, bypass, bonusFromBypass, damageParDR, degatsContre, voisins } = v as { missile?: boolean; degatsContre?: unknown; bypass?: unknown; bonusFromBypass?: true; damageParDR?: z.output<typeof perSLSchema>; voisins?: z.output<typeof voisinsDuProjectileSchema> };
         if (bonusFromBypass && (!missile || bypass === undefined)) {
           ctx.addIssue({ code: 'custom', path: ['bonusFromBypass'], message: 'les PA ajoutés aux Dégâts sont ceux qu’ignore (« bypass ») un Projectile magique (« missile »).' });
         }
         if (voisins?.damage !== undefined && !missile) {
           ctx.addIssue({ code: 'custom', path: ['voisins', 'damage'], message: 'les Dégâts des autres cibles sont ceux d’un Projectile magique (« missile »).' });
         }
-        if (damagePerSL && (!missile || damagePerSL.de !== 'option')) {
-          ctx.addIssue({ code: 'custom', path: ['damagePerSL'], message: 'des Dégâts par DR sont ceux de l’option (« de: option ») d’un Projectile magique (« missile »).' });
+        if (damageParDR && (!missile || damageParDR.de !== 'option')) {
+          ctx.addIssue({ code: 'custom', path: ['damageParDR'], message: 'des Dégâts par DR sont ceux de l’option (« de: option ») d’un Projectile magique (« missile »).' });
         }
         const { localisation, localisationAuChoix } = v as { localisation?: unknown; localisationAuChoix?: true };
         if (localisation && (!missile || localisationAuChoix)) ctx.addIssue({ code: 'custom', path: ['localisation'], message: 'une Localisation toujours touchée est celle d’un Projectile magique (« missile ») dont le lanceur ne la choisit pas.' });
@@ -329,25 +329,25 @@ const doc = document(
         const { range, target, breathAttack } = v as Parameters<typeof ancreDeLaZdE>[0] & { breathAttack?: true };
         // HEPG 42 l.199 : la zone au lanceur se pose à un point
         const pose = (forme: Parameters<typeof ancreDeLaZdE>[0]) => { const a = ancreDeLaZdE(forme); return a === 'caster' ? 'point' : a; };
-        for (const { sort, ajoute, chemin } of options) {
-          const attendre = (quoi: 'zone' | 'cibles' | 'duration' | 'longueurM' | 'largeurM' | 'hauteurM', tenu: boolean, valeur: string): void => {
+        for (const { valeursDuSort: sort, ajoute, chemin } of options) {
+          const attendre = (quoi: 'zone' | 'targets' | 'duration' | 'longueurM' | 'largeurM' | 'hauteurM', tenu: boolean, valeur: string): void => {
             if (ajoute?.[quoi] !== undefined && !tenu) ctx.addIssue({ code: 'custom', path: [...chemin, 'ajoute', quoi], message: `« ajoute.${quoi} » augmente ${valeur}, que le sort n’a pas sous cette option.` });
           };
           const cible = sort?.target ?? target;
           attendre('zone', cible?.kind === 'area', 'une zone chiffrée');
           const mur = murDuSort(v as Parameters<typeof murDuSort>[0]);
           for (const dimension of ['longueurM', 'largeurM', 'hauteurM'] as const) attendre(dimension, !!mur && (dimension !== 'hauteurM' || mur.hauteurM !== undefined), 'une dimension de mur');
-          attendre('cibles', cible?.kind === 'count', 'un nombre de cibles');
+          attendre('targets', cible?.kind === 'count', 'un nombre de cibles');
           attendre('duration', [e, ...(e.variants ?? [])].every((forme) => ['rounds', 'clock'].includes((sort?.duration ?? forme.duration ?? e.duration)?.kind ?? '')), 'une Durée chiffrée');
           if (!sort) continue;
           if (pose({ range: sort.range ?? range, target: sort.target ?? target }) !== pose({ range, target })) {
-            ctx.addIssue({ code: 'custom', path: [...chemin, 'sort', sort.target ? 'target' : 'range'], message: 'une option garde l’ancrage de la Cible du sort : sans zone, zone à la cible, ou zone au lanceur ou à un point.' });
+            ctx.addIssue({ code: 'custom', path: [...chemin, 'spell', sort.target ? 'target' : 'range'], message: 'une option garde l’ancrage de la Cible du sort : sans zone, zone à la cible, ou zone au lanceur ou à un point.' });
           }
           if ((sort.damage !== undefined || sort.degatsContre) && (!missile || breathAttack)) {
-            ctx.addIssue({ code: 'custom', path: [...chemin, 'sort', sort.damage === undefined ? 'degatsContre' : 'damage'], message: 'les Dégâts d’une option sont ceux d’un Projectile magique (« missile »), hors Souffle.' });
+            ctx.addIssue({ code: 'custom', path: [...chemin, 'spell', sort.damage === undefined ? 'degatsContre' : 'damage'], message: 'les Dégâts d’une option sont ceux d’un Projectile magique (« missile »), hors Souffle.' });
           }
           if (sort.duration && [e, ...(e.variants ?? [])].some((forme) => forme.duration !== undefined && ajoutDeDuree(forme.duration) !== ajoutDeDuree(sort.duration))) {
-            ctx.addIssue({ code: 'custom', path: [...chemin, 'sort', 'duration'], message: 'la Durée d’une option garde le « + » de la Durée du sort (« plus ») : l’écrire aux deux, ou à aucune.' });
+            ctx.addIssue({ code: 'custom', path: [...chemin, 'spell', 'duration'], message: 'la Durée d’une option garde le « + » de la Durée du sort (« plus ») : l’écrire aux deux, ou à aucune.' });
           }
         }
         // LDB 47 l.15 ; #4202.
@@ -361,7 +361,7 @@ const doc = document(
           }
         }
         const formes = [{ ...e, chemin: [] as (string | number)[] }, ...(e.variants ?? []).map((variante, i) => ({ duration: e.duration, effects: e.effects, ...variante, chemin: ['variants', i] }))];
-        const sousOption = formes.flatMap((forme) => options.map(({ sort, remplace, effects, chemin }) => ({
+        const sousOption = formes.flatMap((forme) => options.map(({ valeursDuSort: sort, remplace, effects, chemin }) => ({
           duration: sort?.duration ?? forme.duration, effects: [sort?.duration && !remplace ? forme.effects : undefined, effects], chemin,
         })));
         for (const forme of [...formes, ...sousOption]) {

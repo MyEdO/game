@@ -83,7 +83,7 @@ function withArmureLourde(): Combatant {
   // Port d'armure (LDB 63 l.12 ; #6986) : pénalité de port −10 en Discrétion portée par la pièce.
   return hero({
     skills: [{ id: 'discretion', advances: 15 }] as SkillInstance[],
-    items: [{ uid: 'i2', label: 'Cotte de mailles', trappingId: 'cotte-de-mailles', kind: 'armor', enc: 3, equipped: true, qualities: [], penalitesDePort: [{ skill: { id: 'discretion' }, valeur: -10 }] }] as Combatant['items'],
+    items: [{ uid: 'i2', label: 'Cotte de mailles', trappingId: 'cotte-de-mailles', kind: 'armor', enc: 3, equipped: true, qualities: [], penalitesDePort: [{ skill: { id: 'discretion' }, value: -10 }] }] as Combatant['items'],
   });
 }
 
@@ -141,7 +141,7 @@ const HARNOIS = 'Harnois du forgeron';
 function withArmureCustom(): Combatant {
   return hero({
     skills: [{ id: 'discretion', advances: 15 }] as SkillInstance[],
-    items: [{ uid: 'i3', label: HARNOIS, kind: 'armor', equipped: true, qualities: [], penalitesDePort: [{ skill: { id: 'discretion' }, valeur: -10 }] }] as unknown as Combatant['items'],
+    items: [{ uid: 'i3', label: HARNOIS, kind: 'armor', equipped: true, qualities: [], penalitesDePort: [{ skill: { id: 'discretion' }, value: -10 }] }] as unknown as Combatant['items'],
   });
 }
 

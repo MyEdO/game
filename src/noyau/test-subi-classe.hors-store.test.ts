@@ -150,7 +150,7 @@ function opsDesBranches(f: Flow | undefined, out: GameOp[] = []): GameOp[] {
   if (f.kind === 'test') { opsDesBranches(f.reussite, out); opsDesBranches(f.echec, out); return out; }
   if (f.kind === 'pourChaque' || f.kind === 'repeter') return opsDesBranches(f.faire, out);
   if (f.kind === 'quantite') return opsDesBranches(f.puis, out);
-  if (f.kind === 'repartition') return opsDesBranches(f.effets, out);
+  if (f.kind === 'repartition') return opsDesBranches(f.effects, out);
   for (const o of f.options) if (o.flow) opsDesBranches(o.flow, out);
   return out;
 }
@@ -449,7 +449,7 @@ const figerLeGroupeAdverse = (n: Noeud): Noeud => ({ ...n, node: reecrireFlow(n.
   : { ...f, effet: { ...f.effet, ops: f.effet.ops.map((o): GameOp => {
     if (o.op !== 'grantPsychTrait' || !o.groupeAdverse) return o;
     const { groupeAdverse: _fige, ...op } = o;
-    return { ...op, cible: { id: 'humain' } };
+    return { ...op, target: { id: 'humain' } };
   }) } })) as Noeud['node'] });
 
 /** L'auteur que l'échéance d'un Sort porte jusqu'à sa suite (`sorts-de-la-parole.hors-store.test.ts`), nommé avant de passer à la porte. LDB 48 l.669 */

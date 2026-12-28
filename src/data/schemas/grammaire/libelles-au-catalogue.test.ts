@@ -23,7 +23,7 @@ const meteoDeTest = (label: (id: keyof typeof NOMS_DE_TEST) => string) => ({
   type: 'weather' as const,
   label: 'Météo de la suite',
   maison: 'fixture de test',
-  seasons: (Object.keys(NOMS_DE_TEST) as (keyof typeof NOMS_DE_TEST)[]).map((id) => ({
+  saisons: (Object.keys(NOMS_DE_TEST) as (keyof typeof NOMS_DE_TEST)[]).map((id) => ({
     id,
     label: label(id),
     debut: { mois: 1, jour: 1 },

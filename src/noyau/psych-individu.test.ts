@@ -47,11 +47,11 @@ const mk = (id: string, kind: 'heros' | 'ennemi', o: Partial<Combatant> = {}): C
 
 const groupe = groups.find((g) => !g.matchesAll)!;
 /** Un type ciblé qui admet le Groupe et l'individu, et un qui n'admet que l'individu. */
-const mixte = psychologies.find((p) => p.cibles?.includes('groupe') && p.cibles.includes('individu') && !p.targetCauses && p.triggerOn !== 'threatened');
-const individuSeul = psychologies.find((p) => p.cibles?.length === 1 && p.cibles[0] === 'individu');
-const pulsion = psychologies.find((p) => p.attackDR?.vs === 'group' && p.cibles?.includes('individu'));
-const immunisant = psychologies.find((p) => p.immuneToFromTarget?.length && p.cibles?.includes('individu'));
-const contenu = psychologies.find((p) => p.containedSocialMod != null && p.cibles?.includes('individu'));
+const mixte = psychologies.find((p) => p.targets?.includes('groupe') && p.targets.includes('individu') && !p.targetCauses && p.triggerOn !== 'threatened');
+const individuSeul = psychologies.find((p) => p.targets?.length === 1 && p.targets[0] === 'individu');
+const pulsion = psychologies.find((p) => p.attackDR?.vs === 'group' && p.targets?.includes('individu'));
+const immunisant = psychologies.find((p) => p.immuneToFromTarget?.length && p.targets?.includes('individu'));
+const contenu = psychologies.find((p) => p.containedSocialMod != null && p.targets?.includes('individu'));
 /** Un Trait de statbloc qui porte un type de Cible `mixte`, et un qui porte `individuSeul`. */
 const traitMixte = traits.find((t) => t.specsSource === 'ciblesPsy' && t.capabilities?.psychType === mixte?.id);
 const traitIndividuSeul = traits.find((t) => t.specsSource === 'ciblesPsy' && t.capabilities?.psychType === individuSeul?.id);
@@ -169,12 +169,12 @@ describe('le statbloc de scène à `@id` (EDOC 11 l.648), jusqu’à la rencontr
 
 describe('l’op psy de donnée : sa Cible est un Groupe, dans tout document', () => {
   it('admet un Groupe, refuse un personnage, un `@id`, et un Groupe à un type d’individus seuls', () => {
-    expect(parserSousCatalogue(gameOpSchema, { op: 'grantPsychTrait', psychType: { id: mixte!.id }, cible: { id: groupe.id } }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'grantPsychTrait', psychType: { id: mixte!.id }, target: { id: groupe.id } }, catalogueDuProcessus()).success).toBe(true);
     for (const op of [
-      { op: 'grantPsychTrait', psychType: { id: mixte!.id }, cible: { personnage: 'p' } },
-      { op: 'beginPsych', type: { id: mixte!.id }, cible: { personnage: 'p' } },
-      { op: 'grantPsychTrait', psychType: { id: mixte!.id }, cible: { id: '@p' } },
-      { op: 'grantPsychTrait', psychType: { id: individuSeul!.id }, cible: { id: groupe.id } },
+      { op: 'grantPsychTrait', psychType: { id: mixte!.id }, target: { personnage: 'p' } },
+      { op: 'beginPsych', type: { id: mixte!.id }, target: { personnage: 'p' } },
+      { op: 'grantPsychTrait', psychType: { id: mixte!.id }, target: { id: '@p' } },
+      { op: 'grantPsychTrait', psychType: { id: individuSeul!.id }, target: { id: groupe.id } },
     ]) {
       const refus = parserSousCatalogue(gameOpSchema, op, catalogueDuProcessus());
       expect(refus.success).toBe(false);
@@ -215,13 +215,13 @@ describe('l’op psy de donnée : sa Cible est un Groupe, dans tout document', (
     const personnage = scene.entities[0].id;
     scene.entities.push({ id: 'pnj-cible', kind: 'personnage', pos: { x: 1, y: 1 }, statblock: statblocAvec(`@${personnage}`) });
     expect(parserSousCatalogue(projetDoc.schema, projet, catalogueDuProcessus()).success).toBe(true);
-    scene.triggers.push({ id: 'pose-cible', rect: { x: 0, y: 0, w: 1, h: 1 }, flow: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'grantPsychTrait', psychType: { id: mixte!.id }, cible: { personnage } }] } } });
+    scene.triggers.push({ id: 'pose-cible', rect: { x: 0, y: 0, w: 1, h: 1 }, flow: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'grantPsychTrait', psychType: { id: mixte!.id }, target: { personnage } }] } } });
     expect(parserSousCatalogue(projetDoc.schema, projet, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('une péripétie de route refuse la Cible d’individu, à l’op comme au statbloc', () => {
-    const peril = (effect: unknown) => ({ label: 'Péril', chancePct: 10, effects: [effect] });
-    const op = (cible: object) => ({ type: 'ops', ops: [{ op: 'grantPsychTrait', psychType: { id: mixte!.id }, cible }] });
+    const peril = (effect: unknown) => ({ label: 'Péril', chance: 10, effects: [effect] });
+    const op = (cible: object) => ({ type: 'ops', ops: [{ op: 'grantPsychTrait', psychType: { id: mixte!.id }, target: cible }] });
     const possession = (arg: string) => ({ type: 'givePossession', nature: 'bete', ref: { custom: statblocAvec(arg) } });
     expect(parserSousCatalogue(routePerilSchema, peril(op({ id: groupe.id })), catalogueDuProcessus()).success).toBe(true);
     expect(parserSousCatalogue(routePerilSchema, peril(op({ personnage: 'p' })), catalogueDuProcessus()).success).toBe(false);

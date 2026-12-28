@@ -31,8 +31,8 @@ afterEach(() => { vi.restoreAllMocks(); });
  *  sujet à la Peur. CRB 021 l.720 */
 const CHEF = idDeFixture('talent', 'chef-de-guerre');
 const APTE = { kind: 'not', of: { kind: 'any', of: [
-  { kind: 'compare', subject: { who: 'target', condition: 'brise' }, op: '>=', value: 1 },
-  { kind: 'compare', subject: { who: 'target', condition: 'inconscient' }, op: '>=', value: 1 },
+  { kind: 'compare', subject: { who: 'target', etat: 'brise' }, op: '>=', value: 1 },
+  { kind: 'compare', subject: { who: 'target', etat: 'inconscient' }, op: '>=', value: 1 },
   { kind: 'has', who: 'target', what: 'psych', ref: { id: 'peur' } },
 ] } };
 const TALENT_CHEF = {

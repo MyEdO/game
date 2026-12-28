@@ -21,8 +21,8 @@ describe('naissance d’un objet sous le catalogue reçu', () => {
     expect(objetSousB).toMatchObject({ id: OBJET, shape: { id: racine } });
     expect(objetSousB).toEqual(entreeDe('trappings', OBJET, a));
     expect(racineEtrangere).not.toBe(racine);
-    expect(entreeDe('apparences', VARIANTE, a)).toMatchObject({ id: VARIANTE, forme: { id: racine } });
-    expect(entreeDe('apparences', VARIANTE, b)).toMatchObject({ id: VARIANTE, forme: { id: racineEtrangere } });
+    expect(entreeDe('apparences', VARIANTE, a)).toMatchObject({ id: VARIANTE, shape: { id: racine } });
+    expect(entreeDe('apparences', VARIANTE, b)).toMatchObject({ id: VARIANTE, shape: { id: racineEtrangere } });
 
     const op = jugerSousCatalogue<GameOp>(a, () => ({
       op: 'giveTrapping',

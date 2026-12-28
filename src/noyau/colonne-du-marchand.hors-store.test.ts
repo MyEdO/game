@@ -22,7 +22,7 @@ const g = () => banc.getState();
 const scene = (id: string, settlement?: Settlement): Scene => {
   const sc = emptyScene(id, 6, 6);
   sc.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
-  sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 2, y: 2 }, merchant: { archetype: { id: 'armurier' }, ...(settlement ? { settlement } : {}) } });
+  sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 2, y: 2 }, merchant: { merchantArchetype: { id: 'armurier' }, ...(settlement ? { settlement } : {}) } });
   return sc;
 };
 

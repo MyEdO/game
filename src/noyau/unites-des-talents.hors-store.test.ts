@@ -53,7 +53,7 @@ afterEach(() => { vi.restoreAllMocks(); });
 const FLUX: Record<string, (h: Combatant, de: number) => number | null> = {
   fenetre: (h, de) => {
     const banc = banque(h);
-    runFlow(banc.getState, banc.setState, testFlow({ ...ESCALADE, difficulty: 'intermediaire', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(banc.getState, banc.setState, testFlow({ ...ESCALADE, difficulty: 'intermediaire', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     imposerLesD100(de);
     banc.getState().jetLancer('test');
     const p = banc.getState().pendingTest!;

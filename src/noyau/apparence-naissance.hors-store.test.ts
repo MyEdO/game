@@ -64,9 +64,9 @@ describe('la naissance est câblée aux flux réels', () => {
     const attribution = banc.getState().merchant!.pendingDistribution?.[0];
     const objet = attribution && 'item' in attribution ? attribution.item : undefined;
     expect(objet).toBeDefined();
-    expect(objet).not.toHaveProperty('apparence');
+    expect(objet).not.toHaveProperty('appearance');
     banc.getState().fenetreChoisir('marchand', 'repartition', attribution!.uid, 'humain');
     banc.getState().fenetreValider('marchand');
-    expect(banc.getState().party[1].items?.find((i) => i.uid === objet?.uid)).not.toHaveProperty('apparence');
+    expect(banc.getState().party[1].items?.find((i) => i.uid === objet?.uid)).not.toHaveProperty('appearance');
   });
 });

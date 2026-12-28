@@ -72,7 +72,7 @@ export function joueContre(contre: Portee | undefined, source: SourceDeDegats | 
  *  à défaut les siens ; et `magique` pour ce qui l'est. LDB 85 l.174 ; ZI 08 l.28 ; VDM 10 l.153 */
 function typesJugesParLImmunite(source: SourceDeDegats, cat: Catalogue): readonly string[] {
   if (PROVENANCES.coup.includes(source.provenance)) return [];
-  const duDomaine = source.types.filter((t) => entreeDe('damageTypes', t, cat)?.domaine);
+  const duDomaine = source.types.filter((t) => entreeDe('damageTypes', t, cat)?.domain);
   return [...(duDomaine.length ? duDomaine : source.types), ...(source.magique ? ['magique'] : [])];
 }
 
@@ -91,7 +91,7 @@ export const traitsContre = (c: Combatant, source: SourceDeDegats, cat: Catalogu
 /** Le Sort `sort` est-il un Sort, non une Prière ? DPG 34 l.149 */
 export const vientDUnSort = (sort: string | undefined, cat: Catalogue): boolean => {
   const fiche = entreeDe('spells', sort, cat);
-  return !!fiche && !isPrayerFamily(fiche.family);
+  return !!fiche && !isPrayerFamily(fiche.famille);
 };
 
 /** Les Dégâts `degats` de `source` que `c` subit : d'une attaque, moins Robuste et ses atténuations de mode `degats` ; d'une
@@ -113,7 +113,7 @@ export const amortiParTestDe = (c: Combatant, source: SourceDeDegats, cat: Catal
 export function blessuresInfligeesPar(auteur: Combatant | undefined, c: Combatant, nues: number, cat: Catalogue = catalogueDuProcessus(), sort?: string): number {
   const plafond = Math.min(...attenuationsSubies(c, 'plafond', cat).map(({ op }) => op.blessures));
   if (!auteur || auteur.id === c.id) return Math.min(plafond, nues);
-  const deMiracle = nues > 0 && entreeDe('spells', sort, cat)?.family === 'invocation';
+  const deMiracle = nues > 0 && entreeDe('spells', sort, cat)?.famille === 'invocation';
   const blessures = deMiracle ? featuresOf(auteur, cat).reduce((n, { def, ctx }) => n + (def.blessuresDeMiracle ?? 0) * ctx.level, nues) : nues;
   const par = attenuationsSubies(c, 'diviser', cat)
     .reduce((max, { op }) => (op.par > max && groupMatch(op.groupe.id, groupesDe(auteur, cat), cat) ? op.par : max), 1);

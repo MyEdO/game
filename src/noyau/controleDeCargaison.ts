@@ -41,7 +41,7 @@ function controlerLaCargaison(get: Get, set: SetFn, { lieu, lots }: Extract<Clot
   const proprietaire = s.possessions.find((p) => p.uid === pire.carrierId)?.ownerId;
   const heroId = (s.party.find((h) => h.id === proprietaire) ?? meneurDeboutDuMonde(s))?.id;
   if (heroId === undefined) return;
-  jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId, ops: [{ op: 'tirageCommun', table: ici.controle, cible: 'heros' }] }], undefined, undefined, { heroId }));
+  jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId, ops: [{ op: 'tirageCommun', table: ici.controle, target: 'heros' }] }], undefined, undefined, { heroId }));
 }
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */

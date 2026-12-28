@@ -29,7 +29,7 @@ const recuperation = (id: string, skill: 'calme' | 'resistance', label: string):
       ...(id === COND.sonne && { gate: { kind: 'roundDeCombat' } }),
     },
     reussite: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{
-      op: 'removeCondition', id: { id }, value: 1, valuePerSL: { every: 1, amount: 1 },
+      op: 'removeCondition', id: { id }, value: 1, valueParDR: { every: 1, amount: 1 },
     }] } },
     echec: { kind: 'sequence', etapes: [] },
   },

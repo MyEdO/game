@@ -19,15 +19,15 @@ export const MEMBRES_DE_LA_RENCONTRE = { collection: 'members', catalogue: 'memb
 /** Une part d'une bande, en pourcentage. */
 const pourcentageSchema = z.number().min(0).max(100);
 
-/** Les lignes de grappin que des membres de la coque `coque` jettent sur la coque `cible` : une corde par lanceur, notée
+/** Les lignes de grappin que des membres de la coque `coque` jettent sur la coque `target` : une corde par lanceur, notée
  *  `BE` et `B`. MSRC 14 l.159-161 ; EDO 11 l.91 */
 export const grappinsDeRencontreSchema = structureDuDomaine(nommerChamps(z.strictObject({
   coque: ref(MEMBRES_DE_LA_RENCONTRE),
-  cible: ref(MEMBRES_DE_LA_RENCONTRE),
+  target: ref(MEMBRES_DE_LA_RENCONTRE),
   lanceurs: listeCle(ref(MEMBRES_DE_LA_RENCONTRE), 'id', { min: { taille: 1, message: 'une ligne de grappin a au moins un lanceur' } }),
   BE: z.number().int().nonnegative(),
   B: z.number().int().min(1),
-}), { coque: { label: 'coque des lanceurs', texte: { regime: 'technique' } }, cible: { label: 'coque visée', texte: { regime: 'technique' } }, lanceurs: { label: 'lanceurs', texte: { regime: 'technique' } }, BE: { label: 'Bonus d’Endurance de la corde' }, B: { label: 'Blessures de la corde' } }), DE_LA_RENCONTRE);
+}), { coque: { label: 'coque des lanceurs', texte: { regime: 'technique' } }, target: { label: 'coque visée', texte: { regime: 'technique' } }, lanceurs: { label: 'lanceurs', texte: { regime: 'technique' } }, BE: { label: 'Bonus d’Endurance de la corde' }, B: { label: 'Blessures de la corde' } }), DE_LA_RENCONTRE);
 
 /** La morale de la bande à l'abordage : la Difficulté de son Test et la part de ses abordeurs tués qui la fait fuir.
  *  MSRC 14 l.165 */

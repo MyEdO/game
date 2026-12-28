@@ -23,7 +23,7 @@ const CAT = catalogueDeTest({
     aura('glas-de-test', [{ op: 'testMod', amount: 20, contexte: 'incantation', domains: ['necromancie'] }]),
     aura('brasero-de-test', [{ op: 'skillMod', skill: { id: 'savoir', spec: 'magie' }, mod: -20 }]),
   ] as never,
-  'spells.json': [...(documents['spells.json'] ?? []), ...['necromancie', 'feu'].map((id) => ({ ...(documents['spells.json'] ?? []).find((x) => x.domainId?.id === id)!, id: `sort-de-test-${id}` }))] as never,
+  'spells.json': [...(documents['spells.json'] ?? []), ...['necromancie', 'feu'].map((id) => ({ ...(documents['spells.json'] ?? []).find((x) => x.domain?.id === id)!, id: `sort-de-test-${id}` }))] as never,
 });
 
 const porteur = (id: string, x: number, over: Partial<Combatant> = {}): Combatant =>

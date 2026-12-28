@@ -39,7 +39,7 @@ describe('l’issue d’un Test de scène', () => {
     [65, ['branche-dr', 'choix-dr', 'cloture-dr']],
   ])('un %i raté : branche, choix et clôture relus de la sauvegarde lisent la même issue', (d100, attendus) => {
     const banc = ouvrirLeBanc({ desFixes: true, etat: { party: [combattantDeTest({ id: 'a', label: 'a', kind: 'heros', characteristics: { dexterite: 40 } })] } });
-    runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', requireSL: 0 }, EMPTY_FLOW, ECHEC));
+    runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', drRequis: 0 }, EMPTY_FLOW, ECHEC));
     banc.getState().jetLancer('test');
     banc.getState().jetImposerLeResultat('test', d100);
     banc.getState().jetValider('test');
@@ -94,7 +94,7 @@ describe('un DR exigé ne fait pas une Maladresse (LDB 12 l.92-94, l.127)', () =
     const marteau = { ...itemFromTrappingById('marteau', idsDeTest)!, qualities: [{ id: 'bacle' }, ...(pratique ? [{ id: 'pratique' }] : [])] };
     const hero = combattantDeTest({ id: 'a', label: 'a', kind: 'heros', characteristics: { dexterite }, items: [marteau] });
     const banc = ouvrirLeBanc({ desFixes: true, ...(cat ? { catalogue: cat } : {}), etat: { party: [hero] } });
-    runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', difficulty: 'intermediaire', tool: 'marteau', requireSL }, BRANCHES.reussite, BRANCHES.echec));
+    runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', difficulty: 'intermediaire', tool: 'marteau', drRequis: requireSL }, BRANCHES.reussite, BRANCHES.echec));
     banc.getState().jetLancer('test');
     if (avant !== undefined) banc.getState().jetImposerLeResultat('test', avant);
     const sousLeDR = banc.getState().pendingTest!.sousLeDR;

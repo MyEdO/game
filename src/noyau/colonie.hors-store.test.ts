@@ -105,7 +105,7 @@ const OFFRES_DU_PORT = [
   },
 ];
 const niveau = (enc: number, ravitaillement?: number, prerequis?: object) => ({
-  cout: { montant: { brass: 0 }, objets: [{ cargo: { id: BOIS }, enc }], payeur: 'groupe' },
+  price: { montant: { brass: 0 }, objets: [{ cargo: { id: BOIS }, enc }], payeur: 'groupe' },
   ...(prerequis ? { prerequis } : {}), ...(ravitaillement === undefined ? {} : { apporte: { ravitaillement } }), source,
 });
 const LIVRE = {
@@ -155,7 +155,7 @@ const ABATTAGE: Flow = {
     fret(10),
     { kind: 'choix', invite: 'Double quart', options: [{ id: 'oui', label: 'Oui', flow: { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'accessible' }, reussite: fret(10), echec: { kind: 'sequence', etapes: [
       { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'extenue' }, pourLaProchaineAventure: 'pendant' }] } },
-      { kind: 'si', condition: { kind: 'all', of: [{ kind: 'slThreshold', op: '<=', value: -4 }, { kind: 'regle', regle: { id: idDeFixtureSousCatalogue('regleOptionnelle', REGLE, undefined, DES_IDS) }, valeur: true }] },
+      { kind: 'si', condition: { kind: 'all', of: [{ kind: 'slThreshold', op: '<=', value: -4 }, { kind: 'regle', rule: { id: idDeFixtureSousCatalogue('regleOptionnelle', REGLE, undefined, DES_IDS) }, value: true }] },
         alors: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'exposeDisease', disease: { id: idDeFixtureSousCatalogue('maladie', MALADIE, undefined, DES_IDS) } }] } } },
     ] } } }, { id: 'non', label: 'Non' }] },
     { kind: 'choix', invite: 'Équipe', options: [{ id: 'oui', label: 'Oui', flow: { kind: 'test', test: { skill: { id: 'commandement' }, difficulty: 'accessible' }, reussite: fret(20), echec: fret(10) } }, { id: 'non', label: 'Non' }] },

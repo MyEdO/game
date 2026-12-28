@@ -51,7 +51,7 @@ const CAT = catalogueAvec({
     objet(DROGUE, { consumable: ops({ op: 'heal', amount: 4 }, { op: 'delayed', afterHours: 3, ops: [{ op: 'wounds', amount: 9, ignoreTB: true, ignoreAP: true }] }) }),
     objet(PARCHEMIN_NOIR, {
       specsSource: 'sorts',
-      lecture: { talent: { id: LIT }, langue: 'magick', difficulty: 'intermediaire', difficulteDesAutresLangues: 'difficile', effets: ops({ op: 'corruptionExposure', niveau: 'moderee', nature: 'physique' }) },
+      lecture: { talent: { id: LIT }, langue: 'magick', difficulty: 'intermediaire', difficulteDesAutresLangues: 'difficile', effects: ops({ op: 'corruptionExposure', niveau: 'moderee', nature: 'physique' }) },
     }),
     objet(PARCHEMIN, { specsSource: 'sorts', lecture: { talent: { id: LIT }, langue: 'magick', difficulty: 'intermediaire', difficulteDesAutresLangues: 'difficile' } }),
     objet(ANNEAU, { subType: { id: 'vetements-et-accessoires' }, specsSource: 'sorts', lecture: { sansTest: true }, recharge: { heures: 24 } }),

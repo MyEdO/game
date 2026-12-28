@@ -45,7 +45,7 @@ const mod = (tests: readonly PhenomenonTest[], dr: number, extra: Partial<Phenom
   ({ tests: [...tests], dr, source, ...extra });
 
 const niveau = (id: string, order: number, testMods: PhenomenonTestMod[], details: Partial<SaturationLevel> = {}): SaturationLevel =>
-  ({ id, label: id, order, gatedByRule, effectsMin: 0, effectsMax: 0, testMods, source, desc: '', ...details });
+  ({ id, label: id, ordre: order, gatedByRule, effectsMin: 0, effectsMax: 0, testMods, source, desc: '', ...details });
 
 const phenomene = (id: string, kind: ArcanePhenomenon['kind'], testMods: PhenomenonTestMod[], details: Partial<ArcanePhenomenon> = {}): ArcanePhenomenon =>
   ({ id, label: id, kind, gatedByRule, testMods, source, desc: '', ...details });
@@ -113,7 +113,7 @@ const TEMOIN: ArcaneData = {
 const OFF = catalogueDeTest({ ...LIVRE_D_INCANTATION, 'arcane-phenomena.json': TEMOIN });
 const ON = catalogueDeTest({ ...LIVRE_D_INCANTATION, 'arcane-phenomena.json': TEMOIN, regles: { [RULE]: true } });
 
-const spell = (domainId: string | null) => (domainId === null ? {} : { domainId: { id: domainId } });
+const spell = (domainId: string | null) => (domainId === null ? {} : { domain: { id: domainId } });
 const sorcier = (talents: { talentId: string; spec?: string }[] = []): Combatant =>
   ({ id: 'c1', label: 'Sorcier', talents } as unknown as Combatant);
 
@@ -152,8 +152,8 @@ describe('lignes du lieu', () => {
   });
 
   it('Magie du Chaos : la famille du sort suffit, sans Talent du lanceur', () => {
-    expect(lignes('reussite', { family: 'chaos' })).toEqual([['site-sans-regle', 1, 'arcanePhenomena', 'site-sans-regle']]);
-    expect(lignes('reussite', { family: 'arcane' })).toEqual([]);
+    expect(lignes('reussite', { famille: 'chaos' })).toEqual([['site-sans-regle', 1, 'arcanePhenomena', 'site-sans-regle']]);
+    expect(lignes('reussite', { famille: 'arcane' })).toEqual([]);
   });
 });
 
@@ -207,7 +207,7 @@ describe('Phénomènes arcaniques (folios 193-198)', () => {
   });
 
   it('Vents distincts : la pierre qui réfracte Azyr ne donne son bonus qu’à Azyr (VDM 14 l.161)', () => {
-    const env = { phenomena: [{ id: 'pierre-gardienne-refraction', winds: ['cieux'] }] };
+    const env = { phenomena: [{ id: 'pierre-gardienne-refraction', ventsDeMagie: ['cieux'] }] };
     expect(environmentTestDR(spell('cieux'), 'focalisation', 'toujours', env, undefined, ON)).toBe(1);
     // Un Domaine de Collège NON réfracté perd le bonus (la restriction mord)…
     expect(environmentTestDR(spell('feu'), 'focalisation', 'toujours', env, undefined, ON)).toBe(0);
@@ -216,9 +216,9 @@ describe('Phénomènes arcaniques (folios 193-198)', () => {
   });
 
   it('les Vents déclarés par le site n’OUVRENT jamais une portée fermée', () => {
-    expect(environmentTestDR(spell('feu'), 'incantation', 'toujours', { phenomena: [{ id: 'cercle-d-oghams', winds: ['feu'] }] }, undefined, ON)).toBe(0);
-    expect(environmentTestDR(spell('vie'), 'incantation', 'toujours', { phenomena: [{ id: 'ligne-de-dhar', winds: ['vie'] }] }, undefined, ON)).toBe(0);
-    expect(environmentTestDR(spell('vie'), 'incantation', 'toujours', { phenomena: [{ id: 'cercle-d-oghams', winds: ['feu'] }] }, undefined, ON)).toBe(1);
+    expect(environmentTestDR(spell('feu'), 'incantation', 'toujours', { phenomena: [{ id: 'cercle-d-oghams', ventsDeMagie: ['feu'] }] }, undefined, ON)).toBe(0);
+    expect(environmentTestDR(spell('vie'), 'incantation', 'toujours', { phenomena: [{ id: 'ligne-de-dhar', ventsDeMagie: ['vie'] }] }, undefined, ON)).toBe(0);
+    expect(environmentTestDR(spell('vie'), 'incantation', 'toujours', { phenomena: [{ id: 'cercle-d-oghams', ventsDeMagie: ['feu'] }] }, undefined, ON)).toBe(1);
   });
 
   it('Atténuation : −2 DR à l’Incantation, +2 DR à la Dissipation', () => {
@@ -373,7 +373,7 @@ describe('câblage — l’Incantation, son estimation et la Focalisation lisent
       ...p,
     }) as unknown as Combatant);
 
-  const feu = { id: 's', label: 'Flamme d’essai', ecole: 'Magie des Arcanes', domainId: { id: 'feu' }, cn: 0, range: null, target: 1, duration: null, damage: 0, desc: '' };
+  const feu = { id: 's', label: 'Flamme d’essai', ecole: 'Magie des Arcanes', domain: { id: 'feu' }, cn: 0, range: null, target: 1, duration: null, damage: 0, desc: '' };
   const lieu = { saturationLevelId: 'elevee', dominantWinds: ['feu'] };
 
   it('resolveCasting : +1 DR sur le MÊME jet dans une zone Élevée dominée par Aqshy', () => {
@@ -408,8 +408,8 @@ describe('câblage — l’Incantation, son estimation et la Focalisation lisent
 
   const de = (n: number): RNG => ({ ...makeRNG(1), int: () => n });
   const au = (...ids: string[]) => ({ phenomena: ids.map((id) => ({ id })) });
-  const duDomaine = (id: string, cn = 0) => ({ ...feu, id: `sort-${id}`, domainId: { id }, cn });
-  const priere = { ...feu, id: 'priere-d-essai', domainId: undefined, family: 'beni' as const };
+  const duDomaine = (id: string, cn = 0) => ({ ...feu, id: `sort-${id}`, domain: { id }, cn });
+  const priere = { ...feu, id: 'priere-d-essai', domain: undefined, famille: 'beni' as const };
   const pretre = () => mk({ skills: [{ id: 'priere', advances: 5 }] as never });
   const lance = (s: Parameters<typeof resolveCasting>[1], r: number, env = {}, c = mk(), cat = OFF) =>
     resolveCasting(c, s, d100(de(r)), 'intermediaire', 0, {}, {}, env, undefined, cat);
@@ -482,7 +482,7 @@ describe('câblage — l’Incantation, son estimation et la Focalisation lisent
 
   it('un NI allégé pour la Magie du Chaos l’est pour un sort de sa famille, sans le Talent (EDOC 13 l.264-266)', () => {
     const s = duDomaine('feu', 6);
-    expect([castingNumberOf({ ...s, family: 'chaos' }, au('ni-du-chaos'), [], mk(), OFF), castingNumberOf(s, au('ni-du-chaos'), [], mk(), OFF)]).toEqual([4, 6]);
+    expect([castingNumberOf({ ...s, famille: 'chaos' }, au('ni-du-chaos'), [], mk(), OFF), castingNumberOf(s, au('ni-du-chaos'), [], mk(), OFF)]).toEqual([4, 6]);
   });
 
   it('re-dérivation : un DR gagné garde la ligne « sur réussite » et relit le NI du lieu', () => {

@@ -194,7 +194,7 @@
     "symptoms": [
       {
         "symptom": "fievre",
-        "severity": "grave"
+        "gravite": "grave"
       },
       {
         "symptom": "malaise"
@@ -320,7 +320,7 @@
     "symptoms": [
       {
         "symptom": "intoxication",
-        "severity": "moderee"
+        "gravite": "moderee"
       },
       {
         "symptom": "malaise"
@@ -582,7 +582,7 @@
       },
       {
         "symptom": "intoxication",
-        "severity": "grave"
+        "gravite": "grave"
       },
       {
         "symptom": "malaise"
@@ -720,7 +720,7 @@
       },
       {
         "symptom": "toxine",
-        "severity": "moderee"
+        "gravite": "moderee"
       }
     ],
     "source": {
@@ -1459,7 +1459,7 @@
       },
       {
         "symptom": "intoxication",
-        "severity": "moderee"
+        "gravite": "moderee"
       }
     ],
     "source": {
@@ -1579,7 +1579,7 @@
       },
       {
         "symptom": "fievre",
-        "severity": "grave"
+        "gravite": "grave"
       },
       {
         "symptom": "gonflement",
@@ -1727,7 +1727,7 @@
                 "symptom": {
                   "id": "fievre"
                 },
-                "severity": "grave",
+                "gravite": "grave",
                 "sinon": [
                   {
                     "op": "grantSymptom",
@@ -2099,7 +2099,7 @@
       },
       {
         "symptom": "intoxication",
-        "severity": "moderee"
+        "gravite": "moderee"
       }
     ],
     "source": {
@@ -2505,7 +2505,7 @@
     "symptoms": [
       {
         "symptom": "toxine",
-        "severity": "grave"
+        "gravite": "grave"
       },
       {
         "symptom": "persistant",
@@ -2627,7 +2627,7 @@
     "symptoms": [
       {
         "symptom": "ecoulement-oculaire",
-        "severity": "moderee"
+        "gravite": "moderee"
       },
       {
         "symptom": "fievre"
@@ -2651,7 +2651,7 @@
         "symptoms": [
           {
             "symptom": "ecoulement-oculaire",
-            "severity": "grave"
+            "gravite": "grave"
           },
           {
             "symptom": "fievre"
@@ -2662,7 +2662,7 @@
           },
           {
             "symptom": "toxine",
-            "severity": "moderee"
+            "gravite": "moderee"
           }
         ]
       },
@@ -2752,7 +2752,7 @@
     "symptoms": [
       {
         "symptom": "ecoulement-oculaire",
-        "severity": "moderee"
+        "gravite": "moderee"
       },
       {
         "symptom": "fievre"
@@ -2779,7 +2779,7 @@
         "symptoms": [
           {
             "symptom": "ecoulement-oculaire",
-            "severity": "grave"
+            "gravite": "grave"
           },
           {
             "symptom": "fievre"
@@ -2790,7 +2790,7 @@
           },
           {
             "symptom": "toxine",
-            "severity": "moderee"
+            "gravite": "moderee"
           },
           {
             "symptom": "rancoeur-bilieuse"
@@ -2830,7 +2830,7 @@
             "symptom": {
               "id": "rancoeur-bilieuse"
             },
-            "severity": "moderee"
+            "gravite": "moderee"
           }
         ]
       },
@@ -2842,7 +2842,7 @@
             "symptom": {
               "id": "rancoeur-bilieuse"
             },
-            "severity": "grave"
+            "gravite": "grave"
           }
         ]
       },

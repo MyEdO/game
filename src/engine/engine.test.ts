@@ -510,9 +510,9 @@ function caster(chars: Partial<Characteristics>, skills: SkillInstance[] = [], w
   return combattantDeTest({ id: 'c', label: 'Mage', kind: 'heros', characteristics: chars, wounds: blessuresDeBase(wounds), skills });
 }
 
-const FLECHETTE: SpellLike = { label: 'Fléchette', ecole: 'Magie mineure', family: 'mineure', missile: true, damage: 0, cn: 0, duration: { kind: 'instant' } };
-const PRIERE: SpellLike = { label: 'Bénédiction de Bataille', ecole: 'Béni', family: 'beni', cn: null, duration: { kind: 'rounds', value: 6 } };
-const ARCANE: SpellLike = { label: 'Boule de feu', ecole: 'Magie des Arcanes', family: 'arcane', cn: 8, duration: { kind: 'instant' } };
+const FLECHETTE: SpellLike = { label: 'Fléchette', ecole: 'Magie mineure', famille: 'mineure', missile: true, damage: 0, cn: 0, duration: { kind: 'instant' } };
+const PRIERE: SpellLike = { label: 'Bénédiction de Bataille', ecole: 'Béni', famille: 'beni', cn: null, duration: { kind: 'rounds', value: 6 } };
+const ARCANE: SpellLike = { label: 'Boule de feu', ecole: 'Magie des Arcanes', famille: 'arcane', cn: 8, duration: { kind: 'instant' } };
 
 describe('Magie — routage du test par branche', () => {
   it('les Prières (Béni/Invocation) utilisent Prière (Soc), sans NI', () => {
@@ -684,7 +684,7 @@ describe('Magie — correctifs de fidélité (audit)', () => {
     // Hors-horloge : Rounds (échelle tactique), Instantané, Spécial → null (rien d'inventé).
     expect(durationClockMinutes({ kind: 'rounds', value: 6 }, c, 0, 0)).toBeNull();
     expect(durationClockMinutes({ kind: 'instant' }, c, 0, 0)).toBeNull();
-    expect(durationClockMinutes({ kind: 'special', text: 'Spécial' }, c, 0, 0)).toBeNull();
+    expect(durationClockMinutes({ kind: 'special', texte: 'Spécial' }, c, 0, 0)).toBeNull();
     // AUCUN plancher moteur : à BFM 0, « (Bonus de FM) heures » vaut 0 minute — comme la même formule
     // en Rounds. Un minimum vit dans la FORMULE du sort (`{minimum, of}`), jamais ici.
     const faible = caster({ 'force-mentale': 9 });
@@ -694,7 +694,7 @@ describe('Magie — correctifs de fidélité (audit)', () => {
 
   it('durationClockMinutes : une durée qui porte le DR compte le DR du lancer (LRCC 23 l.459-467)', () => {
     const c = caster({ 'force-mentale': 45 }); // BFM 4
-    expect(durationClockMinutes({ kind: 'clock', value: { sum: [{ bonusOf: 'force-mentale' }, { sl: true }] }, unite: 'minutes' }, c, 0, 3)).toBe(7);
+    expect(durationClockMinutes({ kind: 'clock', value: { sum: [{ bonusOf: 'force-mentale' }, { dr: true }] }, unite: 'minutes' }, c, 0, 3)).toBe(7);
   });
 });
 
@@ -758,7 +758,7 @@ describe('Magie — compétences Avancées (gating)', () => {
 
   it('Dissipation : seul un SORT se dissipe — pas une Prière (LDB 46 « Si un Sort vous cible »)', () => {
     expect(isDispellableSpell(FLECHETTE)).toBe(true);
-    expect(isDispellableSpell({ label: 'Bénédiction', ecole: 'Béni', family: 'beni', cn: null, duration: null })).toBe(false);
+    expect(isDispellableSpell({ label: 'Bénédiction', ecole: 'Béni', famille: 'beni', cn: null, duration: null })).toBe(false);
   });
 
   it('le Trait « Lanceur de Sorts » (LDB 85 : « La créature peut lancer des Sorts ») dispense de la Compétence', () => {

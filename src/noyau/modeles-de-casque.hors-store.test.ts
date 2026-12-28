@@ -68,7 +68,7 @@ function place(items: ItemInstance[], { catalogue = ADE3, metier = true } = {}) 
     skills: metier ? [{ id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 20 }] : [],
   });
   const scene = emptyScene('place', 6, 6);
-  scene.entities.push({ id: 'armurier', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 2, y: 1 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } });
+  scene.entities.push({ id: 'armurier', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 2, y: 1 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } });
   banc.setState({ party: [h, b], scene, partyPos: { x: 1, y: 1 } });
   const { getState: s } = banc;
   const lu = () => s().battle?.combatants.find((c) => c.id === 'h') ?? s().party[0];

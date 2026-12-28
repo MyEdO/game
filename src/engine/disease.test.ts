@@ -128,7 +128,7 @@ const catalogue = catalogueDeTest({
   })),
   'localisation.json': {
     type: 'localisation', id: 'localisation', label: 'Localisations du banc',
-    shapes: { humanoide: [{ min: 1, max: 9, loc: 'tete' }, { min: 10, max: 100, loc: 'corps' }] },
+    shapes: { humanoide: [{ min: 1, max: 9, localisation: 'tete' }, { min: 10, max: 100, localisation: 'corps' }] },
   },
   'etats.json': ['extenue', 'sonne', 'a-terre', 'inconscient', 'munition-logee'].map((id) => ({ id, type: 'etats', label: id, marqueCouleur: '#6a6a90', source })),
   'reglesOptionnelles.json': REGLES_DES_FLUX,
@@ -443,13 +443,13 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     });
 
     it('« Toxine (Modéré) » → Facile (+40)', () => {
-      const tick = symptomOnTick({ symptom: 'toxine', severity: 'moderee' }, catalogue)!;
+      const tick = symptomOnTick({ symptom: 'toxine', gravite: 'moderee' }, catalogue)!;
       expect(tick.difficulty).toBe('facile');
       expect(tick.onFail).toEqual([{ op: 'kill' }]);
     });
 
     it('« Toxine (Grave) » → Accessible (+20)', () => {
-      const tick = symptomOnTick({ symptom: 'toxine', severity: 'grave' }, catalogue)!;
+      const tick = symptomOnTick({ symptom: 'toxine', gravite: 'grave' }, catalogue)!;
       expect(tick.difficulty).toBe('accessible');
     });
 

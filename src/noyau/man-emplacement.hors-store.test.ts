@@ -106,7 +106,7 @@ it('le premier chargement de la pièce capture une munition compatible du catalo
   const b = catalogueDeLaPiece('carreau-nain-norse');
   for (const [cat, munition] of [[a, 'carreau-de-baliste'], [b, 'carreau-nain-norse'], [a, 'carreau-de-baliste']] as const) {
     const poste = hydratePoste({
-      engin: { id: 'baliste' }, ammo: { 'carreau-de-baliste': 1, 'carreau-nain-norse': 1 },
+      engin: { id: 'baliste' }, munitions: { 'carreau-de-baliste': 1, 'carreau-nain-norse': 1 },
     }, 'poste-du-catalogue', origine);
     const chef = mkActor('chef', 'pnj', { x: 5, y: 6 });
     serveAtPoste(PASSE, chef, poste, [chef], cat);

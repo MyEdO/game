@@ -54,7 +54,7 @@ describe('openSkillTest — candidats', () => {
   it('un Inconscient ne se porte pas candidat (LDB 16 l.113)', () => {
     const ko = hero('ko', 70, { conditions: [{ id: 'inconscient', value: 1 }] } as unknown as Partial<Combatant>);
     banc.setState({ party: [ko, hero('a', 50), hero('b', 40)] });
-    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'athletisme' }, difficulty: 'intermediaire', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'athletisme' }, difficulty: 'intermediaire', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     const pt = banc.getState().pendingTest!;
     expect(pt.actorId).toBe('a');
     expect(candidatsDuTest(banc.getState()).map((c) => c.id), 'l’Inconscient n’est pas candidat').toEqual(['a', 'b']);
@@ -64,7 +64,7 @@ describe('openSkillTest — candidats', () => {
 describe('previsualiserLeTest — la voie visée ; LDB 12 l.195 ; EDOC 08 l.27', () => {
   it('la visée nomme ce que jette son jeteur : la voie retenue d’un Test « de X ou de Y », ou la seule', () => {
     banc.setState({ battle: null, pendingTest: null, pendingCascade: null, travelPlan: null, scene: null, flags: {}, party: [hero('a', 50)] });
-    const test = { skill: { id: 'athletisme' }, difficulty: 'intermediaire' as const, requireSL: 0 };
+    const test = { skill: { id: 'athletisme' }, difficulty: 'intermediaire' as const, drRequis: 0 };
     const visee = (t: typeof test & { ou?: { skill: { id: string } }[] }) => previsualiserLeTest(banc.getState(), ['a'], { test: t })?.teste;
     expect([visee({ ...test, ou: [{ skill: { id: 'esquive' } }] }), visee({ ...test, skill: { id: 'esquive' } })])
       .toEqual([{ skill: { id: 'athletisme' } }, { skill: { id: 'esquive' } }]);
@@ -78,7 +78,7 @@ describe('Test « de X ou de Y » imposé à son porteur — seules ses voies te
   const ouvrir = (guide: Combatant, [premiere, ...ou] = [ORIENTATION, SAVOIR]) => {
     const savant = porteur('savant', [{ id: 'savoir', spec: 'reikland', advances: 40 }]);
     banc.setState({ battle: null, pendingTest: null, pendingCascade: null, travelPlan: null, scene: null, flags: {}, party: [guide, savant] });
-    const test = { ...premiere, ou, difficulty: 'intermediaire' as const, requireSL: 0 };
+    const test = { ...premiere, ou, difficulty: 'intermediaire' as const, drRequis: 0 };
     runFlow(banc.getState, banc.setState, testFlow(test, EMPTY_FLOW, flowFromEffects([{ type: 'setFlag', flag: 'echoue', value: true }])), 'imposé', { heroId: guide.id });
   };
   const options = () => fenetreDesParticipants(banc.getState())?.voie?.options.map((o) => o.valeur);

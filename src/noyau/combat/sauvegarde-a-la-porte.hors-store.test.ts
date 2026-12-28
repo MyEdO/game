@@ -280,7 +280,7 @@ describe('Atout Taille : un coup IGNORÉ n’entame pas l’armure', () => {
 describe('Projectile magique — une étape PAR CIBLE, rien roulé en silence', () => {
   /** Projectile arcane MINIMAL (non curé → aucun Flow) : Dégâts 8 + DR + BFM. */
   const missileSpell = (): never =>
-    ({ id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 }) as never;
+    ({ id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 }) as never;
 
   it('un Dard sur la protégée ouvre SA sauvegarde avant toute Blessure, et le dé posé décide', () => {
     const gardien = mk('heros', 'gardien', { pos: { x: 5, y: 5 }, activeEffects: dome(6) });

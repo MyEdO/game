@@ -261,7 +261,7 @@ function sourceDuProfil(c: Combatant, cat: Catalogue): SourceRef | undefined {
 const sortsConnus = (c: Combatant, priere: boolean, cat: Catalogue): EntreeDeLaFiche[] =>
   (c.spells ?? []).flatMap((id) => {
     const sp = entreeDe('spells', id, cat);
-    return sp && isPrayerFamily(sp.family) === priere
+    return sp && isPrayerFamily(sp.famille) === priere
       ? sortDesigne(c, id, cat).map((ref) => ({ libelle: refLabel('spells', ref, undefined, cat), renvoi: cibleDuCodex('spells', id, undefined, bibliothequeDe(cat), cat), desc: sp.desc ?? null })) : [];
   });
 

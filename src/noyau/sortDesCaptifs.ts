@@ -241,7 +241,7 @@ function livrerALaJustice(get: Get, set: SetFn, compagnie: IdDeCompagnie, c: Cap
   direLeSort(get, 'livres', c, 1);
   jouerLesOpsDuTour(get, set, {
     heros: c.id, label: garanti(entreeDe('effectTables', TABLE_DU_CAPTIF, get().catalogue), TABLE_DU_CAPTIF, 'table de la justice').label,
-    ops: [{ op: 'rangeeDeTable', table: { id: TABLE_DU_CAPTIF }, valeur: 1 }], detenu: true,
+    ops: [{ op: 'rangeeDeTable', table: { id: TABLE_DU_CAPTIF }, value: 1 }], detenu: true,
   }, [{ verbe: 'relacherLeCaptif', captif: c.id }]);
 }
 

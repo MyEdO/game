@@ -136,7 +136,7 @@ describe('action jouée sur un décor : l’horloge et le sort du décor suivent
 describe('choix de dialogue : le dialogue avance après la clôture du geste', () => {
   const dialogue = (flow: Flow): Dialogue => ({
     id: 'd', start: { id: 'n1' },
-    nodes: [{ id: 'n1', desc: '…', choices: [{ id: 'tenter', label: 'Tenter', next: { id: 'n2' }, flow }] }, { id: 'n2', desc: 'Suite', choices: [] }],
+    nodes: [{ id: 'n1', desc: '…', choix: [{ id: 'tenter', label: 'Tenter', next: { id: 'n2' }, flow }] }, { id: 'n2', desc: 'Suite', choix: [] }],
   });
 
   it('désignation', () => {

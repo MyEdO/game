@@ -141,7 +141,7 @@
     "label": "Le bras de fer",
     "characteristic": "force",
     "mode": "etendu",
-    "target": 10,
+    "drCible": 10,
     "drBonus": "force",
     "avantage": true,
     "roundOps": {
@@ -675,7 +675,7 @@
     "characteristic": "intelligence",
     "mode": "etendu",
     "difficulty": "facile",
-    "target": 9,
+    "drCible": 9,
     "drBonus": "intelligence",
     "descRef": {
       "book": "nuits-agitees-et-dures-journees",
@@ -746,7 +746,7 @@
     "characteristic": "intelligence",
     "mode": "etendu",
     "difficulty": "accessible",
-    "target": 10,
+    "drCible": 10,
     "phases": {
       "count": 1,
       "rounds": 10

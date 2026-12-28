@@ -90,7 +90,7 @@ export function testConfie(flow: FlowDeScene): Extract<FlowDeScene, { kind: 'tes
 
 /** Ce qui empêche l'Effet `e` de se jouer quel que soit l'employeur : son Activité sans Flow, d'un Flow qui n'est pas un
  *  Test simple, à son propre prix, dont la composition demande un choix, ou dont la cible à désigner manque ou n'en est aucune des natures ; un `revers` qui porte un Test, ou qui suit un Test secret. LDB 23 l.118 ; MyEdO/game#7489 */
-export function fautesDeLActiviteConfiee({ activite, cible, revers }: Pick<ConfierUneActivite, 'activite' | 'cible' | 'revers'>, cat: Catalogue): string[] {
+export function fautesDeLActiviteConfiee({ activite, target: cible, revers }: Pick<ConfierUneActivite, 'activite' | 'target' | 'revers'>, cat: Catalogue): string[] {
   const def = activityById(activite.id, cat);
   const flow = def?.flow;
   const confie = flow && testConfie(flow);

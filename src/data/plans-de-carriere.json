@@ -33,7 +33,7 @@
         }
       ]
     },
-    "sorts": {
+    "spells": {
       "2": [
         {
           "id": "carreau"
@@ -179,7 +179,7 @@
         }
       ]
     },
-    "sorts": {
+    "spells": {
       "2": [
         {
           "id": "carreau"
@@ -616,7 +616,7 @@
         }
       ]
     },
-    "sorts": {
+    "spells": {
       "2": [
         {
           "id": "carreau"
@@ -906,7 +906,7 @@
         }
       ]
     },
-    "sorts": {
+    "spells": {
       "2": [
         {
           "id": "carreau"
@@ -1731,7 +1731,7 @@
         }
       ]
     },
-    "sorts": {
+    "spells": {
       "2": [
         {
           "id": "embrasement"
@@ -2284,7 +2284,7 @@
         }
       ]
     },
-    "sorts": {
+    "spells": {
       "2": [
         {
           "id": "carreau"

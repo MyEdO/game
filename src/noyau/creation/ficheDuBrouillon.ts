@@ -60,7 +60,7 @@ function possessionsDe(c: Combatant, cat: Catalogue): unknown[] {
     const qualities = i.trappingId ? attaches({ ...i, trappingId: i.trappingId }) : [];
     const dotation = i.trappingId
       ? { id: i.trappingId, ...(i.spec ? { spec: i.spec } : {}), ...(qualities.length ? { qualities } : {}) }
-      : { text: i.label };
+      : { texte: i.label };
     const cle = JSON.stringify(dotation);
     const ligne = lignes.get(cle) ?? { dotation, n: 0 };
     ligne.n += unitesDeLObjet(i);

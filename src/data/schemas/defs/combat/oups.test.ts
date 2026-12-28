@@ -6,7 +6,7 @@ import { parserSousCatalogue } from '../../catalogue/references';
 
 const SOURCE = { book: 'livre-des-oups-de-test', page: 1 };
 const catalogue = catalogueDeTest({
-  'books.json': [{ id: SOURCE.book, type: 'books', label: 'Livre des Oups de test', abbr: 'LOT', language: null, folder: null }],
+  'books.json': [{ id: SOURCE.book, type: 'books', label: 'Livre des Oups de test', abbr: 'LOT', langue: null, folder: null }],
 });
 const BANDE = { id: 'bande', min: 1, max: 20, kind: 'selfWound', label: 'Bande de blessure de test', source: SOURCE } as const;
 const MISFIRE = { id: 'misfire', kind: 'misfire', label: 'Incident de tir de test', source: SOURCE } as const;

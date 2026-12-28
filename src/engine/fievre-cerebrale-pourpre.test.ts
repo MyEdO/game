@@ -53,7 +53,7 @@ describe('Fièvre Cérébrale Pourpre — EDO App.2 p.145', () => {
   it("fièvre porte severity 'grave' ; persistant porte difficulty 'difficile'", () => {
     const dz = maladieAuxDes('fievre-cerebrale-pourpre', makeRNG(1))!;
     const fievre = dz.symptoms.find((s) => s.symptom === 'fievre');
-    expect(fievre?.severity).toBe('grave');
+    expect(fievre?.gravite).toBe('grave');
     const persistant = dz.symptoms.find((s) => s.symptom === 'persistant');
     expect(persistant?.difficulty).toBe('difficile');
     expect(dz.persistDifficulty).toBe('difficile');

@@ -138,9 +138,9 @@ describe('la bête acquise', () => {
 describe('un figurant né sans dé', () => {
   const catalogue = catalogueDuProcessus();
   it('dont la fiche demande un dé est refusé à l’auteur, qui apprend quoi fixer', () => {
-    expect(refusDesFigurants([{ effets: [{ op: 'navireHostile', equipage: { id: 'homme-du-guet', count: 3 } }] }], catalogue)).toEqual([expect.stringMatching(/^Équipage hostile → « .+ » laisse un tirage libre \(.*Discrétion.*\) : fixe-le/)]);
+    expect(refusDesFigurants([{ effets: [{ op: 'navireHostile', crew: { id: 'homme-du-guet', count: 3 } }] }], catalogue)).toEqual([expect.stringMatching(/^Équipage hostile → « .+ » laisse un tirage libre \(.*Discrétion.*\) : fixe-le/)]);
     expect(refusDesFigurants({ type: 'startPursuit', foes: [{ id: 'humain' }, { id: 'homme-du-guet' }] }, catalogue)).toHaveLength(1);
-    expect(refusDesFigurants({ op: 'navireHostile', equipage: { id: 'loup', count: 3 } }, catalogue)).toEqual([]);
+    expect(refusDesFigurants({ op: 'navireHostile', crew: { id: 'loup', count: 3 } }, catalogue)).toEqual([]);
   });
 
   it('la validation d’une campagne le refuse, à la poursuite d’une scène comme au vendeur d’un billet', () => {

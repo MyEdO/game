@@ -194,7 +194,7 @@ describe("N'écoutez point la Sorcière — « −20 aux Tests de Langue (Magick
   it('op castWard : pose l’aura au rayon BSoc, élargie de +BSoc par +2 DR', () => {
     const priest = mk({ id: 'p', characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 40 } as Combatant['characteristics'] });
     applyOps(priest, [
-      { op: 'castWard', radiusM: { bonusOf: 'sociabilite' }, mod: -20, perSL: { every: 2, formule: { bonusOf: 'sociabilite' } } },
+      { op: 'castWard', radiusM: { bonusOf: 'sociabilite' }, mod: -20, parDR: { every: 2, formule: { bonusOf: 'sociabilite' } } },
     ], { auteurId: priest.id, idNeuf: idsDeTest, caster: priest, label: 'N’écoutez point la Sorcière', defaultDurationRounds: 4, issue: issueDeMarge(4) });
     const eff = priest.activeEffects?.find((e) => e.castWard);
     expect(eff?.castWard?.radiusM).toBe(4 + 2 * 4); // BSoc 4 + 2 paliers (+2 DR) × BSoc
@@ -203,7 +203,7 @@ describe("N'écoutez point la Sorcière — « −20 aux Tests de Langue (Magick
   it('sans DR excédentaire : rayon de base seul', () => {
     const priest = mk({ id: 'p', characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 40 } as Combatant['characteristics'] });
     applyOps(priest, [
-      { op: 'castWard', radiusM: { bonusOf: 'sociabilite' }, mod: -20, perSL: { every: 2, formule: { bonusOf: 'sociabilite' } } },
+      { op: 'castWard', radiusM: { bonusOf: 'sociabilite' }, mod: -20, parDR: { every: 2, formule: { bonusOf: 'sociabilite' } } },
     ], { auteurId: priest.id, idNeuf: idsDeTest, caster: priest, label: 'N’écoutez point la Sorcière', defaultDurationRounds: 4, issue: issueDeMarge(0) });
     expect(priest.activeEffects?.find((e) => e.castWard)?.castWard?.radiusM).toBe(4);
   });
@@ -216,7 +216,7 @@ describe('Putréfaction : le cuir porté perd 1 PA à une Localisation', () => {
   } as unknown as ItemInstance);
   it('endommage de 1 PA une pièce de cuir portée (et re-dérive l’armure)', () => {
     const c = mk({ items: [leather()] });
-    const lines = applyOps(c, [{ op: 'damageArmour', material: 'cuir' }], { auteurId: null, idNeuf: idsDeTest, label: 'Putréfaction' });
+    const lines = applyOps(c, [{ op: 'damageArmour', matiere: 'cuir' }], { auteurId: null, idNeuf: idsDeTest, label: 'Putréfaction' });
     expect(c.items![0].usure).toEqual({ corps: 1 });
     expect(lines.map((e) => e.sorte), 'le fait est la seule voix de l’usure').toEqual(['fait']);
     expect(faitsDe(lines)).toEqual([{ genre: 'objet', cible: c.id, camp: campOf(c), objet: { armure: 'corps' }, valeur: -1, issue: 'usee' }]);
@@ -230,9 +230,9 @@ describe('Putréfaction : le cuir porté perd 1 PA à une Localisation', () => {
   });
   it('sans cuir porté : l’op est sans objet, `applyOps` la tait et n’endommage rien', () => {
     const c = mk();
-    expect(opSansObjet(c, { op: 'damageArmour', material: 'cuir' }, {})).toEqual({ op: 'damageArmour' });
+    expect(opSansObjet(c, { op: 'damageArmour', matiere: 'cuir' }, {})).toEqual({ op: 'damageArmour' });
     const avant = JSON.stringify(c);
-    expect(applyOps(c, [{ op: 'damageArmour', material: 'cuir' }], { auteurId: null, idNeuf: idsDeTest, label: 'Putréfaction' })).toEqual([]);
+    expect(applyOps(c, [{ op: 'damageArmour', matiere: 'cuir' }], { auteurId: null, idNeuf: idsDeTest, label: 'Putréfaction' })).toEqual([]);
     expect(JSON.stringify(c)).toBe(avant);
   });
 });

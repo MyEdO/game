@@ -35,7 +35,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
 /** La branche `echec` du Test : elle pose l'État de la fixture sur son porteur. */
 const ECHEC = { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'condition', id: { id: MARQUE } }] } } as Flow;
 /** Le Test de Force à DR +3 exigé, son enjeu lu sur l'État de la fixture. */
-const TEST: FlowTest = { characteristic: 'force', requireSL: 3, stake: { from: { kind: 'etat', id: MARQUE } } };
+const TEST: FlowTest = { characteristic: 'force', drRequis: 3, stake: { from: { kind: 'etat', id: MARQUE } } };
 
 /** Le héros du duel, Force 80 : le d100 75 le réussit à DR +1, sous le seuil. */
 function heros(): Combatant {
@@ -80,7 +80,7 @@ describe('Test de donnée à DR exigé (`FlowTest.requireSL`) : la branche suit 
 });
 
 /** Le Test de Force à DR +3 exigé et DR +2 accordé au jeteur : le d100 75 (DR +1) l'atteint. */
-const BONUS: FlowTest = { ...TEST, bonusSL: [{ dr: 2, label: 'Bonus de la fixture' }] };
+const BONUS: FlowTest = { ...TEST, drAjoutes: [{ dr: 2, label: 'Bonus de la fixture' }] };
 /** La branche `reussite` du Test : elle pose l'État de la fixture sur son porteur. */
 const REUSSITE = ECHEC;
 

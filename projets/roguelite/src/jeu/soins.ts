@@ -52,7 +52,7 @@ function soinVendu(e: PartieDuRoguelite, soigneur: Soigneur): SoinVendu {
  *  prière (le `prix` de l'action), et où le chirurgien opère aux paliers qui pratiquent l'opération. */
 function hospice(e: PartieDuRoguelite, pour?: string): Place {
   const prix = prixDesLarmes(e);
-  const larmes: FlowDeScene | null = pour ? { kind: 'effet', effet: { type: 'castSpell', casterId: ID_DE_LA_SOEUR, sort: { id: MIRACLE_DE_L_HOSPICE }, targetId: pour, mode: 'jet' } } : null;
+  const larmes: FlowDeScene | null = pour ? { kind: 'effet', effet: { type: 'castSpell', casterId: ID_DE_LA_SOEUR, spell: { id: MIRACLE_DE_L_HOSPICE }, targetId: pour, mode: 'jet' } } : null;
   return {
     label: 'Hospice',
     entites: [soeurDeShallya(SOEUR_DE_L_HOSPICE, [

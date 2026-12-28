@@ -14,9 +14,9 @@ const gabarit = (id: string, plus: object) => ({ id, type: 'creatureTemplates', 
 poserLeDataset('creatureTemplates', (livre) => [...livre,
   gabarit('complet-de-test', {
     characteristics: { force: 10, agilite: -5 }, caracteristiquesFixees: { intelligence: 0 }, moitie: { characteristics: ['capacite-de-tir'], traits: ['vol'] },
-    mouvement: -1, skills: [{ plus: 20, emplacements: [{ id: 'calme' }] }, { plus: 5, emplacements: [{ id: 'esquive' }] }],
+    movement: -1, skills: [{ plus: 20, emplacements: [{ id: 'calme' }] }, { plus: 5, emplacements: [{ id: 'esquive' }] }],
     talents: [{ id: 'coup-puissant', times: 2 }], ajouteTraits: [{ id: 'armure', value: 3 }], retireTraits: ['fabrique'],
-    sorts: { mineure: 3, domaine: 2, parDomaine: [{ domaine: { id: 'necromancie' }, count: 1 }] }, dotations: [{ id: 'dague' }],
+    spells: { mineure: 3, domain: 2, parDomaine: [{ domain: { id: 'necromancie' }, count: 1 }] }, dotations: [{ id: 'dague' }],
     options: [
       { id: 'arc', dotations: [{ id: 'arc' }] },
       { id: 'tireur', skills: [{ plus: 10, emplacements: [{ id: 'projectiles', spec: 'arc' }] }], requiert: 'arc', pour: ['gobelin'] },

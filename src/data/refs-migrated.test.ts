@@ -452,7 +452,7 @@ describe('careerLevels.trappings — dotations textuelles nommées', () => {
       const walk = (items: unknown[]): void => {
         for (const n of items) {
           if (!isObj(n)) continue;
-          if ('text' in n) sites.push(siteIntegrite('dotation-texte', 'src/data/careerLevels.json', niveau.id, 'trappings.text', '', String(n.text)));
+          if ('texte' in n) sites.push(siteIntegrite('dotation-texte', 'src/data/careerLevels.json', niveau.id, 'trappings.texte', '', String(n.texte)));
           if (Array.isArray(n.of)) walk(n.of);
         }
       };

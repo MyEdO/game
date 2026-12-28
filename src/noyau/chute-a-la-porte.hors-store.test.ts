@@ -606,8 +606,8 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
   const dialogueDUnSaut = (): Dialogue => ({
     id: 'd-saut', start: { id: 'n1' },
     nodes: [
-      { id: 'n1', desc: '.', choices: [{ id: 'sauter', label: 'Sauter', next: { id: 'n2' }, flow: CHUTE }] },
-      { id: 'n2', desc: 'De l’autre côté.', choices: [{ id: 'continuer', label: 'Continuer' }] },
+      { id: 'n1', desc: '.', choix: [{ id: 'sauter', label: 'Sauter', next: { id: 'n2' }, flow: CHUTE }] },
+      { id: 'n2', desc: 'De l’autre côté.', choix: [{ id: 'continuer', label: 'Continuer' }] },
     ],
   } as unknown as Dialogue);
 
@@ -615,8 +615,8 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
   const dialogueDeDeuxSauts = (): Dialogue => ({
     id: 'd-deux', start: { id: 'n1' },
     nodes: [
-      { id: 'n1', desc: '.', choices: [{ id: 'sauter-deux-fois', label: 'Sauter deux fois', next: { id: 'n2' }, flow: { kind: 'sequence', etapes: [CHUTE, CHUTE] } }] },
-      { id: 'n2', desc: 'Enfin.', choices: [{ id: 'continuer', label: 'Continuer' }] },
+      { id: 'n1', desc: '.', choix: [{ id: 'sauter-deux-fois', label: 'Sauter deux fois', next: { id: 'n2' }, flow: { kind: 'sequence', etapes: [CHUTE, CHUTE] } }] },
+      { id: 'n2', desc: 'Enfin.', choix: [{ id: 'continuer', label: 'Continuer' }] },
     ],
   } as unknown as Dialogue);
 
@@ -647,7 +647,7 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
     seedBattleRng(3);
     const d = {
       id: 'd-clot', start: { id: 'n1' },
-      nodes: [{ id: 'n1', desc: '.', choices: [{ id: 'sauter', label: 'Sauter', flow: CHUTE }] }],
+      nodes: [{ id: 'n1', desc: '.', choix: [{ id: 'sauter', label: 'Sauter', flow: CHUTE }] }],
     } as unknown as Dialogue;
     banc.setState({
       battle: null, pendingCascade: null, suspendedCascades: [], journal: [], pendingTest: null,
@@ -830,8 +830,8 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
 
   it('le péril suivant joue APRÈS le dé de chute du précédent (ordre authoré)', () => {
     monte([
-      { label: 'Éboulement', chancePct: 100, effects: [{ type: 'fall', target: 'party', metres: 4 }] },
-      { label: 'Trouvaille', chancePct: 100, effects: [{ type: 'journal', desc: 'PERIL-2' }] },
+      { label: 'Éboulement', chance: 100, effects: [{ type: 'fall', target: 'party', metres: 4 }] },
+      { label: 'Trouvaille', chance: 100, effects: [{ type: 'journal', desc: 'PERIL-2' }] },
     ], cleDeFixture('terre'));
     expect(draineCascade(banc.getState)).toEqual(['perilDeScene', 'chuteDe', 'perilDeScene']);
     const j = banc.getState().journal;
@@ -849,8 +849,8 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     // rien. L'insertion passe donc par le tableau que `commitStep` REND, seul chemin que les trois
     // pilotes partagent.
     monte([
-      { label: 'Éboulement', chancePct: 100, effects: [{ type: 'fall', target: 'party', metres: 4 }] },
-      { label: 'Trouvaille', chancePct: 100, effects: [{ type: 'journal', desc: 'PERIL-2' }] },
+      { label: 'Éboulement', chance: 100, effects: [{ type: 'fall', target: 'party', metres: 4 }] },
+      { label: 'Trouvaille', chance: 100, effects: [{ type: 'journal', desc: 'PERIL-2' }] },
     ], cleDeFixture('terre'));
     banc.getState().jetLancer('cascade');
     const p = banc.getState().pendingCascade!;
@@ -867,8 +867,8 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     // devant le dé, et le dé restait pendant. La fenêtre reconnaît ce tableau par le `purpose` du pilote.
     seedBattleRng(3);
     const r = route([
-      { label: 'Éboulement', chancePct: 100, effects: [{ type: 'fall', target: 'party', metres: 4 }] },
-      { label: 'Trouvaille', chancePct: 100, effects: [{ type: 'journal', desc: 'PERIL-2' }] },
+      { label: 'Éboulement', chance: 100, effects: [{ type: 'fall', target: 'party', metres: 4 }] },
+      { label: 'Trouvaille', chance: 100, effects: [{ type: 'journal', desc: 'PERIL-2' }] },
     ]);
     banc.setState({
       battle: null, pendingCascade: null, suspendedCascades: [], journal: [], pendingTest: null,
@@ -891,7 +891,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     // 2ᵉ chute PENDANT le commit de cette étape INSÉRÉE — une poussée à profondeur 2. Le goulot devinait
     // alors l'ancre (`purpose` inconnu hors du slot) et la poussée repartait à l'état du jeu, que le `set`
     // final de « Tout résoudre » écrase : même donnée, deux verdicts (pv 190 contre 165).
-    const deuxChutes = [{ label: 'Éboulement', chancePct: 100, effects: [
+    const deuxChutes = [{ label: 'Éboulement', chance: 100, effects: [
       { type: 'fall', target: 'party', metres: 4 },
       { type: 'fall', target: 'party', metres: 6 },
       { type: 'journal', desc: 'FIN-DU-LOT' },
@@ -932,11 +932,11 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     // suivante re-servirait l'id d'un survivant — deux étapes de même id dans la même cascade, et la
     // couture de continuation lève au visage du joueur.
     monte([
-      { label: 'Abordage', chancePct: 100, effects: [
+      { label: 'Abordage', chance: 100, effects: [
         { type: 'fall', target: 'party', metres: 4 },
         { type: 'transition', scene: { id: 'ailleurs' } },
       ] },
-      { label: 'Jamais joué', chancePct: 100, effects: [{ type: 'journal', desc: 'PERIL-APRES-ARRET' }] },
+      { label: 'Jamais joué', chance: 100, effects: [{ type: 'journal', desc: 'PERIL-APRES-ARRET' }] },
     ], SEA_PERIL_INTERRUPT);
     banc.getState().jetLancer('cascade');
     const apresTroncature = banc.getState().pendingCascade!;
@@ -955,11 +955,11 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     // RECULE et un id déjà porté était re-servi — deux étapes de même id, et la suite d'un dé accrochée
     // au mauvais porteur. Le compteur (`PendingCascade.seq`) ne descend jamais.
     monte([
-      { label: 'Abordage', chancePct: 100, effects: [
+      { label: 'Abordage', chance: 100, effects: [
         { type: 'fall', target: 'party', metres: 4 },
         { type: 'transition', scene: { id: 'ailleurs' } },
       ] },
-      { label: 'Jamais joué', chancePct: 100, effects: [{ type: 'journal', desc: 'PERIL-APRES-ARRET' }] },
+      { label: 'Jamais joué', chance: 100, effects: [{ type: 'journal', desc: 'PERIL-APRES-ARRET' }] },
     ], SEA_PERIL_INTERRUPT);
     const seqOuverture = banc.getState().pendingCascade!.seq;
     expect(seqOuverture, 'la séquence naît avec son compteur, jamais implicite').toBe(2);
@@ -977,11 +977,11 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     // `applyPerilEffectsNow` applique les effets sur-le-champ puis `stopSequence` : la troncature ne
     // doit pas couper l'étape que l'application a glissée derrière elle — ce serait un dé en silence.
     monte([
-      { label: 'Abordage', chancePct: 100, effects: [
+      { label: 'Abordage', chance: 100, effects: [
         { type: 'fall', target: 'party', metres: 4 },
         { type: 'transition', scene: { id: 'ailleurs' } },
       ] },
-      { label: 'Jamais joué', chancePct: 100, effects: [{ type: 'journal', desc: 'PERIL-APRES-ARRET' }] },
+      { label: 'Jamais joué', chance: 100, effects: [{ type: 'journal', desc: 'PERIL-APRES-ARRET' }] },
     ], SEA_PERIL_INTERRUPT);
     const joues = draineCascade(banc.getState);
     expect(joues, 'le dé survit à la troncature ; le péril suivant, non').toEqual(['perilDeScene', 'chuteDe']);

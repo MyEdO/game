@@ -29,8 +29,8 @@ function makeDialogue(): Dialogue {
   return {
     id: 'd-archive', start: { id: 'n1' },
     nodes: [
-      { id: 'n1', speakerId: { id: 'pnj-2' }, desc: 'Bonjour, voyageur.', choices: [{ id: 'salut', label: 'Salut.', next: { id: 'n2' } }] },
-      { id: 'n2', desc: 'Autre chose ?', choices: [{ id: 'non-merci', label: 'Non merci.' }] },
+      { id: 'n1', speakerId: { id: 'pnj-2' }, desc: 'Bonjour, voyageur.', choix: [{ id: 'salut', label: 'Salut.', next: { id: 'n2' } }] },
+      { id: 'n2', desc: 'Autre chose ?', choix: [{ id: 'non-merci', label: 'Non merci.' }] },
     ],
   };
 }

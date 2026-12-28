@@ -12,7 +12,7 @@
       "min": 1,
       "max": 2,
       "label": "Bravoure du Marienburgher !",
-      "outcome": "bravoure",
+      "issue": "bravoure",
       "descRef": {
         "book": "livre-de-base",
         "ch": "09",
@@ -42,7 +42,7 @@
       "min": 3,
       "max": 4,
       "label": "Vous êtes mon meilleur ami !",
-      "outcome": "ami",
+      "issue": "ami",
       "desc": "« Vous êtes mon meilleur ami ! » : Ignorez tous vos Préjugés et toutes vos Animosités existantes.",
       "ops": [
         {
@@ -55,7 +55,7 @@
       "min": 5,
       "max": 6,
       "label": "Pourquoi est-ce que la pièce tourne ?",
-      "outcome": "staggering",
+      "issue": "staggering",
       "desc": "« Pourquoi est-ce que la pièce tourne ? » : À votre tour, vous pouvez soit effectuer un Mouvement, soit une Action, mais pas les deux.",
       "ops": [
         {
@@ -68,7 +68,7 @@
       "min": 7,
       "max": 8,
       "label": "Je vais tous vous prendre un par un !",
-      "outcome": "belligerent",
+      "issue": "belligerent",
       "desc": "« Je vais tous vous prendre un par un ! » : Gagnez Animosité (Tout le monde !).",
       "ops": [
         {
@@ -76,7 +76,7 @@
           "psychType": {
             "id": "animosite"
           },
-          "cible": {
+          "target": {
             "id": "tout"
           }
         }
@@ -87,7 +87,7 @@
       "min": 9,
       "max": 10,
       "label": "Comment je suis arrivé là ?",
-      "outcome": "blackout",
+      "issue": "blackout",
       "desc": "« Comment je suis arrivé là ? » : Vous vous réveillez le lendemain, avec une gueule de bois de tous les diables et peu de souvenirs de ce qui s'est passé. Réussissez un Test de Résistance à l'alcool ou gagnez un État Empoisonné.",
       "ops": [
         {
@@ -170,7 +170,7 @@
                   {
                     "times": {
                       "of": {
-                        "sl": true
+                        "dr": true
                       },
                       "facteur": -1
                     }
@@ -207,7 +207,7 @@
                   {
                     "times": {
                       "of": {
-                        "sl": true
+                        "dr": true
                       },
                       "facteur": -1
                     }
@@ -257,14 +257,14 @@
           "min": 1,
           "max": 2,
           "label": "Bravoure du Marienburgher !",
-          "outcome": "bravoure",
+          "issue": "bravoure",
           "ops": [
             {
               "op": "testMod",
               "amount": 2,
               "unite": "dr",
               "contexte": "psych",
-              "psych": [
+              "psychTypes": [
                 "peur"
               ]
             }
@@ -275,7 +275,7 @@
           "min": 3,
           "max": 4,
           "label": "Vous êtes mon meilleur ami !",
-          "outcome": "ami",
+          "issue": "ami",
           "ops": [
             {
               "op": "ignoreAnimosity"
@@ -287,7 +287,7 @@
           "min": 5,
           "max": 6,
           "label": "Pourquoi est-ce que la pièce tourne ?",
-          "outcome": "staggering",
+          "issue": "staggering",
           "ops": [
             {
               "op": "mouvementOuAction"
@@ -299,14 +299,14 @@
           "min": 7,
           "max": 8,
           "label": "Je vais tous vous prendre un par un !",
-          "outcome": "belligerent",
+          "issue": "belligerent",
           "ops": [
             {
               "op": "grantPsychTrait",
               "psychType": {
                 "id": "animosite"
               },
-              "cible": {
+              "target": {
                 "id": "tout"
               }
             }
@@ -317,7 +317,7 @@
           "min": 9,
           "max": 10,
           "label": "Comment je suis arrivé là ?",
-          "outcome": "blackout",
+          "issue": "blackout",
           "ops": [
             {
               "op": "atExpiry",

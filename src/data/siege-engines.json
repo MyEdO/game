@@ -1386,7 +1386,7 @@
                   "id": "en-flammes"
                 },
                 "value": 2,
-                "valuePerSL": {
+                "valueParDR": {
                   "every": 1,
                   "amount": 1
                 }
@@ -2663,7 +2663,7 @@
                   "id": "en-flammes"
                 },
                 "value": 1,
-                "valuePerSL": {
+                "valueParDR": {
                   "every": 1,
                   "amount": 1
                 }
@@ -2751,7 +2751,7 @@
                   "id": "en-flammes"
                 },
                 "value": 1,
-                "valuePerSL": {
+                "valueParDR": {
                   "every": 1,
                   "amount": 1
                 }

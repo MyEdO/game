@@ -47,7 +47,7 @@ const relance = (id: string) => ({ op: 'rollTable', table: { id } });
 const table = (id: string, rangees: readonly object[]) => ({ id, type: 'tables', kind: 'tiree', label: id, source: SOURCE, die: { n: 1, sides: 10 }, entries: rangees });
 
 const CAT = catalogueAvec({
-  'books.json': [{ id: SOURCE.book, type: 'books', label: 'Livre de la fixture', abbr: 'F.+', language: 'VF', folder: null }],
+  'books.json': [{ id: SOURCE.book, type: 'books', label: 'Livre de la fixture', abbr: 'F.+', langue: 'VF', folder: null }],
   'skills.json': [{ id: COMPETENCE, type: 'skills', label: 'Compétence de la fixture', characteristic: 'dexterite', acces: 'base', source: SOURCE }],
   'tables.json': [
     table('fixture-table-jouee', [{ min: 1, max: 10, ops: [{ op: 'heal', amount: 1 }] }]),

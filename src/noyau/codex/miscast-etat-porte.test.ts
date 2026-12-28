@@ -11,7 +11,7 @@ import { conditionLabel } from '../../data';
 poserLeDataset('imparfaites', (livre) => livre.map((t) => t.id !== 'miscast-colere' ? t : { ...t, entries: [{
   id: 'colere-de-fixture', min: 1, max: 100, label: 'Colère de fixture',
   test: {
-    test: { skill: { id: 'resistance' }, difficulty: 'difficile' }, onFail: [],
+    test: { skill: { id: 'resistance' }, difficulty: 'difficile' }, echec: [],
     onFailHard: { dr: -4, ops: [{ op: 'condition', id: { id: 'inconscient' }, value: 1, carried: true, durationRounds: { dice: { n: 1, sides: 10 } } }] },
   },
   source: { book: 'livre-de-base', page: 1 },

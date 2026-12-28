@@ -182,7 +182,7 @@ function inspecteurDeScene(s: SessionDEdition, branches?: readonly string[]): (C
     ], 'liste'),
     choix('scene/integrite', t('ecran.editeur.scene.integrite'), [
       boutonDEdition('scene/integrite/aucune', nonDit, scalaire({ integrite: null }), scene.integrite === undefined),
-      ...integritesDeLieu(s.catalogue, scene.integrite).map(({ integrite, palier, tenu }) => boutonDEdition(`scene/integrite/${integrite.regle.id}/${palier.id}`, palier.label, scalaire({ integrite }), tenu)),
+      ...integritesDeLieu(s.catalogue, scene.integrite).map(({ integrite, palier, tenu }) => boutonDEdition(`scene/integrite/${integrite.rule.id}/${palier.id}`, palier.label, scalaire({ integrite }), tenu)),
     ], 'liste'),
     ...effondrementDeLaScene(scene),
     ...musiqueDeLaScene(scene),

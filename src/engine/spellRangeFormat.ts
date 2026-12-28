@@ -19,7 +19,7 @@ function motsDeLaMesure(f: Formula): string {
   if (typeof f === 'number') return String(f);
   if ('bonusOf' in f) return t('spellFmt.bonusOf', { char: CHAR_LABELS[f.bonusOf] });
   if ('charOf' in f) return CHAR_LABELS[f.charOf];
-  if ('sl' in f) return t('spellFmt.dr');
+  if ('dr' in f) return t('spellFmt.dr');
   if ('sum' in f) return f.sum.map(motsDeLaMesure).join(' + ');
   if ('times' in f) return f.times.facteur === 0.5 ? `${motsDeLaMesure(f.times.of)} ÷ 2` : `${motsDeLaMesure(f.times.of)} × ${motsDeLaMesure(f.times.facteur)}`;
   return '?'; // dés/rolled/indiceOf n'apparaissent pas en portée/cible/durée
@@ -38,7 +38,7 @@ export function formatSpellRange(r: SpellRange): string {
     case 'self': return t('spellFmt.self');
     case 'touch': return t('spellFmt.touch');
     case 'distance': return t('spellFmt.distance', { n: fmtMeasure(r.value), unit: unitWord(r.value, r.unite) });
-    case 'special': return r.text;
+    case 'special': return r.texte;
   }
 }
 
@@ -61,7 +61,7 @@ export function formatSpellTarget(t2: SpellTarget): string {
     case 'area': return formatZdE(t2);
     case 'navire': return t('spellFmt.navire');
     case 'decor': return t2.quoi.map((q) => t(`spellFmt.${q}`)).join(', ');
-    case 'bete': case 'special': return t2.text;
+    case 'bete': case 'special': return t2.texte;
   }
 }
 
@@ -93,6 +93,6 @@ export function formatSpellDuration(d: SpellDuration, cat: Catalogue = catalogue
     case 'clock': return t('spellFmt.clock', { n: mesureDeLaDuree(d), unit: clockUnit(d.unite, d.value !== 1 || !!d.de), plus: fragmentPlus(d.plus, cat) });
     case 'untilDawn': return t('spellFmt.untilDawn');
     case 'prochaineFete': return t('spellFmt.prochaineFete', { fetes: ouListe(d.fetes.map((f) => garanti(entreeDe('calendarIntercalary', f, cat), f, 'jour intercalaire').label)) });
-    case 'special': return d.text;
+    case 'special': return d.texte;
   }
 }

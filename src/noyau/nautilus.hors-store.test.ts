@@ -276,7 +276,7 @@ describe('sans code (DPG 30 l.151-167)', () => {
   } as LivreDeTest);
   const sc: typeof groupeAuNautilus = { ...groupeAuNautilus, construire: (idNeuf, c) => {
     const contenu = groupeAuNautilus.construire(idNeuf, c);
-    contenu.scene!.entities = contenu.scene!.entities.map((e) => (e.id === 'nautilus' ? { ...e, vehicule: { id: BATHYSCAPHE }, postes: [{ engin: { id: LANCEUR }, side: 'proue', ammo: { [MINE]: 1 }, crewIds: ['nautilus-tube-1', 'nautilus-aide-1'] }] } as typeof e : e));
+    contenu.scene!.entities = contenu.scene!.entities.map((e) => (e.id === 'nautilus' ? { ...e, vehicule: { id: BATHYSCAPHE }, postes: [{ engin: { id: LANCEUR }, side: 'proue', munitions: { [MINE]: 1 }, crewIds: ['nautilus-tube-1', 'nautilus-aide-1'] }] } as typeof e : e));
     return contenu;
   } };
 

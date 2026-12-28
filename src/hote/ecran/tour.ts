@@ -122,10 +122,10 @@ function vehiculeDeLActif(combatants: Combatant[], c: Combatant, cat: Catalogue)
       const etat = coque.conditions[i];
       if (!etat) return p;
       const { id, roundsLeft: n } = etat;
-      const dits = [n && t('ecran.vehicule.etat.rounds', { n, s: n > 1 ? 's' : '' }), entreeDe('etats', id, cat)?.recover?.enjeu].filter(Boolean);
+      const dits = [n && t('ecran.vehicule.etat.rounds', { n, s: n > 1 ? 's' : '' }), entreeDe('etats', id, cat)?.recover?.stake].filter(Boolean);
       return { ...p, id: `vehicule/${p.id}`, detail: dits.length ? dits.join(' ') : null };
     }),
-    ...(fiche?.bords ?? []).map((b) => puce(`bord/${b.id}`, t(b.ferme ? 'ecran.bord.ferme' : 'ecran.bord.ouvert'), t('ecran.jauge', { courant: tenues(b.id), max: b.places }))),
+    ...(fiche?.bords ?? []).map((b) => puce(`bord/${b.id}`, t(b.closed ? 'ecran.bord.ferme' : 'ecran.bord.ouvert'), t('ecran.jauge', { courant: tenues(b.id), max: b.places }))),
     ...(coque.postes ?? []).filter((p) => p.horsService).map((p) => puce(`horsService/${p.item.uid}`, p.item.label, t('ecran.piece.horsService'), null, 'alerte')),
     ...(piece?.cout ? [puce('piece', piece.item.label, `${piece.cout.points} ${entreeDe('jauges', piece.cout.en.id, cat)?.label}`, null, refus ? 'alerte' : 'neutre')] : []),
     ...(refus ? [ligne('piece/refus', refus, 'alerte')] : []),

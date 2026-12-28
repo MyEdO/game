@@ -6,6 +6,7 @@ import { ecartsDuDeDeLaTable, plageSchema } from '../../grammaire/valeurs/plages
 import { enumNomme } from '../../grammaire/valeurs/enums';
 import { testFixeSchema, porteurDeTestFixe } from '../../grammaire/mecanique/tests';
 import { idDe } from '../../grammaire/ref';
+import { waterExposureAutoSchema } from '../../grammaire/expositionALEau';
 
 export const file = 'water-exposure.json';
 export const famille = 'config';
@@ -16,23 +17,13 @@ export const waterTableSchema = enumNomme({ 'source-d-eau': 'Source d’eau', 'b
 /** MSRC 16 l.25/37 */
 export const waterAppliesToSchema = enumNomme({ ingestion: 'Ingestion', immersion: 'Immersion' });
 
-/** Union PLATE (pas `discriminatedUnion` — `woundsLost` a 2 formes selon `op`, discriminant non-unique
- *  sur `kind` seul). */
-const waterExposureAutoSchema = z.union([
-  nommerChamps(z.strictObject({ kind: z.literal('woundsRemaining'), op: z.literal('<='), value: z.number() }), { kind: { label: 'Type' }, op: { label: 'Opération' }, value: { label: 'Valeur' } }, { label: 'Blessures restantes au plus' }),
-  nommerChamps(z.strictObject({ kind: z.literal('woundsLost'), op: z.literal('>='), value: z.number() }), { kind: { label: 'Type' }, op: { label: 'Opération' }, value: { label: 'Valeur' } }, { label: 'Blessures perdues au moins' }),
-  nommerChamps(z.strictObject({ kind: z.literal('woundsLost'), op: z.literal('between'), ...plageSchema.shape }), { kind: { label: 'Type' }, op: { label: 'Opération' }, ...metaDesChamps(plageSchema, { exigees: true }) }, { label: 'Blessures perdues entre' }),
-  nommerChamps(z.strictObject({ kind: z.literal('perCondition'), condition: idDe('etat') }), { kind: { label: 'Type' }, condition: { label: 'Condition' } }, { label: 'Par État' }),
-  nommerChamps(z.strictObject({ kind: z.literal('hasCondition'), condition: idDe('etat') }), { kind: { label: 'Type' }, condition: { label: 'Condition' } }, { label: 'Sous un État' }),
-]);
-
 const doc = document(
   'water-exposure',
   famille,
   {
   test: testFixeSchema,
-  rollModPerNegativeSL: z.number(),
-  modifiers: z.array(
+  modDuJetParDRNegatif: z.number(),
+  modificateurs: z.array(
     nommerChamps(z.strictObject({
       id: z.string(),
       label: z.string(),
@@ -68,11 +59,11 @@ const doc = document(
   },
   {
     test: { label: "Test d'exposition", hint: "Compétence et difficulté du Test déclenché par l'exposition à l'eau" },
-    rollModPerNegativeSL: {
+    modDuJetParDRNegatif: {
       label: 'Malus par DR négatif (jet de maladie)',
       hint: "Modificateur ajouté au tirage de la maladie, +10 par DR négatif du Test d'exposition",
     },
-    modifiers: {
+    modificateurs: {
       label: 'Modificateurs',
       hint: "Modificateurs de Test par source d'eau/état, appliqués à l'ingestion et/ou l'immersion",
     },

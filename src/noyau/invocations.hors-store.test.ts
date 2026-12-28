@@ -122,15 +122,15 @@ describe('le profil que la créature tient du lanceur (VDM 04 l.481 ; VDM 08 l.4
   });
 
   it('son Mouvement est celui du lanceur', () => {
-    expect(effectiveMovement(invoquer({ mouvement: true })[0], CAT)).toBe(effectiveMovement(lu('lanceur'), CAT));
+    expect(effectiveMovement(invoquer({ movement: true })[0], CAT)).toBe(effectiveMovement(lu('lanceur'), CAT));
     expect(effectiveMovement(lu('lanceur'), CAT)).toBe(6);
   });
 });
 
 describe('le nombre et l’Indice par DR', () => {
   const OP: OpDInvocation = {
-    op: 'summon', creature: { id: CREATURE }, count: { sum: [{ bonusOf: 'force-mentale' }, { sl: true }] },
-    countPerSL: { every: 2, amount: { sum: [{ bonusOf: 'force-mentale' }, { sl: true }] }, de: 'option' },
+    op: 'summon', creature: { id: CREATURE }, count: { sum: [{ bonusOf: 'force-mentale' }, { dr: true }] },
+    countParDR: { every: 2, amount: { sum: [{ bonusOf: 'force-mentale' }, { dr: true }] }, de: 'option' },
   };
 
   it('BFM + DR, et BFM + DR de plus par palier payé à l’option (LDB 50 l.94)', () => {
@@ -145,23 +145,23 @@ describe('le nombre et l’Indice par DR', () => {
     expect(cransDOption({ ...SORT_DE_ZONE, effects }, 5, CAT)).toEqual([2, 4]);
     const valeur = (op: OpDInvocation) => opValue(op, lu('lanceur'), lu('lanceur'), { refEnemy: lu('cible'), horizon: 3, catalogue: CAT });
     const doublee = { every: 1, amount: { bonusOf: 'force-mentale' } } as const;
-    expect(valeur({ ...OP, count: 1, countPerSL: doublee })).toBeGreaterThan(valeur({ ...OP, count: 1, countPerSL: { every: 1, amount: 1 } }));
+    expect(valeur({ ...OP, count: 1, countParDR: doublee })).toBeGreaterThan(valeur({ ...OP, count: 1, countParDR: { every: 1, amount: 1 } }));
   });
 
   it('l’ajout s’arrête à son plafond (VDM 10 l.398)', () => {
-    expect(invoquer({ countPerSL: { every: 1, amount: 1, max: 5 } }, { issue: issueDeMarge(9) })).toHaveLength(6);
+    expect(invoquer({ countParDR: { every: 1, amount: 1, max: 5 } }, { issue: issueDeMarge(9) })).toHaveLength(6);
   });
 
   it('l’Indice d’un Trait ajouté monte au DR, jusqu’au plafond (VDM 08 l.374)', () => {
     const indice = (sl: number) => {
       const avant = invoques().length;
-      return invoquer({ addTraits: [{ id: 'crainte-du-banc' as never, value: 1, indicePerSL: { every: 2, amount: 1, max: 3 } }] }, { issue: issueDeMarge(sl) })[avant].traits?.find((t) => t.id === 'crainte-du-banc')?.value;
+      return invoquer({ addTraits: [{ id: 'crainte-du-banc' as never, value: 1, indiceParDR: { every: 2, amount: 1, max: 3 } }] }, { issue: issueDeMarge(sl) })[avant].traits?.find((t) => t.id === 'crainte-du-banc')?.value;
     };
     expect([0, 4, 12].map(indice)).toEqual([1, 3, 4]);
   });
 
   it('la phrase de l’op dit l’échelle, son plafond, le profil et la prise', () => {
-    const dite = humanizeOp({ ...OP, countPerSL: { every: 1, amount: 1, max: 5 }, characteristics: { force: 50 }, mouvement: true, empoigne: true }, CAT);
+    const dite = humanizeOp({ ...OP, countParDR: { every: 1, amount: 1, max: 5 }, characteristics: { force: 50 }, movement: true, empoigne: true }, CAT);
     expect(dite).toContain('(+1 par DR, 5 au plus)');
     expect(dite).toContain('Force : 50');
     expect(dite).toContain('Mouvement du lanceur');
@@ -249,7 +249,7 @@ describe('ce qu’un Sort garde cesse ensemble (LDB 46 l.160 ; LRCC 23 l.69)', (
     lancerTout('lanceur', 'cible');
     expect(tenu()).toEqual([1, 1, 1]);
     const lignes: Applique = [];
-    crochetsDeBlessure(g, banc.setState).onDissiper(lu('cible'), { op: 'dissiper', sorts: 'tous' }, lignes, undefined);
+    crochetsDeBlessure(g, banc.setState).onDissiper(lu('cible'), { op: 'dissiper', spells: 'tous' }, lignes, undefined);
     expect(tenu()).toEqual([0, 0, 0]);
     expect(lignes.some((l) => l.sorte === 'zone' && l.issue === 'dissipee')).toBe(true);
   });

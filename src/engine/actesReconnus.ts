@@ -38,7 +38,7 @@ function manqueAuNiveauSuivant(c: Combatant, char: CharKey, cat: Catalogue): boo
 
 /** Le fait `fait` de `c` est-il celui que vise l'acte `acte` ? */
 export function acteVise(acte: Omit<ActeReconnu, 'cle' | 'uneFoisPar'>, c: Combatant, fait: FaitAccompli, cat: Catalogue): boolean {
-  const { cible, test, objets, activites, avantLaCaracteristique: avant } = acte;
+  const { target: cible, test, objets, activites, avantLaCaracteristique: avant } = acte;
   return acte.trigger === fait.trigger
     && (!test || (!!fait.test && viseLeTest(test, { ...fait.test, ...fait.test.teste }, cat)))
     && (!cible || (!!fait.victime && evalCondition(cible, { flags: {}, gameTime: 0, party: [], target: buildActorView(fait.victime, cat), caster: buildActorView(c, cat) }, cat)))

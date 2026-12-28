@@ -60,7 +60,7 @@ describe('apparences d’objets des porteurs sans instance (#2948)', () => {
   it('sans choix d’auteur, les armes du trait sans clé apparence', () => {
     const armes = armesDEntite(findTrappingById, undefined, { traits }, catalogueDuProcessus());
     expect(armes.map((w) => armeDeDessin(w, undefined, catalogueDuProcessus()))).toEqual(renderWeaponsFromTraits(traits, undefined, catalogueDuProcessus()).map((w) => armeDeDessin(w, undefined, catalogueDuProcessus())));
-    for (const arme of armes) expect(arme).not.toHaveProperty('apparence');
+    for (const arme of armes) expect(arme).not.toHaveProperty('appearance');
   });
 
   it('projette la variante admise du trait par son id de trapping', () => {

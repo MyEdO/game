@@ -170,7 +170,7 @@ export function fluxDEnvers(effet: EffectOp, personne: Personne | undefined, ami
     for (const o of effet.ops) {
       if (o.op !== 'grantPsychTrait' || o.envers !== 'personneChoisie') continue;
       const { envers: _envers, resistanceSiAmis, ...trait } = o;
-      const pose: Flow = { kind: 'effet', effet: { ...effet, ops: [{ ...trait, cible: refDeCible(ciblePsy.individu(personne.id)) }] } };
+      const pose: Flow = { kind: 'effet', effet: { ...effet, ops: [{ ...trait, target: refDeCible(ciblePsy.individu(personne.id)) }] } };
       steps.push(amis && resistanceSiAmis ? { kind: 'test', test: resistanceSiAmis, reussite: EMPTY_FLOW, echec: pose } : pose);
     }
   }

@@ -94,7 +94,7 @@ function refusDeLEtablissement(s: Jeu, effet: Engendrer, sorte: PlaceService['ki
 export function refusDEngendrer(s: Jeu & Partial<CatalogueDeLaPartie>, effet: Engendrer): RaisonDuRefus | null {
   const { sortie } = generateurDe(effet, catalogueDu(s));
   if (sortie.genre === 'etablissement') return refusDeLEtablissement(s, effet, sortie.sorte);
-  if (sortie.genre === 'heros') return regle(sortie.regle.id, catalogueDu(s)) ? null : { motif: 'regleEteinte', regle: sortie.regle };
+  if (sortie.genre === 'heros') return regle(sortie.rule.id, catalogueDu(s)) ? null : { motif: 'regleEteinte', regle: sortie.rule };
   const { entityId } = effet;
   if (!entityId) return null;
   if (rencontreEngagee(s)) return { motif: 'batailleEnCours' };
@@ -202,7 +202,7 @@ function ecrireLaSortie(get: Get, set: Set, gen: Generateur, lus: Des, effet: En
   if (sortie.genre === 'affaire') {
     const text = gen.etapes.filter((etape) => rangees[etape.id] !== undefined).map((etape) => t('engendrer.affaire.etape', { etape: dataLabel(etape.label), resultat: rangeeDeLEtape(etape, rangees, cat).libelle })).join(' ');
     const porteur = porteurDuFlow(get(), porteurId);
-    poserLObjectif(get, set, { id: gen.id, titre: gen.label, text, tirage, ...(porteur ? { porteur } : {}) });
+    poserLObjectif(get, set, { id: gen.id, titre: gen.label, texte: text, tirage, ...(porteur ? { porteur } : {}) });
     return [];
   }
   const perdue = [entreeDeConsequencePerdue({ libelle: dataLabel(gen.label) }, 'cible')];

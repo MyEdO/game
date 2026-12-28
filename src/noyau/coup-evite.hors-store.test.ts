@@ -160,7 +160,7 @@ describe('« Comment ça a pu rater ? » : le coup évité ne laisse rien aux au
       H.pos = { x: 10, y: 10 };
       T.pos = { x: 10, y: 11 };
       imposerLesD100(...Array<number>(40).fill(100));
-      applyCast(banc.getState, banc.setState, PASSE, E, [H], { ...(SORT_A_DEGATS as object), domainId: { id: 'cieux' } } as typeof SORT_A_DEGATS, { ...INCANTATION_CRITIQUE, isCritical: critique }, false, ...(critique ? ['critique' as const] : []));
+      applyCast(banc.getState, banc.setState, PASSE, E, [H], { ...(SORT_A_DEGATS as object), domain: { id: 'cieux' } } as typeof SORT_A_DEGATS, { ...INCANTATION_CRITIQUE, isCritical: critique }, false, ...(critique ? ['critique' as const] : []));
       while (!banc.getState().pendingFateSave) expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(100), () => 'subir'), 'chemin : une étape du coup').toBeDefined();
       expect(vivant(banc, T.id).wounds.current, 'il attend le choix').toBe(12);
       trancher(banc, H, issue);

@@ -81,7 +81,7 @@ describe('coutures du héros en combat (#2312)', () => {
     expect(partages(grp(id), cbt(id))).toEqual([]);
     const effets = [
       { type: 'giveTrapping', objet: { id: 'corde' }, heroId: id },
-      { type: 'learnSpell', sort: { id: 'sommeil' }, heroId: id },
+      { type: 'learnSpell', spell: { id: 'sommeil' }, heroId: id },
       { type: 'inflictDisease', disease: 'vers-de-carie', heroId: id },
       { type: 'inflictTrauma', trauma: { id: 'fracture-bras-mineure' }, location: 'brasD', heroId: id },
       { type: 'giveSin', amount: 1, heroId: id },

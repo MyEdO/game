@@ -40,9 +40,9 @@ const entreeChangee = <T extends { readonly id: string }>(doc: readonly T[], id:
 const DOMAINES = 'est absent du catalogue des domaines';
 
 const PORTEURS = [
-  { porteur: 'spells.json › domainId', schema: schemaSorts, doc: (v: unknown) => entreeChangee(spellsJson, 'forme-bestiale', (e) => ({ ...e, domainId: v })), connue: 'feu', refus: DOMAINES },
-  { porteur: 'arcane-phenomena.json › windSaturationEffects[].domainId', schema: schemaPhenomenes, doc: (v: unknown) => ({ ...phenomenesJson, windSaturationEffects: entreeChangee(phenomenesJson.windSaturationEffects, 'saturation-vie', (e) => ({ ...e, domainId: v })) }), connue: 'cieux', refus: DOMAINES },
-  { porteur: 'damage-types.json › domaine', schema: schemaTypesDeDegats, doc: (v: unknown) => entreeChangee(damageTypesJson, 'magie-flamboyante', (e) => ({ ...e, domaine: v })), connue: 'mort', refus: DOMAINES },
+  { porteur: 'spells.json › domain', schema: schemaSorts, doc: (v: unknown) => entreeChangee(spellsJson, 'forme-bestiale', (e) => ({ ...e, domain: v })), connue: 'feu', refus: DOMAINES },
+  { porteur: 'arcane-phenomena.json › windSaturationEffects[].domain', schema: schemaPhenomenes, doc: (v: unknown) => ({ ...phenomenesJson, windSaturationEffects: entreeChangee(phenomenesJson.windSaturationEffects, 'saturation-vie', (e) => ({ ...e, domain: v })) }), connue: 'cieux', refus: DOMAINES },
+  { porteur: 'damage-types.json › domain', schema: schemaTypesDeDegats, doc: (v: unknown) => entreeChangee(damageTypesJson, 'magie-flamboyante', (e) => ({ ...e, domain: v })), connue: 'mort', refus: DOMAINES },
   {
     porteur: 'traits.json › capabilities.spellDomainImmunity',
     schema: schemaTraits,
@@ -77,9 +77,9 @@ const LISTES = [
     doc: (liste: unknown) => ({ ...phenomenesJson, phenomena: entreeChangee(phenomenesJson.phenomena, 'caverne-de-l-attache', (e) => ({ ...e, niMods: e.niMods?.map((m) => ({ ...m, scope: { ...m.scope, domains: liste } })) })) }),
   },
   {
-    porteur: 'arcane-phenomena.json › tables[].entries[].domainIds',
+    porteur: 'arcane-phenomena.json › tables[].entries[].domains',
     schema: schemaPhenomenes,
-    doc: (liste: unknown) => ({ ...phenomenesJson, tables: entreeChangee(phenomenesJson.tables, 'vdm-flux-magique', (e) => ({ ...e, entries: e.entries.map((r, i) => (i === 0 ? { ...r, domainIds: liste } : r)) })) }),
+    doc: (liste: unknown) => ({ ...phenomenesJson, tables: entreeChangee(phenomenesJson.tables, 'vdm-flux-magique', (e) => ({ ...e, entries: e.entries.map((r, i) => (i === 0 ? { ...r, domains: liste } : r)) })) }),
   },
 ];
 

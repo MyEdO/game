@@ -12,7 +12,7 @@ import { ouvrageDActiviteSchema, type OuvrageFixe } from '../data/schemas/gramma
 
 const source = { book: 'livre-de-test', page: 1 };
 const cat = catalogueDeTest({
-  'books.json': [{ id: 'livre-de-test', type: 'books', label: 'Livre de test', abbr: 'T', language: 'VF', folder: null }],
+  'books.json': [{ id: 'livre-de-test', type: 'books', label: 'Livre de test', abbr: 'T', langue: 'VF', folder: null }],
   'regles.json': [BAREME_DE_TEST],
   'trappings.json': [
     { id: 'objet-d-argent', type: 'trappings', label: 'Objet', accord: 'masculin', categorie: 'trapping', subType: null, availability: 'rare', qualities: [], price: { gold: 0, silver: 5, brass: 0 }, source },

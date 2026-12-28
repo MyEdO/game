@@ -491,8 +491,8 @@ describe.each([
   });
 
   it.each(['pietre', 'normale', 'grande'])('préserve les couchages combinés et la qualité %s', (quality) => {
-    const rest = { auberge: true, maison: false, camp: true, quality };
-    const restZones = [{ rect, places: { auberge: false, maison: true, camp: true }, quality }];
+    const rest = { auberge: true, maison: false, camp: true, qualiteDuRepos: quality };
+    const restZones = [{ rect, places: { auberge: false, maison: true, camp: true }, qualiteDuRepos: quality }];
     const chargee = lire({ ...scene('s1'), rest, restZones });
     expect(chargee.rest).toStrictEqual(rest);
     expect(chargee.restZones).toStrictEqual(restZones);
@@ -532,7 +532,7 @@ describe('parseProject — offre de l’établissement', () => {
   const typeDeService = 'hebergement-de-test';
   const cat = catalogueDeTest({
     ...livreDe(CAT),
-    'books.json': [{ id: livre, type: 'books', label: 'Livre de test', abbr: 'LDT', language: 'VF', folder: null }],
+    'books.json': [{ id: livre, type: 'books', label: 'Livre de test', abbr: 'LDT', langue: 'VF', folder: null }],
     'lieux-services.json': [...LIVRE_DES_SERVICES_DE_CARTE['lieux-services.json'], { id: typeDeService, type: 'lieux-services', label: 'Hébergement de test', icon: 'repos/lit', hebergement: true }],
   });
 
@@ -543,7 +543,7 @@ describe('parseProject — offre de l’établissement', () => {
   }
 
   it('préserve la qualité et les couchages d’auberge sourcées', () => {
-    const rest = { quality: 'grande', couchages: [{ id: 'chambre', source: { book: livre, page: 1 } }] };
+    const rest = { qualiteDuRepos: 'grande', couchages: [{ id: 'chambre', source: { book: livre, page: 1 } }] };
     expect(lireLHebergement(rest)).toStrictEqual(rest);
   });
 

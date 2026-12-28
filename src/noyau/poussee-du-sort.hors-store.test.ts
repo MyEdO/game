@@ -20,13 +20,13 @@ const CAP = 'jetRegler@incantation#directionDePoussee';
 
 /** Un Sort de fixture : sa Zone d'Effet de rayon BFM autour du lanceur, qui l'exclut, pousse chacune de ses cibles. */
 const sortQuiPousse = (id: string, push: Record<string, unknown>, missile = false): Sort => ({
-  id, type: 'spells', label: id, family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 4,
+  id, type: 'spells', label: id, famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 4,
   range: { kind: 'self' }, target: { kind: 'area', span: 'radius', metres: BFM, excludesCaster: true }, duration: { kind: 'instant' },
   desc: 'Sort de test.', source: SOURCE, ...(missile ? { missile: true, damage: 0 } : {}),
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'push', metres: BFM, ...push }] } as Effet },
 });
 
-const REPOUSSE = sortQuiPousse('repousse-de-test', { perSL: { every: 2, formule: BFM, de: 'option' }, impact: { damage: 'distance' } });
+const REPOUSSE = sortQuiPousse('repousse-de-test', { parDR: { every: 2, formule: BFM, de: 'option' }, impact: { damage: 'distance' } });
 const PROJETTE = sortQuiPousse('projette-de-test', { direction: 'auChoix' }, true);
 const BOUSCULE = sortQuiPousse('bouscule-de-test', { impact: { damage: 7, personnages: true } });
 
@@ -37,7 +37,7 @@ const rangee = (id: string, min: number, max: number, direction: 'N' | 'S'): Tab
 /** Une table de projection : 1-5 au Nord, 6-10 au Sud, tirée à la porte des jets (enjeu, rangées à id). */
 const PROJECTION: Table = {
   id: 'table-de-projection-de-test', type: 'tables', kind: 'tiree', label: 'Projection de test', die: { n: 1, sides: 10 }, source: SOURCE,
-  enjeu: { key: { dataset: 'combat', kind: ENJEU_DE_PROJECTION.id } },
+  stake: { key: { dataset: 'combat', kind: ENJEU_DE_PROJECTION.id } },
   entries: [rangee('nord', 1, 5, 'N'), rangee('sud', 6, 10, 'S')],
 } as Table;
 const PROJETTE_SUR_TABLE: Sort = { ...REPOUSSE, id: 'projette-sur-table-de-test', effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'rollTable', table: { id: PROJECTION.id } }] } as Effet } };

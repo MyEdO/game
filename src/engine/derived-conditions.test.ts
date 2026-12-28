@@ -71,7 +71,7 @@ function jourDePneumonie(c: Combatant, success: boolean): Applique {
 function pneumoniqueGrave(over: Partial<Combatant> = {}): { c: Combatant; log: Applique } {
   const c = hero({ diseases: [maladieAuxDes('pneumonie', seq([5, 5, 5]))!], ...over });
   const log = jourDePneumonie(c, false);
-  expect(c.diseases![0].symptoms.find((s) => s.symptom === 'fievre')!.severity).toBe('grave');
+  expect(c.diseases![0].symptoms.find((s) => s.symptom === 'fievre')!.gravite).toBe('grave');
   return { c, log };
 }
 
@@ -95,7 +95,7 @@ describe('Fièvre (Grave) → l’État Inconscient est MATÉRIALISÉ (LDB 20 l.
     const { c } = pneumoniqueGrave();
     const log = applyOps(c, [{ op: 'attenuateSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'fievre' } }], { auteurId: null, idNeuf: idsDeTest, defaultUntilTime: MINUTES_PER_DAY });
     // L'instance n'est PAS mutée : c'est la sévérité EFFECTIVE qui redescend, le temps de l'effet.
-    expect(c.diseases![0].symptoms.find((s) => s.symptom === 'fievre')!.severity).toBe('grave');
+    expect(c.diseases![0].symptoms.find((s) => s.symptom === 'fievre')!.gravite).toBe('grave');
     expect(severiteEffective(c, 'pneumonie', c.diseases![0].symptoms.find((s) => s.symptom === 'fievre')!), 'grave → moderee').toBe('moderee');
     expect(stacks(c, 'inconscient')).toBe(0);
     expect(faitsDe(log)).toContainEqual(porte('-', 'inconscient', { category: 'symptoms', id: 'fievre' }));
@@ -130,7 +130,7 @@ describe('Fièvre (Grave) → l’État Inconscient est MATÉRIALISÉ (LDB 20 l.
    *  de (Grave), son palier n'émet plus l'op) retire le pion, marquage compris. */
   it('l’extinction NATURELLE du fait (le palier n’émet plus) retire le pion, marquage compris', () => {
     const { c } = pneumoniqueGrave();
-    c.diseases![0].symptoms = c.diseases![0].symptoms.map((s) => (s.symptom === 'fievre' ? { ...s, severity: undefined } : s));
+    c.diseases![0].symptoms = c.diseases![0].symptoms.map((s) => (s.symptom === 'fievre' ? { ...s, gravite: undefined } : s));
     const log = syncDerivedConditions(c);
     expect(faitsDe(log), 'aucun fait de perte au journal').toContainEqual(porte('-', 'inconscient', { category: 'symptoms', id: 'fievre' }));
     expect(stacks(c, 'inconscient')).toBe(0);
@@ -290,7 +290,7 @@ describe('la réconciliation reste BON MARCHÉ et sans dérive sur une suite de 
       // B contracte à son tour, PENDANT la réconciliation de A (applyOps clôt par `syncDerivedConditions`).
       applyOps(b, [{ op: 'contractDisease', disease: { id: 'pneumonie' } }], { auteurId: null, idNeuf: idsDeTest, onTempsDeMaladie: auxDes(seq([5, 5, 5])) });
       b.diseases![0].phase = 'active';
-      b.diseases![0].symptoms = b.diseases![0].symptoms.map((s) => (s.symptom === 'fievre' ? { ...s, severity: 'grave' as const } : s));
+      b.diseases![0].symptoms = b.diseases![0].symptoms.map((s) => (s.symptom === 'fievre' ? { ...s, gravite: 'grave' as const } : s));
       applyOps(b, [], { auteurId: null, idNeuf: idsDeTest });
     });
     try {

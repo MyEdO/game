@@ -19,7 +19,7 @@ describe('l’IA ne valorise pas une op sans objet sur sa cible (#6720)', () => 
   /** MUTATION : retirer le `case 'damageArmour'` d'`opSansObjet` (`engine/ops.ts`) — le cuir absent vaut encore. */
   it.each<GameOp>([
     { op: 'augmentWeapon', addQualities: ['magique'] },
-    { op: 'damageArmour', material: 'cuir' },
+    { op: 'damageArmour', matiere: 'cuir' },
     { op: 'suppressPsych' },
     { op: 'deitySkillMod', mod: -10, pick: 'all', durationHours: 1 },
   ])('$op sur une cible où elle n’a rien à viser vaut 0', (o) => {

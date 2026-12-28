@@ -13,7 +13,7 @@ const roleA = {
 };
 const roleB = { ...roleA, id: 'timonier-de-fixture', label: 'Timonier de test' };
 const livre = {
-  'books.json': [{ id: source.book, type: 'books', label: 'Livre des Rôles de test', abbr: 'LRT', language: null, folder: null }],
+  'books.json': [{ id: source.book, type: 'books', label: 'Livre des Rôles de test', abbr: 'LRT', langue: null, folder: null }],
   'crew-roles.json': [roleA, roleB],
 } satisfies LivreDeTest;
 const cat = catalogueDeTest(livre);

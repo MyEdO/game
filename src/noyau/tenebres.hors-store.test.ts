@@ -30,7 +30,7 @@ const CAT = catalogueAvec({
   'regles.json': [{
     id: CAVE.id, type: 'regles', label: 'Cave du banc', desc: 'Fixture.', source,
     tenebres: {
-      course: { kind: 'test', test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire', requireSL: 3, noSupport: true }, reussite: VIDE, echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: A_TERRE }, value: 1 }] } } },
+      course: { kind: 'test', test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire', drRequis: 3, noSupport: true }, reussite: VIDE, echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: A_TERRE }, value: 1 }] } } },
       seulPorteur: [{ op: 'testMod', amount: -15, sense: 'vue' }, { op: 'incomingAttackMod', mode: 'distance', amount: 25 }],
     },
   }],
@@ -52,7 +52,7 @@ function ouvrir({ regle = CAVE, sol = 'dalle-du-banc', lumiere = 'tenebres', cat
   const banc = ouvrirLeBanc({ catalogue: cat });
   const ids = combattants.map((c) => c.id);
   const scene = { id: 's', label: 's', dimensions: { w: 14, h: 1 }, ambiance: 'interieur', metresPerTile: 2, ambientLight: lumiere, layers: [{ z: 0, tiles: Array<string>(14).fill(sol) }],
-    entities: [], dialogues: [], triggers: [], encounters: [], flags: {}, integrite: { regle, score: 0 } } as unknown as Scene;
+    entities: [], dialogues: [], triggers: [], encounters: [], flags: {}, integrite: { rule: regle, score: 0 } } as unknown as Scene;
   const battle = { combatants: combattants, order: ids, baseOrder: ids, turn: 0, round: 1, acted: false, action: null, movementUsed: 0,
     movedPreAction: false, reachable: new Map(), log: [], over: null, zones: [] } as unknown as BattleState;
   banc.setState({ scene, mode: 'battle', party: combattants.filter((c) => c.kind === 'heros'), pendingCascade: null, battle });

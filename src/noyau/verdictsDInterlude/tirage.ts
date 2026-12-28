@@ -44,7 +44,7 @@ export function evenementDuJet(tableId: string, jet: number, cat: Catalogue = ca
 /** L'enjeu du tirage sur la table d'intermède `tableId` (`enjeu`) : son texte et la règle dont la table est l'outil.
  *  LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5 */
 export function enjeuDuTirage(tableId: string, cat: Catalogue = catalogueDuProcessus()): CatalogStake {
-  const { key } = garanti(tableDIntermede(tableId, cat).enjeu, tableId, 'enjeu du tirage');
+  const { key } = garanti(tableDIntermede(tableId, cat).stake, tableId, 'enjeu du tirage');
   return { key: { ...key } };
 }
 
@@ -96,7 +96,7 @@ export const accueilliAuLieu = (h: Combatant, s: EtatDesConditions): boolean => 
 export function activitesHorsAccueil(h: Combatant, s: EtatDesConditions) {
   const refus = accueilRefuseA(h, s);
   const exceptions = refus?.exceptions;
-  return refus && { faction: refus.faction, activites: exceptions && regleActive(exceptions.regle.id, catalogueDu(s)) ? [...exceptions.activites] : [] };
+  return refus && { faction: refus.faction, activites: exceptions && regleActive(exceptions.rule.id, catalogueDu(s)) ? [...exceptions.activites] : [] };
 }
 
 /** Les tables d'événements entre lesquelles choisit `h` dans l'état `s` : la sienne (`tableDuHeros`), puis chaque table

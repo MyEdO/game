@@ -38,7 +38,7 @@ it('lit le dé de salve dans chaque catalogue et refuse deux dés', () => {
   const salve = (n: number, sides: number) => catalogueDeTest({ 'artillery-misfire.json': {
     id: 'salve-temoin', type: 'artillery-misfire', label: 'Salve témoin', source, die: { n, sides },
     entries: [{ id: 'incident-temoin', label: 'Incident témoin', min: n, max: n * sides,
-      location: 'random', perSalveIndex: false, destroyed: false, note: 'Incident témoin.' }],
+      localisation: 'random', perSalveIndex: false, destroyed: false, note: 'Incident témoin.' }],
   } });
   const a = salve(1, 10);
   const b = salve(1, 6);

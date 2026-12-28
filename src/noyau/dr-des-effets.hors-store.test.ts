@@ -46,7 +46,7 @@ const CATALOGUES: Record<Coeur, Catalogue> = {
   '4e': catalogueAvec({ 'talents.json': [TALENT_AU_DR, TALENT_HORS_COMBAT] }, JEU_DE_TEST.composition),
   '5e': catalogueAvec({ 'talents.json': [TALENT_AU_DR, TALENT_A_L_AVANTAGE, TALENT_HORS_COMBAT] }, JEU_DE_TEST_5E.composition),
 };
-const PRIERE = { id: 'temoin', label: 'Témoin', ecole: 'Béni', family: 'beni', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 } } as never;
+const PRIERE = { id: 'temoin', label: 'Témoin', ecole: 'Béni', famille: 'beni', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 } } as never;
 const COMPETENCES = ['escalade', 'commandement', 'priere', 'corps-a-corps', 'guerison'] as const;
 
 /** Un porteur à 43 partout dont un effet porte `bonus` DR à chaque Compétence des Tests joués ici. */
@@ -66,7 +66,7 @@ afterEach(() => { vi.restoreAllMocks(); });
 
 const testDeScene = (h: Combatant, coeur: Coeur): Banc => {
   const banc = banqueAvec([h], coeur, true);
-  runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'escalade' }, difficulty: 'intermediaire', requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW));
+  runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'escalade' }, difficulty: 'intermediaire', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
   return banc;
 };
 const issueDeScene = (banc: Banc): Issue => {
@@ -198,7 +198,7 @@ describe('le DR de l’effet, une fois sur un dé choisi, relu ou annoncé (CRB 
   });
 
   it('le DR borné à un Domaine juge le seul sort de ce Domaine, une fois (CRB 046 l.17)', () => {
-    const sort = (domaine: string) => ({ id: 'arcane', label: 'Arcane', ecole: 'Magie des Arcanes', family: 'arcane', domainId: { id: domaine }, cn: 0 }) as never;
+    const sort = (domaine: string) => ({ id: 'arcane', label: 'Arcane', ecole: 'Magie des Arcanes', famille: 'arcane', domain: { id: domaine }, cn: 0 }) as never;
     const mage = (bonus: number) => porteur(0, {
       skills: [{ id: 'langue', spec: 'magick', advances: 1, characteristic: 'intelligence' }],
       activeEffects: [{ label: 'Augures', bonus: 0, duration: { scale: 'rounds', left: 9 }, drBonus: [{ skill: { id: 'langue', spec: 'magick' }, domaine: 'cieux', bonus }] }],
@@ -345,7 +345,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s, le lancement lit les modifica
     const c = mage({ mutations: [{ ...pendante, roll: 1 }] as never });
     const nu = valeurs(mage());
     expect(valeurs(c)).toEqual({ ...nu, langue: nu.langue.map((v) => v - 10) });
-    const lu = previewCast(banqueAvec([c], coeur).getState(), { missile: false }, c, c, spells.find((s) => s.family === 'arcane')!, { success: false }, cat);
+    const lu = previewCast(banqueAvec([c], coeur).getState(), { missile: false }, c, c, spells.find((s) => s.famille === 'arcane')!, { success: false }, cat);
     expect(lu.mods).toEqual([expect.objectContaining({ label: pendante.label, value: -10 })]);
     expect(lu.base + lu.mods.reduce((n, l) => n + l.value, 0)).toBe(lu.target);
   });

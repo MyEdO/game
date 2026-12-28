@@ -66,7 +66,7 @@ const cat = catalogueDeTest({
     },
     {
       id: 'chemise-de-mailles', type: 'trappings', label: 'Chemise de mailles', accord: 'feminin', categorie: 'armor',
-      subType: { id: 'mailles' }, loc: 'Corps', pa: 2, qualities: [{ id: 'flexible' }],
+      subType: { id: 'mailles' }, localisation: 'Corps', pa: 2, qualities: [{ id: 'flexible' }],
       availability: null, price: null,
       source: { ...source, page: 300 },
     },
@@ -74,10 +74,10 @@ const cat = catalogueDeTest({
   'spells.json': [
     {
       id: 'putrefaction', type: 'spells', label: 'Putréfaction', desc: 'Sort de la fixture.',
-      family: 'mineure', ecole: 'Magie mineure', subType: null, cn: 0, source: { ...source, page: 241 },
-      range: { kind: 'distance', value: 1, unite: 'm' }, target: { kind: 'special', text: 'Spécial' }, duration: { kind: 'instant' },
+      famille: 'mineure', ecole: 'Magie mineure', subType: null, cn: 0, source: { ...source, page: 241 },
+      range: { kind: 'distance', value: 1, unite: 'm' }, target: { kind: 'special', texte: 'Spécial' }, duration: { kind: 'instant' },
       effects: { kind: 'sequence', etapes: [
-        { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'damageArmour', material: 'cuir' }] } },
+        { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'damageArmour', matiere: 'cuir' }] } },
       ] },
     },
   ],
@@ -86,7 +86,7 @@ const trapping = (id: string) => entreeDe('trappings', id, cat);
 
 /** Profil de créature de fixture : seules ses Caractéristiques, ses Traits et ses Talents comptent ici. */
 const creature = (armure?: TraitInstance, talents: CreatureData['talents'] = []): CreatureData => ({
-    id: 'ours', type: 'creatures', label: 'Fixture', title: null, folder: null,
+    id: 'ours', type: 'creatures', label: 'Fixture', titre: null, folder: null,
     char: { M: 4, 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 40, sociabilite: 30, B: 15 },
     traits: armure ? [armure] : [], optionals: [], skills: [], talents, trappings: [], spells: [],
     source: { book: 'livre-de-base', page: 0 }, appearance: { species: 'humains-reiklander' },
@@ -127,12 +127,12 @@ describe('Perforante contre l’Armure du Trait (LDB 62 l.270)', () => {
 describe('Projectile du Domaine des Cieux contre l’Armure du Trait (LDB 48 l.106)', () => {
   it('les PA de métal du Trait sont ignorés', () => {
     const sergent = profil(MAILLES);
-    expect(domainMissileMods(sergent, { domainId: { id: 'cieux' } }, 'corps', effectiveArmourAt(sergent, 'corps'), cat)).toEqual({ apIgnored: 2, bonusDamage: 0 });
+    expect(domainMissileMods(sergent, { domain: { id: 'cieux' } }, 'corps', effectiveArmourAt(sergent, 'corps'), cat)).toEqual({ apIgnored: 2, bonusDamage: 0 });
   });
   it('la peau et la matière inconnue ne sont pas ignorées', () => {
     for (const armure of [PEAU, SANS_MATIERE]) {
       const c = profil(armure);
-      expect(domainMissileMods(c, { domainId: { id: 'cieux' } }, 'corps', effectiveArmourAt(c, 'corps'), cat).apIgnored).toBe(0);
+      expect(domainMissileMods(c, { domain: { id: 'cieux' } }, 'corps', effectiveArmourAt(c, 'corps'), cat).apIgnored).toBe(0);
     }
   });
 });

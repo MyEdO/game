@@ -27,7 +27,7 @@ const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
 type SortDeTest = NonNullable<LivreDeTest['spells.json']>[number];
 
 const commun: SortDeTest = {
-  id: 'sort-commun', label: 'Sort du premier livre', type: 'spells', ecole: 'Magie des Arcanes', family: 'arcane',
+  id: 'sort-commun', label: 'Sort du premier livre', type: 'spells', ecole: 'Magie des Arcanes', famille: 'arcane',
   subType: null, cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'livre-de-base', page: 238 },
 };
 const exclusif: SortDeTest = { ...commun, id: 'sort-exclusif', label: 'Sort exclusif' };
@@ -336,7 +336,7 @@ it('nomme le Trait psychologique porté et son groupe sous le catalogue de la pa
   const livre = (lettre: string) => catalogueDeTest({
     'groups.json': [{ id: groupe, type: 'groups', label: `Groupe ${lettre}` }],
     'psychology.json': [{
-      id: type, type: 'psychology', marqueCouleur: '#c0301e', rendu: null, label: `Psychologie ${lettre}`, cibles: ['groupe', 'individu'],
+      id: type, type: 'psychology', marqueCouleur: '#c0301e', rendu: null, label: `Psychologie ${lettre}`, targets: ['groupe', 'individu'],
       source: { book: 'livre-de-base', page: 1 },
     }],
   });

@@ -538,7 +538,7 @@ describe('le logement de la réserve', () => {
     expect(avecLieu({ noeud, depuis: 'hier' })).toBe('sceneInvalide');
     expect(avecLieu({ noeud: a('nulle-part'), depuis })).toBe('sceneInvalide');
     expect(avecLieu({ noeud: { lieu: 'ailleurs' }, depuis })).toBe('sceneInvalide');
-    expect(lire((s) => { (s.data.worldMap!.places[0].services![0] as { rest: unknown }).rest = { quality: 'BOGUS', couchages: 42 }; })).toBe('sceneInvalide');
+    expect(lire((s) => { (s.data.worldMap!.places[0].services![0] as { rest: unknown }).rest = { qualiteDuRepos: 'BOGUS', couchages: 42 }; })).toBe('sceneInvalide');
   });
 
   it('la sauvegarde refuse un séjour passé inversé, superposé, hors de l’horloge ou qu’aucun nœud de sa carte ne porte', () => {
@@ -584,7 +584,7 @@ describe('le logement de la réserve', () => {
   });
 
   it('la salle commune expose aux risques de son offre le membre qui y dort, même sans repas, et la bande de Contagion le résout (ACE 04 l.247)', () => {
-    const asile = etablissement('asile', { couchages: [couchage('commune', 0, { disease: { id: 'courante-galopante' }, pourcent: 100 })] });
+    const asile = etablissement('asile', { couchages: [couchage('commune', 0, { disease: { id: 'courante-galopante' }, pct: 100 })] });
     const banc = bancALaReserve([hero('temoin')], [hero('dormeur')], carteDeTest([asile]));
     banc.getState().installerLeMembre('dormeur', a('asile'));
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
@@ -592,7 +592,7 @@ describe('le logement de la réserve', () => {
   });
 
   it('le risque du repas est tiré à minuit et celui du couchage à l’aube, chacun une fois', () => {
-    const risque = { disease: { id: 'courante-galopante' }, pourcent: 100 } as const;
+    const risque = { disease: { id: 'courante-galopante' }, pct: 100 } as const;
     const asile = etablissement('asile', { couchages: [couchage('commune', 0, risque), couchage('repas', 0, risque)] });
     const banc = bancALaReserve([hero('temoin')], [hero('dormeur')], carteDeTest([asile]));
     const risques = () => risquesDeContagion(banc.getState);
@@ -640,7 +640,7 @@ describe('les candidats du logement désignés par la carte de l’état', () =>
 describe('le niveau qui change le repos d’un établissement de la carte de l’état', () => {
   const GRAND_RELAIS = etablissement('grand-relais', { qualiteDuRepos: 'normale', couchages: [couchage('chambre'), couchage('repas')] }, undefined, HEBERGEMENT_A_NIVEAUX);
   const carte = () => carteDeTest([...ETABLISSEMENTS, GRAND_RELAIS]);
-  const developper = { kind: 'effet', effet: { type: 'developper', cible: { lieu: { id: LIEU }, etablissement: { id: GRAND_RELAIS.id } } } } as const;
+  const developper = { kind: 'effet', effet: { type: 'developper', target: { lieu: { id: LIEU }, etablissement: { id: GRAND_RELAIS.id } } } } as const;
 
   it('sert la qualité du niveau atteint au membre qui y loge, et la carte rechargée la garde', () => {
     const banc = bancALaReserve([hero('temoin')], [hero('membre')], carte());
@@ -979,7 +979,7 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
   });
 
   it('la Contraction d’un membre hors du groupe logé à une salle commune à risque se résout dans l’appel d’entretien : l’appelant n’en reçoit aucune (MyEdO/game#5803)', () => {
-    const asile = etablissement('asile', { couchages: [couchage('commune', 0, { disease: { id: 'courante-galopante' }, pourcent: 100 })] });
+    const asile = etablissement('asile', { couchages: [couchage('commune', 0, { disease: { id: 'courante-galopante' }, pct: 100 })] });
     const banc = bancAuLieu([hero('temoin')], []);
     banc.setState({ worldMap: carteDeTest([asile]) });
     seedBattleRng(10);
@@ -1050,7 +1050,7 @@ describe('la note d’un établissement payant (LDB 66 l.12-16, MyEdO/game#5906)
   });
 
   it('la nuit impayable clôt le séjour : le membre quitte l’établissement, n’y est exposé à aucun risque et dort comme un membre sans logement', () => {
-    const risque = { disease: { id: 'courante-galopante' }, pourcent: 100 } as const;
+    const risque = { disease: { id: 'courante-galopante' }, pct: 100 } as const;
     const banc = bancAuLieu([hero('temoin')], [aLaBourse('fauche', 5, { wounds: blessuresDeBase(12, 3) })]);
     banc.setState({ worldMap: carteDeTest([etablissement('auberge', { couchages: [couchage('commune', 8, risque), couchage('repas', 3)] })]) });
     banc.getState().installerLeMembre('fauche', a('auberge'));

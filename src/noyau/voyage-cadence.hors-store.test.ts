@@ -300,7 +300,7 @@ describe('descente FLUVIALE COMMANDÉE (#91) — routine sans modale par jet', (
   });
 
   it('#351 : un péril-à-choix (Barrage) injecté en cadence COMMANDÉE bascule le jour en INTERACTIF (pas de résolution silencieuse)', () => {
-    const routeWithPeril = { ...get().worldMap!.routes[0], riverPerils: [{ perilId: 'barrage', chancePct: 100 }] };
+    const routeWithPeril = { ...get().worldMap!.routes[0], riverPerils: [{ perilId: 'barrage', chance: 100 }] };
     const plan = planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), routeWithPeril, 'barge-fluviale', { cadence: 'commande' })!;
     set({ travelPlan: plan, worldMap: { ...get().worldMap!, routes: [routeWithPeril] } } as never);
     runRiverDays(get, set);

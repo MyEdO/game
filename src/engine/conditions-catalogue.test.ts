@@ -37,7 +37,7 @@ function livre(membre: NonNullable<GroupeDeTest['inclut']>[number], resolveHeals
   return {
     ...LIVRE_DE_LA_PSYCHOLOGIE,
     'sizes.json': {
-      id: 'sizes', type: 'sizes', label: 'Tailles de test', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' },
+      id: 'sizes', type: 'sizes', label: 'Tailles de test', value: {}, provenanceDeLaValeur: { maison: 'fixture' },
       blessures: BLESSURES_DU_BANC, cranCRB: tailles, compteAuSurnombre: tailles, shipboardEnc: tailles, vehicleEnc: tailles, footprintSide: tailles,
     },
     'groups.json': [

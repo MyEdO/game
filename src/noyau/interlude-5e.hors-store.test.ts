@@ -105,13 +105,13 @@ it('une Activité sous une règle optionnelle ne se propose ni ne s’ouvre sans
 describe('Income : un échec rend la moitié (CRB 048 l.153), là où le LDB tombe à zéro sur un Échec Stupéfiant (LDB 08 l.110)', () => {
   /** Les bandes de chaque livre, telles que leur texte les donne. */
   const INCOME = auLivre('revenus', 'fx-income', 'core-rulebook-5e', {
-    outcomes: [{ on: 'reussite', resolver: 'income', payoutPct: 100 }, { on: 'echec', resolver: 'income', payoutPct: 50 }],
+    issues: [{ on: 'reussite', resolver: 'income', payoutPct: 100 }, { on: 'echec', resolver: 'income', payoutPct: 50 }],
   });
   const REVENUS = auLivre('revenus', 'fx-revenus', 'livre-de-base', {
-    outcomes: [
+    issues: [
       { on: 'reussite', resolver: 'income', payoutPct: 100 },
-      { on: 'echec', minSL: -5, resolver: 'income', payoutPct: 50 },
-      { on: 'echec', maxSL: -6, resolver: 'income', payoutPct: 0 },
+      { on: 'echec', drMin: -5, resolver: 'income', payoutPct: 50 },
+      { on: 'echec', drMax: -6, resolver: 'income', payoutPct: 0 },
     ],
   });
 

@@ -19,9 +19,9 @@ const priest = (cult: string, sin: number, kind: 'beni' | 'invocation' = 'invoca
     wounds: blessuresDeBase(12), weapons: [], movement: 4,
   })) as unknown as Combatant;
 
-const miracle: SpellLike = { label: 'Lame de fond', ecole: 'Miracle', cn: null, family: 'invocation' };
-const blessing: SpellLike = { label: 'Bénédiction de Bataille', ecole: 'Bénédiction', cn: null, family: 'beni' };
-const arcane: SpellLike = { label: 'Trait', ecole: 'Sort', cn: 0, family: 'arcane' };
+const miracle: SpellLike = { label: 'Lame de fond', ecole: 'Miracle', cn: null, famille: 'invocation' };
+const blessing: SpellLike = { label: 'Bénédiction de Bataille', ecole: 'Bénédiction', cn: null, famille: 'beni' };
+const arcane: SpellLike = { label: 'Trait', ecole: 'Sort', cn: 0, famille: 'arcane' };
 
 describe('Gating Péché des cultes (MDG 11 l.148 — Stromfels, GodData.sinLocks)', () => {
   it('la donnée Stromfels porte le verrou RAW : Invocation ≥ 2, Béni ≥ 5', () => {
@@ -35,14 +35,14 @@ describe('Gating Péché des cultes (MDG 11 l.148 — Stromfels, GodData.sinLock
 
   it('Invocation verrouillée dès 2 Points de Péché (pas à 1)', () => {
     expect(prayerSinLock(priest('stromfels', 1), miracle)).toBeNull();
-    expect(prayerSinLock(priest('stromfels', 2), miracle)).toEqual({ family: 'invocation', threshold: 2, cult: 'stromfels' });
-    expect(prayerSinLock(priest('stromfels', 7), miracle)).toEqual({ family: 'invocation', threshold: 2, cult: 'stromfels' });
+    expect(prayerSinLock(priest('stromfels', 2), miracle)).toEqual({ famille: 'invocation', threshold: 2, cult: 'stromfels' });
+    expect(prayerSinLock(priest('stromfels', 7), miracle)).toEqual({ famille: 'invocation', threshold: 2, cult: 'stromfels' });
   });
 
   it('Béni verrouillé dès 5 Points de Péché (pas à 4) — le prêtre à 4 Péchés garde ses Bénédictions', () => {
     const p = priest('stromfels', 4, 'beni');
     expect(prayerSinLock(p, blessing)).toBeNull();
-    expect(prayerSinLock(priest('stromfels', 5, 'beni'), blessing)).toEqual({ family: 'beni', threshold: 5, cult: 'stromfels' });
+    expect(prayerSinLock(priest('stromfels', 5, 'beni'), blessing)).toEqual({ famille: 'beni', threshold: 5, cult: 'stromfels' });
   });
 
   it('un culte SANS sinLocks (Sigmar, LDB) ne verrouille jamais ; un Sort arcanique n’est jamais gaté', () => {

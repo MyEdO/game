@@ -55,8 +55,8 @@ export const premierEviteSchema = z.discriminatedUnion('quoi', [
   }), metaDuPremierEvite)),
   /** Le Test qu'un Trait Psychologique impose, réussi d'office. RM 48 l.153 */
   variante('Test de Psychologie', nommerChamps(z.strictObject({
-    ...champsDuPremierEvite, quoi: z.literal('testDePsy'), psych: ref('psychology'),
-  }), { ...metaDuPremierEvite, psych: { label: 'Trait psychologique résisté' } })),
+    ...champsDuPremierEvite, quoi: z.literal('testDePsy'), psychType: ref('psychology'),
+  }), { ...metaDuPremierEvite, psychType: { label: 'Trait psychologique résisté' } })),
 ]);
 /** Les Activités que le porteur prend de plus à chaque interlude. DPG 34 l.243 */
 export const modDesActivitesSchema = variante('Activités', nommerChamps(z.strictObject({ ...champsDuModDAttribut, attr: z.literal('activites') }), metaDuModDAttribut));

@@ -43,7 +43,7 @@
     ],
     "profil": {
      "label": "Fhluger'dagh",
-     "title": "Démon mineur",
+     "titre": "Démon mineur",
      "named": true,
      "char": {
       "M": 4,
@@ -104,7 +104,7 @@
     ],
     "profil": {
      "label": "Gustav Fondleburger",
-     "title": "Bourgeois humain (Argent 2)",
+     "titre": "Bourgeois humain (Argent 2)",
      "named": true,
      "char": {
       "M": 4,
@@ -167,10 +167,10 @@
        "spec": "habituellement sous le comptoir"
       },
       {
-       "text": "auberge La Diligence"
+       "texte": "auberge La Diligence"
       },
       {
-       "text": "graines (pour nourrir Noiraud)"
+       "texte": "graines (pour nourrir Noiraud)"
       }
      ],
      "descRef": {
@@ -203,7 +203,7 @@
     ],
     "profil": {
      "label": "Noiraud",
-     "title": "Corbeau",
+     "titre": "Corbeau",
      "named": true,
      "char": {
       "M": 2,
@@ -285,7 +285,7 @@
     ],
     "profil": {
      "label": "Herpin Stiggerwurt",
-     "title": "Villageois humain (Bronze 3)",
+     "titre": "Villageois humain (Bronze 3)",
      "named": true,
      "char": {
       "M": 4,
@@ -361,7 +361,7 @@
     ],
     "profil": {
      "label": "Gunnar et Hultz",
-     "title": "Cocher humain (Argent 2)",
+     "titre": "Cocher humain (Argent 2)",
      "named": true,
      "char": {
       "M": 4,
@@ -422,13 +422,13 @@
      ],
      "trappings": [
       {
-       "text": "corne de cocher"
+       "texte": "corne de cocher"
       },
       {
        "id": "gants"
       },
       {
-       "text": "manteau (chaud et épais)"
+       "texte": "manteau (chaud et épais)"
       }
      ],
      "descRef": {
@@ -462,7 +462,7 @@
     ],
     "profil": {
      "label": "Isolde von Strudeldorf",
-     "title": "Héritier humain (Or 1)",
+     "titre": "Héritier humain (Or 1)",
      "named": true,
      "char": {
       "M": 4,
@@ -556,7 +556,7 @@
     ],
     "profil": {
      "label": "Janna Elleiner",
-     "title": "Serviteur humain (Argent 3)",
+     "titre": "Serviteur humain (Argent 3)",
      "named": true,
      "char": {
       "M": 4,
@@ -637,7 +637,7 @@
     ],
     "profil": {
      "label": "Marie Schultz",
-     "title": "Garde d'honneur humain (Argent 3)",
+     "titre": "Garde d'honneur humain (Argent 3)",
      "named": true,
      "char": {
       "M": 4,
@@ -763,7 +763,7 @@
     ],
     "profil": {
      "label": "Ernst Heidlemann",
-     "title": "Sorcier novice humain (Bronze 3)",
+     "titre": "Sorcier novice humain (Bronze 3)",
      "named": true,
      "char": {
       "M": 4,
@@ -840,10 +840,10 @@
      ],
      "trappings": [
       {
-       "text": "livre"
+       "texte": "livre"
       },
       {
-       "text": "sac de voyage"
+       "texte": "sac de voyage"
       }
      ],
      "spells": [
@@ -882,7 +882,7 @@
     ],
     "profil": {
      "label": "Phillipe Descartes",
-     "title": "Prostitué humain (Bronze 1)",
+     "titre": "Prostitué humain (Bronze 1)",
      "named": true,
      "char": {
       "M": 4,
@@ -1039,13 +1039,13 @@
      ],
      "trappings": [
       {
-       "text": "49/67"
+       "texte": "49/67"
       },
       {
-       "text": "dés (2 paires dont 1 pipée)"
+       "texte": "dés (2 paires dont 1 pipée)"
       },
       {
-       "text": "jeu de cartes marquées (avec 5 as en plus)"
+       "texte": "jeu de cartes marquées (avec 5 as en plus)"
       }
      ],
      "descRef": {
@@ -1078,7 +1078,7 @@
     ],
     "profil": {
      "label": "Fredrick",
-     "title": "Portier",
+     "titre": "Portier",
      "named": true,
      "skills": [
       {
@@ -1132,7 +1132,7 @@
     ],
     "profil": {
      "label": "Artur",
-     "title": "Forgeron",
+     "titre": "Forgeron",
      "named": true,
      "skills": [
       {
@@ -1205,7 +1205,7 @@
     ],
     "profil": {
      "label": "Rolf Hurtsis",
-     "title": "Bandit mutant (Bronze 1)",
+     "titre": "Bandit mutant (Bronze 1)",
      "named": true,
      "char": {
       "M": 4,
@@ -1300,7 +1300,7 @@
     ],
     "profil": {
      "label": "Terenz",
-     "title": "Bandit mutant (Bronze 1)",
+     "titre": "Bandit mutant (Bronze 1)",
      "named": true,
      "char": {
       "M": 4,
@@ -1365,7 +1365,7 @@
     ],
     "profil": {
      "label": "Mikael",
-     "title": "Bandit mutant (Bronze 1)",
+     "titre": "Bandit mutant (Bronze 1)",
      "named": true,
      "char": {
       "M": 4,
@@ -1426,7 +1426,7 @@
     ],
     "profil": {
      "label": "Johann",
-     "title": "Bandit mutant (Bronze 1)",
+     "titre": "Bandit mutant (Bronze 1)",
      "named": true,
      "char": {
       "M": 4,
@@ -1487,7 +1487,7 @@
     ],
     "profil": {
      "label": "Erik",
-     "title": "Bandit mutant (Bronze 1)",
+     "titre": "Bandit mutant (Bronze 1)",
      "named": true,
      "char": {
       "M": 4,
@@ -1548,7 +1548,7 @@
     ],
     "profil": {
      "label": "Knud Cratinx",
-     "title": "Hors-la-loi mutant (Bronze 2)",
+     "titre": "Hors-la-loi mutant (Bronze 2)",
      "named": true,
      "char": {
       "M": 4,
@@ -1616,7 +1616,7 @@
      ],
      "trappings": [
       {
-       "text": "2 CO 3/13"
+       "texte": "2 CO 3/13"
       },
       {
        "id": "arbalete"
@@ -1625,10 +1625,10 @@
        "id": "arme-simple"
       },
       {
-       "text": "anneau (valant 3 CO)"
+       "texte": "anneau (valant 3 CO)"
       },
       {
-       "text": "médaillon en argent (valant 1 CO)"
+       "texte": "médaillon en argent (valant 1 CO)"
       }
      ],
      "descRef": {
@@ -1661,7 +1661,7 @@
     ],
     "profil": {
      "label": "Magnus Pflaster",
-     "title": "Sergent patrouilleur routier humain (Argent 4)",
+     "titre": "Sergent patrouilleur routier humain (Argent 4)",
      "named": true,
      "char": {
       "M": 4,
@@ -1766,7 +1766,7 @@
        }
       },
       {
-       "text": "cheval avec selle et harnais"
+       "texte": "cheval avec selle et harnais"
       }
      ],
      "descRef": {
@@ -1799,7 +1799,7 @@
     ],
     "profil": {
      "label": "Baldwin, Leopold, Sunna, Willirun",
-     "title": "Patrouilleur routier humain (Argent 2)",
+     "titre": "Patrouilleur routier humain (Argent 2)",
      "named": true,
      "char": {
       "M": 4,
@@ -1908,7 +1908,7 @@
        "id": "veste-de-cuir"
       },
       {
-       "text": "cheval avec selle et harnais"
+       "texte": "cheval avec selle et harnais"
       }
      ],
      "descRef": {
@@ -1941,7 +1941,7 @@
     ],
     "profil": {
      "label": "Anida Pflaster",
-     "title": "Doktor humain (Argent 5)",
+     "titre": "Doktor humain (Argent 5)",
      "named": true,
      "char": {
       "M": 4,
@@ -2002,7 +2002,7 @@
      ],
      "trappings": [
       {
-       "text": "sacoche médicale contenant : des bandages (autant que nécessaire), des potions de guérison (6), des outils professionnels (Médecin), une licence accordée par une guilde, et tous les autres biens que vous jugerez nécessaires à son voyage"
+       "texte": "sacoche médicale contenant : des bandages (autant que nécessaire), des potions de guérison (6), des outils professionnels (Médecin), une licence accordée par une guilde, et tous les autres biens que vous jugerez nécessaires à son voyage"
       }
      ],
      "descRef": {
@@ -2039,7 +2039,7 @@
     ],
     "profil": {
      "label": "Johann Hindersson",
-     "title": "Péager humain (Bronze 5)",
+     "titre": "Péager humain (Bronze 5)",
      "named": true,
      "char": {
       "M": 4,
@@ -2146,7 +2146,7 @@
        "id": "veste-de-cuir"
       },
       {
-       "text": "44 sc"
+       "texte": "44 sc"
       }
      ],
      "descRef": {
@@ -2179,7 +2179,7 @@
     ],
     "profil": {
      "label": "Aleanora 'Al' Basfond",
-     "title": "Péager halfling (Bronze 5)",
+     "titre": "Péager halfling (Bronze 5)",
      "named": true,
      "char": {
       "M": 3,
@@ -2313,7 +2313,7 @@
        "id": "vetements"
       },
       {
-       "text": "44 sous de cuivre (plus 16 pistoles d'argent et 3 couronnes d'or cachées ailleurs)"
+       "texte": "44 sous de cuivre (plus 16 pistoles d'argent et 3 couronnes d'or cachées ailleurs)"
       }
      ],
      "descRef": {
@@ -2346,7 +2346,7 @@
     ],
     "profil": {
      "label": "Charlotte-Samantha Maiers",
-     "title": "Sergent patrouilleur humain (Argent 4)",
+     "titre": "Sergent patrouilleur humain (Argent 4)",
      "named": true,
      "char": {
       "M": 4,
@@ -2476,13 +2476,13 @@
        "id": "bouclier"
       },
       {
-       "text": "cheval de monte avec selle et harnais"
+       "texte": "cheval de monte avec selle et harnais"
       },
       {
        "id": "corde"
       },
       {
-       "text": "cotte de maille"
+       "texte": "cotte de maille"
       },
       {
        "id": "dague"
@@ -2491,10 +2491,10 @@
        "id": "arme-simple"
       },
       {
-       "text": "escadron de 5 patrouilleurs routiers"
+       "texte": "escadron de 5 patrouilleurs routiers"
       },
       {
-       "text": "insigne de son rang"
+       "texte": "insigne de son rang"
       },
       {
        "id": "cape"
@@ -2515,7 +2515,7 @@
        "id": "vetements"
       },
       {
-       "text": "38 pistoles d'argent"
+       "texte": "38 pistoles d'argent"
       }
      ],
      "descRef": {
@@ -2548,7 +2548,7 @@
     ],
     "profil": {
      "label": "Heinrich Steele",
-     "title": "Capitaine patrouilleur routier humain (Or 1)",
+     "titre": "Capitaine patrouilleur routier humain (Or 1)",
      "named": true,
      "char": {
       "M": 4,
@@ -2707,10 +2707,10 @@
        "id": "bouclier"
       },
       {
-       "text": "chapeau et cape de qualité"
+       "texte": "chapeau et cape de qualité"
       },
       {
-       "text": "cheval de guerre léger avec sa selle et son harnais"
+       "texte": "cheval de guerre léger avec sa selle et son harnais"
       },
       {
        "id": "corde"
@@ -2725,7 +2725,7 @@
        "id": "arme-simple"
       },
       {
-       "text": "insigne de son rang"
+       "texte": "insigne de son rang"
       },
       {
        "id": "pistolet"
@@ -2737,7 +2737,7 @@
        }
       },
       {
-       "text": "unité de 8-12 (ou jusqu'à 16-24) patrouilleurs routiers"
+       "texte": "unité de 8-12 (ou jusqu'à 16-24) patrouilleurs routiers"
       },
       {
        "id": "veste-de-cuir"
@@ -2746,7 +2746,7 @@
        "id": "vetements"
       },
       {
-       "text": "1d10 couronnes d'or"
+       "texte": "1d10 couronnes d'or"
       }
      ],
      "descRef": {
@@ -2816,7 +2816,7 @@
         "valeurs": [
          {
           "repere": "nom-complet",
-          "valeur": "Kastor Aloysius Lieberung",
+          "value": "Kastor Aloysius Lieberung",
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -2825,7 +2825,7 @@
          },
          {
           "repere": "salutation",
-          "valeur": "Cher Herr Lieberung",
+          "value": "Cher Herr Lieberung",
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -2834,7 +2834,7 @@
          },
          {
           "repere": "heritier",
-          "valeur": "le dernier parent vivant de feu le baronet Lieberung",
+          "value": "le dernier parent vivant de feu le baronet Lieberung",
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -2843,7 +2843,7 @@
          },
          {
           "repere": "manoir",
-          "valeur": "manoir de Lieberung",
+          "value": "manoir de Lieberung",
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -2852,7 +2852,7 @@
          },
          {
           "repere": "civilite",
-          "valeur": "Herr Lieberung",
+          "value": "Herr Lieberung",
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -2861,7 +2861,7 @@
          },
          {
           "repere": "nom",
-          "valeur": "Kastor Lieberung",
+          "value": "Kastor Lieberung",
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -2876,7 +2876,7 @@
         "valeurs": [
          {
           "repere": "nom-complet",
-          "valeur": "Kastelle Aloysia Lieberung",
+          "value": "Kastelle Aloysia Lieberung",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -2885,7 +2885,7 @@
          },
          {
           "repere": "salutation",
-          "valeur": "Chère Frau Lieberung",
+          "value": "Chère Frau Lieberung",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -2894,7 +2894,7 @@
          },
          {
           "repere": "heritier",
-          "valeur": "la dernière parente vivante de feu le baronet Lieberung",
+          "value": "la dernière parente vivante de feu le baronet Lieberung",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -2903,7 +2903,7 @@
          },
          {
           "repere": "manoir",
-          "valeur": "manoir de Lieberung",
+          "value": "manoir de Lieberung",
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -2912,7 +2912,7 @@
          },
          {
           "repere": "civilite",
-          "valeur": "Frau Lieberung",
+          "value": "Frau Lieberung",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -2921,7 +2921,7 @@
          },
          {
           "repere": "nom",
-          "valeur": "Kastelle Lieberung",
+          "value": "Kastelle Lieberung",
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -2936,7 +2936,7 @@
         "valeurs": [
          {
           "repere": "nom-complet",
-          "valeur": "Kipernius Theodosius Havrebas",
+          "value": "Kipernius Theodosius Havrebas",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -2945,7 +2945,7 @@
          },
          {
           "repere": "salutation",
-          "valeur": "Cher Herr Havrebas",
+          "value": "Cher Herr Havrebas",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -2954,7 +2954,7 @@
          },
          {
           "repere": "heritier",
-          "valeur": "le dernier parent vivant de feu le baronet Havrebas",
+          "value": "le dernier parent vivant de feu le baronet Havrebas",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -2963,7 +2963,7 @@
          },
          {
           "repere": "manoir",
-          "valeur": "manoir de Havrebas",
+          "value": "manoir de Havrebas",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -2972,7 +2972,7 @@
          },
          {
           "repere": "civilite",
-          "valeur": "Herr Havrebas",
+          "value": "Herr Havrebas",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -2981,7 +2981,7 @@
          },
          {
           "repere": "nom",
-          "valeur": "Krisper Havrebas",
+          "value": "Krisper Havrebas",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -2996,7 +2996,7 @@
         "valeurs": [
          {
           "repere": "nom-complet",
-          "valeur": "Kallistabell Thomasina Havrebas",
+          "value": "Kallistabell Thomasina Havrebas",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3005,7 +3005,7 @@
          },
          {
           "repere": "salutation",
-          "valeur": "Chère Frau Havrebas",
+          "value": "Chère Frau Havrebas",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3014,7 +3014,7 @@
          },
          {
           "repere": "heritier",
-          "valeur": "la dernière parente vivante de feu le baronet Havrebas",
+          "value": "la dernière parente vivante de feu le baronet Havrebas",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3023,7 +3023,7 @@
          },
          {
           "repere": "manoir",
-          "valeur": "manoir de Havrebas",
+          "value": "manoir de Havrebas",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3032,7 +3032,7 @@
          },
          {
           "repere": "civilite",
-          "valeur": "Frau Havrebas",
+          "value": "Frau Havrebas",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -3041,7 +3041,7 @@
          },
          {
           "repere": "nom",
-          "valeur": "Kally Havrebas",
+          "value": "Kally Havrebas",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -3056,7 +3056,7 @@
         "valeurs": [
          {
           "repere": "nom-complet",
-          "valeur": "Kazrik Lakkarsson",
+          "value": "Kazrik Lakkarsson",
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3065,7 +3065,7 @@
          },
          {
           "repere": "salutation",
-          "valeur": "Cher Herr Lakkarsson",
+          "value": "Cher Herr Lakkarsson",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3074,7 +3074,7 @@
          },
          {
           "repere": "heritier",
-          "valeur": "le dernier parent vivant de feu le baronet Lakkarsson",
+          "value": "le dernier parent vivant de feu le baronet Lakkarsson",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3083,7 +3083,7 @@
          },
          {
           "repere": "manoir",
-          "valeur": "manoir de Lakkarsson",
+          "value": "manoir de Lakkarsson",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3092,7 +3092,7 @@
          },
          {
           "repere": "civilite",
-          "valeur": "Herr Lakkarsson",
+          "value": "Herr Lakkarsson",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -3101,7 +3101,7 @@
          },
          {
           "repere": "nom",
-          "valeur": "Kazrik Lakkarsson",
+          "value": "Kazrik Lakkarsson",
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3116,7 +3116,7 @@
         "valeurs": [
          {
           "repere": "nom-complet",
-          "valeur": "Kallar Linkassniz",
+          "value": "Kallar Linkassniz",
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3125,7 +3125,7 @@
          },
          {
           "repere": "salutation",
-          "valeur": "Chère Frau Linkassniz",
+          "value": "Chère Frau Linkassniz",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3134,7 +3134,7 @@
          },
          {
           "repere": "heritier",
-          "valeur": "la dernière parente vivante de feu le baronet Linkass",
+          "value": "la dernière parente vivante de feu le baronet Linkass",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3143,7 +3143,7 @@
          },
          {
           "repere": "manoir",
-          "valeur": "manoir de Linkass",
+          "value": "manoir de Linkass",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3152,7 +3152,7 @@
          },
          {
           "repere": "civilite",
-          "valeur": "Frau Linkassniz",
+          "value": "Frau Linkassniz",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -3161,7 +3161,7 @@
          },
          {
           "repere": "nom",
-          "valeur": "Kallar Linkassniz",
+          "value": "Kallar Linkassniz",
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3176,7 +3176,7 @@
         "valeurs": [
          {
           "repere": "nom-complet",
-          "valeur": "Kenwyn Hawken",
+          "value": "Kenwyn Hawken",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3185,7 +3185,7 @@
          },
          {
           "repere": "salutation",
-          "valeur": "Cher Herr Hawken",
+          "value": "Cher Herr Hawken",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3194,7 +3194,7 @@
          },
          {
           "repere": "heritier",
-          "valeur": "le dernier parent vivant de feu le baronet Hawken",
+          "value": "le dernier parent vivant de feu le baronet Hawken",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3203,7 +3203,7 @@
          },
          {
           "repere": "manoir",
-          "valeur": "manoir de Hawken",
+          "value": "manoir de Hawken",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3212,7 +3212,7 @@
          },
          {
           "repere": "civilite",
-          "valeur": "Herr Hawken",
+          "value": "Herr Hawken",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -3221,7 +3221,7 @@
          },
          {
           "repere": "nom",
-          "valeur": "Kenwyn Hawken",
+          "value": "Kenwyn Hawken",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -3236,7 +3236,7 @@
         "valeurs": [
          {
           "repere": "nom-complet",
-          "valeur": "Kerra Hawken",
+          "value": "Kerra Hawken",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3245,7 +3245,7 @@
          },
          {
           "repere": "salutation",
-          "valeur": "Chère Frau Hawken",
+          "value": "Chère Frau Hawken",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3254,7 +3254,7 @@
          },
          {
           "repere": "heritier",
-          "valeur": "la dernière parente vivante de feu le baronet Hawken",
+          "value": "la dernière parente vivante de feu le baronet Hawken",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3263,7 +3263,7 @@
          },
          {
           "repere": "manoir",
-          "valeur": "manoir de Hawken",
+          "value": "manoir de Hawken",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3272,7 +3272,7 @@
          },
          {
           "repere": "civilite",
-          "valeur": "Frau Hawken",
+          "value": "Frau Hawken",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -3281,7 +3281,7 @@
          },
          {
           "repere": "nom",
-          "valeur": "Kerra Hawken",
+          "value": "Kerra Hawken",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -3296,7 +3296,7 @@
         "valeurs": [
          {
           "repere": "nom-complet",
-          "valeur": "Kaspar Pansedefer",
+          "value": "Kaspar Pansedefer",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3305,7 +3305,7 @@
          },
          {
           "repere": "salutation",
-          "valeur": "Cher Herr Pansedefer",
+          "value": "Cher Herr Pansedefer",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3314,7 +3314,7 @@
          },
          {
           "repere": "heritier",
-          "valeur": "le dernier parent vivant de feu le baronet Pansedefer",
+          "value": "le dernier parent vivant de feu le baronet Pansedefer",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3323,7 +3323,7 @@
          },
          {
           "repere": "manoir",
-          "valeur": "manoir de Pansedefer",
+          "value": "manoir de Pansedefer",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3332,7 +3332,7 @@
          },
          {
           "repere": "civilite",
-          "valeur": "Herr Pansedefer",
+          "value": "Herr Pansedefer",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -3341,7 +3341,7 @@
          },
          {
           "repere": "nom",
-          "valeur": "Kaspar Pansedefer",
+          "value": "Kaspar Pansedefer",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -3356,7 +3356,7 @@
         "valeurs": [
          {
           "repere": "nom-complet",
-          "valeur": "Kunegunde Pansedefer",
+          "value": "Kunegunde Pansedefer",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3365,7 +3365,7 @@
          },
          {
           "repere": "salutation",
-          "valeur": "Chère Frau Pansedefer",
+          "value": "Chère Frau Pansedefer",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3374,7 +3374,7 @@
          },
          {
           "repere": "heritier",
-          "valeur": "la dernière parente vivante de feu le baronet Pansedefer",
+          "value": "la dernière parente vivante de feu le baronet Pansedefer",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3383,7 +3383,7 @@
          },
          {
           "repere": "manoir",
-          "valeur": "manoir de Pansedefer",
+          "value": "manoir de Pansedefer",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3392,7 +3392,7 @@
          },
          {
           "repere": "civilite",
-          "valeur": "Frau Pansedefer",
+          "value": "Frau Pansedefer",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -3401,7 +3401,7 @@
          },
          {
           "repere": "nom",
-          "valeur": "Kunegunde Pansedefer",
+          "value": "Kunegunde Pansedefer",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -3416,7 +3416,7 @@
         "valeurs": [
          {
           "repere": "nom-complet",
-          "valeur": "Calamor Souplebras",
+          "value": "Calamor Souplebras",
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3425,7 +3425,7 @@
          },
          {
           "repere": "salutation",
-          "valeur": "Cher Herr Souplebras",
+          "value": "Cher Herr Souplebras",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3434,7 +3434,7 @@
          },
          {
           "repere": "heritier",
-          "valeur": "le dernier parent vivant de feu le baronet Souplebras",
+          "value": "le dernier parent vivant de feu le baronet Souplebras",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3443,7 +3443,7 @@
          },
          {
           "repere": "manoir",
-          "valeur": "manoir de Souplebras",
+          "value": "manoir de Souplebras",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3452,7 +3452,7 @@
          },
          {
           "repere": "civilite",
-          "valeur": "Herr Souplebras",
+          "value": "Herr Souplebras",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -3461,7 +3461,7 @@
          },
          {
           "repere": "nom",
-          "valeur": "Calamor Souplebras",
+          "value": "Calamor Souplebras",
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3476,7 +3476,7 @@
         "valeurs": [
          {
           "repere": "nom-complet",
-          "valeur": "Calariane Souplebras",
+          "value": "Calariane Souplebras",
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3485,7 +3485,7 @@
          },
          {
           "repere": "salutation",
-          "valeur": "Chère Frau Souplebras",
+          "value": "Chère Frau Souplebras",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3494,7 +3494,7 @@
          },
          {
           "repere": "heritier",
-          "valeur": "la dernière parente vivante de feu le baronet Souplebras",
+          "value": "la dernière parente vivante de feu le baronet Souplebras",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3503,7 +3503,7 @@
          },
          {
           "repere": "manoir",
-          "valeur": "manoir de Souplebras",
+          "value": "manoir de Souplebras",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3512,7 +3512,7 @@
          },
          {
           "repere": "civilite",
-          "valeur": "Frau Souplebras",
+          "value": "Frau Souplebras",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -3521,7 +3521,7 @@
          },
          {
           "repere": "nom",
-          "valeur": "Calariane Souplebras",
+          "value": "Calariane Souplebras",
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3536,7 +3536,7 @@
         "valeurs": [
          {
           "repere": "nom-complet",
-          "valeur": "Karrawyr Feuilledetilleul",
+          "value": "Karrawyr Feuilledetilleul",
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3545,7 +3545,7 @@
          },
          {
           "repere": "salutation",
-          "valeur": "Cher Herr Feuilledetilleul",
+          "value": "Cher Herr Feuilledetilleul",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3554,7 +3554,7 @@
          },
          {
           "repere": "heritier",
-          "valeur": "le dernier parent vivant de feu le baronet Feuilledetilleul",
+          "value": "le dernier parent vivant de feu le baronet Feuilledetilleul",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3563,7 +3563,7 @@
          },
          {
           "repere": "manoir",
-          "valeur": "manoir de Feuilledetilleul",
+          "value": "manoir de Feuilledetilleul",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3572,7 +3572,7 @@
          },
          {
           "repere": "civilite",
-          "valeur": "Herr Feuilledetilleul",
+          "value": "Herr Feuilledetilleul",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -3581,7 +3581,7 @@
          },
          {
           "repere": "nom",
-          "valeur": "Karrawyr Feuilledetilleul",
+          "value": "Karrawyr Feuilledetilleul",
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3596,7 +3596,7 @@
         "valeurs": [
          {
           "repere": "nom-complet",
-          "valeur": "Karrastra Feuilledetilleul",
+          "value": "Karrastra Feuilledetilleul",
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3605,7 +3605,7 @@
          },
          {
           "repere": "salutation",
-          "valeur": "Chère Frau Feuilledetilleul",
+          "value": "Chère Frau Feuilledetilleul",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3614,7 +3614,7 @@
          },
          {
           "repere": "heritier",
-          "valeur": "la dernière parente vivante de feu le baronet Feuilledetilleul",
+          "value": "la dernière parente vivante de feu le baronet Feuilledetilleul",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3623,7 +3623,7 @@
          },
          {
           "repere": "manoir",
-          "valeur": "manoir de Feuilledetilleul",
+          "value": "manoir de Feuilledetilleul",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3632,7 +3632,7 @@
          },
          {
           "repere": "civilite",
-          "valeur": "Frau Feuilledetilleul",
+          "value": "Frau Feuilledetilleul",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -3641,7 +3641,7 @@
          },
          {
           "repere": "nom",
-          "valeur": "Karrastra Feuilledetilleul",
+          "value": "Karrastra Feuilledetilleul",
           "source": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3656,7 +3656,7 @@
         "valeurs": [
          {
           "repere": "nom-complet",
-          "valeur": "Gitz Pied-Pourri",
+          "value": "Gitz Pied-Pourri",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3665,7 +3665,7 @@
          },
          {
           "repere": "salutation",
-          "valeur": "Cher Herr Pied-Pourri",
+          "value": "Cher Herr Pied-Pourri",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3674,7 +3674,7 @@
          },
          {
           "repere": "heritier",
-          "valeur": "le dernier parent vivant de feu le baronet Pied-Pourri",
+          "value": "le dernier parent vivant de feu le baronet Pied-Pourri",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3683,7 +3683,7 @@
          },
          {
           "repere": "manoir",
-          "valeur": "manoir de Pied-Pourri",
+          "value": "manoir de Pied-Pourri",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3692,7 +3692,7 @@
          },
          {
           "repere": "civilite",
-          "valeur": "Herr Pied-Pourri",
+          "value": "Herr Pied-Pourri",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -3701,7 +3701,7 @@
          },
          {
           "repere": "nom",
-          "valeur": "Gitz Pied-Pourri",
+          "value": "Gitz Pied-Pourri",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -3716,7 +3716,7 @@
         "valeurs": [
          {
           "repere": "nom-complet",
-          "valeur": "Grotta Pied-Pourri",
+          "value": "Grotta Pied-Pourri",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3725,7 +3725,7 @@
          },
          {
           "repere": "salutation",
-          "valeur": "Chère Frau Pied-Pourri",
+          "value": "Chère Frau Pied-Pourri",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3734,7 +3734,7 @@
          },
          {
           "repere": "heritier",
-          "valeur": "la dernière parente vivante de feu le baronet Pied-Pourri",
+          "value": "la dernière parente vivante de feu le baronet Pied-Pourri",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3743,7 +3743,7 @@
          },
          {
           "repere": "manoir",
-          "valeur": "manoir de Pied-Pourri",
+          "value": "manoir de Pied-Pourri",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3752,7 +3752,7 @@
          },
          {
           "repere": "civilite",
-          "valeur": "Frau Pied-Pourri",
+          "value": "Frau Pied-Pourri",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -3761,7 +3761,7 @@
          },
          {
           "repere": "nom",
-          "valeur": "Grotta Pied-Pourri",
+          "value": "Grotta Pied-Pourri",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -3776,7 +3776,7 @@
         "valeurs": [
          {
           "repere": "nom-complet",
-          "valeur": "Ugrok Briseur-de-Crânes",
+          "value": "Ugrok Briseur-de-Crânes",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3785,7 +3785,7 @@
          },
          {
           "repere": "salutation",
-          "valeur": "Cher Herr Briseur-de-Crânes",
+          "value": "Cher Herr Briseur-de-Crânes",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3794,7 +3794,7 @@
          },
          {
           "repere": "heritier",
-          "valeur": "le dernier parent vivant de feu le baronet Briseur-de-Crânes",
+          "value": "le dernier parent vivant de feu le baronet Briseur-de-Crânes",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3803,7 +3803,7 @@
          },
          {
           "repere": "manoir",
-          "valeur": "manoir de Briseur-de-Crânes",
+          "value": "manoir de Briseur-de-Crânes",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3812,7 +3812,7 @@
          },
          {
           "repere": "civilite",
-          "valeur": "Herr Briseur-de-Crânes",
+          "value": "Herr Briseur-de-Crânes",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -3821,7 +3821,7 @@
          },
          {
           "repere": "nom",
-          "valeur": "Ugrok Briseur-de-Crânes",
+          "value": "Ugrok Briseur-de-Crânes",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -3836,7 +3836,7 @@
         "valeurs": [
          {
           "repere": "nom-complet",
-          "valeur": "Ugra Briseur-de-Crânes",
+          "value": "Ugra Briseur-de-Crânes",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3845,7 +3845,7 @@
          },
          {
           "repere": "salutation",
-          "valeur": "Chère Frau Briseur-de-Crânes",
+          "value": "Chère Frau Briseur-de-Crânes",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3854,7 +3854,7 @@
          },
          {
           "repere": "heritier",
-          "valeur": "la dernière parente vivante de feu le baronet Briseur-de-Crânes",
+          "value": "la dernière parente vivante de feu le baronet Briseur-de-Crânes",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3863,7 +3863,7 @@
          },
          {
           "repere": "manoir",
-          "valeur": "manoir de Briseur-de-Crânes",
+          "value": "manoir de Briseur-de-Crânes",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3872,7 +3872,7 @@
          },
          {
           "repere": "civilite",
-          "valeur": "Frau Briseur-de-Crânes",
+          "value": "Frau Briseur-de-Crânes",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -3881,7 +3881,7 @@
          },
          {
           "repere": "nom",
-          "valeur": "Ugra Briseur-de-Crânes",
+          "value": "Ugra Briseur-de-Crânes",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -3896,7 +3896,7 @@
         "valeurs": [
          {
           "repere": "nom-complet",
-          "valeur": "Khurgal Corne-Noire",
+          "value": "Khurgal Corne-Noire",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3905,7 +3905,7 @@
          },
          {
           "repere": "salutation",
-          "valeur": "Cher Herr Corne-Noire",
+          "value": "Cher Herr Corne-Noire",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3914,7 +3914,7 @@
          },
          {
           "repere": "heritier",
-          "valeur": "le dernier parent vivant de feu le baronet Corne-Noire",
+          "value": "le dernier parent vivant de feu le baronet Corne-Noire",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3923,7 +3923,7 @@
          },
          {
           "repere": "manoir",
-          "valeur": "manoir de Corne-Noire",
+          "value": "manoir de Corne-Noire",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3932,7 +3932,7 @@
          },
          {
           "repere": "civilite",
-          "valeur": "Herr Corne-Noire",
+          "value": "Herr Corne-Noire",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -3941,7 +3941,7 @@
          },
          {
           "repere": "nom",
-          "valeur": "Khurgal Corne-Noire",
+          "value": "Khurgal Corne-Noire",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -3956,7 +3956,7 @@
         "valeurs": [
          {
           "repere": "nom-complet",
-          "valeur": "Khurga Corne-Noire",
+          "value": "Khurga Corne-Noire",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3965,7 +3965,7 @@
          },
          {
           "repere": "salutation",
-          "valeur": "Chère Frau Corne-Noire",
+          "value": "Chère Frau Corne-Noire",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3974,7 +3974,7 @@
          },
          {
           "repere": "heritier",
-          "valeur": "la dernière parente vivante de feu le baronet Corne-Noire",
+          "value": "la dernière parente vivante de feu le baronet Corne-Noire",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3983,7 +3983,7 @@
          },
          {
           "repere": "manoir",
-          "valeur": "manoir de Corne-Noire",
+          "value": "manoir de Corne-Noire",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -3992,7 +3992,7 @@
          },
          {
           "repere": "civilite",
-          "valeur": "Frau Corne-Noire",
+          "value": "Frau Corne-Noire",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -4001,7 +4001,7 @@
          },
          {
           "repere": "nom",
-          "valeur": "Khurga Corne-Noire",
+          "value": "Khurga Corne-Noire",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -4016,7 +4016,7 @@
         "valeurs": [
          {
           "repere": "nom-complet",
-          "valeur": "Kurt Ronge-Os",
+          "value": "Kurt Ronge-Os",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -4025,7 +4025,7 @@
          },
          {
           "repere": "salutation",
-          "valeur": "Cher Herr Ronge-Os",
+          "value": "Cher Herr Ronge-Os",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -4034,7 +4034,7 @@
          },
          {
           "repere": "heritier",
-          "valeur": "le dernier parent vivant de feu le baronet Ronge-Os",
+          "value": "le dernier parent vivant de feu le baronet Ronge-Os",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -4043,7 +4043,7 @@
          },
          {
           "repere": "manoir",
-          "valeur": "manoir de Ronge-Os",
+          "value": "manoir de Ronge-Os",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -4052,7 +4052,7 @@
          },
          {
           "repere": "civilite",
-          "valeur": "Herr Ronge-Os",
+          "value": "Herr Ronge-Os",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -4061,7 +4061,7 @@
          },
          {
           "repere": "nom",
-          "valeur": "Kurt Ronge-Os",
+          "value": "Kurt Ronge-Os",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -4076,7 +4076,7 @@
         "valeurs": [
          {
           "repere": "nom-complet",
-          "valeur": "Greta Ronge-Os",
+          "value": "Greta Ronge-Os",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -4085,7 +4085,7 @@
          },
          {
           "repere": "salutation",
-          "valeur": "Chère Frau Ronge-Os",
+          "value": "Chère Frau Ronge-Os",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -4094,7 +4094,7 @@
          },
          {
           "repere": "heritier",
-          "valeur": "la dernière parente vivante de feu le baronet Ronge-Os",
+          "value": "la dernière parente vivante de feu le baronet Ronge-Os",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -4103,7 +4103,7 @@
          },
          {
           "repere": "manoir",
-          "valeur": "manoir de Ronge-Os",
+          "value": "manoir de Ronge-Os",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -4112,7 +4112,7 @@
          },
          {
           "repere": "civilite",
-          "valeur": "Frau Ronge-Os",
+          "value": "Frau Ronge-Os",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -4121,7 +4121,7 @@
          },
          {
           "repere": "nom",
-          "valeur": "Greta Ronge-Os",
+          "value": "Greta Ronge-Os",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -4136,7 +4136,7 @@
         "valeurs": [
          {
           "repere": "nom-complet",
-          "valeur": "Kratch Moulder",
+          "value": "Kratch Moulder",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -4145,7 +4145,7 @@
          },
          {
           "repere": "salutation",
-          "valeur": "Cher Herr Moulder",
+          "value": "Cher Herr Moulder",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -4154,7 +4154,7 @@
          },
          {
           "repere": "heritier",
-          "valeur": "le dernier parent vivant de feu le baronet Moulder",
+          "value": "le dernier parent vivant de feu le baronet Moulder",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -4163,7 +4163,7 @@
          },
          {
           "repere": "manoir",
-          "valeur": "manoir de Moulder",
+          "value": "manoir de Moulder",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -4172,7 +4172,7 @@
          },
          {
           "repere": "civilite",
-          "valeur": "Herr Moulder",
+          "value": "Herr Moulder",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -4181,7 +4181,7 @@
          },
          {
           "repere": "nom",
-          "valeur": "Kratch Moulder",
+          "value": "Kratch Moulder",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -4196,7 +4196,7 @@
         "valeurs": [
          {
           "repere": "nom-complet",
-          "valeur": "Kritcha Moulder",
+          "value": "Kritcha Moulder",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -4205,7 +4205,7 @@
          },
          {
           "repere": "salutation",
-          "valeur": "Chère Frau Moulder",
+          "value": "Chère Frau Moulder",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -4214,7 +4214,7 @@
          },
          {
           "repere": "heritier",
-          "valeur": "la dernière parente vivante de feu le baronet Moulder",
+          "value": "la dernière parente vivante de feu le baronet Moulder",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -4223,7 +4223,7 @@
          },
          {
           "repere": "manoir",
-          "valeur": "manoir de Moulder",
+          "value": "manoir de Moulder",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -4232,7 +4232,7 @@
          },
          {
           "repere": "civilite",
-          "valeur": "Frau Moulder",
+          "value": "Frau Moulder",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -4241,7 +4241,7 @@
          },
          {
           "repere": "nom",
-          "valeur": "Kritcha Moulder",
+          "value": "Kritcha Moulder",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -4256,7 +4256,7 @@
         "valeurs": [
          {
           "repere": "nom-complet",
-          "valeur": "Karthir Noirelame",
+          "value": "Karthir Noirelame",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -4265,7 +4265,7 @@
          },
          {
           "repere": "salutation",
-          "valeur": "Cher Herr Noirelame",
+          "value": "Cher Herr Noirelame",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -4274,7 +4274,7 @@
          },
          {
           "repere": "heritier",
-          "valeur": "le dernier parent vivant de feu le baronet Noirelame",
+          "value": "le dernier parent vivant de feu le baronet Noirelame",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -4283,7 +4283,7 @@
          },
          {
           "repere": "manoir",
-          "valeur": "manoir de Noirelame",
+          "value": "manoir de Noirelame",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -4292,7 +4292,7 @@
          },
          {
           "repere": "civilite",
-          "valeur": "Herr Noirelame",
+          "value": "Herr Noirelame",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -4301,7 +4301,7 @@
          },
          {
           "repere": "nom",
-          "valeur": "Karthir Noirelame",
+          "value": "Karthir Noirelame",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -4316,7 +4316,7 @@
         "valeurs": [
          {
           "repere": "nom-complet",
-          "valeur": "Karithra Noirelame",
+          "value": "Karithra Noirelame",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -4325,7 +4325,7 @@
          },
          {
           "repere": "salutation",
-          "valeur": "Chère Frau Noirelame",
+          "value": "Chère Frau Noirelame",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -4334,7 +4334,7 @@
          },
          {
           "repere": "heritier",
-          "valeur": "la dernière parente vivante de feu le baronet Noirelame",
+          "value": "la dernière parente vivante de feu le baronet Noirelame",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -4343,7 +4343,7 @@
          },
          {
           "repere": "manoir",
-          "valeur": "manoir de Noirelame",
+          "value": "manoir de Noirelame",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 27,
@@ -4352,7 +4352,7 @@
          },
          {
           "repere": "civilite",
-          "valeur": "Frau Noirelame",
+          "value": "Frau Noirelame",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,
@@ -4361,7 +4361,7 @@
          },
          {
           "repere": "nom",
-          "valeur": "Karithra Noirelame",
+          "value": "Karithra Noirelame",
           "adapteDe": {
            "book": "ennemi-dans-l-ombre",
            "page": 48,

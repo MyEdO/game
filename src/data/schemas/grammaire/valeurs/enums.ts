@@ -21,7 +21,7 @@ export const blocageDeLivraison = nommerChamps(z.strictObject({ ticket: z.string
  * n'a à les vérifier, et qu'un site d'affichage lit le libellé par `libelleDeValeur(noeud, v)`
  * (`grammaire/meta.ts`) au lieu de tenir sa propre table par valeur.
  *
- * Le porteur est le NŒUD, jamais la clé de premier niveau : un enum niché (`[].outcomes[].on`) ou
+ * Le porteur est le NŒUD, jamais la clé de premier niveau : un enum niché (`[].issues[].on`) ou
  * partagé entre defs (`actorRefSchema`) se nomme UNE fois, ici, comme un champ de racine.
  *
  * Une valeur peut porter, EN PLUS de son libellé, un HINT mécanique (`hints`, même porteur : le nœud) :
@@ -194,12 +194,12 @@ export const graviteDeFractureSchema = enumNomme({ mineur: 'mineure', majeur: 'm
 
 /**
  * Sévérité d'un symptôme de Maladie (`SymptomSeverity`, `src/data/index.ts`) — UNE déclaration pour
- * les trois nœuds qui portent ce vocabulaire : `maladies.symptoms[].severity` (`defs/sante/maladies.ts`) et
+ * les trois nœuds qui portent ce vocabulaire : `maladies.symptoms[].gravite` (`defs/sante/maladies.ts`) et
  * les charges des ops `aggravateSymptom`/`grantSymptom` (`grammaire/mecanique/`).
  */
 export const symptomSeveritySchema = enumNomme({ moderee: 'Modérée', grave: 'Grave' });
 
-/** Variante de Cible qu'un type de psychologie CIBLÉ admet (`psychology.json`, `cibles`) : un Groupe
+/** Variante de Cible qu'un type de psychologie CIBLÉ admet (`psychology.json`, `targets`) : un Groupe
  *  (LDB 21 l.19), un individu (LDB 21 l.75 ; EDOC 11 l.648). Son libellé nomme la variante dans les refus. #3045 */
 export const varianteDeCibleSchema = enumNomme({ groupe: 'un Groupe', individu: 'une personne' });
 export type VarianteDeCible = z.infer<typeof varianteDeCibleSchema>;
@@ -215,7 +215,7 @@ export const attaqueAIssueSchema = enumNomme({ ...PORTEES_D_ASSAUT, empoignade: 
 
 /** Ce qu'un Statut (`gating` de `etats.json` et de `psychology.json`) ou un effet (op `restriction`) ôte à son porteur, lu
  *  par `conditionGating` (`engine/conditions.ts`). LDB 16 ; LDB 21 ; CRB 042 l.61 ; AA 10 l.23. `cannotDefend` : `true`
- *  ferme toute défense, une liste celles qui se testent par ces Compétences (LDB 16 l.125). `competences` : LDB 48 l.35 ;
+ *  ferme toute défense, une liste celles qui se testent par ces Compétences (LDB 16 l.125). `skills` : LDB 48 l.35 ;
  *  VDM 04 l.495. `augmentations` : LDB 51 l.49. `determination` : HCVM p.456. `vol` : LRCC 23 l.279. `ambitions` : EDOC 13 l.542. */
 export const gatingDeStatutSchema = nommerChamps(z.strictObject({
   action: z.literal('none').optional(),
@@ -266,7 +266,7 @@ export const attackKindSchema = enumNomme({
 /**
  * Alignement d'une source de Corruption (`ChaosAlign`, `src/engine/corruption.ts`) — UNE déclaration pour les nœuds
  * qui portent ce vocabulaire : la charge de l'op `corruption` (`grammaire/mecanique/`), les colonnes d'une mutation à
- * l'entrée de Niveau (`grammaire/avancement.ts`) et l'`alignement` d'un Trait (`grammaire/reference.ts`).
+ * l'entrée de Niveau (`grammaire/avancement.ts`) et l'`align` d'un Trait (`grammaire/reference.ts`).
  */
 export const chaosAlignSchema = enumNomme({
   toute: 'Toute Puissance',

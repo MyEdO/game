@@ -37,18 +37,18 @@ const DOUBLE = talent('imparfaite-doublee', { max: 2, combat: { parPrise: [{ deu
 const ZELE = talent('miracle-qui-blesse', { combat: { blessuresDeMiracle: 2 } });
 const GUERRE = talent('incantation-gratuite', { combat: { incantationLibre: { niMax: 5 } } });
 const INSTINCT = talent('sorcier-instinctif', {
-  rachat: 100, combat: { castingKind: 'arcane', apprentissage: { offerts: 1, cout: 200, pas: 100, tranche: 1, domaines: ['feu', 'mort'] } },
+  rachat: 100, combat: { castingKind: 'arcane', apprentissage: { offerts: 1, cout: 200, pas: 100, tranche: 1, domains: ['feu', 'mort'] } },
   passive: [{ op: 'competenceDeBase', skill: { id: 'langue', spec: 'magick' } }, { op: 'competenceDeBase', skill: { id: 'focalisation' }, desSortsAppris: true }],
 });
 const FOI = talent('foi-de-test', { rachat: 100, colereAuRachat: true, incompatible: [{ id: 'focalisation', type: 'skill' }], specsSource: 'cultMiracles', combat: { castingKind: 'invocation', apprentissage: { offerts: 1, cout: 100, pas: 100, tranche: 5 } } });
 
 const ops = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: liste } }) as unknown as SpellData['effects'];
 const vise = { range: { kind: 'distance', value: 50, unite: 'm' }, target: { kind: 'combattant' } } as unknown as Partial<SpellData>;
-const FEU = { domainId: { id: 'feu' } } as Partial<SpellData>;
+const FEU = { domain: { id: 'feu' } } as Partial<SpellData>;
 const ASSOURDIR = sortDeTest('assourdir', { ...vise, ...FEU, cn: 5, effects: ops({ op: 'condition', id: { id: 'assourdi' }, value: 1 }) });
 const PUISSANT = sortDeTest('puissant', { ...vise, ...FEU, cn: 6, effects: ops({ op: 'condition', id: { id: 'assourdi' }, value: 1 }) });
 const ECLAIR = sortDeTest('eclair', { ...vise, ...FEU, cn: 4, missile: true, damage: 6 } as Partial<SpellData>);
-const MIRACLE = sortDeTest('miracle', { ...vise, family: 'invocation', cn: undefined });
+const MIRACLE = sortDeTest('miracle', { ...vise, famille: 'invocation', cn: undefined });
 poserLesSorts(ASSOURDIR, PUISSANT, ECLAIR, MIRACLE);
 poserLeDataset('talents', (livre) => [...livre, ...[REDUIT, DOUBLE, ZELE, GUERRE, INSTINCT, FOI] as unknown as typeof livre]);
 

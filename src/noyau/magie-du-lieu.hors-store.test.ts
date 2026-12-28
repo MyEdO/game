@@ -35,11 +35,11 @@ import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 
 const EFFET = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'force', mod: 10 }] } } as SpellData['effects'];
 const ROUNDS = { kind: 'rounds', value: 3 } as const;
-const BETE = sortDeTest('sort-de-la-bete', { cn: 2, domainId: { id: 'bete' }, duration: ROUNDS, effects: EFFET });
-const MORTS = sortDeTest('sort-de-necromancie', { cn: 1, domainId: { id: 'necromancie' }, duration: ROUNDS, effects: EFFET });
-const PRIERE = sortDeTest('priere-du-lieu', { family: 'beni', cn: undefined, duration: ROUNDS, effects: EFFET });
-const TRAIT = sortDeTest('trait-de-la-bete', { cn: 2, domainId: { id: 'bete' }, missile: true, damage: 4, range: { kind: 'distance', value: 30, unite: 'm' }, target: { kind: 'count', n: 1 } });
-const CIEUX = sortDeTest('sort-des-cieux', { cn: 2, domainId: { id: 'cieux' }, duration: ROUNDS, effects: EFFET });
+const BETE = sortDeTest('sort-de-la-bete', { cn: 2, domain: { id: 'bete' }, duration: ROUNDS, effects: EFFET });
+const MORTS = sortDeTest('sort-de-necromancie', { cn: 1, domain: { id: 'necromancie' }, duration: ROUNDS, effects: EFFET });
+const PRIERE = sortDeTest('priere-du-lieu', { famille: 'beni', cn: undefined, duration: ROUNDS, effects: EFFET });
+const TRAIT = sortDeTest('trait-de-la-bete', { cn: 2, domain: { id: 'bete' }, missile: true, damage: 4, range: { kind: 'distance', value: 30, unite: 'm' }, target: { kind: 'count', n: 1 } });
+const CIEUX = sortDeTest('sort-des-cieux', { cn: 2, domain: { id: 'cieux' }, duration: ROUNDS, effects: EFFET });
 poserLesSorts(BETE, MORTS, PRIERE, TRAIT, CIEUX);
 
 const NUE: MagicEnvironment = {};
@@ -308,7 +308,7 @@ describe('le NI du lieu est le même partout (VDM 14 l.353)', () => {
     const dits: unknown[] = [];
     const { ecrireAuJournal } = g();
     banc.setState({ ecrireAuJournal: ((e, ...reste) => { dits.push(e); return ecrireAuJournal(e, ...reste); }) as typeof ecrireAuJournal });
-    applyEffects(g, banc.setState, [{ type: 'castSpell', casterId: 'm', sort: { id: BETE.id }, targetId: 'm', mode: 'forcerLaReussite' }]);
+    applyEffects(g, banc.setState, [{ type: 'castSpell', casterId: 'm', spell: { id: BETE.id }, targetId: 'm', mode: 'forcerLaReussite' }]);
     expect(dits).toContainEqual(expect.objectContaining({ sorte: 'incantation', issue: { id: 'lance', dr: ni, garanti: true } }));
     expect(vivant('m').activeEffects?.map((e) => e.spell?.ni)).toEqual([ni]);
   });

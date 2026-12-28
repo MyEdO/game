@@ -36,7 +36,7 @@ const SORTES = [
 const CAT = catalogueAvec({ 'sortesDAmbition.json': SORTES as never }, { regles: {}, coeur: '5e' });
 
 const ambition = (id: string, sorteId: string, cible?: object): Ambition => ({
-  id, titre: id, desc: 'Le récit.', sorte: { id: sorteId }, ...(cible ? { cible } : {}),
+  id, titre: id, desc: 'Le récit.', sorte: { id: sorteId }, ...(cible ? { target: cible } : {}),
   etapes: [{ id: `${id}-reglee`, desc: 'Obtenir réparation.', when: { kind: 'flag', expr: `${id}-reglee` } }],
 }) as Ambition;
 const ELFE = { id: 'elfe' };

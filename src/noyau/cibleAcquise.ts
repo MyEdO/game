@@ -40,7 +40,7 @@ import { entreeDeFait, faitsDe, type Applique } from '../engine/faits';
 /** Le fait `effet` du Trait à Cible `pt` que `c` gagne ou perd (`op`), sa provenance pour source, l'individu visé
  *  nommé (`enversDeLaCible`). */
 export function faitDuTraitCible(s: Jeu, c: Combatant, pt: Pick<PsychTrait, 'type' | 'src'> & { cible: CiblePsy }, op: 'grantPsychTrait' | 'removePsychTrait'): EntreeDuJournal {
-  return entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op: { op, psychType: { id: pt.type }, cible: refDeCible(pt.cible) }, valeur: 1, ...enversDeLaCible(pt.cible, nomDIndividu(s)) }, pt.src && { entite: pt.src });
+  return entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op: { op, psychType: { id: pt.type }, target: refDeCible(pt.cible) }, valeur: 1, ...enversDeLaCible(pt.cible, nomDIndividu(s)) }, pt.src && { entite: pt.src });
 }
 
 /** Pose sur `c` le Trait acquis envers `cible` à la place de ceux qu'il remplace (`traitAcquis`, `remplacerParLeTraitPsy`),

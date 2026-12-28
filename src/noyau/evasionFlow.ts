@@ -76,7 +76,7 @@ export const TABLES = {
       const evadeurs = [...new Set([...p.impliques ?? [], ...participantsDuJet(p)])];
       if (get().interlude) for (const id of evadeurs) depenserDesActivites(get, set, id, def);
       const complices = evadeurs.filter((id) => id !== heroId);
-      const geste = (heros: string, valeur: number, detenu?: true): GesteDeJustice => ({ heros, op: { op: 'rangeeDeTable', table, valeur }, ...(detenu ? { detenu } : {}) });
+      const geste = (heros: string, valeur: number, detenu?: true): GesteDeJustice => ({ heros, op: { op: 'rangeeDeTable', table, value: valeur }, ...(detenu ? { detenu } : {}) });
       const pris = !!notoire || rates.some((r) => isImpressiveFailure(r.success, r.sl, paliers));
       if (reussie) jugerLeTour(get, set, [geste(heroId, 1, true), ...complices.map((id) => geste(id, rates.length ? 2 : 4))]);
       else if (pris) jugerLeTour(get, set, complices.map((id) => geste(id, 3)));

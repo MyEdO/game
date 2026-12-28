@@ -380,7 +380,7 @@ export const GRAPPLE = datasetDe<typeof grappleDef>(grappleJson);
 /** Tables d'exposition hydrique (MSRC 16 l.13-63), lues par `engine/waterExposure.ts`. */
 export type WaterExposureData = DatasetDe<typeof waterExposureDef>;
 /** Un modificateur d'exposition hydrique (MSRC 16 l.13, l.23-47). */
-export type WaterExposureModifier = WaterExposureData['modifiers'][number];
+export type WaterExposureModifier = WaterExposureData['modificateurs'][number];
 /** Mode d'exposition hydrique (MSRC 16 l.5, l.37). */
 export type WaterExposureMode = WaterExposureModifier['appliesTo'][number];
 export const WATER_EXPOSURE = datasetDe<typeof waterExposureDef>(waterExposureJson);
@@ -504,7 +504,7 @@ const STAKE_ENTRY_POOLS = {
   imparfaiteRows: (id) => catalogueDuProcessus()['miscast.json'].some((table) => table.entries.some((r) => r.id === id)),
   // Le profil de voyage qui porte le Test au départ (`orientation`) : le foyer de son enjeu. EDOC 08 l.27
   profilsDeVoyage: (id) => profilsDeVoyage.some((p) => p.id === id),
-  // L'incident de monte dont la séquelle porte le Test (`siForcee.prix`) : le foyer de son enjeu. EDOC 07 l.159
+  // L'incident de monte dont la séquelle porte le Test (`siForcee.price`) : le foyer de son enjeu. EDOC 07 l.159
   incidentsMonture: (id) => entreeDe('incidentsMonture', id, catalogueDuProcessus()) !== undefined,
   // Le temps d'Étape qui porte le Test de son épreuve ou de sa suite (`epreuve`, `consequence`) : le foyer de son enjeu.
   // EDOC 08 l.86 ; LSS 35 l.65 ; Lustria 83 l.56
@@ -1083,7 +1083,7 @@ export const findTeinteById = (id: string | undefined): TeinteDObjet | undefined
 export const findCouleurById = (id: string, cat: Catalogue = catalogueDuProcessus()): CouleurNommee | undefined =>
   couleurDe(id, cat);
 /** Domaines de magie app-owned (LDB 48) — ENTITÉ éditable au Codex (attributs en données : onHit,
- *  projectile, post-incantation). Le RUNTIME résout par `id` STABLE (= `SpellData.domainId.id`, cf.
+ *  projectile, post-incantation). Le RUNTIME résout par `id` STABLE (= `SpellData.domain.id`, cf.
  *  `findDomainById`). */
 export const domains = datasetDe<typeof domainsDef>(domainsJson);
 /** Le Domaine `id` (id STABLE) du catalogue du processus, sous sa forme EFFECTIVE (`composer`), comme `findSpellById`. */
@@ -1107,14 +1107,14 @@ export const calendarMonths = datasetDe<typeof calendarMonthsDef>(calendarMonths
 export const calendarIntercalary = datasetDe<typeof calendarIntercalaryDef>(calendarIntercalaryJson);
 export const calendarWeekdays = datasetDe<typeof calendarWeekdaysDef>(calendarWeekdaysJson);
 export const calendarPhases = datasetDe<typeof calendarPhasesDef>(calendarPhasesJson);
-/** Table de Météo de voyage TERRESTRE (EDOC 8). `seasons` = plages du dé `die` → météo par saison ;
+/** Table de Météo de voyage TERRESTRE (EDOC 8). `saisons` = plages du dé `die` → météo par saison ;
  *  `conditions` = EFFETS par météo (mêmes formes de donnée que `sea-weather.json`). Éditable au Codex. */
 const weatherData = datasetDe<typeof weatherDef>(weatherJson);
 /** 1 entrée par saison, `entries` = plages de son dé `die` → météo (lecture par `weatherFromRoll`, `weatherDie`). */
-export const weather = weatherData.seasons;
+export const weather = weatherData.saisons;
 /**
  * Libellé d'affichage d'une SAISON (`Season`, `src/engine/travelStages.ts`) — SOURCE UNIQUE, keyée par
- * l'id STABLE : le nom FR vit dans la donnée éditable (`weather.json › seasons[].label`), jamais en
+ * l'id STABLE : le nom FR vit dans la donnée éditable (`weather.json › saisons[].label`), jamais en
  * table d'écran. Même patron que `specLabel`/`refLabel` ci-dessous. Une saison sans fiche météo n'a
  * pas de nom à afficher : elle est NOMMÉE par sa clé plutôt que passée sous silence.
  */

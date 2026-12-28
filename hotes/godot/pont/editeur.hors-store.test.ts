@@ -603,7 +603,7 @@ describe('l’éditeur de carte par le pont, la rencontre (#3606 M4c)', () => {
     saisir('arrivees/1/nombre', 2);
     presser(options('arrivees/1/avecLObjet').find((b) => b.id.endsWith('/true'))!);
     expect(objectif()).toEqual({ type: 'reachZone', arrivees: [
-      { camp: 'groupe', rect: { x: 0, y: 0, w: 1, h: 1 }, nombre: 1 }, { camp: 'ennemis', rect: { x: 4, y: 0, w: 1, h: 1 }, nombre: 2, avecLObjet: true },
+      { camp: 'groupe', rect: { x: 0, y: 0, w: 1, h: 1 }, count: 1 }, { camp: 'ennemis', rect: { x: 4, y: 0, w: 1, h: 1 }, count: 2, avecLObjet: true },
     ] });
   });
 
@@ -2375,7 +2375,7 @@ describe('le retrait d’un champ que son objet exige, par le pont (#3606)', () 
     expect(formulaire(porte).champs[2], 'le drapeau de la porte se laisse vide').toMatchObject({ type: 'saisieTexte', optionnel: true });
     e = editionDe(vider(porte));
     const lue = ecrite();
-    expect([lue.dialogues?.find((d) => d.id === 'dlg-flux')?.nodes[0].choices[0].flow, lue.entities.find((x) => x.id === 'ombre')?.statblock?.label, lue.effectZones?.find((z) => z.id === 'z-porte')?.crossTest], 'le flux et le profil entiers, la porte retirée')
+    expect([lue.dialogues?.find((d) => d.id === 'dlg-flux')?.nodes[0].choix[0].flow, lue.entities.find((x) => x.id === 'ombre')?.statblock?.label, lue.effectZones?.find((z) => z.id === 'z-porte')?.crossTest], 'le flux et le profil entiers, la porte retirée')
       .toEqual([FLUX, findCreatureById('l-ombre-du-fleuve')!.label, { skill: { id: 'athletisme' }, difficulty: 'intermediaire' }]);
   });
 });

@@ -34,7 +34,7 @@
     },
     "attaque": true,
     "horsDeLaCreation": true,
-    "valeur": {
+    "value": {
       "base": 0,
       "parPoint": 100
     },
@@ -93,7 +93,7 @@
     "capabilities": {
       "coldBlooded": true
     },
-    "valeur": {
+    "value": {
       "base": 100
     },
     "provenanceDeLaValeur": {
@@ -586,7 +586,7 @@
     "attaque": true,
     "bfInclus": true,
     "horsDeLaCreation": true,
-    "valeur": {
+    "value": {
       "base": 0,
       "parPoint": 100
     },
@@ -650,7 +650,7 @@
     "standard": true,
     "parLocalisation": true,
     "horsDeLaCreation": true,
-    "valeur": {
+    "value": {
       "base": 0,
       "parPoint": 100
     },
@@ -716,7 +716,7 @@
     ],
     "attaque": true,
     "bfInclus": true,
-    "valeur": {
+    "value": {
       "base": 0,
       "parPoint": 100
     },
@@ -807,7 +807,7 @@
         }
       }
     ],
-    "valeur": {
+    "value": {
       "base": 50
     },
     "provenanceDeLaValeur": {
@@ -917,7 +917,7 @@
                 "kind": "compare",
                 "subject": {
                   "who": "target",
-                  "condition": "en-flammes"
+                  "etat": "en-flammes"
                 },
                 "op": ">=",
                 "value": 1
@@ -926,7 +926,7 @@
                 "kind": "compare",
                 "subject": {
                   "who": "target",
-                  "condition": "brise"
+                  "etat": "brise"
                 },
                 "op": "==",
                 "value": 0
@@ -1130,7 +1130,7 @@
     "capabilities": {
       "counterOnDefenseWin": true
     },
-    "valeur": {
+    "value": {
       "base": 100
     },
     "provenanceDeLaValeur": {
@@ -1250,7 +1250,7 @@
       }
     ],
     "rendu": null,
-    "valeur": {
+    "value": {
       "base": 100
     },
     "provenanceDeLaValeur": {
@@ -1382,7 +1382,7 @@
     },
     "attaque": true,
     "bfInclus": true,
-    "valeur": {
+    "value": {
       "base": 0,
       "parPoint": 100
     },
@@ -1591,7 +1591,7 @@
       }
     ],
     "rendu": null,
-    "valeur": {
+    "value": {
       "base": 550,
       "parPoint": -50
     },
@@ -2382,7 +2382,7 @@
         }
       }
     ],
-    "valeur": {
+    "value": {
       "base": 500
     },
     "provenanceDeLaValeur": {
@@ -2594,7 +2594,7 @@
     "capabilities": {
       "stride": true
     },
-    "valeur": {
+    "value": {
       "base": 100
     },
     "provenanceDeLaValeur": {
@@ -2679,7 +2679,7 @@
     "capabilities": {
       "frenzyCapable": true
     },
-    "valeur": {
+    "value": {
       "base": 100
     },
     "provenanceDeLaValeur": {
@@ -3024,7 +3024,7 @@
     "capabilities": {
       "damageImmunityByArg": true
     },
-    "valeur": {
+    "value": {
       "base": 100
     },
     "provenanceDeLaValeur": {
@@ -3082,7 +3082,7 @@
     "capabilities": {
       "psychImmune": true
     },
-    "valeur": {
+    "value": {
       "base": 100
     },
     "provenanceDeLaValeur": {
@@ -3284,7 +3284,7 @@
     "capabilities": {
       "seesInDark": true
     },
-    "valeur": {
+    "value": {
       "base": 100
     },
     "provenanceDeLaValeur": {
@@ -3342,7 +3342,7 @@
     "capabilities": {
       "painless": true
     },
-    "valeur": {
+    "value": {
       "base": 100
     },
     "provenanceDeLaValeur": {
@@ -3642,7 +3642,7 @@
         "lanceurs-de-sorts"
       ]
     },
-    "valeur": {
+    "value": {
       "base": 100
     },
     "provenanceDeLaValeur": {
@@ -4111,7 +4111,7 @@
     },
     "attaque": true,
     "bfInclus": true,
-    "valeur": {
+    "value": {
       "base": 0,
       "parPoint": 100
     },
@@ -4581,7 +4581,7 @@
         }
       ]
     },
-    "valeur": {
+    "value": {
       "base": 200
     },
     "provenanceDeLaValeur": {
@@ -4654,7 +4654,7 @@
     "capabilities": {
       "psychType": "peur"
     },
-    "valeur": {
+    "value": {
       "base": 0,
       "parPoint": 100
     },
@@ -4845,7 +4845,7 @@
     "capabilities": {
       "wardSave": true
     },
-    "valeur": {
+    "value": {
       "base": 550,
       "parPoint": -50
     },
@@ -4937,7 +4937,7 @@
         "grantsManeuvers": []
       }
     ],
-    "valeur": {
+    "value": {
       "base": 100
     },
     "provenanceDeLaValeur": {
@@ -5107,7 +5107,7 @@
                 {
                   "op": "rollThreshold",
                   "sides": 10,
-                  "thresholds": [
+                  "seuils": [
                     {
                       "atLeast": 1,
                       "ops": [
@@ -5144,7 +5144,7 @@
                 {
                   "op": "rollThreshold",
                   "sides": 10,
-                  "thresholds": [
+                  "seuils": [
                     {
                       "atLeast": 8,
                       "ops": [
@@ -5174,7 +5174,7 @@
       }
     ],
     "rendu": null,
-    "valeur": {
+    "value": {
       "base": 200
     },
     "provenanceDeLaValeur": {
@@ -5224,7 +5224,7 @@
         "amount": -1
       }
     ],
-    "valeur": {
+    "value": {
       "base": 0,
       "parPoint": 50
     },
@@ -5502,7 +5502,7 @@
         "id": "pietinement"
       }
     },
-    "valeur": {
+    "value": {
       "base": 100
     },
     "provenanceDeLaValeur": {
@@ -5569,7 +5569,7 @@
     ],
     "attaque": true,
     "difficulty": true,
-    "valeur": {
+    "value": {
       "base": 0,
       "parPoint": 100
     },
@@ -5705,14 +5705,14 @@
     "capabilities": {
       "psychParTaille": [
         {
-          "psych": {
+          "psychType": {
             "id": "peur"
           },
           "ecartMin": 1,
           "indice": "ecart"
         },
         {
-          "psych": {
+          "psychType": {
             "id": "terreur"
           },
           "ecartMin": 2,
@@ -5749,7 +5749,7 @@
         "capabilities": {
           "psychParTaille": [
             {
-              "psych": {
+              "psychType": {
                 "id": "peur"
               },
               "ecartMin": 1,
@@ -5808,7 +5808,7 @@
     },
     "attaque": true,
     "bfInclus": true,
-    "valeur": {
+    "value": {
       "base": 0,
       "parPoint": 100
     },
@@ -5883,7 +5883,7 @@
     "capabilities": {
       "psychType": "terreur"
     },
-    "valeur": {
+    "value": {
       "base": 100,
       "parPoint": 100
     },
@@ -6023,7 +6023,7 @@
       }
     ],
     "rendu": null,
-    "valeur": {
+    "value": {
       "base": 100
     },
     "provenanceDeLaValeur": {
@@ -6116,7 +6116,7 @@
         "vampires"
       ],
       "seuleGuerison": {
-        "maneuver": {
+        "manoeuvre": {
           "id": "morsure"
         },
         "saufDe": [
@@ -6209,7 +6209,7 @@
       "page": 343
     },
     "rendu": null,
-    "valeur": {
+    "value": {
       "base": 100
     },
     "provenanceDeLaValeur": {
@@ -6273,7 +6273,7 @@
         }
       }
     ],
-    "valeur": {
+    "value": {
       "base": 100
     },
     "provenanceDeLaValeur": {
@@ -6336,7 +6336,7 @@
     "capabilities": {
       "fly": true
     },
-    "valeur": {
+    "value": {
       "base": 200
     },
     "provenanceDeLaValeur": {
@@ -6400,7 +6400,7 @@
         }
       }
     ],
-    "valeur": {
+    "value": {
       "base": 0,
       "parPoint": 100
     },
@@ -6957,7 +6957,7 @@
                 "kind": "compare",
                 "subject": {
                   "who": "target",
-                  "condition": "empetre"
+                  "etat": "empetre"
                 },
                 "op": "<",
                 "value": 1
@@ -6966,7 +6966,7 @@
                 "kind": "compare",
                 "subject": {
                   "who": "target",
-                  "condition": "inconscient"
+                  "etat": "inconscient"
                 },
                 "op": "<",
                 "value": 1
@@ -6975,7 +6975,7 @@
                 "kind": "compare",
                 "subject": {
                   "who": "target",
-                  "condition": "surpris"
+                  "etat": "surpris"
                 },
                 "op": "<",
                 "value": 1
@@ -7012,7 +7012,7 @@
       }
     ],
     "rendu": null,
-    "valeur": {
+    "value": {
       "base": 0,
       "parPoint": 100
     },
@@ -7909,7 +7909,7 @@
                     "of": {
                       "times": {
                         "of": {
-                          "sl": true
+                          "dr": true
                         },
                         "facteur": -1
                       }
@@ -9770,7 +9770,7 @@
         "talent": {
           "id": "empreint-d-aqshy"
         },
-        "domaine": {
+        "domain": {
           "id": "feu"
         }
       }
@@ -10162,7 +10162,7 @@
             "kind": "compare",
             "subject": {
               "who": "target",
-              "condition": "sonne"
+              "etat": "sonne"
             },
             "op": ">=",
             "value": 1
@@ -11253,7 +11253,7 @@
               "spec": "magick"
             },
             "difficulty": "intermediaire",
-            "requireSL": 2,
+            "drRequis": 2,
             "contexte": "incantation"
           },
           "reussite": {
@@ -12438,7 +12438,7 @@
             "kind": "compare",
             "subject": {
               "who": "target",
-              "condition": "emballement"
+              "etat": "emballement"
             },
             "op": ">=",
             "value": 1
@@ -12454,7 +12454,7 @@
                   "ops": [
                     {
                       "op": "shipCritical",
-                      "location": "aleatoire",
+                      "localisation": "aleatoire",
                       "count": {
                         "minimum": 0,
                         "of": {
@@ -13543,7 +13543,7 @@
                     "op": "push",
                     "metres": {
                       "surLaCible": {
-                        "mouvement": true
+                        "movement": true
                       }
                     },
                     "direction": "lanceur"

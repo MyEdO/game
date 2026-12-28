@@ -26,7 +26,7 @@ export const HORREUR_DE_TEST = 'horreur-de-test';
  *  abattent. */
 export function poserLHorreurDeTest(): void {
   poserLeDataset('creatures', (livre) => [...livre, {
-    id: HORREUR_DE_TEST, type: 'creatures', label: 'Horreur de test', title: null, folder: 'Test', source: { book: 'LDB', page: 0 },
+    id: HORREUR_DE_TEST, type: 'creatures', label: 'Horreur de test', titre: null, folder: 'Test', source: { book: 'LDB', page: 0 },
     char: { M: 4, 'capacite-de-combat': 10, 'capacite-de-tir': 10, force: 10, endurance: 10, initiative: 1, agilite: 1, dexterite: 10, intelligence: 10, 'force-mentale': 10, sociabilite: 10, B: 1 },
     traits: [{ id: 'arme', value: 1 }, { id: 'corruption', arg: 'mineure' }], optionals: [], skills: [], talents: [], trappings: [], spells: [], desc: '',
   } as never]);

@@ -200,7 +200,7 @@ describe('Magie naturelle', () => {
     const [zone] = b.getState().battle!.zones!;
     const vise = (id: string) => evalCondition(zone.qui as never, combatConditionCtx(lu(b, id), { label: '', caster: lu(b, 'mage'), now: 0, catalogue: cat(b) }), cat(b));
     expect([vise('gob'), vise('e'), zone.franchit]).toEqual([true, false, 'entree']);
-    expect([sort(b, 'pieu-funeste').target, sort(b, 'pieu-funeste').duration]).toEqual([{ kind: 'area', span: 'radius', metres: 100 }, { kind: 'clock', value: 1, unit: 'months' }]);
+    expect([sort(b, 'pieu-funeste').target, sort(b, 'pieu-funeste').duration]).toEqual([{ kind: 'area', span: 'radius', metres: 100 }, { kind: 'clock', value: 1, unite: 'months' }]);
   });
   it.each(COEURS)('Revigorer ôte le malus d’Exténué sans ôter l’État (%s)', (c) => {
     const b = ouvrir(c, [mage(), pion('h', 'heros', 6, { conditions: [{ id: 'extenue', value: 2 }] as never })]);
