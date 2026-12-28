@@ -299,7 +299,7 @@ describe('Mes personnages', () => {
     document.querySelector<HTMLElement>('[data-signalement="enregistrer"]')!.click();
     document.querySelector<HTMLElement>('[data-signalement="fermer"]')!.click();
     await expect.poll(() => exporte).not.toBe('');
-    const { ouvrage } = lireLeSignalement(exporte);
+    const { ouvrage } = await lireLeSignalement(exporte);
     localStorage.clear();
     racine = page();
     await importer(ouvrage!.contenu);

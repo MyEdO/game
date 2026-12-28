@@ -6,6 +6,9 @@
 /** Le côté le plus long de l'image rendue, en pixels. */
 const COTE_AU_PLUS = 1600;
 const QUALITE = 0.8;
+/** Le pas, en millisecondes, entre deux dessins de l'image, et le temps au bout duquel le dernier est gardé. */
+const PAS_DU_DESSIN = 100;
+const ATTENTE_AU_PLUS = 4000;
 
 const enUrl = (contenu: Blob): Promise<string> => new Promise((resolve, reject) => {
   const lecteur = new FileReader();
@@ -40,20 +43,39 @@ async function embarquerLesUrls(css: string, lire: (url: string) => Promise<stri
   return css.replace(/url\("((?!data:|#)[^"]+)"\)/g, (tout, url: string) => { const lu = lues.get(url); return lu ? `url("${lu}")` : tout; });
 }
 
+/** Ce que n'est pas une propriété dans une image clé d'animation. */
+const HORS_PROPRIETES: ReadonlySet<string> = new Set(['offset', 'computedOffset', 'easing', 'composite']);
+
+/** Les propriétés que ses animations tiennent sur chaque élément de `page`, à leur valeur du moment. */
+function valeursAnimees(page: Document): Map<Element, Record<string, string>> {
+  const valeurs = new Map<Element, Record<string, string>>();
+  for (const { effect } of page.getAnimations()) {
+    if (!(effect instanceof KeyframeEffect) || !effect.target || effect.pseudoElement) continue;
+    const style = getComputedStyle(effect.target) as unknown as Record<string, string>;
+    const tenues = valeurs.get(effect.target) ?? {};
+    for (const cle of effect.getKeyframes()) for (const nom of Object.keys(cle)) if (!HORS_PROPRIETES.has(nom)) tenues[nom] = style[nom];
+    valeurs.set(effect.target, tenues);
+  }
+  return valeurs;
+}
+const SANS_ANIMATION = '*, ::before, ::after { animation: none !important; transition: none !important; }';
+
 /** La copie de `corps` telle qu'il s'affiche : chaque saisie à sa valeur, chaque toile et chaque image en URL de
- *  données, chaque élément défilé à sa place, sans script. */
+ *  données, chaque élément défilé à sa place, chaque animation à son instant, sans script. */
 async function copieAffichee(corps: HTMLElement, lire: (url: string) => Promise<string | null>): Promise<HTMLElement> {
   const copie = corps.cloneNode(true) as HTMLElement;
   const originaux = [...corps.querySelectorAll<HTMLElement>('*')];
   const copies = [...copie.querySelectorAll<HTMLElement>('*')];
+  const animees = valeursAnimees(corps.ownerDocument);
   await Promise.all(originaux.map(async (original, i) => {
-    const element = copies[i];
+    let element = copies[i];
     const { scrollLeft: gauche, scrollTop: haut } = original;
     if (original instanceof HTMLCanvasElement) {
       const image = document.createElement('img');
       for (const { name, value } of [...original.attributes]) image.setAttribute(name, value);
       image.src = original.toDataURL();
       element.replaceWith(image);
+      element = image;
     } else if (original instanceof HTMLImageElement) {
       const lue = await lire(original.currentSrc || original.src);
       if (lue) element.setAttribute('src', lue);
@@ -68,10 +90,21 @@ async function copieAffichee(corps: HTMLElement, lire: (url: string) => Promise<
       element.toggleAttribute('selected', original.selected);
     }
     if (original.style.backgroundImage) element.setAttribute('style', await embarquerLesUrls(original.style.cssText, lire));
+    Object.assign(element.style, animees.get(original));
     if (gauche || haut) for (const enfant of [...element.children]) (enfant as HTMLElement).style.translate = `${-gauche}px ${-haut}px`;
   }));
   for (const muet of [...copie.querySelectorAll('script, template, noscript, iframe')]) muet.remove();
   return copie;
+}
+
+/** L'image `url` en PNG, seule forme que les navigateurs admettent au presse-papiers. */
+export async function enPng(url: string): Promise<Blob> {
+  const image = new Image();
+  image.src = url;
+  await image.decode();
+  const toile = Object.assign(document.createElement('canvas'), { width: image.naturalWidth, height: image.naturalHeight });
+  toile.getContext('2d')?.drawImage(image, 0, 0);
+  return new Promise((resolve, reject) => { toile.toBlob((b) => (b ? resolve(b) : reject(new Error('image illisible'))), 'image/png'); });
 }
 
 /** L'image de la page `page` à l'appel, à la taille de sa fenêtre, en URL de données : la page peut changer pendant qu'elle
@@ -84,11 +117,15 @@ export async function imageDeLaPage(page: Document = document): Promise<string> 
   const html = document.implementation.createHTMLDocument('');
   for (const { name, value } of [...page.documentElement.attributes]) html.documentElement.setAttribute(name, value);
   const style = html.createElement('style');
-  style.textContent = css;
+  style.textContent = `${css}\n${SANS_ANIMATION}`;
   html.head.append(style);
   if (scrollLeft || scrollTop) copie.style.translate = `${-scrollLeft}px ${-scrollTop}px`;
   html.body.replaceWith(copie);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${largeur}" height="${hauteur}"><foreignObject width="100%" height="100%">${new XMLSerializer().serializeToString(html.documentElement)}</foreignObject></svg>`;
+  const temoin = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }), pixel = temoin.getContext('2d', { willReadFrequently: true });
+  if (!pixel) throw new Error('aucune toile à dessiner');
+  pixel.fillRect(0, 0, 1, 1);
+  const sonde = `<foreignObject y="${hauteur}" width="1" height="1"><img xmlns="http://www.w3.org/1999/xhtml" src="${temoin.toDataURL()}" style="display:block"/></foreignObject>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${largeur}" height="${hauteur + 1}"><foreignObject width="${largeur}" height="${hauteur}">${new XMLSerializer().serializeToString(html.documentElement)}</foreignObject>${sonde}</svg>`;
   const image = new Image();
   image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   await image.decode();
@@ -98,6 +135,21 @@ export async function imageDeLaPage(page: Document = document): Promise<string> 
   toile.height = Math.round(hauteur * echelle);
   const trait = toile.getContext('2d');
   if (!trait) throw new Error('aucune toile à dessiner');
-  trait.drawImage(image, 0, 0, toile.width, toile.height);
-  return toile.toDataURL('image/jpeg', QUALITE);
+  /** Les images de l'image sont peintes : Safari les laisse vides aux premiers dessins. */
+  const imagesPeintes = (): boolean => {
+    pixel.clearRect(0, 0, 1, 1);
+    pixel.drawImage(image, 0, hauteur, 1, 1, 0, 0, 1, 1);
+    return pixel.getImageData(0, 0, 1, 1).data[3] === 255;
+  };
+  const dessiner = (): string => {
+    trait.drawImage(image, 0, 0, largeur, hauteur, 0, 0, toile.width, toile.height);
+    return toile.toDataURL('image/jpeg', QUALITE);
+  };
+  const fin = performance.now() + ATTENTE_AU_PLUS;
+  for (let precedent = '', peintes = false; ; peintes ||= imagesPeintes()) {
+    const dessin = dessiner();
+    if ((peintes && dessin === precedent) || performance.now() > fin) return dessin;
+    precedent = dessin;
+    await new Promise((suite) => { setTimeout(suite, PAS_DU_DESSIN); });
+  }
 }
