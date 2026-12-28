@@ -29,7 +29,7 @@
 // que la porte du commit impose, et il n'est hors de portée d'un tiers que parce qu'il est une
 // FEUILLE que rien n'importe (`modulesFeuilles.mjs`) : le vocabulaire de lecture d'une plage fermante
 // vit dans `plageFermante.mjs`, et le cliquet « le train n'importe pas le module qui FERME »
-// (`publier.test.mjs`) le mesure. Un cliquet qui ne lirait que des argv littéraux serait aveugle à
+// (`publier-contexte.test.mjs`) le mesure. Un cliquet qui ne lirait que des argv littéraux serait aveugle à
 // un appel indirect, qui n'en laisse aucun.
 import { execFileSync } from 'node:child_process'
 

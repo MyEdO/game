@@ -1,8 +1,8 @@
 /**
  * GARDE — un fichier de code neuf tient en `LIMITE` lignes (#6639). Un fichier plus long que la limite est au stock
- * `scripts/guards/taille-des-fichiers-stock.json` avec le nombre de lignes qu'il ne dépasse plus : il raccourcit, il
- * n'allonge pas. Périmètre des gardes (`corpusDesGardes`), tests compris.
- * Hors mesure : le code généré, les listes de mots (`src/i18n/messages/`) et les stocks de gardes, qui sont des listes ;
+ * `scripts/guards/taille-des-fichiers-stock.json` avec le nombre de lignes qu'il ne dépasse plus, compté à la centaine
+ * supérieure : une ligne de plus ne se paie pas d'un cran, une centaine si. Périmètre des gardes (`corpusDesGardes`), tests compris.
+ * Hors mesure : le code généré, les listes de mots (`src/i18n/messages/`, `src/noyau/lexique.ts`) et les stocks de gardes, qui sont des listes ;
  * les migrations et les sondes datées, que personne ne reprend.
  */
 import { describe, expect, it } from 'vitest';
@@ -13,7 +13,7 @@ import stock from '../scripts/guards/taille-des-fichiers-stock.json';
 const STOCK: Readonly<Record<string, number>> = stock;
 
 const LIMITE = 1000;
-const HORS_MESURE = /\.generated\.|^src\/i18n\/messages\/|Stock\.mjs$|^scripts\/migrations\/|^scripts\/ops\/sondes\//;
+const HORS_MESURE = /\.generated\.|^src\/noyau\/lexique\.ts$|^src\/i18n\/messages\/|Stock\.mjs$|^scripts\/migrations\/|^scripts\/ops\/sondes\//;
 
 type Fichier = Pick<CorpusFile, 'rel' | 'text'>;
 const lignesDe = (texte: string) => (texte.match(/\n/g) ?? []).length + (/[^\n]$/.test(texte) ? 1 : 0);
