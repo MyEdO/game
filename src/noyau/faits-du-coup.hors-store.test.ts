@@ -230,7 +230,7 @@ describe('la touche se prévoit sur le plan des Blessures critiques que l’appl
       const faits = fenetreDAttaque(g())!.issue!.faits;
       expect(faits.filter((f) => f.genre !== 'avantage')).toEqual([{ genre: 'localisation', ...sur('h1', 'groupe'), valeur: 'corps' }]);
       const avant = releve();
-      g().jetValider('cascade');
+      avanceEtapeCascade(g);
       const etape = g().pendingCascade!.participants[g().pendingCascade!.cursor];
       expect(etape.kind, 'fixture : la fenêtre de Blessure critique de Hardi').toBe('deviation');
       avanceEtapeCascade(g, () => 1, () => choix);

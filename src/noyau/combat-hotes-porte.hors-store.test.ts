@@ -6,7 +6,7 @@ import { avanceEtapeCascade } from './cascade.testkit';
 import { openAttackCascade } from './combat/attaque';
 import { startDisengage } from './rompreLeContact';
 import { etapeTenue } from './rompreLeContact.testkit';
-import { openCastCascade, openCastOpposition, shareCastStep } from './combat/incantation';
+import { openCastCascade } from './combat/incantation';
 import { applyMiscast, resolveDeviation } from './combat/enchainement';
 import { previewCritEntry } from './combat/critique';
 import { subirLeCritiqueDeStructure } from './critiqueDeStructure.testkit';
@@ -22,8 +22,6 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
 import type { CascadeStep } from './pendings/cascade';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { entreeDeNarration } from '../engine/journal';
-import { fixtureText } from '../i18n/fixtureText';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours, etapeDeLaDefense } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
@@ -39,8 +37,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  *    par la cadence auto) n'est pas atteignable depuis ces chemins ;
  *  - la POSSESSION de la fenêtre est celle du porteur, mesurée EN COOP (#1262 B7 : en solo tous les
  *    prédicats de siège coïncident — un test local ne prouve rien) ;
- *  - `groupOwner` du CAST (moment PARTAGÉ d'incantation) ne se pose que par le mint, à l'ouverture
- *    comme à la bascule `shareCastStep` ;
+ *  - `groupOwner` du CAST (moment PARTAGÉ d'incantation) ne se pose que par le mint, à l'ouverture ;
  *  - les AFFICHAGES adossés à ces situations (Imparfaite/Colère, Critique de Structure) passent par
  *    leur mint sans rien perdre de leur en-tête ni de leur enjeu.
  */
@@ -175,67 +172,6 @@ describe('#1262 lot 5a — INCANTATION : `groupOwner` ne se pose QUE par le mint
     expect(modalOwnerOf(banc.getState())).toBe('*');
   });
 
-  /** Deux HÉROS de sièges distincts : la cible du Sort est JOUÉE, donc sa rangée d'opposition est
-   *  interactive — la seule configuration où `shareCastStep` bascule sur le chemin RÉEL. */
-  function deuxHeros() {
-    const wiz = mk('h', 'heros', { x: 0, y: 0 }, [sword]);
-    const cible = mk('h2', 'heros', { x: 1, y: 0 }, [sword]);
-    const battle = {
-      combatants: [wiz, cible], order: [wiz.id, cible.id], baseOrder: [wiz.id, cible.id],
-      turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
-      movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
-    } as unknown as BattleState;
-    banc.setState({
-      battle, mode: 'battle', scene: testScene(), party: [wiz, cible],
-      pendingCast: null, pendingCastOpposition: null, pendingCascade: null, suspendedCascades: [],
-      net: { ...banc.getState().net, mode: 'hote', mySeat: 0, gmSeat: undefined, ownership: { h2: 1 } },
-    } as never);
-    return { wiz, cible };
-  }
-
-  it('CHEMIN RÉEL (opposition de cible, jet posé) : le remint ne perd AUCUN champ de l’étape', () => {
-    const { wiz, cible } = deuxHeros();
-    banc.setState({ pendingCast: { casterId: wiz.id, targetId: cible.id, spellId: 'fauche-demon', missile: false, result: null } } as never);
-    openCastCascade(banc.getState, banc.setState, wiz);
-    // `jetLancer('incantation')` pose le résultat DANS `pendingCast` (jamais sur l'étape hôte) : l'état d'avant-bascule
-    // est donc celui d'un jet DÉJÀ lancé, pas celui d'une cascade fraîche.
-    const pc0 = banc.getState().pendingCast!;
-    banc.setState({ pendingCast: { ...pc0, result: { cast: true, roll: 21, target: 60, sl: 2, isCritical: false, isFumble: false } } } as never);
-    const avant = { ...etape('incantation')! };
-    expect(openCastOpposition(banc.getState, banc.setState, banc.getState().pendingCast!, [cible])).toBe(true);
-    const apres = etape('incantation')!;
-    expect(Object.keys(avant).filter((k) => !(k in apres)), 'aucun champ de l’étape réelle n’est perdu au remint').toEqual([]);
-    expect({ ...apres, groupOwner: undefined }, 'seule la possession change').toEqual({ ...avant, groupOwner: undefined });
-    expect(apres.groupOwner).toBe(true);
-    expect(modalOwnerOf(banc.getState()), 'la fenêtre porte les jets de DEUX sièges').toBe('*');
-  });
-
-  it('CONTRAT du remint : une étape hôte ne porte QUE sa déclaration — le reste ne survit pas', () => {
-    const { wiz, cible } = deuxHeros();
-    banc.setState({ pendingCast: { casterId: wiz.id, targetId: cible.id, spellId: 'fauche-demon', missile: false, result: null } } as never);
-    openCastCascade(banc.getState, banc.setState, wiz);
-    // Champs POSÉS À LA MAIN sur l'étape hôte — ce qu'aucune couture de cast ne fait (la situation vit
-    // dans `pendingCast`). Le remint les DÉTRUIT : c'est le contrat, pas un accident.
-    const p = banc.getState().pendingCascade!;
-    banc.setState({ pendingCascade: { ...p, participants: p.participants.map((s, i) => (i === 0
-      ? { ...s, result: { roll: 12, target: 60, sl: 4, success: true }, outcome: [{ entree: entreeDeNarration(fixtureText('déjà affiché')) }], fixed: true } : s)) } } as never);
-    shareCastStep(banc.getState, banc.setState, [wiz.id, cible.id], wiz.id);
-    const apres = etape('incantation')! as unknown as Record<string, unknown>;
-    expect(apres.groupOwner).toBe(true);
-    expect(apres.result, 'un jet n’est jamais scellé sur l’étape hôte (il vit dans le pending)').toBeUndefined();
-    expect(apres.outcome).toBeUndefined();
-    expect(apres.fixed).toBeUndefined();
-    expect(Object.keys(apres).sort(), 'la déclaration, et rien d’autre').toEqual(['actorId', 'groupOwner', 'id', 'jet', 'kind']);
-  });
-
-  it('`shareCastStep` SANS `pendingCast` ne bascule rien (le mint refuse la fenêtre orpheline)', () => {
-    const { hero, enemy } = setup({ x: 1, y: 0 }, [sword]);
-    poseCast(hero.id, enemy.id);
-    openCastCascade(banc.getState, banc.setState, hero);
-    banc.setState({ pendingCast: null } as never); // la donnée a disparu : plus rien à partager
-    expect(() => shareCastStep(banc.getState, banc.setState, [hero.id, enemy.id], hero.id)).toThrow(/pendingCast/);
-    expect(etape('incantation')!.groupOwner, 'l’étape n’a PAS été mutée par un chemin de secours').toBeUndefined();
-  });
 });
 
 describe('#1262 lot 5a — MALADRESSE : sa charge vit sur l’étape', () => {

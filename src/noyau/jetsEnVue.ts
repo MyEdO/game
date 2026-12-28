@@ -14,9 +14,7 @@ import { activityById, type GenreDeDepot } from '../engine/activities';
 import { soinSansTest, type HealMode, type TestDeSoin } from '../engine/healing';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FlowKey } from './flowVerbs';
-import type { HostJet } from './slotsDeJet';
 import type { BatchParticipant, CascadeRoll, CascadeStep } from './pendings/cascade';
-import type { PendingCastOpposition } from './pendings/incantation';
 import type { DefenseDue } from './pendings/defense';
 import type { ShipManeuverParticipant } from './pendings/navire';
 import type { LotDeDes } from './pendings/lotDeDes';
@@ -96,7 +94,7 @@ import {
 } from '../engine/traits/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { accorder, t } from '../i18n';
 import { MODAL_DEFS, type ModalDef } from './modalArbiter';
@@ -793,9 +791,6 @@ export const libelleDuSoin = (test: TestDeSoin, cat: Catalogue, mode?: HealMode)
 const referencesDIncantation = (sort: SpellLike | undefined, spellId: string): { reference: ReferenceDeJet | null; sort: ReferenceDeSort } =>
   ({ reference: sort ? referenceDeCompetence(castInfo(sort).skill) : null, sort: { genre: 'sort', id: spellId } });
 
-/** Le libellé de ligne d'une opposition de cible à une incantation. */
-export const libelleDOppositionDeSort = (pcs: Pick<PendingCastOpposition, 'test'>, cat: Catalogue = catalogueDuProcessus()): string => testSkillLabel(pcs.test, cat);
-
 /** Le libellé de ligne d'une rangée de Test d'équipage : le rôle tenu, étoilé s'il est essentiel. */
 export function libelleDeRole(part: { roleId: string; essential?: boolean }, cat: Catalogue = catalogueDuProcessus()): string {
   const role = entreeDe('crewRoles', part.roleId, cat);
@@ -1011,7 +1006,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const pc = s.pendingCast;
     if (!pc) return null;
     const r = pc.result;
-    const revele = jetFigeRevele(s, JET_FIGE.incantation(s, pc, contreSortAttendu(s, pc)));
+    const revele = jetFigeRevele(s, JET_FIGE.incantation(pc, contreSortAttendu(s, pc)));
     const fenetre = fenetreDIncantation(s);
     if (!fenetre) return null;
     const sort = effectiveSpellOf(pc, actorIn(s, pc.casterId), cat);
@@ -1032,12 +1027,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
       modsDR: annonce && [...drDeLaDifficulte(annonce.difficulty, cat), ...(annonce.modsDR ?? [])],
       composition: annonce ? compositionDuJet(annonce) : undefined,
     }, cat)]);
-  },
-  opposition: (s, cat) => {
-    const pcs = s.pendingCastOpposition;
-    if (!pcs) return null;
-    const lignes = rangees(pcs.participants, (p) => ligne(p.id, libelleDOppositionDeSort(pcs, cat), p.result?.oppose, p.ligne, { reference: referenceDuSujet(pcs.test), mods: p.ligne.mods }, cat));
-    return vue('opposition', lignes, null, undefined, 'oppose');
   },
   cascade: (s, cat) => {
     const cur = etapeCourante(s);
@@ -1063,13 +1052,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const p = s.pendingShipBattery;
     return p && vue('tirDeBatterie', rangees(p.participants, (r) => rangeeDEquipage(s, r, cat)), null, p.modsDR);
   },
-};
-
-/** Les flux qu'une étape-JET de cascade héberge, dans l'ordre de sa fenêtre : le sien, puis ceux des fenêtres qu'elle
- *  ouvre en son sein (`FENETRE_DU_JET`). */
-const fluxDeLEtape = (jet: HostJet): readonly FlowKey[] => {
-  const { flux, reactives = [] } = FENETRE_DU_JET[jet];
-  return [flux, ...reactives.map((r) => r.flux)];
 };
 
 /** Les dés d'un lot, ceux du MJ tus à qui ne tient pas son siège. */
@@ -1296,10 +1278,8 @@ function jetsDeLaCascade(s: Jeu & Partial<CatalogueDeLaPartie>, cat: Catalogue):
   const cur = p.participants[p.cursor];
   if (!cur) return [];
   if (!cur.jet) return lireEtape(s, cur, true, cat);
-  return fluxDeLEtape(cur.jet).flatMap((f) => {
-    const v = LECTEURS[f](s, cat);
-    return v ? [v] : [];
-  });
+  const v = LECTEURS[FENETRE_DU_JET[cur.jet].flux](s, cat);
+  return v ? [v] : [];
 }
 
 /** Les flux qu'une fenêtre déclare rendre (`ModalDef.flux`). */

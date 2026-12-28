@@ -273,7 +273,7 @@ const poser = (hero: Combatant, extra: Record<string, unknown> = {}) => banc.set
   party: [hero],
   battle: { combatants: [hero, mk('E', 'ennemi')], log: [], order: ['A', 'E'], turn: 0, round: 1 } as never,
   net: { mode: 'local', mySeat: 0, roomCode: null, seatNames: {}, presence: {}, ownership: {} } as never,
-  pendingCast: null, pendingCastOpposition: null, pendingCascade: null,
+  pendingCast: null, pendingCascade: null,
   ...extra,
 } as never);
 

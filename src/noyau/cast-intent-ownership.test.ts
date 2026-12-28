@@ -159,17 +159,6 @@ describe('#1005/#1015 — flux MONO : la dépense suit le PORTEUR du jet', () =>
     });
   }
 
-  it('(c) NON-RÉGRESSION : dans la MÊME fenêtre, l’opposition reste possédée PAR PARTICIPANT', () => {
-    const s = state(CAST_JET, ENEMY, {
-      pendingCastOpposition: { test: { characteristic: 'force-mentale' }, participants: [{ id: H_GUEST, interactive: true, result: null }] },
-    } as unknown as Partial<Jeu>);
-    // La cible du siège 1 joue SA rangée…
-    expect(intentAllowedFor(s, 1, ...geste('opposition', 'forcerLaReussite', H_GUEST))).toBe(true);
-    expect(intentAllowedFor(s, 0, ...geste('opposition', 'forcerLaReussite', H_GUEST)), 'rangée d’un autre siège').toBe(false);
-    // …pendant que la rangée du LANCEUR ennemi lui reste fermée.
-    expect(intentAllowedFor(s, 1, ...geste('incantation', 'forcerLaReussite')), 'le gate du lanceur ne s’ouvre pas par la fenêtre partagée').toBe(false);
-  });
-
   /**
    * #1017 — l'ANNULATION d'un jet mono suit elle aussi le porteur : le Test d'un héros du siège 1, étape
    * courante de sa cascade, ne se ferme que de son siège.

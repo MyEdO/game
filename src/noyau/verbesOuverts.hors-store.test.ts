@@ -16,14 +16,13 @@ import {
   type EntreesDeLaPartie,
   type Jeu,
 } from './index';
-import { fermeturesDuFlux } from './verbesOuverts';
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { evaluateTest, type TestResult, cibleDuTest } from '../engine/tests';
 import { setDesFixes } from '../engine/fixedDie';
 import type { AttackResult, RollBreakdown } from '../engine/combat';
 import type { CascadeStep, PendingCascade } from './pendings/cascade';
-import type { OppositionParticipant, PendingCast, PendingCastOpposition } from './pendings/incantation';
+import type { PendingCast } from './pendings/incantation';
 import type { AttaqueDue } from './pendings/attaque';
 import type { HostJet } from './slotsDeJet';
 import type { FermetureDuJet } from '../engine/journal';
@@ -209,13 +208,6 @@ describe('fermeturesDeLaFenetre — une étape-jet de combat n’ouvre que ce qu
 });
 
 describe('fermeturesDeLaFenetre — un geste de jet se juge sur SON flux (#3311)', () => {
-  it('l’incantation jetée et son opposition à jeter : le même verbe, fermé sur l’un, ouvert sur l’autre', () => {
-    const opposition = { test: { characteristic: 'force-mentale' }, participants: [{ id: E.id, interactive: true, ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, result: null }] } as unknown as Jeu['pendingCastOpposition'];
-    const { ouverts, fermes } = verbes(enEtape('incantation', { pendingCast: incantation(true), pendingCastOpposition: opposition }));
-    expect(fermes['jetLancer@incantation'], 'le jet d’incantation est tombé').toBe('jetLance');
-    expect(ouverts, 'la rangée de l’opposition, elle, reste à jeter').toContain('jetLancer@opposition');
-  });
-
   it('l’incantation n’offre que les réglages qui changent son Sort', () => {
     const { fermes } = verbes(enEtape('incantation', { pendingCast: incantation(true) }), true);
     expect(['effetCritique', 'formeConjuree', 'discret', 'jetsDeTable'].map((r) => fermes[`jetRegler@incantation#${r}`]), 'un Sort jeté sans Critique, sans arme invoquée ni Durée surincantée')
@@ -237,14 +229,5 @@ describe('fermeturesDeLaFenetre — un geste de jet se juge sur SON flux (#3311)
     const priere = verbes(enEtape('incantation', { catalogue, pendingCast: { ...incantation(false), spellId } }), true);
     expect(priere.ouverts, 'LDB 40 l.42').toContain('jetRegler@incantation#discret');
     expect(priere.fermes['jetRegler@incantation#effetCritique'], 'une Prière n’a pas de Critique').toBe('jetNonLance');
-  });
-});
-
-describe('fermeturesDuFlux — la clôture d’une opposition au Sort', () => {
-  it('se montre refusée tant qu’une cible interactive n’a pas opposé son Test', () => {
-    const cible = (result: OppositionParticipant['result']) => ({ id: H.id, interactive: true, result }) as OppositionParticipant;
-    const opposition = (part: OppositionParticipant) => ({ pendingCastOpposition: { participants: [part] } as unknown as PendingCastOpposition });
-    expect(fermeturesDuFlux({ ...BASE, ...opposition(cible(null)) } as Jeu, 'opposition').valider).toBe('oppositionsDues');
-    expect(fermeturesDuFlux({ ...BASE, ...opposition(cible({ oppose: tr(30, 40), resisted: true, margin: 0 })) } as Jeu, 'opposition').valider).toBeNull();
   });
 });

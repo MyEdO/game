@@ -17,7 +17,6 @@ import { intentAllowedFor, ROUTES } from './netOwnership';
 import { GUEST_INTENTS } from './intentionsDeSiege';
 import type { Jeu } from './etat';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
-import { cleDeFixture } from './noyau.testkit';
 
 type Entry = { kind: 'mono' | 'multi'; verbs: readonly RollVerb[]; pidIsActor?: boolean };
 const ENTRIES = Object.entries(FLOW_VERBS) as [string, Entry][];
@@ -47,14 +46,8 @@ const base = (over: Partial<Jeu>): Jeu =>
   }) as unknown as Jeu;
 
 const parts = [{ difficulty: 'intermediaire' as const, teste: TESTE_DE_TEST, id: H_HOST, base: 40, target: 40, result: null }, { difficulty: 'intermediaire' as const, teste: TESTE_DE_TEST, id: H_OWNER, base: 40, target: 40, result: null }];
-/** Cascade d'accueil des flux qui vivent en ÉTAPE (owner '*' : la modale ouvrirait TOUT à TOUS). */
-const groupCascade = {
-  pendingCascade: cascadeDeTest([{ id: 's0', kind: cleDeFixture('x'), groupOwner: true }]),
-} as unknown as Partial<Jeu>;
-
 /** Un pending OUVERT par flux (les 2 héros en participants) — table totale, vérifiée ci-dessous. */
 const FIXTURES: Record<string, Partial<Jeu>> = {
-  opposition: { ...groupCascade, pendingCastOpposition: { test: { characteristic: 'force-mentale' }, participants: parts } } as unknown as Partial<Jeu>,
   manoeuvreDuNavire: { pendingShipManeuver: { shipId: 'ship1', participants: parts } } as unknown as Partial<Jeu>,
   tirDeBatterie: { pendingShipBattery: { shipId: 'ship1', targetId: 'e1', side: 'babord', participants: parts } } as unknown as Partial<Jeu>,
   cascadeEnBande: {

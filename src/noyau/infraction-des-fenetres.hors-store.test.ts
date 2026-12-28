@@ -225,8 +225,7 @@ describe('l’attaque gratuite acceptée (LDB 32 l.26 ; CRB 035 l.57)', () => {
     g().cliquerLeCombattant('nain', { confirm: true });
     let portes = 0;
     for (let i = 0; i < 60 && (g().pendingCascade || attaqueEnCours(g())); i++) {
-      const pa = attaqueEnCours(g());
-      if (pa) { if (!pa.result) lancerLAttaque(g()); g().jetValider('cascade'); } else portes += combien(mener({ infraction: 'persister', choixDeclenche: 'oui' }), porte);
+      if (attaqueEnCours(g())) avanceEtapeCascade(g); else portes += combien(mener({ infraction: 'persister', choixDeclenche: 'oui' }), porte);
       banc.avancer(1);
     }
     expect([portes, Object.values(vif().freeAttacksThisRound ?? {}).some((n2) => !!n2), vif().sinPoints ?? 0]).toEqual([1, true, tenu === 'pretre' ? 2 : 0]);

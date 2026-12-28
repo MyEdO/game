@@ -1181,6 +1181,8 @@ interface BandPorteurBase {
   essential?: boolean;
   /** Le cadre du Test de CETTE rangée (`RollParticipant.cadreDuTest`). */
   cadreDuTest?: CadreDuTest;
+  /** Le Test de CETTE rangée défend son porteur (`RollParticipant.enDefense`). */
+  enDefense?: true;
   /** Paramètres sérialisables de la conséquence PROPRE à cette rangée (jumeau du `meta` d'étape). */
   meta?: CascadeStepMeta;
 }
@@ -1207,6 +1209,7 @@ function bandRow(p: BandPorteur, difficulty: Difficulty, cat: Catalogue): BatchP
     teste,
     ...(p.essential ? { essential: true } : {}),
     ...(p.cadreDuTest ? { cadreDuTest: p.cadreDuTest } : {}),
+    ...(p.enDefense ? { enDefense: p.enDefense } : {}),
     ...(p.meta ? { meta: p.meta } : {}),
   };
 }

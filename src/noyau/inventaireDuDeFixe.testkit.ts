@@ -28,10 +28,6 @@ export const FOE = { ...HERO, id: 'E', label: 'Ennemi', kind: 'ennemi', pos: { x
 
 const T = 45; // cible de toutes les fixtures
 export const PERDANT = 99; // > cible ET dans la bande d'échec auto (LDB 12 l.28)
-const rate = { roll: 88, target: T, sl: -4, success: false }; // jet RATÉ générique (4 champs)
-const rateTR = { ...rate, isDouble: true };
-/** Incantation ENNEMIE figée (l'« attaquant » des Tests opposés Contre-sort / Opposition). */
-const ENEMY_CAST = { cast: true, roll: 20, target: 50, sl: 3, isCritical: false, isFumble: false };
 
 /** Fixture d'un flux : le pending à poser, l'id de slot visé (multi), et la lecture du jet obtenu. */
 export interface Fixture {
@@ -48,19 +44,6 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
   incantation: {
     state: { pendingCast: { casterId: 'H', targetId: 'H', spellId: 'drain', missile: false, result: { cast: false, roll: 88, target: T, sl: -4, isCritical: false, isFumble: false } } },
     read: (s) => ({ roll: P<{ result: { roll: number } }>(s, 'pendingCast').result.roll, success: P<{ result: { cast: boolean } }>(s, 'pendingCast').result.cast }),
-  },
-  // Opposition : le jet d'incantation ENNEMI est FIGÉ dans `pendingCast` — l'accesseur de dé l'y relit pour
-  // re-opposer, la fixture doit donc le poser.
-  opposition: {
-    state: {
-      pendingCast: { casterId: 'E', targetId: 'H', spellId: 'drain', missile: false, result: ENEMY_CAST },
-      pendingCastOpposition: { test: { characteristic: 'force-mentale' }, participants: [{ id: 'H', interactive: true, result: { oppose: rateTR, resisted: false, margin: 7 } }] },
-    },
-    pid: 'H',
-    read: (s) => ({
-      roll: P<{ participants: { result: { oppose: { roll: number } } }[] }>(s, 'pendingCastOpposition').participants[0].result.oppose.roll,
-      success: P<{ participants: { result: { oppose: { success: boolean } } }[] }>(s, 'pendingCastOpposition').participants[0].result.oppose.success,
-    }),
   },
   cascade: {
     state: { pendingCascade: cascadeDeTest([{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 's1', kind: cleDeFixture('test'), actorId: 'H', target: T, rollLabel: 'Test', result: { roll: 88, target: T, sl: drFixe(-4), success: verdictFixe(false) } }]) },

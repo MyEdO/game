@@ -16,7 +16,7 @@ import type { IdDeRangee } from './designations';
 import type { PendingShipManeuver, ShipManeuverParticipant, PendingShipBattery, ShipBatteryParticipant } from './pendings/navire';
 import type { SoinPret } from './pendings/soin';
 import type { DefenseDue } from './pendings/defense';
-import type { PendingCast, PendingCastOpposition, OppositionParticipant } from './pendings/incantation';
+import type { PendingCast } from './pendings/incantation';
 import type { DeTombe } from './pendings/lotDeDes';
 import type { PendingCascade, CascadeRoll, CascadeStep, BatchParticipant } from './pendings/cascade';
 import type { CascadeStepMeta } from './pendings/etape';
@@ -75,8 +75,6 @@ import { effectiveSpellOf, overcastReset } from './combat/surincantation';
 import { previewCast } from './combat/apercu';
 import {
   clampTarget,
-  rollTest,
-  resolveOpposed,
   bumpSL,
   type TestResult,
   evaluateTest,
@@ -84,7 +82,6 @@ import {
   bestForcedRoll,
   forcedTR,
   hydrateTR,
-  cibleDuTest,
   cibleMesuree,
   type CibleMesuree,
   type JetPose,
@@ -94,12 +91,10 @@ import {
   type EchecSansJet,
   jeterLeDe,
   type CeQueTeste,
-  type JetDeTest,
   issueAgregee,
   cibleDe,
   contexteDuJet,
   drCompte,
-  deciderLeTest,
   verdictNaturel,
   type VerdictDuJet,
   relireContre,
@@ -134,16 +129,10 @@ import {
 import { drDuCritiqueDeNavire } from '../engine/shipCritical';
 import { designeGaranti, malusDeLaLigne } from './ligneDeJet';
 import {
-  testValue,
-  skillBaseValue,
-  sujetEmploye,
-} from '../engine/skills';
-import {
   rederiveCastSL,
   testDuLancement,
   withCastTestDRMods,
   castTestDRModsInconditionnels,
-  castTestOf,
   castTestTarget,
   castAfterCrit,
   castInfoIsPrayer,
@@ -649,100 +638,6 @@ export const FLOWS = paresseux({
   }),
 
   /**
-   * Incantation OPPOSÉE (Fauche-démon → FM, Parole de Tzeentch → Intelligence) — flux MULTI : le jet
-   * d'incantation est FIGÉ (`pendingCast.result`) ; chaque CIBLE oppose son Test, avec son propre cycle
-   * Chance/+1 DR/Pacte/Résilience. `jetValider('opposition')` agrège (résisté + marge de DR par cible). Cible
-   * IA = rangée témoin (jet auto-roulé à l'ouverture, openCastOpposition).
-   */
-  opposition: () => makeRollFlow<PendingCastOpposition, OppositionParticipant>({
-    key: 'pendingCastOpposition',
-    multi: { slots: (p) => p.participants, idOf: (part) => part.id, replace: (p, parts) => ({ ...p, participants: parts }) },
-    rolled: (part) => !!part.result,
-    // Chaque rangée INTERACTIVE a son jet ; une témoin n'en doit aucun (`jetValider('opposition')`).
-    jetPose: (p) => oppositionsEnAttente(p).length === 0,
-    // La clôture se montre refusée tant qu'une cible doit encore opposer son Test.
-    clotures: { valider: 'toujours' },
-    cloture: (p) => (oppositionsEnAttente(p).length ? 'oppositionsDues' : null),
-    actor: (s, part) => porteurParId(s, part.id),
-    resolve: (s, part, actor, _get, forced) => {
-      const pcCast = s.pendingCast?.result;
-      const pco = s.pendingCastOpposition;
-      if (!actor || !pcCast || !pco) return null;
-      const castT = castTestOf(pcCast, catalogueDu(s)); // l'incantation figée = l'« attaquant » de l'opposition
-      const jet: JetDeTest = { porteur: actor.id, teste: pco.test, enDefense: true, ...contexteDuJet(pco) };
-      const oppVal = testValue(actor, { ...pco.test, ...contexteDuJet(pco), adversaire: porteurParId(s, garanti(s.pendingCast, part.id, 'sort auquel la cible s’oppose').casterId) }, undefined, catalogueDu(s));
-      // LDB 09 l.17 ; LDB 12 l.160.
-      const oppBase = skillBaseValue(actor, sujetEmploye(actor, pco.test, catalogueDu(s)), catalogueDu(s));
-      if (forced?.decidee) {
-        // L'issue décidée d'office tranche l'opposition : la cible résiste, ou non. LDB 10 l.1016-1020 ; CRB 021 l.514
-        const oppose = deciderLeTest(jet, cibleDuTest(oppVal), forced.decidee, oppBase);
-        return { result: { oppose, resisted: oppose.success, margin: Math.max(0, castT.sl - oppose.sl) } };
-      }
-      if (forced) {
-        // Résilience « Je ne faillirai pas ! » : la cible force sa réussite → résiste (l'emporte).
-        const cur = part.result;
-        const roll = cur ? cur.oppose.roll : 1; // 01 = jet propre garanti (LDB 17 l.68)
-        const oppose = forcedTR(jet, roll, cibleDuTest(oppVal), { plancher: Math.max(cur?.oppose.sl ?? 1, castT.sl + 1, 1) }, oppBase);
-        return { result: { oppose, resisted: true, margin: Math.max(0, castT.sl - oppose.sl) } };
-      }
-      const oppose = { ...rollTest(jet, oppVal, 'intermediaire', battleRng()), base: oppBase };
-      const o = resolveOpposed(castT, oppose);
-      return { result: { oppose, resisted: o.winner !== 'attaquant', margin: Math.max(0, castT.sl - oppose.sl) } };
-    },
-    // Issue CANONIQUE : la cible RÉSISTE au sort (`resisted`) ; sinon le lanceur l'emporte → SA Chance (héros défenseur).
-    outcome: (part) => sealOutcome(!!part.result?.resisted, part.result?.oppose.sl ?? 0, part.result?.oppose.roll ?? 0, part.result?.oppose.target ?? 0, undefined, part.result?.oppose.echecImpose),
-    // Le tag `menace` 'Magie' est posé par `openCastOpposition`.
-    caps: { forcer: true, deciderLIssue: true },
-    // ACCESSEUR DE DÉ : le dé de la cible vit dans `result.oppose`. LDB 17 l.68 — « vous choisissez le
-    // résultat » ; Test opposé contre l'incantation FIGÉE → « vous l'emportez avec au moins DR +1 »
-    // (`resilience` : la cible résiste). Un dé FIXÉ s'évalue au naturel — l'opposition tranche.
-    die: {
-      read: (part) => part.result ? deDuJet(part.result.oppose) : null,
-      write: (s, _part, _actor, _get, tr) => {
-        const pcCast = s.pendingCast?.result;
-        if (!pcCast) return null;
-        const castT = castTestOf(pcCast, catalogueDu(s));
-        const o = resolveOpposed(castT, tr);
-        return { result: { oppose: tr, resisted: o.winner !== 'attaquant', margin: Math.max(0, castT.sl - tr.sl) } };
-      },
-      // `tr` est la réussite achetée par le socle (`forcedTR`) : seul son DR se planche ici.
-      resilience: (s, _part, _actor, _get, tr) => {
-        const pcCast = s.pendingCast?.result;
-        if (!pcCast) return null;
-        const castT = castTestOf(pcCast, catalogueDu(s));
-        const oppose = bumpSL(tr, Math.max(tr.sl, castT.sl + 1, 1) - tr.sl);
-        return { result: { oppose, resisted: true, margin: Math.max(0, castT.sl - oppose.sl) } };
-      },
-      teste: (s) => s.pendingCastOpposition?.test,
-      contexte: (_s, _part, _a, p) => contexteDuJet(p),
-    },
-    bonus: {
-      derive: (s, part, actor) => {
-        const pcCast = s.pendingCast?.result;
-        const cur = part.result;
-        if (!cur || !pcCast || !actor) return null;
-        const castT = castTestOf(pcCast, catalogueDu(s));
-        const oppose = bumpSL(cur.oppose);
-        const o = resolveOpposed(castT, oppose);
-        return { result: { oppose, resisted: o.winner !== 'attaquant', margin: Math.max(0, castT.sl - oppose.sl) } };
-      },
-    },
-    // DPG 21 l.145
-    reverse: {
-      skillOf: (s) => { const pco = s.pendingCastOpposition; return pco && { ...pco.test, ...contexteDuJet(pco) }; },
-      current: (part) => (part.result ? { roll: part.result.oppose.roll, ...cibleMesuree(part.result.oppose) } : null),
-      evaluate: (s, part, _actor, _get, tr) => {
-        const pcCast = s.pendingCast?.result;
-        if (!pcCast || !part.result) return null;
-        const castT = castTestOf(pcCast, catalogueDu(s));
-        const oppose = { ...part.result.oppose, ...tr };
-        const resisted = resolveOpposed(castT, oppose).winner !== 'attaquant';
-        return { patch: () => ({ result: { oppose, resisted, margin: Math.max(0, castT.sl - oppose.sl) } }), issue: { roll: tr.roll, ...issueAgregee(tr.sl, resisted) } };
-      },
-    },
-  }),
-
-  /**
    * CASCADE séquentielle (jets de NUIT / VOYAGE) — flux multi SÉQUENTIEL générique : une étape à la
    * fois (l'étape courante = `participants[cursor]`), chacune son cycle Chance/+1 DR/Pacte/Résilience.
    * Le JET est kind-agnostique (Test « +0 » sur `step.target`, difficulté déjà appliquée) ; la
@@ -1034,10 +929,6 @@ export const FLOWS = paresseux({
   }),
 
 } satisfies Record<FlowKey, () => RollFlowHandlers>);
-
-/** Les rangées INTERACTIVES d'une opposition au Sort encore sans jet : la clôture les attend (`jetValider('opposition')`). */
-export const oppositionsEnAttente = (p: PendingCastOpposition): OppositionParticipant[] =>
-  p.participants.filter((part) => part.interactive && !part.result);
 
 /** Ce qui refuse le réglage venu d'une frontière (JSON d'un hôte, intention d'un siège) : un réglage que son flux ne
  *  déclare pas (`REGLAGES_DU_JET`), une rangée absente d'un réglage de rangée, ou posée sur un réglage de fenêtre, le

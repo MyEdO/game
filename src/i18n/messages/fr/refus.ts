@@ -103,7 +103,6 @@ export const refus = {
   'refus.jetFerme.desFixesInactifs': 'L’option « Dés fixés » est inactive.',
   'refus.jetFerme.sansVoieDInversion': 'Aucun Talent ni jeton n’inverse ce jet.',
   'refus.jetFerme.sansIssueOfferte': 'Rien ne permet de décider l’issue de ce Test.',
-  'refus.jetFerme.oppositionsDues': 'Une cible n’a pas encore opposé son Test.',
   'refus.jetFerme.choixCritiqueDu': 'Choisis l’effet de ton Incantation Critique.',
   'refus.jetFerme.actionEngagee': 'L’action est engagée, elle se joue jusqu’au bout.',
   'refus.jetFerme.choixDu': 'Le choix n’est pas encore fait.',

@@ -11,10 +11,8 @@ import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { openAttackCascade } from './combat/attaque';
 import { tickCombatAuto } from './combatAuto';
 import { intentAllowedFor } from './netOwnership';
-import { fermeturesDuFlux } from './verbesOuverts';
 import { testScene } from '../scenes/test-fixture';
 import { emptyScene } from './monde/scene';
-import type { Jeu } from './etat';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 
 let banc: Banc;
@@ -41,8 +39,8 @@ describe('frontière : un geste de jet que son flux refuse se dit, et ne change 
     expect(g().battle!.combatants).toBe(avant.battle!.combatants);
   });
 
-  it('la possession refuse à TOUT siège un geste que le flux n’accepte pas : l’annulation d’une opposition au Sort', () => {
-    for (const seat of [0, 1, 2]) expect(intentAllowedFor(g(), seat, 'jetAnnuler', ['opposition', 'x']), `siège ${seat}`).toBe(false);
+  it('la possession refuse à TOUT siège un geste que le flux n’accepte pas : l’annulation d’une bande', () => {
+    for (const seat of [0, 1, 2]) expect(intentAllowedFor(g(), seat, 'jetAnnuler', ['cascadeEnBande', 'x']), `siège ${seat}`).toBe(false);
   });
 });
 
@@ -98,15 +96,5 @@ describe('la clôture `jetValider(flux)` (#3324) : jugée sur la fenêtre, comme
     g().jetValider('cascade');
     expect(attaqueEnCours(g())).toEqual(avant);
     expect(g().refus).toBeFalsy();
-  });
-
-  it('une opposition au Sort qu’une cible n’a pas jetée : la clôture se dit refusée, comme la fenêtre la montre', () => {
-    const { H } = heroFaceAUnEnnemi(banc, testScene());
-    banc.setState({ pendingCastOpposition: { test: { characteristic: 'force-mentale' }, participants: [{ id: H.id, interactive: true, base: 40, target: 40, result: null }] } } as unknown as Partial<Jeu>);
-    const avant = g().pendingCastOpposition;
-    expect(fermeturesDuFlux(g(), 'opposition').valider).toBe('oppositionsDues');
-    g().jetValider('opposition');
-    expect(g().refus?.raison).toEqual({ motif: 'jetFerme', fermeture: 'oppositionsDues' });
-    expect(g().pendingCastOpposition).toBe(avant);
   });
 });

@@ -55,7 +55,6 @@ const STATE_FIELDS = {
   // `openCombatEndCascade`. Réinitialisés à chaque nouveau combat/scène (per-combat, jamais reportés).
   deferredUpkeepQueue: { init: [], resetOn: ['scene', 'combatStart'] },
   sequence: { init: null, resetOn: ['scene', 'combatStart'] },
-  pendingCastOpposition: { init: null, resetOn: ['combatStart'] }, // MÊME portée que l'incantation qu'elle oppose (pendingCast) : la fenêtre ne survit pas à son Sort
   medic: { init: null, resetOn: [] },
   pendingRest: { init: null, resetOn: [] },
   pendingCouncil: { init: null, resetOn: [] },

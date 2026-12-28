@@ -1,11 +1,12 @@
 /**
  * Résistance réservée aux cibles réticentes (#6035) : la garde `relation { who: 'target', is: 'adversaire' }`, posée
  * sur l'opposition de lancement (`SpellData.opposed.garde`) ou sur un nœud `si` des `effects`, sur le chemin produit du
- * lancer (`jetValider('incantation')` → `openCastOppositionStep` → `applyCast`). VDM 06 l.296 ; LRCC 23 l.129
+ * lancer (`jetValider('incantation')` → `jouerLeLancer` → `applyCast`). VDM 06 l.296 ; LRCC 23 l.129
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { mettreLeMJ, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { oppositionEnCours } from './oppositionAuSort.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { castingBaseValue, incantationArcane } from '../engine/magic';
@@ -87,16 +88,16 @@ describe('opposition de lancement gardée (`opposed.garde`)', () => {
     const { H, A } = setup();
     const force = effectiveChar(A, 'force', banc.getState().catalogue);
     lancer(H, A, SORT_OPPOSE_GARDE);
-    expect(banc.getState().pendingCastOpposition).toBeNull();
+    expect(oppositionEnCours(banc.getState())).toBeUndefined();
     expect(banc.getState().pendingCast).toBeNull();
     expect(effectiveChar(live(A.id), 'force', banc.getState().catalogue)).toBe(force + 30);
   });
 
   it('sur un ennemi : le Test opposé de Force Mentale s’ouvre pour lui', () => {
     const { H, E } = setup();
+    mettreLeMJ(banc);
     lancer(H, E, SORT_OPPOSE_GARDE);
-    const pco = banc.getState().pendingCastOpposition!;
-    expect({ test: pco.test, cibles: pco.participants.map((p) => p.id) }).toEqual({ test: { characteristic: 'force-mentale' }, cibles: [E.id] });
+    expect(oppositionEnCours(banc.getState())?.participants?.map((r) => [r.id, r.teste])).toEqual([[E.id, { characteristic: 'force-mentale' }]]);
   });
 });
 

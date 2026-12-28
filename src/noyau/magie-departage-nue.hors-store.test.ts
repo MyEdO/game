@@ -23,6 +23,7 @@ import type { CascadeTestStep } from './pendings/etape';
 import { cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { rangeeOpposee, validerLeSortOppose } from './oppositionAuSort.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -39,8 +40,6 @@ const mk = (id: string, kind: Combatant['kind'] = 'heros'): Combatant => (blessu
 
 /** Incantation ENNEMIE figée : Niveau de Compétence 60, cible testée 25 (Difficile + ward), dé 13 → DR 1. */
 const ENEMY_CAST = { cast: true, roll: 13, target: 25, base: 60, sl: drFixe(1), isCritical: false, isFumble: false };
-/** Jet raté de départ du participant — le dé posé le remplace. */
-const RATE = { roll: 88, target: 30, base: 30, sl: drFixe(-6), success: verdictFixe(false), isDouble: true };
 /** Dé posé : 23 sur cible 30 → DR 1, à ÉGALITÉ avec l'incantation figée. */
 const POSE = 23;
 
@@ -60,16 +59,11 @@ beforeEach(() => {
 
 describe('LDB 12 l.160 — dé POSÉ sur un Test opposé d’incantation (#1150)', () => {
   it('Opposition d’incantation (Résistance à la Magie) : la nue de la cible survit au dé posé', () => {
-    banc.setState({ pendingCastOpposition: { test: { characteristic: 'force-mentale' }, menace: 'magie', participants: [
-      { id: 'A', interactive: true, result: { oppose: { ...RATE }, resisted: false, margin: 7 } },
-    ] } } as never);
-    st().jetImposerLeResultat('opposition', POSE, 'A');
-
-    const part = P<{ participants: { result: { resisted: boolean; oppose: { roll: number; sl: number; base?: number } } }[] }>('pendingCastOpposition').participants[0];
-    expect(part.result.oppose.roll).toBe(POSE);
-    expect(part.result.oppose.sl).toBe(ENEMY_CAST.sl);
-    expect(part.result.oppose.base, 'la valeur nue de la cible n’a pas survécu au dé posé').toBe(30);
-    expect(part.result.resisted, 'à DR égal, la nue 60 du lanceur bat les 30 de la cible').toBe(false);
+    validerLeSortOppose(banc, 'E', 'A', ENEMY_CAST);
+    banc.getState().jetLancer('cascadeEnBande', 'A');
+    banc.getState().jetImposerLeResultat('cascadeEnBande', POSE, 'A');
+    expect(rangeeOpposee(banc.getState(), 'A'), 'à DR égal, la nue 60 du lanceur bat les 30 de la cible')
+      .toMatchObject({ base: 30, result: { roll: POSE, sl: ENEMY_CAST.sl, success: false } });
   });
 });
 

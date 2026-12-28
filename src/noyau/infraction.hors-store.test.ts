@@ -85,11 +85,7 @@ const frapper = (opts: object = {}) => g().cliquerLeCombattant('e', { confirm: t
 /** Mène l'attaque ouverte jusqu'à son application. */
 function resoudre(): void {
   banc.avancer(1);
-  for (let i = 0; i < 40 && (g().pendingCascade || attaqueEnCours(g())); i++) {
-    const attaque = attaqueEnCours(g());
-    if (attaque) { if (!attaque.result) lancerLAttaque(g()); g().jetValider('cascade'); } else avanceEtapeCascade(g, () => 30);
-    banc.avancer(1);
-  }
+  for (let i = 0; i < 40 && g().pendingCascade; i++) { avanceEtapeCascade(g, () => 30); banc.avancer(1); }
 }
 
 const allie = (p: Partial<Combatant> = {}) => combattant({ id: 'a', pos: { x: 3, y: 3 }, groups: ['elfe'], ...p } as never);

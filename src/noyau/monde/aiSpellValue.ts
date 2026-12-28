@@ -1335,7 +1335,7 @@ function valeurDeLElan(c: Combatant, avantage: number, ctx: OpEvalCtx, cat: Cata
 /** La probabilité, déterministe, que le Sort `spell` de `caster` passe les Tests que sa cible lui oppose : celui de Contact
  *  (`testDuContact`), la Capacité de Combat du lanceur contre la meilleure de la CC et de l'Agilité de la cible, ou seule
  *  quand il est simple ; et la résistance de la cible (`opposed`), une chance sur deux tant que sa garde est ouverte, comme à
- *  `openCastOpposition`. LDB 46 l.103-105 ; #6035 */
+ *  `oppositionDue` (`contactDuSort.ts`). LDB 46 l.103-105 ; #6035 */
 export function oppositionDiscount(spell: SpellData, caster: Combatant, target: Combatant | null, cat: Catalogue, lieu?: Lieu): number {
   return chanceDeToucher(spell, caster, target, cat) * (resisteAuSort(spell, caster, target, cat, lieu) ? 0.5 : 1);
 }

@@ -131,11 +131,6 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
     }),
   },
   // ── MULTI (participant/round/étape « A ») ──
-  opposition: { pid: 'A', plancherOppose: 2, make: (win) => ({
-    battle: arena(),
-    pendingCast: { casterId: 'B', targetId: 'A', spellId: sort.id, missile: false, result: { cast: true, roll: 20, target: 45, base: 45, sl: drFixe(1), isCritical: false, isFumble: false } },
-    pendingCastOpposition: { test: { characteristic: 'force-mentale' }, participants: [{ id: 'A', interactive: true, result: { oppose: win ? WIN : LOSE, resisted: win, margin: win ? 0 : 2 } }] },
-  }) },
   cascade: { pid: 'st1', make: (win) => ({
     battle: arena(),
     pendingCascade: cascadeDeTest([{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'st1', kind: cleDeFixture('test'), actorId: 'A', target: 40, rollLabel: 'Test', result: { roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }], { purpose: 'combat' }),
@@ -180,7 +175,7 @@ beforeEach(() => {
 
 describe('Issue canonique (outcome) — la Chance est gatée par l’issue RÉELLE (failed dérivé == won)', () => {
   // Les flux « à risque » (issues multi-valeurs : combiné/opposé/DR/jet-propre-vs-issue) DOIVENT être couverts.
-  const REQUIRED: readonly FlowKey[] = ['incantation', 'opposition', 'cascadeEnBande'];
+  const REQUIRED: readonly FlowKey[] = ['incantation', 'cascadeEnBande'];
   it('couvre tous les flux à risque (multi-valeurs)', () => {
     const missing = REQUIRED.filter((p) => !(p in FIXTURES));
     expect(missing, 'flux à risque sans fixture').toEqual([]);

@@ -109,7 +109,6 @@ function nomDeLaPersonne(s: Jeu & Partial<CatalogueDeLaPartie>, p: Personne): Pl
  *  source concerne, hors de l'étape de la séquence (`partiesDeLEtape`). */
 const PARTIES_DES_ATTENTES = {
   pendingCast: (p) => [p.casterId, p.targetId],
-  pendingCastOpposition: (p, s) => [s.pendingCast?.casterId, ...p.participants.map((x) => x.id)],
   sequence: (p) => (p.definition === TAVERN_SEQUENCE ? [(p.chargeUtile as TavernPayload).challengerId, (p.chargeUtile as TavernPayload).opponentId] : []),
 } satisfies { [K in keyof EtatDeJeu]?: (p: NonNullable<EtatDeJeu[K]>, s: EtatDeJeu) => readonly (string | undefined)[] };
 

@@ -322,15 +322,12 @@ const repondant = (id: string, result: unknown): ParticipantDeJetFige[] => [{ id
  */
 export const JET_FIGE = {
   defense: (pd: Pick<DefenseEnCours, 'attackerId' | 'defenderId' | 'result'>): JetFige => ({ ownerId: pd.attackerId, participants: repondant(pd.defenderId, pd.result) }),
-  /** Les répondants de l'incantation : l'opposition de cible, et les candidats au Contre-sort dont la déclaration
+  /** Les répondants de l'incantation : les candidats au Contre-sort dont la déclaration
    *  reste due (`attendus`, `combat/contreSort.contreSortAttendu`), à qui le jet du lanceur reste caché. Fiche
    *  `user-doctrine-declaration-avant-jets` */
-  incantation: (s: Pick<Jeu, 'pendingCastOpposition'>, pc: PendingCast, attendus: readonly { id: string }[]): JetFige => ({
+  incantation: (pc: PendingCast, attendus: readonly { id: string }[]): JetFige => ({
     ownerId: pc.casterId,
-    participants: [
-      ...(s.pendingCastOpposition?.participants ?? []),
-      ...attendus.map(({ id }) => ({ id, interactive: true })),
-    ],
+    participants: attendus.map(({ id }) => ({ id, interactive: true })),
   }),
   /** L'étape opposée d'une cascade (`meta.opposed`) : chaque rangée de sa bande, ou son acteur. */
   cascade: (step: CascadeStep): JetFige => ({

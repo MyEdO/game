@@ -36,7 +36,6 @@ import { collectRoundEndPsych } from './combat/psychologie';
 import { crochetDeLaFrayeur } from './combat/crochets';
 import { defenseEnv } from './combat/environnement';
 import { jouerLeSortLance } from './combat/imparfaite';
-import { openCastOpposition } from './combat/incantation';
 import { poserLeRecul } from './combat/coup';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { prisesDuRound, type BattleZone } from './monde/zones';
@@ -49,6 +48,7 @@ import type { PendingBase } from './rollFlowFactory';
 import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee, idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { rangeeOpposee, validerLeSortOppose } from './oppositionAuSort.testkit';
 
 const OPPOSE = sortDeTest('oppose-de-fixture', { opposed: { characteristic: 'force-mentale' } } as Partial<SpellData>);
 const surLaCible = (op: object) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [op] } });
@@ -93,9 +93,9 @@ describe('la partie adverse, à chaque porte où l’on s’oppose', () => {
 
   it('l’opposition à un Sort connaît son lanceur', () => {
     const cible = (lanceur: string) => {
-      banc.setState({ pendingCastOpposition: null });
-      openCastOpposition(banc.getState, banc.setState, { casterId: lanceur, targetId: 'h1', spellId: OPPOSE.id, missile: false, result: null }, [lu('h1')]);
-      return s().pendingCastOpposition!.participants[0].ligne.target;
+      banc.setState({ pendingCascade: null });
+      validerLeSortOppose(banc, lanceur, 'h1', { cast: true, roll: 30, target: 70, sl: drFixe(3), isCritical: false, isFumble: false }, OPPOSE.id);
+      return rangeeOpposee(s(), 'h1').target;
     };
     const nus = [cible(e1), cible(e2)];
     poser('h1', { op: 'testMod', amount: 10, quand: { kind: 'interlocuteur', cibleDuSort: true } }, { victime: lu(e1) });

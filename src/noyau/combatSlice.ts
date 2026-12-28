@@ -92,7 +92,6 @@ import {
   castZoneSpell,
   centreDeLIA,
   hoteDIncantation,
-  openCastOppositionStep,
   capaciteDeCibles,
   surincantationRejugee,
   poserLeDomaineDeFocalisation,
@@ -297,7 +296,6 @@ import {
 } from '../engine/magic';
 import { SANS_SURINCANTATION, type OvercastAxis } from '../engine/overcast';
 import { ligneSansJet } from '../engine/tests';
-import { issueDeLaCible, type IssueDeTest } from '../engine/issueDeTest';
 import { type Applique, type FaitApplique, entreeDeFait } from '../engine/faits';
 import { refusDeQuitterLeCombat } from './combat/sortieDuCombat';
 import { bonusDe } from '../engine/characteristics';
@@ -3725,23 +3723,9 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const passe = franchirLaPorte(get, set, lanceur, castAfterCrit(lance, pc.critChoice) ? faitsDuSort(lanceur, cibles, joue, get().catalogue, pc.formeChoisie) : [], { mode: 'incantation' }, { enchaine: true });
       if (passe === 'attend') return;
       if (passe === 'perdu') return renoncerAuLancement(get, set);
-      // OPPOSITION (`spec.opposed`) : un Sort réussi dont la/les cible(s) opposent leur Test (FM/Int) voit
-      // son application DIFFÉRÉE — on ouvre d'abord le multijet d'opposition DANS la modale (GARDE pendingCast).
-      // `jetValider('opposition')` repose `opposedOutcome` puis revalide l'incantation (ce bloc est alors sauté).
-      if (openCastOppositionStep(get, set)) return;
-      // L'hôte `incantation` se clôt par la sortie d'hôte (#4248, #4429) : ses contacts puis `applyCast` (`jouerLeLancer`)
-      // sont sa suite, ce qu'ils poussent (contact, Critique, Imparfaite, Colère) suit l'hôte dans sa séquence.
+      // L'hôte `incantation` se clôt par la sortie d'hôte (#4248, #4429) : ce que ses cibles opposent, ses contacts puis `applyCast` (`jouerLeLancer`)
+      // sont sa suite, ce qu'ils poussent (opposition, contact, Critique, Imparfaite, Colère) suit l'hôte dans sa séquence.
       sortirDeLHote(get, set, { pendingCast: null }, () => jouerLeLancer(get, set, { ...pc, passe }));
-    },
-    opposition: () => {
-      const pco = get().pendingCastOpposition;
-      const pc = get().pendingCast;
-      if (!pco || !pc) return;
-      // Issue par cible → portée par `pendingCast.opposedOutcome`, lue par applyCast.
-      const outcome: Record<string, IssueDeTest> = {};
-      for (const { id, result } of pco.participants) if (result) outcome[id] = issueDeLaCible(result.oppose, { resiste: result.resisted, marge: result.margin }, get().catalogue);
-      set({ pendingCastOpposition: null, pendingCast: { ...pc, opposedOutcome: outcome } });
-      get().jetValider('incantation'); // opposition résolue → application (cibles résistantes ignorées, autres à la marge)
     },
   } satisfies Partial<CloturesDuJet>;
 }

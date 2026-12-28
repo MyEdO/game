@@ -78,6 +78,7 @@ import { idDeLaDefense, jouerLaDefense } from '../../../src/noyau/defenseReactiv
 import { attaqueEnCours } from '../../../src/noyau/combat/attaqueEnCours';
 import { attaquePosee, idDeLAttaque, lancerLAttaque } from '../../../src/noyau/attaque.testkit';
 import type { AttaqueDue } from '../../../src/noyau/pendings/attaque';
+import { oppositionEnCours } from '../../../src/noyau/oppositionAuSort.testkit';
 
 const QUAND = '2026-01-01T00:00:00.000Z';
 const CATALOGUE = composerLeJeu(COMPOSITION);
@@ -792,8 +793,8 @@ describe('la bataille entre deux joueurs', () => {
     'opposition au sort d’Anna': ({ banc, carl, cible }) => {
       incanter(banc, cible, carl, 'charme-changeant');
       withActingSeat(ANNA, () => banc.getState().jetValider('incantation'));
-      for (let n = 0; n < 9 && !banc.getState().pendingCastOpposition; n++) avanceEtapeCascade(banc.getState);
-      expect(banc.getState().pendingCastOpposition?.participants.map((p) => [p.id, !!p.result])).toEqual([[carl, false]]);
+      for (let n = 0; n < 9 && !oppositionEnCours(banc.getState()); n++) avanceEtapeCascade(banc.getState);
+      expect(oppositionEnCours(banc.getState())?.participants?.map((p) => [p.id, !!p.result])).toEqual([[carl, false]]);
     },
     'balayage': ({ banc, carl, cible }) => {
       reglerLaPartie('combat-frappe-mortelle', true);
@@ -865,7 +866,7 @@ describe('la bataille entre deux joueurs', () => {
     setDesFixes(true);
     FENETRES_DE_CARL[fenetre](x);
     resetDesFixes();
-    const ouverte = () => { const s = banc.getState(); return JSON.stringify([s.pendingCascade?.cursor, s.pendingCascade?.participants.length, s.pendingFateSave, reniementDu(s), s.pendingCast?.casterId === carl && s.pendingCast, s.pendingCastOpposition, s.pendingCleave, defenseEnCours(s)]); };
+    const ouverte = () => { const s = banc.getState(); return JSON.stringify([s.pendingCascade?.cursor, s.pendingCascade?.participants.length, s.pendingFateSave, reniementDu(s), s.pendingCast?.casterId === carl && s.pendingCast, s.pendingCleave, defenseEnCours(s)]); };
     const avant = ouverte();
     const { net } = banc.getState();
     banc.setState({ net: PARTIR[depart](net) });
@@ -876,7 +877,7 @@ describe('la bataille entre deux joueurs', () => {
     }
     banc.reprendreTout();
     const s = banc.getState();
-    expect(s.pendingCastOpposition?.participants.every((p) => p.result) ?? true).toBe(true);
+    expect(oppositionEnCours(s)).toBeUndefined();
     const f = fenetreDuJeu(s);
     expect(f && [f.cle, f.proprietaire, f.etape?.actorId], 'plus aucune fenêtre à Carl').toEqual(f && [f.cle, f.proprietaire, f.etape?.actorId].map((v) => (v === carl ? 'pas Carl' : v)));
     expect([s.pendingCast?.casterId, reniementDu(s)?.heroId, s.pendingFateSave?.heroId, etapeTenue(s, 'desengagement')?.actorId]).not.toContain(carl);

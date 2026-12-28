@@ -130,7 +130,7 @@ import { entreeDeFait, type Applique, type FaitDeReserve } from '../engine/faits
 
 /** Les fermetures dont la fenêtre affiche le geste refusé avec sa raison. */
 export const FERMETURES_DITES: ReadonlySet<FermetureDuJet> = new Set<FermetureDuJet>([
-  'oppositionsDues', 'choixCritiqueDu', 'actionEngagee', 'etapeHoteEnAttente', 'horsSiege', 'noteNonCouverte', 'revenusObliges', 'choixAReprendre',
+  'choixCritiqueDu', 'actionEngagee', 'etapeHoteEnAttente', 'horsSiege', 'noteNonCouverte', 'revenusObliges', 'choixAReprendre',
 ]);
 
 /** Ce qui ferme chaque verbe de jet (`null` : ouvert), clôture (`valider`) comprise, lu par `RollFlowHandlers.fermetures`. */
@@ -1560,6 +1560,8 @@ export interface RollParticipant extends PendingBase {
   psych?: string;
   /** Le Domaine où CE jet lance ou focalise un Sort (`JetDeTest.domaine`). */
   domaine?: string;
+  /** CE jet défend son porteur (`JetDeTest.enDefense`). CRB 036 l.175 */
+  enDefense?: true;
 }
 
 /** Le pending d'un flux multi (parallèle ou séquentiel) porte SES slots. Le câblage vit dans

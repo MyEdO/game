@@ -35,7 +35,7 @@ import { aiDriven, influencesLocally } from './netOwnership';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { magieDuLieu } from './magieDuLieu';
 import { fermetureDuReglage } from './rollFlowSpecs';
-import { capaciteDeCibles, ciblesDeLIncantation, poseDuSupport, formeDuLancer, overcastTargetCandidates, surincantationRejugee } from './combat/incantation';
+import { capaciteDeCibles, poseDuSupport, formeDuLancer, overcastTargetCandidates, surincantationRejugee } from './combat/incantation';
 import { castOvercastAxes, effectiveSpellOf, optionsEnTrop } from './combat/surincantation';
 import { contreSortAttendu } from './combat/contreSort';
 import { libelleDuLancement, previewCast } from './combat/apercu';
@@ -492,18 +492,13 @@ export type IssueDuLancer =
   | { id: 'nonMaitrisee'; competence: TestDesigne }
   | { id: 'touche'; coup: EntreeDuCoup };
 
-/** Issue de l'incantation ; `null` avant le jet, et pour un Sort que l'opposition peut encore annuler ou a annulé : un
- *  Contre-sort attendu (`contreSortAttendu`) ou réussi, la cible principale qui résiste (#1004). LDB 46 l.22-32, l.156 */
+/** Issue de l'incantation ; `null` avant le jet, et pour un Sort qu'un Contre-sort peut encore annuler
+ *  (`contreSortAttendu`) ou a annulé (#1004). LDB 46 l.22-32, l.156 */
 function issueDeLIncantation(s: EtatDIncantation, sort: SpellLike): IssueDuLancer | null {
   const pc = s.pendingCast;
   const res = pc?.result;
   if (!pc || !res) return null;
-  const effectif = effectiveSpellOf(pc, actorIn(s, pc.casterId), catalogueDu(s));
-  const primaire = effectif && s.pendingCastOpposition?.participants.find((p) => p.id === ciblesDeLIncantation(s, pc, effectif)[0]?.id);
-  const annule = res.dispelled || res.cast && (
-    contreSortAttendu(s, pc).length > 0
-    || (!!primaire && (!primaire.result || primaire.result.resisted)));
-  if (annule) return null;
+  if (res.dispelled || (res.cast && contreSortAttendu(s, pc).length > 0)) return null;
   const jet = issueDuJetDIncantation(sort, res);
   switch (jet.id) {
     case 'lance': return pc.missile && res.issue ? { id: 'touche', coup: coupDuProjectile({ ...res, issue: res.issue }) } : { id: incantationCritique(res, sort, s.catalogue) ? 'lanceCritique' : 'lance' };

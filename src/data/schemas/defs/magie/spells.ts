@@ -165,7 +165,7 @@ const champs = {
   breathType: ref('breathType').optional(),
   opposed: nommerChamps(z.strictObject({
     ...sujetDuJetSchema.shape,
-    /** Évaluée par cible, lanceur et cible : fermée, la cible ne s'oppose pas (`openCastOpposition`). #6035 */
+    /** Évaluée par cible, lanceur et cible : fermée, la cible ne s'oppose pas (`oppositionDue`, `contactDuSort.ts`). #6035 */
     garde: conditionSurLaVue('Cibles qui s’opposent').optional(),
   }), { skill: { label: 'Compétence' }, characteristic: { label: 'Caractéristique' }, garde: { label: 'Cibles qui s’opposent' } }).optional(),
   /** CRB 071 l.87 */

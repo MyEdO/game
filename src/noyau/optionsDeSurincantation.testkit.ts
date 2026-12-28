@@ -93,12 +93,12 @@ function jeterLesDes(banc: Banc): void {
   for (let c = banc.getState().pendingCascade; c && ['contactDuSort', 'operationsDe'].includes(c.participants[c.cursor].kind); c = banc.getState().pendingCascade)
     avanceEtapeCascade(banc.getState, (e) => (e.target != null ? 1 : undefined));
 }
-export function valider(banc: Banc, flux: 'incantation' | 'opposition' = 'incantation'): void {
-  banc.getState().jetValider(flux);
+export function valider(banc: Banc): void {
+  banc.getState().jetValider('incantation');
   const suite = banc.getState().pendingCascade;
   if (suite?.participants[suite.cursor].kind === 'deDuSort') { // VDM 05 l.302
     avanceEtapeCascade(banc.getState);
-    banc.getState().jetValider(flux);
+    banc.getState().jetValider('incantation');
   }
   jeterLesDes(banc);
 }

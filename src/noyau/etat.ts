@@ -59,7 +59,7 @@ import type { PendingVictory, PertesDuMembre, ScheduledEffect } from './pendings
 import type { PendingLoot } from './pendings/butin';
 import type { AttaqueDue, PendingSiegeAim, PendingZoneADeplacer, PendingCleave, PendingDualStrike } from './pendings/attaque';
 import type { PendingShipManeuver, PendingShipBattery } from './pendings/navire';
-import type { PendingCast, PendingCastOpposition } from './pendings/incantation';
+import type { PendingCast } from './pendings/incantation';
 import type { PendingDesignationHeros } from './pendings/testEtendu';
 import type { ExpositionDUnLie, DeviationCtx } from './pendings/critique';
 import type { PendingCascade } from './pendings/cascade';
@@ -1265,11 +1265,6 @@ export interface EtatDeJeu {
    *  crises de mer. État GÉNÉRIQUE (id de définition, rang de manche, cumuls par camp, paramètres
    *  d'auteur) + la charge utile du domaine ; persisté entre les manches. `null` hors séquence. */
   sequence: EtatDeSequence | null;
-  /** Incantation OPPOSÉE (`spec.opposed`) : chaque CIBLE oppose son Test (FM/Int) à l'incantation
-   *  figée (`pendingCast.result`) — multijet DANS la modale de cast (cible IA = rangée témoin
-   *  auto-roulée, cible héros = interactive). `jetValider('opposition')` agrège → `pendingCast.opposedOutcome`
-   *  → `jetValider('incantation')` applique (cible résistante = aucune op ; sinon ops à la marge). */
-  pendingCastOpposition: PendingCastOpposition | null;
   /** Télégraphe d'intention ENNEMI : réticule « qui l'adversaire vise » + manière (`kind`), montré
    *  ~0,85 s AVANT l'action. Alimente le réticule/la ligne sur la carte ET la bannière d'annonce. */
   actorAim: ActorAim | null;

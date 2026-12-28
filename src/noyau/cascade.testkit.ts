@@ -157,7 +157,7 @@ function jetteLeDe(get: () => Jeu, cur: CascadeStep, poser?: PoseDe): void {
 /**
  * JOUE UNE ÉTAPE de la cascade active, comme un joueur : sa voie RETENUE par `choisir` s'il la nomme, elle est LANCÉE (bande → chaque rangée non
  * roulée ; table ou dé nu → son dé ; jet → son dé — chacun POSÉ par `poser` s'il le fixe), TRANCHÉE
- * (choix → `choisir`, sinon son défaut authoré), puis VALIDÉE ; le jet d'un flux (attaque, défense, Test de scène) se tire et
+ * (choix → `choisir`, sinon son défaut authoré), puis VALIDÉE ; le jet d'un flux (incantation, Test de scène) se tire et
  * s'applique par ses verbes (`jetLancer(jet)`, `jetValider(jet)`). `auDeTombe` lit la fenêtre entre les dés et
  * la validation. Rend le `kind` de l'étape jouée (`undefined` si aucune cascade active).
  *
@@ -182,12 +182,8 @@ export function avanceEtapeCascade(get: () => Jeu, poser?: PoseDe, choisir?: Cho
     get().jetValider(cur.jet);
     return cur.kind;
   }
-  if (cur?.meta?.coup) {
-    if (!cur.meta.coup.result) get().jetLancer('cascade', cur.id);
-    get().jetValider('cascade');
-    return cur.kind;
-  }
   if (cur) {
+    if (cur.meta?.coup && !cur.meta.coup.result) get().jetLancer('cascade', cur.id);
     // ORDRE de `stepInteraction` (chaîne de PRIORITÉ), jamais un `else if` : une étape porte une table
     // ET un choix (la sévérité d'un Critique se tire DANS la fenêtre de Déviation) — le dé se lance
     // d'abord, le choix se tranche ensuite, sur la MÊME étape. En exclusif, le choix resterait non

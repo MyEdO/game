@@ -30,6 +30,7 @@ import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { oppositionEnCours } from './oppositionAuSort.testkit';
 
 const FLECHE = sortDeTest('fleche-d-ombre-7464', { label: 'Flèche d’ombre', cn: 0, range: { kind: 'distance', value: 40, unit: 'm' },
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'a-terre' }, value: 1 }] } } });
@@ -348,7 +349,7 @@ describe('le Sort gêné par une rune', () => {
       const banc = auCombat([mage, corps('h', 0, [grave('epee', runes)]), corps('h2', 1, [])]);
       banc.setState({ pendingCast: { casterId: 'e', targetId: 'h2', extraTargetIds: ['h'], spellId: sort, missile: false, result: { cast: true, roll: 11, target: 60, sl: drFixe(sl), isCritical: false, isFumble: false } } as never });
       banc.getState().jetValider('incantation');
-      const oppose = !!banc.getState().pendingCastOpposition;
+      const oppose = !!oppositionEnCours(banc.getState());
       if (!oppose) draineCascade(banc.getState, 30, () => 5);
       return oppose || enJeu(banc, 'h2').conditions.some((c) => c.id === 'a-terre');
     };

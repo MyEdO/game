@@ -120,10 +120,7 @@ describe('le héros béni', () => {
     frapper('e');
     tester(10);
     expect(attaqueEnCours(g())).toMatchObject({ attackerId: 'h', targetId: 'e' });
-    for (let i = 0; i < 40 && (g().pendingCascade || attaqueEnCours(g())); i++) {
-      if (attaqueEnCours(g())) { if (!attaqueEnCours(g())!.result) lancerLAttaque(g()); g().jetValider('cascade'); } else avanceEtapeCascade(g, () => 30);
-      banc.avancer(1);
-    }
+    for (let i = 0; i < 40 && g().pendingCascade; i++) { avanceEtapeCascade(g, () => 30); banc.avancer(1); }
     expect(vif('h').sinPoints ?? 0).toBe(0);
     banc.setState((s) => ({ battle: { ...s.battle!, acted: false } }));
     frapper('e');
