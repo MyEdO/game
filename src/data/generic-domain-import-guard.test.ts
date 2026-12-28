@@ -24,7 +24,7 @@ describe('garde-fou « le générique n’importe pas le domanial » (#329)', ()
 
   it('FAIL-CLOSED : une primitive fictive important un module single-système est DÉTECTÉE', () => {
     const ownerSystems = new Map<string, string[]>([['src/noyau/shipManeuver.ts', ['combat-naval']]]);
-    const contenu = "import { rollCrewRole } from '../noyau/shipManeuver';\n";
+    const contenu = "import { shipManeuverParams } from '../noyau/shipManeuver';\n";
     const found = scanGenericDomainImport('src/lib/FakePrimitive.ts', contenu, ownerSystems);
     expect(found).toEqual([{ target: 'src/noyau/shipManeuver.ts', systemId: 'combat-naval' }]);
   });

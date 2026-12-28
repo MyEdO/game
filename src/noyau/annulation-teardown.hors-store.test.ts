@@ -5,22 +5,12 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { Jeu } from './etat';
 import { cascadeDuTest } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-const cascade = { purpose: 'combat', cursor: 0, participants: [] } as unknown as Jeu['pendingCascade'];
-
-describe('cancel par défaut : la cascade se ferme avec le flux qu’elle héberge, jamais avec un autre', () => {
-  it('flux NON hébergé (manœuvre du navire) : son pending se ferme, la cascade ouverte à côté reste', () => {
-    banc.setState({ pendingShipManeuver: { shipId: 'navire', turnSteps: 0, participants: [] }, pendingCascade: cascade });
-    banc.getState().jetAnnuler('manoeuvreDuNavire');
-    expect(banc.getState().pendingShipManeuver).toBeNull();
-    expect(banc.getState().pendingCascade).toBe(cascade);
-  });
-
+describe('annuler ferme la cascade', () => {
   it('Test de scène annulable : sa cascade se ferme', () => {
     banc.setState({ pendingCascade: cascadeDuTest({ actorId: 'h1', target: 40, annulable: {} }) });
     banc.getState().jetAnnuler('cascade');

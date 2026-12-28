@@ -26,7 +26,6 @@ import { attackEnv } from './combat/environnement';
 import { finalizeBattle } from './combat/finDeCombat';
 import { firedWeapon } from './combat/arme';
 import { runEnemyAI } from './combat/enchainement';
-import { tirerLaBordeeDeLIA } from './combat/navireIA';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { availableAttacks } from './combatManeuvers';
 import { attackModifiers } from '../engine/combat';
@@ -39,6 +38,7 @@ import { chargerLaSave, snapshotSave } from './persistance/save';
 import { devisDAvitaillement } from './portFlow';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { lancerLAttaque } from './attaque.testkit';
+import { bordeeEnCours, bordeeDeLIA } from './equipageEnCombat.testkit';
 
 const COQUE = 'enemy-e-0', CIBLE = 'enemy-e-1', PILOTE = 'enemy-e-2', SERVANT = 'enemy-e-3';
 const TIREUR = [{ id: 'projectiles', spec: 'ingenierie', value: 60 }, { id: 'projectiles', spec: 'poudre-noire', value: 60 }, { id: 'projectiles', spec: 'arbalete', value: 60 }];
@@ -324,7 +324,7 @@ describe('la bordée (MDG 14 l.128)', () => {
     const lignes = (mise: Mise) => {
       ranger(ORGUE, [PILOTE], mise);
       g().ouvrirLaBordee(COQUE, CIBLE);
-      return g().pendingShipBattery!.modsDR?.filter((l) => l.ref?.id === enVol.id).map((l) => l.dr);
+      return bordeeEnCours(g())!.meta?.aggregateDRMods?.filter((l) => l.ref?.id === enVol.id).map((l) => l.dr);
     };
     expect([lignes({}), lignes({ altitude: 0 }), lignes({ catalogue: catalogueDuJeu5e() })]).toEqual([[-2], undefined, [-2]]);
   });
@@ -332,7 +332,7 @@ describe('la bordée (MDG 14 l.128)', () => {
   it('à l’auto-pilote aussi', () => {
     const dr = (altitude: number) => {
       ranger(ORGUE, [PILOTE], { altitude });
-      lesDesA(1, 21, () => tirerLaBordeeDeLIA(banc.getState, banc.setState, lu(COQUE), lu(COQUE), CIBLE));
+      lesDesA(1, 21, () => bordeeDeLIA(banc, lu(COQUE), CIBLE));
       return g().battle!.log.map((l) => l.entree).flatMap((e) => (e.sorte === 'testDEquipage' ? [e.dr] : []))[0];
     };
     expect(dr(60) - dr(0)).toBe(-2);
@@ -351,7 +351,7 @@ describe('la bordée (MDG 14 l.128)', () => {
 
   it('un servant de deux pièces du même bord : chacune perd sa munition et se décharge (MDG 12 l.412-426)', () => {
     ranger(BRISEUR, [PILOTE], {}, 2);
-    lesDesA(1, 21, () => { tirerLaBordeeDeLIA(banc.getState, banc.setState, lu(COQUE), lu(COQUE), CIBLE); draineCascade(banc.getState); });
+    lesDesA(1, 21, () => { bordeeDeLIA(banc, lu(COQUE), CIBLE); draineCascade(banc.getState); });
     expect([coffres(), lu(COQUE).postes!.map((p) => p.loaded)]).toEqual([[[9], [9]], [false, false]]);
   });
 });

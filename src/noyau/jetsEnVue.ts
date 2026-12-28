@@ -16,10 +16,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FlowKey } from './flowVerbs';
 import type { BatchParticipant, CascadeRoll, CascadeStep } from './pendings/cascade';
 import type { DefenseDue } from './pendings/defense';
-import type { ShipManeuverParticipant } from './pendings/navire';
 import type { LotDeDes } from './pendings/lotDeDes';
-import { crewRoleValue } from '../engine/crewMorale';
-import { ligneDuRole, manoeuvreSansTest } from './shipManeuver';
 import {
   attackTestOf,
   defenseTestOf,
@@ -911,28 +908,23 @@ function partsDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, qui: string | nul
   return c && jet ? drDuPorteur(c, jet, !!x.combat, partieDuPorteur(s, c, jet), cat) : { toute: [], reussite: [] };
 }
 
-/** Les DR que la fiche de `qui` a ajoutés à la réussite `r` de son Test `x`, tant qu'elle les donne encore. LDB 10 l.19 */
-function surLaReussite(s: Jeu & Partial<CatalogueDeLaPartie>, qui: string, x: TestEnVue, r: ({ roll: number } & CibleMesuree) | null, cat: Catalogue): LigneDeDR[] {
-  if (!r?.drDeReussite || !verdictNaturel(r)) return [];
-  const parts = partsDuPorteur(s, qui, x, cat).reussite;
-  return sommeDesModificateursDR(parts) === r.drDeReussite ? parts : [];
-}
-
 /** Ce qui pèse sur le DR du Test `x` de `qui`, chaque part nommée : sa Difficulté au cœur qui la compte au DR, ses modificateurs
- *  déclarés (`modsDR`), ceux de l'outil d'un Test raté (`drSiRate`), puis ceux de toute issue de la fiche du porteur (`drDuPorteur`) ; le jet posé `r` en garde la
- *  somme (`drDeSequelle`), seule dite quand le porteur a changé depuis. CRB 024 l.58-63 ; CRB 042 l.13 ; MyEdO/game#7024 */
+ *  déclarés (`modsDR`), ceux de l'outil d'un Test raté (`drSiRate`), puis ceux de la fiche du porteur (`drDuPorteur`) ; le jet posé `r` en garde les
+ *  sommes : celle de toute issue (`drDeSequelle`), seule dite quand le porteur a changé depuis, et celle de sa réussite (`drDeReussite`).
+ *  CRB 024 l.58-63 ; CRB 042 l.13 ; LDB 10 l.19 ; MyEdO/game#7024 */
 function surLeDR(
   s: Jeu & Partial<CatalogueDeLaPartie>, qui: string | null | undefined,
   x: TestEnVue & { difficulty?: Difficulty; modsDR?: LigneDeDR[]; drSiRate?: LigneDeDR[] },
-  r: Pick<TestResult, 'drDeSequelle'> & Pick<CascadeRoll, 'drSiRate'> | null, cat: Catalogue,
+  r: Pick<CascadeRoll, 'roll' | 'drDeSequelle' | 'drDeReussite' | 'drSiRate' | keyof CibleMesuree> | null, cat: Catalogue,
 ): LigneDeDR[] {
-  const duPorteur = partsDuPorteur(s, qui, x, cat).toute;
+  const { toute: duPorteur, reussite } = partsDuPorteur(s, qui, x, cat);
   const compte = r ? r.drDeSequelle ?? 0 : null;
   return [
     ...drDeLaDifficulte(x.difficulty, cat),
     ...(x.modsDR ?? []),
     ...(r?.drSiRate ? x.drSiRate ?? [] : []),
     ...(compte === null || compte === sommeDesModificateursDR(duPorteur) ? duPorteur : compte === 0 ? [] : [{ label: t('jet.duPorteur'), dr: compte, famille: 'jet' as const, ref: RULE_REF['difficulte-et-modificateurs-du-personnage'] }]),
+    ...(r?.drDeReussite && verdictNaturel(r) && sommeDesModificateursDR(reussite) === r.drDeReussite ? reussite : []),
   ];
 }
 
@@ -966,17 +958,6 @@ const vue = (flux: FlowKey, lignes: LigneLue[], oppose: OppositionEnVue | null =
 
 const oppositionEnVue = (o: Pick<OpposedResult, 'winner' | 'netSL'>): OppositionEnVue =>
   ({ gagnante: o.winner === 'egalite' ? null : o.winner === 'attaquant' ? 0 : 1, drNet: o.netSL });
-
-/** La rangée d'un rôle tenu au Test d'équipage, sa ligne annoncée avant le dé. MDG 14 l.13 */
-function rangeeDEquipage(s: Jeu, p: ShipManeuverParticipant, cat: Catalogue): LigneLue {
-  const marin = porteurParId(s, p.id);
-  const annonce = marin && ligneDuRole(marin, p, cat);
-  const role = entreeDe('crewRoles', p.roleId, cat);
-  const skill = marin && role ? crewRoleValue(marin, role, p.navigation, p.sense, cat).used : undefined;
-  const x = { modsDR: annonce?.modsDR, contexte: p.contexte, ...(skill ? { teste: { skill } } : {}) };
-  const r = jete(p.result);
-  return ligne(p.id, libelleDeRole(p, cat), r, annonce, { mods: annonce?.mods, modsDR: [...surLeDR(s, p.id, x, r, cat), ...surLaReussite(s, p.id, x, r, cat)] }, cat);
-}
 
 /** Le Test opposé d'un coup tranché : la ligne 0 (l'attaquant) gagne quand le coup touche ; `null` sans jet de
  *  défense. Lu par `lireCoup` et par la fenêtre d'attaque (`fenetreDAttaque`). */
@@ -1021,11 +1002,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const lectures = lireEtape(s, cur, true, cat);
     if (lectures.length === 1) return lectures[0];
     return vue('cascadeEnBande', lectures.flatMap((v) => v.lignes), null, cur.meta?.aggregateDRMods, 'oppose');
-  },
-  manoeuvreDuNavire: (s, cat) => s.pendingShipManeuver && vue('manoeuvreDuNavire', rangees(manoeuvreSansTest(s) ? [] : s.pendingShipManeuver.participants, (p) => rangeeDEquipage(s, p, cat))),
-  tirDeBatterie: (s, cat) => {
-    const p = s.pendingShipBattery;
-    return p && vue('tirDeBatterie', rangees(p.participants, (r) => rangeeDEquipage(s, r, cat)), null, p.modsDR);
   },
 };
 

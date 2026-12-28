@@ -30,8 +30,6 @@ import { flowStakeRef } from '../data';
 import { jetsEnVue } from './jetsEnVue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { chancesDuJet } from './soldeDuJet';
-import { rollCrewRole } from '../engine/crewMorale';
-import { forceCrewRole } from './shipManeuver';
 import { tableTotale } from '../lib/tableTotale';
 import { PASSE } from './laissezPasser.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
@@ -39,6 +37,7 @@ import { defenseEnCours } from './combat/oppositionDuCoup';
 import type { Jeu } from './etat';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee, lancerLAttaque, idDeLAttaque } from './attaque.testkit';
+import { jeterLeRole, rangeeDuRole, forcerLeRole } from './equipageEnCombat.testkit';
 
 type Coeur = '4e' | '5e';
 const JEU: Record<Coeur, Catalogue> = { '4e': catalogueDuBanc(), '5e': catalogueDuJeu5e() };
@@ -178,17 +177,19 @@ describe('le DR d’un Talent à Condition juge le dé 5e et entre dans ses chan
     const cat = TEMOIN[coeur];
     const joue = (over: Partial<Combatant>, de: number) => {
       const h = heros(over);
-      enCombat(h, ennemi(), cat);
-      const { result } = rollCrewRole(h, 'capitaine', { id: 'voile' }, deFixe(de), false, undefined, undefined, cat)!;
-      if (!estJete(result)) throw new Error('rôle non tentable');
-      return { h, result };
+      return jeterLeRole(enCombat(h, ennemi(), cat).getState, h, 'capitaine', deFixe(de));
     };
-    const [nu, avec] = [{}, possede('d-equipage')].map((over) => joue(over, 47).result);
+    const [nu, avec] = [{}, possede('d-equipage')].map((over) => joue(over, 47));
     expect(avec.sl - nu.sl).toBe(gagne);
-    const [reussi, bonifie] = [{}, possede('d-equipage')].map((over) => joue(over, 32).result);
+    const [reussi, bonifie] = [{}, possede('d-equipage')].map((over) => joue(over, 32));
     expect(bonifie.sl - reussi.sl, 'une réussite le reçoit une fois').toBe(1);
-    const { h } = joue(possede('d-equipage'), 1);
-    expect(forceCrewRole(h, 'capitaine', { id: 'voile' }, false, undefined, undefined, cat)!.sl).toBe(joue(possede('d-equipage'), 1).result.sl);
+  });
+
+  it('une réussite forcée le compte comme une réussite jetée (LDB 17 l.68)', () => {
+    const h = heros(possede('d-equipage'));
+    const banc = enCombat(h, ennemi(), TEMOIN['4e']);
+    const rangee = rangeeDuRole(banc.getState, h, 'capitaine');
+    expect(forcerLeRole(banc, rangee).result!.sl).toBe(jeterLeRole(banc.getState, h, 'capitaine', deFixe(1)).sl);
   });
 
   it('un Test de Commandement hors du Test d’équipage ne le reçoit pas', () => {

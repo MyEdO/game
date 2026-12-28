@@ -17,7 +17,6 @@ import { castTargetSightBlocked } from './combat/deplacement';
 import { gaterLaPoudreAuDebutDuCombat, stampEnvWeatherAtCombatStart } from './combat/meteo';
 import { previewAttack } from './combat/apercu';
 import { runEnemyAI } from './combat/enchainement';
-import { tirerLaBordeeDeLIA } from './combat/navireIA';
 import { seedBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
 import type { BattleState, Jeu } from './etat';
@@ -31,6 +30,7 @@ import { sourcesEnVue } from './monde/porteurs';
 import { voileDuLieu } from './meteoDuLieu';
 import { batteryBlock } from './targetingModes';
 import { computeStateVisible, perceivedTiles } from './visionState';
+import { bordeeDeLIA } from './equipageEnCombat.testkit';
 
 const POUDRE = 'poudre-de-banc';
 const CORDE = 'corde-de-banc';
@@ -176,7 +176,7 @@ describe('la bordée subit le temps du lieu', () => {
     const { banc, c } = coquesSous(...args);
     const [a, b] = [c('tireuse'), c('cible')];
     const feu = batteryBlock(banc.getState, a, b);
-    return { bloc: 'reason' in feu ? feu.reason : null, tire: tirerLaBordeeDeLIA(banc.getState, banc.setState, a, a, b.id) };
+    return { bloc: 'reason' in feu ? feu.reason : null, tire: bordeeDeLIA(banc, a, b.id) };
   }
   it('au-delà de la portée de la vue, ou la poudre mouillée, aucune pièce ne tire', () => {
     expect(bordeeSous('neige', 5)).toEqual({ bloc: null, tire: true });
@@ -189,7 +189,7 @@ describe('la bordée subit le temps du lieu', () => {
   });
   it('seules les pièces dont le chef voit la cible tirent (LDB 13 l.114)', () => {
     const { banc, c } = coquesSous('brume-du-matin', 5, { vigie: true, aveugle: true });
-    expect(tirerLaBordeeDeLIA(banc.getState, banc.setState, c('tireuse'), c('tireuse'), 'cible')).toBe(true);
+    expect(bordeeDeLIA(banc, c('tireuse'), 'cible')).toBe(true);
     expect(c('tireuse').postes!.map((p) => [p.item.uid, p.loaded !== false])).toEqual([['piece', false], ['aveugle', true]]);
   });
   it('la fumée entre les coques l’arrête (LDB 13 l.114)', () => {

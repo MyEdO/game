@@ -6,7 +6,6 @@ import { battleRng, poserBattleRng } from './battleRng';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { castCommitZone, runEnemyAI } from './combat/enchainement';
-import { tirerLaBordeeDeLIA } from './combat/navireIA';
 import { initialNet } from './etat';
 import { modalOwnerOf } from './modalArbiter';
 import { fenetreDuJeu } from './combatAuto';
@@ -43,6 +42,7 @@ import { testScene } from '../scenes/test-fixture';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { incantationPosee } from './incantation.testkit';
+import { bordeeEnCours, bordeeDeLIA } from './equipageEnCombat.testkit';
 
 const CAT = catalogueDuBanc();
 const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 40 };
@@ -458,13 +458,13 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
     const h = pretre('shallya', { pos: { x: 5, y: 5 }, skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 30 }] } as never);
     melee(h, ennemi({ pos: { x: 9, y: 5 }, conditions }), navire);
     applyShipPostes(g().battle!.combatants, CAT);
-    banc.setState({ facing: { ship: 'N' }, pendingShipBattery: null });
+    banc.setState({ facing: { ship: 'N' } });
   }
 
   it('l’IA de coque ne lâche pas la bordée d’un servant que son dieu retient (MDG 14 l.128 ; LDB 40 l.25-31)', () => {
     const tirer = (conditions: Combatant['conditions']) => {
       batterie(conditions);
-      return [tirerLaBordeeDeLIA(banc.getState, banc.setState, vif('ship'), vif('ship'), 'e'), vif('ship').postes![0].loaded ?? true, vif().sinPoints ?? 0];
+      return [bordeeDeLIA(banc, vif('ship'), 'e'), vif('ship').postes![0].loaded ?? true, vif().sinPoints ?? 0];
     };
     expect([tirer([]), tirer(SURPRIS)]).toEqual([[true, false, 0], [false, true, 0]]);
   });
@@ -474,14 +474,13 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
     const charge = () => vif('ship').postes![0].loaded ?? true;
     for (const cle of ['renoncer', 'persister'] as const) {
       g().ouvrirLaBordee('ship', 'e');
-      expect([infractions(), g().pendingShipBattery, charge()]).toEqual([1, null, true]);
+      expect([infractions(), bordeeEnCours(g()), charge()]).toEqual([1, undefined, true]);
       repondre(cle);
-      expect([!!g().pendingShipBattery, vif().sinPoints ?? 0]).toEqual([cle === 'persister', 0]);
+      expect([!!bordeeEnCours(g()), vif().sinPoints ?? 0]).toEqual([cle === 'persister', 0]);
     }
-    for (const { id, result } of g().pendingShipBattery!.participants) if (!result) g().jetLancer('tirDeBatterie', id);
-    g().jetValider('tirDeBatterie');
+    avanceEtapeCascade(banc.getState);
     resoudre();
-    expect([charge(), vif().sinPoints, vif().infractionsConsenties?.length ?? 0, g().pendingShipBattery, g().pendingCascade]).toEqual([false, 2, 0, null, null]);
+    expect([charge(), vif().sinPoints, vif().infractionsConsenties?.length ?? 0, g().pendingCascade]).toEqual([false, 2, 0, null]);
   });
 
   it('la bordée d’un servant de deux pièces : celle qu’il ne tient pas passe la porte avec son tir (LDB 40 l.25-31 ; DPG 29 l.40)', () => {
@@ -498,13 +497,13 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
     batterie();
     banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, slots: [0, 1, 0, 0], ownership: { h: 1 }, seatNames: { 0: 'Hôte', 1: 'Invité' } } } as never);
     withActingSeat(1, () => g().ouvrirLaBordee('ship', 'e'));
-    expect([infractions(), g().pendingShipBattery, siegeDe(g(), modalOwnerOf(g())!)]).toEqual([1, null, 1]);
+    expect([infractions(), bordeeEnCours(g()), siegeDe(g(), modalOwnerOf(g())!)]).toEqual([1, undefined, 1]);
     withActingSeat(1, () => { g().jetRegler('cascade', 'choix', 'persister', porte()!.id); g().jetValider('cascade'); });
     const { ouvrirLaBordee } = g();
     let siege: number | undefined;
     banc.setState({ ouvrirLaBordee: (...args) => { siege = decidingSeat(g()); ouvrirLaBordee(...args); } });
     banc.avancer(1);
-    expect([g().pendingShipBattery?.shipId, siege]).toEqual(['ship', 1]);
+    expect([bordeeEnCours(g())?.meta?.hullId, siege]).toEqual(['ship', 1]);
   });
 });
 

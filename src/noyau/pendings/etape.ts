@@ -55,7 +55,7 @@ import type {
 } from './cloture';
 import type { ColonnesDeMutation, PendingMutationStep, PendingMiscastStep, PendingBladeTrap, PendingDeuxJets } from './incident';
 import type { CorruptionDue, CoupALocaliser, CritiqueSansTouche, IllusionDeCritique, RevealEntry, PendingDeviation, PendingCritSeverity } from './critique';
-import type { CritiqueDeStructureDu, TirAuHasardDu, TirsDeBordee } from './coup';
+import type { BordeeAJouer, CritiqueDeStructureDu, TirAuHasardDu, TirsDeBordee } from './coup';
 import type { EtapeDeVortex, PendingAmorti, QueueDuCoup, RenvoiDuCoup, PendingWardSave, PendingAbsorption, PendingCasseDArme } from './suiteDuCoup';
 import type { SoinDeclare, SoinJoue } from './soin';
 import type { DefenseDue } from './defense';
@@ -173,6 +173,7 @@ export interface CascadeStepMeta {
     | import('./testEtendu').PorteAEnfoncer
     | import('../effets/testDuFlux').TestSocialEnAttente
     | TirAuHasardDu
+    | BordeeAJouer
     | TirsDeBordee
     | [import('../../engine/flowCore').TriggeredEffect]
     | import('../../engine/croissances').OrigineDAmenagement
@@ -255,6 +256,8 @@ export interface CascadeStepMeta {
   secondeFrappe?: QueueDuCoup;
   /** La bordée dont l'étape tire le dé de la première pièce. MDG 14 l.128 */
   bordee?: TirsDeBordee;
+  /** La bordée dont l'étape joue le Test d'équipage. MDG 14 l.128 */
+  tirDeBatterie?: BordeeAJouer;
   /** Le Critique que l'étape tire sur la Structure. AA 10 l.112-127 */
   critiqueDeStructure?: CritiqueDeStructureDu;
   /** Le tir dont le dé `victimeDuTir` désigne la victime. LDB 14 l.106, l.116 ; CRB 036 l.203 */
@@ -679,7 +682,8 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** Étape de GROUPE (action collective : enfoncer une porte à plusieurs) — l'arbitre coop lui donne
    *  l'owner '*' (chacun pilote ses héros) au lieu de `actorId`. Absent sur les autres `kind` → repli sur `actorId` (identique à aujourd'hui). */
   groupOwner?: boolean;
-  /** Le combattant dont le siège joue l'étape d'un porteur qu'aucun ne tient : le patient d'un PNJ soigneur. */
+  /** Le combattant dont le siège joue l'étape, quand personne ne tient ses porteurs : le patient d'un PNJ soigneur, le barreur
+   *  d'un équipage de PNJ. */
   decideur?: string;
   /** L'étape garde sa fenêtre en cadence rapide, ses réglages au joueur : le soin de l'infirmerie. */
   aLaMain?: true;

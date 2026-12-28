@@ -464,7 +464,7 @@ export function surfaceRow(get: Get, porteurId: string | undefined, row: BatchPa
 
 /** DÉCLARATION d'une bande : ce que l'appelant sait de la SITUATION (l'entrée de règle mise en jeu).
  *  La POSSESSION (`groupOwner`) n'y est pas — c'est `bandStep` qui la pose. */
-export interface BandSpec extends Pick<CascadeStep, 'annulable' | 'aLaMain' | 'candidats'> {
+export interface BandSpec extends Pick<CascadeStep, 'annulable' | 'aLaMain' | 'candidats' | 'decideur'> {
   /** Id de l'étape. Dédoublé en `#n` par `bandStepId` quand la même clé revient dans une séquence. */
   id: string;
   kind: GenreDeCascade;
@@ -502,7 +502,7 @@ export interface BandSpec extends Pick<CascadeStep, 'annulable' | 'aLaMain' | 'c
  * L'influence reste routée rangée par rangée (`netOwnership.seatInfluences`) : un siège ne dépense
  * jamais les ressources d'autrui, même sous owner `'*'`.
  *
- * `groupOwner` ne se DÉCLARE que sur une étape d'incantation (`incantationStep`, moment PARTAGÉ) ; partout ailleurs il
+ * `groupOwner` ne se DÉCLARE que sur un moment PARTAGÉ, une incantation (`incantationStep`) ou un dé (`dieStep`) ; partout ailleurs il
  * se DÉDUIT des rangées, ici.
  *
  * `undefined` sans rangée : il n'y a pas de fenêtre à ouvrir sur zéro jet.
@@ -527,6 +527,7 @@ export function bandStep(spec: BandSpec, rows: readonly BatchParticipant[]): Bui
     ...(spec.annulable ? { annulable: spec.annulable } : {}),
     ...(spec.aLaMain ? { aLaMain: spec.aLaMain } : {}),
     ...(spec.candidats ? { candidats: spec.candidats } : {}),
+    ...(spec.decideur ? { decideur: spec.decideur } : {}),
     ...(spec.meta ? { meta: spec.meta } : {}),
   // eslint-disable-next-line murs/marques -- #1262 : porte `bandStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
@@ -2008,6 +2009,8 @@ export interface DieStepSpec {
    *  (`worldOwner`), où aucun personnage n'est concerné — même exclusion que `TableSpec`. */
   actorId?: string;
   worldOwner?: boolean;
+  /** Un moment PARTAGÉ : le dé d'un porteur qu'aucun siège ne tient, montré à tous (owner `'*'`). */
+  groupOwner?: true;
   mod?: number;
   /** Dé IMPOSÉ par le producteur (injection d'un résolveur moteur) — le tirage n'en est pas moins
    *  posé par la porte : l'étape naît NON RÉSOLUE, la fenêtre la joue. */
@@ -2054,6 +2057,7 @@ export function dieStep(spec: DieStepSpec): BuiltCascadeStep | undefined {
     label: spec.label,
     ...(spec.icon ? { icon: spec.icon } : {}),
     ...(spec.worldOwner ? { worldOwner: true } : { actorId: spec.actorId }),
+    ...(spec.groupOwner ? { groupOwner: true } : {}),
     de: {
       spec: { ...spec.spec }, // #2097
       ...(spec.mod != null ? { mod: spec.mod } : {}),

@@ -1975,8 +1975,8 @@ export interface Combatant {
   /** SABOTAGE des Tests d'équipage de cette coque (MDG 14 l.45-47 : un saboteur à bord « n'effectue pas
    *  ce Test… le MJ pourra imposer de -1 à -5 DR sur le Test d'équipage ») — AUTHORÉ par le scénario sur le
    *  Combattant-coque (le contenu est de la donnée, pas du code) ; lu CLAMPÉ à [-5, 0] par `shipSaboteurDR`
-   *  et appliqué au total du Test d'équipage EN COMBAT (`combatSlice.openCrewTestPending`) comme du Test
-   *  d'équipage de VOYAGE (Progression, Orientation… `voyageEnMer/equipage.buildVoyageCrewStep`, #214) — en
+   *  et appliqué au total du Test d'équipage EN COMBAT comme du Test
+   *  d'équipage de VOYAGE (Progression, Orientation… `bandeDEquipage.rangeesDEquipage`, #214) — en
    *  voyage, la valeur vient de `CampaignVessel.saboteurDR`, recopiée sur la coque de trajet (`voyageShip`). */
   saboteurDR?: number;
   /** Coque/navire : Encombrement de la CARGAISON en cale (MDG 12 l.70-77) — recopié de `CampaignVessel.cargo`
@@ -2719,9 +2719,6 @@ export type ContexteDeTest = 'psych' | 'tenirSaPlace' | 'etatBrise' | 'perilDesE
   | 'dechiffrage' | 'detailsPrecis' | 'objetsEloignes' | 'lieuxMagiques' | 'equipage' | 'apaiserLEquipage' | 'endormissement' | 'incantation' | 'dissipation' | 'poison' | 'toxineAmbiante' | 'toxineSoporifique' | 'contraction' | 'document' | 'contact' | 'etat' | 'froid' | 'chaleur' | 'intrigue' | 'conduite' | 'oppose' | 'mendicite'
   | 'jeuDEsprit' | 'influence' | 'localiser' | 'empetre' | 'frenesie' | 'secondeVue' | 'oppositionDeMelee' | 'desDeuxArmes' | 'tourbillonADeuxArmes' | 'pisteDeBlesse' | 'veracite'
   | 'reparation' | 'rencontreDExpedition' | 'mensonge' | 'foule' | 'potDeVin' | 'pointeDeVitesse' | Amateur;
-
-/** Le contexte d'un jet de rôle : le Test d'équipage, ou la pointe de vitesse d'un appareil. MDG 09 l.54 ; DPG 21 l.159 */
-export type ContexteDEquipage = Extract<ContexteDeTest, 'equipage' | 'pointeDeVitesse'>;
 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux

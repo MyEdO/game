@@ -109,7 +109,7 @@ comme ressource](#léquipage-comme-ressource--le-round-naval) · [`tests.md`](te
 sous le (É) de la propulsion du jour (`MDG 12 l.43`), −2 DR et plafond Succès Minime, une fois pour un petit
 équipage (Taille Petite à Moyenne, `MDG 12 l.305`), par tranche de 10 % manquante pour un grand navire ; le navire de
 campagne compte ses héros aptes et ses inscrits (`MDG 13 l.77`), une autre coque son Équipage moins ses marins hors
-d'état (`shipUndercrew`/`undercrewPenalty`, #2853), branché aux Tests de manœuvre/batterie via `maneuverCrewTotal` et aux Tests d'équipage de VOYAGE via la cascade).
+d'état (`shipUndercrew`/`undercrewPenalty`, #2853), branché aux Tests d'équipage du combat et du voyage par `rangeesDEquipage`).
 ✅ **Seuil de succès** (l.13) : `crewTestSuccess`, source unique, le « 0 = succès » offert au MJ étant une règle
 optionnelle (`equipage-zero-dr-succes`). ✅ saboteur −1 à −5 DR (`shipSaboteurDR`, clampé).
 ⬜ Chansonnier (bonus de chant non chiffré par le RAW → non modélisé, OK).
@@ -192,10 +192,10 @@ choisit**.
 
 **État du code.** ✅ (R3) `battle.crewActed` (par navire, reset au round-start `enterRoundStartPause`) recense les
 marins ayant contribué à un Test ce Round. Les rôles Capitaine/Chansonnier/Mousse/Timonier étant dans `manoeuvre`
-ET `batterie`, un marin qui contribue aux DEUX le même Round le fait en **cumul à +2 crans** (`rollCrewRole(cumul)`
+ET `batterie`, un marin qui contribue aux DEUX le même Round le fait en **cumul à +2 crans** (`difficulteDuRole(cumul)`
 → `easeDifficulty(-2)`) — décision GM : cumul AUTORISÉ (l.53), pas d'exclusion. La bordée est en plus bornée par la
 **Recharge** (topic suivant). ✅ Manque de bras GLOBAL (−2 DR + plafond Succès Minime sous le (É) du jour, par
-tranche de 10 % pour un grand navire) : `shipUndercrew` → `maneuverCrewTotal`. ✅ **Tâches d'équipage PARALLÈLES le même Round** :
+tranche de 10 % pour un grand navire) : `shipUndercrew` → `rangeesDEquipage`. ✅ **Tâches d'équipage PARALLÈLES le même Round** :
 manœuvre + bordée(s) + **recharge** coexistent (la bordée/recharge ne consomment PAS `acted`, seule la manœuvre =
 1 déplacement/Round), bornées par l'occupation `crewActed` (l.37). La recharge coûte l'Action de son chef de pièce,
 comme celle d'une arme portée (`LDB 13 l.106`, arbitrage utilisateur #3595 du 2026-11-07) : sans Tour propre, son
@@ -724,7 +724,7 @@ individuel, larguant munitions/sous-effectif/qualités. **Refonte** (plan `velve
 désormais les MÊMES fonctions AGNOSTIQUES que le tir individuel (`weaponWithAmmo` + `crewedFireWeapon` + `woundsFromHit`
 à plancher 0), en gardant la localisation/Critique navire. État après refonte :
 1. ✅ **Équipage-ressource** (R3) — `battle.crewActed` recense les marins engagés CE ROUND (reset au round-start) ; un
-   marin qui fait manœuvre PUIS bordée le même Round cumule à **+2 crans** (`rollCrewRole(cumul)` → `easeDifficulty(-2)`).
+   marin qui fait manœuvre PUIS bordée le même Round cumule à **+2 crans** (`difficulteDuRole(cumul)` → `easeDifficulty(-2)`).
    Décision GM : cumul AUTORISÉ (l.53), pas d'exclusion.
 2. ✅ **Arme d'équipe / sous-effectif** (R1) — `resolveVolley` appelle `crewedFireWeapon(item, servantsPrésents)` par
    pièce → Recharge ×2 / Imprécise / Dangereuse en bordée comme en solo (fin de l'incohérence interne).

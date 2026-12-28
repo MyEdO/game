@@ -15,8 +15,7 @@ import { ast, analyserCorpus, avecAnalyse } from './dialecte.mjs';
 // reconnues STRUCTURELLEMENT au lieu d'être portées par une entrée de whitelist :
 //
 //  (S) POSITION DE SPEC — le site est dans un callback (`resolve`/`reresolve`/`actorTR`/`outcome`)
-//      d'un objet littéral passé en argument à `makeRollFlow(`/
-//      `crewRoleFlowSpec(` : c'est le corps même d'une spec de flux, exécutée PAR la fabrique du seam.
+//      d'un objet littéral passé en argument à `makeRollFlow(` : c'est le corps même d'une spec de flux, exécutée PAR la fabrique du seam.
 //      Reconnu par remontée d'ancêtres AST, jamais par le nom de la fonction englobante.
 //  (M) DÉ DE MONDE — un `d100(` (jamais `rollTest(`/`TestOutcome.seal(`, qui restent TOUJOURS des
 //      violations hors (S)) dont NI l'instruction NI la FONCTION englobante ne porte de valeur de Test
@@ -52,7 +51,7 @@ const ts = tsModule;
 export const ROLL_SEAM_RX = /\brollTest\s*[(<]|\bd100\s*\(|\bTestOutcome\s*\.\s*seal\s*\(/;
 
 /** Fabriques dont l'argument objet littéral EST une spec de flux (cf. (S)). @type {Set<string>} */
-const SPEC_FACTORIES = new Set(['makeRollFlow', 'crewRoleFlowSpec']);
+const SPEC_FACTORIES = new Set(['makeRollFlow']);
 
 /** Propriétés-callbacks d'une spec de flux (cf. (S)). @type {Set<string>} */
 const SPEC_CALLBACKS = new Set(['resolve', 'reresolve', 'actorTR', 'outcome']);
@@ -201,8 +200,7 @@ export function scanRollSeamExclusivity(relPath, contenu, opts = {}, sourceFile)
 //       tard et passe par le seam, donc rien ne le signale.
 //   (D) le roulage DÉLÉGUÉ AU MOTEUR — `rollSeamExcluded` exempte `src/engine/**` de principe (le
 //       moteur reçoit un rng, il ne décide pas du surfaçage) ; un export d'engine dont le corps
-//       roule, appelé depuis un flux, rend le CALL-SITE invisible aux deux gardes
-//       (`rollCrewRole` (`src/engine/crewMorale.ts`) → `rollTest`).
+//       roule, appelé depuis un flux, rend le CALL-SITE invisible aux deux gardes.
 // Les listes (stocks + justifications) restent EN POLICY dans `rollSeamWhitelist.mjs`.
 // ===========================================================================================
 

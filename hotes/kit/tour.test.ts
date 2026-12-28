@@ -386,7 +386,7 @@ describe('les variantes du jet de combat', () => {
   describe('le Test d’équipage avant le dé', () => {
     const reserves = (chance: string) => [puce('reserve/fortune', 'Chance', chance)];
     const rangee = (qui: string, poste: string, seuil: string): Jet => ({ ...avant, id: `rangee/${qui}`, qui, combattant: qui, poste: { nom: poste }, libelle: 'Voile', cible: seuil, reserves: reserves('1') });
-    const virage = axe('manoeuvreDuNavire', 'virage', 'Virage', [['Tribord 45°', 1], ['Cap tenu', 0]]);
+    const virage = axe('cascade', 'virage', 'Virage', [['Tribord 45°', 1], ['Cap tenu', 0]]);
     const corps = [
       ligne('fait', 'la cogue'), ligne('sorte', 'Test d’équipage'), { ...avant, poste: { nom: 'Timonier' }, reserves: reserves('2') },
       puce('modificateur/man', 'Man de la cogue', '−1 DR'), ligne('rangees', 'Chacun lance son jet'), rangee('greta', 'Capitaine', '≤ 44'), rangee('aldric', 'Navigateur', '≤ 52'),

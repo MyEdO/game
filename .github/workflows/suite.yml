@@ -14,8 +14,6 @@ name: Suite
 on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
-  push:
-    branches: [chantier/1463-un-nom-par-notion]
 
 permissions:
   contents: read
@@ -35,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        partie: [1, 2, 3, 4, 5, 6]
+        partie: [1, 2, 3]
     env:
       WFRP_TEST_PARTIE: ${{ matrix.partie }}/${{ strategy.job-total }}
     steps:

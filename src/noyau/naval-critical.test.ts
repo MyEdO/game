@@ -16,7 +16,7 @@ import { hydratePoste } from '../engine/items/postes';
 import { nomDe } from '../engine/nom';
 import { fixtureText } from '../i18n/fixtureText';
 import { garanti } from '../lib/garanti';
-import { deriveManeuverFromCrew, maneuverCrewTotal, shipManeuverParams } from './shipManeuver';
+import { deriveManeuverFromCrew, shipManeuverParams } from './shipManeuver';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { bibliothequeDe, composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { documentDeCritiques } from '../engine/shipCritical.testkit';
@@ -32,6 +32,7 @@ import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { jeterLeD100 } from './battleRng.testkit';
+import { manoeuvreEnCours, rangeeDe, totalDEquipage } from './equipageEnCombat.testkit';
 
 /**
  * Branchement combat ↔ naval : `applyCriticalToTarget` ouvre, sur une COQUE (`bodyShape:'vehicule'`), la file des
@@ -148,20 +149,20 @@ describe('applyCriticalToTarget — coque/navire (MDG 13) au lieu de Trauma huma
       });
       if (avarie) subirLesCritiques({ getState: get, setState: set }, { coqueId: coque.id, file: [{ id: 'greement' }] }, { critique: 2 });
       get().manoeuvrerLeNavire(timonier.id);
-      const roles = get().pendingShipManeuver!.participants;
+      const roles = manoeuvreEnCours(get())!.participants!;
       expect(roles.map(({ roleId, essential }) => ({ roleId, essential }))).toEqual([
         { roleId: 'timonier', essential: true }, { roleId: 'capitaine', essential: false },
       ]);
       for (const { id } of roles) {
-        get().jetLancer('manoeuvreDuNavire', id);
-        get().jetImposerLeResultat('manoeuvreDuNavire', 73, id);
+        get().jetLancer('cascadeEnBande', id);
+        get().jetImposerLeResultat('cascadeEnBande', 73, id);
       }
-      const p = get().pendingShipManeuver!;
-      const voile = jete(p.participants.find((r) => r.id === timonier.id)?.result);
-      const commandement = jete(p.participants.find((r) => r.id === capitaine.id)?.result);
-      const total = maneuverCrewTotal(p.participants, p.essentialRoleId, p.undercrew, p.extraDR);
-      get().jetValider('manoeuvreDuNavire');
-      expect(get().pendingShipManeuver).toBeNull();
+      const p = manoeuvreEnCours(get())!;
+      const voile = jete(rangeeDe(p, timonier.id).result);
+      const commandement = jete(rangeeDe(p, capitaine.id).result);
+      const total = totalDEquipage(p);
+      get().jetValider('cascade');
+      expect(manoeuvreEnCours(get())).toBeUndefined();
       expect(get().battle!.acted).toBe(true);
       return { voile, commandement, total };
     };

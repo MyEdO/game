@@ -91,6 +91,8 @@ import type * as evasionFlow from './evasionFlow';
 import type * as verrous from './verrous';
 import type * as seaActivities from './seaActivities';
 import type * as voyageEnMer from './voyageEnMer/tables';
+import type * as bordee from './combat/bordee';
+import type * as manoeuvreDuNavire from './combat/manoeuvreDuNavire';
 import type * as conduiteDeCoque from './conduiteDeCoque';
 import type * as shipManeuver from './shipManeuver';
 import type * as shipwreck from './shipwreck';
@@ -211,7 +213,9 @@ export type GenreDEtape =
   | (typeof plongee.GENRES_D_ETAPE)[number]
   | (typeof seaActivities.GENRES_D_ETAPE)[number]
   | (typeof voyageEnMer.GENRES_D_ETAPE)[number]
+  | (typeof bordee.GENRES_D_ETAPE)[number]
   | (typeof conduiteDeCoque.GENRES_D_ETAPE)[number]
+  | (typeof manoeuvreDuNavire.GENRES_D_ETAPE)[number]
   | (typeof shipManeuver.GENRES_D_ETAPE)[number]
   | (typeof shipwreck.GENRES_D_ETAPE)[number]
   | (typeof siegerEnVille.GENRES_D_ETAPE)[number]

@@ -68,7 +68,7 @@ function mountBattle(combatants: Combatant[], metresPerTile = 2) {
   banc.setState({
     battle: { combatants, order: combatants.map((c) => c.id), turn: 0, round: 1, acted: false, log: [], zones: [] } as never,
     scene: miniScene(metresPerTile) as never,
-    party: [], facing: {}, pendingShipBattery: null,
+    party: [], facing: {},
   });
   const get = () => banc.getState();
   const set: Parameters<typeof resolveWeaponArea>[1] = (p) => banc.setState(p as never);

@@ -12,7 +12,6 @@
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeRangee } from './designations';
-import type { PendingShipManeuver, ShipManeuverParticipant, PendingShipBattery, ShipBatteryParticipant } from './pendings/navire';
 import type { SoinPret } from './pendings/soin';
 import type { DefenseDue } from './pendings/defense';
 import type { DeTombe } from './pendings/lotDeDes';
@@ -22,7 +21,6 @@ import { cloturer, comptePorteursDeSuite } from './effets/suites';
 import { MAIN_RENDUE } from './effets/marche';
 import type { Combatant, ReverseQuery } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { IDS_DU_TEST_DE_SOIN } from '../engine/healing';
 import type { MenaceId } from '../engine/menace';
 import type { FermetureDuJet, RaisonDuRefus } from '../engine/journal';
@@ -33,9 +31,7 @@ import {
   deDuJet,
   FERMETURES_DITES,
   makeRollFlow,
-  type RollFlowSpec,
   type RollFlowHandlers,
-  type PendingBase,
 } from './rollFlowFactory';
 import {
   declarationDuReglage,
@@ -51,7 +47,7 @@ import { inversionsALaParade, type RollBreakdown } from '../engine/combat';
 import { battleRng } from './battleRng';
 import { rejeter } from './rollSeam';
 import { plageNaturelle } from '../engine/dice';
-import { inBattleId, porteurParId } from './monde/combatants';
+import { porteurParId } from './monde/combatants';
 import { paresseux } from '../lib/paresseux';
 import { garanti } from '../lib/garanti';
 import { fluxDAttaque } from './combat/jetDAttaque';
@@ -72,9 +68,7 @@ import {
   evaluerLeDeChoisi,
   bestForcedRoll,
   hydrateTR,
-  cibleMesuree,
   type CibleMesuree,
-  type JetPose,
   avecModificateur,
   estJete,
   refusSansJet,
@@ -89,7 +83,6 @@ import {
   type VerdictDuJet,
   relireContre,
 } from '../engine/tests';
-import { forceCrewRole, manoeuvreSansTest } from './shipManeuver';
 import {
   bandeEntamee,
   deDEtape,
@@ -116,10 +109,8 @@ import {
   stepReady,
   annulerLEtapeCourante,
 } from './cascade';
-import { drDuCritiqueDeNavire } from '../engine/shipCritical';
 import { designeGaranti } from './ligneDeJet';
 import { refusDeDecisionDeGroupe } from './netOwnership';
-import { crewRoleValue, rollCrewRole } from '../engine/crewMorale';
 import {
   chancesDuJet,
   seuilDuJet,
@@ -281,52 +272,6 @@ export function creerVerbesDeJet(get: Get, set: Set, clotures: CloturesDuJet): V
 }
 
 
-/** Spec PARTAGÉE des Tests d'équipage MULTI (MDG 14) : un jet PAR RÔLE tenu (`rollCrewRole`), Résilience
- *  = DR max du contributeur (`forceCrewRole`), Chance « +1 DR » sur SON jet. Consommée par les flux jumeaux
- *  (manœuvre / bordée) — la spec n'est écrite qu'UNE fois. */
-function crewRoleFlowSpec<P extends import('./rollFlowFactory').PendingBase & { shipId: string; participants: ShipManeuverParticipant[] }>(
-  key: 'pendingShipManeuver' | 'pendingShipBattery',
-): import('./rollFlowFactory').RollFlowSpec<P, ShipManeuverParticipant> {
-  const die = roll3Die<ShipManeuverParticipant, P>((s: Jeu & Partial<CatalogueDeLaPartie>, r, actor) => testeDuRole(r, actor, catalogueDu(s)));
-  const navireDuTest = (s: Jeu, p: P) => inBattleId(s.battle, p.shipId);
-  return {
-    key,
-    multi: { slots: (p) => p.participants, idOf: (r) => r.id, replace: (p, parts) => ({ ...p, participants: parts }) },
-    rolled: (r) => !!r.result,
-    die: {
-      ...die,
-      write: (s, r, actor, get, tr, p) => {
-        const { catalogue: cat } = get();
-        const sujet = testeDuRole(r, actor, cat);
-        const dr = sujet && 'skill' in sujet && sujet.skill ? drDuCritiqueDeNavire(navireDuTest(s, p), sujet.skill, cat) : 0;
-        return die.write(s, r, actor, get, bumpSL(tr, drCompte(tr, dr)), p);
-      },
-    },
-    actor: (s, r) => porteurParId(s, r.id),
-    coqueDuTest: (p) => p.shipId,
-    clotures: { annuler: 'toujours' },
-    caps: { forcer: true },
-    resolve: (s, r, actor, get, forced, p) => {
-      if (!actor || !p || refusSansJet(r) != null) return null; // LDB 09 l.30 ; #2588 Q1
-      const navire = navireDuTest(s, p);
-      if (!forced) return rollCrewRole(actor, r.roleId, r.navigation, battleRng(), r.cumul, r.sense, navire, get().catalogue, r.contexte);
-      const rr = forceCrewRole(actor, r.roleId, r.navigation, r.cumul, r.sense, navire, get().catalogue, r.contexte);
-      return rr ? { result: rr } : null;
-    },
-    outcome: (r) => cleanRollOutcome(r.result), // d100 propre réussi (LDB 12 l.25-28)
-    // Chance « +1 DR » sur CE contributeur (LDB 17 l.24).
-    bonus: { derive: (_s, r) => bumpResultSL(r) },
-  };
-}
-
-/** Ce que teste le rôle d'équipage `r` tenu par `crew` : la Compétence que `crewRoleValue` retient (la même que son jet).
- *  MDG 14 */
-function testeDuRole(r: ShipManeuverParticipant, crew: Combatant | undefined, cat: Catalogue): CeQueTeste | undefined {
-  const role = entreeDe('crewRoles', r.roleId, cat);
-  const used = crew && role ? crewRoleValue(crew, role, r.navigation, r.sense, cat).used : undefined;
-  return used && { skill: used };
-}
-
 // ── Fabriques d'ISSUE CANONIQUE (cf. `TestOutcome`) — les DEUX formes récurrentes, écrites UNE fois.
 //    Chaque flux passe SON champ de résultat ; les cas particuliers (attaque/opposition/DR de Course/
 //    Focalisation…) gardent leur `outcome` explicite en dessous. ──
@@ -343,28 +288,9 @@ const testOutcome = (r: { roll?: number | null; target?: number; success?: boole
   sealOutcome(!!r?.success, r?.sl ?? 0, r?.roll ?? 0, r?.target ?? 0, undefined, r?.echecImpose);
 
 /** Issue d'un Test dont le résultat est un `{ roll, target, sl }` SANS champ `success` (réussite propre
- *  = `verdictNaturel`, LDB 12 l.25-28 ; CRB 038 l.302) : incantation, enfoncement de porte, Test d'équipage — un résultat absent = échec. */
+ *  = `verdictNaturel`, LDB 12 l.25-28 ; CRB 038 l.302) : incantation, enfoncement de porte — un résultat absent = échec. */
 const cleanRollOutcome = (r: ({ roll: number; sl?: number } & CibleMesuree) | EchecSansJet | null | undefined): TestOutcome =>
   estJete(r) ? sealOutcome(verdictNaturel(r), r.sl ?? 0, r.roll, r.target, undefined, r.echecImpose) : sealOutcome(false, 0);
-
-/** Chance « +1 DR » d'un slot dont le jet vit sous `result` (`{ …, sl }`, jamais opposé) : `bumpSL` du seul
- *  DR, `success`/`roll` INTACTS (LDB 17 l.24 ; succès du Test : LDB 12 l.11).
- *  `null` = pas encore lancé (rien à améliorer). Partagé par les flux `result` NON opposés (Test d'équipage /
- *  Test Étendu / cascade simple) dont le `bonus.derive` répétait `{ result: { ...r.result, sl: r.result.sl + 1 } }`. */
-const bumpResultSL = <R extends Omit<JetPose, 'success'>>(slot: { result?: R | EchecSansJet | null }): { result: Exclude<R, EchecSansJet> } | null =>
-  estJete(slot.result) ? { result: bumpSL(slot.result) } : null;
-
-/** ACCESSEUR DE DÉ (`RollFlowSpec.die`) du jet d'un PARTICIPANT rangé sous `result` à 3 champs ({roll,target,sl}), qui
- *  teste `teste` : une forme, jamais une résolution (`makeRollFlow` évalue le dé saisi et re-dérive le DR). Un flux à
- *  `lens` n'a rien à déclarer (le socle dérive l'accesseur de `actorTR`/`applyRoll`). */
-const roll3Die = <Slot extends PendingBase & { result?: ({ roll: number; sl: number } & CibleMesuree) | EchecSansJet | null }, P extends PendingBase>(
-  teste: NonNullable<RollFlowSpec<P, Slot>['die']>['teste'],
-) => ({
-  read: (r: Slot) => (estJete(r.result) ? deDuJet(r.result) : null),
-  write: (_s: Jeu, _r: Slot, _a: Combatant | undefined, _g: Get, tr: TestResult) =>
-    ({ result: { roll: tr.roll, sl: tr.sl, ...cibleMesuree(tr) } } as unknown as Partial<Slot>),
-  teste,
-} as NonNullable<RollFlowSpec<P, Slot>['die']>);
 
 /** Les handlers `commun` du flux `cascade`, ou ceux de `attaque` et `incantation` tant que l'étape courante, que vise le geste, joue
  *  l'une (`etapeDAttaqueCourante`) ou l'autre (`etapeDIncantationCourante`). */
@@ -583,17 +509,6 @@ export const FLOWS = paresseux({
       return sealOutcome(true, 0, de?.roll ?? 0, de?.tirage.plage.max ?? 0);
     },
   }),
-
-  /** Manœuvre navale = TEST D'ÉQUIPAGE (MDG 14) : chaque rôle tenu lance SON Test (multi-jets). PJ = interactif
-   *  (Chance/+1 DR/Pacte/Résilience sur SON jet) ; marin PNJ = témoin (auto-roulé à l'ouverture). La SOMME des DR
-   *  (essentiel ×2) + Moral nourrit la Progression — calculée à la confirmation (`jetValider('manoeuvreDuNavire')`). Forced
-   *  (Résilience) = DR max du contributeur. */
-  manoeuvreDuNavire: () => makeRollFlow<PendingShipManeuver, ShipManeuverParticipant>({ ...crewRoleFlowSpec('pendingShipManeuver'), sansJet: (_p, s) => manoeuvreSansTest(s) }),
-
-  /** TIR DE BATTERIE = Test d'équipage des Artilleurs (MDG 14 l.128) — JUMEAU de `shipManeuver` (mêmes
-   *  `rollCrewRole`/`forceCrewRole`) ; le total (`maneuverCrewTotal`) = DR PARTAGÉ de la volée, appliqué par
-   *  `jetValider('tirDeBatterie')`. Forced (Résilience) = DR max du contributeur. */
-  tirDeBatterie: () => makeRollFlow<PendingShipBattery, ShipBatteryParticipant>(crewRoleFlowSpec('pendingShipBattery')),
 
   /** Étape-PARTICIPANTS d'une CASCADE (batch multi, seam de jet #275 Décision 4 cran 1) : UNE rangée par
    *  contributeur GÉNÉRIQUE de l'étape COURANTE (`pendingCascade.participants[cursor].participants`,

@@ -2211,7 +2211,7 @@ export function poursuivreLaSerie(get: Get, set: SetFn): SignalDeSuite {
 }
 
 /**
- * Fait tomber le dé du PREMIER tir restant à la porte (étape `deDePiece`), touché ou non (`incidentDuCoup`), puis naître son coup sur la
+ * Fait tomber le dé du PREMIER tir restant à la porte (étape `deDePiece`, à tous les sièges quand aucun ne tient le tireur), touché ou non (`incidentDuCoup`), puis naître son coup sur la
  * cible vivante (`toucheAuJetPose`), et l'applique par la couture du coup (MDG 14 l.128) ; les suivants voyagent dans sa suite (`enchainement: 'bordee'`), si
  * bien qu'une fenêtre ouverte par un coup (sauvegarde, Critique) les reprend à sa fermeture. Une cible
  * hors de combat ne reçoit plus rien. Toutes les pièces ont fait feu : chaque tir dépense sa munition avant le premier coup.
@@ -2229,7 +2229,7 @@ export function jouerLesTirsDeBordee(get: Get, set: SetFn, bordee: TirsDeBordee)
   if (tir.de === undefined) {
     pushDie(set, {
       id: `deDePiece-${tireur.id}`, kind: 'deDePiece', label: tr('step.deDePiece', { piece: dataLabel(tir.weapon.label) }), icon: 'action/attaquer',
-      spec: DE_CENT, actorId: tireur.id, meta: { differeLaSuite: true, bordee: { ...bordee, tirs: [tir, ...tirs] } },
+      spec: DE_CENT, actorId: tireur.id, ...(tenuParUnHumain(get(), tireur.id) ? {} : { groupOwner: true }), meta: { differeLaSuite: true, bordee: { ...bordee, tirs: [tir, ...tirs] } },
     }, revealPurpose('sequence', false));
     return true;
   }

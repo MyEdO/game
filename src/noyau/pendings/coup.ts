@@ -1,4 +1,4 @@
-import type { HitLocation, Weapon, ItemInstance } from '../../engine/types';
+import type { FireArc, HitLocation, Weapon, ItemInstance } from '../../engine/types';
 import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { OpsCtx } from '../../engine/ops';
@@ -144,6 +144,9 @@ export interface TirsDeBordee {
   actedAvant: boolean;
   tirs: { tireurId: string; weapon: Weapon; issue: Pick<TestResult, 'sl' | 'success'>; de?: number; depense?: DepenseDuTir }[];
 }
+
+/** La bordée dont une étape joue le Test d'équipage : sa cible, et le bord qui porte. MDG 14 l.128 */
+export interface BordeeAJouer { targetId: string; side: FireArc }
 
 /** Ce qu'un tir a dépensé : la munition tirée, et les cibles que l'Atout payant du coup touche. ADE I 08 l.80 */
 export interface DepenseDuTir { firedAmmo?: ItemInstance; ciblesPayees?: number }

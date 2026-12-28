@@ -129,7 +129,7 @@ describe('navalTestTypeDR — Proue-idole de Stromfels & vocabulaire `testType` 
   });
   // #1011 — Robuste (MDG 12 folio 97) : « Un navire Robuste reçoit +2 DR sur ses Tests d'équipage
   // d'Affaler les voiles (voir page 123) ». MÊME canal `testType` que la Proue-idole : le DR entre par
-  // `navalTestTypeDR` dans le `flatDR` du Test d'équipage (`buildVoyageCrewStep`, `openCrewTestPending`).
+  // `navalTestTypeDR` dans le `flatDR` du Test d'équipage (`buildVoyageCrewStep`, `rangeesDEquipage`).
   it('Robuste → +2 DR sur le SEUL type « Affaler les voiles », qui existe au catalogue', () => {
     expect(navalTestTypeDR([{ id: 'robuste' }], 'affaler')).toBe(2);
     expect(findCrewTestTypeById('affaler')).toBeDefined();

@@ -26,11 +26,11 @@ import { jetsEnVue } from './jetsEnVue';
 import { testFlow } from './monde/flow';
 import { intentAllowedFor } from './netOwnership';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
-import { rollCrewRole } from '../engine/crewMorale';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { PASSE } from './laissezPasser.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { jetSeul, jeterAuRound, testEtendu } from './testEtendu.testkit';
+import { jeterLeRole } from './equipageEnCombat.testkit';
 
 let banc: Banc;
 let e1: string;
@@ -172,8 +172,7 @@ describe('le modificateur du seul prochain jet (VDM 07 l.439)', () => {
 
   it('un rôle d’équipage l’éteint', () => {
     poser('h1', { op: 'testMod', amount: 20, usage: 'prochain' });
-    const { result } = rollCrewRole(lu('h1'), 'capitaine', { id: 'voile' }, deFixe(40), false, undefined, undefined, s().catalogue)!;
-    expect(estJete(result)).toBe(true);
+    expect(jeterLeRole(s, lu('h1'), 'capitaine', deFixe(40)).roll).toBe(40);
     expect(effets('h1')).toBe(0);
   });
 });
