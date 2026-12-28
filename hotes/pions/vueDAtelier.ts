@@ -170,8 +170,8 @@ export function tousEnScene({ offre, laissees, total, neuf, lignes, choisis, rec
 
 /** La fiche d'un personnage ouverte à une chose, ou les fautes qui l'empêchent de se lire. */
 export type FicheLue = Pick<VueDeLaFiche, 'zones' | 'scene'> | { fautes: readonly string[] };
-/** Où la page tient cette fiche : son onglet, la chose qu'elle ouvre à droite. */
-type Regard = Pick<VueDeLaFiche, 'onglet' | 'objet'>;
+/** Où la page tient cette fiche : son onglet, la chose qu'elle ouvre à droite, pressée ou d'office. */
+type Regard = Pick<VueDeLaFiche, 'onglet' | 'objet' | 'pressee'>;
 type Fiche = Extract<VueDuPersonnage, { sorte: 'fiche' }>;
 const ficheEnVue = (lue: FicheLue, regard: Regard): Fiche['fiche'] =>
   'fautes' in lue ? { fautes: fautesDeSaisie(lue.fautes) } : { ...lue, ...regard, deroule: '' };
@@ -197,7 +197,7 @@ export function reglagesEnScene(f: FicheOuverte, onglets: readonly [OngletDAteli
   return {
     sorte: 'reglages', id: f.id, nom: f.nom, sous: sousLeNom(f),
     outils: [{ nom: 'Annuler les changements', attrs: 'data-a="annulerLesChangements"', fermee: f.modifiee ? null : 'Rien n’a changé.' }],
-    appel: { nom: 'Terminé', attrs: 'data-a="terminer"' },
+    appel: { nom: 'Voir la fiche', precision: f.neuve ? 'Elle reste à garder.' : 'Chaque changement est déjà gardé.', attrs: 'data-a="terminer"' },
     onglets: onglets.map(([k, nom]) => ({ nom, tenue: k === saisie.onglet, attrs: `data-a="onglet" data-k="${k}"` })), cle: `${f.id} ${saisie.onglet}`,
     html: ('fautes' in lue ? fautesDeSaisie(lue.fautes) : '') + saisieDAtelier(saisie),
   };

@@ -114,7 +114,9 @@ describe('« Quel PNJ ? »', () => {
     const premiereDe = (b: NonNullable<typeof profils.groupes>[number]): { cle: string; nom: string } => b.entrees?.[0] ?? premiereDe(b.groupes![0]);
     for (const { cle, nom } of [profils, niveaux, modeles].map(premiereDe)) {
       taper(racine, nom);
-      racine.querySelector(`.deroulant [data-k="${cle}"]`)!.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      const ligne = racine.querySelector(`.deroulant [data-k="${cle}"]`)!;
+      ligne.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+      ligne.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
       const fiche = racine.querySelector('.fiche-de-liste')!.textContent!;
       const { id: source, spec: id } = parseRefKey(cle);
       expect(fiche, cle).toContain(id !== undefined && source !== 'profil' ? entreeDe('careers', id, cat)!.label : nom);

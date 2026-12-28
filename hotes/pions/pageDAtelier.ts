@@ -160,12 +160,12 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
     vueDessinee = undefined;
   }
   /** La fiche de `p` où la page la tient, et la chose qu'elle ouvre d'elle-même tant que rien n'y est pressé. */
-  function lireLaFiche({ id, lire }: { id: string; lire: (objet?: string) => FicheLue }): [FicheLue, typeof regard] {
+  function lireLaFiche({ id, lire }: { id: string; lire: (objet?: string) => FicheLue }): [FicheLue, typeof regard & { pressee: boolean }] {
     if (regard.de !== id) regard = { de: id, onglet: 'combat' };
     const lue = lire(regard.objet);
-    if ('fautes' in lue || lue.zones['fiche.objet'].length || lue.scene.arme) return [lue, regard];
+    if ('fautes' in lue || lue.zones['fiche.objet'].length || lue.scene.arme) return [lue, { ...regard, pressee: true }];
     const objet = choseDOffice(lue.zones, regard.onglet);
-    return [lire(objet), { ...regard, objet }];
+    return [lire(objet), { ...regard, objet, pressee: false }];
   }
   /** Pose la vue `montree` à la couche des personnages, sous les figures des personnages `figures`. */
   function poserUnPersonnage(montree: VueDuPersonnage, figures: Parameters<typeof dessinsAuxFigures>[0]): void {

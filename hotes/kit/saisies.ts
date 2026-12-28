@@ -108,6 +108,10 @@ const FICHE = { etroite: 220, pleine: 380 };
 
 let deroulee: Deroulee | undefined;
 let ficheDe: ((liste: HTMLElement, cle: string) => string) | undefined;
+/** Le dernier pointeur de la page est un doigt : il ne survole rien. */
+let auDoigt = false;
+/** La souris n'a pas bougé depuis la dernière frappe : la ligne venue sous elle n'est pas survolée. */
+let sourisImmobile = false;
 
 const etroit = () => !!window.matchMedia?.(ETROIT).matches;
 const champDe = (liste: HTMLElement) => liste.querySelector<HTMLInputElement>('[data-filtre]')!;
@@ -174,7 +178,8 @@ function dessiner(d: Deroulee, montrer = false): void {
       : branches(d).map((_, col) => `<div class="colonne">${colonne(col)}</div>`).join('');
   }
   const entree = tenue(d);
-  const fiche = ficheDe && !etroit() ? `<div class="fiche-de-liste">${(entree && ficheDe(liste, entree.cle)) || '<p class="glose">Survolez une entrée pour lire sa fiche.</p>'}</div>` : '';
+  const prendre = auDoigt && entree ? `<button type="button" class="prendre" ${attrs}${entree.attrs ? ` ${entree.attrs}` : ''} data-k="${esc(entree.cle)}">Choisir</button>` : '';
+  const fiche = ficheDe && !etroit() ? `<div class="fiche-de-liste">${(entree && ficheDe(liste, entree.cle)) || `<p class="glose">${auDoigt ? 'Touchez' : 'Survolez'} une entrée pour lire sa fiche.</p>`}${prendre}</div>` : '';
   const panneau = liste.querySelector<HTMLElement>('.deroulant')!;
   const defilements = [...panneau.querySelectorAll('.colonne')].map((c) => c.scrollTop);
   panneau.innerHTML = `<div class="colonnes">${colonnes}</div>${fiche}`;
@@ -320,7 +325,8 @@ function clavier(ev: KeyboardEvent, liste: HTMLElement): void {
  *  d'un groupe ouvre sa colonne, la frappe la filtre à plat, multi-mots et sans accents, sous les en-têtes des groupes,
  *  les plus proches de la saisie d'abord (`aPlat`) ;
  *  la colonne de `fiche` montre la fiche de l'entrée survolée ou tenue au clavier, en HTML rendu par l'hôte ; le clic sur
- *  une entrée la choisit et poursuit vers la page ; ce qui défile hors d'elle l'emmène avec son champ (`suivre`), la vue qui change la replie. Le doigt ne survole rien. Sous 700 px,
+ *  une entrée la choisit et poursuit vers la page ; ce qui défile hors d'elle l'emmène avec son champ (`suivre`), la vue qui change la replie. Au doigt, qui ne survole rien, le premier toucher montre la
+ *  fiche, le second ou son bouton choisit. Sous 700 px,
  *  une colonne à la fois, sans fiche. Installée de nouveau
  *  sans `fiche` (un écran de la page qui en montre), elle garde celle que la page a donnée. */
 export function installerLesListesAChoisir({ fiche }: { fiche?: (liste: HTMLElement, cle: string) => string } = {}): void {
@@ -354,12 +360,17 @@ export function installerLesListesAChoisir({ fiche }: { fiche?: (liste: HTMLElem
       return entrer(deroulee);
     }
     const bouton = cible.closest<HTMLElement>('.deroulant button[data-k]');
-    if (bouton) choisirLe(liste, bouton);
+    if (!bouton) return;
+    const [col, rang] = [Number(bouton.dataset.col), Number(bouton.dataset.ligne)];
+    const lire = auDoigt && ficheDe && !etroit() && bouton.hasAttribute('data-ligne') && (col !== deroulee.colonne || rang !== deroulee.rang);
+    if (!lire) return choisirLe(liste, bouton);
+    ev.stopPropagation();
+    tenir(deroulee, col, rang, false, false);
   }, true);
-  let auDoigt = false;
   document.addEventListener('pointerover', (ev) => { auDoigt = ev.pointerType === 'touch'; }, true);
+  document.addEventListener('mousemove', () => { sourisImmobile = false; }, true);
   document.addEventListener('mouseover', (ev) => {
-    if (auDoigt) return;
+    if (auDoigt || sourisImmobile) return;
     const l = (ev.target as Element).closest?.<HTMLElement>('.deroulant [data-ligne]');
     if (!deroulee || !l || listeDe(l) !== deroulee.liste) return;
     const col = Number(l.dataset.col);
@@ -368,7 +379,9 @@ export function installerLesListesAChoisir({ fiche }: { fiche?: (liste: HTMLElem
   });
   document.addEventListener('input', (ev) => {
     const liste = listeDe(ev.target);
-    if (liste && (ev.target as Element).matches('[data-filtre]')) derouler(liste, (ev.target as HTMLInputElement).value.trim());
+    if (!liste || !(ev.target as Element).matches('[data-filtre]')) return;
+    sourisImmobile = true;
+    derouler(liste, (ev.target as HTMLInputElement).value.trim());
   });
   document.addEventListener('keydown', (ev) => {
     const liste = listeDe(ev.target);
@@ -388,17 +401,9 @@ export function installerLesListesAChoisir({ fiche }: { fiche?: (liste: HTMLElem
 export const caseACocher = (libelle: string, attrs: string, { cochee = false, coche }: { cochee?: boolean; coche: DessinDIcone }) =>
   `<label class="case-a-cocher" data-primitive="caseACocher"><input type="checkbox" ${attrs}${cochee ? ' checked' : ''}><i class="trou">${picto(coche, 13, '', 2.8)}</i><span>${libelle}</span></label>`;
 
-/** Un tableau où l'on saisit : ses `tetes` (HTML, leur `titre` au survol), ses rangs, chacun de ses cellules (HTML : un
- *  texte, un `champ`, une plaque), nommé par sa `tete` s'il en a une ; `centre` : des colonnes égales, leurs valeurs
- *  centrées ; sans lui, chaque cellule porte le texte de sa tête (`data-tete`), qu'un écran étroit lui met devant. */
-export interface TableauDeSaisie {
-  tetes: readonly { texte: string; titre?: string }[]; rangs: readonly { cellules: readonly string[]; tete?: string; attrs?: string }[];
-  centre?: boolean; classe?: string; attrs?: string;
-}
-export const tableauDeSaisie = ({ tetes, rangs, centre = false, classe = '', attrs = '' }: TableauDeSaisie) =>
-  `<table class="tableau-de-saisie${centre ? ' centre' : ''}${classe ? ` ${classe}` : ''}"${attrs ? ` ${attrs}` : ''} data-primitive="tableauDeSaisie"><tr>${
-    tetes.map(({ texte, titre }) => `<th${titre ? ` data-bulle="${esc(titre)}"` : ''}>${texte}</th>`).join('')}</tr>${
-    rangs.map((r) => `<tr${r.attrs ? ` ${r.attrs}` : ''}>${r.tete ? `<th scope="row">${r.tete}</th>` : ''}${r.cellules.map((c, k) => `<td${centre || !tetes[k].texte ? '' : ` data-tete="${tetes[k].texte}"`}>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+/** Le tableau d'un profil : ses `tetes`, dessous leurs `valeurs` (HTML), en colonnes égales. */
+export const tableauDeProfil = (tetes: readonly string[], valeurs: readonly string[]): string =>
+  `<table class="tableau-de-profil" data-primitive="tableauDeProfil"><tr>${tetes.map((x) => `<th>${x}</th>`).join('')}</tr><tr>${valeurs.map((x) => `<td>${x}</td>`).join('')}</tr></table>`;
 
 /** Le cadenas d'une valeur que le hasard peut changer : `fige`, il la garde ; `nom`, ce qu'il garde ; `bulle`, son effet
  *  au survol ; `dessin` : `interface/verrou`. */

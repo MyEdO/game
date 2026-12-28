@@ -61,7 +61,7 @@ export const dialogueDeSortie = (papier: string, o: {
     { nom: 'Envoyer à quelqu’un', precision: 'Un fichier à lui transmettre : l’atelier l’importe.', a: 'exporterLaFiche' },
     { nom: 'Exporter pour Foundry', precision: 'Un fichier pour le système Warhammer de Foundry VTT.', a: 'exporterPourFoundry' },
   ])}${rubrique({ texte: 'Y ajouter' })}<div class="barre">${o.apparence === undefined ? '' : coche('Apparence', 'data-a="apparenceDansLEncadre"', o.apparence)}${
-    o.notes === undefined ? '' : coche('Notes du MJ', 'data-a="notesDansLEncadre"', o.notes)}${coche('Bourse', 'data-a="bourseDansLEncadre"', o.bourse)}</div>${
+    o.notes === undefined ? '' : coche('Vos notes', 'data-a="notesDansLEncadre"', o.notes)}${coche('Bourse', 'data-a="bourseDansLEncadre"', o.bourse)}</div>${
     o.sortes.length ? `${rubrique({ texte: 'Décrire' })}<div class="barre">${o.sortes.map(([k, n, oui]) => coche(n, `data-a="descriptionDe" data-k="${esc(k)}"`, oui)).join('')}</div>${
       segments(o.longueurs.map(([k, n]) => [k, esc(n)] as const), o.longueur, 'data-a="longueur"')}` : ''}</div></div>`,
 });

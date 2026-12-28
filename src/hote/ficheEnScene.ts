@@ -84,7 +84,8 @@ export function ficheEnScene(etat: Partie, ouverte: FicheOuverte): FicheEnScene 
   const arme = rang === undefined ? undefined : f.armes[Number(rang)];
   const possession = f.possessions.find((p) => p.uid === (arme ? arme.uid : ouverte.objet))
     ?? (arme && f.possessions.find((p) => p.renvoi !== null && p.renvoi.id === arme.renvoi?.id));
-  const textes = [...(possession ? texteDe(possession, null) : []), ...(arme?.qualites ?? []).flatMap((q) => texteDe(q, q.libelle))];
+  const tenue = arme ?? (possession && f.armes.find((a) => (a.uid ? a.uid === possession.uid : a.renvoi !== null && a.renvoi.id === possession.renvoi?.id)));
+  const textes = [...(possession ? texteDe(possession, null) : []), ...(tenue?.qualites ?? []).flatMap((q) => texteDe(q, q.libelle))];
   // Une arme que rien d'autre ne décrit est celle que dit son Trait.
   const dite = arme && !arme.renvoi && f.traits.find((x) => x.renvoi?.id === (arme.profil.portee === null ? 'arme' : 'a-distance'));
   const volet = !arme ? null : (possession && objetDeLaFiche(etat, f, { porteur: f.id, objet: possession.uid }, new Map())[0]) ?? voletDuTerme(`arme/${rang}`, arme, arme.icone, cat);

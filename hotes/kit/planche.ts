@@ -61,7 +61,7 @@ import { filet, ligneDeListe, mention, puce, separateur } from './listes';
 import { clouer, d10, disque, rangDePas, reglette, reserves, sceau } from './marques';
 import { cartesPaginees, colonne, defile, issue, pasDePage, prose } from './pages';
 import { marqueDeScene, hote, poste } from './scene';
-import { cadenas, caseACocher, champ, codeEnCases, installerLesListesAChoisir, listeAChoisir, pasAPas, segments, tableauDeSaisie } from './saisies';
+import { cadenas, caseACocher, champ, codeEnCases, installerLesListesAChoisir, listeAChoisir, pasAPas, segments, tableauDeProfil } from './saisies';
 import { installerLesSurvols } from './survols';
 import { cliquerAuClavier, flecheDeSortie, pointeDeFleche } from './elements';
 import { dialogue } from './dialogues';
@@ -195,10 +195,7 @@ const saisies = (D: Dessins, fond: 'bois' | 'parchemin') => feuille(`Saisies · 
     piece("caseACocher('Lanceur', attrs, { coche })", caseACocher('Lanceur', 'data-a="lanceur"', { coche: D.fait })),
     piece('{ cochee }', caseACocher('Mutant', 'data-a="mutant"', { cochee: true, coche: D.fait }))),
   ...(fond === 'parchemin' ? [suite(
-    piece('tableauDeSaisie({ tetes, rangs })', large(330, tableauDeSaisie({ tetes: [{ texte: 'Armes' }, { texte: 'Dégâts' }, { texte: 'Qté' }, { texte: '' }], rangs: [['Épée', '+BF+4', '1'], ['Dague', '+BF+2', '2']].map(([n, degats, qte]) => ({
-      cellules: [n, degats, champ('', `aria-label="Qté ${n}"`, { valeur: qte, nature: 'nombre' }), plaque('×', `aria-label="Retirer ${n}"`, { taille: 'petite' })] })) }))),
-    piece('{ centre }, rangs à tete', large(300, tableauDeSaisie({ centre: true, tetes: [{ texte: '' }, { texte: 'CC*', titre: 'Capacité de Combat (de carrière)' }, { texte: 'CT', titre: 'Capacité de Tir' }, { texte: 'F', titre: 'Force' }],
-      rangs: [{ tete: 'Profil', cellules: ['33', '34', '30'] }, { tete: 'Augm.', cellules: ['5', '0', '0'].map((v, i) => champ('', `aria-label="Augm. ${i + 1}"`, { valeur: v, nature: 'nombre' })) }, { tete: 'Total', cellules: ['38', '34', '30'] }] }))),
+    piece('tableauDeProfil(tetes, valeurs)', large(300, tableauDeProfil(['CC', 'CT', 'F'], ['38', '34', '30']))),
     ...([false, true] as const).map((fige) => piece(fige ? '{ fige: true }' : 'cadenas({ dessin, nom, … })', cadenas({ dessin: D.verrou, nom: 'le nom', fige, bulle: fige ? 'Figé' : 'Libre', attrs: 'data-a="cadenas"' }), 200)))] : []),
   suite(piece("dialogue({ titre, corps, pied, fermer })", dialogue({ titre: 'Garder en troupe', corps: champ('Nombre', '', { valeur: '5', nature: 'nombre' }), pied: plaque('Garder la troupe', 'data-a="garder"', { armee: true }), fermer: 'data-a="fermer"' }))));
 

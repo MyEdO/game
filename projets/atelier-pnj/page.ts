@@ -71,7 +71,6 @@ import {
   avecLeTalent,
   blessuresCalculees,
   carrieresOuvertes,
-  charAbr,
   competencesDuCatalogue,
   competencesDuPersonnage,
   dEspece,
@@ -318,8 +317,6 @@ function ficheDeLaListe({ carriere, aide: estAide, codex }: SourceDeListe, cle: 
   return codex ? ficheDuCodex(codex as CleDuCodex, cle) : undefined;
 }
 
-/** L'abréviation de la clé `k` du profil. */
-const abrege = (k: CleDuProfil): string => (k === 'M' ? t('ecran.statbloc.m') : k === 'B' ? t('ecran.statbloc.b') : charAbr(k, catalogue()));
 /** Le début de la ligne de notes qu'écrit un modèle de carrière appliqué. */
 const PREFIXE_DU_MODELE = 'Modèle de carrière ';
 /** La ligne de notes du modèle de carrière `m` : sa bourse, en dés à tirer à la table, et ses possessions hors du
@@ -614,9 +611,9 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     if (!g) return undefined;
     const sb = e.ent.statblock;
     return [[
-      { cle: 'M', libelle: 'Mouvement', abrege: abrege('M'), total: g.mouvement, ...(sb ? { saisie: 'profil', profil: sb.char.M } : {}) },
+      { cle: 'M', libelle: 'Mouvement', total: g.mouvement, ...(sb ? { saisie: 'profil', profil: sb.char.M } : {}) },
       ...g.caracteristiques.map((x) => sb ? { ...x, saisie: 'profil' as const, profil: sb.char[x.cle] } : { ...x, saisie: 'augm' as const }),
-      { cle: 'B', libelle: 'Blessures', abrege: abrege('B'), total: g.blessures, ...(sb && sb.char.B !== undefined ? { saisie: 'profil', profil: sb.char.B } : {}) },
+      { cle: 'B', libelle: 'Blessures', total: g.blessures, ...(sb && sb.char.B !== undefined ? { saisie: 'profil', profil: sb.char.B } : {}) },
     ], sourcesDesModificateurs(e.ent), sb ? sb.char.B === undefined : undefined];
   }
 
@@ -635,7 +632,8 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
   }
 
   function competences(): DonneesDuCatalogue<'competences'> {
-    const lignes = competencesDuPersonnage(e.ent).map((x) => ({ ...x, ...designation('skills', x), abrege: charAbr(x.caracteristique, catalogue()) }));
+    const noms = new Map(grilleDuPersonnage(e.ent)?.caracteristiques.map((x) => [x.cle, x.libelle]));
+    const lignes = competencesDuPersonnage(e.ent).map((x) => ({ ...x, ...designation('skills', x), nomDeLaCaracteristique: noms.get(x.caracteristique) ?? '' }));
     return [lignes, ajout('skills', competencesDuCatalogue())];
   }
 
@@ -685,23 +683,26 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
 
   /** Les possessions groupées par catégorie du Compendium, les objets hors catalogue à part. MyEdO/game#5816 */
   function possessions(): DonneesDuCatalogue<'possessions'> {
-    const tables = new Map<string, PossessionDuPersonnage[]>();
+    const rayons = new Map<string, PossessionDuPersonnage[]>();
     for (const p of possessionsDuPersonnage(e.ent)) {
       const categorie = p.id ? parSousTitre('trappings')(p.id)[0] ?? AUTRES_OBJETS : AUTRES_OBJETS;
-      tables.set(categorie, [...(tables.get(categorie) ?? []), p]);
+      rayons.set(categorie, [...(rayons.get(categorie) ?? []), p]);
     }
     const ordre = [...Object.keys(COLONNES_DES_POSSESSIONS), AUTRES_OBJETS];
-    const rangees = [...tables].sort(([a], [b]) => (ordre.indexOf(a) + 1 || ordre.length) - (ordre.indexOf(b) + 1 || ordre.length)).map(([categorie, liste]) => {
+    const ranges = [...rayons].sort(([a], [b]) => (ordre.indexOf(a) + 1 || ordre.length) - (ordre.indexOf(b) + 1 || ordre.length)).map(([categorie, liste]) => {
       const colonnes = COLONNES_DES_POSSESSIONS[categorie] ?? ['Enc'];
-      const cellule = (p: PossessionDuPersonnage, c: string) => (!p.id ? '' : c === 'Groupe' ? parSousTitre('trappings')(p.id)[1] ?? '' : faitsDuCodex('trappings', p.id)[c] ?? '');
+      const fait = ({ id }: PossessionDuPersonnage, c: string) => {
+        const v = !id ? undefined : c === 'Groupe' ? parSousTitre('trappings')(id)[1] : faitsDuCodex('trappings', id)[c];
+        return !v ? [] : c === 'Groupe' || c === 'Emplacement' ? [v] : [`${c === 'Enc' ? 'Encombrement' : c} ${v}`];
+      };
       return {
-        titre: categorie, colonnes: colonnes.map((c) => c === 'Enc' ? 'Enc.' : c),
+        titre: categorie,
         lignes: liste.map((p) => ({
-          cle: cleDePossession(p), libelle: p.libelle, cellules: colonnes.map((c) => cellule(p, c)), nombre: p.nombre, retirable: !!p.id || p.deLAuteur,
+          cle: cleDePossession(p), libelle: p.libelle, faits: colonnes.flatMap((c) => fait(p, c)).join(' · '), nombre: p.nombre, retirable: !!p.id || p.deLAuteur,
         })),
       };
     });
-    return [rangees, arbre(possessionsDuCatalogue(), parSousTitre('trappings'))];
+    return [ranges, arbre(possessionsDuCatalogue(), parSousTitre('trappings'))];
   }
 
   function bourse(): DonneesDuCatalogue<'bourse'> {
@@ -718,11 +719,11 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     const aucun = { id: AUCUN, label: 'Aucun' };
     const ecrits = sortsEcrits(e.ent);
     const { listes, autres } = sortsDuPersonnage(e.ent);
-    const tableau = (titre: string, ids: readonly string[]) => ({
-      titre, colonnes: FAITS_DU_SORT,
+    const rayon = (titre: string, ids: readonly string[]) => ({
+      titre,
       lignes: ids.map((id) => {
         const faits = faitsDuCodex('spells', id);
-        return { cle: id, libelle: libelleDe('spells', id), cellules: FAITS_DU_SORT.map((c) => faits[c] ?? ''), retirable: !!ecrits?.includes(id) };
+        return { cle: id, libelle: libelleDe('spells', id), faits: FAITS_DU_SORT.flatMap((c) => (faits[c] ? [`${c} ${faits[c]}`] : [])).join(' · '), retirable: !!ecrits?.includes(id) };
       }),
     });
     const ajout = (id: string) => {
@@ -731,7 +732,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     };
     return {
       domaines: arbre([aucun, ...domainesDesArcanes()]), domaine: domaineDuPersonnage(e.ent) || AUCUN, dieu: champDuDieu(aucun),
-      aFaire: aFaireEnMagie(e.ent), tenus: [...listes.map((l) => tableau(l.libelle, l.connus)), tableau('Autres sorts', autres)],
+      aFaire: aFaireEnMagie(e.ent), tenus: [...listes.map((l) => rayon(l.libelle, l.connus)), rayon('Autres sorts', autres)],
       reserves: ecrits ? listes.filter((l) => l.reserve.length).map((l) => ({ ...l, ouverte: reserves.has(l.cle), sorts: l.reserve.map(ajout) })) : [],
       offerts: ecrits ? arbre(entreesDuCodex('spells'), parSousTitre('spells')) : undefined,
     };
@@ -1161,9 +1162,11 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
         e.ent = avecLaPossession(e.ent, auCatalogue('trappings', texte) ? { id: texte } : { texte });
         break;
       }
-      case 'qte': case 'retirerPossession': {
+      case 'qte': {
         const p = possessionDeCle(saisie.k!);
-        e.ent = a === 'retirerPossession' || valeur.trim() === '0' ? sansLaPossession(e.ent, p) : aLaQuantite(e.ent, p, Number(valeur));
+        const tenue = possessionsDuPersonnage(e.ent).find((x) => cleDePossession(x) === saisie.k);
+        e.ent = valeur.trim() === '0' ? sansLaPossession(e.ent, p) : aLaQuantite(e.ent, p, Number(valeur));
+        if (valeur.trim() === '0') e.message = `« ${tenue?.libelle} » retiré.`;
         break;
       }
       case 'bourse': {
