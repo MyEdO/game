@@ -166,7 +166,7 @@ describe('Les dimensions d’une zone', () => {
     expect([passe([], 0), passe([], 1), passe([], 2), passe(['taille'], 2), passe(['taille'], 4)]).toEqual([false, false, true, false, true]);
   });
 
-  it('Mur de feu : haut d’1 mètre, il ne brûle pas qui le survole (LDB 48)', () => {
+  it('Mur de feu : haut d’1 mètre, il ne brûle pas qui le survole (VDM 10 l.494)', () => {
     const enFlammes = (m: number) => { const c = lancer(auCombat(E('e', 8, EN_VOL(m))), 'mur-de-feu', { en: { x: 5, y: 4 } }); mener(c, 'e', 3, 99); return stacks(c.qui('e'), 'en-flammes', CAT) > 0; };
     expect([enFlammes(0), enFlammes(1)]).toEqual([true, false]);
   });

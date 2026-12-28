@@ -12846,7 +12846,8 @@
           "sum": "0f556ba1ba85f81c"
         }
       ]
-    }
+    },
+    "maison": "Valeur maison : le Livre de base donne la longueur et l’épaisseur du mur sans sa hauteur ; elle est d’un mètre, comme aux Vents de Magie (VDM 10 l.494), #6255."
   },
   {
     "id": "purification",
@@ -42204,7 +42205,8 @@
           ]
         }
       }
-    ]
+    ],
+    "maison": "Valeur maison : un personnage ment quand l’auteur de la scène a marqué l’une de ses répliques comme un mensonge ; sans cette marque, il pense dire la vérité (LDB 43 l.289), #6255."
   },
   {
     "id": "la-verite-eclatera",
@@ -65086,7 +65088,8 @@
     "domainId": {
       "id": "magie-du-marais-de-mona"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "Valeur maison : tirer avec une arme à poudre, c’est tester Projectiles (Poudre noire) ou Projectiles (Ingénierie) (VDM 15 l.351), #6255."
   },
   {
     "id": "piqures-de-moustiques",
