@@ -25530,11 +25530,11 @@
           "center": {
             "xM": 0,
             "yM": 0,
-            "hM": 0.125
+            "hM": 0.13
           },
           "axis": "h",
           "radiusM": 0.42,
-          "longueurM": 0.25,
+          "longueurM": 0.26,
           "sides": 16,
           "material": "bois-chene"
         },
@@ -25543,11 +25543,11 @@
           "center": {
             "xM": 0,
             "yM": 0,
-            "hM": 0.38
+            "hM": 0.385
           },
           "axis": "h",
           "radiusM": 0.45,
-          "longueurM": 0.26,
+          "longueurM": 0.25,
           "sides": 16,
           "material": "bois-chene"
         },
@@ -25572,7 +25572,7 @@
             "hM": 0.1
           },
           "axis": "h",
-          "radiusM": 0.435,
+          "radiusM": 0.44,
           "longueurM": 0.07,
           "sides": 16,
           "material": "fer-noirci"
@@ -25585,7 +25585,7 @@
             "hM": 0.58
           },
           "axis": "h",
-          "radiusM": 0.495,
+          "radiusM": 0.5,
           "longueurM": 0.07,
           "sides": 16,
           "material": "fer-noirci"

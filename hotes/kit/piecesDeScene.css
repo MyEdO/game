@@ -37,7 +37,7 @@
 .gs-ecran { box-sizing: border-box; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: calc(22 * var(--u)) calc(24 * var(--u)); padding: calc(34 * var(--u)) calc(48 * var(--u)) calc(42 * var(--u)); }
 .gs-ecran > header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: calc(8 * var(--u)) calc(34 * var(--u)); }
 .gs-ecran > header h1 { font-size: calc(56 * var(--u)); }
-.gs-ecran > header:has(> .gs-bourse) h1 { max-width: calc(45vw - 60 * var(--u)); }
+.gs-ecran > header:has(> .gs-bourse) > :is(h1, .gs-devise) { max-width: calc(45vw - 60 * var(--u)); }
 .gs-ecran > header > p:not(.gs-sous-titre, .gs-refus, .gs-dit) { font: max(16px, calc(20 * var(--u)))/1.25 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .gs-ecran > header > .gs-outils { margin-left: auto; }
 :is(.gs-refus, .gs-dit) { padding: calc(8 * var(--u)) calc(18 * var(--u)); background: rgba(var(--gs-fond), .93); }

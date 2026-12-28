@@ -383,6 +383,7 @@ h3 + .gs-entrees { flex: none; max-height: none; }
   .gs-page > .gs-entrees:first-child > button > i { display: none; }
 }
 @media (max-width: 899px) and (orientation: portrait), (max-height: 500px) and (orientation: landscape) {
+  .gs-rang { grid-template-columns: repeat(auto-fit, minmax(calc(190 * var(--u)), 1fr)); max-width: none; }
   .gs-fiche > .gs-onglets { grid-area: 2 / 1; }
   .gs-chrome .gs-onglets > button { padding-inline: calc(16 * var(--u)); }
   .gs-lecture { grid-area: 3 / 1; min-height: 0; display: flex; flex-direction: column; gap: calc(14 * var(--u)); overflow: auto; scrollbar-width: thin; }
@@ -428,7 +429,8 @@ h3 + .gs-entrees { flex: none; max-height: none; }
   .gs-creation { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); }
   .gs-creation > .gs-panneau:last-child:not(:only-of-type) { max-height: 40vh; }
   .gs-creation > .gs-panneau:only-of-type { grid-area: 3 / 1 / 5 / 2; }
-  .gs-chrome.gs-fondation > header > .gs-bourse { left: 0; right: auto; top: calc(14 * var(--u)); }
+  .gs-chrome.gs-fondation > header > .gs-bourse { position: static; grid-area: 1 / 1; }
+  .gs-fondation > header > .gs-outils { grid-area: 1 / 2 / 2 / 3; }
   :is(.gs-fondation, .gs-creation) .gs-appel { min-height: 44px; }
   .gs-chrome:is(.gs-fondation, .gs-creation) .gs-scores small { font-size: 14px; }
   .gs-heros > .gs-pied { display: none; }
@@ -450,7 +452,6 @@ h3 + .gs-entrees { flex: none; max-height: none; }
   .gs-pret { position: sticky; z-index: 2; bottom: 0; margin-top: 0; padding-block: calc(8 * var(--u)) calc(20 * var(--u)); background: rgba(var(--gs-fond), .95); }
   .gs-bande-en-semaine { grid-template-rows: auto auto; }
   .gs-compagnie > .gs-rang { grid-auto-rows: calc(330 * var(--u)); align-content: start; }
-  .gs-fondation > .gs-rang { grid-auto-rows: calc(285 * var(--u)); }
   .gs-bande-en-semaine > .gs-rang { grid-auto-rows: calc(400 * var(--u)); margin-top: 0; padding-top: calc(10 * var(--u)); overflow: visible; }
   .gs-hommes > div { grid-template-columns: minmax(0, 1fr); max-height: none; }
   .gs-vecu { overflow: visible; }
@@ -485,7 +486,7 @@ h3 + .gs-entrees { flex: none; max-height: none; }
   .gs-qui > div > small { display: none; }
   .gs-creation { grid-template-columns: calc(260 * var(--u)) minmax(0, 1fr) calc(400 * var(--u)); }
   .gs-heros > .gs-pied { display: none; }
-  .gs-rang { --colonnes: var(--membres) !important; }
+  .gs-compagnie > .gs-rang { grid-auto-rows: 88%; }
   .gs-fiche { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) calc(600 * var(--u)); }
   .gs-fiche > .gs-panneau { grid-area: 2 / 2 / 4 / 3; }
   .gs-fiche > header h1 { font-size: calc(44 * var(--u)); }

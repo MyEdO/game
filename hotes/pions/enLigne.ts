@@ -414,7 +414,7 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
     montrerLaTable();
     const section = nouvelleSection();
     reflet = ouvrirLeReflet({
-      campagne, jeu, envoyee, siege: net().mySeat, section, vie: AbortSignal.any([page, controle.signal]), stockage: duGroupe.garde, aLaTable,
+      campagne, jeu, envoyee, siege: net().mySeat, section, vie: AbortSignal.any([page, controle.signal]), stockage: duGroupe.garde, enScene: duGroupe.reglesEnScene, aLaTable,
       envoyer: (action, args) => (monde ? queueMicrotask(() => {
         const refus = jouerAuSiege(action, args, 0);
         if (refus !== undefined) reflet?.refuser(refus);
