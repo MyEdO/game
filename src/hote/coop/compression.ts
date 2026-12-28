@@ -1,13 +1,12 @@
 /**
- * Compression des payloads coop : deflate-raw natif (CompressionStream, zéro dépendance)
+ * Compression des payloads coop et du signalement copié (`corpsDuTexte`, ../signalement.ts) : deflate-raw natif (CompressionStream, zéro dépendance)
  * + base64url. Les snapshots/campagne (~10:1 sur du JSON d'état) voyagent en champ `z` des
  * enveloppes relay — l'enveloppe elle-même reste en clair pour le routage par le DO.
  */
 import { depuisBase64, enBase64 } from '../../lib/base64';
 
 async function pipeThrough(bytes: Uint8Array, stream: CompressionStream | DecompressionStream): Promise<Uint8Array> {
-  const blob = new Blob([bytes as BlobPart]);
-  const out = await new Response(blob.stream().pipeThrough(stream)).arrayBuffer();
+  const out = await new Response(new Response(bytes as BodyInit).body!.pipeThrough(stream)).arrayBuffer();
   return new Uint8Array(out);
 }
 

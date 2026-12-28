@@ -51,6 +51,12 @@ export function paquetDuJeu(c: BuiltinCampaign): ProjectDoc {
 /** Le paquet de chaque campagne livrée que la porte a prouvé, privé au module : ni lui ni le paquet commité ne changent. */
 const paquetProuve = memoParIdentiteEtDeps<BuiltinCampaign, ProjectDoc>();
 
+/** Ce qu'une campagne livrée pose dans une partie neuve : ses scènes et leur narratif, la première pour entrée, et sa carte. */
+export function campagneEnPartie(c: BuiltinCampaign) {
+  const { id, scenes, worldMap, narratif } = paquetDuJeu(c);
+  return { campaignDoc: { scenes, startSceneId: scenes[0].id, narratif, projet: { id } }, worldMap };
+}
+
 /** Le paquet d'une campagne livrée en forme DISQUE (`projetSchema`), en copie : ce que lit le Compendium (`PaquetLu`). */
 export function paquetDisqueDuJeu(c: BuiltinCampaign): PaquetDuJeu & Record<string, unknown> {
   return structuredClone(paquetCommite(c).paquet);

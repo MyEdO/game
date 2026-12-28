@@ -2,15 +2,15 @@
  * SIGNALER UN PROBLÈME DEPUIS UNE PAGE (MyEdO/game#7765) : la mémoire des gestes de ses parties, le relevé de ses erreurs et
  * de sa console, ouverts au chargement du module, dans la page comme dans le fil de fond de sa partie ; et la fenêtre du gabarit
  * `signalement`, qu'ouvre le geste local `SIGNALER` où qu'il soit posé. Un atelier y joint son ouvrage (`tenirLOuvrage`). Le
- * fichier (`src/hote/signalement.ts`) se partage par le navigateur, ou s'enregistre ; `npm run signalement:rejouer` le rejoue.
+ * signalement (`src/hote/signalement.ts`) se copie en texte, se partage en fichier par le navigateur, ou s'enregistre ; `npm run signalement:rejouer` le rejoue.
  */
 import { partiesRetenues, retenirLesGestes } from '../../src/hote/memoireDesGestes';
-import { signaler, type OuvrageTenu, type Retenu, type Signalement } from '../../src/hote/signalement';
+import { corpsDuTexte, signaler, texteDuSignalement, type OuvrageTenu, type Retenu, type Signalement } from '../../src/hote/signalement';
 import { stockageWeb } from '../../src/hote/stockageWeb';
 import { ecouterLaConsole, ecouterLesErreurs, ecouterLesPressions, type Pression } from '../../src/lib/tracesDePage';
-import { imageDeLaPage } from '../kit/capture';
+import { enPng, imageDeLaPage } from '../kit/capture';
 import type { DessinsDeLHote, GesteDePage } from '../kit/elements';
-import { choisirUnePlanche, enregistrerLeFichier } from '../kit/fichier';
+import { choisirUnePlanche, enregistrerLeFichier, FICHIER_REFUSE, pageHebergee } from '../kit/fichier';
 import { monterLeGabarit } from '../kit/gabarits';
 import { poserLEcran } from '../kit/pose';
 import { SIGNALEMENT, type GesteDuSignalement, type VueDuSignalement } from '../kit/signalement';
@@ -83,12 +83,12 @@ function ouvrirLeSignalement(dessins: DessinsDeLHote, apres: () => void): void {
   const { signal } = fermeture;
   const image = imageDeLaPage();
   const tenu = document.activeElement;
-  const couche = Object.assign(document.createElement('div'), { className: 'signalement' });
+  const couche = Object.assign(document.createElement('div'), { className: `signalement${document.querySelector('.en-scene:not([hidden])') ? ' en-scene' : ''}` });
   const derriere = [...document.body.children].filter((e): e is HTMLElement => e instanceof HTMLElement && !e.inert);
   for (const e of derriere) e.inert = true;
   document.body.append(couche);
 
-  const vue: VueDuSignalement = { image: null, avis: null, atelier: s.ouvrage !== null };
+  const vue: VueDuSignalement = { image: null, avis: null, atelier: s.ouvrage !== null, pret: false, hebergee: pageHebergee() };
   const montrer = (de: Partial<VueDuSignalement>): void => {
     if (!signal.aborted) poserLEcran(couche, monterLeGabarit('signalement', Object.assign(vue, de), dessins));
   };
@@ -99,15 +99,25 @@ function ouvrirLeSignalement(dessins: DessinsDeLHote, apres: () => void): void {
     if (tenu instanceof HTMLElement && tenu.isConnected) tenu.focus({ preventScroll: true });
     apres();
   };
-  const fichier = (): File => fichierDe({ ...s, message: couche.querySelector('textarea')!.value.trim(), image: vue.image });
+  const message = (): string => couche.querySelector('textarea')!.value.trim();
+  const fichier = (): File => fichierDe({ ...s, message: message(), image: vue.image });
+  /** Pose `contenu` au presse-papiers, dans le clic qui le demande, et dit `fait` ou que le navigateur refuse. */
+  const copier = (contenu: Record<string, Blob | Promise<Blob>>, fait: string): void => {
+    new Promise<void>((resolve) => { resolve(navigator.clipboard.write([new ClipboardItem(contenu)])); }).then(
+      () => montrer({ avis: { texte: fait, alerte: false } }), () => montrer({ avis: { texte: 'Ce navigateur refuse la copie.', alerte: true } }));
+  };
+  let corps = '';
   const enregistrer = (): void => {
     const f = fichier();
-    enregistrerLeFichier(f.name, f);
-    montrer({ avis: { texte: `Le fichier ${f.name} est enregistré. Joignez-le à votre message.`, alerte: false } });
+    void enregistrerLeFichier(f.name, f).then((fait) => montrer({
+      avis: fait ? { texte: `Le fichier ${f.name} est enregistré. Joignez-le à votre message.`, alerte: false } : { texte: FICHIER_REFUSE, alerte: true },
+    }));
   };
   const gestes: Record<GesteDuSignalement, () => void> = {
     fermer,
     enregistrer,
+    copier: () => copier({ 'text/plain': new Blob([texteDuSignalement(message(), corps)], { type: 'text/plain' }) }, 'Le texte est copié. Collez-le dans un message ou dans un fichier, puis copiez l’image.'),
+    copierLImage: () => copier({ 'image/png': enPng(vue.image!) }, 'L’image est copiée. Collez-la dans votre message.'),
     image: () => choisirUnePlanche((p) => montrer(p ? { image: p.url } : {}), signal),
     envoyer: () => {
       const partage = { files: [fichier()] };
@@ -127,6 +137,10 @@ function ouvrirLeSignalement(dessins: DessinsDeLHote, apres: () => void): void {
   });
   montrer({});
   couche.querySelector<HTMLElement>(matchMedia('(pointer: fine)').matches ? 'textarea' : '[data-signalement="fermer"]')!.focus({ preventScroll: true });
+  void corpsDuTexte(s).then((texte) => {
+    corps = texte;
+    montrer({ pret: true });
+  });
   image.then((url) => { if (!vue.image) montrer({ image: url }); },
-    () => montrer({ avis: { texte: 'Ce navigateur ne peut pas prendre l’image de l’écran. Joignez-en une si elle aide.', alerte: true } }));
+    () => montrer(vue.avis ? {} : { avis: { texte: 'Ce navigateur ne peut pas prendre l’image de l’écran. Joignez-en une si elle aide.', alerte: true } }));
 }
