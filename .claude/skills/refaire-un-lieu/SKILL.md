@@ -17,10 +17,16 @@ Rien ne se dessine avant l'étape 3. Aucune image intermédiaire ne part à l'ut
 Chaque « Image du lieu » s'ouvre par `Read`, portraits et intérieurs compris, puis ses détails se recadrent en grand.
 La légende du registre ne suffit pas. Image mal décrite, absente ou introuvable : se corrige dans le geste, section « Corriger ce que la recherche rend mal » de `chantier/references/LISEZ-MOI.md`.
 
+Puis écrire en tête de la fiche du lieu, avant tout dessin, ce que l'on voit : comment les volumes s'empilent et se touchent, où l'on passe,
+qui vit où, et l'état de chaque matière. Ce texte, pas le souvenir de l'image, conduit le dessin.
+
 ## 3. La liste de ce qui doit se voir
 Au dépôt privé, `chantier/lieux/<lieu>.md`, une ligne par élément, avec sa provenance (image ou passage) et son état (`à faire`, `fait`, `écart`) :
 - dehors : gabarit, étages, matières, ouvertures, enseigne, ornements ;
 - dedans : murs, sol, plafond, supports, meubles, lumières, par mur et par place dans le cadre ;
+- le train de vie : misère, aisance ou faste, et ce qu'il fait à chaque matière. Il vaut pour tout ce qui se voit : murs, sols, plafonds, pignons, toits,
+  cheminées, fenêtres, portes, escaliers, meubles, tissus. Une seule pièce au-dessus ou au-dessous trahit le lieu ;
+- la vie du quartier : bêtes, herbes, linge, ordures, étals, ce qui se fait dehors ;
 - gens : nom, âge, tenue, ce qu'ils font, ce qu'ils disent ;
 - le cadre de chaque illustration : d'où elle est prise, vers où, à quelle hauteur, ce qui touche chaque bord.
 
@@ -36,6 +42,11 @@ Le lieu doit offrir le recul que ce cadre demande : la place se règle avant les
 - Puis `degager-les-postes.mts <ce dépôt> --corriger`, du même dossier, après chaque pose d'habitants : une place serrée contre un meuble ne montre jamais personne (`projets/ubersreik/suites/postes.test.ts`). La photo attend que tous les habitants soient arrivés.
 - `registre/photos.mjs --construire`, dans la vraie ville, au cadre de l'illustration écrit à l'étape 3, en vue `.json`. Puis la façade depuis la rue.
 - `registre/planche.py <lieu> … --rendu <toutes les photos>`. L'ouvrir, reprendre la liste ligne par ligne, corriger, refaire.
+
+- Le crible : lister chaque modèle, matière et décor présent au lieu, et répondre pour chacun « a-t-il été repris au train de vie de ce lieu ? ».
+  Vues de près obligatoires : mur à deux mètres, plafond, sol, dessous d'un étage, pignon, cheminée, fenêtre, tissu. Une texture en gros carrés, un drap raide
+  ou une poutre neuve se corrige au modèle, pas à la photo.
+- La variété : deux maisons voisines ne partagent ni leurs hauteurs d'étage, ni leurs tailles de fenêtre, ni leurs réparations.
 
 ## 6. Le juge
 Quand la liste n'a plus d'écart à tes yeux, un agent `juge` neuf reçoit l'illustration, le texte et la photo, rien d'autre : ni la liste, ni ton avis.
