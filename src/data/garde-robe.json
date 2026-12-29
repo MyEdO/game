@@ -6511,6 +6511,26 @@
     }
   },
   {
+    "id": "mille-bouches",
+    "type": "garde-robe",
+    "label": "Mille bouches",
+    "source": {
+      "book": "lustria",
+      "page": 42,
+      "note": "Lustria 18 l.53"
+    },
+    "kind": "piece",
+    "categorie": "accessoire",
+    "emplacement": {
+      "id": "visage"
+    },
+    "rang": 5,
+    "sommet": -9,
+    "dessins": {
+      "tete": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-20 -30 40 60\"><ellipse cx=\"-3.7\" cy=\"-3.5\" rx=\"1.22\" ry=\"0.8400000000000001\" fill=\"#9a4a48\" stroke=\"#15100c\" stroke-width=\"0\"/><ellipse cx=\"-3.7\" cy=\"-3.5\" rx=\"0.9\" ry=\"0.52\" fill=\"#3a0f14\" stroke=\"#15100c\" stroke-width=\"0\"/><path d=\"M-4.15,-3.682h0.9\" fill=\"none\" stroke=\"#f3e9d2\" stroke-width=\"0.26\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"-0.7\" cy=\"-3.9\" rx=\"0.9199999999999999\" ry=\"0.7\" fill=\"#9a4a48\" stroke=\"#15100c\" stroke-width=\"0\"/><ellipse cx=\"-0.7\" cy=\"-3.9\" rx=\"0.6\" ry=\"0.38\" fill=\"#3a0f14\" stroke=\"#15100c\" stroke-width=\"0\"/><ellipse cx=\"2.6\" cy=\"-3.6\" rx=\"1.27\" ry=\"0.8700000000000001\" fill=\"#9a4a48\" stroke=\"#15100c\" stroke-width=\"0\"/><ellipse cx=\"2.6\" cy=\"-3.6\" rx=\"0.95\" ry=\"0.55\" fill=\"#3a0f14\" stroke=\"#15100c\" stroke-width=\"0\"/><path d=\"M2.125,-3.7925h0.95\" fill=\"none\" stroke=\"#f3e9d2\" stroke-width=\"0.26\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"4.8\" cy=\"-2.9\" rx=\"0.8200000000000001\" ry=\"0.64\" fill=\"#9a4a48\" stroke=\"#15100c\" stroke-width=\"0\"/><ellipse cx=\"4.8\" cy=\"-2.9\" rx=\"0.5\" ry=\"0.32\" fill=\"#3a0f14\" stroke=\"#15100c\" stroke-width=\"0\"/><ellipse cx=\"-4.4\" cy=\"2.2\" rx=\"1.07\" ry=\"0.8\" fill=\"#9a4a48\" stroke=\"#15100c\" stroke-width=\"0\"/><ellipse cx=\"-4.4\" cy=\"2.2\" rx=\"0.75\" ry=\"0.48\" fill=\"#3a0f14\" stroke=\"#15100c\" stroke-width=\"0\"/><ellipse cx=\"4.3\" cy=\"2.4\" rx=\"1.27\" ry=\"0.8999999999999999\" fill=\"#9a4a48\" stroke=\"#15100c\" stroke-width=\"0\"/><ellipse cx=\"4.3\" cy=\"2.4\" rx=\"0.95\" ry=\"0.58\" fill=\"#3a0f14\" stroke=\"#15100c\" stroke-width=\"0\"/><path d=\"M3.825,2.197h0.95\" fill=\"none\" stroke=\"#f3e9d2\" stroke-width=\"0.26\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"-3.2\" cy=\"3.9\" rx=\"1.27\" ry=\"0.9199999999999999\" fill=\"#9a4a48\" stroke=\"#15100c\" stroke-width=\"0\"/><ellipse cx=\"-3.2\" cy=\"3.9\" rx=\"0.95\" ry=\"0.6\" fill=\"#3a0f14\" stroke=\"#15100c\" stroke-width=\"0\"/><path d=\"M-3.675,3.69h0.95\" fill=\"none\" stroke=\"#f3e9d2\" stroke-width=\"0.26\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"3.1\" cy=\"4.5\" rx=\"1.02\" ry=\"0.77\" fill=\"#9a4a48\" stroke=\"#15100c\" stroke-width=\"0\"/><ellipse cx=\"3.1\" cy=\"4.5\" rx=\"0.7\" ry=\"0.45\" fill=\"#3a0f14\" stroke=\"#15100c\" stroke-width=\"0\"/><ellipse cx=\"-1.5\" cy=\"6.3\" rx=\"1.02\" ry=\"0.74\" fill=\"#9a4a48\" stroke=\"#15100c\" stroke-width=\"0\"/><ellipse cx=\"-1.5\" cy=\"6.3\" rx=\"0.7\" ry=\"0.42\" fill=\"#3a0f14\" stroke=\"#15100c\" stroke-width=\"0\"/><ellipse cx=\"1.3\" cy=\"6.5\" rx=\"1.17\" ry=\"0.8\" fill=\"#9a4a48\" stroke=\"#15100c\" stroke-width=\"0\"/><ellipse cx=\"1.3\" cy=\"6.5\" rx=\"0.85\" ry=\"0.48\" fill=\"#3a0f14\" stroke=\"#15100c\" stroke-width=\"0\"/><path d=\"M0.875,6.332h0.85\" fill=\"none\" stroke=\"#f3e9d2\" stroke-width=\"0.26\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"-5.1\" cy=\"-0.9\" rx=\"0.77\" ry=\"0.64\" fill=\"#9a4a48\" stroke=\"#15100c\" stroke-width=\"0\"/><ellipse cx=\"-5.1\" cy=\"-0.9\" rx=\"0.45\" ry=\"0.32\" fill=\"#3a0f14\" stroke=\"#15100c\" stroke-width=\"0\"/><ellipse cx=\"5.3\" cy=\"0.4\" rx=\"0.77\" ry=\"0.64\" fill=\"#9a4a48\" stroke=\"#15100c\" stroke-width=\"0\"/><ellipse cx=\"5.3\" cy=\"0.4\" rx=\"0.45\" ry=\"0.32\" fill=\"#3a0f14\" stroke=\"#15100c\" stroke-width=\"0\"/><ellipse cx=\"-2.5\" cy=\"1.9\" rx=\"0.72\" ry=\"0.6000000000000001\" fill=\"#9a4a48\" stroke=\"#15100c\" stroke-width=\"0\"/><ellipse cx=\"-2.5\" cy=\"1.9\" rx=\"0.4\" ry=\"0.28\" fill=\"#3a0f14\" stroke=\"#15100c\" stroke-width=\"0\"/><ellipse cx=\"2.3\" cy=\"2.7\" rx=\"0.72\" ry=\"0.6000000000000001\" fill=\"#9a4a48\" stroke=\"#15100c\" stroke-width=\"0\"/><ellipse cx=\"2.3\" cy=\"2.7\" rx=\"0.4\" ry=\"0.28\" fill=\"#3a0f14\" stroke=\"#15100c\" stroke-width=\"0\"/></svg>"
+    }
+  },
+  {
     "id": "crete",
     "type": "garde-robe",
     "label": "Crête",
@@ -14468,14 +14488,14 @@
     "type": "garde-robe",
     "label": "Robe de prêtre de Manann",
     "kind": "tenue",
+    "dieux": [
+      "manann"
+    ],
     "carrieres": [
       "pretre",
       "pretre-5e",
       "nonne",
       "nonne-5e"
-    ],
-    "dieux": [
-      "manann"
     ],
     "couleurs": {
       "vet1": {
@@ -14505,14 +14525,14 @@
     "type": "garde-robe",
     "label": "Robe de prêtre de Morr",
     "kind": "tenue",
+    "dieux": [
+      "morr"
+    ],
     "carrieres": [
       "pretre",
       "pretre-5e",
       "nonne",
       "nonne-5e"
-    ],
-    "dieux": [
-      "morr"
     ],
     "couleurs": {
       "vet1": {
@@ -14536,14 +14556,14 @@
     "type": "garde-robe",
     "label": "Robe de prêtre de Myrmidia",
     "kind": "tenue",
+    "dieux": [
+      "myrmidia"
+    ],
     "carrieres": [
       "pretre",
       "pretre-5e",
       "nonne",
       "nonne-5e"
-    ],
-    "dieux": [
-      "myrmidia"
     ],
     "couleurs": {
       "vet1": {
@@ -14570,14 +14590,14 @@
     "type": "garde-robe",
     "label": "Robe du culte de Rhya",
     "kind": "tenue",
+    "dieux": [
+      "rhya"
+    ],
     "carrieres": [
       "pretre",
       "pretre-5e",
       "nonne",
       "nonne-5e"
-    ],
-    "dieux": [
-      "rhya"
     ],
     "couleurs": {
       "vet1": {
@@ -14613,14 +14633,14 @@
     "type": "garde-robe",
     "label": "Robe de prêtre de Shallya",
     "kind": "tenue",
+    "dieux": [
+      "shallya"
+    ],
     "carrieres": [
       "pretre",
       "pretre-5e",
       "nonne",
       "nonne-5e"
-    ],
-    "dieux": [
-      "shallya"
     ],
     "couleurs": {
       "vet1": {
@@ -14647,12 +14667,12 @@
     "type": "garde-robe",
     "label": "Robe de prêtre de Sigmar",
     "kind": "tenue",
+    "dieux": [
+      "sigmar"
+    ],
     "carrieres": [
       "pretre",
       "pretre-5e"
-    ],
-    "dieux": [
-      "sigmar"
     ],
     "couleurs": {
       "vet1": {
@@ -14685,14 +14705,14 @@
     "type": "garde-robe",
     "label": "Peaux de prêtre de Taal",
     "kind": "tenue",
+    "dieux": [
+      "taal"
+    ],
     "carrieres": [
       "pretre",
       "pretre-5e",
       "nonne",
       "nonne-5e"
-    ],
-    "dieux": [
-      "taal"
     ],
     "couleurs": {
       "vet1": {
@@ -14728,14 +14748,14 @@
     "type": "garde-robe",
     "label": "Robe de prêtre d’Ulric",
     "kind": "tenue",
+    "dieux": [
+      "ulric"
+    ],
     "carrieres": [
       "pretre",
       "pretre-5e",
       "nonne",
       "nonne-5e"
-    ],
-    "dieux": [
-      "ulric"
     ],
     "couleurs": {
       "vet1": {
@@ -14774,14 +14794,14 @@
     "type": "garde-robe",
     "label": "Robe de prêtre de Verena",
     "kind": "tenue",
+    "dieux": [
+      "verena"
+    ],
     "carrieres": [
       "pretre",
       "pretre-5e",
       "nonne",
       "nonne-5e"
-    ],
-    "dieux": [
-      "verena"
     ],
     "couleurs": {
       "vet1": {
@@ -15503,6 +15523,63 @@
     },
     "barbe": {
       "id": "barbe-tressee"
+    }
+  },
+  {
+    "id": "armure-d-adella",
+    "type": "garde-robe",
+    "label": "Armure d’Adella aux Mille Bouches",
+    "source": {
+      "book": "lustria",
+      "page": 42,
+      "note": "Lustria 18 l.49-53 : roi norse de Skeggi, fidèle de Tzeentch, la peau criblée de petites bouches"
+    },
+    "kind": "tenue",
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-azur"
+      },
+      "vet2": {
+        "id": "tissu-pourpre"
+      },
+      "metal": {
+        "id": "fer-sombre"
+      },
+      "fourrure": {
+        "id": "fourrure-grise"
+      }
+    },
+    "variantesPieces": {
+      "plastron": {
+        "id": "plastron-en-plates"
+      },
+      "brassards": {
+        "id": "brassards-d-acier"
+      },
+      "tassettes": {
+        "id": "tassettes-en-plates"
+      },
+      "bottes": {
+        "id": "grevieres"
+      },
+      "cape": {
+        "id": "cape-en-lambeaux"
+      },
+      "haut-de-chausses": {
+        "id": "braies-de-fourrure"
+      },
+      "ceinture": {
+        "id": "ceinture-large"
+      }
+    },
+    "masque": [
+      "casque"
+    ],
+    "coiffure": {
+      "id": "crete"
+    },
+    "barbe": {
+      "id": "barbe-longue"
     }
   },
   {
@@ -19566,6 +19643,29 @@
       "cape",
       "ceinture",
       "brassards"
+    ]
+  },
+  {
+    "id": "tenue-armure-d-adella",
+    "type": "garde-robe",
+    "label": "Armure d’Adella aux Mille Bouches",
+    "kind": "ensemble",
+    "habille": {
+      "id": "armure-d-adella",
+      "type": "tenue"
+    },
+    "pieces": [
+      "plastron",
+      "epaulieres",
+      "brassards",
+      "tassettes",
+      "haut-de-chausses",
+      "bottes",
+      "cape",
+      "col-de-fourrure",
+      "ceinture",
+      "crane-a-la-ceinture",
+      "mille-bouches"
     ]
   },
   {

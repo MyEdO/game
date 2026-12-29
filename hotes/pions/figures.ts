@@ -238,10 +238,12 @@ const degradeDe = (teinte: string) => {
   const ombre = assombrir(teinte, 0.55);
   return `<defs><linearGradient id="${idDuDegrade(teinte)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${teinte}"/><stop offset=".55" stop-color="${ombre}"/><stop offset="1" stop-color="${assombrir(ombre)}"/></linearGradient></defs>`;
 };
+/** Les quatre doigts d'un poing vu de dos, passés derrière ce qu'il tient, au repère de la main. */
+const DOIGTS_REPLIES = 'M1,-3.4H2.8Q4.2,-3.3 4,-1.8Q4.8,-1.6 4.6,-.1Q4.8,1.3 4.1,1.6Q4.2,3.1 2.8,3.2H1ZM4,-1.8H2M4.6,-.1H2M4.1,1.6H2';
 /** Une griffe au bout de chaque doigt d'une main, dans son repère : tendu quand elle est ouverte, replié sur ce qu'elle tient. */
 const griffes = (d: string) => p(d, '#d9cfae', `stroke="${ENCRE}" stroke-width=".5" stroke-linejoin="round"`);
 const GRIFFES_TENDUES = griffes('M4.4,-2.2Q6.8,-2.4 8,-.9Q6.2,-1.2 4.6,-.8ZM5,-.5Q7.4,-.4 8.4,1.2Q6.8,.6 5,.8ZM4.2,1Q6.6,1.4 7.2,2.9Q5.8,2.2 4,2.4Z');
-const GRIFFES_REPLIEES = griffes('M-.8,-.2Q-1.9,.1 -2.4,1Q-1.4,1 -.7,.8ZM-.7,1.3Q-1.8,1.6 -2.2,2.6Q-1.2,2.5 -.6,2.4Z');
+const GRIFFES_REPLIEES = griffes('M3.3,-3.2Q5.2,-3.3 5.8,-2Q4.6,-2.3 3.5,-2.2ZM3.6,-1.5Q5.5,-1.5 6,-.2Q4.8,-.6 3.7,-.5ZM3.6,.2Q5.4,.3 5.8,1.6Q4.7,1.1 3.6,1.2ZM3.3,1.8Q4.9,2 5.2,3.2Q4.2,2.8 3.2,2.8Z');
 
 /** Le cadre de la figurine (son `viewBox`), le pied à l'origine : son bord gauche, son haut, sa largeur et sa hauteur. */
 const CADRE = { x: -50, y: -130, largeur: 100, hauteur: 150 };
@@ -736,24 +738,27 @@ function enArmes(g: Gabarit): [Bras, Bras] {
   const nue = g.mains === g.peau, gant = g.manches === g.mains && !nue ? assombrir(g.mains, 0.88) : g.mains;
   /** La main de centre (`x`, `y`), au bout d'un avant-bras venu du coude `coude`. Vide, elle prolonge l'avant-bras, les
    *  doigts tendus et le pouce du côté du corps, `cote` le sien ; sur une arme penchée de `pente`, elle se ferme sur
-   *  elle, ses quatre doigts repliés sous le pouce tourné vers la pointe ; sur un objet, elle a la prise `prise`. */
+   *  elle, vue de dos : son poignet du côté du coude, ses quatre doigts passés derrière, son pouce vers la pointe ; sur un objet, elle a la prise `prise`. */
   const mainEnPlace = ([x, y]: readonly [number, number], [cx, cy]: readonly [number, number], cote: Cote, pente?: number, prise: PriseEnMain = 'poing') => {
     const k = 0.5 + 0.52 * Math.max(0.7, e), axe = (Math.atan2(y - cy, x - cx) * 180) / Math.PI;
-    const tourne = pente ?? axe, r = (tourne * Math.PI) / 180;
     const [creux, pli] = [assombrir(gant, 0.7), assombrir(gant, 0.4)], contour = `stroke="${ENCRE}" stroke-width="${n(0.9 / k)}" stroke-linejoin="round" stroke-linecap="round"`;
     if (prise !== 'poing') {
       const { formes, plis, griffes: ongles } = MAINS_LIBRES[prise];
       return `<g transform="translate(${n(x)},${n(y)}) scale(${n(k)})">${g.griffes ? griffes(ongles) : ''}${formes.map((d) => p(d, gant, contour)).join('')}${trait(plis, pli, 0.42)}</g>`;
     }
-    const vers = pente === undefined ? `${n(k)},${n(cote * k)}` : `${n(((x - cx) * Math.cos(r) + (y - cy) * Math.sin(r) < 0 ? -1 : 1) * k)},${n(k)}`;
-    return `<g transform="translate(${n(x)},${n(y)}) rotate(${n(tourne)}) scale(${vers})">${pente === undefined
-      ? (g.griffes ? GRIFFES_TENDUES : '') + p('M-3,-1.9C-1.8,-2.2 -.8,-2.6 .4,-2.6L3.4,-2.3C4.6,-2.2 5.2,-1.5 4.9,-.9C5.9,-.8 6.1,.1 5.5,.5C6,1 5.6,1.8 4.7,1.8C4.6,2.5 3.8,2.7 3,2.6L.2,2.6C-1,2.6 -2,2.1 -3,1.9Z', gant, contour)
+    if (pente === undefined) return `<g transform="translate(${n(x)},${n(y)}) rotate(${n(axe)}) scale(${n(k)},${n(cote * k)})">${g.griffes ? GRIFFES_TENDUES : ''}${
+      p('M-3,-1.9C-1.8,-2.2 -.8,-2.6 .4,-2.6L3.4,-2.3C4.6,-2.2 5.2,-1.5 4.9,-.9C5.9,-.8 6.1,.1 5.5,.5C6,1 5.6,1.8 4.7,1.8C4.6,2.5 3.8,2.7 3,2.6L.2,2.6C-1,2.6 -2,2.1 -3,1.9Z', gant, contour)
         + p('M-3,.8L5.5,.5C6,1 5.6,1.8 4.7,1.8C4.6,2.5 3.8,2.7 3,2.6L.2,2.6C-1,2.6 -2,2.1 -3,1.9Z', creux, 'opacity=".55"') + trait('M4.8,-.9L2,-1M5.4,.5L1.9,.5M4.6,1.8L2.1,1.7', pli, 0.42)
-        + p('M-1.8,-1.9C-.8,-3 .6,-3.7 1.9,-3.7C3,-3.8 3.3,-2.6 2.4,-2.3C1.4,-1.9 1,-1.2 -.2,-.7', gant, contour)
-      : p('M-3.2,-1.4C-3.3,-2.8 -2.4,-3.5 -1.2,-3.6H1.7C2.9,-3.6 3.5,-2.9 3.3,-2.1C3.9,-1.7 3.9,-.8 3.4,-.4C3.9,.1 3.8,1 3.3,1.4C3.6,2.2 3.2,3.1 2.2,3.1H-1C-2.4,3.1 -3.2,2.4 -3.2,1.2Z', gant, contour)
-        + p('M-3.2,.6L-1.1,.5Q-1.5,1 -.9,1.4L3.3,1.4C3.6,2.2 3.2,3.1 2.2,3.1H-1C-2.4,3.1 -3.2,2.4 -3.2,1.2Z', creux, 'opacity=".55"')
-        + trait('M3.2,-2Q1.4,-2.1 .2,-1.8M3.3,-.4Q1,-.5 -.9,-.3M3.2,1.4Q1,1.4 -.8,1.3M-.5,-1.6Q-1.5,-1 -.9,-.3Q-1.7,.6 -.8,1.3Q-1.3,2.2 -.6,2.9', pli, 0.42)
-        + p('M-2.7,.3C-3,-1.6 -2,-2.5 -.6,-2.8L1.2,-3.1C2.3,-3.2 2.5,-2 1.5,-1.75L0,-1.4C-.8,-1.1 -1,-.4 -1.5,.5', gant, `stroke="${pli}" stroke-width=".42" stroke-linejoin="round" stroke-linecap="round"`) + (g.griffes ? GRIFFES_REPLIEES : '')}</g>`;
+        + p('M-1.8,-1.9C-.8,-3 .6,-3.7 1.9,-3.7C3,-3.8 3.3,-2.6 2.4,-2.3C1.4,-1.9 1,-1.2 -.2,-.7', gant, contour)}</g>`;
+    const r = (pente * Math.PI) / 180, long = Math.hypot(cx - x, cy - y) || 1, enTravers = ((cx - x) * Math.cos(r) + (cy - y) * Math.sin(r)) / long;
+    /** D'où vient l'avant-bras, au repère de la main : à sa gauche, plus ou moins vers le bas ou le haut de l'arme. */
+    const [vx, vy] = [-Math.abs(enTravers), ((cy - y) * Math.cos(r) - (cx - x) * Math.sin(r)) / long];
+    const poignet = (bord: Cote) => `${n(4.4 * vx + 1.9 * bord * vy)},${n(4.4 * vy - 1.9 * bord * vx)}`;
+    return `<g transform="translate(${n(x)},${n(y)}) rotate(${n(pente)}) scale(${n((enTravers > 0 ? -1 : 1) * k)},${n(k)})">${
+      p('M-1.4,-2.4C-1,-3.9 .2,-4.8 1.5,-4.7C2.7,-4.6 2.9,-3.3 1.9,-3L.4,-2.2Z', gant, contour)
+        + p(DOIGTS_REPLIES, gant, contour) + p(DOIGTS_REPLIES, creux, 'opacity=".4"')
+        + p(`M${poignet(-1)}Q-2.4,-3.4 .5,-3.6C1.8,-3.6 2.3,-2.8 2.1,-1.8L2.2,1.9C2.2,3 1.5,3.5 .4,3.4Q-1.4,3.3 ${poignet(1)}Z`, gant, contour)
+        + trait('M2.1,-1.8Q1.3,-1.9 .6,-1.6M2.3,-.1Q1.4,-.2 .6,0M2.2,1.6Q1.4,1.5 .7,1.7', pli, 0.42) + (g.griffes ? GRIFFES_REPLIEES : '')}</g>`;
   };
   const echelleDesArmes = n(Math.max(1, e * 0.82));
   /** L'arme `a` au poing (`x`, `y`), penchée de `pente` : une fronde toujours pendante, le pied d'une hampe dressée posé au

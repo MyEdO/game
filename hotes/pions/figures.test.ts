@@ -24,7 +24,7 @@ const humain = (portees: Element[], autres: Partial<Portee> = {}): Apparence => 
 });
 
 /** Le début du contour d'une main, ouverte ou fermée, et celui de ses griffes. */
-const MAIN = ['M-3,-1.9C', 'M-3.2,-1.4C'], GRIFFES = ['M4.4,-2.2Q', 'M-.8,-.2Q'];
+const MAIN = ['M-3,-1.9C', 'M1,-3.4H'], GRIFFES = ['M4.4,-2.2Q', 'M3.3,-3.2Q'];
 /** Chaque main de `svg`, dans l'ordre du dessin : où il commence, où il se tient, et s'il porte des griffes. */
 const poingsDe = (svg: string) => [...svg.matchAll(new RegExp(`<g transform="translate\\((-?[\\d.]+),(-?[\\d.]+)\\) rotate\\((-?[\\d.]+)\\) scale\\(-?[\\d.]+,-?[\\d.]+\\)">((?:<path [^>]*>)+)</g>`, 'g'))]
   .filter((m) => MAIN.some((d) => m[4].includes(`d="${d}`)))
@@ -559,6 +559,22 @@ describe('les traits et la pose d’un porteur', () => {
         expect(y + leve + 40 * echelle * Math.cos(r)).toBeCloseTo(0, 0);
       }
     });
+
+  it.each([['epee', 1], ['zweihander', 2], ['grande_hache', 2], ['hallebarde', 2]] as const)('campé de face, le poignet de chaque main serrée sur l’arme %s est du côté de son coude', (id, mains) => {
+    for (const porteur of IDS) {
+      const svg = figurine(gens(porteur, [{ cle: { champ: 'apparence', id }, label: id, point: 'main', mains }], { deFace: true }), 'heros');
+      const pivot = (piece: string) => (/data-pivot="(-?[\d.]+),(-?[\d.]+)"/.exec(svg.slice(svg.indexOf(`data-piece="${piece}"`)))!).slice(1).map(Number);
+      for (const cote of mains === 2 ? ['gauche', 'droite'] : ['droite']) {
+        const [coude, main] = [pivot(`avant-bras-${cote}`), pivot(`main-${cote}`)];
+        const dessin = svg.slice(svg.indexOf(`data-piece="main-${cote}"`));
+        const [, pente, sx] = /rotate\((-?[\d.]+)\) scale\((-?[\d.]+),/.exec(dessin)!.map(Number);
+        const [, ax, ay, bx, by] = /<path d="M(-?[\d.]+),(-?[\d.]+)Q-2\.4,-3\.4[^"]*?(-?[\d.]+),(-?[\d.]+)Z"/.exec(dessin)!.map(Number);
+        const r = (pente * Math.PI) / 180, [x, y] = [((ax + bx) / 2) * Math.sign(sx), (ay + by) / 2];
+        const [vx, vy, cx, cy] = [x * Math.cos(r) - y * Math.sin(r), x * Math.sin(r) + y * Math.cos(r), coude[0] - main[0], coude[1] - main[1]];
+        expect((vx * cx + vy * cy) / (Math.hypot(vx, vy) * Math.hypot(cx, cy)), `${porteur}, main ${cote}`).toBeGreaterThan(0.98);
+      }
+    }
+  });
 
   it('campé de face, chaque pièce nomme celle qui la porte et le point où elle tourne ; un pion n’en a aucune', () => {
     const svg = figurine(gens('porteur', [epee], { deFace: true }), 'heros');
