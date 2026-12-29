@@ -5,7 +5,7 @@
  * environnemental d'une bataille de masse, sinon du jour de mer actif, sinon de la scène. Un intérieur n'en a
  * aucun. #2533 c.6071899887 ; EDOC 08 l.82 ; ADE II 08 l.317
  */
-import type { BattleState, Jeu } from './etat';
+import type { BattleState, Jeu, EtatObserve } from './etat';
 import type { TravelRecapDay } from './travelFlow';
 import { tempsPenalise, weatherVisibiliteM, type Weather } from '../engine/travelStages';
 import { abriTrouve } from '../engine/activities';
@@ -79,7 +79,7 @@ const cielDe = ({ meteosDuCiel, gameTime }: Pick<Jeu, 'gameTime'> & Partial<Pick
   meteosActives(meteosDuCiel?.filter((m) => m.compagnie === compagnie), gameTime);
 
 /** Ce que lit `meteoDuLieu`. */
-export type EtatDeLaMeteo = Pick<Jeu, 'scene' | 'travelPlan' | 'gameTime'> & Partial<Pick<Jeu, 'tourDeCampagne' | 'compagnieDuGroupe' | 'meteosDuCiel' | 'massBattle'>> & Partial<CatalogueDeLaPartie>;
+export type EtatDeLaMeteo = Pick<Jeu, 'scene' | 'travelPlan' | 'gameTime'> & Partial<Pick<EtatObserve, 'tourDeCampagne' | 'compagnieDuGroupe' | 'meteosDuCiel' | 'massBattle'>> & Partial<CatalogueDeLaPartie>;
 
 /** La météo du lieu où se tient la compagnie `compagnie`, celle du groupe par défaut, repliée axe par axe ; vide en
  *  intérieur. Une autre compagnie n'a que son ciel et le temps de son Étape au tour de campagne. MyEdO/game#7127 ; TOS 28 l.164 */

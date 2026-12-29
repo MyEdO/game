@@ -11,7 +11,7 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { routeTriggeredTest } from './combat/triggeredTest';
 import { drainPendingLog } from './effets/journal';
 import { journaliser } from './combatLog';
-import type { EtatDeJeu, Jeu } from './etat';
+import type { EtatObserve, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { ambientScalar, combatantLights, mapLights } from './monde/vision';
@@ -37,7 +37,7 @@ export function courirDansLeNoir(get: Get, set: Set, coureur: Combatant): boolea
 }
 
 /** Les passifs du porteur de la seule lumière d'une scène sans clarté, par id ; aucun sous une lumière dirigée. LSS 38 l.76 */
-export function passifsDuSeulPorteur(s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Map<string, PassiveMod[]> {
+export function passifsDuSeulPorteur(s: EtatObserve & Partial<CatalogueDeLaPartie>): Map<string, PassiveMod[]> {
   const { scene } = s;
   const regle = regleDesTenebres(s);
   const cat = catalogueDu(s);

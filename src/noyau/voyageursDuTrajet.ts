@@ -23,7 +23,7 @@ import { cleDeMaladieDeVoyage } from './expositionAMaladie';
 import { ouEnChemin, terrainDuSite } from './milieuxDeLaCarte';
 import { etapeResumee, profilDeVoyageDeLaRoute, profilDeVoyageIci, type MapRoute } from './worldMap';
 import { betesHorsRencontre } from './monde/combatants';
-import type { EtatDeJeu, Jeu } from './etat';
+import type { EtatDeJeu, Jeu, EtatObserve } from './etat';
 import type { IdDeCompagnie } from './designations';
 import type { TrajetDuTour } from './tourDeCampagne/etat';
 import type { PatchDeFlux, Set } from './flowTypes';
@@ -43,7 +43,7 @@ export type EtatDEtape = Pick<NonNullable<Jeu['travelPlan']>, 'etapes' | 'etapes
 export type TrajetDEtape = EtatDEtape & Pick<NonNullable<Jeu['travelPlan']>, 'routeId' | 'km' | 'contourne' | 'mode'>;
 
 /** Le trajet d'Étapes des `voyageurs` (`TrajetDEtape`) ; `undefined` sans trajet. */
-export function trajetDEtape(s: Pick<Jeu, 'travelPlan' | 'tourDeCampagne' | 'worldMap'>, voyageurs: VoyageursDuTrajet): TrajetDEtape | undefined {
+export function trajetDEtape(s: Pick<EtatObserve, 'travelPlan' | 'tourDeCampagne' | 'worldMap'>, voyageurs: VoyageursDuTrajet): TrajetDEtape | undefined {
   if (voyageurs === 'groupe') return s.travelPlan ?? undefined;
   const tr = s.tourDeCampagne?.trajets[voyageurs.compagnie];
   const route = tr && s.worldMap?.routes.find((r) => r.id === tr.route);
@@ -52,7 +52,7 @@ export function trajetDEtape(s: Pick<Jeu, 'travelPlan' | 'tourDeCampagne' | 'wor
 
 /** Les voyageurs dont est le héros `heroId` : hors tour, le groupe ; au tour de campagne, la compagnie de sa place
  *  (`compagnieDeLaPlace`). MyEdO/game#7127 */
-export function voyageursDuHeros(s: Pick<Jeu, 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'tourDeCampagne'>, heroId: string): VoyageursDuTrajet {
+export function voyageursDuHeros(s: Pick<EtatObserve, 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'tourDeCampagne'>, heroId: string): VoyageursDuTrajet {
   const place = s.tourDeCampagne ? placeDuHeros(s, heroId) : undefined;
   return place ? { compagnie: compagnieDeLaPlace(s, place) } : 'groupe';
 }
@@ -86,7 +86,7 @@ export const requeteDuTesteur = (s: EtatDeJeu & Partial<CatalogueDeLaPartie>, he
 /** Les passifs que leur voyage projette sur chaque voyageur, par id : ceux du profil de voyage de sa route du départ à
  *  l'arrivée, ou du lieu à explorer où il se tient (`profilDeVoyageIci`), ceux du temps de l'Étape ouverte jusqu'à la
  *  suivante, et ceux du terrain hors des routes (`terrainDuSite`, `ouEnChemin`), le groupe et chaque compagnie au tour. LSS 35 l.55 ; LSS 36 l.9 ; Lustria 83 l.66 */
-export function passifsDuVoyage(s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Map<string, PassiveMod[]> {
+export function passifsDuVoyage(s: EtatObserve & Partial<CatalogueDeLaPartie>): Map<string, PassiveMod[]> {
   const cat = catalogueDu(s);
   const parHeros = new Map<string, PassiveMod[]>();
   const suivis: VoyageursDuTrajet[] = s.tourDeCampagne ? s.compagnies.map(({ id }) => ({ compagnie: id })) : ['groupe'];
