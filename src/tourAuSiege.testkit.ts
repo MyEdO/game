@@ -4,7 +4,7 @@ import { auSiege } from './hote/geste.testkit';
 import type { PartieAuGroupe } from './hote/partie';
 import { draineCascade, poseSansEffet } from './noyau/cascade.testkit';
 import { horlogeVirtuelle } from './noyau/horlogeVirtuelle';
-import type { ResultatDeLAppel } from './noyau/partie';
+import type { ResultatDeLAppel } from './noyau/partie/appels';
 
 /** Rejoue sur `o`, comme un hôte sans minuteur (`horlogeVirtuelle`), chaque reprise que programme le résultat `r`, ou, sans
  *  lui, un verbe joué hors de la porte depuis le dernier appel. */

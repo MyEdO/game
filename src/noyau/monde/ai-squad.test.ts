@@ -10,7 +10,10 @@
  */
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { chooseEnemyAction, consumeAiRanking, frappeEsperee, setAiTrace, type EnemyAction, type EnemyTurnInput } from './ai';
+import { chooseEnemyAction } from './ai';
+import { consumeAiRanking, setAiTrace } from './ai/candidats';
+import { frappeEsperee } from './ai/frappe';
+import type { EnemyAction, EnemyTurnInput } from './ai/contrat';
 import { engage } from '../../engine/engagement';
 import { itemFromTrappingById } from '../../engine/items/gabarit';
 import { weaponFromItem } from '../../engine/items/lots';

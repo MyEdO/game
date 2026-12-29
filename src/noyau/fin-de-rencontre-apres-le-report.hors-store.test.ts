@@ -35,7 +35,7 @@ import { runDailyUpkeep } from './upkeep';
 import { actorIn, betesALEntretien, inBattleId, porteurParId } from './monde/combatants';
 import { bus, EVT } from './bus';
 import { effetsDeLAppel } from './effetsDeLAppel';
-import type { Evenement } from './partie';
+import type { Evenement } from './partie/appels';
 import { flowFromEffects } from './monde/flow';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';

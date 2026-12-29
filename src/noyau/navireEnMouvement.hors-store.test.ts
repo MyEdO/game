@@ -17,7 +17,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyShipManeuver, viragesAdmis, type ManeuverResult } from './shipManeuver';
 import { bus, EVT } from './bus';
 import { effetsDeLAppel } from './effetsDeLAppel';
-import type { Evenement } from './partie';
+import type { Evenement } from './partie/appels';
 import { sauverLeBanc, chargerSurLeBanc } from './persistance/save.testkit';
 import { sortirDeLaRencontre, poserLEtat } from '../engine/conditions';
 import type { Applique } from '../engine/faits';

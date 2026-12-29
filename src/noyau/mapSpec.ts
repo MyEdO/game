@@ -652,427 +652,341 @@ function validateFloorSupport(scene: Scene, tolerated: ReadonlySet<string>, cat:
   }
 }
 
+/** Les champs qu'une scène reprend tels quels du plan ; une liste vide ne s'écrit pas. */
+const CHAMPS_REPRIS = [
+  'label', 'desc', 'ambiance', 'weather', 'visibilite', 'integrite', 'music', 'origineDuReleve', 'batiments', 'fleuve', ...LISTES_DU_TERRAIN,
+  'quais', 'pontons', 'rest', 'startMessage',
+] as const satisfies readonly (keyof MapSpec & keyof Scene)[];
+
+function sceneDeBase(spec: MapSpec, cat: Catalogue): Scene {
+  let s = emptyScene(spec.id, spec.size[0], spec.size[1], cat);
+  for (const champ of CHAMPS_REPRIS) {
+    const valeur = spec[champ];
+    if (valeur !== undefined && !(Array.isArray(valeur) && !valeur.length)) Object.assign(s, { [champ]: valeur });
+  }
+  const { metresPerTile, deplacement, ambientLight, northDeg } = spec;
+  if (metresPerTile !== undefined) s = setSceneScalaires(s, { metresPerTile });
+  if (deplacement !== undefined) s = setSceneScalaires(s, { deplacement });
+  if (ambientLight !== undefined) s = setSceneScalaires(s, { ambientLight });
+  if (northDeg !== undefined) s = setNorthDeg(s, northDeg);
+  return setSceneFlags(s, spec.flags ?? {});
+}
+
+/** Une lettre du dessin, à sa case. */
+interface Lettre { char: string; x: number; y: number; z: number }
+
+/** Ce que l'ASCII d'un plan porte en plus de son terrain : les marqueurs à lier (`bind`), les murs d'arête de `walled`, les
+ *  lettres de hauteur (`elevate`) et celles qui sont une recette de case (`cells`). */
+interface Releve { marqueurs: { char: string; pos: Pt; z: number }[]; murs: WallSpec[]; hauteurs: Lettre[]; recettes: Lettre[] }
+
+const etageDeLaCle = (cle: string): number => parseInt(cle.replace('z', ''), 10);
+
+/** Pose le terrain de chaque étage du dessin ; rend la scène et ce que le dessin porte en plus. */
+function lireLeDessin(scene: Scene, spec: MapSpec, cat: Catalogue): { scene: Scene; releve: Releve } {
+  const [w, h] = spec.size;
+  const releve: Releve = { marqueurs: [], murs: [], hauteurs: [], recettes: [] };
+  const sol = spec.terrain ?? cat['semences-de-scene.json'].terrain.id;
+  const baseDe = (z: number): Terrain => (z === 0 ? sol : terrainAbsent(cat));
+  // Une lettre de `cells` tient le terrain de sa fondation, avant la légende et les glyphes de `terrains.json`.
+  const legende: Record<string, Terrain> = { ...spec.legend };
+  for (const [lettre, recette] of Object.entries(spec.cells ?? {})) legende[lettre] = recette.terrain ?? sol;
+  const relever = (rangees: readonly string[], z: number, a: (rangee: string, x: number) => string) => {
+    for (const [y, rangee] of rangees.entries())
+      for (let x = 0; x < w; x++) {
+        const char = a(rangee, x);
+        if (spec.elevate?.[char] !== undefined) releve.hauteurs.push({ char, x, y, z });
+        if (spec.cells?.[char]) releve.recettes.push({ char, x, y, z });
+      }
+  };
+  let s = scene;
+  for (const [cle, rangees] of Object.entries(spec.levels ?? {})) {
+    const z = etageDeLaCle(cle);
+    const { positions, cleaned } = scanMarkers(rowsOf(rangees), Object.keys(spec.bind ?? {}).join(''), spec.markerFill);
+    for (const [char, liste] of Object.entries(positions)) for (const pos of liste) releve.marqueurs.push({ char, pos, z });
+    s = putLayer(s, z, parseAsciiRows(cleaned, baseDe(z), legende, cat).tiles);
+    relever(cleaned, z, (r, x) => r[x] ?? ' ');
+  }
+  // La grille à traits : chaque rangée recomplétée à 2W+1, les tuiles aux cases impaires, les murs à l'étage de la grille.
+  for (const [cle, rangees] of Object.entries(spec.walled ?? {})) {
+    const z = etageDeLaCle(cle), completes = walledRowsOf(rangees, w);
+    const { tiles, walls } = parseWalledAscii(completes, baseDe(z), legende, { wallLegend: spec.wallLegend, catalogue: cat });
+    s = putLayer(s, z, tiles);
+    for (const seg of walls) releve.murs.push({ x: seg.x, y: seg.y, side: seg.side, ...(z ? { z } : {}), ...(porteAuteur(seg) ? { door: true } : {}), ...(seg.window ? { window: true } : {}), ...wallOverlayOf(seg) });
+    relever(completes.filter((_, i) => i % 2 === 1), z, (r, x) => r[2 * x + 1] ?? ' ');
+  }
+  if (!spec.levels && !spec.walled) s = putLayer(s, 0, Array.from({ length: w * h }, () => sol));
+  for (const { rect: [x, y, rw, rh], terrain, z = 0 } of spec.terrainRects ?? []) s = fillTerrainRect(s, { x, y, w: rw, h: rh }, terrain, z);
+  return { scene: s, releve };
+}
+
+/** La case voisine de `c` du côté `cote`. */
+const voisineDe = ({ x, y }: Pt, cote: CellSide): Pt => ({ N: { x, y: y - 1 }, E: { x: x + 1, y }, S: { x, y: y + 1 }, O: { x: x - 1, y } })[cote];
+
+/** La bande d'un rempart : les cases de mur ou de porte, et ce qui la touche. */
+interface Bande { cases: Lettre[]; contient: (p: Pt, z: number) => boolean }
+function bandeDe(spec: MapSpec, recettes: readonly Lettre[]): Bande {
+  const cases = recettes.filter((c) => spec.cells![c.char].wall || spec.cells![c.char].gate);
+  const cles = new Set(cases.map((c) => `${c.x},${c.y},${c.z}`));
+  return { cases, contient: ({ x, y }, z) => cles.has(`${x},${y},${z}`) };
+}
+
+/** Pose les recettes de case (`cells`) et rend les herses de leurs portes. Un mur est le bloc plein du défaut de compilation, une
+ *  porte laisse son sol en tunnel (`gateTunnelAt`) ; l'un et l'autre portent le chemin de ronde à `height` mètres, couche `z + 1`. La
+ *  herse tient la bouche de la porte, l'arête `facing` qui borde le dehors de la bande. */
+function poserLesRecettes(scene: Scene, spec: MapSpec, recettes: readonly Lettre[], bande: Bande, cat: Catalogue): { scene: Scene; herses: WallSpec[] } {
+  const { masse, cheminDeRonde } = cat['defauts-de-compilation.json'];
+  const herses: WallSpec[] = [];
+  let s = scene;
+  for (const c of recettes) {
+    const { wall, gate, hero } = spec.cells![c.char], pos = { x: c.x, y: c.y };
+    if (wall) s = paintTiles(s, pos, masse.id, 1, c.z);
+    if (wall || gate) {
+      s = paintTiles(addLayer(s, c.z + 1, cat), pos, cheminDeRonde.id, 1, c.z + 1);
+      s = paintHeight(s, pos, wall?.height ?? CELL_WALL_HEIGHT_M, 1, c.z + 1);
+    }
+    if (gate) {
+      const side = gate.facing ?? 'N';
+      if (!bande.contient(voisineDe(c, side), c.z)) herses.push({ ...pos, side, ...(c.z ? { z: c.z } : {}), structure: gate.structure });
+    }
+    if (hero) s = poserLeDepart(s, pos, c.z, cat);
+  }
+  return { scene: s, herses };
+}
+
+const poserLeDepart = (s: Scene, pos: Pt, z: number, cat: Catalogue): Scene =>
+  pasteEntity(s, HORS_PROJET, { id: '', kind: 'heroStart', pos, ...(z ? { z } : {}) }, pos, z, cat).scene;
+
+/** La bande est un corps d'architecture du type d'ouvrage des défauts de compilation (#6529) : à l'étage z ses murs pleins, à
+ *  z + 1 toute la bande, porte comprise, qui devient la voûte de son passage (`capsSolid`). Sa façade à z + 1, de l'apparence du mur
+ *  plein, est couronnée (`cretesDesFacades`) sur chaque arête `facing` qui borde le dehors, sauf la bouche d'une porte dont la
+ *  structure porte sa couronne (`StructureAppearanceDef.parapet`, `couronnesDuMonde`). */
+function corpsDeLaBande(spec: MapSpec, { cases, contient }: Bande, cat: Catalogue): ArchitectureBody {
+  const type = cat['defauts-de-compilation.json'].ouvrage;
+  const couronne = Object.values(spec.cells ?? {}).find((r) => r.wall)?.wall?.structure;
+  const parties = (ici: readonly Lettre[]) => rectCoverOf(new Set(ici.map((c) => `${c.x},${c.y}`))).map((foot, i) => ({ id: `partie-${i + 1}`, foot }));
+  const etages = [...new Set(cases.map((c) => c.z))];
+  const aretes = (c: Lettre) => {
+    const { wall, gate } = spec.cells![c.char], facing = (wall ?? gate)!.facing ?? 'N';
+    if (contient(voisineDe(c, facing), c.z) || (gate && structureAppearance(gate.structure, cat).parapet)) return [];
+    return [{ ...canonEdge(c.x, c.y, facing), z: c.z + 1 }];
+  };
+  return {
+    id: type.id,
+    style: { id: type.id },
+    storeys: etages.flatMap((z) => {
+      const ici = cases.filter((c) => c.z === z);
+      return [
+        { id: `z${z}`, z, parts: parties(ici.filter((c) => spec.cells![c.char].wall)), roomZoneIds: [] },
+        { id: `z${z + 1}`, z: z + 1, parts: parties(ici), roomZoneIds: [] },
+      ];
+    }),
+    facades: couronne ? etages.map((z) => ({ id: `couronne-z${z + 1}`, z: z + 1, appearance: couronne, edges: cases.filter((c) => c.z === z).flatMap(aretes) })) : [],
+    masses: [],
+  };
+}
+
+const estOblique = (side: WallSpec['side']): side is '\\' | '/' => side === '\\' || side === '/';
+
+/** Les champs d'arête du mur `wall`, validés par `wallSegSchema`. */
+function champsDuMur(spec: MapSpec, s: Scene, wall: WallSpec, cat: Catalogue): Partial<WallSeg> {
+  const { x, y, side, z = 0 } = wall;
+  const champs: Partial<WallSeg> = {
+    ...(wall.structure ? { structure: wall.structure } : {}),
+    ...(wall.window ? { window: true } : {}),
+    ...(wall.shuttered ? { shuttered: true } : {}),
+    ...(wall.crossable ? { crossable: true } : {}),
+    ...(wall.allege !== undefined ? { allege: wall.allege } : {}),
+    ...(wall.suspendu !== undefined ? { suspendu: wall.suspendu } : {}),
+    ...(wall.climb ? { climb: wall.climb } : {}),
+    ...(wall.secret ? { secret: wall.secret, closed: true } : {}),
+    ...(wall.verrous ? { verrous: wall.verrous, closed: true } : {}),
+  };
+  const compile = parserSousCatalogue(wallSegSchema, {
+    ...(estOblique(side) ? { x, y, side } : canonEdge(x, y, side)), ...(z ? { z } : {}), ...(wall.door ? { door: true } : {}), ...champs,
+  }, cat);
+  if (compile.success) return champs;
+  // Un id inconnu se nomme par la source de l'auteur (`assertAuthoredIds`) avant l'arête compilée.
+  assertAuthoredIds(spec, s, cat);
+  throw new Error(`buildScene: WallSpec (${x},${y},${side}) — ${compile.error.issues.map((i) => i.message).join(' ; ')}`);
+}
+
+/** Pose le pan diagonal `wall`, qui habille un coin fermé et ne barre rien : sans deux arêtes murées à adoucir, il se refuse. #781 */
+function poserUnPan(s: Scene, { x, y, side, z = 0, window, shuttered, appearance }: WallSpec & { side: '\\' | '/' }): Scene {
+  const ferme = (a: CellSide, b: CellSide) => edgeWallState(s, x, y, a, z) === 'wall' && edgeWallState(s, x, y, b, z) === 'wall';
+  if (!(side === '\\' ? ferme('N', 'O') || ferme('S', 'E') : ferme('N', 'E') || ferme('S', 'O')))
+    throw new Error(`buildScene: pan diagonal (${x},${y}) sans coin orthogonal muré — orthogonalise l'enveloppe ou adosse le pan à deux murs pleins formant le coin qu'il adoucit (mouvement/vision restent orthogonaux, cf. scene.ts WallSide)`);
+  const pose = toggleDiagonalWall(s, x, y, side, z);
+  return window || appearance
+    ? patchWall(pose, x, y, side, z, { ...(window ? { window: true } : {}), ...(shuttered ? { shuttered: true } : {}), ...(appearance ? { appearance } : {}) })
+    : pose;
+}
+
+/** Pose les murs `murs` : les arêtes orthogonales d'abord, que lisent les pans diagonaux. */
+function poserLesMurs(scene: Scene, spec: MapSpec, murs: readonly WallSpec[], cat: Catalogue): Scene {
+  let s = scene;
+  for (const wall of murs) {
+    const { x, y, side, z = 0, appearance } = wall;
+    const champs = champsDuMur(spec, s, wall, cat);
+    if (estOblique(side)) continue;
+    s = setEdgeWall(s, x, y, side, z, wall.door ? 'door' : 'wall');
+    if (!(wall.structure || appearance || wall.window || wall.climb || wall.secret || wall.verrous)) continue;
+    const c = canonEdge(x, y, side);
+    s = patchWall(s, c.x, c.y, c.side, z, { ...champs, ...(appearance ? { appearance } : {}) });
+  }
+  for (const wall of murs) if (estOblique(wall.side)) s = poserUnPan(s, { ...wall, side: wall.side });
+  return s;
+}
+
+/** Un combattant posé par un marqueur, et la rencontre qu'il rejoint. */
+interface Enrole { enc: string; member: EncounterMember }
+const enroler = (id: string, { enc, side, ai, mount }: BindMember): Enrole =>
+  ({ enc, member: { entityId: { id }, ...(side ? { side } : {}), ...(ai ? { ai } : {}), ...(mount ? { mount } : {}) } });
+
+/** Pose ce que `bind` attache au marqueur `pos`, étage `etage`, et inscrit à `enroles` le combattant qui en naît. */
+function lierUnMarqueur(s: Scene, bind: BindSpec, pos: Pt, etage: number, enroles: Enrole[], cat: Catalogue): Scene {
+  if (bind === 'heroStart') return pasteEntity(s, HORS_PROJET, { id: '', kind: 'heroStart', pos }, pos, 0, cat).scene;
+  if ('entry' in bind) return { ...s, entryPoints: { ...s.entryPoints, [bind.entry]: { x: pos.x, y: pos.y } } };
+  if ('emplacement' in bind) {
+    // L'affût prend l'étage de son marqueur : au premier, le chemin de ronde.
+    const pose = placeEmplacement(s, HORS_PROJET, bind.emplacement, pos, etage, bind.facing, cat);
+    if (!pose) return s;
+    if (bind.member) enroles.push(enroler(pose.id, bind.member));
+    const arme = bind.crew ? setPosteCrew(pose.scene, pose.id, [bind.crew], cat) : pose.scene;
+    return bind.side ? setPosteSide(arme, pose.id, bind.side, cat) : arme;
+  }
+  const { entity, member } = 'entity' in bind ? bind : { entity: bind, member: undefined };
+  const z = entity.z ?? 0;
+  const pose = pasteEntity(s, HORS_PROJET, { ...(entity as SceneEntity), id: '', kind: entity.kind ?? 'personnage', pos, ...(z ? { z } : {}) }, pos, z, cat);
+  if (member) enroles.push(enroler(pose.id, member));
+  return pose.scene;
+}
+
+/** Pose les entités écrites, le départ du groupe et ce que `bind` attache aux marqueurs ; rend les combattants enrôlés. */
+function peupler(scene: Scene, spec: MapSpec, marqueurs: Releve['marqueurs'], cat: Catalogue): { scene: Scene; enroles: Enrole[] } {
+  let s = spec.entities?.length ? { ...scene, entities: [...scene.entities, ...spec.entities] } : scene;
+  if (spec.heroStart) {
+    const { x, y, z = 0 }: Pt & { z?: number } = Array.isArray(spec.heroStart) ? { x: spec.heroStart[0], y: spec.heroStart[1] } : spec.heroStart;
+    s = poserLeDepart(s, { x, y }, z, cat);
+  }
+  const enroles: Enrole[] = [];
+  for (const { char, pos, z } of marqueurs) {
+    const bind = spec.bind?.[char];
+    if (bind) s = lierUnMarqueur(s, bind, pos, z, enroles, cat);
+  }
+  return { scene: s, enroles };
+}
+
+/** Pose l'assise écrite, qui ne nomme que des ids fixes de `entities` : celui que `bind` fabrique change avec la grille. */
+function asseoir(scene: Scene, spec: MapSpec, cat: Catalogue): Scene {
+  if (!spec.seatAssignments) return scene;
+  const fixes = new Set((spec.entities ?? []).map((e) => e.id));
+  const exigerFixe = (id: string, quoi: string) => {
+    if (!fixes.has(id)) throw new Error(`buildScene: seatAssignments n'accepte que des ids fixes de \`entities\` — ${quoi} « ${id} » n'y figure pas (un id posé par \`bind\` est généré et change avec la grille)`);
+  };
+  for (const [decor, places] of Object.entries(spec.seatAssignments)) {
+    exigerFixe(decor, 'le décor');
+    for (const occupant of Object.values(places)) if (occupant.kind === 'entite') exigerFixe(occupant.entityId.id, "l'occupant");
+  }
+  const s = { ...scene, seatAssignments: spec.seatAssignments };
+  const defauts = seatAssignmentDefects(s, cat);
+  if (defauts.length) throw new Error(`buildScene: ${defauts.map((d) => d.message).join(' ; ')}`);
+  return s;
+}
+
+/** Les zones que dessine le calque `zoneMap` (#782) : par étage, les cases d'une même lettre, dans leur rectangle. */
+function zonesDuCalque(spec: MapSpec): SceneEffectZone[] {
+  const zones = new Map<string, { char: string; z: number; tiles: { x: number; y: number; z: number }[] }>();
+  for (const [cle, dessin] of Object.entries(spec.zoneMap ?? {})) {
+    const z = etageDeLaCle(cle);
+    for (const [y, rangee] of rowsOf(dessin).entries())
+      for (let x = 0; x < rangee.length; x++) {
+        const char = rangee[x];
+        if (char === ' ' || char === '.') continue;
+        if (!spec.zoneLegend?.[char]) throw new Error(`zoneMap: char inconnu « ${char} » (étage ${cle}, ligne ${y})`);
+        const zone = zones.get(`${char}|${z}`) ?? { char, z, tiles: [] };
+        zones.set(`${char}|${z}`, zone);
+        zone.tiles.push({ x, y, z });
+      }
+  }
+  return [...zones.values()].map(({ char, z, tiles }) => {
+    const { id, label, presentation } = spec.zoneLegend![char];
+    const xs = tiles.map((c) => c.x), ys = tiles.map((c) => c.y);
+    const [x, y] = [Math.min(...xs), Math.min(...ys)];
+    return { id: id ?? `zone-${char}-z${z}`, label, presentation, area: { kind: 'rect', x, y, w: Math.max(...xs) - x + 1, h: Math.max(...ys) - y + 1 }, tiles, z };
+  });
+}
+
+/** Pose les points d'entrée, les zones, les déclencheurs et les dialogues du plan. */
+function poserLesZones(scene: Scene, spec: MapSpec): Scene {
+  let s = scene;
+  if (spec.entryPoints) {
+    const entryPoints = { ...s.entryPoints };
+    for (const [nom, [x, y]] of Object.entries(spec.entryPoints)) entryPoints[nom] = { x, y };
+    s = { ...s, entryPoints };
+  }
+  for (const { rect, places, qualiteDuRepos } of spec.restZones ?? []) {
+    const pose = addRestZone(s, rect);
+    s = pose.scene;
+    if (places || qualiteDuRepos)
+      s = { ...s, restZones: (s.restZones ?? []).map((z, i) => (i === pose.idx ? { ...z, ...(places ? { places } : {}), ...(qualiteDuRepos ? { qualiteDuRepos } : {}) } : z)) };
+  }
+  const zones = [...(spec.effectZones ?? []), ...zonesDuCalque(spec)];
+  if (zones.length) s = { ...s, effectZones: [...(s.effectZones ?? []), ...zones] };
+  if (spec.triggers?.length) s = { ...s, triggers: [...s.triggers, ...spec.triggers] };
+  if (spec.dialogues?.length) s = { ...s, dialogues: [...s.dialogues, ...spec.dialogues] };
+  return s;
+}
+
+/** Pose les rencontres : leurs ennemis en entités neuves, leurs membres déjà posés, et les `enroles` de `bind`, dont une rencontre
+ *  que le plan ne déclare pas naît. */
+function poserLesRencontres(s: Scene, spec: MapSpec, enroles: readonly Enrole[]): Scene {
+  const entities = [...s.entities], encounters: EncounterDef[] = [];
+  const enrolesDe = (id: string) => enroles.filter((b) => b.enc === id).map((b) => b.member);
+  for (const { members = [], grappins, deroute, enemies = [], ...e } of spec.encounters ?? []) {
+    const built = buildEncounter({ ...e, enemies });
+    entities.push(...built.entities);
+    encounters.push({
+      ...built.encounter, members: [...(built.encounter.members ?? []), ...members, ...enrolesDe(e.id)],
+      ...(grappins ? { grappins } : {}), ...(deroute ? { deroute } : {}),
+    });
+  }
+  const declarees = new Set(encounters.map((e) => e.id));
+  for (const id of new Set(enroles.map((b) => b.enc))) if (!declarees.has(id)) encounters.push({ id, members: enrolesDe(id) });
+  return { ...s, entities, encounters };
+}
+
 /** Compile un `MapSpec` en `Scene`, ses ids jugés sous `cat` — PUR, rejoue les primitives de `sceneEdit` dans l'ordre
  *  figé (cf. header). */
 export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus()): Scene {
-  const [w, h] = spec.size;
-
-  // 1. base + scalaires
-  let s = emptyScene(spec.id, w, h, cat);
-  const terrainDeBase = spec.terrain ?? cat['semences-de-scene.json'].terrain.id;
-  s.label = spec.label;
-  if (spec.desc !== undefined) s.desc = spec.desc;
-  if (spec.ambiance !== undefined) s.ambiance = spec.ambiance;
-  if (spec.weather !== undefined) s.weather = spec.weather;
-  if (spec.visibilite !== undefined) s.visibilite = spec.visibilite;
-  if (spec.integrite !== undefined) s.integrite = spec.integrite;
-  if (spec.music !== undefined) s.music = spec.music;
-  if (spec.origineDuReleve !== undefined) s.origineDuReleve = spec.origineDuReleve;
-  if (spec.batiments?.length) s.batiments = spec.batiments;
-  if (spec.fleuve !== undefined) s.fleuve = spec.fleuve;
-  for (const liste of LISTES_DU_TERRAIN) if (spec[liste]?.length) Object.assign(s, { [liste]: spec[liste] });
-  if (spec.quais?.length) s.quais = spec.quais;
-  if (spec.pontons?.length) s.pontons = spec.pontons;
-  if (spec.rest !== undefined) s.rest = spec.rest;
-  if (spec.startMessage !== undefined) s.startMessage = spec.startMessage;
-  if (spec.metresPerTile !== undefined) s = setSceneScalaires(s, { metresPerTile: spec.metresPerTile });
-  if (spec.deplacement !== undefined) s = setSceneScalaires(s, { deplacement: spec.deplacement });
-  if (spec.ambientLight !== undefined) s = setSceneScalaires(s, { ambientLight: spec.ambientLight });
-  if (spec.northDeg !== undefined) s = setNorthDeg(s, spec.northDeg);
-  s = setSceneFlags(s, spec.flags ?? {});
-
-  // 2. terrain + scan des marqueurs
-  const bindChars = Object.keys(spec.bind ?? {}).join('');
-  const scanned: { char: string; pos: Pt; z: number }[] = [];
-  const walledWalls: WallSpec[] = [];
-  // LÉGENDE EFFECTIVE : les lettres `cells` résolvent leur `terrain` (fondation ; défaut = base d'étage) dans
-  // l'ASCII, en surchargeant `legend` et les glyphes `ascii` de `terrains.json` → un `#` d'enceinte tombe
-  // sur la fondation de la lettre, pas sur le terrain que le glyphe désigne par défaut ni sur la base.
-  const cellTerrains: Record<string, Terrain> = {};
-  for (const [ch, rec] of Object.entries(spec.cells ?? {})) cellTerrains[ch] = rec.terrain ?? terrainDeBase;
-  const effLegend = { ...spec.legend, ...cellTerrains };
-  // Cases repérées dans l'ASCII pour les char-maps coordonnée-free (`elevate` hauteur/rempart, `cells`
-  // recette de case) — le char est de LÉGENDE (marqueurs déjà nettoyés → markerFill).
-  // `elevate` est appliqué à l'étape 3bis (APRÈS le relief) ; `cells` à l'étape 3ter, et génère des
-  // `WallSpec` (herses) posés à l'étape 4.
-  const elevateCells: { char: string; x: number; y: number; z: number }[] = [];
-  const cellCells: { char: string; x: number; y: number; z: number }[] = [];
-  const scanChars = (rows: string[], z: number, colAt: (r: string, x: number) => string) => {
-    if (!spec.elevate && !spec.cells) return;
-    for (let y = 0; y < rows.length; y++)
-      for (let x = 0; x < w; x++) {
-        const ch = colAt(rows[y], x);
-        if (spec.elevate?.[ch] !== undefined) elevateCells.push({ char: ch, x, y, z });
-        if (spec.cells?.[ch]) cellCells.push({ char: ch, x, y, z });
-      }
-  };
-  if (spec.levels) {
-    for (const [key, rows] of Object.entries(spec.levels)) {
-      const z = parseInt(key.replace('z', ''), 10);
-      const { positions, cleaned } = scanMarkers(rowsOf(rows), bindChars, spec.markerFill);
-      for (const [ch, list] of Object.entries(positions)) for (const p of list) scanned.push({ char: ch, pos: p, z });
-      const base: Terrain = z === 0 ? terrainDeBase : terrainAbsent(cat);
-      const tiles = parseAsciiRows(cleaned, base, effLegend, cat).tiles;
-      s = putLayer(s, z, tiles);
-      scanChars(cleaned, z, (r, x) => r[x] ?? ' ');
-    }
-  }
-  if (spec.walled) {
-    // Grille BOX-DRAWING par étage : `parseWalledAscii` extrait tuiles + murs d'arête/portes. Chaque rangée est
-    // recomplétée à 2W+1 (les ASCII éditables retirent les espaces de fin) ; les murs héritent du `z` de l'étage.
-    for (const [key, rows] of Object.entries(spec.walled)) {
-      const z = parseInt(key.replace('z', ''), 10);
-      const base: Terrain = z === 0 ? terrainDeBase : terrainAbsent(cat);
-      const padded = walledRowsOf(rows, w);
-      const parsed = parseWalledAscii(padded, base, effLegend, { wallLegend: spec.wallLegend, catalogue: cat });
-      s = putLayer(s, z, parsed.tiles);
-      for (const seg of parsed.walls) walledWalls.push({ x: seg.x, y: seg.y, side: seg.side, ...(z ? { z } : {}), ...(porteAuteur(seg) ? { door: true } : {}), ...(seg.window ? { window: true } : {}), ...wallOverlayOf(seg) });
-      scanChars(padded.filter((_, i) => i % 2 === 1), z, (r, x) => r[2 * x + 1] ?? ' '); // tuiles aux slots impairs
-    }
-  }
-  if (!spec.levels && !spec.walled) {
-    s = putLayer(s, 0, new Array(w * h).fill(terrainDeBase) as Terrain[]);
-  }
-  for (const { rect: [x, y, rw, rh], terrain, z = 0 } of spec.terrainRects ?? []) {
-    s = fillTerrainRect(s, { x, y, w: rw, h: rh }, terrain, z);
-  }
-
-  // 3. relief (coordonnées, repli) PUIS 3bis les hauteurs pilotées par l'ASCII (`elevate`) : pente/palier.
+  const { scene, releve } = lireLeDessin(sceneDeBase(spec, cat), spec, cat);
+  let s = scene;
   for (const r of spec.relief ?? []) s = applyRelief(s, r);
-  for (const c of elevateCells) s = paintHeight(s, { x: c.x, y: c.y }, spec.elevate![c.char], 1, c.z);
+  for (const { char, x, y, z } of releve.hauteurs) s = paintHeight(s, { x, y }, spec.elevate![char], 1, z);
 
-  // 3ter. cells : recette par LETTRE de case complète. Une lettre-mur/porte AUTO-POSE une ZONE REMPART sur
-  //   la couche z+1 (bloc solide de `height` m + chemin de ronde marchable) → le z0 devient impassable (MASSE DE
-  //   MUR, `isWalkable`) et le rendu (falaise) suit tout seul ; la bande est un corps d'ouvrage (ci-dessous). Une
-  //   porte laisse EN PLUS le z0 en TUNNEL (via `gateTunnelAt`) et pose sa herse (`WallSpec structure`) sur la
-  //   BOUCHE = l'arête `facing` UNIQUEMENT là où elle borde l'EXTÉRIEUR de la bande (voisin hors bande) ; les
-  //   arêtes internes d'une bande épaisse n'en portent pas (une seule herse à abattre). GÉNÉRAL, toute forme.
-  const bande = cellCells.filter((c) => spec.cells![c.char].wall || spec.cells![c.char].gate);
-  const bandSet = new Set(bande.map((c) => `${c.x},${c.y},${c.z}`));
-  const cellWalls: WallSpec[] = [];
-  for (const c of cellCells) {
-    const rec = spec.cells![c.char];
-    const build = rec.wall ?? rec.gate;
-    if (build) {
-      const zz = c.z + 1;
-      const defautsDeCompilation = cat['defauts-de-compilation.json'];
-      const height = rec.wall?.height ?? CELL_WALL_HEIGHT_M;
-      // MASSE : un mur plein → le BLOC PLEIN du défaut de compilation, posé au SOL (le moteur en dérive
-      // toutes les faces à partir du relief, dont la PAROI
-      // du tunnel qu'il borde, comme un bâtiment). Une PORTE laisse le sol z0 tel quel → passable = le TUNNEL.
-      if (rec.wall) s = paintTiles(s, { x: c.x, y: c.y }, defautsDeCompilation.masse.id, 1, c.z);
-      // CHEMIN DE RONDE : une COUCHE DE SOL marchable posée par-dessus, à `height` m (dessus du bloc / toit
-      // du tunnel). Sur une porte, ce sol coiffe un vide → SURPLOMB → son dessous = le plafond (règle générale).
-      s = addLayer(s, zz, cat);
-      s = paintTiles(s, { x: c.x, y: c.y }, defautsDeCompilation.cheminDeRonde.id, 1, zz);
-      s = paintHeight(s, { x: c.x, y: c.y }, height, 1, zz);
-    }
-    if (rec.gate) {
-      const facing = rec.gate.facing ?? 'N';
-      const [nx, ny] = facing === 'N' ? [c.x, c.y - 1] : facing === 'E' ? [c.x + 1, c.y] : facing === 'S' ? [c.x, c.y + 1] : [c.x - 1, c.y];
-      if (!bandSet.has(`${nx},${ny},${c.z}`)) // arête de BOUCHE (borde l'extérieur), pas une arête interne
-        cellWalls.push({ x: c.x, y: c.y, side: facing, ...(c.z ? { z: c.z } : {}), structure: rec.gate.structure });
-    }
-    if (rec.hero) {
-      const pos = { x: c.x, y: c.y };
-      s = pasteEntity(s, HORS_PROJET, { id: '', kind: 'heroStart', pos, ...(c.z ? { z: c.z } : {}) }, pos, c.z, cat).scene;
-    }
-  }
-
-  // OUVRAGE (#6529) : la bande est UN corps d'architecture du type d'ouvrage des défauts de compilation
-  //   (`defauts-de-compilation.json › ouvrage`, un type à ciel ouvert). Étage z : ses murs pleins ; étage z+1 : toute la bande, la porte
-  //   comprise, qui sans partie dessous devient la VOÛTE de son passage (`capsSolid`). Sa façade à z+1, de
-  //   l'apparence du mur plein, est couronnée (`cretesDesFacades`) sur chaque arête de la bande du côté `facing`
-  //   de sa case qui borde le dehors (voisin hors bande), sauf la bouche d'une porte dont la structure porte déjà
-  //   sa couronne (`StructureAppearanceDef.parapet`, `couronnesDuMonde`).
-  const couronne = Object.values(spec.cells ?? {}).find((r) => r.wall)?.wall?.structure;
-  if (bande.length) {
-    const type = cat['defauts-de-compilation.json'].ouvrage;
-    const parties = (cases: typeof bande) => rectCoverOf(new Set(cases.map((c) => `${c.x},${c.y}`))).map((foot, i) => ({ id: `partie-${i + 1}`, foot }));
-    const etages = [...new Set(bande.map((c) => c.z))];
-    const corps: ArchitectureBody = {
-      id: type.id,
-      style: { id: type.id },
-      storeys: etages.flatMap((z) => {
-        const ici = bande.filter((c) => c.z === z);
-        return [
-          { id: `z${z}`, z, parts: parties(ici.filter((c) => spec.cells![c.char].wall)), roomZoneIds: [] },
-          { id: `z${z + 1}`, z: z + 1, parts: parties(ici), roomZoneIds: [] },
-        ];
-      }),
-      facades: couronne ? etages.map((z) => ({
-        id: `couronne-z${z + 1}`,
-        z: z + 1,
-        appearance: couronne,
-        edges: bande.filter((c) => c.z === z).flatMap((c) => {
-          const rec = spec.cells![c.char];
-          const facing = (rec.wall ?? rec.gate)!.facing ?? 'N';
-          const [nx, ny] = facing === 'N' ? [c.x, c.y - 1] : facing === 'E' ? [c.x + 1, c.y] : facing === 'S' ? [c.x, c.y + 1] : [c.x - 1, c.y];
-          if (bandSet.has(`${nx},${ny},${c.z}`) || (rec.gate && structureAppearance(rec.gate.structure, cat).parapet)) return [];
-          return [{ ...canonEdge(c.x, c.y, facing), z: z + 1 }];
-        }),
-      })) : [],
-      masses: [],
-    };
-    s = { ...s, architecture: [...(s.architecture ?? []), corps] };
-  }
-
-  // 3quater. stair : volées d'escalier — rampe interpolée entre deux surfaces + trémie (#780).
-  s = applyStairs(s, spec, cellCells, cat);
-
-  // 4. walls : arêtes extraites de `walled`, PUIS les herses de `cells`, PUIS les `walls` déclaratifs
-  //    en coordonnées.
-  const allWalls = [...walledWalls, ...cellWalls, ...(spec.walls ?? [])];
-  // Passe 1 : murs orthogonaux (N/E/S/O) — les diagonales lisent l'état des arêtes voisines pour leur
-  // garde de coin (ci-dessous), elles doivent donc être TOUTES posées d'abord.
-  for (const wall of allWalls) {
-    const z = wall.z ?? 0;
-    const { side } = wall;
-    // Champs d'arête, écrits UNE fois : validés par `wallSegSchema`, puis posés par `patchWall`.
-    const champs: Partial<WallSeg> = {
-      ...(wall.structure ? { structure: wall.structure } : {}),
-      ...(wall.window ? { window: true } : {}),
-      ...(wall.shuttered ? { shuttered: true } : {}),
-      ...(wall.crossable ? { crossable: true } : {}),
-      ...(wall.allege !== undefined ? { allege: wall.allege } : {}),
-      ...(wall.suspendu !== undefined ? { suspendu: wall.suspendu } : {}),
-      ...(wall.climb ? { climb: wall.climb } : {}),
-      ...(wall.secret ? { secret: wall.secret, closed: true } : {}),
-      ...(wall.verrous ? { verrous: wall.verrous, closed: true } : {}),
-    };
-    const compile = parserSousCatalogue(wallSegSchema, {
-      ...(side === '\\' || side === '/' ? { x: wall.x, y: wall.y, side } : canonEdge(wall.x, wall.y, side)), ...(z ? { z } : {}),
-      ...(wall.door ? { door: true } : {}), ...champs,
-    }, cat);
-    if (!compile.success) {
-      // Un id inconnu se nomme par la source de l'AUTEUR (`assertAuthoredIds`) avant l'arête compilée.
-      assertAuthoredIds(spec, s, cat);
-      throw new Error(`buildScene: WallSpec (${wall.x},${wall.y},${wall.side}) — ${compile.error.issues.map((i) => i.message).join(' ; ')}`);
-    }
-    if (side === '\\' || side === '/') continue;
-    s = setEdgeWall(s, wall.x, wall.y, side, z, wall.door ? 'door' : 'wall');
-    if (wall.structure || wall.appearance || wall.window || wall.climb || wall.secret || wall.verrous) {
-      const c = canonEdge(wall.x, wall.y, side);
-      s = patchWall(s, c.x, c.y, c.side, z, { ...champs, ...(wall.appearance ? { appearance: wall.appearance } : {}) });
-    }
-  }
-  // Passe 2 : diagonales — arête PUREMENT VISUELLE : ce qu'elle ne porte jamais est refusé au parse de la
-  // passe 1 (`wallSegSchema`, `MUET_SUR_OBLIQUE`).
-  for (const wall of allWalls) {
-    if (wall.side !== '\\' && wall.side !== '/') continue;
-    const z = wall.z ?? 0;
-    // Garde #781 : un pan diagonal BISEAUTE deux coins opposés — il n'est légal que s'il adosse au
-    // moins un coin FERMÉ (ses deux arêtes orthogonales murées), sinon c'est un pan flottant qui ferait
-    // croire à une séparation/un blocage inexistants (le pan reste un habillage, jamais une frontière).
-    const closed = (edgeA: CellSide, edgeB: CellSide) =>
-      edgeWallState(s, wall.x, wall.y, edgeA, z) === 'wall' && edgeWallState(s, wall.x, wall.y, edgeB, z) === 'wall';
-    const legal = wall.side === '\\' ? closed('N', 'O') || closed('S', 'E') : closed('N', 'E') || closed('S', 'O');
-    if (!legal) {
-      throw new Error(
-        `buildScene: pan diagonal (${wall.x},${wall.y}) sans coin orthogonal muré — orthogonalise l'enveloppe ou adosse le pan à deux murs pleins formant le coin qu'il adoucit (mouvement/vision restent orthogonaux, cf. scene.ts WallSide)`,
-      );
-    }
-    s = toggleDiagonalWall(s, wall.x, wall.y, wall.side, z);
-    if (wall.window || wall.appearance) s = patchWall(s, wall.x, wall.y, wall.side, z, {
-      ...(wall.window ? { window: true } : {}),
-      ...(wall.shuttered ? { shuttered: true } : {}),
-      ...(wall.appearance ? { appearance: wall.appearance } : {}),
-    });
-  }
-
-  // 5. architecture (copie non validée — la validation tourne en fin de fonction, §9, une fois les
-  //    zones connues : les masses se valident contre le plancher RÉEL, pas contre elles-mêmes).
+  const bande = bandeDe(spec, releve.recettes);
+  const batie = poserLesRecettes(s, spec, releve.recettes, bande, cat);
+  s = batie.scene;
+  if (bande.cases.length) s = { ...s, architecture: [...(s.architecture ?? []), corpsDeLaBande(spec, bande, cat)] };
+  s = applyStairs(s, spec, releve.recettes, cat);
+  s = poserLesMurs(s, spec, [...releve.murs, ...batie.herses, ...(spec.walls ?? [])], cat);
   if (spec.architecture?.length) s = { ...s, architecture: [...copyArchitecture(spec.architecture), ...(s.architecture ?? [])] };
   if (spec.emprises) s = setSceneEmprises(s, spec.emprises);
 
-  // 6. entities brutes + heroStart + bind
-  if (spec.entities?.length) s = { ...s, entities: [...s.entities, ...spec.entities] };
-  if (spec.heroStart) {
-    const hs = Array.isArray(spec.heroStart) ? { x: spec.heroStart[0], y: spec.heroStart[1] } : spec.heroStart;
-    const z = (Array.isArray(spec.heroStart) ? undefined : spec.heroStart.z) ?? 0;
-    s = pasteEntity(s, HORS_PROJET, { id: '', kind: 'heroStart', pos: { x: hs.x, y: hs.y }, ...(z ? { z } : {}) }, { x: hs.x, y: hs.y }, z, cat).scene;
-  }
-  const boundMembers: { enc: string; member: EncounterMember }[] = [];
-  const mkMember = (entityId: string, m: BindMember): EncounterMember => {
-    const mem: EncounterMember = { entityId: { id: entityId } };
-    if (m.side) mem.side = m.side;
-    if (m.ai) mem.ai = m.ai;
-    if (m.mount) mem.mount = m.mount;
-    return mem;
-  };
-  for (const { char, pos, z: markerZ } of scanned) {
-    const bind = spec.bind?.[char];
-    if (!bind) continue;
-    if (bind === 'heroStart') {
-      s = pasteEntity(s, HORS_PROJET, { id: '', kind: 'heroStart', pos }, pos, 0, cat).scene;
-    } else if ('entry' in bind && typeof (bind as { entry: string }).entry === 'string') {
-      const name = (bind as { entry: string }).entry;
-      s = { ...s, entryPoints: { ...s.entryPoints, [name]: { x: pos.x, y: pos.y } } };
-    } else if ('emplacement' in bind && typeof (bind as { emplacement: string }).emplacement === 'string') {
-      const b = bind as { emplacement: string; crew?: string; side?: FireArc; facing?: Dir8; member?: BindMember };
-      // z HÉRITÉ de l'étage du marqueur (grille z1 → affût sur le chemin de ronde) ; `facing` = orientation-monde.
-      const placed = placeEmplacement(s, HORS_PROJET, b.emplacement, pos, markerZ, b.facing, cat);
-      if (placed) {
-        s = placed.scene;
-        if (b.crew) s = setPosteCrew(s, placed.id, [b.crew], cat);
-        if (b.side) s = setPosteSide(s, placed.id, b.side, cat);
-        if (b.member) boundMembers.push({ enc: b.member.enc, member: mkMember(placed.id, b.member) });
-      }
-    } else if ('entity' in bind && (bind as { entity: Partial<SceneEntity> }).entity) {
-      const b = bind as { entity: Partial<SceneEntity>; member?: BindMember };
-      const z = b.entity.z ?? 0;
-      const placed = pasteEntity(s, HORS_PROJET, { ...(b.entity as SceneEntity), id: '', kind: b.entity.kind ?? 'personnage', pos, ...(z ? { z } : {}) }, pos, z, cat);
-      s = placed.scene;
-      if (b.member) boundMembers.push({ enc: b.member.enc, member: mkMember(placed.id, b.member) });
-    } else {
-      const tmpl = bind as Partial<SceneEntity>;
-      const z = tmpl.z ?? 0;
-      s = pasteEntity(s, HORS_PROJET, { ...(tmpl as SceneEntity), id: '', kind: tmpl.kind ?? 'personnage', pos, ...(z ? { z } : {}) }, pos, z, cat).scene;
-    }
-  }
-
-  // 6bis. assise authorée — APRÈS `entities`+`heroStart`+`bind` (les corps doivent être posés), et à
-  //       ids FIXES seulement : un id que seul `bind` a fabriqué change au moindre déplacement de
-  //       marqueur. Puis le validateur strict COMMUN du document (`noyau/monde/seating`), fail-fast.
-  if (spec.seatAssignments) {
-    const fixes = new Set((spec.entities ?? []).map((e) => e.id));
-    const exigeFixe = (id: string, quoi: string) => {
-      if (!fixes.has(id))
-        throw new Error(`buildScene: seatAssignments n'accepte que des ids fixes de \`entities\` — ${quoi} « ${id} » n'y figure pas (un id posé par \`bind\` est généré et change avec la grille)`);
-    };
-    for (const [propId, parMeuble] of Object.entries(spec.seatAssignments)) {
-      exigeFixe(propId, 'le décor');
-      for (const occupant of Object.values(parMeuble))
-        if (occupant.kind === 'entite') exigeFixe(occupant.entityId.id, "l'occupant");
-    }
-    s = { ...s, seatAssignments: spec.seatAssignments };
-    const defauts = seatAssignmentDefects(s, cat);
-    if (defauts.length) throw new Error(`buildScene: ${defauts.map((d) => d.message).join(' ; ')}`);
-  }
-
-  // 7. zones
-  if (spec.entryPoints) {
-    const pts: Record<string, { x: number; y: number }> = { ...s.entryPoints };
-    for (const [name, [x, y]] of Object.entries(spec.entryPoints)) pts[name] = { x, y };
-    s = { ...s, entryPoints: pts };
-  }
-  for (const rz of spec.restZones ?? []) {
-    const added = addRestZone(s, rz.rect);
-    s = added.scene;
-    if (rz.places || rz.qualiteDuRepos) {
-      s = {
-        ...s,
-        restZones: (s.restZones ?? []).map((z, i) =>
-          i === added.idx ? { ...z, ...(rz.places ? { places: rz.places } : {}), ...(rz.qualiteDuRepos ? { qualiteDuRepos: rz.qualiteDuRepos } : {}) } : z,
-        ),
-      };
-    }
-  }
-  if (spec.effectZones?.length) s = { ...s, effectZones: [...(s.effectZones ?? []), ...spec.effectZones] };
-  if (spec.zoneMap) {
-    // Calque de ZONES DESCRIPTIVES (#782) : un char = une zone contiguë par étage, bounding-box de ses
-    // cellules. Char hors légende → fail-fast (même doctrine que `parseAsciiRows`).
-    const zoneCells: { char: string; x: number; y: number; z: number }[] = [];
-    for (const [key, rows] of Object.entries(spec.zoneMap)) {
-      const z = parseInt(key.replace('z', ''), 10);
-      const lines = rowsOf(rows);
-      for (let y = 0; y < lines.length; y++) {
-        for (let x = 0; x < lines[y].length; x++) {
-          const ch = lines[y][x];
-          if (ch === ' ' || ch === '.') continue;
-          if (!spec.zoneLegend?.[ch]) throw new Error(`zoneMap: char inconnu « ${ch} » (étage ${key}, ligne ${y})`);
-          zoneCells.push({ char: ch, x, y, z });
-        }
-      }
-    }
-    const byCharZ = new Map<string, {
-      char: string;
-      z: number;
-      minX: number;
-      minY: number;
-      maxX: number;
-      maxY: number;
-      tiles: { x: number; y: number; z: number }[];
-    }>();
-    for (const c of zoneCells) {
-      const k = `${c.char}|${c.z}`;
-      const cur = byCharZ.get(k);
-      if (!cur) byCharZ.set(k, {
-        char: c.char,
-        z: c.z,
-        minX: c.x,
-        minY: c.y,
-        maxX: c.x,
-        maxY: c.y,
-        tiles: [{ x: c.x, y: c.y, z: c.z }],
-      });
-      else {
-        cur.tiles.push({ x: c.x, y: c.y, z: c.z });
-        cur.minX = Math.min(cur.minX, c.x);
-        cur.minY = Math.min(cur.minY, c.y);
-        cur.maxX = Math.max(cur.maxX, c.x);
-        cur.maxY = Math.max(cur.maxY, c.y);
-      }
-    }
-    const namedZones: SceneEffectZone[] = [...byCharZ.values()].map((b) => ({
-      id: spec.zoneLegend![b.char].id ?? `zone-${b.char}-z${b.z}`,
-      label: spec.zoneLegend![b.char].label,
-      presentation: spec.zoneLegend![b.char].presentation,
-      area: { kind: 'rect', x: b.minX, y: b.minY, w: b.maxX - b.minX + 1, h: b.maxY - b.minY + 1 },
-      tiles: b.tiles,
-      z: b.z,
-    }));
-    if (namedZones.length) s = { ...s, effectZones: [...(s.effectZones ?? []), ...namedZones] };
-  }
-  if (spec.triggers?.length) s = { ...s, triggers: [...s.triggers, ...spec.triggers] };
-  if (spec.dialogues?.length) s = { ...s, dialogues: [...s.dialogues, ...spec.dialogues] };
-
-  // 8. encounters : terse (`enemies` → entités fraîches cachées) FUSIONNÉ avec `members` (entités déjà
-  //    posées) ET les membres enrôlés par bind (`boundMembers`, ids générés aux marqueurs ASCII).
-  const encEntities: SceneEntity[] = [];
-  const encDefs: EncounterDef[] = [];
-  for (const e of spec.encounters ?? []) {
-    const built = buildEncounter({
-      id: e.id, enemies: e.enemies ?? [], surprise: e.surprise, onVictory: e.onVictory, hidden: e.hidden,
-      maneuverability: e.maneuverability, threat: e.threat, terrain: e.terrain, victoryCondition: e.victoryCondition,
-      siege: e.siege, adversaire: e.adversaire, butinDesVaincus: e.butinDesVaincus,
-    });
-    encEntities.push(...built.entities);
-    const bound = boundMembers.filter((b) => b.enc === e.id).map((b) => b.member);
-    encDefs.push({
-      ...built.encounter, members: [...(built.encounter.members ?? []), ...(e.members ?? []), ...bound],
-      ...(e.grappins ? { grappins: e.grappins } : {}), ...(e.deroute ? { deroute: e.deroute } : {}),
-    });
-  }
-  // Marqueurs bind vers une rencontre NON déclarée dans `encounters` → on la crée (roster = ces membres).
-  const declared = new Set(encDefs.map((e) => e.id));
-  const orphans = new Map<string, EncounterMember[]>();
-  for (const b of boundMembers) {
-    if (declared.has(b.enc)) continue;
-    if (!orphans.has(b.enc)) orphans.set(b.enc, []);
-    orphans.get(b.enc)!.push(b.member);
-  }
-  for (const [id, members] of orphans) encDefs.push({ id, members });
-  s = { ...s, entities: [...s.entities, ...encEntities], encounters: encDefs };
-
-  // Ancres de Scènes de bataille (S2) : posées telles quelles sur la Scène (repli sur les postes navals).
+  const peuplee = peupler(s, spec, releve.marqueurs, cat);
+  s = poserLesZones(asseoir(peuplee.scene, spec, cat), spec);
+  s = poserLesRencontres(s, spec, peuplee.enroles);
   if (spec.stations) s = { ...s, stations: spec.stations };
 
-  // 8bis. masses de bâtiment DÉRIVÉES par défaut depuis le plancher réel (#829, corrige #822) — les
-  // masses de `spec.architecture` deviennent des SURCHARGES ; le reste du plancher les reçoit sans
-  // déclaration. Après les zones (`interiorFloorAt0` en dépend) et avant la validation, qui tourne sur
-  // ce résultat combiné.
-  if (spec.architecture?.length) s = { ...s, architecture: deriveArchitectureMasses(s, cat) };
-
-  // 9. validation : les 6 règles fail-fast d'une masse (#823) tournent ICI, une fois le plancher réel
-  //    et les zones connus — une masse se valide contre le bâtiment RÉEL, jamais contre elle-même.
-  if (spec.architecture?.length) validateBuildingMasses(s, cat);
+  // Les masses se dérivent (#829) puis se valident (#823) contre le plancher réel, une fois les zones connues.
+  if (spec.architecture?.length) {
+    s = { ...s, architecture: deriveArchitectureMasses(s, cat) };
+    validateBuildingMasses(s, cat);
+  }
   validateFloorSupport(s, new Set((spec.knownUnsupportedFloor ?? []).map((c) => `${c.x},${c.y},${c.z}`)), cat);
   assertAuthoredIds(spec, s, cat);
-  // La scène compilée passe la porte de TOUT document de scène (unicité des ids à clé comprise).
+  // La scène compilée passe la porte de tout document de scène (unicité des ids à clé comprise).
   const refus = validerFormeVivante(sceneSchema, s, cat);
   if (refus) throw new Error(rapportDeFautes(`buildScene « ${spec.id} »`, refus.fautes));
-
   return s;
 }
 

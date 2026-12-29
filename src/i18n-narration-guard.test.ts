@@ -388,10 +388,8 @@ const STOCK_FORMES_TARDIVES: EntreeDeSite[] = [
   { fichier: 'src/noyau/ligneDeJet.ts', ref: 'affectation:`[seam] rollLine : la combinaison plafonnée (${combine}) n\'est pas séparable — circonstances ${circC', occurrence: 1 },
   { fichier: 'src/noyau/ligneDeJet.ts', ref: 'affectation:`+ hors table ${horsTable} ≠ ${combine} (arbitrage de familles #1218). La Difficulté composée serait', occurrence: 1 },
   { fichier: 'src/noyau/ligneDeJet.ts', ref: 'affectation:` : \'sans acteur\'}) + ses composantes + ${fusedSum} déclaré(s) `', occurrence: 1 },
-  { fichier: 'src/noyau/validateScene.ts', ref: 'affectation:`Dialogue « ${dialogueId} » : aucune entité ni aucun effet de la scène ne l\'ouvre — il est injouable', occurrence: 1 },
-  { fichier: 'src/noyau/validateScene.ts', ref: 'affectation:`Dialogue « ${dialogueId} » : le libellé « ${label} » recopie ce que la fenêtre annonce déjà (« ${te', occurrence: 1 },
-  { fichier: 'src/noyau/validateScene.ts', ref: 'affectation:`Architecture « ${refId} » → zone intérieure « ${id} » à l’étage ${zoneZ}, au-dessus de la section (', occurrence: 1 },
-  { fichier: 'src/noyau/validateScene.ts', ref: 'affectation:`Architecture « ${refId} » → zone intérieure « ${id} » inexistante à l’étage ${z}`', occurrence: 1 },
+  { fichier: 'src/noyau/validateScene/recit.ts', ref: 'affectation:`Dialogue « ${dialogueId} » : aucune entité ni aucun effet de la scène ne l\'ouvre — il est injouable', occurrence: 1 },
+  { fichier: 'src/noyau/validateScene/recit.ts', ref: 'affectation:`Dialogue « ${dialogueId} » : le libellé « ${label} » recopie ce que la fenêtre annonce déjà (« ${te', occurrence: 1 },
 ];
 
 /** Les littéraux FR des 9ᵉ et 10ᵉ formes d'un fichier, en `ref` de site (`<forme>:<littéral>`, coupé à 100 caractères). */

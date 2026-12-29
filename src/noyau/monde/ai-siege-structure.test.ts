@@ -1,7 +1,8 @@
 import { elanFixe } from '../../engine/elan.testkit';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { chooseEnemyAction, type EnemyTurnInput } from './ai';
+import { chooseEnemyAction } from './ai';
+import type { EnemyTurnInput } from './ai/contrat';
 import { aiDriven } from '../netOwnership';
 import { structureCombatant, structureAimCell } from '../../engine/structures';
 import { applyShipPostes } from './shipPostes';
