@@ -55,7 +55,16 @@ import { couleursSchema, slotSchema } from '../../grammaire/valeurs/apparence';
 import { enumNomme } from '../../grammaire/valeurs/enums';
 import { hitLocationSchema } from '../../grammaire/valeurs/armure';
 import { pointDuPlanSchema } from '../../grammaire/valeurs/plan';
-import { coupeDesManchesSchema, coupeSchema, flancsSchema, gesteEnMainSchema, LIBELLES_DU_TRONC, nomDePointSchema, pointsSchema, surLEcuSchema } from '../../grammaire/figurine';
+import {
+  coupeDesManchesSchema,
+  coupeSchema,
+  flancsSchema,
+  gesteEnMainSchema,
+  LIBELLES_DU_TRONC,
+  nomDePointSchema,
+  pointsSchema,
+  surLEcuSchema,
+} from '../../grammaire/figurine';
 import { autreAllureSchema } from './raceAppearance';
 import type { IdsParEspace } from '../../_ids.generated';
 import { estObjet } from '../../../../lib/objet.mjs';
