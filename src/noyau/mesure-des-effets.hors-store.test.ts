@@ -87,7 +87,7 @@ const CAS: Record<string, Cas> = {
   attackKeyword: { ops: [{ op: 'grantTrait', trait: { id: 'magique' } }], agit: { auteurEst: { traits: [{ id: 'ethere' }] } }, signe: -1, inerte: {} },
   maxWeaponHands: { ops: [{ op: 'maxWeaponHands', hands: 1 }], agit: { armes: ['hallebarde'] }, signe: 1, inerte: {} },
   senseLoss: { ops: [{ op: 'senseLoss', sense: 'vue', entier: true }], agit: { over: { traumas: [{ id: 't', crb: true, kind: 'dechirure', localisation: 'jambeG', gravite: 'mineur', label: 'Déchirure' }] as unknown as Combatant['traumas'] } }, signe: 1, inerte: null },
-  sbBonus: { ops: [{ op: 'sbBonus', amount: 2 }], signe: -1, inerte: null },
+  bonusMod: { ops: [{ op: 'bonusMod', characteristic: 'force', amount: 2 }], signe: -1, inerte: null },
   premierCoupAmorti: { ops: [{ op: 'premierCoupAmorti', durationHours: 1 }], signe: -1, inerte: null },
   blessuresContreDR: { ops: [{ op: 'blessuresContreDR', plafond: 3 }], agit: { over: LANCEUR }, signe: -1, inerte: {} },
   avantageCompte: { ops: [{ op: 'avantageCompte', amount: 2 }], signe: -1, inerte: null },

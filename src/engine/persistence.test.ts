@@ -88,6 +88,13 @@ describe('persistence — carryOverState', () => {
     expect(c.activeEffects!.map((e) => e.duration.scale), 'prémisse : quatre effets posés').toEqual(['rounds', 'tours', 'tours', 'rounds']);
     expect(carryOverState(c, [], cat).activeEffects?.map((e) => [e.apAll, e.duration])).toEqual([[2, { scale: 'rounds', left: 3 }]]);
   });
+  it('un effet lié à une aire du champ de bataille finit avec la rencontre (LDB 46 l.119 ; HEPG 46 l.243)', () => {
+    const c = baseCombatant({ activeEffects: [] });
+    const aire = { x: 3, y: 3, altitude: 0, rayon: 2 };
+    applyOps(c, [{ op: 'effetDurable', effet: 'brumes-tournoyantes', dansLAire: true }, { op: 'effetDurable', effet: 'distrait' }], { catalogue: cat, auteurId: 'x', idNeuf: idsDeTest, defaultDurationRounds: 4, aire });
+    expect(c.activeEffects!.map((e) => !!e.aire), 'prémisse : un seul des deux tient à l’aire').toEqual([true, false]);
+    expect(carryOverState(c, [], cat).activeEffects?.map((e) => e.effectId)).toEqual(['distrait']);
+  });
   it('dit la fin des effets que la fin de la rencontre retire (CRB 021 l.63 ; #6994)', () => {
     const c = baseCombatant({ activeEffects: [] });
     applyOps(c, [{ op: 'ap', amount: 1, jusquALaFinDuProchainTour: true }], { catalogue: cat, auteurId: 'x', idNeuf: idsDeTest, label: 'Garde' });

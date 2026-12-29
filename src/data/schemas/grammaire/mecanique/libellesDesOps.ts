@@ -115,7 +115,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   ventsSurLesSorts: 'Vents Tourbillonnants sur les Sorts lancés alentour',
   blessuresContreDR: 'Blessures perdues contre des DR à un Sort échoué',
   incomingSpellDRMod: 'Modif. au DR des Sorts qui l’affectent (par point/Indice)',
-  sbBonus: '+Bonus de Force aux Dégâts',
+  bonusMod: 'Bonus de Caractéristique',
   endPsych: 'Fin d’un état psychologique',
   beginPsych: 'Entrée dans un état psychologique',
   exposeDisease: 'Exposer à une Maladie (Test de Contraction)',

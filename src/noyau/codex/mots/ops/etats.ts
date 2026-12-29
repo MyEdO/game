@@ -1,6 +1,6 @@
 /** Les phrases des ops : les États. */
 import { humanizeFormula, humanizePerSL, plural } from '../nombres';
-import { auDebutDeLAventure, humanizeResolveWindow, pendant } from '../portees';
+import { auDebutDeLAventure, echeance, humanizeResolveWindow, pendant } from '../portees';
 import { pluriel, t } from '../../../../i18n';
 import { quoiDuTourPerdu, stateItal } from '../noms';
 import { libelleDElan } from '../../../../engine/elan';
@@ -17,7 +17,7 @@ import { type MotsDesOps, humanizeOp } from '../../humanize';
 export const MOTS_DES_ETATS = {
   condition: (o, cat) => {
     const parDR = o.valueParDR ? ` (${humanizePerSL(o.valueParDR)})` : '';
-    const duree = pendant(o, cat);
+    const duree = echeance(o, cat);
     const fenetre = humanizeResolveWindow(o.resolveWindow, cat);
     const determination = fenetre ? ` — ${fenetre}` : '';
     return t('codex.op.condition', {

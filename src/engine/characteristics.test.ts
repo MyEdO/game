@@ -1,7 +1,7 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest, REGLES_DE_FAIM_ET_SOIF, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { charModLines, effectiveArmourAt, effectiveChar, volatileCharLines } from './characteristics';
+import { bonusDe, charModLines, effectiveArmourAt, effectiveChar, volatileCharLines } from './characteristics';
 import { testValue } from './skills';
 import { passiveCharSum, avecSequelles, type SequelleNeuve } from './trauma';
 import { refDeRegle } from './reglesChiffrees';
@@ -159,5 +159,15 @@ describe('charModLines — tout ce qui porte une Caractéristique au-delà du pr
     const lignes = charModLines(c, 'force', CAT);
     expect(lignes.map((l) => [l.label, l.value])).toEqual([['Mutation de test', 5], ['Effet de test', -10]]);
     expect(lignes.reduce((s, l) => s + l.value, 0)).toBe(effectiveChar(c, 'force', CAT) - c.characteristics.force);
+  });
+});
+
+describe('bonusMod — le Bonus d’une Caractéristique monte, elle non (LDB 48 l.737 ; CRB 071 l.305)', () => {
+  const c = mk([], 40, { activeEffects: [{ label: 'Bonus de test', bonus: 0, duration: { scale: 'rounds', left: 3 }, source: SORT('a'), passive: [{ op: 'bonusMod', characteristic: 'agilite', amount: 2 }] }] as never });
+  it('la Caractéristique et ses Tests ne bougent pas', () => {
+    expect([effectiveChar(c, 'agilite', CAT), testValue(c, { characteristic: 'agilite' }, undefined, CAT)]).toEqual([30, 30]);
+  });
+  it('seul le Bonus nommé monte', () => {
+    expect([bonusDe(c, 'agilite', undefined, CAT), bonusDe(c, 'force', undefined, CAT)]).toEqual([5, 4]);
   });
 });

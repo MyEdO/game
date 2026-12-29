@@ -28,6 +28,7 @@ import { refusDeTransmettreLElan, sourcesDesGratuitesDArme } from './refusDuTour
 import { alliesAPorteeDeVoix } from './monde/commandTeam';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { auCombat, incanter, valider } from './optionsDeSurincantation.testkit';
+import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { jet, pion, mage, loin, ouvrir, lu, cat, jouer, lancer, finDuRound, tourDe } from './sortsJoues.testkit';
 import { fireTriggers } from './triggeredEffects';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -167,6 +168,18 @@ describe('Corps de feu, contre l’étreinte ou les tentacules d’une créature
   });
 });
 
+const SOIN_DIFFERE = sortDeTest('soin-differe', {
+  target: { kind: 'count', value: 1 },
+  effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'delayed', afterMinutes: { bonusOf: 'sociabilite' }, interruptible: true, ops: [{ op: 'heal', amount: { bonusOf: 'sociabilite' }, parDR: { every: 2, amount: 1 } }] }] } },
+} as never);
+const ETOURDIR = sortDeTest('etourdir', {
+  target: { kind: 'count', value: 1 },
+  effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' }, carried: true, jusquALaFinDuProchainTour: true }] } },
+} as never);
+poserLesSorts(SOIN_DIFFERE, ETOURDIR);
+
+const attendre = (b: Banc, minutes: number) => { b.getState().avancerLHorloge(minutes); jouer(b); };
+
 describe('Regard lubrique (PDTC 27 l.63)', () => {
   const ARC = { label: 'Arc', type: 'distance', damage: { flat: 0 }, qualities: [] } as unknown as Weapon, EPEE = { label: 'Épée', type: 'melee', damage: { flat: 0 }, qualities: [] } as unknown as Weapon;
   const malus = (b: Banc, cible: string, arme = ARC) => (ligneDeLocalisationVisee(lu(b, 'mage'), lu(b, cible), arme, 'bras-gauche', undefined, cat(b)) as { value: number } | undefined)?.value ?? 0;
@@ -220,7 +233,8 @@ describe('Flétrissement (LRCC 23 l.303)', () => {
   });
   it.each([[8, 5, 27], [2, 5, 30]] as const)('à %i DR, le soin d’une Blessure critique rend le %i du dé, borné à la perte', (dr, d10, rendue) => {
     const b = fletrir(dr);
-    lesDesA(d10, 1, () => lancer(b, 'larmes-de-shallya', { sur: ['e'] }));
+    lancer(b, 'larmes-de-shallya', { sur: ['e'] });
+    lesDesA(d10, 1, () => attendre(b, 10));
     expect(E(b)).toBe(rendue);
   });
   it('qui survit par le Destin à 1 d’Endurance ne regagne que ce qui lui manque encore', () => {
@@ -254,7 +268,6 @@ describe('Caresse de Rhya (LDB 43 l.11)', () => {
     lancer(b, 'caresse-de-rhya', { sur: ['e'], choix });
     return b;
   };
-  const attendre = (b: Banc, minutes: number) => { b.getState().avancerLHorloge(minutes); jouer(b); };
   const perdre = (b: Banc, id: string) => { applyOps(lu(b, id), [{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }], { catalogue: cat(b), auteurId: null, idNeuf: b.getState().forgerUnId }); };
   it('au bout de 10 minutes, pas avant, le soin se fait', () => {
     const b = soigner('blessures');
@@ -324,6 +337,7 @@ describe('Fléau de la chair (PDTC 27 l.222)', () => {
   it('le soin magique d’une Blessure critique les ôte', () => {
     const b = fleau();
     lancer(b, 'larmes-de-shallya', { sur: ['e'] });
+    attendre(b, 10); // LDB 43 l.97
     expect(chair(b)).toHaveLength(0);
   });
   it.each([['destin', 0, 0], ['garder', 1, 1]])('au choix « %s », il reste %i séquelle et %i Point de Destin', (choix, restent, destin) => {
@@ -741,5 +755,41 @@ describe('Torpeur soporifique (AU2 24 l.102)', () => {
     incanter(combat, 'torpeur-soporifique', 'e');
     lesDesA(de, de, () => { valider(combat.banc); draineCascade(combat.banc.getState, 40); });
     expect([stacks(combat.qui('e'), 'extenue'), stacks(combat.qui('e'), 'a-terre')]).toEqual([n, n ? 1 : 0]);
+  });
+});
+
+describe('un soin différé se compte au lanceur et au DR de son lancer (LDB 43 l.20, l.97 ; CRB 067 l.245, l.296)', () => {
+  const soin = (dr: number) => {
+    const b = ouvrir('4e', [mage({ characteristics: { 'force-mentale': 40, sociabilite: 60 } } as never), pion('e', 'heros', 6, { wounds: { ...blessuresDeBase(60), current: 20 }, characteristics: { 'force-mentale': 40, sociabilite: 10 } } as never)], false);
+    lancer(b, SOIN_DIFFERE.id, { sur: ['e'], dr });
+    return b;
+  };
+  it('le délai et le soin lisent la Sociabilité du lanceur', () => {
+    const b = soin(0);
+    attendre(b, 5);
+    expect(lu(b, 'e').wounds.current).toBe(20);
+    attendre(b, 1);
+    expect(lu(b, 'e').wounds.current).toBe(26);
+  });
+  it('les DR du lancer grossissent le soin', () => {
+    const b = soin(4);
+    attendre(b, 6);
+    expect(lu(b, 'e').wounds.current).toBe(28);
+  });
+});
+
+describe('un Sort qui dure jusqu’à la fin du prochain Tour de son lanceur (CRB 070 l.347)', () => {
+  it('lancé à son Tour, il passe ce Tour et finit au suivant', () => {
+    const b = ouvrir('5e', [mage(), pion('e', 'ennemi', 6), loin()]);
+    const porteurs: string[] = [];
+    lancer(b, ETOURDIR.id, { sur: ['e'] });
+    for (let i = 0; i < 5; i++) {
+      const { round, order, turn } = b.getState().battle!;
+      if (lu(b, 'e').activeEffects?.some((x) => x.source?.id === ETOURDIR.id)) porteurs.push(`${round} ${order[turn]}`);
+      advanceTurn(b.getState, b.setState);
+      jouer(b);
+      if (b.getState().pendingRoundStart) b.getState().fenetreValider('debutDuRound');
+    }
+    expect(porteurs).toEqual(['1 mage', '1 e', '1 loin', '2 mage']);
   });
 });

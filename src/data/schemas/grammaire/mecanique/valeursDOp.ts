@@ -139,6 +139,10 @@ export function refusDeLaPoseDEtat(v: Readonly<Record<string, unknown>> & { id: 
       ctx.addIssue({ code: 'custom', path: [champ], message: `État « ${id} » : « finDeRencontre » est une durée, EXCLUSIVE de « ${champ} ».` });
     }
   }
+  if (v.jusquALaFinDuProchainTour === true) {
+    if (v.carried !== true) ctx.addIssue({ code: 'custom', path: ['jusquALaFinDuProchainTour'], message: `État « ${id} » : « jusquALaFinDuProchainTour » est l’échéance d’un État « carried ».` });
+    if (!uneSeuleEcheance(v as Parameters<typeof uneSeuleEcheance>[0])) ctx.addIssue({ code: 'custom', ...ECHEANCE_UNIQUE });
+  }
   if (v.carried === true) {
     for (const champ of CHAMPS_EXCLUS_DE_CARRIED) {
       if (v[champ] == null) continue;

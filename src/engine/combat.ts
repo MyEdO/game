@@ -56,7 +56,7 @@ import { campOf } from './relations';
 import {
   bonus,
   bonusDeForce,
-  bonusPassifDeForce,
+  bonusPassif,
   caracDeProfil,
   effectiveChar,
   forceDuPorteur,
@@ -1997,7 +1997,7 @@ export const enJet = (weapon: Pick<Weapon, 'qualities'>, cat: Catalogue): boolea
 /** Les Dégâts de l'arme de `attaquant` au jet `roll` gagné de `dr`. LDB 13 l.153 ; LDB 62 l.244, l.266 */
 export function degatsAuDR(attaquant: Combatant, arme: Weapon, roll: number, dr: number, cat: Catalogue): number {
   const { dmgDR, bonus: plus } = qualityDamageStep(arme, { effDR: dr, units: roll % 10, charged: !!attaquant.chargedThisTurn }, [], cat);
-  return effectiveWeaponDamage(arme, { bf: bonusDeForce(attaquant, cat), passif: bonusPassifDeForce(attaquant, cat) }, cat) + Math.max(0, dmgDR) + plus;
+  return effectiveWeaponDamage(arme, { bf: bonusDeForce(attaquant, cat), passif: bonusPassif(attaquant, 'force', cat) }, cat) + Math.max(0, dmgDR) + plus;
 }
 
 /**
@@ -2601,7 +2601,7 @@ function applyHit(
   // Tueur (LDB 10) : « utilisez le Bonus d'Endurance de votre adversaire comme votre Bonus de Force
   // s'il est plus élevé ; déterminez toujours ce point avant toute autre règle ».
   if (isSlayer(attacker, cat)) sb = Math.max(sb, bonus(effectiveChar(defender, 'endurance', cat)));
-  const weaponDmg = effectiveWeaponDamage(weapon, { bf: sb, passif: bonusPassifDeForce(attacker, cat) }, cat); // Dégâts réduits par l'usure de l'arme (LDB 62 l.135)
+  const weaponDmg = effectiveWeaponDamage(weapon, { bf: sb, passif: bonusPassif(attacker, 'force', cat) }, cat); // Dégâts réduits par l'usure de l'arme (LDB 62 l.135)
   const units = atkBd.roll % 10; // dé des unités (LDB 62 l.244/266) ; « 00 » → 0
   // Dévastatrice (max(DR, unités)) / Percutante (+unités), annulés par Inoffensive ; Atouts conférés
   // par la Taille (attaquant plus grand, LDB 85 l.360) fusionnés via `extra` (qualityDamageStep).

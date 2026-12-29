@@ -190,13 +190,13 @@ function purgerEtatsDeRencontre(c: Combatant, a: Applique, cat: Catalogue): void
 
 /** Couture de RETOUR (fin de combat, `finalizeBattle`) : tout ce qui sort du combattant vers le héros du
  *  groupe, selon `REPORT_DE_COMBATTANT`, lu sur une copie sans élan dont les États de rencontre sont purgés (`purgerLesEtats`),
- *  et les effets bornés à la rencontre (`ActiveEffect.finDeRencontre`, ou comptés en Turns) retirés, leurs sorties
+ *  et les effets bornés à la rencontre (`ActiveEffect.finDeRencontre`, liés à une aire du champ de bataille (`ActiveEffect.aire`), ou comptés en Turns) retirés, leurs sorties
  *  émises dans `a`, sans réaction de combat. Copie défensive. CRB 021 l.63 ; CRB 021 l.199 */
 export function carryOverState(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): Partial<Combatant> {
   const copie: Combatant = { ...c, advantage: ELAN_NUL, conditions: structuredClone(c.conditions) };
   sansReactionAuxEtats(() => purgerEtatsDeRencontre(copie, a, cat));
   const portes: Applique = [];
-  const echus = removeActiveEffects(copie, (e) => !!e.finDeRencontre || e.duration.scale === 'tours', portes, cat);
+  const echus = removeActiveEffects(copie, (e) => !!e.finDeRencontre || !!e.aire || e.duration.scale === 'tours', portes, cat);
   a.push(...echus.map((e) => finDEffet(copie, e)), ...portes);
   return champsQuiSortent(copie);
 }

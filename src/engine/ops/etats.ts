@@ -1,6 +1,7 @@
 
 import {
   aUneHorloge,
+  dureeDeclaree,
   durationFromCtx,
   durationFromOp,
   dureePortee,
@@ -110,7 +111,7 @@ export const OPS_DES_ETATS = {
       // et son retrait sont l'affaire de la réconciliation (`syncDerivedConditions`, fin d'`applyOps`)
       // — qui pousse AUSSI la ligne de journal et la notification de l'État.
       target.activeEffects = [...(target.activeEffects ?? []), {
-        label: ctx.label ?? libelleDeRef('etats', { id }, undefined, cat), bonus: 0, duration: dureePortee(o, ctx, sujets),
+        label: ctx.label ?? libelleDeRef('etats', { id }, undefined, cat), bonus: 0, duration: o.jusquALaFinDuProchainTour ? dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx)) : dureePortee(o, ctx, sujets),
         passive: [{ op: 'condition', id: o.id, value: v, ...(o.resolveWindow ? { resolveWindow: o.resolveWindow } : {}), ...(o.sansSuite ? { sansSuite: true as const } : {}) }],
       }];
       return;

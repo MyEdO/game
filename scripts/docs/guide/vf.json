@@ -3952,6 +3952,11 @@
       "Une des plaies de la cible devient une *Blessure Purulente*.",
       259
     ],
+    "miasma-of-pestilence": [
+      "",
+      "Une brume légère t'entoure. Chaque être vivant dans la zone passe un **Test de Résistance Difficile (-2 DR)** ou souffre de *Nausée*. Les fidèles de Nurgle et les moines de la peste skavens n'en craignent rien.",
+      259
+    ],
     "plaisir-dans-la-douleur": [
       "",
       "La cible gagne le Trait *Insensible à la douleur*. Si elle subit une Blessure critique, **Test de Résistance Accessible (+2 DR)** ou elle lâche ses armes et reste Sans défense, perdue dans l'extase.",

@@ -154,10 +154,10 @@ describe('Bénédictions', () => {
 });
 
 describe('Magie mineure et Magie des Arcanes', () => {
-  it('Choc sonne un Round', () => {
+  it('Choc sonne jusqu’à la fin du prochain Tour du lanceur (CRB 070 l.347)', () => {
     const b = ouvrir('5e', [mage(), pion('e', 'ennemi', 6), loin()]);
     lancer(b, 'choc', { sur: ['e'] });
-    expect(lu(b, 'e').conditions.find((x) => x.id === 'sonne')?.pionsLies?.map((p) => p.roundsLeft)).toEqual([1]);
+    expect([hasCondition(lu(b, 'e'), 'sonne'), lu(b, 'e').activeEffects?.map((x) => x.duration)]).toEqual([true, [{ scale: 'tours', par: 'mage', left: 2 }]]);
   });
   it.each([['moyenne', true], ['petite', true], ['grande', false]] as const)('Poussée renverse l’heurté de Taille %s : %s', (size, tombe) => {
     const b = ouvrir('5e', [mage(), pion('e', 'ennemi', 6), pion('mur', 'ennemi', 7, { size }), loin()]);

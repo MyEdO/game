@@ -193,7 +193,7 @@ describe('spellActionValue — la valeur réelle de tout effet, sur une seule é
     expect(valeur([mal], allie())).toBeLessThan(0);
   });
   it('un passif que l’effet fait porter compte sur la fiche', () => {
-    const passif = { op: 'tantQue', when: { kind: 'compare', subject: { who: 'target', characteristic: 'force' }, op: '>', value: 0 }, passive: [{ op: 'sbBonus', amount: 2 }] } satisfies GameOp;
+    const passif = { op: 'tantQue', when: { kind: 'compare', subject: { who: 'target', characteristic: 'force' }, op: '>', value: 0 }, passive: [{ op: 'bonusMod', characteristic: 'force', amount: 2 }] } satisfies GameOp;
     expect(valeur([passif], allie())).toBeGreaterThan(0);
   });
   it('une sauvegarde de Trait baisse le coup attendu', () => {
