@@ -11,17 +11,16 @@ import { COND, poserLEtat, retirerLEtat, syncDerivedConditions } from '../engine
 import { engage } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { effetDIvresseDeTest } from '../engine/ivresseDeTest.testkit';
-import { hydratePoste } from '../engine/items/postes';
 import { itemFromTrappingById, sertLeMetier } from '../engine/items/gabarit';
 import { lacherLaTenue } from '../engine/items/lacher';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { unloadWeapon } from '../engine/items/munitions';
-import { hydraterLesPostes } from '../engine/items/postes';
+import { hydratePoste, hydraterLesPostes } from '../engine/items/postes';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { runCombatFlow } from './combat/triggeredTest';
 import { spellOps, type Condition } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
-import type { SpellData } from '../data';
+import type { ActionId, SpellData } from '../data';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import {
   collectionDuCatalogue,
@@ -30,7 +29,6 @@ import {
   type Catalogue,
   type EntreeDuDataset,
 } from '../data/schemas/catalogue/catalogue';
-import type { ActionId } from '../data';
 import { drFixe } from '../engine/tests.testkit';
 import { avecSequelles } from '../engine/trauma';
 import { traumaAuxDes } from '../engine/trauma.testkit';
@@ -54,21 +52,19 @@ import { availableAttacks } from './combatManeuvers';
 import { consumeAiRanking, setAiTrace } from './monde/ai/candidats';
 import { decisionNotee } from './monde/ai';
 import type { EnemyAction } from './monde/ai/contrat';
-import type { Jeu } from './etat';
+import type { BattleState, Jeu } from './etat';
 import { inBattleId, tientLeTour } from './monde/combatants';
 import { placeCombatant } from './monde/spawn';
 import type { Scene } from './monde/scene';
-import { applyShipPostes } from './monde/shipPostes';
+import { applyShipPostes, serveChef } from './monde/shipPostes';
 import { casesDeLaZdE } from './monde/zones';
 import { crochetDuSol } from './objetsAuSol';
 import { runCombatHooks } from './combatHooks';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { entiteDeLaLigne } from './combatLog';
-import type { BattleState } from './etat';
 import { isVehicle } from '../engine/coque';
 import { structureCombatant } from '../engine/structures';
 import { postesDeLaCoque, vehicleCombatant } from '../engine/vehicle';
-import { serveChef } from './monde/shipPostes';
 import { VOIE_D_EAU } from './voyageEnMer/coque';
 import { RAISONS_D_ABSENCE, STOCK, type Famille } from './iaDuContenu.stock.testkit';
 import { offresNotees } from './gestesDeLIA';
@@ -260,7 +256,7 @@ function groupePorte(id: string, cat: Catalogue): string {
 function exigencesDuSort(sort: SpellData, ouvreurs: ReturnType<typeof talentsDeLanceur>, cat: Catalogue): Exigences {
   const lecture = supportDeFrappe(sort, cat)?.lecture;
   const outillage = lecture?.outillage;
-  const conditions = ['condition', 'when', 'conditionDeLancement', 'affects'].flatMap((cle) => valeursDuChamp(sort, cle)) as Condition[];
+  const conditions = ['condition', 'when', 'conditionDeLancement', 'affects', 'who'].flatMap((cle) => valeursDuChamp(sort, cle)).filter((v) => typeof v === 'object') as Condition[];
   const duChaos = conditions.flatMap((c) => (c.kind === 'casterChaosDomain' ? [c.is] : []))[0];
   const ouvrent = ouvreurs.filter(({ ouvre }) => ouvre.some((t) => talentOuvre(t, sort, cat)));
   const ouvreur = (duChaos ? ouvrent.find(({ talent }) => talent.spec === duChaos) : undefined) ?? ouvrent[0];
@@ -497,9 +493,8 @@ function releverLeTour(banc: Banc, ouverture: readonly Combatant[] | (() => stri
   const releve: TourReleve = { servi: new Set(), offert: new Set() };
   const depart = { ...g() };
   banc.actions.ensemencerLeTirage(graine);
-  let porteur = PORTEUR;
-  if (typeof ouverture === 'function') porteur = ouverture();
-  else poser(banc, [...ouverture], PORTEUR);
+  const porteur = typeof ouverture === 'function' ? ouverture() : PORTEUR;
+  if (typeof ouverture !== 'function') poser(banc, [...ouverture], PORTEUR);
   if (scene) {
     banc.setState((s) => ({ scene: { ...s.scene!, ...scene } }));
     for (const c of g().battle!.combatants) if (c.pos) placeCombatant(c, g().scene, c.pos, g().catalogue);
@@ -918,15 +913,16 @@ function subirLeSort(banc: Banc, sort: SpellData, de?: number, aSaVictime = fals
   for (const { id } of [...foe.conditions]) retirerLEtat(foe, id, 'tous', cat);
 }
 
-/** Un sort ou un objet qui offre un geste (`gesteOffert`). */
-type SourceDeGeste = { id: string } & ({ sort: SpellData } | { objet: EntreeDuDataset<'trappings'> });
+/** Un sort, un objet, un Trait ou un Talent qui offre un geste (`gesteOffert`). */
+type SourceDeGeste = { id: string } & ({ sort: SpellData } | { objet: EntreeDuDataset<'trappings'> } | { porte: 'traits' | 'talents' });
 
 const offreUnGeste = (noeud: unknown): boolean => valeursDuChamp(noeud, 'op').includes('gesteOffert');
 
-/** Les sorts et les objets du catalogue qui offrent un geste. */
+/** Les sorts, les objets, les Traits et les Talents du catalogue qui offrent un geste. */
 export const sourcesDeGeste = (cat: Catalogue): SourceDeGeste[] => [
   ...sortsDuCombat(cat).filter((s) => offreUnGeste(s.effects)).map((sort) => ({ id: sort.id, sort })),
   ...collectionDuCatalogue('trappings', cat).filter((o) => offreUnGeste(o.effects) || offreUnGeste(o.consumable)).map((objet) => ({ id: objet.id, objet })),
+  ...(['traits', 'talents'] as const).flatMap((porte) => collectionDuCatalogue(porte, cat).filter((x) => offreUnGeste(x.passive)).map(({ id }) => ({ id, porte }))),
 ];
 
 /** Celles des `sources` dont l'IA ne joue pas le geste au tour qui suit leur effet, l'objet employé ou son État déclencheur subi. */
@@ -961,7 +957,9 @@ export function gestesOffertsNonServis(banc: Banc, sources: readonly SourceDeGes
       battleRng().int = int;
     } });
   }));
-  return sources.flatMap((x) => ('sort' in x ? parLeSort(x.sort) : parLObjet(x.objet)));
+  const parCeQuIlPorte = (id: string, porte: 'traits' | 'talents'): NonServie[] => chercher(id, `gestes/${porte}/${id}`, poses.map(({ situation, mise }) => () => releverLeTour(banc,
+    situation(SANS_EXIGENCE).map((c, i) => (i ? c : { ...c, ...(porte === 'traits' ? { traits: [...c.traits ?? [], { id }] } : { talents: [...c.talents, { talentId: id, times: 1 }] }) })), mise)));
+  return sources.flatMap((x) => ('sort' in x ? parLeSort(x.sort) : 'objet' in x ? parLObjet(x.objet) : parCeQuIlPorte(x.id, x.porte)));
 }
 
 /** Ceux des `gestes` de la barre que l'IA ne sert dans aucune situation (`situationsDesGestes`), tour joué. */
