@@ -3,7 +3,14 @@ import { nommerChamps, nommerNoeud } from '../../grammaire/meta';
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { passifsDe } from '../../grammaire/mecanique/opsRecursives';
-import { bordDuVehiculeSchema, chocAmelioreSchema, frappeDuBordSchema, pieceMonteeSchema, propulsionApporteeSchema, servantsDAmeliorationSchema } from '../../grammaire/deplacement';
+import {
+  bordDuVehiculeSchema,
+  chocAmelioreSchema,
+  frappeDuBordSchema,
+  pieceMonteeSchema,
+  propulsionApporteeSchema,
+  servantsDAmeliorationSchema,
+} from '../../grammaire/deplacement';
 import { listeCle } from '../../grammaire/collection-cle';
 import { ref, refs } from '../../grammaire/ref';
 import { dureeEnJoursSchema } from '../../grammaire/valeurs/durees';

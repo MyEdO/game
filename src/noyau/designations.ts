@@ -102,7 +102,7 @@ import { objetsPrevus } from './objetPrevu';
 import { affichesLues } from './compagnieRejointe';
 import { candidatsDuDepart, idsAAcheter, preparatifsAAcheter } from './preparerLeDepart';
 import { libelleDeLaRepartition, lignesDAchat } from './merchantFlow';
-import { bulkCarriers } from './carriers';
+import { bulkCarriers, nomDuNavire } from './carriers';
 import { offresDeCargaison } from './cargaison';
 import { libelleDuDepot, presentationDuDepot } from './interludeEnVue';
 import { nomEnVue } from './visionDuGroupe';
@@ -163,6 +163,8 @@ export type IdDeCibleDeSort = string;
 export type IdDePorteur = string;
 /** Une possession du groupe, par son `uid`. */
 export type IdDePossession = string;
+/** Le navire de campagne (`vessel`), par son `uid`. */
+export type IdDuNavire = string;
 /** Un objet porté (`ItemInstance.uid`) par un héros, un combattant (les munitions de ses pièces, `ShipPoste.ammo`,
  *  comprises) ou une possession. */
 export type IdDObjet = string;
@@ -605,6 +607,7 @@ export const DESIGNATIONS = {
     },
   },
   IdDePossession: { mot: 'id de possession', lire: (s) => s.possessions.map((p) => p.uid), nom: nomDePossession },
+  IdDuNavire: { mot: 'id du navire du groupe', lire: (s) => (s.vessel ? [s.vessel.uid] : []), nom: (s) => indexe(s.vessel ? [s.vessel] : [], (p) => p.uid, (v) => nomDuNavire(v, catalogueDu(s))) },
   IdDUsage: {
     mot: 'id d’usage',
     lire: (s) => { const objetDe = objetDuNarratif(s.campaignNarratif, catalogueDu(s)); return sansDoublon(lesObjets(s).flatMap((i) => usagesAuChoix(i, objetDe, catalogueDu(s)))); },

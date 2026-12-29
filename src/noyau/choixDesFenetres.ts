@@ -56,6 +56,7 @@ import type {
   IdDePointDInteret,
   IdDeCouchage,
   IdDePossession,
+  IdDuNavire,
   IdDeDisciplineDeDressage,
   IdDeCompagnie,
   IdDePossessionDuCatalogue,
@@ -134,10 +135,10 @@ export interface ChoixDesFenetres {
     /** L'article retiré du panier d'achat. */
     retirerDuPanier: IdDArticle;
     viderLePanier: true;
-    /** L'objet au panier de vente. */
-    ajouterALaVente: IdDObjet;
-    /** L'objet retiré du panier de vente. */
-    retirerDeLaVente: IdDObjet;
+    /** L'objet ou l'unité au panier de vente. MyEdO/game#7899 */
+    ajouterALaVente: IdDObjet | IdDePossession | IdDuNavire;
+    /** L'objet ou l'unité retiré du panier de vente. */
+    retirerDeLaVente: IdDObjet | IdDePossession | IdDuNavire;
     viderLaVente: true;
     /** LDB 59 l.60 */
     baisserLePrix: IdDObjet;

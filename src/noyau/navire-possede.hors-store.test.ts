@@ -26,7 +26,8 @@ import { prixDuCarenage } from '../engine/seaNavigation';
 import { reparationsDeLaCoque } from '../engine/shipBuild';
 import { refusDeLUniteAuLieu } from './commerceDesUnites';
 import { postesAArmer, refusDeMonterLaPiece } from './echangeDePiece';
-import { etatInitialDuJeu, type EtatDeJeu } from './index';
+import { auSiege } from '../hote/geste.testkit';
+import { creerPartie, etatInitialDuJeu, type EtatDeJeu } from './index';
 import { devisDeVente, unitesDeLEtal } from './merchantFlow';
 import { marchandEnVue } from './marchandEnVue';
 import { acheterAuPanier } from './marchand.testkit';
@@ -174,6 +175,26 @@ describe('prendre la mer et laisser le navire à quai', () => {
 });
 
 describe('revendre ses unités', () => {
+  it('le bouton de l’étal met au lot et en retire le navire de campagne comme l’unité du registre', () => {
+    auPort();
+    get().armerLeNavire(donnerLeNavire('cogue'));
+    const engin = donnerLEngin('canon-moyen');
+    ouvrirLeChantier();
+    const partie = creerPartie(get(), { graine: 4, catalogue: CAT, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} });
+    try {
+      const bouton = (uid: string) => garanti(marchandEnVue(partie.etat(), CAT)!.vente.heros.flatMap((h) => h.possessions).find((x) => x.uid === uid), uid, 'bien à vendre').basculer;
+      const auLot = () => (partie.etat().merchant!.sellCart ?? []).map((c) => c.uid);
+      for (const uid of [get().vessel!.uid, engin]) {
+        for (const lot of [[uid], []]) {
+          const { verbe, args } = bouton(uid);
+          auSiege({ partie }, verbe, [...args]);
+          expect(auLot()).toEqual(lot);
+        }
+      }
+    } finally {
+      partie.fermer();
+    }
+  });
   it('le chantier reprend la coque à son taux, moins la remise en état de ses Blessures', () => {
     auPort();
     const uid = donnerLeNavire('cogue');

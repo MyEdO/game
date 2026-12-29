@@ -80,6 +80,16 @@
 
 **Sources RAW :** `MDG 04 l.142` · `MDG 04 l.146-148` (table) · `MDG 04 l.150`
 
+### Règle
+
+#### La cloche de plongée
+
+**Où respirer.** L'air vient de tonneaux lestés ; un robinet en règle le débit et la pression. Une trappe donne sur l'eau. (MDG 04 l.142)
+
+**Elle finit par casser.** Pour chaque heure d'utilisation, Test de Métier (Ingénierie) à (+0). Un échec sur un double casse quelque chose. Après autant de casses que l'Indice de son Trait *Expérimental*, elle ne marche plus. (MDG 04 l.150)
+
+### Preuves
+
 - Une capsule de métal, trois hublots, une trappe vers l'eau ; l'air vient de tonneaux lestés, un robinet en règle le flux et la pression (l.142).
 - Quatre places, BE 6, 35 Blessures, 112,5 m de profondeur, Trait *Expérimental (5)* (l.146-148).
 - *Expérimental* : chaque heure d'utilisation, Test de **Métier (Ingénierie) Intermédiaire (+0)** ; un échec sur un double casse quelque chose ;

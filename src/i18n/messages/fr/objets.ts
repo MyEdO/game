@@ -104,6 +104,7 @@ export const objets = {
   'reparation.detailFortuneConfiee': '{test}. {minutes} minutes, {prix} si le Test réussit. Jusqu’à la fin de l’aventure',
   'reparation.detailBlessuresConfiees': '{test}. {minutes} minutes, {prix} si le Test réussit. Rend {degats} Blessures plus les DR, jusqu’à la fin de l’aventure',
   'reparation.avarie': 'Réparer : {avarie}',
+  'reparation.casse': 'une casse ({reserve})',
   'reparation.avarieConfiee': 'Confier à un artisan : {avarie}',
   'reparation.detailAvarie': '{test}. {heures} h de travail',
   'reparation.detailRechange': '{test}. {heures} h de travail. Réussi, use : {objet}',

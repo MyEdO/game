@@ -366,7 +366,7 @@
         },
         "difficulty": "intermediaire",
         "dr": 2,
-        "prix": 3,
+        "price": 3,
         "maison": "Le livre ne donne ni Test, ni DR, ni coût : un DR par jour d’artisan, un jour par Test, la moitié du prix de l’artisan pour les matériaux."
       }
     }
@@ -2081,7 +2081,7 @@
         },
         "difficulty": "intermediaire",
         "dr": 8,
-        "prix": 100,
+        "price": 100,
         "partout": true,
         "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la pièce à son prix, où que l’on soit."
       }
@@ -2092,8 +2092,8 @@
     ],
     "source": {
       "book": "emperors-wrath",
-      "page": 28,
-      "note": "EW 20 l.7, l.27 ; EW 19 l.7-9, l.28"
+      "page": 25,
+      "note": "EW 19 l.56-58, l.7-9, l.28 ; EW 20 l.7, l.27"
     },
     "descRef": {
       "book": "emperors-wrath",
@@ -2184,7 +2184,7 @@
         },
         "difficulty": "intermediaire",
         "dr": 8,
-        "prix": 50,
+        "price": 50,
         "partout": true,
         "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la pièce à son prix, où que l’on soit."
       }
@@ -2195,8 +2195,8 @@
     ],
     "source": {
       "book": "emperors-wrath",
-      "page": 28,
-      "note": "EW 20 l.7, l.28 ; EW 19 l.7-9, l.29"
+      "page": 25,
+      "note": "EW 19 l.60-62, l.7-9, l.29 ; EW 20 l.7, l.28"
     },
     "descRef": {
       "book": "emperors-wrath",
@@ -2273,7 +2273,7 @@
         },
         "difficulty": "intermediaire",
         "dr": 8,
-        "prix": 40,
+        "price": 40,
         "partout": true,
         "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la moitié du prix de l’artisan pour les matériaux, où que l’on soit."
       }
@@ -2377,7 +2377,7 @@
         },
         "difficulty": "intermediaire",
         "dr": 2,
-        "prix": 40,
+        "price": 40,
         "partout": true,
         "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la pièce à son prix, où que l’on soit."
       }
@@ -2469,7 +2469,7 @@
         },
         "difficulty": "intermediaire",
         "dr": 8,
-        "prix": 100,
+        "price": 100,
         "partout": true,
         "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la pièce à son prix, où que l’on soit."
       }
@@ -2481,8 +2481,8 @@
     ],
     "source": {
       "book": "emperors-wrath",
-      "page": 28,
-      "note": "EW 20 l.32, l.40-44 ; EW 19 l.7-9"
+      "page": 29,
+      "note": "EW 20 l.40-44, l.32 ; EW 19 l.7-9"
     },
     "descRef": {
       "book": "emperors-wrath",
@@ -2568,7 +2568,7 @@
         },
         "difficulty": "intermediaire",
         "dr": 2,
-        "prix": 10,
+        "price": 10,
         "partout": true,
         "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la moitié du prix de l’artisan pour les matériaux, où que l’on soit."
       }
@@ -2580,8 +2580,8 @@
     ],
     "source": {
       "book": "emperors-wrath",
-      "page": 28,
-      "note": "EW 20 l.33, l.46-48 ; EW 16 l.15"
+      "page": 29,
+      "note": "EW 20 l.46-48, l.33 ; EW 16 l.15"
     },
     "descRef": {
       "book": "emperors-wrath",
@@ -2677,7 +2677,7 @@
         },
         "difficulty": "intermediaire",
         "dr": 8,
-        "prix": 25,
+        "price": 25,
         "partout": true,
         "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la moitié du prix de l’artisan pour les matériaux, où que l’on soit."
       }
@@ -2689,8 +2689,8 @@
     ],
     "source": {
       "book": "emperors-wrath",
-      "page": 28,
-      "note": "EW 20 l.34, l.50-54 ; EW 16 l.15"
+      "page": 29,
+      "note": "EW 20 l.50-54, l.34 ; EW 16 l.15"
     },
     "descRef": {
       "book": "emperors-wrath",
@@ -2785,7 +2785,7 @@
         },
         "difficulty": "intermediaire",
         "dr": 8,
-        "prix": 15,
+        "price": 15,
         "partout": true,
         "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la moitié du prix de l’artisan pour les matériaux, où que l’on soit."
       }
@@ -2797,8 +2797,8 @@
     ],
     "source": {
       "book": "emperors-wrath",
-      "page": 28,
-      "note": "EW 20 l.35, l.56-58 ; EW 16 l.15"
+      "page": 29,
+      "note": "EW 20 l.56-58, l.35 ; EW 16 l.15"
     },
     "descRef": {
       "book": "emperors-wrath",
@@ -2870,7 +2870,7 @@
         },
         "difficulty": "intermediaire",
         "dr": 4,
-        "prix": 15,
+        "price": 15,
         "partout": true,
         "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la moitié du prix de l’artisan pour les matériaux, où que l’on soit."
       }
@@ -2956,7 +2956,7 @@
         },
         "difficulty": "intermediaire",
         "dr": 16,
-        "prix": 75,
+        "price": 75,
         "partout": true,
         "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la moitié du prix de l’artisan pour les matériaux, où que l’on soit."
       }
@@ -3040,7 +3040,7 @@
         },
         "difficulty": "intermediaire",
         "dr": 4,
-        "prix": 30,
+        "price": 30,
         "partout": true,
         "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la moitié du prix de l’artisan pour les matériaux, où que l’on soit."
       }

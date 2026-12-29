@@ -305,7 +305,7 @@ export const journal = {
   'journal.geste.laisserLeVehicule': '{name} laisse sur place le véhicule hors d’usage : {vehicule}.',
   'journal.geste.reprendreLeVehicule': '{name} reprend la route avec le véhicule remis en état : {vehicule}.',
   'journal.geste.prendreLeNavire': '{name} prend possession du navire : {navire}.',
-  'journal.geste.monterLaPiece': '{name} monte une pièce à bord ({navire}) : {piece}.',
+  'journal.geste.armerLePoste': '{name} monte une pièce à bord ({navire}) : {piece}.',
   'journal.geste.laisserLeNavire': '{name} laisse le navire à quai : {navire}.',
   'journal.geste.refuserLeTribut': '{name} refuse le tribut.',
   'journal.geste.entonner': '{name} entonne « {chanson} ».',

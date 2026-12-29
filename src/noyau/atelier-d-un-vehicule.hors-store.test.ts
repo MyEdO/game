@@ -21,6 +21,7 @@ import { buildScene } from './mapSpec';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { dossierDuBien } from './possessionsEnVue';
 import { jouerLeRound, testEtendu } from './testEtendu.testkit';
+import { ameliorationsALAtelier, poseParLeGroupe } from './voyageEnMer/chantier';
 import type { WorldMap } from './worldMap';
 
 const TANK = 'tank-a-vapeur-au-triple-canon';
@@ -146,6 +147,14 @@ describe('la porte', () => {
   it('hors d’une ville, l’offre et le geste disent pourquoi', () => {
     poser({ ou: HAMEAU });
     expect([offres()[0].refus?.motif, installer('toit-ouvert')?.motif, portees()]).toEqual(['sansAtelierDAppareil', 'sansAtelierDAppareil', []]);
+  });
+  it('en combat rien ne se pose ; au tour de campagne, l’artisan comme le groupe y passent leurs jours', () => {
+    const refus = (etat: object) => {
+      banc.setState(etat as never);
+      return [ameliorationsALAtelier(g(), lui(), cat()).find((d) => d.traitId === 'toit-ouvert')!.refus?.motif, poseParLeGroupe(g(), lui(), 'toit-ouvert', cat())!.refus?.motif];
+    };
+    expect(refus({ battle: { combatants: [] } })).toEqual(['tempsEnRounds', 'tempsEnRounds']);
+    expect(refus({ battle: null, tourDeCampagne: { trajets: {} } })).toEqual([undefined, 'nonTentable']);
   });
   it('sans l’argent, rien ne se pose', () => {
     poser({ couronnes: 1 });

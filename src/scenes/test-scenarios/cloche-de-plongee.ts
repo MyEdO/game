@@ -5,7 +5,7 @@ import { scenario as voyageMaritime } from './14-voyage-maritime';
 
 const CLOCHE: SceneEntity = {
   id: 'cloche', kind: 'prop', decor: { id: 'caisse' }, pos: { x: 4, y: 4 }, label: 'Cloche de plongée sous sa bâche',
-  usable: { actions: [{ id: 'embarquer', consume: true, flow: flowFromEffects([
+  usable: { actions: [{ id: 'embarquer', label: 'Faire embarquer', consume: true, flow: flowFromEffects([
     { type: 'givePossession', nature: 'vehicule', ref: { id: 'cloche-de-plongee', type: 'vehicle' } },
     { type: 'journal', desc: 'Les dockers arriment la cloche sur le pont de la cogue.' },
   ]) }] },

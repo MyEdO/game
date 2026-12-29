@@ -37,7 +37,6 @@ import { reparerPourDeBon, ouvrirUneReparation } from './reparationPermanente';
 import { fixerLesCritiquesDuNavire } from './coque';
 import { ouvrirLesTravaux } from './perils';
 import { candidatsDuTestEtendu, ouvrirLeTestEtenduDuGroupe } from '../effets/testEtendu';
-import { refusDeLaisserPasserLeTemps } from '../horloge';
 import { MINUTES_PER_DAY } from '../../engine/clock';
 import type { Effect } from '../../data/schemas/defs-scenes/effets';
 import type { PartDeTable } from '../tablesPosees';
@@ -191,9 +190,12 @@ function refusDeLAtelier(s: Jeu, cat: Catalogue): RaisonDuRefus | null {
   return ici && villeQuiCommerce(ici, conditionCtxDe(s), cat) ? null : { motif: 'sansAtelierDAppareil' };
 }
 
+/** Pourquoi des travaux de plusieurs jours n'occupent pas le groupe ; `null` : ils passent, un tour de campagne se clôt à leur terme. PUR. */
+const refusDesTravaux = (s: Jeu): RaisonDuRefus | null => (s.battle ? { motif: 'tempsEnRounds' } : null);
+
 /** Les Améliorations que l'atelier d'une ville pose au véhicule possédé `p` (`ameliorationsAuChantier`), aucune loin du groupe. PUR. EW 20 */
 export const ameliorationsALAtelier = (s: Jeu, p: VehiculePossede, cat: Catalogue): DevisDAmelioration[] =>
-  (vehiculesDeRoute(s, cat).includes(p) ? ameliorationsAuChantier(p, porteursDeLaCotisation(s), refusDeLAtelier(s, cat), undefined, cat) : []);
+  (vehiculesDeRoute(s, cat).includes(p) ? ameliorationsAuChantier(p, porteursDeLaCotisation(s), refusDeLAtelier(s, cat) ?? refusDesTravaux(s), undefined, cat) : []);
 
 /** La liste d'Améliorations `upgrades` une fois `traitId` posée : celles qu'elle remplace en sortent. PUR. EW 20 l.23-38 */
 const unePoseDePlus = (upgrades: CampaignVessel['upgrades'], traitId: string, units: number, cat: Catalogue): NonNullable<CampaignVessel['upgrades']> => {
@@ -216,8 +218,8 @@ export function poseParLeGroupe(s: Jeu, p: VehiculePossede, traitId: string, cat
   const loinDeLAtelier = refusDeLAtelier(s, cat), surLeTerrain = loinDeLAtelier !== null && pose.partout === true;
   const parmi = surLeTerrain ? reparateurs(s.party, { skill: pose.metier }, cat).map(({ id }) => id) : undefined;
   const groupe = candidatsDuTestEtendu(s, test, { parmi });
-  const refus = (surLeTerrain ? refusDuReparateur(s.party, { skill: pose.metier }, cat) : loinDeLAtelier) ?? refusDeLaCombinaison(p, traitId, cat) ?? refusDesPorteurs(porteursDeLaCotisation(s), toMoney({ gold: pose.prix }))
-    ?? refusDeLaisserPasserLeTemps(s, MINUTES_PER_DAY) ?? ('refus' in groupe ? groupe.refus : null);
+  const refus = (surLeTerrain ? refusDuReparateur(s.party, { skill: pose.metier }, cat) : loinDeLAtelier) ?? refusDeLaCombinaison(p, traitId, cat) ?? refusDesPorteurs(porteursDeLaCotisation(s), toMoney({ gold: pose.price }))
+    ?? refusDesTravaux(s) ?? ('refus' in groupe ? groupe.refus : null);
   return { label, test, pose, parmi, refus };
 }
 
@@ -261,7 +263,7 @@ export const issuesDeTestEtendu = {
     const p = vehiculesDeRoute(s, s.catalogue).find((x) => x.uid === vehicule);
     const travail = atteint && p && poseParLeGroupe(s, p, traitId, s.catalogue);
     if (!travail) return;
-    return { applique: poserAuVehicule(get, set, p, traitId, travail.pose.prix, travail.label) };
+    return { applique: poserAuVehicule(get, set, p, traitId, travail.pose.price, travail.label) };
   },
 } satisfies PartDeTable<'issuesDeTestEtendu', typeof ISSUES_DE_TEST_ETENDU>;
 

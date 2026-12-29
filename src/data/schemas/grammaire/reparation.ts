@@ -43,7 +43,7 @@ export const poseParLeGroupeSchema = structureDuDomaine(nommerChamps(z.strictObj
   metier: refOuSpec('skill'),
   difficulty: difficultySchema,
   dr: z.number().int().positive(),
-  prix: z.number().positive(),
+  price: z.number().positive(),
   /** EW 19 l.143 */
   partout: z.literal(true).optional(),
   maison: maisonSchema,
@@ -51,7 +51,7 @@ export const poseParLeGroupeSchema = structureDuDomaine(nommerChamps(z.strictObj
   metier: { label: 'Métier' },
   difficulty: { label: 'Difficulté' },
   dr: { label: 'DR à atteindre' },
-  prix: { label: 'Prix des pièces (CO)' },
+  price: { label: 'Prix des pièces (CO)' },
   partout: { label: 'Hors d’une ville aussi', hint: 'Le groupe y a ses outils de Métier' },
   maison: { label: 'Arbitrage maison' },
 }), { raison: 'la pose d’une Amélioration de véhicule par le groupe', ticket: 7491 });

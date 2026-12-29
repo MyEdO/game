@@ -29,12 +29,28 @@ import { compagnieDeLaPlace, placeDuHeros } from './compagnies';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { porteurParId } from './monde/combatants';
+import { piecesDeSerie } from './monde/coqueDeCampagne';
+import type { FireArc } from '../engine/types';
 import { postesAArmer, refusDeMonterLaPiece } from './echangeDePiece';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refusDArmer, refusDeDesarmer } from './navireDeCampagne';
 import { crewRoleAsPoste, postesOccupes } from './poste';
 import { ciblesDAttelage, ciblesDEmbarquement, ownedPossessions, refusGestePossession, type GesteDePossession } from './possessionsFlow';
 import { nomDuLieu } from './worldMap';
+
+/** Des pièces pareilles aux postes d'un même bord. */
+interface PiecesEnVue { nom: string; bord?: FireArc; etat?: 'detruite' | 'horsService'; nombre: number }
+/** Les pièces des postes de la coque `corps`, les pareilles d'un même bord comptées ensemble. MDG 12 l.412-426 */
+function piecesDuBien(corps: Parameters<typeof piecesDeSerie>[0] | undefined, cat: Catalogue): PiecesEnVue[] {
+  const pieces: PiecesEnVue[] = [];
+  for (const { piece: { item, horsService }, bord } of corps ? piecesDeSerie(corps, cat) : []) {
+    const nom = itemLabel(item, cat), etat = item.destroyed ? 'detruite' : horsService ? 'horsService' : undefined;
+    const pareilles = pieces.find((x) => x.nom === nom && x.bord === bord && x.etat === etat);
+    if (pareilles) pareilles.nombre++;
+    else pieces.push({ nom, bord, etat, nombre: 1 });
+  }
+  return pieces;
+}
 
 interface BienEnVue {
   uid: string;
@@ -176,11 +192,12 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
         id: traitId, nom: label, prix: toMoney({ gold }), jours: humanizeFormula(duree, cat), refus,
         geste: { verbe: 'installerLAmelioration', args: [traitId, 1, undefined, uid] } satisfies GesteDuNoyau,
         parLeGroupe: groupe && {
-          prix: toMoney({ gold: groupe.pose.prix }), dr: groupe.pose.dr, competence: groupe.pose.metier, difficulty: groupe.pose.difficulty, refus: groupe.refus,
+          prix: toMoney({ gold: groupe.pose.price }), dr: groupe.pose.dr, competence: groupe.pose.metier, difficulty: groupe.pose.difficulty, refus: groupe.refus,
           geste: { verbe: 'installerLAmelioration', args: [traitId, 1, undefined, uid, true] } satisfies GesteDuNoyau,
         },
       }];
     }),
+    pieces: piecesDuBien(v ?? (p?.nature === 'navire' || p?.nature === 'vehicule' ? p : undefined), cat),
     equipage: (prive?.crew ?? v?.crew ?? []).map((r) => ({ nom: entreeDe('crewRoles', r.role, cat)?.label, nombre: r.count })),
     espacesOccupes: v && espacesDEquipageOccupes(s, v, cat), vivres: v?.provisions?.reduce((n, l) => n + l.rations, 0),
     salissures: v?.fouling?.niveau ?? 0, avaries: v?.criticals?.length ?? 0,

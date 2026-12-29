@@ -1236,6 +1236,9 @@ const pageDuPorteur = (etat: Jeu & Partial<CatalogueDeLaPartie>, id: string, nom
     ...(x.charge === undefined || x.capacite === undefined ? [] : [jauge('charge', t('ecran.bien.charge'), [x.charge, x.capacite])]),
   ]);
 
+/** La pièce `piece` et le bord où elle tire. */
+const nomDuPoste = (piece: string, bord?: NonNullable<ReturnType<typeof dossierDuBien>>['pieces'][number]['bord']) => (bord ? t('ecran.bien.poste', { piece, bord: t(`bord.${bord}`) }) : piece);
+
 /** Le mot du gréement d'un navire (`rigDuNavire`). */
 const GREEMENT = { avirons: 'ecran.bien.navire.rames', voile: 'ecran.bien.navire.voile', mixte: 'ecran.bien.navire.voileEtRames' } as const satisfies Record<string, MsgKey>;
 
@@ -1290,6 +1293,8 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
   }));
   if (b.sequelles.length) etatDuBien.push(entite('sequelles', t('ecran.bien.sequelles'), decrire(b.sequelles, 'medical/jambe')));
   if (b.traits.length) etatDuBien.push(entite('traits', t(forme === 'engin' ? 'codex.fiche.qualites' : 'ecran.bien.traits'), decrire(b.traits)));
+  etatDuBien.push(...b.pieces.map(({ nom, bord, etat, nombre }, i) => ({ ...puce(`piece/${i}`, nom, String(nombre), null, etat ? 'alerte' as const : 'neutre' as const),
+    couple: { rubrique: nomDuPoste(nom, bord), valeur: [String(nombre), ...(etat ? [t(`ecran.piece.${etat}`)] : [])].join(' · ') } })));
   if (n) {
     const compte = (id: 'salissures' | 'avaries', x: number): Puce => ({ ...puce(id, t(`ecran.bien.${id}`), String(x)), ...(x === 0 ? { couple: { rubrique: t(`ecran.bien.${id}`), valeur: t('ecran.bien.sans') } } : {}) });
     if (b.eau !== undefined) etatDuBien.push({ ...puce('eau', t('ecran.bien.eau'), String(b.eau)), couple: { rubrique: t('ecran.bord.eau'), valeur: t('ecran.bord.litres', { n: b.eau.toLocaleString('fr') }) } });
@@ -1313,13 +1318,16 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
     type: 'saisieTexte', id: 'nom', nom: 'label', libelle: t('ecran.bien.nom'), valeur: b.nom, optionnel: false, ton: 'neutre',
   }], cat));
   for (const g of [b.lieuDuBien, b.commandement, b.selle, b.forcage]) if (g) gestes.push(boutonDeGeste(g.action, t(`ecran.bien.${g.action}`), g.geste, humanizeRefus(g.refus, cat)));
-  const destinations = (id: string, verbe: 'embarquer' | 'atteler' | 'monterLaPiece', forme: FormeDuBien, offre: { refus: RaisonDuRefus | null; choix: readonly (Parameters<typeof pageDuPorteur>[3] & { nom: string; geste: GesteDuNoyau; refus: RaisonDuRefus | null })[] } | null | undefined): void => void (offre && gestes.push({
-    type: 'liste', id, libelle: t(`ecran.bien.${verbe}`), ton: 'neutre', focus: false, refus: humanizeRefus(offre.refus, cat),
-    valeurs: offre.choix.map((c, i) => ({ ...boutonDeGeste(id + '/' + i, c.nom, c.geste, humanizeRefus(c.refus, cat)), page: pageDuPorteur(etat, forme, c.nom, c) })),
+  const destinations = (id: string, libelle: typeof NOM_DE_VERBE.embarquer | 'atteler' | 'armement', forme: FormeDuBien, offre: { refus: RaisonDuRefus | null; choix: readonly (Parameters<typeof pageDuPorteur>[3] & { nom: string; porteur?: string; geste: GesteDuNoyau; refus: RaisonDuRefus | null })[] } | null | undefined): void => void (offre && gestes.push({
+    type: 'liste', id, libelle: t(`ecran.bien.${libelle}`), ton: 'neutre', focus: false, refus: humanizeRefus(offre.refus, cat),
+    valeurs: offre.choix.map((c, i) => ({ ...boutonDeGeste(id + '/' + i, c.nom, c.geste, humanizeRefus(c.refus, cat)), page: pageDuPorteur(etat, forme, c.porteur ?? c.nom, c) })),
   }));
-  destinations('embarquement', 'embarquer', 'navire', b.embarquer);
+  destinations('embarquement', NOM_DE_VERBE.embarquer, 'navire', b.embarquer);
   destinations('attelage', 'atteler', 'vehicule', b.atteler);
-  destinations('armement', 'monterLaPiece', 'navire', b.monterLaPiece && { ...b.monterLaPiece, choix: b.monterLaPiece.choix.map((c) => ({ ...c, nom: t(c.bord ? 'ecran.bien.poste' : 'ecran.bien.posteSansBord', { piece: c.nom, bord: c.bord ? t(`bord.${c.bord}`) : '', navire: c.navire }) })) });
+  destinations('armement', 'armement', 'navire', b.monterLaPiece && { ...b.monterLaPiece, choix: b.monterLaPiece.choix.map((c) => {
+    const porteur = nomDuPoste(c.nom, c.bord);
+    return { ...c, porteur, modele: c.navire, nom: t('ecran.bien.posteDuNavire', { poste: porteur, navire: c.navire }) };
+  }) });
   if (b.deteler) gestes.push(boutonDeGeste('deteler', t('ecran.bien.deteler'), b.deteler.geste, humanizeRefus(b.deteler.refus, cat)));
   gestes.push(...gestesDeReparation(b.reparer, cat));
   if (b.abandon) gestes.push(choisir('abandon', t('ecran.bien.abandonner')));

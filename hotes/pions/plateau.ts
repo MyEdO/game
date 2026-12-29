@@ -105,10 +105,12 @@ export const PIED_DU_PION = [50, 130] as const;
 
 /** La position d'un pion de `n` cases de côté posé en (x, y) à la couche `z` sur `plateau` : son centre au sol de sa
  *  case, le coin de sa boîte, son rang de profondeur (celui de sa case au plan du sol, `SolDuCombat.pied`) et son échelle, celle
- *  où son socle a le rayon `rayonM` de son corps sur un plan sans cases. */
-export function placeDuPion(plateau: SolDuCombat, x: number, y: number, n: number, z: number, rayonM?: number): { px: number; py: number; gauche: number; haut: number; rang: number; echelle: number } {
-  const [px, py] = plateau.centre(x, y, n, z);
-  return { px, py, gauche: px - PIED_DU_PION[0], haut: py - PIED_DU_PION[1], rang: Math.round(plateau.pied(x, y, n)[1]), echelle: rayonM === undefined ? ECHELLE_DES_FIGURINES * (n > 1 ? 1.5 : 1) : (rayonM * PIXELS_D_UN_METRE) / RAYON_DU_SOCLE };
+ *  où son socle a le rayon `rayonM` de son corps sur un plan sans cases ; `avance` l'écarte d'autant de cases, à la hauteur de la sienne. */
+export function placeDuPion(plateau: SolDuCombat, x: number, y: number, n: number, z: number, rayonM?: number, avance?: readonly [number, number] | null): { px: number; py: number; gauche: number; haut: number; rang: number; echelle: number } {
+  const [cx, cy] = plateau.centre(x, y, n, z);
+  const [ici, la] = [plateau.pied(x, y, n), plateau.pied(x + (avance?.[0] ?? 0), y + (avance?.[1] ?? 0), n)];
+  const [px, py] = [cx + la[0] - ici[0], cy + la[1] - ici[1]];
+  return { px, py, gauche: px - PIED_DU_PION[0], haut: py - PIED_DU_PION[1], rang: Math.round(la[1]), echelle: rayonM === undefined ? ECHELLE_DES_FIGURINES * (n > 1 ? 1.5 : 1) : (rayonM * PIXELS_D_UN_METRE) / RAYON_DU_SOCLE };
 }
 
 /** La levée en pixels de la case (x, y) à la couche `z` du plateau `p` : sa hauteur à l'écran (`Plateau.centre`

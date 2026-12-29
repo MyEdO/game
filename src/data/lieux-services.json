@@ -78,7 +78,12 @@
       "artisan": 45,
       "tarif": 1
     },
-    "maison": "EDOC 07 l.355 donne à la plupart des auberges relais un forgeron qui sait peut-être assez de charpenterie pour rafistoler un véhicule : toute auberge en a un, au lieu comme sur une route à auberges, qui vaut 45, sous l’artisan d’une ville, et prend 1 CO par heure de travail, s’il réussit. #7491"
+    "maison": "EDOC 07 l.355 donne à la plupart des auberges relais un forgeron qui sait peut-être assez de charpenterie pour rafistoler un véhicule : toute auberge en a un, au lieu comme sur une route à auberges, qui vaut 45, sous l’artisan d’une ville, et prend 1 CO par heure de travail, s’il réussit. #7491",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.355"
+    }
   },
   {
     "id": "port",

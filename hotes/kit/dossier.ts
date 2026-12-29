@@ -8,7 +8,7 @@ import type { Bouton, Choix, Element, Entite, Formulaire, Icone, Jauge, Ligne, P
 import { bandeauDesHeros } from './bandeau';
 import { BUSTES } from './bustes';
 import { CADRES, aLaPlace, auxPlaces, cadreA, ecran, place, type Rect } from './ecran';
-import { dessinerLesElements, designe, elementDe, gesteDuBouton, joue, saisie, saisieALaPlace, type DessinsDeLHote } from './elements';
+import { dessinerLesElements, designe, elementDe, gesteDuBouton, gesteOuRefus, joue, saisie, saisieALaPlace, type DessinsDeLHote } from './elements';
 import { mesureDe } from './fiche';
 import { carte } from './figures';
 import { apercuDe, cadre, croix, esc, moinsPlus, onglets, picto, plaque, portrait, rond } from './kit';
@@ -52,10 +52,13 @@ const MOTS = {
   sur: 'sur', place: 'de place', deplacer: 'Déplacer', deplacerVers: 'Déplacer vers', saCharge: 'et sa charge', annuler: 'Annuler',
 };
 
-/** Les mots de la liste de porteurs que le bien rejoint, par son id : les navires, ou les véhicules qu'il tire. */
-const MOTS_DES_HOTES: Partial<Record<string, { vers: string; note: string; prend: boolean }>> = {
+interface MotsDesHotes { vers: string; note: string; prend?: boolean }
+/** Les mots propres à la liste de porteurs que le bien rejoint, par son id : les navires, ou les véhicules qu'il tire, ou les postes où il se
+ *  monte ; sans eux, son libellé. */
+const MOTS_DES_HOTES: Partial<Record<string, MotsDesHotes>> = {
   embarquement: { vers: 'Embarquer sur', note: 'les navires du groupe qui ont la place', prend: true },
-  attelage: { vers: 'Atteler à', note: 'les véhicules du groupe où elle a sa place', prend: false },
+  attelage: { vers: 'Atteler à', note: 'les véhicules du groupe où elle a sa place' },
+  armement: { vers: 'Remplacer', note: 'les postes des navires du groupe qui sont là' },
 };
 
 const puceDe = (els: readonly Element[], id: string) => elementDe(els, 'puce', id);
@@ -90,10 +93,10 @@ const enSaisie = (f: Formulaire) => {
   return `<form ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}" data-a="ecrit">${f.champs.map((c) => (c === s ? saisieALaPlace(s, champ('', '', { valeur: s.valeur, enSaisie: true })) : saisie(c))).join('')}</form>`;
 };
 
-/** Le modèle du bien nommé `nom`, vide quand il répéterait son nom. */
+/** Le modèle du bien nommé `nom`, vide quand un porteur (`porteurDe`) y répéterait son nom. */
 const modeleDuBien = (els: readonly Element[], nom: string) => {
   const modele = puceDe(els, 'modele')?.valeur ?? '';
-  return modele === nom ? '' : modele;
+  return porteurDe(els) && modele === nom ? '' : modele;
 };
 
 /** L'identité du bien : son dessin (`busteDe`), son nom (en saisie quand son formulaire
@@ -143,8 +146,8 @@ const trait = (t: Entite, d: DessinsDeLHote) => {
 
 /** Une carte d'un porteur (`page` d'un geste : son dessin, son modèle ou son propriétaire, sa charge), `sous` composé de
  *  ce qu'il porte ; `attrs` : son geste. */
-const carteDuPorteur = (page: Entite, sous: (p: Entite) => string, attrs: string, armee: boolean, d: DessinsDeLHote) =>
-  carte({ nom: esc(page.nom), sous: sous(page), attrs, armee, portrait: busteDe(page.elements, d, 'petit') });
+const carteDuPorteur = (page: Entite, sous: (p: Entite) => string, attrs: string, armee: boolean, d: DessinsDeLHote, fermee = false) =>
+  carte({ nom: esc(page.nom), sous: sous(page), attrs, armee, fermee, portrait: busteDe(page.elements, d, 'petit') });
 const chargeDe = (p: Entite) => elementDe(p.elements, 'jauge', 'charge');
 
 /** Un lot de la charge (`lot/<k>`) : sa carte, pressée quand un de ses transferts l'est, fermée sans transfert (la
@@ -179,7 +182,7 @@ function transfert(lot: Entite, f: Formulaire, mots: typeof MOTS_DU_BIEN, d: Des
 /** La rangée d'un bien que le bien ouvert porte ou que ses bêtes tirent : son dessin (`busteDe`), son nom, `sous`, et son geste. */
 const rangee = (b: Entite, sous: string, d: DessinsDeLHote) => {
   const geste = b.elements.find((e): e is Bouton => e.type === 'bouton');
-  return `<div class="embarquee">${busteDe(b.elements, d, 'petit')}<div class="qui">${nom({ texte: esc(b.nom), taille: 'grand' })}${sousTitre({ texte: sous })}</div>${geste ? plaque(esc(geste.libelle), gesteDuBouton(geste), { fermee: !!geste.refus }) : ''}</div>`;
+  return `<div class="embarquee">${busteDe(b.elements, d, 'petit')}<div class="qui">${nom({ texte: esc(b.nom), taille: 'grand' })}${sousTitre({ texte: sous })}</div>${geste ? plaque(esc(geste.libelle), gesteOuRefus(geste), { fermee: !!geste.refus }) : ''}</div>`;
 };
 /** Le modèle de `b` et son propriétaire. */
 const origineDe = (b: Entite) => {
@@ -206,20 +209,22 @@ function aBord(abord: Entite, cale: Jauge | undefined, d: DessinsDeLHote): strin
  *  principal quand il est pressé ; chaque liste (`MOTS_DES_HOTES`), principale quand elle est ouverte. */
 function lieu(infos: readonly Element[], gestes: readonly Element[], pressee: string): string {
   const ou = puceDe(infos, 'lieu')?.valeur ?? puceDe(infos, 'abord')?.valeur ?? elementDe(infos, 'ligne', 'groupe')?.texte ?? '';
-  const plaques = gestes.flatMap((g) => (g.type === 'bouton' ? [plaque(esc(g.libelle), gesteDuBouton(g), { armee: g.presse, fermee: !!g.refus })]
-    : g.type === 'liste' ? [plaque(esc(g.libelle), `${designe('liste', g.id)} data-a="presse" aria-pressed="${pressee === g.id}"`, { armee: pressee === g.id, fermee: !!g.refus })] : []));
+  const plaques = gestes.flatMap((g) => (g.type === 'bouton' ? [plaque(esc(g.libelle), gesteOuRefus(g), { armee: g.presse, fermee: !!g.refus })]
+    : g.type === 'liste' ? [plaque(esc(g.libelle), `${designe('liste', g.id)} data-a="presse" aria-pressed="${pressee === g.id}"${g.refus ? ` data-bulle="${esc(g.refus)}"` : ''}`, { armee: pressee === g.id, fermee: !!g.refus })] : []));
   return `<div class="ou"><div class="l"><span class="rubrique">${MOTS.seTrouve}</span><b>${esc(ou)}</b></div><div class="plaques">${plaques.join('')}</div></div>`;
 }
+
+/** Le modèle du porteur `p` et ce qu'il porte, chacun quand sa page le dit. */
+const modeleEtCharge = (p: Entite): string => [esc(puceDe(p.elements, 'modele')?.valeur ?? ''), ...[chargeDe(p)].flatMap((c) => (c ? [`${esc(c.texte)} ${MOTS.aBord}`] : []))].filter(Boolean).join(separateur());
 
 /** La liste `l` ouverte (`MOTS_DES_HOTES`) : un porteur par choix (la `page` de son bouton), le choix pressé ou le premier ouvert
  *  en lumière ; la place que le bien y prend, le geste qui l'y met. */
 function rejoindre(l: Choix, bien: Entite, infos: readonly Element[], d: DessinsDeLHote): string {
-  const mots = MOTS_DES_HOTES[l.id];
-  if (!mots) return '';
+  const { vers = l.libelle, note, prend }: Partial<MotsDesHotes> = MOTS_DES_HOTES[l.id] ?? {};
   const choisi = l.valeurs.find((v) => v.presse) ?? l.valeurs.find((v) => !v.refus);
-  const cartes = l.valeurs.flatMap((v) => (v.page ? [carteDuPorteur(v.page, (p) => `${esc(puceDe(p.elements, 'modele')?.valeur ?? '')}${separateur()}${esc(chargeDe(p)?.texte ?? '')} ${MOTS.aBord}`, gesteDuBouton(v), v === choisi, d)] : [])).join('');
-  return `${filet()}${rubrique({ texte: mots.vers, note: mots.note })}<div class="cartes">${cartes}
-        <div class="quantite"><span class="rubrique">${esc(bien.nom)}${mots.prend ? ` ${MOTS.saCharge}${separateur()}${esc(puceDe(infos, 'place')?.valeur ?? '')} ${MOTS.enc}` : ''}</span>${choisi ? plaque(`${mots.vers} ${esc(choisi.libelle)}`, gesteDuBouton(choisi), { armee: true }) : ''}</div></div>`;
+  const cartes = l.valeurs.flatMap((v) => (v.page ? [carteDuPorteur(v.page, modeleEtCharge, gesteOuRefus(v), v === choisi, d, !!v.refus)] : [])).join('');
+  return `${filet()}${rubrique({ texte: esc(vers), note })}<div class="cartes">${cartes}
+        <div class="quantite"><span class="rubrique">${esc(bien.nom)}${prend ? ` ${MOTS.saCharge}${separateur()}${esc(puceDe(infos, 'place')?.valeur ?? '')} ${MOTS.enc}` : ''}</span>${choisi ? plaque(`${esc(vers)} ${esc(choisi.page?.nom ?? choisi.libelle)}`, gesteDuBouton(choisi), { armee: true }) : ''}</div></div>`;
 }
 
 /** L'abandon ouvert (le contenu dont la `page` est le volet qu'il laisse lire) : son titre, ce qu'il coûte, le geste qui le confirme ; `annuler` rouvre l'état du bien. */

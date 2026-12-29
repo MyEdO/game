@@ -90,7 +90,7 @@ export function monterLaPiece(get: Get, set: Set, uid: string, posteUid: string)
     for (const m of rendues) recevoirLObjet(porteur, { ...m, uid: get().forgerUnId('it') }, cat);
     return porteur;
   }));
-  get().ecrireAuJournal(entreeDeGeste(null, { verbe: 'monterLaPiece', piece: dataLabel(possessionLabel(engin, cat)), navire: { id: navire.uid, nom: nomDuNavire(navire, cat) } }));
+  get().ecrireAuJournal(entreeDeGeste(null, { verbe: 'armerLePoste', piece: dataLabel(possessionLabel(engin, cat)), navire: { id: navire.uid, nom: nomDuNavire(navire, cat) } }));
 }
 
 export const creerActionsDeLEchangeDePiece = (get: Get, set: Set) => ({

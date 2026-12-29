@@ -28,8 +28,10 @@ import { jouerDesOps } from './effets/ops';
 import { intentAllowedFor } from './netOwnership';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import type { CascadeStep } from './pendings/cascade';
+import { footprintN } from './monde/footprint';
 import { emptyScene, type Scene } from './monde/scene';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { avanceDuTrait } from './planDeNavire';
 import { seatOwns } from './sieges';
 import { stationsDOffice } from './stationABord';
 import type { WorldMap } from './worldMap';
@@ -122,6 +124,19 @@ describe('l’entrée du véhicule attelé', () => {
     expect(['b1', 'b2'].map((id) => [lu(id).station, lu(id).pos])).toEqual(['b1', 'b2'].map(() => ['attelage', lu('char').pos]));
     expect(attelageComplet(g().battle!, lu('char'), g().catalogue)).toBe(true);
     expect(lu('b3').station, 'une bête libre entre en compagnon').toBeUndefined();
+  });
+
+  it('ses bêtes se montrent devant lui, de front et tournées avec son cap ; ceux qu’il porte se montrent à sa place', () => {
+    combattre();
+    const avances = (cap: 'N' | 'E') => { banc.setState((s) => ({ scene: { ...s.scene!, entities: s.scene!.entities.map((e) => (e.id === 'char' ? { ...e, facing: cap } : e)) } })); return ['b1', 'b2'].map((id) => avanceDuTrait(g(), lu(id))!); };
+    const [[gx, gy], [dx, dy]] = avances('E');
+    expect([gx, dx], 'de front, hors de l’emprise du véhicule').toEqual([dx, gx]);
+    expect(gx).toBeGreaterThanOrEqual(footprintN(lu('char'), g().catalogue) / 2);
+    expect(gy, 'chacune de son côté du timon').not.toBe(dy);
+    const nord = avances('N');
+    expect(nord[0][1]).toBeLessThan(0);
+    expect(nord[1][1]).toBe(nord[0][1]);
+    expect(['cocher', 'mecano', 'marcheur', 'char', 'b3'].map((id) => avanceDuTrait(g(), lu(id)))).toEqual([null, null, null, null, null]);
   });
 
   it('l’emprise du véhicule tient sur la carte et ne couvre personne, et la scène le porte', () => {

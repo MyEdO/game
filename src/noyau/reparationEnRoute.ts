@@ -280,7 +280,7 @@ const estDAvarie = (o: OffreDeReparation | OffreDAvarie): o is OffreDAvarie => o
 
 /** Le nom d'une avarie : son Critique, son État, ou sa réserve. */
 const nomDeLAvarie = ({ critique, etat, jauge }: Pick<GesteDAvarie, 'critique' | 'etat' | 'jauge'>, cat: Catalogue): PlayerText =>
-  (critique !== undefined ? nomDuCritique(critique, cat) : etat !== undefined ? refLabel('etats', { id: etat }, undefined, cat) : dataLabel(jaugeDuCatalogue(garanti(jauge, 'avarie', 'réserve à réparer'), cat).label));
+  (critique !== undefined ? nomDuCritique(critique, cat) : etat !== undefined ? refLabel('etats', { id: etat }, undefined, cat) : t('reparation.casse', { reserve: dataLabel(jaugeDuCatalogue(garanti(jauge, 'avarie', 'réserve à réparer'), cat).label) }));
 
 /** LE CHOIX DE RÉPARER, tenu par le réparateur d'office, ou par le siège du monde quand le groupe n'a personne en état : chaque geste dit son Test, son temps et ce qu'il use ; `undefined`
  *  quand aucun ne se tente. EER 014 l.115 ; DPG 28 l.25 */
