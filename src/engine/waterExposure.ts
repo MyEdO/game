@@ -3,12 +3,12 @@ import { garanti } from '../lib/garanti';
 import type { Combatant } from './types';
 import type { WaterExposureMode, WaterExposureModifier } from '../data';
 
-/** MSRC 16 l.13/25/37/49-63 */
+/** MSRC 16 l.13/25/37/49-57 */
 export function waterExposureDe(cat: Catalogue) {
   return garanti(cat['water-exposure.json'], 'water-exposure.json', 'exposition hydrique');
 }
 
-/** MSRC 16 l.63 */
+/** MSRC 16 l.57 */
 export function isWounded(c: Combatant): boolean {
   return c.wounds.current < c.wounds.max;
 }
@@ -45,6 +45,6 @@ export function sourceExposureMod(sourceId: string | undefined, cat: Catalogue):
   return m ? { label: m.label, mod: m.mod } : null;
 }
 
-/** La maladie `maladie` tirée par `c` se retire-t-elle ? MSRC 16 l.63 */
+/** La maladie `maladie` tirée par `c` se retire-t-elle ? MSRC 16 l.57 */
 export const seRetire = (c: Combatant, maladie: string, cat: Catalogue): boolean =>
   !isWounded(c) && !!waterExposureDe(cat).diseases.entries.find((e) => e.disease === maladie)?.rerollUnlessWounded;

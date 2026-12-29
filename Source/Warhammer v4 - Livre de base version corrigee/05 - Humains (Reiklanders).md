@@ -511,24 +511,24 @@ Chaque Race possède différents Talents et Compétences à choisir. Vous pouvez
 
 **Talents :** Dur à cuire *ou* Seconde vue, Lire/Écrire *ou* Très résistant, Nomade, Sens aiguisé (Vue), Vision nocturne.
 
-| Lancer | Description               | Lancer | Description                  |  |
-|--------|---------------------------|--------|------------------------------|--|
-| 01–03  | Affable                   | 53–55  | Linguistique                 |  |
-| 04–06  | Affinité avec les animaux | 56–58  | Lire/Écrire                  |  |
-| 07–09  | Ambidextre                | 59–61  | Maître artisan (un au choix) |  |
-| 10–13  | Âme pure                  | 62–63  | Noblesse                     |  |
-| 14–16  | Artiste                   | 64–66  | Oreille absolue              |  |
-| 17–19  | Attirant                  | 67–69  | Perspicace                   |  |
-| 20–22  | Bonnes jambes             | 70–72  | Réflexes foudroyants         |  |
-| 23–26  | Chanceux                  | 73–75  | Résistance (une au choix)    |  |
-| 27–29  | Costaud                   | 76–78  | Sens aiguisé (un au choix)   |  |
-| 30–32  | Doigts de fée             | 79–81  | Sens de l'orientation        |  |
-| 33–36  | Doué en calcul            | 82–85  | Sixième sens                 |  |
-| 37–40  | Dur à cuire               | 86–88  | Tireur de précision          |  |
-| 41–43  | Fuite !                   | 89–91  | Très fort                    |  |
-| 44–46  | Guerrier né               | 92–94  | Très résistant               |  |
-| 47–49  | Imitation                 | 95–97  | Vision nocturne              |  |
-| 50–52  | Imperturbable             | 98–00  | Vivacité                     |  |
+| Lancer | Description               | Lancer | Description                  |
+|--------|---------------------------|--------|------------------------------|
+| 01–03  | Affable                   | 53–55  | Linguistique                 |
+| 04–06  | Affinité avec les animaux | 56–58  | Lire/Écrire                  |
+| 07–09  | Ambidextre                | 59–61  | Maître artisan (un au choix) |
+| 10–13  | Âme pure                  | 62–63  | Noblesse                     |
+| 14–16  | Artiste                   | 64–66  | Oreille absolue              |
+| 17–19  | Attirant                  | 67–69  | Perspicace                   |
+| 20–22  | Bonnes jambes             | 70–72  | Réflexes foudroyants         |
+| 23–26  | Chanceux                  | 73–75  | Résistance (une au choix)    |
+| 27–29  | Costaud                   | 76–78  | Sens aiguisé (un au choix)   |
+| 30–32  | Doigts de fée             | 79–81  | Sens de l'orientation        |
+| 33–36  | Doué en calcul            | 82–85  | Sixième sens                 |
+| 37–40  | Dur à cuire               | 86–88  | Tireur de précision          |
+| 41–43  | Fuite !                   | 89–91  | Très fort                    |
+| 44–46  | Guerrier né               | 92–94  | Très résistant               |
+| 47–49  | Imitation                 | 95–97  | Vision nocturne              |
+| 50–52  | Imperturbable             | 98–00  | Vivacité                     |
 
 # **Compétences et Talents de Carrière**
 
@@ -910,35 +910,34 @@ Dans un premier temps, vous pouvez seulement dépenser vos PX pour augmenter les
 
 # COÛT DES AUGMENTATIONS DES CARACTÉRISTIQUES ET COMPÉTENCES
 
-|               | Coût en PX par Augmentation |             |  |
-|---------------|-----------------------------|-------------|--|
-| Augmentations | Caractéristiques            | Compétences |  |
-| 0 à 5         | 25                          | 10          |  |
-| 6 à 10        | 30                          | 15          |  |
-| 11 à 15       | 40                          | 20          |  |
-| 16 à 20       | 50                          | 30          |  |
-| 21 à 25       | 70                          | 40          |  |
-| 26 à 30       | 90                          | 60          |  |
-| 31 à 35       | 120                         | 80          |  |
-| 36 à 40       | 150                         | 110         |  |
-| 41 à 45       | 190                         | 140         |  |
-| 46 à 50       | 230                         | 180         |  |
-| 51 à 55       | 280                         | 220         |  |
-| 56 à 60       | 330                         | 270         |  |
-| 61 à 65       | 390                         | 320         |  |
-| 66 à 70       | 450                         | 380         |  |
+|               | Coût en PX par Augmentation |             |
+|---------------|-----------------------------|-------------|
+| Augmentations | Caractéristiques            | Compétences |
+| 0 à 5         | 25                          | 10          |
+| 6 à 10        | 30                          | 15          |
+| 11 à 15       | 40                          | 20          |
+| 16 à 20       | 50                          | 30          |
+| 21 à 25       | 70                          | 40          |
+| 26 à 30       | 90                          | 60          |
+| 31 à 35       | 120                         | 80          |
+| 36 à 40       | 150                         | 110         |
+| 41 à 45       | 190                         | 140         |
+| 46 à 50       | 230                         | 180         |
+| 51 à 55       | 280                         | 220         |
+| 56 à 60       | 330                         | 270         |
+| 61 à 65       | 390                         | 320         |
+| 66 à 70       | 450                         | 380         |
 
 ### AUTRES COÛTS D'AUGMENTATION
 
-| Augmentation       | Coût en PX                         |  |
-|--------------------|------------------------------------|--|
-|                    | 100 PX +100 PX par nombre de       |  |
-| +1 Talent          | fois que le Talent a déjà été pris |  |
-| Abandonner une     | 100 PX                             |  |
-| Carrière achevée   |                                    |  |
-| Abandonner une     | 200 PX                             |  |
-| Carrière inachevée |                                    |  |
-|                    |                                    |  |
+| Augmentation       | Coût en PX                         |
+|--------------------|------------------------------------|
+|                    | 100 PX +100 PX par nombre de       |
+| +1 Talent          | fois que le Talent a déjà été pris |
+| Abandonner une     | 100 PX                             |
+| Carrière achevée   |                                    |
+| Abandonner une     | 200 PX                             |
+| Carrière inachevée |                                    |
 
 # **TERMINÉ !**
 

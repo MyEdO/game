@@ -1,6 +1,6 @@
 /**
  * La matière qu'un artisan emploie à un ouvrage (MyEdO/game#738) : la trempe au sang de dragon, les écailles de léviathan
- * et une matière de fixture ; ce que laisse un composant pris sur une dépouille. ZI 13 l.764-774, l.797-819, l.856, l.908
+ * et une matière de fixture ; ce que laisse un composant pris sur une dépouille. ZI 13 l.762-772, l.795-817, l.854, l.906
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -76,7 +76,7 @@ function achever(banc: Banc, ouvrage: string) {
 beforeEach(() => setDesFixes(true));
 afterEach(() => setDesFixes(false));
 
-describe('la trempe au sang de dragon (ZI 13 l.809-819, l.856)', () => {
+describe('la trempe au sang de dragon (ZI 13 l.807-817, l.854)', () => {
   it('s’offre à une arme de corps à corps en métal, ni à un bâton, ni à un arc, ni à une armure', () => {
     const banc = interludeApres([]);
     expect(['arme-simple', 'baton-de-combat', 'arc', 'plastron'].map((o) => offertes(banc, o).includes(TREMPE))).toEqual([true, false, false, false]);
@@ -114,7 +114,7 @@ describe('la trempe au sang de dragon (ZI 13 l.809-819, l.856)', () => {
   });
 });
 
-describe('les plates du léviathan (ZI 13 l.764-774)', () => {
+describe('les plates du léviathan (ZI 13 l.762-772)', () => {
   it('s’offrent aux seules pièces de plates', () => {
     const banc = interludeApres([]);
     expect(['plastron', 'heaume', 'cotte-de-mailles', 'arme-simple'].map((o) => offertes(banc, o).includes(ECAILLES))).toEqual([true, true, false, false]);
@@ -142,7 +142,7 @@ describe('une matière de fixture', () => {
   });
 });
 
-describe('un composant pris de force (ZI 13 l.797-805, l.908)', () => {
+describe('un composant pris de force (ZI 13 l.795-803, l.906)', () => {
   /** Les Qualités de `ouvrage`, fait des pièces de `creature` récoltées, ou reçues autrement. */
   function qualites(ouvrage: string, creature: string, recoltee: boolean): string[] {
     const banc = interludeApres([creature]);

@@ -418,7 +418,7 @@
           {
             "maxLengthM": null,
             "value": 32,
-            "maison": "« un mois » (MDG 12 l.232) : les mois impériaux durent 32 ou 33 jours (EDO 12 l.64-88) ; 32 = 4 semaines de 8 jours (MDG 15 l.268)."
+            "maison": "« un mois » (MDG 12 l.232) : les mois impériaux durent 32 ou 33 jours (EDO 12 l.64-88) ; 32 = 4 semaines de 8 jours (MDG 15 l.267)."
           }
         ]
       },
@@ -490,7 +490,7 @@
           {
             "maxLengthM": null,
             "value": 32,
-            "maison": "« un mois » (MDG 12 l.232) : les mois impériaux durent 32 ou 33 jours (EDO 12 l.64-88) ; 32 = 4 semaines de 8 jours (MDG 15 l.268)."
+            "maison": "« un mois » (MDG 12 l.232) : les mois impériaux durent 32 ou 33 jours (EDO 12 l.64-88) ; 32 = 4 semaines de 8 jours (MDG 15 l.267)."
           }
         ]
       },
@@ -551,7 +551,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 97
+      "page": 98
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -642,7 +642,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 97
+      "page": 98
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -671,7 +671,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 97
+      "page": 98
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -714,7 +714,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 97
+      "page": 98
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -776,7 +776,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 97
+      "page": 99
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -888,7 +888,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 97
+      "page": 99
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -972,14 +972,14 @@
           },
           {
             "maxLengthM": null,
-            "value": 500
+            "value": 550
           }
         ]
       }
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 97
+      "page": 99
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -987,10 +987,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "figure-de-proue",
+          "sec": "ralentisseurs-lateraux",
           "secOcc": 1,
-          "b0": 4,
-          "b1": 4,
+          "b0": 2,
+          "b1": 2,
           "sum": "320a9968569351d3"
         }
       ]
@@ -1030,7 +1030,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 97
+      "page": 99
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -1164,8 +1164,26 @@
         "bonus": 1
       }
     ],
-    "maison": "Amélioration hors RAW (#221) : une idole du Dieu Requin sculptée à l'avant de la coque, dans l'esprit du culte de Stromfels (dieu des prédateurs et de la chasse en mer, MDG 11). Tant que la proue reste intacte, elle porte chance à l'équipage pour rattraper ou fuir une proie : +1 DR aux Tests d'équipage de Poursuite (à la Voile comme aux avirons). Sa destruction se modélise par le RETRAIT de ce Trait (la Proue-idole EST le trait).",
-    "desc": "Une idole du Dieu Requin, taillée dans le bois et peinte de rouge sombre, fixée à la proue du navire — symbole de chasse et de prédation en mer plutôt que de bonne fortune bénie par Manann. Tant qu'elle reste intacte à son poste, elle galvanise l'équipage lorsqu'il faut rattraper ou distancer une autre embarcation."
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-culte-de-stromfels-l-adoration-proscrite-et-sanglante-du-dieu-des-predateurs",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "917876eed2540d17"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 88,
+      "note": "MDG 11 l.17"
+    },
+    "maison": "Amélioration hors RAW (#221) : une idole du Dieu Requin sculptée à l'avant de la coque, dans l'esprit du culte de Stromfels (dieu des prédateurs et de la chasse en mer, MDG 11). Tant que la proue reste intacte, elle porte chance à l'équipage pour rattraper ou fuir une proie : +1 DR aux Tests d'équipage de Poursuite (à la Voile comme aux avirons). Sa destruction se modélise par le RETRAIT de ce Trait (la Proue-idole EST le trait)."
   },
   {
     "id": "murs-blindes",
@@ -1310,7 +1328,8 @@
     },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 65
+      "page": 64,
+      "note": "MSRC 12 l.21"
     },
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",

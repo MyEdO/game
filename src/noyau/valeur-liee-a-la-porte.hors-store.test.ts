@@ -2,7 +2,7 @@
  * #5488 — LES VALEURS LIÉES D'UN FLOW PASSENT PAR LA PORTE DES DÉS DE MONDE. Chaque terme `{dice}` d'une définition
  * `{tire, de}` est un dé de monde (`valeurLieeDe`), appendu à la séquence en vol, posable sous « Dés fixés » ; le Flow se
  * joue lié à la chute du dernier dé de sa grappe, et la suite de l'appelant attend derrière. Une définition sans dé
- * se lie sans étape. MDG 15 l.245-247
+ * se lie sans étape. MDG 15 l.244-246
  *
  * Même cas que le dé d'une op du MONDE (`operationsDuMondeDe`), dont le dé fait aussi attendre la suite (S2).
  */

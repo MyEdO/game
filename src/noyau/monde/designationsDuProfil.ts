@@ -1,13 +1,14 @@
-/** Les Compétences qu'un profil imprimé donne à son porteur : le choix du livre désigné, les avances lues sur le profil. */
+/** Les Compétences et les Talents qu'un profil imprimé donne à son porteur : le choix du livre désigné, les avances lues sur le profil. */
 import type { SkillInstance, Characteristics } from '../../engine/types';
 import type { SourceDeDes } from '../../engine/dice';
 import { skillCharacteristicById } from '../../engine/character';
-import type { RefDesignee } from '../../data/schemas/grammaire/ref';
+import { competenceDuTalent, raccordees } from '../../engine/careerSlots';
+import type { RefASpecialisation, RefDesignee } from '../../data/schemas/grammaire/ref';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { competencesLuesSous, poolDeSpecs } from '../../data/schemas/catalogue/ids';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
-import type { SkillRef } from '../../data/schemas/catalogue/refFormatLivre';
+import type { SkillRef, TalentDeProfil, TalentRef } from '../../data/schemas/catalogue/refFormatLivre';
 import type { SkillRefDesignee } from '../../data/schemas/defs-scenes/communs';
 import { t } from '../../i18n';
 
@@ -19,17 +20,18 @@ function skillInstance(skillId: string, spec: string | undefined, value: number,
 }
 
 /**
- * DÉSIGNATION au spawn de la spécialisation qu'un statbloc laisse à choisir (`SkillRef.choix`) :
+ * DÉSIGNATION au spawn de la spécialisation que la Compétence ou le Talent `ref` d'un statbloc laisse à choisir (`choix`) :
  * un dé du flux `cle` de `des` parmi les ids
- * que la donnée BORNE (`choix: [ids]`), sinon parmi le POOL de la Compétence (`poolDeSpecs`).
+ * que la donnée BORNE (`choix: [ids]`), sinon parmi le POOL de l'entrée (`poolDeSpecs`), que `raccord` réduit.
  * L'instance qui en sort est CONCRÈTE : aucun emplacement non désigné ne survit au spawn.
  * `LDB 09 l.40`, `LDB 09 l.44` ; AGENTS.md règle 7 (le RAW confie ce choix au MJ, il n'y a pas de MJ).
  * Pool VIDE = arrêt : il n'y a rien à désigner, et rien à inventer.
  */
-function designateSpec(sk: EntreeDuDataset<'skills'>, choix: true | string[], cle: string, des: SourceDeDes, cat: Catalogue): string {
-  const pool = Array.isArray(choix) && choix.length ? choix : poolDeSpecs(sk, cat);
-  if (!pool.length) throw new Error(`spawn : la Compétence « ${sk.id} » n'offre aucune spécialisation à désigner (réf à choix).`);
-  return des(cle).parmi(pool, t('pnj.de.specialisation', { competence: refLabel('skills', { id: sk.id }, undefined, cat) }))!;
+function designateSpec(ds: 'skills' | 'talents', ref: { id: string; choix: true | string[] }, cle: string, des: SourceDeDes, cat: Catalogue, raccord: (offertes: RefDesignee[]) => RefDesignee[] = (offertes) => offertes): string {
+  const offertes = Array.isArray(ref.choix) && ref.choix.length ? ref.choix : poolDeSpecs(entreeDe(ds, ref.id, cat)!, cat);
+  if (!offertes.length) throw new Error(`spawn : « ${ref.id} » (${ds}) n'offre aucune spécialisation à désigner (réf à choix).`);
+  const pool = raccord(offertes.map((spec) => ({ id: ref.id, spec }))).map((r) => r.spec!);
+  return des(cle).parmi(pool, t('pnj.de.specialisation', { competence: refLabel(ds, { id: ref.id }, undefined, cat) }))!;
 }
 
 /** Compétences du BESTIAIRE — refs structurées `SkillRef` (id + valeur de Test imprimée), chacune DÉSIGNÉE : un `choix`
@@ -40,17 +42,30 @@ export function competencesDesignees(list: readonly SkillRef[] | undefined, seed
     const sk = entreeDe('skills', ref.id, cat);
     if (!sk) return [];
     if (ref.choix === 'toutes') return poolDeSpecs(sk, cat).map((spec) => ({ id: sk.id, spec, value: ref.value }));
-    const spec = ref.choix != null ? designateSpec(sk, ref.choix, `${seed}:${sk.id}:${i}`, des, cat) : ref.spec;
+    const spec = ref.choix != null ? designateSpec('skills', { id: sk.id, choix: ref.choix }, `${seed}:${sk.id}:${i}`, des, cat) : ref.spec;
     return [{ id: sk.id, ...(spec === undefined ? {} : { spec }), value: ref.value }];
   });
 }
 
-/** `list`, chaque Compétence au choix à la Spécialisation que `designees` lui donne, si son choix l'admet. LDB 09 l.44 */
-export const specialisees = (list: readonly SkillRef[] | undefined, designees: readonly RefDesignee[] = []): readonly SkillRef[] | undefined =>
+/** Les Talents `list` d'un profil imprimé, chacun DÉSIGNÉ comme une Compétence (`competencesDesignees`) : un `choix` tiré
+ *  parmi les spécialisations dont la Compétence des Tests du Talent (`competenceDuTalent`) est l'une des Compétences
+ *  désignées `competences` du porteur, s'il en est (« Maître artisan » au métier qu'il exerce). Talent hors du catalogue
+ *  écarté. LDB 09 l.40 ; #1621 */
+export function talentsDesignes(list: readonly TalentDeProfil[], competences: readonly RefDesignee[], seed: string, des: SourceDeDes, cat: Catalogue): TalentRef[] {
+  return list.flatMap(({ choix, ...ref }, i): TalentRef[] => {
+    const def = entreeDe('talents', ref.id, cat);
+    if (choix === undefined || !def) return [ref];
+    if (choix === 'toutes') return poolDeSpecs(def, cat).map((spec) => ({ ...ref, spec }));
+    return [{ ...ref, spec: designateSpec('talents', { id: ref.id, choix }, `${seed}:talent:${ref.id}:${i}`, des, cat, (offertes) => raccordees(offertes, (r) => competenceDuTalent(r, cat), competences)) }];
+  });
+}
+
+/** `list`, chaque Compétence ou Talent au choix à la Spécialisation que `designees` lui donne, si son choix l'admet. LDB 09 l.44 */
+export const specialisees = <T extends RefASpecialisation>(list: readonly T[] | undefined, designees: readonly RefDesignee[] = []): readonly T[] | undefined =>
   list?.map((ref) => {
-    const { choix } = ref;
+    const { choix, ...reste } = ref;
     const spec = designees.find((d) => d.id === ref.id && d.spec !== undefined && (choix === true || (Array.isArray(choix) && choix.includes(d.spec))))?.spec;
-    return spec === undefined ? ref : { id: ref.id, spec, value: ref.value };
+    return spec === undefined ? ref : { ...reste, spec } as T;
   });
 
 /** Les Compétences désignées de `list` (`competencesDesignees`), leurs avances lues sur le profil imprimé.

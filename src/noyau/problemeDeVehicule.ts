@@ -104,7 +104,7 @@ interface CoupAuxVictimes {
 }
 
 /** Joue le coup, ses dés et son épreuve à la porte, l'épreuve derrière les dés ; rend les entrées de ses `ops`, celles de
- *  l'épreuve jouée d'office en file (`pendingLogQueue`). MDG 13 l.763 ; MSRC 07 l.78-94 ; SWC 05 l.95, l.171-174 */
+ *  l'épreuve jouée d'office en file (`pendingLogQueue`). MDG 13 l.761 ; MSRC 07 l.78-94 ; SWC 05 l.95, l.171-174 */
 export function jouerLesVictimes(get: Get, set: Set, { id, victimes, ops, ctx, testFlow, ctxDeLEpreuve, horsOrdres }: CoupAuxVictimes): EntreeDuJournal[] {
   const avant = comptePorteursDeSuite(get());
   const lignes = victimes.flatMap((v) => jouerDesOps(get, set, v, ops, ctx));

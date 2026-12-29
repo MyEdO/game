@@ -1,5 +1,5 @@
 /**
- * NAVIGATION MARITIME — couche PURE de MDG 13 l.39-351 + « Longs voyages » MDG 15 l.53-78,
+ * NAVIGATION MARITIME — couche PURE de MDG 13 l.39-350 + « Longs voyages » MDG 15 l.53-78,
  * données verbatim dans `src/data/sea-navigation.json`. Complète `shipNavigation.ts` (Progression /
  * Manœuvre, déjà en place) : ici Périodes de travail, Forcer le rythme, Épuisement, Vitesses maximum
  * (« Ça va lâcher, capitaine ! »), Salissures, Orientation (Repères / Changement de cap), Phares &
@@ -8,7 +8,7 @@
  * RAW :
  *  - Savoir (Océans) : « bonus sur les Tests de Navigation égal au premier chiffre de leur score de
  *    Compétence … Ce bonus ne s'applique que sur l'océan » (MDG 13 l.20) ; idem sur l'Orientation en vue
- *    d'un phare (MDG 13 l.335). NOTE : « ce Test [Forcer le rythme] n'est pas un Test de Navigation et
+ *    d'un phare (MDG 13 l.334). NOTE : « ce Test [Forcer le rythme] n'est pas un Test de Navigation et
  *    Savoir (Océans) ne donne donc pas de bonus dessus » (MDG 13 l.97).
  *  - Périodes de travail (MDG 13 l.62) : rameurs 2 h, voiles/barre 8 h ; Épuisement (MDG 13 l.109-111) : fin de
  *    Période → Test de Résistance Accessible (+20) sous peine d'Exténué ; Complexe (−10) si le
@@ -20,15 +20,15 @@
  *  - Salissures (MDG 13 l.144-159) : « Pour chaque semaine qu'un navire passe en mer sans l'entretien
  *    approprié, effectuez un Test de Résistance pour le vaisseau. Pour chaque Test raté, ajoutez un
  *    niveau de Salissures » (max 5, tableau verbatim).
- *  - Orientation (MDG 13 l.307-331) : « un Test par jour de voyage » → tableau Repères ; dérive → tableau
+ *  - Orientation (MDG 13 l.306-330) : « un Test par jour de voyage » → tableau Repères ; dérive → tableau
  *    Changement de cap (au dé de sa table ; « –5 ou moins » y ajoute 2) ; côté de dérive 1-5 tribord / 6-10 bâbord.
- *  - Phares (MDG 13 l.333-351) : Perception par distance (≤5 milles Facile +40 ; 5-10 Intermédiaire ;
+ *  - Phares (MDG 13 l.332-350) : Perception par distance (≤5 milles Facile +40 ; 5-10 Intermédiaire ;
  *    10-15 Difficile) ; +20 pour repérer un danger proche du phare ; clochers = +2 DR d'Orientation,
  *    distances divisées par 2.
  *  - Longs voyages (MDG 15 l.57-78) : 18 milles/jour par point de M ; « voguer de nuit » sinon ÷2 ;
  *    Test d'équipage de Progression : « tout DR obtenu peut augmenter la progression du jour
  *    d'environ 10 % ».
- *  - Course-poursuite (MDG 13 l.354-420) : Distance en points de 10 m ; Tests de Navigation → Distance
+ *  - Course-poursuite (MDG 13 l.353-419) : Distance en points de 10 m ; Tests de Navigation → Distance
  *    parcourue = mètres ÷ 10 (min 1) ±1/−2 selon la bande de DR ; M 3/2/1 → −1/−2/−3 DR.
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -45,7 +45,7 @@ type FicheDeNavigation = Catalogue['sea-navigation.json'];
 export const navigationMaritime = (cat: Catalogue): FicheDeNavigation =>
   garanti(cat['sea-navigation.json'], 'sea-navigation', 'document sea-navigation.json');
 
-/** MDG 13 l.127-140, l.313-320, l.324-331, l.339-345, l.378-397 */
+/** MDG 13 l.127-140, l.312-319, l.323-330, l.338-344, l.377-396 */
 const tables = memoParIdentite((seaNavigation: FicheDeNavigation) => ({
   vitesseMax: tableOuverte(seaNavigation.vitesseMax.table),
   reperes: tableOuverte(seaNavigation.orientation.reperes),
@@ -54,7 +54,7 @@ const tables = memoParIdentite((seaNavigation: FicheDeNavigation) => ({
   drDeltas: tableOuverte(seaNavigation.poursuite.drDeltas),
 }));
 
-/** MDG 13 l.639-651 ; MDG 15 l.306 ; MDG 12 l.297 */
+/** MDG 13 l.637-649 ; MDG 15 l.305 ; MDG 12 l.295 */
 export const reparationMaritime = (cat: Catalogue): FicheDeNavigation['reparation'] => navigationMaritime(cat).reparation;
 
 /** Bonus de Savoir (Océans) aux Tests de NAVIGATION en mer (MDG 13 l.20) : « le premier chiffre de leur score
@@ -122,7 +122,7 @@ export function weeklyFoulingLevel(level: number, success: boolean, cat: Catalog
   return { level: gained ? level + 1 : level, gained };
 }
 
-// ── Orientation : Repères & Changement de cap (MDG 13 l.307-331) ────────────────────────────────────────
+// ── Orientation : Repères & Changement de cap (MDG 13 l.306-330) ────────────────────────────────────────
 
 export type OrientationOutcome = FicheDeNavigation['orientation']['reperes'][number]['issue'];
 
@@ -131,13 +131,13 @@ export interface OrientationResult {
   desc: string;
   /** Le tableau Changement de cap doit être tiré (dérive avérée — `derive-mineure` répété inclus). */
   changeDeCap: boolean;
-  /** Bonus au d10 de Changement de cap (« –5 ou moins … ajoutez 2 au résultat », MDG 13 l.320). */
+  /** Bonus au d10 de Changement de cap (« –5 ou moins … ajoutez 2 au résultat », MDG 13 l.319). */
   courseChangeBonus: number;
 }
 
-/** Issue du Test d'ORIENTATION quotidien (tableau Repères, MDG 13 l.313-320). `minorDriftBefore` = une dérive
+/** Issue du Test d'ORIENTATION quotidien (tableau Repères, MDG 13 l.312-319). `minorDriftBefore` = une dérive
  *  mineure a DÉJÀ eu lieu (« ce résultat n'a aucun effet la première fois, mais s'il se reproduit,
- *  lancez le dé », MDG 13 l.318). PUR. */
+ *  lancez le dé », MDG 13 l.317). PUR. */
 export function orientationOutcome(dr: number, minorDriftBefore: boolean, cat: Catalogue = catalogueDuProcessus()): OrientationResult {
   const seaNavigation = navigationMaritime(cat);
   const row = findTableEntry(tables(seaNavigation).reperes, dr);
@@ -172,18 +172,18 @@ export const repereDeLaZone = (zone: ZoneDeMer, { success, sl }: { success: bool
 export const deDuChangementDeCap = (cat: Catalogue = catalogueDuProcessus()): DeDeTable =>
   deDeLaTableTiree(navigationMaritime(cat).orientation.changementDeCap);
 
-/** Les rangées du tableau CHANGEMENT DE CAP. MDG 13 l.324-331 */
+/** Les rangées du tableau CHANGEMENT DE CAP. MDG 13 l.323-330 */
 export const rangeesDuChangementDeCap = (cat: Catalogue) => tables(navigationMaritime(cat)).changementDeCap;
 
-/** Le bord où dérive le navire au dé `roll`. MDG 13 l.322 */
+/** Le bord où dérive le navire au dé `roll`. MDG 13 l.321 */
 export const coteDeLaDerive = (roll: number, cat: Catalogue): 'tribord' | 'babord' =>
   (roll <= navigationMaritime(cat).orientation.coteDeLaDerive.tribordMax ? 'tribord' : 'babord');
 
-// ── Phares & clochers (MDG 13 l.333-351) ────────────────────────────────────────────────────────────────
+// ── Phares & clochers (MDG 13 l.332-350) ────────────────────────────────────────────────────────────────
 
 /** Difficulté du Test de PERCEPTION pour voir la lumière d'un phare à `milles` (tableau VOIR LA
- *  LUMIÈRE, MDG 13 l.339-346) — `null` au-delà de 15 milles (hors tableau : invisible). `clocher` → toutes
- *  les distances divisées par 2 (MDG 13 l.351), arrondi APRÈS la division : une distance fractionnaire
+ *  LUMIÈRE, MDG 13 l.338-345) — `null` au-delà de 15 milles (hors tableau : invisible). `clocher` → toutes
+ *  les distances divisées par 2 (MDG 13 l.350), arrondi APRÈS la division : une distance fractionnaire
  *  au-delà d'une borne tombe dans la bande suivante. PUR. */
 export function lighthouseSpotDifficulty(milles: number, clocher: boolean, cat: Catalogue = catalogueDuProcessus()): Difficulty | null {
   const seaNavigation = navigationMaritime(cat);
@@ -192,7 +192,7 @@ export function lighthouseSpotDifficulty(milles: number, clocher: boolean, cat: 
 }
 
 /** Bonus d'ORIENTATION une fois le repère perçu : phare → « premier chiffre » de Savoir (Océans)
- *  (MDG 13 l.335, via `savoirOceansBonus`) ; clocher → +2 DR forfaitaires (MDG 13 l.351). PUR. */
+ *  (MDG 13 l.334, via `savoirOceansBonus`) ; clocher → +2 DR forfaitaires (MDG 13 l.350). PUR. */
 export function lighthouseOrientationDR(navigator: Combatant | undefined, clocher: boolean, cat: Catalogue = catalogueDuProcessus()): number {
   return clocher ? navigationMaritime(cat).phares.clocher.orientationDR : navigator ? savoirOceansBonus(navigator, cat) : 0;
 }
@@ -209,21 +209,21 @@ export function seaMilesPerDay(m: number, nightSailing: boolean, progressionDR =
   return Math.max(0, centiemes / (100 * (nightSailing ? 1 : sansVoguerDeNuitDiviseur)));
 }
 
-// ── Course-poursuite (MDG 13 l.354-420) ─────────────────────────────────────────────────────────────────
+// ── Course-poursuite (MDG 13 l.353-419) ─────────────────────────────────────────────────────────────────
 
-/** Voile du Test de Navigation d'un Poursuivant dont aucun profil du bord ne porte Voile (donnée maison). MDG 13 l.376 */
+/** Voile du Test de Navigation d'un Poursuivant dont aucun profil du bord ne porte Voile (donnée maison). MDG 13 l.375 */
 export function voileSansProfil(cat: Catalogue = catalogueDuProcessus()): number {
   return navigationMaritime(cat).poursuite.voileSansProfil;
 }
 
-/** Pénalité de Poursuite des bateaux lents (MDG 13 l.399 : M 3 → −1 DR ; M 2 → −2 ; M 1 → −3). PUR. */
+/** Pénalité de Poursuite des bateaux lents (MDG 13 l.398 : M 3 → −1 DR ; M 2 → −2 ; M 1 → −3). PUR. */
 export function pursuitLowMPenalty(m: number, cat: Catalogue = catalogueDuProcessus()): number {
   const penalites = navigationMaritime(cat).poursuite.lowMPenalty;
   return penalites.find((r) => r.m === m)?.dr ?? (m >= 4 ? 0 : penalites[penalites.length - 1].dr);
 }
 
 /** Les mètres d'un Round de Poursuite : la Progression du navire × `metresParPoint` de sa voie, puis ce que le DR y change ;
- *  négatif, il perd du terrain. PUR. MDG 13 l.47-60, l.378-397 */
+ *  négatif, il perd du terrain. PUR. MDG 13 l.47-60, l.377-396 */
 export function pursuitDistanceGain(baseM: number, dr: number, metresParPoint: number, cat: Catalogue = catalogueDuProcessus()): number {
   const seaNavigation = navigationMaritime(cat);
   const metres = progressionMovement(baseM, dr) * metresParPoint;

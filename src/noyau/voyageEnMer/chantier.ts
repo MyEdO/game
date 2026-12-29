@@ -47,7 +47,7 @@ import type { PartDeTable } from '../tablesPosees';
  *  `portCareenVessel` et de l'écran du port. PUR. */
 export interface DevisDeChantier {
   max: number; current: number; missing: number; lissage: boolean; reparationGold: number; refusReparation: RaisonDuRefus | null;
-  /** Refus de la réparation par le groupe lui-même (`reparerParLeGroupe`), `null` : le geste passe. MDG 13 l.641 */
+  /** Refus de la réparation par le groupe lui-même (`reparerParLeGroupe`), `null` : le geste passe. MDG 13 l.639 */
   refusReparationParLeGroupe: RaisonDuRefus | null;
   foulLevel: number; carenagePct: number; carenageGold: number; refusCarenage: RaisonDuRefus | null;
 }
@@ -65,7 +65,7 @@ export function devisDeChantier(
     max, current, missing, lissage, reparationGold, foulLevel, carenagePct, carenageGold,
     refusReparation: refusDuQuai ?? (missing <= 0 && !vessel.criticals?.length && !reparationTemporaireTient(vessel) ? { motif: 'hullIntact' }
       : refusDesPorteurs(porteurs, toMoney({ gold: reparationGold }))),
-    // MDG 13 l.641 ; MDG 15 l.306
+    // MDG 13 l.639 ; MDG 15 l.305
     refusReparationParLeGroupe: refusDuQuai ?? (missing <= 0 && !reparationTemporaireTient(vessel) ? { motif: 'aucuneBlessureARestaurer' }
       : !reparateurDuGroupe(party, cat) ? { motif: 'sansReparateurEnMer' }
       : missing > 0 && plafondDeLaReparationDuGroupe(vessel, party, cat) <= 0 ? { motif: 'sansPiecesDetachees', enc: piecesDeLaReparation(1, lissage, cat) }
@@ -75,11 +75,11 @@ export function devisDeChantier(
   };
 }
 
-/** Ce que teste le constructeur naval du port, sans fiche. MDG 13 l.643 */
+/** Ce que teste le constructeur naval du port, sans fiche. MDG 13 l.641 */
 export const METIER_DU_CONSTRUCTEUR_DE_NAVIRES: TestDesigne = { skill: { id: 'metier', spec: 'constructeur-de-navires' } };
 
 /** RÉPARATION par le groupe au chantier : UN Test de Métier de son réparateur (`reparateurDuGroupe`), sous le refus du
- *  devis ; l'issue se joue à l'applier `mer-reparation-du-groupe`. MDG 13 l.641-643 */
+ *  devis ; l'issue se joue à l'applier `mer-reparation-du-groupe`. MDG 13 l.639-641 */
 export function reparerParLeGroupe(get: Get, set: Set): void {
   const vessel = get().vessel;
   if (!vessel) { refuserGeste(get, set, { motif: 'sansNavire' }); return; }
@@ -106,7 +106,7 @@ export function portCareenVessel(get: Get, set: Set): EntreeDuJournal[] {
   if (devis.refusCarenage) { refuserGeste(get, set, devis.refusCarenage); return []; }
   const cost = toMoney({ gold: devis.carenageGold });
   const debits = devis.carenageGold > 0 ? garanti(payFromGroup(get, set, cost, { motif: 'navire' }), vessel.vehicleId, 'débit du carénage que le devis couvre') : {};
-  set({ vessel: { ...vessel, fouling: { ...vessel.fouling, niveau: 0 }, modificateurs: (vessel.modificateurs ?? []).filter((m) => m.jusqua !== 'carenage') } }); // MDG 15 l.152
+  set({ vessel: { ...vessel, fouling: { ...vessel.fouling, niveau: 0 }, modificateurs: (vessel.modificateurs ?? []).filter((m) => m.jusqua !== 'carenage') } }); // MDG 15 l.151
   const coque = garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire caréné');
   const source = { libelle: t('fleuve.caleSeche') };
   return [
@@ -132,7 +132,7 @@ function refusDeLaCombinaison(coque: CoqueAuChantier, traitId: string, cat: Cata
 /** Devis de POSE d'une Amélioration sur la coque `vessel` (MDG 12 l.197-366 ; MSRC 12 l.21-25, l.54-135) : coût et poids
  *  (`installCost`), durée en jours (`duree`, tirée à la porte), et refus (`null` : la pose passe) contre les bourses
  *  de `porteurs` (`refusDesPorteurs`) et le port `portRef` (`MapPlace.port.ref`, `naval-ports.json`). SOURCE UNIQUE de
- *  `installerLAmelioration`, de l'écran du port et de la fiche du véhicule. PUR. MDG 15 l.254 ; MDG 12 l.232 ; EW 20 */
+ *  `installerLAmelioration`, de l'écran du port et de la fiche du véhicule. PUR. MDG 15 l.253 ; MDG 12 l.232 ; EW 20 */
 export type DevisDAmelioration = { traitId: string; label: PlayerText; enc: number | null; modele?: string } & ({ refus: null; gold: number; duree: Formula } | { refus: RaisonDuRefus; gold: number | null; duree: Formula | null });
 
 export function devisDAmelioration(vessel: CoqueAuChantier | null, traitId: string, units: number, porteurs: readonly Combatant[], refusDuQuai: RaisonDuRefus | null, portRef: string | undefined, cat: Catalogue = catalogueDuProcessus(), modele?: string): DevisDAmelioration {
@@ -173,7 +173,7 @@ function embarcationsDuBord(vessel: CoqueAuChantier, cat: Catalogue) {
 }
 
 /** Améliorations proposées au chantier : celles dont la pose est chiffrée pour cette coque et qu'elle ne porte pas encore, ou dont un Critique le prive
- *  (`traitsPrives`), chacune avec son devis (une unité), l'Embarcation de bord un devis par modèle (`embarcationsDuBord`). MDG 13 l.713, l.726, l.764, l.766 */
+ *  (`traitsPrives`), chacune avec son devis (une unité), l'Embarcation de bord un devis par modèle (`embarcationsDuBord`). MDG 13 l.711, l.724, l.762, l.764 */
 export function ameliorationsAuChantier(vessel: CoqueAuChantier, porteurs: readonly Combatant[], refusDuQuai: RaisonDuRefus | null, portRef: string | undefined, cat: Catalogue = catalogueDuProcessus()): DevisDAmelioration[] {
   const prives = traitsPrives(vessel.criticals, cat);
   const owned = new Set(ameliorationsPosees(entreeDe('vehicles', vessel.vehicleId, cat), vessel.upgrades, cat).map((u) => u.id).filter((id) => !prives.has(id)));
@@ -269,7 +269,7 @@ export const issuesDeTestEtendu = {
 
 /** POSE d'une Amélioration, au navire de campagne ou au véhicule possédé `vehicule` (`equiperAuLieu`) : le refus de `devisDAmelioration` tombe avant tout débit ; la réf rejoint
  *  `vessel.upgrades` (recopiée sur la coque à chaque départ), un Critique qui en privait le navire la lui rend, et les jours de la pose passent. `units` = cabines
- *  multiples, etc. Les jours se tirent à la porte (`ouvrirLesTravaux`). MDG 12 l.232 ; MDG 12 l.295 ; MDG 15 l.254 */
+ *  multiples, etc. Les jours se tirent à la porte (`ouvrirLesTravaux`). MDG 12 l.232 ; MDG 12 l.293 ; MDG 15 l.253 */
 export function installerLAmelioration(get: Get, set: Set, traitId: string, units = 1, modele?: string, vehicule?: string, parLeGroupe = false): void {
   if (vehicule !== undefined) return equiperAuLieu(get, set, vehicule, traitId, parLeGroupe);
   const s = get();

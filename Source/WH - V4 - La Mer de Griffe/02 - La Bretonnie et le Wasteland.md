@@ -72,12 +72,11 @@ Le Grand Phare est considéré comme un phare à tous points de vue (voir page 1
 
 # VOIR LA LUMIÈRE
 
-| Distance par rapport au Phare | Test de Perception pour<br>voir la lumière |  |  |
-|-------------------------------|--------------------------------------------|--|--|
-| 20 milles ou moins            | Facile (+40)                               |  |  |
-| 20 – 40 milles                | Intermédiaire (+0)                         |  |  |
-| 40 – 80 milles                | Difficile (–20)                            |  |  |
-|                               |                                            |  |  |
+| Distance par rapport au Phare | Test de Perception pour<br>voir la lumière |
+|-------------------------------|--------------------------------------------|
+| 20 milles ou moins            | Facile (+40)                               |
+| 20 – 40 milles                | Intermédiaire (+0)                         |
+| 40 – 80 milles                | Difficile (–20)                            |
 
 # UNE FLAMME VACILLANTE
 

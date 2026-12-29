@@ -662,7 +662,7 @@
     "form": "descripteur",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 29,
+      "page": 28,
       "note": "MSRC 7 l.38"
     },
     "rule": {
@@ -679,7 +679,7 @@
     "form": "descripteur",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 29,
+      "page": 28,
       "note": "MSRC 7 l.39"
     },
     "rule": {
@@ -696,7 +696,7 @@
     "form": "descripteur",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 29,
+      "page": 28,
       "note": "MSRC 7 l.40"
     },
     "rule": {
@@ -713,7 +713,7 @@
     "form": "descripteur",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 29,
+      "page": 28,
       "note": "MSRC 7 l.41"
     },
     "rule": {
@@ -730,7 +730,7 @@
     "form": "descripteur",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 29,
+      "page": 28,
       "note": "MSRC 7 l.40"
     },
     "rule": {
@@ -888,7 +888,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 116,
-      "note": "MDG 13 l.641-643"
+      "note": "MDG 13 l.639-641"
     }
   },
   {
@@ -905,7 +905,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 116,
-      "note": "MDG 13 l.641-643"
+      "note": "MDG 13 l.639-641"
     }
   },
   {
@@ -973,7 +973,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 116,
-      "note": "MDG 13 l.651"
+      "note": "MDG 13 l.649"
     }
   },
   {
@@ -1130,7 +1130,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 112,
-      "note": "MDG 13 l.471-499"
+      "note": "MDG 13 l.469-497"
     },
     "rule": {
       "id": "degager-un-navire",
@@ -1150,7 +1150,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 123,
+      "page": 122,
       "note": "MDG 14 l.63"
     }
   },
@@ -1304,7 +1304,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 131,
-      "note": "MDG 15 l.139"
+      "note": "MDG 15 l.138"
     }
   },
   {
@@ -1338,7 +1338,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 109,
-      "note": "MDG 13 l.354-370"
+      "note": "MDG 13 l.353-369"
     }
   },
   {
@@ -1355,7 +1355,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 109,
-      "note": "MDG 13 l.376"
+      "note": "MDG 13 l.375"
     }
   },
   {
@@ -1371,8 +1371,8 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 110,
-      "note": "MDG 13 l.514-528"
+      "page": 113,
+      "note": "MDG 13 l.512-526"
     }
   },
   {
@@ -1934,7 +1934,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 181,
-      "note": "LDB 18 l.344 (Noyade et Suffocation) ; naufrage MDG 13 l.674. Difficulté MAISON éditable (`mer-naufrage-natation`, #244) — la Source ne la chiffre pas."
+      "note": "LDB 18 l.344 (Noyade et Suffocation) ; naufrage MDG 13 l.672. Difficulté MAISON éditable (`mer-naufrage-natation`, #244) — la Source ne la chiffre pas."
     }
   },
   {
@@ -1951,7 +1951,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 133,
-      "note": "MDG 15 l.245 (événement d'escale 1, Embrigadement)"
+      "note": "MDG 15 l.244 (événement d'escale 1, Embrigadement)"
     }
   },
   {
@@ -1968,7 +1968,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 133,
-      "note": "MDG 15 l.245 (événement d'escale 1, Embrigadement)"
+      "note": "MDG 15 l.244 (événement d'escale 1, Embrigadement)"
     }
   },
   {
@@ -1985,7 +1985,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 132,
-      "note": "MDG 15 l.157 (albatros, −2d10/−1d10) et l.173 (feu bleu, +2d10/+1d10)"
+      "note": "MDG 15 l.156 (albatros, −2d10/−1d10) et l.172 (feu bleu, +2d10/+1d10)"
     }
   },
   {
@@ -2002,7 +2002,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 133,
-      "note": "MDG 15 l.257"
+      "note": "MDG 15 l.256"
     }
   },
   {
@@ -2019,7 +2019,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 133,
-      "note": "MDG 15 l.258"
+      "note": "MDG 15 l.257"
     }
   },
   {
@@ -2036,7 +2036,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 133,
-      "note": "MDG 15 l.247"
+      "note": "MDG 15 l.246"
     }
   },
   {
@@ -2104,7 +2104,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 106,
-      "note": "MDG 13 l.164-182 (tableau), l.246-272 (vents)"
+      "note": "MDG 13 l.164-182 (tableau), l.245-271 (vents)"
     }
   },
   {
@@ -2138,7 +2138,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 130,
-      "note": "MDG 15 l.89 (règle) ; tableau l.132-154"
+      "note": "MDG 15 l.89 (règle) ; tableau l.131-153"
     }
   },
   {
@@ -2155,7 +2155,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 130,
-      "note": "MDG 15 l.129 (règle) ; tableau l.239-262"
+      "note": "MDG 15 l.128 (règle) ; tableau l.238-261"
     }
   },
   {
@@ -2542,7 +2542,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 116,
-      "note": "MDG 13 l.641-643"
+      "note": "MDG 13 l.639-641"
     }
   },
   {
@@ -2559,7 +2559,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 116,
-      "note": "MDG 13 l.641-643 ; MDG 15 l.254"
+      "note": "MDG 13 l.639-641 ; MDG 15 l.253"
     }
   },
   {
@@ -2979,7 +2979,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 289,
+      "page": 291,
       "note": "LDB 59 l.41"
     }
   },
@@ -2996,7 +2996,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 128,
+      "page": 136,
       "note": "LDB 10 l.336"
     }
   },
@@ -3096,7 +3096,7 @@
     "source": {
       "book": "emperors-wrath",
       "page": 28,
-      "note": "EW 20"
+      "note": "EW 19 l.143 ; EW 20 l.23-38"
     }
   },
   {
@@ -3162,7 +3162,7 @@
     "entryCategory": "seaShanties",
     "source": {
       "book": "mer-des-griffes",
-      "page": 71,
+      "page": 63,
       "note": "MDG 09 l.32-40"
     }
   },
@@ -3227,7 +3227,7 @@
     "entryCategory": "crewTestTypes",
     "source": {
       "book": "mer-des-griffes",
-      "page": 108,
+      "page": 121,
       "note": "MDG 14 l.13-19"
     }
   },
@@ -3377,7 +3377,7 @@
     "entryCategory": "maladies",
     "source": {
       "book": "livre-de-base",
-      "page": 187,
+      "page": 186,
       "note": "LDB 20 l.25 — « Contraction : sur un échec d’un Test de Résistance … après un combat »"
     }
   },
@@ -3609,7 +3609,7 @@
     "entryCategory": "spells",
     "source": {
       "book": "livre-de-base",
-      "page": 236,
+      "page": 242,
       "note": "LDB 47 l.311"
     }
   },
@@ -3623,8 +3623,8 @@
     "entryCategory": "maneuvers",
     "source": {
       "book": "livre-de-base",
-      "page": 85,
-      "note": "LDB 85"
+      "page": 341,
+      "note": "LDB 85 l.320"
     }
   },
   {
@@ -3726,7 +3726,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 113,
-      "note": "MDG 13 l.522-526"
+      "note": "MDG 13 l.520-524"
     }
   },
   {
@@ -3743,7 +3743,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 113,
-      "note": "MDG 13 l.528-537"
+      "note": "MDG 13 l.526-535"
     }
   },
   {
@@ -3756,7 +3756,7 @@
     "entryCategory": "psychologies",
     "source": {
       "book": "livre-de-base",
-      "page": 192,
+      "page": 190,
       "note": "LDB 21 l.9 (début de Round) et l.27 (Test étendu de Peur)"
     }
   },
@@ -3770,7 +3770,7 @@
     "entryCategory": "psychologies",
     "source": {
       "book": "livre-de-base",
-      "page": 192,
+      "page": 190,
       "note": "LDB 21 l.9 (début de Round) et l.27 (Test étendu de Peur)"
     }
   },
@@ -3787,7 +3787,7 @@
     },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 92,
+      "page": 91,
       "note": "MSRC 16 l.13 et l.49"
     }
   },
@@ -4015,7 +4015,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 115,
-      "note": "MDG 13 l.573-582"
+      "note": "MDG 13 l.571-580"
     }
   },
   {
@@ -4032,7 +4032,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 117,
-      "note": "MDG 13 l.664"
+      "note": "MDG 13 l.662"
     }
   },
   {
@@ -4049,7 +4049,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 115,
-      "note": "MDG 13 l.590-601 ; EER 014 l.68-77"
+      "note": "MDG 13 l.588-599 ; EER 014 l.68-77"
     }
   },
   {
@@ -4168,7 +4168,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 117,
-      "note": "MDG 13 l.692"
+      "note": "MDG 13 l.690"
     }
   },
   {
@@ -4185,7 +4185,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 117,
-      "note": "MDG 13 l.692"
+      "note": "MDG 13 l.690"
     }
   },
   {
@@ -4202,7 +4202,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 117,
-      "note": "MDG 13 l.692"
+      "note": "MDG 13 l.690"
     }
   },
   {
@@ -4380,7 +4380,7 @@
     "entryCategory": "structureCriticals",
     "source": {
       "book": "aux-armes",
-      "page": 120,
+      "page": 121,
       "note": "AA 10 l.114"
     }
   },
@@ -4415,7 +4415,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 57,
-      "note": "ADE II 04 l.181 ; LDB 46 l.183-190"
+      "note": "ADE II 04 l.181 ; LDB 46 l.183-189"
     }
   },
   {
@@ -4579,7 +4579,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 124,
-      "note": "VDM 09 l.383"
+      "note": "VDM 09 l.382"
     }
   },
   {
@@ -4983,7 +4983,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 99,
-      "note": "ZI 13 l.306-310, l.316"
+      "note": "ZI 13 l.304-308, l.314"
     }
   },
   {
@@ -5316,7 +5316,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 135,
-      "note": "MDG 15 l.335-341 — le moteur porte le +1 DR de Surplus au VENDEUR ; le RAW l'accorde aux « Tests de Marchandage entrepris pour acheter des marchandises dans la colonne Surplus » (« car les vendeurs locaux peuvent toujours se permettre d'offrir de bons prix sur ce type de cargaison ») : écart ouvert en #3002"
+      "note": "MDG 15 l.334-340 — le moteur porte le +1 DR de Surplus au VENDEUR ; le RAW l'accorde aux « Tests de Marchandage entrepris pour acheter des marchandises dans la colonne Surplus » (« car les vendeurs locaux peuvent toujours se permettre d'offrir de bons prix sur ce type de cargaison ») : écart ouvert en #3002"
     }
   },
   {
@@ -5333,7 +5333,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 136,
-      "note": "MDG 15 l.385-397"
+      "note": "MDG 15 l.384-396"
     }
   },
   {
@@ -5350,7 +5350,7 @@
     "source": {
       "book": "lustria",
       "page": 211,
-      "note": "Lustria 86 l.40 ; LDB 59 l.43 ; MDG 15 l.337"
+      "note": "Lustria 86 l.40 ; LDB 59 l.43 ; MDG 15 l.336"
     }
   },
   {
@@ -5367,7 +5367,7 @@
     "source": {
       "book": "lustria",
       "page": 211,
-      "note": "Lustria 86 l.40 ; LDB 59 l.43 ; MDG 15 l.337"
+      "note": "Lustria 86 l.40 ; LDB 59 l.43 ; MDG 15 l.336"
     }
   },
   {
@@ -5503,7 +5503,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 136,
-      "note": "MDG 15 l.366-372"
+      "note": "MDG 15 l.365-371"
     }
   },
   {
@@ -5747,7 +5747,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 161,
-      "note": "VDM 12 l.389, l.423"
+      "note": "VDM 12 l.387, l.421"
     }
   },
   {

@@ -8,7 +8,6 @@ import type {
   CharKey,
   Combatant,
   TalentInstance,
-  Destinee,
 } from './types';
 
 const sommeDesBonus = (hero: PorteurDeTalents, termes: readonly { bonusOf: CharKey }[], cat: Catalogue): number =>
@@ -73,17 +72,21 @@ export function interditALEspece(porteur: Pick<Combatant, 'species'>, quoi: 'ski
 
 /** Le Talent de `hero` qui prédit sa mort, et ce qu'il en fait ; `undefined` sans lui. LDB 10 l.315 ; CRB 021 l.203 */
 export function talentDeDestinee(hero: Pick<PorteurDeTalents, 'talents'>, cat: Catalogue = catalogueDuProcessus()) {
-  for (const { talentId, times, spec } of hero.talents ?? []) {
+  for (const { talentId, times } of hero.talents ?? []) {
     const destinee = entreeDe('talents', talentId, cat)?.destinee;
-    if (destinee && times > 0) return { ...destinee, talentId, spec };
+    if (destinee && times > 0) return { ...destinee, talentId };
   }
   return undefined;
 }
 
-/** La prédiction de la mort de `hero` : la sienne, sinon celle que nomme son Talent. LDB 10 l.315 ; CRB 021 l.203 */
-export function destineeDe(hero: Pick<Combatant, 'talents' | 'destinee'>, cat: Catalogue = catalogueDuProcessus()): Destinee | undefined {
-  const spec = hero.destinee ? undefined : talentDeDestinee(hero, cat)?.spec;
-  return spec ? { nature: 'convenue', texte: spec } : hero.destinee;
+/** La mort que le Talent `talentId` de `hero` lui prédit en toutes lettres. LDB 10 l.315 ; CRB 021 l.203 */
+export const predictionDuTalent = ({ destinee }: Pick<Combatant, 'destinee'>, talentId: string, cat: Catalogue): string | undefined =>
+  (destinee?.nature === 'convenue' && entreeDe('talents', talentId, cat)?.destinee ? destinee.texte : undefined);
+
+/** La prédiction qu'écrivent les Talents `ecrits` d'un profil ou d'une fiche, au porteur qui en naît. LDB 10 l.315 ; CRB 021 l.203 */
+export function predictionEcrite(ecrits: readonly { prediction?: string }[]): Pick<Combatant, 'destinee'> {
+  const texte = ecrits.find((t) => t.prediction !== undefined)?.prediction;
+  return texte === undefined ? {} : { destinee: { nature: 'convenue', texte } };
 }
 
 /** Le porteur a-t-il atteint le Maxi du Talent, ou celui de sa spécialisation `spec` (`talentMaxById`) ? LDB 10 l.18, l.570 ; DPG 21 l.49 */
@@ -113,7 +116,7 @@ export const DATASET_DU_TENU = { talent: 'talents', trait: 'traits', skill: 'ski
 const exclusDe = (r: TenuParLePorteur, cat: Catalogue): readonly TenuParLePorteur[] => entreeDe(DATASET_DU_TENU[r.type], r.id, cat)?.incompatible ?? [];
 
 /** Le Talent, le Trait ou la Compétence que tient `porteur` et qui lui ferme l'acquisition de `vise`, que l'un ou l'autre le
- *  déclare (`incompatible`) ; `null` sans lui. CRB 021 l.394 ; CRB 115 l.174 ; VDM 03 l.523 */
+ *  déclare (`incompatible`) ; `null` sans lui. CRB 021 l.394 ; CRB 115 l.174 ; VDM 03 l.522 */
 export function incompatibiliteDe(porteur: Pick<PorteurDeTalents, 'talents' | 'skills' | 'traits'>, vise: RefTypee<'talent' | 'skill'>, cat: Catalogue = catalogueDuProcessus()): TenuParLePorteur | null {
   const tenus: TenuParLePorteur[] = [
     ...(porteur.talents ?? []).map((x) => ({ type: 'talent' as const, id: x.talentId })),

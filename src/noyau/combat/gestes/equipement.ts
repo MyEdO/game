@@ -255,7 +255,7 @@ export function gestesDEquipement(get: Get, set: Set) {
       set({ battle: { ...battle, action: null } });
       ouvrirLeSoin(get, set, voulu ?? soinOuvert(get(), healer, target, ouverture));
     },
-    // ── Contre-mesure « Asperger d'eau » (MDG 16 l.19, #497 ; VDM 10 l.314) ──
+    // ── Contre-mesure « Asperger d'eau » (MDG 16 l.19, #497 ; VDM 10 l.313) ──
 
     /** « Asperger d'eau » : Action DIRECTE (aucun jet, aucune modale) — pose `wateredThisRound` sur
      *  la cible, lui joue ses effets `onAsperge`, dépense le contenant et l'Action. `cibleId` explicite (choix

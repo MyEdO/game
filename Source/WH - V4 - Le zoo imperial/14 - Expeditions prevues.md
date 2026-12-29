@@ -65,34 +65,34 @@ Vous trouverez dans les pages suivantes les feuilles de Personnages prétirés, 
 
 #### COMPÉTENCES DE BASE
 
-| Nom                   | Carac. |    |    | Aug. Comp. |  |
-|-----------------------|--------|----|----|------------|--|
-| Art                   | Dex    | 44 |    | 44         |  |
-| Athlétisme            | Ag     | 29 |    | 29         |  |
-| Calme                 | FM     | 30 | 8  | 38         |  |
-| Charme                | Soc    | 41 |    | 41         |  |
-| Chevaucher            | Ag     | 29 |    | 29         |  |
-| Commandement          | Soc    | 41 |    | 41         |  |
-| Conduite d'attelage   | Ag     | 29 |    | 29         |  |
-| Corps à corps (base)  | CC     | 24 |    | 24         |  |
-| Corps à corps         | CC     | 24 |    | 24         |  |
-| Discrétion            | Ag     | 29 |    | 29         |  |
-| Divertissement        | Soc    | 41 |    | 41         |  |
-| Emprise animaux       | FM     | 30 |    | 30         |  |
-| Escalade              | F      | 36 | 5  | 41         |  |
-| Esquive               | Ag     | 29 |    | 29         |  |
-| Intimidation          | F      | 36 |    | 36         |  |
-| Intuition             | I      | 43 | 5  | 48         |  |
-| Marchandage           | Soc    | 41 | 5  | 46         |  |
-| Orientation           | I      | 43 |    | 43         |  |
-| Pari                  | Int    | 31 |    | 31         |  |
-| Perception            | I      | 43 | 10 | 53         |  |
-| Ragot                 | Soc    | 41 | 15 | 56         |  |
-| Ramer                 | F      | 36 |    | 36         |  |
-| Résistance            | E      | 38 | 5  | 43         |  |
-| Résistance à l'alcool | E      | 38 | 5  | 43         |  |
-| Subornation           | Soc    | 41 |    | 41         |  |
-| Survie en extérieur   | Int    | 31 |    | 31         |  |
+| Nom                   | Carac. |    |    | Aug. Comp. |
+|-----------------------|--------|----|----|------------|
+| Art                   | Dex    | 44 |    | 44         |
+| Athlétisme            | Ag     | 29 |    | 29         |
+| Calme                 | FM     | 30 | 8  | 38         |
+| Charme                | Soc    | 41 |    | 41         |
+| Chevaucher            | Ag     | 29 |    | 29         |
+| Commandement          | Soc    | 41 |    | 41         |
+| Conduite d'attelage   | Ag     | 29 |    | 29         |
+| Corps à corps (base)  | CC     | 24 |    | 24         |
+| Corps à corps         | CC     | 24 |    | 24         |
+| Discrétion            | Ag     | 29 |    | 29         |
+| Divertissement        | Soc    | 41 |    | 41         |
+| Emprise animaux       | FM     | 30 |    | 30         |
+| Escalade              | F      | 36 | 5  | 41         |
+| Esquive               | Ag     | 29 |    | 29         |
+| Intimidation          | F      | 36 |    | 36         |
+| Intuition             | I      | 43 | 5  | 48         |
+| Marchandage           | Soc    | 41 | 5  | 46         |
+| Orientation           | I      | 43 |    | 43         |
+| Pari                  | Int    | 31 |    | 31         |
+| Perception            | I      | 43 | 10 | 53         |
+| Ragot                 | Soc    | 41 | 15 | 56         |
+| Ramer                 | F      | 36 |    | 36         |
+| Résistance            | E      | 38 | 5  | 43         |
+| Résistance à l'alcool | E      | 38 | 5  | 43         |
+| Subornation           | Soc    | 41 |    | 41         |
+| Survie en extérieur   | Int    | 31 |    | 31         |
 
 #### RICHESSE DE DÉPART
 
@@ -106,17 +106,15 @@ Vous commencez avec 3d10 pistoles d'argent
 
 #### COMP. GROUPÉES ET AVANCÉES
 
-| Nom                  |     | Carac. |    | Aug. Comp. |  |
-|----------------------|-----|--------|----|------------|--|
-| Discrétion (Urbaine) | Ag  | 29     | 5  | 34         |  |
-| Évaluation           | Int | 31     | 8  | 39         |  |
-| Langue (Classique)   | Int | 31     | 5  | 36         |  |
-| Projectiles (Arc)    | CT  | 29     | 5  | 34         |  |
-| Soin aux animaux     | Int | 31     | 3  | 34         |  |
-| Langue (Tiléen)      | Int | 31     | 10 | 41         |  |
-| Art (Peinture)       | Dex | 44     | 10 | 50         |  |
-|                      |     |        |    |            |  |
-|                      |     |        |    |            |  |
+| Nom                  |     | Carac. |    | Aug. Comp. |
+|----------------------|-----|--------|----|------------|
+| Discrétion (Urbaine) | Ag  | 29     | 5  | 34         |
+| Évaluation           | Int | 31     | 8  | 39         |
+| Langue (Classique)   | Int | 31     | 5  | 36         |
+| Projectiles (Arc)    | CT  | 29     | 5  | 34         |
+| Soin aux animaux     | Int | 31     | 3  | 34         |
+| Langue (Tiléen)      | Int | 31     | 10 | 41         |
+| Art (Peinture)       | Dex | 44     | 10 | 50         |
 
 #### POSSESSIONS
 
@@ -127,27 +125,24 @@ Vous commencez avec 3d10 pistoles d'argent
 | Rames de papier       | (jamais envoyées)            |
 | Nécessaire d'écriture | Arc et 12 flèches            |
 | Pinceau               |                              |
-|                       |                              |
 
 #### TALENTS
 
-| Nom                 | Nbre<br>pris | Description                                           |  |  |  |  |
-|---------------------|--------------|-------------------------------------------------------|--|--|--|--|
-| Affable             | 1            | +5 Soc, déjà inclus                                   |  |  |  |  |
-| Âme pure            | 1            | Vous résistez à la Corruption                         |  |  |  |  |
-| Artiste             | 1            | Vous savez dessiner                                   |  |  |  |  |
-| Destinée            | 1            | Une mort silencieuse, mais pas<br>passée sous silence |  |  |  |  |
-| Lire/Écrire         | 1            | Vous savez lire et écrire                             |  |  |  |  |
-| Oreille absolue     | 1            | Vous avez une belle voix                              |  |  |  |  |
-| Sens aiguisé (Ouïe) | 1            | Erich entend des bruits<br>imperceptibles             |  |  |  |  |
+| Nom                 | Nbre<br>pris | Description                                           |
+|---------------------|--------------|-------------------------------------------------------|
+| Affable             | 1            | +5 Soc, déjà inclus                                   |
+| Âme pure            | 1            | Vous résistez à la Corruption                         |
+| Artiste             | 1            | Vous savez dessiner                                   |
+| Destinée            | 1            | Une mort silencieuse, mais pas<br>passée sous silence |
+| Lire/Écrire         | 1            | Vous savez lire et écrire                             |
+| Oreille absolue     | 1            | Vous avez une belle voix                              |
+| Sens aiguisé (Ouïe) | 1            | Erich entend des bruits<br>imperceptibles             |
 
 #### ARMURE
 
-| Nom                 | Localisation | Enc | PA | Atouts / Défauts |  |  |
-|---------------------|--------------|-----|----|------------------|--|--|
-| Justaucorps de cuir | Corps        | 1   | 1  |                  |  |  |
-|                     |              |     |    |                  |  |  |
-|                     |              |     |    |                  |  |  |
+| Nom                 | Localisation | Enc | PA | Atouts / Défauts |
+|---------------------|--------------|-----|----|------------------|
+| Justaucorps de cuir | Corps        | 1   | 1  |                  |
 
 #### ARMES
 
@@ -155,15 +150,14 @@ Vous commencez avec 3d10 pistoles d'argent
 |-----------|--------|-----|----------------|--------|------------------|
 | Arc court | Arc    | 1   | 50             | +5     |                  |
 | Dague     | Base   | 0   | Très courte    | +5     |                  |
-|           |        |     |                |        |                  |
 
-| RICHESSES |  | ENCOMBREMENT |   |  |  |  |
-|-----------|--|--------------|---|--|--|--|
-|           |  | Armes        | 1 |  |  |  |
-| sc        |  | Armure       | 1 |  |  |  |
-| /-        |  | Possessions  | 2 |  |  |  |
-|           |  | Enc. max     | 6 |  |  |  |
-| CO        |  |              |   |  |  |  |
+| RICHESSES | ENCOMBREMENT |   |
+|-----------|--------------|---|
+|           | Armes        | 1 |
+| sc        | Armure       | 1 |
+| /-        | Possessions  | 2 |
+|           | Enc. max     | 6 |
+| CO        |              |   |
 
 Total 4
 
@@ -231,44 +225,44 @@ APOTHICAIRE
 | Augmentation     |    |    |    | 5  |    |    | 5      | 10         |            | 5      |             | MOUVEMENT                           |                          |
 | Courantes        | 44 | 33 | 24 | 51 | 31 | 19 | 44     | 46         | 55         | 25     | Mouvement   | Marche<br>3<br>6                    | Course<br>12             |
 
-| COMPÉTENCES DE BASE |  |  |
-|---------------------|--|--|
-|---------------------|--|--|
+| COMPÉTENCES DE BASE |
+|---------------------|
+|---------------------|
 
-| Nom                   |     | Carac. |    | Aug. Comp. |  |  |  |
-|-----------------------|-----|--------|----|------------|--|--|--|
-| Art                   | Dex | 44     |    | 44         |  |  |  |
-| Athlétisme            | Ag  | 19     |    | 19         |  |  |  |
-| Calme                 | FM  | 55     | 5  | 60         |  |  |  |
-| Charme                | Soc | 25     | 5  | 30         |  |  |  |
-| Chevaucher            | Ag  | 19     |    | 19         |  |  |  |
-| Commandement          | Soc | 25     |    | 25         |  |  |  |
-| Conduite d'attelage   | Ag  | 19     |    | 19         |  |  |  |
-| Corps à corps (base)  | CC  | 44     | 3  | 47         |  |  |  |
-| Corps à corps         | CC  | 44     |    | 44         |  |  |  |
-| Discrétion            | Ag  | 19     |    | 19         |  |  |  |
-| Divertissement        | Soc | 25     |    | 25         |  |  |  |
-| Emprise animaux       | FM  | 55     |    | 55         |  |  |  |
-| Escalade              | F   | 24     |    | 24         |  |  |  |
-| Esquive               | Ag  | 19     |    | 19         |  |  |  |
-| Intimidation          | F   | 24     |    | 24         |  |  |  |
-| Intuition             | I   | 31     |    | 31         |  |  |  |
-| Marchandage           | Soc | 25     | 5  | 30         |  |  |  |
-| Orientation           | I   | 31     |    | 31         |  |  |  |
-| Pari                  | Int | 46     |    | 46         |  |  |  |
-| Perception            | I   | 31     | 5  | 36         |  |  |  |
-| Ragot                 | Soc | 25     |    | 25         |  |  |  |
-| Ramer                 | F   | 24     |    | 24         |  |  |  |
-| Résistance            | E   | 51     | 5  | 56         |  |  |  |
-| Résistance à l'alcool | E   | 51     | 10 | 61         |  |  |  |
-| Subornation           | Soc | 25     |    | 25         |  |  |  |
-| Survie en extérieur   | Int | 46     |    | 46         |  |  |  |
+| Nom                   |     | Carac. |    | Aug. Comp. |
+|-----------------------|-----|--------|----|------------|
+| Art                   | Dex | 44     |    | 44         |
+| Athlétisme            | Ag  | 19     |    | 19         |
+| Calme                 | FM  | 55     | 5  | 60         |
+| Charme                | Soc | 25     | 5  | 30         |
+| Chevaucher            | Ag  | 19     |    | 19         |
+| Commandement          | Soc | 25     |    | 25         |
+| Conduite d'attelage   | Ag  | 19     |    | 19         |
+| Corps à corps (base)  | CC  | 44     | 3  | 47         |
+| Corps à corps         | CC  | 44     |    | 44         |
+| Discrétion            | Ag  | 19     |    | 19         |
+| Divertissement        | Soc | 25     |    | 25         |
+| Emprise animaux       | FM  | 55     |    | 55         |
+| Escalade              | F   | 24     |    | 24         |
+| Esquive               | Ag  | 19     |    | 19         |
+| Intimidation          | F   | 24     |    | 24         |
+| Intuition             | I   | 31     |    | 31         |
+| Marchandage           | Soc | 25     | 5  | 30         |
+| Orientation           | I   | 31     |    | 31         |
+| Pari                  | Int | 46     |    | 46         |
+| Perception            | I   | 31     | 5  | 36         |
+| Ragot                 | Soc | 25     |    | 25         |
+| Ramer                 | F   | 24     |    | 24         |
+| Résistance            | E   | 51     | 5  | 56         |
+| Résistance à l'alcool | E   | 51     | 10 | 61         |
+| Subornation           | Soc | 25     |    | 25         |
+| Survie en extérieur   | Int | 46     |    | 46         |
 
 #### RICHESSE DE DÉPART
 
-|          | Vous commencez avec 1d10 pistoles |  |  |
-|----------|-----------------------------------|--|--|
-| d'argent |                                   |  |  |
+|          | Vous commencez avec 1d10 pistoles |
+|----------|-----------------------------------|
+| d'argent |                                   |
 
 1 Couronne d'Or (CO)
 
@@ -294,9 +288,6 @@ CO
 | Savoir (Chimie)       | Int | 46     | 5  | 51         |
 | Savoir (Remèdes)      | Int | 46     | 10 | 56         |
 | Savoir (Plantes)      | Int | 46     | 5  | 51         |
-|                       |     |        |    |            |
-|                       |     |        |    |            |
-|                       |     |        |    |            |
 
 #### POSSESSIONS
 
@@ -308,36 +299,31 @@ CO
 | Nécessaire d'écriture | Outils professionnels   |
 | 9 parchemins          | (Apothicaire)           |
 |                       | Canne à pêche           |
-|                       |                         |
 
 #### TALENTS
 
-| Nom                   | Nbre<br>pris | Description                                             |  |  |
-|-----------------------|--------------|---------------------------------------------------------|--|--|
-| Concocter             | 1            | Une Activité Artisanat gratuite                         |  |  |
-| Costaud               | 1            | Encombrement x2 (inclus)                                |  |  |
-| Déterminé             | 1            | +1 BF pendant une Charge                                |  |  |
-| Lire/Écrire           | 1            | Vous savez lire et écrire                               |  |  |
-| Résistance à la Magie | 1            | -2 DR aux sorts qui vous affectent                      |  |  |
-| Vision nocturne       | 1            | Vous voyez bien dans l'obscurité<br>d'origine naturelle |  |  |
-|                       |              |                                                         |  |  |
+| Nom                   | Nbre<br>pris | Description                                             |
+|-----------------------|--------------|---------------------------------------------------------|
+| Concocter             | 1            | Une Activité Artisanat gratuite                         |
+| Costaud               | 1            | Encombrement x2 (inclus)                                |
+| Déterminé             | 1            | +1 BF pendant une Charge                                |
+| Lire/Écrire           | 1            | Vous savez lire et écrire                               |
+| Résistance à la Magie | 1            | -2 DR aux sorts qui vous affectent                      |
+| Vision nocturne       | 1            | Vous voyez bien dans l'obscurité<br>d'origine naturelle |
 
 #### ARMURE
 
 | Nom           | Localisation | Enc | PA | Atouts / Défauts |
 |---------------|--------------|-----|----|------------------|
 | Veste de cuir | Corps, Bras  | 1   | 1  |                  |
-|               |              |     |    |                  |
-|               |              |     |    |                  |
-|               |              |     |    |                  |
 
 #### ARMES
 
-| Nom      | Groupe   | Enc | Portée/Allonge | Dégâts | Atouts / Défauts |  |
-|----------|----------|-----|----------------|--------|------------------|--|
-| Épée     | Base     | 1   | Moyenne        | +6     |                  |  |
-| Dague    | Base     | 0   | Très courte    | +4     |                  |  |
-| Arbalète | Arbalète | 2   | 60             | +9     | Recharge 1       |  |
+| Nom      | Groupe   | Enc | Portée/Allonge | Dégâts | Atouts / Défauts |
+|----------|----------|-----|----------------|--------|------------------|
+| Épée     | Base     | 1   | Moyenne        | +6     |                  |
+| Dague    | Base     | 0   | Très courte    | +4     |                  |
+| Arbalète | Arbalète | 2   | 60             | +9     | Recharge 1       |
 
 #### RICHESSES **sc** ENCOMBREMENT Armes 3 Armure 0
 
@@ -398,34 +384,33 @@ CHASSEUR
 | Augmentation     |    | 5  | 5  | 5  |        |            | 5   |            |    |        |             |   | MOUVEMENT                           |                  |        |                          |      |
 | Courantes        | 45 | 57 | 36 | 35 | 55     | 40         | 47  | 41         | 38 | 31     | Mouvement   | 5 | Marche                              | 10               | Course |                          | 20   |
 
-| Nom                   |     | Carac. |    | Aug. Comp.<br>47 |  |
-|-----------------------|-----|--------|----|------------------|--|
-| Art                   | Dex | 47     |    |                  |  |
-| Athlétisme            | Ag  | 40     |    | 40               |  |
-| Calme                 | FM  | 38     | 5  | 43               |  |
-| Charme                | Soc | 31     |    | 31               |  |
-| Chevaucher            | Ag  | 40     |    | 40               |  |
-| Commandement          | Soc | 31     |    | 31               |  |
-| Conduite d'attelage   | Ag  | 40     |    | 40               |  |
-| Corps à corps (Base)  | CC  | 45     | 5  | 50               |  |
-| Corps à corps         | CC  | 45     |    | 45               |  |
-| Discrétion            | Ag  | 40     |    | 40               |  |
-| Divertissement        | Soc | 31     |    | 31               |  |
-| Emprise animaux       | FM  | 38     | 5  | 43               |  |
-| Escalade              | F   | 36     | 10 | 46               |  |
-| Esquive               | Ag  | 40     |    | 40               |  |
-| Intimidation          | F   | 36     | 3  | 39               |  |
-| Intuition             | I   | 55     |    | 55               |  |
-| Marchandage           | Soc | 31     |    | 31               |  |
-| Orientation           | I   | 55     |    | 55               |  |
-| Pari                  | Int | 41     |    | 41               |  |
-| Perception            | I   | 55     | 5  | 60               |  |
-| Ragot                 | Soc | 31     |    | 31               |  |
-| Ramer                 | F   | 36     |    | 36               |  |
-| Résistance            | E   | 35     | 10 | 45               |  |
-| Résistance à l'alcool | E   | 35     |    | 35               |  |
-| Subornation           | Soc | 31     |    | 31               |  |
-|                       |     |        |    |                  |  |
+| Nom                   |     | Carac. |    | Aug. Comp.<br>47 |
+|-----------------------|-----|--------|----|------------------|
+| Art                   | Dex | 47     |    |                  |
+| Athlétisme            | Ag  | 40     |    | 40               |
+| Calme                 | FM  | 38     | 5  | 43               |
+| Charme                | Soc | 31     |    | 31               |
+| Chevaucher            | Ag  | 40     |    | 40               |
+| Commandement          | Soc | 31     |    | 31               |
+| Conduite d'attelage   | Ag  | 40     |    | 40               |
+| Corps à corps (Base)  | CC  | 45     | 5  | 50               |
+| Corps à corps         | CC  | 45     |    | 45               |
+| Discrétion            | Ag  | 40     |    | 40               |
+| Divertissement        | Soc | 31     |    | 31               |
+| Emprise animaux       | FM  | 38     | 5  | 43               |
+| Escalade              | F   | 36     | 10 | 46               |
+| Esquive               | Ag  | 40     |    | 40               |
+| Intimidation          | F   | 36     | 3  | 39               |
+| Intuition             | I   | 55     |    | 55               |
+| Marchandage           | Soc | 31     |    | 31               |
+| Orientation           | I   | 55     |    | 55               |
+| Pari                  | Int | 41     |    | 41               |
+| Perception            | I   | 55     | 5  | 60               |
+| Ragot                 | Soc | 31     |    | 31               |
+| Ramer                 | F   | 36     |    | 36               |
+| Résistance            | E   | 35     | 10 | 45               |
+| Résistance à l'alcool | E   | 35     |    | 35               |
+| Subornation           | Soc | 31     |    | 31               |
 
 | RICHESSE DE DÉPART                              |                                                                                  |
 |-------------------------------------------------|----------------------------------------------------------------------------------|
@@ -433,27 +418,25 @@ CHASSEUR
 
 Survie en extérieur Int 41 10 51
 
-| Nom                    | Carac. |    |    | Aug. Comp. |  |
-|------------------------|--------|----|----|------------|--|
-| Discrétion (Rurale)    | Ag     | 40 | 10 | 50         |  |
-| Divertissement (Chant) | Soc    | 31 | 5  | 36         |  |
-| Langue (Elthárin)      | Int    | 41 | 5  | 46         |  |
-| Piégeage               | Dex    | 47 | 5  | 52         |  |
-| Projectiles (Fronde)   | CT     | 57 | 5  | 62         |  |
-| Projectiles (Arc)      | CT     | 57 | 10 | 67         |  |
-| Savoir (Bêtes)         | Int    | 41 | 5  | 46         |  |
-|                        |        |    |    |            |  |
+| Nom                    | Carac. |    |    | Aug. Comp. |
+|------------------------|--------|----|----|------------|
+| Discrétion (Rurale)    | Ag     | 40 | 10 | 50         |
+| Divertissement (Chant) | Soc    | 31 | 5  | 36         |
+| Langue (Elthárin)      | Int    | 41 | 5  | 46         |
+| Piégeage               | Dex    | 47 | 5  | 52         |
+| Projectiles (Fronde)   | CT     | 57 | 5  | 62         |
+| Projectiles (Arc)      | CT     | 57 | 10 | 67         |
+| Savoir (Bêtes)         | Int    | 41 | 5  | 46         |
 
-| TALENTS            |              |                                                                    |  |  |  |
-|--------------------|--------------|--------------------------------------------------------------------|--|--|--|
-| Nom                | Nbre<br>pris | Description                                                        |  |  |  |
-| Dur à cuire        | 1            | Ajoutez votre BE aux Blessures                                     |  |  |  |
-| Foulée (Forêt)     | 1            | Aucune pénalité de déplacement                                     |  |  |  |
-| Lire/Écrire        | 1            | Vous savez lire et écrire                                          |  |  |  |
-| Nomade             | 1            | Vous avez plus de facilité à vous<br>cacher dans les zones rurales |  |  |  |
-| Sens aiguisé (Vue) | 1            | Vous remarquez des choses<br>imperceptibles                        |  |  |  |
-| Vision nocturne    | 1            | Vous voyez bien dans l'obscurité<br>d'origine naturelle            |  |  |  |
-|                    |              |                                                                    |  |  |  |
+| TALENTS            |              |                                                                    |
+|--------------------|--------------|--------------------------------------------------------------------|
+| Nom                | Nbre<br>pris | Description                                                        |
+| Dur à cuire        | 1            | Ajoutez votre BE aux Blessures                                     |
+| Foulée (Forêt)     | 1            | Aucune pénalité de déplacement                                     |
+| Lire/Écrire        | 1            | Vous savez lire et écrire                                          |
+| Nomade             | 1            | Vous avez plus de facilité à vous<br>cacher dans les zones rurales |
+| Sens aiguisé (Vue) | 1            | Vous remarquez des choses<br>imperceptibles                        |
+| Vision nocturne    | 1            | Vous voyez bien dans l'obscurité<br>d'origine naturelle            |
 
 POSSESSIONS
 
@@ -467,24 +450,25 @@ Cape Vêtements Dague Bourse
 
 **Nom Groupe Enc Portée/Allonge Dégâts Atouts / Défauts** Arc elfique Arc 2 150 +7 Dévastatrice, Pointue
 
-| Dague     | Base        | 0            | Très courte | +5 |  |  |
-|-----------|-------------|--------------|-------------|----|--|--|
-| RICHESSES |             | ENCOMBREMENT |             |    |  |  |
-| sc        | Armes       | 3            | BF          | 3  |  |  |
-|           | Armure      | 0            | BEx2        | 6  |  |  |
-| /-        | Possessions | 2            | BFM         | 3  |  |  |
-| CO        | Enc. max    | 6            | Dur à cuire | 3  |  |  |
-|           | Total       | 5            | Blessures   | 15 |  |  |
+| Dague     | Base        | 0            | Très courte | +5 |
+|-----------|-------------|--------------|-------------|----|
+| RICHESSES |             | ENCOMBREMENT |             |    |
+| sc        | Armes       | 3            | BF          | 3  |
+|           | Armure      | 0            | BEx2        | 6  |
+| /-        | Possessions | 2            | BFM         | 3  |
+| CO        | Enc. max    | 6            | Dur à cuire | 3  |
+|           | Total       | 5            | Blessures   | 15 |
 
 Épée Base 1 Moyenne +7
 
-|             |    | BLESSURES |  |
-|-------------|----|-----------|--|
-| BF          | 3  |           |  |
-| BEx2        | 6  |           |  |
-| BFM         | 3  |           |  |
-| Dur à cuire | 3  |           |  |
-| Blessures   | 15 |           |  |
+#### BLESSURES
+
+| BF          | 3  |
+|-------------|----|
+| BEx2        | 6  |
+| BFM         | 3  |
+| Dur à cuire | 3  |
+| Blessures   | 15 |
 
 <span id="page-129-0" data-folio="127"></span>
 #### APPARENCE ET PERSONNALITÉ
@@ -537,11 +521,10 @@ NOTES
 | Augmentation     |    |    |    | 5  | 5  |    |     | 5   | 5  |        |
 | Courantes        | 32 | 28 | 30 | 43 | 31 | 31 | 31  | 47  | 36 | 27     |
 
-| DESTIN |   | RÉSILIENCE |                                     |                      |  |  |
-|--------|---|------------|-------------------------------------|----------------------|--|--|
-| Destin | 3 |            | Résilience Détermination Motivation |                      |  |  |
-| Chance | 3 | 3          | 3                                   | Éduquer mon prochain |  |  |
-|        |   |            |                                     |                      |  |  |
+| DESTIN |   | RÉSILIENCE |                                     |                      |
+|--------|---|------------|-------------------------------------|----------------------|
+| Destin | 3 |            | Résilience Détermination Motivation |                      |
+| Chance | 3 | 3          | 3                                   | Éduquer mon prochain |
 
 EXPÉRIENCE Actuelle Dépensée **Totale** 0 1000 1000
 
@@ -599,25 +582,21 @@ Vêtements Dague Bourse Besace Nécessaire d'écriture 30 parchemins Livres de r
 
 #### TALENTS
 
-| Nom                 | Nbre<br>pris | Description                                                                    |  |  |
-|---------------------|--------------|--------------------------------------------------------------------------------|--|--|
-| Destinée            | 1            | Le limier réclame du cuivre                                                    |  |  |
-| Identité secrète    | 1            | Vous possédez un alter ego secret                                              |  |  |
-| Lire/Écrire         | 1            | Vous savez lire et ércire                                                      |  |  |
-| Noblesse            | 1            | Vous êtes de noble naissance                                                   |  |  |
-| Noctambule          | 1            | Vous pouvez inverser le résultat des<br>Tests de Résistance à l'alcool échoués |  |  |
-| Perspicace          | 1            | +5 Int, déjà inclus                                                            |  |  |
-| Sens aiguisé (Ouïe) | 1            | Vous entendez des bruits<br>imperceptibles                                     |  |  |
-| Sixième sens        | 1            | Le MJ peut vous avertir d'un<br>danger                                         |  |  |
+| Nom                 | Nbre<br>pris | Description                                                                    |
+|---------------------|--------------|--------------------------------------------------------------------------------|
+| Destinée            | 1            | Le limier réclame du cuivre                                                    |
+| Identité secrète    | 1            | Vous possédez un alter ego secret                                              |
+| Lire/Écrire         | 1            | Vous savez lire et ércire                                                      |
+| Noblesse            | 1            | Vous êtes de noble naissance                                                   |
+| Noctambule          | 1            | Vous pouvez inverser le résultat des<br>Tests de Résistance à l'alcool échoués |
+| Perspicace          | 1            | +5 Int, déjà inclus                                                            |
+| Sens aiguisé (Ouïe) | 1            | Vous entendez des bruits<br>imperceptibles                                     |
+| Sixième sens        | 1            | Le MJ peut vous avertir d'un<br>danger                                         |
 
 #### ARMURE
 
-| Nom | Localisation | Enc | PA | Atouts / Défauts |  |
-|-----|--------------|-----|----|------------------|--|
-|     |              |     |    |                  |  |
-|     |              |     |    |                  |  |
-|     |              |     |    |                  |  |
-|     |              |     |    |                  |  |
+| Nom | Localisation | Enc | PA | Atouts / Défauts |
+|-----|--------------|-----|----|------------------|
 
 #### ARMES
 
@@ -625,7 +604,6 @@ Vêtements Dague Bourse Besace Nécessaire d'écriture 30 parchemins Livres de r
 |---------|---------|-----|----------------|--------|----------------------------|
 | Dague   | Base    | 0   | Très courte    | +5     |                            |
 | Rapière | Escrime | 1   | Longue         | +7     | Empaleuse, Raffiné, Rapide |
-|         |         |     |                |        |                            |
 
 #### RICHESSE DE DÉPART
 
@@ -645,13 +623,13 @@ CO
 
 = 240 sous de cuivre (sc)
 
-| ENCOMBREMENT |   |  |  |
-|--------------|---|--|--|
-| Armes        | 1 |  |  |
-| Armure       | 0 |  |  |
-| Possessions  | 2 |  |  |
-| Enc. max     | 6 |  |  |
-| 3<br>Total   |   |  |  |
+| ENCOMBREMENT |   |
+|--------------|---|
+| Armes        | 1 |
+| Armure       | 0 |
+| Possessions  | 2 |
+| Enc. max     | 6 |
+| 3<br>Total   |   |
 
 #### BLESSURES
 
@@ -711,37 +689,35 @@ GLADIATEUR
 | Augmentation | 5        |          |         | 5                | 5       | 5        |           |           |    |              |                            | MOUVEMENT                                                                                                       |
 | Courantes    | 46       | 31       | 43      | 41               | 33      | 39       | 25        | 31        | 34 | 26           | Mouvement                  | 4<br>Marche<br>8<br>Course<br>16                                                                                |
 
-| Nom                   |     | Carac. |    | Aug. Comp. |  |
-|-----------------------|-----|--------|----|------------|--|
-| Art                   | Dex | 25     |    | 25         |  |
-| Athlétisme            | Ag  | 39     | 5  | 44         |  |
-| Calme                 | FM  | 34     | 5  | 39         |  |
-| Charme                | Soc | 26     |    | 26         |  |
-| Chevaucher            | Ag  | 39     |    | 39         |  |
-| Commandement          | Soc | 26     |    | 26         |  |
-| Conduite d'attelage   | Ag  | 39     |    | 39         |  |
-| Corps à corps (Base)  | CC  | 46     | 12 | 58         |  |
-| Corps à corps         | CC  | 46     |    | 46         |  |
-| Discrétion            | Ag  | 39     |    | 39         |  |
-| Divertissement        | Soc | 26     |    | 26         |  |
-| Emprise animaux       | FM  | 34     | 3  | 37         |  |
-| Escalade              | F   | 43     |    | 43         |  |
-| Esquive               | Ag  | 39     | 5  | 44         |  |
-| Intimidation          | F   | 43     | 8  | 51         |  |
-| Intuition             | I   | 33     |    | 33         |  |
-| Marchandage           | Soc | 26     | 5  | 31         |  |
-| Orientation           | I   | 33     |    | 33         |  |
-| Pari                  | Int | 31     |    | 31         |  |
-| Perception            | I   | 33     | 5  | 38         |  |
-| Ragot                 | Soc | 26     | 8  | 34         |  |
-| Ramer                 | F   | 43     |    | 43         |  |
-| Résistance            | E   | 41     | 5  | 46         |  |
-| Résistance à l'alcool | E   | 41     |    | 41         |  |
-|                       |     |        |    |            |  |
+| Nom                   |     | Carac. |    | Aug. Comp. |
+|-----------------------|-----|--------|----|------------|
+| Art                   | Dex | 25     |    | 25         |
+| Athlétisme            | Ag  | 39     | 5  | 44         |
+| Calme                 | FM  | 34     | 5  | 39         |
+| Charme                | Soc | 26     |    | 26         |
+| Chevaucher            | Ag  | 39     |    | 39         |
+| Commandement          | Soc | 26     |    | 26         |
+| Conduite d'attelage   | Ag  | 39     |    | 39         |
+| Corps à corps (Base)  | CC  | 46     | 12 | 58         |
+| Corps à corps         | CC  | 46     |    | 46         |
+| Discrétion            | Ag  | 39     |    | 39         |
+| Divertissement        | Soc | 26     |    | 26         |
+| Emprise animaux       | FM  | 34     | 3  | 37         |
+| Escalade              | F   | 43     |    | 43         |
+| Esquive               | Ag  | 39     | 5  | 44         |
+| Intimidation          | F   | 43     | 8  | 51         |
+| Intuition             | I   | 33     |    | 33         |
+| Marchandage           | Soc | 26     | 5  | 31         |
+| Orientation           | I   | 33     |    | 33         |
+| Pari                  | Int | 31     |    | 31         |
+| Perception            | I   | 33     | 5  | 38         |
+| Ragot                 | Soc | 26     | 8  | 34         |
+| Ramer                 | F   | 43     |    | 43         |
+| Résistance            | E   | 41     | 5  | 46         |
+| Résistance à l'alcool | E   | 41     |    | 41         |
 
-| RICHESSE DE DÉPART |  |
-|--------------------|--|
-|                    |  |
+| RICHESSE DE DÉPART |
+|--------------------|
 
 Subornation Soc 26 26 Survie en extérieur Int 31 31
 
@@ -753,14 +729,12 @@ Vous commencez avec 2d10 pistoles d'argent
 
 = 240 sous de cuivre (sc)
 
-| Nom                        |     | Carac. |    | Aug. Comp. |  |
-|----------------------------|-----|--------|----|------------|--|
-| Chevaucher (Cheval)        | Ag  | 39     | 5  | 44         |  |
-| Corps à corps (Fléau)      | CC  | 46     | 15 | 61         |  |
-| Divertissement (Raillerie) | Soc | 26     | 5  | 31         |  |
-| Savoir (Ostermark)         | Int | 31     | 5  | 36         |  |
-|                            |     |        |    |            |  |
-|                            |     |        |    |            |  |
+| Nom                        |     | Carac. |    | Aug. Comp. |
+|----------------------------|-----|--------|----|------------|
+| Chevaucher (Cheval)        | Ag  | 39     | 5  | 44         |
+| Corps à corps (Fléau)      | CC  | 46     | 15 | 61         |
+| Divertissement (Raillerie) | Soc | 26     | 5  | 31         |
+| Savoir (Ostermark)         | Int | 31     | 5  | 36         |
 
 #### COMP. GROUPÉES ET AVANCÉES
 
@@ -779,12 +753,10 @@ Guerrier né 1 +5 CC (inclus)
 
 Réflexes foudroyants 1 +5 Ag (inclus) Très fort 1 +5 F (inclus)
 
-| ARMURE              |              |     |    |                  |  |  |  |  |
-|---------------------|--------------|-----|----|------------------|--|--|--|--|
-| Nom                 | Localisation | Enc | PA | Atouts / Défauts |  |  |  |  |
-| Justaucorps de cuir | Corps        | 1   | 1  |                  |  |  |  |  |
-|                     |              |     |    |                  |  |  |  |  |
-|                     |              |     |    |                  |  |  |  |  |
+| ARMURE              |              |     |    |                  |
+|---------------------|--------------|-----|----|------------------|
+| Nom                 | Localisation | Enc | PA | Atouts / Défauts |
+| Justaucorps de cuir | Corps        | 1   | 1  |                  |
 
 #### ARMES
 
@@ -795,13 +767,13 @@ Réflexes foudroyants 1 +5 Ag (inclus) Très fort 1 +5 F (inclus)
 | Dague | Base   | 0   | Très courte    | +6     |                                       |
 | Targe | Base   | 0   | Personnelle    | +5     | Protectrice 1, Défensive, Inoffensive |
 
-|    | RICHESSES | ENCOMBREMENT |   |  |  |  |
-|----|-----------|--------------|---|--|--|--|
-| sc |           | Armes        | 2 |  |  |  |
-|    |           | Armure       | 1 |  |  |  |
-| /- |           | Possessions  | 2 |  |  |  |
-| CO |           | Enc. max     | 8 |  |  |  |
-|    |           | Total        | 5 |  |  |  |
+|    | RICHESSES | ENCOMBREMENT |   |
+|----|-----------|--------------|---|
+| sc |           | Armes        | 2 |
+|    |           | Armure       | 1 |
+| /- |           | Possessions  | 2 |
+| CO |           | Enc. max     | 8 |
+|    |           | Total        | 5 |
 
 #### BLESSURES
 
@@ -811,7 +783,6 @@ Réflexes foudroyants 1 +5 Ag (inclus) Très fort 1 +5 F (inclus)
 | BFM         | 3  |
 | Dur à cuire | 4  |
 | Blessures   | 19 |
-|             |    |
 
 <span id="page-133-0" data-folio="131"></span>
 #### APPARENCE ET PERSONNALITÉ
@@ -858,12 +829,11 @@ SORCIER
 | Augmentation     | 5  |    |    |        |            | 5  |            | 5   | 5  |        | MOUVEMENT   |   |                                     |                                  |        |                          |      |
 | Courantes        | 31 | 29 | 25 | 33     | 34         | 43 | 29         | 48  | 43 | 37     | Mouvement   | 4 | Marche                              | 8                                | Course |                          | 16   |
 
-|            | COMPÉTENCES DE BASE |        |  |  |  |  |
-|------------|---------------------|--------|--|--|--|--|
-| Nom        |                     | Carac. |  |  |  |  |
-| Art        | Dex                 | 29     |  |  |  |  |
-| Athlétisme | Ag                  | 43     |  |  |  |  |
-|            |                     |        |  |  |  |  |
+|            | COMPÉTENCES DE BASE |        |
+|------------|---------------------|--------|
+| Nom        |                     | Carac. |
+| Art        | Dex                 | 29     |
+| Athlétisme | Ag                  | 43     |
 
 | Nom                   |     | Carac. |   | Aug. Comp. |
 |-----------------------|-----|--------|---|------------|
@@ -904,16 +874,14 @@ Vous commencez avec 3d10 pistoles d'argent
 
 #### COMP. GROUPÉES ET AVANCÉES
 
-| Nom                          |     | Carac. |    | Aug. Comp. |  |
-|------------------------------|-----|--------|----|------------|--|
-| Corps à corps (Armes d'hast) | CC  | 31     | 5  | 36         |  |
-| Focalisation (Ghyran)        | FM  | 43     | 10 | 53         |  |
-| Langue (Magick)              | Int | 48     | 10 | 58         |  |
-| Langue (Wastelander)         | Int | 48     | 3  | 51         |  |
-| Savoir (Magick)              | Int | 48     | 5  | 53         |  |
-| Savoir (Reikland)            | Int | 48     | 5  | 53         |  |
-|                              |     |        |    |            |  |
-|                              |     |        |    |            |  |
+| Nom                          |     | Carac. |    | Aug. Comp. |
+|------------------------------|-----|--------|----|------------|
+| Corps à corps (Armes d'hast) | CC  | 31     | 5  | 36         |
+| Focalisation (Ghyran)        | FM  | 43     | 10 | 53         |
+| Langue (Magick)              | Int | 48     | 10 | 58         |
+| Langue (Wastelander)         | Int | 48     | 3  | 51         |
+| Savoir (Magick)              | Int | 48     | 5  | 53         |
+| Savoir (Reikland)            | Int | 48     | 5  | 53         |
 
 #### POSSESSIONS
 
@@ -921,26 +889,22 @@ Licence magique Tente Sac à dos Nécessaire d'écriture 10 parchemins Grimoire 
 
 Explosion
 
-| TALENTS                  |              |                                                      |  |  |  |
-|--------------------------|--------------|------------------------------------------------------|--|--|--|
-| Nom                      | Nbre<br>pris | Description                                          |  |  |  |
-| Chanceux                 | 1            | +1 Chance                                            |  |  |  |
-| Destinée                 | 1            | Sous la terre, une éclosion finale                   |  |  |  |
-| Harmonisation aethyrique | 1            | Moins d'Incantations Imparfaites                     |  |  |  |
-| Lire/Écrire              | 1            | Vous savez lire et écrire                            |  |  |  |
-| Magie des arcanes (Jade) | 1            | Vous pouvez lancer des sorts du<br>Domaine de la Vie |  |  |  |
-| Magie mineure            | 1            | Vous pouvez lancer des sorts<br>mineurs              |  |  |  |
-| Oreille absolue          | 1            | +1 DR aux Tests de Langue                            |  |  |  |
-| Perspicace               | 1            | +5 Int, déjà inclus                                  |  |  |  |
+| TALENTS                  |              |                                                      |
+|--------------------------|--------------|------------------------------------------------------|
+| Nom                      | Nbre<br>pris | Description                                          |
+| Chanceux                 | 1            | +1 Chance                                            |
+| Destinée                 | 1            | Sous la terre, une éclosion finale                   |
+| Harmonisation aethyrique | 1            | Moins d'Incantations Imparfaites                     |
+| Lire/Écrire              | 1            | Vous savez lire et écrire                            |
+| Magie des arcanes (Jade) | 1            | Vous pouvez lancer des sorts du<br>Domaine de la Vie |
+| Magie mineure            | 1            | Vous pouvez lancer des sorts<br>mineurs              |
+| Oreille absolue          | 1            | +1 DR aux Tests de Langue                            |
+| Perspicace               | 1            | +5 Int, déjà inclus                                  |
 
 #### ARMURE
 
-| Nom | Localisation | Enc | PA | Atouts / Défauts |  |  |
-|-----|--------------|-----|----|------------------|--|--|
-|     |              |     |    |                  |  |  |
-|     |              |     |    |                  |  |  |
-|     |              |     |    |                  |  |  |
-|     |              |     |    |                  |  |  |
+| Nom | Localisation | Enc | PA | Atouts / Défauts |
+|-----|--------------|-----|----|------------------|
 
 #### ARMES
 
@@ -948,16 +912,14 @@ Explosion
 |-----------------|--------------|-----|----------------|--------|-----------------------|
 | Dague           | Base         | 0   | Très courte    | +4     |                       |
 | Bâton de combat | Armes d'hast | 2   | Longue         | +6     | Assommante, Défensive |
-|                 |              |     |                |        |                       |
 
-| RICHESSES |  | ENCOMBREMENT |   |  |
-|-----------|--|--------------|---|--|
-| sc        |  | Armes        | 2 |  |
-|           |  | Armure       | 0 |  |
-| /-        |  | Possessions  | 2 |  |
-| CO        |  | Enc. max     | 5 |  |
-|           |  | Total        | 4 |  |
-|           |  |              |   |  |
+| RICHESSES | ENCOMBREMENT |   |
+|-----------|--------------|---|
+| sc        | Armes        | 2 |
+|           | Armure       | 0 |
+| /-        | Possessions  | 2 |
+| CO        | Enc. max     | 5 |
+|           | Total        | 4 |
 
 #### BLESSURES
 
@@ -991,9 +953,8 @@ Votre grand secret est indissociable de votre Personnage, mais vous pouvez en ch
 - Vous compatissez avec les malheurs des mutants dans l'Empire, et vous tentez de les aider discrètement à condition qu'ils ne vénèrent pas les Puissances de la Ruine.
 - Vous désirez apprendre le secret de l'invocation d'une bête des marais, mais le Collège de Jade est avare en informations sur ce sujet. Avec une telle créature, vous pourriez prendre votre revanche sur nombre de détracteurs à Altdorf.
 
-|  | NOTES |
-|--|-------|
-|  |       |
+| NOTES |
+|-------|
 
 #### POINTS D'ARMURE (PA)
 
@@ -1051,34 +1012,34 @@ Cette créature peut se déplacer en creusant un tunnel dans la terre ou la pier
 Pour attaquer une cible enfouie, calculez la distance au sol comme d'habitude, mais augmentez la Portée de 2 niveaux. Ainsi, un tir à Portée Moyenne passerait à Portée Extrême, tandis qu'un tir à Portée Longue ou Extrême serait impossible.
 
 <span id="page-137-0" data-folio="135"></span>
-| Trait                                        | Description                                                                                                                                                                                                                                                                                                                     |                                                                                                         |  |
-|----------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|--|
-| À distance (Indice) (Portée)<br>À sang-froid | La créature possède une arme à distance. L'arme cause autant de Dégâts que l'Indice du Trait.<br>La créature peut inverser tous ses Tests de Force Mentale échoués.                                                                                                                                                             |                                                                                                         |  |
-| Affamé                                       | La créature doit réussir un Test de Force Mentale Accessible (+20) ou se nourrir d'un cadavre frais ou<br>d'un adversaire neutralisé, en perdant sa prochaine Action et son prochain Mouvement.                                                                                                                                 |                                                                                                         |  |
-| Amphibie                                     | La créature ajoute son Bonus d'Agilité au DR de tous les Tests de Natation et se déplace à sa vitesse<br>maximale de Mouvement dans l'eau.                                                                                                                                                                                      |                                                                                                         |  |
-| Animosité (Cible)                            | La créature n'aime pas la Cible. Voir WFJDR, p. 190.                                                                                                                                                                                                                                                                            |                                                                                                         |  |
-| Arboricole                                   | La créature ajoute son Bonus d'Agilité au DR de tous ses Tests d'Escalade et de Discrétion.                                                                                                                                                                                                                                     |                                                                                                         |  |
-| Arme (Indice)                                | La créature effectue une attaque au corps à corps et inflige un nombre de Dégâts égal à l'Indice.                                                                                                                                                                                                                               |                                                                                                         |  |
-| Armure (Indice) (BE inclus)                  | La créature possède autant de Points d'Armure que l'Indice du Trait à toutes ses Localisations. Le<br>nombre entre parenthèses après l'Indice est la somme du BE et des Points d'Armure de la créature. Ce<br>nombre est soustrait à la plupart des Dégâts subis.                                                               |                                                                                                         |  |
-| Attaque caudale (Indice)                     | Coût : 1 point d'Avantage. La créature peut effectuer une attaque gratuite avec sa queue et infliger autant<br>de Dégâts que l'Indice du Trait. Les adversaires avec une plus petite Taille que la créature et qui reçoivent<br>au moins 1 Blessure subissent également l'État À Terre.                                         |                                                                                                         |  |
-| Belliqueux                                   | Psychologique.                                                                                                                                                                                                                                                                                                                  | Tant que la créature possède plus de points d'Avantage que son adversaire, elle gagne le Trait Immunité |  |
-| Béni (Divers)                                | La créature est Bénie et peut accorder des Bénédictions. La divinité concernée est indiquée entre<br>parenthèses.                                                                                                                                                                                                               |                                                                                                         |  |
-| Bestial                                      | La créature craint le feu et gagne un État Brisé si elle est touchée par ce dernier. Elle ne peut se défendre<br>qu'avec l'action Esquive. Si elle perd plus de la moitié de ses Blessures, elle tente de Fuir, sauf si elle<br>protège son petit ou qu'elle possède le Trait Territorial. Dans ce cas, elle entre en Frénésie. |                                                                                                         |  |
-| Bond                                         | Quand la créature Charge ou Court, elle double sa Caractéristique de Mouvement et ignore tous les<br>terrains.                                                                                                                                                                                                                  |                                                                                                         |  |
-| Brutal                                       | La créature est lourde et brutale. Elle reçoit -1 en Mouvement, -10 en Agilité et +10 en Force et en<br>Endurance.                                                                                                                                                                                                              |                                                                                                         |  |
-| Champion                                     | Si la créature gagne un Test opposé en se défendant dans un combat au corps à corps, elle cause autant<br>de Dégâts que si elle était l'attaquante.                                                                                                                                                                             |                                                                                                         |  |
-| Constricteur                                 | Tout lancer réussi pour toucher donne à la cible l'État Empêtré, et la créature peut entamer une<br>Empoignade. Voir WFJDR, p. 163.                                                                                                                                                                                             |                                                                                                         |  |
-| Coriace                                      | La créature gagne +10 en Endurance et en Force Mentale.                                                                                                                                                                                                                                                                         |                                                                                                         |  |
-| Cornes (Aspect), (Indice)                    | Quand la créature gagne un Avantage dans le cadre d'une Charge, elle peut effectuer une attaque gratuite<br>avec ses Cornes, calculée normalement, en utilisant l'Indice pour calculer les Dégâts.                                                                                                                              |                                                                                                         |  |
-| Corruption                                   | La créature est corrompue par le Chaos. Le Degré de Corruption est indiqué entre parenthèses. Voir<br>WFJDR, p. 182.                                                                                                                                                                                                            |                                                                                                         |  |
-| Corruption mentale                           | Faites un lancer sur le Tableau de la Corruption mentale (voir WFJDR, p. 185).                                                                                                                                                                                                                                                  |                                                                                                         |  |
-| Démoniaque (Indice)                          | Cette créature n'a pas besoin d'eau, ni de nourriture, ni d'air. Toutes ses attaques sont Magiques. Lancez<br>1d10 après chaque coup reçu. Si la créature obtient le nombre de l'Indice ou plus, le coup est ignoré,<br>même s'il s'agit d'un critique. Si elle tombe à 0 Point de Blessure, la créature disparaît.             |                                                                                                         |  |
-| Déstabilisant                                | En présence d'une créature Déstabilisante, une créature Instable compte ses Avantages à la fin de chaque<br>Round comme si elle en avait deux de moins. Ses Avantages ne sont pas perdus, seulement ignorés.                                                                                                                    |                                                                                                         |  |
-|                                              | Divertir<br>: l'animal gagne +10 aux Tests de<br>Divertissement, Représentation ou Musicien.                                                                                                                                                                                                                                    | Dompté : l'animal ignore le Trait Bestial et gagne<br>2d10 en Soc.                                      |  |
-|                                              | Garder : l'animal gagne le Trait Territorial.                                                                                                                                                                                                                                                                                   | Guerre : l'animal gagne +10 en CC et peut ignorer<br>le Trait Nerveux en cas de bruits forts.           |  |
-| Dressé                                       | Magie : l'animal ignore le Trait Nerveux en présence<br>de magie.                                                                                                                                                                                                                                                               | Monture : l'animal acceptera un cavalier suffisamment<br>compétent.                                     |  |
-|                                              | Rapporter : l'animal peut rapporter de petits objets<br>quand on le lui demande.                                                                                                                                                                                                                                                | Revenir à la maison : l'animal retournera chez lui s'il<br>est relâché ou perdu.                        |  |
-|                                              | Trait : l'animal est entraîné à tirer une charrette, une diligence, etc.                                                                                                                                                                                                                                                        |                                                                                                         |  |
+| Trait                                        | Description                                                                                                                                                                                                                                                                                                                     |                                                                                                         |
+|----------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
+| À distance (Indice) (Portée)<br>À sang-froid | La créature possède une arme à distance. L'arme cause autant de Dégâts que l'Indice du Trait.<br>La créature peut inverser tous ses Tests de Force Mentale échoués.                                                                                                                                                             |                                                                                                         |
+| Affamé                                       | La créature doit réussir un Test de Force Mentale Accessible (+20) ou se nourrir d'un cadavre frais ou<br>d'un adversaire neutralisé, en perdant sa prochaine Action et son prochain Mouvement.                                                                                                                                 |                                                                                                         |
+| Amphibie                                     | La créature ajoute son Bonus d'Agilité au DR de tous les Tests de Natation et se déplace à sa vitesse<br>maximale de Mouvement dans l'eau.                                                                                                                                                                                      |                                                                                                         |
+| Animosité (Cible)                            | La créature n'aime pas la Cible. Voir WFJDR, p. 190.                                                                                                                                                                                                                                                                            |                                                                                                         |
+| Arboricole                                   | La créature ajoute son Bonus d'Agilité au DR de tous ses Tests d'Escalade et de Discrétion.                                                                                                                                                                                                                                     |                                                                                                         |
+| Arme (Indice)                                | La créature effectue une attaque au corps à corps et inflige un nombre de Dégâts égal à l'Indice.                                                                                                                                                                                                                               |                                                                                                         |
+| Armure (Indice) (BE inclus)                  | La créature possède autant de Points d'Armure que l'Indice du Trait à toutes ses Localisations. Le<br>nombre entre parenthèses après l'Indice est la somme du BE et des Points d'Armure de la créature. Ce<br>nombre est soustrait à la plupart des Dégâts subis.                                                               |                                                                                                         |
+| Attaque caudale (Indice)                     | Coût : 1 point d'Avantage. La créature peut effectuer une attaque gratuite avec sa queue et infliger autant<br>de Dégâts que l'Indice du Trait. Les adversaires avec une plus petite Taille que la créature et qui reçoivent<br>au moins 1 Blessure subissent également l'État À Terre.                                         |                                                                                                         |
+| Belliqueux                                   | Psychologique.                                                                                                                                                                                                                                                                                                                  | Tant que la créature possède plus de points d'Avantage que son adversaire, elle gagne le Trait Immunité |
+| Béni (Divers)                                | La créature est Bénie et peut accorder des Bénédictions. La divinité concernée est indiquée entre<br>parenthèses.                                                                                                                                                                                                               |                                                                                                         |
+| Bestial                                      | La créature craint le feu et gagne un État Brisé si elle est touchée par ce dernier. Elle ne peut se défendre<br>qu'avec l'action Esquive. Si elle perd plus de la moitié de ses Blessures, elle tente de Fuir, sauf si elle<br>protège son petit ou qu'elle possède le Trait Territorial. Dans ce cas, elle entre en Frénésie. |                                                                                                         |
+| Bond                                         | Quand la créature Charge ou Court, elle double sa Caractéristique de Mouvement et ignore tous les<br>terrains.                                                                                                                                                                                                                  |                                                                                                         |
+| Brutal                                       | La créature est lourde et brutale. Elle reçoit -1 en Mouvement, -10 en Agilité et +10 en Force et en<br>Endurance.                                                                                                                                                                                                              |                                                                                                         |
+| Champion                                     | Si la créature gagne un Test opposé en se défendant dans un combat au corps à corps, elle cause autant<br>de Dégâts que si elle était l'attaquante.                                                                                                                                                                             |                                                                                                         |
+| Constricteur                                 | Tout lancer réussi pour toucher donne à la cible l'État Empêtré, et la créature peut entamer une<br>Empoignade. Voir WFJDR, p. 163.                                                                                                                                                                                             |                                                                                                         |
+| Coriace                                      | La créature gagne +10 en Endurance et en Force Mentale.                                                                                                                                                                                                                                                                         |                                                                                                         |
+| Cornes (Aspect), (Indice)                    | Quand la créature gagne un Avantage dans le cadre d'une Charge, elle peut effectuer une attaque gratuite<br>avec ses Cornes, calculée normalement, en utilisant l'Indice pour calculer les Dégâts.                                                                                                                              |                                                                                                         |
+| Corruption                                   | La créature est corrompue par le Chaos. Le Degré de Corruption est indiqué entre parenthèses. Voir<br>WFJDR, p. 182.                                                                                                                                                                                                            |                                                                                                         |
+| Corruption mentale                           | Faites un lancer sur le Tableau de la Corruption mentale (voir WFJDR, p. 185).                                                                                                                                                                                                                                                  |                                                                                                         |
+| Démoniaque (Indice)                          | Cette créature n'a pas besoin d'eau, ni de nourriture, ni d'air. Toutes ses attaques sont Magiques. Lancez<br>1d10 après chaque coup reçu. Si la créature obtient le nombre de l'Indice ou plus, le coup est ignoré,<br>même s'il s'agit d'un critique. Si elle tombe à 0 Point de Blessure, la créature disparaît.             |                                                                                                         |
+| Déstabilisant                                | En présence d'une créature Déstabilisante, une créature Instable compte ses Avantages à la fin de chaque<br>Round comme si elle en avait deux de moins. Ses Avantages ne sont pas perdus, seulement ignorés.                                                                                                                    |                                                                                                         |
+|                                              | Divertir<br>: l'animal gagne +10 aux Tests de<br>Divertissement, Représentation ou Musicien.                                                                                                                                                                                                                                    | Dompté : l'animal ignore le Trait Bestial et gagne<br>2d10 en Soc.                                      |
+|                                              | Garder : l'animal gagne le Trait Territorial.                                                                                                                                                                                                                                                                                   | Guerre : l'animal gagne +10 en CC et peut ignorer<br>le Trait Nerveux en cas de bruits forts.           |
+| Dressé                                       | Magie : l'animal ignore le Trait Nerveux en présence<br>de magie.                                                                                                                                                                                                                                                               | Monture : l'animal acceptera un cavalier suffisamment<br>compétent.                                     |
+|                                              | Rapporter : l'animal peut rapporter de petits objets<br>quand on le lui demande.                                                                                                                                                                                                                                                | Revenir à la maison : l'animal retournera chez lui s'il<br>est relâché ou perdu.                        |
+|                                              | Trait : l'animal est entraîné à tirer une charrette, une diligence, etc.                                                                                                                                                                                                                                                        |                                                                                                         |
 
 <span id="page-138-0" data-folio="136"></span>
 | Trait                               | Description                                                                                                                                                                                                                  |
@@ -1118,7 +1079,6 @@ Pour attaquer une cible enfouie, calculez la distance au sol comme d'habitude, m
 |                                     | de Rounds égal à son BE. Sur un succès, elle revient à la vie avec 1 Point de Blessure.                                                                                                                                      |
 | Infecté                             | Si la créature inflige des Dégâts à un individu, celui-ci doit réussir un Test de Résistance Facile (+40)                                                                                                                    |
 | Infravision                         | pour éviter de subir une Blessure Purulente (WFJDR, p. 186).<br>La créature peut voir dans l'obscurité comme en plein jour.                                                                                                  |
-|                                     |                                                                                                                                                                                                                              |
 | Insensible à la douleur             | Les pénalités de Blessures Critiques qui ne découlent pas d'amputations sont ignorées, bien que les États<br>soient subis normalement.                                                                                       |
 |                                     | Chaque fois que la créature est Engagée à la fin d'un Round avec des adversaires ayant un Avantage                                                                                                                           |
 |                                     | supérieur, elle perd un nombre de Points de Blessure égal à la différence entre son propre Avantage et                                                                                                                       |
@@ -1130,7 +1090,6 @@ Pour attaquer une cible enfouie, calculez la distance au sol comme d'habitude, m
 | Langue préhensile (Indice) (Portée) | Si la cible est touchée, elle reçoit 1 État Empêtré. Si elle est de Taille inférieure à son adversaire, elle est                                                                                                             |
 |                                     | tirée jusqu'à la créature et devient Engagée. La créature peut alors relâcher la cible, effectuer une attaque                                                                                                                |
 |                                     | gratuite avec son Trait Arme ou commencer une Empoignade (WFJDR, p. 163).                                                                                                                                                    |
-|                                     |                                                                                                                                                                                                                              |
 
 <span id="page-139-0" data-folio="137"></span>
 | Trait                 | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
@@ -1162,209 +1121,187 @@ Pour attaquer une cible enfouie, calculez la distance au sol comme d'habitude, m
 | Se cabrer             | Pour une action de Mouvement, la créature peut effectuer une attaque de Piétinement si elle est plus<br>grande que son adversaire. Les Dégâts infligés sont égaux au BF+0.                                                                                                                                                                                                                                                                                                                                                                                                                           |
 
 <span id="page-140-0" data-folio="138"></span>
-| Trait                   | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |  |
-|-------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--|
-| Souffle (Indice) (Type) | Coût : 2 points d'Avantage. Portée 20+Bonus d'Endurance en mètres. Tous les personnages situés à<br>une distance en mètres égale au BF de cette cible sont touchés, ainsi que tous les Personnages entre<br>la créature et la cible. Effectuez un Test opposé de Capacité de Tir/Esquive contre toutes les cibles<br>affectées. Toutes les cibles qui échouent subissent un montant de Dégâts égal à son Indice. Voir WFJDR<br>p. 341 pour connaître les différents types de souffles.                                                                                                                                                                                                                 |  |
-| Stupide                 | Si la créature se trouve près d'un allié qui ne possède pas ce Trait, ignorez celui-ci. Sinon, elle effectue<br>un Test d'Intelligence Facile (+40) au début de chaque Round. Sur un échec, elle perd son Mouvement<br>et son Action pour ce Tour.                                                                                                                                                                                                                                                                                                                                                                                                                                                     |  |
-| Taille                  | Si l'attaquant est plus grand d'au moins une catégorie de Taille que la cible, ses attaques ont l'Atout<br>Devastatrice et infligent Frappe Mortelle (WFJDR, p. 160). L'attaquant inspire la Peur et gagne les Tests<br>opposés de Force, sauf si la créature plus petite fait un Critique.                                                                                                                                                                                                                                                                                                                                                                                                            |  |
-|                         | Si l'attaquant fait au moins deux catégories de Taille de plus, les attaques ont également l'Atout<br>Percutante. Les Dégâts sont multipliés par la différence de catégories de Taille. La créature inspire<br>Terreur avec un Indice égal à la différence de catégories de Taille. Elle gagne automatiquement les Tests<br>opposés de Force.                                                                                                                                                                                                                                                                                                                                                          |  |
-|                         | Coût : 1 point d'Avantage. Les grandes créatures peuvent utiliser Piétinement pour attaquer des adversaires<br>de plus petite taille. Les Dégâts infligés sont égaux au BF+0.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |  |
-|                         | Si l'attaquant est plus petit, il bénéficie d'un bonus de +10 pour toucher.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |  |
-|                         | La Taille affecte le nombre de Blessures d'une créature ; voir WFJDR, p. 342.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |  |
-| # Tentacule (Indice)    | La créature possède un nombre # de tentacules. Elle gagne une action d'attaque gratuite par tentacule qui<br>inflige autant de Dégâts que l'Indice du Trait. Si un adversaire reçoit des Blessures, il subit également un<br>État Empêtré et le tentacule Empoigne la cible. Si un tentacule est en Empoignade, vous pouvez utiliser<br>une attaque gratuite pour résoudre l'action (WFJDR, p. 338).                                                                                                                                                                                                                                                                                                   |  |
-| Terreur (Indice)        | Cette créature inspire la Terreur. Les cibles doivent réussir un Test de Calme ou subir un État Brisé.<br>Voir WFJDR, p. 191.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |  |
-| Territorial             | Cette créature combat jusqu'à la mort pour protéger son territoire et ne poursuit pas les ennemis s'ils<br>fuient la zone.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |  |
-| Toile (Indice)          | Chaque fois que la créature réussit à toucher, ses adversaires gagnent 1 État Empêtré dont la Force est<br>égale à l'Indice. Voir WFJDR, p. 168.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |  |
-| Vampirique              | Chaque fois que la créature réussit une attaque de Morsure contre un adversaire approprié, elle récupère<br>autant de Points de Blessure que son adversaire en perd. Boire du sang de cette façon est la seule manière<br>pour elle de se soigner.                                                                                                                                                                                                                                                                                                                                                                                                                                                     |  |
-| Venin (Difficulté)      | Quand cette créature inflige des Blessures, son adversaire subit un État Empoisonné. Si aucune Difficulté<br>n'est indiquée pour résister au Venin, le Test est considéré comme Intermédiaire. Voir WFJDR, p. 168.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |  |
-| Vision nocturne         | La créature possède le Talent Vision nocturne. Voir WFJDR, p. 147.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |  |
-| Vol (Indice)            | La créature peut utiliser son Mouvement pour voler sur une distance en mètres égale à l'Indice du Trait.<br>Elle peut utiliser ce Mouvement pour Charger. Si elle commence son Tour dans les airs, elle doit choisir<br>le Vol pour son Mouvement. Si elle ne peut pas voler, le MJ décide de quelle hauteur elle tombe (voir<br>WFJDR, p. 166). Quand un Personnage cible cette créature, la distance augmente de 1. Quand elle vole,<br>elle subit une pénalité de -20 à toutes les tentatives de combat à distance.                                                                                                                                                                                 |  |
-| Vomissement             | Coût : 3 points d'Avantage. En tant qu'attaque gratuite, choisissez 1 cible que la créature peut voir à une<br>distance en mètres égale à son BE. Toutes les cibles à moins de deux mètres sont également touchées.<br>La créature effectue un Test opposé de Capacité de Tir/Esquive contre toutes les cibles affectées (un<br>jet opposé pour chaque cible). Le Test est généralement Facile (+40) pour elle à cause de la distance<br>rapprochée, et Intermédiaire (+0) pour ses adversaires. Toutes les cibles qui échouent subissent une<br>somme de Dégâts égale à son BE +4 et reçoivent l'État Assommé. Toutes les Armures et les Armes<br>portées par les cibles affectées subissent 1 Dégât. |  |
+| Trait                   | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+|-------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Souffle (Indice) (Type) | Coût : 2 points d'Avantage. Portée 20+Bonus d'Endurance en mètres. Tous les personnages situés à<br>une distance en mètres égale au BF de cette cible sont touchés, ainsi que tous les Personnages entre<br>la créature et la cible. Effectuez un Test opposé de Capacité de Tir/Esquive contre toutes les cibles<br>affectées. Toutes les cibles qui échouent subissent un montant de Dégâts égal à son Indice. Voir WFJDR<br>p. 341 pour connaître les différents types de souffles.                                                                                                                                                                                                                 |
+| Stupide                 | Si la créature se trouve près d'un allié qui ne possède pas ce Trait, ignorez celui-ci. Sinon, elle effectue<br>un Test d'Intelligence Facile (+40) au début de chaque Round. Sur un échec, elle perd son Mouvement<br>et son Action pour ce Tour.                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Taille                  | Si l'attaquant est plus grand d'au moins une catégorie de Taille que la cible, ses attaques ont l'Atout<br>Devastatrice et infligent Frappe Mortelle (WFJDR, p. 160). L'attaquant inspire la Peur et gagne les Tests<br>opposés de Force, sauf si la créature plus petite fait un Critique.                                                                                                                                                                                                                                                                                                                                                                                                            |
+|                         | Si l'attaquant fait au moins deux catégories de Taille de plus, les attaques ont également l'Atout<br>Percutante. Les Dégâts sont multipliés par la différence de catégories de Taille. La créature inspire<br>Terreur avec un Indice égal à la différence de catégories de Taille. Elle gagne automatiquement les Tests<br>opposés de Force.                                                                                                                                                                                                                                                                                                                                                          |
+|                         | Coût : 1 point d'Avantage. Les grandes créatures peuvent utiliser Piétinement pour attaquer des adversaires<br>de plus petite taille. Les Dégâts infligés sont égaux au BF+0.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+|                         | Si l'attaquant est plus petit, il bénéficie d'un bonus de +10 pour toucher.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+|                         | La Taille affecte le nombre de Blessures d'une créature ; voir WFJDR, p. 342.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| # Tentacule (Indice)    | La créature possède un nombre # de tentacules. Elle gagne une action d'attaque gratuite par tentacule qui<br>inflige autant de Dégâts que l'Indice du Trait. Si un adversaire reçoit des Blessures, il subit également un<br>État Empêtré et le tentacule Empoigne la cible. Si un tentacule est en Empoignade, vous pouvez utiliser<br>une attaque gratuite pour résoudre l'action (WFJDR, p. 338).                                                                                                                                                                                                                                                                                                   |
+| Terreur (Indice)        | Cette créature inspire la Terreur. Les cibles doivent réussir un Test de Calme ou subir un État Brisé.<br>Voir WFJDR, p. 191.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Territorial             | Cette créature combat jusqu'à la mort pour protéger son territoire et ne poursuit pas les ennemis s'ils<br>fuient la zone.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Toile (Indice)          | Chaque fois que la créature réussit à toucher, ses adversaires gagnent 1 État Empêtré dont la Force est<br>égale à l'Indice. Voir WFJDR, p. 168.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Vampirique              | Chaque fois que la créature réussit une attaque de Morsure contre un adversaire approprié, elle récupère<br>autant de Points de Blessure que son adversaire en perd. Boire du sang de cette façon est la seule manière<br>pour elle de se soigner.                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Venin (Difficulté)      | Quand cette créature inflige des Blessures, son adversaire subit un État Empoisonné. Si aucune Difficulté<br>n'est indiquée pour résister au Venin, le Test est considéré comme Intermédiaire. Voir WFJDR, p. 168.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Vision nocturne         | La créature possède le Talent Vision nocturne. Voir WFJDR, p. 147.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Vol (Indice)            | La créature peut utiliser son Mouvement pour voler sur une distance en mètres égale à l'Indice du Trait.<br>Elle peut utiliser ce Mouvement pour Charger. Si elle commence son Tour dans les airs, elle doit choisir<br>le Vol pour son Mouvement. Si elle ne peut pas voler, le MJ décide de quelle hauteur elle tombe (voir<br>WFJDR, p. 166). Quand un Personnage cible cette créature, la distance augmente de 1. Quand elle vole,<br>elle subit une pénalité de -20 à toutes les tentatives de combat à distance.                                                                                                                                                                                 |
+| Vomissement             | Coût : 3 points d'Avantage. En tant qu'attaque gratuite, choisissez 1 cible que la créature peut voir à une<br>distance en mètres égale à son BE. Toutes les cibles à moins de deux mètres sont également touchées.<br>La créature effectue un Test opposé de Capacité de Tir/Esquive contre toutes les cibles affectées (un<br>jet opposé pour chaque cible). Le Test est généralement Facile (+40) pour elle à cause de la distance<br>rapprochée, et Intermédiaire (+0) pour ses adversaires. Toutes les cibles qui échouent subissent une<br>somme de Dégâts égale à son BE +4 et reçoivent l'État Assommé. Toutes les Armures et les Armes<br>portées par les cibles affectées subissent 1 Dégât. |
 
 <span id="page-141-0" data-folio="139"></span>
 <span id="page-142-0" data-folio="140"></span>
-| Amibe45                                 |  |  |
-|-----------------------------------------|--|--|
-| Amphisbaena47                           |  |  |
-| Arachnarok13                            |  |  |
-|                                         |  |  |
-| B                                       |  |  |
-| Bête de l'Oblast, La67                  |  |  |
-| Brise-Krag25                            |  |  |
-| Brochet du Stir36                       |  |  |
-|                                         |  |  |
-| C                                       |  |  |
-| Caledair, la Faux de Feu31              |  |  |
-| Carnosaure81                            |  |  |
-| Chamane gobelin des forêts15            |  |  |
-| Chat sauvage82                          |  |  |
-| Chef de meute du clan Moulder41         |  |  |
-| Chevalier mort-vivant (Revenant)93      |  |  |
-| Chimère67                               |  |  |
-| Choses du Bois mort37                   |  |  |
-|                                         |  |  |
-| Cockatrice65                            |  |  |
-| Cornu80                                 |  |  |
-| Cultiste de la Lune Imprévisible70      |  |  |
-| D                                       |  |  |
-| Déchiqueteur de cadavres, Le54          |  |  |
-| Dragon barbelé90                        |  |  |
-|                                         |  |  |
-| Dragon de la forêt30                    |  |  |
-| E                                       |  |  |
-| Expérience chimérique du clan Moulder41 |  |  |
-|                                         |  |  |
-| F                                       |  |  |
-| Fantasma, Le91                          |  |  |
-| Faucon des Montagnes Grises63           |  |  |
-| Filets29                                |  |  |
-|                                         |  |  |
-| G                                       |  |  |
-| Gobelin de la nuit28                    |  |  |
-| Gobelin des forêts15                    |  |  |
-| Grand aigle63                           |  |  |
-| Grand cerf10                            |  |  |
-| Grand taurus75                          |  |  |
-| Griffon21                               |  |  |
-| Gueule d'effroi23                       |  |  |
-|                                         |  |  |
-| H                                       |  |  |
-| Halagrundsor, « L'abominable »35        |  |  |
-| Heomreth63                              |  |  |
-|                                         |  |  |
+| Amibe45                                 |
+|-----------------------------------------|
+| Amphisbaena47                           |
+| Arachnarok13                            |
+| B                                       |
+| Bête de l'Oblast, La67                  |
+| Brise-Krag25                            |
+| Brochet du Stir36                       |
+| C                                       |
+| Caledair, la Faux de Feu31              |
+| Carnosaure81                            |
+| Chamane gobelin des forêts15            |
+| Chat sauvage82                          |
+| Chef de meute du clan Moulder41         |
+| Chevalier mort-vivant (Revenant)93      |
+| Chimère67                               |
+| Choses du Bois mort37                   |
+| Cockatrice65                            |
+| Cornu80                                 |
+| Cultiste de la Lune Imprévisible70      |
+| D                                       |
+| Déchiqueteur de cadavres, Le54          |
+| Dragon barbelé90                        |
+| Dragon de la forêt30                    |
+| E                                       |
+| Expérience chimérique du clan Moulder41 |
+| F                                       |
+| Fantasma, Le91                          |
+| Faucon des Montagnes Grises63           |
+| Filets29                                |
+| G                                       |
+| Gobelin de la nuit28                    |
+| Gobelin des forêts15                    |
+| Grand aigle63                           |
+| Grand cerf10                            |
+| Grand taurus75                          |
+| Griffon21                               |
+| Gueule d'effroi23                       |
+| H                                       |
+| Halagrundsor, « L'abominable »35        |
+| Heomreth63                              |
 
 | I                                          |
 |--------------------------------------------|
 | Il Potente Granchio85                      |
-|                                            |
 | J                                          |
 | Jetsam, la gelée intelligente45            |
 | L                                          |
-|                                            |
 | Léviathan85                                |
 | Lion de guerre de Chrace82                 |
 | Loup géant17                               |
 | M                                          |
-|                                            |
 | Macareux à bec tranchant77                 |
 | Mangeuse d'hommes de la Drakwald13         |
 | N                                          |
 | Noctecorbes59                              |
-|                                            |
 | O                                          |
 | Ombre du fleuve, L'10                      |
-|                                            |
 | P                                          |
 | Peau-de-loup70                             |
 | Pégases noirs57                            |
 | Preyton61                                  |
-|                                            |
 | R                                          |
 | Rat ogre briseur d'os41                    |
 | Rat loup41                                 |
 | Raukos17                                   |
 | Razorgor19                                 |
 | Rhinox25                                   |
-|                                            |
 | S                                          |
 | Sangsue caméléon50                         |
 | Sirène86                                   |
 | Sorcière troll des rivières49              |
 | Squig des cavernes et gobelin de la nuit27 |
 | Stégadon79                                 |
-|                                            |
 | T                                          |
 | Technomage du clan Skryre95                |
 | Trégara76                                  |
 | Troll des rivières49                       |
 | Troupe du clan Skryre94                    |
-|                                            |
 | V                                          |
 | Ver des marais52                           |
 | Vieux Dos-de-pus, Le19                     |
 | Vouivre32                                  |
 | W                                          |
-|                                            |
-|                                            |
 
 <span id="page-143-0" data-folio="141"></span>
 ### **Index**
 
-| A                                 | G                                     |  |
-|-----------------------------------|---------------------------------------|--|
-| Acide de troll 109                | Gants de l'étrangleur 116             |  |
-| Antidotes 105                     | Grands prédateurs 134                 |  |
-| Appendices 97                     |                                       |  |
-| Armes 115                         | H                                     |  |
-| Armes et armures 112              | Haute gastronomie 98                  |  |
-| Armes et munitions 114            | Héros locaux 121                      |  |
-| Armure de plates du Léviathan 113 | J                                     |  |
-| Avant de commencer 121            | Jamais sans ma carte 121              |  |
-|                                   |                                       |  |
-| B                                 | L                                     |  |
-| Baiser de la vouivre 104          | Lame à poignée en bois de cerf 113    |  |
-| Bouclier de la forge 106          | Liqueur du serpent du prophète 108    |  |
-| Boursoufleur 104                  | Long sommeil 104                      |  |
-| Broyeur d'os 115                  | M                                     |  |
-| C                                 | Maintenir l'intérêt 121               |  |
-| Camouflarbre 107                  | Malveillance 109                      |  |
-| Cape du Loup 116                  | Munitions 114                         |  |
-| Chair fraîche 120                 |                                       |  |
-| Composants essentiels 108         | O                                     |  |
-| Concoctions utiles 106            | Objets communs 112                    |  |
-| Coût de base 99                   | Objets inhabituels 117                |  |
-|                                   | Objets magique 115                    |  |
-| D                                 | Onguents 103                          |  |
-| Dague funeste 112                 | P                                     |  |
-| Dangerosité 99                    | Pierre assoiffée 117                  |  |
-| Degré de conservation 101         | Pointes barbelées 114                 |  |
-| Dernier souffle 107               | Poisons 104                           |  |
-| Dernière gorgée, La 117           | Poisons, Antidotes et Concoctions 111 |  |
-| Deuxième expédition, La 43        | Potion à deux têtes 106               |  |
-| E                                 | Potions 103                           |  |
-| Empennage de griffon 114          | Potions et onguents 103               |  |
-| Employeurs éminents 120           | Poudre de veine 109                   |  |
-| En Armure et dangereux 134        | Première expédition, La 9             |  |
-| Esprit clair 108                  | Prix des armes et des munitions 114   |  |
-|                                   | Protection du cerf 110                |  |
-| F                                 |                                       |  |
-| Feu de Carroburg 108              |                                       |  |
-| Feu liquide 107                   |                                       |  |
-| Filets 29                         |                                       |  |
-| Fléau de la sorcière 108          |                                       |  |
-| Frais 101                         |                                       |  |
+| A                                 | G                                     |
+|-----------------------------------|---------------------------------------|
+| Acide de troll 109                | Gants de l'étrangleur 116             |
+| Antidotes 105                     | Grands prédateurs 134                 |
+| Appendices 97                     |                                       |
+| Armes 115                         | H                                     |
+| Armes et armures 112              | Haute gastronomie 98                  |
+| Armes et munitions 114            | Héros locaux 121                      |
+| Armure de plates du Léviathan 113 | J                                     |
+| Avant de commencer 121            | Jamais sans ma carte 121              |
+| B                                 | L                                     |
+| Baiser de la vouivre 104          | Lame à poignée en bois de cerf 113    |
+| Bouclier de la forge 106          | Liqueur du serpent du prophète 108    |
+| Boursoufleur 104                  | Long sommeil 104                      |
+| Broyeur d'os 115                  | M                                     |
+| C                                 | Maintenir l'intérêt 121               |
+| Camouflarbre 107                  | Malveillance 109                      |
+| Cape du Loup 116                  | Munitions 114                         |
+| Chair fraîche 120                 |                                       |
+| Composants essentiels 108         | O                                     |
+| Concoctions utiles 106            | Objets communs 112                    |
+| Coût de base 99                   | Objets inhabituels 117                |
+|                                   | Objets magique 115                    |
+| D                                 | Onguents 103                          |
+| Dague funeste 112                 | P                                     |
+| Dangerosité 99                    | Pierre assoiffée 117                  |
+| Degré de conservation 101         | Pointes barbelées 114                 |
+| Dernier souffle 107               | Poisons 104                           |
+| Dernière gorgée, La 117           | Poisons, Antidotes et Concoctions 111 |
+| Deuxième expédition, La 43        | Potion à deux têtes 106               |
+| E                                 | Potions 103                           |
+| Empennage de griffon 114          | Potions et onguents 103               |
+| Employeurs éminents 120           | Poudre de veine 109                   |
+| En Armure et dangereux 134        | Première expédition, La 9             |
+| Esprit clair 108                  | Prix des armes et des munitions 114   |
+|                                   | Protection du cerf 110                |
+| F                                 |                                       |
+| Feu de Carroburg 108              |                                       |
+| Feu liquide 107                   |                                       |
+| Filets 29                         |                                       |
+| Fléau de la sorcière 108          |                                       |
+| Frais 101                         |                                       |
 
 Furie du Preyton............................... 107
 
-| Q                                     |  |  |  |
-|---------------------------------------|--|--|--|
-| Qu'est-ce que ça vaut ? 99            |  |  |  |
-| R                                     |  |  |  |
-| Razorflamme 110                       |  |  |  |
-| Recherche d'un acheteur 102           |  |  |  |
-| Recherché, Mort 121                   |  |  |  |
-| Redoutable 134                        |  |  |  |
-| Référence rapide 134                  |  |  |  |
-| Remède de Lurek 105                   |  |  |  |
-| S                                     |  |  |  |
-|                                       |  |  |  |
-| Sang de la mer 111                    |  |  |  |
-| Sang-douleur 110                      |  |  |  |
-| Sève de trégara 114                   |  |  |  |
-| Sibilance 105                         |  |  |  |
-| Silence 116                           |  |  |  |
-| Solvant à bézoard 105                 |  |  |  |
-| Surin de l'aigle 113                  |  |  |  |
-| T                                     |  |  |  |
-| Tableau de dangerosité et de prix 100 |  |  |  |
-| Traits de Créature 134                |  |  |  |
-| Traits et Traits d'Attaque 134        |  |  |  |
-| Trempe au sang de dragon 113          |  |  |  |
-| Troisième expédition, La 73           |  |  |  |
-| V                                     |  |  |  |
-| Vêtements et Armures 116              |  |  |  |
-| Vision de vie 116                     |  |  |  |
-|                                       |  |  |  |
+| Q                                     |
+|---------------------------------------|
+| Qu'est-ce que ça vaut ? 99            |
+| R                                     |
+| Razorflamme 110                       |
+| Recherche d'un acheteur 102           |
+| Recherché, Mort 121                   |
+| Redoutable 134                        |
+| Référence rapide 134                  |
+| Remède de Lurek 105                   |
+| S                                     |
+| Sang de la mer 111                    |
+| Sang-douleur 110                      |
+| Sève de trégara 114                   |
+| Sibilance 105                         |
+| Silence 116                           |
+| Solvant à bézoard 105                 |
+| Surin de l'aigle 113                  |
+| T                                     |
+| Tableau de dangerosité et de prix 100 |
+| Traits de Créature 134                |
+| Traits et Traits d'Attaque 134        |
+| Trempe au sang de dragon 113          |
+| Troisième expédition, La 73           |
+| V                                     |
+| Vêtements et Armures 116              |
+| Vision de vie 116                     |
 
 <span id="page-144-0" data-folio="142"></span>
 <span id="page-145-0" data-folio="143"></span>

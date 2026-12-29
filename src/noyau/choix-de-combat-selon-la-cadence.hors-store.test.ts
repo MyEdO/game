@@ -1,7 +1,7 @@
 /**
  * LES CHOIX DE COMBAT SELON LA CADENCE (#7854) : en Rapide, chaque choix d'un porteur tenu par un siège attend le joueur ; en
  * Auto, aucun ne l'attend. LDB 10 l.251-255 ; LDB 14 l.161 ; LDB 47 l.311 ; LDB 71 l.35 ; LDB 85 l.213 ; VDM 06 l.427 ;
- * VDM 10 l.327 ; HEPG 30 ; SWC 05
+ * VDM 10 l.326 ; HEPG 30 ; SWC 05
  */
 import { describe, expect, it } from 'vitest';
 import type { ManeuverDef } from '../data';

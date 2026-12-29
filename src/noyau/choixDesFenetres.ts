@@ -98,7 +98,7 @@ export interface ChoixDesFenetres {
     paie: IdDeChoixDePaie;
   };
   relacheATerre: {
-    /** MDG 15 l.245 */
+    /** MDG 15 l.244 */
     accorder: boolean;
   };
   infirmerie: {
@@ -118,11 +118,11 @@ export interface ChoixDesFenetres {
     heros: IdDeHeros;
   };
   activitesEnMer: {
-    /** MDG 15 l.268 ; `null` : aucune Activité. */
+    /** MDG 15 l.267 ; `null` : aucune Activité. */
     activite: IdDActiviteEnMer | null;
-    /** MDG 15 l.276 */
+    /** MDG 15 l.275 */
     investir: number;
-    /** MDG 15 l.292 */
+    /** MDG 15 l.291 */
     cacher: number;
   };
   marchand: {
@@ -212,7 +212,7 @@ export interface ChoixDesFenetres {
     talent: IdDeTalentAApprendre;
     /** LDB 23 l.132-136 */
     entrainement: IdDEntrainement;
-    /** LDB 23 l.74-78 : l'ouvrage d'Artisanat à engager ; CRB 048 l.163 : l'invention ; VDM 12 l.364 : la spécialisation de l'objet que donne l'Activité. */
+    /** LDB 23 l.74-78 : l'ouvrage d'Artisanat à engager ; CRB 048 l.163 : l'invention ; VDM 12 l.362 : la spécialisation de l'objet que donne l'Activité. */
     ouvrage: IdDObjetDuCatalogue;
     /** LDB 23 l.95 : un Atout ou un Défaut que vise l'ouvrage. */
     ajouterLaQualite: IdDeQualiteDArtisanat;
@@ -341,7 +341,7 @@ export interface ChoixDesFenetres {
   };
 }
 
-/** Les choix d'un marché de cargaison (MDG 15 l.319-399, MSRC 13 l.129-160) : l'achat en composition (`cargaison.ts`),
+/** Les choix d'un marché de cargaison (MDG 15 l.318-398, MSRC 13 l.129-160) : l'achat en composition (`cargaison.ts`),
  *  sa conclusion, la vente et le bradage d'un lot. */
 export interface ChoixDuMarche {
   /** L'offre dont l'achat se compose. */

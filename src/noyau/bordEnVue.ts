@@ -37,7 +37,7 @@ const testsDeLaJournee = (infestation: { crewTestType: string } | undefined, coq
 ];
 
 /** Ce que demande et rapporte une Activité : son Test, ou, celle dont le total des DR fixe un pourcentage de la mise, ce
- *  total et ses paliers. MDG 15 l.274-292 */
+ *  total et ses paliers. MDG 15 l.273-291 */
 const testDeLActivite = (def: ActivityDef, cat: Catalogue) => {
   const [test] = def.tests ?? [];
   const opportunite = def.resolver === 'opportunityTrade' ? commerceDOpportunite(cat) : undefined;

@@ -35,7 +35,7 @@ describe.each(['4e', '5e'] as const)('Suffocation en Rounds au cœur %s', (coeur
     expect(h.suffocationCountdown).toBeUndefined();
   });
 
-  it('posée après le décompte du Round, elle le joue, une fois, et se renouvelle sans se doubler (VDM 09 l.301)', () => {
+  it('posée après le décompte du Round, elle le joue, une fois, et se renouvelle sans se doubler (VDM 09 l.300)', () => {
     const h = blesseDeTest(2, { kind: 'heros', ...(coeur === '5e' ? { progression: coeur } : {}), characteristics: { endurance: 30 } });
     const pertes = [true, true, true, true, false].map((dedans) => {
       endOfRound(h, idsDeTest, undefined, catalogue);

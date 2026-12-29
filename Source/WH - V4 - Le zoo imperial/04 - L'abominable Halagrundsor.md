@@ -220,9 +220,9 @@ Les skavens ne nous laissèrent pas filer si facilement. Ils envoyèrent des mon
 
 #### EXPÉRIENCE UNIQUE DU CLAN MOULDER
 
-| M | CC CT |   | F  | E  | I  | Ag | Dex | Int | FM Soc |   | B  |  |  |  |
-|---|-------|---|----|----|----|----|-----|-----|--------|---|----|--|--|--|
-| 5 | 45    | - | 60 | 55 | 30 | 30 | 15  | 20  | 45     | - | 80 |  |  |  |
+| M | CC CT |   | F  | E  | I  | Ag | Dex | Int | FM Soc |   | B  |
+|---|-------|---|----|----|----|----|-----|-----|--------|---|----|
+| 5 | 45    | - | 60 | 55 | 30 | 30 | 15  | 20  | 45     | - | 80 |
 
 **Traits :** Armure 3 (8), Corruption (Modérée), Immunité Psychologique, Infecté, Infravision, Insensible à la douleur, Maladie (Fièvre du rongeur), Redoutable 2, Régénération, Taille (Énorme), Terreur 2
 

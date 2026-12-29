@@ -44,15 +44,15 @@
 
 | Rôle | Compétence |
 |---|---|
-| Capitaine | Commandement |
-| Timonier | Voile |
-| Vigie | Perception |
+| Capitaine | = |
+| Timonier | = |
+| Vigie | = |
 | Mousse | = |
-| Navigateur | Orientation |
-| Artilleur | Projectiles (Poudre noire) |
-| Cuisinier | Métier (Cuisinier) |
+| Navigateur | = |
+| Artilleur | = |
+| Cuisinier | = |
 | Chirurgien | = |
-| Chansonnier | Divertissement (Chant) |
+| Chansonnier | = |
 
 (MDG 14 l.21-32)
 
@@ -107,7 +107,7 @@ comme ressource](#léquipage-comme-ressource--le-round-naval) · [`tests.md`](te
 **État du code.** ✅ somme des DR, essentiel ×2, Moral, « un jet par poste » (PJ + 1 marin représentant).
 ✅ **Manque de bras** : cumul 2 rôles = +2 crans (`crewActed` + `easeDifficulty(-2)`) ET sous-effectif d'équipage
 sous le (É) de la propulsion du jour (`MDG 12 l.43`), −2 DR et plafond Succès Minime, une fois pour un petit
-équipage (Taille Petite à Moyenne, `MDG 12 l.305`), par tranche de 10 % manquante pour un grand navire ; le navire de
+équipage (Taille Petite à Moyenne, `MDG 12 l.303`), par tranche de 10 % manquante pour un grand navire ; le navire de
 campagne compte ses héros aptes et ses inscrits (`MDG 13 l.77`), une autre coque son Équipage moins ses marins hors
 d'état (`shipUndercrew`/`undercrewPenalty`, #2853), branché aux Tests d'équipage du combat et du voyage par `rangeesDEquipage`).
 ✅ **Seuil de succès** (l.13) : `crewTestSuccess`, source unique, le « 0 = succès » offert au MJ étant une règle
@@ -171,10 +171,10 @@ donnée mais ne sont pas déclenchés par le jeu (perception, orientation, progr
 ## L'équipage comme RESSOURCE — le Round naval
 
 **Synthèse.** ⚠️ **Le combat naval RAW est ABSTRAIT, pas un tour tactique par cases.** Il repose sur la
-**Course-poursuite** (`MDG 13 l.354-420`) : une **Distance** (10 m/point) entre les navires ; **par ordre
+**Course-poursuite** (`MDG 13 l.353-419`) : une **Distance** (10 m/point) entre les navires ; **par ordre
 d'Initiative, chaque navire fait UN Test de Navigation pour son Mouvement** (l.376), la Distance se recalcule, et
 si les navires sont à portée ils **interagissent** (tir, sorts). **Un même Round, un navire se déplace ET peut
-tirer** (l.418 : « La caraque peut à présent tirer avec son canon » pendant la poursuite). Ce n'est PAS « 2
+tirer** (l.417 : « La caraque peut à présent tirer avec son canon » pendant la poursuite). Ce n'est PAS « 2
 actions pour une personne » : ce sont des **équipes différentes en parallèle** (Timonier à la barre PENDANT que
 les Artilleurs servent les canons, l.37). **La VRAIE contrainte = l'équipage** : un marin tient **un rôle par
 Round** ; cumuler 2 rôles = **+2 crans** (Manque de bras, l.53). Donc **gros équipage → manœuvre ET bordée
@@ -185,7 +185,7 @@ choisit**.
 > = acteur sur la grille) doit donc faire de **l'équipage la ressource** : qui est assigné à un rôle ce Round n'est
 > pas disponible pour un autre. C'est CE modèle qui rend l'assignation d'équipage signifiante.
 
-**Sources RAW.** `MDG 13 l.354-420` (course-poursuite, Test de Navigation par Initiative + tir) · `MDG 14 l.37`
+**Sources RAW.** `MDG 13 l.353-419` (course-poursuite, Test de Navigation par Initiative + tir) · `MDG 14 l.37`
 (rôles parallèles) · `MDG 14 l.53` (cumul = +2 crans).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombat-navall-equipage-comme-ressource-le-round-naval)
@@ -210,12 +210,12 @@ engagement du Round (`rechargeDuTour`).
 le DR** du Test (ce n'est pas une difficulté : un stat-bloc « −1 DR »). Le virage suit l'issue du Test qui le
 porte : Test **individuel** du barreur, le d100 décide (d100 ≤ cible, LDB 12 l.11), le Man ne déplace que le DR ;
 Test **d'équipage**, le total des DR, Man compris, doit atteindre **1 DR** (MDG 14 l.13, l.76). Raté, le navire
-avance quand même (le virage seul échoue). Le déplacement suit la **Progression** (course-poursuite, tableau DR `MDG 13 l.378-399`). Un navire à
+avance quand même (le virage seul échoue). Le déplacement suit la **Progression** (course-poursuite, tableau DR `MDG 13 l.377-398`). Un navire à
 M ≤ 3 subit des pénalités de Poursuite (M3 = −1 DR, M2 = −2, M1 = −3, `l.399`).
 
 **Sources RAW.** `MDG 13 l.119` (Test de Manœuvre = Navigation + Man) · `LDB 12 l.11` (Test individuel : le d100
-décide) · `MDG 14 l.13`, `l.76` (Test d'équipage : total ≥ 1 DR, Man compris) · `MDG 13 l.376` (Test de Navigation pour le Mouvement) ·
-`MDG 13 l.378-399` (Progression) · `MDG 12 l.94/96` (stat-bloc Man −1 DR) · `MDG 13 l.173` (« Peu maniable »).
+décide) · `MDG 14 l.13`, `l.76` (Test d'équipage : total ≥ 1 DR, Man compris) · `MDG 13 l.375` (Test de Navigation pour le Mouvement) ·
+`MDG 13 l.377-398` (Progression) · `MDG 12 l.94/96` (stat-bloc Man −1 DR) · `MDG 13 l.173` (« Peu maniable »).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombat-navalman-uvre-navigation-du-navire)
 
@@ -251,7 +251,7 @@ placement des pièces (Contenance), « Peu maniable »/« Lissage ». ⬜ Vent (
 
 **État du code.** ✅ BE déduit (`resolveVolley`/collision), Contenance (`placementPenalty`). ⚠️ **BB dynamique
 (dizaines des Blessures courantes)** : vérifier qu'il est relu à l'usage et pas figé. ⬜ Taille du navire dans le
-tableau Taille-vs-corps-à-corps (`MDG 13 l.616-637`).
+tableau Taille-vs-corps-à-corps (`MDG 13 l.614-635`).
 
 ---
 
@@ -353,18 +353,18 @@ Chansonnier / Mousse / Timonier ; plusieurs PJ Artilleurs lancent (un par équip
 **(4) Succès d'abord** — le Test d'équipage TIENT LIEU du jet de touche de toutes les pièces, son **seuil de succès**
 est celui de tout Test d'équipage : **total ≥ 1 DR** (`l.13`, le MJ pouvant accepter 0 — voir
 [Tests d'équipage : mécanisme général](#tests-déquipage--mécanisme-général)). Test **raté** → la bordée MANQUE : ni
-Dégâts ni Critique (`MDG 13 l.656` ne connaît le Critique que sur un **jet d'attaque réussi**). **(5) Application sur
+Dégâts ni Critique (`MDG 13 l.654` ne connaît le Critique que sur un **jet d'attaque réussi**). **(5) Application sur
 un Test RÉUSSI** : « le total de DR s'applique à **toutes les armes à feu tournées vers l'ennemi, pour le
 meilleur et pour le pire** » → le DR partagé **remplace le jet de touche de chaque pièce** ; par pièce :
 **Dégâts = arme (+N = N + DR) + munition − BE − blindage** (plancher 0). Localisation 1d100 (voir topic suivant).
 **(6) Après** (réussie ou manquée) : chaque pièce qui a fait feu passe en **Recharge N Rounds** (doublée si
 sous-effectif ; Soutien possible) ; Dangereuse → Incident (tous les servants).
 
-**Sources RAW.** `MDG 14 l.126-130` · seuil de succès `MDG 14 l.13` · Critique `MDG 13 l.656`. **Citation** `l.128` :
+**Sources RAW.** `MDG 14 l.126-130` · seuil de succès `MDG 14 l.13` · Critique `MDG 13 l.654`. **Citation** `l.128` :
 « **Plutôt que de lancer les dés pour toucher pour chaque canon**, le Test d'équipage de Tir de batterie peut être
 effectué et **le total de DR s'applique à toutes les armes à feu tournées vers l'ennemi, pour le meilleur et pour le
 pire.** » **Citation** `MDG 14 l.13` : « **Si le total est de 1 DR ou plus, le résultat global est un succès.** Le MJ
-peut aussi considérer un résultat de 0 comme un succès en fonction des circonstances. » **Citation** `MDG 13 l.656` :
+peut aussi considérer un résultat de 0 comme un succès en fonction des circonstances. » **Citation** `MDG 13 l.654` :
 « Quand **un jet d'attaque réussi** contre un bateau donne un double, il subit un Critique. »
 
 **Voir aussi.** [Arme d'équipe](#artillerie--arme-déquipe-et-sous-effectif) · [Pièces et munitions](#artillerie--pièces-et-munitions)
@@ -430,7 +430,7 @@ le « point cible frappé », ce qui coïncide avec la cible de la touche ; suff
 
 #### Toucher un navire › Où le coup porte
 
-**Inverse le jet d'attaque, ou lance 1d100.** Le Bonus d'Endurance du navire réduit les Dégâts. (MDG 13 l.569, MDG 13 l.571)
+**Inverse le jet d'attaque, ou lance 1d100.** Le Bonus d'Endurance du navire réduit les Dégâts. (MDG 13 l.567, MDG 13 l.569)
 
 | 1d100 | À avirons | À voile | Les deux |
 |---|---|---|---|
@@ -441,15 +441,15 @@ le « point cible frappé », ce qui coïncide avec la cible de la touche ; suff
 | 66–84 | Équipements | Équipements | Équipements |
 | 85–00 | Cargaison | Cargaison | Cargaison |
 
-(MDG 13 l.573-582)
+(MDG 13 l.571-580)
 
-**Équipage.** Un marin exposé est touché, comme dans un combat normal. S'il n'y en a pas, c'est la coque. Sur un bateau sans pont, ce peut être la cargaison. (MDG 13 l.584)
+**Équipage.** Un marin exposé est touché, comme dans un combat normal. S'il n'y en a pas, c'est la coque. Sur un bateau sans pont, ce peut être la cargaison. (MDG 13 l.582)
 
 #### Toucher un navire › Arcs, fusils et épées
 
-**Un tir d'arme légère** ne fait rien au navire. Il peut toucher un marin exposé. (MDG 13 l.605)
+**Un tir d'arme légère** ne fait rien au navire. Il peut toucher un marin exposé. (MDG 13 l.603)
 
-**Au corps à corps.** Tu touches toujours, à l'endroit de ton choix si tu peux l'atteindre. Le Bonus d'Endurance du navire se multiplie selon les Tailles, celle de l'attaquant en haut, et remplace les autres effets de Taille : (MDG 13 l.612, MDG 13 l.614, MDG 13 l.616)
+**Au corps à corps.** Tu touches toujours, à l'endroit de ton choix si tu peux l'atteindre. Le Bonus d'Endurance du navire se multiplie selon les Tailles, celle de l'attaquant en haut, et remplace les autres effets de Taille : (MDG 13 l.610, MDG 13 l.612, MDG 13 l.614)
 
 | Navire | Petit | Moyen | Grand | Énorme | Mons. |
 |---|---|---|---|---|---|
@@ -460,15 +460,15 @@ le « point cible frappé », ce qui coïncide avec la cible de la touche ; suff
 | Grand | – | – | – | ×4 | ×3 |
 | Énorme | – | – | – | – | ×4 |
 
-(MDG 13 l.620-637)
+(MDG 13 l.618-635)
 
-**Un tiret** : aucun Dégât. Un attaquant Très Petit a × 4 contre un navire Minuscule, et rien contre les autres. (MDG 13 l.614, MDG 13 l.623-629)
+**Un tiret** : aucun Dégât. Un attaquant Très Petit a × 4 contre un navire Minuscule, et rien contre les autres. (MDG 13 l.612, MDG 13 l.621-627)
 
 #### Toucher un navire › Navire en feu
 
-**Chaque État En flammes** coûte 1 Blessure par Tour au navire. Il brûle une seule localisation. (MDG 13 l.588)
+**Chaque État En flammes** coûte 1 Blessure par Tour au navire. Il brûle une seule localisation. (MDG 13 l.586)
 
-**À la fin de chaque Tour**, lance 1d10 : (MDG 13 l.590)
+**À la fin de chaque Tour**, lance 1d10 : (MDG 13 l.588)
 
 | 1d10 | Le feu |
 |---|---|
@@ -477,9 +477,9 @@ le « point cible frappé », ce qui coïncide avec la cible de la touche ; suff
 | 5–8 | ajoute 1d10 États En flammes |
 | 9–10 | gagne une autre localisation, avec 1d10 États. Si elle brûle déjà, ou si c'est l'équipage, ajoute 1d10 États ici. |
 
-(MDG 13 l.594-601)
+(MDG 13 l.592-599)
 
-**Dans la cale.** Chaque État gâte 1d10 Enc de cargaison par Tour. (MDG 13 l.592)
+**Dans la cale.** Chaque État gâte 1d10 Enc de cargaison par Tour. (MDG 13 l.590)
 
 ### Preuves
 
@@ -488,9 +488,9 @@ jet d'attaque OU lancez 1d100**, puis table par **gréement** (avirons / voile /
 touche un marin EXPOSÉ (Critique de personnage normal) ; aucun marin exposé → touche la **Coque**. Les **petites
 armes** (non-artillerie) n'infligent normalement pas assez pour endommager la coque, mais peuvent toucher un marin
 exposé. Le **corps-à-corps** contre la coque touche auto (Localisation au choix) mais dégrade très lentement
-(tableau Taille `MDG 13 l.616-637`).
+(tableau Taille `MDG 13 l.614-635`).
 
-**Table de Localisation** (`MDG 13 l.573-582`, par d100) :
+**Table de Localisation** (`MDG 13 l.571-580`, par d100) :
 
 | d100 | Avirons | Voile | Mixte |
 |---|---|---|---|
@@ -501,8 +501,8 @@ exposé. Le **corps-à-corps** contre la coque touche auto (Localisation au choi
 | 66-84 | Équipements | Équipements | Équipements |
 | 85-00 | Cargaison | Cargaison | Cargaison |
 
-**Sources RAW.** `MDG 13 l.567-584` (Dégâts/localisation) · `l.605` (petites armes) · `l.610-637` (corps-à-corps).
-**Citation** `l.571` : « inversez le résultat obtenu sur le jet d'attaque… **ou lancez 1d100.** »
+**Sources RAW.** `MDG 13 l.565-582` (Dégâts/localisation) · `l.603` (petites armes) · `l.608-635` (corps-à-corps).
+**Citation** `l.569` : « inversez le résultat obtenu sur le jet d'attaque… **ou lancez 1d100.** »
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombat-navalinfliger-des-degats-aux-navires)
 
@@ -517,21 +517,21 @@ exposé. Le **corps-à-corps** contre la coque touche auto (Localisation au choi
 
 #### Blessures Critiques › Quand
 
-**Un double sur une attaque réussie**, ou n'importe quel coup quand le navire est à 0 Blessure. Lance 1d10 sur la table de l'endroit touché. (MDG 13 l.656, MDG 13 l.664)
+**Un double sur une attaque réussie**, ou n'importe quel coup quand le navire est à 0 Blessure. Lance 1d10 sur la table de l'endroit touché. (MDG 13 l.654, MDG 13 l.662)
 
-**L'équipage** suit les règles des personnages. (MDG 13 l.660)
+**L'équipage** suit les règles des personnages. (MDG 13 l.658)
 
-**Éclats.** Autant de marins que l'Indice subissent 9 Dégâts. (MDG 13 l.668)
+**Éclats.** Autant de marins que l'Indice subissent 9 Dégâts. (MDG 13 l.666)
 
-**Un effet qui ne va pas à ce navire.** Prends le plus proche en gravité. (MDG 13 l.656)
+**Un effet qui ne va pas à ce navire.** Prends le plus proche en gravité. (MDG 13 l.654)
 
 #### Blessures Critiques › Voie d'eau
 
-1. **À chaque Round**, ajoute l'Indice à un total. (MDG 13 l.672)
-2. **À la moitié de l'Endurance du navire** : −1 de Mouvement et −1 DR en Navigation. La cargaison perd 1d10 % de sa valeur par Tour, et chaque sabord ouvert compte : ferme-les, ou l'Indice monte de 1. (MDG 13 l.672)
-3. **À toute son Endurance** : il coule. (MDG 13 l.674)
+1. **À chaque Round**, ajoute l'Indice à un total. (MDG 13 l.670)
+2. **À la moitié de l'Endurance du navire** : −1 de Mouvement et −1 DR en Navigation. La cargaison perd 1d10 % de sa valeur par Tour, et chaque sabord ouvert compte : ferme-les, ou l'Indice monte de 1. (MDG 13 l.670)
+3. **À toute son Endurance** : il coule. (MDG 13 l.672)
 
-**Écoper.** Tous les dix Rounds, Test de Force (+0) par marin : chaque DR retire 1 au total. (MDG 13 l.676)
+**Écoper.** Tous les dix Rounds, Test de Force (+0) par marin : chaque DR retire 1 au total. (MDG 13 l.674)
 
 #### Blessures Critiques › Tomber du gréement
 
@@ -541,7 +541,7 @@ exposé. Le **corps-à-corps** contre la coque touche auto (Localisation au choi
 | Moyen à Grand | 2d10 m | 25 m |
 | Énorme à Monstrueux | 3d10 m | 40 m |
 
-(MDG 13 l.680, MDG 13 l.682-688)
+(MDG 13 l.678, MDG 13 l.680-686)
 
 #### Blessures Critiques › À la coque
 
@@ -571,7 +571,7 @@ Localisation. Effets spéciaux : **Éclats (Indice)** → un nombre de marins = 
 d'eau (Indice)** → total cumulé +Indice/Round ; à E/2 → −1 M et −1 DR Navigation ; à = E → **coule** ; **En flammes
 (Indice)** → 1 Blessure/Round/État, propagation via le tableau **Intensité du feu** (d10).
 
-**Sources RAW.** `MDG 13 l.654-674` (Critiques, Éclats, Voie d'eau) · `l.586-601` (En flammes + Intensité du feu).
+**Sources RAW.** `MDG 13 l.652-672` (Critiques, Éclats, Voie d'eau) · `l.584-599` (En flammes + Intensité du feu).
 **Citation** `l.656` : « Quand un jet d'attaque réussi contre un bateau **donne un double, il subit un Critique.
 De plus, tous les coups qui touchent une fois que le score de Blessures… est tombé à 0 sont des Critiques.** »
 
@@ -581,7 +581,7 @@ De plus, tous les coups qui touchent une fois que le score de Blessures… est t
 Compagnon** (pour les Dégâts infligés aux véhicules) et de **Mort sur le Reik - Compagnon** (pour les Dégâts infligés
 aux navires) ». Bateau fluvial : `MSRC 07 l.74` (« Une fois le bateau réduit à zéro Point de Blessure, chaque nouveau
 coup reçu est considéré comme Critique ») ; `MSRC 07 l.90` (« Il coule en un nombre de minutes égal à son Endurance »).
-Un navire n'a pas d'Effondrement (`AA 10 l.127` vise la Structure) : il coule, `MDG 13 l.674` (« Quand l'Indice devient
+Un navire n'a pas d'Effondrement (`AA 10 l.127` vise la Structure) : il coule, `MDG 13 l.672` (« Quand l'Indice devient
 égal au score d'Endurance du navire, il coule. »).
 
 > **Bordée.** Le Test d'équipage de Tir de batterie EST le jet d'attaque de toutes les pièces (`MDG 14 l.128` :
@@ -592,9 +592,9 @@ Un navire n'a pas d'Effondrement (`AA 10 l.127` vise la Structure) : il coule, `
 > **réussi** », « tous les coups qui **touchent** ») sur une touche.
 
 **Table au d10, et Critique obtenu.** Les tables de Critiques de navire se lancent au **d10**, pas au d100 des
-personnages : colonne *Résultat du d10* des tables (`MDG 13 l.696`) ; « la colonne Résultat du d10 du tableau des Blessures
-Critiques » (`MDG 13 l.692`). Le double d'un jet d'attaque réussi fait obtenir le Critique à l'attaquant
-(`MDG 13 l.656`) ; sur un bateau fluvial, « Quand un double est obtenu au jet de dés, le bateau subit un Coup Critique
+personnages : colonne *Résultat du d10* des tables (`MDG 13 l.694`) ; « la colonne Résultat du d10 du tableau des Blessures
+Critiques » (`MDG 13 l.690`). Le double d'un jet d'attaque réussi fait obtenir le Critique à l'attaquant
+(`MDG 13 l.654`) ; sur un bateau fluvial, « Quand un double est obtenu au jet de dés, le bateau subit un Coup Critique
 là où il a été touché. » (`MSRC 07 l.74`), sans table à lancer. **Silence du texte** : la seconde frappe du talent
 *Maniement de deux armes* prend « le lancer du tableau des Critiques » (`LDB 10 l.773`), le second d100 du Coup Critique
 d'un personnage (`LDB 18 l.53`) ; ni MDG ni MSRC ne disent quel lancer elle prend contre un navire (voir
@@ -609,10 +609,10 @@ localisation que le navire n’a pas de quoi subir cède sa place (`rangeeQuiJou
 `tables-de-coque.json`). Hors combat, l’équipage se bat contre l’eau aux Rounds mêmes où elle monte : un marin rebouche le Critique,
 les autres écopent (`secoursDuRound`, `src/noyau/reparationEnRoute.ts`), les inscrits et la troupe par un Test pour tous (maison).
 ✅ **Réparations.** La ligne « Réparation » de chaque rangée est en donnée (`critiques-de-coque.json › reparation`) : le chiffre de la
-rangée en heures à qui sait le Métier, ses outils sur lui, ou à l’équipage d’un grand navire (`MDG 13 l.692`), son Test étendu quand
+rangée en heures à qui sait le Métier, ses outils sur lui, ou à l’équipage d’un grand navire (`MDG 13 l.690`), son Test étendu quand
 le temps presse, en bataille ou contre l’eau, à −2 DR quand l’Entretien remplace un Métier (`MDG 14 l.120`).
-✅ **Intensité du feu.** À chaque fin de Round, un d10 par Localisation en feu (`MDG 13 l.594-601`, `src/noyau/incendieDeCoque.ts`),
-et 1d10 Enc de cargaison perdus par État de la Cargaison (`MDG 13 l.592`), sauf ce qui résiste au feu : le métal et le sel (maison).
+✅ **Intensité du feu.** À chaque fin de Round, un d10 par Localisation en feu (`MDG 13 l.592-599`, `src/noyau/incendieDeCoque.ts`),
+et 1d10 Enc de cargaison perdus par État de la Cargaison (`MDG 13 l.590`), sauf ce qui résiste au feu : le métal et le sel (maison).
 Un coup qui pose *En flammes* sur la coque allume un foyer à l'emplacement touché, des États que pose l'arme ; un marin l'éteint comme
 son propre feu, par un Test d'**Athlétisme Intermédiaire (+0)** : un État, et un de plus par DR (`LDB 16 l.84`) (maison, #7421).
 ✅ (R1) **« tout coup à B=0 = Critique »**. `resolveVolley` critique sur `wounds.current ≤ 0`.
@@ -622,7 +622,7 @@ son propre feu, par un Test d'**Athlétisme Intermédiaire (+0)** : un État, et
 
 ## Critiques de gréement et propulsion
 
-**Sources RAW.** `MDG 13 l.710-718` · `l.664-692` · `MDG 14 l.9-19`, `l.116-124` · `MDG 15 l.57-78`, `l.143`, `l.304-306` · `LDB 12 l.170-176`.
+**Sources RAW.** `MDG 13 l.708-716` · `l.662-690` · `MDG 14 l.9-19`, `l.116-124` · `MDG 15 l.57-78`, `l.142`, `l.303-305` · `LDB 12 l.170-176`.
 
 | d10 | Critique | Mouvement à la voile | Tests de Voile |
 |---|---|---|---|
@@ -633,17 +633,17 @@ son propre feu, par un Test d'**Athlétisme Intermédiaire (+0)** : un État, et
 | 9 | Vergue brisée | Aucune propulsion à la voile | |
 | 10 | Mât brisé | Aucune propulsion à la voile. Une voile improvisée rétablit 25 % de la vitesse normale. | |
 
-Les conséquences immédiates et les réparations figurent dans les [tables de Critiques par Localisation](combat.md#tables-de-critiques-par-localisation-d10). Pour installer la voile improvisée, le Mât brisé demande un Test d’équipage étendu d’Entretien Difficile (−20) à 80 DR. Sa réparation totale se fait à terre (`MDG 13 l.718`). Les rôles de l’Entretien sont Capitaine, Chansonnier, Mousse (essentiel), Timonier et Navigateur (`MDG 14 l.116-124`). Le −2 DR pour une substitution de Métier vise les tests qui remplacent effectivement un Métier. En temps limité, l’Entretien étendu cumule les DR par Round (`MDG 13 l.692`, `LDB 12 l.174`).
+Les conséquences immédiates et les réparations figurent dans les [tables de Critiques par Localisation](combat.md#tables-de-critiques-par-localisation-d10). Pour installer la voile improvisée, le Mât brisé demande un Test d’équipage étendu d’Entretien Difficile (−20) à 80 DR. Sa réparation totale se fait à terre (`MDG 13 l.716`). Les rôles de l’Entretien sont Capitaine, Chansonnier, Mousse (essentiel), Timonier et Navigateur (`MDG 14 l.116-124`). Le −2 DR pour une substitution de Métier vise les tests qui remplacent effectivement un Métier. En temps limité, l’Entretien étendu cumule les DR par Round (`MDG 13 l.690`, `LDB 12 l.174`).
 
 Le Test est commun à tous les mâts brisés du navire. Une seule voile improvisée rétablit le quart
 de sa vitesse normale. Les autres avaries bloquantes continuent de s’appliquer et les mâts se
 réparent complètement à terre. [Arbitrage utilisateur du 28 novembre 2026](https://github.com/MyEdO/game/issues/4111#issuecomment-7244859573)
 
-Pendant « Bateau endommagé », le navire subit un Coup Critique de localisation aléatoire (`MDG 15 l.143`). Appliquer les effets de la rangée (`MDG 13 l.664`). La procédure de voyage rapide dispense des dégâts d’Éclats et des coups à l’Équipage parce que les pertes de son tableau les couvrent déjà (`MDG 15 l.49-51`).
+Pendant « Bateau endommagé », le navire subit un Coup Critique de localisation aléatoire (`MDG 15 l.142`). Appliquer les effets de la rangée (`MDG 13 l.662`). La procédure de voyage rapide dispense des dégâts d’Éclats et des coups à l’Équipage parce que les pertes de son tableau les couvrent déjà (`MDG 15 l.49-51`).
 
 **État du code.** Les rangées portent les effets de Mouvement et de DR. Le navire garde la clé de
 la rangée jusqu’à sa réparation. Une rangée réparée de fortune y reste, sous l’effet de sa réparation (`reparation.fortune`). Les anciennes notes de sauvegarde restent affichées et réparables.
-En voyage comme en combat, le M et le DR de Voile se lisent sur les critiques actifs. Ce que `MDG 13 l.712-756` juge « à chaque Tour »
+En voyage comme en combat, le M et le DR de Voile se lisent sur les critiques actifs. Ce que `MDG 13 l.710-754` juge « à chaque Tour »
 (mât fissuré, ancre à la traîne) se juge une fois par jour de route hors bataille (maison) ; le Test à la montée des cordages
 rompus et la rupture de la barre sont ceux de leur rangée (`aLaMontee`, `rupture`).
 
@@ -659,7 +659,7 @@ rompus et la rupture de la barre sont ceux de leur rangée (`aLaMontee`, `ruptur
 collision**. Modificateurs (s'éloigne / milieu de coque ×2 / manœuvre pour limiter ou aggraver via Test de
 Manœuvre / frontale = IC adverse + M total des deux). Sauf précision, **les coups de collision touchent la Coque**.
 
-**Sources RAW** : `MDG 13 l.446-464`.
+**Sources RAW** : `MDG 13 l.444-462`.
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombat-navalcollision-eperonnage)
 
@@ -701,7 +701,7 @@ jamais une action de combat ; le Moral qu'elle réduit est celui du voyage. ⬜ 
 
 - La Death Fortress porte trois *reaper bolt throwers*, à bâbord, à tribord et en poupe (l.19).
 - *Reaper bolt thrower* : Groupe Crossbow, Portée 120, Dégâts +12, ou +9 en Salve, Accurate, Salvo 6, Crewed 2, Reload 12, 120 CO (`TOS 19 l.46, l.50`).
-- Le vent : la colonne des navires « propulsés par d’autres moyens » (`MDG 13 l.274`).
+- Le vent : la colonne des navires « propulsés par d’autres moyens » (`MDG 13 l.273`).
 
 **État du code.** ✅ En bataille, la bête est un combattant : sa place à l’eau devant la proue (`autoFormCrews`), qu’elle reprend quand la
 coque bouge, son tour (`isPassengerInBattle`), visée pour elle-même ; ni marin, ni couverte, ni touchée, ni prise, ni noyée avec la coque
@@ -733,14 +733,14 @@ désormais les MÊMES fonctions AGNOSTIQUES que le tir individuel (`weaponWithAm
    `bearingPostes` ne garde que les pièces prêtes à faire feu (`postesPretsAFaireFeu`).
 4. ⚠️ **Munitions** (R1 partiel) — `weaponWithAmmo` fusionne la munition du chef (Dégâts + **Perforante**/bypass via
    `woundsFromHit`). ✅ **Explosion / Tir de zone** (multi-cibles, `resolveWeaponArea`). ⬜ RESTE : **Dangereuse → Incident**.
-5. ✅ **« Tout coup à B=0 = Critique »** (R1, `MDG 13 l.656`) — `resolveVolley` critique sur double OU `wounds.current ≤ 0`,
+5. ✅ **« Tout coup à B=0 = Critique »** (R1, `MDG 13 l.654`) — `resolveVolley` critique sur double OU `wounds.current ≤ 0`,
    **sur un Test d'équipage réussi seulement** (l.656 : « jet d'attaque **réussi** » / « coups qui **touchent** »).
 6. ✅ **Manque de bras** (`MDG 14 l.53-55`) — cumul de 2 rôles à +2 crans (`doubleRole`/`easeDifficulty`) ET
    sous-effectif d'ÉQUIPAGE global (distinct du sous-effectif d'une pièce) sous le (É) du jour : −2 DR, par tranche
    de 10 % manquante pour un grand navire, + plafond au Succès Minime (`undercrewPenalty`/`capToSuccesMinime`), en
    combat comme en voyage ; facteur de Moral « L'équipage manque de bras » (`MDG 14 l.160`) au recalcul hebdomadaire.
 7. ✅ **BB dynamique** confirmé conforme par l'audit (`collision.ts:15` relit `wounds.current`). ✅ Critique de bordée
-   (double sur 1d100, sur un Test d'équipage réussi — `MDG 13 l.656`). ⚠️ Arc 3 octants : le RAW ne donne pas d'angle.
+   (double sur 1d100, sur un Test d'équipage réussi — `MDG 13 l.654`). ⚠️ Arc 3 octants : le RAW ne donne pas d'angle.
 
 > Cette fiche est le **brouillon de référence** ; à confronter à la Source par une passe de vérification (les n° de
 > ligne sont post-Marker, le chapitre est sûr, la ligne approximative).

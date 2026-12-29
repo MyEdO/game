@@ -76,7 +76,7 @@ export function piecesABord(vessel: CampaignVessel, cat: Catalogue): ShipPoste[]
 }
 
 /** Les pièces du navire `vessel` après un Critique : celles d'`avant` que `restent` ne compte plus sont perdues, celles qu'il a mises
- *  hors service le restent. PUR. MDG 13 l.763, l.765 */
+ *  hors service le restent. PUR. MDG 13 l.761, l.763 */
 export function perdreLesPieces(vessel: CampaignVessel, avant: readonly ShipPoste[], restent: readonly ShipPoste[]): NonNullable<CampaignVessel['pieces']> {
   const perdues = avant.filter((p) => !restent.some((r) => r.item.uid === p.item.uid));
   const touchees = [...perdues, ...restent.filter((p) => p.horsService)];
@@ -88,7 +88,7 @@ export function perdreLesPieces(vessel: CampaignVessel, avant: readonly ShipPost
 }
 
 /** Les pièces du navire `vessel` après le combat de sa coque `coque`, armée aux `postes` : celles qu'elle tient encore, dans leur
- *  état ; celles qu'elle a perdues, détruites ; celles d'autres postes, inchangées. PUR. MDG 13 l.765 ; DPG 34 l.431 */
+ *  état ; celles qu'elle a perdues, détruites ; celles d'autres postes, inchangées. PUR. MDG 13 l.763 ; DPG 34 l.431 */
 export function rendreLesPieces(coque: Combatant, vessel: PorteurDePieces, postes: readonly AuthoredShipPoste[], cat: Catalogue): NonNullable<CampaignVessel['pieces']> {
   const uids = uidsDesPieces(vessel, postes);
   const rendues = postes.map((auteur, i) => {

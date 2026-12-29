@@ -98,9 +98,9 @@ function crew(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   const navi = heroDeFiche(FICHES.navigateur, idNeuf);
   navi.shipRole = 'navigateur';
   renforcerCompetence(navi, 'orientation', 55, undefined, cat);
-  renforcerCompetence(navi, 'savoir', 40, 'oceans', cat); // bonus d'Orientation au phare (MDG 13 l.335)
-  // Astromancien de bord (Magie des mers, MDG 02 l.176) : lance Bienfait de Bel Shanaar (Domaine des
-  // Cieux, MDG 02 l.238) en mer — +2 DR aux Tests d'Orientation qui l'impliquent (Test d'équipage compris).
+  renforcerCompetence(navi, 'savoir', 40, 'oceans', cat); // bonus d'Orientation au phare (MDG 13 l.334)
+  // Astromancien de bord (Magie des mers, MDG 02 l.175) : lance Bienfait de Bel Shanaar (Domaine des
+  // Cieux, MDG 02 l.237) en mer — +2 DR aux Tests d'Orientation qui l'impliquent (Test d'équipage compris).
   renforcerCompetence(navi, 'langue', 40, 'magick', cat);
   renforcerCompetence(navi, 'focalisation', 40, 'cieux', cat);
   navi.spells = ['bienfait-de-bel-shanaar'];
@@ -158,7 +158,7 @@ const construireCarte = (): CarteEcrite => ({
     },
     {
       id: 'p-marienburg', label: 'Marienburg', pos: { x: 75, y: 55 }, scene: { id: 'test-mer-arrivee' }, motif: 'lieu/port',
-      // grand port cosmopolite (MDG 15 l.343) + phare à l'atterrage (MDG 13 l.337)
+      // grand port cosmopolite (MDG 15 l.342) + phare à l'atterrage (MDG 13 l.336)
       port: { taille: 4, richesse: 5, production: ['commerce-mer', 'produits-de-luxe-mer'], surplus: { 'produits-de-luxe-mer': 1 }, cosmopolite: true, signal: 'phare' },
     },
   ],
@@ -169,7 +169,7 @@ const construireCarte = (): CarteEcrite => ({
       km: 480, // MILLES (route sea) : plusieurs jours de mer à M5 (18×5 = 90 milles/jour, ± vent)
       modes: ['mer'],
       voie: { id: 'maritime' },
-      // Cap EST : vent de dos sur les vents dominants d'OUEST (MDG 13 l.253) — même convention que
+      // Cap EST : vent de dos sur les vents dominants d'OUEST (MDG 13 l.252) — même convention que
       // tous les autres fixtures/scénarios maritimes (`seaHeading: 'est'`, cf. src/noyau/carteDeMer.testkit.ts
       // et al.). `seaHeading: 'ouest'` mettait ce cap DIRECTEMENT contre les vents dominants (`windAspect`
       // renvoie 'face' quand cap==vent), un vent de face quasi permanent (#408) : la traversée pouvait

@@ -148,7 +148,7 @@ export function shipManeuverParams(ship: Combatant, voie: string | undefined, ca
   // autre modèle et n'en dépend pas — le 2× ne joue qu'ici, où le M du navire pilote la manœuvre tactique.
   const mult = navalMoveMult(ship, cat);
   const mouvement = Math.round(((baseM + navalMoveMod(ship, cat) + place.m + (overload?.mMod ?? 0)) * mult.num) / mult.den);
-  // MDG 13 l.262-300
+  // MDG 13 l.261-299
   const auVent = remorque ? remorque.m : vent ? windAdjustedM(Math.max(0, mouvement), vent, propulsion.vent) : mouvement;
   const { facteurDeVitesse } = avarie;
   const baseApresAvarie = avarie.mMod !== 0 || avarie.facteur !== 1
@@ -158,7 +158,7 @@ export function shipManeuverParams(ship: Combatant, voie: string | undefined, ca
     baseM: auGreDuCourant(avarie.bloque, voie, cat) ? riverDriftKm(Math.max(0, mouvement), cat) : baseApresAvarie,
     propulsionBloquee: avarie.bloque || auVent === null,
     facteurDeVitesse,
-    manoeuvre: (entreeDe('vehicles', ship.creatureId, cat)?.manoeuvre ?? 0) + (remorque?.manDR ?? 0) + place.man + (overload?.drDeManoeuvre ?? 0) + drDuCritiqueAuTestDEquipage(ship, 'manoeuvre', cat), // MDG 13 l.754
+    manoeuvre: (entreeDe('vehicles', ship.creatureId, cat)?.manoeuvre ?? 0) + (remorque?.manDR ?? 0) + place.man + (overload?.drDeManoeuvre ?? 0) + drDuCritiqueAuTestDEquipage(ship, 'manoeuvre', cat), // MDG 13 l.752
     // « Bouteur » (MSRC 12 l.66) → +20 au Test de Navigation pour diriger ; « Gréement de course » (l.137)
     // → −10. Converti en DR d'équipage (`navalNavTestDR`, ÷10) — injecté ICI UNE fois (deriveManeuver/FromCrew),
     // jamais dans `rangeesDEquipage`, pour ne pas double-compter.
@@ -171,7 +171,7 @@ export function shipManeuverParams(ship: Combatant, voie: string | undefined, ca
 const auGreDuCourant = (bloquee: boolean, voie: string | undefined, cat: Catalogue): boolean =>
   bloquee && procedureDeLaVoie(voie, cat) === 'fleuve';
 
-/** MDG 13 l.68-75, l.715-718 ; MSRC 07 l.38 */
+/** MDG 13 l.68-75, l.713-716 ; MSRC 07 l.38 */
 function progressionDeLaManoeuvre(params: ManeuverParams, navDR: number, extraDR = params.extraDR): ShipManeuverOutcome {
   const out = resolveShipManeuver(navDR, params.baseM, params.manoeuvre, extraDR);
   return { ...out, movement: params.propulsionBloquee ? params.baseM : out.movement * params.facteurDeVitesse };
@@ -256,7 +256,7 @@ export const testDeManoeuvreDu = (get: Parameters<typeof propulsionEnJeu>[0], co
  *  avance de toute la `distance` choisie, sans Test comme à une pointe de vitesse réussie ; ratée, elle avance d'un bateau, et
  *  de loin, coûte de l'altitude (`altitudePerdue`). Sa manœuvre du Round est faite (`appareilAManoeuvre`), les cases qu'il
  *  quitte survolées (`BattleState.survolees`).
- *  MDG 13 l.49-75, l.651, l.727 ; MSRC 07 l.38, l.117 ; DPG 28 l.19-21 ; DPG 29 l.54, l.58 */
+ *  MDG 13 l.49-75, l.649, l.725 ; MSRC 07 l.38, l.117 ; DPG 28 l.19-21 ; DPG 29 l.54, l.58 */
 export function applyShipManeuver(get: Get, set: Set, shipId: string, result: ManeuverResult | null, turnSteps: number, distance?: number): void {
   const { travelPlan, catalogue: cat } = get();
   const ship = garanti(inBattleId(get().battle, shipId), shipId, 'applyShipManeuver');
@@ -436,7 +436,7 @@ export function porterLaCoque(get: Get, set: Set, id: string, vers: PoseDemandee
   return true;
 }
 
-/** Le navire `hull`, au cap `dir`, percute `victim` de sa proue (MDG 13 l.444-464) : collision FRONTALE si la victime
+/** Le navire `hull`, au cap `dir`, percute `victim` de sa proue (MDG 13 l.442-462) : collision FRONTALE si la victime
  *  tient un cap opposé à un octant près, frappée en `struck` ; les Dégâts des deux coques passent par
  *  `applyShipCollision`, ses lignes au journal du combat. */
 function percuter(get: Get, set: Set, hull: Combatant, victim: Combatant, dir: Dir8, struck: CollisionShip['struck']): void {
@@ -529,7 +529,7 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
           return 0;
         }
         // Autres NAVIRES percutables (≠ self, pos connue) : une tuile occupée par un navire arrête l'avance ADJACENT
-        // (pas de chevauchement) et déclenche la collision (MDG 13 l.423-465), à la même altitude (LDB 85 l.437).
+        // (pas de chevauchement) et déclenche la collision (MDG 13 l.422-463), à la même altitude (LDB 85 l.437).
         const otherHulls = battle.combatants.filter((c) => c.id !== shipId && estNavire(c, cat) && c.pos && (c.altitude ?? 0) === (hull.altitude ?? 0));
         const hullAt = (x: number, y: number) => otherHulls.find((c) => footprintsOverlap({ x, y }, footprintN(hull, cat), c.pos!, footprintN(c, cat)));
         // Avance PAS-À-PAS le long du cap : on s'arrête au dernier pas libre — sortie de la zone jouable OU coque devant.

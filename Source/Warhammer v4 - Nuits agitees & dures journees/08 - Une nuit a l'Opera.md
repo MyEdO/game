@@ -365,10 +365,10 @@ La Comtesse ne se rend nulle part sans ses nombreux serviteurs, préposés, et g
 
 Contrairement à de nombreux Comtes électeurs, la Comtesse choisit de ne pas s'entourer de gardes issus des ordres de chevalerie, parce qu'elle affirme que le bruit incessant de ferraille qu'ils provoquent met à mal ses nerfs délicats.
 
-|   | LES SERVITEURS (OR 2) |    |    |    |    |    |     |     |    |     |    |  |  |  |
-|---|-----------------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| M | CC                    | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-| 4 | 29                    | 31 | 34 | 37 | 49 | 40 | 33  | 47  | 30 | 45  | 12 |  |  |  |
+|   | LES SERVITEURS (OR 2) |    |    |    |    |    |     |     |    |     |    |
+|---|-----------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                    | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4 | 29                    | 31 | 34 | 37 | 49 | 40 | 33  | 47  | 30 | 45  | 12 |
 
 **Compétences :** Charme 65, Ragot 55
 
@@ -379,10 +379,10 @@ Contrairement à de nombreux Comtes électeurs, la Comtesse choisit de ne pas s'
 
 <span id="page-50-0" data-folio="49"></span>
 
-|   | GARDES DU PALAIS (OR 2) |    |    |    |    |    |     |     |    |     |    |  |  |
-|---|-------------------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|
-| M | CC                      | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |
-| 4 | 59                      | 55 | 47 | 43 | 43 | 47 | 30  | 28  | 68 | 38  | 22 |  |  |
+|   | GARDES DU PALAIS (OR 2) |    |    |    |    |    |     |     |    |     |    |
+|---|-------------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                      | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4 | 59                      | 55 | 47 | 43 | 43 | 47 | 30  | 28  | 68 | 38  | 22 |
 
 **Compétences :** Esquive 57, Corps à corps (Base) 79
 
@@ -405,26 +405,26 @@ Le théâtre Staatsoper emploie toute sorte de personnel pour assurer le service
 
 **Talents :** Insignifiant **Traits :** Arme (Poings) +3
 
-|   | MUSICIENS (ARGENT 1) |    |    |    |    |    |     |     |    |     |    |  |  |  |
-|---|----------------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| M | CC                   | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-| 4 | 33                   | 36 | 36 | 34 | 29 | 30 | 39  | 27  | 27 | 35  | 11 |  |  |  |
+|   | MUSICIENS (ARGENT 1) |    |    |    |    |    |     |     |    |     |    |
+|---|----------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                   | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4 | 33                   | 36 | 36 | 34 | 29 | 30 | 39  | 27  | 27 | 35  | 11 |
 
 **Compétences :** Musicien (Divers) 79 **Traits :** Arme (Instrument) +4
 
-|   | ARTISTES (ARGENT 1) |    |    |    |    |    |     |     |    |     |    |  |  |
-|---|---------------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|
-| M | CC                  | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |
-| 4 | 34                  | 35 | 41 | 34 | 32 | 40 | 33  | 34  | 29 | 49  | 12 |  |  |
+|   | ARTISTES (ARGENT 1) |    |    |    |    |    |     |     |    |     |    |
+|---|---------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                  | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4 | 34                  | 35 | 41 | 34 | 32 | 40 | 33  | 34  | 29 | 49  | 12 |
 
 **Compétences :** Représentation (Divers) 79
 
 **Traits :** Arme (Poings) +4
 
-|   | EMPLOYÉS DE SCÈNE (ARGENT 1) |    |    |    |    |    |     |     |    |     |    |  |  |
-|---|------------------------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|
-| M | CC                           | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |
-| 4 | 35                           | 31 | 52 | 46 | 31 | 40 | 34  | 25  | 27 | 27  | 15 |  |  |
+|   | EMPLOYÉS DE SCÈNE (ARGENT 1) |    |    |    |    |    |     |     |    |     |    |
+|---|------------------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                           | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4 | 35                           | 31 | 52 | 46 | 31 | 40 | 34  | 25  | 27 | 27  | 15 |
 
 **Talents :** Prévoyant 4
 
@@ -434,10 +434,10 @@ Le théâtre Staatsoper emploie toute sorte de personnel pour assurer le service
 
 Le baron Eberhardt von Dammenblatz a ordonné à ses deux espions de Nuln, Brocks et Reiner, de mettre enfin un terme à son litige avec Liebwitz. Les deux agents parlent comme des roturiers, et aucun n'est particulièrement performant dans son travail. Si Dominique est encore en vie, elle reçoit l'ordre de les diriger, ce qui lui déplaît, étant donné qu'elle préfère travailler seule. Elle se coupe les cheveux assez court pour la mission, les teint en roux, et adopte un lourd accent de Stirlander, bouseux au possible. Utilisez le profil de personnage page 18 pour Dominique.
 
-| BROCKS ET REINER - ESPIONS (ARGENT 3) |    |    |    |    |    |    |     |     |    |     |    |  |
-|---------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|--|
-| M                                     | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |
-| 4                                     | 42 | 36 | 32 | 29 | 34 | 41 | 33  | 29  | 39 | 37  | 10 |  |
+| BROCKS ET REINER - ESPIONS (ARGENT 3) |    |    |    |    |    |    |     |     |    |     |    |
+|---------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|
+| M                                     | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4                                     | 42 | 36 | 32 | 29 | 34 | 41 | 33  | 29  | 39 | 37  | 10 |
 
 **Compétences :** Corps à corps (Base) 52, Discrétion (Urbaine) 51, Divertissement (Interprétation) 48,
 
@@ -460,10 +460,10 @@ Le professeur Pakker est vieux, barbu et presque sourd, même s'il prétend trè
 
 Edvard Lowenhertz possède une voix riche aux accents mélodramatiques, même lorsqu'il s'agit de discuter du temps qu'il fait. Sa fille, Edwina, est en admiration devant son père, et l'a encouragé activement pendant des années à se venger de ceux qui se sont moqué de lui. Son cœur se brise lorsque son père lit et relit ces vieilles critiques. Alors les larmes coulent et le désespoir la submerge. Pour être sûre qu'elle n'est pas reconnue au théâtre, car elle y assiste souvent, Edwina arbore une fausse moustache, ce qui ne trompe personne.
 
-| EDVARD LOWENHERTZ - SORCIER (CUIVRE 3) |    |    |    |    |    |    |     |     |    |     |    |  |
-|----------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|--|
-| M                                      | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |
-| 5                                      | 31 | 27 | 33 | 31 | 56 | 42 | 34  | 61  | 29 | 25  | 11 |  |
+| EDVARD LOWENHERTZ - SORCIER (CUIVRE 3) |    |    |    |    |    |    |     |     |    |     |    |
+|----------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|
+| M                                      | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 5                                      | 31 | 27 | 33 | 31 | 56 | 42 | 34  | 61  | 29 | 25  | 11 |
 
 **Compétences :** Divertissement (Interprétation) 27,
 
@@ -498,10 +498,10 @@ ERWIN PAKKER - PROFESSEUR (OR 1) **M CC CT F E I Ag Dex Int FM Soc B** 4 27 47 2
 
 Sierck est un génie, il ne peut le nier. Acteur, dramaturge et poète incomparable, même ses plus grands critiques ne doutent pas de son talent. De près et sans maquillage de scène, il est clair que Detlef a bien profité de la vie, un an ou deux de trop. Sur scène, il soutient son ventre mou avec un corset et a clairement dépassé, certainement de beaucoup, les trente-six ans qu'il prétend avoir. Il porte des moustaches démodées, pour mieux cacher ses dents brunies, et il a l'air hagard quand il est seul. Cependant, lorsqu'il fait appel à son charme, le fringant meneur d'hommes, ce rôle qu'il a perfectionné tout au long de nombreuses années d'extraordinaires interprétations, reprend vie, et laisse peu de gens indifférents.
 
-| DETLEF SIERCK - GÉNIE (OR 3) |    |    |    |    |    |    |     |     |    |     |    |  |
-|------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|--|
-| M                            | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |
-| 4                            | 49 | 41 | 34 | 53 | 51 | 58 | 55  | 64  | 42 | 75  | 17 |  |
+| DETLEF SIERCK - GÉNIE (OR 3) |    |    |    |    |    |    |     |     |    |     |    |
+|------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|
+| M                            | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4                            | 49 | 41 | 34 | 53 | 51 | 58 | 55  | 64  | 42 | 75  | 17 |
 
 **Compétences :** Art (Écrire des pièces de théâtre) 114, Art (Poésie) 104, Athlétisme 58, Calme 52, Charme 95, Chevaucher (Cheval) 58, Commandement 85, Corps à corps (Base) 59, Discrétion (Urbaine) 63, Divertissement (Comédie) 95, Divertissement (Conter) 105, Divertissement (Imiter) 75, Divertissement (Interprétation) 115, Escalade 49, Escamotage 75, Esquive 71, Évaluation 69, Intuition 61, Langue (Bretonnien) 74, Langue (Classique) 79, Langue (Tiléen) 69, Marchandage 85, Perception 61, Ragot 95, Recherche 74, Résistance à l'alcool 63, Savoir (Les Arts) 94, Savoir (Héraldique) 74, Savoir (Histoire) 69
 
@@ -517,10 +517,10 @@ Ces trois bandes criminelles rivales ont chacune envoyé un assassin au Théâtr
 
 Utilisez les mêmes statistiques pour les trois assassins avec les modifications indiquées ci-dessous.
 
-| ASSASSINS (ARGENT 1) |    |    |    |    |    |    |     |     |    |     |    |  |
-|----------------------|----|----|----|----|----|----|-----|-----|----|-----|----|--|
-| M                    | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |
-| 5                    | 44 | 36 | 34 | 37 | 42 | 47 | 31  | 37  | 33 | 41  | 15 |  |
+| ASSASSINS (ARGENT 1) |    |    |    |    |    |    |     |     |    |     |    |
+|----------------------|----|----|----|----|----|----|-----|-----|----|-----|----|
+| M                    | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 5                    | 44 | 36 | 34 | 37 | 42 | 47 | 31  | 37  | 33 | 41  | 15 |
 
 **Compétences :** Projectiles (Arbalète) 46, Corps à corps (Base) 59, Corps à corps (Bagarre) 54, Discrétion (Urbaine) 57
 
@@ -539,9 +539,9 @@ Ruchen dirige la cellule locale du Culte de la Larve sacrée depuis trois mois. 
 
 Si on l'aborde pour une conversation, Martyn marmonne des excuses d'une voix sifflante et se retire rapidement chez ses amis cultistes, tous habillés comme des marchands crasseux. Martyn sent vaguement le jambon suintant en voie de putréfaction.
 
-| MARTYN RUCHEN - CHEF DE CULTE ET |  |
-|----------------------------------|--|
-| SORCIER DU CHAOS (ARGENT 3)      |  |
+| MARTYN RUCHEN - CHEF DE CULTE ET |
+|----------------------------------|
+| SORCIER DU CHAOS (ARGENT 3)      |
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
@@ -553,10 +553,10 @@ Si on l'aborde pour une conversation, Martyn marmonne des excuses d'une voix sif
 
 **Possessions :** quantité de superbes furoncles purulents
 
-|   | CULTISTES DE NURGLE |    |    |    |    |    |     |     |    |     |    |  |  |
-|---|---------------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|
-| M | CC                  | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |
-| 4 | 38                  | 32 | 34 | 49 | 33 | 28 | 30  | 29  | 36 | 26  | 18 |  |  |
+|   | CULTISTES DE NURGLE |    |    |    |    |    |     |     |    |     |    |
+|---|---------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                  | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4 | 38                  | 32 | 34 | 49 | 33 | 28 | 30  | 29  | 36 | 26  | 18 |
 
 **Traits :** Arme (Dague) +5, Corruption (Mineure), *Endurant*, Infecté (Vérole urticante)
 

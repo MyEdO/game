@@ -65,7 +65,7 @@ describe('hullShipSize — la Taille de la coque, DÉRIVÉE du véhicule ciblé'
   });
 });
 
-describe('meleeVsHullBE — Tableau de comparaison des Tailles (MDG 13 l.618-637)', () => {
+describe('meleeVsHullBE — Tableau de comparaison des Tailles (MDG 13 l.616-635)', () => {
   it('exemple VERBATIM (l.614) : halfling (Petite) vs chaloupe (Minuscule) → « le bateau triple son BE »', () => {
     expect(meleeVsHullBE('minuscule', 'petite')).toEqual({ mult: 3 });
   });
@@ -175,7 +175,7 @@ describe('applyHit contre une coque (résolution complète)', () => {
     const weak = rederivePassiveAttack(bruiser(), h, { ...hache, damage: { flat: 0, plusBF: false } } as Weapon, { roll: 21, target: 60, success: verdictFixe(true), sl: drFixe(0), isDouble: false }, 'melee', { catalogue: cat });
     expect(weak.woundsLost).toBe(0); // plancher 0 : pas de « min 1 » contre une coque
   });
-  it('mêlée faible sur une barque : les Dégâts restent ceux de l’étape 3, le BE ajusté s’encaisse à l’étape 4 (MDG 13 l.614 ; LDB 13 l.159-163)', () => {
+  it('mêlée faible sur une barque : les Dégâts restent ceux de l’étape 3, le BE ajusté s’encaisse à l’étape 4 (MDG 13 l.612 ; LDB 13 l.159-163)', () => {
     const h = hull('barque-temoin', 40); // BE 4 → 2×BE = 8
     const faible = rederivePassiveAttack(bruiser(), h, { ...hache, damage: { flat: 2, plusBF: false } } as Weapon, { roll: 21, target: 60, success: verdictFixe(true), sl: drFixe(0), isDouble: false }, 'melee', { catalogue: cat });
     expect(faible.damage).toBe(2); // Dégâts de l'arme + DR 0, jamais 2 − 4

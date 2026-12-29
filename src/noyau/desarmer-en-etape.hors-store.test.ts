@@ -202,7 +202,7 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
   describe('l’arme fixée à la main par la fiche d’un objet du narratif (#6720)', () => {
     const GANTELET = 'gantelet-du-narratif';
     /** `e` tient sa lame sous la fiche d'un objet du narratif fixé à la main, sans objet possédé : seule cette fiche,
-     *  résolue par `objetDuNarratif`, dit que l'arme ne tombe pas. ADE II 02 l.738 */
+     *  résolue par `objetDuNarratif`, dit que l'arme ne tombe pas. ADE II 02 l.735 */
     function fixerParLeNarratif(): string {
       const uid = duel();
       const lame = garanti(entreeDe('trappings', LAME, CAT), LAME, 'lame de la fixture');

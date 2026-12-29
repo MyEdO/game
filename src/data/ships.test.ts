@@ -104,7 +104,7 @@ describe('Tables d’une COQUE — chaque voie cite la sienne, chaque localisati
     [...new Set((tirage?.entries ?? []).flatMap(({ min: _min, max: _max, ...lieux }) => Object.values(lieux).map((lieu) => lieu.id)))];
   const frappeEquipage = (id: string) => entreeDe('localisationsDeCoque', id, cat)?.frappeEquipage === true;
 
-  it('chaque voie cite sa table (MDG 13 l.568-582, l.656 ; MSRC 07 l.48-94 ; EDOC 07 l.200 ; EER 014 l.49-58 ; DPG 30 l.107)', () => {
+  it('chaque voie cite sa table (MDG 13 l.566-580, l.654 ; MSRC 07 l.48-94 ; EDOC 07 l.200 ; EER 014 l.49-58 ; DPG 30 l.107)', () => {
     expect(voiesDeDeplacement.map((v) => [v.id, v.tableDeCoque?.id])).toEqual([['terrestre', 'vehicule-a-quatre-roues'], ['fluvial', 'navire-fluvial'], ['maritime', 'navire'], ['aerien', 'dirigeable'], ['sous-marin', 'navire']]);
   });
 
@@ -134,26 +134,26 @@ describe('Tables d’une COQUE — chaque voie cite la sienne, chaque localisati
     expect([enLAir('barge-fluviale'), enLAir('diligence')]).toEqual(['navire-fluvial', 'vehicule-a-quatre-roues']);
   });
 
-  it('toute localisation d’un tirage a son document, l’Équipage aucun (MDG 13 l.584)', () => {
+  it('toute localisation d’un tirage a son document, l’Équipage aucun (MDG 13 l.582)', () => {
     const sansDocument = tables.flatMap((table) => tirees(table).filter((l) => !critiquesDeLaTable(table.id, l, cat)).map((l) => [table.id, l, frappeEquipage(l)]));
     expect(sansDocument).toEqual([['navire', 'equipage', true], ['navire-fluvial', 'equipage', true]]);
   });
 
-  it('un véhicule sans propulsion à colonne ne cite pas une table lue selon la propulsion (MDG 13 l.573-582)', () => {
+  it('un véhicule sans propulsion à colonne ne cite pas une table lue selon la propulsion (MDG 13 l.571-580)', () => {
     const { desc: _prose, ...diligence } = garanti(findVehicleById('diligence'), 'diligence', 'véhicule');
     const sous = (table?: string) => parserSousCatalogue(schemaDesVehicules, [{ ...diligence, ...(table ? { tableDeCoque: { id: table } } : {}) }], cat);
     expect(sous().success).toBe(true);
     expect(sous('navire').error?.issues.map((i) => i.message)).toEqual([expect.stringContaining('aucune des siennes n\'a de colonne')]);
   });
 
-  it('la localisation par défaut d’une table a son document (MDG 13 l.584 ; MSRC 07 l.70 ; EW 19 l.124)', () => {
+  it('la localisation par défaut d’une table a son document (MDG 13 l.582 ; MSRC 07 l.70 ; EW 19 l.124)', () => {
     expect(tables.flatMap(({ id, parDefaut }) => (parDefaut ? [[id, critiquesDeLaTable(id, parDefaut.id, cat)?.document.id]] : [])))
       .toEqual([['navire', 'navire-coque'], ['navire-fluvial', 'navire-fluvial-coque'], ['engin-a-vapeur', 'engin-a-vapeur-rouages'], ['dirigeable', 'aeronef-coque'], ['gyrocoptere', 'aeronef-coque']]);
   });
 });
 
 describe('Taille et Dégâts des véhicules (DPG 28 l.23)', () => {
-  it('seules les tables de bateau portent la comparaison des Tailles (MDG 13 l.603-637)', () => {
+  it('seules les tables de bateau portent la comparaison des Tailles (MDG 13 l.601-635)', () => {
     const cat = catalogueDuProcessus();
     expect(collectionDuCatalogue('tablesDeCoque', cat).filter((t) => t.comparaisonDesTailles).map((t) => t.id)).toEqual(['navire', 'navire-fluvial']);
     const lues = vehicles.filter((v) => v.hull).map((v) => [v.voies[0].voie.id, tableDeLaCoque(vehicleCombatant(v)!, cat)?.comparaisonDesTailles ?? false]);

@@ -73,7 +73,7 @@ describe('navalPassiveOps — effets en GameOp (langue unique), répétés ×Ind
   });
 });
 
-describe('navalMoveMod — Lissage → M, op moveMod (MDG 12 l.295)', () => {
+describe('navalMoveMod — Lissage → M, op moveMod (MDG 12 l.293)', () => {
   it('Lissage → +1 ; sans Lissage → 0', () => {
     expect(navalMoveMod([{ id: 'lissage' }])).toBe(1);
     expect(navalMoveMod([{ id: 'belier' }, { id: 'sabord' }])).toBe(0);

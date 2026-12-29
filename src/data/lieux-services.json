@@ -15,28 +15,32 @@
         "id": "commune",
         "source": {
           "book": "livre-de-base",
-          "page": 302
+          "page": 302,
+          "note": "LDB 66 l.26"
         }
       },
       {
         "id": "chambre",
         "source": {
           "book": "livre-de-base",
-          "page": 302
+          "page": 302,
+          "note": "LDB 66 l.28"
         }
       },
       {
         "id": "grande",
         "source": {
           "book": "livre-de-base",
-          "page": 302
+          "page": 302,
+          "note": "LDB 66 l.28"
         }
       },
       {
         "id": "repas",
         "source": {
           "book": "livre-de-base",
-          "page": 302
+          "page": 302,
+          "note": "LDB 66 l.16"
         }
       }
     ],
@@ -960,6 +964,11 @@
     "label": "Caserne",
     "icon": "objet/bouclier",
     "nourritLesSiens": true,
+    "source": {
+      "book": "livre-de-base",
+      "page": 289,
+      "note": "LDB 57 l.36"
+    },
     "maison": "MyEdO/game#7616 : le livre ne dit pas qui nourrit une garnison. Son seigneur : ses soldats y ont le gîte et le couvert sans payer."
   },
   {
@@ -1333,6 +1342,11 @@
     "label": "Camp de l’armée",
     "icon": "repos/campement",
     "nourritLesSiens": true,
+    "source": {
+      "book": "livre-de-base",
+      "page": 289,
+      "note": "LDB 57 l.36"
+    },
     "maison": "MyEdO/game#7616 : le livre ne dit pas qui nourrit une garnison. Son seigneur : ses soldats y ont le gîte et le couvert sans payer."
   },
   {
@@ -1341,6 +1355,11 @@
     "label": "Campement",
     "icon": "repos/campement",
     "nourritLesSiens": true,
+    "source": {
+      "book": "livre-de-base",
+      "page": 289,
+      "note": "LDB 57 l.36"
+    },
     "maison": "MyEdO/game#7616 : le gîte d’une tribu, d’une harde ou d’une bande hors des lieux habités, qui loge et nourrit les siens de ce qu’elle chasse et pille alentour."
   },
   {

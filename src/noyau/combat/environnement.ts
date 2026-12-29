@@ -135,7 +135,7 @@ export function firedAttackBlock(get: Get, active: Combatant, target: Combatant,
   return null;
 }
 
-/** Les malus de la Visibilité du lieu au tir de `tireur`, aucun s'il perce le brouillard (`vapeursPercees`). MDG 13 l.234-243 ;
+/** Les malus de la Visibilité du lieu au tir de `tireur`, aucun s'il perce le brouillard (`vapeursPercees`). MDG 13 l.233-242 ;
  *  MDG 06 l.261 */
 export function modificateursDeVisibiliteDuTir(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, tireur: Combatant, distanceM: number): LigneDeDR[] {
   const etat = get();
@@ -189,7 +189,7 @@ export function attackEnv(
   // L'éclairage de la case de la cible pour l'attaquant, chaque rangée de son état sur son canal : LDB 14 l.75, l.79,
   // l.85 ; CRB 024 l.31 ; CRB 036 l.160. Hors bataille, la cible se tient à la case du groupe et l'assaillant à son contact.
   const caseCible = target.pos ?? s.partyPos;
-  // Un invisible repéré prend sa rangée au lieu de celles de l'éclairage, hors du tir au noir : VDM 12 l.556.
+  // Un invisible repéré prend sa rangée au lieu de celles de l'éclairage, hors du tir au noir : VDM 12 l.554.
   const eclairage = eclairagePourLePorteur({ ...s, battle: enBataille ?? null }, attacker, attacker.pos ?? caseCible, caseCible, cat);
   const obscurite = (!apercoit(attacker, target, cat, 'net') && !(eclairage === 'noir' && canal === 'distance') ? ['invisible'] as const : ({
     plein: [],
@@ -329,7 +329,7 @@ export function defenseEnv(s: JeuAvecCatalogue, defenseur: Combatant, attaquant:
   const enBataille = s.battle && withAttackerAt(s.battle, attaquant);
   const eclairage = eclairagePourLePorteur({ ...s, battle: enBataille ?? null }, defenseur, caseDuDefenseur, attaquant.pos ?? caseDuDefenseur, cat);
   const noir = !apercoit(defenseur, attaquant, cat, 'net')
-    ? [ligneDeRegle('cible-dissimulee', 'invisible', { canal: 'melee' }, cat)] // VDM 12 l.556
+    ? [ligneDeRegle('cible-dissimulee', 'invisible', { canal: 'melee' }, cat)] // VDM 12 l.554
     : eclairage === 'noir'
     ? (['combat-rapproche-dans-le-noir', 'obscurite'] as const).map((cle) => ligneDeRegle('cible-dissimulee', cle, { canal: 'melee' }, cat))
     : [];

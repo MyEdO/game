@@ -331,7 +331,7 @@ export interface ExecCtx {
    *  est sérialisable (ids/nombres) → mirroir dans `meta.freeAttack` pour la voie cascade (héros manuel).
    *  Sans `targetId`, celle d'une manœuvre : ses frappes entrent en file à sa `key` (`mettreLesFrappesEnFile`). #7491 */
   freeAttack?: FreeAttackFreeze | FrappesDeManoeuvre;
-  /** L'acte reconnu qu'offre ce Flow, que son premier `choix` paie s'il est accepté (`prendreLActe`). LDB 40 l.100 */
+  /** L'acte reconnu qu'offre ce Flow, que son premier `choix` paie s'il est accepté (`prendreLActe`). LDB 40 l.97 */
   acte?: ActeReconnu;
   /** Contexte de la CONSÉQUENCE d'un Test opposé de Piège-lame GAGNÉ (op `breakBlade`) : l'attaquant désarmé,
    *  la lame visée et le régime de la Qualité — le hook `piegeALame` (couche
@@ -427,7 +427,7 @@ export function applyTriggeredTestBranch(
     return [];
   }
   // La branche pure relaie le MÊME contexte : un effet actif y est posé ancré à sa source, comme partout
-  // ailleurs (`condition` récurrente d'une rangée de Colère, `LDB 40 l.75`).
+  // ailleurs (`condition` récurrente d'une rangée de Colère, `LDB 40 l.72`).
   return dansUnEvenement(() => runPureFlowLines(c, caster, branch, { ...oc, auteurId: auteurDuFlow(oc, caster), idNeuf: exec.get().forgerUnId, ...crochetsDeBlessure(exec.get, exec.set) }, faitsDuLieu(exec.get)), true);
 }
 
@@ -782,7 +782,7 @@ export function simpleBatchTestStep(
 
 /** Ce qu'une option offerte à `c`, celle qui décline (`decline`) ou une autre, engage : son effet `branche` en prose joueur (`detailDeBranche`), un Test
  *  sous `cc` avec sa Difficulté et la Colère qu'il risque ; pour l'offre d'un `acte`, ce qu'elle dépense de sa période.
- *  LDB 40 l.36, l.100 */
+ *  LDB 40 l.36, l.97 */
 function detailDeLOffre(c: Combatant, decline: boolean, branche: Flow | undefined, cc: ConditionCtx, acte: ActeReconnu | undefined, cat: Catalogue): { detail?: string } {
   if (branche?.kind !== 'test') return branche && !flowMuet(branche) ? detailDeBranche(branche, cat) : acte && decline ? { detail: t('offre.acte.non') } : {};
   const { test } = branche;
@@ -1030,7 +1030,7 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
       }
       const unit = heroId !== undefined ? porteurParId(ctx.get(), heroId) : on === 'caster' ? vivant.caster : vivant.target;
       if (!unit) return undefined;
-      // Trait psy envers une personne CHOISIE (VDM 10 l.327) : la personne est désignée AVANT `applyOps`.
+      // Trait psy envers une personne CHOISIE (VDM 10 l.326) : la personne est désignée AVANT `applyOps`.
       if (node.effet.ops.some(visePersonneChoisie)) return designerLaPersonne(ctx, unit, node.effet, oc, reste);
       // Ops IMPURES `grantFreeAttack` : résolues par `accorderLAttaqueGratuite` (combat/suiteDuCoup) — la frappe
       // vise le TIERS de `ctx.freeAttack` (chargeur/victime), pas `unit` (le porteur). `applyOps` les
@@ -1173,7 +1173,7 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
   }, catalogue));
 }
 
-/** Les acteurs en jeu à `metres` au plus de la cible du Flow, elle exceptée, ou du `lanceur` (`repartition.autour`). VDM 10 l.364 ; VDM 07 l.481 */
+/** Les acteurs en jeu à `metres` au plus de la cible du Flow, elle exceptée, ou du `lanceur` (`repartition.autour`). VDM 10 l.363 ; VDM 07 l.481 */
 function idsAutour(ctx: ExecCtx, { de, metres }: NonNullable<NoeudDeRepartition<Effect>['autour']>, lanceur: Combatant, cat: Catalogue): string[] {
   const s = ctx.get(), pivot = de === 'cible' ? ctx.target : lanceur;
   if (!s.scene || !pivot?.pos) return [];
@@ -1463,7 +1463,7 @@ const entameUneEmpoignadeTenue = ({ caster, target }: ExecCtx, oui: Flow): boole
  *  - Une option ne s'ouvre pas quand sa Condition `when` est fermée, que son coût est resté GABARIT ou se
  *    paierait HORS COMBAT (`LDB 14 l.219`), sauf de sa Détermination, que ses payeurs ne couvrent pas son `prix` (`optionsOuvertes`), qu'un Test
  *    que son sujet ne joue pas l'ouvre (`resoudreFlowTest` : un objet inanimé visé par un Test de Compétence, LDB 12 l.160 ;
- *    MDG 13 l.612), ou qu'elle entame une Empoignade déjà tenue (`entameUneEmpoignadeTenue`) ; la dernière reste toujours
+ *    MDG 13 l.610), ou qu'elle entame une Empoignade déjà tenue (`entameUneEmpoignadeTenue`) ; la dernière reste toujours
  *    ouverte (`optionDOffice`) et, seule, se joue sans question.
  *  - DÉCIDEUR SURFACÉ (`surfaceOf` : un siège humain QUELCONQUE le tient, cadence manuelle) → étape de
  *    CHOIX `choixDeclenche` dans la cascade (la dernière option par défaut, la possession posée par le mint
@@ -1622,7 +1622,7 @@ function resolveFlowQuantity(ctx: ExecCtx, node: Extract<Flow, { kind: 'quantite
 }
 
 /**
- * DÉSIGNE la personne d'une feuille portant un Trait psy `envers` (VDM 10 l.327, « nommer ou désigner ») :
+ * DÉSIGNE la personne d'une feuille portant un Trait psy `envers` (VDM 10 l.326, « nommer ou désigner ») :
  * le décideur (le lanceur) SURFACÉ la choisit à une étape `personneChoisie` — rend l'arrêt, le reste de
  * la pile part avec elle ; sinon elle est désignée d'office (`personneDuDecideurAuto`, #3045) et rend la
  * feuille résolue (`fluxDEnvers`), jouée en tête de pile.
@@ -1706,7 +1706,7 @@ function designationDOffice(ctx: ExecCtx, lanceur: Combatant, { noeud, groupes }
 /**
  * Joue les désignations restantes d'une RÉPARTITION, puis la continuation `after`. Lanceur SURFACÉ : une étape
  * `cibleRepartie` par désignation, à son siège, dont il peut se passer ; sinon chacune va à la cible qui vaut le plus
- * (`designationDOffice`), à égalité la moins servie, et s'arrête quand aucune ne vaut rien. VDM 06 l.427 ; VDM 09 l.340 ; Lustria 78 l.77, l.105
+ * (`designationDOffice`), à égalité la moins servie, et s'arrête quand aucune ne vaut rien. VDM 06 l.427 ; VDM 09 l.339 ; Lustria 78 l.77, l.105
  */
 export function jouerLaRepartition(ctx: ExecCtx, depart: RepartitionEnCours, after: Flow): void {
   const lanceur = garanti(ctx.caster, ctx.opsCtx?.auteurId ?? undefined, 'lanceur de la répartition');
@@ -2077,7 +2077,7 @@ export const TABLES = {
       return { applique: drainPendingLog(get, set).map((e) => e.entree) };
     },
     /**
-     * Étape `personneChoisie` (VDM 10 l.327, « nommer ou désigner la personne ») : le décideur a désigné la
+     * Étape `personneChoisie` (VDM 10 l.326, « nommer ou désigner la personne ») : le décideur a désigné la
      * personne (`chosen`) ; la feuille suspendue (`feuilleEnvers`) se joue sur sa cible, Traits envers cette
      * personne (`fluxDEnvers`), puis la continuation `after`, dans le contexte d'ops PORTÉ. Une personne qui
      * n'est plus désignable laisse les Traits sans effet, et le journal le dit.

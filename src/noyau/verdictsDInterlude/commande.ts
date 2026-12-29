@@ -19,7 +19,7 @@ import { refusDesComposants } from './artefact';
 /** Refus de Passer commande de l'article `articleId` : Activité (celle de l'édition du héros, `activiteDeLEdition`), expert, puis le
  *  prix de la Construction de l'invention planifiée (`prixDeLaCommande`) hors de la bourse, ou un article inconnu, hors
  *  commerce ou tenu en boutique (`articleACommander`, `orderBlockOf`), un navire dont le lieu n'a pas les eaux (`refusDeLUniteAuLieu`), un composant absent du sac (`composantsACommander`), puis un prix hors de la bourse.
- *  Verdict UNIQUE de `orderItem` et du volet. LDB 23 l.178-184 ; CRB 048 l.80-84, l.170 ; ZI 13 l.762 */
+ *  Verdict UNIQUE de `orderItem` et du volet. LDB 23 l.178-184 ; CRB 048 l.80-84, l.170 ; ZI 13 l.760 */
 export function refusDeCommande(s: EtatDInterlude, heroId: string, articleId: IdDArticle): RaisonDuRefus | null {
   const h = herosDe(s, heroId);
   if (!h) return refusDActivite(s, heroId);

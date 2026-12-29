@@ -173,7 +173,7 @@ export function hullArmourBonus(traits: NavalTraitRef[] | undefined, cat: Catalo
 }
 
 /** Bonus de Mouvement conféré par l'Amélioration **Lissage** — op `moveMod` (MÊME op qu'une mutation ;
- *  MDG 12 l.295 : M +1). Ajouté au M de base dans la manœuvre. PUR. */
+ *  MDG 12 l.293 : M +1). Ajouté au M de base dans la manœuvre. PUR. */
 export function navalMoveMod(traits: PorteurNaval, cat: Catalogue = catalogueDuProcessus()): number {
   return navalPassiveOps(traits, cat).reduce((n, op) => (op.op === 'moveMod' ? n + op.mod : n), 0);
 }

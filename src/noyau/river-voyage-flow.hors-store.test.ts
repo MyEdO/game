@@ -1135,7 +1135,7 @@ describe('barre fluviale — qui jette le Test de Navigation (MSRC 7 l.13)', () 
     expect(nav.candidats?.map((c) => [c.id, c.eligibles.map((a) => a.id)])).toEqual([['r-otto', ['r-gunnar']]]);
   });
 
-  // MSRC 12 l.255 ; MDG 12 l.313
+  // MSRC 12 l.255 ; MDG 12 l.311
   it('à la vapeur, le vent ne pèse sur rien : ni pourcentage, ni dérive, ni Test qu’il impose ; la barre est à l’Ingénieur', () => {
     const VAPEUR = [{ id: 'propulsion-a-vapeur' as const }];
     const journee = (upgrades: typeof VAPEUR | undefined, windForce: string, windDir: string) => {
@@ -2218,7 +2218,7 @@ describe('les périls subis d’une table du jour', () => {
     expect(barre.modsDR).toContainEqual(expect.objectContaining({ label: 'Alourdi', dr: -1 }));
   });
 
-  it('une route qui pose la vitesse du bateau la perd comme la sienne : une avarie la réduit de même (MDG 13 l.710-718)', () => {
+  it('une route qui pose la vitesse du bateau la perd comme la sienne : une avarie la réduit de même (MDG 13 l.708-716)', () => {
     devant(ALGUES);
     const coque = structuredClone(get().travelPlan!.vehicle!);
     const vitesse = (route: MapRoute) => vitesseDeDescente(route, 'barge-fluviale', coque, get().catalogue);

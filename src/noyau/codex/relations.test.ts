@@ -9,6 +9,7 @@ import { lignesDeTest } from '../../data/carriereDeTest.testkit';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { bibliothequeDe, collectionDuCatalogue, entreeDuCoeurDe } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { estSpecialisable } from '../../data/schemas/catalogue/ids';
 import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
 import { file as fichierDesCaracteristiques } from '../../data/schemas/defs/personnages/characteristics';
 import { file as fichierDesEtats } from '../../data/schemas/defs/combat/etats';
@@ -109,7 +110,7 @@ describe('relations — graphe inverse id-based', () => {
   });
   it('niveau alternatif : un référent par carrière, à son rang ; l’onglet Progression le montre après le niveau remplacé', () => {
     const { etude, autre, variante, livre } = lignesDeTest();
-    const skill = collectionDuCatalogue('skills', cat)[0].id;
+    const skill = collectionDuCatalogue('skills', cat).find((s) => !estSpecialisable('skill', s.id, cat))!.id;
     const niveaux = livre['careerLevels.json'].map((n) => (n.id === variante ? { ...n, skills: [{ id: skill }] } : n));
     const avec = catalogueAvec({ ...livre, 'careerLevels.json': niveaux });
     const biblio = bibliothequeDe(avec);

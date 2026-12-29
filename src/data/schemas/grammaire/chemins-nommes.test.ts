@@ -182,10 +182,10 @@ describe('chemins nommés par leur schéma', () => {
       expect(cheminLisible(lieuDe(schema, {}, ['variants', 0, 'when'], cat))).toBe('Variantes 1 › condition');
       expect(mesurerCheminsNommes([schema], cat).fautes).toEqual([]);
     }
-    const base = { type: 'jouet', id: 'jouet', label: 'Jouet', maison: 'fixture', contenu: 'texte', autre: 1 };
+    const base = { type: 'jouet', id: 'jouet', label: 'Jouet', maison: 'fixture', source: { book: 'livre-de-base', page: 1 }, contenu: 'texte', autre: 1 };
     expect(parserSousCatalogue(doc.entree, { ...base, variants: [{ when: { rule: 'combat-aa-avantage-groupe' } }] }, catalogueDuProcessus()).success).toBe(true);
     expect(parserSousCatalogue(doc.entree, { ...base, variants: [{ when: { rule: 'combat-aa-avantage-groupe' }, autre: 2 }] }, catalogueDuProcessus()).success).toBe(false);
-    expect(doc.entree.safeParse({ ...base, variants: [{ contenu: 'texte' }] }).success).toBe(false);
+    expect(parserSousCatalogue(doc.entree, { ...base, variants: [{ contenu: 'texte' }] }, catalogueDuProcessus()).success).toBe(false);
   });
   it.each(['journal', 'réplique', 'stade'] as const)('refus canonique %s', cas => {
     const projet = projetJouet();

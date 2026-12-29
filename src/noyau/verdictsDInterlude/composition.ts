@@ -6,13 +6,14 @@ import { lieuDuGroupe, niveauQuiSuit } from '../worldMap';
 import { refusDeBatir, refusDeDevelopper } from '../developpement';
 import {
   capacitesMagiques,
+  genreDArtefactDe,
   findTrappingEnVente,
   matieresDeLObjet,
   matieresDOuvrage,
   groupeDeLArme,
   qualityInstance,
 } from '../../data/schemas/catalogue/objets';
-import { genreDArtefactDe, saitForger } from '../../engine/qualities/craftEconomy';
+import { saitForger } from '../../engine/qualities/craftEconomy';
 import { qualiteSuperflue } from '../../engine/qualities/dispatch';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
@@ -117,7 +118,7 @@ export function ouvrageACommander(def: Pick<ActivityDef, 'flow'>, c: Pick<Compos
 
 /** Refus de l'artefact que commande à `h` la composition `c` de `def`, hors de son prix : ouvrage à choisir, inconnu, d'un genre sans
  *  prix ni temps de création, Sort ou Groupe, puis capacité à choisir, hors commerce, composant absent du sac. ADE II 04 l.71, l.79-85 ;
- *  ZI 13 l.762 */
+ *  ZI 13 l.760 */
 export function refusDeLArtefact(h: Combatant, def: Pick<ActivityDef, 'flow'>, c: Pick<CompositionDActivite, 'ouvrage' | 'atouts' | 'cibles'>, conclue: boolean, cat: Catalogue): RaisonDuRefus | null {
   if (c.ouvrage === undefined) return conclue ? { motif: 'choixAFaire', choix: 'ouvrage' } : null;
   const t = findTrappingEnVente(c.ouvrage, cat);

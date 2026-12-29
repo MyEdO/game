@@ -1,5 +1,5 @@
 /**
- * La Cible d'INDIVIDU d'un Trait psy : EDOC 11 l.648, LDB 21 l.75 ; #3045.
+ * La Cible d'INDIVIDU d'un Trait psy : EDOC 11 l.646, LDB 21 l.75 ; #3045.
  * Une Cible `@id` vise le combattant de cet id et lui seul, de tout `kind`, à chaque lecteur.
  * Fiches fabriquées ; les entrées de donnée sont choisies par leur forme, jamais par leur nom.
  */
@@ -117,7 +117,7 @@ describe('le combat : déclencheur, +1 DR, immunité', () => {
   });
 });
 
-describe('le statbloc de scène à `@id` (EDOC 11 l.648), jusqu’à la rencontre', () => {
+describe('le statbloc de scène à `@id` (EDOC 11 l.646), jusqu’à la rencontre', () => {
   const pose = (arg: string) => ({ id: traitMixte!.id, arg });
 
   it('le catalogue refuse `@id` ; le statbloc de scène l’admet', () => {

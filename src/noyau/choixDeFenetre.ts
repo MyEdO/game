@@ -245,7 +245,7 @@ function deLaPaie(s: Jeu, { factorId }: PayChoice, cat: Catalogue): ValeurDuRegl
   return { ...ouverte(factorId, label, refusDeChoixDePaie(s, factorId)), ...(factorId === recommendedPayChoiceId(cat) ? { recommandee: true } : {}), detail: [t('relache.moral', { effet: formatEffetSigne(effect) }), ...(solde ? [formatMoney(fromBrass(solde))] : [])].join(t('ecran.separateur')) };
 }
 
-/** Le héros `pid` de la semaine en mer : un héros du groupe qui tient encore une Activité (MDG 15 l.268). */
+/** Le héros `pid` de la semaine en mer : un héros du groupe qui tient encore une Activité (MDG 15 l.267). */
 const herosDeLaSemaine = (s: Jeu, pid: IdDeHeros) => (s.pendingSeaActivities && !activitesDuNavireEnResolution(s.pendingSeaActivities)
   ? s.party.find((h) => h.id === pid && !h.dead && !h.outOfRencontre) : undefined);
 /** Le choix du héros `pid` pour la semaine en mer, et l'Activité qu'il a choisie. */
@@ -360,7 +360,7 @@ const aDicter: LueDeLaComposition = (d, h, cat, c, s) => aGraver(d, h, cat, c, s
 const poursuitUnArtefact: LueDeLaComposition = (...lu) => enCreation(...lu) && !aEngager(...lu);
 /** L'invention à planifier. CRB 048 l.163 */
 const aPlanifier: LueDeLaComposition = (d) => d.resolver === 'invention';
-/** L'objet que donne le Flow de l'Activité, à spécialiser (`objetASpecialiser`). VDM 12 l.364 */
+/** L'objet que donne le Flow de l'Activité, à spécialiser (`objetASpecialiser`). VDM 12 l.362 */
 const aSpecialiser: LueDeLaComposition = (d, _h, cat) => d.flow !== undefined && objetASpecialiser(d.flow, cat) !== undefined;
 /** L'objet que donne le Flow de l'Activité, à composer avec ses Atouts (`objetAComposer`). AA 12 l.53 */
 const aComposer: LueDeLaComposition = (d) => objetAComposer(d) !== undefined;
@@ -431,7 +431,7 @@ const INVENTION: CibleDeLaComposition<string> = {
   lue: aPlanifier, liste: (_h, def) => Object.keys(def.recettes ?? {}), valeur: (id) => id,
   libelle: (id, cat) => garanti(entreeDe('trappings', id, cat), id, 'invention').label,
 };
-/** Les ouvrages que vise la spécialisation de l'objet que donne l'Activité (`ouvragesASpecialiser`). VDM 12 l.364 */
+/** Les ouvrages que vise la spécialisation de l'objet que donne l'Activité (`ouvragesASpecialiser`). VDM 12 l.362 */
 const SPECIALISATION: CibleDeLaComposition<string> = {
   lue: aSpecialiser, liste: (_h, def, _s, _c, cat) => ouvragesASpecialiser(def, cat), valeur: (id) => id,
   libelle: (id, cat) => garanti(entreeDe('trappings', id, cat), id, 'ouvrage à spécialiser').label,
@@ -565,7 +565,7 @@ const qualite = (id: string, cat: Catalogue, refus: RaisonDuRefus | null = null)
 interface OffreDeQualites { lue: LueDeLaComposition; offertes: (c: CompositionDActivite, cat: Catalogue, h: Combatant, def: ActivityDef) => readonly string[] }
 /** L'Artisanat vise les Atouts, les Défauts, les capacités magiques (`capacitesDeLOuvrage`) et les matières (`matieresDeLObjet`) ; une gravure, une des runes
  *  apprises, l'objet choisi (`runesApprises`) ; une commande, celles que son artisan sait forger (`capacitesACommander`) ; l'objet à composer, les Atouts seuls.
- *  LDB 23 l.95 ; ADE II 04 l.25-36, l.83 ; AA 12 l.53 ; ZI 13 l.764-774, l.809-819 ; DPG 33 l.7 */
+ *  LDB 23 l.95 ; ADE II 04 l.25-36, l.83 ; AA 12 l.53 ; ZI 13 l.762-772, l.807-817 ; DPG 33 l.7 */
 const QUALITES_OFFERTES: readonly OffreDeQualites[] = [
   { lue: aEngager, offertes: (c, cat) => { const { atouts, defauts } = qualitesDArtisanat(cat); return [...atouts, ...defauts, ...capacitesDeLOuvrage(c.ouvrage, cat, c.atouts), ...matieresDeLObjet(entreeDe('trappings', c.ouvrage, cat), cat)]; } },
   { lue: aGraver, offertes: (c, cat, h) => (c.cibles.itemUid !== undefined && !c.atouts.length ? runesApprises(h, cat) : []) },
@@ -592,7 +592,7 @@ const qualitesDeLOuvrage = (axe: 'ajouterLaQualite' | 'retirerLaQualite', lire: 
 const nomDuChantier = (o: OuvrageEnCours, cat: Catalogue): string =>
   (seJoueDUnTest(o) ? nomDeLOuvrage(o, cat) : t('valeur.chantier', { objet: nomDeLOuvrage(o, cat), fait: o.fait, cible: o.cible }));
 /** Les options (`lire`) de l'ouvrage à DR fixe que commence la composition du héros, chacune à ce qu'elle demande, sous le total
- *  à réunir. LSS 42 l.17-41, l.50-73 ; VDM 03 l.685-707 */
+ *  à réunir. LSS 42 l.17-41, l.50-73 ; VDM 03 l.683-705 */
 const optionsDeLOuvrage = (axe: 'ajouterLOption' | 'retirerLOption', lire: (o: ReturnType<typeof optionsOffertes>) => readonly OptionOfferte[]) =>
   (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue): Reglage => {
     const lu = composee(s, pid, (d, h, _cat, c) => ouvrageFixeDe(d) !== undefined && !chantierDe(s, d, h, cat, c), cat);
@@ -694,7 +694,7 @@ export const OUVERTS_DU_CHOIX = {
   designationHeros: {
     heros: reglage('designationHeros', 'heros', (s) => (s.pendingDesignationHeros ? s.party.filter((h) => !h.dead).map((h) => ouverte(h.id, nomDuPorteur(s, h.id))) : [])),
   },
-  // MDG 15 l.268 : une Activité par héros, ou aucune ; fermée pour tous (`seaActivityBlocked`), ou pour ce héros seul
+  // MDG 15 l.267 : une Activité par héros, ou aucune ; fermée pour tous (`seaActivityBlocked`), ou pour ce héros seul
   // (`seaActivityRefus`, LDB 09 l.30). Hors de toute rangée, chaque Activité avec ce qui la ferme pour tous.
   activitesEnMer: {
     activite: reglage('activitesEnMer', 'activite', (s, pid, cat) => {
@@ -841,7 +841,7 @@ export const OUVERTS_DU_CHOIX = {
     talent: reglage('interlude', 'talent', valeursDeLaCible('talent', TALENT), (s, pid, cat) => composee(s, pid, TALENT.lue, cat)?.c.cibles.talentId ?? null),
     // LDB 23 l.132-136
     entrainement: reglage('interlude', 'entrainement', valeursDeLaCible('entrainement', ENTRAINEMENT), (s, pid, cat) => composee(s, pid, ENTRAINEMENT.lue, cat)?.c.entrainement ?? null),
-    // LDB 23 l.74-78 ; CRB 048 l.163 ; VDM 12 l.364 ; AA 12 l.53
+    // LDB 23 l.74-78 ; CRB 048 l.163 ; VDM 12 l.362 ; AA 12 l.53
     ouvrage: reglage('interlude', 'ouvrage', (s, pid, cat) => [
       ...valeursDeLaCible('ouvrage', OUVRAGE)(s, pid, cat), ...valeursDeLaCible('ouvrage', COMMANDE)(s, pid, cat), ...valeursDeLaCible('ouvrage', INVENTION)(s, pid, cat), ...valeursDeLaCible('ouvrage', SPECIALISATION)(s, pid, cat),
       ...valeursDeLaCible('ouvrage', OBJET_COMPOSE)(s, pid, cat), ...valeursDeLaCible('ouvrage', OBJET_AU_NOIR)(s, pid, cat),
@@ -1038,7 +1038,7 @@ export const OUVERTS_DU_CHOIX = {
       ];
     }),
   },
-  // MDG 15 l.319-399, MSRC 13 l.129-160
+  // MDG 15 l.318-398, MSRC 13 l.129-160
   port: choixDuMarche('port'),
   marcheDeTerre: choixDuMarche('marcheDeTerre'),
   preparatifs: {
@@ -1158,7 +1158,7 @@ export const reglagesDesChoix = (s: Jeu & Partial<CatalogueDeLaPartie>, gestes: 
 const dansLesBornes = (valeur: unknown, bornes: NonNullable<Reglage['bornes']>): boolean =>
   typeof valeur === 'number' && Number.isInteger(valeur) && valeur >= bornes.min && valeur <= bornes.max;
 
-/** Un choix de la semaine en mer d'un héros de la semaine que l'état n'ouvre plus (MDG 15 l.268) : son Activité fermée
+/** Un choix de la semaine en mer d'un héros de la semaine que l'état n'ouvre plus (MDG 15 l.267) : son Activité fermée
  *  ou hors du catalogue, sa mise ou sa planque hors de ses bornes — l'état a changé depuis le choix (héros remplacé,
  *  bourse, cale). La validation de la semaine reste fermée jusqu'à ce qu'il se reprenne. */
 export function semaineAReprendre(s: Jeu & Partial<CatalogueDeLaPartie>, cat: Catalogue = catalogueDu(s)): boolean {

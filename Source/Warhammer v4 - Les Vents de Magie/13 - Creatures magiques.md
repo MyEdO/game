@@ -228,19 +228,19 @@ La différence fondamentale entre les fabriqués et les familiers réside dans l
 
 Plus encore que les sorciers eux-mêmes, les familiers représentent la nature du vent dont ils sont issus. Leurs personnalités ont tendance à être dominées par les émotions associées à ce vent et sont donc plutôt limitées. Si vous souhaitez avoir des idées pour celle de votre familier, consultez le tableau ci-dessous.
 
-| PERSONNALITÉ DU FAMILIER |           |             |              |           |             |                 |            |             |  |  |  |
-|--------------------------|-----------|-------------|--------------|-----------|-------------|-----------------|------------|-------------|--|--|--|
-| d10                      | Aqshy     | Azyr        | Chamon       | Ghur      | Ghyran      | Hysh            | Shyish     | Ulgu        |  |  |  |
-| 1                        | Dynamique | Arrogant    | Ambitieux    | Farouche  | Rustre      | Hautain         | Morbide    | Mystérieux  |  |  |  |
-| 2                        | Narquois  | Rêveur      | Avare        | Timide    | Agreste     | Prévenant       | Morose     | Réservé     |  |  |  |
-| 3                        | Rancunier | Idéaliste   | Épicurien    | Prédateur | Attentionné | Suffisant       | Sardonique | Circonspect |  |  |  |
-| 4                        | Irritable | Sélénophile | Lunatique    | Distant   | Doux        | Pieux           | Sinistre   | Timide      |  |  |  |
-| 5                        | Agité     | Sagace      | Mesquin      | Anxieux   | Appliqué    | Pompeux         | Sombre     | Cynique     |  |  |  |
-| 6                        | Surexcité | Snob        | Protocolaire | Cruel     | Amical      | Coincé          | Distant    | Sournois    |  |  |  |
-| 7                        | Courroucé | Fier        | Assuré       | Craintif  | Bucolique   | Studieux        | Paresseux  | Perfide     |  |  |  |
-| 8                        | Furieux   | Inspiré     | Amusant      | Tactile   | Fiable      | Mégalomane      | Stoïque    | Malin       |  |  |  |
-| 9                        | Fanfaron  | Prétentieux | Généreux     | Vif       | Loquace     | Traditionaliste | Fataliste  | Sarcastique |  |  |  |
-| 10                       | Menaçant  | Gracieux    | Babillard    | Féroce    | Vulgaire    | Spirituel       | Résigné    | Distant     |  |  |  |
+| PERSONNALITÉ DU FAMILIER |           |             |              |           |             |                 |            |             |
+|--------------------------|-----------|-------------|--------------|-----------|-------------|-----------------|------------|-------------|
+| d10                      | Aqshy     | Azyr        | Chamon       | Ghur      | Ghyran      | Hysh            | Shyish     | Ulgu        |
+| 1                        | Dynamique | Arrogant    | Ambitieux    | Farouche  | Rustre      | Hautain         | Morbide    | Mystérieux  |
+| 2                        | Narquois  | Rêveur      | Avare        | Timide    | Agreste     | Prévenant       | Morose     | Réservé     |
+| 3                        | Rancunier | Idéaliste   | Épicurien    | Prédateur | Attentionné | Suffisant       | Sardonique | Circonspect |
+| 4                        | Irritable | Sélénophile | Lunatique    | Distant   | Doux        | Pieux           | Sinistre   | Timide      |
+| 5                        | Agité     | Sagace      | Mesquin      | Anxieux   | Appliqué    | Pompeux         | Sombre     | Cynique     |
+| 6                        | Surexcité | Snob        | Protocolaire | Cruel     | Amical      | Coincé          | Distant    | Sournois    |
+| 7                        | Courroucé | Fier        | Assuré       | Craintif  | Bucolique   | Studieux        | Paresseux  | Perfide     |
+| 8                        | Furieux   | Inspiré     | Amusant      | Tactile   | Fiable      | Mégalomane      | Stoïque    | Malin       |
+| 9                        | Fanfaron  | Prétentieux | Généreux     | Vif       | Loquace     | Traditionaliste | Fataliste  | Sarcastique |
+| 10                       | Menaçant  | Gracieux    | Babillard    | Féroce    | Vulgaire    | Spirituel       | Résigné    | Distant     |
 
 
 #### FAMILIER DE COMBAT

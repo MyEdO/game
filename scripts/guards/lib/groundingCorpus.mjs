@@ -24,7 +24,7 @@
 // cas ne sont pas de la donnée de JEU (rien de tout ça n'est chargé en jeu), et le prédicat de
 // résolution d'un cas (fonction pure, parfois avec logique dédiée comme le cas `sorts-compte`) ne
 // tient pas dans un schéma JSON. Même patron que les autres stocks de garde du dépôt
-// (`manualDocsStock.mjs`, `folioRatchetStock.mjs`) : la donnée vit dans un
+// (`manualDocsStock.mjs`) : la donnée vit dans un
 // module `scripts/guards/lib/*.mjs`, la garde dans `src/data/*.test.ts`.
 //
 // Cas 1 (`carriere-borne-partagee`) — doublon avec `src/data/index-moteur-ratchet.test.ts` (« contrat
@@ -193,7 +193,6 @@ export const GROUNDING_CASES = [
       if (!m || Number(m[1]) < 1) return false;
       const fondateur = sectionSlice(text, CAS_FONDATEUR_HEADING);
       if (fondateur == null) return false;
-      if (!/`src\/engine\/trappingChoices\.ts:\d+`/.test(fondateur)) return false;
       if (!/`src\/engine\/items\/gabarit\.ts:\d+`/.test(fondateur)) return false;
       return /trappingRefLabel[\s\S]{0,80}ne lit PAS `ref\.spec`[\s\S]{0,60}`refLabel`/.test(fondateur);
     },

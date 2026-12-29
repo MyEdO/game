@@ -51,7 +51,6 @@ De son côté, le Seigneur Ronj Creuse-les-Terriers du clan Mors a rebondi sur l
 | Seigneur Kratch                                                       |                       |                       |
 | « Griffe de la                                                        |                       |                       |
 | Damnation »                                                           |                       |                       |
-|                                                                       |                       |                       |
 | Archipontife Suturr                                                   |                       |                       |
 | de Morbidus                                                           |                       |                       |
 

@@ -1,4 +1,4 @@
-/** L'escale : services du port, événement de port et relâche à terre. MDG 15 l.245 */
+/** L'escale : services du port, événement de port et relâche à terre. MDG 15 l.244 */
 import { etatDeLaJauge } from '../engine/jauges';
 import { jaugeDuMoral } from '../engine/crewMorale';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -25,13 +25,13 @@ import { freshState, get, set, mjAuSiege1, poserLeBancDeMer } from '../voyageEnM
 
 poserLeBancDeMer();
 
-/** L'évènement de port tiré, au journal (MDG 15 l.127-129). */
+/** L'évènement de port tiré, au journal (MDG 15 l.126-128). */
 const estLEvenementDePort = (e: EntreeDuJournal): boolean => e.sorte === 'donnee' && e.cible.category === 'seaPortEvents';
 
 describe('services portuaires (#30)', () => {
   beforeEach(freshState);
 
-  it('réparation au port : 1 CO par Blessure restaurée (MDG 13 l.643), le temps de chantier passe', () => {
+  it('réparation au port : 1 CO par Blessure restaurée (MDG 13 l.641), le temps de chantier passe', () => {
     set({ vessel: { ...get().vessel!, escale: lieuDeTest('A'), wounds: { current: 40, max: 50 } } });
     creditBourse(get, set, get().party[0].id, { gold: 20, silver: 0, brass: 0 });
     const t0 = get().gameTime;
@@ -74,7 +74,7 @@ const vivreAQuai = (id: string, taille: number, relache = true): void => {
 describe('Port désert — #150 (l’événement de port survient APRÈS purge de travelPlan)', () => {
   beforeEach(freshState);
 
-  it('Port désert (Taille 1 ou 2) : si le capitaine insiste pour fouiller, le Moral diminue d’1d10 — navire résolu depuis `vessel`, PAS `travelPlan` (déjà `null` ici, cf. accostage) (MDG 15 l.249)', () => {
+  it('Port désert (Taille 1 ou 2) : si le capitaine insiste pour fouiller, le Moral diminue d’1d10 — navire résolu depuis `vessel`, PAS `travelPlan` (déjà `null` ici, cf. accostage) (MDG 15 l.248)', () => {
     expect(get().travelPlan).toBeNull(); // reproduit exactement le contexte du bug : plan déjà purgé
     vivreAQuai('port-desert', 2);
     expect(get().pendingCascade?.participants[0].kind).toBe('choixDeFlux');
@@ -84,17 +84,17 @@ describe('Port désert — #150 (l’événement de port survient APRÈS purge d
     expect(moralDe(get().vessel).score).toBeGreaterThanOrEqual(65);
   });
 
-  it('Port désert : un port plus grand que Taille 2 n’est pas désert (MDG 15 l.249 « Taille 1 ou 2 »)', () => {
+  it('Port désert : un port plus grand que Taille 2 n’est pas désert (MDG 15 l.248 « Taille 1 ou 2 »)', () => {
     vivreAQuai('port-desert', 3);
     expect(get().pendingCascade).toBeNull();
     expect(moralDe(get().vessel).score).toBe(75);
   });
 });
 
-describe('Relâche à terre — #185 (choix joueur AVANT événement de port, MDG 15 l.245 : « Si vous avez refusé la permission de faire relâche à terre à votre équipage, cet événement [Embrigadement] n\'a pas lieu »)', () => {
+describe('Relâche à terre — #185 (choix joueur AVANT événement de port, MDG 15 l.244 : « Si vous avez refusé la permission de faire relâche à terre à votre équipage, cet événement [Embrigadement] n\'a pas lieu »)', () => {
   beforeEach(freshState);
 
-  it('sans Port en fonction, l’arrivée ne tire aucun événement de port (MDG 15 l.127)', () => {
+  it('sans Port en fonction, l’arrivée ne tire aucun événement de port (MDG 15 l.126)', () => {
     const [, sansPort] = carteDeMer.places;
     finalizePortArrivalTo(get, set, { ...sansPort, port: undefined }, true);
     expect([get().scheduledEffects, get().pendingCascade]).toEqual([[], null]);
@@ -106,7 +106,7 @@ describe('Relâche à terre — #185 (choix joueur AVANT événement de port, MD
     expect(get().journal.filter((e) => e.sorte === 'sansObjet')).toEqual([{ sorte: 'sansObjet', nom: expect.any(String), raison: { motif: 'evenementDePortEcarte', cause: 'relacheRefusee' } }]);
   });
 
-  it('relâche ACCORDÉE (défaut) : Embrigadement se produit normalement (2d10 marins perdus, MDG 15 l.245)', () => {
+  it('relâche ACCORDÉE (défaut) : Embrigadement se produit normalement (2d10 marins perdus, MDG 15 l.244)', () => {
     vivreAQuai('embrigadement', 4);
     const enleves = get().pendingCascade!.participants[get().pendingCascade!.cursor];
     expect([enleves.kind, enleves.de?.spec], 'les 2d10 enlevés tombent à la porte').toEqual(['valeurLieeDe', { n: 2, sides: 10 }]);
@@ -115,7 +115,7 @@ describe('Relâche à terre — #185 (choix joueur AVANT événement de port, MD
     expect(nombreDInscrits(get().vessel!)).toBe(15 - 7);
   });
 
-  it('relâche REFUSÉE : Fête de Manann perd son bonus d\'Humeur (MDG 15 l.259)', () => {
+  it('relâche REFUSÉE : Fête de Manann perd son bonus d\'Humeur (MDG 15 l.258)', () => {
     const drapeaux = get().flags;
     vivreAQuai('fete-de-manann', 4, false);
     expect(get().journal.filter((e) => e.sorte === 'sansObjet')).toEqual([{ sorte: 'sansObjet', nom: 'Fête de Manann', raison: { motif: 'evenementDePortEcarte', cause: 'relacheRefusee' } }]);

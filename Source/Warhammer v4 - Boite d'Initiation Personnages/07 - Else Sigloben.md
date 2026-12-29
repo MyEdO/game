@@ -164,8 +164,6 @@ Ce sont les objets que transporte votre Personnage et toutes les règles qu'ils 
 | Pistolet (x2) | 56    | 20 mètres | +8     | Dévastatrice, Empaleuse, Perforante, Pistolet, Recharge 1 |
 | Dague         | 42    | Aucune    | +2     | Aucun                                                     |
 | Épée          | 42    | Aucune    | +4     | Aucun                                                     |
-|               |       |           |        |                                                           |
-|               |       |           |        |                                                           |
 
 ## NOTES
 
@@ -232,4 +230,3 @@ Vous débutez le jeu avec 1d10 sous de cuivre. En plus, vous gagnez +1d10 sous d
 | BOURSE |        |        |
 |--------|--------|--------|
 | Or     | Argent | Cuivre |
-|        |        |        |

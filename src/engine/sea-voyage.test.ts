@@ -41,7 +41,7 @@ const tableDeSaison = (saison: 'printemps' | 'ete', entries: { id: string; min: 
   ({ id: `cargaisons-${saison}`, type: 'cargaisons-aleatoires', label: `Cargaisons ${saison}`, voie: 'mer', saison, die: { n: 1, sides: 100 }, source, entries }) as const;
 
 /** Le livre du commerce maritime : l'Humeur de Manann, les Événements de port, le Voyage rapide, le commerce et ses cargaisons
- *  (MDG 15 l.21-37, l.83-129, l.309-436), aux valeurs mécaniques du chapitre. */
+ *  (MDG 15 l.21-37, l.83-128, l.308-435), aux valeurs mécaniques du chapitre. */
 const cat = catalogueDeTest({
   'sea-events.json': {
     id: 'sea-events', type: 'sea-events', label: 'Événements du témoin', source,
@@ -162,7 +162,7 @@ it('la disponibilité, le Marchandage, le seuil de surcharge et le plafond de la
   }
 });
 
-describe('événements de port (MDG 15 l.129)', () => {
+describe('événements de port (MDG 15 l.128)', () => {
   it('l’Humeur décale le dé de ±1 selon son signe, et ce décalage choisit la rangée', () => {
     expect([-10, 0, 15].map((humeur) => modDeLEvenementDePort(humeur, cat))).toEqual([-1, 0, 1]);
     const rangee = (humeur: number, de: number) => findTableEntry(evenementsDePort(cat), de + modDeLEvenementDePort(humeur, cat)).id;
@@ -194,7 +194,7 @@ describe('longs voyages très rapides (MDG 15 l.21-37)', () => {
   });
 });
 
-describe('marché d’un port altéré (MDG 15 l.252, l.258, l.262)', () => {
+describe('marché d’un port altéré (MDG 15 l.251, l.257, l.261)', () => {
   const alteration = (a: Partial<AlterationDuMarche>): AlterationDuMarche => ({ placeId: 'P', jusqua: 'escale', ...a } as AlterationDuMarche);
 
   it('Pénuries : la Production n’est plus disponible, le Surplus passe en Production, les marqueurs restent (l.253)', () => {
@@ -223,7 +223,7 @@ describe('marché d’un port altéré (MDG 15 l.252, l.258, l.262)', () => {
   });
 });
 
-describe('commerce maritime (MDG 15 l.309-436)', () => {
+describe('commerce maritime (MDG 15 l.308-435)', () => {
   it('cargaison aléatoire par SAISON (l.402-418) : d100 50 → Laine au printemps, Vin en été', () => {
     expect(rollRandomCargo('printemps', auxDes(seq(50)), cat).id).toBe('laine-temoin');
     expect(rollRandomCargo('ete', auxDes(seq(50)), cat).id).toBe('vin-temoin');

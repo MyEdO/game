@@ -8,7 +8,7 @@
 
 The Trappings you receive from your Class and Career (see **Chapter 2: Character**) are enough to get you started, but you might want more equipment. During Character Creation, additional items can be purchased from the lists in this chapter without restriction. However, once you start to play, the availability of some Trappings is limited, so make sure you buy everything you want and can afford before you begin play.
 
-#### **TRAPPING LISTS**
+### **TRAPPING LISTS**
 
 - **Weapons:** Page 301, 303
 - **Armour:** Page 307

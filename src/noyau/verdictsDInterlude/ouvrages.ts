@@ -108,7 +108,7 @@ export function sansLOption(c: CompositionDActivite, cle: string): CompositionDA
 export interface OptionOfferte { cle: string; groupe: GroupeDOptions; valeur: ValeurDOption; refus: RaisonDuRefus | null }
 
 /** Les options que `h` peut encore prendre (`aPrendre`) et quitter (`aQuitter`) en commençant l'ouvrage `o` que compose `c`, et les
- *  DR à réunir sous celles qu'il a prises, `null` d'un ouvrage qu'un seul Test achève. LSS 42 l.17-41, l.50-73 ; VDM 03 l.665-681 */
+ *  DR à réunir sous celles qu'il a prises, `null` d'un ouvrage qu'un seul Test achève. LSS 42 l.17-41, l.50-73 ; VDM 03 l.663-679 */
 export function optionsOffertes(s: EtatDInterlude, h: Combatant, o: OuvrageFixe, c: Pick<CompositionDActivite, 'options'>): { aPrendre: OptionOfferte[]; aQuitter: OptionOfferte[]; dr: number | null } {
   const prises = optionsDuChantier(s, h, o, c);
   const offertes = (o.options ?? []).flatMap((groupe) => {
@@ -177,7 +177,7 @@ export function refusDuSortALier(s: EtatDInterlude, h: Combatant, spellId: IdDeS
   return sortsALier(h, associe, catalogueDu(s)).some((x) => x.id === spellId) ? null : { motif: 'spellUnknown', qui: nomDe(h), sort: { id: spellId } };
 }
 
-/** Refus de tenir le Savoir (Magie) d'un artefact : la Compétence, puis le Talent de la fiche. ADE II 04 l.92, l.98 ; ZI 13 l.879 */
+/** Refus de tenir le Savoir (Magie) d'un artefact : la Compétence, puis le Talent de la fiche. ADE II 04 l.92, l.98 ; ZI 13 l.877 */
 export function refusDuSavoir(h: Combatant, cat: Catalogue): RaisonDuRefus | null {
   if (!savoirDeLaMagie(h, cat)) return { motif: 'noSavoirMagie', qui: nomDe(h) };
   const { talent } = creationDArtefact(cat);
@@ -189,7 +189,7 @@ export function refusDuSavoir(h: Combatant, cat: Catalogue): RaisonDuRefus | nul
 export const voieALAtelier = <T extends TestDesigne>(s: EtatDeLAtelier, h: Combatant, test: T, mods: readonly ModLine[] = []): { test: T; surLaCible: ModLine[] } =>
   ({ test, surLaCible: [...mods, modDeLAtelier(s, h.id, test) ?? []].flat() });
 
-/** La valeur de `h` sur la voie `voie`, ses modificateurs comptés. ZI 13 l.448, l.458 */
+/** La valeur de `h` sur la voie `voie`, ses modificateurs comptés. ZI 13 l.446, l.456 */
 export const valeurDeLaVoie = (h: Combatant, { test, surLaCible }: { test: TestDesigne; surLaCible: readonly ModLine[] }, cat: Catalogue): number =>
   surLaCible.reduce((n, m) => n + m.value, testValue(h, test, undefined, cat));
 

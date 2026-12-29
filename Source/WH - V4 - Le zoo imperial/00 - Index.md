@@ -82,8 +82,6 @@ Traduction française Khaos Project © 2023. Tous droits réservés, © copyrigh
 | Brochet du Stir36                                     |    |
 | Bilan de la première expédition37                     |    |
 | Le premier incident – Le griffon et les hommes-rats38 |    |
-|                                                       |    |
-|                                                       |    |
 | LA DEUXIÈME EXPÉDITION                                | 43 |
 | Amibe44                                               |    |
 | Amphisbaena46                                         |    |
@@ -109,7 +107,6 @@ Traduction française Khaos Project © 2023. Tous droits réservés, © copyrigh
 | Wyrm des mers88                            |    |
 | Dragon barbelé90                           |    |
 | Le dernier incident – Moindres maux92      |    |
-|                                            |    |
 | APPENDICES<br>                             | 97 |
 | Précieuses entrailles98                    |    |
 | Potions et onguents103                     |    |
@@ -119,7 +116,6 @@ Traduction française Khaos Project © 2023. Tous droits réservés, © copyrigh
 | Expéditions prévues120                     |    |
 | Personnages prétirés122                    |    |
 | Traits de créature134                      |    |
-|                                            |    |
 
 <span id="page-6-0" data-folio="4"></span>
 Sachez tout d'abord, cher lecteur, chère lectrice, que ce livre n'est pas celui que j'avais l'intention d'écrire. Et pourtant, le voici. À l'origine, ce sont la Société

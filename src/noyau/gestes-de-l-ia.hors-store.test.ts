@@ -369,7 +369,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     expect(vif('blesse').wounds.current).toBe(3);
   });
 
-  it('sous une Prière due, seul ce que la barre ouvre (LDB 40 l.74)', () => {
+  it('sous une Prière due, seul ce que la barre ouvre (LDB 40 l.71)', () => {
     bataille(soigneur({ activeEffects: [{ label: 'Prière due', bonus: 0, duration: { scale: 'rounds', left: 2 }, prayerForAction: true }] as never }),
       fiche('blesse', 'ennemi', ICI.x - 1, {}, 3), fiche('heros', 'heros', ICI.x + 8));
     deDeCombat(5);
@@ -621,7 +621,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     expect(gestesNotes('soigneur').includes('repousse')).toBe(repousse);
   });
 
-  it('guider ses épées vaut le Tour qu’elles perdraient (VDM 10 l.400)', () => {
+  it('guider ses épées vaut le Tour qu’elles perdraient (VDM 10 l.399)', () => {
     bataille(soigneur(), fiche('heros', 'heros', ICI.x + 5));
     applyCast(banc.getState, banc.setState, PASSE, vif('soigneur'), [vif('soigneur')], entreeDe('spells', 'epees-sanguines', cat)!, { cast: true, roll: 44, target: 60, sl: drFixe(2), isCritical: false, isFumble: false }, false, undefined, {});
     draineCascade(banc.getState);

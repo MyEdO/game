@@ -1,5 +1,5 @@
 /**
- * Colère des dieux, rangées 106-110 et 116-120 (LDB 40 l.80, l.82) : « vous perdez les Talents Béni et
+ * Colère des dieux, rangées 106-110 et 116-120 (LDB 40 l.77, l.79) : « vous perdez les Talents Béni et
  * Invocation pour les 1d10 + (Points de Péché) [2d10 + (Points de Péché)] prochains jours ».
  *
  * Contrat : la rangée tirée suspend les DEUX Talents pour UNE durée tirée en jours ; la porte de possession
@@ -50,7 +50,7 @@ function subirLaColere(p: Combatant, de: number, desDeDuree: number[]) {
 const possede = (p: Combatant, id: string) => effectiveTalents(p).some((t) => t.talentId === id);
 const echeances = (p: Combatant) => (p.activeEffects ?? []).map((e) => (e.duration.scale === 'clock' ? e.duration.until : null));
 
-describe('Colère des dieux — perte temporaire de Béni et Invocation (LDB 40 l.80, l.82)', () => {
+describe('Colère des dieux — perte temporaire de Béni et Invocation (LDB 40 l.77, l.79)', () => {
   it('106-110 « Ne prononcez pas mon nom en vain » : les deux Talents perdus pour 1d10 + (Points de Péché) jours', () => {
     const p = pretre();
     const acquis = structuredClone(p.talents);

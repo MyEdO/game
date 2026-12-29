@@ -1,7 +1,7 @@
 /**
  * L'ACTE RECONNU (MyEdO/game#7318, MyEdO/game#7680) : ce que fait ou vit un héros et que le jeu reconnaît, à la Motivation
  * qu'il sert (`motivations.json`), au commandement qu'il enfreint ou à la pénitence qu'il accomplit (`gods.json`), et ce que rend l'acte de Motivation (la
- * règle `motivation` de `regles.json`). LDB 05 l.431-443 ; LDB 17 l.79-83 ; LDB 40 l.25-31, l.100
+ * règle `motivation` de `regles.json`). LDB 05 l.431-443 ; LDB 17 l.79-83 ; LDB 40 l.25-31, l.97
  */
 import { z } from 'zod';
 import { DECLENCHEURS_DE_L_ISSUE_D_UN_TEST } from '../../../engine/flowCore';
@@ -87,7 +87,7 @@ export const gainDActeReconnuSchema = structureDuDomaine(nommerChamps(z.strictOb
 
 /** La période où un même commandement enfreint ne pèse qu'une fois, celle où les pénitences d'un culte n'en valent
  *  qu'une, les pénitences de tout culte, qui s'ajoutent aux siennes, et la période où un Test de Conscience raté ferme le
- *  geste hors combat. LDB 40 l.29, l.50, l.100 ; LDB 41 l.76 */
+ *  geste hors combat. LDB 40 l.29, l.50, l.97 ; LDB 41 l.76 */
 export const actesDeFoiSchema = structureDuDomaine(nommerChamps(z.strictObject({ commandement: periodeDHorlogeSchema, penitence: periodeDHorlogeSchema, penitencesDeTousLesCultes: listeCle(acteReconnuSchema, 'id'), gesteFerme: periodeDHorlogeSchema }), {
   commandement: { label: 'Un commandement enfreint', hint: 'Le même commandement ne pèse qu’une fois dans la période' },
   penitence: { label: 'Une pénitence', hint: 'Les actes de pénitence d’un culte n’en valent qu’une dans la période' },

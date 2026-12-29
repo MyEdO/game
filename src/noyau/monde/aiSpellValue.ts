@@ -432,7 +432,7 @@ function opsSurLaCible(caster: Combatant, cible: Combatant, effets: FlowDeSort |
   return spellOps(reecrireFlow(effets, brancheOuverte(combatConditionCtx(cible, { caster, catalogue: cat }, lieu), cat)), 'target');
 }
 
-/** Le Flow joué par `auteur` sur `cible`, chaque valeur qu'il tire une fois liée à son espérance. MDG 15 l.245 */
+/** Le Flow joué par `auteur` sur `cible`, chaque valeur qu'il tire une fois liée à son espérance. MDG 15 l.244 */
 const tiragesAttendus = <F>(flow: F, auteur: Combatant, cible: Combatant | null, cat: Catalogue): F =>
   lierLesTirages(flow, (de) => Math.max(0, Math.round(finite(formulaExpectation(de, auteur, cat, cible ?? GENERIC_DUMMY(cat)), 0))));
 
@@ -560,7 +560,7 @@ const FORCE_DUNE_INCANTATION_ACQUISE = 2 * POIDS_DE_LINCANTATION;
 
 /** Ce que vaut par Round l'incantation de `c` : la chance moyenne de lancer le Sort le plus facile de chacun de ses Domaines,
  *  de moitié celle de le focaliser quand il l'est, au poids d'une incantation à une chance sur deux ; hors du Sort `juge`, dont
- *  l'effet se mesure. LDB 46 l.22-24, l.130 ; VDM 15 l.407 */
+ *  l'effet se mesure. LDB 46 l.22-24, l.130 ; VDM 15 l.406 */
 function forceDeLIncantation(c: Combatant, juge: string | undefined, cat: Catalogue): number {
   const faciles = new Map<string | undefined, SpellData>();
   for (const id of c.spells ?? []) {
@@ -588,7 +588,7 @@ function actionParRound(c: Combatant, adverse: Combatant, { coupNu: nu, sourceSp
 }
 
 /** Le Mouvement d'une manœuvre de la coque `c` sous le vent du jour et de ses effets, ses avaries et sa charge comptées ; aucun à qui coule.
- *  MDG 13 l.68-75, l.262-298 */
+ *  MDG 13 l.68-75, l.261-297 */
 function mouvementDeLaCoque(c: Combatant, lieu: Lieu | undefined, cat: Catalogue): number {
   const etat = { travelPlan: null, vessel: null, ...lieu?.voyage, catalogue: cat };
   const allure = shipManeuverParams(c, voieEnVigueur(c, undefined, cat), cat, propulsionEnJeu(() => etat, c).propulsion.id, ventSurLaCoque(etat, c));
@@ -854,7 +854,7 @@ function pionsFatals(id: string, c: Combatant, ctx: OpEvalCtx, cat: Catalogue): 
 /** Au-delà, aucun compte ne se cherche plus. */
 const PIONS_D_UN_ETAT = 256;
 
-/** La part déjà comptée du plus proche des seuils où ses États coulent la coque `c` ; aucune hors d'un navire. MDG 13 l.672-674 */
+/** La part déjà comptée du plus proche des seuils où ses États coulent la coque `c` ; aucune hors d'un navire. MDG 13 l.670-672 */
 const partCoulee = (c: Combatant, ctx: OpEvalCtx, cat: Catalogue): number =>
   (estNavire(c, cat) ? Math.min(1, Math.max(0, ...c.conditions.map(({ id }) => stacks(c, id, cat) / pionsFatals(id, c, ctx, cat)))) : 0);
 /** Les Blessures de la coque `c` que l'eau embarquée n'a pas noyées, toutes perdues quand elle coule ; aucune hors d'un navire. */
@@ -942,7 +942,7 @@ function gainSousLesEffets(auteur: Combatant, sujet: Combatant, adverse: Combata
   return total;
 }
 
-/** Le mal que fait à la coque `sujet`, à la part des Rounds où il la prend, le tourbillon `id` : sa course, et ses Dégâts. MDG 13 l.524-535 */
+/** Le mal que fait à la coque `sujet`, à la part des Rounds où il la prend, le tourbillon `id` : sa course, et ses Dégâts. MDG 13 l.522-533 */
 const malDuTourbillon = (id: string, auteur: Combatant, sujet: Combatant, ctx: OpEvalCtx, cat: Catalogue): number =>
   PART_DUNE_GARDE * ctx.horizon * (mouvementParRound(sujet, ctx.lieu, cat) - bienfaitDesOps(auteur, sujet, [{ op: 'wounds', amount: garanti(findWhirlpool(id, cat), id, 'tourbillon').ic }], ctx));
 

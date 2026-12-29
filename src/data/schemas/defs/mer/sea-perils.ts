@@ -1,6 +1,6 @@
 import { metaDesChamps, nommerChamps } from '../../grammaire/meta';
 import { META_PROSE, proseAdressable } from '../../grammaire/prose';
-/** MDG 13 l.423-564 */
+/** MDG 13 l.422-562 */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { cibleEtendueSchema } from '../../grammaire/valeurs/plages';
@@ -49,7 +49,7 @@ const seaHazardDef = nommerChamps(proseAdressable(z.strictObject({
   source: { label: 'Source' },
 });
 
-/** MDG 13 l.503-511 */
+/** MDG 13 l.501-509 */
 const straitDef = nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string(),

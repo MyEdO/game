@@ -187,7 +187,7 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () 
     expect(c.items!.map((i) => i.uid)).toEqual([depart]);
   });
 
-  it('le repas pris au sac se dit EXACTEMENT par la ration perdue, sous la Faim et la Soif ; un ogre en dit deux (ADE II 02 l.751)', () => {
+  it('le repas pris au sac se dit EXACTEMENT par la ration perdue, sous la Faim et la Soif ; un ogre en dit deux (ADE II 02 l.748)', () => {
     const faim = { entite: { kind: 'regle', id: 'faim-et-soif' } } as const;
     const c = hero({ rations: 2 });
     const vivre = objetPossede(c.items![0]);
@@ -196,7 +196,7 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () 
     expect(jourDeVivres(ogre, rationsDuSac(ogre), 30, makeRNG(1), catalogue).vivres).toEqual([entreeDeFait(ogre, faitDePossession(ogre, vivre, -2), faim)]);
   });
 
-  it('#513 — ogre (ADE II 2 l.751) : consomme 2 rations/jour, insuffisant si une seule dispo', () => {
+  it('#513 — ogre (ADE II 2 l.748) : consomme 2 rations/jour, insuffisant si une seule dispo', () => {
     const c = hero({ rations: 2, traits: [{ id: 'ogre' }] });
     const r = jourDeVivres(c, rationsDuSac(c), 30, makeRNG(1), catalogue);
     expect(r.ate).toBe(true);
@@ -484,7 +484,7 @@ describe('dailyWaterUpkeep — Soif / privation d’eau (LDB 18 l.340)', () => {
   });
 });
 
-describe('manger un plat — l’op `nourrir` (TAV 16 l.89, l.99 ; ADE II 02 l.751)', () => {
+describe('manger un plat — l’op `nourrir` (TAV 16 l.89, l.99 ; ADE II 02 l.748)', () => {
   const REPAS: GameOp = { op: 'nourrir' };
   const EN_CAS: GameOp = { op: 'nourrir', enCas: true };
   const ctx = { auteurId: null, idNeuf: idsDeTest, catalogue };

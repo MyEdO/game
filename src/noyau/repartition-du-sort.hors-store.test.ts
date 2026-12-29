@@ -1,6 +1,6 @@
 /**
  * La répartition d'un Sort, jouée par le lancer : le lanceur désigne, une fois par tranche de DR, une cible de son choix parmi
- * celles que le Sort touche ou, sans zone, à sa portée. VDM 06 l.427 ; VDM 09 l.340 ; Lustria 78 l.77, l.105 ; #7548 #6198
+ * celles que le Sort touche ou, sans zone, à sa portée. VDM 06 l.427 ; VDM 09 l.339 ; Lustria 78 l.77, l.105 ; #7548 #6198
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -89,7 +89,7 @@ describe('Geyser : un État Sonné par tranche de +2 DR, sur les cibles de son c
   });
 });
 
-describe('Destin de Bjuna : une cible de plus par tranche de +2 DR, chacune une seule fois (VDM 09 l.340)', () => {
+describe('Destin de Bjuna : une cible de plus par tranche de +2 DR, chacune une seule fois (VDM 09 l.339)', () => {
   it('à +4 DR, deux cibles distinctes font le Test de Force Mentale, et elles seules', () => {
     const { banc, designer, designations, lancer, etape } = auCombat({ ciblesEn: 'heros' });
     lancer('destin-de-bjuna', CIBLES, 12, 4);

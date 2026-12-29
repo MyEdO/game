@@ -4,7 +4,7 @@
 
 The templates provided here are suggestions for quick ways to create a more forbidding creature able to provide greater challenge to an adventuring party. They represent experienced soldiers, fierce commanders, or wily spellcasters. Following the templates is Ungrakk's Brayherd, a group of Beastmen created using the templates as an example.
 
-# **Leader**
+## **Leader**
 
 This creature leads a small band of fellows, or acts as a lieutenant to a greater commander of a larger force. They are fierce fighters who also possess some social skills.
 
@@ -24,7 +24,7 @@ Combat Aware, Combat Reflexes, Furious Assault, Inspiring, Resolute, War Leader
 
 *\* Wounds need to be increased due to changes to S, T, and WP.*
 
-# **Commander**
+## **Commander**
 
 A creature with the Commander template may be a tribal chieftain, great general, or warlord. They are highly skilled warriors and inspiring figures who may lead significant forces.
 
@@ -44,7 +44,7 @@ Combat Aware, Combat Reflexes, Furious Assault, Inspiring, Luck, Resolute, Unsha
 
 *\* Wounds need to be increased due to changes to S, T, and WP.*
 
-# **Soldier**
+## **Soldier**
 
 The Soldier template represents a creature trained for hand-to-hand combat
 
@@ -60,7 +60,7 @@ Cool +10, Dodge +10, Melee (Basic or Polearm) +10
 
 *\* Wounds need to be increased due to changes to S, T, and WP.*
 
-# **Skirmisher**
+## **Skirmisher**
 
 The creature is skilled in ambushing enemies or harassing them from a distance. They may eschew any armour or extraneous weaponry that might otherwise slow them down.
 
@@ -76,7 +76,7 @@ Dodge +10, Ranged (Bow, Sling, or Throwing) +10, Stealth (Rural or Underground) 
 
 *\* Wounds need to be increased due to changes to WP.*
 
-# **Elite**
+## **Elite**
 
 The creature is a veteran soldier with a few tricks up their sleeve. They may be employed as a shock trooper or bodyguard to leaders or spellcasters. They may well be equipped with better armour and weaponry than generic creatures. Skills and Talents ensure they hit hard when they want to.
 
@@ -96,7 +96,7 @@ Combat Aware, Combat Reflexes, Resolute
 
 *\* Wounds need to be increased due to changes to S, T, and WP.*
 
-# <span id="page-353-0" data-folio="354"></span>**Spellcaster**
+## <span id="page-353-0" data-folio="354"></span>**Spellcaster**
 
 This creature displays some magical talent and has a small suite of spells with which to confound their foes. This template may help represent a Goblin Shaman, Ogre Butcher, or Necromancer.
 
@@ -120,7 +120,7 @@ Choose up to 3 spells from the Petty Magic list and up to 3 from a suitable magi
 
 *\* Wounds need to be increased due to changes to WP.*
 
-# **Spellcaster Lord**
+## **Spellcaster Lord**
 
 This creature is a highly capable magician and respected (or feared) by similar subordinate creatures. This template may create a powerful Necromancer, Orc Shaman Lord, Skaven Grey Seer, or other preeminent spellcaster.
 

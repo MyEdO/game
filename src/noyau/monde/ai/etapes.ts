@@ -56,7 +56,7 @@ export interface Situation extends Tour {
 }
 /** La situation, et ce que l'acteur a en main là où il est. */
 export interface Arsenal extends Situation {
-  /** Action due à une Prière (LDB 40 l.74) : seules les Prières restent candidates (filtre de l'argmax). */
+  /** Action due à une Prière (LDB 40 l.71) : seules les Prières restent candidates (filtre de l'argmax). */
   priereImposee: boolean;
   /** L'attaque imposée, par la Frénésie ou par un effet, ferme ce que la barre du joueur ferme (`action-libre-hors-frenesie`). */
   frenzied: boolean;
@@ -146,7 +146,7 @@ export interface Choix extends Moyens {
    *  Contact). Null si aucun héros visible → bénéfice marginal contre un mannequin neutre (aiSpellValue). */
   refEnemy: Combatant | null;
   evaluationDuGeste: ReturnType<typeof evaluationDe>;
-  /** Ce que ses effets font à ses invocations, elles comptées des siens. VDM 10 l.400 */
+  /** Ce que ses effets font à ses invocations, elles comptées des siens. VDM 10 l.399 */
   invocations: Combatant[];
   /** Pas menacé au contact avec un repli (LDB 46 l.144), et sans réserve aboutie : elle se lance ou attend, aucune autre
    *  Focalisation ne la remplace (LDB 46 l.130). */

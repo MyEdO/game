@@ -149,7 +149,7 @@ function vesselCarrier(s: CarrierStateSlice, cat: Catalogue): CargoCarrier | und
 }
 
 /** La charge du navire de campagne (`carrierUsedEnc` de son porteur), sa cale seule quand le groupe n'est pas avec lui ;
- *  0 sans navire. MDG 12 l.21-37, l.70-79 ; MDG 13 l.473 */
+ *  0 sans navire. MDG 12 l.21-37, l.70-79 ; MDG 13 l.471 */
 export function chargeDuNavireDeCampagne(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus()): number {
   const porteur = vesselCarrier(s, cat);
   return porteur ? carrierUsedEnc(porteur) : cargoTotalEnc(s.vessel?.cargo ?? []);

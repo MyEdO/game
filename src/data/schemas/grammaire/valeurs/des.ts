@@ -33,7 +33,7 @@ export const deDeTirageSchema = nommerChamps(
 
 /**
  * TIRAGE — une valeur authorée TIRÉE au dé (`Tirage`, `src/engine/dice.ts`, lue par `tirer`) : prix du
- * Vin maritime (MDG 15 l.429), Blessures d'une avarie, jours d'un événement de mer… Le dé est le
+ * Vin maritime (MDG 15 l.428), Blessures d'une avarie, jours d'un événement de mer… Le dé est le
  * `DiceSpec` unique du projet, jamais une expression en chaîne (`EXPRESSION_DE_DE`). #1652
  */
 export const tirageSchema = nommerChamps(z.strictObject({ dice: diceSpecSchema }), { dice: { label: "dés" } });

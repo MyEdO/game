@@ -264,7 +264,7 @@ describe('le journal rédige le dessoûlage et la réparation (LDB 09 l.485 ; LD
   });
 });
 
-describe('le journal rédige la chute (LDB 15 l.80 ; MDG 13 l.684)', () => {
+describe('le journal rédige la chute (LDB 15 l.80 ; MDG 13 l.682)', () => {
   const sur = { cible: 'h', camp: 'groupe' } as const;
   it('sa hauteur, et la table d’où elle vient', () => {
     const table = garanti(findFallTable('tomberDuGreement', catalogueDuProcessus()), 'chute', 'table de hauteur');
@@ -395,7 +395,7 @@ describe('le journal rédige un coup (#4574)', () => {
     expect(redigerLEntree({ sorte: 'coup', issue: touche, chiffres: { relance: false, critique: false, degats: 9, blessures: 5 } })).toBe('Brawn touche Gobelin : 9 dégâts − 4 (Endurance et armure) = 5 Blessures.');
   });
 
-  it('les termes d’une touche : Structure, Atout Siège, coque, Sort (AA 10 l.98 ; ADE II 08 l.292 ; MDG 13 l.605 ; LDB 46 l.30)', () => {
+  it('les termes d’une touche : Structure, Atout Siège, coque, Sort (AA 10 l.98 ; ADE II 08 l.292 ; MDG 13 l.603 ; LDB 46 l.30)', () => {
     const structure = { ...touche, structure: { be: 6, mult: 3, taille: 'enorme', tailleAttaquant: 'moyenne' } } as const;
     expect(redigerLEntree(coup(structure, { lieu: undefined, degats: 25, blessures: 7 }))).toBe('Brawn touche Gobelin : 25 dégâts − 18 (Endurance 6 × 3, soit 18, Taille Énorme contre Moyenne, et armure) = 7 Blessures.');
     expect(redigerLEntree(coup({ ...touche, siege: 2 }, { lieu: undefined, degats: 7, blessures: 10 }))).toBe('Brawn touche Gobelin : 7, doublés (Atout Siège), soit 14 dégâts − 4 (Endurance et armure) = 10 Blessures.');
@@ -581,7 +581,7 @@ describe('le journal rédige un tirage d’Incantation Imparfaite ou de Colère 
   /** La ligne du tirage que le moteur rend pour ce dé posé. */
   const ligne = (...args: Parameters<typeof tirerAuDe>): string | null => redigerLEntree({ sorte: 'fiasco', tirage: tirerAuDe(...args).tirage });
 
-  it('chaque gravité dit sa table, son jet et sa rangée (LDB 46 l.34-80 ; LDB 40 l.46, l.52-89)', () => {
+  it('chaque gravité dit sa table, son jet et sa rangée (LDB 46 l.34-80 ; LDB 40 l.46, l.52-86)', () => {
     expect(ligne('mineure', 7, LDB)).toBe('Incantation Imparfaite Mineure (7) : Lait caillé');
     expect(ligne('majeure', 12, LDB)).toBe('Incantation Imparfaite Majeure (12) : Choc aethyrique');
     expect(ligne('colere', 7, LDB, { peche: 1 })).toBe('Colère des dieux (17) : Prouvez votre dévotion');
@@ -676,7 +676,7 @@ describe('le journal rédige un Critique de coque (#4574)', () => {
   /** Les rangées de la table maritime livrée, chacune avec sa Localisation. */
   const rangeesMaritimes = rangeesDeCritiqueDeCoque(catalogueDuProcessus()).flatMap(({ document, rangee }) => (document.tables.includes('navire') ? [{ loc: document.localisation.id, rangee }] : []));
 
-  it('chaque forme dit sa Localisation, sa rangée et l’Indice d’Éclats qui s’applique, ponctuée une fois (MDG 13 l.664/696)', () => {
+  it('chaque forme dit sa Localisation, sa rangée et l’Indice d’Éclats qui s’applique, ponctuée une fois (MDG 13 l.662/694)', () => {
     expect(redigerLEntree(critique())).toBe('Critique de véhicule (coque) : rangee-de-test.');
     expect(redigerLEntree(critique({ eclats: 4 }))).toBe('Critique de véhicule (coque) : rangee-de-test — Éclats 4.');
     expect(redigerLEntree(critique({ rangee: { category: RANGEES, id: 'rangee !' } }))).toBe('Critique de véhicule (coque) : rangee !');
@@ -686,7 +686,7 @@ describe('le journal rédige un Critique de coque (#4574)', () => {
     expect(tonDeLEntree(critique())).toBe('neutre');
   });
 
-  it('l’Indice d’Éclats du Critique principal est dit même sans marin exposé (MDG 13 l.664)', () => {
+  it('l’Indice d’Éclats du Critique principal est dit même sans marin exposé (MDG 13 l.662)', () => {
     const { loc, rangee } = garanti(rangeesMaritimes.find((r) => r.rangee.shrapnel), 'maritime', 'rangée à Éclats');
     const marin = combattantDeTest({ id: 'marin', label: 'Marin' });
     for (const [cas, equipage, equipageEpargne] of [['équipage vide', [], undefined], ['équipage épargné', [marin], true]] as const) {
@@ -705,7 +705,7 @@ describe('le journal rédige un Critique de coque (#4574)', () => {
     expect(redigerLEntree({ sorte: 'critiqueDeNavire', critique: tire.critique })).toContain(`(${refLabel('localisationsDeCoque', { id: 'coque' })}) : ${premiere.label}`);
   });
 
-  it('le coup à l’Équipage se dit sur l’entrée du Critique : marin exposé, repli, station fermée (MDG 13 l.584 ; MSRC 07 l.70, l.94)', () => {
+  it('le coup à l’Équipage se dit sur l’entrée du Critique : marin exposé, repli, station fermée (MDG 13 l.582 ; MSRC 07 l.70, l.94)', () => {
     const tete = redigerLEntree(critique());
     expect(redigerLEntree({ sorte: 'critiqueDeNavire', critique: { localisation: 'equipage', marin: fixtureText('Marin') } })).toBe('Équipage touché : Marin encaisse le coup.');
     expect(redigerLEntree(critique({ repliSansExpose: true }))).toBe(`Coup à l'Équipage qui n'atteint aucun marin : il porte sur coque. ${tete}`);
@@ -714,7 +714,7 @@ describe('le journal rédige un Critique de coque (#4574)', () => {
   });
 
   it('la forme refuse une rangée sans sa table et une phrase à la place du Critique', () => {
-    // @ts-expect-error le marin exposé ne porte aucune rangée : rien n'est résolu sur la coque (MDG 13 l.584)
+    // @ts-expect-error le marin exposé ne porte aucune rangée : rien n'est résolu sur la coque (MDG 13 l.582)
     const marinEtRangee: CritiqueDuNavire = { localisation: 'equipage', marin: fixtureText('Marin'), rangee: { category: RANGEES, id: 'rangee-de-test' } };
     // @ts-expect-error un Critique de coque ne nomme aucun marin
     const coqueEtMarin: CritiqueDuNavire = { localisation: 'coque', rangee: { category: RANGEES, id: 'rangee-de-test' }, marin: fixtureText('Marin') };
@@ -896,7 +896,7 @@ describe('le journal rédige l’entrée dans une Psychologie (#5876)', () => {
   });
 });
 
-describe('le journal rédige le Trait psychologique accordé envers un individu, et le trauma des cauchemars (#6840 ; ADE II 09 l.9, l.15 ; VDM 10 l.327 ; LDB 21 l.95)', () => {
+describe('le journal rédige le Trait psychologique accordé envers un individu, et le trauma des cauchemars (#6840 ; ADE II 09 l.9, l.15 ; VDM 10 l.326 ; LDB 21 l.95)', () => {
   const sur = { cible: 'h', camp: 'groupe' } as const;
   const animosite = refLabel('psychologies', { id: 'animosite' });
   it.each<[string, FaitApplique, string]>([
@@ -948,7 +948,7 @@ describe('le journal rédige la Faveur par son issue, le Niveau de carrière per
   });
 });
 
-describe('le journal rédige une désignation, chose par chose (LDB 09 l.34-44 ; LDB 46 l.113 ; VDM 10 l.327)', () => {
+describe('le journal rédige une désignation, chose par chose (LDB 09 l.34-44 ; LDB 46 l.113 ; VDM 10 l.326)', () => {
   const sur = { cible: 'h', camp: 'groupe' } as const;
   it.each<[string, FaitApplique, string]>([
     ['l’emplacement de Compétence', { genre: 'designation', ...sur, valeur: 0, designe: { quoi: 'creneau', competence: { id: 'competence-du-banc' } } },
@@ -1075,7 +1075,7 @@ describe('le journal rédige l’entrée dans la rencontre, raison par raison, p
     expect(redigerLEntree(e)).toBe(texte);
   });
 
-  it('la réserve d’abordage se compte à part (MDG 15 l.142)', () => {
+  it('la réserve d’abordage se compte à part (MDG 15 l.141)', () => {
     expect(redigerLEntree(entreeDeCompte({ flux: 'combat', quoi: 'reserveDAbordage', navire: { id: 'n', nom: fixtureText('La Mouette') }, restant: 16 })))
       .toBe('La Mouette : 16 marin(s) encore en réserve pour l’abordage.');
   });
@@ -1152,7 +1152,7 @@ describe('le journal rédige un score du navire, l’effectif de son équipage e
   });
 });
 
-describe('le journal rédige l’eau et la cargaison d’un porteur, le reste d’un vivre de cale et le port d’une commission (MDG 14 l.242 ; MDG 15 l.33-36, l.250, l.260 ; #6869)', () => {
+describe('le journal rédige l’eau et la cargaison d’un porteur, le reste d’un vivre de cale et le port d’une commission (MDG 14 l.242 ; MDG 15 l.33-36, l.249, l.259 ; #6869)', () => {
   const coque = () => combattantDeTest({ id: 'n', label: 'La Sirène', kind: 'heros', items: [] });
   const VIN = { id: 'vin', nom: 'Vin' };
   const CHARRETTE = { id: 'pos-1', nom: 'Charrette' };
@@ -1180,7 +1180,7 @@ describe('le journal rédige l’eau et la cargaison d’un porteur, le reste d�
   });
 });
 
-describe('le journal rédige l’Amélioration installée, une réussite, et la commission livrée (MDG 12 l.199 ; MDG 15 l.260 ; #6869)', () => {
+describe('le journal rédige l’Amélioration installée, une réussite, et la commission livrée (MDG 12 l.199 ; MDG 15 l.259 ; #6869)', () => {
   const coque = () => combattantDeTest({ id: 'n', label: 'La Sirène', kind: 'heros', items: [] });
   const chantier = { libelle: fixtureText('Chantier') };
   it.each<[string, FaitApplique, string, string]>([
@@ -1684,12 +1684,12 @@ describe('C15 — l’hôte rédige chaque rapport de calcul ou de tirage, natur
       t('sv.weatherOfDay', { weather: seaWeatherLabel(meteo, cat), from: 'nord', heading: 'est' })],
     ['vent du fleuve (MSRC 07 l.21-33)', { nature: 'ventDuFleuve', force: 'modere', direction: 'contraire' }, { category: 'riverNavigation', id: 'riverNavigation' },
       t('fleuve.ventDuJour', { force: riverForceLabel('modere', cat), dir: t('fleuve.ventContraire') })],
-    ['repères au signal (MDG 13 l.335, l.351)', { nature: 'reperes', dr: 3, phare: { signal: 'clocher', dr: 2 }, repere: fixtureText('Le cap tient.') }, navigation,
+    ['repères au signal (MDG 13 l.334, l.350)', { nature: 'reperes', dr: 3, phare: { signal: 'clocher', dr: 2 }, repere: fixtureText('Le cap tient.') }, navigation,
       'Orientation (DR +3, Clocher +2) : Le cap tient.'],
-    ['repères sans signal (MDG 13 l.307-331)', { nature: 'reperes', dr: 2, repere: fixtureText('Le cap tient.') }, navigation, 'Orientation (DR +2) : Le cap tient.'],
+    ['repères sans signal (MDG 13 l.306-330)', { nature: 'reperes', dr: 2, repere: fixtureText('Le cap tient.') }, navigation, 'Orientation (DR +2) : Le cap tient.'],
     ['cale surchargée (MDG 12 l.72-77)', { nature: 'caleSurchargee', palier: fixtureText('Lourde'), pct: 130, m: -1, dr: -2 }, { category: 'vehicles', id: 'cogue' },
       'Cale SURCHARGÉE (130 % de la Contenance) : Lourde — -1 M, -2 DR Manœuvre.'],
-    ['changement de cap (MDG 13 l.322)', { nature: 'changementDeCap', cote: 'babord', rangee: fixtureText('Le navire pique.') }, navigation,
+    ['changement de cap (MDG 13 l.321)', { nature: 'changementDeCap', cote: 'babord', rangee: fixtureText('Le navire pique.') }, navigation,
       'Changement de cap (dérive bâbord) : Le navire pique.'],
     ['lieu risqué, dégradé (LSS 38 l.96-98)', { nature: 'integrite', risque: fixtureText('Secousse'), jet: 40, score: 10, issue: 'degradation', palier: fixtureText('Fragile') }, { category: 'regles', id: 'souterrain' },
       'Secousse : 50 (40 + 10), le plafond se fissure. Le lieu est désormais Fragile.'],

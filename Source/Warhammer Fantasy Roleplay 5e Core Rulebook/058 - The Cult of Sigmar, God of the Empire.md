@@ -16,9 +16,7 @@
 
 Sigmar is the Empire's patron, and his cult dominates the realm. Because Sigmar was once the emperor, his worship is inextricably interwoven with politics, and three of the cult's highest-ranking members are directly involved with electing new emperors.
 
-According to legend, in the year –30 IC Sigmar's birth was heralded by a twin-tailed comet, and he was born the first son of the chief of the Unberogen tribe. In –15 IC, he received the magical warhammer Ghal Maraz (Skull-splitter) as a gift from the dwarf king Kurgan Ironbeard for saving his life from a band of orcs. Sigmar later allied with the dwarfs and their combined forces defeated the orcs and goblins at the Battle of Black Fire Pass in –1
-
-IC. He was then crowned as the first emperor of the human tribes he had united. After fifty years of extraordinary rule, Sigmar mysteriously vanished, only to later ascend to divinity, crowned as a god by Ulric, Sigmar's patron in life.
+According to legend, in the year –30 IC Sigmar's birth was heralded by a twin-tailed comet, and he was born the first son of the chief of the Unberogen tribe. In –15 IC, he received the magical warhammer Ghal Maraz (Skull-splitter) as a gift from the dwarf king Kurgan Ironbeard for saving his life from a band of orcs. Sigmar later allied with the dwarfs and their combined forces defeated the orcs and goblins at the Battle of Black Fire Pass in –1 IC. He was then crowned as the first emperor of the human tribes he had united. After fifty years of extraordinary rule, Sigmar mysteriously vanished, only to later ascend to divinity, crowned as a god by Ulric, Sigmar's patron in life.
 
 ### **Worshippers**
 

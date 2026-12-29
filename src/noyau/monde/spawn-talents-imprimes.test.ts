@@ -19,6 +19,7 @@ import { sourceDeLaGraine } from '../rollSeam';
 
 const FORCE = 'force-de-test';
 const GUERRIER = 'guerrier-de-test';
+const PRESAGE = 'presage-de-test';
 const COEURS = ['4e', '5e'] as const;
 
 const catalogue = (coeur: (typeof COEURS)[number]): Catalogue => {
@@ -30,6 +31,7 @@ const catalogue = (coeur: (typeof COEURS)[number]): Catalogue => {
       talent(GUERRIER, 1, [{ op: 'charMod', characteristic: 'capacite-de-combat', mod: 5 }]),
       talent('tireur-de-test', 1, [{ op: 'charMod', characteristic: 'capacite-de-tir', mod: 5 }]),
       talent('pied-de-test', 1, [{ op: 'moveMod', mod: 1 }]),
+      { ...talent(PRESAGE, 1, []), destinee: { table: { id: 'tableau-des-destinees' }, succession: 'px' } },
     ] as never,
     'traits.json': [{ id: 'indice-de-test', type: 'traits', label: 'Indice de test', source }] as never,
     'creatureTemplates.json': [{ id: 'gabarit-de-test', type: 'creatureTemplates', label: 'Gabarit de test', source, characteristics: { force: 10 }, talents: [{ id: GUERRIER }], ajouteTraits: [] }] as never,
@@ -96,6 +98,13 @@ describe.each(COEURS)('un profil imprimé compte déjà ses Talents, au cœur %s
     it('le Talent et l’augmentation d’un gabarit s’ajoutent', () => {
       const c = naitre(profil(), { gabarits: [{ id: 'gabarit-de-test' }] as never });
       expect(joue(c, cat).profil).toEqual({ ...LU, 'capacite-de-combat': 51, force: 62 });
+    });
+
+    it('la mort que prédit un Talent imprimé est la Destinée du porteur, que l’auteur remplace (LDB 10 l.315)', () => {
+      const promis = profil({ talents: [{ id: PRESAGE, prediction: 'Un pont brisé' }] });
+      expect(naitre(promis).destinee).toEqual({ nature: 'convenue', texte: 'Un pont brisé' });
+      expect(naitre(promis, { talents: [{ id: PRESAGE, prediction: 'Une cloche' }] }).destinee).toEqual({ nature: 'convenue', texte: 'Une cloche' });
+      expect(naitre(profil()).destinee).toBeUndefined();
     });
 
     it('un Indice formulé se lit sur la Force imprimée (Middenheim 04 l.40)', () => {

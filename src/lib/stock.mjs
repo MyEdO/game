@@ -134,8 +134,7 @@ export function naissanceDu(quoi, familles) {
  * CLÉ DE SITE d'une entrée : la famille quand la garde en distingue, le fichier, la réf, et
  * l'OCCURRENCE (ordinal du site parmi ses homonymes), joints par `SEPARATEUR_DE_CLE`. Même clé des
  * deux côtés de `ecartsDeStock`. C'est la forme d'entrée de TOUT stock de sites du dépôt — les stocks
- * JSON de `scripts/raw` (lus par `stockDeSites.mjs`) comme les stocks `.mjs` de gardes
- * (`folioLineAlignStock.mjs`).
+ * JSON de `scripts/raw` (lus par `stockDeSites.mjs`) comme les stocks `.mjs` de gardes.
  * Ce que la clé EXCLUT : la ligne du FICHIER PORTEUR (celle où le site est écrit) — elle dérive à
  * chaque édition du fichier et rendrait la moitié du stock périmée à chaque commit.
  * Ce que la clé INCLUT, sur les volets à RÉF CITÉE (`reanchor-low`, `dead-refs`, `empty-line`,

@@ -1,6 +1,6 @@
 /**
  * Un membre d'équipage lève l'État de sa coque (`EtatData.recover`), en combat par une Action, en voyage par une étape :
- * catalogue de fixture, gestes du noyau. MDG 13 l.491, l.588, l.672-676 ; MDG 14 l.39, l.53 ; MSRC 07 l.103
+ * catalogue de fixture, gestes du noyau. MDG 13 l.489, l.586, l.670-674 ; MDG 14 l.39, l.53 ; MSRC 07 l.103
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -155,7 +155,7 @@ const secourir = (id: string, visee: string, de: number, engin = COQUE): number 
   return Math.floor(garanti(target, visee, 'cible du Test') / 10) - Math.floor(de / 10);
 };
 
-describe('en combat, un membre d’équipage paie l’Action et retire l’État de sa coque (MDG 13 l.491, l.588 ; MDG 14 l.39, l.53)', () => {
+describe('en combat, un membre d’équipage paie l’Action et retire l’État de sa coque (MDG 13 l.489, l.586 ; MDG 14 l.39, l.53)', () => {
   const [marin, autre] = HEROS.map((h) => h.id);
   beforeEach(() => { ouvrir(4, NEF); combattre(COQUE); });
 
@@ -191,7 +191,7 @@ describe('en combat, un membre d’équipage paie l’Action et retire l’État
     expect([get().pendingCascade, pions(BRASIER)]).toEqual([null, 1]);
   });
 
-  it('les débris : les Tests des marins cumulent sur l’État, le total atteint le lève (MDG 13 l.491)', () => {
+  it('les débris : les Tests des marins cumulent sur l’État, le total atteint le lève (MDG 13 l.489)', () => {
     porter([pion(FILETS)]);
     const premier = secourir(marin, FILETS, 10);
     expect(premier).toBeLessThan(10);
@@ -204,7 +204,7 @@ describe('en combat, un membre d’équipage paie l’Action et retire l’État
     expect(pions(FILETS)).toBe(0);
   });
 
-  describe('écoper (MDG 13 l.672-676)', () => {
+  describe('écoper (MDG 13 l.670-674)', () => {
     const ecoper = (n: number) => {
       for (let i = 0; i < n; i++) { donnerUnTourNeuf(banc, COQUE, { crewActed: {} }); get().seRemettre(marin, EAU, COQUE); }
     };
@@ -245,7 +245,7 @@ describe('en combat, un membre d’équipage paie l’Action et retire l’État
     });
   });
 
-  it('l’IA engage un marin de sa coque qui brûle, et laisse les débris (MDG 13 l.588)', () => {
+  it('l’IA engage un marin de sa coque qui brûle, et laisse les débris (MDG 13 l.586)', () => {
     porter([pion(FILETS), pion(BRASIER, 9)], 'coque-ennemie');
     deDeCombat(1);
     let engages: string[] | undefined;
@@ -271,7 +271,7 @@ describe('à pied, sur un chariot dont l’État d’un autre livre demande une 
     expect(offres()).toEqual([]);
   });
 
-  it('le marin de l’IA éteint son véhicule à son tour (MDG 13 l.588)', () => {
+  it('le marin de l’IA éteint son véhicule à son tour (MDG 13 l.586)', () => {
     combattre(marin);
     porter([pion(BRASIER, 9)], 'coque-ennemie');
     deDeCombat(1);
@@ -296,7 +296,7 @@ it('en mer, chaque marin teste sur le pont, sous les Précipitations du jour (MD
 describe.each([
   ['en mer', embarquer, () => runSeaDay(get, set)],
   ['au fleuve', () => set({ travelPlan: { ...garanti(planDeDescente(get, FLEUVE.id, lieuDeTest('A'), lieuDeTest('B'), FLEUVE, 'barge-fluviale'), FLEUVE.id, 'descente'), orders: { cadence: 'jourParJour' } } }), () => runRiverDays(get, set)],
-] as const)('%s, l’équipage secourt sa coque avant le reste du jour (MDG 13 l.588, l.672-676 ; MSRC 07 l.103)', (_ou, partir, jour) => {
+] as const)('%s, l’équipage secourt sa coque avant le reste du jour (MDG 13 l.586, l.670-674 ; MSRC 07 l.103)', (_ou, partir, jour) => {
   beforeEach(() => { ouvrir(4, NEF); partir(); });
   const courante = () => { const p = get().pendingCascade; return p?.participants[p.cursor]; };
   const secours = () => courante()?.kind === 'liberation';
@@ -359,7 +359,7 @@ describe.each([
     expect([courante() !== undefined, secours(), pions(BRECHE)]).toEqual([true, false, 1]);
   });
 
-  it('la coque qui sombre clôt la traversée, et tout le bord nage (MDG 13 l.674 ; MSRC 07 l.40, l.103)', () => {
+  it('la coque qui sombre clôt la traversée, et tout le bord nage (MDG 13 l.672 ; MSRC 07 l.40, l.103)', () => {
     porter([pion(VOIE)]);
     jour();
     jeter(100);

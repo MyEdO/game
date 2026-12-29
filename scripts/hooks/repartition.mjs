@@ -4,8 +4,8 @@
 // (`barriere-outil.mjs`, #2187) et passe par `executer`. Contrat
 // d'une garde : `scripts/guards/lib/contratGarde.mjs`. Déclarations : `scripts/agents/compat-core.mjs`.
 import '../node-requis.mjs'
-import { appendFileSync, mkdirSync, readFileSync } from 'node:fs'
-import { dirname, isAbsolute, resolve } from 'node:path'
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { dirname, isAbsolute, join, resolve } from 'node:path'
 import { lireStdinBorne } from '../guards/lib/stdinBorne.mjs'
 import { RACINE } from './barriere-outil.mjs'
 import { panneDe } from './panne-outil.mjs'
@@ -14,7 +14,7 @@ import {
   EDITION, PROJECTION, SHELL, cheminVise, commandeDe, decisionCumulee, ecrituresDe, entreeDOutil, familleLeanCtx, nomLeanCtx, normaliserNomOutil, outilCouvert, racineDeLeanCtx,
 } from '../guards/lib/contratGarde.mjs'
 import { normaliserPatchCodex, resoudreCheminPatchCodex } from '../guards/lib/patchCodex.mjs'
-import { racineNpmDe, sousRacineNpm } from '../guards/lib/racineNpm.mjs'
+import { sousRacineNpm } from '../guards/lib/racineNpm.mjs'
 import { estRepertoire } from '../guards/lib/natureDuChemin.mjs'
 import { canoniser, relatifSousRacine } from '../docs/lib/chemin-mesure.mjs'
 import {
@@ -221,6 +221,23 @@ function refusDesLieuxPoses(command, poses, outil) {
     : [...new Set(poses.map((p) => p.canal))].join(' ; ')
   return nonJugeable(raison, canal).nonJugeable
 }
+
+/**
+ * La racine npm d'une commande lancée dans `dir` : son premier ancêtre, lui compris, qui porte un
+ * `package.json` ou un dossier `node_modules` (docs.npmjs.com, `folders`, « Local Prefix ») ; `dir`
+ * lui-même sans ancêtre porteur, où aucun script ne se résout. `null` sans `dir`.
+ * @param {string | null} dir @returns {string | null}
+ */
+function racineNpmDe(dir) {
+  if (!dir) return null
+  const depart = resolve(dir)
+  for (let courant = depart; ; courant = dirname(courant)) {
+    if (existsSync(join(courant, 'package.json')) || existsSync(join(courant, 'node_modules'))) return courant
+    if (dirname(courant) === courant) return depart
+  }
+}
+
+export const CONTRATS_DE_DERIVATION = [{ fonction: racineNpmDe, lectures: 'corpus' }]
 
 /**
  * Le contexte d'un appel, construit UNE fois : la SEULE résolution de « où ça s'exécute ». `dir` = la

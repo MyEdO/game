@@ -112,7 +112,7 @@ export interface MapPlace extends ChampsDAmarrage {
   motif?: IdDeMotifDe<'seme' | 'symbole'>;
   /** Les armoiries du lieu (`emblemeSchema`), montrées près de son symbole. MyEdO/game#5638 */
   embleme?: z.output<typeof mapPlaceSchema>['embleme'];
-  /** Profil COMMERCIAL de port (Index des ports, MDG 15 l.441-506) — présent = ce lieu est un port
+  /** Profil COMMERCIAL de port (Index des ports, MDG 15 l.440-505) — présent = ce lieu est un port
    *  maritime (commerce, événements d'escale, chantier). `ref` (#217) : id de
    *  `naval-ports.json` — les champs `PortProfile` ci-dessous sont alors des SURCHARGES locales
    *  par-dessus le catalogue (sparse en authoring JSON, résolues/complétées au chargement du projet
@@ -424,7 +424,7 @@ export function nomDeLaRoute(map: WorldMap | null | undefined, route: Pick<MapRo
 }
 
 /** Le nom du lieu `id` de la carte `map` que désigne le sujet d'un objet (`SourceDeLieux`) : une route (`nomDeLaRoute`)
- *  ou une région (son libellé) ; `null` quand la carte ne le porte pas. EDOC 08 l.161, l.163 ; MDG 15 l.290 */
+ *  ou une région (son libellé) ; `null` quand la carte ne le porte pas. EDOC 08 l.161, l.163 ; MDG 15 l.289 */
 export function nomDuSujetDeCarte(map: WorldMap | null | undefined, id: string): NomDeDonnee | null {
   const route = map?.routes.find((r) => r.id === id);
   // eslint-disable-next-line murs/marques -- #6853 : minteur de `NomDeDonnee` (`NommeurDeLieu`) — le nom d'une route est celui de ses deux bouts.
@@ -505,7 +505,7 @@ export function marcheDuLieu(place: MapPlace, ctx: ConditionCtx): LandMarketProf
 
 /** Le profil commercial que le moteur reçoit du port du lieu `place` sous `ctx` : son port résolu à la Taille et à la
  *  Richesse en jeu du lieu (`tailleDuLieu`, `richesseDuLieu`) ; `undefined` sans port ou hors commerce (`commerceDuLieu`).
- *  MDG 15 l.323-383 ; Lustria 86 l.64, l.74 */
+ *  MDG 15 l.322-382 ; Lustria 86 l.64, l.74 */
 export function portDuLieu(place: MapPlace, ctx: ConditionCtx): NonNullable<MapPlace['port']> | undefined {
   const port = commerceDuLieu(place, ctx) ? place.port : undefined;
   return port && { ...port, taille: garanti(tailleDuLieu(place, ctx), place.id, 'taille du port'), richesse: garanti(richesseDuLieu(place, ctx), place.id, 'richesse du port') };
@@ -732,7 +732,7 @@ export const accosteEnToutLieu = (vessel: Pick<CampaignVessel, 'vehicleId'>, cat
   ['fleuve', 'air'].includes(procedureDeLaVoie(premiereVoie(vessel.vehicleId, cat), cat));
 
 /** Le quai du navire de campagne posé au lieu du groupe : son Port en fonction sous `ctx` (`portDuLieu`), ou tout lieu
- *  pour qui s'en passe (`accosteEnToutLieu`). MDG 15 l.319 ; MSRC 7 l.109-111 ; Lustria 86 l.30 */
+ *  pour qui s'en passe (`accosteEnToutLieu`). MDG 15 l.318 ; MSRC 7 l.109-111 ; Lustria 86 l.30 */
 export function quaiDuGroupe(s: EtatDuLieuDuGroupe, vessel: Pick<CampaignVessel, 'vehicleId'>, ctx: ConditionCtx, cat: Catalogue = catalogueDuProcessus()): { escale?: IdDeLieu } {
   const lieu = lieuDuGroupe(s);
   return lieu && (portDuLieu(lieu, ctx) || accosteEnToutLieu(vessel, cat)) ? { escale: lieu.id } : {};
@@ -951,7 +951,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
   return out;
 }
 
-/** Colonne Produits/Production d'un profil commercial, TERRESTRE ou MARITIME (MSRC 13 ; MDG 15 l.321) :
+/** Colonne Produits/Production d'un profil commercial, TERRESTRE ou MARITIME (MSRC 13 ; MDG 15 l.320) :
  *  la plaque tournante (entrée marqueur `tradeHub`) et les seules MARCHANDISES, en libellés. PUR. */
 export function produitsDuProfil(
   production: readonly string[] | undefined,

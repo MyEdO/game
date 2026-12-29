@@ -107,7 +107,7 @@ export const mer = {
   'sv.courseChange': 'Changement de cap (dérive {side}) : {desc}',
   'sv.courseChangeSansDerive': 'Changement de cap : {desc}',
   'sv.courseChangeDejaCompte': 'Changement de cap : {desc} Ce retard est déjà compté dans la traversée.',
-  // Les côtés d'un navire (`FireArc`). MDG 13 l.322
+  // Les côtés d'un navire (`FireArc`). MDG 13 l.321
   'bord.tribord': 'tribord',
   'bord.babord': 'bâbord',
   'bord.proue': 'proue',
@@ -123,7 +123,7 @@ export const mer = {
   'sv.detailFuir': 'Course-poursuite : distancer la cogue.',
   'sv.detailCombattre': 'Refuser l’abordage et se défendre — abordage immédiat.',
   'sv.detailSoumettre': 'Laisser fouiller la cale ({pct} % de la cargaison pillée) puis livrer un tribut à Stromfels.',
-  // MDG 15 l.148
+  // MDG 15 l.147
   'sv.sourcePillage': 'Pillage des forbans',
   'sv.detailLivrer': 'Un marin est emmené — perte réelle d’équipage, l’équipage est ébranlé.',
   'sv.detailRefuser': 'Les forbans passent à l’abordage.',
@@ -191,7 +191,7 @@ export const mer = {
   'port.actionBuy': 'Achat',
   'port.actionSell': 'Vente',
   'port.buyerSearch': 'Recherche d’acheteur',
-  // ── #1318 V8c₅ — NAUFRAGE en mer (`noyau/shipwreck.ts`, `wreck.*`, MDG 13 l.674 / LDB 09 l.372 /
+  // ── #1318 V8c₅ — NAUFRAGE en mer (`noyau/shipwreck.ts`, `wreck.*`, MDG 13 l.672 / LDB 09 l.372 /
   // LDB 18 l.344). La Compétence (Natation) vient de `skills.json` : jamais bakée au gabarit.
   'wreck.sinks': '{ship} sombre corps et biens.',
   'wreck.unconscious': '{name} — inconscient dans les flots : emporté sans pouvoir nager.',

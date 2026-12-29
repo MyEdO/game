@@ -103,7 +103,7 @@ export const acrobatiesOffertes = (mover: Combatant, cat: Catalogue): boolean =>
 const acrobatiesMeilleures = (mover: Combatant, cat: Catalogue): boolean =>
   acrobatiesOffertes(mover, cat) && testValue(mover, { skill: ACROBATIES }, undefined, cat) > defenseValue(mover, 'esquive', undefined, undefined, cat);
 
-/** Option « Utiliser l'Esquive » (ou Représentation (Acrobaties)) : LDB 15 l.49 ; LDB 16 l.125 ; LDB 40 l.74 ; l'Encerclé
+/** Option « Utiliser l'Esquive » (ou Représentation (Acrobaties)) : LDB 15 l.49 ; LDB 16 l.125 ; LDB 40 l.71 ; l'Encerclé
  *  (`estEncerclee`), CRB 035 l.49 ; l'Esquive fermée (`esquiveInterdite`) sans Représentation (Acrobaties) offerte, LSS 38 l.17. `null` = ouverte, sinon la raison. */
 export function refusDEsquiveDeDesengagement({ active, battle, scene }: CtxDeFuite, cat: Catalogue): RaisonDuRefus | null {
   return (estEncerclee(scene, battle.combatants, active, cat) ? { motif: 'encercle' } : null)
@@ -111,7 +111,7 @@ export function refusDEsquiveDeDesengagement({ active, battle, scene }: CtxDeFui
     ?? refusActionDepensee(battle) ?? refusHorsDEtatDAgir(active, cat) ?? refusPriereImposee(active);
 }
 
-/** Ce qui ferme la Fuite à l'Engagé `ctx.active`. LDB 15 l.61 ; LDB 16 l.125 ; ZI 13 l.193 ; VDM 09 l.354 */
+/** Ce qui ferme la Fuite à l'Engagé `ctx.active`. LDB 15 l.61 ; LDB 16 l.125 ; ZI 13 l.193 ; VDM 09 l.353 */
 export function refusDeFuir({ active, battle, scene }: CtxDeFuite): RaisonDuRefus | null {
   const mouvement = refusDuMouvement(battle, active, echelleDe(scene));
   return refusDeFuirSousEffet(active) ?? (mouvement && raisonDuMouvementRefuse(active, mouvement)) ?? refusDuBinome(scene, battle, active) ?? refusDeLaMontureEmportee(battle, active);

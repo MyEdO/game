@@ -1,5 +1,5 @@
 /**
- * La Cible d'un Trait psychologique (LDB 21 l.17-19, l.75 ; EDOC 11 l.648) : SEUL module qui la fabrique,
+ * La Cible d'un Trait psychologique (LDB 21 l.17-19, l.75 ; EDOC 11 l.646) : SEUL module qui la fabrique,
  * la lit, la compare et l'affiche dans le moteur. Deux variantes : un Groupe de `groups.json` (id nu), ou un
  * individu, un combattant par son `Combatant.id` (`@id`). Le préfixe ne se lit qu'ici. #1463 #3045
  */
@@ -147,7 +147,7 @@ export function libelleDeCible(
 }
 
 /** L'individu envers qui un Trait est tenu, nommé (`FaitDEffet.envers`) : rien pour un Groupe, que les données nomment, ni
- *  sans Cible ou sans nom connu. Seul lieu qui décide d'un `envers`. ADE II 09 l.9, l.15 ; VDM 10 l.327 */
+ *  sans Cible ou sans nom connu. Seul lieu qui décide d'un `envers`. ADE II 09 l.9, l.15 ; VDM 10 l.326 */
 export function enversDeLaCible(cible: CiblePsy | undefined, nomDIndividu: NomDIndividu | undefined): { envers?: Designe } {
   if (cible === undefined) return {};
   return selonCible<{ envers?: Designe }>(cible, {

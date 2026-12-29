@@ -1,5 +1,5 @@
 /** Les nœuds d'une localisation tirée au d100 : la zone d'un corps, l'emplacement d'une coque, la hauteur d'une chute à bord.
- *  LDB 13 l.137-145 ; LDB 76 l.15-29 ; MDG 13 l.571-584, l.678-688 ; MSRC 07 l.48-70 ; EER 014 l.49-58 */
+ *  LDB 13 l.137-145 ; LDB 76 l.15-29 ; MDG 13 l.569-582, l.676-686 ; MSRC 07 l.48-70 ; EER 014 l.49-58 */
 import { z } from 'zod';
 import { listeCle } from './collection-cle';
 import { structureDuDomaine } from './interne/domaine';
@@ -23,7 +23,7 @@ export const rangeeDeCorpsSchema = structureDuDomaine(nommerChamps(z.strictObjec
 
 const ADMISSION_DU_TIRAGE = { raison: 'le tirage de localisation d’une table de coque', ticket: 7491 };
 
-/** MDG 13 l.573-582 ; MSRC 07 l.48-58 */
+/** MDG 13 l.571-580 ; MSRC 07 l.48-58 */
 const tirageParPropulsionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   selon: z.literal('propulsion'),
   entries: z.array(structureDuDomaine(nommerChamps(z.strictObject({
@@ -67,7 +67,7 @@ const tirageCommunSchema = structureDuDomaine(nommerChamps(z.strictObject({
 }), { selon: { label: 'selon' }, entries: { label: 'rangées' } }), ADMISSION_DU_TIRAGE);
 
 /** Où porte un coup sur une coque, selon sa propulsion, selon le côté de l'attaque ou en une seule colonne.
- *  MDG 13 l.573-582 ; MSRC 07 l.48-58 ; EER 014 l.49-58 */
+ *  MDG 13 l.571-580 ; MSRC 07 l.48-58 ; EER 014 l.49-58 */
 export const tirageDeCoqueSchema = z.discriminatedUnion('selon', [
   nommerNoeud(tirageParPropulsionSchema, { label: 'Selon la propulsion' }),
   nommerNoeud(tirageParCoteSchema, { label: 'Selon le côté de l’attaque' }),
@@ -89,7 +89,7 @@ export const extinctionSchema = nommerChamps(z.strictObject({ ...jetSchema.shape
 /** Un Test contre un foyer. EER 014 l.105 ; LDB 16 l.84 */
 const testContreLeFeuSchema = structureDuDomaine(nommerChamps(z.strictObject(jetSchema.shape), metaDesChamps(jetSchema, { exigees: true })), ADMISSION_DU_FEU);
 
-/** Le feu à bord : les emplacements qui ne brûlent pas, et les particularités de ceux qui brûlent. MDG 13 l.590-601 ;
+/** Le feu à bord : les emplacements qui ne brûlent pas, et les particularités de ceux qui brûlent. MDG 13 l.588-599 ;
  *  EER 014 l.68-79, l.95, l.99, l.103, l.105 */
 export const feuDeCoqueSchema = structureDuDomaine(nommerChamps(z.strictObject({
   ignifuges: z.array(ref('localisationDeCoque')).min(1),
@@ -171,7 +171,7 @@ export const reparationsDeCoqueSchema = nommerChamps(z.strictObject({
   remorquage: { label: 'remorquage', hint: 'Ce qui tire la coque qui a son État à 0 Blessure ; vide : elle reste où elle est' },
 });
 
-/** Une table de hauteur de chute, référencée par son id depuis l'op `fall` (`{ hauteur: { table } }`). MDG 13 l.678-688 */
+/** Une table de hauteur de chute, référencée par son id depuis l'op `fall` (`{ hauteur: { table } }`). MDG 13 l.676-686 */
 const tableDeChuteSchema = structureDuDomaine(nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string(),

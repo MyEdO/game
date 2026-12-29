@@ -458,7 +458,7 @@ export function metresDeFuite(battle: BattleState, c: Combatant, cat: Catalogue)
  *  le Vol en mètres (`mouvementDeVol`) s'il porte plus loin. LDB 15 l.18-31 ; CRB 035 l.9 ; LDB 85 l.433.
  *  Plancher d'une case de `casesDansLaPortee` sur la Marche : `maison`, lacune (LDB 15 l.12 ne règle que la grille à
  *  2 m), #4127. Les mètres accordés à qui agit (`actionSupplementaire`) l'emportent s'ils portent plus loin. Nul au harnais d'un navire
- *  (`retenuAuHarnais`). VDM 09 l.501 */
+ *  (`retenuAuHarnais`). VDM 09 l.500 */
 export function mountMovement(battle: BattleState, c: Combatant, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): number {
   if (retenuAuHarnais(battle.combatants, c, cat)) return 0;
   const vol = mouvementDeVol(mountOf(battle, c) ?? c, cat) ?? 0;

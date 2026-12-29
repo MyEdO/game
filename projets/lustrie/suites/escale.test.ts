@@ -49,7 +49,7 @@ it('à Swamp Town les devis du port suivent la pose, les salariés et les réser
   } finally { o.partie.fermer(); }
 }, 60_000);
 
-it.each([['outillé', true, true], ['sans ses outils', true, false], ['absent', false, false]])('la vergue brisée de la cogue à quai, le charpentier du groupe %s : neuf heures de travail, ou le refus dit pourquoi (#7286, MDG 13 l.692)', (_nom, expert, outille) => {
+it.each([['outillé', true, true], ['sans ses outils', true, false], ['absent', false, false]])('la vergue brisée de la cogue à quai, le charpentier du groupe %s : neuf heures de travail, ou le refus dit pourquoi (#7286, MDG 13 l.690)', (_nom, expert, outille) => {
   const o = { ...ouvrirAuGroupe(entreesDuJeu(8, JEU.composition.regles), JEU, () => {}), lignes: 0, jour: null };
   const etat = o.partie.etat;
   try {

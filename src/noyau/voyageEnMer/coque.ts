@@ -76,7 +76,7 @@ export function syncHullWoundsFromVessel(hull: Combatant, vessel: Pick<CampaignV
   if (vessel.wounds) hull.wounds = blessuresPosees(hull, vessel.wounds.max, Math.min(vessel.wounds.current, vessel.wounds.max), cat);
 }
 
-/** MDG 13 l.651, l.692, l.710-718 ; MSRC 7 l.117 ; DPG 30 l.117 ; SYL 09 l.137 */
+/** MDG 13 l.649, l.690, l.708-716 ; MSRC 7 l.117 ; DPG 30 l.117 ; SYL 09 l.137 */
 export function synchroniserAvariesDuNavire(hull: Combatant, vessel: Pick<CampaignVessel, 'wounds' | 'criticals' | 'conditions' | 'jauges' | 'etatsJusquAuNettoyage'>, cat: Catalogue): void {
   syncHullWoundsFromVessel(hull, vessel, cat);
   hull.critEntriesSuffered = vessel.criticals ? [...vessel.criticals] : undefined;
@@ -91,7 +91,7 @@ export const REPARATION_TEMPORAIRE = 'reparation-temporaire';
 export const VOIE_D_EAU = 'voie-d-eau';
 
 /** Les Blessures critiques `criticals` du navire `vessel`, et sur sa coque les États que posaient les Critiques réparés :
- *  rend leur retrait. MDG 13 l.670-676, l.740-744 ; MDG 15 l.306 */
+ *  rend leur retrait. MDG 13 l.668-674, l.738-742 ; MDG 15 l.305 */
 export function fixerLesCritiquesDuNavire(get: Get, set: Set, vessel: CampaignVessel, criticals: string[]): Applique {
   const pieces = structuredClone(vessel.pieces);
   for (const cle of critiquesReparees(vessel.criticals, criticals)) remettreLaPiece({ postes: pieces }, cle, get().catalogue);
@@ -112,7 +112,7 @@ export function fixerLesCritiquesDuNavire(get: Get, set: Set, vessel: CampaignVe
   return leves;
 }
 
-/** Les Critiques d'`avant` que le registre `apres` n'a plus, chacun compté. MDG 13 l.692 */
+/** Les Critiques d'`avant` que le registre `apres` n'a plus, chacun compté. MDG 13 l.690 */
 function critiquesReparees(avant: readonly string[] | undefined, apres: readonly string[]): string[] {
   const restent = [...apres];
   return (avant ?? []).filter((cle) => {
@@ -129,7 +129,7 @@ const ouvragesDesCritiques = (ouvrages: Combatant['reparationsEnCours'], critica
 };
 
 /** Ôte de `coque` les pions d'État que les Critiques `avant` posaient et que ceux d'`apres` ne posent plus ; un État qui ne se cumule
- *  pas reste tant qu'un d'eux le pose, ou qu'un autre État de `coque` l'emporte (`retireAvec`). MDG 13 l.670-676, l.740-744 ; EDOC 07 l.274, l.343 */
+ *  pas reste tant qu'un d'eux le pose, ou qu'un autre État de `coque` l'emporte (`retireAvec`). MDG 13 l.668-674, l.738-742 ; EDOC 07 l.274, l.343 */
 function leverLesEtatsRepares(coque: Combatant, avant: readonly string[] | undefined, apres: readonly string[], cat: Catalogue): Applique {
   const restants = etatsDesCritiques(apres, cat);
   return [...etatsDesCritiques(avant, cat)].flatMap(([id, pions]) => {
@@ -148,7 +148,7 @@ export function rechargerLesAvariesDuNavire(hull: Combatant, vessel: CampaignVes
   if (vessel.effets) hull.activeEffects = structuredClone(vessel.effets);
 }
 
-/** Les Blessures critiques `criticals` de `coque`, au combat comme au trajet. MDG 13 l.692 */
+/** Les Blessures critiques `criticals` de `coque`, au combat comme au trajet. MDG 13 l.690 */
 export function fixerLesCritiquesDeLaCoque(get: Get, set: Set, coque: Combatant, criticals: string[]): Applique {
   const { battle, vessel, catalogue } = get();
   if (!battle && vessel && estLeNavireDeCampagne(coque, vessel)) return fixerLesCritiquesDuNavire(get, set, vessel, criticals);
@@ -226,7 +226,7 @@ export function persistHullWounds(get: Get, set: Set, coque: CombattantDeRencont
 
 const NAUFRAGE = 'naufrage';
 
-/** La coque du trajet a coulé. MDG 13 l.674 ; MSRC 07 l.40, l.103 */
+/** La coque du trajet a coulé. MDG 13 l.672 ; MSRC 07 l.40, l.103 */
 export const aCoule = (s: Pick<Jeu, 'travelPlan'> & Partial<CatalogueDeLaPartie>): boolean => !!s.travelPlan?.vehicle && hasCondition(s.travelPlan.vehicle, NAUFRAGE, catalogueDu(s));
 
 /** Écrit au navire de campagne, et à sa coque de trajet, les effets à l'horloge que porte la coque `coque`. HEPG 46 l.137 */

@@ -18,7 +18,7 @@ import { domaineOuvertAuxGroupes, groupesDe } from './groups';
 
 type OctroiDeTrait = Extract<GameOp, { op: 'grantTrait' }>;
 
-/** EDOC 13 l.245 ; LDB 85 l.207 ; LDB 47 l.5-11 ; LDB 51 l.5 ; ADE II 02 l.776. */
+/** EDOC 13 l.245 ; LDB 85 l.207 ; LDB 47 l.5-11 ; LDB 51 l.5 ; ADE II 02 l.773. */
 export function choixDuTrait(id: string, porteur: Combatant, cat: Catalogue = catalogueDuProcessus()): ChoixDOp[] {
   const trait = entreeDe('traits', id, cat);
   if (!trait?.capabilities?.spellcaster) return [];
