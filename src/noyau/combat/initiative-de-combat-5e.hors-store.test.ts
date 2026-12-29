@@ -25,7 +25,7 @@ import type { CascadeStep } from '../pendings/cascade';
 import type { AttackResult } from '../../engine/combat';
 import type { Combatant, Weapon } from '../../engine/types';
 import { PASSE } from '../laissezPasser.testkit';
-import { ouvrirLaPhaseDe, pnj } from './initiativeDeCombat.testkit';
+import { faireEntrer, ouvrirLaPhaseDe, pnj } from './initiativeDeCombat.testkit';
 
 const REFLEXES = 'talent-reflexes-de-fixture';
 const VIF = 'talent-vif-de-fixture';
@@ -141,6 +141,15 @@ describe('Égalité exacte : Test d’Initiative opposé, le vainqueur choisit q
     const jouees = draineEtapes(g, 20, undefined, (e) => (e.kind === 'initiativeAvantApres' ? 'apres' : undefined));
     const choix = jouees.find((e) => e.kind === 'initiativeAvantApres')!;
     expect({ jetsDuTest: des.d100(), vainqueur: choix.actorId, ordre: g().battle!.order }).toEqual({ jetsDuTest: 2, vainqueur: 'b', ordre: ['a', 'b'] });
+  });
+
+  it.each([['devant le premier qu’il bat', [90, 10], ['h', 'r', 'b', 'a']], ['derrière qui le bat', [10, 90, 90, 10], ['h', 'b', 'r', 'a']]] as const)('un renfort à égalité se range %s, sans reclasser les autres (MyEdO/game#5211)', (_, faces, attendu) => {
+    // À l'ouverture, d10 : 1 (h, 10), 5, 5 ; Test : a 90, b 10. Puis le d10 du renfort `r`, 5, et ses Tests opposés.
+    ouvrirLaPhase([pnj('h', 90, { kind: 'heros' }), pnj('a', 40), pnj('b', 40)], [1, 5, 5, 90, 10, 5, ...faces]);
+    draineEtapes(g, 20);
+    faireEntrer(banc, [pnj('r', 40)]);
+    draineEtapes(g, 20);
+    expect({ initiative: initiatives().r, ordre: g().battle!.order }).toEqual({ initiative: 9, ordre: attendu });
   });
 
   it('un vainqueur que personne ne tient agit avant, sans que la séquence du joueur le demande', () => {

@@ -687,6 +687,7 @@ export const refus = {
   'refus.factionInconnue': 'Faction « {id} » inconnue du catalogue de la partie.',
   'refus.etablissementInconnu': 'Ce lieu n’a pas d’établissement « {id} ».',
   'refus.rencontreInconnue': 'Rencontre « {id} » introuvable dans cette scène.',
+  'refus.rencontreEnLice': 'La rencontre « {id} » n’a plus personne à faire entrer au combat.',
   'refus.adversaireAttendu': 'La rencontre « {id} » attend une compagnie adverse, nommée au lancement.',
   'refus.adversaireSansEmplacement': 'La rencontre « {id} » n’a pas d’emplacement adverse : aucune compagnie ne peut l’y tenir.',
   'refus.regleOptionnelleInconnue': 'règle optionnelle inconnue : « {id} »',

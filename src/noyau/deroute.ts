@@ -100,6 +100,10 @@ function fuir(membres: Combatant[], camp: Camp, cat: Catalogue): Applique {
 /** Le membre que la pesée compte : tel qu'avant le coup que son Destin peut encore éviter. LDB 17 l.29-32 */
 const membrePese = (s: Jeu, c: Combatant): Combatant => avantLeCoupEnSuspens(s, c.id) ?? c;
 
+/** Les marins de la bande `camp` que ses coques gardent pour l'abordage. MDG 15 l.141, l.147 */
+const marinsEnReserve = (battle: BattleState, camp: Camp): number =>
+  battle.combatants.reduce((n, c) => n + (campOf(c) === camp ? c.reserveDAbordage?.restant ?? 0 : 0), 0);
+
 /** Pèse la bande `camp` : au-delà du seuil de fuite en tués ou hors de combat elle fuit, à partir du seuil du premier
  *  Test en tués ou réduits à 0 Blessure son chef teste son Commandement, une seule étape à la fois ; une bande dont
  *  chaque membre debout et de son camp est immunisé à la Psychologie ne fait ni l'un ni l'autre. Rend les faits de la fuite.
@@ -115,7 +119,7 @@ function peserLaBande(get: Get, set: Set, battle: BattleState, camp: Camp): Entr
   const abordage = bande.aLAbordage ? morale.abordage : undefined;
   const abordeurs = enBataille(battle, bande.abordeurs);
   if (abordage && abordeurs.filter((c) => estTue(c, cat)).length * 100 > abordeurs.length * abordage.fuiteDesAbordeurs) return fuir(membres, camp, cat);
-  const effectif = bande.effectif.length;
+  const effectif = bande.effectif.length + marinsEnReserve(battle, camp);
   if (morale.fuite !== undefined && peses.filter((c) => isOutOfAction(c, cat) && !partiDebout(c)).length * 100 > effectif * morale.fuite) return fuir(membres, camp, cat);
   const pertes = peses.filter((c) => estUnePerte(c, cat)).length;
   if (pertes * 100 < effectif * morale.premierTest || etapeEnAttente(get(), camp)) return [];
@@ -142,22 +146,23 @@ export function peserLesBandes(get: Get, set: Set, battle: BattleState): EntreeD
   });
 }
 
-/** L'effectif de chaque camp présent à l'ouverture du combat, sa réserve comprise (`BattleState.scenario`), et ses pertes d'avant. MSRC 14 l.163-165 ; AU1 10 l.387 */
+/** L'effectif de chaque camp, ceux qui entrent en combat (`audience`), et à l'ouverture sa réserve (`BattleState.scenario`), et ses pertes d'avant.
+ *  MSRC 14 l.163-165 ; AU1 10 l.387 */
 const figerLesBandes: CombatHook = {
   id: 'deroute-bandes',
   phase: 'onCombatStart',
-  run: ({ get, battle }) => {
+  run: ({ get, battle, audience = [] }) => {
     const cat = get().catalogue;
-    const bandes: NonNullable<BattleState['bandes']> = {};
-    for (const c of battle.combatants.filter((x) => estMembre(x) && !isOutOfAction(x, cat))) {
+    const bandes: NonNullable<BattleState['bandes']> = battle.bandes ?? {};
+    for (const c of audience.filter(estMembre)) {
       const camp = campOf(c);
-      if (camp === 'neutre') continue;
+      if (camp === 'neutre' || bandes[camp]?.effectif.includes(c.id)) continue;
       const bande = (bandes[camp] ??= { effectif: [], pertes: [] });
       bande.effectif.push(c.id);
       if (estUnePerte(c, cat)) bande.pertes.push(c.id);
     }
     const reserve = battle.scenario?.reserve;
-    if (reserve) (bandes[CAMPS[reserve.camp].camp] ??= { effectif: [], pertes: [] }).effectif.push(...reserve.compagnies.flatMap((c) => c.membres));
+    if (reserve && !battle.bandes) (bandes[CAMPS[reserve.camp].camp] ??= { effectif: [], pertes: [] }).effectif.push(...reserve.compagnies.flatMap((c) => c.membres));
     battle.bandes = bandes;
   },
 };

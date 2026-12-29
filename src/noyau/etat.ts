@@ -331,6 +331,8 @@ export interface BattleState {
   /** Ce qui finit la bataille à but au sol (`issueDeLObjectif`), posé avec son issue décidée (`checkBattleOver`). MyEdO/game#5215 */
   raison?: RaisonDeLIssue;
   onVictory?: Flow;
+  /** Les évènements de Round de la rencontre (`EncounterDef.auRound`) dont le Round ne s'est pas encore ouvert. MyEdO/game#5211 */
+  auRound?: import('./monde/scene').EncounterDef['auRound'];
   /** Objectif de victoire authorable (#197). Absent = `allEnemiesDead` (défaut historique, `checkBattleOver`). */
   victoryCondition?: VictoryCondition;
   /** Le scénario de la bataille (`noyau/objetsDuScenario.ts`), quand une rencontre du tour l'a tiré. MyEdO/game#5215 */

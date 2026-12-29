@@ -354,6 +354,7 @@ function rendu() {
     { quoi: 'Siège complet : relief + enceinte/porte brèchable + parapet + `bind`', ou: ['src/scenes/test-scenarios/siege-enceinte.ts'] },
     { quoi: 'Naval (coque/postes/équipage via `AuthoredEnemy`)', ou: ['src/scenes/test-scenarios/combat-naval.ts'] },
     { quoi: 'Murs-en-tuiles + `Condition` (herse)', ou: ['src/scenes/test-scenarios/piege-caveau.ts'] },
+    { quoi: 'Renfort en plein combat (`Trigger.camp`, `encounters.auRound`)', ou: ['src/scenes/test-scenarios/renforts.ts'] },
     { quoi: 'Multi-scènes + `worldMap`', ou: ['src/scenes/test-scenarios/voyage.ts'] },
     { quoi: 'Zones nommées (`zoneMap`) + harnais d’atteignabilité', ou: ['src/scenes/test-scenarios/zones-pieces.ts', MAPQC] },
   ]
@@ -541,7 +542,7 @@ ${ORDRE}
   jamais une séparation — le mouvement, la
   vision et la grimpe restent orthogonaux, et un pan qui n'adosse aucun coin orthogonalement muré
   fait échouer \`buildScene\`.
-- **Logique** (\`triggers\`/\`dialogues\`, \`encounters.onVictory\`) : recopie les \`Flow\`/\`Condition\`
+- **Logique** (\`triggers\`/\`dialogues\`, \`encounters.onVictory\`, \`encounters.auRound\`) : recopie les \`Flow\`/\`Condition\`
   TELS QUELS, ne les réécris pas.
 
 ## Procédure image → grille (plan de livre → carte fidèle et jouable)

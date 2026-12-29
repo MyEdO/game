@@ -100,6 +100,7 @@ export const ecran = {
   'ecran.presence.perche': 'Dans les branches',
   'ecran.presence.invocation': 'Invoqué',
   'ecran.presence.reconstitution': 'Reconstitué',
+  'ecran.presence.abordage': 'À l’abordage',
   'ecran.presence.renfort': 'En renfort',
   'ecran.presence.assailli': 'Attaqué',
   'ecran.presence.rejoint': 'Rattrapé',

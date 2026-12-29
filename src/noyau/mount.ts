@@ -148,17 +148,6 @@ export function ciblesDirigees(scene: Scene | null, battle: BattleState, cavalie
   return montureNonDressee(monture, cat) ? cibles.slice(0, 1) : cibles;
 }
 
-/** Réinsère `id` dans une liste d'ordre triée par Initiative DÉCROISSANTE (une bête sans tour propre, `sansTourPropre`,
- *  qui le retrouve) — avant le premier combattant d'Initiative strictement inférieure. PUR. */
-export function insertByInitiative(orderIds: string[], combatants: Combatant[], id: string): string[] {
-  if (orderIds.includes(id)) return orderIds;
-  const init = (cid: string) => combatants.find((c) => c.id === cid)?.initiative ?? -Infinity;
-  const mi = init(id);
-  const at = orderIds.findIndex((cid) => init(cid) < mi);
-  const pos = at < 0 ? orderIds.length : at;
-  return [...orderIds.slice(0, pos), id, ...orderIds.slice(pos)];
-}
-
 /** La monture chevauchée par `rider` (ou undefined). */
 export const mountOf = (battle: BattleState, rider: Combatant): Combatant | undefined =>
   rider.mountId ? inBattleId(battle, rider.mountId) : undefined;

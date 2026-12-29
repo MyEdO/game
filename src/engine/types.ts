@@ -1922,6 +1922,8 @@ export type RaisonDeLEntree =
   /** Middenheim 04 p.115 */
   | 'reconstitution'
   /** MDG 15 l.141, l.147 */
+  | 'abordage'
+  /** MSR 04 l.230 */
   | 'renfort'
   /** MDG 15 l.144 */
   | 'assailli'

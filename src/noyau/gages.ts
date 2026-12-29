@@ -156,13 +156,13 @@ const marquerLaSemaine = (get: Get, set: Set): void => {
   set((s) => ecrireActeur(s, ids, (h) => (h.gages ? { ...h, gages: { ...h.gages, dangereuse: true } } : h)));
 };
 
-/** Le Test de Commandement de l'employeur (`employeurDebout`) à l'ouverture d'une rencontre
- *  dangereuse où le groupe engagé compte un membre à gages ; sans employeur debout, la semaine se marque. LDB 75 l.7 */
+/** Le Test de Commandement de l'employeur (`employeurDebout`) à l'entrée d'un membre à gages du groupe engagé dans une
+ *  rencontre dangereuse ; sans employeur debout, la semaine se marque. LDB 75 l.7 */
 const testDuDanger: CombatHook = {
   id: 'gages-rencontre-dangereuse',
   phase: 'onCombatStart',
-  run: ({ get, set, battle }) => {
-    if (!battle.dangereuse || !vivantsAGages(get().party).length) return;
+  run: ({ get, set, battle, audience = [] }) => {
+    if (!battle.dangereuse || !vivantsAGages(get().party).some((h) => audience.some((c) => c.id === h.id))) return;
     const meneur = employeurDebout(get());
     if (!meneur) return marquerLaSemaine(get, set);
     openRoll(get, set, { side: { actorId: meneur.id }, actionLabel: t('gages.danger'), test: COMMANDEMENT, difficulty: 'intermediaire', stake: combatStakeRef('combat-gages-danger', undefined, get().catalogue) }, PAIE_DOUBLE);
@@ -186,15 +186,15 @@ function employeurEnRencontre(s: Jeu, battle: BattleState, compagnie: IdDeCompag
   return meneurDeboutDuMonde({ party: siens, meneurChoisi: s.meneurChoisi });
 }
 
-/** À l'ouverture d'une rencontre, chaque employé d'une compagnie engagée que sa Conscience professionnelle fait bâcler
+/** À son entrée dans une rencontre, chaque employé d'une compagnie engagée que sa Conscience professionnelle fait bâcler
  *  (`conscienceDe`, `bacle`) : sans ordre, sous un Test de Commandement de son employeur (`employeurEnRencontre`) ; sans
  *  lui, chacun. AA 09 l.467-470 */
 const travailEnRencontre: CombatHook = {
   id: 'gages-conscience-professionnelle',
   phase: 'onCombatStart',
-  run: ({ get, set, battle }) => {
+  run: ({ get, set, battle, audience = [] }) => {
     const cat = get().catalogue;
-    for (const h of battle.combatants) {
+    for (const h of audience) {
       const bacle = conscienceDe(h.conscience, cat)?.bacle;
       const place = bacle && placeDuHeros(get(), h.id);
       if (!bacle || !place) continue;
