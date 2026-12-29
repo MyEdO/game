@@ -47,7 +47,7 @@ function rendu() {
   // Lexique de concepts (français), appliqué aux noms, champs et libellés des opérations.
   // ---------------------------------------------------------------------------
   const CONCEPTS = [
-    ['Bêtes possédées : incidents, séquelles de monte, naissance, lien', /^(?:incidentDeBete|sequelleDeMonte|lierLaBete|naitreLeFamilier|desapprendreLeTrait)\b/i],
+    ['Bêtes possédées : incidents, séquelles de monte, naissance, lien', /^(?:porteeDuLien|incidentDeBete|sequelleDeMonte|lierLaBete|naitreLeFamilier|desapprendreLeTrait)\b/i],
     ['Véhicule attelé : son avance, son allure, son cap', /^(?:avancerLaCoque|conduire|subirUnProbleme)\b/i],
     ['Combat monté : tomber de selle, s\'y tenir, quitter la rencontre, ralentir la Charge, jouer un effet sur le cavalier ou la monture, prendre une selle, garder le pied dans l\'étrier', /^(?:desarconner|tenirEnSelle|quitterLaRencontre|prendreLaSelle|prendreLePiedDansLEtrier|ralentirLaCharge|aLAutreEnSelle)\b/i],
     ['Ambitions : en recevoir une, l\'accomplir', /\bAmbition\b/i],
@@ -74,7 +74,7 @@ function rendu() {
     ['Justice : délit, casier, mandat, piste, confiscation, geôle', /^(?:delit|delitSolde|horsLaLoi|confisquer|emprisonner|liberer|renforcerLeGuet|mandat|pister|lotsIllicites)\b/i],
     ['Jauges nommées : variation, facteur, palier', /\bjauge\b/i],
     ['Lieu fragile : Intégrité, éboulement, effondrement', /^perilDuLieu\b/i],
-    ['Lumière, vision, bruit, invisibilité, brouillard de guerre', /^(?:inapercu|percer|revele|reveler|regardDepuis|bruit|feuDuDecor)\b|lumi[èe]re|\bvision\b|brouillard|^(?:visionLointaine|invisibleJusquAuTir|demasquerLeFaux)\b/i],
+    ['Lumière, vision, bruit, invisibilité, brouillard de guerre', /^(?:inapercu|percer|revele|reveler|regardDepuis|bruit|feuDuDecor|porteeDeVoix)\b|lumi[èe]re|\bvision\b|brouillard|^(?:visionLointaine|invisibleJusquAuTir|demasquerLeFaux)\b/i],
     ['Magie, incantation, prière, miracle, contrecoup', /incantation|magi|\bsorts?\b|pri[èe]re|focalisation|imparfaite|mirac|b[ée]n[ée]diction|aethyr|sorci[èe]re|^(?:tirageDeDivinite|sansVoix|consacrerLeCorps|phenomene)\b/i],
     ['Maladies : exposer, contracter, guérir, symptômes', /maladies?\b|sympt[ôo]me|infect/i],
     ['Mort, retrait du jeu, bannissement', /\bmort\b|mourr|banni|retrait du jeu|[àa] la mort|^consacrerLeCorps\b/i],
@@ -82,7 +82,7 @@ function rendu() {
     ['Mouvement, allonge, terrain', /mouvement|\bterrain\b|\bfuite\b|\bforbidFlee\b|^(?:esquiveInterdite|traverserLesObstacles|agrandirLeDecor|poursuiteDeRoute)\b/i],
     ['Narration de campagne', /narrati/i],
     ['Navire, aéronef, coque, équipage, poste d\'artillerie', /navire|altitude|\bbateau\b|coque|remonterEnSurface|[ée]quipage|pi[èe]ce d'artillerie|\bcommandant\b|\bposte\b|\bmer\b|\bcargaison\b|\btransport\b|\bport\b|\bescale\b|\bmanann\b/i],
-    ['Objets, possessions, inventaire', /\bobjets?\b|\bouvrage\b|possession|inventaire|cr[ée]e un objet|^(?:revelerLeDefaut|decalageDeSite)\b/i],
+    ['Objets, possessions, inventaire', /\bobjets?\b|\bouvrage\b|possession|inventaire|cr[ée]e un objet|^(?:revelerLeDefaut|serrureDuGraveur|decalageDeSite)\b/i],
     ['Position, zone, flanc, poussée, téléportation, rebond', /\bzone\b|\bsurnombre\b|pouss[ée]e|t[ée]l[ée]portation|attaques en cha[îi]ne|positionnel|sur la grille|^(?:soulever|deplacerLaZone|altitude)\b/i],
     ['Psychologie : Peur, Terreur, Frénésie, Animosité, Obsession', /psycholog|fr[ée]n[ée]s|\bpeur\b|terreur|animosit|pr[ée]jug|obsession|psy\b|\bcommand[ée] par\b/i],
     ['Ressources : Chance, Destin, Résilience, Détermination', /(?:points?|regain) de chance|chance d[ée]pens[ée]e|\bdestin\b|r[ée]silience|d[ée]termination|relancer le prochain|^(?:chanceInterdite|reserveFermee|reserveDeChance)\b/i],

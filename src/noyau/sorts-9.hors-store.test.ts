@@ -4,6 +4,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { SANS_DEROUTE, JEU_DE_TEST_5E, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { structureCombatant } from '../engine/structures';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { draineCascade } from './cascade.testkit';
 import { advanceTurn } from './combat/passageDuTour';
 import { applyCast } from './combat/resolutionDuSort';
@@ -26,7 +28,8 @@ import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 import { evalCondition } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { castBlockedBy, type CastResult } from '../engine/magic';
+import { castBlockedBy, lignesDuTestDeMagie, testDuLancement, type CastResult } from '../engine/magic';
+import { drDuPorteur } from '../engine/apportsDeLaFiche';
 import { degatsReduits } from '../engine/mitigation';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { navalMoveMod, navalTestTypeDR } from '../engine/navalTraits';
@@ -34,7 +37,8 @@ import { applyOps } from '../engine/ops';
 import { scoreDHumeur } from '../engine/seaVoyage';
 import { testValue } from '../engine/skills';
 import { tempsSuspendu } from '../engine/suspension';
-import { drFixe } from '../engine/tests.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { resolveMeleePassive } from '../engine/combat';
 import type { Combatant } from '../engine/types';
 import { PASSE } from './laissezPasser.testkit';
 
@@ -108,7 +112,7 @@ const passer = (b: Banc, minutes: number): void => { b.getState().avancerLeTemps
 const chance = (b: Banc) => ['mage', 'h'].map((x) => lu(b, x).fortune ?? 0);
 
 describe('Handrich', () => {
-  it.each([[1, 'abondance', [-1]], [1, 'penurie', [1]], [99, 'penurie', []]] as const)('L’offre et la demande, Ragot au dé %i, « %s »', (de, choix, crans) => {
+  it.each([[1, 'abondance', [-1]], [25, 'abondance', [-1]], [35, 'abondance', []], [1, 'penurie', [1]], [99, 'penurie', []]] as const)('L’offre et la demande, Ragot au dé %i, « %s »', (de, choix, crans) => {
     const b = ouvrir('4e', [mage()], {}, false);
     lancer(b, 'l-offre-et-la-demande', { choix, de });
     expect((lu(b, 'mage').activeEffects ?? []).flatMap((e) => e.disponibiliteAuTroc?.crans ?? [])).toEqual(crans);
@@ -140,6 +144,15 @@ describe('Solkan', () => {
     expect(effetsDe(lu(b, 'e'), 'revigorer').length).toBeGreaterThan(0);
     lancer(b, 'apaiser-les-vents', { sur: ['e'], centre: { x: 8, y: 5 } });
     expect([effetsDe(lu(b, 'e'), 'revigorer').length, !!castBlockedBy(lu(b, 'e'), 'langue', cat(b)), !!castBlockedBy(lu(b, 'loin'), 'langue', cat(b))]).toEqual([0, true, false]);
+  });
+});
+
+describe('Myrmidia', () => {
+  it('En Terrain Dangereux : l’allié ne reçoit aucun État Brisé, l’ennemi si (AA 06 l.519)', () => {
+    const b = ouvrir('4e', [mage(), pion('a', 'heros', 6), pion('e', 'ennemi', 7), loin()]);
+    lancer(b, 'en-terrain-dangereux', { sur: atteints(b, 'en-terrain-dangereux', ['a', 'e']) });
+    const brise = (id: string) => { applyOps(lu(b, id), [{ op: 'condition', id: { id: 'brise' } }, { op: 'condition', id: { id: 'sonne' } }], { idNeuf: idsDeTest, auteurId: null, catalogue: cat(b) }); return [hasCondition(lu(b, id), 'brise'), hasCondition(lu(b, id), 'sonne')]; };
+    expect(['a', 'e'].map(brise)).toEqual([[false, true], [true, true]]);
   });
 });
 
@@ -191,21 +204,20 @@ describe('Magie naturelle', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 6, traits(t)), loin()]);
     lancer(b, 'dague-de-l-art');
     const dague = lu(b, 'mage').weapons.find((w) => w.uid?.startsWith('conjure-'))!;
-    fireTriggers(b.getState, lu(b, 'mage'), 'onHit', { set: b.setState, weapon: dague, victim: lu(b, 'e'), woundsDealt: 1 });
-    draineCascade(b.getState, 40);
-    expect(60 - lu(b, 'e').wounds.current).toBe(plus);
+    const degats = (sur: string) => resolveMeleePassive(lu(b, 'mage'), lu(b, sur), dague, { roll: 41, target: 90, success: verdictFixe(true), sl: drFixe(2), isDouble: false }, { catalogue: cat(b) }).damage!;
+    expect(degats('e') - degats('loin')).toBe(plus);
   });
-  it('Pieu funeste garde contre le seul type choisi, 100 mètres, un mois', () => {
-    const b = ouvrir('4e', [mage(), pion('gob', 'ennemi', 20, { groups: ['peau-verte'] as never }), pion('e', 'ennemi', 21)]);
-    lancer(b, 'pieu-funeste', { choix: 'peaux-vertes', centre: { x: 6, y: 5 }, rayon: 3 });
+  it.each([['pieu-funeste', 'homme-bete'], ['pieu-funeste-demons', 'demon'], ['pieu-funeste-peaux-vertes', 'peau-verte'], ['pieu-funeste-ogres', 'ogre'], ['pieu-funeste-fimirs', 'fimir'], ['pieu-funeste-trolls', 'trolls'], ['pieu-funeste-morts-vivants', 'mort-vivant']])('%s : le type se fixe à l’apprentissage, et le pieu garde contre le seul Groupe %s, 100 mètres, un mois (ADE3 56 l.29-31)', (id, groupe) => {
+    const b = ouvrir('4e', [mage(), pion('gob', 'ennemi', 20, { groups: [groupe] as never }), pion('e', 'ennemi', 21, { groups: [groupe === 'peau-verte' ? 'ogre' : 'peau-verte'] as never })]);
+    lancer(b, id, { centre: { x: 6, y: 5 }, rayon: 3 });
     const [zone] = b.getState().battle!.zones!;
     const vise = (id: string) => evalCondition(zone.qui as never, combatConditionCtx(lu(b, id), { label: '', caster: lu(b, 'mage'), now: 0, catalogue: cat(b) }), cat(b));
     expect([vise('gob'), vise('e'), zone.franchit]).toEqual([true, false, 'entree']);
-    expect([sort(b, 'pieu-funeste').target, sort(b, 'pieu-funeste').duration]).toEqual([{ kind: 'area', span: 'radius', metres: 100 }, { kind: 'clock', value: 1, unite: 'months' }]);
+    expect([sort(b, id).effects?.kind, sort(b, id).target, sort(b, id).duration]).toEqual(['effet', { kind: 'area', span: 'radius', metres: 100 }, { kind: 'clock', value: 1, unite: 'months' }]);
   });
   it.each(COEURS)('Revigorer ôte le malus d’Exténué sans ôter l’État (%s)', (c) => {
     const b = ouvrir(c, [mage(), pion('h', 'heros', 6, { conditions: [{ id: 'extenue', value: 2 }] as never })]);
-    const calme = () => testValue(lu(b, 'h'), { skill: { id: 'calme' } } as never, undefined, cat(b)) + 10 * drDesEtats(lu(b, 'h'), { skill: 'calme' }, cat(b)).reduce((s, l) => s + l.dr, 0);
+    const calme = () => testValue(lu(b, 'h'), { skill: { id: 'calme' } } as never, undefined, cat(b)) + 10 * drDesEtats(lu(b, 'h'), { skill: { id: 'calme' } }, cat(b)).reduce((s, l) => s + l.dr, 0);
     const avant = calme();
     lancer(b, 'revigorer', { sur: ['h'] });
     expect([calme() > avant, stacks(lu(b, 'h'), 'extenue')]).toEqual([true, 2]);
@@ -225,20 +237,31 @@ describe('Magie naturelle', () => {
     const poison = () => testValue(lu(b, 'h'), { skill: { id: 'resistance' }, menace: 'poison' } as never, undefined, cat(b));
     const nu = poison();
     lancer(b, 'bourse-de-protection', { sur: ['h'], dr: 2 });
-    const peur = (g: string) => drDe(b, 'h', { skill: 'calme', contexte: 'psych', psych: 'peur', psychGroups: [g] });
-    expect([drDe(b, 'h', { skill: 'calme', menace: 'magie' }), drDe(b, 'h', { skill: 'calme' }), peur('mort-vivant'), peur('bete'), poison() - nu]).toEqual([1, 0, 1, 0, 10]);
+    const peur = (g: string) => drDe(b, 'h', { skill: { id: 'calme' }, contexte: 'psych', psych: 'peur', psychGroups: [g] });
+    expect([drDe(b, 'h', { skill: { id: 'calme' }, menace: 'magie' }), drDe(b, 'h', { skill: { id: 'calme' } }), peur('mort-vivant'), peur('bete'), poison() - nu]).toEqual([1, 0, 1, 0, 10]);
     expect(effetsDe(lu(b, 'h'), 'bourse-de-protection')[0].duration).toEqual({ scale: 'clock', until: 720 + minutesDeCalendrier(720, 'weeks', 3, cat(b)) });
   });
   it('Pas voilé : +2 DR à la Discrétion envers un démon ou un esprit seuls', () => {
     const b = ouvrir('4e', [mage()], {}, false);
     lancer(b, 'pas-voile');
-    const face = (g: string) => drDe(b, 'mage', { skill: 'discretion', vsGroups: [g] });
+    const face = (g: string) => drDe(b, 'mage', { skill: { id: 'discretion' }, vsGroups: [g] });
     expect([face('demon'), face('morts-vivants-etheres'), face('humain')]).toEqual([2, 2, 0]);
   });
   it.each([['ruine', -2], ['peste', -2], ['ruse', -2], ['necromancie', -2], ['feu', 0]])('Garde du wyrd, Domaine %s : %i DR', (domaine, dr) => {
     const b = ouvrir('4e', [mage({ characteristics: { 'force-mentale': 200 } as never }), pion('e', 'ennemi', 6, { characteristics: { 'force-mentale': 1 } as never }), loin()]);
     lancer(b, 'garde-du-wyrd', { sur: ['e'], de: 90 });
     expect(['langue', 'focalisation'].map((id) => skillDRBonus(lu(b, 'e'), id === 'langue' ? { id, spec: 'magick' } : { id }, { domaine }, cat(b)))).toEqual([dr, dr]);
+  });
+  it.each([['4e', -2], ['5e', -2]] as const)('Garde du wyrd ôte 2 DR à qui lance ou focalise un Sort du Chaos sans Domaine, pas un autre Sort (ADE3 56 l.167, cœur %s)', (coeur, dr) => {
+    const b = ouvrir(coeur, [mage({ characteristics: { 'force-mentale': 200 } as never }), pion('e', 'ennemi', 6, { characteristics: { 'force-mentale': 1 } as never }), loin()]);
+    const malus = (id: string) => {
+      const e = lu(b, 'e'), spell = entreeDe('spells', id, cat(b))! as never;
+      return drDuPorteur(e, { ...testDuLancement(e, spell, cat(b)), composeSonDR: undefined }, false, {}, cat(b)).toute.reduce((n, l) => n + l.dr, 0);
+    };
+    const avant = ['obsession', 'alerte'].map(malus);
+    lancer(b, 'garde-du-wyrd', { sur: ['e'], de: 90 });
+    expect(['obsession', 'alerte'].map((id, i) => malus(id) - avant[i])).toEqual([dr, 0]);
+    expect(['obsession', 'alerte'].map((id) => lignesDuTestDeMagie(lu(b, 'e'), 'focalisation', 'porteur', { spell: entreeDe('spells', id, cat(b)) as never, env: {} }, cat(b)).reduce((n, l) => n + l.dr, 0))).toEqual([coeur === '4e' ? dr : 0, 0]);
   });
   it('Malveillance attire parfois un esprit malveillant, hostile au groupe', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 6)]);
@@ -340,5 +363,17 @@ describe('les navires', () => {
     expect(refus(b, 'lame-de-fond', 'e')).toBeUndefined();
     lancer(b, 'lame-de-fond', { sur: ['e'] });
     expect(60 - lu(b, 'e').wounds.current).toBe(12);
+  });
+  it('Lame de fond s’abat sur un bateau, comme sur un ouvrage de la rive (MDG 11 l.185)', () => {
+    const mur = structureCombatant(entreeDe('structures', 'porte', catalogueDuBanc(SANS_DEROUTE))!, 'phare', catalogueDuBanc(SANS_DEROUTE));
+    const b = enMer({}, { ...mur, pos: { x: 8, y: 5 }, structureEdge: { x: 8, y: 5, side: 'E', z: 0 } } as Combatant);
+    auSite(b, 'mer');
+    const avant = lu(b, 'nef').wounds.current;
+    expect(refus(b, 'lame-de-fond', 'nef')).toBeUndefined();
+    lancer(b, 'lame-de-fond', { sur: ['nef'] });
+    expect(refus(b, 'lame-de-fond', 'phare')).toBeUndefined();
+    lancer(b, 'lame-de-fond', { sur: ['phare'] });
+    expect(lu(b, 'phare').wounds.max - lu(b, 'phare').wounds.current).toBeGreaterThan(0);
+    expect(avant - lu(b, 'nef').wounds.current).toBe(12);
   });
 });

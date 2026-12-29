@@ -254,7 +254,7 @@ function successionValide(valeur: unknown, nombreParticipants: number): boolean 
 
 const sourceDeLaCauseSchema = z.strictObject({
   kind: z.enum(Object.keys(CATEGORY_BY_SOURCE_KIND)), id: z.string().min(1),
-  lancer: z.strictObject({ parId: z.string().min(1), dr: z.number() }).optional(),
+  lancer: z.strictObject({ parId: z.string().min(1), dr: z.number(), drDOption: z.number().optional() }).optional(),
 });
 const causeDuDecesSchema = z.discriminatedUnion('genre', [
   z.strictObject({ genre: z.literal('coup'), assaillantId: idHerosDeSuccession.optional(), source: sourceDeLaCauseSchema.optional() }),
@@ -1026,7 +1026,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   }));
   const placesSchema = z.array(z.strictObject({ sortes: z.array(z.string().refine((id) => !!entreeDe('sortesDAmbition', id, cat))).min(1), porteur: porteurPlace }));
   if (!parserSousCatalogue(z.array(z.strictObject({
-    compagnie: z.string().min(1), label: z.string(), jusqua: z.number(), temps: idDe('weatherCondition').optional(), meteo: meteoImposeeSchema.optional(),
+    compagnie: z.string().min(1), label: z.string(), jusqua: z.number(), temps: idDe('weatherCondition').optional(), meteo: meteoImposeeSchema.optional(), magique: z.literal(true).optional(),
     avant: z.record(z.string(), z.string()).transform((axes) => Object.fromEntries(Object.entries(axes).map(([axe, id]) => [axe, { id }]))).pipe(meteoMarineSchema).optional(),
   })), data.meteosDuCiel, cat).success) return true;
   if (!abattusSchema.safeParse(data).success || !parserSousCatalogue(ambitionsSoldeesSchema, data.ambitionsSoldees, cat).success) return true;

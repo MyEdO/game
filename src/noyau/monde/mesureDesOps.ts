@@ -356,7 +356,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   empriseDeLOccupant: 'horsCombat', sortDeLOccupant: 'horsCombat', regainDeFortune: 'horsCombat', fortuneCorruptrice: 'horsCombat', exposeDisease: 'horsCombat',
   plafondDActivites: 'horsCombat', ignoreAnimosity: 'horsCombat', tenirEnSelle: 'horsCombat', ralentirLaCharge: 'horsCombat', removeShipPoste: 'horsCombat', crewTestMod: 'horsCombat',
   statusMod: 'horsCombat', narrative: 'horsCombat', sinMod: 'horsCombat', visionLointaine: 'horsCombat',
-  demasquerLeFaux: 'horsCombat',
+  demasquerLeFaux: 'horsCombat', serrureDuGraveur: 'horsCombat',
   chatieLesProfanateurs: 'horsCombat', chain: 'horsCombat', money: 'horsCombat', rabaisDIntermede: 'horsCombat', revelerLeDefaut: 'horsCombat', taillerLObjet: 'horsCombat', confisquer: 'horsCombat',
   ecouler: 'horsCombat', dette: 'horsCombat', identiteDEmprunt: 'horsCombat', prixFeint: 'horsCombat', horsDuMonde: 'horsCombat', feuDuDecor: 'horsCombat', reveler: 'horsCombat',
   concevoir: 'horsCombat', avancerLaCoque: 'horsCombat', conduire: 'horsCombat', jaugeSurete: 'horsCombat', prendreLaSelle: 'horsCombat', prendreLePiedDansLEtrier: 'horsCombat', remonterEnSurface: 'horsCombat', subirUnProbleme: 'horsCombat', attaquesSubies: 'horsCombat', lierLaBete: 'horsCombat', naitreLeFamilier: 'horsCombat', desapprendreLeTrait: 'horsCombat',
@@ -466,6 +466,10 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   sansVoix: (_op, m) => -m.rounds * magie(m, m.sujet, 1),
   // Les ordres qu'il ne reçoit plus, ou ne donne plus.
   sonEtouffe: (op, m) => (op.sens === 'interieur' ? -m.rounds * magie(m, m.sujet, 1) : -VALEUR_DUN_TEST),
+  // Les ordres qu'il donne plus loin.
+  porteeDeVoix: () => VALEUR_DUN_TEST,
+  // Les Talents qu'il tient de son familier au loin.
+  porteeDuLien: () => VALEUR_DUN_TEST,
   ventsSurLesSorts: (_op, m) => -m.rounds * magie(m, m.sujet, PART_DUNE_GARDE),
   imposeLeDe: (op, m) => PART_DUNE_GARDE * (op.test === 'tirCritique' ? POIDS_DUN_CRITIQUE : magie(m, m.adverse, 1)),
   // Tests et réserves.

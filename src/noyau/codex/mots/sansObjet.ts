@@ -45,7 +45,7 @@ function sansObjetDeLOp(r: Extract<RaisonSansObjet, { op: string }>, name: Playe
     case 'transform': return t('op.dejaDansLaForme', { name });
     case 'endTransform': return t('op.horsDeLaForme', { name });
     case 'removePsychTrait': return t('op.sansPsychologieARetirer', { name });
-    case 'rollMutation': return t('op.sansTableauDeMutation', { name });
+    case 'rollMutation': return t('op.sansCorpsAMuter', { name });
     case 'freeReroll': return t('op.relancesAuPlafond', { name });
     case 'sinMod': return t('op.sansPecheARetirer', { name });
     case 'penitenceAchevee': return t('op.sansPenitenceDue', { name });

@@ -4914,7 +4914,8 @@
       }
     ],
     "capabilities": {
-      "magic": true
+      "magic": true,
+      "alliage": "malepierre"
     }
   },
   {
@@ -4987,7 +4988,10 @@
           }
         }
       }
-    ]
+    ],
+    "capabilities": {
+      "alliage": "malepierre"
+    }
   },
   {
     "id": "zap",
@@ -6088,7 +6092,10 @@
           }
         }
       }
-    ]
+    ],
+    "capabilities": {
+      "alliage": "malepierre"
+    }
   },
   {
     "id": "puissance-d-un-astre",
@@ -6640,7 +6647,10 @@
           }
         }
       }
-    ]
+    ],
+    "capabilities": {
+      "alliage": "malepierre"
+    }
   },
   {
     "id": "armure-magique",
@@ -6702,7 +6712,8 @@
     },
     "capabilities": {
       "objetMagique": true,
-      "matiereSeule": true
+      "matiereSeule": true,
+      "alliage": "gromril"
     },
     "forgeeParGroupes": [
       "nain"
@@ -6806,7 +6817,8 @@
     },
     "capabilities": {
       "objetMagique": true,
-      "encDelta": -2
+      "encDelta": -2,
+      "alliage": "ithilmar"
     },
     "forgeeParGroupes": [
       "haut-elfe"
@@ -7260,7 +7272,8 @@
     },
     "capabilities": {
       "objetMagique": true,
-      "encDelta": -1
+      "encDelta": -1,
+      "alliage": "ithilmar"
     },
     "forgeeParGroupes": [
       "haut-elfe"
@@ -7304,7 +7317,8 @@
       "protectriceMajoree": {
         "value": 1
       },
-      "matiereSeule": true
+      "matiereSeule": true,
+      "alliage": "gromril"
     },
     "forgeeParGroupes": [
       "nain"
@@ -8225,7 +8239,8 @@
     "capabilities": {
       "encDelta": -2,
       "encTransporteMin": 1,
-      "facteurDePrix": 8
+      "facteurDePrix": 8,
+      "alliage": "ithilmar"
     }
   },
   {
@@ -10071,7 +10086,29 @@
     ],
     "rune": {
       "dr": 8
-    }
+    },
+    "selonLObjet": [
+      {
+        "exemplaires": 2,
+        "passive": [
+          {
+            "op": "percer",
+            "quoi": [
+              "illusion"
+            ]
+          }
+        ]
+      },
+      {
+        "exemplaires": 3,
+        "passive": [
+          {
+            "op": "demasquerLeFaux",
+            "procede": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "rune-de-vision-lointaine",
@@ -10987,7 +11024,22 @@
     ],
     "rune": {
       "dr": 8
-    }
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "affects": "ennemis",
+        "passive": [
+          {
+            "op": "sentinelle",
+            "tailleMin": "minuscule",
+            "metalOuGemme": "$arg"
+          }
+        ]
+      }
+    ],
+    "specsSource": "metauxEtGemmes"
   },
   {
     "id": "rune-de-detection-des-ennemis",
@@ -11123,6 +11175,21 @@
                   "serrure-ouverte",
                   "invitation"
                 ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "exemplaires": 3,
+        "passive": [
+          {
+            "op": "aura",
+            "rayonRunique": 1,
+            "porteurCompris": true,
+            "passive": [
+              {
+                "op": "serrureDuGraveur"
               }
             ]
           }

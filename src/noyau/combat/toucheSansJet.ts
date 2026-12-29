@@ -4,7 +4,14 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import type { DecisionDeCritique, DeviationCtx, ToucheSansJet } from '../pendings/critique';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { EntreeDuJournal } from '../../engine/journal';
-import { instantaneAvantLeCoup, planifierLesCritiques, reprendreLeCritiqueSuspendu, sourceDuLancer, suspendreLeCritique } from './critique';
+import {
+  instantaneAvantLeCoup,
+  planifierLesCritiques,
+  reprendreLeCritiqueSuspendu,
+  sourceDuLancer,
+  suspendreLeCritique,
+  pousserLeTestDAmorti,
+} from './critique';
 import { coupDeLaPerte } from './effetsDuCoup';
 import { inBattleId, porteurParId } from '../monde/combatants';
 import { coupDuProjectile, toucheDuMemeJet } from './lancer';
@@ -63,6 +70,7 @@ export function encaisserLaToucheSansJet(get: Get, set: SetFn, coup: ToucheSansJ
   const frappeur = decides || coup.attackerId === null ? undefined : porteurParId(get(), coup.attackerId);
   if (frappeur) {
     const { spell, mres } = coup.touche ?? {};
+    const deMelee = coup.mode === 'melee' ? coup : undefined;
     const laSuite = (courant: AttackResult): Extract<SauvegardeSuite, { mode: 'sansJet' }> =>
       ({ mode: 'sansJet', sansJet: coup.mode === 'melee' ? { ...coup, res: courant } : coup });
     const res: AttackResult = coup.mode === 'melee' ? { ...coup.res, frappePassive: true } : coupDuProjectile(coup.touche, garanti(coup.touche.mres.issue, cible.id, 'issue du Projectile magique'));
@@ -72,8 +80,9 @@ export function encaisserLaToucheSansJet(get: Get, set: SetFn, coup: ToucheSansJ
       ...(spell ? { spell } : {}),
       ouvrirSauvegarde: (seuils, courant) => { pousserSauvegarde(set, cible.id, seuils, laSuite(courant)); },
       ouvrirAbsorption: (absorption, courant) => { pousserAbsorption(set, cible.id, absorption, laSuite(courant)); },
+      ouvrirLeTestDAmorti: (op, courant) => { if (deMelee) pousserLeTestDAmorti(get, set, cible, op, { mode: 'sansJet', sansJet: { ...deMelee, res: courant } }); },
       ouvrirLeDestin: (courant) => {
-        ouvrirLaFenetreDuDestin(get, set, { heroId: cible.id, source: 'avantLesDegats', suite: laSuite(courant), cause: { genre: 'coup', assaillantId: frappeur.id, ...(spell && mres ? { source: sourceDuLancer(frappeur.id, spell, mres.sl) } : {}) } });
+        ouvrirLaFenetreDuDestin(get, set, { heroId: cible.id, source: 'avantLesDegats', touche: laSuite(courant), cause: { genre: 'coup', assaillantId: frappeur.id, ...(spell && mres ? { source: sourceDuLancer(frappeur.id, spell, mres.sl) } : {}) } });
       },
     });
     if (apresModifiers.suspendu) {

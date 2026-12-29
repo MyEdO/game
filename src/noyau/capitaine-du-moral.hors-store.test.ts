@@ -27,7 +27,7 @@ const marin = (id: string, shipRole?: string, skills: Combatant['skills'] = [{ i
 const navire = (score: number, escale?: IdDeLieu) => ({ uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest({ score }), ...(escale ? { escale } : {}) });
 
 let banc: Banc;
-const drDe = (c: Combatant): number => drPassifs(c, { skill: COMMANDEMENT.id }, banc.getState().catalogue).reduce((n, l) => n + l.dr, 0);
+const drDe = (c: Combatant): number => drPassifs(c, { skill: COMMANDEMENT }, banc.getState().catalogue).reduce((n, l) => n + l.dr, 0);
 const dr = (id: string): number => drDe([...(banc.getState().battle?.combatants ?? []), ...banc.getState().party].find((c) => c.id === id)!);
 beforeEach(() => {
   banc = ouvrirLeBanc();
@@ -96,7 +96,7 @@ describe('le palier de Moral et les Tests de Commandement du capitaine', () => {
       return jeterLeRole(banc.getState, banc.getState().party.find((c) => c.id === 'cap')!, role, deFixe(82)).sl;
     };
     expect(jouer(101, 'capitaine') - jouer(75, 'capitaine')).toBe(2);
-    expect(combatTestPenaltyParts(banc.getState().party.find((c) => c.id === 'cap')!, { skill: 'charme' }, banc.getState().catalogue)).toEqual([]);
+    expect(combatTestPenaltyParts(banc.getState().party.find((c) => c.id === 'cap')!, { skill: { id: 'charme' } }, banc.getState().catalogue)).toEqual([]);
   });
 
   it.each([['réussi', 21], ['raté', 82]])('joue au Test de Commandement %s', (_issue, de) => {

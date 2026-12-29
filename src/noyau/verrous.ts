@@ -6,13 +6,14 @@ import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { bus, EVT } from './bus';
+import { payerLesActions } from './combat/etapes';
 import { ouvrirLeTestEtenduDuGroupe } from './effets/testEtendu';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { fermetureDe, type Fermeture } from './monde/decorVise';
-import { defaireLesVerrous, ouvrirLesPortesBaties, setStructureDown, verrousMis, verrouTenteKey, type Scene } from './monde/scene';
-import { aCrocheter, rangsDesCles, serrureDe, type MoyenDOuverture } from './monde/moyensDOuverture';
+import { defaireLesVerrous, ouvrirLesPortesBaties, setStructureDown, verrouKey, verrousMis, verrouTenteKey, type Scene } from './monde/scene';
+import { aCrocheter, rangsDesCles, rangsDuGraveur, serrureDe, type MoyenDOuverture } from './monde/moyensDOuverture';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
 const poser = (set: Set, scene: Scene): void => { set({ scene }); bus.emit(EVT.SCENE_DIRTY); };
@@ -40,18 +41,22 @@ export function ouvrirParMoyen(get: Get, set: Set, cle: string, moyen: MoyenDOuv
   const scene = garanti(s.scene, cle, 'scène du verrou');
   const tenu = garanti(fermetureDe(scene, cle, cat), cle, 'porteur de verrous');
   if (moyen === 'cle') return poser(set, defaireLesVerrous(scene, tenu.p, rangsDesCles(scene, tenu.p, porteurs)));
+  if (moyen === 'graveur') return poser(set, defaireLesVerrous(scene, tenu.p, rangsDuGraveur(scene, tenu.p, porteurs)));
   if (moyen === 'force') {
     const { BE, B } = solidite(scene, tenu, cat);
     return get().enfoncerLaPorte({ label: t('contenant' in tenu ? 'verrou.leContenant' : 'verrou.laPorte'), doorBE: BE, doorB: B, heroIds: porteurs.filter((h) => !h.dead).map((h) => h.id), verrou: cle });
   }
-  const { test } = garanti(aCrocheter(scene, tenu.p, cat), cle, 'serrure crochetée');
+  const { rang, test } = garanti(aCrocheter(scene, tenu.p, cat), cle, 'serrure crochetée');
   const { ou, label, drCible, skill, difficulty } = test;
   const seul = moyen === 'dexterite' ? garanti(ou, cle, 'voie du non spécialiste')[0] : undefined;
   const effet: Extract<Effect, { type: 'extendedTest' }> = {
     type: 'extendedTest', label, drCible: seul ? 0 : garanti(drCible, cle, 'DR de la serrure'),
     ...(seul ?? { skill, difficulty }),
   };
-  ouvrirLeTestEtenduDuGroupe(get, effet, { ...(seul ? { tentativesMax: 1 } : {}), outcome: { kind: 'crochetage', meta: { cle, moyen } } });
+  ouvrirLeTestEtenduDuGroupe(get, effet, {
+    ...(seul || s.battle ? { tentativesMax: 1 } : {}), ...(s.battle ? { total: s.battle.serruresEntamees?.[verrouKey(tenu.p.cle, rang)] ?? 0, parmi: porteurs.map((h) => h.id) } : {}),
+    outcome: { kind: 'crochetage', meta: { cle, moyen } },
+  });
 }
 
 /** Les issues de Test étendu que ce module déclare (table `issuesDeTestEtendu`). */
@@ -60,7 +65,7 @@ export const ISSUES_DE_TEST_ETENDU = ['crochetage'] as const;
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   issuesDeTestEtendu: {
-    /** LDB 09 l.168 */
+    /** LDB 09 l.168 ; LDB 13 l.106 */
     crochetage: (get, set, p, done) => {
       const { scene, catalogue } = get();
       const { cle, moyen } = p.outcome?.meta ?? {};
@@ -69,6 +74,10 @@ export const TABLES = {
       if (!serrure) return;
       if (done) poser(set, defaireLesVerrous(scene, tenu.p, [serrure.rang]));
       else if (moyen === 'dexterite') poser(set, { ...scene, flags: { ...scene.flags, [verrouTenteKey(tenu.p.cle)]: true } });
+      const { battle } = get();
+      if (!battle) return;
+      set({ battle: { ...battle, serruresEntamees: { ...battle.serruresEntamees, [verrouKey(tenu.p.cle, serrure.rang)]: p.total } } });
+      return { applique: payerLesActions(get, set, p.impliques, { kind: 'regle', id: 'serrures' }) };
     },
   } satisfies PartDeTable<'issuesDeTestEtendu', typeof ISSUES_DE_TEST_ETENDU>,
 } satisfies FragmentDeTables;

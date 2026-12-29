@@ -89,9 +89,9 @@ export function easeExposure(level: ExposureLevel, steps: number): ExposureLevel
 }
 
 /** Crans d'atténuation d'Influence corruptrice portés par le combattant (op `corruptionExposure`
- *  `easeSteps` exécutée → `ActiveEffect.corruptionEase`). Σ des abris actifs. PUR. */
-export function corruptionEaseSteps(c: Combatant): number {
-  return effetsAgissants(c).reduce((s, e) => s + (e.corruptionEase ?? 0), 0);
+ *  `easeSteps` exécutée → `ActiveEffect.corruptionEase`, ou passif d'une zone qui le couvre). Σ des abris actifs. PUR. VDM 05 l.269 */
+export function corruptionEaseSteps(c: Combatant, cat: Catalogue): number {
+  return effetsAgissants(c).reduce((s, e) => s + (e.corruptionEase ?? 0), 0) + opsDuPorteur(c, 'corruptionExposure', cat).reduce((s, op) => s + (op.easeSteps ?? 0), 0);
 }
 
 /** La parade que `c` peut tenter contre un gain de Corruption lié à `align` : la première de ses effets qui le vise et dont il
@@ -218,9 +218,9 @@ export function alignementDesTablesEdoc(cat: Catalogue): string | null {
 }
 
 /** La table que tire `rollMutation` sur `c` : `nommee`, sinon celle de la nature que `lancer` tire au tableau de son espèce, rien
- *  tant que ce dé n'est pas tombé, ni sans espèce. LDB 19 l.76-83 */
+ *  tant que ce dé n'est pas tombé. LDB 19 l.76-83 */
 export function tableDeMutationTiree(c: Pick<Combatant, 'species'>, nommee: string | undefined, lancer: (table: string, de: DeDeTable) => number | undefined, cat: Catalogue): string | undefined {
-  if (nommee !== undefined || c.species === undefined) return nommee;
+  if (nommee !== undefined) return nommee;
   const nature = natureDeMutationDe(c.species, cat);
   const jet = lancer(nature.id, deDeLaTableTiree(nature));
   return jet === undefined ? undefined : mutationTableIdFor(mutationKindFor(c.species, jet, cat), undefined, cat);

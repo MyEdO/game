@@ -1264,7 +1264,7 @@ function collecterLesPassifs(c: Combatant, cat: Catalogue, domaine: string | und
   const out: PassiveMod[] = [];
   out.push(...traumaPassiveMods(c, cat));
   // LDB 20 l.157-159 ; LDB 18 l.340, l.342
-  if (c.diseases?.length && modSurvives(c, 'maladie', cat)) {
+  if (modSurvives(c, 'maladie', cat)) {
     out.push(...diseasePassiveOps(c, cat));
   }
   const faim = { kind: 'faim' as const, src: refDeRegle('faim-et-soif') };
@@ -1364,12 +1364,13 @@ function collecterLesPassifs(c: Combatant, cat: Catalogue, domaine: string | und
     && !(suspend && sourceSuspended(c, m.src, m.op.op === 'condition' ? m.op.id.id : undefined)));
 }
 
-/** Les passifs de `c` avec ceux de TOUS ses Traits, inhérents compris (`passiveMods` ne rend que ceux de `liveTraits`) :
+/** Les passifs de `c` avec ceux de TOUS ses Traits, inhérents compris (`passiveMods` ne rend que ceux de `liveTraits`), et ceux d'un effet
+ *  qu'un Trait a posé (`PassiveMod.duration`) :
  *  pour les ops qu'un profil ne cuit pas dans ses Caractéristiques (source d'Avantage, DR, Compétence de base).
  *  CRB 115 l.11, l.62 */
 export function passifsAvecLesTraits(c: Combatant, cat: Catalogue): PassiveMod[] {
   const traits = [...(c.traits ?? []), ...(c.liveTraits ?? []).filter((l) => !c.traits?.some((t) => t.id === l.id))];
-  return [...passiveMods(c, cat).filter((m) => m.src?.category !== 'traits'), ...traitPassiveMods(traits, cat)];
+  return [...passiveMods(c, cat).filter((m) => m.src?.category !== 'traits' || m.duration !== undefined), ...traitPassiveMods(traits, cat)];
 }
 
 /** Les passifs de `c` (`passiveMods`) et ceux qu'une aura ou une zone lui projettent. */
@@ -1383,8 +1384,9 @@ export const passifsHorsDesEtats = (c: Combatant, cat: Catalogue): PassiveMod[] 
 export const opsDuPorteur = <N extends OpPassive['op']>(c: Combatant, nom: N, cat: Catalogue): Extract<OpPassive, { op: N }>[] =>
   passifsAvecLesTraits(c, cat).flatMap(({ op }) => (op.op === nom ? [op as Extract<OpPassive, { op: N }>] : []));
 
-/** `c` prend-il l'apparence `forme` (op `inapercu`) : ordinaire aux sens magiques, ou sans tache visible ? LDB 47 l.342 ; EDOC 13 l.288 */
-export const semble = (c: Combatant, forme: 'ordinaire' | 'sansTache', cat: Catalogue): boolean => opsDuPorteur(c, 'inapercu', cat).some((o) => o.forme === forme);
+/** `c` prend-il l'apparence `forme` (op `inapercu`) : ordinaire aux sens magiques, sans tache visible, ou sans rien livrer de ses
+ *  pensées à qui le contraint ? LDB 47 l.342 ; EDOC 13 l.288 ; HEPG 37 l.71 */
+export const semble = (c: Combatant, forme: 'ordinaire' | 'sansTache' | 'secret', cat: Catalogue): boolean => opsDuPorteur(c, 'inapercu', cat).some((o) => o.forme === forme);
 
 /** La hauteur (m) où `c` se tient au-dessus du sol : la plus grande de ses ops `altitude`. VDM 06 l.391 ; VDM 04 l.316 */
 export const altitudeDe = (c: Combatant, cat: Catalogue): number => Math.max(0, ...opsDuPorteur(c, 'altitude', cat).map((o) => o.m ?? 0));
@@ -1409,9 +1411,13 @@ function pmods<K extends OpPassive['op']>(c: Combatant, op: K, additive: boolean
 /** Les fractions du Mouvement de `c` que ses `moveScale` écrivent, sans cumul : la pire qui réduit, la meilleure qui augmente,
  *  1 sans elle. LDB 46 l.119 ; LDB 18 l.220, l.285 ; Lustria 53 l.116 */
 export function echelleDeMouvement(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { reduit: number; augmente: number } {
-  const fractions = pmods(c, 'moveScale', undefined, cat).map((o) => o.num / o.den);
+  const fractions = pmods(c, 'moveScale', undefined, cat).filter((o) => !o.subi).map((o) => o.num / o.den);
   return { reduit: Math.min(1, ...fractions), augmente: Math.max(1, ...fractions) };
 }
+
+/** La fraction de tout déplacement qu'un autre impose à `c` que lui laissent ses `moveScale` `subi`, 1 sans eux. VDM 08 l.532 ; VDM 11 l.446 */
+export const echelleDesDeplacementsSubis = (c: Combatant, cat: Catalogue): number =>
+  Math.min(1, ...pmods(c, 'moveScale', undefined, cat).filter((o) => o.subi).map((o) => o.num / o.den));
 
 
 /** Σ des `attrMod` de l'attribut `attr` parmi `mods`, évalués sur `ref` avant tout jet (#3060). */

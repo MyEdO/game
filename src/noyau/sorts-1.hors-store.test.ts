@@ -1,8 +1,10 @@
 /**
  * Sorts des Vents de Magie joués de l'incantation à leur effet : Hysh, Chamon, Ghyran. VDM 04 ; VDM 05 ; VDM 06 ; #6255
  */
+import { dureeEnMinutes } from './monde/zones.testkit';
 import { describe, expect, it } from 'vitest';
-import { drDesEffets, drPassifs, stacks, testStatePenaltyParts, COND } from '../engine/conditions';
+import { corruptionEaseSteps } from '../engine/corruption';
+import { drContreLeSortQuiVise, drDesEffets, drPassifs, stacks, testStatePenaltyParts, COND } from '../engine/conditions';
 import { vapeursPercees } from '../engine/perception';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { gestesDesEffets } from '../engine/gesteOffert';
@@ -73,11 +75,17 @@ describe('Hysh, le Domaine de la Lumière', () => {
     expect(hauteur(rate, 8, 4)).toBe(5);
     expect(narrees('assaut-de-pierre')).toBe(0);
   });
+  it('Assaut de pierre épargne qui n’est pas au contact du sol : en l’air, ou ailé tant qu’il tient debout (VDM 04 l.270)', () => {
+    const VOL = { traits: [{ id: 'vol', value: 60 }] } as Partial<Combatant>;
+    const c = auCombat(E('sol', 8), E('haut', 7, { altitude: 30 } as Partial<Combatant>), E('aile', 9, VOL), E('tombe', 10, { ...VOL, conditions: [{ id: 'a-terre', stacks: 1 }] } as never), E('loin', 20));
+    lancer(c, 'assaut-de-pierre', { en: { x: 8, y: 4 }, de: RATE });
+    expect(['sol', 'haut', 'aile', 'tombe'].map((id) => perdues(c, id) > 0)).toEqual([true, false, false, true]);
+  });
 
   it('Bibliothécaire instantané : 1 + DR au prochain Test de Recherche, une fois (VDM 04 l.292)', () => {
     const { qui, dr } = lancer(auCombat(), 'bibliothecaire-instantane-de-meissner');
-    expect(drDesEffets(qui('l'), { skill: 'recherche' }, CAT).map((l) => l.dr)).toEqual([1 + dr]);
-    expect([...drDesEffets(qui('l'), { skill: 'perception' }, CAT), ...drPassifs(qui('l'), { skill: 'perception' }, CAT)]).toEqual([]);
+    expect(drDesEffets(qui('l'), { skill: { id: 'recherche' } }, CAT).map((l) => l.dr)).toEqual([1 + dr]);
+    expect([...drDesEffets(qui('l'), { skill: { id: 'perception' } }, CAT), ...drPassifs(qui('l'), { skill: { id: 'perception' } }, CAT)]).toEqual([]);
   });
 
   it('Crevasse : une fosse de 3 m, qui se referme avec le Sort (VDM 04 l.329-345)', () => {
@@ -117,6 +125,11 @@ describe('Hysh, le Domaine de la Lumière', () => {
     expect([resiste('l'), resiste('dedans'), resiste('dehors')]).toEqual([true, true, false]);
   });
 
+  it.each([['bougie', 8], ['torche', 1], ['lampe-a-huile', 4], ['lanterne', 4], ['brasero', 24]] as const)('Halo purificateur : la source « %s » brûle %i heures (VDM 04 l.416)', (choix, heures) => {
+    const c = lancer(auCombat(), 'halo-purificateur', { choix, cible: 'l' });
+    expect(dureeEnMinutes(zones(c)[0], c.banc.getState().gameTime)).toBe(heures * 60);
+  });
+
   it('Mains de Karkora : qui n’esquive pas est tenu, à la Force Mentale du lanceur (VDM 04 l.481)', () => {
     const c = (de: number, choix: string) => lancer(auCombat(E('c', 8)), 'mains-de-karkora', { en: { x: 8, y: 4 }, de, choix });
     const mains = (x: Combat) => x.banc.getState().battle!.combatants.filter((m) => m.summon);
@@ -141,9 +154,9 @@ describe('Hysh, le Domaine de la Lumière', () => {
 
   it('Yeux de Volans : −2 DR à la vue seule, +20 à la Seconde vue (VDM 04 l.533)', () => {
     const { qui } = lancer(auCombat(), 'yeux-de-volans');
-    const dr = (plus: object) => [...drDesEffets(qui('l'), { skill: 'perception', ...plus }, CAT), ...drPassifs(qui('l'), { skill: 'perception', ...plus }, CAT)].map((x) => x.dr);
+    const dr = (plus: object) => [...drDesEffets(qui('l'), { skill: { id: 'perception' }, ...plus }, CAT), ...drPassifs(qui('l'), { skill: { id: 'perception' }, ...plus }, CAT)].map((x) => x.dr);
     expect([dr({ sense: 'vue' }), dr({ sense: 'ouie' }), dr({ sense: 'vue', contexte: 'secondeVue' })]).toEqual([[-2], [], []]);
-    expect(testStatePenaltyParts(qui('l'), 'perception', { contexte: 'secondeVue' }, CAT).map((x) => x.value)).toEqual([20]);
+    expect(testStatePenaltyParts(qui('l'), { id: 'perception' }, { contexte: 'secondeVue' }, CAT).map((x) => x.value)).toEqual([20]);
   });
 });
 
@@ -161,7 +174,7 @@ describe('Chamon, le Domaine du Métal', () => {
 
   it('Boussole d’argent : +2 DR à l’Orientation qui localise la magie, à elle seule (VDM 03 l.765)', () => {
     const { qui } = lancer(auCombat(), 'boussole-d-argent-de-puchta', { cible: 'l' });
-    const dr = (contexte?: 'lieuxMagiques') => drDesEffets(qui('l'), { skill: 'orientation', ...(contexte ? { contexte } : {}) }, CAT).map((x) => x.dr);
+    const dr = (contexte?: 'lieuxMagiques') => drDesEffets(qui('l'), { skill: { id: 'orientation' }, ...(contexte ? { contexte } : {}) }, CAT).map((x) => x.dr);
     expect([dr('lieuxMagiques'), dr()]).toEqual([[2], []]);
   });
 
@@ -205,6 +218,14 @@ describe('Chamon, le Domaine du Métal', () => {
       return avant - s.wounds.current;
     });
     expect([perd({}), perd({ sourceSpellId: 'carreau' })]).toEqual([[0, 3], [3, 3]]);
+  });
+
+  it('Bouclier en acier doré : qui s’y abrite, lanceur ou non, y gagne ; le lanceur au loin, rien (VDM 05 l.269)', () => {
+    const combat = auCombat(E('a', 5, {}, 'heros'), E('c', 20));
+    combat.banc.setState((e) => ({ scene: { ...e.scene!, metresPerTile: 1 } }));
+    lancer(combat, 'bouclier-en-acier-dore', { en: { x: 5, y: 4 } });
+    const abri = (id: string) => [corruptionEaseSteps(combat.qui(id), CAT), drContreLeSortQuiVise(combat.qui(id), CAT).reduce((n, l) => n + l.dr, 0)];
+    expect([abri('a'), abri('l')]).toEqual([[2, 1], [0, 0]]);
   });
 
   it('Cage dorée : elle abat le mur qui l’entrave (VDM 05 l.293)', () => {
@@ -277,7 +298,7 @@ describe('Ghyran, le Domaine de la Vie', () => {
   it('Chant revigorant : les seuls végétaux guérissent et gagnent les DR (VDM 06 l.304)', () => {
     const plante = { groups: ['vegetal'], wounds: { ...blessuresDeBase(60), current: 40 } } as Partial<Combatant>;
     const c = lancer(auCombat(E('p', 3, plante), E('chair', 5, { wounds: { ...blessuresDeBase(60), current: 40 } })), 'chant-revigorant', { en: { x: 4, y: 4 } });
-    const dr = (id: string) => drDesEffets(c.qui(id), { skill: 'calme' }, CAT).map((l) => l.dr);
+    const dr = (id: string) => drDesEffets(c.qui(id), { skill: { id: 'calme' } }, CAT).map((l) => l.dr);
     expect([c.qui('p').wounds.current, c.qui('chair').wounds.current, dr('p'), dr('chair')]).toEqual([40 + c.dr, 40, [c.dr], []]);
   });
 
