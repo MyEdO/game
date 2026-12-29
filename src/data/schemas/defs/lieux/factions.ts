@@ -17,7 +17,7 @@ import {
   refOuSpec,
 } from '../../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
-import { couleurHexSchema, sexeSchema } from '../../grammaire/valeurs/apparence';
+import { couleurHexSchema, couleursSchema, sexeSchema } from '../../grammaire/valeurs/apparence';
 import { emblemeSchema } from '../../grammaire/valeurs/objets';
 import { enumNomme } from '../../grammaire/valeurs/enums';
 
@@ -68,6 +68,8 @@ const doc = document(
     /** Par carrière, la tenue de la garde-robe que portent les membres de la faction (`porteeDuCombattant`) ; absente, celle
      *  de la carrière. MyEdO/game#5215 */
     tenues: recordDIds('career', ref('gardeRobe', undefined, 'tenue')).optional(),
+    /** Les couleurs que portent les membres de la faction, par emplacement de palette, par-dessus celles de leur tenue. */
+    livree: couleursSchema.optional(),
   },
   {
     relations: { label: 'Relations', inverseCodex: true, hint: 'Ce que la faction pense d’autres factions ; une faction absente est neutre' },
@@ -86,6 +88,7 @@ const doc = document(
     effectifMax: { label: 'Effectif maximal', hint: 'Membres vivants d’une compagnie de la faction, réserve comprise ; absent, sans borne' },
     sex: { label: 'Sexe des membres', hint: 'Sexe des héros que la faction engage ; absent, au choix' },
     tenues: { label: 'Tenues', hint: 'Par carrière, la tenue de la garde-robe des membres de la faction ; absente, celle de la carrière' },
+    livree: { label: 'Livrée', hint: 'Les couleurs du nuancier que portent ses membres, par emplacement de palette, au lieu de celles de leur tenue' },
   },
   {
     codex: { keys: ['factions'] },
