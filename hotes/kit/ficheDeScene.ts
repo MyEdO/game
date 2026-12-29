@@ -161,7 +161,7 @@ function auSac({ scene, section, page, deroule }: Lue, d: DessinsDeLHote): Page 
       if (!enArmure(parts)) return '';
       return h3(e.nom) + `<div class="gs-tuiles gs-armure">${entites(e.elements).map((l) => {
         const pa = elementDe(l.elements, 'puce', 'pa');
-        return `<div class="gs-rangee"><b>${esc(l.nom)}</b>${pa ? `<em>${esc(`${pa.valeur} ${pa.libelle}`)}</em>` : ''}${pucesDeScene(puces(l.elements).filter((p) => p !== pa)
+        return `<div class="gs-rangee"><b>${esc(l.nom)}</b>${pa ? `<em>${esc(`${pa.libelle} ${pa.valeur}`)}</em>` : ''}${pucesDeScene(puces(l.elements).filter((p) => p !== pa)
           .map((p) => ({ nom: p.valeur ?? p.libelle, pale: p.valeur === null, tenue: p.ton === 'reussite', attrs: gesteDeLaPuce(p) })))}</div>`;
       }).join('')}</div>`;
     }

@@ -62,7 +62,6 @@ import {
   auDRRequis,
   type OrigineDuJet,
   palierDuJet,
-  probabiliteDeReussite,
   seuilDeReussite,
   seuilModule,
   type TestResult,
@@ -1229,14 +1228,6 @@ export function jetsEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): JetEnVue[] {
       };
     }),
   }));
-}
-
-/** Les chances, en pour cent, du Test en attente de la ligne `l`, ses sources d'Avantage et de Désavantage comptées ;
- *  `null` sans cible, ou le dé tombé. CRB 024 l.50-54 */
-export function chancesDeLaLigne(l: Pick<Extract<LigneDeJet, { genre: 'test' }>, 'cible' | 'jet' | 'sources'>, cat: Catalogue): number | null {
-  if (l.cible === null || l.jet) return null;
-  const policy = getTestPolicy(cat);
-  return Math.round(100 * probabiliteDeReussite((l.sources ?? []).reduce(avecSource, cibleDuTest(l.cible, 'intermediaire', 0, policy)), policy, cat));
 }
 
 /** Les lignes du jet `j`, celle où son porteur a pris une source avant le dé montrée telle que ce dé la comptera

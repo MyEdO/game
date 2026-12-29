@@ -66,7 +66,7 @@ import {
 } from '../engine/grid';
 import { echelleDe, echelleDuFait, sceneMetresPerTile } from '../geometry/grid';
 import { mirrorPools } from '../engine/advantagePool';
-import { nomDe } from '../engine/nom';
+import { distinguerLesHomonymes, nomDe } from '../engine/nom';
 import { campOf } from '../engine/relations';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
@@ -147,6 +147,7 @@ export function inscrireEnBataille(battle: BattleState, c: Combatant, apresId?: 
   // `baseOrder` peut être LE MÊME tableau que `order` en début de combat : dédoublé, sinon les deux insertions
   // frapperaient le même tableau et l'id y serait DEUX fois (doublon dans l'initiative → clés React en double).
   if (!battle.baseOrder || battle.baseOrder === battle.order) battle.baseOrder = [...battle.order];
+  distinguerLesHomonymes(battle.combatants, [c]);
   battle.combatants.push(c);
   insertAfter(battle.baseOrder, apresId, c.id);
   insertAfter(battle.order, apresId, c.id);

@@ -303,6 +303,18 @@ describe('la première heure à Skeggi', () => {
     expect([rations >= 54, tentes >= 1]).toEqual([true, true]);
   }), 120000);
 
+  it('le groupe arrivé à Pahuax n’a plus à s’y rendre : l’objectif est la cité (MyEdO/game#7976)', () => avec(PRETS[0].id, (j, s) => {
+    const departs = new Map<string, unknown>();
+    JSON.stringify(PAQUET, (_, v) => { if (v?.type === 'setObjective' && v.id === 'le-lac') departs.set(JSON.stringify(v), v); return v; });
+    expect([...departs.values()], 'd’où qu’on l’apprenne').toEqual([...departs.keys()].map(() => expect.objectContaining({ when: { kind: 'position', lieu: { lieu: { id: 'pahuax' } } }, auSolde: expect.objectContaining({ effet: expect.objectContaining({ id: 'la-cite' }) }) })));
+    const { flow } = conteur(j, s, 'envie_riche');
+    flow([...departs.values()][0] as never);
+    const encours = () => s().objectives.filter((o) => ['le-lac', 'la-cite'].includes(o.id)).map((o) => o.id);
+    expect(encours()).toEqual(['le-lac']);
+    flow({ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: 'pahuax' } } }] } as never);
+    expect(encours()).toEqual(['la-cite']);
+  }), 120000);
+
   it('le Test qu’un compagnon passe au site se lit à sa fenêtre, même sans point à dépenser (MyEdO/game#7967)', () => avec(PRETS[0].id, (j, s) => {
     const { parler, clore, flow } = conteur(j, s, 'envie_riche');
     parler('skeggi-cast-away', 'berta', 'r1', 'r1');

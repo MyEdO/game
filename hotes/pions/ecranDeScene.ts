@@ -69,9 +69,14 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
       s.fondDeLaCite.montrer(plan, { cite: vue.cite, chef: (vue.equipe.find((m) => m.rang === 'chef') ?? vue.equipe[0])?.id });
       s.fondDeLaCite.mesurer();
     },
-    /** Assombrit la scène montrée derrière `ecran` ; une page n'attend pas que la scène soit montrée : une partie reprise s'ouvre sur la sienne. */
-    enFond(ecran: EnFond): void {
+    /** Assombrit la scène montrée derrière `ecran` ; une page n'attend pas que la scène soit montrée : une partie reprise s'ouvre sur la sienne ;
+     *  `arrivee` : le décor du lieu où le groupe vient d'arriver, qui prend la place de celui qu'il a quitté. */
+    enFond(ecran: EnFond, arrivee: { decor: Decor; catalogue: Etat['catalogue'] } | null = null): void {
+      if (arrivee) poserUnDecor(s, arrivee.decor, arrivee.catalogue);
       if (s.sol || ecran) poserDevant(s, pageEnFond(ecran, dessins), { moment: momentTenu(), au: 'fond' });
+      if (!arrivee) return;
+      recadrer(s);
+      void peindreLeSol(s, arrivee.decor.id);
     },
     /** Joue `suite` quand la marche en cours arrive, sur-le-champ sans elle ; jamais si un autre geste l'interrompt. */
     aLArrivee: (suite: () => void) => { if (s.marche) s.marche.puis = suite; else suite(); },

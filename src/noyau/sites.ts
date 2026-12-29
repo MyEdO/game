@@ -675,6 +675,11 @@ function refusDAffronterLaGarde(s: Jeu & Partial<CatalogueDeLaPartie>, fouille: 
 
 const RENCONTRE_DE_LA_GARDE = 'garde-du-site';
 
+/** Le groupe qui fuit le combat de ses poursuivants les a semés (`repondreALaPoursuite`) ; rien d'un autre combat. LDB 15 l.94 ; MyEdO/game#7976 */
+export function semerAuCombat(get: Get, set: Set): void {
+  if (get().scene?.encounters.some((r) => r.id === RENCONTRE_DE_LA_GARDE)) for (const def of poursuivants(get())) repondreALaPoursuite(get, set, def);
+}
+
 /** La suite de la victoire sur la garde `def` : elle est franchie, et le groupe revient à la scène `retour`. */
 const victoireSurLaGarde = (retour: Pick<Scene, 'id'>, def: ActivityDef): FlowDeScene => flowFromEffects([
   { type: 'franchirLaGarde', activite: { id: def.id as Id<'activity'> } },

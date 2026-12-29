@@ -27,10 +27,13 @@ import { ev } from '../noyau/combatLog';
 import { MINUTES_PER_DAY, toDate } from '../engine/clock';
 import { turnEconomyStamp } from '../noyau/endTurnGuard';
 import { choixPiegeLame } from '../noyau/combat/defense';
+import { destinEnJeu } from './ecran/finDuCombat';
+import { nomEnVue } from '../noyau/index';
 import { finishVictory } from '../noyau/combat/finDeCombat';
 import { bandRowOfStep, bandStep, choiceStep, monoStep } from '../noyau/rollSeam';
 import { ACTIVITIES, flowStakeRef, offertASonEdition } from '../data';
 import { estUneCle, t } from '../i18n';
+import { garanti } from '../lib/garanti';
 import { avecSigne } from '../lib/avecSigne';
 import type { Bouton, Entite } from './elements';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from '../noyau/banc.testkit';
@@ -288,6 +291,22 @@ describe('la fenêtre du Destin (`fenetre.corps`, `fenetre.gestes`)', () => {
       expect(issues(lent), 'une mort lente ne s’évite pas : survivre ou l’accepter (LDB 17 l.31)').toEqual([['destin', 'issue', 'survivre'], ['destin', 'issue', 'accepter']]);
       expect(issues(ecran('immediate'))).toEqual(issues(lent));
       expect(issues(ecran('hit')), 'un coup qui porte s’évite aussi (LDB 17 l.32)').toEqual([['destin', 'issue', 'eviter'], ['destin', 'issue', 'survivre'], ['destin', 'issue', 'accepter']]);
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('avant les Dégâts, la fenêtre dit qui touche le héros et ce qu’il lui reste de Blessures (MyEdO/game#7976)', () => {
+    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
+    try {
+      const { combatants } = partie.etat().battle!;
+      const [cible, assaillant] = (['heros', 'pnj'] as const).map((k) => combatants.find((c) => (c.kind === 'heros') === (k === 'heros'))!);
+      const etat = { ...partie.etat(), pendingFateSave: { heroId: cible.id, source: 'avantLesDegats', suite: { mode: 'melee' }, cause: { genre: 'coup', assaillantId: assaillant.id } } } as unknown as Jeu;
+      expect(destinEnJeu(etat, 'destin')).toMatchObject([
+        { id: 'destin/enjeu', texte: t('ecran.destin.avantLesDegats.melee', { assaillant: garanti(nomEnVue(etat, assaillant.id), assaillant.id, 'nom'), cible: garanti(nomEnVue(etat, cible.id), cible.id, 'nom') }) },
+        { id: 'destin/blessures', valeur: `${cible.wounds.current} / ${cible.wounds.max}` },
+        { id: 'destin/points', valeur: String(cible.fate ?? 0) },
+      ]);
     } finally {
       partie.fermer();
     }

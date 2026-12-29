@@ -6,6 +6,7 @@ import {
   argentEnMots,
   catalogueDu,
   departEnVue,
+  gagesAVenir,
   humanizeRefus,
   toBrass,
   type Catalogue,
@@ -18,6 +19,11 @@ import { enPhrase, listeEt, t } from '../i18n';
 import { nomDuPreparatif } from './ecran/depart';
 import { boutonDeGeste, type Bouton } from './elements';
 import type { PartieDeLHote } from './jouerLeJeu';
+
+type Partie = ReturnType<PartieDeLHote['partie']['etat']>;
+
+/** Ce que la route elle-même coûte. */
+const FRAIS = ['passages', 'peages', 'auberges'] as const;
 
 /** Un besoin de la route : ce qu'il est, s'il est `couvert`, ce qui s'en dit, comment se nomme ce qui manque, et les gestes qui y répondent. */
 export interface BesoinDeLaRoute { id: string; nom: string; icone: IconId; couvert: boolean; dit: string; manque: string; gestes: Bouton[] }
@@ -53,7 +59,7 @@ function ditDesVivres({ vivres, aller }: DepartEnVue): string {
 /** Les besoins du départ `d`, dans l'ordre où ils tuent. */
 function besoinsDe(d: DepartEnVue, cat: Catalogue): BesoinDeLaRoute[] {
   const de = (...sortes: PreparatifEnVue['sorte'][]) => d.preparatifs.filter((p) => sortes.includes(p.sorte));
-  const ou = (p: PreparatifEnVue): string | null => (p.refus && humanizeRefus(p.refus, cat)) || null;
+  const ou = (p: PreparatifEnVue): string | null => (p.refus && humanizeRefus(p.refus, cat)?.replace(/\.$/, '')) || null;
   const besoin = (id: 'manger' | 'soigner' | 'dormir', ps: readonly PreparatifEnVue[], dit: string): BesoinDeLaRoute[] => {
     const absents = manquants(ps);
     return ps.length ? [{
@@ -85,15 +91,26 @@ function besoinsDe(d: DepartEnVue, cat: Catalogue): BesoinDeLaRoute[] {
   ];
 }
 
+/** Les gages que le départ `d` laisse à payer, que la bourse suffise ou non une fois ses frais payés ; rien sans personne à payer. MyEdO/game#7976 */
+function besoinDesGages(s: Partie, { argent, jours }: DepartEnVue): BesoinDeLaRoute[] {
+  const { noms, semaine, total } = gagesAVenir(s, jours);
+  if (!noms.length) return [];
+  const reste = toBrass(argent.bourse) - FRAIS.reduce((somme, f) => somme + toBrass(argent[f]), 0), couvert = reste >= toBrass(total);
+  return [{
+    id: 'gages', nom: t('ecran.depart.gages'), icone: 'ressource/bourse', couvert, gestes: [], manque: t('ecran.depart.manque.gages'),
+    dit: t(couvert ? 'ecran.depart.gages.oui' : noms.length > 1 ? 'ecran.depart.gages.nonPlusieurs' : 'ecran.depart.gages.non', { qui: listeEt(noms), semaine: argentEnMots(semaine), total: argentEnMots(total) }),
+  }];
+}
+
 /** Les sortes de préparatif qu'un besoin dit déjà. */
 const DITES: ReadonlySet<PreparatifEnVue['sorte']> = new Set(['vivres', 'abri', 'couchage', 'vetement', 'pansement', 'carte', 'orientation'] as const);
 
 /** Le départ que le groupe de `s` prépare ; `null` sans lui. PUR. */
-export function preparatifsEnScene(s: ReturnType<PartieDeLHote['partie']['etat']>): PreparatifsEnScene | null {
+export function preparatifsEnScene(s: Partie): PreparatifsEnScene | null {
   const cat = catalogueDu(s);
   const d = departEnVue({ ...s, catalogue: cat });
   if (!d) return null;
-  const besoins = besoinsDe(d, cat);
+  const besoins = [...besoinsDe(d, cat), ...besoinDesGages(s, d)];
   const manque = besoins.filter((b) => !b.couvert).map((b) => b.manque);
   return {
     titre: t('ecran.depart.titre', { lieu: d.vers }),
@@ -101,7 +118,7 @@ export function preparatifsEnScene(s: ReturnType<PartieDeLHote['partie']['etat']
     besoins, manque: manque.length ? t('ecran.depart.risque', { liste: listeEt(manque) }) : null,
     utiles: achats(manquants(d.preparatifs.filter((p) => !DITES.has(p.sorte)))),
     bourse: d.argent.bourse,
-    frais: (['passages', 'peages', 'auberges'] as const).flatMap((f) => (toBrass(d.argent[f]) > 0 ? [{ nom: t(`ecran.preparatifs.${f}`), montant: d.argent[f] }] : [])),
+    frais: FRAIS.flatMap((f) => (toBrass(d.argent[f]) > 0 ? [{ nom: t(`ecran.preparatifs.${f}`), montant: d.argent[f] }] : [])),
     tout: d.tout && boutonDeGeste('tout', t('ecran.preparatifs.toutAcheter', { prix: argentEnMots(d.tout.prix) }), d.tout.geste, null),
   };
 }

@@ -16773,7 +16773,7 @@
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "le héros reçoit un état Exténué en couvrant la retraite."
+        "effet": "la compagnie s’échappe aussi, mais le héros qui couvre la retraite reçoit un état Exténué."
       }
     ],
     "stakeForm": "descripteur",
@@ -16831,7 +16831,7 @@
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "le héros reçoit un état Exténué en couvrant la retraite."
+        "effet": "la compagnie s’échappe aussi, mais le héros qui couvre la retraite reçoit un état Exténué."
       }
     ],
     "stakeForm": "descripteur",
@@ -16881,7 +16881,7 @@
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "le héros reçoit un état Exténué en couvrant la retraite."
+        "effet": "la compagnie s’échappe aussi, mais le héros qui couvre la retraite reçoit un état Exténué."
       }
     ],
     "stakeForm": "descripteur",
@@ -16936,7 +16936,7 @@
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "le héros reçoit un état Exténué en couvrant la retraite."
+        "effet": "la compagnie s’échappe aussi, mais le héros qui couvre la retraite reçoit un état Exténué."
       }
     ],
     "stakeForm": "descripteur",
@@ -16984,7 +16984,7 @@
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "le héros reçoit un état Exténué en couvrant la retraite."
+        "effet": "la compagnie s’échappe aussi, mais le héros qui couvre la retraite reçoit un état Exténué."
       }
     ],
     "stakeForm": "descripteur",

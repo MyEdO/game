@@ -17,6 +17,8 @@ import {
   fenetreDuJeu,
   formatMoney,
   spellMoney,
+  libelleDuStatut,
+  type Status,
   gardeRobe,
   heureImperiale,
   jourImperial,
@@ -609,6 +611,10 @@ export function puceDElan(id: string, unite: UniteDElan, valeur: string, ton: To
   const nom = libelleDeLUnite('nom', undefined, unite);
   return { ...puce(id, nom, valeur, null, ton), apercu: { nom, texte: libelleDeLUnite('aide', undefined, unite) } };
 }
+
+/** Le Statut `statut`, sous le nom `libelle`, et au survol ce qu'il dit d'une personne. LDB 08 l.9-22 */
+export const puceDeStatut = (id: string, statut: Status, libelle = t('codex.fiche.statut'), ton: Ton = 'neutre'): Puce =>
+  ({ ...puce(id, libelle, libelleDuStatut(statut), null, ton), apercu: { nom: libelle, texte: t('ecran.statut.aide') } });
 
 /** La bourse `libelle` qui contient `montant`, épelé au survol (`spellMoney`). LDB 57 l.25-33 */
 export const puceDeBourse = (montant: Money, libelle = t('ecran.bourse')): Puce => ({ ...puce('bourse', libelle, formatMoney(montant)), apercu: { nom: libelle, faits: spellMoney(montant) } });

@@ -110,6 +110,7 @@ const champs = {
      *  par `src/noyau/codex/registry-sous-titre-null.test.ts`. Ce champ n'infère JAMAIS la
      *  nommé-ité : `isNamed` lit `named`. */
     titre: z.string().nullable(),
+    individu: z.string().optional(),
     named: z.boolean().optional(),
     folder: z.string().nullable(),
     /** Ids de `groups.json` de cette créature (`groupsFor`) : sa CATÉGORIE (« demon », « bete »…) et,
@@ -229,6 +230,7 @@ const doc = document(
       label: 'Sous-titre (Codex)',
       hint: 'Second nom affiché sous le libellé — jamais lu pour détecter un individu nommé (c’est `named` qui le dit)',
     },
+    individu: { label: 'Libellé de l’individu', hint: 'Nom singulier d’un seul corps, quand le livre titre la fiche au pluriel', texte: { regime: 'designation' } },
     named: { label: 'Individu nommé', hint: 'Source unique de la nommé-ité (vs créature générique) — éditable au Codex' },
     folder: {
       label: 'Catégorie Codex',

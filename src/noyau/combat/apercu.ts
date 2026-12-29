@@ -85,8 +85,6 @@ export interface AttackPreview extends Pick<CibleMesuree, 'sources'> {
   clamped?: number;
   /** Dégâts d'arme (Force incluse) AVANT le DR du jet. */
   dmg: number;
-  /** Le solde d'Avantage attendu du jet (`soldeAttendu`), que lit la Localisation visée ; absent sans jet possible. */
-  soldeAttendu?: number;
 }
 export function previewAttack(
   get: Get<JeuAvecCatalogue>,
@@ -132,7 +130,7 @@ export function previewAttack(
     weapon, kind, inRange, blocked: null,
     ...cibleMesuree(line), base: line.base, mods: line.mods,
     ...(modsDR.length ? { modsDR } : {}),
-    dmg, soldeAttendu: solde, difficulty: line.difficulty,
+    dmg, difficulty: line.difficulty,
     ...(line.difficultyCombined != null ? { difficultyCombined: line.difficultyCombined } : {}),
     ...(line.difficultyParts ? { difficultyParts: line.difficultyParts } : {}),
   };

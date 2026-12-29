@@ -2,7 +2,7 @@
 /** L'écran de la grande scène (`monterLEcranDeScene`, MyEdO/game#7827) : le groupe marche le long de son chemin, ce qui
  *  l'attend s'ouvre à son arrivée, ses sorties se pressent. Scène et carte CONSTRUITES. */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc } from '../../src/noyau/banc.testkit';
 import { engage } from '../../src/noyau/creation/engagement.testkit';
 import { lieuDeTest } from '../../src/engine/lieuDeTest.testkit';
 import { emptyScene } from '../../src/noyau/monde/scene';
@@ -238,6 +238,16 @@ it('une partie reprise s’ouvre sur sa page, sans scène montrée encore ; ferm
   expect(racine.classList.contains('en-fond')).toBe(false);
   ecran.enFond({ compagnie: page });
   expect([racine.classList.contains('en-fond'), racine.querySelectorAll('.gs-compagnon').length]).toEqual([true, 2]);
+});
+
+it('au bout d’un voyage, la page se pose devant le lieu où l’on arrive ; la scène rendue y remet le groupe (#7976)', () => {
+  const { racine, ecran, montrer } = aLEcran();
+  const groupe = () => racine.querySelectorAll('.pion.camp-heros').length;
+  const parti = groupe();
+  ecran.enFond({ compagnie: page }, { decor: emptyScene('ruine', 6, 6), catalogue: catalogueDuBanc() });
+  expect([racine.classList.contains('en-fond'), groupe(), racine.querySelectorAll('.gs-sortie').length]).toEqual([true, 0, 0]);
+  montrer(2);
+  expect([racine.classList.contains('en-fond'), groupe()]).toEqual([false, parti]);
 });
 
 it('la page du groupe se pose devant la scène assombrie : ses membres debout, ce que porte celui que l’on a choisi, ses rôles au départ d’un voyage', () => {

@@ -67,6 +67,7 @@ export {
   spellMoney,
   toBrass,
   type Money,
+  type Status,
 } from '../engine/money';
 export { actorStatus } from '../engine/social';
 export { joursALaTable, rationCount, vivresAssuresParmi } from '../engine/provisions';
@@ -817,7 +818,6 @@ export { sceneSun } from './monde/soleil';
 export {
   consequencesDeLEtape,
   faitsDeLEtape,
-  chancesDeLaLigne,
   jetsEnVue,
   libelleDeLaLigne,
   libelleDuSoin,
@@ -827,6 +827,7 @@ export {
   type JetEnVue,
   type LigneDeJet,
 } from './jetsEnVue';
+export { chancesDeLaLigne, ligneDeLApercu } from './ligneDeJet';
 export { tonDuFait } from './recapLine';
 export { defenseAttendueDe, fenetreDAttaque, type FenetreDAttaque } from './fenetreDAttaque';
 export { fenetreDIncantation, niDuSortPour, type FenetreDIncantation, type IssueDuLancer } from './fenetreDIncantation';
@@ -1173,7 +1174,7 @@ export {
   type RetraitsDElagage,
 } from './persistance/elagage';
 export { refusDuProfil, type ProfilsDeCompagnie, type RecrueDuProfil } from './profilsDeCompagnie';
-export { contratDeLEngage, coutDeLaSemaine, gagesDuGroupe, repasPayes } from './gages';
+export { contratDeLEngage, coutDeLaSemaine, gagesAVenir, gagesDuGroupe, repasPayes } from './gages';
 export { engagementDeLaRecrue } from './piloteDesCompagnies';
 export type { Livre } from '../data/schemas/catalogue/composition';
 export { campDe } from './camps';

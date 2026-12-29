@@ -8,7 +8,6 @@ import {
   armesDuCombattant,
   bandeCourante,
   catalogueDu,
-  chancesDeLaLigne,
   codexLookupById,
   combattantsAPlacer,
   compagnieParId,
@@ -164,15 +163,6 @@ function defense(etat: Partie, p: Projection, corps: readonly Element[]): Elemen
     ...opposition(vu, repond ? vu!.lignes.indexOf(repond) : 1, tenu?.ton === 'reussite', true),
     ...(issue ? [{ ...issue, id: 'issue' }] : []),
   ];
-}
-
-/** Les `reglages` de la Défense, chaque réaction à ses chances. */
-function chancesDesReactions(etat: Partie, reglages: Fenetre['fenetre.reglages']): Fenetre['fenetre.reglages'] {
-  const reaction = fenetreDeDefense(etat)!.reaction;
-  if (!reaction) return reglages;
-  const chances = reaction.options.map((o) => chancesDeLaLigne({ cible: o.cible, jet: null, sources: o.sources }, catalogueDu(etat)));
-  return reglages.map((e) => (e.type === 'choix' && e.libelle === reaction.libelle && e.valeurs.length === chances.length
-    ? { ...e, valeurs: e.valeurs.map((b, k) => (chances[k] === null ? b : { ...b, detail: t('ecran.enScene.chances', { chances: chances[k] }) })) } : e));
 }
 
 /** Un Coup Critique révélé : celui dont c'est le tour à gauche s'il ne le subit pas, le touché à droite, sa partie marquée ; au centre, le nom de
@@ -374,7 +364,7 @@ export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADe
     'fenetre.titre': [ligne('titre', titre)], 'fenetre.etape': situe ? [ligne('etape', fenetre.etape!)] : [],
     'fenetre.corps': c, 'fenetre.reglages': r, 'fenetre.gestes': g,
   });
-  if (etape?.meta?.defense && fenetreDeDefense(etat)) return rendre(defense(etat, p, corps), chancesDesReactions(etat, reglages));
+  if (etape?.meta?.defense && fenetreDeDefense(etat)) return rendre(defense(etat, p, corps), reglages);
   const testeur = places(jetsDe(corps)).get('jet');
   if (testeur) {
     const repond = places(corps).has('defense');

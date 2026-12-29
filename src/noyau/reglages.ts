@@ -25,7 +25,7 @@ export interface ChoixNomme<V extends string | number | boolean = string> {
   parametre?: string;
   libelle: string;
   choisie: V | null;
-  options: { valeur: V | null; libelle: SansMarqueNonAffichable; refus?: RaisonDuRefus | null }[];
+  options: { valeur: V | null; libelle: SansMarqueNonAffichable; detail?: string; refus?: RaisonDuRefus | null }[];
 }
 
 /** Une sélection d'une fenêtre : le geste qui la règle, son libellé, les valeurs retenues et les options offertes, chacune
@@ -76,7 +76,7 @@ export function reglagesDesElements(fenetre: object | null): Reglage[] {
     if ('choisies' in e) return { geste: e.geste, libelle: e.libelle, courant: e.choisies, valeurs: e.options.map((o) => ({ valeur: o.valeur, libelle: o.libelle, refus: o.refus })), bornes: null, note: null };
     if ('bornes' in e) return { geste: e.geste, libelle: e.libelle, courant: e.courante, valeurs: null, bornes: e.bornes, note: null };
     return 'options' in e
-      ? { geste: e.geste, ...(e.parametre ? { parametre: e.parametre } : {}), libelle: e.libelle, courant: e.choisie, valeurs: e.options.map((o) => ({ valeur: o.valeur, libelle: o.libelle, refus: o.refus ?? null })), bornes: null, note: null }
+      ? { geste: e.geste, ...(e.parametre ? { parametre: e.parametre } : {}), libelle: e.libelle, courant: e.choisie, valeurs: e.options.map((o) => ({ valeur: o.valeur, libelle: o.libelle, refus: o.refus ?? null, ...(o.detail ? { detail: o.detail } : {}) })), bornes: null, note: null }
       : { geste: e.geste, libelle: e.libelle, courant: e.active, valeurs: null, bornes: null, note: e.note };
   });
 }

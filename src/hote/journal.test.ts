@@ -10,6 +10,7 @@ import {
   entreeDeConsequencePerdue,
   entreeDeDonnee,
   entreeDeJalon,
+  entreeDeNarration,
   entreeDEtapeDuSort,
   type CompteDeFlux,
   type Piste,
@@ -73,6 +74,7 @@ import { DIFFICULTE_PAR_DEFAUT, type CauseDuDeces, type CharKey, type Difficulty
 import { constaterDeces, entiteDeLaCause } from '../engine/fortune';
 import { sortirDeLaRencontre } from '../engine/conditions';
 import type { VainqueurOppose } from '../engine/tests';
+import { deEnBref } from './desAuJournal';
 import { RESERVES, redigerLEntree, texteDeLaPiste, texteDuCompte, texteDuJalon, tonDeLEntree } from './journal';
 import type { TavernGameResult } from '../engine/tavernGame';
 import type { CodexTarget } from '../engine/ruleRefs';
@@ -218,7 +220,7 @@ describe('le journal rédige la Faim et la Soif (LDB 18 l.338-342)', () => {
     expect(phrases).toEqual([
       ['Cobaye est affamé : −10 en Force et en Endurance.', 'echec'],
       ['Cobaye dépérit : −10 à toutes les autres Caractéristiques.', 'echec'],
-      ['Cobaye mange enfin à sa faim — les effets de la faim se dissipent.', 'reussite'],
+      ['Cobaye mange enfin à sa faim et reprend des forces.', 'reussite'],
       ['Cobaye a la gorge sèche : −10 en Intelligence, Force Mentale et Sociabilité.', 'echec'],
       ['Cobaye se déshydrate : −10 à toutes les autres Caractéristiques.', 'echec'],
       ['Cobaye se désaltère — les effets de la soif se dissipent.', 'reussite'],
@@ -317,6 +319,12 @@ describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)',
     expect(redigerLEntree(opposition('egalite'))).toBe('Gobelin (Force/Athlétisme) 33/40 (DR +0) vs Brawn (Endurance — Étreinte) 21/55 (DR +3) — égalité, rien ne se passe.');
     // LDB 62 l.280
     expect(redigerLEntree(opposition('defenseur', 1))).toBe('Gobelin (Force/Athlétisme) 33/40 (DR +0) vs Brawn (Endurance — Étreinte) 21/55 (DR +3+1) — Brawn l’emporte.');
+    expect(deEnBref(opposition('defenseur'))).toBe('Gobelin (Force/Athlétisme) contre Brawn (Endurance — Étreinte) : Brawn l’emporte.');
+  });
+
+  it('en bref, un dé dit qui teste quoi et son issue ; ce qui n’est pas un dé n’a pas de forme brève (#7976)', () => {
+    expect([jet(campDe('endurance'), true), jet(campDe('force', { roll: 78, dr: -5 }, 'difficile'), false), jet({ ...campDe('endurance'), nom: null }, true), entreeDeNarration(fixtureText('Vous entrez.'))].map(deEnBref))
+      .toEqual(['Brawn — Test d’Endurance : réussi.', 'Brawn — Test de Force : échec.', 'Test d’Endurance : réussi.', null]);
   });
 
   it('un dé nu : son total, avec son unité, porteur ou non', () => {
@@ -379,7 +387,7 @@ describe('le journal rédige un coup (#4574)', () => {
   it('un coup sans touche se dit par son issue', () => {
     expect(redigerLEntree({ sorte: 'coup', issue: { genre: 'manque', ...camps } })).toBe('Brawn manque Gobelin.');
     expect(redigerLEntree({ sorte: 'coup', issue: { genre: 'rateEtAvantage', ...camps, unite: 'avantage', n: 1 } })).toBe('Brawn rate son attaque ; Gobelin gagne +1 Avantage.');
-    expect(redigerLEntree({ sorte: 'coup', issue: { genre: 'rateEtAvantage', ...camps, unite: 'momentum', n: 3 } })).toBe('Brawn rate son attaque ; Gobelin gagne +3 Élan.');
+    expect(redigerLEntree({ sorte: 'coup', issue: { genre: 'rateEtAvantage', ...camps, unite: 'momentum', n: 3 } })).toBe('Brawn rate son attaque ; Gobelin gagne l’Élan.');
     expect(redigerLEntree({ sorte: 'coup', issue: { genre: 'echangeNeutre', ...camps } })).toBe("Échange neutre : ni Brawn ni Gobelin ne prend l'avantage.");
     // EERC 030 l.39
     expect(redigerLEntree({ sorte: 'coup', issue: { genre: 'localisationAbsente', ...camps, lieu: 'tete' } })).toBe('Brawn touche Gobelin (Tête), mais cette Localisation est absente : le coup rate.');
@@ -983,7 +991,7 @@ describe('le journal rédige une progression acquise, chose par chose, et la dé
     ['le passage reconnu', acquis({ quoi: 'passage', carriere: { id: 'carriere-du-banc', nom: 'Carrière du banc' }, niveau: 2 }), 'On reconnaît ce que Cobaye a fait : Carrière du banc (niv. 2), à prendre sur sa fiche.'],
     ['le palier de prothèse', acquis({ quoi: 'palier', objet: { id: 'prothese-du-banc', nom: fixtureText('Crochet du banc') }, palier: fixtureText('Palier du banc') }),
       "Cobaye s'entraîne à Crochet du banc — Palier du banc."],
-    ['les PX dépensés', { genre: 'px', ...sur, valeur: -100 }, 'Cobaye perd 100 PX (Source du banc).'],
+    ['les PX dépensés', { genre: 'px', ...sur, valeur: -100 }, 'Cobaye dépense 100 PX (Source du banc).'],
     ['les PX gagnés', { genre: 'px', ...sur, valeur: 50 }, 'Cobaye gagne 50 PX (Source du banc).'],
   ])('%s', (_cas, f, texte) => {
     expect(redigerLEntree(entreeDeFait(heros(), f, { libelle: fixtureText('Source du banc') }))).toBe(texte);

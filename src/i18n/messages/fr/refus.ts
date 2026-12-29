@@ -647,7 +647,7 @@ export const refus = {
   'refus.etatVerrouille': 'l’État est verrouillé',
   'refus.determinationInterdite': '{qui} ne peut pas dépenser de Détermination ({source}).',
   'refus.sansDetermination': 'aucun point de Détermination',
-  'refus.etatNonPorte': 'l’État n’est pas porté',
+  'refus.etatNonPorte': 'cet état n’est pas en cours',
   'refus.guerisonReservee': 'Sa nature lui interdit de guérir ainsi',
   'refus.sourceEnMouvement': '{qui} avance : le pied ne se dégage qu’à l’arrêt.',
   'refus.sansLameAPortee': '{qui} n’a aucune lame à portée de main.',

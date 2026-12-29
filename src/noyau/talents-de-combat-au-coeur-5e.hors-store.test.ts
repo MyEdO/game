@@ -354,12 +354,9 @@ describe('ce que le porteur change à son arme et à la défense adverse', () =>
   it('Careful Strike : l’aperçu de l’attaque visée tient compte de l’Avantage attendu (CRB 021 l.101)', () => {
     const { H, E } = duel();
     apprendre(vif(H), VISEUR);
-    const dr = () => {
-      const p = previewAttack(banc.getState, vif(H), vif(E), 'tete');
-      return [p.modsDR?.find((l) => l.ref?.id === 'viser-une-localisation')?.dr ?? 0, (p.soldeAttendu ?? 0) > 0];
-    };
-    expect(dr()).toEqual([-1, false]);
+    const dr = () => previewAttack(banc.getState, vif(H), vif(E), 'tete').modsDR?.find((l) => l.ref?.id === 'viser-une-localisation')?.dr ?? 0;
+    expect(dr()).toBe(-1);
     poserLElan(vif(H), 1);
-    expect(dr()).toEqual([0, true]);
+    expect(dr()).toBe(0);
   });
 });

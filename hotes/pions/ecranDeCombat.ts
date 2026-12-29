@@ -33,7 +33,8 @@ import { idDuRang, montrerLaZone, poserLaMain, RANGS_A_JOUER, retirerLaMain } fr
 import { offrirLesPortes, porterLesOffresDuChamp } from './offresDuChamp';
 import { auDoigt, encore, montrerLaCase } from './toucherDesCases';
 import { cleDuJeu } from '../../src/hote/fenetreDeCombat';
-import { libelleDeLaSource, redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
+import { libelleDeLaSource } from '../../src/hote/desAuJournal';
+import { redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
 import { deploiementEnVue, solDuTourEnVue, type CombattantProjete, type SolDuTourEnVue, type ViseeDuSol } from '../../src/hote/projection';
 import { esc, jauge, plaque, portrait, rondsDuZoom, ruban } from '../kit/kit';
 import { reconnaitreLesGestes, zoomDuChamp } from '../kit/gestes';

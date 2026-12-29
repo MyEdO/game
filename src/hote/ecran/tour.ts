@@ -43,6 +43,7 @@ import {
   aAgiCeRound,
   humanizeRefus,
   libelleDElan,
+  ligneDeLApercu,
   depenseOfferteDe,
   faitsDeLancement,
   verbeDeJetDe,
@@ -202,7 +203,7 @@ export function apercuDe(etat: Jeu & { readonly catalogue?: Catalogue }, c: Comb
   const sujet = attaque && actif && attackTestOf(actif, attaque.weapon, attaque.kind, { cat: catalogueDu(etat) });
   const page = attaque && actif && sujet && jetDuDuel(etat, 'jet', {
     genre: 'test', id: 'jet', etat: 'aJouer', reference: referenceDuSujet(sujet), qui: actif.id, test: testSkillLabel(sujet) ?? attaque.weapon.label,
-    cible: attaque.target, jet: null, mods: attaque.mods, modsDR: attaque.modsDR, sources: attaque.sources, composition: attaque,
+    cible: ligneDeLApercu(attaque, catalogueDu(etat)).cible, jet: null, mods: attaque.mods, modsDR: attaque.modsDR, sources: attaque.sources, composition: attaque,
   });
   const visee = a.cible !== null && porteurEnVue(etat, a.cible) ? porteurParId(etat, a.cible) : null;
   const victime = a.cible === null ? undefined : porteurParId(etat, a.cible);
@@ -471,5 +472,5 @@ export function influenceExpliquee<E extends Element>(e: E, g: GesteDeLaFenetre 
   const [reserve, id, champ] = DEPENSE_DE_L_INFLUENCE[verbe] ?? [];
   const depense = reserve && id ? depenseOfferteDe(reserve, id, cat) : undefined;
   if (!champ || !depense || !testeur) return e;
-  return { ...e, apercu: { nom: depense.label, ...(verbe === 'relancer' && gratuite(g.rangee) ? {} : { lignes: [{ nom: t('ecran.jet.cout'), valeur: t('ecran.jet.cout.point', { reserve: t(RESERVES[champ(testeur)].libelle) }) }] }), ...(depense.desc ? { texte: depense.desc } : {}) } };
+  return { ...e, apercu: { nom: depense.label, ...(verbe === 'relancer' && gratuite(g.rangee) ? {} : { lignes: [{ nom: t('ecran.jet.cout'), valeur: t(reserve === 'resilience' ? 'ecran.jet.cout.pointDefinitif' : 'ecran.jet.cout.point', { reserve: t(RESERVES[champ(testeur)].libelle) }) }] }), ...(depense.desc ? { texte: depense.desc } : {}) } };
 }

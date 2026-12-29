@@ -48,17 +48,15 @@ export const combat = {
   'defense.awaiting': 'En attente de la Défense de {cible}.',
   // Action de la modale d'attaque quand la Défense s'interpose : elle passe la main, n'applique rien (#1765).
   'defense.passerLaMain': 'Passer à la Défense',
-  'defense.secondaire': '{arme} (2nde)',
+  'defense.secondaire': '{arme} (autre main)',
   // Les choix de la Défense (`fenetreDeDefense`) et la raison qui ferme chacun. AA 13 l.84 ; LDB 10 l.1037 ; LDB 13 l.123.
   'defense.porteBouclier': 'Porte-bouclier ({cout})',
   'elan.reglage.depense.momentum': 'Élan dépensé',
   // Fenêtre d'attaque — libellés lus par `fenetreDAttaque` (`noyau/fenetreDAttaque.ts`), le web et tout hôte.
   // Dégâts d'arme avant le DR du jet : en-tête de la fenêtre web et réticule du stage (`gameIso/stage/AimOverlay.tsx`).
   'attaque.degats': 'Dégâts +{dmg}',
-  'attaque.armeSecondaire': '{arme} (2nde {penalite})',
   'attaque.auHasard': 'Au hasard',
   'attaque.toucheAuHasard': 'Le tir touche au hasard : {victimes}.',
-  'attaque.lieuVise': '{lieu} ({montant})',
   'attaque.tas.armee': 'Dans le tas — armée',
   'attaque.tas.armeeBonus': 'Dans le tas — armée ({bonus})',
   'attaque.tas.sansObjet': 'Dans le tas — sans objet sur cette cible',
@@ -413,7 +411,7 @@ export const combat = {
   'elan.cout.momentum': '{cout} Élan',
   'elan.coutEnToutesLettres.avantage': '{cout} Avantage',
   'elan.gain.avantage': '+{n} Avantage',
-  'elan.gain.momentum': '+{n} Élan',
+  'elan.gain.momentum': 'l’Élan',
   // ── PASTILLES D'ENTITÉ (spec HUD zone 4) : ce qu'une chose du champ offre, dit au joueur.
   'pastille.nGestes': '{n} gestes',
   'pastille.intitule': 'Que faire ?',

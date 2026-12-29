@@ -129,6 +129,10 @@ const partiesDe = ({ locs = [] }: Objet): string => listeEt((['tete', 'corps', '
 
 /** Les Dégâts de `it` ; aucun pour ce qui n'en fait pas. */
 const degatsDe = (it: Objet): string | null => (it.damage && !('aucun' in it.damage) ? damageString(it.damage).replace(/^\+(?=BF)/, '') : null);
+/** Les Dégâts de `it` dits en toutes lettres : ce que la Force y met, puis ce que l'arme ajoute. */
+const degatsEnMots = (it: Objet): string[] => (it.damage && 'plusBF' in it.damage && it.damage.plusBF
+  ? [t('ecran.comptoir.degatsDeForce', { plat: it.damage.flat ? ` ${avecSigne(it.damage.flat)}` : '' })]
+  : degatsDe(it) ? [t('ecran.comptoir.degats', { degats: degatsDe(it)! })] : []);
 const auLivre = (collection: 'qualities' | 'spells', id: string, nom: string, cat: Catalogue): QualiteAuComptoir => ({ nom, apercu: apercuDuRenvoyable(renvoyable(collection, id, nom, cat), cat) });
 const qualitesDe = (it: Objet, cat: Catalogue): QualiteAuComptoir[] => (it.qualities ?? []).map((q) => auLivre('qualities', q.id, refLabelSousCatalogue('qualities', q, undefined, cat), cat));
 
@@ -146,7 +150,7 @@ function enDetail({ objet: it, sorte, groupe }: ObjetAuComptoir): string {
   return [
     ...(sorte === 'armure' ? [groupe?.nom ?? '', t('ecran.comptoir.protege', { pa: it.pa ?? 0, ou: partiesDe(it) })] : []),
     ...(typeof it.range === 'number' ? [t('ecran.comptoir.porteeEnMots', { portee: rangeSpecLabel(it.range)! })] : it.range ? [t('ecran.comptoir.porteeDuBras', { n: it.range.bf })] : it.reach ? [t('ecran.comptoir.allonge', { allonge: it.reach.toLowerCase() })] : []),
-    ...(degatsDe(it) && sorte !== 'bouclier' ? [t('ecran.comptoir.degats', { degats: degatsDe(it)! })] : []),
+    ...(sorte === 'bouclier' ? [] : degatsEnMots(it)),
     ...(it.hands === 2 ? [majuscule(t('ecran.comptoir.deuxMains'))] : []),
     t('ecran.comptoir.encombrement', { n: it.enc }),
   ].filter(Boolean).join('. ');

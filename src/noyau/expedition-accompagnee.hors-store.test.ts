@@ -571,6 +571,28 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
     }
   }, 120_000);
 
+  it.each([['fuite', []], ['defaite', [FOUILLES.poursuite]]] as const)('%s au combat des poursuivants : ce qui poursuit encore le groupe (MyEdO/game#7976)', (over, restent) => {
+    const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU, {}, { scenes: [ruinesATenir()] });
+    try {
+      defricheurs(o);
+      resoudreLeTour(o);
+      const { derivee } = enScene(o, (d) => {
+        envoyerAuSiege(d, 'entrerAuSite');
+        envoyerAuSiege(d, 'fouillerLeSite', 'r1', FOUILLES.sansTest);
+        draineCascade(() => d.partie.etat());
+        envoyerAuSiege(d, 'affronterLaGarde', FOUILLES.poursuite);
+        const battle = d.partie.etat().battle!;
+        garanti(jeuBranche(), 'jeu', 'partie branchée').set({ battle: { ...battle, over }, pendingCascade: null });
+        envoyerAuSiege(d, 'fenetreFermer', over);
+        expect(poursuitesEnVue(d.partie.etat()).map((p) => p.activite)).toEqual(restent);
+        return null;
+      });
+      derivee.partie.fermer();
+    } finally {
+      o.partie.fermer();
+    }
+  }, 120_000);
+
   it('des morts ne sont plus poursuivis : le site se quitte (MyEdO/game#7442)', () => {
     const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU, {}, { scenes: [ruinesATenir()] });
     try {

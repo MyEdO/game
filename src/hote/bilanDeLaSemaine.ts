@@ -6,6 +6,7 @@
 import {
   buildAdvancementView,
   campEnVue,
+  catalogueDu,
   argentEnMots,
   fromBrass,
   lieuDuGroupe,
@@ -24,11 +25,13 @@ import {
   type EntreeDuJournal,
   type Money,
 } from '../noyau/index';
+import { regle } from '../data/schemas/catalogue/catalogue';
 import { enPhrase, enTete, listeEt, nomEtNombre, t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import { bandeEnScene, groupeEnScene, type MembreDeLaBande } from './enScene';
 import type { PartieDeLHote } from './jouerLeJeu';
-import { libelleDeLaSource, libelleDeLObjetPossede, nomDeLAcquis, redigerLEntree, redigerSansRattache, seLitAuSiege } from './journal';
+import { libelleDeLaSource } from './desAuJournal';
+import { libelleDeLObjetPossede, nomDeLAcquis, redigerLEntree, redigerSansRattache, seLitAuSiege } from './journal';
 import { raconter } from './nouvelles';
 import { effetDe, enTeteEtSuite, jourDit } from './semaine';
 
@@ -205,6 +208,8 @@ function quartiersDe(entrees: readonly EntreeDuJournal[], s: Partie): BilanDeLaS
 function mouvementsDe(entrees: readonly EntreeDuJournal[], s: Partie): { de: string; nom: string; sous: number }[] {
   const membres = new Set(membresDeLaCompagnieDuGroupe(s).map((h) => h.id));
   const pot = new Set(porteursDuPot(s, membresDeLaCompagnieDuGroupe(s)).map((h) => h.id));
+  // Qui est parti en chemin payait avec les autres, sauf s'il tenait sa bourse.
+  if (!regle('solde-des-hommes-de-main', catalogueDu(s))) for (const e of entrees) if (e.sorte === 'fait' && e.fait.genre === 'gages' && e.fait.depart && !membres.has(e.fait.cible)) pot.add(e.fait.cible);
   const ouverture = entrees.findIndex((e) => e.sorte === 'jalon' && e.jalon.flux === 'interlude' && e.jalon.moment === 'ouverture');
   const estAvance = (i: number): boolean => i < ouverture;
   const payes = (avance: boolean): number => new Set(entrees.flatMap((e, i) => (e.sorte === 'fait' && e.fait.genre === 'gages' && e.fait.valeur > 0 && estAvance(i) === avance && !pot.has(e.fait.cible) ? [e.fait.cible] : []))).size;
