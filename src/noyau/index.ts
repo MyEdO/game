@@ -813,6 +813,7 @@ export {
   visionDuMonde,
 } from './visionDuGroupe';
 export { campDuGroupe } from './visionState';
+export { sourcesDesSoinsTenus } from './effets/soins';
 export { marquesDuCombattant, type MarqueDEtat } from './marquesDesEtats';
 export { fxDuLieu, meteoSurLesBandes, voilesDuLieu, type FxDuLieu } from './monde/meteo';
 export { meteoDuLieu, type MeteoDuLieu } from './meteoDuLieu';

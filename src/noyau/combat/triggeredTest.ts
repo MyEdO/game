@@ -163,6 +163,7 @@ import { jouerLesClotures, confierLaSuite, comptePorteursDeSuite } from '../effe
 import { brancheDeLEtape, offreAuDecideur, refusDeLaBranche, detailDeBranche } from '../effets/branches';
 import { jouerSurLeNavire } from '../effets/feuille';
 import { MAIN_RENDUE } from '../effets/marche';
+import { perdreLesSoins } from '../effets/soins';
 import { openWaterExposure } from '../effets/exposition';
 import { placeCombatant, terrainSousLeCorps } from '../monde/spawn';
 import { apaiserUnTourbillon } from './tourbillon';
@@ -1909,6 +1910,7 @@ export function handleConditionGained(get: Get, set: SetFn, c: Combatant, name: 
     enfilerAuJournal(get, set, lines, c.id);
     if (battle) resolveFreeAttacks(get, set, c, 'onGainCondition', adversaireAuContact(get, c), { conditionName: name });
     if (battle) interrompreParUnEtat(get, set, c, name);
+    perdreLesSoins(get, set); // LDB 43 l.97
     subirEnSelle(get, set, c, name, faits.source);
     lacherPrise(get, set, c, name);
   } finally {

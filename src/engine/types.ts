@@ -2335,7 +2335,7 @@ export interface Combatant {
   nightmares?: boolean;
   /** Les pertes de Caractéristique qui se regagnent (`charDamage.regain`), `reste` à regagner. LRCC 23 l.303 */
   caracteristiquesPerdues?: { characteristic: CharKey; reste: number; regain: import('../data/schemas/grammaire/valeurs/des').RegainDeCaracteristique }[];
-  /** La minute où finit le soin qu'il donne ou reçoit (`ScheduledEffect.interruptible`), levée par toute Blessure perdue. LDB 43 l.20 */
+  /** La minute où finit le soin qu'il donne ou reçoit, ou sa prière (`ScheduledEffect.interruptible`), levée par toute Blessure perdue. LDB 43 l.20, l.97 */
   soinJusqua?: number;
   /** CRB 038 l.31. Perte réelle encore sans soin depuis la dernière clôture de journée. */
   plaieOuverte?: boolean;

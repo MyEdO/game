@@ -98,7 +98,7 @@ import { placerLeCouple } from '../monde/spawn';
 import { refuserGeste } from '../refusVisible';
 import { flowFromEffects } from '../monde/flow';
 import type { FlowTest, ConditionCtx, ArretDeFlow, ResteDuFlow } from '../../engine/flowCore';
-import { flowEffects, evalCondition, executerFlow, repartitionHorsDuLancer, EMPTY_FLOW, optionDOffice, testFlow } from '../../engine/flowCore';
+import { evalCondition, executerFlow, repartitionHorsDuLancer, EMPTY_FLOW, optionDOffice, testFlow } from '../../engine/flowCore';
 import { hebergerLePnjGarde, removeEntity } from '../combatPlacement';
 import { engendrer, refusDEngendrer } from '../engendrer';
 import { denouerLesReponsesEchues, intriguer, refusDIntriguer } from '../intrigueFlow';
@@ -143,8 +143,9 @@ import type { RaisonDuRefus } from '../../engine/journal';
 import type { SignalDeSuite } from './marche';
 import { gearFromEffects, donnerLObjet } from './butin';
 import { confierLaSuite, jouerLesClotures, comptePorteursDeSuite } from './suites';
-import { jouerFlowEntier, soinRompu, MAIN_RENDUE } from './marche';
+import { jouerFlowEntier, MAIN_RENDUE } from './marche';
 import { eteindreLeFoyer } from './echeances';
+import { direLeSoinPerdu, soinRompu } from './soins';
 import { lierLaSuite, tirageDuDon, pousserUnDeDuMonde, ouvrirChute, ouvrirLesEcheances, jouerDesOps } from './ops';
 import type { EffectEnv } from './environnement';
 import { priantDeLaPetitePriere, soigneurDuSoinPayant } from './soinPayant';
@@ -340,8 +341,7 @@ export function jouerEffetsProgrammes(get: Get, set: SetFn, entrees: ScheduledEf
     const commune = s.participant === undefined;
     if (drapeaux.some(({ participant, flags }) => (commune || participant === s.participant) && s.cancelFlag && flags[s.cancelFlag])) continue;
     if (soinRompu(get(), s)) {
-      const [feuille] = s.flow ? flowEffects(s.flow) : [];
-      get().ecrireAuJournal(entreeDeConsequencePerdue({ libelle: dataLabel((feuille?.type === 'ops' && feuille.label) || t('eff.titreDEvenement')) }, 'repos'));
+      direLeSoinPerdu(get, s);
       continue;
     }
     // Reconstitution DIFFÉRÉE (Gardien éternel) : ré-invoque la créature programmée à la mort, près de sa

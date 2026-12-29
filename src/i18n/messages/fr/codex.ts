@@ -1663,6 +1663,7 @@ export const codex = {
   'codex.op.octroiDeSymptome.sansContagion': ', sans contagion',
   'codex.op.octroiDeSymptome.echelon': 'développe le symptôme {nom} ({severite})',
   'codex.op.differe.interruptible': ' (perdu si un combat, une Blessure ou un départ l’interrompt)',
+  'codex.op.differe.priere': ' (perdu si un combat, un départ, ou une Blessure ou une autre Action du lanceur l’interrompt)',
   'codex.op.differe': 'déclenche plus tard : {ops}',
   'codex.op.retraitDePoste': "perd une pièce d'artillerie de la première famille qu'il porte ({familles})",
   'codex.op.jauge': '{jauge} {delta}',

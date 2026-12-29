@@ -82,6 +82,7 @@ import { distanceEntre } from '../../engine/grid';
 import { chargerLesArmesDuCombattant } from '../../engine/items/armesDuPorteur';
 import { groupeAuxAguets } from '../travelPostes';
 import { startAdvantagePools } from './advantagePool';
+import { perdreLesSoins } from '../effets/soins';
 
 /**
  * SURPRISE NAVALE (couche Mer) traduite en AVANTAGE DE POSITION — PAS de tour gratuit (une coque n'a ni Action ni
@@ -235,9 +236,10 @@ export function ouvrirUnCombat(get: Get, set: Set, encounterId: string, onVictor
   // Qui entre au combat quitte son siège, dans la même écriture que la pose du combat.
   const deboutScene = releaseSeatsOfCombatants(get().scene, combatants, get().party);
   get().marquerUnCombatOuvert();
+  perdreLesSoins(get, set, () => true); // LDB 43 l.20, l.97
   // La rencontre est celle du GROUPE : chaque membre, entrant ou non, y repart de ses compteurs (`compteursDeRencontreRemis`).
   // #5347 ; MyEdO/game#5204
-  set({ ...resetFields('combatStart'), ...(opts?.convoi ? { cargoRaid: true } : {}), battle, mode: 'battle', scene: deboutScene, scheduledEffects: get().scheduledEffects.filter((e) => !e.interruptible), party: get().party.map((h) => compteursDeRencontreRemis(h, get().catalogue)) });
+  set({ ...resetFields('combatStart'), ...(opts?.convoi ? { cargoRaid: true } : {}), battle, mode: 'battle', scene: deboutScene, party: get().party.map((h) => compteursDeRencontreRemis(h, get().catalogue)) });
   if (opts?.scenario) poserLeScenario(get, set, opts.scenario, reserveDuScenario(ouverture));
   get().orienterLesCombattants();
   const entree = surprise ? { surprise } : {};
