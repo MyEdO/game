@@ -298,10 +298,9 @@ export interface TenueEnVue { tenant: TenantEnVue | null; presentes: { id: Id<'f
 export interface CarteEnVue { nom: string; plan: PlanMisEnPage; trajets: TrajetEnVue[]; reprendre: GesteDuNoyau | null }
 
 /** Les modes qu'un trajet offre : les siens, et en selle quand il se fait à pied et que tout le groupe est monté
- *  (EDOC 07 l.140), et chacun des `vehicules` du groupe sur cette même route (EDOC 07 l.229-249 ; #6875) ; chacun de ses
- *  `bateaux` sur la rivière (Lustria 83 l.150-158). */
-export function modesDuTrajet(modes: readonly TravelMode[], groupeMonte: boolean, vehicules: readonly TravelMode[] = [], bateaux: readonly TravelMode[] = []): readonly TravelMode[] {
-  return [...new Set([...modes, ...(modes.includes('pied') ? [...(groupeMonte ? ['monture' as const] : []), ...vehicules] : []), ...bateaux])];
+ *  (EDOC 07 l.140), et chacun des `vehicules` du groupe sur cette même route (EDOC 07 l.229-249 ; #6875). */
+export function modesDuTrajet(modes: readonly TravelMode[], groupeMonte: boolean, vehicules: readonly TravelMode[] = []): readonly TravelMode[] {
+  return [...new Set([...modes, ...(modes.includes('pied') ? [...(groupeMonte ? ['monture' as const] : []), ...vehicules] : [])])];
 }
 
 /** Chaque classe du passage `passage` sur `route` en `mode`, de la moins chère à la plus chère ; aucune sans place à acheter. */
@@ -315,7 +314,10 @@ function classesDuPassage(s: Jeu & Partial<CatalogueDeLaPartie>, route: MapRoute
   }));
 }
 
-/** Chaque trajet que la carte trace depuis le lieu `ici` (`routesCliquables`), dans l'ordre de ses routes, et ses modes, chacun refusé par la raison
+/** Un départ qu'offre une route : son mode, et la conduite du véhicule possédé ou le bateau de la compagnie (`uid`) qui le fait. */
+type DepartOffert = { mode: TravelMode; conduite?: Partial<ConduiteDeRoute>; uid?: string };
+
+/** Chaque trajet que la carte trace depuis le lieu `ici` (`routesCliquables`), dans l'ordre de ses routes, et ses modes, puis chacun de ses bateaux sur la rivière (`bateauxDeLaRoute`, Lustria 86 l.72), chacun refusé par la raison
  *  de son départ (`refusDeDepart`) ; un trajet qui se prépare (`sePrepare`) ouvre ses préparatifs ; sinon l'offre de marcher (`gesteDeMarcher`) ; sous un tour de campagne, les ordres qui se donnent au bout de sa route (`gestesDeLaRoute`) ;
  *  aucun depuis un camp (`ReglageDuTour.depuisLeCamp`), dont les sorties sont à `campEnVue`. PUR. */
 export function trajetsDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap, ici: MapPlace): TrajetEnVue[] {
@@ -329,11 +331,11 @@ export function trajetsDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldM
     vers: garanti(placeById(map, otherEnd(route, ici.id)), route.id, 'destination du trajet').label,
     distance: distanceDeRoute(route.km, routeEnMer(route, cat)),
     auberges: !!route.inns,
-    modes: modesDuTrajet(route.modes, groupeMonte, vehicules, s.tourDeCampagne ? bateauxDeLaRoute(s, s.compagnieDuGroupe, route).map((p) => p.vehicleId) : []).flatMap((mode) => {
+    modes: [...modesDuTrajet(route.modes, groupeMonte, vehicules).flatMap((mode) => {
       const mene = s.tourDeCampagne ? undefined : vehiculeSurLaRoute(s, route, mode, cat);
-      return (mene ? conduitesDeRoute(s, mene, cat) : [undefined]).map((conduite) => ({ mode, conduite }));
-    }).map(({ mode, conduite: { allure, rythme, epreuve } = {} }: { mode: TravelMode; conduite?: Partial<ConduiteDeRoute> }) => {
-      const opts = allure ? { allure } : rythme ? { rythme } : undefined;
+      return (mene ? conduitesDeRoute(s, mene, cat) : [undefined]).map((conduite): DepartOffert => ({ mode, conduite }));
+    }), ...(s.tourDeCampagne ? bateauxDeLaRoute(s, s.compagnieDuGroupe, route) : []).map((b): DepartOffert => ({ mode: b.vehicleId, uid: b.uid }))].map(({ mode, uid, conduite: { allure, rythme, epreuve } = {} }) => {
+      const opts = uid ? { bateau: uid } : allure ? { allure } : rythme ? { rythme } : undefined;
       const marche = gesteDeMarcher(s, s.compagnieDuGroupe, route, ici.id, mode, opts);
       const ordre = s.tourDeCampagne && marche;
       const voyageurs = ordre ? { compagnie: s.compagnieDuGroupe } : 'groupe';
@@ -591,10 +593,12 @@ const pixelsDUneUnite = (ecran: EcranDuPlan, e: PlanMisEnPage['emprise']) => Mat
  *  Taille, ce qu'il montre (`LieuDuPlan`), son tenant, les noms de ses établissements et le dessin du premier. */
 interface NoeudDuPlan { id: string; pos: { x: number; y: number }; taille: number | undefined; l: LieuDuPlan; tenant: TenantEnVue | null; etablissements: string[]; icone: string | null }
 
-/** Les établissements du lieu `p` : leurs noms et leurs détenus (`nomEtDetenus`), le dessin du premier. */
+/** Les établissements du lieu `p` : leurs noms et leurs détenus (`nomEtDetenus`), ceux de même nom comptés, et le dessin du premier. */
 function sesEtablissements(s: Pick<Jeu, 'detenus'>, p: MapPlace, cat: Catalogue): Pick<LieuMisEnPage, 'etablissements' | 'icone'> {
   const services = placeServices(p, undefined, cat);
-  return { etablissements: services.map((sv) => nomEtDetenus(s, p.id, sv)), icone: services.length ? serviceIcon(services[0]) : null };
+  const parNom = new Map<string, number>();
+  for (const sv of services) { const nom = nomEtDetenus(s, p.id, sv); parNom.set(nom, (parNom.get(nom) ?? 0) + 1); }
+  return { etablissements: [...parNom].map(([nom, nombre]) => (nombre > 1 ? t('carte.etablissements', { nombre, nom }) : nom)), icone: services.length ? serviceIcon(services[0]) : null };
 }
 
 /** Le centre du cadre d'un plan, en unités de `MapPlace.pos`, d'où part le bord où sort une route (`planDuCadre`). */

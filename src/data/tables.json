@@ -13510,69 +13510,92 @@
         },
         "ops": [],
         "consequence": {
-          "kind": "sequence",
-          "etapes": [
-            {
-              "kind": "test",
-              "test": {
-                "characteristic": "initiative",
-                "difficulty": "intermediaire",
-                "chacun": "pourSoi",
-                "stake": {
-                  "key": {
-                    "dataset": "voyage",
-                    "kind": "etape-rencontre-greement-arrache",
-                    "entryId": "greement-arrache",
-                    "entryCategory": "effectTableRows"
+          "kind": "si",
+          "condition": {
+            "kind": "bateau",
+            "voile": true
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "test",
+                "test": {
+                  "characteristic": "initiative",
+                  "difficulty": "intermediaire",
+                  "chacun": "pourSoi",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-greement-arrache",
+                      "entryId": "greement-arrache",
+                      "entryCategory": "effectTableRows"
+                    }
+                  },
+                  "contexte": "rencontreDExpedition"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": 5,
+                        "ignoreTB": false,
+                        "ignoreAP": false,
+                        "min": 1,
+                        "localisationAuHasard": true
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "bateau",
+                  "possede": true
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "navire",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "greement-arrache"
+                        },
+                        "value": 1
+                      }
+                    ]
                   }
                 },
-                "contexte": "rencontreDExpedition"
-              },
-              "reussite": {
-                "kind": "sequence",
-                "etapes": []
-              },
-              "echec": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "heros",
-                  "ops": [
-                    {
-                      "op": "wounds",
-                      "amount": 5,
-                      "ignoreTB": false,
-                      "ignoreAP": false,
-                      "min": 1,
-                      "localisationAuHasard": true
-                    }
-                  ]
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "etapes",
+                        "n": 1
+                      }
+                    ]
+                  }
                 }
               }
-            },
-            {
-              "kind": "si",
-              "condition": {
-                "kind": "bateau",
-                "voile": true
-              },
-              "alors": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "groupe",
-                  "ops": [
-                    {
-                      "op": "etapes",
-                      "n": 1
-                    }
-                  ]
-                }
-              }
-            }
-          ]
+            ]
+          }
         },
-        "maison": "« Travel aboard the boat is impossible until the damage is repaired » (Lustria 83 l.139) : remettre le gréement d’un bateau à voile prend une Étape de plus ; une barque sans voile continue à la rame. Valeur maison révisable. MyEdO/game#6516"
+        "maison": "« Travel aboard the boat is impossible until the damage is repaired » (Lustria 83 l.139) : chaque Étape commencée sans l’avoir réparé est perdue ; faute de charpentier, la compagnie en perd une à bricoler, et le gréement lâche de nouveau au bout de l’expédition. Le passeur répare le sien en une Étape. Une barque sans voile n’a pas de gréement. Valeurs maison révisables. MyEdO/game#6516"
       },
       {
         "min": 2,
@@ -14043,45 +14066,53 @@
         },
         "ops": [],
         "consequence": {
-          "kind": "test",
-          "test": {
-            "skill": {
-              "id": "esquive"
-            },
-            "difficulty": "intermediaire",
-            "chacun": "pourSoi",
-            "stake": {
-              "key": {
-                "dataset": "voyage",
-                "kind": "etape-rencontre-bome-folle",
-                "entryId": "bome-folle",
-                "entryCategory": "effectTableRows"
-              }
-            },
-            "contexte": "rencontreDExpedition"
+          "kind": "si",
+          "condition": {
+            "kind": "bateau",
+            "voile": true
           },
-          "reussite": {
-            "kind": "sequence",
-            "etapes": []
-          },
-          "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "wounds",
-                  "amount": 5,
-                  "ignoreTB": false,
-                  "ignoreAP": false,
-                  "min": 1,
-                  "localisationAuHasard": true
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "esquive"
+              },
+              "difficulty": "intermediaire",
+              "chacun": "pourSoi",
+              "stake": {
+                "key": {
+                  "dataset": "voyage",
+                  "kind": "etape-rencontre-bome-folle",
+                  "entryId": "bome-folle",
+                  "entryCategory": "effectTableRows"
                 }
-              ]
+              },
+              "contexte": "rencontreDExpedition"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": 5,
+                    "ignoreTB": false,
+                    "ignoreAP": false,
+                    "min": 1,
+                    "localisationAuHasard": true
+                  }
+                ]
+              }
             }
           }
-        }
+        },
+        "maison": "Une barque sans voile n’a pas de bôme. « and probably fall into the water » (Lustria 83 l.144) : le livre ne donne ni Test ni suite à cette chute ; le coup seul se joue. MyEdO/game#6516"
       },
       {
         "min": 7,

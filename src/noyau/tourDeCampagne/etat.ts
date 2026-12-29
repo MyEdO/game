@@ -1,4 +1,4 @@
-import type { IdDeCompagnie, IdDeModeDeVoyage, IdDeProfil, IdDeRoute } from '../designations';
+import type { IdDeCompagnie, IdDeModeDeVoyage, IdDePossession, IdDeProfil, IdDeRoute } from '../designations';
 import type { RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { DureeEnJours } from '../../data/schemas/grammaire/valeurs/durees';
@@ -19,8 +19,8 @@ import type { ScenarioDeBataille } from '../scenariosDeBataille';
 /** L'ordre d'une compagnie pour un tour : tenir son lieu, occupée par une offre qui prend le tour (`occupee`) ou libre d'en recevoir un autre, assaillir la place qu'elle assiège ou qui l'assiège (`peutAssaillir`, MyEdO/game#7708), y travailler (`seMettreAuTravail`), en rejoindre les hommes et s'y dissoudre (`rejoindreSonLieu`, MyEdO/game#7672), guetter de ce lieu les voyageurs de la route `route`, ou qui gagne le lieu `lieu` (`embuscadesDuTour`, DSLF 099 l.7), approcher la place voisine `lieu` (`noyau/approches.ts`, MyEdO/game#7710), sortir de son camp au lieu `lieu`
  *  ou y porter ce camp (`noyau/camps.ts`, MyEdO/game#7875), ou voyager par la route
  *  `route` vers le lieu `vers` au mode `mode`, à `heuresParJour` heures de route par jour (absent : la base de la carte,
- *  `baseHoursPerDay`). LDB 51 l.195 ; LDB 08 l.107 ; plan § 3.17, § 3.18 ; MyEdO/game#7147 ; MyEdO/game#7467 */
-export type OrdreDeCampagne = { verbe: 'tenir'; occupee?: true } | { verbe: 'travailler' } | { verbe: 'rejoindre' } | { verbe: 'assaillir' } | { verbe: 'embusquer'; route: IdDeRoute } | { verbe: 'embusquer'; lieu: IdDeLieu } | { verbe: 'pister'; proie: IdDeCompagnie } | { verbe: 'sortir' | 'camper'; lieu: IdDeLieu } | { verbe: Approche; lieu: IdDeLieu } | { verbe: 'deplacer'; route: IdDeRoute; vers: RefDeLieu; mode: IdDeModeDeVoyage; heuresParJour?: number };
+ *  `baseHoursPerDay`), sur son bateau `bateau` (Lustria 86 l.72). LDB 51 l.195 ; LDB 08 l.107 ; plan § 3.17, § 3.18 ; MyEdO/game#7147 ; MyEdO/game#7467 */
+export type OrdreDeCampagne = { verbe: 'tenir'; occupee?: true } | { verbe: 'travailler' } | { verbe: 'rejoindre' } | { verbe: 'assaillir' } | { verbe: 'embusquer'; route: IdDeRoute } | { verbe: 'embusquer'; lieu: IdDeLieu } | { verbe: 'pister'; proie: IdDeCompagnie } | { verbe: 'sortir' | 'camper'; lieu: IdDeLieu } | { verbe: Approche; lieu: IdDeLieu } | { verbe: 'deplacer'; route: IdDeRoute; vers: RefDeLieu; mode: IdDeModeDeVoyage; heuresParJour?: number; bateau?: IdDePossession };
 
 /** La marche d'une compagnie, qui survit aux tours jusqu'à son arrivée (`arrivee`, minute de jeu), et l'état de ses
  *  Étapes sous la règle `voyage-etapes` (`EtatDEtape`, MyEdO/game#7127) : son mode (`mode`,

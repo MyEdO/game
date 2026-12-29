@@ -1109,12 +1109,13 @@
         "effet": "un État Exténué."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "maison": "Celui qui réussit le mieux s’y met d’office, pour une avarie ou pour une coque à la moitié de ses Blessures ou moins. La réparation « is temporary, to last until the end of the expedition » (Lustria 83 l.96) : le bateau la perd en touchant un lieu habité, où il garde une Blessure au moins. MyEdO/game#6516"
   },
   {
     "id": "reparer-les-avaries-en-jungle",
     "type": "activities",
-    "label": "Réparer le gouvernail et les rames",
+    "label": "Réparer le gouvernail, les rames et le gréement",
     "descRef": {
       "book": "lustria",
       "ch": "83",
@@ -1182,6 +1183,12 @@
         "id": {
           "id": "rame-brisee"
         }
+      },
+      {
+        "op": "removeCondition",
+        "id": {
+          "id": "greement-arrache"
+        }
       }
     ],
     "when": {
@@ -1201,7 +1208,7 @@
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "le gouvernail et les rames ne gênent plus personne, jusqu’à la fin de l’expédition."
+        "effet": "le gouvernail, les rames et le gréement tiennent jusqu’à la fin de l’expédition."
       },
       {
         "genre": "echec",
@@ -1209,7 +1216,8 @@
         "effet": "un État Exténué."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "maison": "Celui qui réussit le mieux s’y met d’office, pour une avarie ou pour une coque à la moitié de ses Blessures ou moins. La réparation « is temporary, to last until the end of the expedition » (Lustria 83 l.96) : le bateau la perd en touchant un lieu habité, où il garde une Blessure au moins. MyEdO/game#6516"
   },
   {
     "id": "chasser-et-pecher",

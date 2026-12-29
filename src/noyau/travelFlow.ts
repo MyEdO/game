@@ -54,7 +54,7 @@ const LAND_PERIL_INTERRUPT = 'travel-land';
 import { nightBands } from './nightBands';
 import { etapesDeLaMarche, ouvrirLeRepos, placesOfKind, sceneLieu, routeLieu } from './restFlow';
 import type { Jeu } from './etat';
-import type { IdDeClasseDePassage } from './designations';
+import type { IdDeClasseDePassage, IdDePossession } from './designations';
 import { laisserLesSedentaires, repasPayes } from './gages';
 import { finirLePortage } from './lienDeLaBete';
 import { arriverAuLieu, quitterLeLieu } from './lieuFlow';
@@ -528,10 +528,14 @@ function differerALAube(get: Get, set: Set, depart: Omit<NonNullable<Jeu['pendin
   set({ pendingDeparture: { ...depart, dawnAt: get().gameTime + minutesUntilNext(get().gameTime, dawnMinute(get().catalogue)) } });
 }
 
+/** Comment des voyageurs mènent ce qui les porte : l'allure de leur attelage, le rythme de leur véhicule, ou le bateau de la compagnie, par son uid,
+ *  qu'elle mène elle-même sur la rivière (`bateauDeLaRoute`). EDOC 07 l.140, l.229 ; Lustria 83 l.150-158 */
+export interface ConduiteDuDepart { allure?: Allure; rythme?: number; bateau?: IdDePossession }
+
 /** Réglages d'un départ choisis à la carte du monde : classe du billet, heures de route par jour, allure,
  *  rythme forcé en mer ou à la machine (`propulsions.json › forcerLeRythme`), cadence du trajet, traversée rapide. */
-export interface OptionsDeDepart {
-  classeId?: IdDeClasseDePassage; hoursPerDay?: number; allure?: Allure; rythme?: number; fast?: boolean;
+export interface OptionsDeDepart extends ConduiteDuDepart {
+  classeId?: IdDeClasseDePassage; hoursPerDay?: number; fast?: boolean;
   cadence?: import('./voyageCadence').VoyageCadence;
 }
 
@@ -629,7 +633,7 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   const vol = groupe ? devisDeVol(s, route, mode) : null;
   const possede = (groupe && vehiculeSurLaRoute(s, route, mode, cat)) || null;
   const enPassager = embarqueEnPassager(route, mode, cat);
-  const bateau = (!groupe && bateauDeLaRoute(s, voyageurs.compagnie, route, mode)) || null;
+  const bateau = (!groupe && bateauDeLaRoute(s, voyageurs.compagnie, route, opts.bateau)) || null;
   const mene = possede ? tractionDe(s, possede, cat, opts.rythme) : bateau ? { attelage: [], marche: mouvementDuBateau(bateau.vehicleId, marcheurs.length, cat) } : { attelage: opts.allure === 'galop' ? attelageLoue(naitreLAttelageLoue(mode, cat), cat) : [] };
   const allures = regle('voyage-allures', cat) ? availableAllures(mene.attelage.map((b) => b.profile)) : [];
   const hours = vol ? vol.heures : enPassager ? HEURES_DU_JOUR_EN_MER : mode === 'pied'
@@ -681,7 +685,8 @@ export function refusDuTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   if (mode === 'monture' && !partyFullyMounted(marcheursDe(s, voyageurs), s.possessions, cat)) return { motif: 'groupeNonMonte' };
   const possede = voyageurs === 'groupe' ? vehiculeSurLaRoute(s, route, mode, cat) : undefined;
   const enMer = routeEnMer(route, cat);
-  const bateau = voyageurs === 'groupe' ? undefined : bateauDeLaRoute(s, voyageurs.compagnie, route, mode);
+  const bateau = voyageurs === 'groupe' ? undefined : bateauDeLaRoute(s, voyageurs.compagnie, route, opts.bateau);
+  if (opts.bateau !== undefined && bateau?.vehicleId !== mode) return { motif: 'modeNonDesservi' };
   if ((!modeDesservi(route, mode) && !possede && !bateau) || (mode === 'mer' && !enMer)) return { motif: 'modeNonDesservi' };
   if (mode === 'mer') return null;
   if (enMer && !embarqueEnPassager(route, mode, cat)) return { motif: 'modeNonDesservi' };

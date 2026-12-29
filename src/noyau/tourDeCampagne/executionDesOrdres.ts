@@ -305,8 +305,8 @@ export function prendreLaRoute(get: Get, set: Set, id: IdDeCompagnie, { passage,
   if (passage?.cost) payerLePassage(get, set, id, passage.cost);
   if (peages) payerLesPeages(get, set, peages, { compagnie: id });
   quitterLeLogement(get, set, id);
-  if (bateau) amarrerLeBateau(set, bateau, { kind: 'avec-son-proprietaire' });
   deplacer(get, set, id, null);
+  if (bateau) amarrerLeBateau(set, bateau, { kind: 'avec-son-proprietaire' });
   const designeLeMode = { id: mode, nom: travelModeLabels(catalogueDu(get()))[mode] };
   const { worldMap, tourDeCampagne } = get();
   const faitDuDepart = journaliser(get, { genre: 'depart', numero: tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), vers: designeLeLieu(worldMap, marche.vers.lieu), mode: designeLeMode, arrivee, origine });

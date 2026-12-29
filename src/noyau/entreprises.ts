@@ -20,7 +20,19 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { entrepriseGeree, etablissementDe, memeVille, noeudsDuLieu } from '../engine/factions';
 import { garanti } from '../lib/garanti';
 import { maxBy } from '../engine/pick';
-import { dansLaRegion, ecrireLaCarte, lieuDuHeros, lignee, niveauQuiSuit, ouSeTient, placeById, regionDe, villeDuLieu, type PlaceService } from './worldMap';
+import {
+  dansLaRegion,
+  ecrireLaCarte,
+  lieuDuHeros,
+  lieuxDeLaVille,
+  lignee,
+  niveauQuiSuit,
+  ouSeTient,
+  placeById,
+  regionDe,
+  villeDuLieu,
+  type PlaceService,
+} from './worldMap';
 import { compagnieDeLaPlace, placeDuHeros } from './compagnies';
 import { priestCult } from '../engine/magic';
 import {
@@ -271,7 +283,7 @@ interface EntrepriseEnFonction { ref: RefDeLieu; service: PlaceService; niveaux:
 export function entrepriseEnFonction(s: EtatDesEntreprises & Pick<Jeu, 'ravitaillementEchange'>, ref: RefDeLieu): EntrepriseEnFonction | undefined {
   const place = s.worldMap ? placeById(s.worldMap, ref.lieu) : undefined;
   const service = etablissementDe(s.worldMap, ref);
-  if (!place || !service || !enFonction(place, service, { cat: catalogueDu(s), ravitaillementEchange: s.ravitaillementEchange, niveauxEffectifs: niveauxEffectifs(s) })) return undefined;
+  if (!place || !service || !enFonction(place, service, { cat: catalogueDu(s), colonie: (lieu) => lieuxDeLaVille(s.worldMap, lieu), ravitaillementEchange: s.ravitaillementEchange, niveauxEffectifs: niveauxEffectifs(s) })) return undefined;
   const { niveaux, atteint, prete } = niveauxDe(s, ref);
   return { ref, service, niveaux, atteint, prete };
 }

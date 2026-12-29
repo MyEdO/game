@@ -6,6 +6,7 @@ export const voyage = {
   'bete.guerie': '{animal} est de retour, guérie.',
   'bete.sequelleSansBete': 'Une séquelle de monte ne se pose que sur une bête liée.',
   'carte.route': '{depart} – {arrivee}',
+  'carte.etablissements': '{nombre} × {nom}',
   'trm.dureeVoyage': 'Voyage de {duree}.',
   'trm.titreEmbuscade': 'Embuscade en chemin !',
   'trm.titreArrivee': 'Arrivée à {lieu}',

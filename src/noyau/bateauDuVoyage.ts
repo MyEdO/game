@@ -14,22 +14,21 @@ import { nomDe } from '../engine/nom';
 import type { PassiveMod } from '../engine/ops/passifs';
 import { possessionCapacity, possessionLabel, possessionLoadEnc, type Possession, type PossessionLocation } from '../engine/possession';
 import { effectiveSize, sizeShipboardEnc } from '../engine/size';
-import type { TravelMode } from '../engine/travel';
 import type { BateauDesVoyageurs } from '../engine/travelStages';
 import { vehicleCombatant } from '../engine/vehicle';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { compagnieDeLaPossession, effectifDeLaCompagnie, possessionLaOuEstLeGroupe } from './compagnies';
-import type { IdDeCompagnie } from './designations';
+import { compagnieDeLaPossession, compagnieParId, effectifDeLaCompagnie, possessionLaOuEstLeGroupe } from './compagnies';
+import type { IdDeCompagnie, IdDePossession } from './designations';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { reprendreLaCoque, type CombattantDeRencontreOuTrajet } from './monde/coqueDeCampagne';
+import { estLeNavireDeCampagne, reprendreLaCoque, type CombattantDeRencontreOuTrajet } from './monde/coqueDeCampagne';
 import { routeEnMer, type MapRoute } from './worldMap';
 
 type AbimeDuBateau = (typeof abimeDuBateauSchema.options)[number];
 export type BateauPossede = Possession & { nature: 'navire' };
-type EtatDuBateau = Pick<Jeu, 'party' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'tourDeCampagne'> & Partial<CatalogueDeLaPartie>;
+type EtatDuBateau = Pick<Jeu, 'party' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'tourDeCampagne'> & Partial<Pick<Jeu, 'vessel' | 'travelPlan'>> & Partial<CatalogueDeLaPartie>;
 
 /** Les propulsions de la fiche `vehicleId` qui la meuvent à la main de son équipage. */
 const propulsionsMenees = (vehicleId: string, cat: Catalogue) =>
@@ -54,12 +53,17 @@ export function bateauxAQuai(s: EtatDuBateau, id: IdDeCompagnie): BateauPossede[
 /** Ceux qui montent à bord avec la compagnie `id`. */
 const gensABord = (s: EtatDuBateau, id: IdDeCompagnie) => effectifDeLaCompagnie(s, id).filter((h) => !h.dead);
 
-/** Pourquoi le bateau `p` de la compagnie `id` ne part pas : trop peu de bras pour lui, ou trop chargé de ce qu'il porte et de ceux
+/** Une avarie du bateau `p` l'empêche-t-elle d'avancer : l'un de ses États met son Mouvement à zéro. PUR. Lustria 83 l.139 */
+export const bateauArrete = (p: BateauPossede, cat: Catalogue): boolean =>
+  (p.conditions ?? []).some(({ id }) => entreeDe('etats', id, cat)?.passive?.some((op) => op.op === 'moveScale' && op.num === 0));
+
+/** Pourquoi le bateau `p` de la compagnie `id` ne part pas : une avarie qui l'arrête (`bateauArrete`), trop peu de bras pour lui, ou trop chargé de ce qu'il porte et de ceux
  *  que ses places d'équipage ne logent pas ; `null` : il part. PUR. Lustria 83 l.150-158 ; MDG 12 l.21-37 */
 export function refusDeNaviguer(s: EtatDuBateau, id: IdDeCompagnie, p: BateauPossede): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const gens = gensABord(s, id);
   const n = gens.filter((h) => !isOutOfAction(h, cat)).length;
+  if (bateauArrete(p, cat)) return { motif: 'bateauArrete', bateau: dataLabel(possessionLabel(p, cat)) };
   if (mouvementDuBateau(p.vehicleId, n, cat) <= 0) return { motif: 'equipageSousLeMinimum', n, minimum: Math.min(...propulsionsMenees(p.vehicleId, cat).map(({ crew }) => crew)) };
   const places = entreeDe('vehicles', p.vehicleId, cat)?.ship?.crew ?? 0;
   const enTrop = gens.slice(places).reduce((enc, h) => enc + sizeShipboardEnc(cat)[effectiveSize(h.size)], 0);
@@ -67,18 +71,15 @@ export function refusDeNaviguer(s: EtatDuBateau, id: IdDeCompagnie, p: BateauPos
 }
 
 /** La route `route` se fait-elle sur l'eau d'un fleuve ou d'un lac : sa voie, sinon un bateau de rivière parmi ses modes, hors de la mer. */
-const seNavigue = (route: MapRoute, cat: Catalogue): boolean =>
+export const seNavigue = (route: MapRoute, cat: Catalogue): boolean =>
   !routeEnMer(route, cat) && (route.voie ? procedureDeLaVoie(route.voie.id, cat) === 'fleuve' : route.modes.some((m) => vaSurLeFleuve(m, cat)));
 
 /** Les bateaux de la compagnie `id` qui peuvent prendre d'ici la route `route`. PUR. */
 export const bateauxDeLaRoute = (s: EtatDuBateau, id: IdDeCompagnie, route: MapRoute): BateauPossede[] => (seNavigue(route, catalogueDu(s)) ? bateauxAQuai(s, id) : []);
 
-/** Le bateau que la compagnie `id` mènerait en `mode` sur `route` : le premier de ce modèle qui part (`refusDeNaviguer`) ; sans un qui
- *  parte, le premier, sauf là où la route vend ce passage. PUR. */
-export function bateauDeLaRoute(s: EtatDuBateau, id: IdDeCompagnie, route: MapRoute, mode: TravelMode): BateauPossede | undefined {
-  const siens = bateauxDeLaRoute(s, id, route).filter((p) => p.vehicleId === mode);
-  return siens.find((p) => refusDeNaviguer(s, id, p) === null) ?? (route.modes.includes(mode) ? undefined : siens[0]);
-}
+/** Le bateau `uid` de la compagnie `id`, s'il peut prendre d'ici la route `route` ; `undefined` sans lui, ou sans `uid`. PUR. */
+export const bateauDeLaRoute = (s: EtatDuBateau, id: IdDeCompagnie, route: MapRoute, uid: IdDePossession | undefined): BateauPossede | undefined =>
+  (uid === undefined ? undefined : bateauxDeLaRoute(s, id, route).find((p) => p.uid === uid));
 
 const coqueAbimee = (p: BateauPossede): boolean => !!p.wounds && p.wounds.current < p.wounds.max;
 
@@ -95,9 +96,9 @@ export function bateauDeLaCompagnie(s: EtatDuBateau, id: IdDeCompagnie): BateauP
  *  jusqu'au bout de l'expédition (`rafistolage`). PUR. Lustria 83 l.96 */
 export function repareEnRoute(avant: BateauPossede, apres: BateauPossede): BateauPossede {
   const rendues = avant.wounds ? Math.max(0, (apres.wounds?.current ?? avant.wounds.max) - avant.wounds.current) : 0;
-  const levees = (avant.conditions ?? []).filter(({ id }) => !apres.conditions?.some((x) => x.id === id));
-  if (!rendues && !levees.length) return apres;
   const { blessures = 0, avaries = [] } = avant.rafistolage ?? {};
+  const levees = (avant.conditions ?? []).filter(({ id }) => ![...(apres.conditions ?? []), ...avaries].some((x) => x.id === id));
+  if (!rendues && !levees.length) return apres;
   return { ...apres, rafistolage: { blessures: blessures + rendues, avaries: [...avaries, ...levees] } };
 }
 
@@ -115,6 +116,28 @@ export function lacherLeRafistolage(get: Get, set: Set, uid: string): void {
   get().ecrireAuJournal(entreeDeNarration(t('fleuve.rafistolage', { nom: nomDe(coque) })));
 }
 
+/** Faute de qui répare, les voyageurs bricolent ce qui arrête leur bateau `uid` (`bateauArrete`) : il repart, l'avarie ne tient que jusqu'au
+ *  bout de l'expédition (`rafistolage`). Lustria 83 l.139 */
+export const bricolerLeBateau = (set: Set, uid: IdDePossession, cat: Catalogue): void => set((s: Jeu) => ({
+  possessions: s.possessions.map((p) => (p.uid !== uid || p.nature !== 'navire' ? p
+    : repareEnRoute(p, { ...p, conditions: p.conditions?.filter((c) => !bateauArrete({ ...p, conditions: [c] }, cat)) }))),
+}));
+
+/** Quand la compagnie `id` quitte son lieu, ses bateaux de rivière qu'aucun trajet ne porte y restent à quai. Lustria 86 l.72 */
+export function laisserLesBateauxAQuai(get: Get, set: Set, id: IdDeCompagnie): void {
+  const s = get();
+  const lieu = compagnieParId(s, id)?.position?.lieu;
+  if (lieu === undefined) return;
+  for (const p of bateauxAQuai(s, id)) if (p.location.kind === 'avec-son-proprietaire') amarrerLeBateau(set, p.uid, { kind: 'au-lieu', ref: { lieu } });
+}
+
+/** Le héros `heroId` parti avec ses biens, le bateau qui porte sa compagnie reste à elle : au premier de ses membres vivants qui reste. */
+export function gardienDuBateau(s: EtatDuBateau, heroId: string): { uid: IdDePossession; ownerId: string } | undefined {
+  const trajet = Object.entries(s.tourDeCampagne?.trajets ?? {}).find(([, t]) => t?.bateau !== undefined && s.possessions.some((p) => p.uid === t.bateau && p.ownerId === heroId));
+  const reste = trajet && gensABord(s, trajet[0]).find((h) => h.id !== heroId);
+  return reste && { uid: trajet[1]!.bateau!, ownerId: reste.id };
+}
+
 /** Le bateau `uid` largue ou jette ses amarres : avec ceux qu'il porte, ou à quai d'un lieu. */
 export const amarrerLeBateau = (set: Set, uid: string, location: PossessionLocation): void =>
   set((s: Jeu) => ({ possessions: s.possessions.map((p) => (p.uid === uid ? { ...p, location } : p)) }));
@@ -125,12 +148,16 @@ export const bateauEnLecture = (vehicleId: string, p: BateauPossede | undefined,
 });
 
 /** Le bateau de la compagnie `id` pour ses Conditions : le sien (`bateauDeLaCompagnie`), sinon celui du passeur qui la porte ; `undefined`
- *  sans bateau. PUR. */
+ *  sans bateau. Hors du tour, le navire de campagne qui porte le groupe. PUR. */
 export function bateauDesConditions(s: EtatDuBateau, id: IdDeCompagnie): BateauDesVoyageurs | undefined {
   const cat = catalogueDu(s);
   const sien = bateauDeLaCompagnie(s, id);
   if (sien) return bateauEnLecture(sien.vehicleId, sien, cat);
-  const mode = s.tourDeCampagne?.trajets[id]?.mode;
+  if (id === s.compagnieDuGroupe && !s.tourDeCampagne && s.vessel && s.travelPlan && estLeNavireDeCampagne(s.travelPlan.vehicle, s.vessel)) {
+    const { vehicleId, wounds, conditions } = s.vessel;
+    return { possede: true, voile: aUneVoile(vehicleId, cat), coque: !!wounds && wounds.current < wounds.max, avaries: !!conditions?.length };
+  }
+  const mode = s.tourDeCampagne ? s.tourDeCampagne.trajets[id]?.mode : id === s.compagnieDuGroupe ? s.travelPlan?.mode : undefined;
   return mode !== undefined && vaSurLeFleuve(mode, cat) ? bateauEnLecture(mode, undefined, cat) : undefined;
 }
 
@@ -151,15 +178,20 @@ export function coqueDuBateau(p: BateauPossede, cat: Catalogue): CombattantDeRen
 /** Les Compétences qui mènent un bateau. Lustria 83 l.140-146, l.154-158 */
 const COMPETENCES_DE_MANOEUVRE = [{ id: 'ramer' }, { id: 'voile' }] as const;
 
-/** Ce que le bateau `p` fait aux Tests de Ramer et de Voile de ceux qui le mènent : la manœuvre de son modèle, en DR, et le modificateur de
+/** Ce que la manœuvre du modèle `vehicleId` fait aux Tests de Ramer et de Voile de ceux qu'il porte, en DR. Lustria 83 l.152-154 */
+export function passifsDuModele(vehicleId: string, cat: Catalogue): PassiveMod[] {
+  const fiche = garanti(entreeDe('vehicles', vehicleId, cat), vehicleId, 'fiche du bateau');
+  return fiche.manoeuvre ? [{ op: { op: 'testMod', amount: fiche.manoeuvre, unite: 'dr', skills: [...COMPETENCES_DE_MANOEUVRE] } as const, src: { category: 'vehicles', id: vehicleId } as const, label: fiche.label }] : [];
+}
+
+/** Ce que le bateau `p` fait aux Tests de Ramer et de Voile de ceux qui le mènent : la manœuvre de son modèle (`passifsDuModele`), et le modificateur de
  *  chacune de ses avaries. Lustria 83 l.140, l.142, l.154-156 */
 export function passifsDuBateau(p: BateauPossede, cat: Catalogue): PassiveMod[] {
   const skills = [...COMPETENCES_DE_MANOEUVRE];
-  const dr = entreeDe('vehicles', p.vehicleId, cat)?.manoeuvre ?? 0;
   const coque = coqueDuBateau(p, cat);
   const etats = (coque.conditions ?? []).flatMap(({ id }) => (hasCondition(coque, id, cat) ? entreeDe('etats', id, cat) ?? [] : []));
   return [
-    ...(dr ? [{ op: { op: 'testMod', amount: dr, unite: 'dr', skills } as const, src: { category: 'vehicles', id: p.vehicleId } as const, label: coque.label }] : []),
+    ...passifsDuModele(p.vehicleId, cat),
     ...etats.flatMap((etat) => (etat.passive ?? []).flatMap((op) => (op.op === 'testMod' ? [{ op: { ...op, skills }, src: { category: 'etats', id: etat.id } as const, label: etat.label }] : []))),
   ];
 }

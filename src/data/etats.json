@@ -3089,6 +3089,40 @@
     ]
   },
   {
+    "id": "greement-arrache",
+    "type": "etats",
+    "label": "Gréement arraché",
+    "source": {
+      "book": "lustria",
+      "page": 206,
+      "note": "Lustria 83 l.139"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "83",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "river-travel",
+          "secOcc": 1,
+          "row": "1",
+          "col": "Encounter",
+          "sum": "8c0b833b5a9b942e"
+        }
+      ]
+    },
+    "marqueCouleur": "#7a6a4a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      }
+    ]
+  },
+  {
     "id": "mat-fissure",
     "type": "etats",
     "label": "Mât fissuré",

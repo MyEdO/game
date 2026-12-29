@@ -38,6 +38,7 @@ import {
   type StagePosting,
   type TravelActivityResult,
   type StageOutcome,
+  cibleAtteinte,
 } from '../engine/activities';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -98,7 +99,7 @@ import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../engine/types';
 import type { ModLine } from '../engine/combat';
 import { weatherRef } from '../engine/travelStages';
 import { vaSurLeFleuve } from '../engine/coque';
-import { abimesDuBateau, bateauEnLecture, type BateauPossede } from './bateauDuVoyage';
+import { abimesDuBateau, bateauArrete, bateauDeLaCompagnie, bateauEnLecture, bricolerLeBateau, type BateauPossede } from './bateauDuVoyage';
 import { partyWalkSpeed, vehicleTravel, type TravelMode } from '../engine/travel';
 import { partyMounts } from '../engine/mountTravel';
 import type { Possession } from '../engine/possession';
@@ -133,6 +134,7 @@ import {
   trajetDEtape,
   voyageursDuMeta,
   type TrajetDEtape,
+  changerLesEtapes,
 } from './voyageursDuTrajet';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -278,6 +280,34 @@ function posteDuMoment(hero: Combatant, poste: StagePosting | undefined, temps: 
   return joue && posteAuGibier(joue, gibier);
 }
 
+/** Qui, des `heros`, répare d'office le bateau de leur compagnie à cette Étape, et par quelle Activité offerte (`ActivityDef.repare`) : ses avaries, ou
+ *  sa coque à la moitié de ses Blessures ou moins, chacune par celui qui la réussit le mieux (`meilleureActivite`). Valeur maison MyEdO/game#6516.
+ *  PUR. Lustria 83 l.68, l.96 */
+function reparateurs(s: Jeu, voyageurs: VoyageursDuTrajet, heros: readonly Combatant[], activites: readonly ActivityDef[], cat: Catalogue): Map<string, string> {
+  const bateau = bateauDeLaCompagnie(s, voyageurs === 'groupe' ? s.compagnieDuGroupe : voyageurs.compagnie);
+  const pris = new Map<string, string>();
+  for (const def of activites.filter((a) => a.repare === 'avaries' || (a.repare === 'coque' && bateau?.wounds && bateau.wounds.current * 2 <= bateau.wounds.max))) {
+    const [meilleur] = heros.flatMap((h) => {
+      const m = pris.has(h.id) ? null : meilleureActivite(h, [def], cat);
+      return m ? [{ id: h.id, cible: cibleAtteinte(h, def, cat) }] : [];
+    }).filter(({ cible }) => cible > 0).sort((a, b) => b.cible - a.cible);
+    if (meilleur) pris.set(meilleur.id, def.id);
+  }
+  return pris;
+}
+
+/** À l'ouverture d'une Étape, le bateau de la compagnie qu'une avarie arrête (`bateauArrete`) la lui fait perdre : une Étape de plus, que l'un des siens
+ *  passe à réparer (`reparateurs`) ; sans personne qui le sache, ils le bricolent (`bricolerLeBateau`), valeur maison. Lustria 83 l.139 */
+function perdreLEtapeDuBateauArrete(get: Get, set: Set, voyageurs: Exclude<VoyageursDuTrajet, 'groupe'>, heros: readonly Combatant[]): void {
+  const { catalogue: cat } = get();
+  const bateau = bateauDeLaCompagnie(get(), voyageurs.compagnie);
+  if (!bateau || !bateauArrete(bateau, cat)) return;
+  changerLesEtapes(set, voyageurs, 1);
+  const plan = garanti(trajetDEtape(get(), voyageurs), voyageurs.compagnie, 'trajet de la compagnie');
+  const offertes = activitesDeVoyage([profilDeVoyageDeLaRoute(get().worldMap, plan.routeId, cat)], cat, undefined, ['avaries']);
+  if (!reparateurs(get(), voyageurs, heros, offertes, cat).size) bricolerLeBateau(set, bateau.uid, cat);
+}
+
 /**
  * Ouvre l'Étape de rang `index` (EDOC 8) du trajet des `voyageurs` : pose l'Étape en cours (`StageContext`), que sa fin
  * lit avec ou sans poste (EDOC 08 l.90 ; LSS 37 l.5), clôt l'Étape de repos de la précédente (`etapeDeRepos`) et son abri
@@ -288,9 +318,10 @@ function posteDuMoment(hero: Combatant, poste: StagePosting | undefined, temps: 
  */
 export function buildStageSteps(get: Get, set: Set, voyageurs: VoyageursDuTrajet, weather: Weather, season: SaisonDeMeteo['id'], index: number): BuiltCascadeStep[] {
   const { catalogue: cat } = get();
-  const plan = trajetDEtape(get(), voyageurs);
-  if (!plan) return [];
+  if (!trajetDEtape(get(), voyageurs)) return [];
   const enRoute = voyageursEnRoute(get(), voyageurs);
+  if (voyageurs !== 'groupe') perdreLEtapeDuBateauArrete(get, set, voyageurs, enRoute);
+  const plan = garanti(trajetDEtape(get(), voyageurs), 'trajet', 'trajet de l’Étape ouverte');
   // EDOC 08 l.176
   for (const h of enRoute) {
     cloreLEtapeDeRepos(h, dayIndex(get().gameTime) - 1);
@@ -304,7 +335,10 @@ export function buildStageSteps(get: Get, set: Set, voyageurs: VoyageursDuTrajet
   const gibier = gibierDeLaRoute(get(), plan);
   const activites = activitesSurLaRoute(get(), voyageurs, plan.routeId, weather, cat);
   const impose = weatherCondition(weather, cat).activitesSeules !== undefined;
+  const repares = reparateurs(get(), voyageurs, enRoute, activites, cat);
   const postes = enRoute.flatMap((hero) => {
+    const repare = repares.get(hero.id);
+    if (repare) return [[hero, { activityId: repare }] as const];
     const tenu = plan.postes?.[hero.id];
     const poste = tenu || impose ? posteDuMoment(hero, tenu, weather, gibier, activites, cat) : undefined;
     return poste ? [[hero, poste] as const] : [];

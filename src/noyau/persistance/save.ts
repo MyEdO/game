@@ -46,6 +46,7 @@ import {
   type Region,
   type PlaceService,
 } from '../worldMap';
+import { seNavigue } from '../bateauDuVoyage';
 import { APPROCHES } from '../approches';
 import { allureRefusee } from '../tourDeCampagne/ordres';
 import { type OrdreDeCampagne, type RencontreDuTour } from '../tourDeCampagne/etat';
@@ -800,7 +801,7 @@ const ORDRES_DU_TOUR = {
   reperer: z.strictObject({ verbe: z.literal('reperer'), lieu: idDeLieuSchema }),
   infiltrer: z.strictObject({ verbe: z.literal('infiltrer'), lieu: idDeLieuSchema }),
   pister: z.strictObject({ verbe: z.literal('pister'), proie: z.string() }),
-  deplacer: z.strictObject({ verbe: z.literal('deplacer'), route: z.string(), vers: refDeLieuEtatSchema, mode: z.string(), heuresParJour: z.int().positive().optional() }),
+  deplacer: z.strictObject({ verbe: z.literal('deplacer'), route: z.string(), vers: refDeLieuEtatSchema, mode: z.string(), heuresParJour: z.int().positive().optional(), bateau: z.string().optional() }),
 } satisfies { [V in OrdreDeCampagne['verbe']]: z.ZodType<{ verbe: V }> };
 
 /** Un schéma par champ de `T`, les optionnels compris : un champ neuf du type s'écrit aussi à la frontière de la save. */
@@ -932,9 +933,8 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean, ca
   const routesNommees = [...voyages.map((v) => v.route), ...Object.values(trajets).flatMap((t) => t?.piste?.routes ?? []), ...Object.values(ordres).flatMap((o) => (o?.verbe === 'embusquer' && o.route !== undefined ? [o.route] : [])), ...rencontres.flatMap((r) => ('lieu' in r ? [] : [r.route]))];
   const modeNonDesservi = voyages.some((v) => {
     const route = routes.get(v.route);
-    const uid = 'bateau' in v ? v.bateau : undefined;
-    const bateau = (data.possessions ?? []).some((q) => q.nature === 'navire' && !q.destroyed && q.vehicleId === v.mode && (uid === undefined || q.uid === uid));
-    return route !== undefined && !bateau && (uid !== undefined || !modeDesservi(route, v.mode));
+    if (v.bateau !== undefined) return !(data.possessions ?? []).some((q) => q.uid === v.bateau && q.nature === 'navire' && !q.destroyed && q.vehicleId === v.mode);
+    return route !== undefined && !modeDesservi(route, v.mode) && !('depart' in v && v.mode === 'pied' && seNavigue(route, cat));
   });
   const allureRefuseeParLaCarte = Object.values(ordres)
     .some((o) => o?.verbe === 'deplacer' && o.heuresParJour !== undefined && allureRefusee(o.heuresParJour, data.worldMap ?? null));

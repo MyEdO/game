@@ -976,6 +976,7 @@ export const refus = {
   'refus.virageSansBarre': 'La barre est brisée : le navire ne se dirige plus tant qu’elle n’est pas réparée.',
   'refus.virageSansPropulsion': 'Sans propulsion, le bateau dérive au gré du courant : il ne peut pas virer.',
   'refus.caleSurchargee': 'Cale surchargée à {pct} % : impossible de partir. Allégez la cale.',
+  'refus.bateauArrete': '{bateau} n’avancera pas avant d’être réparé.',
   'refus.equipageSousLeMinimum': 'Il faut {minimum} membres d’équipage aptes pour partir, et vous êtes {n}.',
   'refus.plafondNul': 'L’appareil est trop abîmé pour prendre de l’altitude : il ne peut plus voler.',
   'refus.autonomieTropCourte': 'Le trajet fait {distance} km, et le carburant n’en couvre que {autonomie}.',

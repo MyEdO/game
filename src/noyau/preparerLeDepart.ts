@@ -62,18 +62,15 @@ import { cheminVers, routesDepuis } from './tourDeCampagne/conduite';
 import { joursDuTour } from './tourDeCampagne/reglage';
 import { refusDOrdonner } from './tourDeCampagne/ordres';
 import { type OrdreDeCampagne } from './tourDeCampagne/etat';
-import { devisDeTrajet, refusDeDepart, type OptionsDeDepart } from './travelFlow';
+import { devisDeTrajet, refusDeDepart, type ConduiteDuDepart } from './travelFlow';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import { marcheursDe, postesDeLaRoute } from './voyageursDuTrajet';
 import { lieuDuGroupe, otherEnd, placeById, profilDeVoyageDeLaRoute, routesCliquables, saisonDeLaRoute, type MapRoute } from './worldMap';
 
 /** Le départ que le groupe prépare : sa première route, son mode de voyage, et le lieu où il mène au-delà d'elle ; absent :
  *  l'autre bout de la route ; `poste` : le poste à pourvoir qu'il y cherche, `gages` : ce que son affiche en offre, en sous de
- *  cuivre par semaine ; `conduite` : comment il mène son véhicule. */
-export interface DepartEnPreparation { route: IdDeRoute; mode: IdDeModeDeVoyage; vers?: IdDeLieu; poste?: IdDActivite; gages?: number; conduite?: Conduite }
-
-/** L'allure de l'attelage ou le rythme forcé de la machine que le groupe mène. */
-type Conduite = Pick<OptionsDeDepart, 'allure' | 'rythme'>;
+ *  cuivre par semaine ; `conduite` : comment il mène son véhicule, ou le bateau qu'il prend. */
+export interface DepartEnPreparation { route: IdDeRoute; mode: IdDeModeDeVoyage; vers?: IdDeLieu; poste?: IdDActivite; gages?: number; conduite?: ConduiteDuDepart }
 
 type EtatDuDepart = Jeu & CatalogueDeLaPartie;
 
@@ -92,7 +89,7 @@ const ICONE_DE_LA_SORTE: Record<SorteDePreparatif, IconId> = {
 const quiPart = (s: Jeu): VoyageursDuTrajet => (s.tourDeCampagne ? { compagnie: s.compagnieDuGroupe } : 'groupe');
 
 /** Le tronçon de la route `route` depuis `depuis` en `mode`, à son devis (`devisDeTrajet`) ; aucun sans plan. */
-function tronconDe(s: EtatDuDepart, route: MapRoute, depuis: IdDeLieu, mode: TravelMode, opts: Conduite = {}): TronconPaye[] {
+function tronconDe(s: EtatDuDepart, route: MapRoute, depuis: IdDeLieu, mode: TravelMode, opts: ConduiteDuDepart = {}): TronconPaye[] {
   const { plan, passage, peages, etapes } = devisDeTrajet(s, quiPart(s), route, depuis, mode, opts);
   return plan ? [{ route, mode, vers: otherEnd(route, depuis), jours: plan.days, passage: passage?.cost ? toBrass(passage.cost) : 0, peages, etapes }] : [];
 }
@@ -404,10 +401,10 @@ function refusDePartir(s: Jeu): RaisonDuRefus | null {
 }
 
 /** L'ordre de marche du départ `route` en `mode`, sous un tour de campagne ; `null` hors du tour. */
-function marcheDuDepart(s: Jeu, { route: id, mode }: DepartEnPreparation): Extract<OrdreDeCampagne, { verbe: 'deplacer' }> | null {
+function marcheDuDepart(s: Jeu, { route: id, mode, conduite }: DepartEnPreparation): Extract<OrdreDeCampagne, { verbe: 'deplacer' }> | null {
   const ici = lieuDuGroupe(s);
   const route = s.worldMap?.routes.find((r) => r.id === id);
-  return s.tourDeCampagne && ici && route ? { verbe: 'deplacer', route: id, vers: { lieu: otherEnd(route, ici.id) }, mode } : null;
+  return s.tourDeCampagne && ici && route ? { verbe: 'deplacer', route: id, vers: { lieu: otherEnd(route, ici.id) }, mode, ...(conduite?.bateau === undefined ? {} : { bateau: conduite.bateau }) } : null;
 }
 
 export function creerActionsDesPreparatifs(get: Get, set: Set) {

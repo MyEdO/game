@@ -28746,7 +28746,7 @@
       },
       {
        "id": "reparer",
-       "desc": "*Elle fait le tour du bateau et tape sur les planches.*\n\n« Ça se répare. Pour la coque, c’est cinq couronnes à chaque trou. Pour le gouvernail et les rames, une couronne. »",
+       "desc": "*Elle fait le tour du bateau et tape sur les planches.*\n\n« Ça se répare. Pour la coque, c’est cinq couronnes à chaque trou. Pour le gouvernail, les rames et la voile, une couronne. »",
        "choix": [
         {
          "id": "r-coque",
@@ -28782,7 +28782,7 @@
         },
         {
          "id": "r-avaries",
-         "label": "« Réparez le gouvernail et les rames. »",
+         "label": "« Réparez le gouvernail, les rames et la voile. »",
          "price": {
           "montant": {
            "brass": 240
@@ -28811,6 +28811,12 @@
              "op": "removeCondition",
              "id": {
               "id": "rame-brisee"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "greement-arrache"
              }
             }
            ]
@@ -111566,6 +111572,76 @@
      }
     },
     "services": [
+     {
+      "id": "ferme-1",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-2",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-3",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-4",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-5",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-6",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-7",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-8",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-9",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-10",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
      {
       "id": "la-maison-longue-de-frida",
       "kind": {

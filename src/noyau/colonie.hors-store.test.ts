@@ -245,7 +245,7 @@ describe('le fret d’un lieu (Lustria 86 l.40)', () => {
 describe('le ravitaillement d’un lieu (Lustria 86 l.30)', () => {
   it('une ferme bâtie apporte +1, une consommatrice bâtie −1 ; une consommatrice au niveau 0 ne compte pas', () => {
     const cat = catalogue();
-    const somme = (services: PlaceService[]) => ravitaillementDuLieu({ id: ICI, services }, { cat, ravitaillementEchange: {} });
+    const somme = (services: PlaceService[]) => ravitaillementDuLieu({ id: ICI, services }, { cat, ravitaillementEchange: {}, colonie: () => [{ id: ICI, services }] });
     expect([
       somme(etablissements(FERME, 2)),
       somme([...etablissements(FERME, 2), ...etablissements(CONSOMMATRICE, 1)]),
