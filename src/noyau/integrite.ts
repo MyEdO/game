@@ -23,11 +23,11 @@ import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { varierLaReserve } from '../engine/talentEffects';
 import { porteeEnCases } from '../engine/grid';
 import { spellOps, type Flow } from '../engine/flowCore';
-import { CATEGORY_BY_SOURCE_KIND, DIFFICULTE_PAR_DEFAUT, type Combatant, type EffectSource, type RaisonDuRetrait } from '../engine/types';
+import { DIFFICULTE_PAR_DEFAUT, type Combatant, type EffectSource, type RaisonDuRetrait } from '../engine/types';
 import { issueDuRisqueSchema, type Integrite, type IntegriteDuLieu, type IssueDuRisque } from '../data/schemas/grammaire/integrite';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef, type SpellData } from '../data';
-import { refLabel } from '../data/schemas/catalogue/libelles';
+import { libelleDeLEntite } from './codex/mots/noms';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { echelleDe } from '../geometry/grid';
@@ -139,7 +139,7 @@ export function jouerSurChacun(get: Get, set: Set, cibles: readonly Combatant[],
   if (flow.kind === 'test') {
     const bande = bandeTriggeredTest(get, set, [...cibles], structuredClone(flow), idDansLaSequence(get, 'perilEboulement'), opsCtx);
     if (bande) pushStep(set, (index) => ({ ...bande, id: `${bande.id}-${index}` }), ancreDuDeclencheur);
-  } else for (const c of cibles) runCombatFlow({ get, set, target: c, caster: c, label: refLabel(CATEGORY_BY_SOURCE_KIND[source.kind], { id: source.id }, undefined, get().catalogue), opsCtx }, flow);
+  } else for (const c of cibles) runCombatFlow({ get, set, target: c, caster: c, label: libelleDeLEntite(source, get().catalogue), opsCtx }, flow);
   journaliser(get, set, [], undefined, { extra: drainPendingLog(get, set) });
 }
 

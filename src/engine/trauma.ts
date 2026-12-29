@@ -51,9 +51,9 @@ import { isPainless, traitPassiveMods } from './traits/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { entreeDuCodex, refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
+import { cibleEnVue, entreeDuCodex, libelleDeLaCible } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
-import type { CodexTarget } from './ruleRefs';
+import type { CibleEnVue, CodexTarget } from './ruleRefs';
 import { refDeRegle } from './reglesChiffrees';
 import { pionsIgnores } from './combatFeatures/dispatch';
 import { talentPassiveMods, traitsPortes } from './talentsPossedes';
@@ -1241,7 +1241,7 @@ export const porteLOp = (c: Readonly<Combatant>, op: 'noHunger' | 'noBreath', ca
 /** Les ops de PORTEUR des Qualités des objets portés ou tenus (`passifsDesQualitesPortees`). LDB 60 l.54 ;
  *  CRB 084 l.47 ; ADE II 04 l.216 */
 function qualitesPorteesMods(c: Combatant, cat: Catalogue): PassiveMod[] {
-  return passifsDesQualitesPortees(c, cat).flatMap(({ src, ops }) => ops.map((op): PassiveMod => ({ op, kind: 'intrinseque', src: { category: 'qualities', id: src.id } })));
+  return passifsDesQualitesPortees(c, cat).flatMap(({ src, ops }) => ops.map((op): PassiveMod => ({ op, kind: 'intrinseque', src: effectRef({ source: src }) })));
 }
 
 /**
@@ -1322,7 +1322,7 @@ function collecterLesPassifs(c: Combatant, cat: Catalogue, domaine: string | und
     const instance = argumentDeLObjet(objet, entreeDe('trappings', src.id, cat), cat, c, domaine);
     for (const gabarit of ops) {
       const op = opAvecLArgument(gabarit, instance);
-      if (op) out.push({ op, kind: 'intrinseque', src: { category: 'trappings', id: src.id }, label: objet.label });
+      if (op) out.push({ op, kind: 'intrinseque', src: effectRef({ source: src }), label: objet.label });
     }
   }
   // Traits à modificateur de PROFIL appliqués en DIRECT (LDB 85 : Élite/Coriace/Brutal/Rapide… facultatifs,
@@ -1511,11 +1511,10 @@ export function passiveGlobalTestParts(c: Combatant, cat: Catalogue = catalogueD
  * `mod` pour `skillMod`/`charMod`, `amount` pour `testMod`). Libellé VIDE = l'émetteur n'a ni entité
  * ni id.
  */
-export function passivePartLine(m: PassiveMod, amount: number, cat: Catalogue = catalogueDuProcessus()): { label: string; value: number; famille: ModFamille; ref?: CodexTarget } {
+export function passivePartLine(m: PassiveMod, amount: number, cat: Catalogue = catalogueDuProcessus()): { label: string; value: number; famille: ModFamille; ref?: CibleEnVue } {
   const { src } = m;
   const entree = src && entreeDuCodex(src.category, src.id, cat);
-  const ref = entree ? src : undefined;
-  return { label: m.label ?? (src ? libelleDeRef(src.category, { id: src.id }, undefined, cat) : ''), value: amount, famille: 'jet', ref };
+  return { label: m.label ?? (src ? libelleDeLaCible(src, cat) : ''), value: amount, famille: 'jet', ref: entree && cibleEnVue(src) };
 }
 
 /** Variante ÉTIQUETÉE de `traumaCharPenalties` : mêmes valeurs, NOMMÉES par leur octroyeur via le
@@ -1526,7 +1525,7 @@ export function traumaCharPenaltiesLabeled(c: Combatant, key: CharKey, cat: Cata
   return volatilsDeCarac(passiveMods(c, cat), key, cat);
 }
 
-type VolatilDeCarac = { kind: PassiveKind; label: string; mod: number; ref?: CodexTarget; src?: CodexTarget };
+type VolatilDeCarac = { kind: PassiveKind; label: string; mod: number; ref?: CibleEnVue; src?: CodexTarget };
 
 /** `traumaCharPenaltiesLabeled` repliée sur la liste `mods` déjà collectée pour le porteur (`passiveMods`). */
 export function volatilsDeCarac(mods: readonly PassiveMod[], key: CharKey, cat: Catalogue): VolatilDeCarac[] {
@@ -1561,11 +1560,11 @@ function senseMatches(opSense: PairedSense | undefined, testSense: PairedSense |
  *  (séquelles, mutations, port d'armure, objets, effets posés), chacun nommé par sa source ; `testSense` restreint ceux
  *  qui portent un `sense` (`senseMatches`), et un pool de non-cumul, celui des auras subies compris, ne garde que son
  *  meilleur bonus et sa pire pénalité (`retenirParPool`). LDB 14 l.95 ; LDB 85 l.262 ; LDB 18 l.202, l.285 ; LDB 40 l.19 ; LDB 46 l.119 ; LDB 71 l.29 */
-export function skillModParts(c: Combatant, skill: RefDesignee | undefined, testSense: PairedSense | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof passivePartLine>[] {
+export function skillModParts(c: Combatant, skill: RefDesignee | undefined, testSense: PairedSense | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), retenu: (m: PassiveMod) => boolean = () => true): ReturnType<typeof passivePartLine>[] {
   if (!skill) return [];
   const auras = (c.passifsProjetes ?? []).filter((m) => !m.kind).map((m) => (m.src ? m : { ...m, label: tr('cond.natureAura') }));
   const duTest = (mods: readonly PassiveMod[], pool: (m: PassiveMod) => string | undefined) => mods.flatMap((m) =>
-    (m.op.op === 'skillMod' && refCouvre(m.op.skill, skill) && senseMatches(m.op.sense, testSense) ? [{ ...passivePartLine(m, m.op.mod, cat), pool: pool(m) }] : []));
+    (m.op.op === 'skillMod' && retenu(m) && refCouvre(m.op.skill, skill) && senseMatches(m.op.sense, testSense) ? [{ ...passivePartLine(m, m.op.mod, cat), pool: pool(m) }] : []));
   return retenirParPool([...duTest(passiveMods(c, cat), (m) => poolDeNonCumul(m.src, cat)), ...duTest(auras, () => 'aura')])
     .filter((l) => !malusTu(c, entreeDe('skills', skill.id, cat)?.characteristic, l.value))
     .map(({ pool: _pool, ...ligne }) => ligne);

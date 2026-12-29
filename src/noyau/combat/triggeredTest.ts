@@ -79,7 +79,7 @@ import { clearEngagementOf } from '../../engine/engagement';
 import { mirrorPools } from '../../engine/advantagePool';
 import { drDExposition, exposureCoatMods, voletDuContexte } from '../../engine/exposure';
 import {
-  CATEGORY_BY_SOURCE_KIND,
+  effectRef,
   libelleDeDifficulte,
   sommeDesModificateursDR,
   type ActiveEffect,
@@ -99,7 +99,7 @@ import { prendreEpreuvesDuCumul } from '../../engine/trauma';
 import { refCouvre } from '../../data/schemas/grammaire/ref';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import type { PlayerText } from '../../i18n/playerText';
-import { refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
+import { cibleEnVue, libelleDeLaCible, testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { getTestPolicy } from '../../engine/testPolicy';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
@@ -640,8 +640,8 @@ export function rollFrozenOpposedAttacker(
 function surLeDRDeLAttaquant(opp: NonNullable<FlowTest['opposed']>, attaquant: Combatant, oc: ContexteDOps, cat: Catalogue): LigneDeDR[] {
   const dr = opp.drDeLAttaquant === undefined ? 0 : valeurAuDR(opp.drDeLAttaquant, attaquant, oc, cat);
   const source = sourceDuCtx(oc);
-  const ref = source && { category: CATEGORY_BY_SOURCE_KIND[source.kind], id: source.id };
-  return dr ? [{ label: ref ? refLabel(ref.category, ref, undefined, cat) : nomDeSource(oc), famille: 'jet', dr, ref }] : [];
+  const ref = effectRef({ source });
+  return dr ? [{ label: ref ? libelleDeLaCible(ref, cat) : nomDeSource(oc), famille: 'jet', dr, ref: cibleEnVue(ref) }] : [];
 }
 
 /** Jette, pour le GEL d'un Test opposé, le jet de `jeteur` à la ligne montée `line` : sa cible, ses DR et ses malus nommés

@@ -19,7 +19,7 @@ import { contexteTenu } from '../tests';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../../lib/memoParIdentite';
-import { refLabel } from '../../data/schemas/catalogue/libelles';
+import { libelleDeLaCible, refLabel } from '../../data/schemas/catalogue/libelles';
 import { COVER_ORDER } from '../cover';
 import { canStrikeFirst, coupsRestants, hasQuality, qualityIndice, resolveQualities } from '../qualities/dispatch';
 import { weaponLoaded } from '../weaponLoad';
@@ -275,7 +275,7 @@ export function apportsDePoursuite(
     return [{ ...apport, ref: { category: 'talents' as const, id: t.talentId } }];
   });
   return {
-    drs: apports.flatMap(({ dr, ref }) => (dr ? [{ label: refLabel(ref.category, { id: ref.id }, undefined, cat), dr, famille: 'jet' as const, ref }] : [])),
+    drs: apports.flatMap(({ dr, ref }) => (dr ? [{ label: libelleDeLaCible(ref, cat), dr, famille: 'jet' as const, ref }] : [])),
     mouvement: apports.reduce((n, a) => n + (a.movement ?? 0), 0),
   };
 }

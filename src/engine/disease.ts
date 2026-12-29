@@ -48,7 +48,7 @@ import { buildActorView } from './actorView';
 import { entreeDeFait, sourceDuLot, type Applique, type IssueDeMaladie, type OpAppliquee } from './faits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { refLabel } from '../data/schemas/catalogue/libelles';
+import { cibleEnVue, refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from './ops/contexte';
@@ -420,7 +420,7 @@ export function diseaseTestModLines(
     if (!m || (m.diseases && !m.diseases.includes(diseaseName)) || (m.transmise && !transmisePar(m.transmise, transmetteur, cat)) || !m.amount) continue;
     // Renvoi Codex : l'entité SOURCE de l'effet quand elle est propagée, sinon la MALADIE que ce
     // modificateur vise — jamais une chip nue.
-    lignes.push({ label: e.label, famille: 'jet', value: m.amount, ref: effectRef(e) ?? { category: 'maladies', id: diseaseName } });
+    lignes.push({ label: e.label, famille: 'jet', value: m.amount, ref: cibleEnVue(effectRef(e)) ?? { category: 'maladies', id: diseaseName } });
   }
   const PERIOD = 30 * MINUTES_PER_DAY; // MSRC 16 l.132
   for (const dz of c.diseases ?? []) {

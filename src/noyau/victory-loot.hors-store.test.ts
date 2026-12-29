@@ -33,8 +33,8 @@ describe('sortie de la victoire — fermeture de l’écran de victoire', () => 
  */
 describe('le butin de victoire (`victoire.ligne`) — destinataire reprenable, livré à la fermeture', () => {
   const lignes = (): LootGear[] => [
-    { uid: 'L1', label: 'Dague', magic: true, effect: { type: 'giveTrapping', custom: 'Dague', qualities: ['qualite-de-test'], identified: false } },
-    { uid: 'L2', label: 'Arc', magic: false, effect: { type: 'giveTrapping', custom: 'Arc' } },
+    { uid: 'L1', label: 'Dague', effect: { type: 'giveTrapping', custom: 'Dague', qualities: ['qualite-de-test'], identified: false } },
+    { uid: 'L2', label: 'Arc', effect: { type: 'giveTrapping', custom: 'Arc' } },
   ];
   const objets = () => banc.getState().party.map((h) => [h.id, (h.items ?? []).map((x) => [x.label, x.identified, (x.qualities ?? []).map((q) => q.id)])]);
   beforeEach(() => {
