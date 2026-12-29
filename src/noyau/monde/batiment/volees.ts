@@ -85,32 +85,37 @@ type Espace = ReturnType<typeof espaceLibre>;
 const VOISINES = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]] as const;
 const aPlat = (espace: Espace, p: Point, q: Point, y: number) => { const h = espace.aller(p, q, y); return h !== null && Math.abs(h - y) < 0.05; };
 
+interface Bond { i: number; j: number; reste: number; venu?: Bond }
 /** Les points où un corps va depuis `de` sur le plancher de cote `y`, par bonds d'une maille, les plus proches de `but`
- *  d'abord ; il s'arrête où `fini`. */
-function parcourir(espace: Espace, de: Point, y: number, but: Point, fini: (p: Point) => boolean): { fini: boolean; points: Point[] } {
+ *  d'abord ; il s'arrête où `finir` rend le bout de son chemin. */
+function parcourir(espace: Espace, de: Point, y: number, but: Point, finir: (p: Point) => Point | undefined): { chemin?: Point[]; points: Point[] } {
   const point = (i: number, j: number): Point => ({ x: de.x + i * MAILLE_M, y: de.y + j * MAILLE_M });
-  const vus = new Set(['0,0']), file = [{ i: 0, j: 0, reste: distance(de, but) }], points: Point[] = [];
+  const vus = new Set(['0,0']), file: Bond[] = [{ i: 0, j: 0, reste: distance(de, but) }], points: Point[] = [];
   while (file.length && vus.size < 3000) {
     let k = 0;
     for (let n = 1; n < file.length; n++) if (file[n].reste < file[k].reste) k = n;
-    const { i, j } = file.splice(k, 1)[0], ici = point(i, j);
-    if (fini(ici)) return { fini: true, points };
+    const bond = file.splice(k, 1)[0], { i, j } = bond, ici = point(i, j), bout = finir(ici);
+    if (bout) {
+      const chemin = [bout];
+      for (let b: Bond | undefined = bond; b; b = b.venu) chemin.push(point(b.i, b.j));
+      return { chemin, points };
+    }
     points.push(ici);
     for (const [di, dj] of VOISINES) {
       const cle = `${i + di},${j + dj}`, q = point(i + di, j + dj);
       if (vus.has(cle) || !aPlat(espace, ici, q, y)) continue;
       vus.add(cle);
-      file.push({ i: i + di, j: j + dj, reste: distance(q, but) });
+      file.push({ i: i + di, j: j + dj, reste: distance(q, but), venu: bond });
     }
   }
-  return { fini: false, points };
+  return { points };
 }
-/** Un corps va-t-il de l'un des `departs` à `a` sur le plancher de cote `y` ? */
-function rejoint(espace: Espace, departs: readonly Point[], a: Point, y: number): boolean {
-  if (!departs.length) return false;
+/** Le chemin d'un corps de l'un des `departs` à `a` sur le plancher de cote `y`, s'il y va. */
+function rejoint(espace: Espace, departs: readonly Point[], a: Point, y: number): Point[] | undefined {
+  if (!departs.length) return;
   const proche = departs.reduce((p, q) => distance(q, a) < distance(p, a) ? q : p);
-  return departs.some((de) => aPlat(espace, a, de, y))
-    || parcourir(espace, a, y, proche, (p) => departs.some((de) => distance(p, de) < 1.5 && aPlat(espace, p, de, y))).fini;
+  const droit = departs.find((de) => aPlat(espace, a, de, y));
+  return droit ? [droit, a] : parcourir(espace, a, y, proche, (p) => departs.find((de) => distance(p, de) < 1.5 && aPlat(espace, p, de, y))).chemin;
 }
 
 type Plein = Pick<Conduit, 'contour' | 'bas' | 'haut'>;
@@ -134,20 +139,23 @@ export function accesAuxVolees(plan: PlanDuBatiment, toutes: readonly PorteDuBat
     const { pied } = boutsDeVolee(v), y = v.bas;
     return [...(y === 0 ? [entrees] : []), ...plan.volees.filter((w) => w.haut === y).map((w) => [boutsDeVolee(w).tete])].map((departs) => ({ departs, pied, y }));
   });
-  const joints = (conduits: readonly Conduit[]) => {
-    const espace = espaceLibre([plan], { ouverte: () => true, obstacles: [...elargis(ouverts), ...elargis(conduits, JEU_D_UN_CONDUIT_M)] });
-    return liaisons.map(({ departs, pied, y }) => rejoint(espace, departs, pied, y));
+  const parmi = (conduits: readonly Plein[]) => espaceLibre([plan], { ouverte: () => true, obstacles: [...elargis(ouverts), ...conduits] });
+  const sansConduit = () => {
+    const espace = parmi([]);
+    return liaisons.flatMap((l) => { const chemin = rejoint(espace, l.departs, l.pied, l.y); return chemin ? [{ ...l, chemin }] : []; });
   };
-  let sans: boolean[] | undefined;
+  let chemins: ReturnType<typeof sansConduit> | undefined;
   const dits = new Map<string, boolean>();
   return (conduits) => {
     if (!liaisons.length || !conduits.length) return true;
     const cle = JSON.stringify(conduits);
     let dit = dits.get(cle);
     if (dit === undefined) {
-      sans ??= joints([]);
-      const avec = joints(conduits);
-      dit = sans.every((joint, i) => !joint || avec[i]);
+      chemins ??= sansConduit();
+      const larges = elargis(conduits, JEU_D_UN_CONDUIT_M), seuls = espaceLibre([], { ouverte: () => true, obstacles: larges });
+      let avec: Espace | undefined;
+      dit = chemins.every(({ departs, pied, y, chemin }) => segments(chemin).every(({ a, b }) => seuls.passe(a, b, y))
+        || !!rejoint(avec ??= parmi(larges), departs, pied, y));
       dits.set(cle, dit);
     }
     return dit;
@@ -382,7 +390,7 @@ function desservirEntre(maison: MaisonADesservir, ouverts: readonly Plein[]): { 
         const suite = [...passages, volee], suivant = convient(suite);
         if (suivant === 'isolee') {
           const { espace } = lire(passages);
-          atteints ??= departsApres(passages).flatMap((p) => parcourir(espace, p, corps[i].sol, p, () => false).points);
+          atteints ??= departsApres(passages).flatMap((p) => parcourir(espace, p, corps[i].sol, p, () => undefined).points);
         } else if (suivant && monter(suite, suivant)) return true;
         // Une tourelle que nulle échelle ne sert ne fait pas reprendre les étages du dessous.
         if (servies >= 0 && i < corps.length - 2) return true;

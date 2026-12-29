@@ -17,7 +17,7 @@ const cat = catalogueDuProcessus();
 export const villesDe = (fichiers: readonly string[]) => fichiers.filter((f) => f.endsWith('.json'))
   .map((fichier): [string, ReturnType<typeof lireVille>] => [fichier, lireVille(JSON.parse(readFileSync(`${import.meta.dirname}/${fichier}`, 'utf8')), cat)]);
 
-/** Le délai d'un secteur : le plus lourd, `repos-empereur` d'Ubersreik, prend 7 s seul et 17 s dans la suite. */
+/** Le délai d'un secteur : le plus lourd, `gaufriers` d'Ubersreik, prend 15 s seul. */
 const DELAI_DU_SECTEUR = 90_000;
 
 const etagesDe = ({ batisseur: b }: NonNullable<Scene['emprises']>[number]) => b?.type === 'maisonMarchande' ? b.floors : 0;

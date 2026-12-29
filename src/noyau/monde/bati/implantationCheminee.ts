@@ -58,6 +58,16 @@ function ecart2(contour: readonly Point[], a: Point, b: Point) {
   return d;
 }
 
+/** Un contour et le cercle qui le tient. */
+interface Rond { contour: readonly Point[]; centre: Point; rayon: number }
+function rondDe(contour: readonly Point[]): Rond {
+  const centre = { x: contour.reduce((t, p) => t + p.x, 0) / contour.length, y: contour.reduce((t, p) => t + p.y, 0) / contour.length };
+  return { contour, centre, rayon: Math.max(...contour.map((p) => Math.hypot(p.x - centre.x, p.y - centre.y))) };
+}
+/** Le contour est-il à moins de `m` du segment `ab` ? Son cercle en écarte d'abord la plupart. */
+const aMoinsDe = ({ contour, centre, rayon }: Rond, a: Point, b: Point, m: number) =>
+  carreDeLaDistanceAuSegment(centre, a, b) < (rayon + m) ** 2 && ecart2(contour, a, b) < m ** 2;
+
 export function passageDuConduit(plan: Emprise3, dedans: DedansDeMaison, vitres: readonly Vitre[] = []) {
   const niveaux = plan.niveaux?.map(({ anneau, bas, haut }) => ({ bas, haut, mur: anneau.map(([x, y]) => ({ x, y })) }));
   return (conduits: readonly Conduit[]) => {
@@ -87,8 +97,9 @@ function cagesEtLiaisons({ vis, plan, tourelles = [] }: DedansDeMaison) {
 
 /** Les conduits laissent-ils passer un corps sur les volées, à leurs bouts, par les portes, et le long des cloisons ? */
 function planDegage({ volees, planchers }: PlanDuBatiment, conduits: readonly Conduit[]): boolean {
+  const ronds = conduits.map((c) => ({ ...rondDe(c.contour), bas: c.bas, haut: c.haut }));
   const libre = (a: Point, b: Point, bas: number, haut: number, rayon: number) =>
-    !conduits.some((c) => c.bas < haut && c.haut > bas && ecart2(c.contour, a, b) < rayon ** 2);
+    !ronds.some((c) => c.bas < haut && c.haut > bas && aMoinsDe(c, a, b, rayon));
   const corps = RAYON_DE_L_OEIL_M + 0.04;
   return volees.every((v) => {
     const { pied, tete } = boutsDeVolee(v);
@@ -174,7 +185,7 @@ export function implantationCheminee(s: Souche, plan: Emprise3, portes: readonly
   const xs = piece.map((p) => p.x), ys = piece.map((p) => p.y);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   const proches = obstacles.filter((o) => o.some((p) => p.x >= x0) && o.some((p) => p.x <= x1)
-    && o.some((p) => p.y >= y0) && o.some((p) => p.y <= y1));
+    && o.some((p) => p.y >= y0) && o.some((p) => p.y <= y1)).map(rondDe);
   let meilleur: FoyerDuBati | undefined, cout = Infinity;
 
   function essayer(mur: typeof murs[number], centre: Point, largeur: number, profondeur: number, adosse: boolean) {
@@ -189,24 +200,22 @@ export function implantationCheminee(s: Souche, plan: Emprise3, portes: readonly
       y: centre.y - nz * avancee - nx * largeur * t,
     })).find((p) => dansLeContour(p, piece) && murs.every((bord) => carreDeLaDistanceAuSegment(p, bord.a, bord.b) >= marge ** 2));
     if (!devant) return;
-    const voisins: typeof murs = [];
+    const rond = { contour, centre, rayon: Math.hypot(largeur, profondeur) / 2 }, voisins: typeof murs = [];
     for (const bord of murs) {
+      if (!aMoinsDe(rond, bord.a, bord.b, passage)) continue;
       const d2 = ecart2(contour, bord.a, bord.b);
-      if (d2 < RETOUR_DE_POSE_M ** 2) return;
-      if (d2 < passage ** 2) {
-        if (voisins.some((q) => q.nx * bord.nx + q.nz * bord.nz < -0.5)) return;
-        voisins.push(bord);
-      }
+      if (d2 < RETOUR_DE_POSE_M ** 2 || voisins.some((q) => q.nx * bord.nx + q.nz * bord.nz < -0.5)) return;
+      voisins.push(bord);
     }
-    if (axes.some(({ a, b }) => ecart2(contour, a, b) < (RAYON_DE_L_OEIL_M + 0.04) ** 2)) return;
+    if (axes.some(({ a, b }) => aMoinsDe(rond, a, b, RAYON_DE_L_OEIL_M + 0.04))) return;
     if (battants.some((distance) => distance(centre) < Math.hypot(largeur, profondeur) / 2 + 0.085)) return;
-    if (trajets.some(({ a, b }) => ecart2(contour, a, b) < (RAYON_DE_L_OEIL_M + 0.04) ** 2)) note += 4;
+    if (trajets.some(({ a, b }) => aMoinsDe(rond, a, b, RAYON_DE_L_OEIL_M + 0.04))) note += 4;
     for (const { a, b, rayon } of reservations) {
-      if (ecart2(contour, a, b) < (rayon + RAYON_DE_L_OEIL_M) ** 2 || carreDeLaDistanceAuSegment(devant, a, b) < (rayon + 0.31) ** 2) return;
+      if (aMoinsDe(rond, a, b, rayon + RAYON_DE_L_OEIL_M) || carreDeLaDistanceAuSegment(devant, a, b) < (rayon + 0.31) ** 2) return;
     }
     if (murs.some(({ a, b }) => seCoupent(centre, cible, a, b))) return;
-    if (proches.some((o) => dansLeContour(centre, o) || dansLeContour(devant, o)
-      || o.some((p, i) => ecart2(contour, p, o[(i + 1) % o.length]) < 0.04 ** 2))) return;
+    if (proches.some(({ contour: o, centre: c, rayon }) => Math.hypot(centre.x - c.x, centre.y - c.y) < rayon + rond.rayon + avancee + 0.04
+      && (dansLeContour(centre, o) || dansLeContour(devant, o) || o.some((p, i) => aMoinsDe(rond, p, o[(i + 1) % o.length], 0.04))))) return;
     if (comble && comble.hauteurLibre(centre.x, centre.y) >= EYE_H + MARGE_SOUS_TOIT_M) note += 0.8;
     if (note >= cout) return;
     const candidat = { emprise: plan.id, x: centre.x, z: centre.y, a: angle, largeur, profondeur, contour };
