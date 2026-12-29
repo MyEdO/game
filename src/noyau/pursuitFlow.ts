@@ -415,7 +415,7 @@ export const pursuitBands = makeBandFactory<BuiltCascadeStep>({
   situation: (step) => ({
     id: `pursuit-${monoPursuitRound(step)}`, kind: PURSUIT_MOVE_KIND, icon: step.icon,
     label: stepManche(String(monoPursuitRound(step)), step.rollLabel ? dataLabel(step.rollLabel) : t('step.pursuitMouvement')),
-    ...(step.stake ? { stake: step.stake } : {}),
+    stake: garanti(step.stake, step.id, 'enjeu de la manche'),
     meta: { round: Number(monoPursuitRound(step)) },
   }),
 });

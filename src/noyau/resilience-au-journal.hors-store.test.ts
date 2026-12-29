@@ -116,7 +116,7 @@ describe('la Résilience dépensée est un fait unique du journal (#4574)', () =
 
   it('la forme refuse l’issue de Focalisation `forcee`', () => {
     // @ts-expect-error la réussite forcée se dit par son issue `reussie` et le fait `reserve`
-    const forcee: IssueDeLaFocalisation = { id: 'forcee' };
+    const forcee: IssueDeLaFocalisation = { genre: 'forcee' };
     expect([forcee]).toHaveLength(1);
   });
 });

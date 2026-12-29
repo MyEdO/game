@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { t, accorder, interpolate, getLocale, compteEnLettres, contracter, deElide, dire, enTete } from './index';
+import { t, accorder, interpolate, compteEnLettres, contracter, deElide, dire, enTete } from './index';
 import { fr } from './messages/fr';
 import { CHAR_LABELS, libelleDeDifficulte, DIFFICULTY_NAMES, HIT_LOCATION_LABELS, BODY_SHAPE_LOC_LABELS } from '../engine/types';
 import { DEFENSE_LABEL } from '../engine/combat';
@@ -55,10 +55,6 @@ describe('i18n — primitive t() + catalogue FR (seam, plan → #320)', () => {
   it('accorde chaque « (s) » au dernier nombre qui le précède (#7160)', () => {
     expect(accorder('1 pistole(s), 3 sou(s) de cuivre, 1,5 couronne(s), 0 marin(s)')).toBe('1 pistole, 3 sous de cuivre, 1,5 couronne, 0 marin');
     expect(accorder('héros(s) à table')).toBe('héros(s) à table');
-  });
-
-  it('locale par défaut = fr', () => {
-    expect(getLocale()).toBe('fr');
   });
 
   it('les maps de labels DÉRIVENT du catalogue (source unique, parité verbatim)', () => {

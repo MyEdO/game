@@ -26,7 +26,6 @@ import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { PendingCascade } from './pendings/cascade';
 import type { BuiltCascadeStep } from './stepBrand';
-import type { RNG } from '../engine/dice';
 import type { CharKey, EffectSource } from '../engine/types';
 import type { DepartageDeSequence, ScoreDeSequence } from '../engine/sequenceVocab';
 import type { PlayerText } from '../i18n/playerText';
@@ -181,13 +180,11 @@ export interface SequenceRoundActors {
 /** Ce que la clôture LIT de la manche close : ses étapes, rien d'autre. */
 export type MancheClose = Pick<PendingCascade, 'participants'>;
 
-/** Ce que le réducteur de clôture REÇOIT : l'état, les rangées CLOSES de la manche, et un RNG injecté
- *  (les jets d'un camp sans porteur jouable s'y roulent — un réducteur ne tire jamais son propre dé). */
+/** Ce que le réducteur de clôture REÇOIT : l'état et les rangées CLOSES de la manche. */
 export interface SequenceCloseCtx<P> {
   get: Get;
   seq: SequenceState<P>;
   mancheClose: MancheClose;
-  rng: RNG;
 }
 
 /** UN CAMP au TABLEAU DE MARQUE d'une séquence — ce qu'une fenêtre de manche montre du score en
@@ -231,7 +228,7 @@ export interface SequenceBoard {
 export interface SequenceDef<P = unknown> {
   /** Fabrique la manche `seq.manche` (déjà incrémentée). `undefined` = plus rien à ouvrir : la
    *  séquence s'éteint sans issue (aucun participant). */
-  manche: (get: Get, seq: SequenceState<P>, rng: RNG) => SequenceRound<P> | undefined;
+  manche: (get: Get, seq: SequenceState<P>) => SequenceRound<P> | undefined;
   /** RÉDUCTEUR de clôture : lit les rangées closes, rend le verdict. Ne mute RIEN du store. */
   clore: (ctx: SequenceCloseCtx<P>) => SequenceVerdict<P>;
   /** DÉNOUEMENT terminal (bourse, combat, modale de résultat) — appelé APRÈS le retrait de l'état.

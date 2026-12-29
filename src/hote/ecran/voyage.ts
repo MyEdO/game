@@ -59,10 +59,10 @@ const avantDuPaysage = (voie: Voie, t: Teinte, meteo: Voyage['meteo'] | undefine
 /** L'équipage `e` d'un paysage : sa couche, et celle de sa lanterne quand `lanterne` ; `null`, aucune. */
 const couchesDeLEquipage = (e: string | null, lanterne: boolean) => (e === null ? [] : [`equipage-${e}`, ...(lanterne ? [`lanterne-${e}`] : [])]) as IdDeCouche[];
 
-/** L'équipage du trajet : le bateau de sa voie ; sans lui, sur la route, les marcheurs, les cavaliers ou l'attelage ;
+/** L'équipage du trajet : le bateau de sa voie ; sans lui, sur la route, celui que le paysage dessine pour son mode, l'attelage sinon ;
  *  `null`, hors d'elle, à une voie qui n'en dessine aucun. */
 const equipage = (v: Voyage, voie: Voie): string | null =>
-  voie.decor.equipage ?? (voie.procedure !== 'route' ? null : v.mode.id === 'pied' || v.mode.id === 'monture' ? v.mode.id : 'attelage');
+  voie.decor.equipage ?? (voie.procedure !== 'route' ? null : `equipage-${v.mode.id}` in COUCHES_DE_PAYSAGE ? v.mode.id : 'attelage');
 
 /** L'objet du temps d'une scène : `ciel`, la couche du ciel de son arche ; `moment`, ce qui se dit du moment ; `meteo`,
  *  le pictogramme de la météo du jour (`null` : sans) ; `jourDeRoute`, le jour du trajet (`null` : hors d'un trajet). */

@@ -368,7 +368,7 @@ describe('Sort lu au grimoire (LDB 46 l.132 ; LDB 47 l.21 ; VDM 12 l.650)', () =
 describe('Réserve aboutie bornée au prochain Round (LDB 46 l.130, l.136, l.144)', () => {
   const aboutie = () => { regler(false); return auCombat({ spellId: GRAND.id, dr: GRAND.cn }); };
   const reserveDe = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!.focus;
-  const perteAuJournal = (entrees: readonly EntreeDuJournal[]) => entrees.some((e) => e.sorte === 'focalisation' && e.issue.id === 'perdue' && e.issue.dr === GRAND.cn);
+  const perteAuJournal = (entrees: readonly EntreeDuJournal[]) => entrees.some((e) => e.sorte === 'focalisation' && e.issue.genre === 'perdue' && e.issue.dr === GRAND.cn);
   /** Fin de Round par le franchissement réel (crochets `onRoundEnd`, puis `resolveRoundBoundary`). */
   const finDeRound = () => {
     const battle = banc.getState().battle!;

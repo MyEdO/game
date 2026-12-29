@@ -12,13 +12,13 @@ import type { TriggeredEffect } from './flowCore';
 import type { GameOp, OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { valeurSansTirage } from './formule';
 import { groupesDe, groupMatch, type PorteurDeGroupes } from './groups';
-import { isUnbreakable, qualiteACapacite, qualityIndice, resolveQualities } from './qualities/dispatch';
+import { isUnbreakable, qualiteACapacite, resolveQualities } from './qualities/dispatch';
 import { groupeDeLArme, qualityInstance } from '../data/schemas/catalogue/objets';
 import { longerThanShort } from './engagement';
 
 /** LDB 60 l.30 */
 function effectiveDamageTaken(w: Pick<Weapon, 'damageTaken' | 'qualities'>, cat: Catalogue): number {
-  return Math.max(0, (w.damageTaken ?? 0) - (qualityIndice(w, 'solide', cat) ?? 0));
+  return Math.max(0, (w.damageTaken ?? 0) - (qualiteACapacite(w, 'encaisse', cat)?.indice ?? 0));
 }
 
 /** LDB 62 l.135 ; LDB 85 l.35 ; LDB 21 l.33 ; Lustria 38 l.31 */
@@ -267,8 +267,8 @@ export function damageWeapon(w: Weapon, cat: Catalogue = catalogueDuProcessus())
 
 /** LDB 60 l.30 */
 export function solideSaveThreshold(w: Weapon, cat: Catalogue = catalogueDuProcessus()): number | null {
-  const n = qualityIndice(w, 'solide', cat);
-  return n && n > 0 ? 10 - n : null;
+  const solide = qualiteACapacite(w, 'encaisse', cat);
+  return solide ? 10 - solide.indice : null;
 }
 
 /** LDB 60 l.30 */

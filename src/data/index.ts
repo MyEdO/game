@@ -418,8 +418,7 @@ export type { CatalogStake, DerivedStake } from './schemas/catalogue/enjeuDeCasc
  *  l'éditeur de Flow, comme le reste du contenu de campagne ». Son enjeu voyage avec le document (JSON
  *  portable), il ne pointe aucun dataset app-owned.
  *
- *  RÉSERVÉ au contenu : `src/noyau`/`src/engine` n'en écrivent aucun (garde
- *  `cascade-step-stake-guard.test.ts`, volet « l'enjeu AUTHORÉ reste au contenu »). Aucun foyer de règle : le
+ *  RÉSERVÉ au contenu : `src/noyau`/`src/engine` n'en écrivent aucun (`murs/jet-declare`). Aucun foyer de règle : le
  *  document ne renvoie à aucune fiche Codex. */
 export type AuthoredStake = z.output<typeof authoredStakeSchema>;
 
@@ -631,10 +630,8 @@ export function flowStakeRef(
 }
 
 /** PORTE de l'enjeu DÉRIVÉ du porteur (#1262 V2 L6d) — la troisième provenance, à côté du dataset
- *  (`combatStakeRef`…) et du document (`AuthoredStake`). Rend `undefined` quand la source manque ou
- *  ne nomme aucune fiche : le producteur n'a alors rien à dire, et il vaut mieux se taire qu'inventer.
- *  PURE : aucun texte ici — seuls les IDS entrent dans la référence. */
-export function derivedStake(from: EffectSource | undefined): DerivedStake | undefined {
+ *  (`combatStakeRef`…) et du document (`AuthoredStake`). Seuls les IDS entrent dans la référence. */
+export function derivedStake(from: EffectSource): DerivedStake {
   return enjeuDeriveSousCatalogue(from, catalogueDuProcessus());
 }
 

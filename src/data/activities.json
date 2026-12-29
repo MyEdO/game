@@ -1970,7 +1970,9 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 35
     },
-    "unavailableIfExtenue": true,
+    "fermeeParLEtat": {
+      "id": "extenue"
+    },
     "stageOutcome": "countsAsRest"
   },
   {
@@ -3304,6 +3306,10 @@
       }
     ],
     "resolver": "crewTraining",
+    "difficulty": "difficile",
+    "prixParMarin": {
+      "silver": 2
+    },
     "descRef": {
       "book": "mer-des-griffes",
       "ch": "15",
@@ -17970,7 +17976,9 @@
       "page": 55,
       "note": "LSS 36 l.35-39"
     },
-    "unavailableIfExtenue": true,
+    "fermeeParLEtat": {
+      "id": "extenue"
+    },
     "stageOutcome": "countsAsRest",
     "descRef": {
       "book": "lords-of-stone-and-steel",

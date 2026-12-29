@@ -95,6 +95,10 @@ const doc = document(
     retireParSoins: retireParSoinsSchema.optional(),
     /** LDB 16 l.56/70/84/92/107/117 ; LDB 62 l.250. */
     persistsAfterCombat: z.boolean().optional(),
+    /** LDB 16 l.105 */
+    aStabiliserAvantLeRepos: z.literal(true).optional(),
+    /** LDB 16 l.95 ; CRB 042 l.93-95 */
+    renduParLeRepos: z.literal(true).optional(),
     /** CRB 042 l.135 */
     heuresParDefaut: formulaSchema.optional(),
     /** LDB 16 l.58, l.78, l.109, l.119, l.129 ; AA 07 l.11. */
@@ -145,6 +149,8 @@ const doc = document(
     blessureRetenueParPion: { label: 'Une Blessure retenue par pion', hint: 'Chaque pion porté retient une Blessure que nul soin ne rend' },
     retireParSoins: { label: 'Retiré par un Test de soin', hint: 'L’acte de soin qui retire l’État, de soi ou d’autrui' },
     persistsAfterCombat: { label: 'Persiste hors combat' },
+    aStabiliserAvantLeRepos: { label: 'À stabiliser avant le repos', hint: 'Son porteur ne tire rien d’une nuit de repos' },
+    renduParLeRepos: { label: 'Rendu par le repos', hint: 'Une nuit de repos en retire tous les pions qu’aucune autre cause ne tient' },
     heuresParDefaut: { label: 'Durée par défaut (heures)', hint: 'Un pion posé sans durée, sans verrou et hors d’un Critique tombe après ce nombre d’heures', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
     aLaSortie: { label: 'À la sortie', hint: 'Effets joués quand le dernier pion de cet État quitte son porteur, quelle que soit la voie, sans tirer de dé' },
     aLEcheance: { label: 'À l’échéance', hint: 'Effets joués quand la durée en Rounds de l’État s’achève, et elle seule ; demande un État qui ne se cumule pas' },

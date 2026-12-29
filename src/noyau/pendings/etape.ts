@@ -68,6 +68,9 @@ import type { CandidatDuTest } from './test';
 /** Le jet `detail` que `qui` a déjà fait. */
 export interface JetSubi { qui: string; detail: RollBreakdown }
 
+/** La Compétence enseignée à l'équipage, et les DR du Commandement une fois tombés. MDG 15 l.296 */
+export interface FormationDEquipage { competence: { id: string; spec?: string }; dr?: number }
+
 /** Paramètres SÉRIALISABLES de la conséquence d'une étape (jamais de closure — coop : le pending est
  *  snapshoté/transmis). Index primitif (`days`/`count`/`severity`/… lus par `String()`/`Number()`) +
  *  deux Flows OPTIONNELS pour l'étape GÉNÉRIQUE `testDeclenche` (la conséquence `onSuccess`/`onFail`
@@ -121,6 +124,7 @@ export interface CascadeStepMeta {
     | import('../combatArea').SouffleDeCoque
     | Flow
     | FileDeFrappes['frappes'][number]
+    | FormationDEquipage
     | FreeAttackFreeze
     | GainPare
     | Pick<FreeAttackFreeze, 'key'>
@@ -252,6 +256,8 @@ export interface CascadeStepMeta {
   zoneDImpact?: string;
   /** La queue du coup dont l'étape tire le nombre de projectiles de la volée, ou choisit la cible du suivant. ADE II 04 l.287 */
   volee?: QueueDuCoup;
+  /** Ce qu'enseigne l'étape à l'équipage. MDG 15 l.296 */
+  formation?: FormationDEquipage;
   /** La queue du coup dont l'étape tire le jet de la 2ᵉ frappe. LDB 10 l.773 */
   secondeFrappe?: QueueDuCoup;
   /** La bordée dont l'étape tire le dé de la première pièce. MDG 14 l.128 */

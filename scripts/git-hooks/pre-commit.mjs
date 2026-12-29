@@ -22,8 +22,6 @@ import { relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { emojisIn } from '../guards/lib/emojiAffordance.mjs';
 import { PORTEE_HARDCODE, scanHardcode } from '../guards/lib/hardcode.mjs';
-import { scanRollSeamExclusivity } from '../guards/lib/rollSeamExclusivity.mjs';
-import { rollSeamExcluded } from '../guards/lib/rollSeamWhitelist.mjs';
 import { scanNpmLockHoisted } from '../guards/lib/npmLockHoisted.mjs';
 import { scanArbresImbriques } from '../guards/lib/arbreImbrique.mjs';
 import { lintDeLIndex } from '../guards/lib/lintStage.mjs';
@@ -52,7 +50,6 @@ const FORMES = Object.freeze({
   'JSDoc orpheline': 'suite (`npm test`) — src/comment-poison-guard.test.ts',
   'renvoi de ligne': 'suite (`npm test`) — src/comment-poison-guard.test.ts',
   "emoji d'affordance": 'suite (`npm test`) — src/no-emoji-affordance.test.ts',
-  'seam de jet contourné': 'suite (`npm test`) — src/noyau/roll-seam-exclusivity-guard.test.ts',
   'forme du stock permanent': 'types-hooks (`npm run test:hooks`) — scripts/guards/memoire-forme.test.mjs',
   lint: 'types (`npm run lint`)',
 });
@@ -144,10 +141,8 @@ export async function jugerLIndex(cwd = process.cwd(), { disque = true } = {}) {
   for (const rel of staged) {
     // MÊME périmètre que la suite Vitest et le hook au stylo : `estFichierScanne` (`commentPoison.mjs`).
     if (!estFichierScanne(rel)) continue;
-    // Familles de COMMENTAIRES : tests compris (commentPoison.mjs). Familles CODE (hardcode, emoji, seam
-    // de jet) : leur périmètre canonique EXCLUT les fichiers de test, qui plantent les FIXTURES de ces
-    // gardes (`EXCLUDED` de combat-hardcode-guard.test.ts, roll-seam-exclusivity-guard.test.ts,
-    // no-emoji-affordance.test.ts).
+    // Familles de COMMENTAIRES : tests compris (commentPoison.mjs). Familles CODE (hardcode, emoji) : leur périmètre canonique EXCLUT les fichiers de test, qui plantent les FIXTURES de ces
+    // gardes (`EXCLUDED` de combat-hardcode-guard.test.ts, no-emoji-affordance.test.ts).
     const isTestFile = estFichierVitest(rel);
     const text = texteAJuger(rel);
     if (text === null) continue;
@@ -165,9 +160,6 @@ export async function jugerLIndex(cwd = process.cwd(), { disque = true } = {}) {
       for (const x of scanHardcode(rel, text)) warnings.push({ file: rel, line: x.line, detail: `[hardcode réactif par-nom] ${x.detail}`, horsBaseline: true });
     if (!isTestFile && /^src\/(ui|state|gameIso)\//.test(rel))
       for (const emoji of emojisIn(text)) avertir("emoji d'affordance", `${rel} ${emoji}`);
-    // #274 — whitelist : SOURCE UNIQUE `rollSeamWhitelist.mjs`.
-    if (!isTestFile && !rollSeamExcluded(rel))
-      for (const x of scanRollSeamExclusivity(rel, text)) avertir('seam de jet contourné', `${rel}:${x.line} ${x.detail}`);
   }
 
   // #290 — emoji dans la DONNÉE (`src/scenes/**/*.json`, `projets/**/*.json` + `src/data/*.json`).

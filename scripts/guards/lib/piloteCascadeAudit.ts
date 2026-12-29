@@ -1,7 +1,6 @@
 /**
- * AUDIT des PILOTES DE CASCADE RECOPIÉS dans un test (#1765) — définition UNIQUE de la mesure, partagée
- * par la garde `src/noyau/pilote-cascade.test.ts` et la régénération de `piloteCascadeStock.mjs`
- * (`regenerations`).
+ * AUDIT des PILOTES DE CASCADE RECOPIÉS dans un test (#1765) — la mesure de la garde
+ * `src/noyau/pilote-cascade.test.ts`.
  *
  * Classe de défaut mesurée : une ITÉRATION d'une suite ou d'un kit de test (`fichierVitest.mjs`), dans tous
  * les dialectes que ses prédicats reconnaissent (`EXTENSIONS_DE_SCRIPT`) — boucle
@@ -39,8 +38,7 @@
  * Un bloc de test ouvre son contexte nommé ; un hook garde le contexte qui l'englobe.
  *
  * Une EXEMPTION se pose AU SITE : dans le fichier, l'ancre est le `ref` exact du contexte nommé.
- * Elle couvre une seule itération de ce contexte. Le stock identifie ses autres sites par
- * `{ fichier, ref, occurrence }`.
+ * Elle couvre une seule itération de ce contexte. Un autre site du même contexte reste compté.
  *
  * Lu sur l'ARBRE SYNTAXIQUE (`dialecte.mjs`), jamais sur le texte : un nom cité en commentaire ou en
  * chaîne ne compte pas. Le `ref` d'un site est son CONTEXTE nommé le plus proche — le titre du `it`/
@@ -94,13 +92,11 @@
  *    ce callback — 404 au corpus, 0 des 39 sites sous l'un d'eux comme bloc de test le plus proche (sonde :
  *    #1765 issuecomment-6195158339 L-A, recoupée par L-C).
  */
-import { fileURLToPath } from 'node:url';
 import type * as TS from 'typescript/ast';
 import { analyserCorpus, EXTENSIONS_DE_SCRIPT, typescript, type FichierSource } from './dialecte.mjs';
 import { estKitDeTest, estSuiteVitest } from './fichierVitest.mjs';
 import { readCorpus } from './sourceCorpus.mjs';
 import { positionsDesAncres, type Site } from './stock.mjs';
-import { DECROISSANT, type RegenerationDeStock } from './stockDeSites.mjs';
 
 /** Les fichiers mesurés : les suites et les kits de test (`fichierVitest.mjs`), tous dialectes, hors le kit de la
  *  cascade (`MODULE_DU_KIT`), qui EST le pilote partagé. */
@@ -371,14 +367,3 @@ export const sitesDeBoucles = (boucles: readonly BouclePilote[]): Site[] =>
 
 export const sitesPiloteCascade = (fichiers?: Iterable<FichierSource>, exemptions?: readonly ExemptionPilote[]): Site[] =>
   sitesDeBoucles(bouclesPilotes(fichiers, exemptions));
-
-export const MOTIF_PILOTE_CASCADE =
-  "Une boucle neuve qui joue une cascade passe par le kit (`avanceEtapeCascade`, `draineCascade`), elle ne s'entérine pas ici.";
-
-/** La RÉGÉNÉRATION de `piloteCascadeStock.mjs`, sur des sites (par défaut, la mesure du dépôt). Commande :
- *  `npx tsx scripts/guards/lib/regenStock.mts scripts/guards/lib/piloteCascadeAudit.ts [--check]`. */
-export const regenerations = (sites: readonly Site[] = sitesPiloteCascade()): RegenerationDeStock[] => [{
-  chemin: fileURLToPath(new URL('./piloteCascadeStock.mjs', import.meta.url)),
-  politique: DECROISSANT,
-  collections: [{ nom: 'PILOTE_CASCADE_RATCHET', sites, motif: MOTIF_PILOTE_CASCADE }],
-}];

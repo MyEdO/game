@@ -267,7 +267,7 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
       result: { roll: sl[r.id] >= 0 ? 11 : 99, target: r.target!, sl: drFixe(sl[r.id]), success: verdictFixe(sl[r.id] >= 0) },
     }));
     banc.setState({ pendingCascade: { ...pc, participants: [{ ...band, participants: rows }] } });
-    get().jetValider('cascade');
+    avanceEtapeCascade(get);
   }
 
   const cum = () => (get().sequence?.cumuls ?? {}) as Record<string, number>;

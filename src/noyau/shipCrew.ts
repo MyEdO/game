@@ -19,7 +19,7 @@ import { journaliser } from './combatLog';
 import type { Combatant } from '../engine/types';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
+import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import {
   crewRoleValue,
   competencesDuRole,
@@ -81,6 +81,7 @@ import { autonomieDeLaCale, estUnAeronef } from '../engine/airNavigation';
 import { windAspect, windEffect, windForces, type WindAspect, type WindDirection, type WindEffectCell } from '../engine/seaWeather';
 import { brasDeLEquipage, knownShanties } from '../engine/combatFeatures/dispatch';
 import { peutTenter } from '../engine/skills';
+import { augmenterLaCompetence } from '../engine/character';
 import { maxBy } from '../engine/pick';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import {
@@ -127,7 +128,7 @@ import { avecLesDus } from './maladiesALaPorte';
 import { applyContraction, expositionSansObjet, type PorteurDeMaladies } from '../engine/disease';
 import type { SujetContextualise } from '../engine/skills';
 import { ligneDeContraction } from './contraction';
-import { WORLD_STEP_OWNER, type BatchParticipant, type CascadeStep } from './pendings/cascade';
+import { inscritAuRole, WORLD_STEP_OWNER, type BatchParticipant, type CascadeStep } from './pendings/cascade';
 import type { BandPorteur } from './rollSeam';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import {
@@ -309,6 +310,33 @@ export function crewTestContributors(ship: Combatant, combatants: Combatant[], t
     else out.push(maxBy(group, roleVal)!.item); // sinon UN marin représentant (l.39/41) — first-max = earlier item, `group` non-vide (else)
   }
   return out;
+}
+
+/** Un inscrit valide du navire de campagne à chaque rôle du Test `testTypeId` qu'aucun des `titulaires` ne tient, s'il peut le tenter et y vaut la règle
+ *  `mer-inscrits-aux-roles-libres` : le premier que le Round n'a pas engagé (`crewActed`), le dernier sinon. MDG 14 l.15, l.41, l.53 */
+function inscritsAuxRolesLibres(get: Get, ship: Combatant, testTypeId: string, titulaires: readonly CrewAssignment[], sense?: PairedSense): CrewAssignment[] {
+  const s = get();
+  const { vessel, catalogue: cat } = s;
+  if (!vessel || !estLeNavireDeCampagne(ship, vessel)) return [];
+  const navigation = navigationDuNavire(get, ship);
+  const engages = s.battle?.crewActed?.[ship.id] ?? [];
+  return (entreeDe('crewTestTypes', testTypeId, cat)?.roles ?? []).flatMap((roleId): CrewAssignment[] => {
+    const valides = titulaires.some((a) => a.roleId === roleId) ? []
+      : membresSansFiche(s).filter((p) => 'role' in p && p.role === roleId && (s.battle ? p.blessure !== 0 : p.blessure === undefined));
+    if (!valides.length) return [];
+    const rang = Math.min(valides.findIndex((_, i) => !engages.includes(inscritAuRole(roleId, i))) >>> 0, valides.length - 1);
+    const crew = membreDuBord(s, valides[rang], inscritAuRole(roleId, rang), sourceDeLaGraine);
+    const { value } = crewRoleValue(crew, garanti(entreeDe('crewRoles', roleId, cat), roleId, 'rôle d’équipage'), navigation, sense, cat);
+    return value === undefined || value < regle('mer-inscrits-aux-roles-libres', cat) ? [] : [{ crew, roleId }];
+  });
+}
+
+/** Qui jette le Test d'équipage `testTypeId` de `ship` : les titulaires parmi `combatants` (`crewTestContributors`), puis les inscrits du bord
+ *  aux rôles laissés libres. MDG 14 l.9, l.39-43 */
+export function titulairesDuTestDEquipage(get: Get, ship: Combatant, combatants: Combatant[], testTypeId: string, sense?: PairedSense): CrewAssignment[] {
+  const { party, catalogue } = get();
+  const titulaires = crewTestContributors(ship, combatants, testTypeId, new Set(party.map((h) => h.id)), navigationDuNavire(get, ship), sense, catalogue);
+  return [...titulaires, ...inscritsAuxRolesLibres(get, ship, testTypeId, titulaires, sense)];
 }
 
 /** Ajoute des marins à la liste « ayant agi ce Round » d'un navire (Manque de bras / cumul, MDG 14 l.53). PUR
@@ -1111,7 +1139,9 @@ export function applyVesselCrewLoss(
   } else {
     suivant = modifierUnRegistre(suivant, selection, -variation);
   }
-  const apres = nombreDInscrits(suivant) || shipboardSouls(etat).troupe ? suivant : avecLEquipage(suivant, undefined);
+  const { formation: _apprise, ...sansFormation } = suivant;
+  const instruit = nombreDInscrits(suivant) ? suivant : sansFormation;
+  const apres = nombreDInscrits(suivant) || shipboardSouls(etat).troupe ? instruit : avecLEquipage(instruit, undefined);
   set({ vessel: apres });
   const coque = garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire de campagne');
   const role = 'role' in selection
@@ -1144,12 +1174,30 @@ export function engagerLesRecueillis(get: Get, set: SetFn, echu: (jusqua: number
 export const porteurDuPoste = (poste: PosteDuBord, cat: Catalogue): PorteurDeFiche =>
   ({ ref: 'homme' in poste ? poste.homme.id : garanti(entreeDe('crewRoles', poste.role, cat), poste.role, 'rôle d’équipage').profil.id });
 
+/** Les Augmentations de `c` dans la Compétence `ref`, à sa Spécialisation. LDB 09 l.42 */
+export const augmentationsEn = (c: Pick<Combatant, 'skills'>, ref: RefDesignee): number =>
+  c.skills.find((k) => k.id === ref.id && memeSpecialisation(k.spec, ref.spec))?.advances ?? 0;
+
+/** Les inscrits du bord, comptés par rôle. MDG 14 l.293-302 */
+export function inscritsParRole(vessel: Pick<CampaignVessel, RegistreDuBord>): Map<string, number> {
+  const parRole = new Map<string, number>();
+  for (const { role, count } of inscritsDuBord({ vessel })) parRole.set(role, (parRole.get(role) ?? 0) + count);
+  return parRole;
+}
+
 /** Le membre du bord au `poste` comme combattant, blessé comme son registre le dit, aux dés de `des`, en camp `pnj`, sans case, au profil de `porteurDuPoste` : un
- *  inscrit nommé par son rôle, un homme de la troupe par son profil. MDG 14 l.305-380 */
-export function membreDuBord(poste: PosteDuBord, id: string, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus()): Combatant {
+ *  inscrit nommé par son rôle, la Navigation que son profil laisse au choix étant celle du navire, fort de ce que l'équipage a
+ *  appris (`CampaignVessel.formation`) ; un homme de la troupe par son profil. MDG 14 l.305-380 ; MDG 15 l.296-300 */
+export function membreDuBord(s: Pick<Jeu, 'vessel'> & Partial<CatalogueDeLaPartie>, poste: PosteDuBord, id: string, des: SourceDeDes): Combatant {
+  const cat = catalogueDu(s);
   const nom = 'homme' in poste ? garanti(entreeDe('creatures', poste.homme.id, cat), poste.homme.id, 'profil d’un homme de la troupe').label
     : garanti(entreeDe('crewRoles', poste.role, cat), poste.role, 'rôle d’équipage').label;
-  const membre = pnjSansCase(porteurDuPoste(poste, cat), id, nom, des, cat);
+  const navire = 'homme' in poste ? null : s.vessel;
+  const membre = pnjSansCase(porteurDuPoste(poste, cat), id, nom, des, cat, navire ? propulsionsDuNavire(navire.vehicleId, navire.upgrades, undefined, cat).map((p) => p.competence) : []);
+  for (const { advances, plafond, ...skill } of navire?.formation ?? []) {
+    const gain = Math.min(advances, plafond - augmentationsEn(membre, skill));
+    if (gain > 0) augmenterLaCompetence(membre.skills, skill, gain, cat);
+  }
   const { blessure } = 'homme' in poste ? poste.homme : poste;
   if (blessure !== undefined) membre.wounds = { ...membre.wounds, current: Math.min(blessure, membre.wounds.max) };
   return membre;
@@ -1164,7 +1212,7 @@ export function reposerLesBlesses(get: Get, set: SetFn, jours: number): Applique
   const gens = (s.vessel ? nombreDInscrits(s.vessel) : 0) + nombreDHommes(troupeDuGroupe(s));
   const blesses = Array.from({ length: gens }, (_, i) => posteDuMembre(s, i)).filter((p) => ('homme' in p ? p.homme : p).blessure !== undefined);
   for (const poste of blesses) {
-    const membre = membreDuBord(poste, 'membre-au-repos', sourceDeLaGraine, cat);
+    const membre = membreDuBord(s, poste, 'membre-au-repos', sourceDeLaGraine);
     for (let j = 0; j < jours; j++) {
       const manque = membre.wounds.max - membre.wounds.current;
       applyRecoveryDay(membre, null, a, cat, { journeesDeRepos: 1, ...(momentDeLaRecuperation(cat) === 'finDuJour' ? { blessuresARecuperer: manque } : {}) });

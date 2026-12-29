@@ -13,7 +13,7 @@ import type { Jeu } from './etat';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import { bourseOf } from '../engine/bourse';
 import { enCo, fromBrass, PA_PER_CO, toBrass, type Money } from '../engine/money';
-import { carrierFreeEnc, findCargoById, type CargoCarrier, type CargoLot } from '../engine/cargo';
+import { carrierFreeEnc, findCargoById, nomDeLaCargaison, type CargoCarrier, type CargoLot } from '../engine/cargo';
 import { nomDe } from '../engine/nom';
 import { marchandeurDuGroupe } from './negoceDeCargaison';
 import { availabilityPct } from '../engine/landCargo';
@@ -211,7 +211,7 @@ function marcheOuvert(s: Jeu, cle: FenetreDuMarche, cat: Catalogue): MarcheEnVue
         const vente = formule.refusDuPorteur(s, c.id);
         const plan = planDeTransfert(tous, { fromId: c.id, lotId: l.uid });
         return {
-          uid: l.uid, cargo: l.cargoId, nom: findCargoById(l.cargoId, cat)?.label ?? l.cargoId, nature: nature(natureAuLieu(l, trafic, cat)),
+          uid: l.uid, cargo: l.cargoId, nom: nomDeLaCargaison(l.cargoId, cat), nature: nature(natureAuLieu(l, trafic, cat)),
           enRegle: natureAuLieu(l, trafic, cat) !== undefined && !illicite, couverture: illicite ? { ...couverture, cachee: estCouverte(couverture) } : null, ...iconeDe(l.cargoId), enc: l.enc, prixParEnc: enCo(l.basePriceGold), prixDeBase: enCo(l.basePriceGold * l.enc),
           devis: vente ? null : formule.devisDeVente(s, l, cat),
           vendre: { geste: choix(cle, 'vendre', l.uid), refus: vente ?? formule.refusDeVente(s, l, cat) },

@@ -13,7 +13,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { hasWeaponGroupSkill } from './combat';
 import { crewedFireWeapon } from './crewedWeapon';
 import { mannedPosteWeapon } from './items/postes';
-import { crewedTeamIndice, qualityIndice, type QualityCarrier } from './qualities/dispatch';
+import { crewedTeamIndice, qualiteACapacite, type QualityCarrier } from './qualities/dispatch';
 import { exposedCrew } from './shipCritical';
 
 /** Dégradation d'une machine de guerre ADE II en sous-effectif. */
@@ -35,7 +35,7 @@ export function warMachineCrewPenalty(present: number, required: number): WarMac
 
 /** ADE II 08 l.233 */
 export function warMachineCrewRequired(w: Pick<Weapon, 'qualities'> | undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return qualityIndice(w, 'equipe', cat) ?? 0;
+  return qualiteACapacite(w, 'posteServi', cat)?.indice ?? 0;
 }
 
 /** ADE II 08 l.233 */

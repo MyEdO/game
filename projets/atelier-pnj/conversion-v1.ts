@@ -174,10 +174,13 @@ const documentV1Schema = z.looseObject({ format: z.literal(FORMAT), version: z.l
 /** Un PNJ v1 converti, et la rencontre qui le range en version 2. */
 type PnjDeLaV2 = PnjGarde & { rencontre?: string };
 
+/** Ce que la table `table` du format v1 rend de l'id v1 `id`. */
+const traduire = (table: Readonly<Record<string, string>>, id: string): string | undefined => table[id];
+
 /** L'id commun de l'id v1 `id` : sa table, sinon l'id sans son préfixe `prefixe` d'atelier, s'il est au catalogue
  *  `cle`. */
 function idCommun(cle: 'creatures' | 'traits' | 'spells', table: Readonly<Record<string, string>>, id: string, prefixe?: RegExp): string | undefined {
-  const commun = table[id] ?? (prefixe ? id.replace(prefixe, '') : id);
+  const commun = traduire(table, id) ?? (prefixe ? id.replace(prefixe, '') : id);
   return auCatalogue(cle, commun) ? commun : undefined;
 }
 
@@ -195,7 +198,7 @@ const carriereV1 = (id: string): string => MODELES_DE_CARRIERE.find((m) => `tpl:
 
 /** Le libellé que l'atelier d'origine montrait pour l'id `id` hors du catalogue : le sien, sinon l'id rendu lisible
  *  comme il le faisait. */
-const libelleV1 = (id: string): string => LIBELLES_V1[id] ?? (id.replace(/\b([dl])-/g, '$1’').replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase()));
+const libelleV1 = (id: string): string => traduire(LIBELLES_V1, id) ?? (id.replace(/\b([dl])-/g, '$1’').replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase()));
 
 /** Les listes d'un statbloc qu'un PNJ v1 remplit, et le nom de leurs entrées au rapport. */
 const LISTES = { skills: 'Compétence', talents: 'Talent', traits: 'Trait' } as const;

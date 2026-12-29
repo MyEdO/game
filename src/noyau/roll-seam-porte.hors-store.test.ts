@@ -57,6 +57,7 @@ describe('#1262 — openBand : la porte monte, surface et POSSÈDE', () => {
     const h2 = hero('H2');
     deuxSieges([h1, h2]);
     openBand(banc.getState, banc.setState, {
+      stake: { authored: 'Le Test.' },
       id: 'peur', kind: 'psychologieDeRencontre', label: fixtureText('Peur'), title: 'Peur', purpose: 'test',
       difficulty: 'intermediaire',
       porteurs: [{ actor: h1, ligne: { test: { characteristic: 'force-mentale' } } }, { actor: h2, ligne: { test: { characteristic: 'force-mentale' } } }],
@@ -75,6 +76,7 @@ describe('#1262 — openBand : la porte monte, surface et POSSÈDE', () => {
     const h1 = hero('H1');
     deuxSieges([h1, hero('H2')]);
     openBand(banc.getState, banc.setState, {
+      stake: { authored: 'Le Test.' },
       id: 'resistance', kind: cleDeFixture('upkeepTest'), label: fixtureText('Résistance'), title: 'Entretien', purpose: 'upkeep',
       difficulty: 'intermediaire',
       porteurs: [{ actor: h1, ligne: { test: { characteristic: 'endurance' } } }],
@@ -93,6 +95,7 @@ describe('#1262 — openBand : la porte monte, surface et POSSÈDE', () => {
     deuxSieges([h1, h2]);
     setCadence('rapide');
     openBand(banc.getState, banc.setState, {
+      stake: { authored: 'Le Test.' },
       id: 'peur', kind: 'psychologieDeRencontre', label: fixtureText('Peur'), title: 'Peur', purpose: 'test',
       difficulty: 'intermediaire',
       porteurs: [{ actor: h1, ligne: { test: { characteristic: 'force-mentale' } } }, { actor: h2, ligne: { test: { characteristic: 'force-mentale' } } }],
@@ -110,6 +113,7 @@ describe('#1262 — openBand : la porte monte, surface et POSSÈDE', () => {
     const h1 = hero('H1');
     deuxSieges([h1, hero('H2', { aiControlled: true } as Partial<Combatant>)]);
     openBand(banc.getState, banc.setState, {
+      stake: { authored: 'Le Test.' },
       id: 'surprise', kind: 'testDeclencheEnBande', label: fixtureText('Surprise'), title: 'Surprise', purpose: 'combat',
       rows: [
         { teste: TESTE_DE_TEST, id: 'H1', base: 40, target: 40, result: null, difficulty: 'intermediaire' },
@@ -128,6 +132,7 @@ describe('#1262 — openBand : la porte monte, surface et POSSÈDE', () => {
     deuxSieges([h1, hero('H2')]);
     const fige = { roll: 12, target: 40, sl: drFixe(2), success: verdictFixe(true) };
     openBand(banc.getState, banc.setState, {
+      stake: { authored: 'Le Test.' },
       id: 'oppose', kind: 'testDeclencheEnBande', label: fixtureText('Opposé gelé'), title: 'Opposé', purpose: 'combat',
       rows: [
         { teste: TESTE_DE_TEST, id: 'H1', base: 40, target: 40, result: fige, difficulty: 'intermediaire' },
@@ -144,6 +149,7 @@ describe('#1262 — openBand : la porte monte, surface et POSSÈDE', () => {
     const h1 = hero('H1');
     deuxSieges([h1, hero('H2')]);
     expect(() => openBand(banc.getState, banc.setState, {
+      stake: { authored: 'Le Test.' },
       id: 'orpheline', kind: cleDeFixture('k'), label: fixtureText('L'), title: 'T', purpose: 'test',
       rows: [{ teste: TESTE_DE_TEST, id: 'FANTOME', base: 30, target: 30, result: null, difficulty: 'intermediaire' }],
     })).toThrow(/sans combattant/);
@@ -153,6 +159,7 @@ describe('#1262 — openBand : la porte monte, surface et POSSÈDE', () => {
   it('zéro porteur → aucune fenêtre (rien n’est mis en jeu)', () => {
     deuxSieges([hero('H1')]);
     openBand(banc.getState, banc.setState, {
+      stake: { authored: 'Le Test.' },
       id: 'vide', kind: cleDeFixture('k'), label: fixtureText('L'), title: 'T', purpose: 'test', difficulty: 'intermediaire', porteurs: [],
     });
     expect(banc.getState().pendingCascade).toBeNull();
@@ -163,6 +170,7 @@ describe('#1262 — openBand : la porte monte, surface et POSSÈDE', () => {
     deuxSieges([h1]);
     setCadence('manuel');
     openBand(banc.getState, banc.setState, {
+      stake: { authored: 'Le Test.' },
       id: 'scorbut', kind: cleDeFixture('k'), label: fixtureText('Scorbut'), title: 'Scorbut', purpose: 'test',
       difficulty: 'intermediaire',
       porteurs: [{ actor: h1, ligne: { test: { characteristic: 'endurance' } } }, { monde: 'L’équipage', ligne: { test: RESISTANCE_DU_MONDE, valeur: 40 } }],
@@ -180,6 +188,7 @@ describe('#1262 — openBand : la porte monte, surface et POSSÈDE', () => {
     deuxSieges([hero('H1')]);
     setCadence('rapide');
     openBand(banc.getState, banc.setState, {
+      stake: { authored: 'Le Test.' },
       id: 'scorbut', kind: cleDeFixture('k'), label: fixtureText('Scorbut'), title: 'Scorbut', purpose: 'test',
       difficulty: 'intermediaire',
       porteurs: [{ monde: 'L’équipage', ligne: { test: RESISTANCE_DU_MONDE, valeur: 40 } }],
@@ -280,6 +289,7 @@ describe('#1262 — « `result` ⇒ close » ne vaut QU’À L’OUVERTURE', () 
     const h2 = hero('H2');
     deuxSieges([h1, h2]);
     openBand(banc.getState, banc.setState, {
+      stake: { authored: 'Le Test.' },
       id: 'peur', kind: 'psychologieDeRencontre', label: fixtureText('Peur'), title: 'Peur', purpose: 'test',
       difficulty: 'intermediaire',
       porteurs: [{ actor: h1, ligne: { test: { characteristic: 'force-mentale' } } }, { actor: h2, ligne: { test: { characteristic: 'force-mentale' } } }],
@@ -296,6 +306,7 @@ describe('#4243 — la rangée de MONDE se JOUE comme toute rangée', () => {
     banc.setState({ party: [hero('H1')] } as never);
     setCadence('manuel');
     openBand(banc.getState, banc.setState, {
+      stake: { authored: 'Le Test.' },
       id: 'scorbut', kind: cleDeFixture('k'), label: fixtureText('Scorbut'), title: 'Scorbut', purpose: 'test',
       difficulty: 'intermediaire',
       porteurs: [{ monde: 'L’équipage', ligne: { test: RESISTANCE_DU_MONDE, valeur: 40 } }],

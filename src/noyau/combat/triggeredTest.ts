@@ -91,7 +91,8 @@ import {
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { BattleState } from '../etat';
-import { derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
+import type { StakeRef } from '../../data';
+import { derivedStake, porteurDEnjeu, stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { regleDeLEnjeu } from '../../data';
 import { prendreEpreuvesDuCumul } from '../../engine/trauma';
 import { refCouvre } from '../../data/schemas/grammaire/ref';
@@ -123,7 +124,6 @@ import {
   flowOffreUnChoixDOp,
   flowHasTest,
   walkFlow,
-  poserEnjeu,
   repartitionHorsDuLancer,
   EMPTY_FLOW,
   tiragesDuFlow,
@@ -438,17 +438,14 @@ function triggeredTestStepId(c: Combatant, label: string | undefined, skillLabel
   return `testDeclenche-${c.id}-${label && label !== skillLabel ? `${label}-${skillLabel}` : skillLabel}`;
 }
 
-/**
- * ENJEU d'un `FlowTest`, en DEUX ÉTAGES (#1262 V2 L6d, arbitrage user 2026-08-12) :
- *  1. DÉCLARÉ — le producteur a nommé son dataset (`combatStakeRef`…) ou le document a écrit sa
- *     phrase (`AuthoredStake`) : il PRIME, toujours ;
- *  2. DÉRIVÉ du PORTEUR — à défaut, l'entité qui exige le jet (`OpsCtx.source`, taguée par
- *     `withSource` au dispatcher) EST ce qui se joue, et sa fiche Codex est le foyer de règle.
- * Le transport n'invente toujours rien : il LIT l'entité (ids seulement), le libellé étant résolu à
- * l'affichage par `resolveStake`. Sans porteur résoluble, le `FlowTest` ressort inchangé.
- */
-export function withDerivedStake(ft: FlowTest, source: EffectSource | undefined, cat: Catalogue = catalogueDuProcessus()): FlowTest {
-  return poserEnjeu(ft, derivedStake(source, cat));
+/** Un Test de donnée dont l'enjeu est dit (`withDerivedStake`). */
+export type TestAEnjeu = FlowTest & { stake: StakeRef };
+
+/** Le Test `ft` avec son enjeu : celui que son producteur ou son document déclare, à défaut celui de l'entité `source` qui
+ *  l'exige, à défaut, sans fiche à nommer, celui du Test simple. #1262 */
+export function withDerivedStake(ft: FlowTest, source: EffectSource | undefined, cat: Catalogue = catalogueDuProcessus()): TestAEnjeu {
+  const stake = ft.stake ?? (source && porteurDEnjeu(source, cat) ? derivedStake(source, cat) : stakeRef('flux', 'test-simple', undefined, cat));
+  return { ...ft, stake };
 }
 
 /** Le sujet d'un Test de donnée : ce qu'il teste à sa Difficulté, précisé de l'entité `source` qui le déclenche et du
@@ -512,7 +509,7 @@ export function drAccordesALOpposition(ft: FlowTest, cc: ConditionCtx, cat: Cata
 /** Le Test `ft` au contexte `etatBrise` quand son échec `echec` rend le testeur Brisé, `tenirSaPlace` quand il le déplace, sinon tel quel ;
  *  un Test de l'auteur (`ft.jeteur`) frappe sa cible, pas lui.
  *  DPG 26 l.33 */
-const dansSonContexte = (ft: FlowTest, echec: Flow): FlowTest => {
+const dansSonContexte = <T extends FlowTest>(ft: T, echec: Flow): T => {
   if ((ft.contexte && ft.contexte !== 'etat') || ft.jeteur) return ft;
   const ops = spellOps(echec, 'target');
   if (ops.some((op) => op.op === 'condition' && op.id.id === COND.brise)) return { ...ft, contexte: 'etatBrise' };
@@ -571,13 +568,13 @@ const jeteurEnSelle = (c: Combatant, ft: FlowTest, cc: ConditionCtx, whenHolds: 
 };
 
 /** Le Test `ft` de `c` réduit à la voie que la porte lui présélectionne : celle d'un jet sans fenêtre. LDB 12 l.195 */
-function surLaVoieRetenue(c: Combatant, ft: FlowTest, cc: ConditionCtx, whenHolds: WhenHolds, battle: BattleState | null, cat: Catalogue): FlowTest {
+function surLaVoieRetenue(c: Combatant, ft: TestAEnjeu, cc: ConditionCtx, whenHolds: WhenHolds, battle: BattleState | null, cat: Catalogue): TestAEnjeu {
   if (!ft.ou) return ft;
   const { groupe, test: voies, ligne } = jetAuxVoies(c, ft, cc, whenHolds, battle, cat);
   const propose = garanti(candidatsDuTest(groupe, voies, { ...ligne, difficulty: voies[0].difficulty }, cat), c.id, 'jeteur du Test à voies').propose;
   const cle = cleDuTeste(garanti(propose.teste, c.id, 'voie retenue'));
   const { test } = garanti(voies.find((v) => cleDuTeste(designeGaranti(v.test, ft.label ?? c.id)) === cle), cle, 'voie du Test');
-  return { ...test, ou: undefined };
+  return { ...test, stake: ft.stake, ou: undefined };
 }
 
 /** SOURCE UNIQUE du squelette d'étape `testDeclenche` d'un Test SIMPLE (non opposé) : ligne montée par
@@ -589,7 +586,7 @@ function surLaVoieRetenue(c: Combatant, ft: FlowTest, cc: ConditionCtx, whenHold
  *  `piegeALame`) ; absent pour une récupération. La possession (`actorId`) et la surface de l'étape sont
  *  posées par le mint `monoStep`, qui refuse une cible non calculable (`undefined` : aucun jet fantôme). */
 export function simpleTriggeredTestStep(
-  c: Combatant, declare: FlowTest, cc: ConditionCtx, branches: { onSuccess: Flow; onFail: Flow }, after: Flow, whenHolds: WhenHolds,
+  c: Combatant, declare: TestAEnjeu, cc: ConditionCtx, branches: { onSuccess: Flow; onFail: Flow }, after: Flow, whenHolds: WhenHolds,
   extraMeta: Record<string, unknown> = {}, cat: Catalogue = catalogueDuProcessus(), battle: BattleState | null = null, monture?: Combatant,
 ): BuiltCascadeStep | undefined {
   const ft = dansSonContexte(declare, branches.onFail);
@@ -605,8 +602,6 @@ export function simpleTriggeredTestStep(
     id: triggeredTestStepId(c, ft.label, skillLabel),
     kind: 'testDeclenche', icon: 'navigation/des', ...jet,
     difficulty, label: dataLabel(ft.label, skillLabel),
-    // ENJEU du Flow (#1117/#1262 V2 L6d) : déjà résolu par `withDerivedStake` chez l'appelant (déclaré,
-    // sinon dérivé du porteur) — cette fabrique le TRANSMET, elle ne devine rien.
     stake: ft.stake,
     ...(ft.drRequis ? { requireSL: ft.drRequis } : {}),
     meta: { onSuccess: branches.onSuccess, onFail: branches.onFail, after, ...extraMeta, differeLaSuite: true },
@@ -701,7 +696,7 @@ export function opposedAttackerFreeze(opp: NonNullable<FlowTest['opposed']>): Pi
  * même chose qu'avant.
  */
 export function frozenOpposedBatchStep(
-  defenders: Combatant[], declare: FlowTest, branches: { onSuccess: Flow; onFail: Flow }, after: Flow,
+  defenders: Combatant[], declare: TestAEnjeu, branches: { onSuccess: Flow; onFail: Flow }, after: Flow,
   attacker: Combatant, aT: TestResult, whenHolds: WhenHolds, cat: Catalogue = catalogueDuProcessus(), milieu?: EnvironnementDeScene, lieu?: ReturnType<typeof faitsDuLieu>,
 ): BuiltCascadeStep | undefined {
   const ft = dansSonContexte(declare, branches.onFail);
@@ -728,7 +723,7 @@ export function frozenOpposedBatchStep(
   return bandStep({
     id: `testDeclencheEnBande-${attacker.id}-${ft.label ?? skillLabel}`,
     kind: 'testDeclencheEnBande', icon: 'navigation/des', label: dataLabel(ft.label, skillLabel),
-    ...(ft.stake ? { stake: ft.stake } : {}),
+    stake: ft.stake,
     ...(ft.menace ? { menace: ft.menace } : {}),
     meta: {
       onSuccess: branches.onSuccess, onFail: branches.onFail, after, casterId: attacker.id,
@@ -753,7 +748,7 @@ export function frozenOpposedBatchStep(
  * jamais la rangée où se joue son jet.
  */
 export function simpleBatchTestStep(
-  testers: Combatant[], declare: FlowTest, branches: { onSuccess: Flow; onFail: Flow }, after: Flow,
+  testers: Combatant[], declare: TestAEnjeu, branches: { onSuccess: Flow; onFail: Flow }, after: Flow,
   id: string, whenHolds: WhenHolds, opsCtx: ContexteDOps = {}, battle: BattleState | null = null, lieu?: ReturnType<typeof faitsDuLieu>,
 ): BuiltCascadeStep | undefined {
   const cat = catalogueDu(opsCtx);
@@ -775,7 +770,7 @@ export function simpleBatchTestStep(
   }
   return bandStep({
     id, kind: 'testDeclencheEnBande', icon: 'navigation/des', label: dataLabel(ft.label, skillLabel),
-    ...(ft.stake ? { stake: ft.stake } : {}),
+    stake: ft.stake,
     ...(ft.contexte ? { contexte: ft.contexte } : {}),
     ...(ft.drRequis ? { requireSL: ft.drRequis } : {}),
     ...(ft.menace ? { menace: ft.menace } : {}),

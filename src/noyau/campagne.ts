@@ -30,7 +30,7 @@ import { refuserGesteDuSiege } from './refusVisible';
 import type { SourceRef } from '../data/schemas/grammaire/valeurs/source';
 import type { DocumentDeNaufrage } from './shipwreck';
 import type { Designe, RaisonDuRefus } from '../engine/journal';
-import { findCargoById } from '../engine/cargo';
+import { nomDeLaCargaison } from '../engine/cargo';
 import { rangeeDeRumeur } from '../engine/landCargo';
 import { cleDeLaRumeur, rumeursDe } from './rumeurs';
 import { sujetDe } from './rumeursFlow';
@@ -392,7 +392,7 @@ export function carnetEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
     id: ['prix', r.table, r.rangee, r.sens, r.placeId].join('/'),
     genre: r.genre,
     lieu: { id: r.placeId, nom: (s.worldMap && placeById(s.worldMap, r.placeId)?.label) ?? r.placeId } satisfies Designe,
-    biens: r.biens.map((id): Designe => ({ id, nom: findCargoById(id, cat)?.label ?? id })),
+    biens: r.biens.map((id): Designe => ({ id, nom: nomDeLaCargaison(id, cat) })),
     texte: texteDeLaRumeur(garanti(rangeeDeRumeur(r.rangee, r.table, cat), r.rangee, 'rangée de la table des rumeurs')),
     jour: r.jour,
   }));

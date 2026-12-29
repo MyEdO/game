@@ -131,7 +131,7 @@ describe('Projectile magique — Déviation lue sur la pièce (LDB 63 l.13, l.30
     expect(banc.getState().battle!.log.filter((l) => l.entree.sorte === 'coup'), 'rien n’est dit avant la reprise').toEqual([]);
     resolveDeviation(banc.getState, banc.setState, tiree.id, tiree.deviation!, true);
     const coups = banc.getState().battle!.log.map((l) => l.entree).filter((e) => e.sorte === 'coup');
-    expect(coups).toEqual([expect.objectContaining({ incidents: [{ id: 'reveil' }] })]);
+    expect(coups).toEqual([expect.objectContaining({ incidents: [{ genre: 'reveil' }] })]);
   });
 
   it('D3 aucune pièce à la Localisation : la fenêtre ne porte que le dé', () => {

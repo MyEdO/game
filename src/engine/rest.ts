@@ -58,7 +58,7 @@ import {
 } from './disease';
 import { dawnMinute, MINUTES_PER_DAY } from './clock';
 import { isDeprived } from './provisions';
-import { momentDeLaRecuperation, regimeDesBlessures } from './regimeDesBlessures';
+import { momentDeLaRecuperation } from './regimeDesBlessures';
 import { applyHealWounds, cappedHealAmount, guerisonReservee, soinBloqueAZero } from './healing';
 import { guerisonEnPlus } from './combatFeatures/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -80,7 +80,7 @@ export function testDeRecuperation(c: Combatant, jour: number): { kind: 'recuper
 
 /** États qui empêchent un repos réparateur. LDB 16 l.105 */
 function unstable(c: Combatant, cat: Catalogue): boolean {
-  return regimeDesBlessures(cat).regime !== 'crb' && hasCondition(c, 'hemorragique', cat);
+  return (c.conditions ?? []).some(({ id }) => !!entreeDe('etats', id, cat)?.aStabiliserAvantLeRepos && hasCondition(c, id, cat));
 }
 
 /** Le motif d'un repos qui ne rend aucune Blessure (`rest.refus.<motif>`). */
@@ -291,13 +291,16 @@ function rendreLesBlessures(c: Combatant, roll: { sl: number; success: boolean }
   if (montant > 0) applyHealWounds(c, montant, a, { wake: jour.blessuresARecuperer !== undefined }, cat);
 }
 
-/** Les pions Exténué dont une nuit délasserait `c`. LDB 18 l.338 ; LDB 20 l.145, l.188 */
-const fatigueADelasser = (c: Combatant, cat: Catalogue): number => (isDeprived(c) ? 0 : Math.max(0, stacks(c, 'extenue', cat) - derivedStacks(c, 'extenue', cat)));
+/** Les États qu'une nuit rendrait à `c` (`renduParLeRepos`) et leurs pions. LDB 18 l.338 ; LDB 20 l.145, l.188 */
+const fatigueADelasser = (c: Combatant, cat: Catalogue): { etat: string; pions: number }[] =>
+  isDeprived(c) ? [] : [...new Set((c.conditions ?? []).map(({ id }) => id))]
+    .filter((id) => entreeDe('etats', id, cat)?.renduParLeRepos)
+    .map((etat) => ({ etat, pions: stacks(c, etat, cat) - derivedStacks(c, etat, cat) }))
+    .filter(({ pions }) => pions > 0);
 
 /** Le repos ôte sa fatigue à `c` (`fatigueADelasser`), le Test d'un État tenace réussi sous `parLeReposEprouve`. LDB 16 l.95 ; MDG 11 l.205 */
 export function seDelasser(c: Combatant, cat: Catalogue, portee: 'parLeRepos' | 'parLeReposEprouve'): Applique {
-  const pions = fatigueADelasser(c, cat);
-  return pions > 0 ? retirerLEtat(c, 'extenue', pions, cat, undefined, portee) : [];
+  return fatigueADelasser(c, cat).flatMap(({ etat, pions }) => retirerLEtat(c, etat, pions, cat, undefined, portee));
 }
 
 /** Le Test par lequel `c` rend l'État `etat` au repos (`etatTenace.test`) : aucun si un autre passif le tient sans Test. MDG 11 l.205 */
@@ -352,7 +355,7 @@ export function nuitDuDormeur(c: Combatant, jet: UpkeepDeferTest, journee: Journ
     applyRecoveryDay(c, null, lignes, cat, { journeesDeRepos: journeesDeRepos(c, journee, cat) });
     if (sans) lignes.push(sans);
   }
-  const eprouve = !c.outOfRencontre && fatigueADelasser(c, cat) > 0 ? testDeLEtatTenace(c, 'extenue') : undefined;
+  const eprouve = c.outOfRencontre ? undefined : fatigueADelasser(c, cat).map(({ etat }) => testDeLEtatTenace(c, etat)).find((test) => test !== undefined);
   if (eprouve) jet({ kind: 'extenue-tenace', label: t('step.extenueTenace'), test: { ...(eprouve.skill ? { skill: eprouve.skill } : { characteristic: garanti(eprouve.characteristic, 'extenue-tenace', 'sujet du Test') }), contexte: 'etat' }, difficulty: eprouve.difficulty });
   if (c.nightmares) jet({ kind: 'cauchemar', label: t('step.cauchemars'), test: { ...TEST_DES_CAUCHEMARS, contexte: 'etat' }, difficulty: 'facile' });
   return lignes;

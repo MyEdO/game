@@ -38,7 +38,6 @@ import {
 } from './reglagesDuJet';
 import { TestOutcome } from '../engine/testOutcome';
 import { inversionsALaParade, type RollBreakdown } from '../engine/combat';
-import { battleRng } from './battleRng';
 import { rejeter } from './rollSeam';
 import { plageNaturelle } from '../engine/dice';
 import { porteurParId } from './monde/combatants';
@@ -85,7 +84,7 @@ import {
   tirerLeDeDEtape,
   refusDuJetDEtape,
   toutResoudre,
-  rollBatchParticipant,
+  rangeeJetee,
   forceBatchParticipant,
   avecLaSeconde,
   avecLaSecondeInversee,
@@ -93,7 +92,7 @@ import {
   drDuJetDeCascade,
   opposedCascadeRoll,
   stepOpposedFreeze,
-  roulerDeEtape,
+  etapeJetee,
   jetDeLEtape,
   jetDeLaRangee,
   jeterLEtape,
@@ -394,7 +393,7 @@ export const FLOWS = paresseux({
         // Une étape à DR exigé rend au moins `requireSL` DR. LDB 17 l.68 ; LDB 12 l.92-94
         return { result: drDuJetDeCascade(st, jeterLEtape(jetDeLEtape(st), st, die, { plancher: plancherDeCascade(st, stepOpposedFreeze(st), st.requireSL) })) };
       }
-      return { result: roulerDeEtape(st, battleRng()) };
+      return { result: etapeJetee(st) };
     },
     jetImpose: (st) => st.meta?.deImpose !== undefined,
     // Étape OPPOSÉE : l'issue est le jet propre, la perte de l'opposition est `perdu` (`RollInfluenceView`). LDB 12 l.13, l.160 ; LDB 17 l.68
@@ -578,7 +577,7 @@ export const FLOWS = paresseux({
       // Résilience : le défenseur d'une opposition RÉSISTE (binaire, `forceBatchParticipant` rend
       // `success:true`) — l'attaquant figé ne l'emporte plus, comme sur l'étape MONO.
       const opposed = currentStepFreeze(s);
-      return { result: forced ? forceBatchParticipant(r, plancherDeCascade(r, opposed)) : rollBatchParticipant(r, battleRng(), opposed) };
+      return { result: forced ? forceBatchParticipant(r, plancherDeCascade(r, opposed)) : rangeeJetee(r, opposed) };
     },
     // Rangée d'une étape OPPOSÉE : comme l'étape mono. LDB 12 l.13, l.160 ; LDB 17 l.68
     outcome: (r, s) => (currentStepFreeze(s) ? cleanRollOutcome(r.result) : testOutcome(issueEntiere(r))),

@@ -116,7 +116,6 @@
   "src/noyau/restFlow.ts": 1700,
   "src/noyau/river-voyage-flow.hors-store.test.ts": 2300,
   "src/noyau/riverVoyageFlow.ts": 1500,
-  "src/noyau/roll-seam-exclusivity-guard.test.ts": 1500,
   "src/noyau/rollSeam.ts": 2400,
   "src/noyau/sceneEdit.test.ts": 1100,
   "src/noyau/sceneEditLecture.ts": 1900,

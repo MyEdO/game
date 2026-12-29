@@ -50,23 +50,11 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /** JOUE les étapes de la séquence en cours en retenant, POUR CHAQUE tirage d'Imparfaite, son dé
  *  EFFECTIF et la ligne atteinte — le kit de drainage ferme la cascade, ces faits seraient perdus. */
 function joueEnRetenant(max = 30): { des: number[]; lignes: string[] } {
-  const des: number[] = [];
-  const lignes: string[] = [];
-  const vus = new Set<string>(); // une étape ne se compte qu'UNE fois, même si le curseur y revient
-  for (let i = 0; i < max && banc.getState().pendingCascade; i++) {
-    const p = banc.getState().pendingCascade!;
-    const cur = p.participants[p.cursor];
-    if (!cur) break;
-    if (cur.kind === 'tableDIncantationImparfaite' && !cur.table?.result) banc.getState().jetLancer('cascadeTirage', cur.id);
-    const jouee = banc.getState().pendingCascade?.participants[p.cursor];
-    if (jouee?.kind === 'tableDIncantationImparfaite' && jouee.table?.result && !vus.has(jouee.id)) {
-      vus.add(jouee.id);
-      des.push(jouee.table.result.die);
-      lignes.push(jouee.table.result.id);
-    }
-    avanceEtapeCascade(banc.getState);
-  }
-  return { des, lignes };
+  const tires = new Map<string, { die: number; id: string }>();
+  const retenir = () => { for (const { id, kind, table } of steps()) if (kind === 'tableDIncantationImparfaite' && table?.result) tires.set(id, table.result); };
+  for (let i = 0; i < max && banc.getState().pendingCascade; i++) avanceEtapeCascade(banc.getState, undefined, undefined, retenir);
+  const issues = [...tires.values()];
+  return { des: issues.map((r) => r.die), lignes: issues.map((r) => r.id) };
 }
 
 function mageSolo(seed = 3): Combatant {
@@ -76,7 +64,7 @@ function mageSolo(seed = 3): Combatant {
   return banc.getState().party[0];
 }
 
-const steps = (): CascadeStep[] => (banc.getState().pendingCascade?.participants ?? []) as CascadeStep[];
+const steps = (): CascadeStep[] => banc.getState().pendingCascade?.participants ?? [];
 const stepAt = (i: number) => steps()[i];
 const poser = (id: string, roll: number) => banc.getState().jetImposerLeResultat('cascadeTirage', roll, id);
 const suivant = () => banc.getState().jetValider('cascade');

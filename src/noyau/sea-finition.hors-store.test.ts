@@ -237,11 +237,6 @@ describe('#29 Activités en mer (MDG 15 l.266-306)', () => {
     expect(get().pendingSeaActivities).toBeNull();
   });
 
-  it('Entraînement d’équipage est BLOQUÉ (équipage PNJ abstrait, MDG 14 l.39)', () => {
-    const def = activityById('entrainement-equipage')!;
-    expect(seaActivityBlocked(get(), def)).toEqual({ motif: 'aucunMarinAEntrainer' });
-  });
-
   it('Commerce d’opportunité sans Enc libre : l’Activité se refuse ; Entretien sans navire : refusé', () => {
     set({ vessel: { ...get().vessel!, cargo: [{ uid: 'plein', cargoId: 'bois-mer', enc: 100000, basePriceGold: 1 }] } });
     expect(seaActivityBlocked(get(), activityById('commerce-opportunite')!)).toEqual({ motif: 'navireSansEncLibre' });

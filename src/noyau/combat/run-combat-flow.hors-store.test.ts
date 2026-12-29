@@ -137,7 +137,7 @@ describe('runCombatFlow — test enfoui + continuation after (combat)', () => {
     E.characteristics.force = 90; E.wounds = blessuresDeBase(200, 200, E); // Force élevée → succès inline (branche success = −5)
     const before = live(E.id).wounds.current;
 
-    runCombatFlow({ get: banc.getState, set: banc.setState, target: E, caster: E, label: 'Flux' }, flow(3, 5, 99, 7));
+    runCombatFlow({ get: banc.getState, set: banc.setState, target: E, caster: E, label: 'Flux', opsCtx: { source: PORTEUR } }, flow(3, 5, 99, 7));
 
     expect(banc.getState().pendingCascade).toBeNull(); // ennemi → jamais d'étape influençable
     // pre(3) + branche(5) + after(7) = 15, appliqués inline d'un coup.

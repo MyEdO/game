@@ -14,9 +14,8 @@
  * lecture d'un champ déclaré (`regle.kind === 'flag'`) restent hors de portée : ce sont les formes
  * saines.
  *
- * CLIQUET : `CEILING`/`KNOWN` figent la MESURE du jour. Ce plafond est fait pour DESCENDRE jusqu'à
- * zéro, lot de correction après lot de correction — ce n'est pas une liste d'exceptions permanentes.
- * Le test échoue dans les DEUX sens : un site de plus, ou un site de moins sans abaisser le plafond.
+ * Périmètre : `SCAN_DIRS` (`src/data`, `scripts`, le commun des hôtes, les hôtes TypeScript et chaque projet,
+ * `ZONES_HOTES_ET_PROJETS`, #6056). Aucun site n'y est admis.
  */
 import { afterAll, describe, it, expect } from 'vitest';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
@@ -34,43 +33,7 @@ import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 import { porteDeTousLesProjets } from '../scripts/guards/lib/porteDesProjets.mjs';
 
 /**
- * Compte de sites par fichier sur `SCAN_DIRS` (`src/data`, `scripts`, le commun des hôtes, les hôtes TypeScript
- * et chaque projet compris — `ZONES_HOTES_ET_PROJETS`, #6056 —, identité
- * nommée `ref`/`xxxRef`/`book` comprise, boucles `for…of` et tables littérales en `Map` indexées par
- * `.get(<identité>)` comprises). Chaque entrée est un site à TRAITER (attribut déclaré sur l'entrée) ou
- * à réfuter par une correction de la mécanique — jamais à conserver telle quelle.
- */
-const KNOWN: Record<string, number> = {
-  // GEL NOMINATIF — chaque entrée porte sa CONDITION DE SORTIE ; aucune n'est une exception permanente.
-  // Sortie : les deux propriétés du prop (SUSPENDU au-dessus du vide, ADMIS sur les cellules de siège)
-  // déclarées sur la def de décor `src/gameIso/catalog/decor/` — périmètre gameIso, hors de ce lot.
-  'scripts/qc/opera-furniture-check.mts': 2, // `FLOATING.has(e.ref)` (lustre SUSPENDU) + `e.ref !== 'siege'`
-  // Sortie : l'Arène intégrée devient une ENTRÉE de `builtinCampaigns` (une seule boucle de rangées,
-  // plus de rangée en dur) — refonte d'ÉCRAN, donc recette navigateur exigée au commit.
-  // #6056 — stock révélé par l'élargissement de la portée aux hôtes et aux projets (`ZONES_HOTES_ET_PROJETS`), GELÉ.
-  'src/hote/creation.ts': 1,
-  'src/hote/ecran/fenetreDeJet.ts': 5,
-  'src/hote/ecran/tour.ts': 1,
-  'src/hote/ecran/voyage.ts': 1,
-  'src/hote/editeur/pion.ts': 1,
-  'src/hote/journal.ts': 4,
-  'src/hote/projection.ts': 1,
-  'projets/atelier-pnj/conversion-v1.ts': 1,
-  'projets/jeu-de-role/scenarios/documents-edo.ts': 1,
-  'projets/roguelite/recette/debords.mjs': 1,
-  'projets/roguelite/src/jeu/boutiques.ts': 1,
-  'projets/roguelite/src/jeu/village.ts': 2,
-  'projets/roguelite/src/noyau/carriere.ts': 1,
-  'projets/roguelite/src/noyau/heros.ts': 1,
-  'projets/roguelite/src/ui/fiche.ts': 1,
-  'projets/roguelite/src/ui/lieux.ts': 1,
-};
-
-/** Plafond GLOBAL du jour (= somme de `KNOWN`), destiné à tomber à 0. */
-const CEILING = Object.values(KNOWN).reduce((s, n) => s + n, 0);
-
-/**
- * SECOND CLIQUET — la forme BRUTE « <champ d'identité> === '<littéral>' », sans aucune condition de
+ * CLIQUET — la forme BRUTE « <champ d'identité> === '<littéral>' », sans aucune condition de
  * liaison (`scanRawIdEqualities`). Il ne mesure PAS la doctrine : les formes que le garde principal
  * laisse hors champ à raison (lookup par id stable dans un `.find`/`.some`, entrée tenue par une
  * constante de module) sont ici comptées, et y figurer n'est pas une faute. Ce qu'il verrouille, c'est
@@ -83,7 +46,7 @@ const CEILING = Object.values(KNOWN).reduce((s, n) => s + n, 0);
  * renommée, `switch`/`includes`, `Object.is`, gabarit à substitution, champ hors convention). Ce
  * cliquet borne l'évasion la plus PROBABLE (déplacer le site dans un prédicat), pas toutes.
  *
- * Deux sens, comme le plafond principal : une hausse est nominative (un branchement brut de plus),
+ * Deux sens : une hausse est nominative (un branchement brut de plus),
  * une baisse non répercutée est « périmée » (le compte doit descendre dans ce fichier). Ce compte NE
  * DOIT JAMAIS MONTER, et chaque lot d'assainissement doit le faire DESCENDRE.
  * La mesure se fait par NŒUD : deux comparaisons sur une même ligne pèsent 2.
@@ -92,7 +55,6 @@ const CEILING = Object.values(KNOWN).reduce((s, n) => s + n, 0);
  * factorisation d'un littéral en constante n'assainit pas un site et ne le masque pas.
  */
 const RAW_KNOWN: Record<string, number> = {
-  'scripts/qc/opera-furniture-check.mts': 1,
   'src/engine/careerSlots.ts': 1, // reste `s.id === 'focalisation'` (lookup par id stable)
   'src/engine/corruption.ts': 2,
   'src/engine/crewedWeapon.ts': 1,
@@ -116,22 +78,14 @@ const RAW_KNOWN: Record<string, number> = {
   // (`'__pinned__'`) est une SENTINELLE de sélection d'écran (la rangée « Épinglés », qui n'est pas une
   // affaire), jamais l'identité d'une entrée de registre — famille du `''` d'`OP_VOCABULARY`.
   // #6056 — stock révélé par l'élargissement de la portée aux hôtes et aux projets (`ZONES_HOTES_ET_PROJETS`), GELÉ.
-  'src/hote/ecran/fenetreDeJet.ts': 6,
-  'src/hote/ecran/voyage.ts': 2,
-  'src/hote/journal.ts': 1,
-  'src/hote/projection.ts': 1,
+  'src/hote/ecran/fenetreDeJet.ts': 2,
   'hotes/pions/cadence.ts': 1,
   'projets/jeu-de-role/scenarios/arene.ts': 2,
-  'projets/jeu-de-role/scenarios/documents-edo.ts': 1,
   'projets/roguelite/balayage.ts': 1,
   'projets/roguelite/equilibrage.ts': 1,
   'projets/roguelite/recette/commun.mjs': 3,
-  'projets/roguelite/recette/debords.mjs': 1,
-  'projets/roguelite/src/jeu/boutiques.ts': 4,
+  'projets/roguelite/src/jeu/boutiques.ts': 1,
   'projets/roguelite/src/jeu/expedition.ts': 1,
-  'projets/roguelite/src/jeu/village.ts': 1,
-  'projets/roguelite/src/noyau/heros.ts': 1,
-  'projets/roguelite/src/ui/lieux.ts': 1,
 };
 
 /** Plafond BRUT global du jour (= somme de `RAW_KNOWN`). */
@@ -394,9 +348,9 @@ describe('garde-fou « branchement par identité dans du code générique » (#8
   });
 
   it('CÂBLAGE : le scan de CORPUS consomme réellement le détecteur (sur fixture DISQUE)', () => {
-    // Preuve de câblage, pas un test du détecteur : `findingsIn` est la MÊME fonction que le cliquet
+    // Preuve de câblage, pas un test du détecteur : `findingsIn` est la MÊME fonction que le test
     // ci-dessous. Si la ligne qui appelle `scanRegistryIdBranch` disparaît de `findingsIn`, ce test
-    // rougit — alors que le cliquet, lui, verrait simplement zéro site et resterait sous le plafond.
+    // rougit — alors que le test ci-dessous, lui, verrait simplement zéro site.
     const tmp = mkdtempSync(join(tmpdir(), 'registry-id-branch-wiring-'));
     try {
       writeFileSync(join(tmp, 'probe.ts'), "export function probe(entry: E) {\n  return entry.id === 'sonde-cablage';\n}\n");
@@ -406,26 +360,11 @@ describe('garde-fou « branchement par identité dans du code générique » (#8
     }
   });
 
-  it('CLIQUET : aucun site NOUVEAU, et tout site assaini abaisse le plafond', { timeout: 60_000 }, () => {
-    const findings = findingsIn(SCAN_DIRS);
-    const perFile: Record<string, number> = {};
-    for (const f of findings) perFile[f.rel] = (perFile[f.rel] ?? 0) + 1;
-
-    const worse = Object.entries(perFile)
-      .filter(([rel, n]) => n > (KNOWN[rel] ?? 0))
-      .map(([rel, n]) => `${rel}: ${n} (plafond ${KNOWN[rel] ?? 0})\n` + findings.filter((f) => f.rel === rel).map((f) => `    ${f.rel}:${f.line} [${f.rule}] ${f.detail}`).join('\n'));
+  it('aucun site dans le corpus', { timeout: 60_000 }, () => {
     expect(
-      worse,
-      'Branchement par IDENTITÉ dans du code générique — le comportement particulier se déclare en ' +
-        "CHAMP sur l'entrée du registre (lu comme `regle.kind`), jamais en test d'id :\n" + worse.join('\n'),
+      findingsIn(SCAN_DIRS).map((f) => `${f.rel}:${f.line} [${f.rule}] ${f.detail}`),
+      "Branchement par IDENTITÉ dans du code générique — le comportement particulier se déclare en CHAMP sur l'entrée du registre (lu comme `regle.kind`), jamais en test d'id",
     ).toEqual([]);
-
-    const better = Object.entries(KNOWN).filter(([rel, n]) => (perFile[rel] ?? 0) < n).map(([rel, n]) => `${rel}: ${perFile[rel] ?? 0} < ${n}`);
-    expect(
-      better,
-      "Sites assainis : abaisser leur compte dans KNOWN (le plafond descend, il ne remonte jamais) :\n" + better.join('\n'),
-    ).toEqual([]);
-    expect(findings.length).toBe(CEILING);
   });
 
   it('MORSURE BRUTE : les liaisons hors champ du garde principal sont comptées, `.startsWith` non', () => {

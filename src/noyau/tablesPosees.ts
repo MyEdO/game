@@ -90,6 +90,7 @@ import type * as reparationFlow from './reparationFlow';
 import type * as evasionFlow from './evasionFlow';
 import type * as verrous from './verrous';
 import type * as seaActivities from './seaActivities';
+import type * as entrainementDEquipage from './entrainementDEquipage';
 import type * as voyageEnMer from './voyageEnMer/tables';
 import type * as bordee from './combat/bordee';
 import type * as manoeuvreDuNavire from './combat/manoeuvreDuNavire';
@@ -212,6 +213,7 @@ export type GenreDEtape =
   | (typeof pieceCoincee.GENRES_D_ETAPE)[number]
   | (typeof plongee.GENRES_D_ETAPE)[number]
   | (typeof seaActivities.GENRES_D_ETAPE)[number]
+  | (typeof entrainementDEquipage.GENRES_D_ETAPE)[number]
   | (typeof voyageEnMer.GENRES_D_ETAPE)[number]
   | (typeof bordee.GENRES_D_ETAPE)[number]
   | (typeof conduiteDeCoque.GENRES_D_ETAPE)[number]

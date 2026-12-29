@@ -22,7 +22,6 @@ import { startCascade, stepReady, clampStepAmount, secondReadOf, jeterLEtape, ru
 import { stepInteraction } from './interactionDEtape';
 import { quantityStep, monoStep } from './rollSeam';
 import { combatStakeRef } from '../data';
-import type { CascadeStep } from './pendings/cascade';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { entreeDeNarration } from '../engine/journal';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -56,11 +55,11 @@ describe('Étape « quantité » — la 6ᵉ interaction de la coquille', () => 
   it('une étape à `quantity` est l’interaction « quantite », et elle naît PRÊTE sur sa valeur d’ouverture', () => {
     const h = hero();
     const st = quantityStep({ id: 'q', kind: cleDeFixture('mesure-quantite'), label: fixtureText('Combien ?'), actorId: h.id, min: 1, max: 100, value: 42 })!;
-    expect(stepInteraction(st as CascadeStep)).toBe('quantite');
-    expect(stepReady(st as CascadeStep, banc.getState()), 'un compteur n’a pas d’état vide').toBe(true);
-    expect((st as CascadeStep).amount).toBe(42);
+    expect(stepInteraction(st)).toBe('quantite');
+    expect(stepReady(st, banc.getState()), 'un compteur n’a pas d’état vide').toBe(true);
+    expect(st.amount).toBe(42);
     // Sans valeur d'ouverture déclarée : le minimum de la plage.
-    expect((quantityStep({ id: 'q2', kind: cleDeFixture('mesure-quantite'), label: fixtureText('C'), actorId: h.id, min: 5, max: 9 })! as CascadeStep).amount).toBe(5);
+    expect(quantityStep({ id: 'q2', kind: cleDeFixture('mesure-quantite'), label: fixtureText('C'), actorId: h.id, min: 5, max: 9 })!.amount).toBe(5);
   });
 
   it('la porte REFUSE une plage vide (aucun nombre à poser) — jamais une fenêtre en impasse', () => {
@@ -115,7 +114,7 @@ describe('Étape « quantité » — la 6ᵉ interaction de la coquille', () => 
   it('résolution IMMÉDIATE : l’étape passe sur sa valeur d’ouverture, sans fenêtre ni défaut parallèle', () => {
     const h = hero();
     const st = quantityStep({ id: 'q', kind: cleDeFixture('mesure-quantite'), label: fixtureText('Combien ?'), actorId: h.id, min: 1, max: 100, value: 30 })!;
-    runCascadeImmediate(banc.getState, banc.setState, [st as CascadeStep]);
+    runCascadeImmediate(banc.getState, banc.setState, [st]);
     expect(retenus).toEqual([30]);
     expect(get().pendingCascade, 'aucune fenêtre laissée pendante').toBeNull();
   });
@@ -151,7 +150,7 @@ describe('Seconde lecture d’un jet — Test COMBINÉ (LDB 12 l.202-208)', () =
       difficulty: 'intermediaire', ligne: { test: { skill: { id: 'pari' } } },
       second: { label: 'Initiative', teste: { characteristic: 'initiative' }, target: 40, base: 40, difficulty: 'intermediaire' },
       stake: combatStakeRef('taverne-partie', { values: { jeu: 'x', adversaire: 'y', mise: 'aucune' } }),
-    })! as CascadeStep;
+    })!;
     expect(st.second).toEqual({ label: 'Initiative', teste: { characteristic: 'initiative' }, target: 40, base: 40, difficulty: 'intermediaire' });
   });
 });

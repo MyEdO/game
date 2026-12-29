@@ -163,7 +163,7 @@ describe('#1117 L4 — une bande par ENTRÉE DE RÈGLE (LDB 20 l.90 ≠ l.25/l.5
     // Reconstruit les étapes MONO dont les bandes sont issues (une par rangée), telles que la fabrique
     // les reçoit d'`openCombatEndCascade` ou d'une save.
     const monos = bandes('maladieDeFinDeCombat').flatMap((bd, i) => bd.participants!.map((r, j) => ({
-      id: `m${i}${j}`, kind: bd.kind, actorId: r.id, target: r.target ?? 40, rollLabel: 'Résistance',
+      id: `m${i}${j}`, kind: bd.kind, stake: bd.stake, actorId: r.id, target: r.target ?? 40, rollLabel: 'Résistance',
       meta: { ...bd.meta, ...r.meta },
     })));
     expect(monos.length).toBe(2);
