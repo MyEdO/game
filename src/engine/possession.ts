@@ -7,13 +7,14 @@
  */
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { chargementDuVehicule } from './coque';
-import { contenanceDuNavire } from './navalTraits';
+import { contenanceDuNavire, fichePossedee } from './navalTraits';
 import type {
   Characteristics,
   Combatant,
   ItemInstance,
   QualityInstance,
   ShipPoste,
+  NavalTraitRef,
 } from './types';
 import type { FacesDeNaissance } from './dice';
 import type { CargoLot } from './cargo';
@@ -105,6 +106,7 @@ export type Possession = PossessionCommon &
         jauges?: JaugesPortees; // sa réserve (`VehicleData.reserve`), MDG 04 l.150
         criticals?: string[]; // les Critiques de sa coque, par leur clé, comme `CampaignVessel.criticals`, SWC 05 l.63-65
         pieces?: PieceGardee[]; // ses pièces telles que la route ou le combat les a rendues, EW 17 l.32
+        upgrades?: NavalTraitRef[]; // SWC 05 l.81-83 ; EW 20
         heuresDeMarche?: number; // depuis le dernier Test de son machiniste, EW 16 l.35
       }
     | ({
@@ -158,7 +160,7 @@ export function possessionCapacity(p: Possession, cat: Catalogue = catalogueDuPr
     case 'serviteur':
       return undefined; // porte son sac (ItemInstance) comme un héros — pas de bât dédié (LDB 75)
     case 'vehicule':
-      return chargementDuVehicule(entreeDe('vehicles', p.vehicleId, cat));
+      return chargementDuVehicule(fichePossedee(p, cat));
     case 'navire':
       return entreeDe('vehicles', p.vehicleId, cat)?.ship && contenanceDuNavire(p.vehicleId, p.upgrades, cat);
     case 'engin':

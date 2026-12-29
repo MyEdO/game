@@ -230,6 +230,8 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   upgradeIsTrait: [{ amelioration: { id: 'ancre' } }],
   upgradeNoPrice: [{ amelioration: { id: 'ancre' } }],
   upgradeEmbedded: [{ amelioration: { id: 'ancre' } }],
+  upgradeRequires: [{ amelioration: { id: 'mortier-de-tank' }, autre: { id: 'toit-ouvert' } }],
+  upgradeSupports: [{ amelioration: { id: 'plate-forme-de-tank' }, autre: { id: 'mortier-de-tank' } }],
   upgradeNeedsShipyard: [{ amelioration: { id: 'ancre' } }],
   challengerAbsent: [{ jeu: { id: 'dominos' } }],
   adversaireAbsent: [{ jeu: { id: 'dominos' } }],

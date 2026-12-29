@@ -32,7 +32,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { drDuTypeDeTest, hullNavalTraits, navalTraitsDe, shipHasNavalTrait } from './navalTraits';
+import { drDuTypeDeTest, ficheDeLaCoque, ficheEquipee, hullNavalTraits, navalTraitsDe, shipHasNavalTrait } from './navalTraits';
 import type { ObjetTenu } from './faits';
 import type { Combatant, ConditionInstance, LigneDeDR, ModLine, NavalTraitRef, ShipPoste } from './types';
 import {
@@ -366,7 +366,7 @@ export const occupantsExposes = (crew: Combatant[], cat: Catalogue): Combatant[]
 const occupantsDuBord = (hull: Combatant, exposes: Combatant[], bord: string | undefined, cat: Catalogue): Combatant[] => {
   const occupants = occupantsExposes(exposes, cat);
   if (bord === undefined) return occupants;
-  const stations = entreeDe('vehicles', hull.creatureId, cat)?.stations?.filter((s) => s.bord?.id === bord).map((s) => s.station.id) ?? [];
+  const stations = ficheDeLaCoque(hull, cat)?.stations?.filter((s) => s.bord?.id === bord).map((s) => s.station.id) ?? [];
   return occupants.filter((c) => stations.some((id) => id === c.station));
 };
 
@@ -423,7 +423,7 @@ export interface CrewHitOutcome {
 export function stationOuverte(vehicleId: string | undefined, traits: NavalTraitRef[] | undefined, id: string, cat: Catalogue = catalogueDuProcessus()): boolean {
   const station = entreeDe('stations', id, cat);
   if (!station) throw new Error(`stationOuverte : station inconnue « ${id} » (catalogue stations.json).`);
-  if (entreeDe('vehicles', vehicleId, cat)?.stations?.some((s) => s.station.id === id)) return true;
+  if (ficheEquipee(vehicleId, traits ?? [], cat)?.stations?.some((s) => s.station.id === id)) return true;
   return !!station.requiresTrait && shipHasNavalTrait(traits, station.requiresTrait.id);
 }
 

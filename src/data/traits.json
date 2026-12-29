@@ -12542,6 +12542,61 @@
     "rendu": null
   },
   {
+    "id": "event-d-urgence",
+    "type": "traits",
+    "label": "Évent d’urgence",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 29,
+      "note": "EW 20 l.64-66"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "emergency-vent",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1edba5a9f191b6a6"
+        }
+      ]
+    },
+    "rendu": null
+  },
+  {
+    "id": "autodestruction",
+    "type": "traits",
+    "label": "Autodestruction",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 29,
+      "note": "EW 20 l.74-76"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "self-destruct-system",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9192c327474017a6"
+        }
+      ]
+    },
+    "grantsManeuvers": [
+      {
+        "id": "autodetruire"
+      }
+    ],
+    "rendu": null
+  },
+  {
     "id": "envol-du-phenix",
     "type": "traits",
     "label": "Envol du Phénix",

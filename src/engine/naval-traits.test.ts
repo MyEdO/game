@@ -243,7 +243,7 @@ describe('Améliorations MSRC 12 (Personnalisation) — MÊME canal que MDG, ent
       success: false,
       error: { issues: [{
         path: [0, 'install', 'installation', 'bands', 1, 'vehicules', 0],
-        message: 'Type de bateau « barque-fluviale » répété dans ce barème',
+        message: 'Type de véhicule « barque-fluviale » répété dans ce barème',
       }] },
     });
   });

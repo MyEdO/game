@@ -93,6 +93,7 @@ const LIVRE: Required<TableDuCoeur> = {
   },
   'esquive-montee': { 'esquive-montee': { mod: -20, ref: 'LDB 14 l.184' } },
   'plate-forme-de-combat': { 'cible-plus-petite': { mod: 2, echelle: 'dr', ref: 'SWC 05 l.157' } },
+  'plate-forme-d-un-tank': { 'arme-longue': { mod: 20, ref: 'EW 20 l.54' } },
   'possession-pas-a-sa-taille': { 'possession-pas-a-sa-taille': { mod: -20, ref: 'ADE II 2 l.753' } },
   'cible-dissimulee': {
     penombre: { mod: -20, ref: 'LDB 14 l.75' },

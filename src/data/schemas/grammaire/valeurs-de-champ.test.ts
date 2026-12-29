@@ -777,6 +777,8 @@ const NOMMES = [
   'aBord|attelage',
   'choc',
   'sonBord',
+  // `pourChaque.who.near` : autour du véhicule où l'auteur est à bord. EW 20 l.66, l.76
+  'sonVehicule',
   'engages',
   // `choix.par` et `suspendreLObjet.parmi`. ADE2 02 l.808 ; Lustria 53 l.73 ; VDM 10 l.453
   'cible',

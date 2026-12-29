@@ -145,6 +145,7 @@ import { contexteDeQuiSOppose, jeteurDuTest, resoudreFlowTest } from '../../engi
 import { avancerLaCoque, conduire, peutCourir } from '../conduiteDeCoque';
 import { subirUnProbleme } from '../problemeDeVehicule';
 import { drDuCritiqueDeNavire } from '../../engine/shipCritical';
+import { jeteursDuTest } from './jeteursDuTest';
 import { combatConditionCtx, reponseDeLaCible, runPureFlowLines } from './flowEval';
 import { crochetsDeBlessure } from './perteHorsCoup';
 import type { Get, Set as SetFn } from '../flowTypes';
@@ -217,14 +218,12 @@ import {
   exercerSurLaCible,
   ouvrirLeDeDuCiblage,
   sortDeLEffet,
-  vivantsABord,
 } from '../triggeredEffects';
 import { emitCombatEvent } from '../combatEvents';
 import {
   inBattleId,
   actorIn,
   coqueParId,
-  equipageApte,
   rencontreEngagee,
   porteurParId,
   acteursEnJeu,
@@ -258,7 +257,7 @@ import { corpsDuCouple } from '../monde/combatants';
 import { CIBLE_CHOISIE_KIND } from '../targetingHolder';
 import { revenirEnJeu } from '../retraitDuJeu';
 import { aPorteeDeMelee, distanceDeContact } from '../monde/footprint';
-import { bordDe, vehiculeDeBord } from '../monde/shipPostes';
+import { autourDuVehicule, bordDe, vehiculeDeBord } from '../monde/shipPostes';
 import { ligneParSeuil } from '../../engine/reglesChiffrees';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { casesDansLaPortee } from '../../engine/grid';
@@ -1148,11 +1147,11 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
     pourChaque: (node, reste) => {
       const { battle } = ctx.get();
       const auteur = ctx.caster;
-      if (typeof node.who === 'object') {
+      if (typeof node.who === 'object' && 'auChoix' in node.who) {
         designerLesAdversaires(vivant, garanti(auteur, node.kind, 'auteur qui désigne'), node.who.auChoix, node.faire, oc, { kind: 'sequence', etapes: [...seuils, ...reste().etapes] });
         return FIN_DU_FLOW;
       }
-      const engages = battle && auteur ? adversairesEngages({ active: auteur, battle }, catalogue).filter((c) => !isOutOfAction(c, catalogue)) : [];
+      const engages = typeof node.who === 'object' ? autourDuVehicule(ctx.get().scene, battle?.combatants ?? [], garanti(auteur, node.kind, 'servant du véhicule'), node.who, catalogue) : battle && auteur ? adversairesEngages({ active: auteur, battle }, catalogue).filter((c) => !isOutOfAction(c, catalogue)) : [];
       const vises = node.aPortee && auteur ? engages.filter((c) => aPorteeDeMelee(ctx.get().scene, auteur, c, catalogue)) : engages;
       const etapes = [...seuils, ...reste().etapes];
       jouerLesClotures(ctx.get, ctx.set, [
@@ -1268,10 +1267,9 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   const oc: ExecCtx['opsCtx'] = { ...(ctx.caster ? { caster: ctx.caster } : {}), ...ctx.opsCtx, catalogue: cat };
   // La SURFACE est le seul critère de la fenêtre : un porteur hors d'action reçoit son étape (un Test déclenché le vise
   // LUI, il ne demande pas d'agir — le gate d'Action du tour, lui, filtre ; #1265).
-  const bord = declare.parLeBord ? equipageApte(vivantsABord(ctx.get(), cible, cat)) : undefined;
-  if (bord && !bord.length) return playAfter(ctx.get, ctx.set, cible, after, ctx.label, oc, ctx.freeAttack);
-  const tenant = bord ? bord.find((c) => surfaceDuJet(ctx.get, c.id)) ?? bord[0] : jeteurDuTest(declare, cible, ctx.caster);
-  const autres = bord?.filter((c) => c !== tenant) ?? (monture ? [monture] : []);
+  const jeteurs = jeteursDuTest(ctx.get, declare, cible, ctx.caster, monture, cat);
+  if (!jeteurs) return playAfter(ctx.get, ctx.set, cible, after, ctx.label, oc, ctx.freeAttack);
+  const { tenant, autres } = jeteurs;
   const surface = surfaceDuJet(ctx.get, tenant.id);
   const c = autres.length && !surface ? lePlusSur(tenant, declare, cc, whenHolds, ctx.get().battle, cat, autres) : tenant;
   const ft = surface ? declare : surLaVoieRetenue(c, declare, cc, whenHolds, ctx.get().battle, cat);
@@ -1324,7 +1322,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
     // empêche `commitStep` de jouer la sienne (garde de ré-entrance qui survit à la cadence asynchrone du héros).
     // Le contexte d'ops PORTÉ (`porterOpsCtx`) voyage aussi dans le `meta` : la branche et la continuation
     // rejouées par l'applier gardent l'horloge, la source et le porteur du Flow (#1262 V2 L6d ; #1463).
-    const extraMeta = { opsDeCtx: porterOpsCtx({ idNeuf: ctx.get().forgerUnId, ...oc, auteurId: auteurDuFlow(oc, oc.caster) }), ...(ctx.freeAttack ? { freeAttack: ctx.freeAttack } : {}), ...(ctx.piegeALame ? { piegeALame: ctx.piegeALame } : {}), ...(ctx.opsCtx?.issueTue ? { issueTue: true } : {}), ...(ft.jeteur || monture || bord ? { choiceTargetId: cible.id } : {}), ...(deImpose === undefined ? {} : { deImpose }) };
+    const extraMeta = { opsDeCtx: porterOpsCtx({ idNeuf: ctx.get().forgerUnId, ...oc, auteurId: auteurDuFlow(oc, oc.caster) }), ...(ctx.freeAttack ? { freeAttack: ctx.freeAttack } : {}), ...(ctx.piegeALame ? { piegeALame: ctx.piegeALame } : {}), ...(ctx.opsCtx?.issueTue ? { issueTue: true } : {}), ...(ft.jeteur || monture || declare.parLeBord ? { choiceTargetId: cible.id } : {}), ...(deImpose === undefined ? {} : { deImpose }) };
     const step = aT && attacker
       ? monoStep({
         id: triggeredTestStepId(c, ft.label, skillLabel), kind: 'testDeclenche', icon: 'navigation/des', rollLabel: skillLabel,

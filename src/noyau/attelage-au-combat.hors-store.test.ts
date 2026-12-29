@@ -238,12 +238,15 @@ describe('ce qu’il subit lui est rendu', () => {
     expect(g().travelPlan).toMatchObject({ interrupted: false, vehicle: { wounds: { current: coque - 5 } } });
   });
 
-  it('sa seule bête morte, le voyage ne reprend pas et dit pourquoi', () => {
+  it('sa seule bête morte, le voyage ne reprend pas et dit pourquoi ; une autre attelée à sa place, il reprend (SWC 05 l.172-173)', () => {
     enRoute(PATACHE, { attelees: ['b1'] });
     combattre();
     subir('b1', [{ op: 'kill' }]);
     vaincre();
     expect(ditParLeGeste(banc, () => { g().reprendreLeVoyage(); draineCascade(banc.getState); }).journal.flatMap((e) => (e.sorte === 'refus' ? [e.raison.motif] : []))).toContain('attelageSousLeMinimum');
+    g().attelerLaBete('b2', 'char');
+    g().reprendreLeVoyage();
+    expect([betesAttelees(g(), 'char').map((b) => b.uid), g().travelPlan?.interrupted]).toEqual([['b2'], false]);
   });
 
   it('le conducteur mort au combat, un autre prend les rênes à la reprise', () => {

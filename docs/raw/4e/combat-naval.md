@@ -706,7 +706,7 @@ jamais une action de combat ; le Moral qu'elle réduit est celui du voyage. ⬜ 
 **État du code.** ✅ En bataille, la bête est un combattant : sa place à l’eau devant la proue (`autoFormCrews`), qu’elle reprend quand la
 coque bouge, son tour (`isPassengerInBattle`), visée pour elle-même ; ni marin, ni couverte, ni touchée, ni prise, ni noyée avec la coque
 (`tireLaCoque`). ✅ Morte, `tenirLesBetesDuNavire` arrête le navire et joue la `perte` de son profil. ✅ La Salve de la faucheuse vient de sa
-munition. ⬜ Les trois balistes de la Death Fortress.
+munition. ✅ La Death Fortress porte ses trois balistes, à bâbord, à tribord et en poupe.
 
 > **Verbatim** (`TOS 24 l.11`) : « Should the creature die, the ship is becalmed. »
 

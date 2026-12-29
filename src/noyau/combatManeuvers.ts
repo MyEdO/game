@@ -97,6 +97,7 @@ import {
 } from '../engine/creatureAttacks';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { attackKindSchema } from '../data/schemas/grammaire/valeurs/enums';
+import { ficheDeLaCoque } from '../engine/navalTraits';
 import { entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import {
   degatsDuProjectileContre,
@@ -435,7 +436,7 @@ const manoeuvresDeLaStation = (station: EntreeDuDataset<'stations'> | undefined,
 function stationAUnGeste(battle: BattleState, c: Combatant, def: Pick<ManeuverDef, 'id'>, cat: Catalogue): { coque: Combatant; station: EntreeDuDataset<'stations'> } | undefined {
   const [coque, station] = [vehiculeDeBord(battle.combatants, c, cat), stationTenue(battle.combatants, c, cat)];
   const donnee = manoeuvresDeLaStation(station, cat).includes(def.id);
-  return coque && station && donnee && entreeDe('vehicles', coque.creatureId, cat)?.stations?.some((s) => s.unParRound && s.station.id === station.id) ? { coque, station } : undefined;
+  return coque && station && donnee && ficheDeLaCoque(coque, cat)?.stations?.some((s) => s.unParRound && s.station.id === station.id) ? { coque, station } : undefined;
 }
 
 /** Pourquoi la réserve de `coque` ne paie pas `cout` : elle y passerait sous 0. Lu par l'offre, le geste, le tir et l'IA.
@@ -552,8 +553,9 @@ export function manoeuvreSurSoiJouable(battle: BattleState, c: Combatant, def: M
   if (def.activation === 'free' && def.coutEnAvantage === 0 && gratuitesRestantes(c, { def }, cat) === 0) return false; // LDB 85 l.237
   const coque = vehiculeDeBord(battle.combatants, c, cat);
   const effets = maneuverEffects(def);
-  const flow: Flow = { kind: 'sequence', etapes: effets.map((e) => e.flow) };
-  if (!walkFlow(flow, (n) => (n.kind === 'pourChaque' ? 'stop' : undefined))) return true;
+  // Un effet sur le véhicule atteint d'abord le véhicule : ses `pourChaque` n'offrent rien sans lui. EW 20 l.64-66, l.74-76
+  const versLesAdversaires: Flow = { kind: 'sequence', etapes: effets.filter((e) => e.on !== 'sonVehicule').map((e) => e.flow) };
+  if (!walkFlow(versLesAdversaires, (n) => (n.kind === 'pourChaque' ? 'stop' : undefined))) return true;
   const auVehicule = new Set<GameOp>();
   for (const e of effets) if (e.on === 'sonVehicule') walkFlow(e.flow, (n) => { if (n.kind === 'effet' && n.effet.on !== 'caster') n.effet.ops.forEach((o) => auVehicule.add(o)); });
   const aObjet = (o: GameOp): boolean => (auVehicule.has(o) ? !!coque && !opSansObjet(coque, o, { catalogue: cat }) : !opSansObjet(c, o, { catalogue: cat }))

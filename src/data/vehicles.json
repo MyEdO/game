@@ -8342,7 +8342,7 @@
         }
       ]
     },
-    "maison": "Empreinte de 2 cases, celle des chars, et munitions de chaque pièce : valeurs du jeu, EW 19 n’en imprime aucune. Encombrement : celui de l’épave que l’on remorque (EW 19 l.139). Un yard vaut un mètre (EW 18 l.33). EW 19 n’imprime ni prix ni Disponibilité : le tank ne s’achète pas.",
+    "maison": "Empreinte de 2 cases, celle des chars, et munitions de chaque pièce : valeurs du jeu, EW 19 n’en imprime aucune. Encombrement : celui de l’épave que l’on remorque (EW 19 l.139). Un yard vaut un mètre (EW 18 l.33). EW 19 n’imprime ni prix ni Disponibilité : le tank ne s’achète pas. Il renverse portes, clôtures et murs de bois ou de pierres sèches, abat palissades, haies et barricades, mais non les arbres, et passe les décombres sans ralentir : le livre en laisse la liste au jugement du MJ (EW 16 l.41 ; EW 18 l.35).",
     "enc": 450,
     "voies": [
       {
@@ -8378,7 +8378,7 @@
         },
         "count": 1,
         "station": {
-          "id": "tir"
+          "id": "tourelle"
         },
         "unParRound": true,
         "cout": {
@@ -8414,6 +8414,14 @@
       {
         "station": {
           "id": "tir"
+        },
+        "bord": {
+          "id": "dedans"
+        }
+      },
+      {
+        "station": {
+          "id": "tourelle"
         },
         "bord": {
           "id": "dedans"
@@ -8468,7 +8476,31 @@
     "marche": {
       "avant": 3,
       "arriere": 2,
-      "virage": 45
+      "virage": 45,
+      "renverse": [
+        "porte",
+        "cloture-en-clayonnage",
+        "mur-en-bois",
+        "mantelet-de-bois",
+        "mur-a-ossature-en-bois",
+        "palissade-de-pieux",
+        "mur-en-pierres-seches"
+      ],
+      "abat": [
+        "barriere",
+        "cloture",
+        "palissade",
+        "haie-vive",
+        "haie-de-buis",
+        "if-taille",
+        "ronces-noires",
+        "plante-pot",
+        "epouvantail",
+        "barricade-de-fortune"
+      ],
+      "foule": [
+        "decombres"
+      ]
     },
     "choc": 10,
     "defense": {
@@ -8531,7 +8563,7 @@
         }
       ]
     },
-    "maison": "Empreinte de 2 cases, celle des chars, et munitions de chaque pièce : valeurs du jeu, EW 19 n’en imprime aucune. Encombrement : celui de l’épave que l’on remorque (EW 19 l.139). Un yard vaut un mètre (EW 18 l.33). EW 19 n’imprime ni prix ni Disponibilité : le tank ne s’achète pas.",
+    "maison": "Empreinte de 2 cases, celle des chars, et munitions de chaque pièce : valeurs du jeu, EW 19 n’en imprime aucune. Encombrement : celui de l’épave que l’on remorque (EW 19 l.139). Un yard vaut un mètre (EW 18 l.33). EW 19 n’imprime ni prix ni Disponibilité : le tank ne s’achète pas. Il renverse portes, clôtures et murs de bois ou de pierres sèches, abat palissades, haies et barricades, mais non les arbres, et passe les décombres sans ralentir : le livre en laisse la liste au jugement du MJ (EW 16 l.41 ; EW 18 l.35).",
     "enc": 450,
     "voies": [
       {
@@ -8568,7 +8600,7 @@
         },
         "count": 1,
         "station": {
-          "id": "tir"
+          "id": "tourelle"
         },
         "unParRound": true,
         "cout": {
@@ -8604,6 +8636,14 @@
       {
         "station": {
           "id": "tir"
+        },
+        "bord": {
+          "id": "dedans"
+        }
+      },
+      {
+        "station": {
+          "id": "tourelle"
         },
         "bord": {
           "id": "dedans"
@@ -8658,7 +8698,891 @@
     "marche": {
       "avant": 3,
       "arriere": 2,
-      "virage": 45
+      "virage": 45,
+      "renverse": [
+        "porte",
+        "cloture-en-clayonnage",
+        "mur-en-bois",
+        "mantelet-de-bois",
+        "mur-a-ossature-en-bois",
+        "palissade-de-pieux",
+        "mur-en-pierres-seches"
+      ],
+      "abat": [
+        "barriere",
+        "cloture",
+        "palissade",
+        "haie-vive",
+        "haie-de-buis",
+        "if-taille",
+        "ronces-noires",
+        "plante-pot",
+        "epouvantail",
+        "barricade-de-fortune"
+      ],
+      "foule": [
+        "decombres"
+      ]
+    },
+    "choc": 10,
+    "defense": {
+      "skill": {
+        "id": "conduite-d-attelage"
+      },
+      "station": {
+        "id": "locomotion"
+      }
+    },
+    "hull": {
+      "char": {
+        "endurance": 80,
+        "B": 80
+      },
+      "bodyShape": "vehicule",
+      "footprint": 2,
+      "size": "enorme",
+      "traits": [
+        {
+          "id": "terreur",
+          "value": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "tank-deliverance",
+    "type": "vehicles",
+    "label": "Deliverance",
+    "icon": "voyage/charrette",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 4,
+      "note": "EW 04 l.15 ; EW 19 l.112-139 ; EW 16 l.11-31 ; EW 18 l.31-37 ; EW 19 l.5-15"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "battling-against-a-steam-tank",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f9e2c24d864b3478"
+        }
+      ]
+    },
+    "maison": "Empreinte de 2 cases, celle des chars, et munitions de chaque pièce : valeurs du jeu, EW 19 n’en imprime aucune. Encombrement : celui de l’épave que l’on remorque (EW 19 l.139). Un yard vaut un mètre (EW 18 l.33). EW 19 n’imprime ni prix ni Disponibilité : le tank ne s’achète pas. Il renverse portes, clôtures et murs de bois ou de pierres sèches, abat palissades, haies et barricades, mais non les arbres, et passe les décombres sans ralentir : le livre en laisse la liste au jugement du MJ (EW 16 l.41 ; EW 18 l.35).",
+    "enc": 450,
+    "voies": [
+      {
+        "voie": {
+          "id": "terrestre"
+        }
+      }
+    ],
+    "postes": [
+      {
+        "engin": {
+          "id": "canon-a-vapeur"
+        },
+        "count": 1,
+        "station": {
+          "id": "tir"
+        },
+        "unParRound": true,
+        "cout": {
+          "en": {
+            "id": "points-de-vapeur"
+          },
+          "points": 4
+        },
+        "side": "proue",
+        "munitions": {
+          "boulet-de-tank-et-poudre": 8,
+          "mitraille-et-poudre": 4
+        }
+      },
+      {
+        "engin": {
+          "id": "lance-vapeur"
+        },
+        "count": 1,
+        "station": {
+          "id": "tourelle"
+        },
+        "unParRound": true,
+        "cout": {
+          "en": {
+            "id": "points-de-vapeur"
+          },
+          "points": 2
+        }
+      }
+    ],
+    "tableDeCoque": {
+      "id": "engin-a-vapeur"
+    },
+    "upgrades": [
+      {
+        "id": "chaudiere-d-appoint"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "locomotion"
+        },
+        "unParRound": true,
+        "bord": {
+          "id": "dedans"
+        }
+      },
+      {
+        "station": {
+          "id": "chaudiere"
+        },
+        "unParRound": true,
+        "bord": {
+          "id": "dedans"
+        }
+      },
+      {
+        "station": {
+          "id": "tir"
+        },
+        "bord": {
+          "id": "dedans"
+        }
+      },
+      {
+        "station": {
+          "id": "tourelle"
+        },
+        "bord": {
+          "id": "dedans"
+        }
+      },
+      {
+        "station": {
+          "id": "trappe"
+        },
+        "count": 1
+      },
+      {
+        "station": {
+          "id": "toit"
+        },
+        "bord": {
+          "id": "dessus"
+        }
+      }
+    ],
+    "bords": [
+      {
+        "id": "dedans",
+        "places": 5,
+        "closed": true,
+        "trappe": {
+          "id": "trappe"
+        },
+        "ouvertPar": {
+          "id": "acces-detruit"
+        },
+        "chargement": 2
+      },
+      {
+        "id": "dessus",
+        "places": 5,
+        "chargement": 50
+      }
+    ],
+    "reserve": {
+      "id": "points-de-vapeur"
+    },
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "machine-a-vapeur-imperiale"
+        },
+        "m": 4,
+        "crew": 1
+      }
+    ],
+    "marche": {
+      "avant": 3,
+      "arriere": 2,
+      "virage": 45,
+      "renverse": [
+        "porte",
+        "cloture-en-clayonnage",
+        "mur-en-bois",
+        "mantelet-de-bois",
+        "mur-a-ossature-en-bois",
+        "palissade-de-pieux",
+        "mur-en-pierres-seches"
+      ],
+      "abat": [
+        "barriere",
+        "cloture",
+        "palissade",
+        "haie-vive",
+        "haie-de-buis",
+        "if-taille",
+        "ronces-noires",
+        "plante-pot",
+        "epouvantail",
+        "barricade-de-fortune"
+      ],
+      "foule": [
+        "decombres"
+      ]
+    },
+    "choc": 10,
+    "defense": {
+      "skill": {
+        "id": "conduite-d-attelage"
+      },
+      "station": {
+        "id": "locomotion"
+      }
+    },
+    "hull": {
+      "char": {
+        "endurance": 80,
+        "B": 80
+      },
+      "bodyShape": "vehicule",
+      "footprint": 2,
+      "size": "enorme",
+      "traits": [
+        {
+          "id": "terreur",
+          "value": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "tank-implacable",
+    "type": "vehicles",
+    "label": "Implacable",
+    "icon": "voyage/charrette",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 4,
+      "note": "EW 04 l.19 ; EW 19 l.112-139 ; EW 16 l.11-31 ; EW 18 l.31-37 ; EW 19 l.5-15"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "battling-against-a-steam-tank",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f9e2c24d864b3478"
+        }
+      ]
+    },
+    "maison": "Empreinte de 2 cases, celle des chars, et munitions de chaque pièce : valeurs du jeu, EW 19 n’en imprime aucune. Encombrement : celui de l’épave que l’on remorque (EW 19 l.139). Un yard vaut un mètre (EW 18 l.33). EW 19 n’imprime ni prix ni Disponibilité : le tank ne s’achète pas. Il renverse portes, clôtures et murs de bois ou de pierres sèches, abat palissades, haies et barricades, mais non les arbres, et passe les décombres sans ralentir : le livre en laisse la liste au jugement du MJ (EW 16 l.41 ; EW 18 l.35).",
+    "enc": 450,
+    "voies": [
+      {
+        "voie": {
+          "id": "terrestre"
+        }
+      }
+    ],
+    "postes": [
+      {
+        "engin": {
+          "id": "triple-canon-feu-d-enfer"
+        },
+        "count": 1,
+        "station": {
+          "id": "tir"
+        },
+        "unParRound": true,
+        "cout": {
+          "en": {
+            "id": "points-de-vapeur"
+          },
+          "points": 4
+        },
+        "side": "proue",
+        "munitions": {
+          "boulet-de-tank-et-poudre": 12
+        }
+      },
+      {
+        "engin": {
+          "id": "lance-vapeur"
+        },
+        "count": 1,
+        "station": {
+          "id": "tourelle"
+        },
+        "unParRound": true,
+        "cout": {
+          "en": {
+            "id": "points-de-vapeur"
+          },
+          "points": 2
+        }
+      }
+    ],
+    "tableDeCoque": {
+      "id": "engin-a-vapeur"
+    },
+    "upgrades": [
+      {
+        "id": "toit-ouvert"
+      },
+      {
+        "id": "mortier-de-tank"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "locomotion"
+        },
+        "unParRound": true,
+        "bord": {
+          "id": "dedans"
+        }
+      },
+      {
+        "station": {
+          "id": "chaudiere"
+        },
+        "unParRound": true,
+        "bord": {
+          "id": "dedans"
+        }
+      },
+      {
+        "station": {
+          "id": "tir"
+        },
+        "bord": {
+          "id": "dedans"
+        }
+      },
+      {
+        "station": {
+          "id": "tourelle"
+        },
+        "bord": {
+          "id": "dedans"
+        }
+      },
+      {
+        "station": {
+          "id": "trappe"
+        },
+        "count": 1
+      },
+      {
+        "station": {
+          "id": "toit"
+        },
+        "bord": {
+          "id": "dessus"
+        }
+      }
+    ],
+    "bords": [
+      {
+        "id": "dedans",
+        "places": 5,
+        "closed": true,
+        "trappe": {
+          "id": "trappe"
+        },
+        "ouvertPar": {
+          "id": "acces-detruit"
+        },
+        "chargement": 2
+      },
+      {
+        "id": "dessus",
+        "places": 5,
+        "chargement": 50
+      }
+    ],
+    "reserve": {
+      "id": "points-de-vapeur"
+    },
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "machine-a-vapeur-imperiale"
+        },
+        "m": 4,
+        "crew": 1
+      }
+    ],
+    "marche": {
+      "avant": 3,
+      "arriere": 2,
+      "virage": 45,
+      "renverse": [
+        "porte",
+        "cloture-en-clayonnage",
+        "mur-en-bois",
+        "mantelet-de-bois",
+        "mur-a-ossature-en-bois",
+        "palissade-de-pieux",
+        "mur-en-pierres-seches"
+      ],
+      "abat": [
+        "barriere",
+        "cloture",
+        "palissade",
+        "haie-vive",
+        "haie-de-buis",
+        "if-taille",
+        "ronces-noires",
+        "plante-pot",
+        "epouvantail",
+        "barricade-de-fortune"
+      ],
+      "foule": [
+        "decombres"
+      ]
+    },
+    "choc": 10,
+    "defense": {
+      "skill": {
+        "id": "conduite-d-attelage"
+      },
+      "station": {
+        "id": "locomotion"
+      }
+    },
+    "hull": {
+      "char": {
+        "endurance": 80,
+        "B": 80
+      },
+      "bodyShape": "vehicule",
+      "footprint": 2,
+      "size": "enorme",
+      "traits": [
+        {
+          "id": "terreur",
+          "value": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "tank-von-zeppel",
+    "type": "vehicles",
+    "label": "Von Zeppel",
+    "icon": "voyage/charrette",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 5,
+      "note": "EW 04 l.30 ; EW 19 l.112-139 ; EW 16 l.11-31 ; EW 18 l.31-37 ; EW 19 l.5-15"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "battling-against-a-steam-tank",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f9e2c24d864b3478"
+        }
+      ]
+    },
+    "maison": "Empreinte de 2 cases, celle des chars, et munitions de chaque pièce : valeurs du jeu, EW 19 n’en imprime aucune. Encombrement : celui de l’épave que l’on remorque (EW 19 l.139). Un yard vaut un mètre (EW 18 l.33). EW 19 n’imprime ni prix ni Disponibilité : le tank ne s’achète pas. Le livre ne dit pas son arme principale : le triple canon, celle de la plupart des siens. Il renverse portes, clôtures et murs de bois ou de pierres sèches, abat palissades, haies et barricades, mais non les arbres, et passe les décombres sans ralentir : le livre en laisse la liste au jugement du MJ (EW 16 l.41 ; EW 18 l.35).",
+    "enc": 450,
+    "voies": [
+      {
+        "voie": {
+          "id": "terrestre"
+        }
+      }
+    ],
+    "postes": [
+      {
+        "engin": {
+          "id": "triple-canon-feu-d-enfer"
+        },
+        "count": 1,
+        "station": {
+          "id": "tir"
+        },
+        "unParRound": true,
+        "cout": {
+          "en": {
+            "id": "points-de-vapeur"
+          },
+          "points": 4
+        },
+        "side": "proue",
+        "munitions": {
+          "boulet-de-tank-et-poudre": 12
+        }
+      },
+      {
+        "engin": {
+          "id": "lance-vapeur"
+        },
+        "count": 1,
+        "station": {
+          "id": "tourelle"
+        },
+        "unParRound": true,
+        "cout": {
+          "en": {
+            "id": "points-de-vapeur"
+          },
+          "points": 2
+        }
+      }
+    ],
+    "tableDeCoque": {
+      "id": "engin-a-vapeur"
+    },
+    "upgrades": [
+      {
+        "id": "plate-forme-de-tank"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "locomotion"
+        },
+        "unParRound": true,
+        "bord": {
+          "id": "dedans"
+        }
+      },
+      {
+        "station": {
+          "id": "chaudiere"
+        },
+        "unParRound": true,
+        "bord": {
+          "id": "dedans"
+        }
+      },
+      {
+        "station": {
+          "id": "tir"
+        },
+        "bord": {
+          "id": "dedans"
+        }
+      },
+      {
+        "station": {
+          "id": "tourelle"
+        },
+        "bord": {
+          "id": "dedans"
+        }
+      },
+      {
+        "station": {
+          "id": "trappe"
+        },
+        "count": 1
+      },
+      {
+        "station": {
+          "id": "toit"
+        },
+        "bord": {
+          "id": "dessus"
+        }
+      }
+    ],
+    "bords": [
+      {
+        "id": "dedans",
+        "places": 5,
+        "closed": true,
+        "trappe": {
+          "id": "trappe"
+        },
+        "ouvertPar": {
+          "id": "acces-detruit"
+        },
+        "chargement": 2
+      },
+      {
+        "id": "dessus",
+        "places": 5,
+        "chargement": 50
+      }
+    ],
+    "reserve": {
+      "id": "points-de-vapeur"
+    },
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "machine-a-vapeur-imperiale"
+        },
+        "m": 4,
+        "crew": 1
+      }
+    ],
+    "marche": {
+      "avant": 3,
+      "arriere": 2,
+      "virage": 45,
+      "renverse": [
+        "porte",
+        "cloture-en-clayonnage",
+        "mur-en-bois",
+        "mantelet-de-bois",
+        "mur-a-ossature-en-bois",
+        "palissade-de-pieux",
+        "mur-en-pierres-seches"
+      ],
+      "abat": [
+        "barriere",
+        "cloture",
+        "palissade",
+        "haie-vive",
+        "haie-de-buis",
+        "if-taille",
+        "ronces-noires",
+        "plante-pot",
+        "epouvantail",
+        "barricade-de-fortune"
+      ],
+      "foule": [
+        "decombres"
+      ]
+    },
+    "choc": 10,
+    "defense": {
+      "skill": {
+        "id": "conduite-d-attelage"
+      },
+      "station": {
+        "id": "locomotion"
+      }
+    },
+    "hull": {
+      "char": {
+        "endurance": 80,
+        "B": 80
+      },
+      "bodyShape": "vehicule",
+      "footprint": 2,
+      "size": "enorme",
+      "traits": [
+        {
+          "id": "terreur",
+          "value": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "tank-miragliano",
+    "type": "vehicles",
+    "label": "Miragliano",
+    "icon": "voyage/charrette",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 5,
+      "note": "EW 04 l.26 ; EW 19 l.112-139 ; EW 16 l.11-31 ; EW 18 l.31-37 ; EW 19 l.5-15"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "battling-against-a-steam-tank",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f9e2c24d864b3478"
+        }
+      ]
+    },
+    "maison": "Empreinte de 2 cases, celle des chars, et munitions de chaque pièce : valeurs du jeu, EW 19 n’en imprime aucune. Encombrement : celui de l’épave que l’on remorque (EW 19 l.139). Un yard vaut un mètre (EW 18 l.33). EW 19 n’imprime ni prix ni Disponibilité : le tank ne s’achète pas. Le livre ne dit pas son arme principale : le triple canon, celle de la plupart des siens. Il renverse portes, clôtures et murs de bois ou de pierres sèches, abat palissades, haies et barricades, mais non les arbres, et passe les décombres sans ralentir : le livre en laisse la liste au jugement du MJ (EW 16 l.41 ; EW 18 l.35).",
+    "enc": 450,
+    "voies": [
+      {
+        "voie": {
+          "id": "terrestre"
+        }
+      }
+    ],
+    "postes": [
+      {
+        "engin": {
+          "id": "triple-canon-feu-d-enfer"
+        },
+        "count": 1,
+        "station": {
+          "id": "tir"
+        },
+        "unParRound": true,
+        "cout": {
+          "en": {
+            "id": "points-de-vapeur"
+          },
+          "points": 4
+        },
+        "side": "proue",
+        "munitions": {
+          "boulet-de-tank-et-poudre": 12
+        }
+      },
+      {
+        "engin": {
+          "id": "lance-vapeur"
+        },
+        "count": 1,
+        "station": {
+          "id": "tourelle"
+        },
+        "unParRound": true,
+        "cout": {
+          "en": {
+            "id": "points-de-vapeur"
+          },
+          "points": 2
+        }
+      }
+    ],
+    "tableDeCoque": {
+      "id": "engin-a-vapeur"
+    },
+    "upgrades": [
+      {
+        "id": "bague-bazalgette"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "locomotion"
+        },
+        "unParRound": true,
+        "bord": {
+          "id": "dedans"
+        }
+      },
+      {
+        "station": {
+          "id": "chaudiere"
+        },
+        "unParRound": true,
+        "bord": {
+          "id": "dedans"
+        }
+      },
+      {
+        "station": {
+          "id": "tir"
+        },
+        "bord": {
+          "id": "dedans"
+        }
+      },
+      {
+        "station": {
+          "id": "tourelle"
+        },
+        "bord": {
+          "id": "dedans"
+        }
+      },
+      {
+        "station": {
+          "id": "trappe"
+        },
+        "count": 1
+      },
+      {
+        "station": {
+          "id": "toit"
+        },
+        "bord": {
+          "id": "dessus"
+        }
+      }
+    ],
+    "bords": [
+      {
+        "id": "dedans",
+        "places": 5,
+        "closed": true,
+        "trappe": {
+          "id": "trappe"
+        },
+        "ouvertPar": {
+          "id": "acces-detruit"
+        },
+        "chargement": 2
+      },
+      {
+        "id": "dessus",
+        "places": 5,
+        "chargement": 50
+      }
+    ],
+    "reserve": {
+      "id": "points-de-vapeur"
+    },
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "machine-a-vapeur-imperiale"
+        },
+        "m": 4,
+        "crew": 1
+      }
+    ],
+    "marche": {
+      "avant": 3,
+      "arriere": 2,
+      "virage": 45,
+      "renverse": [
+        "porte",
+        "cloture-en-clayonnage",
+        "mur-en-bois",
+        "mantelet-de-bois",
+        "mur-a-ossature-en-bois",
+        "palissade-de-pieux",
+        "mur-en-pierres-seches"
+      ],
+      "abat": [
+        "barriere",
+        "cloture",
+        "palissade",
+        "haie-vive",
+        "haie-de-buis",
+        "if-taille",
+        "ronces-noires",
+        "plante-pot",
+        "epouvantail",
+        "barricade-de-fortune"
+      ],
+      "foule": [
+        "decombres"
+      ]
     },
     "choc": 10,
     "defense": {

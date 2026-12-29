@@ -1,7 +1,9 @@
 /** La réparation d'un objet abîmé par un héros, que portent un Groupe d'armure (`weaponGroups.json`) et la règle des armes
- *  (`regles.json`). LDB 62 l.135 ; LDB 63 l.66 ; ADE3 24 l.11-24 ; CRB 031 l.17, l.21 */
+ *  (`regles.json`). LDB 62 l.135 ; LDB 63 l.66 ; ADE3 24 l.11-24 ; CRB 031 l.17, l.21.
+ *  L'Amélioration qu'il pose à un véhicule (`naval-traits.json`). EW 20 */
 import { z } from 'zod';
 import { champsDAcces, META_DE_L_ACCES, refuserLAccesMuet } from './acces';
+import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps } from './meta';
 import { refOuSpec } from './ref';
 import { difficultySchema } from './valeurs/difficulte';
@@ -34,3 +36,18 @@ export const reparationParUnHerosSchema = nommerChamps(z.strictObject({
   atelier: { label: 'Atelier exigé', hint: 'Ce qu’il faut en plus des outils à un objet plus abîmé' },
   maison: { label: 'arbitrage maison' },
 });
+
+/** Le Test étendu par lequel le groupe pose lui-même une Amélioration, un jour par Test, et ce que lui coûtent les pièces. LDB 12 l.170-185 ; EW 20 */
+export const poseParLeGroupeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  metier: refOuSpec('skill'),
+  difficulty: difficultySchema,
+  dr: z.number().int().positive(),
+  prix: z.number().positive(),
+  maison: maisonSchema,
+}), {
+  metier: { label: 'Métier' },
+  difficulty: { label: 'Difficulté' },
+  dr: { label: 'DR à atteindre' },
+  prix: { label: 'Prix des pièces (CO)' },
+  maison: { label: 'Arbitrage maison' },
+}), { raison: 'la pose d’une Amélioration de véhicule par le groupe', ticket: 7491 });

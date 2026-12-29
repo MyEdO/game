@@ -2376,6 +2376,78 @@
     }
   },
   {
+    "id": "fusillade-de-bazalgette",
+    "type": "siege-engines",
+    "label": "Fusillade de Bazalgette",
+    "categorie": "distance",
+    "subType": {
+      "id": "armes-de-siege"
+    },
+    "weaponGroup": {
+      "id": "ingenierie"
+    },
+    "rendu": {
+      "id": "canon-a-repetition"
+    },
+    "munitions": [],
+    "enc": 48,
+    "availability": "exotique",
+    "reach": null,
+    "range": 50,
+    "damage": {
+      "plusBF": false,
+      "flat": 9
+    },
+    "qualities": [
+      {
+        "id": "a-explosion",
+        "value": 2
+      },
+      {
+        "id": "a-poudre-noire"
+      },
+      {
+        "id": "a-repetition",
+        "value": 2
+      },
+      {
+        "id": "dangereuse"
+      },
+      {
+        "id": "percutante"
+      },
+      {
+        "id": "recharge",
+        "value": 12
+      }
+    ],
+    "price": {
+      "gold": 100,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "emperors-wrath",
+      "page": 29,
+      "note": "EW 20 l.40-44 ; EW 19 l.5"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bazalgette-gun-ring",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "5c662194dc9b2ee9"
+        }
+      ]
+    },
+    "maison": "Prix et Encombrement : ceux de ses 24 arquebuses, arrondis ; le livre ne les donne pas."
+  },
+  {
     "id": "mortier-nain",
     "type": "siege-engines",
     "label": "Mortier nain",

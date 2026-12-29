@@ -186,6 +186,7 @@ export {
   palierDeLaJauge,
   sureteDe,
 } from '../engine/jauges';
+export { ficheDeLaCoque } from '../engine/navalTraits';
 export {
   hashSeed,
   makeRNG,

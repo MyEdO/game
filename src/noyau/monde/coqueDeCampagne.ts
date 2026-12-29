@@ -1,4 +1,5 @@
 import { postesDeLaCoque, type CombatantEnVoie } from '../../engine/vehicle';
+import { fichePossedee } from '../../engine/navalTraits';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import type { QuantitesDeVivres } from '../../engine/provisions';
@@ -45,7 +46,7 @@ export function estLeNavireDeCampagne(
 }
 
 /** Ce qui garde les pièces de sa coque : le navire de campagne, ou un véhicule possédé. */
-type PorteurDePieces = Pick<CampaignVessel, 'uid' | 'vehicleId' | 'pieces'>;
+type PorteurDePieces = Pick<CampaignVessel, 'uid' | 'vehicleId' | 'upgrades' | 'pieces'>;
 
 /** Arme la coque de campagne `coque` aux postes d'auteur `postes` : chaque pièce que le navire a déjà servie y revient dans son
  *  état, une pièce détruite n'y revient pas. Mute `coque`. MyEdO/game#7464 ; DPG 29 l.38 */
@@ -59,7 +60,7 @@ export function prendreLesPieces(coque: Combatant, vessel: PorteurDePieces, post
 
 /** La pièce que tient chacun des postes de série du navire `navire`, détruite comprise, et l'engin que sa fiche y met. PUR. MDG 12 l.412-426 */
 export function piecesDeSerie(navire: PorteurDePieces, cat: Catalogue): { piece: ShipPoste; serie: string; bord?: ShipPoste['side'] }[] {
-  const serie = postesDeLaCoque(undefined, entreeDe('vehicles', navire.vehicleId, cat)) ?? [];
+  const serie = postesDeLaCoque(undefined, fichePossedee(navire, cat)) ?? [];
   const uids = uidsDesPieces(navire, serie);
   return serie.map((auteur, i) => ({
     piece: { ...hydratePoste(structuredClone(auteur), uids[i], cat), ...structuredClone(navire.pieces?.find((p) => p.item.uid === uids[i])) }, serie: auteur.engin.id, bord: auteur.side,
@@ -108,11 +109,11 @@ export const reserveDeLaCoque = (hull: Combatant, portees: JaugesPortees | undef
 /** Pose sur `coque`, neuve de sa fiche, l'état que garde le véhicule possédé `p` : ses Blessures, ses États, ses Critiques, sa réserve, ses pièces. Mute
  *  `coque`. EDOC 07 l.266-286 ; EW 17 l.20-40 */
 export function reprendreLaCoque(coque: Combatant, p: Possession & { nature: 'vehicule' }, cat: Catalogue): void {
-  if (p.wounds) coque.wounds = { ...coque.wounds, current: p.wounds.current };
+  if (p.wounds) coque.wounds = { ...coque.wounds, current: Math.min(p.wounds.current, coque.wounds.max) };
   if (p.criticals) coque.critEntriesSuffered = [...p.criticals];
   if (p.conditions) projeterLesEtats(coque, structuredClone(p.conditions));
   if (p.jauges) coque.jauges = structuredClone(p.jauges);
-  const postes = postesDeLaCoque(undefined, entreeDe('vehicles', p.vehicleId, cat));
+  const postes = postesDeLaCoque(undefined, fichePossedee(p, cat));
   if (postes) prendreLesPieces(coque, p, postes, cat);
 }
 
@@ -122,12 +123,23 @@ export function garderLaCoque(p: Possession & { nature: 'vehicule' }, coque: Com
   const { current, max } = coque.wounds;
   const etats: Pick<Combatant, 'conditions'> = { conditions: [] };
   synchroniserLesEtatsNavals(etats, coque, cat);
-  const postes = coque.postes && postesDeLaCoque(undefined, entreeDe('vehicles', p.vehicleId, cat));
+  const postes = coque.postes && postesDeLaCoque(undefined, fichePossedee(p, cat));
   const jauges = Object.fromEntries(Object.entries(reserveDeLaCoque(coque, coque.jauges, cat)).filter(([id]) => !entreeDe('jauges', id, cat)?.remiseAuCombat));
   return {
     ...p, wounds: current < max ? { current, max } : undefined, conditions: etats.conditions.length ? etats.conditions : undefined,
     criticals: coque.critEntriesSuffered?.length ? [...coque.critEntriesSuffered] : undefined,
     jauges: Object.keys(jauges).length ? jauges : undefined, ...(postes ? { pieces: rendreLesPieces(coque, p, postes, cat) } : {}),
+  };
+}
+
+/** Le véhicule possédé `p` une fois posées ses Améliorations `upgrades` : ses Blessures sous leur nouveau maximum, et les seules pièces qu'il monte
+ *  avant comme après. PUR. EW 20 l.23-58 */
+export function equiperLeVehicule(p: Possession & { nature: 'vehicule' }, upgrades: NonNullable<typeof p.upgrades>, cat: Catalogue): Possession {
+  const fiche = fichePossedee({ vehicleId: p.vehicleId, upgrades }, cat), uids = uidsDesPieces(p, fiche?.postes ?? []);
+  const max = fiche?.hull?.char.B, pieces = p.pieces?.filter(({ item }) => uids.includes(item.uid));
+  return {
+    ...p, upgrades, wounds: p.wounds && max !== undefined ? (p.wounds.current < max ? { current: p.wounds.current, max } : undefined) : p.wounds,
+    pieces: pieces?.length ? pieces : undefined,
   };
 }
 
@@ -143,10 +155,10 @@ function dotationDeLaPiece(engin: string, cat: Catalogue): AuthoredShipPoste['mu
 /** Les pièces de `vessel` face à l'armement de ses postes : ce que l'achat `achats` y remet, chaque pièce détruite à sa place, celles
  *  d'autres postes comprises, coffre vide, puis chaque munition à un coffre, et ce qui s'achète, `achats` compris. PUR. MDG 12 l.412-426 */
 export function regarnirLesPieces(
-  vessel: Pick<CampaignVessel, 'uid' | 'vehicleId' | 'pieces'>, achats: QuantitesDeVivres, cat: Catalogue,
+  vessel: Pick<CampaignVessel, 'uid' | 'vehicleId' | 'upgrades' | 'pieces'>, achats: QuantitesDeVivres, cat: Catalogue,
 ): { pieces: CampaignVessel['pieces']; perdues: Map<Id<'engin'>, number>; munitions: Map<Id<'trapping'>, number> } {
   const perdues = new Map<Id<'engin'>, number>(), munitions = new Map<Id<'trapping'>, number>();
-  const serie = postesDeLaCoque(undefined, entreeDe('vehicles', vessel.vehicleId, cat)) ?? [];
+  const serie = postesDeLaCoque(undefined, fichePossedee(vessel, cat)) ?? [];
   const uids = uidsDesPieces(vessel, serie);
   const reste = new Map<string, number>(Object.entries(achats));
   const prendre = (id: string, voulu: number): number => {

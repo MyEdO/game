@@ -132,6 +132,8 @@ const doc = document(
     postes: z.array(posteDeSerieSchema).min(1).optional(),
     /** MDG 13 l.568-582, l.656-756 ; MSRC 07 l.48-94 */
     tableDeCoque: ref('tableDeCoque').optional(),
+    /** EW 04 l.13-30 */
+    upgrades: z.array(navalTraitRefSchema).min(1).optional(),
     /** EER 014 l.45 ; DPG 29 l.27 */
     plafond: z.number().int().min(1).optional(),
     /** DPG 30 l.115 */
@@ -213,6 +215,7 @@ const doc = document(
     voies: { label: 'Voies', hint: 'Ce que le véhicule parcourt, la première hors d’un trajet et pour son quai ; Mouvement et longueur là où le livre les fixe', inverseCodex: true },
     propulsions: { label: 'Propulsions', hint: 'Ce qui le meut, de la préférée à la dernière : Mouvement et équipage minimum, ou nombre de bêtes, et Spécialisation', inverseCodex: true },
     tableDeCoque: { label: 'Table de coque', hint: 'Où porte un coup sur sa coque, et ses Blessures critiques ; vide : celle de sa voie' },
+    upgrades: { label: 'Améliorations de série', hint: 'Celles qu’il porte dès sa conception, et dont ses valeurs ne tiennent pas compte', inverseCodex: true },
     plafond: { label: 'Altitude maximum', hint: 'En pieds, sans aucun Critique ; vide : le véhicule ne vole pas' },
     profondeurSure: { label: 'Profondeur sûre', hint: 'En pieds sous la surface ; plus bas, la coque subit la pression de sa voie ; vide : le véhicule ne plonge pas' },
     materiel: { label: 'Matériel de bord', hint: 'Ce que le véhicule garde à bord contre le feu et pour ses réparations, à l’état neuf', inverseCodex: true },

@@ -15450,6 +15450,39 @@
     ]
   },
   {
+    "id": "plate-forme-d-un-tank",
+    "type": "regles",
+    "label": "Plate-forme de combat d’un tank",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 29,
+      "note": "EW 20 l.54"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fighting-platform",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "52b7eaadd644a34a"
+        }
+      ]
+    },
+    "rangees": [
+      {
+        "id": "arme-longue",
+        "label": "Du haut de la plate-forme",
+        "value": 20,
+        "famille": "circonstance",
+        "canal": "melee"
+      }
+    ]
+  },
+  {
     "id": "sauter-en-marche",
     "type": "regles",
     "label": "Sauter en marche",

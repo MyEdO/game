@@ -1,5 +1,5 @@
 /** Les biens porteurs du héros et la coque commune sur sa fiche. MyEdO/game#5236, #614, #267 */
-import { contenanceDuNavire } from '../engine/navalTraits';
+import { ameliorationsPosees, contenanceDuNavire, fichePossedee } from '../engine/navalTraits';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { carrierUsedEnc } from '../engine/cargo';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -14,6 +14,8 @@ import { humanizeFormula } from './codex/mots/nombres';
 import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
 import { resolveQualities } from '../engine/qualities/dispatch';
 import { degatsSubis } from '../engine/repair';
+import { ameliorationsALAtelier, poseParLeGroupe } from './voyageEnMer/chantier';
+import { toMoney } from '../engine/money';
 import { conduitesDeRoute, refusDeRouler, tractionDe, vehiculesDeRoute } from './attelage';
 import { bulkCarriers, chargeDuNavireDeCampagne, espacesDEquipageOccupes, nomDuNavire, planDeTransfert } from './carriers';
 import { ficheDuPorteur } from './ficheDuPorteur';
@@ -89,7 +91,7 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
   const p = bien.nature === 'campagne' ? undefined : s.possessions.find((x) => x.uid === uid);
   const v = bien.nature === 'campagne' ? s.vessel : undefined;
   const modele = p && 'vehicleId' in p ? p.vehicleId : v?.vehicleId;
-  const vehicule = modele ? entreeDe('vehicles', modele, cat) : undefined;
+  const vehicule = p?.nature === 'vehicule' ? fichePossedee(p, cat) : entreeDe('vehicles', modele, cat);
   const creature = p?.nature === 'bete' && 'id' in p.ref ? entreeDe('creatures', p.ref.id, cat) : undefined;
   const piece = p?.nature === 'engin' ? p.exemplaire : undefined;
   const coque = vehicule?.hull?.char;
@@ -156,7 +158,20 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
       ?? (piece ? resolveQualities(piece, cat).map(({ id, instance, data }) => ({ libelle: qualityRefLabel(instance, cat), desc: data?.desc, icone: entreeDe('qualities', id, cat)?.icon })) : traitsNavals(navire?.traits ?? [])),
     sequelles: p?.nature === 'bete' ? sequellesDeLaBete(p, cat).map((i) => ({ libelle: i.label, desc: i.desc })) : [],
     degatsSubis: piece && degatsSubis(piece),
-    ameliorations: traitsNavals(prive?.upgrades ?? v?.upgrades ?? []),
+    ameliorations: traitsNavals(ameliorationsPosees(vehicule, p && 'upgrades' in p ? p.upgrades : v?.upgrades, cat)),
+    /** Ce que l'atelier du lieu lui pose (`ameliorationsALAtelier`). EW 20 */
+    atelier: p?.nature !== 'vehicule' ? [] : ameliorationsALAtelier(s, p, cat).flatMap(({ traitId, label, gold, duree, refus }) => {
+      if (gold === null || duree === null) return [];
+      const groupe = poseParLeGroupe(s, p, traitId, cat);
+      return [{
+        id: traitId, nom: label, prix: toMoney({ gold }), jours: humanizeFormula(duree, cat), refus,
+        geste: { verbe: 'installerLAmelioration', args: [traitId, 1, undefined, uid] } satisfies GesteDuNoyau,
+        parLeGroupe: groupe && {
+          prix: toMoney({ gold: groupe.pose.prix }), dr: groupe.pose.dr, competence: groupe.pose.metier, difficulty: groupe.pose.difficulty, refus: groupe.refus,
+          geste: { verbe: 'installerLAmelioration', args: [traitId, 1, undefined, uid, true] } satisfies GesteDuNoyau,
+        },
+      }];
+    }),
     equipage: (prive?.crew ?? v?.crew ?? []).map((r) => ({ nom: entreeDe('crewRoles', r.role, cat)?.label, nombre: r.count })),
     espacesOccupes: v && espacesDEquipageOccupes(s, v, cat), vivres: v?.provisions?.reduce((n, l) => n + l.rations, 0),
     salissures: v?.fouling?.niveau ?? 0, avaries: v?.criticals?.length ?? 0,
