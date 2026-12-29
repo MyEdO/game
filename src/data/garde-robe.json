@@ -7262,6 +7262,11 @@
         "id": "tissu-bleu-pale"
       }
     },
+    "variantesPieces": {
+      "bottes": {
+        "id": "souliers"
+      }
+    },
     "porteur": {
       "species": "humain",
       "sex": "F",
@@ -7613,6 +7618,9 @@
       }
     },
     "variantesPieces": {
+      "bottes": {
+        "id": "souliers"
+      },
       "ceinture": {
         "id": "ceinture-large"
       },
@@ -7660,6 +7668,9 @@
       }
     },
     "variantesPieces": {
+      "bottes": {
+        "id": "souliers"
+      },
       "baudrier": {
         "id": "baudrier-sur-robe"
       },
@@ -8801,6 +8812,9 @@
       }
     },
     "variantesPieces": {
+      "bottes": {
+        "id": "souliers"
+      },
       "robe": {
         "id": "robe-de-cour"
       }
@@ -8904,6 +8918,9 @@
       }
     },
     "variantesPieces": {
+      "bottes": {
+        "id": "souliers"
+      },
       "robe": {
         "id": "robe-decolletee"
       },
@@ -8948,6 +8965,9 @@
       }
     },
     "variantesPieces": {
+      "bottes": {
+        "id": "souliers"
+      },
       "cape": {
         "id": "cape-bordee"
       },
@@ -9042,6 +9062,9 @@
       }
     },
     "variantesPieces": {
+      "bottes": {
+        "id": "souliers"
+      },
       "cape": {
         "id": "cape-en-lambeaux"
       },
@@ -9418,6 +9441,9 @@
       }
     },
     "variantesPieces": {
+      "bottes": {
+        "id": "souliers"
+      },
       "ceinture": {
         "id": "cordeliere"
       }
@@ -9829,6 +9855,9 @@
       }
     },
     "variantesPieces": {
+      "bottes": {
+        "id": "souliers"
+      },
       "pourpoint": {
         "id": "justaucorps-lace"
       },
@@ -10113,6 +10142,9 @@
       }
     },
     "variantesPieces": {
+      "bottes": {
+        "id": "souliers"
+      },
       "robe": {
         "id": "bure"
       },
@@ -12680,6 +12712,9 @@
       }
     },
     "variantesPieces": {
+      "bottes": {
+        "id": "souliers"
+      },
       "ceinture": {
         "id": "cordeliere"
       },
@@ -12727,6 +12762,9 @@
       }
     },
     "variantesPieces": {
+      "bottes": {
+        "id": "souliers"
+      },
       "baudrier": {
         "id": "bandouliere-a-parchemins"
       },
@@ -13516,6 +13554,9 @@
       }
     },
     "variantesPieces": {
+      "bottes": {
+        "id": "souliers"
+      },
       "cape": {
         "id": "cape-en-lambeaux"
       },
@@ -13546,6 +13587,9 @@
       }
     },
     "variantesPieces": {
+      "bottes": {
+        "id": "souliers"
+      },
       "ceinture": {
         "id": "ceinture-large"
       }
@@ -13570,6 +13614,9 @@
       }
     },
     "variantesPieces": {
+      "bottes": {
+        "id": "souliers"
+      },
       "ceinture": {
         "id": "cordeliere"
       }
@@ -14602,9 +14649,7 @@
     "kind": "tenue",
     "carrieres": [
       "pretre",
-      "pretre-5e",
-      "nonne",
-      "nonne-5e"
+      "pretre-5e"
     ],
     "dieux": [
       "sigmar"
@@ -15141,6 +15186,9 @@
       }
     },
     "variantesPieces": {
+      "bottes": {
+        "id": "souliers"
+      },
       "robe": {
         "id": "robe-ouverte"
       },
@@ -15665,6 +15713,7 @@
     },
     "pieces": [
       "robe",
+      "bottes",
       "voile",
       "insigne",
       "ceinture",
@@ -15831,6 +15880,7 @@
     },
     "pieces": [
       "robe",
+      "bottes",
       "capuche",
       "tablier",
       "ceinture",
@@ -15849,6 +15899,7 @@
     },
     "pieces": [
       "robe",
+      "bottes",
       "baudrier",
       "ceinture",
       "collier-d-os",
@@ -15868,6 +15919,7 @@
     },
     "pieces": [
       "robe",
+      "bottes",
       "ceinture",
       "sceau-de-cire",
       "insigne",
@@ -15888,6 +15940,7 @@
     },
     "pieces": [
       "robe",
+      "bottes",
       "ceinture",
       "sceau-de-cire",
       "insigne"
@@ -15904,6 +15957,7 @@
     },
     "pieces": [
       "robe",
+      "bottes",
       "ceinture",
       "sceau-de-cire",
       "insigne",
@@ -16313,6 +16367,7 @@
     },
     "pieces": [
       "robe",
+      "bottes",
       "ceinture",
       "parchemins-de-ceinture",
       "besace",
@@ -16352,6 +16407,7 @@
     },
     "pieces": [
       "robe",
+      "bottes",
       "ceinture",
       "fioles-de-ceinture",
       "coupe-en-main",
@@ -16371,6 +16427,7 @@
     },
     "pieces": [
       "robe",
+      "bottes",
       "insigne",
       "ceinture",
       "etole",
@@ -16407,6 +16464,7 @@
     },
     "pieces": [
       "robe",
+      "bottes",
       "chapeau-pointu",
       "cape",
       "ceinture",
@@ -16580,6 +16638,7 @@
     },
     "pieces": [
       "robe",
+      "bottes",
       "capuche",
       "insigne",
       "ceinture",
@@ -16768,6 +16827,7 @@
     },
     "pieces": [
       "ceinture",
+      "bottes",
       "ruban",
       "collier-d-os",
       "coiffe-a-ramures-et-plumes",
@@ -16896,6 +16956,7 @@
     },
     "pieces": [
       "robe",
+      "bottes",
       "voile",
       "ceinture",
       "bandages",
@@ -17871,6 +17932,7 @@
     },
     "pieces": [
       "jupe",
+      "bottes",
       "ceinture",
       "tunique-a-manches",
       "crane-en-main",
@@ -17890,6 +17952,7 @@
     },
     "pieces": [
       "fichu",
+      "bottes",
       "lunettes",
       "baudrier",
       "tablier",
@@ -18036,6 +18099,7 @@
     },
     "pieces": [
       "robe",
+      "bottes",
       "ceinture",
       "insigne",
       "scapulaire",
@@ -18477,6 +18541,7 @@
     },
     "pieces": [
       "robe",
+      "bottes",
       "capuche",
       "cape",
       "ceinture",
@@ -18495,6 +18560,7 @@
     },
     "pieces": [
       "robe",
+      "bottes",
       "etole",
       "ceinture",
       "cape",
@@ -18513,6 +18579,7 @@
     },
     "pieces": [
       "robe",
+      "bottes",
       "capuche",
       "ceinture"
     ]
@@ -19251,6 +19318,7 @@
     },
     "pieces": [
       "robe",
+      "bottes",
       "cape",
       "col-de-fourrure",
       "tatouages",
@@ -19310,6 +19378,7 @@
     },
     "pieces": [
       "robe",
+      "bottes",
       "cape",
       "grand-col",
       "diademe",
@@ -19367,6 +19436,7 @@
     },
     "pieces": [
       "casque",
+      "bottes",
       "plastron",
       "epaulieres",
       "brassards",
