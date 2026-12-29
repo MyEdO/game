@@ -14,15 +14,16 @@ export const COMMANDES = {
   nuit: { touche: 'N', nom: 'Passer la nuit', usage: 'dormir sur place et guérir un peu' },
   piste: { touche: 'L', nom: 'Changer de piste', usage: 'choisir une autre des affaires en cours' },
   noms: { touche: 'V', nom: 'Noms', usage: 'montrer ou cacher tous les noms autour de vous' },
-  lieu: { touche: 'E', nom: 'Ce que le lieu offre', usage: 'dans une campagne à la semaine, ce que le lieu offre sans personne pour le tenir : entrer, fouiller, recruter ; F, G, H et K pour les suivants' },
+  lieu: { touche: 'E', nom: 'Ce que le lieu offre', usage: 'dans une campagne à la semaine, ce que le lieu offre sans personne pour le tenir : entrer, fouiller, recruter ; F, G, H, K et B pour les suivants' },
   quartiers: { touche: 'L', nom: 'Vos quartiers', usage: 'dans une campagne à la semaine, passer dans un quartier que vous tenez, sans y perdre la semaine' },
   interlude: { touche: 'R', nom: 'Rester au camp cette semaine', usage: 'dans une campagne à la semaine, passer la semaine au camp, chacun à ses affaires' },
+  journee: { touche: 'N', nom: 'Passer la journée', usage: 'dans une campagne au jour, laisser passer un jour sur place' },
   table: { touche: 'T', nom: 'Retour à la table', usage: 'en ligne, voir où en est chaque joueur' },
   menu: { touche: 'Échap', nom: 'Menu', usage: 'fermer ce qui est ouvert, puis ouvrir le menu' },
 } as const satisfies Readonly<Record<string, { touche: string; nom: string; usage: string }>>;
 
 /** Les touches de ce que le lieu offre au pied de la scène, dans l'ordre. MyEdO/game#7875 */
-export const TOUCHES_DU_LIEU = `${COMMANDES.lieu.touche}FGHK`;
+export const TOUCHES_DU_LIEU = `${COMMANDES.lieu.touche}FGHKB`;
 
 /** Les mots et les touches qu'un projet donne aux commandes de sa scène, au lieu des communs ; `revenir` : le geste qui quitte la carte. MyEdO/game#7875 */
 export interface MotsDesCommandes { carte?: { nom: string; revenir: string }; compagnie?: { nom: string; touche: string } }

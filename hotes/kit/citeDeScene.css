@@ -3,15 +3,16 @@
 .gs-cite-au-fond { position: absolute; inset: 0; overflow: hidden; background: rgb(var(--gs-fond)); user-select: none; -webkit-user-select: none; }
 .gs-cite-au-fond[hidden] { display: none; }
 .gs-sol-de-la-cite, .gs-lieux-de-la-cite { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
-.gs-sol-de-la-cite > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.gs-sol-de-la-cite > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; --fondu: transparent, #000 6%, #000 94%, transparent; mask: linear-gradient(to right, var(--fondu)) intersect, linear-gradient(var(--fondu)); }
 .gs-ombre-de-la-cite { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle var(--rayon) at var(--ou), rgba(var(--gs-fond), .12) 42%, rgba(var(--gs-fond), .8) 80%); }
 .gs-traits { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .gs-traits > line { stroke: var(--gs-or); stroke-width: calc(3.4 * var(--u)); stroke-linecap: round; stroke-dasharray: calc(4 * var(--u)) calc(12 * var(--u)); filter: drop-shadow(0 0 2px rgb(var(--gs-fond))) drop-shadow(0 0 2px rgb(var(--gs-fond))); }
 .gs-traits > .choisi { stroke-width: calc(6.7 * var(--u)); stroke-dasharray: none; }
 .grande-scene .gs-quartier { --bord: var(--gs-or); position: absolute; width: 0; height: 0; cursor: pointer; }
-.gs-quartier:hover, .gs-quartier:focus-visible { z-index: 3; }
-.gs-quartier.offert { z-index: 1; }
-.gs-quartier:is(.camp, .choisi) { z-index: 2; }
+.gs-quartier:hover, .gs-quartier:focus-visible { z-index: 4; }
+.gs-quartier.camp { z-index: 1; }
+.gs-quartier.offert { z-index: 2; }
+.gs-quartier.choisi:not(.camp) { z-index: 3; }
 .gs-quartier.sien { --bord: var(--teinte, var(--gs-or)); }
 .gs-point { position: absolute; left: 0; top: 0; box-sizing: border-box; width: calc(38 * var(--u)); height: calc(38 * var(--u)); border: calc(4 * var(--u)) solid var(--bord); border-radius: 50%; background: rgb(var(--gs-fond)); transform: translate(-50%, -50%); }
 .gs-point::before { content: ""; position: absolute; inset: -12px; border-radius: 50%; }

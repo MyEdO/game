@@ -11,7 +11,8 @@ import { cartesDesHeros } from '../../kit/lieuOuvert';
 import { dessinerLesElements, journalAuPied } from '../../kit/elements';
 import { glose } from '../../kit/textes';
 import type { GesteEnRond } from '../../kit/kit';
-import { citeEnScene } from '../../../src/hote/citeEnScene';
+import { carteEnScene } from '../../../src/hote/carteEnScene';
+import { campEnScene, citeEnScene } from '../../../src/hote/citeEnScene';
 import { alleger, auPied, bourseDeLaBande } from './compagnie';
 import { COMMANDES } from '../../kit/commandes';
 import { OUVRIR_LE_MENU } from '../../kit/ouverture';
@@ -63,10 +64,10 @@ export const surLaCarte = (seance: Seance, monde: EcranDeLaCarte['monde'], suivi
   };
 };
 export const observer = (seance: Seance): GesteEnRond => ({ libelle: seance.sortie.libelle, attrs: 'data-observer', icone: dessinDeLIcone('interface/revenir'), fermee: seance.calculDu || !!seance.visite || (!seance.tableEnLigne && !seance.joueur.sauvegardable()) });
-/** Montre la cité vue du camp de la bande, sur le plan `monde`, en lecture seule pendant que la semaine se joue ou une fois les ordres
- *  donnés ; `false` : la bande n'a pas de camp. MyEdO/game#7875 */
+/** Montre la cité vue du camp de la bande, ou la carte vue du lieu du groupe, sur le plan `monde`, en lecture seule pendant que la semaine se joue ou une fois les ordres
+ *  donnés ; `false` : le groupe n'est à aucun lieu. MyEdO/game#7875 */
 export const rendreLaCite = (seance: Seance, s: ReturnType<typeof etat>, monde: EcranDeLaCarte['monde']): boolean => {
-  const cite = citeEnScene(s, monde, seance.quartier);
+  const cite = citeEnScene(s, monde, seance.quartier) ?? carteEnScene(s, monde, seance.quartier);
   if (!cite) return false;
   const lue = seance.calculDu || !!seance.lecture;
   const { ambition = null, but = null } = enScene(s) ?? {};
@@ -81,7 +82,7 @@ export const rendreLaCite = (seance: Seance, s: ReturnType<typeof etat>, monde: 
       { ...COMMANDES.compagnie, ...seance.commandes?.compagnie, attrs: 'data-ouvrir="compagnie"' },
       { ...COMMANDES.menu, attrs: `data-geste="${OUVRIR_LE_MENU}"` },
     ],
-    rester: lue || cite.revenir ? null : { ...COMMANDES.interlude, attrs: 'data-interlude' },
+    rester: lue || cite.revenir ? null : { ...COMMANDES.interlude, ...(campEnScene(s) ? {} : { nom: t('ecran.voyage.rester') }), attrs: 'data-interlude' },
     remede: !lue && cite.choisi.aAlleger ? alleger(cite.choisi.aAlleger) : null, attente: seance.calculDu ? semaineQuiPasse(s) : null, refus: seance.refus,
   });
   return true;

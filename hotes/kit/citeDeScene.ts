@@ -65,7 +65,7 @@ function traitsDeLaCite(lieux: readonly LieuDeLaCite[], choisi: string): string 
 
 /** Le geste `g`, à la touche `k` ; le premier qui prend la semaine se joue aussi d'Entrée (`tenue`). */
 const gesteDeLaCite = (g: GesteDeLaCite, k: number, tenue: boolean): string => ligneDeScene({
-  nom: g.nom, touche: String(k + 1), precision: g.refus === null ? g.precision : null, fermee: g.refus, attrs: joue(g.jeu), designe: `${designe('geste', g.id)}${tenue ? ' data-entree' : ''}`, ...(tenue ? { tenue } : {}),
+  nom: g.nom, touche: String(k + 1), precision: g.refus === null ? g.precision : null, fermee: g.refus, attrs: g.partir === undefined ? joue(g.jeu) : `data-partir="${esc(g.partir)}"`, designe: `${designe('geste', g.id)}${tenue ? ' data-entree' : ''}`, ...(tenue ? { tenue } : {}),
 });
 
 function quartier({ choisi, revenir }: CiteEnScene, remede: GesteDeScene | null, d: DessinsDeLHote): string {

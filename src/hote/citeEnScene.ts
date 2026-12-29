@@ -13,8 +13,8 @@ import { quandDuMonde } from './projection';
 
 type Partie = Jeu & { readonly catalogue?: Catalogue };
 
-/** Un ordre ou un passage : ce qu'il est, ce qu'il coûte ou rapporte, la raison qui le ferme ; `semaine` : il la prend. */
-export interface GesteDeLaCite { id: string; nom: string; precision: string; refus: string | null; semaine: boolean; jeu: JeuDeLHote }
+/** Un ordre ou un passage : ce qu'il est, ce qu'il coûte ou rapporte, la raison qui le ferme ; `semaine` : il la prend ; `partir` : le lieu où il mène le groupe. */
+export interface GesteDeLaCite { id: string; nom: string; precision: string; refus: string | null; semaine: boolean; jeu: JeuDeLHote; partir?: string }
 
 /** Un lieu de la cité, à sa place en fractions du plan : le camp, un lieu où l'on peut aller, ou trop loin ; à qui il est (`couleur`), qui s'y
  *  voit (`dessous`), les icônes de ce qu'il rapporte et ouvre. */
@@ -34,7 +34,7 @@ export interface CiteEnScene {
 const jeuDe = ({ geste }: Pick<GesteFermable, 'geste'>): JeuDeLHote => ({ type: geste.verbe, args: [...geste.args] }) as JeuDeLHote;
 
 /** Les bandes du plan `monde` autres que celle du groupe et que des recrues à prendre (`Compagnie.candidats`), au lieu `lieu` : en vue, ou vues là pour la dernière fois. */
-function bandesAuLieu(s: Partie, monde: PlanMisEnPage, lieu: string): { ici: CompagnieDuPlan[]; vues: CompagnieDuPlan[] } {
+export function bandesAuLieu(s: Partie, monde: PlanMisEnPage, lieu: string): { ici: CompagnieDuPlan[]; vues: CompagnieDuPlan[] } {
   const la = monde.compagnies.filter((c) => c.id !== s.compagnieDuGroupe && !compagnieParId(s, c.id)?.candidats && 'lieu' in c.ou && c.ou.lieu === lieu);
   return { ici: la.filter((c) => c.vueLe === undefined), vues: la.filter((c) => c.vueLe !== undefined) };
 }
@@ -130,9 +130,12 @@ function quartierChoisi(s: Partie, monde: PlanMisEnPage, l: LieuVuDuCamp, noms: 
   };
 }
 
+/** Le lieu où mène l'objectif en tête. */
+export const lieuDeLObjectif = (s: Partie): string | undefined => objectifEnTete(objectifsDeLaPartie(s.objectives))?.vers?.lieu.id;
+
 /** Le lieu que l'écran choisit de lui-même : celui de l'objectif s'il est à portée, sinon le premier où l'on sort, ou qui dit pourquoi l'on ne sort pas, sinon le camp. */
 function lieuParDefaut(s: Partie, { camp, lieux }: CampEnVue): string {
-  const but = objectifEnTete(objectifsDeLaPartie(s.objectives))?.vers?.lieu.id;
+  const but = lieuDeLObjectif(s);
   const voisins = lieux.filter((l) => l.gestes.some((g) => g.ordre === 'sortir')), ouverts = voisins.filter((l) => l.gestes.some((g) => g.ordre === 'sortir' && g.refus === null));
   const offerts = ouverts.length ? ouverts : voisins;
   return (offerts.find((l) => l.id === but) ?? offerts.find((l) => !l.sien) ?? offerts[0])?.id ?? camp;
