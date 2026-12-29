@@ -324,9 +324,9 @@ interface ReleveDesSorts { nonServis: NonServie[]; ecarts: string[]; leves: stri
 /** Le relevé des `sorts` du `coeur` (`sortsNonServis`), ceux qui n'y pèsent pas sans être au stock proposés de nouveau, chacun seul
  *  connu : ce que vaut un sort dépend des autres. */
 export function releveDesSorts(banc: Banc, sorts: readonly SpellData[], coeur: Coeur): ReleveDesSorts {
-  const ensemble = sortsNonServis(banc, sorts);
+  const ensemble = sortsNonServis(banc, sorts, coeur);
   const douteux = new Set(ensemble.nonServis.map(({ id }) => id).filter((id) => horsDuStock(coeur)('sorts', id)));
-  const seuls = sorts.filter(({ id }) => douteux.has(id)).map((sort) => sortsNonServis(banc, [sort]));
+  const seuls = sorts.filter(({ id }) => douteux.has(id)).map((sort) => sortsNonServis(banc, [sort], coeur));
   return {
     nonServis: [...ensemble.nonServis.filter(({ id }) => !douteux.has(id)), ...seuls.flatMap((r) => r.nonServis)],
     ecarts: [ensemble, ...seuls].flatMap((r) => r.ecarts), leves: [ensemble, ...seuls].flatMap((r) => r.leves),
@@ -336,7 +336,7 @@ export function releveDesSorts(banc: Banc, sorts: readonly SpellData[], coeur: C
 /** Propose à l'IA les sorts de `sorts`, ceux de même mise en place (`miseEnPlace`) offerts ensemble à sa décision, dans chaque
  *  situation jusqu'à la première où chacun pèse dans la décision (`consumeAiRanking`), puis un à un, leur réserve faite. Rend les sorts qui n'y pèsent jamais, ceux dont une décision a changé l'état du jeu (`ecarts`) et
  *  celles qui ont levé (`leves`). */
-function sortsNonServis(banc: Banc, sorts: readonly SpellData[]): ReleveDesSorts {
+function sortsNonServis(banc: Banc, sorts: readonly SpellData[], coeur: Coeur): ReleveDesSorts {
   const cat = banc.getState().catalogue;
   const { situations } = situationsSous(cat);
   const durable = sortDurable(cat);
@@ -411,8 +411,8 @@ function sortsNonServis(banc: Banc, sorts: readonly SpellData[]): ReleveDesSorts
       const servis = servisPar(pose, restants, mise);
       restants = restants.filter((sort) => !servis.has(sort.id));
     }
-    // Sans NI, une réserve de Focalisation ne change rien à la pose.
-    nonServis.push(...restants.filter((sort) => !sort.cn || !poses.some((pose) => pose.reserve && servisPar(pose, [sort], mise).has(sort.id))).map((sort) => ({ id: sort.id, offerte: offerts.has(sort.id) && spellSupportOf(sort) !== 'narratif' })));
+    // Sans NI, une réserve de Focalisation ne change rien à la pose ; ni à un sort dont le stock dit l'effet sans intérêt, que sa chance de partir n'y rend pas.
+    nonServis.push(...restants.filter((sort) => !sort.cn || sansInteret(coeur, sort.id) || !poses.some((pose) => pose.reserve && servisPar(pose, [sort], mise).has(sort.id))).map((sort) => ({ id: sort.id, offerte: offerts.has(sort.id) && spellSupportOf(sort) !== 'narratif' })));
   }
   return { nonServis, ecarts, leves };
 }
@@ -988,6 +988,12 @@ export const ecartsAuStock = (nonServis: readonly NonServie[], coeur: Coeur, fam
   auStockMaisServis: Object.keys(STOCK[coeur][famille]).filter((id) => retenu(id) && !nonServis.some((x) => x.id === id)),
   absentsMaisOfferts: nonServis.flatMap(({ id, offerte }) => { const raison = STOCK[coeur][famille][id]; return offerte && raison && RAISONS_D_ABSENCE.includes(raison) ? [`${id} (${raison})`] : []; }),
 });
+
+/** Le stock du `coeur` dit-il que l'effet du sort `id` n'intéresse pas l'IA, plutôt que jamais offert ? */
+const sansInteret = (coeur: Coeur, id: string): boolean => {
+  const raison = STOCK[coeur].sorts[id];
+  return raison !== undefined && !RAISONS_D_ABSENCE.includes(raison);
+};
 
 /** Le stock du `coeur` ne porte-t-il pas l'entrée `id` de la `famille` ? */
 const horsDuStock = (coeur: Coeur) => (famille: Famille, id: string): boolean => !(id in STOCK[coeur][famille]);
