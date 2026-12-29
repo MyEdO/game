@@ -72,7 +72,7 @@ function armureDeLaFonte(id: string, fondues: readonly [ItemInstance, ...ItemIns
 export function fondreLesArmures(items: ItemInstance[], cat: Catalogue): ItemInstance[] {
   const premiere = (l: readonly ItemInstance[]): ItemInstance => l.find((i) => i.equipped) ?? l[0];
   const estUneBande = (i: ItemInstance): boolean => !!i.trappingId && !!entreeDe('trappings', i.trappingId, cat)?.remplace;
-  // Seules des pièces d'une même Taille et des mêmes mesures fondent ensemble. ADE II 02 l.751 ; CRB 087 l.56 ; #4091 ;
+  // Seules des pièces d'une même Taille et des mêmes mesures fondent ensemble. ADE II 02 l.748 ; CRB 087 l.56 ; #4091 ;
   // ADE3 22 l.11-33
   const cle = (id: string, i: ItemInstance): string =>
     `${id}|${i.sizeFor ?? ''}|${i.mesures && tableDEssayage(i, cat) ? jsonCanonique(i.mesures) : ''}`;

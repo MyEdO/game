@@ -6,7 +6,7 @@ import { zonesDesSauvegardes, type JeuQuiRelitSesSauvegardes } from '../../src/h
 import type { Stockage } from '../../src/lib/stockage';
 import { brancherLesElements, type DessinsDeLHote } from '../kit/elements';
 import { OUVRIR_LE_MENU } from '../kit/ouverture';
-import { combatOuvert } from './ecranDeCombat';
+import { combatOuvert } from './combatALEcran';
 import { afficher } from './pageDeGestion/dessin';
 import { cliquerAuxOptions, cliquerSurLaVue, jouerSurLaPage } from './pageDeGestion/gestes';
 import { ouvrirLaGestion, poserLaPause, type Gestion } from './pageDeGestion/tenue';

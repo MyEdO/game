@@ -15,7 +15,8 @@ import { monterLeGabarit } from '../kit/gabarits';
 import { esc, plaque } from '../kit/kit';
 import { poserLEcran } from '../kit/pose';
 import { carteFigee, viewBoxDeLaVue, VUE_D_ENSEMBLE, type MondeAMontrer } from './carte';
-import { combatOuvert, ouvrirLeCombat } from './ecranDeCombat';
+import { combatOuvert } from './combatALEcran';
+import { ouvrirLeCombat } from './ecranDeCombat';
 import { sortieDeLaVille } from './ecranDeLaCarte/panneaux';
 import {
   dessinsDeLaPage,

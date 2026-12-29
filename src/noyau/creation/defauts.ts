@@ -181,8 +181,8 @@ function fillSkills(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRempli
  *  ou l'emplacement qui la suit (`sousEmplacementActif`) dont la valeur manque. */
 function emplacementOuvert(d: CreatorDraft, cat: Catalogue): EmplacementDeDotation | undefined {
   const choix = d.trappingChoices ?? {};
-  let e = emplacementsDeDotation(dotationsDuBrouillon(d, cat)).find((r) => estEmplacementRacine(r) && !emplacementTranche(r, choix));
-  while (e && choix[e.adresse] !== undefined) e = sousEmplacementActif(e, choix);
+  let e = emplacementsDeDotation(dotationsDuBrouillon(d, cat), cat).find((r) => estEmplacementRacine(r) && !emplacementTranche(r, choix, cat));
+  while (e && choix[e.adresse] !== undefined) e = sousEmplacementActif(e, choix, cat);
   return e;
 }
 

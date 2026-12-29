@@ -22,15 +22,15 @@ Le seul facteur météorologique qui impacte la vitesse de mouvement d'un bateau
 
 #### TABLEAU DES VENTS
 
-|                | Direction (d10) |               |                |  |  |  |
-|----------------|-----------------|---------------|----------------|--|--|--|
-| Force (d10)    | 1–3             | 4–7           | 8–10           |  |  |  |
-|                | Vent arrière    | Vent de côté1 | Vent contraire |  |  |  |
-| 1-2 Calme      | Dérive2         | Dérive2       | Dérive2        |  |  |  |
-| 3-4 Léger      | +5 %            | –             | –5 %           |  |  |  |
-| 5-6 Modéré     | +10 %           | +5 %3         | –10 %          |  |  |  |
-| 7-8 Fort       | +20 %           | +10 %3        | –20 %          |  |  |  |
-| 9-10 Très fort | +25 %           | –4            | –25 %5         |  |  |  |
+|                | Direction (d10) |               |                |
+|----------------|-----------------|---------------|----------------|
+| Force (d10)    | 1–3             | 4–7           | 8–10           |
+|                | Vent arrière    | Vent de côté1 | Vent contraire |
+| 1-2 Calme      | Dérive2         | Dérive2       | Dérive2        |
+| 3-4 Léger      | +5 %            | –             | –5 %           |
+| 5-6 Modéré     | +10 %           | +5 %3         | –10 %          |
+| 7-8 Fort       | +20 %           | +10 %3        | –20 %          |
+| 9-10 Très fort | +25 %           | –4            | –25 %5         |
 
 #### **Notes :**
 
@@ -49,13 +49,13 @@ Pour déterminer où le bateau a été touché, vous pouvez inverser le lancer o
 
 #### LOCALISATION DES COUPS AU BATEAU
 
-| D100   | Barque   | Bateau à voile |  |  |
-|--------|----------|----------------|--|--|
-| 01–30  | Équipage | Équipage       |  |  |
-| 31–50  | Équipage | Gréement       |  |  |
-| 51–60  | Rames    | Gouvernail     |  |  |
-| 61–80  | Coque    | Coque          |  |  |
-| 81–100 | Coque    | Superstructure |  |  |
+| D100   | Barque   | Bateau à voile |
+|--------|----------|----------------|
+| 01–30  | Équipage | Équipage       |
+| 31–50  | Équipage | Gréement       |
+| 51–60  | Rames    | Gouvernail     |
+| 61–80  | Coque    | Coque          |
+| 81–100 | Coque    | Superstructure |
 
 #### JUSTE UNE SUGGESTION
 

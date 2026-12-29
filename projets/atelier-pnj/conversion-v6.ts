@@ -4,6 +4,8 @@
  *  par le noyau du jour. À retirer le 2027-06-27. MyEdO/game#1463 */
 import { z } from 'zod';
 import { estObjet } from '../../src/lib/objet.mjs';
+import { entreeDe } from '../../src/noyau';
+import { catalogue } from './atelier';
 import { FORMAT, type Conversion } from './mesPnj';
 
 /** La clé du document de la version 6 au stockage du navigateur. */
@@ -27,6 +29,8 @@ const NOMS: Noms = {
   domaine: (x) => (x.type === 'chasser' ? 'terresGardees' : 'domain'),
   largeur: (x) => (x.type === 'partiesDuChantier' ? 'longueurM' : 'largeurM'),
 };
+/** Le nom du jour du texte d'un Talent qui prédit une mort, que la version 7 a aussi écrit en spécialisation. MyEdO/game#1621 */
+const NOMS_DE_LA_VERSION_7: Noms = { spec: (x) => (typeof x.id === 'string' && entreeDe('talents', x.id, catalogue())?.destinee ? 'prediction' : 'spec') };
 /** Le nom du jour de chaque champ du brouillon. */
 const NOMS_DU_BROUILLON: Noms = { eyes: 'yeux', hair: 'cheveux' };
 
@@ -40,12 +44,13 @@ function renomme(v: unknown, noms: Noms): unknown {
   }));
 }
 
-/** Le document `brut` d'une version d'avant la 7 : l'entité et le brouillon de chaque PNJ et la scène de chaque rencontre
- *  aux noms du jour, le reste tel quel. */
-export function auxNomsDuJour(brut: Objet): Objet {
+/** Le document `brut` d'une version d'avant la 7, ou de la 7 (`NOMS_DE_LA_VERSION_7`) : l'entité et le brouillon de chaque
+ *  PNJ et la scène de chaque rencontre aux noms du jour, le reste tel quel. */
+export function auxNomsDuJour(brut: Objet, avantLa7: boolean): Objet {
+  const noms = { ...(avantLa7 ? NOMS : {}), ...NOMS_DE_LA_VERSION_7 };
   const chacun = (cle: string, champs: Readonly<Record<string, Noms>>) =>
     (Array.isArray(brut[cle]) ? { [cle]: brut[cle].map((x: unknown) => (estObjet(x) ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, Object.prototype.hasOwnProperty.call(champs, k) ? renomme(v, champs[k]) : v])) : x)) } : {});
-  return { ...brut, ...chacun('pnj', { entite: NOMS, brouillon: NOMS_DU_BROUILLON }), ...chacun('rencontres', { scene: NOMS }) };
+  return { ...brut, ...chacun('pnj', { entite: noms, ...(avantLa7 ? { brouillon: NOMS_DU_BROUILLON } : {}) }), ...chacun('rencontres', { scene: noms }) };
 }
 
 /** Le document de la version 6 `brut`, déjà aux noms du jour (`auxNomsDuJour`), en document brut de la version 7 ; un

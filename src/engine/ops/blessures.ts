@@ -161,7 +161,7 @@ export const OPS_DE_BLESSURES = {
     absorber(releaseConditionLocks(target, 'medicalAid', cat)); // LDB 18 l.308-311
   },
   kill: (o, { target, ctx, cat, auteur, sortie }) => {
-    if (isStructure(target)) { target.effondree = true; return; } // AA 10 l.127 ; VDM 09 l.301
+    if (isStructure(target)) { target.effondree = true; return; } // AA 10 l.127 ; VDM 09 l.300
     fateSaveOrDie(target, causeDuDecesDe(ctx.source), auteur, ctx.round != null, sortie, cat, o.survie);
     if (ctx.round != null && target.mortEnSuspens) return 'finDuLot';
   },
@@ -224,7 +224,7 @@ export const OPS_DE_BLESSURES = {
     for (const membre of o.deuxJambes ? LEG : [loc]) leverLesPertesLocalisees(target, membre, cat); // LDB 20 l.176
   },
   reduceToZero: (o, { target, ctx, cat, auteur, sortie }) => {
-    // LDB 40 l.79, l.84 ; LDB 18 l.15 ; AA 10 l.127
+    // LDB 40 l.76, l.81 ; LDB 18 l.15 ; AA 10 l.127
     if (isStructure(target)) target.effondree = true;
     loseWounds(target, target.wounds.current, auteur, sortie, null, cat, undefined, sourceDuLot(ctx));
     if (o.sol && ctx.onZone) sortie.push(...ctx.onZone({ op: 'zone', shape: 'disc', radiusM: 1, sol: { terrain: o.sol, permanent: true } }, 1, target, ctx)); // Lustria 53 l.157
@@ -288,7 +288,7 @@ export const OPS_DE_BLESSURES = {
   },
   fall: (o, { target, ctx, cat, sujets, perdre, emettre, absorber, imbrique, lecteurDe, applyOps }, rang) => {
     const { hauteur, table } = hauteurDeChute(o, target, ctx);
-    // Les dés de la chute (hauteur MDG 13 l.684, Dégâts `degatsDeChute`) passent par la porte quand
+    // Les dés de la chute (hauteur MDG 13 l.682, Dégâts `degatsDeChute`) passent par la porte quand
     // un applier les y a ouverts (`demandesDeDes` → étape à dé nu → `ctx.des`) : le dé POSÉ remplace
     // le tirage, sans consommer de rng. Sans canal (pilote headless), l'op tire aux mêmes points.
     const declares = desDeclaresDe(o, target, ctx);

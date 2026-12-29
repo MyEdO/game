@@ -1,4 +1,4 @@
-/** L'Entraînement d'équipage, et les inscrits qui tiennent les rôles que les héros laissent libres. MDG 14 l.39-43 ; MDG 15 l.294-300 */
+/** L'Entraînement d'équipage, et les inscrits qui tiennent les rôles que les héros laissent libres. MDG 14 l.39-43 ; MDG 15 l.293-299 */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { toBrass } from '../engine/money';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -58,7 +58,7 @@ function entrainer(...args: [Record<string, { activityId: string }>, ...number[]
 
 const offre = () => reglageDuChoixDeFenetre(get(), 'activitesEnMer', 'activite', heros().id).valeurs?.find((o) => o.valeur === ACTIVITE);
 
-describe('Entraînement d’équipage (MDG 15 l.294-300)', () => {
+describe('Entraînement d’équipage (MDG 15 l.293-299)', () => {
   beforeEach(freshState);
 
   it('la Compétence, le Commandement Difficile, la Compétence Difficile : l’équipage gagne les DR du Commandement, 2 pa par marin', () => {

@@ -115,7 +115,7 @@ describe('Salissures (MDG 13 l.144-159)', () => {
   });
 });
 
-describe('Orientation — Repères & Changement de cap (MDG 13 l.307-331)', () => {
+describe('Orientation — Repères & Changement de cap (MDG 13 l.306-330)', () => {
   it('bandes de Repères : 4+ exact ; 0-3 correct ; −1/−2 mineur (sans effet la 1ʳᵉ fois) ; −3/−4 dérive ; ≤−5 dérive majeure (+2)', () => {
     expect(orientationOutcome(4, false, cat)).toMatchObject({ outcome: 'exact', changeDeCap: false });
     expect(orientationOutcome(2, false, cat)).toMatchObject({ outcome: 'correct', changeDeCap: false });
@@ -133,7 +133,7 @@ describe('Orientation — Repères & Changement de cap (MDG 13 l.307-331)', () =
     expect([1, 5, 6, 10].map((de) => coteDeLaDerive(de, cat))).toEqual(['tribord', 'tribord', 'babord', 'babord']);
   });
 
-  it('Changement de cap se tire au `die` VIVANT de sa table (MDG 13 l.326 ; #1667)', () => {
+  it('Changement de cap se tire au `die` VIVANT de sa table (MDG 13 l.325 ; #1667)', () => {
     const b = catalogueDeNavigation({ n: 1, sides: 3 });
     expect([cat, b, cat].map((courant) => deDuChangementDeCap(courant).sides)).toEqual([10, 3, 10]);
   });
@@ -165,7 +165,7 @@ it('la vitesse, la difficulté et le barème de réparation suivent le catalogue
   ]);
 });
 
-describe('Phares & clochers (MDG 13 l.333-351)', () => {
+describe('Phares & clochers (MDG 13 l.332-350)', () => {
   it('Voir la lumière : ≤5 milles Facile (+40) ; 5-10 Intermédiaire ; 10-15 Difficile ; au-delà : invisible', () => {
     expect(lighthouseSpotDifficulty(3, false, cat)).toBe('facile');
     expect(lighthouseSpotDifficulty(8, false, cat)).toBe('intermediaire');
@@ -210,7 +210,7 @@ describe('Boussole — +1 DR aux Tests d’Orientation (MDG 14 l.275, passif d�
   });
 });
 
-describe('Longs voyages & Poursuite (MDG 15 l.53-78 ; ch.13 l.354-420)', () => {
+describe('Longs voyages & Poursuite (MDG 15 l.53-78 ; ch.13 l.353-419)', () => {
   it('milles/jour = 18 × M ; ÷2 sans voguer de nuit ; ±10 % par DR de Progression', () => {
     expect(seaMilesPerDay(5, true, 0, cat)).toBe(90);
     expect(seaMilesPerDay(5, false, 0, cat)).toBe(45);

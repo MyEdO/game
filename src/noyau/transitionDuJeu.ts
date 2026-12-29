@@ -140,7 +140,7 @@ const CHAMPS_DES_PNJ = ['fichesDesPnj', 'pnjsHeberges'] as const satisfies reado
 const ENTREES_DES_PASSIFS = [...ENTREES_DE_LA_VISION, 'compagnies', 'compagnieDuGroupe', 'possessions', 'vessel', 'travelPlan', 'tourDeCampagne', 'worldMap', 'entreprises', 'interlude', 'ravitaillementEchange', 'detenus', 'objetsAuSol', ...CHAMPS_DES_PNJ, 'massBattle'] as const satisfies readonly (keyof EtatDeJeu)[];
 
 /**
- * LA MAGIE D'UN OBJET SUIT LE LIEU, L'HEURE ET SON PORTEUR (ADE II 04 l.159-172, l.293), L'ÉTAT D'UNE PIÈCE RÉCOLTÉE SON ÂGE (ZI 13 l.389-399), LA CHANCE LE PORT (DPG 34 l.207) : une écriture qui change l'heure,
+ * LA MAGIE D'UN OBJET SUIT LE LIEU, L'HEURE ET SON PORTEUR (ADE II 04 l.159-172, l.293), L'ÉTAT D'UNE PIÈCE RÉCOLTÉE SON ÂGE (ZI 13 l.387-397), LA CHANCE LE PORT (DPG 34 l.207) : une écriture qui change l'heure,
  * la scène, le combat ou le voyage juge les objets de tout combattant de l'état ; une autre, ceux des champs qu'elle a
  * remplacés. Objet reçu, équipé, identifié ou enchanté, Péché, repos, rechargement : aucun écrivain n'a à le dire. Le
  * jugement (`synchroniserLaMagieDesObjets`, `synchroniserLesPiecesRecoltees`, `synchroniserLaChanceDesObjets`) écrit EN PLACE, comme les auras : un flux qui tient un combattant le garde ;
@@ -311,7 +311,7 @@ function passifsProjetesSuivis(prev: EtatDeJeu & Partial<CatalogueDeLaPartie>, s
 }
 
 /**
- * LE MAXIMUM DES BLESSURES SUIT SES PORTEURS (LDB 05 l.1001, LDB 48 l.23, LDB 48 l.27). Tout champ de
+ * LE MAXIMUM DES BLESSURES SUIT SES PORTEURS (LDB 05 l.1000, LDB 48 l.23, LDB 48 l.27). Tout champ de
  * premier niveau que l'écriture a remplacé voit chaque combattant qu'il porte réconcilié par
  * `blessuresReconciliees`, à chaque chemin de `CHEMINS_DES_COMBATTANTS` — dérivé du type `EtatDeJeu`
  * (`scripts/gen-combattants-de-l-etat.mjs`), aucune collection nommée ici —, hors ceux d'un élément de tableau

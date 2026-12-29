@@ -25,7 +25,7 @@
 // 0, invisible aux deux portes ; et une entrée qui ne nomme AUCUN fichier (`{ "chapitre": "LDB 8",
 // "folio": 12 }`, les gels par chapitre) n'est vue par aucune porte non plus. La forme qui rend un
 // relèvement déclarable est le stock NOMINATIF — une entrée par occurrence, comme
-// `scripts/raw/reconciliation-stock.json` : l'ajout y est une LIGNE de plus. Le filet couvre les
+// `scripts/raw/source-tables-stock.json` : l'ajout y est une LIGNE de plus. Le filet couvre les
 // clés neuves ; les baselines de compte de `scripts/raw` sont, elles, passées à la forme nominative
 // (#1711 T2-T4, puis les ancres sans contenu #1727 T2 : leurs entrées nomment le chapitre
 // par son CHEMIN `Source/…md`, donc 51 entrées vues sur 51 là où le nom NU à espaces
@@ -94,7 +94,7 @@
 // hors `DIALECTE`), `estEntreeNominative` juge la LIGNE seule et l'entrée COMPTE — la porte perd sa
 // précision, jamais sa vue. Ce que le repli ne sait pas lire, il le rate : entrée MULTILIGNE,
 // entrée-objet JSON, propriété dont la CLÉ ne nomme pas de fichier alors que sa valeur en nomme
-// (`"sites": [ … ]` de `scripts/raw/reconciliation-stock.json`). Les appelants de production
+// (`"sites": [ … ]`). Les appelants de production
 // fournissent l'image (`plageStock.mjs`, `scripts/git-hooks/porte-du-commit.mjs`).
 //
 // CE QUE LA RÈGLE MESURE MAL, par construction, et qui doit se lire ici plutôt que se découvrir :
@@ -134,8 +134,7 @@ import { PORTEURS_SOUS_LA_PORTE } from './porteursDesComptes.mjs'
 
 /** Fichiers susceptibles de porter un stock nominatif. Une BASELINE de COMPTE
  *  (`scripts/raw/*-baseline.json`, `scripts/guards/*.json`) n'y entre que pour ses CLÉS — limite
- *  écrite en tête de ce module ; les deux motifs restent, une baseline de compte pouvant renaître.
- *  Les JSON de `scripts/guards/lib/` (`decisions-baseline.json`) sont, eux, NOMINATIFS de bout en bout. */
+ *  écrite en tête de ce module ; les deux motifs restent, une baseline de compte pouvant renaître. */
 const PORTEURS = [
   // Les SUITES des deux racines : une racine COMPOSÉE avec le suffixe de suite du prédicat partagé
   // (`fichierVitest.mjs`). Un BANC en est absent à dessein : son index FIGÉ est le témoin qu'il

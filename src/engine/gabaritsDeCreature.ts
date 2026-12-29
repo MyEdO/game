@@ -149,13 +149,13 @@ export function choixParDefautDuGabarit(id: string, porteur: PorteurDArme, cat: 
   const competences = premieres('skills');
   const talents = premieres('talents');
   const dotations: ChoixDeDotation = {};
-  const emplacements = emplacementsDeDotation(gabaritDe(id, cat).dotations ?? []);
+  const emplacements = emplacementsDeDotation(gabaritDe(id, cat).dotations ?? [], cat);
   for (const e of emplacements) {
     const v = valeursDeLEmplacement(e, porteur, cat)[0];
     if (v !== undefined) dotations[e.adresse] = v;
   }
-  for (const e of emplacements.filter((x) => x.chemin.length === 1 && !emplacementTranche(x, dotations))) {
-    const v = valeursDeLEmplacement(e, porteur, cat).find((x) => emplacementTranche(e, { ...dotations, [e.adresse]: x }));
+  for (const e of emplacements.filter((x) => x.chemin.length === 1 && !emplacementTranche(x, dotations, cat))) {
+    const v = valeursDeLEmplacement(e, porteur, cat).find((x) => emplacementTranche(e, { ...dotations, [e.adresse]: x }, cat));
     if (v !== undefined) dotations[e.adresse] = v;
   }
   return { ...(competences.length ? { skills: competences } : {}), ...(talents.length ? { talents } : {}), ...(Object.keys(dotations).length ? { dotations } : {}) };
@@ -212,8 +212,8 @@ export function refusDesGabarits(gabarits: readonly GabaritApplique[], creature:
       }
     }
     const choix = (g.choix?.dotations ?? {}) as ChoixDeDotation;
-    for (const e of emplacementsDeDotation(gabarit.dotations ?? [])) {
-      if (e.chemin.length === 1 && !emplacementTranche(e, choix)) fautes.push(t('gabarits.refus.dotation', { gabarit: g.id, adresse: e.adresse }));
+    for (const e of emplacementsDeDotation(gabarit.dotations ?? [], cat)) {
+      if (e.chemin.length === 1 && !emplacementTranche(e, choix, cat)) fautes.push(t('gabarits.refus.dotation', { gabarit: g.id, adresse: e.adresse }));
     }
     return fautes;
   });

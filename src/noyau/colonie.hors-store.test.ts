@@ -462,7 +462,7 @@ describe('le commerce extérieur, qu’ouvre un port en fonction (Lustria 86 l.7
   });
 });
 
-describe('le Port vacant n’est pas un Port en mer (Lustria 86 l.30 ; MDG 15 l.127)', () => {
+describe('le Port vacant n’est pas un Port en mer (Lustria 86 l.30 ; MDG 15 l.126)', () => {
   const vacant = () => monter({ services: [...etablissements(FERME, 1), ...etablissements(CONSOMMATRICE, 1), ...etablissements(PORT, 1)] });
   const enFonction = () => monter({ services: [...etablissements(FERME, 1), ...etablissements(PORT, 1)] });
   const navire = (banc: Banc) => banc.setState({ vessel: { uid: 'navire-1', vehicleId: COQUE, escale: AILLEURS, jauges: moralDeTest(), cargo: [] } });
@@ -584,7 +584,7 @@ describe('les achats d’interlude d’une colonie (Lustria 86 l.34-40)', () => 
   });
 });
 
-describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.43 ; MDG 15 l.335)', () => {
+describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.43 ; MDG 15 l.334)', () => {
   /** Une colonie de `fermes` fermes et d'un port, 30 points de Bois au fret, une coque de fixture vide à quai, son interlude
    *  ouvert ; le colon hors d'action quand `inconscient`. */
   function colonie({ fermes = 1, inconscient = false } = {}): Banc {
@@ -687,7 +687,7 @@ describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.
     expect(issues).toEqual([[1, 0, 20], [-1, 0, 20]]);
   });
 
-  it('« Refuser le marché » après le dé renonce à l’import comme à l’export : ni bourse ni fret ne bougent (MDG 15 l.385)', () => {
+  it('« Refuser le marché » après le dé renonce à l’import comme à l’export : ni bourse ni fret ne bougent (MDG 15 l.384)', () => {
     const refuser = (offreId: string) => {
       const banc = colonie();
       const avant = bourseDuColon(banc);

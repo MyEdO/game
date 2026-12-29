@@ -1,6 +1,6 @@
 /**
  * Le Marchandage au journal (#4574) : sa validation écrit ce que son étape annonçait (`prixDuMarchandage`), le prix et la
- * méfiance du marchand ; un prix marchandé n'a qu'une voix, son fait. LDB 59 l.43 ; MSRC 13 l.127 ; MDG 15 l.335 ;
+ * méfiance du marchand ; un prix marchandé n'a qu'une voix, son fait. LDB 59 l.43 ; MSRC 13 l.127 ; MDG 15 l.334 ;
  * EDO 01 l.142
  */
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -126,7 +126,7 @@ describe('Marchandage raté de beaucoup — le marchand se méfie (LDB 59 l.43)'
 /** Les faits de prix de `entrees`. */
 const faitsDePrix = (entrees: readonly EntreeDuJournal[]) => entrees.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'prix' ? [e.fait] : []));
 
-describe('Négoce de cargaison — un prix marchandé n’a qu’une voix, son fait (MDG 15 l.335, l.385)', () => {
+describe('Négoce de cargaison — un prix marchandé n’a qu’une voix, son fait (MDG 15 l.334, l.384)', () => {
   /** MUTATION : retirer l'argent de l'achat (`decisionDAchatAuPort`, portFlow.ts). I-L6.1 (#6869) */
   it('C10-a — achat au port : le chargement embarqué, l’argent de chaque héros débité, puis le fait de prix', () => {
     const H = marchandeur(45);
@@ -225,7 +225,7 @@ const MARCHES = [
   },
 ] as const;
 
-describe('Négoce de cargaison — l’achat refusé faute de bourse dit le prix que le Marchandage a fait (MSRC 13 l.127 ; MDG 15 l.335)', () => {
+describe('Négoce de cargaison — l’achat refusé faute de bourse dit le prix que le Marchandage a fait (MSRC 13 l.127 ; MDG 15 l.334)', () => {
   for (const marche of MARCHES) {
     it(`${marche.nom} : Marchandage perdu, la bourse un écu sous le prix plein — exactement un fait de prix, +10 % à l’achat`, () => {
       marche.poser(marchandeur(45));

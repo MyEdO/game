@@ -284,7 +284,7 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
   const choisis = p.dotationsDeCarriere ?? {};
   const dotation = (e: EmplacementDeDotation): Choix[] => {
     const v = choisis[e.adresse];
-    const sous = sousEmplacementActif(e, choisis);
+    const sous = sousEmplacementActif(e, choisis, cat);
     const id = `carriere/dotation/${e.adresse}`;
     const poser = (x?: number | string) => ecrire({ ...p, dotationsDeCarriere: { ...Object.fromEntries(Object.entries(choisis).filter(([a]) => a !== e.adresse)), ...(x === undefined ? {} : { [e.adresse]: x }) } });
     return [choix(id, libelleDeLEmplacement(e, cat), [
@@ -299,7 +299,7 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
         const carrieres = { ...p.carrieres, [c.id]: garanti(premierNiveau(c.id, cat), c.id, 'premier niveau de la carrière').niveau };
         return boutonDEdition(`carriere/ajouter/${c.id}`, c.label, ecrire({ ...p, carrieres, dotationsDeCarriere: undefined }), false, refusDeTenue ?? (c.prolonge ? refusDuRang(carrieres) : null));
       }), 'liste'),
-    ...(actuelle ? emplacementsDeDotation(dotationsDuPnj(actuelle.id, actuelle.niveau, cat)).filter(estEmplacementRacine).flatMap(dotation) : []),
+    ...(actuelle ? emplacementsDeDotation(dotationsDuPnj(actuelle.id, actuelle.niveau, cat), cat).filter(estEmplacementRacine).flatMap(dotation) : []),
   ];
 }
 

@@ -8,7 +8,7 @@ They are short, apple-cheeked and beardless, resembling big-eyed, round-faced (a
 
 The first records of halflings come from the fertile lands where the Blue Reach meets the Aver, around 200 years before the birth of Sigmar. Most still dwell there today, in an area named The Moot after their fondness for settling matters through garrulous mass assembly. The Elder of the Moot, currently Hisme Stoutheart, is custodian of the Haffenlyver, an ancient embroidered scroll recording the lineages of the great halfling clans. They can be found throughout the Empire, however, and Haffenstadt, a district of Altdorf, is packed with halfling families supporting restaurants, taverns, pipeweed stores, and an astonishing number of street-food hawkers. Halflings in more rural areas tend to make their living by running inns, poaching game, or smuggling illicit cargoes.
 
-# **Opinions**
+## **Opinions**
 
 #### **On Reiklander Humans…**
 
@@ -50,27 +50,27 @@ The first records of halflings come from the fertile lands where the Blue Reach 
 
 **Hair colour:** Grey, Flaxen, Russet, Honey, Chestnut, Ginger, Mustard, Almond, Chocolate, Liquorice
 
-#### **Fluent Languages**
+### **Fluent Languages**
 
 Take six Advances (+30) in both the Language (Haffennaff ) and Language (Reikspiel) Skills.
 
-#### **Starting Skills**
+### **Starting Skills**
 
 Add one Advance (+5) to any five of the following Skills: Charm, Consume Alcohol, Dodge, Gamble, Haggle, Intuition, Lore (Reikland), Perception, Sleight of Hand, Stealth (Any), Trade (Cook)
 
-#### **Starting Talents**
+### **Starting Talents**
 
 *Acute Sense (Taste)*, *Night Vision*, *Resistant (Chaos)*, 2 Random Talents (page 23)
 
-#### **Fate**
+### **Fate**
 
 Halflings care little for destiny. They start with 2 Fate.
 
-#### **Fortune**
+### **Fortune**
 
 Halflings enjoy a fair share of luck, starting with 3 Fortune.
 
-#### **Movement**
+### **Movement**
 
 Halflings have short legs and broad frames. They have a Movement rating of 3.
 

@@ -113,7 +113,7 @@ export const ETAPES = {
 };
 const { lieu, endroit, ecart, temoin } = ETAPES;
 
-const enveloppe = { type: 'generateurs' as const, maison: 'générateur de fixture' };
+const enveloppe = { type: 'generateurs' as const, maison: 'générateur de fixture', source };
 export const AFFAIRE = {
   ...enveloppe, id: idDeFixtureSousCatalogue('generateur', 'affaire-de-fixture', undefined, VIDE), label: 'Affaire de fixture',
   etapes: [lieu, endroit, ecart, temoin], sortie: { genre: 'affaire' as const },

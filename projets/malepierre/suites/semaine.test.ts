@@ -2,7 +2,7 @@
 /** La semaine de la bande jouée au clic à la page de Malepierre : la page préremplie, ce que l'on y change, la semaine qui passe d'un
  *  trait, et son bilan. MyEdO/game#7875 */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { combatOuvert } from '../../../hotes/pions/ecranDeCombat';
+import { combatOuvert } from '../../../hotes/pions/combatALEcran';
 import { jouerAuClic } from '../../../hotes/pions/ecranDeCombat.testkit';
 import { AUX_ORDRES, EN_SCENE, pageDeLaFaction, REVENIR } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';

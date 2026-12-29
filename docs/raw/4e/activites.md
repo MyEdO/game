@@ -602,7 +602,7 @@ C'est souvent un Test étendu. Le total de DR et le temps suivent l'ampleur de l
 
 **Concocter** : une Activité *Artisanat* gratuite, sans atelier, pour une potion ou un remède d'apothicaire. (LDB 10 l.241) <!-- id: concocter -->
 
-**Concocter** : une Activité *Artisanat* ou *Brasser une potion* gratuite, sans atelier ni laboratoire, avec Métier (Apothicaire) ou Métier (Alchimiste). (VDM 12 l.421) <!-- 4e --> <!-- remplace: concocter -->
+**Concocter** : une Activité *Artisanat* ou *Brasser une potion* gratuite, sans atelier ni laboratoire, avec Métier (Apothicaire) ou Métier (Alchimiste). (VDM 12 l.419) <!-- 4e --> <!-- remplace: concocter -->
 
 **Un atelier d'artisan en entreprise** : les matières premières ne coûtent rien pour le Métier choisi, sauf pour une invention. (ADE3 11 l.19)
 
@@ -912,7 +912,7 @@ Créer des troubles sociaux contre un individu, groupe ou institution. Requiert 
 
 ## Activités de Guerrier — AA Annexe II
 
-**Source :** AA 12 l.5-144 (Annexe II — Activités de Guerrier).
+**Source :** AA 12 l.5-143 (Annexe II — Activités de Guerrier).
 
 ### Règle
 
@@ -1150,7 +1150,7 @@ Table des résultats (`ADE II 04 l.43-52`) :
 
 ## Activités en mer — MDG 15
 
-**Source :** MDG 15 l.17, MDG 15 l.266-272.
+**Source :** MDG 15 l.17, MDG 15 l.265-271.
 
 Cadre spécifique aux **longs voyages maritimes** : les Activités s'intercalent dans la boucle de voyage (vitesse du navire, Humeur de Manann, événements de bord tous les 1d10 jours) au rythme d'**une Activité par semaine complète passée à bord**.
 
@@ -1158,15 +1158,15 @@ Cadre spécifique aux **longs voyages maritimes** : les Activités s'intercalent
 
 Le détail : chaque Personnage dispose d'**une Activité par semaine de 8 jours** de voyage. Ces Activités, parce qu'elles se déroulent en mer, **échappent aux règles d'interlude habituelles** *Argent à gaspiller*, *Avec le pouvoir*… et *Amélioration elfique*.
 
-> « Pour chaque semaine (8 jours) de voyage en mer, chaque Personnage a l'occasion d'effectuer une Activité. Comme elles ont lieu sur les flots, ces Activités ne sont pas soumises aux règles *Argent à gaspiller*, *Avec le pouvoir*… et *Amélioration elfique* (voir page de **WFJDR**, page 195). » — `MDG 15 l.268`
+> « Pour chaque semaine (8 jours) de voyage en mer, chaque Personnage a l'occasion d'effectuer une Activité. Comme elles ont lieu sur les flots, ces Activités ne sont pas soumises aux règles *Argent à gaspiller*, *Avec le pouvoir*… et *Amélioration elfique* (voir page de **WFJDR**, page 195). » — `MDG 15 l.267`
 
 **Activités LDB/AA réalisables à bord** (sous réserve d'installations et d'instructeurs adaptés) : *Apprentissage particulier, Artisanat, Entraînement, Entraînement au combat, Invention !, Recherche de savoir, Semer la dissension*, plus toutes les Activités d'entraînement du supplément *Aux Armes !*.
 
-> « Les Activités suivantes peuvent être entreprises, à condition que des installations et des instructeurs adaptés soient disponibles : *Apprentissage particulier, Artisanat, Entraînement, Entraînement au combat, Invention !, Recherche de savoir, Semer la dissension* et toutes les Activités impliquant un entraînement du supplément **Aux Armes !**. » — `MDG 15 l.270`
+> « Les Activités suivantes peuvent être entreprises, à condition que des installations et des instructeurs adaptés soient disponibles : *Apprentissage particulier, Artisanat, Entraînement, Entraînement au combat, Invention !, Recherche de savoir, Semer la dissension* et toutes les Activités impliquant un entraînement du supplément **Aux Armes !**. » — `MDG 15 l.269`
 
 **Cas particulier — *Semer la dissension* à bord** : une Activité *Semer la dissension* réussie et **dirigée contre les officiers du navire** coûte **2d10 de Moral** à l'équipage.
 
-> « Une Activité *Semer la dissension* réussie cause une perte de 2d10 de Moral si elle est dirigée contre les officiers du navire. » — `MDG 15 l.272`
+> « Une Activité *Semer la dissension* réussie cause une perte de 2d10 de Moral si elle est dirigée contre les officiers du navire. » — `MDG 15 l.271`
 
 À ces Activités importées s'ajoutent **quatre Activités propres à la mer** (ci-dessous) : *Commerce d'opportunité*, *Cartographie*, *Entraînement d'équipage* et *Entretien du navire*.
 
@@ -1178,11 +1178,11 @@ Le détail : chaque Personnage dispose d'**une Activité par semaine de 8 jours*
 
 ## Commerce d'opportunité (en mer)
 
-**Source :** MDG 15 l.274-286.
+**Source :** MDG 15 l.273-285.
 
 Activité de spéculation rapide lors d'une escale appropriée. Le Personnage **investit jusqu'à l'équivalent en couronnes d'or de la valeur d'Encombrement disponible et non surchargé** de son navire, puis résout un **Test étendu de Marchandage Complexe (−10) nécessitant 10 DR, en au maximum trois tentatives**.
 
-> « Vous pouvez investir jusqu'à l'équivalent de la valeur totale d'Encombrement disponible et non surchargé de votre bateau en couronnes d'or. Effectuez un Test étendu de **Marchandage Complexe (–10)** nécessitant 10 DR et autorisant jusqu'à trois tentatives. » — `MDG 15 l.276`
+> « Vous pouvez investir jusqu'à l'équivalent de la valeur totale d'Encombrement disponible et non surchargé de votre bateau en couronnes d'or. Effectuez un Test étendu de **Marchandage Complexe (–10)** nécessitant 10 DR et autorisant jusqu'à trois tentatives. » — `MDG 15 l.275`
 
 | Résultat du Test étendu | Conséquences |
 |-------------------------|--------------|
@@ -1191,7 +1191,7 @@ Activité de spéculation rapide lors d'une escale appropriée. Le Personnage **
 | **Succès** | Vous récupérez toutes les couronnes d'or investies **+10 %**. |
 | **Succès de 6 DR** | Vous récupérez toutes les couronnes d'or investies **+20 %**. |
 
-*Exemple verbatim* : « vous disposez de 200 points d'Encombrement disponibles sur votre bateau, donc vous investissez 200 couronnes d'or, puis vous effectuez vos 3 tentatives et vous réussissez. Vous gagnez 220 couronnes d'or. » (`MDG 15 l.286`)
+*Exemple verbatim* : « vous disposez de 200 points d'Encombrement disponibles sur votre bateau, donc vous investissez 200 couronnes d'or, puis vous effectuez vos 3 tentatives et vous réussissez. Vous gagnez 220 couronnes d'or. » (`MDG 15 l.285`)
 
 **Voir aussi** : [Activités en mer — MDG 15](#activités-en-mer--mdg-15), [`economie.md`](economie.md) (Marchandage, couronnes d'or, Encombrement).
 
@@ -1201,18 +1201,18 @@ Activité de spéculation rapide lors d'une escale appropriée. Le Personnage **
 
 ## Cartographie (Activité en mer)
 
-**Source :** MDG 15 l.288-292.
+**Source :** MDG 15 l.287-291.
 
 Dessiner une carte revendable et utile à l'orientation. **Test de Métier (Cartographe) Complexe (−10)** en désignant **deux ports**. En cas de succès, la carte vaut en CO le **nombre de DR obtenus** et accorde **+2 DR aux Tests d'Orientation** lorsqu'on voyage entre les deux ports désignés.
 
-> « Effectuez un Test de **Métier (Cartographe) Complexe (–10)** et désignez deux ports. En cas de succès, vous produisez une carte ayant une valeur en CO égale au nombre de DR obtenus sur le Test. Quand vous voyagez entre les deux ports désignés, la carte fournit +2 DR sur les Tests d'Orientation. » — `MDG 15 l.290`
+> « Effectuez un Test de **Métier (Cartographe) Complexe (–10)** et désignez deux ports. En cas de succès, vous produisez une carte ayant une valeur en CO égale au nombre de DR obtenus sur le Test. Quand vous voyagez entre les deux ports désignés, la carte fournit +2 DR sur les Tests d'Orientation. » — `MDG 15 l.289`
 
 Lecture maison, révisable : les « deux ports désignés » sont ceux du voyage en cours. La carte a pour sujet la route
 maritime de ce voyage, et ses +2 DR ne valent que sur elle.
 
 **Option Planque** : pendant la confection de la carte, on peut tenter **gratuitement** l'Activité *Opérations bancaires : Planque* pour cacher un butin à un endroit indiqué sur la carte. Le trésor est sûr tant qu'on conserve la carte, mais si elle tombe en de mauvaises mains, le butin est **découvert sur un 50 ou moins** (au lieu du 10 ou moins habituel) au lancer d'1d100.
 
-> « si quelqu'un met la main dessus, il est découvert sur un 50 ou moins plutôt que le 10 ou moins habituel sur le lancer d'1d100. » — `MDG 15 l.292`
+> « si quelqu'un met la main dessus, il est découvert sur un 50 ou moins plutôt que le 10 ou moins habituel sur le lancer d'1d100. » — `MDG 15 l.291`
 
 **Voir aussi** : [Activités en mer — MDG 15](#activités-en-mer--mdg-15), [Opérations Bancaires](#opérations-bancaires) (Planque, découverte sur 10 ou moins), [Activités de Voyage — EDOC 5](#activités-de-voyage--edoc-5) (Établir des Cartes — équivalent terrestre).
 
@@ -1222,15 +1222,15 @@ maritime de ce voyage, et ses +2 DR ne valent que sur elle.
 
 ## Entraînement d'équipage
 
-**Source :** MDG 15 l.294-300.
+**Source :** MDG 15 l.293-299.
 
 Former l'équipage (PNJ) dans une **Compétence utile à la gestion du bateau**. **Test de Commandement Difficile (−20)** suivi d'un **Test Difficile (−20) dans la Compétence à enseigner**. En cas de succès, le score de l'équipage dans cette Compétence augmente du **nombre de DR obtenus au Test de Commandement** ; coût : **2 pistoles d'argent par membre entraîné** (frais et grog). Le score enseigné **ne peut dépasser les propres Augmentations** de l'instructeur, et **seuls les PNJ** profitent de l'Activité.
 
-> « Effectuez un Test de **Commandement Difficile (–20)** suivi d'un Test **Difficile (–20)** dans la Compétence à entraîner. En cas de succès, augmentez le score de l'équipage dans la Compétence que vous lui avez apprise d'un nombre égal au nombre de DR obtenus sur le Test de Commandement et dépensez 2 pistoles d'argent en frais et en grog de félicitations par membre de l'équipage entraîné. » — `MDG 15 l.296`
+> « Effectuez un Test de **Commandement Difficile (–20)** suivi d'un Test **Difficile (–20)** dans la Compétence à entraîner. En cas de succès, augmentez le score de l'équipage dans la Compétence que vous lui avez apprise d'un nombre égal au nombre de DR obtenus sur le Test de Commandement et dépensez 2 pistoles d'argent en frais et en grog de félicitations par membre de l'équipage entraîné. » — `MDG 15 l.295`
 
-> « Vous ne pouvez pas augmenter un score de Compétence au-delà de vos propres Augmentations dans cette Compétence. Seuls les PNJ peuvent gagner des Augmentations grâce à cette Activité. » — `MDG 15 l.296`
+> « Vous ne pouvez pas augmenter un score de Compétence au-delà de vos propres Augmentations dans cette Compétence. Seuls les PNJ peuvent gagner des Augmentations grâce à cette Activité. » — `MDG 15 l.295`
 
-*Exemple verbatim* : « un Personnage possédant 9 Augmentations dans Projectiles (Poudre noire) pourrait servir d'instructeur à un équipage de 30 personnes. Il obtient 5 DR sur son Test de Commandement et réussit son Test de Projectiles (Poudre noire), ce qui fait grimper la Compétence Projectiles (Poudre noire) de l'équipage de 5 Augmentations et lui fait payer 60 pistoles d'argent. » (`MDG 15 l.298`)
+*Exemple verbatim* : « un Personnage possédant 9 Augmentations dans Projectiles (Poudre noire) pourrait servir d'instructeur à un équipage de 30 personnes. Il obtient 5 DR sur son Test de Commandement et réussit son Test de Projectiles (Poudre noire), ce qui fait grimper la Compétence Projectiles (Poudre noire) de l'équipage de 5 Augmentations et lui fait payer 60 pistoles d'argent. » (`MDG 15 l.297`)
 
 **Voir aussi** : [Activités en mer — MDG 15](#activités-en-mer--mdg-15), [Entraînement](#entraînement) (Activité d'Augmentation LDB 23).
 
@@ -1240,23 +1240,23 @@ Former l'équipage (PNJ) dans une **Compétence utile à la gestion du bateau**.
 
 ## Entretien du navire
 
-**Source :** MDG 15 l.302-306.
+**Source :** MDG 15 l.301-305.
 
-**Preuve d’implémentation :** MDG 15 l.304
+**Preuve d’implémentation :** MDG 15 l.303
 
 Réparer l'usure du vaisseau (planches pourries, voiles, coque incrustée). **De préférence au port** ; en mer, **pénalité supplémentaire de −20** ; un port doté de vastes installations de construction navale donne **+20**.
 
 **Usure générale** — **Test de Métier (Charpentier *ou* Constructeur de navires) Intermédiaire (+0)**. Succès → dépenser un Encombrement de **pièces détachées de navire égal à la Taille du navire** et retirer les effets de l'événement de bord *Usure*.
 
-> « effectuez un Test de **Métier (Charpentier** *ou* **Constructeur de navires) Intermédiaire (+0)**. En cas de succès, vous dépensez un nombre de points d'Encombrement de pièces détachées de navire égal à la Taille de votre navire et vous retirez les effets de l'événement de bord Usure. » — `MDG 15 l.304`
+> « effectuez un Test de **Métier (Charpentier** *ou* **Constructeur de navires) Intermédiaire (+0)**. En cas de succès, vous dépensez un nombre de points d'Encombrement de pièces détachées de navire égal à la Taille de votre navire et vous retirez les effets de l'événement de bord Usure. » — `MDG 15 l.303`
 
 **Réparer les Blessures du navire** : **2 points d'Encombrement de pièces détachées par tranche de 5 Blessures** restaurées.
 
-> « vous pouvez les réparer pour un coût de 2 points d'Encombrement de pièces détachées de navire par tranche de 5 Blessures restaurées. » — `MDG 15 l.306`
+> « vous pouvez les réparer pour un coût de 2 points d'Encombrement de pièces détachées de navire par tranche de 5 Blessures restaurées. » — `MDG 15 l.305`
 
 **Réparer une Blessure Critique** : **Test de Métier (Charpentier *ou* Constructeur de navires) Difficile (−20)**. Succès → dépenser un Encombrement de pièces détachées **et de bois égal à la Taille du navire** et retirer la Blessure Critique.
 
-> « Si votre navire a subi des Blessures Critiques, vous pouvez les réparer en effectuant un Test de **Métier (Charpentier** *ou* **Constructeur de navires) Difficile (–20)**. » — `MDG 15 l.306`
+> « Si votre navire a subi des Blessures Critiques, vous pouvez les réparer en effectuant un Test de **Métier (Charpentier** *ou* **Constructeur de navires) Difficile (–20)**. » — `MDG 15 l.305`
 
 **Voir aussi** : [Activités en mer — MDG 15](#activités-en-mer--mdg-15), [Artisanat](#artisanat) (Métier, Test étendu).
 

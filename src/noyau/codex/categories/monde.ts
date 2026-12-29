@@ -357,7 +357,7 @@ export const CATEGORIES_MONDE = {
   },
   voiesDeDeplacement: {
     label: 'codex.fiche.voiesDeDeplacement', genre: 'codex.genre.voiesDeDeplacement', group: 'monde',
-    // MSRC 07 l.48-94 ; MDG 13 l.568-582, l.656-756
+    // MSRC 07 l.48-94 ; MDG 13 l.566-580, l.654-754
     build: (bibliotheque, cat) => collectionDuCatalogue('voiesDeDeplacement', cat).map((v) => depuisEnveloppe(v, {
       meta: facts(
         fact(tr('codex.fiche.procedure'), libelleDeValeur(procedureDeVoieSchema, v.procedure)),

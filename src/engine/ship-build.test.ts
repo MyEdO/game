@@ -107,7 +107,7 @@ describe('propulsionsDuNavire — le Mouvement que la voie fixe, sinon celui de 
     expect([lues(id, 'fluvial'), lues(id, 'maritime')]).toEqual([fluviales, maritimes]);
   });
 
-  // MSRC 12 l.255 ; MDG 12 l.313
+  // MSRC 12 l.255 ; MDG 12 l.311
   it('la vapeur passe en tête, au Mouvement du bateau sur le fleuve et à M 4 en mer, servie par l’équipage minimum du bateau', () => {
     const vapeur = [{ id: 'propulsion-a-vapeur' as const }];
     expect([lues('barge-fluviale', 'fluvial', vapeur)[0], lues('barge-fluviale', 'maritime', vapeur)[0]]).toEqual([['vapeur', 8], ['vapeur', 4]]);
@@ -174,8 +174,8 @@ describe('Table de correspondance des longueurs et Tailles (MDG 12 l.110-131)', 
   });
 });
 
-describe('Réparations au port (MDG 13 l.639-643)', () => {
-  it('port : 1 CO par Blessure ; Lissage +50 % (MDG 13 l.643 ; MDG 12 l.297)', () => {
+describe('Réparations au port (MDG 13 l.637-641)', () => {
+  it('port : 1 CO par Blessure ; Lissage +50 % (MDG 13 l.641 ; MDG 12 l.295)', () => {
     expect([prixDeLaReparation(6, false), prixDeLaReparation(6, true)]).toEqual([6, 9]);
   });
 });

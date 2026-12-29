@@ -125,6 +125,7 @@ import {
   careerLabelFor,
   displayLabelForSex,
   libelleOuAbsence,
+  qualityRefLabel,
   refLabel,
   specLabel,
   trappingRefLabel,
@@ -157,7 +158,7 @@ import {
   type JetsDuPhysique,
   montantDeNaissance,
 } from '../../engine/creation';
-import { refKey, talentMaxLabel } from '../../engine/careerSlots';
+import { parseRefKey, refKey, talentMaxLabel } from '../../engine/careerSlots';
 import { ageDesOptions } from '../../engine/optionsDeCreation';
 import { mutationById } from '../../data/schemas/catalogue/mutations';
 import { effectiveChar, effectiveMaxWounds } from '../../engine/characteristics';
@@ -1029,7 +1030,7 @@ function talentEnVue(ref: RefDesignee, note: PlayerText | null, cat: Catalogue):
 }
 
 /** 4c) Les Talents (LDB 05 l.484, l.535 ; LDB 10 l.715) : ceux de race (acquis, « A ou B », tirés, leur
- *  relance, leur utilisation et la Compétence qui se prend à la place de chacun, VDM 03 l.600), le Talent de carrière, puis chaque liste de sorts ou de Prières où un Talent laisse
+ *  relance, leur utilisation et la Compétence qui se prend à la place de chacun, VDM 03 l.598), le Talent de carrière, puis chaque liste de sorts ou de Prières où un Talent laisse
  *  choisir (`choixDeSortsDuBrouillon`), à son quota : `sorts` celle du Talent de carrière, `sorts/<cle>` celle d'un autre. */
 function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const aTirer = tiragesDeTalentAFaire(d, cat);
@@ -1084,7 +1085,7 @@ function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
  *  l'emplacement qui le suit (`sousEmplacementActif`). */
 function dotation(d: CreatorDraft, e: EmplacementDeDotation, cat: Catalogue): RubriqueDeCreation[] {
   const choisis = d.trappingChoices ?? {};
-  const sous = sousEmplacementActif(e, choisis);
+  const sous = sousEmplacementActif(e, choisis, cat);
   return [rubriqueDeDotation(e, choisis, draftPorteur(d, cat), cat), ...(sous ? dotation(d, sous, cat) : [])];
 }
 
@@ -1094,12 +1095,13 @@ function rubriqueDeDotation(e: EmplacementDeDotation, choisis: ChoixDeDotation, 
       const j = brancheChoisie(e, choisis);
       return choix(e.adresse, { genre: 'branche' }, valeursDeLEmplacement(e, porteur, cat).map((k) => nomme(nomDeLaValeur(e, k, cat), geste('dotation', e.adresse, k), k === j)));
     }
-    case 'joker': return choix(e.adresse, { genre: 'dotation', nom: trappingRefLabel(e.ref, cat) }, valeursDeLEmplacement(e, porteur, cat).map((id) => nomme(nomDeLaValeur(e, id, cat), geste('dotation', e.adresse, id), idChoisi(e, choisis) === id, null, renvoyable('trappings', String(id), String(id), cat).renvoi)));
+    case 'joker':
+    case 'objetMagique': return choix(e.adresse, { genre: 'dotation', nom: trappingRefLabel(e.ref, cat) }, valeursDeLEmplacement(e, porteur, cat).map((id) => nomme(nomDeLaValeur(e, id, cat), geste('dotation', e.adresse, id), idChoisi(e, choisis) === id, null, renvoyable('trappings', parseRefKey(String(id)).id, String(id), cat).renvoi)));
     case 'specialisation': return choix(e.adresse, { genre: 'dotation', nom: trappingRefLabel(e.ref, cat) }, valeursDeLEmplacement(e, porteur, cat).map((spec) => nomme(nomDeLaValeur(e, spec, cat), geste('dotation', e.adresse, spec), idChoisi(e, choisis) === spec)));
     case 'atout': {
       const atouts = atoutChoisi(e, choisis, cat);
       return choix(e.adresse, { genre: 'dotation', nom: trappingRefLabel(e.ref, cat) }, valeursDeLEmplacement(e, porteur, cat).map((v): OptionDeCreation => ({
-        genre: 'atouts', atouts: atoutsDeLaValeur(e, v, cat).map((id) => ({ id, nom: dataLabel(entreeDe('qualities', id, cat)!.label) })), geste: geste('dotation', e.adresse, v), choisie: v === atouts, refus: null,
+        genre: 'atouts', atouts: atoutsDeLaValeur(e, v, cat).map((q) => ({ id: q.id, nom: qualityRefLabel(q, cat) })), geste: geste('dotation', e.adresse, v), choisie: v === atouts, refus: null,
       })));
     }
   }
@@ -1136,7 +1138,7 @@ function pageDesPossessions(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation
     ...(ilManqueUnDe(d, undefined, cat) ? [gesteDe('bourse', tirerLaBourse())] : bourse ? [jet('bourse', { tirage: 'bourse', montant: bourse.montant, faces: bourse.faces, de, statut, fixe: enPieces(unite, procedureDe(d).richesse[statut.tier]) })] : []),
     ...(draftLevel(d, undefined, cat)
       ? [
-          ...emplacementsDeDotation(parSource.flatMap((s) => s.refs)).filter(estEmplacementRacine).flatMap((e) => dotation(d, e, cat)),
+          ...emplacementsDeDotation(parSource.flatMap((s) => s.refs), cat).filter(estEmplacementRacine).flatMap((e) => dotation(d, e, cat)),
           ...dotations.map((x, k) => valeur(`dotations/${k}`, { genre: 'dotations', ...x })),
           valeur('bagage', { genre: 'bagage', objets: bagageDuBrouillon(d, cat) }),
         ]

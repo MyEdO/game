@@ -207,7 +207,7 @@ export const libelleDuLancement = (spell: SpellLike, ni: number | null): string 
 
 /** Pré-jet d'INCANTATION (même rôle que previewAttack/previewDefense) : la ligne du jet `p` de `lanceur` sur `cible`, montée
  *  par le monteur canonique sur le contexte que le jet lit (`jetNaturelDIncantation`). Avant le dé (`jete` faux), les Vents
- *  Tourbillonnants n'y entrent que révélés. LDB 46 l.123-125, l.179-190 */
+ *  Tourbillonnants n'y entrent que révélés. LDB 46 l.123-125, l.179-189 */
 export function previewCast(
   s: Jeu, p: Pick<IncantationEnCours, 'zone' | 'missile' | 'discreet' | 'vents' | 'rituel'>, lanceur: Combatant, cible: Combatant, spell: SpellLike, jete: { success: boolean } | null, cat: Catalogue,
 ): Pick<RollLineParts, 'base' | 'mods' | 'difficulty' | 'target' | 'clamped' | 'sources'> & { modsDR?: LigneDeDR[] } {

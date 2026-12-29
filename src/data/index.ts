@@ -373,7 +373,7 @@ import type * as contrebandeDef from './schemas/defs/commerce/contrebande';
  *  l'étape `issueDEmpoignade`. LDB 14 l.159-169 */
 export const GRAPPLE = datasetDe<typeof grappleDef>(grappleJson);
 
-/** Tables d'exposition hydrique (MSRC 16 l.13-63), lues par `engine/waterExposure.ts`. */
+/** Tables d'exposition hydrique (MSRC 16 l.13-57), lues par `engine/waterExposure.ts`. */
 export type WaterExposureData = DatasetDe<typeof waterExposureDef>;
 /** Un modificateur d'exposition hydrique (MSRC 16 l.13, l.23-47). */
 export type WaterExposureModifier = WaterExposureData['modificateurs'][number];
@@ -788,7 +788,7 @@ export const regles = datasetDe<typeof reglesDef>(reglesJson);
 /** Tables numériques de Disponibilité & de Troc (LDB 59 « Faire son marché » p.290-291) — app-owned
  *  éditable ; consommé par `engine/disponibilite` (mêmes références). */
 export const disponibilite = datasetDe<typeof disponibiliteDef>(disponibiliteJson);
-/** Barèmes de la récolte d'une créature, lus par `engine/harvest`. ZI 13 l.275-316, l.389-406 */
+/** Barèmes de la récolte d'une créature, lus par `engine/harvest`. ZI 13 l.275-314, l.387-404 */
 export const recolte = datasetDe<typeof recolteDef>(recolteJson);
 /** Maladie (LDB 20), son id fermé sur l'union générée (`Id<'maladie'>`) ; le cycle vit dans `engine/disease`. */
 export type DiseaseDef = EntreeDe<typeof maladiesDef>;
@@ -957,7 +957,7 @@ const traitNavalParId = indexParId('navalTraits', NAVAL_TRAITS);
 export function findNavalTrait(id: string): NavalTraitData | undefined {
   return traitNavalParId(id);
 }
-/** Index des ports de la Mer des Griffes (#217, MDG 15 l.441-506) — catalogue app-owned éditable au
+/** Index des ports de la Mer des Griffes (#217, MDG 15 l.440-505) — catalogue app-owned éditable au
  *  Codex, consommé PAR RÉFÉRENCE depuis un lieu de la carte du monde (`MapPlace.port.ref`,
  *  `noyau/worldMap.ts`). `production`/`surplus`/`demande` sont keyés par id de la voie `mer` de `cargoes.json`
  *  (+ marqueurs `commerce-mer`/`minimum-vital`), même vocabulaire que `PortProfile` (`engine/seaVoyage.ts`). */
@@ -973,12 +973,12 @@ export function findNavalPortById(id: string): NavalPortData | undefined {
  *  `engine/seaWeather.ts`, `engine/shipBuild.ts`) que `WATER_EXPOSURE` ci-dessus. Types réutilisés DEPUIS le schéma zod (`schemas/defs/**`, porte
  *  `datasetDe`) — pas de redéclaration divergente. */
 export const seaNavigation = datasetDe<typeof seaNavigationDef>(seaNavigationJson);
-/** MDG 13 l.423-564 */
+/** MDG 13 l.422-562 */
 export const seaPerils = datasetDe<typeof seaPerilsDef>(seaPerilsJson);
 export type SeaWeatherData = DatasetDe<typeof seaWeatherDef>;
 export const seaWeather = datasetDe<typeof seaWeatherDef>(seaWeatherJson);
 export const shipConstruction = datasetDe<typeof shipConstructionDef>(shipConstructionJson);
-/** Événements de bord et d'escale, Voyage rapide (MDG 15 l.32-262), lus par `engine/seaVoyage.ts`. */
+/** Événements de bord et d'escale, Voyage rapide (MDG 15 l.32-261), lus par `engine/seaVoyage.ts`. */
 export type SeaEventsData = DatasetDe<typeof seaEventsDef>;
 export const seaEvents = datasetDe<typeof seaEventsDef>(seaEventsJson);
 
@@ -1281,7 +1281,7 @@ export function tableDesRacesAleatoires(races: ReadonlySet<string>): (typeof esp
  *  NADJ 15 l.174) — app-owned éditable au Codex (`setDataset`), même référence ; chaque rangée tire l'une des deux
  *  natures (`affinerDataset` de `schemas/defs/sante/mutation-nature.ts`). */
 export const mutationNature = datasetDe<typeof tableauDeLaNatureDeMutation>(mutationNatureJson);
-/** Les documents du Tableau des cargaisons, un par voie et colonne saisonnière (MDG 15 l.404-418 ;
+/** Les documents du Tableau des cargaisons, un par voie et colonne saisonnière (MDG 15 l.403-417 ;
  *  MSRC 13 l.69-78) — app-owned éditable au Codex (`setDataset`), même référence. */
 export const cargaisonsAleatoires = datasetDe<typeof tableauDesCargaisons>(cargaisonsAleatoiresJson);
 /** Les tables de sites à fouiller (`sites.json`, Lustria 84 l.21-51), app-owned éditables au Codex (`setDataset`), même

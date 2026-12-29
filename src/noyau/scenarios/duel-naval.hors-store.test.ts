@@ -133,7 +133,7 @@ describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 13-1
     expect(banc.getState().battle!.over).toBeTruthy();
   });
 
-  it('la coque ennemie à mi-Blessures amène son pavillon : un retrait `reddition`, au kind detail (MDG 15 l.138, l.146 ; #215)', () => {
+  it('la coque ennemie à mi-Blessures amène son pavillon : un retrait `reddition`, au kind detail (MDG 15 l.137, l.145 ; #215)', () => {
     const cogue = ship('cogue-duel');
     cogue.wounds = { ...cogue.wounds, current: Math.floor(cogue.wounds.max / 2) };
     checkBattleOver(banc.getState, banc.setState);
@@ -177,7 +177,7 @@ describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 13-1
   });
 });
 
-// LDB 63 l.30 ; MDG 13 l.584 ; #1595
+// LDB 63 l.30 ; MDG 13 l.582 ; #1595
 describe('Bordée IA : le marin tenu dévie, la bordée et le tour du navire ne se rejouent pas', () => {
   /** Le dé d'une pièce : un double, donc un Coup Critique. LDB 13 l.183 */
   const DOUBLE = 11;

@@ -13,11 +13,11 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
  * ANCRAGE DE RÈGLE d'un contrecoup — chemin RÉEL (`applyMiscast` → `finishMiscast` → `runCombatFlow`,
- * qui partagent UN `OpsCtx`). L'effet durable posé par « Purifier la chair » (`LDB 40 l.75`) est une
+ * qui partagent UN `OpsCtx`). L'effet durable posé par « Purifier la chair » (`LDB 40 l.72`) est une
  * pastille du joueur : sans entité SOURCE, elle s'affiche nue (ni fiche, ni popover — arbitrage user
  * 2026-07-18). La source est la RANGÉE tirée, dont la fiche s'ouvre par son id.
  */
-describe('Contrecoup — la pastille de l’effet porte SA rangée (LDB 40 l.75)', () => {
+describe('Contrecoup — la pastille de l’effet porte SA rangée (LDB 40 l.72)', () => {
   function setup() {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Mage', seed: 3 });
     banc.setState({ party: [hero] });

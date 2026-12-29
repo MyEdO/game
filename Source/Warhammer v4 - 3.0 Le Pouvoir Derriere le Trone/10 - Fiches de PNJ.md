@@ -8,9 +8,9 @@
 
 **Josef Sparsam est le Chancelier de Middenheim.** Il fait partie des conseillers les plus proches du Graf : il est en effet responsable de la trésorerie de Middenheim ainsi que de tous les collecteurs de taxes. C'est un homme d'une cinquantaine d'années, grand et mince. Il a les yeux marron clair, presque ambre, et des cheveux gris dégarnis au niveau des tempes, avec une ligne frontale en forme de « V » très marquée. Il marche en boitant légèrement. Sparsam est un homme taciturne et peu sociable, qui s'habille de manière sobre : il est généralement vêtu de bleu marine ou de marron foncé, et ne porte en guise d'insigne de fonction qu'une simple tête de loup. Bien qu'il soit tout à fait poli, ce n'est pas un personnage très gai, et il n'a aucun sens de l'humour. Il est introverti, anxieux et redoute toujours les évènements sociaux auxquels il est contraint d'assister. Cependant, il est honnête, honorable et loyal envers ses quelques amis. Il est réputé comme un fervent collectionneur d'œuvres d'art, de poteries et de pièces de monnaie anciennes ; c'est son seul centre d'intérêt en dehors du travail. Sparsam souffre d'une fâcheuse addiction au Délice de Ranald (voir **WFJDR** p. 306) : il doit en consommer 2 à 5 fois par jour. Après avoir pris une dose, il devient bruyant, odieux et parfois même vulgaire. Un Test d'**Intelligence,** de **Savoir (Médecine)** ou de **Métier (Apothicaire ou Empoisonneur)** Intermédiaire réussi permettra de déduire qu'il est sous l'emprise de la drogue.
 
-| JOSEF SPARSAM - CHANCELIER, ANCIEN MAÎTRE DU |                |  |
-|----------------------------------------------|----------------|--|
-|                                              | BARREAU (OR 3) |  |
+| JOSEF SPARSAM - CHANCELIER, ANCIEN MAÎTRE DU |                |
+|----------------------------------------------|----------------|
+|                                              | BARREAU (OR 3) |
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
@@ -595,9 +595,8 @@ Helseher est un Seigneur sorcier de l'Ordre Doré. C'est un jeune sexagénaire, 
 
 Janna Eberhauer est un Maître Sorcier de l'Ordre Céleste. Bien qu'elle n'ait que la trentaine, Janna est déjà une sorcière accomplie. Grande et sculpturale, Janna possède de longues boucles de cheveux auburn qui lui arrivent aux épaules. Ses yeux noisette se parent de reflets ambre et des taches de rousseur décorent ses joues et l'arête de son nez. Quand elle ne porte pas la robe de son ordre, elle privilégie les tenues pratiques d'un style classique qui vont à l'encontre de ce qu'on imagine d'une sorcière. C'est une femme intelligente et amicale, avec un don pour mettre les gens à l'aise. Ce talent est très utile pour obtenir des informations que ses interlocuteurs n'auraient pas révélées en temps normal. Cependant, elle se garde d'exprimer trop hâtivement ses propres opinions, et fait attention à avoir l'air indécise lorsqu'elle donne son avis.
 
-|  | JANNA EBERHAUER - MAÎTRE SORCIER (OR 1) |  |  |
-|--|-----------------------------------------|--|--|
-|  |                                         |  |  |
+| JANNA EBERHAUER - MAÎTRE SORCIER (OR 1) |
+|-----------------------------------------|
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
@@ -685,10 +684,10 @@ Ar-Ulric est le chef suprême du culte d'Ulric à Middenheim et à travers tout 
 
 Ar-Ulric est officiellement le prêtre de la cour, bien que le graf Boris fasse attention à maintenir un équilibre entre le culte d'Ulric et celui de Sigmar à Middenheim. Ar-Ulric n'a que peu d'influence (1 voix). En tant qu'Électeur et chef de la deuxième plus grande religion de l'Empire, chacune de ses erreurs peut avoir de graves répercussions. Le Graf trouve
 
-| AR-ULRIC JARRICK VALGEIR - LECTEUR (OR 2) |    |    |    |    |    |    |     |     |    |     |    |  |
-|-------------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|--|
-| M                                         | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |
-| 4                                         | 60 | 35 | 59 | 58 | 57 | 34 | 38  | 58  | 55 | 53  | 20 |  |
+| AR-ULRIC JARRICK VALGEIR - LECTEUR (OR 2) |    |    |    |    |    |    |     |     |    |     |    |
+|-------------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|
+| M                                         | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4                                         | 60 | 35 | 59 | 58 | 57 | 34 | 38  | 58  | 55 | 53  | 20 |
 
 **Compétences :** Calme 78, Charme 68, Chevaucher (Cheval) 54, Commandement 78, Corps à corps (Base 85, Deux-mains 80), Divertissement (Discours 73, Narration 73), Esquive 54, Guérison 78, Intimidation 74, Intuition 77, Langue (Bataille 73, Classique 68), Marchandage 63, Pari 78, Perception 77, Prière 78, Ragot 66 , Recherche 68, Résistance 78, Résistance à l'alcool 68, Savoir (Guerre 73, Middenheim 73, Politique 68, Théologie 78), Subornation 63
 
@@ -780,10 +779,10 @@ Si les Personnages récupèrent les lettres, Ar-Ulric les aidera au cours de leu
 
 Emmanuelle est une des Dames de la cour et elle fait partie des favoris du Graf. Elle est âgée d'une vingtaine d'années, est plus grande que la moyenne et a une corpulence mince sans être élancée. Ses cheveux blond cendré sont naturellement bouclés et tombent en cascade jusqu'à la moitié de son dos. Son menton étroit et ses pommettes hautes donnent à son visage une apparence légèrement féline, qui est mise en valeur par ses grands yeux gris-vert en amande. Ancienne actrice, Emmanuelle a atteint son statut actuel grâce à l'influence d'Ulrich Schutzmann, qu'elle a choisi comme amant précisément en raison de sa capacité à l'aider à atteindre cette position. Elle est très intelligente, intuitive et extrêmement manipulatrice.
 
-| EMMANUELLE SCHLAGEN - CONSEILLER (ARGENT 4) |    |    |    |    |    |    |     |     |    |     |    |  |
-|---------------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|--|
-| M                                           | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |
-| 4                                           | 42 | 53 | 30 | 48 | 44 | 53 | 52  | 44  | 38 | 65  | 14 |  |
+| EMMANUELLE SCHLAGEN - CONSEILLER (ARGENT 4) |    |    |    |    |    |    |     |     |    |     |    |
+|---------------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|
+| M                                           | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4                                           | 42 | 53 | 30 | 48 | 44 | 53 | 52  | 44  | 38 | 65  | 14 |
 
 **Compétences :** Art (Écriture) 62, Athlétisme 78, Calme 51, Charme 90, Chevaucher (Cheval) 63, Commandement 80, Conduite d'attelage 63, Divertissement (Chant 75, Interprétation 85), Escamotage 62, Évaluation 47, Intuition 59, Langue (Classique) 54, Marchandage 85, Musicien (Clavecin 62, Luth 62), Pari 59, Perception 54, Ragot 88, Ramer 40, Représentation (Danse) 73, Résistance 63, Résistance à l'alcool 58, Savoir (Middenheim 59, Politique 54), Subornation 80
 
@@ -1029,10 +1028,10 @@ Pendant la semaine du Carnaval, le principal objectif d'Allavandrel est de conse
 
 Gotthard Wallenstein, Convenor c'est-à-dire coordonnateur, préside à la fois la Kommission pour le Commerce, les Métiers et les Impôts et le Conseil d'administration de la Guilde des marchands. Cet exploit est tout simplement remarquable pour un nouveau venu à Middenheim. En vérité, il s'agit de Gotthard von Wittgenstein, seul membre survivant d'une famille corrompue de la noblesse du Reikland et fortement impliquée dans le culte de slaanesh du Sceptre de Jade. Il a réussi à acquérir ses importantes fonctions publiques grâce à l'appui du Magus du culte, la défunte épouse du graf, Anika-Elise von Nikse. Gotthard est un virtuose du déguisement. Pour ses rôles officiels, il porte des vêtements somptueux et se teint les cheveux et la barbe en roux. Lorsqu'il se déplace dans Middenheim, il a des cheveux gris-noir mouchetés d'argent, une barbe taillée brun foncé et s'habille de façon plutôt miteuse en bleu et gris. Il a également les yeux marron. Dans le rôle de von Wittgenstein, il a les cheveux blonds et les yeux bleus, il est rasé de près et semble avoir une vingtaine d'années. Si on l'approche, il prétendra presque toujours être quelqu'un d'autre et suggérera qu'il s'agit d'une erreur d'identité. Gotthard est lascif, avare, flagorneur envers ceux dont il pense pouvoir tirer profit, mais grossier envers tous les autres. Il est plutôt malin, car il sait comment garder une longueur d'avance sur les espions de Middenheim.
 
-|                                                                    | GOTTHARD WALLENSTEIN - MARCHAND (ARGENT 5) |    |    |    |    |    |    |    |    |    |    |  |  |  |  |
-|--------------------------------------------------------------------|--------------------------------------------|----|----|----|----|----|----|----|----|----|----|--|--|--|--|
-| M<br>CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc<br>B |                                            |    |    |    |    |    |    |    |    |    |    |  |  |  |  |
-| 4                                                                  | 45                                         | 30 | 32 | 30 | 47 | 42 | 43 | 46 | 41 | 43 | 13 |  |  |  |  |
+|                                                                    | GOTTHARD WALLENSTEIN - MARCHAND (ARGENT 5) |    |    |    |    |    |    |    |    |    |    |
+|--------------------------------------------------------------------|--------------------------------------------|----|----|----|----|----|----|----|----|----|----|
+| M<br>CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc<br>B |                                            |    |    |    |    |    |    |    |    |    |    |
+| 4                                                                  | 45                                         | 30 | 32 | 30 | 47 | 42 | 43 | 46 | 41 | 43 | 13 |
 
 **Compétences :** Calme 44, Charme 53, Chevaucher (Cheval) 57, Commandement 48, Corps à corps (Base 55, Escrime 50), Discrétion (Urbaine) 62, Divertissement (Narration) 53, Escamotage 58, Évaluation 49, Intimidation 37, Marchandage 68, Musicien (Clavecin) 48, Pari 63, Ragot 61, Résistance à l'alcool 45, Savoir (Héraldique 56, Middenheim 51, Reikland 51, Slaanesh 61), Signes secrets (Cultistes) 56, Subornation 63 **Talents :** Baratiner, Chanceux, Destinée (*La menace apparente t'obsède, la menace cachée te possède*), Escroquer, Identité Secrète, Insignifiant, Lire/Écrire, Négociateur, Noblesse, Noctambule, Savoir-vivre (Criminels, Guildes, Nobles), Sociable, Suborneur
 
@@ -1106,10 +1105,10 @@ S'il est confronté à la preuve de l'un ou l'autre de ces secrets, Gotthard n'h
 
 <span id="page-142-0" data-folio="140"></span>
 
-|   | LUIGI PAVAROTTI - ARNAQUEUR (ARGENT 2) |    |    |    |    |    |     |     |    |     |    |  |  |  |  |
-|---|----------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|--|
-| M | CC                                     | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |  |
-| 4 | 52                                     | 32 | 43 | 40 | 55 | 56 | 60  | 64  | 50 | 62  | 17 |  |  |  |  |
+|   | LUIGI PAVAROTTI - ARNAQUEUR (ARGENT 2) |    |    |    |    |    |     |     |    |     |    |
+|---|----------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                                     | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4 | 52                                     | 32 | 43 | 40 | 55 | 56 | 60  | 64  | 50 | 62  | 17 |
 
 **Compétences :** Athlétisme 76, Calme 73, Charme 87, Commandement 82, Conduite d'attelage 66, Corps à corps (Bagarre 72, Base 67), Divertissement (Chant 82, Interprétation 72, Narration 82), Escalade 68, Escamotage 75, Esquive 66, Évaluation 82, Guérison 74, Hypnotisme 84, Intimidation 53, Intuition 70, Langue (Tiléen 84, Voleur 84), Magie 69, Marchandage 82, Natation 63, Orientation 74, Pari 82, Perception 75, Ragot 85, Ramer 63, Résistance 65, Résistance à l'alcool 73, Savoir (Anatomie 74, Héraldique 79, Middenheim 74, Remèdes 74), Subornation 77, Voile (Caravelle) 76
 
@@ -1211,10 +1210,10 @@ Natasha est une courtisane ambitieuse et de talent. Elle mesure près d'1 m 80, 
 
 Kirsten est une émissaire importante ayant autrefois évolué dans le milieu marchand. À environ 25 ans, elle est de taille et de corpulence moyennes, avec des cheveux blond cendré et des yeux d'un bleu profond. C'est une femme avisée et ingénieuse, à la fois réservée, et d'une grande intuition, capable de jauger le caractère des gens. Elle s'est récemment fiancée au Champion du Graf, Dieter Schmiedehammer. En dehors de ses activités à la cour, elle préfère porter des vêtements simples et classiques, mais de bon goût.
 
-|                                                               | KIRSTEN JUNG - CONSEILLER (ARGENT 4) |    |    |    |    |    |    |    |    |    |    |  |  |  |  |
-|---------------------------------------------------------------|--------------------------------------|----|----|----|----|----|----|----|----|----|----|--|--|--|--|
-| M<br>CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc |                                      |    |    |    |    |    |    |    |    | B  |    |  |  |  |  |
-| 4                                                             | 44                                   | 38 | 39 | 48 | 58 | 55 | 32 | 48 | 46 | 67 | 15 |  |  |  |  |
+|                                                               | KIRSTEN JUNG - CONSEILLER (ARGENT 4) |    |    |    |    |    |    |    |    |    |    |
+|---------------------------------------------------------------|--------------------------------------|----|----|----|----|----|----|----|----|----|----|
+| M<br>CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc |                                      |    |    |    |    |    |    |    |    | B  |    |
+| 4                                                             | 44                                   | 38 | 39 | 48 | 58 | 55 | 32 | 48 | 46 | 67 | 15 |
 
 **Compétences :** Art (Écriture) 42, Athlétisme 65, Calme 49, Charme 92, Chevaucher (Cheval) 65, Commandement 72, Conduite d'attelage 75, Évaluation 66, Intuition 83, Langue (Classique 58, Bretonnien 58, Guilde 58), Marchandage 87, Pari 58, Perception 78, Soin aux animaux 58, Ragot 90, Ramer 49, Résistance 63, Résistance à l'alcool 58, Savoir (Middenheim 63, Politique 58), Subornation 87
 
@@ -1227,10 +1226,10 @@ Kirsten est une émissaire importante ayant autrefois évolué dans le milieu ma
 
 Petra s'implique beaucoup dans la société mondaine et part souvent se promener dans les rues de Middenheim. Elle a environ 25 ans et est de taille et de corpulence moyennes. Ses cheveux bruns et bouclés lui arrivent aux épaules et elle a des yeux marron foncé. Elle possède également une fossette au menton et un grain de beauté sur la joue gauche. Elle préfère des tenues plus travaillées que Kirsten et porte toujours des vêtements extravagants et chics. Très mondaine, elle sait que l'amour et la beauté durent bien moins longtemps que l'or et les diamants. Petra est matérialiste, hédoniste, extravertie et adore les ragots, mais elle fait attention à ce qu'elle dit, et à qui elle le dit.
 
-|                                                               | PETRA LIEBKOSEN - ÉMISSAIRE (ARGENT 4) |    |    |    |    |    |    |    |    |    |    |  |  |  |  |
-|---------------------------------------------------------------|----------------------------------------|----|----|----|----|----|----|----|----|----|----|--|--|--|--|
-| M<br>CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc |                                        |    |    |    |    |    |    |    |    |    | B  |  |  |  |  |
-| 4                                                             | 37                                     | 37 | 36 | 47 | 54 | 55 | 60 | 43 | 38 | 62 | 14 |  |  |  |  |
+|                                                               | PETRA LIEBKOSEN - ÉMISSAIRE (ARGENT 4) |    |    |    |    |    |    |    |    |    |    |
+|---------------------------------------------------------------|----------------------------------------|----|----|----|----|----|----|----|----|----|----|
+| M<br>CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc |                                        |    |    |    |    |    |    |    |    |    | B  |
+| 4                                                             | 37                                     | 37 | 36 | 47 | 54 | 55 | 60 | 43 | 38 | 62 | 14 |
 
 **Compétences :** Art (Écriture) 65, Athlétisme 70, Calme 51, Charme 87, Chevaucher (Cheval) 65, Commandement 67, Conduite d'attelage 65, Corps à corps (Base) 47, Divertissement (Narration) 82, Esquive 65, Évaluation 46, Intimidation 46, Intuition 69, Langue (Classique) 53, Marchandage 72, Pari 63, Perception 64, Ragot 95, Ramer 46, Résistance 67, Résistance à l'alcool 67, Savoir (Middenheim 63, Politique 58), Subornation 82
 

@@ -164,7 +164,7 @@ localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.j
 - Verbes : le destinataire d'une ligne, `fenetreChoisir('victoire', 'ligne', …)`, reprenable jusqu'à la fermeture, qui
   livre chaque ligne à son destinataire, à défaut au premier héros (`destinerLaLigne`, `livrerLeButin`) ; « Dépecer », `fenetreChoisir('victoire', 'depecer',
   creatureId)` ; « Reprendre », `fenetreFermer('victoire')`.
-- Réfs : dépeçage ZI 13 l.304-316, offert aux seules créatures à profil de récolte (`creaturesDeLaRecolte`,
+- Réfs : dépeçage ZI 13 l.302-314, offert aux seules créatures à profil de récolte (`creaturesDeLaRecolte`,
   `src/noyau/effets/butin.ts`) : ni l'Orc ni le Gobelin n'en ont, d'où le Grand Loup de l'exemple.
 - Valeurs d'exemple (donnée de scène) : 20 PX, 14/6, les pertes, les trois objets et leurs destinataires ; « Reprendre »
   (charte), le libellé du jeu (`verbe.victoire.fermer`).
@@ -329,7 +329,7 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   éteinte, et sa note du jeu (« Corde tenue : Immobilisante, Portée 20. ») ; à droite la cible du tir, sans dé.
 - Verbes : `jetRegler('cascade', 'sansLaCorde', bool)`, `jetRegler('cascade', 'localisation', lieu)`,
   `jetLancer('cascade')`, `jetForcerLaReussite('cascade')`, `jetAnnuler('cascade')`.
-- Réfs : ADE II 02 l.720 ; offerte au tir d'un héros dont l'arme porte `ropeMode` (`src/noyau/fenetreDAttaque.ts:182`,
+- Réfs : ADE II 02 l.717 ; offerte au tir d'un héros dont l'arme porte `ropeMode` (`src/noyau/fenetreDAttaque.ts:182`,
   `:244-246`, `src/data/trappings.json`, `lance-harpon`) ; libellés `reglage.attaque.sansLaCorde`,
   `attaque.sansLaCorde.noteTenue` (`src/i18n/messages/fr/`).
 - À valider : le Lance-harpon, arme d'ogre, est hors de la fiche de Berta ; seuil 33 d'exemple (CT de Berta) ; la

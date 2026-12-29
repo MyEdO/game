@@ -13,7 +13,7 @@ import { advanceTurn } from './combat/passageDuTour';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-// MDG 13 l.588 ; LDB 16 l.84 ; #1595 c.6242576877
+// MDG 13 l.586 ; LDB 16 l.84 ; #1595 c.6242576877
 describe('En flammes (navire) — N États, N Blessures par Round, par le chemin réel de fin de Tour', () => {
   beforeEach(() => {
     banc.setState({ pendingCascade: null, battle: null });

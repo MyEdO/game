@@ -2,14 +2,12 @@
  * Garde-fou INVARIANT (multilangue) : les champs de référence migrés ne contiennent QUE des refs
  * STRUCTURÉES (par id), jamais de libellé brut. Un id fantôme d'un document se refuse au PARSE de son
  * schéma (`idDe`, `grammaire/ref.ts`) ; restent ici ce que le parse ne voit pas — constantes de code,
- * runtime, stocks nommés. Cf. `AGENTS.md` § Pour TOUT agent.
+ * runtime. Cf. `AGENTS.md` § Pour TOUT agent.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { horsDuParse, noeudsDOp } from './noeudsDOp.testkit';
-import { collecteSpecs, duCorpus, ecartIntegrite, partiellesDeCreatures, siteIntegrite } from './specsNommees.testkit';
-import { COMPETENCES_NUES, TALENTS_TEXTES, TALENTS_SENTINELLES, DOTATIONS_TEXTES } from '../../scripts/guards/lib/integriteStock.mjs';
 import {
   creatures, careerLevels, species, gods, etats, maladies, weaponGroups,
   talents, skills, domains, terrainsDElection,
@@ -34,7 +32,7 @@ import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { especeDApparenceSchema } from './schemas/grammaire/valeurs/objets';
 import { parserSousCatalogue, jugerSousCatalogue } from './schemas/catalogue/references';
 import { opsDuParse } from '../../scripts/docs/lib/slots-registre.mjs';
-import { scanDuCorpus, listerDocuments } from '../../scripts/docs/lib/structures-scan.mjs';
+import { scanDuCorpus } from '../../scripts/docs/lib/structures-scan.mjs';
 import { violationsDesDossiers } from '../../scripts/source/porteDuSource.mjs';
 import { numeroDuFichier } from './schemas/source/decoupe';
 import { norm } from '../lib/normalize';
@@ -48,12 +46,6 @@ const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
 /** Le corpus des DEUX racines (`scanDuCorpus`), lu UNE fois pour tout le fichier. */
 const CORPUS_SCANNE = scanDuCorpus(REPO_ROOT);
-/** Les documents du corpus, nom → chemin : les stocks nommés n'y jugent que les entrées de ces fichiers (`duCorpus`). */
-const fichiersDeSpecs = new Map(listerDocuments(REPO_ROOT).map((d) => [d.nom, d.chemin]));
-const LISTES_DE_SPECS = [
-  ['creatures', creatures], ['careerLevels', careerLevels], ['species', species], ...partiellesDeCreatures(CORPUS_SCANNE.scan.entreesPartielles),
-] as const;
-
 describe('refs migrées — refs structurées par id, zéro libellé résiduel', () => {
   it('weaponGroups portent un id stable + kind valide', () => {
     const kinds = new Set(['weapon', 'ammo', 'armour', 'inventory']);
@@ -350,41 +342,7 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
   });
 });
 
-// ── OBSERVATIONS NOMMÉES des `skills[]`/`talents[]` de statbloc, de Carrière et d'espèce : l'ADMISSION
-// d'une spéc se juge au parse (`refusDeSpec`, par la fabrique de chaque porteur) ; restent ici les stocks
-// que la fabrique admet sans les solder. Le périmètre et la marche viennent du module PARTAGÉ avec la
-// migration (`scripts/data/lib/skillSpecWalk.mjs`) : une garde qui remarcherait la donnée à sa façon
-// mesurerait autre chose que le geste qu'elle garde. La marche vit dans `specsNommees.testkit.ts`.
-describe('intégrité des collections nominatives', () => {
-  for (const [nom, famille, observation] of [
-    ['competences-nues', 'competence-nue', true],
-    ['talents-textes', 'talent-texte', true],
-    ['talents-sentinelles', 'talent-sentinelle', false],
-    ['dotations-textes', 'dotation-texte', false],
-  ] as const) {
-    const site = { famille, fichier: 'src/data/fixture.json', ref: JSON.stringify(['proprietaire-fixture', 'champ-fixture', 'reference-fixture', 'empreinte-fixture']) };
-    const original = { ...site, occurrence: 1 };
-    const stock = [original];
-    it(`${nom} : un échange d'identité à cardinal constant rougit`, () => {
-      const observe = [{ ...site, ref: `${original.ref}~mutation` }];
-      expect(() => ecartIntegrite(observe, [original], observation)).toThrow(/Entrées neuves/);
-    });
-    it(`${nom} : la baisse conserve son régime`, () => {
-      if (observation) {
-        expect(() => ecartIntegrite([], [stock[0]], true)).not.toThrow();
-        expect(() => ecartIntegrite([{ ...site, ref: `${stock[0].ref}~mutation` }], [stock[0]], true)).toThrow(/Entrées neuves/);
-      }
-      else expect(() => ecartIntegrite([], [stock[0]])).toThrow(/Entrées soldées/);
-    });
-    it(`${nom} : une identité de stock répétée rougit`, () => {
-      expect(() => ecartIntegrite([site], [original, original], observation)).toThrow(/Stock dupliqué/);
-    });
-  }
-});
-
-describe('Compétences de statbloc, de Carrière et d’espèce — observations nommées (#1342 L2-a)', () => {
-  const { nues } = collecteSpecs('skills', LISTES_DE_SPECS, fichiersDeSpecs);
-
+describe('Dossiers du Source et Compétences d’espèce', () => {
   // #5552
   const NON_RECLAMES = [
     "Source/Boite d'Initiation WFRP 4e Edition VF",
@@ -399,12 +357,6 @@ describe('Compétences de statbloc, de Carrière et d’espèce — observations
       ...(reclames.has(dossier) && !fichiers.some(({ fichier }) => numeroDuFichier(fichier) != null) ? ['sans chapitre'] : []),
     ]);
     expect(violations).toEqual(NON_RECLAMES);
-  });
-
-  // LDB 08 l.3327 ; LDB 08 l.3754 ; LDB 08 l.2450
-  it('les compétences nues restent des observations nommées', () => {
-    expect(nues.length).toBeGreaterThan(0);
-    ecartIntegrite(nues.map((n) => n.site), duCorpus(COMPETENCES_NUES, fichiersDeSpecs), true);
   });
 
   // CONTRAT POSITIF NOMINATIF — `humains-tileens` porte EXACTEMENT les 12 Compétences de AA 05 l.122 :
@@ -423,42 +375,6 @@ describe('Compétences de statbloc, de Carrière et d’espèce — observations
       'langue(arabien)', 'langue(estalien)', 'langue(reikspiel)', 'langue(tileen)',
       'marchandage', 'projectiles(arbalete)', 'ragot', 'voile(*)',
     ]);
-  });
-});
-
-// ── OBSERVATIONS NOMMÉES (#1457 B1) — `talents[]` de statbloc, de Carrière et d'espèce.
-// `talentRefSchema` admet le texte d'instance d'un Talent sans catalogue. Le parse refuse la
-// sentinelle de spécialisation (#1456) et l'inventaire en mesure le stock vide.
-describe('Talents de statbloc, de Carrière et d’espèce — observations nommées (#1457 B1)', () => {
-  const { textes, sentinelles } = collecteSpecs('talents', LISTES_DE_SPECS, fichiersDeSpecs);
-
-  // LDB 10 l.315
-  it('les textes de Talent sans catalogue restent des observations nommées', () => {
-    expect(textes.length).toBeGreaterThan(0);
-    ecartIntegrite(textes.map((h) => h.site), duCorpus(TALENTS_TEXTES, fichiersDeSpecs), true);
-  });
-
-  // #1621
-  it('les sentinelles de Talent sont nommées et soldées', () => {
-    ecartIntegrite(sentinelles, duCorpus(TALENTS_SENTINELLES, fichiersDeSpecs));
-  });
-});
-
-// #622
-describe('careerLevels.trappings — dotations textuelles nommées', () => {
-  it('chaque dotation textuelle est déclarée et soldée', () => {
-    const sites: ReturnType<typeof siteIntegrite>[] = [];
-    for (const niveau of careerLevels) {
-      const walk = (items: unknown[]): void => {
-        for (const n of items) {
-          if (!isObj(n)) continue;
-          if ('texte' in n) sites.push(siteIntegrite('dotation-texte', 'src/data/careerLevels.json', niveau.id, 'trappings.texte', '', String(n.texte)));
-          if (Array.isArray(n.of)) walk(n.of);
-        }
-      };
-      walk(niveau.trappings);
-    }
-    ecartIntegrite(sites, DOTATIONS_TEXTES);
   });
 });
 

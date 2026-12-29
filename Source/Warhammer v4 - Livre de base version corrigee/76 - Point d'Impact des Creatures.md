@@ -22,11 +22,11 @@ Si un animal possède une Localisation sans Tableau de Critiques, comme un tenta
 
 # LOCALISATIONS ALTERNATIVES
 
-| Serpents |       | Araignées |         |  |
-|----------|-------|-----------|---------|--|
-| 01–19    | Tête  | 01–09     | Tête    |  |
-| 20–00    | Corps | 10–79     | Pattes  |  |
-|          |       | 80–00     | Abdomen |  |
+| Serpents |       | Araignées |         |
+|----------|-------|-----------|---------|
+| 01–19    | Tête  | 01–09     | Tête    |
+| 20–00    | Corps | 10–79     | Pattes  |
+|          |       | 80–00     | Abdomen |
 
 # TRAITS STANDARD DE CRÉATURE
 

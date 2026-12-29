@@ -19,7 +19,7 @@
  *
  * ENTRÉES : `src/data/talents.json` (catalogue de `savoir-vivre`, écrit) et `src/data/creatures.json`
  * (les 9 porteurs, écrit). Marche des `talents[]` : `scripts/data/lib/skillSpecWalk.mjs`
- * (`walkSkillRefs`), la MÊME que la garde `src/data/refs-migrated.test.ts`.
+ * (`walkSkillRefs`).
  *
  * FORME D'AVANT SEULE (`lib/formeDAvant.mjs`) : un porteur n'est remappé que tant qu'il porte la spéc
  * IMPRIMÉE ; une entrée de `ENTREES_NEUVES` n'entre que pour un porteur à remapper ; une source n'est posée

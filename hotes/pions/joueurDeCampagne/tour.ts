@@ -23,7 +23,8 @@ import { bandeEnScene, enScene, marcheEnScene } from '../../../src/hote/enScene'
 import { AUTO_SLOT, HALTE_SLOT, ecrireLaSauvegarde, lireLaSauvegarde } from '../../../src/hote/sauvegardes';
 import { jouerSansLeJoueur, preparerLaSemaine } from '../../../src/hote/semaine';
 import { semaineNeuve } from '../../../src/hote/bilanDeLaSemaine';
-import { combatOuvert, ouvrirLeCombat } from '../ecranDeCombat';
+import { combatOuvert } from '../combatALEcran';
+import { ouvrirLeCombat } from '../ecranDeCombat';
 import { musiqueDeLaTable } from '../../../src/hote/musique';
 import { musique } from '../musique';
 import { apresLaPeinture, dessinsDeLaPage } from '../page';

@@ -178,11 +178,11 @@ Ces Traits dits « standard » peuvent donc être ajoutés à **n'importe quelle
 - **Traits** : ce qu'elle a presque toujours. (LDB 76 l.44)
 - **Facultatif** : ce que tu peux ajouter pour faire ta propre version. (LDB 76 l.45)
 
-**Armure 2 (6)**, dans les livres récents : 2 Points d'Armure, et 6 à retirer des Dégâts en comptant le Bonus d'Endurance. (ZI 14 l.1019) <!-- 4e -->
+**Armure 2 (6)**, dans les livres récents : 2 Points d'Armure, et 6 à retirer des Dégâts en comptant le Bonus d'Endurance. (ZI 14 l.980) <!-- 4e -->
 
 **Un Talent ou un Trait qui change une Caractéristique** : le chiffre imprimé le compte déjà. Ne l'ajoute pas une seconde fois. (EDO 11 l.15)
 
-**Compétence absente du profil** : teste la Caractéristique seule. Les bêtes n'ont que des Compétences simples, comme Corps à corps ou Discrétion, qui montrent leur instinct. (ZI 14 l.1027) <!-- 4e -->
+**Compétence absente du profil** : teste la Caractéristique seule. Les bêtes n'ont que des Compétences simples, comme Corps à corps ou Discrétion, qui montrent leur instinct. (ZI 14 l.988) <!-- 4e -->
 
 ### Preuves
 
@@ -636,13 +636,13 @@ Créatures MDG portant ce Trait : Anguille mâcheprise, Stylet, Élémentaire de
 
 #### Changer une créature › Un monstre seul contre le groupe
 
-***Redoutable*** lui rend ses Avantages à chaque Tour, jusqu'à son Indice. Dépense-les pour ses pouvoirs, comme le Souffle ou le Vomissement. (ZI 14 l.1039, ZI 14 l.1045) <!-- 4e -->
+***Redoutable*** lui rend ses Avantages à chaque Tour, jusqu'à son Indice. Dépense-les pour ses pouvoirs, comme le Souffle ou le Vomissement. (ZI 14 l.1000, ZI 14 l.1006) <!-- 4e -->
 
-**Si l'Indice dépasse le nombre de Personnages**, baisse-le ou retire-le. (ZI 14 l.1041) <!-- 4e -->
+**Si l'Indice dépasse le nombre de Personnages**, baisse-le ou retire-le. (ZI 14 l.1002) <!-- 4e -->
 
 ### Preuves
 
-La **Mer des Griffes** rappelle et reformule le Trait **Redoutable (Indice)**, déjà introduit par le Zoo Impérial (`ZI 14 l.1045`). La règle de fond est **identique** (regain d'Avantage au début du tour jusqu'à l'Indice), mais MDG en donne une formulation propre et **ajoute une clause d'interaction** avec les règles d'**Avantage de groupe** d'*Aux Armes !* (AA).
+La **Mer des Griffes** rappelle et reformule le Trait **Redoutable (Indice)**, déjà introduit par le Zoo Impérial (`ZI 14 l.1006`). La règle de fond est **identique** (regain d'Avantage au début du tour jusqu'à l'Indice), mais MDG en donne une formulation propre et **ajoute une clause d'interaction** avec les règles d'**Avantage de groupe** d'*Aux Armes !* (AA).
 
 - Au début de son tour, si la créature n'a pas autant d'Avantages que son **Indice** de Redoutable (par défaut **1**), elle gagne **immédiatement tous les Avantages manquants**.
 - **Pas de regain** si la créature est sous l'effet d'un État **Empêtré**, **Inconscient** ou **Surpris**.

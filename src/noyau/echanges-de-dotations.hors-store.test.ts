@@ -34,7 +34,7 @@ describe('Les dotations échangeables d’un Nain (DPG 20 l.31-43)', () => {
     const duNain = dotationsDuHeros(NAIN, 'archer', 1, cat);
     expect(duNain).toHaveLength(imprimees.length);
     expect(duNain.map((r) => ('pick' in r ? r.of[0] : r))).toEqual(imprimees);
-    expect(emplacementsDeDotation(duNain).filter((e) => e.sorte === 'branches').map((e) => e.chemin[0])).toEqual([rangDe('archer', 'arme-simple'), rangDe('archer', 'arc'), rangDe('archer', 'fleche')]);
+    expect(emplacementsDeDotation(duNain, cat).filter((e) => e.sorte === 'branches').map((e) => e.chemin[0])).toEqual([rangDe('archer', 'arme-simple'), rangDe('archer', 'arc'), rangDe('archer', 'fleche')]);
     expect(dotationsDuHeros({ species: 'humains-reiklander' }, 'archer', 1, cat)).toEqual(imprimees);
     expect(dotationsDuHeros(NAIN, 'archer', 1, sansLaRegle)).toEqual(imprimees);
   });
@@ -66,7 +66,7 @@ describe('Les dotations échangeables d’un Nain (DPG 20 l.31-43)', () => {
   it('la case de la dotation suivante se coche de ce que l’échange donne', () => {
     const coche = (species: string) => {
       const h: Combatant = { ...nain('chasseur'), species, progression: '5e' };
-      return cocherLaDotation(h, 'arbalete-naine', cat);
+      return cocherLaDotation(h, { id: 'arbalete-naine' }, cat);
     };
     expect([coche('nains'), coche('humains-reiklander')]).toEqual([true, false]);
   });

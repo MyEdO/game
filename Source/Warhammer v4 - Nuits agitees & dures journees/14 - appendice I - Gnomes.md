@@ -108,7 +108,6 @@ Les gnomes suivent les mêmes règles pour la Classe et la Carrière qu'en page 
 |            | Médecin                                                 | 49-50 |
 |            | Prêtre                                                  | 51    |
 |            | Sorcier                                                 | 52-58 |
-|            |                                                         |       |
 | RIVERAINS  | Batelier                                                | 59    |
 |            | Contrebandier                                           | 60-62 |
 |            | Femme du fleuve                                         | 63-66 |

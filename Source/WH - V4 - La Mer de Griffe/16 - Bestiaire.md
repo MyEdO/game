@@ -40,10 +40,10 @@ La baudroye utilise l'étrange lueur phosphorescente sur sa tête pour attirer l
 
 Un crabe boxeur adulte fait la taille d'un chien. Il est doté d'une carapace portant un marquage qui évoque un crâne et de grands yeux écarlates polypeux. Cette créature fait partie de la faune de Norsca. Les jeunes crabes boxeurs plus petits forment des essaims dangereux, capables d'escalader les cordages qui pendent d'un bateau ou de grimper les uns sur les autres pour former des escaliers vivants leur permettant de surmonter les obstacles. Leur cycle de vie peut aussi se révéler nuisible pour les navires, car leurs petits forment des grappes semblables à celles des coquillages pouvant endommager la coque d'un bateau, tandis que les crabes adultes rôdent sur les plages pour trouver de la chair à manger. Ils ont l'habitude de s'entraîner en se combattant entre eux et tentent souvent de désarmer ou d'empoigner leur adversaire. Ils font un excellent repas.
 
-|   | CRABE BOXEUR |   |    |    |    |    |            |   |    |        |   |  |  |  |  |
-|---|--------------|---|----|----|----|----|------------|---|----|--------|---|--|--|--|--|
-| M | CC CT        |   | F  | E  | I  |    | Ag Dex Int |   |    | FM Soc | B |  |  |  |  |
-| 5 | 45           | – | 35 | 25 | 10 | 35 | 30         | 5 | 35 | –      | 7 |  |  |  |  |
+|   | CRABE BOXEUR |   |    |    |    |    |            |   |    |        |   |
+|---|--------------|---|----|----|----|----|------------|---|----|--------|---|
+| M | CC CT        |   | F  | E  | I  |    | Ag Dex Int |   |    | FM Soc | B |
+| 5 | 45           | – | 35 | 25 | 10 | 35 | 30         | 5 | 35 | –      | 7 |
 
 **Talents :** Désarmer, Maîtrise du combat, Vigilance **Traits :** Amphibie, Armure 2 (4), Bestial, Infravision,
 
@@ -55,10 +55,10 @@ Taille (Petite)
 
 Les anguilles mâcheprises sont des créatures serpentines pouvant mesurer jusqu'à un mètre vingt de long. Leur corps arbore une teinte aigue-marine profonde et est doté d'une puissante mâchoire faite pour agripper. Elles se nourrissent en s'accrochant à leurs victimes, en se tordant de manière à faire un nœud avec leur propre corps pour pouvoir produire un effet de levier et en l'utilisant pour déchirer des morceaux de chair de leur proie. Les anguilles mâcheprises adultes sont connues pour avoir la force d'arracher des morceaux d'armure. Elles peuvent aussi sécréter une gelée visqueuse qui les rend impossibles à empoigner. La projection de cette gelée collante peut obstruer le nez (ou les branchies) d'une victime pour la faire suffoquer. Une anguille mère est souvent accompagnée par une nuée de petits de trente centimètres de long.
 
-|   | ANGUILLE MÂCHEPRISE |   |    |    |    |    |            |   |    |        |   |  |  |  |  |
-|---|---------------------|---|----|----|----|----|------------|---|----|--------|---|--|--|--|--|
-| M | CC CT               |   | F  | E  | I  |    | Ag Dex Int |   |    | FM Soc | B |  |  |  |  |
-| 6 | 45                  | – | 40 | 35 | 30 | 35 | –          | 5 | 35 | –      | 3 |  |  |  |  |
+|   | ANGUILLE MÂCHEPRISE |   |    |    |    |    |            |   |    |        |   |
+|---|---------------------|---|----|----|----|----|------------|---|----|--------|---|
+| M | CC CT               |   | F  | E  | I  |    | Ag Dex Int |   |    | FM Soc | B |
+| 6 | 45                  | – | 40 | 35 | 30 | 35 | –          | 5 | 35 | –      | 3 |
 
 **Traits :** À sang froid, Bestial, Créature marine,
 
@@ -74,10 +74,10 @@ Le stylet est une espèce de poisson volant. Les adultes font environ trente cen
 
 Même si les stylets préfèrent les eaux chaudes, ils fréquentent la Mer des Griffes pendant l'été. Ils sont comestibles et ont bon goût, et peuvent être pris dans des filets quand ils sautent hors de l'eau. Ils sont attirés par les lumières vives, c'est pourquoi les pêcheurs les attrapent souvent lors des nuits sans lune en prenant des bateaux à faible tirant d'eau et en apportant des lanternes. Ceux qui ne savent pas que les stylets sont appâtés par la lumière risquent de se mettre en danger s'ils sont près d'une source lumineuse, car dans ce cas, un grand banc n'hésite pas à sauter hors de l'eau plusieurs fois.
 
-| STYLET |       |    |    |    |    |    |            |   |    |        |   |  |  |  |
-|--------|-------|----|----|----|----|----|------------|---|----|--------|---|--|--|--|
-| M      | CC CT |    | F  | E  | I  |    | Ag Dex Int |   |    | FM Soc | B |  |  |  |
-| 10     | 32    | 35 | 35 | 36 | 30 | 48 | –          | 4 | 18 | –      | 3 |  |  |  |
+| STYLET |       |    |    |    |    |    |            |   |    |        |   |
+|--------|-------|----|----|----|----|----|------------|---|----|--------|---|
+| M      | CC CT |    | F  | E  | I  |    | Ag Dex Int |   |    | FM Soc | B |
+| 10     | 32    | 35 | 35 | 36 | 30 | 48 | –          | 4 | 18 | –      | 3 |
 
 **Traits :** Bestial, Bond, Créature marine, Taille (Très Petite)
 
@@ -121,10 +121,10 @@ Parfois, des voyageurs jurent avoir aperçu l'énorme serpent nager derrière de
 
 Mais ces histoires sont rares. Peut-être parce que, comme le suggèrent les elfes, le Gargantuan est réellement le seul survivant d'une espèce qui proliférait autrefois, avant l'Avènement du Chaos. Mais peut-être que l'explication est plus sinistre et que le Gargantuan est simplement une créature belliqueuse et cruelle qui aime autant broyer un navire et dévorer son équipage qu'avaler un banc de krills. La méthode d'attaque favorite de cette créature consiste à approcher sa proie par en dessous, à enrouler ses anneaux sinueux autour de la victime et à l'écraser pour la tuer. Si la cible se révèle trop récalcitrante, le monstre a recours à une autre forme d'assaut : son vaste corps musclé peut administrer une forte décharge électrique à tout ce qui est pris dans ses anneaux.
 
-|    | GARGANTUAN                                        |   |    |    |    |    |   |   |    |   |     |  |  |  |  |
-|----|---------------------------------------------------|---|----|----|----|----|---|---|----|---|-----|--|--|--|--|
-| M  | CC CT<br>F<br>E<br>I<br>Ag Dex Int<br>FM Soc<br>B |   |    |    |    |    |   |   |    |   |     |  |  |  |  |
-| 12 | 60                                                | – | 75 | 75 | 30 | 35 | – | 7 | 55 | – | 208 |  |  |  |  |
+|    | GARGANTUAN                                        |   |    |    |    |    |   |   |    |   |     |
+|----|---------------------------------------------------|---|----|----|----|----|---|---|----|---|-----|
+| M  | CC CT<br>F<br>E<br>I<br>Ag Dex Int<br>FM Soc<br>B |   |    |    |    |    |   |   |    |   |     |
+| 12 | 60                                                | – | 75 | 75 | 30 | 35 | – | 7 | 55 | – | 208 |
 
 **Traits :** À sang froid, Affamé, Armure 2 (9), Constricteur, Créature marine, Infravision, Redoutable 3, Régénération, Se cabrer, Taille (Monstrueuse)
 
@@ -155,10 +155,10 @@ et a fait des petits, a été totalement ignorée.
 
 Malheureusement, ceux qui vivent près de la mer ne savent pas que la terre ferme n'est pas un refuge contre le kharibde, car même si la créature vit naturellement dans l'océan, elle fait des ravages partout où sa faim la mène. Son corps visqueux, adapté pour résister à l'énorme pression des fonds marins, est incroyablement fort et résistant. Le kharibde n'est certes pas agile hors de l'eau, mais ses pieds palmés peuvent tout de même le propulser vers l'avant à une pointe de vitesse surprenante. La créature est également connue pour les hurlements qu'elle pousse lorsqu'elle est excitée. Ceux qui ont survécu à ses attaques affirment souvent que le plus perturbant chez le kharibde est que ses cris sont étrangement plaintifs, presque comme ceux d'un humain désespéré.
 
-|                                                   | KHARIBDE |  |   |    |    |    |    |   |   |    |   |    |  |  |  |
-|---------------------------------------------------|----------|--|---|----|----|----|----|---|---|----|---|----|--|--|--|
-| M<br>CC CT<br>F<br>E<br>I<br>Ag Dex Int<br>FM Soc |          |  |   |    |    |    |    |   |   |    |   | B  |  |  |  |
-| 6                                                 | 55       |  | – | 65 | 55 | 40 | 15 | – | 5 | 25 | – | 72 |  |  |  |
+|                                                   | KHARIBDE |   |    |    |    |    |   |   |    |   |    |
+|---------------------------------------------------|----------|---|----|----|----|----|---|---|----|---|----|
+| M<br>CC CT<br>F<br>E<br>I<br>Ag Dex Int<br>FM Soc |          |   |    |    |    |    |   |   |    |   | B  |
+| 6                                                 | 55       | – | 65 | 55 | 40 | 15 | – | 5 | 25 | – | 72 |
 
 **Traits :** Affamé, Amphibie, Armure 3 (8), Bestial, Constricteur, Furtif, Infravision, Perturbant (Hurlements), Redoutable 2, Régénération, Taille (Énorme), Venin (Complexe)
 
@@ -179,10 +179,10 @@ Les Asurs de Cothique et de Lothern affirment pratiquer une forme de magie des m
 
 Pour ceux dont la subsistance dépend de la Mer des Griffes, ces créatures sont une source de terreur. Quand la nourriture vient à manquer, elles peuvent attaquer les communautés côtières et dévorer les habitants. Elles préfèrent certes rester dans l'océan, mais elles sont parfaitement capables de s'aventurer sur terre. Ce sont des combattants féroces et grâce à ses puissantes capacités de régénération, un seul monstre est parfaitement en mesure d'écraser les défenseurs de fortune qui pourraient se dresser entre lui et un village de pêcheurs du Nordland.
 
-| WYRM DES MERS                                          |    |   |    |    |    |    |   |    |    |    |    |  |  |  |
-|--------------------------------------------------------|----|---|----|----|----|----|---|----|----|----|----|--|--|--|
-| M<br>CC CT<br>F<br>E<br>I<br>Ag Dex Int<br>FM Soc<br>B |    |   |    |    |    |    |   |    |    |    |    |  |  |  |
-| 6                                                      | 62 | – | 65 | 60 | 45 | 26 | – | 15 | 38 | 10 | 84 |  |  |  |
+| WYRM DES MERS                                          |    |   |    |    |    |    |   |    |    |    |    |
+|--------------------------------------------------------|----|---|----|----|----|----|---|----|----|----|----|
+| M<br>CC CT<br>F<br>E<br>I<br>Ag Dex Int<br>FM Soc<br>B |    |   |    |    |    |    |   |    |    |    |    |
+| 6                                                      | 62 | – | 65 | 60 | 45 | 26 | – | 15 | 38 | 10 | 84 |
 
 **Traits :** Affamé, Amphibie, Armure 3 (9), Créature marine, Immunité Psychologique, Infravision, Insensible à la douleur, Redoutable 2, Régénération, Taille (Énorme)
 
@@ -198,10 +198,10 @@ Les légendes parlent des syrènes bleues dont le chant mène les marins à la m
 
 Les autres peuples soupçonnent les Sarls de jeter des utilisateurs de magie mineure dans les flots pour créer volontairement des zones côtières hantées par des syrènes bleues. De l'autre côté du Grand Océan, l'archigrand commodore vampire Luthor Harkon connaît également les rites nécessaires pour créer une syrène bleue et cherche des sorcières pour les noyer et les lier à sa marine de morts.
 
-|   | SYRÈNE BLEUE |   |    |    |    |    |            |    |        |    |    |  |  |  |
-|---|--------------|---|----|----|----|----|------------|----|--------|----|----|--|--|--|
-| M | CC CT        |   | F  | E  | I  |    | Ag Dex Int |    | FM Soc |    | B  |  |  |  |
-| 6 | 30           | – | 30 | 30 | 20 | 30 | 30         | 25 | 20     | 20 | 11 |  |  |  |
+|   | SYRÈNE BLEUE |   |    |    |    |    |            |    |        |    |    |
+|---|--------------|---|----|----|----|----|------------|----|--------|----|----|
+| M | CC CT        |   | F  | E  | I  |    | Ag Dex Int |    | FM Soc |    | B  |
+| 6 | 30           | – | 30 | 30 | 20 | 30 | 30         | 25 | 20     | 20 | 11 |
 
 **Traits :** Amphibie, Corruption (Mineure), Éthéré, Infravision, Instable, Mort-vivant, Rage, Terreur 3 **Traits d'attaque :** Arme (Lame spectrale) +7
 
@@ -216,10 +216,10 @@ L'hydre d'os est une bête créée de cette façon. Ce n'est pas le squelette d'
 
 L'hydre d'os n'est pas une créature originaire de la Mer des Griffes ; elle hante la zone connue sous le nom de cimetière du Galion loin en haute mer. Mais comme les désolations du Chaos et la terre sinistre de Norsca sont très proches de la Mer des Griffes, des bêtes tout aussi étranges rôdent sous ses vagues.
 
-|   | HYDRE D'OS |    |    |    |    |    |            |   |        |   |     |  |  |  |
-|---|------------|----|----|----|----|----|------------|---|--------|---|-----|--|--|--|
-| M | CC CT      |    | F  | E  | I  |    | Ag Dex Int |   | FM Soc |   | B   |  |  |  |
-| 6 | 40         | 30 | 75 | 75 | 15 | 15 | –          | – | –      | – | 224 |  |  |  |
+|   | HYDRE D'OS |    |    |    |    |    |            |   |        |   |     |
+|---|------------|----|----|----|----|----|------------|---|--------|---|-----|
+| M | CC CT      |    | F  | E  | I  |    | Ag Dex Int |   | FM Soc |   | B   |
+| 6 | 40         | 30 | 75 | 75 | 15 | 15 | –          | – | –      | – | 224 |
 
 **Traits :** Armure 2 (9), Corruption (Modérée), Créature marine, Fabriqué, Infravision, Insensible à la douleur, Instable, Mort-vivant, Peur 2, Redoutable 1, Taille (Monstrueuse)
 
@@ -233,10 +233,10 @@ Cependant, quand les sangsues des abysses localisent un cadavre, elles s'enfouis
 
 Les sangsues des abysses sont les dépouilles animées de dragons des mers qui ont sombré dans les profondeurs, puis ont été infestées par des sangsues des abysses. Le dragon des mers est l'hôte préféré de ces monstres, car il possède assez de chair pour les nourrir pendant des années tout en leur fournissant un corps immense et puissant capable de tuer d'autres créatures que la prochaine génération de sangsues va habiter.
 
-| SANGSUE DES ABYSSES |       |   |    |    |   |   |            |   |        |   |     |  |  |
-|---------------------|-------|---|----|----|---|---|------------|---|--------|---|-----|--|--|
-| M                   | CC CT |   | F  | E  | I |   | Ag Dex Int |   | FM Soc |   | B   |  |  |
-| 4                   | 33    | – | 80 | 80 | 5 | 5 | –          | – | –      | – | 256 |  |  |
+| SANGSUE DES ABYSSES |       |   |    |    |   |   |            |   |        |   |     |
+|---------------------|-------|---|----|----|---|---|------------|---|--------|---|-----|
+| M                   | CC CT |   | F  | E  | I |   | Ag Dex Int |   | FM Soc |   | B   |
+| 4                   | 33    | – | 80 | 80 | 5 | 5 | –          | – | –      | – | 256 |
 
 **Traits :** À sang froid, Armure 2 (10), Bestial, Corruption (Modérée), Créature marine, Fabriqué, Infravision, Insensible à la douleur, Redoutable 1, Taille (Monstrueuse)
 
@@ -251,10 +251,10 @@ Le léviathan-phare est de couleur pâle et enveloppé d'une couche de graisse r
 
 Le plus grand des léviathans est le léviathan noir, un énorme poisson des abysses carnivore à la gueule caverneuse remplie de crocs dentelés et aux écailles plus épaisses que la coque d'un croiseur. Le léviathan noir a sa tanière dans les profondeurs de la mer, mais il chasse en surface. Il a pour habitude d'approcher les proies convenables en restant très profondément sous l'eau. Quand il est assez près, il s'élève brutalement de sous les vagues, son immense mâchoire grande ouverte, et engloutit sa victime tout rond. La taille exacte du léviathan noir est un grand sujet de débat parmi les savants. Maître Ellendan affirme avoir mené une recherche sur des rapports signalant des apparitions de ce monstre et suppose que le spécimen moyen fait *« huit cent quarante-cinq mètres du premier croc avant à l'extrémité de la queue »*.
 
-|   | LÉVIATHAN-PHARE |   |    |    |    |    |            |   |    |        |     |  |  |  |
-|---|-----------------|---|----|----|----|----|------------|---|----|--------|-----|--|--|--|
-| M | CC CT           |   | F  | E  | I  |    | Ag Dex Int |   |    | FM Soc | B   |  |  |  |
-| 3 | 40              | – | 65 | 65 | 15 | 10 | –          | 5 | 30 | –      | 168 |  |  |  |
+|   | LÉVIATHAN-PHARE |   |    |    |    |    |            |   |    |        |     |
+|---|-----------------|---|----|----|----|----|------------|---|----|--------|-----|
+| M | CC CT           |   | F  | E  | I  |    | Ag Dex Int |   |    | FM Soc | B   |
+| 3 | 40              | – | 65 | 65 | 15 | 10 | –          | 5 | 30 | –      | 168 |
 
 **Traits :** Affamé, Armure 3 (9), Bestiale, Créature marine, Infravision, Perturbant, Redoutable 2, Taille (Monstrueuse)
 
@@ -264,10 +264,10 @@ Le plus grand des léviathans est le léviathan noir, un énorme poisson des aby
 
 **Résistant au froid :** toute arme, Sort ou effet infligeant des Dégâts ou des altérations négatives à cause du froid aura probablement un impact réduit sur un léviathan-phare. Le monstre peut effectuer un Test de **Résistance Intermédiaire (+0)** pour ignorer tout effet négatif venant du froid et de la glace.
 
-| LÉVIATHAN NOIR |       |   |         |   |    |    |            |   |    |        |     |  |  |
-|----------------|-------|---|---------|---|----|----|------------|---|----|--------|-----|--|--|
-| M              | CC CT |   | F       | E | I  |    | Ag Dex Int |   |    | FM Soc | B   |  |  |
-| 10             | 55    | – | 125 145 |   | 25 | 10 | –          | 5 | 45 | –      | 352 |  |  |
+| LÉVIATHAN NOIR |       |   |         |   |    |    |            |   |    |        |     |
+|----------------|-------|---|---------|---|----|----|------------|---|----|--------|-----|
+| M              | CC CT |   | F       | E | I  |    | Ag Dex Int |   |    | FM Soc | B   |
+| 10             | 55    | – | 125 145 |   | 25 | 10 | –          | 5 | 45 | –      | 352 |
 
 **Traits :** Affamé, Armure 6 (20), Bestiale, Créature marine, Infravision, Redoutable 5, Taille (Monstrueuse) **Traits d'attaque :** Arme (Crocs gigantesques) +16, Attaque caudale +14, Morsure +14
 
@@ -295,10 +295,10 @@ Une autre théorie soutient que Triton n'a pas été affecté par le Chaos et qu
 Les humains du Vieux Monde croient que Triton a un lien de parenté avec Manann, mais les contes populaires et les testaments apocryphes déclarent tour à tour qu'il s'agit du fils, du frère, de l'avatar, du premier fidèle ou du serviteur divin du dieu marin. Les elfes pensent que la question n'est pas si simple, car les Druchii honorent Mathlann (la divinité elfique dont le domaine et la nature sont très proches de ceux de Manann) aussi sincèrement que les marins de Cothique, et pourtant Triton leur voue une haine meurtrière.
 
 <span id="page-152-0" data-folio="149"></span>
-| TRITON |       |    |    |    |    |    |            |    |        |    |     |  |  |  |
-|--------|-------|----|----|----|----|----|------------|----|--------|----|-----|--|--|--|
-| M      | CC CT |    | F  | E  | I  |    | Ag Dex Int |    | FM Soc |    | B   |  |  |  |
-| 10     | 63    | 45 | 79 | 69 | 53 | 45 | 32         | 39 | 54     | 44 | 192 |  |  |  |
+| TRITON |       |    |    |    |    |    |            |    |        |    |     |
+|--------|-------|----|----|----|----|----|------------|----|--------|----|-----|
+| M      | CC CT |    | F  | E  | I  |    | Ag Dex Int |    | FM Soc |    | B   |
+| 10     | 63    | 45 | 79 | 69 | 53 | 45 | 32         | 39 | 54     | 44 | 192 |
 
 **Compétences :** Athlétisme 65, Charme 74, Commandement 64, Corps à corps (Armes d'hast) 83, Emprise sur les animaux 74, Focalisation (Magie des mers de Triton) 74, Intuition 68, Langue (Magick) 69, Orientation 88, Perception 78, Résistance 94, Savoir (Elfes 59, Océans 99, Théologie 69)
 
@@ -413,10 +413,10 @@ Avec ses prothèses, Long Drong ne subit pas de pénalité parce qu'il lui manqu
 **Rhum tord-boyaux :** un mélange de rhum, de Poudre noire et de copeaux de fer. Considéré comme deux verres et celui qui le boit doit effectuer un Test de Résistan,ce à l'alcool. En cas d'échec, il est pris de maux de ventre et de flatulences. Le Personnage subit alors une pénalité de –20 sur ses Tests de Charme et reçoit le Trait *Perturbant* jusqu'à ce qu'il redevienne sobre.
 
 <span id="page-156-0" data-folio="153"></span>
-| LA BELLE FREGAR                   |    |                |     |        |   |        |                    |                                                           |  |  |
-|-----------------------------------|----|----------------|-----|--------|---|--------|--------------------|-----------------------------------------------------------|--|--|
-| Nom du navire Équipage Propulsion |    | à vapeur M (É) | Man | Taille | E | B      | Contenance | Traits et<br>Améliorations                                |  |  |
-| Belle Fregar                      | 30 | 6 (10)         | –   | 45     |   | 85 150 | 700                | Bélier, Propulsion à vapeur, Renforcé,<br>Robuste, Solide |  |  |
+| LA BELLE FREGAR                   |    |                |     |        |   |        |                    |                                                           |
+|-----------------------------------|----|----------------|-----|--------|---|--------|--------------------|-----------------------------------------------------------|
+| Nom du navire Équipage Propulsion |    | à vapeur M (É) | Man | Taille | E | B      | Contenance | Traits et<br>Améliorations                                |
+| Belle Fregar                      | 30 | 6 (10)         | –   | 45     |   | 85 150 | 700                | Bélier, Propulsion à vapeur, Renforcé,<br>Robuste, Solide |
 
 La *Belle Fregar* est équipée de huit canons Moyens sur le pont, quatre tournés à bâbord et quatre à tribord. Deux pierriers sont montés à la proue et tournés vers l'avant, et deux sont montés à la poupe et tournés vers l'arrière.
 
@@ -509,16 +509,15 @@ Vrisk occupe le huitième siège du conseil des Treize. C'est une position humbl
 
 **Pistolet patte d'oie à malepierre :** Vrisk a sur lui une étrange arme à feu à cinq canons, qu'il sort quand il mène un abordage.
 
-| Arme                                    | Enc | Portée<br>Dégâts |    | Atouts et Défauts                                                        |  |  |  |  |  |  |  |
-|-----------------------------------------|-----|------------------|----|--------------------------------------------------------------------------|--|--|--|--|--|--|--|
-| ARME À PROJECTILES SKAVEN               |     |                  |    |                                                                          |  |  |  |  |  |  |  |
-| Pistolet<br>patte d'oie à<br>malepierre | 1   | 10               | +7 | Dangereuse,<br>Imprécise,<br>Malepierre,<br>Recharge 5,<br>Tir de zone 5 |  |  |  |  |  |  |  |
+| Arme                                    | Enc | Portée<br>Dégâts |    | Atouts et Défauts                                                        |
+|-----------------------------------------|-----|------------------|----|--------------------------------------------------------------------------|
+| ARME À PROJECTILES SKAVEN               |     |                  |    |                                                                          |
+| Pistolet<br>patte d'oie à<br>malepierre | 1   | 10               | +7 | Dangereuse,<br>Imprécise,<br>Malepierre,<br>Recharge 5,<br>Tir de zone 5 |
 
 **Malepierre :** en plus des dégâts normaux, toute attaque de Vrisk infligeant une Blessure Critique cause également une Exposition Mineure à la Corruption (voir page 182 de **WFJDR**).
 
-|  |  | LES CROCS DE PORT DE L'ÉCHINE |
-|--|--|-------------------------------|
-|  |  |                               |
+| LES CROCS DE PORT DE L'ÉCHINE |
+|-------------------------------|
 
 | Nom du navire                | Équipage | Roue à aubes M (É) | Man | Taille | E  | B   | Contenance | Traits et<br>Améliorations |
 |------------------------------|----------|--------------------|-----|--------|----|-----|--------------------|----------------------------|
@@ -530,10 +529,10 @@ Les *Crocs de Port de l'Échine* a 10 canons navals à malefoudre sur son pont, 
 
 # PIÈCES D'ARTILLERIE
 
-| Arme                      | Prix<br>Enc<br>Disponibilité<br>Portée<br>Dégâts<br>Atouts et Défauts |    |   |     |     |                                                                               |  |  |  |  |
-|---------------------------|-----------------------------------------------------------------------|----|---|-----|-----|-------------------------------------------------------------------------------|--|--|--|--|
-| ARME À PROJECTILES SKAVEN |                                                                       |    |   |     |     |                                                                               |  |  |  |  |
-| Canon naval à malefoudre  | –                                                                     | 80 | – | 200 | +15 | À Poudre noire, Arme d'équipe 4, Dangereuse,<br>Malepierre, Recharge 8, ZAP ! |  |  |  |  |
+| Arme                      | Prix<br>Enc<br>Disponibilité<br>Portée<br>Dégâts<br>Atouts et Défauts |    |   |     |     |                                                                               |
+|---------------------------|-----------------------------------------------------------------------|----|---|-----|-----|-------------------------------------------------------------------------------|
+| ARME À PROJECTILES SKAVEN |                                                                       |    |   |     |     |                                                                               |
+| Canon naval à malefoudre  | –                                                                     | 80 | – | 200 | +15 | À Poudre noire, Arme d'équipe 4, Dangereuse,<br>Malepierre, Recharge 8, ZAP ! |
 
 **ZAP ! :** ces armes tirent une rafale d'énergie arcanique. Les armes ZAP ! réduisent les PA de 1 et ignorent les PA venant d'une armure en métal.
 
@@ -559,7 +558,6 @@ Les *Crocs de Port de l'Échine* a 10 canons navals à malefoudre sur son pont, 
 | Bélier 97                            | I                                      | Miracles de Stromfels 91              | Sangsue des abysses 146              |
 | Blindage 97                          | Indices de Collision 111               | Monolithe de Borkhill 52              | Schunen et Sigisdottir, spécialistes |
 |                                      |                                        | Montagnes des Géants 40               | de la récupération sous-marine 33    |
-|                                      |                                        |                                       |                                      |
 | C                                    | K                                      | Mortiers 100                          | Scorbut 125                          |
 | Cabane de Vargr 54                   | Kazad Ungorhafnaz 45                   |                                       | Skaldor comme mécène 46              |
 | Cabine de luxe 98                    | Kharibde 144                           | N                                     | Skarlati Dreki 53                    |
@@ -589,7 +587,6 @@ Les *Crocs de Port de l'Échine* a 10 canons navals à malefoudre sur son pont, 
 | Échouage 112                         | La Lanterne de Manann 23               | Possessions de Classe 63              | Une mission pour Khyrathi Bayne 17   |
 | Éclats (Indice) 117                  | La marine de la côte du Nordland 20    | Précipitations 106                    |                                      |
 | Élémentaire de mer 142               | La taverne du Béhémoth 24              | Prêtre marin de Manann 76             | V                                    |
-|                                      |                                        |                                       |                                      |
 | Embarcation de bord 98               | Le Fourre-tout du Marin                | Propulsion à vapeur 99                | Velkominn Allt 53                    |
 | Encalminé 107                        | de Trusten 31                          | Protection de Sjoktraken 45           | Vendre une cargaison 135             |
 | Entraînement d'équipage 134          | Le guet d'Odrall, Ordre                |                                       | Vents 107                            |
@@ -605,7 +602,7 @@ Les *Crocs de Port de l'Échine* a 10 canons navals à malefoudre sur son pont, 
 Les Seigneurs des mers impériaux ... 19
 
 <span id="page-162-0" data-folio="159"></span>
-|  |  |  |  |  |  |  | 159 |  |  |  |  |  |
-|--|--|--|--|--|--|--|-----|--|--|--|--|--|
+| 159 |
+|-----|
 
 <span id="page-163-0" data-folio="160"></span>

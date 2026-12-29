@@ -73,9 +73,8 @@ En général, Jacopo travaille pour la Couronne Rouge. Sa tâche principale est 
 
 Ses liens avec la Couronne Rouge l'ont aussi mis en relation avec le Sceptre de Jade. Ainsi, si des importuns ont la très bonne idée d'enquêter sur lui, il n'a qu'à les enlever et les revendre au Sceptre de Jade : après tout, la secte a toujours besoin de plus de sacrifices humains.
 
-|  |  |  | JACOPO SCHMIDT - SOUTENEUR HUMAIN (ARGENT 1) |  |
-|--|--|--|----------------------------------------------|--|
-|  |  |  |                                              |  |
+| JACOPO SCHMIDT - SOUTENEUR HUMAIN (ARGENT 1) |
+|----------------------------------------------|
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|

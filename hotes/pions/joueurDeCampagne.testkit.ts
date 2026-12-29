@@ -5,7 +5,7 @@ import type { Stockage } from '../../src/lib/stockage';
 import { stockageEnMemoire } from '../../src/lib/stockage.testkit';
 import { t } from '../../src/i18n';
 import { quitterLAccueil } from './accueil.testkit';
-import { combatOuvert } from './ecranDeCombat';
+import { combatOuvert } from './combatALEcran';
 import { jouerAuClic } from './ecranDeCombat.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import { vecue } from './joueurDeCampagne/semaineZero';

@@ -121,24 +121,24 @@ Tout comme son père avant elle, Megret est très douée. Elle pourrait s'avére
 
 Vous pouvez faire appel à n'importe lequel des évènements listés ici lorsque vous sentez que c'est approprié, ou faire un jet sur cette table quand les Personnages se promènent dans la foire et qu'il ne se passe rien. Si un évènement nécessite un PNJ, utilisez les Caractéristiques appropriées parmi celles des Visiteurs de la page 69, parmi le Citadin, le Courtisan, le Rural, le Roublard ou le Guerrier.
 
-|       | TABLE DES ÉVÈNEMENTS<br>ALÉATOIRES |  |  |  |  |  |  |
-|-------|------------------------------------|--|--|--|--|--|--|
-| d100  | Événement/Rencontre                |  |  |  |  |  |  |
-| 01-04 | Accusation                         |  |  |  |  |  |  |
-| 05-09 | Animosité                          |  |  |  |  |  |  |
-| 10-13 | Arrestation                        |  |  |  |  |  |  |
-| 14-20 | Bagarre                            |  |  |  |  |  |  |
-| 21-23 | Bétail en liberté                  |  |  |  |  |  |  |
-| 24-28 | Buvette                            |  |  |  |  |  |  |
-| 29-31 | Garde du corps                     |  |  |  |  |  |  |
-| 32-37 | Jeux de foire                      |  |  |  |  |  |  |
-| 38-40 | Manipulateur                       |  |  |  |  |  |  |
-| 41-45 | Mendiant                           |  |  |  |  |  |  |
-| 46-48 | Mercenaires                        |  |  |  |  |  |  |
-| 49-53 | Patrouille du Guet                 |  |  |  |  |  |  |
-| 54-60 | Saltimbanque                       |  |  |  |  |  |  |
-| 61-95 | Vendeur ambulant/Étal              |  |  |  |  |  |  |
-| 96-00 | Voleur                             |  |  |  |  |  |  |
+|       | TABLE DES ÉVÈNEMENTS<br>ALÉATOIRES |
+|-------|------------------------------------|
+| d100  | Événement/Rencontre                |
+| 01-04 | Accusation                         |
+| 05-09 | Animosité                          |
+| 10-13 | Arrestation                        |
+| 14-20 | Bagarre                            |
+| 21-23 | Bétail en liberté                  |
+| 24-28 | Buvette                            |
+| 29-31 | Garde du corps                     |
+| 32-37 | Jeux de foire                      |
+| 38-40 | Manipulateur                       |
+| 41-45 | Mendiant                           |
+| 46-48 | Mercenaires                        |
+| 49-53 | Patrouille du Guet                 |
+| 54-60 | Saltimbanque                       |
+| 61-95 | Vendeur ambulant/Étal              |
+| 96-00 | Voleur                             |
 
 #### **Accusation**
 
@@ -562,10 +562,10 @@ Les caractéristiques suivantes sont celles d'animaux domestiques courants dans 
 
 **Facultatif** : Belliqueux, Dressé (Dompté, Divertir), Frénésie, Infecté, Parasité, Pisteur
 
-|   | VACHE (LAITIÈRE DE STIMMIGEN) |    |    |    |    |    |     |     |    |     |    |  |  |  |
-|---|-------------------------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| M | CC                            | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-| 5 | 30                            | -  | 35 | 35 | 20 | 20 | -   | 10  | 10 | -   | 20 |  |  |  |
+|   | VACHE (LAITIÈRE DE STIMMIGEN) |    |    |    |    |    |     |     |    |     |    |
+|---|-------------------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                            | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 5 | 30                            | -  | 35 | 35 | 20 | 20 | -   | 10  | 10 | -   | 20 |
 
 **Traits** : Arme +5, Armure (Peau) 1, Bestial, Cornes,
 

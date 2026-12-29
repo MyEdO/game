@@ -8,7 +8,7 @@ There are three types of Skill:
 - **Advanced Skills** can only be used if you have at least one Advance in the Skill.
 - **Grouped Skills** are groups of related skills, each one covering a particular area of specialisation, eg. Lore (Empire) and Lore (Tilea).
 
-### **Basic and Advanced Skills**
+## **Basic and Advanced Skills**
 
 Basic Skills are those that anyone might practice in day-to-day life, without specialised training. Basic Skills can be Tested even if you have taken no Advances in them, using the Characteristic associated with the Skill.
 
@@ -18,7 +18,7 @@ Basic Skills are those that anyone might practice in day-to-day life, without sp
 
 **Example:** *Adhemar has an* Intelligence *of 36 and no Advances in either the Basic* Gamble *Skill or the Advanced* Heal *Skill, both based on* Intelligence*. He can Test the* Gamble *Skill at 36 as it is Basic, and anyone can Test Basic Skills. The* Heal *Skill is an Advanced Skill, so Adhemar has no idea how to patch up wounds and can do nothing more useful to help an injured comrade than screaming loudly for a doctor!*
 
-### **Grouped Skills and Specialisation**
+## **Grouped Skills and Specialisation**
 
 Grouped Skills are an array of related Skills gathered together under one heading. Each related Skill is called a Specialisation. When a Specialisation is mentioned in the rules, it is marked in brackets.
 

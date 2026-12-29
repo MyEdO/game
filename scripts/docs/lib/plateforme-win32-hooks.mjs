@@ -144,3 +144,5 @@ export async function resolve(specificateur, contexte, suivant) {
   if (remplacant && estModuleDuDepot(contexte.parentURL, depot)) return { url: remplacant, shortCircuit: true }
   return suivant(specificateur, contexte)
 }
+
+export const CONTRATS_DE_DERIVATION = [{ fonction: hooksSdkSousWin32, lectures: 'corpus' }]

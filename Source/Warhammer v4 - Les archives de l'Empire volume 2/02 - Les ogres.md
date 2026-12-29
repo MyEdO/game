@@ -218,23 +218,23 @@ Pour générer les attributs de votre ogre, suivez les mêmes étapes que celles
 
 #### TABLEAU DES ATTRIBUTS DES OGRES
 
-| Attribut               | Ogre              |  |  |  |  |
-|------------------------|-------------------|--|--|--|--|
-| Capacité de Combat     | 2d10 + 20         |  |  |  |  |
-| Capacité de Tir        | 2d10 + 10         |  |  |  |  |
-| Force                  | 2d10 + 35         |  |  |  |  |
-| Endurance              | 2d10 + 35         |  |  |  |  |
-| Initiative             | 2d10              |  |  |  |  |
-| Agilité                | 2d10 + 15         |  |  |  |  |
-| Dextérité              | 2d10 + 10         |  |  |  |  |
-| Intelligence           | 2d10 + 10         |  |  |  |  |
-| Force Mentale          | 2d10 + 20         |  |  |  |  |
-| Sociabilité            | 2d10 + 10         |  |  |  |  |
-| Points de Blessure     | (BF+(2×BE)+BFM)×2 |  |  |  |  |
-| Points de Destin       | 0                 |  |  |  |  |
-| Résilience             | 3                 |  |  |  |  |
-| Points supplémentaires | 1                 |  |  |  |  |
-| Mouvement              | 6                 |  |  |  |  |
+| Attribut               | Ogre              |
+|------------------------|-------------------|
+| Capacité de Combat     | 2d10 + 20         |
+| Capacité de Tir        | 2d10 + 10         |
+| Force                  | 2d10 + 35         |
+| Endurance              | 2d10 + 35         |
+| Initiative             | 2d10              |
+| Agilité                | 2d10 + 15         |
+| Dextérité              | 2d10 + 10         |
+| Intelligence           | 2d10 + 10         |
+| Force Mentale          | 2d10 + 20         |
+| Sociabilité            | 2d10 + 10         |
+| Points de Blessure     | (BF+(2×BE)+BFM)×2 |
+| Points de Destin       | 0                 |
+| Résilience             | 3                 |
+| Points supplémentaires | 1                 |
+| Mouvement              | 6                 |
 
 ## **Compétences et Talents**
 
@@ -548,11 +548,11 @@ Pourtant, de nombreux nobles commencent à s'intéresser à ce « savoir-faire �
 
 **Carrière :** Débardeur (ancien Porteur) **Expérience dépensée :** 500 points
 
-|       | M | CC CT |    | F  | E  | I  |    | Ag Dex | Int | FM Soc |    | B  |  |
-|-------|---|-------|----|----|----|----|----|--------|-----|--------|----|----|--|
-| Base  | 6 | 36    | 17 | 49 | 43 | 16 | 28 | 26     | 25  | 29     | 19 | 28 |  |
-| Aug   | – | –     | –  | –  | –  | +5 | –  | –      | –   | –      | –  | –  |  |
-| Total | 6 | 36    | 17 | 49 | 43 | 21 | 28 | 26     | 25  | 29     | 19 | 28 |  |
+|       | M | CC CT |    | F  | E  | I  |    | Ag Dex | Int | FM Soc |    | B  |
+|-------|---|-------|----|----|----|----|----|--------|-----|--------|----|----|
+| Base  | 6 | 36    | 17 | 49 | 43 | 16 | 28 | 26     | 25  | 29     | 19 | 28 |
+| Aug   | – | –     | –  | –  | –  | +5 | –  | –      | –   | –      | –  | –  |
+| Total | 6 | 36    | 17 | 49 | 43 | 21 | 28 | 26     | 25  | 29     | 19 | 28 |
 
 **Compétences :** Athlétisme 38, Corps à corps (Bagarre 39, Base 46), Divertissement (Narration) 29, Escalade 54, Esquive 33, Intimidation 52, Natation 54, Ragot 24, Résistance 51, Résistance à l'alcool 53
 
@@ -566,11 +566,11 @@ Pourtant, de nombreux nobles commencent à s'intéresser à ce « savoir-faire �
 
 **Expérience dépensée :** 1 000 points
 
-|       | M | CC CT |    | F       | E  | I |    | Ag Dex | Int | FM Soc |    | B  |  |
-|-------|---|-------|----|---------|----|---|----|--------|-----|--------|----|----|--|
-| Base  | 6 | 29    | 19 | 58      | 51 | 3 | 21 | 26     | 25  | 36     | 19 | 36 |  |
-| Aug   | – | –     | –  | +10 +10 |    | – | –  | +10    | –   | –      | +7 | –  |  |
-| Total | 6 | 29    | 19 | 68      | 61 | 3 | 21 | 36     | 25  | 36     | 26 | 42 |  |
+|       | M | CC CT |    | F       | E  | I |    | Ag Dex | Int | FM Soc |    | B  |
+|-------|---|-------|----|---------|----|---|----|--------|-----|--------|----|----|
+| Base  | 6 | 29    | 19 | 58      | 51 | 3 | 21 | 26     | 25  | 36     | 19 | 36 |
+| Aug   | – | –     | –  | +10 +10 |    | – | –  | +10    | –   | –      | +7 | –  |
+| Total | 6 | 29    | 19 | 68      | 61 | 3 | 21 | 36     | 25  | 36     | 26 | 42 |
 
 **Compétences :** Athlétisme 26, Calme 41, Corps à corps (Bagarre 34, Base 32), Discrétion (Urbaine) 26, Esquive 26, Évaluation 30, Intimidation 71, Langue (Grumbarth) 28, Métier (Forgeron) 42, Résistance 71, Résistance à l'alcool 66, Savoir (Ogres) 30
 
@@ -665,17 +665,14 @@ Toutefois, les ogres forgent et utilisent leurs propres armes et armures, notamm
 
 ## ARMES À DISTANCE DES OGRES
 
-| Prix                                             | Enc.<br>Disponibilité*<br>Portée |          |                    | Dégâts                                              | Atouts et Défauts      |  |  |  |
-|--------------------------------------------------|----------------------------------|----------|--------------------|-----------------------------------------------------|------------------------|--|--|--|
-|                                                  |                                  |          |                    |                                                     |                        |  |  |  |
-| Lance-harpon<br>8 CO                             | 5                                | Exotique | 20                 | +10                                                 | Entraves, Recharge 2   |  |  |  |
-| 1 CO                                             | 2                                |          |                    | Entraves                                            |                        |  |  |  |
-|                                                  |                                  |          |                    |                                                     |                        |  |  |  |
-| Grande lance                                     |                                  | BF+4     | Empaleuse          |                                                     |                        |  |  |  |
-|                                                  |                                  |          |                    |                                                     |                        |  |  |  |
-| 14 CO                                            | 8                                | Exotique | 50                 | +10                                                 | Dangereuse, Recharge 5 |  |  |  |
-| (2M) Canon crache-plomb<br>Pistolet ogre<br>9 CO |                                  | Exotique | 20                 |                                                     | Pistolet, Recharge 1   |  |  |  |
-|                                                  | 6/                               | 2<br>3   | Limitée<br>Limitée | ENTRAVES<br>BFx2<br>LANCER<br>BFx3<br>POUDRE NOIRE* | +7<br>+8               |  |  |  |
+| Prix                                             | Enc.<br>Disponibilité*<br>Portée |          |                    | Dégâts                                              | Atouts et Défauts      |
+|--------------------------------------------------|----------------------------------|----------|--------------------|-----------------------------------------------------|------------------------|
+| Lance-harpon<br>8 CO                             | 5                                | Exotique | 20                 | +10                                                 | Entraves, Recharge 2   |
+| 1 CO                                             | 2                                |          |                    | Entraves                                            |                        |
+| Grande lance                                     |                                  | BF+4     | Empaleuse          |                                                     |                        |
+| 14 CO                                            | 8                                | Exotique | 50                 | +10                                                 | Dangereuse, Recharge 5 |
+| (2M) Canon crache-plomb<br>Pistolet ogre<br>9 CO |                                  | Exotique | 20                 |                                                     | Pistolet, Recharge 1   |
+|                                                  | 6/                               | 2<br>3   | Limitée<br>Limitée | ENTRAVES<br>BFx2<br>LANCER<br>BFx3<br>POUDRE NOIRE* | +7<br>+8               |
 
 <sup>\*</sup>La disponibilité est indiquée pour l'Empire, où certaines armes sont plus rares que dans les Montagnes des Larmes.
 
@@ -693,10 +690,10 @@ Toutefois, les ogres forgent et utilisent leurs propres armes et armures, notamm
 
 #### ARMURES DES OGRES
 
-| Armure         | Prix  | Enc. | Disponibilité | Pénalité | Emplacements | PA | Atouts et Défauts |  |  |  |
-|----------------|-------|------|---------------|----------|--------------|----|-------------------|--|--|--|
-| PLATE          |       |      |               |          |              |    |                   |  |  |  |
-| Pansière ogre* | 20 CO | 4    | Rare          | –        | Corps        | 3  | Impénétrable      |  |  |  |
+| Armure         | Prix  | Enc. | Disponibilité | Pénalité | Emplacements | PA | Atouts et Défauts |
+|----------------|-------|------|---------------|----------|--------------|----|-------------------|
+| PLATE          |       |      |               |          |              |    |                   |
+| Pansière ogre* | 20 CO | 4    | Rare          | –        | Corps        | 3  | Impénétrable      |
 
 \* Les pansières des ogres sont particulièrement adaptées à leur anatomie. Même si elles étaient réduites, elles n'offriraient qu'une protection partielle aux races dont les organes vitaux ne se trouvent pas dans leur ventre.
 

@@ -17,7 +17,6 @@
 | Blessings13                          |
 | Bounty Hunter Warrants109            |
 | Bribery98                            |
-|                                      |
 | Brunner the Bounty Hunter110         |
 | Building an Outlaw Fiefdom102        |
 | Burglars30                           |
@@ -44,7 +43,6 @@
 | F                                    |
 | Father Pedragar Priest of Taal82     |
 | Fence Contact47                      |
-|                                      |
 | Fence Income Complications38         |
 | Fencing in Downtime41                |
 | Fencing Lessons41                    |
@@ -68,7 +66,6 @@
 | Hounds133                             |
 | Hunter and Hunted130                  |
 | I                                     |
-|                                       |
 | Incriminating Artefacts Table28       |
 | J                                     |
 | Joining an Outlaw Band99              |
@@ -85,7 +82,6 @@
 | Miracles of the Protector25           |
 | Monolith Table120                     |
 | Muleskinner Career128                 |
-|                                       |
 | N                                     |
 | Noble Prisoners94                     |
 | O                                     |
@@ -100,7 +96,6 @@
 | Poacher Career140                     |
 | Poor Planning and its Consequences115 |
 | Professional Bounty Hunters107        |
-|                                       |
 | R                                     |
 | Racketeer Contact48                   |
 | Ranald the Dealer24                   |
@@ -115,7 +110,6 @@
 | S                                     |
 | Safe House Owner Contact49            |
 | Shrines of Ranald12                   |
-|                                       |
 | Skins and Other Uses131               |
 
 | T                                       |
@@ -151,5 +145,4 @@
 | Weather Table114                        |
 | Who Enforces the law?92                 |
 | Who Makes the Law?91                    |
-|                                         |
 | Wilderness Travel112                    |

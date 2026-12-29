@@ -27,9 +27,9 @@ Le bateau d'Elias, *Je décline à regret*, est autant une maison qu'un navire d
 
 #### ELIAS ANSWELL - NÉGOCIANT ET CHEF DE BORD HUMAIN (ARGENT 2)
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|--|
-| 4 | 34 | 33 | 36 | 41 | 44 | 38 | 41  | 35  | 41 | 49  | 15 |  |  |  |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 34 | 33 | 36 | 41 | 44 | 38 | 41  | 35  | 41 | 49  | 15 |
 
 **Compétences :** Corps à corps (Base) 41, Esquive 48, Marchandage 57, Natation 53, Ramer 51, Ragot 58, Résistance 51, Résistance à l'alcool 55, Savoir (Voies fluviales) 45, Voile 66
 
@@ -167,9 +167,9 @@ Il peut être difficile de vivre en Bretonnie quand on est une jeune libre-pense
 
 #### SIMONE L'ESCALIER - MUSICIEN DE RUES HUMAIN (BRONZE 3)
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|
-| 4 | 25 | 33 | 26 | 34 | 44 | 35 | 38  | 29  | 31 | 38  | 11 |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 25 | 33 | 26 | 34 | 44 | 35 | 38  | 29  | 31 | 38  | 11 |
 
 **Compétences :** Athlétisme 45, Charme 46, Divertissement (Interprétation) 50, Escamotage 48, Langue (Reikspiel) 45, Marchandage 41, Musicien (Harpe) 46, Ragot 47
 
@@ -223,9 +223,9 @@ Cette rencontre donnera du fil à retordre à n'importe quel groupe de Personnag
 
 *« Faites une autre arme à feu. »*, qu'ils disent. « *C'est toujours utile, les armes à feu.*  » La Guilde des ingénieurs de Middenheim, n'ayant accès à aucune étendue d'eau, ne s'est jamais montrée très enthousiasmée par les plans de bateaux de Sven. Qu'importe si le mécanisme de propulsion était astucieux, ou qu'il avait réalisé des calculs de flottabilité très précis, qu'importe la vitesse maximale supposée du bateau, la Cité a toujours refusé de lui accorder les fonds nécessaires. Sven est donc parti pour le Reikland où, au moins, on sait apprécier un bon bateau. Si seulement son prototype d'hydrofreins avait survécu au voyage...
 
-| SVEN BARBEDRUE - INGÉNIEUR NAIN (ARGENT 2) |  |  |  |  |
-|--------------------------------------------|--|--|--|--|
-|--------------------------------------------|--|--|--|--|
+| SVEN BARBEDRUE - INGÉNIEUR NAIN (ARGENT 2) |
+|--------------------------------------------|
+|--------------------------------------------|
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|

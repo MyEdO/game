@@ -72,13 +72,13 @@ export const perteLocaliseeSchema = structureDuDomaine(nommerChamps(z.strictObje
  *  combat comme en scène, et son Test
  *  porte des voies au choix. #2967 #5676 */
 export const flowDeConsommableSchema: z.ZodType<FlowDeConsommableAuteur> = mecaniqueDe({ ...REGIMES_DES_HEROS_VISES, opsDuWalkerDeCombat: 'admis', opsDifferees: 'admis', voiesDuTest: 'admis', dureeDeLaSource: 'admis' }).flow;
-/** MSRC 04 l.77-93 ; ZI 13 l.452 */
+/** MSRC 04 l.77-93 ; ZI 13 l.450 */
 export const preparationDObjetSchema = nommerChamps(z.strictObject({
   id: preparationSchema,
   consumable: flowDeConsommableSchema.optional(),
   consumableDuration: consumableDurationSchema.optional(),
   dose: periodeDeDoseSchema.optional(),
-  /** ZI 13 l.588 */
+  /** ZI 13 l.586 */
   dosesParUsage: z.number().int().min(1).optional(),
 }), {
   id: { label: 'Préparation' },
@@ -130,7 +130,7 @@ export const lectureDeSortSchema = z.union([variante('Lu par un Test', nommerCha
   outillage: { label: 'Outils en possession' },
 }))]);
 /** Un usage du prisme de pouvoir posé au lieu : le Test étendu de son porteur, et le Vent qu'il isole ; sans lui, il échange
- *  celui que le lieu favorise. VDM 03 l.777-789 */
+ *  celui que le lieu favorise. VDM 03 l.775-787 */
 export const refractionDObjetSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   voie: enumNomme({ attirer: 'Isoler un Vent d’une source de Dhar', alterer: 'Changer un Vent en un autre' }),
   test: testFixeSchema,

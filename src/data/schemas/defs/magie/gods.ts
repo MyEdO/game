@@ -36,13 +36,13 @@ const doc = document(
     sinLocks: verrousDePecheSchema.optional(),
     /** L'attribut que portent les Sorts lancés sous ce dieu (`dieuDuLancement`). CRB 074 l.11, l.39, l.69 */
     effects: z.array(effetDeclencheHorsSourcesSchema).optional(),
-    /** LDB 40 l.61, l.70 : liste maison, sa raison au `maison` de l'entrée. */
+    /** LDB 40 l.61, l.67 : liste maison, sa raison au `maison` de l'entrée. */
     associatedSkills: refs('skill', { min: 1 }),
     /** LDB 40 l.25-31 */
     commandements: listeCle(commandementSchema, 'id').optional(),
-    /** LDB 40 l.100 */
+    /** LDB 40 l.97 */
     penitences: listeCle(acteReconnuSchema, 'id').optional(),
-    /** LDB 40 l.87, l.96 */
+    /** LDB 40 l.84, l.93 */
     serviteur: ref('creature').optional(),
     /** Le symbole sacré du culte (`emblemeDe`). LDB 26-35 */
     embleme: emblemeSchema.optional(),

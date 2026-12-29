@@ -178,7 +178,7 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
   };
   // Ops IMMÉDIATS de la rangée (États, Blessures et leur mitigation DÉCLARÉE, Corruption,
   // pénalités/blocages d'incantation, réduction à 0) — applicateur unique, AVANT le Test imbriqué
-  // que la même rangée porte (LDB 46 l.55-75, LDB 40 l.56-89).
+  // que la même rangée porte (LDB 46 l.55-75, LDB 40 l.56-86).
   /** Contexte d'application des ops de la rangée. */
   const { ctx: opsCtx, metres } = cadrerLeContrecoup(m, caster, {
     idNeuf: get().forgerUnId,
@@ -186,7 +186,7 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
     label: rangee,
     now: get().gameTime,
     // ANCRAGE DE RÈGLE des effets posés par le contrecoup : la RANGÉE tirée (`tirage.rangee`, l'autorité de
-    // ligne) — sans lui, la pastille d'un effet durable (« Purifier la chair », `LDB 40 l.75`) s'afficherait nue, sans fiche ni popover.
+    // ligne) — sans lui, la pastille d'un effet durable (« Purifier la chair », `LDB 40 l.72`) s'afficherait nue, sans fiche ni popover.
     source: miscastRowSource(tirage.rangee.id),
     catalogue: cat,
     ...(ctx.divinite ? { divinite: ctx.divinite } : {}),
