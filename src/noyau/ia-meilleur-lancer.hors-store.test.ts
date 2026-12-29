@@ -11,7 +11,8 @@ import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { MELEE, poser } from './combatDeTest.testkit';
 import { buildAiInput } from './combat/vueIA';
-import { decisionNotee, type DecisionDeLIA } from './monde/ai';
+import { decisionNotee } from './monde/ai';
+import type { DecisionDeLIA } from './monde/ai/contrat';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 
 type Ops = Extract<SpellData['effects'], { kind: 'effet' }>['effet']['ops'];

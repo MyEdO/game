@@ -1,6 +1,7 @@
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { chooseEnemyAction, EnemyTurnInput, type CastableSpell } from './ai';
+import { chooseEnemyAction } from './ai';
+import { EnemyTurnInput, type CastableSpell } from './ai/contrat';
 import { emptyScene } from './scene';
 import { manhattan } from './path';
 import { distanceDeContact } from './footprint';

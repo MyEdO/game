@@ -101,7 +101,6 @@
   "src/noyau/massBattleFlow.hors-store.test.ts": 2000,
   "src/noyau/massBattleFlow.ts": 1400,
   "src/noyau/merchantFlow.ts": 2500,
-  "src/noyau/monde/ai.ts": 1800,
   "src/noyau/monde/aiSpellValue.ts": 1600,
   "src/noyau/monde/bati/bati.test.ts": 1500,
   "src/noyau/monde/scene.ts": 1400,

@@ -19,7 +19,9 @@ import { traitInstanceSchema, traitPoseDeSceneSchema } from '../data/schemas/gra
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { mapPlaceSchema, routePerilSchema } from '../data/schemas/defs-scenes/worldmap';
 import { projetDoc } from '../data/schemas/defs-scenes/projet';
-import { adversairesDe, chooseEnemyAction, type EnemyTurnInput } from './monde/ai';
+import { adversairesDe } from './monde/ai/frappe';
+import { chooseEnemyAction } from './monde/ai';
+import type { EnemyTurnInput } from './monde/ai/contrat';
 import { aiApproachPlan } from './combat/deplacement';
 import { CHAR_KEYS } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';

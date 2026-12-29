@@ -102,7 +102,7 @@ import { sceneFlowSchema } from '../../data/schemas/defs-scenes/effets';
 import { EVT } from '../bus';
 import { graineDuTirage } from '../battleRng';
 import { SORTIES_DEFINITIVES } from '../succession';
-import type { Evenement } from '../partie';
+import type { Evenement } from '../partie/appels';
 
 export interface SaveGame {
   version: string;

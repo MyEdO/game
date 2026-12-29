@@ -32,7 +32,7 @@ import { domaineDuContrecoup } from './combat/imparfaite';
 import { effetsDeLAppel, zonesQuiDurentEnVue } from './effetsDeLAppel';
 import type { Jeu } from './etat';
 import { zoneSansEffetSur } from './monde/zones';
-import type { Evenement } from './partie';
+import type { Evenement } from './partie/appels';
 import { roundsDeFocalisationAttendus } from './progresEtendu';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';

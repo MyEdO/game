@@ -24,7 +24,7 @@ import { perimeterWallSegs } from './sceneEdit.testkit';
 import { casesDuDecor } from './monde/decorIndex';
 import { METRES_PER_LEVEL } from './monde/relief';
 import { buildRoofs, shelterField } from './monde/volume/toits';
-import type { Evenement } from './partie';
+import type { Evenement } from './partie/appels';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Jeu } from './etat';

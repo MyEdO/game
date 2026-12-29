@@ -14,7 +14,7 @@ const RACINE = fileURLToPath(new URL('.', import.meta.url));
 
 /** Les fichiers de `hotes/pions` qui écrivent encore leur HTML sans la pose du kit (MyEdO/game#7507). */
 const PAGES_QUI_ECRIVENT_LEUR_HTML = ['atelierEmprises', 'atelierEmprises/*', 'atelierInterieur', 'avantApres', 'carteDEdition', 'climatDeVisite',
-  'ecranDeCombat', 'ecranDeLaCarte', 'editeurDuPlateau', 'galerie', 'galerieDesDecors', 'immersion', 'mainDuJoueur', 'page',
+  'ecranDeCombat', 'ecranDeLaCarte', 'ecranDeLaCarte/*', 'editeurDuPlateau', 'galerie', 'galerieDesDecors', 'immersion', 'mainDuJoueur', 'page',
   'pageDAtelierDeVille', 'pageDAventure', 'pause', 'planDeScene', 'plateau', 'plateaux', 'sceneDEdition', 'surfaceDEdition',
   'visiteDeVille'];
 
@@ -709,7 +709,7 @@ const BLOCS_LINT = [
     // #6853 — hors du banc : la surface des hôtes, les levées au lancement, un choix d'éditeur, les fautes d'auteur.
     files: ['src/noyau/**'],
     excludeFiles: ['**/*.test.*', '**/*.testkit.*', 'src/noyau/index.ts', 'src/noyau/lancementDeScenario.ts',
-      'src/noyau/sceneEditLecture.ts', 'src/noyau/validateScene.ts', 'src/noyau/effets/**'],
+      'src/noyau/sceneEditLecture.ts', 'src/noyau/validateScene/pose.ts', 'src/noyau/effets/**'],
     rules: { 'murs/quarantaine': ['error', REFUS_REDIGE] },
   },
   {
