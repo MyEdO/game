@@ -276,7 +276,7 @@ describe('Voie de la Pluie', () => {
     const [H, E] = [de('H', 'heros', 5, 5), de('E', 'ennemi', 6, 5)];
     combattre([H, E], [E]);
     tenter(H, 'voie-de-la-pluie', 45);
-    const dr = (skill: string) => [...drDesEffets(reluDans(g, H), { skill }, g().catalogue), ...drPassifs(reluDans(g, H), { skill }, g().catalogue)].reduce((n, l) => n + l.dr, 0);
+    const dr = (skill: string) => [...drDesEffets(reluDans(g, H), { skill: { id: skill } }, g().catalogue), ...drPassifs(reluDans(g, H), { skill: { id: skill } }, g().catalogue)].reduce((n, l) => n + l.dr, 0);
     // DR 2 : 1 + 2 DR, BAg 5 + 2 Rounds.
     expect([duree(H), dr('esquive'), dr('corps-a-corps')]).toEqual([[7], 3, 0]);
   });

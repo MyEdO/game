@@ -10105,7 +10105,40 @@
           "sum": "55fbb025df745b32"
         }
       ]
-    }
+    },
+    "maison": "ADE3 71 l.83 ne dit pas ce que coûte de devenir invisible : une Action en combat. « Une fois par jour » : vingt-quatre heures après la fois précédente. MyEdO/game#6255",
+    "passive": [
+      {
+        "op": "gesteOffert",
+        "minutes": 1440,
+        "sansEcheance": true,
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "inapercu",
+                "forme": "invisible",
+                "reperage": {
+                  "skill": {
+                    "id": "perception"
+                  },
+                  "difficulty": "tresDifficile"
+                },
+                "embusqueSaufTalent": {
+                  "id": "perception-de-la-magie"
+                },
+                "durationHours": {
+                  "charOf": "force-mentale"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "facilement-confus",

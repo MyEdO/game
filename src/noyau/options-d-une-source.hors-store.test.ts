@@ -16,6 +16,9 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { weaponFromItem } from '../engine/items/lots';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
+import { ciblePsy } from '../engine/psych/ciblage';
+import { sansPeurVs, sourceCombattant } from '../engine/psychology';
+import { ficheDuPorteur } from './ficheDuPorteur';
 import { ouvrirLeBanc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { jouerLesFinsDEffet, runCombatFlow } from './combat/triggeredTest';
@@ -28,6 +31,7 @@ import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { meilleureOption } from './monde/aiSpellValue';
 import { optionsAdmises } from './combat/flowEval';
+import { faitsDuLieu } from './faitsDuLieu';
 import { formesEnAttente, optionsDuSortEnAttente } from './reglagesDIncantation';
 import { idDeLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
@@ -62,7 +66,7 @@ function auCombat(cibleEn: Partial<Combatant> = {}) {
 }
 
 const narratives = (id: string, option?: string) => JSON.stringify(effectiveSpellOf({ spellId: id, ...(option ? { effetAuChoix: option } : {}) }, undefined, CAT)?.effects);
-const EPEE: ItemInstance = { uid: 'epee', label: 'Épée', kind: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', range: null, qualities: [], enc: 1, equipped: true };
+const EPEE: ItemInstance = { uid: 'epee', label: 'Épée', kind: 'melee', matiere: 'metal', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', range: null, qualities: [], enc: 1, equipped: true };
 /** Une épée en main, et ses qualités. */
 const armer = (...qualities: ItemInstance['qualities']): Partial<Combatant> => {
   const objet = { ...EPEE, qualities };
@@ -124,6 +128,18 @@ describe('Le choix se fait au lancer, une fois', () => {
     expect(qui('c').activeEffects?.flatMap((e) => e.grantedTalent ?? [])).toEqual([{ talentId: 'sans-peur', spec, enPlus: 1 }]);
   });
 
+  it('Dévotion de la Vierge Guerrière : un individu rencontré, nommé sur la fiche', () => {
+    const { banc, jouer, qui } = auCombat();
+    banc.setState((s) => ({ scene: { ...s.scene!, entities: [{ id: 'chef', kind: 'personnage', label: 'Gorthag', pos: { x: 5, y: 5 }, creature: { id: 'orc' } }] } as never, personnesVues: { [s.scene!.id]: { chef: 'Gorthag' } } as never }));
+    const choix = sort('devotion-de-la-vierge-guerriere').effects as Extract<NonNullable<ReturnType<typeof sort>['effects']>, { kind: 'choix' }>;
+    expect(optionsAdmises(choix.options, qui('l'), qui('c'), CAT, faitsDuLieu(banc.getState)).find((o) => o.id === 'individu/chef')?.label).toContain('Gorthag');
+    jouer('devotion-de-la-vierge-guerriere', 'c', 'individu/chef');
+    const spec = ciblePsy.individu('chef');
+    expect(qui('c').activeEffects?.flatMap((e) => e.grantedTalent ?? [])).toEqual([{ talentId: 'sans-peur', spec, enPlus: 1 }]);
+    expect(sansPeurVs(qui('c'), sourceCombattant(combattantDeTest({ id: 'chef' })), CAT)).toBe(true);
+    expect(ficheDuPorteur(banc.getState(), 'c')?.talents.map((x) => x.libelle)).toEqual(['Sans peur (Gorthag)']);
+  });
+
   it('Forge de Chamon : chaque Atout d’objet, et les seuls Défauts que l’arme tenue porte', () => {
     const { lancer, jouer, qui } = auCombat(armer());
     const atouts = collectionDuCatalogue('qualities', CAT).filter((q) => q.polarite === 'atout' && q.subType === 'objet').map((q) => `atout/${q.id}`);
@@ -135,6 +151,15 @@ describe('Le choix se fait au lancer, une fois', () => {
     laide.jouer('forge-de-chamon', 'c', 'defaut/laid');
     expect(laide.qui('c').weapons?.[0].removedQualities).toContain('laid');
     expect(laide.lancer('forge-de-chamon', 'c').map((o) => o.id)).toEqual(atouts);
+  });
+
+  it.each([['metal', ['pratique'], ['defaut/laid']], [undefined, [], []]] as const)('Forge de Chamon : une arme de matière %s reçoit %j et rend %j (LDB 48 l.446)', (matiere, recus, rendus) => {
+    const arme = armer({ id: 'laid' });
+    arme.items![0].matiere = matiere;
+    const { lancer, jouer, qui } = auCombat(arme);
+    expect(lancer('forge-de-chamon', 'c').map((o) => o.id).filter((id) => id.startsWith('defaut/'))).toEqual(rendus);
+    jouer('forge-de-chamon', 'c', 'atout/pratique');
+    expect((qui('c').weapons?.[0].qualities ?? []).map((q) => q.id).filter((id) => id === 'pratique')).toEqual(recus);
   });
 
   it.each([

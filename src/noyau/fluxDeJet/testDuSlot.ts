@@ -115,15 +115,15 @@ export const jetDuSlot = <P extends PendingBase, Slot extends PendingBase>(spec:
   const { cadreDuTest: cadre } = slot as Slot & Pick<RollParticipant, 'cadreDuTest'>;
   const contexte = contexteDuSlot(spec, s2, a, slot, p2);
   const genre = contexte.enDefense ? 'defense' : spec.die?.jetRelance;
-  const tenue = a && genre && relanceTenueDe(a, genre, competenceDuTest(teste), catalogueDu(s2));
+  const tenue = a && genre && relanceTenueDe(a, genre, competenceDuTest(teste)?.id, catalogueDu(s2));
   return {
     porteur: a?.id ?? null, teste, ...(cadre ? { cadre } : {}), ...(spec.die?.composeSonDR ? { composeSonDR: true as const } : {}),
     ...contexte, ...(tenue ? { relanceOfferte: tenue.offerte } : {}),
   };
 };
 export const contexteDuSlot = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, s2: Jeu, a: Combatant | undefined, slot: Slot, p2: P): ReturnType<typeof contexteDuJet> => {
-  const { contexte, psych, domaine, menace, vsStatus, competenceAdverse, autrePartie, enDefense } = slot as Slot & Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'vsStatus' | 'competenceAdverse' | 'autrePartie' | 'enDefense'>;
-  return contexteDuJet({ contexte, psych, domaine, menace: menace ?? p2.menace, vsStatus, competenceAdverse, autrePartie, enDefense, ...spec.die?.contexte?.(s2, slot, a, p2) });
+  const { contexte, psych, domaine, chaosMagic, menace, vsStatus, competenceAdverse, autrePartie, enDefense } = slot as Slot & Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'chaosMagic' | 'vsStatus' | 'competenceAdverse' | 'autrePartie' | 'enDefense'>;
+  return contexteDuJet({ contexte, psych, domaine, chaosMagic, menace: menace ?? p2.menace, vsStatus, competenceAdverse, autrePartie, enDefense, ...spec.die?.contexte?.(s2, slot, a, p2) });
 };
 /** Le jet du dé choisi ou fixé : ce qu'il teste vient de la source de l'écrivain (`die.teste`, sinon `lens.teste`).
  *  `null` : le dé n'est pas un Test. */
@@ -171,7 +171,7 @@ export const jetAVenir = <P extends PendingBase, Slot extends PendingBase>(spec:
 export const jetARelancer = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, s: JeuLu, slot: Slot, actor: Combatant | undefined, p: P): JetLuParLaRelance =>
 {
   const jet = jetDuDe(spec, s, slot, actor, p);
-  return { teste: jet?.teste, psych: jet?.psych, domaine: jet?.domaine, relanceOfferte: jet?.relanceOfferte, ...voyageDuJet(s, actor?.id, jet), ...(spec.attaque ? { attaque: { manquee: !!spec.perdu?.(slot, s) } } : {}), relance: slot.rerolled };
+  return { teste: jet?.teste, psych: jet?.psych, domaine: jet?.domaine, contexte: jet?.contexte, relanceOfferte: jet?.relanceOfferte, ...voyageDuJet(s, actor?.id, jet), ...(spec.attaque ? { attaque: { manquee: !!spec.perdu?.(slot, s) } } : {}), relance: slot.rerolled };
 };
 /** Le flux offre « +1 DR » sur ce slot (lentille, ou `bonus` sans garde ou dont la garde l'admet). */
 export const bonusOffert = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, slot: Slot): boolean => !!spec.lens || (!!spec.bonus && (!spec.bonus.guard || spec.bonus.guard(slot)));

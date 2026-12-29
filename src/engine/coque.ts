@@ -10,6 +10,9 @@ import { findTableEntryIndex, tableOuverte } from './tables';
 
 type ShipSize = EntreeDuDataset<'shipHullSizes'>['size'];
 
+/** Un pied, en mètres. */
+export const METRES_PAR_PIED = 0.3048;
+
 /** Ce qui dit la voie d'une coque : son véhicule et la voie qu'elle suit. */
 export type CoqueEnVoie = Pick<CombatantEnVoie, 'creatureId' | 'voie' | 'altitude'>;
 /** Ce qu'un trajet dit de sa voie : celle de la coque qu'il mène (`CombatantEnVoie.voie`). */
@@ -93,6 +96,12 @@ export function profilNavalDe(
 
 export function estNavire(c: Pick<Combatant, 'bodyShape' | 'creatureId'>, cat: Catalogue = catalogueDuProcessus()): boolean {
   return profilNavalDe(c, cat) !== undefined;
+}
+
+/** Les mâts du navire `c` : ceux de sa fiche (`ship.mats`), sinon les décors `mat` de son plan. HEPG 11 l.58 ; HEPG 46 l.149 ; TOS 23 l.9-21 */
+export function matsDuNavire(c: Pick<Combatant, 'bodyShape' | 'creatureId'>, cat: Catalogue): number {
+  const v = isVehicle(c) ? entreeDe('vehicles', c.creatureId, cat) : undefined;
+  return v?.ship?.mats ?? v?.amenagement?.decors?.filter((d) => d.kind === 'prop' && !!entreeDe('props', d.decor?.id, cat)?.mat).length ?? 0;
 }
 
 /** Rang des Tailles de bateau. MDG 12 l.124-131 */

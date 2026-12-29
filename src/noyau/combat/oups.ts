@@ -63,7 +63,13 @@ import {
 } from '../../engine/oups';
 import type { Maladresse, OupsResolved, DemandeDeCasse } from '../../engine/oups';
 import { lireSalveMisfire } from '../../engine/artilleryMisfire';
-import { traumaAvecConvalescence, dechirureFractureFicheId, poserLesSequelles, maxFingersLostForWeapon } from '../../engine/trauma';
+import {
+  echelleDesDeplacementsSubis,
+  traumaAvecConvalescence,
+  dechirureFractureFicheId,
+  poserLesSequelles,
+  maxFingersLostForWeapon,
+} from '../../engine/trauma';
 import { effectiveWeaponDamage, solideSaveThreshold, sauvegardeImperdable, armeSousLaConsequence } from '../../engine/weaponDamage';
 import { scatter } from '../../engine/scatter';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -622,9 +628,10 @@ export function applyShieldReaction(get: Get, set: SetFn, defender: Combatant, a
   for (const d of corpsDuCouple(battle, defender)) desengagerLeCouple(battle, attacker, d); // CRB 021 l.592
   const repousse = corpsQuiRecule(battle.combatants, attacker);
   let attend = false;
-  if (defender.pos && repousse?.pos && !isOutOfAction(attacker, cat)) {
+  const subi = repousse ? echelleDesDeplacementsSubis(repousse, cat) : 0;
+  if (subi && defender.pos && repousse?.pos && !isOutOfAction(attacker, cat)) {
     const { scene } = get();
-    const r = pushAway(scene!, sensDepuis(defender.pos, repousse.pos, echelleDe(scene)), repousse.pos, casesDeLaPoussee(scene), moveEnv(scene, battle, repousse, cat), cat);
+    const r = pushAway(scene!, sensDepuis(defender.pos, repousse.pos, echelleDe(scene)), repousse.pos, Math.floor(casesDeLaPoussee(scene) * subi), moveEnv(scene, battle, repousse, cat), cat);
     attend = r.pushed > 0 && poserLeRecul(get, set, attacker, r).attend;
   }
   journaliser(get, set, [], 'information', { extra: [evDuGeste('detail', { id: defender.id, nom: nomDe(defender) }, { verbe: 'repousserAuBouclier', cible: { id: attacker.id, nom: nomDe(attacker) } })] });

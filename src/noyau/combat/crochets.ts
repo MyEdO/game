@@ -1,4 +1,5 @@
 import { emporterHorsDuBord } from '../stationABord';
+import { echelleDesDeplacementsSubis } from '../../engine/trauma';
 import { nomDe } from '../../engine/nom';
 import { maxBy } from '../../engine/pick';
 import type { Jeu, BattleState } from '../etat';
@@ -61,15 +62,15 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Scene } from '../monde/scene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { bornesDeLaScene } from '../monde/espaceDeLaScene';
-import { placerLeCouple, positionPosee } from '../monde/spawn';
+import { placerLeCouple, positionPosee, terrainSousLeCorps } from '../monde/spawn';
 import { mountOf, riderOf, dismount, desengagerLeCouple } from '../mount';
-import { trajetDegage, trajetSubi } from '../monde/lineOfSight';
+import { trajetDegage, trajetSousTerre, trajetSubi } from '../monde/lineOfSight';
 import { adversairesEnVue } from '../visee';
 import { canalSubi, idDeSource, libelleDeSource, sourceDejaAffrontee, sansPeurVs, isPsychImmune, PSY, sourceCombattant } from '../../engine/psychology';
 import type { SourceEnVue } from '../../engine/psychology';
 import { opPsy } from '../../engine/psych/opsPsy';
 import { voileDuLieu } from '../meteoDuLieu';
-import { flyReachable, reachable, sensDepuis, tileKey, tileFromKey } from '../monde/path';
+import { flyReachable, porteeFiltree, reachable, sensDepuis, tileKey, tileFromKey } from '../monde/path';
 import type { MoveEnv, pushAway, Pt } from '../monde/path';
 import { casesDansLaPortee, distanceEntre, porteeEnCases } from '../../engine/grid';
 import { harmOfOps, FRIENDLY_FIRE_AVERSION, bestAttackEV } from '../monde/aiSpellValue';
@@ -198,7 +199,7 @@ export function crochetsDInvocation(get: Get, set: SetFn): Required<Pick<OpsCtx,
   return {
     onInvocation: (op, cible, ctx) => applySummon(get, set, ctx.caster ?? cible, op, {
       divinite: ctx.divinite,
-      issue: ctx.issue, drDIncantation: ctx.drDIncantation, jetDeLAuteur: ctx.jetDeLAuteur, drDOption: ctx.drDOption, rounds: ctx.defaultDurationRounds ?? null, jusqua: ctx.defaultUntilTime,
+      issue: ctx.issue, drDIncantation: ctx.drDIncantation, jetDeLAuteur: ctx.jetDeLAuteur, drDOption: ctx.drDOption, ...(op.durationRounds === undefined ? { rounds: ctx.defaultDurationRounds ?? null, jusqua: ctx.defaultUntilTime } : { rounds: valeurSansTirage(op.durationRounds, ctx.caster ?? cible, get().catalogue) }),
       ...(ctx.sourceSpellId ? { label: ctx.label, spellId: ctx.sourceSpellId } : {}),
       cibleId: cible.id, centre: ctx.centreDeZone ?? (op.surLaCible ? cible.pos : undefined),
     }),
@@ -317,7 +318,7 @@ export function crochetDeTeleportation(get: Get, set: SetFn): Required<Pick<OpsC
       const scene = get().scene;
       if (!scene || !cible.pos) return true;
       if (!battle) { demanderLArriveeDuDecor(get, set, ctx.caster ?? cible, cible, casesDansLaPortee(metres, echelleDe(scene)), nomDeSource(ctx)); return true; }
-      if (inBattleId(battle, cible.id) && isOutOfAction(cible, get().catalogue)) return false;
+      if (inBattleId(battle, cible.id) && (isOutOfAction(cible, get().catalogue) || (ctx.caster !== undefined && ctx.caster.id !== cible.id && !echelleDesDeplacementsSubis(cible, get().catalogue)))) return false;
       const file = battle.teleportes ?? [], lanceur = ctx.caster ?? cible;
       const { devie, survolM, ...reste } = op;
       const jouee = { ...reste, ...(devie && effectivelyHostile(lanceur, cible) ? { devie } : {}), ...(survolM === undefined ? {} : { survolM: valeurSansTirage(survolM, lanceur, get().catalogue) }) };
@@ -378,14 +379,24 @@ function arriveesPossibles(scene: Scene, b: BattleState, c: Combatant, op: OpDeT
   const ici = garanti(c.pos, c.id, 'case du téléporté'), depart = origine ?? ici;
   const possibles = (op.terrain ? reachable : flyReachable)(scene, depart, cases, op.surLOccupant ? { ...env, ...barrieresContre(scene, b, c, cat), noStop: undefined, corpsTraverses: undefined } : env, cat);
   if (origine && tileKey(origine.x, origine.y, origine.z) !== tileKey(ici.x, ici.y, ici.z)) possibles.delete(tileKey(origine.x, origine.y, origine.z));
-  if (typeof op.survolM === 'number') for (const k of [...possibles.keys()]) if (!trajetDegage(scene, depart, tileFromKey(k), op.survolM, cat)) possibles.delete(k);
-  return possibles;
+  const { survolM, terrainsFermes } = op;
+  if (typeof survolM !== 'number' && !terrainsFermes) return possibles;
+  return porteeFiltree(possibles, (k) => {
+    const p = tileFromKey(k);
+    return (typeof survolM !== 'number' || trajetDegage(scene, depart, p, survolM, cat))
+      && (!terrainsFermes || (!terrainsFermes.some((t) => t === terrainSousLeCorps(scene, p, cat)) && trajetSousTerre(scene, depart, p, terrainsFermes, cat)));
+  });
+}
+
+/** Les cases (`tileKey`) de l'empreinte du décor `id`. */
+function casesDeLEmpreinte(scene: Scene, id: string, cat: Catalogue): Set<string> {
+  const ent = decorDeLaScene(scene, id);
+  return new Set(ent ? casesDuDecor(scene, ent, cat).map((p) => tileKey(p.x, p.y, p.z)) : []);
 }
 
 /** Les occupants de l'empreinte du décor `id`, qu'il emmène. VDM 08 l.403 */
 function occupantsDuDecor(scene: Scene, b: Pick<BattleState, 'combatants'>, id: string, cat: Catalogue): Combatant[] {
-  const ent = decorDeLaScene(scene, id);
-  const cases = new Set(ent ? casesDuDecor(scene, ent, cat).map((p) => tileKey(p.x, p.y, p.z)) : []);
+  const cases = casesDeLEmpreinte(scene, id, cat);
   return b.combatants.filter((o) => o.pos && !porteParLaScene(o, cat) && cases.has(tileKey(Math.round(o.pos.x), Math.round(o.pos.y), o.pos.z)));
 }
 
@@ -455,13 +466,16 @@ function deplacerLesOccupants(battle: BattleState, scene: Scene, occupants: read
 
 /** Le décor `c` surgit en `pt` avec ce qu'il porte et ceux qui s'y trouvent. VDM 08 l.403 */
 export function teleporterLeDecor(get: Get, set: SetFn, c: Combatant, pt: Pt): void {
-  const { battle, scene, catalogue: cat } = get();
+  const { battle, scene, catalogue: cat, partyPos } = get();
   if (!scene || !c.pos) return;
-  const { x, y, z = 0 } = c.pos;
+  const { x, y, z = 0 } = c.pos, d = { dx: pt.x - x, dy: pt.y - y, dz: (pt.z ?? 0) - z };
+  const suivre = (p: Pt): Pt => ({ ...p, x: p.x + d.dx, y: p.y + d.dy, ...(d.dz ? { z: (p.z ?? 0) + d.dz } : {}) });
+  const cases = casesDeLEmpreinte(scene, c.id, cat), surLui = (p: Pt): boolean => cases.has(tileKey(Math.round(p.x), Math.round(p.y), p.z));
   const emmenes = battle ? occupantsDuDecor(scene, battle, c.id, cat) : [];
-  const apres = deplacerLEntite(scene, c.id, pt, cat);
-  set({ scene: apres });
-  if (battle) deplacerLesOccupants(battle, apres, emmenes, { dx: pt.x - x, dy: pt.y - y, dz: (pt.z ?? 0) - z }, cat);
+  const personnes = scene.entities.filter((e) => e.kind === 'personnage' && !inBattleId(battle, e.id) && surLui({ ...e.pos, z: e.z }));
+  const apres = personnes.reduce((s, e) => deplacerLEntite(s, e.id, suivre({ ...e.pos, z: e.z }), cat), deplacerLEntite(scene, c.id, pt, cat));
+  set({ scene: apres, ...(!battle && surLui(partyPos) ? { partyPos: suivre(partyPos) } : {}) });
+  if (battle) deplacerLesOccupants(battle, apres, emmenes, d, cat);
 }
 
 type OpDeTeleportation = Teleportation['op'];
@@ -664,7 +678,7 @@ function arriveeDuMoteur(get: Get, lanceur: Combatant): Pt {
 function programmerLaReconstitution(
   get: Get, set: SetFn, actor: Combatant, op: Extract<GameOp, { op: 'scheduleRespawn' }>, { echeance, nombre, blessures }: ReconstitutionTiree, source: EffectSource | undefined,
 ): EntreeDuJournal[] {
-  if (!actor.pos || actor.corpsPerdu && actor.corpsPerdu.jusqua === undefined) return [];
+  if (!actor.pos || actor.ameBannie || actor.corpsPerdu && actor.corpsPerdu.jusqua === undefined) return [];
   // LDB 76 l.11 ; #1882
   const porteur = op.creature.id === SELF_REF ? actor.porteurDeFiche : { ref: op.creature.id };
   if (!porteur) throw new Error(`[scheduleRespawn] « ${actor.id} » n'a été spawné d'aucune fiche : \`creature: { id: 'self' }\` ne peut le reconstituer (#1882)`);

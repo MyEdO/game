@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PASSE } from './laissezPasser.testkit';
 import { SANS_DEROUTE, JEU_DE_TEST_5E, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
+import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { advanceTurn } from './combat/passageDuTour';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyCast } from './combat/resolutionDuSort';
@@ -190,7 +191,7 @@ describe('Bête, Cieux et Feu', () => {
     lancer(b, 'couronne-de-flammes');
     const c = lu(b, 'mage');
     expect([skillDRBonus(c, { id: 'focalisation', spec: 'feu' } as never, { domaine: 'feu' } as never, cat(b)), skillDRBonus(c, { id: 'focalisation', spec: 'bete' } as never, { domaine: 'bete' } as never, cat(b))]).toEqual([1, 0]);
-    expect([drDe(b, 'mage', { skill: 'langue', contexte: 'incantation', domaine: 'feu' }), drDe(b, 'mage', { skill: 'langue', contexte: 'incantation', domaine: 'bete' })]).toEqual([1, 0]);
+    expect([drDe(b, 'mage', { skill: { id: 'langue' }, contexte: 'incantation', domaine: 'feu' }), drDe(b, 'mage', { skill: { id: 'langue' }, contexte: 'incantation', domaine: 'bete' })]).toEqual([1, 0]);
   });
 });
 
@@ -261,7 +262,7 @@ describe('Magie naturelle et Sorcellerie', () => {
   it('Charme protecteur : +2 DR contre la magie et la Corruption', () => {
     const b = ouvrir('5e', [mage(), loin()]);
     lancer(b, 'charme-protecteur');
-    expect(['magie', 'corruption', 'poison'].map((menace) => drDe(b, 'mage', { skill: 'calme', menace }))).toEqual([2, 2, 0]);
+    expect(['magie', 'corruption', 'poison'].map((menace) => drDe(b, 'mage', { skill: { id: 'calme' }, menace }))).toEqual([2, 2, 0]);
   });
   it('Bonne volonté : +1 DR aux Tests de Sociabilité dans la zone', () => {
     const b = ouvrir('5e', [mage(), pion('h', 'heros', 6), loin()]);
@@ -275,11 +276,20 @@ describe('Magie naturelle et Sorcellerie', () => {
     for (let i = 0; i < 5; i++) finDuRound(b, 99);
     expect(stacks(lu(b, 'e'), 'sonne')).toBe(0);
   });
+  it('Douleur paralysante : au geste répété, la cible, et non le lanceur, résiste au coup à la tête', () => {
+    const b = ouvrir('5e', [mage(), pion('e', 'ennemi', 9), loin()]);
+    lancer(b, 'malediction-de-douleur-paralysante', { sur: ['e'], choix: 'corps', de: 1 });
+    donnerUnTourNeuf(b, 'mage');
+    b.getState().jouerLeGesteOffert('mage', 'spells/malediction-de-douleur-paralysante', 'e');
+    const vus: unknown[] = [];
+    draineCascade(b.getState, 60, (e) => { if (e.target != null) vus.push([e.kind, e.actorId]); return e.target != null ? 1 : undefined; }, (e) => (e.options?.some((o) => o.key === 'tete') ? 'tete' : undefined));
+    expect([stacks(lu(b, 'e'), 'sonne') > 0, stacks(lu(b, 'mage'), 'sonne')]).toEqual([true, 0]);
+  });
   it.each([[0, 5, true], [0, 6, false], [1, 5, false]] as const)('Malédiction de malchance, %i Chance, dé %i : relancé %s', (fortune, de, relance) => {
     const b = ouvrir('5e', [mage(), pion('h', 'heros', 9, { fortune }), loin()]);
     lancer(b, 'malediction-de-malchance', { sur: ['h'] });
     expect([relanceDOffice(b.getState(), 'h', de), relanceDOffice(b.getState(), 'mage', de)]).toEqual([relance, false]);
-    expect(drDe(b, 'h', { skill: 'calme' })).toBe(-1);
+    expect(drDe(b, 'h', { skill: { id: 'calme' } })).toBe(-1);
   });
   it.each([[false, 1], [true, 6]] as const)('Malédiction de malchance posée %s : au premier dé de 5, la Résistance laisse %i Sonné', (maudite, n) => {
     const b = ouvrir('5e', [mage(), pion('e', 'ennemi', 9), loin()]);
@@ -315,7 +325,10 @@ describe('Démonologie et Chaos', () => {
     emitCombatEvent('onCrit', { get: b.getState, set: b.setState, battle: b.getState().battle, self: lu(b, 'e'), sink: () => {}, triggerCtx: { victim: lu(b, 'loin'), weapon: lame() } });
     draineCascade(b.getState, 60, () => de);
     expect(imposee()).toBe(cible);
-    for (let i = 0; i < 2; i++) finDuRound(b, 1);
+    for (let i = 0; i < 2; i++) {
+      finDuRound(b, 1);
+      draineCascade(b.getState, 60, () => 1);
+    }
     expect(imposee()).toBeUndefined();
   });
 });
@@ -339,7 +352,7 @@ describe('Miracles', () => {
   it('Secours de Rhya : +1 DR à qui n’a plus d’État', () => {
     const b = ouvrir('5e', [mage({ conditions: [{ id: 'aveugle', value: 1 }] as never }), loin()]);
     lancer(b, 'secours-de-rhya');
-    expect([hasCondition(lu(b, 'mage'), 'aveugle'), drDe(b, 'mage', { skill: 'calme' })]).toEqual([false, 1]);
+    expect([hasCondition(lu(b, 'mage'), 'aveugle'), drDe(b, 'mage', { skill: { id: 'calme' } })]).toEqual([false, 1]);
   });
   it.each([[['e', 'h'], ['e', 'h']], [['h'], ['mage']]] as const)('Comète à deux queues sur %j frappe %j', (dans, frappes) => {
     const b = ouvrir('5e', [mage(), pion('e', 'ennemi', 12), pion('h', 'heros', 13), loin()]);
@@ -382,14 +395,25 @@ describe('Miracles', () => {
 });
 
 describe('hors du Livre de base', () => {
+  it.each([
+    ['pieu-funeste-demons', 'demon', true], ['pieu-funeste-demons', 'mort-vivant', false],
+    ['pieu-funeste-morts-vivants', 'mort-vivant', true], ['pieu-funeste-morts-vivants', 'demon', false],
+  ] as const)('%s, un « %s » entre dans l’aire, son Test de Calme raté : Brisé %s (ADE3 56)', (id, groupe, brise) => {
+    const b = ouvrir('4e', [mage(), pion('x', 'ennemi', 20, { groups: [groupe] as never }), loin()]);
+    lancer(b, id, { centre: { x: 6, y: 5 }, rayon: 3 });
+    imposerLesD100(99);
+    applyZoneCrossings(b.getState, b.setState, lu(b, 'x'), { x: 20, y: 5 }, Array.from({ length: 14 }, (_x, i) => ({ x: 19 - i, y: 5 })));
+    draineCascade(b.getState, 40);
+    expect(hasCondition(lu(b, 'x'), 'brise')).toBe(brise);
+  });
   it.each([[1, true], [99, false]] as const)('Pieu funeste : qui se remet de Brisé, au Test d’Intuition jeté %i, comprend %s (ADE3 56 l.35)', (de, compris) => {
     const b = ouvrir('4e', [mage(), pion('gob', 'ennemi', 20, { groups: ['peau-verte'] as never }), loin()]);
-    lancer(b, 'pieu-funeste', { choix: 'peaux-vertes', centre: { x: 6, y: 5 }, rayon: 3 });
+    lancer(b, 'pieu-funeste-peaux-vertes', { centre: { x: 6, y: 5 }, rayon: 3 });
     imposerLesD100(99);
     applyZoneCrossings(b.getState, b.setState, lu(b, 'gob'), { x: 20, y: 5 }, Array.from({ length: 14 }, (_x, i) => ({ x: 19 - i, y: 5 })));
     draineCascade(b.getState, 40);
     expect(hasCondition(lu(b, 'gob'), 'brise')).toBe(true);
-    const dit = () => JSON.stringify(b.getState().battle!.log).includes('magically induced panic');
+    const dit = () => JSON.stringify([b.getState().journal, b.getState().battle!.log]).includes('"quoi":"sorts","nom":"gob","ids":["pieu-funeste-peaux-vertes"]');
     b.setState((s) => ({ battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => (c.id === 'gob' ? { ...c, conditions: [] } : c)) } }));
     imposerLesD100(de);
     finDuRound(b, de);

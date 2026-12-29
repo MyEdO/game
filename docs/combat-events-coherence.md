@@ -144,6 +144,9 @@ Triggers DÉFENSEURS (#6026, #6089) : `onHitTaken` (le visé est touché) et `on
 résolue, touché ou non) partent sur le visé, audience lui seul, l'attaquant en `victime` et les faits de son arme à plat
 (`faitsDeLArmeAdverse`), jamais l'arme elle-même.
 
+Triggers de l'ACTE HOSTILE : `jouerLAgression` émet `onAgression` sur l'agresseur, puis `onAgresse` sur chaque visé, l'agresseur en
+`victime`, que l'acte porte ou non.
+
 Triggers du LANCEUR (#7492) : `onSonSortDissipe` part quand son Sort est dissipé, à son lancer (`applyCast`) comme plus tard
 (`appliquerLaDissipation`), `onRituelRompu` quand son Rituel finit sans être lancé (`poursuivreLeRituel`) ; un Rituel dissipé n'émet
 que le second. `CombatEventCtx.attributs` leur joint les effets du Domaine du Sort (`effetsDesAttributs`), que `applyCast` joue aussi

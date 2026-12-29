@@ -27,6 +27,8 @@ import type { Combatant, LigneDeSource } from '../engine/types';
 import { accueilDuGroupe } from './accueil';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { EtatDeJeu } from './etat';
+import { conditionCtxDe } from './bourseFlow';
+import { porteurDuFlow } from './compagnies';
 import { faitsDuLieu, type EtatDuLieu } from './faitsDuLieu';
 import { etapeDActivite } from './interlude/activite';
 import { voileDuLieu } from './meteoDuLieu';
@@ -109,7 +111,7 @@ export function partieDuPorteur(s: PartieLue, c: Combatant, jet: Pick<JetDUneFic
   const chef = s.battle && drDuChefDeGuerreEnVue(s.battle, s.scene, voileDuLieu(s, c), c, jet.teste, cat);
   return {
     monture: sourcesDeMonture(s.battle?.combatants, c, cat), incantationAdverse: inversionsDeLIncantation(s, c, jet.teste, cat), whenHolds: conditionsTenues(s, cadre),
-    milieux: () => milieuxDuTest(s, c.id, jet.teste, cadre?.activite), ...(chef ? { aLaReussite: [chef] } : {}),
+    milieux: () => milieuxDuTest(s, c.id, jet.teste, cadre?.activite), monde: () => conditionCtxDe(s, porteurDuFlow(s, c.id)?.compagnie).monde, ...(chef ? { aLaReussite: [chef] } : {}),
     requete: { ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}), ...requeteDuTesteur(s, c.id, jet.contexte) },
   };
 }

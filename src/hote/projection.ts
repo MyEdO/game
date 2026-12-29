@@ -19,7 +19,7 @@ import { HAUTEUR_D_ARETE, TH, TW } from '../geometry/iso';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { listeEt, t } from '../i18n';
-import { texteDeLaRevelation } from './journal';
+import { texteDeLaRevelation } from './journalDesRevelations';
 import { versionDeLaBibliotheque } from '../data/versionDataset';
 import type { PlayerText } from '../i18n/playerText';
 import { avecSigne } from '../lib/avecSigne';
