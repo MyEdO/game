@@ -2169,7 +2169,10 @@
     "rangement": {
       "id": "ceinture_d"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "metauxEtGemmes": [
+      "fer"
+    ]
   },
   {
     "id": "hache-naine",
@@ -8373,7 +8376,10 @@
         }
       }
     ],
-    "matiere": "metal"
+    "matiere": "metal",
+    "metauxEtGemmes": [
+      "etain"
+    ]
   },
   {
     "id": "cruche",
@@ -16333,7 +16339,10 @@
           }
         ]
       }
-    }
+    },
+    "metauxEtGemmes": [
+      "malepierre"
+    ]
   },
   {
     "id": "malepierre-raffinee",
@@ -16408,7 +16417,10 @@
           }
         ]
       }
-    }
+    },
+    "metauxEtGemmes": [
+      "malepierre"
+    ]
   },
   {
     "id": "mystracine",
@@ -21185,6 +21197,60 @@
     ]
   },
   {
+    "id": "cristal-de-lumiere",
+    "type": "trappings",
+    "label": "Cristal de lumière",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "passive": [
+      {
+        "op": "light",
+        "radiusM": 20,
+        "tone": {
+          "id": "lanterne"
+        }
+      }
+    ],
+    "price": null,
+    "maison": "Cristal de quartz gravé de la Rune de Lumière (ADE I 05 l.349 ; ACE 08 l.30). Il éclaire comme une lanterne : son rayon est celui de la Lanterne à chaque édition (LDB 74 ; CRB 100 l.58). Le livre n'imprime ni prix, ni Disponibilité, ni Encombrement : Enc 0, sans vente.",
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 66,
+      "note": "ADE I 05 l.349"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 316,
+          "note": "CRB 100 l.58"
+        },
+        "passive": [
+          {
+            "op": "light",
+            "radiusM": 10,
+            "tone": {
+              "id": "lanterne"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "torche",
     "type": "trappings",
     "label": "Torche",
@@ -21631,6 +21697,9 @@
     "damage": null,
     "qualities": [],
     "price": null,
+    "enMetal": {
+      "id": "epee"
+    },
     "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.771) : Encombrement posé sur le repère Épée, Enc 1 (LDB 61 l.11).",
     "source": {
       "book": "livre-de-base",
@@ -23363,7 +23432,10 @@
         }
       }
     ],
-    "matiere": "metal"
+    "matiere": "metal",
+    "metauxEtGemmes": [
+      "plomb"
+    ]
   },
   {
     "id": "caillou",
@@ -25066,7 +25138,10 @@
     "rangement": {
       "id": "dos"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "metauxEtGemmes": [
+      "malepierre"
+    ]
   },
   {
     "id": "bouclier-de-jezail",
@@ -25420,7 +25495,10 @@
         }
       }
     ],
-    "matiere": "metal"
+    "matiere": "metal",
+    "metauxEtGemmes": [
+      "malepierre"
+    ]
   },
   {
     "id": "trident-de-triton",
@@ -25898,7 +25976,10 @@
     "rangement": {
       "id": "dos"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "metauxEtGemmes": [
+      "malepierre"
+    ]
   },
   {
     "id": "etoile-de-malepierre",
@@ -31055,7 +31136,10 @@
     "rangement": {
       "id": "dos"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "metauxEtGemmes": [
+      "fer"
+    ]
   },
   {
     "id": "grande-massue-ogre",
@@ -31489,7 +31573,10 @@
       "book": "archives-de-l-empire-2",
       "page": 29,
       "note": "ADE II 02 l.686"
-    }
+    },
+    "metauxEtGemmes": [
+      "plomb"
+    ]
   },
   {
     "id": "boulet-crache-plomb",
@@ -31543,7 +31630,10 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 29
-    }
+    },
+    "metauxEtGemmes": [
+      "plomb"
+    ]
   },
   {
     "id": "pansiere-ogre",
@@ -32526,7 +32616,10 @@
     "maison": "ADE II 04 l.442 décrit un bâton court d’environ 30 centimètres, sans profil d’arme : il frappe comme une Arme improvisée (LDB 62 l.31).",
     "artefact": {
       "id": "baguette"
-    }
+    },
+    "metauxEtGemmes": [
+      "jade"
+    ]
   },
   {
     "id": "baguette-de-jais",
@@ -32589,7 +32682,10 @@
     "maison": "ADE II 04 l.442 décrit un bâton court d’environ 30 centimètres, sans profil d’arme : il frappe comme une Arme improvisée (LDB 62 l.31).",
     "artefact": {
       "id": "baguette"
-    }
+    },
+    "metauxEtGemmes": [
+      "jais"
+    ]
   },
   {
     "id": "baguette-tellurique",
@@ -34084,7 +34180,10 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 167
-    }
+    },
+    "metauxEtGemmes": [
+      "saphir"
+    ]
   },
   {
     "id": "mortegemme",
@@ -34236,7 +34335,10 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 167
-    }
+    },
+    "metauxEtGemmes": [
+      "rubis"
+    ]
   },
   {
     "id": "pierre-d-or",
@@ -34274,7 +34376,10 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 167
-    }
+    },
+    "metauxEtGemmes": [
+      "or"
+    ]
   },
   {
     "id": "cristal-de-brume",
@@ -35983,7 +36088,10 @@
     "consequences": [
       "consequences-de-l-or"
     ],
-    "matiere": "metal"
+    "matiere": "metal",
+    "metauxEtGemmes": [
+      "or"
+    ]
   },
   {
     "id": "ornements-d-or",
@@ -36024,7 +36132,10 @@
     "consequences": [
       "consequences-de-l-or"
     ],
-    "matiere": "metal"
+    "matiere": "metal",
+    "metauxEtGemmes": [
+      "or"
+    ]
   },
   {
     "id": "gemmes-douze-joyaux",
@@ -36161,6 +36272,9 @@
     "valeurDeRevente": true,
     "consequences": [
       "consequences-de-l-obsinite"
+    ],
+    "metauxEtGemmes": [
+      "obsinite"
     ]
   },
   {
@@ -37445,7 +37559,10 @@
     },
     "rangement": {
       "id": "ceinture_avant"
-    }
+    },
+    "metauxEtGemmes": [
+      "malepierre"
+    ]
   },
   {
     "id": "besicles-de-technomage",
@@ -37787,7 +37904,10 @@
     },
     "rangement": {
       "id": "ceinture_avant"
-    }
+    },
+    "metauxEtGemmes": [
+      "malepierre"
+    ]
   },
   {
     "id": "maletabac-a-priser",
@@ -37977,6 +38097,9 @@
     },
     "typesDeDegats": [
       "contondant"
+    ],
+    "metauxEtGemmes": [
+      "obsinite"
     ]
   },
   {
@@ -38037,6 +38160,9 @@
     },
     "typesDeDegats": [
       "contondant"
+    ],
+    "metauxEtGemmes": [
+      "obsinite"
     ]
   },
   {
@@ -39120,7 +39246,10 @@
     },
     "artefact": {
       "id": "talisman"
-    }
+    },
+    "metauxEtGemmes": [
+      "ambre"
+    ]
   },
   {
     "id": "drakesmalice",
@@ -41372,7 +41501,10 @@
     "artefact": {
       "id": "talisman"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "metauxEtGemmes": [
+      "argent"
+    ]
   },
   {
     "id": "amulette-de-jade",
@@ -41428,7 +41560,10 @@
     },
     "rangement": {
       "id": "ceinture_avant"
-    }
+    },
+    "metauxEtGemmes": [
+      "jade"
+    ]
   },
   {
     "id": "griffon-de-jade",
@@ -41478,7 +41613,10 @@
     },
     "rangement": {
       "id": "ceinture_avant"
-    }
+    },
+    "metauxEtGemmes": [
+      "jade"
+    ]
   },
   {
     "id": "baton-de-commandement",
@@ -42511,7 +42649,10 @@
           "sum": "697f213388f2e91e"
         }
       ]
-    }
+    },
+    "metauxEtGemmes": [
+      "obsidienne"
+    ]
   },
   {
     "id": "pierre-de-l-aube",
@@ -42623,7 +42764,10 @@
           "sum": "3fa05584d8966707"
         }
       ]
-    }
+    },
+    "metauxEtGemmes": [
+      "opale"
+    ]
   },
   {
     "id": "graine-de-renaissance",
@@ -42743,7 +42887,10 @@
         }
       ]
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "metauxEtGemmes": [
+      "cuivre"
+    ]
   },
   {
     "id": "amulette-d-argent-vertueux",
@@ -42808,7 +42955,10 @@
         }
       ]
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "metauxEtGemmes": [
+      "argent"
+    ]
   },
   {
     "id": "charme-du-voyageur",
@@ -44103,7 +44253,10 @@
           "sum": "eb0285685b7333bb"
         }
       ]
-    }
+    },
+    "metauxEtGemmes": [
+      "rubis"
+    ]
   },
   {
     "id": "pieces-de-creature",
@@ -46030,7 +46183,10 @@
       "page": 95,
       "note": "DPG 25 l.73"
     },
-    "horsCommerce": true
+    "horsCommerce": true,
+    "metauxEtGemmes": [
+      "gromril"
+    ]
   },
   {
     "id": "heaume-ouvert-en-gromril",
@@ -46081,7 +46237,10 @@
       "page": 95,
       "note": "DPG 25 l.74"
     },
-    "horsCommerce": true
+    "horsCommerce": true,
+    "metauxEtGemmes": [
+      "gromril"
+    ]
   },
   {
     "id": "brassards-en-gromril",
@@ -46127,7 +46286,10 @@
       "page": 95,
       "note": "DPG 25 l.75"
     },
-    "horsCommerce": true
+    "horsCommerce": true,
+    "metauxEtGemmes": [
+      "gromril"
+    ]
   },
   {
     "id": "jambieres-en-gromril",
@@ -46181,7 +46343,10 @@
       "page": 95,
       "note": "DPG 25 l.76"
     },
-    "horsCommerce": true
+    "horsCommerce": true,
+    "metauxEtGemmes": [
+      "gromril"
+    ]
   },
   {
     "id": "heaume-en-gromril",
@@ -46235,7 +46400,10 @@
       "page": 95,
       "note": "DPG 25 l.77"
     },
-    "horsCommerce": true
+    "horsCommerce": true,
+    "metauxEtGemmes": [
+      "gromril"
+    ]
   },
   {
     "id": "eclat-de-pierre-gardienne",
@@ -46380,7 +46548,10 @@
         }
       ]
     },
-    "maison": "Encombrement et prix que le livre n’imprime pas (HEPG 45 l.41, l.175) : nul, hors commerce. Valeur maison révisable."
+    "maison": "Encombrement et prix que le livre n’imprime pas (HEPG 45 l.41, l.175) : nul, hors commerce. Valeur maison révisable.",
+    "metauxEtGemmes": [
+      "ithilmar"
+    ]
   },
   {
     "id": "bidon-d-eau-pressurise",
@@ -47568,7 +47739,10 @@
       "book": "skarok-and-a-hard-place",
       "page": 7,
       "note": "SHP 06 l.23"
-    }
+    },
+    "metauxEtGemmes": [
+      "obsidienne"
+    ]
   },
   {
     "id": "missile-tonnerre-de-feu",
@@ -48345,10 +48519,11 @@
         "radiusM": 10,
         "tone": {
           "id": "chandelle"
-        }
+        },
+        "feu": true
       }
     ],
-    "maison": "Ses douilles portent des bougies (DPG 25 l.83) : porté, il éclaire comme une Bougie (LDB 74 l.18), sans en compter la consommation."
+    "maison": "Ses douilles portent des bougies (DPG 25 l.83) : porté, il éclaire comme une Bougie (LDB 74 l.18), sans en compter la consommation. Ses bougies soufflées, son porteur les rallume en une minute."
   },
   {
     "id": "plate-forme-de-pavois",
@@ -48572,6 +48747,9 @@
           "flat": 3
         }
       }
+    ],
+    "metauxEtGemmes": [
+      "cuivre"
     ]
   },
   {
@@ -53363,7 +53541,10 @@
         }
       ]
     },
-    "maison": "La table des Produits alchimiques (VDM 03 l.689) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client."
+    "maison": "La table des Produits alchimiques (VDM 03 l.689) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client.",
+    "metauxEtGemmes": [
+      "argent"
+    ]
   },
   {
     "id": "vessie-de-gaz-porteur",
@@ -54369,7 +54550,10 @@
         }
       ]
     },
-    "maison": "Le prix est cent fois celui du matériau brut (VDM 03 l.740, l.761). Encombrement, Disponibilité et Difficulté de trouver un client : valeurs maison révisables. Ses 2 DR vont au Test d’Orientation dont la scène dit qu’il localise un lieu magique."
+    "maison": "Le prix est cent fois celui du matériau brut (VDM 03 l.740, l.761). Encombrement, Disponibilité et Difficulté de trouver un client : valeurs maison révisables. Ses 2 DR vont au Test d’Orientation dont la scène dit qu’il localise un lieu magique.",
+    "metauxEtGemmes": [
+      "argent"
+    ]
   },
   {
     "id": "prisme-de-pouvoir",

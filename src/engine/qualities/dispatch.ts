@@ -699,9 +699,8 @@ export function qualityDamageStep(
   // de l'arme (maxUnits / plusUnits) — pas ceux conférés par la Taille (`extra`).
   const tiring = resolveQualities(w, cat).some((r) => r.passive.some((op) => op.op === 'weaponDamageMod' && op.chargeGated)) && !ctx.charged;
   const armOps: Extract<GameOp, { op: 'weaponDamageMod' }>[] = [];
-  for (const r of resolveQualities(w, cat))
-    for (const op of r.passive)
-      if (op.op === 'weaponDamageMod' && joueSurLeCoup(op, coup, cat) && !(tiring && (op.mode === 'maxUnits' || op.plusUnits))) armOps.push(op);
+  for (const op of weaponPassiveOps(w, cat, coup))
+    if (op.op === 'weaponDamageMod' && !(tiring && (op.mode === 'maxUnits' || op.plusUnits))) armOps.push(op);
   // Qualités conférées hors arme (Taille → Percutante, etc.) : non gatées par Épuisante. `extra` = ids stables.
   const extraOps: Extract<GameOp, { op: 'weaponDamageMod' }>[] = [];
   for (const id of extra)

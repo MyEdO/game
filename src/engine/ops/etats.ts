@@ -15,17 +15,27 @@ import { completerLElan, elanDe, faitDElan, gagnerLElan, perdreLElan } from '../
 import { crediterLaReserve } from '../magic';
 import { viseLeGroupe } from '../faitsDOp';
 import { vapeursPercees } from '../perception';
-import { entreeSansObjet, etatARetirer } from './sansObjet';
+import { entreeSansObjet, etatARetirer, estDesSymptomes } from './sansObjet';
 import { clearGrapple, empoigner, peutEtreEmpoigne } from '../grapple';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { typeAttenueA } from '../typesDeDegats';
-import { type PoseDEtat, etatReserveALaMagie, exceptionDeLEtat, hasCondition, pionsPortes, porteUnPionDe, poserLEtat, retirerLEtat } from '../conditions';
+import {
+  type PoseDEtat,
+  etatReserveALaMagie,
+  exceptionDeLEtat,
+  hasCondition,
+  pionsPortes,
+  porteUnPionDe,
+  poserLEtat,
+  retirerLEtat,
+  retirerLesPions,
+} from '../conditions';
 import { slBonus } from '../formule';
 import { isVehicle } from '../coque';
 import { refLabel as libelleDeRef } from '../../data/schemas/catalogue/libelles';
 import { domaineDeLaSource } from './passifs';
 import { type Duration, jusquALaFinDuTourDe } from '../duration';
-import { nomDeSource, sourceDuLot } from '../faits';
+import { nomDeSource, sourceDuLot, type Applique } from '../faits';
 import { garanti } from '../../lib/garanti';
 import { applyActiveEffect } from '../effetsActifs';
 import type { Combatant } from '../types';
@@ -151,6 +161,12 @@ export const OPS_DES_ETATS = {
       const autre = garanti(ctx.caster, o.op, 'autre partie de la prise');
       clearGrapple(target, autre);
       for (const x of [target, autre]) if (!x.grapplingWith?.length) absorber(retirerLEtat(x, garanti(o.id, o.op, 'État de la prise').id, 'tous', cat, sourceDuLot(ctx)));
+      return;
+    }
+    if (o.desSymptomes) {
+      const { desSymptomes } = o, lignes: Applique = [];
+      retirerLesPions(target, (p) => estDesSymptomes(p, desSymptomes), lignes, cat);
+      absorber(lignes);
       return;
     }
     const id = etatARetirer(target, o)!; // `opSansObjet` : un État retirable est porté

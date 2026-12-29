@@ -72,6 +72,7 @@ import { effectiveChar, effectiveMaxWounds } from '../engine/characteristics';
 import { skillBaseValue, skillCharKeyById } from '../engine/skills';
 import { talentMaxLabel } from '../engine/careerSlots';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { qualitesALaNaissance } from '../data/schemas/catalogue/objets';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { avecSigne } from '../lib/avecSigne';
@@ -83,7 +84,7 @@ import {
   careerLabelFor,
   charAbr,
   fabricationAtouts,
-  findQualityById,
+  qualityRefLabel,
   refLabel,
   starDie,
   tableDeCarrieres,
@@ -316,7 +317,7 @@ describe('l’hôte compose la création depuis ses données', () => {
   it('un emplacement à Atouts dit chaque combinaison par ses Atouts', () => {
     avecDotations(CARRIERE_FIXTURE, DOTATIONS_FIXTURE, () => {
       const d = withCareer(humain(7), CARRIERE_FIXTURE);
-      expect(de<Choix>(d, 'trappings', adresseDeCreation.dotation([7, 0])).valeurs.map((b) => b.libelle)).toEqual(fabricationAtouts().map((id) => findQualityById(id)!.label));
+      expect(de<Choix>(d, 'trappings', adresseDeCreation.dotation([7, 0])).valeurs.map((b) => b.libelle)).toEqual(fabricationAtouts().map((id) => qualityRefLabel(qualitesALaNaissance([id], catalogueDuProcessus())[0])));
     });
   });
 

@@ -626,6 +626,8 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   interlocuteur, après sa réplique, les deux derniers faits du monde sur ces sujets (`src/noyau/nouvelles.ts`), ou dire
   qu'il n'y en a pas. La réplique (`desc`) n'est alors qu'un geste ou une entrée en matière ; ce que le groupe a fait, ce
   qui s'est passé où il se tient et un lieu qu'il ignore ne se racontent pas (MyEdO/game#7917).
+- **Le mensonge** — un nœud de dialogue qui porte `mensonge` est une réplique que son interlocuteur sait fausse : la Prière
+  « Justice aveugle » le dit à qui sonde cette personne (op `reveler`, champ `mensonge`).
 - **Le caractère d'un compagnon** — sous la règle `caractere-des-compagnons`, qui s'engage à gages arrive avec un trait et
   une manie, et connaît un autre engagé du groupe (`src/noyau/caractereDesCompagnons.ts`). Une personne de la scène que l'on
   peut engager porte le sien : `tirage`, le générateur `caractere` et ses dés ; montrée sans son nom, l'Effet

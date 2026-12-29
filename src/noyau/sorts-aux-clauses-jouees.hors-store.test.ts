@@ -5,6 +5,7 @@
 import { dureeEnMinutes } from './monde/zones.testkit';
 import { describe, expect, it } from 'vitest';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { effectiveChar } from '../engine/characteristics';
 import { severiteDuPorteur } from '../engine/critical';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -14,11 +15,12 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { cibleDuTest, jeterLeDe, type JetDeTest } from '../engine/tests';
 import { drDuPorteur, type JetDUneFiche } from '../engine/apportsDeLaFiche';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import { imposerLesD100 } from './battleRng.testkit';
+import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { runFlow } from './effets/effets';
 import { testFlow } from './monde/flow';
 import { chancesDuJet } from './soldeDuJet';
-import { jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
+import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
+import { cliquerSurLeCombattant } from './combatOrParty';
 import { COND, combatTestPenalty, conditionGating, drDesEffets, poserLEtat, stacks, testStatePenaltyParts } from '../engine/conditions';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
@@ -29,15 +31,17 @@ import { sommeDesModificateursDR, type Combatant, type ItemInstance } from '../e
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { castCommitZone } from './combat/lancement';
 import { contexteDeQuiSOppose } from '../engine/decisionDuTest';
-import { draineEtapes } from './cascade.testkit';
+import { draineCascade, draineEtapes } from './cascade.testkit';
+import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { lancerLeGesteOffert } from './consumableFlow';
 import { actionDePlusOfferte } from './endTurnGuard';
 import { alliesAPorteeDeVoix } from './monde/commandTeam';
 import { auCombat, CAT, dits, incanter, MORT_VIVANT, repondre, sort, valider } from './optionsDeSurincantation.testkit';
 import { mettreLeMJ, type Banc } from './banc.testkit';
+import { cat, loin, lu, mage, ouvrir, pion } from './sortsJoues.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
-import { idDeLIncantation } from './incantation.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 
 const objet = (id: string, plus: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id, ...plus });
@@ -66,7 +70,7 @@ function lancer(combat: ReturnType<typeof auCombat>, id: string, cible: string, 
 const jet = <T extends JetDeTest['teste']>(porteur: string, teste: T, plus: Partial<JetDeTest> = {}): JetDeTest & { readonly teste: T } => ({ ...plus, porteur, teste });
 /** La cible à 50 de `c`, sous ce que ses effets donnent au Test `j`, comme la compose la ligne du jet. */
 const cibleDe = (c: Combatant, { teste, attaque, ...q }: JetDUneFiche) => {
-  const ctx = { ...q, skill: teste.skill?.id, attaque: attaque?.mode };
+  const ctx = { ...q, skill: teste.skill, attaque: attaque?.mode };
   return cibleDuTest(50, 'intermediaire', combatTestPenalty(c, ctx, CAT), undefined, sommeDesModificateursDR(drDesEffets(c, ctx, CAT)));
 };
 /** Le DR et le dé du Test `j` de `c`, le dé à 35. */
@@ -120,7 +124,17 @@ describe('Poids des années (VDM 09 l.447-450)', () => {
   });
 
   it('épargne les créatures végétales', () => {
-    expect(JSON.stringify(sort('poids-des-annees').effects)).toContain('"exceptGroups":["demon","mort-vivant","farfadets-dryades-lemures-et-hommes-arbres"]');
+    /** Les Caractéristiques perdues par la créature du groupe `groupe`, vieillie, son Calme raté. */
+    const vieillie = (groupe: string) => {
+      const combat = auCombat({ id: 'c', x: 3, plus: { groups: [groupe] } });
+      const total = () => effectiveChar(combat.qui('c'), 'force', CAT) + effectiveChar(combat.qui('c'), 'endurance', CAT);
+      const avant = total();
+      incanter(combat, 'poids-des-annees', 'c');
+      valider(combat.banc);
+      lesDesA(99, 99, () => draineCascade(combat.banc.getState, 20, undefined, (e) => (e.options?.some((o) => o.key === 'creature') ? 'creature' : undefined)));
+      return avant - total() > 0;
+    };
+    expect(['humain', 'demon', 'mort-vivant', 'farfadets-dryades-lemures-et-hommes-arbres'].map(vieillie)).toEqual([true, false, false, false]);
   });
 });
 
@@ -208,9 +222,29 @@ describe('Les ajouts au prochain Test (VDM 05 l.435, l.486 ; VDM 07)', () => {
     expect(tester(qui('c'), perception)).toEqual([2, 35]);
   });
 
-  it('Réfraction prismatique : +1 DR à une seule Incantation du Domaine, sous 2 Rounds', () => {
-    expect(opsEcrites(sort('refraction-prismatique-de-habermas').effects, 'testMod')).toContainEqual(
-      { op: 'testMod', amount: 1, unite: 'dr', contexte: 'incantation', domains: ['$arg'], usage: 'prochain', durationRounds: 2 });
+  it('Réfraction prismatique : le Sort échu, +1 DR à la prochaine Incantation du vent choisi, une fois (VDM 05)', () => {
+    /** Les DR de trois Incantations de suite, le Round d'après, la Réfraction lancée ou non. */
+    const trois = (refractee: boolean): number[] => {
+      const combat = auCombat({ id: 'c', x: 3 }, { id: 'loin', x: 12 });
+      const { banc } = combat;
+      if (refractee) { incanter(combat, 'refraction-prismatique-de-habermas'); valider(banc); }
+      franchirLeRound(banc, banc.getState().battle!.order);
+      if (refractee) repondre(banc, 'couleur/feu');
+      lancerLeRoundDu(banc);
+      return ['poids-des-annees', 'sang-bouillant', 'cuisson-instantanee'].map((id) => {
+        donnerUnTourNeuf(banc, 'l');
+        combat.qui('l').focus = { spell: id, dr: sort(id).cn } as Combatant['focus'];
+        banc.getState().incanterLeSort('l', id);
+        if (!incantationEnCours(banc.getState())) cliquerSurLeCombattant(banc.getState, 'c', { confirm: true });
+        lesDesA(5, 13, () => jeterLIncantation(banc.getState()));
+        const { sl } = incantationEnCours(banc.getState())!.result!;
+        valider(banc);
+        draineCascade(banc.getState, 40);
+        return sl;
+      });
+    };
+    const temoin = trois(false);
+    expect(trois(true).map((dr, i) => dr - temoin[i])).toEqual([0, 1, 0]);
   });
 
   it('l’ajout d’un Domaine ne vaut qu’à une Incantation de ce Domaine', () => {
@@ -220,6 +254,48 @@ describe('Les ajouts au prochain Test (VDM 05 l.435, l.486 ; VDM 07)', () => {
     expect(tester(qui('l'), jet('l', LANGUE))).toEqual([2, 35]);
     expect(tester(qui('l'), jet('l', LANGUE, { contexte: 'incantation', domaine: 'feu' }))).toEqual([3, 35]);
     expect(tester(qui('l'), jet('l', LANGUE, { contexte: 'incantation', domaine: 'feu' }))).toEqual([2, 35]);
+  });
+
+  describe.each(['4e', '5e'] as const)('l’Incantation refaite garde les DR de celle qu’elle remplace, au cœur %s', (coeur) => {
+    /** Les DR de l'Incantation au dé `de`, `refaite` ensuite, puis ceux du Sort d'après, le lanceur sous un ajout ou non. */
+    const incantations = (ajout: boolean, de: number, refaite: (b: Banc) => void): number[] => {
+      const lanceur = mage({
+        fortune: 5, resilience: 5, characteristics: { 'force-mentale': 40, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 40 } as never,
+        skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 45 }], spells: ['carreau'], weapons: [armeDeTest('dague')],
+      });
+      const b = ouvrir(coeur, [lanceur, pion('c', 'ennemi', 6, { weapons: [armeDeTest('dague')] }), loin()]);
+      const jeter = (d: number) => {
+        donnerUnTourNeuf(b, 'mage');
+        lu(b, 'mage').focus = { spell: 'carreau', dr: 9 } as Combatant['focus'];
+        b.getState().incanterLeSort('mage', 'carreau');
+        if (!incantationEnCours(b.getState())) cliquerSurLeCombattant(b.getState, 'c', { confirm: true });
+        lesDesA(5, d, () => jeterLIncantation(b.getState()));
+      };
+      const dr = () => incantationEnCours(b.getState())!.result!.sl;
+      if (de === 91) applyOps(lu(b, 'mage'), [{ op: 'grantReverseToken' }], { idNeuf: idsDeTest, auteurId: null, catalogue: cat(b), label: 'Jeton' });
+      if (ajout) poser(lu(b, 'mage'), { op: 'testMod', amount: 1, unite: 'dr', contexte: 'incantation', usage: 'prochain' });
+      jeter(de);
+      const premier = dr();
+      refaite(b);
+      const second = dr();
+      valider(b);
+      jeter(13);
+      return [premier, second, dr()];
+    };
+    const refaites: [string, number, (b: Banc) => void][] = [
+      ['relance', 97, (b) => lesDesA(5, 13, () => b.getState().jetRelancer('cascade', idDeLIncantation(b.getState())))],
+      ['dé fixé', 97, (b) => b.getState().jetImposerLeResultat('cascade', 13, idDeLIncantation(b.getState()))],
+    ];
+    const refaitesAu4e: typeof refaites = [
+      ['dé choisi', 97, (b) => { b.getState().jetForcerLaReussite('cascade', idDeLIncantation(b.getState())); b.getState().jetImposerLeResultat('cascade', 13, idDeLIncantation(b.getState())); }],
+      ['réussite forcée', 97, (b) => b.getState().jetForcerLaReussite('cascade', idDeLIncantation(b.getState()))],
+      ['inversion', 91, (b) => b.getState().jetInverser('cascade', idDeLIncantation(b.getState()))],
+    ];
+    it.each([...refaites, ...(coeur === '4e' ? refaitesAu4e : [])])('%s : l’ajout d’un seul usage compte une fois, et plus au Sort suivant (LDB 12 l.40, l.42 ; LDB 17 l.68)', (_, de, refaite) => {
+      const [temoin, aide] = [false, true].map((ajout) => incantations(ajout, de, refaite));
+      expect(temoin[1], 'prémisse : le raté s’est refait').toBeGreaterThan(temoin[0]);
+      expect(aide.map((x, i) => x - temoin[i])).toEqual([1, 1, 0]);
+    });
   });
 
   it('Prémonition : ± 10 au prochain Test choisi, un seul effet à la fois', () => {
@@ -321,7 +397,7 @@ describe('Les contextes de Test nommés', () => {
 
   it('Traversée rapide : +10 pour éviter Empêtré, porté par les Tests dont l’échec le pose (VDM 11 l.475)', () => {
     const { qui } = choisir(auCombat({ id: 'c', x: 3 }), 'traversee-rapide', 'l');
-    const lignes = (contexte?: 'empetre') => testStatePenaltyParts(qui('l'), 'esquive', contexte ? { contexte } : {}, CAT).reduce((n, l) => n + l.value, 0);
+    const lignes = (contexte?: 'empetre') => testStatePenaltyParts(qui('l'), { id: 'esquive' }, contexte ? { contexte } : {}, CAT).reduce((n, l) => n + l.value, 0);
     expect([lignes(), lignes('empetre')]).toEqual([0, 10]);
   });
 });
@@ -452,7 +528,7 @@ describe('Les clauses sous un choix', () => {
     const sons = (['c>l', 'c>loin', 'loin>c'] as const).filter((p) => { const [de, vers] = p.split('>'); return sonParvient(qui(de), qui(vers)); });
     expect(sons).toEqual([]);
     expect(sansVoix(qui('c'), CAT)).toBeNull();
-    const magie = (id: string) => [...drDesEffets(qui(id), { skill: 'langue', contexte: 'incantation' }, CAT), ...drDuPorteur(qui(id), { teste: LANGUE, contexte: 'incantation' }, false, {}, CAT).toute].map((l) => [l.dr, l.ref?.id]);
+    const magie = (id: string) => [...drDesEffets(qui(id), { skill: { id: 'langue' }, contexte: 'incantation' }, CAT), ...drDuPorteur(qui(id), { teste: LANGUE, contexte: 'incantation' }, false, {}, CAT).toute].map((l) => [l.dr, l.ref?.id]);
     expect([magie('l'), magie('c'), magie('loin')]).toEqual([[[-3, 'silence']], [[-3, 'silence']], []]);
   });
 

@@ -27,7 +27,9 @@
     "source": {
       "book": "livre-de-base",
       "page": 184
-    }
+    },
+    "sousLaTenue": true,
+    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 04 l.533)."
   },
   {
     "id": "corpulent",
@@ -190,7 +192,9 @@
     "source": {
       "book": "livre-de-base",
       "page": 184
-    }
+    },
+    "sousLaTenue": true,
+    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 04 l.533)."
   },
   {
     "id": "bouche-supplementaire",
@@ -432,7 +436,9 @@
     "source": {
       "book": "livre-de-base",
       "page": 184
-    }
+    },
+    "sousLaTenue": true,
+    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 04 l.533)."
   },
   {
     "id": "court-sur-pattes",
@@ -1317,7 +1323,9 @@
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 147
-    }
+    },
+    "sousLaTenue": true,
+    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 04 l.533)."
   },
   {
     "id": "cretin",
@@ -1385,7 +1393,9 @@
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 147
-    }
+    },
+    "sousLaTenue": true,
+    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 04 l.533)."
   },
   {
     "id": "tete-bestiale-chien",
@@ -2257,7 +2267,9 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
-    }
+    },
+    "sousLaTenue": true,
+    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 04 l.533)."
   },
   {
     "id": "visage-sans-traits",
@@ -3138,7 +3150,9 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
-    }
+    },
+    "sousLaTenue": true,
+    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 04 l.533)."
   },
   {
     "id": "peau-transparente",
@@ -3293,7 +3307,9 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 68
-    }
+    },
+    "sousLaTenue": true,
+    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 04 l.533)."
   },
   {
     "id": "ailes",

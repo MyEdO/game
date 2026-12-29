@@ -54,8 +54,7 @@ export function competencesDesignees(list: readonly SkillRef[] | undefined, seed
 export function talentsDesignes(list: readonly TalentDeProfil[], competences: readonly RefDesignee[], seed: string, des: SourceDeDes, cat: Catalogue): TalentRef[] {
   return list.flatMap(({ choix, ...ref }, i): TalentRef[] => {
     const def = entreeDe('talents', ref.id, cat);
-    if (!def) return [];
-    if (choix === undefined) return [ref];
+    if (choix === undefined || !def) return [ref];
     if (choix === 'toutes') return poolDeSpecs(def, cat).map((spec) => ({ ...ref, spec }));
     return [{ ...ref, spec: designateSpec('talents', { id: ref.id, choix }, `${seed}:talent:${ref.id}:${i}`, des, cat, (offertes) => raccordees(offertes, (r) => competenceDuTalent(r, cat), competences)) }];
   });

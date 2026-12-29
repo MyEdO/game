@@ -47,6 +47,11 @@ export const spellRangeSchema = z.discriminatedUnion('kind', [
   }), { kind: { label: 'Type' }, texte: { label: 'Texte' }, surUnObjet: { label: 'Posé sur un objet' } }, { label: 'Spéciale' }),
 ]);
 
+/** La Portée et la Durée d'un Sort dont le lanceur porte un bien de la cible. CRB 072 l.124-128 */
+export const avecUnBienDeLaCibleSchema = structureDuDomaine(nommerChamps(z.strictObject({ range: spellRangeSchema, duration: spellDurationSchema }), {
+  range: { label: 'Portée' }, duration: { label: 'Durée' },
+}), { raison: 'la Portée et la Durée qu’un bien de la cible donne à un Sort : seul le def des Sorts les compose', ticket: 6255 });
+
 /** Cible d'un Sort (`SpellTarget` en dérive, `engine/spellRange.ts`). `maison` : valeur maison ÉDITABLE portant sa
  *  justification, quand le RAW laisse un point ouvert — AGENTS.md règle 7. */
 export const spellTargetSchema = z.discriminatedUnion('kind', [
@@ -75,6 +80,8 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     choixDeCibles: enumNomme({ camp: 'le camp visé', lanceur: 'le lanceur s’épargne ou non' }).optional(),
     /** Joué sur chaque structure, mur ou porte que la Zone d'Effet franchit. LRCC 23 l.195-197 */
     structures: mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow.optional(),
+    /** Joué sur chacun qui se tient entre le lanceur et la Zone d'Effet. HCVM p.503 */
+    enChemin: mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow.optional(),
     maison: maisonSchema.optional(),
   }).superRefine((t, ctx) => {
     refuserLesLecturesDuDR(ctx, 'affects', t.affects, true);
@@ -98,6 +105,7 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     affects: { label: 'Cibles affectées' },
     choixDeCibles: { label: 'Choix des cibles' },
     structures: { label: 'Effets sur les structures franchies' },
+    enChemin: { label: 'Effets entre le lanceur et la Zone' },
     maison: { label: 'Arbitrage maison' },
   }, { label: 'Zone' }),
   nommerChamps(z.strictObject({
@@ -116,11 +124,16 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
   }, { label: 'Un navire' }),
   /** Une structure, le bâtiment entier que tient celle qu'il vise : ses murs, ses portes et ceux qui s'y trouvent, une porte ou un
    *  contenant à verrous (`fermetureDe`, `noyau/monde/decorVise.ts`). LDB 42 l.181 ; LDB 47 l.107, l.267 ; Lustria 53 l.151 ; DSLF 079 l.13 ; LDB 47 l.392 ; CRB 070 l.537 */
-  nommerChamps(z.strictObject({ kind: z.literal('decor'), quoi: listeSansCle(z.array(enumNomme({ structure: 'Une structure', batiment: 'Un bâtiment', objet: 'Un objet posé', porte: 'Une porte ou un contenant verrouillé' })).min(1)), tailleMax: formuleAuDRSchema.optional(), /** VDM 04 l.507 */ encMax: formuleAuDRSchema.optional(), vegetal: z.literal(true).optional() })
+  nommerChamps(z.strictObject({ kind: z.literal('decor'), quoi: listeSansCle(z.array(enumNomme({ structure: 'Une structure', batiment: 'Un bâtiment', objet: 'Un objet posé', porte: 'Une porte ou un contenant verrouillé', flamme: 'La flamme que porte quelqu’un' })).min(1)), tailleMax: formuleAuDRSchema.optional(), /** VDM 04 l.507 */ encMax: formuleAuDRSchema.optional(), vegetal: z.literal(true).optional(),
+    /** Ses cibles supplémentaires, les plus proches de la première, chacune une fois ; le sol s'ouvre de l'une à l'autre, et `flow` se joue sur qui s'y tient. Lustria 53 l.162 */
+    entreLesCibles: nommerChamps(z.strictObject({ largeurM: z.number().positive(), profondeurM: z.number().positive(), flow: mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow }), {
+      largeurM: { label: 'largeur (m)' }, profondeurM: { label: 'profondeur (m)' }, flow: { label: 'Effets sur qui s’y tient' },
+    }).optional() })
+    .refine((t) => !t.entreLesCibles || t.quoi.every((q) => q === 'structure' || q === 'batiment'), { path: ['entreLesCibles'], message: '« entreLesCibles » va d’un bâtiment à l’autre : « quoi » ne nomme que « structure » ou « batiment ».' })
     .refine((t) => t.tailleMax === undefined || t.quoi.includes('objet'), { path: ['tailleMax'], message: '« tailleMax » borne un objet : ajouter « objet » à « quoi ».' })
     .refine((t) => t.encMax === undefined || t.tailleMax !== undefined, { path: ['encMax'], message: '« encMax » pèse les objets au sol : « tailleMax » borne le décor sans Encombrement.' })
     .refine((t) => !t.vegetal || t.quoi.every((q) => q === 'objet'), { path: ['vegetal'], message: '« vegetal » ne retient que des objets posés : écrire « quoi: [objet] ».' }), {
-    kind: { label: 'Type' }, quoi: { label: 'Décor visé' }, vegetal: { label: 'Une plante ou un arbre' }, encMax: { label: 'Encombrement au plus', hint: 'Pèse les objets au sol ; tout autre décor se mesure', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, tailleMax: { label: 'Plus grande dimension en mètres', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+    kind: { label: 'Type' }, quoi: { label: 'Décor visé' }, vegetal: { label: 'Une plante ou un arbre' }, entreLesCibles: { label: 'Crevasse entre les cibles', hint: 'Présente : la Surincantation ajoute les cibles les plus proches de la première' }, encMax: { label: 'Encombrement au plus', hint: 'Pèse les objets au sol ; tout autre décor se mesure', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, tailleMax: { label: 'Plus grande dimension en mètres', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
   }, { label: 'Un décor' }),
 ]);
 
@@ -199,14 +212,14 @@ function refuserLaRepartitionHorsDuLancer(flow: Flow<unknown>, ctx: z.Refinement
 }
 
 /** Un sort frappe la coque qu'il vise, amie ou ennemie (`appliquerAuNavire`, `noyau/navireOps.ts`) : les ops de navire
- *  qu'il y joue sont `shipCritical`, d'un nombre fixe, sur toute coque, et, sur le navire de campagne, `jauge`, `provisions` et le
- *  `perilDeMer` qu'il apaise ; les autres règlent son voyage. HEPG 46 l.123 ; MDG 10 l.242, l.284 ; MDG 02 l.212 */
+ *  qu'il y joue sont `shipCritical`, d'un nombre fixe, sur toute coque, et, sur le navire de campagne, `jauge`, `provisions`, le
+ *  `perilDeMer` qu'il apaise et le `navireMod` qui le garde `intact` ; les autres règlent son voyage. HEPG 46 l.123 ; MDG 10 l.242, l.284 ; MDG 02 l.212 ; ISS 14 l.19 */
 function refuserLesOpsDuVoyage(flow: Flow<unknown>, ctx: z.RefinementCtx): void {
   walkFlow(flow, (noeud, chemin) => {
     if (noeud.kind !== 'effet' || !isEffectOp(noeud.effet) || noeud.effet.on !== 'navire') return;
     noeud.effet.ops.forEach((o, i) => {
-      if (o.op === 'shipCritical' ? typeof o.count === 'number' : o.op === 'perilDeMer' ? !!o.apaise : o.op === 'jauge' || o.op === 'provisions' || !estOpABord(o)) return;
-      ctx.addIssue({ code: 'custom', path: [...chemin, 'effet', 'ops', i], message: 'un sort ne porte à la coque visée qu’un effet ordinaire, une « jauge », des « provisions », un « perilDeMer » apaisé, ou « shipCritical » d’un nombre fixe.' });
+      if (o.op === 'shipCritical' ? typeof o.count === 'number' : o.op === 'perilDeMer' ? !!o.apaise : o.op === 'navireMod' ? !!o.intact : o.op === 'jauge' || o.op === 'provisions' || !estOpABord(o)) return;
+      ctx.addIssue({ code: 'custom', path: [...chemin, 'effet', 'ops', i], message: 'un sort ne porte à la coque visée qu’un effet ordinaire, une « jauge », des « provisions », un « perilDeMer » apaisé, un « navireMod » intact, ou « shipCritical » d’un nombre fixe.' });
     });
   });
 }
@@ -222,10 +235,12 @@ export const effetsDeSortSchema = mecaniqueDe({
   'grantPsychTrait.durationHours': 'admis',
   'grantPsychTrait.durationWeeks': 'admis',
   'grantTalent.talent': 'specOuChoixFacultatifs',
+  'grantTalent.envers': 'admis',
   'grantTrait.choix': 'admis',
   opsDifferees: 'admis',
   zones: 'admis',
   opsDuNavire: 'admis', critiquesDeCoque: 'admis',
+  opsDuGroupe: 'admis',
   opsDuWalkerDeCombat: 'admis',
   opsDeConduite: 'admis',
   poussees: 'admis',
@@ -294,8 +309,11 @@ const ajoutsDOptionSchema = nommerChamps(z.strictObject({
   longueurM: formuleSansTirageSchema.optional(),
   largeurM: formuleSansTirageSchema.optional(),
   hauteurM: formuleSansTirageSchema.optional(),
+  /** VDM 04 l.359 */
+  courbeDeg: formuleSansTirageSchema.optional(),
+  ouvertures: formuleSansTirageSchema.optional(),
 }).superRefine((v, ctx) => {
-  if (!Object.keys(v).length) ctx.addIssue({ code: 'custom', message: 'écrire la Zone d’Effet, les Cibles, la Durée ou la dimension du mur que l’option ajoute, ou retirer « ajoute ».' });
+  if (!Object.keys(v).length) ctx.addIssue({ code: 'custom', message: 'écrire la Zone d’Effet, les Cibles, la Durée, ou la dimension, la courbure ou les ouvertures du mur que l’option ajoute, ou retirer « ajoute ».' });
 }), {
   zone: { label: 'Mètres de Zone d’Effet' },
   targets: { label: 'Cibles' },
@@ -303,6 +321,8 @@ const ajoutsDOptionSchema = nommerChamps(z.strictObject({
   longueurM: { label: 'Longueur du mur (m)' },
   largeurM: { label: 'Largeur du mur (m)' },
   hauteurM: { label: 'Hauteur du mur (m)' },
+  courbeDeg: { label: 'Courbure du mur (degrés)' },
+  ouvertures: { label: 'Ouvertures dans le mur' },
 });
 
 /** Une option à prix fixe, prise une fois, ou plusieurs (`chaque`) ; à 0 DR, une forme du Sort qui en remplace l'effet, ou l'effet qu'ouvre la marge de son groupe.
@@ -331,7 +351,7 @@ const optionDeSurincantationSchema = nommerChamps(z.strictObject({
 }).superRefine((v, ctx) => {
   if (!v.valeursDuSort && !v.ajoute && !v.epreuve && !v.effects && !v.epargne && !v.attribut) ctx.addIssue({ code: 'custom', message: 'une option change le sort (« valeursDuSort »), en augmente une valeur (« ajoute »), lui ajoute des effets (« effects », « attribut »), ou épargne son contrecoup au lanceur (« epargne »).' });
   if (v.max !== undefined && !v.chaque) ctx.addIssue({ code: 'custom', path: ['max'], message: '« max » borne les prises d’une option « chaque » : écrire « chaque », ou retirer « max ».' });
-  if (v.chaque && !v.dr) ctx.addIssue({ code: 'custom', path: ['chaque'], message: 'une option gratuite se prend une fois : lui donner un coût en DR, ou retirer « chaque ».' });
+  if (v.chaque && !v.dr && v.max === undefined) ctx.addIssue({ code: 'custom', path: ['chaque'], message: 'une option gratuite se prend une fois, ou « max » fois : lui donner un coût en DR, borner ses prises, ou retirer « chaque ».' });
   if (v.chaque && !v.ajoute && !v.effects) ctx.addIssue({ code: 'custom', path: ['chaque'], message: '« valeursDuSort » remplace une valeur et ne gagne rien à la deuxième prise : écrire « ajoute » ou « effects », ou retirer « chaque ».' });
   for (const [i, e] of (v.attribut ?? []).entries())
     if (e.trigger !== 'onHit' && e.trigger !== 'onCastResolved') ctx.addIssue({ code: 'custom', path: ['attribut', i, 'trigger'], message: 'un attribut du sort joue à la touche (« onHit ») ou une fois le sort lancé (« onCastResolved »).' });
@@ -377,13 +397,13 @@ const groupeDeSurincantationSchema = nommerChamps(z.strictObject({
 }).superRefine((v, ctx) => {
   if (!v.echelle && !v.options?.length) ctx.addIssue({ code: 'custom', message: 'un groupe ouvre au moins une option (« options ») ou l’échelle du sort (« echelle »).' });
   if (v.marge === undefined && !v.when) for (const [i, o] of (v.options ?? []).entries())
-    if (!o.dr && !o.remplace) ctx.addIssue({ code: 'custom', path: ['options', i, 'dr'], message: 'une option à 0 DR est une autre forme du sort, dont elle remplace l’effet (« remplace »), ou s’ouvre à la « marge » ou au « when » de son groupe.' });
+    if (!o.dr && !o.remplace && !o.ajoute) ctx.addIssue({ code: 'custom', path: ['options', i, 'dr'], message: 'une option à 0 DR est une autre forme du sort, dont elle remplace l’effet (« remplace ») ou augmente une valeur (« ajoute »), ou s’ouvre à la « marge » ou au « when » de son groupe.' });
   if (v.when) walkConditionLeaves(v.when, (f) => {
     if (!seLitSurLeLanceur(f)) ctx.addIssue({ code: 'custom', path: ['when'], message: `la condition d’une option se juge sur le lanceur : « ${f.kind} » doit le nommer (« who: caster »), ou dire la relation de la cible au lanceur, jamais la scène.` });
   });
-  // HEPG 42 l.35 : une option qui remplace l'effet du sort en reprend l'échelle
-  if (!opsRetenues([v.price, v.options?.map((o) => (o.remplace ? { ...o, effects: undefined } : o))], (n) => n.de === 'option' || n.dr === 'option', (n) => n.de === 'objetsDeLaCible').next().done)
-    ctx.addIssue({ code: 'custom', message: 'une option a un prix fixe : « de: option » appartient à l’échelle, dans les effets du sort ou de l’option qui les remplace.' });
+  // HEPG 42 l.35 : une option qui remplace l'effet du sort en reprend l'échelle ; HEPG 46 l.155 : celle qu'ouvre le groupe de l'échelle la lit
+  if (!opsRetenues([v.price, v.options?.map((o) => (o.remplace || v.echelle ? { ...o, effects: undefined } : o))], (n) => n.de === 'option' || n.dr === 'option', (n) => n.de === 'objetsDeLaCible').next().done)
+    ctx.addIssue({ code: 'custom', message: 'une option a un prix fixe : « de: option » appartient à l’échelle, dans les effets du sort, de l’option qui les remplace ou de celle du groupe qui ouvre l’échelle (« echelle »).' });
 }), {
   when: { label: 'Condition', hint: 'Lue sur le lanceur, ou sur la relation de la cible au lanceur' },
   price: { label: 'Prix', hint: 'Opérations subies une fois par le lanceur dès qu’une option du groupe est prise' },

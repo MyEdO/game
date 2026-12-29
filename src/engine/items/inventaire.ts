@@ -75,8 +75,8 @@ export const valeurDeLObjet = (i: ItemInstance, cat: Catalogue): number => {
   return (prixListeDeLObjet(i, fiche, cat) / unitesDuLot(fiche)) * unitesDeLObjet(i);
 };
 
-/** Les uids des objets de `c` que nul ne perçoit : ceux des ops `inapercu` d'un effet qu'il porte, ou d'un `tantQue` tenu. LDB 42 l.203 ; VDM 08 l.534 */
-const objetsInapercus = (c: Combatant): Set<string> => new Set(passifsPosesSur(c).flatMap((o) => (o.op === 'inapercu' && o.objet !== undefined ? [o.objet] : [])));
+/** Les uids des objets de `c`, et les ids des décors, que nul ne perçoit : ceux des ops `inapercu` d'un effet qu'il porte, ou d'un `tantQue` tenu. LDB 42 l.203 ; VDM 08 l.534 */
+export const objetsInapercus = (c: Combatant): Set<string> => new Set(passifsPosesSur(c).flatMap((o) => (o.op === 'inapercu' && o.objet !== undefined ? [o.objet] : [])));
 
 /** L'objet `i` a-t-il un prix ? Faux pour celui qui porte la monnaie de son porteur (`money`). CRB 047 l.69 */
 const aUnPrix = (i: ItemInstance, cat: Catalogue): boolean => !i.destroyed && i.money === undefined && !refusDOter(i, cat) && valeurDeLObjet(i, cat) > 0;

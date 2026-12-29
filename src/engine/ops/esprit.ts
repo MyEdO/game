@@ -149,7 +149,8 @@ export const OPS_DE_L_ESPRIT = {
     emettre(target, { genre: 'peche', ...sur(target), valeur: target.sinPoints - before, total: target.sinPoints });
   },
   consacrerLeCorps: (o, { target, ctx, appliquer }) => {
-    if (o.domain) target.corpsConsacre = [...(target.corpsConsacre ?? []), o.domain.id];
+    if (o.ame) target.ameBannie = true;
+    else if (o.domain) target.corpsConsacre = [...(target.corpsConsacre ?? []), o.domain.id];
     else target.corpsPerdu = o.jours === undefined ? {} : { jusqua: garanti(ctx.now, 'consacrerLeCorps', 'heure de la partie') + o.jours * MINUTES_PER_DAY };
     appliquer(o);
   },
@@ -160,6 +161,11 @@ export const OPS_DE_L_ESPRIT = {
       const duree = durationFromCtx(ctx);
       target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, corruptionEase: o.easeSteps });
       appliquer({ op: 'corruptionExposure', easeSteps: o.easeSteps }, duree);
+      return;
+    }
+    if (o.contenue) {
+      poserUnPorteur(target, { corruptionContenue: { cibles: ctx.ciblesDuSort ?? [], difficulty: garanti(o.difficulty, 'corruptionExposure', 'contenue') } }, ctx, durationFromCtx(ctx));
+      appliquer(o, durationFromCtx(ctx));
       return;
     }
     if (o.parade) {
@@ -174,7 +180,7 @@ export const OPS_DE_L_ESPRIT = {
       ctx.onCorruptionExposure(target, { niveau, ...(o.surEchec === undefined ? {} : { surEchec: o.surEchec }), ...(o.mutation && { mutation: o.mutation.id }), entite: ctx.source, auteurId: ctx.auteurId, sort: ctx.sortDuContrecoup ?? ctx.sourceSpellId, ...(o.align ? { align: o.align } : {}), ...(ctx.label !== undefined && { origine: ctx.label }) }, garanti(o.nature, 'corruptionExposure', 'nature de l’Influence'), o.difficulty, sortie);
       return;
     }
-    const level = easeExposure(niveau, corruptionEaseSteps(target));
+    const level = easeExposure(niveau, corruptionEaseSteps(target, cat));
     if (level == null) {
       if (recoitLaCorruption(target, cat)) emettre(target, { genre: 'corruption', ...sur(target), valeur: 0, contre: 'protection' });
       return;
@@ -267,7 +273,7 @@ export const OPS_DE_L_ESPRIT = {
     appliquer(o, duree);
     target.activeEffects = [{
       label: nomDeSource(ctx), bonus: 0, duration: duree, effectId: 'allegeance',
-      allegeance: { camp: campOf(ctx.caster), ...(o.conduite === 'lanceur' ? { conducteur: ctx.caster.id } : {}), ...(o.prudent ? { prudent: true as const } : {}), ...(o.portage ? { portage: maxEncumbrance(target, cat) } : {}) },
+      allegeance: { camp: campOf(ctx.caster), ...(o.conduite === 'lanceur' ? { conducteur: ctx.caster.id } : {}), ...(o.prudent ? { prudent: o.prudent } : {}), ...(o.portage ? { portage: maxEncumbrance(target, cat) } : {}) },
     }, ...(target.activeEffects ?? [])];
     if (o.portage) sortie.push(...(ctx.onBetePossedee?.(target, o, ctx) ?? []));
   },

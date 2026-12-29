@@ -3,6 +3,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { absentDuMonde, COND, conditionGating, drDesEffets, issuesDuTest, jetteDeuxFois, stacks, tenuSansDefense } from '../engine/conditions';
+import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { engage } from '../engine/engagement';
 import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 import { echecsDExpositionPoses } from '../engine/exposure';
@@ -22,7 +23,10 @@ import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { castCommitZone, commitPlacedZone } from './combat/lancement';
 import { leverLeSort } from './combat/etapes';
+import { sortsDissipables } from './combat/incantation';
 import { menerLeCouple } from './combat/crochets';
+import { optionsAdmises } from './combat/flowEval';
+import { faitsDuLieu } from './faitsDuLieu';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { invoque } from './sortJoue.testkit';
 import { leFeuBrule, type Scene } from './monde/scene';
@@ -105,7 +109,7 @@ describe('Ghyran, le Domaine de la Vie', () => {
 
   it('Trouver des lignes de force : +2 DR à l’Orientation qui les localise, à elle seule (VDM 06 l.506)', () => {
     const { qui } = lancer(auCombat(), 'trouver-des-lignes-de-force-telluriques');
-    const dr = (contexte?: 'lieuxMagiques') => drDesEffets(qui('l'), { skill: 'orientation', ...(contexte ? { contexte } : {}) }, CAT).map((x) => x.dr);
+    const dr = (contexte?: 'lieuxMagiques') => drDesEffets(qui('l'), { skill: { id: 'orientation' }, ...(contexte ? { contexte } : {}) }, CAT).map((x) => x.dr);
     expect([dr('lieuxMagiques'), dr()]).toEqual([[2], []]);
   });
 });
@@ -120,9 +124,23 @@ describe('Azyr, le Domaine des Cieux', () => {
     expect([absentDuMonde(c.qui('c')), stacks(c.qui('c'), COND.sonne, CAT), stacks(c.qui('c'), COND.aTerre, CAT), narrees('arche-de-saphir')]).toEqual([false, 1, 1, 0]);
   });
 
-  it.each([['intentions', 'c veut votre perte.'], ['destinee', 'Aucune destinée n’est écrite pour c.']] as const)('Destin éclairci : %s de la cible, dites au lanceur (VDM 07 l.297-299)', (choix, mot) => {
-    const c = lancer(auCombat(E('c', 5, { fate: 2 } as never)), 'destin-eclairci', { cible: 'c', choix });
+  it('Arche de saphir : qui vole au-dessus de ses 3 mètres passe (VDM 07 l.260)', () => {
+    const passe = (m: number) => {
+      const c = lancer(auCombat(E('c', 7, { activeEffects: [{ label: 'Envol', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'altitude', m }] }] } as never), E('d', 20)), 'arche-de-saphir', { en: { x: 5, y: 4 } });
+      mener(c, 'c', 3);
+      return !absentDuMonde(c.qui('c'));
+    };
+    expect([passe(2), passe(3)]).toEqual([false, true]);
+  });
+
+  it.each([['intentions', 'c veut votre perte.'], ['destinee', 'Aucune destinée n’est écrite pour c.']] as const)('Destin éclairci : %s de la cible touchée, dites au lanceur (VDM 07 l.297-299)', (choix, mot) => {
+    const c = lancer(auCombat(E('c', 3, { fate: 2 } as never)), 'destin-eclairci', { cible: 'c', choix });
     expect(dites(c)).toContain(mot);
+  });
+
+  it.each([[3, ['destinee', 'intentions']], [5, ['intentions']]])('Destin éclairci : la cible à la colonne %i s’ouvre à %j (VDM 07 l.299)', (x, admises) => {
+    const { banc, qui } = auCombat(E('c', x)), effets = sort('destin-eclairci').effects;
+    expect(effets?.kind === 'choix' && optionsAdmises(effets.options, qui('l'), qui('c'), CAT, faitsDuLieu(banc.getState)).map((o) => o.id)).toEqual(admises);
   });
 
   it('Ennemi prévisible : jamais Surpris, et les ennemis de l’alentour se sentent (VDM 07 l.315)', () => {
@@ -144,7 +162,9 @@ describe('Azyr, le Domaine des Cieux', () => {
     combat.banc.setState(temps as never);
     scene(combat, { ambiance } as never);
     lancer(combat, 'lentille-celeste');
-    expect(drDesEffets(combat.qui('l'), { skill: 'orientation' }, CAT).map((x) => x.dr)).toEqual(dr);
+    expect(drDesEffets(combat.qui('l'), { skill: { id: 'orientation' } }, CAT).map((x) => x.dr)).toEqual(dr);
+    const loin = (contexte?: 'objetsEloignes') => drDesEffets(combat.qui('l'), { skill: { id: 'perception' }, ...(contexte ? { contexte } : {}) }, CAT).map((x) => x.dr);
+    expect([loin('objetsEloignes'), loin()]).toEqual([[2], []]);
   });
 
   it('Lueur stellaire : l’invisible proche se voit, pas celui du dehors, et elle éclaire avec le lanceur (VDM 07 l.353)', () => {
@@ -342,6 +362,14 @@ describe('Shyish, le Domaine de la Mort', () => {
     expect([campOf(c.qui('s')) === campOf(c.qui('l')), campOf(c.qui('m')) === campOf(c.qui('l'))]).toEqual([true, false]);
   });
 
+  it('Contraindre les esprits : nulle Dissipation ne le vise, quand un autre Sort actif s’offre (VDM 09 l.312)', () => {
+    const c = lancer(auCombat(E('s', 3, { traits: [{ id: 'mort-vivant' }, { id: 'ethere' }], characteristics: { 'force-mentale': 1 } } as never), E('loin', 19)), 'contraindre-les-esprits', { choix: 'soumettre', en: { x: 3, y: 4 }, de: RATE });
+    expect(campOf(c.qui('s'))).toBe(campOf(c.qui('l')));
+    donnerUnTourNeuf(c.banc, 'l');
+    lancer(c, 'etreinte-d-iyrtu');
+    expect(sortsDissipables(c.banc.getState()).map((x) => x.spellId)).toEqual(['etreinte-d-iyrtu']);
+  });
+
   it('Embrasser son destin : l’allié sans Peur, la Terreur devenue Peur, le Désespoir ôté pour de bon (VDM 09 l.351)', () => {
     const combat = auCombat(E('a', 3), E('p', 4, { traits: [{ id: 'peur', value: 2 }], causesPeur: 2 } as never), E('t', 7, { traits: [{ id: 'terreur', value: 2 }], causesTerreur: 2 } as never));
     lancer(combat, 'apercu-de-la-mort', { cible: 'p', de: RATE });
@@ -360,5 +388,29 @@ describe('Shyish, le Domaine de la Mort', () => {
     const { qui } = lancer(auCombat(), 'etreinte-d-iyrtu');
     const issues = (empoigne: boolean) => issuesDuTest(qui('l'), { teste: { skill: { id: 'corps-a-corps', spec: 'bagarre' } } } as never, CAT, empoigne);
     expect([issues(true).length, issues(false).length]).toEqual([1, 0]);
+  });
+});
+
+describe('Shyish : délivrer et étouffer de rire', () => {
+  const esprit = (id: string, x: number) => E(id, x, { traits: [{ id: 'mort-vivant' }, { id: 'ethere' }], characteristics: { 'force-mentale': 1 } } as never);
+  it('Libération de la mort lève l’allégeance qu’impose Contraindre les esprits, de l’esprit visé seul (VDM 09 l.312)', () => {
+    const combat = auCombat(esprit('s', 3), esprit('t', 4), E('loin', 19));
+    combat.banc.setState((e) => ({ scene: { ...e.scene!, metresPerTile: 1 } }));
+    lancer(combat, 'contraindre-les-esprits', { choix: 'soumettre', en: { x: 3, y: 4 }, de: RATE });
+    const obeissent = () => ['s', 't'].map((id) => campOf(combat.qui(id)) === campOf(combat.qui('l')));
+    expect(obeissent()).toEqual([true, true]);
+    donnerUnTourNeuf(combat.banc, 'l');
+    lancer(combat, 'liberation-de-la-mort', { cible: 's', de: REUSSIT });
+    expect(obeissent()).toEqual([false, true]);
+  });
+  it.each([[30, 'tete'], [55, 'brasG'], [80, 'corps'], [98, 'jambeD']] as const)('Destin de Bjuna, le dé de Localisation à %i : 6 + Bonus de Force de la cible, %s (VDM 09 l.337)', (de, lieu) => {
+    const combat = auCombat(E('c', 3, { characteristics: { force: 50, endurance: 30, 'force-mentale': 1 }, wounds: { ...blessuresDeBase(60), current: 1 } } as never));
+    lancer(combat, 'destin-de-bjuna', { en: { x: 3, y: 4 }, de });
+    expect(combat.banc.getState().battle!.log.flatMap(({ entree }) => (entree.sorte === 'critique' ? entree.critique.localisation ?? [] : []))).toEqual([lieu]);
+  });
+  it('Destin de Bjuna : le Bonus d’Endurance réduit ces Dégâts, l’armure non (VDM 09 l.337)', () => {
+    const combat = auCombat(E('c', 3, { characteristics: { force: 50, endurance: 30, 'force-mentale': 1 }, traits: [{ id: 'armure', value: 4 }] } as never));
+    lancer(combat, 'destin-de-bjuna', { en: { x: 3, y: 4 }, de: RATE });
+    expect(combat.qui('c').wounds.max - combat.qui('c').wounds.current).toBe(6 + 5 - 3);
   });
 });

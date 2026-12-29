@@ -28,7 +28,7 @@ import {
   usageDit,
 } from '../portees';
 import { deFormule, gainOuPerte, humanizeFormula, nombreEtParDR, nombreOuPeche, plural } from '../nombres';
-import { effetDesigne, etatsNommes, traitsNommes } from '../noms';
+import { effetDesigne, etatsNommes, traitsNommes, porteursDe } from '../noms';
 import { CHAR_LABELS, locationLabel, montantAffiche } from '../../../../engine/types';
 import { humanizeFlow, humanizeFlowSentence, humanizeInversionPassive } from '../flux';
 import { humanizeCondition } from '../conditions';
@@ -41,6 +41,7 @@ import { champsRevelesSchema, jetRelanceSchema, reserveVarieeSchema } from '../.
 import { testDeReperageLisible } from './objets';
 import { D10_AU_MOINS, formatWardSave } from '../../../../engine/traits/dispatch';
 import { seaWeatherLabel } from '../../../../engine/seaWeather';
+import { rangeeChoisie } from '../../../../engine/faitsDOp';
 
 /** Ce qu'une op `restriction` ôte à son porteur, un acte par champ. */
 function actesInterdits(g: Extract<GameOp, { op: 'restriction' }>['gating'], cat: Catalogue): string[] {
@@ -56,7 +57,16 @@ function actesInterdits(g: Extract<GameOp, { op: 'restriction' }>['gating'], cat
     ...(g.determination ? [t('codex.op.restriction.determination')] : []),
     ...(g.vol ? [t('codex.op.restriction.vol')] : []),
     ...(g.ambitions ? [t('codex.op.restriction.ambition', { noms: g.ambitions.map((id) => refLabel('sortesDAmbition', { id }, undefined, cat)).join(', ') })] : []),
+    ...(g.elan ? [t('codex.op.restriction.elan')] : []),
+    ...(g.gratuites ? [t('codex.op.restriction.gratuites')] : []),
   ];
+}
+
+/** La rangée de la table `table` que l'op joue sans dé (`rangee`) : ses ops, sinon la table qui la porte. VDM 03 l.485 */
+function rangeeDite(o: Extract<GameOp, { op: 'rollTable' }>, table: string, cat: Catalogue): string {
+  const choisie = rangeeChoisie(o, cat);
+  return choisie ? choisie.ops.filter((op) => op.op !== 'leverLEffetDurable').map((op) => humanizeOp(op, cat)).join(' ; ')
+    : t('codex.op.rangeeChoisie', { table: findEffectTableById(table, cat).label }) + (o.inverse ? t('codex.op.rangeeChoisie.inverse') : '');
 }
 
 /** Les rangées d'une table en ligne (`rollTable.entries`) : chaque bande au dé de la table, puis ses ops. */
@@ -89,13 +99,13 @@ export const MOTS_DE_LA_DUREE = {
   manoeuvreOfferte: (o, cat) => t('codex.op.manoeuvreOfferte', { manoeuvre: refLabel('maneuvers', o.manoeuvre, undefined, cat), flow: humanizeFlow(o.flow, [], cat) }),
   fermerLeGesteOffert: () => t('codex.op.fermerLeGesteOffert'),
   gesteOffert: (o, cat) => t('codex.op.gesteOffert', {
-    cout: t(`codex.op.gesteOffert.${o.cout ?? 'action'}`), cible: o.viseUnAdversaire ? t('codex.op.gesteOffert.cible') : o.parmi ? t('codex.op.gesteOffert.etre.parmi', { condition: humanizeCondition(o.parmi, [], false, cat) }) : o.viseUnEtre ? t('codex.op.gesteOffert.etre') : '',
+    cout: t(`codex.op.gesteOffert.${o.cout ?? 'action'}`), cible: o.viseUnAdversaire && !o.parmi ? t('codex.op.gesteOffert.cible') : o.parmi ? t('codex.op.gesteOffert.etre.parmi', { condition: humanizeCondition(o.parmi, [], false, cat) }) : o.viseUnEtre ? t('codex.op.gesteOffert.etre') : '',
     flow: humanizeFlow(o.flow, [], cat), delai: o.minutes === undefined ? '' : t('codex.op.gesteOffert.duree', { n: o.minutes })
       + (o.cumul ? t('codex.op.gesteOffert.cumul', { cible: humanizeFormula(o.cumul.drCible, cat), atteint: humanizeFlow(o.cumul.atteint, [], cat) }) : ''),
   }) + pendant(o, cat),
   effetsDeclenches: (o, cat) => t('codex.op.effetsDeclenches', { periode: o.penitences != null ? jusquAuxPenitences(o.penitences) : dureePropre(o, cat) ? t('codex.pendant', { duree: dureePropre(o, cat)! }) : t(o.sansEcheance ? 'codex.op.effetsDeclenches.dissipation' : o.jusquALaFinDuTourDuPorteur ? 'op.periode.tourPorteur' : 'codex.op.effetsDeclenches.duree'), effets: o.effects.map((e) => `${enteteDEffetDeclenche(e, cat)}, ${humanizeFlowSentence(e.flow, [], cat)}`).join(' ; ') }) + (o.degatsParRound ? t('codex.op.degatsParRound', { n: o.degatsParRound }) : '') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''),
   aura: (o, cat) => t(o.affects === 'servants' ? 'codex.op.aura.servants' : 'codex.op.aura', {
-    si: o.siEngage ? t('codex.op.aura.siEngage') : '',
+    si: o.siEngage ? t('codex.op.aura.siEngage') : '', depuis: o.objet === undefined ? '' : t('codex.op.aura.depuisLObjet'),
     portee: o.affects === 'servants' ? '' : o.rangeM !== undefined ? t('codex.op.aura.portee', { n: humanizeFormula(o.rangeM, cat), s: typeof o.rangeM === 'number' ? pluriel(o.rangeM) : 's' })
       : o.rangeChar ? t('codex.op.aura.bonus', { car: deElide(CHAR_LABELS[o.rangeChar]) }) : t(o.rayonRunique === 1 ? 'codex.op.aura.objet' : 'codex.op.aura.objetFois', { n: o.rayonRunique ?? 1 }),
     cible: o.affects === 'servants' ? '' : t(`codex.op.aura.${o.affects ?? 'tous'}`),
@@ -104,7 +114,7 @@ export const MOTS_DE_LA_DUREE = {
     ops: o.passive.map((op) => (op.op === 'grantReverseToken' ? humanizeInversionPassive(op, cat) : humanizeOp(op, cat))).join(' ; '),
   }) + (o.cibleVivante ? t('codex.op.aura.cibles') : '') + (o.horsDesEtats ? t('codex.op.aura.sansEtat') : ''),
   tantQue: (o, cat) => t('codex.op.tantQue', { ops: o.passive.map((op) => humanizeOp(op, cat)).join(' ; '), si: humanizeCondition(o.when, [], false, cat) }),
-  rollTable: (o, cat) => t('codex.op.jetSurTable', {
+  rollTable: (o, cat) => o.table && o.rangee !== undefined ? rangeeDite(o, o.table.id, cat) : t('codex.op.jetSurTable', {
     table: o.table ? t('codex.op.jetSurTable.table', { table: findEffectTableById(o.table.id, cat).label }) : t('codex.op.jetSurTable.uneTable'),
     de: formatDice(o.table ? effectTableDie(o.table.id, cat) : o.die),
     negatifs: (o.mod ? ` + ${nombreOuPeche(o.mod)}` : '') + (o.drAjoute ? t(`codex.op.jetSurTable.${o.drAjoute}`) : ''),
@@ -114,10 +124,11 @@ export const MOTS_DE_LA_DUREE = {
   sortOuvert: (o, cat) => t('codex.op.sortOuvert', { sort: o.spell ? refLabel('spells', o.spell, undefined, cat) : t(o.auChoix ? 'codex.op.sortOuvert.auChoix' : 'codex.op.sortOuvert.benediction') })
     + (o.mod ? t('codex.op.sortOuvert.connu', { mod: avecSigne(o.mod) }) : '') + (o.canal ? t('codex.op.sortOuvert.canal', { vent: refLabel('domains', o.canal, undefined, cat) }) : '') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''),
   effetDurable: (o, cat) => {
-    const effet = effetDesigne(o.effet, o.surLeSort, cat);
+    const effet = effetDesigne(o.effet, o.surLeSort, cat, o.localisation);
     if (o.objet) return t('codex.op.effetDurable.objet', { effet, objet: refLabel('trappings', o.objet, undefined, cat) }) + (o.remetEnEtat ? t('codex.op.effetDurable.remetEnEtat') : '');
     const borne = o.jusquALaFinDuProchainTour || o.penitences != null || o.durationRounds != null || o.durationMinutes != null || o.durationHours != null;
     return t(borne ? 'codex.op.effetDurable.pendant' : 'codex.op.effetDurable', { effet }) + contreLaCible(o) + echeance(o, cat)
+      + (o.sansEcheance ? t('codex.sansEcheance') : '')
       + (o.finDeRencontre ? t('codex.op.effetDurable.finDeRencontre') : '')
       + (o.finDeScene ? t('codex.op.effetDurable.finDeScene') : '')
       + (o.surPlace ? t('codex.op.effetDurable.surPlace') : '')
@@ -130,7 +141,7 @@ export const MOTS_DE_LA_DUREE = {
   leverLEffetDurable: (o, cat) => o.origine
     ? t('codex.op.leverLEffetDurable.objet', { objet: refLabel('trappings', o.origine, undefined, cat) })
       + (o.sauf ? t('codex.op.leverLEffetDurable.hors', { etats: o.sauf.map((e) => refLabel('etats', e, undefined, cat)).join(', ') }) : '')
-    : o.spell ? t('codex.op.leverLEffetDurable.sort', { sort: refLabel('spells', o.spell, undefined, cat) })
+    : o.spell ? t(o.unSeul ? 'codex.op.leverLEffetDurable.seul' : 'codex.op.leverLEffetDurable.sort', { sort: refLabel('spells', o.spell, undefined, cat) })
     : t('codex.op.leverLEffetDurable', { effet: effetDesigne(o.effet, o.surLeSort, cat) }) + contreLaCible(o),
   relanceTenue: (o, cat) => t(o.surReussiteSeulement ? 'codex.op.relanceTenue.surReussite' : 'codex.op.relanceTenue', { jets: listeEt(o.jets.map((j) => libelleDeValeur(jetRelanceSchema, j))) })
     + (o.skills ? t('codex.op.relanceTenue.competences', { noms: listeEt(o.skills.map((id) => refLabel('skills', { id }, undefined, cat))) }) : ''),
@@ -178,14 +189,18 @@ export const MOTS_DE_LA_DUREE = {
       : t(o.mode === 'drSeul' ? 'codex.op.attenuationSubie.drSeul' : 'codex.op.attenuationSubie', { contre });
   },
   immunitePsy: (o, cat) => t('codex.op.immunitePsy', { noms: o.psychTypes.map((id) => refLabel('psychology', { id }, undefined, cat)).join(', ') }) + (o.groupe ? t('codex.op.immunitePsy.groupe', { groupe: refLabel('groups', o.groupe, undefined, cat) }) : ''),
+  porteeDeVoix: (o) => t('codex.op.porteeDeVoix', { n: o.facteur }),
+  porteeDuLien: (o, cat) => t('codex.op.porteeDuLien', { n: humanizeFormula(o.metres, cat) }),
   peurInspiree: (o, cat) => t('codex.op.peurInspiree', { n: o.indice, creatures: ([...(o.creatures ?? []).map((id) => refLabel('creatures', { id }, undefined, cat)), ...(o.groupes ?? []).map((id) => refLabel('groups', { id }, undefined, cat))].join(', ') || t('codex.op.peurInspiree.tous')) + (o.saufTalent ? t('codex.op.peurInspiree.sauf', { talent: refLabel('talents', o.saufTalent, undefined, cat) }) : '') + (o.malgreLImmunite ? t('codex.op.peurInspiree.malgreLImmunite') : '') }),
-  inapercu: (o, cat) => t(`codex.op.inapercu.${o.forme}`) + (o.groupes ? t('codex.op.inapercu.groupes', { noms: o.groupes.map((g) => refLabel('groups', { id: g }, undefined, cat)).join(', ') }) : '') + (o.reperage ? t('codex.op.inapercu.reperage', { test: testDeReperageLisible(o.reperage, cat) }) : ''),
-  regardDepuis: (o) => t(`codex.op.regardDepuis.${o.corps}`) + (o.exclusif ? t('codex.op.regardDepuis.exclusif') : ''),
+  inapercu: (o, cat) => t(`codex.op.inapercu.${o.forme}`) + (o.groupes ? t('codex.op.inapercu.groupes', { noms: o.groupes.map((g) => refLabel('groups', { id: g }, undefined, cat)).join(', ') }) : '')
+    + (o.saufGroupes || o.saufTraits ? t('codex.op.inapercu.sauf', { noms: porteursDe(o.saufGroupes, o.saufTraits, cat) }) : '') + (o.reperage ? t('codex.op.inapercu.reperage', { test: testDeReperageLisible(o.reperage, cat) }) : '')
+    + (o.embusqueSaufTalent ? t('codex.op.inapercu.embuscade', { talent: refLabel('talents', o.embusqueSaufTalent, undefined, cat) }) : '') + pendant(o, cat),
+  regardDepuis: (o, cat) => t(`codex.op.regardDepuis.${o.corps}`) + (o.exclusif ? t('codex.op.regardDepuis.exclusif') : '') + (o.viser ? t('codex.op.regardDepuis.viser') : '') + pendant(o, cat),
   sensDeLaMagie: (o, cat) => t('codex.op.sensDeLaMagie', { champs: libelleDeValeur(champsRevelesSchema, o.champs[0]), test: testDeReperageLisible(o.test, cat) })
     + (o.seuil ? t('codex.op.sensDeLaMagie.seuil', { n: o.seuil, champs: o.champs.slice(1).map((c) => libelleDeValeur(champsRevelesSchema, c)).join(', ') }) : '')
     + (o.ventsDeMagie ? t('codex.op.sensDeLaMagie.vents', { vents: o.ventsDeMagie.map((id) => refLabel('domains', { id }, undefined, cat)).join(', ') }) : ''),
   percer: (o, cat) => t('codex.op.percer', { quoi: o.quoi.map((q) => t(`codex.op.percer.${q}`)).join(', ') })
-    + (o.groupes ? t('codex.op.percer.groupes', { noms: o.groupes.map((g) => refLabel('groups', { id: g }, undefined, cat)).join(', ') }) : '')
+    + (o.groupes || o.traits ? t('codex.op.percer.groupes', { noms: porteursDe(o.groupes, o.traits, cat) }) : '')
     + (o.test ? t('codex.op.percer.test', { test: testDeReperageLisible(o.test, cat) }) : ''),
   tempsSuspendu: () => t('codex.op.tempsSuspendu'),
   revele: () => t('codex.op.revele'),
@@ -216,7 +231,8 @@ export const MOTS_DE_LA_DUREE = {
   tourImpose: (o, cat) => (o.geste === 'attaquer' ? t(`codex.op.tourImpose.attaquer.${o.parmi}`) : o.geste === 'rejoindre' ? t(`codex.op.tourImpose.rejoindre.${o.who}`) : t('codex.op.tourImpose.errer')) + ('durationRounds' in o ? pendant(o, cat) : ''),
   detourneDeLAuteur: (o, cat) => {
     const interdit = o.manoeuvre ? t(o.finDeRencontre ? 'codex.op.detourneDeLAuteur.manoeuvre.rencontre' : 'codex.op.detourneDeLAuteur.manoeuvre', { manoeuvre: refLabel('maneuvers', o.manoeuvre, undefined, cat) }) : t(o.jusquALaChute ? 'codex.op.detourneDeLAuteur.jusquALaChute' : o.connu ? 'codex.op.detourneDeLAuteur.connu' : 'codex.op.detourneDeLAuteur');
-    const fait = o.avertit ? t('codex.op.detourneDeLAuteur.avertit', { fait: interdit }) : interdit;
+    const averti = o.avertit ? t('codex.op.detourneDeLAuteur.avertit', { fait: interdit }) : interdit;
+    const fait = o.permises === undefined ? averti : t('codex.op.detourneDeLAuteur.attaques', { fait: averti, n: humanizeFormula(o.permises, cat) });
     return o.effet ? t('codex.op.detourneDeLAuteur.effet', { fait, effet: libelleDeValeur(effetDurableSchema, o.effet) }) : fait;
   },
   suspendreLObjet: (o, cat) => o.origine ? t('codex.op.suspensionDeLObjet', { objet: refLabel('trappings', o.origine, undefined, cat) })

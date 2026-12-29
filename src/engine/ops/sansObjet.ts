@@ -72,6 +72,8 @@ import { objetLePlusPrecieux, objetsADelester, objetsAPerdre, objetsMagiques, va
 import { DIR8_ORDER } from '../../geometry/dir8';
 import { objetsAuMonde } from '../capabilities';
 import { garanti } from '../../lib/garanti';
+import { isObjet } from '../structures';
+import { attendUnArgument } from '../flowCore';
 
 /** Rang dans `c.psychTraits` du Trait que retire `o` : l'instance visée (type et Cible), sinon le premier Trait
  *  du type nommé, sinon le premier porté ; −1 si aucun. */
@@ -360,6 +362,9 @@ export function contrecoupVise(o: Extract<GameOp, { op: 'leverLEffetDurable' }>,
   return o.effet || o.spell ? () => false : vientDeLObjet(o.origine.id, cat);
 }
 
+/** Un de ces `symptomes` a-t-il posé le pion `p` ? AU2 24 l.90 */
+export const estDesSymptomes = (p: { source?: EffectSource }, symptomes: readonly string[]): boolean => p.source?.kind === 'symptome' && symptomes.some((id) => id === p.source?.id);
+
 /** Les pions d'État que lève l'op `o` sur `c` : ceux que son objet d'origine ou son Sort a posés, hors les États `sauf` et l'État qu'un
  *  verrou tient. CRB 040 l.5-7 ; CRB 042 l.95 */
 export function pionVise(o: Extract<GameOp, { op: 'leverLEffetDurable' }>, c: Combatant, ctx: Parameters<typeof lanceurLeve>[1], cat: Catalogue): Parameters<typeof retirerLesPions>[1] {
@@ -395,13 +400,14 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'condition': return !o.perRound && (immuniseALEtat(c, o.id.id, cat) || (!!ctx.location && etatEcarteParLArmure(c, o.id.id, ctx.location, cat))) ? { op: 'condition', etat: o.id.id } : null;
     case 'removeCondition': {
       if (o.grapple) return c.grapplingWith?.length ? null : { op: 'removeCondition' };
+      if (o.desSymptomes) return c.conditions.some((x) => x.pionsLies?.some((p) => estDesSymptomes(p, o.desSymptomes!))) ? null : { op: 'removeCondition' };
       const id = etatARetirer(c, o);
       if (!id) return { op: 'removeCondition' };
       const verrouille = o.verrouCompris === true;
       const retirable = c.conditions.some((x) => (x.id === id || entreeDe('etats', x.id, cat)?.retireAvec?.some((e) => e === id)) && (verrouille || pionsRetirables(c, x.id, false, cat) > 0));
       return retirable ? null : { op: 'removeCondition', etat: id };
     }
-    case 'rollMutation': return o.table || c.species !== undefined ? null : { op: 'rollMutation' };
+    case 'rollMutation': return isObjet(c) ? { op: 'rollMutation' } : null;
     case 'removeTrait':
       return traitsAccordesPar(c, o.trait.id, ctx.source).length ? null : { op: 'removeTrait', trait: o.trait };
     case 'indiceMod':
@@ -423,7 +429,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'penitenceAchevee': return effetsAPenitence(c).length ? null : { op: 'penitenceAchevee' };
     case 'sinMod': return o.amount === 0 || (o.amount < 0 && !(c.sinPoints ?? 0)) ? { op: 'sinMod' } : null;
     case 'retirerLIvresse': return porteurDIvresse(c) ? null : { op: 'retirerLIvresse' };
-    case 'consacrerLeCorps': return (o.domain ? c.corpsConsacre?.includes(o.domain.id) : c.corpsPerdu) ? { op: 'consacrerLeCorps' } : null;
+    case 'consacrerLeCorps': return (o.ame ? c.ameBannie : o.domain ? c.corpsConsacre?.includes(o.domain.id) : c.corpsPerdu) ? { op: 'consacrerLeCorps' } : null;
     case 'ranimer': return peutEtreRanime(c, o.depuis.minutes, ctx.now) ? null : { op: 'ranimer' };
     case 'cureDisease':
       return maladiesAGuerir(c, o.disease?.id, o.saufMagiques).length && comptePositif(o.count ?? 1, o.countParDR, ctx) ? null : { op: 'cureDisease' };
@@ -533,10 +539,11 @@ export function talentDuContrecoup(c: Combatant, ctx: Pick<OpsCtx, 'sortDuContre
 }
 
 /** La raison pour laquelle les ops de RÉUSSITE `ops` d'un geste délibéré (Activité, consommable) n'auraient
- *  rien à changer à `c` : chacune est `opSansObjet`, et la première dit pourquoi ; `null` sinon. */
+ *  rien à changer à `c` : chacune est `opSansObjet`, et la première dit pourquoi ; `null` sinon, ou quand l'une attend encore son argument
+ *  (`attendUnArgument`). */
 export function reussiteSansObjet(c: Combatant, ops: readonly GameOp[], ctx: ContexteDeRetrait): RaisonSansObjet | FaitDeDureeDeMaladie | null {
   if (!ops.length) return null;
-  const raisons = ops.map((o) => opSansObjet(c, o, ctx));
+  const raisons = ops.map((o) => (attendUnArgument(o) ? null : opSansObjet(c, o, ctx)));
   return raisons.every((r) => r != null) ? raisons[0] : null;
 }
 

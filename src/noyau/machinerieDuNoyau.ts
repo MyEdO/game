@@ -120,8 +120,8 @@ export interface MachinerieDuNoyau {
   amorcerLaBataille: (spec: MassBattleSpec, suite?: SuiteDeBataille, lignes?: LignesDesArmees) => void;
   /** Passe de la phase pré-bataille (Discours/Planification) aux Rounds de bataille. */
   engagerLaBataille: () => void;
-  /** Ouvre le Test étendu `label` que jette `jet` : une étape par Round, jusqu'à `drCible`. LDB 12 l.170-200 */
-  ouvrirLeTestEtendu: (opts: { jet: JetDuGroupe; label: string; candidats?: CandidatDuTest[]; contexte?: ContexteDeTest; stake?: StakeRef } & Pick<TestEtendu, 'drCible' | 'tentativesMax' | 'flag' | 'outcome' | 'minutesParRound'>) => void;
+  /** Ouvre le Test étendu `label` que jette `jet` : une étape par Round, jusqu'à `drCible`, depuis le `total` acquis. LDB 12 l.170-200 */
+  ouvrirLeTestEtendu: (opts: { jet: JetDuGroupe; label: string; candidats?: CandidatDuTest[]; contexte?: ContexteDeTest; stake?: StakeRef } & Pick<TestEtendu, 'drCible' | 'tentativesMax' | 'flag' | 'outcome' | 'minutesParRound'> & Partial<Pick<TestEtendu, 'total'>>) => void;
   /** Enfoncer une porte à PLUSIEURS (EDO Appendice 2) : ouvre le flux (objet BE/B) ; chacun frappe. */
   enfoncerLaPorte: (opts: { label: string; doorBE: number; doorB: number; heroIds: IdDeHeros[]; flag?: string; verrou?: string }) => void;
   orienterLesCombattants: () => void;

@@ -44,13 +44,14 @@ import type {
   testDeSceneSchema,
 } from '../data/schemas/grammaire/mecanique/tests';
 import type { effectTargetingSchema, effectTriggerSchema } from '../data/schemas/grammaire/mecanique/declencheurs';
-import type { MatiereDObjet } from '../data/schemas/grammaire/valeurs/armure';
+import { metalOuGemmeSchema, type MatiereDObjet } from '../data/schemas/grammaire/valeurs/armure';
 import type { PeriodeDHorloge } from '../data/schemas/grammaire/valeurs/durees';
 import type { Offre } from '../data/schemas/grammaire/offre';
 import type { acteReconnuSchema } from '../data/schemas/grammaire/motivation';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
+import { idDeLieuSchema } from '../data/schemas/grammaire/lieu';
 import { catalogueDu } from './catalogueDu';
 import type { RaisonDuRefus } from './journal';
 import {
@@ -66,7 +67,7 @@ import { abattusVises, type Abattu } from './abattus';
 import { classesDeCarriere, groupMatch } from './groups';
 import { estOpAChoix } from './opAChoix';
 import { presenceDuGuet } from './effectifs';
-import { cibleDeRef } from './psych/ciblage';
+import { cibleDeRef, ciblePsy } from './psych/ciblage';
 import { estNomDAttaqueGratuite, estNomDOpACrochet } from './famillesDOps';
 import { opDemandeUnDe } from './faitsDOp';
 import { drLu, estAuDR, valeurNonLiee, type DrsDuCtx } from './formule';
@@ -212,7 +213,7 @@ export type ActorRef = 'target' | 'caster' | 'victime';
 /** Donnée numérique d'un acteur (`size` = ordinal de Taille SIZE_ORDER, lu contre un littéral ; `cranDeTaille` = cran
  *  de Taille sur l'échelle du cœur, lu contre le cran d'un autre acteur ; `advantage` = Avantage ; `blessuresRecues` =
  *  les Blessures qu'il reçoit de la touche courante, LDB 51 l.17). */
-export type ActorField = 'woundsCurrent' | 'woundsMax' | 'altitude' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'armureDeMetal' | 'enCourse' | 'meilleureArme' | 'armesAPoudre' | 'piecesEnEtat' | 'allonge' | 'joursSansManger' | 'initiativeDeCombat' | 'age' | 'blessuresCritiques' | 'destin' | 'mouvement' | 'altitudeEnPieds' | 'excesDeProfondeur' | 'chance' | 'focalisation' | 'minutesDepuisCorruption' | 'heuresDepuisLaMort' | 'corruption' | 'peche' | 'echelonDeStatut';
+export type ActorField = 'woundsCurrent' | 'woundsMax' | 'altitude' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'armureDeMetal' | 'enCourse' | 'meilleureArme' | 'armesAPoudre' | 'piecesEnEtat' | 'allonge' | 'joursSansManger' | 'initiativeDeCombat' | 'age' | 'blessuresCritiques' | 'destin' | 'mouvement' | 'altitudeEnPieds' | 'excesDeProfondeur' | 'mats' | 'chance' | 'focalisation' | 'minutesDepuisCorruption' | 'heuresDepuisLaMort' | 'corruption' | 'peche' | 'echelonDeStatut';
 /** Référence à UNE Caractéristique EFFECTIVE d'un acteur (`bonus:true` → son Bonus). Toutes les
  *  Caractéristiques sont exposées (pas de champ ad hoc) — lues par les seuils relatifs, ex. Voie d'eau
  *  « coule à Endurance » ⇔ `{who:'target', characteristic:'endurance'}` (MDG 13). */
@@ -242,7 +243,7 @@ export interface ActorView {
   /** Les Sorts connus (`sortsConnus`), lus par `has`. VDM 06 l.391 ; EDOC 13 l.493 */
   sorts?: string[];
   /** Effets durables qui agissent sur l'acteur (`effetsAgissants`), lus par `has what:'effet'`. HEPG 45 l.55 */
-  effetsDurables?: { effet: string; surLeSort?: string }[];
+  effetsDurables?: { effet: string; surLeSort?: string; localisation?: HitLocation }[];
   /** Séquelles durables de l'acteur (`Combatant.traumas`), lues par `has what:'sequelle'`. HEPG 45 l.55 */
   sequelles?: string[];
   conditions: Record<string, number>;
@@ -292,7 +293,7 @@ export interface ActorView {
   armureDeMetal?: number;
   /** 1 si l'acteur court encore de son dernier Tour (`Combatant.aCouru`), 0 sinon. LDB 49 l.45 */
   enCourse?: number;
-  /** Mètres au-dessus du sol (`altitudeDe`), 0 au sol. VDM 04 l.316 */
+  /** Mètres au-dessus du sol (`altitudeDe`, `Combatant.altitude`), 0 au sol. VDM 04 l.316 */
   altitude?: number;
   /** Dégâts de la meilleure arme, hors Bonus de Force (`effectiveWeaponDamage`), 0 sans arme. LDB 62 l.135 */
   meilleureArme?: number;
@@ -334,6 +335,8 @@ export interface ActorView {
   altitudeEnPieds?: number;
   /** `excesDeProfondeur`. DPG 30 l.119 */
   excesDeProfondeur?: number;
+  /** Les mâts du navire (`matsDuNavire`), 0 de tout autre corps. HEPG 46 l.149 */
+  mats?: number;
   /** Score de chaque jauge que tient l'acteur, personnage ou véhicule (`jauges.json`), sa base sans état, lu par `compare` via `{who, jauge}`. */
   jauges?: Readonly<Record<string, number>>;
   /** Statut effectif devant un public, les ids de ses Groupes (`actorStatus`), lu par `compare` via `{who, ecart}`. Absent sans
@@ -371,12 +374,16 @@ export interface FaitsDuLieu {
   /** L'éclairage de sa case, quel que soit le regard, et l'id de son terrain (`terrains.json`) : aucun sans scène ni case. */
   readonly eclairage: Extract<Condition, { kind: 'eclairage' }>['est'][number] | undefined;
   readonly terrain: string | undefined;
+  /** L'éclairage de chaque case du décor `id` de la scène, ou de l'objet au sol qu'il montre ; aucun s'il n'y est pas. VDM 08 l.530-534 */
+  readonly eclairagesDuDecor: (id: string) => readonly NonNullable<FaitsDuLieu['eclairage']>[];
   /** Aucun intérieur ne l'abrite du ciel. */
   readonly pleinAir: boolean;
   /** Le navire de campagne calcule l'Humeur de Manann. MDG 10 l.284 */
   readonly calculDHumeur: boolean;
   /** Les milieux du site (`milieux.json`). */
   readonly milieux: readonly string[];
+  /** Les phénomènes de la magie du lieu (`arcane-phenomena.json`), et ceux des lieux à `kmALaRonde` de lui. HEPG 47 l.228 ; Lustria 53 l.136 */
+  readonly phenomenes: (kmALaRonde?: Extract<Condition, { kind: 'phenomene' }>['kmALaRonde']) => readonly string[];
   readonly enEspaceClos: boolean;
   /** Un adversaire vivant est dans sa Ligne de Vue ; aucun ne le voit, d'un au moins ; il est Engagé. */
   readonly foeInLoS: boolean;
@@ -384,7 +391,7 @@ export interface FaitsDuLieu {
   readonly engaged: boolean;
   /** Distance (cases) à l'adversaire vivant le plus proche, +∞ sans aucun. */
   readonly nearestFoeDist: number;
-  /** Il voit le lanceur, le point visé, ou un feu qui brûle (`feuMaxM`, la largeur de sa flamme au plus), et ne lui tourne pas le dos ;
+  /** Il voit le lanceur, le point visé, ou un feu qui brûle (`feuMaxM`, la largeur de sa flamme au plus), et ne lui tourne pas le dos ; `auContact` : un feu du décor à portée de sa main, ou lui à portée de celle du lanceur ;
    *  `qui: 'adversaire'` : un adversaire du lanceur, quel qu'il soit. LDB 48 l.355-365 ; VDM 10 l.412 ; LDB 42 l.215 */
   readonly regarde: (cond: Omit<Extract<Condition, { kind: 'regarde' }>, 'kind'>) => boolean;
   /** Le score des jauges du navire de campagne à son bord, par id ; aucune hors de lui. MDG 15 l.85 */
@@ -483,6 +490,8 @@ export interface ConditionCtx {
   elanEnJeu?: boolean;
   /** Les Types des Dégâts de l'événement — lus par `typeDesDegats`. */
   typesDesDegats?: readonly string[];
+  /** Les Qualités des objets que vise l'effet, par id — lues par `objetVise`. VDM 02 l.300 */
+  qualitesDeLObjetVise?: readonly string[];
   /** Le Sort dont l'effet se joue : à durée, de protection — lu par `sortEnJeu`. */
   sortEnJeu?: { durable: boolean; protecteur: boolean };
   /** Les alliés au contact du porteur — lus par `allieAuContact`, dont `tel` s'évalue avec l'allié pour `target`.
@@ -811,6 +820,10 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'enEspaceClos': return !!faitLu(ctx, cond.kind, 'enEspaceClos');
     case 'engaged': return cond.auDebutDuTour ? !!ctx.engageAuDebutDuTour : !!faitLu(ctx, cond.kind, 'engaged');
     case 'eclairage': {
+      if (cond.objet !== undefined) {
+        const eclairages = faitLu(ctx, cond.kind, 'eclairagesDuDecor', cond.who)?.(cond.objet) ?? [];
+        return eclairages.length > 0 && eclairages.every((e) => cond.est.includes(e));
+      }
       const eclairage = faitLu(ctx, cond.kind, 'eclairage', cond.who);
       return eclairage !== undefined && cond.est.includes(eclairage);
     }
@@ -821,6 +834,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'pleinAir': return !!faitLu(ctx, cond.kind, 'pleinAir');
     case 'calculDHumeur': return !!faitLu(ctx, cond.kind, 'calculDHumeur');
     case 'milieu': return trouveDans(faitLu(ctx, cond.kind, 'milieux') ?? [], cond.est, cat);
+    case 'phenomene': return cond.est.some((id) => faitLu(ctx, cond.kind, 'phenomenes')?.(cond.kmALaRonde).includes(id));
     case 'aBougeOuAgi': return !!ctx.aBougeOuAgi;
     case 'elanEnJeu': return !!ctx.elanEnJeu;
     case 'parCeSort': {
@@ -883,12 +897,13 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       if (cond.what === 'sort') return (a.sorts ?? []).includes(cond.ref.id);
       if (cond.what === 'objet') return (a.objetsAgissants ?? []).includes(cond.ref.id);
       if (cond.what === 'sequelle') return (a.sequelles ?? []).includes(cond.ref.id);
-      if (cond.what === 'effet') return (a.effetsDurables ?? []).some((e) => e.effet === cond.effet && (!cond.surLeSort || e.surLeSort === cond.surLeSort.id));
+      if (cond.what === 'effet') return (a.effetsDurables ?? []).some((e) => e.effet === cond.effet && (!cond.surLeSort || e.surLeSort === cond.surLeSort.id) && (!cond.localisation || e.localisation === cond.localisation));
       return a.traits.includes(cond.ref.id);
     }
     case 'casterChaosDomain': return ctx.caster?.chaosDomain === cond.is;
     // Résolue par `avecLArgument` ; hors d'un objet, fausse.
     case 'domaineDeLObjet': return false;
+    case 'objetVise': return cond.est.some((id) => ctx.qualitesDeLObjetVise?.includes(id));
     case 'visiblePassive': return ctx[cond.who]?.visiblePassive === true;
     case 'personnageJoueur': return ctx[cond.who]?.personnageJoueur === true;
     case 'navire': return ctx[cond.who]?.navire === true && (!cond.voiles || ctx[cond.who]?.voiles === true);
@@ -941,7 +956,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
 }
 
 /** Les Conditions vraies d'un monde ou d'un site entiers, quel que soit le corps jugé. */
-const KINDS_SANS_CORPS: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>(['always', 'time', 'pleinAir', 'calculDHumeur', 'milieu', 'astreVisible', 'environnement', 'casterChaosDomain']);
+const KINDS_SANS_CORPS: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>(['always', 'time', 'pleinAir', 'calculDHumeur', 'milieu', 'phenomene', 'astreVisible', 'environnement', 'casterChaosDomain']);
 
 /** Le côté `c` d'une comparaison se lit-il sur le lanceur, sans l'autre acteur ? */
 const luDuLanceurSeul = (c: object): boolean => 'who' in c && c.who === 'caster' && !('ecart' in c);
@@ -1109,9 +1124,9 @@ export const EMPTY_FLOW = gelerLaConstante<{ kind: 'sequence'; etapes: [] }>({ k
 /** DÉCLENCHEUR d'un effet déclenché : la sortie d'`effectTriggerSchema` (`data/schemas/grammaire/mecanique/declencheurs.ts`). */
 export type EffectTrigger = z.output<typeof effectTriggerSchema>;
 
-/** Les déclencheurs où `resolveFreeAttacks`, ou `jouerLesAttaquesDeFin` à la fin du combat (`noyau/combat/finDeCombat.ts`), joue
+/** Les déclencheurs où `resolveFreeAttacks`, `jouerLesAttaquesDuDebutDeRound` au début du Round, ou `jouerLesAttaquesDeFin` à la fin du combat (`noyau/combat/finDeCombat.ts`), joue
  *  l'attaque gratuite d'un effet déclenché, dont le `trigger` les lit : à tout autre, le bus (`applyTriggeredEffects`) saute le Flow qui en porte une. #5676 */
-export const DECLENCHEURS_D_ATTAQUE_GRATUITE = ['onHit', 'onCharged', 'onGainCondition', 'onCombatEnd'] as const satisfies readonly EffectTrigger[];
+export const DECLENCHEURS_D_ATTAQUE_GRATUITE = ['onHit', 'onCharged', 'onGainCondition', 'onRoundStart', 'onCombatEnd'] as const satisfies readonly EffectTrigger[];
 export type DeclencheurDAttaqueGratuite = (typeof DECLENCHEURS_D_ATTAQUE_GRATUITE)[number];
 
 /** Les déclencheurs de l'issue d'un Test du porteur (`jouerLIssueDuTest`), les seuls à porter le Test joué. */
@@ -1248,8 +1263,10 @@ function opsDuSort<E>(flow: Flow<E> | undefined, on: 'target' | 'caster' | 'navi
   return out;
 }
 
-/** Les ops d'un sort au navire (feuilles `on: navire`). MDG 10 l.284 ; HEPG 46 l.123 */
-export const opsDuSortAuNavire = (flow: Flow | undefined): GameOp[] => opsDuSort(flow, 'navire', false);
+/** Les ops d'un sort au navire (feuilles `on: navire`), hors celles d'une option à source (`parmi`), que l'absence de navire ferme seule.
+ *  MDG 10 l.284 ; HEPG 46 l.123 ; ISS 14 l.19 */
+export const opsDuSortAuNavire = (flow: Flow | undefined): GameOp[] =>
+  opsDuSort(flow && reecrireFlow(flow, (n) => (n.kind === 'choix' ? { ...n, options: n.options.filter((o) => !o.parmi) } : n)), 'navire', false);
 
 /** TOUTES les ops EffectOp d'un Flow de sort (target + caster + navire) — pour qualifier la mécanisation d'un
  *  sort (`spellSupport`) sans privilégier une cible : un effet de lanceur (invocation, zone, vol de
@@ -1356,12 +1373,12 @@ export function walkConditionLeaves(cond: Condition, cb: (feuille: Condition) =>
   }
 }
 
-/** La Condition nomme-t-elle la cible parmi les acteurs qu'elle lit ? */
+/** La Condition nomme-t-elle la cible, ou l'objet visé sur elle, parmi ce qu'elle lit ? */
 function litLaCible(condition: Condition): boolean {
   let lue = false;
   walkConditionLeaves(condition, (c) => {
     const acteurs = c.kind === 'compare' ? [c.subject, c.value] : c.kind === 'slThreshold' ? [c.value] : [c];
-    lue ||= acteurs.some((a) => typeof a === 'object' && 'who' in a && a.who === 'target');
+    lue ||= c.kind === 'objetVise' || acteurs.some((a) => typeof a === 'object' && 'who' in a && a.who === 'target');
   });
   return lue;
 }
@@ -1705,7 +1722,7 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   if (op.op === 'mitigateIncoming' && op.mode === 'diviser' && designeLArgument(op.groupe)) {
     return arg === undefined ? null : { ...op, groupe: { id: arg } };
   }
-  if ('when' in op && attendLaPersonne(op.when)) return arg === undefined ? null : { ...op, when: { ...op.when, cibleDuSort: arg } } as GameOp;
+  if ('when' in op && typeof op.when === 'object' && attendSonArgument(op.when)) return arg === undefined ? null : { ...op, when: conditionRemplie(op.when, arg) } as GameOp;
   if (op.op === 'castingNumberMod' && op.modificateur.scope?.domains?.includes(ARG_TEMPLATE)) {
     if (arg === undefined) return null;
     return { ...op, modificateur: { ...op.modificateur, scope: { ...op.modificateur.scope, domains: op.modificateur.scope.domains.map((d) => (d === ARG_TEMPLATE ? arg : d)) } } };
@@ -1716,15 +1733,23 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   if (op.op === 'aura' && op.groupes?.includes(ARG_TEMPLATE)) {
     return arg === undefined ? null : { ...op, groupes: op.groupes.map((g) => (g === ARG_TEMPLATE ? arg as Id<'groupe'> : g)) };
   }
+  if (op.op === 'sentinelle' && op.metalOuGemme === ARG_TEMPLATE) return arg === undefined ? null : { ...op, metalOuGemme: metalOuGemmeSchema.parse(arg) };
+  if (op.op === 'aura' && op.passive.some((p) => p.op === 'sentinelle' && p.metalOuGemme === ARG_TEMPLATE)) {
+    return arg === undefined ? null : { ...op, passive: op.passive.map((p) => (p.op === 'sentinelle' ? opAvecLArgument(p, instance) as typeof p : p)) };
+  }
   if (op.op === 'freeReroll' && op.skills?.includes(ARG_TEMPLATE)) return arg === undefined ? null : { ...op, skills: remplir(op.skills) };
-  if (op.op === 'objetPerdu' && op.objet === ARG_TEMPLATE) return arg === undefined ? op : { ...op, objet: arg };
+  if (op.op === 'deplacerCompagnie' && op.vers === ARG_TEMPLATE) return arg === undefined ? op : { ...op, vers: { lieu: { id: idDeLieuSchema.parse(arg) } } };
+  if (op.op === 'aura' && op.objet === ARG_TEMPLATE && arg !== undefined) {
+    return { ...op, objet: arg, passive: op.passive.map((p) => (p.op === 'effetsDeclenches' ? opAvecLArgument(p, instance) as typeof p : p)) };
+  }
+  if (op.op === 'rollTable' && op.table && op.rangee === ARG_TEMPLATE) return arg === undefined ? op : { ...op, rangee: arg };
+  if ('objet' in op && op.objet === ARG_TEMPLATE) return arg === undefined ? op : { ...op, objet: arg } as GameOp;
+  if (op.op === 'effetsDeclenches' && arg !== undefined) return { ...op, effects: op.effects.map((e) => ({ ...e, flow: avecLArgument(e.flow, instance) })) } as GameOp;
   if (op.op === 'giveTrapping' && op.aChoisir && arg !== undefined) {
     const { aChoisir: _choisi, ...don } = op;
     return { ...don, objet: { id: arg } };
   }
-  if (op.op === 'reveler' && op.objet === ARG_TEMPLATE) return arg === undefined ? op : { ...op, objet: arg };
-  if ((op.op === 'reveler' || op.op === 'detourneDeLAuteur') && op.connu === ARG_TEMPLATE) return arg === undefined ? op : { ...op, connu: arg };
-  if (op.op === 'augmentWeapon' && op.objet === ARG_TEMPLATE) return arg === undefined ? op : { ...op, objet: arg };
+  if ((op.op === 'reveler' || op.op === 'detourneDeLAuteur' || (op.op === 'tourImpose' && op.geste === 'attaquer')) && op.connu === ARG_TEMPLATE) return arg === undefined ? op : { ...op, connu: arg };
   if (op.op === 'augmentWeapon' && attendUnArgument(op)) {
     return { ...op, ...(op.addQualities ? { addQualities: remplir(op.addQualities) } : {}), ...(op.removeQualities ? { removeQualities: remplir(op.removeQualities) } : {}) };
   }
@@ -1732,7 +1757,10 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
     if (arg === undefined) return null;
     return { ...op, ...(op.skills ? { skills: remplir(op.skills.map((r) => r.id)).map((id) => ({ id })) } : {}), ...(op.domains ? { domains: remplir(op.domains) } : {}) };
   }
-  if (op.op === 'grantTalent' && op.talent.choix === true && arg !== undefined) return { ...op, talent: { id: op.talent.id, spec: arg } };
+  if (op.op === 'grantTalent' && op.talent.choix === true && arg !== undefined) {
+    const { envers, ...octroi } = op;
+    return { ...octroi, talent: { id: op.talent.id, spec: envers ? ciblePsy.individu(arg) : arg } };
+  }
   if (op.op === 'topUpAdvantage' && Object.is(op.amount, INDICE_TEMPLATE)) {
     return valeur === undefined ? null : { ...op, amount: valeur };
   }
@@ -1749,39 +1777,37 @@ function conditionAvecLeDomaine(cond: Condition, domaine: string | undefined): C
   }
 }
 
-/** `cond` désigne-t-elle l'interlocuteur par le gabarit `ARG_TEMPLATE` ? LDB 43 l.200 */
-const attendLaPersonne = (cond: unknown): cond is Extract<Condition, { kind: 'interlocuteur' }> =>
-  !!cond && typeof cond === 'object' && 'cibleDuSort' in cond && cond.cibleDuSort === ARG_TEMPLATE;
+/** La Condition `cond` attend-elle l'argument d'une option : le Talent de `has` à la spécialisation au choix, l'interlocuteur ou l'objet posé que désigne `ARG_TEMPLATE` ? LDB 43 l.200 ; VDM 08 l.534 */
+function attendSonArgument(cond: Condition): boolean {
+  let attend = false;
+  walkConditionLeaves(cond, (c) => { attend ||= (c.kind === 'has' && c.what === 'talent' && c.ref.choix !== undefined) || (c.kind === 'interlocuteur' && c.cibleDuSort === ARG_TEMPLATE) || (c.kind === 'eclairage' && c.objet === ARG_TEMPLATE); });
+  return attend;
+}
 
 /** L'op attend-elle l'argument d'une option : le gabarit `ARG_TEMPLATE`, ou la spécialisation au choix d'un Talent ? */
 export const attendUnArgument = (op: GameOp): boolean =>
-  ('when' in op && attendLaPersonne(op.when)) || (op.op === 'freeReroll' ? !!op.skills?.includes(ARG_TEMPLATE)
-      : op.op === 'augmentWeapon' ? op.objet === ARG_TEMPLATE || [op.addQualities, op.removeQualities].some((ids) => ids?.includes(ARG_TEMPLATE))
-      : op.op === 'reveler' ? op.objet === ARG_TEMPLATE || op.connu === ARG_TEMPLATE
-      : op.op === 'detourneDeLAuteur' ? op.connu === ARG_TEMPLATE
-      : op.op === 'objetPerdu' ? op.objet === ARG_TEMPLATE
+  ('when' in op && typeof op.when === 'object' && attendSonArgument(op.when)) || ('objet' in op && op.objet === ARG_TEMPLATE) || (op.op === 'freeReroll' ? !!op.skills?.includes(ARG_TEMPLATE)
+      : op.op === 'augmentWeapon' ? [op.addQualities, op.removeQualities].some((ids) => ids?.includes(ARG_TEMPLATE))
+      : op.op === 'reveler' || op.op === 'detourneDeLAuteur' || (op.op === 'tourImpose' && op.geste === 'attaquer') ? op.connu === ARG_TEMPLATE
       : op.op === 'testMod' ? !!op.skills?.some(designeLArgument) || !!op.domains?.includes(ARG_TEMPLATE)
       : op.op === 'giveTrapping' ? op.aChoisir === true
         : op.op === 'grantTalent' && op.talent.choix === true);
 
-/** Les Conditions que le nœud `n` juge lui-même : celle d'un `si`, celle de chaque option, celle d'une répartition. */
+/** Les Conditions que le nœud `n` juge lui-même : celle d'un `si`, celle de chaque option sans source, celle d'une répartition. */
 const conditionsDuNoeud = <E>(n: Flow<E>): Condition[] =>
-  n.kind === 'si' ? [n.condition] : n.kind === 'choix' ? n.options.flatMap((o) => o.when ?? []) : n.kind === 'repartition' && n.parmi ? [n.parmi] : [];
+  n.kind === 'si' ? [n.condition] : n.kind === 'choix' ? n.options.flatMap((o) => (o.parmi ? [] : o.when ?? [])) : n.kind === 'repartition' && n.parmi ? [n.parmi] : [];
 
-/** Une Condition du nœud `n` attend-elle l'argument d'une option : le Talent de `has` à la spécialisation au choix ? */
-export function conditionAttendUnArgument<E>(n: Flow<E>): boolean {
-  let attend = false;
-  for (const condition of conditionsDuNoeud(n))
-    walkConditionLeaves(condition, (c) => { attend ||= c.kind === 'has' && c.what === 'talent' && c.ref.choix !== undefined; });
-  return attend;
-}
+/** Une Condition du nœud `n` attend-elle l'argument d'une option (`attendSonArgument`) ? */
+export const conditionAttendUnArgument = <E>(n: Flow<E>): boolean => conditionsDuNoeud(n).some(attendSonArgument);
 
-/** La Condition `c`, le Talent de `has` à la spécialisation au choix rempli par `arg`. Immuable. */
-function conditionRemplie(c: Condition, arg: string): Condition {
+/** La Condition `c`, son argument (`attendSonArgument`) rempli par `arg`. Immuable. */
+export function conditionRemplie(c: Condition, arg: string): Condition {
   switch (c.kind) {
     case 'all': case 'any': return { ...c, of: c.of.map((x) => conditionRemplie(x, arg)) };
     case 'not': return { ...c, of: conditionRemplie(c.of, arg) };
     case 'has': return c.what === 'talent' && c.ref.choix === true ? { ...c, ref: { id: c.ref.id, spec: arg } } : c;
+    case 'interlocuteur': return c.cibleDuSort === ARG_TEMPLATE ? { ...c, cibleDuSort: arg } : c;
+    case 'eclairage': return c.objet === ARG_TEMPLATE ? { ...c, objet: arg } : c;
     default: return c;
   }
 }
@@ -1865,7 +1891,10 @@ export function lierLesTirages<F>(flow: F, valeurDe: (de: Formula, nom: string) 
     if (Array.isArray(v)) return v.map(lier);
     if (!v || typeof v !== 'object') return v;
     const o = v as Record<string, unknown>;
-    if (typeof o.tire === 'string' && !estUneQuantite(v)) return valeurs.has(o.tire) ? valeurs.get(o.tire) : v;
+    if (typeof o.tire === 'string' && !estUneQuantite(v)) {
+      const valeur = valeurs.get(o.tire);
+      return typeof valeur === 'number' ? valeur * (typeof o.facteur === 'number' ? o.facteur : 1) : valeur ?? v;
+    }
     return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, lier(x)]));
   };
   return lier(flow) as F;

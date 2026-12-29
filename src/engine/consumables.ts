@@ -70,7 +70,7 @@ export const VIANDE_DE_GIBIER = 'viande-de-gibier';
 const depecageDe = ({ jours, depouille }: NonNullable<TrappingData['gibier']>): Flow => ({
   kind: 'effet',
   effet: { type: 'ops', ops: [
-    { op: 'giveTrapping', objet: { id: VIANDE_DE_GIBIER }, count: jours },
+    { op: 'giveTrapping', objet: { id: VIANDE_DE_GIBIER }, count: jours, provenance: 'nature' },
     ...(depouille ? [{ op: 'giveTrapping' as const, objet: depouille }] : []),
   ] },
 });

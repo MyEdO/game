@@ -223,10 +223,11 @@ export const OPS_DE_BLESSURES = {
     sortie.push(...poserLesSequelles(target, poses, ctx.critiqueId), ...consolidateAmputations(target, cat));
     for (const membre of o.deuxJambes ? LEG : [loc]) leverLesPertesLocalisees(target, membre, cat); // LDB 20 l.176
   },
-  reduceToZero: (_o, { target, ctx, cat, auteur, sortie }) => {
+  reduceToZero: (o, { target, ctx, cat, auteur, sortie }) => {
     // LDB 40 l.76, l.81 ; LDB 18 l.15 ; AA 10 l.127
     if (isStructure(target)) target.effondree = true;
     loseWounds(target, target.wounds.current, auteur, sortie, null, cat, undefined, sourceDuLot(ctx));
+    if (o.sol && ctx.onZone) sortie.push(...ctx.onZone({ op: 'zone', shape: 'disc', radiusM: 1, sol: { terrain: o.sol, permanent: true } }, 1, target, ctx)); // Lustria 53 l.157
   },
   banish: (o, { target, ctx, cat, auteur, sortie }) => {
     if (!viseLeGroupe(o, target, cat)) return;

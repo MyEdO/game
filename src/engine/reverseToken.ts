@@ -262,7 +262,7 @@ export function soldeDuTest(c: Combatant | null, q: ReverseQuery, cible: Cible, 
   const deLaCible = (sens: SensDuJeton) => cible.sources.filter((s) => s.sens === sens).length;
   // CRB 037 l.57-67
   const privations = c ? desavantagesDePrivation(c, q.characteristic ?? caracDuTest(c, q, cat), cat) : 0;
-  const ctx = c && !cible.combat ? { skill: q.skill?.id, characteristic: caracDuTest(c, q, cat) } : undefined;
+  const ctx = c && !cible.combat ? { skill: q.skill, characteristic: caracDuTest(c, q, cat) } : undefined;
   const etats = c && ctx ? desavantageDesEtats(c, ctx, cat).length : 0;
   const net = (distrait ? 0 : pour.length + momentum + deLaCible('avantage')) - contre.length - deLaCible('desavantage') - privations - etats;
   return { net, pour, contre };

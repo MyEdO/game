@@ -81,12 +81,12 @@ const bandeDeLaPorte = (get: Get, label: CascadeStep['label'], porte: PorteAEnfo
 
 export function creerActionsDesTestsDeScene(get: Get, set: Set) {
   return {
-    ouvrirLeTestEtendu: ({ jet, label, drCible, stake, contexte, candidats, ...reste }) => {
+    ouvrirLeTestEtendu: ({ jet, label, drCible, stake, contexte, candidats, total = 0, ...reste }) => {
       const etape = buildBand(get, {
         id: `${idDansLaSequence(get, 'test-etendu', 'test')}-1`, kind: TEST_ETENDU, label: dataLabel(label), stake: stake ?? stakeRef('flux', 'test-etendu', undefined, get().catalogue),
         annulable: { par: jet.id }, aLaMain: true, ...(contexte ? { contexte } : {}), ...(candidats ? { candidats } : {}),
-        rows: rangeesDuTestEtendu(jet, { extendedDrTarget: drCible, extendedDrDone: 0 }),
-        meta: { differeLaSuite: true, testEtendu: { ...reste, drCible, total: 0, round: 1, rates: [], impliques: [] } },
+        rows: rangeesDuTestEtendu(jet, { extendedDrTarget: drCible, extendedDrDone: total }),
+        meta: { differeLaSuite: true, testEtendu: { ...reste, drCible, total, round: 1, rates: [], impliques: [] } },
       });
       if (etape) openSequence(get, set, { title: label, icon: 'interface/cle', purpose: 'test', steps: [etape] });
     },

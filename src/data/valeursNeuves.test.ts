@@ -40,6 +40,11 @@ const CAT = catalogueDeTest({
   'terrains.json': [terrainDeTest('sol-de-l-atelier')],
   'milieux.json': [{ id: 'milieu-de-l-atelier', type: 'milieux', label: 'Milieu de l’atelier', source }],
   'astres.json': [{ id: 'astre-de-l-atelier', type: 'astres', label: 'Astre de l’atelier', source, deNuit: true }],
+  'arcane-phenomena.json': {
+    id: 'arcane-phenomena', label: 'Lieu de l’atelier', type: 'arcane-phenomena', windSaturationEffects: [], tables: [], saturationLevels: [],
+    phenomena: [{ id: 'phenomene-de-l-atelier', label: 'Phénomène de l’atelier', kind: 'nexus', source, testMods: [] }],
+  },
+  'qualities.json': [{ id: 'qualite-de-l-atelier', type: 'qualities', label: 'Qualité de l’atelier', polarite: 'atout', subType: 'arme', source }],
   'traits.json': [{ id: 'trait-de-l-atelier', type: 'traits', label: 'Trait de l’atelier', desc: 'Trait du banc.', source }],
   'spells.json': [{
     id: 'sort-de-l-atelier', type: 'spells', label: 'Sort de l’atelier', famille: 'mineure', ecole: 'Magie mineure', subType: null, cn: null,

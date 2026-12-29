@@ -14,6 +14,8 @@ import { offresDesGestesOfferts } from './combat/gestes/offerts';
 import { auLieuDeCulte, CULTE, toutJouer } from './cultes.testkit';
 import { emitCombatEvent } from './combatEvents';
 import { avecLaPosition } from './compagnies';
+import { faitsDuLieu } from './faitsDuLieu';
+import { entiteConnue } from './visionDuGroupe';
 import { poserLObjet, refusDeRamasserHorsCombat } from './objetsAuSol';
 import { emptyScene } from './monde/scene';
 import { casesDeLaZdE } from './monde/zones';
@@ -32,6 +34,7 @@ import { isRation, objetsAPrix, valeurDeLObjet } from '../engine/items/inventair
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { trappingDuCatalogue } from '../engine/items/naissance';
+import { prendreEnMain } from '../engine/items/reception';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { castBlockedBy, lignesDuTestDeMagie, type CastResult } from '../engine/magic';
 import { fixtureText } from '../i18n/fixtureText';
@@ -321,6 +324,34 @@ describe('l’objet pris en main, gardé hors du monde, inaperçu', () => {
     marcher(banc, 'mage', 0, 1);
     expect(aPrix()).toEqual(['epee', 'dague']);
   });
+  it('« Substance de l’Ombre » fond un objet posé à portée de main : nul ne le voit ni ne le ramasse, jusqu’à la lumière : VDM 08 l.530-534', () => {
+    const banc = ouvrir([pion('mage', 'heros', 0, [objet('dague'), objet('epee')])]);
+    banc.setState({ lightLevel: 0.2 });
+    poserLObjet(banc.getState, banc.setState, 'dague');
+    banc.setState({ partyPos: { x: 9, y: 5 } });
+    poserLObjet(banc.getState, banc.setState, 'epee');
+    banc.setState({ partyPos: { x: 0, y: 5 } });
+    const [pres, loin] = ['dague', 'epee'].map((uid) => Object.entries(banc.getState().objetsAuSol).find(([, os]) => os.some((o) => o.uid === uid))![0]);
+    const offertes = () => {
+      const lieu = faitsDuLieu(banc.getState).entreesDuMonde(lu(banc, 'mage'));
+      return lieu({ de: 'objetsPoses' }).map((e) => e.id);
+    };
+    expect([offertes().includes(pres), offertes().includes(loin)]).toEqual([true, false]);
+    const entite = () => banc.getState().scene!.entities.find((e) => e.id === pres)!;
+    const etat = () => [entiteConnue({ ...banc.getState(), battle: null }, entite()), refusDeRamasserHorsCombat(banc.getState(), pres, 'dague', 'mage')?.motif ?? null];
+    const avant = etat();
+    expect(avant).toEqual([true, null]);
+    lancer(banc, 'mage', 'substance-de-l-ombre', { option: `pose/${pres}` });
+    expect(etat()[0]).toBe(false);
+    expect(etat()[1]).not.toBeNull();
+    banc.getState().avancerLeTemps(1);
+    draineCascade(banc.getState);
+    expect(etat()[0], 'encore dans la pénombre').toBe(false);
+    banc.setState({ lightLevel: 1 });
+    banc.getState().avancerLeTemps(1);
+    draineCascade(banc.getState);
+    expect(etat()).toEqual(avant);
+  });
   it('l’état et la garde d’un objet survivent à la sauvegarde', () => {
     const banc = ouvrir([pion('mage', 'heros', 0, [objet('ration', { etat: { id: 'conserve', jusquA: 9000 } }), objet('epee', { horsDuMonde: { sort: 'coffre-en-bois', parLeSort: true } })])]);
     const relu = ouvrir([pion('mage', 'heros', 0)]);
@@ -363,12 +394,26 @@ describe('la main qui s’allonge, le morceau pris à sa cible', () => {
       emitCombatEvent('onHit', { get: banc.getState, set: banc.setState, battle: s.battle!, self: mage, sink: (l) => s.ecrireAuJournal(l), triggerCtx: { victim: lu(banc, 'a'), weapon: mage.weapons[0], location: 'corps', woundsDealt: 1, attackType: 'melee' } });
     };
     expect([refus('a'), refus('b')]).toEqual(['conditionDeLancement', 'conditionDeLancement']);
+    expect(offresDesGestesOfferts(banc.getState(), 'mage').map((o) => o.geste.args[2]), 'à portée de main').toEqual(['a']);
     toucher(); toucher();
     expect(biens(banc, 'mage').map((i) => [i.trappingId, i.provenance])).toEqual([['meche-de-cheveux', 'a']]);
     expect([refus('a'), refus('b')]).toEqual([null, 'conditionDeLancement']);
     const autre = ouvrir([pion('mage', 'heros', 0, [], { ...cultiste, spells: [] }), pion('a', 'ennemi', 1)], true);
     emitCombatEvent('onHit', { get: autre.getState, set: autre.setState, battle: autre.getState().battle!, self: lu(autre, 'mage'), sink: () => {}, triggerCtx: { victim: lu(autre, 'a'), weapon: lu(autre, 'mage').weapons[0], location: 'corps', woundsDealt: 1, attackType: 'melee' } });
     expect(biens(autre, 'mage')).toEqual([]);
+  });
+  it.each([['adroite', 99, 1, ['a']], ['maladroite', 1, 99, []]] as const)('hors combat, sa main %s prend la mèche d’un passant en vue, une par victime : EDOC 13 l.493 ; DSLF 027 l.19', (_, dexterite, initiative, prises) => {
+    const car = (plus: object) => ({ characteristics: { ...combattantDeTest({}).characteristics, ...plus } });
+    const cultiste = (spells: string[]) => ouvrir([pion('mage', 'heros', 0, [], { talents: [{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 }], spells, ...car({ dexterite }) } as Partial<Combatant>), pion('a', 'heros', 1, [], car({ initiative }))]);
+    const banc = cultiste(['la-main-pourpre']);
+    const offres = () => offresDesGestesOfferts(banc.getState(), 'mage').filter((o) => o.refus === null).map((o) => [o.geste.args[2], o.libelle]);
+    expect(offres()).toEqual([['a', 'Magie du Chaos : a']]);
+    banc.actions.jouerLeGesteOffert('mage', offresDesGestesOfferts(banc.getState(), 'mage')[0].id, 'a');
+    draineCascade(banc.getState);
+    expect([biens(banc, 'mage').map((i) => i.provenance), offres().length]).toEqual([prises, 0]);
+    banc.getState().avancerLHorloge(60);
+    expect(offres().length, 'une heure plus tard, à qui a encore sa mèche').toBe(1 - prises.length);
+    expect(offresDesGestesOfferts(cultiste([]).getState(), 'mage')).toEqual([]);
   });
 });
 
@@ -394,7 +439,7 @@ describe('la magie des objets éteinte, le Contre-sort armé', () => {
   });
   it('« Bouclier en acier doré » aide le Contre-sort contre un Sort qui vise le lanceur, jamais contre un autre : VDM 05 l.269', () => {
     const banc = ouvrir([pion('mage', 'heros', 0)], true);
-    lancer(banc, 'mage', 'bouclier-en-acier-dore');
+    lancer(banc, 'mage', 'bouclier-en-acier-dore', { pose: { x: 0, y: 5 } });
     const cat = banc.getState().catalogue;
     const dr = (vise: boolean) => lignesDuTestDeMagie(lu(banc, 'mage'), 'dissipation', 'toujours', { env: {}, vise } as never, cat).reduce((n, l) => n + l.dr, 0);
     expect([dr(true), dr(false)]).toEqual([1, 0]);
@@ -414,6 +459,22 @@ describe('la magie des objets éteinte, le Contre-sort armé', () => {
     expect(calotte().destroyed).toBe(detruit);
     expect(calotte()).toMatchObject({ ...(matiere ? { matiere } : {}), subType, pa, qualities, enc });
     expect(calotte().enchants).toBeUndefined();
+  });
+  it('« Rigidité de l’acier » fait de l’épée de bois une épée, qui frappe, puis la rend : ISS 10 l.33', () => {
+    const banc = ouvrir([pion('mage', 'heros', 0, [objet('epee-d-entrainement-en-bois')])]);
+    const cat = banc.getState().catalogue, avant = structuredClone(biens(banc, 'mage')[0]);
+    lancer(banc, 'mage', 'rigidite-de-l-acier', { vise: avant.uid });
+    const epee = () => biens(banc, 'mage')[0];
+    expect(epee()).toMatchObject({ kind: 'melee', matiere: 'metal', bladed: true, damage: objet('epee').damage });
+    prendreEnMain(lu(banc, 'mage'), epee(), 'main', cat);
+    recomputeLoadout(lu(banc, 'mage'), cat);
+    expect(lu(banc, 'mage').weapons.some((w) => w.uid === avant.uid)).toBe(true);
+    chargerSurLeBanc(banc, sauverLeBanc(banc));
+    deDeCombat(10);
+    avancer(banc, JOUR);
+    draineCascade(banc.getState);
+    expect(epee()).toMatchObject({ kind: avant.kind, trappingId: avant.trappingId });
+    expect([epee().damage, epee().bladed, lu(banc, 'mage').weapons.some((w) => w.uid === avant.uid)]).toEqual([avant.damage, avant.bladed, false]);
   });
   it('« Rigidité de l’acier » : un 3 dégrade l’objet, que le sort suivant détruit à sa fin quel que soit le dé : ISS 10 l.35', () => {
     const banc = ouvrir([pion('mage', 'heros', 0, [objet('calotte-de-cuir')])]);

@@ -14,6 +14,7 @@ import { recomputeLoadout, effetChangeLesArmes, ensureDefaultLoadout } from './i
 import { gabaritDObjet } from './items/gabarit';
 import { newLoadoutId } from './items/lots';
 import { isUnarmed, isShieldItem } from './items/arme';
+import { champsDeLaMatiere } from './items/usure';
 import { weaponPassiveOps } from './qualities/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -51,6 +52,7 @@ export function specDArmeInvoquee(
     reach: form ? modele?.reach : ('reach' in op ? (op.reach ?? null) : null),
     hands: form ? (modele?.hands ?? 1) : (op.hands ?? 1),
     qualities: (op.qualities ?? []).map((id) => ({ id })),
+    ...('passifDArme' in op && op.passifDArme ? { passifDArme: op.passifDArme } : {}),
     conjured: true,
     uid,
     ...(op.teinte ? { teinte: op.teinte.id } : {}),
@@ -109,7 +111,7 @@ export function dropExpiredGrantedWeapons(
     const it = (c.items ?? []).find((i) => i.uid === e.enchantRef!.itemUid);
     if (it?.enchants?.length) {
       const origine = it.enchants.find((x) => x.id === e.enchantRef!.enchantId)?.origine;
-      if (origine) Object.assign(it, { matiere: origine.matiere, subType: origine.subType, pa: origine.pa, qualities: origine.qualities, enc: origine.enc });
+      if (origine) Object.assign(it, champsDeLaMatiere(origine));
       it.enchants = it.enchants.filter((x) => x.id !== e.enchantRef!.enchantId);
       if (!it.enchants.length) delete it.enchants;
       enchantCleared = true;

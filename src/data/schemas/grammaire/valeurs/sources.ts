@@ -36,6 +36,7 @@ export const specsSourceSchema = enumNomme({
   runes: 'Runes naines',
   runesMajeures: 'Runes naines maîtresses',
   groupesDAppartenance: 'Groupes d’appartenance (hors Groupes relatifs)',
+  metauxEtGemmes: 'Métaux et gemmes',
   ...LIBELLES_DES_SOURCES_D_OBJET,
 });
 /** Les sources de spécialisations d'un objet (`trappings.specsSource`) : un objet de `trappings.json`, que lisent l'axe

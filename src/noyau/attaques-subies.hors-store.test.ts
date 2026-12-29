@@ -496,14 +496,14 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     let s = banc.getState();
     const test = seuleEtapeOuverte(banc);
     expect(test).toMatchObject({ actorId: H.id, label: 'Force Mentale (crampes)' });
-    expect(s.party[0].conditions).toContainEqual({ id: 'sonne', value: 1 });
+    expect(s.party[0].conditions).toContainEqual(expect.objectContaining({ id: 'sonne', value: 1 }));
     expect(testOuvert(s)).toBeNull();
     expect(defenseEnCours(s)).toBeNull();
     expect(s.serieSubie).toMatchObject({ restantes: 2 });
     banc.getState().jetLancer('cascade', test.id);
     banc.getState().jetValider('cascade');
     s = banc.getState();
-    expect(s.party[0].conditions).toContainEqual({ id: 'a-terre', value: 1 });
+    expect(s.party[0].conditions).toContainEqual(expect.objectContaining({ id: 'a-terre', value: 1 }));
     expect(s.serieSubie).toMatchObject({ restantes: 1 });
     expect(defenseEnCours(s)).toMatchObject({ attackerId: s.serieSubie!.assaillant.id, defenderId: H.id });
     expect(defendre(banc, 5).hit).toBe(false);

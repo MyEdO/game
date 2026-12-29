@@ -123,7 +123,7 @@ import { getTestPolicy } from '../engine/testPolicy';
 import type { CodexTarget } from '../engine/ruleRefs';
 import { jaugesTenues } from '../engine/jauges';
 import { auteurDeLActe } from './mount';
-import { autresDuLien, actorIn, inBattleId, porteurParId, porteursDuGroupe, possessionEnJeu, tientLeTour } from './monde/combatants';
+import { acteursEnJeu, autresDuLien, actorIn, inBattleId, porteurParId, porteursDuGroupe, possessionEnJeu, tientLeTour } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { engagesDe, isEngagedWith, resteEngageAuRoundSuivant } from '../engine/engagement';
@@ -268,8 +268,8 @@ export function effectSourcesOf(
   // NON-statut (sans `stacks`), comme un Trait du corps. Ordre STABLE (ordre de `c.mutations`).
   for (const m of actor.mutations ?? []) { const d = entreeDe('mutations', m.id, cat); if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'mutation', id: m.id }), cap: 1, key: `mutation:${m.id}`, label: d.label ?? m.id }); }
   out.push(...sourcesDesEffetsActifs(actor, cat));
-  // DPG 34 l.277, l.331, l.355
-  for (const [i, m] of passiveMods(actor, cat).entries()) {
+  // DPG 34 l.277, l.331, l.355 ; HEPG 37 l.115
+  for (const [i, m] of [...passiveMods(actor, cat), ...(actor.passifsProjetes ?? []).filter((p) => !p.kind)].entries()) {
     const effects = effetsDuPassif(m);
     if (m.src && effects.length) out.push({ effects, cap: 1, key: `passif:${i}:${refKey(m.src.category, m.src.id)}`, label: refLabel(m.src.category, { id: m.src.id }, undefined, cat) });
   }
@@ -520,7 +520,7 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
   const { victim } = ctx;
   if (on === 'soi') return { cibles: [actor] };
   if (on === 'victime') return { cibles: victim ? [victim] : [] };
-  if (on === 'maitre') return { cibles: possessionEnJeu(get(), actor.id) ? autresDuLien(get(), actor) : [] };
+  if (on === 'maitre') return { cibles: possessionEnJeu(get(), actor.id) ? autresDuLien(get(), actor) : (get().battle?.combatants ?? []).filter((c) => c.id === actor.summon?.byId) }; // HEPG 42 l.181
   if (on === 'aBord' && isVehicle(actor)) return { cibles: vivantsABord(get(), actor, cat) }; // DPG 30 l.117
   const { battle } = get();
   if (on === 'sonVehicule') { // EW 18 l.9 ; EW 19 l.122 ; DPG 30 l.117
@@ -530,6 +530,9 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
   if (on === 'invocation') { // LSS 55 l.49 ; ADE3 64 l.27
     return { cibles: [...(battle?.combatants ?? []), ...invocationsEnScene(get())].filter((c) => c.summon?.byId === actor.id && (source?.kind === 'sort' || source?.kind === 'priere') && c.summon.spellId === source.id) };
   }
+  if (on === 'porteurs') { // HEPG 42 l.197 ; VDM 09 l.269
+    return { cibles: acteursEnJeu(get()).filter((c) => source?.kind === 'sort' && [...c.activeEffects ?? [], ...c.conditions.flatMap((x) => x.pionsLies ?? [])].some((e) => isFromSpell(e, source.id, actor.id))) };
+  }
   if (!battle) return { cibles: [] };
   if (on === 'cavalier') return { cibles: battle.combatants.filter((c) => c.id === actor.riderId) };
   if (on === 'empoigne') { // les adversaires EMPOIGNÉS par le porteur (`grapplingWith`) — la victime absorbée
@@ -538,9 +541,6 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
   }
   if (on === 'aBord') { // SWC 05 l.107
     return { cibles: bordDe(battle.combatants, actor, cat)?.gens.filter((c) => c.id !== actor.id) ?? [] };
-  }
-  if (on === 'porteurs') { // HEPG 42 l.197
-    return { cibles: battle.combatants.filter((c) => source?.kind === 'sort' && c.activeEffects?.some((e) => isFromSpell(e, source.id, actor.id))) };
   }
   if (on === 'temoins') {
     const { scene } = get();
@@ -843,6 +843,7 @@ export function ciblesDeLEffet(
   // Filtre par TYPE d'attaque : un effet `attackType` ne réagit qu'à ce type.
   if (eff.attackType && eff.attackType !== ctx.attackType) return aucune;
   if (eff.domains && (!ctx.sortLance || (eff.source?.kind === 'sort' && eff.source.id === ctx.sortLance.id) || !eff.domains.some((id) => id === ctx.sortLance!.domain?.id))) return aucune;
+  if (eff.spells && !eff.spells.some((id) => id === ctx.sortLance?.id)) return aucune;
   if (eff.surLeSortOuvert && !actor.activeEffects?.some((e) => e.sortOuvert && e.sortOuvert.spell === ctx.sortLance?.id && e.source?.kind === eff.source?.kind && e.source?.id === eff.source?.id)) return aucune;
   if (eff.parLeLanceur && (!eff.lanceurId || eff.lanceurId !== ctx.victim?.id)) return aucune;
   if (eff.coupCritique && !estUnCoupCritique(ctx.origine)) return aucune;
@@ -860,8 +861,8 @@ export function ciblesDeLEffet(
     // d'`onKill`, hors de combat par définition. Les déclencheurs
     // de FRONTIÈRE de round (`onRoundEnd`/`onRoundStart`) filtrent eux-mêmes les hors-combat côté appelant.
     // Le `maitre` éprouvé l'est jusqu'à sa mort (`autresDuLien`). ADE3 70 l.49
-    // Les gens d'une coque (`vivantsABord`) le subissent évanouis. LDB 18 l.346
-    && !(isOutOfAction(t, cat) && t.id !== actor.id && eff.on !== 'maitre' && trigger !== 'onKill' && !(eff.on === 'aBord' && isVehicle(actor)))
+    // Les gens d'une coque (`vivantsABord`) le subissent évanouis, comme les porteurs du Sort. LDB 18 l.346 ; VDM 09 l.269
+    && !(isOutOfAction(t, cat) && t.id !== actor.id && eff.on !== 'maitre' && !(eff.on === 'porteurs' && !t.dead) && trigger !== 'onKill' && !(eff.on === 'aBord' && isVehicle(actor)))
     // Effet OPT-IN (`optional`, RAW « Vous pouvez… » — Contrôle de la Frénésie LDB 10) : seul un porteur
     // SURFACÉ décide (`surfaceDuChoix` — le siège qui le tient, quel qu'il soit, hors cadence Auto ; fin de
     // Round : sauté par le bus, COLLECTÉ en étape de CHOIX par
@@ -1235,7 +1236,7 @@ export function accomplirLActe(get: Get, set: SetFn, heroId: string, emettre: (h
 export const jouerLAgression = (get: Get, set: SetFn, _passe: LaissezPasser, porteur: Combatant, victime: Combatant): EntreeDuJournal[] => {
   const c = auteurDeLActe(get().battle, porteur, catalogueDu(get()));
   accomplirEnConscience(c, victime);
-  return fireTriggers(get, c, 'onAgression', { victim: victime, set });
+  return [...fireTriggers(get, c, 'onAgression', { victim: victime, set }), ...fireTriggers(get, victime, 'onAgresse', { victim: c, set })];
 };
 
 /** ÉMETTEUR UNIQUE des objets `objets` que `c`, admis (`passe`), vient de porter ou de prendre en main. LDB 40 l.25-31 */

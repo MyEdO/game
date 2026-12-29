@@ -13,6 +13,9 @@
         "id": "resistant"
       }
     ],
+    "renforcee": {
+      "id": "porte-blindee"
+    },
     "size": "grande",
     "source": {
       "book": "archives-de-l-empire-2",
@@ -35,6 +38,9 @@
         "id": "resistant"
       }
     ],
+    "renforcee": {
+      "id": "porte-de-ville"
+    },
     "size": "grande",
     "source": {
       "book": "archives-de-l-empire-2",
@@ -421,6 +427,9 @@
     },
     "traits": [],
     "enc": 5,
+    "renforcee": {
+      "id": "porte-de-ville"
+    },
     "size": "grande",
     "source": {
       "book": "aux-armes",

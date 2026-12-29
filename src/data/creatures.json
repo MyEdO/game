@@ -91761,7 +91761,7 @@
         "arg": "petite"
       },
       {
-        "id": "immunite-attaques-ordinaires"
+        "id": "indestructible"
       }
     ],
     "optionals": [],
@@ -91816,7 +91816,7 @@
             "arg": "petite"
           },
           {
-            "id": "immunite-attaques-ordinaires"
+            "id": "indestructible"
           }
         ],
         "skills": [
@@ -126339,6 +126339,55 @@
       "maison": "Esprit d’un lanceur : jamais rencontré au hasard."
     },
     "sansRecolte": "Esprit sans chair ni organe."
+  },
+  {
+    "id": "oeil-invisible",
+    "type": "creatures",
+    "label": "Œil invisible",
+    "titre": null,
+    "folder": "Créatures magiques (High Elf Player’s Guide)",
+    "char": {
+      "M": 0,
+      "capacite-de-combat": null,
+      "capacite-de-tir": null,
+      "force": null,
+      "endurance": null,
+      "initiative": 30,
+      "agilite": null,
+      "dexterite": null,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "B": 3
+    },
+    "traits": [
+      {
+        "id": "vol",
+        "value": 120
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "vue"
+      }
+    ],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 88,
+      "note": "HEPG 42 l.171"
+    },
+    "appearance": {
+      "species": "fabrique-par-magie"
+    },
+    "provenanceDesMilieux": {
+      "maison": "Œil d’un lanceur : jamais rencontré au hasard."
+    },
+    "sansRecolte": "Œil de magie, sans chair ni organe."
   },
   {
     "id": "ombre-errante",

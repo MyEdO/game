@@ -216,14 +216,14 @@ type EntreeDOpposition = Extract<EntreeDuJournal, { sorte: 'opposition' }>;
 /** L'entrée d'un Test OPPOSÉ à jet FIGÉ, que l'hôte rédige : l'attaquant figé, nommé comme la fenêtre le nomme
  *  (`opposedAttackerLabel`), contre le jet du `defenseur`, son DR accordé compris (`bonusSL`). LDB 12 l.160 ; LDB 62 l.280 */
 export function entreeDOppositionFigee(
-  opp: Pick<OpposedFreeze, 'aT' | 'attackerName' | 'test' | 'attackerLabel' | 'bonusSL'>,
+  opp: Pick<OpposedFreeze, 'aT' | 'attackerName' | 'test' | 'attackerLabel' | 'bonusSL' | 'auMJ'>,
   defenseur: Omit<EntreeDOpposition['defenseur'], 'drAccorde'>, vainqueur: VainqueurOppose, cat: Catalogue = catalogueDuProcessus(),
 ): EntreeDuJournal {
   return {
     sorte: 'opposition',
     attaquant: campDuJet(opp.attackerName, { libelle: garanti(opposedAttackerLabel(opp, cat), opp.attackerName, 'libellé du jet figé') }, opp.aT),
     defenseur: { ...defenseur, ...(opp.bonusSL ? { drAccorde: opp.bonusSL } : {}) },
-    vainqueur,
+    vainqueur, ...(opp.auMJ ? { auMJ: opp.auMJ } : {}),
   };
 }
 
@@ -594,7 +594,7 @@ export function bandCommonMeta(metas: readonly (CascadeStepMeta | undefined)[]):
  *  fraîchement construite, peuplés sur une étape venue d'une sauvegarde. */
 const ROW_DEPUIS_ETAPE = [
   'base', 'target', 'mods', 'modsDR', 'clamped', 'difficulty', 'menace', 'teste',
-  'contexte', 'psych', 'domaine', 'cadreDuTest', 'extendedDrTarget', 'rerolled', 'relanceTenue', 'forcee', 'fixed', 'outcome',
+  'contexte', 'psych', 'domaine', 'chaosMagic', 'cadreDuTest', 'extendedDrTarget', 'rerolled', 'relanceTenue', 'forcee', 'fixed', 'outcome',
 ] as const;
 
 /** RANGÉE dérivée d'une étape MONO — le jet descend, la situation reste à la bande. Le `meta` ENTIER
@@ -1477,6 +1477,8 @@ interface MonoBase extends Pick<CascadeStep, 'annulable' | 'decideur' | 'aLaMain
   contexte?: ContexteDeTest;
   /** Le Domaine du Sort lancé ou focalisé (`CascadeStepCore.domaine`). */
   domaine?: string;
+  /** Ce Sort est d'un Domaine du Chaos (`CascadeStepCore.chaosMagic`). */
+  chaosMagic?: true;
   /** Le DR exigé du Test (`CascadeStepCore.requireSL`). */
   requireSL?: number;
   /** Le cadre du Test (`RollParticipant.cadreDuTest`). */
@@ -2273,4 +2275,4 @@ export const jeterAuDe = (cat: Catalogue): Jeteur => (jet, cible) => jeterLeD100
 
 /** Le jet posé `t` rejeté pour `jet`, sur la même cible. LDB 12 l.40 */
 export const rejeter = (jet: JetDeTest, t: JetPose & Pick<TestResult, 'base'>, cat: Catalogue): TestResult =>
-  relancer(() => jeterLeTest(jet, cibleDe({ ...t, drDAvantage: undefined }), battleRng(), t.base, undefined, cat));
+  relancer(() => jeterLeTest(jet, cibleDe(t), battleRng(), t.base, undefined, cat));

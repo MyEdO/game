@@ -547,7 +547,8 @@
         "book": "mer-des-griffes",
         "page": 107,
         "note": "MDG 13 l.245-247, « Navigation maritime » — Vents, EFFET DU VENT (l.275-285) ; MDG 12 l.256-264, « Navires et construction navale » — EFFET DU VENT (CLINFOC)"
-      }
+      },
+      "tempete": true
     },
     {
       "id": "vent-violent",
@@ -581,7 +582,8 @@
         "book": "mer-des-griffes",
         "page": 107,
         "note": "MDG 13 l.245-247, « Navigation maritime » — Vents, EFFET DU VENT (l.275-285) ; MDG 12 l.256-264, « Navires et construction navale » — EFFET DU VENT (CLINFOC)"
-      }
+      },
+      "tempete": true
     },
     {
       "id": "violente-tempete",
@@ -612,7 +614,8 @@
         "book": "mer-des-griffes",
         "page": 107,
         "note": "MDG 13 l.245-247, « Navigation maritime » — Vents, EFFET DU VENT (l.275-285) ; MDG 12 l.256-264, « Navires et construction navale » — EFFET DU VENT (CLINFOC)"
-      }
+      },
+      "tempete": true
     }
   ],
   "windTickThreshold": 1,

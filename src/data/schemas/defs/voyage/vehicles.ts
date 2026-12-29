@@ -173,11 +173,13 @@ const doc = document(
        *  Taille, et le refus se pose ICI plutôt qu'au tirage. Mesuré 2026-09-02 : les 20 navires de
        *  `vehicles.json` sont entiers, de 3 à 130 m. */
       longueurM: z.number().int().min(1),
+      /** Absent : ceux de son plan (`matsDuNavire`, `engine/coque.ts`). HEPG 11 l.58 ; TOS 23 l.9-21 */
+      mats: z.number().int().min(1).optional(),
       capacity: z.number(),
       traits: z.array(navalTraitRefSchema),
       /** EER 014 l.7 */
       savoirDuPilote: savoirDuPiloteSchema.optional(),
-    }), { crew: { label: "équipage" }, longueurM: { label: "longueur en mètres" }, capacity: { label: "capacité" }, traits: { label: "Traits" }, savoirDuPilote: { label: 'Savoir du pilote' } }).optional(),
+    }), { crew: { label: "équipage" }, longueurM: { label: "longueur en mètres" }, mats: { label: "mâts", hint: "Vide : ceux de son plan" }, capacity: { label: "capacité" }, traits: { label: "Traits" }, savoirDuPilote: { label: 'Savoir du pilote' } }).optional(),
     /** PONTS d'un navire qu'on visite (#3686), une paire : une carte box-drawing par pont, du plus bas au plus haut, en cases du
      *  plan des scènes (`sceneMetresPerTile`), la proue à gauche, tribord en haut (`MOTS_DES_PONTS`,
      *  `grammaire/carte-ascii.ts`). La seule source de la forme des ponts : le plan de jeu

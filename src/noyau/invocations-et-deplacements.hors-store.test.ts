@@ -10,6 +10,8 @@ import { chebyshev } from '../engine/grid';
 import { campOf } from '../engine/relations';
 import type { ReachId } from '../engine/items/arme';
 import { REACH_LABELS, type Combatant } from '../engine/types';
+import { castTargetBlock } from './combat/incantation';
+import { effectiveSpellOf } from './combat/surincantation';
 import { crochetDePoussee } from './combat/poussee';
 import { crochetDeTeleportation, crochetsDInvocation } from './combat/crochets';
 import { cibleImposee } from './refusDuTour';
@@ -57,9 +59,11 @@ describe('La laisse d’une invocation', () => {
   });
 
   it('l’élémentaire sort du feu au contact, et ne s’en éloigne pas à plus de 12 mètres (VDM 10 l.313)', () => {
-    expect(invoques(lancer(auCombat(E('e', 20)), 'cognat-de-l-atre'))).toEqual([]);
+    const refus = ({ banc, qui }: Combat) => castTargetBlock(banc.getState, qui('l'), effectiveSpellOf({ spellId: 'cognat-de-l-atre' }, qui('l'), CAT)!, qui('l'))?.refus?.motif;
+    expect(refus(auCombat(E('e', 20)))).toBe('conditionDeLancement');
     const c = auCombat(E('e', 20));
     scene(c, FEU);
+    expect(refus(c)).toBeUndefined();
     lancer(c, 'cognat-de-l-atre');
     const petit = invoque(c).id;
     expect([8, 9].map((x) => atteint(c, petit, x))).toEqual([true, false]);
@@ -115,6 +119,11 @@ describe('L’ordre donné à ce qu’un sort invoque', () => {
   const visee = ({ banc }: Combat, c: Combatant) => cibleImposee(banc.getState(), () => voileDuLieu(banc.getState(), c), c, CAT)?.id;
   const NUEE = { cible: 'e' };
   const nuee = (gmSeat = 0) => { const c = auCombat(E('e', 8), E('f', 14)); c.banc.setState((s) => ({ net: { ...s.net, gmSeat } })); return lancer(c, 'menace-rampante', NUEE); };
+
+  it('la nuée arrive Engagée avec la cible du Sort (LDB 49 l.85)', () => {
+    const c = nuee();
+    expect([invoque(c).engagedWith, c.qui('e').engagedWith, c.qui('f').engagedWith ?? []]).toEqual([['e'], [invoque(c).id], []]);
+  });
 
   it('la nuée attaque la cible du Sort ; l’Emprise réussie lui désigne sa cible, jusqu’à ce qu’elle tombe (LDB 49 l.85)', () => {
     const c = nuee();

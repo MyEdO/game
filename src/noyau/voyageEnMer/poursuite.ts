@@ -37,6 +37,7 @@ import { effectiveSeaM } from './perils';
 import { startChaseBoarding } from './abordage';
 import { damageVesselHull } from './coque';
 import type { SeaBoarding } from './etat';
+import { navireIntact } from '../../engine/seaVoyage';
 
 /** La Progression du jour laisse au joueur le choix ouvert par MDG 14 l.63 (« vous POUVEZ effectuer un
  *  Test d'équipage AU LIEU d'un Test de Navigation ») : aucune des deux voies ne se prend en silence.
@@ -73,14 +74,14 @@ export function openSeaHalt(get: Get, set: Set, travelDay: TravelRecapDay): void
 
 /** MDG 13 l.287-293 ; MDG 14 l.13/92-96 */
 export function affalerConsequence(get: Get, set: Set, step: CascadeStep): { applique: Applique } | undefined {
-  if (!step.result || step.result.success) return;
+  if (!step.result || step.result.success || navireIntact(get().vessel?.modificateurs, get().gameTime)) return;
   return { applique: ouvrirLesCritiques(get, set, { file: [affalerDe(get().catalogue).failCritLocation] }) };
 }
 
 /** Ce que le Test d'équipage de l'étape `step`, manqué, brise à bord (`rompreAuTestManque`). MDG 13 l.725 */
 export function rompreEnMer(get: Get, set: Set, step: CascadeStep): Applique {
   const coque = get().travelPlan?.vehicle;
-  const applique = coque && step.result && typeof step.meta?.crewTestType === 'string' ? rompreAuTestManque(get, set, coque, step.meta.crewTestType, step.result) : [];
+  const applique = coque && step.result && !navireIntact(get().vessel?.modificateurs, get().gameTime) && typeof step.meta?.crewTestType === 'string' ? rompreAuTestManque(get, set, coque, step.meta.crewTestType, step.result) : [];
   noteSeaLine(get, set, applique);
   return applique;
 }

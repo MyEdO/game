@@ -9,7 +9,7 @@ import { litLArgumentDeLInstance } from '../../../../engine/flowCore';
 import { contreSchema } from '../../grammaire/reference';
 import { enumNomme, polariteSchema, rechargeSchema } from '../../grammaire/valeurs/enums';
 import { pointageDeLArmeSchema, sangleDeBouclierSchema } from '../../grammaire/valeurs/combat';
-import { coucheDArmureSchema } from '../../grammaire/valeurs/armure';
+import { coucheDArmureSchema, metalOuGemmeSchema } from '../../grammaire/valeurs/armure';
 import { specsSourceSchema } from '../../grammaire/valeurs/sources';
 import { difficultySchema } from '../../grammaire/valeurs/difficulte';
 import { listeSansCle } from '../../grammaire/liste-sans-cle';
@@ -193,6 +193,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   magic: z.boolean().optional(),
   /** Objet magique, lu par `estQualiteMagique` ; ses attaques sont magiques. ADE II 04 l.214 ; VDM 12 l.786 */
   objetMagique: z.boolean().optional(),
+  /** ISS 10 l.55 ; DPG 34 l.289 */
+  alliage: metalOuGemmeSchema.optional(),
   /** DPG 33 l.31, 34 l.119 */
   matiereSeule: z.literal(true).optional(),
   /** LDB 60 l.26 ; LDB 60 l.30 */
@@ -279,6 +281,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   paIrreductibles: { label: 'PA irréductibles', hint: 'Ni un Talent ni un Atout de l’attaquant ne réduisent les PA de la pièce ; ce qui ignore toute l’armure les ignore' },
   magic: { label: 'Attaques magiques' },
   objetMagique: { label: 'Objet magique' },
+  alliage: { label: 'Alliage', hint: 'La matière que nomme le Sort qui sent le métal ; sans elle, l’objet de métal est d’acier' },
   matiereSeule: { label: 'Matière, non enchantement', hint: 'L’objet que sa seule matière rend magique reçoit encore une rune naine' },
   repetable: { label: 'Peut être pris plusieurs fois' },
   cibleRenommable: { label: 'Cible parmi les Rancunes de sang', hint: 'Choisie par le graveur, elle se renomme en fin d’aventure' },

@@ -7,12 +7,12 @@
  * phénomène ne coûte pas une ligne de moteur. Un palier ou un phénomène que sa donnée soumet à une règle
  * optionnelle (`gatedByRule`) ne joue que sous elle (`ouvertParSaRegle`).
  *
- * Consommateurs : `castTestDRModsInconditionnels`, `environmentWidensCrit`, `environmentNIMods` (`engine/magic.ts`).
+ * Consommateurs : `castTestDRModsInconditionnels`, `environmentWidensCrit`, `environmentNIMods`, `favoriDuFlux` (`engine/magic.ts`).
  * Le CONTEXTE (`MagicEnvironment`) est fourni par l'appelant, comme `WindContext` : le moteur pur ne
  * connaît ni la scène ni le calendrier.
  */
 import type { z } from 'zod';
-import type { Combatant, LigneDeDR } from './types';
+import type { Combatant, Difficulty, LigneDeDR } from './types';
 import type { etatMagiqueSchema } from '../data/schemas/grammaire/etatMagique';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { ouvertParSaRegle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -47,6 +47,10 @@ export type MagicEnvironment = z.input<typeof etatMagiqueSchema> & {
   poses?: readonly ArcaneOccurrence[];
   /** Ceux dont le bonus d'Incantation et de Focalisation est neutralisé. HEPG 42 l.81 */
   neutralises?: readonly string[];
+  /** Le dé du Flux magique du Round, à la table de la Tempête du lieu. VDM 14 l.94 */
+  flux?: number;
+  /** Nul ne choisit le Flux depuis un appui arcanique. HEPG 42 l.71 */
+  fluxSansMaitre?: true;
 };
 
 /** Une OCCURRENCE de phénomène dans le lieu courant : l'id du phénomène au registre + les paramètres
@@ -184,6 +188,24 @@ export function chiffresDuLieu(env: MagicEnvironment, cat: Catalogue = catalogue
  *  `VDM 14` folio 198) par l'un des phénomènes présents que sa règle ouvre ? */
 export function environmentWidensCrit(env: MagicEnvironment, cat: Catalogue = catalogueDuProcessus()): boolean {
   return phenomenesOuverts(env, cat).some(({ phenomene }) => phenomene.critOnTens === true);
+}
+
+/** La table du Flux magique de la Tempête qui souffle au lieu, et la Difficulté du Test par lequel qui y tient un appui arcanique le
+ *  choisit ; `null` sans Tempête. VDM 14 l.94 ; HEPG 42 l.71 */
+export function fluxDuLieu(env: MagicEnvironment, cat: Catalogue): { tableId: string; controle?: Difficulty } | null {
+  const ouverts = phenomenesOuverts(env, cat).map(({ phenomene }) => phenomene);
+  const tempete = ouverts.find((p) => p.fluxTableId);
+  if (!tempete?.fluxTableId) return null;
+  const tenu = !env.fluxSansMaitre && ouverts.some((p) => p.kind === 'appui-arcanique');
+  return { tableId: tempete.fluxTableId.id, ...(tenu && tempete.controlFlux ? { controle: tempete.controlFlux.difficulty } : {}) };
+}
+
+/** Le Flux magique du Round favorise-t-il `spell`, au Domaine où `caster` le lance ? Jamais une Prière. VDM 14 l.94 */
+export function favoriDuFlux(spell: SpellDomainRef, env: MagicEnvironment, caster: Combatant, cat: Catalogue): boolean {
+  const lieu = env.flux === undefined || isPrayerFamily(spell.famille) ? null : fluxDuLieu(env, cat);
+  if (!lieu) return false;
+  const { domains, chaosMagic } = rollArcaneTable(lieu.tableId, env.flux!, cat);
+  return scopeMatches({ domains, chaosMagic }, auDomaineDuLancement(caster, spell, cat), env, caster, cat);
 }
 
 /** Tirage sur une table du chapitre (`findTableEntry` — jamais un lookup recodé). */

@@ -262,7 +262,7 @@ const occupantsDe = (get: Get, { tiles, altitude, vortex }: Pick<BattleZone, 'ti
   occupants(get().scene, get().battle?.combatants ?? [], { centre: { ...vortex.centre, altitude }, cases: tiles }, get().catalogue);
 
 /** Met en `centre` la zone d'un Sort sans Tableau de mouvements : l'aire de ses effets la suit, qui n'y est plus les perd, qui elle
- *  rejoint les prend jusqu'à l'échéance du lancer. HEPG 46 l.243 */
+ *  rejoint les prend jusqu'à l'échéance du lancer, ou subit ceux de `dirige.effects`. HEPG 46 l.243 ; Lustria 53 l.113 */
 function porterLAire(get: Get, set: SetFn, { zone, lanceur }: { zone: ZoneVortex; lanceur: Combatant }, centre: Pt): EntreeDuJournal[] {
   const { scene, battle } = get();
   const { rayon, lancer, centre: quitte } = zone.vortex;
@@ -278,8 +278,10 @@ function porterLAire(get: Get, set: SetFn, { zone, lanceur }: { zone: ZoneVortex
     for (const e of suivent) e.aire = { ...aire };
     if (suivent.length) quitterLesAires(get, set, c);
   }
-  const rejoints = spellOps(spell.effects, 'target').length ? occupantsDe(get, { tiles, altitude: zone.altitude, vortex: { centre } }).filter((c) => !dedans.includes(c)) : [];
-  if (rejoints.length) lignes.push(...toucherLesCouverts(get, set, lanceur, { ...lancer, aire, duree: duree.defaultUntilTime === undefined ? ctxDeLaDuree(zone.duration) : duree }, rejoints));
+  const { effects } = garanti(zone.vortex.mouvement.dirige, zone.id, 'direction de la zone');
+  const subi = effects ? { ...spell, effects: effects as SpellData['effects'] } : spell;
+  const rejoints = spellOps(subi.effects, 'target').length ? occupantsDe(get, { tiles, altitude: zone.altitude, vortex: { centre } }).filter((c) => !dedans.includes(c)) : [];
+  if (rejoints.length) lignes.push(...toucherLesCouverts(get, set, lanceur, { ...lancer, spell: subi, aire, duree: duree.defaultUntilTime === undefined ? ctxDeLaDuree(zone.duration) : duree }, rejoints));
   set(touchActors(get()));
   return lignes;
 }
@@ -390,11 +392,11 @@ export function ouvrirLeDeplacementDesVortex(get: Get, set: SetFn, parId?: strin
   for (const z of battle.zones?.filter(estVortex) ?? []) {
     const lanceur = vortexDe(get, z.id)?.lanceur;
     if (!lanceur) { get().ecrireAuJournal(changerLaZone(get, set, z, null)); continue; }
-    if (z.vortex.deplaceAu === battle.round || (parId !== undefined && z.casterId !== parId)) continue;
+    if (z.vortex.deplaceAu >= battle.round || (parId !== undefined && z.casterId !== parId)) continue;
     const { mouvements, dirige } = z.vortex.mouvement;
     if (!dirige) { pousseSi(steps, etapeDeDirection(get, z)); continue; }
     const tenue = !refusHorsDEtatDAgir(lanceur, get().catalogue);
-    if (!tenue && !mouvements) { get().ecrireAuJournal(lacher(get, set, z, lanceur)); continue; }
+    if (!tenue && !mouvements && !dirige.auxRoundsAjoutes) { get().ecrireAuJournal(lacher(get, set, z, lanceur)); continue; }
     if (tenue) pousseSi(steps, etapeDuCap(get, z, lanceur));
     else if (mouvements) pousseSi(steps, etapeDeDirection(get, z));
     changerLaZone(get, set, z, { ...z, vortex: { ...z.vortex, deplaceAu: battle.round } });

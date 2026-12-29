@@ -13,8 +13,8 @@ import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
  * `Map`, une manœuvre revendiquée par DEUX traits y serait écrasée en silence : le contrat d'UNICITÉ
  * ci-dessous l'interdit nommément.
  *
- * La prose ET son ancrage vivent chez le TRAIT, repérés au FOLIO (`source.page`) : une manœuvre ne
- * porte AUCUN localisateur RAW propre. La classe de ce localisateur relève de #1228.
+ * La prose vit chez le TRAIT ; l'ancrage des deux se compare au FOLIO (`source.book`, `source.page`), leur réf de
+ * ligne (`source.note`) restant propre à chacun.
  */
 
 describe('manœuvre → Trait projetant : une entité, une prose (#1226)', () => {
@@ -57,7 +57,7 @@ describe('manœuvre → Trait projetant : une entité, une prose (#1226)', () =>
     // L'ancrage d'une variante d'édition est celui du catalogue en vigueur, comme celui du trait.
     const derives = collectionDuCatalogue('maneuvers', catalogueDuProcessus()).filter((m) => {
       const t = porteurDeLaManoeuvre(m.id);
-      return JSON.stringify(m.source) !== JSON.stringify(t?.source);
+      return m.source?.book !== t?.source?.book || m.source?.page !== t?.source?.page;
     }).map((m) => `${m.id} : manœuvre ${JSON.stringify(m.source)} vs trait ${JSON.stringify(porteurDeLaManoeuvre(m.id)?.source)}`);
     expect(derives, `Folio divergent du trait projetant :\n${derives.join('\n')}`).toEqual([]);
   });

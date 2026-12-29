@@ -108,6 +108,7 @@ const LIVRE: Record<string, { die: DiceSpec; ref: string }> = {
   'vdm-maladie-coups-de-poing-maudits': { die: { n: 1, sides: 10 }, ref: 'VDM 12 l.918' },
   'vdm-catastrophes-de-brassage': { die: { n: 1, sides: 10 }, ref: 'VDM 12 l.387' },
   'vdm-symboles-augure': { die: { n: 1, sides: 10 }, ref: 'VDM 03 l.502' },
+  'vdm-symboles-augure-inverses': { die: { n: 1, sides: 10 }, ref: 'VDM 03 l.502' },
   physique: { die: { n: 1, sides: 100 }, ref: 'LDB 19 l.116' },
   mentale: { die: { n: 1, sides: 100 }, ref: 'LDB 19 l.144' },
   'edoc-phys-toute': { die: { n: 1, sides: 100 }, ref: 'EDOC 12 l.65' },

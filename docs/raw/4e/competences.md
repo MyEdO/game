@@ -1583,6 +1583,8 @@ cible cherche activement à brouiller les pistes : opposé à Discrétion de la 
 
 Table : effectTables/vdm-symboles-augure
 
+Table : effectTables/vdm-symboles-augure-inverses
+
 #### Prédire l'avenir › Qui peut l'apprendre
 
 **Humains et elfes seulement**, au premier niveau de ces Carrières : (VDM 03 l.518)

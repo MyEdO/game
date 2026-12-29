@@ -1261,12 +1261,13 @@ export type RegimeDeSpec = 'specOuChoix' | 'specSeule' | 'specOuChoixFacultatifs
 export type RegimeDePorteur = Exclude<RegimeDeSpec, 'specOuChoix' | 'question'>;
 
 /** Ce qu'un nœud à spécialisation (`specRef`, `refOuSpec`) déclare : le type de l'entrée que désigne
- *  son `id`, son régime et les clés propres au porteur ; `undefined` hors d'un tel nœud. Un clone à
+ *  son `id` (feuille, ou feuille réservée d'`ouReserve`), son régime et les clés propres au porteur ; `undefined` hors d'un tel nœud. Un clone à
  *  enfants identiques se lit comme son original (`produitDe`). */
 export function declarationDeRefASpecialisation(noeud: unknown): { type: TypeEntite; regime: RegimeDeSpec; extra: readonly string[] } | undefined {
   const produit = produitDe(noeud);
   if (produit?.fabrique !== 'noeudASpecialisation') return undefined;
-  const type = typeDeFeuilleDId(enfantsDe(noeud).find((e) => e.cle === 'id')?.noeud);
+  const id = enfantsDe(noeud).find((e) => e.cle === 'id')?.noeud;
+  const type = [id, ...(id ? enfantsDe(id).map((e) => e.noeud) : [])].map(typeDeFeuilleDId).find((t) => t);
   return type && { type, regime: produit.role as RegimeDeSpec, extra: Object.keys(produit.clesDExtra) };
 }
 

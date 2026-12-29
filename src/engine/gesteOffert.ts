@@ -16,7 +16,7 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { PassiveMod } from './ops/passifs';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { passifsSubis, passiveMods } from './trauma';
+import { passifsAvecLesTraits, passiveMods } from './trauma';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { effectRef, sourceDuCodex, type ActiveEffect, type Combatant } from './types';
@@ -38,9 +38,13 @@ const dureAutant = (a: ActiveEffect, b: ActiveEffect): boolean => {
   return ea === eb ? ra >= rb : ea > eb;
 };
 
+/** Les passifs de `c` d'où lui vient un geste : ceux de tous ses Traits compris (`passifsAvecLesTraits`), et ceux qu'une aura ou une zone lui projettent. */
+const passifsDesGestes = (c: Combatant, cat: Catalogue): PassiveMod[] => [...passifsAvecLesTraits(c, cat), ...(c.passifsProjetes ?? [])];
+
 /** Le geste du passif `m`, d'un objet porté, d'une zone ou d'une aura, porté comme par un effet de sa source, au nom de qui la tient. VDM 06 l.391 ; ADE I 04 l.125 */
-function gesteRecu({ op, src, de, label = '', duration = { scale: 'permanent' } }: PassiveMod): GesteOffertPorte[] {
+function gesteRecu({ op, src, de, label: ecrit, duration = { scale: 'permanent' } }: PassiveMod, cat: Catalogue): GesteOffertPorte[] {
   if (op.op !== 'gesteOffert' || !src) return [];
+  const label = ecrit ?? refLabel(src.category, src, undefined, cat);
   const { op: _op, cumul: _cumul, sansEcheance: _sansEcheance, ...geste } = op, source = sourceDuCodex(src);
   return [{ id: `${src.category}/${src.id}`, ref: src, ...(de === undefined ? {} : { de }), effet: {
     label, bonus: 0, duration, gesteOffert: geste, ...(source ? { source } : {}),
@@ -70,7 +74,7 @@ const gestesDuSensDeLaMagie = (c: Combatant, cat: Catalogue): GesteOffertPorte[]
 });
 
 /** Les gestes qu'offrent à `c` ses effets, un par source, celui de l'effet qui dure le plus longtemps, aucun d'une séquelle qu'il n'a plus
- *  (`gesteOffert.sequelle`), puis ceux de ses passifs et de ceux qu'on lui projette (`passifsSubis`), et ceux de ses sens magiques (`gestesDuSensDeLaMagie`). */
+ *  (`gesteOffert.sequelle`), puis ceux de ses passifs, de ses Traits et de ceux qu'on lui projette (`passifsDesGestes`), et ceux de ses sens magiques (`gestesDuSensDeLaMagie`). */
 export function gestesDesEffets(c: Combatant, cat: Catalogue = catalogueDuProcessus()): GesteOffertPorte[] {
   const parSource = new Map<string, GesteOffertPorte>();
   for (const e of c.activeEffects ?? []) {
@@ -84,12 +88,15 @@ export function gestesDesEffets(c: Combatant, cat: Catalogue = catalogueDuProces
     const retenu = deja && dureAutant(deja.effet, e) ? deja : { id, ref, effet: { ...e, gesteOffert: e.gesteOffert } };
     parSource.set(id, { ...retenu, ...(rouvre > -Infinity ? { rouvre } : {}) });
   }
-  for (const geste of [...passifsSubis(c, cat).flatMap(gesteRecu), ...gestesDuSensDeLaMagie(c, cat)]) if (!parSource.has(geste.id)) parSource.set(geste.id, geste);
+  for (const geste of [...passifsDesGestes(c, cat).flatMap((m) => gesteRecu(m, cat)), ...gestesDuSensDeLaMagie(c, cat)]) if (!parSource.has(geste.id)) parSource.set(geste.id, geste);
   return [...parSource.values()];
 }
 
-/** Consigne sur `c` que le geste de `ref` est résolu : aucun autre avant la minute `rouvre`. MSRC 04 l.211 */
-export function fermerLeGesteOffert(c: Pick<Combatant, 'activeEffects'>, ref: CodexTarget, rouvre: number): void {
+/** Consigne sur `c` que le geste de `ref` est résolu : aucun autre avant la minute `rouvre` ; celui d'un passif, qu'aucun effet ne porte,
+ *  en reçoit un qui le tient fermé jusque-là. MSRC 04 l.211 ; ADE3 71 l.83 */
+export function fermerLeGesteOffert(c: Combatant, ref: CodexTarget, rouvre: number, cat: Catalogue): void {
+  const id = `${ref.category}/${ref.id}`, porte = passifsDesGestes(c, cat).flatMap((m) => gesteRecu(m, cat)).find((g) => g.id === id);
+  if (porte && !c.activeEffects?.some((e) => e.gesteOffert && memeSource(effectRef(e), ref))) (c.activeEffects ??= []).push({ ...structuredClone(porte.effet), duration: { scale: 'clock', until: rouvre } });
   for (const e of c.activeEffects ?? []) if (e.gesteOffert?.minutes !== undefined && memeSource(effectRef(e), ref)) e.gesteOffert = { ...e.gesteOffert, rouvre };
 }
 

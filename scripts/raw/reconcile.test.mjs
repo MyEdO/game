@@ -600,14 +600,13 @@ test('`sansProvenanceAdaptee` : seule la VALEUR de la clé est blanchie, lignes 
 })
 
 test('`sansPreuveDePage` : la note faite des SEULES réfs de son livre est blanchie ; une glose et un autre livre restent', () => {
-  const REGISTRE_DE_PAGE = [{ id: 'livre-a', abbr: 'AA' }, { id: 'livre-z', abbr: 'ZI' }]
-  const note = (n) => JSON.stringify({ id: 'x', source: { book: 'livre-a', page: 3, note: n } })
-  const lit = (n) => JSON.parse(sansPreuveDePage(note(n), REGISTRE_DE_PAGE)).source.note.trim()
+  const note = (n) => JSON.stringify({ id: 'x', source: { book: 'aux-armes', page: 3, note: n } })
+  const lit = (n) => JSON.parse(sansPreuveDePage(note(n))).source.note.trim()
   assert.equal(lit('AA 07 l.3'), '')
   assert.equal(lit('AA 07 l.3-5 · AA 08 l.9'), '')
   assert.equal(lit('AA 07 l.3 : le Trait vaut double'), 'AA 07 l.3 : le Trait vaut double')
   assert.equal(lit('ZI 02 l.9'), 'ZI 02 l.9')
-  assert.equal(sansPreuveDePage(note('AA 07 l.3'), REGISTRE_DE_PAGE).length, note('AA 07 l.3').length)
+  assert.equal(sansPreuveDePage(note('AA 07 l.3')).length, note('AA 07 l.3').length)
 })
 
 test('`trousDurs` nomme les DEUX familles : le chapitre et ses sites (Sens A), puis le chapitre hors code (Sens B2)', () => {

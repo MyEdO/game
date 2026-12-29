@@ -50,7 +50,7 @@ function catalogueHydrique(version: 'A' | 'B', avecEnjeu = true) {
     }] : [],
   });
   const fiche = {
-    id: 'eau-du-banc', type: 'water-exposure', label: `Eau ${version}`, maison: 'Fixture du banc hydrique',
+    id: 'eau-du-banc', type: 'water-exposure', label: `Eau ${version}`, source: provenance,
     test: { skill: { id: 'resistance' }, characteristic: 'force', difficulty: a ? 'intermediaire' : 'complexe' },
     modDuJetParDRNegatif: a ? 2 : 3,
     modificateurs: [

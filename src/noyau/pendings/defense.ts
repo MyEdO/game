@@ -42,6 +42,8 @@ export interface DefenseDue {
   dmgProxy?: AttackOptions['dmgProxy'];
   /** Difficulté FIGÉE du jet d'attaque (#1153 L4), jeté avec un contexte (flanc, dos, distance) que l'étape ne rejoue pas. */
   atkCompo?: AttackComposition;
+  /** La même, du jet de défense : son étape la monte (`etapeDeDefense`), un ajout d'un seul usage y reste quand le dé l'a pris. LDB 12 l.40 */
+  defCompo?: AttackComposition;
   /** Lignes de contexte de la défense, par mode (`defenseEnv`), FIGÉES à l'ouverture de l'étape : son jet se monte
    *  avec elles. LDB 14 l.79, l.184 ; CRB 024 l.31 */
   defenseEnv: LignesDeDefense;

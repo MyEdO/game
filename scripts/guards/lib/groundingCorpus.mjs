@@ -193,7 +193,6 @@ export const GROUNDING_CASES = [
       if (!m || Number(m[1]) < 1) return false;
       const fondateur = sectionSlice(text, CAS_FONDATEUR_HEADING);
       if (fondateur == null) return false;
-      if (!/`src\/engine\/trappingChoices\.ts:\d+`/.test(fondateur)) return false;
       if (!/`src\/engine\/items\/gabarit\.ts:\d+`/.test(fondateur)) return false;
       return /trappingRefLabel[\s\S]{0,80}ne lit PAS `ref\.spec`[\s\S]{0,60}`refLabel`/.test(fondateur);
     },

@@ -19,6 +19,8 @@ import {
   plancherPresent,
   edgeOf,
   structureIsDown,
+  wallBetween,
+  wallOnSight,
   croiseeOuverte,
   type WallSeg,
 } from './scene';
@@ -371,6 +373,15 @@ export function trajetDegage(scene: Scene, de: PiedPose, vers: PiedPose, monteeM
   const h = Math.min(hauteurDe(scene, de) + monteeM, cielDe(scene, de, cat) - PIEDS_VISES_M, cielDe(scene, vers, cat) - PIEDS_VISES_M);
   return scene.deplacement === 'libre' ? !espaceDeLaScene(scene, cat).regard({ ...de, h }, { ...vers, cotes: [h, h, h] }).blocked
     : !regardSurLaGrille(scene, cat, buildOpaque(scene, cat), de, vers, h, [h], true).arrete;
+}
+
+/** Un corps va-t-il sous terre de `de` à `vers` sans mur debout ni bloc plein d'un des `terrains` sur son trajet droit ?
+ *  LDB 48 l.725 */
+export function trajetSousTerre(scene: Scene, de: Pt, vers: Pt, terrains: readonly string[], cat: Catalogue): boolean {
+  if (scene.deplacement === 'libre') return !espaceDeLaScene(scene, cat).separe(de, vers);
+  const z = de.z ?? 0;
+  return !tilesBetween(de, vers).some((p) => masseHorsGrille(scene, p.x, p.y, cat) && terrains.includes(tileAt(scene, p.x, p.y, 0, cat)))
+    && !wallOnSight(scene, de, vers, z, (ax, ay, bx, by) => wallBetween(scene, ax, ay, bx, by, z), cat);
 }
 
 /** Ligne de Vue DÉGAGÉE de `from` vers `to` (voile compris) ? Wrapper bas-niveau UNIQUE du

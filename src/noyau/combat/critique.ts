@@ -160,10 +160,13 @@ export function finalizeHeroDeath(get: Get, set: SetFn, hero: Combatant, avantLe
   }
 }
 
-/** La tête de la file du Destin tranchée : la fenêtre suivante prend le slot, seule couture où la file avance. */
-export function avancerLaFileDuDestin(get: Get, set: SetFn): void {
+/** La tête de la file du Destin tranchée : la fenêtre suivante prend le slot, et la suite qu'elle portait avec lui, seule couture
+ *  où la file avance. Rend la suite de la dernière, que l'appelant joue. */
+export function avancerLaFileDuDestin(get: Get, set: SetFn): Suite {
   const [suivante, ...reste] = get().fateSaveQueue;
-  set({ pendingFateSave: suivante ?? null, fateSaveQueue: reste });
+  const suite = get().pendingFateSave?.suite ?? [];
+  set({ pendingFateSave: suivante ? { ...suivante, ...(suite.length ? { suite: [...suite, ...suivante.suite ?? []] } : {}) } : null, fateSaveQueue: reste });
+  return suivante ? [] : suite;
 }
 
 /** Le porteur tel qu'avant le coup : copie profonde, prise avant toute écriture du coup sur lui (Blessures, Critiques,
@@ -399,9 +402,9 @@ export function plaieSurDegats(cible: Combatant, lieu: HitLocation, coup: Attack
     && !!cible.traumas?.some((t) => t.location === lieu && t.reouvertureSur === 'degats');
 }
 
-/** Le lancer de `spell` par `parId` au DR `dr` : la source de tout ce que le sort fait. EDOC 13 l.443 ; VDM 10 l.517 */
-export const sourceDuLancer = (parId: string, spell: SortJoue, dr: number): EffectSource =>
-  ({ kind: castInfoIsPrayer(spell) ? 'priere' : 'sort', id: spell.id, lancer: { parId, dr } });
+/** Le lancer de `spell` par `parId` au DR `dr`, `drDOption` à son option : la source de tout ce que le sort fait. EDOC 13 l.443 ; VDM 10 l.517 */
+export const sourceDuLancer = (parId: string, spell: SortJoue, dr: number, drDOption = 0): EffectSource =>
+  ({ kind: castInfoIsPrayer(spell) ? 'priere' : 'sort', id: spell.id, lancer: { parId, dr, ...(drDOption ? { drDOption } : {}) } });
 
 /** Le sort lancé qui porte le coup : celui de son Projectile magique, aucun pour une arme. LDB 46 l.30 */
 export function sortDuCoup(coup: CoupSuspendu): EffectSource | undefined {
@@ -1060,6 +1063,13 @@ export function pousserLeTestDAmorti(get: Get, set: SetFn, porteur: Combatant, o
     ligne: { test, whenHolds: conditionsTenues(get()) }, difficulty, stake: combatStakeRef('combat-coup-amorti', undefined, cat), meta: { amortiDuCoup: { op, suite } },
   }), cat);
 }
+
+/** Le coup d'arme que porte la `suite` d'un Test d'amorti, porté ou sans jet propre. VDM 11 l.288 */
+export const coupDeLAmorti = (suite: PendingAmorti['suite']): { attackerId: string | null; weapon: Weapon; res: AttackResult } => (suite.mode === 'sansJet' ? suite.sansJet : suite);
+
+/** La `suite` d'un Test d'amorti, sa touche devenue `res`. VDM 11 l.288 */
+export const avecLaTouche = (suite: PendingAmorti['suite'], res: AttackResult): PendingAmorti['suite'] =>
+  (suite.mode === 'sansJet' ? { ...suite, sansJet: { ...suite.sansJet, res } } : { ...suite, res });
 
 /** Le rayon où se renvoie un tir, en mètres. VDM 11 l.288 */
 const RAYON_DU_RENVOI_M = 2;

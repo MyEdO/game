@@ -63,7 +63,7 @@ function degatsDuProfil({ damage, ajustements }: ProfilDArmePorte, arme: Weapon,
   const imprimees = ajustements?.qualities ?? [];
   const portee = deLaFiche({ ...arme, qualities: [...arme.qualities.filter((q) => !imprimees.some((i) => i.id === q.id)), ...imprimees.map((q) => qualityInstance(q))] });
   const aPlat = qualitesDeLArmeEtDeSonObjet(portee, objet && deLaFiche(objet), cat)
-    .reduce((n, r) => r.passive.reduce((m, op) => m + (op.op === 'weaponDamageMod' && !op.envers ? op.flat ?? 0 : 0), n), 0);
+    .reduce((n, r) => r.passive.reduce((m, op) => m + (op.op === 'weaponDamageMod' && !op.envers && !op.enversTraits ? op.flat ?? 0 : 0), n), 0);
   return aPlat ? { ...damage, flat: damage.flat - aPlat } : damage;
 }
 

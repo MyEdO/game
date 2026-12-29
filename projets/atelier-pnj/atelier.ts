@@ -980,10 +980,9 @@ export function aLaSpecialisation(ent: SceneEntity, sorte: 'skills' | 'talents',
   return sorte === 'skills' ? auxCompetencesEcrites(ent, competencesEcrites(ent).map(specialise)) : auxTalentsEcrits(ent, talentsEcrits(ent).map(specialise));
 }
 
-/** Un Talent de la fiche de `ent` : sa désignation, la mort qu'il prédit (`''` avant qu'elle soit écrite, absente d'un
- *  Talent qui n'en prédit pas), son nom, son rang, son maximum (`talentMaxById`, `null` sans
- *  maximum), si l'auteur peut changer son rang (sa fiche de héros, son profil du bestiaire ou ses Talents d'auteur
- *  l'écrivent, pas son parcours), si l'auteur le tient (et peut le retirer). MyEdO/game#5815 */
+/** Un Talent de la fiche de `ent` : la mort qu'il prédit (`''` avant qu'elle soit écrite, absente d'un Talent qui n'en
+ *  prédit pas), son rang, son maximum (`talentMaxById`, `null` sans maximum), si l'auteur peut changer ce rang (sa fiche de
+ *  héros, son profil du bestiaire ou ses Talents d'auteur l'écrivent), s'il le tient et peut le retirer. MyEdO/game#5815 */
 export interface TalentDuPersonnage { id: string; spec?: string; prediction?: string; libelle: string; rang: number; max: number | null; rangEditable: boolean; deLAuteur: boolean }
 
 /** Un Talent écrit : sa désignation, son rang, la mort qu'il prédit. */

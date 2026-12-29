@@ -7,8 +7,10 @@ import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrir
 import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
+import { menerLeCouple } from './combat/crochets';
 import { advanceTurn } from './combat/passageDuTour';
 import { applyCast } from './combat/resolutionDuSort';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { castTargetBlock, refusDIncanter, sortsDissipables } from './combat/incantation';
 import { effectiveSpellOf } from './combat/surincantation';
 import { etatDeTourNeuf } from './combat/tour';
@@ -26,6 +28,8 @@ import { discTiles, sceneApresLeCombat, zonesEnJeu } from './monde/zones';
 import { echelleDe } from '../geometry/grid';
 import { mountMovement } from './mount';
 import { ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
+import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
+import { presencesRevelees } from './revelation';
 import { fireTriggers, type TriggerCtx } from './triggeredEffects';
 import { yeuxDe } from './visionState';
 import { carteEcrite } from './worldMap';
@@ -38,6 +42,8 @@ import { severiteDuPorteur } from '../engine/critical';
 import { effectiveMovement } from '../engine/encumbrance';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
+import { unarmedWeapon } from '../engine/items/mainsNues';
+import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { CastResult } from '../engine/magic';
 import { applyOps } from '../engine/ops';
@@ -49,6 +55,7 @@ import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { texteAuJournal } from '../hote/journal';
+import { expositionsDues } from './corruptionFlow';
 import { PASSE } from './laissezPasser.testkit';
 
 type Coeur = '4e' | '5e';
@@ -156,6 +163,18 @@ describe('Aqshy, le Domaine du Feu', () => {
     lancer(b, 'allumer-le-feu', { sur: [], centre: { x: 12, y: 5 } });
     expect(brulent(b, 'a', 'b', 'hors')).toEqual([true, true, false]);
   });
+  it('Allumer le feu embrase, au choix, le sol, l’eau et la pierre : qui reste dans la zone ou la traverse brûle (VDM 10 l.267)', () => {
+    const brule = (choix: string) => {
+      const b = ouvrir('4e', [mage(), pion('dedans', 'ennemi', 12), pion('passant', 'ennemi', 16), loin()]);
+      lancer(b, 'allumer-le-feu', { sur: [], centre: { x: 12, y: 5 }, choix });
+      const chemin = [16, 15, 14, 13].map((x) => ({ x, y: 5 }));
+      menerLeCouple(b.getState, b.setState, lu(b, 'passant'), chemin, chemin.slice(1));
+      draineCascade(b.getState, 20);
+      finDuRound(b);
+      return ['dedans', 'passant'].map((id) => hasCondition(lu(b, id), 'en-flammes'));
+    };
+    expect([brule('embraser'), brule('laisser')]).toEqual([[true, true], [false, false]]);
+  });
   it.each([[25, true], [26, false]] as const)('Blizzard ardent : le d100 du Round à %i, le décor de la zone prend feu %s (VDM 10 l.277)', (table, pris) => {
     const b = ouvrir('4e', [mage(), loin()], { entities: [prop('a', 'brasero', 14), prop('hors', 'brasero', 22)] });
     for (const d of ['a', 'hors']) lancer(b, 'flamme-inextinguible', { decor: d, choix: 'eteindre' });
@@ -188,6 +207,18 @@ describe('Aqshy, le Domaine du Feu', () => {
     const sang = (woundsDealt: number, attackType: 'melee' | 'distance', de: number) => { const avant = perdues(b, 'h'); evenement(b, 'mage', 'onHitTaken', { victim: lu(b, 'h'), woundsDealt, attackType }, de); return perdues(b, 'h') - avant; };
     expect([sang(0, 'melee', RATE), sang(1, 'distance', RATE), sang(1, 'melee', REUSSIT)]).toEqual([0, 0, 0]);
     expect(sang(1, 'melee', RATE)).toBe(3 + 2 + 4 - 3);
+  });
+  it.each([['réussie', true], ['manquée', false]] as const)('Corps de feu : la tentative d’empoigner, %s, coûte 8 + DR Dégâts de feu ; un coup ordinaire, rien (VDM 10 l.341)', (_, hit) => {
+    const coute = (grapple: boolean) => {
+      const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 6), loin()]);
+      lancer(b, 'corps-de-feu', { dr: 2 });
+      applyAttackResult(b.getState, b.setState, lu(b, 'e'), lu(b, 'mage'), unarmedWeapon(), {
+        hit, attackerRoll: 40, netSL: hit ? 2 : -2, location: 'corps', damage: 0, woundsLost: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: hit ? TOUCHE_DE_TEST : MANQUE_DE_TEST,
+      }, { suite: { passe: PASSE, grapple } });
+      draineCascade(b.getState, 20);
+      return perdues(b, 'e');
+    };
+    expect([coute(true), coute(false)]).toEqual([8 + 2 - 3, 0]);
   });
   it('Épées sanguines : elles n’agissent que si le lanceur dépense son Action à les guider (VDM 10 l.399)', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 9)]);
@@ -358,7 +389,7 @@ describe('Ghur, le Domaine de la Bête', () => {
   it('Suivre le fumet : +20 à la Perception et au Pistage par l’odorat, et à la Seconde vue (VDM 11 l.436)', () => {
     const b = ouvrir('4e', [mage(), loin()]);
     lancer(b, 'suivre-le-fumet');
-    const bonus = (competence: string, contexte: object) => testStatePenaltyParts(lu(b, 'mage'), competence as never, contexte as never, cat(b)).reduce((n, l) => n + l.value, 0);
+    const bonus = (competence: string, contexte: object) => testStatePenaltyParts(lu(b, 'mage'), { id: competence }, contexte as never, cat(b)).reduce((n, l) => n + l.value, 0);
     expect([bonus('perception', { sense: 'odorat' }), bonus('pistage', { sense: 'odorat' }), bonus('perception', { sense: 'vue' }), bonus('perception', { contexte: 'secondeVue' })]).toEqual([20, 20, 0, 20]);
   });
   it.each([[RATE, true], [REUSSIT, false]] as const)('Transe ambrée, le Calme au dé %i : statue %s, que le premier coup ne blesse pas mais délivre (VDM 11 l.446)', (de, prise) => {
@@ -414,6 +445,11 @@ describe('Les Sorts d’Arcane des Fabriqués et des objets', () => {
     lesDesA(REUSSIT, REUSSIT, () => draineCascade(b.getState, 40));
     expect(lu(b, 'h').items!.find((i) => i.uid === 'epee')!.identified).not.toBe(false);
   });
+  it.each([['epee-de-retenue', true], ['corde', false]] as const)('Décrypter une malédiction n’expose à la Corruption que devant un objet maudit : %s, %s (VDM 02 l.300)', (id, expose) => {
+    const b = ouvrir('4e', [mage(), pion('h', 'heros', 6, { items: [{ ...itemFromTrappingById(id, idsDeTest)!, uid: 'objet' }] }), loin()]);
+    lancer(b, 'decrypter-une-malediction', { sur: ['h'], de: 95 });
+    expect(!!lu(b, 'mage').corruption || expositionsDues(b.getState()).length > 0).toBe(expose);
+  });
 });
 
 describe('La Magie du marais de Mòna', () => {
@@ -439,7 +475,7 @@ describe('La Magie du marais de Mòna', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 9), pion('f', 'ennemi', 10, { groups: ['fimir'] as never })]);
     lancer(b, 'empreint-de-bruine', { sur: ['e', 'f'], de: RATE });
     expect(['e', 'f'].map((x) => stacks(lu(b, x), 'extenue'))).toEqual([1, 0]);
-    expect([...['poudre-noire', 'arc'].map((spec) => skillDRBonus(lu(b, 'e'), { id: 'projectiles', spec }, {}, cat(b))), dr(b, 'e', { characteristic: 'force-mentale', contexte: 'frenesie' }), dr(b, 'e', { characteristic: 'force-mentale' })]).toEqual([-2, 0, -2, 0]);
+    expect([...['poudre-noire', 'ingenierie', 'arc'].map((spec) => skillDRBonus(lu(b, 'e'), { id: 'projectiles', spec }, {}, cat(b))), dr(b, 'e', { characteristic: 'force-mentale', contexte: 'frenesie' }), dr(b, 'e', { characteristic: 'force-mentale' })]).toEqual([-2, -2, 0, -2, 0]);
   });
   it.each([[RATE, 1], [REUSSIT, 0]] as const)('Piqûres de moustiques, la Résistance au dé %i : 2 Dégâts de Projectile par Round au sang chaud seul (VDM 15 l.360)', (de, etats) => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 9), pion('froid', 'ennemi', 10, traits('a-sang-froid')), pion('golem', 'ennemi', 8, traits('fabrique')), pion('plante', 'ennemi', 9, { groups: ['vegetal'] as never, pos: { x: 9, y: 6 } })]);
@@ -456,5 +492,40 @@ describe('La Magie du marais de Mòna', () => {
     lancer(b, 'tourner-en-rond', { sur: ['e'] });
     const orientation = (milieux?: string[]) => skillDRBonus(lu(b, 'e'), { id: 'orientation' }, milieux ? { milieux: () => milieux } : {}, cat(b));
     expect([orientation(), orientation(['foret']), orientation(['marais'])]).toEqual([0, 0, -3]);
+  });
+});
+
+describe('ce que le livre borne', () => {
+  it('Suivre le fumet : la mutation se sent chez la bête et la plante, pas chez l’homme, ni chez qui n’en a pas (VDM 11 l.434)', () => {
+    const mutations = [{ id: 'jambes-animales', kind: 'physique' }] as never, bete = { groups: ['bete'] as never };
+    const b = ouvrir('4e', [mage(), pion('loup', 'ennemi', 8, { ...bete, mutations }), pion('plante', 'ennemi', 9, { groups: ['vegetal'] as never, mutations }), pion('homme', 'ennemi', 10, { groups: ['humain'] as never, mutations }), pion('sain', 'ennemi', 11, bete)]);
+    lancer(b, 'suivre-le-fumet');
+    expect(presencesRevelees(b.getState()).map((p) => p.id).sort()).toEqual(['loup', 'plante']);
+  });
+  it('Sang bouillant : le mort de ce Sort explose à 2 mètres, pas au-delà ; un mort d’autre chose, non (VDM 10 l.517)', () => {
+    const explose = (parLeSort: boolean) => {
+      const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 6, { wounds: blessuresDeBase(60, 1) }), pion('pres', 'ennemi', 8), pion('hors', 'ennemi', 9), loin()]);
+      lancer(b, 'sang-bouillant', { sur: ['e'], de: RATE });
+      expect(stacks(lu(b, 'e'), 'aveugle')).toBe(2);
+      if (parLeSort) lesDesA(100, 100, () => ouvrirLeTour(b, 'e', 100)); else jouer(b, 'e', [{ op: 'kill' }]);
+      expect(!!lu(b, 'e').dead).toBe(true);
+      constaterLesMisesHorsDeCombat(b.getState, b.setState);
+      draineCascade(b.getState, 40);
+      return ['pres', 'hors'].map((x) => perdues(b, x) > 0);
+    };
+    expect([explose(true), explose(false)]).toEqual([[true, false], [false, false]]);
+  });
+  it('Bourbier d’abattement : le Calme Accessible à chaque fin de Round épuise qui y tient, et le Sort finit avec ses États Empêtré (VDM 15 l.314-316)', () => {
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 9), loin()]);
+    lancer(b, 'bourbier-d-abattement', { sur: ['e'], option: 2, dr: 2 });
+    expect(stacks(lu(b, 'e'), 'empetre')).toBe(2);
+    finDuRound(b, 60); // Calme 40 + 20
+    expect(stacks(lu(b, 'e'), 'extenue')).toBe(0);
+    finDuRound(b, 61);
+    const tenu = () => [stacks(lu(b, 'e'), 'extenue'), (lu(b, 'e').activeEffects ?? []).filter((e) => e.sourceSpellId === 'bourbier-d-abattement').length > 0];
+    expect(tenu()).toEqual([1, true]);
+    jouer(b, 'e', [{ op: 'removeCondition', id: { id: 'empetre' }, all: true }]);
+    finDuRound(b, 61);
+    expect(tenu()[1]).toBe(false);
   });
 });

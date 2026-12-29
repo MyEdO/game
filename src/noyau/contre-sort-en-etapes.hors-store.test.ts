@@ -266,7 +266,7 @@ describe('#6586 — Contre-sort en étapes : la valeur de la rangée', () => {
     };
     const saine = cible([]);
     const extenuee = cible([{ id: COND.extenue, value: 2 }]);
-    const etats = testStatePenalty(combattant('ilyanwe'), 'langue', {}, g().catalogue);
+    const etats = testStatePenalty(combattant('ilyanwe'), { id: 'langue' }, {}, g().catalogue);
     expect(etats, 'prémisse : l’État pénalise Langue (Magick)').toBeLessThan(0);
     expect(extenuee).toBe(saine + etats);
   });
@@ -649,6 +649,7 @@ describe('#6586 — l’incantation cède la main au Contre-sort (« Valider » 
       ['forcerLaReussite', () => g().jetForcerLaReussite('cascade', idDeLIncantation(g()))],
       ['imposerLeResultat', () => g().jetImposerLeResultat('cascade', 1, idDeLIncantation(g()))],
       ['annuler', () => g().jetAnnuler('cascade')],
+      ['inverser', () => g().jetInverser('cascade', idDeLIncantation(g()))],
     ];
     for (const [verbe, geste] of gestes) {
       banc.setState({ refus: null });

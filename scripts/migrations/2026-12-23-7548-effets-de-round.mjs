@@ -37,7 +37,7 @@ const DU_FEU = { typeDeDegats: { id: 'feu' } };
 const EMPETRE = { kind: 'parCeSort', etat: { id: 'empetre' } };
 const palier = (dr) => ({ when: { kind: 'slThreshold', op: '>=', value: dr, de: 'incantation' }, crans: -dr });
 const mur = (degatsDuMur) => suite(ops('caster', {
-  op: 'zone', shape: 'wall', longueurM: BFM, longueurParDR: { every: 2, formule: BFM, de: 'option' },
+  op: 'zone', shape: 'wall', hauteurM: { metres: 1 }, longueurM: BFM, longueurParDR: { every: 2, formule: BFM, de: 'option' },
   onCross: ops('target', { ...degatsDuMur, ...DU_FEU }, etat('en-flammes')),
 }));
 

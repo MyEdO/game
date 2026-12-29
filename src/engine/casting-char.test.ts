@@ -49,7 +49,7 @@ describe('États au Test d’incantation (LDB 16 l.13)', () => {
   it('la valeur testée de Langue (Magick) porte la pénalité d’État comme tout Test', () => {
     const sain = mk({ skills: [langue('intelligence')] });
     const extenue = mk({ skills: [langue('intelligence')], conditions: [{ id: COND.extenue, value: 2 }] });
-    const etats = testStatePenalty(extenue, 'langue');
+    const etats = testStatePenalty(extenue, { id: 'langue' });
     expect(etats).toBeLessThan(0);
     expect(castingValue(extenue, incantationArcane())).toBe(castingValue(sain, incantationArcane()) + etats);
   });

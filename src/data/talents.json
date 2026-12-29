@@ -8482,7 +8482,72 @@
       }
     ],
     "rendu": null,
-    "maison": "Qui connaît La Main Pourpre arrache une mèche à qui il touche au corps à corps, une par victime ; elle ne s’use pas (EDOC 13 l.493). Valeur maison révisable (#6255)."
+    "maison": "Qui connaît La Main Pourpre arrache une mèche à qui il touche au corps à corps, une par victime ; elle ne s’use pas (EDOC 13 l.493). Sans combat, elle se prend à la dérobée, par le Test opposé d’Escamotage contre Perception de la poche vidée (DSLF 027 l.19), une fois l’heure par personne. Valeur maison révisable (#6255).",
+    "passive": [
+      {
+        "op": "gesteOffert",
+        "viseUnEtre": true,
+        "sansEcheance": true,
+        "parmi": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "has",
+              "who": "caster",
+              "what": "sort",
+              "ref": {
+                "id": "la-main-pourpre"
+              }
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "hasItem",
+                "objet": {
+                  "id": "meche-de-cheveux"
+                },
+                "provenance": "target"
+              }
+            }
+          ]
+        },
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "perception"
+            },
+            "difficulty": "intermediaire",
+            "opposed": {
+              "attacker": "dexterite",
+              "attackerSkill": {
+                "id": "escamotage"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "giveTrapping",
+                  "objet": {
+                    "id": "meche-de-cheveux"
+                  },
+                  "provenance": "target"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
   },
   {
     "id": "magie-mineure",

@@ -399,6 +399,7 @@ export const CATEGORIES_MAGIE = {
         lancement.portee,
         lancement.cible,
         lancement.duree,
+        fact(tr('codex.fiche.avecUnBienDeLaCible'), s.avecUnBienDeLaCible ? join(formatSpellRange(s.avecUnBienDeLaCible.range), formatSpellDuration(s.avecUnBienDeLaCible.duration, cat)) : null),
         fact(tr('codex.fiche.conditionDeLancement'), s.conditionDeLancement ? humanizeCondition(s.conditionDeLancement, [], false, cat) : null),
         fact(tr('codex.fiche.usageUnique'), s.once ? tr(`codex.fiche.usageUnique.${s.once}`) : null),
         fact(tr('codex.fiche.origineVO'), s.titreVO ? join(s.titreVO, s.livreVO ? refLabelAuCatalogue('books', s.livreVO, undefined, cat) : null) : null),

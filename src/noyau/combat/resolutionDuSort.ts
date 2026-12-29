@@ -58,6 +58,8 @@ import {
   runCastFlow,
   sourceDuSort,
   toucheDuLancer,
+  toucherEnChemin,
+  ouvrirEntreLesCibles,
   toucherLesStructures,
 } from './lancer';
 import { slBonus, valeurSansTirage } from '../../engine/formule';
@@ -131,6 +133,7 @@ import { risquerLeSurmenage } from '../surmenage';
 import { payerLesActions } from './etapes';
 import { noterLaMagieDuTour } from './tourPilote';
 import { MAIN_RENDUE } from '../effets/marche';
+import { hebergerLesCibles } from '../combatPlacement';
 
 
 /** Ce que son lanceur a réglé d'un lancement avant qu'il ne se résolve. */
@@ -163,18 +166,22 @@ type ResultatDuJet = CastResult & Partial<MissileResult>;
 /** Un lancement qui se résout : son Sort, son jet, ses cibles, et ce qu'il écrit au journal (`lignes`). */
 type Lancement = ReturnType<typeof ouvrirLeLancement>;
 
-/** Résout le lancement de `sort` par `caster` sur `ciblesDuLancer`, au jet `res`, en combat comme hors combat : ce qu'il paie, ce
+/** Résout le lancement de `sort` par `caster` sur `designees`, au jet `res`, en combat comme hors combat : ce qu'il paie, ce
  *  qu'il fait à ses cibles, ce qu'il coûte au lanceur, puis ce qui le suit. LDB 46 ; VDM 02 ; CRB 070 */
 export function applyCast(
-  get: Get, set: SetFn, passe: LaissezPasser, caster: Combatant, ciblesDuLancer: readonly Combatant[], sort: SortJoue, res: ResultatDuJet, missile: boolean, critChoice?: CritChoice, reglages: ReglagesDuLancement = {},
+  get: Get, set: SetFn, passe: LaissezPasser, caster: Combatant, designees: readonly Combatant[], sort: SortJoue, res: ResultatDuJet, missile: boolean, critChoice?: CritChoice, reglages: ReglagesDuLancement = {},
 ): void {
+  const ciblesDuLancer = hebergerLesCibles(get, set, designees);
   const suitesAvant = comptePorteursDeSuite(get());
   const l = ouvrirLeLancement(get, set, passe, caster, ciblesDuLancer, sort, res, missile, critChoice, reglages);
   payerLesOptions(l);
   const test = jugerLeTest(l, employerLesComposants(l));
   signerLeDomaine(l);
   const { pose } = reglages;
-  if (l.porte && pose?.cases) l.lignes.push(...toucherLesStructures(get, set, caster, l.lancer(), { centre: pose.centre, cases: pose.cases }));
+  if (l.porte && pose?.cases) {
+    const couverte = { centre: pose.centre, cases: pose.cases };
+    l.lignes.push(...toucherLesStructures(get, set, caster, l.lancer(), couverte), ...toucherEnChemin(get, set, caster, l.lancer(), couverte, l.targets));
+  }
   if (missile) toucherAuProjectile(l);
   else toucherSansProjectile(l);
   subirLesContrecoups(l, test);
@@ -239,7 +246,7 @@ function ouvrirLeLancement(
   const centreDirect = centreDirectDeLaZone(get, spell, caster, ancre);
   const zoneSteps = reglages.overcastZoneSteps ?? 0;
   // Un Sort qui agit après sa pose n'affecte personne avant elle (`toucherLesCouverts`). CRB 115 l.174 ; CRB 021 l.394
-  const voisins = spell.voisins ? voisinsDeLaZone(get, caster, spell, centreDirect ?? pose?.centre, targets, zoneSteps) : [];
+  const voisins = spell.voisins ? hebergerLesCibles(get, set, voisinsDeLaZone(get, caster, spell, centreDirect ?? pose?.centre, targets, zoneSteps)) : [];
   // Le Talent se lit sur les cibles du lancement, le Trait sur chacune. LDB 85 l.302 ; LDB 10 l.1026 ; #1007
   const resistance = sousLaResistance(jete, agitApresSaPose(spell) ? [] : [...targets, ...voisins], spell, cat);
   let res = resistance.res;
@@ -477,6 +484,7 @@ function toucherSansProjectile(l: Lancement): void {
     }
     for (const nu of batiment.filter((c) => c.effondree && !inBattleId(get().battle, c.id))) collapseStructure(get, set, nu);
     toucherLesVoisins(l, (t, sort) => appliquerSansTouche(l, t, sort));
+    if (l.porte) l.lignes.push(...ouvrirEntreLesCibles(get, set, caster, l.lancer(), targets));
     if (spell.breathAttack && ancre) soufflerDuSort(l, spell.breathAttack, ancre);
     poserSaZone(l);
   }

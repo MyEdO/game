@@ -292,7 +292,7 @@ export function jouerLOpDeLaJustice(get: Get, set: SetFn, o: OpDeLaJustice, hero
     case 'delitSolde':
       if (!place.heros.casier?.gravite) return [];
       ecrireLeCasier(get, set, place.heros, (c) => sansLeDelit(c, o.issue));
-      if (o.issue === 'ignore') return [];
+      if (o.issue === 'ignore' || o.issue === 'meconnu') return [];
       return [entree(o.issue === 'coupable' ? { nature: 'condamnation', nom, gravite: place.heros.casier.gravite } : { nature: 'acquittement', nom })];
     case 'horsLaLoi': {
       const lieu = lieuDeLaPlace(s, place)?.lieu;

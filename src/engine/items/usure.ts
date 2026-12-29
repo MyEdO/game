@@ -9,7 +9,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { matiereDuGroupe, stratesDeLaBande } from '../../data/schemas/catalogue/objets';
-import type { MatiereDArmure, MatiereDObjet } from '../../data/schemas/grammaire/valeurs/armure';
+import type { MatiereDArmure, MatiereDObjet, MetalOuGemme } from '../../data/schemas/grammaire/valeurs/armure';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import type { NomDeDonnee } from '../../i18n/playerText';
 import { LOCALISATIONS_DE_COUP } from '../localisations';
@@ -378,6 +378,10 @@ export interface ObjetVise {
 }
 type FiltreDObjet = NonNullable<EntreeDuDataset<'spells'>['cibleObjet']>;
 
+/** L'objet `it` est-il de la nature `visee` : ce que dit sa fiche, ou, `sauvage`, un aliment cueilli ou chassé (`ItemInstance.sauvage`) ? DSLF 079 l.25 */
+export const deLaNatureVisee = (it: Pick<ItemInstance, 'trappingId' | 'sauvage'>, visee: NonNullable<FiltreDObjet['nature']>, cat: Catalogue): boolean =>
+  !!entreeDe('trappings', it.trappingId, cat)?.[visee === 'sauvage' ? 'aliment' : visee] && (visee !== 'sauvage' || !!it.sauvage);
+
 /** L'objet ou l'arme `it` est-il de la matière que vise un sort, `undefined` les admettant toutes ? Le cuir et la peau sont organiques.
  *  LDB 47 l.238 ; VDM 05 l.326, l.409 */
 export function deLaMatiereVisee(it: { matiere?: MatiereDObjet; subType?: ItemInstance['subType'] }, visee: FiltreDObjet['matiere'], cat: Catalogue): boolean {
@@ -385,10 +389,33 @@ export function deLaMatiereVisee(it: { matiere?: MatiereDObjet; subType?: ItemIn
   return visee === undefined || (visee === 'nonMetal' ? m !== 'metal' : m === visee || (visee === 'organique' && (m === 'leather' || m === 'peau')));
 }
 
+/** Les métaux et les gemmes de l'objet `it` : ceux que nomment sa fiche (`metauxEtGemmes`) et ses Qualités (`capabilities.alliage`), ceux des pièces d'une
+ *  bourse, à défaut l'acier d'un objet de métal. LDB 65 l.12 ; ISS 10 l.55 ; DPG 34 l.289 */
+export function metauxEtGemmesDe(it: Pick<ItemInstance, 'trappingId' | 'matiere' | 'subType' | 'money'> & { qualities: readonly { id: string }[] }, cat: Catalogue): MetalOuGemme[] {
+  const nommes = [
+    ...(entreeDe('trappings', it.trappingId, cat)?.metauxEtGemmes ?? []),
+    ...it.qualities.flatMap((q) => entreeDe('qualities', q.id, cat)?.capabilities?.alliage ?? []),
+    ...(it.money ? [...(it.money.gold ? ['or' as const] : []), ...(it.money.silver ? ['argent' as const] : []), ...(it.money.brass ? ['laiton' as const] : [])] : []),
+  ];
+  return nommes.length || it.money || !deLaMatiereVisee(it, 'metal', cat) ? [...new Set(nommes)] : ['acier'];
+}
+
+/** Ce qu'un objet tient de sa matière, que change sa version métallique (`enVersionMetallique`). ISS 10 l.31-33 */
+export const CHAMPS_DE_LA_MATIERE = ['matiere', 'kind', 'subType', 'pa', 'damage', 'reach', 'hands', 'bladed', 'qualities', 'enc'] as const satisfies readonly (keyof ItemInstance)[];
+/** Un champ de `CHAMPS_DE_LA_MATIERE`. */
+export type ChampDeLaMatiere = (typeof CHAMPS_DE_LA_MATIERE)[number];
+/** Ce que l'objet `it` tient de sa matière (`CHAMPS_DE_LA_MATIERE`), pour le lui rendre. ISS 10 l.31-33 */
+export const champsDeLaMatiere = (it: Pick<ItemInstance, ChampDeLaMatiere>): Pick<ItemInstance, ChampDeLaMatiere> =>
+  tableTotale(CHAMPS_DE_LA_MATIERE, (k) => it[k]) as Pick<ItemInstance, ChampDeLaMatiere>;
+
 /** Ce que l'objet `it` tient de sa version métallique : celle d'une armure est la pièce de sa couverture, de plate si elle avait une matière, sinon de
- *  mailles, la plus proche par ses Qualités ; hors armure, sa matière seule. ISS 10 l.31-33 */
-export function enVersionMetallique(it: ItemInstance, resolveTrapping: TrappingResolver | undefined, cat: Catalogue): Partial<Pick<ItemInstance, 'matiere' | 'subType' | 'pa' | 'qualities' | 'enc'>> {
-  if (it.kind !== 'armor') return { matiere: 'metal' };
+ *  mailles, la plus proche par ses Qualités ; hors armure, l'objet que sa fiche nomme (`enMetal`), sinon sa matière seule. ISS 10 l.31-33 */
+export function enVersionMetallique(it: ItemInstance, resolveTrapping: TrappingResolver | undefined, cat: Catalogue): Partial<Pick<ItemInstance, ChampDeLaMatiere>> {
+  if (it.kind !== 'armor') {
+    const enMetal = entreeDe('trappings', it.trappingId, cat)?.enMetal;
+    const version = enMetal && gabaritDObjet(enMetal.id, resolveTrapping, undefined, cat);
+    return { ...(version ? champsDeLaMatiere(version) : {}), matiere: 'metal' };
+  }
   const groupes = collectionDuCatalogue('weaponGroups', cat).flatMap((g) => (g.kind === 'armour' && g.matiere === 'metal' ? [{ id: g.id as string, couche: g.couche ?? 0 }] : [])).sort((a, b) => a.couche - b.couche);
   const groupe = garanti(matiereDuGroupe(it.subType, cat) === undefined ? groupes[0] : groupes[groupes.length - 1], it.uid, 'Groupe d’armure métallique');
   const couvre = new Set(it.locs);
@@ -410,13 +437,13 @@ export function objetsVisables(c: Combatant, vise: FiltreDObjet, cat: Catalogue,
   const parties = (it: ItemInstance): number => new Set((it.locs ?? []).map(critTableKeyFor)).size;
   const duGroupe = (it: { subType?: string }): boolean => vise.groupe === undefined || it.subType === vise.groupe.id;
   const admis = (it: ItemInstance): boolean => duGroupe(it) && (brises || !it.destroyed) && (it.money === undefined || (!!vise.deValeur && toBrass(it.money) > 0)) && !it.horsDuMonde
-    && deLaMatiereVisee(it, vise.matiere, cat) && (vise.nature === undefined || !!entreeDe('trappings', it.trappingId, cat)?.[vise.nature])
-    && (!vise.deValeur || it.money !== undefined || valeurDeLObjet(it, cat) > 0) && (vise.magique === undefined || !estMagique(it, cat))
+    && deLaMatiereVisee(it, vise.matiere, cat) && (vise.nature === undefined || deLaNatureVisee(it, vise.nature, cat))
+    && (!vise.deValeur || it.money !== undefined || valeurDeLObjet(it, cat) > 0) && (vise.magique === undefined || estMagique(it, cat) === vise.magique)
     && (!vise.unePartie || parties(it) <= 1) && encDeLObjet(it, cat) <= encMax;
   const tenus = c.weapons.filter((w) => {
     if (!estUneVraieArme(w) || w.uid === undefined || w.derivedFromItem != null) return false;
     const it = objetSourceDeLArme(c, w);
-    return it ? admis(it) : vise.nature === undefined && duGroupe(w) && !vise.deValeur && deLaMatiereVisee({ matiere: w.matiere }, vise.matiere, cat) && (vise.magique === undefined || !estMagique(w, cat));
+    return it ? admis(it) : vise.nature === undefined && duGroupe(w) && !vise.deValeur && deLaMatiereVisee({ matiere: w.matiere }, vise.matiere, cat) && (vise.magique === undefined || estMagique(w, cat) === vise.magique);
   }).map((w): ObjetVise => ({ uid: w.uid!, label: dataLabel(w.label), lieu: 'tenu' }));
   const vus = new Set(tenus.map((o) => o.uid));
   const dOu = (lieu: 'surLui' | 'sac') => (it: ItemInstance): ObjetVise => ({ uid: it.uid, label: dataLabel(it.label), lieu });

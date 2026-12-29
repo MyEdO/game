@@ -8,13 +8,16 @@
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero, skillCharacteristicById } from '../engine/character';
-import type { Combatant } from '../engine/types';
+import { drDesEffets } from '../engine/conditions';
+import { cibleDuTest, jeterLeTest } from '../engine/tests';
+import { sommeDesModificateursDR, type Combatant } from '../engine/types';
+import { battleRng } from './battleRng';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { texteRedige } from '../hote/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { draineEtapes, poseSansEffet } from './cascade.testkit';
+import { draineEtapes, poseSansEffet, poseSurDeNonTombe } from './cascade.testkit';
 import { confirmerLeTestDuFlow, faireConnaitreUnLieu, pratiquer, expertDeTest, chercherUnExpert } from './interlude.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
@@ -292,9 +295,9 @@ describe('Augure : le Tableau d’Augure par le DR du Test du preneur, les symbo
   /** MUTATION : inverser l'opérateur `>=` de la première bande de réussite en `<=` (`activities.json › augure`) —
    *  les réussites à +6 et +4 ne tirent plus deux symboles. */
   it.each([
-    [true, 6, 2], [true, 4, 2], [true, 2, 1], [true, 0, 1],
-    [false, -1, 0], [false, -2, 1], [false, -4, 2], [false, -6, 3],
-  ] as const)('réussite %s à %s DR : %s symbole(s), et une seule ligne du Tableau', (success, sl, n) => {
+    [true, 6, 0, 2], [true, 4, 2, 0], [true, 2, 0, 1], [true, 0, 1, 0],
+    [false, -1, 0, 0], [false, -2, 1, 0], [false, -4, 2, 0], [false, -6, 3, 0],
+  ] as const)('réussite %s à %s DR : %s symbole(s) tiré(s), %s choisi(s), et une seule ligne du Tableau', (success, sl, n, choisis) => {
     const a = heros4e('A', 11, 'soldat');
     a.skills = [...a.skills, { id: 'augure', characteristic: 'intelligence', advances: 5 } as Combatant['skills'][number]];
     const banc = intermede([a]);
@@ -304,8 +307,73 @@ describe('Augure : le Tableau d’Augure par le DR du Test du preneur, les symbo
     const j = banc.getState().journal.length;
     confirmerLeTestDuFlow(banc, success, sl);
     const etapes = draineEtapes(banc.getState, 40);
-    expect(etapes.filter((e) => e.table?.tableId === 'vdm-symboles-augure')).toHaveLength(n);
+    expect(etapes.flatMap((e) => (e.table ? [e.table.tableId] : []))).toEqual(Array(n).fill(success ? 'vdm-symboles-augure' : 'vdm-symboles-augure-inverses'));
+    expect(etapes.filter((e) => e.options?.some((o) => o.key.startsWith('symbole/')))).toHaveLength(choisis);
     expect(journalDepuis(banc, j).filter((l) => lignesDAugure.includes(l))).toHaveLength(1);
     expect(restantes(banc, a.id)).toBe(avant - 1);
+  });
+
+  it.each([[true, 'augure-la-tour', ['subornation', 'discretion'], 1], [false, 'augure-la-tour-inverse', ['perception'], -1]] as const)('le symbole tiré deux fois (réussite : %s) ne tient qu’une fois, « %s », et vaut une fois par Compétence %j, à %i DR ; Destin éclairci le lit (VDM 03 l.480-487 ; VDM 07 l.297)', (success, effet, competences, dr) => {
+    const a = heros4e('A', 11, 'soldat');
+    a.skills = [...a.skills, { id: 'augure', characteristic: 'intelligence', advances: 5 } as Combatant['skills'][number]];
+    const banc = intermede([a]);
+    pratiquer(banc.getState, a.id, 'augure');
+    confirmerLeTestDuFlow(banc, success, success ? 4 : -4);
+    draineEtapes(banc.getState, 40, poseSurDeNonTombe(4));
+    const sien = () => banc.getState().party.find((c) => c.id === a.id)!;
+    const symboles = () => (sien().activeEffects ?? []).flatMap((e) => (e.effectId?.startsWith('augure-') ? [e.effectId] : []));
+    const lus = () => {
+      const n = banc.getState().journal.length;
+      runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: a.id, ops: [{ op: 'reveler', quoi: 'personne', champs: ['presages'] }] } }, 'Destin éclairci', { heroId: a.id });
+      return banc.getState().journal.slice(n).flatMap((e) => ('revele' in e && (e.revele as { quoi: string }).quoi === 'presages' ? [(e.revele as unknown as { effets: string[] }).effets] : []));
+    };
+    const jeter = (id: string) => jeterLeTest({ porteur: a.id, teste: { skill: { id } } }, cibleDuTest(50 as never, 'intermediaire'), battleRng()).sl;
+    const portes = (id: string) => sommeDesModificateursDR(drDesEffets(sien(), { skill: { id } }, banc.getState().catalogue));
+    expect([symboles(), lus()]).toEqual([[effet], [[effet]]]);
+    for (const [i, id] of competences.entries()) {
+      expect(portes(id)).toBe(dr);
+      jeter('athletisme');
+      jeter(id);
+      expect([portes(id), symboles()]).toEqual([0, i === competences.length - 1 ? [] : [effet]]);
+    }
+    expect(lus()).toEqual([[]]);
+  });
+
+  it('à +6, deux symboles se choisissent, jamais deux fois le même, celui qui sert le plus d’abord ; chacun vaut +1 DR, ou −1 au choix (VDM 03 l.480-491)', () => {
+    const a = heros4e('A', 11, 'soldat');
+    a.skills = [...a.skills, { id: 'augure', characteristic: 'intelligence', advances: 5 } as Combatant['skills'][number]];
+    const banc = intermede([a]);
+    const sien = () => banc.getState().party.find((c) => c.id === a.id)!;
+    const portes = (id: string) => sommeDesModificateursDR(drDesEffets(sien(), { skill: { id } }, banc.getState().catalogue));
+    pratiquer(banc.getState, a.id, 'augure');
+    confirmerLeTestDuFlow(banc, true, 6);
+    const offres: { cles: string[]; defaut?: string }[] = [];
+    const veut = ['symbole/la-tour', 'symbole/verena', 'contraire/la-tour', 'garder'];
+    draineEtapes(banc.getState, 40, undefined, (e) => {
+      if (!e.options?.length) return undefined;
+      offres.push({ cles: e.options.map((o) => o.key), defaut: e.defaultChoice });
+      return veut[offres.length - 1];
+    });
+    expect(offres.map((o) => o.cles.length)).toEqual([10, 9, 3, 2]);
+    expect(offres[1].cles).not.toContain('symbole/la-tour');
+    expect(offres.map((o) => o.defaut)).toEqual([offres[0].cles[0], offres[1].cles[0], 'garder', 'garder']);
+    expect([portes('subornation'), portes('discretion')]).toEqual([-1, -1]);
+    expect((sien().activeEffects ?? []).flatMap((e) => (e.effectId?.startsWith('augure-') ? [e.effectId] : [])).sort()).toEqual(['augure-la-tour', 'augure-verena']);
+  });
+
+  it('Blitzbeil ne porte que la Spécialisation qu’il nomme : l’Escrime ne lui prend rien, le Corps à corps (Base) l’éteint (VDM 03 l.485, l.497)', () => {
+    const a = heros4e('A', 11, 'soldat');
+    a.skills = [...a.skills, { id: 'augure', characteristic: 'intelligence', advances: 5 } as Combatant['skills'][number]];
+    const banc = intermede([a]);
+    pratiquer(banc.getState, a.id, 'augure');
+    confirmerLeTestDuFlow(banc, true, 4);
+    draineEtapes(banc.getState, 40, poseSurDeNonTombe(8));
+    const porte = (spec: string) => sommeDesModificateursDR(drDesEffets(banc.getState().party.find((c) => c.id === a.id)!, { skill: { id: 'corps-a-corps', spec } }, banc.getState().catalogue));
+    const jeter = (spec: string) => jeterLeTest({ porteur: a.id, teste: { skill: { id: 'corps-a-corps', spec } } }, cibleDuTest(50 as never, 'intermediaire'), battleRng());
+    expect([porte('escrime'), porte('base')]).toEqual([0, 1]);
+    jeter('escrime');
+    expect(porte('base')).toBe(1);
+    jeter('base');
+    expect(porte('base')).toBe(0);
   });
 });
