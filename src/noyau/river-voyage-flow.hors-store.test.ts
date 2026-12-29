@@ -1866,10 +1866,13 @@ it.each(['arrivée', 'naufrage', 'halte'] as const)('un minuit fluvial en 5e sou
   // C11c, C12 (#7051)
   expect(get().journal.filter((e) => e.sorte === 'jalon'), 'l’accostage fluvial, ou le naufrage, a son jalon').toEqual({
     'arrivée': [entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: { id: lieuDeTest('B'), nom: 'Altdorf' }, eaux: 'fleuve' })],
-    naufrage: [entreeDeJalon({ flux: 'voyage', moment: 'naufrage' })],
+    naufrage: [
+      entreeDeJalon({ flux: 'naufrage', moment: 'ouverture' }),
+      { ...entreeDeJalon({ flux: 'naufrage', moment: 'cloture', rescapes: get().party.map(({ id, label }) => ({ id, nom: label! })), rivage: { id: lieuDeTest('A'), nom: get().worldMap!.places[0].label } }), deFixe: true },
+    ],
     halte: [],
   }[issue]);
-  if (issue === 'naufrage') expect(lieuDuGroupe(get())?.id, 'le groupe gagne à pied le lieu le plus proche').toBe(lieuDeTest('A'));
+  if (issue === 'naufrage') expect(lieuDuGroupe(get())?.id, 'le groupe s’échoue au lieu le plus proche').toBe(lieuDeTest('A'));
 });
 
 // MSRC 07 l.38-41, l.72-105 ; #4574 L2

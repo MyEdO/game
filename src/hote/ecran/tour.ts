@@ -141,7 +141,7 @@ export function actifDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, ac
   const b = garanti(etat.battle, actif.id, 'combat de l’actif');
   const porteur = garanti(porteurParId(etat, actif.id), actif.id, 'actif du combat');
   const arme = armesDuCombattant(porteur, cat).tenues.map(({ arme: w, hand }): Puce => ({ ...puce(hand, t(`ecran.objet.${hand}`), w.label), icone: iconeDeLObjet(w, cat) }));
-  const recharge = rechargeDuTour(porteur, b, undefined, cat);
+  const recharge = rechargeDuTour(porteur, b, etat.scene, undefined, cat);
   const vers = recharge && armeDeLaRecharge(objetDuNarratif(etat.campaignNarratif, cat), recharge.porteur, recharge.arme, b.combatants, cat);
   return {
     type: 'entite', id: actif.id, ton: 'neutre', nom: actif.nom,

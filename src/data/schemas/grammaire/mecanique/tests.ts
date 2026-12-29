@@ -532,19 +532,20 @@ export const flowTestAVoiesSchema = testDeDonnee(
   stakeRefSchema, { ...ajoutDuTestDeFlux, ...champsDesVoies }, { ...metaDeLAjoutDuTestDeFlux, ...metaDesVoies }, opposeSchema,
 );
 
-/** Le Test de flux que son auteur, ou la monture de la cible, peut jeter pour elle (régime `jeteurDuTest`) ; `deImpose` : le dé
+/** Le Test de flux que son auteur, la monture de la cible ou les gens à son bord peuvent jeter pour elle (régime `jeteurDuTest`) ; `deImpose` : le dé
  *  qu'il n'a pas à jeter sous sa Condition ; `parPion` : il se refait pour chacun des pions de cet État que la cible porte.
- *  CRB 071 l.408 ; VDM 06 l.403 ; SWC 05 l.125 ; TOS 28 l.107 ; #7491 */
+ *  CRB 071 l.408 ; VDM 06 l.403 ; SWC 05 l.125 ; TOS 28 l.107 ; MDG 04 l.150 ; #7491 */
 export const flowTestAJeteurSchema = testDeDonnee(
   stakeRefSchema,
   {
-    ...ajoutDuTestDeSort, jeteur: enumNomme({ auteur: 'l’auteur du sort ou de la manœuvre' }).optional(), parLaMonture: z.literal(true).optional(),
+    ...ajoutDuTestDeSort, jeteur: enumNomme({ auteur: 'l’auteur du sort ou de la manœuvre' }).optional(), parLaMonture: z.literal(true).optional(), parLeBord: z.literal(true).optional(),
     value: z.number().int().positive().optional(), parPion: ref('etat').optional(),
     deImpose: nommerChamps(z.strictObject({ when: conditionSchema, de: z.literal(100) }), { when: { label: 'condition' }, de: { label: 'dé' } }).optional(),
   },
   {
     ...metaDeLAjoutDuTestDeSort, value: { label: 'valeur du jeteur', hint: 'Celle qu’il compte au moins ; absente : la sienne' },
     parPion: { label: 'refait pour chaque pion de l’État' }, parLaMonture: { label: 'ou par la monture', hint: 'La cible montée peut faire jeter sa monture à sa place ; ses branches jouent sur la cible' },
+    parLeBord: { label: 'jeté par quelqu’un à bord', hint: 'Le véhicule visé fait jeter l’un de ceux qui sont à son bord ; ses branches jouent sur lui' },
     jeteur: { label: 'jeté par', hint: 'Vide : la cible jette le Test ; ses branches jouent toujours sur la cible' },
     deImpose: { label: 'dé imposé', hint: 'Sous la condition, le Test vaut ce dé, sans jet ni relance' },
   }, opposeDeSortSchema,

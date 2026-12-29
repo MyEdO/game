@@ -77,6 +77,9 @@
     "label": "Port",
     "icon": "voyage/ancre",
     "hostLine": "Bienvenue à quai ! Amarrage, fret et passage — ici on négocie tout ce qui flotte, et le reste aussi.",
+    "merchantArchetype": {
+      "id": "constructeur-de-bateaux"
+    },
     "backdrop": {
       "id": "port"
     },
@@ -88,6 +91,20 @@
           "effet": {
             "type": "ouvrirLEtablissement",
             "ecran": "port"
+          }
+        },
+        "temps": {
+          "minutes": 0
+        }
+      },
+      {
+        "id": "acheter",
+        "label": "Acheter un navire",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ouvrirLEtablissement",
+            "ecran": "boutique"
           }
         },
         "temps": {
@@ -551,6 +568,9 @@
     "type": "lieux-services",
     "label": "Chantier naval",
     "icon": "objet/divers",
+    "merchantArchetype": {
+      "id": "constructeur-de-bateaux"
+    },
     "offres": [
       {
         "id": "entrer",
@@ -559,6 +579,20 @@
           "effet": {
             "type": "ouvrirLEtablissement",
             "ecran": "port"
+          }
+        },
+        "temps": {
+          "minutes": 0
+        }
+      },
+      {
+        "id": "acheter",
+        "label": "Acheter un navire",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ouvrirLEtablissement",
+            "ecran": "boutique"
           }
         },
         "temps": {

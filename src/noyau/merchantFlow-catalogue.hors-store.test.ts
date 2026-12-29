@@ -22,10 +22,10 @@ describe('catalogEntryOf — donnée réelle', () => {
     }
   });
 
-  it('un navire ne se vend pas comme véhicule terrestre ; un véhicule terrestre et une bête achetables portent leur unité', () => {
+  it('un navire, un véhicule terrestre et une bête achetables portent leur unité', () => {
     const ids = new Set(trappingsInstanciables().map((t) => t.id));
     for (const v of vehicles.filter((x) => x.purchase && x.ship && !ids.has(x.id))) {
-      expect(catalogEntryOf(v.id)?.unit?.kind, v.id).not.toBe('vehicule-terrestre');
+      expect(catalogEntryOf(v.id)?.unit, v.id).toEqual(v.purchase!.horsCommerce ? undefined : { kind: 'navire', id: v.id });
     }
     const terrestre = vehicles.find((x) => x.purchase && !x.ship && !ids.has(x.id))!;
     expect(catalogEntryOf(terrestre.id)).toMatchObject({ label: terrestre.label, price: terrestre.purchase!.price, unit: { kind: 'vehicule-terrestre', id: terrestre.id } });

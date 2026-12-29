@@ -339,6 +339,9 @@ export interface TravelPlan {
    *  Problèmes de véhicule (`vehicleOps`). Présente seulement si le trajet utilise un véhicule à coque, à l'id de sa possession s'il est au groupe.
    *  Route MARITIME : la coque du NAVIRE DE CAMPAGNE (Blessures persistées sur `vessel.wounds`, #30). */
   vehicle?: import('./monde/coqueDeCampagne').CombattantDeRencontreOuTrajet;
+  /** La coque portée que le navire du trajet a mise à l'eau, à l'id de sa possession, ceux qui y sont à bord en `crewIds`
+   *  (`noyau/plongee.ts`). MDG 04 l.142-150 */
+  aLEau?: import('./monde/coqueDeCampagne').CombattantDeRencontreOuTrajet;
   /** L'arrêt du navire ce jour, sous ses États passagers : ses `minutes`, celles dont la route est `perdues` pour l'étape, et
    *  les Tests (`essais`) déjà tentés contre eux ; vidé au jour suivant. MDG 12 l.315-354 ; MSRC 12 l.255-265 */
   arretDuJour?: { minutes: number; perdues: number; essais: number };

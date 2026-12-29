@@ -7,7 +7,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { StationData } from '../../data';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { inFireArc } from './fireArc';
-import { mannedPosteWeapon } from '../../engine/items/postes';
+import { auService, mannedPosteWeapon } from '../../engine/items/postes';
 import { loadWeapon, loadedAmmo, selectedAmmo, unloadWeapon, weaponWithAmmo } from '../../engine/items/munitions';
 import { lacherLArme } from '../../engine/items/lacher';
 import { type TrappingResolver } from '../../data/schemas/trappings.types';
@@ -322,6 +322,10 @@ export function servingCrewPresent(chef: Combatant, combatants: Combatant[], cat
   const poste = chef.mannedPoste;
   return poste && serviceDeLaPiece(poste, chef, combatants, cat).qualifies;
 }
+
+/** Aucun des servants nommés de `poste` n'est en état de la servir : en mer, l'équipage abstrait du navire le fait, au complet. MDG 14 l.39. PUR. */
+const servieParLEquipage = (poste: ShipPoste, combatants: readonly Combatant[]): boolean =>
+  !exposedCrew(combatants.filter((c) => poste.crewIds?.includes(c.id))).length;
 
 /** Les servants aptes (`exposedCrew`) de `poste` parmi `combatants` font-ils toute son équipe (`equipeDeLaPiece`) ? PUR. */
 export const equipeComplete = (poste: ShipPoste, combatants: readonly Combatant[], cat: Catalogue): boolean =>
@@ -685,7 +689,7 @@ export function armeDeLaRecharge(
 ): { chargee: Weapon; piece: ShipPoste | undefined; present: number | undefined } {
   const piece = porteur.mannedPoste?.item.uid === arme.uid ? porteur.mannedPoste : undefined;
   const munition = selectedAmmo(resolveTrapping, porteur, arme, cat);
-  return { chargee: munition ? weaponWithAmmo(arme, munition, cat) : arme, piece, present: piece && combatants ? servingCrewPresent(porteur, combatants, cat) : undefined };
+  return { chargee: munition ? weaponWithAmmo(arme, munition, cat) : arme, piece, present: piece && combatants && !servieParLEquipage(piece, combatants) ? servingCrewPresent(porteur, combatants, cat) : undefined };
 }
 
 /** Le seuil vers lequel `porteur` recharge `vers` (`armeDeLaRecharge`) sous la règle `rechargement` : l'indice du Test
@@ -718,19 +722,23 @@ export function dechargerApresUsage(
 
 /** L'arme que recharge le Tour de `active` (`weaponUid`, à défaut la première à recharger) et son PORTEUR, qui y dépense
  *  son Action : `active` lui-même, son Action du Tour (`acted`), la pièce qu'il aide à servir comprise ; le chef d'une pièce de `active` sans Tour propre
- *  (`order`), son engagement du Round (`crewActed`). Lu par le gate `arme-a-recharger`, `rechargerLArme` et l'IA.
- *  LDB 62 l.335 ; CRB 086 l.296 ; LDB 13 l.106 (arbitrage #3595, 2026-11-07) ; MDG 14 l.37 ;
+ *  (`order`), son engagement du Round (`crewActed`) ; en mer, un marin libre de `active` pour chacune des pièces que sert son équipage abstrait. Lu par le gate `arme-a-recharger`, `rechargerLArme` et l'IA.
+ *  LDB 62 l.335 ; CRB 086 l.296 ; LDB 13 l.106 (arbitrage #3595, 2026-11-07) ; MDG 14 l.37-39 ;
  *  EW 16 l.29 */
 export function rechargeDuTour(
   active: Combatant,
   battle: { combatants: Combatant[]; order: string[]; acted?: boolean; crewActed?: Record<string, string[]> },
+  scene: Pick<Scene, 'metresPerTile'> | null,
   weaponUid: string | undefined,
   cat: Catalogue,
 ): { porteur: Combatant; arme: Weapon } | undefined {
   const engages = battle.crewActed?.[active.id] ?? [];
   const chefs = (active.postes ?? []).flatMap((p) => battle.combatants.filter((c) =>
     c.id === p.crewIds?.[0] && c.mannedPoste?.item.uid === p.item.uid && !battle.order.includes(c.id) && !engages.includes(c.id)));
-  const porteurs = [...(battle.acted ? [] : [active]), ...chefs].filter((c) => !isOutOfAction(c, cat) && canTakeAction(c, cat));
+  const agit = (c: Combatant): boolean => !isOutOfAction(c, cat) && canTakeAction(c, cat);
+  const marin = isMerScene(scene) && battle.combatants.find((c) => active.crewIds?.includes(c.id) && !c.mannedPoste && !battle.order.includes(c.id) && !engages.includes(c.id) && agit(c) && !tireLaCoque(c, cat));
+  const sansServant = marin ? (active.postes ?? []).filter((p) => servieParLEquipage(p, battle.combatants)).map((p) => auService(marin, p)) : [];
+  const porteurs = [...(battle.acted ? [] : [active]), ...chefs].filter(agit).concat(sansServant);
   const parTest = entreeDe('regles', 'rechargement', cat)?.rechargeParTestEtendu;
   for (const porteur of porteurs) {
     const servie = porteur.mannedPoste && mannedPosteWeapon(porteur, porteur.mannedPoste, cat);

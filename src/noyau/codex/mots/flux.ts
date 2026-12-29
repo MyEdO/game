@@ -122,15 +122,16 @@ export function difficulteDuJet({ difficulty, difficultyBy, ou }: Pick<FlowTest,
 }
 
 /** Ce qu'un nœud `test` ajoute au nom de son Test : sa Difficulté (`difficulteDuJet`), l'auteur qui le jette (`jeteur`) et la valeur
- *  qu'il compte (`valeur`), la monture qui le peut (`parLaMonture`), la valeur de son adversaire et ce que porte son opposition, le DR
+ *  qu'il compte (`valeur`), la monture qui le peut (`parLaMonture`), ceux du bord qui le font (`parLeBord`), la valeur de son adversaire et ce que porte son opposition, le DR
  *  exigé (`requireSL`), l'Incantation à battre (`contre`), le dé qu'il vaut sans jet (`deImpose`) et l'État dont
  *  chaque pion le refait (`parPion`). #7491 ; TOS 28 l.107 */
-export const precisionsDuJet = (test: Pick<FlowTest, 'difficulty' | 'difficultyBy' | 'ou' | 'jeteur' | 'parLaMonture' | 'value' | 'opposed' | 'drRequis' | 'contre' | 'deImpose' | 'parPion'>, etats: readonly EtatDeclare[], cat: Catalogue): string => {
-  const { jeteur, parLaMonture, value: valeur, opposed, drRequis: requireSL, contre, deImpose, parPion } = test;
+export const precisionsDuJet = (test: Pick<FlowTest, 'difficulty' | 'difficultyBy' | 'ou' | 'jeteur' | 'parLaMonture' | 'parLeBord' | 'value' | 'opposed' | 'drRequis' | 'contre' | 'deImpose' | 'parPion'>, etats: readonly EtatDeclare[], cat: Catalogue): string => {
+  const { jeteur, parLaMonture, parLeBord, value: valeur, opposed, drRequis: requireSL, contre, deImpose, parPion } = test;
   return [
     difficulteDuJet(test, etats, cat),
     jeteur ? t('codex.flow.jetDeLAuteur') : '',
     parLaMonture ? t('codex.flow.jetDeLaMonture') : '',
+    parLeBord ? t('codex.flow.jetDuBord') : '',
     valeur ? t('codex.flow.jetDeValeur', { n: valeur }) : '',
     opposed?.value ? t('codex.flow.jetContreValeur', { n: opposed.value }) : '',
     requireSL ? t('codex.flow.jetAuDR', { n: requireSL }) : '',

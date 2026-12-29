@@ -574,7 +574,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   /** L'arme de la case (`args.weaponUid`), ou à défaut une arme du Tour, est à recharger par un porteur à l'Action
    *  libre (`rechargeDuTour`, lu par `rechargerLArme`). */
   'arme-a-recharger': (ctx) =>
-    (rechargeDuTour(ctx.active, ctx.battle, ctx.args?.weaponUid, catalogueDu(ctx)) ? ok : no({ motif: 'nothingToReload' })),
+    (rechargeDuTour(ctx.active, ctx.battle, ctx.scene, ctx.args?.weaponUid, catalogueDu(ctx)) ? ok : no({ motif: 'nothingToReload' })),
   /** Un servant du Tour a un coup coincé à désamorcer, dans la pièce de la case ou une autre (`pieceADesamorcer`). DPG 30 l.167 */
   'piece-a-desamorcer': (ctx) =>
     (pieceADesamorcer(ctx.active, ctx.battle, ctx.args?.posteUid, catalogueDu(ctx)) ? ok : no({ motif: 'offreAbsente', action: ctx.def ? { id: ctx.def.id } : null })),
@@ -1308,7 +1308,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   armerLAttaque: { args: [{ cle: 'attackId', defaut: () => 'arme' }] },
   lancerLAttaqueDeZone: { args: [{ cle: 'attackId' }], requis: ['attackId'] },
   prendreLaVisee: {},
-  rechargerLArme: { args: [{ cle: 'weaponUid', defaut: (ctx) => rechargeDuTour(ctx.active, ctx.battle, undefined, catalogueDuSelecteur(ctx))?.arme.uid, omissible: true }] },
+  rechargerLArme: { args: [{ cle: 'weaponUid', defaut: (ctx) => rechargeDuTour(ctx.active, ctx.battle, ctx.scene, undefined, catalogueDuSelecteur(ctx))?.arme.uid, omissible: true }] },
   mettreFinALEntrave: { args: [{ cle: 'weaponUid' }], requis: ['weaponUid'] },
   approvisionnerLArme: {
     args: [{ cle: 'ammoUid' }, { cle: 'weaponUid', defaut: ({ active }) => armeADistanceParDefaut(active)?.uid, omissible: true }],

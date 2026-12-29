@@ -1467,7 +1467,6 @@ describe('C21 — l’hôte rédige chaque jalon de flux (#7051)', () => {
     ['arrivée en vol', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Altdorf'), eaux: 'air' }, '— Atterrissage à Altdorf —'],
     ['arrivée par la mer', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Marienburg'), eaux: 'mer' }, '— Accostage à Marienburg —'],
     ['arrivée par la mer, traversée rapide', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Marienburg'), eaux: 'mer', jours: 2 }, '— Accostage à Marienburg (traversée rapide, 2 jour(s)) —'],
-    ['voyage achevé par le naufrage', { flux: 'voyage', moment: 'naufrage' }, "— Le voyage fluvial s'achève dans le naufrage —"],
     ['voyage achevé par l’écrasement (EER 014 l.109)', { flux: 'voyage', moment: 'ecrasement', lieu: lieu('Nuln') }, '— L’appareil est perdu : le groupe gagne Nuln à pied —'],
     ['voyage achevé par l’écrasement, hors carte', { flux: 'voyage', moment: 'ecrasement', lieu: null }, '— L’appareil est perdu : le voyage s’arrête là —'],
     ['naufrage, ouverture', { flux: 'naufrage', moment: 'ouverture' }, '— NAUFRAGE —'],

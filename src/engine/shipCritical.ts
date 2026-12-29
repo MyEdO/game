@@ -46,6 +46,7 @@ import {
 } from './critiquesAuRegistre';
 import { propulsionsDuNavire, type PropulsionDuNavire } from './shipBuild';
 import { postesDeLaFamille } from './coque';
+import type { WindEffectCell } from './seaWeather';
 import {
   type ShipCritTable,
   type ShipCrewHit,
@@ -203,8 +204,19 @@ export function navigationSousSesEtats(navire: PorteurDEtats | undefined, skill:
   }));
 }
 
-/** Une propulsion et ce que les Critiques et les États du navire lui retirent. */
-export type PropulsionEnVigueur = PropulsionDuNavire & { avarie: AvarieDePropulsion };
+/** Le navire encalminé que tire son embarcation : son Mouvement, le DR de sa Manœuvre et la Compétence de ses rameurs. MDG 13 l.300 */
+export interface RemorqueDuBord { m: number; manDR: number; competence: RefDesignee }
+
+/** Une propulsion et ce que les Critiques et les États du navire lui retirent, `remorque` quand le vent la laisse sans effet. */
+export type PropulsionEnVigueur = PropulsionDuNavire & { avarie: AvarieDePropulsion; remorque?: RemorqueDuBord };
+
+/** La remorque de la coque `ship`, dont le vent `vent` encalmine la propulsion `propulsion` : une embarcation du bord la tire. MDG 13 l.300. PUR. */
+export function remorqueDuBord(ship: Combatant, { propulsion }: Pick<PropulsionEnVigueur, 'propulsion'>, vent: WindEffectCell | undefined, cat: Catalogue): RemorqueDuBord | undefined {
+  if (!vent?.encalmine || propulsion.vent !== 'voiles') return undefined;
+  const { towEmbarcation: embarcation, towPropulsion: rames, towM: m, towManDR: manDR } = cat['sea-weather.json'].encalmine;
+  return shipHasNavalTrait(hullNavalTraits(ship, cat), embarcation.id)
+    ? { m, manDR, competence: garanti(entreeDe('propulsions', rames.id, cat), rames.id, 'propulsion de la remorque').skill } : undefined;
+}
 
 /** La propulsion en vigueur d'un navire sur la voie `voie` : `retenue` tant qu'elle meut, sinon la première qui meut et
  *  n'est pas `ecartee`, sinon la première qui meut ; aucune ne meut : la première, bloquée. `null` = navire sans

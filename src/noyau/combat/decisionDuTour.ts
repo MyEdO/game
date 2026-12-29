@@ -321,7 +321,7 @@ const ACTIONS_DU_TOUR: { readonly [K in GenreDAction]: (d: DecisionDuTour, actio
   rechargement: siLAction((d) => {
     const { get, set, acteur, battle } = d;
     const arme = acteur.weapons.find((w) => w.type === 'distance');
-    const recharge = arme && rechargeDuTour(acteur, battle, arme.uid, get().catalogue);
+    const recharge = arme && rechargeDuTour(acteur, battle, get().scene, arme.uid, get().catalogue);
     const issue = recharge && ouvrirLaRecharge(get, set, recharge.porteur, recharge.arme);
     if (!issue) return passer(d);
     if (issue === 'resolue') armerLaSuite(get, set, acteur, { kind: 'poursuivre' }, beatHold(get, 'afterMove'));

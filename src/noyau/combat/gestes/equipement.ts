@@ -165,7 +165,7 @@ export function gestesDEquipement(get: Get, set: Set) {
       if (!battle || battle.over) return;
       const active = activeCombatant(battle);
       if (!active) return;
-      const recharge = rechargeDuTour(active, battle, weaponUid, get().catalogue);
+      const recharge = rechargeDuTour(active, battle, get().scene, weaponUid, get().catalogue);
       if (recharge) ouvrirLaRecharge(get, set, recharge.porteur, recharge.arme);
     },
     // La munition de `weaponUid` (absent → la 1re arme à distance), deux armes à distance portant chacune la sienne :

@@ -77,6 +77,7 @@ import type {
   IdDeRoleABord,
   IdDeStation,
   IdDePoste,
+  IdDePosteAArmer,
   IdDeTraitNaval,
   IdDeVehicule,
   IdDeCompetence,
@@ -683,6 +684,12 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   menagerLaBete: (possessionUid: IdDePossession) => void;
   /** Abandon (§6, décision №4) — pose `destroyed`, confirmation côté appelant. */
   cederLaPossession: (possessionUid: IdDePossession) => void;
+  /** Le groupe prend la mer sur le navire possédé ; le sien reste à quai, au registre des possessions. MyEdO/game#7899 */
+  armerLeNavire: (possessionUid: IdDePossession) => void;
+  /** Laisse le navire de campagne à quai, au registre des possessions. MyEdO/game#7899 */
+  desarmerLeNavire: () => void;
+  /** Monte à quai l'engin possédé au poste d'un navire du groupe ; la pièce qui y était devient l'engin de son propriétaire. DPG 27 l.96 */
+  monterLaPiece: (possessionUid: IdDePossession, posteAArmer: IdDePosteAArmer) => void;
   /** Ouvre l'écran Port si le groupe est à un lieu portuaire de la carte avec un navire de campagne. */
   ouvrirLePort: () => void;
   /** MDG 15 l.302-306 */

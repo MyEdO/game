@@ -418,7 +418,7 @@ générique (cible = personnage, distance via `echelleDe`) l'attrape. Les Dégâ
 **Implémente :** [État calculé](../implemente.generated.md#4ecombat-navalmunitions-a-aire-explosion-tir-de-zone-multi-cibles)
 
 **État du code.** ✅ Tir de zone (3 bandes RAW, corrige l'ancien +Indice Blessures brut → +Indice Dégâts ; ajoute la
-bande Extrême) ; ✅ Explosion (rayon Indice + États propagés) ; ✅ branche navale (équipage exposé) ; ✅ extensibilité
+bande Extrême) ; ✅ Explosion (rayon Indice + États propagés) ; ✅ branche navale (un membre d'équipage exposé par point d'Indice, comme les Éclats) ; ✅ extensibilité
 bordée (onHit générique). ⬜ RESTE : l'AoE « point cible » libre (on vise la cible, pas une case arbitraire) — RAW vise
 le « point cible frappé », ce qui coïncide avec la cible de la touche ; suffisant pour les munitions navales.
 

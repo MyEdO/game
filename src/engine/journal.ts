@@ -674,7 +674,7 @@ export type RaisonDuRefus =
   | { motif: 'bourseInsuffisante'; cout: Money }
   | { motif: 'gesteOffertFerme'; rouvre: number }
   | { motif: 'prixSansPayeur' | 'calePleine' | 'surcharge' | 'chantierInterrompu' }
-  | { motif: 'sansNavire' | 'pasAQuai' | 'gesteMaritimeIndisponible' }
+  | { motif: 'sansNavire' | 'pasAQuai' | 'gesteMaritimeIndisponible' | 'equipageABord' | 'aucunPosteAArmer' }
   | { motif: 'sansConstructeur' | 'sansReparateur' | 'sansMateriaux' | 'aucuneBlessureARestaurer' }
   | { motif: 'entretienSansNavire' | 'entretienIndisponible' }
   | { motif: 'aucuneCible' | 'sansHerosVivant' | 'aucunDialogue' | 'aucuneSceneDOrigine' | 'atterrissageImpossible'
@@ -737,7 +737,9 @@ export type RaisonDuRefus =
   | { motif: 'armureNeVaPas' | 'stowTooBig' | 'bienDeLHomme'; qui: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'giveSelf' | 'poserHorsDuGroupe'; porteur: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'giveNotColocated'; porteur: NomDeDonnee; destinataire: NomDeDonnee; objet: NomDeDonnee }
-  | { motif: 'possessionAilleurs'; chose: NomDeDonnee }
+  | { motif: 'possessionAilleurs' | 'possessionChargee' | 'possessionDEntreprise'; chose: NomDeDonnee }
+  | { motif: 'coqueSansEaux'; navire: NomDeDonnee }
+  | { motif: 'pieceSansAffut'; piece: NomDeDonnee }
   | { motif: 'embarquementNature'; enfant: NomDeDonnee; hote: NomDeDonnee }
   | { motif: 'embarquementCapacite'; used: number; capacity: number }
   | { motif: 'heroOfAnotherSeat' | 'champFerme' | 'ambitionEntamee' | 'ambitionTenace' | 'ambitionNonOfferte' | 'etapeNonDeclarable' | 'inapteALaDestinee' | 'aucunePrediction' | 'predictionEnAttente' | 'destineeFixee' }
@@ -1301,7 +1303,6 @@ export type JalonDeFlux =
   | { flux: 'voyage'; moment: 'interruption'; vers: Designe; rapide?: true }
   | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux?: Extract<ProcedureDeVoie, 'fleuve' | 'air'> }
   | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux: Extract<ProcedureDeVoie, 'mer'>; jours?: number }
-  | { flux: 'voyage'; moment: 'naufrage' }
   /** EER 014 l.109 */
   | { flux: 'voyage'; moment: 'ecrasement'; lieu: Designe | null }
   | { flux: 'naufrage'; moment: 'ouverture' }
@@ -1446,7 +1447,8 @@ export type GesteJoue =
   | { verbe: 'sAsseoir' | 'seLever' | 'fouiller' | 'monterLaTente' | 'seMenager' | 'continuerAPied' | 'reprendreLaSelle' | 'repasserAuPas' | 'refuserLeTribut' | 'abandonnerLaManche' | 'effacerUneChouette' | 'refuserLeMarche' | 'renierLeMarche' }
   /** `trouves` : les objets que `lieu` cachait, aucun s'il est vide. MyEdO/game#5215 */
   | { verbe: 'fouillerLeLieu'; lieu: Designe; trouves: readonly ObjetTenu[] }
-  | { verbe: 'prendreLeNavire'; navire: Designe }
+  | { verbe: 'prendreLeNavire' | 'laisserLeNavire'; navire: Designe }
+  | { verbe: 'monterLaPiece'; piece: NomDeDonnee; navire: Designe }
   | { verbe: 'troquer'; objet: ObjetTenu; contre: readonly [ObjetTenu, ...ObjetTenu[]] }
   | { verbe: 'ranger'; objet: ObjetTenu; dans?: ObjetTenu }
   | { verbe: 'verser'; objet: ObjetTenu; dans: ObjetTenu }

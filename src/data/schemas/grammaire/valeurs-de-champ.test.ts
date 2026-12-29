@@ -885,7 +885,7 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'arriere|cote|contraire',
   'auberge|maison|camp',
   'aucun|retard|quart-de-tour|demi-tour',
-  'bete|vehicule-terrestre|engin',
+  'bete|vehicule-terrestre|navire|engin',
   'bout-portant|courte|moyenne|longue|extreme',
   'brasPrincipal|random',
   'classe|relais|compagnie|peage|patrouille',

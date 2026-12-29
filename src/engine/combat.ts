@@ -1080,13 +1080,14 @@ export function ligneDeLocalisationVisee(
   return l && montantDe(l) ? l : null;
 }
 
-/** Les lignes que le service d'une pièce pose à son tir (`armeServie`), seul ou en bordée. MDG 12 l.462 ; ADE II 08 l.233 ; DPG 27 l.7 */
+/** Les lignes que le service d'une pièce pose à son tir (`armeServie`), seul ou en bordée. MDG 12 l.462 ; ADE II 08 l.233 ; DPG 27 l.7 ; DPG 29 l.38 */
 export function lignesDuService(weapon: Weapon, cat: Catalogue): LigneDeModificateur[] {
-  const { crewedTohitPenalty, crewTeamIncomplete, servantsManquants } = weapon;
+  const { crewedTohitPenalty, crewTeamIncomplete, servantsManquants, nacelleInstable } = weapon;
   return [
     crewedTohitPenalty ? { label: 'Sous-effectif (Défaut redoublé)', value: crewedTohitPenalty, famille: 'jet', ref: { category: 'qualities', id: 'arme-d-equipe' } } satisfies ModLine : null,
     crewTeamIncomplete ? ligneDeRegle('equipe-incomplete-machine-de-guerre', 'equipe-incomplete', undefined, cat) : null,
     servantsManquants ? ligneDeRegle('servants-manquants', 'par-servant', { ajuste: (parServant) => parServant * servantsManquants }, cat) : null,
+    nacelleInstable ? ligneDeRegle('nacelle-instable', 'tir', undefined, cat) : null,
   ].filter((l) => l !== null);
 }
 

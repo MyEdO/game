@@ -727,6 +727,15 @@ export function quaiDuGroupe(s: EtatDuLieuDuGroupe, vessel: Pick<CampaignVessel,
   return lieu && (portDuLieu(lieu, ctx) || accosteEnToutLieu(vessel, cat)) ? { escale: lieu.id } : {};
 }
 
+/** Le lieu où se tient la compagnie `compagnie`, s'il a les eaux du véhicule `vehicule` : la mer à son Port en fonction ou au bout d'une route
+ *  de mer, le fleuve au bout d'une route qu'un bateau fluvial suit, l'air partout. PUR. MyEdO/game#7899 */
+export function recoitLaCoque(s: EtatDuLieuDuGroupe, vehicule: string, ctx: ConditionCtx, cat: Catalogue, compagnie?: IdDeCompagnie): IdDeLieu | undefined {
+  const lieu = lieuDuGroupe(s, compagnie);
+  const eau = procedureDeLaVoie(premiereVoie(vehicule, cat), cat);
+  const parRoute = () => (s.worldMap?.routes ?? []).filter((r) => r.a.id === lieu?.id || r.b.id === lieu?.id).some((r) => r.modes.some((m) => (m === 'mer' ? eau === 'mer' : procedureDeLaVoie(premiereVoie(m, cat), cat) === eau)));
+  return lieu && (eau === 'air' || (eau === 'mer' && portDuLieu(lieu, ctx)) || parRoute()) ? lieu.id : undefined;
+}
+
 /** Catégorie d'un service résolu — routage du hub de lieu (#343). `port`/`marche`/`auberge` ont un
  *  panneau dédié ; `autre` = service de catalogue générique (temple/forgeron/guilde…). */
 export type PlaceServiceCategory = 'port' | 'marche' | 'auberge' | 'autre';
@@ -804,7 +813,7 @@ export function nomDuPoi(poi: PlacePoi, services: readonly ResolvedPlaceService[
 /** id STABLE du marchand VIRTUEL d'un service de lieu (#369) : le service de catalogue (forgeron…) n'a
  *  aucune `SceneEntity` de scène — l'écran marchand s'ouvre quand même, keyé sur cet id pour son propre
  *  stock persistant (`merchantStocks`). PUR/testable, source unique du format. */
-export function placeServiceMerchantId(ref: Required<RefDeLieu>): string {
+export function placeServiceMerchantId(ref: { lieu: IdDeLieu; etablissement: ServiceResolu['id'] }): string {
   return `lieu:${ref.lieu}:${ref.etablissement}`;
 }
 
@@ -888,7 +897,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
   const defs = cat['lieux-services.json'] ?? [];
   if (place.port) {
     const def = garanti(entreeDeLaCollection(defs, SERVICE_CITE.port, cat), SERVICE_CITE.port, 'service de lieu');
-    out.push({ id: 'port', kind: SERVICE_CITE.port, category: 'port', label: def.label, icon: def.icon, desc: def.desc, port: place.port, hostLine: def.hostLine, backdrop: def.backdrop?.id, offres: offresDuService(vue.parCible, def.offres) });
+    out.push({ id: 'port', kind: SERVICE_CITE.port, category: 'port', label: def.label, icon: def.icon, desc: def.desc, port: place.port, hostLine: def.hostLine, backdrop: def.backdrop?.id, merchantArchetype: def.merchantArchetype?.id, offres: offresDuService(vue.parCible, def.offres) });
   }
   if (place.market) {
     const def = garanti(entreeDeLaCollection(defs, SERVICE_CITE.marche, cat), SERVICE_CITE.marche, 'service de lieu');

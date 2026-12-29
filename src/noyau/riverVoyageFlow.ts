@@ -80,7 +80,7 @@ import type { RiverWindDirId } from '../data/schemas/defs/voyage/river-navigatio
 import { type Combatant, type ContexteDeTest, type Difficulty, type LigneDeDR, type NavalTraitRef, type VehicleData } from '../engine/types';
 import { accueilDuMonde, jouerLaJournee, pushStep, type CascadeApplier, type TableStepDef } from './cascade';
 import { checkPartyWiped } from './partyWipe';
-import { cloreLeTrajetPerdu } from './shipwreck';
+import { beginShipwreck } from './shipwreck';
 import {
   composeRollLabel,
   monoStep,
@@ -135,7 +135,6 @@ import {
   entreeDeSansObjet,
   type EntreeDuJournal,
   type SourceDuFait,
-  type JalonDeFlux,
 } from '../engine/journal';
 import { type Applique } from '../engine/faits';
 import { fromBrass, toBrass } from '../engine/money';
@@ -671,7 +670,7 @@ export function continueRiverDayAfterExposure(get: Get, set: Set, done?: Pending
   }
 
   set({ travelPlan: { ...plan, river: { ...river, pendingFinish: undefined } } });
-  if (aCoule(get())) return cloreLeTrajetPerdu(get, set, naufrage);
+  if (aCoule(get())) return beginShipwreck(get, set);
   if (plan.km - plan.kmDone < 1e-9) { accosterLeTrajet(get, set, to, [jour], 'fleuve'); return; }
 
   // MDG 03 l.71
@@ -800,7 +799,7 @@ export function holeBoat(get: Get, set: Set, coque: Combatant): Applique {
   return [...cargaison, entreeDeRefus({ motif: 'reparationNonTentable', reparation: 'breche' }), ...sinkBoat(get, set, { libelle: t('fleuve.naufrageParVoieDEau') })];
 }
 
-/** Le bateau COULE sous la cause `source` : voyage perdu (le groupe reste au point de départ). MSRC 07 l.40, l.103 */
+/** Le bateau COULE sous la cause `source` : `beginShipwreck` clôt le trajet. MSRC 07 l.40, l.103 */
 function sinkBoat(get: Get, set: Set, source: SourceDuFait): Applique {
   return etatDuBateau(get, set, (coque, cat) => poserLEtat(coque, NAUFRAGE, 1, cat, { auteur: null, source }));
 }
@@ -991,8 +990,6 @@ function applyEchouageSteps(get: Get, set: Set, idPrefix: string, j: EntreeDuJou
   const st = etapeDeRenflouage(get, idPrefix);
   return st ? [st] : [];
 }
-
-const naufrage = (): JalonDeFlux => ({ flux: 'voyage', moment: 'naufrage' });
 
 /** LDB 20 l.206 ; MDG 14 l.208 */
 function finishRiverDay(get: Get, set: Set, jour: TravelRecapDay): void {

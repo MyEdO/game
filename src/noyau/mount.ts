@@ -160,7 +160,7 @@ export function insertByInitiative(orderIds: string[], combatants: Combatant[], 
 }
 
 /** La monture chevauchée par `rider` (ou undefined). */
-export const mountOf = (battle: BattleState, rider: Combatant): Combatant | undefined =>
+export const mountOf = (battle: Pick<BattleState, 'combatants'>, rider: Combatant): Combatant | undefined =>
   rider.mountId ? inBattleId(battle, rider.mountId) : undefined;
 
 /** Le Bonus de Force et la Taille des Dégâts d'une Charge montée, selon `chargeAvecLaTailleDeLaMonture` de la fiche
@@ -644,7 +644,7 @@ function plateFormeDe(combatants: readonly Combatant[], c: Combatant, cat: Catal
  *  plate-forme (`plateFormeDe`). Qui vise une cible portée en étant plus petit que sa monture, ou qu'une bête en état du
  *  véhicule dont elle tient la plate-forme, sauf l'arme d'Allonge `exempteDesLAllonge` ou plus longue.
  *  LDB 14 l.180-181 ; CRB 036 l.240-241 ; SWC 05 l.157 */
-export function mountedAttackMods(battle: BattleState, attacker: Combatant, target: Combatant | null, weapon: Weapon, cat: Catalogue): LigneDeModificateur[] {
+export function mountedAttackMods(battle: Pick<BattleState, 'combatants'>, attacker: Combatant, target: Combatant | null, weapon: Weapon, cat: Catalogue): LigneDeModificateur[] {
   if (!target) return [];
   const canal = weapon.type === 'distance' ? 'distance' : 'melee';
   const attMount = mountOf(battle, attacker);

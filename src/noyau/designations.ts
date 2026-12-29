@@ -92,6 +92,7 @@ import {
   domainesEnAttente,
 } from './reglagesDIncantation';
 import { availableAttacks } from './combatManeuvers';
+import { postesAArmer } from './echangeDePiece';
 import { idsDuCoupleMonte } from './targetingModes';
 import { reponsesDuNoeud } from './dialogue';
 import { plaiesDeLOperation } from './acteDeSoin';
@@ -384,6 +385,8 @@ export type IdDeRoleABord = string;
 export type IdDeStation = string;
 /** Une pièce d'artillerie montée d'un combattant (`ShipPoste.item.uid`). */
 export type IdDePoste = string;
+/** Un poste de série d'un navire que le groupe a sous la main (`postesAArmer`). */
+export type IdDePosteAArmer = string;
 /** Un trait naval du catalogue (`naval-traits.json`) : Amélioration ou trait de navire. */
 export type IdDeTraitNaval = string;
 /** Le modèle d'une Embarcation de bord. MDG 12 l.264-274 */
@@ -938,6 +941,7 @@ export const DESIGNATIONS = {
   },
   IdDeStation: { mot: 'id de station', ...designationDeCollection('stations') },
   IdDePoste: { mot: 'id de poste', lire: (s) => lesPostes(s).map((p) => p.item.uid), nom: (s) => indexe(lesPostes(s), (p) => p.item.uid, (p) => itemLabel(p.item)) },
+  IdDePosteAArmer: { mot: 'id de poste à armer', lire: (s) => postesAArmer(s, catalogueDu(s)).map((p) => p.piece.item.uid), nom: (s) => indexe(postesAArmer(s, catalogueDu(s)), (p) => p.piece.item.uid, (p) => itemLabel(p.piece.item)) },
   IdDeTraitNaval: { mot: 'id de trait naval', ...designationDeCollection('navalTraits') },
   IdDeVehicule: { mot: 'id de véhicule', ...designationDeCollection('vehicles') },
   IdDeRangee: { mot: 'id de rangée', lire: (s) => sansDoublon([...FLUX_A_RANGEES.flatMap((flux) => FLOWS[flux].rangees(() => s)), ...ids(herosDeLInterlude(s))]), nom: (s) => parLabel([...lesCombattants(s), ...herosDeLInterlude(s)]) },

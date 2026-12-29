@@ -1902,6 +1902,7 @@ export const codex = {
   'codex.flow.difficulte.plusDifficileSi': ' ({n} cran{s} plus difficile si {cond})',
   'codex.flow.jetDeLAuteur': ' de l’auteur',
   'codex.flow.jetDeLaMonture': ' de la cible ou de sa monture',
+  'codex.flow.jetDuBord': ' de l’un de ceux qui sont à bord',
   'codex.flow.drDeLAttaquant': ' (DR ajoutés à l’attaquant : {n})',
   'codex.flow.opposeEtendu': ', étendu à {n} DR',
   'codex.flow.contreLIncantation': ' opposé au Test d’Incantation',

@@ -7,7 +7,7 @@
  * d'établissement et le Marchandage de celle qui le déclare (`negoce`, Lustria 86 l.40).
  */
 import { offresParCible, type EtatDesCibles } from './cibleDesignee';
-import type { IdDEtablissement, IdDeLieu } from '../lib/idDeLieu';
+import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Get, Set } from './flowTypes';
 import { memeCleDObjectif, type Compagnie, type Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -240,7 +240,7 @@ export function logisDuCamp(s: Jeu & Partial<CatalogueDeLaPartie>, c: Compagnie)
 }
 
 /** Un service à échoppe : il porte l'archétype de son marchand (`merchantArchetype`). */
-export type Echoppe = ResolvedPlaceService & { id: IdDEtablissement; merchantArchetype: string };
+export type Echoppe = ResolvedPlaceService & { merchantArchetype: string };
 
 /** Les échoppes du lieu où se tient la compagnie `compagnie`, par défaut celle du groupe : ce qu'ouvre
  *  `ouvrirLaBoutique`. MyEdO/game#5214 */

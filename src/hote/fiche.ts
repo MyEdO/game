@@ -101,6 +101,7 @@ import {
   objetsPrevusEnVue,
   objetsPrisEnMain,
   type GesteDuNoyau,
+  type RaisonDuRefus,
   type GesteFermable,
   type Jeu,
   type PossessionDeLaFiche,
@@ -1289,6 +1290,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
     ...(b.lieu ? [puce('lieu', t('ecran.bien.lieu'), b.lieu)] : b.aBord ? [puce('abord', t('ecran.bien.abord'), b.aBord)]
       : [ligne('groupe', t('ecran.bien.groupe'))]),
     ...(b.blessures ? [jauge('blessures', t(n ? 'ecran.escale.coque' : 'ecran.jauge.blessures'), [b.blessures.current, b.blessures.max])] : []),
+    ...(b.reserve ? [jauge('reserve', b.reserve.libelle, [b.reserve.score, b.reserve.max], b.reserve.score > 0 ? undefined : b.reserve.palier)] : []),
     ...(b.moral === undefined ? [] : [{ ...jauge('moral', t('ecran.bien.moral'), [b.moral, 100]), texte: String(b.moral) }]),
     ...(b.capacite === undefined || !mots.charge ? [] : [jauge('charge', t(mots.charge), [b.charge, b.capacite])]),
   ];
@@ -1322,15 +1324,14 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
   if (b.renommer) gestes.push(formulaireDuNoyau('renommer', t('ecran.bien.renommer'), { geste: b.renommer, refus: null }, [{
     type: 'saisieTexte', id: 'nom', nom: 'label', libelle: t('ecran.bien.nom'), valeur: b.nom, optionnel: false, ton: 'neutre',
   }], cat));
-  for (const g of [b.lieuDuBien, b.selle, b.forcage]) if (g) gestes.push(boutonDeGeste(g.action, t(`ecran.bien.${g.action}`), g.geste, humanizeRefus(g.refus, cat)));
-  if (b.embarquer) gestes.push({
-    type: 'liste', id: 'embarquement', libelle: t(`ecran.bien.${NOM_DE_VERBE.embarquer}`), ton: 'neutre', focus: false, refus: humanizeRefus(b.embarquer.refus, cat),
-    valeurs: b.embarquer.choix.map((c, i) => ({ ...boutonDeGeste('embarquement/' + i, c.nom, c.geste, humanizeRefus(c.refus, cat)), page: pageDuPorteur(etat, 'navire', c.nom, c) })),
-  });
-  if (b.atteler) gestes.push({
-    type: 'liste', id: 'attelage', libelle: t('ecran.bien.atteler'), ton: 'neutre', focus: false, refus: humanizeRefus(b.atteler.refus, cat),
-    valeurs: b.atteler.choix.map((c, i) => ({ ...boutonDeGeste('attelage/' + i, c.nom, c.geste, humanizeRefus(c.refus, cat)), page: pageDuPorteur(etat, 'vehicule', c.nom, c) })),
-  });
+  for (const g of [b.lieuDuBien, b.commandement, b.selle, b.forcage]) if (g) gestes.push(boutonDeGeste(g.action, t(`ecran.bien.${g.action}`), g.geste, humanizeRefus(g.refus, cat)));
+  const destinations = (id: string, verbe: 'embarquer' | 'atteler' | 'monterLaPiece', forme: FormeDuBien, offre: { refus: RaisonDuRefus | null; choix: readonly (Parameters<typeof pageDuPorteur>[3] & { nom: string; geste: GesteDuNoyau; refus: RaisonDuRefus | null })[] } | null | undefined): void => void (offre && gestes.push({
+    type: 'liste', id, libelle: t(`ecran.bien.${verbe}`), ton: 'neutre', focus: false, refus: humanizeRefus(offre.refus, cat),
+    valeurs: offre.choix.map((c, i) => ({ ...boutonDeGeste(id + '/' + i, c.nom, c.geste, humanizeRefus(c.refus, cat)), page: pageDuPorteur(etat, forme, c.nom, c) })),
+  }));
+  destinations('embarquement', 'embarquer', 'navire', b.embarquer);
+  destinations('attelage', 'atteler', 'vehicule', b.atteler);
+  destinations('armement', 'monterLaPiece', 'navire', b.monterLaPiece && { ...b.monterLaPiece, choix: b.monterLaPiece.choix.map((c) => ({ ...c, nom: t(c.bord ? 'ecran.bien.poste' : 'ecran.bien.posteSansBord', { piece: c.nom, bord: c.bord ? t(`bord.${c.bord}`) : '', navire: c.navire }) })) });
   if (b.deteler) gestes.push(boutonDeGeste('deteler', t('ecran.bien.deteler'), b.deteler.geste, humanizeRefus(b.deteler.refus, cat)));
   if (b.abandon) gestes.push(choisir('abandon', t('ecran.bien.abandonner')));
   const chargement: Element[] = b.lots.map((lot, i) => entite('lot/' + i, lot.nom, [

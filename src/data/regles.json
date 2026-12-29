@@ -4138,6 +4138,39 @@
     ]
   },
   {
+    "id": "nacelle-instable",
+    "type": "regles",
+    "label": "Nacelle instable",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "29",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "airship",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "8ebc77fcc00d4a37"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 109,
+      "note": "DPG 29 l.38"
+    },
+    "maison": "DPG 29 l.38 dit qu’une arme trop grosse rend la nacelle instable, sans chiffre. Le jeu retient −10 à chaque tir d’une pièce du bord, dès qu’une pièce échangée est plus lourde que celle de série dont elle tient le poste. #7899",
+    "rangees": [
+      {
+        "id": "tir",
+        "label": "Nacelle instable",
+        "value": -10,
+        "famille": "jet"
+      }
+    ]
+  },
+  {
     "id": "configuration-du-terrain-de-bataille",
     "type": "regles",
     "label": "Configuration du terrain",

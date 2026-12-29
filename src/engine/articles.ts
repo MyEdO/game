@@ -6,7 +6,7 @@ import type { TrappingData } from '../data/schemas/trappings.types';
 import type { QualityRef } from '../data/schemas/grammaire/reference';
 import type { UniteAchetable } from '../data/schemas/merchants.types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
@@ -64,7 +64,7 @@ export function catalogEntryOf(cle: string, cat: Catalogue = catalogueDuProcessu
     return { label: spec ? refLabel('trappings', { id, spec }, undefined, cat) : fiche.label, price: moneyOf(prixDeFicheDeLObjet({ spec }, fiche, cat)), availability: classOf(fiche.availability), qualities: fiche.qualities };
   }
   const veh = entreeDe('vehicles', id, cat);
-  if (veh?.purchase?.price && !veh.ship) return { label: veh.label, price: veh.purchase.price, availability: classOf(veh.purchase.availability), unit: { kind: 'vehicule-terrestre', id } };
+  if (veh?.purchase?.price && enCommerce(veh)) return { label: veh.label, price: veh.purchase.price, availability: classOf(veh.purchase.availability), unit: { kind: uniteDuVehicule(veh), id } };
   const cre = entreeDe('creatures', id, cat);
   const achat = cre?.purchase;
   if (cre && achat?.jeune && spec === JEUNE) return { label: t('article.jeune', { nom: cre.label }), price: achat.jeune.price, availability: classOf(achat.availability), unit: { kind: 'bete', id, jeune: true } };
@@ -74,12 +74,17 @@ export function catalogEntryOf(cle: string, cat: Catalogue = catalogueDuProcessu
   return undefined;
 }
 
+type Vehicule = EntreeDuDataset<'vehicles'>;
+/** Le véhicule `v` a-t-il un prix, sans être hors du commerce. */
+const enCommerce = (v: Vehicule): boolean => !!v.purchase?.price && !v.purchase.horsCommerce;
+/** L'unité que vend un véhicule : un navire s'il a une coque de navire (`ship`). */
+const uniteDuVehicule = (v: Vehicule): 'navire' | 'vehicule-terrestre' => (v.ship ? 'navire' : 'vehicule-terrestre');
+
 /** Les clés d'article vendues pour UNE catégorie d'unité (#619 Lot A) — DÉRIVÉS du dataset (`purchase`
  *  chiffré), jamais une liste en dur : une monture/un véhicule neuf à facette `purchase` apparaît
  *  AUTOMATIQUEMENT chez tout archétype portant sa catégorie. SOURCE UNIQUE de cette dérivation. */
 export function unitIdsOfKind(kind: UniteAchetable, cat: Catalogue): string[] {
   if (kind === 'bete') return collectionDuCatalogue('creatures', cat).filter((c) => c.purchase).flatMap((c) => [c.id, ...(c.purchase?.jeune ? [refKey(c.id, JEUNE)] : [])]);
   if (kind === 'engin') return collectionDuCatalogue('siegeEngines', cat).map((e) => e.id);
-  // `vehicule-terrestre` = sans coque (`!v.ship`, #748).
-  return collectionDuCatalogue('vehicles', cat).filter((v) => v.purchase?.price && !v.ship).map((v) => v.id);
+  return collectionDuCatalogue('vehicles', cat).filter((v) => enCommerce(v) && uniteDuVehicule(v) === kind).map((v) => v.id);
 }

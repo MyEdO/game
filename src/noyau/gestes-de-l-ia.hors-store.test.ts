@@ -481,7 +481,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     unloadWeapon(vif('cogue-gun'), vif('cogue-gun').weapons.find((w) => w.uid === piece.item.uid), piece);
     const { order } = banc.getState().battle!;
     banc.setState((s) => ({ battle: { ...s.battle!, turn: order.indexOf('cogue-duel') }, facing: { ...s.facing, 'cogue-duel': 'E' } })); // la cible à la poupe : aucun bord ne porte
-    expect(rechargeDuTour(vif('cogue-duel'), banc.getState().battle!, undefined, cat), 'prémisse : une pièce est vide').toBeDefined();
+    expect(rechargeDuTour(vif('cogue-duel'), banc.getState().battle!, banc.getState().scene, undefined, cat), 'prémisse : une pièce est vide').toBeDefined();
     const depuis = { ...vif('cogue-duel').pos! };
     deDeCombat(5);
     jouer('cogue-duel');

@@ -22,7 +22,7 @@ import { attaqueDeCle } from '../../engine/creatureAttacks';
 import type { CreatureAttack } from '../../engine/creatureAttacks';
 import { consumeActiveFlag, hasActiveFlag } from '../../engine/activeFlags';
 import { auteurDeLaCause } from '../../engine/fortune';
-import { incidentDeTir, estATirer } from '../../engine/oups';
+import { incidentDeTir, estATirer, testMaladroit } from '../../engine/oups';
 import type { Maladresse } from '../../engine/oups';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
@@ -43,7 +43,7 @@ import { poserLeDelai, resolveManeuver, avantageDebite, offreDeManoeuvre } from 
 import { pushChoice } from '../rollSeam';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { estLeCoupDe } from './critique';
-import { applyOups, testMaladroit, defenderFumbled } from './oups';
+import { applyOups, defenderFumbled } from './oups';
 import { checkBattleOver } from './finDeCombat';
 import { attackerFumbled } from './focalisation';
 import { servirLeTir, suivreLaManoeuvreOfferte } from './gratuites';

@@ -12,7 +12,6 @@ import type {
   Characteristics,
   Combatant,
   ItemInstance,
-  NavalTraitRef,
   QualityInstance,
   ShipPoste,
 } from './types';
@@ -25,8 +24,9 @@ import { itemsEncumbrance } from './items/charge';
 import { mountProfileForCreature } from './mountTravel';
 import type { MountInjury } from './mountTravel';
 import { interditsDesSequelles } from './travelTables';
-import type { CrewHire } from './crewMorale';
+import type { CorpsDuNavire } from './corpsDuNavire';
 import type { JaugesPortees } from './jauges';
+import { surpoidsDesPieces } from './piecesDuBord';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { tableTotale } from '../lib/tableTotale';
 import { sizeShipboardEnc, type SizeCategory } from './size';
@@ -102,25 +102,27 @@ export type Possession = PossessionCommon &
         qualities?: QualityInstance[]; // ADE3 09 l.27, l.91 ; ADE3 10 l.19
         wounds?: { current: number; max: number };
         conditions?: Combatant['conditions']; // les États persistants de sa coque, EW 17 l.20-40
+        jauges?: JaugesPortees; // sa réserve (`VehicleData.reserve`), MDG 04 l.150
         pieces?: PieceGardee[]; // ses pièces telles que la route ou le combat les a rendues, EW 17 l.32
         heuresDeMarche?: number; // depuis le dernier Test de son machiniste, EW 16 l.35
       }
-    | {
+    | ({
         // T2 (#267/#250)
         nature: 'navire';
-        vehicleId: string;
-        wounds?: { current: number; max: number };
-        upgrades?: NavalTraitRef[]; // MDG 12, MSRC 12
         qualities?: QualityInstance[]; // ADE3 09 l.27, l.91 ; ADE3 10 l.19
-        crew?: CrewHire[]; // marins nommés #250 (individuation)
-        jauges: JaugesPortees; // MDG 14 l.141-143
-      }
+      } & CorpsDuNavire)
     | {
         // Engin de siège possédé, servi en poste, jamais un objet de sac (#4143). AA 02 l.335-339
         nature: 'engin';
         exemplaire: ItemInstance; // sa pièce, que le combat prend et rend (`finalizeBattle`), fiche de siege-engines.json. MyEdO/game#7464
       }
   );
+
+/** Un navire possédé, désarmé. */
+export type NavirePossede = Extract<Possession, { nature: 'navire' }>;
+
+/** Ce qu'un navire armé garde de sa possession : son propriétaire, ce qu'on y a rangé, l'Entreprise dont il est le bien, ses Qualités. MyEdO/game#7899 */
+export type TitreDuNavire = Pick<NavirePossede, 'ownerId' | 'items' | 'bien' | 'qualities'>;
 
 /** La possession vivante : une bête ou un serviteur, que projette sa fiche (`projeterLaBete`). Lustria 87 l.51 ; #6536 */
 export type PossessionVivante = Extract<Possession, { nature: 'bete' | 'serviteur' }>;
@@ -409,7 +411,7 @@ function chargePortee(p: Possession, all: Possession[], visited: Set<string>, ca
     .reduce((s, child) => s + encTotal(child, all, visited, cat), 0);
   const porteur = p.nature === 'bete' ? { id: p.uid, ...profilDeLaBete(p, cat) } : undefined;
   const charge = tientSonSac(p, cat) ? p.items : p.items.filter((i) => i.possessionDeDepart !== p.uid);
-  return itemsEncumbrance(charge, cat, porteur) + cargoTotalEnc(p.cargo ?? []) + childrenEnc;
+  return itemsEncumbrance(charge, cat, porteur) + cargoTotalEnc(p.cargo ?? []) + childrenEnc + (p.nature === 'navire' ? surpoidsDesPieces(p, cat) : 0);
 }
 
 /** Enc TOTAL transitif (propre + charge portée, `possessionLoadEnc`), replié dans la capacité de

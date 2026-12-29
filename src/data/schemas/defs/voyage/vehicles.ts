@@ -113,7 +113,9 @@ const doc = document(
       /** Absent : le livre n'en imprime aucun, le marché ne le vend pas. TOS 24 l.27-30 */
       price: moneySchema.optional(),
       availability: availabilitySchema.optional(),
-    }), { price: { label: "prix" }, availability: { label: "disponibilité" } }).optional(),
+      /** Ni vendu, ni repris, ni commandé, quel que soit son prix. DPG 29 l.50 */
+      horsCommerce: z.literal(true).optional(),
+    }), { price: { label: "prix" }, availability: { label: "disponibilité" }, horsCommerce: { label: "hors du commerce" } }).optional(),
     /** Passage payant (LDB 51 l.178-189). */
     travel: nommerChamps(z.strictObject({
       movement: z.number(),

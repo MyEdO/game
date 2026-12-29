@@ -167,10 +167,8 @@ import {
 } from './worldMap';
 import { echoppesAchetables, echoppesDuLieu, refusDeLOffreDuService, refusDuService, type Echoppe, type EchoppeAchetable } from './lieuFlow';
 import { coutDesMateriaux, facteurDuPrixDesAliments, modificateursDuMarche, refusDuPrixDesAliments, type EtatDuMarche } from './opsDIntermede';
-import { ajouterLaPossession } from './possessionsFlow';
-import { possessionNeuve } from '../engine/possessionGrants';
 import { traitsDeDressage } from '../engine/possession';
-import { resoudreLeDressage } from './dressageDInterlude';
+import { cederLesUnites, livrerLUnite, refusDeLUniteAuLieu, unitesAVendre, type UniteAVendre } from './commerceDesUnites';
 import { refuserGeste } from './refusVisible';
 import { fenetreDuJeu } from './combatAuto';
 
@@ -879,7 +877,7 @@ function tirerLeReassort(s: EtatDeLEtal, r: ReassortATirer, tirer: TirerAuLot): 
   // Guilde (crafting) ne les concerne pas.
   const unitCat: CatalogItem[] = (rayon ? [] : arch.unitKinds ?? []).flatMap((kind) => unitIdsOfKind(kind, cat)).flatMap((id) => {
     const entry = catalogEntryOf(id, cat);
-    if (!entry?.unit) return [];
+    if (!entry?.unit || refusDeLUniteAuLieu(s, id, compagnie)) return [];
     return [{ id, label: entry.label, availability: entry.availability }];
   });
   const routesFavorables = modificateursDuMarche(s, positionDuMarche(s, compagnie)).some((effet) => effet.disponibiliteNonExotique);
@@ -1181,18 +1179,6 @@ function quitterLeMarchand(get: Get, set: Set): void {
     get().ecrireAuJournal(entreeDeGeste(quiMarchande(get(), m), { verbe: 'renierLeMarche' }));
   }
   if (repartirLesAchats(get, set)) set({ merchant: null });
-}
-
-/** Livre l'UNITÉ `unit` achetée ou commandée (#619, #760) à `ownerId`, qu'elle suit : sa Possession, puis les Traits que
- *  la vente lui a déjà appris (`purchase.dresse`), leur dé ouvert dans la fenêtre `purpose`. Rend son uid et ce qu'elle a
- *  appris sans dé. ADE3 69 l.13 */
-export function livrerLUnite(get: Get, set: Set, unit: UniteVendue, ownerId: string, purpose: Parameters<typeof resoudreLeDressage>[4]): { uid: string; appris: EntreeDuJournal[] } {
-  const commun = { ownerId, location: { kind: 'avec-son-proprietaire' } as const, items: [] };
-  const type = ({ bete: 'creature', 'vehicule-terrestre': 'vehicle', engin: 'engin' } as const)[unit.kind];
-  const uid = ajouterLaPossession(get, set, { ...possessionNeuve({ id: unit.id, type }, commun, get().gameTime, get().catalogue), ...(unit.kind === 'bete' && unit.jeune ? { jeune: true } : {}) });
-  const proprietaire = garanti(membreParId(get(), ownerId), ownerId, 'propriétaire de l’unité livrée');
-  const dresse = unit.kind === 'bete' ? entreeDe('creatures', unit.id, get().catalogue)?.purchase?.dresse ?? [] : [];
-  return { uid, appris: dresse.flatMap((disciplineId) => resoudreLeDressage(get, set, proprietaire, { animalUid: uid, disciplineId }, purpose)) };
 }
 
 /** Ce qui refuse de refuser le marché `mode` de l'échoppe `m` : aucun marché négocié de ce côté ; `null` : il se
@@ -1804,6 +1790,9 @@ function refusDeLaContrepartie(contrepartie: ReturnType<typeof contrepartieDeLEt
   return contrepartie && (!contrepartie.receveur || insolvable) ? { motif: 'contrepartieInsolvable', compagnie: dataLabel(contrepartie.compagnie.nom), montant } : null;
 }
 
+/** Les unités de la compagnie de la visite `m` que son étal reprend (`unitesAVendre`), au marché conclu (`facteurDeVente`). PUR. */
+export const unitesDeLEtal = (s: Jeu, m: MerchantState, cat: Catalogue): UniteAVendre[] => unitesAVendre(s, m, effectifDeLaCompagnie(s, m.compagnie), facteurDeVente(m), cat);
+
 /** Une instance du panier de vente chez son porteur, avec son gain (`sellGain`) et son refus (`sellRefusal`). */
 export interface LigneDeVente { hero: Combatant; it: ItemInstance; gain: Money; refus: RaisonDuRefus | null }
 
@@ -1812,20 +1801,22 @@ export interface LigneDeVente { hero: Combatant; it: ItemInstance; gain: Money; 
  *  (`contrepartieDeLEtal`) ne paie pas ce total de la cotisation qu'elle débite (`refusDuMontant`). MyEdO/game#7016 */
 export function devisDeVente(
   m: MerchantState, s: Jeu, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus(),
-): { lignes: LigneDeVente[]; total: Money; refus: RaisonDuRefus | null } {
+): { lignes: LigneDeVente[]; unites: UniteAVendre[]; total: Money; refus: RaisonDuRefus | null } {
   const lignes = (m.sellCart ?? []).flatMap((c): LigneDeVente[] => {
     const hero = membreParId(s, c.heroId);
     const it = hero?.items?.find((i) => i.uid === c.uid);
     return hero && it ? [{ hero, it, gain: sellGain(it, m, resolveTrapping, s, cat), refus: sellRefusal(it, resolveTrapping, { s, m }, cat) }] : [];
   });
-  const total = lignes.reduce((acc, l) => (l.refus ? acc : moneyAdd(acc, l.gain)), fromBrass(0));
+  const unites = unitesDeLEtal(s, m, cat).filter((u) => m.sellCart?.some((c) => c.uid === u.bien.uid));
+  const total = [...lignes, ...unites].reduce((acc, l) => (l.refus ? acc : moneyAdd(acc, l.gain)), fromBrass(0));
   const contrepartie = contrepartieDeLEtal(s, m);
   return {
     lignes,
+    unites,
     total,
-    refus: lignes.some((l) => !l.refus)
+    refus: [...lignes, ...unites].some((l) => !l.refus)
       ? refusDeLaContrepartie(contrepartie, total, !!contrepartie && refusDuMontant(s, total, cotisationDeLaCompagnie(s, contrepartie.compagnie.id)) !== null)
-      : lignes.find((l) => sellRefusal(l.it, resolveTrapping, undefined, cat) === null)?.refus ?? { motif: 'rienAVendre' },
+      : (lignes.find((l) => sellRefusal(l.it, resolveTrapping, undefined, cat) === null) ?? unites[0])?.refus ?? { motif: 'rienAVendre' },
   };
 }
 
@@ -1872,7 +1863,8 @@ function vendreLeLot(get: Get, set: Set): void {
   const vendues = devis.lignes.filter((l) => !l.refus);
   const gainByHero: Record<string, Money> = {};
   const enCommun = regle('solde-des-hommes-de-main', cat);
-  for (const l of vendues) {
+  const unites = devis.unites.filter((u) => !u.refus);
+  for (const l of [...vendues, ...unites]) {
     const parts = enCommun || francTireur(l.hero, cat) ? partsDuGain(s, l.gain, cotisationDeLaCompagnie(s, m.compagnie, entiteDuMarchand(s, m)?.merchant?.portee)) : { [l.hero.id]: l.gain };
     for (const [heroId, part] of Object.entries(parts)) if (toBrass(part) > 0) gainByHero[heroId] = moneyAdd(gainByHero[heroId] ?? fromBrass(0), part);
   }
@@ -1894,6 +1886,7 @@ function vendreLeLot(get: Get, set: Set): void {
     const retrait = removeSold(get(), vendues, faits, source, cat);
     set((e) => ({ merchant: e.merchant ? { ...e.merchant, sellCart: [], bargainSellUsed: true } : e.merchant, ...retrait }));
   }
+  faits.push(...cederLesUnites(get, set, unites, contrepartie?.receveur, source));
   for (const [heroId, g] of Object.entries(gainByHero)) {
     if (contrepartie) {
       const debits = garanti(payerUnHerosDeLaCompagnie(get, set, contrepartie.compagnie.id, heroId, g, 'achat'), heroId, 'vente payée (`devisDeVente`)');
@@ -2347,7 +2340,7 @@ export function choixDuMarchand(get: Get, set: Set) {
       oterDuPanier: (id) => ecrire((m) => ({ cart: m.cart.map((c) => (c.id === id ? enMoins(c) : c)).filter((c) => c.qty > 0) })),
       retirerDuPanier: (id) => ecrire((m) => ({ cart: m.cart.filter((c) => c.id !== id) })),
       viderLePanier: () => ecrire(() => ({ cart: [] })),
-      ajouterALaVente: (uid) => ecrire((m) => ({ sellCart: [...(m.sellCart ?? []), { uid, heroId: garanti(porteurDeLObjet(get(), uid), uid, 'porteur de l’objet vendu') }] })),
+      ajouterALaVente: (uid) => ecrire((m) => ({ sellCart: [...(m.sellCart ?? []), { uid, heroId: garanti(porteurDeLObjet(get(), uid) ?? get().possessions.find((p) => p.uid === uid)?.ownerId, uid, 'porteur du bien vendu') }] })),
       retirerDeLaVente: (uid) => ecrire((m) => ({ sellCart: (m.sellCart ?? []).filter((c) => c.uid !== uid) })),
       viderLaVente: () => ecrire(() => ({ sellCart: [] })),
       baisserLePrix: (uid) => baisses(uid, 1),

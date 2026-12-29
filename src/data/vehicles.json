@@ -2064,8 +2064,10 @@
         "gold": 60,
         "silver": 0,
         "brass": 0
-      }
+      },
+      "availability": "limitee"
     },
+    "maison": "Disponibilité que le livre n’imprime pas : le navire marchand le moins cher du livre, Limité comme l’esquif (MSRC 07 l.172-178).",
     "voies": [
       {
         "voie": {
@@ -2232,8 +2234,10 @@
         "gold": 250,
         "silver": 0,
         "brass": 0
-      }
+      },
+      "availability": "rare"
     },
+    "maison": "Disponibilité que le livre n’imprime pas : un navire marchand ou un drakkar, Rare comme la grande barge (MSRC 07 l.172-178).",
     "voies": [
       {
         "voie": {
@@ -2396,8 +2400,10 @@
         "gold": 300,
         "silver": 0,
         "brass": 0
-      }
+      },
+      "availability": "rare"
     },
+    "maison": "Disponibilité que le livre n’imprime pas : un navire marchand ou un drakkar, Rare comme la grande barge (MSRC 07 l.172-178).",
     "voies": [
       {
         "voie": {
@@ -2538,8 +2544,10 @@
         "gold": 550,
         "silver": 0,
         "brass": 0
-      }
+      },
+      "availability": "rare"
     },
+    "maison": "Disponibilité que le livre n’imprime pas : un navire marchand ou un drakkar, Rare comme la grande barge (MSRC 07 l.172-178).",
     "voies": [
       {
         "voie": {
@@ -3606,8 +3614,10 @@
         "gold": 600,
         "silver": 0,
         "brass": 0
-      }
+      },
+      "availability": "exotique"
     },
+    "maison": "Disponibilité que le livre n’imprime pas : un navire de guerre ou d’outre-mer, Exotique comme le bateau de patrouille (MSRC 07 l.172-178).",
     "voies": [
       {
         "voie": {
@@ -3827,8 +3837,10 @@
         "gold": 1200,
         "silver": 0,
         "brass": 0
-      }
+      },
+      "availability": "exotique"
     },
+    "maison": "Disponibilité que le livre n’imprime pas : un navire de guerre ou d’outre-mer, Exotique comme le bateau de patrouille (MSRC 07 l.172-178).",
     "voies": [
       {
         "voie": {
@@ -4012,8 +4024,10 @@
         "gold": 3500,
         "silver": 0,
         "brass": 0
-      }
+      },
+      "availability": "exotique"
     },
+    "maison": "Disponibilité que le livre n’imprime pas : un navire de guerre ou d’outre-mer, Exotique comme le bateau de patrouille (MSRC 07 l.172-178).",
     "voies": [
       {
         "voie": {
@@ -4182,8 +4196,10 @@
         "gold": 2500,
         "silver": 0,
         "brass": 0
-      }
+      },
+      "availability": "exotique"
     },
+    "maison": "Disponibilité que le livre n’imprime pas : un navire de guerre ou d’outre-mer, Exotique comme le bateau de patrouille (MSRC 07 l.172-178).",
     "voies": [
       {
         "voie": {
@@ -4367,8 +4383,10 @@
         "gold": 550,
         "silver": 0,
         "brass": 0
-      }
+      },
+      "availability": "exotique"
     },
+    "maison": "Disponibilité que le livre n’imprime pas : un navire de guerre ou d’outre-mer, Exotique comme le bateau de patrouille (MSRC 07 l.172-178).",
     "voies": [
       {
         "voie": {
@@ -4534,8 +4552,10 @@
         "gold": 500,
         "silver": 0,
         "brass": 0
-      }
+      },
+      "availability": "exotique"
     },
+    "maison": "Disponibilité que le livre n’imprime pas : un navire de guerre ou d’outre-mer, Exotique comme le bateau de patrouille (MSRC 07 l.172-178).",
     "voies": [
       {
         "voie": {
@@ -4829,8 +4849,10 @@
         "gold": 400,
         "silver": 0,
         "brass": 0
-      }
+      },
+      "availability": "exotique"
     },
+    "maison": "Disponibilité que le livre n’imprime pas : un navire de guerre ou d’outre-mer, Exotique comme le bateau de patrouille (MSRC 07 l.172-178).",
     "voies": [
       {
         "voie": {
@@ -4950,8 +4972,10 @@
         "gold": 10000,
         "silver": 0,
         "brass": 0
-      }
+      },
+      "availability": "exotique"
     },
+    "maison": "Disponibilité que le livre n’imprime pas : un navire de guerre ou d’outre-mer, Exotique comme le bateau de patrouille (MSRC 07 l.172-178).",
     "voies": [
       {
         "voie": {
@@ -6369,7 +6393,8 @@
         "silver": 0,
         "brass": 0
       },
-      "availability": "exotique"
+      "availability": "exotique",
+      "horsCommerce": true
     },
     "enc": 40,
     "voies": [
@@ -6461,7 +6486,8 @@
         "silver": 0,
         "brass": 0
       },
-      "availability": "exotique"
+      "availability": "exotique",
+      "horsCommerce": true
     },
     "enc": 60,
     "voies": [
@@ -6547,7 +6573,8 @@
         "silver": 0,
         "brass": 0
       },
-      "availability": "exotique"
+      "availability": "exotique",
+      "horsCommerce": true
     },
     "enc": 40,
     "voies": [
@@ -6633,7 +6660,8 @@
         "silver": 0,
         "brass": 0
       },
-      "availability": "exotique"
+      "availability": "exotique",
+      "horsCommerce": true
     },
     "enc": 40,
     "voies": [
@@ -6713,7 +6741,8 @@
         "silver": 0,
         "brass": 0
       },
-      "availability": "exotique"
+      "availability": "exotique",
+      "horsCommerce": true
     },
     "enc": 40,
     "voies": [
@@ -6782,7 +6811,8 @@
         "silver": 0,
         "brass": 0
       },
-      "availability": "exotique"
+      "availability": "exotique",
+      "horsCommerce": true
     },
     "enc": 40,
     "voies": [
@@ -6851,7 +6881,8 @@
         "silver": 0,
         "brass": 0
       },
-      "availability": "exotique"
+      "availability": "exotique",
+      "horsCommerce": true
     },
     "enc": 40,
     "voies": [
@@ -6934,7 +6965,8 @@
         "silver": 0,
         "brass": 0
       },
-      "availability": "exotique"
+      "availability": "exotique",
+      "horsCommerce": true
     },
     "enc": 60,
     "voies": [
@@ -10141,5 +10173,77 @@
       "capacity": 120,
       "traits": []
     }
+  },
+  {
+    "id": "cloche-de-plongee",
+    "type": "vehicles",
+    "label": "Cloche de plongée",
+    "icon": "voyage/barque",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 33,
+      "note": "MDG 04 l.142-150"
+    },
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-cloche-de-plongee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "2f716316df176bc7"
+        }
+      ]
+    },
+    "maison": "Le livre n’imprime ni prix ni Encombrement : elle ne s’achète pas, et pèse à bord ce que pèse la foreuse naine, l’autre machine de métal à quatre places. Profondeur sûre : 112,5 m, en pieds. Un navire la met à l’eau et la remonte au bout d’un câble. #7491",
+    "enc": 60,
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      },
+      {
+        "voie": {
+          "id": "sous-marin"
+        }
+      }
+    ],
+    "profondeurSure": 369,
+    "reserve": {
+      "id": "experimental"
+    },
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "cable"
+        },
+        "m": 0,
+        "crew": 1
+      }
+    ],
+    "bords": [
+      {
+        "id": "dedans",
+        "places": 4,
+        "closed": true
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 60,
+        "B": 35
+      },
+      "bodyShape": "vehicule",
+      "footprint": 1
+    },
+    "vues": {
+      "S": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-90 -200 180 220\"><path d=\"M-48,-39Q-51.5,-29 -48,-19Q-39,-14.5 -30,-19Q-26.5,-29 -30,-39Z\" fill=\"#6b4d2c\" stroke=\"#15131a\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><ellipse cx=\"-39\" cy=\"-39\" rx=\"9\" ry=\"3.6\" fill=\"#8a6a42\" stroke=\"#15131a\" stroke-width=\"1.6\"/><path d=\"M-50.4,-33Q-39,-28 -27.6,-33M-50.2,-24.5Q-39,-19.5 -27.8,-24.5\" fill=\"none\" stroke=\"#34383f\" stroke-width=\"2.4\"/><path d=\"M30,-39Q26.5,-29 30,-19Q39,-14.5 48,-19Q51.5,-29 48,-39Z\" fill=\"#6b4d2c\" stroke=\"#15131a\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><ellipse cx=\"39\" cy=\"-39\" rx=\"9\" ry=\"3.6\" fill=\"#8a6a42\" stroke=\"#15131a\" stroke-width=\"1.6\"/><path d=\"M27.6,-33Q39,-28 50.4,-33M27.8,-24.5Q39,-19.5 50.2,-24.5\" fill=\"none\" stroke=\"#34383f\" stroke-width=\"2.4\"/><path d=\"M-37,-8L-33,-66Q-30,-100 0,-102Q30,-100 33,-66L37,-8Q34,9 0,10Q-34,9 -37,-8Z\" fill=\"#59616b\" stroke=\"#15131a\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><path d=\"M-37,-8L-33,-66Q-30,-100 0,-102Q-17,-97 -19,-66L-20,5.5Q-34,2 -37,-8Z\" fill=\"#7d8791\"/><path d=\"M37,-8L33,-66Q30,-100 0,-102Q20,-96 22,-66L23,5Q35,1 37,-8Z\" fill=\"#3d434c\"/><path d=\"M-27,-78Q-24,-92 -10,-96\" fill=\"none\" stroke=\"#aab4bd\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M-33.4,-60Q0,-44 33.4,-60L34,-52Q0,-36 -34,-52Z\" fill=\"#454c56\" stroke=\"#15131a\" stroke-width=\"1.6\"/><circle cx=\"29.9\" cy=\"-53.0\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"25.8\" cy=\"-49.6\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"18.9\" cy=\"-46.9\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"10.0\" cy=\"-45.1\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"0.0\" cy=\"-44.5\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"-10.0\" cy=\"-45.1\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"-18.9\" cy=\"-46.9\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"-25.8\" cy=\"-49.6\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"-29.9\" cy=\"-53.0\" r=\"1.5\" fill=\"#2b2f36\"/><path d=\"M-37,-10Q0,8 37,-10L38,0Q32,14 0,15Q-32,14 -38,0Z\" fill=\"#454c56\" stroke=\"#15131a\" stroke-width=\"2\"/><circle cx=\"32.8\" cy=\"-0.3\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"28.3\" cy=\"3.4\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"20.7\" cy=\"6.4\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"10.9\" cy=\"8.3\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"0.0\" cy=\"9.0\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"-10.9\" cy=\"8.3\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"-20.7\" cy=\"6.4\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"-28.3\" cy=\"3.4\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"-32.8\" cy=\"-0.3\" r=\"1.5\" fill=\"#2b2f36\"/><ellipse cx=\"-20\" cy=\"-28\" rx=\"10.1\" ry=\"12.1\" fill=\"#a5803f\" stroke=\"#15131a\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><ellipse cx=\"-20\" cy=\"-28\" rx=\"6.5\" ry=\"8.5\" fill=\"#234a55\" stroke=\"#15131a\" stroke-width=\"1.4\"/><path d=\"M-23.9,-28.9Q-23.2,-34.0 -19.4,-34.0\" fill=\"none\" stroke=\"#9fd0d3\" stroke-width=\"2\" stroke-linecap=\"round\"/><ellipse cx=\"0\" cy=\"-24\" rx=\"12.1\" ry=\"13.1\" fill=\"#a5803f\" stroke=\"#15131a\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><ellipse cx=\"0\" cy=\"-24\" rx=\"8.5\" ry=\"9.5\" fill=\"#234a55\" stroke=\"#15131a\" stroke-width=\"1.4\"/><path d=\"M-5.1,-24.9Q-4.2,-30.6 0.9,-30.6\" fill=\"none\" stroke=\"#c4e6e4\" stroke-width=\"2\" stroke-linecap=\"round\"/><ellipse cx=\"20\" cy=\"-28\" rx=\"10.1\" ry=\"12.1\" fill=\"#a5803f\" stroke=\"#15131a\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><ellipse cx=\"20\" cy=\"-28\" rx=\"6.5\" ry=\"8.5\" fill=\"#234a55\" stroke=\"#15131a\" stroke-width=\"1.4\"/><path d=\"M16.1,-28.9Q16.8,-34.0 20.6,-34.0\" fill=\"none\" stroke=\"#6f9ca3\" stroke-width=\"2\" stroke-linecap=\"round\"/><ellipse cx=\"0\" cy=\"-99\" rx=\"13\" ry=\"5\" fill=\"#454c56\" stroke=\"#15131a\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><path d=\"M-6,-100V-107H6V-100\" fill=\"#59616b\" stroke=\"#15131a\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><ellipse cx=\"0\" cy=\"-114\" rx=\"7\" ry=\"8\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"6.4\"/><ellipse cx=\"0\" cy=\"-114\" rx=\"7\" ry=\"8\" fill=\"none\" stroke=\"#7d8791\" stroke-width=\"2.6\"/><path d=\"M0,-121V-150\" stroke=\"#15131a\" stroke-width=\"6.4\" stroke-linecap=\"round\"/><path d=\"M0,-121V-149\" stroke=\"#9a835a\" stroke-width=\"3.4\"/><path d=\"M-1.5,-126L1.5,-129M-1.5,-133L1.5,-136M-1.5,-140L1.5,-143\" stroke=\"#5c4a31\" stroke-width=\"1.2\"/><path d=\"M11,-99Q46,-96 41,-44\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"5.4\"/><path d=\"M11,-99Q46,-96 41,-44\" fill=\"none\" stroke=\"#8a4b34\" stroke-width=\"2.6\"/></svg>",
+      "N": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-90 -200 180 220\"><path d=\"M-48,-39Q-51.5,-29 -48,-19Q-39,-14.5 -30,-19Q-26.5,-29 -30,-39Z\" fill=\"#6b4d2c\" stroke=\"#15131a\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><ellipse cx=\"-39\" cy=\"-39\" rx=\"9\" ry=\"3.6\" fill=\"#8a6a42\" stroke=\"#15131a\" stroke-width=\"1.6\"/><path d=\"M-50.4,-33Q-39,-28 -27.6,-33M-50.2,-24.5Q-39,-19.5 -27.8,-24.5\" fill=\"none\" stroke=\"#34383f\" stroke-width=\"2.4\"/><path d=\"M30,-39Q26.5,-29 30,-19Q39,-14.5 48,-19Q51.5,-29 48,-39Z\" fill=\"#6b4d2c\" stroke=\"#15131a\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><ellipse cx=\"39\" cy=\"-39\" rx=\"9\" ry=\"3.6\" fill=\"#8a6a42\" stroke=\"#15131a\" stroke-width=\"1.6\"/><path d=\"M27.6,-33Q39,-28 50.4,-33M27.8,-24.5Q39,-19.5 50.2,-24.5\" fill=\"none\" stroke=\"#34383f\" stroke-width=\"2.4\"/><path d=\"M-37,-8L-33,-66Q-30,-100 0,-102Q30,-100 33,-66L37,-8Q34,9 0,10Q-34,9 -37,-8Z\" fill=\"#59616b\" stroke=\"#15131a\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><path d=\"M-37,-8L-33,-66Q-30,-100 0,-102Q-17,-97 -19,-66L-20,5.5Q-34,2 -37,-8Z\" fill=\"#7d8791\"/><path d=\"M37,-8L33,-66Q30,-100 0,-102Q20,-96 22,-66L23,5Q35,1 37,-8Z\" fill=\"#3d434c\"/><path d=\"M-27,-78Q-24,-92 -10,-96\" fill=\"none\" stroke=\"#aab4bd\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M-33.4,-60Q0,-44 33.4,-60L34,-52Q0,-36 -34,-52Z\" fill=\"#454c56\" stroke=\"#15131a\" stroke-width=\"1.6\"/><circle cx=\"29.9\" cy=\"-53.0\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"25.8\" cy=\"-49.6\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"18.9\" cy=\"-46.9\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"10.0\" cy=\"-45.1\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"0.0\" cy=\"-44.5\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"-10.0\" cy=\"-45.1\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"-18.9\" cy=\"-46.9\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"-25.8\" cy=\"-49.6\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"-29.9\" cy=\"-53.0\" r=\"1.5\" fill=\"#2b2f36\"/><path d=\"M-37,-10Q0,8 37,-10L38,0Q32,14 0,15Q-32,14 -38,0Z\" fill=\"#454c56\" stroke=\"#15131a\" stroke-width=\"2\"/><circle cx=\"32.8\" cy=\"-0.3\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"28.3\" cy=\"3.4\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"20.7\" cy=\"6.4\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"10.9\" cy=\"8.3\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"0.0\" cy=\"9.0\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"-10.9\" cy=\"8.3\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"-20.7\" cy=\"6.4\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"-28.3\" cy=\"3.4\" r=\"1.5\" fill=\"#2b2f36\"/><circle cx=\"-32.8\" cy=\"-0.3\" r=\"1.5\" fill=\"#2b2f36\"/><path d=\"M-13,-35Q0,-29 13,-35L13,-7Q0,-1 -13,-7Z\" fill=\"#4a525c\" stroke=\"#15131a\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><path d=\"M-13,-30L-18,-29M-13,-13L-18,-12\" stroke=\"#15131a\" stroke-width=\"3.4\"/><circle cx=\"0\" cy=\"-19\" r=\"6\" fill=\"none\" stroke=\"#a5803f\" stroke-width=\"2.6\"/><path d=\"M-6,-19H6M0,-25V-13\" stroke=\"#a5803f\" stroke-width=\"1.8\"/><ellipse cx=\"0\" cy=\"-99\" rx=\"13\" ry=\"5\" fill=\"#454c56\" stroke=\"#15131a\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><path d=\"M-6,-100V-107H6V-100\" fill=\"#59616b\" stroke=\"#15131a\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><ellipse cx=\"0\" cy=\"-114\" rx=\"7\" ry=\"8\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"6.4\"/><ellipse cx=\"0\" cy=\"-114\" rx=\"7\" ry=\"8\" fill=\"none\" stroke=\"#7d8791\" stroke-width=\"2.6\"/><path d=\"M0,-121V-150\" stroke=\"#15131a\" stroke-width=\"6.4\" stroke-linecap=\"round\"/><path d=\"M0,-121V-149\" stroke=\"#9a835a\" stroke-width=\"3.4\"/><path d=\"M-1.5,-126L1.5,-129M-1.5,-133L1.5,-136M-1.5,-140L1.5,-143\" stroke=\"#5c4a31\" stroke-width=\"1.2\"/><path d=\"M11,-99Q46,-96 41,-44\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"5.4\"/><path d=\"M11,-99Q46,-96 41,-44\" fill=\"none\" stroke=\"#8a4b34\" stroke-width=\"2.6\"/></svg>"
+    },
+    "sommetDesVues": -153
   }
 ]

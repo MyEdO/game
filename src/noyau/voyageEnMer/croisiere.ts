@@ -13,7 +13,8 @@ import { navalMoveMod, navalTraitsDe, contenanceDuNavire } from '../../engine/na
 import { mApresAvarie, propulsionAvarieeDuNavire, obeitALaBarre } from '../../engine/shipCritical';
 import type { Combatant } from '../../engine/types';
 import type { Get } from '../flowTypes';
-import type { CampaignVessel, Jeu } from '../etat';
+import type { CorpsDuNavire } from '../../engine/corpsDuNavire';
+import type { Jeu } from '../etat';
 import { garanti } from '../../lib/garanti';
 import type { RaisonDuRefus } from '../../engine/journal';
 import type { NavireEnRoute } from './coque';
@@ -39,7 +40,7 @@ export function refusDAppareiller(navire: NavireEnRoute, charge: number, voie?: 
 
 /** Blessures de coque d'un navire de campagne : maximum, courantes, à restaurer. SOURCE UNIQUE du devis de
  *  chantier et des réparations. PUR. */
-export function blessuresDeCoqueARestaurer(vessel: CampaignVessel, cat: Catalogue = catalogueDuProcessus()): { max: number; current: number; missing: number } {
+export function blessuresDeCoqueARestaurer(vessel: CorpsDuNavire, cat: Catalogue = catalogueDuProcessus()): { max: number; current: number; missing: number } {
   const max = vessel.wounds?.max ?? entreeDe('vehicles', vessel.vehicleId, cat)?.hull?.char.B ?? 0;
   const current = vessel.wounds?.current ?? max;
   return { max, current, missing: max - current };

@@ -57,7 +57,8 @@ import { pratiqueLActe } from '../acteDeSoin';
 import { refusDuLancer } from '../combat/incantation';
 import { openPortAt } from '../voyageEnMer/journee';
 import { setVesselHull } from '../voyageEnMer/coque';
-import { placeById, quaiDuGroupe, ecrireLaCarte } from '../worldMap';
+import { placeById, ecrireLaCarte } from '../worldMap';
+import { prendreLaMer } from '../navireDeCampagne';
 import { LIEU_NEUF, refDeLieuDe } from '../../data/schemas/grammaire/lieu';
 import { batir, developper, refusDeBatir, refusDeDevelopper } from '../developpement';
 import { mettreEnAttente } from '../opsDIntermede';
@@ -83,7 +84,6 @@ import { embarquerDesVivres, rationsDuVivre, retirerDuVivre } from '../../engine
 import { bourseOf } from '../../engine/bourse';
 import { toBrass, fromBrass } from '../../engine/money';
 import {
-  conditionCtxDe,
   totalDesBourses,
   membresDeLaCotisation,
   cotisationDeLaCompagnie,
@@ -1308,19 +1308,16 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const jauges = jaugesNeuves('navire', env.get().gameTime, cat);
       const moral = jaugeDuMoral(cat);
       const uid = env.get().forgerUnId('navire');
-      env.set({
-        vessel: {
-          uid,
-          vehicleId: e.navire.id,
-          ...(e.label?.trim() ? { label: e.label.trim() } : {}), // #230 — nom d'instance (affichage)
-          jauges: e.morale == null ? jauges : { ...jauges, [moral.id]: { ...jauges[moral.id], score: e.morale } },
-          ...(e.hullMax != null ? { wounds: { current: e.hullCurrent ?? e.hullMax, max: e.hullMax } } : {}),
-          ...(e.saboteurDR != null ? { saboteurDR: e.saboteurDR } : {}),
-          ...(e.waterLitres != null ? { waterLitres: Math.max(0, e.waterLitres) } : {}),
-          ...(e.vivre && e.provisions != null ? { provisions: embarquerDesVivres([], e.vivre.id, e.provisions, env.get().gameTime) } : {}),
-          ...(e.crew && e.crew.length ? { crew: e.crew.filter((h) => h.role && h.count > 0) } : {}),
-          ...quaiDuGroupe(env.get(), { vehicleId: e.navire.id }, conditionCtxDe(env.get()), cat),
-        },
+      prendreLaMer(env.get, env.set, {
+        uid,
+        vehicleId: e.navire.id,
+        ...(e.label?.trim() ? { label: e.label.trim() } : {}), // #230 — nom d'instance (affichage)
+        jauges: e.morale == null ? jauges : { ...jauges, [moral.id]: { ...jauges[moral.id], score: e.morale } },
+        ...(e.hullMax != null ? { wounds: { current: e.hullCurrent ?? e.hullMax, max: e.hullMax } } : {}),
+        ...(e.saboteurDR != null ? { saboteurDR: e.saboteurDR } : {}),
+        ...(e.waterLitres != null ? { waterLitres: Math.max(0, e.waterLitres) } : {}),
+        ...(e.vivre && e.provisions != null ? { provisions: embarquerDesVivres([], e.vivre.id, e.provisions, env.get().gameTime) } : {}),
+        ...(e.crew && e.crew.length ? { crew: e.crew.filter((h) => h.role && h.count > 0) } : {}),
       });
       env.get().ecrireAuJournal(entreeDeGeste(null, { verbe: 'prendreLeNavire', navire: { id: uid, nom: dataLabel(e.label?.trim() || v.label) } }), env.porteurId);
     },

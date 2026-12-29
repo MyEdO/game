@@ -43,7 +43,7 @@ import { damageVesselHull, persistHullWounds } from './coque';
 import { detroitTraverse } from './detroit';
 
 /** Le M du jour de la propulsion en vigueur (`propulsionEnJeu`), au vent et aux modificateurs du navire ; `null` : elle ne
- *  meut pas sous ce vent. MDG 13 l.262-298, l.710-718, l.751-756 ; MDG 12 l.72-77, l.248-266, l.295 */
+ *  meut pas sous ce vent, et rien ne remorque le navire. MDG 13 l.262-300, l.710-718, l.751-756 ; MDG 12 l.72-77, l.248-266, l.295 */
 export function effectiveSeaM(get: Get): { m: number | null; propulsion: PropulsionEnVigueur; affaler: boolean } {
   const { travelPlan, vessel, catalogue: cat, gameTime } = get();
   const plan = travelPlan!;
@@ -66,7 +66,7 @@ export function effectiveSeaM(get: Get): { m: number | null; propulsion: Propuls
   const cell = effetDuVentDuJour(hull, { heading: sea.heading, ...meteoDuJour(sea) }, cat);
   const mAuVent = windAdjustedM(Math.max(0, baseM), cell, vent);
   return {
-    m: avarie.bloque ? 0 : mAuVent === null ? null : mApresAvarie(mAuVent, avarie),
+    m: avarie.bloque ? 0 : propulsion.remorque ? propulsion.remorque.m : mAuVent === null ? null : mApresAvarie(mAuVent, avarie),
     propulsion,
     affaler: !!cell.affaler && vent === 'voiles',
   };

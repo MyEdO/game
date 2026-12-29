@@ -87,6 +87,7 @@ export type RuleId =
   | 'esquive-montee'
   | 'equipe-incomplete-machine-de-guerre'
   | 'servants-manquants'
+  | 'nacelle-instable'
   | 'possession-pas-a-sa-taille'
   | 'tests-opposes'
   | 'rapide'
@@ -177,6 +178,7 @@ export const RANGEES_DE_REGLE = {
   'allonge-longueur-d-arme': ['arme-plus-longue', 'parade-arme-plus-longue'],
   'equipe-incomplete-machine-de-guerre': ['equipe-incomplete'],
   'servants-manquants': ['par-servant'],
+  'nacelle-instable': ['tir'],
   avantage: ['par-point'],
   soutien: ['aide'],
   desengagement: ['en-surnombre'],

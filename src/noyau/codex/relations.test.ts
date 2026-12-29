@@ -59,6 +59,13 @@ describe('relations — graphe inverse id-based', () => {
     expect(donneurs(mutation.talent, 'mutations')).toMatchObject({ title: 'Mutations le conférant', referrers: expect.arrayContaining([expect.objectContaining({ id: mutation.id })]) });
   });
 
+  it('talent → Qualités qui le donnent, à tout objet ou selon l’objet (#7491)', () => {
+    const donneuses = (talent: string) => reverseGroups('talents', talent, bibliotheque, cat).find((g) => g.category === 'qualities');
+    expect(donneuses('effrayant')).toMatchObject({ title: 'Qualités le conférant', referrers: expect.arrayContaining([expect.objectContaining({ id: 'funeste' })]) });
+    expect(donneuses('coup-puissant')?.referrers.map((r) => r.id)).toContain('de-colere-implacable');
+    expect(donneuses('chanceux'), 'une Qualité qui l’ôte ne le donne pas').toBeUndefined();
+  });
+
   it('munition → armes qui la tirent (inversion de trapping.munitions) #4360', () => {
     const groups = reverseGroups('trappings', 'grappin-munition', bibliotheque, cat);
     const armes = groups.find((g) => g.category === 'trappings');

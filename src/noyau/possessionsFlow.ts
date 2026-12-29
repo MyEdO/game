@@ -251,7 +251,7 @@ export function refusGestePossession(s: EtatDesPossessions, uid: string, geste: 
 }
 
 /** Refus commun à tout geste : la possession existe, n'est pas abandonnée, et appartient au groupe. */
-function refusDeDetention(s: EtatDesPossessions, p: Possession | undefined): RaisonDuRefus | null {
+export function refusDeDetention(s: EtatDesPossessions, p: Possession | undefined): RaisonDuRefus | null {
   if (!p) return { motif: 'possessionIntrouvable' };
   if (p.destroyed) return { motif: p.nature === 'bete' && p.corps?.dead ? 'beteMorte' : 'dejaAbandonnee' };
   return s.party.some((h) => h.id === p.ownerId) ? null : { motif: 'possessionHorsDuGroupe' };

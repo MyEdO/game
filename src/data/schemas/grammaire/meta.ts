@@ -15,9 +15,9 @@ import '../../../lib/zodEnFrancais';
 
 type InverseCodex =
   | true
-  | { type?: TypeEntite; portee?: 'directe'; detail?: string }
+  | { type?: TypeEntite; portee?: 'directe'; detail?: string; operations?: undefined }
   | { cle: 'characteristic' }
-  | { operations: Readonly<Partial<Record<string, TypeEntite>>> };
+  | { operations: Readonly<Partial<Record<string, TypeEntite>>>; type?: TypeEntite; detail?: string };
 
 /** Méta d'édition d'UN champ de premier niveau d'un document. */
 export interface MetaChamp {
