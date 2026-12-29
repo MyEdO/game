@@ -84,10 +84,12 @@ const PARCOURS = {
   'chevalier-solitaire': { carrieres: { chevalier: 1 } },
   'eclaireur-elfe': { carrieres: { eclaireur: 2 } },
   'tueur-de-trolls-a-louer': { carrieres: { tueur: 1 } },
+  'geolier-a-louer': { carrieres: { ranconneur: 2 } },
   aenur: { carrieres: { duelliste: 2 } },
   'johann-le-surin': { carrieres: { ranconneur: 1 } },
   'bertha-bestraufrung': { carrieres: { 'pretre-guerrier': 4 }, talentsDeCarriere: { 'pretre-guerrier': [{ id: 'beni', spec: 'sigmar' }, { id: 'invocation', spec: 'sigmar' }, { id: 'coeur-vaillant' }, { id: 'haine-sacree' }] } },
   veskit: { carrieres: { assassin: 1 } },
+  luthor: { carrieres: { duelliste: 2 } },
 } satisfies Partial<Record<Fiche['ref'], Fiche['parcours']>>;
 
 /** Les recrues que sont les francs-tireurs `refs`, un de chaque. */
@@ -154,12 +156,18 @@ export const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
   'forcats-evades': sansOrdres(recrues(8, 'hors-la-loi')),
   'gladiateurs-mutes': sansOrdres([...recrues(2, 'gladiateur'), ...creatures(2, 'mutant')]),
   'la-bete': sansOrdres(creatures(1, 'troll')),
-  'recrues-d-essen': sansOrdres([...(['soldat', 'chasseur', 'medecin', 'voleur', 'duelliste', 'eclaireur'] as const).flatMap((c) => recrues(1, c, HUMAINE)), ...francs('mage-a-louer', 'chevalier-solitaire')]),
-  'recrues-hors-la-loi': sansOrdres([...recrues(4, 'hors-la-loi', HUMAINE), ...francs('gladiateur-a-louer', 'ogre-a-louer')]),
-  'recrues-du-petit-moot': sansOrdres([...(['voleur', 'eclaireur', 'herboriste', 'milicien'] as const).flatMap((c) => recrues(1, c, 'halflings')), ...francs('halfling-a-louer', 'eclaireur-elfe')]),
-  'recrues-de-l-amphitheatre': sansOrdres([...recrues(3, 'gladiateur', HUMAINE), ...francs('gladiateur-a-louer', 'ogre-a-louer')]),
-  'recrues-de-la-porte-sud': sansOrdres([...recrues(2, 'soldat', HUMAINE), ...recrues(2, 'spadassin', HUMAINE), ...francs('chevalier-solitaire', 'tueur-de-trolls-a-louer')]),
-  ...tableTotale(['aenur', 'johann-le-surin', 'bertha-bestraufrung', 'veskit'] as const, (id) => sansOrdres(francs(id))),
+  'recrues-d-essen': sansOrdres((['soldat', 'chasseur', 'medecin', 'voleur', 'duelliste', 'eclaireur'] as const).flatMap((c) => recrues(1, c, HUMAINE))),
+  'recrues-hors-la-loi': sansOrdres(recrues(4, 'hors-la-loi', HUMAINE)),
+  'recrues-des-geoles': sansOrdres([...recrues(4, 'hors-la-loi', HUMAINE), ...francs('geolier-a-louer')]),
+  'recrues-du-quartier-nain': sansOrdres(francs('tueur-de-trolls-a-louer')),
+  'recrues-des-baraquements': sansOrdres(francs('ogre-a-louer')),
+  'recrues-de-la-bibliotheque': sansOrdres(francs('mage-a-louer')),
+  'recrues-des-marchands': sansOrdres(francs('eclaireur-elfe')),
+  'recrues-du-petit-moot': sansOrdres([...(['voleur', 'eclaireur', 'herboriste', 'milicien'] as const).flatMap((c) => recrues(1, c, 'halflings')), ...francs('halfling-a-louer')]),
+  'recrues-de-l-amphitheatre': sansOrdres([...recrues(3, 'gladiateur', HUMAINE), ...francs('gladiateur-a-louer')]),
+  'recrues-de-la-porte-sud': sansOrdres([...recrues(2, 'soldat', HUMAINE), ...recrues(2, 'spadassin', HUMAINE)]),
+  'recrues-du-palais': sansOrdres(francs('chevalier-solitaire')),
+  ...tableTotale(['aenur', 'johann-le-surin', 'bertha-bestraufrung', 'veskit', 'luthor'] as const, (id) => sansOrdres(francs(id))),
 };
 
 /** La levée de chaque bande, sous son profil et le nom de sa compagnie de départ, au plafond d'une compagnie. Valeur
@@ -243,17 +251,17 @@ const TEMPERAMENTS: NonNullable<ReglageDuTour['croisement']> = {
 };
 
 /** Le tour d'une semaine, ses rencontres jouées, l'objectif principal au vainqueur, plus haut contre plus fort que lui
- *  (CRB 076 l.137), la survie et l'antagoniste aux deux bandes (CRB 076 l.129, l.132 ; MyEdO/game#5201 § 7), et la fouille des deux camps, celle du vainqueur à +10 au dé de la table, ce que vaut un Avantage (LDB 14 l.215 ; MyEdO/game#5274) ; les bandes d'un même lieu y choisissent de se battre (`TEMPERAMENTS`), et ne voient que leur lieu et ses voisins ; elles y envoient un éclaireur, s'y pistent, nomment cinq lieutenants au plus, dont deux dès la fondation, ensuite après trois batailles, et leurs Hommes de main suivent leur plan ; chacune vit à un camp qui l'accueille (`MapPlace.heberge`), en sort chaque semaine et y rentre (MyEdO/game#7875). Valeur d'adaptation MyEdO/game#5215 */
+ *  (CRB 076 l.137), l'antagoniste aux deux bandes (CRB 076 l.132 ; MyEdO/game#5201 § 7), la survie à chaque semaine, le lieu pris et la fouille fructueuse comme objectifs mineurs (CRB 076 l.129, l.133), et la fouille des deux camps, celle du vainqueur à +10 au dé de la table, ce que vaut un Avantage (LDB 14 l.215 ; MyEdO/game#5274) ; les bandes d'un même lieu y choisissent de se battre (`TEMPERAMENTS`), et ne voient que leur lieu et ses voisins ; elles y envoient un éclaireur, s'y pistent, nomment cinq lieutenants au plus, dont deux dès la fondation, ensuite après trois batailles, et leurs Hommes de main suivent leur plan ; chacune vit à un camp qui l'accueille (`MapPlace.heberge`), en sort chaque semaine et y rentre (MyEdO/game#7875). Valeur d'adaptation MyEdO/game#5215 */
 export const REGLAGE_DU_TOUR: ReglageDuTour = {
-  duree: { semaines: 1 }, rencontre: RENCONTRE_DE_LA_BATAILLE, rencontres: 'jouees', fouille: { vainqueur: 10 }, scenarios: SCENARIOS, giteEtCouvert: 'payes', trajets: 'locaux',
+  duree: { semaines: 1 }, rencontre: RENCONTRE_DE_LA_BATAILLE, rencontres: 'jouees', fouille: { vainqueur: 10, trouvaille: { bareme: 'objectifMineur', value: 10 } }, scenarios: SCENARIOS, giteEtCouvert: 'payes', trajets: 'locaux',
   croisement: TEMPERAMENTS, vue: 'voisins', eclaireurs: true, pistage: true, lieutenants: { max: 5, fondation: 2, batailles: 3 }, planDOffice: true,
   sansLouage: true, sansEvenements: true, entretienDOffice: true, desDuMondeDOffice: true, depuisLeCamp: true,
   // Lues au premier tour : la page s'ouvre sans la carte ni les scènes du paquet (`complements.mjs`).
   get levees() { return levees ??= leveesDuPaquet(); },
-  combat: { survie: { bareme: 'survie' }, antagoniste: { bareme: 'antagoniste', value: 15 } },
+  survie: { bareme: 'survie' }, prise: { bareme: 'objectifMineur', value: 25 }, combat: { antagoniste: { bareme: 'antagoniste', value: 15 } },
   victoire: [
-    { rapport: 0, px: { bareme: 'objectifPrincipal', value: 50 } },
-    { rapport: 1.25, px: { bareme: 'objectifPrincipal', value: 75 } },
+    { rapport: 0, px: { bareme: 'objectifPrincipal', value: 75 } },
+    { rapport: 1.25, px: { bareme: 'objectifPrincipal', value: 90 } },
     { rapport: 1.5, px: { bareme: 'objectifPrincipal', value: 100 } },
   ],
 };

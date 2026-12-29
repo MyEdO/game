@@ -18,6 +18,7 @@ import { vueDeGestion } from '../partieDeGestion';
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import { groupeALaTable } from '../../../src/hote/joueurDeCampagne';
 import { fenetreADessiner } from '../../../src/hote/gestes';
+import { campEnScene } from '../../../src/hote/citeEnScene';
 import { bandeEnScene, enScene, marcheEnScene } from '../../../src/hote/enScene';
 import { AUTO_SLOT, HALTE_SLOT, ecrireLaSauvegarde, lireLaSauvegarde } from '../../../src/hote/sauvegardes';
 import { jouerSansLeJoueur, preparerLaSemaine } from '../../../src/hote/semaine';
@@ -181,7 +182,8 @@ const jouer = (seance: Seance, agir: () => void) => {
     if (seance.panneau && 'fiche' in seance.panneau && etat(seance).pendingCascade) seance.panneau = null;
     if ((auJourLeJour(seance) && !seance.panneau) || desDuMondeDOffice(seance)) poserLeCoup(seance, seance.joueur.sansDecision(seance.panneau));
     suivreLeTour(seance);
-    if (seance.bilanDu && seJoueEnScene(seance) && !seance.visite && !seance.panneau && !seance.tableEnLigne?.ailleurs) jouerSansLeJoueur(seance.o, seance.panneau, (c) => poserLeCoup(seance, c));
+    seance.auQuartierPris &&= !!campEnScene(etat(seance))?.revenir;
+    if (seance.bilanDu && !seance.auQuartierPris && seJoueEnScene(seance) && !seance.visite && !seance.panneau && !seance.tableEnLigne?.ailleurs) jouerSansLeJoueur(seance.o, seance.panneau, (c) => poserLeCoup(seance, c));
     if (etat(seance).battle) {
       seance.balade?.controle.fermer();
       seance.grandeScene.cacher();

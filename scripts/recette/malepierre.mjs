@@ -36,7 +36,7 @@ const JOUEUR = '.joueur-de-campagne:not([hidden])'
 const LANCER = `${JOUEUR} [data-id="commencer"]`
 /** La scène où vit la bande, son geste qui ouvre la carte de sa semaine, et cette carte. */
 const SCENE = `${JOUEUR} .grande-scene:not([hidden])`
-const ORDRES = `${SCENE} .gs-carte[data-ouvrir="carte"]:visible`
+const ORDRES = `${SCENE} .gs-carte[data-ouvrir="carte"]:not([data-quartier]):visible`
 const CITE = `${SCENE} .gs-cite`
 /** Fait sortir la bande de `page`, de son camp, dans le quartier `quartier`. */
 async function partir(page, quartier) {
@@ -61,9 +61,9 @@ const SUITE = [`${JOUEUR} .vue [data-jeu*='"attaquer"']:not(.armee):visible`, `$
 /** Une ligne du choix que la fenêtre du groupe laisse à trancher, quand rien d'autre ne la mène. */
 const CARTE = `${JOUEUR} .vue .gs-fenetre .gs-ligne[data-jeu]:visible`
 
-/** Le geste qui passe la semaine, celui qui ferme le bilan, la fouille ou le moment lus, et celui d'une fenêtre qui n'attend que d'être fermée. */
+/** Le geste qui passe la semaine, celui qui ferme le bilan, la fouille ou le moment lus, ou ramène au camp la bande entrée dans le quartier pris, et celui d'une fenêtre qui n'attend que d'être fermée. */
 const SEMAINE = `${SCENE} [data-semaine-passer]:not([aria-disabled="true"]):visible`
-const LUE = `${SCENE} :is([data-bilan-lu], [data-fouille-lue], [data-moment-lu]):visible`
+const LUE = `${SCENE} :is([data-bilan-lu], [data-fouille-lue], [data-moment-lu], .gs-de-la-semaine [data-jeu*="passerChezSoi"]):visible`
 const FERMER = `${JOUEUR} .vue [data-jeu*="fenetreFermer"]:enabled:visible`
 
 /** Le geste qui joue d'un coup toute la bande de Tests ouverte. */

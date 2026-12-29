@@ -151,10 +151,10 @@ export interface SortieEnScene { pos: { x: number; y: number; z: number }; nom: 
 /** Ce que coûte de gagner un lieu : le mot de son `geste`, sa première marche (`jeu`), qui passe par le lieu voisin `par`, les jours que tiennent les `vivres` du groupe (`vivresDuGroupe` ; `null` aussi quand nul repas du chemin ne se prend sur les sacs) et si tout le chemin tient dans la ville (`surLeChamp`) ; `aAlleger` : le premier membre que sa charge empêche d'avancer, quand elle seule ferme le départ. */
 export interface DepartEnScene { lieu: string; par: string; geste: string; jours: number; vivres: number | null; prix: string | null; surLeChamp: boolean; refus: string | null; aAlleger: { id: string; nom: string } | null; jeu: JeuDeLHote }
 
-/** Les jours que les vivres des membres `membres` les tiennent ; `null` : nul n'y a faim, ou le tour paie leurs repas (`repasPayes`). */
+/** Les jours que les vivres des membres `membres` les tiennent ; `null` : nul n'y a faim, ou le tour paie leurs repas (`repasPayes`) et leurs sacs sont vides. */
 function vivresDuGroupe(s: Partie, membres: readonly Combatant[]): number | null {
-  const jours = repasPayes(s) ? Infinity : joursALaTable(membres, catalogueDu(s));
-  return Number.isFinite(jours) ? jours : null;
+  const jours = joursALaTable(membres, catalogueDu(s));
+  return Number.isFinite(jours) && (jours > 0 || !repasPayes(s)) ? jours : null;
 }
 
 /** Les vivres du groupe, en jours. */

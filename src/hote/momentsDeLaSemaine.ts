@@ -3,17 +3,20 @@
  * que chacun un écran montre avant le bilan.
  */
 import { campEnVue, catalogueDu, membresDeLaCompagnieDuGroupe, type EntreeDuJournal } from '../noyau/index';
-import { enPhrase, listeEt, pluriel, t } from '../i18n';
+import { pluriel, t } from '../i18n';
 import { nousDeLaSemaine, portesFermees, type SemaineVecue } from './bilanDeLaSemaine';
-import { apportsEnPhrases } from './citeEnScene';
+import { jeuDe, valeurDuLieu } from './citeEnScene';
+import type { Jeu } from './elements';
 import type { PartieDeLHote } from './jouerLeJeu';
 import { redigerLEntree, seLitAuSiege } from './journal';
+import type { GroupeDePastilles } from './pastille';
 
 type Partie = ReturnType<PartieDeLHote['partie']['etat']>;
 type Tour = Extract<EntreeDuJournal, { sorte: 'tour' }>;
 
-/** Un moment : ce qu'il est, son titre, ce qu'il dit, les combattants debout qu'il montre, et ses morts, qu'ils veillent. */
-export interface MomentDeLaSemaine { genre: 'mort' | 'mutation' | 'perte' | 'prise'; titre: string; dits: string[]; membres: string[]; gisants?: string[] }
+/** Un moment : ce qu'il est, son titre, ce qu'il dit, ce qu'il apporte (`atouts`), les combattants debout qu'il montre, ses morts, qu'ils veillent, et le geste qui fait
+ *  `entrer` la bande dans le quartier pris où quelqu'un l'attend. */
+export interface MomentDeLaSemaine { genre: 'mort' | 'mutation' | 'perte' | 'prise'; titre: string; dits: string[]; atouts?: GroupeDePastilles[]; membres: string[]; gisants?: string[]; entrer?: Jeu }
 
 /** La bataille que la bande a livrée dans la semaine : où, et si elle l'emporte. */
 export interface BatailleLivree { lieu: string; victoire: boolean }
@@ -50,8 +53,8 @@ export function momentsDeLaSemaine(s: Partie, { entrees }: Pick<SemaineVecue, 'e
     ...prises.flatMap(({ e, f }): MomentDeLaSemaine[] => {
       if (!nous.has(f.tenant.id)) return f.ancien && nous.has(f.ancien.id) ? [{ genre: 'perte', titre: t('ecran.moment.perte', { lieu: f.lieu.nom }), dits: [t('ecran.moment.perte.tenant', { tenant: f.tenant.nom }), ...portesFermees(s, e, nous)], membres: [] }] : [];
       const lieu = campEnVue(s)?.lieux.find((l) => l.id === f.lieu.id);
-      const dits = lieu ? [...apportsEnPhrases(lieu.apports, catalogueDu(s)), ...(lieu.ouvertures.length ? [t('ecran.moment.prise.ouvre', { lieux: listeEt(lieu.ouvertures.map((o) => enPhrase(o.nom))) })] : [])] : [];
-      return [{ genre: 'prise', titre: t('ecran.moment.prise', { lieu: f.lieu.nom }), dits, membres: vivants }];
+      const passer = lieu?.ouvertures.some((o) => o.qui !== null) ? lieu.passer : null;
+      return [{ genre: 'prise', titre: t('ecran.moment.prise', { lieu: f.lieu.nom }), dits: [], ...(lieu ? { atouts: valeurDuLieu(lieu, catalogueDu(s)) } : {}), membres: vivants, ...(passer?.refus === null ? { entrer: jeuDe(passer) } : {}) }];
     }),
   ];
 }

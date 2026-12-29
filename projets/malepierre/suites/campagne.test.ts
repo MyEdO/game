@@ -241,7 +241,7 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     expect(equipes.every((f) => f.hommes > 0 && f.depense > 0)).toBe(true);
   }, 120_000);
 
-  it('une bataille rendue au monde paie chaque vivant des deux bandes : la survie, l’antagoniste à qui a mis le chef adverse hors de combat, l’objectif au vainqueur (MyEdO/game#5204)', () => {
+  it('une bataille rendue au monde paie les vivants des deux bandes : l’antagoniste à qui a mis le chef adverse hors de combat, l’objectif au vainqueur, la fouille fructueuse à chacune, le quartier à qui le prend (MyEdO/game#5204)', () => {
     // La première graine, mesurée de 1 à 40, où une bande met le chef de l'autre hors de combat, des morts de chaque côté ; elle y perd la bataille.
     const o = monde({ [BANDE]: 'pont', 'clan-eshin': 'pont' }, {}, { graine: 30 });
     const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
@@ -259,8 +259,8 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     const dus = (vivant: number) => gains.map((bande) => bande.map(([mort, , hommeDeMain]) => [mort, mort ? 0 : hommeDeMain ? Math.floor(vivant / 2) : vivant, hommeDeMain]));
     expect(gains[1].some(([mort, , hommeDeMain]) => !mort && hommeDeMain), 'prémisse : un Homme de main vivant, à demi-PX (LDB 75 l.11 ; CRB 101 l.17)').toBe(true);
     expect(gains.map((bande) => bande.some(([mort]) => mort)), 'prémisse : un mort de chaque côté').toEqual([true, true]);
-    expect(gains[0], 'le vaincu, qui a abattu le chef adverse, ses morts impayés').toEqual(dus(50 + 15)[0]);
-    expect(gains[1], 'le vainqueur d’une bande au moins une fois et demie plus forte (`ReglageDuTour.victoire`), ses morts impayés').toEqual(dus(50 + 100)[1]);
+    expect(gains[0], 'le vaincu, qui a abattu le chef adverse, ses morts impayés').toEqual(dus(15 + 10)[0]);
+    expect(gains[1], 'le vainqueur d’une bande au moins une fois et demie plus forte (`ReglageDuTour.victoire`), ses morts impayés').toEqual(dus(100 + 10 + 25)[1]);
   }, 120_000);
 
   it('sans bataille, aucun site ne se fouille', () => {

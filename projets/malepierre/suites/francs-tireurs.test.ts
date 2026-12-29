@@ -40,6 +40,8 @@ const FRANCS = {
   'johann-le-surin': [10, ['bande-de-mordheim', 'mercenaires-de-marienburg', 'soeurs-de-sigmar', 'repurgateurs', 'peaux-vertes']],
   'bertha-bestraufrung': [undefined, ['soeurs-de-sigmar']],
   veskit: [10, ['clan-eshin']],
+  'geolier-a-louer': [4, ['bande-de-mordheim', 'mercenaires-de-marienburg', 'soeurs-de-sigmar', 'repurgateurs']],
+  luthor: [10, ['bande-de-mordheim', 'mercenaires-de-marienburg', 'repurgateurs']],
 } as const;
 
 const SEMAINE = minutesParSemaine(CATALOGUE);
@@ -105,7 +107,7 @@ describe('les fiches des francs-tireurs', () => {
     const venus = effectifDeLaCompagnie(s, s.compagnieDuGroupe).filter((h) => h.creatureId && h.creatureId in FRANCS);
     expect(venus.map((h) => [h.creatureId, h.career])).toEqual([
       ['gladiateur-a-louer', 'gladiateur'], ['ogre-a-louer', 'mangeur-d-hommes'], ['halfling-a-louer', 'chasseur'], ['mage-a-louer', 'sorcier'], ['chevalier-solitaire', 'chevalier'],
-      ['eclaireur-elfe', 'eclaireur'], ['tueur-de-trolls-a-louer', 'tueur'], ['aenur', 'duelliste'], ['johann-le-surin', 'ranconneur'],
+      ['eclaireur-elfe', 'eclaireur'], ['tueur-de-trolls-a-louer', 'tueur'], ['aenur', 'duelliste'], ['johann-le-surin', 'ranconneur'], ['geolier-a-louer', 'ranconneur'], ['luthor', 'duelliste'],
     ]);
     // LDB 75 l.5 ; CRB 101 l.13 : 24 fois le Statut d'un Chevalier (Argent 5) et d'un Tueur à gages (Argent 4) ; HOW 05 l.7
     expect(venus.filter((h) => francTireur(h, CATALOGUE)!.weekly).map((h) => [h.creatureId, formatMoney(contratDe(h, actorStatus(h, CATALOGUE), CATALOGUE).semaine)]))
@@ -123,9 +125,10 @@ describe('les fiches des francs-tireurs', () => {
 describe('la recherche d’un personnage célèbre', () => {
   sousLaCadence('auto');
 
-  it('chaque recherche dure un jour, sous un Test de Ragot Intermédiaire, Difficile pour Johann', () => {
+  it('chaque recherche dure un jour, sous un Test de Ragot Intermédiaire, Difficile pour Johann ; Luthor se présente à qui tient la porte Sud', () => {
     const offres = paquetDuJeu(malepierre).worldMap!.places.flatMap((p) => (p.services ?? []).flatMap((x) => (x.offres ?? []).filter((f) => f.id.startsWith('chercher-')).map((f) => [p.id, f] as const)));
     expect(offres.map(([lieu, f]) => [lieu, f.id, f.temps!.minutes, JSON.stringify(f.flow).match(/"id":"ragot"\},"difficulty":"(\w+)"/)?.[1]])).toEqual([
+      ['porte-sud', 'chercher-luthor', 0, undefined],
       ['brigandsburg', 'chercher-johann-le-surin', MINUTES_PER_DAY, 'difficile'], ['brigandsburg', 'chercher-bertha-bestraufrung', MINUTES_PER_DAY, 'intermediaire'],
       ['havre', 'chercher-aenur', MINUTES_PER_DAY, 'intermediaire'], ['coupe-gorges', 'chercher-veskit', MINUTES_PER_DAY, 'intermediaire'],
     ]);

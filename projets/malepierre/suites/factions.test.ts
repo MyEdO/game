@@ -393,7 +393,7 @@ describe.each(BANDES)('la campagne sous « %s »', (F) => {
       auLieu(o, 'marchands', { op: 'changerDeTenant', lieu: { lieu: { id: 'marchands' } }, tenant: { faction: { id: par } } });
       return o;
     };
-    expect(refusDesOffres(tenu(BANDES.find((b) => b !== F)!), 'magasin')).toEqual(['Ce quartier ne vous appartient pas.']);
+    expect([...new Set(refusDesOffres(tenu(BANDES.find((b) => b !== F)!), 'magasin'))]).toEqual(['Ce quartier ne vous appartient pas.']);
     const o = tenu(F);
     auSiege(o, 'prendreLOffre', ['magasin', 'entrer']);
     jusqua(o, 'marchand');
@@ -402,7 +402,7 @@ describe.each(BANDES)('la campagne sous « %s »', (F) => {
 
   it('les camps neutres lui vendent et la logent, l’hospice du Havre la soigne, et un recruteur dont elle n’admet aucune recrue la renvoie, la raison dite', () => {
     const SERVICES = { bourg: ['forge', 'comptoir'], 'coupe-gorges': ['taverne', 'receleur'], brigandsburg: ['etals'], havre: ['etals', 'herboristerie'] };
-    const REFUSES: Partial<Record<Bande, readonly string[]>> = { 'clan-eshin': ['coupe-gorges'], 'peaux-vertes': ['bourg'] };
+    const REFUSES: Partial<Record<Bande, readonly string[]>> = { 'clan-eshin': ['bourg', 'coupe-gorges'], 'peaux-vertes': ['bourg', 'coupe-gorges'] };
     const o = rouvrir(menee);
     jouerLesOps(o, { op: 'wounds', amount: 5, ignoreTB: true, ignoreAP: true });
     for (const [lieu, services] of Object.entries(SERVICES)) {

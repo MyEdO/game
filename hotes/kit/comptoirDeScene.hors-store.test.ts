@@ -27,7 +27,7 @@ function auComptoir(sous = 24000, jeu = catalogueDuBanc) {
       membre('Bern', { skills: [{ id: 'projectiles', spec: 'arc', advances: 20, characteristic: 'capacite-de-tir' }] }),
     ],
     merchant: {
-      entityId: 'forgeron', compagnie: ID_DE_LA_COMPAGNIE_DU_GROUPE, archetype: 'armurier', settlement: 'ville', stock: [{ id: 'arc', qty: 1 }, { id: 'dague', qty: 2 }, { id: 'calotte-de-cuir', qty: 1 }],
+      entityId: 'forgeron', compagnie: ID_DE_LA_COMPAGNIE_DU_GROUPE, archetype: 'armurier', settlement: 'ville', stock: [{ id: 'arc', qty: 1 }, { id: 'dague', qty: 2 }, { id: 'boussole', qty: 1 }, { id: 'calotte-de-cuir', qty: 1 }],
       buyMarkup: 1, resaleRate: 0.5, cart: [], bargainBuy: null, bargainSell: null, bargainLocked: false, pendingDistribution: null,
     },
   });
@@ -89,6 +89,13 @@ it('ce qui n’est pas en rayon se commande, et la commande passée reste en vue
   p.cliquer(p.suite());
   expect(p.banc.getState().pendingOrders).toMatchObject([{ genre: 'commande', articleId: 'arbalete', aSolder: 1 }]);
   expect(p.par('.gs-panier', 'Arbalète')?.textContent).toContain('En commande');
+});
+
+it('un outil dit, une fois choisi, ce qu’il donne à qui l’a sur lui (MyEdO/game#5215)', () => {
+  const p = auComptoir();
+  p.cliquer(p.par('[data-regard]', 'Divers'));
+  p.cliquer(p.page.querySelector<HTMLElement>('[data-id="chose/boussole"]'));
+  expect(p.page.textContent).toMatch(/Orientation/);
 });
 
 it('les armures se rangent par partie du corps, chacune à sa colonne', () => {

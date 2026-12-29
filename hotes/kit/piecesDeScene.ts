@@ -9,6 +9,8 @@ import type { SemaineQuiPasse } from '../../src/hote/bilanDeLaSemaine';
 import type { ChargeDuMembre } from '../../src/hote/charge';
 import type { MarcheurEnScene } from '../../src/hote/enScene';
 import type { GainEnScene } from '../../src/hote/gainsEnScene';
+import type { GroupeDePastilles, Pastille } from '../../src/hote/pastille';
+import { ecu } from './ecu';
 import type { DessinsDeLHote } from './elements';
 import { esc, picto } from './kit';
 import { reglette } from './marques';
@@ -90,14 +92,22 @@ export const scoresDeScene = (scores: readonly ScoreDeScene[], parRang: number):
 export const tuileDeScene = ({ nom, precision, scores = [], prix, mention, attrs, tenue, pale }: { nom: string; precision?: string | null; scores?: readonly ScoreDeScene[]; prix?: string | null; mention?: string | null; attrs: string; tenue: boolean; pale?: boolean }): string =>
   `<button type="button" class="gs-tuile${pale ? ' pale' : ''}" aria-pressed="${tenue}" ${attrs}><span><b>${esc(nom)}</b>${dessous(precision)}</span>${scores.map(unScore).join('')}${prix || mention ? `<span class="gs-prix"><strong>${prix ?? ''}</strong>${dessous(mention)}</span>` : ''}</button>`;
 
-/** Une chose dite d'un mot : son nom, sa valeur, son `apercu` au survol (`apercuDe`) ; `mal` : elle dessert, `pale` : vide ou à venir. */
-export interface PuceDeScene { nom: string; valeur?: string | null; attrs?: string; apercu?: string; tenue?: boolean; mal?: boolean; pale?: boolean; touche?: string }
+/** Une chose dite d'un mot : son `signe` (HTML), son nom, sa valeur, son `apercu` au survol (`apercuDe`) ; `mal` : elle dessert, `pale` : vide ou à venir. */
+export interface PuceDeScene { signe?: string; nom: string; valeur?: string | null; attrs?: string; apercu?: string; tenue?: boolean; mal?: boolean; pale?: boolean; touche?: string }
 /** Des puces à la file ; celle qui a des `attrs` se presse. */
-export const pucesDeScene = (puces: readonly PuceDeScene[]): string => (puces.length ? `<div class="gs-puces">${puces.map(({ nom, valeur, attrs, apercu = '', tenue, mal, pale, touche: t }) => {
-  const dedans = `${touche(t)}${esc(nom)}${valeur ? ` <em>${esc(valeur)}</em>` : ''}`;
+export const pucesDeScene = (puces: readonly PuceDeScene[]): string => (puces.length ? `<div class="gs-puces">${puces.map(({ signe = '', nom, valeur, attrs, apercu = '', tenue, mal, pale, touche: t }) => {
+  const dedans = `${touche(t)}${signe}${esc(nom)}${valeur ? ` <em>${esc(valeur)}</em>` : ''}`;
   const classe = [mal ? 'mal' : '', pale ? 'pale' : ''].filter(Boolean).join(' ');
   return attrs === undefined ? `<span class="${classe}"${apercu}>${dedans}</span>` : `<button type="button" class="${classe}" aria-pressed="${!!tenue}" ${presser({ touche: t, attrs })}>${dedans}</button>`;
 }).join('')}</div>` : '');
+
+/** L'icône d'une pastille, ou l'écu qui en tient lieu. */
+export const signeDeScene = (icone: Pastille['icone'], d: DessinsDeLHote): string => (icone === undefined ? '' : typeof icone === 'string' ? picto(d.icone(icone)) : ecu(icone, d));
+/** Des pastilles (`Pastille`), chacune à son icône ou à son écu. */
+export const pastillesDeScene = (pastilles: readonly Pastille[], d: DessinsDeLHote): string =>
+  pucesDeScene(pastilles.map(({ icone, ...x }) => ({ ...x, signe: signeDeScene(icone, d) })));
+/** Des pastilles en groupes, chacun sous son titre. */
+export const groupesDePastilles = (groupes: readonly GroupeDePastilles[], d: DessinsDeLHote): string => groupes.map(({ titre, liste }) => `<h3>${esc(titre)}</h3>${pastillesDeScene(liste, d)}`).join('');
 
 /** L'entrée d'un menu : son nom en grand, ce qu'elle fait ou la raison qui la ferme, sa touche à droite. */
 export const entreeDeScene = ({ nom, precision, ...g }: GesteDeScene & { precision?: string | null }): string =>

@@ -458,94 +458,111 @@
    },
    "ration": {
     "icon": "ressource/vivres"
+   },
+   "lanterne": {
+    "passive": [
+     {
+      "op": "light",
+      "radiusM": 10,
+      "tone": {
+       "id": "lanterne"
+      }
+     },
+     {
+      "op": "skillDRBonus",
+      "skill": {
+       "id": "perception"
+      },
+      "bonus": 1
+     }
+    ]
+   },
+   "pied-de-biche": {
+    "passive": [
+     {
+      "op": "skillDRBonus",
+      "skill": {
+       "id": "athletisme"
+      },
+      "bonus": 1
+     }
+    ]
+   },
+   "cordes-d-ail": {
+    "passive": [
+     {
+      "op": "skillDRBonus",
+      "skill": {
+       "id": "calme"
+      },
+      "bonus": 1,
+      "contexte": "psych"
+     }
+    ]
+   },
+   "symbole-religieux": {
+    "passive": [
+     {
+      "op": "skillDRBonus",
+      "skill": {
+       "id": "calme"
+      },
+      "bonus": 1,
+      "contexte": "psych"
+     }
+    ]
+   },
+   "cape-elfique": {
+    "price": {
+     "gold": 12,
+     "silver": 0,
+     "brass": 0
+    }
+   },
+   "amulette-d-argent-vertueux": {
+    "price": {
+     "gold": 15,
+     "silver": 0,
+     "brass": 0
+    }
+   }
+  },
+  "lieuxServices": {
+   "magasin-de-luxe": {
+    "desc": "rapières, plastrons, parfums, tenues de cour"
    }
   },
   "merchants": {
    "armurier": {
-    "categorie": {
-     "categories": [
-      "melee",
-      "distance",
-      "armor",
-      "ammunition"
-     ],
-     "subTypes": [
-      "armes-d-hast",
-      "bagarre",
-      "base",
-      "deux-mains",
-      "fleau",
-      "escrime",
-      "parade",
-      "arbalete",
-      "arc",
-      "entraves",
-      "explosifs",
-      "fronde",
-      "lancer",
-      "poudre-noire",
-      "poudre-noire-et-ingenierie",
-      "cuir-souple",
-      "cuir-bouilli",
-      "mailles",
-      "plate",
-      "doublure",
-      "brigandine"
-     ]
-    },
-    "unitKinds": [],
-    "exclus": [
-     "lame-de-guerre-eonir",
-     "lance-eonir",
-     "javelot-noireronce",
-     "arc-elfique",
-     "fleche-elfique",
-     "fleche-lumiere-des-astres",
-     "grande-epee-de-hoeth",
-     "lame-epineuse",
-     "heaume-elfe-noir",
-     "cape-de-lion-blanc",
-     "plastron-en-ithilmar",
-     "heaume-ouvert-en-ithilmar",
-     "brassards-en-ithilmar",
-     "jambieres-en-ithilmar",
-     "heaume-en-ithilmar",
-     "heaume-ithiltaen",
-     "plastron-draconique",
-     "heaume-ouvert-draconique",
-     "brassards-draconiques",
-     "jambieres-draconiques",
-     "heaume-draconique",
-     "hache-a-barbe",
-     "marteau-nain",
-     "hache-naine",
-     "grande-hache-naine",
-     "grand-marteau-nain",
-     "pioche-naine",
-     "hache-de-tueur",
-     "hache-de-lancer-naine",
-     "arbalete-naine",
-     "arquebuse-naine",
-     "pistolet-nain",
-     "heaume-de-mineur",
-     "hachoir-de-mamie",
-     "poele-en-fer",
-     "massue-ogre",
-     "grande-massue-ogre",
-     "pistolet-ogre",
-     "pansiere-ogre",
-     "canon-crache-plomb",
-     "balle-crache-plomb",
-     "boulet-crache-plomb",
-     "massue-d-obsinite",
-     "masse-cloutee-d-obsinite"
+    "rayon": [
+     "baton-de-combat",
+     "lance",
+     "dague",
+     "couteau",
+     "massue",
+     "arme-simple",
+     "bouclier-targe",
+     "bouclier",
+     "couteau-de-lancer",
+     "arc-court",
+     "arc",
+     "fronde",
+     "fleche",
+     "carreau",
+     "balle-et-poudre",
+     "projectile-de-pierre",
+     "bille-de-plomb",
+     "calotte-de-cuir",
+     "veste-de-cuir",
+     "jambieres-en-cuir",
+     "justaucorps-de-cuir",
+     "plastron-de-cuir"
     ]
    },
    "fournitures-d-expedition": {
     "rayon": [
      "bandages",
      "cataplasme-de-guerison",
-     "potion-de-guerison",
      "necessaire-antipoison"
     ]
    },
@@ -556,10 +573,7 @@
      "potion-de-vitalite",
      "faxtoryll",
      "soude-commune",
-     "elixir-de-bravoure",
-     "racine-vipere",
-     "crachat-d-araignee",
-     "mystracine"
+     "elixir-de-bravoure"
     ]
    },
    "marche-couvert": {
@@ -579,35 +593,29 @@
     ]
    },
    "avitailleur": {
-    "categorie": {
-     "subTypes": [
-      "drogues-et-poisons",
-      "explosifs",
-      "lancer",
-      "parade",
-      "escrime",
-      "poudre-noire",
-      "poudre-noire-et-ingenierie"
-     ]
-    },
-    "curated": [
-     "potion-de-guerison"
-    ],
-    "exclus": [
-     "javelot-noireronce",
-     "hache-de-lancer-naine",
-     "arquebuse-naine",
-     "pistolet-nain",
-     "pistolet-ogre",
-     "canon-crache-plomb",
-     "balle-crache-plomb",
-     "boulet-crache-plomb",
-     "poison-a-rats",
-     "racine-vipere",
-     "lotus-noir-en-feuilles",
-     "dent-de-demon",
-     "bile-de-nain",
-     "crachat-d-araignee"
+    "rayon": [
+     "bandages",
+     "cataplasme-de-guerison",
+     "necessaire-antipoison",
+     "couteau-de-lancer",
+     "javelot",
+     "flechette",
+     "coup-de-poing",
+     "cape-2"
+    ]
+   },
+   "magasin-de-luxe": {
+    "rayon": [
+     "pendule-de-sourcier",
+     "habit-de-soie-de-cathay",
+     "amulette-d-argent-vertueux",
+     "patte-de-lapin",
+     "medaille-magique",
+     "epee-de-cour",
+     "rapiere",
+     "fleuret",
+     "main-gauche",
+     "brise-epee"
     ]
    }
   }
@@ -792,13 +800,124 @@
         }
        }
       }
+     },
+     {
+      "op": "rollTable",
+      "die": {
+       "n": 1,
+       "sides": 8
+      },
+      "entries": [
+       {
+        "min": 1,
+        "max": 1,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "epee"
+          }
+         }
+        ]
+       },
+       {
+        "min": 2,
+        "max": 2,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "dague"
+          }
+         }
+        ]
+       },
+       {
+        "min": 3,
+        "max": 3,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "arc"
+          }
+         },
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "fleche"
+          }
+         }
+        ]
+       },
+       {
+        "min": 4,
+        "max": 4,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "veste-de-cuir"
+          }
+         }
+        ]
+       },
+       {
+        "min": 5,
+        "max": 5,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "bouclier"
+          }
+         }
+        ]
+       },
+       {
+        "min": 6,
+        "max": 6,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "potion-de-guerison"
+          }
+         }
+        ]
+       },
+       {
+        "min": 7,
+        "max": 7,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "lanterne"
+          }
+         }
+        ]
+       },
+       {
+        "min": 8,
+        "max": 8,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "cordes-d-ail"
+          }
+         }
+        ]
+       }
+      ]
      }
     ],
     "stake": [
      {
       "genre": "reussite",
       "titre": "Réussite",
-      "effet": "3d10 pistoles d’argent."
+      "effet": "3d10 pistoles d’argent, et une trouvaille : arme simple, cuir, remède ou lanterne."
      }
     ],
     "stakeForm": "descripteur"
@@ -838,13 +957,131 @@
         }
        }
       }
+     },
+     {
+      "op": "rollTable",
+      "die": {
+       "n": 1,
+       "sides": 8
+      },
+      "entries": [
+       {
+        "min": 1,
+        "max": 1,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "arbalete"
+          }
+         },
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "carreau"
+          }
+         }
+        ]
+       },
+       {
+        "min": 2,
+        "max": 2,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "grande-hache"
+          }
+         }
+        ]
+       },
+       {
+        "min": 3,
+        "max": 3,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "chemise-de-mailles"
+          }
+         }
+        ]
+       },
+       {
+        "min": 4,
+        "max": 4,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "heaume-ouvert"
+          }
+         }
+        ]
+       },
+       {
+        "min": 5,
+        "max": 5,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "arquebuse"
+          }
+         },
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "balle-et-poudre"
+          }
+         }
+        ]
+       },
+       {
+        "min": 6,
+        "max": 6,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "potion-de-guerison"
+          },
+          "count": 3
+         }
+        ]
+       },
+       {
+        "min": 7,
+        "max": 7,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "corde-et-grappin"
+          }
+         }
+        ]
+       },
+       {
+        "min": 8,
+        "max": 8,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "pied-de-biche"
+          }
+         }
+        ]
+       }
+      ]
      }
     ],
     "stake": [
      {
       "genre": "reussite",
       "titre": "Réussite",
-      "effet": "5d10 pistoles d’argent."
+      "effet": "5d10 pistoles d’argent, et une trouvaille : arme de guerre, mailles, remèdes ou bon outil."
      }
     ],
     "stakeForm": "descripteur"
@@ -927,13 +1164,124 @@
       "objet": {
        "id": "joyau"
       }
+     },
+     {
+      "op": "rollTable",
+      "die": {
+       "n": 1,
+       "sides": 8
+      },
+      "entries": [
+       {
+        "min": 1,
+        "max": 1,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "rapiere"
+          }
+         }
+        ]
+       },
+       {
+        "min": 2,
+        "max": 2,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "epee-batarde"
+          }
+         }
+        ]
+       },
+       {
+        "min": 3,
+        "max": 3,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "pistolet"
+          }
+         },
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "balle-et-poudre"
+          }
+         }
+        ]
+       },
+       {
+        "min": 4,
+        "max": 4,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "heaume"
+          }
+         }
+        ]
+       },
+       {
+        "min": 5,
+        "max": 5,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "brassards"
+          }
+         }
+        ]
+       },
+       {
+        "min": 6,
+        "max": 6,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "plastron"
+          }
+         }
+        ]
+       },
+       {
+        "min": 7,
+        "max": 7,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "carte-de-mordheim"
+          }
+         }
+        ]
+       },
+       {
+        "min": 8,
+        "max": 8,
+        "ops": [
+         {
+          "op": "giveTrapping",
+          "objet": {
+           "id": "patte-de-lapin"
+          }
+         }
+        ]
+       }
+      ]
      }
     ],
     "stake": [
      {
       "genre": "reussite",
       "titre": "Réussite",
-      "effet": "Un joyau de 3 couronnes d’or."
+      "effet": "Un joyau de 3 couronnes d’or, et une belle pièce : lame, pistolet, plaques, carte de la cité ou porte-bonheur."
      }
     ],
     "stakeForm": "descripteur"
@@ -3025,6 +3373,96 @@
     }
    },
    {
+    "id": "geolier-a-louer",
+    "type": "creatures",
+    "label": "Geôlier",
+    "titre": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 4,
+     "capacite-de-combat": 30,
+     "capacite-de-tir": 30,
+     "force": 40,
+     "endurance": 40,
+     "initiative": 30,
+     "agilite": 30,
+     "dexterite": 30,
+     "intelligence": 30,
+     "force-mentale": 30,
+     "sociabilite": 30,
+     "B": 15
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 7,
+      "shape": {
+       "id": "epee"
+      },
+      "matiere": "metal",
+      "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+     }
+    ],
+    "optionals": [],
+    "skills": [
+     {
+      "id": "intimidation",
+      "value": 45
+     },
+     {
+      "id": "calme",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "fleau",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "bagarre",
+      "value": 45
+     },
+     {
+      "id": "resistance",
+      "value": 50
+     }
+    ],
+    "talents": [],
+    "grantGroups": [
+     "humain"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 319,
+     "note": "CRB 104 l.7"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « humain », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [
+     {
+      "id": "fleau"
+     },
+     {
+      "id": "matraque-2"
+     }
+    ],
+    "spells": [],
+    "appearance": {
+     "species": "humain",
+     "tenue": "villageois"
+    },
+    "followsCharacterRules": true,
+    "embauche": {
+     "semaines": 4,
+     "refuse": [
+      "culte-des-possedes",
+      "clan-eshin",
+      "morts-vivants",
+      "peaux-vertes"
+     ]
+    }
+   },
+   {
     "id": "aenur",
     "type": "creatures",
     "label": "Aenur, l’épée du crépuscule",
@@ -3741,6 +4179,104 @@
     "named": true
    },
    {
+    "id": "luthor",
+    "type": "creatures",
+    "label": "Luthor Wolfenbaum, la Lame pourpre",
+    "titre": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 4,
+     "capacite-de-combat": 45,
+     "capacite-de-tir": 40,
+     "force": 40,
+     "endurance": 40,
+     "initiative": 45,
+     "agilite": 45,
+     "dexterite": 30,
+     "intelligence": 30,
+     "force-mentale": 30,
+     "sociabilite": 45,
+     "B": 16
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 7,
+      "shape": {
+       "id": "epee"
+      },
+      "matiere": "metal",
+      "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+     }
+    ],
+    "optionals": [],
+    "skills": [
+     {
+      "id": "charme",
+      "value": 60
+     },
+     {
+      "id": "calme",
+      "value": 45
+     },
+     {
+      "id": "esquive",
+      "value": 60
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "base",
+      "value": 60
+     },
+     {
+      "id": "ragot",
+      "value": 55
+     },
+     {
+      "id": "marchandage",
+      "value": 55
+     }
+    ],
+    "talents": [],
+    "grantGroups": [
+     "humain"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 319,
+     "note": "CRB 104 l.7"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « humain », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [
+     {
+      "id": "epee"
+     },
+     {
+      "id": "dague"
+     },
+     {
+      "id": "veste-de-cuir"
+     }
+    ],
+    "spells": [],
+    "appearance": {
+     "species": "humain",
+     "tenue": "villageois"
+    },
+    "followsCharacterRules": true,
+    "embauche": {
+     "semaines": 10,
+     "refuse": [
+      "soeurs-de-sigmar",
+      "culte-des-possedes",
+      "clan-eshin",
+      "morts-vivants",
+      "peaux-vertes"
+     ]
+    },
+    "named": true
+   },
+   {
     "id": "possede",
     "type": "creatures",
     "label": "Possédé",
@@ -4019,6 +4555,9 @@
     "trappings": [
      {
       "id": "baton-de-combat"
+     },
+     {
+      "id": "malepierre-brute"
      }
     ],
     "spells": [
@@ -19057,6 +19596,753 @@
      }
     ],
     "optionals": []
+   }
+  ],
+  "merchants.json": [
+   {
+    "id": "armurier-nain",
+    "type": "merchants",
+    "label": "Armurier nain",
+    "categorie": {
+     "categories": [
+      "melee",
+      "armor"
+     ],
+     "subTypes": [
+      "mailles",
+      "plate",
+      "brigandine",
+      "base",
+      "deux-mains"
+     ]
+    },
+    "resaleRate": 0.5,
+    "qualitesMinimales": {
+     "qualities": [
+      {
+       "id": "pratique"
+      }
+     ],
+     "saufCategories": [
+      "armor"
+     ]
+    },
+    "exclus": [
+     "lame-de-guerre-eonir",
+     "grande-epee-de-hoeth",
+     "lame-epineuse",
+     "heaume-elfe-noir",
+     "plastron-en-ithilmar",
+     "heaume-ouvert-en-ithilmar",
+     "brassards-en-ithilmar",
+     "jambieres-en-ithilmar",
+     "heaume-en-ithilmar",
+     "heaume-ithiltaen",
+     "plastron-draconique",
+     "heaume-ouvert-draconique",
+     "brassards-draconiques",
+     "jambieres-draconiques",
+     "heaume-draconique",
+     "pioche-naine",
+     "hache-de-tueur",
+     "heaume-de-mineur",
+     "hachoir-de-mamie",
+     "poele-en-fer",
+     "massue-ogre",
+     "grande-massue-ogre",
+     "pansiere-ogre",
+     "massue-d-obsinite",
+     "masse-cloutee-d-obsinite"
+    ],
+    "curated": [
+     "chemise-de-mailles",
+     "cotte-de-mailles",
+     "chausses-de-mailles",
+     "coiffe-de-mailles",
+     "plastron",
+     "brassards",
+     "jambieres-d-acier",
+     "heaume",
+     "heaume-ouvert",
+     "hache-naine",
+     "marteau-nain",
+     "grande-hache-naine",
+     "heaume-ouvert-en-gromril",
+     "heaume-en-gromril",
+     "plastron-en-gromril",
+     "brassards-en-gromril",
+     "jambieres-en-gromril"
+    ],
+    "bargainSkill": 45,
+    "maison": "Assortiment et prix d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+   },
+   {
+    "id": "armurier-des-corbeaux",
+    "type": "merchants",
+    "label": "Armurier des Corbeaux",
+    "categorie": {
+     "categories": [
+      "melee",
+      "distance",
+      "ammunition"
+     ],
+     "subTypes": [
+      "deux-mains",
+      "fleau",
+      "armes-d-hast",
+      "base",
+      "arbalete",
+      "arc"
+     ]
+    },
+    "resaleRate": 0.5,
+    "buyMarkup": 0.75,
+    "exclus": [
+     "lame-de-guerre-eonir",
+     "lance-eonir",
+     "arc-elfique",
+     "fleche-elfique",
+     "fleche-lumiere-des-astres",
+     "grande-epee-de-hoeth",
+     "lame-epineuse",
+     "hache-a-barbe",
+     "marteau-nain",
+     "hache-naine",
+     "grande-hache-naine",
+     "grand-marteau-nain",
+     "pioche-naine",
+     "hache-de-tueur",
+     "arbalete-naine",
+     "hachoir-de-mamie",
+     "poele-en-fer",
+     "massue-ogre",
+     "grande-massue-ogre",
+     "massue-d-obsinite",
+     "masse-cloutee-d-obsinite"
+    ],
+    "curated": [
+     "epee",
+     "hallebarde",
+     "epee-batarde",
+     "grande-hache",
+     "marteau-de-guerre",
+     "fleau",
+     "arbalete",
+     "arbalete-lourde",
+     "arc-long",
+     "carreau",
+     "fleche"
+    ],
+    "bargainSkill": 45,
+    "maison": "Assortiment et prix d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+   },
+   {
+    "id": "poudrier",
+    "type": "merchants",
+    "label": "Marchand de poudre",
+    "categorie": {
+     "categories": [
+      "distance",
+      "ammunition"
+     ],
+     "subTypes": [
+      "poudre-noire",
+      "poudre-noire-et-ingenierie",
+      "explosifs"
+     ]
+    },
+    "resaleRate": 0.5,
+    "exclus": [
+     "arquebuse-naine",
+     "pistolet-nain",
+     "pistolet-ogre",
+     "canon-crache-plomb",
+     "balle-crache-plomb",
+     "boulet-crache-plomb"
+    ],
+    "curated": [
+     "pistolet",
+     "arquebuse",
+     "tromblon",
+     "balle-et-poudre",
+     "petites-munitions-et-poudre",
+     "bombe",
+     "bombe-incendiaire"
+    ],
+    "bargainSkill": 45,
+    "maison": "Assortiment et prix d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+   },
+   {
+    "id": "piegeur",
+    "type": "merchants",
+    "label": "Piégeur",
+    "categorie": {
+     "categories": [
+      "distance",
+      "ammunition",
+      "melee",
+      "trapping"
+     ]
+    },
+    "rayon": [
+     "filet",
+     "lasso",
+     "fouet",
+     "bolas",
+     "piege-a-chaines",
+     "hache-de-lancer",
+     "javelot",
+     "couteau-de-lancer",
+     "fleche-barbelee",
+     "fleche-bodkin",
+     "cartouche-et-poudre-de-precision",
+     "corde-et-grappin",
+     "lanterne",
+     "pied-de-biche",
+     "patte-de-lapin",
+     "cordes-d-ail",
+     "symbole-religieux"
+    ],
+    "resaleRate": 0.5,
+    "bargainSkill": 45,
+    "maison": "Assortiment et prix d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+   },
+   {
+    "id": "empoisonneur",
+    "type": "merchants",
+    "label": "Empoisonneur",
+    "categorie": {
+     "subTypes": [
+      "drogues-et-poisons"
+     ]
+    },
+    "rayon": [
+     "racine-vipere",
+     "crachat-d-araignee",
+     "mystracine",
+     "sibilance",
+     "necessaire-antipoison"
+    ],
+    "resaleRate": 0.5,
+    "bargainSkill": 45,
+    "maison": "Assortiment et prix d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+   },
+   {
+    "id": "receleur",
+    "type": "merchants",
+    "label": "Receleur",
+    "categorie": {
+     "categories": [
+      "melee",
+      "distance"
+     ],
+     "subTypes": [
+      "bagarre",
+      "escrime",
+      "parade",
+      "lancer"
+     ]
+    },
+    "resaleRate": 0.6,
+    "exclus": [
+     "javelot-noireronce",
+     "hache-de-lancer-naine"
+    ],
+    "bargainSkill": 45,
+    "maison": "Assortiment et prix d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+   },
+   {
+    "id": "contrebandier-des-elfes",
+    "type": "merchants",
+    "label": "Contrebandier des elfes",
+    "categorie": {
+     "categories": [
+      "distance",
+      "ammunition",
+      "armor",
+      "trapping"
+     ]
+    },
+    "rayon": [
+     "arc-elfique",
+     "fleche-elfique",
+     "cape-elfique",
+     "heaume-ouvert-en-ithilmar",
+     "heaume-en-ithilmar",
+     "plastron-en-ithilmar",
+     "brassards-en-ithilmar",
+     "jambieres-en-ithilmar"
+    ],
+    "resaleRate": 0.5,
+    "bargainSkill": 45,
+    "maison": "Assortiment et prix d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+   },
+   {
+    "id": "libraire-des-ruines",
+    "type": "merchants",
+    "label": "Libraire des ruines",
+    "categorie": {
+     "subTypes": [
+      "livres-et-documents"
+     ]
+    },
+    "rayon": [
+     "carte-de-mordheim",
+     "grimoire",
+     "livre-magie",
+     "livre-religion",
+     "livre-medecine",
+     "parchemin"
+    ],
+    "resaleRate": 0.5,
+    "bargainSkill": 45,
+    "maison": "Assortiment et prix d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+   }
+  ],
+  "lieux-services.json": [
+   {
+    "id": "armurerie-naine",
+    "type": "lieux-services",
+    "label": "Armurerie naine",
+    "desc": "mailles, plaques, armes naines",
+    "metier": "Armurier nain",
+    "metierF": "Armurière naine",
+    "icon": "objet/arme",
+    "merchantArchetype": {
+     "id": "armurier-nain"
+    },
+    "backdrop": {
+     "id": "forge"
+    },
+    "offres": [
+     {
+      "id": "entrer",
+      "flow": {
+       "kind": "effet",
+       "effet": {
+        "type": "ouvrirLEtablissement",
+        "ecran": "boutique"
+       }
+      },
+      "temps": {
+       "minutes": 0
+      }
+     }
+    ],
+    "ateliers": [
+     "atelier-forgeron"
+    ],
+    "maison": "Boutique d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+   },
+   {
+    "id": "forge-des-corbeaux",
+    "type": "lieux-services",
+    "label": "Forge des Corbeaux",
+    "desc": "armes de guerre et arbalètes, un quart moins cher",
+    "metier": "Forgeron",
+    "metierF": "Forgeronne",
+    "icon": "objet/arme",
+    "merchantArchetype": {
+     "id": "armurier-des-corbeaux"
+    },
+    "backdrop": {
+     "id": "forge"
+    },
+    "offres": [
+     {
+      "id": "entrer",
+      "flow": {
+       "kind": "effet",
+       "effet": {
+        "type": "ouvrirLEtablissement",
+        "ecran": "boutique"
+       }
+      },
+      "temps": {
+       "minutes": 0
+      }
+     }
+    ],
+    "ateliers": [
+     "atelier-forgeron"
+    ],
+    "maison": "Boutique d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+   },
+   {
+    "id": "magasin-de-poudre",
+    "type": "lieux-services",
+    "label": "Magasin de poudre",
+    "desc": "pistolets, arquebuses, bombes",
+    "metier": "Marchand de poudre",
+    "metierF": "Marchande de poudre",
+    "icon": "marchand/panier",
+    "merchantArchetype": {
+     "id": "poudrier"
+    },
+    "offres": [
+     {
+      "id": "entrer",
+      "flow": {
+       "kind": "effet",
+       "effet": {
+        "type": "ouvrirLEtablissement",
+        "ecran": "boutique"
+       }
+      },
+      "temps": {
+       "minutes": 0
+      }
+     }
+    ],
+    "maison": "Boutique d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+   },
+   {
+    "id": "atelier-de-pieges",
+    "type": "lieux-services",
+    "label": "Atelier de pièges",
+    "desc": "filets, pièges, cordes, lanternes",
+    "metier": "Piégeur",
+    "metierF": "Piégeuse",
+    "icon": "navigation/atelier",
+    "merchantArchetype": {
+     "id": "piegeur"
+    },
+    "offres": [
+     {
+      "id": "entrer",
+      "flow": {
+       "kind": "effet",
+       "effet": {
+        "type": "ouvrirLEtablissement",
+        "ecran": "boutique"
+       }
+      },
+      "temps": {
+       "minutes": 0
+      }
+     }
+    ],
+    "maison": "Boutique d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+   },
+   {
+    "id": "empoisonneuse",
+    "type": "lieux-services",
+    "label": "Officine de poisons",
+    "desc": "poisons pour les lames",
+    "metier": "Empoisonneur",
+    "metierF": "Empoisonneuse",
+    "icon": "marchand/panier",
+    "merchantArchetype": {
+     "id": "empoisonneur"
+    },
+    "offres": [
+     {
+      "id": "entrer",
+      "flow": {
+       "kind": "effet",
+       "effet": {
+        "type": "ouvrirLEtablissement",
+        "ecran": "boutique"
+       }
+      },
+      "temps": {
+       "minutes": 0
+      }
+     }
+    ],
+    "ateliers": [
+     "atelier-apothicaire"
+    ],
+    "maison": "Boutique d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+   },
+   {
+    "id": "receleur",
+    "type": "lieux-services",
+    "label": "Receleur",
+    "desc": "votre butin racheté plus cher qu’ailleurs",
+    "metier": "Receleur",
+    "metierF": "Receleuse",
+    "icon": "marchand/panier",
+    "merchantArchetype": {
+     "id": "receleur"
+    },
+    "offres": [
+     {
+      "id": "entrer",
+      "flow": {
+       "kind": "effet",
+       "effet": {
+        "type": "ouvrirLEtablissement",
+        "ecran": "boutique"
+       }
+      },
+      "temps": {
+       "minutes": 0
+      }
+     }
+    ],
+    "maison": "Boutique d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+   },
+   {
+    "id": "pieces-elfiques",
+    "type": "lieux-services",
+    "label": "Pièces elfiques",
+    "desc": "armures d’ithilmar, arcs et capes elfiques",
+    "metier": "Contrebandier",
+    "metierF": "Contrebandière",
+    "icon": "objet/arme",
+    "merchantArchetype": {
+     "id": "contrebandier-des-elfes"
+    },
+    "offres": [
+     {
+      "id": "entrer",
+      "flow": {
+       "kind": "effet",
+       "effet": {
+        "type": "ouvrirLEtablissement",
+        "ecran": "boutique"
+       }
+      },
+      "temps": {
+       "minutes": 0
+      }
+     }
+    ],
+    "ateliers": [
+     "atelier-apothicaire"
+    ],
+    "maison": "Boutique d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+   },
+   {
+    "id": "cabinet-de-l-erudit",
+    "type": "lieux-services",
+    "label": "Cabinet de l’érudit",
+    "desc": "cartes de la cité, grimoires, livres saints",
+    "metier": "Érudit",
+    "metierF": "Érudite",
+    "icon": "fichier/document",
+    "merchantArchetype": {
+     "id": "libraire-des-ruines"
+    },
+    "offres": [
+     {
+      "id": "entrer",
+      "flow": {
+       "kind": "effet",
+       "effet": {
+        "type": "ouvrirLEtablissement",
+        "ecran": "boutique"
+       }
+      },
+      "temps": {
+       "minutes": 0
+      }
+     }
+    ],
+    "ateliers": [
+     "atelier-apothicaire"
+    ],
+    "maison": "Boutique d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+   }
+  ],
+  "trappings.json": [
+   {
+    "id": "corde-et-grappin",
+    "type": "trappings",
+    "label": "Corde et grappin",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+     "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": "commune",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+     "gold": 1,
+     "silver": 0,
+     "brass": 0
+    },
+    "maison": "Objet de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "passive": [
+     {
+      "op": "skillDRBonus",
+      "skill": {
+       "id": "athletisme"
+      },
+      "bonus": 1
+     },
+     {
+      "op": "skillDRBonus",
+      "skill": {
+       "id": "escalade"
+      },
+      "bonus": 2
+     }
+    ],
+    "source": {
+     "book": "livre-de-base",
+     "page": 308,
+     "note": "Repère de l’Encombrement, sans l’objet"
+    }
+   },
+   {
+    "id": "carte-de-mordheim",
+    "type": "trappings",
+    "label": "Carte de Mordheim",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+     "id": "livres-et-documents"
+    },
+    "enc": 0,
+    "availability": "rare",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+     "gold": 4,
+     "silver": 0,
+     "brass": 0
+    },
+    "maison": "Objet de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "passive": [
+     {
+      "op": "skillDRBonus",
+      "skill": {
+       "id": "perception"
+      },
+      "bonus": 1
+     }
+    ],
+    "source": {
+     "book": "livre-de-base",
+     "page": 304,
+     "note": "Repère de l’Encombrement, sans l’objet"
+    }
+   },
+   {
+    "id": "patte-de-lapin",
+    "type": "trappings",
+    "label": "Patte de lapin",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+     "id": "vetements-et-accessoires"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+     "gold": 2,
+     "silver": 0,
+     "brass": 0
+    },
+    "maison": "Objet de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "passive": [
+     {
+      "op": "attrMod",
+      "attr": "fortune",
+      "mod": 1
+     }
+    ],
+    "source": {
+     "book": "livre-de-base",
+     "page": 302,
+     "note": "Repère de l’Encombrement, sans l’objet"
+    }
+   },
+   {
+    "id": "pendule-de-sourcier",
+    "type": "trappings",
+    "label": "Pendule de sourcier",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+     "id": "outils-et-necessaires"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+     "gold": 8,
+     "silver": 0,
+     "brass": 0
+    },
+    "maison": "Objet de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "passive": [
+     {
+      "op": "skillDRBonus",
+      "skill": {
+       "id": "perception"
+      },
+      "bonus": 2
+     }
+    ],
+    "source": {
+     "book": "livre-de-base",
+     "page": 303,
+     "note": "Repère de l’Encombrement, sans l’objet"
+    }
+   },
+   {
+    "id": "habit-de-soie-de-cathay",
+    "type": "trappings",
+    "label": "Habit de soie de Cathay",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+     "id": "vetements-et-accessoires"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+     "gold": 10,
+     "silver": 0,
+     "brass": 0
+    },
+    "maison": "Objet de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "passive": [
+     {
+      "op": "skillDRBonus",
+      "skill": {
+       "id": "commandement"
+      },
+      "bonus": 1
+     },
+     {
+      "op": "skillDRBonus",
+      "skill": {
+       "id": "charme"
+      },
+      "bonus": 1
+     }
+    ],
+    "source": {
+     "book": "livre-de-base",
+     "page": 302,
+     "note": "Repère de l’Encombrement, sans l’objet"
+    }
    }
   ]
  }

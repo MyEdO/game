@@ -225,13 +225,23 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     const panneau = () => texteDe(p.$('.gs-cite > .gs-panneau'))!;
     expect(panneau(), 'ce que le quartier rapporte et ouvre').toMatch(/^La porte Sud.*2 couronnes.*le corps de garde/s);
     presser('Enter');
+    const entrer = '[data-moment-lu][data-entrer]';
+    for (let n = 0; n < 200 && !p.$(entrer); n++) avancer(p);
+    expect(p.$(entrer)!.textContent, 'la prise offre un geste : entrer').toContain(t('ecran.moment.suite.entrer'));
+    p.clic(entrer);
+    expect([lieuEnScene(p), p.$(`${EN_SCENE} [data-interlude]`)], 'elle y entre, son bilan l’attend').toEqual(['La porte Sud', null]);
+    Object.assign(p.$('.gs-pose')!, { tabIndex: -1 }).focus();
+    presser('Enter');
     menerALaScene(p);
     expect([lieuEnScene(p), p.gardee()!.tourDeCampagne!.numero, tenantDe(p.gardee()!, { lieu: 'porte-sud' as never })], 'un clic joue la semaine : le quartier est pris, la bande est rentrée').toEqual(['Essen', 2, { faction: { id: MORDHEIM } }]);
+    expect(p.$(`${EN_SCENE} [data-quartier="bourg"]`)!.textContent, 'au camp, ceux qui l’attendent chez elle').toMatch(/Vos quartiers.*atten/s);
     p.clic(`${EN_SCENE} [data-quartier="bourg"]`);
     p.clic('.gs-cite [data-id="passer/porte-sud"]');
     expect([lieuEnScene(p), p.gardee()!.scene!.id, p.gardee()!.tourDeCampagne!.numero], 'elle passe chez elle sans y perdre la semaine').toEqual(['La porte Sud', 'quartier-porte-sud', 2]);
-    p.clic(`${EN_SCENE} [data-offre="service/recruteur"]`);
-    expect(p.$(reponse('engager/')) ?? p.$(reponse('recru')), 'ce que le quartier ouvre à qui le tient').not.toBeNull();
+    p.clic('.gs-nom[data-id="ulla"]');
+    p.clic(reponse('sujet/recrues'));
+    expect(p.$('.gs-fondation [data-id^="engager/"]'), 'ce que le quartier ouvre à qui le tient').not.toBeNull();
+    p.clic('[data-geste="recrues-vues"]');
     p.clic(reponse('laisser'));
     // L'écran redessiné tient le focus lui-même.
     Object.assign(p.$('.gs-pose')!, { tabIndex: -1 }).focus();

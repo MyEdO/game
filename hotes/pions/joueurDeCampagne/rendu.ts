@@ -242,13 +242,14 @@ const rendreLHistoire = (seance: Seance, { s, disposition, monde, duJet, vue, ic
   // Une fouille se tient jusqu'à ce qu'elle soit lue (`data-fouille-lue`), après le deuil des morts, avant le bilan.
   const v = !seance.calculDu && !s.interlude && (ici || s.dialogue) ? enScene(s, seance.aborde) : null;
   const recu = seance.recus.flatMap((r) => r.journal), fouille = !v || v.conversation || disposition ? null : fouilleEnScene(s, recu);
-  const moments = seance.bilanDu ? momentsDeLaSemaine(s, seance.vecue).slice(seance.momentsLus) : [];
-  const suiteDuMoment = (reste: boolean): string => t(reste ? 'ecran.moment.suite' : seance.bilanDu ? 'ecran.moment.suite.bilan' : 'ecran.enScene.poursuivre');
-  if (seance.bilanDu && (!fouille || moments[0]?.genre === 'mort') && !seance.calculDu && !seance.panneau && !disposition && seance.ouvert !== 'carnet') {
+  const bilanDu = seance.bilanDu && !seance.auQuartierPris;
+  const moments = bilanDu ? momentsDeLaSemaine(s, seance.vecue).slice(seance.momentsLus) : [];
+  const suiteDuMoment = (reste: boolean): string => t(reste ? 'ecran.moment.suite' : bilanDu ? 'ecran.moment.suite.bilan' : 'ecran.enScene.poursuivre');
+  if (bilanDu && (!fouille || moments[0]?.genre === 'mort') && !seance.calculDu && !seance.panneau && !disposition && seance.ouvert !== 'carnet') {
     posee({ type: 'repos', refus: null });
     const [moment] = moments;
     if (moment) {
-      seance.grandeScene.enFond({ moment: { ...moment, gravure: GRAVURE_DU_MOMENT[moment.genre], suite: { touche: 'Entrée', nom: fouille ? t('ecran.moment.suite.fouille') : suiteDuMoment(moments.length > 1), attrs: 'data-moment-lu' } } });
+      seance.grandeScene.enFond({ moment: { ...moment, gravure: GRAVURE_DU_MOMENT[moment.genre], suite: { touche: 'Entrée', nom: moment.entrer ? t('ecran.moment.suite.entrer') : fouille ? t('ecran.moment.suite.fouille') : suiteDuMoment(moments.length > 1), attrs: `data-moment-lu${moment.entrer ? ` data-entrer="${esc(JSON.stringify(moment.entrer))}"` : ''}` } } });
       return true;
     }
     seance.grandeScene.enFond({ bilan: { bilan: bilanDeLaSemaine(s, seance.vecue), refus: seance.refus, journal: carnet, suite: { touche: 'Entrée', nom: 'Semaine suivante', attrs: 'data-bilan-lu' } } });
@@ -393,13 +394,13 @@ const rendreLHistoire = (seance: Seance, { s, disposition, monde, duJet, vue, ic
       ] : v.captif ? aLaTable : [
         ...(seance.visite ? [{ ...COMMANDES.agir, nom: REPARTIR, attrs: 'data-repartir', fermee: refusDeRepartir(seance) }] : []),
         ...offresSansTenancier,
-        ...(camp?.quartiers ? [{ ...COMMANDES.quartiers, attrs: `data-ouvrir="carte" data-quartier="${esc(camp.id)}"` }] : []),
         ...(seance.visite ? [] : aLaTable),
       ]),
     ],
     semaine: !auPlan ? [] : [
       { ...auPlan, precision: auPlan.precisions.join(' · '), gravure: GRAVURE_DU_CHOIX[camp?.revenir ? 'camp' : 'cite'], designe: 'data-entree' },
-      { ...COMMANDES.interlude, nom: t(camp?.revenir ? 'ecran.cite.resterIci' : 'ecran.cite.rester'), precision: t('ecran.cite.rester.effet'), gravure: GRAVURE_DU_CHOIX.camp, attrs: 'data-interlude' },
+      ...(camp?.quartiers && !camp.revenir ? [{ ...COMMANDES.quartiers, precision: camp.quartiers, gravure: GRAVURE_DU_MOMENT.prise, attrs: `data-ouvrir="carte" data-quartier="${esc(camp.id)}"` }] : []),
+      ...(seance.auQuartierPris ? [] : [{ ...COMMANDES.interlude, nom: t(camp?.revenir ? 'ecran.cite.resterIci' : 'ecran.cite.rester'), precision: t('ecran.cite.rester.effet'), gravure: GRAVURE_DU_CHOIX.camp, attrs: 'data-interlude' }]),
     ],
     mener: auPlan ? null : depart?.aAlleger ? { ...COMMANDES.agir, ...alleger(depart.aAlleger), precisions: [depart.refus!] }
       : depart ? { ...COMMANDES.agir, nom: depart.geste, attrs: `data-partir="${esc(depart.lieu)}"`, fermee: depart.refus, precisions: precisionsDuDepart(depart) }

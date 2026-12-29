@@ -4,7 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { combatOuvert } from '../../../hotes/pions/ecranDeCombat';
 import { jouerAuClic } from '../../../hotes/pions/ecranDeCombat.testkit';
-import { AUX_ORDRES, EN_SCENE, pageDeLaFaction } from '../../../hotes/pions/joueurDeCampagne.testkit';
+import { AUX_ORDRES, EN_SCENE, pageDeLaFaction, REVENIR } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { bourseDeLaCompagnie, toBrass, type Jeu as Partie } from '../../../src/noyau';
@@ -40,6 +40,7 @@ function jusquAuBilan(p: Page): string[] {
     if (combatOuvert()) { jouerAuClic(p.$('.joueur-de-campagne .combat')!, () => !combatOuvert()); continue; }
     if (p.$(dans('[data-fouille-lue]'))) { p.clic(dans('[data-fouille-lue]')); continue; }
     if (p.$(dans('[data-moment-lu]'))) { vues.push(p.$(dans('.gs-panneau h2'))!.textContent!); p.clic(dans('[data-moment-lu]')); continue; }
+    if (p.$(dans(REVENIR))) { p.clic(dans(REVENIR)); continue; }
     vues.push(p.$('.joueur-de-campagne .vue')!.textContent!.trim());
     p.clic(['.vue .plaque.armee[data-jeu*="jetValider"]', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]', ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]`)]
       .map((sel) => `.joueur-de-campagne ${sel}:enabled`).find((sel) => p.$(sel))!);

@@ -24,7 +24,7 @@ import { entreeDeDonnee, entreeDePiste, type EntreeDuJournal, type FaitDuTour, t
 import { nomDe } from '../engine/nom';
 import { maxBy } from '../engine/pick';
 import { testValue } from '../engine/skills';
-import { deDeLaTableTiree, findTableEntry, tableOuverte } from '../engine/tables';
+import { deDeLaTableTiree, facesDuDe, findTableEntry, tableOuverte } from '../engine/tables';
 import { opsDuPorteur } from '../engine/trauma';
 import { cibleDe, estJete, type EchecSansJet, type JetPose } from '../engine/tests';
 import type { Combatant, GriefDeLObjet, ItemInstance } from '../engine/types';
@@ -68,6 +68,7 @@ import type { Scene } from './monde/scene';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { designeLeLieu, lieuDuGroupe, type EtatDuLieuDuGroupe, type MapPlace } from './worldMap';
 import { partagerLeGain } from './bourseFlow';
+import { recompenserLaCompagnie } from './piloteDesCompagnies';
 import type { Get, Set } from './flowTypes';
 import type { GesteFermable } from './actionsDuNoyau';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -392,7 +393,7 @@ function resoudreLaFouille(
  *  dont le site ouvert passe le jour, la défense manquée comprise ; ou sa compagnie (`compagnieDeLaPlace`), celle du groupe
  *  comprise, quand l'IA la mène en visite (`visite`), dont la défense franchie mène à
  *  une fouille (`tenterAuSite`), la défense manquée et la fouille jetée au jour suivant (`jourDeVisite`), et l'Activité
- *  sans jet (`estJete`) finit la visite (`finirLaVisite`) (MyEdO/game#7014, MyEdO/game#7129). Rend `applique` et ce
+ *  sans jet (`estJete`) finit la visite (`finirLaVisite`), sa trouvaille payée (`ReglageDuTour.fouille`) (MyEdO/game#7014, MyEdO/game#7129). Rend `applique` et ce
  *  qu'elle y ajoute, déjà dit au journal avant la journée qu'elle ouvre (`dejaDites`, `cascade.ts`). */
 function finirLaFouille(get: Get, set: Set, { heros, activite, reussie, tentee, jete, avant, depuis, visite }: FouilleAFinir, applique: Applique): { applique: Applique; dejaDites?: true } {
   const def = garanti(activityById(activite, get().catalogue), activite, 'Activité de fouille');
@@ -402,7 +403,8 @@ function finirLaFouille(get: Get, set: Set, { heros, activite, reussie, tentee, 
   const etat = { ...enCours.etat, ...visite };
   const hero = garanti(placeDuHeros(get(), heros), heros, 'héros de la fouille').heros;
   const recus = (hero.items ?? []).filter((i) => !avant.objets.includes(i.uid));
-  const site = apresLeJour(etat, rangee, def, reussie, tentee, recus.length > 0 || bourseBrass(hero) > avant.laiton, get().catalogue);
+  const trouvaille = recus.length > 0 || bourseBrass(hero) > avant.laiton;
+  const site = apresLeJour(etat, rangee, def, reussie, tentee, trouvaille, get().catalogue);
   if (voyageurs === 'groupe') set({ site });
   let dit = applique;
   if (!def.defense) {
@@ -416,6 +418,8 @@ function finirLaFouille(get: Get, set: Set, { heros, activite, reussie, tentee, 
     return { applique: dit };
   }
   journaliser(get, set, dit, 'information', { actorId: heros });
+  const px = trouvaille && !def.defense ? get().reglageDuTour?.fouille?.trouvaille : undefined;
+  if (px) recompenserLaCompagnie(get, set, voyageurs.compagnie, px);
   if (!jete) finirLaVisite(set, voyageurs.compagnie, site);
   else if (def.defense && reussie) tenterAuSite(get, set, voyageurs.compagnie, fouillesOffertes(site, rangee, get().catalogue), site);
   else jourDeVisite(get, set, voyageurs.compagnie, site, rangee);
@@ -544,6 +548,26 @@ function jourDeVisite(get: Get, set: Set, compagnie: IdDeCompagnie, etat: EtatDu
 
 /** L'Exposition à la Corruption que la réussite de l'Activité `def` coûte à qui la joue. LDB 19 l.29 */
 const expositionDe = (def: ActivityDef) => def.reussite?.find((o) => o.op === 'corruptionExposure' && o.niveau !== undefined);
+
+/** Ce qui expose à la Corruption dans la fouille du lieu `lieu` par la compagnie `compagnie` : l'objet, et ses chances sur cent de tomber dessus sans bataille puis
+ *  victorieuse (`ReglageDuTour.fouille`) ; `null` : rien. PUR. Lustria 84 l.11 ; MyEdO/game#5215 */
+export interface PerilDeLaFouille { objet: Id<'trapping'>; sansBataille: number; victoire: number }
+export function perilDeLaFouille(s: Jeu & CatalogueDeLaPartie, lieu: MapPlace, compagnie: IdDeCompagnie): PerilDeLaFouille | null {
+  const table = seFouilleDOffice(s) ? entreeDe('tablesDeSites', lieu.site?.table?.id, s.catalogue) : undefined;
+  if (!table) return null;
+  const rangees = tableOuverte(table.entries), faces = facesDuDe(deDeLaTableTiree(table)), mod = decalageDuDeDeSite(s, compagnie);
+  const perils = rangees.map((r) => r.fouilles.flatMap((id) => {
+    const def = activityById(id, s.catalogue);
+    return def && expositionDe(def) ? def.reussite!.flatMap((o) => (o.op === 'giveTrapping' && o.objet && 'id' in o.objet ? [o.objet.id as Id<'trapping'>] : [])) : [];
+  }));
+  const objet = perils.flat()[0];
+  if (!objet) return null;
+  const chances = (bonus: number): number => {
+    const des = Array.from({ length: faces }, (_, k) => findTableEntry(rangees, k + 1 + mod + bonus));
+    return Math.round((100 * des.filter((r) => perils[rangees.indexOf(r)].length > 0).length) / faces);
+  };
+  return { objet, sansBataille: chances(0), victoire: chances(s.reglageDuTour!.fouille!.vainqueur) };
+}
 
 /** Les membres debout de la compagnie `compagnie` qui peuvent se risquer à l'Activité `def` (`seTenteAuSite`), le plus résistant à son Exposition d'abord, et sa `valeur` au
  *  Test `test` qu'elle lui coûte (`testDExposition`). PUR. LDB 19 l.29 ; valeur maison MyEdO/game#7875 */

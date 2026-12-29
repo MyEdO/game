@@ -16,6 +16,7 @@ import {
   francTireur,
   conscienceDe,
 } from '../engine/gages';
+import { joursALaTable } from '../engine/provisions';
 import { actorStatus } from '../engine/social';
 import { coutDUnJour } from '../engine/trainDeVie';
 import { entreeDeFait, faitDeGages } from '../engine/faits';
@@ -73,16 +74,22 @@ export function gagesDuGroupe(s: Parameters<typeof membresDeLaCompagnieDuGroupe>
   return fromBrass(sommeDesGages(membresDeLaCompagnieDuGroupe(s), catalogueDu(s)));
 }
 
-/** Le tour de campagne paie-t-il le gîte et le couvert de chaque compagnie (`ReglageDuTour.giteEtCouvert`) : nul repas ne se
- *  prend alors sur les sacs. PUR. MyEdO/game#7129 ; MyEdO/game#7875 */
+/** Le tour de campagne paie-t-il le gîte et le couvert de chaque compagnie (`ReglageDuTour.giteEtCouvert`), les jours que ses
+ *  sacs ne tiennent pas (`joursSurLesSacs`). PUR. MyEdO/game#7129 ; MyEdO/game#7875 ; MyEdO/game#5215 */
 export const repasPayes = (s: Pick<Jeu, 'reglageDuTour'>): boolean => s.reglageDuTour?.giteEtCouvert !== undefined;
 
+/** Les jours que la table des `membres` tient sur ses sacs (`joursALaTable`), et que sa bourse ne paie pas (`repasPayes`) ; 0 si nul n'y a faim. PUR. MyEdO/game#5215 */
+export function joursSurLesSacs(membres: readonly Combatant[], cat: Catalogue): number {
+  const jours = joursALaTable(membres, cat);
+  return Number.isFinite(jours) ? jours : 0;
+}
+
 /** Ce que la bourse commune de la compagnie du groupe de `s` perd en une semaine quand le tour paie ses repas (`repasPayes`) : ceux de ses
- *  vivants (`coutDUnJour`) et les gages de qui tient la sienne (`porteursDuPot`) ; `null` ailleurs. PUR. LDB 57 l.36 ; LDB 75 l.5 ; MyEdO/game#7875 */
+ *  vivants (`coutDUnJour`), aux jours que leurs sacs ne tiennent pas (`joursSurLesSacs`), et les gages de qui tient la sienne (`porteursDuPot`) ; `null` ailleurs. PUR. LDB 57 l.36 ; LDB 75 l.5 ; MyEdO/game#7875 */
 export function coutDeLaSemaine(s: EtatDesRangs & Pick<Jeu, 'reglageDuTour'>): Money | null {
   if (!repasPayes(s)) return null;
   const cat = catalogueDu(s), membres = membresDeLaCompagnieDuGroupe(s), pot = porteursDuPot(s, membres);
-  const repas = membres.filter((h) => !h.dead).reduce((somme, h) => somme + coutDUnJour(h, cat), 0) * joursParSemaine(cat);
+  const repas = membres.filter((h) => !h.dead).reduce((somme, h) => somme + coutDUnJour(h, cat), 0) * Math.max(0, joursParSemaine(cat) - joursSurLesSacs(membres, cat));
   return fromBrass(repas + sommeDesGages(membres.filter((h) => !pot.includes(h)), cat));
 }
 

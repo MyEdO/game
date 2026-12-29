@@ -123,9 +123,15 @@ const cliquerLaPage = (seance: Seance, cible: Element): boolean => {
 };
 /** La semaine qui se prépare, ses moments et son bilan. Rend `true` si le clic y a servi. */
 const cliquerLaSemaine = (seance: Seance, cible: Element): boolean => {
-  if (cible.closest('[data-moment-lu]')) {
+  const moment = cible.closest<HTMLElement>('[data-moment-lu]');
+  if (moment) {
     seance.momentsLus++;
-    rendre(seance);
+    const { entrer } = moment.dataset;
+    if (entrer) tenter(seance, () => {
+      seance.auQuartierPris = true;
+      poserLeCoup(seance, jouerLeJeu(seance.o, JSON.parse(entrer) as Jeu, seance.panneau));
+    });
+    else rendre(seance);
     return true;
   }
   if (cible.closest('[data-bilan-lu]')) { tenter(seance, () => commencerLaSemaine(seance)); return true; }

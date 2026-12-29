@@ -12,11 +12,13 @@ import { esc, picto } from './kit';
 import {
   attenteDeScene,
   bourseDeScene,
+  groupesDePastilles,
   ligneDeScene,
   outilDeScene,
   outilsDeScene,
   panneauDeScene,
   rondDeScene,
+  signeDeScene,
   type GesteDeScene,
   type OutilDeScene,
 } from './piecesDeScene';
@@ -45,13 +47,13 @@ export interface VueDesLieuxDeLaCite { cite: Pick<CiteEnScene, 'lieux' | 'choisi
 /** Le gabarit de la cité vue du camp. */
 export const CITE_DE_SCENE = { cadres: [], socle: [], classe: 'cite' } as const;
 
-/** Le nom d'un lieu à sa place : son point, son nom sur sa plaque, qui s'y voit et les signes de ce qu'il rapporte ; le camp, au portrait `chef`. */
-function lieuDeLaCite({ id, nom, x, y, etat, sien, couleur, dessous, signes }: LieuDeLaCite, choisi: boolean, chef: string | undefined, d: DessinsDeLHote): string {
+/** Le nom d'un lieu à sa place : son point, son nom sur sa plaque, l'écu de qui le tient ou s'y voit et les signes de ce qu'il rapporte ; le camp, au portrait `chef`. */
+function lieuDeLaCite({ id, nom, x, y, etat, sien, couleur, bandes, dessous, signes }: LieuDeLaCite, choisi: boolean, chef: string | undefined, d: DessinsDeLHote): string {
   const classes = ['gs-quartier', etat, ...(sien ? ['sien'] : []), ...(choisi ? ['choisi'] : [])].join(' ');
   const teinte = couleur === null ? '' : `;--teinte:${couleur.startsWith('#') ? couleur : `var(--${couleur})`}`;
   return `<button type="button" class="${classes}" style="left:${x * 100}%;top:${y * 100}%${teinte}" ${designe('lieu', id)} data-quartier="${esc(id)}" aria-pressed="${choisi}">
     <i class="gs-point">${etat === 'camp' && chef ? rondDeScene(chef, undefined, d) : ''}</i>
-    <span class="gs-plaque"><b>${esc(nom)}</b>${dessous === null ? '' : `<small>${esc(dessous)}</small>`}${signes.length ? `<span class="gs-signes">${signes.map((s) => picto(d.icone(s))).join('')}</span>` : ''}</span>
+    <span class="gs-plaque"><span class="gs-du-lieu"><b>${esc(nom)}</b>${bandes.length ? `<span class="gs-ecus">${bandes.map((b) => `<i role="img" aria-label="${esc(b.nom)}" data-bulle="${esc(b.nom)}">${signeDeScene(b.icone, d)}</i>${b.nombre === null ? '' : b.nombre}`).join('')}</span>` : ''}</span>${dessous === null ? '' : `<small>${esc(dessous)}</small>`}${signes.length ? `<span class="gs-signes">${signes.map((s) => `<i${s.mal ? ' class="mal"' : ''}>${picto(d.icone(s.icone))}</i>`).join('')}</span>` : ''}</span>
   </button>`;
 }
 
@@ -72,7 +74,7 @@ function quartier({ choisi, revenir }: CiteEnScene, remede: GesteDeScene | null,
   const gestes = [...(revenir ? [revenir] : []), ...choisi.gestes];
   const premier = remede ? -1 : gestes.findIndex((g) => g.refus === null);
   return panneauDeScene({
-    titre: choisi.titre, sousTitre: choisi.tenant, cle: choisi.id, corps: choisi.phrases.map((p) => `<p>${esc(p)}</p>`).join(''),
+    titre: choisi.titre, sousTitre: choisi.tenant, cle: choisi.id, corps: choisi.phrases.map((p) => `<p>${esc(p)}</p>`).join('') + groupesDePastilles(choisi.atouts, d),
     pied: (remede ? ligneDeScene({ ...remede, tenue: true, designe: 'data-entree' }) : '') + gestes.map((g, k) => gesteDeLaCite(g, k, k === premier && (g.semaine || g === revenir))).join(''),
   }, d);
 }
