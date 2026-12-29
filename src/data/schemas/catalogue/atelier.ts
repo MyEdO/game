@@ -16,6 +16,7 @@ import { versDisque } from '../grammaire/prose';
 import { ecartsDeLaRegle } from '../defs/regles/reglesOptionnelles';
 import { jugerSousCatalogue } from './references';
 import { bibliothequeDe, collectionDuCatalogue, type Catalogue } from './catalogue';
+import { composerSansJuger, type Livre } from './composition';
 import { entryKey } from './libelles';
 import { auChemin, estObjet } from '../../../lib/objet.mjs';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
@@ -148,6 +149,8 @@ export function validateEntry(categoryKey: string, entry: Entry, selfIndex: numb
 export interface PaquetLu {
   readonly fichier: string;
   readonly projet: unknown;
+  /** Le livre de son projet (`composition.json`) ; absent : son jeu est la base. MyEdO/game#5215 */
+  readonly livre?: Livre;
 }
 
 /** Une occurrence d'un id dans un document : le document qui la porte, son schéma et son chemin. */
@@ -156,6 +159,7 @@ interface Designation {
   readonly schema: unknown;
   readonly document: unknown;
   readonly chemin: readonly (string | number)[];
+  readonly cat: Catalogue;
 }
 
 /** Les occurrences d'ids d'un document : les références typées, par `cleDeReference`, et toute autre chaîne, par sa
@@ -189,19 +193,24 @@ function entreesDesCollections(bib: Bibliotheque): ReadonlySet<unknown> {
   return entrees;
 }
 
-/** Un document où un id se cherche, sous le nom et le schéma de son fichier. */
+/** Un document où un id se cherche, sous le nom et le schéma de son fichier et le catalogue qui le juge. */
 interface DocumentLu {
   readonly fichier: string;
   readonly schema: unknown;
   readonly document: object;
+  readonly cat: Catalogue;
 }
+
+/** Le catalogue de la composition de `cat` sous le livre d'un projet : celui sous lequel son paquet se juge. MyEdO/game#5215 */
+const avecLeLivreDuProjet = memoParIdentite((cat: Catalogue) => memoParIdentite((livre: Livre): Catalogue =>
+  composerSansJuger(bibliothequeDe(cat), { ...cat.composition, livre })));
 
 /** Chaque document de la bibliothèque de `cat` qui porte une clé de dataset, et chaque paquet `paquets`. */
 const documentsLus = (paquets: readonly PaquetLu[], cat: Catalogue): readonly DocumentLu[] => {
   const bib = bibliothequeDe(cat);
   return [
-    ...FICHIERS_DES_DATASETS.map((fichier) => ({ fichier, schema: schemaForFile(fichier), document: bib[fichier] as object })),
-    ...paquets.map(({ fichier, projet }) => ({ fichier, schema: projetSchema, document: projet as object })),
+    ...FICHIERS_DES_DATASETS.map((fichier) => ({ fichier, schema: schemaForFile(fichier), document: bib[fichier] as object, cat })),
+    ...paquets.map(({ fichier, projet, livre }) => ({ fichier, schema: projetSchema, document: projet as object, cat: livre ? avecLeLivreDuProjet(cat)(livre) : cat })),
   ];
 };
 
@@ -220,26 +229,26 @@ const motsDuDocument = (document: object): ReadonlySet<string> => {
 /**
  * Les occurrences d'ids d'un document qui écrit l'id cherché (`motsDuDocument`), `undefined` d'un autre : le document
  * est lu une fois par catalogue `cat`, la base vivante s'écrivant en place, sur sa forme disque (`versDisque`). Chaque
- * référence typée mesurée au parse sous `cat` (`reperesDuParse`, `jugerSousCatalogue`), par `cleDeReference` (la valeur
+ * référence typée mesurée au parse sous le catalogue du document (`reperesDuParse`, `jugerSousCatalogue`), par `cleDeReference` (la valeur
  * au chemin du repère, ou la clé de record qui la porte, `parCle`) ; et toute autre chaîne, par sa valeur (#4020,
  * `.claude/rules/donnees.md`), hors de la clé d'identité d'une entrée de collection (`entreesDesCollections`) et des
  * chemins qu'une référence typée attribue à son espace.
  */
 const lecteurDesReferences = memoParIdentite((cat: Catalogue): (lu: DocumentLu, id: string) => IndexDesReferences | undefined => {
   const identites = entreesDesCollections(bibliothequeDe(cat));
-  const lire = ({ fichier, schema, document }: DocumentLu): IndexDesReferences => {
+  const lire = ({ fichier, schema, document, cat: sien }: DocumentLu): IndexDesReferences => {
     const typees = new Map<string, Designation[]>();
     const chaines = new Map<string, Designation[]>();
     const cheminsTypes = new Set<string>();
-    for (const r of jugerSousCatalogue(cat, () => reperesDuParse(schema as Parameters<typeof reperesDuParse>[0], versDisque(document)))) {
+    for (const r of jugerSousCatalogue(sien, () => reperesDuParse(schema as Parameters<typeof reperesDuParse>[0], versDisque(document)))) {
       const chemin = r.path as readonly (string | number)[];
       const id = r.parCle ? chemin[chemin.length - 1] : auChemin(document, chemin);
       if (!r.parCle) cheminsTypes.add(JSON.stringify(chemin));
-      if (typeof id === 'string') ranger(typees, cleDeReference(r.type, id), { fichier, schema, document, chemin });
+      if (typeof id === 'string') ranger(typees, cleDeReference(r.type, id), { fichier, schema, document, chemin, cat: sien });
     }
     const parcourir = (valeur: unknown, chemin: (string | number)[]): void => {
       if (typeof valeur === 'string') {
-        if (!cheminsTypes.has(JSON.stringify(chemin))) ranger(chaines, valeur, { fichier, schema, document, chemin });
+        if (!cheminsTypes.has(JSON.stringify(chemin))) ranger(chaines, valeur, { fichier, schema, document, chemin, cat: sien });
       } else if (Array.isArray(valeur)) valeur.forEach((v, i) => parcourir(v, [...chemin, i]));
       else if (estObjet(valeur)) {
         for (const [cle, v] of Object.entries(valeur)) {
@@ -298,7 +307,7 @@ function designationsHors(cibles: readonly CibleDeReference[], id: string, hors:
   const chaines = index.flatMap((i) => i.chaines.get(id) ?? []).filter((d) => !rangeeRepubliee(d, hors));
   return [...typees, ...chaines]
     .filter((d) => hors === undefined || !traverse(d.document, d.chemin, hors))
-    .map((d) => `${d.fichier} › ${cheminLisible(lieuDe(d.schema, d.document, d.chemin, cat))}`);
+    .map((d) => `${d.fichier} › ${cheminLisible(lieuDe(d.schema, d.document, d.chemin, d.cat))}`);
 }
 
 /** Qui désigne l'entrée `id` de la catégorie `categoryKey` dans la bibliothèque de `cat` et dans les paquets

@@ -178,6 +178,14 @@ describe('« Retour » du navigateur (MyEdO/game#7800)', () => {
     expect([$(racine, '[data-a="terminer"]'), nomDeLaFiche(racine)]).toEqual([null, 'Tenu 0']);
   });
 
+  it('rechargée, la page se rouvre à la rencontre où elle était', () => {
+    const racine = pageSansPersonnage(ecrireLeDocument([], [rencontreNeuve('Duel'), rencontreNeuve('Siège')]));
+    presser(racine, 'lieu', 'rencontres');
+    presser(racine, 'voirLaRencontre', 'Siège');
+    const rechargee = recharger();
+    expect($(rechargee, 'input.gs-titre')?.getAttribute('value')).toBe('Siège');
+  });
+
   it('ferme le dialogue ouvert et reste où il était', async () => {
     const racine = pageSansPersonnage(ecrireLeDocument(tenus(2), []));
     ouvrir(racine);
@@ -249,7 +257,7 @@ describe('la liste et sa sélection', () => {
     }
   });
 
-  it('« Exporter tout » emporte le document entier', async () => {
+  it('« Exporter tout » emporte le document entier, « Envoyer à quelqu’un » la seule fiche ouverte', async () => {
     const racine = pageSansPersonnage(ecrireLeDocument(tenus(2), [rencontreNeuve('Duel')]));
     let exporte: Promise<string> | undefined;
     const creer = URL.createObjectURL;
@@ -257,6 +265,10 @@ describe('la liste et sa sélection', () => {
     try {
       presser(racine, 'exporterTout');
       expect(lireLeDocument(await exporte!)).toMatchObject({ pnj: [{ entite: { id: 'tenu-0' } }, { entite: { id: 'tenu-1' } }], rencontres: [{ nom: 'Duel' }] });
+      presser(racine, 'fermerDialogue');
+      ouvrir(racine, 1);
+      presser(racine, 'exporterLaFiche');
+      expect(lireLeDocument(await exporte!)).toMatchObject({ pnj: [{ entite: { id: 'tenu-1' } }], rencontres: [] });
     } finally {
       URL.createObjectURL = creer;
     }
@@ -283,7 +295,7 @@ describe('chaque geste à sa seule place', () => {
     expect(new Set(liste)).toEqual(new Set(['lieu', 'fichiersEtTheme', 'quelPnj', 'creer pnj', 'creer pj', 'partirDeRien', 'auHasard', 'choisirPlusieurs', 'ouvrir']));
     expect(fichiers).toEqual(['importerFichier', 'exporterTout', 'theme']);
     expect(new Set(fiche)).toEqual(new Set(['liste', 'supprimer', 'modifier', 'troupe', 'sortirLaFiche', 'dansUneRencontre']));
-    expect(sortie).toEqual(['imprimer', 'copier', 'exporterPourFoundry', 'bourseDansLEncadre', 'descriptionDe', 'longueur']);
+    expect(sortie).toEqual(['imprimer', 'copier', 'exporterLaFiche', 'exporterPourFoundry', 'bourseDansLEncadre', 'descriptionDe', 'longueur']);
     const vus = [...liste, ...fichiers, ...fiche, ...sortie];
     presser(racine, 'modifier');
     presser(racine, 'mode', 'heros');

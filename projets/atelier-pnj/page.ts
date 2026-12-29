@@ -48,7 +48,7 @@ import {
   sortsEcrits,
   ajouterAuStatbloc,
   appliquerLesAides,
-  apparenceTiree,
+  avecApparenceTiree,
   auNomFixe,
   auProfil,
   auRangDuTalent,
@@ -71,13 +71,13 @@ import {
   avecLeTalent,
   blessuresCalculees,
   carrieresOuvertes,
-  charAbr,
   competencesDuCatalogue,
   competencesDuPersonnage,
   dEspece,
   editionDeLaRencontre,
   type Equipe,
   duSexe,
+  identifie,
   especeDuPersonnage,
   especesDeCreation,
   especesDuProfil,
@@ -142,6 +142,7 @@ import {
   LONGUEURS,
   SORTES_DE_DESCRIPTIONS,
   SORTES_DE_PIECES,
+  faitsDuSort,
   SANS_COMPLEMENT,
   sortesDecrites,
   termeDuCodex,
@@ -182,6 +183,7 @@ import {
   type RencontreGardee,
   REFUS_DE_LA_VERSION_1,
 } from './mesPnj';
+import { garderLesCreations, lireLesCreations } from './creationsLaissees';
 import { gestesDesRencontres } from './gestesDesRencontres';
 import { reunir } from './reunion';
 
@@ -210,8 +212,6 @@ const COLONNES_DES_POSSESSIONS: Record<string, readonly string[]> = {
 };
 /** Le titre du tableau des objets hors catalogue. */
 const AUTRES_OBJETS = 'Autres objets';
-/** Les colonnes du tableau des sorts tenus, chacune un fait de leur fiche. MyEdO/game#5816 */
-const COLONNES_DES_SORTS = ['NI', 'Portée', 'Cible', 'Durée'] as const;
 /** Le libellé de chaque pièce de la bourse, sous son champ. MyEdO/game#5816 */
 const PIECES_DE_LA_BOURSE: Record<(typeof SORTES_DE_PIECES)[number][0], [abrege: string, nom: string]> = { or: ['CO', 'Couronnes d’or'], argent: ['pa', 'Pistoles d’argent'], cuivre: ['s', 'Sous de cuivre'] };
 /** La clé d'une possession dans ses attributs : son objet du catalogue, sinon son texte. */
@@ -292,6 +292,8 @@ const NAISSANCES: ReadonlySet<string> = new Set(['auHasard', 'unAutre', 'partirD
 const TITRES_DES_CADENAS: Record<Cadenas, string> = { profil: 'le profil ou l’espèce', carriere: 'la carrière', classe: 'la classe de la carrière', niveau: 'le Niveau', nom: 'le nom', genre: 'le genre', dieu: 'le dieu' };
 
 
+/** Le plus d'Augmentations, ou de rangs, qu'une saisie accepte : une valeur maison, contre la faute de frappe. */
+const AUGMENTATIONS_AU_PLUS = 99;
 /** Le nombre de personnages gardés à partir duquel leur liste se filtre. */
 const SEUIL_DU_FILTRE = 8;
 
@@ -316,8 +318,6 @@ function ficheDeLaListe({ carriere, aide: estAide, codex }: SourceDeListe, cle: 
   return codex ? ficheDuCodex(codex as CleDuCodex, cle) : undefined;
 }
 
-/** L'abréviation de la clé `k` du profil. */
-const abrege = (k: CleDuProfil): string => (k === 'M' ? t('ecran.statbloc.m') : k === 'B' ? t('ecran.statbloc.b') : charAbr(k, catalogue()));
 /** Le début de la ligne de notes qu'écrit un modèle de carrière appliqué. */
 const PREFIXE_DU_MODELE = 'Modèle de carrière ';
 /** La ligne de notes du modèle de carrière `m` : sa bourse, en dés à tirer à la table, et ses possessions hors du
@@ -502,7 +502,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     const b = bonusDEndurance(p.entite);
     const valeur = valeurDuPersonnage(p.entite);
     return {
-      lire: (r) => termeDuCodex(r, catalogue()), ...(b === undefined ? {} : { bonusDEndurance: b }), ...(valeur === undefined ? {} : { valeur }), armures: piecesDArmure(f.possessions),
+      lire: (r) => termeDuCodex(r, catalogue()), faitsDuSort: (r) => faitsDuSort(r, catalogue()), ...(b === undefined ? {} : { bonusDEndurance: b }), ...(valeur === undefined ? {} : { valeur }), armures: piecesDArmure(f.possessions),
       listesDeSorts: sortsDuPersonnage(p.entite).listes.map((l) => ({ libelle: l.libelle, ids: l.connus })),
     };
   };
@@ -516,7 +516,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
 
   /** La fiche en scène de `p` à sa chose `objet`, et ce que l'Atelier garde de lui. */
   const ficheEnSceneDe = ({ entite, description, apparence, notes }: PnjGarde, objet?: string): FicheLue =>
-    ficheDeSceneDe(entite, [description, apparence, notes].flatMap((x) => x || []), objet);
+    ficheDeSceneDe(entite, [['Apparence', apparence], ['Description', description], ['Notes, pour vous seul', notes]].flatMap(([titre, texte]) => (titre && texte ? [{ titre, texte }] : [])), objet);
 
   /** Le cadenas du champ `cle` d'un personnage venu du hasard : figé, « Un autre » ne le tire pas (MyEdO/game#5817). */
   const verrou = (cle: Cadenas) => e.cadenas && { cle, titre: TITRES_DES_CADENAS[cle], fige: e.cadenas.has(cle) };
@@ -612,9 +612,9 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     if (!g) return undefined;
     const sb = e.ent.statblock;
     return [[
-      { cle: 'M', libelle: 'Mouvement', abrege: abrege('M'), total: g.mouvement, ...(sb ? { saisie: 'profil', profil: sb.char.M } : {}) },
+      { cle: 'M', libelle: 'Mouvement', total: g.mouvement, ...(sb ? { saisie: 'profil', profil: sb.char.M } : {}) },
       ...g.caracteristiques.map((x) => sb ? { ...x, saisie: 'profil' as const, profil: sb.char[x.cle] } : { ...x, saisie: 'augm' as const }),
-      { cle: 'B', libelle: 'Blessures', abrege: abrege('B'), total: g.blessures, ...(sb && sb.char.B !== undefined ? { saisie: 'profil', profil: sb.char.B } : {}) },
+      { cle: 'B', libelle: 'Blessures', total: g.blessures, ...(sb && sb.char.B !== undefined ? { saisie: 'profil', profil: sb.char.B } : {}) },
     ], sourcesDesModificateurs(e.ent), sb ? sb.char.B === undefined : undefined];
   }
 
@@ -633,7 +633,8 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
   }
 
   function competences(): DonneesDuCatalogue<'competences'> {
-    const lignes = competencesDuPersonnage(e.ent).map((x) => ({ ...x, ...designation('skills', x), abrege: charAbr(x.caracteristique, catalogue()) }));
+    const noms = new Map(grilleDuPersonnage(e.ent)?.caracteristiques.map((x) => [x.cle, x.libelle]));
+    const lignes = competencesDuPersonnage(e.ent).map((x) => ({ ...x, ...designation('skills', x), nomDeLaCaracteristique: noms.get(x.caracteristique) ?? '' }));
     return [lignes, ajout('skills', competencesDuCatalogue())];
   }
 
@@ -683,23 +684,26 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
 
   /** Les possessions groupées par catégorie du Compendium, les objets hors catalogue à part. MyEdO/game#5816 */
   function possessions(): DonneesDuCatalogue<'possessions'> {
-    const tables = new Map<string, PossessionDuPersonnage[]>();
+    const rayons = new Map<string, PossessionDuPersonnage[]>();
     for (const p of possessionsDuPersonnage(e.ent)) {
       const categorie = p.id ? parSousTitre('trappings')(p.id)[0] ?? AUTRES_OBJETS : AUTRES_OBJETS;
-      tables.set(categorie, [...(tables.get(categorie) ?? []), p]);
+      rayons.set(categorie, [...(rayons.get(categorie) ?? []), p]);
     }
     const ordre = [...Object.keys(COLONNES_DES_POSSESSIONS), AUTRES_OBJETS];
-    const rangees = [...tables].sort(([a], [b]) => (ordre.indexOf(a) + 1 || ordre.length) - (ordre.indexOf(b) + 1 || ordre.length)).map(([categorie, liste]) => {
+    const ranges = [...rayons].sort(([a], [b]) => (ordre.indexOf(a) + 1 || ordre.length) - (ordre.indexOf(b) + 1 || ordre.length)).map(([categorie, liste]) => {
       const colonnes = COLONNES_DES_POSSESSIONS[categorie] ?? ['Enc'];
-      const cellule = (p: PossessionDuPersonnage, c: string) => (!p.id ? '' : c === 'Groupe' ? parSousTitre('trappings')(p.id)[1] ?? '' : faitsDuCodex('trappings', p.id)[c] ?? '');
+      const fait = ({ id }: PossessionDuPersonnage, c: string) => {
+        const v = !id ? undefined : c === 'Groupe' ? parSousTitre('trappings')(id)[1] : faitsDuCodex('trappings', id)[c];
+        return !v ? [] : c === 'Groupe' || c === 'Emplacement' ? [v] : [`${c === 'Enc' ? 'Encombrement' : c} ${v}`];
+      };
       return {
-        titre: categorie, colonnes: colonnes.map((c) => c === 'Enc' ? 'Enc.' : c),
+        titre: categorie,
         lignes: liste.map((p) => ({
-          cle: cleDePossession(p), libelle: p.libelle, cellules: colonnes.map((c) => cellule(p, c)), nombre: p.nombre, retirable: !!p.id || p.deLAuteur,
+          cle: cleDePossession(p), libelle: p.libelle, faits: colonnes.flatMap((c) => fait(p, c)).join(' · '), nombre: p.nombre, retirable: !!p.id || p.deLAuteur,
         })),
       };
     });
-    return [rangees, arbre(possessionsDuCatalogue(), parSousTitre('trappings'))];
+    return [ranges, arbre(possessionsDuCatalogue(), parSousTitre('trappings'))];
   }
 
   function bourse(): DonneesDuCatalogue<'bourse'> {
@@ -716,12 +720,11 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     const aucun = { id: AUCUN, label: 'Aucun' };
     const ecrits = sortsEcrits(e.ent);
     const { listes, autres } = sortsDuPersonnage(e.ent);
-    const tableau = (titre: string, ids: readonly string[]) => ({
-      titre, colonnes: COLONNES_DES_SORTS,
-      lignes: ids.map((id) => {
-        const faits = faitsDuCodex('spells', id);
-        return { cle: id, libelle: libelleDe('spells', id), cellules: COLONNES_DES_SORTS.map((c) => faits[c] ?? ''), retirable: !!ecrits?.includes(id) };
-      }),
+    const rayon = (titre: string, ids: readonly string[]) => ({
+      titre,
+      lignes: ids.map((id) => ({
+        cle: id, libelle: libelleDe('spells', id), faits: faitsDuSort({ categorie: 'spells', id }, catalogue()).map((f) => f.join(' ')).join(' · '), retirable: !!ecrits?.includes(id),
+      })),
     });
     const ajout = (id: string) => {
       const ni = faitsDuCodex('spells', id).NI;
@@ -729,7 +732,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     };
     return {
       domaines: arbre([aucun, ...domainesDesArcanes()]), domaine: domaineDuPersonnage(e.ent) || AUCUN, dieu: champDuDieu(aucun),
-      aFaire: aFaireEnMagie(e.ent), tenus: [...listes.map((l) => tableau(l.libelle, l.connus)), tableau('Autres sorts', autres)],
+      aFaire: aFaireEnMagie(e.ent), tenus: [...listes.map((l) => rayon(l.libelle, l.connus)), rayon('Autres sorts', autres)],
       reserves: ecrits ? listes.filter((l) => l.reserve.length).map((l) => ({ ...l, ouverte: reserves.has(l.cle), sorts: l.reserve.map(ajout) })) : [],
       offerts: ecrits ? arbre(entreesDuCodex('spells'), parSousTitre('spells')) : undefined,
     };
@@ -765,7 +768,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
   function rencontre(nom: string): ReturnType<ProjetDAtelier['rencontre']> {
     const r = e.rencontres.find((x) => x.nom === nom)!;
     return {
-      combat: () => r.combat,
+      combat: r.combat,
       edition: (tenue) => (tenue && sceneEditee(tenue) === r.scene ? tenue : editionDeLaRencontre(r.nom, r.scene)),
       editer(s: SessionDEdition) {
         const scene = sceneEditee(s);
@@ -777,10 +780,10 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     };
   }
 
-  /** Le document à télécharger : les seuls personnages choisis, ou, `tout`, le document entier. */
-  function exporter(tout: boolean) {
-    if (tout) return { nom: 'Atelier des PNJ', contenu: ecrireLeDocument(e.mes, e.rencontres, ecartes) };
-    const pnj = selection();
+  /** Le document à télécharger : les seuls personnages choisis, celui de la fiche ouverte, ou le document entier. */
+  function exporter(quoi: Parameters<ProjetDAtelier['exporter']>[0]) {
+    if (quoi === 'tout') return { nom: 'Atelier des PNJ', contenu: ecrireLeDocument(e.mes, e.rencontres, ecartes) };
+    const pnj = quoi === 'fiche' ? [courant()] : selection();
     return { nom: pnj.length === 1 ? nomDe(pnj[0].entite) : `Mes personnages (${pnj.length})`, contenu: ecrireLeDocument(pnj, []) };
   }
 
@@ -838,12 +841,6 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
    *  la graine `graine`. */
   const deCarriere = (id: string, profil: string, espece: string, parcours: Parcours, graine: number): Pick<Etat, 'ent' | 'mode' | 'profil'> =>
     ({ mode: 'carriere', profil, ent: varie(auProfil(dEspece(personnageDuProfil(profil, id), espece), profil, parcours), true, graine) });
-
-  /** `ent` de sexe `sexe`, nommé `nom`, sinon du nom que lui tire la graine `graine`. */
-  function identifie(ent: SceneEntity, sexe: 'M' | 'F', graine: number, nom?: string): SceneEntity {
-    const sexue = duSexe(ent, sexe);
-    return nomme(sexue, nom || nomTire(sexue, graine));
-  }
 
   /** L'aide de création choisie appliquée au PNJ `de`, qui passe en Statbloc : son statbloc d'avant les aides gardé pour
    *  la réappliquer, et la note du modèle de carrière (`noteDuModele`) à la place de la précédente. */
@@ -963,11 +960,12 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
   /** Les personnages gardés que vise un geste (« Supprimer », « Ajouter à une rencontre ») : les choisis, ou celui qui est ouvert. */
   const vises = (choisies: boolean): PnjGarde[] => (choisies ? selection() : e.mes.slice(rangOuvert(), rangOuvert() + 1));
 
-  /** Les Augmentations ou le rang que dit la saisie `valeur`, jamais sous 0, et le dit. */
+  /** Les Augmentations ou le rang que dit la saisie `valeur`, de 0 à `AUGMENTATIONS_AU_PLUS` ; hors de là, le dit. */
   function augmentation(valeur: string): number {
     const n = Number(valeur) || 0;
     if (n < 0) e.message = 'Une valeur sous 0 revient à 0.';
-    return Math.max(0, n);
+    if (n > AUGMENTATIONS_AU_PLUS) e.message = `Une valeur au-dessus de ${AUGMENTATIONS_AU_PLUS} revient à ${AUGMENTATIONS_AU_PLUS}.`;
+    return Math.min(AUGMENTATIONS_AU_PLUS, Math.max(0, n));
   }
 
   function geste(a: string, saisie: SaisieDAtelier): void {
@@ -1108,9 +1106,9 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
       case 'sousTitre': e.sousTitre = valeur; break;
       case 'peuple': e.ent = dEspece(e.ent, valeur); break;
       case 'tirerApparence': {
-        const tiree = apparenceTiree(e.ent, tirerUneGraine());
+        const tiree = avecApparenceTiree(e.ent, tirerUneGraine());
         if (tiree === undefined) e.message = 'Ce profil n’est d’aucune espèce dont l’apparence se tire.';
-        else Object.assign(e, { apparence: tiree, apparenceDansLEncadre: true });
+        else Object.assign(e, { ...tiree, apparenceDansLEncadre: true });
         break;
       }
       case 'apparenceDansLEncadre': e.apparenceDansLEncadre = saisie.cochee; break;
@@ -1165,9 +1163,11 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
         e.ent = avecLaPossession(e.ent, auCatalogue('trappings', texte) ? { id: texte } : { texte });
         break;
       }
-      case 'qte': case 'retirerPossession': {
+      case 'qte': {
         const p = possessionDeCle(saisie.k!);
-        e.ent = a === 'retirerPossession' || valeur.trim() === '0' ? sansLaPossession(e.ent, p) : aLaQuantite(e.ent, p, Number(valeur));
+        const tenue = possessionsDuPersonnage(e.ent).find((x) => cleDePossession(x) === saisie.k);
+        e.ent = valeur.trim() === '0' ? sansLaPossession(e.ent, p) : aLaQuantite(e.ent, p, Number(valeur));
+        if (valeur.trim() === '0') e.message = `« ${tenue?.libelle} » retiré.`;
         break;
       }
       case 'bourse': {
@@ -1331,6 +1331,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
         garder: (rendu) => garderLaCreation(rendu, avant),
       };
     },
+    laissees: { lire: lireLesCreations, garder: garderLesCreations },
     rencontre, importer, exporter, exporterPourFoundry, reprendre,
     fiches: (choisies) => (choisies ? selection() : e.ouvert ? [courant()] : []).map(encadreDe),
   };

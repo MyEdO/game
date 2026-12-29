@@ -80,15 +80,15 @@ interface IdentiteDeCreation {
   description: string; notes: string;
 }
 export function identiteDeCreation(i: IdentiteDeCreation): string {
-  return bloc('', [
+  return bloc('', [`<div class="gs-identite"><div>${[
     `<div class="nom-et-tirage">${champ('Nom', 'data-a="nom"', { valeur: i.nom, attente: i.nomParDefaut })}${plaque('Tirer', 'data-a="tirerNom"', { taille: 'petite' })}${cadenasDe(i.nomFige)}</div>`,
     `<div class="genre">${rubrique({ texte: 'Genre' })}${segments([['M', 'Homme'], ['F', 'Femme']], i.genre, 'data-a="sexe"')}${cadenasDe(i.genreFige)}</div>`,
     i.peuple,
     champ('Sous-titre', 'data-a="sousTitre"', { valeur: i.sousTitre, attente: i.sousTitreParDefaut }),
     `<div class="nom-et-tirage">${champ('Apparence', 'data-a="apparence"', { valeur: i.apparence, attente: 'Âge, taille, yeux, cheveux' })}${plaque('Tirer', 'data-a="tirerApparence"', { taille: 'petite' })}</div>`,
-    champ('Description d’accroche', 'data-a="description"', { valeur: i.description, nature: 'lignes' }),
-    champ('Notes du MJ', 'data-a="notes"', { valeur: i.notes, nature: 'lignes' }),
-  ]);
+  ].join('')}</div><div>${
+    champ('Description, à lire aux joueurs', 'data-a="description"', { valeur: i.description, nature: 'lignes' })}${
+    champ('Notes, pour vous seul', 'data-a="notes"', { valeur: i.notes, nature: 'lignes' })}</div></div>`]);
 }
 
 export const variation = (refus: string | undefined, retour: boolean) => bloc('Variation', [

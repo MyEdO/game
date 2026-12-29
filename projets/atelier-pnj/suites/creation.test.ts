@@ -8,6 +8,7 @@ import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { apercuDuHeros, careersForSpecies, especesOffertes, newDraft, refusDuBrouillon } from '../../../src/noyau';
 import { brouillonDuPJ, brouillonSuiviNeuf, divinitesOffertes, faconPJ, type BrouillonSuivi } from '../atelier';
 import { chargerLePnjEnCours, CLE_DU_STOCKAGE, ecrireLeDocument, type PnjGarde } from '../mesPnj';
+import { CLE_DES_CREATIONS } from '../creationsLaissees';
 import { projetDeLAtelier } from '../page';
 import { cat, choisir, galerie, garder, gardes, montreLaFiche, ouvrir, POS, presser } from './page.testkit';
 
@@ -15,10 +16,12 @@ const COUPLES = especesOffertes(newDraft(0), cat).flatMap((sp) => careersForSpec
 /** La graine des brouillons tenus, qu'aucun tirage de la page ne rend. */
 const GRAINE_TENUE = 99;
 
-/** La page démarrée sur `pnj` gardés, et ses créations menées au clic. */
-function atelier(pnj: readonly PnjGarde[] = []) {
-  localStorage.clear();
-  localStorage.setItem(CLE_DU_STOCKAGE, ecrireLeDocument(pnj, []));
+/** La page démarrée sur `pnj` gardés, ou, sans eux, sur ce que le navigateur garde déjà, et ses créations menées au clic. */
+function atelier(pnj: readonly PnjGarde[] | null = []) {
+  if (pnj) {
+    localStorage.clear();
+    localStorage.setItem(CLE_DU_STOCKAGE, ecrireLeDocument(pnj, []));
+  }
   const racine = document.createElement('main');
   document.body.replaceChildren(racine);
   const parties: PartieDeLHote[] = [];
@@ -67,7 +70,8 @@ function atelier(pnj: readonly PnjGarde[] = []) {
     revenu: (sorte: string, engagee = false) => expect([$('.vue.atelier')!.hidden, $('.creation')!.hidden, $('.creation .gs-creation'), document.activeElement === $(engagee ? '[data-a="modifier"]' : `[data-a="creer"][data-k="${sorte}"]`)]).toEqual([false, true, null, true]),
   };
 }
-const stockage = () => JSON.stringify(Object.entries(localStorage).sort());
+/** Ce que le navigateur garde hors des créations laissées. */
+const stockage = () => JSON.stringify(Object.entries(localStorage).filter(([cle]) => cle !== CLE_DES_CREATIONS).sort());
 const enCours = (): PnjGarde => chargerLePnjEnCours().pnj!;
 /** Le personnage gardé du brouillon suivi `suivi`. */
 const garde = (suivi: BrouillonSuivi): PnjGarde => ({ entite: { ...faconPJ({ id: 'pnj-tenu', kind: 'personnage', pos: POS }, suivi, { [suivi.brouillon.careerId]: 1 }), label: 'Tenu' }, ...suivi });
@@ -94,7 +98,7 @@ describe('créer pas à pas', () => {
     expect(gardes(), '« Garder » le remplace').toEqual([tenu, p]);
   });
 
-  it('laissée après un choix, elle n’écrit rien, le dit et se rouvre où elle en était, ou neuve ; sa partie est fermée', () => {
+  it('laissée après un choix, elle n’écrit aucun personnage, le dit et se rouvre où elle en était, ou neuve ; sa partie est fermée', () => {
     const a = atelier([garde({ brouillon: brouillonDuPJ(...COUPLES[0], GRAINE_TENUE) })]);
     ouvrir(a.racine);
     const avant = stockage();
@@ -116,6 +120,25 @@ describe('créer pas à pas', () => {
       a.cliquer(a.$(`[data-a="recreer"][data-k="${sorte}"]`));
       expect(a.parties[a.parties.length - 1].partie.etat().creation!.brouillon.speciesId, 'neuve').toBeFalsy();
       a.abandonner();
+    }
+  });
+
+  it('la page rechargée, laissée ou non, elle se reprend au même choix et à la même étape ; engagée, elle ne se reprend plus', () => {
+    for (const quitter of [true, false]) {
+      const a = atelier();
+      a.creer('pnj');
+      a.cliquer(a.$('.creation [data-jeu*=\'"geste":"espece"\']'));
+      a.aLaPage('career');
+      const { brouillon } = a.parties[0].partie.etat().creation!;
+      if (quitter) a.abandonner();
+      const b = atelier(null);
+      b.creer('pnj');
+      expect(b.parties[0].partie.etat().creation!.brouillon).toEqual(brouillon);
+      expect(b.$('.gs-etapes > .tenu')!.dataset.id).toBe('career');
+      b.achever();
+      galerie(b.racine);
+      expect(b.$('[data-a="recreer"]')).toBeNull();
+      expect(atelier(null).$('[data-a="recreer"]')).toBeNull();
     }
   });
 

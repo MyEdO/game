@@ -8,6 +8,7 @@ import {
   humanizeRefus,
   rubriquesDeLaPage,
   withCareer,
+  withClasse,
   withSpecies,
   type Catalogue,
   type CreatorDraft,
@@ -35,13 +36,13 @@ export function leverLeHeros(partie: Pick<Partie, 'leverLeBrouillon' | 'etat'>, 
 /** Ce qu'un joueur choisit de son personnage : son peuple, sa classe et son métier, son sexe. */
 export type ChoixDuPersonnage = 'espece' | 'classe' | 'carriere' | 'sexe';
 
-/** Une entrée d'un choix, et celles qu'elle ouvre une fois choisie. */
+/** Une entrée d'un choix, son id vide pour toutes les classes. */
 export interface EntreeDeChoix { id: string; nom: string; choisie: boolean }
 
 /** Le brouillon `d` après le choix `choix` de `id` ; un métier que le nouveau peuple n'exerce pas laisse le premier de sa
  *  classe, sinon le premier offert. */
 export function apresLeChoix(d: CreatorDraft, choix: ChoixDuPersonnage, id: string, cat: Catalogue): CreatorDraft {
-  if (choix === 'classe') return { ...d, classeOuverte: id };
+  if (choix === 'classe') return withClasse(d, id || null);
   if (choix === 'carriere') return withCareer(d, id);
   if (choix === 'sexe') return { ...d, apparence: { ...d.apparence, sex: garanti(SEXES.find((s) => s === id), id, 'sexe') } };
   const classe = carrieresOffertes(d, cat).find((c) => c.id === d.careerId)?.class.id;
@@ -55,7 +56,7 @@ export function apresLeChoix(d: CreatorDraft, choix: ChoixDuPersonnage, id: stri
 export function choixDuPersonnage(d: CreatorDraft, cat: Catalogue): Record<'peuples' | 'lignees' | 'classes' | 'metiers', EntreeDeChoix[]> {
   const options = (page: 'species' | 'career', rubrique: string): EntreeDeChoix[] => rubriquesDeLaPage(d, page, {}, cat)
     .flatMap((r) => (r.genre === 'choix' && r.id === rubrique ? r.options : []))
-    .flatMap((o) => (o.genre === 'nom' ? [{ id: String(o.geste.args[0]), nom: o.nom, choisie: o.choisie }] : []));
+    .flatMap((o) => (o.genre === 'nom' ? [{ id: String(o.geste.args[0] ?? ''), nom: o.nom, choisie: o.choisie }] : []));
   const parNom = (l: EntreeDeChoix[]) => l.sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
   return { peuples: options('species', 'famille'), lignees: parNom(options('species', 'lignee')), classes: options('career', 'classe'), metiers: parNom(options('career', 'carriere')) };
 }

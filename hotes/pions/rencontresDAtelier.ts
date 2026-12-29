@@ -20,7 +20,6 @@ export interface BilanDeLaRencontre { issue: string; camps: readonly { titre: st
 interface CampOuvert {
   camp: Camp;
   titre: string;
-  valeur: string;
   main: 'joueur' | 'ordinateur';
   lignes: readonly { id: string; ids: readonly string[]; nom: string; sousTitre: string; nombre: number; figure?: Omit<FigureDAtelier, 'id'> }[];
 }
@@ -39,6 +38,8 @@ export interface RencontreOuverte {
   /** Combien de combats compte un essai. */
   essais: number;
   mesure?: { enCours: boolean; joues: number; lecture?: { libelle: string; phrase: string } };
+  /** Ce que disait l'essai d'avant le dernier changement. */
+  essaiDAvant?: { combats: number; victoires: number };
   bilan?: BilanDeLaRencontre;
   /** Combien de combats y gardent leur journal, à lire et à exporter. */
   journaux: number;
@@ -62,7 +63,7 @@ const adversaires = (n: number) => pluriel(n, 'adversaire');
 
 /** Ce que l'écran dit d'un camp : son ajout, et ce qu'il est tant qu'il est vide. */
 const MOTS: Record<Camp, { ajouter: string; vide: string }> = {
-  allie: { ajouter: 'Ajouter un allié…', vide: 'Vos personnages, ou tout profil du jeu.' },
+  allie: { ajouter: 'Ajouter un allié…', vide: 'Vos personnages, tout profil du jeu, ou un groupe prêt à jouer.' },
   ennemi: { ajouter: 'Ajouter un adversaire…', vide: 'Choisissez-les un à un, ou laissez le hasard composer leur bande.' },
 };
 
@@ -75,28 +76,32 @@ const defaire = ({ defait }: TerrainTenu): GesteDeScene[] => (defait.annuler || 
   { nom: 'Rétablir', attrs: 'data-a="retablirLePlacement"', fermee: defait.retablir ? null : 'Rien à rétablir.' },
 ] : []);
 
-function camp({ camp: c, titre, valeur, main, lignes }: CampOuvert, { offre, tiree }: RencontreOuverte, choisi: string | null): CampEnScene {
+function camp({ camp: c, titre, main, lignes }: CampOuvert, { offre, tiree }: RencontreOuverte, choisi: string | null): CampEnScene {
   return {
-    cle: c, titre, force: lignes.length ? `Valeur ${valeur}` : null, vide: MOTS[c].vide,
+    cle: c, titre, vide: MOTS[c].vide,
     quiDirige: ([['joueur', 'Vous'], ['ordinateur', 'L’ordinateur']] as const).map(([k, nom]) => ({ nom, tenue: k === main, attrs: `data-a="quiDirige" data-sorte="${c}" data-k="${k}"` })),
     lignes: lignes.map(({ id, ids, nom, sousTitre, nombre }) => ({
       id, nom, sousTitre, nombre, tenue: choisi !== null && ids.includes(choisi), attrs: `data-a="ficheDeLaRencontre" data-id="${esc(id)}"`,
-      moins: `data-a="moinsDUn" data-id="${esc(id)}"`, plus: `data-a="plusDUn" data-id="${esc(id)}"`,
+      moins: `data-a="moinsDUn" data-id="${esc(id)}"`, plus: `data-a="plusDUn" data-id="${esc(id)}"`, compte: `data-a="combienDansLeCamp" data-id="${esc(id)}"`,
     })),
     ajout: choix('', `data-a="ajouterALaRencontre" data-sorte="${c}" data-codex="pnj" aria-label="${MOTS[c].ajouter}"`, offre, undefined, MOTS[c].ajouter),
-    gestes: c === 'ennemi' ? [{ nom: 'Tirer au hasard…', attrs: 'data-a="tirerUneBande"' }, ...(tiree ? [{ nom: 'Tirer à nouveau', attrs: 'data-a="tirerANouveau"' }] : [])] : [],
+    gestes: c === 'ennemi' ? [{ nom: 'Tirer au hasard…', attrs: 'data-a="tirerUneBande"' }, ...(tiree ? [{ nom: 'Tirer à nouveau', attrs: 'data-a="tirerANouveau"' }] : [])]
+      : lignes.length ? [] : [{ nom: 'Quatre aventuriers débutants', attrs: 'data-a="groupeDebutant"' }],
   };
 }
 
 const lireLeRecit = (journaux: number): GesteDeScene[] => (journaux ? [{ nom: journaux > 1 ? `Lire les ${journaux} récits` : 'Lire le récit', attrs: 'data-a="lireLesCombats"' }] : []);
 
 /** Les combats d'essai, que l'ordinateur joue seul ; rien tant que la rencontre ne se joue pas. */
-function essais({ mesure, bilan, refus, journaux, essais: total }: RencontreOuverte): ReglageDuCombat[] {
+function essais({ mesure, essaiDAvant: avant, bilan, refus, journaux, essais: total }: RencontreOuverte): ReglageDuCombat[] {
   if (refus) return [];
   const { enCours = false, joues = 0, lecture } = mesure ?? {};
   return [{
     nom: [enCours ? `Essai ${Math.min(joues + 1, total)} sur ${total}` : '', lecture?.libelle].filter(Boolean).join(' · ') || 'Est-ce équilibré ?',
-    precision: lecture?.phrase ?? (enCours ? 'L’ordinateur joue les deux camps.' : `L’ordinateur joue ${total} fois ce combat, seul, et vous dit qui gagne.`),
+    precision: [
+      lecture?.phrase ?? (enCours ? 'L’ordinateur joue les deux camps.' : `L’ordinateur joue ${total} fois ce combat, seul, et vous dit qui gagne.`),
+      avant ? `L’essai d’avant : ${pluriel(avant.victoires, 'victoire')} sur ${avant.combats}.` : '',
+    ].filter(Boolean).join(' '),
     gestes: [enCours ? { nom: 'Arrêter', attrs: 'data-a="arreterLaMesure"' } : { nom: lecture ? 'Refaire l’essai' : 'Faire l’essai', attrs: 'data-a="mesurerLaRencontre"' }, ...(bilan ? [] : lireLeRecit(journaux))],
   }];
 }

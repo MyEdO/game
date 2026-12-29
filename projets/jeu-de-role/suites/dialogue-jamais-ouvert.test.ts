@@ -5,7 +5,8 @@ import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.m
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
 import { catalogueDuPaquet } from './projetsLivres.testkit';
 import { parseProject } from '../../../src/noyau/worldMap';
-import { avisDialogueJamaisOuvert, validateScene } from '../../../src/noyau/validateScene';
+import { validateScene } from '../../../src/noyau/validateScene';
+import { avisDialogueJamaisOuvert } from '../../../src/noyau/validateScene/recit';
 
 describe('#1869 — paquets livrés', () => {
   it('aucun projet livré ne porte de dialogue jamais ouvert', () => {

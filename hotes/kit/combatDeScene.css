@@ -55,12 +55,12 @@
 .en-scene .combat-ecran #journal p.vieux { color: var(--encre-pale); }
 
 /* le bouton qui finit le tour, ou le combat */
-.en-scene .combat-ecran #fin .bouton-rond { width: 100% !important; height: 100% !important; display: flex; align-items: center; justify-content: flex-start; padding: 0 14px; }
+.en-scene .combat-ecran #fin .bouton-rond { width: 100% !important; height: 100% !important; display: flex; align-items: center; justify-content: flex-start; padding: 0 10px; }
 .en-scene .combat-ecran #fin .bouton-rond > div { width: 24px; height: 24px; flex: none; }
 .en-scene .combat-ecran #fin .bouton-rond svg { width: 24px; height: 24px; }
-.en-scene .combat-ecran #fin:not(.ferme) > .bouton-rond::after { content: attr(data-touche); position: absolute; right: 10px; top: 50%; translate: 0 -50%; padding: 0 7px; border: 1px solid currentcolor; border-radius: 2px; font: 700 14px/22px "Alegreya Sans", sans-serif; opacity: .8; }
+.en-scene .combat-ecran #fin:not(.ferme) > .bouton-rond::after { content: attr(data-touche); position: absolute; right: 8px; top: 50%; translate: 0 -50%; padding: 0 6px; border: 1px solid currentcolor; border-radius: 2px; font: 700 14px/22px "Alegreya Sans", sans-serif; opacity: .8; }
 @media (pointer: coarse) { .en-scene .combat-ecran #fin > .bouton-rond::after { display: none; } }
-.en-scene .combat-ecran #fin > .rubrique { position: absolute; inset: 0 0 0 46px; padding: 0 !important; background: none !important; text-shadow: none; font: 500 21px/52px "Grenze Gotisch", serif !important; color: var(--encre-vive) !important; text-align: left; pointer-events: none; }
+.en-scene .combat-ecran #fin > .rubrique { position: absolute; inset: 0 0 0 40px; padding: 0 !important; background: none !important; text-shadow: none; font: 500 21px/52px "Grenze Gotisch", serif !important; color: var(--encre-vive) !important; text-align: left; pointer-events: none; }
 
 .en-scene .combat-ecran #etat :is(.au-large, [data-vide], .portes:has(> em)), .en-scene .combat-ecran #etat .jeton > .v > em { display: none; }
 .en-scene .combat-ecran #rapides .case-r:has([data-a="garnir"]) { display: none; }
@@ -96,7 +96,13 @@
   .en-scene .combat-ecran #barre { padding: 8px 12px 14px !important; }
   .en-scene .combat-ecran #barre > .fond { height: auto !important; min-height: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0; }
   .en-scene .combat-ecran #barre > .fond > #etat { flex: 0 0 100%; }
-  .en-scene .combat-ecran #barre #gestes { flex-wrap: wrap; justify-content: center; }
+  .en-scene .combat-ecran #barre #gestes { flex-wrap: wrap; justify-content: center; align-items: stretch; }
+  /* rien ne survole au doigt : les petits gestes y disent leur nom comme les autres */
+  .en-scene .combat-ecran #barre #gestes > .petits { display: contents; }
+  .en-scene .combat-ecran #barre #gestes > .petits > .plaque { display: flex; flex-direction: column; width: 62px; height: auto; min-height: 58px; }
+  .en-scene .combat-ecran #barre #gestes > .petits > .plaque > div { height: auto; padding: 8px 2px 3px; }
+  .en-scene .combat-ecran #barre #gestes > .petits svg { width: 24px; height: 24px; }
+  .en-scene .combat-ecran #barre #gestes > .petits > .plaque::after { content: attr(aria-label); padding: 0 2px 5px; font: 500 10.5px/12px var(--police-unie); text-align: center; hyphens: auto; color: var(--encre-vive); }
   .en-scene .combat-ecran #tour-outils > :disabled { display: none; }
 }
 @media (min-width: 900px), (orientation: landscape) {

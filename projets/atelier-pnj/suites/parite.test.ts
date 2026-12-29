@@ -91,7 +91,7 @@ poserLeDataset('creatures', (livre) => [...livre,
   { ...profilDeFixture(profilAFacultatifs), optionals: [{ id: 'armure', value: 2 }] },
   { ...profilDeFixture(profilAuChoix), traits: [{ id: 'prejuge', arg: 'un au choix' }] },
   { ...profilDeFixture(profilADeuxChoix), traits: [{ id: 'animosite', arg: 'deux au choix' }] },
-  { ...profilDeFixture(profilATalent), talents: [{ id: 'affable' }] },
+  { ...profilDeFixture(profilATalent), talents: [{ id: 'ambidextre' }] },
   { ...profilDeFixture(profilDecrit), desc: `Une *accroche* de fixture${', qui se prolonge'.repeat(20)}.\n\nUn second paragraphe.` },
   profilDeFixture(profilDeRace, RACE),
 ]);
@@ -101,9 +101,9 @@ function champ(racine: HTMLElement, onglet: string, a: string, k: string): HTMLI
   presser(racine, 'onglet', onglet);
   return racine.querySelector<HTMLInputElement>(`[data-a="${a}"][data-k="${k}"]`)!;
 }
-/** Les cellules de la rangée `titre` de la grille des Caractéristiques, de ses deux moitiés, de M à B. */
-const cellulesDeLaGrille = (racine: HTMLElement, titre: string): HTMLTableCellElement[] =>
-  [...racine.querySelectorAll('.grille-des-caracteristiques tr')].filter((tr) => tr.querySelector('th')?.textContent === titre).flatMap((tr) => [...tr.querySelectorAll('td')]);
+/** Les lignes des Caractéristiques, le Mouvement et les Blessures compris, et le total que chacune montre. */
+const caracteristiques = (racine: HTMLElement) => [...racine.querySelectorAll<HTMLElement>('[data-carac]')];
+const totalMontre = (racine: HTMLElement, carac: string) => racine.querySelector(`[data-carac="${carac}"] > strong`)!.textContent;
 /** Saisit `valeur` dans `el` et le quitte. */
 function saisir(el: HTMLInputElement, valeur: string): void {
   el.value = valeur;
@@ -161,18 +161,18 @@ describe('Identité', () => {
 });
 
 describe('Caractéristiques', () => {
-  it('la grille Profil / Augm. / Modif. / Total d’un PNJ de carrière : Total effectif de la fiche, Augm. de la carrière', () => {
+  it('un PNJ de carrière : le total effectif de la fiche, les Augmentations de sa carrière', () => {
     const racine = page();
     choisir(racine, 'profil', profilDEspece);
     presser(racine, 'mode', 'carriere');
     choisir(racine, 'espece', ESPECE);
     choisir(racine, 'carriere', carriere);
     presser(racine, 'onglet', 'caracteristiques');
-    const cellules = (titre: string) => cellulesDeLaGrille(racine, titre).slice(1, -1).map((td) => td.querySelector('input')?.value ?? td.textContent);
     const f = ficheDuNoyau(ecrite(racine));
-    expect(cellules('Total')).toEqual(f.caracteristiques.map((x) => String(x.valeur)));
-    expect(cellules('Augm.').filter((x) => x === '5').length).toBeGreaterThan(0);
-    expect(racine.querySelectorAll('.grille-des-caracteristiques th[data-bulle$="(de carrière)"]').length).toBe(cellules('Augm.').filter((x) => x === '5').length);
+    expect(f.caracteristiques.map((x) => totalMontre(racine, x.cle))).toEqual(f.caracteristiques.map((x) => String(x.valeur)));
+    const augmentees = caracteristiques(racine).filter((l) => l.querySelector('input')?.value === '5');
+    expect(augmentees.length).toBeGreaterThan(0);
+    expect(caracteristiques(racine).filter((l) => 'deCarriere' in l.dataset)).toEqual(augmentees);
   });
 
   it('« Blessures calculées » d’un statbloc retire les Blessures saisies, que le noyau calcule ; décochée, les saisit à cette valeur', () => {
@@ -182,8 +182,7 @@ describe('Caractéristiques', () => {
     cocher(racine, 'blessuresCalculees', true);
     const calcule = ecrite(racine);
     expect(calcule.statblock!.char.B).toBeUndefined();
-    const total = cellulesDeLaGrille(racine, 'Total');
-    expect(total[total.length - 1].textContent).toBe(String(ficheDuNoyau(calcule).blessures[1]));
+    expect(totalMontre(racine, 'B')).toBe(String(ficheDuNoyau(calcule).blessures[1]));
     cocher(racine, 'blessuresCalculees', false);
     expect(ecrite(racine).statblock!.char.B).toBe(ficheDuNoyau(calcule).blessures[1]);
   });
@@ -193,7 +192,7 @@ describe('Caractéristiques', () => {
     presser(racine, 'mode', 'heros');
     const k = 'force';
     const el = champ(racine, 'caracteristiques', 'augmCar', k);
-    const total = () => Number(racine.querySelector(`[data-a="augmCar"][data-k="${k}"]`)!.closest('table')!.querySelectorAll('tr')[4].querySelectorAll('td')[1 + 2].textContent);
+const total = () => Number(totalMontre(racine, k));
     const avant = total();
     saisir(el, String(Number(el.value) + 3));
     expect(total()).toBe(avant + 3);
@@ -212,8 +211,8 @@ describe('Compétences et Talents hors statbloc', () => {
     expect(ent.combat?.skills).toEqual([{ id: premiere.id, ...(premiere.spec ? { spec: premiere.spec } : {}), value: expect.any(Number) }]);
     const apres = ficheDuNoyau(ent).competences.filter((c) => c.id === premiere.id && c.spec === premiere.spec);
     expect(apres.map((c) => [c.avances, c.valeur])).toEqual([[premiere.avances + 5, premiere.valeur + 5]]);
-    const ligne = racine.querySelector(`[data-a="augmComp"][data-k="${cle}"]`)!.closest('[data-primitive="ligneDeListe"]')!;
-    expect(ligne.querySelector('.total')!.textContent).toBe(String(premiere.valeur + 5));
+    const ligne = racine.querySelector(`[data-a="augmComp"][data-k="${cle}"]`)!.closest('.gs-a-regler')!;
+    expect(ligne.querySelector('strong')!.textContent).toBe(String(premiere.valeur + 5));
   });
 
   it('un talent de carrière non pris s’ajoute d’une puce, choisi au parcours ; « Tous » les choisit tous', () => {
@@ -222,13 +221,15 @@ describe('Compétences et Talents hors statbloc', () => {
     presser(racine, 'mode', 'carriere');
     choisir(racine, 'espece', ESPECE);
     choisir(racine, 'carriere', carriere);
+    const talents = () => ficheDuNoyau(ecrite(racine)).talents.map((t) => t.libelle);
+    const avant = talents();
     presser(racine, 'onglet', 'talents');
     const puce = racine.querySelector<HTMLElement>('[data-a="talentDeCarriere"]')!;
     const cle = puce.dataset.k!;
     puce.click();
-    const ent = ecrite(racine);
-    expect(ent.talentsDeCarriere?.[carriere]?.map((r) => refKey(r.id, r.spec))).toEqual([cle]);
-    expect(ficheDuNoyau(ent).talents.length).toBeGreaterThan(0);
+    expect(ecrite(racine).talentsDeCarriere?.[carriere]?.map((r) => refKey(r.id, r.spec))).toContain(cle);
+    expect(avant.length).toBeGreaterThan(0);
+    expect(new Set(talents()), 'le Talent ajouté n’en remplace aucun').toEqual(new Set([...avant, puce.textContent!.replace(/^\+\s*/, '')]));
     expect(racine.querySelector(`[data-a="talentDeCarriere"][data-k="${cle}"]`)).toBeNull();
     presser(racine, 'talentsDeCarriere', 'tous');
     expect(racine.querySelector('[data-a="talentDeCarriere"]')).toBeNull();
@@ -277,14 +278,16 @@ describe('Traits, Talents et Augm. de Caractéristique d’un profil du bestiair
     expect(ficheDuNoyau(ent).traits.map((x) => x.libelle).filter((l) => l.includes('au choix'))).toEqual([]);
   });
 
-  it('une Augm. sous 0 revient à 0 et le dit ; un Talent du profil mis à 0 dit qu’il y reste (MyEdO/game#7800)', () => {
+  it('une Augm. sous 0 revient à 0, une trop grande à 99, et le dit ; un Talent du profil mis à 0 dit qu’il y reste (MyEdO/game#7800)', () => {
     const racine = page();
     const dit = () => racine.querySelector('#toast')!.textContent;
     choisir(racine, 'profil', profilDEspece);
     saisir(champ(racine, 'caracteristiques', 'augmCar', 'force'), '-5');
     expect([dit(), ecrite(racine).combat?.charAdvances]).toEqual(['Une valeur sous 0 revient à 0.', undefined]);
+    saisir(champ(racine, 'caracteristiques', 'augmCar', 'force'), '2000');
+    expect([dit(), ecrite(racine).combat?.charAdvances]).toEqual(['Une valeur au-dessus de 99 revient à 99.', { force: 99 }]);
     choisir(racine, 'profil', profilATalent);
-    saisir(champ(racine, 'talents', 'rangTalent', 'affable'), '0');
+    saisir(champ(racine, 'talents', 'rangTalent', 'ambidextre'), '0');
     expect(dit()).toMatch(/vient de son profil : il y reste au rang 1\.$/);
   });
 
@@ -297,7 +300,7 @@ describe('Traits, Talents et Augm. de Caractéristique d’un profil du bestiair
     choisir(racine, 'ajouterTalent', talent);
     const ent = ecrite(racine);
     expect(ent.combat?.talents).toEqual([{ id: talent, times: 2 }]);
-    expect(racine.querySelector(`[data-a="rangTalent"][data-k="${talent}"]`)!.closest('.talents-du-pnj [data-primitive="ligneDeListe"]')).not.toBeNull();
+    expect(racine.querySelector(`[data-a="rangTalent"][data-k="${talent}"]`)!.closest('.talents-du-pnj .gs-a-regler')).not.toBeNull();
     expect(ficheDuNoyau(ent).talents.find((x) => x.fois === 2)).toBeDefined();
   });
 
@@ -370,7 +373,7 @@ describe('Comme un PJ', () => {
 });
 
 describe('Profil, identité et sources des Modif.', () => {
-  const sousTitreMontre = (racine: HTMLElement) => racine.querySelector('.gs-personnages header p')?.textContent?.split(' · Valeur ')[0];
+  const sousTitreMontre = (racine: HTMLElement) => racine.querySelector('.gs-personnages header p')?.textContent?.split(' · Force au combat ')[0];
 
   it('« Aucun » ouvre un statbloc vide, hors du bestiaire, qui se rend en fiche', () => {
     const racine = page();
@@ -412,13 +415,13 @@ describe('Profil, identité et sources des Modif.', () => {
     expect(gardes()[0].sousTitre).toBe('Sous-titre de test');
   });
 
-  it('« Varier au hasard » refait le tirage du profil, que la grille montre ; « Revenir au profil du livre » le défait', () => {
+  it('« Varier au hasard » refait le tirage du profil, que chaque ligne montre ; « Revenir au profil du livre » le défait', () => {
     let graine = 0;
     const racine = page(undefined, () => (graine += 1));
     choisir(racine, 'profil', profilDEspece);
     const profilMontre = () => {
       presser(racine, 'onglet', 'caracteristiques');
-      return cellulesDeLaGrille(racine, 'Profil').map((td) => td.textContent);
+      return caracteristiques(racine).map((l) => l.querySelector('small')?.textContent);
     };
     const duLivre = profilMontre();
     presser(racine, 'varier');

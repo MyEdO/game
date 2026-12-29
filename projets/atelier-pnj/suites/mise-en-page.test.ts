@@ -30,7 +30,7 @@ describe('la mise en page de l’atelier', () => {
     expect(blocs(racine)).toEqual([]);
   });
 
-  it('« Terminé » au premier clic, après une saisie que le clic fait quitter', () => {
+  it('« Voir la fiche » au premier clic, après une saisie que le clic fait quitter', () => {
     const racine = page();
     garder(racine);
     presser(racine, 'onglet', 'identite');

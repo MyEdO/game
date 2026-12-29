@@ -21,7 +21,7 @@ import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import { attackEnv } from './combat/environnement';
 import { buildAiInput } from './combat/vueIA';
 import { castTargetBlock } from './combat/incantation';
-import { adversairesDe } from './monde/ai';
+import { adversairesDe } from './monde/ai/frappe';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { sourcesDEtats } from './triggeredEffects';
 

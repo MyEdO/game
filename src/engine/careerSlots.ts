@@ -224,13 +224,15 @@ export function raccordees(refs: readonly RefDesignee[], competence: (r: RefDesi
 /** Un Talent tiré par `prendre` parmi les emplacements `slots` d'un Niveau et les Talents `ajoutes` aux carrières : une
  *  liste (un emplacement, ou les ajouts) qui en offre un que `porteur` peut prendre
  *  (`refusDeLaPrise`), puis l'un de ceux-là, raccord avec les Compétences `designees`, celles qu'il tient et celles
- *  que visent ses Talents (`raccordees`). LDB 05 l.535 ; LDB 07 l.124 ; EDO 11 l.19 */
+ *  que visent ses Talents (`raccordees`) ; un Talent de lanceur qu'il n'a pas passe avant tout autre. LDB 05 l.535 ; LDB 07 l.124 ;
+ *  EDO 11 l.19 ; MyEdO/game#7945 */
 export function talentTire(porteur: PorteurDeTalents, slots: CareerSlot[], ajoutes: readonly RefDesignee[], designees: readonly RefDesignee[], prendre: <T>(liste: readonly T[]) => T | undefined, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
   const visee = (r: RefDesignee) => competenceDuTalent(r, cat);
   const tenues = [...designees, ...(porteur.skills ?? []), ...(porteur.talents ?? []).flatMap((x) => visee({ id: x.talentId, spec: x.spec }) ?? [])];
   const offerts = [...slots.map((s) => candidatsDuSlot(s, cat).map(parseRefKey)), [...ajoutes]]
     .map((l) => raccordees(l.filter((r) => !refusDeLaPrise(porteur, r, cat)), visee, tenues)).filter((l) => l.length);
-  return prendre(prendre(offerts) ?? []);
+  const magiques = offerts.flat().filter((r) => entreeDe('talents', r.id, cat)?.combat?.castingKind && !porteur.talents?.some((x) => x.talentId === r.id));
+  return prendre(magiques.length ? magiques : prendre(offerts) ?? []);
 }
 
 /** Désignations d'un héros pour une carrière : slotKey → clé d'identité `refKey(id, spec)`

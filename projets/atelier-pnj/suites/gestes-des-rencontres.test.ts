@@ -10,6 +10,7 @@ import { editer, emptyNarratif, ficheEditee } from '../../../src/noyau';
 import { catalogue, personnageDuProfil, sceneEditee } from '../atelier';
 import { lireLeDocument } from '../mesPnj';
 import { projetDeLAtelier } from '../page';
+import { valeurDuCamp } from '../tirage';
 import { rencontresGardees } from './page.testkit';
 
 /** Un plateau plus grand que l'arène d'une rencontre neuve. */
@@ -123,6 +124,21 @@ describe('les camps', () => {
     expect(p.effectifs()[0]).toEqual(['Rencontre 1', 1, 0, 'Terrain vide']);
   });
 
+  it('le nombre d’une ligne se tape ; effacé, il reste ; à zéro, la ligne part', () => {
+    const p = peuplee();
+    const taper = (valeur: string) => { p.jouer('combienDansLeCamp', { id: p.camp('ennemi').lignes[0].id, valeur }); return p.lignes('ennemi'); };
+    expect([taper('6'), taper(''), taper('2'), taper('0')]).toEqual([[['Loup', 6]], [['Loup', 6]], [['Loup', 2]], []]);
+  });
+
+  it('« Quatre aventuriers débutants » pose quatre alliés nommés, chacun de sa carrière au premier Niveau, sans rien garder dans Mes personnages', () => {
+    const p = ouvrir();
+    p.jouer('nouvelleRencontre');
+    p.jouer('groupeDebutant');
+    const { lignes } = p.camp('allie');
+    expect([lignes.map((l) => l.nombre), new Set(lignes.map((l) => l.nom)).size, lignes.every((l) => / 1\)$/.test(l.sousTitre))]).toEqual([[1, 1, 1, 1], 4, true]);
+    expect([p.ouverte().offre.groupes![0].nom, p.projet.donnees().message]).toEqual(['Bestiaire', '']);
+  });
+
   it('plus et moins règlent le nombre, moins à un retire la ligne ; la fiche fait passer en face', () => {
     const p = peuplee();
     const id = () => p.camp('ennemi').lignes[0].id;
@@ -175,7 +191,7 @@ describe('tirer au hasard', () => {
     expect(p.page.dialogue()).toMatchObject({ ajuste: false });
     p.jouer('tirerLaBande');
     expect(p.lignes('ennemi').length).toBeGreaterThan(0);
-    expect([p.ouverte().mesure, p.page.avancerLaMesure()]).toEqual([undefined, false]);
+    expect([p.ouverte().mesure, p.page.avancerLaMesure().reste]).toEqual([undefined, false]);
   });
 
   it('face à des alliés, les combats corrigent la bande posée ; un pion touché arrête tout', () => {
@@ -187,7 +203,7 @@ describe('tirer au hasard', () => {
     p.page.avancerLaMesure();
     expect(p.ouverte().mesure).toMatchObject({ enCours: true, joues: 1, lecture: { phrase: expect.stringMatching(/^Sur 1 combat/) } });
     p.jouer('plusDUn', { id: p.camp('ennemi').lignes[0].id });
-    expect([p.ouverte().mesure, p.page.avancerLaMesure()]).toEqual([undefined, false]);
+    expect([p.ouverte().mesure, p.page.avancerLaMesure().reste]).toEqual([undefined, false]);
   });
 
   it('à nouveau remplace la bande et laisse les pions du MJ ; sans pion intact, il ne se propose plus', () => {
@@ -195,7 +211,7 @@ describe('tirer au hasard', () => {
     p.jouer('tirerUneBande');
     p.jouer('lieuDuTirage', { valeur: 'souterrain' });
     p.jouer('tirerLaBande');
-    const valeur = () => Number(p.camp('ennemi').valeur.replace(/\s/g, ''));
+    const valeur = () => { const [r] = rencontresGardees(); return valeurDuCamp(r.scene, r.combat, 'ennemi'); };
     const [mien, premiere] = [p.camp('ennemi').lignes[0].id, valeur()];
     p.jouer('tirerANouveau');
     expect([p.camp('ennemi').lignes[0].id, p.lignes('ennemi')[0], p.lignes('ennemi').length > 1]).toEqual([mien, ['Loup', 1], true]);
@@ -208,13 +224,13 @@ describe('tirer au hasard', () => {
 describe('mesurer et jouer', () => {
   it('un combat par appel ; arrêtée, la lecture porte sur ceux déjà joués', () => {
     const p = peuplee();
-    expect(p.page.avancerLaMesure()).toBe(false);
+    expect(p.page.avancerLaMesure().reste).toBe(false);
     p.jouer('mesurerLaRencontre');
     expect(p.ouverte().mesure).toEqual({ enCours: true, joues: 0, lecture: undefined });
-    expect([p.page.avancerLaMesure(), p.page.avancerLaMesure()]).toEqual([true, true]);
+    expect([p.page.avancerLaMesure().reste, p.page.avancerLaMesure().reste]).toEqual([true, true]);
     expect(p.ouverte().mesure).toMatchObject({ enCours: true, joues: 2, lecture: { phrase: expect.stringMatching(/^Sur 2 combats/) } });
     p.jouer('arreterLaMesure');
-    expect([p.page.avancerLaMesure(), p.ouverte().mesure]).toMatchObject([false, { enCours: false, joues: 2 }]);
+    expect([p.page.avancerLaMesure().reste, p.ouverte().mesure]).toMatchObject([false, { enCours: false, joues: 2 }]);
   });
 
   it('chaque combat mesuré garde son journal : ses coups avec leurs dés, les homonymes numérotés ; un seul ou tous s’exportent', () => {
@@ -253,11 +269,32 @@ describe('mesurer et jouer', () => {
     expect(p.ouverte().journaux).toBe(0);
   });
 
+  it('le récit ouvert reste celui qu’on lit pendant que l’essai continue', () => {
+    const p = peuplee();
+    p.jouer('mesurerLaRencontre');
+    p.page.avancerLaMesure();
+    p.jouer('lireLesCombats');
+    const ouvert = p.page.dialogue();
+    p.page.avancerLaMesure();
+    expect([p.ouverte().mesure?.joues, p.page.dialogue()]).toEqual([2, ouvert]);
+  });
+
+  it('la rencontre retouchée après un essai rappelle l’essai d’avant ; une autre rencontre, non', () => {
+    const p = peuplee();
+    p.jouer('mesurerLaRencontre');
+    p.page.avancerLaMesure();
+    p.jouer('arreterLaMesure');
+    p.jouer('plusDUn', { id: p.camp('ennemi').lignes[0].id });
+    expect([p.ouverte().mesure, p.ouverte().essaiDAvant]).toEqual([undefined, expect.objectContaining({ combats: 1 })]);
+    p.jouer('nouvelleRencontre');
+    expect(p.ouverte().essaiDAvant).toBeUndefined();
+  });
+
   it('menée au bout, elle s’arrête à vingt combats', () => {
     const p = peuplee();
     p.jouer('mesurerLaRencontre');
     let n = 1;
-    while (p.page.avancerLaMesure()) n += 1;
+    while (p.page.avancerLaMesure().reste) n += 1;
     expect([n, p.ouverte().mesure]).toMatchObject([20, { enCours: false, joues: 20 }]);
   });
 

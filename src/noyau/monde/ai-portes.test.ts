@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { elanFixe } from '../../engine/elan.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
-import { chooseEnemyAction, type EnemyTurnInput } from './ai';
+import { chooseEnemyAction } from './ai';
+import type { EnemyTurnInput } from './ai/contrat';
 import { emptyScene, setDoorOpen, type Scene } from './scene';
 
 /**

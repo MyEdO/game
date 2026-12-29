@@ -330,12 +330,19 @@
 .gs-file > [aria-pressed="false"]:not(:hover) .portrait { filter: brightness(.8); }
 .gs-file > [aria-pressed="true"] .portrait { box-shadow: 0 0 0 calc(4 * var(--u)) var(--gs-or), 0 0 calc(18 * var(--u)) var(--gs-or) !important; }
 .gs-fiche > .gs-onglets { grid-area: 2 / 2; }
-.gs-fiche > .gs-panneau { grid-area: 2 / 3 / 5 / 4; }
+.gs-a-droite { grid-area: 2 / 3 / 5 / 4; position: relative; min-height: 0; display: flex; flex-direction: column; gap: calc(14 * var(--u)); pointer-events: auto; }
+.gs-a-droite > .gs-panneau { flex: 0 1 auto; }
+.gs-a-droite > .gs-appel { flex: none; margin-top: auto; }
+.gs-chrome .gs-replier { display: none; }
 .gs-lecture { display: contents; pointer-events: auto; }
 .gs-lui > .gs-pied { pointer-events: none; }
 .gs-lui { grid-area: 2 / 1 / 5 / 2; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: calc(14 * var(--u)); }
 .gs-dessin > svg { position: absolute; inset: 20%; width: 60%; height: 60%; color: var(--gs-or); }
 .gs-mesures { display: grid; gap: calc(12 * var(--u)); align-content: start; }
+.gs-reserves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(6 * var(--u)); margin: 0; }
+.gs-reserves > div { display: flex; justify-content: space-between; gap: 4px; padding: calc(6 * var(--u)) calc(10 * var(--u)); background: rgba(var(--gs-fond), .9); font: max(14px, calc(17 * var(--u)))/1.2 "Alegreya Sans", sans-serif; }
+.gs-reserves dt { color: var(--gs-os-2); }
+.gs-reserves dd { margin: 0; font-weight: 700; color: var(--gs-marque); }
 .gs-en-tete { grid-area: 3 / 2; min-width: 0; }
 .gs-page { grid-area: 4 / 2; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: calc(10 * var(--u)); overflow: auto; scrollbar-width: thin; pointer-events: auto; }
 .gs-page > * { flex: none; }
@@ -403,7 +410,7 @@ h3 + .gs-entrees { flex: none; max-height: none; }
   .gs-file { order: 3; flex: 1 0 100%; }
   .grande-scene .gs-file > button { flex: 1 1 0; max-width: calc(66 * var(--u)); }
   .gs-fiche > .gs-onglets { grid-area: 2 / 1 / 3 / 3; }
-  .gs-fiche > .gs-panneau { grid-area: 2 / 3 / 6 / 4; }
+  .gs-a-droite { grid-area: 2 / 3 / 6 / 4; }
   .gs-lui { display: contents; }
   .gs-lui > .gs-pied { grid-area: 3 / 1 / 5 / 2; }
   .gs-mesures { grid-area: 3 / 2; }
@@ -499,9 +506,13 @@ h3 + .gs-entrees { flex: none; max-height: none; }
   .gs-libre > .gs-pied { display: none; }
   .gs-foule { margin-bottom: calc(4 * var(--u)); }
   .gs-fiche { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); }
-  .gs-fiche:has(> .gs-panneau .gs-outil[aria-pressed="true"]) { grid-template-rows: auto auto minmax(0, .5fr) minmax(0, 1fr); }
-  .gs-fiche > .gs-panneau:has(.gs-outil[aria-pressed="true"]) { max-height: none; }
-  .gs-fiche > .gs-panneau { grid-area: 4 / 1; max-height: 30dvh; }
+  .gs-fiche:has(> .gs-a-droite .gs-outil[aria-pressed="true"]) { grid-template-rows: auto auto minmax(0, .5fr) minmax(0, 1fr); }
+  /* la chose pressée monte du bas, par-dessus la page qu'elle laisse lire ; ouverte d'office, elle attend */
+  .gs-a-droite { grid-area: 4 / 1; max-height: 58dvh; gap: 0; }
+  .gs-a-droite.d-office > .gs-panneau { display: none; }
+  .gs-a-droite:has(.gs-outil[aria-pressed="true"]) { max-height: none; }
+  .gs-chrome .gs-replier { position: absolute; z-index: 2; top: calc(10 * var(--u)); right: calc(10 * var(--u)); display: grid; place-items: center; width: 44px; height: 44px; font: 400 30px/1 "Alegreya Sans", sans-serif; }
+  .gs-a-droite > .gs-replier + .gs-panneau > h2 { padding-right: 40px; }
   .gs-file { flex-wrap: wrap; }
   .gs-en-tete > .gs-tuiles { grid-template-columns: minmax(0, 1fr); }
   .grande-scene .gs-file > button { flex: 0 0 calc(60 * var(--u)); }
@@ -534,7 +545,7 @@ h3 + .gs-entrees { flex: none; max-height: none; }
   .gs-heros > .gs-pied { display: none; }
   .gs-compagnie > .gs-rang { grid-auto-rows: 88%; }
   .gs-fiche { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) calc(600 * var(--u)); }
-  .gs-fiche > .gs-panneau { grid-area: 2 / 2 / 4 / 3; }
+  .gs-a-droite { grid-area: 2 / 2 / 4 / 3; }
   .gs-fiche > header h1 { font-size: calc(44 * var(--u)); }
   .gs-recrutement { grid-template: auto minmax(0, 1fr) / minmax(0, .6fr) minmax(0, 1fr); }
   .gs-recrutement .gs-corps { flex-direction: column; justify-content: flex-start; }

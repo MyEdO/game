@@ -2,7 +2,7 @@
  *  gardé depuis la dernière lecture. MyEdO/game#7794 */
 import { jsonCanonique } from '../../src/lib/jsonCanonique.mjs';
 import { numerote } from '../../src/lib/numerote';
-import { aLIdentifiant } from './atelier';
+import { aLIdentifiant, memePersonne } from './atelier';
 import type { PnjGarde, RencontreGardee } from './mesPnj';
 import { sansNumero } from './rencontres';
 
@@ -11,7 +11,7 @@ interface Sorte<T> { cle: (x: T) => string; sous: (x: T, cle: string) => T; libr
 
 const PNJ: Sorte<PnjGarde> = {
   cle: (p) => p.entite.id,
-  sous: (p, id) => ({ ...p, entite: aLIdentifiant(p.entite, id) }),
+  sous: (p, id) => ({ ...p, entite: id ? aLIdentifiant(memePersonne(p.entite), id) : { ...p.entite, id, individu: undefined } }),
   libre(_id, prises) {
     let n = 1;
     while (prises.has(`pnj-${n}`)) n += 1;

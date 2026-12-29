@@ -283,8 +283,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  `<actionId>:eff:<index>`). Hors combat : un objet posé au sol seulement (un décor authoré se fouille,
    *  `jouerAction`), que le héros `heroId` reçoit, le meneur sans lui. */
   ramasserLObjet: (entityId: IdDEntiteDeScene, key: IdDObjetRamassable, heroId?: IdDeHeros) => void;
-  /** Prend le set d'armes `loadoutId` de `heroId`, Action gratuite (LDB 13 l.106), 1×/tour en combat. */
-  prendreLaPanoplie: (heroId: IdDeHeros, loadoutId: IdDePanoplie) => void;
+  /** Prend le set d'armes `loadoutId` de `combattantId`, Action gratuite (LDB 13 l.106), 1×/tour en combat. */
+  prendreLaPanoplie: (combattantId: IdDeCombattant, loadoutId: IdDePanoplie) => void;
   /** Range `garniture` dans l'emplacement rapide `rang` de l'actif `combattantId`, ou le vide (`null`) ; une garniture déjà
    *  rangée échange sa case avec celle qu'elle prend. MyEdO/game#7778 */
   garnirLEmplacement: (combattantId: IdDeCombattant, rang: RangRapide, garniture: IdDeGarniture | null) => void;

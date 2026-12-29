@@ -29,7 +29,7 @@
   [data-theme-du-kit] .en-scene :is(.titre, .nom-propre.grand, .titre.ecran) { font: 500 30px/34px "Grenze Gotisch", serif !important; color: var(--encre-vive) !important; }
   [data-theme-du-kit] .en-scene :is(.nom-propre:not(.grand)) { font: 500 20px/24px "Grenze Gotisch", serif; }
   [data-theme-du-kit] .en-scene :is(.prose, .prose *, .lu p, .bloc.recit p) { font-family: Alegreya, serif !important; font-size: 17px !important; line-height: 24px !important; color: var(--encre-vive); }
-  [data-theme-du-kit] .en-scene :is(.rub, .sous-titre, .rubrique) { font: 700 13px/17px var(--police-unie) !important; letter-spacing: normal !important; text-transform: none !important; color: var(--accent-ecrit) !important; }
+  [data-theme-du-kit] .en-scene :is(.rub, .sous-titre, .rubrique) { font: 700 var(--gs-rubrique, 13px)/1.3 var(--police-unie) !important; letter-spacing: normal !important; text-transform: none !important; color: var(--accent-ecrit) !important; }
   [data-theme-du-kit] .en-scene .glose { font-size: 14px; line-height: 19px; }
   [data-theme-du-kit] .en-scene .filet { display: none; }
   /* ce qui se presse : une ligne qui s'allume, rouge pleine quand elle est choisie ou que tout y mène */

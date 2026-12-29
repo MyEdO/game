@@ -111,9 +111,10 @@ export interface CurseurDeScene { nom: string; valeur: number; min: number; max:
 export const curseurDeScene = ({ nom, valeur, min, max, pas, texte, attrs, ferme }: CurseurDeScene): string =>
   `<span class="gs-curseur" ${attrs}>${reglette((valeur - min) / (max - min), null, { prise: `min="${min}" max="${max}" step="${pas}" value="${valeur}" aria-label="${esc(nom)}" aria-valuetext="${esc(texte)}"${ferme ? ' disabled' : ''}` })}<output>${esc(texte)}</output></span>`;
 
-/** La tuile qui se règle : son nom, ce qu'il en dit, son `reglage` en HTML ; avec `attrs`, elle se choisit. */
-export const reglageDeScene = ({ nom, precision, reglage, attrs, tenue }: { nom: string; precision?: string | null; reglage: string; attrs?: string; tenue?: boolean }): string =>
-  `<div class="gs-reglage${tenue ? ' tenu' : ''}">${attrs === undefined ? `<b>${esc(nom)}</b>` : `<button type="button" aria-pressed="${!!tenue}" ${attrs}>${esc(nom)}</button>`}${reglage}${dessous(precision)}</div>`;
+/** La tuile qui se règle : son nom, ce qu'il en dit, à la place que tiendraient aussi les `autres` précisions qu'il peut prendre, son
+ *  `reglage` en HTML ; avec `attrs`, elle se choisit. */
+export const reglageDeScene = ({ nom, precision, autres = [], reglage, attrs, tenue }: { nom: string; precision?: string | null; autres?: readonly string[]; reglage: string; attrs?: string; tenue?: boolean }): string =>
+  `<div class="gs-reglage${tenue ? ' tenu' : ''}">${attrs === undefined ? `<b>${esc(nom)}</b>` : `<button type="button" aria-pressed="${!!tenue}" ${attrs}>${esc(nom)}</button>`}${reglage}${autres.length ? `<div class="gs-precisions">${dessous(precision)}${autres.map((x) => `<small aria-hidden="true">${esc(x)}</small>`).join('')}</div>` : dessous(precision)}</div>`;
 
 /** Le champ où chercher, sous son nom et sa touche. */
 export const rechercheDeScene = ({ nom, valeur, attrs, touche: t }: { nom: string; valeur: string; attrs: string; touche: string }): string =>

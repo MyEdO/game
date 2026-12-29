@@ -76,16 +76,15 @@ const consequences = (etat: Partie, p: Projection): Puce[] =>
   p.jets.flatMap((j) => faitsDuJet(etat, 'consequence', j).filter(({ fait }) => !j.marchandage || fait.genre === 'prix').map(({ fait, puce: x }) => dessinee(etat, fait, fait.genre === 'localisation' ? { ...x, id: `${x.id}/${fait.cible}` } : x)));
 
 /** L'opposition tranchée du jet `j`, vue de sa rangée `rang` : le DR net, au signe de qui l'emporte ; et l'issue du Test
- *  opposé quand le jet de la rangée, seul, dirait le contraire. */
-function opposition(j: JetEnVue | undefined, rang: number, reussi: boolean): Element[] {
+ *  opposé quand le jet de la rangée, seul, dirait le contraire, en `defense` le sort du coup. */
+function opposition(j: JetEnVue | undefined, rang: number, reussi: boolean, defense = false): Element[] {
   if (!j?.oppose) return [];
   const { gagnante, drNet } = j.oppose;
   const ecart = Math.abs(drNet);
-  const mots = j.flux === 'cascadeEnBande' ? ['ecran.jet.gagne', 'ecran.jet.perdu'] as const : ['ecran.jet.reussite', 'ecran.jet.echec'] as const;
   const net = ligne('drNet', t('ecran.drNet', { dr: avecSigne(gagnante === null || gagnante === rang ? ecart : -ecart) }));
   if (gagnante === null) return [net, ligne('verdict', t('ecran.jet.nul'))];
   const gagne = gagnante === rang;
-  return [net, ...(gagne === reussi ? [] : [ligne('verdict', capitale(t(mots[gagne ? 0 : 1])), gagne ? 'reussite' : 'echec')])];
+  return [net, ...(gagne === reussi ? [] : [ligne('verdict', capitale(t(`ecran.oppose.${gagne ? 'gagne' : 'perd'}${defense ? '.defense' : ''}`)), gagne ? 'reussite' : 'echec')])];
 }
 
 /** Le jet `e` sous l'id `id`, son verdict en capitale ; masqué, son dé tu se dit à la suite de son Test. */
@@ -161,7 +160,7 @@ function defense(etat: Partie, p: Projection, corps: readonly Element[]): Elemen
     ...(ouverte ? [puce('sociale', t('ecran.defense.sociale'), t(`ecran.defense.${ouverte}`, { attaquant: nomEnVue(etat, d.attaquantId) ?? '', defenseur: nomEnVue(etat, d.defenseurId) ?? '' }))] : []),
     ...(tenu ? [jetSous(tenu, 'defense/jet', false)] : []), ...(coup ? [jetSous(coup, 'attaque', rangees.get('attaquant')?.etat === 'masque')] : []),
     ...consequences(etat, p),
-    ...opposition(vu, repond ? vu!.lignes.indexOf(repond) : 1, tenu?.ton === 'reussite'),
+    ...opposition(vu, repond ? vu!.lignes.indexOf(repond) : 1, tenu?.ton === 'reussite', true),
     ...(issue ? [{ ...issue, id: 'issue' }] : []),
   ];
 }
@@ -419,7 +418,7 @@ export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADe
     const fait = (annonces as ReadonlyMap<string, Puce>).get(e.id);
     return fait ? ligne('cout', [fait.libelle, fait.valeur].filter(Boolean).join(' ')) : e;
   });
-  const motifs = [...(etat.pendingRoundStart ? [ligne('sous', t('ecran.debut.sous'))] : []), ...(situe ? [ligne('motif', fenetre.etape!)] : []), ...(enChoix ? dits : [])];
+  const motifs = [...(etat.pendingRoundStart ? [ligne('sous', t(regles.some((r) => axeDuChoix(r) === 'promouvoir') ? 'ecran.debut.promouvoir' : 'ecran.debut.sous'))] : []), ...(situe ? [ligne('motif', fenetre.etape!)] : []), ...(enChoix ? dits : [])];
   const deploie = seDeploie(etat);
   if (deploie && !regles.length) {
     return { ...rendre([...contreQui(etat), ligne('consigne', t('ecran.deploiement.consigne'))], [], gestes.flatMap((g) => (g.type === 'bouton' && 'type' in g.jeu && g.jeu.type === NOM_DE_VERBE.fenetreValider ? [{ ...g, libelle: t('ecran.deploiement.engager') }] : []))), 'fenetre.titre': [ligne('titre', t('ecran.deploiement'))], 'fenetre.etape': [] };
