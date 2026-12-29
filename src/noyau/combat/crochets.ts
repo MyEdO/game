@@ -746,7 +746,7 @@ export function menerLeCouple(get: Get, set: SetFn, c: Combatant, chemin: Pt[], 
   for (const k of corps) bus.emit(EVT.ANIM_MOVE, { id: k.id, path: chemin, ...(allure ? { allure } : {}) });
   const eprouve = applyZoneCrossings(get, set, c, from, traversees); // Mur de feu & co (L11) : traverser coûte
   journaliserLEscalade(get, c, chemin);
-  noteApproachMove(c, from); // LDB 21 l.27 — événement EN ATTENTE : scellé à l'Action ou à la fin du tour
+  noteApproachMove(c, from); // LDB 21 l.27 — événement EN ATTENTE, scellé quand le déplacement ne se défait plus
   franchirLesPortes(get, set, c, chemin);
   return emettreLeDeplacement(get, set, c) || eprouve;
 }

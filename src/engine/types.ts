@@ -2161,9 +2161,11 @@ export interface Combatant {
   /** Sa Charge aide le premier Test de Corps à corps qu'il déclenche, en Avantage de groupe. AA 11 l.92 */
   elanDeCharge?: true;
   /** Déplacements COMPLETS (départ→arrivée) accomplis ce tour, EN ATTENTE du déclencheur d'approche
-   *  (LDB 21 l.27) : l'événement s'évalue à l'IRRÉVOCABILITÉ du déplacement — Action prise
-   *  (`markActed`) ou fin de tour (`advanceTurn`). Un déplacement DÉFAIT les purge. */
+   *  (LDB 21 l.27) : l'événement s'évalue à l'IRRÉVOCABILITÉ du déplacement (`sealApproachMoves`).
+   *  Un déplacement DÉFAIT les purge. */
   approachMoves?: { from: { x: number; y: number }; to: { x: number; y: number } }[];
+  /** Ceux que son dernier déplacement a approchés ont dû leur Test : la Charge qui l'a mené ne se défait plus. LDB 21 l.27 */
+  approcheEprouvee?: true;
   /** Règle optionnelle « se fatiguer » (LDB 16 l.97) : Rounds d'effort soutenu accumulés ; à BE Rounds,
    *  Test de Résistance → échec = Exténué. Inerte tant que la règle `combat-se-fatiguer` est inactive. */
   effortRounds?: number;

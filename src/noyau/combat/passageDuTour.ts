@@ -108,7 +108,7 @@ export function advanceTurn(get: Get, set: SetFn) {
   // consommée au passage au combattant suivant (filet de sécurité, l'IA la consomme aussi en chemin).
   const prevActive = inBattleId(battle, battle.order[battle.turn]);
   if (prevActive) effacerLesTelegraphes(get, set, prevActive.id); // les télégraphes de l'acteur sortant appartiennent au tour qui s'achève
-  // Seconde porte d'irrévocabilité du déplacement (la première étant l'Action prise, `markActed`) :
+  // Dernière porte d'irrévocabilité du déplacement (`noteApproachMove`) :
   // passer la main fige ce qui a été parcouru → les approches en attente sont dues (LDB 21 l.27).
   sealApproachMoves(get, set, prevActive);
   const horsDuTour = battle.actionsImmediates?.reprise !== undefined;
@@ -116,6 +116,7 @@ export function advanceTurn(get: Get, set: SetFn) {
   if (prevActive?.chargedThisTurn) prevActive.chargedThisTurn = false;
   if (prevActive?.chargeAvecAvantage) prevActive.chargeAvecAvantage = false;
   if (prevActive) delete prevActive.elanDeCharge;
+  if (prevActive?.approcheEprouvee) prevActive.approcheEprouvee = undefined;
   if (prevActive?.freeAttacksThisTurn) prevActive.freeAttacksThisTurn = undefined; // `Combatant.freeAttacksThisTurn`
   remettreLesAttaquesAchetees(battle.combatants, get().catalogue);
   if (prevActive?.pendingFreeAttacks) prevActive.pendingFreeAttacks = undefined; // la file des gratuites de créature se pose une fois par tour
