@@ -70,9 +70,9 @@ import { gardeDeLaPartie } from '../gardeDeLaPartie';
 
 /** Combien de pistes se proposent à la fois, les plus neuves ; le journal les a toutes. */
 const PISTES_MONTREES = 4;
-/** Les pages du domaine du groupe, dans l'ordre où leurs outils se rangent. */
 /** L'icône de ce que le lieu offre (`offresDuLieu`), par son id ; celle du lieu pour les autres. */
 const ICONES_DES_OFFRES: Readonly<Record<string, string>> = { [SITE_DU_LIEU]: 'scenario/tresor', [GUET]: 'scenario/embuscade' };
+/** Les pages du domaine du groupe, dans l'ordre où leurs outils se rangent. */
 const PAGES_DU_DOMAINE = ['tenir', 'gouverner', 'garder'] as const satisfies readonly PageDuDomaine[];
 /** Une ligne du journal que la scène du groupe dit : ni la date d'un jour, ni ce que son récit tait. */
 const deScene = (l: Ligne): boolean => !l.horsRecit && !l.id.startsWith('journal/jour/');
