@@ -10,18 +10,16 @@ import { entreeDe, regle, regleActive } from '../../data/schemas/catalogue/catal
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { ModificateurDIntermede } from '../opsDIntermede';
-import type { IdDeHeros } from '../designations';
-import { entrepriseDe, entrepriseDuHeros, etablissementsDEntreprise, interetDu } from '../entreprises';
-import { cleDuNoeud } from '../../data/schemas/grammaire/lieu';
+import { type InteretDu, interetsDus } from '../creances';
 import type { RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import { memeVille } from '../../engine/factions';
 import type { Combatant } from '../../engine/types';
 import { actorStatus } from '../../engine/social';
 import { dettesDe } from '../../engine/dettes';
-import { fromBrass, toBrass, enPieces, gainDeStatut } from '../../engine/money';
+import { toBrass, enPieces, gainDeStatut } from '../../engine/money';
 import { activityById } from '../../engine/activities';
 import type { Jeu } from '../etat';
-import { bourseCouvre, conditionCtxDe, debitsDesPorteurs, porteursDeLaCotisation } from '../bourseFlow';
+import { conditionCtxDe } from '../bourseFlow';
 import type { EtatDesConditions } from '../bourseFlow';
 import { bourseOf } from '../../engine/bourse';
 import { aubeApresNuits, joursParSemaine } from '../../engine/clock';
@@ -32,22 +30,18 @@ import { modificateursDuGenre } from './tirage';
 import { voiesDeGain } from './voiesDuTest';
 
 /** L'état que lit le devis de clôture : celui du groupe en interlude. */
-export type EtatDeCloture = Pick<Jeu, 'party' | 'bank' | 'pendingOrders' | 'gameTime' | 'entreprises' | 'worldMap' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'> & EtatDesConditions & { interlude: NonNullable<Jeu['interlude']> };
+export type EtatDeCloture = Pick<Jeu, 'party' | 'tourDeCampagne' | 'bank' | 'pendingOrders' | 'gameTime' | 'entreprises' | 'worldMap' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'> & EtatDesConditions & { interlude: NonNullable<Jeu['interlude']> };
 
 type LotDeCloture = NonNullable<NonNullable<Jeu['interlude']>['perHero'][string]['closeOps']>[number];
 
 /** Un montant, en sous de cuivre, attaché à un héros. */
 export interface MontantDeHeros { heroId: string; brass: number }
 
-/** L'intérêt d'une Entreprise endettée à la clôture : son établissement, l'intérêt dû et son créancier, et ce que paie
- *  chacun de ses investisseurs, en sous de cuivre ; `null` : manqué, ses investisseurs ne le paient pas en entier ou
- *  refusent de le payer. ADE3 06 l.36 ; ADE3 07 l.19, l.23 */
-export interface InteretDeCloture { entreprise: RefDeLieu; montant: number; creancier: string; debits: Record<IdDeHeros, number> | null }
-
 /** Ce que la clôture de l'interlude FAIT, calculé une fois : sa validation (`fenetreValider('interlude')`) l'applique, le récap l'affiche. */
 export interface DevisDeCloture {
-  /** Les intérêts des Entreprises endettées, débités avant le gaspillage. ADE3 07 l.19 */
-  interets: InteretDeCloture[];
+  /** Les intérêts des dettes et des prêts, débités avant le gaspillage ; aucun sous un tour de campagne, dont la clôture les réclame
+   *  (`reclamerAuTour`). ADE3 07 l.19 */
+  interets: InteretDu[];
   /** Les quotas des membres d'un établissement, débités après les intérêts et avant le gaspillage. DSLF 061 l.11 */
   quotas: QuotaDeCloture[];
   /** Sous la règle `argent-a-gaspiller`, les bourses non vides après les intérêts et les quotas, chacune dépensée en totalité ; sans
@@ -87,23 +81,6 @@ export const periodeDeLInterlude = (gameTime: number, weeks: number, cat: Catalo
   return { jours, reprise: aubeApresNuits(gameTime, jours, cat) };
 };
 
-/** Les intérêts que doivent à la clôture les Entreprises endettées de `s` dont un héros du groupe est investisseur
- *  (`entrepriseDuHeros`, `interetDu`) : chacun payé par les bourses de ses investisseurs vivants, dans leur ordre
- *  (`debitsDesPorteurs`), s'ils le couvrent en entier et ne refusent ni l'intérêt ni la dette ; sinon manqué. PUR.
- *  ADE3 06 l.36 ; ADE3 07 l.19, l.23, l.29 */
-export function interetsDeCloture(s: EtatDeCloture): InteretDeCloture[] {
-  const siennes = new Set(herosDeLInterlude(s).flatMap((h) => { const ref = entrepriseDuHeros(s, h.id); return ref ? [cleDuNoeud(ref)] : []; }));
-  return etablissementsDEntreprise(s).filter((ref) => siennes.has(cleDuNoeud(ref))).flatMap((ref) => {
-    const e = entrepriseDe(s, ref)!;
-    const montant = interetDu(s, ref);
-    if (!e.dette || montant <= 0) return [];
-    const porteurs = porteursDeLaCotisation(s, { heros: Object.keys(e.investi) }).filter((h) => !h.dead);
-    const paye = !e.refus && bourseCouvre(porteurs, fromBrass(montant));
-    const debits = paye ? Object.fromEntries(Object.entries(debitsDesPorteurs(porteurs, montant)).map(([id, m]) => [id, toBrass(m)])) : null;
-    return [{ entreprise: ref, montant, creancier: e.dette.creancier, debits }];
-  });
-}
-
 /** Les établissements bâtis d'une sorte à `entretien` que tient un héros qui n'a pas pris cet interlude, dans leur ville,
  *  une Activité qui les entretient ni celle qui les a bâtis (`InterludeHeroState.activitesPrises`) : mort, en réserve ou
  *  ailleurs, il ne l'a pas prise ; le héros d'une autre compagnie que celle du groupe n'est pas de cet interlude. PUR.
@@ -122,8 +99,8 @@ export function entretiensManques(s: EtatDeCloture): RefDeLieu[] {
 }
 
 /** Le devis de clôture de l'interlude du groupe de `s`. Devoirs du rang (`devoirsDuPouvoir` du modèle), sommes
- *  remises, ouvrages et issues différées visent les participants VIVANTS (`perHero`) ; les intérêts des Entreprises du
- *  groupe (`interetsDeCloture`), les quotas de ses membres d'un établissement (`quotasDeCloture`), puis, sous la règle
+ *  remises, ouvrages et issues différées visent les participants VIVANTS (`perHero`) ; les intérêts que doit le
+ *  groupe (`interetsDus`), les quotas de ses membres d'un établissement (`quotasDeCloture`), puis, sous la règle
  *  `argent-a-gaspiller`, le gaspillage de toutes ses bourses après eux, et la pièce du participant sans Revenus, reste de ce gaspillage ; leurs dettes, sur ce qui leur reste ; les entretiens manqués (`entretiensManques`) ;
  *  les dépôts, ceux du groupe. LDB 21 l.108-110 ; LDB 23 l.15, l.33, l.191 ; CRB 044 l.25 ; CRB 047 l.93 ;
  *  CRB 048 l.19, l.176 ; ADE3 07 l.19 ; MyEdO/game#7129 */
@@ -139,7 +116,7 @@ export function devisDeCloture(s: EtatDeCloture): DevisDeCloture {
   const sansRevenus = participants.filter((h) => !itl.perHero[h.id].didRevenus && revenusOuverts(h, cat) && !dispense(h) && modificateursDuGenre(s, h.id, 'devoirsDuPouvoirLeves').length === 0);
   const devoirs = (h: Combatant) => modeleDe(h).intermede.devoirsDuPouvoir;
   const dernierNiveau = (h: Combatant) => Math.max(0, ...levelsForCareer(h.career ?? '', cat).map((l) => l.niveau));
-  const interets = interetsDeCloture(s);
+  const interets = s.tourDeCampagne ? [] : interetsDus(s, membres);
   const interetsPayes = (heroId: string) => interets.reduce((n, i) => n + (i.debits?.[heroId] ?? 0), 0);
   const quotas = quotasDeCloture(s, (h) => toBrass(bourseOf(h)) - interetsPayes(h.id));
   const paye = (heroId: string) => quotas.reduce((n, q) => n + (q.paye && q.heroId === heroId ? q.montant : 0), interetsPayes(heroId));

@@ -14621,6 +14621,255 @@
     ]
   },
   {
+    "id": "impayes-d-un-pret",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "Intérêts manqués d’un prêt",
+    "maison": "ADE3 07 l.13-29 ne parle que de la dette d’une Entreprise. L’arbitrage étend au prêt d’une personne ses intérêts, ses trois avertissements et la Faveur que le créancier peut préférer ; faute d’Entreprise à saisir, l’Exemple prend tout ce que porte le débiteur et l’envoie trente jours à la prison pour dettes, ce qui éteint le prêt.",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 8,
+      "note": "ADE3 07 l.27"
+    },
+    "borneHauteOuverte": true,
+    "entries": [
+      {
+        "id": "pret-conversation",
+        "min": 1,
+        "max": 1,
+        "label": "Une Conversation",
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "regle",
+            "rule": {
+              "id": "choix-du-creancier"
+            },
+            "value": "faveur"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "faveurAuCreancier",
+                  "niveau": "mineure",
+                  "pret": true
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "choix",
+            "invite": "Votre créancier accepte de passer l’éponge si votre prochain intérêt est triplé. Acceptez-vous, plutôt que de lui devoir une Faveur Mineure ?",
+            "options": [
+              {
+                "id": "oui",
+                "label": "Oui",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "interetMajore",
+                        "facteur": 3,
+                        "pret": true
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "non",
+                "label": "Non",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "faveurAuCreancier",
+                        "niveau": "mineure",
+                        "pret": true
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "pret-avertissement",
+        "min": 2,
+        "max": 2,
+        "label": "Un Avertissement",
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "regle",
+            "rule": {
+              "id": "choix-du-creancier"
+            },
+            "value": "faveur"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "faveurAuCreancier",
+                  "niveau": "majeure",
+                  "pret": true
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "choix",
+            "invite": "Votre créancier envoie ses agents saisir votre bien le plus précieux. Les laissez-vous faire, plutôt que de lui devoir une Faveur Majeure ?",
+            "options": [
+              {
+                "id": "oui",
+                "label": "Oui",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "objetPerdu",
+                        "tirage": "plusPrecieux"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "non",
+                "label": "Non",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "faveurAuCreancier",
+                        "niveau": "majeure",
+                        "pret": true
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "pret-exemple",
+        "min": 3,
+        "max": null,
+        "label": "Un Exemple",
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "regle",
+            "rule": {
+              "id": "choix-du-creancier"
+            },
+            "value": "faveur"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "faveurAuCreancier",
+                  "niveau": "importante",
+                  "pret": true
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "choix",
+            "invite": "Votre créancier fait de vous un exemple : ses agents prennent tout ce que vous portez et vous mènent trente jours à la prison pour dettes. Les suivez-vous, plutôt que de lui devoir une Faveur Importante ?",
+            "options": [
+              {
+                "id": "oui",
+                "label": "Oui",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "confisquer",
+                        "tout": true
+                      },
+                      {
+                        "op": "leverLEffetDurable",
+                        "effet": "pret"
+                      },
+                      {
+                        "op": "emprisonner",
+                        "geole": "prison",
+                        "terme": {
+                          "jours": 30,
+                          "puis": [
+                            {
+                              "op": "liberer",
+                              "auTerme": true
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "non",
+                "label": "Non",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "faveurAuCreancier",
+                        "niveau": "importante",
+                        "pret": true
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
     "id": "evenements-d-entreprise",
     "type": "tables",
     "kind": "tiree",

@@ -539,13 +539,14 @@ export function faitsDesGagesPayes(s: Jeu, debits: Record<string, Money>, heros:
   return [...faitsDuMouvement(s, debits, -1, source), entreeDeFait(heros, faitDArgent(heros, toBrass(recu)), source), entreeDeFait(heros, faitDeGages(heros, brass))];
 }
 
-/** Répartit le débit dans l'ordre des porteurs jusqu'au montant, ou jusqu'à épuisement de leurs bourses. PUR. */
-export function debitsDesPorteurs(porteurs: readonly Combatant[], aDebiter: number): Record<string, Money> {
+/** Répartit le débit dans l'ordre des porteurs jusqu'au montant, ou jusqu'à épuisement de leurs bourses, dont `pris` sous sont déjà
+ *  promis. PUR. */
+export function debitsDesPorteurs(porteurs: readonly Combatant[], aDebiter: number, pris: Readonly<Record<string, number>> = {}): Record<string, Money> {
   let restant = aDebiter;
   const debits: Record<string, Money> = {};
   for (const h of porteurs) {
     if (restant <= 0) break;
-    const part = Math.min(restant, toBrass(bourseOf(h)));
+    const part = Math.min(restant, toBrass(bourseOf(h)) - (pris[h.id] ?? 0));
     if (part <= 0) continue;
     debits[h.id] = fromBrass(part);
     restant -= part;

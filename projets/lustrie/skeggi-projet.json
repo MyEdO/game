@@ -94390,6 +94390,31 @@
          }
         },
         {
+         "id": "r-pret",
+         "label": "« Vous prêtez de l’argent ? »",
+         "when": {
+          "kind": "not",
+          "of": {
+           "kind": "effetDurable",
+           "id": "pret"
+          }
+         },
+         "next": {
+          "id": "pret"
+         }
+        },
+        {
+         "id": "r-rendre",
+         "label": "« Je viens pour l’argent que je vous dois. »",
+         "when": {
+          "kind": "effetDurable",
+          "id": "pret"
+         },
+         "next": {
+          "id": "rendre"
+         }
+        },
+        {
          "id": "r2",
          "label": "« Que deviennent ceux qui ne peuvent pas payer ? »",
          "next": {
@@ -95156,6 +95181,195 @@
         {
          "id": "r2",
          "label": "« Merci. »"
+        }
+       ]
+      },
+      {
+       "id": "pret",
+       "desc": "« Cinq couronnes, ou dix. Vous me les rendez quand vous pouvez, mais le premier de chaque mois, je touche mon intérêt. »\n\n*Elle ouvre un cahier.*\n\n« La première fois que vous ne payez pas, l’intérêt suivant est triplé. La deuxième, mes hommes prennent ce que vous avez de plus cher. La troisième, c’est vous qu’on vend. »",
+       "choix": [
+        {
+         "id": "p5",
+         "label": "« Cinq couronnes. »",
+         "note": "Intérêt : 5 pistoles le premier de chaque mois, tant que vous n’avez pas tout rendu",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "heros",
+           "ops": [
+            {
+             "op": "dette",
+             "montant": 1200,
+             "pret": {
+              "creancier": "Sunniva",
+              "interet": 60
+             }
+            }
+           ]
+          }
+         },
+         "next": {
+          "id": "prete"
+         }
+        },
+        {
+         "id": "p10",
+         "label": "« Dix couronnes. »",
+         "note": "Intérêt : 10 pistoles le premier de chaque mois, tant que vous n’avez pas tout rendu",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "heros",
+           "ops": [
+            {
+             "op": "dette",
+             "montant": 2400,
+             "pret": {
+              "creancier": "Sunniva",
+              "interet": 120
+             }
+            }
+           ]
+          }
+         },
+         "next": {
+          "id": "prete"
+         }
+        },
+        {
+         "id": "p0",
+         "label": "« Non, merci. »",
+         "next": {
+          "id": "accueil"
+         }
+        }
+       ]
+      },
+      {
+       "id": "prete",
+       "desc": "*Elle compte les pièces devant vous, puis elle écrit votre nom dans le cahier.*\n\n« Voilà. Si vous êtes loin le premier du mois, je prendrai l’intérêt sur ce que vous avez. Arrangez-vous pour en garder un peu. »",
+       "choix": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "rendre",
+       "desc": "*Elle sort son cahier et cherche votre page.*\n\n« Alors, vous me rendez combien ? »",
+       "choix": [
+        {
+         "id": "d5",
+         "label": "Rendre cinq couronnes.",
+         "price": {
+          "montant": {
+           "brass": 1200
+          },
+          "payeur": "groupe"
+         },
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "heros",
+           "ops": [
+            {
+             "op": "rembourser",
+             "montant": 1200,
+             "pret": true
+            }
+           ]
+          }
+         },
+         "next": {
+          "id": "rendu"
+         }
+        },
+        {
+         "id": "d1",
+         "label": "« Je ne paierai pas l’intérêt le mois prochain. »",
+         "note": "Vous gardez votre argent, mais cela compte comme un intérêt manqué",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "heros",
+           "ops": [
+            {
+             "op": "refuserLePret",
+             "refus": "interet"
+            }
+           ]
+          }
+         },
+         "next": {
+          "id": "retard"
+         }
+        },
+        {
+         "id": "d0",
+         "label": "« Je ne vous rendrai rien du tout. »",
+         "note": "Le premier du mois, ses hommes prendront tout ce que vous portez et vous vendront",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "heros",
+           "ops": [
+            {
+             "op": "refuserLePret",
+             "refus": "dette"
+            }
+           ]
+          }
+         },
+         "next": {
+          "id": "renie"
+         }
+        },
+        {
+         "id": "d9",
+         "label": "« Je repasserai. »"
+        }
+       ]
+      },
+      {
+       "id": "rendu",
+       "desc": "*Elle recompte les pièces et barre une ligne.*\n\n« C’est noté. »",
+       "choix": [
+        {
+         "id": "r8",
+         "label": "« Une autre question. »",
+         "next": {
+          "id": "accueil"
+         }
+        },
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "retard",
+       "desc": "« C’est vous qui voyez. Mais je vous ai dit comment ça se passe. Un, deux, trois. »",
+       "choix": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "renie",
+       "desc": "*Elle referme le cahier.*\n\n« Vous avez jusqu’au premier du mois pour me rendre l’argent. Après, on viendra vous chercher. »",
+       "choix": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
         }
        ]
       }

@@ -17,6 +17,7 @@ import { auLoinEnEclaireur, compagnieParId, effectifDeLaCompagnie, membresDebout
 import { factionDuTenant } from './garde';
 import { presenceDuGuet } from '../engine/effectifs';
 import { patrouilleAuLieu, solderLesPeines } from './justiceFlow';
+import { reclamerAuTour } from './creances';
 import { jouerLesOpsDuTour } from './opsDuTour';
 import { placeById } from './worldMap';
 
@@ -119,11 +120,11 @@ function gestesDuTour(s: Jeu & CatalogueDeLaPartie): GesteDeJustice[] {
   ];
 }
 
-/** Joue le premier des gestes `gestes` de la justice du tour (`gestesDuTour` quand ils ne sont pas relevés), et confie les
+/** Joue le premier des gestes `gestes` de la justice du tour (ceux des créanciers, `reclamerAuTour`, puis `gestesDuTour`, quand ils ne sont pas relevés), et confie les
  *  suivants à sa suite (`jouerLesOpsDuTour`) ; quand il n'en reste aucun, l'IA paie ses amendes
  *  (`solderLesPeines`). */
-export function jugerLeTour(get: Get, set: SetFn, gestes: readonly GesteDeJustice[] = gestesDuTour(get())): void {
-  const [geste, ...reste] = structuredClone(gestes); // #2097
+export function jugerLeTour(get: Get, set: SetFn, gestes?: readonly GesteDeJustice[]): void {
+  const [geste, ...reste] = structuredClone(gestes ?? [...reclamerAuTour(get, set), ...gestesDuTour(get())]); // #2097
   if (!geste) return solderLesPeines(get, set);
   const cat = catalogueDu(get());
   const label = garanti(entreeDe('effectTables', geste.op.table.id, cat), geste.op.table.id, 'table de la justice').label;

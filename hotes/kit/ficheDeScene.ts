@@ -154,7 +154,13 @@ function poseDuButin(butin: Choix, ouverte: boolean): string {
     + (ouverte ? `<div class="gs-a-confirmer">${butin.valeurs.map((v) => ligneDuBouton(v)).join('')}${ligneDeScene({ nom: MOTS.garder, attrs: presse(butin, true) })}</div>` : '');
 }
 
-function auSac({ scene, section, page, deroule }: Lue, d: DessinsDeLHote): Page {
+/** La dette du porteur, ce qu'il doit, à qui, et le prochain intérêt ; rien sans elle. MyEdO/game#8004 */
+function detteDuPorteur(porteur: Entite): string {
+  const pret = elementDe(porteur.elements, 'puce', 'pret');
+  return pret ? `${h3(pret.libelle)}<p>${esc([pret.valeur, ...(pret.apercu?.lignes ?? []).map((l) => `${l.nom} : ${l.valeur}`)].join(' · '))}</p>` : '';
+}
+
+function auSac({ porteur, scene, section, page, deroule }: Lue, d: DessinsDeLHote): Page {
   const butin = elementDe(page('possessions'), 'liste', 'poser-le-butin'), parts = entites(page('possessions'));
   const groupe = (e: Entite): string => {
     if (e.id === 'armure') {
@@ -172,7 +178,7 @@ function auSac({ scene, section, page, deroule }: Lue, d: DessinsDeLHote): Page 
   const biens = entites(section('possessions')), mentions = puces(section('possessions'));
   return {
     tete: scene.charge && scene.bourse ? `<div class="gs-avoirs">${bourseDeScene({ argent: scene.bourse }, d)}${chargeDeScene(scene.charge)}</div>` : '',
-    corps: [...parts].sort((a, b) => rang(a) - rang(b)).map(groupe).join('') + (biens.length ? h3(MOTS.biens) + biens.map(rangee).join('') : '')
+    corps: detteDuPorteur(porteur) + [...parts].sort((a, b) => rang(a) - rang(b)).map(groupe).join('') + (biens.length ? h3(MOTS.biens) + biens.map(rangee).join('') : '')
       + mentions.map((m) => `${h3(m.libelle)}<p>${esc(m.valeur ?? '')}</p>`).join(''),
   };
 }

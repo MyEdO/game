@@ -224,6 +224,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'confisquer': return { op: 'confisquer' };
     case 'ecouler': return { op: 'ecouler', pct: 50 };
     case 'dette': return { op: 'dette', montant: 240 };
+    case 'refuserLePret': return { op: 'refuserLePret', refus: 'interet' };
     case 'identiteDEmprunt': return { op: 'identiteDEmprunt', pourLaProchaineAventure: 'pendant' };
     case 'delit': return { op: 'delit', gravite: 'mineur' };
     case 'delitSolde': return { op: 'delitSolde', issue: 'acquitte' };

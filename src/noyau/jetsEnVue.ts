@@ -121,6 +121,7 @@ import {
   type FaitDeDesignation,
   type FaitDeJauge,
   type FaitDeNiveauDeCarriere,
+  type FaitDuPret,
   type IssueDeMaladie,
   type IssueDObjet,
   type MitigationDesBlessures,
@@ -350,6 +351,19 @@ export interface DetailDeStanding {
 export interface DetailDeGages {
   /** Présent si le membre part : `impaye`, `escroc` ou, attaché à sa région, au `voyage` de sa compagnie. */
   depart?: 'impaye' | 'escroc' | 'voyage';
+}
+
+/**
+ * Le détail d'une conséquence de genre `pret`. ADE3 07 l.13-29
+ */
+export interface DetailDePret {
+  /** Le geste du prêt : l'emprunt, le remboursement, l'intérêt payé, manqué, ou majoré. */
+  geste: FaitDuPret['geste'];
+  creancier: string;
+  /** Ce qui reste dû, après un remboursement. */
+  reste?: number;
+  /** Les intérêts impayés, après un intérêt manqué. */
+  impayes?: number;
 }
 
 /**
@@ -593,6 +607,8 @@ export type DetailDeConsequence =
   | DetailDePossession
   /** Genre `gages`. */
   | DetailDeGages
+  /** Genre `pret`. */
+  | DetailDePret
   /** Genre `logement`. */
   | DetailDeLogement
   /** Genre `ouvrage`. CRB 048 l.163-169 ; LDB 23 l.76 */

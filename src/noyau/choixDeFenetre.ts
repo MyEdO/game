@@ -74,7 +74,8 @@ import { bourseOf } from '../engine/bourse';
 import { resoudreLePrix } from './bourseFlow';
 import type { FavorLevel } from '../engine/favor';
 import { refKey } from '../engine/careerSlots';
-import { competencesDeLAtelier, entrepriseDe, entrepriseDuHeros, sourcesARelever, sourcesDeLEntreprise } from './entreprises';
+import { creanceDuHeros } from './creances';
+import { competencesDeLAtelier, entrepriseDuHeros, sourcesARelever, sourcesDeLEntreprise } from './entreprises';
 import { interludeCatalog } from './interlude/catalogue';
 import { activiteDeLEdition } from './verdictsDInterlude/accueil';
 import {
@@ -533,15 +534,11 @@ const sourcesDeLaComposition = (s: Jeu, pid: IdDeHeros | undefined, cat: Catalog
   const aRelever = developpeLEntreprise(lu.def) ? sourcesARelever(etat, ref) : undefined;
   return aRelever ? { ...lu, sources: aRelever.sources, carriere: false } : null;
 };
-/** Ce que règlent les investisseurs d'une Entreprise endettée à la clôture : payer, refuser l'intérêt, renier la dette.
+/** Ce que règle un débiteur à la clôture : payer, refuser l'intérêt, renier la dette.
  *  ADE3 07 l.23, l.29 */
 const REFUS_DE_LA_DETTE = ['aucun', 'interet', 'dette'] as const;
-/** L'Entreprise endettée dont le héros `pid` de l'interlude est investisseur (`entrepriseDuHeros`). ADE3 07 l.23 */
-const entrepriseEndettee = (s: Jeu, pid: IdDeHeros | undefined) => {
-  const ref = pid === undefined || !s.interlude?.perHero[pid] ? undefined : entrepriseDuHeros(s, pid);
-  const e = ref && entrepriseDe(s, ref);
-  return e?.dette ? e : undefined;
-};
+/** Ce que doit le héros `pid` de l'interlude (`creanceDuHeros`). ADE3 07 l.23 */
+const creanceAReglerPar = (s: Jeu, pid: IdDeHeros | undefined) => (pid === undefined || !s.interlude?.perHero[pid] ? undefined : creanceDuHeros(s, pid));
 const SORT = aCout({ lue: duCatalogue, liste: (h: Combatant, def: ActivityDef, s, _c, cat) => ciblesDActivite({ ...s, catalogue: cat }, h, def).sorts, valeur: cleDuSortAApprendre, libelle: (x, cat) => refLabel('spells', { id: x.spell.id, ...(x.domaine ? { spec: x.domaine } : {}) }, undefined, cat), cout: (x) => (x.cost === undefined ? null : { px: x.cost }) });
 /** Les Sorts que lie l'ouvrage composé (`sortsALier`), ou l'artisan qui le fait (`sortsEnCommande`). ADE II 04 l.400 ; VDM 12 l.73 */
 const SORT_LIE: CibleDeLaComposition<EntreeDuDataset<'spells'>> = {
@@ -997,8 +994,8 @@ export const OUVERTS_DU_CHOIX = {
       }) : [];
     }, (s, pid, cat) => financee(s, pid, cat)?.c.competence ?? null),
     // ADE3 07 l.23, l.29
-    refus: reglage('interlude', 'refus', (s, pid) => (entrepriseEndettee(s, pid) ? REFUS_DE_LA_DETTE.map((v) => ouverte(v, garanti(libelleDuLitteral(v, 'refus'), v, 'refus de la dette'))) : []),
-      (s, pid) => { const e = entrepriseEndettee(s, pid); return e ? e.refus ?? 'aucun' : null; }),
+    refus: reglage('interlude', 'refus', (s, pid) => (creanceAReglerPar(s, pid) ? REFUS_DE_LA_DETTE.map((v) => ouverte(v, garanti(libelleDuLitteral(v, 'refus'), v, 'refus de la dette'))) : []),
+      (s, pid) => { const c = creanceAReglerPar(s, pid); return c ? c.refus ?? 'aucun' : null; }),
     // ADE3 06 l.40, l.46 ; ADE3 09 l.47
     source: reglage('interlude', 'source', (s, pid, cat) => {
       const lu = sourcesDeLaComposition(s, pid, cat);
