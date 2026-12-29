@@ -2259,6 +2259,12 @@ export function facesMoyennes(naitre: (des: SourceDeDes) => void): FacesDeNaissa
   return Object.fromEntries(jets().map(({ cle, spec: { n, sides } }) => [cle, Math.round((n * (sides + 1)) / 2)]));
 }
 
+/** La source `des` où l'individu d'id `id` garde les dés de l'identité `identite` : chaque clé qui nomme l'un se lit sous
+ *  l'autre. MyEdO/game#7945 */
+export const sourceSousIdentite = (des: SourceDeDes, id: string, identite: string): SourceDeDes =>
+  // eslint-disable-next-line murs/marques -- MyEdO/game#7945 : la porte renomme les flux de sa propre source, sans en frapper une autre (cf. JSDoc de `SourceDeDes`).
+  ((cle: string) => des(cle.split(id).join(identite))) as SourceDeDes;
+
 /** La source sans dé : lève `DeSansPorte` au premier dé demandé. */
 export const sourceSansDe: SourceDeDes = frapperUneSource((jet) => { throw new DeSansPorte(jet.flux, jet.libelle); });
 

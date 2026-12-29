@@ -33,7 +33,7 @@ export type { Get } from './flowTypes';
 export type { Jeton } from './plateforme';
 export { horlogeVirtuelle, PLAFOND_DE_REPRISES, type Programme } from './horlogeVirtuelle';
 export { integritesDeLieu } from './integrite';
-export { argsAvecIntentionLocale, porteesDuTour } from './localIntent';
+export { argsAvecIntentionLocale, armedIntentPortee, porteesDuTour } from './localIntent';
 export { marcheDe, routeDuTrace } from './conduiteDeCoque';
 export { previewAttack } from './combat/apercu';
 export { activeCombatant } from './combat/arme';
@@ -410,6 +410,7 @@ export {
   type PorteeDeComposition,
 } from './apparence/composition';
 export {
+  couleursTirees,
   formeDuCombattant,
   porteeDuCombattant,
   vehiculeDuCombattant,
@@ -720,6 +721,7 @@ export {
 } from './codex/session';
 export { CODEX_GROUPS, categoryByKey, codexGroupLabel, codexLookupById } from './codex/registry';
 export { type CodexItem, type CodexRow } from './codex/fiche';
+export { faitsDeLancement } from './codex/categories/magie';
 export { tokenizeLinks } from './codex/relations';
 export { buildingsMeta } from './monde/buildings';
 export { FACADE_APPEARANCE_IDS, apparencesDeLOuverture } from './monde/facades';
@@ -1065,7 +1067,13 @@ export {
   type DeDeTable,
   findTableEntry,
 } from '../engine/tables';
-export { charAbr, displayLabelForSex, refLabel as refLabelSousCatalogue, sexeDuPorteur } from '../data/schemas/catalogue/libelles';
+export {
+  careerLabelFor as careerLabelForSousCatalogue,
+  charAbr,
+  displayLabelForSex,
+  refLabel as refLabelSousCatalogue,
+  sexeDuPorteur,
+} from '../data/schemas/catalogue/libelles';
 export { maniementDeLaForme } from './animation';
 export type { VerrouDesMots } from './lexique';
 export {
@@ -1121,6 +1129,7 @@ export {
   recrueDeLaCarriere,
   tiragesDeTalentAFaire,
   withCareer,
+  withClasse,
   withSpecies,
   type CreatorDraft,
   type StepId,

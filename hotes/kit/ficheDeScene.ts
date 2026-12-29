@@ -27,6 +27,8 @@ export interface VueDeLaFiche {
   onglet: OngletDeFiche;
   /** La chose ouverte à droite (`FicheOuverte.objet`). */
   objet?: string;
+  /** Le joueur l'a pressée : au téléphone, une chose ouverte d'office reste repliée. */
+  pressee: boolean;
   /** Le geste à choix que le joueur a déroulé, vide sans lui. */
   deroule: string;
   refus: string | null;
@@ -36,7 +38,7 @@ export interface VueDeLaFiche {
 const MOTS = {
   blessures: 'Blessures', sur: 'sur', px: 'PX', aDepenser: 'PX à dépenser', qualites: 'Talents et traits', moment: 'En ce moment', rapides: 'Sous la main en bataille',
   libre: 'Libre', armure: 'Armure portée', biens: 'Ses biens', vide: 'Rien', sorts: 'Sorts', caracs: 'Caractéristiques', competences: 'Compétences', talents: 'Talents', traits: 'Traits',
-  notes: 'Notes', test: 'Au Test', garder: 'Garder', ferme: 'Impossible pour le moment',
+  notes: 'Notes', test: 'Au Test', garder: 'Garder', ferme: 'Impossible pour le moment', fermer: 'Fermer',
 };
 /** Le score à partir duquel une Compétence se lit en vert. */
 const BON_SCORE = 70;
@@ -273,8 +275,8 @@ const faits = (toutes: readonly Puce[]): string => (toutes.length > 1 && toutes.
   ? scoresDeScene(toutes.map((p) => ({ valeur: p.valeur!, nom: p.libelle })), Math.min(4, toutes.length))
   : toutes.length ? `<dl class="gs-faits">${toutes.map((p) => `<div><dt>${esc(p.libelle)}</dt><dd>${esc(p.valeur ?? '')}</dd></div>`).join('')}</dl>` : '');
 
-/** Le panneau de la chose `v` : ce qu'elle est, ce qu'en dit le livre, le calcul de son Test, ses gestes, puis `appel` ; `plan` : celui de l'onglet Progression. */
-function chose(v: Entite, { scene, objet, deroule, onglet }: Omit<VueDeLaFiche, 'refus'>, plan: Bouton | undefined, cle: string, appel: string, d: DessinsDeLHote): string {
+/** Le panneau de la chose `v` : ce qu'elle est, ce qu'en dit le livre, le calcul de son Test, ses gestes ; `plan` : celui de l'onglet Progression. */
+function chose(v: Entite, { scene, objet, deroule, onglet }: Omit<VueDeLaFiche, 'refus'>, plan: Bouton | undefined, cle: string, d: DessinsDeLHote): string {
   const page = v.page?.elements ?? [];
   const lignes = page.filter((e) => e.type === 'ligne');
   const sous = elementDe(page, 'ligne', 'sous')?.texte, texte = elementDe(page, 'ligne', 'texte')?.texte, source = elementDe(page, 'ligne', 'source')?.texte;
@@ -296,12 +298,13 @@ function chose(v: Entite, { scene, objet, deroule, onglet }: Omit<VueDeLaFiche, 
     fermes,
     source ? `<p class="gs-source">${esc(source)}</p>` : '',
   ].join('');
-  return panneauDeScene({ titre: v.nom, sousTitre: sous, corps, pied: pied + appel, cle: `${cle}/${objet}/${deroule}` }, d);
+  return panneauDeScene({ titre: v.nom, sousTitre: sous, corps, pied, cle: `${cle}/${objet}/${deroule}` }, d);
 }
 
-/** Les places de la fiche : lui en pied, ses mesures, ses onglets, la page ouverte, le panneau. */
-const auxPlaces = ({ pied, mesures, onglets, page, panneau, cle }: { pied: string; mesures: string; onglets: string; page: Page; panneau: string; cle: string }): string =>
-  `${onglets}<div class="gs-lecture" data-cle="${esc(cle)}"><div class="gs-lui">${pied}<div class="gs-mesures">${mesures}</div></div><div class="gs-en-tete">${page.tete}</div><div class="gs-page" data-cle="${esc(cle)}">${page.corps}</div></div>${panneau}`;
+/** Les places de la fiche : lui en pied, ses mesures, ses onglets, la page ouverte, à droite le panneau, que `replier` ferme au téléphone (`null` : ouvert d'office, il y reste replié ; vide : toujours là), et `appel` dessous. */
+interface Places { pied: string; mesures: string; onglets: string; page: Page; panneau: string; replier: string | null; appel: string; cle: string }
+const auxPlaces = ({ pied, mesures, onglets, page, panneau, replier, appel, cle }: Places): string =>
+  `${onglets}<div class="gs-lecture" data-cle="${esc(cle)}"><div class="gs-lui">${pied}<div class="gs-mesures">${mesures}</div></div><div class="gs-en-tete">${page.tete}</div><div class="gs-page" data-cle="${esc(cle)}">${page.corps}</div></div><div class="gs-a-droite${replier === null ? ' d-office' : ''}">${replier ? `<button type="button" class="gs-replier" aria-label="${MOTS.fermer}" ${replier}>×</button>` : ''}${panneau}${appel}</div>`;
 
 /** Le dossier du bien `bien` (`dossier/<uid>`) aux places de la fiche : ses volets en onglets, son profil et ses jauges sous son dessin. */
 function dossierDeScene(bien: Entite, deroule: string, d: DessinsDeLHote): string {
@@ -315,7 +318,7 @@ function dossierDeScene(bien: Entite, deroule: string, d: DessinsDeLHote): strin
   const modele = elementDe(infos, 'puce', 'modele')?.valeur;
   const cle = `${bien.id}/${contenu?.id}/${contenu?.nom}`;
   return auxPlaces({
-    cle,
+    cle, replier: '', appel: '',
     pied: porteur ? piedDeScene(porteur, undefined, d) : `<span class="gs-pied gs-dessin">${dessin ? picto(d.icone(dessin.icone)) : ''}</span>`,
     mesures: jauges.map((j) => (j.id === 'blessures' ? mesureDeScene({ nom: j.libelle, valeur: j.texte, barre: vieDeScene([j.courant, j.max]) }) : mesure(j.libelle, j.courant, j.max, j.texte))).join('')
       + scoresDeScene(puces(partie('profil')?.elements ?? []).map((p) => ({ valeur: p.valeur ?? '–', nom: p.libelle })), 7),
@@ -345,18 +348,18 @@ export function corpsDeLaFiche(v: Omit<VueDeLaFiche, 'refus'>, d: DessinsDeLHote
   if (bien) return dossierDeScene(bien, v.deroule, d);
   const parcours = elementDe(lue.section('parcours'), 'entite', 'carriere')?.elements ?? [];
   const blessures = elementDe(porteur.elements, 'jauge', 'blessures'), px = elementDe(porteur.elements, 'puce', 'experience');
-  const chiffres: ScoreDeScene[] = [
-    ...zones['fiche.profil'].filter((p) => p.id !== 'profil/b').map((p) => ({ valeur: p.valeur ?? '', nom: p.libelle, attrs: gesteDeLaPuce(p), tenue: p.ton === 'reussite' })),
-    ...puces(porteur.elements).filter((p) => p.id.startsWith('reserve/')).map((p) => ({ valeur: p.valeur ?? '', nom: p.libelle })),
-  ];
+  const chiffres: ScoreDeScene[] = zones['fiche.profil'].filter((p) => p.id !== 'profil/b').map((p) => ({ valeur: p.valeur ?? '', nom: p.libelle, attrs: gesteDeLaPuce(p), tenue: p.ton === 'reussite' }));
+  const reserves = puces(porteur.elements).filter((p) => p.id.startsWith('reserve/'));
+  const plan = elementDe(parcours, 'bouton', 'suivre-le-plan');
   const ouvertAuVolet = scene.arme ?? objet;
   const cle = `${porteur.id}/${ouverte?.o}`;
   return auxPlaces({
-    cle, pied: piedDeScene(porteur.id, undefined, d),
-    mesures: (blessures ? mesure(MOTS.blessures, blessures.courant, blessures.max, undefined, ouvrir('profil/b')) : '') + scoresDeScene(chiffres, chiffres.length > 14 ? 8 : 7),
+    cle, appel, replier: v.pressee ? joue({ fiche: { porteur: porteur.id } }) : plan && ouverte?.o === 'progression' ? '' : null, pied: piedDeScene(porteur.id, undefined, d),
+    mesures: (blessures ? mesure(MOTS.blessures, blessures.courant, blessures.max, undefined, ouvrir('profil/b')) : '') + scoresDeScene(chiffres, 7)
+      + (reserves.length ? `<dl class="gs-reserves">${reserves.map((p) => `<div><dt>${esc(p.libelle)}</dt><dd>${esc(p.valeur ?? '')}</dd></div>`).join('')}</dl>` : ''),
     onglets: ongletsDeScene(pages.map(({ o, page }) => ({ nom: o === 'progression' && !page.tete ? MOTS.notes : ONGLETS[o], marque: o === 'progression' && Number(px?.valeur) > 0 ? `${px!.valeur} ${MOTS.aDepenser}` : undefined, attrs: `data-onglet-de-fiche="${o}"`, tenue: o === ouverte?.o }))),
     page: ouverte?.page ?? { tete: '', corps: '' },
-    panneau: ouvertAuVolet ? chose(ouvertAuVolet, { ...v, onglet: ouverte?.o ?? v.onglet }, elementDe(parcours, 'bouton', 'suivre-le-plan'), cle, appel, d) : appel && panneauDeScene({ corps: '', pied: appel }, d),
+    panneau: ouvertAuVolet ? chose(ouvertAuVolet, { ...v, onglet: ouverte?.o ?? v.onglet }, plan, cle, d) : '',
   });
 }
 

@@ -1044,13 +1044,6 @@ function texteDuJet(e: Jet): string {
   });
 }
 
-/** L'issue d'une opposition vue du défenseur, sur les trois verdicts (LDB 12 l.160). */
-const ISSUE_DE_L_OPPOSITION = {
-  defenseur: 'casc.opposedResists',
-  attaquant: 'casc.opposedPrevails',
-  egalite: 'casc.opposedTie',
-} as const satisfies Record<Extract<EntreeDuJournal, { sorte: 'opposition' }>['vainqueur'], MsgKey>;
-
 /** Le libellé d'un camp d'opposition : son sujet, précisé de la donnée qui le déclenche. */
 const libelleDuCampOppose = (s: SujetDuCamp): string =>
   ('teste' in s && s.precision ? stepDetail(nomDuTeste(s.teste), libelleDeLaSource(s.precision)) : nomDuSujet(s));
@@ -1061,7 +1054,7 @@ function texteDeLOpposition(e: Extract<EntreeDuJournal, { sorte: 'opposition' }>
   return t('casc.opposedTrace', {
     who: a.nom, label: libelleDuCampOppose(a.sujet), roll: a.roll, target: a.cible, dr: drDuCamp(a, a.dr),
     who2: d.nom, label2: libelleDuCampOppose(d.sujet), roll2: d.roll, target2: d.cible, dr2: drDuCamp(d, d.dr),
-    issue: t(ISSUE_DE_L_OPPOSITION[e.vainqueur]),
+    issue: e.vainqueur === 'egalite' ? t('casc.opposedTie') : t('casc.opposedPrevails', { nom: e[e.vainqueur].nom }), // LDB 12 l.160
   });
 }
 

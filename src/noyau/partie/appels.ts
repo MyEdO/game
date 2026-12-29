@@ -155,6 +155,12 @@ export function brancheePour(a: AppelsDeLaPartie, geste: string): void {
   brancher(a);
 }
 
+/** Suspend la partie entre deux appels (`ProprietaireDuJeu.suspendre`). MyEdO/game#7945 */
+export function suspendre(a: AppelsDeLaPartie): void {
+  ouvertePour(a, 'suspendre');
+  a.proprietaire.suspendre();
+}
+
 export function fermer(a: AppelsDeLaPartie): void {
   ouvertePour(a, 'fermer');
   a.ouverte = false;

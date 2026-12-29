@@ -80,6 +80,7 @@ import {
   meneurDuMonde,
   stepInteraction,
   casesDeLaPose,
+  armedIntentPortee,
   porteesDuTour,
   tileFromKey,
   campDuGroupe,
@@ -921,6 +922,8 @@ function horsCarteEnVue(terrain: string | null, cat: Catalogue): TerrainEnVue['h
 
 /** La clé d'une case de la scène (`tileKey`) : celle d'une case à jouer (`casesAtteignables`) et d'une case dessinée. */
 export const cleDeLaCase = (x: number, y: number, z: number): string => tileKey(x, y, z);
+/** La case d'une clé (`cleDeLaCase`). */
+export const caseDeLaCle = (cle: string): Pt => tileFromKey(cle);
 
 /** La hauteur d'affichage de chaque case de chaque couche (`TerrainEnVue.hauteursParCouche`), des cases `couches` de
  *  chaque couche, rangée par rangée. */
@@ -1358,6 +1361,14 @@ function laCarteAttend(etat: EtatPourLaProjection): boolean {
 export function consigneDeLaCarte(etat: EtatPourLaProjection): string | null {
   const attendue = etatDeLaBarre(etat).forme === 'spectatrice' ? null : consigneDuCiblage(() => etat);
   return attendue && t('consigne.phase', { phase: attendue.phase, consigne: t(attendue.consigne) });
+}
+
+/** Ce que le geste `arme` de l'actif, nommé à sa barre, attend du joueur : sa cible, d'aller en prendre une s'il n'y en a aucune (`vises`), ou l'endroit où il se joue ;
+ *  `null` sans geste armé. */
+export function consigneDuGesteArme(etat: EtatPourLaProjection, arme: { libelle: string } | undefined, vises: boolean): string | null {
+  if (!arme || (etat.localIntent === null && !etat.battle?.action) || etatDeLaBarre(etat).forme === 'spectatrice') return null;
+  const portee = armedIntentPortee(() => etat), auSol = portee === 'portee-mouvement' || portee === 'portee-course' || portee === 'portee-saut';
+  return t('consigne.phase', { phase: arme.libelle, consigne: t(auSol ? 'consigne.endroit' : vises ? 'consigne.cible' : 'consigne.sansCible') });
 }
 
 /** Ce que l'actif peut faire du sol de la scène au déplacement libre (`solDuTour`) ; `null` hors du tour du joueur (par

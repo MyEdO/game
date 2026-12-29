@@ -99,9 +99,10 @@ export const viser = (s: SceneMontee) => {
   const [x, y] = [s.taille.l / 2 - vu[0] * k, s.taille.h * HAUTEUR_DU_MENEUR[s.parle ? 'parle' : 'libre'] - vu[1] * k];
   if (s.plateau.style.getPropertyValue('--k') !== String(k)) {
     s.plateau.style.setProperty('--k', String(k));
-    // Le navigateur garde le dessin d'un calque à l'échelle où il l'a peint : une fois la vue tenue, il le repeint.
+    // Le navigateur garde le dessin d'un calque à l'échelle où il l'a peint : une fois la vue tenue, il le repeint, si elle est encore là.
     clearTimeout(s.nette);
     s.nette = setTimeout(() => {
+      if (!s.champ.isConnected) return;
       s.champ.classList.add('a-repeindre');
       requestAnimationFrame(() => requestAnimationFrame(() => s.champ.classList.remove('a-repeindre')));
     }, NETTE_MS);

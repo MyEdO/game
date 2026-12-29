@@ -1,7 +1,7 @@
 /** La création pas à pas d'un personnage dans l'atelier, un outil sans partie : la création hors du groupe d'une partie jetable, en scène (`creationDeScene`), le dé
  *  qu'elle jette devant elle, fermée avec elle. MyEdO/game#7427, MyEdO/game#7945 */
 import { zonesDeLEcran } from '../../src/hote/ecran/ensemble';
-import type { Jeu, PanneauDeLHote } from '../../src/hote/elements';
+import type { CreationOuverte, Jeu, PanneauDeLHote } from '../../src/hote/elements';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { jouerLeJeu, refusDesResultats, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { PROJECTION_SANS_BORNE, projeter } from '../../src/hote/projection';
@@ -17,16 +17,20 @@ import { gesteALaTouche, lacherALaSouris, nomDeLaTouche, presserDevant, repondAE
 /** Le brouillon d'une création en cours, tel que l'état d'une partie le porte. */
 type Brouillon = NonNullable<ReturnType<PartieDeLHote['partie']['etat']>['creation']>['brouillon'];
 
-/** La création à mener : la partie jetable qui la porte, le brouillon où elle s'ouvre, le `panneau` où elle avait été
- *  laissée, et ce qui reçoit son brouillon et son panneau à sa fin : engagée, laissée en route, ou intacte depuis son ouverture. */
+type Page = CreationOuverte['page'];
+
+/** La création à mener : la partie jetable qui la porte, le brouillon où elle s'ouvre, la `page` où elle avait été
+ *  laissée ; ce qui suit son brouillon et sa page dès qu'elle a changé, et ce qui les reçoit à sa fin : engagée, laissée
+ *  en route, ou intacte depuis son ouverture. */
 export type FinDeLaCreation = 'engagee' | 'laissee' | 'intacte';
-export interface CreationAMener { partie: PartieDeLHote; brouillon: Brouillon; panneau?: PanneauDeLHote; sortir: (brouillon: Brouillon, fin: FinDeLaCreation, panneau: PanneauDeLHote) => void }
+export interface CreationAMener { partie: PartieDeLHote; brouillon: Brouillon; page?: Page; suivre: (brouillon: Brouillon, page: Page) => void; sortir: (brouillon: Brouillon, fin: FinDeLaCreation) => void }
 
 /** Les créations menées sous `conteneur`, l'une après l'autre, sur une seule page dont chaque vue est posée par
  *  `poserLaVue`. Rend ce qui en ouvre une et dit le refus de son ouverture, sa partie fermée ; `null` ouverte. */
 export function creationDAtelier(conteneur: HTMLElement, poserLaVue: ReturnType<typeof installerLaPage>): (c: CreationAMener) => string | null {
   let menee: CreationAMener | undefined;
   let intact = '';
+  let touchee = false;
   let panneau: PanneauDeLHote = null;
   // Ce que le joueur regarde à l'étape ; vide, ce qu'elle a retenu.
   let regarde = '', refus: string | null = null;
@@ -42,19 +46,19 @@ export function creationDAtelier(conteneur: HTMLElement, poserLaVue: ReturnType<
     poserLEcran(etape, monterLeGabarit('creationDeScene', { zones, regarde, refus, seule: true }, dessins), { apres: poserLaVue });
     etape.querySelector('.gs-etapes > .tenu')?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
   };
-  const fermer = (brouillon: Brouillon, fin: FinDeLaCreation, laisse: PanneauDeLHote): void => {
+  const fermer = (brouillon: Brouillon, fin: FinDeLaCreation): void => {
     const { partie: o, sortir } = menee!;
     menee = undefined;
     page.afficher({ type: 'repos', refus: null });
     etape.replaceChildren();
     conteneur.hidden = true;
     o.partie.fermer();
-    sortir(brouillon, fin, laisse);
+    sortir(brouillon, fin);
   };
   const jouer = (jeu: Jeu): void => {
     if (!menee) return;
     const { partie: o } = menee;
-    const brouillon = o.partie.etat().creation!.brouillon, laisse = panneau;
+    const brouillon = o.partie.etat().creation!.brouillon;
     try {
       const coup = jouerLeJeu(o, jeu, panneau);
       refus = refusDesResultats(o, coup.resultats);
@@ -62,8 +66,11 @@ export function creationDAtelier(conteneur: HTMLElement, poserLaVue: ReturnType<
     } catch (e) {
       refus = e instanceof Error ? e.message : String(e);
     }
-    if (o.partie.etat().creation) return rendre();
-    fermer(brouillon, 'creation' in jeu && jeu.creation?.geste === 'engager' ? 'engagee' : jsonCanonique(brouillon) === intact ? 'intacte' : 'laissee', laisse);
+    const { creation } = o.partie.etat();
+    if (!creation) return fermer(brouillon, 'creation' in jeu && jeu.creation?.geste === 'engager' ? 'engagee' : jsonCanonique(brouillon) === intact ? 'intacte' : 'laissee');
+    touchee ||= jsonCanonique(creation.brouillon) !== intact;
+    if (touchee) menee.suivre(creation.brouillon, panneau && 'creation' in panneau ? panneau.creation.page : null);
+    rendre();
   };
   page.brancher(jouer);
   brancherLesElements(etape, jouer);
@@ -87,7 +94,7 @@ export function creationDAtelier(conteneur: HTMLElement, poserLaVue: ReturnType<
     try {
       const ouverture = jouerLeJeu(o, { type: NOM_DE_VERBE.ouvrirLaCreation, args: [{ horsGroupe: true }, brouillon] }, null);
       refus = refusDesResultats(o, ouverture.resultats);
-      if (refus === null) panneau = c.panneau ?? jouerLeJeu(o, { creation: { geste: 'ouvrir', args: [] } }, null).panneau;
+      if (refus === null) panneau = c.page !== undefined ? { creation: { page: c.page } } : jouerLeJeu(o, { creation: { geste: 'ouvrir', args: [] } }, null).panneau;
     } catch (e) {
       refus = e instanceof Error ? e.message : String(e);
     }
@@ -96,6 +103,7 @@ export function creationDAtelier(conteneur: HTMLElement, poserLaVue: ReturnType<
       return refus;
     }
     menee = c;
+    touchee = false;
     intact = jsonCanonique(o.partie.etat().creation!.brouillon);
     conteneur.hidden = false;
     rendre();

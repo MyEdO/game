@@ -49,7 +49,7 @@ describe('l’arme ouverte à la fiche en scène', () => {
     lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scenario, banc.getState().forgerUnId, catalogueDuBanc()));
     banc.setState((s) => ecrireActeur(s, s.party.map((h) => h.id), (h) => ({ ...h, conditions: [{ id: COND.extenue, value: 1 }] })));
     const etat = banc.getState();
-    return etat.party.filter((h) => porteurEnVue(etat, h.id)).flatMap((h) => ficheDuPorteur(etat, h.id)!.armes.map((arme, i) => ({ arme, vue: ficheEnScene(etat, { porteur: h.id, objet: `arme/${i}` })! })));
+    return etat.party.filter((h) => porteurEnVue(etat, h.id)).flatMap((h) => ficheDuPorteur(etat, h.id)!.armes.map((arme, i) => ({ arme, vue: ficheEnScene(etat, { porteur: h.id, objet: `arme/${i}` })!, bien: arme.uid ? ficheEnScene(etat, { porteur: h.id, objet: arme.uid }) : null })));
   }
 
   it('les parts de son Test font son score, chacune nommée', () => {
@@ -77,6 +77,7 @@ describe('l’arme ouverte à la fiche en scène', () => {
     for (const { arme, vue } of dites) expect(vue.textes.flatMap((x) => x.nom ?? [])).toEqual(arme.qualites.map((q) => q.libelle));
     const portees = armes.filter(({ arme }) => arme.uid);
     expect(portees.length).toBeGreaterThan(0);
+    for (const { vue, bien } of portees) expect(bien!.textes, 'la même chose lue parmi les Possessions').toEqual(vue.textes);
     for (const { vue } of portees) expect(vue.arme!.elements.some((e) => e.id === 'porter' || e.id === 'main')).toBe(true);
   });
 });

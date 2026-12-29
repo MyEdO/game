@@ -38,26 +38,6 @@ main[data-theme="atelier"] > .impression.a-mesurer { display: block; position: a
 .atelier .cadenas-de-carriere { display: inline-flex; gap: 4px; }
 .atelier .entree-du-statbloc { display: grid; grid-template-columns: minmax(0, 1fr) 130px 76px auto; gap: 6px; align-items: end; }
 .atelier .entree-du-statbloc > span { align-self: center; }
-/* les deux moitiés de la grille des Caractéristiques, et les bouts des lignes sous leur tête */
-.atelier .grilles { display: flex; }
-.atelier .grilles > table:first-child { flex: 7 1 0; }
-.atelier .grilles > table + table { flex: 6 1 0; }
-.atelier .grilles > table + table th:first-child { display: none; }
-.atelier .traits-du-pnj .ligne-de-liste > .champ:first-of-type { width: 120px; }
-.atelier .competences-du-pnj .ligne-de-liste > em.chiffres, .atelier .talents-du-pnj .ligne-de-liste > em.chiffres { width: 40px; text-align: center; }
-.atelier .ligne-de-liste > :is(.plaque[aria-label], .sans-retrait) { flex: none; width: 40px; }
-.atelier .bloc > :is(.ligne-de-liste, .tete-de-lignes) + .ligne-de-liste { margin-top: 0; }
-.atelier .tete-de-lignes { display: flex; justify-content: flex-end; gap: 8px; padding: 0 58px 0 10px; }
-.atelier .tete-de-lignes > .rub { flex: none; width: 40px; text-align: center; }
-.atelier .tete-de-lignes > .rub:first-child { width: 64px; }
-.atelier .en-deux-colonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 0 32px; margin-bottom: 8px; }
-.atelier .competences-du-pnj .mention { justify-content: center; min-width: 38px; }
-.atelier :is(.competences-du-pnj, .talents-du-pnj, .traits-du-pnj, .tenus) > .liste-a-choisir { max-width: 520px; }
-.atelier :is(.possessions, .sorts) { margin-bottom: 8px; }
-@media (min-width: 561px) {
-  .atelier .possessions td:nth-last-child(2) { width: 64px; }
-  .atelier :is(.possessions, .sorts) td:last-child { width: 40px; }
-}
 .atelier .reserve > summary { padding: 2px 0; }
 .atelier summary > .rub { display: inline-block; margin-left: 4px; }
 /* les dialogues */
@@ -93,12 +73,6 @@ main[data-theme="atelier"] > .impression.a-mesurer { display: block; position: a
 @media (max-width: 560px) {
   .atelier .carriere { grid-auto-flow: row; }
   .atelier .carriere > :is(.cadenas-de-carriere, .plaque) { grid-column: 1 / -1; justify-self: start; }
-  .atelier :is(.competences-du-pnj, .talents-du-pnj) .ligne-de-liste { height: auto; min-height: 44px; }
-  .atelier :is(.competences-du-pnj, .talents-du-pnj) .ligne-de-liste > .n { white-space: normal; }
-  .atelier :is(.competences-du-pnj, .talents-du-pnj) .ligne-de-liste:not(:has(> .liste-a-choisir)) { flex-wrap: nowrap; }
-  .atelier :is(.competences-du-pnj, .talents-du-pnj) .ligne-de-liste:not(:has(> .liste-a-choisir)) > .n { flex: 1 1 0; }
-  .atelier .grilles { flex-direction: column; gap: 6px; }
-  .atelier .grilles > table + table th:first-child { display: table-cell; }
 }
 /* la feuille entière tient dans la fenêtre du plus petit téléphone */
 @media (max-width: 360px) { .sortie-de-la-fiche > .papier { zoom: .84; } }

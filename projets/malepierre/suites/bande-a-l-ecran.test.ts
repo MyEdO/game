@@ -75,6 +75,12 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
     expect([p.tous('.gs-file > button').length, lu(), onglet()]).toEqual([p.gardee()!.party.length, 0, 'Combat']);
     const [score, ...parts] = p.tous('.gs-fiche .gs-corps > .gs-scores > span').map((e) => Number.parseInt(e.textContent!.replace('−', '-'), 10)).reverse();
     expect([p.$('.gs-fiche .gs-tuile[aria-pressed="true"] > span + span')!.textContent, parts.reduce((a, b) => a + b, 0)], 'le Test de l’arme, part après part').toEqual([`${score}Test`, score]);
+    const aDroite = () => [p.$('.gs-fiche .gs-a-droite')!.classList.contains('d-office'), !!p.$('.gs-fiche .gs-replier')];
+    expect(aDroite(), 'ouverte d’office, repliée au téléphone').toEqual([true, false]);
+    p.clic('.gs-fiche .gs-tuile[aria-pressed="true"]');
+    expect(aDroite(), 'pressée, elle se ferme').toEqual([false, true]);
+    p.clic('.gs-fiche .gs-replier');
+    expect(aDroite()).toEqual([true, false]);
     p.clic('.gs-fiche [data-onglet-de-fiche="possessions"]');
     p.clic('.gs-fiche [data-id="donner"]');
     expect(p.tous('.gs-fiche .gs-corps [data-id^="donner/"]').length, 'à qui donner, un membre par ligne').toBeGreaterThan(1);
