@@ -52,6 +52,7 @@ import {
   possessionLabel,
   tientSonSac,
 } from '../../engine/possession';
+import { nomDuCorps } from '../../engine/nom';
 import { estNavire } from '../../engine/coque';
 import { inanimateCombatant } from '../../engine/inanimate';
 import { hullArmourBonus, hullNavalTraits } from '../../engine/navalTraits';
@@ -66,7 +67,7 @@ import type { InventaireDAuteur, ObjetsLibres } from '../../data/schemas/defs-sc
 import { terrainAbsent } from './terrain';
 import { profilDuPorteur, randomizeChars, type PorteurDeFiche, CustomStatblock } from '../../engine/statblock';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
-import { apparencesObjetsDe, deciderApparencesDesArmes } from '../../engine/items/apparence';
+import { apparencesObjetsDe, choisirApparenceDObjet, deciderApparencesDesArmes } from '../../engine/items/apparence';
 import {
   armuresSousLesRegles,
   equipConflicts,
@@ -610,7 +611,7 @@ export function creatureToCombatant(creature: CreatureData, id: string, des: Sou
   const movement = (typeof creature.char.M === 'number' ? creature.char.M - apports.mouvement : 4) + (avecGabarits?.mouvement ?? 0); // facultatifs → liveTraits (effectiveMovement) ; TT 10 l.179, l.193, l.205
   const sansBlessures: Omit<Combatant, 'wounds'> = {
     id,
-    label: creature.label,
+    label: nomDuCorps(creature),
     creatureId: creature.id, // identité bestiaire STABLE, résolue par id (jamais par `name`)
     kind: 'ennemi',
     ...(liveTraits.length ? { liveTraits } : {}),
@@ -798,9 +799,14 @@ function equiperDeLInventaire(
   let n = 0;
   const flux = des(`dotations-de-fiche:${c.id}`);
   const fiche = doterLePorteur(resoudreLesDotations(refs, (de, ref) => totalDuDe(de, flux(de, nomAuDeDeLaDotation(ref, cat)))), () => `${c.id}-fiche-${n++}`, contexte, resolveTrapping, cat);
-  for (const o of fiche.items) o.possessionDeDepart = c.id;
+  const choisies = apparencesObjetsDe(c.appearanceOverride, c.creatureId, cat);
+  for (const o of fiche.items) {
+    o.possessionDeDepart = c.id;
+    const apparence = choisies[o.trappingId ?? '']?.id;
+    if (apparence !== undefined) choisirApparenceDObjet(o, apparence, resolveTrapping, cat);
+  }
   if (fiche.mentions) c.mentions = [...c.mentions ?? [], ...fiche.mentions];
-  const auteur = objetsDeLInventaire(inventaire, (t) => `${c.id}-objet-${t}`, apparencesObjetsDe(c.appearanceOverride, c.creatureId, cat), resolveTrapping, contexte, cat)
+  const auteur = objetsDeLInventaire(inventaire, (t) => `${c.id}-objet-${t}`, choisies, resolveTrapping, contexte, cat)
     .filter((o) => !armureDecriteParLeTrait.has(o.trappingId ?? ''));
   if (!c.items?.length && !fiche.items.length && !auteur.length) return;
 

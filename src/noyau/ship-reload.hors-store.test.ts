@@ -1,7 +1,7 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
-import type { Combatant, ShipPoste } from '../engine/types';
+import type { Combatant, ItemInstance, ShipPoste } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tomberLesDes } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
@@ -29,9 +29,11 @@ const marin = (id: string, pos = { x: 5, y: 5 }): Combatant =>
     skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 20 }], talents: [], weapons: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos });
 
+const BOULETS: ItemInstance = { uid: 'boulets', kind: 'ammo', label: 'Boulets', subType: 'munition-de-siege', qty: 4, qualities: [], enc: 0, equipped: false };
+
 /** Un poste de canon (Recharge 6) qui A TIRÉ : déchargé, à 5 DR de recharge cumulés (proche de la cible). */
 const firedPoste = (over: Partial<ShipPoste> = {}): ShipPoste =>
-  ({ side: 'tribord', loaded: false, reloadProgress: 5, crewIds: ['gunner'],
+  ({ side: 'tribord', loaded: false, reloadProgress: 5, crewIds: ['gunner'], ammo: [BOULETS],
     item: { uid: 'canon', label: 'Canon moyen', kind: 'distance', subType: 'armes-de-siege', weaponGroup: 'poudre-noire', damage: { flat: 14, plusBF: false }, range: 75, qualities: [{ id: 'recharge', value: 6 }] }, ...over }) as unknown as ShipPoste;
 
 const ship = (poste: ShipPoste): Combatant =>
@@ -151,7 +153,7 @@ describe('cycle bordée → recharge → re-bordée (MDG 54-77)', () => {
       skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 30 }], talents: [], weapons: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos: { x: 5, y: 5 } });
   const onePoste = (): ShipPoste =>
-    ({ side: 'tribord', loaded: true, crewIds: ['gunner'],
+    ({ side: 'tribord', loaded: true, crewIds: ['gunner'], ammo: [BOULETS],
       item: { uid: 'canon', label: 'Pierrier', kind: 'distance', subType: 'armes-de-siege', damage: { flat: 14, plusBF: false }, range: 75, qualities: [{ id: 'recharge', value: 1 }] } }) as unknown as ShipPoste;
   const cycleShip = (): Combatant =>
     combattantDeTest({ id: 'ship', label: 'Frégate', kind: 'heros', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille',

@@ -83,7 +83,6 @@ const RAW_KNOWN: Record<string, number> = {
   'projets/jeu-de-role/scenarios/arene.ts': 2,
   'projets/roguelite/balayage.ts': 1,
   'projets/roguelite/equilibrage.ts': 1,
-  'projets/roguelite/recette/commun.mjs': 3,
   'projets/roguelite/src/jeu/boutiques.ts': 1,
   'projets/roguelite/src/jeu/expedition.ts': 1,
 };

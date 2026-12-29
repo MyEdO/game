@@ -46,6 +46,7 @@ import { betesALEntretien, ecrireActeur, estMembreHorsGroupe, inBattleId, posses
 import { betesALaBorne, dormirLaBete, idsDesBetesDuGroupe, journeeDesBetes, tenirLesEcuries } from './entretien/betes';
 import { fireWakeTriggers } from './clockHooks';
 import { auGite, campe, etapeResumeePour } from './entretien/journee';
+import { aLInterieur } from './sortiesDeLaScene';
 import { openSequence } from './rollSeam';
 import { t } from '../i18n';
 import { nightBands } from './nightBands';
@@ -113,13 +114,13 @@ const passerLAube = (ent: Entretien, d: number): void => {
   ent.lines.push(...fireWakeTriggers(ent.get, ent.set, dormeurs));
   camper(ent, d, aube);
 };
-/** Les Tests du camp de chaque compagnie au monde. LDB 09 l.552 ; Lustria 83 l.17 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.17 */
+/** Les Tests du camp de chaque compagnie au monde ; le groupe à l'intérieur d'un établissement (`aLInterieur`) ne campe pas. LDB 09 l.552 ; Lustria 83 l.17 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.17 */
 const camper = (ent: Entretien, d: number, aube: number): void => {
   for (const compagnie of ent.compagniesAuMonde) {
     const campeurs = ent.servicesDeLaReserve.flatMap(({ membre }) =>
       (ent.compagnieParHeros.get(membre.heros.id) === compagnie && d > vecuDe(ent, membre.heros.id).aube && campe(ent.get(), membre, aube) && !etapeResumeePour(ent.get(), membre.heros.id) ? [membre.heros] : []));
     if (compagnie === ent.etat.compagnieDuGroupe) {
-      if (ent.derniereNuitDuGroupe === d && d > ent.nuitDuGroupe) campeurs.unshift(...ent.party.filter((h) => !absent(ent, h) && !auGite(h, d)));
+      if (ent.derniereNuitDuGroupe === d && d > ent.nuitDuGroupe && !aLInterieur(ent.get())) campeurs.unshift(...ent.party.filter((h) => !absent(ent, h) && !auGite(h, d)));
       if (campeurs.length && !ent.aBord) ent.opts.onCamp(campeurs, d);
     } else if (campeurs.length) {
       openSequence(ent.get, ent.set, { title: t('step.campement'), icon: 'repos/campement', purpose: 'upkeep',

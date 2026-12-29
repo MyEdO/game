@@ -173,7 +173,7 @@ describe('#27 Forcer le rythme (MDG 61 l.58-68)', () => {
     get().partirEnVoyage('r1', 'mer', { rythme: 1, cadence: 'jourParJour' });
     const kinds = await runOneSeaDay();
     const refus = get().travelPlan!.log!.slice(-1)[0]!.lines.flatMap((l) => (l.entree.sorte === 'refus' ? [l.entree.raison] : []));
-    expect(refus.map((r) => humanizeRefus(r))).toEqual(['Personne dans le groupe ne peut tenter le Test de Voile (Cogue).']);
+    expect(refus.map((r) => humanizeRefus(r))).toEqual(['Personne dans le groupe ne peut tenter le Test de Voile (Cogue) : il faut d’abord apprendre cette Compétence.']);
     expect(kinds).not.toContain('mer-forcer-le-rythme');
     expect(kinds).not.toContain('mer-epuisement');
   });

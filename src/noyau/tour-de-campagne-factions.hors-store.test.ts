@@ -78,8 +78,8 @@ poserLaBibliothequeDuTour();
 /** La carte du tour, D à la guilde et clos d'une enceinte, les autres lieux à la ligue, et les scènes de son lancement : l'enceinte y porte l'assaut des camps `assauts`. MyEdO/game#7566 */
 const ENCEINTE = 'scene-enceinte';
 
-const carteALEnceinte = (clos = true): WorldMap => ({
-  ...carte(), places: carte().places.map((p) => (p.id === D && clos ? { ...p, assaut: { id: ENCEINTE as never } } : p.id === D ? p : { ...p, tenant: { faction: { id: LIGUE } } })),
+const carteALEnceinte = (clos: boolean | 'batie' = true): WorldMap => ({
+  ...carte(), ...(clos === 'batie' ? { enceinteBatie: { id: ENCEINTE as never } } : {}), places: carte().places.map((p) => (p.id === D && clos ? { ...p, ...(clos === 'batie' ? { services: [{ id: 'palissade', kind: { id: 'fortification' }, niveau: 1 }] as never } : { assaut: { id: ENCEINTE as never } }) } : p.id === D ? p : { ...p, tenant: { faction: { id: LIGUE } } })),
 });
 
 const scenesALEnceinte = (assauts: readonly ('groupe' | 'ennemis')[]): Scene[] => [
@@ -90,9 +90,9 @@ const scenesALEnceinte = (assauts: readonly ('groupe' | 'ennemis')[]): Scene[] =
   }),
 ];
 
-const lancerALEnceinte = (assauts: readonly ('groupe' | 'ennemis')[] = ['groupe', 'ennemis'], jeuOuvert: JeuOuvert = JEU) => {
+const lancerALEnceinte = (assauts: readonly ('groupe' | 'ennemis')[] = ['groupe', 'ennemis'], jeuOuvert: JeuOuvert = JEU, clos: true | 'batie' = true) => {
   const scenes = scenesALEnceinte(assauts);
-  return ouvrirLeLancement(ENTREES, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: carteALEnceinte(), narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
+  return ouvrirLeLancement(ENTREES, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: carteALEnceinte(clos), narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
 };
 
 describe('l’assaut d’un lieu clos (MyEdO/game#7566)', () => {
@@ -142,11 +142,11 @@ describe('l’assaut d’un lieu clos (MyEdO/game#7566)', () => {
     }
   });
 
-  it('une machine de siège que ses hommes servent lui ouvre le lieu clos à force égale ; sans la moitié de l’équipe, non (MyEdO/game#7632)', () => {
+  it.each([{ enceinte: 'd’auteur', clos: true as const }, { enceinte: 'bâtie (MyEdO/game#6075)', clos: 'batie' as const }])('devant une enceinte $enceinte, une machine de siège que ses hommes servent ouvre le lieu à force égale ; sans la moitié de l’équipe, non (MyEdO/game#7632)', ({ clos }) => {
     const sage = auxButs({ conquerir: 1 }, 12);
     const profils = jeuAuxProfils({ sage: { ...sage, ordres: { ...sage.ordres!, rapportMin: 2 / 3 } } });
     const visee = (hommes: number) => {
-      const o = lancerALEnceinte(undefined, profils);
+      const o = lancerALEnceinte(undefined, profils, clos);
       try {
         for (let i = 0; i < hommes; i++) poser(o, `Garde ${i}`, `g${i}`, D, GUILDE, false);
         const membres = Array.from({ length: hommes }, (_, i) => `l${i}`);
@@ -159,6 +159,23 @@ describe('l’assaut d’un lieu clos (MyEdO/game#7566)', () => {
       }
     };
     expect([visee(2), visee(3)]).toEqual([[false, false], [false, true]]);
+  });
+
+  it('des ailes, des griffes de fouisseur ou l’état d’Éthéré lui valent une machine : ses murs n’arrêtent pas qui les passe. AA 77 l.7 ; MyEdO/game#6075', () => {
+    const sage = auxButs({ conquerir: 1 }, 12);
+    const profils = jeuAuxProfils({ sage: { ...sage, ordres: { ...sage.ordres!, rapportMin: 2 / 3 } } });
+    const visee = (trait: string | null) => {
+      const o = lancerALEnceinte(undefined, profils, 'batie');
+      poser(o, 'Garde', 'g0', D, GUILDE, false);
+      const c = poserSous(o, 'Ligue', ['l0'], E, LIGUE, 'sage');
+      const r = rouvertAvec(o, (h) => (trait && h.id === 'l0' ? { ...h, traits: [...h.traits ?? [], { id: trait as never }] } : h), profils);
+      try {
+        return choixDeLIA(r, c).motif?.cible.lieu === D;
+      } finally {
+        r.partie.fermer();
+      }
+    };
+    expect([null, 'bestial', 'vol', 'grimpant', 'fouissement', 'ethere'].map(visee)).toEqual([false, false, true, true, true, true]);
   });
 });
 

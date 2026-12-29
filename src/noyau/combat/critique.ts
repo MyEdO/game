@@ -23,6 +23,7 @@ import type { Combatant, HitLocation, Weapon, EffectSource } from '../../engine/
 import { ev, prolonger } from '../combatLog';
 import type { CombatEvent } from '../combatLog';
 import { t as tr } from '../../i18n';
+import { gainDeLaVictoire } from '../../engine/elan';
 import { entreeDeFait, faitsDe } from '../../engine/faits';
 import type { Applique, FaitApplique, FaitDAvantage, FaitDObjet } from '../../engine/faits';
 import { tableDeLaCoque } from '../../engine/shipBuild';
@@ -68,7 +69,7 @@ import { actorIn, autresDuLien, inBattleId, porteurParId, possessionEnJeu, renco
 import { estLieeAuMaitre, partageLaVie } from '../../engine/possession';
 import { detruireLaPossession } from '../possessionsFlow';
 import { garanti } from '../../lib/garanti';
-import { campOf, effectivelyHostile, tireSesMunitions } from '../../engine/relations';
+import { campOf, effectivelyHostile } from '../../engine/relations';
 import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
 import { weaponWithAmmo, loadedAmmo } from '../../engine/items/munitions';
 import { blessuresDeCritiqueEnMoins, damageArmour, deviatableArmourAt, casserLaPieceBaclee } from '../../engine/items/usure';
@@ -180,14 +181,15 @@ export function marquerLeCoup(cible: Combatant, auteur: Combatant, arme: Weapon)
   cible.dernierCoup = { par: auteur.id, attaque: arme.type };
 }
 
-/** `onKill` sur `auteurId` s'il est debout et adversaire de `c`, qui note la victime (`misHorsDeCombat`), ses lignes
+/** Le gain d'Avantage de l'auteur à la mise hors de combat de `c` (`gainDeLaVictoire`), non à la mort de qui l'était déjà ; puis `onKill` sur `auteurId` s'il est debout et adversaire de `c`, qui note la victime (`misHorsDeCombat`), ses lignes
  *  sous l'auteur en tête de `parActeur` ; le type d'attaque est celui du coup d'arme de l'auteur (`dernierCoup`), absent d'une
- *  autre cause. LDB 85 l.17 ; #5347 */
-export function crediterLAuteur(get: Get, set: SetFn, c: Combatant, auteurId: string | null | undefined, parActeur: { actorId: string; lines: EntreeDuJournal[] }[]): void {
+ *  autre cause. LDB 14 l.205 ; LDB 85 l.17 ; #5347 */
+export function crediterLAuteur(get: Get, set: SetFn, bascule: 'horsDeCombat' | 'mort', c: Combatant, auteurId: string | null | undefined, parActeur: { actorId: string; lines: EntreeDuJournal[] }[]): void {
   const auteur = auteurId ? porteurParId(get(), auteurId) : undefined;
   if (!auteur || isOutOfAction(auteur, get().catalogue) || !effectivelyHostile(auteur, c)) return;
   auteur.misHorsDeCombat = [...(auteur.misHorsDeCombat ?? []), c.id];
-  const deLAuteur: EntreeDuJournal[] = [];
+  const victoire = bascule === 'horsDeCombat' ? campGain(get, auteur, gainDeLaVictoire(c), 'victoire') : null;
+  const deLAuteur: EntreeDuJournal[] = victoire ? [entreeDeFait(auteur, victoire)] : [];
   emitCombatEvent('onKill', { get, set, battle: get().battle, self: auteur, sink: (entree) => deLAuteur.push(entree), triggerCtx: { victim: c, ...(c.dernierCoup?.par === auteur.id ? { attackType: c.dernierCoup.attaque } : {}) } });
   parActeur.unshift({ actorId: auteur.id, lines: deLAuteur });
 }
@@ -1049,7 +1051,7 @@ export function battleAreaTargets(get: Get<JeuAvecCatalogue>): (qualite: Resolve
 /** Rayon (cases) de l'aire d'une pièce indirecte servie par `gunner` (munition CHARGÉE prise en compte —
  *  l'Explosion vient de la bombe), à l'échelle de la scène. Sert à dimensionner le placeur de case. */
 export function siegeBlastRadiusTiles(resolveTrapping: TrappingResolver, gunner: Combatant, weapon: Weapon, scene: Scene | null, cat: Catalogue = catalogueDuProcessus()): number {
-  const ammo = tireSesMunitions(gunner) ? loadedAmmo(resolveTrapping, gunner, weapon, cat) : undefined;
+  const ammo = loadedAmmo(resolveTrapping, gunner, weapon, cat);
   const eff = ammo ? weaponWithAmmo(weapon, ammo, cat) : weapon;
   return Math.max(0, ...resolveQualities(eff, cat).filter((r) => r.caps?.explosion || r.caps?.areaFire).map((r) => blastRadiusTiles(r, echelleDe(scene))));
 }

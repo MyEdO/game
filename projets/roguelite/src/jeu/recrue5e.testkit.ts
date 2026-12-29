@@ -8,7 +8,7 @@ import { ameliorer, identiteDuProfil, nouvellePartie, recrue, PROFILS, type Part
 import { JEU_DU_ROGUELITE, libelleDEspece, offreDAchat, progression, type CibleDuPas, type Coeur, type EtapeDuPlan } from '../noyau';
 import { composerLeJeu } from '../../../../src/hote/catalogue';
 import { byId, fabriqueLocale, type Combatant, type Intention } from '../../../../src/noyau';
-import { ouvrirLeBancDesAchats } from '../../recette/noyau.testkit';
+import { ouvrirLeBancDesAchats } from '../noyau.testkit';
 import { poserLaBourse, poserLesTrophees } from './bourse.testkit';
 
 /** La partie et sa recrue 5e, `xp` PX à dépenser. */

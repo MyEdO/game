@@ -1,6 +1,6 @@
 /**
- * `aiSelectLoadout` (combat/pieces), appelée de façon synchrone en tête de `runEnemyAI` : on lit le set actif
- * juste après l'appel. LDB 18 l.261
+ * `panoplieDeLIA` (combat/pieces), que l'IA prend par `prendreLaPanoplie` en tête de `runEnemyAI`, de façon synchrone : on lit le
+ * set actif juste après l'appel. LDB 18 l.261
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -98,7 +98,7 @@ describe('IA — sélection de loadout tir/mêlée (Chasseur fronde)', () => {
     const decharge = setup();
     const porteur = banc.getState().battle!.combatants.find((c) => c.id === decharge)!;
     const arbalete = itemFromTrappingById('arbalete', idsDeTest, undefined, undefined, CAT)!;
-    porteur.items = [...(porteur.items ?? []), arbalete];
+    porteur.items = [...(porteur.items ?? []), arbalete, itemFromTrappingById('carreau', idsDeTest, undefined, undefined, CAT)!];
     porteur.skills = [...porteur.skills, { id: 'projectiles', spec: 'arbalete', characteristic: 'capacite-de-tir', advances: 10 }];
     loadoutSetSlot(porteur, porteur.loadouts!.find((lo) => lo.id !== porteur.activeLoadoutId)!.id, 'main', arbalete.uid, CAT);
     runEnemyAI(banc.getState, banc.setState, decharge);
@@ -133,5 +133,20 @@ describe('IA — sélection de loadout tir/mêlée (Chasseur fronde)', () => {
     const egale = auxSets('arme-simple', 'dague');
     runEnemyAI(banc.getState, banc.setState, egale.id);
     expect(egale.tenue()).toContain('arme-simple');
+  });
+
+  it('un set déjà changé ce tour : il garde celui en main (`refusSetDejaChange`)', () => {
+    const { id, tenue } = auxSets('dague', 'arme-simple');
+    banc.setState({ battle: { ...banc.getState().battle!, loadoutSwapped: true } });
+    runEnemyAI(banc.getState, banc.setState, id);
+    expect(tenue()).toContain('dague');
+  });
+
+  it('la dernière flèche que sa fiche note tirée, un PNJ prend son arme de mêlée (#5052)', () => {
+    const { id } = auxSets('arc', 'epee');
+    const archer = banc.getState().battle!.combatants.find((c) => c.id === id)!;
+    archer.porteurDeFiche = { ref: 'hors-la-loi-dslf' };
+    runEnemyAI(banc.getState, banc.setState, id);
+    expect(banc.getState().battle!.combatants.find((c) => c.id === id)!.activeLoadoutId).toBe('epee');
   });
 });

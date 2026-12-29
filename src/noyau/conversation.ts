@@ -3,7 +3,7 @@ import type { DialogueTransition } from './pendings/dialogue';
 import { TIME_COST } from '../engine/timeCost';
 import { runFlow, refusDOuvrirLeFlow } from './effets/effets';
 import { cloturer } from './effets/suites';
-import { devisDeReponse, nomDeLInterlocuteur } from './dialogue';
+import { devisDeReponse, nomDeLInterlocuteur, repliqueDuNoeud } from './dialogue';
 import { prendreLOffreDuService } from './lieuFlow';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -58,7 +58,7 @@ function repondre(get: Get, set: Set, choix: string): void {
   // Test différé (`choice.flow` peut suspendre plus bas : le tour est déjà enregistré ici).
   const turn: DialogueTurn = {
     speaker,
-    nodeText: node.desc,
+    nodeText: repliqueDuNoeud(st, node),
     choiceText: choice.label,
     at: st.gameTime,
     sceneId: st.scene?.id,

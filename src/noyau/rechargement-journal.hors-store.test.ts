@@ -11,7 +11,7 @@ import { redigerLEntree } from '../hote/journal';
 import { seedBattleRng } from './battleRng';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { CombatEvent } from './combatLog';
-import type { Combatant, Weapon } from '../engine/types';
+import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
@@ -22,6 +22,9 @@ const arbalete = (indice: number): Weapon => ({
   uid: 'w-arb', label: 'Arbalète lourde', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 100,
   qualities: [{ id: 'recharge', value: indice }], subType: 'Arbalète', reload: indice, loaded: false, reloadProgress: 0,
 });
+
+/** De quoi la charger. */
+const carreaux = (): ItemInstance => ({ uid: 'carreaux', kind: 'ammo', label: 'Carreaux', subType: 'Arbalète', qty: 5, qualities: [], enc: 0, equipped: false });
 
 /** Le jet et la recharge que l'étape `recharge` de `id` a journalisés depuis `l0`. */
 const duRechargement = (b: Banc, id: string, l0: number): EntreeDuJournal[] =>
@@ -43,6 +46,7 @@ describe('Rechargement — l’entrée `etendu` dit le cumul vers l’Indice (LD
       banc = ouvrirLeBanc();
       const { H } = heroFaceAUnEnnemi(banc, testScene());
       H.weapons = [{ ...arbalete(3), reloadProgress: avant }];
+      H.items = [carreaux()];
       H.characteristics['capacite-de-tir'] = 30;
       H.resilience = 2;
       banc.setState({ battle: { ...banc.getState().battle! } });
@@ -82,6 +86,7 @@ describe('Rechargement — le jet n’entre au journal que sans témoin', () => 
   it('humain à la fenêtre : aucune entrée `jet`', () => {
     const { H } = heroFaceAUnEnnemi(banc, testScene());
     H.weapons = [arbalete(1)];
+    H.items = [carreaux()];
     banc.setState({ battle: { ...banc.getState().battle! } });
     seedBattleRng(1);
     const l0 = banc.getState().battle!.log.length;
@@ -94,6 +99,7 @@ describe('Rechargement — le jet n’entre au journal que sans témoin', () => 
     banc = ouvrirLeBanc({ cadence: 'rapide' });
     const { H } = heroFaceAUnEnnemi(banc, testScene());
     H.weapons = [arbalete(1)];
+    H.items = [carreaux()];
     banc.setState({ battle: { ...banc.getState().battle! } });
     seedBattleRng(1);
     const l0 = banc.getState().battle!.log.length;

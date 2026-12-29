@@ -253,7 +253,7 @@ describe('une réponse dit ce qui attendait le geste suivant, et qui tient la ma
     const cible = /^enemy-enc-dome-1 (.+?) · ennemi/m.exec(apercu.texte)?.[1];
     expect(cible, charge).toBeTruthy();
     expect(charge, 'la Charge nomme sa cible comme la vue la nomme').toContain(
-      redigerLEntree(entreeDeGeste({ id: 'sorciere', nom: 'Ilyanwe la Voilée' }, { verbe: 'joue', entite: { kind: 'action', id: 'charge' }, cible: { id: 'enemy-enc-dome-1', nom: cible! } })));
+      redigerLEntree(entreeDeGeste({ id: 'sorciere', nom: 'Ilyanwe la Voilée' }, { verbe: 'charger', cible: { id: 'enemy-enc-dome-1', nom: cible! } })));
   });
 });
 

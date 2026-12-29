@@ -45,6 +45,7 @@ import { sequenceAbandonOf } from './sequenceCore';
 import { feinteDuCoupEnAttente, tirImposeEnAttente } from './combat/environnement';
 import { localisationAuPalierEnAttente } from './combat/resolution';
 import { manoeuvreOfferte, tourbillonOffert } from './combat/arme';
+import { offreDeLEffort } from './combat/effort';
 import { distanceAChoisir, manoeuvreCourante } from './combat/manoeuvreDuNavire';
 import { candidatsDeLEtape, plusieursParticipants, rangeesAVoies } from './rollSeam';
 import { inBattleId } from './monde/combatants';
@@ -108,6 +109,8 @@ export interface ReglagesDuJet {
     voie: IdDeVoie;
     /** L'Avantage dépensé par la manœuvre de l'étape (`meta.avantage`), au moins 1. LDB 85 l.290 */
     avantage: number;
+    /** L'Avantage de groupe dépensé en Effort supplémentaire sur le Test de l'étape ; 0 : aucun. AA 84 l.35 */
+    effort: number;
     /** Le Domaine où l'étape focalise son Sort (`meta.domaine`) ou le lance (`effectiveSpellOf`). HEPG 35 l.29 ; HEPG 37 l.11 */
     domaine: IdDeDomaineDuLancement;
     /** La chanson de marin que l'étape entonne (`meta.chanson`). MDG 39 l.32-40 */
@@ -317,6 +320,7 @@ export const REGLAGES_DU_JET = {
     participants: { ...avant, portee: 'rangee', offre: offreDesParticipants },
     voie: { ...avant, portee: 'rangee', offre: offreDeLaVoie },
     avantage: { ...avant, portee: 'rangee', offre: offreDeLAvantage },
+    effort: { ...avant, portee: 'rangee', offre: (s) => offreDeLEffort(s) },
     domaine: { ...avant, portee: 'rangee', offre: offreDuDomaine },
     chanson: { ...avant, portee: 'rangee', offre: (s) => (chansonsDuChanteur(s).length < 2 ? 'nonOffert' : null) },
     acte: { ...avant, portee: 'rangee', offre: (s) => (s.battle ? offreDuSoin(s) : 'nonOffert') },

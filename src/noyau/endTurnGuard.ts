@@ -1,6 +1,8 @@
 import type { Combatant } from '../engine/types';
 import type { BattleState } from './etat';
 import type { PendingCleave } from './pendings/attaque';
+import type { RaisonDuRefus } from '../engine/journal';
+import { groupAdvantage } from '../engine/advantagePool';
 import { canTakeAction } from '../engine/conditions';
 import { focalisationRompueParLeTour, reserveAEvacuer } from '../engine/magic';
 import { casesParcourues } from './mount';
@@ -56,7 +58,16 @@ export const ouvrirLActionDePlus = (active: Combatant, battle: BattleState, cat:
 /** L'Action de `active` prise, et non perdue, un passif lui en offre-t-il une de plus à ce Round ? ADE II 21 l.236 ; LDB 41 l.76 ; LDB 50 l.81 */
 export function actionDePlusOfferte(active: Combatant, battle: BattleState, cat: Catalogue): boolean {
   const offertes = passiveMods(active, cat).filter(({ op }) => op.op === 'actionSupplementaire' && !op.quoi && !op.immediate && (op.round ?? battle.round) === battle.round).length;
-  return battle.acted && !battle.actionPerdue && battle.actionsImmediates?.reprise === undefined && offertes > (battle.actionsDePlus ?? 0) && canTakeAction(active, cat);
+  return battle.acted && !battle.actionPerdue && battle.actionsImmediates?.reprise === undefined && offertes > (battle.actionsDePlus ?? 0) - (battle.actionAchetee ? 1 : 0) && canTakeAction(active, cat);
+}
+
+/** Pourquoi `active` ne peut-il acheter une Action à la réserve d'Avantage (hors de son prix) ; `null`, il le peut : l'Action du Tour
+ *  prise, une seule fois par Tour, en mode groupe. AA 84 l.37 */
+export function refusDAcheterUneAction(battle: BattleState, active: Combatant, cat: Catalogue): RaisonDuRefus | null {
+  if (!groupAdvantage(cat)) return { motif: 'avantageIndividuel' };
+  if (battle.actionAchetee) return { motif: 'actionDejaAchetee' };
+  if (!battle.acted) return { motif: 'actionIntacte' };
+  return battle.actionPerdue || battle.actionsImmediates?.reprise !== undefined || !canTakeAction(active, cat) ? { motif: 'noExtraAction' } : null;
 }
 
 /** Finir le tour MAINTENANT gâcherait-il l'Action ? (elle est intacte et l'acteur peut encore agir, ou il en a une de plus à prendre) —

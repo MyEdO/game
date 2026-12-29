@@ -21,6 +21,9 @@ import { armesDuCombattant } from './equipementDessine';
 import { iconeDeLObjet } from './ficheDuPorteur';
 import { catalogueDu } from '../engine/catalogueDu';
 import { t } from '../i18n';
+import { chebyshev } from '../engine/grid';
+import { actionGate } from './actionRegistry';
+import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 
 const ARME = 'arme-de-banc';
 const BALLE = 'balle-de-banc';
@@ -71,6 +74,42 @@ describe('Test de rechargement : Recharge de l’arme fusionnée avec la munitio
     banc.getState().approvisionnerLArme(uids[munition], uids.arme);
     banc.getState().rechargerLArme(uids.arme);
     expect(etapeDuGenre(banc.getState, 'recharge')).toMatchObject({ extendedDrTarget: attendu, meta: { arme: uids.arme } });
+  });
+});
+
+describe('Recharge sans munition : rien à encocher (LDB 62 l.99, l.333 ; #5042)', () => {
+  const viderLeCarquois = () => {
+    const uids = tireur();
+    const H = banc.getState().battle!.combatants[0];
+    H.items = H.items!.filter((i) => i.uid === uids.arme);
+    return { uids, H };
+  };
+
+  it('le joueur : l’offre dit la munition qui manque et le verbe n’ouvre aucun Test', () => {
+    const { uids, H } = viderLeCarquois();
+    const s = banc.getState();
+    expect(actionGate('rechargement', { scene: s.scene, active: H, battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime, state: s }).reason).toMatchObject({ motif: 'sansMunition', arme: 'Arme de banc' });
+    s.rechargerLArme(uids.arme);
+    expect(etapeDuGenre(banc.getState, 'recharge')).toBeUndefined();
+  });
+
+  it.each([
+    ['à distance, le carquois vide, elle avance', false, { x: 6, y: 0 }, { recharge: false, enJoue: false, avance: true }],
+    ['au contact, le carquois vide', false, { x: 1, y: 0 }, { recharge: false, enJoue: false, avance: false }],
+    ['à distance, une balle en poche, elle recharge', true, { x: 6, y: 0 }, { recharge: true, enJoue: false, avance: false }],
+  ] as const)('l’IA : %s', (_cas, pourvue, foe, attendu) => {
+    if (pourvue) tireur();
+    else viderLeCarquois();
+    const [H, E] = banc.getState().battle!.combatants;
+    H.aiControlled = true;
+    E.pos = { ...foe };
+    jouerLeTourDeLIA(banc, E.id, H.id);
+    const { log, combatants } = banc.getState().battle!;
+    expect({
+      recharge: log.some(({ entree }) => entree.sorte === 'etendu'),
+      enJoue: log.some(({ entite }) => entite?.id === 'visee'),
+      avance: chebyshev(combatants[0].pos!, foe) < foe.x,
+    }).toEqual(attendu);
   });
 });
 

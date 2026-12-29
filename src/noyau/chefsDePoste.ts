@@ -11,6 +11,7 @@ import { groupeVoitLaGarde } from './renseignement';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import { paysDuLieu } from './paysDuLieu';
+import { peutRecruter } from './regieDesLieux';
 import { designeLeLieu, placeById } from './worldMap';
 import { auxPostes, avecLesHommes, nombreDHommes, POSTES_DU_LIEU, troupesDe, type PosteDuLieu } from '../engine/effectifs';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -176,7 +177,7 @@ export function entrainerLesPostes(get: Get, set: Set, debut: number): void {
 /** Les morts qu'un lieu remplace, à la clôture d'un tour parti à la minute `debut` : chaque semaine qu'il a franchie, chaque
  *  poste reçoit la part `remplacement-des-morts-pct` de ses hommes au complet, réduite à celle des habitants que la guerre y a laissés (`paysDuLieu`), un au moins, au plus ceux qui lui manquent, et
  *  au plus ce que sa milice, si elle est comptée, a encore d'hommes à lui donner, en recrues (`recrueDe`) ; fait `releve` au journal du tour. Un lieu
- *  dont la milice s'épuise, ou, sans milice, qu'un siège enferme (`estEnferme`), ne remplace plus personne. Valeur maison. MSRC 40 l.269 ; MyEdO/game#7672 */
+ *  dont la milice s'épuise, ou, sans milice, qu'un siège enferme (`estEnferme`), ne remplace plus personne, ni qui n'a pas de quoi les payer (`peutRecruter`). Valeur maison. MSRC 40 l.269 ; MyEdO/game#7672 */
 export function remplacerLesMorts(get: Get, set: Set, debut: number): void {
   const cat = catalogueDu(get());
   const part = regle('remplacement-des-morts-pct', cat);
@@ -189,7 +190,7 @@ export function remplacerLesMorts(get: Get, set: Set, debut: number): void {
       const dus = get().postesDesLieux[lieu]?.manquants ?? {};
       const complet = nombreDHommes(hommesDuLieuEntier(get(), lieu), homme.poste) + nombreDHommes(dus, homme.poste);
       const recrues = Math.min(nombre, semaines * Math.max(1, Math.ceil((complet * part * paysDuLieu(get(), lieu).habitants) / 10000)), effectif.milice ? nombreDHommes(effectif, 'milice') : estEnferme(get(), lieu) ? 0 : Infinity);
-      if (recrues === 0) continue;
+      if (recrues === 0 || !peutRecruter(get(), lieu, homme.poste)) continue;
       let reste = recrues;
       const sansEux = (effectif.milice ?? []).reduce((e, { id, count: n }) => {
         const pris = Math.min(reste, n);

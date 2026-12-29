@@ -109,7 +109,7 @@ describe('Porte-bouclier — réaction à coût d’Avantages (AA 86 l.79)', () 
     const avant = alliesPool();
     coup(defenseGagnee(), 'degats'); draine();
     expect(cur('a1').wounds.current).toBe(15);
-    expect(alliesPool(), '+1 de la défense gagnée, −2 de la réaction (LDB 14 l.206-207)').toBe(avant + 1 - 2);
+    expect(alliesPool(), '−2 de la réaction ; la défense gagnée n’en rapporte pas (AA 84 l.24)').toBe(avant - 2);
     expect(cur('d1').usedShieldReactionRound).toBe(true);
   });
 
@@ -142,7 +142,7 @@ describe('Porte-bouclier — réaction à coût d’Avantages (AA 86 l.79)', () 
     expect(pb).toBeLessThan(20);
     coup(defenseGagnee(), 'degats'); draine();
     expect(cur('a1').wounds.current).toBe(pb);
-    expect(alliesPool()).toBe(pool + 1);
+    expect(alliesPool()).toBe(pool);
   });
 
   it('B5 — mode Livre de base : réaction absente, aucune frappe', () => {
@@ -156,7 +156,7 @@ describe('Porte-bouclier — réaction à coût d’Avantages (AA 86 l.79)', () 
   it('B6 — « Repousser » : débite 2, repousse l’attaquant de 2 m et rompt l’Engagement', () => {
     setup({ reserve: 3 });
     coup(defenseGagnee(), 'repousser'); draine();
-    expect(alliesPool()).toBe(3 + 1 - 2);
+    expect(alliesPool()).toBe(3 - 2);
     expect(cur('a1').pos).toEqual({ x: 3, y: 5 });
     expect(cur('d1').engagedWith).not.toContain('a1');
     expect(cur('a1').engagedWith).not.toContain('d1');

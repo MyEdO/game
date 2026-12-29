@@ -6,6 +6,7 @@ import { blocageDeLivraison } from '../../grammaire/valeurs/enums';
 import { foyerDeRegleSchema } from '../../grammaire/valeurs/enjeu';
 import { modeDeToucheSchema } from '../../grammaire/valeurs/combat';
 import { ref } from '../../grammaire/ref';
+import { etatAuChoixSchema } from '../../grammaire/etatAuChoix';
 import { champsDeMarqueFacultative, META_DE_LA_MARQUE } from '../../grammaire/marque';
 
 export const file = 'actions.json';
@@ -37,7 +38,7 @@ const surfaceSchema = z.enum([
 
 /** Les PRÉDICATS d'offre qu'une action nomme (`gate`), implémentés par `ACTION_GATES` (`src/noyau/actionRegistry.ts`). */
 export const GATES_D_ACTION = [
-  'toujours', 'hors-verrou-d-etat', 'peut-agir', 'peut-agir-hors-empoignade', 'action-libre', 'action-de-plus-offerte', 'action-libre-hors-frenesie', 'action-libre-hors-frenesie-fantassin',
+  'toujours', 'hors-verrou-d-etat', 'peut-agir', 'peut-agir-hors-empoignade', 'action-libre', 'action-de-plus-offerte', 'action-a-acheter', 'avantage-de-groupe', 'avantage-suffisant', 'adversaire-au-contact', 'action-libre-hors-frenesie', 'action-libre-hors-frenesie-fantassin',
   'mouvement-intact', 'mouvement-restant-fantassin', 'deplacement-annulable', 'charge-possible', 'mouvement-restant', 'desengagement',
   'course-possible', 'depense-offerte', 'determination-en-reserve', 'attaque-libre-frenesie', 'pietinement-gratuit', 'set-commutable', 'etat-porte', 'sans-l-etat',
   'remede-atteignable', 'etat-recuperable-par-test', 'geste-offert-ouvert', 'secours-ouvert', 'sous-l-ivresse', 'avantage-sous-plafond', 'tir-immobile-armable', 'tir-dans-le-tas-armable',
@@ -64,8 +65,8 @@ export type SelecteurDAction = (typeof SELECTEURS_D_ACTION)[number];
  *  (`VerbesDeLaBarre`, `src/noyau/actionsDuNoyau.ts`), puis les entrées hors de la barre. */
 export const RUNS_D_ACTION = [
   'armerLIntention', 'armerLeMode', 'armerLAttaque', 'lancerLAttaqueDeZone', 'prendreLaVisee', 'rechargerLArme', 'mettreFinALEntrave',
-  'approvisionnerLArme', 'basculerLeModeDeTouche', 'basculerLaPosture', 'aspergerDEau', 'prendreLaDefensive', 'prendreLActionDePlus', 'rompreLEngagement',
-  'quitterLeCombat', 'gagnerLAvantage', 'seRemettre', 'jouerLeGesteOffert', 'seRelever', 'seMettreATerre', 'faireUnBattement', 'tenterDeDistraire', 'tenterDeDesarmer', 'entrerEnFrenesie',
+  'approvisionnerLArme', 'basculerLeModeDeTouche', 'basculerLaPosture', 'aspergerDEau', 'prendreLaDefensive', 'prendreLActionDePlus', 'acheterUneAction', 'rompreLEngagement',
+  'quitterLeCombat', 'gagnerLAvantage', 'seRemettre', 'jouerLeGesteOffert', 'seRelever', 'seMettreATerre', 'faireUnBattement', 'tenterDeDistraire', 'tenterDeDesarmer', 'tenterUnCoup', 'entrerEnFrenesie',
   'manoeuvrerSurSoi', 'monterEnSelle', 'mettrePiedATerre', 'calmerLaMonture', 'dirigerLaMonture', 'prendreLaStation', 'servirLePoste', 'quitterLePoste', 'pousserLEngin', 'aiderLEquipe',
   'transmettreLeMomentum', 'encourager', 'tenterDIntimider', 'transmettreLeMomentumAuRang', 'transmettreLaProtection', 'manoeuvrerLeNavire', 'decoller', 'sePoser', 'plonger', 'remonter', 'prendreDeLAltitude', 'perdreDeLAltitude', 'eteindreLaCoque', 'desarmerLaPiece', 'chanterLaChanson', 'annulerLeDeplacement', 'terminerLeTour',
   'utiliserLObjet', 'poserLObjet', 'ramasserLObjet', 'incanterLeSort', 'incanterEnActionGratuite', 'focaliserLeSort', 'dissiperLeSort', 'prendreLaPanoplie', 'basculerLaVisiere', 'reveillerLaRune',
@@ -124,6 +125,10 @@ const champs = {
   coutAction: coutActionSchema,
   /** Ce que l'acte consomme quand l'acteur est monté ; absent = `coutAction`. CRB 036 l.239 */
   coutDuCavalier: coutActionSchema.optional(),
+  /** Ce que l'acte coûte à la réserve d'Avantage du camp. AA 84 l.31-37 */
+  coutEnAvantage: z.number().int().min(1).optional(),
+  /** Les États que l'acte gagné laisse infliger, un au choix, chacun avec l'un de ses `objets` en main. AA 84 l.34 */
+  etatsAuChoix: z.array(etatAuChoixSchema).min(1).optional(),
   /** FOYER de la règle : l'entrée Codex qui la porte (jamais une phrase recomposée). */
   rule: foyerDeRegleSchema.optional(),
 
@@ -183,6 +188,8 @@ const doc = document(
     modeDeTouche: { label: 'Mode de touche', hint: 'Mode que l’action arme : la prochaine Melee Attack le consomme' },
     coutAction: { label: 'Coût en Action', hint: 'Ce que l’acte consomme dans l’économie du Tour (Action/Mouvement/gratuit/aucun)' },
     coutDuCavalier: { label: 'Coût du cavalier', hint: 'Ce que l’acte consomme quand l’acteur est monté ; vide : le même coût' },
+    coutEnAvantage: { label: 'Coût en Avantage', hint: 'Ce que l’acte prend à la réserve d’Avantage du camp' },
+    etatsAuChoix: { label: 'États au choix', hint: 'Ce que l’acte gagné peut infliger, un seul, avec un de ses objets porté ; sans objet nommé, toujours' },
     rule: { label: 'Règle associée', hint: 'Entrée Codex qui porte la règle' },
     autrement: { label: 'Autre Test', hint: 'L’action joue le second Test qui retire l’État, au lieu du premier' },
     blocked: { label: 'Dette bloquante', hint: 'Action déclarée sans verbe qui la joue' },

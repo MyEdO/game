@@ -151,16 +151,17 @@ describe('ensureDefaultLoadout', () => {
   const hero = (items: ItemInstance[]): Combatant =>
     ({ id: 'h', label: 'H', kind: 'heros', items } as unknown as Combatant);
 
-  it('le 2nd set tient une 2e arme à distance éligible en secondaire sous une principale éligible à 1 main (LDB 14 l.136)', () => {
+  it('le 2nd set tient une 2e arme à distance éligible en secondaire sous une principale éligible à 1 main, au porteur du Maniement de deux armes (LDB 14 l.136)', () => {
     const pistolet = (uid: string) => ({ ...itemFromTrappingById('pistolet', idsDeTest, undefined, undefined, catalogueDuProcessus())!, uid, equipped: true });
     const arc = w('arc', 'Arc', { kind: 'distance', subType: 'Arc', hands: 2, equipped: true, damage: { plusBF: false, flat: 9 } });
-    const deux = hero([pistolet('p1'), pistolet('p2')]);
+    const deuxArmes = (items: ItemInstance[]) => ({ ...hero(items), talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] }) as Combatant;
+    const deux = deuxArmes([pistolet('p1'), pistolet('p2')]);
     ensureDefaultLoadout(deux, catalogueDuProcessus());
     expect(deux.loadouts![1]).toMatchObject({ main: 'p1', secondaire: 'p2' });
-    const sousLArc = hero([arc, pistolet('p2')]);
+    const sousLArc = deuxArmes([arc, pistolet('p2')]);
     ensureDefaultLoadout(sousLArc, catalogueDuProcessus());
     expect([sousLArc.loadouts![1].main, sousLArc.loadouts![1].secondaire], 'l’arc tient les deux mains').toEqual(['arc', undefined]);
-    const sousLaFronde = hero([{ ...itemFromTrappingById('fronde', idsDeTest, undefined, undefined, catalogueDuProcessus())!, uid: 'f1', equipped: true }, pistolet('p2')]);
+    const sousLaFronde = deuxArmes([{ ...itemFromTrappingById('fronde', idsDeTest, undefined, undefined, catalogueDuProcessus())!, uid: 'f1', equipped: true }, pistolet('p2')]);
     ensureDefaultLoadout(sousLaFronde, catalogueDuProcessus());
     expect(sousLaFronde.loadouts![1].secondaire, 'la fronde n’est pas de la paire').toBeUndefined();
   });
@@ -180,8 +181,8 @@ describe('ensureDefaultLoadout', () => {
     expect(set1DeCarriere('sorcier')).toEqual({ main: 'baton-de-combat', secondaire: undefined });
   });
 
-  it('Soldat (arme à 1 main + dague, sans bouclier) : la dague en secondaire', () => {
-    expect(set1DeCarriere('soldat')).toEqual({ main: 'arme-simple', secondaire: 'dague' });
+  it('Soldat (arme à 1 main + dague, ni bouclier ni Maniement de deux armes) : aucun secondaire (LDB 10 l.763-769)', () => {
+    expect(set1DeCarriere('soldat')).toEqual({ main: 'arme-simple', secondaire: undefined });
   });
 });
 

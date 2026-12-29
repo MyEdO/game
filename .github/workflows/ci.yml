@@ -280,9 +280,8 @@ jobs:
         if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: git status --porcelain && test -z "$(git status --porcelain)"
 
-  # `roguelite:construire` puis `roguelite:recette` (#4929) : le roguelite construit sous `dist/roguelite/`, et son lot de
-  # recettes (`projets/roguelite/recette/lot.mjs`) dans le Chromium épinglé (scripts/recette/navigateur.mjs), la page
-  # servie par interception, sans serveur, sans Godot. `chroniques:construire` (#5584) :
+  # LES PAGES DES PROJETS. `roguelite:construire` (#4929) : le roguelite construit sous `dist/roguelite/`.
+  # `chroniques:construire` (#5584) :
   # la page d'observation du projet chroniques sous `dist/chroniques/`, par la même construction commune ;
   # `jeu-de-role:construire` (#5004) : la page du jeu de rôle sous `dist/jeu-de-role/`, de même ;
   # `malepierre:construire` (#5205) puis `malepierre:recette` : la page du projet malepierre sous `dist/malepierre/`, de
@@ -293,7 +292,7 @@ jobs:
   # avec ses villes, leurs textures et les GLB épinglés qu'elles posent : `caches-3d` puis `recuperer-modeles.mjs` les
   # déposent dans l'arbre du runner avant elle ; `ubersreik:construire` (#5994) : la page du projet ubersreik sous
   # `dist/ubersreik/`, de même, après elle, qui joue chaque fois qu'elle joue (son `lit` contient le sien, ECRIT_LU).
-  roguelite-recette:
+  pages:
     runs-on: ubuntu-latest
     if: ${{ github.event_name != 'push' }}
     timeout-minutes: 30
@@ -323,11 +322,8 @@ jobs:
       - name: Malepierre — construction
         if: ${{ !contains(steps.prologue.outputs.sautees, ' malepierre:construire ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run malepierre:construire
-      - if: ${{ (!contains(steps.prologue.outputs.sautees, ' roguelite:recette ') || !contains(steps.prologue.outputs.sautees, ' malepierre:recette ')) && !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' malepierre:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npx playwright install chromium
-      - name: Roguelite — recettes
-        if: ${{ !contains(steps.prologue.outputs.sautees, ' roguelite:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
-        run: npm run roguelite:recette
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' malepierre:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm --prefix server ci
       - name: Malepierre — recette
@@ -346,15 +342,12 @@ jobs:
       - name: Ubersreik — construction
         if: ${{ !contains(steps.prologue.outputs.sautees, ' ubersreik:construire ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run ubersreik:construire
-      # Ce qu'une recette rouge laisse : ses captures, dont les images comparées à la référence (`dist/roguelite-recette/images/`),
-      # et le signalement de ses pages, que rejoue `npm run signalement:rejouer` (#7804).
+      # Ce qu'une recette rouge laisse : ses captures et le signalement de ses pages, que rejoue `npm run signalement:rejouer` (#7804).
       - if: ${{ failure() && steps.prologue.outcome == 'success' }}
         uses: actions/upload-artifact@v7
         with:
-          name: roguelite-recette
-          path: |
-            dist/roguelite-recette
-            dist/malepierre-recette
+          name: malepierre-recette
+          path: dist/malepierre-recette
       - name: Arbre inchangé
         if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: git status --porcelain && test -z "$(git status --porcelain)"
@@ -495,7 +488,7 @@ jobs:
           fetch-depth: 0
       - id: prologue
         uses: ./.github/actions/prologue
-      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' test ') && !cancelled() && steps.prologue.outcome == 'success' }}
         uses: ./.github/actions/caches-3d
       # La zone du push (#5037 L2) : sous elle, la tranche ne joue que les tests qui lisent ce projet
       # (`selectionDeLaZone`, scripts/test/selectionDeZone.mjs) ; une tranche vide rend vert.

@@ -17,8 +17,10 @@ import {
   commerceDuLieu,
   lieuDuGroupe,
   marcheDuLieu,
+  marcheEcrit,
   placeById,
 } from './worldMap';
+import { catalogueDu } from '../engine/catalogueDu';
 import { peutTenter, refusPersonneNePeutTenter, testValue } from '../engine/skills';
 import { estJete, type TestResult } from '../engine/tests';
 import type { Combatant } from '../engine/types';
@@ -133,7 +135,7 @@ import { appraiseRefus, remiseMaximaleDeMarchandage } from './merchantFlow';
 import { currentSeason, type Season } from '../engine/travelStages';
 import { dayIndex, joursParSemaine } from '../engine/clock';
 import type { Get, Set } from './flowTypes';
-import type { FabriqueDuNoyau } from './machinerieDuNoyau';
+import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
@@ -209,9 +211,9 @@ export function ouvrirLeMarche(get: Get, set: Set, compagnie: IdDeCompagnie = ge
 
 /** Refus de `ouvrirLeMarche` : le lieu où se tient la compagnie `compagnie` n'a pas de marché (`MapPlace.market`), ou ne commerce pas
  *  avec l'extérieur (`commerceDuLieu`) ; `null` : il s'ouvre. PUR. Lustria 86 l.52, l.74 */
-export function refusDuMarche(s: Jeu, compagnie: IdDeCompagnie = s.compagnieDuGroupe): RaisonDuRefus | null {
+export function refusDuMarche(s: Jeu & Partial<CatalogueDeLaPartie>, compagnie: IdDeCompagnie = s.compagnieDuGroupe): RaisonDuRefus | null {
   const ici = lieuDuGroupe(s, compagnie);
-  if (!ici?.market) return { motif: 'sansMarche' };
+  if (!ici || !marcheEcrit(ici, catalogueDu(s))) return { motif: 'sansMarche' };
   return commerceDuLieu(ici, conditionCtxDe(s)) ? null : { motif: 'sansCommerce', qui: dataLabel(ici.label) };
 }
 

@@ -12,7 +12,7 @@ import { document, exigerLesProvenances } from '../../grammaire/document';
 import { ref } from '../../grammaire/ref';
 import { provenanceDeValeurSchema } from '../../grammaire/route';
 import { releveSchema } from '../../grammaire/releveGeographique';
-import { tailleDuLieuSchema } from '../../defs-scenes/worldmap';
+import { tailleDuLieuSchema } from '../../grammaire/lieu';
 
 export const file = 'locations.json';
 export const famille = 'entite';

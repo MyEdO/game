@@ -17,6 +17,7 @@ import { seedBattleRng } from './battleRng';
 import type { Combatant, ItemInstance, ShipPoste, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { Applique } from '../engine/faits';
+import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
@@ -139,7 +140,7 @@ describe('Stock de munitions du poste (MDG 57 l.45-59)', () => {
     expect(poste.loaded).toBe(false); // … mais la pièce a fait feu : déchargée
     expect(poste.reloadProgress).toBe(0);
     expect(poste.ammo![0].qty).toBe(1); // … et son boulet est parti (2 → 1)
-    expect(banc.getState().battle!.log.map((e) => e.entree)).toContainEqual({ sorte: 'coup', issue: { genre: 'manque', attaquant: 'chef', cible: 'Inconnu' } }); // aucun jet silencieux : le journal de combat le DIT
+    expect(banc.getState().battle!.log.map((e) => e.entree)).toContainEqual({ sorte: 'coup', issue: { genre: 'manque', attaquant: 'chef', cible: t('vision.horsDeVue') } }); // aucun jet silencieux : le journal de combat le DIT
   });
 });
 

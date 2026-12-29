@@ -19,7 +19,6 @@ import { reglerLAttaque } from './attaqueEnCours';
 import { etapeDAttaqueCourante } from '../etapeDAttaque';
 import { garanti } from '../../lib/garanti';
 import { inBattleId, porteurParId } from '../monde/combatants';
-import { jouerLeTirRapide, runPreemptShots } from './tirsPreventifs';
 import { isOutOfAction } from '../../engine/conditions';
 import { coupGratuit, dualStrikeTargets, refusDuJetNul, resolveAttack, victimeDuCoup } from './resolution';
 import { applyTalentFreeAttack, frapperDeLaSecondeParLaMachine, runCleaveChain } from './suiteDuCoup';
@@ -38,7 +37,7 @@ import type { Cloture, Suite } from '../pendings/cloture';
 import { sourceAuxFaces, surfaceOf } from '../rollSeam';
 import { coupEnCours, maybeOpenDefense, ouvrirLaRelanceDuCoup, refuserLeCoup } from './defense';
 import { t as tr } from '../../i18n';
-import { applyIncomingMeleeAdvantage, refusDuDetourne, surprendreParLInvisible } from './arme';
+import { applyIncomingAdvantage, refusDuDetourne, surprendreParLInvisible } from './arme';
 import { deDuJeteur } from '../testSansFenetre';
 import { applyAttackResult } from './toucheDuCoup';
 import type { EnchainementDuCoup, SuiteDeCoup } from '../pendings/coup';
@@ -77,10 +76,6 @@ function rendreLeCoup(get: Get, set: SetFn, acteur: Combatant, coup: CoupRetenu,
     case 'serie': {
       const cible = garanti(porteurParId(get(), garanti(get().serieSubie, 'serieSubie', 'série d’attaques subies').cibleId), acteur.id, 'cible de la série d’attaques subies');
       return passe ? attaqueDeLaSerie(get, set, acteur, cible, coup.franchis) : poursuivreLaSerie(get, set);
-    }
-    case 'tirRapide': {
-      const cible = inBattleId(garanti(get().battle, acteur.id, 'combat du Tir rapide'), coup.cibleId);
-      return (passe && cible ? jouerLeTirRapide(get, set, acteur, cible, coup.faits, coup.franchis) : runPreemptShots(get, set, coup.faits)) ? MAIN_RENDUE : undefined;
     }
     case 'secondeFrappe': {
       const off = acteur.weapons.find((w) => w.uid === coup.offWeaponUid);
@@ -156,7 +151,7 @@ export function porterLeCoup(get: Get, set: SetFn, coup: CoupAPorter): SignalDeS
   }
   if (!resolu) {
     surprendreParLInvisible(get, attaquant, cible);
-    applyIncomingMeleeAdvantage(get, attaquant, cible, arme); // LDB 16 l.125
+    applyIncomingAdvantage(get, attaquant, cible, arme); // LDB 14 l.202 ; LDB 16 l.125
   }
   const r = resolu ?? resolveAttack(get, attaquant, cible, arme, deDuJeteur(get, attaquant.id), undefined, fromCharge, undefined, tirImmobile, undefined, undefined, feinte, sansOpposition, coupGratuit(suite));
   if (!r) return null;
@@ -172,8 +167,7 @@ export function porterLeCoup(get: Get, set: SetFn, coup: CoupAPorter): SignalDeS
 export function poursuivreSansLeCoup(get: Get, set: SetFn, attaquant: Combatant, { enchainement, restitution }: SuiteDeCoup): SignalDeSuite {
   const suspendu = enchainement?.mode === 'apresCoup' ? jouerLApresCoup(get, set, enchainement.queue)
     : enchainement?.mode === 'chaine' ? runCleaveChain(get, set, attaquant, enchainement, restitution)
-      : enchainement?.mode === 'tirRapide' ? runPreemptShots(get, set, enchainement.faits)
-        : enchainement?.mode === 'subie' && poursuivreLaSerie(get, set) === MAIN_RENDUE;
+      : enchainement?.mode === 'subie' && poursuivreLaSerie(get, set) === MAIN_RENDUE;
   if (suspendu) return MAIN_RENDUE;
   const { battle } = get();
   if (restitution && battle) set({ battle: rendreLAction(battle, restitution.prevActed) });

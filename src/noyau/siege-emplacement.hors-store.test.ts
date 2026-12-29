@@ -190,7 +190,7 @@ describe('(C) Sous-effectif — la pénalité d’Arme d’équipe s’applique 
 //     LDB 13 l.106, arbitrage #3595 du 2026-11-07), soutenu par un servant adjacent (MDG 58 l.27).
 describe('(D) Recharge — Test étendu du chef rechargeant l’emplacement au sol (rechargerLArme, étape `recharge`)', () => {
   const setup = (order = ['chef', 'emplacement', 's1']) => {
-    const poste = hydratePoste({ engin: { id: 'baliste' }, crewIds: [], loaded: false, reloadProgress: 2 }, idsDeTest('it'));
+    const poste = hydratePoste({ engin: { id: 'baliste' }, munitions: { 'carreau-de-baliste': 4 }, crewIds: [], loaded: false, reloadProgress: 2 }, idsDeTest('it'));
     const { item } = poste;
     const chef = mkGunner('chef', 'heros', { x: 5, y: 6 }, 80);
     chef.skills = [{ id: 'projectiles', spec: 'arbalete', characteristic: 'capacite-de-tir', advances: 20 }] as never;

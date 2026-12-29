@@ -293,6 +293,30 @@ describe('chooseEnemyAction — sorts (énumération op-driven)', () => {
       expect(choix(['a1'])).toEqual({ kind: 'incantation', targetId: 'a1', spell: 'benediction-de-guerison' });
     });
   });
+
+  // LDB 41 l.17 ; #5134
+  describe('Zone d’Effet d’une Prière : chaque cible déjà priée lui coûte un Péché', () => {
+    afterEach(() => retablirLaPartie('priere-repetee-peche'));
+    const zone = (perte: number) => castable({ id: 'comete', shape: { area: { kind: 'disque', rayon: 1 } }, range: 20, data: spellData({ id: idDeFixture('spell', 'comete'), effects: doOps([{ op: 'wounds', amount: perte }]) }) });
+    const centre = (perte: number, consignees: string[]) => {
+      const choix = chooseEnemyAction(input(mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [], prieresDeRencontre: { comete: consignees } }),
+        [mk('h1', 'heros', { x: 11, y: 2 }), mk('h2', 'heros', { x: 11, y: 8 })], { spells: [zone(perte)], movement: 0 }));
+      return choix.kind === 'incantationDeZone' ? choix.center : null;
+    };
+
+    it('témoin : sans Prière consignée, le premier des deux', () => {
+      expect(centre(8, [])).toMatchObject({ x: 11, y: 2 });
+    });
+
+    it('règle à 1 : l’autre, et personne quand le Péché coûte plus que le Sort ne prend', () => {
+      expect([centre(8, ['h1']), centre(1, ['h1', 'h2'])]).toMatchObject([{ x: 11, y: 8 }, null]);
+    });
+
+    it('règle à 0 : le premier des deux reste retenu', () => {
+      reglerLaPartie('priere-repetee-peche', 0);
+      expect(centre(8, ['h1'])).toMatchObject({ x: 11, y: 2 });
+    });
+  });
 });
 
 // ════════════════════════════════════════════════════════════════════════════════════════════════

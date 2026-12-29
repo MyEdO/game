@@ -1,8 +1,13 @@
-/** Les séquelles d'un membre par nature (`sequellesDe`). LDB 18 l.206, l.237 */
+/** Les séquelles d'un membre par nature (`sequellesDe`), LDB 18 l.206, l.237, et son buste. */
 import { describe, expect, it } from 'vitest';
 import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
 import type { Trauma } from '../../src/engine/types';
-import { sequellesDe } from './compositionDAventure';
+import { createHero } from '../../src/engine/character';
+import { idsDeTest } from '../../src/engine/idsDeTest.testkit';
+import { apparenceDuCombattant } from '../../src/hote/projection';
+import { rendre } from './renduDAventure';
+import { busteDuMembre, sequellesDe } from './compositionDAventure';
+import { buste } from './figures';
 
 /** Une séquelle de fixture. */
 const sequelle = (uid: string, label: string, issue: Pick<Trauma, 'recoveryDays' | 'needsSurgery'> = {}): Trauma => ({ uid, label, location: 'brasG', ...issue });
@@ -14,5 +19,14 @@ describe('les séquelles d’un membre (#5205)', () => {
       .toEqual([['Déchirure', 2, 'repos 23 j'], ['Fracture', 1, 'chirurgie']]);
     expect(de([sequelle('t4', 'Main amputée')])).toEqual([['Main amputée', 1, 'permanente']]);
     expect(de([])).toEqual([]);
+  });
+});
+
+describe('le buste d’un membre (#6425)', () => {
+  it('a au hameau le visage qu’il a au combat, et chacun le sien', () => {
+    const membres = Array.from({ length: 8 }, (_, i) => ({ ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 }), id: `membre-${i}` }));
+    const auHameau = membres.map((c) => rendre(busteDuMembre(c)));
+    expect(auHameau).toEqual(membres.map((c) => buste({ ...apparenceDuCombattant(c), id: c.id }, 'heros')));
+    expect(new Set(auHameau).size).toBeGreaterThan(4);
   });
 });

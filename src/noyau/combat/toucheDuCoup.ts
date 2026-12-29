@@ -111,7 +111,6 @@ import { isThrownWeapon, seLargue } from '../../engine/weaponGroup';
 import { armeAPoudre, estATirer } from '../../engine/oups';
 import { effrayerDuBruit } from './entreeDansLAura';
 import { garderLesBlessures } from '../../engine/reportDesBlessures';
-import { tireSesMunitions } from '../../engine/relations';
 import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { Pt } from '../monde/path';
 import type { SouffleAuPoint } from '../pendings/cloture';
@@ -140,6 +139,7 @@ export function applyAttackResult(
   }
   const avant = comptePorteursDeSuite(get());
   const avaitLElan = elanDe(target) > 0;
+  if (weapon.type === 'melee') delete attacker.elanDeCharge; // AA 84 l.89
   // CRB 087 l.40
   if (bouclierQuiCompte({ weapons: [weapon] }, undefined, 'melee', get().catalogue)) attacker.bouclierAFrappe = weapon.uid;
   const finale = dansUnEvenement(() => appliquerLaTouche(get, set, attacker, target, weapon, res, coup), true);
@@ -448,7 +448,7 @@ function appliquerLaTouche(
   log.push(...evLines(encaisserLAire(get, set, passe, attacker, target, weapon, { ...res, damage: degatsDuTir }, { ciblesPayees, firedAmmo }), 'tir', attacker.id, target.id));
   if (res.hit && res.woundsLost) checkFocusInterruption(get, set, target); // LDB 46 l.147
   // Une arme à Salve encore chargée laisse l’Action au tireur. AA 79 l.36
-  const salvoContinues = tireSesMunitions(attacker) && weapon.type === 'distance' && qualiteACapacite(weapon, 'salvo', cat) !== undefined && (loadRegister(attacker, weapon).chambered ?? 0) > 0
+  const salvoContinues = weapon.type === 'distance' && qualiteACapacite(weapon, 'salvo', cat) !== undefined && (loadRegister(attacker, weapon).chambered ?? 0) > 0
     && !refusDeLaPiece(battle?.combatants ?? [], weapon.uid, cat);
   signalerLeCoup(get, set, { attacker, target, opposant, weapon, res, suite, vulnerable, battle, issues, maladroit, objetDuCoup, firedAmmo, log });
   log.push(...drainPendingLog(get, set));

@@ -3,12 +3,14 @@
  * ses voix, ses sièges, ce que la ville a et règle. Les refus et les chances sont ceux des verbes que ses gestes jouent. Lecteur PUR.
  */
 import type { Jeu } from './etat';
+import { chantierEnVue } from './chantierDuLieu';
+import { enceinteDuLieu } from './constructionsDuLieu';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import { SEIGNEUR, type Gouvernement } from '../data/schemas/grammaire/gouvernement';
-import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -24,6 +26,7 @@ import { statutTenu } from '../engine/social';
 import { refusDuPrix } from './bourseFlow';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { gagesDeLaVille, humeurNotee } from './affairesDeVille';
+import { revenuDesConstructions } from './bourseDuLieu';
 import { seatOwns } from './sieges';
 import {
   dispenseAuConseil,
@@ -40,6 +43,8 @@ import {
   TENTATIVES_AVANT_L_HOSTILITE,
 } from './siegerEnVille';
 import {
+  affairesAProposer,
+  constructionDeLIssue,
   coutDeLIssue,
   deliberationDe,
   deliberationsOuvertes,
@@ -66,13 +71,15 @@ export interface CompositionAuConseil { deliberation?: string | undefined; issue
 const geste = (verbe: GesteDuNoyau['verbe'], args: unknown[], refus: RaisonDuRefus | null): GesteFermable => ({ geste: { verbe, args } as GesteDuNoyau, refus });
 
 /** Ce que l'issue `issue` fait à la ville `place`. */
-function effetsDe(s: VilleEnJeu, place: MapPlace, { effects: effets = {} }: Affaire['issues'][number]) {
+function effetsDe(s: VilleEnJeu, place: MapPlace, issue: Affaire['issues'][number]) {
   const cat = catalogueDu(s);
+  const { effects: effets = {} } = issue;
+  const batie = constructionDeLIssue(s, place.id, issue);
   const { impot, guet, corvee, portes, rues } = effets;
   const humeur = humeurNotee(s, place, effets);
   return {
     humeur: humeur ? { jauge: refLabel('jauges', humeur.jauge, undefined, cat), effet: facteurDeLaJauge(jaugeDuCatalogue(humeur.jauge.id, cat), humeur.facteur.id).effet } : null,
-    impot: impot ?? null, guet: guet ?? null, corvee: corvee === true, portes: portes ? { fouille: portes.controle !== undefined } : null, rues: rues ?? null,
+    impot: impot ?? null, guet: guet ?? null, corvee: corvee === true, portes: portes ? { fouille: portes.controle !== undefined } : null, rues: rues ?? null, construit: batie ? { nom: batie.label, jours: batie.construction.jours } : null,
   };
 }
 
@@ -83,7 +90,7 @@ interface AuConseil { s: VilleEnJeu; place: MapPlace; g: Gouvernement; joue: Gou
 const jours = (s: Jeu, echeance: number) => Math.max(0, dayIndex(echeance) - dayIndex(s.gameTime));
 
 /** La délibération `d` de clé `cle`, ce que pèse chacune de ses issues ; `voter` : le héros qui voterait chacune, et son refus. */
-function lue({ s, place, g, joue, miens, electeurs }: AuConseil, cle: string, d: Deliberation, compose: CompositionAuConseil) {
+function lue({ s, place, joue, miens, electeurs }: AuConseil, cle: string, d: Deliberation, compose: CompositionAuConseil) {
   const voix = voixParIssue(joue, d.issues, d.positions);
   const catalogue = entreeDe('affairesDeVille', cle, catalogueDu(s))?.issues;
   const seigneur = joue.seigneur && !joue.seigneur.absent ? d.duSeigneur ?? issuePreferee(joue.seigneur.penchants, d.issues) : undefined;
@@ -95,7 +102,7 @@ function lue({ s, place, g, joue, miens, electeurs }: AuConseil, cle: string, d:
     const votant = electeurs.find((h) => position(h) !== i.id && h.id !== d.candidat) ?? electeurs[0] ?? miens[0];
     const refus = !votant ? { motif: 'sansVoixAuConseil' as const } : refusDeVoter(s, s.compagnieDuGroupe, votant.id, cle, i.id) ?? (position(votant) === i.id ? { motif: 'voixAcquise' as const } : null);
     return {
-      id: i.id, nom: i.label, voix: voix[i.id], sinon: i.id === d.sinon, duSeigneur: seigneur === i.id, cout: issue ? coutDeLIssue(s, g, issue) : 0,
+      id: i.id, nom: i.label, voix: voix[i.id], sinon: i.id === d.sinon, duSeigneur: seigneur === i.id, cout: issue ? coutDeLIssue(s, place.id, issue) : 0,
       effets: issue ? effetsDe(s, place, issue) : null, oppose: oppositionA(joue, i, d.dites)?.label ?? null, voter: geste('voterAuConseil', [s.compagnieDuGroupe, votant?.id ?? '', cle, i.id], refus),
     };
   });
@@ -105,7 +112,7 @@ function lue({ s, place, g, joue, miens, electeurs }: AuConseil, cle: string, d:
 /** Les voix du conseil sur la délibération `d`, celles à gagner d'abord, vers quoi elles penchent, et ce que le groupe obtiendrait de celle qu'il regarde. EERC 100 l.63 */
 function lesVoix(conseil: AuConseil, cle: string, d: Deliberation, pour: string, compose: CompositionAuConseil) {
   const { s, place, g, joue, miens } = conseil;
-  const { tentatives = {}, percees = {} } = villeDe(s, place.id, g);
+  const { tentatives = {}, percees = {} } = villeDe(s, place.id);
   const nomDeLIssue = (id: string | undefined) => d.issues.find((i) => i.id === id)?.label ?? null;
   const aGagner = (x: { siege: boolean; acquise: boolean; hostile: boolean }) => x.siege && !x.acquise && !x.hostile;
   const tous = [
@@ -139,7 +146,7 @@ function lesVoix(conseil: AuConseil, cle: string, d: Deliberation, pour: string,
 
 /** Les sièges du conseil, ceux en élection puis ceux à prendre d'abord, qui les tient, l'élection qui y court, et le héros qui se présenterait à celui que l'on regarde. MSR 22 l.21 */
 function lesCharges({ s, place, g, joue, siens, miens }: AuConseil, compose: CompositionAuConseil) {
-  const { scrutins = {} } = villeDe(s, place.id, g);
+  const { scrutins = {} } = villeDe(s, place.id);
   const nom = (id: string) => siens.find((h) => h.id === id);
   const sieges = g.sieges.map((x) => {
     const d = scrutins[x.id] && deliberationDe(s, place.id, g, cleDElection(x.id));
@@ -163,14 +170,14 @@ function lesCharges({ s, place, g, joue, siens, miens }: AuConseil, compose: Com
 function laVille(conseil: AuConseil, compose: CompositionAuConseil) {
   const { s, place, g, miens, electeurs } = conseil;
   const cat = catalogueDu(s);
-  const { caisse, impot = 'ordinaire', rues = 'tenues', corvee, affaires } = villeDe(s, place.id, g);
-  const regles = collectionDuCatalogue('affairesDeVille', cat).filter((a) => !a.when).map((a) => ({ id: a.id, nom: a.label, touche: a.issues.flatMap((i) => Object.keys(i.effects ?? {}))[0] ?? null, ouverte: affaires?.[a.id] !== undefined }));
+  const { caisse, impot = 'ordinaire', rues = 'tenues', corvee, affaires } = villeDe(s, place.id);
+  const regles = affairesAProposer(s).map((a) => ({ id: a.id, nom: a.label, touche: a.issues.flatMap((i) => Object.keys(i.effects ?? {}))[0] ?? null, ouverte: affaires?.[a.id] !== undefined }));
   const vue = regles.find((r) => r.id === compose.affaire) ?? regles[0];
   const deliberation = vue && deliberationDe(s, place.id, g, vue.id, { echeance: s.gameTime });
   const qui = electeurs.find((h) => refusDeProposer(s, s.compagnieDuGroupe, h.id, vue?.id ?? '', vue ? deliberation!.sinon : '') === null) ?? electeurs[0] ?? miens[0];
   return {
-    caisse, impot, corvee: corvee === true, fouille: place.controle !== undefined, recettes: impotLeve(s, place.id, g, impot), gages: gagesDeLaVille(s, place, g) * joursParSemaine(cat), rues: { soin: rues, ouvriers: ouvriersDe(s, g, rues) },
-    guet: { hommes: nombreDHommes(place.effectif, 'guet'), complet: place.guet?.complet ?? null },
+    caisse, impot, corvee: corvee === true, fouille: place.controle !== undefined, recettes: impotLeve(s, place.id, impot), gages: gagesDeLaVille(s, place) * joursParSemaine(cat), constructions: revenuDesConstructions(s, place) * joursParSemaine(cat), rues: { soin: rues, ouvriers: ouvriersDe(s, place.id, rues) },
+    chantier: chantierEnVue(s, place.id), guet: { hommes: nombreDHommes(place.effectif, 'guet'), complet: place.guet?.complet ?? null },
     humeurs: jaugesDuPorteur('lieu', cat).map((j) => {
       const { score } = etatDeLaJauge(s.postesDesLieux[place.id]?.jauges, j);
       return { id: j.id, nom: j.label, score, max: Math.max(j.base, ...(j.paliers ?? []).map((p) => p.max ?? 0)), palier: palierDeLaJauge(j, score)?.label ?? null };
@@ -193,12 +200,12 @@ export function villeEnVue(partie: Jeu & Partial<CatalogueDeLaPartie>, compose: 
   const assis = siens.flatMap((h) => { const siege = siegeDuHeros(s, place.id, h.id); return siege === undefined ? [] : [{ h, siege: g.sieges.find((x) => x.id === siege)!.label }]; });
   const miens = siens.filter((h) => seatOwns(s, s.net.mySeat, h.id));
   const conseil: AuConseil = { s, place, g, joue, siens, miens, electeurs: seigneur ? miens : assis.map((x) => x.h).filter((h) => miens.includes(h)) };
-  const cles = deliberationsOuvertes(villeDe(s, place.id, g));
+  const cles = deliberationsOuvertes(villeDe(s, place.id));
   const regardee = cles.find((cle) => cle === compose.deliberation) ?? cles[0];
   const deliberations = cles.map((cle) => lue(conseil, cle, deliberationDe(s, place.id, g, cle)!, cle === regardee ? compose : {}));
   const vue = deliberations.find((d) => d.id === regardee) ?? null;
   return {
-    nom: place.label, taille: place.taille ?? null, clos: place.assaut !== undefined, region: regionDe(s.worldMap, { lieu: place.id })?.label ?? null, conseil: g.label,
+    nom: place.label, taille: place.taille ?? null, clos: enceinteDuLieu(s, place) !== undefined, region: regionDe(s.worldMap, { lieu: place.id })?.label ?? null, conseil: g.label,
     seigneur: g.seigneur ? { nom: g.seigneur.label, absent: g.seigneur.absent === true, seuil: g.seigneur.seuil ?? null, duGroupe: seigneur } : null,
     departage: g.sieges.find((x) => x.id === g.departage?.id)?.label ?? null,
     assis: assis.map(({ h, siege }) => ({ id: h.id, nom: nomDe(h), siege })),

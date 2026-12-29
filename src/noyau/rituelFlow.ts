@@ -30,7 +30,7 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
-import { refusDeFocalisation } from './actionRegistry';
+import { refusDeFocalisation } from './refusDeFocalisation';
 import { magieDuLieu } from './magieDuLieu';
 import { payerLePrix, refusDuPrix, resoudreLePrix, type PrixResolu } from './bourseFlow';
 import { cloturer, comptePorteursDeSuite } from './effets/suites';

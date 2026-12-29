@@ -559,6 +559,12 @@ describe('Le moteur prend l’option qui gagne le plus par DR (aiOvercastPlan)',
     expect([chaque(), chaque(1)]).toEqual([{ optionsDeSurincantation: CLES('frappe', 'frappe') }, { optionsDeSurincantation: CLES('frappe') }]);
   });
 
+  it('prend sans un DR l’option gratuite qui gagne, autant de fois que son maximum l’admet, et laisse celle qui coûte plus qu’elle ne vaut', () => {
+    const gratuite = (degats: number, champs: object = {}, prix: object[] = []) => plan(60, [{ price: prix, options: [{ ...FRAPPE(0, degats), ...champs }] }]).optionsDeSurincantation;
+    expect([gratuite(8), gratuite(8, { chaque: true, max: 2 }), gratuite(8, {}, [perdre(30)]), gratuite(8, { remplace: true })])
+      .toEqual([CLES('frappe'), CLES('frappe', 'frappe'), undefined, CLES('frappe')]);
+  });
+
   it('une option qui élargit la Zone d’Effet se juge sur ceux qu’elle couvre depuis le centre choisi', () => {
     const zone = (metres: number) => ({ target: { kind: 'area', span: 'radius', metres } });
     const autre = combattantDeTest({ id: 'h2', label: 'h2', kind: 'heros', pos: { x: 4, y: 0 } });

@@ -6,9 +6,10 @@ import { openRoundEndCascade } from './combat/passageDuTour';
 import { createHero } from '../engine/character';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { hydratePoste } from '../engine/items/postes';
 import { unarmedWeapon } from '../engine/items/mainsNues';
 import { testScene } from '../scenes/test-fixture';
-import type { Combatant, ShipPoste, Weapon } from '../engine/types';
+import type { Combatant, Weapon } from '../engine/types';
 import type { BatchParticipant, CascadeStep } from './pendings/cascade';
 import { actorIn } from './monde/combatants';
 import { ciblePsy } from '../engine/psych/ciblage';
@@ -109,16 +110,14 @@ const servant = (id: string): Combatant =>
 describe('Poste servi à effectif COMPLET — la cible appliquée est celle annoncée (MDG 58 l.13-27)', () => {
   it('canon Recharge 6, Arme d’équipe 3, trois servants : cible 6 ; 4 DR + DR 2 → la pièce est chargée', () => {
     const crew = ['g1', 'g2', 'g3'];
-    const poste = { side: 'tribord', loaded: false, reloadProgress: 4, crewIds: crew,
-      item: { uid: 'canon', label: 'Canon moyen', kind: 'distance', subType: 'armes-de-siege', damage: { flat: 14, plusBF: false }, range: 75,
-        reload: 6, qualities: [{ id: 'recharge', value: 6 }, { id: 'arme-d-equipe', value: 3 }] } } as unknown as ShipPoste;
+    const poste = hydratePoste({ engin: { id: 'canon-moyen' }, side: 'tribord', munitions: { 'boulet-et-poudre': 4 }, crewIds: crew, loaded: false, reloadProgress: 4 }, 'canon');
     const ship = combattantDeTest({ id: 'ship', label: 'Frégate', kind: 'heros', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille',
       crewIds: crew, postes: [poste], pos: { x: 5, y: 5 }, conditions: [], weapons: [unarmedWeapon()] });
     const servants = crew.map(servant);
     serveChef(servants[0], poste); // le chef sert la pièce : il en porte l'arme dérivée (`shipPostes.ts`)
     banc.setState({ battle: { combatants: [ship, ...servants], order: ['ship'], turn: 0, round: 1, acted: false, log: [], crewActed: {} } as never,
       party: crew.map(servant), facing: { ship: 'N' }, scene: null as never });
-    banc.getState().rechargerLArme('canon');
+    banc.getState().rechargerLArme(poste.item.uid);
     expect(etapeDuGenre(banc.getState, 'recharge')?.extendedDrTarget).toBe(6);
     avanceEtapeCascade(banc.getState, (e) => garanti(e.target, e.id, 'cible') - 20);
     const apres = banc.getState().battle!.combatants.find((c) => c.id === 'ship')!.postes![0];

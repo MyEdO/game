@@ -13,6 +13,10 @@
     "mode": "attaque",
     "intent": "portee-arme",
     "coutAction": "action",
+    "rule": {
+      "id": "attaquer",
+      "type": "regle"
+    },
     "rendu": null
   },
   {
@@ -522,6 +526,31 @@
       "book": "archives-de-l-empire-2",
       "page": 59,
       "note": "ADE II 21 l.236"
+    },
+    "rendu": null
+  },
+  {
+    "id": "action-supplementaire",
+    "type": "actions",
+    "label": "Action supplémentaire",
+    "icon": "action/attaque-gratuite",
+    "surface": "situation",
+    "gate": [
+      "avantage-de-groupe",
+      "action-a-acheter",
+      "avantage-suffisant"
+    ],
+    "run": "acheterUneAction",
+    "coutAction": "gratuit",
+    "coutEnAvantage": 4,
+    "rule": {
+      "id": "depenses-d-avantage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 134,
+      "note": "AA 84 l.37"
     },
     "rendu": null
   },
@@ -1053,6 +1082,89 @@
       "book": "livre-de-base",
       "page": 135,
       "note": "LDB 10 l.304"
+    },
+    "rendu": null
+  },
+  {
+    "id": "battre",
+    "type": "actions",
+    "label": "Battre",
+    "icon": "melee/poing",
+    "surface": "situation",
+    "gate": [
+      "avantage-de-groupe",
+      "action-libre-hors-frenesie",
+      "engage",
+      "adversaire-au-contact",
+      "avantage-suffisant"
+    ],
+    "run": "tenterUnCoup",
+    "coutAction": "action",
+    "coutEnAvantage": 1,
+    "rule": {
+      "id": "depenses-d-avantage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 134,
+      "note": "AA 84 l.33"
+    },
+    "rendu": null
+  },
+  {
+    "id": "coup-tordu",
+    "type": "actions",
+    "label": "Coup tordu",
+    "icon": "melee/au-contact",
+    "surface": "situation",
+    "gate": [
+      "avantage-de-groupe",
+      "action-libre-hors-frenesie",
+      "engage",
+      "adversaire-au-contact",
+      "avantage-suffisant"
+    ],
+    "run": "tenterUnCoup",
+    "coutAction": "action",
+    "coutEnAvantage": 1,
+    "etatsAuChoix": [
+      {
+        "etat": {
+          "id": "aveugle"
+        }
+      },
+      {
+        "etat": {
+          "id": "empetre"
+        },
+        "objets": [
+          "corde",
+          "lasso",
+          "filet",
+          "filet-leste",
+          "filet-de-peche",
+          "filet-a-une-main"
+        ]
+      },
+      {
+        "etat": {
+          "id": "en-flammes"
+        },
+        "objets": [
+          "huile-de-lampe"
+        ]
+      }
+    ],
+    "maison": "La situation justifie toujours l’État (« si le MJ pense que la situation le justifie ») : Aveuglé sans objet, de la terre suffit ; Empêtré avec une corde ou un filet porté ; En Flammes avec une lampe à huile portée, qui ne s’use pas. Un même porteur n’inflige chaque État qu’une fois au même adversaire par combat. L’adversaire est au contact.",
+    "rule": {
+      "id": "depenses-d-avantage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 134,
+      "note": "AA 84 l.34"
     },
     "rendu": null
   },

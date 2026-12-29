@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { COND, poserLEtat } from '../../../../src/engine/conditions';
 import { voiesTentables } from '../noyau';
 import { frequenceDuDe } from '../../../../src/noyau/frequenceDuDe.testkit';
-import { jouerLEpreuve } from '../../recette/noyau.testkit';
+import { jouerLEpreuve } from '../noyau.testkit';
 import { ecranDeLExpedition } from '../ui/lieux';
 import { ACTIONS_A_JET, agirDansLaSalle, herosDuGroupe, refusDAction, refusDuPatient, SOIN_EN_ROUTE, viseeDAction, viseeDuSoigneur } from './index';
 import { devant, recit } from './salles.testkit';

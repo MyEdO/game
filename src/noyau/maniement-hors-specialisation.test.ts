@@ -163,7 +163,7 @@ describe('une arme à distance sans sa Spé ni conséquence de Groupe ne se tire
   };
   const tireur = (id: string, skills: SkillInstance[], porteurDeFiche: Combatant['porteurDeFiche'] = FICHE_DE_TEST) => {
     const w = { ...tenue(id, C4), uid: 'arme' };
-    // Une fiche de bestiaire, qui tire sans tenir le compte de ses munitions (`tireSesMunitions`).
+    // Une fiche qui ne note aucune munition n'en compte pas (`compteSesMunitions`).
     return combattantDeTest({ id: 'tireur', kind: 'ennemi', porteurDeFiche, pos: { x: 0, y: 0 }, skills, weapons: [w] });
   };
   const sansSpe = (c: Combatant) => ({ motif: 'sansSpecialisationDeTir', qui: nomDe(c), arme: dataLabel(c.weapons[0]!.label) });

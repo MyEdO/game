@@ -25,7 +25,8 @@ import { garanti } from '../lib/garanti';
 import { ecrireLesGrimoires } from './grimoire';
 import { domainesRetenus, retenirLeSort } from './grimoire';
 import { armuresSousLesRegles, recomputeLoadout, ensureDefaultLoadout } from './items/armesDuPorteur';
-import { contexteDeNaissanceDObjet } from './items/naissance';
+import { choisirApparenceDObjet } from './items/apparence';
+import { contexteDeNaissanceDObjet, trappingDuCoeurDuCatalogue } from './items/naissance';
 import { emptyArmour } from './items/charge';
 import { rapprocherDesMutations } from './items/usure';
 import { resoudreLesDotations } from './items/dotations';
@@ -765,6 +766,10 @@ function batirLeHeros(opts: ChoixDuHeros, source: SourceDeChoix | undefined, cat
   // 5) Possessions de Classe et de carrière (LDB 06 l.236, l.256), nées à la Taille du héros (ADE II 12 l.106 ; #4091).
   const porteur = { species: sp.id, career: opts.careerId, size: tailleDuHeros(heroSoFar.talents ?? [], opts.variante, cat), talents: heroSoFar.talents };
   const { items, mentions } = doterLePorteur(opts.dotations, opts.idNeuf, contexteDeNaissanceDObjet(porteur, cat), undefined, cat);
+  for (const item of items) {
+    const forme = opts.apparence?.apparencesObjets?.[item.trappingId ?? ''];
+    if (forme) choisirApparenceDObjet(item, forme.id, trappingDuCoeurDuCatalogue(cat), cat);
+  }
 
   const hero = assemblerLeHeros({
     espece: sp,

@@ -20,7 +20,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * INVARIANT (LDB 85 l.373-374 vs Frappe Mortelle) : on TRAVERSE la case d'une créature plus petite
+ * INVARIANT (LDB 85 l.374 vs Frappe Mortelle) : on TRAVERSE la case d'une créature plus petite
  * (« dégage du chemin ») mais on ne FINIT JAMAIS son déplacement sur la case d'une autre créature.
  * La SEULE entrée DANS la case adverse est la Frappe Mortelle (LDB 85 l.362). Bug d'origine : la case
  * d'un ennemi plus petit était proposée comme destination de Mouvement (le héros « entrait dedans »).
@@ -124,6 +124,26 @@ describe('intégration store — un héros ne peut pas FINIR sur la case d\'un e
       expect(plan.dest).not.toEqual({ x: 8, y: 10 });
       expect(sizeFootprint(hero.size)).toBe(1); // garde-fou : le héros EST 1×1 (sinon le scénario ne teste rien)
     }
+  });
+
+  it('Engagé avec la cible seule, hors d\'Allonge : le clic la rejoint sans Charge ; Engagé avec un autre, il refuse', () => {
+    const { H, enemies } = setup();
+    const [E, autre] = enemies;
+    enemies.slice(1).forEach((e) => (e.dead = true));
+    H.pos = { x: 6, y: 10 };
+    E.pos = { x: 8, y: 10 };
+    donnerUnTourNeuf(banc, H.id);
+    const hero = inBattleId(banc.getState().battle!, H.id)!;
+    hero.engagedWith = [E.id];
+    E.engagedWith = [hero.id];
+
+    const plan = attackPlan(banc.getState, hero, E);
+    expect(plan).toMatchObject({ kind: 'deplacementEtAttaque', dest: { x: 7 } });
+
+    autre.dead = false;
+    hero.engagedWith = [E.id, autre.id];
+    autre.engagedWith = [hero.id];
+    expect(attackPlan(banc.getState, hero, E)).toEqual({ kind: 'bloque', reason: { motif: 'desengageAvantDeRejoindre' } });
   });
 
   it('computeRunReach exclut AUSSI la case de l\'ennemi plus petit (même invariant moveEnv/noStop que la Marche)', () => {

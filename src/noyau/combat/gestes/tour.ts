@@ -5,7 +5,7 @@ import { actorIn, inBattleId } from '../../monde/combatants';
 import { caseDeLaMontureEmportee } from '../deplacement';
 import { adversairesEngages } from '../surnombre';
 import { activeCombatant } from '../arme';
-import { actionDePlusOfferte, endTurnArmed, ouvrirLActionDePlus, turnEconomyStamp, wastesAction } from '../../endTurnGuard';
+import { actionDePlusOfferte, endTurnArmed, ouvrirLActionDePlus, refusDAcheterUneAction, turnEconomyStamp, wastesAction } from '../../endTurnGuard';
 import { catalogueDu } from '../../../engine/catalogueDu';
 import { advanceTurn, maybeRunEnemyTurn } from '../passageDuTour';
 import { barreDuGeste } from './porte';
@@ -15,10 +15,12 @@ import { controlsCombatant, decidingSeat } from '../../netOwnership';
 import { entiteDAction, evDuGeste, journaliser, prolonger } from '../../combatLog';
 import { entreeDeGeste } from '../../../engine/journal';
 import { tickCombatAuto } from '../../combatAuto';
-import { actionDuVerbe, regle } from '../../../data/schemas/catalogue/catalogue';
+import { actionDuVerbe, entreeDe, regle } from '../../../data/schemas/catalogue/catalogue';
 import { canTakeAction } from '../../../engine/conditions';
 import { markActed } from '../tourPilote';
 import { nomDe } from '../../../engine/nom';
+import { entreeDeFait } from '../../../engine/faits';
+import { campSpend, spendableAdvantage } from '../advantagePool';
 import { EVT, bus } from '../../bus';
 import { ouvrirUnCombat } from '../ouverture';
 import { type OptionDeDetermination, depenseDeDetermination } from '../determination';
@@ -122,6 +124,20 @@ export function gestesDuTour(get: Get, set: Set) {
       const active = battle && activeCombatant(battle);
       if (!battle || battle.over || !active || !actionDePlusOfferte(active, battle, get().catalogue)) return;
       set({ battle: { ...ouvrirLActionDePlus(active, battle, get().catalogue), action: null, moveSnapshot: null, log: prolonger(get(), battle.log, [evDuGeste('detail', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'action-de-plus' } })]) } });
+      bus.emit(EVT.SCENE_DIRTY);
+    },
+    // AA 84 l.37
+    acheterUneAction: () => {
+      const battle = get().battle;
+      const active = battle && activeCombatant(battle);
+      const cat = get().catalogue;
+      const cout = entreeDe('actions', 'action-supplementaire', cat)?.coutEnAvantage;
+      if (!battle || battle.over || !active || cout === undefined || refusDAcheterUneAction(battle, active, cat) || spendableAdvantage(battle, active) < cout) return;
+      const entite = { kind: 'action', id: 'action-supplementaire' } as const;
+      const prix = campSpend(get, active, cout);
+      active.sansGainDElan = 'tour';
+      set({ battle: { ...ouvrirLActionDePlus(active, battle, cat), actionAchetee: true, action: null, moveSnapshot: null, log: prolonger(get(), battle.log, [evDuGeste('detail', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite })]) } });
+      if (prix) journaliser(get, set, [entreeDeFait(active, prix, { entite })], 'detail', { actorId: active.id });
       bus.emit(EVT.SCENE_DIRTY);
     },
     lancerLeCombat: (encounterId, onVictory, opts) => ouvrirUnCombat(get, set, encounterId, onVictory, opts),

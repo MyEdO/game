@@ -224,8 +224,8 @@ describe('la poudre exposée est perdue à l’ouverture du combat', () => {
       expect([temps, chargee(), qte()]).toEqual([temps, true, 3]);
     }
   });
-  it('qui ne tire pas ses munitions perd sa charge, pas son stock (LDB 85 l.9)', () => {
+  it('un adversaire perd la sienne comme un héros', () => {
     const { qte, chargee } = combatSous('pluie-diluvienne', { arme: POUDRE, camp: 'ennemi' });
-    expect([chargee(), qte()]).toEqual([false, 3]);
+    expect([chargee(), qte()]).toEqual([false, 2]);
   });
 });

@@ -80,7 +80,6 @@ export const seigneurDuLieuSchema = nommerChamps(z.strictObject({
 export const gouvernementSchema = nommerChamps(ouvrirPortees(z.strictObject({
   label: z.string().min(1),
   seigneur: seigneurDuLieuSchema.optional(),
-  habitants: z.number().int().min(1),
   sieges: listeCle(siegeSchema, 'id'),
   departage: ref(SIEGES_DU_GOUVERNEMENT).optional(),
 }).superRefine((g, ctx) => {
@@ -92,7 +91,6 @@ export const gouvernementSchema = nommerChamps(ouvrirPortees(z.strictObject({
 }), [SIEGES_DU_GOUVERNEMENT]), {
   label: { label: 'Nom du conseil', texte: { regime: 'designation' } },
   seigneur: { label: 'Seigneur' },
-  habitants: { label: 'Habitants', hint: 'Ceux que l’impôt de la ville frappe' },
   sieges: { label: 'Sièges' },
   departage: { label: 'Départage', hint: 'Le siège sans vote qui tranche une égalité' },
 });

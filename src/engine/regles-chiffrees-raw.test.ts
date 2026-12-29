@@ -36,6 +36,8 @@ const LIVRE: Required<TableDuCoeur> = {
     'demi-solde': { mod: -10, ref: 'ADE II 27 l.42' },
     'solde-impayee': { mod: -20, ref: 'ADE II 27 l.42' },
   },
+  'depenses-d-avantage': { 'effort-supplementaire': { mod: 10, ref: 'AA 84 l.35' } },
+  'charge-en-avantage-de-groupe': { 'premier-test-de-corps-a-corps': { mod: 10, ref: 'AA 84 l.89' } },
   'affamer-une-place': {
     'vivres-epuises': { mod: -10, ref: 'ADE II 27 l.42' },
     'garnison-affamee': { mod: -20, ref: 'ADE II 27 l.42' },

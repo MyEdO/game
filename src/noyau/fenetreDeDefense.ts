@@ -15,7 +15,7 @@ import { avantageDiffere, coupDApresLElan, spendableAdvantage } from './combat/a
 import type { FaitApplique } from '../engine/faits';
 import { cibleDeLaDefense, defenseEnCours, defenseSubOf, parryWeaponOf } from './combat/oppositionDuCoup';
 import { ligneDeDefense } from './combat/apercu';
-import type { RollLineParts } from './ligneDeJet';
+import { detailDesChances, type RollLineParts } from './ligneDeJet';
 import { faitsAuJet } from './combat/critique';
 import { difficultyText } from './difficultyText';
 import { DEFENSE_LABEL, coupAApplique, coupAuJet, defenseRenoncable, type DefenseMode, type ModeDeDefenseArmee } from '../engine/combat';
@@ -83,7 +83,7 @@ export interface FenetreDeDefense {
 }
 
 /** Le libellé d'une arme de parade : la main secondaire se dit. */
-const libelleDeParade = (w: Weapon): string => (w.hand === 'secondaire' ? t('defense.secondaire', { arme: w.label }) : w.label);
+export const nomDeLArmeTenue = (w: Weapon): string => (w.hand === 'secondaire' ? t('defense.secondaire', { arme: w.label }) : w.label);
 
 /** La fenêtre de la défense en cours (`defenseEnCours`), `null` sans défense. PUR. */
 export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreDeDefense | null {
@@ -110,7 +110,10 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
     mode, parryWeapon: parade, vsWeapon: pd.weapon, defenseEnv: pd.defenseEnv,
     sub: defenseSubOf(s, defenseur, { ...pd, mode, competenceSubstituee: competence }),
   }, cat);
-  const auDe = (l: RollLineParts) => ({ cible: seuilDeReussite(l, undefined, cat), ...(l.sources?.length ? { sources: l.sources } : {}) });
+  const auDe = (l: RollLineParts) => {
+    const vue = { cible: seuilDeReussite(l, undefined, cat), ...(l.sources?.length ? { sources: l.sources } : {}) };
+    return { ...vue, ...detailDesChances(vue, cat) };
+  };
   const reactions: ChoixDeReaction['options'] = [
     ...(['parade', 'esquive'] as const).filter(ouvert).map((m) => ({ valeur: m, libelle: DEFENSE_LABEL[m], ...auDe(ligneDu(m)) })),
     ...substituees.map(({ valeur, libelle, competence }) => ({ valeur, libelle, ...auDe(ligneDu('substituee', competence)) })),
@@ -155,7 +158,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
     parade,
     reaction: res ? null : { geste: gesteDuReglage('cascade', 'reaction'), libelle: libelleDuReglage('cascade', 'reaction', cat), choisie: pd.renonce ? 'renoncement' : choisie.valeur, options: reactions },
     armeDeParade: !res && !pd.renonce && pd.mode === 'parade' && armesDeParade.length >= 2
-      ? choix('armeDeParade', pd.parryWeaponUid ?? parade.uid ?? null, armesDeParade.map((w) => ({ valeur: w.uid!, libelle: libelleDeParade(w) })))
+      ? choix('armeDeParade', pd.parryWeaponUid ?? parade.uid ?? null, armesDeParade.map((w) => ({ valeur: w.uid!, libelle: nomDeLArmeTenue(w) })))
       : null,
     porteBouclier: coutDuBouclier > 0 && !pd.renonce
       ? choix('porteBouclier', pd.shieldReaction ?? null, [

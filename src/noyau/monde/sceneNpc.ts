@@ -5,7 +5,7 @@
  * fiche, quelle que soit la porte par laquelle la partie le rencontre (#1882), et ce que la partie écrit sur elle se garde
  * (`ficheDuPnjDeScene`, #2333).
  */
-import { nomDe } from '../../engine/nom';
+import { nomDe, nomDuCorps } from '../../engine/nom';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -108,7 +108,8 @@ export function nomDEntite(
     return preset && nomDePreset(preset, cat);
   }
   if (ent.statblock) return ent.statblock.label;
-  return ent.creature && entreeDe('creatures', ent.creature.id, cat)?.label;
+  const creature = ent.creature && entreeDe('creatures', ent.creature.id, cat);
+  return creature && nomDuCorps(creature);
 }
 
 /** Ce que lit `nomDIndividu` de l'état de la partie : le groupe, la bataille, la scène et son narratif. */
@@ -125,7 +126,7 @@ export function nomDIndividu(etat: EtatDesIndividus): NomDIndividu {
   };
 }
 
-/** La fiche sous le NOM de l'entité (`nomDEntite`), sa faction (`SceneEntity.faction`), sa station (`SceneEntity.station`) et son importance (`SceneEntity.important`) : la fiche donne les valeurs,
+/** La fiche sous le NOM de l'entité (`nomDEntite`), sa faction (`SceneEntity.faction`), sa station (`SceneEntity.station`) et son importance (`SceneEntity.important`, `SceneEntity.nemesis`) : la fiche donne les valeurs,
  *  l'entité le nom, l'appartenance et l'importance — en combat comme hors combat. L'individu de race (`individuDeRace`), nommé par l'auteur ou non, y reçoit son âge, sa taille, ses yeux et ses cheveux, tirés à
  *  `des` (`tirerLesDetails`, #3712). */
 function fiche(
@@ -148,7 +149,8 @@ function fiche(
   if (ent.tirage) c.tirages = [ent.tirage];
   if (ent.station) c.station = ent.station.id;
   if (ent.altitude) c.altitude = ent.altitude;
-  if (ent.important) c.important = true; // LDB 18 l.46
+  if (ent.important || ent.nemesis) c.important = true; // LDB 18 l.46
+  if (ent.nemesis) c.nemesis = true; // LDB 14 l.205
   if (ent.combat?.barre) c.barre = structuredClone(ent.combat.barre);
   const individu = individuDeRace(ent, cat);
   if (individu && porteLesDetails(cat)) {
@@ -184,6 +186,9 @@ export function ficheDEntite(
 export function pnjAuProfil(profil: string, id: string, cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
   return profilsStandardDe(collectionDuCatalogue('species', cat)).includes(profil) ? spawnEnemy({ ref: profil }, id, { x: 0, y: 0 }, sourceSansDe, undefined, cat) : undefined;
 }
+
+/** La créature `ref` du catalogue, montrée hors de toute scène sous l'id `id`. */
+export const creatureMontree = (ref: string, id: string, cat: Catalogue): Combatant => spawnEnemy({ ref }, id, { x: 0, y: 0 }, sourceSansDe, undefined, cat);
 
 /** UN PNJ SANS ENTITÉ DE SCÈNE, nommé par un preset du narratif (#671) — le vendeur d'un billet
  *  marchandé (`billetFlow`), la cible d'une intrigue (`intrigueFlow`) : sa fiche est celle du preset, aux dés de `des`,

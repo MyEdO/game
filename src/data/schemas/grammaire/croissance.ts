@@ -8,7 +8,8 @@ import { nommerChamps } from './meta';
 import { conditionCondCtxSchema } from './campagne';
 import { sourceRefSchema } from './valeurs/source';
 import { listeCle } from './collection-cle';
-import { richesseDuLieuSchema, tailleDuLieuSchema } from '../defs-scenes/worldmap';
+import { richesseDuLieuSchema } from '../defs-scenes/worldmap';
+import { tailleDuLieuSchema } from './lieu';
 
 /** Un palier d'une croissance : la Taille ou la Richesse, exactement l'une des deux, que prend le lieu dont le prérequis
  *  est vrai, et sa provenance. */

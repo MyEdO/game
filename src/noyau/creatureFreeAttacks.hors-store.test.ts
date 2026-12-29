@@ -79,7 +79,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     expect(banc.getState().battle!.combatants.find((c) => c.id === E.id)!.advantage).toBeLessThan(2);
   });
 
-  it('cible Surprise, Morsure RATÉE : raté sans effet, aucun Avantage ne bouge hors du coût (LDB 16 l.135 ; arbitrage A6 2026-10-13)', () => {
+  it('cible Surprise, Morsure RATÉE : raté sans effet, aucun Avantage ne bouge hors du coût et de la Surprise (LDB 16 l.135 ; LDB 14 l.202 ; arbitrage A6 2026-10-13)', () => {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
     E.size = 'moyenne';
@@ -88,7 +88,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     aiCreatureFreeAttacks(banc.getState, E);
     const b = banc.getState().battle!;
     expect(b.combatants.find((c) => c.id === H.id)!.advantage, 'la cible ne s’est pas défendue : rien ne lui revient').toBe(0);
-    expect(b.combatants.find((c) => c.id === E.id)!.advantage, '3 − 1 (coût), et rien d’autre').toBe(2);
+    expect(b.combatants.find((c) => c.id === E.id)!.advantage, '3 − 1 (coût) + 1 (Surprise), et rien d’autre').toBe(3);
   });
 
   it('cible Surprise, Morsure qui retire des Blessures : la cible perd TOUT son Avantage (LDB 14 l.217)', () => {

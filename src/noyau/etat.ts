@@ -296,11 +296,15 @@ export interface BattleState {
    *  sa seule garde, `maybeRunEnemyTurn` son seul point de reprise (`combat/passageDuTour.ts`). Porté par `battle` : il naît
    *  et meurt avec le combat. */
   tourEnCours?: TourEnCours;
-  /** Les tireurs déjà passés de la boucle des Tirs rapides de l'IA (`runPreemptShots`) que le Destin suspend, repris par
-   *  `reprendreLesTirsRapides`. LDB 11 l.97-103 ; LDB 17 l.29-32 */
-  tirsRapidesSuspendus?: string[];
+  /** La boucle des Tirs rapides de l'IA en cours (`runPreemptShots`, repris par `reprendreLesTirsRapides`) : les tireurs déjà
+   *  passés, le dernier étant celui qui tire. LDB 11 l.97-103 ; LDB 17 l.29-32 */
+  tirsRapides?: string[];
   /** Les Actions de plus déjà prises ce Tour (`prendreLActionDePlus`). ADE II 21 l.236 */
   actionsDePlus?: number;
+  /** L'une d'elles a été achetée à la réserve d'Avantage (`acheterUneAction`). AA 84 l.37 */
+  actionAchetee?: true;
+  /** Les États infligés par Coup tordu ce combat : `<auteur>><cible>` et leurs ids. AA 84 l.34 */
+  coupsTordus?: Readonly<Record<string, readonly string[]>>;
   /** La file des Actions jouées hors du tour, par rang d'Initiative : une entrée, une Action, sans Mouvement ni déclencheur de
    *  tour. `reprise` : celui après qui le tour reprend, posé tant que la première entrée se joue, `null` quand nul ne le précède ;
    *  `mort` : celle qui se constate une fois l'Action jouée. VDM 27 l.98 ; VDM 57 l.264 */
@@ -736,6 +740,10 @@ export interface EtatDesPostes {
   readonly jauges?: import('../engine/jauges').JaugesPortees;
   readonly prisonniers?: readonly LotDePrisonniers[];
   readonly vivres?: import('../engine/siegeDUnePlace').VivresDUnePlace;
+  /** Absent : sa garnison est payée entière (`noyau/regieDesLieux.ts`), comme `Compagnie.solde`. ADE II 27 l.42 ; MyEdO/game#6075 */
+  readonly solde?: Compagnie['solde'];
+  /** La construction qui s'y bâtit, et ses jours de chantier restants (`noyau/chantierDuLieu.ts`). MyEdO/game#6075 */
+  readonly chantier?: { readonly sorte: Id<'serviceDeLieu'>; readonly jours: number };
   /** L'ordre de grandeur de ses hommes en armes que tout le monde répète, et le jour où on l'a compté (`noyau/renseignement.ts`). MyEdO/game#7710 */
   readonly notoire?: { readonly ordre: number; readonly jour: number };
   /** Les compagnies qui ont un complice parmi ses hommes (`noyau/approches.ts`). MyEdO/game#7710 */
@@ -1409,6 +1417,8 @@ export interface EtatDeJeu {
   postesDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, EtatDesPostes>;
   /** Les villes gouvernées telles que la partie les a changées, par id de lieu (`noyau/villes.ts`). MyEdO/game#7769 */
   villes: Record<import('../lib/idDeLieu').IdDeLieu, EtatDeVille>;
+  /** Les trésors des factions que la partie a changés, en sous de cuivre (`noyau/bourseDuLieu.ts`). MyEdO/game#6075 */
+  tresors: Partial<Record<Id<'faction'>, number>>;
   /** L'état posé aux lieux de la carte, par id de lieu : la minute de jeu où finit chacun des siens, posé par l'op
    *  `poserLEtatDuLieu`, lu par la récolte, l'eau et les auberges du lieu (`noyau/etatsPosesDesLieux.ts`). RM 48 l.67 ; LDB 48 l.708 ; LDB 49 l.20 ; ADE3 64 l.21 */
   etatsPosesDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, Partial<Record<import('../data/schemas/grammaire/valeurs/enums').EtatPoseAuLieu, number>>>;
@@ -1527,6 +1537,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     guetRenforce: {},
     postesDesLieux: {},
     villes: {},
+    tresors: {},
     recherchesDuMilieu: {},
     etatsPosesDesLieux: {},
     jungle: {},

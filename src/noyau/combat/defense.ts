@@ -31,7 +31,7 @@ import { auContactDeLaSerie, inBattleId, porteurParId } from '../monde/combatant
 import { defautInterne } from '../../lib/defautInterne';
 import { garanti } from '../../lib/garanti';
 import type { QualityCapabilities } from '../../data/schemas/defs/objets/qualities';
-import { tireSesMunitions } from '../../engine/relations';
+import { choisitSaPostureDeTir } from '../../engine/relations';
 import { objetSourceDeLArme } from '../../engine/weaponLoad';
 import { objetTenu } from '../../engine/items/gabarit';
 import { mainLibrePour } from '../../engine/items/reception';
@@ -80,6 +80,11 @@ import { etapeEnAttente, reposerLaCourante } from '../cascade';
 export function coupEnCours(s: Pick<Jeu, 'pendingCascade' | 'suspendedCascades'>): boolean {
   return etapeEnAttente(s, (st) => !!(st.meta?.coup || st.meta?.defense)) != null;
 }
+
+/** Un coup autre que celui de `attackerId` sur `targetId`, dont l'étape se ferme, tient-il la main ? LDB 85 l.41-43 */
+export const autreCoupEnCours = (s: Pick<Jeu, 'pendingCascade' | 'suspendedCascades'>, { attackerId, targetId }: { attackerId: string; targetId: string }): boolean =>
+  etapeEnAttente(s, ({ meta }) => (!!meta?.coup && !(meta.coup.attackerId === attackerId && meta.coup.targetId === targetId))
+    || (!!meta?.defense && !(meta.defense.attackerId === attackerId && meta.defense.defenderId === targetId))) != null;
 
 /** L'étape de choix Piéger ou Critique d'une parade Piège-lame, avec ses lignes de portée et d'issue : le flux de la mêlée
  *  et l'outillage de recette la poussent (`pushChoice`). Sous `arrachement`, chaque option dit aussi si le défenseur saisit
@@ -360,7 +365,7 @@ export function openSurfacedDefense(get: Get, set: SetFn, attacker: Combatant, t
  * `weapon` = l'arme d'UN tir précis (fenêtre de jet) ; absente, la question est celle de l'ARSENAL
  * (la console arme la posture avant toute cible). */
 export function heldGroundStanceBlock(battle: BattleState, c: Combatant, echelle: Echelle, weapon?: Weapon, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  if (!tireSesMunitions(c)) return { motif: 'stanceHeroOnlyHold' };
+  if (!choisitSaPostureDeTir(c)) return { motif: 'stanceHeroOnlyHold' };
   const tir = weapon ? weapon.type === 'distance' : c.weapons.some((w) => w.type === 'distance');
   if (!tir) return { motif: weapon ? 'stanceNotAShot' : 'noRangedWeapon' };
   if (entreeDe('regles', 'tir-en-mouvement', cat)?.avantLeTir) return { motif: 'stanceSansObjet' };
@@ -374,7 +379,7 @@ export function heldGroundStanceBlock(battle: BattleState, c: Combatant, echelle
  * (`engagesDuTirDansLaMelee` non vide). `target` absente = question de contexte (la console arme avant toute cible) :
  * une telle cible suffit. LDB 14 l.104 ; LDB 14 l.114 ; CRB 036 l.199 ; CRB 036 l.205 */
 export function intoCrowdStanceBlock(scene: Scene | null, battle: BattleState, c: Combatant, weapon: Weapon | undefined = undefined, target: Combatant | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  if (!tireSesMunitions(c)) return { motif: 'stanceHeroOnlyCrowd' };
+  if (!choisitSaPostureDeTir(c)) return { motif: 'stanceHeroOnlyCrowd' };
   const tir = weapon ? weapon.type === 'distance' : c.weapons.some((w) => w.type === 'distance');
   if (!tir) return { motif: weapon ? 'stanceNotAShot' : 'noRangedWeapon' };
   const serre = (t: Combatant) => !!crowdMod(crowdEligible(scene, battle, c, t, cat).length, cat) || engagesDuTirDansLaMelee(battle, c, t, cat).length > 0;

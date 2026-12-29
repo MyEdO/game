@@ -13,7 +13,9 @@ import { estEquipee, ficheDuPorteur } from './ficheDuPorteur';
 import { auContact, heroDuDuel, ouvrirLeCombat, reluDans } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { itemFromTrappingById } from '../engine/items/gabarit';
+import { loadoutSetSlot } from '../engine/items/lots';
 import { applyOps } from '../engine/ops';
 import { activeCharTestMod, finDEffet, tickDurations } from '../engine/conditions';
 import type { Combatant, Main } from '../engine/types';
@@ -33,6 +35,8 @@ function auGroupe(n: number): void {
   const h = heroDuDuel();
   const gantelets = Array.from({ length: n }, (_, i) => ({ ...itemFromTrappingById('gantelet-verrouille', idsDeTest)!, uid: `g${i + 1}` }));
   h.items = [...(h.items ?? []), ...gantelets];
+  loadoutSetSlot(h, h.activeLoadoutId!, 'secondaire', h.items.find((i) => i.trappingId === 'dague')!.uid, banc.getState().catalogue);
+  recomputeLoadout(h, banc.getState().catalogue);
   banc.setState({ screen: 'campaign', party: [h] });
 }
 

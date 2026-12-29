@@ -71,14 +71,15 @@ describe('campGain — mode « Avantage de groupe » : réserve du camp (AA 84 l
     expect(e.advantage).toBe(0); // camp adverse intact
   });
 
-  it('les LECTEURS d’Avantage lisent la réserve du camp de l’acteur (baseTestMods)', () => {
-    reglerLaPartie('combat-aa-avantage-groupe', true);
-    const a = mk('h1', 'heros');
-    const e = mk('e1', 'ennemi');
-    const { get } = makeGet([a, e]);
-    campGain(get, a, 2, 'contenu');
-    expect(baseTestMods(a)).toBe(20); // 2 Avantages de camp × 10
-    expect(baseTestMods(e)).toBe(0);
+  it('la réserve n’ajoute aucun bonus aux jets ; sans l’option, chaque Avantage donne +10 (AA 84 l.5 ; LDB 14 l.191)', () => {
+    const bonus = (groupe: boolean) => {
+      reglerLaPartie('combat-aa-avantage-groupe', groupe);
+      const a = mk('h1', 'heros');
+      const { get } = makeGet([a, mk('e1', 'ennemi')]);
+      campGain(get, a, 2, 'contenu');
+      return [a.advantage, baseTestMods(a)];
+    };
+    expect([bonus(true), bonus(false)]).toEqual([[2, 0], [2, 20]]);
   });
 
   it('génération d’un PNJ hostile → réserve des adversaires (Redoutable via reconcile)', () => {

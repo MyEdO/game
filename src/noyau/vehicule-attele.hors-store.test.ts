@@ -41,6 +41,7 @@ import { armeDeChoc } from './conduiteDeCoque';
 import { capEnCombat } from './planDeNavire';
 import { tableDesProblemes } from './problemeDeVehicule';
 import type { SceneEntity } from './monde/scene';
+import { t } from '../i18n';
 import { HORIZON_DE_BENEFICE, valeurDeLaManoeuvre } from './monde/aiSpellValue';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
@@ -660,7 +661,7 @@ describe('les manœuvres de combat', () => {
     passer(3, 6);
     expect(refusDit(), 'à 135°').toEqual(HORS());
     passer(10, 9, { allure: 8, mise: { plus: { walls: MUR_EN(8) } } });
-    expect(refusDit(), 'derrière un mur, qui la cache').toEqual(HORS('Inconnu'));
+    expect(refusDit(), 'derrière un mur, qui la cache').toEqual(HORS(t('vision.horsDeVue')));
     passer(15, 9);
     expect(refusDit(), 'plus loin que son allure').toEqual(HORS());
   });

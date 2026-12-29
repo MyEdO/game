@@ -8,6 +8,7 @@
  * Le moteur garde son contrat (`engine/conditions.ts`, « Absent ⇒ aucune réaction ») : c'est le noyau
  * qui garantit la pose, ici.
  */
+import { sousEffort } from './combat/effort';
 import type { Get, Set } from './flowTypes';
 import {
   poserLaReactionPsychologique,
@@ -198,6 +199,7 @@ function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: C
   const s = get();
   const c = porteurDuJet(s, jet);
   if (c && prochainsConsommes(c, jet, s.catalogue).length) eteindreLesEffets(get, set, c.id, (porteur) => consommerLesProchains(porteur, jet, s.catalogue));
+  if (c?.sansGainDElan === 'test' && !sousEffort(cible)) delete c.sansGainDElan;
   const { attaque } = jet;
   const visee = attaque && porteurParId(s, attaque.contre);
   const eteintes = (porteur: Combatant) => prochainesAttaquesConsommees(porteur, c, attaque!.mode, s.scene?.environment, s.catalogue);

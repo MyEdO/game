@@ -1,6 +1,6 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { incomingMeleeAdvantage, COND, poserLEtat } from './conditions';
+import { incomingAdvantage, COND, poserLEtat } from './conditions';
 import { incomingAttackLines } from './ops/passifs';
 import { montantDe } from './types';
 import type { Combatant } from './types';
@@ -67,18 +67,22 @@ describe('Assourdi — +10 flanc/derrière (LDB 16 l.29) : conditionnel à l’a
   });
 });
 
-describe('incomingMeleeAdvantage — Avantage donné à l’assaillant lu en DONNÉES (Sonné, plus de branche par-nom)', () => {
+describe('incomingAdvantage — Avantage donné à l’assaillant lu en DONNÉES (Sonné, plus de branche par-nom)', () => {
   it('Sonné → +1 Avantage à l’attaquant en mêlée (LDB 16 l.125)', () => {
     const c = mk(); ajouter(c, COND.sonne);
-    expect(incomingMeleeAdvantage(c, cat)).toBe(1);
+    expect(incomingAdvantage(c, 'melee', cat)).toBe(1);
   });
   it('le bonus de TOUCHE (incomingAttackMod) et l’AVANTAGE (incomingAdvantage) sont distincts : Sonné ne donne PAS de +toucher', () => {
     const c = mk(); ajouter(c, COND.sonne);
     expect(meleeAttackerBonus(c, undefined, cat)).toBe(0);      // Sonné n'a pas d'incomingAttackMod
-    expect(incomingMeleeAdvantage(c, cat)).toBe(1);  // … mais un incomingAdvantage
+    expect(incomingAdvantage(c, 'melee', cat)).toBe(1);  // … mais un incomingAdvantage
+  });
+  it('Surpris → +1 Avantage à toute portée (LDB 14 l.202) ; Sonné, en mêlée seule', () => {
+    const [surpris, sonne] = [mk(), mk()]; ajouter(surpris, COND.surpris); ajouter(sonne, COND.sonne);
+    expect([surpris, sonne].map((c) => [incomingAdvantage(c, 'melee', cat), incomingAdvantage(c, 'distance', cat)])).toEqual([[1, 1], [1, 0]]);
   });
   it('À Terre donne +toucher mais PAS d’Avantage (≠ Sonné)', () => {
     const c = mk(); ajouter(c, COND.aTerre);
-    expect(incomingMeleeAdvantage(c, cat)).toBe(0);
+    expect(incomingAdvantage(c, 'melee', cat)).toBe(0);
   });
 });

@@ -8,15 +8,14 @@ import type { IdDeCompagnie } from './designations';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Id } from '../data/schemas/grammaire/ref';
-import type { Gouvernement } from '../data/schemas/grammaire/gouvernement';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { nombreDHommes, troupesDe } from '../engine/effectifs';
-import { enPieces, fromBrass, gainDeStatut, priceToMoney, toBrass, type Status } from '../engine/money';
+import { enPieces, gainDeStatut, priceToMoney, toBrass, type Status } from '../engine/money';
 import { nomDe } from '../engine/nom';
 import { actorStatus, statutTenu } from '../engine/social';
 import { garanti } from '../lib/garanti';
-import { payerLesGages, toucherPourLaCompagnie } from './bourseFlow';
+import { bourseDuLieu, payeursDeLaCompagnie, puiser, verser, type Bourse } from './bourseDuLieu';
 import {
   compagnieParId,
   estDetention,
@@ -27,8 +26,7 @@ import {
   seJoueAilleurs,
 } from './compagnies';
 import { estEnferme, lieuAffame } from './etatsDesLieux';
-import { compteLesSiens, factionDuTenant, tenantEnPersonne } from './garde';
-import { ecrireLaVille, gouvernementEnPlace, villeDe } from './villes';
+import { factionDuTenant, tenantEnPersonne } from './garde';
 import { placeById } from './worldMap';
 import { t } from '../i18n';
 
@@ -96,22 +94,8 @@ export function chezLesSiens(s: EnJeu, { lieu, gardien, faction, detenu }: Capti
   return (faction !== undefined && faction === factionDuTenant(s, lieu)) || (sienne !== undefined && tenantEnPersonne(s, lieu, sienne));
 }
 
-/** La bourse où puise et que remplit la garde `g` : la compagnie gardienne ; au lieu, la caisse de la ville, sinon la compagnie qui le tient ; `null` : une faction, hors de la partie. PUR. */
-type Bourse = { compagnie: IdDeCompagnie } | { ville: IdDeLieu; g: Gouvernement } | null;
-function bourseDe(s: EnJeu, { lieu, gardien }: Garde): Bourse {
-  if (gardien !== undefined) return { compagnie: gardien };
-  const g = gouvernementEnPlace(s, garanti(placeById(s.worldMap!, lieu), lieu, 'lieu des captifs'));
-  if (g) return { ville: lieu, g };
-  const c = s.compagnies.find((x) => tenantEnPersonne(s, lieu, x));
-  return c ? { compagnie: c.id } : null;
-}
-
-/** La caisse de la ville `lieu` paie `montant` sous ; faux : elle ne le peut pas. */
-export function puiserALaVille(get: Get, set: Set, lieu: IdDeLieu, g: Gouvernement, montant: number): boolean {
-  if (villeDe(get(), lieu, g).caisse < montant) return false;
-  ecrireLaVille(get, set, lieu, g, (v) => ({ ...v, caisse: v.caisse - montant }));
-  return true;
-}
+/** La bourse où puise et que remplit la garde `g` : la compagnie gardienne, ou celle du lieu (`bourseDuLieu`) ; `null` : une faction, hors de la partie. PUR. */
+const bourseDe = (s: EnJeu, { lieu, gardien }: Garde): Bourse | null => (gardien === undefined ? bourseDuLieu(s, lieu) : { compagnie: gardien });
 
 /** Ce que mange un captif par jour. LDB 73 */
 const NOURRITURE_D_UNE_JOURNEE = 'nourriture-courses-journee';
@@ -130,9 +114,8 @@ export function nourrir(get: Get, set: Set, g: Garde, nombre: number, jours: num
   const cout = jours * vivresParJour(s, g, nombre);
   const bourse = bourseDe(s, g);
   if (cout === 0 || bourse === null) return true;
-  if ('ville' in bourse) return puiserALaVille(get, set, bourse.ville, bourse.g, cout);
-  const c = garanti(compagnieParId(s, bourse.compagnie), bourse.compagnie, 'compagnie gardienne');
-  return (c.pilotage !== undefined && compteLesSiens(s, c.faction)) || payerLesGages(get, set, fromBrass(cout), { libelle: t('bourse.source.vivresDesCaptifs') }, bourse) === null;
+  const payeurs = 'compagnie' in bourse ? payeursDeLaCompagnie(s, garanti(compagnieParId(s, bourse.compagnie), bourse.compagnie, 'compagnie gardienne')) : [bourse];
+  return !payeurs.length || payeurs.some((b) => puiser(get, set, b, cout, t('bourse.source.vivresDesCaptifs')));
 }
 
 /** La compagnie `compagnie` laisse `affaire` au monde, qui la règle au départ du tour (`reglerLesCaptifs`). */
@@ -144,17 +127,16 @@ export function toucherLaRancon(get: Get, set: Set, g: Garde, montant: number): 
   const s = get();
   const bourse = bourseDe(s, g);
   if (bourse === null) return;
-  if ('ville' in bourse ? partieDUneBande(s) : seJoueAilleurs(s, bourse.compagnie)) {
+  if ('compagnie' in bourse ? seJoueAilleurs(s, bourse.compagnie) : partieDUneBande(s)) {
     return laisserAuMonde(set, s.compagnieDuGroupe, { verse: montant, lieu: g.lieu, ...(g.gardien === undefined ? {} : { gardien: g.gardien }) });
   }
-  if ('ville' in bourse) return ecrireLaVille(get, set, bourse.ville, bourse.g, (v) => ({ ...v, caisse: v.caisse + montant }));
-  get().ecrireAuJournal(toucherPourLaCompagnie(get, set, bourse.compagnie, fromBrass(montant), { libelle: t('bourse.source.rancon') }), bourse.compagnie);
+  verser(get, set, bourse, montant, t('bourse.source.rancon'));
 }
 
 /** Les semaines de revenu que vaut un captif, selon l'Échelon de son Statut. Valeur maison. DSLF 086 l.11 */
 const SEMAINES_DE_RANCON = { bronze: 4, argent: 4, or: 12 } as const satisfies Record<Status['tier'], number>;
 
-/** Ce que vaut un homme du Statut `statut`, en sous : tant de semaines de son revenu moyen. PUR. LDB 08 l.115-119 */
+/** Ce que vaut un homme du Statut `statut`, en sous : tant de semaines de son revenu moyen. PUR. LDB 08 l.116-118 */
 function prixDuStatut({ tier, standing }: Status): number {
   const { de: { n, sides, plus = 0 }, unite } = gainDeStatut(tier, standing);
   return Math.max(1, Math.round(toBrass(enPieces(unite, 1)) * ((n * (sides + 1)) / 2 + plus) * SEMAINES_DE_RANCON[tier]));

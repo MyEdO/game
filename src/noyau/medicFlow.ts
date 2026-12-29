@@ -449,7 +449,7 @@ function appliquerLeSoin(get: Get, set: Set, ph: SoinJoue, deMaladresse?: number
     case 'blessures': {
       const enPlus = ph.healerId === ph.targetId ? guerisonEnPlus(target, st.catalogue) : 0;
       const r = avecLesDus(get, set, (ouvrir) => resolveWoundsHeal(target, ph.intBonus, dr, ph.success, ouvrir, dayIndex(st.gameTime), { ...params, enPlus }, st.catalogue, deMaladresse, perdre));
-      log.push(...r.log);
+      log.push(...(r.log.length ? r.log : [{ sorte: 'plaie' as const, issue: 'nonSoignee' as const, nom: nomDe(target) }]));
       if (r.healed > 0) bus.emit(EVT.ANIM_FLOAT, { to: target.id, text: t('fx.soin', { n: r.healed }), kind: 'soin' });
       break;
     }

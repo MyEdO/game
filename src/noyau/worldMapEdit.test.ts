@@ -343,8 +343,8 @@ describe('régions de la carte (MyEdO/game#5490)', () => {
 });
 
 describe('le conseil d’un lieu (#7769)', () => {
-  const conseil = { label: 'Conseil', habitants: 100, sieges: [{ id: 'maire', label: 'Le maire' }, { id: 'greffe', label: 'Le greffier', sansVote: true as const }], departage: { id: 'greffe' } };
-  const ville: MapPlace = { ...lieu('a', 10), gouvernement: conseil };
+  const conseil = { label: 'Conseil', sieges: [{ id: 'maire', label: 'Le maire' }, { id: 'greffe', label: 'Le greffier', sansVote: true as const }], departage: { id: 'greffe' } };
+  const ville: MapPlace = { ...lieu('a', 10), habitants: 100, gouvernement: conseil };
 
   it('un siège neuf prend le premier identifiant que le conseil laisse libre', () => {
     expect(siegeNeuf([])).toEqual({ id: 'siege', label: 'Siège' });

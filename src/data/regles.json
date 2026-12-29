@@ -1797,6 +1797,95 @@
           "note": "CRB 037 l.13"
         },
         "rangees": []
+      },
+      {
+        "when": {
+          "rule": "combat-aa-avantage-groupe"
+        },
+        "descRef": {
+          "book": "aux-armes",
+          "ch": "84",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "annexe-i-avantages-de-groupe",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "75a3896341783da4"
+            }
+          ]
+        },
+        "source": {
+          "book": "aux-armes",
+          "page": 133,
+          "note": "AA 84 l.5"
+        },
+        "rangees": []
+      }
+    ]
+  },
+  {
+    "id": "depenses-d-avantage",
+    "type": "regles",
+    "label": "Dépenser l’Avantage de groupe",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "84",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-benefices-des-avantages",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "0bd9d4c6d1731a73"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 134,
+      "note": "AA 84 l.29-39"
+    },
+    "rangees": [
+      {
+        "id": "effort-supplementaire",
+        "label": "Effort supplémentaire",
+        "value": 10,
+        "famille": "jet"
+      }
+    ]
+  },
+  {
+    "id": "charge-en-avantage-de-groupe",
+    "type": "regles",
+    "label": "Charge en Avantage de groupe",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "84",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "actions-modifiees-en-combat",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "aaae6512bf637abd"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 136,
+      "note": "AA 84 l.89"
+    },
+    "rangees": [
+      {
+        "id": "premier-test-de-corps-a-corps",
+        "label": "Charge",
+        "value": 10,
+        "famille": "jet"
       }
     ]
   },

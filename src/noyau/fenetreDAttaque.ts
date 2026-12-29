@@ -57,9 +57,7 @@ import {
   isHelplessTarget,
   coupAuJet,
   coupAApplique,
-  ligneDeLocalisationVisee,
   localisationDuCoup,
-  penaliteDeMainSecondaire,
   substitutionJetee,
   type SubstitutionJetee,
 } from '../engine/combat';
@@ -84,6 +82,8 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { atoutsAChoisir } from '../engine/atoutsOptionnels';
 import { t } from '../i18n';
 import { difficultyText } from './difficultyText';
+import { nomDeLArmeTenue } from './fenetreDeDefense';
+import { detailDesChances, ligneDeLApercu } from './ligneDeJet';
 import { libelleDuReglage } from './libelles';
 import { gesteDuReglage, type BasculeNommee, type ChoixNomme } from './reglages';
 import type { ReglageDu } from './reglagesDuJet';
@@ -325,7 +325,13 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const retenir = !res && heros && !s.battle?.coupsRetenus && peutRetenirSesCoups(arme, cat);
   // LDB 14 l.157
   const empoigne = !res && !pa.suite && arme.type === 'melee' && isUnarmed(arme) && heros && peutEtreEmpoigne(cible);
-  const apercu = !res ? previewAttack(get, attaquant, cible, pa.location ?? undefined, { dansLeTas: pa.dansLeTas, tirImmobile: pa.tirImmobile, weaponUid: pa.weaponUid, harpoonRopeCut: pa.harpoonRopeCut, weapon: arme, tirIndirect: pa.siege, emplacement: pa.emplacement }) : null;
+  const apercuA = (location: HitLocation | undefined, emplacement: typeof pa.emplacement, weapon = arme) =>
+    previewAttack(get, attaquant, cible, location, { dansLeTas: pa.dansLeTas, tirImmobile: pa.tirImmobile, weaponUid: pa.weaponUid, harpoonRopeCut: pa.harpoonRopeCut, weapon, tirIndirect: pa.siege, emplacement });
+  const apercu = !res ? apercuA(pa.location ?? undefined, pa.emplacement) : null;
+  const chancesA = (...a: Parameters<typeof apercuA>) => {
+    const p = apercuA(...a);
+    return !p.inRange || p.blocked ? {} : detailDesChances(ligneDeLApercu(p, cat), cat);
+  };
   // CRB 021 l.262
   const feinte = !res && heros ? feinteDuCoupEnAttente(s) : undefined;
   const impose = !res && heros ? tirImposeEnAttente(s) : undefined;
@@ -347,8 +353,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const optionDuLieu = ({ location, emplacement, piece }: LieuVisable): ChoixNomme['options'][number] => {
     const nom = location ? locationLabel(location, cible.bodyShape) : refLabel('localisationsDeCoque', { id: emplacement }, undefined, cat);
     const lieu = piece ? stepPrecision(nom, dataLabel(piece.label)) : nom;
-    const viser = ligneDeLocalisationVisee(attaquant, cible, arme, location ?? emplacement, apercu?.soldeAttendu, cat);
-    return { valeur: location ?? piece?.uid ?? emplacement, libelle: viser ? t('attaque.lieuVise', { lieu, montant: montantAffiche(viser) }) : lieu };
+    return { valeur: location ?? piece?.uid ?? emplacement, libelle: lieu, ...chancesA(location, emplacement && { id: emplacement, ...(piece ? { piece: piece.uid } : {}) }) };
   };
   const aLocaliser = critiqueALocaliser(s, pa, attaquant, cible, arme);
 
@@ -362,10 +367,9 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     jete,
     deuxArmes: deuxArmesPossibles ? bascule('deuxArmes', !!pa.dualMode, null) : null,
     choixDArme: !res && !pa.suite && auxArmes.length >= 2 && !pa.dualMode
-      ? choix('arme', pa.weaponUid ?? arme.uid ?? null, auxArmes.map((w) => {
-          const penalite = w.hand === 'secondaire' ? penaliteDeMainSecondaire(attaquant, cat, w.type) : null;
-          return { valeur: w.uid!, libelle: penalite ? t('attaque.armeSecondaire', { arme: w.label, penalite: montantAffiche(penalite) }) : w.label };
-        }))
+      ? choix('arme', pa.weaponUid ?? arme.uid ?? null, auxArmes.map((w) => ({
+          valeur: w.uid!, libelle: nomDeLArmeTenue(w), ...chancesA(pa.location ?? undefined, pa.emplacement, w),
+        })))
       : null,
     choixDAtout: !res && !pa.weapon && arme.uid && arme.atoutOptionnel !== undefined && atouts.length > 1
       ? choix('atoutOptionnel', arme.atoutOptionnel, atouts.map(({ id, qualite, payant }) => ({
@@ -374,7 +378,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
         })))
       : null,
     localisation: lieux.length
-      ? choix('localisation', visee, [{ valeur: null, libelle: t('attaque.auHasard') }, ...lieux.map(optionDuLieu)])
+      ? choix('localisation', visee, [{ valeur: null, libelle: t('attaque.auHasard'), ...chancesA(undefined, undefined) }, ...lieux.map(optionDuLieu)])
       : null,
     tirDansLeTas: battle && !res && !pa.suite && tir && (!!pa.dansLeTas || !raisonTas || tasSansObjet)
       ? {

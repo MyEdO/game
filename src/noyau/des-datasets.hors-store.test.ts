@@ -1,10 +1,12 @@
 import { expect, it, vi } from 'vitest';
 import { bibliothequeDe, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { MINUTES_PER_DAY } from '../engine/clock';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
 import { battleRng } from './battleRng';
 import { naturalRollForTableRow, rollTableStep } from './cascade';
+import { lieuDeLaRoute } from '../engine/modeleDeProgression';
 import { etapeDeRencontre, TABLES as RENCONTRES } from './rencontresDeVoyage';
 import { buildStageSteps, TABLES } from './travelPostes';
 
@@ -58,4 +60,18 @@ it('une Rencontre de voyage est une rencontre : elle rouvre au soin le voyageur 
   const etape = etapeDeRencontre(banc.getState, 'groupe', [table], 'r')!;
   RENCONTRES.appliers.rencontreDeVoyage(banc.getState, banc.setState, { ...etape, table: { ...etape.table!, result: rollTableStep(etape.table!, battleRng()) } });
   expect(banc.getState().party[0].soinRencontreUtilise).toBe(false);
+});
+
+it('sur l’eau, plusieurs tables valent : le référent choisit, et des dés du monde jetés d’office tirent celle du lieu ; Lustria 83 l.131, MyEdO/game#7967', () => {
+  const banc = ouvrirLeBanc();
+  const cat = banc.getState().catalogue;
+  banc.setState({ party: [combattantDeTest({ id: 'h', kind: 'heros' })] });
+  const bateau = cat['vehicles.json']!.find((v) => v.voies[0]?.voie.id === 'fluvial')!.id;
+  expect([lieuDeLaRoute({}, cat), lieuDeLaRoute({}, cat, bateau)]).toEqual(['route', 'riviere']);
+  const partout = cat['tables.json']!.find((x) => x.id === 'rencontres-positives')!;
+  const tables = [partout, { ...partout, id: 'de-l-eau', lieu: { id: 'riviere' } }] as never;
+  const etape = () => etapeDeRencontre(banc.getState, 'groupe', tables, 'r')!;
+  expect(etape().options?.map((o) => o.key)).toEqual(['rencontres-positives', 'de-l-eau']);
+  banc.setState({ reglageDuTour: { duree: MINUTES_PER_DAY, rencontre: 'rencontre', rencontres: 'jouees', desDuMondeDOffice: true } });
+  expect([etape().options, etape().table?.tableId]).toEqual([undefined, 'de-l-eau']);
 });

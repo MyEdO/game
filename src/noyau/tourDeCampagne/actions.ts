@@ -35,6 +35,8 @@ import { partirEnEclaireur } from '../eclaireurs';
 import { rangerLesBandes } from '../lieutenants';
 import { jugerLaPiste } from '../pistage';
 import { tenirLesConseils } from '../affairesDeVille';
+import { deciderLesConstructions } from '../chantierDuLieu';
+import { retenirLaGarnison, tenirLaRegie } from '../regieDesLieux';
 import { retenirLaTroupe, solderLesTroupes } from '../soldeDesTroupes';
 import { ordonnerLesTravaux } from '../travauxDuLieu';
 import { battleOutcome, clampMight, mightReduction } from '../../engine/massBattle';
@@ -184,8 +186,8 @@ export const TABLES = {
       denouerLeCroisement(get, set, lieu, choisis, step.meta?.allies);
       return undefined;
     },
-    /** Le Test qui retient la troupe impayée d'une compagnie (`retenirLaTroupe`). ADE II 27 l.42 ; MyEdO/game#7672 */
-    solde: (get, set, step) => retenirLaTroupe(get, set, step),
+    /** Le Test qui retient la troupe impayée d'une compagnie (`retenirLaTroupe`), ou la garnison d'un lieu (`retenirLaGarnison`). ADE II 27 l.42 ; MyEdO/game#7672 */
+    solde: (get, set, step) => (step.meta?.lieu === undefined ? retenirLaTroupe(get, set, step) : retenirLaGarnison(get, set, step.meta.lieu, step)),
     /** Un acte d'une chasse du tour (`chasserLeTour`), son fuyard à un lieu voisin (`fuirAuLieuVoisin`). MyEdO/game#7467 */
     traque: (get, set, step, _hero, ctx) => jugerLaChasse(get, set, step, ctx, (id) => fuirAuLieuVoisin(get, set, id)),
     /** Un acte d'une embuscade du tour (`tomberDansLEmbuscade`), son combat une rencontre sur sa route. MyEdO/game#7467 */
@@ -214,9 +216,9 @@ export const TABLES = {
     /** La clôture du tour après ses bras de fer (`cloreApresLesBrasDeFer`) et sa justice (`jugerLeTour`) — verbe de
      *  CLÔTURE (#1508) : tant qu'une séquence attend, elle s'y confie. MyEdO/game#7191 ; MyEdO/game#7420 */
     cloreLeTour: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : cloreLeTour(get, set)),
-    /** La solde des troupes du tour (`noyau/soldeDesTroupes.ts`) — verbe de CLÔTURE (#1508) : tant qu'une séquence attend, elle
+    /** La régie des lieux (`noyau/regieDesLieux.ts`), puis la solde des troupes du tour (`noyau/soldeDesTroupes.ts`) — verbe de CLÔTURE (#1508) : tant qu'une séquence attend, elle
      *  s'y confie. MyEdO/game#7672 */
-    solderLesTroupes: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : solderLesTroupes(get, set, get().tourDeCampagne!.debut)),
+    solderLesTroupes: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : solderLesTroupes(get, set, get().tourDeCampagne!.debut, tenirLaRegie(get, set, get().tourDeCampagne!.debut))),
     /** Les rumeurs du tour : elles passent entre compagnies d'un même lieu (`passerLesRumeurs`), puis l'IA va aux nouvelles
      *  (`allerAuxNouvelles`) — verbe de CLÔTURE (#1508) : tant qu'une séquence attend, elles s'y confient. MyEdO/game#7128 */
     prendreLesNouvelles: (get, set, fin) => {
@@ -236,6 +238,7 @@ export const TABLES = {
       });
       suivreLesRefugies(get, set);
       ordonnerLesTravaux(get, set, menacee);
+      deciderLesConstructions(get, set, menacee);
       suivreLesChefs(get, set);
       suivreLesFranches(get, set);
       compterLesEntentes(get, set);

@@ -37,7 +37,7 @@ import { refuserGeste, refuserGesteDuSiege } from '../../refusVisible';
 import type { GesteRetenu } from '../../pendings/cloture';
 import { EVT, bus } from '../../bus';
 import { hebergerLePnjGarde } from '../../combatPlacement';
-import { refusDeFocalisation } from '../../actionRegistry';
+import { refusDeFocalisation } from '../../refusDeFocalisation';
 import { ouvrirLEtape } from '../../rollSeam';
 import { t } from '../../../i18n';
 import { refuseSi } from '../../verrousDeFiche';

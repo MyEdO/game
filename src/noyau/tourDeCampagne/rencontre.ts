@@ -17,6 +17,7 @@ import { griefsDuMonde } from '../griefs';
 import { lotDeLObjet, patchDuTransfert, resolveCarrier } from '../monde/carrier';
 import { dureeEnJours } from '../../engine/clock';
 import { participantDeLaCompagnie, compagnieParId, effectifDeLaCompagnie, membresDebout } from '../compagnies';
+import { enceinteDuLieu } from '../constructionsDuLieu';
 import type { EtatDesCompagnies } from '../compagnies';
 import { estTenueParUnSiege, joueursDeLaRencontre, nomDuSiege, siegesDeLaRencontre, tenuParUnHumain } from '../sieges';
 import { placeById } from '../worldMap';
@@ -115,18 +116,21 @@ export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' |
     if (!porte(doc, rencontre)) return { motif: 'routeSansRencontre', route: route.id, scene, rencontre };
     if (Object.values(route.billets ?? {}).some((b) => b?.suite?.length)) return { motif: 'billetASuite', route: route.id };
   }
+  const refusDeLEnceinte = (label: string, scene: string): RaisonDuRefus | null => {
+    const enceinte = sceneDe(scene);
+    if (!enceinte) return { motif: 'sceneDeLieuAbsente', lieu: dataLabel(label), scene };
+    return rencontreDAssaut(enceinte, 'groupe') && rencontreDAssaut(enceinte, 'ennemis') ? null : { motif: 'enceinteSansAssaut', lieu: dataLabel(label), scene };
+  };
   for (const lieu of s.worldMap?.places ?? []) {
     const doc = sceneDe(lieu.scene.id);
     if (!doc) return { motif: 'sceneDeLieuAbsente', lieu: dataLabel(lieu.label), scene: lieu.scene.id };
     if (!porte(doc, r.rencontre)) {
       return { motif: 'sceneSansRencontre', lieu: dataLabel(lieu.label), scene: lieu.scene.id, rencontre: r.rencontre };
     }
-    if (!lieu.assaut) continue;
-    const enceinte = sceneDe(lieu.assaut.id);
-    if (!enceinte) return { motif: 'sceneDeLieuAbsente', lieu: dataLabel(lieu.label), scene: lieu.assaut.id };
-    if (!rencontreDAssaut(enceinte, 'groupe') || !rencontreDAssaut(enceinte, 'ennemis')) return { motif: 'enceinteSansAssaut', lieu: dataLabel(lieu.label), scene: lieu.assaut.id };
+    const refus = lieu.assaut && refusDeLEnceinte(lieu.label, lieu.assaut.id);
+    if (refus) return refus;
   }
-  return null;
+  return s.worldMap?.enceinteBatie ? refusDeLEnceinte(s.worldMap.label, s.worldMap.enceinteBatie.id) : null;
 }
 
 /** Ce qu'une affaire jouée dans sa partie dérivée rend au monde (`rendreLaRencontre`) : où elle se tient et son tour, les
@@ -179,14 +183,16 @@ export function campAssaillant(s: Jeu, { camps }: Extract<RencontreDuTour, { cam
   return groupe === ennemis ? undefined : ennemis ? 'groupe' : 'ennemis';
 }
 
-/** Le plateau de l'affaire `r` du monde `s` : au lieu, la scène de son enceinte (`MapPlace.assaut`) et la rencontre où
+/** Le plateau de l'affaire `r` du monde `s` : au lieu, la scène de son enceinte (`enceinteDuLieu`) et la rencontre où
  *  l'assaillant (`campAssaillant`) la force (`rencontreDAssaut`) ; sinon sa scène (`MapPlace.scene`), avec la rencontre du réglage
  *  (`ReglageDuTour.rencontre`) pour une rencontre, seule pour une visite (MyEdO/game#7015) ; ou le combat de sa route
  *  (`MapRoute.ambush`), sa scène et sa rencontre. PUR. MyEdO/game#6082 ; MyEdO/game#7566 */
 export function plateauDeLaRencontre(s: Jeu, r: RencontreDuTour): { scene: string; rencontre?: string } {
   const carte = garanti(s.worldMap, 'worldMap', 'carte de la rencontre');
   if ('lieu' in r) {
-    const { scene: { id: scene }, assaut } = garanti(placeById(carte, r.lieu.lieu), r.lieu.lieu, 'lieu de la rencontre');
+    const place = garanti(placeById(carte, r.lieu.lieu), r.lieu.lieu, 'lieu de la rencontre');
+    const { scene: { id: scene } } = place;
+    const assaut = enceinteDuLieu(s, place);
     const assaillant = assaut && 'camps' in r ? campAssaillant(s, r, r.lieu.lieu) : undefined;
     if (assaut && assaillant) {
       const doc = garanti(sceneAuteurDuRegistre(assaut.id), assaut.id, 'scène de l’assaut');

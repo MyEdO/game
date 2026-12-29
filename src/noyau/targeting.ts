@@ -61,14 +61,14 @@ export function cursorActor(get: () => Jeu): Combatant | undefined {
   return undefined;
 }
 
-/** Héros que le siège LOCAL contrôle et qui peuvent DÉCLENCHER Tir rapide pendant la pause (LDB 10) : arme à
- *  distance chargée + pas encore tiré ce Round. Source UNIQUE de l'éligibilité (frise/badge, clavier, manette).
- *  Vide hors pause. */
+/** Combattants que le siège LOCAL, ou le pilote IA, contrôle et qui peuvent DÉCLENCHER Tir rapide : pendant la pause, puis, hors
+ *  d'elle, celui dont la boucle de l'IA joue le tir (`BattleState.tirsRapides`) ; arme à distance chargée, pas encore tiré ce
+ *  Round. Source UNIQUE de l'éligibilité (frise/badge, clavier, manette). LDB 11 l.97-103 */
 export function preemptShooterIds(get: () => Jeu): string[] {
   const s = get();
   const battle = s.battle;
-  if (!battle || battle.over || !s.pendingRoundStart) return [];
-  return battle.order.filter((id) => {
+  if (!battle || battle.over) return [];
+  return (s.pendingRoundStart ? battle.order : battle.tirsRapides?.slice(-1) ?? []).filter((id) => {
     const c = inBattleId(battle, id);
     return !!c && controlsCombatant(s, c) && canPreemptRanged(c) && !c.loseNextAction;
   });

@@ -587,14 +587,26 @@ describe('l’Ambition d’un emplacement se fixe au carnet (LDB 06 l.416, l.494
 
   it('un Homme de main n’a pas d’emplacement, et se voit refuser (CRB 101 l.17)', () => {
     const banc = ouvrir(true);
+    banc.getState().fixerLAmbition('huatl');
     banc.getState().affecterAuPatron('a2', 'a1');
     expect(choix(banc).map(([qui]) => qui)).toEqual(['a1', 'groupe']);
     banc.getState().fixerLAmbition('vengeance', 'a2');
-    expect([pile(banc), banc.getState().refus?.raison]).toEqual([[], { motif: 'ambitionNonOfferte' }]);
+    expect([posees(banc), banc.getState().refus?.raison]).toEqual([[['partie', 'carte']], { motif: 'ambitionNonOfferte' }]);
     const avant = destins(banc, ['a1', 'a2']);
-    banc.getState().fixerLAmbition('huatl');
     drapeau(banc, 'carte');
     expect(destins(banc, ['a1', 'a2']), 'ni Destin de l’Ambition du groupe').toEqual([(avant[0] ?? 0) + 1, avant[1]]);
+  });
+
+  it('un héros seul n’a pas d’Ambition de groupe à choisir, et garde celle que le groupe tenait (CRB 017 l.68)', () => {
+    const banc = ouvrir(true);
+    banc.setState((s) => ecrireActeur(s, 'a2', (h) => ({ ...h, dead: true })));
+    expect(choix(banc).map(([qui]) => qui)).toEqual(['a1']);
+    banc.getState().fixerLAmbition('huatl');
+    expect([posees(banc), banc.getState().refus?.raison]).toEqual([[], { motif: 'ambitionNonOfferte' }]);
+    const tenue = ouvrir(true);
+    tenue.getState().fixerLAmbition('huatl');
+    tenue.setState((s) => ecrireActeur(s, 'a2', (h) => ({ ...h, dead: true })));
+    expect(choix(tenue).map(([qui, , ambition]) => [qui, ambition])).toEqual([['a1', null], ['groupe', 'huatl']]);
   });
 
   it('une Ambition dont une étape est déjà vraie n’est pas offerte (CRB 017 l.23)', () => {

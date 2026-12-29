@@ -5,7 +5,7 @@
 import type { Compagnie, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeCompagnie } from './designations';
-import type { EffectSource } from '../engine/types';
+import type { Combatant, EffectSource } from '../engine/types';
 import type { FaitDuTour, RaisonDuRefus } from '../engine/journal';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { CascadeStep } from './pendings/cascade';
@@ -19,12 +19,15 @@ import type { ModLine } from '../engine/types';
 import { ligneDeValeur, testDeRegle } from '../engine/reglesChiffrees';
 import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { actorStatus, statutTenu } from '../engine/social';
+import { traitCapability } from '../engine/traits/dispatch';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
+import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
-import { payerLesGages } from './bourseFlow';
+import { payeursDeLaCompagnie, puiser } from './bourseDuLieu';
 import { avecLaCompagnie, changerLaCompagnie, compagnieParId, designeLaCompagnie, membresDebout, type EtatDesCompagnies } from './compagnies';
-import { compteLesSiens, rejoindreUnLieu } from './garde';
+import { laRegie } from './constructionsDuLieu';
+import { rejoindreUnLieu } from './garde';
 import { refuserGeste } from './refusVisible';
 import { monoStep, openSequence } from './rollSeam';
 import { constater } from './viesDesChefs';
@@ -36,11 +39,30 @@ export const REGLE_DE_LA_SOLDE = { kind: 'regle', id: 'cout-de-la-guerre' } as c
 /** Les jours impayés au bout desquels la troupe part. ADE II 27 l.42 */
 const JOURS_SANS_SOLDE = 2;
 
+/** Ce que font, au jour `jour`, des hommes à la solde `solde` que l'on ne paie pas depuis `jours` jours de plus : ils attendent, se retiennent par un Test, ou partent, retenus une
+ *  fois déjà ; et les jours qu'on leur doit. PUR. ADE II 27 l.42 */
+export function suiteDesImpayes({ impayee }: NonNullable<Compagnie['solde']>, jours: number, jour: number): { suite: 'attendent' | 'seRetiennent' | 'partent'; jours: number } {
+  const dus = (impayee?.jours ?? 0) + jours;
+  if (dus < JOURS_SANS_SOLDE || (impayee?.tenueJusquA ?? -1) >= jour) return { suite: 'attendent', jours: dus };
+  return { suite: impayee?.tenueJusquA === undefined ? 'seRetiennent' : 'partent', jours: dus };
+}
+
+/** L'étape du Test qui retient des hommes impayés, dits `label`, que jettent `membres`. ADE II 27 l.42 */
+export function etapeDeLaSolde(id: string, label: PlayerText, membres: readonly Combatant[], meta: NonNullable<CascadeStep['meta']>, cat: Catalogue): BuiltCascadeStep {
+  const test = testDeRegle('cout-de-la-guerre', 'retenir', cat);
+  return garanti(monoStep({
+    id: `solde-${id}`, kind: 'solde', label, difficulty: test.difficulty, stake: derivedStake(REGLE_DE_LA_SOLDE, cat),
+    test: { skill: test.skill }, groupe: { membres }, meta: { ...meta, differeLaSuite: true },
+  }, cat), id, 'Test qui retient la troupe');
+}
+
 /** Ce que coûtent par jour les hommes en nombre de la compagnie `c` : la somme de leurs Statuts, celui de la carrière de leur profil
- *  (`creatures.carriere`). PUR. ADE II 27 l.42 */
+ *  (`creatures.carriere`) ; un mort-vivant (capacité `undead`) n'en touche pas. PUR. ADE II 27 l.42 */
 export function soldeDuJour(c: Pick<Compagnie, 'effectif'>, cat: Catalogue): Money {
   return fromBrass(troupesDe(c.effectif).reduce((somme, { id, nombre }) => {
-    const carriere = entreeDe('creatures', id, cat)?.carriere;
+    const profil = entreeDe('creatures', id, cat);
+    if (traitCapability(profil?.traits, 'undead', cat)) return somme;
+    const carriere = profil?.carriere;
     const { tier, standing } = statutTenu(carriere ? { career: carriere.id, careerLevel: carriere.niveau } : {}, cat);
     return somme + nombre * statusBudgetBrass(tier, standing);
   }, 0));
@@ -107,41 +129,43 @@ function laisserPartirLaTroupe(get: Get, set: Set, id: IdDeCompagnie): void {
 
 /** La solde des jours franchis depuis la minute `debut`, à la clôture d'un tour, sous la règle `cout-de-la-guerre` : chaque compagnie hors
  *  d'une garde, et de la faction des déserteurs, qui vit de ce qu'elle prend (`ReglageDuTour.deserteurs`), paie ses hommes en nombre, entiers ou à demi ; une compagnie de l'IA dont la faction compte des hommes à un lieu (`compteLesSiens`)
- *  est payée par lui, valeur maison ; une compagnie franche sous contrat l'est par qui l'emploie, sans cette règle aussi, une faction s'acquittant toujours. Impayés deux jours, ils partent, sauf si le meilleur commandant debout de qui les paie réussit le Test qui les retient
- *  autant de jours que son DR (`retenirLaTroupe`), posé en une séquence. ADE II 27 l.41-42 */
-export function solderLesTroupes(get: Get, set: Set, debut: number): void {
+ *  est payée par lui, valeur maison, et sous la règle `regie-des-lieux` par le trésor de sa faction, puis sa bourse, entière ou à demi ; une compagnie franche sous contrat l'est par qui l'emploie, sans cette règle aussi, une faction s'acquittant toujours. Impayés deux jours, ils partent, sauf si le meilleur commandant debout de qui les paie réussit le Test qui les retient
+ *  autant de jours que son DR (`retenirLaTroupe`), posé en une séquence, après ceux des garnisons (`steps`, `tenirLaRegie`). ADE II 27 l.41-42 */
+export function solderLesTroupes(get: Get, set: Set, debut: number, steps: BuiltCascadeStep[] = []): void {
   const cat = catalogueDu(get());
   const jour = dayIndex(get().gameTime);
   const jours = jour - dayIndex(debut);
   if (jours <= 0) return;
   const laGuerreCoute = regle('cout-de-la-guerre', cat);
   const { numero } = get().tourDeCampagne!;
-  const steps: BuiltCascadeStep[] = [];
   for (const { id, garde } of get().compagnies) {
     const s = get();
     const c = compagnieParId(s, id)!;
     const employeur = c.franche ? c.sert : id;
     if (garde || (c.franche ? c.franche.jusqua === undefined : !laGuerreCoute || nombreDHommes(c.effectif) === 0) || (c.faction !== undefined && c.faction === s.reglageDuTour?.deserteurs?.faction)) continue;
-    const { demie, impayee } = c.solde ?? {};
-    const parLesSiens = employeur === undefined || (employeur === id && c.pilotage && compteLesSiens(s, c.faction));
-    if (parLesSiens || payerLesGages(get, set, duPour(s, c, jours), { libelle: t('bourse.source.troupe') }, { compagnie: employeur }) === null) {
-      ecrireLaSolde(set, id, demie ? { demie } : undefined);
+    const { demie } = c.solde ?? {};
+    const payeurs = employeur === id ? payeursDeLaCompagnie(s, c) : employeur !== undefined ? [{ compagnie: employeur }] : laRegie(s) && c.faction !== undefined ? [{ faction: c.faction }] : [];
+    const auTresor = payeurs.some((b) => 'faction' in b);
+    const du = toBrass(duPour(s, auTresor ? { ...c, solde: undefined } : c, jours));
+    const payes = (montant: number) => payeurs.some((b) => puiser(get, set, b, montant, t('bourse.source.troupe')));
+    if (!payeurs.length || payes(du)) {
+      ecrireLaSolde(set, id, demie && !auTresor ? { demie } : undefined);
       continue;
     }
-    const manques = (impayee?.jours ?? 0) + jours;
-    const debout = membresDebout(s, employeur);
-    if (manques < JOURS_SANS_SOLDE || (impayee?.tenueJusquA ?? -1) >= jour) {
-      ecrireLaSolde(set, id, { ...c.solde, impayee: { ...impayee, jours: manques } });
-      dire(get, { genre: 'solde', numero, compagnie: designeLaCompagnie(s, id), etat: 'impayee', jours: manques });
+    if (auTresor && !c.franche && payes(Math.ceil(du / 2))) {
+      ecrireLaSolde(set, id, { demie: true });
+      continue;
+    }
+    const { suite, jours: dus } = suiteDesImpayes(c.solde ?? {}, jours, jour);
+    const debout = employeur === undefined ? [] : membresDebout(s, employeur);
+    if (suite === 'attendent') {
+      ecrireLaSolde(set, id, { ...c.solde, impayee: { ...c.solde?.impayee, jours: dus } });
+      dire(get, { genre: 'solde', numero, compagnie: designeLaCompagnie(s, id), etat: 'impayee', jours: dus });
       constater(get, set, { compagnie: id }, 'sansGages');
-    } else if (impayee?.tenueJusquA !== undefined || !debout.length) laisserPartirLaTroupe(get, set, id);
+    } else if (suite === 'partent' || !debout.length) laisserPartirLaTroupe(get, set, id);
     else {
-      ecrireLaSolde(set, id, { ...c.solde, impayee: { jours: manques } });
-      const test = testDeRegle('cout-de-la-guerre', 'retenir', cat);
-      steps.push(garanti(monoStep({
-        id: `solde-${id}`, kind: 'solde', label: dataLabel(c.label), difficulty: test.difficulty, stake: derivedStake(REGLE_DE_LA_SOLDE, cat),
-        test: { skill: test.skill }, groupe: { membres: debout }, meta: { compagnies: [id], differeLaSuite: true },
-      }, cat), id, 'Test qui retient la troupe'));
+      ecrireLaSolde(set, id, { ...c.solde, impayee: { jours: dus } });
+      steps.push(etapeDeLaSolde(id, dataLabel(c.label), debout, { compagnies: [id] }, cat));
     }
   }
   if (steps.length) openSequence(get, set, { title: garanti(entreeDe('regles', REGLE_DE_LA_SOLDE.id, cat), REGLE_DE_LA_SOLDE.id, 'règle de la solde').label, purpose: 'test', steps });

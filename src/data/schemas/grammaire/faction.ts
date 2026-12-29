@@ -41,11 +41,11 @@ export const accueilSchema = nommerChamps(
 export const tenantDeFactionSchema = nommerChamps(z.strictObject({ faction: ref('faction') }), { faction: { label: 'faction' } });
 export type TenantDAuteur = z.output<typeof tenantDeFactionSchema>;
 
-/** Ce que l'écran qui offre la compagnie en dit au joueur : son nom sous l'écu, son propos, et son rang parmi celles qu'il
- *  offre. MyEdO/game#5215 */
+/** Ce que l'écran qui offre la compagnie en dit au joueur : son nom sous l'écu, son propos, son rang parmi celles qu'il
+ *  offre, et les créatures qu'elle engage plus tard, montrées avec sa bande (`figures`). MyEdO/game#5215 */
 const presentationSchema = nommerChamps(
-  z.strictObject({ nomCourt: z.string(), propos: z.string(), rang: z.number().int().positive() }),
-  { nomCourt: { label: 'nom sous l’écu', texte: { regime: 'designation' } }, propos: { label: 'propos', texte: { regime: 'narration' } }, rang: { label: 'rang' } },
+  z.strictObject({ nomCourt: z.string(), propos: z.string(), rang: z.number().int().positive(), figures: refs('creature', { min: 1 }).optional() }),
+  { nomCourt: { label: 'nom sous l’écu', texte: { regime: 'designation' } }, propos: { label: 'propos', texte: { regime: 'narration' } }, rang: { label: 'rang' }, figures: { label: 'créatures à venir' } },
 );
 
 /** Une compagnie de départ d'un lieu : son libellé, l'id du profil de compagnie que le jeu déclare, la faction qui la

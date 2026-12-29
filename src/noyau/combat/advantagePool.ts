@@ -103,6 +103,13 @@ export function campGain(get: Get, c: Combatant, n: number, regle: RegleDElan): 
   return f;
 }
 
+/** `gagnant` gagne-t-il l'Avantage du Test opposé que `declencheur` a déclenché : en Avantage de groupe, le déclencheur seul. LDB 14 l.206 ; AA 84 l.24 */
+const gainALOppose = (gagnant: Combatant, declencheur: Combatant, cat: Catalogue): boolean => gagnant.id === declencheur.id || !groupAdvantage(cat);
+
+/** L'Avantage de `gagnant` au Test opposé que `declencheur` a déclenché, par la règle `regle` (`gainALOppose`). LDB 14 l.206 ; AA 84 l.24 */
+export const gagnerALOppose = (get: Get, gagnant: Combatant, declencheur: Combatant, regle: RegleDElan): FaitDAvantage | null =>
+  (gainALOppose(gagnant, declencheur, catalogueDu(get())) ? campGain(get, gagnant, 1, regle) : null);
+
 /** L'Avantage d'un coup, avant l'une de ses phases : celui de l'attaquant, de la cible, et la réserve des camps en mode
  *  groupe (`null` hors de lui). */
 export interface EtatDAvantage { attaquant: number; cible: number; reserve: AdvantagePools | null }
@@ -180,7 +187,7 @@ export function avantageDuCoup(
         if (gagnant === attaquant) perdre(perdant, 'opposeDeMeleePerdu');
       });
     }
-    poser(gainDeCamp(e.reserve, gagnant, avantDe(gagnant), 1, regle, cat));
+    if (gainALOppose(gagnant, attaquant, cat)) poser(gainDeCamp(e.reserve, gagnant, avantDe(gagnant), 1, regle, cat));
   };
   // Le coup est un Test opposé de Corps à corps, ou une touche sans opposition.
   const oppose = arme.type === 'melee' && !!res.defenderDetail;

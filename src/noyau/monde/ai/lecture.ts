@@ -17,7 +17,7 @@ import { plateauAQuitter, surUneIssue } from '../../combat/sortieDuCombat';
 import { cibleDegagee, pointDeVueDe, pointVise } from '../lineOfSight';
 import { rangeBandId } from '../../../engine/combat';
 import { porteeDeTir } from '../../../engine/items/munitions';
-import { expectedDamage, HORIZON_DE_BENEFICE, isNeutralized, valeurDeLaManoeuvre } from '../aiSpellValue';
+import { expectedDamage, HORIZON_DE_BENEFICE, isNeutralized, valeurDeLaManoeuvre, valeurDeLaVictoire } from '../aiSpellValue';
 import { finite } from '../chanceDeToucher';
 import { elanDe } from '../../../engine/elan';
 import { selfManeuversOf } from '../../../engine/creatureAttacks';
@@ -31,7 +31,7 @@ import { reglesIgnorees } from '../../../engine/combatFeatures/dispatch';
 import type { PoseDeZone } from '../zones';
 import { determinationDe, reserveALIA } from '../../../engine/talentEffects';
 import type { Tour, Situation, Arsenal, Marche } from './etapes';
-import { targetThreat, degatsDeLaFrappe, cleCase, routeAvecFranchissements, autourDesPortes } from './frappe';
+import { targetThreat, degatsDeLaFrappe, cleCase, routeAvecFranchissements, autourDesPortes, autourDesZones } from './frappe';
 import type { EnemyAction, DecisionDeLIA, CauseDeLaDecision, CastableSpell, Approche } from './contrat';
 import { tracerLeClassement } from './candidats';
 
@@ -60,6 +60,9 @@ export const threatOf = (ia: Tour, target: Combatant): number => {
   ia.memo.menaces.set(target.id, v);
   return v;
 };
+/** Ce que vaut à l'acteur de mettre `target` hors de combat, l'Avantage de sa victoire compris (`valeurDeLaVictoire`). */
+const miseHorsDeCombat = (ia: Situation, target: Combatant): number =>
+  ia.Weff.killSecure + ia.Weff.damageDealt * valeurDeLaVictoire(ia.enemy, target, ia.cat);
 export const attackUtility = (
   ia: Situation,
   target: Combatant,
@@ -71,7 +74,7 @@ export const attackUtility = (
   const threat = threatOf(ia, target);
   const blessures = (): number => (src.kind === 'spell' ? src.blessures?.() ?? 0 : frappe(src.weapon, true));
   const chance = src.kind === 'spell' ? src.chance ?? 1 : 1;
-  const securesKill = target.wounds.current > 0 && dmg >= chance * target.wounds.current && blessures() >= target.wounds.current ? ia.Weff.killSecure : 0;
+  const securesKill = target.wounds.current > 0 && dmg >= chance * target.wounds.current && blessures() >= target.wounds.current ? miseHorsDeCombat(ia, target) : 0;
   return ia.Weff.damageDealt * dmg + ia.Weff.threat * threat + securesKill - acharnement(ia, target);
 };
 /** Ce que coûte de s'en prendre à qui est neutralisé, tant qu'un autre adversaire tient debout. */
@@ -81,7 +84,7 @@ export const acharnement = (ia: Situation, target: Combatant): number => (isNeut
 export const utiliteSurTous = (ia: Situation, atteints: readonly Combatant[], valeur: number, seul: (c: Combatant) => number, chance = 1): number => {
   const vises = atteints.filter((c) => !acharnement(ia, c));
   const achevables = valeur > 0 ? vises.filter((c) => c.wounds.current > 0 && valeur >= chance * c.wounds.current && seul(c) >= c.wounds.current) : [];
-  return ia.Weff.damageDealt * valeur + ia.Weff.threat * vises.reduce((n, c) => n + threatOf(ia, c), 0) + ia.Weff.killSecure * achevables.length - (vises.length || !atteints.length ? 0 : ia.Weff.overkill);
+  return ia.Weff.damageDealt * valeur + ia.Weff.threat * vises.reduce((n, c) => n + threatOf(ia, c), 0) + achevables.reduce((n, c) => n + miseHorsDeCombat(ia, c), 0) - (vises.length || !atteints.length ? 0 : ia.Weff.overkill);
 };
 /** L'utilité d'un effet sur `cible` (`DecisionDeLIA.peser`). */
 export const peser = (ia: Situation, cible: Combatant, valeur: number, blessures?: () => number, chance?: number): number => (effectivelyHostile(ia.enemy, cible)
@@ -158,9 +161,7 @@ const sansLesSiens = (ia: Marche): MoveEnv => {
   const autresCorps = (corps?: readonly CorpsEnPlace[]) => corps?.filter(({ p }) => !ia.placesDesSiens.has(p));
   return { ...ia.envDeMarche, blocked: autres(ia.envDeMarche.blocked), noStop: autres(ia.envDeMarche.noStop), corps: autresCorps(ia.envDeMarche.corps), corpsTraverses: autresCorps(ia.envDeMarche.corpsTraverses) };
 };
-export const approcheVers = (ia: Marche, target: Combatant): Approche | null => {
-  const vue = ia.memo.approches.get(target.id);
-  if (vue !== undefined) return vue;
+const routeVers = (ia: Marche, target: Combatant): Approche | null => {
   const t = target.pos!;
   let contacts: Pt[] | undefined;
   const places = (): Pt[] => contacts ??= placesAPortee(ia.scene, ia.corps, corpsDe(target)!, ia.mr, ia.cat).filter((a) => withinMelee(ia, a, target));
@@ -177,6 +178,14 @@ export const approcheVers = (ia: Marche, target: Combatant): Approche | null => 
   } else if (ia.isShooterOrCaster) {
     approche = (auxPortes !== ia.scene && !aPied(ia, ia.scene, places()) ? parLesPortes() : null) ?? distancesDeTirVers(ia.scene, t, places, autourDesPortes(ia.scene, ia.envDeMarche, ia.portesOuvertes), ia.input.catalogue);
   } else approche = aPied(ia, ia.scene, places()) ?? parLesPortes() ?? (ia.squad.length ? aPied(ia, ia.scene, places(), sansLesSiens(ia)) : null);
+  return approche;
+};
+/** La route jusqu'à `target` : celle qui contourne les zones où passer blesse (`perils`), sinon celle qui les traverse. */
+export const approcheVers = (ia: Marche, target: Combatant): Approche | null => {
+  const vue = ia.memo.approches.get(target.id);
+  if (vue !== undefined) return vue;
+  const detour = ia.perils.length && !ia.flying ? routeVers({ ...ia, envDeMarche: autourDesZones(ia.scene, ia.envDeMarche, ia.perils) }, target) : null;
+  const approche = detour ? { ...detour, contourne: true as const } : routeVers(ia, target);
   ia.memo.approches.set(target.id, approche);
   return approche;
 };
@@ -203,12 +212,13 @@ const grimpable = (ia: Tour, f: Franchissement): boolean => {
  *  son pas (`approcheUtile`), chaque porte magique, d'où il va au contact si son Mouvement y suffit, et chaque geste d'arête (`franchissementsDeLaScene`) qui la raccourcit, Mouvement couvert, et
  *  chaque saut ouvert qui la raccourcit plus que toute case où il marche. Un combattant de mêlée ne retient jamais une case
  *  d'où sa route s'allonge ; un tireur ou un lanceur, si (portée préférée). */
-export const pasVers = (ia: Marche, target: Combatant, { vers: mesure, auSortir = ({ arrivee }) => mesure(cleCase(arrivee)) }: Approche): { action: EnemyAction; arrivee: Pt; reste: number; mouvement: number }[] => {
+export const pasVers = (ia: Marche, target: Combatant, { vers: mesure, contourne, auSortir = ({ arrivee }) => mesure(cleCase(arrivee)) }: Approche): { action: EnemyAction; arrivee: Pt; reste: number; mouvement: number }[] => {
   const ici = mesure(ia.hereKey);
   const pas: { action: EnemyAction; arrivee: Pt; reste: number; mouvement: number }[] = [];
   for (const [k, mouvement] of ia.reach) {
     const reste = mesure(k);
     if (k === ia.hereKey || reste === undefined || !approcheUtile(echelleDe(ia.scene), ici, reste) || (!ia.isShooterOrCaster && ici !== undefined && reste > ici)) continue;
+    if (contourne && ia.malVers(k).traversee > 0) continue;
     const to = tileFromKey(k);
     pas.push({ action: { kind: 'deplacement', to, thenTargetId: target.id }, arrivee: to, reste, mouvement });
   }

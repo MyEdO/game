@@ -4,6 +4,7 @@
  * tour au héros. Le propriétaire de l'état (le store, un banc, une partie) lance
  * la scène et le combat, puis écrit le patch que rend `auContact`.
  */
+import { mirrorPools } from '../engine/advantagePool';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
 import type { Combatant, Weapon } from '../engine/types';
@@ -53,6 +54,13 @@ export function auContact(etat: EtatDeJeu): { H: Combatant; E: Combatant; patch:
 export function donnerUnTourNeuf(p: Pick<ProprietaireDuDuel, 'getState' | 'setState'>, id: string, aussi: Partial<BattleState> = {}): void {
   const b = p.getState().battle!;
   p.setState({ battle: { ...b, turn: b.order.indexOf(id), acted: false, action: null, movementUsed: 0, ...aussi } });
+}
+
+/** Verse aux deux camps du combat ouvert leur réserve d'Avantage, chaque combattant à celle du sien. AA 84 l.5 */
+export function verserLesReserves(p: Pick<ProprietaireDuDuel, 'getState' | 'setState'>, allies: number, adversaires: number): void {
+  const battle = { ...p.getState().battle!, advantagePools: { allies, adversaires } };
+  mirrorPools(battle.advantagePools, battle.combatants);
+  p.setState({ battle });
 }
 
 /** La scène que pose `poser`, une seule identité : ce que le noyau en retient (`memoByRef`) sert à toutes les poses. */

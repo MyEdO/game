@@ -2,6 +2,20 @@
  * LE SIÈGE D'UNE PLACE (MyEdO/game#7708) : les vivres d'un lieu enfermé, la faim de sa garnison, ce qu'elle consent pour se
  * rendre, et ce que le camp coûte à l'assiégeant. AA 21 l.255-257 ; ADE II 27 l.42 ; valeurs maison
  */
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { SIZE_ORDER, type SizeCategory } from './size';
+import { isDoorEdgeStructure } from './structures';
+import { traitCapability } from './traits/dispatch';
+
+/** La Taille de la plus petite des `structures` d'une enceinte qui soit une porte et cède à qui n'a pas d'Arme de Siège ; `undefined` : aucune. ADE II 29 l.191 */
+export const tailleDeLaPorte = (structures: readonly string[], cat: Catalogue): SizeCategory | undefined => structures
+  .flatMap((id) => entreeDe('structures', id, cat) ?? []).filter((x) => isDoorEdgeStructure(x) && !traitCapability(x.traits, 'structImpenetrable', cat))
+  .map((x) => x.size).sort((a, b) => SIZE_ORDER[a] - SIZE_ORDER[b])[0];
+
+/** Des murs n'arrêtent pas l'assaillant de Taille `size` aux Traits `traits` : il vole, les gravit, passe dessous ou au travers, ou il a la Taille de leur porte `porte` (`tailleDeLaPorte`), qu'il enfonce à mains nues.
+ *  AA 77 l.7 ; LDB 85 l.160-162 ; valeur maison */
+export const passeLesMurs = ({ traits, size }: { readonly traits?: Parameters<typeof traitCapability>[0]; readonly size: SizeCategory }, porte: SizeCategory | undefined, cat: Catalogue): boolean =>
+  (['fly', 'autoClimb', 'franchitLesMurs'] as const).some((cap) => traitCapability(traits, cap, cat)) || (porte !== undefined && SIZE_ORDER[size] >= SIZE_ORDER[porte]);
 
 /** Les conditions de reddition, de la plus douce à la plus dure. EERC 102 l.45 */
 export const CONDITIONS_DE_REDDITION = ['libreSortie', 'prisonniers', 'pillage'] as const;
@@ -25,16 +39,16 @@ const MURS_INTENABLES = -7;
 const MALADIE_DU_CAMP = 1 / 20;
 const MALADIE_D_HIVER = 1 / 10;
 
-/** Les rations d'une place de `hommes` hommes, ses vivres `v` absents : le plein. */
-export const rationsDe = (v: VivresDUnePlace | undefined, hommes: number): number => v?.rations ?? hommes * JOURS_DE_RESERVE;
+/** Les rations d'une place de `hommes` hommes qui garde `reserve` jours de vivres, ses vivres `v` absents : le plein. */
+export const rationsDe = (v: VivresDUnePlace | undefined, hommes: number, reserve: number): number => v?.rations ?? hommes * reserve;
 
 /** Les vivres `v` d'une place de `hommes` hommes après `jours` jours. Enfermée, ses `bouches` mangent chacune une ration par jour, et chaque
- *  jour qu'elles ne couvrent pas compte à la faim ; libre, elle regagne une ration par homme et par jour, et sa faim passe ;
+ *  jour qu'elles ne couvrent pas compte à la faim ; libre, elle regagne une ration par homme et par jour jusqu'à `reserve` jours, et sa faim passe ;
  *  `undefined` : pleins. */
-export function vivresApres(v: VivresDUnePlace | undefined, { hommes, bouches, jours }: { hommes: number; bouches: number; jours: number }): VivresDUnePlace | undefined {
-  const rations = rationsDe(v, hommes);
+export function vivresApres(v: VivresDUnePlace | undefined, { hommes, bouches, jours, reserve }: { hommes: number; bouches: number; jours: number; reserve: number }): VivresDUnePlace | undefined {
+  const rations = rationsDe(v, hommes, reserve);
   if (!v?.enfermee) {
-    const pleines = hommes * JOURS_DE_RESERVE;
+    const pleines = hommes * reserve;
     return rations + hommes * jours >= pleines ? undefined : { rations: rations + hommes * jours };
   }
   const nourris = bouches ? Math.min(jours, Math.floor(rations / bouches)) : jours;
@@ -44,8 +58,8 @@ export function vivresApres(v: VivresDUnePlace | undefined, { hommes, bouches, j
 
 /** Ce que tient encore une place, en jours : ceux de ses vivres `v` pour ses `bouches`, ou moins ceux de sa faim ; plus
  *  si des secours approchent (`secours`), moins si l'assiégeant est de taille à l'emporter d'assaut (`intenable`). */
-export const resistanceDe = (v: VivresDUnePlace | undefined, { hommes, bouches, secours, intenable }: { hommes: number; bouches: number; secours: boolean; intenable: boolean }): number =>
-  (v?.faim ? -v.faim : Math.floor(rationsDe(v, hommes) / bouches)) + (secours ? ESPOIR_DE_SECOURS : 0) + (intenable ? MURS_INTENABLES : 0);
+export const resistanceDe = (v: VivresDUnePlace | undefined, { hommes, bouches, reserve, secours, intenable }: { hommes: number; bouches: number; reserve: number; secours: boolean; intenable: boolean }): number =>
+  (v?.faim ? -v.faim : Math.floor(rationsDe(v, hommes, reserve) / bouches)) + (secours ? ESPOIR_DE_SECOURS : 0) + (intenable ? MURS_INTENABLES : 0);
 
 /** À la résistance `resistance`, la garnison consent-elle à la condition `condition`. */
 export const consent = (resistance: number, condition: ConditionDeReddition): boolean => resistance <= SEUILS[condition];

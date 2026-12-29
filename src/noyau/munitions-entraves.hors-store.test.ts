@@ -117,6 +117,17 @@ describe('Arme qui nomme un projectile (ADE II 12 l.41-42, l.75)', () => {
     expect(firedAttackBlock(banc.getState, tireur(), cible, arme.uid)).toBeNull();
   });
 
+  it('PNJ dont la fiche note la munition : il l’épuise, puis se voit refuser le tir (#5052)', () => {
+    const { banc, arme, cible, tireur, munition, cliquerLaCible, resoudreLAttaque } = ouvrirLeCombat(PROPULSEUR, CARREAU);
+    tireur().porteurDeFiche = { statblock: { ...FICHE_DE_TEST.statblock!, trappings: [{ id: CARREAU }] as never } };
+    munition!.qty = 1;
+    cliquerLaCible();
+    resoudreLAttaque();
+    expect(tireur().items!.some((i) => i.uid === munition!.uid), 'la dernière est partie').toBe(false);
+    loadWeapon(findTrappingById, tireur(), tireur().weapons.find((w) => w.uid === arme.uid)!);
+    expect(firedAttackBlock(banc.getState, tireur(), cible, arme.uid)).toEqual({ motif: 'sansMunition', arme: arme.label, munition: LABEL_CARREAU });
+  });
+
   it.each([
     { stock: 'vide', munitionId: undefined, ancienneSauvegarde: false },
     { stock: 'du même groupe mais incompatible', munitionId: PLOMB, ancienneSauvegarde: false },

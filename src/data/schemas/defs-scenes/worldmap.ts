@@ -45,7 +45,7 @@ import { couvreSchema, PORTEES_DE_LA_SCENE, SCENES_DU_PROJET } from './communs';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { apportDuNiveau, litLaBenediction, seConsacre } from '../../../engine/croissances';
 import { signalDuPortSchema } from '../defs/mer/naval-ports';
-import { idDeLieuSchema, idDEtablissementSchema } from '../grammaire/lieu';
+import { idDeLieuSchema, idDEtablissementSchema, tailleDuLieuSchema } from '../grammaire/lieu';
 import type { IdDEtablissement } from '../../../lib/idDeLieu';
 
 /** `WindDirection` (`engine/seaWeather.ts`) — cap dominant d'une route maritime (`MDG 63 l.98-106`). */
@@ -53,11 +53,6 @@ export const windDirectionSchema = enumNomme({ nord: 'Nord', sud: 'Sud', est: 'E
 
 /** Libellé de chaque indice de Taille d'un lieu. MSRC 40 l.43-49 */
 export const LIBELLES_DE_TAILLE: Readonly<Record<number, string>> = { 1: 'Hameau', 2: 'Village', 3: 'Ville', 4: 'Grande ville' };
-
-/** Indice de Taille d'un lieu (`LIBELLES_DE_TAILLE`), MSRC 40 l.43-49 : un nœud pour ses trois porteurs, le port
- *  (`portProfileSchema`), le lieu sans port (`mapPlaceSchema`) et le lieu du Codex (`defs/lieux/locations.ts`). Le MDG n'imprime AUCUNE échelle : son Index des ports
- *  emploie celle-ci — mesuré 2026-09-01, 39/39 ports de `naval-ports.json` dans 1..4 ; `MDG 79 l.168`. */
-export const tailleDuLieuSchema = z.number().int().min(1).max(4);
 
 /** Indice de Richesse d'un lieu, `MSRC 40 l.51-59` : la colonne n'imprime QUE 1 à 5 — « Misérable » y porte « - », donc
  *  aucun indice, et n'est pas authorable. Un nœud pour ses deux porteurs, le port (`portProfileSchema`) et le lieu sans
@@ -262,6 +257,8 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   taille: tailleDuLieuSchema.optional(),
   /** Richesse d'un lieu SANS port (`richesseDuLieuSchema`), MSRC 40 l.51-59 et l.146-152. */
   richesse: richesseDuLieuSchema.optional(),
+  /** Ceux que l'impôt du lieu frappe, à qui le tient ou à son conseil (`recettes`, `noyau/villes.ts`) ; exigés d'un lieu gouverné. MSRC 40 l.178-263 */
+  habitants: z.number().int().min(1).optional(),
   port: portProfileSchema.optional(),
   amarrage: amarrageSchema.optional(),
   constructeurDeBateaux: z.number().int().min(1).max(99).optional(),
@@ -309,12 +306,14 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
     const cat = lire.catalogueLu('trait', 'groupe');
     return (flow, ctx) => refuserLesIndividus(flow, ctx, 'ce que rapporte un lieu', cat());
   }), PORTEES_DE_LA_SCENE, 'vide').optional(),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, pos: { label: "position" }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} }, assaut: { label: "scène de l’assaut" , texte: { regime: "technique"} }, motif: { label: "symbole" , texte: { regime: "technique"} }, embleme: { label: "emblème" }, taille: { label: "taille" }, richesse: { label: "richesse" }, port: { label: "port" }, amarrage: { label: "amarrage" }, constructeurDeBateaux: { label: "compétence du constructeur de bateaux" }, materiauxCaleSeche: { label: "matériaux pour le groupe" }, market: { label: "marché" }, services: { label: "services" }, poi: { label: "points d’intérêt" }, backdrop: { label: "fond" }, when: { label: "condition" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, octroi: { label: "octroi" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, heberge: { label: "factions qui y campent" , texte: { regime: "technique"} }, compagnies: { label: "compagnies de départ" }, effectif: { label: "hommes en armes" }, region: { label: "région" , texte: { regime: "technique"} }, croissance: { label: "croissance" , texte: { regime: "technique"} }, site: { label: "Site à fouiller" }, presenceDuGuet: { label: "présence du Guet" }, chefs: { label: "chefs de poste" }, gouvernement: { label: "gouvernement" }, guet: { label: "Guet compté" }, controle: { label: "contrôle des cargaisons" , texte: { regime: "technique"} }, rapporte: { label: "ce que le lieu rapporte" } }), 'worldMap.places[].prose').superRefine((lieu, ctx) => {
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, pos: { label: "position" }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} }, assaut: { label: "scène de l’assaut" , texte: { regime: "technique"} }, motif: { label: "symbole" , texte: { regime: "technique"} }, embleme: { label: "emblème" }, taille: { label: "taille" }, richesse: { label: "richesse" }, habitants: { label: "habitants" , hint: "Ceux que l’impôt du lieu frappe" }, port: { label: "port" }, amarrage: { label: "amarrage" }, constructeurDeBateaux: { label: "compétence du constructeur de bateaux" }, materiauxCaleSeche: { label: "matériaux pour le groupe" }, market: { label: "marché" }, services: { label: "services" }, poi: { label: "points d’intérêt" }, backdrop: { label: "fond" }, when: { label: "condition" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, octroi: { label: "octroi" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, heberge: { label: "factions qui y campent" , texte: { regime: "technique"} }, compagnies: { label: "compagnies de départ" }, effectif: { label: "hommes en armes" }, region: { label: "région" , texte: { regime: "technique"} }, croissance: { label: "croissance" , texte: { regime: "technique"} }, site: { label: "Site à fouiller" }, presenceDuGuet: { label: "présence du Guet" }, chefs: { label: "chefs de poste" }, gouvernement: { label: "gouvernement" }, guet: { label: "Guet compté" }, controle: { label: "contrôle des cargaisons" , texte: { regime: "technique"} }, rapporte: { label: "ce que le lieu rapporte" } }), 'worldMap.places[].prose').superRefine((lieu, ctx) => {
   const { guet: hommesDuGuet, ...duTenant } = lieu.effectif ?? {};
   if (lieu.tenant === undefined && (Object.keys(duTenant).length > 0 || (lieu.guet && lieu.guet.faction === undefined)))
     ctx.addIssue({ code: 'custom', path: ['effectif'], message: 'des hommes en armes servent le tenant du lieu : posez « tenant », ou la faction du Guet.' });
   if (lieu.gouvernement !== undefined && lieu.tenant === undefined)
     ctx.addIssue({ code: 'custom', path: ['gouvernement'], message: 'un gouvernement administre le lieu au nom de son tenant : posez « tenant ».' });
+  if (lieu.gouvernement !== undefined && lieu.habitants === undefined)
+    ctx.addIssue({ code: 'custom', path: ['habitants'], message: 'un gouvernement lève l’impôt de ses habitants : posez « habitants ».' });
   if ((lieu.guet === undefined) !== (hommesDuGuet === undefined))
     ctx.addIssue({ code: 'custom', path: ['guet'], message: 'un Guet compté se pose avec ses hommes : « guet » et « effectif.guet » vont ensemble.' });
   for (const poste of posteDuLieuSchema.options) {
@@ -512,6 +511,8 @@ export const worldMapSchema = nommerChamps(ouvrirPortees(z
     /** Le lieu où se tient le groupe au lancement quand la scène d'entrée n'est la scène d'aucun lieu. MyEdO/game#5490 */
     depart: ref(LIEUX_DE_LA_CARTE).optional(),
     decor: decorSchema.optional(),
+    /** L'enceinte d'un lieu ouvert où l'on en a bâti une (`enceinteDuLieu`, `noyau/constructionsDuLieu.ts`) ; absente : la carte n'en laisse pas bâtir. MyEdO/game#6075 */
+    enceinteBatie: ref(SCENES_DU_PROJET).optional(),
   })
   .superRefine((carte, ctx) => {
     // Un tronçon (route, sens) n'est vendu que par UN billet d'un même véhicule.
@@ -590,4 +591,4 @@ export const worldMapSchema = nommerChamps(ouvrirPortees(z
       if (ville)
         ctx.addIssue({ code: 'custom', path: n.path, message: `${n.ville ? 'la ville' : 'le lieu'} « ${n.id} » se pose au point même du symbole de la ville « ${ville.id} », sur le même cadre : aucune direction ne les sépare.` });
     });
-  }),[LIEUX_DE_LA_CARTE, ROUTES_DE_LA_CARTE, REGIONS_DE_LA_CARTE]), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, params: { label: "paramètres" }, places: { label: "lieux" }, routes: { label: "routes" }, regions: { label: "régions" }, depart: { label: "lieu de départ", texte: { regime: "technique" } }, decor: { label: "décor" } });
+  }),[LIEUX_DE_LA_CARTE, ROUTES_DE_LA_CARTE, REGIONS_DE_LA_CARTE]), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, params: { label: "paramètres" }, places: { label: "lieux" }, routes: { label: "routes" }, regions: { label: "régions" }, depart: { label: "lieu de départ", texte: { regime: "technique" } }, decor: { label: "décor" }, enceinteBatie: { label: "enceinte bâtie", texte: { regime: "technique" }, hint: "La scène où se défend un lieu ouvert où l’on a bâti une enceinte ; vide, on n’en bâtit pas" } });

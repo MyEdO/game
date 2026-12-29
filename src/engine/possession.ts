@@ -20,6 +20,7 @@ import type { FacesDeNaissance } from './dice';
 import type { CargoLot } from './cargo';
 import { cargoTotalEnc } from './cargo';
 import { COND } from './conditions';
+import { nomDuCorps } from './nom';
 import { itemLabel } from './items/don';
 import { itemsEncumbrance } from './items/charge';
 import { mountProfileForCreature } from './mountTravel';
@@ -304,8 +305,11 @@ export function possessionLabel(p: Possession | PossessionInput, cat: Catalogue 
   if (p.label) return p.label;
   switch (p.nature) {
     case 'bete':
-    case 'serviteur':
-      return 'id' in p.ref ? (entreeDe('creatures', p.ref.id, cat)?.label ?? p.ref.id) : p.ref.custom.label;
+    case 'serviteur': {
+      if (!('id' in p.ref)) return p.ref.custom.label;
+      const creature = entreeDe('creatures', p.ref.id, cat);
+      return creature ? nomDuCorps(creature) : p.ref.id;
+    }
     case 'vehicule':
     case 'navire':
       return entreeDe('vehicles', p.vehicleId, cat)?.label ?? p.vehicleId;

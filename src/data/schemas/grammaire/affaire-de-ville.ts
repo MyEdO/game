@@ -5,7 +5,7 @@
  */
 import { z } from 'zod';
 import { listeCle } from './collection-cle';
-import { themesPesesSchema } from './gouvernement';
+import { themeDeVilleSchema, themesPesesSchema } from './gouvernement';
 import { facteurDuneJaugeDeLieuSchema } from './jauge';
 import { nommerChamps, nommerNoeud } from './meta';
 import { ref, type PorteeLocale } from './ref';
@@ -64,6 +64,7 @@ export const effetsDIssueSchema = nommerChamps(z.strictObject({
   portes: portesDeLaVilleSchema.optional(),
   rues: soinDesRuesSchema.optional(),
   renvoi: z.literal(true).optional(),
+  construit: themeDeVilleSchema.optional(),
 }), {
   humeur: { label: 'Sur l’humeur des habitants' },
   tenue: { label: 'Demande des hommes', hint: 'Trop peu d’hommes : son effet sur l’humeur change' },
@@ -73,6 +74,7 @@ export const effetsDIssueSchema = nommerChamps(z.strictObject({
   portes: { label: 'Aux portes' },
   rues: { label: 'Les rues' },
   renvoi: { label: 'Renvoie les réfugiés', hint: 'Et n’en accueille pas d’une semaine' },
+  construit: { label: 'Bâtit ce qui sert', hint: 'La construction du lieu qui le sert le mieux, au prix de la caisse' },
 });
 
 /** Une issue proposée au vote. */

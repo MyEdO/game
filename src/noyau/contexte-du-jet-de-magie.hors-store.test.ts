@@ -12,7 +12,7 @@ import { castSpell, etapeDeDissipation, etapeDeFocalisation, refusDuLancer } fro
 import { jetNaturelDeFocalisation } from './combat/etapes';
 import { previewCast } from './combat/apercu';
 import { imposerLesD100 } from './battleRng.testkit';
-import { refusDeFocalisation } from './actionRegistry';
+import { refusDeFocalisation } from './refusDeFocalisation';
 import { progresDeFocalisation, roundsDeFocalisationAttendus } from './progresEtendu';
 import { emptyScene } from './monde/scene';
 import type { BattleState } from './etat';

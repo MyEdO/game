@@ -3,7 +3,7 @@
  *  des navires de chaque semaine (`ContenuDUnJeu`, `src/hote/contenu.ts`), remis à sa partie (`partieDeCampagne`). */
 import type { ContenuDUnJeu } from '../../src/hote/contenu';
 import { partieDeCampagne } from '../../src/hote/partieDeCampagne';
-import { campagneDuPaquet, PA_PER_CO, type BuiltinCampaign, type ProfilsDeCompagnie, type ReglageDuTour } from '../../src/noyau';
+import { campagneDuPaquet, idDeLieuSchema, PA_PER_CO, type BuiltinCampaign, type ProfilsDeCompagnie, type ReglageDuTour } from '../../src/noyau';
 import { CARACTERES_DE_SKEGGI } from './caracteres';
 import { prets } from './herosPrets';
 import { PEUPLES_DE_SKEGGI } from './peuplesDeSkeggi';
@@ -130,11 +130,32 @@ const REPONSES: NonNullable<ReglageDuTour['reponses']> = {
   'proteger-la-plaque': { profil: 'armee-de-la-cite', label: 'L’armée de la cité-temple' },
 };
 
+const pourTous = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'groupe', ops } });
+/** Le groupe à terre se réveille `jours` jours plus tard au lieu `lieu`, dans la scène `scene`, soigné et nourri par celui qui lui parle, `personne`.
+ *  Valeurs d'adaptation MyEdO/game#7967 */
+const seReveiller = (jours: number, lieu: string, scene: string, personne: string, drapeau: string) => ({
+  kind: 'sequence', etapes: [
+    pourTous({ op: 'nourrir' }, { op: 'cureDisease', count: 9 }, { op: 'removeCondition', id: { id: 'hemorragique' }, all: true }, { op: 'heal', amount: 1 }),
+    pourTous({ op: 'deplacerCompagnie', vers: { lieu: { id: lieu } } }),
+    { kind: 'effet', effet: { type: 'transition', scene: { id: scene } } },
+    ...Array.from({ length: jours }, () => [...['nuit', 'matin'].map((phase) => ({ kind: 'effet', effet: { type: 'setTime', phase } })), pourTous({ op: 'nourrir' })]).flat(),
+    pourTous({ op: 'heal', amount: 6 }, ...['inconscient', 'extenue', 'a-terre'].map((id) => ({ op: 'removeCondition', id: { id }, all: true }))),
+    { kind: 'effet', effet: { type: 'setFlag', flag: drapeau } },
+    { kind: 'effet', effet: { type: 'startDialogue', dialogue: { id: `${personne}-reveil` }, speakerId: { id: personne } } },
+  ],
+}) as NonNullable<ReglageDuTour['secours']>['ailleurs'];
+const AU_NAUFRAGE = seReveiller(3, 'cast-away', 'cast-away-salle', 'willsen', 'secouru_au_naufrage');
+/** Au-delà de la ville, la rameuse ramène le groupe au Naufragé ; en ville, on le porte chez Ása. Valeur d'adaptation MyEdO/game#7967 */
+const SECOURS: ReglageDuTour['secours'] = {
+  lieux: ['cast-away', 'pahuax', 'camp-des-skinks', 'ruines-de-la-rive', 'ruines-de-l-interieur'].map((id) => ({ lieu: idDeLieuSchema.parse(id), flow: AU_NAUFRAGE })),
+  ailleurs: seReveiller(2, 'taudis', 'la-cahute-d-asa', 'asa', 'secouru_chez_asa'),
+};
 /** Le tour d'une semaine, la rencontre `rencontre` de chaque scène de lieu, les levées (`LEVEES`) et les réponses aux
  *  griefs (`REPONSES`) ; une rencontre de route se joue au plateau de son paysage (`MapRoute.ambush` : rue, jungle, rive
  *  du lac) ; une compagnie qui ne tient rien depuis 99 jours est oubliée (`oubli`). Valeur d'adaptation MyEdO/game#7011,
- *  MyEdO/game#6501, MyEdO/game#7022, MyEdO/game#7129 */
-const REGLAGE_DU_TOUR: ReglageDuTour = { duree: { semaines: 1 }, rencontre: 'rencontre', levees: LEVEES, reponses: REPONSES, rencontres: 'resumees', oubli: 99, rendLaMain: true, trajets: 'locaux' };
+ *  MyEdO/game#6501, MyEdO/game#7022, MyEdO/game#7129 ; ses
+ *  dés et son entretien tombent sans fenêtre, et nul n'y reste à terre (`SECOURS`), MyEdO/game#7967 */
+const REGLAGE_DU_TOUR: ReglageDuTour = { duree: { semaines: 1 }, rencontre: 'rencontre', levees: LEVEES, reponses: REPONSES, rencontres: 'resumees', oubli: 99, rendLaMain: true, trajets: 'locaux', entretienDOffice: true, desDuMondeDOffice: true, secours: SECOURS };
 
 const enchaine = (jours: number) => ({ op: 'emprisonner', geole: 'poste', terme: { jours, puis: [{ op: 'liberer', auTerme: true }] } });
 
@@ -197,7 +218,7 @@ export const contenu: ContenuDUnJeu<typeof LIVRE_DE_SKEGGI> = {
   offreLesPretires: true,
   richesseDeDepartDeCompagnie: { gold: 20, silver: 0, brass: 0 },
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
-  composition: { regles: { 'voyage-etapes': true, 'avancement-reconnu-en-jeu': true, 'caractere-des-compagnons': true, 'jeux-de-taverne': true, 'jeux-de-taverne-rapides': true }, coeur: '5e', livre: LIVRE_DE_SKEGGI, modifications: { effectTables: { ...JUSTICE_DE_SKEGGI, ...CARACTERES_DE_SKEGGI }, activities: { 'payer-l-amende': { label: 'Racheter sa liberté' } }, ...TEXTES_COURTS } },
+  composition: { proseVO: 'enClair', regles: { 'voyage-etapes': true, 'avancement-reconnu-en-jeu': true, 'caractere-des-compagnons': true, 'jeux-de-taverne': true, 'jeux-de-taverne-rapides': true }, coeur: '5e', livre: LIVRE_DE_SKEGGI, modifications: { effectTables: { ...JUSTICE_DE_SKEGGI, ...CARACTERES_DE_SKEGGI }, activities: { 'payer-l-amende': { label: 'Racheter sa liberté' } }, ...TEXTES_COURTS } },
   tailleDuGroupe: 4,
   campagnes: [paquet],
   scenarios: [],

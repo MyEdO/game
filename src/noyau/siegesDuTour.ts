@@ -3,6 +3,7 @@
  * offerte, exigée ou arrachée par la faim. AA 21 l.255-257 ; ADE II 27 l.42 ; EERC 102 l.45
  */
 import type { Jeu } from './etat';
+import { enceinteDuLieu } from './constructionsDuLieu';
 import type { Get, Set } from './flowTypes';
 import type { IdDeCompagnie } from './designations';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -16,7 +17,7 @@ import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex, joursParSemaine, minutesParSemaine } from '../engine/clock';
-import { auxPostes, nombreDHommes, troupesDe } from '../engine/effectifs';
+import { auxPostes, nombreDHommes } from '../engine/effectifs';
 import { cranEntre, relationsDe } from '../engine/factions';
 import { toBrass } from '../engine/money';
 import { testDeRegle } from '../engine/reglesChiffrees';
@@ -35,15 +36,16 @@ import { cibleDuTesteur } from '../engine/conditions';
 import { cibleDuTest, drDesCentDes, estJete } from '../engine/tests';
 import { currentSeason } from '../engine/travelStages';
 import { garanti } from '../lib/garanti';
-import { connaitLesPrisonniers, puiserALaVille, toucherLaRancon } from './captifs';
+import { t } from '../i18n';
+import { puiser } from './bourseDuLieu';
+import { connaitLesPrisonniers, toucherLaRancon } from './captifs';
 import { oppositionDeLEtape } from './cascade';
 import { confierLaSuite, sequenceEnAttente } from './effets/suites';
 import { avecLaCompagnie, compagnieParId, designeLaCompagnie, estDUnJoueur, logesQuiRestent, membresDebout } from './compagnies';
 import { ecrireAuLieu } from './etatsDesLieux';
-import { chefDuPoste, mettreSurPied, perdreDesHommes } from './garde';
+import { capitaine, mettreSurPied, perdreDesHommes } from './garde';
 import { constaterAuLieu } from './humeurDesLieux';
 import { installerLeReserviste, logerLaCompagnieASonLieu } from './lieuDeLaReserve';
-import { spawnEnemy } from './monde/spawn';
 import {
   bouchesDuLieu,
   campQuiEnferme,
@@ -52,13 +54,14 @@ import {
   meneurDuCamp,
   placeAssiegee,
   REGLE_DU_SIEGE,
+  reserveDuLieu,
   resistanceDeLaPlace,
   type PlaceAssiegee,
 } from './placeAssiegee';
 import { passerALaFaction, prendreDeForce } from './priseDuLieu';
 import { chasserLaGarnison } from './prisonniers';
 import { refuserGeste } from './refusVisible';
-import { monoStep, openSequence, sourceDeLaGraine } from './rollSeam';
+import { monoStep, openSequence } from './rollSeam';
 import { soldeDuJour } from './soldeDesTroupes';
 import { refusDAgir } from './sortDesCaptifs';
 import { jetSansPorteur } from './testSansFenetre';
@@ -134,8 +137,8 @@ function livrerLaPlace(get: Get, set: Set, p: PlaceAssiegee, condition?: Conditi
   if (condition === 'pillage') {
     const g = gouvernementEnPlace(s, garanti(placeById(s.worldMap!, lieu), lieu, 'place prise'));
     const cat = catalogueDu(s);
-    const butin = g ? Math.min(villeDe(s, lieu, g).caisse, toBrass(soldeDuJour({ effectif: auxPostes(garde.effectif!, ['garnison']) }, cat)) * joursParSemaine(cat) * SEMAINES_DE_PILLAGE) : 0;
-    if (g && butin > 0 && puiserALaVille(get, set, lieu, g, butin)) toucherLaRancon(get, set, { lieu, gardien: meneur.id }, butin);
+    const butin = g ? Math.min(villeDe(s, lieu).caisse, toBrass(soldeDuJour({ effectif: auxPostes(garde.effectif!, ['garnison']) }, cat)) * joursParSemaine(cat) * SEMAINES_DE_PILLAGE) : 0;
+    if (g && butin > 0 && puiser(get, set, { ville: lieu }, butin, t('bourse.source.rancon'))) toucherLaRancon(get, set, { lieu, gardien: meneur.id }, butin);
     constaterAuLieu(get, set, lieu, 'pille');
   }
   mettreSurPied(get, set, lieu, [garde.id]);
@@ -146,15 +149,6 @@ function livrerLaPlace(get: Get, set: Set, p: PlaceAssiegee, condition?: Conditi
   for (const c of p.camps.flat()) marquerLeSiege(get, set, c.id, false);
   const { rations } = get().postesDesLieux[lieu]?.vivres ?? {};
   ecrireLesVivres(get, set, lieu, rations === undefined ? undefined : { rations });
-}
-
-/** Le chef de la garnison de la place `p`, en fiche : le héros qui la commande, `joue`, ou un homme du profil de son chef, sinon de ses rangs. PUR. */
-export function capitaine(s: EnJeu, { lieu, garde }: Pick<PlaceAssiegee, 'lieu' | 'garde'>): { heros: Combatant; joue: boolean } {
-  const chef = chefDuPoste(s, lieu, 'garnison');
-  const heros = chef?.heros && s.compagnies.filter((c) => c.position?.lieu === lieu).flatMap((c) => membresDebout(s, c.id)).find((h) => h.id === chef.heros!.id);
-  if (heros) return { heros, joue: true };
-  const ref = chef && !chef.heros && chef.vacantDepuis === undefined ? chef.id : garanti(troupesDe(auxPostes(garde.effectif!, ['garnison']))[0] ?? troupesDe(garde.effectif)[0], lieu, 'homme de la garde').id;
-  return { heros: spawnEnemy({ ref }, `capitaine-${lieu}`, undefined, sourceDeLaGraine, undefined, catalogueDu(s)), joue: false };
 }
 
 /** Le Test qui retient la garnison affamée du lieu `lieu` (`JOURS_SANS_VIVRES`) : réussi, elle tient autant de jours que son DR `sl` ; raté, elle se rend prisonnière à qui en fait,
@@ -206,11 +200,12 @@ function tenirLeSiege(get: Get, set: Set, lieu: IdDeLieu, debut: number): Combat
   const vainqueur = p && campQuiEnferme(get(), p);
   if (!avant && !vainqueur) return void (p && souffrirAuCamp(get, set, lieu, assiegeantes, debut));
   const hommes = hommesANourrir(get(), lieu);
-  const { enfermee: _enfermee, ...apres } = vivresApres(avant, { hommes, bouches: bouchesDuLieu(get(), lieu, p?.defenseurs ?? []), jours }) ?? { rations: rationsDe(undefined, hommes) };
+  const reserve = reserveDuLieu(get(), lieu);
+  const { enfermee: _enfermee, ...apres } = vivresApres(avant, { hommes, bouches: bouchesDuLieu(get(), lieu, p?.defenseurs ?? []), jours, reserve }) ?? { rations: rationsDe(undefined, hommes, reserve) };
   const presentes = get().compagnies.filter((c) => c.position?.lieu === lieu && !assiegeantes.some((a) => a.id === c.id)).map((c) => c.id);
   if (!vainqueur) {
     const { rations } = apres;
-    ecrireLesVivres(get, set, lieu, rations < rationsDe(undefined, hommes) ? { rations } : undefined);
+    ecrireLesVivres(get, set, lieu, rations < rationsDe(undefined, hommes, reserve) ? { rations } : undefined);
     if (avant?.enfermee) dire(get, lieu, { suite: 'liberee' });
     if (avant?.faim) for (const id of presentes) logerLaCompagnieASonLieu(get, set, id);
     if (p) souffrirAuCamp(get, set, lieu, assiegeantes, debut);
@@ -268,7 +263,7 @@ export function quitterLeLogement(get: Get, set: Set, id: IdDeCompagnie): void {
 /** Les sièges du monde à la clôture d'un tour parti à la minute `debut` (`tenirLeSiege`), sous la règle `affamer-une-place`, les Tests des héros qui retiennent leur garnison en une séquence. */
 export function tenirLesSieges(get: Get, set: Set, debut: number): void {
   const steps = (get().worldMap?.places ?? []).flatMap((p) => {
-    const heros = p.assaut ? tenirLeSiege(get, set, p.id, debut) : undefined;
+    const heros = enceinteDuLieu(get(), p) ? tenirLeSiege(get, set, p.id, debut) : undefined;
     return heros ? [etapeDeLaFaim(get(), p.id, heros)] : [];
   });
   if (steps.length) openSequence(get, set, { title: titre(get()), purpose: 'test', steps });

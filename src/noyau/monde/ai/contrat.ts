@@ -16,7 +16,7 @@ import type { SpellData } from '../../../data';
 import type { SautDeLaScene } from '../jumpMove';
 import type { Dir8 } from '../../../geometry/dir8';
 import type { FormeDeZdE } from '../../../engine/magic';
-import type { PartDeZone, PorteMagique, PoseDeZone } from '../zones';
+import type { BattleZone, PartDeZone, PorteMagique, PoseDeZone } from '../zones';
 
 /** UN sort connu de l'ennemi, ou lu sur l'un de ses objets (`supportUid`), RÉSOLU + enrichi de ses métadonnées impures (données, portée en cases,
  *  forme, fiabilité d'incantation, état de Focalisation, Unicité) par la couche impure (`buildAiInput`,
@@ -159,6 +159,8 @@ export interface EnemyTurnInput {
   sauts?: readonly SautDeLaScene[];
   /** Les portes magiques qui l'emportent s'il les traverse sans s'y tenir déjà (`portesMagiquesPour`), et où il en ressort. TOS 28 l.31 */
   portes?: readonly PorteMagique[];
+  /** Les zones en jeu (`zonesEnJeu`) ; ABSENT = aucune. */
+  zones?: readonly BattleZone[];
   /** Son allure, Charge ou Course, se joue d'un trait : il n'a plus de Mouvement au sortir d'une porte. LDB 15 l.35-41 */
   dUnTrait?: true;
   /** Le saut vers `arrivee`, de sa case, est-il ouvert au geste du joueur (`sautsOuverts`) ? ABSENT = non. */
@@ -264,8 +266,8 @@ export const nouveauMemoDeLaDecision = (): MemoDeLaDecision => ({
   approches: new Map(), degatsSubis: new Map(), menaces: new Map(), dangers: new Map(), couverts: new Map(), contacts: new Map(), lancers: new Map(),
 });
 /** Ce qui reste à fermer depuis une case (clé) vers une cible, ou au sortir d'une porte magique ; `parLesPortes` : une route que seules des portes fermées
- *  barrent, comptée portes ouvertes (`sceneAuxPortesOuvertes`). */
-export interface Approche { vers: (k: string) => number | undefined; auSortir?: (porte: PorteMagique) => number | undefined; parLesPortes?: true }
+ *  barrent, comptée portes ouvertes (`sceneAuxPortesOuvertes`) ; `contourne` : elle évite les zones où passer blesse. */
+export interface Approche { vers: (k: string) => number | undefined; auSortir?: (porte: PorteMagique) => number | undefined; parLesPortes?: true; contourne?: true }
 /** L'approche de chaque cible, ou `null` sans route vers le contact. */
 type MemoDesApproches = Map<string, Approche | null>;
 /** Ce qui impose sa décision à l'IA : l'État qui fait fuir l'acteur ou son repli ; celui de la monture qui partage son tour

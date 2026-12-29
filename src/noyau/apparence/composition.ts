@@ -6,10 +6,9 @@
  * `optionsDuNoeud`), et ses axes (`AXES`) ; `lireComposition` la valide, seule validation d'une composition.
  */
 import { z } from 'zod';
-import type { Slot } from '../../lib/palette';
 import type { HitLocation } from '../../engine/types';
-import { type Couleurs, type FormesDeTete } from '../../data/schemas/grammaire/valeurs/objets';
-import { candidatsDApparenceDObjet, couleurDe } from '../../data/schemas/catalogue/apparences';
+import { type FormesDeTete } from '../../data/schemas/grammaire/valeurs/objets';
+import { candidatsDApparenceDObjet } from '../../data/schemas/catalogue/apparences';
 import { racineDesCandidats } from '../../engine/items/apparence';
 import type { TenueId } from '../../data/schemas/defs/apparence/garde-robe';
 import type { GabaritId } from '../../data/schemas/defs/apparence/gabarits';
@@ -46,6 +45,8 @@ import {
   ligneDeGardeRobe,
   type EmblemeResolu,
   type LigneDeGardeRobe,
+  paletteDesCouleurs,
+  type Palette,
 } from './gardeRobe';
 
 export function facteursDeComposition(
@@ -101,7 +102,7 @@ export const lireCoiffureEtPieces = (brut: unknown, cat: Catalogue): LectureAuSc
 type CleDePortee = { champ: Exclude<ChampDeCleResolu, 'apparence' | 'piece'>; id: string } | { champ: 'apparence' | 'piece'; id: string; racine?: string };
 
 /** Une chose portée : la clé de l'élément qui la monte, son libellé, son point d'accroche (la prise ou le rangement
- *  d'un objet, l'emplacement d'une pièce d'accessoire), ce qui l'apporte (la tenue ou l'objet que son ensemble
+ *  d'un objet, l'emplacement d'une pièce d'accessoire), les mains que prend une arme, ce qui l'apporte (la tenue ou l'objet que son ensemble
  *  habille, l'objet dont elle est la pièce ou l'apparence) et la teinte de l'objet qui l'apporte (`teinteDeLObjet`,
  *  #3456), un id du domaine `objet` de `materials.json`. */
 export interface Portee {
@@ -111,16 +112,6 @@ export interface Portee {
   mains?: 1 | 2;
   par?: { type: 'tenue' | 'trapping'; id: string; label: string };
   teinte?: string;
-}
-
-/** La couleur `#rrggbb` de chaque emplacement de palette (`SLOTS`) qu'une palette colore. */
-export type Palette = Partial<Record<Slot, string>>;
-
-/** La palette de `couleurs`, chacune résolue au nuancier sous `cat` (`couleurDe`), à étaler : absente sans couleur. */
-export function paletteDesCouleurs(couleurs: Couleurs, cat: Catalogue): Pick<PorteeDeComposition, 'palette'> {
-  const entrees = Object.entries(couleurs) as [Slot, { id: string } | undefined][];
-  const palette: Palette = Object.fromEntries(entrees.flatMap(([slot, c]) => (c ? [[slot, couleurDe(c.id, cat)!.couleur]] : [])));
-  return Object.keys(palette).length ? { palette } : {};
 }
 
 /** Ce que porte un corps, et ce corps : son sexe, sa corpulence (absente, le corps neutre), sa palette et les formes de
@@ -236,7 +227,7 @@ function porteesDeLObjet({ nom, trappingId, candidats, prise, mains, rangement, 
   const [apparence] = candidats;
   if (apparence === undefined || point === undefined) return { rapport: t(apparence === undefined ? 'compo.objetSansApparence' : 'compo.objetSansPoint', { objet: nom }) };
   const racine = racineDesCandidats(candidats)!;
-  return { portees: [{ cle: { champ: 'apparence', id: apparence, ...(racine === apparence ? {} : { racine }) }, label: entreeDe('apparences', apparence, cat)?.label ?? apparence, point, ...(prise !== undefined && mains !== undefined ? { mains } : {}), ...(habille ? { par: par(habille, cat) } : {}), ...(teinte ? { teinte } : {}) }] };
+  return { portees: [{ cle: { champ: 'apparence', id: apparence, ...(racine === apparence ? {} : { racine }) }, label: entreeDe('apparences', apparence, cat)?.label ?? apparence, point, ...(mains === undefined ? {} : { mains }), ...(habille ? { par: par(habille, cat) } : {}), ...(teinte ? { teinte } : {}) }] };
 }
 
 /** Ce que portent `objets`, chacun par `porteesDeLObjet` sous les `variantes` de pièces, dans leur ordre. */

@@ -22,7 +22,7 @@ import { evalCondition, opsRetenues, type ConditionCtx, type FlowTest } from '..
 import { resoudreFlowTest, type ContexteDuTest } from '../engine/decisionDuTest';
 import { peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { speakerEntity, type Dialogue, type DialogueChoice, type SceneEntity } from './monde/scene';
+import { speakerEntity, type Dialogue, type DialogueChoice, type DialogueNode, type SceneEntity } from './monde/scene';
 import { nomDEntite } from './monde/sceneNpc';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
@@ -44,6 +44,7 @@ import { ownsGroupDecision } from './netOwnership';
 import { t } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
 import { surfaceTientLaMain } from './modalArbiter';
+import type { SujetDeNouvelle } from '../data/schemas/grammaire/valeurs/enums';
 import type { Nouvelle } from '../engine/journal';
 import { nouvellesDuMonde } from './nouvelles';
 import type { Jeu } from './etat';
@@ -309,8 +310,8 @@ export interface ConversationEnVue {
   orateur: { id: string; nom: string } | null;
   /** La réplique du nœud, en Markdown verbatim ; `null` sans réplique. */
   replique: string | null;
-  /** Les nouvelles du monde qu'il raconte ensuite (`nouvellesDuMonde`) ; `null` : ce nœud n'en demande pas. */
-  nouvelles: Nouvelle[] | null;
+  /** Les nouvelles du monde qu'il raconte ensuite (`nouvellesDuMonde`), et ce dont il parle d'abord ; `null` : ce nœud n'en demande pas. */
+  nouvelles: { sujet: SujetDeNouvelle; faits: Nouvelle[] } | null;
   reponses: ReponseEnVue[];
 }
 
@@ -336,6 +337,11 @@ function interlocuteur(s: Jeu & Partial<CatalogueDeLaPartie>): { id: string; nom
 /** Le nom de l'interlocuteur du nœud courant (`interlocuteur`) ; `undefined` hors dialogue ou sans interlocuteur nommé. */
 export const nomDeLInterlocuteur = (s: Jeu): string | undefined => interlocuteur(s)?.nom;
 
+/** Ce que dit le nœud `node` de la conversation ouverte : sa réplique, ou, une fois qu'on y a répondu dans ce dialogue (`dialogueHistory`),
+ *  celle qu'il garde pour la suite (`relu`). MyEdO/game#7967 */
+export const repliqueDuNoeud = (s: Jeu, node: DialogueNode): string | undefined =>
+  (node.relu !== undefined && s.dialogueHistory.some((x) => x.dialogueId === s.dialogue?.dialogue.id && x.nodeText === node.desc) ? node.relu : node.desc);
+
 /** LA CONVERSATION EN VUE : l'interlocuteur et la réplique du nœud courant, et chaque réponse visible
  *  (`reponsesDuNoeud`) avec le geste qui la choisit. `null` hors dialogue. */
 export function conversationEnVue(s: Jeu): ConversationEnVue | null {
@@ -344,8 +350,8 @@ export function conversationEnVue(s: Jeu): ConversationEnVue | null {
   if (!etat || !node) return null;
   return {
     orateur: interlocuteur(s) ?? null,
-    replique: node.desc ?? null,
-    nouvelles: node.nouvelles ? nouvellesDuMonde(s, node.nouvelles) : null,
+    replique: repliqueDuNoeud(s, node) ?? null,
+    nouvelles: node.nouvelles ? { sujet: node.nouvelles[0], faits: nouvellesDuMonde(s, node.nouvelles) } : null,
     reponses: reponsesDuNoeud(s).map((r) => ({ ...r, geste: { verbe: 'fenetreChoisir', args: ['dialogue', 'reponse', r.id] } })),
   };
 }
