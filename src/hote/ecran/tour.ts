@@ -290,8 +290,8 @@ function tourTenu(raison: string, sorties: Bouton[]): Choix {
  *  candidats ouverts : chaque candidat ouvert un bouton qui le nomme et joue son geste, ouvert sur la page de son sort
  *  (`ficheDuSort`) ou de sa munition, son stock (`unitesDeLObjet`) en exemplaires comme un objet du héros (`nombre`) ; sans candidat ouvert, ni fermé d'un refus dit (`REFUS_DITS`), elle n'est
  *  pas projetée. Une offre sans geste, dont la case attend un paramètre que seule la console choisit, n'a pas de bouton.
- *  Chaque offre porte la place de la barre où se dessine son action (`PLACE_DE_LA_SURFACE`), et le candidat d'une
- *  pastille du champ l'entité qui le porte (`sur`).
+ *  Chaque offre porte la place de la barre où se dessine son action (`PLACE_DE_LA_SURFACE`), et celle
+ *  du champ, ou chacun de ses candidats, l'entité qui la porte (`sur`).
  *  Hors de la barre ouverte, un combat en cours ne porte que les sorties du ciblage que la carte
  *  tient et la fin du tour fermée (`tourTenu`). */
 export function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c: Combat): Choix[] {
@@ -308,10 +308,12 @@ export function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c
     const { category, id } = cibleCodex(rule);
     return apercuDuRenvoyable(renvoyable(category, id, label, cat), cat);
   };
+  const porteePar = (o: (typeof offres)[number], porteur: string | undefined): Pick<Bouton, 'sur'> =>
+    (['champ', 'etat'].includes(PLACE_DE_LA_SURFACE[action(o).surface]) && porteur !== undefined ? { sur: porteur } : {});
   const jeuDe = (g: GesteDuNoyau): Bouton['jeu'] => ({ type: g.verbe, args: g.args });
   const bouton = (o: (typeof offres)[number]): Bouton => ({
     type: 'bouton', id: o.id, libelle: action(o).label, jeu: jeuDe(garanti(o.geste, o.id, 'geste de l’offre')), presse: o.armee, focus: false, detail: null, touche: TOUCHES_DES_OFFRES[o.id] ?? null, refus: humanizeRefus(o.refus, cat), icone: action(o).icon,
-    apercu: apercuDeLAction(action(o)), ...place(o),
+    apercu: apercuDeLAction(action(o)), ...place(o), ...porteePar(o, o.porteur),
   });
   if (raison !== null) return [tourTenu(raison, offres.map(bouton))];
   const pageDuCandidat = (o: (typeof offres)[number], k: (typeof offres)[number]['candidats'][number]): Pick<Bouton, 'page' | 'detail'> => {
@@ -326,7 +328,7 @@ export function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c
     const valeurs = o.candidats.flatMap((k): Bouton[] => (k.geste && (k.refus === null || REFUS_DITS.has(k.refus.motif)) ? [{
       type: 'bouton', id: `${o.id}/${Object.values(k.ctx).join('/')}`, libelle: k.nom, jeu: jeuDe(k.geste), presse: k.armee, focus: false,
       touche: null, refus: humanizeRefus(k.refus, cat), ...pageDuCandidat(o, k),
-      ...(['champ', 'etat'].includes(PLACE_DE_LA_SURFACE[action(o).surface]) && k.porteur !== undefined ? { sur: k.porteur } : {}),
+      ...porteePar(o, k.porteur),
     }] : []));
     return valeurs.length ? [{
       type: valeurs.length > CHOIX_EN_BOUTONS ? 'liste' : 'choix', id: `offre/${o.id}`, ton: o.candidats.some((k) => k.armee) ? 'alerte' : 'neutre', libelle: nomDePastille(o.id), focus: false, refus: null, icone: action(o).icon, valeurs,

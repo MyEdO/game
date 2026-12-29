@@ -180,6 +180,26 @@ describe('la fenêtre de combat du kit', () => {
     expect([rang(etat('brise', 'Brisé', '2')), rang(etat('a-terre', 'À Terre', '1'), etat('brise', 'Brisé', '2'))].map((e) => [e.querySelectorAll('.mention').length, e.querySelectorAll('.etat-porte').length]), 'à son rang, un seul État se nomme').toEqual([[1, 0], [0, 2]]);
   });
 
+  it('les offres du champ se réunissent sur l’entité qui les porte : une seule se joue, plusieurs candidats s’ouvrent en liste, les siens seuls, un refus se dit au survol ; en scène, la barre les nomme (#7930)', () => {
+    const offre = (id: string, sur: string, refus: string | null = null): Bouton => ({ ...geste, id, libelle: id, focus: false, sur, refus });
+    const z = {
+      'combat.actif': [{ type: 'entite' as const, id: 'mira', nom: 'Mira', ton: 'neutre' as const, elements: [] }],
+      'combat.offres': [
+        { ...choix('offre/ramassage', 'Ramasser', [offre('dague', 'coffre'), offre('fiole', 'coffre'), offre('sac', 'corps')]), place: 'champ' as const },
+        choix('tour', 'Tour', [{ ...offre('Monter', 'cheval', 'Trop lourd'), place: 'champ' }, { ...offre('Mener', 'cheval'), place: 'champ' }]),
+      ],
+    };
+    const page = (options: Parameters<typeof tourDeCombat>[2] = {}) => poser(tourDeCombat(z, dessins, options));
+    const champ = page();
+    const de = (sur: string) => [...champ.querySelectorAll<HTMLElement>(`.pastilles-entite[data-sur="${sur}"] button`)];
+    expect([...champ.querySelectorAll<HTMLElement>('.pastilles-entite')].map((e) => [e.dataset.sur, e.textContent])).toEqual([['coffre', 'Ramasser'], ['corps', 'Ramasser'], ['cheval', 'MonterMener']]);
+    expect(jeuDuClic(de('corps')[0])).toEqual(geste.jeu);
+    expect(de('cheval').map((b) => [b.getAttribute('aria-disabled'), b.dataset.bulle])).toEqual([['true', 'Trop lourd'], [null, 'Mener']]);
+    expect([de('coffre')[0].dataset.element, de('coffre')[0].dataset.id]).toEqual(['choix', 'offre/ramassage/coffre']);
+    expect([...page({ pressee: 'offre/ramassage/coffre' }).querySelectorAll<HTMLElement>('#liste [data-jeu]')].map((e) => e.dataset.id)).toEqual(['dague', 'fiole']);
+    expect(page({ enScene: true }).querySelector('.pastilles-entite')).toBeNull();
+  });
+
   it('la borne du round suivant ne se pose qu’au pied de ses rangs `suite/` : sans eux, l’ordre n’a pas de borne', () => {
     const rang = (id: string, ton: 'alerte' | 'neutre' = 'neutre'): Entite => ({ type: 'entite', id, nom: id, ton, elements: [] });
     const tour = { 'combat.tour': [{ ...ligne('tour', 'Round 2'), tour: { round: 2, tour: 1, tours: 2 } }] };
