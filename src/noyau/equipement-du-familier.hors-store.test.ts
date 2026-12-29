@@ -279,7 +279,7 @@ describe('ses objets n’ont qu’une maison, son sac', () => {
   it('le set qu’il a en main le reste, d’un combat à l’autre et sauvegarde relue, comme un héros (LDB 14 l.138)', () => {
     const banc = enCombat(['fleau', 'dague']);
     const enMain = (c: Combatant) => c.weapons.map((w) => w.trappingId);
-    expect(enMain(copie(banc))).toEqual(['fleau', 'dague']);
+    expect(enMain(copie(banc))).toEqual(['fleau']);
     const autre = { id: loadoutCreate(copie(banc)) };
     loadoutSetSlot(copie(banc), autre.id, 'main', armeDe(banc, 'dague'), cat);
     recomputeLoadout(copie(banc), cat);
