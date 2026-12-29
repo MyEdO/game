@@ -566,9 +566,12 @@ export const DECLARATIONS_D_OPS = {
     saufGroupes: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }).optional(),
     saufTraits: refs('trait', { min: 1 }).optional(),
     reperage: testDeReperageSchema.optional(),
+    /** Embusqué, seuls les porteurs de ce Talent peuvent le repérer. ADE3 71 l.83 */
+    embusqueSaufTalent: ref('talent').optional(),
+    durationHours: formulaSchema.optional(),
     ...CHAMPS_D_OBJET_AU_CHOIX,
-  }).refine((o) => !(o.cibleObjet || o.objet) || (o.forme === 'invisible' && !o.reperage && !o.groupes && !o.saufGroupes && !o.saufTraits), { path: ['cibleObjet'], message: 'Un objet inaperçu est « invisible », sans Test qui le repère.' }), {
-    op: { label: "opération" }, forme: { label: "forme" }, groupes: { label: "aux yeux de ces Groupes", texte: { regime: 'technique' } }, saufGroupes: { label: "sauf aux yeux de ces Groupes", texte: { regime: 'technique' } }, saufTraits: { label: "sauf aux yeux des porteurs de ces Traits", texte: { regime: 'technique' } }, reperage: { label: "Test qui le repère" }, ...META_D_OBJET_AU_CHOIX, cibleObjet: { label: 'un objet de la cible', hint: 'Vide : la cible elle-même' },
+  }).refine((o) => !(o.cibleObjet || o.objet) || (o.forme === 'invisible' && !o.reperage && !o.groupes && !o.saufGroupes && !o.saufTraits && !o.embusqueSaufTalent), { path: ['cibleObjet'], message: 'Un objet inaperçu est « invisible », sans Test qui le repère.' }), {
+    op: { label: "opération" }, forme: { label: "forme" }, groupes: { label: "aux yeux de ces Groupes", texte: { regime: 'technique' } }, saufGroupes: { label: "sauf aux yeux de ces Groupes", texte: { regime: 'technique' } }, saufTraits: { label: "sauf aux yeux des porteurs de ces Traits", texte: { regime: 'technique' } }, reperage: { label: "Test qui le repère" }, embusqueSaufTalent: { label: "embusqué, sauf aux yeux des porteurs de ce Talent" }, durationHours: { label: 'durée en heures', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, ...META_D_OBJET_AU_CHOIX, cibleObjet: { label: 'un objet de la cible', hint: 'Vide : la cible elle-même' },
   }),
   /** Lu par `apercoit` et `vapeursPercees` (`engine/perception.ts`). VDM 04 l.434 ; VDM 08 l.259-272 ; MDG 06 l.261 ; DPG 34 l.183 */
   percer: nommerChamps(z.strictObject({

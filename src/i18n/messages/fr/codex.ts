@@ -1508,6 +1508,7 @@ export const codex = {
   'codex.op.sensDeLaMagie': 'inspecte un être en vue, une fois par heure, par un Test ({test}) : {champs}',
   'codex.op.sensDeLaMagie.seuil': ' ; à {n} DR, {champs}',
   'codex.op.sensDeLaMagie.vents': ' (seulement : {vents})',
+  'codex.op.inapercu.embuscade': ' ; en embuscade, seul qui possède {talent} peut le repérer',
   'codex.op.inapercu.reperage': ', sauf qui le repère par un Test ({test})',
   'codex.op.reperage.incantation': ', opposé au Test d’Incantation',
   'codex.op.reperage.lanceur': ', opposé au même Test du lanceur',

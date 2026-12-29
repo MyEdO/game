@@ -87,8 +87,8 @@ const porterLeSortDuTest = (o: OpDuSortDuTest, { target, ctx, sujets, appliquer 
 
 type OpDePassifDuContexte = OpDe<'vent' | 'inapercu' | 'percer' | 'visionLointaine' | 'sensDeLaMagie' | 'regardDepuis' | 'revele' | 'immunitePsy' | 'peurInspiree' | 'traverserLesObstacles' | 'tempsSuspendu' | 'porteeDeVoix' | 'porteeDuLien'>;
 const porterLePassifDuContexte = (o: OpDePassifDuContexte, { target, ctx, sujets, source, appliquer, uidsRetenus }: ApplicationDOps) => {
-  const duree = o.op === 'regardDepuis' && o.durationRounds !== undefined ? dureePortee(o, ctx, sujets) : durationFromCtx(ctx);
-  const posee = o.op === 'regardDepuis' ? { ...o, durationRounds: undefined } : o.op === 'porteeDuLien' ? { ...o, metres: formuleDuCtx(o.metres, sujets, ctx) } : o;
+  const duree = o.op === 'regardDepuis' && o.durationRounds !== undefined ? dureePortee(o, ctx, sujets) : o.op === 'inapercu' ? dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx)) : durationFromCtx(ctx);
+  const posee = o.op === 'regardDepuis' ? { ...o, durationRounds: undefined } : o.op === 'inapercu' ? sansDuree(o) : o.op === 'porteeDuLien' ? { ...o, metres: formuleDuCtx(o.metres, sujets, ctx) } : o;
   const portes = o.op === 'inapercu' && (o.cibleObjet || o.objet !== undefined) ? uidsRetenus(o).flatMap((uid) => target.items?.find((i) => i.uid === uid) ?? []) : [];
   if (o.op === 'inapercu' && (o.cibleObjet || portes.length)) {
     for (const objet of portes) {
@@ -136,7 +136,7 @@ export const OPS_DE_LA_DUREE = {
   fermerLeGesteOffert: (_o, { target, ctx, cat }) => {
     const duree = durationFromCtx(ctx);
     const ref = effectRef(ctx);
-    if (ref && duree.scale === 'clock') fermerLeGesteOffert(target, ref, duree.until);
+    if (ref && duree.scale === 'clock') fermerLeGesteOffert(target, ref, duree.until, cat);
     if (ref && ctx.issue) cumulerLeGesteOffert(target, ref, ctx.issue, cat);
   },
   effetsDeclenches: (o, { target, ctx, cat, sujets, source, sortie, objetSeulEnJeu }) => {
