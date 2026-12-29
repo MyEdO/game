@@ -13,7 +13,7 @@
 // (même import `7924eb20`).
 //
 // Module ESM pur, exécutable par `node` nu — consommé par `src/data/book-source-integrity.test.ts`
-// (verrou cliquet) ET par `scripts/data/audit-folios.mjs` (rapport). Le Source se lit par un LECTEUR reçu
+// (garde, à zéro) ET par `scripts/data/audit-folios.mjs` (rapport). Le Source se lit par un LECTEUR reçu
 // (`LecteurDesFolios`) : celui du disque par défaut (`LECTEUR_DU_DISQUE`, `lieux.mjs`), celui que la porte bâtit sous test
 // (`violationsDesLivres`, `scripts/source/porteDuSource.mjs`), ou un corpus forgé.
 //
@@ -35,31 +35,17 @@
 // Un écart de la voie B n'est donc jamais un artefact de découpage : il est encadré des DEUX côtés
 // par des marqueurs qui, eux, sont ancrés dans le texte.
 //
-// COUVERTURE — ce que la garde NE voit PAS (dit sans détour, cf. l'en-tête de `folioRatchetStock.mjs`) :
-// une entrée dont la desc est reformulée (donc introuvable) ou trop courte, et dont le folio faux
-// reste DANS les bornes du livre, n'est réfutée par AUCUNE des deux voies. La voie A ne ferme que
-// l'évasion « page hors du livre ».
+// COUVERTURE : une entrée que la desc ne localise pas se juge par la ligne que cite sa note (`folioLineAlign.mjs`), à
+// défaut par son titre de section, à défaut par la section que nomme son adresse ; sinon elle sort `unresolved`.
 //
-// PÉRIMÈTRE ET ANGLE MORT, EN CHIFFRES — mesure du 2026-09-06 (`node scripts/data/audit-folios.mjs`
-// pour cette voie, `folioLineAlign.auditDataDir` pour l'autre) :
-//   • `src/data/*.json` porte 4516 entrées à `source:{book,page}`. 1223 d'entre elles citent AUSSI
-//     une ligne ; `folio-line-align` n'en juge que 321 (902 écartées : 896 hors-forme, 6 queue-trouée),
-//     soit 321/4516 = 7,1 % des folios vérifiés machine par cette voie-là. Chiffres CLIQUETÉS par
-//     `src/data/folio-line-align.test.ts` (`SCANNED_MIN` / `SANS_CITATION_MAX`), plus seulement écrits.
-//   • ce module scanne les entrées à `desc` citable et en laisse une part hors de tout verdict
-//     d'encadrement (desc introuvable, trop courte, chapitre sans marqueur, livre hors Atlas). Ces
-//     deux populations VIVENT avec le corpus : le PLAFOND fait foi, jamais un chiffre écrit ici —
-//     c'est `folioRatchetStock.mjs` qui les tient, et `node scripts/data/audit-folios.mjs` qui les
-//     mesure. Diagnostic DATÉ du 2026-09-06 : 2723 scannées, 1254 hors verdict (880 descs
-//     introuvables, 140 trop courtes, 92 en chapitre sans marqueur, 142 en livre hors Atlas) —
-//     re-mesure avant de citer, le tronc a déjà fait bouger le premier de ces deux nombres.
-//   • `noteAuthored` — la sortie par note d'auteur, jamais cliquetée — est empruntée 1 fois
-//     (`maladies.json:infection-du-sang` p.186).
+// PÉRIMÈTRE ET ANGLE MORT : `node scripts/data/audit-folios.mjs` les mesure pour cette voie,
+// `folioLineAlign.auditDataDir` pour l'autre. Ces populations vivent avec le corpus : aucun chiffre écrit ici.
 
 import { readFileSync } from 'node:fs'
-import { parUnitesDeCode, listerDossier } from './lister.mjs'
+import { listerDossier } from './lister.mjs'
 import { join, basename } from 'node:path'
 import { livreDuSigle, sigleDe } from '../../raw/_lib.mjs'
+import { citeSonLivre } from './folioLineAlign.mjs'
 import { LECTEUR_DU_DISQUE } from '../../source/lieux.mjs'
 import { resoudreProse } from '../../source/resoudre.mjs'
 import { estObjet } from '../../../src/lib/objet.mjs'
@@ -628,10 +614,9 @@ export function auditSecondaries(dataDir, lecteur = LECTEUR_DU_DISQUE) {
  * sortent à part (`titleViolations`, stock propre) et ce qu'elle ne résout pas non plus sort dans
  * `unresolved` — le silence de la voie B devient un skip BRUYANT. `livre-hors-atlas` (aucune
  * extraction FR) n'entre dans aucune des deux listes : il n'y a rien à mesurer, `stats` le dit.
- * Ce que ni la desc ni le titre ne jugent se juge par les folios de la section que nomme le `descRef` (voie D).
- * Une entrée réfutée par le titre mais porteuse d'une `source.note` AUTHORÉE sort dans `noteAuthored`,
- * jamais dans le stock : l'auteur a déjà décrit l'emplacement (« section continue p.186-188 »…), la
- * contradiction se tranche par un arbitrage humain, pas par un cliquet qui la fige.
+ * Ce que la desc ne juge pas et que sa note situe à la ligne de son livre (`citeSonLivre`) se juge par
+ * `folioLineAlign.mjs` : `stats` le compte sous `ligne-citee`. Ce que ni la desc ni le titre ne jugent se juge
+ * par les folios de la section que nomme le `descRef` (voie D).
  * @param {string} dataDir @param {LecteurDesFolios} [lecteur]
  * @returns {ReturnType<typeof auditDesEntrees>}
  */
@@ -649,14 +634,13 @@ export function entreesCiteesDuDossier(dataDir) {
  * L'audit de `auditFolios` sur les entrées `entrees` (`entreesCiteesDuDossier`), leur prose et leurs livres lus par
  * `lecteur`.
  * @param {(EntreeCitee & { file: string })[]} entrees @param {LecteurDesFolios} [lecteur]
- * @returns {{ violations: {key:string,file:string,id:string,book:string,page:number,voie:'encadrement'|'hors-livre'|'adresse',ranges:{lo:number,hi:number|null,file:string}[],max:number|null}[], titleViolations: {key:string,file:string,id:string,book:string,page:number,ecart:number,proche:{lo:number,hi:number|null,file:string}|null,ranges:{lo:number,hi:number|null,file:string}[]}[], noteAuthored: {key:string,file:string,page:number,note:string,proche:{lo:number,hi:number|null,file:string}|null}[], unresolved: {key:string,file:string,page:number,descVerdict:string,titreVerdict:string}[], stats: Record<string, number>, total: number, multi: {key:string,page:number,ranges:{lo:number,hi:number|null,file:string}[]}[] }}
+ * @returns {{ violations: {key:string,file:string,id:string,book:string,page:number,voie:'encadrement'|'hors-livre'|'adresse',ranges:{lo:number,hi:number|null,file:string}[],max:number|null}[], titleViolations: {key:string,file:string,id:string,book:string,page:number,ecart:number,proche:{lo:number,hi:number|null,file:string}|null,ranges:{lo:number,hi:number|null,file:string}[]}[], unresolved: {key:string,file:string,page:number,descVerdict:string,titreVerdict:string}[], stats: Record<string, number>, total: number, multi: {key:string,page:number,ranges:{lo:number,hi:number|null,file:string}[]}[] }}
  */
 export function auditDesEntrees(entrees, lecteur = LECTEUR_DU_DISQUE) {
   /** @type {Record<string, number>} */
   const stats = {}
   const violations = []
   const titleViolations = []
-  const noteAuthored = []
   const unresolved = []
   const multi = []
   let total = 0
@@ -681,12 +665,14 @@ export function auditDesEntrees(entrees, lecteur = LECTEUR_DU_DISQUE) {
       })
     }
     if (r.verdict === 'desc-introuvable' || r.verdict === 'desc-trop-courte' || r.verdict === 'sans-marqueur') {
+      const sigle = sigleDe(e.book)
+      if (sigle && citeSonLivre(e.note, sigle)) {
+        stats['ligne-citee'] = (stats['ligne-citee'] ?? 0) + 1
+        continue
+      }
       const t = auditFolioByTitle(e, lecteur)
       stats[`titre:${t.verdict}`] = (stats[`titre:${t.verdict}`] ?? 0) + 1
-      if (t.verdict === 'titre-ment' && e.note) {
-        stats['titre:note-authoree'] = (stats['titre:note-authoree'] ?? 0) + 1
-        noteAuthored.push({ key, file: f, page: e.page, note: e.note, proche: t.proche ?? null })
-      } else if (t.verdict === 'titre-ment') {
+      if (t.verdict === 'titre-ment') {
         titleViolations.push({
           key,
           file: f,
@@ -710,32 +696,7 @@ export function auditDesEntrees(entrees, lecteur = LECTEUR_DU_DISQUE) {
       }
     }
   }
-  return { violations, titleViolations, noteAuthored, unresolved, stats, total, multi }
-}
-
-/**
- * Rend le TEXTE de `folioRatchetStock.mjs` depuis une mesure. SOURCE UNIQUE du format du stock : le
- * solde d'une clé se fait en corrigeant le folio au Source puis en RE-RENDANT, jamais en recopiant une
- * ligne à la main. `scripts/data/audit-folios.mjs --stock` refuse d'écrire un stock plus GRAND que
- * l'actuel : l'outil ne peut que solder ; faire croître le stock reste un geste manuel, donc visible.
- * @param {ReturnType<typeof auditFolios>['violations']} violations @param {string} entete
- * @returns {string}
- */
-export function renderStock(violations, entete) {
-  const lignes = []
-  let fichier = null
-  for (const v of [...violations].sort((a, b) => parUnitesDeCode(a.key, b.key))) {
-    if (v.file !== fichier) {
-      fichier = v.file
-      lignes.push(`  // ${fichier}`)
-    }
-    const reel =
-      v.voie === 'hors-livre'
-        ? `hors livre (dernier folio ${v.max})`
-        : v.ranges.map((r) => (r.hi === null ? `${r.lo}+` : r.lo === r.hi ? `${r.lo}` : `${r.lo}-${r.hi}`)).join(',')
-    lignes.push(`  '${v.key}', // p.${v.page} -> ${reel}`)
-  }
-  return `${entete}\n/** @type {ReadonlySet<string>} */\nexport const FOLIO_RATCHET = new Set([\n${lignes.join('\n')}\n])\n`
+  return { violations, titleViolations, unresolved, stats, total, multi }
 }
 
 export { basename }

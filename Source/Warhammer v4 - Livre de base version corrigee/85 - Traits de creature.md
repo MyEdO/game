@@ -363,7 +363,7 @@ Si la créature est plus grande :
 
 Si la créature est plus petite :
 
-• Elle gagne un bonus de +10 pour toucher.
+- Elle gagne un bonus de +10 pour toucher.
 
 #### **Défense contre les grosses créatures**
 

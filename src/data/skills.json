@@ -891,7 +891,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 12
+      "page": 122
     },
     "movement": true
   },
@@ -989,6 +989,7 @@
     "characteristic": "force-mentale",
     "acces": "avancee",
     "specsSource": "winds",
+    "sansSpecialisation": true,
     "descRef": {
       "book": "livre-de-base",
       "ch": "09",
@@ -1296,7 +1297,8 @@
         "label": "Nature sauvage",
         "source": {
           "book": "archives-de-l-empire-3",
-          "page": 81
+          "page": 81,
+          "note": "ADE3 70 l.41"
         },
         "pool": false
       },
@@ -1305,7 +1307,8 @@
         "label": "Basse-cour",
         "source": {
           "book": "archives-de-l-empire-3",
-          "page": 81
+          "page": 81,
+          "note": "ADE3 70 l.41"
         },
         "pool": false
       },
@@ -2787,7 +2790,8 @@
         "label": "Drakwald",
         "source": {
           "book": "deft-steps-light-fingers",
-          "page": 83
+          "page": 83,
+          "note": "DSLF 077 l.45"
         },
         "pool": false
       },
@@ -2796,7 +2800,8 @@
         "label": "Taal",
         "source": {
           "book": "deft-steps-light-fingers",
-          "page": 83
+          "page": 83,
+          "note": "DSLF 077 l.29"
         },
         "pool": false
       },
@@ -2805,7 +2810,8 @@
         "label": "Principautés Frontalières",
         "source": {
           "book": "deft-steps-light-fingers",
-          "page": 111
+          "page": 111,
+          "note": "DSLF 105 l.63"
         },
         "pool": false
       },
@@ -2814,7 +2820,8 @@
         "label": "Tilée",
         "source": {
           "book": "deft-steps-light-fingers",
-          "page": 111
+          "page": 111,
+          "note": "DSLF 105 l.63"
         },
         "pool": false
       },
@@ -2823,7 +2830,8 @@
         "label": "Bataille",
         "source": {
           "book": "archives-de-l-empire-3",
-          "page": 90
+          "page": 90,
+          "note": "ADE3 90 l.25"
         },
         "pool": false
       },
@@ -3175,7 +3183,8 @@
         "label": "Untersuchung",
         "source": {
           "book": "archives-de-l-empire-3",
-          "page": 90
+          "page": 90,
+          "note": "ADE3 90 l.13"
         },
         "pool": false
       },

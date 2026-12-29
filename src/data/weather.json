@@ -61,7 +61,7 @@
       ],
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
-        "page": 33,
+        "page": 32,
         "note": "Tableau Météo par saison, EDOC 8 l.52-59"
       }
     },
@@ -115,7 +115,7 @@
       ],
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
-        "page": 33,
+        "page": 32,
         "note": "Tableau Météo par saison, EDOC 8 l.52-59"
       }
     },
@@ -176,7 +176,7 @@
       ],
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
-        "page": 33,
+        "page": 32,
         "note": "Tableau Météo par saison, EDOC 8 l.52-59"
       }
     },
@@ -238,7 +238,7 @@
       ],
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
-        "page": 33,
+        "page": 32,
         "note": "Tableau Météo par saison, EDOC 8 l.52-59"
       }
     },
@@ -543,7 +543,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
-        "note": "EDOC 8 — Météo, « Temps sec » l.52-59 (aucun effet de combat/mouvement ; -10 Approvisionnement porté par l'Activité)."
+        "note": "EDOC 8 — Météo, « Temps sec » l.52-59 (aucun effet de combat/mouvement ; -10 Approvisionnement porté par l'Activité) ; EDOC 08 l.64"
       },
       "icon": "meteo/sec"
     },
@@ -553,7 +553,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
-        "note": "EDOC 8 — Météo, « Beau temps » l.52-59 (aucun effet)."
+        "note": "EDOC 8 — Météo, « Beau temps » l.52-59 (aucun effet) ; EDOC 08 l.70"
       },
       "icon": "meteo/beau"
     },
@@ -570,7 +570,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
-        "note": "EDOC 8 « Pluie » l.76"
+        "note": "EDOC 08 l.76, « Pluie »"
       },
       "icon": "meteo/pluie",
       "couche": "meteo-pluie",
@@ -605,7 +605,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
-        "note": "EDOC 8 « Pluie diluvienne » l.82"
+        "note": "EDOC 08 l.82, « Pluie diluvienne »"
       },
       "icon": "meteo/pluie-diluvienne",
       "couche": "meteo-pluie-diluvienne",
@@ -636,7 +636,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
-        "note": "EDOC 8 « Neige » l.86"
+        "note": "EDOC 08 l.86, « Neige »"
       },
       "epreuve": {
         "kind": "test",
@@ -707,7 +707,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 34,
-        "note": "EDOC 8 « Blizzard » l.127"
+        "note": "EDOC 08 l.127, « Blizzard »"
       },
       "epreuve": {
         "kind": "test",
@@ -1502,7 +1502,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 106,
-        "note": "ch.13 « Navigation maritime » — Température (l.203-225)."
+        "note": "MDG 13 l.203-225, « Navigation maritime » — Température"
       }
     },
     {
@@ -1515,7 +1515,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 106,
-        "note": "ch.13 « Navigation maritime » — Température (l.203-225)."
+        "note": "MDG 13 l.203-225, « Navigation maritime » — Température"
       }
     },
     {
@@ -1524,7 +1524,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 106,
-        "note": "ch.13 « Navigation maritime » — Température (l.203-225)."
+        "note": "MDG 13 l.203-225, « Navigation maritime » — Température"
       }
     },
     {
@@ -1536,7 +1536,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 106,
-        "note": "ch.13 « Navigation maritime » — Température (l.203-225)."
+        "note": "MDG 13 l.203-225, « Navigation maritime » — Température"
       }
     },
     {
@@ -1548,7 +1548,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 106,
-        "note": "ch.13 « Navigation maritime » — Température (l.203-225)."
+        "note": "MDG 13 l.203-225, « Navigation maritime » — Température"
       }
     },
     {
@@ -1608,7 +1608,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
-        "note": "EDOC 8 « Options : attraper froid » l.90"
+        "note": "EDOC 08 l.90, « Options : attraper froid »"
       }
     },
     {
@@ -1668,7 +1668,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
-        "note": "EDOC 8 « Options : attraper froid » l.90"
+        "note": "EDOC 08 l.90, « Options : attraper froid »"
       }
     },
     {

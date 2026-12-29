@@ -320,7 +320,7 @@ export function trappingRefLabel(ref: BrancheDeDotation, cat: Catalogue): Player
   }
   if (estDotationDArgent(ref)) return dataLabel(libelleDeLaSomme(ref));
   const base = 'wildcard' in ref
-    ? (ref.groupe ? t('ref.armeDuGroupeAuChoix', { groupe: dataLabel(entreeDe('weaponGroups', ref.groupe.id, cat)?.label, ref.groupe.id) }) : t('ref.armeAuChoix'))
+    ? ref.wildcard !== 'arme' ? t(ref.wildcard === 'armeMagique' ? 'ref.armeMagiqueAuChoix' : 'ref.objetMagiqueAuChoix') : (ref.groupe ? t('ref.armeDuGroupeAuChoix', { groupe: dataLabel(entreeDe('weaponGroups', ref.groupe.id, cat)?.label, ref.groupe.id) }) : t('ref.armeAuChoix'))
     : 'texte' in ref
       ? ref.texte
       : estMention(ref)

@@ -1968,7 +1968,8 @@
     ],
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 35
+      "page": 35,
+      "note": "EDOC 08 l.174"
     },
     "fermeeParLEtat": {
       "id": "extenue"
@@ -2044,7 +2045,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 199
+      "page": 199,
+      "note": "LDB 23 l.186"
     },
     "difficulty": "accessible",
     "resolver": "income",
@@ -2529,7 +2531,8 @@
     },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 53
+      "page": 52,
+      "note": "ADE II 04 l.41"
     },
     "tests": [
       {
@@ -3201,7 +3204,7 @@
     ],
     "source": {
       "book": "mer-des-griffes",
-      "page": 130
+      "page": 134
     },
     "tests": [
       {
@@ -3245,7 +3248,7 @@
     ],
     "source": {
       "book": "mer-des-griffes",
-      "page": 130
+      "page": 134
     },
     "tests": [
       {
@@ -3295,7 +3298,7 @@
     ],
     "source": {
       "book": "mer-des-griffes",
-      "page": 130
+      "page": 134
     },
     "tests": [
       {
@@ -3954,7 +3957,7 @@
     ],
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 149
+      "page": 86
     },
     "sceneKind": "test",
     "tests": [
@@ -4023,7 +4026,7 @@
     ],
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 143
+      "page": 86
     },
     "sceneKind": "combat",
     "contre": "troupe",
@@ -4072,7 +4075,7 @@
     ],
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 155
+      "page": 86
     },
     "sceneKind": "combat",
     "contre": "troupe",
@@ -4115,7 +4118,7 @@
     ],
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 161
+      "page": 86
     },
     "sceneKind": "hold",
     "rounds": 5,
@@ -4189,7 +4192,7 @@
     ],
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 167
+      "page": 86
     },
     "sceneKind": "test",
     "rounds": 3,
@@ -4264,7 +4267,7 @@
     ],
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 173
+      "page": 86
     },
     "sceneKind": "combat",
     "contre": "troupe",
@@ -4316,7 +4319,7 @@
     ],
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 206
+      "page": 87
     },
     "sceneKind": "test",
     "tests": [
@@ -4391,7 +4394,7 @@
     ],
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 211
+      "page": 88
     },
     "sceneKind": "combat",
     "rounds": 3,
@@ -4434,7 +4437,7 @@
     ],
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 215
+      "page": 88
     },
     "sceneKind": "test",
     "tests": [
@@ -4516,7 +4519,7 @@
     ],
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 137
+      "page": 86
     },
     "sceneKind": "combat",
     "contre": "troupe",
@@ -4565,7 +4568,7 @@
     ],
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 223
+      "page": 88
     },
     "sceneKind": "combat",
     "contre": "chef",
@@ -4635,7 +4638,7 @@
     ],
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 219
+      "page": 88
     },
     "sceneKind": "threat",
     "threat": {
@@ -7852,7 +7855,8 @@
     },
     "source": {
       "book": "aux-armes",
-      "page": 137
+      "page": 137,
+      "note": "AA 12 l.7"
     },
     "flow": {
       "kind": "test",
@@ -8042,7 +8046,8 @@
     },
     "source": {
       "book": "aux-armes",
-      "page": 138
+      "page": 138,
+      "note": "AA 12 l.33"
     },
     "when": {
       "kind": "talent",

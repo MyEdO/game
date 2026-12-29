@@ -4,10 +4,7 @@
 // DIRECTION : une HAUSSE est une régression (un chapitre dont les réfs de code retombent hors des
 // plages pinées de l'Atlas, ±TOL=20) ; une baisse ne vaut que PROUVÉE par des réfs ré-ancrées au
 // `Source/`, jamais par un artefact de mesure.
-// Les TROUS DURS sont jugés par le CLIQUET de `raw:reconcile` contre le STOCK NOMINATIF
-// `reconciliation-stock.json` (#1709 D2) ; ce banc juge la direction FINE et le régime du cliquet.
-// Un livre de CŒUR n'a pas de voie de stock : son sens A est à tolérance ZÉRO, dans la GATE
-// (`ecartsTrousDurs`, volet `coeur`) et verrouillé ici en régime, jamais en nombre.
+// Les TROUS DURS sont refusés par `raw:reconcile`, sans registre ni tolérance (`trousDurs`).
 // Les tests suivants fixent le vocabulaire de couverture : une fiche qui ne cite QU'en graphie folio
 // des fiches de l'Atlas (`ABBR NN p.X`, #606) crédite son chapitre via `ancresDuFolio`/`folioRange`, à
 // l'égal d'une réf ligne.
@@ -19,13 +16,9 @@ import { join } from 'node:path'
 import {
   computeReconciliation as calculerReconciliation,
   renderReport,
+  sansPreuveDePage,
   sansProvenanceAdaptee,
   trousDurs,
-  ecartsTrousDurs,
-  lireStock,
-  STOCK_PATH,
-  PREFIXE_B2,
-  decodeCle,
   coeursEtrangers,
   dettesDeFicheSansObjet,
 } from './reconcile.mjs'
@@ -216,7 +209,7 @@ test('Sens B2 : le MÊME chapitre sans entrée de dette → trou dur B2 neuf', (
       const e = data.b2.find((x) => x.book === QA)
       assert.deepEqual(e.horsCode, ['7'])
       assert.deepEqual(e.sousDette, [])
-      assert.deepEqual(trousDurs(data).map((t) => t.cle), [`${PREFIXE_B2}${QA} 7`])
+      assert.deepEqual(trousDurs(data).map((t) => t.split(' — ')[0]), [`${QA} 7`])
     },
   )
 })
@@ -251,7 +244,7 @@ test('Sens B2 : chapitre décrit par AUCUNE fiche (catalogue seul) → jamais cr
 })
 
 // --- LOT F SIMULé : un second cœur extrait AVANT toute implémentation, déclaré par 2 lignes ---
-// Les DEUX portes se jugent ensemble : `raw:reconcile` (aucun trou dur B2 à stocker) et
+// Les DEUX portes se jugent ensemble : `raw:reconcile` (aucun trou dur B2) et
 // `raw:implemente` (aucun topic orphelin). C'est l'invariant du lot : une dette se déclare UNE fois.
 // Les fiches portent le marqueur que `raw:implemente` vient d'y écrire : aucun code ne les couvre.
 const F1 = '# Atlas RAW — Carac 5e\n\n## Jets\n\n**Sources RAW :** `QQB 3 l.10`\n\n**Implémente :** (non implémenté)\n\n## Avantage\n\n**Sources RAW :** `QQB 3 l.50`\n\n**Implémente :** (non implémenté)\n'
@@ -271,14 +264,14 @@ const orphelinsDe = (dette, docs) => {
   return orphelinsDeDette(ctx)
 }
 
-test('#1825 lot F déclaré : 2 entrées de fiche → AUCUN trou dur B2 à stocker ET aucun orphelin', () => {
+test('#1825 lot F déclaré : 2 entrées de fiche → AUCUN trou dur B2 ET aucun orphelin', () => {
   const dette = [{ id: stem('carac-5e'), ticket: '#1900' }, { id: stem('combat-5e'), ticket: '#1900' }]
   withFixturesDuRegistre({ 'a.ts': '// rien\n' }, DOCS_LOT_F, (opts) => {
     const data = computeReconciliation({ ...opts, registre: REGISTRE })
     const e = data.b2.find((x) => x.book === QB)
     assert.deepEqual(e.horsCode, [])
     assert.deepEqual(e.sousDette.map((s) => `${s.ch}:${s.tickets.join()}`), ['3:#1900', '4:#1900'])
-    assert.deepEqual(trousDurs(data).map((t) => t.cle), [], 'aucune entrée à écrire au stock nominatif')
+    assert.deepEqual(trousDurs(data).map((t) => t.split(' — ')[0]), [], 'aucun trou')
     assert.deepEqual(data.dettesDeFiche, [
       { fiche: stem('carac-5e'), ticket: '#1900', couverts: 2, total: 2 },
       { fiche: stem('combat-5e'), ticket: '#1900', couverts: 1, total: 1 },
@@ -291,7 +284,7 @@ test('#1825 ticket fermé, entrées retirées : les trous B2 et les orphelins RE
   withFixturesDuRegistre({ 'a.ts': '// rien\n' }, DOCS_LOT_F, (opts) => {
     const data = computeReconciliation({ ...opts, registre: REGISTRE })
     assert.deepEqual(data.b2.find((x) => x.book === QB).horsCode, ['3', '4'])
-    assert.deepEqual(trousDurs(data).map((t) => t.cle), [`${PREFIXE_B2}${QB} 3`, `${PREFIXE_B2}${QB} 4`])
+    assert.deepEqual(trousDurs(data).map((t) => t.split(' — ')[0]), [`${QB} 3`, `${QB} 4`])
   })
   assert.deepEqual(orphelinsDe([], DOCS_LOT_F), [`${stem('carac-5e')}#jets`, `${stem('carac-5e')}#avantage`, `${stem('combat-5e')}#attaque`])
 })
@@ -596,87 +589,26 @@ test('`sansProvenanceAdaptee` : seule la VALEUR de la clé est blanchie, lignes 
   assert.ok(masque.includes('"suite": "ZI 03 l.4"'))
 })
 
-// --- CLIQUET des trous durs (#1709 lot D2, #925) : la gate rougit, et le stock décroît ---
-// Les fixtures vivent DANS les tests : un littéral de PORTÉE MODULE qui nomme un fichier
-// (`sample: [{ file: 'src/a.ts' }]`) est une entrée de stock pour la porte de plage
-// (`scripts/guards/lib/stocksNominatifs.mjs`, `PORTEURS` couvre `scripts/**.test.mjs`) — seul le
-// stock RAW doit être compté par cette porte.
+test('`sansPreuveDePage` : la note faite des SEULES réfs de son livre est blanchie ; une glose et un autre livre restent', () => {
+  const REGISTRE_DE_PAGE = [{ id: 'livre-a', abbr: 'AA' }, { id: 'livre-z', abbr: 'ZI' }]
+  const note = (n) => JSON.stringify({ id: 'x', source: { book: 'livre-a', page: 3, note: n } })
+  const lit = (n) => JSON.parse(sansPreuveDePage(note(n), REGISTRE_DE_PAGE)).source.note.trim()
+  assert.equal(lit('AA 07 l.3'), '')
+  assert.equal(lit('AA 07 l.3-5 · AA 08 l.9'), '')
+  assert.equal(lit('AA 07 l.3 : le Trait vaut double'), 'AA 07 l.3 : le Trait vaut double')
+  assert.equal(lit('ZI 02 l.9'), 'ZI 02 l.9')
+  assert.equal(sansPreuveDePage(note('AA 07 l.3'), REGISTRE_DE_PAGE).length, note('AA 07 l.3').length)
+})
 
-test('cliquet : `trousDurs` nomme les DEUX familles (Sens A par livre, Sens B2 par livre de cœur)', () => {
-  const e = trousDurs({
-    hardA: [
-      { book: QA, ch: '6', count: 2, sample: [{ file: 'src/a.ts', row: 12 }] },
-      { book: QS, ch: '7', count: 1, sample: [{ file: 'src/b.ts', row: 3 }] },
-    ],
+test('`trousDurs` nomme les DEUX familles : le chapitre et ses sites (Sens A), puis le chapitre hors code (Sens B2)', () => {
+  const trous = trousDurs({
+    hardA: [{ book: QS, ch: '7', count: 2, sample: [{ file: 'src/b.ts', row: 3 }, { file: 'src/b.ts', row: 9 }] }],
     b2: [{ book: QA, coeur: COEUR_A, avant: ['38'], credites: [], horsCode: ['38'] }],
   })
-  assert.deepEqual(e.map((x) => x.cle), [`${QA} 6`, `${QS} 7`, `B2 ${QA} 38`])
-  assert.deepEqual(e[0].sites, ['src/a.ts:12'])
-  assert.deepEqual(e[2].sites, [])
-})
-
-test('cliquet : stock EXACT → aucun écart (ni neuve, ni périmée)', () => {
-  const e = trousDurs({
-    hardA: [{ book: QS, ch: '7', count: 1, sample: [] }],
-    b2: [{ book: QA, coeur: COEUR_A, avant: ['38'], credites: [], horsCode: ['38'] }],
-  })
-  const stock = { [`${QS} 7`]: { quoi: 'dette instruite' }, [`B2 ${QA} 38`]: { quoi: 'dette instruite' } }
-  const { neuves, perimees } = ecartsTrousDurs(e, stock, REGISTRE)
-  assert.deepEqual(neuves, [])
-  assert.deepEqual(perimees, [])
-})
-
-test('cliquet : trou dur NEUF (hors stock) → écart NOMINATIF portant le chapitre et ses sites', () => {
-  const e = trousDurs({ hardA: [{ book: QS, ch: '7', count: 1, sample: [{ file: 'src/b.ts', row: 3 }] }] })
-  const { neuves, perimees } = ecartsTrousDurs(e, {}, REGISTRE)
-  assert.deepEqual(neuves, [`${QS} 7 — 1 réf(s) de code, 0 dans l'Atlas · src/b.ts:3`])
-  assert.deepEqual(perimees, [])
-})
-
-test('cliquet : chapitre B2 neuf (Atlas hors-code) → écart nominatif, clé préfixée `B2`', () => {
-  const b2 = [{ book: QA, coeur: COEUR_A, avant: ['38'], credites: [], horsCode: ['38'] }]
-  const { neuves } = ecartsTrousDurs(trousDurs({ b2 }), {}, REGISTRE)
-  assert.equal(neuves.length, 1)
-  assert.match(neuves[0], new RegExp(`^B2 ${QA} 38 — chapitre décrit par l'Atlas`))
-})
-
-test('cliquet à DOUBLE SENS : entrée du stock SOLDÉE (plus de trou mesuré) → refus « stock à décroître »', () => {
-  const stock = { [`${QS} 7`]: { quoi: 'dette soldée depuis', lot: '#1709 D2' } }
-  const { neuves, perimees } = ecartsTrousDurs(trousDurs({}), stock, REGISTRE)
-  assert.deepEqual(neuves, [])
-  assert.deepEqual(perimees, [`${QS} 7 — dette soldée depuis (#1709 D2)`])
-})
-
-test('R1 : un livre de CŒUR n\'a PAS de voie de stock en Sens A — tolérance ZÉRO', () => {
-  // AGENTS.md règle 1 : « devoir rouvrir `Source/` = un défaut de l'Atlas à corriger ». Un livre de
-  // cœur est couvert fiche à fiche par l'Atlas : un chapitre qu'il cite et que l'Atlas ignore se
-  // CORRIGE. Un supplément n'a pas cette couverture — sa dette se stocke, nommée et datée.
-  const trou = trousDurs({ hardA: [{ book: QA, ch: '6', count: 1, sample: [{ file: 'src/a.ts', row: 1 }] }] })
-  const attendu = `${QA} 6 — 1 réf(s) de code, 0 dans l'Atlas · src/a.ts:1`
-  // (a) trou observé, stock VIDE → refus nominatif par la GATE (volet `coeur`), pas seulement ici
-  const observe = ecartsTrousDurs(trou, {}, REGISTRE)
-  assert.deepEqual(observe.coeur, [attendu])
-  assert.deepEqual(observe.neuves, [attendu])
-  // (b) le stock qui PORTE la clé ne l'absout pas : l'entrée elle-même est refusée
-  const stocke = ecartsTrousDurs(trou, { [`${QA} 6`]: { quoi: 'dette prétendue' } }, REGISTRE)
-  assert.deepEqual(stocke.neuves, [], 'la clé est bien au stock…')
-  assert.deepEqual(stocke.coeur, [
-    attendu,
-    `${QA} 6 — entrée de stock INADMISSIBLE (dette prétendue)`,
-  ], '…et pourtant la gate refuse : un livre de cœur se corrige, il ne se stocke pas')
-  // (c) le SECOND cœur du registre reçoit le même régime, sans une ligne de plus
-  const trouB = trousDurs({ hardA: [{ book: QB, ch: '6', count: 1, sample: [{ file: 'src/a.ts', row: 1 }] }] })
-  assert.equal(ecartsTrousDurs(trouB, {}, REGISTRE).coeur.length, 1)
-  // (d) MUTATION : le même trou, le même livre SANS `coeur` au registre → redevient stockable. Le
-  // prédicat est la SEULE cause du refus.
-  const sansCoeur = REGISTRE.filter((b) => b.abbr !== QA).concat([{ id: 'qa', abbr: QA, dir: 'Source/QA' }])
-  assert.deepEqual(ecartsTrousDurs(trou, {}, sansCoeur).coeur, [])
-  // (e) un livre SANS cœur garde sa voie de stock
-  const trouS = trousDurs({ hardA: [{ book: QS, ch: '6', count: 1, sample: [] }] })
-  assert.deepEqual(ecartsTrousDurs(trouS, { [`${QS} 6`]: { quoi: 'dette instruite' } }, REGISTRE).coeur, [])
-  // (f) le sens B2 n'est PAS concerné : `B2 <cœur> <ch>` reste stockable
-  const b2 = [{ book: QA, coeur: COEUR_A, avant: ['38'], credites: [], horsCode: ['38'] }]
-  assert.deepEqual(ecartsTrousDurs(trousDurs({ b2 }), { [`B2 ${QA} 38`]: { quoi: 'dette instruite' } }, REGISTRE).coeur, [])
+  assert.equal(trous.length, 2)
+  assert.equal(trous[0], `${QS} 7 — 2 réf(s) de code, 0 dans l'Atlas · src/b.ts:3 , src/b.ts:9`)
+  assert.match(trous[1], new RegExp(`^${QA} 38 — chapitre décrit par l'Atlas`))
+  assert.deepEqual(trousDurs({}), [])
 })
 
 test('R2 : deux livres de CŒUR citant le MÊME numéro de chapitre restent DEUX entrées partout', () => {
@@ -717,41 +649,6 @@ test('rendu : le résumé de TÊTE porte les nombres de Sens B2 PAR livre de cœ
   assert.match(sansCoeur, /aucun livre de cœur au registre/)
 })
 
-// --- NAMESPACE des clés : le préfixe B2 partage l'espace des clés de Sens A (sonde du juge du diff,
-// 2026-09-19). Le sigle collisionnant se LIT au module (`PREFIXE_B2`), jamais recopié ici.
-const QCOL = PREFIXE_B2.trim()
-const REGISTRE_COLLISION = [
-  { id: 'qcol', abbr: QCOL, dir: 'Source/QCOL', coeur: COEUR_A },
-  { id: 'qs', abbr: QS, dir: 'Source/QS' },
-]
-
-test('R1 : un livre de CŒUR dont le sigle EST le préfixe B2 ne s\'échappe pas du refus', () => {
-  // `B2 7` est une clé de SENS A (chapitre 7 du livre dont le sigle vaut le préfixe) : un
-  // `startsWith` la prendrait pour du Sens B2 et R1 la laisserait filer — refus 0 au lieu de 1.
-  const trou = trousDurs({ hardA: [{ book: QCOL, ch: '7', count: 1, sample: [{ file: 'src/a.ts', row: 1 }] }] })
-  assert.deepEqual(trou.map((e) => e.cle), [`${QCOL} 7`])
-  const { coeur } = ecartsTrousDurs(trou, {}, REGISTRE_COLLISION)
-  assert.equal(coeur.length, 1, 'le trou de Sens A du livre de cœur doit être REFUSÉ')
-  // ... et son VRAI Sens B2 (`B2 B2 <ch>`) reste, lui, stockable
-  const b2 = [{ book: QCOL, coeur: COEUR_A, avant: ['9'], credites: [], horsCode: ['9'] }]
-  const cleB2 = trousDurs({ b2 })[0].cle
-  assert.equal(cleB2, `${PREFIXE_B2}${QCOL} 9`)
-  assert.deepEqual(ecartsTrousDurs(trousDurs({ b2 }), { [cleB2]: { quoi: 'dette instruite' } }, REGISTRE_COLLISION).coeur, [])
-})
-
-test('decodeCle : le SENS se décode, il ne se renifle pas ; la clé doublement lisible LÈVE', () => {
-  const abbrs = new Set([QCOL, QS])
-  assert.deepEqual(decodeCle(`${QCOL} 7`, abbrs), { sens: 'A', book: QCOL, ch: '7' })
-  assert.deepEqual(decodeCle(`${PREFIXE_B2}${QS} 9`, abbrs), { sens: 'B2', book: QS, ch: '9' })
-  assert.equal(decodeCle(`${QS} sept`, abbrs), null, 'chapitre non numérique : hors grammaire')
-  assert.equal(decodeCle('INCONNU 7', abbrs), null, 'sigle hors registre : hors grammaire')
-  // AMBIGUË : le registre porte à la fois `B2 ZZ` et `ZZ`, donc `B2 ZZ 9` se lit des DEUX façons.
-  assert.throws(
-    () => decodeCle(`${PREFIXE_B2}ZZ 9`, new Set([`${QCOL} ZZ`, 'ZZ'])),
-    /clé de trou dur AMBIGUË/,
-  )
-})
-
 test('R2 : un chapitre d\'un livre de cœur décrit par l\'Atlas et jamais cité par le code → trou B2 nominatif', () => {
   withFixturesDuRegistre(
     { 'a.ts': '// aucune réf de code\n' },
@@ -761,25 +658,11 @@ test('R2 : un chapitre d\'un livre de cœur décrit par l\'Atlas et jamais cité
       const e = data.b2.find((x) => x.book === QB)
       assert.deepEqual(e.avant, ['9'])
       assert.deepEqual(e.horsCode, ['9'])
-      assert.deepEqual(trousDurs(data).map((x) => x.cle), [`B2 ${QB} 9`])
+      assert.deepEqual(trousDurs(data).map((t) => t.split(' — ')[0]), [`${QB} 9`])
       // un supplément n'a PAS de Sens B2 : son Atlas hors-code ne dit rien
       assert.equal(data.b2.some((x) => x.book === QS), false)
     },
   )
-})
-
-test('cliquet : chaque entrée du stock nomme ses SITES, son LOT et sa DATE (jamais un régime)', () => {
-  for (const [cle, e] of Object.entries(lireStock())) {
-    assert.ok(Array.isArray(e.sites) && e.sites.length, `${cle} : aucun site nommé`)
-    assert.ok(e.lot && /#\d+/.test(e.lot), `${cle} : lot absent`)
-    assert.match(e.date ?? '', /^\d{4}-\d{2}-\d{2}$/, `${cle} : date absente`)
-    assert.ok(e.quoi, `${cle} : dette non dite`)
-  }
-})
-
-test('cliquet : le fichier de stock ABSENT vaut tolérance ZÉRO (lireStockJson), jamais un stock ouvert', () => {
-  assert.deepEqual(lireStock(join(tmpdir(), 'stock-qui-nexiste-pas.json')), {})
-  assert.ok(STOCK_PATH.endsWith('reconciliation-stock.json'))
 })
 
 // ── CŒUR ÉTRANGER — une fiche synthétise le cœur que son CHEMIN déclare ──────────────────────

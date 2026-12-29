@@ -125,6 +125,8 @@ const doc = document(
     /** LDB 46 l.177 ; VDM 02 l.190-192 */
     grantsArcaneDomain: z.literal(true).optional(),
     specsOpen: z.boolean().optional(),
+    /** LDB 10 l.80, l.311, l.1051 ; HEPG 29 l.9-11 */
+    sansSpecialisation: z.literal(true).optional(),
     /** LDB 10 l.506, l.548 */
     confereTrait: ref('trait').optional(),
     /** LDB 10 l.570 ; CRB 021 l.574-576 */
@@ -180,6 +182,7 @@ const doc = document(
     },
     grantsArcaneDomain: { label: 'Ouvre un Domaine arcanique' },
     specsOpen: { label: 'Spécialisation ouverte' },
+    sansSpecialisation: { label: 'Se tient aussi sans Spécialisation', hint: 'Talent que l’on prend aussi sans nommer de Spécialisation' },
     confereTrait: { label: 'Trait conféré', hint: 'Trait de créature que le Talent confère, sa spécialisation en argument' },
     identite: { label: 'Identité d’emprunt', hint: 'Sa spécialisation est une Carrière dont le porteur prend le Statut ; chaque Niveau en désigne une autre' },
     effects: { label: 'Effets déclenchés' },
@@ -207,9 +210,9 @@ const doc = document(
     codex: { keys: ['talents'] },
     edit: { dataset: 'talents' },
   },
-  // `specsOpen` : lu par `entreeOuverte` (`catalogue/marqueurs.ts`).
+  // `specsOpen` et `sansSpecialisation` : lus par `entreeOuverte` et `admiseSansSpecialisation` (`catalogue/marqueurs.ts`).
   {
-    exiges: ['source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['specsOpen'] },
+    exiges: ['source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['specsOpen', 'sansSpecialisation'] },
     affinerEntree: (entree) => entree.superRefine((v, ctx) => {
       refuserLAccesMuet(v, ctx, 'un Talent');
       type ALanceur = { combat?: { castingKind?: string; apprentissage?: unknown } };

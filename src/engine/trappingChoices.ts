@@ -17,14 +17,17 @@ import {
   qualitesALaNaissance,
   idDObjet,
   type BrancheDeDotation,
+  objetsMagiquesChoisissables,
+  repondAuJoker,
   type JokerDArme,
+  type JokerDeDotation,
 } from '../data/schemas/catalogue/objets';
 import { dotationsEchangeables, type DotationAuChoix, type PorteurDEchange } from '../data/schemas/catalogue/echanges';
 import { levelsForCareer, ligneDuHeros, speciesSize, tailleDuProfil, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
-import { dataLabel } from '../data/schemas/dataLabel';
 import { estClasseDeRune, type QualityRef, type TrappingRef } from '../data/schemas/grammaire/reference';
 import { adresseDeCreation, type AdresseDeCreation } from './adresseDeCreation';
 import { atoutsMinimaux } from './qualities/craftEconomy';
+import { parseRefKey, refKey } from './careerSlots';
 import { groupsFor } from './groups';
 import { possessionASaTaille, tailleALaNaissance } from './size';
 import type { Combatant } from './types';
@@ -42,6 +45,7 @@ type Situe<T> = { adresse: AdresseDeCreation; chemin: readonly number[] } & T;
 type EmplacementPorte = Situe<
   | { sorte: 'branches'; ref: DotationAuChoix }
   | { sorte: 'joker'; ref: JokerDArme }
+  | { sorte: 'objetMagique'; ref: Exclude<JokerDeDotation, JokerDArme> }
   | { sorte: 'atout'; ref: Extract<TrappingRef, { id: string; type?: never }> | LotGrave }
   | { sorte: 'specialisation'; ref: Extract<TrappingRef, { id: string; type?: never }> }
 >;
@@ -50,6 +54,7 @@ type EmplacementPorte = Situe<
 export type EmplacementDeDotation = EmplacementPorte | Situe<{ sorte: 'atout'; ref: JokerDArme }>;
 type EmplacementABranches = Extract<EmplacementDeDotation, { sorte: 'branches' }>;
 type EmplacementJoker = Extract<EmplacementDeDotation, { sorte: 'joker' }>;
+type EmplacementDObjetMagique = Extract<EmplacementDeDotation, { sorte: 'objetMagique' }>;
 type EmplacementAtout = Extract<EmplacementDeDotation, { sorte: 'atout' }>;
 type EmplacementDeSpecialisation = Extract<EmplacementDeDotation, { sorte: 'specialisation' }>;
 
@@ -75,7 +80,7 @@ function emplacement(ref: BrancheDeDotation, chemin: readonly number[]): Emplace
   const adresse = adresseDeCreation.dotation(chemin);
   if ('pick' in ref) return { adresse, chemin, sorte: 'branches', ref };
   if ('lot' in ref) return 'qualityChoice' in ref ? { adresse, chemin, sorte: 'atout', ref } : undefined;
-  if ('wildcard' in ref) return { adresse, chemin, sorte: 'joker', ref };
+  if ('wildcard' in ref) return ref.wildcard === 'arme' ? { adresse, chemin, sorte: 'joker', ref } : { adresse, chemin, sorte: 'objetMagique', ref };
   if ('qualityChoice' in ref && ref.qualityChoice) return { adresse, chemin, sorte: 'atout', ref };
   if ('choix' in ref && ref.choix) return { adresse, chemin, sorte: 'specialisation', ref };
   return undefined;
@@ -244,22 +249,28 @@ const offerteAuPorteur = (a: ReturnType<typeof armesChoisissables>[number], p: P
 
 /** Les valeurs qu'un choix peut poser sur l'emplacement `e` du porteur `porteur` : l'index de chaque branche
  *  d'un `{pick, of}`, chaque arme choisissable d'un `{wildcard}` (`armesChoisissables`) offerte au porteur
- *  (`offerteAuPorteur`), du seul Groupe `groupe` s'il en nomme un, la clé de chaque combinaison d'Atouts de
+ *  (`offerteAuPorteur`), du seul Groupe `groupe` s'il en nomme un, ou chaque objet magique qui répond au sien
+ *  (`objetsOfferts`), la clé de chaque combinaison d'Atouts de
  *  Fabrication d'un `atout` (LDB 60 l.7-32), chaque spécialisation du pool d'un `{id, choix}` (`poolDeSpecs`,
  *  CRB 018 l.1385). */
 export function valeursDeLEmplacement(e: EmplacementDeDotation, porteur: PorteurDArme, cat: Catalogue = catalogueDuProcessus()): (number | string)[] {
   if (e.sorte === 'branches') return e.ref.of.map((_, j) => j);
   if (e.sorte === 'atout') return combinaisonsDAtouts(e, cat).map((c) => c.cle);
   if (e.sorte === 'specialisation') return poolDeSpecs(entreeDe('trappings', e.ref.id, cat) ?? {}, cat);
+  if (e.sorte === 'objetMagique') return objetsOfferts(e, cat).map((o) => refKey(o.id, o.spec));
   const groupe = e.ref.groupe?.id;
   return armesChoisissables(cat).filter((a) => (groupe === undefined || a.groupe === groupe) && offerteAuPorteur(a, porteur, cat)).map((a) => a.id);
 }
 
-/** Le nom de la valeur `v` de l'emplacement à branches, joker ou spécialisation `e` (`valeursDeLEmplacement`) : sa
- *  branche, son arme, ou l'objet à cette spécialisation. */
-export function nomDeLaValeur(e: EmplacementABranches | EmplacementJoker | EmplacementDeSpecialisation, v: number | string, cat: Catalogue = catalogueDuProcessus()): PlayerText {
+/** Les objets magiques choisissables qui répondent au joker de l'emplacement `e`. */
+const objetsOfferts = (e: EmplacementDObjetMagique, cat: Catalogue) =>
+  objetsMagiquesChoisissables(cat).filter((o) => repondAuJoker(e.ref, o.id, cat));
+
+/** Le nom de la valeur `v` de l'emplacement à branches, joker, objet magique ou spécialisation `e` (`valeursDeLEmplacement`) : sa
+ *  branche, son arme, son objet magique, ou l'objet à cette spécialisation. */
+export function nomDeLaValeur(e: EmplacementABranches | EmplacementJoker | EmplacementDObjetMagique | EmplacementDeSpecialisation, v: number | string, cat: Catalogue = catalogueDuProcessus()): PlayerText {
   if (e.sorte === 'specialisation') return refLabel('trappings', { id: e.ref.id, spec: String(v) }, undefined, cat);
-  return e.sorte === 'branches' ? trappingRefLabel(e.ref.of[Number(v)], cat) : dataLabel(entreeDe('trappings', String(v), cat)!.label);
+  return e.sorte === 'branches' ? trappingRefLabel(e.ref.of[Number(v)], cat) : refLabel('trappings', parseRefKey(String(v)), undefined, cat);
 }
 
 /** Les Atouts de la valeur `v` de l'emplacement `atout` `e` (`valeursDeLEmplacement`), dans l'ordre de leur combinaison. */
@@ -296,6 +307,10 @@ function resoudre(ref: BrancheDeDotation, chemin: readonly number[], choices: Ch
     const spec = idChoisi(e, choices);
     const { choix: _choix, ...objet } = e.ref;
     return [{ adresse, ref: spec ? { ...objet, spec } : ref }];
+  }
+  if (e.sorte === 'objetMagique') {
+    const cle = idChoisi(e, choices);
+    return [{ adresse, ref: objetsOfferts(e, cat).find((o) => refKey(o.id, o.spec) === cle) ?? e.ref }];
   }
   if (e.sorte === 'joker') {
     const id = idDObjet(idChoisi(e, choices), cat);

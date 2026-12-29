@@ -93,8 +93,8 @@ describe('resoudreRenvoi — cas canoniques, sur un livre FORGÉ', () => {
     expect([section.blocks[frag.b0].md, section.blocks[frag.b1].md.startsWith('|')]).toEqual(['**HIT LOCATIONS**', true]);
   });
 
-  it('une table nommée absente du folio → ambigu, jamais la page', () => {
-    expect(site(24).resolution).toMatchObject({ niveau: 'ambigu', cible: null, candidats: [] });
+  it('une table nommée absente du folio → la page, la table dite', () => {
+    expect(site(24).resolution).toMatchObject({ niveau: 'page', page: { book: 'forge', page: 24 }, cible: null, candidats: [] });
   });
 
   it('niveau page : clause sans titre ni table, plage comprise — la cible EST la page', () => {
@@ -186,10 +186,8 @@ describe('resoudreRenvoi — formes des cas du CRB, sur un livre FORGÉ (#5573)'
     expect([legende(mentale), legende(physique)]).toEqual(['**MENTAL CORRUPTION TABLE**', '**PHYSICAL CORRUPTION TABLE**']);
   });
 
-  it('clause sans titre, folio porté par DEUX fichiers → ambigu, chaque section du folio candidate', () => {
-    expect(site(41, 'steed').resolution).toMatchObject({
-      niveau: 'ambigu', cible: null, candidats: ['11 - Cibles.md § Mounted Combat', '12 - Autre.md § Riding'],
-    });
+  it('clause sans titre, folio porté par DEUX fichiers → la page', () => {
+    expect(site(41, 'steed').resolution).toMatchObject({ niveau: 'page', page: { book: 'forge', page: 41 }, cible: null });
   });
 
   it('le libellé gras d’un profil (`**Bestial:** …`) nomme sa section, pour CHAQUE profil qui le porte', () => {
@@ -206,12 +204,12 @@ describe('resoudreRenvoi — formes des cas du CRB, sur un livre FORGÉ (#5573)'
     expect(cible(site(44, 'Surprised'))).toEqual({ ch: '12', sec: 'surprised', secOcc: 1 });
   });
 
-  it('liste de pages : l’englobante seule du folio, puis la page ; deux englobantes → ambigu nommé', () => {
+  it('liste de pages : l’englobante seule du folio, puis la page ; deux englobantes → la page, candidats nommés nommé', () => {
     const p45 = site(45, 'Weapons');
     expect([p45.resolution.niveau, cible(p45)]).toEqual(['section-englobante', { ch: '11', sec: 'hand-weapons', secOcc: 1 }]);
     expect(site(46, 'Weapons').resolution).toMatchObject({ niveau: 'page', page: { book: 'forge', page: 46 }, cible: null });
     expect(site(47, 'Armour').resolution).toMatchObject({
-      niveau: 'ambigu', cible: null, candidats: ['11 - Cibles.md § Armour and Size', '11 - Cibles.md § QUICK ARMOUR'],
+      niveau: 'page', cible: null, candidats: ['11 - Cibles.md § Armour and Size', '11 - Cibles.md § QUICK ARMOUR'],
     });
   });
 
@@ -321,16 +319,16 @@ describe('resoudreRenvoi — tables TITRÉES (`tablesOf`)', () => {
     expect([r.niveau, r.table, blocs(r)]).toEqual(['table', 'tumble', ['tumble', 1, 2]]);
   });
 
-  it('une section X d’un fichier et une table X d’un AUTRE, au même folio : deux cibles → ambigu', () => {
+  it('une section X d’un fichier et une table X d’un AUTRE, au même folio : deux cibles → la page, candidats nommés', () => {
     const a = ['# <span id="page-9-0" data-folio="10"></span>**Riot Table**', '', 'Prose.'].join('\n');
     const b = ['# <span id="page-9-1" data-folio="10"></span>**Crowds**', '', 'Prose.', '', '**RIOT TABLE**', '', '| d10 | Result |', '|---|---|', '| 1 | Brawl |'].join('\n');
     const deux = indexerLivre('fixture', 'VO', [{ fichier: '01 - A.md', parse: parseChapitre(a) }, { fichier: '02 - B.md', parse: parseChapitre(b) }]);
     const r = resoudreRenvoi(deux, renvoisDe('Roll on the Riot Table (page 10).', 'VO')[0]);
-    expect([r.niveau, r.candidats]).toEqual(['ambigu', ['01 - A.md § Riot Table', '02 - B.md § RIOT TABLE']]);
+    expect([r.niveau, r.candidats]).toEqual(['page', ['01 - A.md § Riot Table', '02 - B.md § RIOT TABLE']]);
   });
 
-  it('aucun titre de section ni de table ne porte X → ambigu', () => {
-    expect(resoudre('Roll on the Riot Table (page 10).').niveau).toBe('ambigu');
+  it('aucun titre de section ni de table ne porte X → la page', () => {
+    expect(resoudre('Roll on the Riot Table (page 10).').niveau).toBe('page');
   });
 
   it('une table ne répond qu’au folio que porte SON bloc, pas à tous ceux de sa section', () => {
@@ -341,7 +339,7 @@ describe('resoudreRenvoi — tables TITRÉES (`tablesOf`)', () => {
     ].join('\n');
     const livre2 = indexerLivre('fixture', 'VO', [{ fichier: '01 - Fixture.md', parse: parseChapitre(deux) }]);
     const r = (t: string) => resoudreRenvoi(livre2, renvoisDe(t, 'VO')[0]).niveau;
-    expect([r('Roll on the Brawl Table (page 10).'), r('Roll on the Brawl Table (page 11).')]).toEqual(['ambigu', 'table']);
+    expect([r('Roll on the Brawl Table (page 10).'), r('Roll on the Brawl Table (page 11).')]).toEqual(['page', 'table']);
   });
 });
 
@@ -370,9 +368,9 @@ describe('resoudreRenvoi — section-englobante', () => {
     expect([r.niveau, r.cible!.parts[0].sec]).toEqual(['section-englobante', 'selection-of-poisons']);
   });
 
-  it('plusieurs titres la contiennent → ambigu, les candidats nommés', () => {
+  it('plusieurs titres la contiennent → la page, candidats nommés, les candidats nommés', () => {
     expect(resoudre('Poisons')).toMatchObject({
-      niveau: 'ambigu', cible: null, candidats: ['01 - Fixture.md § Selection of Poisons', '01 - Fixture.md § Concocting Poison'],
+      niveau: 'page', cible: null, candidats: ['01 - Fixture.md § Selection of Poisons', '01 - Fixture.md § Concocting Poison'],
     });
   });
 
@@ -458,6 +456,20 @@ describe('un « page N » qui nomme un AUTRE livre (#5359) — phrases du corpus
   it('un ouvrage HORS du registre, ou désigné sans titre, ne se résout jamais dans le livre porteur', () => {
     expect(lire('details of which can be found on pages 10 and 11 of **Blood and Bramble**.')).toEqual([['introuvable', 'porteur', 10, 11]]);
     expect(lire('use the alternate Skill for High Elves on page 77 of the book.')).toEqual([['introuvable', 'porteur', 77, null]]);
+  });
+
+  it('un folio hors du livre, ou « the book », vise le dernier ouvrage que la SECTION a nommé ; un titre inconnu reste introuvable', () => {
+    const court = (prose: string[]) => renvoisDuLivre(indexerLivre('porteur', 'VO', [{ fichier: '01 - Rules.md', parse: parseChapitre([
+      '# <span id="page-0-0" data-folio="1"></span>**Rules**', '', 'Text.', '', '<span id="page-1-0" data-folio="2"></span>', '',
+      '# <span id="page-2-0" data-folio="3"></span>**Spells**', '', ...prose.flatMap((p) => [p, '']),
+    ].join('\n')) }], titresCitesPar('porteur', REGISTRE))).map((r) => [r.resolution.niveau, r.resolution.page.book, r.resolution.page.page]);
+    expect(court(['He casts *Treason* (**WFRP**, page 257).', 'Then *Flock of Doom* (page 245).']))
+      .toEqual([['externe', 'base-4e', 257], ['externe', 'base-4e', 245]]);
+    expect(court(['If you have a copy of **Sea of Claws**, roll on page 63.', 'Use the Skill on page 77 of the book.']))
+      .toEqual([['externe', 'griffes', 63], ['externe', 'griffes', 77]]);
+    expect(court(['See **WFRP**, page 257.', 'Found on page 10 of **Blood and Bramble**.'])[1][0]).toBe('introuvable');
+    expect(court(['*Flock of Doom* (page 245).'])).toEqual([['introuvable', 'porteur', 245]]);
+    expect(court(['See **WFRP**, page 257.', 'The map is on page 2.'])[1], 'une page sans texte est une page du livre').toEqual(['page', 'porteur', 2]);
   });
 
   it('un titre SANS rapport avec la page laisse le renvoi interne', () => {

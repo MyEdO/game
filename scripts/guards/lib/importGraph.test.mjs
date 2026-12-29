@@ -569,9 +569,9 @@ test('les ressources explicites se résolvent sans devenir des modules à parser
 
 test('un import relatif `.mjs` d’une lib de garde se résout vers son fichier (site réel)', () => {
   const depuis = join(RACINE, 'src', 'data', 'folio-line-align.test.ts')
-  const resolu = resolveImport(depuis, '../../scripts/guards/lib/folioLineAlignStock.mjs')
+  const resolu = resolveImport(depuis, '../../scripts/guards/lib/folioLineAlign.mjs')
   assert.ok(resolu, 'l’import `.mjs` de `folio-line-align.test.ts` doit se résoudre, pas rendre null')
-  assert.match(resolu, /scripts\/guards\/lib\/folioLineAlignStock\.mjs$/)
+  assert.match(resolu, /scripts\/guards\/lib\/folioLineAlign\.mjs$/)
 })
 
 test('l’extension `.mjs` se déduit aussi d’un spécificateur SANS extension', () => {

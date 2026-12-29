@@ -74,8 +74,11 @@ describe('trappingRefSchema — branches de TrappingRef', () => {
     expect(parserSousCatalogue(trappingRefSchema, { id: 'epee-de-cour', count: { fixed: 2 } }, catalogueDuProcessus()).success).toBe(true);
   });
 
-  it('accepte {text} narratif hors catalogue', () => {
-    expect(trappingRefSchema.safeParse({ texte: 'collection d’alcool sans pareille' }).success).toBe(true);
+  it('un texte hors catalogue est une possession de créature, jamais une dotation de carrière ; un objet magique au choix, l’inverse', () => {
+    const texte = { texte: 'collection d’alcool sans pareille' };
+    const joker = { wildcard: 'objetMagique' };
+    expect([texte, joker].map((r) => parserSousCatalogue(possessionDeCreatureSchema, r, catalogueDuProcessus()).success)).toEqual([true, false]);
+    expect([texte, joker].map((r) => parserSousCatalogue(trappingRefSchema, r, catalogueDuProcessus()).success)).toEqual([false, true]);
   });
 
   it('accepte {id, type: vehicle} — dotation véhicule', () => {

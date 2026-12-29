@@ -76,6 +76,7 @@ export const projetDoc = document(
     },
   },
   {
+    provenanceExclusive: true,
     affinerEntree: (entree) =>
       ouvrirPortees(nommerChamps(entree, {
         ...metaDesChamps(entree),

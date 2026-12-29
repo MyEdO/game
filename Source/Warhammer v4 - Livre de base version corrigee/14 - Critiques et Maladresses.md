@@ -41,7 +41,7 @@ Certains détails supplémentaires sont à prendre en considération pour une at
 - Il est impossible d'effectuer une attaque à distance alors qu'on est *Engagé*, à moins que vous ne disposiez d'une arme à distance qui possède le trait d'arme Pistolet (voir **Chapitre 11 : Guide de l'équipement**).
 
 
-<span id="page-162-0" data-folio="161"></span>• Si vous utilisez votre Compétence Projectiles quand vous êtes *Engagé* avec votre cible, cette dernière peut s'opposer à votre Attaque avec n'importe quelle Compétence Corps à corps.
+- <span id="page-162-0" data-folio="161"></span>Si vous utilisez votre Compétence Projectiles quand vous êtes *Engagé* avec votre cible, cette dernière peut s'opposer à votre Attaque avec n'importe quelle Compétence Corps à corps.
 
 # **Difficultés de Combat**
 
@@ -160,9 +160,9 @@ Au lieu d'infliger des Dégâts suite à une attaque à mains nues, vous pouvez 
 
 Si vous commencez votre tour Empoigné, vous pouvez briser l'Empoignade si vous disposez d'un Avantage supérieur à celui de votre adversaire, et vous n'êtes pas considéré comme *Engagé* pour votre Mouvement ; autrement, vous devez effectuer un Test opposé de **Force** pour votre Action, Sur un succès, vous pouvez choisir une des deux options suivantes :
 
-• Infliger BF + DR Dégâts en utilisant votre lancer de Force pour déterminer la Localisation affectée. Vous ignorez tous les PA car vous ne faites qu'effectuer des clefs de bras tout en tirant sur les muscles.
+- Infliger BF + DR Dégâts en utilisant votre lancer de Force pour déterminer la Localisation affectée. Vous ignorez tous les PA car vous ne faites qu'effectuer des clefs de bras tout en tirant sur les muscles.
 
-• Soit : 1) Conférer l'État *Empêtré* à votre adversaire, ou 2) vous défaire de ce même État et vous débarrasser d'un État *Empêtré* supplémentaire pour chaque DR obtenu.
+- Soit : 1) Conférer l'État *Empêtré* à votre adversaire, ou 2) vous défaire de ce même État et vous débarrasser d'un État *Empêtré* supplémentaire pour chaque DR obtenu.
 
 Si vous perdez le Test opposé, vous ne pouvez rien faire d'autre que de vous débattre et votre adversaire gagne +1 Avantage.
 

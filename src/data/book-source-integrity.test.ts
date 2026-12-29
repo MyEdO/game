@@ -1,35 +1,24 @@
 /**
- * Garde d'INTÉGRITÉ de la relation-livre. Qu'un `book` soit l'`id` STABLE d'un livre de `books.json` se
- * refuse au PARSE (`sourceRefSchema.book`, `idDe('book')`, `grammaire/valeurs/source.ts`) ; restent ici le cœur de
- * règles et le folio.
+ * Garde d'INTÉGRITÉ DU FOLIO (#536, #1200, #1389, #6140).
  *
- * Volet 2 (#536) — INTÉGRITÉ DU FOLIO : le `book` juste ne prouve pas la `page` juste. La `desc`
- * étant un copié/collé verbatim (règle stricte 5), elle localise l'entrée dans le `Source/` du livre
- * déclaré ; l'encadrement `data-folio` de l'occurrence réfute alors le folio qui ment. Mécanique
- * dans `scripts/guards/lib/folioIntegrity.mjs`, stock gelé dans `folioRatchetStock.mjs`.
+ * QUESTION : la `desc` verbatim d'une entrée (A), retrouvée dans le `Source/` du livre que déclare sa `source` (B),
+ * tombe-t-elle sous la page déclarée (C) ? Une entrée adressée (`descRef`) entre au même dénominateur avec le texte que
+ * son adresse résout.
  *
- * PÉRIMÈTRE MESURÉ ET ANGLE MORT au 2026-09-06 (#1389 C4) : `src/data/*.json` porte 4516 entrées
- * à `source:{book,page}` ; 1223 citent aussi une ligne et `folio-line-align.test.ts` n'en juge que
- * 321 (902 écartées : 896 hors-forme, 6 queue-trouée), soit 7,1 % des folios vérifiés machine par
- * cette voie. Ces deux chiffres sont seulement écrits ici : `folio-line-align.test.ts` les CLIQUÈTE
- * (`SCANNED_MIN` croissant, `SANS_CITATION_MAX` décroissant).
- * Cette garde-ci scanne les entrées à `desc` citable et en laisse une part hors de tout verdict
- * d'encadrement. Ces populations VIVENT avec le corpus : le PLAFOND (`folioRatchetStock.mjs`) fait
- * foi, pas un chiffre écrit ici, et `node scripts/data/audit-folios.mjs` les re-mesure à la demande.
- * Diagnostic DATÉ du 2026-09-06 : 2723 scannées, 1254 hors verdict (880 descs introuvables, 140 trop
- * courtes, 92 en chapitre sans marqueur, 142 en livre hors Atlas) ; `noteAuthored` empruntée 1 fois
- * (`maladies.json:infection-du-sang` p.186). À re-mesurer avant de le citer — le tronc bouge.
+ * PRIMITIVE : `auditDesEntrees` (`scripts/guards/lib/folioIntegrity.mjs`), jouée dans la porte du Source
+ * (`violationsDesLivres`). La `desc` juge la première ; à défaut la ligne citée, que juge
+ * `folio-line-align.test.ts` ; à défaut le titre de section, puis la section que nomme l'adresse.
  *
- * Volet 3 (#1389, épique #1388) — PROSE ADRESSÉE : une entrée qui porte `descRef` entre au même
- * dénominateur avec le texte que son adresse RÉSOUT (`citedEntriesOf`). L'invariance est prouvée
- * ci-dessous : inline et adressée rendent le MÊME `desc`, donc le MÊME verdict de folio.
+ * PÉRIMÈTRE : toutes les entrées à prose de `src/data/*.json` dont le livre est extrait, sans stock ni plafond : aucune
+ * réfutation, aucune entrée irrésolue.
+ *
+ * ANGLES MORTS : un livre sans extraction ; un folio à borne haute inconnue (aucun marqueur ne suit dans le chapitre).
  */
 import { describe, it, expect } from 'vitest';
 import {
   auditDesEntrees, auditFolio, citedEntriesOf, entreesCiteesDuDossier,
   type AuditDesFolios,
 } from '../../scripts/guards/lib/folioIntegrity.mjs';
-import { FOLIO_RATCHET } from '../../scripts/guards/lib/folioRatchetStock.mjs';
 // @ts-expect-error - registre ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { sigleDe } from '../../scripts/raw/_lib.mjs';
 import type { LecteurDesFolios } from '../../scripts/source/lieux.mjs';
@@ -38,9 +27,9 @@ import { fragmentBlocs, parseChapitre } from './schemas/source/decoupe';
 
 const DIR = __dirname;
 
-/** Ce que l'audit des folios rend d'une entrée ; ses décomptes (`stats`, `total`) ne servent qu'au diagnostic. */
-type Constats = Pick<AuditDesFolios, 'violations' | 'titleViolations' | 'noteAuthored' | 'unresolved' | 'stats' | 'total'>;
-const LISTES = ['violations', 'titleViolations', 'noteAuthored', 'unresolved'] as const;
+/** Ce que l'audit des folios rend d'une entrée. */
+type Constats = Pick<AuditDesFolios, 'violations' | 'titleViolations' | 'unresolved'>;
+const LISTES = ['violations', 'titleViolations', 'unresolved'] as const;
 type Liste = (typeof LISTES)[number];
 type Constat = { [K in Liste]: { liste: K; v: Constats[K][number] } }[Liste];
 
@@ -48,85 +37,38 @@ type Constat = { [K in Liste]: { liste: K; v: Constats[K][number] } }[Liste];
  * L'audit des folios (`auditDesEntrees`) joué DANS la porte (`violationsDesLivres`), livre par livre, sur les entrées
  * citées de `src/data` dont le livre est extrait (`livre-hors-atlas` n'entre dans aucune liste), au lecteur que la porte
  * rend (`LecteurDesFolios` : chapitres parsés et textes bruts, sommaire `00 - Index.md` compris), comme la production
- * (`audit-folios.mjs`). La porte ne rend que les constats ; les décomptes s'accumulent hors d'elle, au diagnostic.
+ * (`audit-folios.mjs`).
  * Mémoïsé : un seul passage par la porte pour toute la garde.
  */
 let constats: Constats | undefined;
 function auditDesLivres(): Constats {
   if (constats) return constats;
   const cites = entreesCiteesDuDossier(DIR).filter((e) => sigleDe(e.book) !== null);
-  const stats: Constats['stats'] = {};
-  let total = 0;
   const lus = violationsDesLivres(
     (_, deLivre, lecteur): Constat[] => {
       const r = auditDesEntrees(deLivre, lecteur);
-      for (const [k, n] of Object.entries(r.stats)) stats[k] = (stats[k] ?? 0) + n;
-      total += r.total;
       return LISTES.flatMap((liste) => (r[liste] as Constats[Liste][number][]).map((v) => ({ liste, v }) as Constat));
     },
     { cites },
   ).map(({ violation }) => violation);
   const de = <K extends Liste>(liste: K) => lus.filter((c) => c.liste === liste).map((c) => c.v) as Constats[K];
-  constats = {
-    violations: de('violations'), titleViolations: de('titleViolations'), noteAuthored: de('noteAuthored'), unresolved: de('unresolved'),
-    stats, total,
-  };
+  constats = { violations: de('violations'), titleViolations: de('titleViolations'), unresolved: de('unresolved') };
   return constats;
 }
 
-/**
- * Plafond du stock cliqueté. Il vit ICI, dans la garde, et NON dans le fichier de stock : sans lui,
- * « le stock ne peut que décroître » n'était qu'un commentaire, et le chemin le plus court pour
- * « solder » une régression restait d'ajouter une ligne au stock, CI verte (précédent `reconcile` :
- * 157 dettes affichées, CI verte). Le relever est un geste délibéré, visible en revue — l'inverse
- * d'un append discret. Il ne DESCEND qu'en soldant des folios au Source.
- */
-const FOLIO_RATCHET_MAX = 83;
+const folios = (ranges: { lo: number; hi: number | null }[]) =>
+  ranges.map((r) => (r.hi === null ? `${r.lo}+` : r.lo === r.hi ? `${r.lo}` : `${r.lo}-${r.hi}`)).join(',');
 
 describe('intégrité du folio — source.page pointe sur la page qui porte la desc (#536)', () => {
-  it('aucune entrée NEUVE ne déclare un folio réfuté par son Source', () => {
-    const nouvelles = auditDesLivres().violations.filter((v) => !FOLIO_RATCHET.has(v.key));
+  it('aucune entrée ne déclare un folio que son livre réfute', () => {
     expect(
-      nouvelles.map((v) => {
-        if (v.voie === 'hors-livre') {
-          return `${v.key} (${v.book}) déclare p.${v.page}, or le livre s’arrête au folio ${v.max}`;
-        }
-        const reel = v.ranges
-          .map((r) => (r.hi === null ? `${r.lo}+` : r.lo === r.hi ? `${r.lo}` : `${r.lo}-${r.hi}`))
-          .join(',');
-        return `${v.key} (${v.book}) déclare p.${v.page}, desc trouvée en folio ${reel}`;
-      }),
+      auditDesLivres().violations.map((v) =>
+        v.voie === 'hors-livre'
+          ? `${v.key} (${v.book}) déclare p.${v.page}, or le livre s’arrête au folio ${v.max}`
+          : `${v.key} (${v.book}) déclare p.${v.page}, trouvée en folio ${folios(v.ranges)}`),
     ).toEqual([]);
   });
 
-  it('le stock cliqueté ne peut que DÉCROÎTRE — aucune clé soldée n’y traîne', () => {
-    const found = new Set(auditDesLivres().violations.map((v) => v.key));
-    expect([...FOLIO_RATCHET].filter((k) => !found.has(k))).toEqual([]);
-  });
-
-  it('le stock cliqueté ne GROSSIT pas — sa taille est plafonnée par la garde', () => {
-    expect(FOLIO_RATCHET.size).toBeLessThanOrEqual(FOLIO_RATCHET_MAX);
-  });
-});
-
-/**
- * Plafond des entrées IRRÉSOLUES — ni desc verbatim, ni titre de section, ni section adressée : ce que la garde ne
- * PEUT pas juger. 379 au relevé du 2026-12-22, dont `mutations.json` 70, `trappings.json` 49, `careers.json` 38,
- * `gods.json` 37, `sea-events.json` 34 (la liste complète est rendue par le dernier `it` de ce bloc). C'est la
- * POPULATION auditée qui le fixe : l'audit ne voit qu'une entrée à `desc`, et chaque famille qui y entre apporte ses
- * irrésolues. Il ne descend qu'en recollant des descs au verbatim (règle 5), en les adressant (`descRef`, #7376) ou en
- * nommant les entrées comme leur livre les intitule. Plafonné pour la même raison que les stocks :
- * sans plafond, « la garde couvre de plus en plus » n'est qu'un commentaire.
- * Classes identifiées :
- *  - phrase coupée par un encadré : `reseau-routier.json:patrouille-routiere` (« LES JUSTICIERS »),
- *    `regles.json:intimider-en-combat` (deux blocs de part et d'autre d'un encadré) ;
- *  - chapitre sans aucun marqueur `data-folio` : 9 entrées de `trappings.json` dans LDB `64 - Sacs et
- *    contenants`, `69 - Outils professionnels et Ateliers` et `72 - Herbes et potions` (verdict
- *    `sans-marqueur`).
- */
-const UNRESOLVED_MAX = 379;
-
-describe('intégrité du folio — voie TITRE de section, et skip BRUYANT de ce qui reste (#1200)', () => {
   it('aucune entrée ne déclare un folio réfuté par le titre de sa section (#1225)', () => {
     expect(
       auditDesLivres().titleViolations.map(
@@ -135,26 +77,11 @@ describe('intégrité du folio — voie TITRE de section, et skip BRUYANT de ce 
     ).toEqual([]);
   });
 
-  it('ce que NI la desc NI le titre ne résolvent est compté et LISTÉ, jamais tu', () => {
-    const { noteAuthored, unresolved, stats, total } = auditDesLivres();
-    const parFichier = new Map<string, string[]>();
-    for (const u of unresolved) {
-      const l = parFichier.get(u.file) ?? [];
-      l.push(`${u.key.slice(u.file.length + 1)} p.${u.page} (${u.descVerdict}/${u.titreVerdict})`);
-      parFichier.set(u.file, l);
-    }
-    console.log(
-      `FOLIO — ${total} entrées citées en livre extrait : ${stats['folio-ok'] ?? 0} prouvées par la desc, ${
-        stats['titre:titre-ok'] ?? 0
-      } par le titre, ${(stats['folio-ment'] ?? 0) + (stats['folio-impossible'] ?? 0) + (stats['titre:titre-ment'] ?? 0)} réfutées, ${noteAuthored.length} à NOTE AUTHORÉE (jamais cliquetées : ${noteAuthored
-        .map((n) => `${n.key} p.${n.page} « ${n.note} »`)
-        .join(' ; ')}), ${unresolved.length} IRRÉSOLUES :\n` +
-        [...parFichier]
-          .sort((a, b) => b[1].length - a[1].length)
-          .map(([f, l]) => `  ${f} (${l.length}) : ${l.join(', ')}`)
-          .join('\n'),
-    );
-    expect(unresolved.length).toBeLessThanOrEqual(UNRESOLVED_MAX);
+  it('aucune entrée ne reste sans preuve : desc, ligne citée, titre ou section adressée', () => {
+    expect(
+      auditDesLivres().unresolved.map((u) => `${u.key} p.${u.page} (${u.descVerdict}/${u.titreVerdict})`),
+      'Citer la ligne du livre dans `source.note` (`<SIGLE> <chapitre> l.<ligne>`)',
+    ).toEqual([]);
   });
 });
 
@@ -251,8 +178,8 @@ const ADRESSE_COURTE = {
 };
 
 describe('preuve de folio par la section que nomme le `descRef` (#7376)', () => {
-  const auditer = (page: number, noeud: Record<string, unknown>) =>
-    auditDesEntrees([{ file: 'forge.json', id: 'sonde', book: 'zoo-imperial', page, noeud, label: 'Sonde', note: undefined }], LIVRE_COURT);
+  const auditer = (page: number, noeud: Record<string, unknown>, note?: string) =>
+    auditDesEntrees([{ file: 'forge.json', id: 'sonde', book: 'zoo-imperial', page, noeud, label: 'Sonde', note }], LIVRE_COURT);
 
   it('le folio de la section adressée prouve la page, ou la réfute', () => {
     const juste = auditer(60, { descRef: ADRESSE_COURTE });
@@ -262,8 +189,10 @@ describe('preuve de folio par la section que nomme le `descRef` (#7376)', () => 
     expect(fausse.unresolved).toEqual([]);
   });
 
-  it('la même prose recopiée reste irrésolue', () => {
+  it('la même prose recopiée reste irrésolue, sauf si sa note cite une ligne de son livre', () => {
     expect(auditer(60, { desc: 'Une ligne.' }).unresolved.map((u) => u.key)).toEqual(['forge.json:sonde']);
+    const citee = auditer(60, { desc: 'Une ligne.' }, ['ZI', '13', 'l.7'].join(' '));
+    expect([citee.violations, citee.titleViolations, citee.unresolved]).toEqual([[], [], []]);
   });
 });
 

@@ -201,7 +201,7 @@ describe('choix de dotation dans le corpus', () => {
 
   it('chaque Groupe d’armes nommé par un joker de la donnée offre au moins une arme', () => {
     const groupes = new Set<NonNullable<JokerDArme['groupe']>['id']>();
-    const lire = (refs: readonly BrancheDeDotation[]): void => refs.forEach((r) => ('pick' in r ? lire(r.of) : 'wildcard' in r && r.groupe && groupes.add(r.groupe.id)));
+    const lire = (refs: readonly BrancheDeDotation[]): void => refs.forEach((r) => ('pick' in r ? lire(r.of) : 'wildcard' in r && r.wildcard === 'arme' && r.groupe && groupes.add(r.groupe.id)));
     careerLevels.forEach((l) => lire(l.trappings));
     expect(groupes.size).toBeGreaterThan(0);
     for (const g of groupes) expect(valeursDeLEmplacement({ adresse: adresseDeCreation.dotation([0]), chemin: [0], sorte: 'joker', ref: { wildcard: 'arme', groupe: { id: g } } }, { size: 'moyenne' }, cat).length, g).toBeGreaterThan(0);

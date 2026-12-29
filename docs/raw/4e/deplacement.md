@@ -2365,7 +2365,7 @@ Tableau des vents : `MSRC 07 l.25-33`.
 - **Rames** : +5 Dégâts aux rameurs, et le bateau dérive. Le MJ peut n'en casser qu'une. (MSRC 07 l.82)
 - **Gouvernail** : +5 Dégâts à la personne à la barre. Tests de Navigation à (−30) jusqu'à la réparation. (MSRC 07 l.86)
 - **Coque** : elle est percée. (MSRC 07 l.90)
-- **Superstructure** : si la cale est touchée, tous ceux qui s'y trouvent font un Test d'Initiative, ou prennent +5 Dégâts. (MSRC 07 l.94)
+- **Superstructure** : si la cale est touchée, tous ceux qui s'y trouvent font un Test d'Initiative, ou prennent +5 Dégâts. (MSRC 07 l.94) Un navire marchand a une cale, un navire à passagers a des cabines à la place. (MSRC 10 l.90)
 
 **Godiller avec une rame cassée.** Test de Métier (Construction de bateaux) ou (Charpentier) (−10), en quelques Rounds. Réussi : moitié de la vitesse, et Test de Navigation (+0) pour diriger. (MSRC 07 l.82)
 

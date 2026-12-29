@@ -1088,11 +1088,11 @@ describe('projetSchema — le paquet de test, ses FK et son enveloppe (sondes du
     expect(fautesCodees({ ...complet(), type: 'scene' })).toEqual(['type :: invalid_value ["projet"]']);
   });
 
-  it('PROVENANCE : le paquet de test se dit maison ; sans provenance c’est rouge, les DEUX ensemble passent', () => {
+  it('PROVENANCE : le paquet de test se dit maison ; sans provenance c’est rouge, les DEUX ensemble aussi', () => {
     expect(complet().maison, 'le paquet de test se dit maison à sa racine').toBeTruthy();
     expect(fautes(sansCle('maison'))).toEqual([expect.stringMatching(/^Source :: /)]);
-    // `source` ∨ `maison` : le refine exige AU MOINS une provenance, il n'en interdit pas deux.
-    expect(ok({ ...complet(), source: { book: 'ennemi-dans-l-ombre', page: 12 } })).toBe(true);
+    expect(ok({ ...sansCle('maison'), source: { book: 'ennemi-dans-l-ombre', page: 12 } })).toBe(true);
+    expect(ok({ ...complet(), source: { book: 'ennemi-dans-l-ombre', page: 12 } })).toBe(false);
   });
 
   it('SCEAU sur le paquet de test : un numéro de forme d’un autre format, clé inconnue et scène muette sont refusés', () => {

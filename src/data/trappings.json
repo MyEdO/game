@@ -33,7 +33,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 294
+      "page": 294,
+      "note": "LDB 62 l.23"
     },
     "shape": {
       "id": "baton"
@@ -109,7 +110,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 294
+      "page": 294,
+      "note": "LDB 62 l.24"
     },
     "shape": {
       "id": "hallebarde"
@@ -182,7 +184,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 294
+      "page": 294,
+      "note": "LDB 62 l.39"
     },
     "shape": {
       "id": "lance"
@@ -252,7 +255,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 294
+      "page": 294,
+      "note": "LDB 62 l.26"
     },
     "shape": {
       "id": "pique"
@@ -301,7 +305,8 @@
     "price": "ND",
     "source": {
       "book": "livre-de-base",
-      "page": 294
+      "page": 294,
+      "note": "LDB 62 l.28"
     },
     "variants": [
       {
@@ -342,7 +347,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 294
+      "page": 294,
+      "note": "LDB 62 l.29"
     },
     "shape": {
       "id": "poing"
@@ -391,7 +397,8 @@
     "price": "ND",
     "source": {
       "book": "livre-de-base",
-      "page": 294
+      "page": 294,
+      "note": "LDB 62 l.31"
     },
     "shape": {
       "id": "improvisee"
@@ -476,7 +483,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 294
+      "page": 296
     },
     "shape": {
       "id": "epee"
@@ -596,7 +603,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 294
+      "page": 294,
+      "note": "LDB 62 l.33"
     },
     "shape": {
       "id": "rond"
@@ -678,7 +686,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 294
+      "page": 294,
+      "note": "LDB 62 l.34"
     },
     "shape": {
       "id": "grand"
@@ -759,7 +768,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 294
+      "page": 294,
+      "note": "LDB 62 l.35"
     },
     "shape": {
       "id": "targe"
@@ -831,7 +841,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 294
+      "page": 294,
+      "note": "LDB 62 l.36"
     },
     "shape": {
       "id": "couteau"
@@ -880,7 +891,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 294
+      "page": 294,
+      "note": "LDB 62 l.37"
     },
     "shape": {
       "id": "dague"
@@ -1287,7 +1299,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 294
+      "page": 294,
+      "note": "LDB 62 l.40"
     },
     "shape": {
       "id": "bec_de_corbin"
@@ -1357,7 +1370,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 294
+      "page": 294,
+      "note": "LDB 62 l.42"
     },
     "shape": {
       "id": "epee_batarde"
@@ -1460,7 +1474,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 294
+      "page": 294,
+      "note": "LDB 62 l.43"
     },
     "shape": {
       "id": "grande_hache"
@@ -1553,7 +1568,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 294
+      "page": 294,
+      "note": "LDB 62 l.44"
     },
     "shape": {
       "id": "marteau_guerre"
@@ -1633,7 +1649,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 294
+      "page": 294,
+      "note": "LDB 62 l.45"
     },
     "shape": {
       "id": "pioche_2m"
@@ -2570,7 +2587,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 294
+      "page": 294,
+      "note": "LDB 62 l.46"
     },
     "shape": {
       "id": "zweihander"
@@ -2644,7 +2662,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 294
+      "page": 294,
+      "note": "LDB 62 l.48"
     },
     "shape": {
       "id": "fleuret"
@@ -2725,7 +2744,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 294
+      "page": 294,
+      "note": "LDB 62 l.49"
     },
     "shape": {
       "id": "rapiere"
@@ -2781,7 +2801,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 294
+      "page": 294,
+      "note": "LDB 62 l.51"
     },
     "shape": {
       "id": "fleau"
@@ -2857,7 +2878,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 294
+      "page": 294,
+      "note": "LDB 62 l.52"
     },
     "shape": {
       "id": "fleau_grain"
@@ -2937,7 +2959,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 294
+      "page": 294,
+      "note": "LDB 62 l.53"
     },
     "shape": {
       "id": "fleau_armes"
@@ -3014,7 +3037,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 294
+      "page": 294,
+      "note": "LDB 62 l.55"
     },
     "shape": {
       "id": "brise_epee"
@@ -3102,7 +3126,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 294
+      "page": 294,
+      "note": "LDB 62 l.56"
     },
     "shape": {
       "id": "main_gauche"
@@ -3192,7 +3217,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 295
+      "page": 295,
+      "note": "LDB 62 l.65"
     },
     "shape": {
       "id": "arbalete"
@@ -3246,7 +3272,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 295
+      "page": 295,
+      "note": "LDB 62 l.67"
     },
     "shape": {
       "id": "arbalete_poing"
@@ -3315,7 +3342,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 295
+      "page": 295,
+      "note": "LDB 62 l.68"
     },
     "shape": {
       "id": "arbalete_lourde"
@@ -3476,7 +3504,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 295
+      "page": 295,
+      "note": "LDB 62 l.69"
     },
     "shape": {
       "id": "arc"
@@ -3530,7 +3559,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 295
+      "page": 295,
+      "note": "LDB 62 l.71"
     },
     "shape": {
       "id": "arc_court"
@@ -3592,7 +3622,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 295
+      "page": 295,
+      "note": "LDB 62 l.72"
     },
     "shape": {
       "id": "arc_elfique"
@@ -3635,7 +3666,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 295
+      "page": 295,
+      "note": "LDB 62 l.73"
     },
     "shape": {
       "id": "arc_long"
@@ -3944,7 +3976,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 295
+      "page": 295,
+      "note": "LDB 62 l.78"
     },
     "alsoIn": [
       {
@@ -4301,7 +4334,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 295
+      "page": 295,
+      "note": "LDB 62 l.81"
     },
     "shape": {
       "id": "fronde"
@@ -4351,7 +4385,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 295
+      "page": 295,
+      "note": "LDB 62 l.82"
     },
     "shape": {
       "id": "fustibale"
@@ -4408,7 +4443,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 295
+      "page": 295,
+      "note": "LDB 62 l.84"
     },
     "shape": {
       "id": "bolas"
@@ -4511,7 +4547,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 295
+      "page": 295,
+      "note": "LDB 62 l.85"
     },
     "shape": {
       "id": "couteau_lancer"
@@ -4567,7 +4604,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 295
+      "page": 295,
+      "note": "LDB 62 l.86"
     },
     "shape": {
       "id": "flechette"
@@ -4611,7 +4649,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 295
+      "page": 295,
+      "note": "LDB 62 l.87"
     },
     "shape": {
       "id": "hache_lancer"
@@ -4714,7 +4753,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 295
+      "page": 295,
+      "note": "LDB 62 l.88"
     },
     "shape": {
       "id": "javelot"
@@ -4864,7 +4904,8 @@
     "price": null,
     "source": {
       "book": "livre-de-base",
-      "page": 295
+      "page": 295,
+      "note": "LDB 62 l.89"
     },
     "shape": {
       "id": "rocher"
@@ -4941,7 +4982,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 295
+      "page": 295,
+      "note": "LDB 62 l.91"
     },
     "shape": {
       "id": "arquebus_rep"
@@ -5331,7 +5373,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 295
+      "page": 295,
+      "note": "LDB 62 l.92"
     },
     "shape": {
       "id": "pistolet_rep"
@@ -5432,7 +5475,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 295
+      "page": 295,
+      "note": "LDB 62 l.94"
     },
     "shape": {
       "id": "arquebuse"
@@ -5535,7 +5579,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 295
+      "page": 295,
+      "note": "LDB 62 l.95"
     },
     "shape": {
       "id": "hochland"
@@ -5642,7 +5687,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 295
+      "page": 295,
+      "note": "LDB 62 l.96"
     },
     "shape": {
       "id": "pistolet"
@@ -5748,7 +5794,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 295
+      "page": 295,
+      "note": "LDB 62 l.97"
     },
     "shape": {
       "id": "tromblon"
@@ -5846,7 +5893,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 296
+      "page": 296,
+      "note": "LDB 62 l.113"
     },
     "alsoIn": [
       {
@@ -5896,7 +5944,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 296
+      "page": 296,
+      "note": "LDB 62 l.115"
     },
     "alsoIn": [
       {
@@ -5957,7 +6006,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 296
+      "page": 296,
+      "note": "LDB 62 l.116"
     },
     "alsoIn": [
       {
@@ -6176,7 +6226,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 296
+      "page": 296,
+      "note": "LDB 62 l.119"
     },
     "alsoIn": [
       {
@@ -6706,7 +6757,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 300
+      "page": 300,
+      "note": "LDB 63 l.47"
     },
     "shape": {
       "id": "plastron"
@@ -6740,7 +6792,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 300
+      "page": 300,
+      "note": "LDB 63 l.49"
     },
     "shape": {
       "id": "jambieres"
@@ -6802,7 +6855,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 300
+      "page": 300,
+      "note": "LDB 63 l.50"
     },
     "shape": {
       "id": "justaucorps"
@@ -6877,7 +6931,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 300
+      "page": 300,
+      "note": "LDB 63 l.51"
     },
     "shape": {
       "id": "coiffe"
@@ -6941,7 +6996,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 300
+      "page": 300,
+      "note": "LDB 63 l.52"
     },
     "shape": {
       "id": "veste"
@@ -7008,7 +7064,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 300
+      "page": 300,
+      "note": "LDB 63 l.54"
     },
     "shape": {
       "id": "brassards"
@@ -7093,7 +7150,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 300
+      "page": 300,
+      "note": "LDB 63 l.55"
     },
     "shape": {
       "id": "heaume"
@@ -7176,7 +7234,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 300
+      "page": 300,
+      "note": "LDB 63 l.56"
     },
     "shape": {
       "id": "heaume-ouvert"
@@ -7250,7 +7309,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 300
+      "page": 300,
+      "note": "LDB 63 l.57"
     },
     "shape": {
       "id": "jambieres"
@@ -7328,7 +7388,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 300
+      "page": 300,
+      "note": "LDB 63 l.58"
     },
     "shape": {
       "id": "plastron"
@@ -8264,7 +8325,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 301
+      "page": 301,
+      "note": "LDB 64 l.11"
     },
     "matiere": "leather"
   },
@@ -8291,7 +8353,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 301
+      "page": 301,
+      "note": "LDB 64 l.12"
     },
     "variants": [
       {
@@ -8401,7 +8464,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 301
+      "page": 301,
+      "note": "LDB 64 l.14"
     }
   },
   {
@@ -8470,7 +8534,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 301
+      "page": 301,
+      "note": "LDB 64 l.16"
     }
   },
   {
@@ -8854,7 +8919,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 302
+      "page": 302,
+      "note": "LDB 65 l.9"
     }
   },
   {
@@ -8916,7 +8982,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 302
+      "page": 302,
+      "note": "LDB 65 l.11"
     },
     "variants": [
       {
@@ -9006,7 +9073,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 302
+      "page": 302,
+      "note": "LDB 65 l.13"
     },
     "variants": [
       {
@@ -9085,7 +9153,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 302
+      "page": 302,
+      "note": "LDB 65 l.14"
     }
   },
   {
@@ -9111,7 +9180,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 302
+      "page": 302,
+      "note": "LDB 65 l.14"
     }
   },
   {
@@ -9195,7 +9265,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 302
+      "page": 302,
+      "note": "LDB 65 l.16"
     },
     "variants": [
       {
@@ -9278,7 +9349,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 302
+      "page": 302,
+      "note": "LDB 65 l.18"
     },
     "matiere": "organique"
   },
@@ -9306,7 +9378,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 302
+      "page": 302,
+      "note": "LDB 65 l.19"
     },
     "variants": [
       {
@@ -9345,7 +9418,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 302
+      "page": 302,
+      "note": "LDB 65 l.20"
     },
     "variants": [
       {
@@ -9508,7 +9582,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 302
+      "page": 302,
+      "note": "LDB 65 l.23"
     },
     "liquide": true
   },
@@ -9535,7 +9610,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 302
+      "page": 302,
+      "note": "LDB 65 l.24"
     }
   },
   {
@@ -9561,7 +9637,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 302
+      "page": 302,
+      "note": "LDB 65 l.25"
     },
     "variants": [
       {
@@ -9651,7 +9728,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 302
+      "page": 302,
+      "note": "LDB 65 l.27"
     },
     "groupes": [
       "figures-symboles-religieux"
@@ -9680,7 +9758,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 302
+      "page": 302,
+      "note": "LDB 65 l.28"
     }
   },
   {
@@ -9706,7 +9785,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 302
+      "page": 302,
+      "note": "LDB 65 l.29"
     },
     "variants": [
       {
@@ -9749,7 +9829,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 302
+      "page": 302,
+      "note": "LDB 65 l.3"
     },
     "variants": [
       {
@@ -10084,7 +10165,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 302
+      "page": 302,
+      "note": "LDB 66 l.9"
     },
     "alsoIn": [
       {
@@ -10388,7 +10470,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 302
+      "page": 302,
+      "note": "LDB 66 l.14"
     },
     "service": true
   },
@@ -10416,7 +10499,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 302
+      "page": 302,
+      "note": "LDB 66 l.15"
     },
     "consumable": {
       "kind": "effet",
@@ -10455,7 +10539,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 302
+      "page": 302,
+      "note": "LDB 66 l.16"
     },
     "consumable": {
       "kind": "effet",
@@ -10492,7 +10577,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 302
+      "page": 302,
+      "note": "LDB 66 l.17"
     },
     "liquide": true
   },
@@ -10519,7 +10605,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 302
+      "page": 302,
+      "note": "LDB 66 l.18"
     },
     "liquide": true
   },
@@ -10546,7 +10633,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 302
+      "page": 302,
+      "note": "LDB 66 l.19"
     },
     "alsoIn": [
       {
@@ -10618,7 +10706,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 302
+      "page": 302,
+      "note": "LDB 66 l.20"
     },
     "matiere": "organique",
     "consumable": {
@@ -10929,7 +11018,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 303,
+      "note": "LDB 67 l.19"
     },
     "matiere": "metal"
   },
@@ -10956,7 +11046,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 303,
+      "note": "LDB 67 l.20"
     }
   },
   {
@@ -10982,7 +11073,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 303,
+      "note": "LDB 67 l.21"
     }
   },
   {
@@ -11118,7 +11210,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 303,
+      "note": "LDB 67 l.23"
     }
   },
   {
@@ -11144,7 +11237,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 303,
+      "note": "LDB 67 l.24"
     }
   },
   {
@@ -11170,7 +11264,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 303,
+      "note": "LDB 67 l.25"
     }
   },
   {
@@ -11196,7 +11291,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 303,
+      "note": "LDB 67 l.26"
     }
   },
   {
@@ -11222,7 +11318,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 303,
+      "note": "LDB 67 l.27"
     },
     "matiere": "metal"
   },
@@ -11249,7 +11346,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 303,
+      "note": "LDB 67 l.28"
     },
     "variants": [
       {
@@ -11294,7 +11392,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 303,
+      "note": "LDB 67 l.29"
     },
     "matiere": "metal"
   },
@@ -11346,7 +11445,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 303,
+      "note": "LDB 67 l.30"
     },
     "matiere": "metal",
     "maison": "Le livre ne nomme pas la lame du « rasage de la tête » (MSR 08 l.70) : usage posé sur le Couteau, outil à lame (LDB 67 l.30) de la même table que le Peigne (l.46).",
@@ -11389,7 +11489,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 303,
+      "note": "LDB 67 l.31"
     }
   },
   {
@@ -11415,7 +11516,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 303,
+      "note": "LDB 67 l.32"
     },
     "matiere": "metal"
   },
@@ -11442,7 +11544,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 303,
+      "note": "LDB 67 l.33"
     }
   },
   {
@@ -11510,7 +11613,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 303,
+      "note": "LDB 67 l.35"
     }
   },
   {
@@ -11536,7 +11640,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 303,
+      "note": "LDB 67 l.36"
     },
     "matiere": "metal"
   },
@@ -11621,7 +11726,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 303,
+      "note": "LDB 67 l.38"
     },
     "variants": [
       {
@@ -11861,7 +11967,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 304
     },
     "variants": [
       {
@@ -11913,7 +12019,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 304
     },
     "capabilities": {
       "lockpicks": true
@@ -11960,7 +12066,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 303,
+      "note": "LDB 67 l.46"
     },
     "consumable": {
       "kind": "effet",
@@ -12046,7 +12153,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 303,
+      "note": "LDB 67 l.47"
     },
     "matiere": "metal"
   },
@@ -12138,7 +12246,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 303,
+      "note": "LDB 67 l.49"
     },
     "matiere": "metal"
   },
@@ -12179,7 +12288,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 304
     },
     "matiere": "metal"
   },
@@ -12238,7 +12347,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 303,
+      "note": "LDB 67 l.51"
     }
   },
   {
@@ -12264,7 +12374,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 303,
+      "note": "LDB 67 l.52"
     },
     "matiere": "metal"
   },
@@ -12291,7 +12402,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 303,
+      "note": "LDB 67 l.53"
     },
     "matiere": "metal"
   },
@@ -12318,7 +12430,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 303,
+      "note": "LDB 67 l.54"
     }
   },
   {
@@ -12344,7 +12457,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 303,
+      "note": "LDB 67 l.55"
     },
     "variants": [
       {
@@ -12388,7 +12502,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 303,
+      "note": "LDB 67 l.56"
     }
   },
   {
@@ -12414,7 +12529,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 303,
+      "note": "LDB 67 l.57"
     }
   },
   {
@@ -12440,7 +12556,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 303,
+      "note": "LDB 67 l.58"
     },
     "matiere": "metal"
   },
@@ -12470,7 +12587,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 303,
+      "note": "LDB 67 l.59"
     }
   },
   {
@@ -12496,7 +12614,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 303,
+      "note": "LDB 67 l.60"
     }
   },
   {
@@ -12522,7 +12641,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 303
+      "page": 303,
+      "note": "LDB 67 l.61"
     },
     "clientele": {
       "difficulty": "tresDifficile"
@@ -13118,7 +13238,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 304
+      "page": 304,
+      "note": "LDB 68 l.9"
     },
     "specsSource": "lieuxDeLaCarte"
   },
@@ -13550,7 +13671,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 304
+      "page": 305
     },
     "matiere": "organique"
   },
@@ -13594,7 +13715,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 304
+      "page": 305
     },
     "matiere": "organique"
   },
@@ -13695,7 +13816,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 304
+      "page": 304,
+      "note": "LDB 68 l.20"
     },
     "shape": {
       "id": "parchemin"
@@ -13725,7 +13847,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 304
+      "page": 304,
+      "note": "LDB 68 l.21"
     }
   },
   {
@@ -15309,7 +15432,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 306
+      "page": 306,
+      "note": "LDB 70 l.17"
     }
   },
   {
@@ -15335,7 +15459,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 306
+      "page": 306,
+      "note": "LDB 70 l.25"
     }
   },
   {
@@ -15389,7 +15514,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 306
+      "page": 306,
+      "note": "LDB 70 l.27"
     }
   },
   {
@@ -17290,7 +17416,8 @@
         },
         "source": {
           "book": "mort-sur-le-reik-compagnon",
-          "page": 13
+          "page": 13,
+          "note": "MSRC 04 l.184"
         },
         "consumable": {
           "kind": "si",
@@ -20160,7 +20287,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 308
+      "page": 308,
+      "note": "LDB 74 l.9"
     }
   },
   {
@@ -20186,7 +20314,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 308
+      "page": 308,
+      "note": "LDB 74 l.10"
     }
   },
   {
@@ -20212,7 +20341,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 308
+      "page": 308,
+      "note": "LDB 74 l.11"
     }
   },
   {
@@ -20238,7 +20368,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 308
+      "page": 308,
+      "note": "LDB 74 l.12"
     },
     "matiere": "organique"
   },
@@ -20265,7 +20396,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 308
+      "page": 308,
+      "note": "LDB 74 l.13"
     }
   },
   {
@@ -20343,7 +20475,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 308
+      "page": 308,
+      "note": "LDB 74 l.15"
     }
   },
   {
@@ -20369,7 +20502,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 308
+      "page": 308,
+      "note": "LDB 74 l.16"
     }
   },
   {
@@ -20395,7 +20529,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 308
+      "page": 308,
+      "note": "LDB 74 l.17"
     }
   },
   {
@@ -20493,7 +20628,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 308
+      "page": 308,
+      "note": "LDB 74 l.19"
     },
     "matiere": "metal"
   },
@@ -20520,7 +20656,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 308
+      "page": 308,
+      "note": "LDB 74 l.20"
     }
   },
   {
@@ -20587,7 +20724,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 308
+      "page": 308,
+      "note": "LDB 74 l.22"
     },
     "matiere": "metal"
   },
@@ -20614,7 +20752,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 308
+      "page": 308,
+      "note": "LDB 74 l.23"
     },
     "matiere": "organique"
   },
@@ -20641,7 +20780,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 308
+      "page": 308,
+      "note": "LDB 74 l.24"
     }
   },
   {
@@ -20667,7 +20807,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 308
+      "page": 308,
+      "note": "LDB 74 l.25"
     }
   },
   {
@@ -20876,7 +21017,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 308
+      "page": 309
     },
     "passive": [
       {
@@ -20949,7 +21090,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 308
+      "page": 309
     },
     "variants": [
       {
@@ -21125,7 +21266,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 308
+      "page": 308,
+      "note": "LDB 74 l.32"
     },
     "matiere": "metal"
   },
@@ -21152,7 +21294,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 308
+      "page": 308,
+      "note": "LDB 74 l.33"
     }
   },
   {
@@ -21202,7 +21345,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 308
+      "page": 308,
+      "note": "LDB 74 l.34"
     }
   },
   {
@@ -21252,7 +21396,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 308
+      "page": 308,
+      "note": "LDB 74 l.35"
     }
   },
   {
@@ -21278,7 +21423,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 308
+      "page": 308,
+      "note": "LDB 74 l.36"
     }
   },
   {
@@ -21334,7 +21480,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 308
+      "page": 309
     },
     "capabilities": {
       "couchage": true
@@ -21404,7 +21550,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 308
+      "page": 308,
+      "note": "LDB 74 l.38"
     }
   },
   {
@@ -21447,7 +21594,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 308
+      "page": 309
     },
     "variants": [
       {
@@ -22110,7 +22257,7 @@
     },
     "source": {
       "book": "aux-armes",
-      "page": 90
+      "page": 93
     },
     "shape": {
       "id": "sabre"
@@ -22185,7 +22332,7 @@
     },
     "source": {
       "book": "aux-armes",
-      "page": 90
+      "page": 93
     },
     "shape": {
       "id": "epee_cour"
@@ -22243,7 +22390,7 @@
     },
     "source": {
       "book": "aux-armes",
-      "page": 90
+      "page": 94
     },
     "shape": {
       "id": "gaffe"
@@ -22297,7 +22444,7 @@
     },
     "source": {
       "book": "aux-armes",
-      "page": 90
+      "page": 94
     },
     "shape": {
       "id": "gantelet_pointes"
@@ -22997,7 +23144,7 @@
     },
     "source": {
       "book": "aux-armes",
-      "page": 96
+      "page": 97
     },
     "shape": {
       "id": "zweihander_flamberge"
@@ -23194,7 +23341,8 @@
     },
     "source": {
       "book": "aux-armes",
-      "page": 98
+      "page": 98,
+      "note": "AA 08 l.379"
     },
     "alsoIn": [
       {
@@ -30236,7 +30384,8 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 106
+      "page": 101,
+      "note": "MDG 12 l.416"
     }
   },
   {
@@ -30272,7 +30421,8 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 106
+      "page": 101,
+      "note": "MDG 12 l.417"
     }
   },
   {
@@ -30307,7 +30457,8 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 106
+      "page": 101,
+      "note": "MDG 12 l.419"
     }
   },
   {
@@ -30380,7 +30531,8 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 106
+      "page": 101,
+      "note": "MDG 12 l.420"
     },
     "alsoIn": [
       {
@@ -30428,7 +30580,8 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 106
+      "page": 101,
+      "note": "MDG 12 l.422"
     },
     "alsoIn": [
       {
@@ -30737,7 +30890,8 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 106
+      "page": 101,
+      "note": "MDG 12 l.425"
     },
     "alsoIn": [
       {
@@ -30776,7 +30930,8 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 106
+      "page": 101,
+      "note": "MDG 12 l.426"
     },
     "alsoIn": [
       {
@@ -30828,7 +30983,7 @@
     },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 29
+      "page": 30
     },
     "shape": {
       "id": "massue"
@@ -30892,7 +31047,7 @@
     },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 29
+      "page": 30
     },
     "shape": {
       "id": "gantelet_pointes"
@@ -30948,7 +31103,7 @@
     },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 29
+      "page": 30
     },
     "shape": {
       "id": "massue"
@@ -31075,7 +31230,7 @@
     },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 29
+      "page": 30
     },
     "shape": {
       "id": "filet_leste"
@@ -31133,7 +31288,7 @@
     },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 29
+      "page": 30
     },
     "shape": {
       "id": "javelot"
@@ -31194,7 +31349,7 @@
     },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 29
+      "page": 30
     },
     "shape": {
       "id": "tromblon"
@@ -31258,7 +31413,7 @@
     },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 29
+      "page": 30
     },
     "shape": {
       "id": "pistolet"
@@ -31296,7 +31451,8 @@
     },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 29
+      "page": 29,
+      "note": "ADE II 02 l.687"
     }
   },
   {
@@ -31331,7 +31487,8 @@
     },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 29
+      "page": 29,
+      "note": "ADE II 02 l.689"
     }
   },
   {
@@ -31550,7 +31707,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 127
+      "page": 125
     },
     "liquide": true
   },
@@ -31591,7 +31748,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 127
+      "page": 126
     },
     "liquide": true
   },
@@ -31636,7 +31793,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 127
+      "page": 126
     },
     "matiere": "organique",
     "consumable": {
@@ -31692,7 +31849,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 127
+      "page": 126
     },
     "matiere": "organique",
     "consumable": {
@@ -31749,7 +31906,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 127
+      "page": 126
     },
     "matiere": "organique",
     "consumable": {
@@ -31810,7 +31967,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 127
+      "page": 126
     }
   },
   {
@@ -31890,7 +32047,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 127
+      "page": 126
     }
   },
   {
@@ -31933,7 +32090,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 127
+      "page": 126
     }
   },
   {
@@ -40347,7 +40504,7 @@
     "source": {
       "book": "empire-en-ruine",
       "page": 160,
-      "note": "régénération : EER 093 l.129-137"
+      "note": "EER 084 l.447 ; régénération : EER 093 l.129-137"
     },
     "shape": {
       "id": "marteau_guerre"
@@ -47623,7 +47780,8 @@
           },
           "source": {
             "book": "guide-des-hauts-elfes",
-            "page": 85
+            "page": 85,
+            "note": "HEPG 41 l.33"
           }
         }
       }

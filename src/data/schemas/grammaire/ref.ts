@@ -37,7 +37,15 @@ import { declarationDeFeuilleDeSpec as declarationDeSpecLue, declarerFeuilleDeSp
 import { enfantsDe } from './descente';
 import { listeSansCle } from './liste-sans-cle';
 import type { Catalogue } from '../catalogue/catalogue';
-import { entreeOuverte, marqueurDeLaForme, porteLeMarqueur, specPoseeEnJeu, type FormeDeMarqueur, type MarqueurDe } from '../catalogue/marqueurs';
+import {
+  admiseSansSpecialisation,
+  entreeOuverte,
+  marqueurDeLaForme,
+  porteLeMarqueur,
+  specPoseeEnJeu,
+  type FormeDeMarqueur,
+  type MarqueurDe,
+} from '../catalogue/marqueurs';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
 
 /** Clé générée (`IdsParEspace`) de la sous-liste `S` de l'espace de `T`, MARQUÉE (`<espace>?<S>`) ou DISCRIMINÉE
@@ -477,6 +485,8 @@ type LecturesDeSpecialisations = {
   readonly refus: (id: string, spec: string) => RefusDeSpec | null;
   readonly message: (id: string, spec: string, refus: RefusDeSpec, admetChoix: boolean) => string;
   readonly estSpecialisable: (id: string) => boolean;
+  /** L'entrée exige-t-elle une spécialisation, désignée ou au choix ? LDB 09 l.36-40, l.250 */
+  readonly exigeUneSpecialisation: (id: string) => boolean;
   readonly specAuCatalogue: (id: string, spec: string) => boolean;
   readonly marqueurDeLaForme: (id: string, spec: string) => FormeDeMarqueur | undefined;
   readonly specDe: (id: string) => z.ZodType<string>;
@@ -545,6 +555,7 @@ export function raffinementDeCatalogue<V = unknown>(
         refus: (id, spec) => lecturesCourantes().refusDeSpec(type, id, spec),
         message: (id, spec, refus, admetChoix) => messageDeRefusDeSpec(type, id, spec, refus, admetChoix, catalogueDeLaFenetre()),
         estSpecialisable: (id) => lecturesCourantes().estSpecialisable(type, id),
+        exigeUneSpecialisation: (id) => lecturesCourantes().estSpecialisable(type, id) && !admiseSansSpecialisation(type, id, catalogueDeLaFenetre()),
         specAuCatalogue: (id, spec) => lecturesCourantes().specAuCatalogue(type, id, spec),
         marqueurDeLaForme: (id, spec) => marqueurDeLaForme(type, id, spec, catalogueDeLaFenetre()),
         specDe: (id) => specDe(type, id),
@@ -1240,12 +1251,14 @@ export function specFermeeDe(type: TypeEntite, id: string): z.ZodType<string> {
  *  - `specOuChoix` : exactement un de `spec` / `choix` (`specRef`, option d'un `pick`) ;
  *  - `specSeule` : `{ id }` ou `{ id, spec }` — un porteur qui DÉSIGNE ; `choix` non déclaré (défaut de
  *    `refOuSpec`) ;
- *  - `specOuChoixFacultatifs` : `{ id }`, `{ id, spec }` ou `{ id, choix }` — un porteur d'EMPLACEMENT.
+ *  - `specOuChoixFacultatifs` : `{ id, spec }` ou `{ id, choix }`, `{ id }` pour la seule entrée qui se tient sans
+ *    spécialisation (`exigeUneSpecialisation`) — un porteur d'EMPLACEMENT ;
+ *  - `question` : `{ id }` (toute spécialisation), `{ id, spec }` ou `{ id, choix }` — une Condition.
  */
-export type RegimeDeSpec = 'specOuChoix' | 'specSeule' | 'specOuChoixFacultatifs';
+export type RegimeDeSpec = 'specOuChoix' | 'specSeule' | 'specOuChoixFacultatifs' | 'question';
 
 /** Régime qu'un PORTEUR déclare pour une référence dont la spécialisation est facultative (`refOuSpec`). */
-export type RegimeDePorteur = Exclude<RegimeDeSpec, 'specOuChoix'>;
+export type RegimeDePorteur = Exclude<RegimeDeSpec, 'specOuChoix' | 'question'>;
 
 /** Ce qu'un nœud à spécialisation (`specRef`, `refOuSpec`) déclare : le type de l'entrée que désigne
  *  son `id`, son régime et les clés propres au porteur ; `undefined` hors d'un tel nœud. Un clone à
@@ -1289,8 +1302,7 @@ function noeudASpecialisation<T extends TypeEntite>(
       const aSpec = v.spec != null;
       const aChoix = v.choix != null;
       if (!aSpec && !aChoix) {
-        if (regime !== 'specOuChoix') return;
-        ctx.addIssue({ code: 'custom', message: unRegime(v.id) });
+        if (regime === 'specOuChoix' || (regime === 'specOuChoixFacultatifs' && specs.exigeUneSpecialisation(String(v.id)))) ctx.addIssue({ code: 'custom', message: unRegime(v.id) });
         return;
       }
       if (!specs.estSpecialisable(String(v.id))) {
@@ -1335,8 +1347,8 @@ type ExtraDe<E extends Record<string, z.ZodType>> = [keyof E] extends [never] ? 
 
 /**
  * Référence dont la spécialisation est FACULTATIVE : `{ id }` (aucune spécialisation visée) OU
- * `{ id, spec }` — et `{ id, choix }` pour un porteur d'EMPLACEMENT, qui ouvre le régime
- * `specOuChoixFacultatifs`. MÊME nœud que `specRef`, seul le régime change — donc UN
+ * `{ id, spec }` — et `{ id, choix }` pour un porteur d'EMPLACEMENT ou une Condition, aux régimes
+ * `specOuChoixFacultatifs` et `question`. MÊME nœud que `specRef`, seul le régime change — donc UN
  * seul nœud par site (jamais une union de deux graphies du même emplacement) : c'est la forme à
  * écrire dès qu'une donnée désigne une entrée « toute spécialisation comprise » aussi bien qu'une spécialisation précise.
  * `feuille` : la feuille d'id du porteur qui désigne aussi hors du catalogue de `type` (un objet de la campagne).
@@ -1359,12 +1371,12 @@ export function refOuSpec<T extends TypeEntite, E extends Record<string, z.ZodTy
 export function refOuSpec<T extends TypeEntite, E extends Record<string, z.ZodType> = Record<never, never>>(
   type: T,
   extra: E | undefined,
-  regime: RegimeDePorteur,
+  regime: RegimeDePorteur | 'question',
 ): z.ZodType<RefASpecialisation & ExtraDe<E>> & z.core.$ZodTypeDiscriminable;
 export function refOuSpec<T extends TypeEntite, E extends Record<string, z.ZodType> = Record<never, never>>(
   type: T,
   extra?: E,
-  regime: RegimeDePorteur = 'specSeule',
+  regime: RegimeDePorteur | 'question' = 'specSeule',
   feuille?: z.ZodType<string, string>,
 ): z.ZodType<RefASpecialisation> & z.core.$ZodTypeDiscriminable {
   return noeudASpecialisation(type, extra, regime, feuille);

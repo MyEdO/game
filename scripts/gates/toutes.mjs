@@ -876,16 +876,14 @@ export const ECRIT_LU = {
     lit: ['Source/', 'src/data/books.json', 'src/data/schemas/source/', 'src/lib/regex.ts', 'scripts/raw/', 'scripts/guards/lib/', 'scripts/port-dev.mjs'],
     raison: RETRAIT_WORKTREE_FERME +
       'LIT le registre de livres, le normaliseur de citations (src/data/schemas/source/decoupe.ts), les dossiers ' +
-      'à `dir` de Source/ et son stock nominatif scripts/raw/source-puces-stock.json ; aucune écriture ' +
-      'n’est atteinte',
+      'à `dir` de Source/ ; aucune écriture n’est atteinte',
   },
   'raw:check-renvois': {
     ecrit: [],
     lit: ['Source/', 'src/data/books.json', 'src/data/schemas/source/', 'src/lib/regex.ts', 'src/lib/hash.ts', 'scripts/raw/', 'scripts/source/', 'scripts/guards/lib/'],
     raison: RETRAIT_WORKTREE_FERME +
       'LIT le registre de livres, les chapitres des livres couverts par le lecteur fs (scripts/source/lecteur-fs.mjs), ' +
-      'le résolveur PUR src/data/schemas/source/renvoi.ts et son stock nominatif scripts/raw/renvois-stock.json ; aucune ' +
-      'écriture n’est atteinte',
+      'et le résolveur PUR src/data/schemas/source/renvoi.ts ; aucune écriture n’est atteinte',
   },
   'raw:check-source-format': {
     ecrit: [],

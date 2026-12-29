@@ -580,7 +580,8 @@
     "desc": "Les béliers n'infligent des dégâts qu'aux portes. Sinon, ils sont considérés comme une Arme improvisée.",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 88
+      "page": 88,
+      "note": "ADE II 08 l.239"
     },
     "capabilities": {
       "ram": true

@@ -662,7 +662,7 @@
     "form": "descripteur",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 29,
+      "page": 28,
       "note": "MSRC 7 l.38"
     },
     "rule": {
@@ -679,7 +679,7 @@
     "form": "descripteur",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 29,
+      "page": 28,
       "note": "MSRC 7 l.39"
     },
     "rule": {
@@ -696,7 +696,7 @@
     "form": "descripteur",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 29,
+      "page": 28,
       "note": "MSRC 7 l.40"
     },
     "rule": {
@@ -713,7 +713,7 @@
     "form": "descripteur",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 29,
+      "page": 28,
       "note": "MSRC 7 l.41"
     },
     "rule": {
@@ -730,7 +730,7 @@
     "form": "descripteur",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 29,
+      "page": 28,
       "note": "MSRC 7 l.40"
     },
     "rule": {
@@ -1150,7 +1150,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 123,
+      "page": 122,
       "note": "MDG 14 l.63"
     }
   },
@@ -1371,7 +1371,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 110,
+      "page": 113,
       "note": "MDG 13 l.514-528"
     }
   },
@@ -2979,7 +2979,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 289,
+      "page": 291,
       "note": "LDB 59 l.41"
     }
   },
@@ -2996,7 +2996,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 128,
+      "page": 136,
       "note": "LDB 10 l.336"
     }
   },
@@ -3148,7 +3148,7 @@
     "entryCategory": "seaShanties",
     "source": {
       "book": "mer-des-griffes",
-      "page": 71,
+      "page": 63,
       "note": "MDG 09 l.32-40"
     }
   },
@@ -3213,7 +3213,7 @@
     "entryCategory": "crewTestTypes",
     "source": {
       "book": "mer-des-griffes",
-      "page": 108,
+      "page": 121,
       "note": "MDG 14 l.13-19"
     }
   },
@@ -3363,7 +3363,7 @@
     "entryCategory": "maladies",
     "source": {
       "book": "livre-de-base",
-      "page": 187,
+      "page": 186,
       "note": "LDB 20 l.25 — « Contraction : sur un échec d’un Test de Résistance … après un combat »"
     }
   },
@@ -3595,7 +3595,7 @@
     "entryCategory": "spells",
     "source": {
       "book": "livre-de-base",
-      "page": 236,
+      "page": 242,
       "note": "LDB 47 l.311"
     }
   },
@@ -3609,8 +3609,8 @@
     "entryCategory": "maneuvers",
     "source": {
       "book": "livre-de-base",
-      "page": 85,
-      "note": "LDB 85"
+      "page": 341,
+      "note": "LDB 85 l.320"
     }
   },
   {
@@ -3742,7 +3742,7 @@
     "entryCategory": "psychologies",
     "source": {
       "book": "livre-de-base",
-      "page": 192,
+      "page": 190,
       "note": "LDB 21 l.9 (début de Round) et l.27 (Test étendu de Peur)"
     }
   },
@@ -3756,7 +3756,7 @@
     "entryCategory": "psychologies",
     "source": {
       "book": "livre-de-base",
-      "page": 192,
+      "page": 190,
       "note": "LDB 21 l.9 (début de Round) et l.27 (Test étendu de Peur)"
     }
   },
@@ -3773,7 +3773,7 @@
     },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 92,
+      "page": 91,
       "note": "MSRC 16 l.13 et l.49"
     }
   },
@@ -4264,7 +4264,7 @@
     "entryCategory": "structureCriticals",
     "source": {
       "book": "aux-armes",
-      "page": 120,
+      "page": 121,
       "note": "AA 10 l.114"
     }
   },

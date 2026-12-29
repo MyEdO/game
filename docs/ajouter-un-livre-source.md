@@ -562,13 +562,13 @@ Trois points d'enregistrement, dans cet ordre :
      sans dossier est DIT dans le rapport pur `docs/raw/atlas.generated.md` (« dossier à créer »), référencé par le routeur `docs/raw/00-index.md` ; une
      page de règles posée à la RACINE de l'Atlas, ou un sous-dossier qui n'est pas un cœur du
      registre, fait LEVER la couture d'énumération (`pagesDeLAtlas`) — donc toutes les gardes `raw:*` ;
-   - **R1** — le Sens A du livre passe à tolérance ZÉRO : un chapitre que le code cite et qu'aucune
-     fiche ni aucun catalogue de l'Atlas ne porte se CORRIGE à l'Atlas, il ne se stocke PAS dans
-     `scripts/raw/reconciliation-stock.json` (AGENTS.md règle 1) ; `raw:reconcile` refuse le trou
-     comme l'entrée de stock ;
-   - **R2** — le Sens B2 est calculé pour lui : les chapitres que l'Atlas décrit et qu'aucune réf de
-     code ni aucune source folio de `src/data` n'atteint deviennent des trous `B2 <ABRÉV> <ch>`,
-     stockables avec une dette instruite. La section B2 du rapport est rendue pour TOUT livre de
+   - **Sens A** — un chapitre que le code cite et qu'aucune fiche ni aucun catalogue de l'Atlas ne
+     porte se CORRIGE à l'Atlas (AGENTS.md règle 1), pour ce livre comme pour tout autre :
+     `raw:reconcile` le refuse. Une note qui n'est faite que des lignes de son propre livre est une
+     preuve de page, pas une règle : elle ne compte pas ;
+   - **Sens B2** — calculé pour lui : les chapitres que l'Atlas décrit et qu'aucune réf de code ni
+     aucune source folio de `src/data` n'atteint sont refusés, sauf dette de fiche déclarée.
+     La section B2 du rapport est rendue pour TOUT livre de
      cœur, « _Aucun._ » compris.
 
    Le résumé de tête de `docs/raw/coverage.md` se ventile par GROUPE (une ligne par valeur de
@@ -1058,31 +1058,29 @@ En plus de celles des § 0 (forme), § 6 (couverture, réconciliation, ré-ancra
 - `node scripts/raw/check-source-puces.mjs` — la PUCE imprimée que l'extraction a rendue par le CODE
   de son glyphe d'ornement (Core Rulebook 5e : le `0` de la police `onlyskulls`, un petit crâne) :
   une liste dont au moins DEUX items consécutifs s'ouvrent par le MÊME jeton d'un seul caractère est
-  un site (stock nominatif `scripts/raw/source-puces-stock.json`). Le geste se fait au `.md`, jeton
+  un site, refusé. Le geste se fait au `.md`, jeton
   par jeton, contre la PAGE : le jeton PART si la page n'imprime qu'une puce — et prend la place du
   marqueur `- ` là où l'extraction l'a perdu (`0 Texte` → `- Texte`) —, il RESTE si la page
   l'imprime (une liste réellement numérotée ne mord d'ailleurs pas : ses jetons diffèrent, et un
   jeton de ponctuation OUVRANTE — `Pi`/`Ps` : `«`, `“`, `‹`, `(`, `[`… — ouvre une citation, pas un
-  item). COUVERTURE : l'item ISOLÉ et la puce INTERNE à une ligne (colonnes effondrées) restent
-  invisibles à la garde ; ils se tranchent à la page, pas au stock.
+  item ; ni l'article anglais devant un nom, ni `5 PX`). COUVERTURE : l'item ISOLÉ et la puce INTERNE à une ligne (colonnes effondrées) restent
+  invisibles à la garde ; ils se tranchent à la page.
   **La réparation** : `node scripts/raw/reparer-puces.mjs <clé>`, puis `--apply`. Dans un livre où la garde voit le
   jeton, elle répare toutes ses lignes, items isolés et titres (`#### 0 **Titre**`) compris, sans bouger un numéro de
   ligne. Un autre jeton que `0` se juge d'abord à la page, puis se nomme (`--jeton M`). L'item isolé d'un livre sans
   site passe par `corriger-livre.mjs` (§ 7). Une adresse dont le passage perd une puce est dite `PERDUE` par
   `reparer-adresses` : son empreinte se recalcule par une migration datée
   (`scripts/migrations/2026-12-23-7590-empreintes-sans-puce.mjs`).
-  `npx tsx scripts/guards/lib/regenStock.mts scripts/raw/check-source-puces.mjs` régénère le stock après une correction.
 - `node scripts/raw/check-renvois.mjs` (#1393) — les renvois « page N » du texte, résolus en ADRESSE
   par `src/data/schemas/source/renvoi.ts` (niveaux `table`, `section-adjacente`, `section-englobante` — aucun
-  titre dans la clause, un seul titre du folio la CONTIENT, plusieurs → `ambigu` —, `section-phrase`, `page`,
+  titre dans la clause, un seul titre du folio la CONTIENT —, `section-phrase`, `page`,
   `externe` — le texte nomme un AUTRE livre du registre, la page est `{ book: <livre visé>, page }` de l'édition
   VO, sans cible ; ses titres et sigles se déclarent au champ `titresCites` de l'entrée du livre visé dans
   `src/data/books.json`, relevés au corpus, un titre ne désignant qu'un livre),
   pour tout livre extrait dont la `langue` a ses motifs (`MOTIFS_DE_RENVOI`, construits par comptage
-  du corpus — une langue neuve se mesure avant de s'y ajouter). Stock nominatif décroissant
-  `scripts/raw/renvois-stock.json` : les renvois `ambigu` et `introuvable`, clé
-  `slug#occ :: p.N :: rang R` de la section porteuse. Une entrée part quand son renvoi se résout ;
-  `npx tsx scripts/guards/lib/regenStock.mts scripts/raw/check-renvois.mjs` régénère le stock, `--lot <#N>` requis pour toute entrée neuve.
+  du corpus — une langue neuve se mesure avant de s'y ajouter). Un renvoi que
+  rien ne départage vise la `page` que le livre imprime, ses candidats nommés ; un folio hors du livre, ou
+  « the book », vise le dernier ouvrage que la section a nommé. Le reste est `introuvable`, et refusé.
 - `node scripts/raw/check-ancres.mjs` (`npm run raw:check-ancres`) — les RENVOIS D'ANCRE des pages de
   l'Atlas : tout `](#un-titre)`, `](autre.md#un-titre)`, `](../coeur/autre.md#un-titre)` désigne une
   ancre EXISTANTE de la page visée. Refus DUR, aucun stock : l'ancre d'un titre se CALCULE

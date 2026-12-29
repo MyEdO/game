@@ -144,7 +144,7 @@ const variantesDeHas = {
  *  englobante (`choix`, rempli par `avecLArgument`). VDM 11 l.475 */
 const hasConditionDe = (regimeDuTalent: RegimeDePorteur) => z.discriminatedUnion('what', [
   variantesDeHas.group,
-  marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('talent'), ref: refOuSpec<'talent', Record<never, never>>('talent', undefined, regimeDuTalent) }), metaDeHas), 'hasConditionDe', 'has.talent'),
+  marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('talent'), ref: refOuSpec<'talent', Record<never, never>>('talent', undefined, regimeDuTalent === 'specSeule' ? 'specSeule' : 'question') }), metaDeHas), 'hasConditionDe', 'has.talent'),
   variantesDeHas.trait,
   variantesDeHas.psych,
   variantesDeHas.immunity,
@@ -548,7 +548,7 @@ type ConditionsAdmises<R extends RegimesDeCondition> = {
 /** Les algèbres `Condition` construites, par Conditions réservées admises et régime du Talent de `has`. */
 const ALGEBRES_DE_CONDITION = new Map<string, z.ZodType<Condition>>();
 
-/** Une Condition réservée hors du régime de la famille est refusée nommément ; le Talent de `has` s'y désigne comme celui de `grantTalent`. */
+/** Une Condition réservée hors du régime de la famille est refusée nommément ; le Talent de `has` y admet `choix` comme celui de `grantTalent`. */
 export function conditionDe<R extends RegimesDeCondition>(regimes: R): z.ZodType<ConditionDans<ConditionsAdmises<R>, 'specOuChoixFacultatifs' extends RegimeDuChamp<R, 'grantTalent.talent'> ? 'specOuChoixFacultatifs' : 'specSeule'>>;
 export function conditionDe(regimes: RegimesDeCondition): z.ZodType<Condition> {
   const admises = CONDITIONS_RESERVEES.filter((k) => regimes[`condition.${k}`] === 'admis');

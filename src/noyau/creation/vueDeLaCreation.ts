@@ -157,7 +157,7 @@ import {
   type JetsDuPhysique,
   montantDeNaissance,
 } from '../../engine/creation';
-import { refKey, talentMaxLabel } from '../../engine/careerSlots';
+import { parseRefKey, refKey, talentMaxLabel } from '../../engine/careerSlots';
 import { ageDesOptions } from '../../engine/optionsDeCreation';
 import { mutationById } from '../../data/schemas/catalogue/mutations';
 import { effectiveChar, effectiveMaxWounds } from '../../engine/characteristics';
@@ -1093,7 +1093,8 @@ function rubriqueDeDotation(e: EmplacementDeDotation, choisis: ChoixDeDotation, 
       const j = brancheChoisie(e, choisis);
       return choix(e.adresse, { genre: 'branche' }, valeursDeLEmplacement(e, porteur, cat).map((k) => nomme(nomDeLaValeur(e, k, cat), geste('dotation', e.adresse, k), k === j)));
     }
-    case 'joker': return choix(e.adresse, { genre: 'dotation', nom: trappingRefLabel(e.ref, cat) }, valeursDeLEmplacement(e, porteur, cat).map((id) => nomme(nomDeLaValeur(e, id, cat), geste('dotation', e.adresse, id), idChoisi(e, choisis) === id, null, renvoyable('trappings', String(id), String(id), cat).renvoi)));
+    case 'joker':
+    case 'objetMagique': return choix(e.adresse, { genre: 'dotation', nom: trappingRefLabel(e.ref, cat) }, valeursDeLEmplacement(e, porteur, cat).map((id) => nomme(nomDeLaValeur(e, id, cat), geste('dotation', e.adresse, id), idChoisi(e, choisis) === id, null, renvoyable('trappings', parseRefKey(String(id)).id, String(id), cat).renvoi)));
     case 'specialisation': return choix(e.adresse, { genre: 'dotation', nom: trappingRefLabel(e.ref, cat) }, valeursDeLEmplacement(e, porteur, cat).map((spec) => nomme(nomDeLaValeur(e, spec, cat), geste('dotation', e.adresse, spec), idChoisi(e, choisis) === spec)));
     case 'atout': {
       const atouts = atoutChoisi(e, choisis, cat);

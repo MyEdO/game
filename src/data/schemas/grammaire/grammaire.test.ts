@@ -105,17 +105,17 @@ describe('document() — enveloppe posée par la fabrique', () => {
     expect(parserSousCatalogue(exige.schema, { id: 'x', type: typeHorsListe, label: 'X', valeur: 1, source: SOURCE_EXTRAITE }, CATALOGUE).success).toBe(true);
   });
 
-  it('exige une PROVENANCE : `source` OU `maison`, jamais NI L’UN NI L’AUTRE (#1467 L1b)', () => {
+  it('exige une SOURCE, que `maison` accompagne et ne remplace pas ; sous `maisonSeule`, l’une des deux (#1467 L1b, #6140)', () => {
     const nu = { id: 'a', type: 'talent', label: 'A', max: 2 };
-    // Sans provenance : refusé, au chemin du champ attendu, la faute dite en français.
-    const ko = parserSousCatalogue(fiche.entree, nu, CATALOGUE);
-    expect(ko.success).toBe(false);
-    expect(ko.error!.issues.map((i) => ({ path: i.path, message: i.message }))).toEqual([
-      { path: ['source'], message: 'provenance manquante : cite le livre et la page, ou dis la raison maison de l’entrée.' },
-    ]);
-    // `maison` SEULE suffit : un arbitrage hors canon est une provenance, pas un trou.
-    expect(parserSousCatalogue(fiche.entree, { ...nu, maison: 'le canon ne chiffre pas ce point' }, CATALOGUE).success).toBe(true);
-    // `source` seule suffit ; les DEUX ensemble restent légitimes (mesuré : 28 entrées, 9 fichiers).
+    const maison = 'le canon ne chiffre pas ce point';
+    const messages = (noeud: z.ZodType<unknown>, valeur: object) =>
+      parserSousCatalogue(noeud, valeur, CATALOGUE).error?.issues.map((i) => `${i.path.join('.')} : ${i.message}`) ?? [];
+    expect(messages(fiche.entree, nu)).toEqual(['source : source manquante : cite le livre et la page.']);
+    expect(messages(fiche.entree, { ...nu, maison })).toEqual(['source : raison maison sans source : cite le livre et la page dont l’entrée s’écarte.']);
+    const inventee = document('jouet', 'entite', { max: z.number() }, { max: { label: 'Maximum' } }, EXPOSITION, { maisonSeule: true }).entree;
+    const jouet = { ...nu, type: 'jouet' };
+    expect(messages(inventee, jouet)).toEqual(['source : provenance manquante : cite le livre et la page, ou dis la raison maison de l’entrée.']);
+    expect([{ ...jouet, maison }, { ...jouet, source: SOURCE_EXTRAITE }, { ...jouet, source: SOURCE_EXTRAITE, maison }].map((v) => messages(inventee, v))).toEqual([[], [], []]);
     expect(parserSousCatalogue(fiche.entree, { ...nu, source: SOURCE_EXTRAITE }, CATALOGUE).success).toBe(true);
     expect(parserSousCatalogue(fiche.entree, { ...nu, source: SOURCE_EXTRAITE, maison: 'précision maison' }, CATALOGUE).success).toBe(true);
     // `maison` VIDE ne prouve rien : `.min(1)` STRUCTUREL, jamais une garde dans le refine.
@@ -625,14 +625,12 @@ describe('tout def `entite` tient son enveloppe de `document()`', () => {
  * une vague ultérieure entre SEUL dans la population ; s'il exige, la table gelée ci-dessous devient
  * ROUGE et le nomme — la divergence est bruyante, jamais silencieuse.
  *
- * AMPUTATION DE `source` : le refine de PROVENANCE (`document.ts`, « entrée sans `source` ») refuse
- * DÉJÀ une entrée amputée de sa source — un test naïf y serait INERTE (rouge quel que soit `exiges`).
- * L'amputation POSE donc `maison` : la provenance est satisfaite, et seule `exiges` peut encore
- * refuser. Le témoin `AVEC` (entrée complète acceptée) accompagne chaque paire.
+ * `source` n'entre pas au tableau : la fabrique la doit à tout document à livre, sans déclaration (le premier
+ * `describe` de ce fichier). Le témoin `AVEC` (entrée complète acceptée) accompagne chaque paire.
  */
 describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureur ne voit plus', () => {
   const RACINE = resolve(__dirname, '../..');
-  const CLES = ['labelF', 'desc', 'source', 'alsoIn', 'maison', 'icon', 'accord'] as const;
+  const CLES = ['labelF', 'desc', 'alsoIn', 'maison', 'icon', 'accord'] as const;
   type Cle = (typeof CLES)[number];
 
   /**
@@ -658,21 +656,12 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
    */
   const SOURCE_TEMOIN = dataset('creatures.json')!.find((e) => (e.source as { book?: string } | undefined)?.book === 'guide-frenchy')!.source;
 
-  /** La compensation de `source` pose un `maison` que chaque variante COMPLÈTE doit redéclarer (#7047) : elle le retire
-   *  (`null`). Seconde lecture seulement, une variante d'un autre document ne déclarant pas `maison`. */
-  const maisonRetireeParSesVariantes = (entree: Record<string, unknown>): Record<string, unknown> =>
-    Array.isArray(entree.variants)
-      ? { ...entree, variants: (entree.variants as Record<string, unknown>[]).map((v) => ('maison' in v ? v : { ...v, maison: null })) }
-      : entree;
   /**
-   * Entrée privée de `cle`. Les deux clés de PROVENANCE se compensent l'une l'autre : sans cela le
-   * refine `source ∨ maison` refuserait l'entrée amputée QUOI QUE déclare `exiges`, et la sonde
-   * serait INERTE (rouge dans les deux configurations, donc muette). Compensée, seule `exiges` peut
-   * encore refuser.
+   * Entrée privée de `cle`. `maison` se compense d'une `source` : sans elle, le refine de provenance refuserait
+   * l'entrée amputée QUOI QUE déclare `exiges`, et la sonde serait muette. Compensée, seule `exiges` peut encore refuser.
    */
   const ampute = (entree: Record<string, unknown>, cle: Cle): Record<string, unknown> => {
     const { [cle]: _retire, ...reste } = entree;
-    if (cle === 'source') return { ...reste, maison: 'sonde d’exigence — provenance satisfaite pour isoler `exiges`' };
     if (cle === 'maison') return { ...reste, source: reste.source ?? SOURCE_TEMOIN };
     if (cle === 'desc') {
       const { descRef: _adresse, ...sansProse } = reste;
@@ -706,127 +695,42 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
       if (!parserSousCatalogue(def.schema, avec(entree), CATALOGUE).success) temoins.push(`${def.file} : la 1ʳᵉ entrée RÉELLE est refusée par son propre schéma`);
       for (const cle of CLES) {
         if (!portee(entree, cle)) continue;
-        const refusee = (e: Record<string, unknown>) => !parserSousCatalogue(def.schema, avec(e), CATALOGUE).success;
-        if (refusee(ampute(entree, cle)) && !(cle === 'source' && !refusee(maisonRetireeParSesVariantes(ampute(entree, cle))))) paires.push(`${def.file} · ${cle}`);
+        if (!parserSousCatalogue(def.schema, avec(ampute(entree, cle)), CATALOGUE).success) paires.push(`${def.file} · ${cle}`);
       }
     }
     return { paires, temoins };
   };
 
-  /** Ce que les vagues 11a et 11b ont DÉCLARÉ en `options.exiges`, mesuré au schéma. Gelé, NOMINATIF. */
+  /** Ce que les defs déclarent en `options.exiges` ou exigent à leur affinage, `source` exceptée, mesuré au schéma. */
   const EXIGENCES_GELEES = [
-    // vague 11a
-    'astrology.json · desc',
-    'astrology.json · source',
-    'calendarPhases.json · icon',
-    'classes.json · desc',
-    'classes.json · source',
-    'crew-roles.json · desc',
-    'sea-shanties.json · desc',
-    'sea-shanties.json · source',
-    // vague 11b — `axes` est le premier document à EXIGER `maison` (mécanique maison, aucun folio).
-    'axes.json · maison',
-    'careers.json · desc',
-    'careers.json · source',
-    'characteristics.json · desc',
-    'characteristics.json · source',
-    'factions.json · source',
-    'milieux.json · source',
-    'terrains-d-election.json · source',
-    'miscast.json · source',
-    'profils-de-voyage.json · source',
-    'propulsions.json · source',
-    'voies-de-deplacement.json · source',
-    'croissances.json · source',
-    'artefacts.json · source',
-    'astres.json · source',
-    'contacts.json · source',
-    'motivations.json · source',
-    'mutations.json · desc',
-    'qualities.json · desc',
-    'qualities.json · source',
-    'regles.json · desc',
-    'regles.json · source',
-    // vague 12 — 17 exigences NEUVES, chacune MORDANTE (la paire n'entre dans la population que si
-    // l'entrée amputée est refusée par le schéma). `talents` n'exige que `source` : l'écart est
-    // motivé au mesureur ci-dessus (entrée MÉTA `talent-aleatoire`, sans prose).
-    'etats.json · desc',
-    'etats.json · source',
-    'maladies.json · desc',
-    'maladies.json · source',
-    'maneuvers.json · source',
-    'naval-ports.json · source',
-    'naval-traits.json · desc',
-    'skills.json · desc',
-    'skills.json · source',
-    // #1688 : `taille` est une valeur MAISON (le RAW `AA 10 l.98` la laisse à déterminer) — toute entrée
-    // en porte une, donc toute entrée doit dire sa raison (`affinerEntree`, `defs/combat/structures.ts`).
-    'structures.json · maison',
-    'structures.json · source',
-    'symptoms.json · desc',
-    'talents.json · source',
-    'traits.json · desc',
-    'traits.json · source',
-    'traumas.json · desc',
-    // vague 12b — les 12 DERNIERS defs `entite` adoptent, 13 exigences NEUVES, chacune MORDANTE.
-    // `species` n'exige que `source` : sa 5ᵉ entrée (`humains-tileens`) portait `desc: ""`, purgée
-    // par `2026-08-28-l1b-12b-entite-type.mjs` (renvoi nominatif de 3h:25-27) — exiger `desc`
-    // refuserait cette entrée. MÊME écart que `talents` à la vague 12, motivé au mesureur ci-dessus.
-    // Les catalogues de RENDU (`raceAppearance`, `materials`, `structureAppearance`) n'exigent
-    // RIEN : ils sont sans livre, et leurs entrées ne portent ni desc ni icon.
     'actions.json · icon',
     'activities.json · icon',
-    'activities.json · source',
-    'creatures.json · source',
-    'presets-de-personnage.json · source',
-    'psychology.json · desc',
-    'psychology.json · source',
-    'species.json · source',
-    'spells.json · desc',
-    'spells.json · source',
-    'tavernGames.json · desc',
-    'tavernGames.json · source',
-    'trappings.json · accord',
-    'trappings.json · source',
-    // #677 — `reseau-routier` naît adopté : ses 17 entrées portent toutes leur folio, `source`
-    // est donc exigible dès la création. `desc` ne l'est pas (les 6 compagnies de la liste l.27-34
-    // n'ont que leur nom au Source — aucune prose à recopier, aucune à inventer).
-    'reseau-routier.json · source',
-    // #3884 — les prétirés officiels sont des fiches imprimées : chacune adresse son folio et sa prose
-    // (« Apparence et personnalité », « Historique »).
-    'pregens.json · desc',
-    'pregens.json · source',
-    'options-de-creation.json · source',
-    // #4898 — `especesCrb` naît adopté : chacune des espèces adresse son folio du CRB.
-    'especesCrb.json · source',
-    // #1657 — `stations` naît adopté : chacune des 5 présences porte le VERBATIM de la
-    // clause qui la nomme (MDG 13 l.714/730/751, MDG 12 l.305, MSRC 07 l.94), `desc` est donc exigible
-    // dès la création. `source` ne l'est pas au def : c'est déjà l'enveloppe qui refuse une entrée sans
-    // `source` NI `maison`.
-    'stations.json · desc',
-    // #1715 — les 7 types de bâtiment naissent en donnée : aucun folio n'imprime de catalogue de
-    // bâtiments, chaque entrée dit ce qu'elle arbitre (empreinte, couverture, ornement).
+    'astrology.json · desc',
+    'axes.json · maison',
     'buildings.json · maison',
-    // #1681 — les quatre datasets d'enjeux fusionnent en `stakes` : chaque entrée cite son passage.
-    'stakes.json · source',
-    // #1684 — les deux catalogues de cargaisons fusionnent en `cargoes` : chaque entrée cite sa table
-    // (MDG 15, MSRC 13).
-    'cargoes.json · source',
-    'siege-engines.json · source',
-    'jauges.json · source',
-    'sortesDAmbition.json · source',
-    // `modeles-de-batiment` : chaque modèle cite sa source.
-    'modeles-de-batiment.json · source',
-    // coques (#7491)
-    'critiques-de-coque.json · source',
-    'localisations-de-coque.json · source',
-    'tables-de-coque.json · source',
-    // Chaque table d'Imparfaites cite son tableau (LDB 46 ; VDM 02 ; CRB 070).
-    'miscast.json · source',
-    // accords entre factions, MyEdO/game#7712
-    'accords.json · source',
-    // états d’un vivre ou d’un objet, LDB 47 l.97 ; RM 48 l.179
-    'etats-d-objet.json · source',
+    'calendarPhases.json · icon',
+    'careers.json · desc',
+    'characteristics.json · desc',
+    'classes.json · desc',
+    'crew-roles.json · desc',
+    'etats.json · desc',
+    'maladies.json · desc',
+    'mutations.json · desc',
+    'naval-traits.json · desc',
+    'pregens.json · desc',
+    'psychology.json · desc',
+    'qualities.json · desc',
+    'regles.json · desc',
+    'sea-shanties.json · desc',
+    'skills.json · desc',
+    'spells.json · desc',
+    'stations.json · desc',
+    'structures.json · maison',
+    'symptoms.json · desc',
+    'tavernGames.json · desc',
+    'traits.json · desc',
+    'trappings.json · accord',
+    'traumas.json · desc',
   ];
 
   it('la 1ʳᵉ entrée réelle de chaque def adopté est ACCEPTÉE — témoin positif de chaque paire', () => {
@@ -877,9 +781,9 @@ describe('document() — verrous d’ENVELOPPE paramétrés (#1467 L1b V-P0c)', 
     expect(parserSousCatalogue(relache.entree, { ...ENV('fiche-jouet'), max: 2 }, CATALOGUE).success).toBe(true);
   });
 
-  it('`exiges: [source]` : `maison` seule ne suffit plus, et l’entrée est refusée AU TYPE de `source`', () => {
+  it('`exiges: [source]` : l’entrée est refusée AU TYPE de `source`, jusque sous `maisonSeule`', () => {
     const strict = document('fiche-jouet', 'entite', { max: z.number() }, { max: { label: 'Max' } }, EXPOSITION, {
-      exiges: ['source'],
+      exiges: ['source'], maisonSeule: true,
     });
     const avecMaison = { id: 'x', type: 'fiche-jouet', label: 'X', maison: 'arbitrage maison', max: 2 };
     const ko = parserSousCatalogue(strict.entree, avecMaison, CATALOGUE);
@@ -888,7 +792,7 @@ describe('document() — verrous d’ENVELOPPE paramétrés (#1467 L1b V-P0c)', 
     // provenance — lequel ne s'exécute que sur un objet dont `source` est déjà validée (inatteignable).
     expect(ko.error!.issues.map((i) => `${i.code}@${i.path.join('.')}`)).toContain('invalid_type@source');
     // Le MÊME document sans `exiges` accepte `maison` seule (contrat du refine, plus faible).
-    const refine = document('fiche-jouet', 'entite', { max: z.number() }, { max: { label: 'Max' } }, EXPOSITION);
+    const refine = document('fiche-jouet', 'entite', { max: z.number() }, { max: { label: 'Max' } }, EXPOSITION, { maisonSeule: true });
     expect(parserSousCatalogue(refine.entree, avecMaison, CATALOGUE).success).toBe(true);
   });
 
@@ -910,7 +814,7 @@ describe('document() — verrous d’ENVELOPPE paramétrés (#1467 L1b V-P0c)', 
         const r = parserSousCatalogue(doc.entree, { ...v, type: 'fiche-jouet' }, CATALOGUE);
         return r.success ? [] : r.error.issues.map((i) => i.message);
       });
-    const REFINE = /provenance manquante/;
+    const REFINE = /source manquante|maison sans source/;
     const exigeant = document('fiche-jouet', 'entite', { max: z.number() }, { max: { label: 'Max' } }, EXPOSITION, {
       exiges: ['source'],
     });
@@ -1225,6 +1129,16 @@ describe('régime d’une réf à spécialisation — un porteur qui DÉSIGNE re
     expect(parserSousCatalogue(avancement('talent'), { id: 'beni', choix: true }, CATALOGUE).success).toBe(true);
     expect(parserSousCatalogue(refOuSpec('talent', undefined, 'specOuChoixFacultatifs'), { id: 'beni', choix: true }, CATALOGUE).success).toBe(true);
     expect(parserSousCatalogue(refOuSpec('talent'), { id: 'beni', choix: true }, CATALOGUE).success).toBe(false);
+  });
+
+  it('une entrée spécialisable nue : une Condition l’interroge, un porteur d’EMPLACEMENT l’exige spécialisée, sauf celle qui se tient sans (LDB 09 l.36-40, l.250)', () => {
+    const source = { book: LIVRE_EXTRAIT.id, page: 118 };
+    const talent = (id: string, champs: object = {}) => ({ id, type: 'talents', label: id, max: 1, test: null, specs: [{ id: 'une-spe', label: 'Une spé' }], source, ...champs });
+    const cat = catalogueAvec({ 'books.json': [LIVRE_EXTRAIT] as never, 'talents.json': [talent('groupe'), talent('admis-nu', { sansSpecialisation: true })] as never });
+    const admet = (regime: 'question' | 'specOuChoixFacultatifs', valeur: object) => parserSousCatalogue(refOuSpec('talent', undefined, regime), valeur, cat).success;
+    for (const regime of ['question', 'specOuChoixFacultatifs'] as const)
+      expect([{ id: 'groupe', spec: 'une-spe' }, { id: 'groupe', choix: true }, { id: 'admis-nu' }].map((v) => admet(regime, v)), regime).toEqual([true, true, true]);
+    expect([admet('question', { id: 'groupe' }), admet('specOuChoixFacultatifs', { id: 'groupe' })]).toEqual([true, false]);
   });
 
   it('un porteur qui DÉSIGNE ne DÉCLARE pas `choix` : son nœud n’a pour champs que `id` et `spec`', () => {

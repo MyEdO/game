@@ -8,42 +8,33 @@
 //   src/data/schemas/grammaire/prose.ts) cite le passage dont une PROSE maison dérive, pas une règle
 //   que l'app applique : sa valeur est masquée avant toute collecte (`sansProvenanceAdaptee`), dans
 //   les deux sens et pour le crédit folio.
+//   Une PREUVE DE PAGE (`{ book, page, note }` dont la note n'est QUE des réfs de ce livre) dit où
+//   l'entrée est imprimée : c'est son folio à la ligne près, qui crédite le Sens B2 sans entrer au
+//   Sens A (`sansPreuveDePage`). Une note qui explique, ou qui cite un autre livre, reste une réf de règle.
 // Sens B (Atlas → code) : B1 = lignes de l'Atlas marquées `(non implémenté)`, tous docs confondus
 //   (aucune dimension de livre), ventilées par ÉTAT DE DETTE ; B2 = chapitres cités par l'Atlas jamais
 //   référencés par le code, calculé par livre de CŒUR, après deux crédits : le FOLIO d'une donnée de
 //   `src/data`, et la DETTE DE FICHE déclarée au manifest (#1825 — une dette se déclare UNE fois, à la
-//   granularité de son ticket : un chapitre déjà sous dette de fiche ne se stocke pas une 2e fois).
-// RÉGIME de CŒUR — le prédicat `coeurDe(abbr)` (champ `coeur` de `books.json`) décide du RÉGIME en
-//   deux endroits, et nulle part ailleurs :
-//   R1 un trou dur de Sens A d'un livre de cœur ne se STOCKE pas — il se CORRIGE à l'Atlas
-//      (AGENTS.md règle 1 : « devoir rouvrir `Source/` est un DÉFAUT DE L'ATLAS à corriger ») ;
-//   R2 le Sens B2 et son crédit par folio se calculent par livre de cœur (`livresDeCoeur`) — un
-//      supplément n'étant pas couvert fiche à fiche, son « Atlas hors-code » ne dirait rien.
-//   Le même prédicat est relu en LIBELLÉ par `renderReport` (colonne « Cœur », marque « se corrige,
-//   ne se stocke pas », titres B2) et par le groupement de `coverage.mjs` : dire ce qu'un livre EST
-//   n'est pas lui appliquer un régime, et un libellé ne décide de rien.
-//   Un cœur de plus est UNE clé `coeur` de `books.json`, zéro ligne ici.
-// CLIQUET (#1709, #925) : les TROUS DURS des deux sens — chapitre-livre cité par le code et
+//   granularité de son ticket).
+// RÉGIME de CŒUR — le prédicat `coeurDe(abbr)` (champ `coeur` de `books.json`) décide du Sens B2 :
+//   lui et son crédit par folio se calculent par livre de cœur (`livresDeCoeur`) — un supplément
+//   n'étant pas couvert fiche à fiche, son « Atlas hors-code » ne dirait rien. Le même prédicat est
+//   relu en LIBELLÉ par `renderReport` et par le groupement de `coverage.mjs`. Un cœur de plus est
+//   UNE clé `coeur` de `books.json`, zéro ligne ici.
+// VERDICT (#1709, #925) : un TROU DUR de l'un des deux sens — chapitre-livre cité par le code et
 //   absent de l'Atlas (`hardA`), chapitre d'un livre de cœur décrit par l'Atlas jamais atteint par
-//   le code après crédit folio (`b2[].horsCode`) — sont confrontés au STOCK NOMINATIF
-//   `reconciliation-stock.json` : une entrée neuve OU une entrée du stock devenue caduque pose
-//   `process.exitCode = 1` (double sens).
+//   le code après crédit folio (`b2[].horsCode`) — pose `process.exitCode = 1` (`trousDurs`).
 //   Les mesures fines (trous de ligne, `(non implémenté)`, folios ignorés, réfs sans chapitre) restent
-//   IMPRIMÉES et jamais assertées. Lecteur = `lireStockJson` (guards/lib/stockDeSites.mjs), écart = `ecartsDeStock`
-//   (guards/lib/stock.mjs) — jamais un troisième.
+//   IMPRIMÉES et jamais assertées.
 // Sortie : docs/raw/reconciliation.md  ·  Re-run : node scripts/raw/reconcile.mjs  ·  `--check` :
 //   comparaison au disque APRÈS le cliquet ; les deux échecs sont signalés.
 import { readFileSync } from 'node:fs'
-import { join, dirname } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { parUnitesDeCode } from '../guards/lib/lister.mjs'
-import { ecartsDeStock } from '../guards/lib/stock.mjs'
 import {
   refReDe, refFolioReDe, bookOfDe, booksDe, coeursDe, coeurDe, livresDeCoeur, looseReDe,
   REGISTRE_LIVRES, ancresDuFolio, ancresDuSuffixe,
 } from './_lib.mjs'
 import { alternationDe } from '../../src/lib/regex.ts'
-import { lireStockJson } from '../guards/lib/stockDeSites.mjs'
 import { RACINES_DU_CODE, fichiersCitants } from './lib/fichiersCitants.mjs'
 import {
   loadAbbrMap, folioCitationsFromJson, chargerDette, registresDeFiches, parseFiche,
@@ -60,40 +51,6 @@ export const RAWDIR = 'docs/raw'
 // Acceptation DÉCLARÉE à la couture : tout sauf les rapports générés (réfs illustratives de
 // diagnostic). Un catalogue, une page d'auteur, une épreuve datée CITENT des chapitres de l'Atlas.
 export const CLASSES = ['fiche', 'catalogue', 'auteur', 'epreuve']
-export const STOCK_PATH = join(dirname(fileURLToPath(import.meta.url)), 'reconciliation-stock.json')
-/** Préfixe des clés de trou dur du Sens B2 — SOURCE UNIQUE : la clé s'écrit et se relit ici.
- *  Exporté pour que les bancs lisent le préfixe au lieu de le recopier. */
-export const PREFIXE_B2 = 'B2 '
-
-/** Décode une clé de trou dur — `<ABRÉV> <ch>` (Sens A) ou `B2 <ABRÉV> <ch>` (Sens B2) — en
- *  `{ sens, book, ch }`, ou `null` si la clé est hors grammaire (sigle absent du registre, chapitre
- *  non numérique). Le PRÉFIXE ne tranche pas à lui seul : un livre dont le sigle est `B2` produirait
- *  la clé de Sens A `B2 7`, qu'un `startsWith` avalerait comme du Sens B2 — elle échapperait à R1.
- *  Chaque lecture n'est retenue que si elle se PARSE : son sigle est au registre, son chapitre est
- *  un nombre. Les DEUX lectures valides à la fois (il faudrait au registre un livre `B2 <X>` ET un
- *  livre `<X>`) = clé AMBIGUË : le décodeur LÈVE en nommant les deux lectures. Une chaîne ne peut
- *  pas les départager, et deviner un régime silencieusement coûterait un refus R1 manquant. */
-export function decodeCle(cle, abbrs) {
-  const lire = (s) => {
-    const i = s.lastIndexOf(' ')
-    if (i <= 0) return null
-    const book = s.slice(0, i)
-    const ch = s.slice(i + 1)
-    return abbrs.has(book) && /^\d+$/.test(ch) ? { book, ch } : null
-  }
-  const sensA = lire(cle)
-  const sensB2 = cle.startsWith(PREFIXE_B2) ? lire(cle.slice(PREFIXE_B2.length)) : null
-  if (sensA && sensB2) {
-    throw new Error(
-      `reconcile: clé de trou dur AMBIGUË « ${cle} » — lisible en Sens A (${sensA.book} ch.${sensA.ch}) `
-      + `comme en Sens B2 (${sensB2.book} ch.${sensB2.ch}). Deux sigles du registre « ${sensA.book} » et `
-      + `« ${sensB2.book} » se chevauchent sur le préfixe « ${PREFIXE_B2.trim()} » : renommer l'un des deux `
-      + "`abbr` dans `src/data/books.json`, une clé en chaîne ne peut pas les départager.",
-    )
-  }
-  return sensB2 ? { sens: 'B2', ...sensB2 } : sensA ? { sens: 'A', ...sensA } : null
-}
-
 /** Clé JSON de la provenance ADAPTÉE d'une prose — `champAdapteDe` (src/data/schemas/grammaire/prose.ts). */
 export const CLE_PROVENANCE_ADAPTEE = 'adapteDe'
 
@@ -138,6 +95,20 @@ export function sansProvenanceAdaptee(texte) {
   }
   morceaux.push(texte.slice(copie))
   return morceaux.join('')
+}
+
+/** Le texte JSON dont chaque PREUVE DE PAGE est blanchie : la note d'un objet plat `{ book, page, note }`
+ *  qui n'est faite que de réfs de ligne au livre `book` — PUR, longueur et sauts de ligne conservés. */
+export function sansPreuveDePage(texte, registre = REGISTRE_LIVRES) {
+  const abbrDe = new Map(registre.map((b) => [b.id, b.abbr]))
+  return texte.replace(/\{[^{}]*\}/g, (objet) => {
+    const abbr = abbrDe.get(/"book"\s*:\s*"([^"]*)"/.exec(objet)?.[1])
+    if (!abbr || !/"page"\s*:/.test(objet)) return objet
+    return objet.replace(/("note"\s*:\s*")([^"]*)"/, (tout, cle, note) => {
+      const reste = note.replace(refReDe(alternationDe([abbr])), '')
+      return reste !== note && !/[^\s·;,]/.test(reste) ? `${cle}${' '.repeat(note.length)}"` : tout
+    })
+  })
 }
 
 /** Le texte d'un fichier du code tel que les collectes le lisent : un `.json` sans ses provenances
@@ -196,7 +167,7 @@ export function computeReconciliation({ racines = RACINES_DU_CODE, rawDir = RAWD
   for (const f of SRC) {
     const text = texteDuCode(f)
     for (const mm of text.matchAll(looseReDe(ALT))) enSet(codeLoose, mm[1], chKey(mm[2]))
-    const lines = text.split('\n')
+    const lines = (f.endsWith('.json') ? sansPreuveDePage(text, registre) : text).split('\n')
     lines.forEach((ln, i) => {
       let m
       REF_RE.lastIndex = 0
@@ -371,7 +342,7 @@ export function computeReconciliation({ racines = RACINES_DU_CODE, rawDir = RAWD
   // `{book,page}` de src/data est référencé (donnée), pas hors-code.
   // Second crédit, la DETTE DE FICHE (#1825) : un chapitre que le code n'atteint pas, mais dont
   // TOUTES les fiches qui le décrivent sont sous dette de fiche déclarée, est déjà déclaré — à sa
-  // granularité, celle du ticket. Le déclarer une seconde fois au stock nominatif serait la même
+  // granularité, celle du ticket. Le compter en trou dur serait la même
   // dette écrite deux fois. Un chapitre qu'aucune fiche ne décrit ne peut pas être crédité ainsi.
   const b2 = []
   for (const [book] of livresDeCoeur(books, coeurs)) {
@@ -471,7 +442,7 @@ export function renderReport(data) {
   L.push('## A1 — Chapitres appelés par le CODE, ABSENTS de l\'Atlas (trous durs)', '')
   if (!hardA.length) L.push('_Aucun. Tout chapitre référencé dans le code est cité par au moins une fiche._', '')
   else for (const h of hardA) {
-    const regime = coeur(h.book) ? ` — livre de cœur (${coeur(h.book)}) : se corrige, ne se stocke pas` : ''
+    const regime = coeur(h.book) ? ` — livre de cœur (${coeur(h.book)})` : ''
     L.push(`### ${h.book} ${h.ch} — ${h.count} réf(s) code, 0 dans l'Atlas${regime}`)
     for (const s of h.sample) L.push(`- \`${s.file}:${s.row}\` (l.${s.line}) — ${s.text}`)
     L.push('')
@@ -527,57 +498,14 @@ export function renderReport(data) {
   return L.join('\n')
 }
 
-/** Entrées de TROU DUR d'une réconciliation, NOMMÉES (jamais un compte) — l'unité du cliquet.
- *  Clé : `<ABRÉV> <ch>` pour le sens A (code → Atlas), `B2 <ABRÉV> <ch>` pour le sens B2
- *  (Atlas → code, livres de cœur). `sites` = les `fichier:ligne` échantillonnés, pour le message nominatif. */
+/** Les TROUS DURS d'une réconciliation, une ligne par chapitre : un chapitre cité par le code et absent
+ *  de l'Atlas (Sens A), puis un chapitre d'un livre de cœur décrit par l'Atlas et jamais atteint par le
+ *  code (Sens B2). La liste est VIDE au dépôt, sinon `raw:reconcile` refuse. */
 export function trousDurs({ hardA = [], b2 = [] }) {
-  const site = (s) => `${s.file}:${s.row}`
-  const entrees = []
-  for (const h of hardA)
-    entrees.push({ cle: `${h.book} ${h.ch}`, quoi: `${h.count} réf(s) de code, 0 dans l'Atlas`, sites: (h.sample ?? []).map(site) })
-  for (const e of b2)
-    for (const ch of e.horsCode ?? [])
-      entrees.push({ cle: `${PREFIXE_B2}${e.book} ${ch}`, quoi: "chapitre décrit par l'Atlas, jamais référencé par le code (ni crédité par un folio de `src/data`)", sites: [] })
-  return entrees
-}
-
-/** Stock committé des trous durs : `{ cle: { sites, lot, date, quoi } }` — chaque entrée nomme ses
- *  SITES (le cliquet de plage `stocksNominatifs.mjs` ne voit une entrée que si son sous-arbre nomme
- *  un fichier), son LOT et sa DATE. Fichier absent = `{}` (tolérance ZÉRO, `lireStockJson` de
- *  `guards/lib/stockDeSites.mjs` — même lecteur que les autres cliquets de `scripts/raw/`). */
-export function lireStock(path = STOCK_PATH) {
-  return lireStockJson(path).trous ?? {}
-}
-
-/** Écart NOMINATIF des trous durs mesurés à leur stock, dans les deux sens (`ecartsDeStock`), PLUS
- *  le refus des livres de CŒUR (R1) : une clé de Sens A `<ABRÉV> <ch>` d'un livre de cœur — trou
- *  observé OU entrée de stock — est refusée, un livre de cœur étant couvert fiche à fiche par
- *  l'Atlas et un chapitre manquant s'y CORRIGEANT (AGENTS.md règle 1 : « devoir rouvrir `Source/`
- *  = un défaut de l'Atlas à corriger »). Le sens B2 n'est pas concerné : il dit l'Atlas hors-code,
- *  pas l'Atlas incomplet.
- *  Pur : aucun exit — l'appelant décide (frontière de `guards/lib/stock.mjs`). */
-export function ecartsTrousDurs(entrees, stock, registre = REGISTRE_LIVRES) {
-  const coeurs = coeursDe(registre)
-  const abbrs = new Set(booksDe(registre).map(([a]) => a))
-  // R1 ne vise que le Sens A : c'est le DÉCODEUR qui tranche le sens, jamais le préfixe seul.
-  const estDeCoeur = (cle) => {
-    const d = decodeCle(cle, abbrs)
-    return d?.sens === 'A' && coeurDe(d.book, coeurs) != null
-  }
-  const coeur = [
-    ...entrees.filter((e) => estDeCoeur(e.cle)).map((e) => `${e.cle} — ${e.quoi}${e.sites.length ? ` · ${e.sites.join(' , ')}` : ''}`),
-    ...Object.keys(stock).filter(estDeCoeur).map((cle) => `${cle} — entrée de stock INADMISSIBLE (${stock[cle]?.quoi ?? stock[cle]})`),
+  return [
+    ...hardA.map((h) => `${h.book} ${h.ch} — ${h.count} réf(s) de code, 0 dans l'Atlas · ${(h.sample ?? []).map((s) => `${s.file}:${s.row}`).join(' , ')}`),
+    ...b2.flatMap((e) => (e.horsCode ?? []).map((ch) => `${e.book} ${ch} — chapitre décrit par l'Atlas, jamais référencé par le code (ni crédité par un folio de \`src/data\`)`)),
   ]
-  const { neuves, perimees } = ecartsDeStock({
-    observe: entrees,
-    stock: Object.keys(stock).map((cle) => ({ cle })),
-    cle: (e) => e.cle,
-    remede: {
-      neuve: (cle, e) => `${cle} — ${e.quoi}${e.sites.length ? ` · ${e.sites.join(' , ')}` : ''}`,
-      perimee: (cle) => `${cle} — ${stock[cle]?.quoi ?? stock[cle]} (${stock[cle]?.lot ?? 'lot non dit'})`,
-    },
-  })
-  return { neuves, perimees, coeur }
 }
 
 const RAPPORT = `${RAWDIR}/reconciliation.md`
@@ -621,25 +549,14 @@ export async function* produire() {
     console.error('  → retirer l’entrée de src/data/raw.manifest.json ; fermer ou re-scoper son ticket.')
   }
 
-  const entrees = trousDurs(data)
-  const stock = lireStock()
-  const { neuves, perimees, coeur } = ecartsTrousDurs(entrees, stock)
-  if (coeur.length) {
-    console.log(`LIVRE DE CŒUR — ${coeur.length} chapitre(s) : un livre de cœur se CORRIGE, il ne se stocke pas.`)
-    for (const p of coeur) console.log(`  ${p}`)
-    console.log("  Remède : couvrir le chapitre dans une fiche de l'Atlas (ou retirer la réf de code) — aucune voie de stock en Sens A pour un livre de cœur.")
+  const trous = trousDurs(data)
+  if (trous.length) {
+    console.log(`TROU(S) DUR(S) — ${trous.length} chapitre(s) :`)
+    for (const t of trous) console.log(`  ${t}`)
+    console.log("  Remède : couvrir le chapitre dans l'Atlas, retirer la réf de code, ou porter la règle décrite au code.")
   }
-  if (neuves.length) {
-    console.log(`TROU(S) DUR(S) NEUF(S) — ${neuves.length} chapitre(s) hors du stock \`scripts/raw/reconciliation-stock.json\` :`)
-    for (const n of neuves) console.log(`  ${n}`)
-    console.log("  Remède : couvrir le chapitre dans l'Atlas (ou retirer la réf de code) — l'ajouter au stock ne se fait qu'avec une dette instruite.")
-  }
-  if (perimees.length) {
-    console.log(`STOCK À DÉCROÎTRE — ${perimees.length} entrée(s) de \`scripts/raw/reconciliation-stock.json\` sans trou mesuré : retirer l'entrée.`)
-    for (const p of perimees) console.log(`  ${p}`)
-  }
-  if (neuves.length || perimees.length || coeur.length || sansObjet.length || data.etrangers.length || data.fichesJugees === 0) process.exitCode = 1
-  else console.log(`Cliquet des trous durs : ${entrees.length} trou(s) dur(s), tous au stock (${Object.keys(stock).length} entrée(s)) — aucun neuf, aucun périmé, aucun livre de cœur.`)
+  if (trous.length || sansObjet.length || data.etrangers.length || data.fichesJugees === 0) process.exitCode = 1
+  else console.log('Trous durs : aucun, dans les deux sens.')
   yield {
     out: (await rendre(data)).get(RAPPORT),
     path: RAPPORT,

@@ -230,12 +230,44 @@ export function trappingDesObjetsPuisDuCatalogue(
 /** ZI 13 l.863 ; VDM 12 l.3 ; ADE II 04 l.490 */
 export const armesChoisissables = memoParIdentite((cat: Catalogue) => trappingsEnVente(cat)
   .filter((t) => (t.categorie === 'melee' || t.categorie === 'distance') && t.damage != null && !t.unarmed)
-  .filter((t) => !t.artefact && !t.qualities.some((r) => estQualiteMagique(entreeDe('qualities', r.id, cat))))
+  .filter((t) => !estMagiqueDeNaissance(t, cat))
   .map((t: TrappingData) => ({ id: t.id, label: t.label, groupe: groupeDeLArme(t, cat), sizeFor: t.sizeFor, reserveeA: t.reserveeA?.id }))
   .sort((a, b) => parLibelle(a.label, b.label)));
 
+/** L'objet `t` est-il magique de naissance : un artefact, ou porteur d'une Qualité magique ? ADE II 04 l.25-36 */
+const estMagiqueDeNaissance = (t: TrappingData, cat: Catalogue): boolean =>
+  !!t.artefact || t.qualities.some((r) => estQualiteMagique(entreeDe('qualities', r.id, cat)));
+
+/** Les objets que donnent entiers, sans autre tirage, les lignes des Tableaux des artefacts magiques. ADE II 04 l.21-36, l.434-505 */
+export const objetsMagiquesChoisissables = memoParIdentite((cat: Catalogue) => {
+  const enVente = new Map(trappingsEnVente(cat).map((t) => [t.id, t]));
+  const vues = new Set<string>();
+  const lire = (table: string): Extract<TrappingRef, { id: string; type?: never }>[] => {
+    if (vues.has(table)) return [];
+    vues.add(table);
+    return (entreeDe('effectTables', table, cat)?.entries ?? []).flatMap(({ ops = [] }): Extract<TrappingRef, { id: string; type?: never }>[] => {
+      const [don, ...suite] = ops;
+      const id = don?.op === 'giveTrapping' && !suite.length && !don.sortTire && !don.target ? idDObjet(don.objet?.id, cat) : undefined;
+      if (id && don.op === 'giveTrapping' && enVente.get(id)?.artefact) {
+        const spec = don.objet?.spec;
+        return [{ id, ...(spec ? { spec } : {}), ...(typeof don.count === 'number' ? { count: { fixed: don.count } } : {}) }];
+      }
+      return ops.flatMap((o) => (o.op === 'rollTable' && 'table' in o && o.table ? lire(o.table.id) : []));
+    });
+  };
+  return lire('artefacts-magiques');
+});
+
 export type BrancheDeDotation = Extract<TrappingRef, { pick: 1 }>['of'][number];
-export type JokerDArme = Extract<TrappingRef, { wildcard: 'arme' }>;
+export type JokerDeDotation = Extract<TrappingRef, { wildcard: string }>;
+export type JokerDArme = Extract<JokerDeDotation, { wildcard: 'arme' }>;
+
+/** L'objet `id` répond-il au joker `ref` : une arme choisissable, du Groupe qu'il nomme, ou un objet, une arme, magique de naissance ? LDB 08 l.2470 ; HEPG 26 l.17 */
+export function repondAuJoker(ref: JokerDeDotation, id: string, cat: Catalogue): boolean {
+  if (ref.wildcard === 'arme') return armesChoisissables(cat).some((a) => a.id === id && (ref.groupe === undefined || a.groupe === ref.groupe.id));
+  const objet = entreeDe('trappings', id, cat);
+  return !!objet && estMagiqueDeNaissance(objet, cat) && (ref.wildcard === 'objetMagique' || objet.categorie === 'melee' || objet.categorie === 'distance');
+}
 
 export const estDotationDObjet = (ref: TrappingRef): ref is Extract<TrappingRef, { id: string; type?: never }> =>
   'id' in ref && !('type' in ref);

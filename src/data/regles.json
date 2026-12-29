@@ -681,7 +681,7 @@
           "secOcc": 1,
           "b0": 0,
           "b1": 5,
-          "sum": "37df1a9cb0147e1d"
+          "sum": "522afddc1f7b0fa5"
         }
       ]
     },
@@ -2058,7 +2058,7 @@
           "secOcc": 1,
           "b0": 0,
           "b1": 3,
-          "sum": "e71471fa83a2bba1"
+          "sum": "4846a819ef66dad2"
         }
       ]
     },
@@ -8267,7 +8267,7 @@
     },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 92,
+      "page": 91,
       "note": "MSRC 16 l.13 (Exposition) et l.49 (conséquence de l’échec)"
     }
   },
@@ -8801,7 +8801,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 154,
+      "page": 153,
       "note": "LDB 12 l.155-160"
     }
   },

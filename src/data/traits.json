@@ -891,7 +891,8 @@
     "desc": "La créature ne possède ni pensée, ni langage rationnel. Elle a peur du feu et gagne l'État Brisé si elle est touchée par ce dernier. En défense, elle peut seulement utiliser la Compétence Esquive. Si elle perd plus de la moitié de ses Blessures, elle tente de fuir à moins qu'elle ne protège son petit ou qu'elle soit acculée ou encore qu'elle possède le Trait de créature Territorial. Dans ce cas, elle entre en Frénésie (voir Psychologie dans le Chapitre 5 : Règles à la page 190). Pas de caractéristique de Social.",
     "source": {
       "book": "livre-de-base",
-      "page": 338
+      "page": 338,
+      "note": "LDB 85 l.57"
     },
     "maison": "Activités d’un porteur sans Carrière : l’Entraînement au Combat seul, aucun livre ne les dit. Valeur maison révisable, MyEdO/game#7875.",
     "capabilities": {
@@ -1896,7 +1897,8 @@
     "disciplineDeDressage": true,
     "source": {
       "book": "livre-de-base",
-      "page": 339
+      "page": 339,
+      "note": "LDB 85 l.108"
     },
     "confereTrait": {
       "id": "territorial"
@@ -2494,7 +2496,8 @@
     "desc": "Cette créature, fruit de la magie, est complètement stupide, et son intégrité est maintenue par des liens magiques. Elle ne possède pas de Caractéristiques d'Int, de FM ou de Soc. Si un Test pour ces Caractéristiques est requis, ils sont considérés comme automatiquement réussis. Si aucun sorcier ne la contrôle, ou sans le Trait de créature Territorial, la créature erre sans raison, suivant les flux de magie alentour. Pour le calcul des Blessures de la créature, au lieu d'utiliser son bonus de Force Mentale, utilisez son bonus de Force. Toutes ses Attaques sont Magiques.",
     "source": {
       "book": "livre-de-base",
-      "page": 339
+      "page": 339,
+      "note": "LDB 85 l.140"
     },
     "maison": "DR d’une réussite d’office : celui du succès automatique de chaque cœur, +1 au 4e (LDB 12 l.119), +0 au 5e (CRB 024 l.39). Une Caractéristique que le profil porteur du Trait imprime se jette, à tout Test (LSS 55 l.19 ; CRB 106 l.183, l.209 ; EERC 080 l.21). Valeur maison révisable, MyEdO/game#7422. Activités d’un porteur sans Carrière : l’Entraînement au Combat seul, aucun livre ne les dit. Valeur maison révisable, MyEdO/game#7875.",
     "capabilities": {
@@ -2621,7 +2624,7 @@
     },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 87
+      "page": 88
     },
     "effects": [
       {
@@ -2964,7 +2967,8 @@
     "desc": "Le hurlement de la créature est glaçant, et même capable de tuer ceux qui l'entendent. Pendant son tour, elle peut dépenser tous ses Avantages (minimum 2), pour pouvoir pousser un cri abominable (cela n'utilise pas son Action). Toutes les créatures vivantes (ne possédant pas le trait Mort-vivant) se trouvant à un nombre de mètres égal à l'Initiative de la créature subissent immédiatement 1d10 Blessures qui ignorent le Bonus d'Endurance et les PA. Ils doivent réussir un Test de Résistance Accessible (+20) ou gagner l'État Brisé. Toutes les Cibles affectées gagnent 3 État Assourdi.",
     "source": {
       "book": "livre-de-base",
-      "page": 339
+      "page": 339,
+      "note": "LDB 85 l.168"
     },
     "grantsManeuvers": [
       {
@@ -4293,7 +4297,8 @@
     "desc": "La créature est facilement effrayée par la magie ou les bruits forts. Si cela se produit, elle gagne +3 État Brisé.",
     "source": {
       "book": "livre-de-base",
-      "page": 340
+      "page": 340,
+      "note": "LDB 85 l.247"
     },
     "capabilities": {
       "skittishMount": true
@@ -6565,7 +6570,8 @@
     "desc": "Si la créature subit une Blessure Critique, ou perd toutes ses Blessures, elle se divise en deux et est remplacée par deux horreurs bleues, non blessées.",
     "source": {
       "book": "ennemi-dans-l-ombre",
-      "page": 148
+      "page": 148,
+      "note": "EDO 11 l.237"
     },
     "alsoIn": [
       {
@@ -7059,7 +7065,8 @@
     "desc": "les élémentaires de _Ghur_ sont immunisés contre les effets négatifs causés par des sorts du Domaine de la Bête. Ils sont vulnérables aux effets magiques qui causent des dégâts supplémentaires aux démons et aux morts-vivants, à moins que ceux-ci résultent d'un sort du Domaine de la Bête.",
     "source": {
       "book": "middenheim",
-      "page": 115
+      "page": 115,
+      "note": "MCLB 04 l.18"
     },
     "capabilities": {
       "spellDomainImmunity": {
@@ -7074,7 +7081,8 @@
     "desc": "si l'élémentaire incarné qui garde la Source de _Ghur_ est tué, il se reconstitue au bout de d10 jours, à moins que son pourfendeur ne prenne les précautions appropriées (comme en drainant sa magie, en accomplissant un rituel de contrôle approfondi ou en corrompant la Source).",
     "source": {
       "book": "middenheim",
-      "page": 115
+      "page": 115,
+      "note": "MCLB 04 l.20"
     },
     "effects": [
       {
@@ -7213,7 +7221,7 @@
     },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 8
+      "page": 89
     },
     "capabilities": {
       "structResistant": true
@@ -7239,7 +7247,7 @@
     },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 8
+      "page": 89
     },
     "capabilities": {
       "structImpenetrable": true
@@ -7690,7 +7698,7 @@
     },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 89
+      "page": 90
     },
     "effects": [
       {
@@ -7769,7 +7777,7 @@
     },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 89
+      "page": 90
     }
   },
   {
@@ -7792,7 +7800,7 @@
     },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 89
+      "page": 90
     },
     "effects": [
       {
@@ -7873,7 +7881,7 @@
     },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 89
+      "page": 90
     },
     "effects": [
       {
@@ -7944,7 +7952,7 @@
     },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 89
+      "page": 90
     },
     "capabilities": {
       "noRun": true
@@ -7970,7 +7978,7 @@
     },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 89
+      "page": 90
     },
     "capabilities": {
       "wakelessBite": true
@@ -7996,7 +8004,7 @@
     },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 89
+      "page": 90
     },
     "effects": [
       {

@@ -39,6 +39,8 @@ const doc = document(
     specs: specsSchema.optional(),
     specsSource: specsSourceSchema.optional(),
     specsOpen: z.boolean().optional(),
+    /** LDB 09 l.250 */
+    sansSpecialisation: z.literal(true).optional(),
     /** LDB 09 l.571 */
     specsSoeursDeBase: z.boolean().optional(),
     /** LDB 09 l.312 */
@@ -101,6 +103,7 @@ const doc = document(
     specs: { label: 'Spécialisations', hint: 'Liste fermée de spécialisations proposées' },
     specsSource: { label: 'Registre de spécialisations' },
     specsOpen: { label: 'Spécialisation ouverte' },
+    sansSpecialisation: { label: 'Se tient aussi sans Spécialisation', hint: 'Compétence Groupée que tient, non Groupée, un porteur sans Spécialisation' },
     specsSoeursDeBase: {
       label: 'Autres Spécialisations de Base',
       hint: 'Posséder une Spécialisation de cette Compétence rend les autres de Base pour le porteur',
@@ -132,11 +135,11 @@ const doc = document(
     codex: { keys: ['skills'] },
     edit: { dataset: 'skills' },
   },
-  /** LDB 09 l.40 */
+  /** LDB 09 l.40, l.250 */
   {
     exiges: ['desc', 'source'],
     variantes: ['descRef', 'source', 'combatSubstitute', 'combatAdvantage', 'specsDeBase'],
-    espace: { marqueurs: ['specsOpen'] },
+    espace: { marqueurs: ['specsOpen', 'sansSpecialisation'] },
     affinerEntree: (entree) => entree
       .superRefine(exigerLesProvenances([['compteALaValeur', 'provenanceDeLaValeur', 'du compte dans la valeur']]))
       .superRefine((v, ctx) => {

@@ -156,10 +156,9 @@ const ENTREE_CLE = "  'scripts/guards/lib/labelLogic.mjs': 'raison mesurée',"
 
 test('périmètre — les porteurs de stock, et eux seuls', () => {
   assert.equal(estPorteurDeStock('src/noyau/flowtest-derived-stake.hors-store.test.ts'), true)
-  assert.equal(estPorteurDeStock('scripts/guards/lib/folioRatchetStock.mjs'), true)
+  assert.equal(estPorteurDeStock('scripts/guards/lib/manualDocsStock.mjs'), true)
   assert.equal(estPorteurDeStock('scripts/hooks/fermetures-sans-solde.test.mjs'), true)
   assert.equal(estPorteurDeStock('scripts/hooks/ecrans-ui.json'), true)
-  assert.equal(estPorteurDeStock('scripts/raw/reconciliation-stock.json'), true, 'stock nominatif de l\'Atlas RAW (#1709 D2)')
   assert.equal(estPorteurDeStock('scripts/raw/empty-folios-perdues-stock.json'), true, 'ancres sans contenu PERDUES : porteur par son motif `scripts/raw/*-stock.json` (#1727 T2)')
   assert.equal(estPorteurDeStock('scripts/raw/empty-folios-benignes-stock.json'), true, 'et son pendant bénin — DEUX fichiers, pour qu\'un reclassement soit une croissance nette (#1727 T2)')
   assert.equal(estPorteurDeStock('scripts/guards/raw-blind-refs-stock.json'), true, 'stock nominatif tenu hors du dossier `raw/` par `rawRefIntegrity.mjs`')
@@ -560,7 +559,7 @@ test('croissance — un stock qui NAÎT est une croissance nette, avec ses exemp
 })
 
 test('croissance — un stock qui décroît ou échange ses entrées ne dit rien', () => {
-  const porteur = 'scripts/guards/lib/folioRatchetStock.mjs'
+  const porteur = 'scripts/guards/lib/manualDocsStock.mjs'
   assert.deepEqual(croissanceDesStocks(diffDe(porteur, [], [ENTREE_A, ENTREE_B]), REPLI), [])
   assert.deepEqual(
     croissanceDesStocks(diffDe(porteur, [ENTREE_A], [ENTREE_B]), REPLI).map((c) => [c.fichier, c.ajoutees, c.retirees, c.net, c.exemples]),
@@ -648,7 +647,7 @@ test('CLIQUET — un compte FAUX ou un motif de tampon ne couvre rien, et le ref
   assert.match(raisonDeRefus([c]), /annonce `\+1`, pas \+2/)
   const tampon = 'CLIQUET: src/noyau/flowtest-derived-stake.hors-store.test.ts +2 — besoin'
   assert.equal(croissancesNonCouvertes({ diff, message: tampon }, REPLI).length, 1)
-  const autreFichier = 'CLIQUET: scripts/guards/lib/folioRatchetStock.mjs +2 — un motif assez long mais pour un autre fichier'
+  const autreFichier = 'CLIQUET: scripts/guards/lib/manualDocsStock.mjs +2 — un motif assez long mais pour un autre fichier'
   assert.equal(croissancesNonCouvertes({ diff, message: autreFichier }, REPLI).length, 1)
 })
 
@@ -664,9 +663,9 @@ test('CLIQUET — deux lignes pour le MÊME fichier (`+999` puis le bon compte) 
 })
 
 test('refus — nomme le fichier, le compte et jusqu à trois exemples', () => {
-  const raison = raisonDeRefus(croissanceDesStocks(diffDe('scripts/guards/lib/folioRatchetStock.mjs', [ENTREE_A, ENTREE_B, ENTREE_CLE, ENTREE_A]), REPLI))
+  const raison = raisonDeRefus(croissanceDesStocks(diffDe('scripts/guards/lib/manualDocsStock.mjs', [ENTREE_A, ENTREE_B, ENTREE_CLE, ENTREE_A]), REPLI))
   assert.match(raison, /STOCK NOMINATIF qui NAÎT ou GRANDIT/)
-  assert.match(raison, /scripts\/guards\/lib\/folioRatchetStock\.mjs : \+4 entrée\(s\) nette\(s\)/)
+  assert.match(raison, /scripts\/guards\/lib\/manualDocsStock\.mjs : \+4 entrée\(s\) nette\(s\)/)
   assert.equal(raison.split(' · ').length, 3, 'trois exemples, pas la liste entière')
   assert.match(raison, /CLIQUET: <fichier> \+N/)
 })
@@ -683,7 +682,7 @@ test('porte des comptes (#2705) — chaque porteur porte un volet de `SOUS_LA_PO
     assert.match(raison, /Migrer vers la forme cible ; la porte comptes:plage refuse toute hausse, aucun `CLIQUET:` ne l'admet/)
     assert.doesNotMatch(raison, /CLIQUET: <fichier> \+N/, 'le remède ne propose pas le CLIQUET')
   }
-  const autre = 'scripts/guards/lib/folioRatchetStock.mjs'
+  const autre = 'scripts/guards/lib/manualDocsStock.mjs'
   assert.deepEqual(croissancesNonCouvertes({ diff: diffDe(autre, [ENTREE_A, ENTREE_B]), message: `CLIQUET: ${autre} +2 — deux sites mesurés ce jour, compte exact` }, REPLI), [],
     'hors de la porte, le CLIQUET au compte exact couvre')
 })
@@ -917,7 +916,7 @@ test('repli — sur une image `null`, une entrée à ACCOLADE n’est pas vue, e
 
 // ── NAISSANCE : le compte d'un fichier qui naît vient du LECTEUR, ou l'appel est REFUSÉ ─────────
 // Sonde 3 de la revue du 2026-09-08 : `croissanceDesStocks(diff)` SANS lecteur rendait
-// `[]` sur `5756d2d2c`, où `scripts/raw/reconciliation-stock.json` NAÎT avec 13 entrées — un zéro
+// `[]` sur `5756d2d2c`, où un stock de `scripts/raw/` NAÎT avec 13 entrées — un zéro
 // qui ment pour tout appelant hors CI (diagnostic, sonde, revue). Un tel appel est un
 // REFUS NOMMÉ : la lib ne devine aucune image, elle exige son unique source.
 
@@ -1019,7 +1018,6 @@ test('image — une extension hors de `DIALECTE` n’a pas d’image : `entreesN
 
 test('porteurs réels — l’image lit des entrées, et jamais moins que le repli de ligne', (t) => {
   const porteurs = [
-    'scripts/guards/lib/integriteStock.mjs',
     'scripts/guards/balayages-non-resolus-stock.json',
   ]
   for (const rel of porteurs) {
@@ -1097,7 +1095,6 @@ test('stocks `.mjs` de garde à la forme NOMINATIVE — la porte voit CHAQUE ent
   // Une assertion PAR stock converti : sans elles, la mesure serait verte par VACUITÉ le jour où une
   // conversion se défait (le module sort du corpus sans un mot).
   for (const nom of [
-    'folioLineAlignStock.mjs',
     'horsStrateStock.mjs',
     'spellNarratifStock.mjs',
   ]) {

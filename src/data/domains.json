@@ -2234,7 +2234,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 44
+      "page": 233
     },
     "alsoIn": [
       {
@@ -2641,7 +2641,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 44
+      "page": 233
     },
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Élus tirent leurs composants des herbes et des plantes (LDB 48 l.796). Rendu (#5929) : celui de la Vie, les Élus tirant leurs composants des herbes et des plantes (LDB 48 l.796). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465. Le composant obligatoire (LDB 48 l.794 ; CRB 072 l.9) ne se refuse qu’à un héros : la fiche d’un PNJ ne note pas ses possessions, le jeu l’en tient pour muni.",
     "composant": {
@@ -2659,7 +2659,8 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 148
+      "page": 149,
+      "note": "MDG 16 l.311"
     }
   },
   {
@@ -2672,7 +2673,8 @@
     },
     "source": {
       "book": "vents-de-la-magie",
-      "page": 216
+      "page": 216,
+      "note": "VDM 15 l.301"
     },
     "arcane": {
       "id": "poison"

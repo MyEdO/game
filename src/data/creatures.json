@@ -53,7 +53,8 @@
     "spells": [],
     "source": {
       "book": "livre-de-base",
-      "page": 311
+      "page": 311,
+      "note": "LDB 77 l.9"
     },
     "appearance": {
       "species": "humain",
@@ -230,7 +231,8 @@
     "spells": [],
     "source": {
       "book": "livre-de-base",
-      "page": 311
+      "page": 311,
+      "note": "LDB 77 l.19"
     },
     "appearance": {
       "species": "nain"
@@ -434,7 +436,8 @@
     "spells": [],
     "source": {
       "book": "livre-de-base",
-      "page": 311
+      "page": 311,
+      "note": "LDB 77 l.31"
     },
     "appearance": {
       "species": "halfling"
@@ -629,7 +632,8 @@
     "spells": [],
     "source": {
       "book": "livre-de-base",
-      "page": 311
+      "page": 311,
+      "note": "LDB 77 l.41"
     },
     "appearance": {
       "species": "haut-elfe"
@@ -11462,7 +11466,8 @@
     "spells": [],
     "source": {
       "book": "livre-de-base",
-      "page": 336
+      "page": 336,
+      "note": "LDB 84 l.51"
     },
     "appearance": {
       "species": "slenderthigh-whiptongue"
@@ -11563,7 +11568,8 @@
     "spells": [],
     "source": {
       "book": "livre-de-base",
-      "page": 336
+      "page": 336,
+      "note": "LDB 84 l.59"
     },
     "appearance": {
       "species": "fr-hough-mournbreath"
@@ -12591,6 +12597,7 @@
     "skills": [
       {
         "id": "corps-a-corps",
+        "spec": "bagarre",
         "value": 55
       }
     ],
@@ -12725,6 +12732,7 @@
     "skills": [
       {
         "id": "corps-a-corps",
+        "spec": "bagarre",
         "value": 75
       }
     ],
@@ -13447,6 +13455,7 @@
     "skills": [
       {
         "id": "corps-a-corps",
+        "spec": "bagarre",
         "value": 75
       }
     ],
@@ -14047,6 +14056,7 @@
     "skills": [
       {
         "id": "corps-a-corps",
+        "spec": "bagarre",
         "value": 70
       }
     ],
@@ -14410,6 +14420,7 @@
     "skills": [
       {
         "id": "corps-a-corps",
+        "spec": "bagarre",
         "value": 75
       },
       {
@@ -14559,6 +14570,7 @@
     "skills": [
       {
         "id": "corps-a-corps",
+        "spec": "bagarre",
         "value": 110
       },
       {
@@ -16662,6 +16674,7 @@
     "skills": [
       {
         "id": "corps-a-corps",
+        "spec": "bagarre",
         "value": 75
       }
     ],
@@ -18010,6 +18023,7 @@
     "skills": [
       {
         "id": "corps-a-corps",
+        "spec": "bagarre",
         "value": 95
       },
       {
@@ -19525,6 +19539,7 @@
     "skills": [
       {
         "id": "corps-a-corps",
+        "spec": "bagarre",
         "value": 65
       },
       {
@@ -20223,6 +20238,7 @@
     "skills": [
       {
         "id": "corps-a-corps",
+        "spec": "bagarre",
         "value": 80
       }
     ],
@@ -20751,10 +20767,12 @@
     "skills": [
       {
         "id": "corps-a-corps",
+        "spec": "bagarre",
         "value": 73
       },
       {
         "id": "discretion",
+        "choix": true,
         "value": 68
       }
     ],
@@ -22598,6 +22616,7 @@
       },
       {
         "id": "discretion",
+        "choix": true,
         "value": 60
       },
       {
@@ -23063,6 +23082,7 @@
       },
       {
         "id": "dressage",
+        "choix": true,
         "value": 58
       },
       {
@@ -24730,7 +24750,7 @@
     },
     "source": {
       "book": "middenheim",
-      "page": 69
+      "page": 67
     },
     "appearance": {
       "species": "humain",
@@ -24850,7 +24870,7 @@
     },
     "source": {
       "book": "middenheim",
-      "page": 80
+      "page": 78
     },
     "appearance": {
       "species": "humain",
@@ -24968,7 +24988,7 @@
     },
     "source": {
       "book": "middenheim",
-      "page": 102
+      "page": 100
     },
     "appearance": {
       "species": "humain",
@@ -25248,6 +25268,7 @@
       },
       {
         "id": "discretion",
+        "choix": true,
         "value": 43
       },
       {
@@ -26516,7 +26537,7 @@
     },
     "source": {
       "book": "middenheim",
-      "page": 143
+      "page": 141
     },
     "appearance": {
       "species": "humain",
@@ -26880,7 +26901,7 @@
     },
     "source": {
       "book": "middenheim",
-      "page": 145
+      "page": 143
     },
     "appearance": {
       "species": "humain",
@@ -26962,7 +26983,7 @@
     },
     "source": {
       "book": "middenheim",
-      "page": 145
+      "page": 143
     },
     "appearance": {
       "species": "humain",
@@ -27129,7 +27150,7 @@
     },
     "source": {
       "book": "middenheim",
-      "page": 151
+      "page": 150
     },
     "appearance": {
       "species": "humain",
@@ -27279,7 +27300,7 @@
     },
     "source": {
       "book": "middenheim",
-      "page": 152
+      "page": 151
     },
     "appearance": {
       "species": "humain",
@@ -27435,7 +27456,7 @@
     },
     "source": {
       "book": "middenheim",
-      "page": 153
+      "page": 152
     },
     "appearance": {
       "species": "humain",
@@ -27508,6 +27529,7 @@
       },
       {
         "id": "voile",
+        "choix": true,
         "value": 52
       }
     ],
@@ -27585,7 +27607,7 @@
     },
     "source": {
       "book": "middenheim",
-      "page": 154
+      "page": 153
     },
     "appearance": {
       "species": "humain",
@@ -29562,6 +29584,7 @@
       },
       {
         "id": "voile",
+        "choix": true,
         "value": 92
       }
     ],
@@ -29898,6 +29921,7 @@
       },
       {
         "id": "voile",
+        "choix": true,
         "value": 84
       }
     ],
@@ -30233,6 +30257,7 @@
       },
       {
         "id": "voile",
+        "choix": true,
         "value": 77
       }
     ],
@@ -30582,6 +30607,7 @@
       },
       {
         "id": "voile",
+        "choix": true,
         "value": 86
       }
     ],
@@ -30920,6 +30946,7 @@
       },
       {
         "id": "voile",
+        "choix": true,
         "value": 66
       }
     ],
@@ -32273,7 +32300,7 @@
     },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 85
+      "page": 86
     },
     "appearance": {
       "species": "serpent"
@@ -32625,7 +32652,7 @@
     },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 87
+      "page": 88
     },
     "appearance": {
       "species": "humain"
@@ -32788,7 +32815,8 @@
     "specialisationDeDressage": "cheval",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 24
+      "page": 24,
+      "note": "EDOC 07 l.105"
     },
     "purchase": {
       "price": {
@@ -32901,7 +32929,8 @@
     "specialisationDeDressage": "cheval",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 24
+      "page": 24,
+      "note": "EDOC 07 l.106"
     },
     "purchase": {
       "price": {
@@ -32983,7 +33012,8 @@
     "spells": [],
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 24
+      "page": 24,
+      "note": "EDOC 07 l.107"
     },
     "purchase": {
       "price": {
@@ -33065,7 +33095,8 @@
     "specialisationDeDressage": "cheval",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 24
+      "page": 24,
+      "note": "EDOC 07 l.108"
     },
     "purchase": {
       "price": {
@@ -33270,7 +33301,8 @@
     "specialisationDeDressage": "cheval",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 24
+      "page": 24,
+      "note": "EDOC 07 l.109"
     },
     "purchase": {
       "price": {
@@ -33365,7 +33397,8 @@
     "spells": [],
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 24
+      "page": 24,
+      "note": "EDOC 07 l.104"
     },
     "purchase": {
       "price": {
@@ -33469,7 +33502,8 @@
     "spells": [],
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 24
+      "page": 24,
+      "note": "EDOC 07 l.104"
     },
     "purchase": {
       "price": {
@@ -33547,7 +33581,8 @@
     "specialisationDeDressage": "cheval",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 24
+      "page": 24,
+      "note": "EDOC 07 l.103"
     },
     "purchase": {
       "price": {
@@ -33708,7 +33743,8 @@
     "spells": [],
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 24
+      "page": 24,
+      "note": "EDOC 07 l.100"
     },
     "purchase": {
       "price": {
@@ -33748,7 +33784,8 @@
     "spells": [],
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 24
+      "page": 24,
+      "note": "EDOC 07 l.101"
     },
     "purchase": {
       "price": {
@@ -33793,7 +33830,8 @@
     "spells": [],
     "source": {
       "book": "livre-de-base",
-      "page": 306
+      "page": 306,
+      "note": "LDB 70 l.24"
     },
     "purchase": {
       "price": {
@@ -33838,7 +33876,8 @@
     "spells": [],
     "source": {
       "book": "livre-de-base",
-      "page": 306
+      "page": 306,
+      "note": "LDB 70 l.26"
     },
     "purchase": {
       "price": {
@@ -33882,7 +33921,8 @@
     "spells": [],
     "source": {
       "book": "livre-de-base",
-      "page": 306
+      "page": 306,
+      "note": "LDB 70 l.27"
     },
     "appearance": {
       "species": "vers"
@@ -34614,6 +34654,7 @@
       },
       {
         "id": "focalisation",
+        "choix": true,
         "value": 45
       },
       {
@@ -34882,7 +34923,8 @@
     "spells": [],
     "source": {
       "book": "vents-de-la-magie",
-      "page": 213
+      "page": 213,
+      "note": "VDM 15 l.159"
     },
     "appearance": {
       "species": "horreur-bleue",
@@ -111071,6 +111113,7 @@
       },
       {
         "id": "voile",
+        "choix": true,
         "value": 42
       }
     ],
@@ -111097,7 +111140,8 @@
     "spells": [],
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 82
+      "page": 82,
+      "note": "MSRC 14 l.112"
     },
     "appearance": {
       "species": "humain"
@@ -111207,6 +111251,7 @@
       },
       {
         "id": "voile",
+        "choix": true,
         "value": 51
       }
     ],
@@ -111257,7 +111302,8 @@
     "spells": [],
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 83
+      "page": 83,
+      "note": "MSRC 14 l.131"
     },
     "appearance": {
       "species": "humain"

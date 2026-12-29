@@ -411,8 +411,7 @@ export const traitsRetiresSchema = z.array(idDe('trait', undefined, { nue: true 
 
 /** `TalentRef` (`src/data/index.ts`) — référence au catalogue (`idDe`) + niveau facultatif (« Maîtrise du combat 2 »).
  *  Porte UNIQUE de la forme `{id, spec?, times?}` : `creatures`, le statbloc de scène et le profil de
- *  PNJ embarqué en dépendent. `refusDeSpec` juge sa spécialisation. Un Talent sans catalogue peut
- *  porter un texte d'instance (#1621).
+ *  PNJ embarqué en dépendent. `refusDeSpec` juge sa spécialisation.
  *  Les trois clés sont ÉCRITES, jamais épandues d'un autre schéma : le mesureur de redéclarations lit
  *  les littéraux par AST et ne résout pas un spread — la forme épandue lui présenterait la signature
  *  `times` seule, qu'il attribuerait à ce schéma sur tout littéral à clé `times` unique. */
@@ -421,7 +420,7 @@ export const talentRefSchema = nommerChamps(affinerAvecCatalogues(z.strictObject
   return (r, ctx) => {
     if (r.spec === undefined) return;
     const refus = specialisations.refus(r.id, r.spec);
-    if (refus === null || refus === 'nonSpecialisable') return;
+    if (refus === null) return;
     ctx.addIssue({ code: 'custom', path: ['spec'], message: specialisations.message(r.id, r.spec, refus, false) });
   };
 }), { id: { label: "identifiant" }, spec: { label: "spécialisation" }, times: { label: "multiplicateur" } });
@@ -669,6 +668,8 @@ type FormeSansTexte<O = ObjetDeCatalogue> =
 /** Plusieurs objets dotés gravés de la même rune au choix. DPG 20 l.608 ; DPG 34 l.119 */
 type LotGrave = { lot: ObjetDeCreature[]; qualityChoice: ClasseDeRune };
 type LotDeDotation = { lot: (ObjetDeCreature | DotationDePossession)[] };
+type FormeDeCarriere = Exclude<FormeDeDotation, DotationDeTexte> | JokerDObjetMagique | LotGrave;
+type DotationDeCarriere = FormeDeCarriere | Parmi<1, FormeDeCarriere | LotDeDotation>;
 type DotationSansTexte = FormeSansTexte | Parmi<1, FormeSansTexte>;
 type DotationDeTexte = z.infer<typeof dotationDeTexteSchema>;
 type FormeDeDotation<O = ObjetDeCatalogue> = FormeSansTexte<O> | JokerDeDotation | DotationDeTexte | DotationDeMention;
@@ -681,6 +682,10 @@ const jokerDeDotationSchema = nommerNoeud(nommerChamps(z.strictObject({
   qualityChoice: z.literal('qualite').optional(),
 }), { wildcard: { label: "choix libre" }, groupe: { label: "Groupe d’armes" }, qualityChoice: { label: 'qualité au choix' } }), { label: 'arme au choix' });
 type JokerDeDotation = z.infer<typeof jokerDeDotationSchema>;
+
+/** Un objet magique au choix, ou une arme magique (`objetsMagiquesChoisissables`). LDB 08 l.2470 ; ADE II 04 l.21 ; HEPG 26 l.17 */
+const jokerDObjetMagiqueSchema = nommerNoeud(nommerChamps(z.strictObject({ wildcard: enumNomme({ objetMagique: 'un objet magique', armeMagique: 'une arme magique' }) }), { wildcard: { label: 'choix libre' } }), { label: 'objet magique au choix' });
+type JokerDObjetMagique = z.infer<typeof jokerDObjetMagiqueSchema>;
 
 /** Plusieurs objets ou possessions dotés ENSEMBLE, option d'un « 1 parmi » : ni emplacement, ni somme, ni mention, ni texte. */
 const lotDeDotationSchema = nommerNoeud(nommerChamps(z.strictObject({
@@ -712,16 +717,16 @@ function formesDeDotation<F, O = never, D = never>(
 
 /** Dotation sans texte, mention, joker ni lot : `classes.json`. LDB 05 l.552 ; #4053 */
 export const dotationSansTexteSchema: z.ZodType<DotationSansTexte> = formesDeDotation<FormeSansTexte>([dotationDeCatalogueSchema, dotationDePossessionSchema, sommeSchema]);
-/** `TrappingRef` — dotation de `careerLevels.json` (`trappingRefSchema`), l'annotation de ce schéma récursif : par id
+/** `TrappingRef` — dotation d'une carrière (`trappingRefSchema`) ou d'une créature (`possessionDeCreatureSchema`) : par id
  *  de catalogue (+ quantité, + Atouts ATTACHÉS `qualities` ou emplacement « Atouts au choix » `qualityChoice`, sa classe de qualité — LDB 60 l.7 ; LDB 60 l.11),
- *  texte narratif hors catalogue (+ quantité), dotation de POSSESSION (`dotationDePossessionSchema`,
+ *  texte narratif hors catalogue (+ quantité, d'une créature seule), dotation de POSSESSION (`dotationDePossessionSchema`,
  *  véhicule ou bête — SOCLE POSSESSIONS #615/#617 §9), somme d'argent (`sommeSchema`), mention par nature
  *  (`dotationDeMentionSchema`), « 1 parmi » (`pick`, `{ pick: 1, of }`, RÉCURSIF, EN MIROIR d'`advancementRefSchema`,
- *  dont une option peut aussi être un lot `{ lot }`), ou joker d'arme (`wildcard`, + `groupe`, + `qualityChoice`). Composé
+ *  dont une option peut aussi être un lot `{ lot }`), ou joker (`wildcard`) : d'arme (+ `groupe`, + `qualityChoice`) ou, d'une carrière seule, d'objet magique. Composé
  *  par `careerLevels`/`creatures` ; `classes` compose `dotationSansTexteSchema`, sans texte, mention, joker ni lot. Sa `spec` est la PRÉCISION imprimée d'un
  *  objet, que le pool de son trapping (`specsSource`) ne juge pas ; seul l'objet donné (`objetDonneSpecialisableSchema`)
  *  y désigne une entrée de ce pool. */
-export type TrappingRef = FormeDeDotation | LotGrave | Parmi<1, FormeDeDotation | LotGrave | LotDeDotation>;
+export type TrappingRef = FormeDeCarriere | DotationDeTexte | Parmi<1, FormeDeCarriere | DotationDeTexte | LotDeDotation>;
 /** Un échange de dotations : ce qu'il vise (des objets, les armes de Groupes, des bêtes), et ce que le joueur peut
  *  recevoir à la place, une arme et sa munition en lot. DPG 20 l.31-43 */
 export const echangeDeDotationSchema = structureDuDomaine(nommerChamps(z.strictObject({
@@ -734,13 +739,12 @@ export const echangeDeDotationSchema = structureDuDomaine(nommerChamps(z.strictO
 }, { label: 'échange de dotation' }), { raison: 'l’échange qu’une race offre sur les dotations d’une carrière, que seule la race déclare', ticket: 7493 });
 export type EchangeDeDotation = z.infer<typeof echangeDeDotationSchema>;
 
-const autresFormesDesPossessions = [
-  dotationDeTexteSchema, dotationDeMentionSchema, dotationDePossessionSchema, sommeSchema, jokerDeDotationSchema,
-];
+const formesDuCatalogue = [dotationDeMentionSchema, dotationDePossessionSchema, sommeSchema, jokerDeDotationSchema];
 /** Dotation de `careerLevels.json`. */
-export const trappingRefSchema: z.ZodType<TrappingRef> = formesDeDotation<FormeDeDotation | LotGrave, LotDeDotation>(
-  [dotationDeCatalogueSchema, ...autresFormesDesPossessions, lotGraveSchema], [lotDeDotationSchema],
+export const trappingRefSchema: z.ZodType<DotationDeCarriere> = formesDeDotation<FormeDeCarriere, LotDeDotation>(
+  [dotationDeCatalogueSchema, ...formesDuCatalogue, jokerDObjetMagiqueSchema, lotGraveSchema], [lotDeDotationSchema],
 );
+const autresFormesDesPossessions = [dotationDeTexteSchema, ...formesDuCatalogue];
 
 const dotationDObjetDeCreature = dotationDObjet(objetDeCatalogueSansApparence);
 const dotationDirecteDeCreature = dotationDObjet(objetDeCatalogueSansApparence, idDe('trapping', undefined, { portee: OBJETS_DU_PROJET }));

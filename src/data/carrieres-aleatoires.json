@@ -2690,7 +2690,7 @@
     "source": {
       "book": "middenheim",
       "page": 148,
-      "note": "Tableau des Classes et Carrières aléatoires, Middenheim 09 l.13-46 (folio 148), l.65-98 (folio 149)"
+      "note": "Tableau des Classes et Carrières aléatoires, MCLB 09 l.13-46 (folio 148), l.65-98 (folio 149)"
     },
     "tableauDuLdb": true,
     "maison": "Seconds jets d’AA 02 l.109 et de VDM 03 l.17 étendus à cette colonne : les Carrières y sont « toutes communes à l’Empire » (AA 02 l.111) et « les Middenlanders ont le même type d’occupation que les Reiklanders » (Middenheim 09 l.51) ; proposé au ticket #3908 (https://github.com/MyEdO/game/issues/3908#issuecomment-6841841671)",
@@ -2994,7 +2994,7 @@
     "source": {
       "book": "middenheim",
       "page": 148,
-      "note": "Tableau des Classes et Carrières aléatoires, Middenheim 09 l.13-46 (folio 148), l.65-98 (folio 149)"
+      "note": "Tableau des Classes et Carrières aléatoires, MCLB 09 l.13-46 (folio 148), l.65-98 (folio 149)"
     },
     "tableauDuLdb": true,
     "maison": "Seconds jets d’AA 02 l.109 et de VDM 03 l.17 étendus à cette colonne : les Carrières y sont « toutes communes à l’Empire » (AA 02 l.111) et « les Middenlanders ont le même type d’occupation que les Reiklanders » (Middenheim 09 l.51) ; proposé au ticket #3908 (https://github.com/MyEdO/game/issues/3908#issuecomment-6841841671)",
@@ -3328,7 +3328,7 @@
     "source": {
       "book": "middenheim",
       "page": 148,
-      "note": "Tableau des Classes et Carrières aléatoires, Middenheim 09 l.13-46 (folio 148), l.65-98 (folio 149)"
+      "note": "Tableau des Classes et Carrières aléatoires, MCLB 09 l.13-46 (folio 148), l.65-98 (folio 149)"
     },
     "tableauDuLdb": true,
     "maison": "Seconds jets d’AA 02 l.109 et de VDM 03 l.17 étendus à cette colonne : les Carrières y sont « toutes communes à l’Empire » (AA 02 l.111) et « les Middenlanders ont le même type d’occupation que les Reiklanders » (Middenheim 09 l.51) ; proposé au ticket #3908 (https://github.com/MyEdO/game/issues/3908#issuecomment-6841841671)",
@@ -3832,7 +3832,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 64,
+      "page": 63,
       "note": "La classe Côtier, MDG 09 l.9, l.21-30"
     },
     "entries": [
@@ -3938,7 +3938,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 64,
+      "page": 63,
       "note": "La classe Côtier, MDG 09 l.9, l.21-30"
     },
     "entries": [
@@ -4004,7 +4004,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 64,
+      "page": 63,
       "note": "La classe Côtier, MDG 09 l.9, l.21-30"
     },
     "entries": [
@@ -4080,7 +4080,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 64,
+      "page": 63,
       "note": "La classe Côtier, MDG 09 l.9, l.21-30"
     },
     "entries": [
@@ -4156,7 +4156,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 64,
+      "page": 63,
       "note": "La classe Côtier, MDG 09 l.9, l.21-30"
     },
     "entries": [
@@ -5142,7 +5142,7 @@
     "source": {
       "book": "guide-des-nains",
       "page": 53,
-      "note": "Dwarfs at Sea, DPG 19 l.178-185"
+      "note": "Dwarfs at Sea, DPG 19 l.184-191 ; l.178"
     },
     "entries": [
       {
@@ -5475,7 +5475,7 @@
     "source": {
       "book": "guide-des-nains",
       "page": 53,
-      "note": "Dwarfs at Sea, DPG 19 l.178-185"
+      "note": "Dwarfs at Sea, DPG 19 l.184-191 ; l.178"
     },
     "entries": [
       {
@@ -5808,7 +5808,7 @@
     "source": {
       "book": "guide-des-nains",
       "page": 53,
-      "note": "Dwarfs at Sea, DPG 19 l.178-185"
+      "note": "Dwarfs at Sea, DPG 19 l.184-191 ; l.178"
     },
     "entries": [
       {
@@ -6141,7 +6141,7 @@
     "source": {
       "book": "guide-des-nains",
       "page": 53,
-      "note": "Dwarfs at Sea, DPG 19 l.178-185"
+      "note": "Dwarfs at Sea, DPG 19 l.184-191 ; l.178"
     },
     "entries": [
       {
@@ -6474,7 +6474,7 @@
     "source": {
       "book": "guide-des-nains",
       "page": 53,
-      "note": "Dwarfs at Sea, DPG 19 l.178-185"
+      "note": "Dwarfs at Sea, DPG 19 l.184-191 ; l.178"
     },
     "entries": [
       {
@@ -6807,7 +6807,7 @@
     "source": {
       "book": "guide-des-nains",
       "page": 53,
-      "note": "Dwarfs at Sea, DPG 19 l.178-185"
+      "note": "Dwarfs at Sea, DPG 19 l.184-191 ; l.178"
     },
     "entries": [
       {
@@ -7140,7 +7140,7 @@
     "source": {
       "book": "guide-des-nains",
       "page": 53,
-      "note": "Dwarfs at Sea, DPG 19 l.178-185"
+      "note": "Dwarfs at Sea, DPG 19 l.184-191 ; l.178"
     },
     "entries": [
       {
@@ -7473,7 +7473,7 @@
     "source": {
       "book": "guide-des-nains",
       "page": 53,
-      "note": "Dwarfs at Sea, DPG 19 l.178-185"
+      "note": "Dwarfs at Sea, DPG 19 l.184-191 ; l.178"
     },
     "entries": [
       {
@@ -7806,7 +7806,7 @@
     "source": {
       "book": "guide-des-nains",
       "page": 53,
-      "note": "Dwarfs at Sea, DPG 19 l.178-185"
+      "note": "Dwarfs at Sea, DPG 19 l.184-191 ; l.178"
     },
     "entries": [
       {
@@ -8139,7 +8139,7 @@
     "source": {
       "book": "guide-des-nains",
       "page": 53,
-      "note": "Dwarfs at Sea, DPG 19 l.178-185"
+      "note": "Dwarfs at Sea, DPG 19 l.184-191 ; l.178"
     },
     "entries": [
       {
@@ -8472,7 +8472,7 @@
     "source": {
       "book": "guide-des-nains",
       "page": 53,
-      "note": "Dwarfs at Sea, DPG 19 l.178-185"
+      "note": "Dwarfs at Sea, DPG 19 l.184-191 ; l.178"
     },
     "entries": [
       {

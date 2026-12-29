@@ -21,10 +21,11 @@ import { adresseDeCreation } from './adresseDeCreation';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { trappingRefLabel } from '../data/schemas/catalogue/libelles';
-import { fabricationAtouts, groupeDeLArme, qualityInstance } from '../data/schemas/catalogue/objets';
+import { fabricationAtouts, groupeDeLArme, qualityInstance, repondAuJoker } from '../data/schemas/catalogue/objets';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { idDe } from '../data/schemas/grammaire/ref';
 import type { QualityRef, TrappingRef } from '../data/schemas/grammaire/reference';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
 const dot = adresseDeCreation.dotation;
 const CARRIERE_FIXTURE = 'artiste';
@@ -302,6 +303,48 @@ describe('valeursDeLEmplacement — le domaine d’une arme au choix', () => {
     const choix = (catalogue: Catalogue) => valeursDeLEmplacement(joker, porteurDeLEspece(fiche, catalogue), catalogue);
 
     expect([a, b, a].map(choix)).toEqual([[id], [], [id]]);
+  });
+});
+
+describe('valeursDeLEmplacement — l’objet magique au choix (LDB 08 l.2470 ; ADE II 04 l.21 ; HEPG 26 l.17)', () => {
+  const table = (id: string, ops: GameOp[][]): EntreeDuDataset<'effectTables'> => ({
+    id, type: 'tables', kind: 'tiree', label: id, die: { n: 1, sides: ops.length }, source,
+    entries: ops.map((o, i) => ({ id: `${id}-${i + 1}`, min: i + 1, max: i + 1, label: `Rangée ${i + 1}`, ops: o })),
+  } as EntreeDuDataset<'effectTables'>);
+  const donne = (id: string, reste: object = {}): GameOp => ({ op: 'giveTrapping', objet: { id }, ...reste } as GameOp);
+  const tire = (id: string): GameOp => ({ op: 'rollTable', table: { id } } as GameOp);
+  const magique = { artefact: { id: 'arme' } } as const;
+  const catMagique = catalogueDeTest({
+    'trappings.json': [
+      { ...arme, ...magique, id: 'lame-runique', label: 'Lame runique' },
+      { ...objet, ...magique, id: 'anneau', label: 'Anneau' },
+      { ...objet, id: 'plume', label: 'Plume' },
+      { ...arme, ...magique, id: 'lame-a-tirer', label: 'Lame à tirer' },
+    ],
+    'tables.json': [
+      table('artefacts-magiques', [[tire('armes'), tire('atouts')], [tire('babioles')]]),
+      table('armes', [[donne('lame-runique')], [donne('lame-a-tirer'), tire('atouts')]]),
+      table('babioles', [[donne('anneau', { count: 2 })], [donne('plume')], [tire('armes')]]),
+      table('atouts', [[]]),
+    ],
+  });
+  const valeurs = (ref: TrappingRef) => valeursDeLEmplacement(emplacementsDeDotation([ref])[0], { size: undefined, groups: [] }, catMagique);
+
+  it('offre chaque objet magique qu’une rangée des tableaux donne entier, sans autre tirage ; une arme magique, les seules armes', () => {
+    expect(valeurs({ wildcard: 'objetMagique' })).toEqual(['lame-runique', 'anneau']);
+    expect(valeurs({ wildcard: 'armeMagique' })).toEqual(['lame-runique']);
+  });
+
+  it('la valeur choisie rend l’objet et sa quantité ; une valeur que le joker n’offre pas le laisse au choix', () => {
+    const resolu = (ref: TrappingRef, id: string) => resolveTrappingChoices([ref], { [dot([0])]: id }, catMagique).map((r) => r.ref);
+    expect(resolu({ wildcard: 'objetMagique' }, 'anneau')).toEqual([{ id: 'anneau', count: { fixed: 2 } }]);
+    expect(resolu({ wildcard: 'objetMagique' }, 'plume')).toEqual([{ wildcard: 'objetMagique' }]);
+    expect(resolu({ wildcard: 'armeMagique' }, 'anneau')).toEqual([{ wildcard: 'armeMagique' }]);
+  });
+
+  it('un objet magique répond à son joker, une arme magique aux deux, une arme ordinaire à aucun', () => {
+    const repond = (id: string) => (['objetMagique', 'armeMagique'] as const).map((wildcard) => repondAuJoker({ wildcard }, id, catMagique));
+    expect(['anneau', 'lame-a-tirer', 'plume'].map(repond)).toEqual([[true, false], [true, true], [false, false]]);
   });
 });
 

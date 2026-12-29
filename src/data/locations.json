@@ -9,7 +9,8 @@
     "desc": "S'érigeant fièrement au cœur du Vieux Monde, le Reikland est la plus riche et la plus puissante des grandes provinces de l'Empire. Réputé pour ses ingénieurs, sorciers et marchands, et pour être le berceau du Culte de Sigmar, c'est un royaume de montagnes grandioses, de rivières sinueuses, de sombres forêts et d'importants centres de commerce. Depuis son trône dans la cité d'Altdorf, l'Empereur Karl Franz Ier règne, non seulement sur le Reikland, mais sur tout l'Empire qui s'étend bien au-delà.\n\nLe Reikland s'étend dans l'ombre des inhospitalières Montagnes Grises. Ses plaines sont entièrement boisées, à l'exception des régions défrichées autour de la multitude de villes et villages prospères de la grande province. Il ne possède pas de littoral, mais le Reik – le plus grand fleuve du Vieux Monde, qui définit la plupart des frontières est et nord du Reikland, est si large et profond que des flottes entières de navires de guerre et de vaisseaux marchands le sillonnent.\n\nUne grande partie des terres bordant le Reik est inondée et marécageuse, avec de vastes étendues de tourbières, de marais et de plaines boueuses et dangereuses, dont la plus grande est le marais Grootscher, à la frontière entre le Wasteland et l'Ouest. Plus à l'intérieur des terres, le Reikland s'élève vers les collines escarpées de Skaag et les Hägercrybs hantées, deux hautes terres boisées qui dissimulent des régions isolées presque épargnées par la main de l'homme. Les forêts finissent par s'évanouir tandis que la terre s'élève vers les Montagnes Grises, la frontière naturelle du Reikland avec la Bretonnie au sud, et s'ouvre sur une vaste étendue de collines fertiles et de prairies connues sous le nom de Vorbergland.",
     "source": {
       "book": "livre-de-base",
-      "page": 267
+      "page": 267,
+      "note": "LDB 52 l.22"
     }
   },
   {
@@ -201,7 +202,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 269
+      "page": 268
     }
   },
   {
@@ -1212,7 +1213,8 @@
     },
     "source": {
       "book": "archives-de-l-empire-1",
-      "page": 14
+      "page": 14,
+      "note": "ADE I 01 l.289"
     }
   },
   {
@@ -1230,7 +1232,8 @@
     },
     "source": {
       "book": "archives-de-l-empire-1",
-      "page": 14
+      "page": 14,
+      "note": "ADE I 01 l.291"
     }
   },
   {
@@ -1248,7 +1251,8 @@
     },
     "source": {
       "book": "archives-de-l-empire-1",
-      "page": 14
+      "page": 14,
+      "note": "ADE I 01 l.289"
     }
   },
   {
@@ -1266,7 +1270,8 @@
     },
     "source": {
       "book": "archives-de-l-empire-1",
-      "page": 14
+      "page": 14,
+      "note": "ADE I 01 l.289"
     }
   },
   {
@@ -1284,7 +1289,8 @@
     },
     "source": {
       "book": "archives-de-l-empire-1",
-      "page": 14
+      "page": 14,
+      "note": "ADE I 01 l.291"
     }
   },
   {
@@ -1302,7 +1308,8 @@
     },
     "source": {
       "book": "archives-de-l-empire-1",
-      "page": 14
+      "page": 14,
+      "note": "ADE I 01 l.289"
     }
   },
   {
@@ -1320,7 +1327,8 @@
     },
     "source": {
       "book": "archives-de-l-empire-1",
-      "page": 14
+      "page": 14,
+      "note": "ADE I 01 l.291"
     }
   },
   {
@@ -1338,7 +1346,8 @@
     },
     "source": {
       "book": "archives-de-l-empire-1",
-      "page": 14
+      "page": 14,
+      "note": "ADE I 01 l.289"
     }
   },
   {
@@ -1356,7 +1365,8 @@
     },
     "source": {
       "book": "archives-de-l-empire-1",
-      "page": 14
+      "page": 14,
+      "note": "ADE I 01 l.289"
     }
   },
   {
@@ -1374,7 +1384,8 @@
     },
     "source": {
       "book": "archives-de-l-empire-1",
-      "page": 14
+      "page": 14,
+      "note": "ADE I 01 l.289"
     }
   },
   {
@@ -1392,7 +1403,8 @@
     },
     "source": {
       "book": "archives-de-l-empire-1",
-      "page": 14
+      "page": 14,
+      "note": "ADE I 01 l.289"
     }
   },
   {
@@ -1442,7 +1454,8 @@
     },
     "source": {
       "book": "ennemi-dans-l-ombre",
-      "page": 130
+      "page": 130,
+      "note": "EDO 10 l.386"
     }
   },
   {
@@ -1460,7 +1473,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 26
+      "page": 26,
+      "note": "LDB 05 l.60"
     }
   },
   {
@@ -1478,7 +1492,8 @@
     },
     "source": {
       "book": "boite-d-initiation",
-      "page": 14
+      "page": 14,
+      "note": "BI 07 l.184"
     }
   },
   {
@@ -1496,7 +1511,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 278
+      "page": 278,
+      "note": "LDB 55 l.5"
     }
   },
   {
@@ -1528,7 +1544,8 @@
     },
     "source": {
       "book": "aventures-a-ubersreik-1",
-      "page": 125
+      "page": 125,
+      "note": "AU1 22 l.33"
     }
   },
   {
@@ -1546,7 +1563,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 271
+      "page": 271,
+      "note": "LDB 53 l.50"
     }
   },
   {
@@ -1564,7 +1582,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 271
+      "page": 271,
+      "note": "LDB 53 l.50"
     }
   },
   {
@@ -1582,7 +1601,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 271
+      "page": 271,
+      "note": "LDB 53 l.50"
     }
   },
   {
@@ -1838,7 +1858,8 @@
     "suffix": null,
     "source": {
       "book": "archives-de-l-empire-1",
-      "page": 14
+      "page": 14,
+      "note": "ADE I 01 l.301"
     }
   },
   {
@@ -1940,7 +1961,8 @@
     "provenanceDeLaTaille": {
       "source": {
         "book": "livre-de-base",
-        "page": 286
+        "page": 286,
+        "note": "LDB 55 l.221"
       }
     },
     "descRef": {
@@ -2009,7 +2031,8 @@
     },
     "source": {
       "book": "l-enfer-deferle-sur-hallt",
-      "page": 10
+      "page": 10,
+      "note": "EDSH 06 l.17"
     }
   },
   {
@@ -2027,7 +2050,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 66
+      "page": 66,
+      "note": "LDB 08 l.894"
     }
   },
   {
@@ -2049,7 +2073,8 @@
     },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 75
+      "page": 75,
+      "note": "MSRC 13 l.206"
     }
   },
   {
@@ -2067,7 +2092,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 277
+      "page": 277,
+      "note": "LDB 54 l.56"
     }
   },
   {
@@ -2085,7 +2111,8 @@
     },
     "source": {
       "book": "boite-d-initiation",
-      "page": 4
+      "page": 4,
+      "note": "BI 02 l.174"
     }
   },
   {
@@ -2107,7 +2134,8 @@
     },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 75
+      "page": 75,
+      "note": "MSRC 13 l.189"
     }
   },
   {
@@ -2125,7 +2153,8 @@
     },
     "source": {
       "book": "monuments-du-reikland",
-      "page": 11
+      "page": 11,
+      "note": "MDR 04 l.169"
     }
   },
   {
@@ -2143,7 +2172,8 @@
     },
     "source": {
       "book": "monuments-du-reikland",
-      "page": 11
+      "page": 11,
+      "note": "MDR 04 l.171"
     }
   },
   {
@@ -2161,7 +2191,8 @@
     },
     "source": {
       "book": "altdorf-couronne-de-l-empire",
-      "page": 173
+      "page": 173,
+      "note": "ACE 07 l.569"
     }
   },
   {
@@ -2179,7 +2210,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 25
+      "page": 25,
+      "note": "LDB 05 l.23"
     }
   },
   {
@@ -2195,7 +2227,8 @@
     "provenanceDeLaTaille": {
       "source": {
         "book": "mort-sur-le-reik",
-        "page": 39
+        "page": 39,
+        "note": "MSR 05 l.33"
       }
     },
     "descRef": {
@@ -2260,7 +2293,8 @@
     },
     "source": {
       "book": "zoo-imperial",
-      "page": 52
+      "page": 52,
+      "note": "ZI 05 l.197"
     }
   },
   {
@@ -2560,7 +2594,8 @@
     "suffix": null,
     "source": {
       "book": "livre-de-base",
-      "page": 284
+      "page": 284,
+      "note": "LDB 55 l.167"
     },
     "taille": 4,
     "provenanceDeLaTaille": {
@@ -2613,7 +2648,8 @@
     "suffix": null,
     "source": {
       "book": "livre-de-base",
-      "page": 270
+      "page": 270,
+      "note": "LDB 53 l.17"
     },
     "taille": 4,
     "provenanceDeLaTaille": {

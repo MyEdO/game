@@ -2055,7 +2055,8 @@
     "nonCumulable": true,
     "source": {
       "book": "livre-de-base",
-      "page": 169
+      "page": 169,
+      "note": "LDB 16 l.111"
     },
     "persistsAfterCombat": true,
     "delitDeLeFrapper": true,
@@ -2182,7 +2183,8 @@
     "desc": "Vous avez reçu un coup sur la tête, ou êtes désorienté ou confus ; vos oreilles bourdonnent et plus rien n'a vraiment de sens.\n\nVous êtes incapable d'effectuer votre Action au cours de votre tour et vous ne pouvez vous déplacer que de la moitié de votre Mouvement. Vous pouvez vous défendre lors des Tests opposés – mais pas ceux qui utilisent Langue (Magick). Vous subissez également une pénalité de -10 à tous les Tests, et tout adversaire qui tente de vous frapper en Combat au Corps à corps gagne +1 Avantage avant d'effectuer son attaque.\n\nÀ la fin de chaque Round, vous pouvez tenter un Test de Résistance Intermédiaire (+0). Sur un succès, retirez 1 État Sonné, et chaque DR obtenu permet de retirer 1 État Sonné supplémentaire.\n\nUne fois débarrassé de tout État Sonné, gagnez 1 État Exténué si vous n'en possédez pas déjà.",
     "source": {
       "book": "livre-de-base",
-      "page": 169
+      "page": 169,
+      "note": "LDB 16 l.121"
     },
     "maison": "hors combat, chaque Round écoulé retire 1 État Sonné, sans Test : arbitrage de Clément du 2026-12-06 (#6156), calque de Brisé caché (LDB 16 l.56) et d'Exténué retiré par Round de repos (LDB 16 l.101).",
     "passive": [
@@ -2715,7 +2717,8 @@
     "label": "Voie d'eau",
     "source": {
       "book": "mer-des-griffes",
-      "page": 117
+      "page": 117,
+      "note": "MDG 13 l.670"
     },
     "desc": "Un vaisseau percé d'une Voie d'eau prend l'eau : à chaque Round, l'Indice (le nombre de pions de cet État) s'ajoute au cumul d'Inondation du navire (MDG 13). L'équipage peut écoper — un Test de Force Intermédiaire (+0) retire 1 au cumul par DR positif.",
     "effects": [
@@ -2762,7 +2765,8 @@
     "label": "Inondation",
     "source": {
       "book": "mer-des-griffes",
-      "page": 124
+      "page": 117,
+      "note": "MDG 13 l.672"
     },
     "desc": "Cumul d'eau embarquée d'un navire (MDG 13). Quand il atteint la MOITIÉ de l'Endurance du vaisseau, celui-ci est alourdi par l'eau (−1 M, −1 DR aux Tests de Navigation) ; quand il atteint l'Endurance du vaisseau, il COULE.",
     "effects": [
@@ -2937,7 +2941,8 @@
     "label": "Alourdi par l’eau",
     "source": {
       "book": "mer-des-griffes",
-      "page": 124
+      "page": 117,
+      "note": "MDG 13 l.672"
     },
     "desc": "Le navire est alourdi par l'eau embarquée (Inondation ≥ moitié de l'Endurance, MDG 13) : −1 M et −1 DR à tous les Tests de Navigation, jusqu'à ce que la voie d'eau soit réparée et la cale écopée.",
     "passive": [
@@ -2996,7 +3001,8 @@
     "label": "Naufrage",
     "source": {
       "book": "mer-des-griffes",
-      "page": 124
+      "page": 117,
+      "note": "MDG 13 l.674"
     },
     "desc": "L'Inondation a atteint l'Endurance du navire : le vaisseau COULE (MDG 13).",
     "marqueCouleur": "#2a5a90",
@@ -3008,7 +3014,8 @@
     "label": "Dérive",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 29
+      "page": 29,
+      "note": "MSRC 07 l.78"
     },
     "desc": "Le gréement ou les rames sont hors d'usage (Critique de bateau fluvial, MSRC 7) : tant qu'ils ne sont pas réparés ou remplacés, le bateau ne peut que se laisser dériver.",
     "marqueCouleur": "#6aa0c0",
@@ -3027,7 +3034,8 @@
     "label": "Gouvernail brisé",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 29
+      "page": 29,
+      "note": "MSRC 07 l.86"
     },
     "desc": "Le gouvernail a volé en éclat (Critique de bateau fluvial, MSRC 7) : tant qu'il n'est pas réparé, tous les Tests de Navigation pour diriger le bateau sont Très Difficiles (–30).",
     "marqueCouleur": "#a07040",

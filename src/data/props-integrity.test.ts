@@ -295,8 +295,9 @@ describe('validatePropCatalog — invariants de données du décor', () => {
     const valeur = { light: { radiusM: 4 }, cover: 'moyenne', opaque: true, corruptionExposure: 'mineure' }[champ];
     const nu = { id: 'x', type: 'props', label: 'X d’épreuve', solid: true, volume: RECETTE_MINIMALE, [champ]: valeur, ...(champ === 'opaque' ? { cover: 'totale' } : {}) };
     expect(() => jugerSousCatalogue(catalogueDuProcessus(), () => propsSchema.parse([nu]))).toThrow(/sans provenance/);
-    // Les DEUX régimes passent : le folio quand il en existe un, l'arbitrage sinon.
-    expect(() => jugerSousCatalogue(catalogueDuProcessus(), () => propsSchema.parse([{ ...nu, maison: 'valeur maison d’épreuve' }]))).not.toThrow();
+    // Un arbitrage maison cite la page dont il s'écarte ; un folio seul suffit.
+    expect(() => jugerSousCatalogue(catalogueDuProcessus(), () => propsSchema.parse([{ ...nu, maison: 'valeur maison d’épreuve' }]))).toThrow(/maison sans source/);
+    expect(() => jugerSousCatalogue(catalogueDuProcessus(), () => propsSchema.parse([{ ...nu, maison: 'valeur maison d’épreuve', source: { book: 'livre-de-base', page: 308 } }]))).not.toThrow();
     expect(() => jugerSousCatalogue(catalogueDuProcessus(), () => propsSchema.parse([{ ...nu, source: { book: 'livre-de-base', page: 308 } }]))).not.toThrow();
     // Un `maison` VIDE ne dit aucune raison : il ne vaut pas provenance.
     expect(() => jugerSousCatalogue(catalogueDuProcessus(), () => propsSchema.parse([{ ...nu, maison: '' }]))).toThrow(/sans provenance/);
