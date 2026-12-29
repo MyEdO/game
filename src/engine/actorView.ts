@@ -30,7 +30,7 @@ import { isProfane } from './corruption';
 import type { ActorView, ConditionCtx } from './flowCore';
 import { effectiveTalents } from './talentEffects';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
-import { estNavire, excesDeProfondeur } from './coque';
+import { estNavire, excesDeProfondeur, matsDuNavire, METRES_PAR_PIED } from './coque';
 import { estAVoiles } from './shipBuild';
 import { competencesTenues } from './competencesTenues';
 import { possesses, skillBaseValue } from './skills';
@@ -82,7 +82,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   };
   champParesseux(vue, 'sorts', () => sortsConnus(c, cat));
   champParesseux(vue, 'objetsAgissants', () => effetsAgissants(c).flatMap((e) => (e.source?.kind === 'objet' ? [e.source.id] : [])));
-  champParesseux(vue, 'effetsDurables', () => effetsAgissants(c).flatMap((e) => (e.effectId ? [{ effet: e.effectId, surLeSort: e.surLeSort }] : [])));
+  champParesseux(vue, 'effetsDurables', () => effetsAgissants(c).flatMap((e) => (e.effectId ? [{ effet: e.effectId, surLeSort: e.surLeSort, localisation: e.localisation }] : [])));
   champParesseux(vue, 'sequelles', () => (c.traumas ?? []).flatMap((x) => (x.traumaId ? [x.traumaId] : [])));
   // `aPassifVisible` rebalaie tout le collecteur `passiveMods` (séquelles, maladies, faim/soif, ivresse…).
   champParesseux(vue, 'visiblePassive', () => aPassifVisible(c, cat));
@@ -100,7 +100,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   vue.possede = (ref) => possedees(ref).length > 0;
   champParesseux(vue, 'armureDuCorps', () => sourcesDArmureA(c, 'corps', cat).filter((a) => a.portee).reduce((n, a) => n + a.pa, 0));
   champParesseux(vue, 'armureDeMetal', () => LOCALISATIONS_DE_COUP.flatMap((loc) => sourcesDArmureA(c, loc, cat)).filter((a) => a.portee && a.matiere === 'metal').reduce((n, a) => n + a.pa, 0));
-  champParesseux(vue, 'altitude', () => altitudeDe(c, cat));
+  champParesseux(vue, 'altitude', () => Math.max(altitudeDe(c, cat), (c.altitude ?? 0) * METRES_PAR_PIED));
   champParesseux(vue, 'enCourse', () => (c.aCouru ? 1 : 0));
   champParesseux(vue, 'meilleureArme', () => Math.max(0, ...c.weapons.map((w) => effectiveWeaponDamage(w, { bf: 0, passif: 0 }, cat))));
   champParesseux(vue, 'armesAPoudre', () => c.weapons.filter((w) => armeAPoudre(w, cat)).length);
@@ -121,6 +121,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   champParesseux(vue, 'mouvement', () => effectiveMovement(c, cat));
   vue.altitudeEnPieds = c.altitude ?? 0;
   champParesseux(vue, 'excesDeProfondeur', () => excesDeProfondeur(c, cat));
+  champParesseux(vue, 'mats', () => matsDuNavire(c, cat));
   if (c.career) {
     vue.statut = (devant) => actorStatus(c, cat, devant);
     champParesseux(vue, 'echelonDeStatut', () => ECHELONS_DE_STATUT.indexOf(actorStatus(c, cat).tier));

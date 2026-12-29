@@ -421,6 +421,7 @@ export const CONCEPTS: readonly Concept[] = [
       { sig: 'n,sides', statut: 'cible' },
       { sig: 'n,plus,sides', statut: 'cible' },
       { sig: 'fois,n,plus,sides', statut: 'cible' },
+      { sig: 'n,relanceAuMax,sides', statut: 'cible', note: 'le dé qui en appelle un autre à son maximum, CRB 067 l.436' },
     ],
     noyau: ['n', 'sides'],
   },

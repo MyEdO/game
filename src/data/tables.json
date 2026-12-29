@@ -3459,8 +3459,22 @@
         "label": "Morrslieb",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "**Morrslieb** — Malheur, Chaos. Tests de Perception. Inversé : Tests pour résister à la Corruption."
+            "op": "effetDurable",
+            "effet": "augure-morrslieb",
+            "sansEcheance": true,
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "perception"
+                  }
+                ],
+                "usage": "prochain"
+              }
+            ]
           }
         ]
       },
@@ -3471,8 +3485,22 @@
         "label": "Morr",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "**Morr** — Mort, Rêves. Tests d'Intuition. Inversé : Intuition."
+            "op": "effetDurable",
+            "effet": "augure-morr",
+            "sansEcheance": true,
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "intuition"
+                  }
+                ],
+                "usage": "prochain"
+              }
+            ]
           }
         ]
       },
@@ -3483,8 +3511,44 @@
         "label": "Ulric",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "**Ulric** — Bataille, Loups, Hiver. Tests d'Emprise sur les animaux, Résistance, Survie en extérieur. Inversé : Tests de Projectiles (Poudre noire). Tests pour résister à Préjugé ou à Animosité."
+            "op": "effetDurable",
+            "effet": "augure-ulric",
+            "sansEcheance": true,
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "emprise-sur-les-animaux"
+                  }
+                ],
+                "usage": "prochain"
+              },
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "resistance"
+                  }
+                ],
+                "usage": "prochain"
+              },
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "survie-en-exterieur"
+                  }
+                ],
+                "usage": "prochain"
+              }
+            ]
           }
         ]
       },
@@ -3495,8 +3559,33 @@
         "label": "La Tour",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "**La Tour** — Orgueil, Menace cachée. Subornation, Discrétion Inversé : Perception."
+            "op": "effetDurable",
+            "effet": "augure-la-tour",
+            "sansEcheance": true,
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "subornation"
+                  }
+                ],
+                "usage": "prochain"
+              },
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "discretion"
+                  }
+                ],
+                "usage": "prochain"
+              }
+            ]
           }
         ]
       },
@@ -3507,8 +3596,22 @@
         "label": "Sigmar",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "**Sigmar** — Victoire, Unité, Espoir. Test de Commandement. Inversé : Focalisation"
+            "op": "effetDurable",
+            "effet": "augure-sigmar",
+            "sansEcheance": true,
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "commandement"
+                  }
+                ],
+                "usage": "prochain"
+              }
+            ]
           }
         ]
       },
@@ -3519,8 +3622,29 @@
         "label": "Le Marteau Légendaire",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "**Le Marteau Légendaire** — Défier le Mal. Tests de Corps à corps (au choix). Tests pour résister à la Corruption. Inversé : Projectiles (au choix), Charme."
+            "op": "effetDurable",
+            "effet": "augure-le-marteau-legendaire",
+            "sansEcheance": true,
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "corps-a-corps"
+                  }
+                ],
+                "usage": "prochain"
+              },
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "menace": "corruption",
+                "usage": "prochain"
+              }
+            ]
           }
         ]
       },
@@ -3531,8 +3655,34 @@
         "label": "Verena",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "**Verena** — Justice, Sagesse. Tests de Charme pour convaincre une personne de la vérité. Savoir (au choix). Inversé : Crochetage, Escamotage, Focalisation (Ulgu)."
+            "op": "effetDurable",
+            "effet": "augure-verena",
+            "sansEcheance": true,
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "charme"
+                  }
+                ],
+                "contexte": "veracite",
+                "usage": "prochain"
+              },
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "savoir"
+                  }
+                ],
+                "usage": "prochain"
+              }
+            ]
           }
         ]
       },
@@ -3543,8 +3693,30 @@
         "label": "Blitzbeil",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "**Blitzbeil** — Force, Férocité. Tests pour entrer en Frénésie. Corps à corps (Base). Inversé : Ragot, Marchandage."
+            "op": "effetDurable",
+            "effet": "augure-blitzbeil",
+            "sansEcheance": true,
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "contexte": "frenesie",
+                "usage": "prochain"
+              },
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "corps-a-corps",
+                    "spec": "base"
+                  }
+                ],
+                "usage": "prochain"
+              }
+            ]
           }
         ]
       },
@@ -3555,8 +3727,24 @@
         "label": "Le Donjon",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "**Le Donjon** — Courage, Sécurité. Tests de Corps à corps (Base) pour s'opposer à des attaques. Inversé : Athlétisme, Escalade."
+            "op": "effetDurable",
+            "effet": "augure-le-donjon",
+            "sansEcheance": true,
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "corps-a-corps",
+                    "spec": "base"
+                  }
+                ],
+                "contexte": "oppositionDeMelee",
+                "usage": "prochain"
+              }
+            ]
           }
         ]
       },
@@ -3567,8 +3755,392 @@
         "label": "Le Démon",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "**Le Démon** — Manipulation, Danger. Tests de Focalisation, Charme, Langue (Magick). Inversé : Commandement."
+            "op": "effetDurable",
+            "effet": "augure-le-demon",
+            "sansEcheance": true,
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "focalisation"
+                  }
+                ],
+                "usage": "prochain"
+              },
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "charme"
+                  }
+                ],
+                "usage": "prochain"
+              },
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "langue",
+                    "spec": "magick"
+                  }
+                ],
+                "usage": "prochain"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "vdm-symboles-augure-inverses",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Tableau des Symboles inversés — Augure",
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 45,
+      "note": "VDM 03 « TABLEAU DES SYMBOLES »"
+    },
+    "stake": {
+      "key": {
+        "dataset": "combat",
+        "kind": "vdm-symbole-augure"
+      }
+    },
+    "entries": [
+      {
+        "id": "morrslieb-inverse",
+        "min": 1,
+        "max": 1,
+        "label": "Morrslieb inversé",
+        "ops": [
+          {
+            "op": "effetDurable",
+            "effet": "augure-morrslieb-inverse",
+            "sansEcheance": true,
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": -1,
+                "unite": "dr",
+                "menace": "corruption",
+                "usage": "prochain"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "morr-inverse",
+        "min": 2,
+        "max": 2,
+        "label": "Morr inversé",
+        "ops": [
+          {
+            "op": "effetDurable",
+            "effet": "augure-morr-inverse",
+            "sansEcheance": true,
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": -1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "intuition"
+                  }
+                ],
+                "usage": "prochain"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ulric-inverse",
+        "min": 3,
+        "max": 3,
+        "label": "Ulric inversé",
+        "ops": [
+          {
+            "op": "effetDurable",
+            "effet": "augure-ulric-inverse",
+            "sansEcheance": true,
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": -1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "projectiles",
+                    "spec": "poudre-noire"
+                  }
+                ],
+                "usage": "prochain"
+              },
+              {
+                "op": "testMod",
+                "amount": -1,
+                "unite": "dr",
+                "psychTypes": [
+                  "prejuge",
+                  "animosite"
+                ],
+                "usage": "prochain",
+                "contexte": "psych"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "la-tour-inverse",
+        "min": 4,
+        "max": 4,
+        "label": "La Tour inversé",
+        "ops": [
+          {
+            "op": "effetDurable",
+            "effet": "augure-la-tour-inverse",
+            "sansEcheance": true,
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": -1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "perception"
+                  }
+                ],
+                "usage": "prochain"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sigmar-inverse",
+        "min": 5,
+        "max": 5,
+        "label": "Sigmar inversé",
+        "ops": [
+          {
+            "op": "effetDurable",
+            "effet": "augure-sigmar-inverse",
+            "sansEcheance": true,
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": -1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "focalisation"
+                  }
+                ],
+                "usage": "prochain"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "le-marteau-legendaire-inverse",
+        "min": 6,
+        "max": 6,
+        "label": "Le Marteau Légendaire inversé",
+        "ops": [
+          {
+            "op": "effetDurable",
+            "effet": "augure-le-marteau-legendaire-inverse",
+            "sansEcheance": true,
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": -1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "projectiles"
+                  }
+                ],
+                "usage": "prochain"
+              },
+              {
+                "op": "testMod",
+                "amount": -1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "charme"
+                  }
+                ],
+                "usage": "prochain"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "verena-inverse",
+        "min": 7,
+        "max": 7,
+        "label": "Verena inversé",
+        "ops": [
+          {
+            "op": "effetDurable",
+            "effet": "augure-verena-inverse",
+            "sansEcheance": true,
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": -1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "crochetage"
+                  }
+                ],
+                "usage": "prochain"
+              },
+              {
+                "op": "testMod",
+                "amount": -1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "escamotage"
+                  }
+                ],
+                "usage": "prochain"
+              },
+              {
+                "op": "testMod",
+                "amount": -1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "focalisation",
+                    "spec": "ombres"
+                  }
+                ],
+                "usage": "prochain"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "blitzbeil-inverse",
+        "min": 8,
+        "max": 8,
+        "label": "Blitzbeil inversé",
+        "ops": [
+          {
+            "op": "effetDurable",
+            "effet": "augure-blitzbeil-inverse",
+            "sansEcheance": true,
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": -1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "ragot"
+                  }
+                ],
+                "usage": "prochain"
+              },
+              {
+                "op": "testMod",
+                "amount": -1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "marchandage"
+                  }
+                ],
+                "usage": "prochain"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "le-donjon-inverse",
+        "min": 9,
+        "max": 9,
+        "label": "Le Donjon inversé",
+        "ops": [
+          {
+            "op": "effetDurable",
+            "effet": "augure-le-donjon-inverse",
+            "sansEcheance": true,
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": -1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "athletisme"
+                  }
+                ],
+                "usage": "prochain"
+              },
+              {
+                "op": "testMod",
+                "amount": -1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "escalade"
+                  }
+                ],
+                "usage": "prochain"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "le-demon-inverse",
+        "min": 10,
+        "max": 10,
+        "label": "Le Démon inversé",
+        "ops": [
+          {
+            "op": "effetDurable",
+            "effet": "augure-le-demon-inverse",
+            "sansEcheance": true,
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": -1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "commandement"
+                  }
+                ],
+                "usage": "prochain"
+              }
+            ]
           }
         ]
       }

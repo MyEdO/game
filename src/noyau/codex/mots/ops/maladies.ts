@@ -40,7 +40,7 @@ export const MOTS_DES_MALADIES = {
   attenuateSymptom: (o, cat) => t('codex.op.symptomeAttenue', { nom: refLabel('symptoms', { id: o.symptom.id }, undefined, cat) }),
   grantSymptom: (o, cat) => {
     const nom = refLabel('symptoms', { id: o.symptom.id }, undefined, cat);
-    return (o.gravite ? t('codex.op.octroiDeSymptome.echelon', { nom, severite: libelleDeValeur(symptomSeveritySchema, o.gravite) }) : t('codex.op.octroiDeSymptome', { nom })) + pendant(o, cat);
+    return (o.gravite ? t('codex.op.octroiDeSymptome.echelon', { nom, severite: libelleDeValeur(symptomSeveritySchema, o.gravite) }) : t('codex.op.octroiDeSymptome', { nom })) + (o.sansContagion ? t('codex.op.octroiDeSymptome.sansContagion') : '') + pendant(o, cat);
   },
   intoxicate: (o, cat) => {
     const cause = t(o.ivre ? 'codex.op.ivresse.ivre' : o.reussi ? 'codex.op.ivresse.reussi' : 'codex.op.ivresse')

@@ -64,6 +64,7 @@ export const MOTS_DE_LA_FICHE = {
       : o.crewTestType === 'tous' ? t(perte ? 'codex.op.bonusDeDRDEquipage.tous.perd' : 'codex.op.bonusDeDRDEquipage.tous', { n })
         : t(perte ? 'codex.op.bonusDeDRDEquipage.perd' : 'codex.op.bonusDeDRDEquipage', { n, quoi: garanti(testSkillLabel({ crewTestType: o.crewTestType.id }, cat), o.crewTestType.id, 'type de Test d’équipage') }))
     + ('domain' in o && o.domain ? t('codex.op.bonusDeDRDeCompetence.domaine', { domaine: refLabel('domains', { id: o.domain.id }, undefined, cat) }) : '')
+      + ('chaosMagic' in o && o.chaosMagic ? t('codex.op.bonusDeDRDeCompetence.chaos') : '')
     + ('milieux' in o && o.milieux ? t('codex.c.testDActivite.terrain', { milieux: ouLesLibelles('milieux', o.milieux, cat) }) : '')
     + ('contexte' in o && o.contexte ? ` ${libelleDeValeur(contexteDeTestSchema, o.contexte)}` : '')
     + ('surReussite' in o && o.surReussite ? t('codex.op.surReussite') : '')
@@ -76,7 +77,7 @@ export const MOTS_DE_LA_FICHE = {
       + (o.testBrut ? t('codex.op.testBrut') : '') + (o.dansLAire ? t('codex.op.dansLAire') : '') + (o.surReussite ? t('codex.op.surReussite') : '') + pendant(o, cat);
   },
   crewTestMod: (o) => t(o.mod >= 0 ? 'codex.op.modificateurDeTestDEquipage.gagne' : 'codex.op.modificateurDeTestDEquipage.subit', { mod: avecSigne(o.mod) }),
-  moveScale: (o, cat) => `${o.num === 1 && o.den === 2 ? t('codex.op.echelleDeMouvement.moitie') : t('codex.op.echelleDeMouvement', { num: o.num, den: o.den })}${pendant(o, cat)}`,
+  moveScale: (o, cat) => `${o.subi ? o.num === 0 ? t('codex.op.echelleDeMouvement.subi.aucun') : t('codex.op.echelleDeMouvement.subi', { num: o.num, den: o.den }) : o.num === 1 && o.den === 2 ? t('codex.op.echelleDeMouvement.moitie') : t('codex.op.echelleDeMouvement', { num: o.num, den: o.den })}${pendant(o, cat)}`,
   moveMod: (o, cat) => {
     const echelle = o.parDR ? ` (${humanizePerSL(o.parDR)})` : '';
     const borne = 'max' in o ? plafond(o) : undefined;

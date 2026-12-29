@@ -173,11 +173,11 @@ const attaquant = (c: Combatant, mode: 'melee' | 'distance', cat = CRB, par?: Co
 
 describe('testMod en DR : le pire entre Conditions, une portée d’exception (CRB 042 l.11-13, l.67, l.93, l.115)', () => {
   it('2 pions à −1 DR par pion et 1 pion à −1 DR font −2 DR, pas −3', () => {
-    expect(dr(porteur(CRB, [['extenue', 2], ['sonne', 1]]), { skill: 'perception' })).toBe(-2);
+    expect(dr(porteur(CRB, [['extenue', 2], ['sonne', 1]]), { skill: { id: 'perception' } })).toBe(-2);
   });
   it('exceptSkills épargne les Compétences nommées', () => {
     const c = porteur(CRB, [['brise', 1]]);
-    expect([dr(c, { skill: 'calme' }), dr(c, { skill: 'athletisme' }), dr(c, { skill: 'discretion' })]).toEqual([-1, 0, 0]);
+    expect([dr(c, { skill: { id: 'calme' } }), dr(c, { skill: { id: 'athletisme' } }), dr(c, { skill: { id: 'discretion' } })]).toEqual([-1, 0, 0]);
   });
   it('la ligne du jet nomme sa Difficulté et l’État en DR, comme la porte des jets les compte (CRB 024 l.58-63 ; MyEdO/game#7024)', () => {
     const banc = ouvrirLeBanc({ catalogue: CRB });
@@ -192,14 +192,14 @@ describe('testMod en DR : le pire entre Conditions, une portée d’exception (C
     expect(ligne()).toEqual({ parts: [-1, -2], dr: undefined });
   });
   it('témoin 4e : la forme de base joue −10 par pion (LDB 16 l.90)', () => {
-    expect(testStatePenalty(porteur(LDB, [['extenue', 2]]), 'perception', {}, LDB)).toBe(-20);
+    expect(testStatePenalty(porteur(LDB, [['extenue', 2]]), { id: 'perception' }, {}, LDB)).toBe(-20);
   });
 });
 
 describe('testMod en Désavantage et incomingAttackMod en Avantage (CRB 042 l.61-63)', () => {
   it('Désavantage à l’attaque de corps à corps, aux Compétences nommées, au sens ; rien ailleurs', () => {
     const c = porteur(CRB, [['aveugle', 1]]);
-    expect([desavantage(c, { attaque: 'melee' }), desavantage(c, { skill: 'escalade' }), desavantage(c, { skill: 'chevaucher' }), desavantage(c, { skill: 'calme' })]).toEqual([1, 1, 1, 0]);
+    expect([desavantage(c, { attaque: 'melee' }), desavantage(c, { skill: { id: 'escalade' } }), desavantage(c, { skill: { id: 'chevaucher' } }), desavantage(c, { skill: { id: 'calme' } })]).toEqual([1, 1, 1, 0]);
   });
   it('l’attaquant gagne l’Avantage sauf s’il porte l’État nommé par saufAttaquant ; gating.interdit ferme le tir', () => {
     const c = porteur(CRB, [['aveugle', 1]]);
@@ -217,7 +217,7 @@ describe('testMod en Désavantage et incomingAttackMod en Avantage (CRB 042 l.61
 describe('ce que reçoit l’attaquant (CRB 036 l.159, l.168-170 ; CRB 042 l.77, l.109, l.123)', () => {
   it('movementOnly en DR, incomingAttackMod en DR, aucun Mouvement', () => {
     const c = porteur(CRB, [['empetre', 1]]);
-    expect([dr(c, { movement: true }), dr(c, { skill: 'calme' })]).toEqual([-1, 0]);
+    expect([dr(c, { movement: true }), dr(c, { skill: { id: 'calme' } })]).toEqual([-1, 0]);
     expect(attaquant(c, 'melee')).toEqual(['dr1']);
     expect(conditionGating(c, CRB).movement).toBe('none');
   });
@@ -277,10 +277,10 @@ describe('tousLes : un Test toutes les minutes depuis la pose (CRB 042 l.73)', (
     const c = porteur(CRB, [['assourdi', 1]]);
     const offerts = [5, 6].map((n) => { projeterLesEtats(c, [{ ...c.conditions[0], roundsDepuisLaPose: n }, ...c.conditions.slice(1)]); return sourcesDEtats(c, CRB).length; });
     expect(offerts).toEqual([0, 1]);
-    expect(testStatePenalty(c, 'perception', { sense: 'ouie' }, CRB)).toBe(0);
+    expect(testStatePenalty(c, { id: 'perception' }, { sense: 'ouie' }, CRB)).toBe(0);
   });
   it('témoin 4e : −10 à l’ouïe (LDB 16 l.29)', () => {
-    expect(testStatePenalty(porteur(LDB, [['assourdi', 1]]), 'perception', { sense: 'ouie' }, LDB)).toBe(-10);
+    expect(testStatePenalty(porteur(LDB, [['assourdi', 1]]), { id: 'perception' }, { sense: 'ouie' }, LDB)).toBe(-10);
   });
 });
 
@@ -398,7 +398,7 @@ describe('la munition logée selon l’arme du coup (CRB 086 l.232-234 ; lecture
 describe('testMod en Désavantage sur une Caractéristique (CRB 042 l.47)', () => {
   it('pèse sur une Compétence de Sociabilité, pas sur une autre', () => {
     const c = porteur(CRB, [['salissure', 1]]);
-    expect([desavantage(c, { skill: 'charme' }), desavantage(c, { skill: 'calme' })]).toEqual([1, 0]);
+    expect([desavantage(c, { skill: { id: 'charme' } }), desavantage(c, { skill: { id: 'calme' } })]).toEqual([1, 0]);
   });
 });
 

@@ -15,7 +15,7 @@ import { effetDurableSchema, tablesDeCiblesSchema } from '../../../data/schemas/
 import type { RefDeLieuEcrite } from '../../../data/schemas/grammaire/lieu';
 import { type Relation as RelationDeFaction, attitudeSchema } from '../../../data/schemas/grammaire/faction';
 import type { TraitPose } from '../../../data/schemas/grammaire/reference';
-import { matiereViseeSchema } from '../../../data/schemas/grammaire/valeurs/armure';
+import { matiereViseeSchema, hitLocationSchema } from '../../../data/schemas/grammaire/valeurs/armure';
 import { humanizeFormula } from './nombres';
 import { garanti } from '../../../lib/garanti';
 import { marqueDeLaSorte, sourcesDuCatalogue } from '../../../engine/croissances';
@@ -54,6 +54,10 @@ export function cibleLisible(cible: TirageDeCible | undefined): string {
 export const ouLesLibelles = (categorie: 'milieux' | 'trappings' | 'skills' | 'terrains', ids: readonly string[], cat: Catalogue): string =>
   ids.map((id) => refLabel(categorie, { id }, undefined, cat)).join(t('codex.ou'));
 
+/** Les `groupes` et les porteurs des `traits` que nomment les ops `inapercu` et `percer`. */
+export const porteursDe = (groupes: readonly string[] | undefined, traits: readonly string[] | undefined, cat: Catalogue): string =>
+  [...(groupes ?? []).map((id) => refLabel('groups', { id }, undefined, cat)), ...(traits ?? []).map((id) => refLabel('traits', { id }, undefined, cat))].join(', ');
+
 /** Le lieu, ou l'établissement d'un lieu, que désigne `r`, par ses ids. */
 export const lieuEcrit = (r: RefDeLieuEcrite): string =>
   (r.etablissement ? t('codex.lieu.etablissement', { etablissement: r.etablissement.id, lieu: r.lieu.id }) : t('codex.lieu', { lieu: r.lieu.id }));
@@ -89,7 +93,7 @@ export const mentionDeLObjetVise = ({ dans, nature, matiere, magique, deValeur, 
   nombre && libelleDeValeur(cibleObjetSchema.shape.count, nombre),
   nature && libelleDeValeur(cibleObjetSchema.shape.nature, nature),
   matiere && t('codex.fiche.objetVise.matiere', { matiere: libelleDeValeur(matiereViseeSchema, matiere) }),
-  magique === false && t('codex.fiche.objetVise.nonMagique'),
+  magique !== undefined && t(magique ? 'codex.fiche.objetVise.magique' : 'codex.fiche.objetVise.nonMagique'),
   deValeur && t('codex.fiche.objetVise.deValeur'),
   encMax !== undefined && t('codex.fiche.objetVise.encMax', { enc: humanizeFormula(encMax, cat) }),
   unePartie && t('codex.fiche.objetVise.unePartie'),
@@ -109,10 +113,10 @@ export const libelleDeLaRangee = (id: string, cat: Catalogue): string => rangees
 export const sourceNommee = (id: string, cat: Catalogue): string =>
   sourcesDuCatalogue(cat).find((src) => src.id === id)?.label ?? id;
 
-/** Le nom de l'effet durable `effet`, avec le Sort qu'il désigne. HEPG 47 l.59 */
-export const effetDesigne = (effet: Extract<GameOp, { op: 'effetDurable' }>['effet'], surLeSort: { id: string } | undefined, cat: Catalogue): string => {
+/** Le nom de l'effet durable `effet`, avec le Sort ou la Localisation qu'il désigne. HEPG 47 l.59 ; CRB 072 l.114-120 */
+export const effetDesigne = (effet: Extract<GameOp, { op: 'effetDurable' }>['effet'], surLeSort: { id: string } | undefined, cat: Catalogue, localisation?: Extract<GameOp, { op: 'effetDurable' }>['localisation']): string => {
   const nom = libelleDeValeur(effetDurableSchema, effet);
-  return surLeSort ? t('codex.effetSurLeSort', { effet: nom, sort: refLabel('spells', surLeSort, undefined, cat) }) : nom;
+  return surLeSort ? t('codex.effetSurLeSort', { effet: nom, sort: refLabel('spells', surLeSort, undefined, cat) }) : localisation ? t('codex.effetALaLocalisation', { effet: nom, localisation: libelleDeValeur(hitLocationSchema, localisation) }) : nom;
 };
 
 /** Le libellé de la rangée d'intermède `rangee`, sinon l'Événement générique. LDB 22 l.5 */

@@ -7,7 +7,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { testScene } from '../scenes/test-fixture';
 import { findSpellById, spells, type SpellData } from '../data';
 import { bonusDe } from '../engine/characteristics';
-import { toucheParLIncantation } from '../engine/magic';
+import { toucheParLIncantation, type CastResult } from '../engine/magic';
+import { hasCondition } from '../engine/conditions';
+import { campOf } from '../engine/relations';
+import { drFixe } from '../engine/tests.testkit';
 import { detourneDe, markAttacked } from '../engine/engagement';
 import { elanDe, poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -18,8 +21,11 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { actionGate, offresDeLActif } from './actionRegistry';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100, jeterLeD100 } from './battleRng.testkit';
+import { draineCascade } from './cascade.testkit';
 import { advanceTurn } from './combat/passageDuTour';
 import { runEnemyAI } from './combat/tourDeLIA';
+import { applyCast } from './combat/resolutionDuSort';
+import { PASSE } from './laissezPasser.testkit';
 import { buildAiInput } from './combat/vueIA';
 import { castTargetBlock } from './combat/incantation';
 import { cleaveTargets } from './combat/attaque';
@@ -44,6 +50,7 @@ import { attaqueEnCours } from './combat/attaqueEnCours';
 afterEach(() => { vi.restoreAllMocks(); });
 
 const SORT_PROJECTILE = spells.find((s) => toucheParLIncantation(s) && s.target?.kind === 'count' && s.range?.kind === 'distance')!;
+const SORT_REUSSI: CastResult = { cast: true, roll: 42, target: 80, sl: drFixe(2), isCritical: false, isFumble: false, niRequired: 0 };
 const EMPRISE = 'emprise-sur-les-animaux' as const;
 
 describe('Emprise sur les animaux en combat', () => {
@@ -102,6 +109,21 @@ describe('Emprise sur les animaux en combat', () => {
     banc.abandonner();
     return [...new Set(vises)];
   }
+
+  describe('la bête en fuite (LRCC 23 l.195 ; LDB 09 l.219)', () => {
+    it('4e : l’Emprise la dissuade d’attaquer ce Round, sans la ramener', () => {
+      const { H: [H], E: [bete, temoin] } = combat([herosDeLElan()], 2, 2);
+      vif(bete).groups = ['animaux-domestiques'];
+      applyCast(banc.getState, banc.setState, PASSE, vif(H), [vif(bete)], spells.find((s) => s.id === 'bete-indomptee')!, SORT_REUSSI, false);
+      draineCascade(banc.getState, 40);
+      const enFuite = () => [(vif(bete).activeEffects ?? []).some((e) => e.effectId === 'bete-en-fuite'), hasCondition(vif(bete), 'brise'), campOf(vif(bete))];
+      expect(enFuite()).toEqual([true, true, 'hostile']);
+      jouerLInfluence(banc.getState, bataille(), vif(H), EMPRISE, [vif(bete)], 'gagne');
+      expect([enFuite(), estDetourne(bete, H), estDetourne(temoin, H)]).toEqual([[true, true, 'hostile'], true, false]);
+      unRound(H);
+      expect([enFuite(), estDetourne(bete, H)]).toEqual([[true, true, 'hostile'], false]);
+    });
+  });
 
   describe('l’action (LDB 09 l.215-219)', () => {
     it('4e : offerte contre un animal, fermée contre un autre adversaire et contre l’animal déjà détourné', () => {

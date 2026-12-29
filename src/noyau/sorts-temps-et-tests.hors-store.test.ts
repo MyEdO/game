@@ -106,7 +106,10 @@ describe('Malédiction de douleur paralysante (LDB 49 l.36-50)', () => {
       if (e.target == null) return undefined;
       jets.push(e.actorId);
       return jets.length === 1 ? deFocalisation : deResistance;
-    }, (e) => (e.options?.some((o) => o.key === 'tete') ? 'tete' : undefined));
+    }, (e) => {
+      if (e.options?.some((o) => o.key === 'tete')) expect(e.options.some((o) => o.key === 'bras-gauche')).toBe(false);
+      return e.options?.some((o) => o.key === 'tete') ? 'tete' : undefined;
+    });
     return { jets, etats: [stacks(lu(b, 'e'), 'sonne') > 0, stacks(lu(b, 'e'), 'inconscient') > 0], surLui: stacks(lu(b, 'mage'), 'sonne') };
   };
   it('le lanceur teste sa Focalisation, puis la cible subit la nouvelle Localisation, Test de Résistance compris', () => {
