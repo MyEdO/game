@@ -61678,7 +61678,6 @@
               "secOcc": 1,
               "row": "1",
               "col": "Result",
-              "table": "wilderness travel events table 1 - light woodland, hills, and temperate plains#1",
               "sum": "9668bfbce805c2a5"
             }
           ]
@@ -61777,7 +61776,6 @@
               "secOcc": 1,
               "row": "2",
               "col": "Result",
-              "table": "wilderness travel events table 1 - light woodland, hills, and temperate plains#1",
               "sum": "df5e90fade63c193"
             }
           ]
@@ -61799,7 +61797,6 @@
               "secOcc": 1,
               "row": "3",
               "col": "Result",
-              "table": "wilderness travel events table 1 - light woodland, hills, and temperate plains#1",
               "sum": "4c347a1d3af2f7a4"
             }
           ]
@@ -61821,7 +61818,6 @@
               "secOcc": 1,
               "row": "4",
               "col": "Result",
-              "table": "wilderness travel events table 1 - light woodland, hills, and temperate plains#1",
               "sum": "6701e431d5730b10"
             }
           ]
@@ -61843,7 +61839,6 @@
               "secOcc": 1,
               "row": "5",
               "col": "Result",
-              "table": "wilderness travel events table 1 - light woodland, hills, and temperate plains#1",
               "sum": "0d45ac4a3ed9dce1"
             }
           ]
@@ -62190,21 +62185,6 @@
         "max": 5,
         "id": "montagne-evenement-commun",
         "label": "Un événement du pays découvert",
-        "descRef": {
-          "book": "deft-steps-light-fingers",
-          "ch": "113",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "wilderness-travel-events",
-              "secOcc": 1,
-              "row": "1–5",
-              "col": "Result",
-              "table": "wilderness travel events table 2 - mountains#1",
-              "sum": "5c2b95abe19eae18"
-            }
-          ]
-        },
         "ops": [],
         "consequence": {
           "kind": "effet",
@@ -62220,6 +62200,11 @@
               }
             ]
           }
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 117,
+          "note": "DSLF 113 l.32"
         }
       },
       {
@@ -62514,21 +62499,6 @@
         "max": 5,
         "id": "foret-evenement-commun",
         "label": "Un événement du pays découvert",
-        "descRef": {
-          "book": "deft-steps-light-fingers",
-          "ch": "113",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "wilderness-travel-events",
-              "secOcc": 1,
-              "row": "1–5",
-              "col": "Result",
-              "table": "wilderness travel events table 3 - deep forest#1",
-              "sum": "5c2b95abe19eae18"
-            }
-          ]
-        },
         "ops": [],
         "consequence": {
           "kind": "effet",
@@ -62544,6 +62514,11 @@
               }
             ]
           }
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 117,
+          "note": "DSLF 113 l.42"
         }
       },
       {

@@ -8,7 +8,6 @@
 import type { Formula } from '../engine/ops/formules';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { noeudTestNeuf, testANommer } from '../data/valeursNeuves';
 import { effetDurableSchema } from '../data/schemas/grammaire/valeurs/enums';
 import { type FormuleAuPeche } from '../data/schemas/grammaire/valeurs/formules';
@@ -475,7 +474,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'jauge': return { op: 'jauge', jauge: { id: '' }, delta: { sign: 1, dice: { n: 1, sides: 10 } } };
     case 'shipCritical': return { op: 'shipCritical', localisation: 'aleatoire', count: 1 };
     case 'navireMod': return { op: 'navireMod', m: -1, jusqua: 'carenage' };
-    case 'testEtenduDeChacun': return { op: 'testEtenduDeChacun', ...testNeuf({ characteristic: 'force' }), label: 'Test étendu', drCible: 10, stake: stakeRef('flux', 'test-etendu', undefined, cat), maladresse: [{ op: 'wounds', amount: 1 }] };
+    case 'testEtenduDeChacun': return { op: 'testEtenduDeChacun', ...testNeuf({ characteristic: 'force' }), label: 'Test étendu', drCible: 10, stake: { key: { dataset: 'flux', kind: 'test-etendu' } }, maladresse: [{ op: 'wounds', amount: 1 }] };
     case 'meteoImposee': return { op: 'meteoImposee', jours: { dice: { n: 1, sides: 10 } }, meteo: { vent: { id: 'calme-plat' } } };
     case 'cargaison': return { op: 'cargaison', enc: { dice: { n: 1, sides: 100 } } };
     case 'provisions': {
