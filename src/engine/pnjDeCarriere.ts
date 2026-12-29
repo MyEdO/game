@@ -123,7 +123,7 @@ const cleDuFlux = (id: string, carriere: string, quoi: string): string => `carri
  *  ses valeurs pour le porteur `porteur` (`valeursDeLEmplacement`). */
 function choixCompletes(dotations: Parameters<typeof emplacementsDeDotation>[0], choisis: NonNullable<ParcoursDeCarriere['dotationsDeCarriere']>, porteur: PorteurDArme, flux: FluxDeDes, cat: Catalogue): ChoixDeDotation {
   const complets: ChoixDeDotation = {};
-  for (const e of emplacementsDeDotation(dotations)) {
+  for (const e of emplacementsDeDotation(dotations, cat)) {
     const v = choisis[e.adresse] ?? flux.parmi(valeursDeLEmplacement(e, porteur, cat), trappingRefLabel(e.ref, cat));
     if (v !== undefined) complets[e.adresse] = v;
   }
@@ -153,7 +153,7 @@ export function refusDuParcours(p: ParcoursDeCarriere, porteur: PorteurDArme, ca
     if (r) return { motif: 'parcoursCompetenceSansEmplacement', competence: refKey(r.id, r.spec), carriere: id };
   }
   const actuelle = carriereActuelle(p)!;
-  const emplacements = new Map(emplacementsDeDotation(dotationsDuPnj(actuelle.id, actuelle.niveau, cat)).map((e) => [e.adresse as string, e]));
+  const emplacements = new Map(emplacementsDeDotation(dotationsDuPnj(actuelle.id, actuelle.niveau, cat), cat).map((e) => [e.adresse as string, e]));
   for (const [adresse, v] of Object.entries(p.dotationsDeCarriere ?? {})) {
     const e = emplacements.get(adresse);
     if (!e) return { motif: 'parcoursDotationSansEmplacement', adresse, carriere: actuelle.id, niveau: actuelle.niveau };
@@ -176,7 +176,7 @@ export function parcoursRetouche(p: ParcoursDeCarriere, porteur: PorteurDArme, c
   };
   const actuelle = carriereActuelle(p);
   const { refuses } = talentsDuParcours(p, cat);
-  const emplacements = new Map(actuelle ? emplacementsDeDotation(dotationsDuPnj(actuelle.id, actuelle.niveau, cat)).map((e) => [e.adresse as string, e]) : []);
+  const emplacements = new Map(actuelle ? emplacementsDeDotation(dotationsDuPnj(actuelle.id, actuelle.niveau, cat), cat).map((e) => [e.adresse as string, e]) : []);
   const dotations = Object.fromEntries(Object.entries(p.dotationsDeCarriere ?? {}).filter(([a, v]) => {
     const e = emplacements.get(a);
     return e !== undefined && valeursDeLEmplacement(e, porteur, cat).includes(v);

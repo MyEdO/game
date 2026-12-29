@@ -615,7 +615,7 @@ const NOMMES = [
   'soi|allie|adversaire|groupe|neutre|hostile',
   'target|caster|victime',
   'tous|hostiles',
-  'weaponGroupsMelee|weaponGroupsRanged|winds|cultBlessings|cultMiracles|cultChaos|seaShanties|careers|ciblesPsy|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|terrainsDElection|astres|runes|runesMajeures|arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures|difficulties',
+  'weaponGroupsMelee|weaponGroupsRanged|winds|cultBlessings|cultMiracles|cultChaos|seaShanties|careers|ciblesPsy|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|terrainsDElection|astres|runes|runesMajeures|groupesDAppartenance|arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|creaturesVisees|creatures|difficulties',
   'woundsCurrent|woundsMax|altitude|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|armureDeMetal|enCourse|meilleureArme|armesAPoudre|piecesEnEtat|allonge|joursSansManger|initiativeDeCombat|age|blessuresCritiques|destin|mouvement|altitudeEnPieds|excesDeProfondeur|chance|focalisation|minutesDepuisCorruption|heuresDepuisLaMort|corruption|peche|echelonDeStatut',
   'onHit|onCrit|onCritSubi|onWoundLoss|onSlain|onDeath|onZeroWounds|onMutation|onMortDuMaitre|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onEtatPsychologique|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onEntreeDansLAura|onBruit|onHorloge|onDeplacement|onWake|onReveilDuDormeur|onTestDArmeGagne|onAttackResolved|onAttaquePerdue|onCastResolved|onMiscast|onSonSortDissipe|onRituelRompu|onSortDissipe|onDistraction|onAsperge|onRencontre|onFinDuVoyage|onProieTrouvee|onBattement|onProtectionPretee|onHorsSurete|onVehiculeBrise|onAllureForcee|onDesarmement|onDepouille|onSaisieEnLAir|onToucheMalgreLaDefense|onSauvegarde|onOwnTestFailed|onOwnTestPassed|onObjetUtilise|onSortSubi|onGainDeCorruption|onAgression|onPort|onActivite|onAugmentation|onBoisson|onIssueChoisie|onDelit',
   'soi|victime|engages|empoigne|maitre|cavalier|temoins|invocation|aBord|sonVehicule|porteurs',
@@ -675,7 +675,7 @@ const NOMMES = [
   'portee|duree',
   'porteuse|voisine|les-deux',
   // `specsSourceDObjetSchema` : le registre que désigne la spécialisation d'un objet (`trappings.specsSource`). VDM 12 l.362 ; LDB 69 l.5-30 ; ADE II 04 l.468 ; ZI 13 l.275
-  'arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures|difficulties',
+  'arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|creaturesVisees|creatures|difficulties',
   // `outillageSchema` : le rôle d'une possession au Métier (`trappings.outillage.role`). LDB 23 l.76
   'outils|atelier',
   // `ouvrageEnCours.sur` (#7492) : la nature de l'ouvrage que l'op vise. HEPG 45 l.87-215

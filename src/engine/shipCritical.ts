@@ -152,12 +152,12 @@ const etatsAuCatalogue = (navire: PorteurDAvaries | undefined, cat: Catalogue) =
 /** Ce que les Critiques et les États d'un navire retirent à une propulsion ; `arret` : le nom de la première avarie qui l'arrête. */
 interface AvarieDePropulsion { bloque: boolean; arret: string | null; mMod: number; facteur: number; facteurDeVitesse: number }
 
-/** La `propulsion` porte-t-elle la Localisation : une des siennes, ou son moteur ? MDG 13 l.698-754 ; MDG 12 l.315 */
+/** La `propulsion` porte-t-elle la Localisation : une des siennes, ou son moteur ? MDG 13 l.698-754 ; MDG 12 l.313 */
 const porteLaLocalisation = ({ moteur, localisations }: Pick<PropulsionDuNavire['propulsion'], 'moteur' | 'localisations'>, localisation: string): boolean =>
   moteur?.id === localisation || localisations.some((l) => l === localisation);
 
 /** L'avarie de `propulsion` sous les Critiques et les États de `navire` : ceux qui frappent une de ses Localisations ou son
- *  moteur, et les États sans localisation. MDG 13 l.670, l.708-716, l.749-754 ; MDG 12 l.315-354 */
+ *  moteur, et les États sans localisation. MDG 13 l.670, l.708-716, l.749-754 ; MDG 12 l.313-354 */
 export function avarieDeLaPropulsion(
   propulsion: PropulsionDuNavire['propulsion'], navire: PorteurDAvaries | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): AvarieDePropulsion {
@@ -405,7 +405,7 @@ export interface CrewHitOutcome {
 /**
  * La station `id` est-elle ouverte à bord du véhicule `vehicleId` aux Traits navals `traits` : il la
  * déclare (`vehicles.json › stations`), ou un de ses Traits la donne (`requiresTrait`, MSRC 07 l.94 ;
- * MDG 12 l.301). Une station inconnue lève. La coque en jeu (`hullNavalTraits`) et le navire de
+ * MDG 12 l.299). Une station inconnue lève. La coque en jeu (`hullNavalTraits`) et le navire de
  * campagne (`vesselNavalTraits`) y entrent chacun par leur adaptateur. PUR.
  */
 export function stationOuverte(vehicleId: string | undefined, traits: NavalTraitRef[] | undefined, id: string, cat: Catalogue = catalogueDuProcessus()): boolean {
@@ -492,7 +492,7 @@ export function appliquerCritiqueDeNavire(
   };
 }
 
-/** Les moteurs des propulsions de `coque` qu'aucun Critique n'a détruits, et la Compétence de leur mécanicien. MDG 12 l.313-349 ;
+/** Les moteurs des propulsions de `coque` qu'aucun Critique n'a détruits, et la Compétence de leur mécanicien. MDG 12 l.311-349 ;
  *  MSRC 12 l.255-265 ; DPG 28 l.27. PUR. */
 export function moteursDuNavire(coque: Pick<Combatant, 'creatureId' | 'upgrades' | 'critEntriesSuffered'>, cat: Catalogue): NonNullable<PropulsionDuNavire['propulsion']['moteur']>[] {
   const detruits = critiquesEnVigueur(coque.critEntriesSuffered).map((cle) => entreeDuCritiqueDeNavire(cle, cat)).filter(({ entree }) => entree.detruitLeMoteur);
@@ -500,7 +500,7 @@ export function moteursDuNavire(coque: Pick<Combatant, 'creatureId' | 'upgrades'
     .flatMap(({ propulsion: { moteur } }) => (moteur && !detruits.some((d) => d.localisation === moteur.id) ? [moteur] : []));
 }
 
-/** Les Améliorations de `hull` dont la propulsion a son moteur à `localisation`. MDG 12 l.313-349 ; MSRC 12 l.255-265 */
+/** Les Améliorations de `hull` dont la propulsion a son moteur à `localisation`. MDG 12 l.311-349 ; MSRC 12 l.255-265 */
 const ameliorationsDuMoteur = (hull: Combatant, localisation: string, cat: Catalogue): NavalTraitRef[] =>
   (hull.upgrades ?? []).filter(({ id }) => {
     const propulsion = entreeDe('navalTraits', id, cat)?.apporte?.propulsion.id;

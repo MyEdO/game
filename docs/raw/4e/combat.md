@@ -8014,7 +8014,7 @@ Un navire subit un Critique dans **deux cas** (`MDG 13 l.654`) :
 - un **jet d'attaque réussi donne un double** ;
 - **tout coup porté une fois les Blessures du vaisseau tombées à 0** est un Critique.
 
-On détermine la Localisation endommagée, on lance le **d10** dans la table de Critiques **de cette Localisation**, et on applique les effets (`MDG 13 l.662`). Les modèles de bateau variant, si la description d'un Critique ne colle pas au vaisseau, **utiliser le Critique le plus proche en gravité** (`MDG 13 l.654`). Les Critiques sur l'**Équipage** suivent les règles de Critiques des Personnages (WFJDR p.172 ou *Aux Armes !* p.80) (`MDG 13 l.658`). La **propulsion à vapeur** : un Critique à la Coque déclenche aussi un jet sur la table *Panne de Vapeur* (`MDG 12 l.315`).
+On détermine la Localisation endommagée, on lance le **d10** dans la table de Critiques **de cette Localisation**, et on applique les effets (`MDG 13 l.662`). Les modèles de bateau variant, si la description d'un Critique ne colle pas au vaisseau, **utiliser le Critique le plus proche en gravité** (`MDG 13 l.654`). Les Critiques sur l'**Équipage** suivent les règles de Critiques des Personnages (WFJDR p.172 ou *Aux Armes !* p.80) (`MDG 13 l.658`). La **propulsion à vapeur** : un Critique à la Coque déclenche aussi un jet sur la table *Panne de Vapeur* (`MDG 12 l.313`).
 
 ### Effet générique : Éclats (Indice)
 
@@ -8080,7 +8080,7 @@ Chaque table donne des **Blessures (T = effet temporaire), un effet et une Répa
 - `MDG 13 l.719-742` — Blessures Critiques sur la Coque (d10), dont les trois paliers de Voie d'eau.
 - `MDG 13 l.745-754` — Blessures Critiques sur les Avirons (d10).
 - `MDG 13 l.756-764` — Blessures Critiques sur les Équipements (d10).
-- `MDG 12 l.315` — Propulsion à vapeur : un Coup Critique à la Coque déclenche un jet sur la table *Panne de Vapeur*.
+- `MDG 12 l.313` — Propulsion à vapeur : un Coup Critique à la Coque déclenche un jet sur la table *Panne de Vapeur*.
 
 > « Quand un jet d'attaque réussi contre un bateau donne un double, il subit un Critique. De plus, tous les coups qui touchent une fois que le score de Blessures d'un vaisseau est tombé à 0 sont des Critiques. » — `MDG 13 l.654`
 

@@ -64,7 +64,7 @@ export function debiterPiecesDetachees(
 }
 
 /** Blessures que la réparation par le groupe peut restaurer à `vessel` : au plus les manquantes et ce que paient les
- *  pièces détachées du groupe (`encDePiecesDetachees`). MDG 15 l.305 ; MDG 12 l.297 */
+ *  pièces détachées du groupe (`encDePiecesDetachees`). MDG 15 l.305 ; MDG 12 l.295 */
 export function plafondDeLaReparationDuGroupe(vessel: CampaignVessel, party: readonly Combatant[], cat: Catalogue): number {
   const lissage = shipHasNavalTrait(vesselNavalTraits(vessel, cat), 'lissage');
   return Math.min(blessuresDeCoqueARestaurer(vessel, cat).missing, blessuresPayeesParLesPieces(encDePiecesDetachees(vessel, party, cat), lissage, cat));
@@ -129,7 +129,7 @@ export function desDeReparation(
  *  groupe (`encDePiecesDetachees`), qu'elle consomme, la cale d'abord, puis les héros dans l'ordre du groupe ; la
  *  réparation temporaire est levée, les Critiques restent. Rend les faits des pièces prises aux héros, des Blessures
  *  restaurées et de la levée.
- *  MDG 13 l.639-641 ; MDG 15 l.305, l.417 ; MDG 12 l.297 */
+ *  MDG 13 l.639-641 ; MDG 15 l.305, l.417 ; MDG 12 l.295 */
 export function reparerLaCoqueParLeGroupe(get: Get, set: Set, tirees: number): Applique {
   const vessel = garanti(get().vessel, 'navire', 'navire réparé au chantier');
   const cat = get().catalogue;

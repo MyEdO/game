@@ -160,6 +160,12 @@ describe('heroDeFiche — le héros d\'une fiche imprimée', () => {
     expect(h.items?.find((i) => i.trappingId === 'vetements')?.qualities?.map((q) => q.id)).toContain('raffine');
   });
 
+  it('la mort que prédit son Talent est la Destinée du héros (LDB 10 l.315)', () => {
+    const fiche = { ...HALFLING_HERBORISTE, talents: [...HALFLING_HERBORISTE.talents, { id: 'destinee', times: 1, prediction: 'Un pont brisé' }] };
+    expect(heroDeFiche(fiche, idsDeTest, cat).destinee).toEqual({ nature: 'convenue', texte: 'Un pont brisé' });
+    expect(heroDeFiche(HALFLING_HERBORISTE, idsDeTest, cat).destinee).toBeUndefined();
+  });
+
   it('aucun dé consommé ; la même création le consomme (espion câblé)', () => {
     expect(desConsommes(() => heroDeFiche(PRETRE_PUIS_HORS_LA_LOI, idsDeTest, cat))).toBe(0);
     expect(desConsommes(() => createHero({ seed: 1, speciesId: 'halflings', careerId: 'herboriste', label: 'Tiré', idNeuf: idsDeTest }, cat))).toBeGreaterThan(0);

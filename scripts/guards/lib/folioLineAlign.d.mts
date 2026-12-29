@@ -53,6 +53,7 @@ export function parseLineCitation(cite: unknown): LineCitation | null;
 export function refsALaLigne(note: unknown): string[];
 export function folioAnchors(lines: string[]): number[];
 export function anchorsAt(lines: string[]): { folio: number; line: number; pdf?: number }[];
+export function plageALaLigne(lines: string[], plage: { page: number; pageFin: number }, line: number): { page: number; pageFin: number };
 export function folioGoverningWhy(
   chapterLines: (ch: number) => string[] | null,
   chapter: number,

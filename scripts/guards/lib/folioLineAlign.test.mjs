@@ -11,6 +11,7 @@ import {
   citedEntries,
   folioGoverning,
   folioGoverningWhy,
+  plageALaLigne,
   parseLineCitation,
 } from './folioLineAlign.mjs'
 
@@ -168,6 +169,16 @@ test('un chapitre sans aucune ancre se juge à la plage de pages de sa première
   assert.deepEqual([juger(12).violations, juger(14).violations], [[], []])
   assert.deepEqual(juger(14).ignored, [])
   assert.deepEqual(juger(15).violations.map((v) => v.key), ['fixture.json#r'])
+})
+
+test('la plage d\'une ligne se resserre entre les ancres de page du PDF qui l\'encadrent ; dans le désordre, elle reste entière', () => {
+  const chapitre = ['*Pages PDF 12-20*', 'avant', '<span id="page-13-0"></span>la page 14', 'suite', '<span id="page-15-0"></span>la page 16', 'fin']
+  const plage = { page: 12, pageFin: 20 }
+  const a = (ligne, lignes = chapitre) => Object.values(plageALaLigne(lignes, plage, ligne))
+  assert.deepEqual([a(2), a(3), a(4), a(6)], [[12, 14], [14, 16], [14, 16], [16, 20]])
+  assert.deepEqual(a(3, [...chapitre].reverse()), [12, 20])
+  const juger = (page) => auditAlignment([{ file: 'fixture.json', id: 'r', book: 'livre-de-base', page, cite: 'LDB 01 l.4' }], () => 'LDB', (abbr, ch) => (ch === 1 ? chapitre : null))
+  assert.deepEqual([juger(15).violations, juger(19).violations.map((v) => v.key)], [[], ['fixture.json#r']])
 })
 
 test('la citation jugée est la première du livre déclaré, où qu\'elle soit dans la note', () => {

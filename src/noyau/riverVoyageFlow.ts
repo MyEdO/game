@@ -256,7 +256,7 @@ export function coqueDeDescente(
 }
 
 /** Vitesse de la descente ; propulsion bloquée, la vitesse normale dont la dérive se compte (`riverDriftKm`).
- *  MSRC 07 l.38, l.41, l.172-178 ; LDB 51 l.178 ; MDG 12 l.295 ; MDG 13 l.708-716, l.749-754 ; MSRC 12 l.21. */
+ *  MSRC 07 l.38, l.41, l.172-178 ; LDB 51 l.178 ; MDG 12 l.293 ; MDG 13 l.708-716, l.749-754 ; MSRC 12 l.21. */
 export function vitesseDeDescente(route: MapRoute, mode: TravelMode, coque: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   const { propulsion, m, avarie } = riverPropulsion(coque, cat);
   const { mMod } = avarieDeLaPropulsion(propulsion, { conditions: coque.conditions }, cat);

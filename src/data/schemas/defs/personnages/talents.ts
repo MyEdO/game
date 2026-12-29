@@ -125,7 +125,7 @@ const doc = document(
     /** LDB 46 l.177 ; VDM 02 l.190-192 */
     grantsArcaneDomain: z.literal(true).optional(),
     specsOpen: z.boolean().optional(),
-    /** LDB 10 l.80, l.311, l.1051 ; HEPG 29 l.9-11 */
+    /** LDB 10 l.80, l.311 ; HEPG 29 l.9-11 ; LDB 43 l.129 ; LDB 48 l.229 */
     sansSpecialisation: z.literal(true).optional(),
     /** LDB 10 l.506, l.548 */
     confereTrait: ref('trait').optional(),
@@ -210,9 +210,10 @@ const doc = document(
     codex: { keys: ['talents'] },
     edit: { dataset: 'talents' },
   },
-  // `specsOpen` et `sansSpecialisation` : lus par `entreeOuverte` et `admiseSansSpecialisation` (`catalogue/marqueurs.ts`).
+  // `specsOpen` et `sansSpecialisation` : lus par `entreeOuverte` et `admiseSansSpecialisation` (`catalogue/marqueurs.ts`) ;
+  // `destinee`, par `chargeDuTalent` (`grammaire/reference.ts`).
   {
-    exiges: ['source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['specsOpen', 'sansSpecialisation'] },
+    exiges: ['source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['specsOpen', 'sansSpecialisation', 'destinee'] },
     affinerEntree: (entree) => entree.superRefine((v, ctx) => {
       refuserLAccesMuet(v, ctx, 'un Talent');
       type ALanceur = { combat?: { castingKind?: string; apprentissage?: unknown } };

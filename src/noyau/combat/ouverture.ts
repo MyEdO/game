@@ -342,7 +342,7 @@ function enrolerLaRencontre(o: OuvertureDuCombat): Combatant[] {
 }
 
 /** La coque que la rencontre désigne comme le navire de campagne prend son état : ses avaries, ses améliorations, sa charge et ses
- *  pièces. #30 ; MDG 12 l.295-313 */
+ *  pièces. #30 ; MDG 12 l.293-311 */
 function donnerSaCoqueAuGroupe({ get, cat }: OuvertureDuCombat, roster: readonly MembreEnrole[], corps: readonly Combatant[]): void {
   const { vessel, travelPlan } = get();
   const [rang, autre] = roster.flatMap(({ m }, i) => (m.navireDeCampagne ? [i] : []));

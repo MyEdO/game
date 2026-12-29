@@ -331,7 +331,7 @@ describe('resoudreRenvoi — tables TITRÉES (`tablesOf`)', () => {
     expect(resoudre('Roll on the Riot Table (page 10).').niveau).toBe('page');
   });
 
-  it('une table ne répond qu’au folio que porte SON bloc, pas à tous ceux de sa section', () => {
+  it('une table ne répond qu’au folio que porte SON bloc, pas à tous ceux de sa section : un autre folio est introuvable', () => {
     const deux = [
       '# <span id="page-9-0" data-folio="10"></span>**Brawling**', '', 'Prose.', '',
       '<span id="page-10-0" data-folio="11"></span>More prose.', '',
@@ -339,7 +339,7 @@ describe('resoudreRenvoi — tables TITRÉES (`tablesOf`)', () => {
     ].join('\n');
     const livre2 = indexerLivre('fixture', 'VO', [{ fichier: '01 - Fixture.md', parse: parseChapitre(deux) }]);
     const r = (t: string) => resoudreRenvoi(livre2, renvoisDe(t, 'VO')[0]).niveau;
-    expect([r('Roll on the Brawl Table (page 10).'), r('Roll on the Brawl Table (page 11).')]).toEqual(['page', 'table']);
+    expect([r('Roll on the Brawl Table (page 10).'), r('Roll on the Brawl Table (page 11).')]).toEqual(['introuvable', 'table']);
   });
 });
 

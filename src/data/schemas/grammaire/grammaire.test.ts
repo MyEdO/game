@@ -105,13 +105,22 @@ describe('document() — enveloppe posée par la fabrique', () => {
     expect(parserSousCatalogue(exige.schema, { id: 'x', type: typeHorsListe, label: 'X', valeur: 1, source: SOURCE_EXTRAITE }, CATALOGUE).success).toBe(true);
   });
 
-  it('exige une SOURCE, que `maison` accompagne et ne remplace pas ; sous `maisonSeule`, l’une des deux (#1467 L1b, #6140)', () => {
+  it('exige une SOURCE au type, que `maison` accompagne et ne remplace pas ; sous `maisonSeule`, l’une des deux (#1467 L1b, #6140)', () => {
     const nu = { id: 'a', type: 'talent', label: 'A', max: 2 };
     const maison = 'le canon ne chiffre pas ce point';
     const messages = (noeud: z.ZodType<unknown>, valeur: object) =>
       parserSousCatalogue(noeud, valeur, CATALOGUE).error?.issues.map((i) => `${i.path.join('.')} : ${i.message}`) ?? [];
-    expect(messages(fiche.entree, nu)).toEqual(['source : source manquante : cite le livre et la page.']);
-    expect(messages(fiche.entree, { ...nu, maison })).toEqual(['source : raison maison sans source : cite le livre et la page dont l’entrée s’écarte.']);
+    for (const v of [nu, { ...nu, maison }])
+      expect(parserSousCatalogue(fiche.entree, v, CATALOGUE).error?.issues.map((i) => `${i.code}@${i.path.join('.')}`)).toEqual(['invalid_type@source']);
+    // Un type sans livre n'exige rien d'office ; sa raison `maison` dit l'écart à une source, qu'elle exige.
+    const [sansLivre] = Object.keys(SANS_LIVRE_DEFINITIF);
+    const decor = document(sansLivre, 'entite', { max: z.number() }, { max: { label: 'Maximum' } }, EXPOSITION).entree;
+    expect(messages(decor, { ...nu, type: sansLivre })).toEqual([]);
+    expect(messages(decor, { ...nu, type: sansLivre, maison })).toEqual(['source : raison maison sans source : cite le livre et la page dont l’entrée s’écarte.']);
+    // Une provenance exclusive dont `maison` est exigée ne porte aucun champ `source`.
+    const arbitree = document('jouet', 'entite', { max: z.number() }, { max: { label: 'Maximum' } }, EXPOSITION, { exiges: ['maison'], provenanceExclusive: true });
+    expect(arbitree.cles).not.toContain('source');
+    expect(messages(arbitree.entree, { ...nu, type: 'jouet', maison })).toEqual([]);
     const inventee = document('jouet', 'entite', { max: z.number() }, { max: { label: 'Maximum' } }, EXPOSITION, { maisonSeule: true }).entree;
     const jouet = { ...nu, type: 'jouet' };
     expect(messages(inventee, jouet)).toEqual(['source : provenance manquante : cite le livre et la page, ou dis la raison maison de l’entrée.']);
@@ -713,10 +722,12 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'characteristics.json · desc',
     'classes.json · desc',
     'crew-roles.json · desc',
+    'doctrines.json · maison',
     'etats.json · desc',
     'maladies.json · desc',
     'mutations.json · desc',
     'naval-traits.json · desc',
+    'plans-de-carriere.json · maison',
     'pregens.json · desc',
     'psychology.json · desc',
     'qualities.json · desc',
@@ -811,16 +822,17 @@ describe('document() — verrous d’ENVELOPPE paramétrés (#1467 L1b V-P0c)', 
     ];
     const messages = (doc: DocumentHandle<string>) =>
       CORPUS.flatMap((v) => {
-        const r = parserSousCatalogue(doc.entree, { ...v, type: 'fiche-jouet' }, CATALOGUE);
+        const r = parserSousCatalogue(doc.entree, { ...v, type: sansLivre }, CATALOGUE);
         return r.success ? [] : r.error.issues.map((i) => i.message);
       });
-    const REFINE = /source manquante|maison sans source/;
-    const exigeant = document('fiche-jouet', 'entite', { max: z.number() }, { max: { label: 'Max' } }, EXPOSITION, {
+    const REFINE = /maison sans source/;
+    const [sansLivre] = Object.keys(SANS_LIVRE_DEFINITIF);
+    const exigeant = document(sansLivre, 'entite', { max: z.number() }, { max: { label: 'Max' } }, EXPOSITION, {
       exiges: ['source'],
     });
     expect(messages(exigeant).some((m) => REFINE.test(m))).toBe(false);
     // Le TÉMOIN : le même document sans `exiges` fait bien parler le refine sur ce corpus.
-    const refine = document('fiche-jouet', 'entite', { max: z.number() }, { max: { label: 'Max' } }, EXPOSITION);
+    const refine = document(sansLivre, 'entite', { max: z.number() }, { max: { label: 'Max' } }, EXPOSITION);
     expect(messages(refine).some((m) => REFINE.test(m))).toBe(true);
   });
 

@@ -4284,7 +4284,7 @@
         }
       }
     ],
-    "specsSource": "groupesDAppartenance",
+    "specsSource": "creaturesVisees",
     "capabilities": {
       "objetMagique": true
     },

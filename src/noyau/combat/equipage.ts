@@ -45,7 +45,7 @@ const presseAuCombat = (etat: string, cat: Catalogue): boolean => presse(etat, c
 const malQuiPresse = (coque: Combatant | undefined, id: string, cat: Catalogue): boolean =>
   (coque?.critEntriesSuffered?.includes(id) ? [...etatsDesCritiques([id], cat).keys()] : [id]).some((etat) => presseAuCombat(etat, cat));
 
-/** L'État `etat` ralentit-il ou arrête-t-il son porteur. MDG 12 l.315-354 ; MSRC 12 l.255-265 */
+/** L'État `etat` ralentit-il ou arrête-t-il son porteur. MDG 12 l.313-354 ; MSRC 12 l.255-265 */
 const ralentit = (etat: string, cat: Catalogue): boolean =>
   !!entreeDe('etats', etat, cat)?.passive?.some((op) => (op.op === 'moveMod' && op.mod < 0) || (op.op === 'moveScale' && op.num < op.den));
 
@@ -59,7 +59,7 @@ const resteDeLEtat = ({ roundsLeft, untilTime }: ConditionInstance, now: number)
 
 /** Le voyage compte `minutes` d'arrêt à la coque `coque`, bornées à l'étape du jour : la part de sa vitesse que ses États passagers
  *  lui ôtent est perdue pour l'étape ; sans État qui la ralentit, rien.
- *  MDG 12 l.315-354 ; MSRC 12 l.255-265 ; MSRC 07 l.38 */
+ *  MDG 12 l.313-354 ; MSRC 12 l.255-265 ; MSRC 07 l.38 */
 export function compterLArret(get: Get, set: SetFn, coque: Combatant, minutes: number): void {
   const { travelPlan: plan, catalogue: cat, gameTime } = get();
   const passager = (etat: ConditionInstance) => ralentit(etat.id, cat) && (presse(etat.id, cat) || resteDeLEtat(etat, gameTime) !== undefined);
@@ -80,7 +80,7 @@ export const coutureDeLEquipage = (get: Get, meta: CascadeStepMeta): BuiltCascad
  *  l'équipage lutte contre ce qui s'aggrave (`secourirAuRound`), puis se joue le Test de l'État `etat` retenu, sinon celui de l'État qui presse le moins long à combattre, après les Rounds
  *  qu'il demande ; aucun ne presse : l'équipage attend l'échéance d'un État qui ralentit la coque, puis un Test de chaque
  *  autre, sauf en `urgence`. Une coque perdue clôt la journée.
- *  MDG 13 l.489, l.586, l.670-674 ; MSRC 07 l.103 ; MDG 12 l.315-354 ; MSRC 12 l.255-265 */
+ *  MDG 13 l.489, l.586, l.670-674 ; MSRC 07 l.103 ; MDG 12 l.313-354 ; MSRC 12 l.255-265 */
 export function mancheDeLEquipage(get: Get, set: SetFn, coque: Combatant, meta: CascadeStepMeta): { stopSequence?: true; insert?: BuiltCascadeStep[]; applique?: EntreeDuJournal[] } {
   const { rounds, etat, ...suite } = meta;
   const reprise = coutureDeLEquipage(get, { ...suite, ...(etat === undefined ? {} : { etat }) });

@@ -513,7 +513,7 @@ export const estUnGrandNavire = (ship: Combatant, cat: Catalogue): boolean => {
 };
 
 /** Manque de bras du navire `ship` (`effectifDuNavire`), petit équipage ou grand navire par sa Taille (#2853 lecture 1).
- *  MDG 12 l.305 ; MDG 14 l.55 */
+ *  MDG 12 l.303 ; MDG 14 l.55 */
 export function shipUndercrew(get: Get, ship: Combatant, combatants: Combatant[]): UndercrewPenalty {
   const { minimum, presents } = effectifDuNavire(get, ship, combatants);
   return undercrewPenalty(minimum, presents, estUnGrandNavire(ship, get().catalogue));

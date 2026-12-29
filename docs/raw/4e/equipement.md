@@ -1834,10 +1834,10 @@ Les **Traits** sont intégrés à la construction initiale et, contrairement aux
 - **Clinfoc** : le vent aide plus, voir plus bas. (MDG 12 l.254, MDG 12 l.256)
 - **Embarcation de bord** : un bateau Minuscule ou Très Petit, au prix et au poids de son modèle. (MDG 12 l.270, MDG 12 l.272, MDG 12 l.274)
 - **Figure de proue** : +1 au Moral si elle a au moins deux fois l'Atout Raffiné. (MDG 12 l.284)
-- **Lissage** : +1 de Mouvement. Une à deux semaines de chantier. Réparer coûte moitié plus cher, sinon l'effet se perd. (MDG 12 l.295, MDG 12 l.297)
-- **Nid-de-pie** : +1 DR en Perception, +2 DR à partir de la Taille Grande. (MDG 12 l.305)
-- **Propulsion à vapeur** : 4 de Mouvement, quel que soit le vent, avec Métier (Ingénieur) pour naviguer. (MDG 12 l.313)
-- **Ralentisseurs latéraux** : ouverts, −1 ou −2 de Mouvement. Dans un courant ou un tourbillon, il t'emporte d'autant plus vite. (MDG 12 l.286)
+- **Lissage** : +1 de Mouvement. Une à deux semaines de chantier. Réparer coûte moitié plus cher, sinon l'effet se perd. (MDG 12 l.293, MDG 12 l.295)
+- **Nid-de-pie** : +1 DR en Perception, +2 DR à partir de la Taille Grande. (MDG 12 l.303)
+- **Propulsion à vapeur** : 4 de Mouvement, quel que soit le vent, avec Métier (Ingénieur) pour naviguer. (MDG 12 l.311)
+- **Ralentisseurs latéraux** : ouverts, −1 ou −2 de Mouvement. Dans un courant ou un tourbillon, il t'emporte d'autant plus vite. (MDG 12 l.321)
 - **Sabord** : un abri complet pour qui tire. L'ouvrir ou le fermer prend une Action. (MDG 12 l.364, MDG 12 l.366)
 
 #### Améliorer › Prix et poids
@@ -1855,7 +1855,7 @@ Les **Traits** sont intégrés à la construction initiale et, contrairement aux
 | Propulsion à vapeur | 500 CO | 200 |
 | Sabord | 15 CO, 85 CO au-delà de Moyenne | 0 |
 
-(MDG 12 l.209, MDG 12 l.211, MDG 12 l.227, MDG 12 l.230, MDG 12 l.242, MDG 12 l.244, MDG 12 l.278, MDG 12 l.280, MDG 12 l.291, MDG 12 l.293, MDG 12 l.301, MDG 12 l.303, MDG 12 l.309, MDG 12 l.311, MDG 12 l.360, MDG 12 l.362)
+(MDG 12 l.209, MDG 12 l.211, MDG 12 l.227, MDG 12 l.230, MDG 12 l.242, MDG 12 l.244, MDG 12 l.278, MDG 12 l.280, MDG 12 l.289, MDG 12 l.291, MDG 12 l.299, MDG 12 l.301, MDG 12 l.307, MDG 12 l.309, MDG 12 l.360, MDG 12 l.362)
 
 | Taille du navire | Bélier | Clinfoc | Ralentisseurs |
 |---|---|---|---|
@@ -1867,7 +1867,7 @@ Les **Traits** sont intégrés à la construction initiale et, contrairement aux
 | Énorme | 120 CO, 240 Enc | 320 CO, 240 Enc | 350 CO, 300 Enc |
 | Monstrueuse | 240 CO, 480 Enc | 600 CO, 430 Enc | 500 CO, 550 Enc |
 
-(MDG 12 l.219, MDG 12 l.221, MDG 12 l.250, MDG 12 l.252, MDG 12 l.319, MDG 12 l.321, MDG 12 l.356)
+(MDG 12 l.219, MDG 12 l.221, MDG 12 l.250, MDG 12 l.252, MDG 12 l.317, MDG 12 l.319)
 
 #### Améliorer › Le vent avec un clinfoc
 
@@ -1886,7 +1886,7 @@ Les **Traits** sont intégrés à la construction initiale et, contrairement aux
 
 #### Améliorer › Panne de vapeur
 
-**Quand.** Un double ou un Échec Stupéfiant sur un Test raté de Métier (Ingénieur), ou une Blessure Critique à la coque. (MDG 12 l.315)
+**Quand.** Un double ou un Échec Stupéfiant sur un Test raté de Métier (Ingénieur), ou une Blessure Critique à la coque. (MDG 12 l.313)
 
 Table : critiquesDeCoque/navire-moteur
 
@@ -1917,19 +1917,17 @@ Modifications ajoutables après coup à un vaisseau ; d'autres figurent dans le 
 
 **Figure de proue** — sculpture de proue censée porter chance. Si elle est de très bonne facture (au moins deux Atouts *Raffiné*), elle **ajoute +1 au Moral total** (`MDG 12 l.276-284`).
 
-**Freins** — deux ailettes de bois dépliables sur les côtés : ouvrir les freins augmente la résistance et **réduit le M de 1 ou 2** (ouverture à moitié ou totale). Dans un Détroit ou un Tourbillon, ils augmentent d'autant le **M effectif du courant** (`MDG 12 l.286`).
+**Lissage** — coque polie pour réduire la résistance ; pose d'1 à 2 semaines en chantier. Confère **M +1**. Réparer une coque lissée coûte **+50 %** ; des réparations moins chères font perdre le bénéfice du Lissage (`MDG 12 l.287-295`).
 
-**Lissage** — coque polie pour réduire la résistance ; pose d'1 à 2 semaines en chantier. Confère **M +1**. Réparer une coque lissée coûte **+50 %** ; des réparations moins chères font perdre le bénéfice du Lissage (`MDG 12 l.289-297`).
+**Nid-de-pie** — plateforme au sommet du mât ; un Personnage qui s'y trouve gagne sur ses Tests de **Perception** pour repérer en mer **+1 DR** (Taille Petite à Moyenne) ou **+2 DR** (Grande à Monstrueuse) (`MDG 12 l.297-303`).
 
-**Nid-de-pie** — plateforme au sommet du mât ; un Personnage qui s'y trouve gagne sur ses Tests de **Perception** pour repérer en mer **+1 DR** (Taille Petite à Moyenne) ou **+2 DR** (Grande à Monstrueuse) (`MDG 12 l.299-305`).
+**Propulsion à vapeur** — confère **M 4** quelle que soit la direction du vent tant qu'il reste du carburant ; entretien par un ingénieur, les Tests de **Navigation** étant remplacés par des Tests de **Métier (Ingénieur)**. Sur un double raté à ce Test, un Échec Stupéfiant ou un Coup Critique à la Coque, on lance dans la table *Panne de Vapeur* (au catalogue) (`MDG 12 l.305-313`).
 
-**Propulsion à vapeur** — confère **M 4** quelle que soit la direction du vent tant qu'il reste du carburant ; entretien par un ingénieur, les Tests de **Navigation** étant remplacés par des Tests de **Métier (Ingénieur)**. Sur un double raté à ce Test, un Échec Stupéfiant ou un Coup Critique à la Coque, on lance dans la table *Panne de Vapeur* (au catalogue) (`MDG 12 l.307-315`).
-
-**Ralentisseurs latéraux** — Amélioration listée (Coût/Poids par Taille au catalogue) (`MDG 12 l.317-356`).
+**Ralentisseurs latéraux** — deux ailettes de bois dépliables sur les côtés : ouvrir les freins augmente la résistance et **réduit le M de 1 ou 2** (ouverture à moitié ou totale). Dans un Détroit ou un Tourbillon, ils augmentent d'autant le **M effectif du courant** (`MDG 12 l.321`). Coût et Poids par Taille au catalogue (`MDG 12 l.315-319`).
 
 **Sabord** — trappe refermable permettant de tirer à l'abri d'un couvert (grands Sabords : canons/balistes ; petits : arquebuses, arcs, arbalètes). Sans Sabords, on tire depuis le pont, **sans aucun couvert** ; un Sabord donne une **couverture totale**. L'ouvrir/le fermer est **une seule action** ; ouverts, ils sont un danger si le navire coule (`MDG 12 l.358-366`).
 
-**Sources RAW :** `MDG 12 l.197-366` (Ancre l.207-215, Bélier l.217-223, Blindage l.225-238, Cabine de luxe l.240-246, Clinfoc + table l.248-266, Embarcation de bord l.268-274, Figure de proue l.276-284, Freins l.286, Lissage l.289-297, Nid-de-pie l.299-305, Propulsion à vapeur l.307-315, Ralentisseurs latéraux l.317-356, Sabord l.358-366).
+**Sources RAW :** `MDG 12 l.197-366` (Ancre l.207-215, Bélier l.217-223, Blindage l.225-238, Cabine de luxe l.240-246, Clinfoc + table l.248-266, Embarcation de bord l.268-274, Figure de proue l.276-284, Lissage l.287-295, Nid-de-pie l.297-303, Propulsion à vapeur l.305-313, Ralentisseurs latéraux l.315-321, Panne de vapeur l.323-356, Sabord l.358-366).
 
 **Voir aussi :** [`catalogue-equipement.md`](catalogue-equipement.md) § [MDG 12] (Coûts/Poids des Améliorations, table *Panne de Vapeur*) · § Navires — profil et Caractéristiques (MDG) · § Pièces d'artillerie navale (MDG) (Sabords & tir).
 

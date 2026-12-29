@@ -43,7 +43,7 @@ import { damageVesselHull, persistHullWounds } from './coque';
 import { detroitTraverse } from './detroit';
 
 /** Le M du jour de la propulsion en vigueur (`propulsionEnJeu`), au vent et aux modificateurs du navire ; `null` : elle ne
- *  meut pas sous ce vent. MDG 13 l.261-297, l.708-716, l.749-754 ; MDG 12 l.72-77, l.248-266, l.295 */
+ *  meut pas sous ce vent. MDG 13 l.261-297, l.708-716, l.749-754 ; MDG 12 l.72-77, l.248-266, l.293 */
 export function effectiveSeaM(get: Get): { m: number | null; propulsion: PropulsionEnVigueur; affaler: boolean } {
   const { travelPlan, vessel, catalogue: cat, gameTime } = get();
   const plan = travelPlan!;
@@ -183,13 +183,13 @@ export function passerLesTravaux(get: Get, minutes: number): EntreeDuJournal {
 }
 
 /** Les jours `jours` du travail `label` du chantier, réparation ou pose : leurs dés tirés à la porte, ils passent
- *  (`passerLesTravaux`). MDG 15 l.253 ; MDG 12 l.232, l.295 */
+ *  (`passerLesTravaux`). MDG 15 l.253 ; MDG 12 l.232, l.293 */
 export function ouvrirLesTravaux(get: Get, set: Set, jours: Formula, label: PlayerText): void {
   const lie = lierLaSuite(get, set, { verbe: 'passerLesTravaux', duree: { tire: 'duree-des-travaux', de: structuredClone(jours) }, label }); // #2097
   if (lie !== MAIN_RENDUE) cloreLesTravaux(get, set, lie);
 }
 
-/** Les travaux d'une durée liée passent, au moins un jour. MDG 15 l.253 ; MDG 12 l.232, l.295 */
+/** Les travaux d'une durée liée passent, au moins un jour. MDG 15 l.253 ; MDG 12 l.232, l.293 */
 export function cloreLesTravaux(get: Get, _set: Set, { duree }: Extract<Cloture, { verbe: 'passerLesTravaux' }>): void {
   const jours = Math.max(1, Math.round(valeurLiee(duree, garanti(referentDuNavire(get()), 'navire', 'référent du navire au chantier'))));
   get().ecrireAuJournal(passerLesTravaux(get, jours * MINUTES_PER_DAY));

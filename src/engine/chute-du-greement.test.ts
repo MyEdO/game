@@ -53,7 +53,7 @@ const marin = (id: string, over: Partial<Combatant> = {}): Combatant =>
     armour: { corps: 0 }, wounds: blessuresDeBase(200), advantage: elanFixe(0), ...over,
   })) as unknown as Combatant;
 
-/** Coque d'un véhicule RÉEL. `upgrades` = Améliorations d'INSTANCE (le nid-de-pie s'achète, MDG 12 l.301). */
+/** Coque d'un véhicule RÉEL. `upgrades` = Améliorations d'INSTANCE (le nid-de-pie s'achète, MDG 12 l.299). */
 const coque = (vehicleId: string, upgrades: { id: string }[] = []): Combatant =>
   ({ id: 'hull', bodyShape: 'vehicule', creatureId: vehicleId, upgrades } as unknown as Combatant);
 
@@ -112,11 +112,11 @@ describe('« Mât brisé » (l.718) : les deux présences tombent, chacune de SA
 
     const out = applyCrewHit(MOYENNE, [gabier, vigie, pontier], rangee(10).crewHit!, undefined);
     expect(out.victims, 'une épreuve, deux présences — le pont est épargné').toEqual(['gabier', 'vigie']);
-    expect(out.stationsFermees, 'le nid-de-pie est OUVERT : la coque porte l’Amélioration (MDG 12 l.301)').toEqual([]);
+    expect(out.stationsFermees, 'le nid-de-pie est OUVERT : la coque porte l’Amélioration (MDG 12 l.299)').toEqual([]);
     expect(out.testFlow, 'le nœud part par la porte, il n’est pas roulé ici').toBeTruthy();
   });
 
-  it('sans l’Amélioration « nid-de-pie », la station est FERMÉE et nommée (MDG 12 l.301)', () => {
+  it('sans l’Amélioration « nid-de-pie », la station est FERMÉE et nommée (MDG 12 l.299)', () => {
     const vigie = marin('vigie', { station: 'nid-de-pie' } as Partial<Combatant>);
     const gabier = marin('gabier', { station: 'greement' } as Partial<Combatant>);
     const out = applyCrewHit(coque('bateau-de-patrouille'), [gabier, vigie], rangee(10).crewHit!, undefined);

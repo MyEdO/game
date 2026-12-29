@@ -1,9 +1,8 @@
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { qualitesDArtisanat } from '../../data/schemas/catalogue/objets';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import type { ClasseDeQualite, ClasseDeRune } from '../../data/schemas/grammaire/reference';
-import type { TrappingData } from '../../data/schemas/trappings.types';
 import { encDeLObjet, qualitesDeLObjet, type QualityCarrier } from './dispatch';
 import { AVAILABILITIES, type Availability, type LigneDeDR, type QualityInstance } from '../types';
 import { fromBrass, priceToMoney, toBrass, type Money } from '../money';
@@ -76,12 +75,6 @@ export function shiftAvailability(
   }
   return AVAILABILITIES[Math.max(0, Math.min(AVAILABILITIES.length - 1, idx))];
 }
-
-/** Le genre d'artefact de l'objet `t` : le sien, sinon celui qui le couvre quand on l'enchante (`artefacts.json`, `categories`,
- *  `shield`) ; `undefined` : aucun. ADE II 04 l.25-36 */
-export const genreDArtefactDe = (t: Pick<TrappingData, 'categorie' | 'shield' | 'artefact'>, cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'artefacts'> | undefined =>
-  collectionDuCatalogue('artefacts', cat).find(({ id, categories, shield }) =>
-    (t.artefact ? id === t.artefact.id : t.shield ? shield : categories?.includes(t.categorie)));
 
 /** Un artisan des groupes `groupes` sait-il forger toutes les Qualités `qualites` (`forgeeParGroupes`) ? ADE II 04 l.343, l.347 ; HEPG 09 l.68-89 */
 export const saitForger = (groupes: readonly string[], qualites: readonly { id: string }[], cat: Catalogue): boolean =>

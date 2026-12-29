@@ -195,6 +195,7 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
         { id: 'magie-des-arcanes', spec: 'bete' },
         { id: 'maitrise-du-combat', times: 3 },
         { id: 'savoir-vivre', spec: 'mercenaires' },
+        { id: 'destinee', prediction: 'Un pont brisé' },
       ]) expect(parseTalentRef(talentRefLabel(ref), cat)).toEqual(ref);
       expect(talents.length).toBeGreaterThan(0);
       const faux = (['4e', '5e'] as const).flatMap((coeur) => {

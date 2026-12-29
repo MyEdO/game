@@ -1135,7 +1135,7 @@ describe('barre fluviale — qui jette le Test de Navigation (MSRC 7 l.13)', () 
     expect(nav.candidats?.map((c) => [c.id, c.eligibles.map((a) => a.id)])).toEqual([['r-otto', ['r-gunnar']]]);
   });
 
-  // MSRC 12 l.255 ; MDG 12 l.313
+  // MSRC 12 l.255 ; MDG 12 l.311
   it('à la vapeur, le vent ne pèse sur rien : ni pourcentage, ni dérive, ni Test qu’il impose ; la barre est à l’Ingénieur', () => {
     const VAPEUR = [{ id: 'propulsion-a-vapeur' as const }];
     const journee = (upgrades: typeof VAPEUR | undefined, windForce: string, windDir: string) => {

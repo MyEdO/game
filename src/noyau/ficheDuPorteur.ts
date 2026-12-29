@@ -20,7 +20,7 @@ import { CONSCIENCE_PROFESSIONNELLE } from '../engine/gages';
 import { bibliothequeDe, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { mentionsParNature } from '../data/schemas/catalogue/objets';
 import { etatDeLaJauge, jaugesTenues, palierDeLaJauge, passifsDuPalier } from '../engine/jauges';
-import { destineeDe, talentDeDestinee } from '../engine/acquisitionTalents';
+import { predictionDuTalent, talentDeDestinee } from '../engine/acquisitionTalents';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { porteurParId, possessionEnJeu } from './monde/combatants';
@@ -352,7 +352,7 @@ export function ficheDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string
   const fiche = c && ficheDuCombattant(c, nomDIndividu(s), cat, s.gameTime);
   if (!c || !fiche) return null;
   const gestes = gestesDeLaDestinee(s, id);
-  const prediction = gestes ? destineeDe(c, cat) : c.destinee;
+  const prediction = c.destinee;
   const conscience = conscienceDuPorteur(s, c);
   const tire = navireTire(s, c);
   const enfants = enfantsEnVue(s, c);
@@ -537,7 +537,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
       caracteristique: effectiveSkillCharKey(c, { skill: sk }, undefined, cat), avances: sk.advances,
     })),
     talents: effectiveTalents(c, cat).map((tt) => ({
-      ...instance('talents', tt.talentId, refLabel('talents', { id: tt.talentId, spec: tt.spec }, undefined, cat), cat),
+      ...instance('talents', tt.talentId, refLabel('talents', { id: tt.talentId, spec: tt.spec ?? predictionDuTalent(c, tt.talentId, cat) }, undefined, cat), cat),
       id: tt.talentId, ...(tt.spec === undefined ? {} : { spec: tt.spec }), fois: tt.times, desc: entreeDe('talents', tt.talentId, cat)?.desc ?? null,
     })),
     sorts: sortsConnus(c, false, cat),

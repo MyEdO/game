@@ -9,6 +9,7 @@ import {
   libelleDeLaValeur,
   porteurDeLEspece,
   resolveTrappingChoices,
+  sousEmplacementActif,
   valeurParDefaut,
   valeursDeLEmplacement,
   type ChoixDeDotation,
@@ -101,7 +102,7 @@ const resoudre = (choices: ChoixDeDotation, catalogue: Catalogue = cat): Trappin
 
 describe('emplacementsDeDotation — énumération canonique (classe PUIS niveau, chemin des branches)', () => {
   it('adresse chaque emplacement par sa position dans les dotations (classe puis niveau), puis ses indices de branche', () => {
-    expect(emplacementsDeDotation(dotations(cat)).map((e) => [e.adresse, e.sorte])).toEqual([
+    expect(emplacementsDeDotation(dotations(cat), cat).map((e) => [e.adresse, e.sorte])).toEqual([
       [dot([0]), 'branches'],
       [dot([0, 1]), 'atout'],
       [dot([1]), 'joker'],
@@ -114,7 +115,7 @@ describe('emplacementsDeDotation — énumération canonique (classe PUIS niveau
       [dot([7]), 'joker'],
       [dot([7, 0]), 'atout'],
     ]);
-    expect(emplacementsDeDotation(dotations(cat)).filter(estEmplacementRacine).map((e) => e.adresse)).toEqual([dot([0]), dot([1]), dot([3]), dot([4]), dot([5]), dot([6]), dot([7])]);
+    expect(emplacementsDeDotation(dotations(cat), cat).filter(estEmplacementRacine).map((e) => e.adresse)).toEqual([dot([0]), dot([1]), dot([3]), dot([4]), dot([5]), dot([6]), dot([7])]);
   });
 
   it('`estEmplacementDeDotation` : `{pick, of}`, `{wildcard}`, `{id, qualityChoice}` ; une ref concrète n\'en est pas un', () => {
@@ -234,34 +235,34 @@ describe('resolveTrappingChoices — les choix par adresse', () => {
 });
 
 describe('emplacementTranche — le joueur a-t-il tranché ?', () => {
-  const emplacement = (adresse: string) => emplacementsDeDotation(dotations(cat)).find((e) => e.adresse === adresse)!;
+  const emplacement = (adresse: string) => emplacementsDeDotation(dotations(cat), cat).find((e) => e.adresse === adresse)!;
 
   it('un `{pick, of}` exige sa branche, et le choix de l\'emplacement que porte cette branche', () => {
     const e = emplacement(dot([3]));
-    expect(emplacementTranche(e, {})).toBe(false);
-    expect(emplacementTranche(e, { [dot([3])]: 1 })).toBe(true);
-    expect(emplacementTranche(e, { [dot([3])]: 0 })).toBe(false);
-    expect(emplacementTranche(e, { [dot([3])]: 0, [dot([3, 0])]: 1 })).toBe(false);
-    expect(emplacementTranche(e, { [dot([3])]: 0, [dot([3, 0])]: 1, [dot([3, 0, 1])]: 'dague' })).toBe(true);
-    expect(emplacementTranche(e, { [dot([3])]: 7 })).toBe(false);
+    expect(emplacementTranche(e, {}, cat)).toBe(false);
+    expect(emplacementTranche(e, { [dot([3])]: 1 }, cat)).toBe(true);
+    expect(emplacementTranche(e, { [dot([3])]: 0 }, cat)).toBe(false);
+    expect(emplacementTranche(e, { [dot([3])]: 0, [dot([3, 0])]: 1 }, cat)).toBe(false);
+    expect(emplacementTranche(e, { [dot([3])]: 0, [dot([3, 0])]: 1, [dot([3, 0, 1])]: 'dague' }, cat)).toBe(true);
+    expect(emplacementTranche(e, { [dot([3])]: 7 }, cat)).toBe(false);
   });
 
   it('un `{wildcard}` exige un objet ; un `{id, qualityChoice}` l\'est toujours, seul ou sous une branche', () => {
-    expect(emplacementTranche(emplacement(dot([1])), {})).toBe(false);
-    expect(emplacementTranche(emplacement(dot([1])), { [dot([1])]: 'dague' })).toBe(true);
-    expect(emplacementTranche(emplacement(dot([4])), {})).toBe(true);
-    expect(emplacementTranche(emplacement(dot([0])), { [dot([0])]: 1 })).toBe(true);
+    expect(emplacementTranche(emplacement(dot([1])), {}, cat)).toBe(false);
+    expect(emplacementTranche(emplacement(dot([1])), { [dot([1])]: 'dague' }, cat)).toBe(true);
+    expect(emplacementTranche(emplacement(dot([4])), {}, cat)).toBe(true);
+    expect(emplacementTranche(emplacement(dot([0])), { [dot([0])]: 1 }, cat)).toBe(true);
   });
 
   it('un joker à Atout exige son arme, son Atout l’est toujours ; un lot choisi l’est', () => {
-    expect(emplacementTranche(emplacement(dot([7])), {})).toBe(false);
-    expect(emplacementTranche(emplacement(dot([7])), { [dot([7])]: 'rapiere' })).toBe(true);
-    expect(emplacementTranche(emplacement(dot([5])), { [dot([5])]: 1 })).toBe(true);
+    expect(emplacementTranche(emplacement(dot([7])), {}, cat)).toBe(false);
+    expect(emplacementTranche(emplacement(dot([7])), { [dot([7])]: 'rapiere' }, cat)).toBe(true);
+    expect(emplacementTranche(emplacement(dot([5])), { [dot([5])]: 1 }, cat)).toBe(true);
   });
 });
 
 describe('valeursDeLEmplacement — le domaine d’une arme au choix', () => {
-  const emplacement = (adresse: string) => emplacementsDeDotation(dotations(cat)).find((e) => e.adresse === adresse)!;
+  const emplacement = (adresse: string) => emplacementsDeDotation(dotations(cat), cat).find((e) => e.adresse === adresse)!;
   const groupeDe = (id: string) => groupeDeLArme(entreeDe('trappings', id, cat)!, cat);
 
   it('aucune pièce de siège ni munition parmi les armes d’un joker, nu ou de groupe (#156)', () => {
@@ -306,7 +307,7 @@ describe('valeursDeLEmplacement — le domaine d’une arme au choix', () => {
   });
 });
 
-describe('valeursDeLEmplacement — l’objet magique au choix (LDB 08 l.2470 ; ADE II 04 l.21 ; HEPG 26 l.17)', () => {
+describe('valeursDeLEmplacement — l’objet magique au choix (LDB 08 l.2470 ; ADE II 04 l.21-36, l.189-251 ; HEPG 26 l.17)', () => {
   const table = (id: string, ops: GameOp[][]): EntreeDuDataset<'effectTables'> => ({
     id, type: 'tables', kind: 'tiree', label: id, die: { n: 1, sides: ops.length }, source,
     entries: ops.map((o, i) => ({ id: `${id}-${i + 1}`, min: i + 1, max: i + 1, label: `Rangée ${i + 1}`, ops: o })),
@@ -314,43 +315,63 @@ describe('valeursDeLEmplacement — l’objet magique au choix (LDB 08 l.2470 ; 
   const donne = (id: string, reste: object = {}): GameOp => ({ op: 'giveTrapping', objet: { id }, ...reste } as GameOp);
   const tire = (id: string): GameOp => ({ op: 'rollTable', table: { id } } as GameOp);
   const magique = { artefact: { id: 'arme' } } as const;
+  const genre = (id: string, champs: object = {}) => ({ id, type: 'artefacts', label: id, source, ...champs });
+  const capacite = (id: string, champs: object = {}) => qualite(id, { subType: 'arme', capabilities: { objetMagique: true }, artefacts: ['arme'], ...champs } as never);
   const catMagique = catalogueDeTest({
+    'artefacts.json': [genre('arme', { categories: ['melee', 'distance'] }), genre('anneau-magique')] as never,
+    'groups.json': ['orcs', 'elfes', 'halflings'].map((id) => ({ id, type: 'groups', label: id, source })) as never,
+    'regles.json': [{ id: 'creation-d-artefact', type: 'regles', label: 'Création de test', source, creationDArtefact: { capacitesMax: 5 } }] as never,
+    'qualities.json': [capacite('ardente'), capacite('fatale', { specsSource: 'creaturesVisees' }), capacite('d-anneau', { artefacts: ['anneau-magique'] })],
     'trappings.json': [
       { ...arme, ...magique, id: 'lame-runique', label: 'Lame runique' },
-      { ...objet, ...magique, id: 'anneau', label: 'Anneau' },
+      { ...arme, id: 'lame-ordinaire', label: 'Lame ordinaire' },
+      { ...objet, artefact: { id: 'anneau-magique' }, id: 'anneau', label: 'Anneau' },
+      { ...objet, artefact: { id: 'anneau-magique' }, id: 'bague', label: 'Bague', specsSource: 'creaturesVisees' },
       { ...objet, id: 'plume', label: 'Plume' },
-      { ...arme, ...magique, id: 'lame-a-tirer', label: 'Lame à tirer' },
-    ],
+    ] as never,
     'tables.json': [
       table('artefacts-magiques', [[tire('armes'), tire('atouts')], [tire('babioles')]]),
-      table('armes', [[donne('lame-runique')], [donne('lame-a-tirer'), tire('atouts')]]),
-      table('babioles', [[donne('anneau', { count: 2 })], [donne('plume')], [tire('armes')]]),
+      table('armes', [[donne('lame-runique')], [donne('lame-ordinaire')]]),
+      table('babioles', [[donne('anneau', { count: 2 }), tire('atouts')], [donne('bague', { target: { id: 'cibles' } })], [donne('plume')], [tire('armes')]]),
       table('atouts', [[]]),
+      { ...table('creature-aleatoire', [[], []]), entries: ['orcs', 'elfes'].map((id, i) => ({ id, min: i + 1, max: i + 1, label: id, ops: [] })) } as EntreeDuDataset<'effectTables'>,
     ],
   });
-  const valeurs = (ref: TrappingRef) => valeursDeLEmplacement(emplacementsDeDotation([ref])[0], { size: undefined, groups: [] }, catMagique);
+  const [plume, bague] = ['plume', 'bague'] as const;
+  const valeurs = (ref: TrappingRef) => valeursDeLEmplacement(emplacementsDeDotation([ref], catMagique)[0], { size: undefined, groups: [] }, catMagique);
+  const resolu = (ref: TrappingRef, choix: Record<string, string>) => resolveTrappingChoices([ref], choix as never, catMagique).map((r) => r.ref);
+  const suite = (ref: TrappingRef, id: string) => sousEmplacementActif(emplacementsDeDotation([ref], catMagique)[0], { [dot([0])]: id } as never, catMagique);
 
-  it('offre chaque objet magique qu’une rangée des tableaux donne entier, sans autre tirage ; une arme magique, les seules armes', () => {
-    expect(valeurs({ wildcard: 'objetMagique' })).toEqual(['lame-runique', 'anneau']);
-    expect(valeurs({ wildcard: 'armeMagique' })).toEqual(['lame-runique']);
+  it('offre les objets que donnent les tableaux, l’artefact du livre comme l’objet qu’une capacité magique enchante ; une arme magique, les seules armes', () => {
+    expect(valeurs({ wildcard: 'objetMagique' })).toEqual(['lame-runique', 'lame-ordinaire', 'anneau', bague]);
+    expect(valeurs({ wildcard: 'armeMagique' })).toEqual(['lame-runique', 'lame-ordinaire']);
   });
 
-  it('la valeur choisie rend l’objet et sa quantité ; une valeur que le joker n’offre pas le laisse au choix', () => {
-    const resolu = (ref: TrappingRef, id: string) => resolveTrappingChoices([ref], { [dot([0])]: id }, catMagique).map((r) => r.ref);
-    expect(resolu({ wildcard: 'objetMagique' }, 'anneau')).toEqual([{ id: 'anneau', count: { fixed: 2 } }]);
-    expect(resolu({ wildcard: 'objetMagique' }, 'plume')).toEqual([{ wildcard: 'objetMagique' }]);
-    expect(resolu({ wildcard: 'armeMagique' }, 'anneau')).toEqual([{ wildcard: 'armeMagique' }]);
+  it('l’objet choisi ouvre sa capacité magique, une par cible quand elle en demande une, ou sa spécialisation', () => {
+    const portees = (e: ReturnType<typeof suite>) => e && valeursDeLEmplacement(e, { size: undefined, groups: [] }, catMagique);
+    expect(portees(suite({ wildcard: 'armeMagique' }, 'lame-ordinaire'))).toEqual(['ardente', 'fatale|orcs', 'fatale|elfes']);
+    expect(portees(suite({ wildcard: 'objetMagique' }, bague))).toEqual(['orcs', 'elfes']);
+    expect(portees(suite({ wildcard: 'objetMagique' }, 'anneau'))).toBeUndefined();
   });
 
-  it('un objet magique répond à son joker, une arme magique aux deux, une arme ordinaire à aucun', () => {
-    const repond = (id: string) => (['objetMagique', 'armeMagique'] as const).map((wildcard) => repondAuJoker({ wildcard }, id, catMagique));
-    expect(['anneau', 'lame-a-tirer', 'plume'].map(repond)).toEqual([[true, false], [true, true], [false, false]]);
+  it('la valeur choisie rend l’objet, sa quantité, sa capacité et sa spécialisation ; une valeur que le joker n’offre pas le laisse au choix', () => {
+    expect(resolu({ wildcard: 'objetMagique' }, { [dot([0])]: 'anneau' })).toEqual([{ id: 'anneau', count: { fixed: 2 } }]);
+    expect(resolu({ wildcard: 'armeMagique' }, { [dot([0])]: 'lame-ordinaire', [dot([0, 1])]: 'fatale|orcs' })).toEqual([{ id: 'lame-ordinaire', qualities: [{ id: 'fatale', arg: 'orcs' }] }]);
+    expect(resolu({ wildcard: 'objetMagique' }, { [dot([0])]: bague, [dot([0, 3])]: 'elfes' })).toEqual([{ id: bague, spec: 'elfes' }]);
+    expect(resolu({ wildcard: 'objetMagique' }, { [dot([0])]: plume })).toEqual([{ wildcard: 'objetMagique' }]);
+    expect(resolu({ wildcard: 'armeMagique' }, { [dot([0])]: 'anneau' })).toEqual([{ wildcard: 'armeMagique' }]);
+  });
+
+  it('un objet magique de naissance ou par ses qualités répond à son joker, une arme magique aux deux, un objet ordinaire à aucun', () => {
+    const repond = (objet: { id: string; qualities?: { id: string }[] }) => (['objetMagique', 'armeMagique'] as const).map((wildcard) => repondAuJoker({ wildcard }, objet, catMagique));
+    expect([{ id: 'anneau' }, { id: 'lame-runique' }, { id: plume }, { id: 'lame-ordinaire' }, { id: 'lame-ordinaire', qualities: [{ id: 'ardente' }] }].map(repond))
+      .toEqual([[true, false], [true, true], [false, false], [false, false], [true, true]]);
   });
 });
 
 describe('emplacement `atout` : les combinaisons d’Atouts de sa classe de qualité (LDB 60 l.7 ; LDB 60 l.11)', () => {
   const atoutDe = (ref: TrappingRef) => {
-    const [e] = emplacementsDeDotation([ref]);
+    const [e] = emplacementsDeDotation([ref], cat);
     if (e?.sorte !== 'atout') throw new Error(`pas un emplacement atout : ${JSON.stringify(ref)}`);
     return e;
   };
@@ -390,7 +411,7 @@ describe('emplacement `atout` : les combinaisons d’Atouts de sa classe de qual
   });
 
   it('le libellé d’une combinaison nomme chacune de ses prises, celui d’un Atout seul son Atout', () => {
-    expect(libelleDeLaValeur(deHauteQualite(), 'alpha-indice+raffine', catAtouts)).toBe('raffine, alpha-indice');
+    expect(libelleDeLaValeur(deHauteQualite(), 'alpha-indice+raffine', catAtouts)).toBe('raffine, alpha-indice 1');
     expect(libelleDeLaValeur(deHauteQualite(), 'raffine+raffine', catAtouts)).toBe('raffine, raffine');
     expect(libelleDeLaValeur(deQualite(), 'zeta-unique', catAtouts)).toBe('zeta-unique');
   });

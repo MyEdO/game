@@ -68,10 +68,17 @@ describe('#3081 — une seule porte juge la spécialisation, ouverte, fermée ou
     expect([...new Set(verdicts)].sort()).toEqual(['horsCatalogue', 'libelle', 'nonSpecialisable', 'null', 'sentinelle']);
   });
 
-  it.each([
-    { id: 'magie-des-arcanes', spec: 'feu' },
-    { id: 'destinee', spec: 'Un pont brisé' },
-  ])('chaque statbloc refuse « Au choix » dans la référence de Talent $id', ({ id, spec }) => {
+  it('chaque statbloc et la fiche de héros prennent la prédiction du seul Talent qui prédit une mort (LDB 10 l.315)', () => {
+    const fiche = (ref: object) => fautesSous(parse(ficheDeHerosSchema, { talents: [ref] }), ['talents', 0]);
+    for (const [site, fautes] of [...Object.entries(SITES), ['fiche de héros', (_: 'talents', ref: object) => fiche(ref)] as const]) {
+      expect(fautes('talents', { id: 'destinee', prediction: 'Un pont brisé' }), site).toHaveLength(0);
+      expect(fautes('talents', { id: 'destinee', spec: 'Un pont brisé' }), site).toHaveLength(1);
+      expect(fautes('talents', { id: 'magie-des-arcanes', spec: 'feu', prediction: 'Un pont brisé' }).map((i) => i.path[i.path.length - 1]), site).toEqual(['prediction']);
+    }
+  });
+
+  it('chaque statbloc refuse « Au choix » dans la référence d’un Talent à spécialisation', () => {
+    const [id, spec] = ['magie-des-arcanes', 'feu'];
     for (const [site, fautes] of Object.entries(SITES)) {
       expect(fautes('talents', { id, spec }), site).toHaveLength(0);
       const issues = fautes('talents', { id, spec: SENTINELLE });

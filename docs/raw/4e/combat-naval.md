@@ -107,7 +107,7 @@ comme ressource](#léquipage-comme-ressource--le-round-naval) · [`tests.md`](te
 **État du code.** ✅ somme des DR, essentiel ×2, Moral, « un jet par poste » (PJ + 1 marin représentant).
 ✅ **Manque de bras** : cumul 2 rôles = +2 crans (`crewActed` + `easeDifficulty(-2)`) ET sous-effectif d'équipage
 sous le (É) de la propulsion du jour (`MDG 12 l.43`), −2 DR et plafond Succès Minime, une fois pour un petit
-équipage (Taille Petite à Moyenne, `MDG 12 l.305`), par tranche de 10 % manquante pour un grand navire ; le navire de
+équipage (Taille Petite à Moyenne, `MDG 12 l.303`), par tranche de 10 % manquante pour un grand navire ; le navire de
 campagne compte ses héros aptes et ses inscrits (`MDG 13 l.77`), une autre coque son Équipage moins ses marins hors
 d'état (`shipUndercrew`/`undercrewPenalty`, #2853), branché aux Tests d'équipage du combat et du voyage par `rangeesDEquipage`).
 ✅ **Seuil de succès** (l.13) : `crewTestSuccess`, source unique, le « 0 = succès » offert au MJ étant une règle

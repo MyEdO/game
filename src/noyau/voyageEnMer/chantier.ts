@@ -167,7 +167,7 @@ export function ameliorationsAuChantier(vessel: CampaignVessel, porteurs: readon
 
 /** POSE d'une Amélioration navale : le refus de `devisDAmelioration` tombe avant tout débit ; la réf rejoint
  *  `vessel.upgrades` (recopiée sur la coque à chaque départ), un Critique qui en privait le navire la lui rend, et les jours de la pose passent. `units` = cabines
- *  multiples, etc. Les jours se tirent à la porte (`ouvrirLesTravaux`). MDG 12 l.232 ; MDG 12 l.295 ; MDG 15 l.253 */
+ *  multiples, etc. Les jours se tirent à la porte (`ouvrirLesTravaux`). MDG 12 l.232 ; MDG 12 l.293 ; MDG 15 l.253 */
 export function installerLAmelioration(get: Get, set: Set, traitId: string, units = 1, modele?: string): void {
   const s = get();
   const { vessel } = s;

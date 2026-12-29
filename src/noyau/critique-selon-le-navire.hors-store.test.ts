@@ -1,6 +1,6 @@
 /**
  * Le Critique d'un navire porte sur ce qu'il a : son moteur, ses pièces, ses Améliorations et tout son bord, en bataille et en
- * route. MDG 12 l.313-349 ; MDG 13 l.569-580, l.662-666, l.692-764 ; MSRC 07 l.48-94 ; DPG 28 l.27
+ * route. MDG 12 l.311-349 ; MDG 13 l.569-580, l.662-666, l.692-764 ; MSRC 07 l.48-94 ; DPG 28 l.27
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -118,7 +118,7 @@ const frapper = (lieu: Lieu, localisation: string, critique: number, rangee = 1)
 /** Joue toute étape en attente, ses dés à 5. */
 const finirLesEtapes = (): void => { for (let n = 0; get().pendingCascade && n < 200; n++) avanceEtapeCascade(get, () => 5); };
 
-describe('le moteur d’un navire à vapeur de conception tombe en panne sous un Critique à la Coque (MDG 12 l.315 ; MSRC 12 l.255 ; DPG 28 l.27)', () => {
+describe('le moteur d’un navire à vapeur de conception tombe en panne sous un Critique à la Coque (MDG 12 l.313 ; MSRC 12 l.255 ; DPG 28 l.27)', () => {
   it.each<[Lieu, string, string]>([
     ['bataille', 'monitor', 'moteur-broute'], ['route', 'monitor', 'moteur-broute'],
     ['bataille', 'canonniere', 'moteur-broute-fluvial'], ['route', 'canonniere', 'moteur-broute-fluvial'],
@@ -375,7 +375,7 @@ describe('les Éclats sont pour tout le bord (MDG 13 l.662-666)', () => {
   });
 
   it.each<[Lieu, number[], number]>([['route', [], 0], ['route', [3], 1], ['bataille', [3], 0], ['bataille', [0], 1]])(
-    'en %s, blessés du registre %j : %i bras manque aux huit qu’il faut (MDG 12 l.305 ; MDG 14 l.55)', (lieu, blessures, manque) => {
+    'en %s, blessés du registre %j : %i bras manque aux huit qu’il faut (MDG 12 l.303 ; MDG 14 l.55)', (lieu, blessures, manque) => {
       ouvrir(lieu, 'cogue', { crew: [{ role: 'mousse', count: 4, ...(blessures.length ? { blessures } : {}) }] });
       expect(shipUndercrew(get, coque(), []).tranches > 0).toBe(manque > 0);
     });

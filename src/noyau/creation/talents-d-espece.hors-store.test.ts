@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { SOURCE_DE_TEST, catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { schema as schemaDesEspeces } from '../../data/schemas/defs/personnages/species';
@@ -19,7 +19,7 @@ describe('la référence à une table de Talents, de l’atelier à la création
     const espece = especes.find((esp) => esp.id === 'humains-nordland')!;
     const id = 'autres-talents-du-nordland';
     const table = {
-      id, type: tables[0].type, label: 'Autres Talents du Nordland', maison: 'Table du test',
+      id, type: tables[0].type, label: 'Autres Talents du Nordland', maison: 'Table du test', source: SOURCE_DE_TEST,
       die: { n: 2, sides: 6 },
       entries: [{ id: 'ambidextre', min: 2, max: 12 }],
     };

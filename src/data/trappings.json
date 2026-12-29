@@ -43924,7 +43924,7 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "specsSource": "groupesDAppartenance",
+    "specsSource": "creaturesVisees",
     "passive": [
       {
         "op": "mitigateIncoming",

@@ -7,7 +7,7 @@ import type { CasesDuNiveau, Combatant } from './types';
 import { modeleDe } from './modeleDeProgression';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { bandesDe, repondAuJoker, type BrancheDeDotation } from '../data/schemas/catalogue/objets';
+import { bandesDe, repondAuJoker, type BrancheDeDotation, type ObjetPossede } from '../data/schemas/catalogue/objets';
 import { dotationsEchangeables } from '../data/schemas/catalogue/echanges';
 import { ligneDuHeros } from '../data/schemas/catalogue/porteurs';
 import type { DotationDePossession, ObjetDeCatalogue, TrappingRef } from '../data/schemas/grammaire/reference';
@@ -38,14 +38,14 @@ export function cocherUnAchat(hero: Combatant): void {
   if (cases) cases.achats += 1;
 }
 
-/** La dotation `ref` couvre-t-elle l'objet ou la possession d'id de catalogue `id` : son id, l'armure d'une pièce qui
+/** La dotation `ref` couvre-t-elle l'objet ou la possession `objet` : son id, l'armure d'une pièce qui
  *  peut l'absorber (`bandesDe`, #4208), une branche d'un « 1 parmi » ou d'un lot, ou un objet du joker
  *  (`repondAuJoker`) ? */
-export function couvre(ref: TrappingRef | BrancheDeDotation | ObjetDeCatalogue | DotationDePossession, id: string, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if ('pick' in ref) return ref.of.some((b) => couvre(b, id, cat));
-  if ('lot' in ref) return ref.lot.some((b) => couvre(b, id, cat));
-  if ('wildcard' in ref) return repondAuJoker(ref, id, cat);
-  return 'id' in ref && (ref.id === id || bandesDe(ref.id, cat).some((b) => b.id === id));
+export function couvre(ref: TrappingRef | BrancheDeDotation | ObjetDeCatalogue | DotationDePossession, objet: ObjetPossede, cat: Catalogue = catalogueDuProcessus()): boolean {
+  if ('pick' in ref) return ref.of.some((b) => couvre(b, objet, cat));
+  if ('lot' in ref) return ref.lot.some((b) => couvre(b, objet, cat));
+  if ('wildcard' in ref) return repondAuJoker(ref, objet, cat);
+  return 'id' in ref && (ref.id === objet.id || bandesDe(ref.id, cat).some((b) => b.id === objet.id));
 }
 
 /** Le premier choix de possessions requises par le niveau courant de `hero` dont il ne porte aucune en état (`couvre`) ;
@@ -53,7 +53,7 @@ export function couvre(ref: TrappingRef | BrancheDeDotation | ObjetDeCatalogue |
 export const possessionRequiseManquante = (hero: Combatant, cat: Catalogue): readonly string[] | undefined =>
   regleActive('possessions-requises', cat)
     ? ligneDuHeros(hero, hero.career ?? '', cat).find((l) => l.niveau === (hero.careerLevel ?? 1))?.possessionsRequises
-      ?.find((choix) => !choix.some((id) => hero.items?.some((i) => !i.destroyed && i.trappingId !== undefined && couvre({ id }, i.trappingId, cat))))
+      ?.find((choix) => !choix.some((id) => hero.items?.some((i) => !i.destroyed && i.trappingId !== undefined && couvre({ id }, { id: i.trappingId }, cat))))
     : undefined;
 
 /** Les dotations du niveau SUIVANT de la carrière courante de `hero`. */
@@ -61,13 +61,13 @@ const dotationsDuNiveauSuivant = (hero: Combatant, cat: Catalogue): readonly Tra
   ligneDuHeros(hero, hero.career ?? '', cat).find((l) => l.niveau === (hero.careerLevel ?? 1) + 1)?.trappings ?? [];
 
 /** Coche, une seule fois par dotation, la case de la dotation du niveau SUIVANT de la carrière courante qui couvre
- *  l'objet ou la possession `id` (`couvre`) ; celles de toutes les dotations qu'elle couvre pour une armure d'une
+ *  l'objet ou la possession `objet` (`couvre`) ; celles de toutes les dotations qu'elle couvre pour une armure d'une
  *  pièce (`remplace`). Rend vrai si une case est cochée. Mute `hero`. CRB 018 l.25 ; CRB 048 l.45 ; #4208 */
-export function cocherLaDotation(hero: Combatant, id: string | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (!id) return false;
+export function cocherLaDotation(hero: Combatant, objet: ObjetPossede | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  if (!objet) return false;
   const dotations = dotationsEchangeables(dotationsDuNiveauSuivant(hero, cat), hero, cat);
-  if (!entreeDe('trappings', id, cat)?.remplace) return cocherLaDotationDeRang(hero, dotations.findIndex((r) => couvre(r, id, cat)), cat);
-  return dotations.reduce((cochee, r, i) => (couvre(r, id, cat) && cocherLaDotationDeRang(hero, i, cat)) || cochee, false);
+  if (!entreeDe('trappings', objet.id, cat)?.remplace) return cocherLaDotationDeRang(hero, dotations.findIndex((r) => couvre(r, objet, cat)), cat);
+  return dotations.reduce((cochee, r, i) => (couvre(r, objet, cat) && cocherLaDotationDeRang(hero, i, cat)) || cochee, false);
 }
 
 /** Coche la case de la dotation du niveau SUIVANT qui nomme des Contacts de la sorte `sorte`, quand `hero` en a au moins le

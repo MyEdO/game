@@ -309,6 +309,7 @@ export const fiche = {
   'ref.armeDuGroupeAuChoix': 'Arme du groupe {groupe} (au choix)',
   'ref.qualiteAuChoix': '{base} (qualité au choix)',
   'ref.hauteQualiteAuChoix': '{base} (Haute Qualité au choix)',
+  'ref.capaciteMagiqueAuChoix': '{base} (capacité magique au choix)',
   'ref.runeAuChoix': '{base} (rune au choix)',
   'ref.runeMaitresseAuChoix': '{base} (rune maîtresse au choix)',
   'ref.valant': '{base} valant {somme}',

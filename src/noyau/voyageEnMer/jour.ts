@@ -136,7 +136,7 @@ export function buildPostProgressionSteps(get: Get): BuiltCascadeStep[] {
 }
 
 /** Le reste du jour, la Progression `step` posée : ses étapes ; à bord d'un navire à moteur, derrière la panne que ce Test a
- *  pu causer. MDG 12 l.315 */
+ *  pu causer. MDG 12 l.313 */
 export function resteDuJour(get: Get, step: CascadeStep): { insert?: BuiltCascadeStep[]; suite?: Suite } | undefined {
   const { travelPlan, catalogue } = get();
   const coque = travelPlan?.vehicle;
@@ -147,7 +147,7 @@ export function resteDuJour(get: Get, step: CascadeStep): { insert?: BuiltCascad
   return insert.length ? { insert } : undefined;
 }
 
-/** Les milles du jour du trajet `plan`, l'arrêt de son navire déduit. MDG 12 l.315-354 */
+/** Les milles du jour du trajet `plan`, l'arrêt de son navire déduit. MDG 12 l.313-354 */
 export function millesDuJour({ sea, arretDuJour }: TravelPlan): number {
   const milles = sea?.milesToday ?? 0;
   return arretDuJour ? Math.round(milles * (1 - arretDuJour.perdues / MINUTES_PER_DAY)) : milles;
@@ -165,7 +165,7 @@ export function phaseDeProgressionDuJour(): BuiltCascadeStep {
 export const faitRoute = ({ causeDuJour }: SeaVoyageState): boolean =>
   !causeDuJour || !(causeDuJour.cause === 'echoue' || causeDuJour.cause === 'avaries' || ('ancre' in causeDuJour && causeDuJour.ancre));
 
-/** Le trajet en cours perd la part `part` des prochaines `minutes`, bornées à l'étape du jour. MDG 13 l.690 ; MDG 12 l.315-354 */
+/** Le trajet en cours perd la part `part` des prochaines `minutes`, bornées à l'étape du jour. MDG 13 l.690 ; MDG 12 l.313-354 */
 export function perdreLeTempsDuTrajet(get: Get, set: Set, minutes: number, part = 1): void {
   const { travelPlan: plan, worldMap } = get();
   if (!plan) return;

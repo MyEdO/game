@@ -926,10 +926,10 @@ export function avecLeJetDeLAstre(d: CreatorDraft, astre: Astre, jet: number, ca
 export const astrologieTiree = (d: CreatorDraft): boolean => d.ascendant !== undefined;
 
 /** Ce qui prédit la mort du héros du brouillon `d` : le Talent, sa table, et la rangée du jet tombé ; `undefined` sans
- *  Talent, ou quand le sien nomme déjà sa prédiction. LDB 10 l.315 ; CRB 021 l.203 */
+ *  Talent. LDB 10 l.315 ; CRB 021 l.203 */
 export function destineeDuBrouillon(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { talentId: string; table: string; rangee: ReturnType<typeof rangeesNommees>[number]['rangee'] | undefined } | undefined {
   const talent = draftSpecies(d, cat) && talentDeDestinee(probeHero(d, true, false, cat), cat);
-  if (!talent || talent.spec) return undefined;
+  if (!talent) return undefined;
   const { id } = talent.table;
   const rangee = d.jetDeLaDestinee === undefined ? undefined : findTableEntry(findEffectTableById(id, cat).entries, d.jetDeLaDestinee).id;
   return { talentId: talent.talentId, table: id, rangee: rangeesNommees(cat).find((r) => r.rangee.id === rangee)?.rangee };
@@ -1397,8 +1397,8 @@ export function desDesDotations(d: CreatorDraft, cat: Catalogue = catalogueDuPro
  *  (`emplacementTranche`) — gate de `validateStep('trappings')`. */
 export function unresolvedTrappingSlots(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): string[] {
   if (!draftLevel(d, 1, cat)) return [];
-  return emplacementsDeDotation(dotationsDuBrouillon(d, cat))
-    .filter((e) => estEmplacementRacine(e) && !emplacementTranche(e, d.trappingChoices ?? {}))
+  return emplacementsDeDotation(dotationsDuBrouillon(d, cat), cat)
+    .filter((e) => estEmplacementRacine(e) && !emplacementTranche(e, d.trappingChoices ?? {}, cat))
     .map((e) => trappingRefLabel(e.ref, cat));
 }
 

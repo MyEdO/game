@@ -189,6 +189,10 @@ describe('preuve de folio par la section que nomme le `descRef` (#7376)', () => 
     expect(fausse.unresolved).toEqual([]);
   });
 
+  it('une note qui cite une ligne du livre n’exempte pas l’adresse', () => {
+    expect(auditer(61, { descRef: ADRESSE_COURTE }, ['ZI', '13', 'l.7'].join(' ')).violations.map((v) => v.voie)).toEqual(['adresse']);
+  });
+
   it('la même prose recopiée reste irrésolue, sauf si sa note cite une ligne de son livre', () => {
     expect(auditer(60, { desc: 'Une ligne.' }).unresolved.map((u) => u.key)).toEqual(['forge.json:sonde']);
     const citee = auditer(60, { desc: 'Une ligne.' }, ['ZI', '13', 'l.7'].join(' '));

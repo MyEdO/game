@@ -19,7 +19,7 @@ import {
   optionalSwapSchema,
   possessionDeCreatureSchema,
   specialisationDeDressageSchema,
-  talentRefSchema,
+  talentDeProfilSchema,
   traitInstanceSchema,
 } from '../../grammaire/reference';
 import { affinerAvecCatalogues, ref, refOuSpec, refs, type LecturesDuRaffinement } from '../../grammaire/ref';
@@ -122,7 +122,7 @@ const champs = {
     traits: listeSansCle(z.array(traitInstanceSchema)),
     optionals: listeSansCle(z.array(optionalEntrySchema)),
     skills: listeSansCle(z.array(competenceChiffreeAEmplacementSchema)),
-    talents: listeSansCle(z.array(talentRefSchema)),
+    talents: listeSansCle(z.array(talentDeProfilSchema)),
     trappings: listeSansCle(z.array(possessionDeCreatureSchema)),
     spells: refs('spell'),
     /** Emplacements SECONDAIRES (#563) — le MÊME statbloc réimprimé par un autre livre (Bête des

@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { formulaSchema } from './formules';
 import { enumNomme } from './enums';
 
-/** MDG 12 l.232, l.295 ; MSRC 16 l.82, l.136 ; MDG 15 l.160 */
+/** MDG 12 l.232, l.293 ; MSRC 16 l.82, l.136 ; MDG 15 l.160 */
 export const dureeEnJoursSchema = z.union([
   nommerNoeud(z.number(), { label: 'Jours' }),
   nommerChamps(z.strictObject({ semaines: z.number() }), { semaines: { label: 'Semaines' } }),

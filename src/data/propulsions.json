@@ -63,7 +63,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 99,
-      "note": "MDG 12 l.313 ; MSRC 12 l.255"
+      "note": "MDG 12 l.311 ; MSRC 12 l.255"
     },
     "maison": "MDG 13 l.571-580 n'imprime que trois colonnes de Localisation (Avirons, Voile, Avirons et Voile) : un bateau que seule la vapeur meut lit la colonne Avirons, celle d'un bateau sans gréement. #7491",
     "skill": {
@@ -210,7 +210,7 @@
       "page": 112,
       "note": "DPG 30 l.27, l.37, l.109"
     },
-    "maison": "Le livre n’imprime pas de table de Localisation : la colonne Avirons, celle d’un bateau sans gréement, comme pour les roues à aubes. MDG 12 l.315 donne au moteur la Compétence de son ingénieur. #7491",
+    "maison": "Le livre n’imprime pas de table de Localisation : la colonne Avirons, celle d’un bateau sans gréement, comme pour les roues à aubes. MDG 12 l.313 donne au moteur la Compétence de son ingénieur. #7491",
     "skill": {
       "id": "voile"
     },

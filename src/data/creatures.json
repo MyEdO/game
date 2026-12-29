@@ -10544,7 +10544,7 @@
       },
       {
         "id": "destinee",
-        "spec": "Attention aux flammes de la passion"
+        "prediction": "Attention aux flammes de la passion"
       },
       {
         "id": "dur-a-cuire"
@@ -22959,7 +22959,8 @@
         "id": "diction-instinctive"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "spec": "sorcellerie"
       },
       {
         "id": "magie-mineure"
@@ -23257,7 +23258,7 @@
       },
       {
         "id": "destinee",
-        "spec": "La faux récoltera ta chair"
+        "prediction": "La faux récoltera ta chair"
       },
       {
         "id": "frappe-assommante"
@@ -23416,7 +23417,7 @@
     "talents": [
       {
         "id": "destinee",
-        "spec": "La parole écrite scellera ton destin"
+        "prediction": "La parole écrite scellera ton destin"
       },
       {
         "id": "frappe-assommante"
@@ -23622,7 +23623,7 @@
       },
       {
         "id": "destinee",
-        "spec": "Tu te tiendras comme Ottokar jusqu’à ce que Myrmidia séduise tes ennemis"
+        "prediction": "Tu te tiendras comme Ottokar jusqu’à ce que Myrmidia séduise tes ennemis"
       },
       {
         "id": "infatigable",
@@ -24070,7 +24071,7 @@
       },
       {
         "id": "destinee",
-        "spec": "Ta mort viendra d'en haut"
+        "prediction": "Ta mort viendra d'en haut"
       },
       {
         "id": "lire-ecrire"
@@ -24174,7 +24175,7 @@
       },
       {
         "id": "destinee",
-        "spec": "Pris à votre propre piège"
+        "prediction": "Pris à votre propre piège"
       },
       {
         "id": "infatigable"
@@ -24301,7 +24302,7 @@
       },
       {
         "id": "destinee",
-        "spec": "Un ami dans le besoin précipitera ta fin"
+        "prediction": "Un ami dans le besoin précipitera ta fin"
       },
       {
         "id": "chanceux"
@@ -24310,7 +24311,8 @@
         "id": "criminel"
       },
       {
-        "id": "identite-secrete"
+        "id": "identite-secrete",
+        "choix": true
       },
       {
         "id": "negociateur"
@@ -24459,7 +24461,7 @@
       },
       {
         "id": "destinee",
-        "spec": "Ton âme, consumée par ton ire, sera aveugle face à l'ennemi invisible"
+        "prediction": "Ton âme, consumée par ton ire, sera aveugle face à l'ennemi invisible"
       },
       {
         "id": "frappe-assommante"
@@ -24572,11 +24574,12 @@
     ],
     "talents": [
       {
-        "id": "artiste"
+        "id": "artiste",
+        "spec": "gravure"
       },
       {
         "id": "destinee",
-        "spec": "Ne sois point curieuse ; l'ignorance sera ton unique bouclier"
+        "prediction": "Ne sois point curieuse ; l'ignorance sera ton unique bouclier"
       },
       {
         "id": "doigts-de-fee"
@@ -24690,7 +24693,7 @@
     "talents": [
       {
         "id": "destinee",
-        "spec": "L'amour sera ton dernier cri"
+        "prediction": "L'amour sera ton dernier cri"
       },
       {
         "id": "diction-instinctive"
@@ -24822,7 +24825,7 @@
       },
       {
         "id": "destinee",
-        "spec": "Lorsque le joueur de pipeau jouera son air, ton cœur se brisera"
+        "prediction": "Lorsque le joueur de pipeau jouera son air, ton cœur se brisera"
       },
       {
         "id": "diction-instinctive"
@@ -24957,7 +24960,7 @@
       },
       {
         "id": "destinee",
-        "spec": "À l'épreuve de l'eau et du feu, mais pas de la pierre"
+        "prediction": "À l'épreuve de l'eau et du feu, mais pas de la pierre"
       },
       {
         "id": "invocation",
@@ -25784,7 +25787,7 @@
       },
       {
         "id": "destinee",
-        "spec": "Repos sanglant et os en bouillie"
+        "prediction": "Repos sanglant et os en bouillie"
       },
       {
         "id": "frappe-assommante"
@@ -25899,7 +25902,7 @@
     "talents": [
       {
         "id": "destinee",
-        "spec": "Après avoir tenu debout tant que possible, un chancre"
+        "prediction": "Après avoir tenu debout tant que possible, un chancre"
       },
       {
         "id": "ergoteur"
@@ -26042,7 +26045,7 @@
       },
       {
         "id": "destinee",
-        "spec": "Porter des rubans te rendra jolie"
+        "prediction": "Porter des rubans te rendra jolie"
       },
       {
         "id": "lire-ecrire"
@@ -26207,7 +26210,7 @@
       },
       {
         "id": "destinee",
-        "spec": "L'Œil et la vanité de Katya te dépêcheront à ta mort"
+        "prediction": "L'Œil et la vanité de Katya te dépêcheront à ta mort"
       },
       {
         "id": "discret"
@@ -26329,7 +26332,7 @@
       },
       {
         "id": "destinee",
-        "spec": "Courage, persévérance ; bientôt, tranquillement, ta fin se hâtera"
+        "prediction": "Courage, persévérance ; bientôt, tranquillement, ta fin se hâtera"
       },
       {
         "id": "dur-a-cuire"
@@ -26492,7 +26495,7 @@
       },
       {
         "id": "destinee",
-        "spec": "Morr deviendra ton ami lorsque tu seras abandonné et seul"
+        "prediction": "Morr deviendra ton ami lorsque tu seras abandonné et seul"
       },
       {
         "id": "dur-a-cuire"
@@ -26644,14 +26647,15 @@
     ],
     "talents": [
       {
-        "id": "artiste"
+        "id": "artiste",
+        "spec": "ecriture"
       },
       {
         "id": "bricoleur"
       },
       {
         "id": "destinee",
-        "spec": "Dévoré par ta propre descendance"
+        "prediction": "Dévoré par ta propre descendance"
       },
       {
         "id": "doigts-de-fee"
@@ -26795,7 +26799,7 @@
     "talents": [
       {
         "id": "destinee",
-        "spec": "Ta mort est dissimulée dans le crépuscule"
+        "prediction": "Ta mort est dissimulée dans le crépuscule"
       },
       {
         "id": "ergoteur"
@@ -27072,7 +27076,7 @@
       },
       {
         "id": "destinee",
-        "spec": "Ne t'attarde pas près de la bouche d'un canon chargé"
+        "prediction": "Ne t'attarde pas près de la bouche d'un canon chargé"
       },
       {
         "id": "savoir-vivre",
@@ -27234,7 +27238,7 @@
       },
       {
         "id": "destinee",
-        "spec": "Un dernier trou où te retrancher lorsque tu seras vieux et las"
+        "prediction": "Un dernier trou où te retrancher lorsque tu seras vieux et las"
       },
       {
         "id": "fuite"
@@ -42175,7 +42179,8 @@
         "times": 3
       },
       {
-        "id": "invocation"
+        "id": "invocation",
+        "spec": "shallya"
       },
       {
         "id": "lire-ecrire"
@@ -42356,6 +42361,7 @@
       },
       {
         "id": "maitre-artisan",
+        "choix": true,
         "times": 2
       },
       {
@@ -42550,6 +42556,7 @@
       },
       {
         "id": "maitre-artisan",
+        "choix": true,
         "times": 3
       },
       {
@@ -42564,6 +42571,7 @@
       },
       {
         "id": "travailleur-qualifie",
+        "choix": true,
         "times": 2
       }
     ],
@@ -43248,6 +43256,7 @@
       },
       {
         "id": "savant",
+        "choix": true,
         "times": 3
       }
     ],
@@ -46288,7 +46297,8 @@
         "times": 2
       },
       {
-        "id": "savoir-vivre"
+        "id": "savoir-vivre",
+        "choix": true
       }
     ],
     "trappings": [
@@ -46469,7 +46479,8 @@
         "times": 3
       },
       {
-        "id": "savoir-vivre"
+        "id": "savoir-vivre",
+        "choix": true
       },
       {
         "id": "lire-ecrire"
@@ -46630,10 +46641,12 @@
       },
       {
         "id": "maitre-artisan",
+        "choix": true,
         "times": 2
       },
       {
-        "id": "artiste"
+        "id": "artiste",
+        "choix": true
       }
     ],
     "trappings": [
@@ -46806,6 +46819,7 @@
       },
       {
         "id": "maitre-artisan",
+        "choix": true,
         "times": 3
       },
       {
@@ -46820,6 +46834,7 @@
       },
       {
         "id": "artiste",
+        "choix": true,
         "times": 2
       }
     ],
@@ -48405,6 +48420,7 @@
     "talents": [
       {
         "id": "maitre-artisan",
+        "choix": true,
         "times": 3
       },
       {
@@ -48620,6 +48636,7 @@
       },
       {
         "id": "maitre-artisan",
+        "choix": true,
         "times": 3
       },
       {
@@ -50433,7 +50450,11 @@
     ],
     "talents": [
       {
-        "id": "bon-marcheur"
+        "id": "bon-marcheur",
+        "choix": [
+          "regions-boisees",
+          "plaine"
+        ]
       },
       {
         "id": "magie-mineure"
@@ -50644,13 +50665,18 @@
     "talents": [
       {
         "id": "bon-marcheur",
+        "choix": [
+          "regions-boisees",
+          "plaine"
+        ],
         "times": 2
       },
       {
         "id": "magie-mineure"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "spec": "magie-naturelle"
       },
       {
         "id": "harmonisation-aethyrique",
@@ -51011,7 +51037,8 @@
         "id": "magie-mineure"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "spec": "sorcellerie"
       },
       {
         "id": "menacant"
@@ -51187,10 +51214,12 @@
     "talents": [
       {
         "id": "bon-marcheur",
+        "choix": true,
         "times": 2
       },
       {
-        "id": "beni"
+        "id": "beni",
+        "spec": "vieille-foi"
       },
       {
         "id": "visions-sacrees"
@@ -51363,17 +51392,23 @@
     "talents": [
       {
         "id": "bon-marcheur",
+        "choix": [
+          "regions-boisees",
+          "plaine"
+        ],
         "times": 3
       },
       {
-        "id": "beni"
+        "id": "beni",
+        "spec": "vieille-foi"
       },
       {
         "id": "savoir-vivre",
         "spec": "fideles"
       },
       {
-        "id": "invocation"
+        "id": "invocation",
+        "spec": "vieille-foi"
       },
       {
         "id": "nomade",
@@ -51865,7 +51900,8 @@
     ],
     "talents": [
       {
-        "id": "beni"
+        "id": "beni",
+        "spec": "rhya"
       },
       {
         "id": "affable"
@@ -52053,7 +52089,8 @@
     ],
     "talents": [
       {
-        "id": "beni"
+        "id": "beni",
+        "spec": "rhya"
       },
       {
         "id": "affable"
@@ -52068,7 +52105,8 @@
         "times": 3
       },
       {
-        "id": "invocation"
+        "id": "invocation",
+        "spec": "rhya"
       },
       {
         "id": "visions-sacrees",
@@ -52616,7 +52654,11 @@
     ],
     "talents": [
       {
-        "id": "bon-marcheur"
+        "id": "bon-marcheur",
+        "choix": [
+          "regions-boisees",
+          "plaine"
+        ]
       },
       {
         "id": "beni",
@@ -52830,6 +52872,10 @@
     "talents": [
       {
         "id": "bon-marcheur",
+        "choix": [
+          "regions-boisees",
+          "plaine"
+        ],
         "times": 2
       },
       {
@@ -53934,7 +53980,8 @@
     ],
     "talents": [
       {
-        "id": "bon-marcheur"
+        "id": "bon-marcheur",
+        "choix": true
       },
       {
         "id": "infatigable",
@@ -54122,7 +54169,8 @@
     ],
     "talents": [
       {
-        "id": "bon-marcheur"
+        "id": "bon-marcheur",
+        "choix": true
       },
       {
         "id": "negociateur",
@@ -54330,7 +54378,8 @@
     ],
     "talents": [
       {
-        "id": "bon-marcheur"
+        "id": "bon-marcheur",
+        "choix": true
       },
       {
         "id": "voyageur-aguerri",
@@ -55564,6 +55613,7 @@
     "talents": [
       {
         "id": "bon-marcheur",
+        "choix": true,
         "times": 2
       },
       {
@@ -62114,7 +62164,8 @@
         "id": "magie-mineure"
       },
       {
-        "id": "magie-du-chaos"
+        "id": "magie-du-chaos",
+        "choix": true
       }
     ],
     "trappings": [
@@ -62306,7 +62357,8 @@
         "id": "magie-mineure"
       },
       {
-        "id": "magie-du-chaos"
+        "id": "magie-du-chaos",
+        "choix": true
       },
       {
         "id": "menacant",
@@ -62535,7 +62587,8 @@
         "id": "magie-mineure"
       },
       {
-        "id": "magie-du-chaos"
+        "id": "magie-du-chaos",
+        "choix": true
       },
       {
         "id": "menacant",
@@ -64019,7 +64072,8 @@
         "id": "magie-mineure"
       },
       {
-        "id": "magie-du-chaos"
+        "id": "magie-du-chaos",
+        "choix": true
       }
     ],
     "trappings": [
@@ -64201,7 +64255,8 @@
         "id": "magie-mineure"
       },
       {
-        "id": "magie-du-chaos"
+        "id": "magie-du-chaos",
+        "choix": true
       },
       {
         "id": "seconde-vue",
@@ -64408,7 +64463,8 @@
         "id": "magie-mineure"
       },
       {
-        "id": "magie-du-chaos"
+        "id": "magie-du-chaos",
+        "choix": true
       },
       {
         "id": "seconde-vue",
@@ -71154,7 +71210,8 @@
         "id": "bricoleur"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "spec": "ruine"
       }
     ],
     "trappings": [
@@ -71386,7 +71443,8 @@
         "id": "artilleur"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "spec": "ruine"
       },
       {
         "id": "travailleur-qualifie",
@@ -71646,7 +71704,8 @@
         "id": "lire-ecrire"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "spec": "ruine"
       },
       {
         "id": "travailleur-qualifie",
@@ -75300,7 +75359,12 @@
         "id": "lire-ecrire"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "choix": [
+          "ruine",
+          "ruse",
+          "peste"
+        ]
       },
       {
         "id": "magie-mineure"
@@ -75587,7 +75651,12 @@
         "id": "mage-de-guerre"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "choix": [
+          "ruine",
+          "ruse",
+          "peste"
+        ]
       },
       {
         "id": "magie-mineure"
@@ -76122,7 +76191,8 @@
     ],
     "talents": [
       {
-        "id": "bon-marcheur"
+        "id": "bon-marcheur",
+        "choix": true
       },
       {
         "id": "nomade",
@@ -78841,7 +78911,8 @@
     ],
     "talents": [
       {
-        "id": "bon-marcheur"
+        "id": "bon-marcheur",
+        "choix": true
       },
       {
         "id": "nomade",
@@ -81426,7 +81497,11 @@
         "id": "magie-mineure"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "choix": [
+          "sorcellerie",
+          "magie-du-marais-de-mona"
+        ]
       }
     ],
     "trappings": [
@@ -81668,7 +81743,8 @@
         "id": "magie-mineure"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "spec": "sorcellerie"
       },
       {
         "id": "menacant",
@@ -81942,7 +82018,11 @@
         "id": "magie-mineure"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "choix": [
+          "sorcellerie",
+          "magie-du-marais-de-mona"
+        ]
       },
       {
         "id": "menacant",
@@ -85376,7 +85456,8 @@
         "times": 2
       },
       {
-        "id": "haine"
+        "id": "haine",
+        "spec": "vivant"
       },
       {
         "id": "dur-a-cuire"
@@ -85570,7 +85651,8 @@
         "times": 3
       },
       {
-        "id": "haine"
+        "id": "haine",
+        "spec": "vivant"
       },
       {
         "id": "lire-ecrire"
@@ -85966,7 +86048,8 @@
         "id": "effrayant"
       },
       {
-        "id": "haine"
+        "id": "haine",
+        "spec": "vivant"
       },
       {
         "id": "lire-ecrire"
@@ -86822,7 +86905,8 @@
     ],
     "talents": [
       {
-        "id": "bon-marcheur"
+        "id": "bon-marcheur",
+        "choix": true
       },
       {
         "id": "nomade",
@@ -87065,7 +87149,8 @@
         "id": "magie-mineure"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "spec": "necromancie"
       },
       {
         "id": "seconde-vue",
@@ -87381,7 +87466,8 @@
         "id": "magie-mineure"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "spec": "necromancie"
       },
       {
         "id": "seconde-vue",
@@ -87753,7 +87839,8 @@
         "id": "magie-mineure"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "spec": "necromancie"
       },
       {
         "id": "seconde-vue",
@@ -104304,7 +104391,8 @@
         "id": "perspicace"
       },
       {
-        "id": "identite-secrete"
+        "id": "identite-secrete",
+        "choix": true
       },
       {
         "id": "affable"
@@ -111123,7 +111211,7 @@
       },
       {
         "id": "destinee",
-        "spec": "Ce qui te mange est ce que tu manges"
+        "prediction": "Ce qui te mange est ce que tu manges"
       }
     ],
     "trappings": [
@@ -111267,7 +111355,7 @@
       },
       {
         "id": "destinee",
-        "spec": "Tu n'as pas besoin d'un plus grand bateau"
+        "prediction": "Tu n'as pas besoin d'un plus grand bateau"
       },
       {
         "id": "nageur-endurant"
@@ -115076,7 +115164,8 @@
         "id": "discret"
       },
       {
-        "id": "identite-secrete"
+        "id": "identite-secrete",
+        "choix": true
       },
       {
         "id": "lire-ecrire"
@@ -115415,7 +115504,8 @@
         "id": "orateur"
       },
       {
-        "id": "savant"
+        "id": "savant",
+        "choix": true
       },
       {
         "id": "savoir-vivre",
@@ -124916,7 +125006,8 @@
         "spec": "necromancie"
       },
       {
-        "id": "artiste"
+        "id": "artiste",
+        "choix": true
       },
       {
         "id": "studieux"

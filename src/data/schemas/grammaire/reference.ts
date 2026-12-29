@@ -409,21 +409,28 @@ const swapGrantSchema = z.union([
  *  TT 03 l.485-487 ; MyEdO/game#6005 */
 export const traitsRetiresSchema = z.array(idDe('trait', undefined, { nue: true }));
 
-/** `TalentRef` (`src/data/index.ts`) — référence au catalogue (`idDe`) + niveau facultatif (« Maîtrise du combat 2 »).
- *  Porte UNIQUE de la forme `{id, spec?, times?}` : `creatures`, le statbloc de scène et le profil de
- *  PNJ embarqué en dépendent. `refusDeSpec` juge sa spécialisation.
- *  Les trois clés sont ÉCRITES, jamais épandues d'un autre schéma : le mesureur de redéclarations lit
- *  les littéraux par AST et ne résout pas un spread — la forme épandue lui présenterait la signature
- *  `times` seule, qu'il attribuerait à ce schéma sur tout littéral à clé `times` unique. */
-export const talentRefSchema = nommerChamps(affinerAvecCatalogues(z.strictObject({ id: idDe('talent', undefined, { nue: true }), spec: z.string().optional(), times: z.number().int().min(1).optional() }), (lire) => {
-  const specialisations = lire.specialisations('talent');
-  return (r, ctx) => {
-    if (r.spec === undefined) return;
-    const refus = specialisations.refus(r.id, r.spec);
-    if (refus === null) return;
-    ctx.addIssue({ code: 'custom', path: ['spec'], message: specialisations.message(r.id, r.spec, refus, false) });
+/** Ce qu'une référence de Talent ajoute à sa désignation : son rang (« Maîtrise du combat 2 »), et le texte que prédit un
+ *  Talent de Destinée. LDB 10 l.315 ; #1621 */
+const chargeDuTalent = {
+  times: nommerNoeud(z.number().int().min(1).optional(), { nom: 'multiplicateur' }),
+  prediction: nommerNoeud(z.string().min(1).optional(), { nom: 'prédiction', texte: { regime: 'designation' } }),
+};
+
+/** Le nœud `noeud` d'une référence de Talent, où seul un Talent qui prédit une mort (`destinee`) porte une `prediction`. */
+const auSeulTalentQuiPredit = <S extends z.ZodType<{ id: string; prediction?: string }>>(noeud: S): S => affinerAvecCatalogues(noeud, (lire) => {
+  const predit = lire.catalogue('talent').porteLeMarqueur('destinee');
+  return (v, ctx) => {
+    if (v.prediction !== undefined && !predit(v.id)) ctx.addIssue({ code: 'custom', path: ['prediction'], message: `« ${v.id} » ne prédit aucune mort : ce Talent ne porte pas de « prediction ».` });
   };
-}), { id: { label: "identifiant" }, spec: { label: "spécialisation" }, times: { label: "multiplicateur" } });
+});
+
+/** `TalentRef` (`schemas/catalogue/refFormatLivre.ts`) — le Talent désigné d'un statbloc de scène, d'une fiche de héros ou
+ *  d'une note « swap ». */
+export const talentRefSchema = auSeulTalentQuiPredit(refOuSpec('talent', chargeDuTalent));
+
+/** Le Talent d'un profil du Bestiaire : sa Spécialisation désignée, ou laissée au choix que le spawn désigne
+ *  (`talentsDesignes`, `noyau/monde/designationsDuProfil.ts`). LDB 09 l.40 ; #1621 */
+export const talentDeProfilSchema = auSeulTalentQuiPredit(refOuSpec('talent', chargeDuTalent, 'specOuChoixFacultatifs'));
 
 /** La note « swap » (`OptionalSwap`, `engine/statEntry.ts`, en dérive) d'un statbloc (Grand Loup ZI 1 l.251, Griffon ZI) : son
  *  `label` source VERBATIM et ses champs d'application. Composée par les `optionals` du Bestiaire (`defs/creatures/creatures.ts`)

@@ -199,7 +199,7 @@ describe('Test de Manœuvre du barreur seul (MDG 13 l.115-119)', () => {
     expect(derive({ ...ship(), creatureId: 'cogue' }, 3).dr).toBe(1);
   });
 
-  it('« Lissage » : M +1, DR inchangé (MDG 12 l.295)', () => {
+  it('« Lissage » : M +1, DR inchangé (MDG 12 l.293)', () => {
     const lisse = derive({ ...ship(), upgrades: [{ id: 'lissage' }] as NavalTraitRef[] }, 0);
     expect(lisse.dr).toBe(derive(ship(), 0).dr);
     expect(lisse.movement).toBe(derive(ship(), 0).movement + 1);

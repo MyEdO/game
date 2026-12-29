@@ -54,7 +54,7 @@ const tables = memoParIdentite((seaNavigation: FicheDeNavigation) => ({
   drDeltas: tableOuverte(seaNavigation.poursuite.drDeltas),
 }));
 
-/** MDG 13 l.637-649 ; MDG 15 l.305 ; MDG 12 l.297 */
+/** MDG 13 l.637-649 ; MDG 15 l.305 ; MDG 12 l.295 */
 export const reparationMaritime = (cat: Catalogue): FicheDeNavigation['reparation'] => navigationMaritime(cat).reparation;
 
 /** Bonus de Savoir (Océans) aux Tests de NAVIGATION en mer (MDG 13 l.20) : « le premier chiffre de leur score

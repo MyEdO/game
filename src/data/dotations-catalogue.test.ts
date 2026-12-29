@@ -180,7 +180,7 @@ describe('choix de dotation dans le corpus', () => {
 
   it('le Maître artilleur choisit sa pièce d’artillerie parmi les douze engins d’AA, résolue en engin possédé (AA 02 l.339 ; AA 10 l.175-193 ; #4053)', () => {
     const dotations = dotationsDuPnj('artilleur', 4, cat);
-    const piece = emplacementsDeDotation(dotations).find((e) => e.sorte === 'branches' && e.ref.of.every((b) => 'type' in b && b.type === 'engin'))!;
+    const piece = emplacementsDeDotation(dotations, cat).find((e) => e.sorte === 'branches' && e.ref.of.every((b) => 'type' in b && b.type === 'engin'))!;
     expect(valeursDeLEmplacement(piece, { size: 'moyenne' }, cat).map((v) => libelleDeLaValeur(piece, v, cat))).toEqual([
       'Baliste', 'Catapulte (petite)', 'Catapulte (moyenne)', 'Catapulte (grande)', 'Batterie tonnerre de feu', 'Canon à répétition',
       'Canon à répétition feu d\'enfer', 'Canon (petit)', 'Canon (moyen)', 'Canon (grand)', 'Mortier', 'Pierrier',

@@ -283,8 +283,6 @@ Les Figures de proue sont des sculptures de bois peintes de couleurs vives et fi
 
 Si la Figure de proue est de particulièrement bonne facture, elle devient une source de fierté pour l'équipage. Une Figure de proue possédant deux Atouts *Raffiné* minimum ajoute 1 au Moral total (voir page 124).
 
-Ce mécanisme est composé de deux larges ailettes de bois qui peuvent être dépliées sur les côtés du bateau. Quand vous avancez, ouvrir les freins augmente la résistance et réduit le Mouvement de 1 ou 2 points, selon s'ils sont ouverts à moitié ou totalement. S'ils sont ouverts dans un Détroit ou dans un Tourbillon, ils augmentent le M effectif du courant du même nombre de points.
-
 <span id="page-102-0" data-folio="99"></span>
 # **Lissage**
 
@@ -318,7 +316,9 @@ Mais les moteurs à vapeur peuvent être capricieux, et malgré leur taille et l
 
 **Coût :** 10 CO (bateaux Minuscules), 45 CO (bateaux Très Petits), 75 CO (bateaux Petits), 140 CO (bateaux Moyens), 200 CO (bateaux Grands), 350 CO (bateaux Énormes), 500 CO (bateaux Monstrueux).
 
-**Poids :** 15 points d'Encombrement (bateaux Minuscules), 40 points d'Encombrement (bateaux Très Petits), 50 points
+**Poids :** 15 points d'Encombrement (bateaux Minuscules), 40 points d'Encombrement (bateaux Très Petits), 50 points d'Encombrement (bateaux Petits), 110 points d'Encombrement (bateaux Moyens), 150 points d'Encombrement (bateaux Grands), 300 points d'Encombrement (bateaux Énormes), 550 points d'Encombrement (bateaux Monstrueux).
+
+Ce mécanisme est composé de deux larges ailettes de bois qui peuvent être dépliées sur les côtés du bateau. Quand vous avancez, ouvrir les freins augmente la résistance et réduit le Mouvement de 1 ou 2 points, selon s'ils sont ouverts à moitié ou totalement. S'ils sont ouverts dans un Détroit ou dans un Tourbillon, ils augmentent le M effectif du courant du même nombre de points.
 
 | PANNE DE VAPEUR |                                                                             |
 |-----------------|-----------------------------------------------------------------------------|
@@ -353,7 +353,7 @@ Mais les moteurs à vapeur peuvent être capricieux, et malgré leur taille et l
 | 96-00           | dans le même compartiment que le moteur prend un coup lui faisant           |
 |                 | subir 12 Dégâts avec l'Atout d'arme Perforante.                             |
 
-d'Encombrement (bateaux Petits), 110 points d'Encombrement (bateaux Moyens), 150 points d'Encombrement (bateaux Grands), 300 points d'Encombrement (bateaux Énormes), 550 points d'Encombrement (bateaux Monstrueux).
+
 
 # **Sabord**
 

@@ -197,7 +197,7 @@ export type Cloture =
   | { verbe: 'reprendreLeRepos'; reprise: import('../restFlow').RepriseDuRepos }
   | { verbe: 'terminerLInterlude'; suite: import('../interlude/etat').SuiteDuReposDInterlude }
   /** Le Test de la Compétence `teste` joué sur la coque `coqueId`, que son dé `roll` éprouve au moteur (`critiqueDeNavire.ts`).
-   *  MDG 12 l.315 ; MSRC 12 l.255 */
+   *  MDG 12 l.313 ; MSRC 12 l.255 */
   | { verbe: 'eprouverLeMoteur'; coqueId: string; teste: RefDesignee; reussi: boolean; sl: number; roll: number }
   /** L'épreuve `test` d'un coup à plusieurs `victimes`, une fois tombés les dés de ses Dégâts (`problemeDeVehicule.ts`).
    *  SWC 05 l.95, l.173-174 */
@@ -208,7 +208,7 @@ export type Cloture =
   /** La manche que l'équipage joue contre les États de la coque `meta.hullId`, en voyage (`combat/`). MDG 13 l.670-674 ;
    *  MDG 12 l.331-350 */
   | { verbe: 'secourirLaCoque'; meta: CascadeStepMeta }
-  /** Le reste du jour en mer, après la Progression et la panne qu'elle a causée (`voyageEnMer/`). MDG 12 l.315 */
+  /** Le reste du jour en mer, après la Progression et la panne qu'elle a causée (`voyageEnMer/`). MDG 12 l.313 */
   | { verbe: 'poursuivreLeJourEnMer' }
   /** La tranche de vol que les Critiques d'un « Tenir l'air » raté ont suspendue (`airVoyageFlow.ts`). EER 014 l.29 */
   | { verbe: 'poursuivreLeVol' }
@@ -249,7 +249,7 @@ export type Cloture =
    *  (`noyau/enfants.ts`). LDB 43 l.50 */
   | { verbe: 'naitre'; naissance: NaissanceAVenir; terme: number; sexe: FormuleLiee; label: string }
   /** Les jours `duree` d'un travail fini au chantier, au moins un, passés une fois liés (`voyageEnMer/perils.ts`).
-   *  MDG 15 l.253 ; MDG 12 l.232, l.295 */
+   *  MDG 15 l.253 ; MDG 12 l.232, l.293 */
   | { verbe: 'passerLesTravaux'; duree: FormuleLiee; label: string }
   /** La suite de la chaîne de Conduite d'attelage du jour, après les dés d'un Problème de véhicule (`travelFlow.ts`).
    *  EDOC 07 l.266-286 */

@@ -8,9 +8,10 @@
 //   src/data/schemas/grammaire/prose.ts) cite le passage dont une PROSE maison dérive, pas une règle
 //   que l'app applique : sa valeur est masquée avant toute collecte (`sansProvenanceAdaptee`), dans
 //   les deux sens et pour le crédit folio.
-//   Une PREUVE DE PAGE (`{ book, page, note }` dont la note n'est QUE des réfs de ce livre) dit où
-//   l'entrée est imprimée : c'est son folio à la ligne près, qui crédite le Sens B2 sans entrer au
-//   Sens A (`sansPreuveDePage`). Une note qui explique, ou qui cite un autre livre, reste une réf de règle.
+//   Une PREUVE DE PAGE (`{ book, page, note }` dont la note n'est QUE des réfs de ce livre) d'un lieu ou
+//   d'un groupe (`DATASETS_SANS_REGLE`) dit où l'entrée est imprimée : c'est son folio à la ligne près, qui
+//   crédite le Sens B2 sans entrer au Sens A (`sansPreuveDePage`). Une note qui explique, qui cite un autre
+//   livre, ou qui source une entrée à règle, reste une réf de règle.
 // Sens B (Atlas → code) : B1 = lignes de l'Atlas marquées `(non implémenté)`, tous docs confondus
 //   (aucune dimension de livre), ventilées par ÉTAT DE DETTE ; B2 = chapitres cités par l'Atlas jamais
 //   référencés par le code, calculé par livre de CŒUR, après deux crédits : le FOLIO d'une donnée de
@@ -28,6 +29,7 @@
 //   IMPRIMÉES et jamais assertées.
 // Sortie : docs/raw/reconciliation.md  ·  Re-run : node scripts/raw/reconcile.mjs  ·  `--check` :
 //   comparaison au disque APRÈS le cliquet ; les deux échecs sont signalés.
+import { basename } from 'node:path'
 import { readFileSync } from 'node:fs'
 import { parUnitesDeCode } from '../guards/lib/lister.mjs'
 import {
@@ -96,6 +98,10 @@ export function sansProvenanceAdaptee(texte) {
   morceaux.push(texte.slice(copie))
   return morceaux.join('')
 }
+
+/** Les datasets dont une entrée n'applique aucune règle : un lieu et un groupe d'appartenance se nomment et se
+ *  situent, leur chapitre n'a pas de fiche à l'Atlas. */
+export const DATASETS_SANS_REGLE = new Set(['locations.json', 'groups.json'])
 
 /** Le texte JSON dont chaque PREUVE DE PAGE est blanchie : la note d'un objet plat `{ book, page, note }`
  *  qui n'est faite que de réfs de ligne au livre `book` — PUR, longueur et sauts de ligne conservés. */
@@ -167,7 +173,7 @@ export function computeReconciliation({ racines = RACINES_DU_CODE, rawDir = RAWD
   for (const f of SRC) {
     const text = texteDuCode(f)
     for (const mm of text.matchAll(looseReDe(ALT))) enSet(codeLoose, mm[1], chKey(mm[2]))
-    const lines = (f.endsWith('.json') ? sansPreuveDePage(text, registre) : text).split('\n')
+    const lines = (DATASETS_SANS_REGLE.has(basename(f)) ? sansPreuveDePage(text, registre) : text).split('\n')
     lines.forEach((ln, i) => {
       let m
       REF_RE.lastIndex = 0

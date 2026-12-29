@@ -276,7 +276,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     expect(armes.find(({ id }) => id === 'griffes-de-poing')).toMatchObject({ reserveeA: 'clan-eshin' });
     expect(armesSansDegatsDeCatalogue.some(([, id]) => armes.some((arme) => arme.id === id))).toBe(false);
 
-    const [joker] = emplacementsDeDotation([{ wildcard: 'arme' }]);
+    const [joker] = emplacementsDeDotation([{ wildcard: 'arme' }], catalogueDuProcessus());
     const eshin = porteurDuProfil(findCreatureById('coureur-nocturne')!);
     const skaven = porteurDuProfil(findCreatureById('skaven')!);
     expect(valeursDeLEmplacement(joker, eshin)).toContain('griffes-de-poing');
@@ -284,7 +284,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
   });
 
   it('l’Étoile de jet à malepierre et le Fumigène sont réservés au clan Eshin (LRCC 21 l.258, l.259)', () => {
-    const [joker] = emplacementsDeDotation([{ wildcard: 'arme' }]);
+    const [joker] = emplacementsDeDotation([{ wildcard: 'arme' }], catalogueDuProcessus());
     const eshin = porteurDuProfil(findCreatureById('coureur-nocturne')!);
     const skaven = porteurDuProfil(findCreatureById('skaven')!);
     expect(valeursDeLEmplacement(joker, eshin)).toContain('etoile-de-malepierre');

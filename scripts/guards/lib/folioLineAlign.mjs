@@ -80,6 +80,16 @@ export function anchorsAt(lines) {
   return out
 }
 
+/** `plage` de pages du PDF, resserrée autour de la ligne `line` par les ancres d'`id` `page-N` du chapitre : la dernière
+ *  à cette ligne ou avant, la première après. Deux ancres dans le désordre ne disent rien. PUR.
+ *  @param {string[]} lines @param {{page:number,pageFin:number}} plage @param {number} line */
+export function plageALaLigne(lines, plage, line) {
+  const pages = lines.flatMap((l, i) => [...l.matchAll(/<span[^>]*\sid="page-(\d+)/g)].map((m) => ({ ligne: i + 1, page: Number(m[1]) + 1 })))
+  const page = pages.findLast((p) => p.ligne <= line)?.page ?? plage.page
+  const pageFin = pages.find((p) => p.ligne > line)?.page ?? plage.pageFin
+  return plage.page <= page && page <= pageFin && pageFin <= plage.pageFin ? { page, pageFin } : plage
+}
+
 /**
  * Folio gouvernant une (chapitre, ligne) AVEC le motif du verdict — `folio: null` dès que
  * l'extraction ne permet PAS de trancher. C'est la couverture du détecteur qui est rendue ici :
@@ -94,7 +104,7 @@ export function anchorsAt(lines) {
  *   ne REPREND pas la numérotation (`folio` ou `folio+1`), et la page de cette ancre n'est pas la dernière du
  *   chapitre (`plageDeLigne1`) : même trou, en bout de fichier. Ex. la fixture `troue` de `folioLineAlign.test.mjs`.
  * - `sans-ancre` — aucune ancre avant la ligne, ni dans le chapitre ni en amont. Un chapitre qui n'en porte aucune rend
- *   sa `plage` de pages du PDF, seul folio d'un livre sans pagination imprimée.
+ *   sa `plage` de pages du PDF (`plageALaLigne`), seul folio d'un livre sans pagination imprimée.
  *
  * Le seul REPORT accepté : la ligne précède la première ancre de son chapitre et le folio a été
  * ouvert dans le fichier-chapitre précédent (`LDB 63 l.30` vit sur le folio 299, ouvert dans
@@ -135,7 +145,7 @@ export function folioGoverningWhy(chapterLines, chapter, line) {
       : { folio: null, reason: 'queue-trouee' }
   }
   const plage = anchors.length ? null : plageDeLigne1(own[0])
-  return { folio: null, reason: 'sans-ancre', ...(plage ? { plage } : {}) }
+  return { folio: null, reason: 'sans-ancre', ...(plage ? { plage: plageALaLigne(own, plage, line) } : {}) }
 }
 
 /** Vue « folio seul » de `folioGoverningWhy` — `null` = non jugeable. PUR.

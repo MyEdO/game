@@ -12,7 +12,7 @@ import { composerLeJeu } from '../../../src/hote/catalogue';
 import { AUTO_SLOT, ecrireLaSauvegarde, lireLaSauvegarde } from '../../../src/hote/sauvegardes';
 import { entreeDeLAccueil } from '../../../hotes/pions/accueil.testkit';
 import { menerLaCreation } from '../../../hotes/pions/creation.testkit';
-import { combatOuvert } from '../../../hotes/pions/ecranDeCombat';
+import { combatOuvert } from '../../../hotes/pions/combatALEcran';
 import { jouerAuClic } from '../../../hotes/pions/ecranDeCombat.testkit';
 import { AUX_ORDRES, avancer, EN_SCENE, menerALaScene, pageDeLaFaction } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { choisirLeTheme } from '../../../hotes/pions/page';

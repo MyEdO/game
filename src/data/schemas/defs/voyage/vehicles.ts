@@ -242,7 +242,7 @@ const doc = document(
   },
   {
     espace: { marqueurs: ['ship'] },
-    /** MDG 12 l.133, l.197-201, l.313 */
+    /** MDG 12 l.133, l.197-201, l.311 */
     affinerEntree: (entree) =>
       ouvrirPortees(affinerAvecCatalogues(entree.superRefine((v, ctx) => {
         const { id, ship: navire, manoeuvre, propulsions, voies, stations, ponts, dessins, vues, sommetDesVues, hull, amenagement } = v as { id: string; ship?: unknown; manoeuvre?: number; propulsions?: unknown; voies: { voie: { id: string } }[]; stations?: { station: { id: string } }[]; ponts?: [string[], Record<string, number>]; dessins?: Partial<Record<'S' | 'N', string>>; vues?: Partial<Record<'S' | 'N', string>>; sommetDesVues?: number; hull?: { footprint?: number }; amenagement?: Amenagement };

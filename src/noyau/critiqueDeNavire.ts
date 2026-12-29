@@ -370,7 +370,7 @@ function mecanicienDOffice(coque: Combatant, equipage: Combatant[], localisation
 }
 
 /** Le Test de la Compétence `teste` sur la coque `coqueId`, manqué sur un double ou un Échec Stupéfiant, tire un Critique à
- *  chaque moteur qui la demande. MDG 12 l.315 ; MSRC 12 l.255 */
+ *  chaque moteur qui la demande. MDG 12 l.313 ; MSRC 12 l.255 */
 function eprouverLeMoteur(get: Get, set: Set, coqueId: string, teste: RefDesignee, { reussi, sl, roll }: { reussi: boolean; sl: number; roll: number }): Applique {
   const { catalogue: cat } = get();
   const coque = coqueParId(get(), coqueId);
@@ -413,7 +413,7 @@ function poursuivre(get: Get, set: Set, step: CascadeStep, suite: (f: FileDeCrit
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   clotures: {
-    /** MDG 12 l.315 ; MSRC 12 l.255 */
+    /** MDG 12 l.313 ; MSRC 12 l.255 */
     eprouverLeMoteur: (get, set, { coqueId, teste, reussi, sl, roll }) => {
       journaliser(get, set, eprouverLeMoteur(get, set, coqueId, teste, { reussi, sl, roll }), 'etat', { actorId: coqueId });
     },

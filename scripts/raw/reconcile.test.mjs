@@ -362,6 +362,16 @@ test('Sens A LDB : chapitre absent de l\'Atlas → trou dur', () => {
   )
 })
 
+test('Sens A : la preuve de page d’un lieu ne fait pas un trou dur, celle d’une entrée à règle en fait un', () => {
+  const entree = JSON.stringify([{ id: 'x', source: { book: 'livre-de-base', page: 3, note: ['LDB', '6', 'l.3'].join(' ') } }])
+  const trous = (fichier) => {
+    let hardA
+    withFixtures({ [fichier]: entree }, { 'fiche.md': 'rien à voir\n' }, (opts) => { hardA = computeReconciliation(opts).hardA })
+    return hardA.map((h) => h.ch)
+  }
+  assert.deepEqual([trous('locations.json'), trous('groups.json'), trous('traits.json')], [[], [], ['6']])
+})
+
 test('Sens A LDB : chapitre cité, ligne hors tolérance → trou fin', () => {
   withFixtures(
     { 'a.ts': '// règle LDB 6 l.500\n' },

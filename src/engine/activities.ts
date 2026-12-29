@@ -53,6 +53,7 @@ import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { levelsForCareer, ligneDuHeros } from '../data/schemas/catalogue/porteurs';
 import {
   capacitesMagiques,
+  genreDArtefactDe,
   groupeDeLArme,
   matieresDeLObjet,
   matieresDOuvrage,
@@ -87,7 +88,7 @@ import { itemFromTrappingRef } from './items/gabarit';
 import { prisesDesObjets, unitesDeLObjet } from './items/inventaire';
 import type { TrappingRef } from '../data/schemas/grammaire/reference';
 import { baremeDArtisanat, coteDeLOuvrage, drDeLaGamme } from './ouvrages';
-import { craftAtoutCount, genreDArtefactDe, matieresEmployees, prixDeLaFiche, type OrigineDeLaMatiere } from './qualities/craftEconomy';
+import { craftAtoutCount, matieresEmployees, prixDeLaFiche, type OrigineDeLaMatiere } from './qualities/craftEconomy';
 import { catalogEntryOf, clesDeLObjet, unitIdsOfKind } from './articles';
 import { facteurDePrixALaNaissance, type SizeCategory } from './size';
 import type { EntreeDe, EntreeVivante } from '../data/schemas/datasets';
@@ -1073,7 +1074,7 @@ export function ouvrageAmeliore(ouvrage: OuvrageEnCours, o: OpDeLOuvrage): Ouvra
 export const porteUnSort = (t: Pick<TrappingData, 'specsSource'> | undefined): boolean => t?.specsSource === 'sorts';
 
 /** L'artefact `t` vise-t-il un Groupe que choisit son créateur ? ADE II 04 l.468 */
-export const viseUnGroupe = (t: Pick<TrappingData, 'specsSource' | 'artefact'> | undefined): boolean => !!t?.artefact && t.specsSource === 'groupesDAppartenance';
+export const viseUnGroupe = (t: Pick<TrappingData, 'specsSource' | 'artefact'> | undefined): boolean => !!t?.artefact && t.specsSource === 'creaturesVisees';
 
 /** L'objet que rend la création de l'ouvrage `ref` par ou pour `h` : l'objet du catalogue, et d'un artefact les unités qu'elle
  *  produit, celles de sa fiche ou de son genre. ADE II 04 l.28, l.497 */

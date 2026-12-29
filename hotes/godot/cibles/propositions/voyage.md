@@ -367,7 +367,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   d'exemple.
 - Le décor porte la cogue à vapeur, au large à droite du contenant : cheminée, fumée et jet de vapeur
   (`vapeur` de l'état) ; la Propulsion à vapeur est une Amélioration posée sur
-  un bateau (MDG 12 l.307-313).
+  un bateau (MDG 12 l.305-311).
 - À valider : la panne dans le contenant d'événement de la route ; le navire petit et hors du contenant, qui tient
   le centre.
 

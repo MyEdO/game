@@ -1,6 +1,6 @@
 /**
  * Un véhicule dont la voie et les propulsions n'existent que dans le catalogue de la partie : il voyage, combat, change de
- * propulsion sous ses Critiques et s'immobilise. MDG 12 l.313 ; MDG 13 l.17-24, l.261-297, l.571-580, l.708-754
+ * propulsion sous ses Critiques et s'immobilise. MDG 12 l.311 ; MDG 13 l.17-24, l.261-297, l.571-580, l.708-754
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -189,7 +189,7 @@ describe('le catalogue livré', () => {
     expect([chebec([]), chebec([MAT_BRISE]), chebec([MAT_BRISE, BANCS_FRACASSES])]).toEqual([m.voile, m.avirons, 0]);
   });
 
-  // MDG 12 l.295, l.313
+  // MDG 12 l.293, l.311
   it('une cogue à vapeur lissée fait M 5, en croisière comme au combat', () => {
     const upgrades = [{ id: 'propulsion-a-vapeur' as const }, { id: 'lissage' as const }];
     const coque = vehicleCombatant(entreeDe('vehicles', 'cogue', CAT)!, undefined, 'maritime', CAT)!;

@@ -1571,7 +1571,7 @@ export function startCascade(
 }
 
 /** L'issue entière (`issueEntiere`) de chaque Test joué de l'étape, sous le Péché d'avant sa conséquence, et l'épreuve du moteur de
- *  la coque sur laquelle il porte (`meta.hullId`, MDG 12 l.315), puis l'issue du Test figé qui s'y oppose
+ *  la coque sur laquelle il porte (`meta.hullId`, MDG 12 l.313), puis l'issue du Test figé qui s'y oppose
  *  (`OpposedFreeze.issueDuFige`) ; un pourcentage pur (`'seuil'`) n'est pas un Test. MSRC 16 l.146-152 ; LDB 12 l.160 ; LDB 17 l.81 ; LDB 40 l.36 */
 function issuesDeLEtape(get: Get, step: CascadeStep): Cloture[] {
   const coqueId = step.meta?.hullId;

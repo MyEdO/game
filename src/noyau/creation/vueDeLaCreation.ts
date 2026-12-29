@@ -125,6 +125,7 @@ import {
   careerLabelFor,
   displayLabelForSex,
   libelleOuAbsence,
+  qualityRefLabel,
   refLabel,
   specLabel,
   trappingRefLabel,
@@ -1083,7 +1084,7 @@ function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
  *  l'emplacement qui le suit (`sousEmplacementActif`). */
 function dotation(d: CreatorDraft, e: EmplacementDeDotation, cat: Catalogue): RubriqueDeCreation[] {
   const choisis = d.trappingChoices ?? {};
-  const sous = sousEmplacementActif(e, choisis);
+  const sous = sousEmplacementActif(e, choisis, cat);
   return [rubriqueDeDotation(e, choisis, draftPorteur(d, cat), cat), ...(sous ? dotation(d, sous, cat) : [])];
 }
 
@@ -1099,7 +1100,7 @@ function rubriqueDeDotation(e: EmplacementDeDotation, choisis: ChoixDeDotation, 
     case 'atout': {
       const atouts = atoutChoisi(e, choisis, cat);
       return choix(e.adresse, { genre: 'dotation', nom: trappingRefLabel(e.ref, cat) }, valeursDeLEmplacement(e, porteur, cat).map((v): OptionDeCreation => ({
-        genre: 'atouts', atouts: atoutsDeLaValeur(e, v, cat).map((id) => ({ id, nom: dataLabel(entreeDe('qualities', id, cat)!.label) })), geste: geste('dotation', e.adresse, v), choisie: v === atouts, refus: null,
+        genre: 'atouts', atouts: atoutsDeLaValeur(e, v, cat).map((q) => ({ id: q.id, nom: qualityRefLabel(q, cat) })), geste: geste('dotation', e.adresse, v), choisie: v === atouts, refus: null,
       })));
     }
   }
@@ -1136,7 +1137,7 @@ function pageDesPossessions(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation
     ...(ilManqueUnDe(d, undefined, cat) ? [gesteDe('bourse', tirerLaBourse())] : bourse ? [jet('bourse', { tirage: 'bourse', montant: bourse.montant, faces: bourse.faces, de, statut, fixe: enPieces(unite, procedureDe(d).richesse[statut.tier]) })] : []),
     ...(draftLevel(d, undefined, cat)
       ? [
-          ...emplacementsDeDotation(parSource.flatMap((s) => s.refs)).filter(estEmplacementRacine).flatMap((e) => dotation(d, e, cat)),
+          ...emplacementsDeDotation(parSource.flatMap((s) => s.refs), cat).filter(estEmplacementRacine).flatMap((e) => dotation(d, e, cat)),
           ...dotations.map((x, k) => valeur(`dotations/${k}`, { genre: 'dotations', ...x })),
           valeur('bagage', { genre: 'bagage', objets: bagageDuBrouillon(d, cat) }),
         ]

@@ -93,7 +93,7 @@ Table (`CRB 006 l.9-17`) :
 | 99    | High Elf (page 32) |
 | 00    | Wood Elf (page 34) |
 
-Les renvois de page de cette table sont croisés par rapport aux folios des chapitres : les Nains sont au folio 28 (`CRB 009 l.3`), les Halflings au folio 30 (`CRB 010 l.3`).
+Les renvois de page de cette table sont croisés par rapport aux folios des chapitres : les Humains sont au folio 26 (`CRB 008 l.3`), les Nains au folio 28 (`CRB 009 l.3`), les Halflings au folio 30 (`CRB 010 l.3`), les Hauts Elfes au folio 32 (`CRB 011 l.3`), les Elfes Sylvains au folio 34 (`CRB 012 l.3`).
 
 ## Report de l'Espèce sur la feuille
 

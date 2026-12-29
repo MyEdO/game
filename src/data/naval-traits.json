@@ -922,14 +922,14 @@
           },
           {
             "maxLengthM": null,
-            "value": 500
+            "value": 550
           }
         ]
       }
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 98
+      "page": 99
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -937,10 +937,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "figure-de-proue",
+          "sec": "ralentisseurs-lateraux",
           "secOcc": 1,
-          "b0": 4,
-          "b1": 4,
+          "b0": 2,
+          "b1": 2,
           "sum": "320a9968569351d3"
         }
       ]

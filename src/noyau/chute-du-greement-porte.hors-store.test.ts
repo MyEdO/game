@@ -47,7 +47,7 @@ const get = () => banc.getState();
 const set: Banc['setState'] = (e) => banc.setState(e);
 
 /** Le patrouilleur : 25 m → Taille MOYENNE (MDG 12 l.128) — 2d10 m au gréement, 25 m au nid-de-pie.
- *  Le nid-de-pie est une AMÉLIORATION d'instance (MDG 12 l.301), posée sur la coque du trajet. */
+ *  Le nid-de-pie est une AMÉLIORATION d'instance (MDG 12 l.299), posée sur la coque du trajet. */
 function coqueMoyenne(): Combatant {
   const c = vehicleCombatant(findVehicleById('bateau-de-patrouille')!)!;
   return { ...c, upgrades: [{ id: 'nid-de-pie' }] };

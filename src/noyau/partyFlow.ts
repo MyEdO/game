@@ -171,7 +171,7 @@ import {
 } from '../engine/grimoire';
 import { choixDeSorts, cleDeLaListe } from '../engine/sortsDuPnj';
 import { corruptionThresholdExceeded, recoitLaCorruption } from '../engine/corruption';
-import { destineeDe, talentDeDestinee } from '../engine/acquisitionTalents';
+import { talentDeDestinee } from '../engine/acquisitionTalents';
 import { ambitionsDeLaPartie, objetDuNarratif } from './monde/resolveursDuNarratif';
 import {
   careerLabelFor,
@@ -1343,7 +1343,7 @@ function refusDuHerosDeLaDestinee(heros: Combatant | undefined, cat: Catalogue):
 }
 
 function refusDeProposerLaDestinee(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string, heros: Combatant | undefined): RaisonDuRefus | null {
-  const prediction = heros && destineeDe(heros, catalogueDu(s));
+  const prediction = heros?.destinee;
   return refusDuBackground(s) ?? refusDuHerosDeLaDestinee(heros, catalogueDu(s))
     ?? (seatOwns(s, decidingSeat(s), heroId) ? null : { motif: 'heroOfAnotherSeat' })
     ?? (prediction ? { motif: prediction.nature === 'proposee' ? 'predictionEnAttente' : 'destineeFixee' } : null);
@@ -1367,7 +1367,7 @@ export interface GestesDeLaDestinee {
 export function gestesDeLaDestinee(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string): GestesDeLaDestinee | null {
   const heros = placeDuHeros(s, heroId)?.heros;
   if (!heros || heros.dead || !talentDeDestinee(heros, catalogueDu(s))) return null;
-  const prediction = destineeDe(heros, catalogueDu(s));
+  const prediction = heros.destinee;
   const refus = prediction === undefined ? refusDeProposerLaDestinee(s, heroId, heros) : null;
   const decision = (texte: string, accord: boolean): GesteFermable => ({
     geste: { verbe: 'fixerLaDestinee', args: [heroId, texte, accord] },

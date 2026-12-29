@@ -322,7 +322,7 @@ describe('#3059 — Activités en mer : valider la semaine est une décision du 
   });
 });
 
-describe('#1652 — la pose d’une Amélioration fait passer sa durée (MDG 12 l.232 ; MDG 12 l.295)', () => {
+describe('#1652 — la pose d’une Amélioration fait passer sa durée (MDG 12 l.232 ; MDG 12 l.293)', () => {
   afterEach(() => vi.restoreAllMocks());
   const riche = { gold: 100000, silver: 0, brass: 0 };
 
@@ -439,7 +439,7 @@ describe('#4214 — un geste à quai porte sur le navire à quai au lieu du grou
   });
 });
 
-describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.639-641 ; MDG 15 l.305, l.417 ; MDG 12 l.297)', () => {
+describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.639-641 ; MDG 15 l.305, l.417 ; MDG 12 l.295)', () => {
   const bourse = { gold: 0, silver: 0, brass: 0 };
   const CONSTRUCTEUR = 'constructeur-de-navires';
   const CHARPENTIER = 'charpentier';
@@ -618,7 +618,7 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
     expect(piecesDe(get)).toBe(10 - 2);
   });
 
-  it('coque lissée : +50 % de pièces (MDG 12 l.297), Lissage conservé', () => {
+  it('coque lissée : +50 % de pièces (MDG 12 l.295), Lissage conservé', () => {
     const { getState: get } = bancDe([reparateur({ [CONSTRUCTEUR]: 10 }, 10)], navire({ wounds: { current: B - 8, max: B }, upgrades: [{ id: 'lissage' } as never] }));
     expect(devisDeChantier(get().vessel!, null, get().party, get().party, get().catalogue).lissage).toBe(true);
     jouer(get, 1, 6, 3);

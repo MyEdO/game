@@ -614,9 +614,9 @@ export function auditSecondaries(dataDir, lecteur = LECTEUR_DU_DISQUE) {
  * sortent à part (`titleViolations`, stock propre) et ce qu'elle ne résout pas non plus sort dans
  * `unresolved` — le silence de la voie B devient un skip BRUYANT. `livre-hors-atlas` (aucune
  * extraction FR) n'entre dans aucune des deux listes : il n'y a rien à mesurer, `stats` le dit.
- * Ce que la desc ne juge pas et que sa note situe à la ligne de son livre (`citeSonLivre`) se juge par
- * `folioLineAlign.mjs` : `stats` le compte sous `ligne-citee`. Ce que ni la desc ni le titre ne jugent se juge
- * par les folios de la section que nomme le `descRef` (voie D).
+ * Ce que la desc ne juge pas et que sa note situe à la ligne de son livre (`citeSonLivre`) échappe au seul titre :
+ * `folioLineAlign.mjs` en juge la ligne, `stats` le compte sous `ligne-citee`. Ce que ni la desc ni le titre ne
+ * jugent se juge par les folios de la section que nomme le `descRef` (voie D).
  * @param {string} dataDir @param {LecteurDesFolios} [lecteur]
  * @returns {ReturnType<typeof auditDesEntrees>}
  */
@@ -666,12 +666,10 @@ export function auditDesEntrees(entrees, lecteur = LECTEUR_DU_DISQUE) {
     }
     if (r.verdict === 'desc-introuvable' || r.verdict === 'desc-trop-courte' || r.verdict === 'sans-marqueur') {
       const sigle = sigleDe(e.book)
-      if (sigle && citeSonLivre(e.note, sigle)) {
-        stats['ligne-citee'] = (stats['ligne-citee'] ?? 0) + 1
-        continue
-      }
-      const t = auditFolioByTitle(e, lecteur)
-      stats[`titre:${t.verdict}`] = (stats[`titre:${t.verdict}`] ?? 0) + 1
+      const ligneCitee = !!sigle && citeSonLivre(e.note, sigle)
+      const t = ligneCitee ? { verdict: 'ligne-citee' } : auditFolioByTitle(e, lecteur)
+      const cle = ligneCitee ? 'ligne-citee' : `titre:${t.verdict}`
+      stats[cle] = (stats[cle] ?? 0) + 1
       if (t.verdict === 'titre-ment') {
         titleViolations.push({
           key,
@@ -691,7 +689,7 @@ export function auditDesEntrees(entrees, lecteur = LECTEUR_DU_DISQUE) {
           const ranges = e.folios.map((n) => ({ lo: n, hi: n, file: `${e.book} ch.${citee.noeud.descRef.ch}` }))
           violations.push({ key, file: f, id: e.id, book: e.book, page: e.page, voie: 'adresse', ranges, max: null })
         }
-      } else if (t.verdict !== 'titre-ok') {
+      } else if (t.verdict !== 'titre-ok' && !ligneCitee) {
         unresolved.push({ key, file: f, page: e.page, descVerdict: r.verdict, titreVerdict: t.verdict })
       }
     }

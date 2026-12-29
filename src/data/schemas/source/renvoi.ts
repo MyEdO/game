@@ -25,9 +25,10 @@
 //    imprime, la PAGE `{ book, page: N }` — jamais une section ;
 //  - `externe` : le texte nomme un AUTRE livre du registre (`ouvrageNomme`) ; `page` est `{ book: <livre visé>, page: N }`,
 //    folio de l'édition VO que cite le texte, sans `cible` : la VF du livre visé peut décaler ;
-//  - `introuvable` : le folio N est hors du livre, ou un autre ouvrage que le registre ne connaît pas.
+//  - `introuvable` : le folio N est hors du livre, un autre ouvrage que le registre ne connaît pas, ou une table que le
+//    livre porte à un AUTRE folio (`candidats`).
 // Un folio HORS du livre, et « the book », visent le dernier ouvrage que la section a nommé (`renvoisDuLivre`).
-// Une clause qui nomme une table ne se résout qu'en `table` ou `page`. Deux sections d'un même
+// Une clause qui nomme une table ne se résout qu'en `table`, `page` ou `introuvable`. Deux sections d'un même
 // fichier au même titre normalisé (un titre et l'intitulé de sa table) sont UNE cible : la première,
 // l'englobante. Un titre à parenthèse finale (`Fear (Rating)`) se compare aussi sans elle. Un titre
 // trouvé DANS l'étendue d'un autre titre trouvé n'est pas nommé (« Fate » dans « Fate and Fortune »).
@@ -407,13 +408,21 @@ export function resoudreRenvoi(livre: LivreIndexe, renvoi: Renvoi): Resolution {
     const x = ` ${sg(nommee[1].trim())} `;
     const finTable = new RegExp(` ${motTable}$`, 'u');
     const cleDe = ({ s, t }: Cible): string => sg(cle(t?.table.titre ?? s.titre).replace(finTable, ''));
-    const tables = toutes.flatMap((s) =>
-      tablesOf(lue(livre, s).section)
-        .filter((t) => t.cle != null && foliosDuBloc(t.block).includes(renvoi.folio))
-        .map((t): Cible => ({ s, t })));
-    const cibles: Cible[] = [...secs.map((s) => ({ s })), ...tables];
-    const trouves = nommes(x, cibles.map((c): [Cible, string[]] => [c, [cleDe(c)].filter((k) => k.length > 3)]));
-    const touchees = cibles.filter((c) => trouves.get(c)?.some((e) => e.fin === x.length - 1));
+    const porteesA = (folio: number): Cible[] => {
+      const auFolio = livre.parFolio.get(folio) ?? [];
+      const tables = auFolio.flatMap((s) =>
+        tablesOf(lue(livre, s).section)
+          .filter((t) => t.cle != null && foliosDuBloc(t.block).includes(folio))
+          .map((t): Cible => ({ s, t })));
+      const cibles: Cible[] = [...unParTitre(auFolio).map((s) => ({ s })), ...tables];
+      const trouves = nommes(x, cibles.map((c): [Cible, string[]] => [c, [cleDe(c)].filter((k) => k.length > 3)]));
+      return cibles.filter((c) => trouves.get(c)?.some((e) => e.fin === x.length - 1));
+    };
+    const touchees = porteesA(renvoi.folio);
+    if (!touchees.length) {
+      const ailleurs = [...livre.parFolio.keys()].flatMap((folio) => (folio === renvoi.folio ? [] : porteesA(folio)));
+      if (ailleurs.length) return { ...base, table: nommee[1].trim(), niveau: 'introuvable', cible: null, candidats: [...new Set(ailleurs.map(nommer))] };
+    }
     const elues = touchees.filter((c) => c.t || !touchees.some((u) => u.t && u.s.fichier === c.s.fichier && cleDe(u) === cleDe(c)));
     return rendreCibles('table', elues, nommee[1].trim());
   }

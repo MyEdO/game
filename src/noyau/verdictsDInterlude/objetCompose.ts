@@ -1,6 +1,6 @@
 import { facteurDePrixALaNaissance } from '../../engine/size';
-import { findTrappingEnVente, qualitesDArtisanat } from '../../data/schemas/catalogue/objets';
-import { genreDArtefactDe, prixDeLaFiche } from '../../engine/qualities/craftEconomy';
+import { findTrappingEnVente, genreDArtefactDe, qualitesDArtisanat } from '../../data/schemas/catalogue/objets';
+import { prixDeLaFiche } from '../../engine/qualities/craftEconomy';
 import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { walkFlow } from '../../engine/flowCore';

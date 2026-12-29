@@ -6,13 +6,14 @@ import { lieuDuGroupe, niveauQuiSuit } from '../worldMap';
 import { refusDeBatir, refusDeDevelopper } from '../developpement';
 import {
   capacitesMagiques,
+  genreDArtefactDe,
   findTrappingEnVente,
   matieresDeLObjet,
   matieresDOuvrage,
   groupeDeLArme,
   qualityInstance,
 } from '../../data/schemas/catalogue/objets';
-import { genreDArtefactDe, saitForger } from '../../engine/qualities/craftEconomy';
+import { saitForger } from '../../engine/qualities/craftEconomy';
 import { qualiteSuperflue } from '../../engine/qualities/dispatch';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
