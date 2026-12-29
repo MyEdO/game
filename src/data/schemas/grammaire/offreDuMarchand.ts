@@ -56,7 +56,7 @@ export const metierDAcheteurSchema = enumNomme({
 export const acheteursPreferesSchema = listeCle(nommerChamps(z.strictObject({
   acheteur: metierDAcheteurSchema,
   facteur: z.int().min(2),
-}), { acheteur: { label: 'acheteur' }, facteur: { label: 'fois sa valeur' } }), { nom: 'acheteur', de: (x) => x.acheteur });
+}), { acheteur: { label: 'acheteur' }, facteur: { label: 'fois sa valeur' } }), { nom: 'métier de l’acheteur', de: (x) => x.acheteur });
 
 export type AcheteurPrefere = z.infer<typeof acheteursPreferesSchema>[number];
 

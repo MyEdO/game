@@ -52,7 +52,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
       - id: prologue
         uses: ./.github/actions/prologue
-      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' test ') && !cancelled() && steps.prologue.outcome == 'success' }}
         uses: ./.github/actions/caches-3d
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: printf "WFRP_TEST_ZONE=%s\nWFRP_TEST_ECARTES=%s\n" "${{ steps.prologue.outputs.zone }}" "${{ steps.prologue.outputs.ecartes }}" >> "$GITHUB_ENV"

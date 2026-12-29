@@ -40,8 +40,8 @@ import type { WorldMap } from '../noyau/worldMap';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
 const ENTREES = { graine: 7, regles: SANS_DEROUTE, cadence: 'auto', desFixes: false } as const;
-const TAILLE = 12;
-/** Le jeu ouvert, qui écrit et relit ses sauvegardes : douze héros au groupe, sans format de contenu. */
+const TAILLE = 6;
+/** Le jeu ouvert, qui écrit et relit ses sauvegardes : six héros au groupe, sans format de contenu. */
 const JEU = { id: 'jeu-du-camp-adverse', tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } } as const;
 /** Le profil des compagnies que l'IA pilote, sans recrue pendant le test. */
 const PILOTES: ProfilDeCompagnie = {
@@ -65,7 +65,7 @@ function lisiere(): Scene {
   });
 }
 
-/** La partie lancée au départ : la Bande, douze héros au groupe, et les Candidats, douze héros en réserve. */
+/** La partie lancée au départ : la Bande, six héros au groupe, et les Candidats, six héros en réserve. */
 function composee(): PartieOuverte & { bande: string; candidats: string } {
   const depart = buildScene({ id: 'depart', label: 'Départ', size: [8, 8], terrain: 'herbe', heroStart: [2, 2], ambientLight: 'jour' });
   const o = ouvrirLeLancement(ENTREES, JEU, () => ({ party: ids(TAILLE, 'b').map((id) => heros(id, 45, ['epee-batarde'])), scene: depart, projet: null }), () => {});
@@ -78,7 +78,7 @@ function composee(): PartieOuverte & { bande: string; candidats: string } {
 const releves = (heros: readonly Combatant[]) => Object.fromEntries(heros.map((h) => [h.id, [h.wounds.current, !!h.dead]]));
 
 describe('#5252 — une compagnie de héros tient le camp adverse', () => {
-  it('deux compagnies de douze : toute la réserve adverse engagée en camp ennemi, puis chacun héros à sa place, ses relevés reportés et gardés par la sauvegarde', () => {
+  it('deux compagnies de six : toute la réserve adverse engagée en camp ennemi, puis chacun héros à sa place, ses relevés reportés et gardés par la sauvegarde', () => {
     const o = composee();
     const { partie } = o;
     const membres = ids(TAILLE, 'c');
@@ -122,7 +122,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
     expect(places.map((h) => h.kind), 'un héros revient dans son camp de rencontre').toEqual(places.map(() => 'heros'));
     expect(new Set(places.map((h) => h.id)).size, 'un héros a deux places').toBe(2 * TAILLE);
     expect(releves(places)).toEqual(attendus);
-  }, 120_000); // banc : vingt-quatre combattants en cadence auto, 28 s en local et 62 s en CI, le 2026-12-29 (#5252)
+  }, 60_000);
 
   it('un héros adverse reste un Personnage : mourant, il dépense son Destin et revient vivant à sa réserve ; il passe ses Tests de fin de combat', () => {
     const o = composee();

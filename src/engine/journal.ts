@@ -545,6 +545,11 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'recrues-formees'; lieu: Designe; poste: PosteDuLieu }
   /** Le lieu `lieu` a fini le travail de défense `travail` (`avancerLesTravaux`). EERC 103 l.11-41 */
   | { genre: 'travail-fini'; lieu: Designe; travail: Designe }
+  /** Le lieu `lieu` ouvre ou finit le chantier de la construction `construction` (`noyau/chantierDuLieu.ts`). MyEdO/game#6075 */
+  | { genre: 'construction'; lieu: Designe; construction: Designe; suite: 'ouverte' | 'finie' }
+  /** La garnison du lieu `lieu` n'est payée qu'à demi, est impayée depuis `jours` jours, tient `jours` jours de plus, ou part, `hommes` absents : à l'insu du groupe
+   *  (`noyau/regieDesLieux.ts`). ADE II 08 l.55-56 */
+  | ({ genre: 'solde-du-lieu'; lieu: Designe } & ({ etat: 'demie' } | { etat: 'impayee' | 'retenue'; jours: number } | { etat: 'partie'; hommes?: number }))
   /** Les habitants du lieu `lieu` passent au palier `palier` d'une jauge du lieu (`compterLHumeur`). EERC 108 l.5-29 */
   | { genre: 'humeur-du-lieu'; lieu: Designe; palier: Designe }
   /** Le pays du lieu `lieu` atteint le palier `palier`. MyEdO/game#7713 */
@@ -874,7 +879,7 @@ export type RaisonDuRefus =
       | 'noBattementTarget' | 'noCoupBas' | 'noDesarmement' | 'noDistraireTarget' | 'noEntanglingWeapon' | 'runeEveillee' | 'noFreeWeaponAttack' | 'noLoadedPostes'
       | 'pasAMainsNues' | 'noMeleeSet' | 'noVisor' | 'noMoveToUndo' | 'noPushbackWeapon' | 'noRangedWeapon' | 'noShantySinger' | 'nothingToReload' | 'noTrample'
       | 'pushUndercrew' | 'shantyQuartSung' | 'singleLoadout' | 'sousLEtat' | 'spellNotFocusable' | 'stateNoRecoverTest'
-      | 'unableToAct' | 'actionSpent' | 'noExtraAction' | 'movementStarted' | 'noDistraire' | 'noDressageEnCombat' | 'noDresserTarget' | 'noEmpriseTarget' | 'noCharmerTarget' | 'influencePerdue' | 'noFrenzy'
+      | 'unableToAct' | 'actionSpent' | 'noExtraAction' | 'actionIntacte' | 'actionDejaAchetee' | 'avantageIndividuel' | 'aucunEngageABattre' | 'movementStarted' | 'noDistraire' | 'noDressageEnCombat' | 'noDresserTarget' | 'noEmpriseTarget' | 'noCharmerTarget' | 'influencePerdue' | 'noFrenzy'
       | 'noIntimiderTarget' | 'noAimTarget' | 'noMomentum' | 'noPosteManned' | 'noRank' | 'noReserveToVent' | 'noShieldsman' | 'noTeamToAid' | 'notAVehicle'
       | 'notAVessel' | 'notAtHelm' | 'notEngaged' | 'notMounted' | 'notRoundStart' | 'mainTenue' | 'personneNAgit' | 'bouclierUtilise'
       | 'sansCandidat' | 'sansCandidatDuContexte' | 'sansEntree' | 'effetSansGesteOffert' | 'gesteHorsCombat' | 'gesteOffertJoue' | 'sansMalusDIvresse' | 'loadoutSwapped' | 'hullHasNoBody' | 'alreadyEngaged' | 'cannotMove'
@@ -1091,6 +1096,8 @@ export type RaisonDuRefus =
       | 'compagnieVaincue' | 'sansEclaireur' | 'retenueAuTravail' | 'lieuNonCommande' | 'chefAbsent' | 'sansTroupe' | 'devantLaPlace' | 'enfermee' | 'nAssiegePas' | 'navireLoinDeLaCompagnie'; compagnie: NomDeDonnee }
   /** Ce qui ferme un geste d'un héros au conseil d'une ville (`noyau/siegerEnVille.ts`). MyEdO/game#7769 */
   | { motif: 'sansConseil' | 'sansAffaire' | 'voixSansPrise' | 'voixAcquise' | 'voixHostile' | 'voixIncorruptible' | 'salleAcquise' | 'sansVoixAuConseil' | 'dejaAuConseil' | 'siegeFerme' | 'electionOuverte' | 'propositionRecente' }
+  /** Ce qui ferme un chantier au lieu que l'on tient (`noyau/chantierDuLieu.ts`). MyEdO/game#6075 */
+  | { motif: 'chantierOuvert' | import('./constructions').EmpechementDeBatir }
   /** Ce qui ferme un geste sur un captif de guerre (`noyau/sortDesCaptifs.ts`). MyEdO/game#7707 */
   | { motif: 'captifHorsDePortee' | 'ranconDemandee' | 'sansRancon' | 'captifSansDelit' | 'captifFidele' | 'essaiRecent' | 'echangeInegal' | 'captifDUnJoueur' | 'captifDesAutres' | 'lieuSansGuet' | 'siensSansArgent' | 'captifARegler' }
   /** Ce qui ferme un geste envers un chef (`noyau/chefs.ts`). MyEdO/game#7711 */

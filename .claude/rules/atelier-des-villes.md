@@ -9,7 +9,7 @@ paths:
 - Contrat commun : `.claude/rules/projets.md`.
 - Épique #7142 (label `projet:atelier-des-villes`).
 - Un outil sans partie : la page trace le bâti d'une ville de `src/scenes/villes/` par les opérations du noyau que sa façade `atelier.ts` passe à la porte `hotes/pions/pageDAtelierDeVille.ts` (types par `src/hote/traceDeVille.ts`). Aucune règle de jeu, aucune ville en dur : la page prend `?ville=<id du document>`, sans défaut, et liste les villes servies sans elle.
-- Ses outils : `npm run atelier-des-villes:construire` (sa page sous `dist/atelier-des-villes/`, ignoré par git, jouée par le job `roguelite-recette` de la CI) et `npm test -- projets/atelier-des-villes` (sa suite).
+- Ses outils : `npm run atelier-des-villes:construire` (sa page sous `dist/atelier-des-villes/`, ignoré par git, jouée par le job `pages` de la CI) et `npm test -- projets/atelier-des-villes` (sa suite).
 - Le plan du livre n'entre jamais au dépôt public ni dans la page publiée : seule une construction locale le dépose, par `-- --plan-local=<png>`. Sans lui, la page s'ouvre sans fond.
 - La page lit et écrit la ville au dépôt que sert `node hotes/godot/servir.mjs --web dist/atelier-des-villes --depot <racine>` (`--depot=.` : la ville du dépôt) ; sans dépôt servi, elle n'enregistre rien.
 - « Signaler un problème » emporte la ville telle qu'elle est tracée, dépôt servi ou non : `npm run signalement:rejouer -- <fichier>` l'écrit à côté (`<fichier>.ouvrage.json`), à poser en `src/scenes/villes/<id>.json` d'une copie du dépôt, servie par `--depot`.

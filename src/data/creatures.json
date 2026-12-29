@@ -6864,7 +6864,10 @@
     },
     "appearance": {
       "species": "orc",
-      "armurePortee": true
+      "armurePortee": true,
+      "habit": {
+        "id": "habit-de-guerrier-orc"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -7935,6 +7938,9 @@
       "couleurs": {
         "yeux": {
           "id": "yeux-rouges"
+        },
+        "fourrure": {
+          "id": "fourrure-grise"
         }
       }
     },
@@ -10104,7 +10110,9 @@
     },
     "appearance": {
       "species": "humain",
-      "tenue": "mendiant"
+      "rendu": {
+        "id": "mutant"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -64101,7 +64109,15 @@
       "page": 268
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "robe-de-sorcier-du-chaos"
+      },
+      "apparencesObjets": {
+        "baton-de-combat": {
+          "id": "baton_du_chaos"
+        }
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -64288,7 +64304,15 @@
       "page": 270
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "robe-de-sorcier-du-chaos"
+      },
+      "apparencesObjets": {
+        "baton-de-combat": {
+          "id": "baton_du_chaos"
+        }
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -64500,7 +64524,15 @@
       "page": 273
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "robe-de-sorcier-du-chaos"
+      },
+      "apparencesObjets": {
+        "baton-de-combat": {
+          "id": "baton_du_chaos"
+        }
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -71926,7 +71958,10 @@
       "page": 370
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-d-eshin"
+      }
     },
     "grantGroups": [
       "skaven",
@@ -72147,7 +72182,10 @@
       "page": 372
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-d-eshin"
+      }
     },
     "grantGroups": [
       "skaven",
@@ -72412,7 +72450,10 @@
       "page": 375
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-d-eshin"
+      }
     },
     "grantGroups": [
       "skaven",
@@ -72706,7 +72747,10 @@
       "page": 378
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-d-eshin"
+      }
     },
     "grantGroups": [
       "skaven",
@@ -78948,7 +78992,10 @@
       "page": 461
     },
     "appearance": {
-      "species": "orc"
+      "species": "orc",
+      "habit": {
+        "id": "habit-d-archer-orc"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -79140,7 +79187,10 @@
       "page": 463
     },
     "appearance": {
-      "species": "orc"
+      "species": "orc",
+      "habit": {
+        "id": "habit-d-archer-orc"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -79319,7 +79369,10 @@
       "page": 464
     },
     "appearance": {
-      "species": "orc"
+      "species": "orc",
+      "habit": {
+        "id": "habit-de-guerrier-orc"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -79556,7 +79609,10 @@
       "page": 466
     },
     "appearance": {
-      "species": "orc"
+      "species": "orc",
+      "habit": {
+        "id": "habit-de-guerrier-orc"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -79832,7 +79888,10 @@
       "page": 468
     },
     "appearance": {
-      "species": "orc"
+      "species": "orc",
+      "habit": {
+        "id": "habit-de-guerrier-orc"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -80034,7 +80093,10 @@
       "page": 470
     },
     "appearance": {
-      "species": "orc"
+      "species": "orc",
+      "habit": {
+        "id": "habit-de-chamane-orc"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -80256,7 +80318,10 @@
       "page": 474
     },
     "appearance": {
-      "species": "orc"
+      "species": "orc",
+      "habit": {
+        "id": "habit-de-chamane-orc"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -82912,7 +82977,20 @@
       "page": 516
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "robe-de-necromancien"
+      },
+      "couleurs": {
+        "peau": {
+          "id": "peau-livide"
+        }
+      },
+      "apparencesObjets": {
+        "baton-de-combat": {
+          "id": "baton_au_crane"
+        }
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -83126,7 +83204,20 @@
       "page": 518
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "robe-de-necromancien"
+      },
+      "couleurs": {
+        "peau": {
+          "id": "peau-livide"
+        }
+      },
+      "apparencesObjets": {
+        "baton-de-combat": {
+          "id": "baton_au_crane"
+        }
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -101371,7 +101462,10 @@
       "note": "Lustria 78 l.51"
     },
     "appearance": {
-      "species": "orc"
+      "species": "orc",
+      "habit": {
+        "id": "habit-de-chamane-orc"
+      }
     },
     "grantGroups": [
       "peau-verte"
@@ -113867,7 +113961,10 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "habit": {
+        "id": "robe-de-cultiste"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [

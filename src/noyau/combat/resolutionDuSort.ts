@@ -9,7 +9,6 @@ import {
   type MissileResult,
   applyFullPower,
   castInfoIsPrayer,
-  ciblesDejaPriees,
   consignerLaPriere,
   consumeMalepierre,
   contrecoupsDuSort,
@@ -27,6 +26,7 @@ import {
   malepierreItemOf,
   margeSurLeNi,
   modDeZoneContre,
+  pechesDeLaPriereRepetee,
   porteeDuLancement,
   reserveDeFocalisation,
   sortDesVoisins,
@@ -107,7 +107,7 @@ import { declencherLImparfaite, jouerLaColereDuTest, subirLEnergieEtrangere } fr
 import type { MiscastSeverity } from '../../engine/miscast';
 import { chatierLeProfanateur } from '../../engine/fauxEtMorts';
 import { entreeDeFait } from '../../engine/faits';
-import { regle, regleActive } from '../../data/schemas/catalogue/catalogue';
+import { regleActive } from '../../data/schemas/catalogue/catalogue';
 import { appliquerLeLancerSurCible, appliquerTouchePourCible, jouerLeRebond } from './sortSurCible';
 import type { Jeu } from '../etat';
 import { avecLesCapsDuGeste } from '../orientation';
@@ -571,10 +571,9 @@ function prier({ get, set, cat, caster, spell, res, targets, lignes }: Lancement
   lignes.push(...jouerLaColereDuTest(get, set, caster, { de: res.roll, maladresse: res.isFumble }, options));
   if (!res.cast) return;
   const cibleIds = targets.map((t) => t.id);
-  const peche = regle('priere-repetee-peche', cat);
-  const repetees = ciblesDejaPriees(caster, spell.id, cibleIds);
-  if (peche > 0 && repetees.length) {
-    lignes.push(...applyOps(caster, repetees.map(() => ({ op: 'sinMod', amount: peche })), { idNeuf: get().forgerUnId, auteurId: null, now: get().gameTime, catalogue: cat, sourceSpellId: spell.id }));
+  const peches = pechesDeLaPriereRepetee(caster, spell.id, cibleIds, cat);
+  if (peches.length) {
+    lignes.push(...applyOps(caster, peches, { idNeuf: get().forgerUnId, auteurId: null, now: get().gameTime, catalogue: cat, sourceSpellId: spell.id }));
   }
   consignerLaPriere(caster, spell.id, cibleIds);
 }

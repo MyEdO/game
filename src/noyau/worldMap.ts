@@ -38,6 +38,7 @@ import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs/enums';
 import type { routeBilletSchema } from '../data/schemas/grammaire/route';
 import type { TravelMode } from '../engine/travel';
 import type { EtatDeLEtablissement } from '../engine/croissances';
+import { constructionsDebout } from '../engine/constructions';
 import type { Designe, RaisonDuRefus } from '../engine/journal';
 import { ligneeDeRegion, villeDe, villesDe, villesParentesDe, type regionSchema } from '../data/schemas/grammaire/region';
 import { garanti } from '../lib/garanti';
@@ -119,6 +120,8 @@ export interface MapPlace extends ChampsDAmarrage {
   taille?: number;
   /** Richesse d'un lieu SANS port (`richesseEcrite`), MSRC 13 l.52-60. */
   richesse?: number;
+  /** Ceux que l'impôt du lieu frappe (`recettes`, `noyau/villes.ts`). MSRC 13 l.183-270 */
+  habitants?: number;
   /** Indices de COMMERCE TERRESTRE/FLUVIAL (Index géographique, MSRC 13 l.183-278) — présent = ce Lieu
    *  offre des opportunités de commerce de cargaison (achat/vente/rumeurs). Colonne Produits,
    *  éditable par l'auteur ; la Taille et la Richesse sont celles du lieu en jeu (`marcheDuLieu`). */
@@ -265,6 +268,8 @@ export interface WorldMap {
    *  scène d'aucun lieu (`poserLeDepart`). MyEdO/game#5490, MyEdO/game#7148 */
   depart?: { id: IdDeLieu };
   decor?: DecorDeCarte;
+  /** La scène de l'enceinte qu'on bâtit à un lieu ouvert (`enceinteDuLieu`, `noyau/constructionsDuLieu.ts`). MyEdO/game#6075 */
+  enceinteBatie?: z.output<typeof mapPlaceSchema>['assaut'];
 }
 
 /** Un porteur `T` dont l'`id` s'écrit en texte, avant le parse qui le marque. */
@@ -486,13 +491,22 @@ export function colonneDeDisponibiliteDuMarchand(surcharge: Settlement | undefin
   return taille === undefined ? undefined : colonneDeLaTaille(taille, cat);
 }
 
-/** Le profil de marché que le moteur reçoit du lieu `place` sous `ctx` : son marché d'auteur à la Taille et à la Richesse
+/** Le marché du lieu `place` : celui de l'auteur, et ce qu'y produisent ses constructions debout, sous la règle `regie-des-lieux`, qui en ouvrent un à un lieu dont on connaît la Taille et la
+ *  Richesse. SEUL lecteur de `MapPlace.market` en partie. MyEdO/game#6075 */
+export function marcheEcrit(place: MapPlace, cat: Catalogue): MarcheDAuteur | undefined {
+  const produits = richesseEcrite(place) !== undefined && tailleEcrite(place) !== undefined ? constructionsDebout(place, cat).flatMap((c) => c.produit?.id ?? []) : [];
+  const batis = produits.length && regle('regie-des-lieux', cat) ? produits.filter((id) => !place.market?.produits.includes(id)) : [];
+  return batis.length ? { ...place.market, produits: [...place.market?.produits ?? [], ...new Set(batis)] } : place.market;
+}
+
+/** Le profil de marché que le moteur reçoit du lieu `place` sous `ctx` : son marché (`marcheEcrit`) à la Taille et à la Richesse
  *  en jeu du lieu (`tailleDuLieu`, `richesseDuLieu`) ; `undefined` sans marché, hors commerce (`commerceDuLieu`), ou sans
  *  l'une d'elles, le document en cours d'édition que refuse `mapPlaceSchema`. MSRC 13 ; Lustria 86 l.52, l.74 */
 export function marcheDuLieu(place: MapPlace, ctx: ConditionCtx): LandMarketProfile | undefined {
   const taille = tailleDuLieu(place, ctx);
   const richesse = richesseDuLieu(place, ctx);
-  return place.market && taille !== undefined && richesse !== undefined && commerceDuLieu(place, ctx) ? { ...place.market, taille, richesse } : undefined;
+  const marche = ctx.monde ? marcheEcrit(place, ctx.monde.cat) : place.market;
+  return marche && taille !== undefined && richesse !== undefined && commerceDuLieu(place, ctx) ? { ...marche, taille, richesse } : undefined;
 }
 
 /** Le profil commercial que le moteur reçoit du port du lieu `place` sous `ctx` : son port résolu à la Taille et à la
@@ -899,14 +913,15 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
     const def = garanti(entreeDeLaCollection(defs, SERVICE_CITE.port, cat), SERVICE_CITE.port, 'service de lieu');
     out.push({ id: 'port', kind: SERVICE_CITE.port, category: 'port', label: def.label, icon: def.icon, desc: def.desc, port: place.port, hostLine: def.hostLine, backdrop: def.backdrop?.id, offres: offresDuService(vue.parCible, def.offres) });
   }
-  if (place.market) {
+  const marche = marcheEcrit(place, cat);
+  if (marche) {
     const def = garanti(entreeDeLaCollection(defs, SERVICE_CITE.marche, cat), SERVICE_CITE.marche, 'service de lieu');
-    out.push({ id: 'marche', kind: SERVICE_CITE.marche, category: 'marche', label: def.label, icon: def.icon, desc: def.desc, market: place.market, hostLine: def.hostLine, backdrop: def.backdrop?.id, offres: offresDuService(vue.parCible, def.offres) });
+    out.push({ id: 'marche', kind: SERVICE_CITE.marche, category: 'marche', label: def.label, icon: def.icon, desc: def.desc, market: marche, hostLine: def.hostLine, backdrop: def.backdrop?.id, offres: offresDuService(vue.parCible, def.offres) });
   }
   for (const s of place.services ?? []) {
     const entree = entreeDeLaCollection(defs, s.kind.id, cat);
     // Une place de marché d'un lieu sans profil commercial n'est qu'un repère : ni halle, ni hôte qui l'annonce.
-    const def = entree && s.kind.id === SERVICE_CITE.marche && !place.market ? { ...entree, hostLine: undefined, offres: undefined } : entree;
+    const def = entree && s.kind.id === SERVICE_CITE.marche && !marche ? { ...entree, hostLine: undefined, offres: undefined } : entree;
     const service: ServiceResolu = {
       id: s.id,
       kind: s.kind.id,

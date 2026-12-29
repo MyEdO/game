@@ -11,6 +11,8 @@ import { ciblesAPulsion } from '../../../engine/psychology';
 import type { EnemyTurnInput, CastableSpell, MemoDeLaDecision, EnemyAction } from './contrat';
 import type { Candidate } from './candidats';
 import type { evaluationDe } from './lecture';
+import type { Mal } from './perils';
+import type { BattleZone } from '../zones';
 
 // === ÉTAPES DE LA DÉCISION : chacune ajoute à la précédente ce qu'elle en a lu.
 
@@ -112,9 +114,13 @@ export interface Marche extends Viviers {
   portes: NonNullable<EnemyTurnInput['portes']>;
   /** Les portes magiques qu'il traverserait : celles où il n'est pas déjà. */
   portesOuvertes: NonNullable<EnemyTurnInput['portes']>;
+  /** Les zones en vue qui le blesseraient au passage. */
+  perils: readonly BattleZone[];
+  /** Ce que lui coûtent les zones en vue d'aller à la case `k`, ou d'y rester (`malDuTrajet`). */
+  malVers: (k: string) => Mal;
   /** Tout ce que son Mouvement couvre, un effet le retînt-il ou une porte l'emportât-elle. */
   portee: ReadonlyMap<string, number>;
-  /** Cases atteignables ce tour (inclut la case de départ à distance 0). Vol (LDB 85 l.433) :
+  /** Cases atteignables ce tour sans y laisser la vie (`mortelPour`), celle de départ à distance 0 comprise. Vol (LDB 85 l.433) :
    *  ligne directe, seules les cases d'atterrissage doivent être praticables et libres. */
   reach: ReadonlyMap<string, number>;
   /** Un combattant qui PORTE une arme à distance (ou un sort offensif) se positionne en TIREUR : il vise sa

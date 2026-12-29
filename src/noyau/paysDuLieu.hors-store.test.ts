@@ -50,22 +50,22 @@ type Sous = NonNullable<Parameters<typeof partie>[1]>;
 
 describe('la guerre appauvrit un lieu', () => {
   it('à chaque palier, sa Richesse, ses prix, son impôt et ses recrues baissent ; règle éteinte, rien', () => {
-    const G: Gouvernement = { label: 'Conseil', habitants: 8000, sieges: [{ id: 'temple', label: 'Le temple' }] };
+    const G: Gouvernement = { label: 'Conseil', sieges: [{ id: 'temple', label: 'Le temple' }] };
     const lu = (regles: Sous['regles'], n?: number) => {
       const neuve = partie({ [A]: garnison(100) }, { sous: SEMAINE, tenants: { [A]: GUILDE }, gouvernements: { [A]: G }, regles });
       const o = rouverte(neuve, (s) => ({ ...(n === undefined ? {} : auPays(s, { [A]: n })), worldMap: { ...s.worldMap!, places: s.worldMap!.places.map((p) => (p.id === A ? { ...p, taille: 3, richesse: 3 } : p)) } }));
-      return fermer(o, () => [richesseDuLieu(place(o, A), conditionCtxDe(etat(o))), paysDuLieu(etat(o), A as never).price, impotLeve(etat(o), A as never, G) / recettes(etat(o), G)]);
+      return fermer(o, () => [richesseDuLieu(place(o, A), conditionCtxDe(etat(o))), paysDuLieu(etat(o), A as never).price, impotLeve(etat(o), A as never) / recettes(etat(o), A as never)]);
     };
     expect([undefined, 76, 60, 30, 5].map((n) => lu({}, n))).toEqual([[3, 0, 1], [3, 0, 1], [2, 10, expect.closeTo(0.85, 3)], [1, 25, expect.closeTo(0.6, 3)], [1, 50, expect.closeTo(0.3, 3)]]);
     expect(lu({ 'pays-qui-souffre': false }, 5)).toEqual([3, 0, 1]);
   });
 
   it('sa relève ralentit avec les habitants partis, et sa caisse lève moins d’impôt', () => {
-    const G: Gouvernement = { label: 'Conseil', habitants: 8000, sieges: [{ id: 'temple', label: 'Le temple' }] };
+    const G: Gouvernement = { label: 'Conseil', sieges: [{ id: 'temple', label: 'Le temple' }] };
     const semaine = (n: number) => {
       const neuve = partie({ [A]: garnison(100) }, { sous: SEMAINE, tenants: { [A]: GUILDE }, gouvernements: { [A]: G } });
       const o = rouverte(neuve, (s) => { const p = auPays(s, { [A]: n }).postesDesLieux!; return { postesDesLieux: { ...p, [A]: { ...p[A as never], manquants: garnison(100) } }, villes: { [A]: { caisse: 0, rues: 'laissees' } } }; });
-      return fermer(o, () => { tour(o); return [auLieu(o, A), villeDe(etat(o), A as never, G).caisse / recettes(etat(o), G)]; });
+      return fermer(o, () => { tour(o); return [auLieu(o, A), villeDe(etat(o), A as never).caisse / recettes(etat(o), A as never)]; });
     };
     expect([semaine(100), semaine(5)]).toEqual([[110, expect.closeTo(1, 2)], [103, expect.closeTo(0.3, 2)]]);
   });
@@ -163,7 +163,7 @@ describe('ses habitants se réfugient', () => {
   });
 
   it('la ville qui les abrite en décide ; renvoyés, ils gagnent un autre lieu', () => {
-    const G: Gouvernement = { label: 'Conseil', habitants: 8000, sieges: [{ id: 'guet', label: 'Le guet', penchants: { ordre: 2 } }] };
+    const G: Gouvernement = { label: 'Conseil', sieges: [{ id: 'guet', label: 'Le guet', penchants: { ordre: 2 } }] };
     const o = rouverte(partie({ [A]: milice(100), [B]: milice(50, guet(5)), [C]: milice(60) }, { sous: deJours(4), gouvernements: { [B]: G }, guets: { [B]: veille(5) } }), (s) => auPays(s, { [A]: 30 }), deJours(4));
     fermer(o, () => {
       for (let i = 0; i < 3; i++) tour(o);

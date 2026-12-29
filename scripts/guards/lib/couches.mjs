@@ -159,8 +159,6 @@ export const COUCHES = Object.freeze({
     affichages: ['pions'],
     outillage: {
       'projets/roguelite/construire.mjs': ['scripts/web/construire-une-page.mjs'],
-      'projets/roguelite/recette/commun.mjs': ['scripts/recette/navigateur.mjs'],
-      'projets/roguelite/recette/images.mjs': ['scripts/recette/ecart.mjs'],
       'projets/roguelite/catalogue.ts': ['scripts/docs/lib/tableauMarkdown.mjs'],
     },
   }),
