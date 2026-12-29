@@ -25,6 +25,9 @@ const NOM = { monte: 76, air: 4 };
 
 const seCroisent = (a: Cadre, b: Cadre): boolean => a.x < b.x + b.l && b.x < a.x + a.l && a.y < b.y + b.h && b.y < a.y + a.h;
 
+/** Ce qui se lit devant la scène tient au pied de l'écran quand son milieu est sous celui de l'écran. */
+const auPied = (c: Cadre, h: number): boolean => c.y + c.h / 2 >= h / 2;
+
 const mesurer = (s: SceneMontee) => {
   s.taille = { l: s.racine.clientWidth, h: s.racine.clientHeight, u: (parseFloat(getComputedStyle(s.racine).fontSize) || 0) / CORPS };
   for (const x of s.seuils) x.large = x.bouton.offsetWidth / 2;
@@ -37,14 +40,14 @@ const mesurer = (s: SceneMontee) => {
 /** Où se tient le meneur dans la hauteur de l'écran (`HAUTEUR_DU_MENEUR`), au-dessus de ce qui, devant la scène, en couvre le milieu sous lui. */
 const hauteurDuMeneur = ({ parle, devant, taille: { l, h, u } }: SceneMontee): number => {
   if (parle) return HAUTEUR_DU_MENEUR.parle;
-  const dessous = devant.filter((c) => c.x < l / 2 && c.x + c.l > l / 2 && c.y + c.h / 2 > h / 2).map((c) => (c.y - SOUS_LES_PIEDS * u) / h);
+  const dessous = devant.filter((c) => c.x < l / 2 && c.x + c.l > l / 2 && auPied(c, h)).map((c) => (c.y - SOUS_LES_PIEDS * u) / h);
   return Math.max(HAUTEUR_DU_MENEUR.parle, Math.min(HAUTEUR_DU_MENEUR.libre, ...dessous));
 };
 
 export const zoom = (s: SceneMontee) => Math.min(VUE.pres, Math.max(VUE.loin, VUE.ouverture * s.cran)) * (Math.min(s.taille.h / VUE.hauteur, s.taille.l / VUE.largeur) || 1);
 
 /** Pose chaque sortie à sa case, au bord de l'écran quand la vue ne la montre pas, à l'écart des autres et sous les pieds du
- *  meneur ; rend ce qu'elles occupent. */
+ *  meneur, au-dessus de sa tête faute de place ; rend ce qu'elles occupent. */
 const poserLesSorties = (s: SceneMontee, x: number, y: number, k: number): Cadre[] => {
   const { u } = s.taille;
   const pieds = s.figures.get(s.enTete), chef = pieds && [x + pieds[0] * k, y + pieds[1] * k];
@@ -54,14 +57,18 @@ const poserLesSorties = (s: SceneMontee, x: number, y: number, k: number): Cadre
     const demi = large + BORDS_DES_SORTIES.cotes * u;
     const dansLEcran = (cx: number) => Math.min(s.taille.l - demi, Math.max(demi, cx));
     const auPlusPres = (x0: number) => {
-      const dessus = s.devant.filter((c) => c.x < x0 + demi && x0 - demi < c.x + c.l), milieu = s.taille.h / 2;
-      const haut = Math.max(BORDS_DES_SORTIES.bord * u, ...dessus.filter((c) => c.y < milieu).map((c) => c.y + c.h + BORDS_DES_SORTIES.devant * u));
-      const bas = Math.min(s.taille.h - BORDS_DES_SORTIES.bord * u, ...dessus.filter((c) => c.y >= milieu).map((c) => c.y - BORDS_DES_SORTIES.devant * u));
+      const dessus = s.devant.filter((c) => c.x < x0 + demi && x0 - demi < c.x + c.l);
+      const haut = Math.max(BORDS_DES_SORTIES.bord * u, ...dessus.filter((c) => !auPied(c, s.taille.h)).map((c) => c.y + c.h + BORDS_DES_SORTIES.devant * u));
+      const bas = Math.min(s.taille.h - BORDS_DES_SORTIES.bord * u, ...dessus.filter((c) => auPied(c, s.taille.h)).map((c) => c.y - BORDS_DES_SORTIES.devant * u));
       const ou = { x: x0, y: Math.min(bas, Math.max(haut, vrai[1])) };
-      if (chef && Math.abs(chef[0] - ou.x) < large + 20 * k && ou.y > chef[1] - s.stature * k - 24 * u && ou.y < chef[1] + 44 * u) ou.y = chef[1] + 44 * u;
+      let sens = 1;
+      if (chef && Math.abs(chef[0] - ou.x) < large + 20 * k) {
+        const [tete, pied] = [chef[1] - s.stature * k - 24 * u, chef[1] + 44 * u];
+        if (ou.y > tete && ou.y < pied) [ou.y, sens] = pied <= bas ? [pied, 1] : [tete, -1];
+      }
       // À l'écart d'une voisine : dessous, sinon, le pied atteint, au-dessus.
       const voisine = () => posees.find((p) => Math.abs(p.x - ou.x) < p.large + large + 12 * u && Math.abs(p.y - ou.y) < 55 * u);
-      for (let p = voisine(), sens = 1; p; p = voisine()) {
+      for (let p = voisine(); p; p = voisine()) {
         ou.y = p.y + sens * 56 * u;
         if (ou.y <= bas) continue;
         ou.y = bas;

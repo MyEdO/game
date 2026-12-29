@@ -135,8 +135,8 @@ it('une sortie porte le nom de son lieu, son voyage et le départ qu’elle joue
   expect(racine.querySelectorAll('.gs-seuil')).toHaveLength(1);
 });
 
-it('les sorties se tiennent au-dessus de la frise du groupe et des gestes du lieu, à l’écart l’une de l’autre (MyEdO/game#7875)', () => {
-  const FRISE = new DOMRect(44, 640, 956, 400), LIEU = new DOMRect(1040, 860, 840, 180);
+it.each([860, 519])('les sorties se tiennent au-dessus de la frise du groupe et des gestes du lieu, à l’écart l’une de l’autre, les gestes commençant à %i (MyEdO/game#7875, MyEdO/game#7801)', (haut) => {
+  const FRISE = new DOMRect(44, 640, 956, 400), LIEU = new DOMRect(1040, haut, 840, 1040 - haut);
   vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(1920);
   vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(1080);
   vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(240);
