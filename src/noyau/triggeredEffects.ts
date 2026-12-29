@@ -224,7 +224,7 @@ function sourceDeFiche(c: Combatant, it: ItemInstance, agit: boolean, resolveTra
  * `fireConditionEffects`/`firePsychEffects`), `resolveFreeAttacks` (via `freeAttackSourcesOf`), et le
  * COLLECTEUR jumeau de fin de Round (`collectRoundEndTestSteps`, combat/triggeredTest — les Tests d'un
  * héros MANUEL deviennent des étapes de cascade au lieu d'être joués inline). AJOUTER UN
- * KIND = ICI seulement. Ordre FIGÉ (enchant → objets portés et leurs Qualités → traits → atouts → talents → symptômes → mutations →
+ * KIND = ICI seulement. Ordre FIGÉ (enchant → objets portés et leurs Qualités → traits → atouts → talents → symptômes → maladie mortelle → mutations →
  * effets actifs → passifs → jauges → voie sous la profondeur sûre → règles optionnelles → Motivation → foi → États → psy) = déroulé RNG déterministe. */
 export function effectSourcesOf(
   actor: Combatant, resolveTrapping: TrappingResolver, weapon: Weapon | undefined = undefined,
@@ -262,6 +262,9 @@ export function effectSourcesOf(
   // `stacks`), donc dispatchés par la voie `effectsOf`/`applyTriggeredEffects` (≠ pool à pions des États).
   // Ordre STABLE (porte `activeSymptoms` : maladies, puis effets actifs) → déroulé RNG déterministe.
   for (const { inst } of activeSymptoms(actor)) { const d = entreeDe('symptoms', inst.symptom, cat); if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'symptome', id: inst.symptom }), cap: 1, key: `symptom:${inst.symptom}`, label: d.label ?? inst.symptom }); }
+  // LRCC 65 l.84
+  const tueuse = actor.deces?.genre === 'maladie' ? entreeDe('maladies', actor.deces.maladieId, cat) : undefined;
+  if (tueuse?.aLaMort) out.push({ effects: withSource([{ trigger: 'onDeath', on: 'soi', flow: tueuse.aLaMort }], { kind: 'maladie', id: tueuse.id }), cap: 1, key: `maladie:${tueuse.id}`, label: tueuse.label });
   // Mutations de Corruption — leurs `effects` sont lus AU REGISTRE (`findMutationById`), jamais sur
   // l'instance portée : `c.mutations` est une copie GELÉE au tirage, une mutation maison (hors
   // `mutations.json`) n'a donc pas d'effets déclenchés. Insérées entre symptômes et États — source

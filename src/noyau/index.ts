@@ -247,7 +247,7 @@ export {
   ventDuDomaine,
   leDieuReprouveLePort,
 } from '../engine/magic';
-export { formatDiseaseTime, sansEcheance } from '../engine/disease';
+export { dureJusquALaMort, formatDiseaseTime, sansEcheance } from '../engine/disease';
 export { corruptionThreshold } from '../engine/corruption';
 export { HEAL_SKILL, actesDeSoin, libelleDeLActe, retraitParSoins, type HealMode } from '../engine/healing';
 export type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs/enums';

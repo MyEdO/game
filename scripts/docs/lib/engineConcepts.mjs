@@ -94,6 +94,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/defautDeRune.ts', "Défaut d'une rune naine : révélation, issues, usure, caprice"],
   ['src/engine/dice.ts', 'Dés : tirage, expressions'],
   ['src/engine/disease.ts', 'Maladies : contraction, symptômes, guérison'],
+  ['src/engine/expositionDeMaladie.ts', 'Maladies : exposition, contagion'],
   ['src/engine/suspension.ts', "Suspension d'une source passive (à durée)"],
   ['src/engine/dispel.ts', 'Dissipation de magie'],
   ['src/engine/disponibilite.ts', 'Disponibilité des objets (achat)'],

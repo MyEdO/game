@@ -126,7 +126,8 @@ import { faireEntrerLaReserve } from './entreeDesHeros';
 import { provenanceDesNavires } from './planDeNavire';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import { avecLesDus } from './maladiesALaPorte';
-import { applyContraction, expositionSansObjet, type PorteurDeMaladies } from '../engine/disease';
+import { applyContraction, type PorteurDeMaladies } from '../engine/disease';
+import { expositionSansObjet } from '../engine/expositionDeMaladie';
 import type { SujetContextualise } from '../engine/skills';
 import { ligneDeContraction } from './contraction';
 import { inscritAuRole, WORLD_STEP_OWNER, type BatchParticipant, type CascadeStep } from './pendings/cascade';
@@ -471,11 +472,11 @@ export function porteursABord(get: Get, set: SetFn): PorteurABord[] {
  *  quand le porteur (`porteursDeMaladies`) ne la doit plus (`expositionSansObjet`), sinon il contracte sur échec ; puis
  *  son état s'écrit. Rend la contraction ; rien sans porteur ni dé. LDB 20 l.25 ; MDG 14 l.208-209 ; CRB 039 l.29, l.201 */
 export function contracterABord(
-  get: Get, set: SetFn, row: BatchParticipant, diseaseId: string, jour: number, opts?: { instant?: boolean },
+  get: Get, set: SetFn, row: BatchParticipant, diseaseId: string, jour: number, { retenue, ...opts }: { instant?: boolean; retenue?: boolean } = {},
 ): Applique {
   const aLui = porteursDeMaladies(get, set).find((p) => p.id === row.id);
   if (!aLui || !row.result) return [];
-  const sans = expositionSansObjet(aLui.porteur, diseaseId, jour, get().catalogue);
+  const sans = expositionSansObjet(aLui.porteur, diseaseId, jour, get().catalogue, retenue);
   if (sans) return [entreeDeSansObjet(nomDe(aLui.porteur), sans)];
   const { success } = row.result;
   return avecLesDus(get, set, (ouvrir) => {

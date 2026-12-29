@@ -27,6 +27,7 @@ import {
   refLabel as refLabelAuCatalogue,
   testSkillLabel as testSkillLabelAuCatalogue,
 } from '../../../data/schemas/catalogue/libelles';
+import { easeDifficulty } from '../../../engine/tests';
 import { DIFFICULTE_PAR_DEFAUT, libelleDeDifficulte } from '../../../engine/types';
 import { t as tr } from '../../../i18n';
 import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
@@ -50,7 +51,7 @@ import type { BibliothequeDuCodex } from '../relations';
 import { libelleDePeriode } from '../triggerLabels';
 import { caractereDeChefSchema, constatDeJaugeSchema } from '../../../data/schemas/grammaire/jauge';
 import { conduiteDeChefSchema } from '../../../data/schemas/grammaire/palierDeJauge';
-import { formatDiseaseTime, sujetDeContraction } from '../../../engine/disease';
+import { formatDiseaseTime, sujetDeContraction, TEST_RESISTANCE } from '../../../engine/disease';
 import { HEAL_SKILL } from '../../../engine/healing';
 import { attackKindSchema, symptomSeveritySchema } from '../../../data/schemas/grammaire/valeurs/enums';
 import { dureeEnJours } from '../../../engine/clock';
@@ -341,7 +342,13 @@ export const CATEGORIES_EFFETS = {
           tirage: fourchette(r.min, r.max), epreuve: epreuveDite(r.test, r.test.difficulty, cat),
         })).join(' ; ') ?? null),
         fact(tr('codex.fiche.incubation'), formatDiseaseTime(m.incubation)),
-        fact(tr('codex.fiche.duree'), formatDiseaseTime(m.duration)),
+        fact(tr('codex.fiche.duree'), m.jusquALaMort ? tr('codex.fiche.parPeriodes', { v: tr('dz.jusquALaMort'), duree: formatDiseaseTime(m.duration) }) : formatDiseaseTime(m.duration)),
+        fact(tr('codex.fiche.testDeFin'), m.endTestDifficulty ? epreuveDite(TEST_RESISTANCE, m.endTestDifficulty, cat) : null),
+        fact(tr('codex.fiche.expositionQuotidienne'), m.expositionQuotidienne?.map((s) => tr('codex.fiche.sourceDExposition', {
+          source: s.symptomes !== undefined ? tr('codex.fiche.maladeASymptomes', { n: s.symptomes }) : (s.creatures ?? []).map((id) => refLabelAuCatalogue('creatures', { id }, undefined, cat)).join(', '),
+          difficulte: libelleDeDifficulte(easeDifficulty(garanti(m.contractDifficulty, m.id, 'Difficulté de contraction'), s.difficultyShift), coeurDeLaPartie(cat)),
+        })).join(' ; ') ?? null),
+        fact(tr('codex.fiche.destin'), m.destin ? tr('codex.fiche.destinDeMaladie', { mois: m.destin.moisDeRetard }) : null),
         fact(tr('codex.fiche.traitement'), m.traitement ? [refLabelAuCatalogue('skills', { id: HEAL_SKILL }, undefined, cat), libelleDeDifficulte(m.traitement, coeurDeLaPartie(cat))].join(' ') : null),
         fact(tr('codex.fiche.neToucheQue'), m.neToucheQue ? humanizeCondition(m.neToucheQue, [], false, cat) : null),
         fact(tr('codex.fiche.epargne'), m.epargne ? humanizeCondition(m.epargne, [], false, cat) : null),
@@ -366,7 +373,7 @@ export const CATEGORIES_EFFETS = {
           t: 'kv', k: `${refLabelAuCatalogue('symptoms', { id: s.symptom }, undefined, cat)}${s.spec ? ` (${s.spec})` : ''}`,
           v: [s.gravite ? libelleDeValeur(symptomSeveritySchema, s.gravite) : null, s.difficulty ? tr('codex.fiche.test2', { v: libelleDeDifficulte(s.difficulty, coeurDeLaPartie(cat)) }) : null, s.epargne ? tr('codex.fiche.epargneDe', { v: humanizeCondition(s.epargne, [], false, cat) }) : null].filter(Boolean).join(' · ') || '—',
         } as CodexRow)),
-      }))),
+      })), spellFlowSection(m.aLaMort, ETATS_DU_CODEX, tr('codex.fiche.aLaMort'), cat)),
     }, cat)),
   },
   symptoms: {
