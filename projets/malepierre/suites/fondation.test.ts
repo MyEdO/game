@@ -193,7 +193,7 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     const { etat, chef } = fonder('clan-eshin');
     chef();
     const prix = new Map(candidatsOfferts(etat()).map((c) => [placeDuHeros(etat(), c.id)!.heros.creatureId as string, toBrass(c.prime!)]));
-    const rangs = ['rat-geant', 'jeune-skaven', 'skaven', 'coureur-nocturne', 'coureur-d-egouts', 'rat-ogre'];
+    const rangs = ['rat-geant', 'jeune-skaven', 'skaven', 'coureur-nocturne', 'vermine-de-choc', 'sorcier-eshin', 'coureur-d-egouts', 'rat-ogre'];
     expect(new Set(prix.keys())).toEqual(new Set(rangs));
     const croissant = rangs.map((id) => prix.get(id)!);
     expect(croissant).toEqual([...new Set(croissant)].sort((a, b) => a - b));

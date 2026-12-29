@@ -104,11 +104,11 @@ describe('les fiches des francs-tireurs', () => {
     // Bertha et Veskit refusent la bande.
     const venus = effectifDeLaCompagnie(s, s.compagnieDuGroupe).filter((h) => h.creatureId && h.creatureId in FRANCS);
     expect(venus.map((h) => [h.creatureId, h.career])).toEqual([
-      ['gladiateur-a-louer', 'gladiateur'], ['ogre-a-louer', undefined], ['halfling-a-louer', 'chasseur'], ['mage-a-louer', 'sorcier'], ['chevalier-solitaire', undefined],
-      ['eclaireur-elfe', 'eclaireur'], ['tueur-de-trolls-a-louer', 'tueur'], ['aenur', 'duelliste'], ['johann-le-surin', undefined],
+      ['gladiateur-a-louer', 'gladiateur'], ['ogre-a-louer', 'mangeur-d-hommes'], ['halfling-a-louer', 'chasseur'], ['mage-a-louer', 'sorcier'], ['chevalier-solitaire', 'chevalier'],
+      ['eclaireur-elfe', 'eclaireur'], ['tueur-de-trolls-a-louer', 'tueur'], ['aenur', 'duelliste'], ['johann-le-surin', 'ranconneur'],
     ]);
     // LDB 75 l.5 ; CRB 101 l.13 : 24 fois le Statut d'un Chevalier (Argent 5) et d'un Tueur à gages (Argent 4) ; HOW 05 l.7
-    expect(venus.filter((h) => !h.career).map((h) => [h.creatureId, formatMoney(contratDe(h, actorStatus(h, CATALOGUE), CATALOGUE).semaine)]))
+    expect(venus.filter((h) => francTireur(h, CATALOGUE)!.weekly).map((h) => [h.creatureId, formatMoney(contratDe(h, actorStatus(h, CATALOGUE), CATALOGUE).semaine)]))
       .toEqual([['ogre-a-louer', '6 CO'], ['chevalier-solitaire', '6 CO'], ['johann-le-surin', '4 CO 16/–']]);
     expect(venus.find((h) => h.creatureId === 'mage-a-louer')!.spells).toEqual(['choc', 'flechette']);
     expect(s.possessions.filter((p) => p.nature === 'bete')).toEqual([]);

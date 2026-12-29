@@ -76,10 +76,10 @@ export const recruesManquantes = (p: Pick<ProfilDeCompagnie<Livre>, 'recrues'>, 
   rangsDuProfil(p, vivants, cat).vides;
 
 /** Celles (`recruesManquantes`) qui rejoignent en renfort la compagnie `compagnie` de vivants `vivants` : ni qui l'a menée dès le départ
- *  (`RecrueDeCarriere.chef`), ni celle dont une détenue de la compagnie porte le titre (`planTitre`). MyEdO/game#5215 */
+ *  (`RecrueDuProfil.chef`), ni celle dont une détenue de la compagnie porte le titre (`planTitre`). MyEdO/game#5215 */
 export function recruesDeRenfort(s: Pick<Jeu, 'detenus'>, compagnie: IdDeCompagnie, p: Pick<ProfilDeCompagnie<Livre>, 'recrues'>, vivants: readonly Combatant[], cat: Catalogue): RecrueDuProfil<Livre>[] {
   const titres = s.detenus.flatMap((d) => (d.compagnie === compagnie && !d.heros.dead ? planTitre(d.heros, cat)?.id ?? [] : []));
-  return recruesManquantes(p, vivants, cat).filter((r) => 'fiche' in r || (!r.chef && !titres.some((id) => id === metierDeLaRecrue(r, cat))));
+  return recruesManquantes(p, vivants, cat).filter((r) => !r.chef && !titres.some((id) => id === metierDeLaRecrue(r, cat)));
 }
 
 /** Les vivants `vivants`, francs-tireurs non comptés (`francTireur`), atteignent-ils l'effectif du profil `p` ? MyEdO/game#5215 */

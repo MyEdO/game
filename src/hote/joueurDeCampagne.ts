@@ -256,6 +256,14 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
     const { resultat } = yield* rencontreDuMonde(o, campagne.contenu, (derivee, recus) => rencontreParReprise(derivee, recus, { choisir: choisirSansJoueur }));
     return yield* resultatParReprise(o, resultat, panneau);
   }
+  /** Joue ce qui se présente sans décision du joueur : sur la route, ses dés du monde, ses Tests, leur clôture
+   *  (`decisionEnRoute`) ; dans un lieu, les dés nus et les objets
+   *  remis (`sansDecisionDansUnLieu`). MyEdO/game#7827 */
+  const sansDecision = (panneau: PanneauDeLHote): CoupJoue => {
+    const resultats: CoupJoue['resultats'] = [];
+    jouerLesGestesAttendus(o, [], { ecouter: (r) => { resultats.push(r); }, choisir: (f, s) => (!f.etape && sansDecisionDansUnLieu(s) ? choisirSansJoueur(f, s) : null) }, (s) => ((lieuDuGroupe(s) ? !sansDecisionDansUnLieu(s) : decisionEnRoute(s)) ? true : null));
+    return { panneau, journal: lignesSuivantes(o, resultats.flatMap((r) => r.journal)), resultats };
+  };
   /** Un individu de l'Espèce `id` : sa race au singulier, et sa lignée. */
   const nomDeLEspece = (id: string) => {
     const sp = garanti(entreeDe('species', id, etat().catalogue), id, 'espèce d’un personnage');
@@ -331,14 +339,16 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
       const compagnie = etat().compagnieDuGroupe;
       return aUnPatron() && !creationDuSiege(etat()) ? [jouerLeJeu(o, { type: NOM_DE_VERBE.ouvrirLaCreation, args: [{ compagnie, options: optionsDuMembre(etat(), compagnie) }] }, panneau)] : [];
     },
-    /** Ce qui suit le geste `jeu` : dans une compagnie à chef, chaque membre lié à son chef (`lierAuChef`), et le candidat
+    /** Ce qui suit le geste `jeu` : les dés d'un héros engagé joués (`sansDecision`) dans un jeu qui jette d'office ceux du monde (`ReglageDuTour.desDuMondeDOffice`), dans une compagnie à chef, chaque membre lié à son chef (`lierAuChef`), et le candidat
      *  engagé à gages, au groupe (`engagerLeHeros`) ; avant le départ, les recrues de la faction présentées au chef
      *  (`PartieDeCampagne.recrues`) dès que l'offre se prend. Rend la phrase du journal sur le candidat engagé qui part
      *  aussitôt, `null` sans. AA 09 l.465 ; MyEdO/game#5215 */
     suivre(jeu: Jeu, panneau: PanneauDeLHote, poser: (coup: CoupJoue) => void): string | null {
       const { recrues } = campagne, compagnie = etat().compagnieDuGroupe;
       const engage = 'type' in jeu && jeu.type === NOM_DE_VERBE.changerDeCompagnie && jeu.args[1] === compagnie;
-      if (aUnPatron() && (engage || ('type' in jeu && jeu.type === NOM_DE_VERBE.recruterLeHeros) || ('creation' in jeu && jeu.creation?.geste === 'engager'))) lierAuChef(o, compagnie, panneau).forEach(poser);
+      const recrute = 'type' in jeu && jeu.type === NOM_DE_VERBE.recruterLeHeros;
+      if (recrute && etat().reglageDuTour?.desDuMondeDOffice) poser(sansDecision(panneau));
+      if (aUnPatron() && (engage || recrute || ('creation' in jeu && jeu.creation?.geste === 'engager'))) lierAuChef(o, compagnie, panneau).forEach(poser);
       const venu = engage && membresDeLaCompagnieDuGroupe(etat()).some((h) => h.id === jeu.args[0]);
       const parti = engage && !venu ? etat().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'gages' && e.fait.cible === jeu.args[0]).pop() : undefined;
       if (aUnPatron() && venu) poser(jouerLeJeu(o, { type: NOM_DE_VERBE.engagerLeHeros, args: [jeu.args[0]] }, panneau));
@@ -475,14 +485,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
       const cloture = f && (finDUnAutre(f) !== null ? type === fermerLaFin(f)!.type : type === NOM_DE_VERBE.fenetreFermer && !f.etape);
       return jouerLeResultat(o, o.partie.envoyer({ type, args, ...(cloture ? {} : { siege }) } as Parameters<typeof o.partie.envoyer>[0]), panneau);
     },
-    /** Joue ce qui se présente sans décision du joueur : sur la route, ses dés du monde, ses Tests, leur clôture
-     *  (`decisionEnRoute`) ; dans un lieu, les dés nus et les objets
-     *  remis (`sansDecisionDansUnLieu`). MyEdO/game#7827 */
-    sansDecision(panneau: PanneauDeLHote): CoupJoue {
-      const resultats: CoupJoue['resultats'] = [];
-      jouerLesGestesAttendus(o, [], { ecouter: (r) => { resultats.push(r); }, choisir: (f, s) => (!f.etape && sansDecisionDansUnLieu(s) ? choisirSansJoueur(f, s) : null) }, (s) => ((lieuDuGroupe(s) ? !sansDecisionDansUnLieu(s) : decisionEnRoute(s)) ? true : null));
-      return { panneau, journal: lignesSuivantes(o, resultats.flatMap((r) => r.journal)), resultats };
-    },
+    sansDecision,
     /** Joue la première affaire du tour en attente (`affaireEnAttente`) : une rencontre aux dés du monde
      *  (`rencontreAuxDesDuMonde`), le travail qui la joue sans joueur et rend le coup du monde ; sinon ouverte dans sa partie dérivée, que
      *  `rendre` clôt : une rencontre, sur l'issue de son combat, la visite d'un site, sans issue. Celle d'un autre joueur

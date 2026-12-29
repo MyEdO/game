@@ -140,6 +140,7 @@ export const refus = {
   'refus.levelNotCompleted': 'niveau actuel non complété',
   'refus.jumpNeedsGm': 'activez « Sauts de Niveau de Carrière » dans les règles optionnelles',
   'refus.especeFermee': 'carrière fermée à son Espèce',
+  'refus.factionFermee': 'carrière réservée à une autre faction',
   'refus.niveauFerme': 'niveau de carrière fermé à son Espèce',
   'refus.carriereAProlonger': 'le niveau {niveau} de la carrière « {carriere} » doit d’abord être achevé',
   'refus.parcoursSansTalent': 'le parcours de cette carrière ne donne pas « {talent} »',

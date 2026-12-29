@@ -370,6 +370,8 @@ export interface CareerChangeContext {
   /** La donnée de la Carrière cible ne l'ouvre pas à l'Espèce du héros (`races`) : valeur maison de l'accord du MJ.
    *  CRB 048 l.72 */
   especeFermee?: boolean;
+  /** La Carrière cible est réservée à d'autres factions que celle du héros (`carriereDeLaFaction`). MyEdO/game#5215 */
+  factionFermee?: boolean;
   /** Le premier Niveau de la Carrière cible ; absent : 1. */
   premierNiveau?: number;
   /** Le Talent que le parcours de la Carrière cible devrait donner au héros pour qu'il y entre (`parcoursManquant`).
@@ -409,6 +411,7 @@ export function validateCareerChange(
     return { ok: false, cost: base, reason: { motif: 'jumpNeedsGm' } };
   }
   if (ctx.especeFermee) return { ok: false, cost: base, reason: { motif: 'especeFermee' } };
+  if (ctx.factionFermee) return { ok: false, cost: base, reason: { motif: 'factionFermee' } };
   if (ctx.parcours) return { ok: false, cost: base, reason: { motif: 'parcoursSansTalent', talent: ctx.parcours } };
   if (ctx.prolongement) return { ok: false, cost: base, reason: { motif: 'carriereAProlonger', ...ctx.prolongement } };
   if (newLevel === (ctx.premierNiveau ?? 1)) return { ok: true, cost: coutDuChangement(hero, ctx.completed, ctx.sameClass) };

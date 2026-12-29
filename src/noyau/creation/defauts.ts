@@ -81,12 +81,15 @@ function fillSpecies(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRempl
   return { brouillon: d, tirage: garanti(tirageOffert(d, 'species', 'tirerLEspece', cat), d.seed, 'tirage de l’espèce offert') };
 }
 
-/** La carrière : le tirage accepté (LDB 05 l.210), sinon la première offerte. */
+/** La carrière : le tirage accepté (LDB 05 l.210), sinon, ou si la carrière tirée n'est pas offerte (`carrieresOffertes`), la première
+ *  offerte. */
 function fillCareer(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplissage {
   const sp = draftSpecies(d, cat);
-  if (!sp || draftLevel(d, 1, cat)) return d;
+  if (!sp) return d;
+  const offertes = carrieresOffertes(d, cat);
+  if (draftLevel(d, 1, cat) && (!d.careerRolls.length || offertes.some((c) => c.id === d.careerId))) return d;
   if (!d.careerRolls.length && !d.admis?.carrieres) return { brouillon: d, tirage: garanti(tirageOffert(d, 'career', 'tirerLaCarriere', cat), d.seed, 'tirage de la carrière offert') };
-  const [premiere] = carrieresOffertes(d, cat);
+  const [premiere] = offertes;
   return premiere ? withCareer(d, premiere.id) : d;
 }
 
