@@ -29,6 +29,7 @@ const hero = (id: string, over: Partial<Combatant> = {}): Combatant =>
   });
 
 const req = (actorId: string): RollRequest => ({
+  stake: { authored: 'Le Test.' },
   side: { actorId },
   actionLabel: 'Résistance',
   test: { skill: { id: 'resistance' }, characteristic: 'endurance' },

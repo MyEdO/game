@@ -417,6 +417,12 @@ export function rollTableStep(decl: CascadeTableDecl, rng: RNG, ctx?: TableStepC
   return lireLaTable(def, decl, roulerDe(decl, def.die, rng), ctx);
 }
 
+/** Le tirage `decl` au dé de la partie, sa ligne lue dans la partie que rend `get`. */
+export const tirageDeTable = (decl: CascadeTableDecl, get: Get): CascadeTableResult => rollTableStep(decl, battleRng(), { get });
+
+/** Le dé nu `de` au dé de la partie. */
+const deNuJete = (de: CascadeDeDecl): CascadeDeResult => roulerLeDeNu(de, battleRng());
+
 /**
  * LA LECTURE EN TABLE d'un dé déjà tombé (#1508) — le TOTAL sert de dé EFFECTIF au lookup (convention
  * de l'op `rollTable`, `engine/ops/durees.ts`), `findTableEntry` (brique partagée) trouve la ligne, et
@@ -724,6 +730,13 @@ export function rollBatchParticipant(p: BatchParticipant, rng: RNG, opposed?: Op
   return drDuJetDeCascade(p, jeterLEtape(jet, p, jeterLeD100(jet, cibleDe(p), rng, cat), undefined, cat), opposed);
 }
 
+/** Le jet de l'étape `st` au dé de la partie. */
+export const etapeJetee = (st: CascadeRollStep): CascadeRoll => roulerDeEtape(st, battleRng());
+
+/** Le jet de la rangée `p` au dé de la partie, contre le jet figé `opposed`. */
+export const rangeeJetee = (p: BatchParticipant, opposed: OpposedRowFreeze | undefined = undefined, cat: Catalogue | undefined = undefined): CascadeRoll =>
+  rollBatchParticipant(p, battleRng(), opposed, cat);
+
 /** L'issue `t` de l'étape `p` avec les DR que l'outil du jeteur ajoute à un Test raté au DR exigé (`CascadeStep.drSiRate`),
  *  ceux qu'elle comptait déjà retirés d'abord. LDB 60 l.22, l.58 */
 export function avecLeDRSiRate<T extends TestResult | CascadeRoll>(p: Pick<CascadeStep, 'drSiRate' | 'requireSL'>, t: T): T & Pick<CascadeRoll, 'drSiRate'> {
@@ -855,7 +868,7 @@ function rollBatchParticipants(step: CascadeStep, autoResolved = false, resout: 
   return step.participants!.map((p) => (p.result || !resout(p.id) ? (autoResolved && refusSansJet(p) != null ? { ...p, meta: { ...p.meta, autoResolved: true } } : p) : {
     ...p,
     ...(autoResolved ? { meta: { ...p.meta, autoResolved: true } } : {}),
-    result: rollBatchParticipant(p, battleRng(), opp),
+    result: rangeeJetee(p, opp),
   }));
 }
 
@@ -1054,11 +1067,11 @@ export function refusDuDeDEtape(s: Pick<Jeu, 'pendingCascade'>, stepId: string):
 export function tirerLeDeDEtape(s: Jeu, get: Get, cur: CascadeStep): CascadeStep | null {
   if (cur.de) {
     const de = cur.de;
-    return deStepResolved(cur, de, roulerLeDeNu(de, battleRng()));
+    return deStepResolved(cur, de, deNuJete(de));
   }
   if (!cur.table) return null;
   const table = liveTableDecl(s, cur);
-  return tableStepResolved(cur, table, rollTableStep(table, battleRng(), { get }), get);
+  return tableStepResolved(cur, table, tirageDeTable(table, get), get);
 }
 
 /** Le total NATUREL tombé de l'étape `cur` (`null` avant le tirage) et ses dés (`ForcedPick.tirage`) ; `null` sans dé. */
@@ -1143,12 +1156,12 @@ export function poserLeDeDEtape(s: Jeu, get: Get, cur: CascadeStep, roll: number
     const live = cur.de;
     const { min, max } = plageDuDeNu(live);
     const de: CascadeDeDecl = { ...live, forcedRoll: Math.min(Math.max(Math.floor(roll), min), max) };
-    return deStepResolved(cur, de, roulerLeDeNu(de, battleRng()));
+    return deStepResolved(cur, de, deNuJete(de));
   }
   if (!cur.table) return null;
   const live = liveTableDecl(s, cur);
   const table: CascadeTableDecl = { ...live, forcedRoll: clampTableNatural(live, roll, get().catalogue) };
-  return tableStepResolved(cur, table, rollTableStep(table, battleRng(), { get }), get);
+  return tableStepResolved(cur, table, tirageDeTable(table, get), get);
 }
 
 // DOCTRINE UNIQUE du slot `pendingCascade` — partagée par `pushStep` et `startCascade` (#942 L1) :
@@ -2203,12 +2216,12 @@ function poserLeCurseur(get: Get, p: PendingCascade, arrivee = true): PendingCas
   const interaction = stepInteraction(st);
   if (interaction === 'table') {
     const decl = liveTableDecl(get(), st);
-    resolue = tableStepResolved(st, decl, rollTableStep(decl, battleRng(), { get }), get);
+    resolue = tableStepResolved(st, decl, tirageDeTable(decl, get), get);
   } else if (interaction === 'de') {
     const de = st.de!;
-    resolue = deStepResolved(st, de, roulerLeDeNu(de, battleRng()));
+    resolue = deStepResolved(st, de, deNuJete(de));
   } else if (st.target != null) {
-    resolue = { ...st, result: roulerDeEtape(st, battleRng()) };
+    resolue = { ...st, result: etapeJetee(st) };
   } else return pose;
   return remplacee(resolue);
 }
@@ -2513,7 +2526,7 @@ export function resolveRemainingCascade(get: Get, set: Set): PendingCascade | nu
       }
     }
     if (st.target != null && !st.result) {
-      const result = roulerDeEtape(st, battleRng());
+      const result = etapeJetee(st);
       steps = steps.map((x, k) => (k === i ? { ...x, result } : x));
     }
     // SÉQUENTIELS, jamais exclusifs : une étape porte une table ET un choix (la sévérité d'un Critique
@@ -2524,13 +2537,13 @@ export function resolveRemainingCascade(get: Get, set: Set): PendingCascade | nu
       // TIRAGE SUR TABLE sans influence (« Tout lancer ») : mêmes résolveur ET composition de
       // déclaration que la modale (`liveTableDecl` — modificateur vivant au moment du jet).
       const table = liveTableDecl(get(), steps[i]);
-      const rolled = rollTableStep(table, battleRng(), { get });
+      const rolled = tirageDeTable(table, get);
       steps = steps.map((x, k) => (k === i ? tableStepResolved(x, table, rolled, get) : x));
     }
     // DÉ NU sans influence (#1508) : même résolveur ET même composition de déclaration que la modale.
     if (stepInteraction(steps[i]) === 'de') {
       const de = steps[i].de!;
-      steps = steps.map((x, k) => (k === i ? deStepResolved(x, de, roulerLeDeNu(de, battleRng())) : x));
+      steps = steps.map((x, k) => (k === i ? deStepResolved(x, de, deNuJete(de)) : x));
     }
     if (stepInteraction(steps[i]) === 'batch') {
       steps = steps.map((x, k) => (k === i ? { ...x, participants: rollBatchParticipants(steps[i], false, (id) => resoutLaRangeeIci(get(), id)) } : x));
@@ -2730,7 +2743,7 @@ function piloteImmediat(
     // nées roulées (`surfaceRow`) n'ont que la fenêtre de leur bande.
     let unwitnessed = !!st.participants;
     if (st.target != null && !st.result) {
-      const result = roulerDeEtape(st, battleRng());
+      const result = etapeJetee(st);
       cur = cur.map((x, k) => (k === i ? { ...x, result } : x));
       unwitnessed = true;
     }
@@ -2738,14 +2751,14 @@ function piloteImmediat(
     // sur la MÊME étape, sinon la table résolue partirait au commit avec son choix non tranché.
     if (stepInteraction(cur[i]) === 'table') {
       const table = liveTableDecl(get(), cur[i]); // même composition de déclaration que la modale
-      const rolled = rollTableStep(table, battleRng(), { get });
+      const rolled = tirageDeTable(table, get);
       cur = cur.map((x, k) => (k === i ? tableStepResolved(x, table, rolled, get) : x));
     }
     // DÉ NU posé PAR CE PILOTE (#1508) : aucune fenêtre ne s'ouvrira dessus — comme pour un jet, le
     // goulot (`commitStep`) en dérive sa ligne de dé.
     if (stepInteraction(cur[i]) === 'de') {
       const de = cur[i].de!;
-      cur = cur.map((x, k) => (k === i ? deStepResolved(x, de, roulerLeDeNu(de, battleRng())) : x));
+      cur = cur.map((x, k) => (k === i ? deStepResolved(x, de, deNuJete(de)) : x));
       unwitnessed = true;
     }
     if (stepInteraction(cur[i]) === 'batch') {

@@ -33,7 +33,7 @@ import type { EtatDuSite } from '../sites';
 import { surfaceTientLaMain } from '../modalArbiter';
 import type { ScheduledEffect } from '../pendings/echeances';
 import { t } from '../../i18n';
-import { fluxDerive } from '../../engine/dice';
+import { graineDerivee } from '../../engine/dice';
 import { cleDuNoeud } from '../../data/schemas/grammaire/lieu';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { gardeDuLieu } from '../garde';
@@ -227,7 +227,6 @@ export function partieDeLaRencontre(monde: SaveGame): SaveGame {
   const party = visite !== undefined ? effectif.filter((h) => !h.dead) : groupeEngage ? data.party : [];
   const membres = membresDe({ party, compagnies, compagnieDuGroupe }, [...ids]);
   const deLaRencontre = <T>(par: Partial<Record<IdDeCompagnie, T>>) => Object.fromEntries(Object.entries(par).filter(([id]) => ids.has(id)));
-  const flux = fluxDerive(tour.graine, tour.numero, ...('visite' in rencontre ? ['visite', rencontre.visite] : clesDeLaRencontre(rencontre)));
   return {
     ...monde,
     sceneLabel: nomDuLieuDe(data, rencontre),
@@ -236,7 +235,7 @@ export function partieDeLaRencontre(monde: SaveGame): SaveGame {
       possessions: data.possessions.filter((p) => membres.has(p.ownerId)),
       tourDeCampagne: { ...tour, ordres: deLaRencontre(tour.ordres), trajets: deLaRencontre(tour.trajets), rencontres: [rencontre] },
     },
-    tirage: flux.graine(),
+    tirage: graineDerivee(tour.graine, tour.numero, ...('visite' in rencontre ? ['visite', rencontre.visite] : clesDeLaRencontre(rencontre))),
   };
 }
 

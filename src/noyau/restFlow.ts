@@ -27,7 +27,7 @@ import type { z } from 'zod';
 import type { IconId } from '../data/schemas/icons';
 import type { restPlacesSchema } from '../data/schemas/defs-scenes/scene';
 import type { Combatant, Difficulty, EffectSource } from '../engine/types';
-import { cibleMesuree, estJete, reverseRoll } from '../engine/tests';
+import { estJete, reverseRoll } from '../engine/tests';
 import { type RollBreakdown } from '../engine/combat';
 import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { entreeDeGeste, entreeDeJalon, type EntreeDuJournal, type RaisonDuRefus, type RecapTone } from '../engine/journal';
@@ -86,7 +86,7 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import { startCascade, runCascadeImmediate, confierLaBorne } from './cascade';
 import { nightBands, bandeDeNuit, ISSUES_DUES, type NightRowApplier, nextExposureWave, exposureWaveBand } from './nightBands';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
-import { coutureStep, dieStep, idDansLaSequence, monoStep, choiceStep, displayStep, pousseSi, tableStep, testeurDOffice } from './rollSeam';
+import { coutureStep, dieStep, idDansLaSequence, monoStep, choiceStep, displayStep, ligneReportee, pousseSi, tableStep, testeurDOffice } from './rollSeam';
 import { jouerLaRangee } from './rangeesDeTable';
 import { enjeuDuTirage } from './verdictsDInterlude/tirage';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
@@ -733,7 +733,7 @@ export function deferredUpkeepSteps(
       stake: stakeRef('nuit', t.kind, { entryId: symptomOf(t.meta as CascadeStepMeta | undefined) }, cat),
       // Ligne montée par le wrapper d'entretien (`entretien/tests.ts`, `rollStep`) AU MOMENT du Test dû : la
       // remonter ici la calculerait sur un héros que l'entretien a changé entre-temps.
-      montee: { base: t.base, ...(t.mods?.length ? { mods: t.mods } : {}), ...(t.modsDR ? { modsDR: t.modsDR } : {}), ...cibleMesuree(t) },
+      montee: ligneReportee(t),
       teste: designeGaranti(t.test ?? {}, t.kind),
       // Le JOUR rejoint le `meta` : il entre dans la CLÉ de bande (`nightBands`) — trois jours
       // franchis font trois bandes de Dessoûlage, pas trois rangées de même id dans une seule.

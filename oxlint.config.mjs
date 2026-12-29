@@ -282,6 +282,16 @@ const VERROU_RESOLVEUR_PAR_LIBELLE = [
 ].map((selector) => ({ selector, message: MSG_RESOLVEUR_PAR_LIBELLE }));
 const MSG_ECHAP_IMPORT = 'Échap (#1476, #2724) : `CODE_ECHAP` ne s’importe que sous `src/state/clavier` et `src/ui/clavier` — une surface qui se ferme à Échap s’empile (`useDismissLayer`/`useModalA11y`) et la porte de la pile la congédie ; le remap d’un raccourci passe par `useRemapDeTouche`.';
 const MSG_PORTE_DU_GROUPE = 'Porte du Test de groupe (#6561) : `candidatsDuGroupe` ne s’importe que dans `src/noyau/rollSeam.ts` — qui jette un Test du groupe se désigne par `candidatsDuTest` (le régime de groupe de `monoStep`), ou se prend par `testeurDOffice` et sa raison.';
+// #1474
+const MSG_PORTE_DU_JET = 'Porte des dés (#1474) : un dé se tire, et une cible se compose, dans les seuls fichiers de `PORTE_DU_JET`. Un flux DÉCLARE son jet (`openRoll`, `monoStep`, `bandStep`, `tableStep`, `dieStep`) ou le confie à `src/noyau/testSansFenetre.ts`.';
+const PORTE_DU_JET = ['rollSeam', 'testSansFenetre', 'cascade', 'fluxDeJet/depenses', 'etalLotFlow', 'combat/triggeredTest', 'generateur', 'battleRng', 'proprietaireDuJeu', 'ligneDeJet', 'index'].map((nom) => `src/noyau/${nom}.ts`);
+const GESTES_DU_JET = ['rollTest', 'opposedTest', 'd100', 'd10', 'roll', 'rollDice', 'tirerUn', 'makeRNG', 'fluxDerive', 'fluxDeCreation', 'battleRng', 'createHero', 'tirerLaFourchette', 'modificateurDeDifficulte'];
+const MODULES_DU_JET = '(^|/)(dice|tests|battleRng|character|statEntry|types|noyau|index)$';
+const SCELLEURS = ['rollFlowSpecs', 'combat/jetDAttaque', 'combat/jetDIncantation'].map((nom) => `src/noyau/${nom}.ts`);
+const VERROU_JET_DECLARE = [
+  { selector: 'ObjectExpression > Property[key.name="authored"]', message: 'Enjeu d’un jet du moteur (#1262) : il se nomme dans son dataset (`stakeRef`) ou se dérive de son porteur (`derivedStake`) ; `{ authored }` appartient aux documents de scène.' },
+  { selector: 'Property[key.name="montee"] > ObjectExpression', message: 'Ligne de jet (#1153) : `montee` reçoit la ligne que rend `rollLine` ou `rollStep`, jamais un littéral.' },
+];
 const MSG_POSITIONS = 'Positions de touche (#1687, #2724) : le registre clavier, son lecteur et son remap lisent `e.code` (la POSITION physique), jamais `e.key` (le caractère, qui ment sur un clavier AZERTY). Les touches NOMMÉES des couches (`src/ui/clavier/couches/`) se lisent par `e.key`.';
 const VERROU_POSITIONS = [
   'MemberExpression[computed=false][property.name="key"]',
@@ -753,6 +763,24 @@ const BLOCS_LINT = [
     files: ['src/**', 'hotes/**', 'projets/**', 'server/**'],
     excludeFiles: ['src/noyau/rollSeam.ts', '**/*.test.*', '**/*.testkit.*'],
     rules: { 'murs/porte-du-groupe': ['error', { patterns: [{ regex: '(^|/)testDeGroupe(\\.[cm]?[jt]s)?$', message: MSG_PORTE_DU_GROUPE }] }] },
+  },
+  {
+    // #274, #1474, #1508
+    files: ['src/**'],
+    excludeFiles: ['src/engine/**', ...PORTE_DU_JET, '**/*.test.*', '**/*.testkit.*'],
+    rules: { 'murs/porte-du-jet': ['error', { patterns: [{ regex: MODULES_DU_JET, importNames: GESTES_DU_JET, allowTypeImports: true, message: MSG_PORTE_DU_JET }] }] },
+  },
+  {
+    // #275, #1474
+    files: ['src/**'],
+    excludeFiles: ['src/engine/testOutcome.ts', ...SCELLEURS, '**/*.test.*', '**/*.testkit.*'],
+    rules: { 'murs/issue-scellee': ['error', { object: 'TestOutcome', property: 'seal', message: 'Issue de jet (#275) : seule la spec d’un flux de jet la scelle.' }] },
+  },
+  {
+    // #1153, #1262, #1474
+    files: ['src/noyau/**', 'src/engine/**'],
+    excludeFiles: ['**/*.test.*', '**/*.testkit.*'],
+    rules: { 'murs/jet-declare': ['error', ...VERROU_JET_DECLARE] },
   },
   {
     // #415, #2724, #2817

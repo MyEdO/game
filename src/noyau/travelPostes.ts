@@ -398,7 +398,7 @@ function bandeDePostes(get: Get, voyageurs: VoyageursDuTrajet, postes: readonly 
   // Une bande par le mint (`bandStep`) : jets INDÉPENDANTS (#351, cf. l'applier) et POSSESSION posée —
   // plusieurs héros postés → fenêtre de GROUPE, un seul → SON `actorId`. Sans elle, l'arbitre rendait la
   // fenêtre à l'HÔTE SEUL et le siège qui tient le posté ne voyait jamais sa rangée (classe #1268).
-  pousseSi(steps, bandStep({ id: `stage-postes${suffixe}`, kind: 'etapePosteEnBande', icon: 'voyage/boussole', label: t('step.stagePostes'), meta: metaDesVoyageurs(voyageurs) }, batchParts));
+  pousseSi(steps, bandStep({ id: `stage-postes${suffixe}`, kind: 'etapePosteEnBande', icon: 'voyage/boussole', label: t('step.stagePostes'), stake: stakeRef('voyage', 'etape-activites', undefined, cat), meta: metaDesVoyageurs(voyageurs) }, batchParts));
   return steps;
 }
 

@@ -24,7 +24,7 @@
 // cas ne sont pas de la donnée de JEU (rien de tout ça n'est chargé en jeu), et le prédicat de
 // résolution d'un cas (fonction pure, parfois avec logique dédiée comme le cas `sorts-compte`) ne
 // tient pas dans un schéma JSON. Même patron que les autres stocks de garde du dépôt
-// (`manualDocsStock.mjs`, `folioRatchetStock.mjs`, `rollSeamWhitelist.mjs`) : la donnée vit dans un
+// (`manualDocsStock.mjs`, `folioRatchetStock.mjs`) : la donnée vit dans un
 // module `scripts/guards/lib/*.mjs`, la garde dans `src/data/*.test.ts`.
 //
 // Cas 1 (`carriere-borne-partagee`) — doublon avec `src/data/index-moteur-ratchet.test.ts` (« contrat

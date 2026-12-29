@@ -35,7 +35,6 @@ import { enPieces, gainDeStatut, toBrass, type Status } from '../engine/money';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
-import { battleRng } from './battleRng';
 import { payerLePrix, prixDeLEtape, refusDuPrix, resoudreLePrix, type PrixResolu } from './bourseFlow';
 import { oppositionDeLEtape } from './cascade';
 import { lignesDuStatut, reactionAuStatutActive } from './effets/feuille';
@@ -279,7 +278,7 @@ function tenterDeConvaincre(get: Get, set: Set, la: Extract<AuConseil, { lieu: u
 function etapeOpposee(get: Get, { lieu, g, heros }: Pick<Approche, 'lieu' | 'g' | 'heros'>, p: Persuasion, reaction?: IssueDeReaction) {
   const s = get();
   const oppose = oppositionAuConseil(s, lieu, g, heros, p);
-  const contre = oppose ? { test: oppose.test, aT: { ...jetSansPorteur(get, oppose.test, oppose.valeur, DIFFICULTE_PAR_DEFAUT, battleRng()), base: oppose.valeur } } : undefined;
+  const contre = oppose ? { test: oppose.test, aT: { ...jetSansPorteur(get, oppose.test, oppose.valeur, DIFFICULTE_PAR_DEFAUT), base: oppose.valeur } } : undefined;
   return etapeDeLaVoix(s, lieu, g, heros, p, contre, reaction);
 }
 

@@ -59,6 +59,9 @@ export function fluxDerive(graine: number, ...segments: readonly (string | numbe
   return makeRNG(hashSeed([graine, ...segments].join(':')));
 }
 
+/** La graine de reprise du flux que sèment ces segments (`fluxDerive`). */
+export const graineDerivee = (...cle: Parameters<typeof fluxDerive>): number => fluxDerive(...cle).graine();
+
 /** Descripteur de jet de dés en DONNÉE (forme canonique partagée : « NdM(×F)(+P) » — `n`d`sides`,
  *  multiplié par `fois`, plus `plus`). Source UNIQUE réutilisée par la Formula `{dice}` (ops), les
  *  maladies (incubation/durée), les Imparfaites (miscast) et les détails de création (Âge, Taille). */

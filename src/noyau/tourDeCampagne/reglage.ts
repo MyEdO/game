@@ -3,7 +3,6 @@ import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import { minutesParSemaine, MINUTES_PER_DAY } from '../../engine/clock';
 import type { EquipeDeRepaire } from '../equipes';
-import { makeRNG } from '../../engine/dice';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { ReglageDuTour, LeveeDeFaction, ReponseAuGrief, OrdreDeCampagne, TourDeCampagne } from './etat';
 
@@ -33,4 +32,4 @@ export const OCCUPER_LE_TOUR: OrdreDeCampagne = { verbe: 'tenir', occupee: true 
 /** Le tour 1 d'une partie neuve ouverte à la minute `debut` aux dés de la graine `graineDeLaPartie` : sa graine est la
  *  graine de reprise du tirage à l'ouverture (`RNGAGraine.graine`). */
 export const premierTour = (debut: number, graineDeLaPartie: number): TourDeCampagne =>
-  ({ numero: 1, debut, graine: makeRNG(graineDeLaPartie).graine(), ordres: {}, trajets: {}, rencontres: [] });
+  ({ numero: 1, debut, graine: graineDeLaPartie >>> 0, ordres: {}, trajets: {}, rencontres: [] });

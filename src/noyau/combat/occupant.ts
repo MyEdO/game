@@ -16,7 +16,6 @@ import { effectivelyHostile } from '../../engine/relations';
 import { CHAR_KEYS, DIFFICULTE_PAR_DEFAUT, type Combatant, type ItemInstance } from '../../engine/types';
 import type { NomDeDonnee } from '../../i18n/playerText';
 import { tableTotale } from '../../lib/tableTotale';
-import { battleRng } from '../battleRng';
 import { castTargetBlock } from './incantation';
 import { jouerLeSortLance } from './imparfaite';
 import type { Get, Set } from '../flowTypes';
@@ -51,7 +50,7 @@ function sortEtCible(get: Get, lanceur: Combatant, parmi: SortDeLOccupant['parmi
 /** L'occupant de `it` tente de prendre la main à la minute `now`. */
 function tenterLEmprise(get: Get, it: ItemInstance, qualite: string, nom: NomDeDonnee, op: Extract<OpDeLOccupant, { op: 'empriseDeLOccupant' }>, now: number): EntreeDuJournal[] {
   const teste = { skill: { id: op.skill.id } };
-  const jet = jetSansPorteur(get, teste, op.value, op.difficulty, battleRng());
+  const jet = jetSansPorteur(get, teste, op.value, op.difficulty);
   if (jet.success) it.emprise = { jusquA: now + op.heures * 60, sorts: op.spells };
   else if (it.emprise && it.emprise.jusquA <= now) delete it.emprise;
   return [
@@ -70,7 +69,7 @@ function essayerUnSort(get: Get, set: Set, porteur: Combatant, it: ItemInstance,
   if (emprise.sorts > 1) emprise.sorts -= 1;
   else delete it.emprise;
   const { sort, cible } = choisi;
-  const jet = jetSansPorteur(get, { skill: castInfo(sort).skill }, op.value, DIFFICULTE_PAR_DEFAUT, battleRng());
+  const jet = jetSansPorteur(get, { skill: castInfo(sort).skill }, op.value, DIFFICULTE_PAR_DEFAUT);
   const res = { ...evaluateCasting(lanceur, sort, jet, false, {}, [], cat), base: op.value };
   if (!res.cast && incantationCritique(res, sort)) {
     const total = applyFullPower(res);

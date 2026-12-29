@@ -8,10 +8,10 @@ import { aggregateBatchRolls, startCascade } from './cascade';
 import { spyApplier, TESTE_DE_TEST } from './cascade.testkit';
 import { estVerbeDeFenetre, FLOW_VERBS } from './flowVerbs';
 import { VERBES_D_INTERACTION } from './combatAuto';
-import { frozenOpposedBatchStep } from './combat/triggeredTest';
+import { frozenOpposedBatchStep, type TestAEnjeu } from './combat/triggeredTest';
 import type { CascadeStep, BatchParticipant } from './pendings/cascade';
 import type { Combatant } from '../engine/types';
-import { EMPTY_FLOW, type Flow, type FlowTest } from '../engine/flowCore';
+import { EMPTY_FLOW, type Flow } from '../engine/flowCore';
 import { avecLesTables } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -164,8 +164,8 @@ describe('RÉSISTANCE (Menace) par rangée (LDB 10 l.1016-1020)', () => {
 describe('bande d’un Test tagué MENACE — la construction n’est plus refusée', () => {
   it('`frozenOpposedBatchStep` bâtit l’étape et propage le tag sur CHAQUE rangée', () => {
     const attaquant = bandHero('e1'); const d1 = bandHero('h1'); const d2 = bandHero('h2');
-    const ft: FlowTest = {
-      skill: { id: 'resistance' }, menace: 'maladie',
+    const ft: TestAEnjeu = {
+      skill: { id: 'resistance' }, menace: 'maladie', stake: { authored: 'Le Test.' },
       opposed: { attacker: 'endurance', attackerSkill: { id: 'resistance' } },
     };
     const step = frozenOpposedBatchStep(

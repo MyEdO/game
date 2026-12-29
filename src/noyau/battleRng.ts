@@ -12,10 +12,13 @@ const GRAINE_INITIALE_DE_BATAILLE = 1;
 
 let _rng: RNGAGraine = makeRNG(GRAINE_INITIALE_DE_BATAILLE);
 
-/** Le RNG de combat courant, dont la save garde la graine de reprise (`snapshotSave`). */
+/** Le RNG de combat courant, que seule lit la porte des dés (`murs/porte-des-des`). */
 export function battleRng(): RNGAGraine {
   return _rng;
 }
+
+/** La graine de reprise du tirage de la partie (`RNGAGraine.graine`). */
+export const graineDuTirage = (): number => _rng.graine();
 
 /** Réensemence le RNG de combat (tests déterministes, coop réseau). */
 export function seedBattleRng(seed: number): void {

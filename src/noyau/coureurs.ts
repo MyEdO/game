@@ -24,8 +24,7 @@ import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import { tractionDe, vehiculeDuGroupeEnRoute } from './attelage';
-import { battleRng } from './battleRng';
-import { rollBatchParticipant } from './cascade';
+import { rangeeJetee } from './cascade';
 import { jouerLesClotures } from './effets/suites';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -144,7 +143,7 @@ export function rangeeDeCourse(s: JeuLu, h: Combatant, role: RoleDansLaPoursuite
     ...rollStep({ actor: h, test: teste, difficulty, ...(surLeDR.length ? { surLeDR } : {}) }, cat),
   };
   if (!cadenceAuto() && jetSurfaced(s, h)) return row;
-  return { ...row, interactive: false, result: rollBatchParticipant(row, battleRng(), undefined, cat) };
+  return { ...row, interactive: false, result: rangeeJetee(row, undefined, cat) };
 }
 
 /** Un coureur dans la course : qui il est, son porteur s'il en a un, et son Mouvement. */

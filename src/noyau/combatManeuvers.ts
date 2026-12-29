@@ -106,7 +106,8 @@ import {
   type IncantationDuProjectile,
   sousLaResistance,
 } from '../engine/magic';
-import { combatStakeRef, derivedStake, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { combatStakeRef, derivedStake, stakeRef, type DerivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
+import type { StakeRef } from '../data';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { jetDeLOpposition, oppositionDeLEtape } from './cascade';
@@ -121,7 +122,6 @@ import { corpsDuCouple, inBattleId } from './monde/combatants';
 import { sourcesEnVue } from './monde/porteurs';
 import { chefDe, membresDe } from './deroute';
 import { touchActors } from './combatOrParty';
-import type { CascadeStep } from './pendings/cascade';
 import type { DefenseDue } from './pendings/defense';
 import type { ToucheDeManoeuvre } from './pendings/suiteDuCoup';
 import {
@@ -1423,7 +1423,7 @@ export interface IntimidationEngagee {
   cibles: string[];
   test: TestDesigne;
   difficulty: Difficulty;
-  stake: CascadeStep['stake'];
+  stake: StakeRef;
 }
 
 /** L'étape qui ouvre l'intimidation `engagee` de `mover`, opposée par `opposition` : le Test de l'opposant dans sa fenêtre
@@ -1476,7 +1476,7 @@ interface Intimidation {
 const titreDeLIntimidation = (action: IdDIntimidation, cat: Catalogue): PlayerText => dataLabel(garanti(entreeDe('actions', action, cat), action, 'action d’intimidation').label);
 
 /** L'enjeu du Test de l'action d'intimidation `action` : la règle qu'elle joue (`rule`). */
-const enjeuDeLaRegle = (action: IdDIntimidation, cat: Catalogue): CascadeStep['stake'] => derivedStake({ kind: 'regle', id: garanti(entreeDe('actions', action, cat)?.rule, action, 'règle de l’action').id }, cat);
+const enjeuDeLaRegle = (action: IdDIntimidation, cat: Catalogue): DerivedStake => derivedStake({ kind: 'regle', id: garanti(entreeDe('actions', action, cat)?.rule, action, 'règle de l’action').id }, cat);
 
 /** `foe` d'abord, puis les autres `foes` du plus proche au plus loin de `mover` : l'ordre où un Test à plusieurs cibles les
  *  touche (maison de l'action). LDB 09 l.217, l.273 */

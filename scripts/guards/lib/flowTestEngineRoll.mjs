@@ -1,19 +1,13 @@
 import { analyserCorpus } from './dialecte.mjs';
 // Mécanique de scan du garde-fou « le moteur ne ROULE pas le nœud qu'il LIT » (#1657 train B3).
 //
-// Le garde d'exclusivité du seam (`rollSeamExclusivity.mjs`, #274) exempte TOUT `src/engine/**` de
-// principe, et `docs/registre-jets.md` écrit la condition de cette exemption : « `rollSeamExcluded`
-// exempte `src/engine/**` de principe (le moteur reçoit un rng, il ne décide pas du surfaçage) — CE
-// QUI SUPPOSE QUE L'APPELANT PASSE PAR LE SEAM. » `scanDesHorsPorte` (#1508) ferme la moitié
-// APPELANT du trou (un flux `noyau/**` qui fait tomber un dé dans un export du moteur). Ce module ferme
-// la moitié DONNÉE : un nœud `test` (`FlowTestNode`, `src/engine/flowCore.ts`) est la forme UNIQUE du
+// Le mur `murs/porte-du-jet` (`oxlint.config.mjs`, #1474) exempte `src/engine/**` : le moteur reçoit un
+// rng, il ne décide pas du surfaçage. Ce module ferme la moitié DONNÉE : un nœud `test` (`FlowTestNode`, `src/engine/flowCore.ts`) est la forme UNIQUE du
 // jet en donnée ; un moteur qui LIT ce nœud le REND (patron `miscast.mkTest` → `MiscastResult.testFlow`
 // → `runCombatFlow`) ou le DIFFÈRE (patron `UpkeepDeferTest`) — il ne le roule pas, sinon l'issue est
 // décidée hors de toute fenêtre de joueur (ni Chance, ni Pacte, ni Résilience).
 //
-// Socle AST partagé — MÊME parseur que `rollSeamExclusivity.mjs`,
-// aucun second socle ; la clôture transitive du roulage reprend
-// l'algorithme de point fixe d'`engineRollerExports` (section (D) du registre des chemins de jet).
+// Socle AST partagé (`dialecte.mjs`) ; la clôture transitive du roulage est un point fixe.
 //
 // CRITÈRES (deux, conjoints) — un site n'est rendu que si les deux tiennent :
 //
@@ -55,19 +49,17 @@ import { analyserCorpus } from './dialecte.mjs';
 //  - import RENOMMÉ du rouleur (`import { d100 as des }`) : le motif est reconnu au nom APPELÉ ;
 //  - homonymes de fonctions entre fichiers de `src/engine/**` : le drapeau « roule » est agrégé en OU
 //    sur toutes les déclarations d'un même nom (fail-closed), jamais écrasé par la dernière lue ;
-//  - PORTEURS de code que `functionOf` ne connaît pas (extraction partagée avec
-//    `rollSeamExclusivity.mjs`) : méthode de classe (`MethodDeclaration`), méthode raccourcie d'un
+//  - PORTEURS de code que `functionOf` ne connaît pas : méthode de classe (`MethodDeclaration`), méthode raccourcie d'un
 //    littéral d'objet, et 2ᵉ..Nᵉ déclarateur d'un `const a = …, b = () => …`. Leur corps est lu
 //    comme celui de la fonction ENGLOBANTE quand il y en a une (fail-closed) ; au niveau module, il
 //    ne l'est pas. Mesuré au 2026-09-02 : `src/engine/**` ne déclare aucun rouleur sous ces formes —
-//    0 morsure perdue. Les couvrir se fait AU SOCLE, pour les trois gardes à la fois, jamais ici seul.
+//    0 morsure perdue.
 import * as tsModule from 'typescript/ast';
 import { parUnitesDeCode } from './lister.mjs'
 
 /** @typedef {Pick<import('./sourceCorpus.mjs').CorpusFile, 'rel' | 'text'>} FichierLu */
 
-// Liaison LOCALE de l'API du compilateur — même FAIT mesuré qu'en tête de `rollSeamExclusivity.mjs`
-// (2026-08-23) : sous Vitest, un `ts.x` de visiteur AST se relit sur l'objet d'import de vite-node.
+// Liaison LOCALE de l'API du compilateur (mesuré le 2026-08-23) : sous Vitest, un `ts.x` de visiteur AST se relit sur l'objet d'import de vite-node.
 const ts = tsModule;
 
 /** Types dont un paramètre annoncé FAIT du corps un lecteur de nœud (critère (L)(a)). @type {Set<string>} */
@@ -81,8 +73,7 @@ const FLOWTEST_FIELDS = new Set([
   'exceptGroups', 'vsGroups', 'vsStatus', 'contexte', 'vsCapricieux', 'easierIf',
 ]);
 
-/** Motifs de roulage BRUT — les mêmes trois que `ROLL_SEAM_RX` (le seam et ce garde nomment le même
- *  forgeage d'issue). @type {Set<string>} */
+/** Motifs de roulage BRUT. @type {Set<string>} */
 const RAW_ROLLERS = new Set(['rollTest', 'd100']);
 
 /** Nom appelé d'une CallExpression (`f(…)`, `o.f(…)` → `f`). @returns {string|null} */
@@ -118,8 +109,8 @@ function typeReferencesNode(t) {
   return false;
 }
 
-/** Fonction (déclaration ou `const f = (…) => …`) portée par ce nœud, sinon null. MÊME extraction que
- *  `rollSeamExclusivity.functionOf`. @returns {{ name, params, body, decl }|null} */
+/** Fonction (déclaration ou `const f = (…) => …`) portée par ce nœud, sinon null.
+ *  @returns {{ name, params, body, decl }|null} */
 function functionOf(node) {
   if (ts.isFunctionDeclaration(node) && node.name && node.body) {
     return { name: node.name.text, params: node.parameters, body: node.body, decl: node };
