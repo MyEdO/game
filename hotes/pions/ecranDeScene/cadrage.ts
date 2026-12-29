@@ -9,6 +9,8 @@ const VUE = { hauteur: 1080, largeur: 720, ouverture: 2.1, loin: 0.9, pres: 3.4 
 const CRAN = 1.18;
 /** Où se tient le meneur dans la hauteur de l'écran : au milieu, remonté quand la conversation en prend le pied. */
 const HAUTEUR_DU_MENEUR = { libre: 0.54, parle: 0.33 };
+/** Ce qui reste, en cotes de la maquette, entre les pieds du meneur et ce qui se lit dessous. */
+const SOUS_LES_PIEDS = 24;
 /** Ce que la vue, une fois tenue, met à se redessiner nette à son échelle (ms). */
 const NETTE_MS = 220;
 /** Ce que les sorties laissent libre, en cotes de la maquette : aux bords de l'écran, et d'elles à ce qui se lit devant la scène. */
@@ -30,6 +32,13 @@ const mesurer = (s: SceneMontee) => {
   const bord = s.racine.getBoundingClientRect();
   s.devant = [...s.pose.querySelectorAll(DEVANT_LA_SCENE)].map((el) => el.getBoundingClientRect()).filter((c) => c.width && c.height)
     .map((c) => ({ x: c.left - bord.left, y: c.top - bord.top, l: c.width, h: c.height }));
+};
+
+/** Où se tient le meneur dans la hauteur de l'écran (`HAUTEUR_DU_MENEUR`), au-dessus de ce qui, devant la scène, en couvre le milieu sous lui. */
+const hauteurDuMeneur = ({ parle, devant, taille: { l, h, u } }: SceneMontee): number => {
+  if (parle) return HAUTEUR_DU_MENEUR.parle;
+  const dessous = devant.filter((c) => c.x < l / 2 && c.x + c.l > l / 2 && c.y + c.h / 2 > h / 2).map((c) => (c.y - SOUS_LES_PIEDS * u) / h);
+  return Math.max(HAUTEUR_DU_MENEUR.parle, Math.min(HAUTEUR_DU_MENEUR.libre, ...dessous));
 };
 
 export const zoom = (s: SceneMontee) => Math.min(VUE.pres, Math.max(VUE.loin, VUE.ouverture * s.cran)) * (Math.min(s.taille.h / VUE.hauteur, s.taille.l / VUE.largeur) || 1);
@@ -92,7 +101,7 @@ const degagerLesNoms = (s: SceneMontee, x: number, y: number, k: number, prises:
 const surLaCarte = (s: SceneMontee, r: [number, number]): [number, number] => {
   if (!s.sol) return r;
   const { x, y, largeur, hauteur } = s.sol.cadrage, k = zoom(s);
-  const [vw, vh] = [s.taille.l / k, s.taille.h / k], part = HAUTEUR_DU_MENEUR[s.parle ? 'parle' : 'libre'];
+  const [vw, vh] = [s.taille.l / k, s.taille.h / k], part = hauteurDuMeneur(s);
   const tenir = (v: number, bas: number, haut: number) => (bas > haut ? (bas + haut) / 2 : Math.min(haut, Math.max(bas, v)));
   return [
     tenir(r[0], x + vw * (0.5 - HORS_CARTE.cotes), x + largeur - vw * (0.5 - HORS_CARTE.cotes)),
@@ -102,7 +111,7 @@ const surLaCarte = (s: SceneMontee, r: [number, number]): [number, number] => {
 
 export const viser = (s: SceneMontee) => {
   const k = zoom(s), vu = surLaCarte(s, s.regard);
-  const [x, y] = [s.taille.l / 2 - vu[0] * k, s.taille.h * HAUTEUR_DU_MENEUR[s.parle ? 'parle' : 'libre'] - vu[1] * k];
+  const [x, y] = [s.taille.l / 2 - vu[0] * k, s.taille.h * hauteurDuMeneur(s) - vu[1] * k];
   if (s.plateau.style.getPropertyValue('--k') !== String(k)) {
     s.plateau.style.setProperty('--k', String(k));
     // Le navigateur garde le dessin d'un calque à l'échelle où il l'a peint : une fois la vue tenue, il le repeint, si elle est encore là.
@@ -123,7 +132,7 @@ export const recadrer = (s: SceneMontee) => { mesurer(s); viser(s); };
 /** Le point du plateau sous le point (x, y) de l'écran. */
 export const auPlateau = (s: SceneMontee, x: number, y: number): [number, number] => {
   const k = zoom(s), r = s.racine.getBoundingClientRect(), vu = surLaCarte(s, s.regard);
-  return [vu[0] + (x - r.left - s.taille.l / 2) / k, vu[1] + (y - r.top - s.taille.h * HAUTEUR_DU_MENEUR[s.parle ? 'parle' : 'libre']) / k];
+  return [vu[0] + (x - r.left - s.taille.l / 2) / k, vu[1] + (y - r.top - s.taille.h * hauteurDuMeneur(s)) / k];
 };
 
 /** Déplace la vue de (`dx`, `dy`) à l'écran. */

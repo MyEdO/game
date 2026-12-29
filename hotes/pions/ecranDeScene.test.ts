@@ -155,6 +155,22 @@ it('les sorties se tiennent au-dessus de la frise du groupe et des gestes du lie
   vi.restoreAllMocks();
 });
 
+it('au téléphone, le groupe se tient au-dessus des gestes du lieu, si haut qu’ils montent (MyEdO/game#7801)', () => {
+  vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(390);
+  vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(844);
+  const auPlateau = (lieu: { y: number; h: number }) => {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      return this.matches('.gs-lieu') ? new DOMRect(13, lieu.y, 369, lieu.h) : new DOMRect(0, 0, 0, 0);
+    });
+    const { racine } = aLEcran();
+    const pion = racine.querySelector<HTMLElement>('.pion.camp-heros')!, plateau = pion.closest<HTMLElement>('[style*="scale"]')!;
+    const [, y, k] = /translate\(.+px, (.+)px\) scale\((.+)\)/.exec(plateau.style.transform)!.map(Number);
+    return y + parseFloat(pion.style.top) * k;
+  };
+  const [bas, haut] = [auPlateau({ y: 700, h: 100 }), auPlateau({ y: 353, h: 396 })];
+  expect(haut).toBeLessThan(353);
+  expect(bas).toBeGreaterThan(haut);
+});
 it('une sortie neuve naît à sa place ; la même, redessinée, part d’où elle était', () => {
   const mesurees: [transform: string, transition: string][] = [];
   const { racine, montrer } = aLEcran();
