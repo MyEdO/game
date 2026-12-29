@@ -20,13 +20,15 @@
 //    celle d'un titre — pour tout renvoi, du texte comme d'un index imprimé ;
 //  - `section-phrase` : aucun titre dans la clause ni qui la contienne, UN seul titre du folio N ailleurs
 //    dans la phrase ;
-//  - `page` : aucun titre, UN seul fichier porte du texte au folio N, la clause ne nomme pas de table ;
-//    la cible est la PAGE, `{ book, page: N }` — jamais une section ;
+//  - `page` : aucun titre ne désigne UNE section — aucun ne se lit, plusieurs se lisent (listés dans
+//    `candidats`), ou la clause nomme une table qu'aucun titre ne porte ; la cible est ce que le livre
+//    imprime, la PAGE `{ book, page: N }` — jamais une section ;
 //  - `externe` : le texte nomme un AUTRE livre du registre (`ouvrageNomme`) ; `page` est `{ book: <livre visé>, page: N }`,
 //    folio de l'édition VO que cite le texte, sans `cible` : la VF du livre visé peut décaler ;
-//  - `ambigu` : plusieurs candidats (listés), ou une table nommée qu'aucun titre ne porte ;
-//  - `introuvable` : aucun texte du livre au folio N, ou un autre ouvrage que le registre ne connaît pas.
-// Une clause qui nomme une table ne se résout qu'en `table` ou `ambigu`. Deux sections d'un même
+//  - `introuvable` : le folio N est hors du livre, un autre ouvrage que le registre ne connaît pas, ou une table que le
+//    livre porte à un AUTRE folio (`candidats`).
+// Un folio HORS du livre, et « the book », visent le dernier ouvrage que la section a nommé (`renvoisDuLivre`).
+// Une clause qui nomme une table ne se résout qu'en `table`, `page` ou `introuvable`. Deux sections d'un même
 // fichier au même titre normalisé (un titre et l'intitulé de sa table) sont UNE cible : la première,
 // l'englobante. Un titre à parenthèse finale (`Fear (Rating)`) se compare aussi sans elle. Un titre
 // trouvé DANS l'étendue d'un autre titre trouvé n'est pas nommé (« Fate » dans « Fate and Fortune »).
@@ -123,9 +125,13 @@ export interface Renvoi {
   clause: string;
   /** Phrase entière qui porte le renvoi. */
   phrase: string;
-  /** L'ouvrage que le texte nomme pour cette page : l'id de son livre, `null` hors du registre ; absent, aucun. */
+  /** L'ouvrage que le texte nomme pour cette page : l'id de son livre, `null` hors du registre, `OUVRAGE_ANONYME`
+   *  sans son titre ; absent, aucun. */
   ouvrage?: string | null;
 }
+
+/** L'ouvrage désigné sans son titre (« on page 77 of the book »). */
+export const OUVRAGE_ANONYME = '';
 
 /** Un titre ou un sigle sous lequel un livre VO cite le livre `book`. */
 export interface TitreCite { titre: string; book: string }
@@ -164,7 +170,7 @@ const elementDeListe = (m: MotifsDeRenvoi): string =>
  * Claws**, page 107`), le titre qui la SUIT (`page 323 of WFRP`), l'ouvrage que le lecteur POSSÈDE dans la phrase (`If
  * you have a copy of **Lustria**, see the box on page 201`). Devant la page, un titre qui n'est pas un sigle ouvre son
  * emphase ou sa parenthèse : « the Sea of Claws (page 12) » est la mer. Un ouvrage en emphase après la page que
- * `titres` ignore, ou un ouvrage anonyme, est `null`. `depuis` borne la phrase lue pour la possession.
+ * `titres` ignore est `null`, un ouvrage sans titre est `OUVRAGE_ANONYME`. `depuis` borne la phrase lue pour la possession.
  */
 function ouvrageNomme(texte: string, at: number, bout: number, depuis: number, m: MotifsDeRenvoi, titres: TitreCite[]): string | null | undefined {
   const desTitres = (ts: TitreCite[]): string => (ts.length ? alternative(ts.map((t) => t.titre)).replace(/['’]/g, "['’]") : '(?!)');
@@ -184,7 +190,8 @@ function ouvrageNomme(texte: string, at: number, bout: number, depuis: number, m
     const page = `(?!${suite}${introduit}(?:${alternative(m.mots)})\\s)`;
     const nomme = new RegExp(`^(?:\\s+${liaison}${determine}[*_]*|,\\s*[*_]+)${tous}${page}`, 'iu').exec(apres);
     if (nomme) return livreDe(nomme[1]);
-    if (new RegExp(`^\\s+${liaison}(?:${determine}[*_]+[\\p{L}\\p{N}]|(?:${alternative(m.ouvragesAnonymes)})(?![\\p{L}\\p{N}]))`, 'iu').test(apres)) return null;
+    if (new RegExp(`^\\s+${liaison}${determine}[*_]+[\\p{L}\\p{N}]`, 'iu').test(apres)) return null;
+    if (new RegExp(`^\\s+${liaison}(?:${alternative(m.ouvragesAnonymes)})(?![\\p{L}\\p{N}])`, 'iu').test(apres)) return OUVRAGE_ANONYME;
   }
 
   const possede = new RegExp(`(?:${alternative(m.possessions)})\\s+['‘"*_]*${tous}[^.;|()]*$`, 'iu').exec(texte.slice(depuis, at));
@@ -250,6 +257,8 @@ export interface LivreIndexe {
   langue: string;
   chapitres: Map<string, ChapitreParse>;
   parFolio: Map<number, SectionAuFolio[]>;
+  /** Le dernier folio imprimé. */
+  dernier: number;
   /** Les ouvrages que son texte peut nommer (`titresCitesPar`). */
   titres: TitreCite[];
 }
@@ -270,11 +279,11 @@ export function indexerLivre(book: string, langue: string, chapitres: ChapitreDu
       }
     });
   }
-  return { book, langue, chapitres: new Map(chapitres.map((c) => [c.fichier, c.parse])), parFolio, titres };
+  return { book, langue, chapitres: new Map(chapitres.map((c) => [c.fichier, c.parse])), parFolio, dernier: Math.max(0, ...parFolio.keys()), titres };
 }
 
 export type Niveau =
-  | 'table' | 'section-adjacente' | 'section-englobante' | 'section-phrase' | 'page' | 'externe' | 'ambigu' | 'introuvable';
+  | 'table' | 'section-adjacente' | 'section-englobante' | 'section-phrase' | 'page' | 'externe' | 'introuvable';
 
 /** Résolution d'un renvoi. `page` est ce que le livre dit, à tout niveau (fin de plage : `fin`) ; au
  *  niveau `page`, c'est LA cible ; au niveau `externe`, son `book` est le livre visé. `cible` n'existe qu'aux niveaux `section-*` et `table` ; `candidats`
@@ -365,16 +374,21 @@ function adresseDeLaCible(livre: LivreIndexe, { s, t }: Cible): DescRef {
   return ref;
 }
 
+/** Le livre imprime-t-il ce folio ? Une page sans texte (une carte) est une page du livre. */
+const dansLeLivre = (livre: LivreIndexe, folio: number): boolean => folio >= 1 && folio <= livre.dernier;
+
 /** Résout un renvoi dans un livre indexé. */
 export function resoudreRenvoi(livre: LivreIndexe, renvoi: Renvoi): Resolution {
   const motifs = motifsDe(livre.langue);
   const base = { page: { book: livre.book, page: renvoi.folio }, fin: renvoi.fin, table: null as string | null };
   const { ouvrage } = renvoi;
-  if (ouvrage != null && ouvrage !== livre.book) {
+  if (ouvrage != null && ouvrage !== OUVRAGE_ANONYME && ouvrage !== livre.book) {
     return { ...base, page: { book: ouvrage, page: renvoi.folio }, niveau: 'externe', cible: null, candidats: [] };
   }
   const toutes = livre.parFolio.get(renvoi.folio) ?? [];
-  if (ouvrage === null || !toutes.length) return { ...base, niveau: 'introuvable', cible: null, candidats: [] };
+  if (ouvrage === null || ouvrage === OUVRAGE_ANONYME || !dansLeLivre(livre, renvoi.folio)) {
+    return { ...base, niveau: 'introuvable', cible: null, candidats: [] };
+  }
   const secs = unParTitre(toutes);
   const sg = (k: string): string => singulier(k, motifs.pluriel);
   const rendre = (niveau: Niveau, sections: SectionAuFolio[], table: string | null = null): Resolution =>
@@ -382,7 +396,7 @@ export function resoudreRenvoi(livre: LivreIndexe, renvoi: Renvoi): Resolution {
   const rendreCibles = (niveau: Niveau, elues: Cible[], table: string | null): Resolution =>
     elues.length === 1
       ? { ...base, table, niveau, cible: adresseDeLaCible(livre, elues[0]), candidats: [nommer(elues[0])] }
-      : { ...base, table, niveau: 'ambigu', cible: null, candidats: elues.map(nommer) };
+      : { ...base, table, niveau: 'page', cible: null, candidats: elues.map(nommer) };
 
   const clause = ` ${cle(renvoi.clause)} `;
   const motTable = `(?:${alternative(motifs.tables)})`;
@@ -394,13 +408,21 @@ export function resoudreRenvoi(livre: LivreIndexe, renvoi: Renvoi): Resolution {
     const x = ` ${sg(nommee[1].trim())} `;
     const finTable = new RegExp(` ${motTable}$`, 'u');
     const cleDe = ({ s, t }: Cible): string => sg(cle(t?.table.titre ?? s.titre).replace(finTable, ''));
-    const tables = toutes.flatMap((s) =>
-      tablesOf(lue(livre, s).section)
-        .filter((t) => t.cle != null && foliosDuBloc(t.block).includes(renvoi.folio))
-        .map((t): Cible => ({ s, t })));
-    const cibles: Cible[] = [...secs.map((s) => ({ s })), ...tables];
-    const trouves = nommes(x, cibles.map((c): [Cible, string[]] => [c, [cleDe(c)].filter((k) => k.length > 3)]));
-    const touchees = cibles.filter((c) => trouves.get(c)?.some((e) => e.fin === x.length - 1));
+    const porteesA = (folio: number): Cible[] => {
+      const auFolio = livre.parFolio.get(folio) ?? [];
+      const tables = auFolio.flatMap((s) =>
+        tablesOf(lue(livre, s).section)
+          .filter((t) => t.cle != null && foliosDuBloc(t.block).includes(folio))
+          .map((t): Cible => ({ s, t })));
+      const cibles: Cible[] = [...unParTitre(auFolio).map((s) => ({ s })), ...tables];
+      const trouves = nommes(x, cibles.map((c): [Cible, string[]] => [c, [cleDe(c)].filter((k) => k.length > 3)]));
+      return cibles.filter((c) => trouves.get(c)?.some((e) => e.fin === x.length - 1));
+    };
+    const touchees = porteesA(renvoi.folio);
+    if (!touchees.length) {
+      const ailleurs = [...livre.parFolio.keys()].flatMap((folio) => (folio === renvoi.folio ? [] : porteesA(folio)));
+      if (ailleurs.length) return { ...base, table: nommee[1].trim(), niveau: 'introuvable', cible: null, candidats: [...new Set(ailleurs.map(nommer))] };
+    }
     const elues = touchees.filter((c) => c.t || !touchees.some((u) => u.t && u.s.fichier === c.s.fichier && cleDe(u) === cleDe(c)));
     return rendreCibles('table', elues, nommee[1].trim());
   }
@@ -425,9 +447,7 @@ export function resoudreRenvoi(livre: LivreIndexe, renvoi: Renvoi): Resolution {
 
   const dansPhrase = [...nommes(` ${sg(cle(renvoi.phrase))} `, cles).keys()];
   if (dansPhrase.length) return rendre('section-phrase', dansPhrase);
-  const fichiers = new Set(toutes.map((s) => s.fichier));
-  if (fichiers.size === 1) return { ...base, niveau: 'page', cible: null, candidats: [] };
-  return rendre('ambigu', secs);
+  return { ...base, niveau: 'page', cible: null, candidats: [] };
 }
 
 /** Un renvoi du livre à son site : fichier, section porteuse, rang parmi les renvois de la section
@@ -442,14 +462,19 @@ export interface RenvoiDuLivre {
 }
 
 /** Tous les renvois d'un livre indexé — titre de section puis blocs (`119 - Appendix IV.md:7`,
- *  `# **Ablaze (page 185)**`) —, résolus. */
+ *  `# **Ablaze (page 185)**`) —, résolus. Un renvoi à un folio hors du livre, ou à un ouvrage sans titre, vise le
+ *  dernier autre ouvrage que la section a nommé : « **WFRP**, page 257 … *Flock of Doom* (page 245) ». */
 export function renvoisDuLivre(livre: LivreIndexe): RenvoiDuLivre[] {
   const out: RenvoiDuLivre[] = [];
   for (const [fichier, parse] of livre.chapitres) {
     for (const s of parse.sections) {
       const rangs = new Map<number, number>();
+      let cite: string | null = null;
       for (const texte of [s.title, ...s.blocks.map((b) => b.md)]) {
-        for (const renvoi of renvoisDe(texte, livre.langue, livre.titres)) {
+        for (const lu of renvoisDe(texte, livre.langue, livre.titres)) {
+          const sansLivre = lu.ouvrage === OUVRAGE_ANONYME || (lu.ouvrage === undefined && !dansLeLivre(livre, lu.folio));
+          const renvoi: Renvoi = sansLivre && cite ? { ...lu, ouvrage: cite } : lu;
+          if (renvoi.ouvrage && renvoi.ouvrage !== livre.book) cite = renvoi.ouvrage;
           const rang = (rangs.get(renvoi.folio) ?? 0) + 1;
           rangs.set(renvoi.folio, rang);
           out.push({ fichier, slug: s.slug, occ: s.occ, rang, renvoi, resolution: resoudreRenvoi(livre, renvoi) });

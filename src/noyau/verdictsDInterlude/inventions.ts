@@ -43,7 +43,7 @@ export function inventionsPlanifiees(h: Combatant, cat: Catalogue = catalogueDuP
 
 /** Le prix de la Commande de l'article `cle` par `h`, en sous de cuivre : celui de la Construction d'une invention
  *  qu'il a planifiée, sinon son prix listé, à la version de Taille où l'objet naît chez `h` (`facteurDePrixALaNaissance`).
- *  LDB 23 l.182 ; CRB 048 l.170 ; ADE II 02 l.751 */
+ *  LDB 23 l.182 ; CRB 048 l.170 ; ADE II 02 l.748 */
 export function prixDeLaCommande(h: Combatant, cle: IdDArticle, cat: Catalogue = catalogueDuProcessus()): number {
   const inv = inventionsPlanifiees(h, cat).find((x) => x.resultat === cle);
   if (inv) return inv.commande;

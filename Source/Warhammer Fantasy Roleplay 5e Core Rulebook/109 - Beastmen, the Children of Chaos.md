@@ -4,11 +4,11 @@
 
 Beastmen are grotesque hybrids of animal and human who consider themselves the true children of Chaos, blessed by the Dark Gods before all other species. Their savage herds stalk the forests, gathering numbers and worshipping at profane altars of stone.
 
-# **Gor**
+## **Gor**
 
 Gors, the most common of the beastmen, haunt almost every forest in the Old World. Their appearance varies widely, but most combine human and bestial features, often with the head and legs of a goat and the torso and arms of a man. All gors possess a large pair of horns, the defining mark that distinguishes them from ungors and turnskins. Among beastmen, larger horns command greater status, and the biggest gors are known as bestigors.
 
-# **Ungor**
+## **Ungor**
 
 Ungors bear only vestigial or stunted horns, and so are not considered true gors by the rest of the herd. Some even have almost human faces, making them effective infiltrators but frequent targets of ridicule. Scorned and mistreated by their larger-horned kin, ungors are often stunted and malnourished, leaving them bitter creatures eager to vent their resentment on others.
 
@@ -82,7 +82,7 @@ Melee (Basic) 35, Perception 35, Track 40, Ranged (Bow) 40, Stealth (Rural) 40
 
 *Corruption (Minor), Disease (Packer's Pox), Infected, Infestation, Mutation*
 
-# <span id="page-345-0" data-folio="346"></span>**Minotaur**
+## <span id="page-345-0" data-folio="346"></span>**Minotaur**
 
 Massive and hulking, bull-like minotaurs tower above even the largest bestigors. Beastman herds congregate around minotaurs, as their imposing presence gives the lesser beasts courage, and herds with a large contingent of minotaurs consider themselves especially blessed by the Dark Gods.
 

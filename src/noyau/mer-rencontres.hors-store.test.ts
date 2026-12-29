@@ -116,7 +116,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     return { mods: step.meta?.aggregateDRMods ?? [], dr: joue!.result!.sl, rangs: joue!.participants!.map((part) => part.result) };
   }
 
-  // MDG 13 l.234-243 ; MDG 14 l.80-85
+  // MDG 13 l.233-242 ; MDG 14 l.80-85
   it.each([
     ['brume', 20, 'Brume', -1],
     ['brouillard', 10, 'Brouillard', -2],
@@ -553,7 +553,7 @@ describe('Cogue pirate (#327 A5.3) — l’op `navireHostile` PRÉSENTE les 3 ch
     runSeaDay(get, set);
   }
 
-  it('Langskip skaeling : aucune extorsion (MDG 15 l.142) — fuir ou combattre, jamais se soumettre', () => {
+  it('Langskip skaeling : aucune extorsion (MDG 15 l.141) — fuir ou combattre, jamais se soumettre', () => {
     forceHail('langskip-skaeling');
     const cur = get().pendingCascade!.participants[get().pendingCascade!.cursor];
     expect(cur.kind).toBe('merPiratesSommation');
@@ -611,7 +611,7 @@ describe('Cogue pirate (#327 A5.3) — l’op `navireHostile` PRÉSENTE les 3 ch
     expect(get().travelPlan!.sea!.crisis?.kind).toBe('poursuite');
   });
 
-  // MDG 13 l.354 ; MDG 14 l.55 ; #383 ; #4148
+  // MDG 13 l.353 ; MDG 14 l.55 ; #383 ; #4148
   it.each([
     { equipage: 'compétent', sansCompetence: false },
     { equipage: 'SANS compétence navale (étape du monde, plancher de Manque de bras)', sansCompetence: true },

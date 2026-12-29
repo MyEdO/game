@@ -64,7 +64,7 @@ export function servesTeamWeapon(c: Combatant): boolean {
 export function alliesAPorteeDeVoix(scene: Scene | null, chef: Combatant, combatants: readonly Combatant[]): Combatant[] {
   if (!chef.pos) return [];
   const { voit, oeil } = scene && effetActif(chef, 'ordre-a-vue') ? { voit: makeLosMemo(scene).clear, oeil: pointDeVueDe(chef, chef.pos) } : {};
-  if (!voit && sansVoix(chef, catalogueDuProcessus())) return []; // ZI 13 l.906
+  if (!voit && sansVoix(chef, catalogueDuProcessus())) return []; // ZI 13 l.904
   const atteint = (c: Combatant): boolean => (scene && voit && oeil ? !!c.pos && cibleDegagee(scene, oeil, c, voit) : withinVoice(scene, chef, c));
   return combatants.filter((c) => c.id !== chef.id && campOf(c) === campOf(chef) && !isInanimate(c) && !isOutOfAction(c) && atteint(c));
 }

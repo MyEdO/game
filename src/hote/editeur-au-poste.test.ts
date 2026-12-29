@@ -1172,7 +1172,7 @@ describe('l’éditeur de carte au poste, le combat et l’ameublement', () => {
     jouer({ geste: 'appui', point: point(1, 1) });
     const pnj = jouer({ geste: 'relache', point: point(1, 1) });
     const duelliste = presser(boutonDe(presser(boutonDe(pnj, 'carriere/ajouter/duelliste')), 'carriere/duelliste/niveau/4'));
-    const atout = emplacementsDeDotation(dotationsDuPnj('duelliste', 4)).find((e) => e.sorte === 'atout' && e.chemin.length === 2)!;
+    const atout = emplacementsDeDotation(dotationsDuPnj('duelliste', 4), catalogueDuProcessus()).find((e) => e.sorte === 'atout' && e.chemin.length === 2)!;
     const joker = `carriere/dotation/${adresseDeCreation.dotation(atout.chemin.slice(0, 1))}`;
     const id = `carriere/dotation/${atout.adresse}`;
     expect(valeursDeLInspecteur(duelliste, joker).length, 'le choix de l’arme').toBeGreaterThan(1);

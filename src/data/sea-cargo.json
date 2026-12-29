@@ -7,7 +7,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 137,
-      "note": "ch.15 « Longs voyages » — Générer les cargaisons disponibles, table des prix (l.436)."
+      "note": "MDG 15 l.435, « Longs voyages » — Générer les cargaisons disponibles, table des prix"
     }
   },
   "achat": {
@@ -25,7 +25,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 135,
-      "note": "ch.15 « Longs voyages » — COMMERCE MARITIME, Acheter (Type de cargaison/Taille/Marchandage, l.315-341)."
+      "note": "MDG 15 l.314-340, « Longs voyages » — COMMERCE MARITIME, Acheter (Type de cargaison/Taille/Marchandage)"
     }
   },
   "vente": {
@@ -72,7 +72,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 136,
-      "note": "ch.15 « Longs voyages » — Vendre, table Prix d’offre (l.374-383)."
+      "note": "MDG 15 l.373-382, « Longs voyages » — Vendre, table Prix d’offre"
     }
   },
   "surcharge": {
@@ -104,7 +104,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 93,
-      "note": "ch.12 « Navires et construction navale » — Contenance (l.66-76)."
+      "note": "MDG 12 l.66-76, « Navires et construction navale » — Contenance"
     }
   },
   "opportunite": {
@@ -140,12 +140,12 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 134,
-      "note": "ch.15 « Longs voyages » — Commerce d’opportunité, table ACTIVITÉS DE COMMERCE (l.274-286)."
+      "note": "MDG 15 l.273-285, « Longs voyages » — Commerce d’opportunité, table ACTIVITÉS DE COMMERCE"
     }
   },
   "source": {
     "book": "mer-des-griffes",
     "page": 135,
-    "note": "ch.15 « Longs voyages » — COMMERCE MARITIME (l.309-434)."
+    "note": "MDG 15 l.308-433, « Longs voyages » — COMMERCE MARITIME"
   }
 }

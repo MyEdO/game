@@ -130,8 +130,8 @@ describe('tirer sa prédiction (LDB 10 l.315 ; CRB 021 l.203)', () => {
     expect(persistes).toEqual([['h', banc.getState().party[0].destinee]]);
   });
 
-  it('la Destinée que nomme son Talent est déjà la sienne ; sans le Talent, rien ne se tire', () => {
-    const nomme = combattantDeTest({ id: 'h', kind: 'heros', talents: [{ talentId: 'destinee', times: 1, spec: PRECEDENTE.texte }] });
+  it('la Destinée convenue est déjà la sienne ; sans le Talent, rien ne se tire', () => {
+    const nomme = combattantDeTest({ id: 'h', kind: 'heros', talents: [{ talentId: 'destinee', times: 1 }], destinee: PRECEDENTE });
     const sans = combattantDeTest({ id: 's', kind: 'heros' });
     const banc = ouvrirLeBanc({ etat: { party: [nomme, sans] } });
     expect(ficheDuPorteur(banc.getState(), 'h')?.destinee).toMatchObject({ prediction: PRECEDENTE, tirer: null, proposer: null });

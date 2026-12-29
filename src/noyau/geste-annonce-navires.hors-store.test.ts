@@ -1,7 +1,7 @@
 /**
  * #4574, classe A : le geste annoncé des navires et du fleuve. Une manœuvre de navire en combat se dit au journal du
  * combat ; l'éperonnage, la chanson entonnée et le barrage déblayé se disent par leur geste ; un Test que personne ne
- * peut tenter faute de barreur se dit par son refus. MDG 13 l.49, l.444-464 ; MDG 09 l.36-38 ; MSRC 07 l.41, l.128,
+ * peut tenter faute de barreur se dit par son refus. MDG 13 l.49, l.442-462 ; MDG 09 l.36-38 ; MSRC 07 l.41, l.128,
  * l.136 ; LDB 09 l.30
  */
 import { documentDeCritiques } from '../engine/shipCritical.testkit';
@@ -103,7 +103,7 @@ describe('une manœuvre de navire en combat se dit au journal du combat (C15 ; M
     expect(g().journal).toEqual([]);
   });
 
-  it('avancer jusqu’à une coque au cap opposé : l’avance, puis l’éperonnage de plein fouet et les faits des deux coques (C21 ; MDG 13 l.444-464)', () => {
+  it('avancer jusqu’à une coque au cap opposé : l’avance, puis l’éperonnage de plein fouet et les faits des deux coques (C21 ; MDG 13 l.442-462)', () => {
     const n = coque('n', 'La Mouette', NAVIRE, { pos: { x: 2, y: 2 } });
     const v = coque('v', 'Le Brochet', NAVIRE, { pos: { x: 4, y: 2 } });
     auCombat([n, v], { n: 'E', v: 'O' });

@@ -247,7 +247,8 @@
     "tribu": true,
     "source": {
       "book": "rat-cornu",
-      "page": 17
+      "page": 17,
+      "note": "LRC 015 l.46"
     }
   },
   {
@@ -257,7 +258,8 @@
     "tribu": true,
     "source": {
       "book": "rat-cornu",
-      "page": 17
+      "page": 17,
+      "note": "LRC 015 l.54"
     }
   },
   {
@@ -328,7 +330,7 @@
     "source": {
       "book": "middenheim",
       "page": 159,
-      "note": "Middenheim 10 l.97"
+      "note": "MCLB 10 l.220"
     },
     "maison": "Porté par les Humains de Middenheim et du Middenland, d'ascendance teutogène (#3045). Lecture révisable."
   },
@@ -369,7 +371,8 @@
     "label": "Religion",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 65
+      "page": 70,
+      "note": "EDOC 12 l.212"
     },
     "maison": "Porté par les gens d'Église : carrières religieuses (Q14 A), cultes qui accordent des Bénédictions, Trait Béni (#3045). Lecture révisable."
   },
@@ -505,7 +508,8 @@
     "label": "Objets inanimés",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 69
+      "page": 69,
+      "note": "EDOC 12 l.174"
     }
   },
   {
@@ -514,7 +518,8 @@
     "label": "Pauvreté",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 69
+      "page": 69,
+      "note": "EDOC 12 l.175"
     }
   },
   {
@@ -523,7 +528,8 @@
     "label": "Feu",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 69
+      "page": 69,
+      "note": "EDOC 12 l.176"
     },
     "maison": "Porté par ce qui brûle : un combattant En flammes, l'Élémentaire incarné du Feu, un lieu qui le déclare (Q3 A, #3045). Lecture révisable."
   },
@@ -533,7 +539,8 @@
     "label": "Figures/Symboles de guerre",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 69
+      "page": 69,
+      "note": "EDOC 12 l.177"
     },
     "maison": "Porté par les carrières militaires (Q14 A, #3045). Lecture révisable."
   },
@@ -543,7 +550,8 @@
     "label": "Figures/Symboles d'autorité",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 69
+      "page": 69,
+      "note": "EDOC 12 l.178"
     },
     "maison": "Porté par les carrières de l'ordre et du pouvoir (Q14 A, #3045). Lecture révisable."
   },
@@ -553,7 +561,8 @@
     "label": "Figures/Symboles religieux",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 69
+      "page": 69,
+      "note": "EDOC 12 l.179"
     },
     "maison": "Porté par les carrières religieuses (Q14 A, #3045). Lecture révisable."
   },
@@ -563,7 +572,8 @@
     "label": "Monstres",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 69
+      "page": 69,
+      "note": "EDOC 12 l.180"
     }
   },
   {
@@ -572,7 +582,8 @@
     "label": "Mutants",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 69
+      "page": 69,
+      "note": "EDOC 12 l.181"
     }
   },
   {
@@ -588,7 +599,8 @@
     ],
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 69
+      "page": 69,
+      "note": "EDOC 12 l.186"
     },
     "maison": "Groupe composite (#3045) : il vise les bêtes, hormis les animaux domestiques et les monstres. LDB 78 l.5 sépare animaux sauvages et domestiqués ; LDB 79 l.5 range les monstres à part. Lecture révisable."
   },
@@ -598,7 +610,8 @@
     "label": "Animaux domestiques",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 69
+      "page": 69,
+      "note": "EDOC 12 l.187"
     },
     "maison": "Porté par les animaux de LDB 70 et du tableau du coût de l'animal (EDOC 07 l.95), et par tout Trait Dressé (Q7 A, #3045). Lecture révisable.",
     "sansRecolte": "Bête domestique : elle se vend comme viande ou comme monture, pas comme pièce de monstre."
@@ -609,7 +622,8 @@
     "label": "Magie",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 69
+      "page": 69,
+      "note": "EDOC 12 l.188"
     },
     "maison": "Porté par qui lance des sorts : Talents Magie des Arcanes, Magie mineure, Sorcier !, Magie du Chaos, Bénédiction de Tzeentch, Trait Lanceur de Sorts, et Triton, lanceur de sorts sans l'un ni l'autre (Q1 A, #3045). Lecture révisable."
   },
@@ -619,7 +633,8 @@
     "label": "Maladie",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 69
+      "page": 69,
+      "note": "EDOC 12 l.189"
     },
     "maison": "Porté par le porteur d'une maladie déclarée, sortie d'incubation, symptômes suspendus compris (Q2 A, #3045). Lecture révisable."
   },
@@ -629,7 +644,8 @@
     "label": "Eau",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 69
+      "page": 69,
+      "note": "EDOC 12 l.190"
     }
   },
   {
@@ -638,7 +654,8 @@
     "label": "Richesse",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 69
+      "page": 69,
+      "note": "EDOC 12 l.191"
     }
   },
   {
@@ -647,7 +664,8 @@
     "label": "Bonheur",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 69
+      "page": 69,
+      "note": "EDOC 12 l.192"
     }
   },
   {
@@ -804,7 +822,8 @@
     "label": "Primes",
     "source": {
       "book": "livre-de-base",
-      "page": 77
+      "page": 77,
+      "note": "LDB 08 l.1519"
     }
   },
   {
@@ -860,7 +879,7 @@
     "source": {
       "book": "aux-armes",
       "page": 36,
-      "note": "AA 03 l.422"
+      "note": "AA 03 l.421"
     },
     "maison": "Groupe composite (Q13 A, #3045) : il vise les démons, les cultistes et les mutants. Lecture révisable."
   },
@@ -907,7 +926,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 36,
-      "note": "ADE II 02 l.970"
+      "note": "ADE II 02 l.967"
     }
   },
   {
@@ -927,7 +946,7 @@
     "source": {
       "book": "middenheim",
       "page": 72,
-      "note": "MCLB 02 l.1326"
+      "note": "MCLB 02 l.1325"
     }
   },
   {
@@ -937,7 +956,7 @@
     "source": {
       "book": "middenheim",
       "page": 95,
-      "note": "MCLB 02 l.2016"
+      "note": "MCLB 02 l.2015"
     }
   },
   {
@@ -947,7 +966,7 @@
     "source": {
       "book": "middenheim",
       "page": 95,
-      "note": "MCLB 02 l.2036"
+      "note": "MCLB 02 l.2035"
     }
   },
   {
@@ -957,7 +976,7 @@
     "source": {
       "book": "middenheim",
       "page": 100,
-      "note": "MCLB 02 l.2176"
+      "note": "MCLB 02 l.2175"
     }
   },
   {
@@ -967,7 +986,7 @@
     "source": {
       "book": "middenheim",
       "page": 100,
-      "note": "MCLB 02 l.2176"
+      "note": "MCLB 02 l.2175"
     }
   },
   {
@@ -977,7 +996,7 @@
     "source": {
       "book": "middenheim",
       "page": 100,
-      "note": "MCLB 02 l.2176"
+      "note": "MCLB 02 l.2175"
     }
   },
   {
@@ -987,7 +1006,7 @@
     "source": {
       "book": "middenheim",
       "page": 100,
-      "note": "MCLB 02 l.2178"
+      "note": "MCLB 02 l.2177"
     }
   },
   {
@@ -997,7 +1016,7 @@
     "source": {
       "book": "middenheim",
       "page": 100,
-      "note": "MCLB 02 l.2178"
+      "note": "MCLB 02 l.2177"
     }
   },
   {
@@ -1007,7 +1026,7 @@
     "source": {
       "book": "middenheim",
       "page": 100,
-      "note": "MCLB 02 l.2198"
+      "note": "MCLB 02 l.2197"
     }
   },
   {
@@ -1017,7 +1036,7 @@
     "source": {
       "book": "middenheim",
       "page": 106,
-      "note": "MCLB 02 l.2408"
+      "note": "MCLB 02 l.2407"
     }
   },
   {
@@ -1027,7 +1046,7 @@
     "source": {
       "book": "middenheim",
       "page": 114,
-      "note": "MCLB 03 l.108"
+      "note": "MCLB 03 l.107"
     }
   },
   {
@@ -1257,7 +1276,8 @@
     "label": "Snotlings",
     "source": {
       "book": "livre-de-base",
-      "page": 326
+      "page": 326,
+      "note": "LDB 80 l.41"
     }
   },
   {
@@ -1573,7 +1593,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 125,
-      "note": "VDM 09 l.451"
+      "note": "VDM 09 l.450"
     }
   },
   {

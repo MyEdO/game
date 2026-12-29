@@ -215,11 +215,12 @@ function ajout(e: Atelier, sorte: 'skills' | 'talents', offerts: readonly Choix[
   return { offerts: arbre(offerts), ...(id === undefined ? {} : { attendu: { id, options: arbre(specialisationsDe(sorte, id)!), libre: specialisationLibre(sorte, id) } }) };
 }
 
-function designation(sorte: 'skills' | 'talents', x: { id: string; spec?: string; deLAuteur: boolean }) {
-  const specs = x.deLAuteur ? specialisationsDe(sorte, x.id) : undefined;
+function designation(sorte: 'skills' | 'talents', x: { id: string; spec?: string; prediction?: string; deLAuteur: boolean }) {
+  const predit = x.prediction !== undefined;
+  const specs = !x.deLAuteur ? undefined : predit ? [] : specialisationsDe(sorte, x.id);
   return {
     cle: refKey(x.id, x.spec),
-    ...(specs ? { specialisation: { nom: libelleDe(sorte, x.id), options: arbre(specs), valeur: x.spec ?? '', libre: specialisationLibre(sorte, x.id) } } : {}),
+    ...(specs ? { specialisation: { nom: libelleDe(sorte, x.id), options: arbre(specs), valeur: x.prediction ?? x.spec ?? '', libre: predit || specialisationLibre(sorte, x.id) } } : {}),
   };
 }
 

@@ -159,7 +159,7 @@ describe('Perte d’une Localisation : chaque Test raté compte ses échecs, per
   });
 });
 
-describe('la Localisation d’une maladie se tire à la porte, sur la table de la forme du porteur (MSRC 16 l.140 ; LDB 20 l.176)', () => {
+describe('la Localisation d’une maladie se tire à la porte, sur la table de la forme du porteur (MSRC 16 l.134 ; LDB 20 l.176)', () => {
   it.each([
     [95, 'jambeD', ['maladie-perte-localisee']],
     [50, 'corps', []],

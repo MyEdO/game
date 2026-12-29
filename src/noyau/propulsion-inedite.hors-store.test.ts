@@ -1,6 +1,6 @@
 /**
  * Un véhicule dont la voie et les propulsions n'existent que dans le catalogue de la partie : il voyage, combat, change de
- * propulsion sous ses Critiques et s'immobilise. MDG 12 l.313 ; MDG 13 l.17-24, l.262-298, l.573-582, l.710-756
+ * propulsion sous ses Critiques et s'immobilise. MDG 12 l.311 ; MDG 13 l.17-24, l.261-297, l.571-580, l.708-754
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -107,7 +107,7 @@ describe('un véhicule à voie et propulsions inédites', () => {
     expect([p.propulsion.id, p.m, p.competence, p.crew]).toEqual([CERF_VOLANT, 7, { id: 'escalade' }, 2]);
   });
 
-  it('encalminé, il laisse la propulsion que le vent porte pour la suivante (MDG 13 l.296-298)', () => {
+  it('encalminé, il laisse la propulsion que le vent porte pour la suivante (MDG 13 l.295-297)', () => {
     get().partirEnVoyage('r1', 'mer');
     const plan = get().travelPlan!;
     banc.setState({ travelPlan: { ...plan, sea: { ...plan.sea!, modeToday: undefined, weather: { ...METEO, vent: 'calme-plat' }, windFrom: 'est' } } });
@@ -134,7 +134,7 @@ describe('un véhicule à voie et propulsions inédites', () => {
     expect(shipManeuverParams(coque, CANAL, CAT)).toMatchObject({ baseM: 7, competence: { id: 'escalade' }, propulsionBloquee: false });
   });
 
-  it('mât brisé, sa seconde propulsion prend le relais ; bancs fracassés en plus, il s’immobilise (MDG 13 l.715-718, l.751-756)', () => {
+  it('mât brisé, sa seconde propulsion prend le relais ; bancs fracassés en plus, il s’immobilise (MDG 13 l.713-716, l.749-754)', () => {
     expect(shipManeuverParams(nacelle([MAT_BRISE]), CANAL, CAT)).toMatchObject({ baseM: 7, competence: { id: 'athletisme' }, propulsionBloquee: false });
     expect(shipManeuverParams(nacelle([MAT_BRISE, BANCS_FRACASSES]), CANAL, CAT).propulsionBloquee).toBe(true);
     const enRoute = (criticals: string[]) => ({ vehicleId: NACELLE, criticals });
@@ -143,7 +143,7 @@ describe('un véhicule à voie et propulsions inédites', () => {
   });
 });
 
-// MSRC 07 l.38, l.41 ; MDG 13 l.715-718, l.751-756
+// MSRC 07 l.38, l.41 ; MDG 13 l.713-716, l.749-754
 describe('au fleuve, la descente suit la propulsion en vigueur', () => {
   /** La journée de descente de la pirogue sous `criticals`, sa cascade close sans jet. */
   const journee = (criticals: string[]) => {
@@ -172,7 +172,7 @@ describe('au fleuve, la descente suit la propulsion en vigueur', () => {
     expect(journee([MAT_BRISE])).toEqual({ m: 4, auVent: false, forceDrift: false, competence: 'athletisme', partParcourue: 1, malus: [] });
   });
 
-  it('voiles déchirées, elle garde la première, ralentie (MDG 13 l.710-718)', () => {
+  it('voiles déchirées, elle garde la première, ralentie (MDG 13 l.708-716)', () => {
     expect(journee([critique('greement', 4)])).toMatchObject({ m: 3, forceDrift: false, competence: 'escalade' });
   });
 
@@ -182,14 +182,14 @@ describe('au fleuve, la descente suit la propulsion en vigueur', () => {
 });
 
 describe('le catalogue livré', () => {
-  // MDG 13 l.17-19, l.715-718, l.751-756
+  // MDG 13 l.17-19, l.713-716, l.749-754
   it('un navire à voiles et avirons, mât brisé, rame ; bancs fracassés, il s’arrête', () => {
     const chebec = (criticals: string[]) => mDeCroisiere({ vehicleId: 'chebec-arabien', criticals }, 'maritime', CAT);
     const m = Object.fromEntries(entreeDe('vehicles', 'chebec-arabien', CAT)!.propulsions!.flatMap((p) => ('m' in p ? [[p.propulsion.id, p.m]] : [])));
     expect([chebec([]), chebec([MAT_BRISE]), chebec([MAT_BRISE, BANCS_FRACASSES])]).toEqual([m.voile, m.avirons, 0]);
   });
 
-  // MDG 12 l.295, l.313
+  // MDG 12 l.293, l.311
   it('une cogue à vapeur lissée fait M 5, en croisière comme au combat', () => {
     const upgrades = [{ id: 'propulsion-a-vapeur' as const }, { id: 'lissage' as const }];
     const coque = vehicleCombatant(entreeDe('vehicles', 'cogue', CAT)!, undefined, 'maritime', CAT)!;

@@ -11,6 +11,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { advanceTurn } from './combat/passageDuTour';
 import { avecRencontres, type AuthoredEnemy } from './monde/encounterAuthoring';
 import { jetDe } from '../engine/journal.testkit';
+import { naitreDOffice } from './cascade.testkit';
 import { corruptionDue, corruptionsDues } from './corruptionDue.testkit';
 
 const PIECES = ['plastron', 'brassards', 'jambieres-d-acier', 'heaume'];
@@ -28,6 +29,7 @@ function installerLeCombat(ref: string, inventaire?: Record<string, boolean>, ad
   const [encounter] = scene.encounters;
   banc.setState({ party });
   banc.getState().lancerLaScene(scene);
+  naitreDOffice(banc.getState);
   banc.getState().lancerLeCombat(encounter.id, undefined, { noSurprise: true });
   const battle = banc.getState().battle!;
   const order = [...party.map((h) => h.id), ...encounter.members!.map((m) => m.entityId.id)];

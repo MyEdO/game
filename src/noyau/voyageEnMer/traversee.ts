@@ -30,7 +30,7 @@ import { PALIER_RAPIDE } from './tirages';
 import { openAuthoredSeaAmbush } from './abordage';
 
 /** Construit le TravelPlan d'une TRAVERSÉE (voie de procédure `mer`) sur le navire de campagne — `null` si aucun
- *  navire ; une coque à 0 Blessure navigue (MDG 13 l.656, l.674). La coque de trajet repart des Blessures PERSISTÉES (#30). */
+ *  navire ; une coque à 0 Blessure navigue (MDG 13 l.654, l.672). La coque de trajet repart des Blessures PERSISTÉES (#30). */
 export function buildSeaPlan(
   get: Get, routeId: string, fromPlaceId: IdDeLieu, toPlaceId: IdDeLieu,
   route: Pick<MapRoute, 'km' | 'seaHeading' | 'voie'>,
@@ -68,7 +68,7 @@ export function millesDeCroisiere(m: number, cat: Catalogue = catalogueDuProcess
 export const JOURS_DE_MER_INESTIMABLES = -1;
 
 /** Jours de mer pour couvrir `milles` au M de croisière `m`, sous les milles par jour du `courant` ;
- *  `JOURS_DE_MER_INESTIMABLES` : le navire n'avance pas. MDG 13 l.507 ; MDG 15 l.25. */
+ *  `JOURS_DE_MER_INESTIMABLES` : le navire n'avance pas. MDG 13 l.505 ; MDG 15 l.25. */
 export function joursDeMer(milles: number, m: number, cat: Catalogue = catalogueDuProcessus(), courant = 0): number {
   if (milles <= 0) return 0;
   const parJour = m <= 0 ? 0 : millesDeCroisiere(m, cat) + courant;

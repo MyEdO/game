@@ -1,7 +1,7 @@
 // Mécanique de scan du garde-fou commentaires (#136, AGENTS.md règle 6).
 // Module ESM pur, exécutable par `node` nu (pas de tsx/TS) — consommé par
 // src/comment-poison-guard.test.ts, `scripts/git-hooks/pre-commit.mjs` et `scripts/hooks/poison-postcheck.mjs`.
-// Les listes d'exceptions/baselines restent DONNÉES DE POLICY dans le test (ex. EXCUSE_GUARD_ACTIVE) ;
+// La POLICY vit dans le test (ex. EXCUSE_GUARD_ACTIVE) ;
 // ici ne vit QUE la mécanique de détection (extraction de commentaires, familles de regex, matching).
 //
 // CE MODULE EST LUI-MÊME SCANNÉ (#828) — les gardes sont soumises à la règle qu'elles font respecter.
@@ -11,14 +11,11 @@
 // d'échappement, aucune liste d'exception : le mécanisme n'est pas transposable ailleurs, puisqu'il
 // ne consiste qu'à ne pas ÉCRIRE le motif dans un commentaire.
 
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { allAbbrAlternation } from '../../raw/_lib.mjs';
 import { EXTENSIONS_DE_SCRIPT } from './dialecte.mjs';
 import { estRetenu, readCorpus, sAppliqueA } from './sourceCorpus.mjs';
 import { RACINES_PRESENTES } from './racinesPresentes.mjs';
 import { porteDeTousLesProjets } from './porteDesProjets.mjs';
-import { positionsDesAncres } from './stock.mjs';
 
 /** PÉRIMÈTRE DES GARDES — SOURCE UNIQUE des trois portes anti-poison (suite Vitest, pre-commit, hook
  *  au stylo) et du corpus des gardes qui balaient l'arbre (`corpusDesGardes`). Un fichier hors de ce
@@ -1008,121 +1005,4 @@ export function scanRawClaims(relPath, contenu) {
     }
   }
   return findings;
-}
-
-// ---------------------------------------------------------------------------------------------
-// BASELINE NOMINATIVE du canal ALERTE (familles 3 et 4). Un signal non bloquant qui revient à
-// chaque commit finit par ne plus être lu : la baseline range les sites DÉJÀ tranchés sous une
-// rubrique compacte, pour que la ligne NOUVELLE saute aux yeux. Elle nomme le site par
-// FICHIER + ANCRE de texte (jamais un numéro de ligne, qui dérive au premier commit voisin), et
-// porte sa raison + sa date — données dans `decisions-baseline.json`, mécanique ici.
-// Les entrées sans site unique dans un fichier scanné sont signalées comme périmées.
-// ---------------------------------------------------------------------------------------------
-
-/**
- * @typedef {{ fichier: string, motif: string, ancre: string, raison: string, date: string }} BaselineEntry
- * @typedef {{ file: string, line: number, detail: string, horsBaseline?: true }} PlacedFinding
- */
-
-export const DECISIONS_BASELINE_PATH = fileURLToPath(new URL('./decisions-baseline.json', import.meta.url));
-
-/** Charge la baseline nominative. Fichier absent ou illisible → liste vide (le détecteur imprime
- *  alors tout en NOUVEAU : la perte de la baseline ne masque jamais un signal).
- * @param {string} [path] @returns {BaselineEntry[]} */
-export function loadDecisionsBaseline(path = DECISIONS_BASELINE_PATH) {
-  let texte;
-  try {
-    texte = readFileSync(path, 'utf8');
-  } catch {
-    return [];
-  }
-  return decisionsBaselineDe(texte);
-}
-
-/** La baseline nominative d'un TEXTE (le blob de l'index, au pre-commit) ; absent (`null`) ou
- *  illisible → liste vide, même contrat que `loadDecisionsBaseline`.
- * @param {string | null} texte @returns {BaselineEntry[]} */
-export function decisionsBaselineDe(texte) {
-  try {
-    const doc = JSON.parse(texte ?? 'null');
-    return Array.isArray(doc?.sites) ? doc.sites : [];
-  } catch {
-    return [];
-  }
-}
-
-const normPath = (/** @type {string} */ p) => String(p).replace(/\\/g, '/');
-
-/**
- * Signaux classés à partir de leur position dans le texte réellement scanné : une entrée range le
- * signal UNIQUE que porte la ligne de son ancre ; un signal que deux entrées revendiquent reste
- * NOUVEAU, et une entrée sans signal propre dans un fichier scanné est périmée.
- * @param {PlacedFinding[]} findings
- * @param {BaselineEntry[]} baseline
- * @param {ReadonlyMap<string, string>} textesScannes
- */
-export function partitionBaseline(findings, baseline, textesScannes) {
-  const scannes = new Map([...textesScannes].map(([fichier, texte]) => [normPath(fichier), texte]));
-  /** @type {Map<string, PlacedFinding[]>} */ const parFichier = new Map();
-  for (const signal of findings) {
-    const fichier = normPath(signal.file);
-    if (!parFichier.has(fichier)) parFichier.set(fichier, []);
-    parFichier.get(fichier).push(signal);
-  }
-
-  /** @type {Map<PlacedFinding, number[]>} */ const propositions = new Map();
-  for (const [index, entree] of baseline.entries()) {
-    const fichier = normPath(entree.fichier);
-    const signaux = parFichier.get(fichier);
-    const texte = scannes.get(fichier);
-    if (texte === undefined || !signaux || !entree.ancre) continue;
-    const [ligne] = positionsDesAncres(fichier, texte, [entree.ancre]).keys();
-    if (ligne === undefined) continue;
-    const porteurs = signaux.filter((signal) => !signal.horsBaseline && signal.line === ligne);
-    if (porteurs.length !== 1) continue;
-    if (!propositions.has(porteurs[0])) propositions.set(porteurs[0], []);
-    propositions.get(porteurs[0]).push(index);
-  }
-
-  const nouveaux = [];
-  const connus = [];
-  const touchees = new Set();
-  for (const finding of findings) {
-    const candidates = propositions.get(finding);
-    if (candidates?.length === 1) {
-      const index = candidates[0];
-      connus.push({ finding, entry: baseline[index] });
-      touchees.add(index);
-    } else {
-      nouveaux.push(finding);
-    }
-  }
-  const perimees = baseline.filter((entree, i) => !touchees.has(i) && scannes.has(normPath(entree.fichier)));
-  return { nouveaux, connus, perimees };
-}
-
-/**
- * Rendu texte du verdict : NOUVEAU en tête (la ligne à lire), BASELINE compacte ensuite (une ligne
- * par site), péremptions en dernier. Aucune section vide n'est imprimée ; liste vide = rien à dire.
- * @param {{ nouveaux: PlacedFinding[], connus: { finding: PlacedFinding, entry: BaselineEntry }[], perimees: BaselineEntry[] }} verdict
- * @returns {string[]} lignes prêtes à écrire
- */
-export function formatBaselineReport({ nouveaux, connus, perimees }) {
-  const out = [];
-  if (nouveaux.length) {
-    out.push(`NOUVEAU : ${nouveaux.length} signal(aux) hors baseline — traiter ou justifier :`);
-    for (const f of nouveaux) out.push(`  ${f.file}:${f.line} ${f.detail}`);
-  }
-  if (connus.length) {
-    out.push(`BASELINE (intentionnel) : ${connus.length} site(s)`);
-    const vus = new Set();
-    for (const { entry } of connus) {
-      const cle = `${entry.fichier}|${entry.motif}`;
-      if (vus.has(cle)) continue;
-      vus.add(cle);
-      out.push(`  ${entry.fichier} — ${entry.motif} (${entry.date}) : ${entry.raison}`);
-    }
-  }
-  for (const e of perimees) out.push(`baseline périmée — purger l'entrée : ${e.fichier} — ${e.motif} (${e.date}) — ancre « ${e.ancre} »`);
-  return out;
 }

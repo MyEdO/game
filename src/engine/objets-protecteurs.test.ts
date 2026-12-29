@@ -38,7 +38,7 @@ const cat = catalogueAvec({
     objet('argent', [{ op: 'immunitePsy', psychTypes: ['peur'] }]),
     objet('charme', [{ op: 'premierEvite', quoi: 'etat', etat: { id: 'extenue' }, periode: 'jour' }]),
     objet('coupe', [{ op: 'premierEvite', quoi: 'blessureCritique', periode: 'jour' }]),
-    objet('bague', [{ op: 'mitigateIncoming', mode: 'diviser', par: 2, groupe: { id: '$arg' } }], { specsSource: 'groupesDAppartenance' }),
+    objet('bague', [{ op: 'mitigateIncoming', mode: 'diviser', par: 2, groupe: { id: '$arg' } }], { specsSource: 'creaturesVisees' }),
     veste('veste'),
   ],
 });

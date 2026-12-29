@@ -8,10 +8,10 @@ Josef peut entraîner tout Personnage qui remplit toutes les conditions nécessa
 
 Plutôt grand, Josef mesure 1 m 77, et est doté d'une bonne musculature sous une couche généreuse de gras. Il fait remarquer avec amusement, à voix basse et avec un fort accent de classe ouvrière d'Altdorf, que sa forte corpulence le protège du froid, le soir sur la rivière. Sa longue barbe hirsute épouse la courbe de son énorme ventre. Josef affiche un tempérament jovial qui se lit dans ses yeux marron, et il aime être en bonne compagnie, surtout si cette compagnie lui offre à boire.
 
-|   | JOSEF QUARTJIN - CAPITAINE HUMAIN (ARGENT 5) |    |    |    |    |    |     |     |    |     |    |  |  |  |  |
-|---|----------------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|--|
-| M | CC                                           | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |  |
-| 4 | 48                                           | 38 | 55 | 48 | 42 | 43 | 39  | 30  | 24 | 48  | 15 |  |  |  |  |
+|   | JOSEF QUARTJIN - CAPITAINE HUMAIN (ARGENT 5) |    |    |    |    |    |     |     |    |     |    |
+|---|----------------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                                           | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4 | 48                                           | 38 | 55 | 48 | 42 | 43 | 39  | 30  | 24 | 48  | 15 |
 
 **Compétences :** Métier (Construction de bateaux) 49, Orientation 50, Ramer 64, Résistance à l'alcool 73, Savoir (Voies Fluviales) 45, Survie en extérieur 47, Voile 82
 
@@ -126,9 +126,9 @@ Il donne l'impression d'être impatient, incisif et méprisant, mais cerne très
 
 #### DOKTOR MAXMILLIAN SCHNIPPMESSER - DOCTEUR EN MÉDECINE HUMAIN (ARGENT 5)
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|--|
-| 4 | 28 | 39 | 30 | 29 | 33 | 34 | 50  | 55  | 45 | 44  | 11 |  |  |  |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 28 | 39 | 30 | 29 | 33 | 34 | 50  | 55  | 45 | 44  | 11 |
 
 **Compétences :** Charme 57, Calme 58, Conduite d'attelage 42, Escamotage 60, Évaluation 58, Guérison 70, Langue (Guilde) 65, Marchandage 49, Perception 46, Projectiles (Lancer) 44, Ragot 50, Recherche 60, Résistance 34, Résistance à l'alcool 34, Savoir (Anatomie 65, Remèdes 67), Soin aux animaux 60, Subornation 51
 
@@ -228,7 +228,6 @@ Luigi ne va nulle part sans ses deux « petits » cousins, Carlo et Furio. Ces d
 | Cuvette du Diable (La)58                                         | Potager100                                    |
 |                                                                  | Première victime (La)11                       |
 | E                                                                | Pris d'assaut84                               |
-|                                                                  |                                               |
 | Écurie des Chevaux de selle95<br>Écurie des cheveux d'attelage95 | Puits (Le) 95, 98                             |
 |                                                                  | Q                                             |
 | Et maintenant ?12                                                |                                               |
@@ -243,7 +242,6 @@ Luigi ne va nulle part sans ses deux « petits » cousins, Carlo et Furio. Ces d
 | Gardes du château (Les)84                                        | Reprendre la Tour65                           |
 | Gobelins (Les)46                                                 | Ruines (Les)94                                |
 | H                                                                | S                                             |
-|                                                                  |                                               |
 | Hangar à bateaux (Le)79                                          | Salle commune95                               |
 | Haute cour (La)100                                               | Salle de réunion97                            |
 | Hommes-oiseaux100                                                | Salle des banquets95                          |
@@ -253,68 +251,66 @@ Luigi ne va nulle part sans ses deux « petits » cousins, Carlo et Furio. Ces d
 | Il y a quelque chose en bas12                                    |                                               |
 
 <span id="page-146-0" data-folio="147"></span>
-| T                                     | U                                |  |
-|---------------------------------------|----------------------------------|--|
-| Tempête (La)87                        | Une Interruption malpolie39      |  |
-| Temple de Sigmar (Le)76               | Une Soirée enchantée130          |  |
-| Temple de Slaanesh (Le)106            | Une voix dans la nuit58          |  |
-| Tour à signaux (La) 27, 65            | Unterbaum58                      |  |
-| Tour d'Etelka (La)48                  |                                  |  |
-| Tour de garde centrale99              | W                                |  |
-| Tour de la sorcière (La)114           | Wittgendorf68                    |  |
-| Tour du capitaine (La)98              |                                  |  |
-| Tour sombre (La)103                   |                                  |  |
-|                                       |                                  |  |
-|                                       | PNJ                              |  |
-| Abeilles mutantes108                  | Josef Quartjin141                |  |
-| Adeptes de la Main Pourpre23          | Klaus le contremaître137         |  |
-| Alex Eisen128                         | Kratz124                         |  |
-| Astrit63                              | Kurt Kutzmann82                  |  |
-| Aynjulls Isembart36                   | Kurt von Wittgenstein110         |  |
-| Boulette Piedfoin53                   | Liane grimpante101               |  |
-| Brunhilde Gratten63                   | Liza Sauber22                    |  |
-| Brutagh le mutant88                   | Loups géants47                   |  |
-| Cadavre du Chaos (Le)75               | Ludwig von Wittgenstein104       |  |
-| Capitaine de la patrouille fluviale23 | Luigi Belladonna145              |  |
-| Carlo et Furio145                     | Matthias Blucher139              |  |
-| Champion Goule37                      | Max Wagner139                    |  |
-| Chats mutants113                      | Maxmillian Schnippmesser144      |  |
-| Chauves-souris géantes89              | Mendiants de Wittgendorf (Les)81 |  |
-| Choe dans la fosse (La)102            | Mineurs nains53                  |  |
-| Corrobreth le prêtre62                | Monstre de Wittgenstein (Le)116  |  |
-| Crakatz111                            | Mutant à fourrure verte80        |  |
-| Crap Raüdig60                         | Mutant à Tentacules21            |  |
-| Dame Ingrid von Wittgenstein112       | Mutant à tête de porc80          |  |
-| Dame Margritte von Wittgenstein116    | Mutant à trois yeux80            |  |
-| Démon mineur de Slaanesh106           | Mutant chèvre80                  |  |
-| Durak Dimholt52                       | Mutant décharné80                |  |
-| Elvyra Kleinestun22                   | Mutants (Les)21                  |  |
-| Équipage de la patrouille fluviale23  | Mutants à grandes oreilles80     |  |
-| Ernst Heidlemann36                    | Nuée de rats96                   |  |
-| Etelka Herzen35                       | Orgue du Chaos107                |  |
-| Fantôme invisible113                  | Otto Gerber129                   |  |
-| Frida Bismarck129                     | Rats géants89                    |  |
-| Fritz Carhingar,118                   | Ravisseurs22                     |  |
-| Garde123                              | Recrues de la Garde52            |  |
-| Georg Hegel98                         | Renate Hausier21                 |  |
-| Gobelins de la Gueule Tordue47        | Ruairi Roddy129                  |  |
-| Gor80                                 | Sangsue géante89                 |  |
-| Gorim Grandmarteau53                  | Sergent de la Garde123           |  |
-| Graulich le corbeau63                 | Sergent de la Garde52            |  |
-| Guerriers skavens (Les)120            | Serviteur humain96               |  |
-| Guerriers skavens60                   | Shif Doppler123                  |  |
-| Gueule (La)101                        | Sigrid83                         |  |
-| Gurda et Hanse52                      | Slagdarg118                      |  |
-| Hans-Peter Schiller143                | Slurd le majordome109            |  |
-| Harold et Stefan139                   | Squelettes (Wittgenstein)98      |  |
-| Hieronymus Blitzen142                 | Squelettes63                     |  |
-| Herbert Marcuse81                     | Thierry Ostend129                |  |
-| Hilda Eysenck83                       | Ulfhednar le Destructeur111      |  |
-| Hommes-oiseaux100                     | Vers fouetteurs88                |  |
-| Horde bestiale (La)80                 | Villageois humain52              |  |
-| Hors-la-loi83                         | Vorster le Doyen62               |  |
-| Ingénieur nain37                      | Zombies37                        |  |
-|                                       |                                  |  |
+| T                                     | U                                |
+|---------------------------------------|----------------------------------|
+| Tempête (La)87                        | Une Interruption malpolie39      |
+| Temple de Sigmar (Le)76               | Une Soirée enchantée130          |
+| Temple de Slaanesh (Le)106            | Une voix dans la nuit58          |
+| Tour à signaux (La) 27, 65            | Unterbaum58                      |
+| Tour d'Etelka (La)48                  |                                  |
+| Tour de garde centrale99              | W                                |
+| Tour de la sorcière (La)114           | Wittgendorf68                    |
+| Tour du capitaine (La)98              |                                  |
+| Tour sombre (La)103                   |                                  |
+|                                       | PNJ                              |
+| Abeilles mutantes108                  | Josef Quartjin141                |
+| Adeptes de la Main Pourpre23          | Klaus le contremaître137         |
+| Alex Eisen128                         | Kratz124                         |
+| Astrit63                              | Kurt Kutzmann82                  |
+| Aynjulls Isembart36                   | Kurt von Wittgenstein110         |
+| Boulette Piedfoin53                   | Liane grimpante101               |
+| Brunhilde Gratten63                   | Liza Sauber22                    |
+| Brutagh le mutant88                   | Loups géants47                   |
+| Cadavre du Chaos (Le)75               | Ludwig von Wittgenstein104       |
+| Capitaine de la patrouille fluviale23 | Luigi Belladonna145              |
+| Carlo et Furio145                     | Matthias Blucher139              |
+| Champion Goule37                      | Max Wagner139                    |
+| Chats mutants113                      | Maxmillian Schnippmesser144      |
+| Chauves-souris géantes89              | Mendiants de Wittgendorf (Les)81 |
+| Choe dans la fosse (La)102            | Mineurs nains53                  |
+| Corrobreth le prêtre62                | Monstre de Wittgenstein (Le)116  |
+| Crakatz111                            | Mutant à fourrure verte80        |
+| Crap Raüdig60                         | Mutant à Tentacules21            |
+| Dame Ingrid von Wittgenstein112       | Mutant à tête de porc80          |
+| Dame Margritte von Wittgenstein116    | Mutant à trois yeux80            |
+| Démon mineur de Slaanesh106           | Mutant chèvre80                  |
+| Durak Dimholt52                       | Mutant décharné80                |
+| Elvyra Kleinestun22                   | Mutants (Les)21                  |
+| Équipage de la patrouille fluviale23  | Mutants à grandes oreilles80     |
+| Ernst Heidlemann36                    | Nuée de rats96                   |
+| Etelka Herzen35                       | Orgue du Chaos107                |
+| Fantôme invisible113                  | Otto Gerber129                   |
+| Frida Bismarck129                     | Rats géants89                    |
+| Fritz Carhingar,118                   | Ravisseurs22                     |
+| Garde123                              | Recrues de la Garde52            |
+| Georg Hegel98                         | Renate Hausier21                 |
+| Gobelins de la Gueule Tordue47        | Ruairi Roddy129                  |
+| Gor80                                 | Sangsue géante89                 |
+| Gorim Grandmarteau53                  | Sergent de la Garde123           |
+| Graulich le corbeau63                 | Sergent de la Garde52            |
+| Guerriers skavens (Les)120            | Serviteur humain96               |
+| Guerriers skavens60                   | Shif Doppler123                  |
+| Gueule (La)101                        | Sigrid83                         |
+| Gurda et Hanse52                      | Slagdarg118                      |
+| Hans-Peter Schiller143                | Slurd le majordome109            |
+| Harold et Stefan139                   | Squelettes (Wittgenstein)98      |
+| Hieronymus Blitzen142                 | Squelettes63                     |
+| Herbert Marcuse81                     | Thierry Ostend129                |
+| Hilda Eysenck83                       | Ulfhednar le Destructeur111      |
+| Hommes-oiseaux100                     | Vers fouetteurs88                |
+| Horde bestiale (La)80                 | Villageois humain52              |
+| Hors-la-loi83                         | Vorster le Doyen62               |
+| Ingénieur nain37                      | Zombies37                        |
 
 <span id="page-147-0" data-folio="148"></span>
 **Mort sur le Reik :** Aide de jeux 1 **Mort sur le Reik :** Aide de jeux 2

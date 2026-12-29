@@ -21,23 +21,23 @@ Les soldats, en particulier les vétérans expérimentés ou plus astucieux, tra
 
 **Corde d'arc :** fabriquées en chanvre ou dans un type de ficelle similaire, les cordes d'arc ont tendance à se rompre, surtout aux moments critiques. Avoir quelques cordes de rechange sur soi est toujours une bonne idée. Les cordes de qualité se rompent moins souvent.
 
-| ÉQUIPEMENT |  |
-|------------|--|
+| ÉQUIPEMENT |
+|------------|
 
-| Objet                                      | Coût       | Enc | Disponibilité |  |
-|--------------------------------------------|------------|-----|---------------|--|
-| Boussole                                   | 10/–       | 0   | Limitée       |  |
-| Cartouchière                               | 6/–        | 1   | Commune       |  |
-| Chaudron instantané du<br>capitaine Braun  | 6/–        | 2   | Limitée       |  |
-| Corde d'arc                                | 4/–        | 0   | Commune       |  |
-| Étoupille                                  | 2 sc/mètre | 1   | Commune       |  |
-| Mèche                                      | 3 sc/mètre | 1   | Limitée       |  |
-| Peau de phoque                             | 30/–       | 1   | Limitée       |  |
-| Pierre à aiguiser                          | 2/6        | 0   | Commune       |  |
-| Plume d'autruche                           | 3/–        | 0   | Rare          |  |
-| Réchaud multicuisson du<br>capitaine Braun | 10/–       | 3   | Limitée       |  |
-| Sous-vêtements en soie                     | 1 CO       | 0   | Limitée       |  |
-| Théodolite                                 | 6 CO       | 3   | Exotique      |  |
+| Objet                                      | Coût       | Enc | Disponibilité |
+|--------------------------------------------|------------|-----|---------------|
+| Boussole                                   | 10/–       | 0   | Limitée       |
+| Cartouchière                               | 6/–        | 1   | Commune       |
+| Chaudron instantané du<br>capitaine Braun  | 6/–        | 2   | Limitée       |
+| Corde d'arc                                | 4/–        | 0   | Commune       |
+| Étoupille                                  | 2 sc/mètre | 1   | Commune       |
+| Mèche                                      | 3 sc/mètre | 1   | Limitée       |
+| Peau de phoque                             | 30/–       | 1   | Limitée       |
+| Pierre à aiguiser                          | 2/6        | 0   | Commune       |
+| Plume d'autruche                           | 3/–        | 0   | Rare          |
+| Réchaud multicuisson du<br>capitaine Braun | 10/–       | 3   | Limitée       |
+| Sous-vêtements en soie                     | 1 CO       | 0   | Limitée       |
+| Théodolite                                 | 6 CO       | 3   | Exotique      |
 
 **Étoupille :** une étoupille est une longueur de corde fine imprégnée de substances inflammables. Elle brûle lentement et régulièrement, fournissant ainsi une étincelle toute prête pour une arme à mèche. Elle est vendue au mètre et brûle au rythme d'environ trente centimètres par heure.
 
@@ -243,16 +243,16 @@ Un Personnage équipé d'un gantelet verrouillé ne lâche pas l'objet tenu dans
 
 #### TABLEAU DES ARMES DE BAGARRE
 
-| Arme                     | Prix | Enc | Disponibilité | Allonge     | Dégâts | Atouts et Défauts                                    |  |  |  |
-|--------------------------|------|-----|---------------|-------------|--------|------------------------------------------------------|--|--|--|
-| BAGARRE                  |      |     |               |             |        |                                                      |  |  |  |
-| Coup-de-poing            | 2/6  | 0   | Commune       | Personnelle | +BF +2 | –                                                    |  |  |  |
-| Gaffe                    | 6/–  | 0   | Commune       | Courte      | +BF +4 | Déstabilisante, Inoffensive                          |  |  |  |
-| Gantelet à pointes       | 2 CO | 1   | Limitée       | Personnelle | +BF +3 | Déséquilibrée, Empaleuse                             |  |  |  |
-| Gantelet verrouillé      | 1 CO | 1   | Limitée       | Personnelle | +BF +2 | Inoffensive                                          |  |  |  |
-| (2M) Lacet<br>étrangleur | 1/–  | 0   | Rare          | Personnelle | +BF +2 | Déséquilibrée, Enchevêtrement, Inoffensive,<br>Lente |  |  |  |
-| Mains nues               | N/A  | 0   | –             | Personnelle | +BF +0 | Inoffensive                                          |  |  |  |
-| Matraque                 | 1/–  | 0   | Rare          | Personnelle | +BF +1 | Assommante, Déséquilibrée, Inoffensive               |  |  |  |
+| Arme                     | Prix | Enc | Disponibilité | Allonge     | Dégâts | Atouts et Défauts                                    |
+|--------------------------|------|-----|---------------|-------------|--------|------------------------------------------------------|
+| BAGARRE                  |      |     |               |             |        |                                                      |
+| Coup-de-poing            | 2/6  | 0   | Commune       | Personnelle | +BF +2 | –                                                    |
+| Gaffe                    | 6/–  | 0   | Commune       | Courte      | +BF +4 | Déstabilisante, Inoffensive                          |
+| Gantelet à pointes       | 2 CO | 1   | Limitée       | Personnelle | +BF +3 | Déséquilibrée, Empaleuse                             |
+| Gantelet verrouillé      | 1 CO | 1   | Limitée       | Personnelle | +BF +2 | Inoffensive                                          |
+| (2M) Lacet<br>étrangleur | 1/–  | 0   | Rare          | Personnelle | +BF +2 | Déséquilibrée, Enchevêtrement, Inoffensive,<br>Lente |
+| Mains nues               | N/A  | 0   | –             | Personnelle | +BF +0 | Inoffensive                                          |
+| Matraque                 | 1/–  | 0   | Rare          | Personnelle | +BF +1 | Assommante, Déséquilibrée, Inoffensive               |
 
 <span id="page-97-0" data-folio="95"></span>
 
@@ -273,37 +273,37 @@ Toute arme à une main dotée de l'Atout *Défensive* peut être utilisée avec 
 
 **Brise-épée :** ces armes ont la forme d'une longue dague ou d'une solide épée courte. Leur lame est plus épaisse que celle d'une épée et plusieurs rainures profondes sont creusées dans la lame sur un côté. Ce style réduit beaucoup la puissance tranchante de l'arme, mais permet à un utilisateur doué d'attraper la lame d'un adversaire et de la garder prisonnière de la sienne.
 
-|                    |      |     | TABLEAU DES FLÉAUX |         |        |                                                      |  |  |
-|--------------------|------|-----|--------------------|---------|--------|------------------------------------------------------|--|--|
-| Arme               | Prix | Enc | Disponibilité      | Allonge | Dégâts | Atouts et Défauts                                    |  |  |
-| FLÉAU              |      |     |                    |         |        |                                                      |  |  |
-| Fléau              | 2 CO | 1   | Limitée            | Moyenne | +BF +5 | À Enroulement, Perturbante                           |  |  |
-| Fléau à grain      | 10/– | 1   | Commune            | Moyenne | +BF +3 | À Enroulement, Imprécise, Perturbante                |  |  |
-| (2M) Fléau d'armes | 3 CO | 2   | Rare               | Longue  | +BF +6 | À Enroulement, Épuisante, Percutante,<br>Perturbante |  |  |
+|                    |      |     | TABLEAU DES FLÉAUX |         |        |                                                      |
+|--------------------|------|-----|--------------------|---------|--------|------------------------------------------------------|
+| Arme               | Prix | Enc | Disponibilité      | Allonge | Dégâts | Atouts et Défauts                                    |
+| FLÉAU              |      |     |                    |         |        |                                                      |
+| Fléau              | 2 CO | 1   | Limitée            | Moyenne | +BF +5 | À Enroulement, Perturbante                           |
+| Fléau à grain      | 10/– | 1   | Commune            | Moyenne | +BF +3 | À Enroulement, Imprécise, Perturbante                |
+| (2M) Fléau d'armes | 3 CO | 2   | Rare               | Longue  | +BF +6 | À Enroulement, Épuisante, Percutante,<br>Perturbante |
 
-| TABLEAU DES ARMES DE PARADE |           |     |               |             |        |                                                                               |  |  |  |
-|-----------------------------|-----------|-----|---------------|-------------|--------|-------------------------------------------------------------------------------|--|--|--|
-| Arme                        | Prix      | Enc | Disponibilité | Allonge     | Dégâts | Atouts et Défauts                                                             |  |  |  |
-|                             | PARADE    |     |               |             |        |                                                                               |  |  |  |
-| Brise-épée                  | 1 CO 2/6  | 1   | Limitée       | Courte      | +BF +1 | Défensive, Piège-lame                                                         |  |  |  |
-| Cape                        | 10/–      | 1   | Commune       | Courte      | +BF +0 | Défensive, Immobilisante, Inoffensive                                         |  |  |  |
-| (2M) Filet lesté            | 1 CO 10/– | 1   | Rare          | Courte      | +BF +0 | À Enroulement, Défensive, Immobilisante,<br>Inoffensive, Lente, Protectrice 1 |  |  |  |
-| Main gauche                 | 1 CO      | 0   | Rare          | Très courte | +BF +2 | Défensive                                                                     |  |  |  |
+| TABLEAU DES ARMES DE PARADE |           |     |               |             |        |                                                                               |
+|-----------------------------|-----------|-----|---------------|-------------|--------|-------------------------------------------------------------------------------|
+| Arme                        | Prix      | Enc | Disponibilité | Allonge     | Dégâts | Atouts et Défauts                                                             |
+|                             | PARADE    |     |               |             |        |                                                                               |
+| Brise-épée                  | 1 CO 2/6  | 1   | Limitée       | Courte      | +BF +1 | Défensive, Piège-lame                                                         |
+| Cape                        | 10/–      | 1   | Commune       | Courte      | +BF +0 | Défensive, Immobilisante, Inoffensive                                         |
+| (2M) Filet lesté            | 1 CO 10/– | 1   | Rare          | Courte      | +BF +0 | À Enroulement, Défensive, Immobilisante,<br>Inoffensive, Lente, Protectrice 1 |
+| Main gauche                 | 1 CO      | 0   | Rare          | Très courte | +BF +2 | Défensive                                                                     |
 
 <span id="page-98-0" data-folio="96"></span>
-| TABLEAU DES ARMES D'HAST      |      |     |               |              |        |                                                 |  |  |  |
-|-------------------------------|------|-----|---------------|--------------|--------|-------------------------------------------------|--|--|--|
-| Arme                          | Prix | Enc | Disponibilité | Allonge      | Dégâts | Atouts et Défauts                               |  |  |  |
-| ARMES D'HAST                  |      |     |               |              |        |                                                 |  |  |  |
-| (2M) Ahlspiess                | 2 CO | 2   | Limitée       | Très longue  | +BF +3 | Empaleuse, Perforante                           |  |  |  |
-| (2M) Attrape-coquin           | 2 CO | 3   | Rare          | Longue       | +BF +2 | Défensive, Immobilisante                        |  |  |  |
-| (2M) Bâton                    | 3/–  | 2   | Commune       | Longue       | +BF +4 | Assommante, Défensive                           |  |  |  |
-| (2M) Hache d'armes            | 2 CO | 3   | Limitée       | Longue       | +BF +4 | Taille ou Empaleuse ou Assommante,<br>Défensive |  |  |  |
-| (2M) Hallebarde               | 2 CO | 3   | Commune       | Longue       | +BF +4 | Défensive, Taille ou Empaleuse                  |  |  |  |
-| (2M) Lance                    | 15/– | 2   | Commune       | Très longue  | +BF +4 | Empaleuse                                       |  |  |  |
-| (2M) Pertuisane/Fauchard 2 CO |      | 3   | Limitée       | Longue       | +BF +4 | Défensive, Empaleuse ou Taillade (2A)           |  |  |  |
-| (2M) Pique                    | 18/– | 4   | Rare          | Considérable | +BF +4 | Empaleuse                                       |  |  |  |
-| (2M) Serpe de guerre          | 2 CO | 3   | Limitée       | Longue       | +BF +4 | Défensive, Taille ou Déstabilisante             |  |  |  |
+| TABLEAU DES ARMES D'HAST      |      |     |               |              |        |                                                 |
+|-------------------------------|------|-----|---------------|--------------|--------|-------------------------------------------------|
+| Arme                          | Prix | Enc | Disponibilité | Allonge      | Dégâts | Atouts et Défauts                               |
+| ARMES D'HAST                  |      |     |               |              |        |                                                 |
+| (2M) Ahlspiess                | 2 CO | 2   | Limitée       | Très longue  | +BF +3 | Empaleuse, Perforante                           |
+| (2M) Attrape-coquin           | 2 CO | 3   | Rare          | Longue       | +BF +2 | Défensive, Immobilisante                        |
+| (2M) Bâton                    | 3/–  | 2   | Commune       | Longue       | +BF +4 | Assommante, Défensive                           |
+| (2M) Hache d'armes            | 2 CO | 3   | Limitée       | Longue       | +BF +4 | Taille ou Empaleuse ou Assommante,<br>Défensive |
+| (2M) Hallebarde               | 2 CO | 3   | Commune       | Longue       | +BF +4 | Défensive, Taille ou Empaleuse                  |
+| (2M) Lance                    | 15/– | 2   | Commune       | Très longue  | +BF +4 | Empaleuse                                       |
+| (2M) Pertuisane/Fauchard 2 CO |      | 3   | Limitée       | Longue       | +BF +4 | Défensive, Empaleuse ou Taillade (2A)           |
+| (2M) Pique                    | 18/– | 4   | Rare          | Considérable | +BF +4 | Empaleuse                                       |
+| (2M) Serpe de guerre          | 2 CO | 3   | Limitée       | Longue       | +BF +4 | Défensive, Taille ou Déstabilisante             |
 
 **Cape :** certains experts en escrime et en parade recommandent de garder une cape en tissu épais sous la main. Si vous l'enroulez autour de votre bras, vous pouvez l'utiliser pour distraire vos adversaires ou pour détourner leurs attaques. Vous pouvez même la jeter sur un opposant dans l'espoir qu'il s'empêtre dans ses plis. Cependant, les capes sont peu adaptées aux attaques d'entrave. Quand vous effectuez un Test pour savoir si un ennemi s'empêtre dans une cape, la cape est considérée comme ayant une Force de 25.
 
@@ -441,9 +441,9 @@ Il existe des variantes par région et par régiment de ces pratiques. Des maté
 
 **Hache-arquebuse :** comme son nom l'indique, cette arme combine une arquebuse et une hache. Elle peut être utilisée soit comme l'une, soit comme l'autre. Cependant, si elle est maniée comme hache alors qu'elle est chargée, une Maladresse décharge l'arme dans le corps de l'utilisateur.
 
-| TABLEAUX DES ARMES À POUDRE À CANON |  |  |  |
-|-------------------------------------|--|--|--|
-|-------------------------------------|--|--|--|
+| TABLEAUX DES ARMES À POUDRE À CANON |
+|-------------------------------------|
+|-------------------------------------|
 
 | Arme                          | Prix  | Enc | Disponibilité | Portée | Dégâts | Atouts et Défauts                                    |
 |-------------------------------|-------|-----|---------------|--------|--------|------------------------------------------------------|

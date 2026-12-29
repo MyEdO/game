@@ -33,7 +33,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
   desc: 'Duel de deux coques en mer ouverte (échelle MER 10 m/case).',
   size: [24, 14],
   terrain: 'eau',
-  metresPerTile: 10, // MDG 13 l.362 : 1 point de Distance = 10 m → 1 case ; portées 50/75/150 m = 5/7,5/15 cases
+  metresPerTile: 10, // MDG 13 l.361 : 1 point de Distance = 10 m → 1 case ; portées 50/75/150 m = 5/7,5/15 cases
   heroStart: [2, 7],
   startMessage:
     { texte: 'Barre à toi ! Tu tiens la barre du navire — manœuvre, puis ordonne la bordée. Ton équipage sert les canons et la ' +

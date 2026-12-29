@@ -4,7 +4,7 @@ import { cliquerAuClavier, jeuDuClic } from '../kit/elements';
 import { avancerLeNombre } from '../kit/personnageDeScene';
 import { installerLesListesAChoisir } from '../kit/saisies';
 import { ficheDuCatalogue, type FicheDuCatalogue } from './ficheDePnj';
-import { combatOuvert } from './ecranDeCombat';
+import { combatOuvert } from './combatALEcran';
 import { VIE_DE_LA_PAGE } from './page';
 
 export interface SaisieDAtelier {

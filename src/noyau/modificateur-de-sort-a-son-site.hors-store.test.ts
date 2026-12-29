@@ -1,6 +1,6 @@
 /**
  * Un modificateur de Test posé par un Sort, à chaque site du noyau : le contexte que le site pose, la partie adverse, la
- * cible du Sort, et le modificateur que le premier jet de sa portée éteint. LDB 46 l.179-190 ; LDB 21 l.31 ; VDM 04 l.426 ;
+ * cible du Sort, et le modificateur que le premier jet de sa portée éteint. LDB 46 l.179-189 ; LDB 21 l.31 ; VDM 04 l.426 ;
  * VDM 07 l.439 ; VDM 08 l.548 ; VDM 11 l.475, l.489
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -86,7 +86,7 @@ describe('le contexte que pose chaque site', () => {
     expect(ecart(cible, () => poser('h1', contre('frenesie')))).toBe(10);
   });
 
-  it('percevoir les Vents par la Seconde vue (LDB 46 l.179-190)', () => {
+  it('percevoir les Vents par la Seconde vue (LDB 46 l.179-189)', () => {
     const cible = () => {
       lu('h1').talents = [{ talentId: 'seconde-vue', times: 1 }];
       tirerLesVents(banc.getState, banc.setState);

@@ -146,12 +146,12 @@ test('2026-08-28-l1b-12a-entite-type.mjs : `steam-breakdown.json` à `id` au ran
   assert.notEqual(fs.readFileSync(cible, 'utf8'), avant, 'fichier inchangé alors que `id` restait au rang 2');
 });
 
-test('2026-09-02-1680-props-provenance.mjs : une entrée à `cover` privée de `maison` EST migrée', (t) => {
+test('2026-09-02-1680-props-provenance.mjs : une entrée à `cover` sans provenance EST migrée', (t) => {
   let vise = null;
   const { racine, cible, avant } = depotJetable('props.json', (doc) => doc.map((e) => {
     if (vise || !e || e.cover === undefined || typeof e.maison !== 'string') return e;
     vise = e.id;
-    const { maison: _absente, ...reste } = e;
+    const { maison: _absente, source: _folio, ...reste } = e;
     return reste;
   }));
   t.after(() => efface(racine));

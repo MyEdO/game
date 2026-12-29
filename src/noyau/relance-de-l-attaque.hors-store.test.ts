@@ -718,7 +718,7 @@ describe('le double d’un tir se lit sur le Test joué (LDB 13 l.183 ; LDB 14 l
     ['manqué par la seule pénalité : un Test raté', 60, 6, undefined, 'echec:autre'],
     ['réussi, paré par la seule pénalité : un Test réussi, au DR du Test joué', 70, 2, undefined, 'reussite:nul'],
     ['dans le tas, réussi par le seul bonus : un Test réussi, à 0 DR', 88, 6, { aTrois: true, dansLeTas: true }, 'reussite:nul'],
-  ] as const)('l’issue du Test du tireur, %s (LDB 17 l.81 ; LDB 14 l.106, l.116 ; MSRC 16 l.152)', (_n, de, cases, geste, attendue) => {
+  ] as const)('l’issue du Test du tireur, %s (LDB 17 l.81 ; LDB 14 l.106, l.116 ; MSRC 16 l.146)', (_n, de, cases, geste, attendue) => {
     const banc = attaqueOuverte(ARC, cases, {}, { ...geste, catalogue: CAT_ISSUES, tireur: { talents: [{ talentId: ISSUES, times: 1 }] } as Partial<Combatant> });
     imposerLesD100(de, 20);
     lancerLAttaque(banc.getState());

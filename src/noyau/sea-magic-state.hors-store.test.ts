@@ -1,5 +1,5 @@
 /**
- * #337 — filage FINAL de la Magie des mers (MDG 02 l.178-186) : le moteur pur (`resolveCasting`,
+ * #337 — filage FINAL de la Magie des mers (MDG 02 l.177-185) : le moteur pur (`resolveCasting`,
  * `evaluateCasting`) sait déjà tout (`domainAttributes.test.ts`) ; ici on vérifie le CÂBLAGE côté state — `seaMagicContext` (`combatOrParty.ts`) fournit `{ atSea, wind }`
  * à l'Incantation (`jetLancer('incantation')`) et à l'étape de Focalisation de la cascade (`etapeDeFocalisation`), dont
  * le doublement de Ghyran et l'exception Harmonisation aethyrique de Vie.
@@ -43,7 +43,7 @@ function freshCastState(w: Combatant, travelPlan: unknown = null): void {
 }
 
 describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
-  describe('Cieux (Azyr, MDG 02 l.184) — resolveCasting via jetLancer@cascade : le DR bouge selon le vent', () => {
+  describe('Cieux (Azyr, MDG 02 l.183) — resolveCasting via jetLancer@cascade : le DR bouge selon le vent', () => {
     const spellId = 'arc-de-t-essla'; // Domaine Cieux
 
     function castSl(w: Combatant, travelPlan: unknown): number {
@@ -88,7 +88,7 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
     });
   });
 
-  describe('Cieux (Azyr, MDG 02 l.184) — resolveMagicMissile via jetLancer@cascade (#337, dernier reliquat) : le DR bouge selon le vent', () => {
+  describe('Cieux (Azyr, MDG 02 l.183) — resolveMagicMissile via jetLancer@cascade (#337, dernier reliquat) : le DR bouge selon le vent', () => {
     const spellId = 'arc-de-t-essla'; // Domaine Cieux, Projectile magique (LDB 46 l.101 : le Projectile EST le Test d'Incantation)
 
     function missileSl(w: Combatant, travelPlan: unknown): number {
@@ -121,7 +121,7 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
     });
   });
 
-  describe('Cieux (Azyr, MDG 02 l.184) — le jet re-dérivé garde le vent', () => {
+  describe('Cieux (Azyr, MDG 02 l.183) — le jet re-dérivé garde le vent', () => {
     const spellId = 'arc-de-t-essla';
     const vent = (v: string) => ({ mode: 'mer', sea: { weather: { vent: v } } });
 
@@ -165,7 +165,7 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
     });
   });
 
-  describe('Vie (Ghyran, MDG 02 l.186) — l’étape de Focalisation en mer', () => {
+  describe('Vie (Ghyran, MDG 02 l.185) — l’étape de Focalisation en mer', () => {
     /** Sort d'Arcane de Vie de la fixture, à NI 7. */
     const SORT_DE_VIE = 'sort-de-vie-de-la-fixture';
     const NI = 7;
@@ -204,7 +204,7 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
       return { dr: l.focus?.dr, reserve: l.items?.[0]?.niReserve };
     }
 
-    it('en mer, les DR du Round sont doublés, au dé naturel comme au dé saisi (MDG 02 l.186 ; LDB 12 l.174)', () => {
+    it('en mer, les DR du Round sont doublés, au dé naturel comme au dé saisi (MDG 02 l.185 ; LDB 12 l.174)', () => {
       const cible = cibleDuTest(VALEUR, 'intermediaire');
       for (const de of [1, 10, 20]) {
         const { success, sl, isDouble } = evaluateTest(de, cible);
@@ -213,7 +213,7 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
       }
     });
 
-    it('en mer avec malepierre, le dé saisi rend le DR et la réserve du dé naturel (MDG 02 l.186 ; LDB 46 l.173 ; VDM 02 l.165)', () => {
+    it('en mer avec malepierre, le dé saisi rend le DR et la réserve du dé naturel (MDG 02 l.185 ; LDB 46 l.173 ; VDM 02 l.165)', () => {
       const pierre = [{ uid: 'pierre-de-la-fixture', label: 'Pierre de la fixture', qualities: [], niPerGram: 30 }] as never;
       for (const de of [1, 10, 20]) {
         const naturel = roundAuDe(de, 'naturel', { mode: 'mer' }, pierre, CAT_VDM);
@@ -249,7 +249,7 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
       expect(j).not.toMatch(/Incantation Imparfaite Majeure/);
     });
 
-    it('AVEC Harmonisation aethyrique, en mer : lance quand même sur le tableau des MINEURES (MDG 02 l.186)', () => {
+    it('AVEC Harmonisation aethyrique, en mer : lance quand même sur le tableau des MINEURES (MDG 02 l.185)', () => {
       expect(focalisationCritique(HARMONISATION, { mode: 'mer' })).toMatch(/Incantation Imparfaite Mineure/);
     });
   });

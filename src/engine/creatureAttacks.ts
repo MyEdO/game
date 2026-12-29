@@ -148,7 +148,7 @@ const enSequence = (etapes: FluxDeManoeuvre[]): FluxDeManoeuvre => (etapes.lengt
 /** La feuille `feuille` des Dégâts suivie des règles du Type : chaque tranche sous la porte d'Immunité de son
  *  Type de Dégâts, les tranches voisines d'un même Type dans une seule feuille, dans l'ordre (les règles
  *  lisent les Blessures subies, `woundsDealt`), les effets d'une tranche après ses ops. Les Dégâts d'un Type
- *  composé n'ont pas de Type. LDB 85 l.174, l.326-328 ; EDOC 13 l.237 ; VDM 10 l.153 ; LDB 51 l.17 */
+ *  composé n'ont pas de Type. LDB 85 l.174, l.326-328 ; EDOC 13 l.237 ; VDM 10 l.152 ; LDB 51 l.17 */
 function feuilleTypee(feuille: NoeudDOpsDeManoeuvre, tranches: Tranche[]): FluxDeManoeuvre {
   const fusion = tranches.filter((tr) => tr.ops.length || tr.effects).reduce<Tranche[]>((acc, tr) => {
     const der = acc[acc.length - 1];

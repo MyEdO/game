@@ -6,7 +6,7 @@ The dwarfs venerate their ancient ancestors, valuing tradition above all else. T
 
 In addition to the oldest ancestor gods, dwarfs also revere the founders of local clans as guardian deities.
 
-#### **Dwarf Priests**
+### **Dwarf Priests**
 
 Those dedicating themselves to the cults of the ancestor gods do not use the Nun, Priest, or Warrior Priest Careers, as dwarfs have a very different relationship with their gods, seeking to emulate them rather than worship or appease them.
 
@@ -24,6 +24,6 @@ The wood elves take a much more balanced approach and have temples and shrines t
 
 According to elven theologians, the deities of this pantheon are the true gods, and those worshipped by other species are simply pale reflections of the elven originals.
 
-#### **Elven Priests**
+### **Elven Priests**
 
 Both high elves and wood elves have priesthoods for the gods, but they do not have Blessings and Miracles. Elves do not believe the gods manifest in this fashion, and instead see magic as a gift from the gods. Because of this, if you wish to be an elven priest, use the Wizard Career, and choose from an appropriate Lore to represent the magic your god has gifted you. So, a priest of Kurnous would specialise in the Lore of Beasts, a worshipper of Isha in the Lore of Life, and devotees of Asuryan in the Lore of Light or Fire.

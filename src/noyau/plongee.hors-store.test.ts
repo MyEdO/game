@@ -1,6 +1,6 @@
 /**
  * Un véhicule sous la surface, sans code qui le nomme : plonger, avancer, remonter, qui l'atteint, sa coque sous la pression, sa
- * traversée par pas de dix minutes. DPG 30 l.107-119 ; MDG 13 l.651 ; MDG 16 l.17 ; #7491
+ * traversée par pas de dix minutes. DPG 30 l.107-119 ; MDG 13 l.649 ; MDG 16 l.17 ; #7491
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';

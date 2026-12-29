@@ -42,7 +42,7 @@ export function mitigationDuCoup(weapon: Weapon | undefined, target: Combatant, 
  * Blessures infligées par un coup : `totalDamage` (Dégâts d'arme + DR + qualités) moins le Bonus
  * d'Endurance et les PA EFFECTIFS à la `location` (armure portée/naturelle + `extraAP`, dont `paMagiquesDuCoup`, matériau
  * ignoré PUIS retrait plat, LDB 62 l.270). `minWounds` = plancher (1 pour un PERSONNAGE — garantit
- * Robuste LDB 10 ; 0 pour un NAVIRE, MDG 13 l.605 : un coup trop faible peut ricocher sur la coque).
+ * Robuste LDB 10 ; 0 pour un NAVIRE, MDG 13 l.603 : un coup trop faible peut ricocher sur la coque).
  *
  * STRUCTURE de siège (ADE II 8) : on greffe l'Atout Siège data-driven (cf. `engine/structures`). Une arme
  * IMPARABLE (Résistant/Impénétrable/Bélier hors-porte) inflige 0 ; sinon le TOTAL de Dégâts est doublé par
@@ -106,7 +106,7 @@ export function woundsFromHit(
   return blessuresInfligeesPar(attaquant, target, blessures, cat);
 }
 
-/** `arme` est-elle un objet qui vient à bout d'une porte ou d'un mur (`dissoutLObstacle`). VDM 03 l.752 */
+/** `arme` est-elle un objet qui vient à bout d'une porte ou d'un mur (`dissoutLObstacle`). VDM 03 l.750 */
 export function dissoutLObstacle(actor: Combatant, arme: Weapon | undefined): boolean {
   const objet = arme && objetSourceDeLArme(actor, arme);
   return !!objet && itemCapability(objet, 'dissoutLObstacle');

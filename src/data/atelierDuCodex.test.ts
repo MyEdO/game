@@ -463,7 +463,7 @@ describe('mutationTables — références et couverture dans la transaction de l
     id: 'table-de-corruption-3915',
     type: 'mutationTables' as const,
     label: 'Table de test',
-    maison: 'Table de test',
+    maison: 'Table de test', source: { book: 'livre-de-base', page: 1 },
     die: { n: 1, sides: 20 },
   };
   const rangs = [
@@ -473,7 +473,7 @@ describe('mutationTables — références et couverture dans la transaction de l
 
   beforeEach(() => {
     const mutations = [premierId, secondId].map((id) => ({
-      id, type: 'mutations' as const, label: id, maison: 'Mutation de test', desc: 'Mutation de test.', kind: 'physique' as const,
+      id, type: 'mutations' as const, label: id, maison: 'Mutation de test', source: { book: 'livre-de-base', page: 1 }, desc: 'Mutation de test.', kind: 'physique' as const,
     }));
     setDataset('mutations', [...datasetArray('mutations'), ...mutations]);
     setDataset('mutationTables', [...datasetArray('mutationTables'), { ...table, entries: rangs.map((r) => jugerSousCatalogue(catalogueDuProcessus(), () => rangee.parse(r))) }]);

@@ -176,7 +176,7 @@ describe('Distorsion temporelle (VDM 04 l.349)', () => {
   });
 });
 
-describe('Vitesse de Lykos (VDM 09 l.501)', () => {
+describe('Vitesse de Lykos (VDM 09 l.500)', () => {
   const tue = (enCombat = true, cause: object = { genre: 'effet' }) => {
     const b = ouvrir('4e', [pion('e1', 'ennemi', 9), mage(), pion('ami', 'heros', 1), loin()], enCombat);
     lancer(b, 'vitesse-de-lykos');

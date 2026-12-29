@@ -31,10 +31,10 @@ Ces trois animaux sont utilisés comme montures par les classes rurales inférie
 Les ânes et les mules possèdent souvent le Trait Entêté, qui augmente leur score de FM de +20 et nécessite un Test opposé de **Chevaucher** ou de **Conduite d'attelage/Force Mentale** chaque fois que le cavalier ou le conducteur doit maîtriser l'animal. Si le Test est un échec, l'animal s'arrête net et refuse d'aller plus loin. Il peut être incité à avancer par un Test de **Chevaucher** réussi auquel s'oppose la **Force Mentale** de la créature, ou un Test opposé d'**Emprise sur les animaux** si quelqu'un le dirige par la bride. Dans les deux cas, il ne peut pas aller plus vite que la moitié de la vitesse de marche.
 
 
-| CHEVAL DE TRAIT |    |    |    |    |    |    |     |     |    |     |    |  |
-|-----------------|----|----|----|----|----|----|-----|-----|----|-----|----|--|
-| M               | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |
-| 5               | 25 | -  | 45 | 45 | 17 | 25 | -   | 10  | 10 | 20  | 26 |  |
+| CHEVAL DE TRAIT |    |    |    |    |    |    |     |     |    |     |    |
+|-----------------|----|----|----|----|----|----|-----|-----|----|-----|----|
+| M               | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 5               | 25 | -  | 45 | 45 | 17 | 25 | -   | 10  | 10 | 20  | 26 |
 
 <span id="page-23-0" data-folio="23"></span>**Traits :** Arme +7, Dressé (Dompté, Monture, Trait), Foulée (Quadrupède), Nerveux, Taille (Grande)
 
@@ -112,9 +112,9 @@ Les plus grands chevaux de guerre, parfois appelés « destriers », sont monté
 <sup>\*</sup> Ce prix peut doubler ou tripler en temps de guerre ou de tension, lorsque personne ne désire se séparer de son équipement martial.
 
 
-|  |  | MOUVEMENT POUR LES MONTURES |  |
-|--|--|-----------------------------|--|
-|--|--|-----------------------------|--|
+| MOUVEMENT POUR LES MONTURES |
+|-----------------------------|
+|-----------------------------|
 
 <span id="page-25-0" data-folio="25"></span>
 
@@ -256,12 +256,12 @@ La plupart de ces mésaventures entraînent un accident si le véhicule se dépl
 
 ### PROBLÈMES DE VÉHICULE
 
-| 1d100 | Résultat      |  |
-|-------|---------------|--|
-| 01-50 | Incontrôlable |  |
-| 51-79 | Endommagé     |  |
-| 80-95 | Cassé         |  |
-| 96-00 | Accident      |  |
+| 1d100 | Résultat      |
+|-------|---------------|
+| 01-50 | Incontrôlable |
+| 51-79 | Endommagé     |
+| 80-95 | Cassé         |
+| 96-00 | Accident      |
 
 #### **Accident**
 

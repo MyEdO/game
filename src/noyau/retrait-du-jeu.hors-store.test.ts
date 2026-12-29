@@ -1,6 +1,6 @@
 /**
  * LE RETRAIT DU JEU qu'un Sort inflige : l'absent n'est ni visé ni compté vaincu, et revient à sa place au terme dit, par la dissipation,
- * l'incantation suivante ou la mort du lanceur. Sorts de fixture. VDM 06 l.403-405 ; VDM 07 l.260 ; VDM 09 l.383-391
+ * l'incantation suivante ou la mort du lanceur. Sorts de fixture. VDM 06 l.403-405 ; VDM 07 l.260 ; VDM 09 l.382-390
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
@@ -86,7 +86,7 @@ describe('l’absent', () => {
   });
 });
 
-describe('le combat attend qui revient en Rounds (VDM 09 l.385-391)', () => {
+describe('le combat attend qui revient en Rounds (VDM 09 l.384-390)', () => {
   it('seul adversaire absent deux Rounds : le combat dure, il revient à sa case et dans l’ordre du tour, puis subit le retour', () => {
     const ordre = [...g().battle!.order];
     lancer('mage', DEUX_ROUNDS, 'brute');
@@ -146,7 +146,7 @@ describe('jusqu’à l’incantation suivante (VDM 07 l.260)', () => {
   });
 });
 
-describe('la sortie du Labyrinthe de Cristal (VDM 09 l.383-391)', () => {
+describe('la sortie du Labyrinthe de Cristal (VDM 09 l.382-390)', () => {
   const detenus = () => g().detenus.map((d) => [d.heros.id, d.terme]);
   /** Le tour de la proie s'achève, et son d10 de sortie tombe à `d10`. */
   const sortir = (d10: number): void => lesDesA(d10, 50, () => { passerLeRound(); draineCascade(g, 20); });
@@ -209,7 +209,7 @@ describe('la sortie du Labyrinthe de Cristal (VDM 09 l.383-391)', () => {
   });
 });
 
-describe('hors de la rencontre (VDM 06 l.405 ; VDM 09 l.390)', () => {
+describe('hors de la rencontre (VDM 06 l.405 ; VDM 09 l.389)', () => {
   const retenus = () => g().detenus.map((d) => [d.heros.id, 'horsDuMonde' in d, d.terme]);
   const enCampagne = (): void => banc.setState({ party: ['mage', 'ami'].map((id) => structuredClone(lu(id)) as Combatant), scene: emptyScene('scene-du-retrait', 12, 12) } as never);
   const finirLeCombat = (issue: 'victoire' | 'fuite'): void => { expect(g().battle!.over).toBe(issue); banc.actions.fenetreFermer(issue); };

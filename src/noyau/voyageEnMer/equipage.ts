@@ -48,7 +48,7 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
     type: testTypeId, titulaires, aBord: party, sense: opts.sense, difficulte: () => difficulty, pont: () => pont, avaries: { ...ship, conditions: [] },
     // « Bouteur »/« Gréement de course » : MSRC 12 l.66/140 ; Test de Navigation = Compétence de propulsion, MDG 13 l.17-19, l.119.
     surLaBarre: testType?.steering ? navalNavTestModLines(hullNavalTraits(ship, catalogue), catalogue) : [],
-    // MDG 13 l.754 ; op `navireMod`, MDG 15 l.152
+    // MDG 13 l.752 ; op `navireMod`, MDG 15 l.151
     drEnPlus: drDuCritiqueAuTestDEquipage(ship, testTypeId, catalogue) + (testType?.steering ? sommeDesModificateurs(get().vessel?.modificateurs, get().gameTime, 'manDR') : 0),
   });
   const modsDR = [

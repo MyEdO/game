@@ -15,7 +15,7 @@ const TEST_A_MAINS_NUES = { skill: { id: 'corps-a-corps', spec: 'bagarre' } } as
 
 /** Armes que le héros peut choisir pour enfoncer : EDO 11 l.93 ; décision de l'orchestrateur (2026-11-03,
  *  #3059) : toute arme de corps à corps tenue, au choix du joueur ; et tout objet qu'il porte et qui dissout l'obstacle
- *  (VDM 03 l.752). */
+ *  (VDM 03 l.750). */
 export function armesDEnfoncement(actor: Combatant, cat: Catalogue): Weapon[] {
   return [
     ...actor.weapons.filter((w) => w.type === 'melee' && !w.unarmed && !w.natural && !!w.uid),

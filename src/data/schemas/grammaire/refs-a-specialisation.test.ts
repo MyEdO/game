@@ -39,15 +39,9 @@ function objetsASpecNonMarques(racines: readonly unknown[], nomDeRacine: (rang: 
 const RACINES = [...DEFS_DE_DOCUMENT.map((d) => d.schema), ...Object.values(OP_DEFS)];
 const nomDeRacine = (rang: number): string => DEFS_DE_DOCUMENT[rang]?.file ?? `op ${Object.keys(OP_DEFS)[rang - DEFS_DE_DOCUMENT.length]}`;
 
-/** STOCK : chaque site encore hors de la fabrique, et ce qui le solde. Une entrée de plus ou périmée rougit. */
-const STOCK: Readonly<Record<string, string>> = {
-  // `talentRefSchema` (`id` en `idDe('talent', …, { nue: true })`) : réf de Talent de statbloc, `refOuSpec('talent', { times })` à régime `choix`.
-  'creatures.json [].talents[]': '#1621',
-};
-
 describe('objets `{ id, spec }` du registre', () => {
-  it('chacun est une référence à spécialisation, hors du stock', () => {
-    expect(objetsASpecNonMarques(RACINES, nomDeRacine).sort()).toEqual(Object.keys(STOCK).sort());
+  it('chacun est une référence à spécialisation', () => {
+    expect(objetsASpecNonMarques(RACINES, nomDeRacine)).toEqual([]);
   });
 
   it('la Compétence d’une facilitation, de l’attaquant d’un Test opposé et d’une Condition `skill` résolvent au catalogue', () => {

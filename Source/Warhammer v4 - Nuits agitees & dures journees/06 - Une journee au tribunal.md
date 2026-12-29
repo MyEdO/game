@@ -362,13 +362,13 @@ Si vous avez besoin de profils pour tout autre membre du personnel d'Eberhardt v
 
 Un groupe de rançonneurs employés par Alfonzo Kappan planifie une évasion explosive pour leur boss. Toute l'intelligence qui leur manque, ils la compensent avec de l'enthousiasme et de l'ignorance.
 
-| LES RANÇONNEURS DE KAPPAN - VOYOU (BRONZE 3) |  |
-|----------------------------------------------|--|
-|----------------------------------------------|--|
+| LES RANÇONNEURS DE KAPPAN - VOYOU (BRONZE 3) |
+|----------------------------------------------|
+|----------------------------------------------|
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|
-| 4 | 45 | 37 | 50 | 54 | 32 | 34 | 28  | 25  | 43 | 31  | 19 |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 45 | 37 | 50 | 54 | 32 | 34 | 28  | 25  | 43 | 31  | 19 |
 
 **Traits :** Arme (Matraque) +9, Armure (Cuirs) 1, *Coriace*
 
@@ -387,10 +387,10 @@ Orphelin le plus prometteur de sa génération, élevé par l'Ordre flagellant d
 
 Bien qu'il affiche une cinquantaine bien avancée, Matthias est physiquement toujours solide et sa volonté est plus forte encore. Son dos est un treillis de cicatrices gagnées grâce à des décennies de purification de son âme par la douleur sacrée.
 
-|   | MATTHIAS HUBKIND - RÉPURGATEUR (ARGENT 3) |    |    |    |    |    |     |     |    |     |    |  |  |  |  |
-|---|-------------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|--|
-| M | CC                                        | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |  |
-| 4 | 55                                        | 51 | 43 | 46 | 38 | 27 | 27  | 35  | 58 | 37  | 29 |  |  |  |  |
+|   | MATTHIAS HUBKIND - RÉPURGATEUR (ARGENT 3) |    |    |    |    |    |     |     |    |     |    |
+|---|-------------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                                        | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4 | 55                                        | 51 | 43 | 46 | 38 | 27 | 27  | 35  | 58 | 37  | 29 |
 
 **Compétences :** Calme 73, Charme 47, Chevaucher (Cheval) 37, Corps-à-corps (Bagarre) 75, Corps-à-corps (Base) 65, Esquive 45, Guérison 55, Intimidation 63, Intuition 63, Langue (Classique) 50, Langue (Khazalid) 43, Perception 48, Projectiles (Poudre noire) 66, Ragot 47, Résistance 66, Résistance à l'alcool 58, Savoir (Sigmar) 51, Savoir (Théologie) 45, Savoir (Torture) 50
 

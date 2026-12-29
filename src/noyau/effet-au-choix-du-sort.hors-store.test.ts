@@ -73,7 +73,7 @@ function lancer(banc: Banc, lanceurId: string, option?: string): void {
 const invoques = (banc: Banc) => banc.getState().battle!.combatants.filter((c) => c.summon?.spellId === SORT);
 const sonnes = (banc: Banc) => banc.getState().battle!.combatants.filter((c) => c.conditions?.some((e) => e.id === 'sonne')).map((c) => c.id);
 
-describe('Sort à effet au choix (VDM 09 l.311)', () => {
+describe('Sort à effet au choix (VDM 09 l.310)', () => {
   poserLeDataset('spells', (livre) => [...livre, sort]);
   poserLeDataset('creatures', (livre) => [...livre, invoque]);
 

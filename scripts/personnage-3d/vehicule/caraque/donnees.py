@@ -9,7 +9,7 @@ Ponts : la source unique `ponts` de la fiche (`plan_de_jeu.py`, #3686) donne l'e
 pont, la hauteur de chaque case, ses cloisons, portes, échelles et sabords, le pied de chaque mât, la proue en avant du
 gaillard d'avant et la trappe de fret ouverte (#3815) ; une case mesure `CASE` mètres.
 
-Parties de la planche « Caraque, avec plans de ses ponts » (MDG 12 l.288 ; fiche
+Parties de la planche « Caraque, avec plans de ses ponts » (MDG 12 l.286 ; fiche
 `user-doctrine-vehicule-assemblage-de-parties`) :
 - le bateau, modelé ici : coque, préceintes, pavois, ponts, proue (poulaine) et ses garde-corps, gaillard d'avant,
   passerelle et ses poutres de support, château de poupe, sa balustrade et les cartouches sculptés de ses sabords

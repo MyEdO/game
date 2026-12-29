@@ -2,7 +2,7 @@
  * Le bord (#4411) : les postes où l'on affecte les héros aux rôles du navire, la station du héros choisi, les Activités
  * de la semaine en mer (`../../voyage.md`, sections `postes-de-bord*`, `activites-en-mer`), aux formes de l'hôte (`bord`,
  * `src/hote/bord.ts`). Rôles et compétences : MDG 14 l.15-37 ; Tests d'équipage : MDG 14 l.63, l.88, l.98-104 ; Moral :
- * MDG 14 l.133-143 ; station : MDG 13 l.714, l.730, l.751 ; Activités : MDG 15 l.266-300.
+ * MDG 14 l.133-143 ; station : MDG 13 l.712, l.728, l.749 ; Activités : MDG 15 l.265-299.
  */
 import type { Apercu, Bouton, Element, Entite, Formulaire, Puce } from '../../../../../../src/hote/elements.ts';
 import { groupeAuBandeau, type Id } from './compagnie.ts';
@@ -57,7 +57,7 @@ const aSesPostes = (nom: string, station: boolean): Bord => ({
   ], [], [{ ...bouton('navire', 'Dossier du navire', { type: 'ouvrirLeNavire', args: [] }), place: 'ecrans', icone: 'nautique/coque' }]),
 });
 
-/** Ce que rend la mise du commerce d'opportunité. MDG 15 l.274-292 */
+/** Ce que rend la mise du commerce d'opportunité. MDG 15 l.273-291 */
 const COMMERCE: Apercu = { nom: 'Commerce d’opportunité', nature: 'Test étendu', lignes: [
   { nom: 'À atteindre', valeur: '10 DR en 3 tentatives' }, { nom: 'Succès de 6 DR', valeur: 'la mise +20 %' }, { nom: 'Succès', valeur: 'la mise +10 %' },
   { nom: 'Échec', valeur: 'la mise −50 %' }, { nom: 'Échec de 6 DR', valeur: 'la mise −100 %' }] };
