@@ -194,7 +194,7 @@ interface Campagne {
   /** Le lieu où « Jouer » fait partir le groupe, et d'où la carte observée offre de partir ; absent, le groupe part du lieu
    *  de la faction qu'il choisit. Valeur d'adaptation MyEdO/game#7541 ; MyEdO/game#5215 */
   depart?: string;
-  /** Le thème du kit de ses fenêtres, tant que le joueur n'en choisit pas un ; `bois` sans lui. */
+  /** Le thème du kit de ses fenêtres, tant que le joueur n'en choisit pas un ; `empire` sans lui. */
   theme?: ThemeDuKit;
   /** Ce que l'écran titre dit sous le nom du jeu ; « La campagne » sans lui. */
   campagne?: string;
@@ -229,7 +229,7 @@ export function pageDeCampagne(config: Campagne) {
  *  rechargement. La partie se joue hors du fil de l'image, dans un fil de
  *  fond lancé depuis le module `adresse` (`pageDeCampagne`), l'appel du coin fermé pendant le tour ; sans
  *  `Worker`, sur-le-champ. MyEdO/game#6757 */
-function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur, depart, theme: matiere, campagne = 'La campagne', decor = PAYSAGE_DU_SOIR, enScene, roster, visites, survol }: Campagne, stockage: Stockage | null, graine: () => number, reseau: ReseauDeLaPage, vie: AbortSignal): void {
+function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur, depart, theme: matiere = 'empire', campagne = 'La campagne', decor = PAYSAGE_DU_SOIR, enScene, roster, visites, survol }: Campagne, stockage: Stockage | null, graine: () => number, reseau: ReseauDeLaPage, vie: AbortSignal): void {
   page.classList.add('page-de-campagne');
   const { monde: racine, combat, seuil } = poserLesCouches(page, { monde: { classes: 'monde', cachee: true }, combat: { classes: 'combat', cachee: true }, seuil: { classes: 'accueil-de-campagne' } });
   const poser = installerLaPage(matiere, vie);
