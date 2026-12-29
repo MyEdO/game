@@ -13,6 +13,8 @@ import {
   type Catalogue,
   type Jeu,
   libelleDeDifficulte,
+  testSkillLabel,
+  testValue,
   coeurDeLaPartie,
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
@@ -150,6 +152,7 @@ function lesTravaux(lieu: Lieu, x: NonNullable<Lieu['travaux']>, geste: Geste): 
 type Commandement = NonNullable<Lieu['commandement']>;
 type Chef = Commandement['vu'];
 type Vie = NonNullable<Chef['vie']>;
+const COMMANDER = { skill: { id: 'commandement' } } as const;
 
 /** Ce que commande le chef `c` : son poste, ou sa compagnie. */
 const commandementDe = ({ poste, compagnie }: Chef): string => (poste ? t(`ecran.lieuTenu.poste.${poste}`) : compagnie!);
@@ -182,6 +185,12 @@ function gestesEnvers({ caractere, parler, present, appel, debaucher, promouvoir
 const enPied = (etat: Partie, { chef: { heros, profil, nom }, id }: Chef): string[] => (nom === null ? []
   : heros !== undefined && combattantDeLEcran(etat, heros) ? [heros] : profil === undefined ? [] : [figurant('creature', profil, id)]);
 
+/** Les héros qui peuvent prendre le poste vacant, à leur Commandement : `candidats`, le meilleur d'abord. */
+const quiPrend = (etat: Partie, candidats: Commandement['prendre'], cat: Catalogue): Voie[] => candidats.map((p) => {
+  const heros = combattantDeLEcran(etat, p.id);
+  return { id: `prendre/${p.id}`, nom: t('ecran.lieuTenu.prendre', { nom: p.nom }), geste: p, exige: testSkillLabel(COMMANDER), prix: heros ? String(testValue(heros, COMMANDER, undefined, cat)) : '' };
+});
+
 /** Les chefs du lieu : celui que l'on regarde et ce que le groupe en fait, ou le poste vacant ou tenu par un des siens, qui se prend et se quitte. */
 function lesChefs(etat: Partie, { chefs, vu, prendre, quitter }: Commandement, geste: Geste, cat: Catalogue): ServiceDuDomaine {
   const nom = ({ nom: n, mort, jours }: Chef['chef']) => n ?? t(`ecran.lieuTenu.${mort ? 'mort' : 'parti'}${jours ? '' : '.0'}`, { n: jours, s: pluriel(jours) });
@@ -198,8 +207,7 @@ function lesChefs(etat: Partie, { chefs, vu, prendre, quitter }: Commandement, g
       blocs: vie ? [
         ...(vie.souvenirs.length ? [entite('memoire', t('ecran.lieuTenu.dernieresSemaines'), vie.souvenirs.map((x, i) => puce(`souvenir/${i}`, x.nom, avecSigne(x.effet))))] : []),
         voiesDuNoyau(t('ecran.lieuTenu.ceChef'), gestesEnvers(vie, cat), cat),
-      ] : [],
-      gestes: vie || !prendre ? [] : [geste('prendre', t('ecran.lieuTenu.prendre', { nom: prendre.nom }), prendre)],
+      ] : prendre.length ? [voiesDuNoyau(t('ecran.lieuTenu.quiPrend'), quiPrend(etat, prendre, cat), cat)] : [],
       aCote: vie || !quitter ? [] : [geste('quitter', t('ecran.lieuTenu.quitterUnPoste'), quitter)],
     },
   };

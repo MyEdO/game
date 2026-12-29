@@ -2024,6 +2024,7 @@ export const ecran = {
   'ecran.lieuTenu.mort': 'Mort il y a {n} jour{s}',
   'ecran.lieuTenu.parti.0': 'Parti aujourd’hui',
   'ecran.lieuTenu.parti': 'Parti il y a {n} jour{s}',
+  'ecran.lieuTenu.quiPrend': 'Qui prend ce poste ?',
   'ecran.lieuTenu.prendre': '{nom} prend le poste',
   'ecran.lieuTenu.quitterUnPoste': 'Quitter un poste',
   'ecran.lieuTenu.sert.devoir': 'sert par devoir',

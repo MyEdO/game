@@ -5,11 +5,13 @@
 import { describe, expect, it } from 'vitest';
 import type { PartieAuGroupe } from './partie';
 import type { TenueAuCommerce } from './commerce';
+import type { Choix } from './elements';
 import { dits, services, voies, vus } from './domaineEnScene.testkit';
 import { tenirEnScene } from './lieuTenu';
 import type { Jeu } from '../noyau/etat';
-import { SOLDAT, deJours, fermer, garnison, groupeDe, guet, milice, partie, sousLesFactionsDeTest, tenue } from '../bancDeLaGarde.testkit';
+import { SOLDAT, deJours, fermer, garnison, groupeDe, guet, milice, partie, seigneurDeA, sousLesFactionsDeTest, tenue } from '../bancDeLaGarde.testkit';
 import { A, B, jouerLesOps } from '../noyau/tourDeCampagne.testkit';
+import { LIGUE } from '../engine/factionsDeTest.testkit';
 import { heros } from '../noyau/herosDeRencontre.testkit';
 
 sousLesFactionsDeTest();
@@ -55,7 +57,23 @@ describe('le lieu à tenir en scène', () => {
       const chefs = (jours: number, mort?: true) => page(o, { service: 'chefs' }, { ...s, postesDesLieux: { [A]: { chefs: { garnison: { id: SOLDAT, vacantDepuis: s.gameTime - jours * 1440, ...(mort ? { mort } : {}) } } } } });
       expect(vus(chefs(2, true))[0]).toEqual(['Mort il y a 2 jours', 'Garnison · Vacant', 0]);
       expect(vus(chefs(0))[0]).toEqual(['Parti aujourd’hui', 'Garnison · Vacant', 0]);
-      expect(gestes(chefs(2))).toEqual([['meneur prend le poste', null]]);
+      expect(voies(chefs(2)).map((b) => [b.libelle, b.refus])).toEqual([['meneur prend le poste', null]]);
+    });
+  });
+
+  it('un poste vacant s’offre à chaque héros du groupe, le meilleur au Commandement d’abord, à son score', () => {
+    const party = ([['meneur', 30], ['capitaine', 50], ['guide', 20]] as const).map(([id, sociabilite]) => { const h = heros(id, 40, []); h.characteristics.sociabilite = sociabilite; return h; });
+    const o = seigneurDeA(LIGUE, { party });
+    fermer(o, () => {
+      const s = o.partie.etat();
+      const { feuille } = page(o, { service: 'chefs' }, { ...s, postesDesLieux: { ...s.postesDesLieux, [A]: { chefs: { garnison: { id: SOLDAT, vacantDepuis: s.gameTime } } } } });
+      const [offre] = feuille.blocs as Choix[];
+      expect(offre.libelle).toBe('Qui prend ce poste ?');
+      expect(offre.valeurs.map((b) => [b.libelle, b.exige, b.prix, b.presse, b.refus, 'type' in b.jeu && b.jeu.args[1]])).toEqual([
+        ['capitaine prend le poste', 'Commandement', '50', true, null, 'capitaine'],
+        ['meneur prend le poste', 'Commandement', '30', false, null, 'meneur'],
+        ['guide prend le poste', 'Commandement', '20', false, null, 'guide'],
+      ]);
     });
   });
 

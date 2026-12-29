@@ -93,9 +93,10 @@ export function fenetreDeScene({ zones: z, rencontre, gravure = rencontre && RUE
   const [titres, etape, corps, reglages, gestes] = [z['fenetre.titre'] ?? [], z['fenetre.etape'] ?? [], z['fenetre.corps'] ?? [], z['fenetre.reglages'] ?? [], z['fenetre.gestes'] ?? []];
   const intitule = titres.map((l) => l.texte).join(' '), question = estUneQuestion(titres);
   const heros = z['groupe.heros'] ?? [];
-  const questions = [...heros.flatMap((h) => questionsDe(h.elements, h.nom)), ...questionsDe([...corps, ...reglages, ...gestes])];
-  // En bande, chacun met sa Chance à sa ligne, et un seul bouton lance tous les dés.
-  const bande = rangeesDeLaBande(z), tousLesDes = bande.length > 0 && gestes.some((e) => e.id === `${LANCER_LE_JET}@cascadeEnBande*`);
+  // En bande, chacun met sa Chance et choisit son Test à sa ligne, et un seul bouton lance tous les dés.
+  const bande = rangeesDeLaBande(z), auxRangees = reglages.filter((e) => deLaRangee(e, bande));
+  const questions = [...heros.flatMap((h) => questionsDe(h.elements, h.nom)), ...questionsDe([...corps, ...reglages.filter((e) => !auxRangees.includes(e)), ...gestes])];
+  const tousLesDes = bande.length > 0 && gestes.some((e) => e.id === `${LANCER_LE_JET}@cascadeEnBande*`);
   const joues = [...heros.flatMap((h) => h.elements), ...gestes].filter((e): e is Bouton => e.type === 'bouton' && !('fiche' in e.jeu));
   const boutons = joues.filter((e) => !deLaRangee(e, bande) && !(tousLesDes && e.id === `${LANCER_LE_JET}@cascadeEnBande`)).map(avecSonPrix);
   const lance = auJet(z), placee = lance || corps.some(estPlace), dansLeCorps = placee ? [] : corps;
@@ -117,10 +118,10 @@ export function fenetreDeScene({ zones: z, rencontre, gravure = rencontre && RUE
     : premier ? appelDeScene({ nom: lance && appelDe(premier)?.type === VALIDER_LE_JET ? MOTS.suite : premier.libelle, precision: premier.detail ?? undefined, touche: 'Entrée', designe: designe('bouton', premier.id), attrs: joue(premier.jeu), fermee: premier.refus }) : '';
   const pied = enLignes ? boutons.map((b, k) => ligneDuChoix(b, k, null, k === 0)).join('') : lignes && suite ? `<div class="gs-choix">${choix}</div>${suite}` : choix + suite;
   // Une pause que rien n'occupe : ce qu'elle annonce et le geste qui la passe, ou le dé que rien ne décide.
-  const auGeste = (type: string) => sansAttendre && (lance || bande.length > 0) && !questions.length && boutons.length > 0 && boutons.every((b) => appelDe(b)?.type === type && b.refus === null)
+  const auGeste = (type: string) => sansAttendre && (lance || bande.length > 0) && !questions.length && !auxRangees.length && boutons.length > 0 && boutons.every((b) => appelDe(b)?.type === type && b.refus === null)
     && joues.every((b) => !deLaRangee(b, bande) || b.refus !== null || appelDe(b)?.type === type);
   const duSeulDe = auGeste(LANCER_LE_JET), lue = auGeste(VALIDER_LE_JET);
-  const nue = passe || duSeulDe || !enBandeau && corps.every((e) => e.id === 'annonce') && !!premier && !questions.length && !reste.length && !demande && !autres.length;
+  const nue = passe || duSeulDe || !enBandeau && corps.every((e) => e.id === 'annonce') && !!premier && !questions.length && !auxRangees.length && !reste.length && !demande && !autres.length;
   return `<div class="gs-devant gs-chrome gs-fenetre${lance ? ' au-jet' : ''}${nue ? ' nue' : lue ? ' lue' : ''}${gravure ? ' a-gravure' : ''}${rencontre ? ' affiche' : ''}${enBandeau ? ' gs-moment' : ''}">${gravure ? gravureDeScene(gravure, d) : ''}${rencontre ? enFace(rencontre, d) : ''}${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : ''}${panneauDeScene({
     titre: rencontre?.reponse ?? (question ? jete?.libelle ?? MOTS.decision : intitule), sousTitre: rencontre?.lieu, pied,
     corps: (bande.length ? bandeAuJet(z, bande, d) : placee ? jetDeScene(z, [demande, situe.includes(intitule) ? '' : situe].filter(Boolean).join(' · '), d) : '') + dits.filter((x) => x && (question || x !== intitule)).map((x) => `<p>${esc(x)}</p>`).join('') + (reste.length ? `<div class="gs-pieces">${dessinerLesElements(reste, d)}</div>` : ''),

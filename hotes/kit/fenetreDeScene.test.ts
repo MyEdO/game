@@ -168,6 +168,15 @@ describe('la fenêtre où un dé se joue', () => {
     appuyer('Enter');
     expect(presses).toEqual([sien.jeu, tous.jeu]);
   });
+  it('en bande, le Test que chacun peut tenter se choisit à sa ligne ; tant qu’il est offert, le dé ne part pas seul', () => {
+    const tente = (qui: string) => ({ ...choix(...['Cartographe', 'Dessin'].map((v, k) => bouton(`voie/${qui}/${k}`, v, 'jetRegler', ['cascadeEnBande', 'voie', String(k), qui], { presse: k === 0 }))), id: `jetRegler@cascadeEnBande#voie/${qui}`, refus: null }) as Choix;
+    const rangees = [jet({ id: 'jets/0/0', combattant: 's' }), jet({ id: 'jets/0/1', qui: 'Ratichon', combattant: 'r' })];
+    poser({ zones: zones({ 'fenetre.corps': [...rangees, enjeu], 'fenetre.reglages': [tente('r')], 'fenetre.gestes': [LANCER] }), sansAttendre: true });
+    expect([...document.querySelectorAll('.gs-rangees > li')].map((l) => [...l.querySelectorAll('button')].map((b) => b.textContent))).toEqual([[], ['Cartographe', 'Dessin']]);
+    expect([document.querySelector('.gs-fenetre')!.classList.contains('nue'), document.querySelectorAll('[data-jeu*="jetRegler"]').length]).toEqual([false, 2]);
+    document.querySelectorAll<HTMLElement>('.gs-rangees button')[1].click();
+    expect(presses).toEqual([tente('r').valeurs[1].jeu]);
+  });
   it('les dés de la bande tombés : à chaque ligne son verdict et ce qu’il lui coûte, les issues ne se disent plus', () => {
     const tombes = [jet({ id: 'jets/0/0', resultat: '12', dr: '+3 DR', verdict: 'réussite', ton: 'reussite', chances: undefined }), jet({ id: 'jets/0/1', qui: 'Ratichon', combattant: 'r', resultat: '88', dr: '−4 DR', verdict: 'échec', ton: 'echec', chances: undefined, suites: [{ ...puce('consequence/0', 'Corruption', '+1'), ton: 'echec' }] })];
     auDe({}, { 'fenetre.corps': [...tombes, enjeu], 'fenetre.gestes': [VALIDER] });
