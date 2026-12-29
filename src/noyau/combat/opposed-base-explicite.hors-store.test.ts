@@ -14,6 +14,7 @@ import { testValue, skillBaseValue } from '../../engine/skills';
 import {
   frozenOpposedBatchStep,
   resolveFlowTest,
+  type TestAEnjeu,
   rollFrozenOpposedAttacker,
   simpleTriggeredTestStep,
   simpleBatchTestStep,
@@ -44,7 +45,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const assommante = (): Weapon => ({ label: 'Marteau de guerre', type: 'melee', damage: { plusBF: true, flat: 6 }, qualities: [{ id: 'assommante' }] } as Weapon);
 
-const FT_OPP: FlowTest = { skill: { id: 'resistance' }, label: 'Résister', opposed: { attacker: 'force' } };
+const FT_OPP: TestAEnjeu = { skill: { id: 'resistance' }, label: 'Résister', stake: { authored: 'Le Test.' }, opposed: { attacker: 'force' } };
 const SANS_CONDITION = () => false;
 const BRANCHES = { onSuccess: EMPTY_FLOW, onFail: EMPTY_FLOW };
 
@@ -207,8 +208,7 @@ describe('G4 — VOIE MONO : cascade opposée influençable et jet INLINE', () =
 describe('G4 — producteurs de Tests SIMPLES : leur base est la NUE, aucun départage à alimenter', () => {
   it('mono et bande simples posent `skillBaseValue`, jamais une valeur fondue', () => {
     const c = combatant({ id: 'simple', conditions: [{ id: 'sonne', value: 1 }] as never });
-    // L'enjeu vient du PORTEUR, comme en production (#1262 V2 L6d) : `MonoSpec.stake` est requis.
-    const ft: FlowTest = withDerivedStake({ skill: { id: 'resistance' }, label: 'Résister' }, { kind: 'etat', id: 'empoisonne' });
+    const ft = withDerivedStake({ skill: { id: 'resistance' }, label: 'Résister' }, { kind: 'etat', id: 'empoisonne' });
     const nue = skillBaseValue(c, { skill: { id: 'resistance' } });
     expect(nue, 'sonde inerte : sans État, nue et valeur testée se confondraient').not.toBe(testValue(c, { skill: { id: 'resistance' } }));
     expect(simpleTriggeredTestStep(c, ft, combatConditionCtx(c, {}), BRANCHES, EMPTY_FLOW, SANS_CONDITION)!.base).toBe(nue);

@@ -669,6 +669,7 @@ function programmerLaReconstitution(
   const porteur = op.creature.id === SELF_REF ? actor.porteurDeFiche : { ref: op.creature.id };
   if (!porteur) throw new Error(`[scheduleRespawn] « ${actor.id} » n'a été spawné d'aucune fiche : \`creature: { id: 'self' }\` ne peut le reconstituer (#1882)`);
   const respawn: ScheduledRespawn = {
+    sceneId: garanti(get().scene, actor.id, 'scène du défunt').id,
     caster: { id: actor.id, label: actor.label, kind: actor.kind, pos: { ...actor.pos } },
     summon: { porteur, count: nombre, camp: op.camp, ...(blessures === undefined ? {} : { blessures }) },
     ...(source ? { source } : {}),

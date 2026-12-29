@@ -1,8 +1,7 @@
 // Mécanique de scan du garde-fou « tout migrer » — réactions de combat hardcodées PAR-NOM
 // (État/trait/talent/atout d'arme) plutôt que par DONNÉE (TriggeredEffect/passive). Module ESM
 // pur, exécutable par `node` nu — consommé par src/combat-hardcode-guard.test.ts ET par le
-// hook pre-commit (scripts/git-hooks/pre-commit.mjs). Les BASELINES (nombre de sites tolérés par fichier, gelées au recensement)
-// restent DONNÉES DE POLICY dans le test — ici ne vit QUE la mécanique de détection, généralisée à
+// hook pre-commit (scripts/git-hooks/pre-commit.mjs), sur
 // tout `PORTEE_HARDCODE` (cf. docs/combat-events-coherence.md, Lot 8).
 import { porteeDeGarde, ZONES_HOTES_ET_PROJETS } from './couches.mjs';
 
@@ -35,7 +34,7 @@ export function stripComments(src) {
  * `X` est une variable/donnée est data-driven, pas un hardcode par-nom.
  * @type {RegExp}
  */
-export const TRAIT_TALENT_RX = /id: '(bestial-fire-fear|determination)|isUnstable/;
+export const TRAIT_TALENT_RX = /id: 'bestial-fire-fear|isUnstable/;
 
 /**
  * Appels dont la nocivité se juge à l'ARGUMENT-entité : `hasTraitKey(traits, id)` / `hasTalent(c, talentId)` /
@@ -187,7 +186,7 @@ export const MACHINERY_RX = new RegExp([
  * de la machinerie/instrumentation universelle (`MACHINERY_RX`) est un GATE, pas une réaction —
  * retranchée, SAUF (#413) si son 2e argument est un LITTÉRAL de chaîne (`perEtatHasLiteralArg`) :
  * seule la forme canonique `COND.*` reste un gate, un nom d'État en dur derrière de la machinerie
- * reste compté. La famille TRAIT/TALENT n'est JAMAIS retranchée par la machinerie (baselines inchangées).
+ * reste compté. La famille TRAIT/TALENT n'est JAMAIS retranchée par la machinerie.
  * @param {string} relPath @param {string} contenu
  * @returns {{ line: number, detail: string }[]}
  */

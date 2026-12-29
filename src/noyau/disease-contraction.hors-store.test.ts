@@ -1,6 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
+import { draineCascade } from './cascade.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { openCombatEndCascade } from './combat/finDeCombat';
 import { applyEffects, refusDOuvrirLeFlow } from './effets/effets';
@@ -33,21 +34,11 @@ function setBattle(combatants: Combatant[]) {
 }
 
 /** Tests de fin de combat (maladie/Corruption) en flux cadence-aware : `openCombatEndCascade` collecte les
- *  étapes INFLUENÇABLES pour les héros conscients (cadence manuelle). On lance chaque étape puis on valide,
- *  jusqu'à fermeture (les conséquences mutent `c.diseases`/`c.corruption`). `finishCombatEnd` n'est pas
+ *  étapes INFLUENÇABLES pour les héros conscients (cadence manuelle), jouées jusqu'à fermeture (les conséquences mutent `c.diseases`/`c.corruption`). `finishCombatEnd` n'est pas
  *  requis hors victoire ; le writeback `party` n'est PAS testé ici (on lit les combattants du `battle`). */
 function resolveCombatEnd(): void {
   openCombatEndCascade(banc.getState, banc.setState, 'victoire');
-  for (let guard = 0; guard < 30; guard++) {
-    const p = banc.getState().pendingCascade;
-    if (!p?.combatEndBoundary) break;
-    const cur = p.participants[p.cursor];
-    // Les jets de bilan de combat sont des BANDES (#1117 L4) : on lance chaque RANGÉE ; une étape MONO
-    // (upkeep différé non bandable) garde son lancer d'étape.
-    if (cur?.participants) { for (const row of cur.participants) if (!row.result) banc.getState().jetLancer('cascadeEnBande', row.id); }
-    else if (cur?.target != null && !cur.result) banc.getState().jetLancer('cascade', cur.id);
-    banc.getState().jetValider('cascade');
-  }
+  draineCascade(banc.getState, 30);
 }
 
 describe('Fin de combat — infection post-critique (LDB 20 l.90) & persistance des maladies', () => {

@@ -34,6 +34,7 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { type EntreeDuJournal, entreeDeSansObjet } from '../journal';
 import { nomDe } from '../nom';
 import type { PreparationId } from '../../data/schemas/grammaire/valeurs/enums';
+import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import { usageDe, usageDePoison } from '../consumables';
 import { effetsAgissants, memeSource } from '../suspension';
 import { estLEffet } from '../cibleDesignee';
@@ -289,7 +290,7 @@ export type RaisonSansObjet =
   /** Aucun événement ne ponctionne les bourses. */
   | { motif: 'bourseIntacte' }
   /** Le titulaire de l'Activité `activite` a souffert d'un État Exténué pendant l'Étape. EDOC 08 l.176 */
-  | { motif: 'extenuePendantLEtape'; activite: string }
+  | { motif: 'etatPendantLEtape'; etat: RefDesignee; activite: string }
   /** Aucun autre marché connu, ou une rumeur déjà entendue. MSRC 13 l.180 */
   | { motif: 'sansRumeurNeuve' }
   /** Le sort tombe sur un marin sans fiche. */

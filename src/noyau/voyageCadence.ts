@@ -122,18 +122,19 @@ function dayEntriesFromStep(get: Get, step: CascadeStep): NightEntry[] {
   return step.participants.flatMap((part, i) => {
     const actor = party.find((c) => c.id === part.id);
     const res = part.result;
-    if (!actor || !res) return [];
+    const nom = actor?.label ?? part.porteurDuMonde;
+    if (nom === undefined || !res) return [];
     return [voyageDayEntry({
       id: `mer-${step.kind}-${travelPlan?.sea?.daysAtSea ?? 0}-${part.id}-${i}`,
       actorId: part.id, icon: 'voyage/ancre', group: step.label,
       // L'ENJEU est celui de l'ÉTAPE (#1117 L1b) : recopié tel quel, rendu UNE fois par bande.
       ...(step.stake ? { stake: step.stake } : {}),
-      label: `${entreeDe('crewRoles', part.roleId, catalogue)?.label ?? part.label ?? actor.label}${part.essential ? ' ★' : ''}`,
+      label: `${entreeDe('crewRoles', part.roleId, catalogue)?.label ?? part.label ?? nom}${part.essential ? ' ★' : ''}`,
       // Z5 : la ligne NOMME la COMPÉTENCE lancée (couture id→label du catalogue) ; le RÔLE tenu est
       // la provenance, porté par le libellé d'entrée. La Difficulté posée à la construction voyage
       // avec la ligne (#1112) au lieu d'être jetée. Une ligne non tentable n'a pas de dé : son refus.
       ...(estJete(res) ? { d: {
-        label: part.teste.skill ? refLabel('skills', part.teste.skill, undefined, catalogue) : (part.label ?? actor.label),
+        label: part.teste.skill ? refLabel('skills', part.teste.skill, undefined, catalogue) : (part.label ?? nom),
         base: part.base, modifier: res.target - part.base, target: res.target, roll: res.roll, success: res.success, sl: res.sl,
         difficulty: part.difficulty,
       } } : part.refus ? { issue: [entreeDeRefus(part.refus)] } : {}),

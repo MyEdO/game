@@ -25,8 +25,7 @@ import { apparencesDeLOuverture } from '../monde/facades';
 import { type ReliefDefaults, type SceneRoofDefaults } from '../../data/schemas/defs-scenes/scene';
 import { inventaireApres, type IntentionDObjet } from '../../engine/items/rangement';
 import { type TrappingResolver } from '../../data/schemas/trappings.types';
-import { fluxDerive, hashSeed, makeRNG } from '../../engine/dice';
-import { avecLePnj, etablissementTire, relancer, relire, tirer } from '../generateur';
+import { auxDes, avecLePnj, etablissementTire, relire, tiragesProposes, type GesteDeTirage } from '../generateur';
 import { objetDuNarratif, presetDuNarratif } from '../monde/resolveursDuNarratif';
 import { PARTS_RELIEF } from '../../data/schemas/materials.types';
 import type { Dir4, Dir8 } from '../../geometry/dir8';
@@ -125,7 +124,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { fautesDesDesImposes } from '../../data/schemas/catalogue/effectTables';
 import type { TirageDuGenerateur } from '../../data/schemas/grammaire/generateur';
-import { jsonCanonique, memeJsonCanonique } from '../../lib/jsonCanonique.mjs';
+import { memeJsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { nextEntityId } from '../../lib/entityId';
 import { idsDesAutresScenes } from '../monde/idsDEntites';
 import { groupeVitrine } from '../../data/pregens';
@@ -674,8 +673,7 @@ export type GesteDEdition =
   | { geste: 'coller'; entite?: SceneEntity }
   | { geste: 'dupliquer' }
   | { geste: 'troupe'; nombre: number }
-  | { geste: 'tirer'; generateur: string; etablissement?: string; des?: TirageDuGenerateur['des'] }
-  | { geste: 'relancer'; etape: string; etablissement?: string }
+  | GesteDeTirage
   | { geste: 'figer'; etablissement?: string }
   | { geste: 'supprimer'; element?: string }
   | { geste: 'effacerVolee' }
@@ -1254,12 +1252,6 @@ export function refusDeLaValeur(s: SessionDEdition, g: Extract<GesteDEdition, { 
   return ecrite.ok ? null : ecrite.refus;
 }
 
-/** Les gestes qui tirent ce que désigne leur cible (`cibleDuTirage`). */
-type GesteDeTirage = Extract<GesteDEdition, { geste: 'tirer' | 'relancer' }>;
-
-/** Le nombre de tirages où « Tirer » et « Relancer » cherchent le leur. */
-const TIRAGES_CHERCHES = 100;
-
 /** Ce que tirent, relancent et figent les gestes de tirage : l'établissement `etablissement` du lieu sélectionné, sans lui
  *  le personnage sélectionné ; `undefined` sans elle. `cle` : ce dont se sèment ses dés ; `tirage` : celui qu'elle porte ;
  *  `convient` : la sortie d'un générateur la rend ; `tiree` : la session où elle devient ce qu'un tirage rend
@@ -1319,22 +1311,6 @@ export function tirageOffert(s: SessionDEdition, etablissement?: string) {
   return { generateurs, tirage, lu: lu && 'rangees' in lu ? { gen, rangees: lu.rangees } : undefined };
 }
 
-/** Les tirages que le geste `g` propose à la cible de clé `cle`, dans l'ordre, semés d'elle, du générateur `gen` et des dés
- *  en place `des` (`fluxDerive`) : « Tirer », tous les dés hors de ceux qu'il impose ; « Relancer », le dé de son étape
- *  seul, ses faces dans un ordre que tirent les autres dés, à partir de celle qui suit la sienne. */
-function tiragesProposes(cle: string, des: TirageDuGenerateur['des'], gen: EntreeDuDataset<'generateurs'>, g: GesteDeTirage, cat: Catalogue): ReturnType<typeof tirer>[] {
-  const essais = Array.from({ length: TIRAGES_CHERCHES });
-  if (g.geste === 'tirer') {
-    const flux = fluxDerive(hashSeed(cle), gen.id, jsonCanonique(des));
-    return essais.map(() => tirer(gen, flux, cat, g.des));
-  }
-  const { [g.etape]: pose, ...autres } = des;
-  const flux = fluxDerive(hashSeed(cle), gen.id, g.etape, jsonCanonique(autres));
-  const parFace = [...new Map(essais.map(() => relancer(gen, des, g.etape, flux, cat)).map((t) => [t.des[g.etape], t])).values()];
-  const suivante = parFace.findIndex((t) => t.des[g.etape] === pose) + 1;
-  return [...parFace.slice(suivante), ...parFace.slice(0, suivante)];
-}
-
 /** La session `s` où la cible du geste `g` (`cibleDuTirage`) est ce qu'il tire : le premier tirage proposé
  *  (`tiragesProposes`) qu'elle admet, qui joue chaque étape imposée et dont une rangée change, à défaut le premier qu'elle
  *  admet ; sinon le refus du premier. Un dé imposé fautif se refuse (`fautesDesDesImposes`) ; hors d'une cible, d'un
@@ -1349,7 +1325,7 @@ function sessionApresTirage(s: SessionDEdition, g: GesteDeTirage): EcritureDeVal
   const [faute] = fautesDesDesImposes(gen, imposes, cat);
   if (faute) return { ok: false, refus: { regle: faute.message } };
   const { tirage } = cible;
-  const actuelles = tirage && tirer(gen, makeRNG(0), cat, tirage.des).rangees;
+  const actuelles = tirage && auxDes(gen, tirage.des, cat).rangees;
   let repli: EcritureDeValeur<SessionDEdition> | undefined;
   for (const { des, rangees } of tiragesProposes(cible.cle, tirage?.des ?? {}, gen, g, cat)) {
     const ecartee = gen.etapes.find((e) => imposes[e.id] !== undefined && des[e.id] === undefined);

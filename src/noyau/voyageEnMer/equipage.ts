@@ -1,6 +1,6 @@
 import type { IconId } from '../../data/schemas/icons';
 import { rangeesDEquipage } from '../bandeDEquipage';
-import { crewTestContributors, navigationDuNavire } from '../shipCrew';
+import { navigationDuNavire, titulairesDuTestDEquipage } from '../shipCrew';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel as refLabelDuCatalogue } from '../../data/schemas/catalogue/libelles';
@@ -68,12 +68,12 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
   return st && opts.extendedDrTarget != null ? { ...st, extendedDrTarget: opts.extendedDrTarget } : st;
 }
 
-/** Qui tient les rôles du Test d'équipage `testTypeId` à bord du navire du trajet. MDG 14 l.9, l.39-41 */
+/** Qui tient les rôles du Test d'équipage `testTypeId` à bord du navire du trajet. MDG 14 l.9, l.39-43 */
 export function titulairesDuTest(get: Get, testTypeId: string, sense?: PairedSense) {
-  const { travelPlan: plan, party: membres, catalogue } = get();
+  const { travelPlan: plan, party: membres } = get();
   const party = equipageApte(membres);
   if (!plan?.vehicle || !party.length) return [];
-  return crewTestContributors(plan.vehicle, party, testTypeId, new Set(party.map((h) => h.id)), navigationDuNavire(get, plan.vehicle), sense, catalogue);
+  return titulairesDuTestDEquipage(get, plan.vehicle, party, testTypeId, sense);
 }
 
 /** Options d'une étape de Test d'équipage (`etapeDEquipage`). */

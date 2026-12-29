@@ -15,7 +15,6 @@ import { elanDe, faitDElan, perdreLElan } from '../../engine/elan';
 import type { RegleDElan } from '../../engine/elan';
 import { spendableAdvantage } from './advantagePool';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
-import type { FlowTest } from '../../engine/flowCore';
 import { faitsDuLieu } from '../faitsDuLieu';
 import { inBattleId, corpsEntraines } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
@@ -38,7 +37,7 @@ import { bus, EVT } from '../bus';
 import { combatAdvanceBlocked } from '../combatGate';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { pushCombatStep, drainPendingLog } from '../effets/journal';
-import { runCombatFlow, simpleBatchTestStep } from './triggeredTest';
+import { runCombatFlow, simpleBatchTestStep, type TestAEnjeu } from './triggeredTest';
 import { frappeDArmeJouable, availableAttacks } from '../combatManeuvers';
 import type { AttackOption } from '../combatManeuvers';
 import type { ArgumentsDuReglage } from '../reglagesDuJet';
@@ -240,7 +239,7 @@ export function eprouverLApproche(get: Get, set: SetFn, corps: readonly string[]
   // Le foyer est l'ENTRÉE de psychologie affrontée (`peur`), qui porte déjà son enjeu et sa fiche — pas
   // un gabarit de `kind` : c'est la MÊME Peur que celle des Tests de Round. Sa source et son Indice font donc la
   // CLÉ de bande (deux sources ou deux Indices = deux règles en jeu, donc deux fenêtres).
-  const testFor = ({ indice, sourceIds }: Pick<(typeof dues)[number], 'indice' | 'sourceIds'>): FlowTest & { difficulty: Difficulty; label: string } => ({
+  const testFor = ({ indice, sourceIds }: Pick<(typeof dues)[number], 'indice' | 'sourceIds'>): TestAEnjeu & { difficulty: Difficulty; label: string } => ({
     ...testDeRegle('calme-d-approche', 'source-se-rapproche', cat),
     contexte: 'psych', psych: PSY.peur, psychGroups: groupesDesSources({ battle, sources: portees }, sourceIds, cat), // ADE II 09 l.33
     stake: combatStakeRef('combat-psychologie', { entryId: PSY.peur, ...(indice !== undefined ? { values: { indice } } : {}) }, cat),

@@ -542,7 +542,6 @@ export const TETE_DE_LA_SUITE = Object.freeze({
   'projets/atelier-pnj/suites/gabarits.test.ts': 50_143,
   'hotes/texte/serveur.hors-store.test.ts': 49_184,
   'src/noyau/ia-se-sert-des-sorts-4e-3.hors-store.test.ts': 47_971,
-  'src/noyau/roll-seam-exclusivity-guard.test.ts': 47_795,
   'src/noyau/table-de-sites-du-projet.hors-store.test.ts': 47_653,
   'projets/ubersreik/suites/don.test.ts': 45_282,
   'projets/chroniques/suites/primes.test.ts': 44_395,

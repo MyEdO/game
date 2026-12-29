@@ -187,10 +187,10 @@ const ISSUE_DU_LANCER = {
 
 /** L'issue d'une incantation : la touche d'un Projectile se rédige comme au journal. LDB 46 l.22-32 */
 function texteDuLancer(i: IssueDuLancer): string {
-  if (i.id === 'touche') return texteDuCoup(i.coup);
-  if (i.id === 'tropFaible') return t('incantation.issue.tropFaible', { dr: i.dr, ni: i.ni });
-  if (i.id === 'nonMaitrisee') return t('incantation.issue.nonMaitrisee', { competence: testSkillLabel(i.competence) });
-  return t(ISSUE_DU_LANCER[i.id]);
+  if (i.genre === 'touche') return texteDuCoup(i.coup);
+  if (i.genre === 'tropFaible') return t('incantation.issue.tropFaible', { dr: i.dr, ni: i.ni });
+  if (i.genre === 'nonMaitrisee') return t('incantation.issue.nonMaitrisee', { competence: testSkillLabel(i.competence) });
+  return t(ISSUE_DU_LANCER[i.genre]);
 }
 
 /** La taille d'une Zone d'Effet à l'échelle `echelle` : le diamètre d'un disque, les côtés d'une ligne ou la longueur d'un
@@ -329,7 +329,7 @@ function elementsDuJet(etat: Jeu & { readonly catalogue?: Catalogue }, j: JetEnV
   const duel = !defend && j.flux === 'cascade' && j.sorte === 'oppose' && j.lignes.length === 2;
   const duGroupe = (l: LigneDeJet) => l.qui !== null && estDuGroupe(etat, l.qui);
   const gauche = duel && duGroupe(j.lignes[0]) && !duGroupe(j.lignes[1]) ? 0 : 1;
-  const jets = j.lignes.map((l, k) => defend && l.genre === 'test' && l.id === 'defenseur' && l.etat === 'aJouer'
+  const jets = j.lignes.map((l, k) => defend && l.genre === 'test' && l.etat === 'aJouer'
     ? jetDuDuel(etat, 'defense/jet', l) : jetDeLaLigne(etat, `${id}/${duel ? k === 0 ? 'fige' : 'reponse' : k}`, l));
   if (duel && gauche === 1) jets.reverse();
   if (j.marchandage) jets[0].marchandage = true;

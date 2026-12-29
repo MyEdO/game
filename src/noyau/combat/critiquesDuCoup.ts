@@ -179,7 +179,7 @@ export function applyCoupCritiqueSec(
   // LDB 14 l.3 ; LDB 85 l.98 ; CRB 025 l.25
   const res: AttackResult = {
     hit: true, attackerRoll: roll, netSL: 0, critical: true, damage: 0, woundsLost: 0, advantageTo: null, defenderDefeated: false,
-    issue: { id: 'touche', attaquant: auteur ? nomDe(auteur) : dataLabel(ctx.weaponObj.label), cible: nomDe(victim), forme: victim.bodyShape, mitigation: { pa: 'touches', be: 'deduit' } },
+    issue: { genre: 'touche', attaquant: auteur ? nomDe(auteur) : dataLabel(ctx.weaponObj.label), cible: nomDe(victim), forme: victim.bodyShape, mitigation: { pa: 'touches', be: 'deduit' } },
   };
   const cle = (n: number): string => (get().critiquesSuspendus.some((c) => c.etapeId === `echangePerdu-${victim.id}-${n}`) ? cle(n + 1) : `echangePerdu-${victim.id}-${n}`);
   const echange = cle(0);
@@ -343,7 +343,7 @@ export function jouerLesEffetsEnAttente(get: Get, set: SetFn, p: FenetreDuCoup, 
  *  touche sans jet propre, qu'aucun modificateur ne renvoie ; sans `cible`, il se perd. VDM 11 l.288 */
 export function renvoyerLeCoup(get: Get, set: SetFn, { suite, amorti }: Pick<RenvoiDuCoup, 'suite' | 'amorti'>, assaillant: Combatant, cible: Combatant | undefined): EntreeDuJournal[] {
   const touche = cible && toucheDuMemeJet(get(), { mode: 'melee', weapon: suite.weapon, res: suite.res }, assaillant, cible);
-  const res: AttackResult = { ...amorti, sansPrise: 'renvoi', advantageTo: null, incidents: [...(amorti.incidents ?? []), { id: 'renvoi', ...(cible ? { sur: nomDe(cible) } : {}) }] };
+  const res: AttackResult = { ...amorti, sansPrise: 'renvoi', advantageTo: null, incidents: [...(amorti.incidents ?? []), { genre: 'renvoi', ...(cible ? { sur: nomDe(cible) } : {}) }] };
   return [...reprendreApresSauvegarde(get, set, { ...suite, res }, {}), ...(cible && touche ? encaisserLaToucheSansJet(get, set, touche, [], cible) ?? [] : [])];
 }
 

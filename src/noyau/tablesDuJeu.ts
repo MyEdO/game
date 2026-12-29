@@ -71,6 +71,7 @@ import { TABLES as noyade } from './noyade';
 import { TABLES as evasionFlow } from './evasionFlow';
 import { TABLES as verrous } from './verrous';
 import { TABLES as seaActivities } from './seaActivities';
+import { TABLES as entrainementDEquipage } from './entrainementDEquipage';
 import { TABLES as interlude } from './interlude/cloture';
 import { TABLES as instructionDeDestinee } from './instructionDeDestinee';
 import { TABLES as paieDesAmbitions } from './paieDesAmbitions';
@@ -231,6 +232,7 @@ function assembler() {
     rollSeam.appliers,
     roundHooks.appliers,
     seaActivities.appliers,
+    entrainementDEquipage.appliers,
     voyageEnMer.appliers,
     shipManeuver.appliers,
     shipwreck.appliers,

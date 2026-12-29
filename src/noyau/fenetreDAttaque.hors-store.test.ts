@@ -156,10 +156,10 @@ it('la Localisation visée dit le montant de sa rangée sous le cœur de la part
   }
 });
 
-it.each<[string, Catalogue, boolean, { id: string; unite?: string; n?: number }]>([
-  ['au cœur 4e, la Parade gagnée donne l’Avantage', catalogueDuBanc(), true, { id: 'rateEtAvantage', unite: 'avantage', n: 1 }],
-  ['au cœur 5e, la Parade gagnée donne le Momentum', catalogueDuJeu5e(), true, { id: 'rateEtAvantage', unite: 'momentum', n: 1 }],
-  ['au cœur 5e, l’Esquive gagnée ne donne rien', catalogueDuJeu5e(), false, { id: 'manque' }],
+it.each<[string, Catalogue, boolean, { genre: string; unite?: string; n?: number }]>([
+  ['au cœur 4e, la Parade gagnée donne l’Avantage', catalogueDuBanc(), true, { genre: 'rateEtAvantage', unite: 'avantage', n: 1 }],
+  ['au cœur 5e, la Parade gagnée donne le Momentum', catalogueDuJeu5e(), true, { genre: 'rateEtAvantage', unite: 'momentum', n: 1 }],
+  ['au cœur 5e, l’Esquive gagnée ne donne rien', catalogueDuJeu5e(), false, { genre: 'manque' }],
 ])('l’issue du coup manqué dit le gain de la cible d’après ses faits, %s (LDB 13 l.123 ; CRB 037 l.11)', (_nom, catalogue, parade, attendue) => {
   const entrees: EntreesDeLaPartie = { ...ENTREES, catalogue };
   const ouverture = creerPartie(etatInitialDuJeu(), entrees);

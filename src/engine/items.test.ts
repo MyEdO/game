@@ -42,6 +42,10 @@ const CAT = catalogueDeTest({
       id: 'incassable', type: 'qualities', label: 'Incassable', polarite: 'atout', subType: 'arme',
       desc: 'Incassable', capabilities: { unbreakable: true }, source: SOURCE,
     },
+    {
+      id: 'servie', type: 'qualities', label: 'Servie', polarite: 'defaut', subType: 'arme',
+      desc: 'Servie', capabilities: { posteServi: true }, source: SOURCE,
+    },
   ],
 });
 const resoudreObjet = (id: string) => entreeDe('trappings', id, CAT);
@@ -247,19 +251,19 @@ describe('warMachineResolveChar (DÉRIVÉ, via recomputeLoadout) — bélier →
   });
 });
 
-describe('machine de guerre (Qualité `equipe` — ADE II 8 l.233) : jamais en loadout SOLO', () => {
+describe('machine de guerre (capacité `posteServi` — ADE II 8 l.233) : jamais en loadout SOLO', () => {
   const heroWith = (items: ItemInstance[], lo?: { loadouts: any[]; activeLoadoutId: string }): Combatant =>
     (blessuresSurLeProfil({ id: 'h', label: 'H', kind: 'heros', characteristics: { force: 30, endurance: 30 } as any, items,
        talents: [], skills: [], conditions: [], wounds: blessuresDeBase(10), advantage: elanFixe(0), ...lo }) as unknown as Combatant);
 
-  it('item hors `armes-de-siege` mais portant la Qualité `equipe` : même veto (non-régression sur les armes ordinaires)', () => {
-    const engin = { uid: 'x', label: 'Engin', kind: 'melee', qualities: [{ id: 'equipe', value: 4 }], enc: 1, equipped: true, hands: 1 } as unknown as ItemInstance;
+  it('item hors `armes-de-siege` mais portant une Qualité `posteServi` : même veto (non-régression sur les armes ordinaires)', () => {
+    const engin = { uid: 'x', label: 'Engin', kind: 'melee', qualities: [{ id: 'servie', value: 4 }], enc: 1, equipped: true, hands: 1 } as unknown as ItemInstance;
     const c = heroWith([engin], { loadouts: [{ id: 'l', main: 'x' }], activeLoadoutId: 'l' });
     recomputeLoadout(c, CAT);
     expect(c.weapons.map((w) => w.label)).not.toContain('Engin');
   });
 
-  it('arme ORDINAIRE (ni armes-de-siege, ni Qualité equipe) : non-régression, dérivée normalement', () => {
+  it('arme ORDINAIRE (ni armes-de-siege, ni Qualité `posteServi`) : non-régression, dérivée normalement', () => {
     const epee = { uid: 'e', label: 'Epee', kind: 'melee', subType: 'base', qualities: [], enc: 1, equipped: true, hands: 1, damage: { plusBF: true, flat: 4 } } as unknown as ItemInstance;
     const c = heroWith([epee], { loadouts: [{ id: 'l', main: 'e' }], activeLoadoutId: 'l' });
     recomputeLoadout(c, CAT);

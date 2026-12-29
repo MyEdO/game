@@ -31,7 +31,6 @@ import { cloturer, comptePorteursDeSuite, sequenceEnAttente } from '../effets/su
 import { MAIN_RENDUE } from '../effets/marche';
 import { runFlow } from '../effets/effets';
 import { lignesDuStatut, reactionAuStatutActive } from '../effets/feuille';
-import { battleRng } from '../battleRng';
 import { listeEt, t } from '../../i18n';
 import { ligneDeRegle, testDeRegle } from '../../engine/reglesChiffrees';
 import { catalogueDu } from '../../engine/catalogueDu';
@@ -181,7 +180,7 @@ export function cloreApresLesBrasDeFer(get: Get, set: Set): void {
       const { skill, difficulty } = testDeRegle('bras-de-fer-en-ville', TESTS_DU_BRAS_DE_FER[i], cat);
       const enFace = membres[1 - i][0];
       const face = i === 0 && enFace ? { skill, vsStatus: actorStatus(enFace, cat) } : undefined;
-      const reaction = face && reactionAuStatutActive(face, cat) ? reactionAuStatutDe(deSansFenetre(deDeReactionAuStatut(cat), battleRng()), cat) : undefined;
+      const reaction = face && reactionAuStatutActive(face, cat) ? reactionAuStatutDe(deSansFenetre(deDeReactionAuStatut(cat)), cat) : undefined;
       const duStatut = (h: Combatant) => face && lignesDuStatut(s, { lieu }, h, { ...face, monde: undefined, reaction }, cat);
       return garanti(monoStep({
         id: `bras-de-fer-${lieu}-${i}`, kind: 'brasDeFer', label: dataLabel(listeEt(camp.map((id) => designeLaCompagnie(s, id).nom))),

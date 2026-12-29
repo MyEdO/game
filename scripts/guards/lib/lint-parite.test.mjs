@@ -523,6 +523,35 @@ test('murs/porte-du-groupe : `candidatsDuGroupe` ne s’importe que dans src/noy
   }
 })
 
+test('murs/porte-du-jet, issue-scellee et jet-declare : un flux ne tire, ne scelle, ne forge ni n’authore son jet', () => {
+  const cas = [
+    ['src/noyau/parite-de.ts',"import { d100 } from '../engine/dice';\nexport const c=d100;",'murs/porte-du-jet'],
+    ['src/noyau/parite-de-alias.ts',"import { rollTest as jeter } from '../engine/tests';\nexport const c=jeter;",'murs/porte-du-jet'],
+    ['src/noyau/parite-de-espace.ts',"import * as des from '../engine/dice';\nexport const c=des.d10;",'murs/porte-du-jet'],
+    ['src/noyau/parite-de-relai.ts',"export { rollDice } from '../engine/dice';",'murs/porte-du-jet'],
+    ['src/hote/parite-rng.ts',"import { battleRng } from '../noyau/battleRng';\nexport const c=battleRng;",'murs/porte-du-jet'],
+    ['src/noyau/parite-cible.ts',"import { modificateurDeDifficulte } from '../engine/types';\nexport const c=modificateurDeDifficulte;",'murs/porte-du-jet'],
+    ['src/hote/parite-type.ts',"import type * as Noyau from '../noyau/index';\nexport type C=typeof Noyau;",null],
+    ['src/noyau/rollSeam.ts',"import { d100 } from '../engine/dice';\nexport const c=d100;",null],
+    ['src/engine/parite-de.ts',"import { d100 } from './dice';\nexport const c=d100;",null],
+    ['src/noyau/parite-de.test.ts',"import { d100 } from '../engine/dice';\nexport const c=d100;",null],
+    ['src/noyau/parite-de-neutre.ts',"import { cibleMesuree } from '../engine/tests';\nexport const c=cibleMesuree;",null],
+    ['src/noyau/parite-sceau.ts',"declare const TestOutcome: { seal(x: number): number };\nexport const c=TestOutcome.seal(1);",'murs/issue-scellee'],
+    ['src/noyau/rollFlowSpecs.ts',"declare const TestOutcome: { seal(x: number): number };\nexport const c=TestOutcome.seal(1);",null],
+    ['src/noyau/parite-enjeu.ts',"export const c={ stake: { authored: 'Le Test.' } };",'murs/jet-declare'],
+    ['src/noyau/parite-ligne.ts',"export const c={ montee: { base: 30, target: 30 } };",'murs/jet-declare'],
+    ['src/noyau/parite-ligne-montee.ts',"declare function rollStep(): { base: number };\nexport const c={ montee: rollStep() };",null],
+    ['src/scenes/parite-enjeu.ts',"export const c={ stake: { authored: 'Le Test.' } };",null],
+  ]
+  const REGLES=['murs/porte-du-jet','murs/issue-scellee','murs/jet-declare']
+  const resultats=lintFixtures(cas.map(([filePath,code])=>({filePath,code})))
+  for(let i=0;i<cas.length;i++) {
+    const vus=selectionnerMessages(resultats[i],m=>REGLES.includes(m.ruleId))
+    assert.deepEqual(vus.map(m=>m.ruleId),cas[i][2]?[cas[i][2]]:[],`${cas[i][0]}: ${JSON.stringify(resultats[i].messages)}`)
+    for(const m of vus) assert.equal(m.severity,2)
+  }
+})
+
 test('murs/echap-import : `CODE_ECHAP` ne s’importe que sous src/state/clavier et src/ui/clavier, tests compris', () => {
   const REGLE='murs/echap-import'
   const cas = [

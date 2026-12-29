@@ -240,7 +240,7 @@ describe('`localisationAuChoix` : CRB 071 l.65', () => {
     const cible = pion('a', 'ennemi', 5, { armour: { tete: 5, brasG: 5, brasD: 5, corps: 5, jambeG: 0, jambeD: 5 } });
     const banc = combat('5e', [pion('mage', 'heros', 0), cible]);
     expect(valider(banc, 'a', LANCE)).toContain('localisationDuSort');
-    expect(banc.getState().battle!.log.map((e) => e.entree).find((e) => e.sorte === 'coup')).toMatchObject({ issue: { id: 'touche' }, chiffres: { lieu: 'jambeG' } });
+    expect(banc.getState().battle!.log.map((e) => e.entree).find((e) => e.sorte === 'coup')).toMatchObject({ issue: { genre: 'touche' }, chiffres: { lieu: 'jambeG' } });
   });
 });
 

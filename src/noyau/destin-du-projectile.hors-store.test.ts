@@ -112,8 +112,8 @@ describe('cœur 5e : une fenêtre de Destin par cible touchée, dans l’ordre d
     const lignes = g().battle!.log.slice(l0).map((e) => e.entree).filter((e) => e.sorte === 'coup' || e.sorte === 'fait');
     expect(lignes).toMatchObject([
       { sorte: 'fait', fait: { genre: 'reserve', cible: 'h1', champ: 'fate', valeur: -1 } },
-      { sorte: 'coup', issue: { id: 'manque', cible: 'h1', sort: { id: PROJECTILE.id } } },
-      { sorte: 'coup', issue: { id: 'touche', cible: 'h2' } },
+      { sorte: 'coup', issue: { genre: 'manque', cible: 'h1', sort: { id: PROJECTILE.id } } },
+      { sorte: 'coup', issue: { genre: 'touche', cible: 'h2' } },
     ]);
   });
 
@@ -140,7 +140,7 @@ describe('cœur 5e : une fenêtre de Destin par cible touchée, dans l’ordre d
     expect(g().pendingFateSave, 'le rebond attend le Destin de H2').toMatchObject({ heroId: 'h2', source: 'avantLesDegats' });
     g().fenetreChoisir('destin', 'issue', 'eviter');
     expect([vivant(banc, 'h2').wounds.current, vivant(banc, 'h2').fate, g().pendingFateSave]).toEqual([12, 0, null]);
-    expect(coupsSur(banc, 'h2'), 'la reprise journalise la touche niée').toMatchObject([{ issue: { id: 'manque', sort: { id: CHAINE.id } } }]);
+    expect(coupsSur(banc, 'h2'), 'la reprise journalise la touche niée').toMatchObject([{ issue: { genre: 'manque', sort: { id: CHAINE.id } } }]);
   });
 
   it('l’IA nie un Projectile qui met le porteur à 0 Blessure', () => {

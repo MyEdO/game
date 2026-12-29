@@ -75,7 +75,7 @@ describe('la troupe du groupe embarque avec lui (MyEdO/game#7672)', () => {
       { homme: { poste: 'garnison', id: SOLDAT } }, { homme: { poste: 'garnison', id: SOLDAT } },
     ]);
     const poste = posteDuMembre(banc.getState(), 4);
-    expect(membreDuBord(poste, 'soldat-1', sourceDeLaGraine, catalogue)).toMatchObject({ creatureId: SOLDAT });
+    expect(membreDuBord({ vessel: null, catalogue }, poste, 'soldat-1', sourceDeLaGraine)).toMatchObject({ creatureId: SOLDAT });
     expect(faitsDe(perdreUnMembreDuBord(banc.getState, banc.setState, poste))).toEqual([expect.objectContaining({ genre: 'equipage', raison: 'mort', valeur: -1 })]);
     expect([troupe(), nombreDInscrits(banc.getState().vessel!)]).toEqual([1, 3]);
   });

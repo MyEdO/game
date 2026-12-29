@@ -1,9 +1,6 @@
 #!/usr/bin/env node
-// Stock des exports sans importeur (knip, mode exports/types), recensé par nom dans
-// `knip-exports-baseline.json` (fichier → noms), toute APPARITION échoue, toute entrée assainie
-// doit être RETIRÉE de la baseline (`--sync` ne sait que retirer, jamais ajouter).
-//
-import { readFileSync, realpathSync, writeFileSync } from 'node:fs'
+// Exports sans importeur (knip, mode exports/types) : un seul échoue, nommé avec son fichier.
+import { realpathSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { dirname, extname, join, relative } from 'node:path'
@@ -11,7 +8,6 @@ import { correspondGlob } from '../guards/lib/lister.mjs'
 
 const SCRIPT = fileURLToPath(import.meta.url)
 export const REPO = join(dirname(SCRIPT), '..', '..')
-export const BASELINE = join(REPO, 'knip-exports-baseline.json')
 
 const MESURER = '--mesurer'
 const TYPES_D_EXPORT = ['exports', 'types', 'nsExports', 'nsTypes']
@@ -73,66 +69,18 @@ async function lireGrapheKnip() {
   return { counts: flatten(results.issues, options.cwd), entreesImplicites: aretes.sort() }
 }
 
-/** Compare mesure et baseline. `nouveaux` = régression (échec), `assainis` = baseline à abaisser. */
-export function compare(counts, baseline) {
-  const nouveaux = []
-  const assainis = []
-  for (const [f, names] of Object.entries(counts)) {
-    const gelés = new Set(baseline[f] ?? [])
-    for (const n of names) if (!gelés.has(n)) nouveaux.push(`${f} : ${n}`)
-  }
-  for (const [f, names] of Object.entries(baseline)) {
-    const réels = new Set(counts[f] ?? [])
-    for (const n of names) if (!réels.has(n)) assainis.push(`${f} : ${n}`)
-  }
-  return { nouveaux, assainis }
-}
-
-/** Retire de la baseline les entrées assainies — jamais d'ajout (un cliquet ne monte pas). */
-export function syncBaseline(counts, baseline) {
-  const out = {}
-  for (const f of Object.keys(baseline).sort()) {
-    const réels = new Set(counts[f] ?? [])
-    const restants = baseline[f].filter((n) => réels.has(n))
-    if (restants.length) out[f] = restants
-  }
-  return out
-}
-
 function main() {
   const { counts, entreesImplicites } = mesurerExports()
   if (entreesImplicites.length) {
     console.error('MODULES TYPESCRIPT SOUSTRAITS À LA MESURE DES EXPORTS :\n  ' + entreesImplicites.join('\n  '))
-    process.exitCode = 1
-    return
+    process.exit(1)
   }
-  const baseline = JSON.parse(readFileSync(BASELINE, 'utf8'))
-
-  if (process.argv.includes('--sync')) {
-    const next = syncBaseline(counts, baseline)
-    writeFileSync(BASELINE, JSON.stringify(next, null, 2) + '\n')
-    const avant = Object.values(baseline).flat().length
-    const après = Object.values(next).flat().length
-    console.log(`baseline abaissée : ${avant} → ${après} export(s) mort(s) gelé(s)`)
-    process.exit(0)
+  const morts = Object.entries(counts).flatMap(([fichier, noms]) => noms.map((nom) => `${fichier} : ${nom}`))
+  if (morts.length) {
+    console.error(`EXPORT(S) MORT(S) — supprimer l’export, ou le consommer :\n  ${morts.join('\n  ')}`)
+    process.exit(1)
   }
-
-  const { nouveaux, assainis } = compare(counts, baseline)
-  if (nouveaux.length) {
-    console.error(
-      `EXPORT(S) MORT(S) NOUVEAU(X) — supprimer l’export, ou le consommer :\n  ${nouveaux.join('\n  ')}`,
-    )
-  }
-  if (assainis.length) {
-    console.error(
-      `Baseline PÉRIMÉE (${assainis.length}) — lancer \`node scripts/ops/knip-exports-ratchet.mjs --sync\` :\n  ${assainis
-        .slice(0, 20)
-        .join('\n  ')}${assainis.length > 20 ? '\n  …' : ''}`,
-    )
-  }
-  const total = Object.values(counts).flat().length
-  if (nouveaux.length || assainis.length) process.exit(1)
-  console.log(`exports morts : ${total} (gelés, ${Object.keys(counts).length} fichiers) — aucun nouveau`)
+  console.log('exports morts : aucun')
 }
 
 if (import.meta.main) {

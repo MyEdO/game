@@ -245,7 +245,7 @@ export function coupDApresLElan(entree: EntreeDuCoup, rate: boolean, faits: read
   const { issue, incidents } = entree;
   const gain = faits.find((f): f is FaitDAvantage => f.genre === 'avantage' && f.cible === cible.id && f.valeur > 0);
   return gain && 'cible' in issue
-    ? { sorte: 'coup', issue: { id: 'rateEtAvantage', attaquant: issue.attaquant, cible: nomDe(cible), unite: gain.unite, n: gain.valeur }, ...(incidents ? { incidents } : {}) }
+    ? { sorte: 'coup', issue: { genre: 'rateEtAvantage', attaquant: issue.attaquant, cible: nomDe(cible), unite: gain.unite, n: gain.valeur }, ...(incidents ? { incidents } : {}) }
     : entree;
 }
 

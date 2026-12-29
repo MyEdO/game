@@ -55,7 +55,7 @@ describe('« How Did That Miss? » avant les Dégâts : CRB 025 l.25 ; CRB 076 l
     expect(elanDe(vivant(banc, E.id)), 'aucun Momentum gagné au titre de la touche').toBe(elan);
     const lignes = banc.getState().battle!.log.slice(l0).map((e) => e.entree);
     expect(lignes[0]).toMatchObject({ sorte: 'fait', fait: { genre: 'reserve', cible: H.id, champ: 'fate', valeur: -1 }, source: { libelle: t('journal.destin.eviter') } });
-    expect(lignes[1]).toMatchObject({ sorte: 'coup', issue: { id: 'manque' } });
+    expect(lignes[1]).toMatchObject({ sorte: 'coup', issue: { genre: 'manque' } });
     expect(banc.getState().pendingFateSave).toBeNull();
   });
 
