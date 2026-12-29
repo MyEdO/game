@@ -574748,10 +574748,10 @@
    "emprises": [
     {
      "id": "tamponniers-a",
+     "label": "Maison du haleur Gero",
      "style": {
       "id": "maison"
      },
-     "graine": 1203760194,
      "contour": [
       {
        "x": -265.53740577697755,
@@ -574774,6 +574774,7 @@
        "y": -146.68983064436756
       }
      ],
+     "graine": 1203760194,
      "repere": {
       "x": 521.33650483717,
       "z": 563.9666668388669,
@@ -574793,6 +574794,12 @@
       "pierre": "#85705e",
       "style": 1,
       "cheminee": true,
+      "lucarnes": "rampantes",
+      "rives": "coyau",
+      "affaissement": "forte",
+      "cheminees": "coudees",
+      "appuis": "solives",
+      "toitRapiece": "legere",
       "toit": {
        "pans": [
         {
@@ -574849,15 +574856,8 @@
          ]
         }
        ]
-      },
-      "rives": "coyau",
-      "cheminees": "coudees",
-      "appuis": "solives",
-      "toitRapiece": "legere",
-      "affaissement": "forte",
-      "lucarnes": "rampantes"
+      }
      },
-     "label": "Maison du haleur Gero",
      "ajouts": [
       {
        "type": "applique",
@@ -574961,10 +574961,10 @@
     },
     {
      "id": "tamponniers-a-1",
+     "label": "Réserve de la ravaudeuse Nele",
      "style": {
       "id": "maison"
      },
-     "graine": 105026148,
      "contour": [
       {
        "x": -287.2355936050415,
@@ -574991,6 +574991,7 @@
        "y": -154.32215642929077
       }
      ],
+     "graine": 105026148,
      "repere": {
       "x": 473.3413979904571,
       "z": 560.7060218138778,
@@ -575006,10 +575007,19 @@
       "h": 9.32,
       "rise": 6.5,
       "couleurDuToit": "#494f62",
+      "couverture": "planchesARecouvrement",
       "enduit": "#dec9a7",
       "pierre": "#b9a898",
       "style": 3,
       "cheminee": true,
+      "ossatureBois": "clay",
+      "soubassementM": 0.9,
+      "faitage": "moulinet",
+      "rives": "coyau",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "appuis": "solives",
+      "toitRapiece": "legere",
       "toit": {
        "pans": [
         {
@@ -575071,18 +575081,14 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "clay",
-      "soubassementM": 0.9,
-      "couverture": "planchesARecouvrement",
-      "rives": "coyau",
-      "affaissement": "legere",
-      "cheminees": "coudees",
-      "appuis": "solives",
-      "toitRapiece": "legere",
-      "faitage": "moulinet"
+      }
      },
-     "label": "Réserve de la ravaudeuse Nele",
+     "devantsLibres": {
+      "etroite": [
+       0
+      ],
+      "baie": []
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -575117,20 +575123,14 @@
        "h": 0.62,
        "graine": 0
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       0
-      ],
-      "baie": []
-     }
+     ]
     },
     {
      "id": "tamponniers-a-2",
+     "label": "Maison de la veuve Verena",
      "style": {
       "id": "maison"
      },
-     "graine": 155359005,
      "contour": [
       {
        "x": -287.08392405449257,
@@ -575157,6 +575157,7 @@
        "y": -151.80666363164616
       }
      ],
+     "graine": 155359005,
      "repere": {
       "x": 479.04585063525803,
       "z": 556.1516339993846,
@@ -575176,6 +575177,11 @@
       "pierre": "#85705e",
       "style": 0,
       "cheminee": true,
+      "rives": "coyau",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "appuis": "consoles",
+      "toitRapiece": "legere",
       "toit": {
        "pans": [
         {
@@ -575237,14 +575243,8 @@
          ]
         }
        ]
-      },
-      "rives": "coyau",
-      "affaissement": "legere",
-      "cheminees": "coudees",
-      "appuis": "consoles",
-      "toitRapiece": "legere"
+      }
      },
-     "label": "Maison de la veuve Verena",
      "ajouts": [
       {
        "type": "applique",
@@ -575272,10 +575272,10 @@
     },
     {
      "id": "tamponniers-a-3",
+     "label": "Magasin de la lavandière Frida",
      "style": {
       "id": "maison"
      },
-     "graine": 138581386,
      "contour": [
       {
        "x": -285.0926364994917,
@@ -575298,6 +575298,7 @@
        "y": -151.7085273490078
       }
      ],
+     "graine": 138581386,
      "repere": {
       "x": 477.83270314382867,
       "z": 563.9946173732537,
@@ -575317,6 +575318,13 @@
       "pierre": "#9b8a76",
       "style": 3,
       "cheminee": true,
+      "lucarnes": "rampantes",
+      "faitage": "piques",
+      "rives": "coyau",
+      "affaissement": "forte",
+      "cheminees": "coudees",
+      "appuis": "solives",
+      "toitRapiece": "forte",
       "toit": {
        "pans": [
         {
@@ -575373,16 +575381,8 @@
          ]
         }
        ]
-      },
-      "faitage": "piques",
-      "rives": "coyau",
-      "affaissement": "forte",
-      "cheminees": "coudees",
-      "appuis": "solives",
-      "lucarnes": "rampantes",
-      "toitRapiece": "forte"
+      }
      },
-     "label": "Magasin de la lavandière Frida",
      "ajouts": [
       {
        "type": "applique",
@@ -575419,10 +575419,10 @@
     },
     {
      "id": "tamponniers-a-4",
+     "label": "Remise de la ravaudeuse Marthe",
      "style": {
       "id": "maison"
      },
-     "graine": 54693291,
      "contour": [
       {
        "x": -282.6814058303833,
@@ -575445,6 +575445,7 @@
        "y": -151.48881244659424
       }
      ],
+     "graine": 54693291,
      "repere": {
       "x": 482.505172159407,
       "z": 563.9834852079046,
@@ -575464,6 +575465,12 @@
       "pierre": "#9b8a76",
       "style": 3,
       "cheminee": true,
+      "lucarnes": "rampantes",
+      "rives": "coyau",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "appuis": "consoles",
+      "toitRapiece": "legere",
       "toit": {
        "pans": [
         {
@@ -575520,15 +575527,8 @@
          ]
         }
        ]
-      },
-      "affaissement": "legere",
-      "appuis": "consoles",
-      "toitRapiece": "legere",
-      "rives": "coyau",
-      "cheminees": "coudees",
-      "lucarnes": "rampantes"
+      }
      },
-     "label": "Remise de la ravaudeuse Marthe",
      "ajouts": [
       {
        "type": "applique",
@@ -575587,10 +575587,10 @@
     },
     {
      "id": "tamponniers-a-5",
+     "label": "Maison de la lavandière Elsa",
      "style": {
       "id": "maison"
      },
-     "graine": 37915672,
      "contour": [
       {
        "x": -280.9413440704346,
@@ -575609,6 +575609,7 @@
        "y": -153.1085000038147
       }
      ],
+     "graine": 37915672,
      "repere": {
       "x": 492.0026050849367,
       "z": 554.7418148616322,
@@ -575628,6 +575629,13 @@
       "pierre": "#b09c82",
       "style": 0,
       "cheminee": true,
+      "lucarnes": "rampantes",
+      "faitage": "piques",
+      "rives": "coyau",
+      "affaissement": "forte",
+      "cheminees": "coudees",
+      "appuis": "solives",
+      "toitRapiece": "legere",
       "toit": {
        "pans": [
         {
@@ -575679,16 +575687,8 @@
          ]
         }
        ]
-      },
-      "faitage": "piques",
-      "cheminees": "coudees",
-      "lucarnes": "rampantes",
-      "rives": "coyau",
-      "affaissement": "forte",
-      "appuis": "solives",
-      "toitRapiece": "legere"
+      }
      },
-     "label": "Maison de la lavandière Elsa",
      "ajouts": [
       {
        "type": "applique",
@@ -575749,10 +575749,10 @@
     },
     {
      "id": "tamponniers-a-6",
+     "label": "Meublé du portefaix Caspar",
      "style": {
       "id": "maison"
      },
-     "graine": 88248529,
      "contour": [
       {
        "x": -280.53831272125245,
@@ -575779,6 +575779,7 @@
        "y": -153.16687688370416
       }
      ],
+     "graine": 88248529,
      "repere": {
       "x": 487.19129309097275,
       "z": 562.5892537368862,
@@ -575798,6 +575799,11 @@
       "pierre": "#b09c82",
       "style": 2,
       "cheminee": true,
+      "rives": "coyau",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "appuis": "solives",
+      "toitRapiece": "legere",
       "toit": {
        "pans": [
         {
@@ -575859,14 +575865,8 @@
          ]
         }
        ]
-      },
-      "rives": "coyau",
-      "affaissement": "legere",
-      "cheminees": "coudees",
-      "appuis": "solives",
-      "toitRapiece": "legere"
+      }
      },
-     "label": "Meublé du portefaix Caspar",
      "ajouts": [
       {
        "type": "applique",
@@ -575904,10 +575904,10 @@
     },
     {
      "id": "tamponniers-a-7",
+     "label": "Maison du calfat Conrad",
      "style": {
       "id": "maison"
      },
-     "graine": 71470910,
      "contour": [
       {
        "x": -277.5915315628052,
@@ -575930,6 +575930,7 @@
        "y": -151.4892816543579
       }
      ],
+     "graine": 71470910,
      "repere": {
       "x": 492.93085726094273,
       "z": 562.8397894879768,
@@ -575949,6 +575950,16 @@
       "pierre": "#85705e",
       "style": 1,
       "cheminee": true,
+      "ossatureBois": "clay",
+      "soubassementM": 1.1,
+      "lucarnes": "rampantes",
+      "faitage": "moulinet",
+      "rives": "coyau",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "appuis": "solives",
+      "toitRapiece": "legere",
+      "mousse": "forte",
       "toit": {
        "pans": [
         {
@@ -576005,19 +576016,16 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "clay",
-      "soubassementM": 1.1,
-      "mousse": "forte",
-      "affaissement": "legere",
-      "cheminees": "coudees",
-      "appuis": "solives",
-      "toitRapiece": "legere",
-      "rives": "coyau",
-      "faitage": "moulinet",
-      "lucarnes": "rampantes"
+      }
      },
-     "label": "Maison du calfat Conrad",
+     "devantsLibres": {
+      "etroite": [
+       3
+      ],
+      "baie": [
+       0
+      ]
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -576030,22 +576038,14 @@
        "h": 0.62,
        "graine": 0
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       3
-      ],
-      "baie": [
-       0
-      ]
-     }
+     ]
     },
     {
      "id": "tamponniers-a-8",
+     "label": "Masure du passeur Hannes",
      "style": {
       "id": "maison"
      },
-     "graine": 4282550111,
      "contour": [
       {
        "x": -276.11734421942947,
@@ -576064,6 +576064,7 @@
        "y": -151.48935422402843
       }
      ],
+     "graine": 4282550111,
      "repere": {
       "x": 497.1941921949606,
       "z": 564.7640779031228,
@@ -576083,6 +576084,14 @@
       "pierre": "#8c7a68",
       "style": 1,
       "cheminee": true,
+      "ossatureBois": "clay",
+      "soubassementM": 1.5,
+      "rives": "coyau",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "appuis": "consoles",
+      "toitRapiece": "forte",
+      "suie": "legere",
       "toit": {
        "pans": [
         {
@@ -576134,17 +576143,14 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "clay",
-      "soubassementM": 1.5,
-      "suie": "legere",
-      "affaissement": "legere",
-      "appuis": "consoles",
-      "toitRapiece": "forte",
-      "rives": "coyau",
-      "cheminees": "coudees"
+      }
      },
-     "label": "Masure du passeur Hannes",
+     "devantsLibres": {
+      "etroite": [
+       0
+      ],
+      "baie": []
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -576167,20 +576173,14 @@
        "portee": 2.905,
        "graine": 179519
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       0
-      ],
-      "baie": []
-     }
+     ]
     },
     {
      "id": "tamponniers-a-9",
+     "label": "Remise du radoubeur Bodo",
      "style": {
       "id": "maison"
      },
-     "graine": 4265772492,
      "contour": [
       {
        "x": -274.1090305328369,
@@ -576199,6 +576199,7 @@
        "y": -151.48946857452393
       }
      ],
+     "graine": 4265772492,
      "repere": {
       "x": 500.1111539846555,
       "z": 564.643616498546,
@@ -576218,6 +576219,16 @@
       "pierre": "#b9a898",
       "style": 2,
       "cheminee": true,
+      "ossatureBois": "clay",
+      "soubassementM": 0.9,
+      "lucarnes": "hautesPointues",
+      "faitage": "piques",
+      "rives": "coyau",
+      "affaissement": "forte",
+      "cheminees": "coudees",
+      "appuis": "consoles",
+      "toitRapiece": "legere",
+      "mousse": "forte",
       "toit": {
        "pans": [
         {
@@ -576269,19 +576280,15 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "clay",
-      "soubassementM": 0.9,
-      "faitage": "piques",
-      "lucarnes": "hautesPointues",
-      "mousse": "forte",
-      "rives": "coyau",
-      "cheminees": "coudees",
-      "appuis": "consoles",
-      "affaissement": "forte",
-      "toitRapiece": "legere"
+      }
      },
-     "label": "Remise du radoubeur Bodo",
+     "devantsLibres": {
+      "etroite": [
+       0,
+       2
+      ],
+      "baie": []
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -576305,21 +576312,14 @@
        "h": 0.62,
        "graine": 0
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       0,
-       2
-      ],
-      "baie": []
-     }
+     ]
     },
     {
      "id": "tamponniers-a-porche",
+     "label": "Réserve du radoubeur Bodo",
      "style": {
       "id": "maison"
      },
-     "graine": 1463889560,
      "contour": [
       {
        "x": -269.95800094604493,
@@ -576346,6 +576346,7 @@
        "y": -155.0825039086065
       }
      ],
+     "graine": 1463889560,
      "repere": {
       "x": 507.0006674521017,
       "z": 555.6153281177067,
@@ -576365,6 +576366,16 @@
       "pierre": "#85705e",
       "style": 0,
       "cheminee": true,
+      "ossatureBois": "worn",
+      "soubassementM": 2.6,
+      "fenetres": "breteche",
+      "faitage": "piques",
+      "rives": "coyau",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "appuis": "consoles",
+      "toitRapiece": "legere",
+      "suie": "forte",
       "toit": {
        "pans": [
         {
@@ -576426,19 +576437,15 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "worn",
-      "soubassementM": 2.6,
-      "faitage": "piques",
-      "fenetres": "breteche",
-      "suie": "forte",
-      "rives": "coyau",
-      "cheminees": "coudees",
-      "appuis": "consoles",
-      "toitRapiece": "legere",
-      "affaissement": "legere"
+      }
      },
-     "label": "Réserve du radoubeur Bodo",
+     "devantsLibres": {
+      "etroite": [
+       2,
+       4
+      ],
+      "baie": []
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -576473,21 +576480,14 @@
        "h": 0.929,
        "graine": 73937
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       2,
-       4
-      ],
-      "baie": []
-     }
+     ]
     },
     {
      "id": "tamponniers-a-10",
+     "label": "Logis du sacquier Stefan",
      "style": {
       "id": "maison"
      },
-     "graine": 785144380,
      "contour": [
       {
        "x": -270.09308565983446,
@@ -576518,6 +576518,7 @@
        "y": -152.30487605797617
       }
      ],
+     "graine": 785144380,
      "repere": {
       "x": 505.563718211863,
       "z": 563.9721561214191,
@@ -576537,6 +576538,15 @@
       "pierre": "#9b8a76",
       "style": 3,
       "cheminee": true,
+      "ossatureBois": "mortar",
+      "soubassementM": 3,
+      "fenetres": "abritee",
+      "rives": "coyau",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "appuis": "consoles",
+      "toitRapiece": "legere",
+      "mousse": "forte",
       "toit": {
        "pans": [
         {
@@ -576603,18 +576613,15 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "mortar",
-      "soubassementM": 3,
-      "fenetres": "abritee",
-      "mousse": "forte",
-      "cheminees": "coudees",
-      "appuis": "consoles",
-      "toitRapiece": "legere",
-      "rives": "coyau",
-      "affaissement": "legere"
+      }
      },
-     "label": "Logis du sacquier Stefan",
+     "devantsLibres": {
+      "etroite": [
+       0,
+       1
+      ],
+      "baie": []
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -576669,21 +576676,14 @@
        "h": 1.195,
        "graine": 847017
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       0,
-       1
-      ],
-      "baie": []
-     }
+     ]
     },
     {
      "id": "tamponniers-a-11",
+     "label": "Maison du passeur Hannes",
      "style": {
       "id": "maison"
      },
-     "graine": 801921999,
      "contour": [
       {
        "x": -268.34940605163575,
@@ -576710,6 +576710,7 @@
        "y": -151.28753089904785
       }
      ],
+     "graine": 801921999,
      "repere": {
       "x": 511.82550634728676,
       "z": 564.2147486521068,
@@ -576729,6 +576730,14 @@
       "pierre": "#b9a898",
       "style": 3,
       "cheminee": true,
+      "ossatureBois": "worn",
+      "soubassementM": 2.5,
+      "fenetres": "pignon",
+      "rives": "coyau",
+      "affaissement": "legere",
+      "appuis": "solives",
+      "toitRapiece": "legere",
+      "suie": "legere",
       "toit": {
        "pans": [
         {
@@ -576790,32 +576799,23 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "worn",
-      "soubassementM": 2.5,
-      "fenetres": "pignon",
-      "suie": "legere",
-      "rives": "coyau",
-      "affaissement": "legere",
-      "appuis": "solives",
-      "toitRapiece": "legere"
+      }
      },
-     "label": "Maison du passeur Hannes",
-     "ajouts": [],
      "devantsLibres": {
       "etroite": [
        1,
        4
       ],
       "baie": []
-     }
+     },
+     "ajouts": []
     },
     {
      "id": "tamponniers-a-12",
+     "label": "Masure de la veuve Ursel",
      "style": {
       "id": "maison"
      },
-     "graine": 818699618,
      "contour": [
       {
        "x": -265.4024719139276,
@@ -576842,6 +576842,7 @@
        "y": -150.402250289917
       }
      ],
+     "graine": 818699618,
      "repere": {
       "x": 516.1167696397079,
       "z": 565.1492920663306,
@@ -576861,6 +576862,13 @@
       "pierre": "#a08c74",
       "style": 2,
       "cheminee": true,
+      "lucarnes": "rampantes",
+      "auvents": "bardeaux",
+      "rives": "coyau",
+      "affaissement": "forte",
+      "cheminees": "coudees",
+      "appuis": "solives",
+      "toitRapiece": "forte",
       "toit": {
        "pans": [
         {
@@ -576922,16 +576930,8 @@
          ]
         }
        ]
-      },
-      "auvents": "bardeaux",
-      "rives": "coyau",
-      "cheminees": "coudees",
-      "toitRapiece": "forte",
-      "affaissement": "forte",
-      "appuis": "solives",
-      "lucarnes": "rampantes"
+      }
      },
-     "label": "Masure de la veuve Ursel",
      "ajouts": [
       {
        "type": "applique",
@@ -576970,10 +576970,10 @@
     },
     {
      "id": "tamponniers-a-13",
+     "label": "Meublé du débardeur Lorenz",
      "style": {
       "id": "maison"
      },
-     "graine": 835477237,
      "contour": [
       {
        "x": -267.27959327819866,
@@ -577004,6 +577004,7 @@
        "y": -152.80565643310547
       }
      ],
+     "graine": 835477237,
      "repere": {
       "x": 522.6625817047179,
       "z": 554.9773960664504,
@@ -577019,10 +577020,17 @@
       "h": 3.12,
       "rise": 1.9,
       "couleurDuToit": "#4e5560",
+      "couverture": "planchesARecouvrement",
       "enduit": "#a88f74",
       "pierre": "#8c7a68",
       "style": 1,
       "cheminee": true,
+      "ossatureBois": "fieldstone",
+      "lucarnes": "rampantes",
+      "rives": "coyau",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "toitRapiece": "legere",
       "toit": {
        "pans": [
         {
@@ -577089,16 +577097,15 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "fieldstone",
-      "couverture": "planchesARecouvrement",
-      "rives": "coyau",
-      "cheminees": "coudees",
-      "toitRapiece": "legere",
-      "affaissement": "legere",
-      "lucarnes": "rampantes"
+      }
      },
-     "label": "Meublé du débardeur Lorenz",
+     "devantsLibres": {
+      "etroite": [
+       0,
+       3
+      ],
+      "baie": []
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -577111,21 +577118,14 @@
        "h": 0.62,
        "graine": 0
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       0,
-       3
-      ],
-      "baie": []
-     }
+     ]
     },
     {
      "id": "tamponniers-a-14",
+     "label": "Magasin du haleur Horst",
      "style": {
       "id": "maison"
      },
-     "graine": 718033904,
      "contour": [
       {
        "x": -270.4942195895523,
@@ -577144,6 +577144,7 @@
        "y": -152.93196868896484
       }
      ],
+     "graine": 718033904,
      "repere": {
       "x": 512.2263719960442,
       "z": 555.1118288051363,
@@ -577163,6 +577164,15 @@
       "pierre": "#8c7a68",
       "style": 1,
       "cheminee": true,
+      "ossatureBois": "clay",
+      "soubassementM": 1.6,
+      "faitage": "piques",
+      "rives": "coyau",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "appuis": "solives",
+      "toitRapiece": "legere",
+      "suie": "forte",
       "toit": {
        "pans": [
         {
@@ -577214,18 +577224,14 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "clay",
-      "soubassementM": 1.6,
-      "faitage": "piques",
-      "suie": "forte",
-      "affaissement": "legere",
-      "cheminees": "coudees",
-      "rives": "coyau",
-      "appuis": "solives",
-      "toitRapiece": "legere"
+      }
      },
-     "label": "Magasin du haleur Horst",
+     "devantsLibres": {
+      "etroite": [],
+      "baie": [
+       0
+      ]
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -577271,20 +577277,14 @@
        "h": 2.1,
        "graine": 0
       }
-     ],
-     "devantsLibres": {
-      "etroite": [],
-      "baie": [
-       0
-      ]
-     }
+     ]
     },
     {
      "id": "tamponniers-b",
+     "label": "Masure du batelier Ansgar",
      "style": {
       "id": "maison"
      },
-     "graine": 1186982575,
      "contour": [
       {
        "x": -259.831063079834,
@@ -577335,6 +577335,7 @@
        "y": -146.65818786621094
       }
      ],
+     "graine": 1186982575,
      "repere": {
       "x": 535.8206563573024,
       "z": 564.7595124667513,
@@ -577350,10 +577351,16 @@
       "h": 9.62,
       "rise": 5.1,
       "couleurDuToit": "#494f62",
+      "couverture": "planchesARecouvrement",
       "enduit": "#dec9a7",
       "pierre": "#b9a898",
       "style": 3,
       "cheminee": true,
+      "rives": "coyau",
+      "affaissement": "forte",
+      "cheminees": "coudees",
+      "appuis": "solives",
+      "toitRapiece": "forte",
       "toit": {
        "pans": [
         {
@@ -577445,15 +577452,8 @@
          ]
         }
        ]
-      },
-      "couverture": "planchesARecouvrement",
-      "rives": "coyau",
-      "affaissement": "forte",
-      "cheminees": "coudees",
-      "toitRapiece": "forte",
-      "appuis": "solives"
+      }
      },
-     "label": "Masure du batelier Ansgar",
      "ajouts": [
       {
        "type": "applique",
@@ -577558,10 +577558,10 @@
     },
     {
      "id": "tamponniers-b-1",
+     "label": "Atelier de la logeuse Lisbeth",
      "style": {
       "id": "maison"
      },
-     "graine": 2357005237,
      "contour": [
       {
        "x": -259.69678192138673,
@@ -577584,6 +577584,7 @@
        "y": -148.37862491607666
       }
      ],
+     "graine": 2357005237,
      "repere": {
       "x": 528.1139755921187,
       "z": 563.9152393062532,
@@ -577599,10 +577600,18 @@
       "h": 6.72,
       "rise": 2.4,
       "couleurDuToit": "#515a6a",
+      "couverture": "planchesARecouvrement",
       "enduit": "#d5b997",
       "pierre": "#b09c82",
       "style": 0,
       "cheminee": true,
+      "lucarnes": "rampantes",
+      "rives": "coyau",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "appuis": "consoles",
+      "toitRapiece": "legere",
+      "mousse": "forte",
       "toit": {
        "pans": [
         {
@@ -577659,17 +577668,8 @@
          ]
         }
        ]
-      },
-      "couverture": "planchesARecouvrement",
-      "mousse": "forte",
-      "rives": "coyau",
-      "cheminees": "coudees",
-      "appuis": "consoles",
-      "toitRapiece": "legere",
-      "lucarnes": "rampantes",
-      "affaissement": "legere"
+      }
      },
-     "label": "Atelier de la logeuse Lisbeth",
      "ajouts": [
       {
        "type": "applique",
@@ -577785,10 +577785,10 @@
     },
     {
      "id": "tamponniers-c",
+     "label": "Meublé du rameur Olaf",
      "style": {
       "id": "maison"
      },
-     "graine": 1170204956,
      "contour": [
       {
        "x": -287.76421855387684,
@@ -577815,6 +577815,7 @@
        "y": -134.00550079345703
       }
      ],
+     "graine": 1170204956,
      "repere": {
       "x": 479.11803581477596,
       "z": 592.23420719091,
@@ -577830,10 +577831,22 @@
       "h": 9.92,
       "rise": 4.1,
       "couleurDuToit": "#4c5163",
+      "couverture": "planchesARecouvrement",
       "enduit": "#9b8470",
       "pierre": "#85705e",
       "style": 0,
       "cheminee": true,
+      "ossatureBois": "clay",
+      "soubassementM": 1.7,
+      "lucarnes": "rampantes",
+      "fenetres": "pignon",
+      "faitage": "piques",
+      "rives": "coyau",
+      "affaissement": "forte",
+      "cheminees": "coudees",
+      "appuis": "solives",
+      "toitRapiece": "forte",
+      "mousse": "legere",
       "toit": {
        "pans": [
         {
@@ -577895,21 +577908,16 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "clay",
-      "soubassementM": 1.7,
-      "couverture": "planchesARecouvrement",
-      "faitage": "piques",
-      "fenetres": "pignon",
-      "mousse": "legere",
-      "rives": "coyau",
-      "affaissement": "forte",
-      "toitRapiece": "forte",
-      "lucarnes": "rampantes",
-      "cheminees": "coudees",
-      "appuis": "solives"
+      }
      },
-     "label": "Meublé du rameur Olaf",
+     "devantsLibres": {
+      "etroite": [
+       4
+      ],
+      "baie": [
+       3
+      ]
+     },
      "ajouts": [
       {
        "type": "traverse",
@@ -577954,22 +577962,14 @@
        "h": 2.1,
        "graine": 0
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       4
-      ],
-      "baie": [
-       3
-      ]
-     }
+     ]
     },
     {
      "id": "tamponniers-c-1",
+     "label": "Remise du chiffonnier Ingo",
      "style": {
       "id": "maison"
      },
-     "graine": 406447190,
      "contour": [
       {
        "x": -290.1814067564751,
@@ -577996,6 +577996,7 @@
        "y": -142.8136256671691
       }
      ],
+     "graine": 406447190,
      "repere": {
       "x": 477.37902092743457,
       "z": 574.3772064853607,
@@ -578011,10 +578012,20 @@
       "h": 6.32,
       "rise": 2.6,
       "couleurDuToit": "#55576a",
+      "couverture": "planchesARecouvrement",
       "enduit": "#e0cda8",
       "pierre": "#b9a898",
       "style": 2,
       "cheminee": true,
+      "ossatureBois": "mortar",
+      "motifDOssature": "croixDeSaintAndre",
+      "soubassementM": 3,
+      "lucarnes": "rampantes",
+      "rives": "coyau",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "appuis": "solives",
+      "toitRapiece": "forte",
       "toit": {
        "pans": [
         {
@@ -578076,19 +578087,16 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "mortar",
-      "soubassementM": 3,
-      "motifDOssature": "croixDeSaintAndre",
-      "couverture": "planchesARecouvrement",
-      "rives": "coyau",
-      "affaissement": "legere",
-      "toitRapiece": "forte",
-      "cheminees": "coudees",
-      "appuis": "solives",
-      "lucarnes": "rampantes"
+      }
      },
-     "label": "Remise du chiffonnier Ingo",
+     "devantsLibres": {
+      "etroite": [
+       1
+      ],
+      "baie": [
+       2
+      ]
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -578134,22 +578142,14 @@
        "h": 1.849,
        "graine": 34459
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       1
-      ],
-      "baie": [
-       2
-      ]
-     }
+     ]
     },
     {
      "id": "tamponniers-c-2",
+     "label": "Atelier du chiffonnier Jorg",
      "style": {
       "id": "maison"
      },
-     "graine": 389669571,
      "contour": [
       {
        "x": -290.0471249103546,
@@ -578176,6 +578176,7 @@
        "y": -141.6720314025879
       }
      ],
+     "graine": 389669571,
      "repere": {
       "x": 476.83720870330006,
       "z": 578.4826891416486,
@@ -578191,10 +578192,21 @@
       "h": 9.92,
       "rise": 1.6,
       "couleurDuToit": "#4c5163",
+      "couverture": "planchesARecouvrement",
       "enduit": "#9b8470",
       "pierre": "#85705e",
       "style": 0,
       "cheminee": true,
+      "ossatureBois": "clay",
+      "soubassementM": 1.9,
+      "fenetres": "abritee",
+      "faitage": "piques",
+      "rives": "coyau",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "appuis": "solives",
+      "toitRapiece": "legere",
+      "mousse": "legere",
       "toit": {
        "pans": [
         {
@@ -578256,20 +578268,8 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "clay",
-      "soubassementM": 1.9,
-      "couverture": "planchesARecouvrement",
-      "faitage": "piques",
-      "fenetres": "abritee",
-      "mousse": "legere",
-      "rives": "coyau",
-      "cheminees": "coudees",
-      "appuis": "solives",
-      "toitRapiece": "legere",
-      "affaissement": "legere"
+      }
      },
-     "label": "Atelier du chiffonnier Jorg",
      "devantsLibres": {
       "etroite": [
        0
@@ -578279,10 +578279,10 @@
     },
     {
      "id": "tamponniers-c-3",
+     "label": "Réserve du fumeur Zacharias",
      "style": {
       "id": "maison"
      },
-     "graine": 372891952,
      "contour": [
       {
        "x": -290.23814317987495,
@@ -578301,6 +578301,7 @@
        "y": -140.78650093494156
       }
      ],
+     "graine": 372891952,
      "repere": {
       "x": 476.67757004147137,
       "z": 580.5454447764375,
@@ -578320,6 +578321,12 @@
       "pierre": "#b9a898",
       "style": 2,
       "cheminee": true,
+      "ossatureBois": "worn",
+      "soubassementM": 2.6,
+      "faitage": "moulinet",
+      "affaissement": "forte",
+      "appuis": "solives",
+      "toitRapiece": "forte",
       "toit": {
        "pans": [
         {
@@ -578371,22 +578378,15 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "worn",
-      "soubassementM": 2.6,
-      "appuis": "solives",
-      "affaissement": "forte",
-      "toitRapiece": "forte",
-      "faitage": "moulinet"
-     },
-     "label": "Réserve du fumeur Zacharias"
+      }
+     }
     },
     {
      "id": "tamponniers-c-4",
+     "label": "Masure du batelier Brecht",
      "style": {
       "id": "maison"
      },
-     "graine": 490335285,
      "contour": [
       {
        "x": -290.7161562919617,
@@ -578405,6 +578405,7 @@
        "y": -137.87690544303805
       }
      ],
+     "graine": 490335285,
      "repere": {
       "x": 476.29856346143254,
       "z": 584.0873824072071,
@@ -578424,6 +578425,14 @@
       "pierre": "#b9a898",
       "style": 3,
       "cheminee": true,
+      "lucarnes": "hautesPointues",
+      "fenetres": "breteche",
+      "faitage": "epis",
+      "rives": "coyau",
+      "affaissement": "forte",
+      "cheminees": "coudees",
+      "appuis": "solives",
+      "toitRapiece": "legere",
       "toit": {
        "pans": [
         {
@@ -578475,17 +578484,8 @@
          ]
         }
        ]
-      },
-      "fenetres": "breteche",
-      "lucarnes": "hautesPointues",
-      "appuis": "solives",
-      "faitage": "epis",
-      "rives": "coyau",
-      "affaissement": "forte",
-      "cheminees": "coudees",
-      "toitRapiece": "legere"
+      }
      },
-     "label": "Masure du batelier Brecht",
      "ajouts": [
       {
        "type": "applique",
@@ -578573,10 +578573,10 @@
     },
     {
      "id": "tamponniers-c-5",
+     "label": "Taudis du pêcheur Ivo",
      "style": {
       "id": "maison"
      },
-     "graine": 473557666,
      "contour": [
       {
        "x": -287.9025314331055,
@@ -578599,6 +578599,7 @@
        "y": -138.0317211015493
       }
      ],
+     "graine": 473557666,
      "repere": {
       "x": 471.37859484844773,
       "z": 590.9442896480087,
@@ -578618,6 +578619,14 @@
       "pierre": "#85705e",
       "style": 1,
       "cheminee": true,
+      "ossatureBois": "worn",
+      "soubassementM": 2.6,
+      "rives": "coyau",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "appuis": "consoles",
+      "toitRapiece": "forte",
+      "mousse": "legere",
       "toit": {
        "pans": [
         {
@@ -578674,17 +578683,15 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "worn",
-      "soubassementM": 2.6,
-      "mousse": "legere",
-      "rives": "coyau",
-      "cheminees": "coudees",
-      "appuis": "consoles",
-      "affaissement": "legere",
-      "toitRapiece": "forte"
+      }
      },
-     "label": "Taudis du pêcheur Ivo",
+     "devantsLibres": {
+      "etroite": [],
+      "baie": [
+       0,
+       1
+      ]
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -578741,21 +578748,14 @@
        "h": 0.95,
        "graine": 3
       }
-     ],
-     "devantsLibres": {
-      "etroite": [],
-      "baie": [
-       0,
-       1
-      ]
-     }
+     ]
     },
     {
      "id": "tamponniers-d",
+     "label": "Maison du passeur Gunther",
      "style": {
       "id": "maison"
      },
-     "graine": 1153427337,
      "contour": [
       {
        "x": -281.74153118133546,
@@ -578790,6 +578790,7 @@
        "y": -133.8288745880127
       }
      ],
+     "graine": 1153427337,
      "repere": {
       "x": 492.0135089895188,
       "z": 589.9272847640992,
@@ -578805,10 +578806,20 @@
       "h": 12.32,
       "rise": 5.6,
       "couleurDuToit": "#5c5f66",
+      "couverture": "planchesARecouvrement",
       "enduit": "#cdb48c",
       "pierre": "#a08c74",
       "style": 2,
       "cheminee": true,
+      "ossatureBois": "clay",
+      "soubassementM": 1.2,
+      "lucarnes": "rampantes",
+      "faitage": "piques",
+      "rives": "coyau",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "appuis": "solives",
+      "toitRapiece": "legere",
       "toit": {
        "pans": [
         {
@@ -578964,19 +578975,15 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "clay",
-      "soubassementM": 1.2,
-      "couverture": "planchesARecouvrement",
-      "faitage": "piques",
-      "rives": "coyau",
-      "affaissement": "legere",
-      "appuis": "solives",
-      "toitRapiece": "legere",
-      "cheminees": "coudees",
-      "lucarnes": "rampantes"
+      }
      },
-     "label": "Maison du passeur Gunther",
+     "devantsLibres": {
+      "etroite": [],
+      "baie": [
+       0,
+       5
+      ]
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -579086,21 +579093,14 @@
        "h": 2.1,
        "graine": 1
       }
-     ],
-     "devantsLibres": {
-      "etroite": [],
-      "baie": [
-       0,
-       5
-      ]
-     }
+     ]
     },
     {
      "id": "tamponniers-d-1",
+     "label": "Réserve de la lavandière Frida",
      "style": {
       "id": "maison"
      },
-     "graine": 3210875559,
      "contour": [
       {
        "x": -281.4750812105968,
@@ -579127,6 +579127,7 @@
        "y": -143.01318741091637
       }
      ],
+     "graine": 3210875559,
      "repere": {
       "x": 494.25342069983884,
       "z": 575.0897324860751,
@@ -579146,6 +579147,16 @@
       "pierre": "#a08c74",
       "style": 2,
       "cheminee": true,
+      "ossatureBois": "worn",
+      "soubassementM": 1.8,
+      "lucarnes": "rampantes",
+      "auvents": "bardeaux",
+      "faitage": "epis",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "appuis": "consoles",
+      "toitRapiece": "forte",
+      "mousse": "legere",
       "toit": {
        "pans": [
         {
@@ -579207,19 +579218,16 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "worn",
-      "soubassementM": 1.8,
-      "auvents": "bardeaux",
-      "mousse": "legere",
-      "cheminees": "coudees",
-      "appuis": "consoles",
-      "affaissement": "legere",
-      "toitRapiece": "forte",
-      "faitage": "epis",
-      "lucarnes": "rampantes"
+      }
      },
-     "label": "Réserve de la lavandière Frida",
+     "devantsLibres": {
+      "etroite": [
+       2
+      ],
+      "baie": [
+       1
+      ]
+     },
      "ajouts": [
       {
        "type": "traverse",
@@ -579286,22 +579294,14 @@
        "h": 0.798,
        "graine": 37930
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       2
-      ],
-      "baie": [
-       1
-      ]
-     }
+     ]
     },
     {
      "id": "tamponniers-d-2",
+     "label": "Masure de la ravaudeuse Marthe",
      "style": {
       "id": "maison"
      },
-     "graine": 3227653178,
      "contour": [
       {
        "x": -281.4748096326505,
@@ -579328,6 +579328,7 @@
        "y": -141.5462493921034
       }
      ],
+     "graine": 3227653178,
      "repere": {
       "x": 494.283310341875,
       "z": 578.4242485094608,
@@ -579347,6 +579348,16 @@
       "pierre": "#8c7a68",
       "style": 1,
       "cheminee": true,
+      "ossatureBois": "worn",
+      "soubassementM": 1.8,
+      "lucarnes": "rampantes",
+      "fenetres": "pignon",
+      "faitage": "piques",
+      "rives": "coyau",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "appuis": "solives",
+      "toitRapiece": "legere",
       "toit": {
        "pans": [
         {
@@ -579408,33 +579419,22 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "worn",
-      "soubassementM": 1.8,
-      "faitage": "piques",
-      "fenetres": "pignon",
-      "toitRapiece": "legere",
-      "lucarnes": "rampantes",
-      "rives": "coyau",
-      "affaissement": "legere",
-      "cheminees": "coudees",
-      "appuis": "solives"
+      }
      },
-     "label": "Masure de la ravaudeuse Marthe",
-     "ajouts": [],
      "devantsLibres": {
       "etroite": [],
       "baie": [
        3
       ]
-     }
+     },
+     "ajouts": []
     },
     {
      "id": "tamponniers-d-3",
+     "label": "Taudis du saleur Till",
      "style": {
       "id": "maison"
      },
-     "graine": 3244430797,
      "contour": [
       {
        "x": -281.74234371185304,
@@ -579465,6 +579465,7 @@
        "y": -139.82525062561035
       }
      ],
+     "graine": 3244430797,
      "repere": {
       "x": 494.03134593323233,
       "z": 581.6288341631158,
@@ -579484,6 +579485,15 @@
       "pierre": "#b9a898",
       "style": 3,
       "cheminee": true,
+      "ossatureBois": "worn",
+      "soubassementM": 2.3,
+      "lucarnes": "rampantes",
+      "auvents": "bardeaux",
+      "faitage": "moulinet",
+      "rives": "coyau",
+      "affaissement": "legere",
+      "appuis": "consoles",
+      "toitRapiece": "legere",
       "toit": {
        "pans": [
         {
@@ -579550,18 +579560,14 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "worn",
-      "soubassementM": 2.3,
-      "auvents": "bardeaux",
-      "affaissement": "legere",
-      "appuis": "consoles",
-      "toitRapiece": "legere",
-      "faitage": "moulinet",
-      "rives": "coyau",
-      "lucarnes": "rampantes"
+      }
      },
-     "label": "Taudis du saleur Till",
+     "devantsLibres": {
+      "etroite": [
+       0
+      ],
+      "baie": []
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -579584,20 +579590,14 @@
        "portee": 2.012,
        "graine": 120112
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       0
-      ],
-      "baie": []
-     }
+     ]
     },
     {
      "id": "tamponniers-d-4",
+     "label": "Logis du radoubeur Alrik",
      "style": {
       "id": "maison"
      },
-     "graine": 3126987464,
      "contour": [
       {
        "x": -276.3847757467871,
@@ -579616,6 +579616,7 @@
        "y": -134.3353443145752
       }
      ],
+     "graine": 3126987464,
      "repere": {
       "x": 499.6332202703995,
       "z": 588.9535243669013,
@@ -579631,10 +579632,20 @@
       "h": 6.72,
       "rise": 1.8,
       "couleurDuToit": "#474c58",
+      "couverture": "planchesARecouvrement",
       "enduit": "#b99d7c",
       "pierre": "#85705e",
       "style": 1,
       "cheminee": true,
+      "ossatureBois": "mortar",
+      "soubassementM": 3.2,
+      "fenetres": "abritee",
+      "auvents": "bardeaux",
+      "faitage": "piques",
+      "affaissement": "forte",
+      "cheminees": "coudees",
+      "appuis": "solives",
+      "toitRapiece": "forte",
       "toit": {
        "pans": [
         {
@@ -579686,19 +579697,14 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "mortar",
-      "soubassementM": 3.2,
-      "couverture": "planchesARecouvrement",
-      "faitage": "piques",
-      "auvents": "bardeaux",
-      "fenetres": "abritee",
-      "affaissement": "forte",
-      "cheminees": "coudees",
-      "appuis": "solives",
-      "toitRapiece": "forte"
+      }
      },
-     "label": "Logis du radoubeur Alrik",
+     "devantsLibres": {
+      "etroite": [
+       2
+      ],
+      "baie": []
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -579755,20 +579761,14 @@
        "h": 0.93,
        "graine": 954593
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       2
-      ],
-      "baie": []
-     }
+     ]
     },
     {
      "id": "tamponniers-d-lien",
+     "label": "Taudis du débardeur Karl",
      "style": {
       "id": "maison"
      },
-     "graine": 4112006924,
      "contour": [
       {
        "x": -281.7411563873291,
@@ -579787,6 +579787,7 @@
        "y": -135.72643661499023
       }
      ],
+     "graine": 4112006924,
      "repere": {
       "x": 485.17793785418195,
       "z": 593.5711069122372,
@@ -579806,6 +579807,16 @@
       "pierre": "#b09c82",
       "style": 0,
       "cheminee": true,
+      "ossatureBois": "clay",
+      "soubassementM": 1.1,
+      "lucarnes": "rampantes",
+      "fenetres": "abritee",
+      "faitage": "moulinet",
+      "rives": "coyau",
+      "affaissement": "forte",
+      "cheminees": "coudees",
+      "appuis": "consoles",
+      "toitRapiece": "forte",
       "toit": {
        "pans": [
         {
@@ -579857,19 +579868,8 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "clay",
-      "soubassementM": 1.1,
-      "fenetres": "abritee",
-      "affaissement": "forte",
-      "cheminees": "coudees",
-      "rives": "coyau",
-      "appuis": "consoles",
-      "toitRapiece": "forte",
-      "faitage": "moulinet",
-      "lucarnes": "rampantes"
+      }
      },
-     "label": "Taudis du débardeur Karl",
      "devantsLibres": {
       "etroite": [
        0,
@@ -579880,10 +579880,10 @@
     },
     {
      "id": "tamponniers-e",
+     "label": "Taudis de la logeuse Lisbeth",
      "style": {
       "id": "maison"
      },
-     "graine": 1136649718,
      "contour": [
       {
        "x": -270.00887565591097,
@@ -579914,6 +579914,7 @@
        "y": -134.20931243896484
       }
      ],
+     "graine": 1136649718,
      "repere": {
       "x": 511.64828356960805,
       "z": 589.2814336425001,
@@ -579929,10 +579930,20 @@
       "h": 9.32,
       "rise": 1.9,
       "couleurDuToit": "#4e5560",
+      "couverture": "planchesARecouvrement",
       "enduit": "#a88f74",
       "pierre": "#8c7a68",
       "style": 1,
       "cheminee": true,
+      "ossatureBois": "worn",
+      "soubassementM": 1.3,
+      "lucarnes": "rampantes",
+      "auvents": "bardeaux",
+      "faitage": "moulinet",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "appuis": "solives",
+      "toitRapiece": "legere",
       "toit": {
        "pans": [
         {
@@ -579999,19 +580010,14 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "worn",
-      "soubassementM": 1.3,
-      "couverture": "planchesARecouvrement",
-      "auvents": "bardeaux",
-      "affaissement": "legere",
-      "cheminees": "coudees",
-      "appuis": "solives",
-      "toitRapiece": "legere",
-      "faitage": "moulinet",
-      "lucarnes": "rampantes"
+      }
      },
-     "label": "Taudis de la logeuse Lisbeth",
+     "devantsLibres": {
+      "etroite": [
+       4
+      ],
+      "baie": []
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -580067,20 +580073,14 @@
        "portee": 3.016,
        "graine": 297727
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       4
-      ],
-      "baie": []
-     }
+     ]
     },
     {
      "id": "tamponniers-e-1",
+     "label": "Bicoque du haleur Horst",
      "style": {
       "id": "maison"
      },
-     "graine": 3119902416,
      "contour": [
       {
        "x": -271.6169059753418,
@@ -580099,6 +580099,7 @@
        "y": -142.8623126836136
       }
      ],
+     "graine": 3119902416,
      "repere": {
       "x": 510.0086261433903,
       "z": 575.1253547476219,
@@ -580118,6 +580119,15 @@
       "pierre": "#85705e",
       "style": 0,
       "cheminee": true,
+      "ossatureBois": "worn",
+      "soubassementM": 1.3,
+      "rives": "coyau",
+      "affaissement": "forte",
+      "cheminees": "coudees",
+      "appuis": "consoles",
+      "toitRapiece": "legere",
+      "suie": "forte",
+      "mousse": "legere",
       "toit": {
        "pans": [
         {
@@ -580169,18 +580179,16 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "worn",
-      "soubassementM": 1.3,
-      "mousse": "legere",
-      "suie": "forte",
-      "rives": "coyau",
-      "affaissement": "forte",
-      "toitRapiece": "legere",
-      "cheminees": "coudees",
-      "appuis": "consoles"
+      }
      },
-     "label": "Bicoque du haleur Horst",
+     "devantsLibres": {
+      "etroite": [
+       0
+      ],
+      "baie": [
+       1
+      ]
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -580244,22 +580252,14 @@
        "h": 0.74,
        "graine": 377256
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       0
-      ],
-      "baie": [
-       1
-      ]
-     }
+     ]
     },
     {
      "id": "tamponniers-e-2",
+     "label": "Meublé de la ravaudeuse Nele",
      "style": {
       "id": "maison"
      },
-     "graine": 3170235273,
      "contour": [
       {
        "x": -271.7464385969146,
@@ -580278,6 +580278,7 @@
        "y": -141.77434337773602
       }
      ],
+     "graine": 3170235273,
      "repere": {
       "x": 510.3370643391782,
       "z": 578.2876747136635,
@@ -580293,10 +580294,20 @@
       "h": 8.72,
       "rise": 1.6,
       "couleurDuToit": "#474c58",
+      "couverture": "planchesARecouvrement",
       "enduit": "#b99d7c",
       "pierre": "#85705e",
       "style": 1,
       "cheminee": true,
+      "ossatureBois": "clay",
+      "soubassementM": 2,
+      "faitage": "epis",
+      "rives": "coyau",
+      "affaissement": "forte",
+      "cheminees": "coudees",
+      "appuis": "consoles",
+      "toitRapiece": "forte",
+      "suie": "legere",
       "toit": {
        "pans": [
         {
@@ -580348,19 +580359,8 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "clay",
-      "soubassementM": 2,
-      "couverture": "planchesARecouvrement",
-      "suie": "legere",
-      "rives": "coyau",
-      "cheminees": "coudees",
-      "toitRapiece": "forte",
-      "affaissement": "forte",
-      "appuis": "consoles",
-      "faitage": "epis"
+      }
      },
-     "label": "Meublé de la ravaudeuse Nele",
      "devantsLibres": {
       "etroite": [
        0
@@ -580370,10 +580370,10 @@
     },
     {
      "id": "tamponniers-e-3",
+     "label": "Bicoque de la veuve Verena",
      "style": {
       "id": "maison"
      },
-     "graine": 3153457654,
      "contour": [
       {
        "x": -268.8303440093994,
@@ -580396,6 +580396,7 @@
        "y": -139.64900045344876
       }
      ],
+     "graine": 3153457654,
      "repere": {
       "x": 510.1736877200463,
       "z": 581.5773236871429,
@@ -580415,6 +580416,14 @@
       "pierre": "#b9a898",
       "style": 3,
       "cheminee": true,
+      "ossatureBois": "clay",
+      "soubassementM": 0.9,
+      "fenetres": "abritee",
+      "rives": "coyau",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "appuis": "solives",
+      "toitRapiece": "legere",
       "toit": {
        "pans": [
         {
@@ -580471,17 +580480,14 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "clay",
-      "soubassementM": 0.9,
-      "fenetres": "abritee",
-      "rives": "coyau",
-      "affaissement": "legere",
-      "cheminees": "coudees",
-      "appuis": "solives",
-      "toitRapiece": "legere"
+      }
      },
-     "label": "Bicoque de la veuve Verena",
+     "devantsLibres": {
+      "etroite": [
+       1
+      ],
+      "baie": []
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -580527,20 +580533,14 @@
        "h": 0.95,
        "graine": 0
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       1
-      ],
-      "baie": []
-     }
+     ]
     },
     {
      "id": "tamponniers-e-4",
+     "label": "Masure du rameur Olaf",
      "style": {
       "id": "maison"
      },
-     "graine": 3203790511,
      "contour": [
       {
        "x": -271.0257194519043,
@@ -580559,6 +580559,7 @@
        "y": -139.26937136715355
       }
      ],
+     "graine": 3203790511,
      "repere": {
       "x": 505.00564955237616,
       "z": 590.0787303360232,
@@ -580578,6 +580579,15 @@
       "pierre": "#b9a898",
       "style": 2,
       "cheminee": true,
+      "ossatureBois": "mortar",
+      "motifDOssature": "croixDeSaintAndre",
+      "soubassementM": 3.2,
+      "faitage": "moulinet",
+      "rives": "coyau",
+      "affaissement": "legere",
+      "appuis": "solives",
+      "toitRapiece": "legere",
+      "suie": "legere",
       "toit": {
        "pans": [
         {
@@ -580629,18 +580639,16 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "mortar",
-      "soubassementM": 3.2,
-      "motifDOssature": "croixDeSaintAndre",
-      "suie": "legere",
-      "rives": "coyau",
-      "toitRapiece": "legere",
-      "affaissement": "legere",
-      "appuis": "solives",
-      "faitage": "moulinet"
+      }
      },
-     "label": "Masure du rameur Olaf",
+     "devantsLibres": {
+      "etroite": [
+       2
+      ],
+      "baie": [
+       0
+      ]
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -580664,22 +580672,14 @@
        "h": 1.026,
        "graine": 916604
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       2
-      ],
-      "baie": [
-       0
-      ]
-     }
+     ]
     },
     {
      "id": "tamponniers-e-5",
+     "label": "Logis du tonnelier Rolf",
      "style": {
       "id": "maison"
      },
-     "graine": 3187012892,
      "contour": [
       {
        "x": -270.35612564086915,
@@ -580698,6 +580698,7 @@
        "y": -139.26949807153332
       }
      ],
+     "graine": 3187012892,
      "repere": {
       "x": 508.9510954048338,
       "z": 589.8788955330849,
@@ -580713,10 +580714,19 @@
       "h": 6.72,
       "rise": 1.6,
       "couleurDuToit": "#525968",
+      "couverture": "planchesARecouvrement",
       "enduit": "#c3a684",
       "pierre": "#85705e",
       "style": 1,
       "cheminee": true,
+      "ossatureBois": "worn",
+      "soubassementM": 2.1,
+      "rives": "coyau",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "appuis": "solives",
+      "toitRapiece": "forte",
+      "suie": "legere",
       "toit": {
        "pans": [
         {
@@ -580768,18 +580778,14 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "worn",
-      "soubassementM": 2.1,
-      "couverture": "planchesARecouvrement",
-      "suie": "legere",
-      "cheminees": "coudees",
-      "appuis": "solives",
-      "rives": "coyau",
-      "affaissement": "legere",
-      "toitRapiece": "forte"
+      }
      },
-     "label": "Logis du tonnelier Rolf",
+     "devantsLibres": {
+      "etroite": [
+       2
+      ],
+      "baie": []
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -580802,20 +580808,14 @@
        "portee": 4.051,
        "graine": 353407
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       2
-      ],
-      "baie": []
-     }
+     ]
     },
     {
      "id": "tamponniers-f",
+     "label": "Maison du batelier Ansgar",
      "style": {
       "id": "maison"
      },
-     "graine": 1119872099,
      "contour": [
       {
        "x": -264.5551482724837,
@@ -580838,6 +580838,7 @@
        "y": -138.89082171656293
       }
      ],
+     "graine": 1119872099,
      "repere": {
       "x": 518.4746711522985,
       "z": 587.6222918021791,
@@ -580853,10 +580854,20 @@
       "h": 6.32,
       "rise": 2.7,
       "couleurDuToit": "#525968",
+      "couverture": "planchesARecouvrement",
       "enduit": "#c3a684",
       "pierre": "#85705e",
       "style": 1,
       "cheminee": true,
+      "ossatureBois": "worn",
+      "soubassementM": 2.7,
+      "lucarnes": "rampantes",
+      "fenetres": "abritee",
+      "rives": "coyau",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "appuis": "solives",
+      "toitRapiece": "legere",
       "toit": {
        "pans": [
         {
@@ -580913,19 +580924,14 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "worn",
-      "soubassementM": 2.7,
-      "couverture": "planchesARecouvrement",
-      "fenetres": "abritee",
-      "cheminees": "coudees",
-      "appuis": "solives",
-      "toitRapiece": "legere",
-      "lucarnes": "rampantes",
-      "rives": "coyau",
-      "affaissement": "legere"
+      }
      },
-     "label": "Maison du batelier Ansgar",
+     "devantsLibres": {
+      "etroite": [],
+      "baie": [
+       3
+      ]
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -580982,20 +580988,14 @@
        "h": 0.62,
        "graine": 0
       }
-     ],
-     "devantsLibres": {
-      "etroite": [],
-      "baie": [
-       3
-      ]
-     }
+     ]
     },
     {
      "id": "tamponniers-f-1",
+     "label": "Réserve du marin Ulli",
      "style": {
       "id": "maison"
      },
-     "graine": 1629363489,
      "contour": [
       {
        "x": -267.2215032998511,
@@ -581018,6 +581018,7 @@
        "y": -140.02553462166236
       }
      ],
+     "graine": 1629363489,
      "repere": {
       "x": 518.3923069730887,
       "z": 578.0550320199418,
@@ -581037,6 +581038,13 @@
       "pierre": "#8c7a68",
       "style": 1,
       "cheminee": true,
+      "ossatureBois": "worn",
+      "soubassementM": 2.4,
+      "faitage": "piques",
+      "rives": "coyau",
+      "affaissement": "legere",
+      "appuis": "consoles",
+      "toitRapiece": "forte",
       "toit": {
        "pans": [
         {
@@ -581093,16 +581101,14 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "worn",
-      "soubassementM": 2.4,
-      "faitage": "piques",
-      "rives": "coyau",
-      "affaissement": "legere",
-      "appuis": "consoles",
-      "toitRapiece": "forte"
+      }
      },
-     "label": "Réserve du marin Ulli",
+     "devantsLibres": {
+      "etroite": [],
+      "baie": [
+       1
+      ]
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -581170,20 +581176,14 @@
        "h": 0.764,
        "graine": 359214
       }
-     ],
-     "devantsLibres": {
-      "etroite": [],
-      "baie": [
-       1
-      ]
-     }
+     ]
     },
     {
      "id": "tamponniers-f-2",
+     "label": "Magasin du haleur Gero",
      "style": {
       "id": "maison"
      },
-     "graine": 1579030632,
      "contour": [
       {
        "x": -267.1959325814656,
@@ -581206,6 +581206,7 @@
        "y": -138.88365996080813
       }
      ],
+     "graine": 1579030632,
      "repere": {
       "x": 518.2233571489456,
       "z": 584.0837389621325,
@@ -581221,10 +581222,18 @@
       "h": 6.32,
       "rise": 1.6,
       "couleurDuToit": "#494f62",
+      "couverture": "planchesARecouvrement",
       "enduit": "#dec9a7",
       "pierre": "#b9a898",
       "style": 3,
       "cheminee": true,
+      "ossatureBois": "clay",
+      "soubassementM": 1.2,
+      "faitage": "piques",
+      "rives": "coyau",
+      "affaissement": "forte",
+      "appuis": "consoles",
+      "toitRapiece": "forte",
       "toit": {
        "pans": [
         {
@@ -581281,17 +581290,14 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "clay",
-      "soubassementM": 1.2,
-      "couverture": "planchesARecouvrement",
-      "faitage": "piques",
-      "rives": "coyau",
-      "affaissement": "forte",
-      "toitRapiece": "forte",
-      "appuis": "consoles"
+      }
      },
-     "label": "Magasin du haleur Gero",
+     "devantsLibres": {
+      "etroite": [
+       0
+      ],
+      "baie": []
+     },
      "ajouts": [
       {
        "type": "traverse",
@@ -581303,20 +581309,14 @@
        "portee": 4.806,
        "graine": 694453
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       0
-      ],
-      "baie": []
-     }
+     ]
     },
     {
      "id": "tamponniers-fa",
+     "label": "Taudis du passeur Hannes",
      "style": {
       "id": "maison"
      },
-     "graine": 370405158,
      "contour": [
       {
        "x": -267.32934455871583,
@@ -581335,6 +581335,7 @@
        "y": -134.71556282043457
       }
      ],
+     "graine": 370405158,
      "repere": {
       "x": 518.3912300513958,
       "z": 592.1796358271599,
@@ -581354,6 +581355,12 @@
       "pierre": "#8c7a68",
       "style": 1,
       "cheminee": true,
+      "ossatureBois": "fieldstone",
+      "lucarnes": "rampantes",
+      "rives": "coyau",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "toitRapiece": "forte",
       "toit": {
        "pans": [
         {
@@ -581405,15 +581412,14 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "fieldstone",
-      "affaissement": "legere",
-      "cheminees": "coudees",
-      "toitRapiece": "forte",
-      "rives": "coyau",
-      "lucarnes": "rampantes"
+      }
      },
-     "label": "Taudis du passeur Hannes",
+     "devantsLibres": {
+      "etroite": [],
+      "baie": [
+       2
+      ]
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -581426,20 +581432,14 @@
        "h": 0.62,
        "graine": 0
       }
-     ],
-     "devantsLibres": {
-      "etroite": [],
-      "baie": [
-       2
-      ]
-     }
+     ]
     },
     {
      "id": "tamponniers-g",
+     "label": "Maison du rameur Pieter",
      "style": {
       "id": "maison"
      },
-     "graine": 1103094480,
      "contour": [
       {
        "x": -263.79503135681153,
@@ -581458,6 +581458,7 @@
        "y": -135.09537506103516
       }
      ],
+     "graine": 1103094480,
      "repere": {
       "x": 524.9016946772031,
       "z": 583.0859969126092,
@@ -581477,6 +581478,16 @@
       "pierre": "#a08c74",
       "style": 2,
       "cheminee": true,
+      "ossatureBois": "mortar",
+      "motifDOssature": "croixDeSaintAndre",
+      "soubassementM": 3,
+      "lucarnes": "rampantes",
+      "fenetres": "abritee",
+      "faitage": "piques",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "appuis": "solives",
+      "toitRapiece": "forte",
       "toit": {
        "pans": [
         {
@@ -581528,19 +581539,16 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "mortar",
-      "soubassementM": 3,
-      "motifDOssature": "croixDeSaintAndre",
-      "faitage": "piques",
-      "fenetres": "abritee",
-      "affaissement": "legere",
-      "cheminees": "coudees",
-      "appuis": "solives",
-      "toitRapiece": "forte",
-      "lucarnes": "rampantes"
+      }
      },
-     "label": "Maison du rameur Pieter",
+     "devantsLibres": {
+      "etroite": [
+       2
+      ],
+      "baie": [
+       0
+      ]
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -581594,22 +581602,14 @@
        "h": 1.325,
        "graine": 921226
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       2
-      ],
-      "baie": [
-       0
-      ]
-     }
+     ]
     },
     {
      "id": "tamponniers-h",
+     "label": "Atelier du calfat Dieter",
      "style": {
       "id": "maison"
      },
-     "graine": 1354758765,
      "contour": [
       {
        "x": -260.8482807159424,
@@ -581628,6 +581628,7 @@
        "y": -135.09562492370605
       }
      ],
+     "graine": 1354758765,
      "repere": {
       "x": 530.9295093472675,
       "z": 583.1912387473351,
@@ -581647,6 +581648,16 @@
       "pierre": "#b09c82",
       "style": 2,
       "cheminee": true,
+      "ossatureBois": "worn",
+      "soubassementM": 1.1,
+      "lucarnes": "rampantes",
+      "fenetres": "pignon",
+      "faitage": "piques",
+      "rives": "coyau",
+      "affaissement": "forte",
+      "cheminees": "coudees",
+      "appuis": "consoles",
+      "toitRapiece": "forte",
       "toit": {
        "pans": [
         {
@@ -581698,19 +581709,15 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "worn",
-      "soubassementM": 1.1,
-      "faitage": "piques",
-      "fenetres": "pignon",
-      "cheminees": "coudees",
-      "appuis": "consoles",
-      "toitRapiece": "forte",
-      "lucarnes": "rampantes",
-      "rives": "coyau",
-      "affaissement": "forte"
+      }
      },
-     "label": "Atelier du calfat Dieter",
+     "devantsLibres": {
+      "etroite": [],
+      "baie": [
+       0,
+       2
+      ]
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -581756,21 +581763,14 @@
        "h": 2.1,
        "graine": 2
       }
-     ],
-     "devantsLibres": {
-      "etroite": [],
-      "baie": [
-       0,
-       2
-      ]
-     }
+     ]
     },
     {
      "id": "tamponniers-i",
+     "label": "Atelier de la veuve Ursel",
      "style": {
       "id": "maison"
      },
-     "graine": 1337981146,
      "contour": [
       {
        "x": -257.6868751525879,
@@ -581789,6 +581789,7 @@
        "y": -135.17174911499023
       }
      ],
+     "graine": 1337981146,
      "repere": {
       "x": 537.6812903549451,
       "z": 585.0149896367661,
@@ -581808,6 +581809,14 @@
       "pierre": "#85705e",
       "style": 1,
       "cheminee": true,
+      "ossatureBois": "worn",
+      "soubassementM": 1.6,
+      "lucarnes": "rampantes",
+      "rives": "coyau",
+      "affaissement": "forte",
+      "cheminees": "coudees",
+      "appuis": "consoles",
+      "toitRapiece": "legere",
       "toit": {
        "pans": [
         {
@@ -581859,17 +581868,15 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "worn",
-      "soubassementM": 1.6,
-      "affaissement": "forte",
-      "toitRapiece": "legere",
-      "lucarnes": "rampantes",
-      "rives": "coyau",
-      "cheminees": "coudees",
-      "appuis": "consoles"
+      }
      },
-     "label": "Atelier de la veuve Ursel",
+     "devantsLibres": {
+      "etroite": [],
+      "baie": [
+       1,
+       2
+      ]
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -581948,21 +581955,14 @@
        "h": 0.95,
        "graine": 4
       }
-     ],
-     "devantsLibres": {
-      "etroite": [],
-      "baie": [
-       1,
-       2
-      ]
-     }
+     ]
     },
     {
      "id": "tamponniers-ia",
+     "label": "Masure du portefaix Caspar",
      "style": {
       "id": "maison"
      },
-     "graine": 1177849441,
      "contour": [
       {
        "x": -257.63365631103517,
@@ -581981,6 +581981,7 @@
        "y": -143.31862449645996
       }
      ],
+     "graine": 1177849441,
      "repere": {
       "x": 536.3671914112139,
       "z": 575.0216303183995,
@@ -581996,10 +581997,19 @@
       "h": 3.22,
       "rise": 1.6,
       "couleurDuToit": "#7a4a38",
+      "couverture": "planchesARecouvrement",
       "enduit": "#c3a684",
       "pierre": "#9b8a76",
       "style": 3,
       "cheminee": true,
+      "ossatureBois": "worn",
+      "soubassementM": 0.7,
+      "lucarnes": "rampantes",
+      "rives": "coyau",
+      "affaissement": "legere",
+      "cheminees": "coudees",
+      "toitRapiece": "legere",
+      "mousse": "legere",
       "toit": {
        "pans": [
         {
@@ -582051,18 +582061,15 @@
          ]
         }
        ]
-      },
-      "ossatureBois": "worn",
-      "soubassementM": 0.7,
-      "couverture": "planchesARecouvrement",
-      "mousse": "legere",
-      "rives": "coyau",
-      "affaissement": "legere",
-      "toitRapiece": "legere",
-      "cheminees": "coudees",
-      "lucarnes": "rampantes"
+      }
      },
-     "label": "Masure du portefaix Caspar",
+     "devantsLibres": {
+      "etroite": [
+       0,
+       1
+      ],
+      "baie": []
+     },
      "ajouts": [
       {
        "type": "applique",
@@ -582075,17 +582082,36 @@
        "h": 0.62,
        "graine": 0
       }
-     ],
-     "devantsLibres": {
-      "etroite": [
-       0,
-       1
-      ],
-      "baie": []
-     }
+     ]
     }
    ],
-   "decors": []
+   "decors": [],
+   "batiments": [
+    {
+     "id": "tamponniers-f-2",
+     "emprises": [
+      "tamponniers-f-2"
+     ],
+     "passages": [
+      {
+       "type": "volee",
+       "id": "escalier-1",
+       "niveau": 0,
+       "trajet": [
+        {
+         "x": 519.307,
+         "z": 584.541
+        },
+        {
+         "x": 516.507,
+         "z": 584.541
+        }
+       ],
+       "largeurM": 0.75
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "mareyeurs",
