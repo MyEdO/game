@@ -1,7 +1,7 @@
 /**
  * Tenue d'un porteur de dé par un siège, lue sur `s.net` (#1426).
  */
-import type { Compagnie, Jeu, NetState } from './etat';
+import type { Compagnie, Jeu, NetState, EtatObserve } from './etat';
 import type { Intention } from './partie';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Combatant } from '../engine/types';
@@ -456,7 +456,7 @@ type TenueDesCombattants = Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' |
 
 /** La compagnie du combattant `c` : celle qui tient sa place (`compagnieDeTenue`), celle de son propriétaire, ou celle de qui
  *  l'a invoqué (`Combatant.summon`) ; `undefined` sans elle. PUR. */
-function compagnieDuCombattant(s: TenueDesCombattants, c: Pick<Combatant, 'id' | 'summon'>): Compagnie | undefined {
+function compagnieDuCombattant(s: Omit<TenueDesCombattants, 'tourDeCampagne'>, c: Pick<Combatant, 'id' | 'summon'>): Compagnie | undefined {
   const porteur = c.summon?.byId ?? c.id;
   const place = placeDuHeros(s, possessionEnJeu(s, porteur)?.ownerId ?? porteur);
   return place && compagnieParId(s, compagnieDeTenue(s, place));
@@ -471,7 +471,7 @@ export function bandeTenue(s: TenueDesCombattants, c: Combatant): Compagnie | un
 /** La bande du combattant `c` qu'un joueur présent (`tenantPresent`) mène hors du camp du groupe ou de sa compagnie : une autre
  *  compagnie, ou celle du groupe à l'autre camp, la bataille vue par ce joueur (`partieVueDuSiege`) ; aucune hors
  *  d'un tour de campagne. PUR. MyEdO/game#6358 */
-export function bandeDuCombattant(s: TenueDesCombattants, c: Combatant): Compagnie | undefined {
+export function bandeDuCombattant(s: Omit<TenueDesCombattants, 'tourDeCampagne'> & Partial<Pick<EtatObserve, 'tourDeCampagne'>>, c: Combatant): Compagnie | undefined {
   if (!s.tourDeCampagne) return undefined;
   const compagnie = compagnieDuCombattant(s, c);
   return compagnie && tenantPresent(s, compagnie.id) && (compagnie.id !== s.compagnieDuGroupe || campDeNature(c) === 'hostile') ? compagnie : undefined;

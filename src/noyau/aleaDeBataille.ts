@@ -14,7 +14,7 @@ import { garanti } from '../lib/garanti';
 import { isOutOfAction } from '../engine/conditions';
 import { campOf } from '../engine/relations';
 import { DIR8_DELTA, type Dir8 } from '../geometry/dir8';
-import type { EtatDeJeu, Jeu } from './etat';
+import type { EtatObserve, Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDAleaDeBataille } from './designations';
 import { occupantsVises } from './monde/passages';
@@ -52,7 +52,7 @@ function lignesDeLAlea(s: EtatDeLAlea & Pick<Jeu, 'battle' | 'scene'>, c: Combat
 }
 
 /** Les passifs que le facteur projette, par id, sur les combattants et sur les héros du groupe hors du combat. ADE II 29 l.202-213 */
-export function passifsDeLAlea(s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Map<string, PassiveMod[]> {
+export function passifsDeLAlea(s: EtatObserve & Partial<CatalogueDeLaPartie>): Map<string, PassiveMod[]> {
   const parPorteur = new Map<string, PassiveMod[]>();
   if (!aleaQuiPese(s)) return parPorteur;
   for (const c of [...s.party, ...(s.battle?.combatants ?? [])]) {

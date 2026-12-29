@@ -59,6 +59,7 @@ import {
   type CampaignVessel,
   type Compagnie,
   type EtatDeJeu,
+  type EtatObserve,
   type Jeu,
   type PosteDInscrit,
   type PosteDuBord,
@@ -588,7 +589,7 @@ function rolesDAutorite(cat: Catalogue): string[] {
 /** Les passifs que les paliers des jauges du navire de campagne donnent aux titulaires de ses rôles, par id de marin : ceux de
  *  l'équipage de sa coque en combat, sinon ceux du groupe s'il est avec le navire (`navireAmarreAilleurs`). MDG 74 l.51,
  *  MDG 74 l.56-71 */
-export function passifsDesRolesABord(s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Map<string, PassiveMod[]> {
+export function passifsDesRolesABord(s: EtatObserve & Partial<CatalogueDeLaPartie>): Map<string, PassiveMod[]> {
   const { vessel, battle } = s;
   const catalogue = catalogueDu(s);
   const parRole = passifsDesRoles('navire', vessel?.jauges, catalogue);

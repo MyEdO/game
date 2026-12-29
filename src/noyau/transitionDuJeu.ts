@@ -4,7 +4,7 @@ import { blessuresReconciliees } from '../engine/characteristics';
 import { synchroniserLesPiecesRecoltees } from '../engine/harvest';
 import { synchroniserLaChanceDesObjets } from '../engine/fortune';
 import { runesReveilleesDe } from '../engine/defautDeRune';
-import { jugerLesRunesVoisines, synchroniserLaMagieDesObjets, type ObjetPresent } from '../engine/magieDesObjets';
+import { porteUneRuneSous, jugerLesRunesVoisines, synchroniserLaMagieDesObjets, type ObjetPresent } from '../engine/magieDesObjets';
 import {
   combattantsMutes,
   combattantsReecrits,
@@ -14,6 +14,7 @@ import {
 import { faitsDuLieu } from './faitsDuLieu';
 import { combatConditionCtx } from './combat/flowEval';
 import { evalCondition } from '../engine/flowCore';
+import { surFichesFigees } from '../engine/fichesFigees';
 import { syncDerivedConditions } from '../engine/conditions';
 import { altitudeDe, passiveMods } from '../engine/trauma';
 import { synchroniserLesTraitsConferes } from '../engine/traitsConferes';
@@ -22,7 +23,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { releaseRecomposedRanks } from './monde/seating';
 import { computeStateVisible, exploreAvec } from './visionState';
 import { memoriserLesPersonnesVues } from './visionDuGroupe';
-import type { EtatDeJeu, PorteurDObjectif } from './etat';
+import type { EtatDeJeu, EtatObserve, PorteurDObjectif } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import {
@@ -137,6 +138,10 @@ const CHAMPS_DES_PNJ = ['fichesDesPnj', 'pnjsHeberges'] as const satisfies reado
 /** Ce que lit la projection des passifs (`passifsProjetesSuivis`), le lieu où un `tantQue` se juge compris (`faitsDuLieu`). */
 const ENTREES_DES_PASSIFS = [...ENTREES_DE_LA_VISION, 'compagnies', 'compagnieDuGroupe', 'possessions', 'vessel', 'travelPlan', 'tourDeCampagne', 'worldMap', 'entreprises', 'interlude', 'ravitaillementEchange', 'detenus', 'objetsAuSol', ...CHAMPS_DES_PNJ, 'massBattle'] as const satisfies readonly (keyof EtatDeJeu)[];
 
+/** Les champs `cles` de `s` sont-ils ceux de `prev`, le tour de campagne lu à ses trajets (`EtatObserve`) ? */
+const memesEntrees = (prev: EtatObserve, s: EtatObserve, cles: readonly (keyof EtatDeJeu)[]): boolean =>
+  cles.every((k) => (k === 'tourDeCampagne' ? s.tourDeCampagne?.trajets === prev.tourDeCampagne?.trajets : s[k] === prev[k]));
+
 /**
  * LA MAGIE D'UN OBJET SUIT LE LIEU, L'HEURE ET SON PORTEUR (ADE II 21 l.159-172, l.291), L'ÉTAT D'UNE PIÈCE RÉCOLTÉE SON ÂGE (ZI 46 l.123-133), LA CHANCE LE PORT (DPG 34 l.207) : une écriture qui change l'heure,
  * la scène, le combat ou le voyage juge les objets de tout combattant de l'état ; une autre, ceux des champs qu'elle a
@@ -158,16 +163,17 @@ function objetsSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaParti
 /** Les champs dont dépendent les objets runiques présents et leurs écarts. */
 const PLACES_DES_OBJETS = ['battle', 'scene', 'party', 'partyPos', 'objetsAuSol', 'possessions', 'compagnies', 'detenus'] as const satisfies readonly (keyof EtatDeJeu)[];
 
-/** Chaque objet de `s` et le corps auprès duquel il est, `null` loin de tous : ceux des combattants et leurs engins en poste, des
+/** Chaque objet runique de `s` (`porteUneRuneSous`) et le corps auprès duquel il est, `null` loin de tous : ceux des combattants et leurs engins en poste, des
  *  héros placés, des possessions, puis du sol ; la Chance est celle du porteur, d'un engin en poste celle de qui le sert. Hors
  *  combat, le groupe et ce qui le suit sont à sa case. DPG 33 l.37, l.43, l.60 */
 function objetsPresents(s: EtatDeJeu & Partial<CatalogueDeLaPartie>): ObjetPresent<CibleVisee | null>[] {
   const { battle, party, scene, objetsAuSol } = s;
   const cat = catalogueDu(s);
+  const estRunique = porteUneRuneSous(cat);
   const groupe: CibleVisee = { pos: s.partyPos, footprint: 1 };
   const enJeu = (id: string): CibleVisee | undefined => inBattleId(battle, id);
   const de = (objets: readonly ItemInstance[] | undefined, ou: CibleVisee | null, porteur?: () => string, chance?: number) =>
-    (objets ?? []).map((objet) => ({ objet, ou, ...(porteur === undefined ? {} : { porteur }), ...(chance === undefined ? {} : { chance }) }));
+    (objets ?? []).filter(estRunique).map((objet) => ({ objet, ou, ...(porteur === undefined ? {} : { porteur }), ...(chance === undefined ? {} : { chance }) }));
   const combattants = battle?.combatants ?? [];
   const auSol = Object.values(objetsAuSol).flat();
   return [
@@ -179,7 +185,7 @@ function objetsPresents(s: EtatDeJeu & Partial<CatalogueDeLaPartie>): ObjetPrese
       const suit = possessionLaOuEstLeGroupe(s, p) || (!p.destroyed && !!proprietaire && p.location.kind === 'avec-son-proprietaire');
       return de(exemplairesDeLaPossession(p), enJeu(p.uid) ?? (suit ? proprietaire ?? groupe : null), () => possessionLabel(p, cat));
     }),
-    ...objetsPoses(scene, objetsAuSol, cat).filter(({ objet }) => auSol.includes(objet)).map(({ objet, pos }) => ({ objet, ou: { pos, footprint: 1 } })),
+    ...objetsPoses(scene, objetsAuSol, cat).filter(({ objet }) => estRunique(objet) && auSol.includes(objet)).map(({ objet, pos }) => ({ objet, ou: { pos, footprint: 1 } })),
     ...de(auSol, null),
   ];
 }
@@ -222,9 +228,9 @@ function runesSuivies(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaParti
  * La bête d'un héros placé, hors de la file, et la fiche gardée d'un PNJ (`CHAMPS_DES_PNJ`) reçoivent les leurs de même.
  * LRCC 23 l.429 ; LDB 48 l.593-601 ; VDM 51 l.21-34
  */
-function passifsProjetesSuivis(prev: EtatDeJeu & Partial<CatalogueDeLaPartie>, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> {
+function passifsProjetesSuivis(prev: EtatObserve & Partial<CatalogueDeLaPartie>, s: EtatObserve & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> {
   const memeCatalogue = catalogueDu(s) === catalogueDu(prev);
-  if (memeCatalogue && ENTREES_DES_PASSIFS.every((k) => s[k] === prev[k])) return {};
+  if (memeCatalogue && memesEntrees(prev, s, ENTREES_DES_PASSIFS)) return {};
   const { battle, possessions, scene, partyPos } = s;
   const cat = catalogueDu(s);
   const poses = objetsPoses(scene, s.objetsAuSol, cat);
@@ -237,15 +243,15 @@ function passifsProjetesSuivis(prev: EtatDeJeu & Partial<CatalogueDeLaPartie>, s
   const enJeu = zonesEnJeu(s), zones = sansLesSortis(enJeu, surPlace, s.scene, cat);
   const suivies = zones === enJeu ? {} : battle ? { battle: { ...battle, zones } } : s.scene ? { scene: avecLesZonesPosees(s.scene, zones) } : {};
   const desZones = passifsDesZones(s.scene, surPlace, zones, cat);
-  const voulusPour = (c: Combatant, ...places: readonly ReadonlyMap<string, PassiveMod[]>[]): Combatant['passifsProjetes'] => {
+  const voulusPour = (c: Combatant, ...places: readonly ReadonlyMap<string, PassiveMod[]>[]): Combatant['passifsProjetes'] => surFichesFigees([c], () => {
     const recus = [...places, ...portes].flatMap((x) => x.get(c.id) ?? []);
     const projetes = [
       ...recus.flatMap((m) => (m.op.op !== 'tantQue' ? [m] : tenu(c, m) ? m.op.passive.map((op) => ({ ...m, op })) : [])),
       ...(desZones.get(c.id) ?? []).flatMap((m): PassiveMod[] => (m.op.op !== 'tantQue' ? [{ ...m, op: { op: 'tantQue', when: { kind: 'always' }, passive: [m.op] } }] : tenu(c, m) ? [m] : [])),
-      ...structuredClone(passiveMods(c, cat).filter((m) => tenu(c, m))), // #2097
+      ...passiveMods(c, cat).filter((m) => tenu(c, m)).map((m) => structuredClone(m)), // #2097
     ];
     return projetes.length ? projetes : undefined;
-  };
+  });
   const memes = (c: Combatant, voulus: Combatant['passifsProjetes']): boolean => (!voulus && !c.passifsProjetes) || JSON.stringify(voulus) === JSON.stringify(c.passifsProjetes);
   const sansPret = (c: Combatant): boolean => !c.traits?.some((t) => t.donneur !== undefined);
   let change = false;
@@ -296,15 +302,18 @@ function passifsProjetesSuivis(prev: EtatDeJeu & Partial<CatalogueDeLaPartie>, s
   const { battle: _file, ...ecriture } = combattantsReecrits({ ...s, battle: null }, (c, champ) => {
     if (CHAMPS_DES_PNJ.some((x) => x === champ) && !enFile.has(c.id)) return poser(c, voulusPour(c)) ? ECRIT_EN_PLACE : c;
     if (!libres.has(c.id)) return c;
-    const auras = groupe.has(c.id) ? auGroupe : seul(c);
-    // La projection d'une bête est une par version de sa possession (`laBeteHorsRencontre`) : ses passifs s'y posent en place.
-    for (const p of possessions) {
-      if (p.ownerId !== c.id || p.nature !== 'bete' || p.destroyed || enFile.has(p.uid) || p.location.kind !== 'avec-son-proprietaire') continue;
-      const bete = tablesPosees().projeterLaBeteHorsRencontre(p, cat);
-      poser(bete, voulusPour(bete, auras));
-    }
-    return poser(c, voulusPour(c, auras, duPersonnel)) ? ECRIT_EN_PLACE : c;
-  }, !battle && !s.vessel && memeCatalogue && memeAide && ENTREES_DES_PASSIFS.every((k) => k === 'party' || k === 'compagnies' || s[k] === prev[k]) ? prev : undefined);
+    const voulus = surFichesFigees([c], () => {
+      const auras = groupe.has(c.id) ? auGroupe : seul(c);
+      // La projection d'une bête est une par version de sa possession (`laBeteHorsRencontre`) : ses passifs s'y posent en place.
+      for (const p of possessions) {
+        if (p.ownerId !== c.id || p.nature !== 'bete' || p.destroyed || enFile.has(p.uid) || p.location.kind !== 'avec-son-proprietaire') continue;
+        const bete = tablesPosees().projeterLaBeteHorsRencontre(p, cat);
+        poser(bete, voulusPour(bete, auras));
+      }
+      return voulusPour(c, auras, duPersonnel);
+    });
+    return poser(c, voulus) ? ECRIT_EN_PLACE : c;
+  }, !battle && !s.vessel && memeCatalogue && memeAide && memesEntrees(prev, s, ENTREES_DES_PASSIFS.filter((k) => k !== 'party' && k !== 'compagnies')) ? prev : undefined);
   return { ...ecriture, ...suivies, ...(change ? { battle: { ...battle!, ...suivies.battle } } : {}), ...(etats.length ? { pendingLogQueue: [...s.pendingLogQueue, ...etats] } : {}) };
 }
 
@@ -321,7 +330,7 @@ function passifsProjetesSuivis(prev: EtatDeJeu & Partial<CatalogueDeLaPartie>, s
  */
 function blessuresSuivies(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> {
   return combattantsReecrits(s, (c) => {
-    const wounds = blessuresReconciliees(c, catalogueDu(s));
+    const wounds = surFichesFigees([c], () => blessuresReconciliees(c, catalogueDu(s)));
     if (wounds === c.wounds) return c;
     c.wounds = wounds;
     return ECRIT_EN_PLACE;
@@ -452,8 +461,8 @@ function patronsTombes(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPart
  * L'écriture des deux mémoires ne change aucune entrée de la vision. En bataille, chaque bande qu'un joueur mène hors du
  * groupe (`bandeDuCombattant`) garde de même les siennes (`Compagnie.memoire`), sauf chez un invité, qui les reçoit. MyEdO/game#6358
  */
-function memoireDeLaVue(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> {
-  if (ENTREES_DE_LA_VISION.every((k) => s[k] === prev[k])) return {};
+function memoireDeLaVue(prev: EtatObserve, s: EtatObserve): Partial<EtatDeJeu> {
+  if (memesEntrees(prev, s, ENTREES_DE_LA_VISION)) return {};
   const compagnies = bandesHorsDuGroupe(s).reduce((toutes, [id, party]) => {
     const memoire = memoireDeLaCompagnie(s, id);
     const vues = souvenirsDe({ ...s, ...memoire, party });
@@ -463,14 +472,14 @@ function memoireDeLaVue(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> {
 }
 
 /** Les deux mémoires de la vue de `s` que cette vue change ; `null` : aucune. */
-function souvenirsDe(s: EtatDeJeu): Partial<Pick<EtatDeJeu, 'explored' | 'personnesVues'>> | null {
+function souvenirsDe(s: EtatObserve): Partial<Pick<EtatDeJeu, 'explored' | 'personnesVues'>> | null {
   const explored = exploreAvec(s, computeStateVisible(s));
   const personnesVues = memoriserLesPersonnesVues(s);
   return explored || personnesVues ? { ...(explored ? { explored } : {}), ...(personnesVues ? { personnesVues } : {}) } : null;
 }
 
 /** Les combattants de chaque bande de la bataille de `s` qu'un joueur mène hors du groupe (`bandeDuCombattant`), par compagnie. */
-function bandesHorsDuGroupe(s: EtatDeJeu): [IdDeCompagnie, Combatant[]][] {
+function bandesHorsDuGroupe(s: EtatObserve): [IdDeCompagnie, Combatant[]][] {
   const bandes = new Map<IdDeCompagnie, Combatant[]>();
   if (s.net.mode !== 'invite') for (const c of s.battle?.combatants ?? []) {
     const bande = bandeDuCombattant(s, c);
