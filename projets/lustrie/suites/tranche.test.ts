@@ -5,6 +5,7 @@ import { idDeLieuSchema, objectifsDeLOffre, type FaitDuTour } from '../../../src
 import {
   BORNES,
   combatsEtBrasDeFer,
+  contratsAffiches,
   contratsRemplisParLIA,
   enSecondesDeReference,
   jugerLaTranche,
@@ -112,8 +113,10 @@ describe('le banc de la tranche', () => {
         rempli('un-heros'),
         rempli('ia', 'un-autre-objectif'),
       ];
-      const etat = { ...debut, faitsDuTour: faits.map((fait, rang) => ({ rang, fait })) };
-      expect(contratsRemplisParLIA(etat, new Set(['ia', debut.compagnieDuGroupe])), 'le seul rempli par l’IA après l’offre, de l’objectif qu’elle pose').toBe(1);
+      const etat = { ...debut, faitsDuTour: faits.map((fait, rang) => ({ rang, fait })), worldMap: null };
+      const remplis = (affiches: ReturnType<typeof contratsAffiches>) => contratsRemplisParLIA(etat, new Set(['ia', debut.compagnieDuGroupe]), new Map(affiches));
+      expect(remplis(contratsAffiches(debut)), 'le seul rempli par l’IA après l’offre, de l’objectif qu’elle pose, l’offre retirée depuis (MyEdO/game#8005)').toBe(1);
+      expect(remplis([]), 'une offre que la partie n’a jamais affichée').toBe(0);
     } finally {
       o.partie.fermer();
     }
