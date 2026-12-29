@@ -155,7 +155,7 @@ export function talentSlotsAchetables(hero: Combatant, levels: readonly Emplacem
 export type AdvanceResult = { ok: true; cost: number } | { ok: false; cost: number; reason: RaisonDuRefus };
 
 /** Paie et applique UNE Augmentation de `cible` si elle est chiffrée et les PX suffisent : `pas` points ajoutés à la
- *  valeur et au compteur, case cochée en carrière. Mute le héros. LDB 07 l.47, l.80 ; CRB 045 l.15, l.27, l.54 */
+ *  valeur et au compteur, case cochée en carrière. N'écrit que des champs de `hero`, jamais dans leur valeur. LDB 07 l.47, l.80 ; CRB 045 l.15, l.27, l.54 */
 function acheterLAugmentation(hero: Combatant, cible: CibleDAugmentation, inCareer: boolean, discount: number, ajouter: (pas: number) => void, cat: Catalogue): AdvanceResult {
   const c = coutDeLAugmentation(hero, cible, inCareer, discount, cat);
   if (!c.ok) return { ok: false, cost: 0, reason: c.raison };
@@ -167,11 +167,11 @@ function acheterLAugmentation(hero: Combatant, cible: CibleDAugmentation, inCare
   return { ok: true, cost };
 }
 
-/** Achète UNE Augmentation de Caractéristique. Mute le héros. */
+/** Achète UNE Augmentation de Caractéristique (`acheterLAugmentation`). */
 export function buyCharAdvance(hero: Combatant, char: CharKey, inCareer = true, cat: Catalogue = catalogueDuProcessus()): AdvanceResult {
   return acheterLAugmentation(hero, { kind: 'caracteristique', char }, inCareer, 0, (pas) => {
     hero.charAdvances = { ...(hero.charAdvances ?? {}), [char]: (hero.charAdvances?.[char] ?? 0) + pas };
-    hero.characteristics[char] += pas;
+    hero.characteristics = { ...hero.characteristics, [char]: hero.characteristics[char] + pas };
   }, cat);
 }
 
@@ -180,7 +180,7 @@ export function buySkillAdvance(hero: Combatant, ref: RefDesignee, inCareer = tr
   const skill = hero.skills.find((s) => s.id === ref.id && memeSpecialisation(s.spec, ref.spec));
   if (!skill) return { ok: false, cost: 0, reason: { motif: 'unknownSkill' } };
   return acheterLAugmentation(hero, { kind: 'competence', competence: ref }, inCareer, discount, (pas) => {
-    skill.advances += pas;
+    hero.skills = hero.skills.map((s) => (s === skill ? { ...s, advances: s.advances + pas } : s));
   }, cat);
 }
 

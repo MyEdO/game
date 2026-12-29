@@ -20,7 +20,7 @@ import { isInanimate, isStructure, structureFaceCells } from '../engine/structur
 import { enBase64 } from '../lib/base64';
 import { t } from '../i18n';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
-import type { EtatDeJeu, Jeu } from './etat';
+import type { EtatDeJeu, Jeu, EtatObserve } from './etat';
 import { combatGeomOfList } from './mount';
 import { objetsInapercus } from '../engine/items/inventaire';
 import { inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
@@ -213,7 +213,7 @@ export function nomEnVue(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string): 
  *  MyEdO/game#5251 */
 export const nomDuMembre = (etat: Jeu, h: Combatant): PlayerText => nomEnVue(etat, h.id) ?? nomObserve(h);
 
-type EtatDesPersonnesVues = EntreesDeLaConnaissance & Pick<EtatDeJeu, 'personnesVues' | 'campaignNarratif'>;
+type EtatDesPersonnesVues = EntreesDeLaConnaissance & Pick<EtatObserve, 'personnesVues' | 'campaignNarratif'>;
 
 function memoireDesPersonnes(etat: Pick<EtatDesPersonnesVues, 'scene' | 'personnesVues'>): Record<string, PlayerText> | undefined {
   const { scene, personnesVues } = etat;
