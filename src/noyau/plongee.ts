@@ -202,12 +202,12 @@ const plongeurEmbarque = (s: EtatDePlongee, cat: Catalogue): VehiculePossede | u
 
 /** Ce qui plonge en mer : le navire de campagne, sinon la coque qu'il a mise à l'eau, sinon le véhicule qu'il porte (`plongeurEmbarque`) ;
  *  `null` : rien ne plonge. DPG 30 l.107 ; MDG 04 l.142-150 */
-export function plongeurEnMer(s: EtatDePlongee): { coque: Combatant } | { porte: VehiculePossede } | null {
+export function plongeurEnMer(s: EtatDePlongee): { coque: Combatant } | { embarque: VehiculePossede } | null {
   const cat = catalogueDu(s), navire = coqueDuNavireDeCampagne(s.travelPlan, s.vessel);
   if (!navire || !s.travelPlan?.sea) return null;
   const coque = voieDePlongee(navire.creatureId, cat) ? navire : s.travelPlan.aLEau;
-  const porte = coque ? undefined : plongeurEmbarque(s, cat);
-  return coque ? { coque } : porte ? { porte } : null;
+  const embarque = coque ? undefined : plongeurEmbarque(s, cat);
+  return coque ? { coque } : embarque ? { embarque } : null;
 }
 
 type EtatDePlongee = Pick<Jeu, 'travelPlan' | 'vessel' | 'possessions' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'> & Partial<CatalogueDeLaPartie>;
@@ -268,7 +268,7 @@ function plongerEnMer(get: Get, set: SetFn): void {
   const refus = refusDePlongerEnMer(get());
   if (refus) return void refuserGeste(get, set, refus);
   const plongeur = garanti(plongeurEnMer(get()), 'plongee', 'coque qui plonge');
-  const step = etapeDePlongee(get, 'coque' in plongeur ? plongeur.coque : mettreALEau(get, set, plongeur.porte));
+  const step = etapeDePlongee(get, 'coque' in plongeur ? plongeur.coque : mettreALEau(get, set, plongeur.embarque));
   if (step) ouvrirLEtape(get, set, step, t('plongee.titre'));
 }
 

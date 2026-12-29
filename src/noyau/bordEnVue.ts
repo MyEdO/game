@@ -84,7 +84,7 @@ export function bordEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, semaine: boolea
     // DPG 30 l.117
     reserve: surete ? { libelle: jauge.label, score: etatDeLaJauge(v.jauges, jauge).score, surete, bas: palierDeLaJauge(jauge, surete.min - 1)?.label } : null,
     // DPG 30 l.107-119
-    plongee: plongeur ? { coque: 'porte' in plongeur ? dataLabel(possessionLabel(plongeur.porte, cat)) : plongeur.coque === s.travelPlan?.vehicle ? null : nomDe(plongeur.coque), altitude: 'coque' in plongeur ? plongeur.coque.altitude ?? 0 : 0, refus: refusDePlongerEnMer(s) } : null,
+    plongee: plongeur ? { coque: 'embarque' in plongeur ? dataLabel(possessionLabel(plongeur.embarque, cat)) : plongeur.coque === s.travelPlan?.vehicle ? null : nomDe(plongeur.coque), altitude: 'coque' in plongeur ? plongeur.coque.altitude ?? 0 : 0, refus: refusDePlongerEnMer(s) } : null,
     vivres: v.provisions == null ? null : rationsDeCale(v.provisions),
     roles, stations, attelages, repos: reposAsPoste(),
     // TOS 24 l.9-11 ; MSRC 07 l.38
