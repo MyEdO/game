@@ -9,15 +9,18 @@ description: Créer ou reprendre une cinématique, un dialogue animé ou un gest
 Le studio lit les figurines du jeu et les joue. Il ne les redessine jamais : un modèle repris change toutes les scènes. #7981
 
 ## 1. Où vit quoi
-- `hotes/kit/animation/`, sans rien d'un projet : `dessin.ts` (le SVG lu en pièces), `corps.ts` (os, jambes, robe, visage, mesurés sur le dessin), `pose.ts` (`Allure` : ce que fait un corps à un instant), `acteur.ts` (`peindreActeur`, `mainEnScene`, `surLArme`), `postures.ts` (`POSTURES`, `jouer`, `saisir`, `peindreLeSillage`), `assauts.ts` (`assaut`, `duel`, `RECEPTIONS`, `CHUTE`, `RAGE` : ce que jouent l'un et l'autre quand un coup part), `gestes.ts` (`porter`, `enMarche`), `objets.ts` (lanterne, torche, chaîne), `temps.ts` (`suivre`, `trajet`, `clignement`), `scene.ts` (`Scene`, `cadrer`, `jouerLaScene`), `lecteur.ts` (`monterLaScene` : la scène et ses commandes), `essais.ts` (`ESSAIS`).
-- `hotes/pions/acteurs.ts` (`acteurDe(apparence)`, `acteurDeTroisQuarts(apparence, dessin)`), `hotes/pions/cinematiques/` (les scènes, un décor par fichier), `hotes/pions/figurants.ts` (les mêmes mouvements dans le combat du jeu, pour chaque pion qui a son trois quarts).
+- `hotes/kit/animation/`, sans rien d'un projet : `dessin.ts` (le SVG lu en pièces), `corps.ts` (os, jambes, robe, visage, mesurés sur le dessin), `tourner.ts` (la face tournée de trois quarts), `pose.ts` (`Allure` : ce que fait un corps à un instant), `acteur.ts` (`peindreActeur`, `mainEnScene`, `surLArme`), `postures.ts` (`POSTURES`, `jouer`, `saisir`, `peindreLeSillage`), `assauts.ts` (`assaut`, `duel`, `RECEPTIONS`, `CHUTE`, `RAGE` : ce que jouent l'un et l'autre quand un coup part), `tirs.ts` (`tir`, `enMainAuTir`, `viser` : arc, arme qui s'épaule, arme de poing, lancer, sort, souffle), `gestes.ts` (`porter`, `enMarche`), `objets.ts` (lanterne, torche, chaîne), `temps.ts` (`suivre`, `trajet`, `clignement`), `scene.ts` (`Scene`, `cadrer`, `jouerLaScene`), `lecteur.ts` (`monterLaScene` : la scène et ses commandes), `essais.ts` (`ESSAIS`).
+- `hotes/kit/animation/enScene.ts` : un corps qui marche (`auPas`), qui joue (`enJeu`), qui met la main sur un objet de la scène (`mainsSur`).
+- `hotes/pions/acteurs.ts` (`acteurDe(apparence)`, `acteurDeTroisQuarts(apparence, dessin)`), `hotes/pions/cinematiques/` (les scènes, un décor par fichier), `hotes/pions/figurants.ts` (les mêmes mouvements dans le combat du jeu, pour chaque pion à deux bras).
 - Un geste qui manque naît dans `postures.ts` ou `gestes.ts`, avec son essai dans `ESSAIS` (page `animation/`), jamais dans la scène.
+- **Un geste se règle avant d'entrer dans une scène**, seul, en grand, en boucle : `cinematiques/bancDesGestes.ts`, joué par le chasseur, premier corps dessiné de trois quarts vêtement par vêtement (`chasseur.json`). Tout corps qui a les mêmes pièces joue les mêmes gestes.
 
 ## 2. L'histoire d'abord
 - Écris en une phrase ce que veut chacun, ce qui l'en empêche, et l'image qui le montre. Une scène qui ne dit pas ce que font ses gens est une comédie.
 - Montre au lieu d'écrire. Une phrase ne répète pas l'image, ne nomme rien qu'on n'ait vu, et aucune ne suit la fin.
 - Un objet qui compte se voit avant de servir. Un symbole qu'il faut expliquer se retire.
 - Un seul plan, un seul lieu, une seule échelle, du début à la fin. L'histoire se comprend sans le son.
+- Seul un film qui joue au film (un vlog, un reportage) coupe et change de lieu : une liste de plans, chacun sa durée, ses mots et son `peindre`, et la même place pour qui nous parle. Modèle : `cinematiques/guideDeLustrie.ts`. Ce qu'une fin révèle se peint, discret, dans chaque plan d'avant.
 - Une scène de campagne ou de légende se vérifie au `Source/`, réf nue en tête de fichier ; ce qu'on ajoute y est dit d'adaptation.
 
 ## 3. Le jeu des corps
@@ -36,34 +39,42 @@ Le studio lit les figurines du jeu et les joue. Il ne les redessine jamais : un 
 - D'une marche à une posture, le premier temps est `saisir(corps, allure de la marche)`. D'un côté à l'autre, `demiTour`.
 - Un bras ne s'allonge pas : si la main n'atteint pas, avance l'épaule (`torse`) ou rapproche la figurine, et mesure l'écart entre la main posée (`brasPoses`) et sa cible à chaque instant tenu. Lanterne et arme basse se portent par `porter`.
 - **À genoux**, le tibia du fond est couché et la pointe du pied touche le sol : un talon replié sur la semelle fait mal à voir. Regarde chaque pied à la loupe.
+- Qui est à genoux ne se retourne pas : un demi-tour le montre debout, de face. Il se lève d'abord, ou reste du côté où il est tombé.
+- **Un poing se ferme tout seul** sur ce que tient la main (`tient`, avec son `angle`) : ses doigts suivent la hampe, son poignet l'avant-bras (`peindreLePoing`). Une main ouverte à plat sur un manche est toujours une faute.
 - Personne ne se fige : respiration, `clignement`, regard vers l'action, sursaut au choc. Aucun geste ne se répète en boucle à la vue de tous.
 - Aucune arme, aucun éclat ne reste devant un visage, demi-tours compris : l'arme y passe couchée. Rien ne dépasse derrière une tête qui lui fasse des cornes.
 - Rien ne traverse : l'ordre de peinture suit `y` ; un corps qui tombe ne tombe sur personne et ne cache pas la suite ; ce qui dépasse d'une porte passe devant le mur ; une lumière ne passe pas un mur.
+- **Un tir se règle sur l'instant où cela part** (`tir`, 800 ms avant) : la flèche prise, posée, tirée jusqu'à la joue, et le trait ne vole qu'alors. L'arc est dans la main du fond, la corde dans l'autre ; `viser` lève le tout vers la cible.
 - Une arme lourde se soulève : une seconde, deux mains (`aDeux`), la masse qui traîne au sol avant de monter.
+- Un groupe se reconnaît d'un plan à l'autre à une seule pièce partagée (`coiffe`), posée à la mesure de chaque tête : elle ne cache pas les yeux. Qui se voit de dos porte des cheveux ; une coiffure qui n'en a pas derrière laisse une tête nue.
 - Un défaut du dessin (pièce qui manque, étoffe commune à deux membres, `data-visage` absent) se corrige à la figurine, pas dans le studio.
 
 ## 4. Le trois quarts
-- La figurine du jeu n'est dessinée que de face ; la tourner la déforme. **Quiconque se bat, marche près de nous ou parle de profil reçoit un dessin de trois quarts** (`TroisQuarts`, dans `hotes/pions/troisQuarts.json`, lu par `troisQuarts.ts` ; le combat du jeu le joue aussitôt), tourné vers la droite, au repère du dessin de face : `dos`, `jambe-*` (`@JAMBE@`), `bassin` ou `robe`, `buste`, `epaules`, `tete`, et la place des deux épaules. Bras, arme, taille et palette viennent de la figurine et la suivent ; ses couleurs s'écrivent en variables (`var(--vet1)`).
+- La figurine du jeu n'est dessinée que de face. **Le studio la tourne de trois quarts tout seul** (`tourner.ts`, au premier `Corps.deCote`) : son buste et sa tête glissent sur un tonneau, sa jambe du fond se sépare, et toute retouche du dessin suit. Il faut deux bras et deux jambes ; un spectre ou une bête gardent leur face. Il lit les pièces par leur nom (`data-piece`, `data-visage`) : une pièce nouvelle sans nom ne tourne pas bien, et se nomme à la figurine.
+- Un héros de film peut recevoir son dessin de trois quarts à la main (`acteurDeTroisQuarts`, modèle : `cinematiques/troupeDuRoi.ts`), au repère du dessin de face, tourné vers la droite.
 - L'arme et son bras sont toujours du côté de qui regarde ; l'autre bras passe derrière le buste. L'ordre de peinture est celui de `deTroisQuarts` (`acteur.ts`), jamais réglé scène par scène.
 - Sourcils de la couleur des cheveux : noirs, ils fâchent tous les visages.
 - `aSaPlace` et `angleDegage` tiennent la main et la hampe hors du visage ; une `arme` retouchée à la main se relit sur la planche.
 
 ## 5. Un objet qui change de mains
 - L'objet a **son propre chemin** (place et angle, `suivre`), les mains y vont : `mainAuPoint`, une part de 0 à 1, puis les doigts qui serrent. Modèle : `cinematiques/remiseDuMarteau.ts`.
+- D'une main à l'autre sans que l'objet bouge : la seconde main se ferme plus haut sur le manche, l'autre lâche, puis l'objet suit (`plusBas` négatif, qui revient à 0).
 - Deux mains sur le manche, jamais une paume sous la masse. Celui qui donne lâche après que l'autre a serré.
 - Peins les corps, puis l'objet, puis par-dessus `peindreLaMain` : la main du fond, et tout le bras du côté de qui regarde.
 - Les visages disent la scène : `regardVers` l'objet puis l'autre, sourcils (`colere` négatif pour s'attendrir), un temps d'arrêt avant de décider.
+- **Un feu est une seule silhouette** qui ondule, pas des flammes posées côte à côte.
+- Un objet se dessine en vrais centimètres (`bancDesGestes.test.ts`) : une torche en fait soixante, pas cent dix.
 - Calme le fond (brume, plan serré) dès que deux mains comptent.
 
 ## 6. Les mots et le lecteur
 - Un nom, une parole ou un âge se disent `sur` celui qu'ils nomment (`Mots.sur`, `auCadre`) ; un titre s'écrit en grand au bas de l'image. Un sous-titre discret au bord de l'écran ne se remarque pas.
 - Le lecteur et les plaques sont des pièces d'un écran en scène (`hotes/kit/piecesDeScene.ts`), à ses teintes ; rien ne se redessine dans la page.
 
-- **Ni bruit ni musique** (Clément, 2026-12-29, « pour le moment ») : le studio n'en joue pas. Une scène se comprend à l'image et à ses mots.
+- **Ni bruit ni musique** (même fiche que §7) : le studio n'en joue pas. Une scène se comprend à l'image et à ses mots.
 
 ## 7. Regarder avant de montrer
 - `node scripts/recette/planche-de-scene.mjs <scène.ts> 14.3,14.6,14.95 --colonnes 5 --taille 390x220 --sortie <png>` : une planche par geste, des instants serrés de 40 à 150 ms. Des images espacées d'une seconde cachent la raideur, les sauts et les mains fausses.
 - À chaque coup, lis cinq choses : les pieds, le bassin, la main qui frappe, ce qu'elle touche, celui qui reçoit. Puis `--loupe x,y,part` sur chaque main qui tient, donne ou reçoit.
 - La page construite se regarde sur ordinateur, téléphone et téléphone couché, jusqu'au bout.
-- Fais juger le film fini par un sous-agent neuf, sur des planches, avec la question « qu'est-ce qui passe devant ou change de plan ? ».
+- **Rien ne se montre à l’utilisateur sans un juge neuf** (fiche `user-doctrine-animations-jugees-avant-de-montrer`). Il regarde chaque geste image par image puis à la loupe, avec `juge-des-gestes.md`, et ce qu'il refuse se corrige avant l'envoi. Un reproche neuf y entre.
 - Dis ce que tu n'as pas vu en mouvement, au lieu de le dire réussi.

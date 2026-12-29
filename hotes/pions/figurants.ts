@@ -1,6 +1,6 @@
 /**
- * LES FIGURANTS : les pions d'un combat joués par le studio d'animation (`hotes/kit/animation/`). Une figurine qui a son dessin
- * de trois quarts (`troisQuarts.ts`) se tient en garde, court, frappe, pare, plie et tombe à la place de son dessin de face ;
+ * LES FIGURANTS : les pions d'un combat joués par le studio d'animation (`hotes/kit/animation/`). Une figurine à deux bras se
+ * tourne de trois quarts (`acteurs.ts`), se tient en garde, court, frappe, pare, plie et tombe à la place de son dessin de face ;
  * les autres pions gardent le leur. Tout se joue sur l'horloge d'une animation de la page, que l'arrêt sur image suspend avec
  * les autres. MyEdO/game#7981
  */
@@ -11,22 +11,19 @@ import { enMarche, porter } from '../kit/animation/gestes';
 import type { Allure } from '../kit/animation/pose';
 import { jouer, peindreLeSillage, saisir, type NomDePosture, type Rythme, type Temps } from '../kit/animation/postures';
 import { trajet } from '../kit/animation/temps';
+import { apresLeTir, AVANT_LE_TIR_MS, enMainAuTir, tir, viser, type NomDeTir } from '../kit/animation/tirs';
 import type { Point } from '../kit/animation/trace';
-import { mouvementReduit } from '../kit/effets';
+import { mouvementReduit, type NomDeProjectile } from '../kit/effets';
 import { adoucie, borne, fenetre } from '../kit/peinture';
 import { hash32 } from '../../src/lib/hash';
-import { acteurDeTroisQuarts } from './acteurs';
-import { figurine, rangDuVisage } from './figures';
-import { troisQuartsDe } from './troisQuarts';
+import { acteurDe } from './acteurs';
+import type { figurine } from './figures';
 
 type ApparenceDePion = Parameters<typeof figurine>[0];
-/** Le corps qui joue la figurine de `apparence`, `null` sans dessin de trois quarts. */
+/** Le corps qui joue la figurine de `apparence` ; `null` pour une bête, un corps couché ou une monture. */
 export function corpsAJouer(apparence: ApparenceDePion): Corps | null {
-  const { portee } = apparence, de = (champ: string) => (portee?.portees ?? []).flatMap(({ cle }) => (cle.champ === champ ? [cle.id] : []));
-  const [race] = de('tete');
-  if (!portee || !race || portee.sex === 'F' || apparence.vue) return null;
-  const dessin = troisQuartsDe(race, de('piece'), rangDuVisage(apparence));
-  return dessin && acteurDeTroisQuarts(apparence, dessin);
+  const corps = apparence.vue ? null : acteurDe(apparence);
+  return corps?.deCote ? corps : null;
 }
 
 type Sens = -1 | 1;
@@ -45,6 +42,8 @@ interface Figurant {
   couche: boolean; tombe: number | null;
   /** L'instant où il prend souffle pour rugir. */
   rage: number | null;
+  /** Son dernier tir, l'instant où il part, et de combien sa cible est au-dessus de l'horizon, en radians. */
+  tir: readonly [nom: NomDeTir, ms: number, pente: number] | null;
   horloge: Animation | null;
 }
 const figurants = new WeakMap<HTMLElement, Figurant>();
@@ -61,12 +60,12 @@ export function confier(el: HTMLElement, apparence: ApparenceDePion | null, sens
   const joue = !!corps && !!toile.getContext('2d');
   el.classList.toggle('en-jeu', joue);
   if (!joue) { avant?.horloge?.cancel(); toile.remove(); figurants.delete(el); return; }
-  const main = apparence!.portee!.portees.find(({ cle, point }) => cle.champ === 'apparence' && point === 'main'), tient = { corps: corps!, arme: !!corps!.arme, deux: main?.mains === 2, finesse: 0 };
+  const main = apparence!.portee?.portees.find(({ cle, point }) => cle.champ === 'apparence' && point === 'main'), tient = { corps: corps!, arme: !!corps!.arme, deux: main?.mains === 2 && !corps!.arme?.corde, finesse: 0 };
   if (avant) { Object.assign(avant, tient); return; }
   toile.className = 'figurant';
   toile.style.cssText = `left:${TOILE.x}px;top:${TOILE.y}px;width:${TOILE.largeur}px;height:${TOILE.hauteur}px`;
   el.querySelector(':scope > svg.figurine')!.after(toile);
-  figurants.set(el, { ...tient, toile, graine: hash32('figurant', apparence!.id ?? '') % 97, sens, voltes: [], jeu: [], courses: [], couche: false, tombe: null, rage: null, horloge: null });
+  figurants.set(el, { ...tient, toile, graine: hash32('figurant', apparence!.id ?? '') % 97, sens, voltes: [], jeu: [], courses: [], couche: false, tombe: null, rage: null, tir: null, horloge: null });
 }
 
 /** L'instant où en est l'horloge d'un figurant, à la vitesse 1 ; `null` au repos. */
@@ -80,7 +79,7 @@ function ajouter(f: Figurant, jeu: readonly Joue[], jusqua: number, vitesse: num
 function depart(f: Figurant, jusqua: number, vitesse: number): number {
   const t0 = instant(f);
   if (t0 !== null) { const duree = f.horloge!.effect!.getTiming().duration as number; if (t0 + jusqua > duree) f.horloge!.effect!.updateTiming({ duration: t0 + jusqua }); return t0; }
-  Object.assign(f, { jeu: [], courses: [], voltes: [], tombe: null, rage: null });
+  Object.assign(f, { jeu: [], courses: [], voltes: [], tombe: null, rage: null, tir: null });
   f.horloge = f.toile.animate([], { duration: jusqua });
   f.horloge.playbackRate = vitesse;
   const image = () => {
@@ -107,14 +106,14 @@ function enScene(f: Figurant, ms: number): { place: { x: number; y: number; eche
   const court = courses.find(({ de, a }) => ms >= de && ms < a), tourne = apres !== avant;
   if (court) {
     const a = enMarche(corps, trajet(ms, court.etapes, 1).marche, (ms >= volte ? apres : avant) < 0);
-    return { place: { x: PIED[0], y: PIED[1], echelle: 1 }, allure: { ...a, mains: porter(corps, a, [f.deux ? 'hampe' : null, f.arme ? [f.deux ? 'garde' : 'charge', 'arme'] : null]) } };
+    return { place: { x: PIED[0], y: PIED[1], echelle: 1 }, allure: { ...a, mains: porter(corps, a, corps.arme?.corde ? [['garde', 'arme'], null] : [f.deux ? 'hampe' : null, f.arme ? [f.deux ? 'garde' : 'charge', 'arme'] : null]) } };
   }
   const jeu = tous(f), n = jeu.findIndex(([[t]]) => t > ms), b = jeu[n < 0 ? jeu.length - 1 : n], a = n < 0 ? b : jeu[Math.max(0, n - 1)];
   const { x, allure } = jouer(corps, ms, jeu.map(([t]) => t), {
-    echelle: 1, versLaGauche: (tourne ? avant : apres) < 0, demiTour: tourne ? volte : undefined, graine: f.graine, ...(f.rage !== null && ms > f.rage + RUGIT_MS[0] && ms < f.rage + RUGIT_MS[1] ? { visage: { colere: 1, ouvre: 1 } } : {}), objet: f.arme ? 'arme' : undefined,
+    echelle: 1, versLaGauche: (tourne ? avant : apres) < 0, demiTour: tourne ? volte : undefined, graine: f.graine, ...(f.rage !== null && ms > f.rage + RUGIT_MS[0] && ms < f.rage + RUGIT_MS[1] ? { visage: { colere: 1, ouvre: 1 } } : {}), ...(f.arme ? f.tir ? enMainAuTir(f.tir[0], ms - f.tir[1]) : { objet: 'arme' as const } : {}),
     aDeux: f.deux && !f.couche ? 1 : f.deux ? 1 - borne(f.tombe === null ? 1 : fenetre(ms, f.tombe, f.tombe + 200)) : 0,
   });
-  return { place: { x: PIED[0] + x, y: PIED[1] + a[1] + (b[1] - a[1]) * (a === b ? 0 : adoucie(fenetre(ms, a[0][0], b[0][0]))), echelle: 1 }, allure };
+  return { place: { x: PIED[0] + x, y: PIED[1] + a[1] + (b[1] - a[1]) * (a === b ? 0 : adoucie(fenetre(ms, a[0][0], b[0][0]))), echelle: 1 }, allure: f.tir ? viser(corps, allure, f.tir[0], ms - f.tir[1], f.tir[2]) : allure };
 }
 
 const SILLAGE = '#fff4d6';
@@ -136,7 +135,7 @@ function peindre(f: Figurant, ms: number): void {
   peindreActeur(ctx, corps, place, allure);
 }
 /** Peint `f` au repos : en garde, ou à terre. */
-const seTenir = (f: Figurant) => { Object.assign(f, { jeu: [], courses: [], voltes: [], tombe: null, rage: null }); peindre(f, 0); };
+const seTenir = (f: Figurant) => { Object.assign(f, { jeu: [], courses: [], voltes: [], tombe: null, rage: null, tir: null }); peindre(f, 0); };
 
 /** Le pion `el` à son repos après ce pas : debout ou à terre ; ce qui l'y mène se joue. */
 export function tenir(el: HTMLElement, couche: boolean, vitesse: number): void {
@@ -175,16 +174,37 @@ export function frapper(el: HTMLElement, vers: HTMLElement, [dx, dy]: Point, cho
   ajouter(f, jeu, choc + 900, vitesse);
 }
 
+/** Ce que joue qui envoie chaque projectile : l'arc et l'arme qui s'épaule suivent l'arme en main. */
+const TIR_DE = {
+  fleche: 'arc', carreau: 'arbalete', balle: 'epaule', boulet: 'sort', pierre: 'fronde', 'objet-lance': 'jet', 'trait-magique': 'sort', 'jet-de-flammes': 'sort', 'jet-de-souffle': 'souffle', eclair: 'sort', rayon: 'sort',
+} as const satisfies Record<NomDeProjectile, NomDeTir>;
+/** Le tir de `f` qui envoie `projectile`, ou un sort sans vol. */
+function tirDe({ corps: { arme }, deux }: Figurant, projectile: NomDeProjectile | null): NomDeTir {
+  const nom = projectile ? TIR_DE[projectile] : 'sort';
+  return nom === 'arc' && !arme?.corde ? 'fronde' : (nom === 'epaule' || nom === 'arbalete') && !(arme?.crosse && deux) ? 'poing' : nom;
+}
+/** Le temps que prend le pion `el`, si le studio le joue, avant que parte ce qu'il envoie. */
+export const avantLeTir = (el: HTMLElement | null): number => (estJoue(el) ? AVANT_LE_TIR_MS : 0);
+/** Le pion `el` envoie à `part` millisecondes `projectile`, ou un sort, vers qui se tient à `[dx, dy]` de son pied. */
+export function tirer(el: HTMLElement, projectile: NomDeProjectile | null, [dx, dy]: Point, part: number, vitesse: number): void {
+  const f = figurants.get(el);
+  if (!f || mouvementReduit()) return;
+  const sens: Sens = Math.abs(dx) < 1 ? f.voltes[f.voltes.length - 1]?.[1] ?? f.sens : dx < 0 ? -1 : 1, nom = tirDe(f, projectile), fin = part + apresLeTir(nom), t0 = depart(f, fin, vitesse);
+  f.tir = [nom, t0 + part, Math.atan2(-dy, Math.abs(dx))];
+  tourner(f, sens, t0 + Math.max(0, part - AVANT_LE_TIR_MS));
+  ajouter(f, tir(nom, part, { x: 0, sens, echelle: 1 }).map((t): Joue => [t, 0]), fin, vitesse);
+}
+
 /** Le pion `el` reçoit à `choc` millisecondes un coup de qui se tient du côté `dx` : il le prend, le pare ou l'évite, et tombe
  *  s'il gît après lui. */
 export function recevoir(el: HTMLElement, issue: keyof typeof RECEPTIONS, dx: number, choc: number, vitesse: number): void {
   const f = figurants.get(el);
   if (!f || mouvementReduit()) return;
-  const sens: Sens = dx < 0 ? -1 : dx > 0 ? 1 : f.sens, t0 = depart(f, choc + 1360, vitesse);
+  const sens: Sens = dx < 0 ? -1 : dx > 0 ? 1 : f.sens, pas: readonly (readonly [number, number, NomDePosture, Rythme?])[] = RECEPTIONS[issue], fin = choc + pas[pas.length - 1][0] + 60, t0 = depart(f, fin, vitesse);
   if (f.couche && f.tombe === null) return;
   tourner(f, sens, t0 + Math.max(0, choc - 420));
   if (f.tombe !== null) f.tombe = t0 + choc + 120;
-  ajouter(f, (RECEPTIONS[issue] as readonly (readonly [number, number, NomDePosture, Rythme?])[]).map(([t, x, posture, rythme]): Joue => [[Math.max(0, choc + t), x * sens, posture, rythme], 0]), choc + 1360, vitesse);
+  ajouter(f, pas.map(([t, x, posture, rythme]): Joue => [[Math.max(0, choc + t), x * sens, posture, rythme], 0]), fin, vitesse);
 }
 /** Le pion `el` rugit de fureur, `t0` millisecondes plus tard. */
 export function rugir(el: HTMLElement, t0: number, vitesse: number): void {
@@ -201,7 +221,7 @@ function tourner(f: Figurant, sens: Sens, ms: number): void {
 }
 
 /** Ce qu'une foulée couvre d'un mètre, aux unités de la figurine : le même quel que soit le sens du chemin à l'écran. */
-const FOULEE_PAR_METRE = 44;
+const FOULEE_PAR_METRE = 32;
 /** Le pion `el` court le long de `pas`, la durée de chacun, ses mètres et de combien il va à droite de l'écran, à partir de `t0`. */
 export function courir(el: HTMLElement, pas: readonly (readonly [ms: number, metres: number, dx: number])[], t0: number, vitesse: number): void {
   const f = figurants.get(el);

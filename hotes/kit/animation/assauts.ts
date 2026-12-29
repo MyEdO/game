@@ -37,18 +37,18 @@ export const ASSAUTS = {
   /** Il le percute de l'épaule et l'enlève du sol. */
   epaule: {
     porte: [[-520, -14, 'garde'], [-190, -8, 'epaulee'], [0, 12, 'epaulee', 'sec'], [190, 17, 'epaulee', 'jete'], [760, 0, 'garde']],
-    recoit: [[-160, 0, 'garde'], [20, 0, 'plie', 'jete'], [230, -18, 'projete', 'jete'], [430, -28, 'cede', 'tombe'], [700, -28, 'genou'], [1240, 0, 'garde']],
+    recoit: [[-160, 0, 'garde'], [20, 0, 'plie', 'jete'], [230, -18, 'projete', 'vole'], [430, -28, 'cede', 'vole'], [700, -28, 'genou'], [1240, 0, 'garde']],
   },
 } as const satisfies Record<string, Assaut>;
 export type NomDAssaut = keyof typeof ASSAUTS;
 
 /** Ce que joue qui reçoit un coup, selon ce qu'il en advient, quel que soit l'assaut. */
 export const RECEPTIONS = {
-  /** Il plie dessous, et revient en garde. */
-  touche: [[-200, 0, 'garde'], [90, -5, 'plie', 'jete'], [330, -5, 'plie'], [760, 0, 'garde']],
-  /** Il décolle, et se relève d'un genou. */
-  critique: [[-160, 0, 'garde'], [20, 0, 'plie', 'jete'], [240, -16, 'projete', 'jete'], [520, -20, 'genou', 'tombe'], [820, -20, 'genou'], [1300, 0, 'garde']],
-  pare: [[-220, 0, 'garde'], [-20, -1, 'pare', 'jete'], [110, -4, 'pare'], [640, 0, 'garde']],
+  /** Il plie dessous, recule courbé, et revient en garde. */
+  touche: [[-200, 0, 'garde'], [90, -4, 'plie', 'jete'], [420, -12, 'plie'], [720, -12, 'garde'], [1180, 0, 'garde']],
+  /** Il décolle, retombe sur le dos, y glisse, se relève et revient. */
+  critique: [[-160, 0, 'garde'], [0, 0, 'garde'], [70, -4, 'recule', 'jete'], [200, -12, 'projete', 'vole'], [450, -26, 'surLeDos', 'vole'], [640, -30, 'surLeDos', 'jete'], [960, -30, 'assis'], [1260, -28, 'accroupi'], [1600, -22, 'garde'], [2150, 0, 'garde']],
+  pare: [[-220, 0, 'garde'], [-20, 0, 'pare', 'jete'], [160, 0, 'pare'], [640, 0, 'garde']],
   /** Il s'écarte du coup. */
   manque: [[-300, 0, 'garde'], [-60, -14, 'recule', 'jete'], [260, -14, 'garde'], [760, 0, 'garde']],
 } as const satisfies Record<string, readonly Pas[]>;
@@ -56,8 +56,8 @@ export const RECEPTIONS = {
 export const RAGE = [[0, 0, 'garde'], [260, 0, 'baisse'], [420, 0, 'rugit', 'jete'], [760, 1, 'rugit'], [860, 2, 'rugit', 'jete'], [1080, 0, 'rugit'], [1450, 0, 'garde']] as const satisfies readonly Pas[];
 export const RUGIT_MS = [330, 1150] as const;
 /** Il tombe sur le dos, depuis l'instant où ses jambes lâchent ; il se relève. */
-export const CHUTE = [[0, 0, 'garde'], [260, -6, 'cede', 'jete'], [680, -8, 'surLeDos', 'tombe']] as const satisfies readonly Pas[];
-export const RELEVE = [[0, -8, 'surLeDos'], [420, -6, 'aGenoux'], [760, -3, 'genou'], [1150, 0, 'garde']] as const satisfies readonly Pas[];
+export const CHUTE = [[0, 0, 'garde'], [280, -4, 'cede', 'tombe'], [640, -10, 'surLeDos', 'vole']] as const satisfies readonly Pas[];
+export const RELEVE = [[0, -10, 'surLeDos'], [420, -10, 'assis'], [800, -8, 'accroupi'], [1200, 0, 'garde']] as const satisfies readonly Pas[];
 
 /** Le jeu de qui se tient à `x`, tourné vers `sens`, et porte ou reçoit l'assaut `nom` qui touche à `choc`. `elan` : la vitesse
  *  dont il arrive en courant, en unités de la scène par milliseconde ; son premier temps est alors à prendre à sa course. */

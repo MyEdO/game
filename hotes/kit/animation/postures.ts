@@ -39,10 +39,16 @@ export interface Posture {
   /** L'épaule de l'arme, en arrière à -1, en avant à 1. */
   torse: number;
   arme: Prise; libre: Prise;
+  /** De combien, de 0 à 1, sa main libre quitte ce qu'il tient à deux mains. */
+  quitte: number;
+  /** À quelle distance de sa poignée sa main libre se pose sur le fût de ce qu'il tient, en unités, et de combien, de 0 à 1. */
+  surLeFut: readonly [loin: number, part: number];
   /** Le tour sur lui-même où il en est quand il y arrive : une roulade part de 0 et finit à 1. */
   tour: number;
+  /** Vraie de celle qu'a prise `saisir` : ses mains sont déjà à leur place. */
+  saisie?: true;
 }
-const DEBOUT: Posture = { tour: 0, fond: [0], pres: [0], bassin: [0, 0], penche: 0, hoche: 0, torse: 0, arme: [150, 0.85, 20], libre: [172, 0.95] };
+const DEBOUT: Posture = { tour: 0, quitte: 0, surLeFut: [0, 0], fond: [0], pres: [0], bassin: [0, 0], penche: 0, hoche: 0, torse: 0, arme: [150, 0.85, 20], libre: [172, 0.95] };
 export const POSTURES = {
   debout: {},
   /** En garde, les genoux souples, prêt à partir d'un côté ou de l'autre. */
@@ -58,7 +64,7 @@ export const POSTURES = {
   /** Là où l'élan du coup l'emmène. */
   suite: { fond: [0.86], pres: [-0.5, 0, 40], bassin: [0.36, 0.32], penche: 34, hoche: -16, torse: 1.2, arme: [106, 0.96, 108], libre: [230, 0.9] },
   /** L'arme levée en travers d'un coup qui vient d'en haut. */
-  pare: { fond: [0.3], pres: [-0.56, 0, 10], bassin: [-0.1, 0.2], penche: -4, hoche: 6, torse: 0.4, arme: [56, 0.94, 60], libre: [232, 0.82] },
+  pare: { fond: [0.36], pres: [-0.4, 0, 14], bassin: [-0.1, 0.18], penche: -4, hoche: 6, torse: 0.4, arme: [58, 0.94, 0], libre: [232, 0.82] },
   /** Le coup reçu : la tête et les bras partent après le corps. */
   recule: { fond: [0.34, 0.06, -20], pres: [-0.6], bassin: [-0.34, 0.12], penche: -26, hoche: 20, torse: -0.5, arme: [112, 0.86, 70], libre: [98, 0.9] },
   /** Plié sur un coup au ventre. */
@@ -81,17 +87,37 @@ export const POSTURES = {
   /** L'épaule en avant, de tout son poids. */
   epaulee: { fond: [0.72], pres: [-0.6, 0, 44], bassin: [0.34, 0.24], penche: 38, hoche: -26, torse: 1.3, arme: [164, 0.74, 24], libre: [150, 0.5] },
   /** Enlevé du sol par un choc, en arrière. */
-  projete: { fond: [0.55, 0.32, -40], pres: [0.16, 0.44, -24], bassin: [-0.25, -0.1], penche: -44, hoche: 24, torse: -0.8, arme: [-12, 0.98, -14], libre: [34, 1] },
+  projete: { fond: [0.55, 0.32, -40], pres: [0.16, 0.44, -24], bassin: [-0.25, -0.1], penche: -44, hoche: 24, torse: -0.8, arme: [82, 0.98, 62], libre: [66, 1] },
   /** Ramassé, la tête rentrée, pour rouler. */
   boule: { fond: [0.26], pres: [-0.06], bassin: [-0.1, 0.56], penche: 78, hoche: 40, torse: 0, arme: [140, 0.6, 196], libre: [128, 0.55] },
+  /** À l'arc, `arme` est la main de l'arc et `libre` celle de la corde : la flèche prise au carquois, posée sur la corde, tirée jusqu'à la joue, partie. */
+  puise: { fond: [0.36], pres: [-0.4, 0, 14], bassin: [0, 0.05], penche: 3, hoche: -2, torse: 0.2, arme: [126, 0.84, 16], libre: [193, 0.52, 200] },
+  degaine: { fond: [0.36], pres: [-0.4, 0, 14], bassin: [0, 0.05], penche: 1, hoche: 2, torse: -0.2, arme: [120, 0.86, 12], libre: [112, 0.42, 214] },
+  encoche: { fond: [0.36], pres: [-0.4, 0, 14], bassin: [0, 0.06], penche: 6, hoche: -4, torse: 0, arme: [108, 0.92, 8], libre: [106, 0.62, 98] },
+  bande: { fond: [0.36], pres: [-0.4, 0, 14], bassin: [-0.08, 0.1], penche: -6, hoche: 6, torse: -1, arme: [87, 1, 2], libre: [22, 0.3] },
+  lache: { fond: [0.36], pres: [-0.4, 0, 14], bassin: [-0.05, 0.1], penche: -8, hoche: 7, torse: -1.3, arme: [86, 1, 10], libre: [-4, 0.24] },
+  /** L'arme épaulée, puis son recul. */
+  epaule: { fond: [0.36], pres: [-0.4, 0, 14], bassin: [0.04, 0.12], penche: 6, hoche: 4, torse: -0.4, arme: [97, 0.7, 87], libre: [92, 0.9] },
+  recul: { fond: [0.36], pres: [-0.4, 0, 14], bassin: [-0.12, 0.14], penche: -5, hoche: 0, torse: -0.7, arme: [94, 0.6, 81], libre: [88, 0.82] },
+  /** L'arme baissée, sa main libre prend un carreau à sa ceinture. */
+  recharge: { fond: [0.36], pres: [-0.4, 0, 14], bassin: [0, 0.1], penche: 12, hoche: 14, torse: -0.2, arme: [138, 0.62, 58], libre: [178, 0.66], quitte: 1 },
+  /** L'arme de poing tendue vers sa cible, puis son recul. */
+  vise: { fond: [0.36], pres: [-0.4, 0, 14], bassin: [0, 0.06], penche: 0, hoche: 0, torse: 1, arme: [88, 0.98, 88], libre: [204, 0.8] },
+  releve: { fond: [0.36], pres: [-0.4, 0, 14], bassin: [-0.08, 0.08], penche: -8, hoche: 3, torse: 0.6, arme: [58, 0.9, 44], libre: [210, 0.84] },
+  /** Le sort qu'il rassemble, l'arme basse et la main levée ; qu'il projette, la main tendue. */
+  canalise: { fond: [0.36], pres: [-0.4, 0, 14], bassin: [-0.16, 0.08], penche: -10, hoche: 10, torse: 0.4, arme: [160, 0.88, 94], libre: [52, 0.9] },
+  projette: { fond: [0.62], pres: [-0.56, 0, 26], bassin: [0.2, 0.16], penche: 16, hoche: -10, torse: -1.1, arme: [186, 0.88, 104], libre: [84, 1] },
   /** Un genou à terre. */
-  genou: { fond: [0.42], pres: [-0.6, 0, 90], bassin: [-0.04, 0.47], penche: 6, hoche: 4, torse: 0, arme: [112, 0.7, 20], libre: [150, 0.8] },
+  genou: { fond: [0.42], pres: [-0.6, 0, 90], bassin: [-0.04, 0.47], penche: 6, hoche: 4, torse: 0, arme: [112, 0.7, 20], libre: [134, 0.8] },
   /** Les genoux lâchent : le premier temps d'une chute. */
-  cede: { fond: [0.16], pres: [-0.24, 0, 40], bassin: [-0.14, 0.38], penche: -8, hoche: 26, torse: 0, arme: [158, 0.9, 120], libre: [150, 0.9] },
+  cede: { fond: [0.2, 0.05, -14], pres: [-0.1, 0, 20], bassin: [-0.36, 0.42], penche: -26, hoche: 26, torse: 0, arme: [158, 0.9, 120], libre: [150, 0.9] },
   /** Sur ses deux genoux. */
   aGenoux: { fond: [-0.52, 0, 90], pres: [-0.64, 0, 90], bassin: [0, 0.5], penche: 8, hoche: 24, torse: 0, arme: [168, 0.92, 100], libre: [176, 0.95] },
   /** Couché sur le dos, une jambe repliée. */
-  surLeDos: { fond: [0.44], pres: [0.74, 0, -30], bassin: [-0.2, 0.84], penche: -87, hoche: -8, torse: 0, arme: [16, 0.92, 20], libre: [188, 0.9] },
+  surLeDos: { fond: [0.44], pres: [0.74, 0, -30], bassin: [-0.2, 0.84], penche: -87, hoche: -8, torse: 0, arme: [150, 0.92, 176], libre: [188, 0.9] },
+  /** Assis par terre, la main libre derrière lui ; puis ramassé sur ses pieds, qui pousse du sol. */
+  assis: { fond: [0.5], pres: [0.62], bassin: [-0.24, 0.77], penche: 8, hoche: 8, torse: 0, arme: [112, 0.8, 40], libre: [214, 0.92] },
+  accroupi: { fond: [0.34], pres: [-0.02, 0, 16], bassin: [-0.06, 0.52], penche: 38, hoche: -8, torse: 0, arme: [118, 0.8, 52], libre: [146, 0.7] },
   /** Couché face contre terre. */
   surLeVentre: { fond: [-0.86, 0, 80], pres: [-0.7, 0, 80], bassin: [0, 0.84], penche: 86, hoche: -18, torse: 0, arme: [20, 0.9, 10], libre: [150, 0.8] },
 } as const satisfies Record<string, Partial<Posture>>;
@@ -99,19 +125,22 @@ export type NomDePosture = keyof typeof POSTURES;
 /** Où va la main de l'arme quand l'autre tient la hampe avec elle : jamais en travers du visage. */
 const A_DEUX_MAINS: Partial<Record<NomDePosture, Prise>> = { garde: [128, 0.66, 32], elan: [-72, 0.6, -34], elanHaut: [16, 1, -78], pare: [34, 1, 62], genou: [118, 0.7, 24] };
 
+/** Où va la main de la corde quand elle ne tire pas : le long du corps. */
+const A_L_ARC: Partial<Record<NomDePosture, Prise>> = { garde: [168, 0.9] };
+
 /** Où va la main du bouclier : devant lui, et entre lui et le coup quand il pare. */
 const AU_BOUCLIER: Partial<Record<NomDePosture, Prise>> = { garde: [104, 0.66], pare: [74, 0.86], recule: [84, 0.7], plie: [104, 0.6], elan: [100, 0.7], elanHaut: [96, 0.7], fente: [120, 0.6], abat: [130, 0.6], genou: [84, 0.7] };
 
 /** Comment on arrive à une posture : posément ; d'un coup sec, de plus en plus vite jusqu'au choc ; projeté, vite puis de
- *  moins en moins ; en tombant. */
-export type Rythme = 'doux' | 'sec' | 'jete' | 'tombe';
-const RYTHMES: Record<Rythme, (u: number) => number> = { doux: adoucie, sec: (u) => u ** 2.4, jete: (u) => 1 - (1 - u) ** 3, tombe: (u) => u ** 1.8 };
+ *  moins en moins ; en tombant ; en l'air, sans que rien le freine. */
+export type Rythme = 'doux' | 'sec' | 'jete' | 'tombe' | 'vole';
+const RYTHMES: Record<Rythme, (u: number) => number> = { doux: adoucie, sec: (u) => u ** 2.4, jete: (u) => 1 - (1 - u) ** 3, tombe: (u) => u ** 1.8, vole: (u) => u };
 /** Un temps du jeu d'un corps : son instant, où il se tient dans la scène, sa posture, comment il y arrive, et ses retouches. */
 export type Temps = readonly [ms: number, x: number, posture: NomDePosture, rythme?: Rythme, retouches?: Partial<Posture>];
 
-const ORDRE = ['fond', 'pres', 'bassin', 'penche', 'hoche', 'torse', 'arme', 'libre'] as const;
+const ORDRE = ['fond', 'pres', 'bassin', 'penche', 'hoche', 'torse', 'arme', 'libre', 'quitte', 'surLeFut'] as const;
 /** La part du temps d'un passage que chacun attend avant de partir, et celle où il est arrivé : des hanches au poignet. */
-const RELAIS: Record<(typeof ORDRE)[number], readonly [part: number, arrive: number]> = { fond: [0, 0.8], pres: [0, 0.85], bassin: [0, 0.82], penche: [0.06, 0.92], torse: [0.08, 0.94], libre: [0.05, 1], hoche: [0.16, 1], arme: [0.14, 1] };
+const RELAIS: Record<(typeof ORDRE)[number], readonly [part: number, arrive: number]> = { fond: [0, 0.8], pres: [0, 0.85], bassin: [0, 0.82], penche: [0.06, 0.92], torse: [0.08, 0.94], libre: [0.05, 1], quitte: [0, 0.7], surLeFut: [0.05, 1], hoche: [0.16, 1], arme: [0.14, 1] };
 const enNombres = (v: number | readonly (number | undefined)[]): number[] => (typeof v === 'number' ? [v] : [v[0] ?? 0, v[1] ?? 0, v[2] ?? 0, v[3] ?? 0]);
 const RAD = Math.PI / 180;
 
@@ -122,8 +151,9 @@ export function saisir(corps: Corps, allure: Allure): Partial<Posture> {
     const direction = Math.atan2(x - ex, ey - y) / RAD;
     return [direction < -90 ? direction + 360 : direction, Math.hypot(x - ex, y - ey) / longueurDuBras(corps.bras![i]), angle / RAD, plusBas];
   };
+  const arc = allure.mains?.[0].tient === 'arme' && corps.arme?.corde;
   const pied = (i: 0 | 1): Pied => (appuis ? [(appuis[i].x - piedDebout(corps, i)) / H / ecartDesPieds(corps), (appuis[i].leve ?? 0) / H, (appuis[i].angle ?? 0) / RAD] : [0]);
-  return { fond: pied(corps.deCote ? 1 : 0), pres: pied(corps.deCote ? 0 : 1), bassin: [0, (bassinPose(corps, allure)[1] - hauteurDuCorps(corps, allure)) / H], penche: (allure.penche ?? 0) / RAD, hoche: (allure.hoche ?? 0) / RAD, ...(allure.mains ? { libre: prise(0), arme: prise(1) } : {}) };
+  return { saisie: true, fond: pied(corps.deCote ? 1 : 0), pres: pied(corps.deCote ? 0 : 1), bassin: [0, (bassinPose(corps, allure)[1] - hauteurDuCorps(corps, allure)) / H], penche: (allure.penche ?? 0) / RAD, hoche: (allure.hoche ?? 0) / RAD, ...(allure.mains ? { libre: prise(arc ? 1 : 0), arme: prise(arc ? 0 : 1) } : {}) };
 }
 /** Un corps large écarte moins les pieds. */
 const ecartDesPieds = (corps: Corps): number => (trapu(corps) ? 0.78 : 1);
@@ -144,30 +174,54 @@ function aSaPlace(corps: Corps, [direction, loin, angle = 0, plusBas = 0]: Prise
 
 export interface Joue { x: number; allure: Allure }
 /** Ce que joue `corps` à `ms` en passant par chaque temps de `jeu` : sa place et son allure. `objet` : ce que tient sa main
- *  droite ; `aDeux`, de 0 à 1 : l'autre la rejoint sur la hampe, `ecart` longueurs de bras plus bas ; `demiTour` : l'instant où il se retourne ;
+ *  droite, ou l'autre s'il est un arc ; `corde` : ce que tient alors la droite ; `enLibre` : ce que tient sa main libre quand elle quitte une arme à deux mains ; `parti`, `lache` : le carreau de son arbalète est parti, sa corde n'est plus bandée ; `aDeux`, de 0 à 1 : l'autre la rejoint sur la hampe, `ecart` longueurs de bras plus bas ; `demiTour` : l'instant où il se retourne ;
  *  `traineDe` : sa cape traîne derrière lui. Entre deux temps qui se tiennent, il respire et se balance. */
-export function jouer(corps: Corps, ms: number, jeu: readonly Temps[], { echelle, versLaGauche = false, objet, aDeux = 0, ecart: ecartDesMains = ECART_DES_MAINS, graine = 0, visage, demiTour = Infinity, traineDe = true }: { echelle: number; versLaGauche?: boolean; objet?: Main['tient']; aDeux?: number; ecart?: number; graine?: number; visage?: Mimique; demiTour?: number; traineDe?: boolean }): Joue {
+export function jouer(corps: Corps, ms: number, jeu: readonly Temps[], { echelle, versLaGauche = false, objet, corde, enLibre, parti, lache, aDeux: aDeuxMains = 0, ecart: ecartDesMains = corps.arme?.crosse ? ECART_SUR_LA_CROSSE : ECART_DES_MAINS, graine = 0, visage, demiTour = Infinity, traineDe = true }: { echelle: number; versLaGauche?: boolean; objet?: Main['tient']; corde?: Main['tient']; enLibre?: Main['tient']; parti?: boolean; lache?: number; aDeux?: number; ecart?: number; graine?: number; visage?: Mimique; demiTour?: number; traineDe?: boolean }): Joue {
+  const arc = objet === 'arme' && !!corps.arme?.corde;
   const suivant = jeu.findIndex(([t]) => t > ms), b = jeu[suivant < 0 ? jeu.length - 1 : suivant], a = suivant < 0 ? b : jeu[Math.max(0, suivant - 1)];
   const u = a === b ? 1 : fenetre(ms, a[0], b[0]), loi = RYTHMES[b[3] ?? 'doux'], aGauche = versLaGauche !== ms >= demiTour, sens = aGauche ? -1 : 1, H = -corps.hanche, ecart = ecartDesPieds(corps), aLEcu = !!corps.deCote?.pieces.some(({ nom }) => nom === 'bouclier');
   const [A, B] = [a, b].map(([, , nom, , retouches]): Posture => {
     const p: Posture = { ...DEBOUT, ...POSTURES[nom] }, deux = enNombres(A_DEUX_MAINS[nom] ?? p.arme);
-    const q = { ...p, arme: enNombres(p.arme).map((v, i) => v + (deux[i] - v) * aDeux) as unknown as Prise, ...(aLEcu ? { libre: AU_BOUCLIER[nom] ?? p.libre } : {}), ...retouches };
-    return { ...q, arme: aSaPlace(corps, q.arme) };
+    const q = { ...p, arme: enNombres(p.arme).map((v, i) => v + (deux[i] - v) * aDeuxMains) as unknown as Prise, ...(aLEcu ? { libre: AU_BOUCLIER[nom] ?? p.libre } : arc ? { libre: A_L_ARC[nom] ?? p.libre } : {}), ...retouches };
+    if (!objet && !q.saisie) return { ...q, arme: retouches?.arme ?? q.libre };
+    return arc || q.saisie ? q : { ...q, arme: aSaPlace(corps, q.arme) };
   });
   const a_ = (cle: (typeof ORDRE)[number]) => { const [part, arrive] = RELAIS[cle]; return loi(borne((u - part) / (arrive - part))); };
   const entre = (cle: (typeof ORDRE)[number]) => { const [v, w, k] = [enNombres(A[cle]), enNombres(B[cle]), a_(cle)]; return v.map((q, i) => q + (w[i] - q) * k); };
-  const x = a[1] + (b[1] - a[1]) * a_('bassin'), avant = traineDe ? jouer(corps, ms - RETARD, jeu, { echelle, versLaGauche, traineDe: false }) : null;
+  const aDeux = aDeuxMains * (1 - entre('quitte')[0]), x = a[1] + (b[1] - a[1]) * a_('bassin'), avant = traineDe ? jouer(corps, ms - RETARD, jeu, { echelle, versLaGauche, traineDe: false }) : null;
+  /** Ce dont un pied change de place dans la scène, vers son côté. */
+  const change = (cle: 'fond' | 'pres') => (sens * (b[1] - a[1])) / (H * echelle) + (B[cle][0] - A[cle][0]) * ecart;
+  /** Qui change posément de place ne quitte pas le sol : ses pieds partent l'un après l'autre, le premier du côté où il va. */
+  const lUnApresLAutre = loi === adoucie && Math.min(Math.abs(change('fond')), Math.abs(change('pres'))) > 0.015, premier = (change('fond') + change('pres') > 0) === (change('pres') - change('fond') > 0.02) ? 'pres' : 'fond';
   /** Un pied va de sa place posée à la suivante, au sol de la scène, et se lève s'il change de place. */
   const pied = (cle: 'fond' | 'pres', i: 0 | 1) => {
-    const k = a_(cle), [v, w] = [A[cle], B[cle]].map(enNombres), [x0, x1] = [a[1] + sens * v[0] * ecart * H * echelle, b[1] + sens * w[0] * ecart * H * echelle], pas = Math.abs(x1 - x0) / (H * echelle);
-    return { x: piedDebout(corps, i) + (sens * (x0 + (x1 - x0) * k - x)) / echelle, leve: H * (v[1] + (w[1] - v[1]) * k + Math.min(0.14, 0.34 * Math.max(0, pas - 0.04)) * Math.sin(Math.PI * k)), angle: Math.min(talonLeve(corps, i), RAD * (v[2] + (w[2] - v[2]) * k)) };
+    const k = lUnApresLAutre ? adoucie(borne((u - (cle === premier ? 0 : 0.42)) / 0.5)) : a_(cle), [v, w] = [A[cle], B[cle]].map(enNombres), [x0, x1] = [a[1] + sens * v[0] * ecart * H * echelle, b[1] + sens * w[0] * ecart * H * echelle], pas = Math.abs(x1 - x0) / (H * echelle);
+    return { x: piedDebout(corps, i) + (sens * (x0 + (x1 - x0) * k - x)) / echelle, leve: H * (v[1] + (w[1] - v[1]) * k + Math.min(0.14, 0.6 * Math.max(0, pas - 0.01)) * Math.sin(Math.PI * k)), angle: Math.min(talonLeve(corps, i), RAD * (v[2] + (w[2] - v[2]) * k)) };
   };
   const [bx, by] = entre('bassin'), [penche] = entre('penche'), [hoche] = entre('hoche'), [torse] = entre('torse'), couche = Math.min(1, Math.abs(penche) / 80);
   /** Son balancement : un corps qui se tient ne se fige pas. */
   const vie = (1 - couche) * Math.sin(ms / 330 + graine), lent = (1 - couche) * Math.sin(ms / 710 + graine * 2.3);
-  const main = (i: 0 | 1): Point => { const [dir, loin] = entre(i ? 'arme' : 'libre'), [ex, ey] = epauleDeProfil(corps, i, torse), l = longueurDuBras(corps.bras![i]) * loin, d = RAD * (dir + 1.6 * vie); return [ex + Math.sin(d) * l, ey - Math.cos(d) * l]; };
-  const droite: Main = { ou: main(1), angle: RAD * (entre('arme')[2] + 2.4 * lent), plusBas: entre('arme')[3], ...(objet ? { tient: objet } : {}) }, k = ecartDesMains * longueurDuBras(corps.bras![1]);
-  const [gx, gy] = main(0), gauche: Main = { ou: [gx + (droite.ou[0] - k * Math.sin(droite.angle!) - gx) * aDeux, gy + (droite.ou[1] + k * Math.cos(droite.angle!) - gy) * aDeux], ...(aDeux > 0.5 ? { tient: 'hampe', angle: droite.angle } as const : {}) };
+  const au = (i: 0 | 1, [dir, loin]: readonly number[]): Point => { const [ex, ey] = epauleDeProfil(corps, i, torse), l = longueurDuBras(corps.bras![i]) * loin, d = RAD * (dir + 1.6 * vie); return [ex + Math.sin(d) * l, ey - Math.cos(d) * l]; };
+  /** À l'arc, la main de la corde va droit d'un point à l'autre, sans passer devant le visage. */
+  const main = (i: 0 | 1): Point => {
+    if (!arc || !i) return au(i, entre(!!i === arc ? 'libre' : 'arme'));
+    const [[x0, y0], [x1, y1]] = [au(1, enNombres(A.libre)), au(1, enNombres(B.libre))], k = a_('libre');
+    return [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k];
+  };
+  /** À la corde, sa main la prend où elle est : au milieu de ses deux bouts. */
+  const lArc = (): [Main, Main] => {
+    const [X, Y] = main(0), angle = RAD * (entre('arme')[2] + 2.4 * lent), t = angle - corps.arme!.angle, [px, py] = corps.arme!.poing, [[x1, y1], [x2, y2]] = corps.arme!.corde!, [cx, cy] = [(x1 + x2) / 2 - px, (y1 + y2) / 2 - py], [mx, my] = main(1);
+    const sur = (nom: NomDePosture) => +(nom === 'encoche'), part = sur(a[2]) + (sur(b[2]) - sur(a[2])) * a_('libre'), [ex, ey] = au(1, POSTURES.encoche.libre);
+    return [{ ou: [X, Y], tient: 'arme', angle }, { ou: [mx + part * (X + cx * Math.cos(t) - cy * Math.sin(t) - ex), my + part * (Y + cx * Math.sin(t) + cy * Math.cos(t) - ey)], ...(corde ? { tient: corde, ...(corde === 'corde' ? {} : { angle: RAD * entre('libre')[2] }) } : {}) }];
+  };
+  /** L'`angle` de son arme tenue en `ou`, son bout au-dessus du sol. */
+  const horsDuSol = ([X, Y]: Point, angle: number): number => {
+    if (objet !== 'arme' || arc || B.tour) return angle;
+    const p = RAD * penche, haut = -(by * H + corps.hanche + X * Math.sin(p) + (Y - corps.hanche) * Math.cos(p)), max = Math.acos(Math.max(-1, -Math.max(0, haut - 1) / corps.arme!.auDessus));
+    return Math.max(-max, Math.min(max, angle + p)) - p;
+  };
+  const poing = main(1), droite: Main = { ou: poing, angle: horsDuSol(poing, RAD * (entre('arme')[2] + 2.4 * lent)), plusBas: entre('arme')[3], ...(objet ? { tient: objet } : {}), ...(parti ? { parti, lache } : {}) }, k = ecartDesMains * longueurDuBras(corps.bras![1]);
+  const [auFut, pose] = [A, B].map((p) => enNombres(p.surLeFut)).reduce(([d0, n0], [d1, n1]) => { const t = a_('surLeFut'); return [n0 === 0 ? d1 : n1 === 0 ? d0 : d0 + (d1 - d0) * t, n0 + (n1 - n0) * t]; }), [mx, my] = main(0), [gx, gy] = [mx + (droite.ou[0] + auFut * Math.sin(droite.angle!) - mx) * pose, my + (droite.ou[1] - auFut * Math.cos(droite.angle!) - my) * pose], gauche: Main = { ou: [gx + (droite.ou[0] - k * Math.sin(droite.angle!) - gx) * aDeux, gy + (droite.ou[1] + k * Math.cos(droite.angle!) - gy) * aDeux], ...(aDeux > 0.5 ? { tient: 'hampe', angle: droite.angle } as const : enLibre ? { tient: enLibre, angle: droite.angle } : {}), ...(aDeuxMains > 0 && aDeux <= 0.5 ? { devant: true } : {}) };
   /** Au milieu d'un demi-tour, on le voit de face, et son arme passe devant lui d'un côté à l'autre, sous son visage ; ce qu'il tient la tête en bas y reste, ce qu'il lève reste levé, ce qu'il a à l'épaule y reste. */
   if (corps.deCote && Math.abs(ms - demiTour) < VOLTE) {
     const v = (ms - demiTour) / VOLTE, [direction, , angle] = entre('arme'), basse = angle > 120, haute = Math.abs(direction) < 60, L = longueurDuBras(corps.bras![1]), [, haut] = corps.bras![1].epaule;
@@ -178,7 +232,7 @@ export function jouer(corps: Corps, ms: number, jeu: readonly Temps[], { echelle
   return { x, allure: {
     ...(Math.abs(ms - demiTour) < VOLTE ? { vue: 'face', quart: Math.abs(ms - demiTour) / VOLTE * 0.8 } as const : { vue: 'profil' } as const), versLaGauche: aGauche, appuis: corps.deCote ? [pied('pres', 0), pied('fond', 1)] : [pied('fond', 0), pied('pres', 1)], bassin: [bx * H + 0.5 * lent, by * H + 0.45 * vie], penche: RAD * (penche + 0.8 * lent), hoche: RAD * hoche, torse,
     ...(avant ? { traine: Math.max(-1, Math.min(1, (sens * (x - avant.x)) / echelle / (0.32 * H) + (bx * H - avant.allure.bassin![0]) / (0.32 * H) + (RAD * penche - avant.allure.penche!) * 0.9)) } : {}),
-    ...(B.tour ? { roule: 2 * Math.PI * (A.tour + (B.tour - A.tour) * u) } : {}), mains: [gauche, droite], souffle: 0.5 + 0.5 * Math.sin(ms / 420 + graine), ...(visage ? { visage } : {}),
+    ...(B.tour ? { roule: 2 * Math.PI * (A.tour + (B.tour - A.tour) * u) } : {}), mains: arc ? lArc() : [gauche, droite], souffle: 0.5 + 0.5 * Math.sin(ms / 420 + graine), ...(visage ? { visage } : {}),
   } };
 }
 /** De combien une cape suit en retard, en millisecondes. */
@@ -187,6 +241,8 @@ const RETARD = 130;
 const VOLTE = 110;
 /** De combien les deux mains s'écartent sur une hampe que l'on frappe, en longueurs de bras. */
 const ECART_DES_MAINS = 0.3;
+/** Et sur ce qui s'épaule : la main libre soutient le fût, devant l'autre. */
+const ECART_SUR_LA_CROSSE = -0.4;
 
 /** Le temps que laisse derrière elle une arme lancée, en millisecondes, et la vitesse où on la voit, en unités par milliseconde. */
 const SILLAGE = 90, VIVE = 0.22;

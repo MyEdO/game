@@ -38,14 +38,16 @@ export interface Corps {
   jambes: readonly [Jambe, Jambe] | null;
   robe: Robe | null;
   visage: Visage | null;
-  /** L'arme de sa main droite : son angle au repos, ce qui en dépasse au-dessus du poing, et ce qui en descend dessous. */
-  arme: { angle: number; auDessus: number; sousLePoing: number } | null;
+  /** L'arme de sa main droite : le point de son dessin que serre le poing, son angle au repos, ce qui en dépasse au-dessus du poing, et ce qui en descend dessous. */
+  arme: { poing: Point; angle: number; auDessus: number; sousLePoing: number; /** Les deux bouts de sa corde, du haut vers le bas. */ corde?: readonly [Point, Point]; /** Elle s'épaule. */ crosse?: true } | null;
   /** Son visage passe devant ses bras : il porte la tête en avant de ses épaules. */
   voute: boolean;
   /** Le même corps dessiné de trois quarts, tourné vers la droite : ce que montre la vue `profil`. Son arme est du côté de qui
    *  regarde, et `epaules` dit où sont ses bras, celui du fond puis celui de l'arme. */
   deCote?: Corps & { epaules: readonly [Point, Point] };
   epaules?: readonly [Point, Point];
+  /** Ses mains sont dessinées ouvertes : fermées, elles sont celles du studio. */
+  mainsOuvertes?: boolean;
 }
 
 /** La hauteur de la hanche du corps étalon, à la mesure de laquelle se règlent les jambes. */
@@ -53,7 +55,7 @@ const HANCHE_ETALON = 44;
 const COTES = ['gauche', 'droite'] as const;
 
 /** Les jambes d'un seul dessin (`jambes`), séparées à l'aplomb de l'entrejambe, un pagne au bassin ; d'un bloc, une robe. */
-function jambesSeparees(pieces: readonly Piece[]): Piece[] {
+export function jambesSeparees(pieces: readonly Piece[]): Piece[] {
   return pieces.flatMap((piece) => {
     if (piece.nom !== 'jambes') return [piece];
     const h = -piece.pivot[1], pleine = (t: Trace, y: number) => !!t.fond && couvre(lignesDe(t.segments), 0, y * -h);
@@ -129,8 +131,10 @@ function jambeDe(traces: readonly TraceDuCorps[], hanche: Point, { tibia, pied }
     return X.length ? (Math.min(...X) + Math.max(...X)) / 2 : hanche[0];
   };
   const semelle = points.filter((p) => p[1] > -3 * unite).map((p) => p[0]);
+  /** Une botte haute ne plie pas : le genou est au-dessus d'elle. */
+  const bottes = traces.filter((t) => t.fond && t.boite[1] + t.boite[3] > -3 * unite && t.boite[1] > hanche[1] * 0.62).map((t) => t.boite[1] - 1.6 * unite), auGenou = Math.min(tibia?.[1] ?? genouY, ...bottes);
   return {
-    traces: pliees, hanche, genou: tibia ?? [axe(genouY, 3), genouY], cheville: pied ?? [axe(chevilleY * 1.7, 2), chevilleY],
+    traces: pliees, hanche, genou: tibia && auGenou === tibia[1] ? tibia : [axe(auGenou, 3), auGenou], cheville: pied ?? [axe(chevilleY * 1.7, 2), chevilleY],
     semelle: semelle.length ? [Math.min(...semelle), Math.max(...semelle)] : [hanche[0], hanche[0]], sol: Math.max(...points.map((p) => p[1])), unite,
   };
 }
@@ -145,7 +149,8 @@ function jambesDe(pieces: readonly PieceDuCorps[]): Pick<Corps, 'jambes' | 'robe
     const traces = pieces.filter((q) => estUneJambe(q.nom) && q.nom.endsWith(cote)).flatMap((q) => q.traces);
     return cuisse.length && traces.length ? jambeDe(traces, cuisse[0].pivot, { tibia: tibia[0]?.pivot, pied: pied[0]?.pivot }) : null;
   });
-  if (gauche && droite) return { jambes: [gauche, droite], robe: null };
+  /** Qui est assis ou porté ne marche pas : ses jambes ne touchent pas le sol. */
+  if (gauche && droite) return { jambes: Math.max(gauche.sol, droite.sol) > gauche.hanche[1] * 0.3 ? [gauche, droite] : null, robe: null };
   const robe = pieces.find((q) => q.nom === 'robe'), etoffe = robe?.traces.findIndex((t, i) => i > 0 && t.fond !== undefined && couvre(t.lignes, 0, robe.pivot[1] * 0.5)) ?? -1;
   if (!robe || etoffe < 1) return { jambes: null, robe: null };
   const pieds = robe.traces.slice(0, etoffe).flatMap((t) => {
@@ -157,10 +162,10 @@ function jambesDe(pieces: readonly PieceDuCorps[]): Pick<Corps, 'jambes' | 'robe
   return { jambes: [jambe, jambe], robe: { demi: robe.traces[etoffe].boite[2] / 2, traces: robe.traces.slice(etoffe) } };
 }
 
-function visageDe(tete: PieceDuCorps | undefined): Visage | null {
-  const du = (trait: TraitDuVisage) => (tete?.traces ?? []).filter((t) => t.visage === trait).map((t) => t.boite);
-  const yeux: Boite[] = [];
-  for (const b of [...du('oeil'), ...du('pupille')].filter(([, , l]) => l < tete!.boite[2] * 0.4)) {
+function visageDe(tetes: readonly PieceDuCorps[]): Visage | null {
+  const du = (trait: TraitDuVisage) => tetes.flatMap((q) => q.traces).filter((t) => t.visage === trait).flatMap((t) => t.lignes.map((l) => boiteDe(l.points)));
+  const yeux: Boite[] = [], [, , large] = tetes.length ? union(tetes.map((q) => q.boite)) : [0, 0, 0];
+  for (const b of [...du('oeil'), ...du('pupille')].filter(([, , l]) => l < large * 0.4)) {
     const i = yeux.findIndex(([x, , l]) => b[0] < x + l && x < b[0] + b[2]);
     if (i < 0) yeux.push(b); else yeux[i] = union([yeux[i], b]);
   }
@@ -168,24 +173,33 @@ function visageDe(tete: PieceDuCorps | undefined): Visage | null {
 }
 
 /** L'arme que dessine `arme`, tenue en `poing`. Son angle est celui du manche qui dépasse sous le poing, son bout pris en son milieu :
- *  un fer large tromperait. Sans manche dessous, il va du poing à son point le plus lointain, vers le haut d'abord. */
-function armeDe(arme: PieceDuCorps | undefined, poing: Point | undefined): Corps['arme'] {
-  if (!arme || !poing) return null;
+ *  un fer large tromperait. Sans manche dessous, il va du poing à son point le plus lointain, vers le haut d'abord ; celui d'un arc est
+ *  l'angle de sa corde, celui d'une arme de poing l'angle de son canon. */
+function armeDe(arme: PieceDuCorps | undefined): Corps['arme'] {
+  if (!arme) return null;
+  const poing = arme.pivot;
+  const corde = arme.traces.find((t) => t.arme === 'corde')?.lignes[0].points;
+  if (corde) {
+    const [[x1, y1], [x2, y2]] = corde[0][1] < corde[1][1] ? corde : [corde[1], corde[0]];
+    return { poing, angle: Math.atan2(x1 - x2, y2 - y1), auDessus: Math.hypot(x1 - poing[0], y1 - poing[1]), sousLePoing: Math.hypot(x2 - poing[0], y2 - poing[1]), corde: [[x1, y1], [x2, y2]] };
+  }
   const [hx, hy] = poing, points = arme.traces.flatMap((t) => t.lignes.flatMap((l) => l.points));
   const loin = points.reduce((a, p) => { const d = Math.hypot(p[0] - hx, p[1] - hy) * (p[1] < hy ? 1.6 : 1); return d > a.d ? { d, p } : a; }, { d: 0, p: poing }).p;
   const versLeFer = Math.atan2(loin[0] - hx, hy - loin[1]), dessous = (angle: number) => points.map(([x, y]) => (y - hy) * Math.cos(angle) - (x - hx) * Math.sin(angle)), bas = dessous(versLeFer), bout = Math.max(0, ...bas);
   const pied = points.filter((_, i) => bas[i] > bout - 3), milieu = [0, 1].map((k) => { const v = pied.map((p) => p[k]); return (Math.min(...v) + Math.max(...v)) / 2; });
-  const angle = bout < 5 ? versLeFer : Math.atan2(hx - milieu[0], milieu[1] - hy);
-  return { angle, auDessus: Math.hypot(loin[0] - hx, loin[1] - hy), sousLePoing: Math.max(0, ...dessous(angle)) };
+  const canon = arme.traces.find((t) => t.arme === 'canon')?.lignes[0].points.map((p, i, tous): Point => { const [X, Y] = tous[(i + 1) % tous.length]; return [X - p[0], Y - p[1]]; }).reduce((a, b) => (Math.hypot(...b) > Math.hypot(...a) ? b : a));
+  const sens = canon && Math.sign(canon[0] * (loin[0] - hx) + canon[1] * (loin[1] - hy));
+  const angle = canon ? Math.atan2(sens! * canon[0], -sens! * canon[1]) : bout < 5 ? versLeFer : Math.atan2(hx - milieu[0], milieu[1] - hy);
+  return { poing, angle, auDessus: Math.hypot(loin[0] - hx, loin[1] - hy), sousLePoing: Math.max(0, ...dessous(angle)), ...(arme.traces.some((t) => t.arme === 'crosse') ? { crosse: true } : {}) };
 }
 
 /** Le corps que dessinent `lues`. */
 export function corpsDe(lues: readonly Piece[]): Corps {
   const pieces = piecesDuCorps(jambesSeparees(lues)), la = (nom: string) => pieces.find((q) => q.nom === nom);
-  const buste = la('buste') ?? pieces[0], bras = brasDe(pieces), visage = visageDe(la('tete')), oeil = visage?.yeux[0];
+  const buste = la('buste') ?? pieces[0], bras = brasDe(pieces), visage = visageDe(pieces.filter((q) => q.nom === 'tete')), oeil = visage?.yeux[0];
   const epaule = bras?.[0].epaule[1] ?? 0;
   return {
-    pieces, bras, visage, ...jambesDe(pieces), hanche: buste.pivot[1], largeur: buste.boite[2], arme: armeDe(la('arme-droite'), bras?.[1].poignet),
+    pieces, bras, visage, ...jambesDe(pieces), hanche: buste.pivot[1], largeur: buste.boite[2], arme: bras && armeDe(la('arme-droite')),
     voute: !!oeil && !!bras && oeil[1] + oeil[3] + (5 * -epaule) / 60 > epaule - (5 * -epaule) / 60,
   };
 }

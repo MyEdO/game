@@ -3,7 +3,7 @@ import { tableTotale } from '../../src/lib/tableTotale';
 import { SLOTS } from '../../src/lib/palette';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { jouerLeCombat, type Pas } from '../../src/hote/combat';
-import { AVANT_LE_CHOC_MS, estJoue } from './figurants';
+import { AVANT_LE_CHOC_MS, avantLeTir, estJoue } from './figurants';
 import { teteDeLaFigurine } from './figures';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import { partieDuScenario } from './partie.testkit';
@@ -450,7 +450,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
   it.each([0.1, 1.5])('un coup tiré arrive au bout du vol que le noyau donne (%s s), et son pas lui en laisse le temps', (dureeS) => {
     const tir = coup({ trajet: { projectile: 'fleche', dureeS, hauteurM: 0 } });
     ouvrir([tir]);
-    vi.advanceTimersByTime(dureeS * 1000 - 1);
+    vi.advanceTimersByTime(avantLeTir(pion(a.id)) + dureeS * 1000 - 1);
     expect(textes(pion(b.id))).toEqual([]);
     vi.advanceTimersByTime(1);
     expect(textes(pion(b.id))).toEqual(['-4']);
@@ -600,7 +600,7 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
     ['un déplacement', () => ({ quoi: 'deplacement', qui: a.id, cases: [], allure: null, trainee: { visuel: null, son: son('depart'), couleur: '#fff' }, emportePar: null }), ['depart']],
   ])('%s joue le son de chacune de ses phases', (_nom, effet, attendus) => {
     ouvrir([pasAvec([effet()]), pasAvec([]), pasAvec([])]);
-    vi.advanceTimersByTime(1000);
+    vi.advanceTimersByTime(1000 + avantLeTir(ecran.querySelector(`.pion[data-id="${CSS.escape(a.id)}"]`)));
     expect(lus()).toEqual(attendus.map((id) => [`${id}.ogg`, true]));
   });
 

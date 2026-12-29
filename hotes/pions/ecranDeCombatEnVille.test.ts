@@ -167,7 +167,7 @@ describe('un combat en ville se pose sur la ville 3D vue de haut', () => {
     expect(passages[4].coupe).toBeGreaterThan(haut + 1.8);
   }, 120_000);
 
-  it('le champ suit l’actif jusqu’au bout de sa marche, même recadré en chemin', async () => {
+  it('le champ montre l’actif au bout de sa marche, loin de ses bords, même recadré en chemin', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false }));
     const cases = [[33.9, 20.2, AU_SOL], [35.14, 21.9, AU_SOL], [34.84, 24.41, AU_SOL]].map(([x, y, z], i) => ({ x, y, z, metres: i }));
     const arrive = pasDe(dehors.id, { effets: [{ quoi: 'deplacement', qui: dehors.id, cases, allure: 'course', trainee: null, emportePar: null }] });
@@ -177,9 +177,8 @@ describe('un combat en ville se pose sur la ville 3D vue de haut', () => {
     const auPoint = (i: number) => vi.waitFor(() => expect(Number(pion(dehors.id).dataset.px) / unite).toBeCloseTo(cases[i].x, 6), { timeout: 60_000, interval: 5 });
     await auPoint(1);
     mettreALEchelle();
-    const place = auChamp(dehors.id);
     await auPoint(2);
-    auChamp(dehors.id).forEach((v, axe) => expect(v).toBeCloseTo(place[axe], 3));
+    await vi.waitFor(() => auChamp(dehors.id).forEach((v) => { expect(v / CHAMP).toBeGreaterThan(0.25); expect(v / CHAMP).toBeLessThan(0.75); }), { timeout: 60_000 });
   }, 120_000);
 
   it('le socle d’un pion couvre le corps à l’écran, au rayon de sa Taille', async () => {

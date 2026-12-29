@@ -1,6 +1,7 @@
 /**
  * LE DESSIN D'UNE FIGURINE LU EN PIÈCES : le document SVG que l'hôte dessine, sans DOM, en tracés au repère du pied, chacun
- * sous la pièce qui le porte (`data-piece`, `data-parent`, `data-pivot`), le trait du visage qu'il dessine nommé (`data-visage`). MyEdO/game#7981
+ * sous la pièce qui le porte (`data-piece`, `data-parent`, `data-pivot`), le trait du visage qu'il dessine nommé (`data-visage`),
+ * la corde, la crosse, le canon ou les branches d'une arme aussi (`data-arme`). MyEdO/game#7981
  */
 import { boiteDe, IDENTITE, lignesDe, parLaMatrice, segmentsDe, transformes, type Boite, type Matrice, type Point, type Segment } from './trace';
 
@@ -17,6 +18,9 @@ export interface Trace {
   matiere?: 'peau' | 'cheveux';
   /** Ce qu'il dessine d'un visage (`data-visage`). */
   visage?: TraitDuVisage;
+  /** Ce qu'il dessine d'une arme de tir (`data-arme`) : la corde d'un arc, la crosse de ce qui s'épaule, le canon
+   *  d'une arme de poing, que son manche ne prolonge pas, les branches d'une arbalète, en travers de son fût, et sa corde `tendue` jusqu'à la noix. */
+  arme?: 'corde' | 'crosse' | 'canon' | 'branches' | 'tendue' | 'carreau';
   fond?: string;
   /** Le dégradé de son fond, du coin haut gauche de sa boîte au coin bas droit : la part et la couleur de chaque arrêt. */
   degrade?: Degrade;
@@ -65,10 +69,12 @@ function segmentsDeLaForme(nom: string, a: Attributs): Segment[] {
 }
 
 /** Ce qu'un élément hérite de ceux qui le contiennent. */
-interface Contexte { matrice: Matrice; variables: Attributs; peinture: Attributs; opacite: number; piece?: { nom: string; parent?: string; pivot: Point } }
+interface Contexte { matrice: Matrice; variables: Attributs; peinture: Attributs; opacite: number; visage?: TraitDuVisage; piece?: { nom: string; parent?: string; pivot: Point } }
 const HERITES = ['fill', 'stroke', 'stroke-width', 'fill-opacity', 'stroke-opacity'];
 
-const enSix = (couleur: string): string => (/^#\w{3}$/.test(couleur) ? couleur.replace(/\w/g, '$&$&') : couleur);
+const enSix = (couleur: string): string => (/^#\w{3}$/.test(couleur) ? couleur.replace(/\w/g, '$&$&') : couleur.replace(/^(#\w{6})\w\w$/, '$1'));
+/** L'opacité que porte une couleur à huit chiffres. */
+const alphaDe = (couleur = ''): number => (/^#\w{8}$/.test(couleur) ? parseInt(couleur.slice(7), 16) / 255 : 1);
 
 /** La couleur `valeur` : une variable de palette posée, sa couleur de repli sinon ; la première d'un
  *  dégradé, qu'elle rend aussi. */
@@ -99,21 +105,22 @@ export function piecesDuDessin(svg: string, degrades = ''): Piece[] {
       variables: { ...dessus.variables, ...Object.fromEntries((a.style ?? '').split(';').filter((r) => r.startsWith('--')).map((r) => r.split(/:(.*)/).slice(0, 2))) },
       peinture: { ...dessus.peinture, ...Object.fromEntries(HERITES.flatMap((cle) => (a[cle] === undefined ? [] : [[cle, a[cle]]]))) },
       opacite: dessus.opacite * +(a.opacity ?? 1),
+      visage: TRAITS_DU_VISAGE.find((t) => t === a['data-visage']) ?? dessus.visage,
       piece: a['data-piece'] ? { nom: a['data-piece'], ...(a['data-parent'] ? { parent: a['data-parent'] } : {}), pivot: parLaMatrice(matrice, ...(a['data-pivot'].split(',').map(Number) as [number, number])) } : dessus.piece,
     };
     if (!seul) pile.push(contexte);
     if (!['path', 'rect', 'circle', 'ellipse'].includes(nom)) continue;
-    const { variables, peinture, opacite, piece = { nom: 'corps', pivot: [0, 0] as Point } } = contexte;
+    const { variables, peinture, opacite, visage, piece = { nom: 'corps', pivot: [0, 0] as Point } } = contexte;
     const { couleur: fond, degrade } = couleurDe(peinture.fill ?? '#000000', variables, arrets), { couleur: trait } = couleurDe(peinture.stroke ?? 'none', variables, arrets);
     if (!fond && !trait) continue;
     const matiere = fond ? (['peau', 'cheveux'] as const).find((m) => peinture.fill?.startsWith(`var(--${m}`)) : undefined;
-    const segments = transformes(segmentsDeLaForme(nom, a), matrice), visage = TRAITS_DU_VISAGE.find((t) => t === a['data-visage']);
+    const segments = transformes(segmentsDeLaForme(nom, a), matrice);
     if (!segments.length) continue;
     if (pieces[pieces.length - 1]?.nom !== piece.nom) pieces.push({ ...piece, traces: [] });
     pieces[pieces.length - 1].traces.push({
-      segments, boite: boiteDe(lignesDe(segments).flatMap((l) => l.points)), ...(visage ? { visage } : {}), ...(matiere ? { matiere } : {}),
-      ...(fond ? { fond } : {}), ...(degrade ? { degrade } : {}), opaciteDuFond: opacite * +(peinture['fill-opacity'] ?? 1),
-      ...(trait ? { trait } : {}), opaciteDuTrait: opacite * +(peinture['stroke-opacity'] ?? 1),
+      segments, boite: boiteDe(lignesDe(segments).flatMap((l) => l.points)), ...(visage ? { visage } : {}), ...(a['data-arme'] ? { arme: a['data-arme'] as Trace['arme'] } : {}), ...(matiere ? { matiere } : {}),
+      ...(fond ? { fond } : {}), ...(degrade ? { degrade } : {}), opaciteDuFond: opacite * +(peinture['fill-opacity'] ?? 1) * alphaDe(peinture.fill),
+      ...(trait ? { trait } : {}), opaciteDuTrait: opacite * +(peinture['stroke-opacity'] ?? 1) * alphaDe(peinture.stroke),
       epaisseur: +(peinture['stroke-width'] ?? 1) * Math.sqrt(Math.abs(matrice[0] * matrice[3] - matrice[1] * matrice[2])),
     });
   }

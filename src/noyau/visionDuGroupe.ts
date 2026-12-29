@@ -116,12 +116,15 @@ export function formeInapercue(etat: EntreesDeLaConnaissance, c: Combatant): 'in
   return passifs.flatMap((o) => (o.op === 'inapercu' && o.objet === undefined && !o.groupes && (o.forme === 'invisible' || o.forme === 'leurre') ? [o.forme] : []))[0] ?? null;
 }
 
-/** `c` est-il en vue du groupe : tout combattant l'est sans héros au groupe (`party` vide, la partie dérivée d'une
+/** `c` est-il en vue du groupe où qu'il soit : tout combattant l'est sans héros au groupe (`party` vide, la partie dérivée d'une
  *  rencontre du tour, plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.16), et un navire posé par ses ponts, qui est
- *  le plateau (`coquesEnVue`) ; sinon du camp du groupe (`duCampDuGroupe`), ou son corps (`corpsEnVue`), hors une pièce que sa rune cache (`pieceInvisible`). */
+ *  le plateau (`coquesEnVue`) ; sinon qui est du camp du groupe (`duCampDuGroupe`). */
+export const toujoursEnVue = (etat: EntreesDeLaConnaissance, c: Combatant): boolean =>
+  etat.party?.length === 0 || estPoseParSesPonts(etat.scene, c.id, etat.catalogue ?? catalogueDuProcessus()) || duCampDuGroupe(etat, c);
+
+/** `c` est-il en vue du groupe : il l'est où qu'il soit (`toujoursEnVue`), ou son corps (`corpsEnVue`), hors une pièce que sa rune cache (`pieceInvisible`). */
 export function combattantEnVue(etat: EntreesDeLaConnaissance, c: Combatant): boolean {
-  return etat.party?.length === 0 || estPoseParSesPonts(etat.scene, c.id, etat.catalogue ?? catalogueDuProcessus())
-    || duCampDuGroupe(etat, c) || (!pieceInvisible(c, etat.catalogue ?? catalogueDuProcessus()) && corpsEnVue(etat, c) && apercuDuGroupe(etat, c, 'corps'));
+  return toujoursEnVue(etat, c) || (!pieceInvisible(c, etat.catalogue ?? catalogueDuProcessus()) && corpsEnVue(etat, c) && apercuDuGroupe(etat, c, 'corps'));
 }
 
 /** Le porteur `id` est-il en vue : un combattant du champ (`inBattleId`) l'est par `combattantEnVue`, tout autre

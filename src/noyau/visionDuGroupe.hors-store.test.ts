@@ -259,6 +259,11 @@ describe('effetsDeLAppel — ce que le groupe voit, lu sur l’état d’après 
     expect(effets(marche(SOLDAT, [NON_VUE, VUE_LIBRE, { x: 16, y: 45, z: 0 }]))[0], 'un héros garde tout son chemin').toMatchObject({ cases: [NON_VUE, VUE_LIBRE, { x: 16, y: 45 }] });
   });
 
+  it('sans héros au groupe, un ennemi garde tout son chemin', () => {
+    banc.setState({ party: [] });
+    expect(effets(marche(GOBELIN, [NON_VUE, VUE_LIBRE]))[0]).toMatchObject({ quoi: 'deplacement', cases: [NON_VUE, VUE_LIBRE] });
+  });
+
   it('le chemin d’une grande créature se juge par son corps à chaque case : un ancrage non vu dont l’empreinte l’est se garde', () => {
     const hors = { x: 21, y: 36, z: 0 };
     const [a, b] = [{ x: 21, y: 37, z: 0 }, { x: 22, y: 37, z: 0 }];

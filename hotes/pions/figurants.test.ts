@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { figurineDe } from '../../src/hote/galerieDesPions';
 import { toileEnregistree } from '../kit/toileEnregistree.testkit';
-import { AVANT_LE_CHOC_MS, confier, corpsAJouer, courir, estJoue, frapper, immobiliser, recevoir, tenir } from './figurants';
+import { AVANT_LE_CHOC_MS, avantLeTir, confier, corpsAJouer, courir, estJoue, frapper, immobiliser, recevoir, tenir, tirer } from './figurants';
 
 const apparence = (id: string, creature: string) => figurineDe(id, { creature: { id: creature } } as Parameters<typeof figurineDe>[1]);
 const ORC = apparence('orc-essai', 'orc'), SANS_TROIS_QUARTS = apparence('loup-essai', 'loup');
@@ -44,7 +44,7 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     return (el.style.translate.match(/-?[\d.]+(?:e-?\d+)?/g) ?? ['0', '0']).map(Number) as [number, number];
   };
 
-  it('ne prend que les figurines qui ont leur dessin de trois quarts', () => {
+  it('ne prend que les figurines qui se tournent de trois quarts', () => {
     expect(corpsAJouer(ORC)?.deCote).toBeTruthy();
     expect(corpsAJouer(SANS_TROIS_QUARTS)).toBeNull();
     const [joue, laisse] = [poser(ORC, -1), poser(SANS_TROIS_QUARTS, -1)];
@@ -70,6 +70,16 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     expect(y).toBeGreaterThan(0);
     expect(Math.hypot(...a(el, horloges[0].duree)) < 1).toBe(true);
     expect(images).toEqual([]);
+  });
+
+  it('se prépare les pieds plantés, s’avance vers sa cible quand part son tir, et reprend sa garde', () => {
+    const el = poser(ORC, 1), avance = avantLeTir(el);
+    expect([avance > 0, avantLeTir(poser(SANS_TROIS_QUARTS, 1))]).toEqual([true, 0]);
+    tirer(el, 'trait-magique', [-120, -40], avance, 1);
+    expect(horloges).toHaveLength(1);
+    expect(a(el, avance - 200)[0]).toBeCloseTo(0);
+    expect(a(el, avance + 100)[0]).toBeLessThan(0);
+    expect(Math.hypot(...a(el, horloges[0].duree)) < 1).toBe(true);
   });
 
   it('tombe au coup qui le couche, pas avant, et reste à terre', () => {

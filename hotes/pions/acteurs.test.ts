@@ -4,6 +4,7 @@ import { sectionsDeLaGalerie } from '../../src/hote/galerieDesPions';
 import { porter } from '../kit/animation/gestes';
 import { bassinPose, brasPoses, hauteurDuCorps, jambesDeProfil, jambesJouees, longueurDuBras, phaseDe, portee, type Allure } from '../kit/animation/pose';
 import { jouer, POSTURES, saisir, type NomDePosture, type Temps } from '../kit/animation/postures';
+import { enMainAuTir, tir, viser } from '../kit/animation/tirs';
 import { acteurDe } from './acteurs';
 import { troupeDuRoi } from './cinematiques/troupeDuRoi';
 
@@ -36,7 +37,7 @@ describe('les acteurs tirés des figurines du jeu', () => {
 
   it('plie le coude vers l’arrière quand il marche de profil, la main devant lui', () => {
     expect(ids(aDeuxBras, ({ corps }) => {
-      const b = brasPoses(corps, { vue: 'profil', mains: [{ ou: portee(corps, 0, 0.5, 0.4) }, { ou: portee(corps, 1, 0.5, 0.4) }] })![0];
+      const b = brasPoses(corps, { vue: 'profil', mains: [{ ou: portee(corps, 0, 0.5, 0.4, 1) }, { ou: portee(corps, 1, 0.5, 0.4, 1) }] })![0];
       return b.coude[0] >= (b.epaule[0] + b.main[0]) / 2;
     })).toEqual([]);
   });
@@ -72,8 +73,9 @@ describe('les acteurs tirés des figurines du jeu', () => {
       const unPas = (Math.PI * 100) / phaseDe(corps, { chemin: 100, ampleur: 1 }), allure: Allure = { vue: 'profil', marche: { chemin: unPas / 2, ampleur: 1 } };
       /** Ce dont chaque cheville avance sur sa pose debout. */
       const [fond, pres] = jambesDeProfil(corps, allure)!.map((j, i) => { const { cheville } = jambesJouees(corps)[i]; return j.ou(cheville)[0] - jambesDeProfil(corps, { vue: 'profil' })![i].ou(cheville)[0]; });
+      /** De trois quarts, le bras gauche est du fond ; tourné sans dessin à lui, c'est le droit. */
       const [gauche, droite] = porter(corps, allure, [null, null])!.map((m, i) => m.ou[0] - porter(corps, { vue: 'profil' }, [null, null])![i].ou[0]);
-      return Math.sign(gauche - droite) === Math.sign(pres - fond);
+      return Math.sign(gauche - droite) !== Math.sign(corps.deCote ? pres - fond : fond - pres);
     })).toEqual([]);
   });
 
@@ -108,7 +110,22 @@ describe('les acteurs tirés des figurines du jeu', () => {
   });
 });
 
-describe('les acteurs dessinés de trois quarts', () => {
+describe('les acteurs tournés de trois quarts', () => {
+  it('se tournent dès qu’ils ont deux bras et deux jambes, en tracés finis, leur visage du côté où ils regardent', () => {
+    const jambes = aDeuxBras.filter(({ corps }) => corps.jambes && !corps.robe);
+    expect(jambes.length).toBeGreaterThan(200);
+    expect(ids(jambes, ({ corps: { deCote, visage } }) => !deCote?.jambes || !deCote.visage || deCote.pieces.some((q) => q.traces.some((t) => !t.boite.every(Number.isFinite)))
+      || (visage!.yeux.length > 1 && deCote.visage.yeux[0][0] <= visage!.yeux[0][0]))).toEqual([]);
+  });
+
+  it('tendent l’arc de la main du fond, la corde dans l’autre, et lèvent le tout vers leur cible', () => {
+    const archers = aDeuxBras.filter(({ corps }) => corps.deCote && corps.arme?.corde);
+    expect(archers.length).toBeGreaterThan(3);
+    expect(ids(archers, ({ corps }) => {
+      const { allure } = jouer(corps, 750, tir('arc', 800, { x: 0, sens: 1, echelle: 1 }), { echelle: 1, ...enMainAuTir('arc', -50) }), [arc, corde] = allure.mains!, haut = viser(corps, allure, 'arc', -50, 0.4);
+      return arc.tient !== 'arme' || corde.tient !== 'corde' || arc.ou[0] - corde.ou[0] < 0.7 * longueurDuBras(corps.bras![0]) || haut.mains![0].ou[1] >= arc.ou[1];
+    })).toEqual([]);
+  });
   const T = troupeDuRoi(), troupe = [T.sigmar, T.roi, T.vagraz, ...T.captifs, ...T.unberogens, ...T.orcs].map((corps, id) => ({ id: String(id), corps }));
 
   it('gardent les bras et l’arme de leur figurine, et leurs deux jambes', () => {
@@ -119,7 +136,7 @@ describe('les acteurs dessinés de trois quarts', () => {
   it('ne tiennent jamais leur main ni leur arme en travers du visage, en garde comme au pas', () => {
     expect(ids(troupe, ({ corps }) => {
       const { yeux, bouche } = corps.deCote!.visage!, pas: Allure = { vue: 'profil', marche: { chemin: 0, ampleur: 0 } };
-      const mains = [jouer(corps, 0, [[0, 0, 'garde']], { echelle: 1, objet: 'arme' }).allure.mains![1], porter(corps, pas, [null, ['garde', 'arme']])![1]];
+      const mains = [...jouer(corps, 0, [[0, 0, 'garde']], { echelle: 1, objet: 'arme' }).allure.mains!, ...porter(corps, pas, [null, ['garde', 'arme']])!].filter((main) => main.tient);
       return mains.some(({ ou: [x, y], angle = 0 }) => [...yeux, bouche!].some(([X, Y, l, h]) => { const u = y - (Y + h / 2); return u > 0 && Math.abs(x + Math.tan(angle) * u - (X + l / 2)) < l / 2; }));
     })).toEqual([]);
   });

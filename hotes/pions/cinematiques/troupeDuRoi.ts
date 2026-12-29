@@ -1,15 +1,15 @@
 /**
- * La troupe du « Sauvetage du roi nain » : des figurines du jeu, habillées et armées comme lui, chacune avec son dessin de trois
- * quarts (`troisQuarts.json`). Son id décide de sa taille et de ses teintes. MyEdO/game#7981
+ * La troupe du « Sauvetage du roi nain » : des figurines du jeu, habillées et armées comme lui, chacune avec le dessin de trois
+ * quarts fait pour ce film (`troupeDuRoi.json`). Son id décide de sa taille et de ses teintes. MyEdO/game#7981
  */
 import { figurineDe } from '../../../src/hote/galerieDesPions';
 import type { Corps } from '../../kit/animation/corps';
 import { acteurDeTroisQuarts } from '../acteurs';
-import { dessinDeTroisQuarts } from '../troisQuarts';
+import dessins from './troupeDuRoi.json';
 
 type Entite = Parameters<typeof figurineDe>[1];
 export function troupeDuRoi() {
-  const corps = (id: string, ent: Entite, dessin = id): Corps => acteurDeTroisQuarts(figurineDe(id, ent), dessinDeTroisQuarts(dessin as Parameters<typeof dessinDeTroisQuarts>[0]));
+  const corps = (id: string, ent: Entite, dessin = id): Corps => acteurDeTroisQuarts(figurineDe(id, ent), dessins[dessin as keyof typeof dessins]);
   const de = (species: 'nain' | 'humain') => (id: string, carriere: string, arme: string, cheveux: string, couleurs = {}, dessin?: string) =>
     corps(id, { creature: { id: 'humain' }, appearance: { species, sex: 'M', couleurs: { cheveux: { id: `cheveux-${cheveux}` }, ...couleurs } }, carrieres: { [carriere]: 1 }, inventaire: { [arme]: true } } as Entite, dessin);
   const orc = (id: string, creature: string, dessin?: string) => corps(id, { creature: { id: creature } } as Entite, dessin), nain = de('nain'), homme = de('humain');

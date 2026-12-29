@@ -14,6 +14,7 @@ import { enMarche, porter } from './gestes';
 import { lanterne, torche } from './objets';
 import type { Allure } from './pose';
 import { jouer, type Temps } from './postures';
+import { AVANT_LE_TIR_MS, enMainAuTir, tir, type NomDeTir } from './tirs';
 
 /** L'allure de `corps` à `ms` millisecondes de l'essai. */
 type Essai = (corps: Corps, ms: number) => Allure;
@@ -26,6 +27,13 @@ const souffle = (ms: number) => 0.5 + 0.5 * Math.sin(ms / 620);
 
 /** Un `jeu` de postures repris tous les `tour`, ou le repos d'un corps sans bras. */
 const enBoucle = (jeu: readonly Temps[], tour: number): Essai => (corps, ms) => (corps.bras ? jouer(corps, ms % tour, jeu, { echelle: 1, objet: 'arme' }).allure : { souffle: souffle(ms) });
+
+/** Le tir `nom` repris sans fin. */
+const auTir = (nom: NomDeTir): Essai => (corps, ms) => {
+  const t = ms % 2200;
+  if (!corps.bras) return { souffle: souffle(ms) };
+  return jouer(corps, t, tir(nom, AVANT_LE_TIR_MS + 200, { x: 0, sens: 1, echelle: 1 }), { echelle: 1, ...enMainAuTir(nom, t - AVANT_LE_TIR_MS - 200), ...(nom === 'epaule' || nom === 'arbalete' ? { aDeux: 1 } : {}) }).allure;
+};
 
 /** Les essais, sous le nom que montre la page. */
 export const ESSAIS = {
@@ -40,6 +48,12 @@ export const ESSAIS = {
   epaule: { titre: 'Marche, l’arme sur l’épaule', allure: (corps, ms) => { const a = auPas(ms); return { ...a, mains: porter(corps, a, [null, ['epaule', 'arme']]) }; } },
   charge: { titre: 'Charge', allure: (corps, ms) => { const a = enMarche(corps, { chemin: COURSE * ms, ampleur: 1, vitesse: COURSE }, false); return { ...a, visage: { colere: 0.9, ouvre: 0.8 }, mains: porter(corps, a, [null, ['charge', 'arme']]) }; } },
   frappe: { titre: 'Frappe', allure: enBoucle([[0, 0, 'garde'], [500, -4, 'elan'], [760, 10, 'fente', 'sec'], [900, 10, 'fente'], [1100, 12, 'suite', 'jete'], [1700, 0, 'garde'], [2200, 0, 'garde']], 2200) },
+  arc: { titre: 'Tire à l’arc', allure: auTir('arc') },
+  arbalete: { titre: 'Tire, bande et recharge', allure: auTir('arbalete') },
+  fusil: { titre: 'Épaule et tire', allure: auTir('epaule') },
+  pistolet: { titre: 'Tire d’une main', allure: auTir('poing') },
+  lance: { titre: 'Lance son arme', allure: auTir('jet') },
+  sort: { titre: 'Jette un sort', allure: auTir('sort') },
   encaisse: { titre: 'Encaisse un coup', allure: enBoucle([[0, 0, 'garde'], [600, 0, 'garde'], [760, -10, 'recule', 'jete'], [1500, 0, 'garde'], [2000, 0, 'garde']], 2000) },
   tombe: { titre: 'Tombe', allure: enBoucle([[0, 0, 'garde'], [500, 0, 'garde'], [650, -8, 'recule', 'jete'], [1000, -10, 'cede', 'tombe'], [1400, -12, 'surLeDos', 'tombe'], [3200, -12, 'surLeDos']], 3200) },
   roulade: { titre: 'Roule sous un coup', allure: enBoucle([[0, -30, 'garde'], [400, -30, 'garde'], [560, -22, 'boule', 'jete'], [780, 2, 'boule', 'doux', { tour: 0.5 }], [1000, 24, 'boule', 'doux', { tour: 1 }], [1300, 30, 'garde', 'jete'], [2300, 30, 'garde'], [3000, -30, 'garde']], 3000) },

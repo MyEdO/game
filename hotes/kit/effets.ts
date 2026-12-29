@@ -1431,12 +1431,15 @@ const trait = (long: number, epais: number): FaiseurDeProjectile => (de, vers, {
     ctx.strokeStyle = '#a07a48';
     ctx.lineWidth = epais * k;
     ctx.stroke();
-    ctx.fillStyle = ENCRE;
-    polygone(ctx, [[8 * k, 0], [-2 * k, -4.2 * k], [-2 * k, 4.2 * k]]);
+    ctx.fillStyle = '#c3c9d2';
+    polygone(ctx, [[5.5 * k, 0], [-1.5 * k, -2.4 * k], [-1.5 * k, 2.4 * k]]);
+    ctx.lineWidth = 1.2 * k;
+    ctx.strokeStyle = ENCRE;
+    ctx.stroke();
     ctx.fill();
     ctx.fillStyle = couleur;
     for (const s of [-1, 1]) {
-      polygone(ctx, [[-long * k, 0], [-long * k + 7 * k, 0], [-long * k - 2 * k, s * 4.5 * k]]);
+      polygone(ctx, [[-long * k, 0], [-long * k + 5 * k, 0], [-long * k - 1.5 * k, s * 3 * k]]);
       ctx.fill();
       ctx.strokeStyle = ENCRE;
       ctx.lineWidth = 0.8;
@@ -1498,8 +1501,8 @@ const auCorps = (f: FaiseurDeProjectile): FaiseurDeProjectile => (de, vers, v) =
 
 /** Ce qui vole du pied d'une figure à celui d'une autre, par le nom que lui donne le catalogue des rendus. */
 const VOLS = {
-  fleche: trait(34, 2.2),
-  carreau: trait(22, 3.2),
+  fleche: trait(22, 1.5),
+  carreau: trait(15, 2.2),
   balle: (de, vers, { couleur, echelle: k, dureeMs, cloche: h, graine }) => {
     const r = hasard(graine);
     const fumee = gerbe(r, 4, { v: [14, 34], t: [4, 7], ouverture: 1.4, axe: Math.atan2(vers[1] - de[1], vers[0] - de[0]) });
@@ -1907,6 +1910,22 @@ export function calqueDEffets(hote: HTMLElement, { x, y, largeur, hauteur }: Boi
     },
   };
   return calque;
+}
+
+/** L'élan d'une fente, à rebours du coup, avant sa détente vers le contact, et son retour en garde après lui. */
+const ELAN_MS = 130, RETOUR_MS = 260;
+/** La fente de `el` dans le sens `[ux, uy]` : l'élan à rebours, la détente jusqu'au plus fort de la pose au contact, à `contactMs`, le
+ *  retour en garde ; aucune sous mouvement réduit. */
+export function fendre(el: Element, [ux, uy]: Point, contactMs: number, vitesse: number): void {
+  if (mouvementReduit()) return;
+  const duree = contactMs + RETOUR_MS;
+  const pose = (d: number, s: number) => `translate(${ux * d}px, ${uy * d}px) scale(${s})`;
+  el.animate([
+    { offset: 0, transform: 'none', easing: 'ease-out' },
+    { offset: ELAN_MS / duree, transform: pose(-8, 0.97), easing: 'cubic-bezier(.6, 0, .9, .5)' },
+    { offset: contactMs / duree, transform: pose(26, 1.06), easing: 'ease-out' },
+    { offset: 1, transform: 'none' },
+  ], { duration: duree / vitesse });
 }
 
 /** Ébranle `el` d'une secousse de `force` pixels qui s'amortit en `dureeMs` ; immobile quand l'écran demande à réduire

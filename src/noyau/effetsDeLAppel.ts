@@ -33,8 +33,7 @@ import {
   type BattleZone,
   type PoseDeZone,
 } from './monde/zones';
-import { duCampDuGroupe } from './visionState';
-import { caseDeZoneEnVue, caseEnVue, corpsEnVue, porteurEnVue } from './visionDuGroupe';
+import { caseDeZoneEnVue, caseEnVue, corpsEnVue, porteurEnVue, toujoursEnVue } from './visionDuGroupe';
 import type { Evenement } from './partie/appels';
 
 type RenduDef = EntreeDuDataset<'rendus'>;
@@ -555,7 +554,7 @@ function aLaVueDuGroupe(etat: Jeu, e: EffetEmis): Effet[] {
     case 'deplacement': {
       if (!enVue(e.qui)) return [];
       const qui = inBattleId(etat.battle, e.qui);
-      if (!qui || duCampDuGroupe(etat, qui)) return [e];
+      if (!qui || toujoursEnVue(etat, qui)) return [e];
       let debut = e.cases.length;
       while (debut > 0 && corpsEnVue(etat, qui, e.cases[debut - 1])) debut--;
       const fin = e.cases.slice(debut);

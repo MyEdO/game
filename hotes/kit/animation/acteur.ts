@@ -2,12 +2,15 @@
  * UN ACTEUR PEINT sur une toile : un corps (`corpsDe`) à une allure (`Allure`), sous la lumière de la scène. L'ordre des
  * pièces suit la vue : de profil, le bras et la jambe du fond passent derrière le corps, à l'ombre. MyEdO/game#7981
  */
-import { borne, melange } from '../peinture';
+import { adoucie, borne, melange } from '../peinture';
 import { estUneJambe, type Corps, type Jambe, type PieceDuCorps, type TraceDuCorps } from './corps';
+import { fleche } from './objets';
 import {
   anglesDeLaBete,
+  appuisDe,
   bassinPose,
   brasPoses,
+  course,
   hauteurDuCorps,
   jambesDeProfil,
   jambesJouees,
@@ -114,7 +117,7 @@ class Pinceau {
 /** L'arme de la main droite de `corps`, sous la `lumiere`, en objet qu'une main tient, qu'on lance ou qui repose ; `plusBas` :
  *  de combien la main glisse vers le bout du manche. */
 export const armeEnMain = (corps: Corps, lumiere: Lumiere = {}, plusBas = 0): Objet => (ctx) => {
-  const pinceau = new Pinceau(ctx, lumiere, 1), [x, y] = corps.bras![1].poignet;
+  const pinceau = new Pinceau(ctx, lumiere, 1), [x, y] = corps.arme!.poing;
   dans(ctx, () => { ctx.translate(0, -plusBas); ctx.rotate(-corps.arme!.angle); ctx.translate(-x, -y); for (const q of corps.pieces) if (q.nom === 'arme-droite') for (const t of q.traces) pinceau.trace(t); });
 };
 
@@ -198,6 +201,8 @@ export function peindreActeur(ctx: Toile, donne: Corps, { x, y, echelle }: Place
   const surLOs = ({ de, vers, tourne: angle, longueur, angle: auRepos }: Os) => {
     ctx.translate(...vers); ctx.rotate(angle); ctx.scale(longueur, 1); ctx.rotate(-auRepos); ctx.translate(-de[0], -de[1]);
   };
+  /** Les branches `t` d'une arbalète tenue en `poing`, vues de côté : presque droites, dans l'axe du fût. */
+  const parLaTranche = ([x, y]: Point, t: TraceDuCorps, pinceau: Pinceau, lache = 0) => dans(ctx, () => { const a = corps.arme!.angle; ctx.translate(x, y); ctx.rotate(a); ctx.scale(0.34, 1); ctx.rotate(-a); ctx.translate(-x, -y); if (t.arme === 'tendue') { const [b, noix, c] = t.lignes[0].points; pinceau.trace(t, new Path2D(`M${b.join()}L${noix[0] + ((b[0] + c[0]) / 2 - noix[0]) * lache},${noix[1] + ((b[1] + c[1]) / 2 - noix[1]) * lache}L${c.join()}`)); } else pinceau.trace(t); });
   /** La pièce `q` du bras `i`, sur son os. */
   const duBras = (q: PieceDuCorps, i: Cote, pinceau: Pinceau) => {
     if (!bras || !mains) { for (const t of q.traces) pinceau.trace(t); return; }
@@ -207,18 +212,17 @@ export function peindreActeur(ctx: Toile, donne: Corps, { x, y, echelle }: Place
       const doigts = mains[i].doigts;
       if (doigts && q.nom.startsWith('main')) {
         if (q.traces[0] !== la(q.nom)[0].traces[0]) return;
-        dans(ctx, () => { ctx.translate(...main); ctx.rotate(mains?.[i].angle === undefined ? suivant.tourne : angle); peindreLesDoigts(pinceau, doigts, peauDeLaMain(corps, i), Math.sqrt(q.boite[2] * q.boite[3]) / 6.4); });
+        dans(ctx, () => { ctx.translate(...main); ctx.rotate(mains?.[i].angle === undefined ? suivant.tourne : angle); peindreLesDoigts(pinceau, doigts, peauDeLaMain(corps, i), tailleDuPoing(q)); });
         return;
       }
       if (tient === 'paume') return;
-      const serre = tient && corps.arme;
-      if (serre && !i && tient !== 'arme') { peindreLePoingRetourne(pinceau, corps, main, angle); return; }
+      if (tient && (corps.mainsOuvertes || (tient !== 'corde' && !alArc)) && q.nom.startsWith('main')) { if (q === la(q.nom)[0]) peindreLePoing(pinceau, corps, i, main, tient === 'corde' ? mains[0].angle ?? 0 : typeof tient === 'function' && tient.pend ? suivant.tourne : angle, bras[i].coude); return; }
       dans(ctx, () => {
         ctx.translate(...main);
-        ctx.rotate(serre && i ? angle - corps.arme!.angle : suivant.tourne - suivant.angle);
+        ctx.rotate(q.nom.startsWith('arme') ? angle - corps.arme!.angle : suivant.tourne - suivant.angle);
         if (q.nom.startsWith('arme')) { const g = dePlus(corps, mains[i]), a = corps.arme!.angle; ctx.translate(Math.sin(a) * g, -Math.cos(a) * g); }
-        ctx.translate(-repos.poignet[0], -repos.poignet[1]);
-        for (const t of q.traces) pinceau.trace(t);
+        const [px, py] = q.nom.startsWith('arme') ? q.pivot : repos.poignet; ctx.translate(-px, -py);
+        for (const t of q.traces) if (t.arme === 'carreau' && mains[i].parti) continue; else if (profil && (t.arme === 'branches' || t.arme === 'tendue')) parLaTranche(q.pivot, t, pinceau, mains[i].lache); else pinceau.trace(t);
       });
       return;
     }
@@ -227,7 +231,7 @@ export function peindreActeur(ctx: Toile, donne: Corps, { x, y, echelle }: Place
   };
   const lObjet = (i: Cote, pinceau: Pinceau) => {
     const tient = mains?.[i].tient;
-    if (!bras || !tient || tient === 'arme' || tient === 'hampe') return;
+    if (!bras || !tient || tient === 'arme' || tient === 'hampe' || tient === 'corde') return;
     dans(ctx, () => {
       ctx.translate(...bras[i].main); ctx.rotate(mains[i].angle ?? 0); ctx.translate(0, -(mains[i].plusBas ?? 0));
       if (tient !== 'paume') { tient(ctx); return; }
@@ -237,9 +241,26 @@ export function peindreActeur(ctx: Toile, donne: Corps, { x, y, echelle }: Place
       if (!dos) { ctx.globalAlpha = 0.45; pinceau.trait(cheminDeTexte(PLIS), ENCRE_DES_FIGURINES, 0.5); ctx.globalAlpha = 1; }
     });
   };
+  /** L'arc dans la main libre de qui tire, et sa corde s'il ne la tend pas. */
+  const alArc = !!corps.arme?.corde && mains?.[0].tient === 'arme', tendu = alArc && mains![1].tient === 'corde';
+  /** Où va le point `p` de l'arc. */
+  const surLArc = ([x, y]: Point): Point => { const a = (mains![0].angle ?? 0) - corps.arme!.angle, [px, py] = corps.arme!.poing, [X, Y] = bras![0].main, s = Math.sin(a), k = Math.cos(a); return [X + (x - px) * k - (y - py) * s, Y + (x - px) * s + (y - py) * k]; };
+  const lArc = (pinceau: Pinceau) => dans(ctx, () => {
+    const [X, Y] = bras![0].main, [px, py] = corps.arme!.poing;
+    ctx.translate(X, Y); ctx.rotate((mains![0].angle ?? 0) - corps.arme!.angle); ctx.translate(-px, -py);
+    for (const q of la('arme-droite')) for (const t of q.traces) if (t.arme !== 'corde') pinceau.trace(t); else if (!tendu) clair.trace(t);
+  });
+  /** La corde tirée jusqu'à sa main, et la flèche qu'elle porte. */
+  const laCorde = () => {
+    if (!tendu) return;
+    const [haut, bas] = corps.arme!.corde!.map(surLArc), [[x, y], [X, Y]] = [bras![1].main, bras![0].main], corde = new Path2D(`M${haut.join()}L${x},${y}L${bas.join()}`), brin = la('arme-droite').flatMap((q) => q.traces).find((t) => t.arme === 'corde')!;
+    clair.trait(corde, brin.trait!, brin.epaisseur);
+    dans(ctx, () => { ctx.translate(x, y); ctx.rotate(Math.atan2(X - x, y - Y)); fleche(ctx); });
+  };
   const leBrasNu = (i: Cote, pinceau: Pinceau) => { for (const q of les((nom) => /^(bras|avant-bras)-/.test(nom) && coteDe(nom) === i)) duBras(q, i, pinceau); };
   /** Une main, son arme et son objet sous les doigts. */
   const laMain = (i: Cote, pinceau: Pinceau) => {
+    if (alArc && !i) lArc(pinceau);
     for (const q of la(`arme-${NOMS[i]}`)) duBras(q, i, pinceau);
     lObjet(i, pinceau);
     for (const q of la(`main-${NOMS[i]}`)) duBras(q, i, pinceau);
@@ -312,14 +333,46 @@ export function peindreActeur(ctx: Toile, donne: Corps, { x, y, echelle }: Place
     leBras(0, clair); lEpauliere(0, clair); leBouclier();
     if (corps.voute) laTete();
   };
+  /** De combien ses deux pieds ont quitté le sol, de 0 à 1. */
+  const enLAir = jambes && corps.epaules && !allure.marche ? borne(Math.min(...jambesJouees(corps).map((J, i) => J.cheville[1] - jambes[i].ou(J.cheville)[1])) / (-0.2 * corps.hanche)) : 0;
+  /** De combien ce qui pend à sa taille suit son dos au lieu de pendre d'aplomb, de 0 à 1 : couché, ou enlevé du sol. */
+  const suitLeDos = Math.max(adoucie(borne((Math.abs(penche) - 0.8) / 0.5)), enLAir);
+  /** Où va le point à `dx` et `dy` de sa taille d'une étoffe qui y pend, à la part `d` de sa longueur : le haut tourne avec le buste, le bas
+   *  tombe d'aplomb, raccourci à la part `court` pour ne pas traîner, et rien n'entre dans le sol. */
+  const pend = (dx: number, dy: number, d: number, court: number): Point => {
+    const a = penche * ((1 - d) ** 2 * (1 - suitLeDos) + suitLeDos), long = dy > 0 ? dy * (court + (1 - court) * suitLeDos) : dy, s = Math.sin(a), k = Math.cos(a);
+    return [bassin[0] + dx * k - long * s, Math.min(-1.2, corps.hanche + bassin[1] + dx * s + long * k)];
+  };
   /** Une jupe de mailles ou d'étoffe, du bassin au-dessus des bottes : son ourlet s'ouvre sur les genoux et s'arrête au sol. */
   const laJupe = (q: PieceDuCorps, posees: readonly [JambePosee, JambePosee]) => {
     const [bx, by] = bassin, hy = corps.hanche, bout = q.boite[1] + q.boite[3], demie = q.boite[2] / 2, X = corps.jambes!.flatMap((J, i) => [posees[i].ou(J.genou)[0], posees[i].ou(J.cheville)[0] * 0.55 + posees[i].ou(J.genou)[0] * 0.45]);
-    const [avant, arriere] = [Math.max(...X) + demie * 0.42, Math.min(...X) - demie * 0.42], court = Math.min(1, (-2.2 - hy - by) / (bout - hy)), ou = ([px, py]: Point): Point => {
+    const large = demie * 0.42 + 2 * corps.jambes![0].unite, [avant, arriere] = [Math.max(...X) + large, Math.min(...X) - large], court = Math.min(1, (-2.2 - hy - by) / (bout - hy)), ou = ([px, py]: Point): Point => {
       const d = Math.max(0, (py - hy) / (bout - hy)), n = px / demie, pousse = n > 0 ? n * Math.max(0, avant - bx - demie) : -n * Math.min(0, arriere - bx + demie);
-      return [px + bx + pousse * d, hy + by + (py - hy) * court];
+      return pend(px + pousse * d * (1 - suitLeDos), py - hy, Math.min(1, d), court);
     };
     for (const t of q.traces) clair.trace(t, cheminPlie(t, ou));
+  };
+  /** Le pan d'un manteau ouvert, du fond ou du premier plan : une étoffe qui pend de la taille, que la cuisse pousse devant, le
+   *  mollet derrière, et dont l'ourlet traîne sur le pas. */
+  const plisDuPan = (q: PieceDuCorps, i: Cote): ((p: Point) => Point) => {
+    const [bx, by] = bassin, hy = corps.hanche, [x0, y0, l, h] = q.boite, bas = y0 + h, long = Math.min(1, (-1.5 - hy - by) / (bas - hy)), J = jambesJouees(corps)[i], X = [J.genou, J.cheville].map((a) => jambes![i].ou(a)[0] - bx);
+    const vent = -(1.6 * m + 2 * course(corps, allure.marche)) - 3 * traine, pousse = [Math.min(0, Math.min(...X) + 0.1 * l) * 0.6 + vent, Math.max(0, Math.max(X[0], X[1] * 0.5) - 0.08 * l) * 0.62 + vent * 0.4];
+    return ([X, Y]) => {
+      const d = Math.max(0, (Y - hy) / (bas - hy)), n = borne((X - x0) / l), v = d ** 1.4;
+      const pousse_ = (pousse[0] * (1 - n) + pousse[1] * n) * (1 - suitLeDos);
+      return pend(X + v * (pousse_ + 0.9 * m * Math.sin(2 * p - 2.4 * d + 2.6 * n)), Y - hy - v * 0.12 * Math.abs(pousse_), Math.min(1, d), long);
+    };
+  };
+  const lePan = (q: PieceDuCorps, i: Cote, pinceau: Pinceau) => { const ou = plisDuPan(q, i); for (const t of q.traces) pinceau.trace(t, cheminPlie(t, ou)); };
+  /** Sous un manteau, la cuisse de la jambe `i` ne dépasse pas dans son dos : seul s'en montre son tibia, du genou au pied. */
+  const sousLePan = (i: Cote) => {
+    const pan = la('pan')[0];
+    if (!pan || suitLeDos > 0) return;
+    const [, y0, , h] = pan.boite, ou = plisDuPan(pan, 1), bords = pan.traces.flatMap((t) => t.lignes.flatMap((l) => l.points)), dos = Array.from({ length: 9 }, (_, k) => y0 + (h * k) / 8).map((y) => ou([Math.min(...bords.filter((p) => Math.abs(p[1] - y) <= h / 12).map(([x]) => x)) + 0.8, y])), { genou, cheville } = jambesJouees(corps)[i], [gx, gy] = jambes![i].ou(genou), [cx, cy] = jambes![i].ou(cheville), l = Math.hypot(cx - gx, cy - gy) || 1, [ux, uy] = [(cx - gx) / l, (cy - gy) / l], u = corps.jambes![0].unite;
+    const dansLeTibia = (long: number, large: number): Point => [gx + ux * long * u - uy * large * u, gy + uy * long * u + ux * large * u];
+    ctx.beginPath(); ctx.moveTo(300, dos[8][1]); for (const p of [...dos].reverse()) ctx.lineTo(...p); ctx.lineTo(dos[0][0], dos[0][1] - 60); ctx.lineTo(300, dos[0][1] - 60); ctx.closePath(); 
+    for (const [k, q] of [dansLeTibia(-5, 40), dansLeTibia(-5, -40), dansLeTibia(90, -40), dansLeTibia(90, 40)].entries()) ctx[k ? 'lineTo' : 'moveTo'](...q);
+    ctx.closePath(); ctx.clip();
   };
   /** De trois quarts, l'épaulière du côté `i`, qui suit son bras. */
   const lEpauliereDuBras = (nom: string, i: Cote, pinceau: Pinceau) => { for (const q of la(nom)) auBuste(() => { const [ex, ey] = bras?.[i].epaule ?? q.pivot, monte = bras ? borne((ey - bras[i].coude[1]) / 12) * (i ? -0.5 : 0.4) : 0; ctx.translate(ex, ey); ctx.rotate(monte); ctx.translate(-q.pivot[0], -q.pivot[1]); for (const t of q.traces) pinceau.trace(t); }); };
@@ -334,20 +387,29 @@ export function peindreActeur(ctx: Toile, donne: Corps, { x, y, echelle }: Place
     const ombre = clair.aLOmbre, tels = (nom: string, pinceau = clair) => { for (const q of la(nom)) auBuste(() => { for (const t of q.traces) pinceau.trace(t); }); };
     for (const q of la('dos')) auBuste(() => {
       const [px, py] = q.pivot, libre = Math.cos(penche);
-      ctx.translate(px, py); ctx.rotate(-0.8 * penche * libre + 0.6 * Math.max(-0.4, traine)); ctx.scale(1, Math.min(1, Math.max(0.2, (-py * Math.cos(penche) - Math.abs(Math.sin(penche)) * 9 - bassin[1] - 2) / q.boite[3]))); ctx.translate(-px, -py);
+      ctx.translate(px, py); ctx.rotate(-0.8 * penche * libre + 0.6 * Math.max(-0.4, traine)); ctx.scale(1, Math.min(1, Math.max(0.2, (-py * Math.cos(penche) - Math.abs(Math.sin(penche)) * 9 - bassin[1] - 2) / Math.max(1, q.boite[1] + q.boite[3] - py)))); ctx.translate(-px, -py);
       for (const t of q.traces) clair.trace(t);
     });
-    if (aDeuxMains) auBuste(() => leBrasNu(0, ombre)); else leBras(0, ombre);
+    const saMainDevant = aDeuxMains || !!mains?.[0].devant;
+    if (saMainDevant) auBuste(() => leBrasNu(0, ombre)); else leBras(0, ombre);
     lEpauliereDuBras('epaule-fond', 0, ombre);
-    const [duFond, duDevant] = corps.jambes!;
-    for (const [J, { ou }, pinceau] of [[duFond, jambes![0], ombre], [duDevant, jambes![1], clair]] as const) for (const t of J.traces) pinceau.trace(t, cheminPlie(t, ou));
+    for (const q of la('pan-fond')) lePan(q, 0, ombre);
+    corps.jambes!.forEach((J, i) => dans(ctx, () => { sousLePan(i as Cote); for (const t of J.traces) (i ? clair : ombre).trace(t, cheminPlie(t, jambes![i].ou)); }));
     for (const q of la('bassin')) dans(ctx, () => { ctx.translate(...bassin); tourne(ctx, [0, corps.hanche], penche * 0.45); for (const t of q.traces) clair.trace(t); });
     for (const q of la('robe')) laJupe(q, jambes!);
+    for (const q of la('pan')) lePan(q, 1, clair);
     tels('buste');
+    for (const q of la('carquois')) auBuste(() => { for (const t of q.traces) clair.trace(t); });
     leBouclierDeCote();
     laTete();
-    auBuste(() => { for (const q of la('arme-droite')) duBras(q, 1, clair); lObjet(1, clair); if (aDeuxMains) for (const q of la('main-gauche')) duBras(q, 0, ombre); leBrasNu(1, clair); for (const q of la('main-droite')) duBras(q, 1, clair); });
+    auBuste(laCorde);
+    /** Une arme à l'épaule se pose dessus ; un objet passe devant la manche de qui le tient. */
+    const lArme = () => auBuste(() => { for (const q of la('arme-droite')) duBras(q, 1, clair); }), surLEpaule = (mains?.[1].plusBas ?? 0) > 20;
+    if (!surLEpaule) lArme();
+    auBuste(() => { if (saMainDevant) laMain(0, ombre); leBrasNu(1, clair); });
     lEpauliereDuBras('epaules', 1, clair);
+    if (surLEpaule) lArme();
+    auBuste(() => { lObjet(1, clair); for (const q of la('main-droite')) duBras(q, 1, clair); });
   };
   const deDos = () => {
     leBouclier(); leBras(0, clair); leBras(1, clair); leBasDuCorps();
@@ -374,15 +436,16 @@ export function peindreActeur(ctx: Toile, donne: Corps, { x, y, echelle }: Place
     ctx.translate(x, y);
     const enBoule: Point = [sens * bassin[0] * echelle, corps.hanche * 0.56 * echelle];
     if (seule === undefined) dans(ctx, () => {
-      /** Son ombre suit son bassin, et s'allonge sous un buste qui se couche. */
-      const couche = Math.abs(Math.sin(penche)), long = -corps.hanche * 0.7 * couche;
+      /** Son ombre va de l'un à l'autre de ses pieds, de son bassin et de sa tête. */
+      const places = [bassin[0], bassin[0] - corps.hanche * Math.sin(penche), ...(profil && appuisDe(corps, allure) || []).map((pied) => pied.x)], [de, a] = [Math.min(...places), Math.max(...places)];
       ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath();
-      ctx.ellipse(sens * (bassin[0] + Math.sign(penche) * long) * echelle, -0.04 * corps.largeur * echelle, (corps.largeur * 0.74 + long * 0.6) * echelle, corps.largeur * 0.14 * echelle, 0, 0, 7); ctx.fill();
+      ctx.ellipse(sens * (de + a) / 2 * echelle, -0.04 * corps.largeur * echelle, Math.max(corps.largeur * 0.74, (a - de) / 2 + corps.largeur * 0.2) * echelle, corps.largeur * 0.14 * echelle, 0, 0, 7); ctx.fill();
     });
     /** Il roule sur la tête, les épaules puis les reins : son milieu monte, puis descend. */
     if (roule) { ctx.translate(0, 0.3 * Math.sin(roule) * corps.hanche * echelle); tourne(ctx, enBoule, sens * roule); }
     ctx.translate(0, -haut * echelle);
     ctx.scale(echelle * sens * (profil ? 1 : 1 - 0.26 * quart), echelle);
+    if (seule === undefined && bras) for (const i of [0, 1] as const) { const m = mains?.[i]; if (typeof m?.tient === 'function' && m.tient.lueur) auBuste(() => { ctx.translate(...bras[i].main); ctx.rotate(m.angle ?? 0); (m.tient as Objet).lueur!(ctx); }); }
     if (seule === 1) { auBuste(() => { leBrasNu(1, clair); laMain(1, clair); }); lEpauliereDuBras('epaules', 1, clair); }
     else if (seule === 0) auBuste(() => { for (const q of la('main-gauche')) duBras(q, 0, clair.aLOmbre); });
     else if (!corps.bras) peindreLaBete(clair, corps, allure);
@@ -395,24 +458,42 @@ export function peindreActeur(ctx: Toile, donne: Corps, { x, y, echelle }: Place
 const LES_DOIGTS: Record<Doigts, readonly [contour: string, plis: string]> = {
   ouverts: ['M-2.6,-2Q-1.2,-2.8 .2,-2.7Q1.6,-5 3.4,-5.2Q4.6,-5 4.1,-3.9L2.6,-2.3L6.4,-2.2Q7.6,-1.9 7.2,-1Q8.3,-.4 7.6,.4Q8,1.3 6.9,1.5Q6.6,2.4 5.4,2.3L1.4,2.7Q-1.2,3 -2.6,2Z', 'M3.2,-.8H7M3.2,.5H7.4M3,1.6H6.7'],
   offerts: ['M-2.6,-1.4Q-.8,-1.6 .6,-1.2Q1.6,-3.6 3.2,-3.8Q4.4,-3.4 3.8,-2.4L2.9,-.7Q5.4,-.9 7.4,-2.2Q8.6,-2.4 8.4,-1.2Q6.6,1.8 2.6,2.5Q-.8,3 -2.6,2Z', 'M3,-.6Q4.6,.2 6.4,-.6'],
-  serres: ['M-2.9,-1.6Q-2.8,-3.2 -1.4,-3.2L-.6,-4.4Q.6,-5.2 1.9,-4.2Q3.2,-3.4 2.9,-1.9L3,1.7Q2.9,3 1.6,3H-1.6Q-2.9,2.9 -2.9,1.6Z', 'M.4,-1.6H2.9M.2,-.1H3M.4,1.5H2.9M-1.4,-3.2Q.4,-3.4 1.6,-2.6'],
+  serres: ['M-5,-1.9L-1.8,-3.2Q-.9,-4.3 .5,-4.1Q1.7,-4.2 1.9,-3.5Q3.6,-3.7 3.7,-2.5Q4.7,-2.1 4.3,-.9Q4.9,-.2 4.2,.7Q4.5,1.8 3.6,2.2Q3.3,3.5 1.8,3.2Q.2,3.7 -1.5,3.1L-5,1.9Z', 'M1.9,-3.5Q2.2,-2.6 1,-2.3Q-.6,-2 -1,-.9M1.4,-2.2H3.7M1.1,-.8H4.2M1.1,.7H4.1M1.2,2.1H3.5M1.1,-2.1Q.5,.4 1.3,3.2'],
   saisis: ['M-2.6,-2Q-1.4,-2.8 0,-2.9Q.8,-4.2 2.2,-4.2Q3.6,-4 3.4,-3L6.2,-2.9Q7.4,-2.6 7.4,-1.2L7.2,2.4Q7,3.7 5.9,3.6Q5.2,4.4 4.2,3.7Q3.2,4.3 2.4,3.4L.8,2.8Q-1.2,2.9 -2.6,2Z', 'M2.7,-1.6L2.5,3.2M4.3,-1.7L4.2,3.5M5.9,-1.6L5.9,3.4'],
 };
-function peindreLesDoigts(pinceau: Pinceau, doigts: Doigts, peau: string, taille: number): void {
-  const { ctx } = pinceau, [contour, plis] = LES_DOIGTS[doigts], p = cheminDeTexte(contour);
+function peindreLesDoigts(pinceau: Pinceau, doigts: Doigts, peau: string, taille: number, ou?: (p: Point) => Point): void {
+  const lu = (d: string) => { const segments = segmentsDe(d); return cheminDe(ou ? segments.map(([lettre, ...v]): Segment => [lettre, ...v.flatMap((x, i) => (i % 2 ? [] : ou([x, v[i + 1]])))]) : segments); };
+  const { ctx } = pinceau, [contour, plis] = LES_DOIGTS[doigts], p = lu(contour);
   ctx.scale(taille, taille);
   pinceau.aplat(p, peau); pinceau.trait(p, ENCRE_DES_FIGURINES, 0.9);
-  ctx.globalAlpha = 0.7; pinceau.trait(cheminDeTexte(plis), ENCRE_DES_FIGURINES, 0.5); ctx.globalAlpha = 1;
+  ctx.globalAlpha = 0.7; pinceau.trait(lu(plis), ENCRE_DES_FIGURINES, 0.5); ctx.globalAlpha = 1;
 }
 
+/** La taille d'un poing fermé, d'après la largeur de sa main, ouverte ou non. */
+const tailleDuPoing = ({ boite: [, , l, h] }: PieceDuCorps): number => Math.min(l, h) / 6.4;
 const peauDeLaMain = (corps: Corps, i: Cote): string => corps.pieces.find((q) => q.nom === `main-${NOMS[i]}`)?.traces.find((t) => t.fond)?.fond ?? '#d9a98a';
 
-/** La main gauche fermée sur un objet : le poing qui tient l'arme, retourné. */
-function peindreLePoingRetourne(pinceau: Pinceau, corps: Corps, main: Point, angle: number): void {
-  const { ctx } = pinceau, [x, y] = corps.bras![1].poignet;
+/** De combien un poignet serré sur une hampe se plie au plus, en radians. */
+const POIGNET = 1.6;
+/** Où va chaque point d'un poing dessiné sur une hampe dressée, large de deux `rayon`, son poignet vers `de`, quand l'avant-bras
+ *  vient de `vers` : ses doigts restent sur elle, son poignet suit le bras, et il se retourne si celui-ci passe de l'autre côté. */
+function poingVers(de: Point, vers: Point, rayon: number): (p: Point) => Point {
+  const cote = -Math.sign(de[0]) * vers[0] > 0.75 * Math.hypot(...vers) ? -1 : 1, au = Math.atan2(de[1], de[0] * cote), ecart = Math.atan2(vers[1], vers[0]) - au, plie = Math.max(-POIGNET, Math.min(POIGNET, Math.atan2(Math.sin(ecart), Math.cos(ecart))));
+  return ([X, y]) => { const x = X * cote, a = plie * borne((x * Math.cos(au) + y * Math.sin(au)) / rayon + 0.2), c = Math.cos(a), s = Math.sin(a); return [x * c - y * s, x * s + y * c]; };
+}
+/** `p` vu du point `de` d'une hampe penchée de `a`. */
+const surLaHampe = ([x, y]: Point, [X, Y]: Point, a: number): Point => [(x - X) * Math.cos(a) + (y - Y) * Math.sin(a), (y - Y) * Math.cos(a) - (x - X) * Math.sin(a)];
+/** La main `i` fermée en `main` sur ce qui penche de `angle`, l'avant-bras venu du `coude` : le poing qui tient l'arme de la
+ *  figurine, ou à qui n'en porte pas, un poing à la taille de sa main. */
+function peindreLePoing(pinceau: Pinceau, corps: Corps, i: Cote, main: Point, angle: number, coude: Point): void {
+  const { ctx } = pinceau, vers = surLaHampe(coude, main, angle), piece = corps.pieces.find((q) => q.nom === (corps.arme && !corps.mainsOuvertes ? 'main-droite' : `main-${NOMS[i]}`));
+  if (!piece) return;
+  const [, , l, h] = piece.boite;
   dans(ctx, () => {
-    ctx.translate(...main); ctx.scale(-1, 1); ctx.rotate(-angle - corps.arme!.angle); ctx.translate(-x, -y);
-    for (const q of corps.pieces) if (q.nom === 'main-droite') for (const t of q.traces) pinceau.trace(t);
+    ctx.translate(...main); ctx.rotate(angle);
+    if (!corps.arme || corps.mainsOuvertes) { peindreLesDoigts(pinceau, 'serres', peauDeLaMain(corps, i), tailleDuPoing(piece), poingVers([-1, 0], vers, 5)); return; }
+    const { coude: dessine, poignet } = corps.bras![1], ou = poingVers(surLaHampe(dessine, poignet, corps.arme.angle), vers, Math.max(l, h) / 2);
+    for (const q of corps.pieces) if (q.nom === 'main-droite') for (const t of q.traces) pinceau.trace(t, cheminPlie(t, (p) => ou(surLaHampe(p, poignet, corps.arme!.angle))));
   });
 }
 

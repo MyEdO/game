@@ -3,8 +3,9 @@
  * Ghal-Maraz (LDB 53 l.71, AE1 04 l.15). La file enchaînée, la mêlée et le marteau pris sans demander sont d'adaptation.
  * MyEdO/game#7981
  */
-import { armeEnMain, mainAuPoint, mainEnScene, peindreActeur, surLArme, type Lumiere, type Place } from '../../kit/animation/acteur';
+import { armeEnMain, mainEnScene, peindreActeur, surLArme, type Lumiere } from '../../kit/animation/acteur';
 import type { Corps } from '../../kit/animation/corps';
+import { auPas, enJeu, mainsSur, type EnScene, type Etapes, type Prise } from '../../kit/animation/enScene';
 import { A_L_EPAULE as ARME_A_L_EPAULE, porter } from '../../kit/animation/gestes';
 import { assaut, duel, type NomDAssaut } from '../../kit/animation/assauts';
 import { torche } from '../../kit/animation/objets';
@@ -187,35 +188,14 @@ function peindreLaBrume(ctx: Toile, vue: ReturnType<typeof cadrer>, part: number
   ctx.fillStyle = d; ctx.fillRect(vue.x - 20, haut, vue.largeur + 40, bas - haut);
 }
 
-const pose = (ctx: Toile, objet: Objet, [x, y]: Point, angle: number, echelle: number) => { ctx.save(); ctx.translate(x, y); ctx.rotate(angle); ctx.scale(echelle, echelle); objet(ctx); ctx.restore(); };
+const pose = (ctx: Toile, objet: Objet, [x, y]: Point, angle: number, echelle: number) => { ctx.save(); ctx.translate(x, y); ctx.rotate(angle); ctx.scale(echelle, echelle); objet.lueur?.(ctx); objet(ctx); ctx.restore(); };
 
 // Où est chacun ---------------------------------------------------------------------------------------------------------
-interface EnScene { place: Place; allure: Allure }
 /** Un corps qui marche ou court à travers `etapes`, tenant `objet` d'un `geste`, ou les mains libres. */
-function enMarche(corps: Corps, ms: number, etapes: Parameters<typeof trajet>[1], [y, echelle]: readonly [y: number, echelle: number], objet: Main['tient'] | null, reste: Allure = {}, geste: 'garde' | 'brandit' | 'charge' | 'epaule' | 'aDeux' = 'garde', feu?: Objet): EnScene {
-  const { x, marche, versLaGauche } = trajet(ms, etapes, echelle), a: Allure = { vue: 'profil', marche, versLaGauche, ...reste };
-  return { place: { x, y, echelle }, allure: { ...a, mains: porter(corps, a, [geste === 'aDeux' ? 'hampe' : feu ? ['torche', feu] : null, objet ? [geste === 'aDeux' ? 'garde' : geste, objet] : null]) } };
-}
-/** Un jeu de postures, à sa place dans la scène. */
-function enJeu(corps: Corps, ms: number, jeu: readonly Temps[], y: number, options: Parameters<typeof jouer>[3]): EnScene {
-  const { x, allure } = jouer(corps, ms, jeu, options);
-  return { place: { x, y, echelle: options.echelle }, allure };
-}
-/** `qui`, chaque main menée de sa posture au point `ou` de la scène à mesure que `part` va de 0 à 1, et fermée dessus. */
-function mainsSur(corps: Corps, qui: EnScene, prises: readonly [Prise | null, Prise | null]): EnScene {
-  const mains = qui.allure.mains!.map((m, i): Main => {
-    const p = prises[i];
-    if (!p || p.part <= 0) return m;
-    const { ou, angle } = mainAuPoint(corps, qui.place, qui.allure, p.ou, p.angle);
-    return { ou: [m.ou[0] + (ou[0] - m.ou[0]) * p.part, m.ou[1] + (ou[1] - m.ou[1]) * p.part], ...(p.part > 0.7 && p.angle !== undefined ? { tient: RIEN, angle } : {}) };
-  }) as unknown as [Main, Main];
-  return { ...qui, allure: { ...qui.allure, mains } };
-}
-interface Prise { ou: Point; angle?: number; part: number }
+const enMarche = (corps: Corps, ms: number, etapes: Etapes, sol: readonly [y: number, echelle: number], objet: Main['tient'] | null, reste: Allure = {}, geste: 'garde' | 'brandit' | 'charge' | 'epaule' | 'aDeux' = 'garde', feu?: Objet): EnScene =>
+  auPas(corps, ms, etapes, sol, [geste === 'aDeux' ? 'hampe' : feu ? ['torche', feu] : null, objet ? [geste === 'aDeux' ? 'garde' : geste, objet] : null], reste);
 /** Le marteau dans la main qui le porte seule. */
 const auPoing = (marteau: Objet): Objet => (ctx) => { ctx.save(); ctx.scale(MARTEAU / HOMME, MARTEAU / HOMME); ctx.translate(0, -POING); marteau(ctx); ctx.restore(); };
-/** Ce que tient une main fermée sur un objet peint ailleurs. */
-const RIEN: Objet = () => {};
 
 /** Où est Sigmar à `ms` et ce qu'il fait, `objet` à la main. */
 function sigmar(T: Troupe, ms: number, objet?: Main['tient']): EnScene {
