@@ -23,7 +23,7 @@ import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs/pour
 import { closeSequenceRound, sequenceAbandonOf } from './sequenceCore';
 import { type EtatDeFamille, type MancheClose } from './sequenceContract';
 import { startCascade } from './cascade';
-import { monoStep, displayStep } from './rollSeam';
+import { displayStep, libelleDuTeste, monoStep } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { effectiveMovement } from '../engine/encumbrance';
 import { skillBaseValue, testValue } from '../engine/skills';
@@ -193,7 +193,7 @@ describe('Poursuite terrestre (#95)', () => {
         const bande = banc.getState().pendingCascade?.participants[0];
         const rang = bande?.participants?.[0];
         expect(rang).toMatchObject({ interactive: true, result: null });
-        return [effectiveMovement(pursuitOf(banc.getState())!.fiches![0], cat), rang?.base, rang?.label];
+        return [effectiveMovement(pursuitOf(banc.getState())!.fiches![0], cat), rang?.base, libelleDuTeste(rang!.teste, cat)];
       })).toEqual([[3, 43, 'Parcours d’agilité'], [2, 62, 'Parcours de force'], [3, 43, 'Parcours d’agilité']]);
 
       const sansEnjeu = catalogueDeTest({ ...livreDe(autre), 'stakes.json': [] });

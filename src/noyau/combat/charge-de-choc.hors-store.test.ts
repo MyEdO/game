@@ -7,7 +7,7 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { SizeCategory } from '../../engine/size';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { poserLEtat } from '../../engine/conditions';
+import { COND, poserLEtat, stacks } from '../../engine/conditions';
 import { bonus, bonusDeForce, effectiveChar } from '../../engine/characteristics';
 import { echelleDe } from '../../geometry/grid';
 import { cleDeTour } from '../etat';
@@ -145,6 +145,19 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
     const etapes = jouer((e) => (e.kind === 'infraction' ? choix : e.kind === 'chargeDeChoc' ? 'renverser' : undefined));
     expect([portes(etapes), pertes('a') > 0, vif(id).sinPoints ?? 0]).toEqual(attendu);
     if (qui === 'héros') expect([attaqueEnCours(banc.getState())?.targetId, vif(id).pos]).toMatchObject(['cible', { x: 9, y: 8 }]);
+  });
+
+  it('qui craint la monture teste son Calme au départ de la Charge, avant d’être renversé ou frappé (LDB 21 l.27 ; CRB 041 l.23-25)', () => {
+    charge();
+    esquive('a');
+    for (const id of ['a', 'cible']) {
+      vif(id).psychState = [{ type: 'peur', sourceId: 'monture', indice: 2, calmeDR: 0 }];
+      vif(id).characteristics['force-mentale'] = 1;
+    }
+    cliquer();
+    expect(['a', 'cible'].map((id) => stacks(vif(id), COND.brise)), 'aucun corps n’a encore bougé').toEqual(coeur === '4e' ? [1, 1] : [0, 0]);
+    expect(troncons()).toEqual([]);
+    expect(jouer().filter((e) => e.kind === 'testDeclencheEnBande')).toEqual([]);
   });
 
   it('l’Esquive est Intermédiaire et, réussie, épargne les Dégâts sans ralentir (l.86)', () => {

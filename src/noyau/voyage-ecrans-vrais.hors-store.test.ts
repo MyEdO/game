@@ -110,7 +110,7 @@ function neutraliseLaRoute(): void {
 function etapesDeLaNuit(): (string | undefined)[][] {
   get().fenetreChoisir('repos', 'couchage', 'dehors', 'h'); get().fenetreChoisir('repos', 'pitance', 'rien', 'h');
   get().fenetreValider('repos');
-  return get().pendingCascade?.participants.map((s) => [s.kind, s.participants?.[0].difficulty]) ?? [];
+  return get().pendingCascade?.participants.map((s) => [s.kind, (s.participants?.[0] ?? s).difficulty]) ?? [];
 }
 
 beforeEach(() => { seedBattleRng(1); resetDesFixes(); resetCadence(); });

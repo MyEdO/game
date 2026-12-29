@@ -13,7 +13,16 @@ import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { rangeeDeSite, type RangeeDeSite } from '../data/schemas/catalogue/sites';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { activityById, cibleAtteinte, seTenteAuSite, travelActivitySpec, type ActivityDef, type TravelActivitySpec } from '../engine/activities';
+import {
+  activityById,
+  cibleAtteinte,
+  seTenteAuSite,
+  specsAuTest,
+  travelActivitySpec,
+  travelActivitySpecs,
+  type ActivityDef,
+  type TravelActivitySpec,
+} from '../engine/activities';
 import { bourseBrass } from '../engine/bourse';
 import { catalogueDu } from '../engine/catalogueDu';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
@@ -27,10 +36,10 @@ import { maxBy } from '../engine/pick';
 import { testValue } from '../engine/skills';
 import { deDeLaTableTiree, findTableEntry, tableOuverte } from '../engine/tables';
 import { cibleDe, estJete, type EchecSansJet, type JetPose } from '../engine/tests';
-import type { Combatant, GriefDeLObjet, ItemInstance } from '../engine/types';
+import { DIFFICULTE_PAR_DEFAUT, type Combatant, type GriefDeLObjet, type ItemInstance } from '../engine/types';
 import { dire, t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { appliquerIssueActivite } from './activityIssue';
+import { appliquerIssueActivite, voiesDeLActivite } from './activityIssue';
 import { runCascadeImmediate, type TableStepDef } from './cascade';
 import { testDExposition } from './corruptionFlow';
 import { tenuParUnHumain } from './sieges';
@@ -74,7 +83,7 @@ import type { GesteFermable } from './actionsDuNoyau';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { recapDe } from './recapLine';
 import { refuserGeste } from './refusVisible';
-import { choiceStep, composeRollLabel, libelleDuTeste, monoStep, openSequence, tableStep } from './rollSeam';
+import { choiceStep, composeRollLabel, groupeDUnSeul, libelleDuTeste, monoStep, openSequence, tableStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
@@ -432,18 +441,18 @@ function jouerALaVisite(get: Get, set: Set, etape: BuiltCascadeStep, title: stri
  *  ne peut pas tenter) l'issue directe (`resoudreLaFouille`) ; la visite `visite` d'une compagnie de l'IA portée par
  *  l'étape (`CascadeStepMeta.visite`). Lustria 84 l.44-51 ; #5274 A12 ; MyEdO/game#7129 */
 function tenterLaFouille(get: Get, set: Set, hero: Combatant, def: ActivityDef, visite?: EtatDuSite): void {
-  const spec = garanti(travelActivitySpec(hero, def, {}, get().catalogue), def.id, 'spec de fouille');
-  if (spec.target == null || spec.refus != null) {
-    const issue = resoudreLaFouille(get, set, hero, def, spec, null, visite);
+  const cat = get().catalogue;
+  const specs = travelActivitySpecs(hero, def, {}, cat);
+  const jouables = specsAuTest(specs);
+  if (!jouables.length) {
+    const issue = resoudreLaFouille(get, set, hero, def, garanti(specs[0], def.id, 'spec de fouille'), null, visite);
     if (!issue.dejaDites) for (const l of recapDe(issue.applique)) get().ecrireAuJournal(l.entree, hero.id);
     return;
   }
-  const cat = get().catalogue;
   const etape = monoStep({
-    id: `${ETAPE_DE_FOUILLE}-${hero.id}-${def.id}`, kind: ETAPE_DE_FOUILLE, actor: hero,
-    label: composeRollLabel(hero, def.label, spec.test, cat), difficulty: spec.difficulty, rollLabel: libelleDuTeste(spec.test, cat),
+    id: `${ETAPE_DE_FOUILLE}-${hero.id}-${def.id}`, kind: ETAPE_DE_FOUILLE, label: composeRollLabel(hero, def.label, {}, cat),
+    groupe: groupeDUnSeul(hero), test: voiesDeLActivite(jouables), difficulty: DIFFICULTE_PAR_DEFAUT,
     stake: stakeRef('activite', def.id, undefined, cat),
-    ligne: { test: spec.test, surLaCible: spec.mods },
     meta: { activityId: def.id, differeLaSuite: true, ...(visite ? { visite: visiteDeLEtape(visite) } : {}) },
   }, cat);
   if (etape) jouerALaVisite(get, set, etape, def.label, !!visite);
@@ -845,7 +854,7 @@ export const TABLES = {
     [ETAPE_DE_FOUILLE]: (get, set, step, hero) => {
       if (!step.result || !hero) return;
       const def = typeof step.meta?.activityId === 'string' ? activityById(step.meta.activityId, get().catalogue) : undefined;
-      const spec = def ? travelActivitySpec(hero, def, {}, get().catalogue) : null;
+      const spec = def ? travelActivitySpec(hero, def, { teste: step.teste }, get().catalogue) : null;
       if (!def || !spec) return;
       return resoudreLaFouille(get, set, hero, def, spec, step.result, step.meta?.visite);
     },

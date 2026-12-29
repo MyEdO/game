@@ -60,7 +60,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { StakeRef } from '../data';
 import { chargeDuNavireDeCampagne, faitsDeCargaison, partyCargoTotalEnc, nomDuNavire } from './carriers';
-import { peutTenter, possesses, refusPersonneNePeutTenter, type TestDesigne, type VoieDuTest } from '../engine/skills';
+import { membreAuTest, peutTenter, possesses, refusPersonneNePeutTenter, type TestDesigne, type VoieDuTest } from '../engine/skills';
 import { hasCondition, poserLEtat, retirerLEtat } from '../engine/conditions';
 import type { ModLine } from '../engine/combat';
 import { RULE_REF } from '../engine/ruleRefs';
@@ -91,7 +91,7 @@ import {
   idDansLaSequence,
   pousseSi,
   tableStep,
-  testeurDOffice,
+  testeurPrevu,
   worldStep,
   type GroupeDuTest,
 } from './rollSeam';
@@ -323,7 +323,7 @@ function barreDuJour(get: Get): { test: { skill: RefDesignee }; groupe: GroupeDu
   const membres = equipageApte(party);
   const test = { skill: riverNavSkill(travelPlan?.vehicle, catalogue) };
   const rameur = riverPropulsion(travelPlan?.vehicle, catalogue).propulsion.vent === 'autres'
-    ? testeurDOffice({ membres }, test, 'role', catalogue)?.actor : undefined;
+    ? membreAuTest(membres.filter((h) => peutTenter(h, test, catalogue)), test, 'meilleur', catalogue) : undefined;
   return { test, groupe: { membres, ...(rameur ? { impose: rameur } : {}) } };
 }
 
@@ -884,21 +884,19 @@ const patchLeFleuve = (get: Get, set: Set, patch: Partial<RiverVoyageState>): vo
 const approcheDeLEcluse = (get: Get, id: string, meta?: { rang: number }): BuiltCascadeStep =>
   displayStep({ id, kind: 'fleuveEcluse', icon: 'nautique/coque', label: dataLabel(ecluseDuFleuve(get().catalogue).label), worldOwner: true, ...(meta ? { meta } : {}) });
 
-/** Le bateau se présente à l'écluse sous la main de `pilote` : son Test d'Agilité, sans objet pour qui a augmenté la
- *  Navigation du bateau, ou quand personne ne peut le tenter. MSRC 06 l.71 */
-function entrerDansLEcluse(get: Get, set: Set, id: string, pilote: Combatant | undefined): { applique: Applique; insert: BuiltCascadeStep[] } {
+/** Le bateau se présente à l'écluse sous la main d'un des `pilotes` : son Test d'Agilité, sans objet si l'un d'eux a
+ *  augmenté la Navigation du bateau, ou quand personne ne peut le tenter. MSRC 06 l.71 */
+function entrerDansLEcluse(get: Get, set: Set, id: string, pilotes: readonly Combatant[]): { applique: Applique; insert: BuiltCascadeStep[] } {
   const { catalogue, travelPlan } = get();
   const { label, ecluse } = ecluseDuFleuve(catalogue);
-  if (!pilote) return { applique: [entreeDeRefus(refusPersonneNePeutTenter(AGILITE)), ...franchirLEcluse(get, set)], insert: [] };
-  if (aAugmente(pilote, riverNavSkill(travelPlan!.vehicle, catalogue), catalogue)) {
-    return { applique: [entreeDeSansObjet(nomDe(pilote), { motif: 'passageConnu', peril: label }), ...franchirLEcluse(get, set)], insert: [] };
-  }
+  const aguerri = pilotes.find((h) => aAugmente(h, riverNavSkill(travelPlan!.vehicle, catalogue), catalogue));
+  if (aguerri) return { applique: [entreeDeSansObjet(nomDe(aguerri), { motif: 'passageConnu', peril: label }), ...franchirLEcluse(get, set)], insert: [] };
   const test = monoStep({
-    id: `${id}-manoeuvre`, kind: 'fleuveManoeuvreDEcluse', actor: pilote, icon: 'nautique/coque', label: stepDetail(dataLabel(label), t('step.manoeuvreDEcluse')),
-    rollLabel: t('char.agilite'), difficulty: ecluse.difficulty, ligne: { test: AGILITE },
+    id: `${id}-manoeuvre`, kind: 'fleuveManoeuvreDEcluse', icon: 'nautique/coque', label: stepDetail(dataLabel(label), t('step.manoeuvreDEcluse')),
+    difficulty: ecluse.difficulty, groupe: { membres: pilotes, sansSoutien: true }, test: AGILITE,
     stake: stakeRef('voyage', 'fleuve-ecluse', undefined, catalogue),
   }, catalogue);
-  return test ? { applique: [], insert: [test] } : { applique: franchirLEcluse(get, set), insert: [] };
+  return test ? { applique: [], insert: [test] } : { applique: [entreeDeRefus(refusPersonneNePeutTenter(AGILITE)), ...franchirLEcluse(get, set)], insert: [] };
 }
 
 /** Le bateau a passé l'écluse : elle ne se présente plus. */
@@ -1096,7 +1094,7 @@ function choixAuBarrage(get: Get, idPrefix: string, { rang, ...barrage }: Barrag
   const bonusDEndurance = bonus(barrage.endurance);
   const entame = ramDamage > bonusDEndurance; // EDO 11 l.95
   const decideur = timonierDuJour(get())?.id
-    ?? testeurDOffice({ membres: party, sansSoutien: true }, { characteristic: 'force' }, 'decideur', catalogue)?.actor.id
+    ?? testeurPrevu({ membres: party, sansSoutien: true }, { characteristic: 'force' }, catalogue)?.id
     ?? party.find((h) => !h.dead)?.id ?? '';
   return choiceStep({
     id: `${idPrefix}-choix-${rang}`, kind: 'fleuveChoixDObstacle', actorId: decideur, icon: 'interface/attention',
@@ -1306,7 +1304,7 @@ const APPLIERS = {
     if (!clear || !step.de?.result) return;
     return { applique: perdreDesHeures(get, set, heuresDeDeblaiement(clear, step.de.result.total)) };
   },
-  /** L'écluse atteinte, manœuvrée par qui tient la barre du jour, sinon par le plus habile du bord ; un bateau coulé ou
+  /** L'écluse atteinte, manœuvrée par qui tient la barre du jour, sinon par qui le groupe désigne ; un bateau coulé ou
    *  échoué ne s'y présente pas, ni celui que la dérive ou les travaux du jour laissent en amont (`kmDuJour`), et une porte
    *  détruite attend d'abord ses travaux. MSRC 06 l.55-73 */
   fleuveEcluse: (get, set, step, _hero, ctx) => {
@@ -1317,7 +1315,7 @@ const APPLIERS = {
     const { porteAbimee = 0, blessuresDeLaPorte = Infinity } = travelPlan!.river!;
     if (porteAbimee > blessuresDeLaPorte) return { insert: [travauxDeLaPorte(get, step.id, { dehors: true })] };
     const barreur = party.find((h) => h.id === ctx.steps.find((s) => s.kind === 'fleuveNavigation')?.actorId);
-    return entrerDansLEcluse(get, set, step.id, barreur ?? testeurDOffice({ membres: equipageApte(party) }, AGILITE, 'role', catalogue)?.actor);
+    return entrerDansLEcluse(get, set, step.id, barreur ? [barreur] : equipageApte(party));
   },
   /** La réussite fait entrer le bateau ; l'échec le heurte (`heurterLEcluse`), d'un choc au sort quand son palier en a
    *  plusieurs. MSRC 06 l.71-85 */

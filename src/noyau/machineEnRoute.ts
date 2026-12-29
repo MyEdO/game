@@ -20,7 +20,7 @@ import { tempsSubiPar } from './meteoDuLieu';
 import type { CascadeStep } from './pendings/cascade';
 import type { Cloture } from './pendings/cloture';
 import { vehiculeHorsDUsage } from './problemeDeVehicule';
-import { monoStep, testeurDOffice } from './rollSeam';
+import { monoStep, testeurPrevu } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { finirLaChaine, hoursTravelledToday, travelDayBudget, vitesseDuTrajet } from './travelFlow';
@@ -102,7 +102,7 @@ export function prendreLesStations(s: Jeu & CatalogueDeLaPartie, p: VehiculePoss
   const fiche = entreeDe('vehicles', p.vehicleId, cat), machine = machineDeRoute(p.vehicleId, cat);
   if (!machine || !fiche?.stations) return party;
   const { machinistes, conducteurs } = equipeDeLaMachine(s, machine, cat);
-  const meilleur = (membres: readonly Combatant[], skill: typeof machine.skill) => testeurDOffice({ membres, sansSoutien: true }, { skill }, 'role', cat)?.actor.id;
+  const meilleur = (membres: readonly Combatant[], skill: typeof machine.skill) => testeurPrevu({ membres, sansSoutien: true }, { skill }, cat)?.id;
   const aLaMachine = meilleur(machinistes, machine.machiniste.skill);
   const aLaConduite = meilleur(conducteurs.filter((h) => h.id !== aLaMachine), machine.skill);
   const tenues: Record<string, string | undefined> = {

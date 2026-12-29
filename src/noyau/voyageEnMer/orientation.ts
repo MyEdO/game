@@ -94,7 +94,7 @@ export function etapeDeLaZoneDeMer(get: Get): BuiltCascadeStep {
     return garanti(monoStep({
       id: idDansLaSequence(get, PREALABLE_DE_LA_ZONE), kind: PREALABLE_DE_LA_ZONE, icon: 'voyage/boussole',
       label: dataLabel(aJouer.label), actor: navigateur, difficulty, ligne: { test: { skill } },
-      second: secondeLecture(navigateur, { skill: second }, difficulty, cat),
+      second: secondeLecture({ actor: navigateur, teste: { skill: second }, difficulty }, cat),
       stake: stakeRef('voyage', PREALABLE_DE_LA_ZONE, { values: { dr: aJouer.dr } }, cat),
       meta: { modificateurDeZone: aJouer.id },
     }, cat), aJouer.id, 'Test préalable de la zone');
