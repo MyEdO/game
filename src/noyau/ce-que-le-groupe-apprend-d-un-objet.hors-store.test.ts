@@ -176,7 +176,7 @@ describe('l’identification d’un artefact, Savoir (Magie) Intermédiaire (ADE
     const premiere = itemFromTrappingById(EPEE, idsDeTest, undefined, undefined, CAT)!;
     const seconde = itemFromTrappingById(EPEE, idsDeTest, undefined, undefined, CAT)!;
     rendreInconnu(seconde, undefined, CAT);
-    const h = { ...alma([premiere, seconde]), loadouts: [] };
+    const h = { ...alma([premiere, seconde]), loadouts: [{ id: 'deux-epees', main: premiere.uid, secondaire: seconde.uid }], activeLoadoutId: 'deux-epees' };
     const banc = intermede(h);
     const tas = () => ficheDuCombattant(banc.getState().party[0], () => undefined, CAT)!.possessions
       .filter((p) => p.uid === premiere.uid || p.uid === seconde.uid).map((p) => p.nombre);
