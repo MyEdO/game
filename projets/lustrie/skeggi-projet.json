@@ -12999,7 +12999,7 @@
      "id": "etagere-de-taverne-1",
      "kind": "prop",
      "decor": {
-      "id": "etagere-de-taverne"
+      "id": "etagere"
      },
      "pos": {
       "x": 4,
@@ -13010,7 +13010,7 @@
      "id": "etagere-de-taverne-2",
      "kind": "prop",
      "decor": {
-      "id": "etagere-de-taverne"
+      "id": "etagere"
      },
      "pos": {
       "x": 5,
@@ -13021,7 +13021,7 @@
      "id": "etagere-de-taverne-3",
      "kind": "prop",
      "decor": {
-      "id": "etagere-de-taverne"
+      "id": "etagere"
      },
      "pos": {
       "x": 6,
@@ -26801,7 +26801,7 @@
      "id": "etagere-de-taverne-1",
      "kind": "prop",
      "decor": {
-      "id": "etagere-de-taverne"
+      "id": "etagere"
      },
      "pos": {
       "x": 4,
@@ -26812,7 +26812,7 @@
      "id": "etagere-de-taverne-2",
      "kind": "prop",
      "decor": {
-      "id": "etagere-de-taverne"
+      "id": "etagere"
      },
      "pos": {
       "x": 5,
@@ -61861,7 +61861,7 @@
      "id": "comptoir-de-boutique-1",
      "kind": "prop",
      "decor": {
-      "id": "comptoir-de-boutique"
+      "id": "comptoir-de-marchand"
      },
      "pos": {
       "x": 8,
@@ -81375,7 +81375,7 @@
      "id": "etagere-de-taverne-1",
      "kind": "prop",
      "decor": {
-      "id": "etagere-de-taverne"
+      "id": "etagere"
      },
      "pos": {
       "x": 2,
@@ -81386,7 +81386,7 @@
      "id": "etagere-de-taverne-2",
      "kind": "prop",
      "decor": {
-      "id": "etagere-de-taverne"
+      "id": "etagere"
      },
      "pos": {
       "x": 3,
@@ -81397,7 +81397,7 @@
      "id": "comptoir-de-boutique-1",
      "kind": "prop",
      "decor": {
-      "id": "comptoir-de-boutique"
+      "id": "comptoir-de-marchand"
      },
      "pos": {
       "x": 2,
@@ -105377,7 +105377,7 @@
      "id": "coffre-des-taxes-1",
      "kind": "prop",
      "decor": {
-      "id": "coffre-des-taxes"
+      "id": "coffre"
      },
      "pos": {
       "x": 14,
@@ -105421,7 +105421,7 @@
      "id": "autel-de-stromfels-1",
      "kind": "prop",
      "decor": {
-      "id": "autel-de-stromfels"
+      "id": "poteau-sculpte"
      },
      "pos": {
       "x": 8,
@@ -105514,6 +105514,10 @@
      "pos": {
       "x": 7,
       "y": 13
+     },
+     "label": "Le port",
+     "etablissement": {
+      "id": "port"
      }
     },
     {
@@ -105558,17 +105562,6 @@
      "pos": {
       "x": 17,
       "y": 16
-     }
-    },
-    {
-     "id": "epave-engloutie-1",
-     "kind": "prop",
-     "decor": {
-      "id": "epave-engloutie"
-     },
-     "pos": {
-      "x": 24,
-      "y": 17
      }
     },
     {
@@ -105649,17 +105642,6 @@
      }
     },
     {
-     "id": "pile-de-boulets-1",
-     "kind": "prop",
-     "decor": {
-      "id": "pile-de-boulets"
-     },
-     "pos": {
-      "x": 21,
-      "y": 12
-     }
-    },
-    {
      "id": "canon-de-pont-1",
      "kind": "prop",
      "decor": {
@@ -105734,28 +105716,6 @@
      "pos": {
       "x": 18,
       "y": 1
-     }
-    },
-    {
-     "id": "rocher-1",
-     "kind": "prop",
-     "decor": {
-      "id": "rocher"
-     },
-     "pos": {
-      "x": 2,
-      "y": 10
-     }
-    },
-    {
-     "id": "rocher-2",
-     "kind": "prop",
-     "decor": {
-      "id": "rocher"
-     },
-     "pos": {
-      "x": 25,
-      "y": 11
      }
     },
     {
@@ -105871,10 +105831,7 @@
       "x": 21,
       "y": 8
      },
-     "label": "La halle de Port Reaver",
-     "etablissement": {
-      "id": "halle-de-port-reaver"
-     }
+     "label": "La halle de Port Reaver"
     },
     {
      "id": "heroStart-0",
@@ -106548,6 +106505,21 @@
      "start": {
       "id": "accueil"
      },
+     "reprises": [
+      {
+       "when": {
+        "kind": "not",
+        "of": {
+         "kind": "etat",
+         "etat": "peage-de-port-reaver",
+         "value": "paye"
+        }
+       },
+       "noeud": {
+        "id": "peage"
+       }
+      }
+     ],
      "nodes": [
       {
        "id": "accueil",
@@ -106560,7 +106532,7 @@
          "note": "Acheter et vendre une cargaison",
          "offre": {
           "etablissement": {
-           "id": "halle-de-port-reaver"
+           "id": "marche"
           },
           "offre": "entrer"
          }
@@ -106594,6 +106566,17 @@
         },
         {
          "id": "r2",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "peage",
+       "desc": "« Vous n’avez pas payé Nielsa. Elle est sur la passerelle. Je ne vends rien à qui n’est pas en règle, je tiens à ma tête. »",
+       "relu": "« Nielsa d’abord. »",
+       "choix": [
+        {
+         "id": "r1",
          "label": "S’éloigner."
         }
        ]
@@ -106817,7 +106800,7 @@
      "id": "etagere-de-taverne-1",
      "kind": "prop",
      "decor": {
-      "id": "etagere-de-taverne"
+      "id": "etagere"
      },
      "pos": {
       "x": 4,
@@ -106828,7 +106811,7 @@
      "id": "etagere-de-taverne-2",
      "kind": "prop",
      "decor": {
-      "id": "etagere-de-taverne"
+      "id": "etagere"
      },
      "pos": {
       "x": 5,
@@ -107175,13 +107158,11 @@
          "id": "r2",
          "label": "« On cherche où dormir. »",
          "note": "Passer la nuit à la Quille en l’Air",
-         "flow": {
-          "kind": "effet",
-          "effet": {
-           "type": "rest",
-           "jours": 1,
-           "lodging": "auberge"
-          }
+         "offre": {
+          "etablissement": {
+           "id": "la-quille-en-l-air"
+          },
+          "offre": "dormir"
          }
         },
         {
@@ -107209,6 +107190,16 @@
            "id": "la-quille-en-l-air"
           },
           "offre": "entrer"
+         }
+        },
+        {
+         "id": "r-rumeurs",
+         "label": "« Et à part ça ? »",
+         "offre": {
+          "etablissement": {
+           "id": "la-quille-en-l-air"
+          },
+          "offre": "informations"
          }
         },
         {
@@ -108152,7 +108143,7 @@
      "id": "carre-de-ble-1",
      "kind": "prop",
      "decor": {
-      "id": "carre-de-ble"
+      "id": "mais"
      },
      "pos": {
       "x": 18,
@@ -108163,7 +108154,7 @@
      "id": "carre-de-ble-2",
      "kind": "prop",
      "decor": {
-      "id": "carre-de-ble"
+      "id": "mais"
      },
      "pos": {
       "x": 20,
@@ -108174,7 +108165,7 @@
      "id": "carre-de-ble-3",
      "kind": "prop",
      "decor": {
-      "id": "carre-de-ble"
+      "id": "mais"
      },
      "pos": {
       "x": 22,
@@ -108185,7 +108176,7 @@
      "id": "carre-de-ble-4",
      "kind": "prop",
      "decor": {
-      "id": "carre-de-ble"
+      "id": "mais"
      },
      "pos": {
       "x": 18,
@@ -108196,7 +108187,7 @@
      "id": "carre-de-ble-5",
      "kind": "prop",
      "decor": {
-      "id": "carre-de-ble"
+      "id": "mais"
      },
      "pos": {
       "x": 20,
@@ -108207,7 +108198,7 @@
      "id": "carre-de-ble-6",
      "kind": "prop",
      "decor": {
-      "id": "carre-de-ble"
+      "id": "mais"
      },
      "pos": {
       "x": 22,
@@ -108240,7 +108231,7 @@
      "id": "panneau-du-decret-1",
      "kind": "prop",
      "decor": {
-      "id": "panneau-du-decret"
+      "id": "panneau"
      },
      "pos": {
       "x": 11,
@@ -108399,6 +108390,10 @@
      "pos": {
       "x": 11,
       "y": 17
+     },
+     "label": "Le port",
+     "etablissement": {
+      "id": "port"
      }
     },
     {
@@ -108681,7 +108676,7 @@
      },
      "label": "Le magasin commun",
      "etablissement": {
-      "id": "magasin-commun"
+      "id": "marche"
      }
     },
     {
@@ -109348,7 +109343,7 @@
      "id": "etagere-de-taverne-1",
      "kind": "prop",
      "decor": {
-      "id": "etagere-de-taverne"
+      "id": "etagere"
      },
      "pos": {
       "x": 9,
@@ -109392,7 +109387,7 @@
      "id": "table-a-treteaux-1",
      "kind": "prop",
      "decor": {
-      "id": "table-a-treteaux"
+      "id": "table"
      },
      "pos": {
       "x": 3,
@@ -109425,7 +109420,7 @@
      "id": "table-a-treteaux-2",
      "kind": "prop",
      "decor": {
-      "id": "table-a-treteaux"
+      "id": "table"
      },
      "pos": {
       "x": 8,
@@ -109452,17 +109447,6 @@
      "pos": {
       "x": 8,
       "y": 5
-     }
-    },
-    {
-     "id": "panneau-du-decret-1",
-     "kind": "prop",
-     "decor": {
-      "id": "panneau-du-decret"
-     },
-     "pos": {
-      "x": 11,
-      "y": 1
      }
     },
     {
@@ -109524,7 +109508,7 @@
      "id": "lit-de-camp-1",
      "kind": "prop",
      "decor": {
-      "id": "lit-de-camp"
+      "id": "paillasse"
      },
      "pos": {
       "x": 12,
@@ -109535,7 +109519,7 @@
      "id": "lit-de-camp-2",
      "kind": "prop",
      "decor": {
-      "id": "lit-de-camp"
+      "id": "paillasse"
      },
      "pos": {
       "x": 12,
@@ -109546,7 +109530,7 @@
      "id": "natte-de-jonc-1",
      "kind": "prop",
      "decor": {
-      "id": "natte-de-jonc"
+      "id": "tapis"
      },
      "pos": {
       "x": 6,
@@ -109631,13 +109615,11 @@
          "id": "r2",
          "label": "« On cherche où dormir. »",
          "note": "Passer la nuit à la brasserie",
-         "flow": {
-          "kind": "effet",
-          "effet": {
-           "type": "rest",
-           "jours": 1,
-           "lodging": "auberge"
-          }
+         "offre": {
+          "etablissement": {
+           "id": "brasserie-commune"
+          },
+          "offre": "dormir"
          }
         },
         {
@@ -109665,6 +109647,16 @@
            "id": "brasserie-commune"
           },
           "offre": "entrer"
+         }
+        },
+        {
+         "id": "r-rumeurs",
+         "label": "« Et à part le vote, quoi de neuf ? »",
+         "offre": {
+          "etablissement": {
+           "id": "brasserie-commune"
+          },
+          "offre": "informations"
          }
         },
         {
@@ -111541,49 +111533,11 @@
       }
      },
      {
-      "id": "halle-de-port-reaver",
-      "kind": {
-       "id": "marche"
-      },
-      "label": "La halle de Port Reaver",
-      "when": {
-       "kind": "etat",
-       "etat": "peage-de-port-reaver",
-       "value": "paye"
-      },
-      "refus": {
-       "texte": "Le péage du capitaine en chef n’est pas payé : Nielsa attend sur le quai."
-      }
-     },
-     {
       "id": "mules-de-port-reaver",
       "kind": {
        "id": "marche-aux-bestiaux"
       },
-      "label": "Les mules de Sabine",
-      "when": {
-       "kind": "etat",
-       "etat": "peage-de-port-reaver",
-       "value": "paye"
-      },
-      "refus": {
-       "texte": "Le péage du capitaine en chef n’est pas payé : Nielsa attend sur le quai."
-      }
-     },
-     {
-      "id": "quai-de-port-reaver",
-      "kind": {
-       "id": "port"
-      },
-      "label": "Le quai de Port Reaver",
-      "when": {
-       "kind": "etat",
-       "etat": "peage-de-port-reaver",
-       "value": "paye"
-      },
-      "refus": {
-       "texte": "Le péage du capitaine en chef n’est pas payé : Nielsa attend sur le quai."
-      }
+      "label": "Les mules de Sabine"
      }
     ],
     "region": {
@@ -111633,20 +111587,6 @@
       "scene": {
        "id": "la-brasserie-commune"
       }
-     },
-     {
-      "id": "magasin-commun",
-      "kind": {
-       "id": "marche"
-      },
-      "label": "Le magasin commun"
-     },
-     {
-      "id": "ponton-de-swamp-town",
-      "kind": {
-       "id": "port"
-      },
-      "label": "Le ponton de Swamp Town"
      }
     ],
     "region": {

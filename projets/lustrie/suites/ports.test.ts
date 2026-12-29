@@ -17,7 +17,7 @@ describe('les ports du sud', () => {
   it('Torgeir les fait connaître, son knarr y mène en cinq jours, et la ville s’ouvre au péage payé, pour huit jours', () => avec(partie.prets[0].id, (j, s) => {
     const { parler, clore } = conteur(j, s, 'envie_riche');
     const connus = () => visiblePlaces(s().worldMap!, conditionCtxDe(s())).map((p) => p.id);
-    const chezSabine = () => { parler(QUAI, 'sabine'); return enScene(s())!.conversation!.reponses.find((r) => r.id === 'r1')!.refus; };
+    const sabineVend = () => { parler(QUAI, 'sabine'); return enScene(s())!.conversation!.reponses.length > 1; };
     expect(connus()).not.toContain('port-reaver');
 
     parler('skeggi-playa', 'torgeir', 'r1');
@@ -36,14 +36,14 @@ describe('les ports du sud', () => {
     j.o.partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] } as never);
     expect(s().scene?.id, 'explorer Port Reaver').toBe(QUAI);
 
-    expect(chezSabine(), 'la halle, sans péage').not.toBeNull();
+    expect(sabineVend(), 'la halle, sans péage').toBe(false);
     parler(QUAI, 'nielsa', 'r1');
     clore();
-    expect(chezSabine(), 'la halle, péage payé').toBeNull();
+    expect(sabineVend(), 'la halle, péage payé').toBe(true);
     clore();
     j.o.partie.envoyer({ type: 'ouvrirLeLieu', args: [] } as never);
     for (let semaine = 0; semaine < 2; semaine++) drainerCeQuiArrete(j.o, () => partie.jouerLeTour(j.o));
     j.o.partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] } as never);
-    expect(chezSabine(), 'deux semaines plus tard').not.toBeNull();
+    expect(sabineVend(), 'deux semaines plus tard').toBe(false);
   }), 90_000);
 });

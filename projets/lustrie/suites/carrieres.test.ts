@@ -190,6 +190,7 @@ function suivreLaRoute(graine: number) {
   const tientSonPoste = (s: (typeof suivies)[number], h: string) => trajetDe(s)!.postes?.[h]?.activityId === postes[h] && enEtatDAgir(s, h)
     && !refusCandidatActivite(placeDuHeros(s, h)!.heros, activityById(postes[h], s.catalogue)!, s.catalogue);
   if (!suivies.every((s) => ids.every((h) => tientSonPoste(s, h)))) throw new Error('un héros hors d’état, ou sans de quoi le tenir, laisse son poste');
+  if (!Object.values(postes).every((role) => suivies.some((s) => tenable(x, trajetDe(s)!.stage!.weather, role)))) throw new Error('le temps ne permet leur poste à aucune Étape');
   return { x, heros, cie, etapes: suivies };
 }
 
@@ -340,8 +341,8 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
     const g = x.partie.etat().compagnieDuGroupe;
     const s = x.partie.etat();
     expect(s.party.map((m) => [m.id === h, m.gages?.payeeJusqua]), 'il mène le groupe, la recrue à gages à ses côtés').toEqual([[true, undefined], [false, expect.any(Number)]]);
-    const [route] = s.worldMap!.routes.filter((r) => r.a.id === positionDuGroupe(s)!.lieu).sort((a, b) => b.km - a.km);
-    const ordre = { verbe: 'deplacer', route: route.id, vers: { lieu: route.b.id }, mode: route.modes[0] };
+    const [route] = s.worldMap!.routes.filter((r) => r.a.id === positionDuGroupe(s)!.lieu && r.modes.some((m) => m === 'pied')).sort((a, b) => b.km - a.km);
+    const ordre = { verbe: 'deplacer', route: route.id, vers: { lieu: route.b.id }, mode: 'pied' };
     jouer(x, 'ordonner', g, ordre);
     expect(x.partie.etat().tourDeCampagne!.ordres[g]).toEqual(ordre);
   }, 240_000);
