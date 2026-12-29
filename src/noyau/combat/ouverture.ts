@@ -270,7 +270,7 @@ function enrolerLesCombattants(o: OuvertureDuCombat): Pick<BattleState, 'combata
   // MSRC 14 l.159-161
   const { cordes, amarrages } = poserLesGrappins(enc.grappins, scene, enPlace, cat);
   const combatants = structuresDesZones([...enPlace, ...cordes], zones, scene, cat);
-  if (isMerScene(scene)) embarquerLeGroupe(o, combatants, [...heros, ...compagnons]);
+  if (isMerScene(scene) || get().travelPlan?.sea) embarquerLeGroupe(o, combatants, [...heros, ...compagnons]);
   installerLesCorps(o, combatants, batteries);
   return { combatants, zones, amarrages, sortieDePoursuite };
 }
@@ -400,8 +400,8 @@ function attelageDuNavire(o: OuvertureDuCombat, enPlace: readonly Combatant[], r
   return attelage;
 }
 
-/** En mer, le groupe est à bord de sa coque, celle de campagne sinon la première de son camp : hors de l'ordre et du rendu, il joue les
- *  Tests d'équipage. MDG 14 l.39 */
+/** En mer, le groupe est à bord de sa coque, celle de campagne sinon la première de son camp : il en est l'équipage, qui joue ses Tests et
+ *  sombre avec elle ; à l'échelle de la mer, il est hors de l'ordre et du rendu. MDG 13 l.672 ; MDG 14 l.39 */
 function embarquerLeGroupe({ get, cat }: OuvertureDuCombat, combatants: readonly Combatant[], passagers: readonly Combatant[]): void {
   const coque = combatants.find((c) => estLeNavireDeCampagne(c, get().vessel)) ?? combatants.find((c) => estNavire(c, cat) && campOf(c) === 'groupe');
   if (coque) coque.crewIds = [...new Set([...(coque.crewIds ?? []), ...passagers.map((c) => c.id)])];

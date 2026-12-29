@@ -2,6 +2,7 @@ import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps'
 import type { SeaWeather, WindDirection } from '../../engine/seaWeather';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import type { EntreeDuJournal } from '../../engine/journal';
+import type { PendingCascade } from '../pendings/cascade';
 
 /** Id du PROTOCOLE de reprise maritime (`authorPerils`) : la mer applique les effets d'un péril
  *  interrupteur sur-le-champ (`reprendreLeVoyage` rejoue la traversée). Exporté pour être NOMMÉ par les
@@ -12,6 +13,9 @@ export const SEA_PERIL_INTERRUPT = 'voyage-mer';
  *  injecte `crewTestSuccess` (socle unique, règle optionnelle `equipage-zero-dr-succes` comprise) dans
  *  la machinerie générique, qui reste ignorante du domaine (quarantaine d'import #328 intacte). */
 export const CREW_TEST_SUCCESS_RULE = 'crew-test';
+
+/** La séquence d'une journée de mer, ou de sa santé à bord. */
+export const estUneJourneeDeMer = ({ purpose }: Pick<PendingCascade, 'purpose'>): boolean => purpose === 'travelDay' || purpose === 'seaHealth';
 
 /** Navire hostile de l'événement en cours (MDG 15 « Cogue pirate » / « Langskip skaeling ») — porté
  *  sur l'état NAVAL le temps de la confrontation, il DÉRIVE l'abordage GÉNÉRIQUE (`startChaseBoarding`)
