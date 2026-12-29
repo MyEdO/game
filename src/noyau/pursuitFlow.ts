@@ -31,6 +31,7 @@ import {
   enCourse,
   FIN_DE_POURSUITE,
   porteurs,
+  alaCourse,
   rangeeDeCourse,
   roleDansLaPoursuite,
   tenuParUnSiege,
@@ -71,9 +72,8 @@ import {
 } from '../engine/pursuit';
 import type { EpreuveDePoursuite } from '../data/schemas/grammaire/poursuite';
 import { trouveDans } from '../engine/milieux';
-import { maxBy } from '../engine/pick';
 import { testDeRegle } from '../engine/reglesChiffrees';
-import { peutTenter, testValue, type TestDesigne } from '../engine/skills';
+import { peutTenter, type TestDesigne } from '../engine/skills';
 import { catalogueDu } from '../engine/catalogueDu';
 import { avecSigne } from '../lib/avecSigne';
 import { startSequence, sequenceScoreOf } from './sequenceCore';
@@ -202,14 +202,14 @@ function reprendreLaCourse(s: JeuLu, p: PursuitPayload): PursuitPayload {
   return possibles.length > 1 ? { ...p, epreuve: undefined, phase: 'terrain' } : { ...p, epreuve: possibles[0]?.id, phase: 'course' };
 }
 
-/** Ce que teste `h` à l'`epreuve` : la meilleure de ses Compétences ; en selle ou à l'attelage, sa Compétence de Mouvement
+/** Les Compétences au choix de `h` à l'`epreuve` ; en selle ou à l'attelage, sa Compétence de Mouvement
  *  (`undefined`) tient lieu de celle d'une course à pied. LDB 15 l.92, l.119 */
-function testDeLEpreuve(s: JeuLu, h: Combatant, skill: string, epreuve: EpreuveDePoursuite | undefined): TestDesigne | undefined {
+function voiesDeLEpreuve(s: JeuLu, h: Combatant, skill: string, epreuve: EpreuveDePoursuite | undefined): TestDesigne[] | undefined {
   if (!epreuve || epreuve.course) return undefined;
   const aPied = competenceDe(s, 'a-pied');
   const porte = mouvementPar(s, h, skill) !== aPied;
-  const voies = epreuve.skills.filter((id) => !porte || id !== aPied).map((id): TestDesigne => ({ skill: { id } }));
-  return maxBy(voies.filter((v) => peutTenter(h, v, catalogueDu(s))), (v) => testValue(h, v, undefined, catalogueDu(s)))?.item;
+  const voies = epreuve.skills.filter((id) => !porte || id !== aPied).map((id): TestDesigne => ({ skill: { id } })).filter((v) => peutTenter(alaCourse(h), v, catalogueDu(s)));
+  return voies.length ? voies : undefined;
 }
 
 /** Ouvre une manche de COURSE : UNE bande, une RANGÉE par coureur (LDB 15 l.92). `undefined` sans
@@ -221,7 +221,7 @@ function pursuitRoundBand(get: Get, p: PursuitPayload): BuiltCascadeStep | undef
   const epreuve = epreuvesDuCatalogue(s.catalogue).find((e) => e.id === p.epreuve);
   const label = epreuve ? dataLabel(epreuve.label) : testSkillLabel({ skill: { id: p.skill } }, s.catalogue);
   const participants = (['fleeing', 'pursuing'] as const).flatMap((role) => enCourse(s, p, role).map((c) => rangeeDeCourse(s, c.porteur, role, p.skill, {
-    propre: c.teste ?? testDeLEpreuve(s, c.porteur, p.skill, epreuve),
+    voies: c.teste ? [c.teste] : voiesDeLEpreuve(s, c.porteur, p.skill, epreuve),
     ...(c.id === p.gene ? { enPlus: [{ label: t('ecran.jet.gene'), dr: DR_DE_LA_GENE, famille: 'circonstance' as const, ref: { category: 'regles' as const, id: 'poursuite' } }] } : {}),
   })));
   return bandStep({

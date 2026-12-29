@@ -40,7 +40,6 @@ import { attackerFumbled } from './combat/focalisation';
 import { checkBattleOver } from './combat/finDeCombat';
 import type { CombatHook } from './combatHooks';
 import { drainPendingLog } from './effets/journal';
-import { voieDuHeros } from './effets/branches';
 import { ancreDuDeclencheur, bandeTriggeredTest, runCombatFlow } from './combat/triggeredTest';
 import { ouvrirLaFenetreDuDestin } from './combat/hitModifiers';
 import { journaliser } from './combatLog';
@@ -196,17 +195,15 @@ function effondrer(get: Get, set: Set, regle: string, epargnes: readonly string[
 
 const ensevelisDe = (s: Jeu, ids: readonly string[] = []): Combatant[] => presents(s).filter((c) => ids.includes(c.id));
 
-/** Le Test unique de chacun des `ensevelis` en état d'agir, sur sa meilleure voie, leurs DR en commun ; `false` : aucun ne
+/** Le Test unique de chacun des `ensevelis` en état d'agir, sur la voie que son joueur retient, leurs DR en commun ; `false` : aucun ne
  *  peut le faire. LSS 38 l.104 */
 function degager(get: Get, set: Set, regle: string, ensevelis: readonly string[]): boolean {
   const { catalogue: cat } = get();
   const { voies, drCible } = integriteDe(regle, cat).effondrement.degagement;
   const [premiere] = voies;
   const difficulte = premiere.difficulty ?? DIFFICULTE_PAR_DEFAUT;
-  const porteurs = ensevelisDe(get(), ensevelis).filter((c) => !isOutOfAction(c, cat)).map((actor) => {
-    const { difficulty = difficulte, ...test } = voieDuHeros(get(), actor, voies, difficulte, premiere, cat) ?? premiere;
-    return { actor, difficulty, ligne: { test, whenHolds: conditionsTenues(get()) } };
-  });
+  const porteurs = ensevelisDe(get(), ensevelis).filter((c) => !isOutOfAction(c, cat))
+    .map((actor) => ({ actor, voies: voies.map(({ difficulty, ...test }) => ({ test, difficulty })), ligne: { whenHolds: conditionsTenues(get()) } }));
   if (!porteurs.length) return false;
   pushStep(set, (index) => {
     const bande = buildBand(get, {

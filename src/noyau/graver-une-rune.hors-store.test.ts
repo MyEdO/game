@@ -173,7 +173,7 @@ describe('ce qui ferme la gravure, avant qu’une Activité se dépense', () => 
 });
 
 describe('le Test de gravure', () => {
-  const lignes = (banc: Banc) => activiteOuverte(banc.getState())!.mods!.filter((m) => m.famille === 'circonstance').map((m) => [m.ref?.id, m.value]);
+  const lignes = (banc: Banc) => (activiteOuverte(banc.getState())!.mods ?? []).filter((m) => m.famille === 'circonstance').map((m) => [m.ref?.id, m.value]);
   const test = (id: string, catalogue: Catalogue = cat, sac: string[] = []) => {
     const arme = objet(id, [], catalogue);
     const banc = intermede([connait(forgeron(A, [arme, ...sac.map((x) => objet(x, [], catalogue))]), DECOUPE)], catalogue);
@@ -248,7 +248,7 @@ describe('l’Enclume du Destin aide la gravure', () => {
     poser(banc);
     engager(banc, epee.uid, DECOUPE);
     pratiquer(banc.getState, A, GRAVER);
-    return activiteOuverte(banc.getState())!.mods!.filter((m) => m.ref?.id === 'enclume-du-destin').map((m) => m.value);
+    return (activiteOuverte(banc.getState())!.mods ?? []).filter((m) => m.ref?.id === 'enclume-du-destin').map((m) => m.value);
   };
   const decoree = (id: string, decor: string): Scene => ({ ...emptyScene(id, 6, 4), entities: [{ id: 'decor-1', kind: 'prop', decor: { id: decor }, pos: { x: 1, y: 0 } } as unknown as Scene['entities'][number]] });
   const posee = (banc: Banc) => banc.setState({ scene: decoree('forge', 'enclume-du-destin') });

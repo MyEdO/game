@@ -1100,7 +1100,7 @@ export const refus = {
   'refus.castCancelLocked': '{qui} : l’incantation est lancée — impossible d’y renoncer.',
   'refus.secondCoupImpose': 'Le second coup est engagé : son jet est imposé.',
   'refus.coupEngage': 'Ce coup est engagé : son prix est payé, son jet est dû.',
-  'refus.chargeEngagee': 'La Charge est engagée : la cible a répondu, le Test de Corps à corps est dû.',
+  'refus.chargeEngagee': 'La Charge est engagée : elle a déjà fait jouer un Test ou une riposte, son attaque est due.',
   'refus.pasAidant': '{qui} ne peut pas soutenir {jeteur} à ce Test.',
   'refus.aidantPlusFort': '{qui} a plus de chances que {jeteur} : c’est {qui} qui jetterait ce Test.',
   'refus.tropDAidants': '{jeteur} ne peut être soutenu que par {n} participant(s) à ce Test.',

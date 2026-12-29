@@ -20,7 +20,7 @@ import { entreeDeNarration, entreeDeRefus, type EntreeDuJournal, type RaisonDuRe
 import { nomDe } from '../engine/nom';
 import { cleDuTeste, peutTenter, refusPersonneNePeutTenter, type TestDesigne, type VoieDuTest } from '../engine/skills';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
-import { cibleMesuree, estJete } from '../engine/tests';
+import { estJete } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { PlayerText } from '../i18n/playerText';
@@ -42,13 +42,14 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
 import { pnjAuPreset } from './monde/sceneNpc';
 import { ouvrirLesNaissancesPuis } from './naissances';
-import type { CascadeSecondRead, PendingCascade } from './pendings/cascade';
+import type { PendingCascade } from './pendings/cascade';
 import type { CascadeStepMeta } from './pendings/etape';
 import type { Cloture } from './pendings/cloture';
 import { jouerLaRangee } from './rangeesDeTable';
-import { choiceStep, dieStep, idDansLaSequence, libelleDuTeste, monoStep, openSequence, rollStep, sourceAuxFaces, stepDetail, tableStep } from './rollSeam';
+import { choiceStep, dieStep, idDansLaSequence, monoStep, openSequence, sourceAuxFaces, stepDetail, tableStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import { secondeLecture } from './testCombine';
 
 type Intriguer = Extract<Effect, { type: 'intriguer' }>;
 type CleDObjectif = Pick<Objective, 'id' | 'porteur'>;
@@ -257,7 +258,7 @@ function ouvrirLActe(get: Get, set: Set, jeu: ActeEnJeu): EntreeDuJournal[] {
       return [];
     }
     const [actor] = capables;
-    etape = actor && monoStep({ ...commun, actor, ligne: { test }, second: secondeLecture(actor, second as TestDesigne, acte, cat) }, cat);
+    etape = actor && monoStep({ ...commun, actor, ligne: { test }, second: secondeLecture({ actor, teste: second as TestDesigne, difficulty: acte.difficulty, contexte: 'intrigue' }, cat) }, cat);
   } else etape = monoStep({ ...commun, groupe: { membres }, test: acte.parTactique ? voiesDe(s, lue) : test }, cat);
   if (!etape) return refuser();
   if (acte.opposition && !lue.etat.target.faces) {
@@ -275,12 +276,6 @@ function ouvrirLActe(get: Get, set: Set, jeu: ActeEnJeu): EntreeDuJournal[] {
 function opposerLaCible(get: Get, set: Set, { jeu, faces }: Extract<Cloture, { verbe: 'opposerLaCible' }>): void {
   reecrire(set, jeu.objectif, (etat) => ({ ...etat, target: { ...etat.target, faces } }));
   ouvrirLActe(get, set, jeu);
-}
-
-/** La seconde lecture du Test combiné de `acte`. LDB 12 l.202-208 */
-function secondeLecture(actor: Combatant, teste: TestDesigne, { difficulty }: ActeDIntrigue, cat: Catalogue): CascadeSecondRead {
-  const ligne = rollStep({ actor, test: { ...teste, contexte: 'intrigue' }, difficulty }, cat);
-  return { label: libelleDuTeste(teste, cat), teste, base: ligne.base, difficulty, ...cibleMesuree(ligne) };
 }
 
 /** Le jet de l'acte tombé : ses contrecoups se tirent, puis il se juge (`juger`). HEPG 51 l.151-160 */

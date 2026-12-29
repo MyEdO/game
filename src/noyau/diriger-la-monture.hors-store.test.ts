@@ -7,12 +7,14 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { setEngaged } from '../engine/engagement';
-import { COND, poserLEtat } from '../engine/conditions';
+import { COND, poserLEtat, stacks } from '../engine/conditions';
 import { spawnEnemy } from './monde/spawn';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { advanceTurn } from './combat/passageDuTour';
 import { runEnemyAI } from './combat/tourDeLIA';
+import { noteApproachMove } from './combat/tourPilote';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { offresDeLActif } from './actionRegistry';
 import { refusDeCourse } from './refusDuTour';
@@ -148,6 +150,20 @@ describe('la monture dirigée au cœur 4e', () => {
     banc.getState().dirigerLaMonture(premier.id);
     relire();
     expect(monture.freeAttacksThisRound!['diriger-la-monture']).toBe(2);
+  });
+
+  it('elle frappe qui la craint après son Test de Calme, quand le couple s’en est approché (LDB 21 l.27)', () => {
+    selle({ emerite: true });
+    premier.psychState = [{ type: 'peur', sourceId: monture.id, indice: 2, calmeDR: 0 }];
+    premier.characteristics['force-mentale'] = 1;
+    noteApproachMove(cavalier, { x: CENTRE.x - 3, y: CENTRE.y });
+    banc.getState().dirigerLaMonture(premier.id);
+    banc.reprendreTout();
+    const { participants, cursor } = banc.getState().pendingCascade!;
+    expect(participants[cursor], 'chemin : le coup de la monture attend son dé').toMatchObject({ kind: 'jetDAttaque', actorId: monture.id });
+    banc.getState().jetLancer('cascade', participants[cursor].id);
+    relire();
+    expect([stacks(premier, COND.brise), attaqueEnCours(banc.getState())?.result?.hit !== undefined]).toEqual([1, true]);
   });
 
   it('une monture hors d’état d’agir, ou Brisée, n’obéit pas', () => {

@@ -243,7 +243,7 @@ function deplacer(get: Get, set: SetFn, zoneId: string, cap: Dir8 | null, metres
   const demeure = tiles.length > 0 && !ephemere;
   const etiquette = etiquetteDeLaZone(zone);
   const lignes = [entreeDeDeplacement(zone, cap, metres), ...changerLaZone(get, set, zone, arrivee)];
-  if (demeure && etiquette) eprouverLApproche(get, set, etiquette, zone.vortex.centre, centre);
+  if (demeure && etiquette) eprouverLApproche(get, set, [etiquette], zone.vortex.centre, centre);
   bus.emit(EVT.ANIM_AOE, { de: lanceur.id, centre, tiles: surLaCarte(trajet), sort: lancer.spell.id, ...domaineDe(lancer.spell) });
   lignes.push(...toucherLesCouverts(get, set, lanceur, lancer, couverts, coeur));
   for (const o of obstacles.filter((x) => x.effondree)) collapseStructure(get, set, o);

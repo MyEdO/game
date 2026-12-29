@@ -70,7 +70,7 @@ import type { Combatant } from '../../engine/types';
 import { t as msg } from '../../i18n';
 import type { Get, Set } from '../flowTypes';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { monoStep, openSequence } from '../rollSeam';
+import { groupeDUnSeul, monoStep, openSequence } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from '../machinerieDuNoyau';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
@@ -99,7 +99,7 @@ function etapeDesChargesDuPouvoir(s: Jeu & CatalogueDeLaPartie, h: Combatant): B
   if (!gain) return undefined;
   return monoStep({
     id: `charges-du-pouvoir-${h.id}`, kind: 'chargesDuPouvoir', label: dataLabel(refLabel('regles', { id: 'charges-du-pouvoir' }, undefined, cat)),
-    icon: 'caracteristique/soc', actor: h, ligne: { test: gain.test }, ...contexteDuJet(gain), difficulty: gain.difficulty,
+    icon: 'caracteristique/soc', groupe: groupeDUnSeul(h), test: gain.voies, ...contexteDuJet(gain), difficulty: gain.difficulty,
     stake: combatStakeRef('charges-du-pouvoir', undefined, cat),
   }, cat);
 }
