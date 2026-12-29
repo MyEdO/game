@@ -24,7 +24,7 @@ import { etapeCourante } from './cargaison.testkit';
 import { retenirLesParticipants } from './cascade.testkit';
 import type { Combatant, Difficulty, ItemInstance } from '../engine/types';
 import type { ActivityDef } from '../engine/activities';
-import { faireConnaitreUnLieu, outiller, pratiquer, tirerSansEffet, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
+import { faireConnaitreUnLieu, outiller, pratiquer, preJetPropose, tirerSansEffet, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
@@ -133,9 +133,11 @@ function ouvrir(id: string, prepare?: (b: Banc) => void, seed?: number, instruit
   prepare?.(b);
   const cibles = CIBLES[id]?.(b, h.id) ?? {};
   const def = activityById(id)!;
-  const preJet = preJetDActivite(b.getState(), h.id, def, cibles);
+  const preJet = preJetPropose(b.getState(), h.id, def, cibles);
+  const pre = preJetDActivite(b.getState(), h.id, def, cibles);
+  const refus = pre && 'refus' in pre ? pre.refus : undefined;
   const dit = ditParLeGeste(b, () => geste(b, h.id, def, cibles));
-  return { b, h: héros(b, h.id), preJet, pa: activiteOuverte(b.getState()), dit };
+  return { b, h: héros(b, h.id), preJet, refus, pa: activiteOuverte(b.getState()), dit };
 }
 
 /** Le jet posé et le pré-jet confrontés à l'oracle : Test, valeur, Difficulté et modificateurs. */
@@ -143,7 +145,7 @@ function confronte(o: ReturnType<typeof ouvrir>, id: string, oracle: { test: str
   const { pa, preJet } = o;
   expect(pa?.activityId, 'témoin : le geste ouvre le jet').toBe(id);
   expect(preJet, 'le volet a un pré-jet').toBeDefined();
-  expect({ test: pa!.rollLabel, cible: pa!.target, difficulte: pa!.difficulty }, 'jet posé').toEqual({ test: oracle.test, cible: preJet!.ligne.target, difficulte: oracle.difficulte });
+  expect({ test: pa!.rollLabel, cible: pa!.target, difficulte: pa!.difficulty }, 'jet posé').toEqual({ test: oracle.test, cible: preJet!.target, difficulte: oracle.difficulte });
   expect({ test: testSkillLabel(preJet!.test), valeur: preJet!.value, difficulte: preJet!.difficulty }, 'pré-jet').toEqual(oracle);
 }
 
@@ -205,10 +207,10 @@ describe('Activité d’offre — le Test que son Flow pose, porté par le héro
 
 describe('Pré-jet d’Activité — aucune voie tentable : l’ouverture est refusée et le dit (LDB 09 l.30)', () => {
   it.each(Object.keys(REFUS))('%s : le Vétéran ne peut tenter aucune voie, rien ne s’ouvre, rien n’est consommé', (id) => {
-    const { b, h, pa, preJet, dit } = ouvrir(id);
+    const { b, h, pa, refus, dit } = ouvrir(id);
     expect(pa, 'aucun jet posé').toBeNull();
     expect(dit).toEqual({ journal: [], refus: REFUS[id] });
-    expect(preJet?.refus, 'le pré-jet porte le même refus').toEqual(REFUS[id]);
+    expect(refus, 'le pré-jet porte le même refus').toEqual(REFUS[id]);
     expect(b.getState().interlude!.perHero[h.id].left, 'aucune Activité consommée').toBe(3);
   });
 
@@ -236,10 +238,10 @@ describe('Pré-jet d’Apprentissage — l’acharnement est un modificateur du 
     b.actions.jetValider('cascade');
     const talentId = cleDuTalentAApprendre(learnableTalents(h)[0]);
     expect(b.getState().party[0].echecsDApprentissage?.[talentId], 'témoin : une tentative ratée').toBe(1);
-    const preJet = preJetDActivite(b.getState(), h.id, activityById('learn')!, { talentId })!;
+    const preJet = preJetPropose(b.getState(), h.id, activityById('learn')!, { talentId })!;
     pratiquer(b.getState, h.id, 'learn', { talentId, tuteur: 2 });
     const pa = activiteOuverte(b.getState())!;
-    expect([pa.target, pa.difficulty, pa.mods?.filter((m) => m.label === 'Acharnement').map((m) => m.value)]).toEqual([preJet.ligne.target, 'difficile', [10]]);
+    expect([pa.target, pa.difficulty, pa.mods?.filter((m) => m.label === 'Acharnement').map((m) => m.value)]).toEqual([preJet.target, 'difficile', [10]]);
     expect({ valeur: preJet.value, difficulte: preJet.difficulty, mods: preJet.mods.map((m) => [m.label, m.value]) })
       .toEqual({ valeur: 37, difficulte: 'difficile', mods: [['Acharnement', 10]] });
   });

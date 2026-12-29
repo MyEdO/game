@@ -145,7 +145,7 @@ describe('Pratiquer une Compétence : du rôle épinglé à la rangée de l’É
 
   it('Compétence choisie : la rangée de la bande la teste, elle', () => {
     const rangee = rangeeAuDepart({ activityId: 'pratiquer-competence', freeSkill: { id: 'escalade' } })!;
-    expect(rangee.label).toBe(refLabel('skills', { id: 'escalade' }, undefined, catalogue()));
+    expect(rangee.teste).toMatchObject({ skill: { id: 'escalade' } });
     expect(rangee.result).toBeNull();
   });
 

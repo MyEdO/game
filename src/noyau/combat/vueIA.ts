@@ -123,7 +123,7 @@ import {
   refusDuPrudent,
 } from './deplacement';
 import {
-  contreLanceurDOffice,
+  contreLanceurPrevu,
   runesAPortee,
   refusDIncanter,
   autrePart,
@@ -332,10 +332,10 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
     if (!vusPourUnSort.has(c.id)) vusPourUnSort.set(c.id, !sortSansVoirSaCible(get(), enemy, c));
     return vusPourUnSort.get(c.id)!;
   };
-  // Qui contrerait d'office l'incantation sur chaque cible (`contreLanceurDOffice`), et les chances de ses Tests. LDB 46 l.156
+  // Qui contrerait d'office l'incantation sur chaque cible (`contreLanceurPrevu`), et les chances de ses Tests. LDB 46 l.156
   const contreurs = new Map<string, Combatant | undefined>();
   const contreurSur = (cible: Combatant): Combatant | undefined => {
-    if (!contreurs.has(cible.id)) contreurs.set(cible.id, contreLanceurDOffice(counterspellCandidates(battle, scene, (c) => voileDuLieu(get(), c), enemy, cible, get().catalogue), get().catalogue));
+    if (!contreurs.has(cible.id)) contreurs.set(cible.id, contreLanceurPrevu(counterspellCandidates(battle, scene, (c) => voileDuLieu(get(), c), enemy, cible, get().catalogue), get().catalogue));
     return contreurs.get(cible.id);
   };
   const chancesDuContreSort = new Map<string, number>();

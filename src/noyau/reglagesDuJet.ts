@@ -47,7 +47,7 @@ import { localisationAuPalierEnAttente } from './combat/resolution';
 import { manoeuvreOfferte, tourbillonOffert } from './combat/arme';
 import { offreDeLEffort } from './combat/effort';
 import { distanceAChoisir, manoeuvreCourante } from './combat/manoeuvreDuNavire';
-import { candidatsDeLEtape, plusieursParticipants } from './rollSeam';
+import { candidatsDeLEtape, plusieursParticipants, rangeesAVoies } from './rollSeam';
 import { inBattleId } from './monde/combatants';
 import { porteurDeLObjet } from './monde/carrier';
 import { attaqueDeCle } from '../engine/creatureAttacks';
@@ -162,6 +162,8 @@ export interface ReglagesDuJet {
   cascadeEnBande: {
     /** L'arme dont le héros de la rangée frappe la porte de l'étape (`meta.porte`) ; `null` : à mains nues. EDO 11 l.93 */
     arme: IdDArme | null;
+    /** La voie du Test de la rangée, parmi celles que son porteur peut tenter (`BatchParticipant.voies`). LDB 12 l.195 ; EDOC 08 l.27 */
+    voie: IdDeVoie;
   };
 }
 
@@ -187,14 +189,15 @@ export type EffetDuChoix = 'reprenable' | 'fige' | 'clot';
 
 /** La déclaration d'un réglage : sa phase, sa portée, son effet, le siège qui le joue quand ce n'est pas le porteur du
  *  jet (`qui` : le siège du monde ; `porteurDeLaValeur` : le combattant lu sur la valeur, `netOwnership`), et ce qui le ferme
- *  dans sa phase là où il ne change rien au jet (`offre`, `null` : il s'offre). */
+ *  dans sa phase là où il ne change rien au jet (`offre`, `null` : il s'offre ; un réglage de rangée, sur la rangée `pid`, sur
+ *  l'une d'elles sans `pid`). */
 export interface DeclarationDuReglage {
   phase: PhaseDuReglage;
   portee: PorteeDuReglage;
   effet: EffetDuChoix;
   qui?: 'monde';
   porteurDeLaValeur?: (s: Pick<Jeu, 'pendingCascade' | 'battle' | 'party' | 'compagnies' | 'detenus' | 'possessions'>, valeur: unknown) => string | undefined;
-  offre?: (s: Jeu) => FermetureDuJet | null;
+  offre?: (s: Jeu, pid?: string) => FermetureDuJet | null;
 }
 
 /** Un réglage que l'interaction de l'étape ne joue pas dit où il s'offre : la fenêtre ne le nomme que là. */
@@ -232,6 +235,9 @@ const offreDeLAvantage = (s: Jeu & Partial<CatalogueDeLaPartie>): FermetureDuJet
 
 /** L'arme d'une rangée ne se règle que sur l'étape courante qui frappe une porte (`meta.porte`). EDO 11 l.93 */
 const offreDeLArmeDEnfoncement = ({ pendingCascade: pc }: Jeu): FermetureDuJet | null => (pc?.participants[pc.cursor]?.meta?.porte ? null : 'nonOffert');
+
+/** La voie d'une rangée ne se règle que là où elle en porte plusieurs, avant son dé. LDB 12 l.195 */
+const offreDeLaVoieDeRangee = (s: Jeu, pid?: string): FermetureDuJet | null => (rangeesAVoies(s).some((r) => pid === undefined || r.id === pid) ? null : 'nonOffert');
 
 /** Une issue ne se retient que sur l'étape courante jetée qui en porte une hors de son défaut (`MonoSpec.issues`). */
 const offreDesIssues = (s: Jeu): FermetureDuJet | null => {
@@ -332,7 +338,10 @@ export const REGLAGES_DU_JET = {
     virage: { ...horsDuJet, portee: 'rangee', offre: (s) => (manoeuvreCourante(s) ? null : 'nonOffert'), porteurDeLaValeur: ({ battle }) => battle?.order[battle.turn] },
     distance: { ...avant, portee: 'rangee', offre: (s) => (distanceAChoisir(s) ? null : 'nonOffert') },
   },
-  cascadeEnBande: { arme: { ...avant, portee: 'rangee', offre: offreDeLArmeDEnfoncement } },
+  cascadeEnBande: {
+    arme: { ...avant, portee: 'rangee', offre: offreDeLArmeDEnfoncement },
+    voie: { ...avant, portee: 'rangee', offre: offreDeLaVoieDeRangee },
+  },
 } as const satisfies { [F in FluxRegle]: { [K in ReglageDu<F>]: K extends 'choix' | 'quantite' ? DeclarationDuReglage : ReglageOffert } };
 
 /** Le réglage de la Surincantation de chaque axe. */
