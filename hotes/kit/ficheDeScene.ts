@@ -264,9 +264,9 @@ function gestesDeLaChose(gestes: readonly (Bouton | Choix)[], principal: Bouton 
   for (const g of gestes) if (g !== principal && g.refus !== null) raisons.set(g.refus, [...raisons.get(g.refus) ?? [], g.libelle]);
   return {
     enTete: choisi ? h3(choisi.libelle) + choisi.valeurs.map((v) => ligneDuBouton(v, choisi.id === 'donner' ? chargeDuReceveur(v, bande) : undefined)).join('') : '',
-    fermes: raisons.size ? h3(MOTS.ferme) + [...raisons].map(([raison, noms]) => ligneDeScene({ nom: noms.join(', '), fermee: raison })).join('') : '',
+    fermes: raisons.size ? h3(MOTS.ferme) + [...raisons].map(([raison, noms]) => ligneDeScene({ nom: noms.join(', '), precision: raison })).join('') : '',
     pied: outilsDeScene(ouverts.map((g) => (g.type === 'bouton' ? gesteDe(g, touche(g.id)) : { nom: g.libelle, touche: touche(g.id), attrs: presse(g, g === choisi) })))
-      + (principal ? appelDeScene({ ...gesteDe(principal, touchePrincipale), precision: principal.detail ?? undefined }) : ''),
+      + (principal ? appelDeScene(gesteDe(principal, touchePrincipale)) : ''),
   };
 }
 

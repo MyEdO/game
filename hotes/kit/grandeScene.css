@@ -97,7 +97,6 @@
 .gs-lieu h1 { font-size: calc(42 * var(--u)); }
 .gs-lieu p { margin-top: calc(4 * var(--u)); font: max(16px, calc(20 * var(--u))) "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .gs-de-la-semaine { margin-top: calc(14 * var(--u)); text-shadow: none; }
-.gs-chrome .gs-de-la-semaine > h3 { margin: 0 0 calc(8 * var(--u)); font: 700 max(15px, calc(20 * var(--u)))/1.2 "Alegreya Sans", sans-serif; color: var(--gs-marque); text-shadow: 0 1px 8px rgb(var(--gs-contour)); }
 .gs-de-la-semaine > div { display: flex; justify-content: flex-end; gap: calc(14 * var(--u)); }
 .gs-lieu .gs-outils { justify-content: flex-end; margin: calc(5 * var(--u)) 0 -9px; }
 .gs-nouvelles { position: absolute; left: 50%; bottom: calc(180 * var(--u)); width: calc(760 * var(--u)); transform: translateX(-50%); display: grid; gap: calc(6 * var(--u)); text-align: center; text-shadow: 0 1px 6px rgb(var(--gs-contour)), 0 0 12px rgb(var(--gs-contour)); }
@@ -468,11 +467,11 @@ h3 + .gs-entrees { flex: none; max-height: none; }
   .gs-libre > .gs-pied { display: none; }
   .gs-foule { margin-bottom: calc(4 * var(--u)); }
   .gs-fiche { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); }
-  .gs-fiche:has(> .gs-a-droite .gs-outil[aria-pressed="true"]) { grid-template-rows: auto auto minmax(0, .5fr) minmax(0, 1fr); }
+  .gs-fiche:has(> .gs-a-droite:not(.d-office) .gs-outil[aria-pressed="true"]) { grid-template-rows: auto auto minmax(0, .5fr) minmax(0, 1fr); }
   /* la chose pressée monte du bas, par-dessus la page qu'elle laisse lire ; ouverte d'office, elle attend */
   .gs-a-droite { grid-area: 4 / 1; max-height: 58dvh; gap: 0; }
   .gs-a-droite.d-office > .gs-panneau { display: none; }
-  .gs-a-droite:has(.gs-outil[aria-pressed="true"]) { max-height: none; }
+  .gs-a-droite:not(.d-office):has(.gs-outil[aria-pressed="true"]) { max-height: none; }
   .gs-chrome .gs-replier { position: absolute; z-index: 2; top: calc(10 * var(--u)); right: calc(10 * var(--u)); display: grid; place-items: center; width: 44px; height: 44px; font: 400 30px/1 "Alegreya Sans", sans-serif; }
   .gs-a-droite > .gs-replier + .gs-panneau > h2 { padding-right: 40px; }
   .gs-file { flex-wrap: wrap; }

@@ -9,6 +9,7 @@ import { composerLeJeu } from '../../src/hote/catalogue';
 import type { JeuOuvert } from '../../src/hote/partie';
 import type { OuvertureDuJeu } from '../../src/hote/partieDeCampagne';
 import { COMPOSITION, IDS_DES_BANDES, type Bande, type LIVRE } from './livre';
+import { garanti } from '../../src/lib/garanti';
 import { tableTotale } from '../../src/lib/tableTotale';
 import malepierreProjet from './malepierre-projet.json';
 
@@ -20,6 +21,8 @@ export const RENCONTRE_DE_LA_BATAILLE = 'rencontre';
 
 /** La scène `id` du paquet, une copie neuve à chaque appel (`paquetDuJeu`). */
 export const sceneDuPaquet = (id: string): Scene => paquetDuJeu(malepierre).scenes.find((s) => s.id === id)!;
+/** L'habitant `id` de la scène `scene` du paquet. */
+export const habitantDuPaquet = (scene: string, id: string) => garanti(sceneDuPaquet(scene).entities.find((e) => e.id === id), id, `habitant de ${scene}`);
 
 /** Une recrue de profil sous le livre du projet. */
 type Profil = ProfilsDeCompagnie<typeof LIVRE>[string];
@@ -31,12 +34,16 @@ type Metier = Extract<Recrue, { carriere: unknown }>;
 const recrues = (n: number, carriere: Metier['carriere'] & NonNullable<Metier['plan']>, espece?: Metier['espece']): Recrue[] =>
   Array.from({ length: n }, () => ({ carriere, plan: carriere, ...(espece ? { espece } : {}), budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }));
 
-/** `n` recrues de la carrière `carriere`, au service de Sigmar. */
-const deSigmar = (n: number, carriere: 'pretre-guerrier' | 'nonne'): Recrue[] => recrues(n, carriere).map((r) => ({ ...r, plan: `${carriere}-de-sigmar` }));
+/** `n` recrues de la carrière `carriere`, sous le plan `plan`. */
+const sousLePlan = (n: number, carriere: 'pretre-guerrier' | 'nonne', plan: NonNullable<Metier['plan']>): Recrue[] => recrues(n, carriere).map((r) => ({ ...r, plan }));
 
-/** `n` Sœurs de Sigmar prêtresses guerrières, en capuche au lieu du foulard de leur faction. Valeur d'adaptation
- *  MyEdO/game#5215 */
-const encapuchonnees = (n: number): Recrue[] => deSigmar(n, 'pretre-guerrier').map((r) => ({ ...r, apparence: { tenue: 'habit-de-soeur-de-sigmar-a-capuche' } }));
+/** `n` Sœurs de Sigmar de la troupe. */
+const soeurs = (n: number): Recrue[] => sousLePlan(n, 'nonne', 'nonne-de-sigmar');
+/** `n` Sœurs supérieures de Sigmar. */
+const superieures = (n: number): Recrue[] => sousLePlan(n, 'pretre-guerrier', 'superieure-des-soeurs-de-sigmar');
+
+/** `n` Sœurs supérieures, en capuche au lieu du foulard de leur faction. Valeur d'adaptation MyEdO/game#5215 */
+const encapuchonnees = (n: number): Recrue[] => superieures(n).map((r) => ({ ...r, apparence: { tenue: 'habit-de-soeur-de-sigmar-a-capuche' } }));
 
 /** La Matriarche des Sœurs de Sigmar, à leur tête, et le prix de son plastron (`trappings.json`). Valeur d'adaptation
  *  MyEdO/game#5215 */
@@ -130,9 +137,9 @@ const TROUPES: Readonly<Record<Bande, { buts: Parameters<typeof profil>[0]; list
     capitaine('soldat', 'capitaine-mercenaire', 24), ...recrues(2, 'soldat'), ...recrues(1, 'duelliste'), ...recrues(2, 'spadassin'), ...recrues(1, 'arquebusier'),
     ...recrues(2, 'soldat'), ...recrues(1, 'duelliste'), ...recrues(2, 'spadassin'), ...recrues(2, 'arquebusier')] },
   'soeurs-de-sigmar': { buts: { conquerir: 1, defendre: 0.5, chasser: 0.3, explorer: 0.2 }, francs: francs('gladiateur-a-louer'), liste: [
-    MATRIARCHE, ...deSigmar(2, 'pretre-guerrier'), ...encapuchonnees(1), ...deSigmar(2, 'nonne'), AUGURE, ...deSigmar(7, 'nonne')] },
+    MATRIARCHE, ...superieures(2), ...encapuchonnees(1), ...soeurs(2), AUGURE, ...soeurs(7)] },
   repurgateurs: { buts: { chasser: 1, conquerir: 0.3, explorer: 0.2 }, francs: francs('chevalier-solitaire'), liste: [
-    capitaine('repurgateur', 'capitaine-repurgateur', 15), ...recrues(1, 'repurgateur'), ...deSigmar(1, 'pretre-guerrier'), ...recrues(1, 'flagellant'), ...unites(1, 'fanatique-religieux'), ...unites(2, 'chien-de-chasse'),
+    capitaine('repurgateur', 'capitaine-repurgateur', 15), ...recrues(1, 'repurgateur'), ...sousLePlan(1, 'pretre-guerrier', 'pretre-guerrier-de-sigmar'), ...recrues(1, 'flagellant'), ...unites(1, 'fanatique-religieux'), ...unites(2, 'chien-de-chasse'),
     ...recrues(1, 'repurgateur'), ...recrues(2, 'flagellant'), ...unites(1, 'fanatique-religieux')] },
   'culte-des-possedes': { buts: { conquerir: 1, commercer: 0.5, explorer: 0.2 }, francs: francs('mage-a-louer'), liste: [
     ...unites(1, 'sorcier-du-chaos'), ...unites(1, 'possede'), ...unites(1, 'mutant'), ...unites(2, 'ame-damnee'), ...unites(1, 'cultiste-du-chaos'), ...unites(1, 'mutant'),
@@ -211,11 +218,13 @@ let levees: ReglageDuTour['levees'];
 
 /** Les scénarios de bataille, un poids égal chacun, l'escarmouche au double : elle vaut en toute situation. Valeur
  *  d'adaptation MyEdO/game#5215 */
-const SCENARIOS: NonNullable<ReglageDuTour['scenarios']> = [
-  {
-    id: 'escarmouche', label: 'Escarmouche', situations: ['tenu', 'libre', 'chemin'], poids: 2,
-    annonce: { attaque: 'Mettez la bande adverse hors de combat, ou en fuite.', defense: 'Mettez la bande adverse hors de combat, ou en fuite.' },
-  },
+type Scenario = NonNullable<ReglageDuTour['scenarios']>[number];
+export const ESCARMOUCHE: Scenario = {
+  id: 'escarmouche', label: 'Escarmouche', situations: ['tenu', 'libre', 'chemin'], poids: 2,
+  annonce: { attaque: 'Mettez la bande adverse hors de combat, ou en fuite.', defense: 'Mettez la bande adverse hors de combat, ou en fuite.' },
+};
+const SCENARIOS: Scenario[] = [
+  ESCARMOUCHE,
   {
     id: 'defense-du-butin', label: 'Défense du butin', situations: ['tenu'], poids: 1, fin: { genre: 'lieux', combien: 'un', auRound: 6 },
     annonce: {
@@ -283,7 +292,7 @@ const TEMPERAMENTS: NonNullable<ReglageDuTour['croisement']> = {
 };
 
 /** Les lieutenants d'une bande : cinq au plus, deux dès sa fondation, les autres après trois batailles. Valeurs maison, d'adaptation MyEdO/game#7875 */
-const LIEUTENANTS: NonNullable<ReglageDuTour['lieutenants']> = { max: 5, fondation: 2, batailles: 3 };
+const LIEUTENANTS: NonNullable<ReglageDuTour['lieutenants']> = { max: 5, fondation: 2, batailles: 3, talentDuChef: 'seigneur-de-guerre' };
 
 /** Le tour d'une semaine, ses rencontres jouées, l'objectif principal au vainqueur, plus haut contre plus fort que lui
  *  (CRB 076 l.137), l'antagoniste aux deux bandes (CRB 076 l.132 ; MyEdO/game#5201 § 7), la survie à chaque semaine, le lieu pris et la fouille fructueuse comme objectifs mineurs (CRB 076 l.129, l.133), et la fouille des deux camps, celle du vainqueur à +10 au dé de la table, ce que vaut un Avantage (LDB 14 l.215 ; MyEdO/game#5274) ; les bandes d'un même lieu y choisissent de se battre (`TEMPERAMENTS`), et ne voient que leur lieu et ses voisins ; elles y envoient un éclaireur, s'y pistent, nomment cinq lieutenants au plus, dont deux dès la fondation, ensuite après trois batailles, et leurs Hommes de main suivent leur plan ; chacune vit à un camp qui l'accueille (`MapPlace.heberge`), en sort chaque semaine et y rentre (MyEdO/game#7875). Valeur d'adaptation MyEdO/game#5215 */

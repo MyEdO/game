@@ -6,6 +6,7 @@
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { regle } from '../data/schemas/catalogue/catalogue';
+import type { Id } from '../data/schemas/grammaire/ref';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { RaisonDuRefus } from '../engine/journal';
 import { francTireur } from '../engine/gages';
@@ -38,8 +39,9 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 
 /** Les règles des lieutenants d'un jeu : combien au plus, combien dès la fondation, et les batailles à avoir survécu pour l'être ensuite ;
- *  `destin` : les Points de Destin que le chef et les lieutenants d'une bande de joueur gardent toujours (`destinDesGrades`). */
-export interface ReglageDesLieutenants { readonly max: number; readonly fondation: number; readonly batailles: number; readonly destin?: number }
+ *  `destin` : les Points de Destin que le chef et les lieutenants d'une bande de joueur gardent toujours (`destinDesGrades`) ;
+ *  `talentDuChef` : le Talent que reçoit qui mène une bande (`talentDuChef`, `noyau/transitionDuJeu.ts`). */
+export interface ReglageDesLieutenants { readonly max: number; readonly fondation: number; readonly batailles: number; readonly destin?: number; readonly talentDuChef?: Id<'talent'> }
 
 /** Les lieutenants vivants de la compagnie `id`, dans l'ordre où elle les a nommés ; lié à un patron, un nommé n'en est plus un. PUR. */
 export function lieutenantsDe(s: EtatDesCompagnies, id: IdDeCompagnie): Combatant[] {

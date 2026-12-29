@@ -368,7 +368,7 @@ describe('la bataille entre deux joueurs', () => {
       expect(vue.battle!.scenario!.reserve, `la réserve, au siège ${siege}`).toEqual(sienne ? reserve : undefined);
       const recu = JSON.stringify({ ...vue.battle, scenario: vue.battle!.scenario!.reserve });
       expect(enReserve.map((id) => recu.includes(JSON.stringify(id)))).toEqual(enReserve.map(() => sienne));
-      expect(ligneDeLObjectif(vue).map((l) => l.texte).join()).toContain(phrases[rang]);
+      expect(ligneDeLObjectif(vue).map((l) => l.detail).join()).toContain(phrases[rang]);
       expect(phrases.map((phrase) => JSON.stringify([vue.journal, vue.pendingCascade, vue.suspendedCascades]).includes(phrase)), `l’introduction du siège ${siege}`).toEqual(phrases.map((_, k) => k === rang));
     }
     finirParLOrdinateur(d);

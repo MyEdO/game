@@ -134,7 +134,7 @@ function panneauDuMembre(m: MarcheurEnScene, v: VueDeLaCompagnie, d: DessinsDeLH
   const tenu = m.roles.find((r) => r.tenu);
   const milieu = (tenu?.famille ? `<h3>${MOTS.enChemin}</h3>${ligneDeScene({ nom: tenu.libelle, precision: tenu.effet })}` : '')
     + (v.rang ? `<h3>${MOTS.bataille}</h3>${modesDeScene(v.rang.valeurs.map((x) => ({ nom: x.libelle, attrs: `${designe('bouton', x.id)} ${joue(x.jeu)}`, tenue: x.presse })))}` : '')
-    + (v.rangDansLaBande ? ligneDeScene({ nom: v.rangDansLaBande.libelle, precision: v.rangDansLaBande.detail }) : '');
+    + (v.rangDansLaBande ? ligneDeScene({ nom: v.rangDansLaBande.libelle, dit: v.rangDansLaBande.detail }) : '');
   const conge = v.renvoyer && m.renvoi.refus === null
     ? `<h3>Renvoyer ${esc(m.nom)} ?</h3>${ligneDeScene({ nom: 'Renvoyer', precision: 'Ce départ est sans retour.', attrs: joue(m.renvoi.jeu) })}${ligneDeScene({ nom: MOTS.garder, attrs: 'data-renvoyer' })}` : '';
   return panneauDeScene({

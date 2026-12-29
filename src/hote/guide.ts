@@ -11,9 +11,9 @@ import { apparenceDuCombattant } from './projection';
  *  `serie` : la suite de bulles où elle tient son rang ; `quand` : pendant le `Prologue` seulement, ou jamais pendant lui. */
 export interface Bulle { id: string; cible: string; texte: string; serie?: string; quand?: 'semaineZero' | 'ensuite' }
 
-/** Un niveau de difficulté que le joueur peut choisir (`JeuOuvert.niveaux`) : sa devise, sa gravure, et ce qu'il change, un nom et sa valeur, `auDepart` : seulement pour une bande qui se
+/** Un niveau de difficulté que le joueur peut choisir (`JeuOuvert.niveaux`) : sa gravure, et ce qu'il change, un nom et sa valeur, `auDepart` : seulement pour une bande qui se
  *  fonde. */
-export interface NiveauAChoisir { id: string; nom: string; devise: string; gravure: string; change: readonly { nom: string; valeur: string; auDepart?: true }[] }
+export interface NiveauAChoisir { id: string; nom: string; gravure: string; change: readonly { nom: string; valeur: string; auDepart?: true }[] }
 
 /** Comment la semaine 0 a fini : le quartier pris ou non, et combien des hommes prêtés y sont restés. */
 export interface IssueDeLaSemaineZero { pris: boolean; morts: number }

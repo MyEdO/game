@@ -42,12 +42,13 @@ function enVille(faction: Bande = MORDHEIM): Page {
   p.clic('[data-geste="commencer"]:enabled');
   return p;
 }
-/** La bande de la faction `faction` en ville, sa partie quittée puis reprise dans un monde réduit (`neGarderQue`), la garde de la
+/** La bande de la faction `faction` en ville, sa partie quittée puis reprise dans un monde réduit (`neGarderQue`), la porte Sud à prendre, la garde de la
  *  Fosse à ses `gardiens` premiers membres. */
 function enVilleReduite(faction: Bande = MORDHEIM, gardiens?: number): Page {
   const { stockage } = enVille(faction), duGroupe = { ...JEU, id: `${JEU.id}-joueur` };
   const o = partie.recharger(lireLaSauvegarde(stockage, duGroupe, AUTO_SLOT)!);
   neGarderQue(o.partie, { factions: [faction], ...IA_EN_LIGNE });
+  changer(o.partie, ({ tenants }) => ({ tenants: { ...tenants, 'porte-sud': null } }));
   changer(o.partie, ({ compagnies }) => ({ compagnies: compagnies.map((c) => (c.position?.lieu === IA_EN_LIGNE.garde ? { ...c, reserve: c.reserve.slice(0, gardiens) } : c)) }));
   ecrireLaSauvegarde(stockage, duGroupe, AUTO_SLOT, partie.sauver(o, '2026-01-01T00:00:00.000Z'));
   o.partie.fermer();
@@ -242,7 +243,7 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     presser('Enter');
     menerALaScene(p);
     expect([lieuEnScene(p), p.gardee()!.tourDeCampagne!.numero, tenantDe(p.gardee()!, { lieu: 'porte-sud' as never })], 'un clic joue la semaine : le quartier est pris, la bande est rentrée').toEqual(['Essen', 2, { faction: { id: MORDHEIM } }]);
-    expect(p.$(`${EN_SCENE} [data-quartier="bourg"]`)!.textContent, 'au camp, ceux qui l’attendent chez elle').toMatch(/Vos quartiers.*atten/s);
+    expect(p.$(`${EN_SCENE} [data-quartier="bourg"]`)!.dataset.bulle, 'au camp, ceux qui l’attendent chez elle').toMatch(/atten/);
     p.clic(`${EN_SCENE} [data-quartier="bourg"]`);
     p.clic('.gs-cite [data-id="passer/porte-sud"]');
     expect([lieuEnScene(p), p.gardee()!.scene!.id, p.gardee()!.tourDeCampagne!.numero], 'elle passe chez elle sans y perdre la semaine').toEqual(['La porte Sud', 'quartier-porte-sud', 2]);
@@ -390,7 +391,7 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
       const p = ouvrirLaPage(stockageEnMemoire(), undefined, 'due');
       p.choisir(MORDHEIM);
       if (fin === 'anéantis') changer(ouverte!.partie, { partyWiped: true });
-      else changer(ouverte!.partie, ({ party }) => ({ party: party.map((h) => ({ ...h, fate: 0, wounds: { ...h.wounds, current: 1 }, items: [] })) }));
+      else changer(ouverte!.partie, ({ party }) => ({ party: party.map((h) => ({ ...h, fate: 0, wounds: { ...h.wounds, current: 1 }, characteristics: { ...h.characteristics, 'capacite-de-combat': 1, agilite: 1 }, items: [] })) }));
       p.clic('.gs-cite [data-id="sortir"]:not([aria-disabled="true"])');
       for (let n = 0; n < 60 && !niveauTenu(p); n++) {
         if (combatOuvert()) jouerAuClic(p.$('.joueur-de-campagne .combat')!, () => !combatOuvert());

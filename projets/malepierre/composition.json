@@ -95,30 +95,7 @@
    "assassin": {
     "embauche": {
      "semaines": 38
-    },
-    "talents": [
-     {
-      "id": "combattant-au-contact",
-      "times": 2
-     },
-     {
-      "id": "discret",
-      "times": 3
-     },
-     {
-      "id": "grimpeur",
-      "times": 2
-     },
-     {
-      "id": "sprinter"
-     },
-     {
-      "id": "tir-mortel"
-     },
-     {
-      "id": "seigneur-de-guerre"
-     }
-    ]
+    }
    },
    "rat-ogre": {
     "embauche": {
@@ -414,11 +391,6 @@
      {
       "id": "vol"
      }
-    ],
-    "talents": [
-     {
-      "id": "seigneur-de-guerre"
-     }
     ]
    },
    "cultiste-du-chaos": {
@@ -512,22 +484,7 @@
    "sorcier-du-chaos": {
     "embauche": {
      "semaines": 180
-    },
-    "talents": [
-     {
-      "id": "lire-ecrire"
-     },
-     {
-      "id": "magie-mineure"
-     },
-     {
-      "id": "magie-du-chaos",
-      "choix": true
-     },
-     {
-      "id": "seigneur-de-guerre"
-     }
-    ]
+    }
    },
    "chien-de-chasse": {
     "embauche": {
@@ -13950,6 +13907,140 @@
     }
    },
    {
+    "id": "superieure-des-soeurs-de-sigmar",
+    "type": "plans-de-carriere",
+    "label": "Sœur supérieure de Sigmar",
+    "maison": "Plan de la recrue superieure-des-soeurs-de-sigmar de la campagne de Mordheim, MyEdO/game#5215",
+    "carriere": {
+     "id": "pretre-guerrier"
+    },
+    "talents": {
+     "1": [
+      {
+       "id": "beni",
+       "spec": "sigmar"
+      }
+     ],
+     "2": [
+      {
+       "id": "invocation"
+      }
+     ],
+     "3": [
+      {
+       "id": "coeur-vaillant"
+      }
+     ],
+     "4": [
+      {
+       "id": "haine-sacree"
+      }
+     ]
+    },
+    "skills": {
+     "1": [
+      {
+       "id": "corps-a-corps"
+      },
+      {
+       "id": "priere"
+      },
+      {
+       "id": "esquive"
+      }
+     ],
+     "2": [
+      {
+       "id": "corps-a-corps"
+      },
+      {
+       "id": "priere"
+      },
+      {
+       "id": "esquive"
+      }
+     ],
+     "3": [
+      {
+       "id": "corps-a-corps"
+      },
+      {
+       "id": "priere"
+      },
+      {
+       "id": "perception"
+      }
+     ],
+     "4": [
+      {
+       "id": "corps-a-corps"
+      },
+      {
+       "id": "priere"
+      },
+      {
+       "id": "esquive"
+      }
+     ]
+    },
+    "characteristics": {
+     "1": [
+      "capacite-de-combat",
+      "force-mentale"
+     ],
+     "2": [
+      "capacite-de-combat",
+      "force"
+     ],
+     "3": [
+      "capacite-de-combat",
+      "endurance"
+     ],
+     "4": [
+      "capacite-de-combat",
+      "force-mentale"
+     ]
+    },
+    "equipement": {
+     "1": [
+      {
+       "id": "marteau-de-sigmar"
+      },
+      {
+       "id": "bouclier"
+      },
+      {
+       "id": "justaucorps-de-cuir"
+      },
+      {
+       "id": "symbole-religieux"
+      }
+     ],
+     "2": [
+      {
+       "id": "plastron"
+      }
+     ],
+     "3": [
+      {
+       "id": "heaume"
+      },
+      {
+       "id": "brassards"
+      }
+     ],
+     "4": [
+      {
+       "id": "jambieres-d-acier"
+      },
+      {
+       "id": "bouclier-grand"
+      }
+     ]
+    },
+    "titre": "Sœur supérieure"
+   },
+   {
     "id": "matriarche-des-soeurs-de-sigmar",
     "type": "plans-de-carriere",
     "label": "Matriarche des Sœurs de Sigmar",
@@ -14087,15 +14178,7 @@
       }
      ]
     },
-    "titre": "Matriarche",
-    "aLEngagement": [
-     {
-      "op": "grantTalent",
-      "talent": {
-       "id": "seigneur-de-guerre"
-      }
-     }
-    ]
+    "titre": "Matriarche"
    },
    {
     "id": "nonne-de-sigmar",
@@ -14231,7 +14314,8 @@
        "id": "potion-de-guerison"
       }
      ]
-    }
+    },
+    "titre": "Sœur de Sigmar"
    },
    {
     "id": "augure-des-soeurs-de-sigmar",
@@ -15941,15 +16025,7 @@
       }
      ]
     },
-    "titre": "Capitaine",
-    "aLEngagement": [
-     {
-      "op": "grantTalent",
-      "talent": {
-       "id": "seigneur-de-guerre"
-      }
-     }
-    ]
+    "titre": "Capitaine"
    },
    {
     "id": "capitaine-repurgateur",
@@ -16097,12 +16173,6 @@
       },
       "target": {
        "id": "lanceurs-de-sorts"
-      }
-     },
-     {
-      "op": "grantTalent",
-      "talent": {
-       "id": "seigneur-de-guerre"
       }
      }
     ]

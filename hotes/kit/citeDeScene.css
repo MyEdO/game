@@ -62,7 +62,7 @@
   .gs-cite::before { background: linear-gradient(rgb(var(--gs-fond)) calc(150 * var(--u)), transparent calc(230 * var(--u))); }
   .gs-cite > .gs-panneau { order: 1; position: relative; right: auto; top: auto; width: auto; max-height: 56%; }
   .gs-cite > .gs-au-pied { position: relative; inset: auto; padding: calc(30 * var(--u)) calc(14 * var(--u)) calc(10 * var(--u)) calc(24 * var(--u)); background: linear-gradient(transparent, rgba(var(--gs-fond), .92) 45%); }
-  .gs-cite :is(.gs-equipe, .gs-pourquoi) { display: none; }
+  .gs-cite .gs-equipe { display: none; }
   .gs-cite .gs-lieu { flex: 1; max-width: none; display: grid; grid-template-columns: 1fr auto; align-items: center; text-align: left; }
   .gs-cite .gs-lieu > .gs-outils { grid-area: 1 / 2 / 3 / 3; }
   .gs-plaque { padding: 3px 7px 4px; }

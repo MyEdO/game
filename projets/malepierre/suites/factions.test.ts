@@ -191,7 +191,7 @@ it('une bande sans faction se lève à toute graine, aucun de ses membres dans u
 const EMBLEMES: Readonly<Record<Bande, { meneur: string; unites: readonly string[] }>> = {
   'bande-de-mordheim': { meneur: 'capitaine-mercenaire', unites: ['soldat-5e', 'spadassin-5e', 'arquebusier'] },
   'mercenaires-de-marienburg': { meneur: 'capitaine-mercenaire', unites: ['duelliste-5e', 'spadassin-5e', 'arquebusier'] },
-  'soeurs-de-sigmar': { meneur: 'matriarche-des-soeurs-de-sigmar', unites: ['augure-des-soeurs-de-sigmar', 'pretre-guerrier-5e', 'nonne-5e'] },
+  'soeurs-de-sigmar': { meneur: 'matriarche-des-soeurs-de-sigmar', unites: ['augure-des-soeurs-de-sigmar', 'superieure-des-soeurs-de-sigmar', 'nonne-de-sigmar'] },
   repurgateurs: { meneur: 'capitaine-repurgateur', unites: ['repurgateur-5e', 'pretre-guerrier-5e', 'flagellant-5e', 'fanatique-religieux', 'chien-de-chasse'] },
   'culte-des-possedes': { meneur: 'sorcier-du-chaos', unites: ['possede', 'mutant', 'ame-damnee', 'cultiste-du-chaos', 'gor'] },
   'clan-eshin': { meneur: 'assassin', unites: ['sorcier-eshin', 'vermine-de-choc', 'coureur-nocturne', 'coureur-d-egouts', 'skaven', 'jeune-skaven', 'rat-geant', 'rat-ogre'] },

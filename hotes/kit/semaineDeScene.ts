@@ -14,7 +14,7 @@ import { enLettres } from './enLettres';
 import { aLaSuite } from './ficheDeScene';
 import { esc, majuscule } from './kit';
 import {
-  appelDeScene, attenteDeScene, bourseDeScene, familleDeScene, ligneDeScene, outilsDeScene, pageDeScene, panneauDeScene, piedDeScene, pxDeScene, rondDeScene, scoresDeScene, vieDeScene, type OutilDeScene,
+  appelDeScene, attenteDeScene, bourseDeScene, familleDeScene, ligneDeScene, outilsDeScene, pageDeScene, panneauDeScene, piedDeScene, pucesDeScene, pxDeScene, rondDeScene, scoresDeScene, vieDeScene, type OutilDeScene,
 } from './piecesDeScene';
 
 export interface VueDeLaSemaine {
@@ -32,7 +32,7 @@ export interface VueDeLaSemaine {
 
 const MOTS = {
   chef: 'Votre chef', lieutenant: 'Lieutenant', nommer: 'Nommer un lieutenant', libre: 'Place libre', pasEncore: 'Pas encore', sienne: 'Son occupation cette semaine', leur: 'Leur occupation cette semaine', repos: 'Se reposer',
-  progres: 'Leurs progrès', suivent: 'Ils suivent leur plan', suit: 'Il suit son plan', seuls: 'Leurs progrès vous attendent', banque: 'À la banque', seul: 'À qui donner cet ordre ?', passer: 'Passer la semaine', revenir: 'Revenir au camp',
+  banque: 'À la banque', seul: 'À qui donner cet ordre ?', passer: 'Passer la semaine', revenir: 'Revenir au camp',
 };
 
 /** Ce qui choisit les membres `ids`. */
@@ -52,15 +52,15 @@ export function hommesDeMain(membres: readonly { bete: boolean }[]): string {
   ].join(' et '));
 }
 
-/** Ceux qu'un même ordre rassemble : leurs têtes, leur mission et combien ils sont. */
-const groupe = (hommes: readonly MembreEnSemaine[], choisis: readonly string[], d: DessinsDeLHote): string => {
+/** Ceux qu'un même ordre rassemble : leurs têtes, leur mission et combien ils sont, que le titre dit déjà d'un groupe `seul`. */
+const groupe = (hommes: readonly MembreEnSemaine[], choisis: readonly string[], seul: boolean, d: DessinsDeLHote): string => {
   const ids = hommes.map((m) => m.id), effet = hommes[0].mission?.effet;
-  return `<button type="button" class="gs-groupe" style="--hommes:${hommes.length}" ${choisir(ids)} aria-pressed="${choisis.length > 0 && choisis.every((id) => ids.includes(id))}"><span class="gs-tetes">${hommes.map((m) => rondDeScene(m.id, undefined, d)).join('')}</span><b>${
-    esc(missionDe(hommes[0]))}</b><small>${hommes.length > 1 ? hommesDeMain(hommes) : `${esc(hommes[0].nom)}, seul`}${effet ? `. ${esc(effet)}` : ''}</small></button>`;
+  return `<button type="button" class="gs-groupe" style="--hommes:${hommes.length}" ${choisir(ids)} aria-pressed="${choisis.length > 0 && choisis.every((id) => ids.includes(id))}"${effet ? ` data-bulle="${esc(effet)}"` : ''}><span class="gs-tetes">${hommes.map((m) => rondDeScene(m.id, undefined, d)).join('')}</span><b>${
+    esc(missionDe(hommes[0]))}</b>${hommes.length === 1 ? `<small>${esc(hommes[0].nom)}, seul</small>` : seul ? '' : `<small>${hommesDeMain(hommes)}</small>`}</button>`;
 };
 
-/** Une mission à sa place dans la liste ; sous celle qui est tenue, ce que donne chaque issue et ce qu'il y reste à préciser, `suite`. */
-const ligneDeMission = (m: MissionEnVue, suite = ''): string => ligneDeScene({ nom: m.nom, precision: m.refus === null ? m.effet : null, fermee: m.refus, tenue: m.tenue, attrs: joue(m.jeu) })
+/** Une mission à sa place dans la liste, son effet au survol ; sous celle qui est tenue, son effet, ce que donne chaque issue et ce qu'il y reste à préciser, `suite`. */
+const ligneDeMission = (m: MissionEnVue, suite = ''): string => ligneDeScene({ nom: m.nom, ...(m.tenue ? { precision: m.effet } : { dit: m.effet }), fermee: m.refus, tenue: m.tenue, attrs: joue(m.jeu) })
   + (m.tenue ? `<div class="gs-tenue">${m.issues.map((x) => `<p><b>${esc(x.nom)}</b> : ${esc(x.effet)}</p>`).join('')}${suite}</div>` : '');
 
 /** Le panneau de qui est choisi. */
@@ -86,12 +86,11 @@ function ordres(v: VueDeLaSemaine, d: DessinsDeLHote): string {
   return panneauDeScene({
     titre: plusieurs ? hommesDeMain(choisis) : premier.nom, rang: plusieurs ? undefined : premier.rang, cle,
     sousTitre: plusieurs || premier.px <= 0 ? null : `${premier.px} PX à dépenser`,
-    corps: scoresDeScene(v.commun.scores, 6) + choix.guerison.map((x) => `<p>${esc(x)}</p>`).join('') + `<h3>${plusieurs ? MOTS.leur : MOTS.sienne}</h3>`
+    corps: scoresDeScene(v.commun.scores, 6) + pucesDeScene(choix.maux.map((x) => ({ ...x, mal: true }))) + `<h3>${plusieurs ? MOTS.leur : MOTS.sienne}</h3>`
       + (horsListe ? ligneDeScene({ nom: missionDe(premier), precision: premier.mission?.effet, tenue: true }) + suite : '') + choix.missions.map((m) => ligneDeMission(m, suite)).join('')
       + choix.familles.map((f) => familleDeScene({ groupe: 'semaine', nom: f.nom, combien: f.missions.filter((m) => m.refus === null).length, precision: null, lignes: f.missions.map((m) => ligneDeMission(m, suite)).join(''), ouverte: f.missions.some((m) => m.tenue) })).join('')
       + aLaSuite(choix.banque)
-      + (depots.length ? `<h3>${MOTS.banque}</h3>${depots.map((m) => ligneDeMission(m)).join('')}` : '')
-      + (choix.plan && plusieurs ? `<h3>${MOTS.progres}</h3><p>${choix.plan.suivi ? MOTS.suivent : MOTS.seuls}</p>` : choix.plan?.suivi ? `<p>${MOTS.suit}</p>` : ''),
+      + (depots.length ? `<h3>${MOTS.banque}</h3>${depots.map((m) => ligneDeMission(m)).join('')}` : ''),
     pied: outilsDeScene(outils),
   }, d);
 }
@@ -107,23 +106,23 @@ function panneauDeLaPlace({ candidats }: NominationsEnScene, d: DessinsDeLHote):
   return panneauDeScene({
     titre: MOTS.nommer, sousTitre: MOTS.libre, cle: 'nommer',
     corps: candidats.flatMap((c) => (c.refus === null ? [ligneDeScene({ nom: c.nom, attrs: joue(c.jeu) })] : [])).join('')
-      + (raisons.size ? `<h3>${MOTS.pasEncore}</h3>${[...raisons].map(([raison, noms]) => ligneDeScene({ nom: [...noms].join(', '), fermee: raison })).join('')}` : ''),
+      + (raisons.size ? `<h3>${MOTS.pasEncore}</h3>${[...raisons].map(([raison, noms]) => ligneDeScene({ nom: [...noms].join(', '), precision: raison })).join('')}` : ''),
   }, d);
 }
 
-/** Combien sont prêts à se battre, sur combien. */
-export const pretsAuCombat = (prets: number, membres: number): string => (membres === 1 ? '' : prets === membres ? 'Tous prêts à se battre' : `${prets} sur ${membres} prêt${prets > 1 ? 's' : ''} à se battre`);
+/** Combien sont prêts à se battre, sur combien ; vide quand tous le sont. */
+export const pretsAuCombat = (prets: number, membres: number): string => (prets === membres ? '' : `${prets} sur ${membres} prêt${prets > 1 ? 's' : ''} à se battre`);
 
 export function semaineDeScene(v: VueDeLaSemaine, d: DessinsDeLHote): string {
   const { titre, dates, vivres, argent, cout, meneurs, groupes, prets, alertes, commencee, refus } = v.semaine;
   const hommes = groupes.flat();
   return pageDeScene({
     classe: 'gs-semaine', titre, refus: v.refus,
-    sous: `<p>${[dates, ...(vivres === null ? [] : [`vivres pour ${vivres} jour${vivres > 1 ? 's' : ''}`])].map(esc).join(' · ')}</p>${bourseDeScene({ argent, precision: cout }, d)}`,
+    sous: `<p>${[dates, ...(vivres === null ? [] : [`vivres pour ${vivres} jour${vivres > 1 ? 's' : ''}`])].map(esc).join(' · ')}</p>${bourseDeScene({ argent, precision: cout?.prix, dit: cout?.reste }, d)}`,
     outils: commencee || v.attente ? [] : [{ ...COMMANDES.menu, nom: MOTS.revenir, attrs: 'data-semaine-rester' }],
     corps: `<div class="gs-bande-en-semaine">${rangDeCompagnons(meneurs.map((m) => meneur(m, v.volet !== 'nommer' && v.choisis.length === 1 && v.choisis[0] === m.id, d)).join(''), meneurs.length, 6)}${
-      hommes.length ? `<div class="gs-hommes"><h3>${hommesDeMain(hommes)}</h3><div>${groupes.map((g) => groupe(g, v.choisis, d)).join('')}</div></div>` : ''}</div>
-    <div class="gs-cote">${v.attente ? attenteDeScene(v.attente, d) : `${ordres(v, d)}<div class="gs-pret">${[pretsAuCombat(prets, meneurs.length + hommes.length), ...alertes].filter(Boolean).map((x, i) => `<p${i ? ' class="gs-alerte"' : ''}>${esc(x)}</p>`).join('')}${
+      hommes.length ? `<div class="gs-hommes"><h3>${hommesDeMain(hommes)}</h3><div>${groupes.map((g) => groupe(g, v.choisis, groupes.length === 1, d)).join('')}</div></div>` : ''}</div>
+    <div class="gs-cote">${v.attente ? attenteDeScene(v.attente, d) : `${ordres(v, d)}<div class="gs-pret">${[pretsAuCombat(prets, meneurs.length + hommes.length), ...alertes].filter(Boolean).map((x) => `<p class="gs-alerte">${esc(x)}</p>`).join('')}${
       appelDeScene({ touche: 'Entrée', nom: MOTS.passer, attrs: 'data-semaine-passer', fermee: refus })}</div>`}</div>`,
   });
 }

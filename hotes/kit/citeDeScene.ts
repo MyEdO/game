@@ -67,7 +67,7 @@ function traitsDeLaCite(lieux: readonly LieuDeLaCite[], choisi: string): string 
 
 /** Le geste `g`, à la touche `k` ; le premier qui prend la semaine se joue aussi d'Entrée (`tenue`). */
 const gesteDeLaCite = (g: GesteDeLaCite, k: number, tenue: boolean): string => ligneDeScene({
-  nom: g.nom, touche: String(k + 1), precision: g.refus === null ? g.precision : null, fermee: g.refus, attrs: joue(g.jeu), designe: `${designe('geste', g.id)}${tenue ? ' data-entree' : ''}`, ...(tenue ? { tenue } : {}),
+  nom: g.nom, touche: String(k + 1), precision: g.precision, dit: g.dit, marques: g.marque && `<em>${esc(g.marque)}</em>`, fermee: g.refus, attrs: joue(g.jeu), designe: `${designe('geste', g.id)}${tenue ? ' data-entree' : ''}`, ...(tenue ? { tenue } : {}),
 });
 
 function quartier({ choisi, revenir }: CiteEnScene, remede: GesteDeScene | null, d: DessinsDeLHote): string {
@@ -88,7 +88,7 @@ export const lieuxDeLaCite = ({ cite, chef }: VueDesLieuxDeLaCite, d: DessinsDeL
 
 export function citeDeScene({ cite, fil, outils, bourse, equipe, semaine, rester, remede, attente, refus }: VueDeLaCite, d: DessinsDeLHote): string {
   return `<div class="gs-chrome gs-cite">
-    ${filDeLHistoire(fil, null)}
+    ${filDeLHistoire(fil, null, true)}
     ${bourseDeScene(bourse, d)}
     ${outilsDeScene(outils)}
     ${attente === null ? quartier(cite, remede, d) : attenteDeScene(attente, d)}

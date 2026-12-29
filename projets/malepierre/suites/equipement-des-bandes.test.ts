@@ -1,7 +1,16 @@
 /** Ce que chaque bande de Mordheim a en propre (MyEdO/game#5215) : l'équipement que seule vend la forge de son quartier et
  *  ce qu'il fait, les règles de ses unités, la bourse dont elle part. */
 import { afterEach, describe, expect, it } from 'vitest';
-import { apercuDeLEngagement, engagementDeLaRecrue, entreeDe, fabriqueLocale, fenetreDuJeu, type Combatant, type Id } from '../../../src/noyau';
+import {
+  apercuDeLEngagement,
+  effectifDeLaCompagnie,
+  engagementDeLaRecrue,
+  entreeDe,
+  fabriqueLocale,
+  fenetreDuJeu,
+  type Combatant,
+  type Id,
+} from '../../../src/noyau';
 import { collectionDuCatalogue } from '../../../src/data/schemas/catalogue/catalogue';
 import { trappingsEnVente } from '../../../src/data/schemas/catalogue/objets';
 import { idDuMetier } from '../../../src/data/schemas/catalogue/libelles';
@@ -106,20 +115,18 @@ describe('les règles propres de ses unités', () => {
   });
 
   it.each(AVEC_FORGE.concat('bande-de-mordheim'))('« %s » : son meneur, et lui seul, tient les siens devant la Peur', (id) => {
-    const { partie } = (ouverte = ouvrirLaCampagne(1, [id]));
-    const s = partie.etat();
-    const menent = PROFILS[`recrues-${id}`]!.recrues.map((r, i) => apercuDeLEngagement(engagementDeLaRecrue(partie, s, r, i, id as Id<'faction'>)!, { ...s, prochainId: s.prochainId + i }, fabriqueLocale(`recrue-${i}`))!)
-      .map((h) => !!chefDeGuerreDe(h, s.catalogue, 'resiste'));
-    expect([menent[0], menent.filter(Boolean).length]).toEqual([true, 1]);
+    const s = (ouverte = ouvrirLaCampagne(1, [AVEC_FORGE.find((b) => b !== id)!])).partie.etat();
+    const membres = effectifDeLaCompagnie(s, s.compagnies.find(({ faction: f }) => f === (id as string))!.id);
+    expect(membres.filter((h) => chefDeGuerreDe(h, s.catalogue, 'resiste')).map((h) => h.id)).toEqual([membres[0]!.id]);
   });
 
   it('le Possédé est du Groupe que vise le marteau', () => {
     expect(entreeDe('creatures', 'possede', CATALOGUE)!.grantGroups).toContain('possedes');
   });
 
-  it('les Sœurs comptent trois prêtresses au plus sous leur Matriarche, les Possédés deux mutants et trois gors', () => {
+  it('les Sœurs comptent trois Sœurs supérieures au plus sous leur Matriarche, les Possédés deux mutants et trois gors', () => {
     const combien = (id: Bande, metier: string) => PROFILS[`recrues-${id}`]!.recrues.filter((r) => ('fiche' in r ? r.fiche.ref : r.plan) === metier).length;
-    expect([combien('soeurs-de-sigmar', 'pretre-guerrier-de-sigmar'), combien('culte-des-possedes', 'mutant'), combien('culte-des-possedes', 'gor')]).toEqual([3, 2, 3]);
+    expect([combien('soeurs-de-sigmar', 'superieure-des-soeurs-de-sigmar'), combien('culte-des-possedes', 'mutant'), combien('culte-des-possedes', 'gor')]).toEqual([3, 2, 3]);
   });
 });
 

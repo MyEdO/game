@@ -49,6 +49,7 @@ import {
 } from './compagnies';
 import { chefDeBande, lieutenantsDe, sansCommandement } from './lieutenants';
 import { maxBy } from '../engine/pick';
+import { acquerirTalent } from '../engine/acquisitionTalents';
 import { sansSesGages } from '../engine/gages';
 import { testValue } from '../engine/skills';
 import {
@@ -92,7 +93,7 @@ import type { Pt } from './monde/path';
  * (`blessuresSuivies`),
  * l'occupation des sièges (`chaisesLevees`), les zones d'un combat fini (`zonesDuCombatRendues`) et les sols qu'elles tiennent (`solsRendus`), le meneur désigné qui a quitté le groupe (`meneurParti`), le payeur désigné
  * du panier qui l'a quitté (`payeurParti`), le patron qui a quitté sa place ou qui est mort (`patronsTombes`, sur les
- * Blessures réconciliées), le Destin des gradés (`destinDesGrades`), les Ambitions prises par un héros sorti (`prisesSansPorteur`), les passifs projetés (`passifsProjetesSuivis`) sur le combat et les héros que ces écritures rendent, puis les objets que ces passifs endorment (`objetsSuivis`, ADE3 47 l.67),
+ * Blessures réconciliées), le Destin des gradés (`destinDesGrades`), le Talent du chef (`talentDuChef`), les Ambitions prises par un héros sorti (`prisesSansPorteur`), les passifs projetés (`passifsProjetesSuivis`) sur le combat et les héros que ces écritures rendent, puis les objets que ces passifs endorment (`objetsSuivis`, ADE3 47 l.67),
  * puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les neuf premières rendent : la vision qu'elles changent est celle que le
  * propriétaire va poser.
  */
@@ -103,6 +104,7 @@ export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogu
   const ecriture = { ...objets, ...blessuresSuivies(prev, { ...s, ...objets }), ...(scene !== s.scene ? { scene } : {}), ...meneurParti(prev, s), ...payeurParti(prev, s), ...prisesSansPorteur(prev, s) };
   Object.assign(ecriture, patronsTombes(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, destinDesGrades(prev, { ...s, ...ecriture }));
+  Object.assign(ecriture, talentDuChef(prev, { ...s, ...ecriture }));
   const projetes = passifsProjetesSuivis(prev, { ...s, ...ecriture });
   Object.assign(ecriture, projetes);
   if (Object.keys(projetes).length) Object.assign(ecriture, objetsSuivis(prev, { ...s, ...ecriture }));
@@ -396,6 +398,18 @@ function destinDesGrades(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | nu
   const manque = (h: Combatant): boolean => grades.has(h.id) && !h.dead && (h.fate ?? 0) < garde;
   const ids = [...herosPlaces(s), ...s.battle?.combatants ?? []].filter(manque).map((h) => h.id);
   return ids.length ? ecrireActeur(s, ids, (h) => (manque(h) ? { ...h, fate: garde } : h)) : null;
+}
+
+/** Le Talent que le jeu donne à qui mène une bande (`ReglageDesLieutenants.talentDuChef`), acquis par chaque chef vivant qui ne l'a pas.
+ *  MyEdO/game#5215 */
+function talentDuChef(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> | null {
+  const id = s.reglageDuTour?.lieutenants?.talentDuChef;
+  if (!id || (s.party === prev.party && s.compagnies === prev.compagnies)) return null;
+  const promus = new Map(s.compagnies.flatMap((c) => chefDeBande(s, c.id) ?? []).filter((h) => !h.talents?.some((x) => x.talentId === id)).flatMap((h) => {
+    const promu = { ...h };
+    return acquerirTalent(promu, { id }, catalogueDu(s)) ? [[h.id, promu.talents ?? []] as const] : [];
+  }));
+  return promus.size ? ecrireActeur(s, [...promus.keys()], (h) => ({ ...h, talents: promus.get(h.id) ?? [] })) : null;
 }
 
 /** LES HOMMES DE MAIN D'UN PATRON TOMBÉ, par la même observation que `meneurParti`, sur les héros placés
