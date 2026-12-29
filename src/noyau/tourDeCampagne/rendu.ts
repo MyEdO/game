@@ -8,6 +8,7 @@ import { avecLaReserve, effectifDeLaCompagnie } from '../compagnies';
 import { garanti } from '../../lib/garanti';
 import { ecrireLesMarques } from '../marques';
 import { finirLaVisite } from '../sites';
+import { auCompteurDuMonde } from '../idsDuMonde';
 import type { RapportDeRencontre } from './rencontre';
 import { auGroupeDuMonde, refusDeRendreLaRencontre, gardes, compagniesDe, membresDe } from './rencontre';
 import { mortsDesCompagnies, journaliserLesMorts, avecLeTour } from './journal';
@@ -33,7 +34,8 @@ function reprendreCourage(get: Get, set: Set, ids: readonly IdDeCompagnie[]): vo
   }));
 }
 
-/** Rend au monde de `get` le rapport `rapport` de sa première affaire en attente, jouée dans sa partie dérivée, ceux qu'il ne
+/** Rend au monde de `get` le rapport `rapport` de sa première affaire en attente, jouée dans sa partie dérivée, ses ids neufs à la
+ *  suite de ceux du monde (`auCompteurDuMonde`), ceux qu'il ne
  *  rend pas à leur compagnie retirés (`retirerLesAbsents`). D'une
  *  visite (MyEdO/game#7015) : chaque héros de la réserve de sa compagnie remplacé par celui du rapport, à son logement
  *  et à son rang, les possessions de ses membres vivants remplacées, le compteur d'ids avancé au-delà des ids portés
@@ -45,7 +47,7 @@ function reprendreCourage(get: Get, set: Set, ids: readonly IdDeCompagnie[]): vo
  *  suite de son issue (`suivreLIssue`). Rend le refus (`refusDeRendreLaRencontre`), sans rien écrire ; `null` : le
  *  rapport est rendu. MyEdO/game#5221 */
 export function rendreLaRencontre(get: Get, set: Set, rendu: RapportDeRencontre): RaisonDuRefus | null {
-  const rapport = auGroupeDuMonde(get(), rendu);
+  const rapport = auGroupeDuMonde(get(), auCompteurDuMonde(rendu, get().prochainId));
   const refus = refusDeRendreLaRencontre(get(), rapport);
   if (refus) return refus;
   const monde = get();

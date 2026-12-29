@@ -29,6 +29,7 @@ import type { RencontreClose } from '../../src/hote/rencontre';
 import type { PartieDeCampagne } from '../../src/hote/partieDeCampagne';
 import { AUTO_SLOT, type JeuQuiRelitSesSauvegardes, lireLaSauvegarde } from '../../src/hote/sauvegardes';
 import { type Stockage, avecLaMemoire } from '../../src/lib/stockage';
+import type { BataillesEnFond } from '../../src/hote/bataillesEnFond';
 import type { RosterDuJeu } from '../../src/hote/roster';
 import type { MotsDesCommandes } from '../kit/commandes';
 import { t } from '../../src/i18n';
@@ -94,13 +95,13 @@ function ouvrirLaSeance(jeu: Campagne, section: HTMLElement, lancement: Lancemen
 
 /** La partie du groupe d'un jeu de campagne : son jeu (`jeu`) et sa garde, que lit l'écran titre ; `lancer`, qui l'ouvre
  *  de cet écran ou de celui où mène sa `sortie`, neuve à une graine de `graine` ou de sa `reprise`, `decor` derrière sa fondation, le temps de la `page`, en scène sous les
- *  mots `commandes` qu'elle donne à ses commandes, sinon à l'écran du lieu (`null`), ses personnages gardés au `roster` ; `depuisLaCarte`, qui l'offre au lieu choisi sur la carte. MyEdO/game#7541 */
-export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSesSauvegardes, stockage: Stockage | null, poser: ReturnType<typeof installerLaPage>, graine: () => number, decor: readonly string[], page: AbortSignal, commandes: MotsDesCommandes | null = null, promenade?: Promenade, roster?: RosterDuJeu) {
+ *  mots `commandes` qu'elle donne à ses commandes, sinon à l'écran du lieu (`null`), ses personnages gardés au `roster`, ses batailles sans joueur jouées par `fond` ; `depuisLaCarte`, qui l'offre au lieu choisi sur la carte. MyEdO/game#7541 */
+export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSesSauvegardes, stockage: Stockage | null, poser: ReturnType<typeof installerLaPage>, graine: () => number, decor: readonly string[], page: AbortSignal, commandes: MotsDesCommandes | null = null, promenade?: Promenade, roster?: RosterDuJeu, fond?: BataillesEnFond) {
   const projet = { ...jeu, id: jeu.id + '-joueur' };
   const garde = avecLaMemoire(stockage);
   const reglesEnScene = commandes ? projet.composition.regles : undefined;
   const contexte: Campagne = {
-    campagne, projet, garde, stockage, poser, decor, page, commandes, promenade, roster, reglesEnScene, motDuRetour: commandes?.carte?.revenir ?? t('ecran.enScene.revenir'),
+    campagne, projet, garde, stockage, poser, decor, page, commandes, promenade, roster, fond, reglesEnScene, motDuRetour: commandes?.carte?.revenir ?? t('ecran.enScene.revenir'),
   };
   const depuisLaCarte = (section: HTMLElement, depart: string, nom: string, retour: Retour, autre?: LancementDePartie['reprise']) => {
     const ouvrir = (lancement: LancementDePartie) => { ouvrirLaSeance(contexte, section, lancement, retour, SORTIES.carte); };

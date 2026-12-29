@@ -40,6 +40,7 @@ import { SIGNALEMENT } from '../kit/signalement';
 import { poserLEcran, poserLesCouches } from '../kit/pose';
 import { ligneDeListe, puce } from '../kit/listes';
 import { dansLaChronique, rencontresDuPlan, rencontresDuTour, type PartieDeCampagne, type RencontreDite } from '../../src/hote/partieDeCampagne';
+import { bataillesEnFond, repondreEnFond, type DemandeEnFond, type FilDeFond, type ReponseDuFond } from '../../src/hote/bataillesEnFond';
 import { redigerLEntree } from '../../src/hote/journal';
 import { quandDuMonde } from '../../src/hote/projection';
 import type { IssueDuCombat } from '../../src/hote/combat';
@@ -168,6 +169,8 @@ function ouvrirLaPartieDeLaPage({ ouvrir, jouerLOuverture, jouerLeTour, projeter
 /** Ce que le fil de fond dit à sa page : le rendu de sa demande, `null` quand une erreur l'a interrompue, et ce qu'il
  *  retient pour un signalement. MyEdO/game#7765 */
 interface MessageDuFond { rendu: RenduDeLaPartie | null; retenu: Retenu }
+/** Ce que répond un fil des batailles en fond (`filDeFond`). MyEdO/game#7989 */
+interface MessageDuFilDeFond { enFond: ReponseDuFond }
 
 /** La partie du jeu de campagne `partie` au service de sa page : chaque demande (`DemandeALaPartie`) rend son rendu. */
 export function servirLaPartie(partie: PartieDeCampagne): (demande: DemandeALaPartie) => RenduDeLaPartie {
@@ -215,7 +218,8 @@ export function pageDeCampagne(config: Campagne) {
     if (typeof document !== 'undefined') return demarrerLaPageDeCampagne(page ?? racineDeLaPage(), config, stockage, graine, reseau, vie);
     const servir = servirLaPartie(config.partie);
     const poster = (rendu: RenduDeLaPartie | null) => postMessage({ rendu, retenu: retenuDuFil() } satisfies MessageDuFond);
-    addEventListener('message', ({ data }: MessageEvent<DemandeALaPartie>) => poster(servir(data)));
+    addEventListener('message', ({ data }: MessageEvent<DemandeALaPartie | { enFond: DemandeEnFond }>) => (typeof data === 'object' && 'enFond' in data
+      ? postMessage({ enFond: repondreEnFond(config.partie, data.enFond) } satisfies MessageDuFilDeFond) : poster(servir(data))));
     ecouterLesErreurs(() => poster(null));
   };
 }
@@ -396,7 +400,8 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   const duGroupe = joueurDeCampagne(partie, joueur, stockage, poser, graine, decor, vie, enScene, visites && survol ? {
     destination: (lieu) => visites.get(lieu),
     ouvrir: (visite, retour) => explorer(page, visite, retour),
-  } : undefined, roster && stockage ? { stockage, jeu: roster } : undefined);
+  } : undefined, roster && stockage ? { stockage, jeu: roster } : undefined,
+  typeof Worker === 'undefined' ? undefined : bataillesEnFond(() => filDeFond(adresse), Math.max(1, Math.min(FILS_DE_FOND, navigator.hardwareConcurrency - 1))));
   titrer();
   page.addEventListener('click', (e) => {
     const cible = e.target as Element;
@@ -511,6 +516,23 @@ function explorer(page: HTMLElement, visite: Visite, retour: () => void) {
     },
   };
 }
+
+/** Un fil des batailles en fond (`bataillesEnFond`), lancé depuis le module `adresse`. MyEdO/game#7989 */
+function filDeFond(adresse: string): FilDeFond {
+  const fil = new Worker(adresse, { type: 'module' });
+  return {
+    demander: (enFond) => new Promise((rendre, casser) => {
+      const rompre = () => casser(new Error('Le fil de fond s’est interrompu.'));
+      fil.onmessage = ({ data }: MessageEvent<MessageDuFilDeFond | MessageDuFond>) => ('enFond' in data ? rendre(data.enFond) : rompre());
+      fil.onerror = (e) => { e.preventDefault(); rompre(); };
+      fil.onmessageerror = rompre;
+      fil.postMessage({ enFond });
+    }),
+    couper: () => fil.terminate(),
+  };
+}
+/** Au plus autant de fils des batailles en fond, un cœur laissé à la page. */
+const FILS_DE_FOND = 2;
 
 /** La partie du jeu de campagne `partie` jouée dans un fil de fond, lancé depuis le module `adresse` : chaque demande
  *  lui part, et `rendre` reçoit chaque rendu, dans l'ordre ; sans `Worker` (jsdom), servie sur-le-champ. */

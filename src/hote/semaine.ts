@@ -56,7 +56,7 @@ import { chargeDuMembre } from './charge';
 import { avecCout, type Element, type Jeu } from './elements';
 import { bandeEnScene, groupeEnScene, pretsDuGroupe, type MembreDeLaBande } from './enScene';
 import { jouerLeJeu, jouerLeResultat, lignesSuivantes, type CoupJoue, type PartieDeLHote } from './jouerLeJeu';
-import { rouvrirLaSauvegarde } from './partie';
+import { auNiveau, rouvrirLaSauvegarde } from './partie';
 import type { PartieDeCampagne } from './partieDeCampagne';
 import { choisirSansJoueur, jouerLesGestesAttendus, enjeuDuTest } from './rencontre';
 import { NOM_DE_VERBE } from './verbes.generated';
@@ -330,9 +330,9 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
     fermer();
     impossibles.clear();
     base = etat();
-    const { reglageDuTour } = campagne.contenu;
+    const jeu = auNiveau(campagne.contenu, base.niveau), { reglageDuTour } = jeu;
     apercu = {
-      ...rouvrirLaSauvegarde(snapshotSave(base, ''), { ...campagne.contenu, ...(reglageDuTour ? { reglageDuTour: { ...reglageDuTour, sansEvenements: true } } : {}) }, () => {}, o.jetons.suivant(), { cadence: 'auto', desFixes: false }),
+      ...rouvrirLaSauvegarde(snapshotSave(base, ''), { ...jeu, ...(reglageDuTour ? { reglageDuTour: { ...reglageDuTour, sansEvenements: true } } : {}) }, () => {}, o.jetons.suivant(), { cadence: 'auto', desFixes: false }),
       lignes: 0, jour: null,
     };
     if (!apercu.partie.etat().interlude) ouvrirLInterlude(apercu, null);

@@ -22,6 +22,23 @@ const ID_DU_MONDE = new RegExp(`^(${GENRES_D_ID.join('|')})-(\\d+)$`);
 /** Les ids que le monde laisse à une partie qui joue hors de lui (`reserverDesIds`). MyEdO/game#5325 */
 export const PLAGE_D_IDS = 1_000_000;
 
+/** Le premier rang d'id d'une partie que le monde n'attend pas pour forger ses ids (`auCompteurDuMonde`) : au-delà de tous ceux d'un
+ *  monde. MyEdO/game#7989 */
+export const RANG_HORS_DU_MONDE = 1e12;
+const IDS_HORS_DU_MONDE = new RegExp(`\\b(${GENRES_D_ID.join('|')})-(1\\d{12})\\b`, 'g');
+
+/** `valeur`, clés comprises, les ids qu'une partie a forgés hors du monde (`RANG_HORS_DU_MONDE`) repris à la suite du compteur
+ *  `prochainId`, dans leur ordre. PUR. MyEdO/game#7989 */
+export function auCompteurDuMonde<T>(valeur: T, prochainId: number): T {
+  const enId = (texte: string): string => texte.replace(IDS_HORS_DU_MONDE, (_id, genre: string, rang: string) => `${genre}-${Number(rang) - RANG_HORS_DU_MONDE + prochainId}`);
+  const reprise = (v: unknown): unknown => {
+    if (typeof v === 'string') return enId(v);
+    if (typeof v !== 'object' || v === null) return v;
+    return Array.isArray(v) ? v.map(reprise) : Object.fromEntries(Object.entries(v).map(([cle, x]) => [enId(cle), reprise(x)]));
+  };
+  return reprise(valeur) as T;
+}
+
 /** Le plus grand rang d'id du monde (`idDuGenre`) que `valeur` porte, 0 sans aucun. */
 export function plusGrandRangPorte(valeur: unknown): number {
   if (typeof valeur === 'string') {

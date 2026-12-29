@@ -1,5 +1,5 @@
 /** Les déplacements du groupe, son départ, et qui le mène. */
-import { type Brouillon, type Seance, auJourLeJour, entamee, etat, quitter, table } from './seance';
+import { type Brouillon, type Seance, auJourLeJour, entamee, etat, joueurDe, quitter, table } from './seance';
 import { vueDeGestion } from '../partieDeGestion';
 import { calculer, jouerLeTour, ordonner, poserLeCoup, prendre, tenter } from './tour';
 import { departEnScene, enScene, sansChemin } from '../../../src/hote/enScene';
@@ -12,7 +12,6 @@ import type { Bouton } from '../../../src/hote/elements';
 import { combatOuvert } from '../ecranDeCombat';
 import { rendre } from './rendu';
 import type { coeurARouvrir } from '../../../src/hote/groupe';
-import { ouvrirLaPartieJoueur } from '../../../src/hote/joueurDeCampagne';
 
 /** Le groupe est-il arrivé à la case `pos`, sans que rien ne l'ait retenu en chemin ? */
 const arrive = (seance: Seance, pos: { x: number; y: number }): boolean => {
@@ -121,7 +120,7 @@ export const rouvrir = (seance: Seance, demande: ReturnType<typeof coeurARouvrir
   if ('refus' in demande) throw new Error(demande.refus);
   seance.balade?.controle.fermer();
   seance.o.partie.fermer();
-  seance.joueur = ouvrirLaPartieJoueur(seance.campagne, { depart: seance.depart, graine: demande.graine, coeur, factions: faction === undefined ? undefined : [faction] }, seance.roster);
+  seance.joueur = joueurDe(seance, { depart: seance.depart, graine: demande.graine, coeur, factions: faction === undefined ? undefined : [faction] });
   ({ o: seance.o } = seance.joueur);
   seance.panneau = null;
   seance.journal.length = seance.enVisite.length = 0;

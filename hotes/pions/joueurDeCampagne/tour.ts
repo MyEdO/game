@@ -28,6 +28,7 @@ import { musiqueDeLaTable } from '../../../src/hote/musique';
 import { musique } from '../musique';
 import { apresLaPeinture, dessinsDeLaPage } from '../page';
 import { rendre } from './rendu';
+import type { TravailCede } from '../../../src/hote/bataillesEnFond';
 import { affaireEnAttente, partieFinie } from '../../../src/hote/tour';
 
 /** Ce que dure au moins (ms) un à-coup d'un calcul long du tour : entre deux images de la page à l'écran, ou d'une page
@@ -135,7 +136,7 @@ const suivreLeTour = (seance: Seance) => {
 };
 /** Joue la première affaire du tour en attente : une rencontre aux dés du monde ou, le groupe s'y battant, dans l'écran
  *  de combat, qui en rend l'issue au monde ; ou la visite de site que la page ouvre. MyEdO/game#7024 */
-const jouerLAffaire = function* (seance: Seance): Generator<void, void> {
+const jouerLAffaire = function* (seance: Seance): Generator<TravailCede, void> {
   const r = seance.joueur.affaire(seance.panneau)!;
   if ('siege' in r) return laisserA(seance, r.siege, 'affaire');
   if ('sansJoueur' in r) return poserLeCoup(seance, yield* r.sansJoueur);
@@ -203,7 +204,9 @@ const jouer = (seance: Seance, agir: () => void) => {
     seance.tableEnLigne?.jouee(seance.o);
     seance.engagee ||= commencee(seance) || (seance.joueur.faction() !== undefined && entamee(seance));
     if (!seance.tableEnLigne && seance.engagee && !seance.visite && seance.joueur.sauvegardable()) {
-      ecrireLaSauvegarde(seance.garde, seance.projet, AUTO_SLOT, seance.campagne.sauver(seance.o, new Date().toISOString()));
+      const save = seance.campagne.sauver(seance.o, new Date().toISOString());
+      ecrireLaSauvegarde(seance.garde, seance.projet, AUTO_SLOT, save);
+      if (etat(seance).tourDeCampagne && seance.joueur.avancement() === 'enCampagne') seance.fond?.devancer(save);
     }
   } catch (e) {
     seance.refus = e instanceof Error ? e.message : String(e);
@@ -211,25 +214,30 @@ const jouer = (seance: Seance, agir: () => void) => {
   rendre(seance);
 };
 /** Joue `agir`, un calcul long du tour, une fois peinte la carte qui l'annonce : par à-coups, entre lesquels la page
- *  reste vivante, d'une traite sans `Worker` (jsdom). MyEdO/game#7392 ; MyEdO/game#7689 */
-export const calculer = (seance: Seance, agir: () => Iterator<void, void>) => {
-  let travail: Iterator<void, void> | undefined;
+ *  reste vivante, d'une traite sans `Worker` (jsdom) ; ce qu'il attend d'un fil de fond le suspend. MyEdO/game#7392 ; MyEdO/game#7689 ;
+ *  MyEdO/game#7989 */
+export const calculer = (seance: Seance, agir: () => Iterator<TravailCede, void>) => {
+  let travail: Iterator<TravailCede, void> | undefined;
   seance.calculDu = true;
   if (seance.section.getAttribute('aria-busy') !== 'true') rendre(seance);
   let dessinee = performance.now();
   const suivre = () => {
     const fin = typeof Worker === 'undefined' ? Infinity : performance.now() + A_COUP_MS[document.visibilityState];
-    let suite: (() => void) | null = null;
+    let suite: (() => void) | null = null, attendu: TravailCede = undefined;
     seance.calculDu = false;
     try {
       travail ??= agir();
-      do if (travail.next().done) suite = () => {};
-      while (!suite && performance.now() < fin);
+      do {
+        const pas = travail.next();
+        if (pas.done) suite = () => {};
+        else attendu = pas.value;
+      } while (!suite && !attendu && performance.now() < fin);
     } catch (e) {
       suite = () => { throw e; };
     }
     if (suite) return jouer(seance, suite);
     seance.calculDu = true;
+    if (attendu) return void attendu.then(suivre);
     if (seance.commandes && performance.now() - dessinee > NOUVELLES_MS) {
       rendre(seance);
       dessinee = performance.now();
