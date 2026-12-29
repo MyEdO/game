@@ -30,6 +30,8 @@ import {
   reglerLaReglette,
 } from './ecranDeCombat.testkit';
 import { t } from '../../src/i18n';
+import { apercuSurLaCible, chancesDeLaLigne } from '../../src/noyau';
+import { motsDuCombattant } from '../../src/hote/projection';
 import { retirerLaMain } from './mainDuJoueur';
 import { installerLaPage } from './page';
 import { TETE } from './plateau';
@@ -109,6 +111,22 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       for (const [rang, pion] of rangs) expect(rang).toBe(pion);
       expect(t.racine.querySelectorAll('.pion.camp-heros[data-jeu]:not(.ciblable)')).toHaveLength(0);
       expect(t.racine.querySelectorAll('#ordre [data-jeu]')).toHaveLength(rangs.length);
+    } finally {
+      t.fermer();
+    }
+  });
+
+  it('le survol d’une cible dit les chances du coup, celles de sa fenêtre, sources d’Avantage comprises (MyEdO/game#5215)', () => {
+    const t = ouvrir('manuel');
+    const visee = () => t.racine.querySelector<HTMLElement>('.pion.ciblable[data-bulle*="% de réussir"]');
+    try {
+      jouerAuClic(t.ecran, () => !!t.close() || !!visee());
+      const id = visee()!.dataset.id!, etat = t.etat();
+      const sansVue = { ...etat, battle: { ...etat.battle!, combatants: etat.battle!.combatants.map((c) => (c.id === id ? { ...c, traumas: [{ uid: 'yeux', label: 'Yeux perdus', severity: 'majeur', location: 'tete', crb: true, atteinte: 'yeux', count: 2 }] } : c)) } } as typeof etat;
+      const { target, sources } = apercuSurLaCible(() => sansVue, id)!;
+      const chances = chancesDeLaLigne({ cible: target, jet: null, sources }, etat.catalogue)!;
+      expect(chances, 'prémisse : la source d’Avantage compte').toBeGreaterThan(target);
+      expect(motsDuCombattant(sansVue, id, true)).toContain(`${chances} % de réussir`);
     } finally {
       t.fermer();
     }
