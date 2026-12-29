@@ -595,7 +595,7 @@ describe('Désertion à la relâche à terre ACCORDÉE (MDG 14 l.192-202) — se
   });
 });
 
-it('une perte anonyme prend les marins à intervalle égal depuis le rang tombé, chacun une fois (MDG 14 l.293-302 ; MDG 15 l.161, l.245)', () => {
+it('une perte anonyme prend les marins à intervalle égal depuis le rang tombé, chacun une fois (MDG 14 l.293-302 ; MDG 15 l.160, l.244)', () => {
   const vessel = {
     uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(),
     crew: [{ role: 'timonier', count: 2 }], recueillisSansSolde: [{ role: 'navigateur', count: 1 }],

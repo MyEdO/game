@@ -1,6 +1,6 @@
 /**
  * LES ZONES DES SORTS, jouées par la porte du jeu : ce qu'elles mesurent, ce qu'elles arrêtent et ce qui les défait.
- * VDM 04 l.329-368 ; VDM 06 l.298-340 ; VDM 07 l.467-483 ; VDM 08 l.259-449 ; VDM 10 l.272-286 ; LDB 42 l.33 ; LDB 43 l.208 ; LDB 47 l.150, l.463 ; LDB 48 l.820 ;
+ * VDM 04 l.329-368 ; VDM 06 l.298-340 ; VDM 07 l.467-483 ; VDM 08 l.259-449 ; VDM 10 l.271-285 ; LDB 42 l.33 ; LDB 43 l.208 ; LDB 47 l.150, l.463 ; LDB 48 l.820 ;
  * DSLF 079 l.45-61 ; ISS 12 l.9 ; CRB 072 l.35
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -161,12 +161,12 @@ describe('Les dimensions d’une zone', () => {
     expect(lignes(c(['longueur'], 0)).length).toBeGreaterThan(lignes(c([], 0)).length);
   });
 
-  it('Tempête de flammes : haute de 2 mètres, qui vole plus haut passe, et chaque +2 DR élève la colonne (VDM 10 l.522)', () => {
+  it('Tempête de flammes : haute de 2 mètres, qui vole plus haut passe, et chaque +2 DR élève la colonne (VDM 10 l.521)', () => {
     const passe = (prises: string[], m: number) => atteint(lancer(auCombat(E('e', 12, EN_VOL(m))), 'tempete-de-flammes', { en: { x: 6, y: 4 }, prises }), 'e', 6);
     expect([passe([], 0), passe([], 1), passe([], 2), passe(['taille'], 2), passe(['taille'], 4)]).toEqual([false, false, true, false, true]);
   });
 
-  it('Mur de feu : haut d’1 mètre, il ne brûle pas qui le survole (VDM 10 l.494)', () => {
+  it('Mur de feu : haut d’1 mètre, il ne brûle pas qui le survole (VDM 10 l.493)', () => {
     const enFlammes = (m: number) => { const c = lancer(auCombat(E('e', 8, EN_VOL(m))), 'mur-de-feu', { en: { x: 5, y: 4 } }); mener(c, 'e', 3, 99); return stacks(c.qui('e'), 'en-flammes', CAT) > 0; };
     expect([enFlammes(0), enFlammes(1)]).toEqual([true, false]);
   });
@@ -232,7 +232,7 @@ describe('Une zone qui vaut une Structure', () => {
 });
 
 describe('Ce qui protège d’une zone et ce qui la chasse', () => {
-  it.each([['un mur', { walls: Array.from({ length: 12 }, (_x, y) => ({ x: 10, y, side: 'E', material: { id: 'pierre' } })) }, true], ['un tonneau', { entities: [{ id: 't', kind: 'prop', decor: { id: 'tonneau' }, pos: { x: 11, y: 4 } }] }, false]] as const)('Blizzard ardent d’Ygethmor : derrière %s (VDM 10 l.280)', (_, plus, sauf) => {
+  it.each([['un mur', { walls: Array.from({ length: 12 }, (_x, y) => ({ x: 10, y, side: 'E', material: { id: 'pierre' } })) }, true], ['un tonneau', { entities: [{ id: 't', kind: 'prop', decor: { id: 'tonneau' }, pos: { x: 11, y: 4 } }] }, false]] as const)('Blizzard ardent d’Ygethmor : derrière %s (VDM 10 l.279)', (_, plus, sauf) => {
     const combat = auCombat(E('e', 12), E('nu', 9));
     scene(combat, plus as never);
     const c = lancer(combat, 'blizzard-ardent-d-ygethmor', { en: { x: 8, y: 4 }, de: RATE });

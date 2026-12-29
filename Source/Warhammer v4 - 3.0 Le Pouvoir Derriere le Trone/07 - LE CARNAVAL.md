@@ -92,22 +92,22 @@ Courir à travers une foule n'est pas chose aisée, mais les Personnages seront 
 
 Au début de chaque Round, tout personnage concerné (y compris les PNJ), lance un 1d10 pour déterminer la densité de la foule, mais vous pouvez choisir l'état de cette foule si l'endroit où elle se trouve est souvent très peuplé, ou à l'inverse, désert.
 
-| d10  | État de la foule  | Vitesse de déplacement max          |  |  |  |
-|------|-------------------|-------------------------------------|--|--|--|
-| 1-4  | Très bondée       | Moitié de la vitesse de marche (+0) |  |  |  |
-| 5-8  | Bondée            | Marche (-10)                        |  |  |  |
-| 9-10 | Légèrement bondée | Course (-20)                        |  |  |  |
+| d10  | État de la foule  | Vitesse de déplacement max          |
+|------|-------------------|-------------------------------------|
+| 1-4  | Très bondée       | Moitié de la vitesse de marche (+0) |
+| 5-8  | Bondée            | Marche (-10)                        |
+| 9-10 | Légèrement bondée | Course (-20)                        |
 
 Les résultats de ces lancers de dés, ou du choix que vous avez fait, indiquent la vitesse de déplacement maximale : il est toujours possible de se déplacer plus lentement, mais jamais d'aller au-delà de cette limite. Pour se déplacer, chaque Personnage doit faire un Test d'**Athlétisme** avec le malus approprié correspondant à la vitesse de déplacement qu'il effectue.
 
 Si le Test échoue, reportez-vous au tableau suivant :
 
-| Niveau d'échec          | Résultat | Effet                                                                         |  |  |
-|-------------------------|----------|-------------------------------------------------------------------------------|--|--|
-| Échec Minime            | Gêné     | Pas de déplacement possible<br>au tour suivant.                               |  |  |
-| Échec                   | Bloqué   | Pas de déplacement possible<br>pour les deux prochains tours.                 |  |  |
-| Échec<br>Impressionnant | Trébuche | Le Personnage gagne l'État<br>À Terre                                         |  |  |
-| Échec<br>Stupéfiant     |          | Collision violente* Le Personnage gagne l'État À<br>Terre et perd 1 Blessure. |  |  |
+| Niveau d'échec          | Résultat | Effet                                                                         |
+|-------------------------|----------|-------------------------------------------------------------------------------|
+| Échec Minime            | Gêné     | Pas de déplacement possible<br>au tour suivant.                               |
+| Échec                   | Bloqué   | Pas de déplacement possible<br>pour les deux prochains tours.                 |
+| Échec<br>Impressionnant | Trébuche | Le Personnage gagne l'État<br>À Terre                                         |
+| Échec<br>Stupéfiant     |          | Collision violente* Le Personnage gagne l'État À<br>Terre et perd 1 Blessure. |
 
 \* Si le MJ le souhaite, une crise de colère peut éclater, où le Personnage à terre sera accusé d'être responsable de la collision.
 
@@ -224,9 +224,9 @@ ANTONIA FIEGLING - RANÇONNEUR HUMAIN (BRONZE
 
 5)
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|--|
-| 4 | 35 | 26 | 31 | 40 | 33 | 35 | 35  | 31  | 22 | 26  | 13 |  |  |  |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 35 | 26 | 31 | 40 | 33 | 35 | 35  | 31  | 22 | 26  | 13 |
 
 **Compétences :** Calme 32, Charme 36, Corps à corps (Base 45, Bagarre 45), Discrétion (Urbaine) 45, Esquive 45, Intimidation 45, Résistance 50, Résistance à l'alcool 45, Savoir (Middenheim) 41, Subornation 36
 
@@ -242,9 +242,9 @@ Bruno est assez grand pour sembler imposant pour la plupart de ses concitoyens. 
 
 #### BRUNO HANSGORP - COUPE-JARRET HUMAIN (BRONZE 3)
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| 4 | 45 | 25 | 55 | 54 | 41 | 38 | 28  | 25  | 25 | 28  | 17 |  |  |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 45 | 25 | 55 | 54 | 41 | 38 | 28  | 25  | 25 | 28  | 17 |
 
 **Compétences :** Calme 35 , Corps à corps (Bagarre) 60, Intimidation 75, Résistance 66, Résistance à l'alcool 74, Savoir (Middenheim) 27
 
@@ -283,10 +283,10 @@ Si le groupe se range du côté du Karl, celui-ci deviendra un allié utile. Tr�
 
 Karl est un orphelin, de taille et de corpulence moyenne, avec des cheveux auburn coupé court et des yeux noisette. Il vit dans un taudis en ruine avec les autres membres de sa bande. Karl est un ado débrouillard, cynique et très mature pour son âge. C'est un vrai survivant, digne de confiance et capable de tenir des secrets, si on le paye suffisamment.
 
-|   | KARL MATTHAUS - VOLEUR HUMAIN (BRONZE 1*) |    |    |    |    |    |     |     |    |     |    |  |  |  |
-|---|-------------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| M | CC                                        | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-| 4 | 22                                        | 35 | 25 | 33 | 41 | 38 | 42  | 33  | 35 | 38  | 11 |  |  |  |
+|   | KARL MATTHAUS - VOLEUR HUMAIN (BRONZE 1*) |    |    |    |    |    |     |     |    |     |    |
+|---|-------------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                                        | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4 | 22                                        | 35 | 25 | 33 | 41 | 38 | 42  | 33  | 35 | 38  | 11 |
 
 **Compétences :** Athlétisme 42, Calme 40, Discrétion (Urbaine) 48, Escalade 54, Esquive 48, Intuition 51, Projectiles (Fronde) 45, Résistance 38
 
@@ -391,19 +391,19 @@ de 2 sous de cuivre à 10 pistoles d'argent, selon la qualité, voire la simple 
 
 V
 
-| LE STADE BERNABAU          |                          |                                      |  |  |
-|----------------------------|--------------------------|--------------------------------------|--|--|
-| Jour<br>Heure<br>Spectacle |                          |                                      |  |  |
-| Wellentag                  | 16h – 17h                | Combats de minotaures                |  |  |
-| Aubentag                   | 16h – 17h                | Combats de minotaures                |  |  |
-| Marktag                    | Midi – 13h               | Les Cracheurs de feu de<br>Carroburg |  |  |
-| Marktag                    | 16h – 17h                | Combats de minotaures                |  |  |
-| Backertag                  | Midi – 13h               | Les Cracheurs de feu de<br>Carroburg |  |  |
-| Backertag                  | 15h – 17h &<br>18h – 20h | Quarts de finale de<br>Snotball      |  |  |
-| Bezahltag                  | Midi – 13h               | Les Cracheurs de feu de<br>Carroburg |  |  |
-| Bezahltag                  | 15h – 17h &<br>18h – 20h | Quarts de Finale de<br>Snotball      |  |  |
-| Konigstag                  | 14h – 16h &<br>17h – 19h | Demi-finales de<br>Snotball          |  |  |
-| Angestag                   | 14h – 16h                | Finale de la Coupe de<br>Snotball    |  |  |
+| LE STADE BERNABAU          |                          |                                      |
+|----------------------------|--------------------------|--------------------------------------|
+| Jour<br>Heure<br>Spectacle |                          |                                      |
+| Wellentag                  | 16h – 17h                | Combats de minotaures                |
+| Aubentag                   | 16h – 17h                | Combats de minotaures                |
+| Marktag                    | Midi – 13h               | Les Cracheurs de feu de<br>Carroburg |
+| Marktag                    | 16h – 17h                | Combats de minotaures                |
+| Backertag                  | Midi – 13h               | Les Cracheurs de feu de<br>Carroburg |
+| Backertag                  | 15h – 17h &<br>18h – 20h | Quarts de finale de<br>Snotball      |
+| Bezahltag                  | Midi – 13h               | Les Cracheurs de feu de<br>Carroburg |
+| Bezahltag                  | 15h – 17h &<br>18h – 20h | Quarts de Finale de<br>Snotball      |
+| Konigstag                  | 14h – 16h &<br>17h – 19h | Demi-finales de<br>Snotball          |
+| Angestag                   | 14h – 16h                | Finale de la Coupe de<br>Snotball    |
 
 #### **Les Combats de minotaures (Wellentag, Aubentag, Marktag, de 16h à 17h)**
 
@@ -516,44 +516,44 @@ Tout comme pour les Combats de minotaures, beaucoup d'argent changera de main au
 
 ### RENCONTRES, COTES ET RÉSULTATS DU TOURNOI DE MIDDENBALL
 
-| Jour                                                                                                                                                                                                    | Tour                                  | Heure                                                                                                   | Équipe 1 (cote)                         | Équipe 2 (cote)                                                           | Résultat |  |  |
-|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------|---------------------------------------------------------------------------------------------------------|-----------------------------------------|---------------------------------------------------------------------------|----------|--|--|
-| Backertag                                                                                                                                                                                               | Quarts de finale                      | 15h — 17h                                                                                               | Les Diligences du Loup courant (3:2)    | Les Diligences de la Tour du Roc (2:1)                                    | 1 — 0    |  |  |
-| PNJ présent                                                                                                                                                                                             |                                       | Maximillian von Genscher                                                                                |                                         |                                                                           |          |  |  |
-| Backertag                                                                                                                                                                                               | Quarts de finale                      | 18h — 20h                                                                                               | Les Charretiers de Bergsburg (1:7)      | Les Tailleurs & Tisserands de<br>Middenheim (6:1)                         | 2 — 1    |  |  |
-| PNJ présents                                                                                                                                                                                            | Rallane Lafarel, Gotthard Wallenstein |                                                                                                         |                                         |                                                                           |          |  |  |
-| Bezahltag                                                                                                                                                                                               | Quarts de finale                      | 15h — 17h                                                                                               | Les Menuisiers de Middenheim (10:1)     | Les AltquEst (1:13)                                                       | 0 — 5    |  |  |
-| PNJ présents                                                                                                                                                                                            |                                       | Dieter Schmiedehammer, Gotthard Wallenstein, Luigi Pavarotti                                            |                                         |                                                                           |          |  |  |
-| Bezahltag                                                                                                                                                                                               | Quarts de finale                      | 18h — 20h                                                                                               |                                         | Les Éreinteurs de la Porte Sud (2:7) Les Forestiers de Beeckerhoven (6:1) | 2 — 1    |  |  |
-| PNJ présents                                                                                                                                                                                            |                                       | Ulric Schutzmann, Maximillian von Genscher, Allavandrel Fanmaris, Gotthard Wallenstein, Luigi Pavarotti |                                         |                                                                           |          |  |  |
-| Konigstag                                                                                                                                                                                               | Demi-finales                          | 14h — 16h                                                                                               | Les Diligences du Loup courant (5:1)    | Les AltquEst (2:3)                                                        | 1 — 3    |  |  |
-| PNJ présents                                                                                                                                                                                            |                                       | Allavandrel Fanmaris, Gotthard Wallenstein                                                              |                                         |                                                                           |          |  |  |
-| Konigstag                                                                                                                                                                                               | Demi-finales                          | 17h — 19h                                                                                               | Les Charretiers de Bergsburg (2:3)      | Les Éreinteurs de la Porte Sud (Égales)                                   | 0 — 1    |  |  |
-| PNJ présents                                                                                                                                                                                            |                                       | Dieter Schmiedehammer, Johann Schwermutt, Gotthard Wallenstein, Luigi Pavarotti                         |                                         |                                                                           |          |  |  |
-| Angestag                                                                                                                                                                                                | Finale                                | 14h - 16h                                                                                               | Les Éreinteurs de la Porte Sud (Égales) | Les AltquEst (3:2)                                                        | 2 — 3    |  |  |
-| Dieter Schmiedehammer, Rallane Lafarel, Ulric Schutzmann, Johann Schwermutt, Maximillian von Genscher,<br>PNJ présents<br>Natasha Sinnlich, Allavandrel Fanmaris, Gotthard Wallenstein, Luigi Pavarotti |                                       |                                                                                                         |                                         |                                                                           |          |  |  |
+| Jour                                                                                                                                                                                                    | Tour                                  | Heure                                                                                                   | Équipe 1 (cote)                         | Équipe 2 (cote)                                                           | Résultat |
+|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------|---------------------------------------------------------------------------------------------------------|-----------------------------------------|---------------------------------------------------------------------------|----------|
+| Backertag                                                                                                                                                                                               | Quarts de finale                      | 15h — 17h                                                                                               | Les Diligences du Loup courant (3:2)    | Les Diligences de la Tour du Roc (2:1)                                    | 1 — 0    |
+| PNJ présent                                                                                                                                                                                             |                                       | Maximillian von Genscher                                                                                |                                         |                                                                           |          |
+| Backertag                                                                                                                                                                                               | Quarts de finale                      | 18h — 20h                                                                                               | Les Charretiers de Bergsburg (1:7)      | Les Tailleurs & Tisserands de<br>Middenheim (6:1)                         | 2 — 1    |
+| PNJ présents                                                                                                                                                                                            | Rallane Lafarel, Gotthard Wallenstein |                                                                                                         |                                         |                                                                           |          |
+| Bezahltag                                                                                                                                                                                               | Quarts de finale                      | 15h — 17h                                                                                               | Les Menuisiers de Middenheim (10:1)     | Les AltquEst (1:13)                                                       | 0 — 5    |
+| PNJ présents                                                                                                                                                                                            |                                       | Dieter Schmiedehammer, Gotthard Wallenstein, Luigi Pavarotti                                            |                                         |                                                                           |          |
+| Bezahltag                                                                                                                                                                                               | Quarts de finale                      | 18h — 20h                                                                                               |                                         | Les Éreinteurs de la Porte Sud (2:7) Les Forestiers de Beeckerhoven (6:1) | 2 — 1    |
+| PNJ présents                                                                                                                                                                                            |                                       | Ulric Schutzmann, Maximillian von Genscher, Allavandrel Fanmaris, Gotthard Wallenstein, Luigi Pavarotti |                                         |                                                                           |          |
+| Konigstag                                                                                                                                                                                               | Demi-finales                          | 14h — 16h                                                                                               | Les Diligences du Loup courant (5:1)    | Les AltquEst (2:3)                                                        | 1 — 3    |
+| PNJ présents                                                                                                                                                                                            |                                       | Allavandrel Fanmaris, Gotthard Wallenstein                                                              |                                         |                                                                           |          |
+| Konigstag                                                                                                                                                                                               | Demi-finales                          | 17h — 19h                                                                                               | Les Charretiers de Bergsburg (2:3)      | Les Éreinteurs de la Porte Sud (Égales)                                   | 0 — 1    |
+| PNJ présents                                                                                                                                                                                            |                                       | Dieter Schmiedehammer, Johann Schwermutt, Gotthard Wallenstein, Luigi Pavarotti                         |                                         |                                                                           |          |
+| Angestag                                                                                                                                                                                                | Finale                                | 14h - 16h                                                                                               | Les Éreinteurs de la Porte Sud (Égales) | Les AltquEst (3:2)                                                        | 2 — 3    |
+| Dieter Schmiedehammer, Rallane Lafarel, Ulric Schutzmann, Johann Schwermutt, Maximillian von Genscher,<br>PNJ présents<br>Natasha Sinnlich, Allavandrel Fanmaris, Gotthard Wallenstein, Luigi Pavarotti |                                       |                                                                                                         |                                         |                                                                           |          |
 
 
 # **LE COLLÈGE ROYAL DE MUSIQUE**
 
-| Jour      | Heure        | Spectacle                                                         |  |  |
-|-----------|--------------|-------------------------------------------------------------------|--|--|
-| Wellentag | 14h – 17h    | Déclamations des Bardes et des<br>Poètes                          |  |  |
-| Wellentag | 19h – 22h    | Récitals d'opéra                                                  |  |  |
-| Aubentag  | 16h – 18h    | Déclamations des Bardes et des<br>Poètes                          |  |  |
-| Aubentag  | 19h – 22h    | Opéra, « Le Barbare de Vessile »                                  |  |  |
-| Marktag   | 14h – 16h    | Chorale de la Vallée des nains                                    |  |  |
-| Marktag   | 16h – 18h    | Déclamations des Bardes et des<br>Poètes                          |  |  |
-| Marktag   | 19h – 22h    | Opéra, « Le Barbare de Vessile »                                  |  |  |
-| Backertag | 15h – 17h    | Chorale de la Vallée des nains                                    |  |  |
-| Backertag | 19h – 22h    | Opéra, « Le Barbare de Vessile »                                  |  |  |
-| Bezahltag | 15h – 17h    | Chansons galantes par les<br>ménestrels elfes                     |  |  |
-| Bezahltag | 19h – 22h    | Opéra, « Le Barbare de Vessile »                                  |  |  |
-| Konigstag | 14h – 16h    | Le chœur liturgique luccinien de<br>castrats de Giuseppe Pastrami |  |  |
-| Konigstag | 19h – 22h    | Opéra, « Le Barbare de Vessile »                                  |  |  |
-| Angestag  | 14h – 16h    | Le chœur liturgique luccinien de<br>castrats de Giuseppe Pastrami |  |  |
-| Angestag  | 18h – Minuit | Opéra, « L'Anneau des<br>Unberogens » (Partie 1)                  |  |  |
-| Festag    | 18h – Minuit | Opéra, « L'Anneau des<br>Unberogens »(Partie 2)                   |  |  |
+| Jour      | Heure        | Spectacle                                                         |
+|-----------|--------------|-------------------------------------------------------------------|
+| Wellentag | 14h – 17h    | Déclamations des Bardes et des<br>Poètes                          |
+| Wellentag | 19h – 22h    | Récitals d'opéra                                                  |
+| Aubentag  | 16h – 18h    | Déclamations des Bardes et des<br>Poètes                          |
+| Aubentag  | 19h – 22h    | Opéra, « Le Barbare de Vessile »                                  |
+| Marktag   | 14h – 16h    | Chorale de la Vallée des nains                                    |
+| Marktag   | 16h – 18h    | Déclamations des Bardes et des<br>Poètes                          |
+| Marktag   | 19h – 22h    | Opéra, « Le Barbare de Vessile »                                  |
+| Backertag | 15h – 17h    | Chorale de la Vallée des nains                                    |
+| Backertag | 19h – 22h    | Opéra, « Le Barbare de Vessile »                                  |
+| Bezahltag | 15h – 17h    | Chansons galantes par les<br>ménestrels elfes                     |
+| Bezahltag | 19h – 22h    | Opéra, « Le Barbare de Vessile »                                  |
+| Konigstag | 14h – 16h    | Le chœur liturgique luccinien de<br>castrats de Giuseppe Pastrami |
+| Konigstag | 19h – 22h    | Opéra, « Le Barbare de Vessile »                                  |
+| Angestag  | 14h – 16h    | Le chœur liturgique luccinien de<br>castrats de Giuseppe Pastrami |
+| Angestag  | 18h – Minuit | Opéra, « L'Anneau des<br>Unberogens » (Partie 1)                  |
+| Festag    | 18h – Minuit | Opéra, « L'Anneau des<br>Unberogens »(Partie 2)                   |
 
 <span id="page-72-0" data-folio="70"></span>#### **Les Déclamations des Bardes et des Poètes (Wellentag, de 14h à 17h, Aubentag & Marktag, de 16h à 18h)**
 
@@ -813,17 +813,17 @@ Le tournoi se déroule dans la joie et la bonne humeur, les tapes dans le dos et
 
 La cible est de taille normale et les Personnages peuvent viser, s'ils y pensent. À 30 m de distance, les Tests de **Projectiles (Arc)** seront **Intermédiaire (+0)**, ou **Complexe (-10)** avec un arc court. Ajoutez un bonus de +20 au tir si le Personnage a pensé à utiliser une action pour viser. Voir le tableau des *Résultats du tir à l'arc* pour déterminer le nombre de points qu'un tireur a marqués.
 
-| RÉSULTATS DU TIR À L'ARC |                                                                                                             |        |                                                                                                                                                                                                                       |  |  |  |  |  |  |
-|--------------------------|-------------------------------------------------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--|--|--|--|--|--|
-| DR                       | Résultat                                                                                                    | Points | Réaction de la foule                                                                                                                                                                                                  |  |  |  |  |  |  |
-| +6 ou<br>davantage       | Dans le mille !                                                                                             | 100    | Un moment de<br>silence, suivi par<br>des acclamations<br>retentissantes                                                                                                                                              |  |  |  |  |  |  |
-| +4 à +5                  | Rouge                                                                                                       | 90     | Acclamations                                                                                                                                                                                                          |  |  |  |  |  |  |
-| +2 à +3                  | Jaune                                                                                                       | 60     | Applaudissements polis                                                                                                                                                                                                |  |  |  |  |  |  |
-| +0 à +1                  | Bleu                                                                                                        | 40     | Indifférence                                                                                                                                                                                                          |  |  |  |  |  |  |
-| -1 à -0                  | Vert                                                                                                        | 20     | Indifférence                                                                                                                                                                                                          |  |  |  |  |  |  |
-| -2 à -3                  | La flèche ne<br>touche aucun<br>cercle                                                                      | 0      | Indifférence                                                                                                                                                                                                          |  |  |  |  |  |  |
-| -4 à -5                  | Le tir n'atteint<br>même pas la cible                                                                       | 0      | Huées, 10% de chance<br>qu'un malotru lance son<br>reste de bière sur le tireur                                                                                                                                       |  |  |  |  |  |  |
-| -6 ou<br>moins           | Le tir se perd<br>dans le décor,<br>brise quelque<br>chose ou se plante<br>dans la jambe<br>d'un spectateur | 0      | Éclats de rire et vague de<br>consternation, le participant<br>sera publiquement humilié<br>pour le restant du Carnaval,<br>en plus de devoir payer<br>une amende (1d10 sous<br>de cuivre) pour couvrir les<br>Dégâts |  |  |  |  |  |  |
+| RÉSULTATS DU TIR À L'ARC |                                                                                                             |        |                                                                                                                                                                                                                       |
+|--------------------------|-------------------------------------------------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| DR                       | Résultat                                                                                                    | Points | Réaction de la foule                                                                                                                                                                                                  |
+| +6 ou<br>davantage       | Dans le mille !                                                                                             | 100    | Un moment de<br>silence, suivi par<br>des acclamations<br>retentissantes                                                                                                                                              |
+| +4 à +5                  | Rouge                                                                                                       | 90     | Acclamations                                                                                                                                                                                                          |
+| +2 à +3                  | Jaune                                                                                                       | 60     | Applaudissements polis                                                                                                                                                                                                |
+| +0 à +1                  | Bleu                                                                                                        | 40     | Indifférence                                                                                                                                                                                                          |
+| -1 à -0                  | Vert                                                                                                        | 20     | Indifférence                                                                                                                                                                                                          |
+| -2 à -3                  | La flèche ne<br>touche aucun<br>cercle                                                                      | 0      | Indifférence                                                                                                                                                                                                          |
+| -4 à -5                  | Le tir n'atteint<br>même pas la cible                                                                       | 0      | Huées, 10% de chance<br>qu'un malotru lance son<br>reste de bière sur le tireur                                                                                                                                       |
+| -6 ou<br>moins           | Le tir se perd<br>dans le décor,<br>brise quelque<br>chose ou se plante<br>dans la jambe<br>d'un spectateur | 0      | Éclats de rire et vague de<br>consternation, le participant<br>sera publiquement humilié<br>pour le restant du Carnaval,<br>en plus de devoir payer<br>une amende (1d10 sous<br>de cuivre) pour couvrir les<br>Dégâts |
 
 Chaque jour du tournoi, il y a 1d10+10 PNJ qui tentent leur chance, en plus d'Allavandrel, ainsi que 8d10 spectateurs. Les Personnages doivent faire leurs lancers. Pour gagner du temps sur les lancers des PNJ, sauf pour Allavandrel et Rallane, vous pouvez utiliser la séquence de résultats suivante pour une journée de compétition.
 

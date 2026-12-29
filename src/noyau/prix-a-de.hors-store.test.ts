@@ -1,7 +1,7 @@
 /**
  * Le prix d'un nœud `choix` qui DÉFINIT sa valeur liée (`{ tire, de }`, MyEdO/game#5489) : son dé passe par la porte des
  * dés de monde au départ du Flow (`lierLesTirages`), le choix s'offre au montant tiré, se refuse quand ses payeurs ne le
- * couvrent pas (la branche « non » se joue), et le « oui » le débite par `payerLePrix`. MDG 15 l.245
+ * couvrent pas (la branche « non » se joue), et le « oui » le débite par `payerLePrix`. MDG 15 l.244
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';

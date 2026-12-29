@@ -60,7 +60,7 @@ const distanceDite = (p: { distance: number; escapeAt: number }): PlayerText =>
  * aucune prose écrite au call-site (cliquet 3, `player-text-ratchet.test.ts`), et un test ne s'exempte
  * pas d'une règle qu'il sert. */
 const JEU_OPTION = 'Bras de fer', HEROS = 'Sigrid', ADVERSAIRE = 'Brandt';
-/** La rangée de la table de changement de cap qu'une dérive tire (MDG 13 l.322-331). */
+/** La rangée de la table de changement de cap qu'une dérive tire (MDG 13 l.321-330). */
 const RANGEE_DE_CAP = 'Le navire pique vers la côte.';
 const CAMP_MIEN = 'les Assiégeants', CAMP_SIEN = 'les Assiégés';
 
@@ -319,8 +319,8 @@ const V8C3: Site[] = [
     apres: refLabel('skills', { id: 'survie-en-exterieur' }),
   },
   {
-    // CORRIGÉ (micro-passe) : la clé rendait « babord » ; MDG 13 l.322 écrit « bâbord ».
-    site: 'hote/journal.ts — changement de cap (CÔTÉ de dérive lu au catalogue, MDG 13 l.322)',
+    // CORRIGÉ (micro-passe) : la clé rendait « babord » ; MDG 13 l.321 écrit « bâbord ».
+    site: 'hote/journal.ts — changement de cap (CÔTÉ de dérive lu au catalogue, MDG 13 l.321)',
     avant: `Changement de cap (dérive ${'bâbord'}) : ${RANGEE_DE_CAP}`,
     apres: redigerLEntree(entreeDeDonnee({ category: 'seaNavigation', id: 'seaNavigation' }, { nature: 'changementDeCap', cote: 'babord', rangee: dataLabel(RANGEE_DE_CAP) }))!,
   },
@@ -344,13 +344,13 @@ const V8C4: Site[] = [
   },
   {
     // DIVERGENCE PAR LIVRE PRÉSERVÉE : la barque fluviale a des « rames » (MSRC 7 l.56), le navire
-    // de mer des « avirons » (MDG 13 l.575-582). La localisation est commune, le document fluvial se nomme.
+    // de mer des « avirons » (MDG 13 l.573-580). La localisation est commune, le document fluvial se nomme.
     site: 'critiques-de-coque.json — les Critiques fluviaux des « avirons » se disent « Rames » (MSRC 7 l.56)',
     avant: 'Critiques fluviaux — Rames',
     apres: dataLabel(entreeDe('critiquesDeCoque', 'navire-fluvial-avirons', catalogueDuBanc())?.label),
   },
   {
-    site: 'localisations-de-coque.json — la MÊME Localisation en MER reste « avirons » (MDG 13 l.575-582)',
+    site: 'localisations-de-coque.json — la MÊME Localisation en MER reste « avirons » (MDG 13 l.573-580)',
     avant: 'avirons',
     apres: refLabel('localisationsDeCoque', { id: 'avirons' }),
   },
@@ -414,7 +414,7 @@ const V8C5: Site[] = [
     apres: traitArgSkeleton({ indice: { label: 'Indice' }, specsSource: 'damageTypes', range: true })!,
   },
   {
-    site: 'hote/document.ts — la coque coule corps et biens (MDG 13 l.674)',
+    site: 'hote/document.ts — la coque coule corps et biens (MDG 13 l.672)',
     avant: `${'La Mouette'} sombre corps et biens.`,
     apres: t('wreck.sinks', { ship: 'La Mouette' }),
   },

@@ -1,7 +1,7 @@
 /**
  * Les ACTES RECONNUS d'un porteur (`acteReconnuSchema`) : ce qu'un fait accompli vérifie, et la période où il a déjà payé.
  * PUR ; lu par la Motivation, par les commandements et par les pénitences (`noyau/triggeredEffects.ts`, `infractionsDuGeste`).
- * LDB 17 l.81-83 ; LDB 40 l.25-31, l.100
+ * LDB 17 l.81-83 ; LDB 40 l.25-31, l.97
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { buildActorView } from './actorView';
@@ -52,7 +52,7 @@ export function acteVise(acte: Omit<ActeReconnu, 'cle' | 'uneFoisPar'>, c: Comba
 export const cleDuConsentement = (cle: string, victime: Pick<Combatant, 'id'> | undefined): string => (victime ? `${cle}@${victime.id}` : cle);
 
 /** Pourquoi un coup, ou une arme prise en main, n'attend pas la porte d'infraction (`sansChoix`) : la frappe passive que la règle
- *  porte sans offrir d'y renoncer (LDB 85 l.71), l'attaque d'un événement subi (MDG 15 l.163-164), ou des mains qui se vident
+ *  porte sans offrir d'y renoncer (LDB 85 l.71), l'attaque d'un événement subi (MDG 15 l.162-163), ou des mains qui se vident
  *  (LDB 15 l.57). */
 export type SansChoix = 'frappePassive' | 'attaqueSubie' | 'mainsVidees';
 
@@ -96,7 +96,7 @@ export const periodeEcoulee = (depuis: number, now: number, uneFoisPar: ActeReco
   echeancesFranchies(depuis, now, uneFoisPar, depuis, cat).length > 0;
 
 /** La première minute après `now` où la période de l'acte de clé `cle` tourne pour `c`, `null` si l'acte n'a pas payé de la
- *  période en cours (`acteDejaPaye`). LDB 17 l.83 ; LDB 40 l.100 */
+ *  période en cours (`acteDejaPaye`). LDB 17 l.83 ; LDB 40 l.97 */
 export function acteRouvertLe(c: Pick<Combatant, 'actesReconnus'>, acte: Pick<ActeReconnu, 'cle' | 'uneFoisPar'>, now: number, cat: Catalogue): number | null {
   if (!acteDejaPaye(c, acte, now, cat)) return null;
   for (let horizon = MINUTES_PER_DAY; ; horizon *= 2) {
@@ -105,7 +105,7 @@ export function acteRouvertLe(c: Pick<Combatant, 'actesReconnus'>, acte: Pick<Ac
   }
 }
 
-/** L'acte de clé `cle` a-t-il déjà payé `c` de la période en cours à la minute `now` ? LDB 17 l.83 ; LDB 40 l.100 */
+/** L'acte de clé `cle` a-t-il déjà payé `c` de la période en cours à la minute `now` ? LDB 17 l.83 ; LDB 40 l.97 */
 export function acteDejaPaye(c: Pick<Combatant, 'actesReconnus'>, { cle, uneFoisPar }: Pick<ActeReconnu, 'cle' | 'uneFoisPar'>, now: number, cat: Catalogue): boolean {
   const paye = c.actesReconnus?.[cle];
   return paye !== undefined && !periodeEcoulee(paye, now, uneFoisPar, cat);

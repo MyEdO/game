@@ -5,10 +5,10 @@
 // (`arbreImbrique.mjs`), lock npm amputé (`npmLockHoisted.mjs`), fins de ligne (`eolStage.mjs`) — et
 // la lecture de l'index en panne, sans laquelle aucune des trois ne juge.
 // AVERTIT, site et geste, puis sort en 0 : les gardes de FORME (`FORMES`), que la CI rejuge en refus,
-// le canal de la baseline nominative (`decisions-baseline.json`) et le tag `[entériné]` ajouté. Une
+// l'affirmation RAW non ancrée, le hardcode réactif et le tag `[entériné]` ajouté. Une
 // panne d'outillage du lint (oxlint absent, index illisible) est un saut averti, comme ses défauts.
 // Sous une fusion en cours, les fichiers « stagés » sont ceux de son APPORT PROPRE (#2328 A7).
-// Contenu jugé : l'INDEX seul, baseline nominative comprise. Trois lectures du DISQUE, nommées : le
+// Contenu jugé : l'INDEX seul. Trois lectures du DISQUE, nommées : le
 // `.git` des dossiers parents des chemins stagés (`arbreImbrique.mjs`), la config et l'oxlint de CET
 // arbre (`lintStage.mjs`, un écart de config est un saut déclaré). Corpus, contrats de donnée,
 // docs dérivés et suites restent à la CI (#2327 §0, §1) ; les tests du périmètre se jouent à la main,
@@ -18,8 +18,7 @@
 // Porte de version de Node en PREMIER import (`scripts/node-requis.mjs`) : la clôture STATIQUE ne porte
 // ni module TypeScript ni attribut d'import ; `commentPoison.mjs`, qui en porte, se charge après elle.
 import '../node-requis.mjs';
-import { relative, resolve, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import { emojisIn } from '../guards/lib/emojiAffordance.mjs';
 import { PORTEE_HARDCODE, scanHardcode } from '../guards/lib/hardcode.mjs';
 import { scanNpmLockHoisted } from '../guards/lib/npmLockHoisted.mjs';
@@ -39,7 +38,7 @@ import { journaliserLeHook } from './journal.mjs';
 const journal = import.meta.main ? journaliserLeHook('pre-commit') : null;
 const {
   scanTombstones, scanExcuses, scanRawClaims, scanDecisionClaims, scanLegacyVocab, scanJsdocOrphelines, scanRenvoisDeLigne,
-  estFichierScanne, DECISIONS_BASELINE_PATH, decisionsBaselineDe, partitionBaseline, formatBaselineReport,
+  estFichierScanne,
 } = await import('../guards/lib/commentPoison.mjs');
 
 /** Les gardes de FORME jouées ici en avertissement, et le step de CI qui les REFUSE (#2327 A8). */
@@ -48,6 +47,7 @@ const FORMES = Object.freeze({
   'excuse sans tag': 'suite (`npm test`) — src/comment-poison-guard.test.ts',
   "vocabulaire de l'ancien état": 'suite (`npm test`) — src/comment-poison-guard.test.ts',
   'JSDoc orpheline': 'suite (`npm test`) — src/comment-poison-guard.test.ts',
+  "revendication d'autorité": 'suite (`npm test`) — src/comment-poison-guard.test.ts',
   'renvoi de ligne': 'suite (`npm test`) — src/comment-poison-guard.test.ts',
   "emoji d'affordance": 'suite (`npm test`) — src/no-emoji-affordance.test.ts',
   'forme du stock permanent': 'types-hooks (`npm run test:hooks`) — scripts/guards/memoire-forme.test.mjs',
@@ -57,9 +57,6 @@ const FORMES = Object.freeze({
 /** Le fichier est-il dans le périmètre de `scanHardcode` (`PORTEE_HARDCODE`, celui de `combat-hardcode-guard.test.ts`) ? */
 const estDansLaPorteeHardcode = (rel) => PORTEE_HARDCODE.some((d) => rel.startsWith(`${d}/`));
 const estJsonDeDonnee = (rel) => /^(src\/scenes|projets)\/.*\.json$/.test(rel) || /^src\/data\/[^/]+\.json$/.test(rel);
-/** La baseline nominative, relative à la racine du dépôt qui porte ce hook : lue dans l'INDEX de ROOT
- *  comme le contenu jugé. */
-const BASELINE = relative(fileURLToPath(new URL('../..', import.meta.url)), DECISIONS_BASELINE_PATH).split(sep).join('/');
 
 /** Le texte des avertissements de forme (`formes`, famille de `FORMES` → lignes), tel que le hook l'imprime. PURE.
  *  @param {Map<string, string[]>} formes @returns {string} */
@@ -105,7 +102,7 @@ export async function jugerLIndex(cwd = process.cwd(), { disque = true } = {}) {
 
   // Les blobs à juger, en UN lot (`lireEnLot`) ; un lot refusé se relit chemin par chemin pour NOMMER le
   // chemin que l'index ne rend pas (`texteAJuger`).
-  const aLire = [...staged.filter((rel) => estFichierScanne(rel) || estJsonDeDonnee(rel) || rel === 'package-lock.json' || familleDe(rel)), BASELINE];
+  const aLire = staged.filter((rel) => estFichierScanne(rel) || estJsonDeDonnee(rel) || rel === 'package-lock.json' || familleDe(rel));
   const lot = (() => {
     try { return lireEnLot(depot, INDEX, aLire); } catch { return null; }
   })();
@@ -132,11 +129,8 @@ export async function jugerLIndex(cwd = process.cwd(), { disque = true } = {}) {
   // INTÉGRITÉ — #1679 L1c : le contenu d'un arbre de travail imbriqué n'appartient pas au dépôt hôte.
   for (const x of scanArbresImbriques(staged, { racine: ROOT })) offenders.push(x.detail);
 
-  // Signaux non bloquants, en OBJETS `{ file, line, detail }` : ils passent par la baseline nominative
-  // (`decisions-baseline.json`) avant impression, qui les range en NOUVEAU / BASELINE.
-  const warnings = [];
-  // Les blobs scannés portent les ancres des décisions.
-  const textesScannes = new Map();
+  // Signaux que la CI ne refuse pas.
+  const signaux = [];
 
   for (const rel of staged) {
     // MÊME périmètre que la suite Vitest et le hook au stylo : `estFichierScanne` (`commentPoison.mjs`).
@@ -146,18 +140,16 @@ export async function jugerLIndex(cwd = process.cwd(), { disque = true } = {}) {
     const isTestFile = estFichierVitest(rel);
     const text = texteAJuger(rel);
     if (text === null) continue;
-    textesScannes.set(rel, text);
     for (const x of scanTombstones(rel, text)) avertir('pierre tombale', `${rel}:${x.line} ${x.detail}`);
     for (const x of scanExcuses(rel, text)) avertir('excuse sans tag', `${rel}:${x.line} ${x.detail}`);
     for (const x of scanLegacyVocab(rel, text)) avertir("vocabulaire de l'ancien état", `${rel}:${x.line} ${x.detail}`);
     for (const x of scanJsdocOrphelines(rel, text)) avertir('JSDoc orpheline', `${rel}:${x.line} ${x.detail}`);
+    for (const x of scanDecisionClaims(rel, text)) avertir("revendication d'autorité", `${rel}:${x.line} ${x.detail}`);
     for (const x of scanRenvoisDeLigne(rel, text)) avertir('renvoi de ligne', `${rel}:${x.line} ${x.detail}`);
     for (const x of scanRawClaims(rel, text))
-      warnings.push({ file: rel, line: x.line, detail: `[affirmation RAW non ancrée] ${x.detail}` });
-    for (const x of scanDecisionClaims(rel, text))
-      warnings.push({ file: rel, line: x.line, detail: `[revendication d'autorité sans trace] ${x.detail}` });
+      signaux.push(`${rel}:${x.line} [affirmation RAW non ancrée] ${x.detail}`);
     if (!isTestFile && estDansLaPorteeHardcode(rel))
-      for (const x of scanHardcode(rel, text)) warnings.push({ file: rel, line: x.line, detail: `[hardcode réactif par-nom] ${x.detail}`, horsBaseline: true });
+      for (const x of scanHardcode(rel, text)) signaux.push(`${rel}:${x.line} [hardcode réactif par-nom] ${x.detail}`);
     if (!isTestFile && /^src\/(ui|state|gameIso)\//.test(rel))
       for (const emoji of emojisIn(text)) avertir("emoji d'affordance", `${rel} ${emoji}`);
   }
@@ -225,11 +217,8 @@ export async function jugerLIndex(cwd = process.cwd(), { disque = true } = {}) {
   for (const d of lint.defauts) avertir('lint', `${d.site} [${d.gravite}] ${d.regle} — ${d.message}`);
   if (lint.saut) notes.push(`pre-commit — lint SAUTÉ : ${lint.saut} ; la gate ${FORMES.lint} le rejuge.\n`);
 
-  // Canal non bloquant : la baseline nominative sépare le DÉJÀ TRANCHÉ (une ligne par site) de ce qui
-  // arrive avec ce commit ; une entrée sans site dans les fichiers scannés est signalée pour purge.
-  const rapport = formatBaselineReport(partitionBaseline(warnings, decisionsBaselineDe(texteAJuger(BASELINE)), textesScannes));
-  if (rapport.length) {
-    notes.push(`pre-commit — signaux de commentaires (non bloquant) :\n${rapport.map((l) => `  ${l}`).join('\n')}\n`);
+  if (signaux.length) {
+    notes.push(`pre-commit — signaux (non bloquant) :\n${signaux.map((l) => `  ${l}`).join('\n')}\n`);
   }
   return { refus: offenders, formes, notes, fichiers: staged.length };
 }

@@ -59,7 +59,7 @@ function orienter(banc: Banc): number {
 }
 
 describe('règles intrinsèques des objets d’une campagne jouée', () => {
-  it('la Carte marine ne modifie pas les DR d’un Test d’Orientation à terre (MDG 15 l.290)', () => {
+  it('la Carte marine ne modifie pas les DR d’un Test d’Orientation à terre (MDG 15 l.289)', () => {
     const banc = ouvrirLeBanc({ etat: { party: [combattantDeTest({ kind: 'heros' })] } });
     ouvrir(banc, []);
     const drATerre = orienter(banc);

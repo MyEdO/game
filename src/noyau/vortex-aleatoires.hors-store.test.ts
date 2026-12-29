@@ -221,7 +221,7 @@ describe('Vortex aléatoires : les Rounds suivants', () => {
     expect([vortex().length, perdu(lu('dedans'))]).toEqual([reste, degats]);
   });
 
-  it('il dure les Rounds du Sort, puis se dissipe (VDM 09 l.299)', () => {
+  it('il dure les Rounds du Sort, puis se dissipe (VDM 09 l.298)', () => {
     const { banc, vortex } = pose(CENDRE, ennemi('loin', 2, 22));
     let zones = vortex();
     expect(zones[0].duration).toEqual({ scale: 'rounds', left: 4 });
@@ -378,7 +378,7 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
     expect(lu('balaye').conditions.map((c) => c.id)).toContain('a-terre');
   });
 
-  it('Cendre et poussière : la Suffocation tient ceux qui sont dedans, plus après (VDM 09 l.301)', () => {
+  it('Cendre et poussière : la Suffocation tient ceux qui sont dedans, plus après (VDM 09 l.300)', () => {
     const { banc, lu } = ouvrirLeCombat(ennemi('etouffe', 18, 11, { wounds: blessuresDeBase(60) }), ennemi('dehors', 2, 22));
     lancer(banc, CENDRE);
     jouer(banc);
@@ -394,7 +394,7 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
     expect([perdu(lu('etouffe')) - avant, manqueDAir(lu('etouffe'))]).toEqual([2, false]);
   });
 
-  it.each([[0, []], [4, [['peur', 2]]]])('Cendre et poussière : %i DR à l’option, à la fin du Round ceux qui voient le Soleil, sous le nuage ou non, subissent %j (VDM 09 l.303)', (dr, attendu) => {
+  it.each([[0, []], [4, [['peur', 2]]]])('Cendre et poussière : %i DR à l’option, à la fin du Round ceux qui voient le Soleil, sous le nuage ou non, subissent %j (VDM 09 l.302)', (dr, attendu) => {
     const { banc, lu } = ouvrirLeCombat(ennemi('bord', 15, 12, { wounds: blessuresDeBase(60) }), ennemi('hors', 10, 16));
     lancer(banc, CENDRE, dr);
     jouer(banc);
@@ -404,7 +404,7 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
     expect(peurs()).toEqual([attendu, attendu]);
   });
 
-  it.each([[0, false], [4, true]])('Cendre et poussière : %i DR à l’option, la porte que balaie le Soleil violet s’effondre : %s (VDM 09 l.303)', (dr, tombe) => {
+  it.each([[0, false], [4, true]])('Cendre et poussière : %i DR à l’option, la porte que balaie le Soleil violet s’effondre : %s (VDM 09 l.302)', (dr, tombe) => {
     const { banc, lu } = ouvrirLeCombat(ennemi('loin', 2, 22));
     const { catalogue } = banc.getState();
     const mur = (x: number, y: number) => ({ x, y, side: 'E' as const, structure: 'porte-blindee' });
@@ -421,7 +421,7 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
     expect(lu('structure-14-10') === undefined).toBe(tombe);
   });
 
-  it.each([[0, false], [4, true]])('Cendre et poussière : %i DR à l’option, un mur nu et une porte nue que touche le Soleil violet se consument : %s (VDM 09 l.303)', (dr, tombe) => {
+  it.each([[0, false], [4, true]])('Cendre et poussière : %i DR à l’option, un mur nu et une porte nue que touche le Soleil violet se consument : %s (VDM 09 l.302)', (dr, tombe) => {
     const { banc } = ouvrirLeCombat(ennemi('loin', 2, 22));
     const walls = [{ x: 14, y: 10, side: 'E' as const }, { x: 16, y: 10, side: 'E' as const, door: true, closed: true }, { x: 14, y: 12, side: 'E' as const }];
     banc.setState({ scene: { ...banc.getState().scene!, walls } as Scene });
@@ -441,7 +441,7 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
   it.each([
     ['un Fabriqué, dont le Test est réussi d’office (LDB 85 l.142)', { traits: [{ id: 'fabrique' }] }, 0, false],
     ['une créature sans Force Mentale ni ce Trait', {}, 1, true],
-  ] as const)('Cendre et poussière : au centre du Soleil violet, %s (VDM 09 l.303)', (_nom, champs, tests, meurt) => {
+  ] as const)('Cendre et poussière : au centre du Soleil violet, %s (VDM 09 l.302)', (_nom, champs, tests, meurt) => {
     const { banc, lu } = ouvrirLeCombat(ennemi('centre', 15, 10, { wounds: blessuresDeBase(60), characteristics: { endurance: 20, force: 30, 'force-mentale': 0 } as never, ...champs } as Partial<Combatant>));
     lancer(banc, CENDRE, 4);
     const etapes = jouer(banc);
@@ -449,7 +449,7 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
     expect([perdu(lu('centre')) > 0, lu('centre').dead ?? false]).toEqual([true, meurt]);
   });
 
-  it.each([[0, false], [4, true]])('Cendre et poussière : %i DR à l’option, le Soleil violet tue au centre : %s (VDM 09 l.303)', (dr, meurt) => {
+  it.each([[0, false], [4, true]])('Cendre et poussière : %i DR à l’option, le Soleil violet tue au centre : %s (VDM 09 l.302)', (dr, meurt) => {
     const { banc, lu } = ouvrirLeCombat(ennemi('centre', 15, 10, { wounds: blessuresDeBase(60) }), ennemi('bord', 15, 12, { wounds: blessuresDeBase(60) }));
     lancer(banc, CENDRE, dr);
     jouer(banc);
@@ -457,7 +457,7 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
     expect([lu('centre').dead ?? false, lu('bord').dead ?? false]).toEqual([meurt, false]);
   });
 
-  it('Tempête de magma : Projectile +12 et 2 En flammes ; 4 DR et 8 m, deux petits vortex d’un déplacement (VDM 10 l.540-542)', () => {
+  it('Tempête de magma : Projectile +12 et 2 En flammes ; 4 DR et 8 m, deux petits vortex d’un déplacement (VDM 10 l.539-541)', () => {
     const { banc, lu, vortex } = ouvrirLeCombat(ennemi('balaye', 15, 10, { wounds: blessuresDeBase(90) }));
     lancer(banc, MAGMA, 4);
     const etapes = jouer(banc, des({ metres: 8, direction: 9 }));
@@ -469,7 +469,7 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
     expect(lu('balaye').conditions.find((c) => c.id === 'en-flammes')?.value).toBe(2 + 2 + 3);
   });
 
-  it('Tempête de magma : au-delà de 8 m, aucun petit vortex (VDM 10 l.542)', () => {
+  it('Tempête de magma : au-delà de 8 m, aucun petit vortex (VDM 10 l.541)', () => {
     const { banc } = ouvrirLeCombat(ennemi('loin', 2, 22));
     lancer(banc, MAGMA, 4);
     expect(jouer(banc, des({ metres: 9 })).map((e) => e.kind)).toEqual(['vortexCap', 'vortexTrajectoire', 'vortexDistance']);
@@ -593,7 +593,7 @@ describe('Vortex aléatoires : le cœur suit le sort de la touche (CRB 025 l.25)
   });
 });
 
-describe('Vortex aléatoires : qui y entre est touché (VDM 07 l.491 ; VDM 09 l.301)', () => {
+describe('Vortex aléatoires : qui y entre est touché (VDM 07 l.491 ; VDM 09 l.300)', () => {
   /** Un vortex de `sort` centré en (18,10), de (16,8) à (20,12). */
   function pose(sort: string, drDOption: number, ...autres: Combatant[]) {
     const c = ouvrirLeCombat(...autres);
@@ -667,14 +667,14 @@ describe('Vortex aléatoires : qui y entre est touché (VDM 07 l.491 ; VDM 09 l.
     expect(perdu(lu('recule'))).toBe(6);
   });
 
-  it.each([[12, false], [10, true]])('jusqu’à la rangée %i, le Soleil violet le tue : %s (VDM 09 l.303)', (y, meurt) => {
+  it.each([[12, false], [10, true]])('jusqu’à la rangée %i, le Soleil violet le tue : %s (VDM 09 l.302)', (y, meurt) => {
     const { banc, lu, marcher } = pose(CENDRE, 4, ennemi('marcheur', 18, 15, { wounds: blessuresDeBase(60) }), ennemi('loin', 2, 22));
     marcher('marcheur', ...[14, 13, 12, 11, 10].filter((r) => r >= y).map((r): [number, number] => [18, r]));
     jouer(banc);
     expect([perdu(lu('marcheur')) >= 6, lu('marcheur').dead ?? false]).toEqual([true, meurt]);
   });
 
-  it.each([['à pied', false], ['poussé', true]])('déjà touché par le nuage, il entre au centre %s : le Soleil violet le tue sans que le nuage le retouche (VDM 09 l.303)', (_nom, pousse) => {
+  it.each([['à pied', false], ['poussé', true]])('déjà touché par le nuage, il entre au centre %s : le Soleil violet le tue sans que le nuage le retouche (VDM 09 l.302)', (_nom, pousse) => {
     const { banc, lu, marcher } = pose(CENDRE, 4, ennemi('bord', 18, 12, { wounds: blessuresDeBase(60) }), ennemi('loin', 2, 22));
     expect([perdu(lu('bord')), lu('bord').dead ?? false]).toEqual([6, false]);
     if (pousse) crochetDePoussee(banc.getState, banc.setState).onPoussee({ op: 'push', direction: 'N' } as never, 4, lu('bord'), {} as never);
@@ -701,7 +701,7 @@ describe('Vortex aléatoires : qui y entre est touché (VDM 07 l.491 ; VDM 09 l.
     expect(perdu(lu('petit'))).toBe(6);
   });
 
-  it('sur une scène sans cases, qui le traverse sans s’y arrêter est touché, un grand corps par son bord, et le cœur de même (LDB 15 l.12 ; VDM 09 l.303)', () => {
+  it('sur une scène sans cases, qui le traverse sans s’y arrêter est touché, un grand corps par son bord, et le cœur de même (LDB 15 l.12 ; VDM 09 l.302)', () => {
     const endurant = { wounds: blessuresDeBase(90) };
     const { banc, lu, vortex } = ouvrirLeCombat(ennemi('homme', 12, 22, endurant), ennemi('geant', 6, 22, { ...endurant, size: 'monstrueuse' } as never), ennemi('central', 2, 22, endurant));
     banc.setState({ scene: { ...banc.getState().scene!, deplacement: 'libre' } });
@@ -738,7 +738,7 @@ describe('Vortex aléatoires : une grande créature se touche par toute son empr
     expect(perdu(lu('grand'))).toBe(6);
   });
 
-  it('elle étouffe au Round quand un bord est dans le nuage (VDM 09 l.301)', () => {
+  it('elle étouffe au Round quand un bord est dans le nuage (VDM 09 l.300)', () => {
     const { banc, lu } = ouvrirLeCombat(grand(17, 5), ennemi('loin', 2, 22));
     lancer(banc, CENDRE);
     jouer(banc);
@@ -755,7 +755,7 @@ describe('Vortex aléatoires : une grande créature se touche par toute son empr
   });
 });
 
-describe('Tempête de magma : un vortex resté sur place ne produit rien (VDM 10 l.542)', () => {
+describe('Tempête de magma : un vortex resté sur place ne produit rien (VDM 10 l.541)', () => {
   it('le Tableau à 5, aucun petit vortex, 4 DR à l’option', () => {
     const { banc, vortex } = ouvrirLeCombat(ennemi('loin', 2, 22));
     lancer(banc, MAGMA, 4);

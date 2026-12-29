@@ -96,7 +96,7 @@ export function appliquerLIndiceBancaire(get: Get, set: Set, step: CascadeStep):
 
 /** Retrait d'un dépôt, refusé par `refusDeRetrait` (investissement : une Activité, LDB 23 l.168 ; planque : aucune,
  *  l.170). Le d100 du retrait passe par la porte des jets (`etapeDuDeBancaire`) ; une planque liée à une Carte marine que
- *  le dépositaire garde se récupère sans dé (MDG 15 l.292). LDB 23 l.168-172 ; CRB 048 l.59, l.64 */
+ *  le dépositaire garde se récupère sans dé (MDG 15 l.291). LDB 23 l.168-172 ; CRB 048 l.59, l.64 */
 export function bankWithdraw(get: Get, set: Set, depotId: IdDeDepot): void {
   if (refuseSi(get, set, (s) => refusDeRetrait(s, depotId))) return;
   const dep = (get().bank ?? []).find((d) => d.uid === depotId);

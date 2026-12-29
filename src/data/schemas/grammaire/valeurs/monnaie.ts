@@ -37,12 +37,12 @@ export type NatureDeMention = z.infer<typeof natureDeMentionSchema>;
 export const moneyPartialSchema = nommerChamps(z.strictObject({ gold: z.number().optional(), silver: z.number().optional(), brass: z.number().optional() }), { gold: { label: "couronnes d’or" }, silver: { label: "pistoles d’argent" }, brass: { label: "sous de cuivre" } });
 
 /**
- * PRIX DE BASE d'une cargaison par SAISON (MDG 15 l.422-434, MSRC 13 l.80-90) : le résolveur y lit la
+ * PRIX DE BASE d'une cargaison par SAISON (MDG 15 l.421-433, MSRC 13 l.80-90) : le résolveur y lit la
  * colonne de la saison courante.
  */
 export const prixSaisonnierSchema = parSaison(z.number());
 
-/** UNITÉ du prix de base du livre d'une voie : l'Encombrement que couvre un prix (MSRC 13 l.91, MDG 15 l.436),
+/** UNITÉ du prix de base du livre d'une voie : l'Encombrement que couvre un prix (MSRC 13 l.91, MDG 15 l.435),
  *  lue par `prixParPointDEnc` (`src/engine/cargo.ts`). */
 export const prixDuLivreSchema = nommerChamps(z.strictObject({ encParPrix: z.number().positive(), source: sourceRefSchema }), {
   encParPrix: { label: 'Encombrement couvert par un prix' },

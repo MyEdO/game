@@ -61,7 +61,7 @@ describe('Risque cargaison — tronc PUR (#327 lot D)', () => {
     expect(spoilCargoByEnc([], 5).pertes).toEqual([]);
   });
 
-  it('gaterLesLotsNonEtanches : l’eau gâte chaque lot entier, sauf l’étanche (MDG 13 l.672 ; MSRC 7 l.105)', () => {
+  it('gaterLesLotsNonEtanches : l’eau gâte chaque lot entier, sauf l’étanche (MDG 13 l.670 ; MSRC 7 l.105)', () => {
     const lots = [lot('vin-eau-de-vie', 8), lot('sel', 6), lot('laine-terre', 3)];
     const r = gaterLesLotsNonEtanches(lots, get().catalogue);
     expect(r.lots).toEqual([lots[0]]);
@@ -249,7 +249,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
     expect(get().travelPlan!.sea!.crisis).toMatchObject({ kind: 'poursuite', label: 'La Dent de Manann', foeM: 5 });
   });
 
-  it('fuir → le poursuivant navigue à la meilleure Voile de son chef et de son équipage, à défaut à la Voile maison (MDG 13 l.376)', () => {
+  it('fuir → le poursuivant navigue à la meilleure Voile de son chef et de son équipage, à défaut à la Voile maison (MDG 13 l.375)', () => {
     const voileDe = (id: string) => entreeDe('creatures', id, get().catalogue)?.skills?.find((s) => s.id === 'voile')?.value;
     expect(voileDe('humain')).toBeUndefined();
     const cas: [string | undefined, number | undefined][] = [['jaego-roth', voileDe('jaego-roth')], [undefined, voileSansProfil(get().catalogue)]];

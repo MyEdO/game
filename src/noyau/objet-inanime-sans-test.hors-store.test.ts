@@ -1,8 +1,8 @@
 /**
  * Un objet inanimé (`isInanimate` : structure, véhicule, objet, pièce inerte) ne lance que le Test de sa
- * Caractéristique d'objet, l'Endurance, sans Compétence (MDG 12 l.87 ; MDG 13 l.125, l.651 ; MDG 16 l.329) ; un
+ * Caractéristique d'objet, l'Endurance, sans Compétence (MDG 12 l.87 ; MDG 13 l.125, l.649 ; MDG 16 l.329) ; un
  * Test opposé exige que les deux adversaires fassent un Test (LDB 12 l.160) ; une attaque contre le bateau hors
- * équipage touche automatiquement (MDG 13 l.612). Ni Distraire, ni Intimider, ni Commandement ne visent une coque ;
+ * équipage touche automatiquement (MDG 13 l.610). Ni Distraire, ni Intimider, ni Commandement ne visent une coque ;
  * un `choix` qui ouvre un Test que la coque ne lance pas n'est ni offert ni pris ; une coque ne se défend pas d'une
  * manœuvre de créature ; le Test d'Endurance d'une coque se jette toujours. #6613
  */
@@ -145,7 +145,7 @@ describe('un objet inanimé ne lance que le Test de sa Caractéristique d’obje
     expect(stacks(lu(coqueEnnemie.id), 'a-terre', banc.getState().catalogue)).toBe(1);
   });
 
-  describe.each(MANOEUVRES.map((m) => [m.defense, m.id] as const))('manœuvre de créature à défense %s (MDG 13 l.612 ; LDB 12 l.160)', (_defense, id) => {
+  describe.each(MANOEUVRES.map((m) => [m.defense, m.id] as const))('manœuvre de créature à défense %s (MDG 13 l.610 ; LDB 12 l.160)', (_defense, id) => {
     /** Joue la manœuvre `id` de `attaquant` contre `cible` par le résolveur réel. */
     const manoeuvrer = (attaquant: Combatant, cible: Combatant) => {
       const livre = livreDe(banc.getState().catalogue);

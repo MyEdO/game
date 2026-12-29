@@ -93,18 +93,18 @@ Tous les deux ou trois siècles, une tempête magique de grande ampleur déferle
 
 Pendant une Tempête de Magie, les Tests d'Incantation sont améliorés avec +2 DR (qui s'ajoutent à d'autres bonus). Lors de chaque Round, lancez un dé dans le tableau ci-dessous pour déterminer le Flux magique. Les Sorts du Domaine indiqué bénéficient automatiquement d'une Incantation Critique (page 20), sous réserve que le Test d'Incantation soit réussi. Les sorciers qui contrôlent un appui arcanique peuvent essayer un Test de **Focalisation Difficile (−20)** afin de choisir un Flux magique pour l'ensemble de la région.
 
-| 1d10 | Flux magique                      |  |  |  |
-|------|-----------------------------------|--|--|--|
-| 1    | Domaine de la Bête                |  |  |  |
-| 2    | Domaine de la Mort                |  |  |  |
-| 3    | Domaine du Feu                    |  |  |  |
-| 4    | Domaine des Cieux                 |  |  |  |
-| 5    | Domaine du Métal                  |  |  |  |
-| 6    | Domaine de la Vie                 |  |  |  |
-| 7    | Domaine de la Lumière             |  |  |  |
-| 8    | Domaine des Ombres                |  |  |  |
-| 9    | Sorcellerie                       |  |  |  |
-| 10   | Magie noire et Magie du Chaos     |  |  |  |
+| 1d10 | Flux magique                      |
+|------|-----------------------------------|
+| 1    | Domaine de la Bête                |
+| 2    | Domaine de la Mort                |
+| 3    | Domaine du Feu                    |
+| 4    | Domaine des Cieux                 |
+| 5    | Domaine du Métal                  |
+| 6    | Domaine de la Vie                 |
+| 7    | Domaine de la Lumière             |
+| 8    | Domaine des Ombres                |
+| 9    | Sorcellerie                       |
+| 10   | Magie noire et Magie du Chaos     |
 
 # **Règles environnementales**
 

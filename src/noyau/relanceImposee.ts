@@ -1,5 +1,5 @@
 /** La relance qu'un lanceur impose au Test du porteur de son Sort (op `relanceImposee`) : il la paie d'un Point de Chance,
- *  une fois par jet ; sous `jusqua`, le plus bas des dés d'un porteur sans Chance se relance d'office. LDB 48 l.197 ; LDB 17 l.23 ; LDB 12 l.40 ; CRB 072 l.130 */
+ *  une fois par jet ; sous `jusqua`, le plus bas des dés d'un porteur sans Chance se relance d'office. LDB 48 l.197 ; LDB 17 l.23 ; LDB 12 l.40 ; CRB 072 l.128 */
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
 import type { CascadeStep } from './pendings/cascade';
@@ -27,7 +27,7 @@ export function lanceursDeLaRelance(s: Partie, porteurId: string | null | undefi
     .sort((a, b) => chanceDisponible(b, acteursEnJeu(s)) - chanceDisponible(a, acteursEnJeu(s)));
 }
 
-/** Le dé rendu `roll` du porteur `porteurId`, à relancer d'office : sans Chance, sous l'op `relanceImposee` à `jusqua`. CRB 072 l.130 */
+/** Le dé rendu `roll` du porteur `porteurId`, à relancer d'office : sans Chance, sous l'op `relanceImposee` à `jusqua`. CRB 072 l.128 */
 export function relanceDOffice(s: Partie, porteurId: string | null, roll: number): boolean {
   const porteur = porteurId ? porteurParId(s, porteurId) : null;
   return !!porteur && chanceDisponible(porteur, acteursEnJeu(s)) <= 0

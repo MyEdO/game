@@ -77,7 +77,7 @@ export function isInanimate(c: Pick<Combatant, 'bodyShape' | 'inert'>): boolean 
 
 /** Une attaque de mêlée touche-t-elle `cible` d'office, `emplacement` visé ou non : un objet inanimé à l'arrêt, sans visée ; un
  *  navire, toujours ; un véhicule que son conducteur défend (`defenseurImmobile`), jamais. AA 10 l.96 ; EDOC 07 l.314 ; SWC 05 l.49 ;
- *  MDG 13 l.612 ; EW 19 l.116 ; DPG 28 l.23 */
+ *  MDG 13 l.610 ; EW 19 l.116 ; DPG 28 l.23 */
 export const toucheeDOffice = (cible: Combatant, emplacement: object | undefined, cat: Catalogue): boolean =>
   isInanimate(cible) && !defenseurImmobile(cible, cat) && (estNavire(cible, cat) || (!seDeplace(cible) && !emplacement));
 
@@ -88,7 +88,7 @@ export function vivante(c: Pick<Combatant, 'bodyShape' | 'inert' | 'traits'>, ca
 }
 
 /** Ce porteur peut-il lancer un Test de ce sujet ? Un objet inanimé ne lance que le Test de sa Caractéristique
- *  d'objet, sans Compétence. MDG 12 l.87 ; MDG 13 l.125, l.651 ; MDG 16 l.329 */
+ *  d'objet, sans Compétence. MDG 12 l.87 ; MDG 13 l.125, l.649 ; MDG 16 l.329 */
 export function peutLancerLeTest(c: Pick<Combatant, 'bodyShape' | 'inert'>, sujet: SujetDuJet): boolean {
   return !isInanimate(c) || (!sujet.skill && sujet.characteristic === CARACTERISTIQUE_D_OBJET);
 }

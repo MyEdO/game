@@ -197,7 +197,7 @@ export const jeuDuCritique = ({ critique: { rangee } }: Pick<CriticalResolved, '
 export type Porteur = 'personnage' | 'immunise' | 'structure' | 'coque' | 'inerte';
 /** Ce qui ouvre une Blessure critique : le Coup Critique (LDB 13 l.183, LDB 14 l.3 ; en `aa`, le passage à 0
  *  d'un Personnage, AA 07 l.34, l.36, l.38 ; #1595 c.6226467544), le dépassement des Blessures (LDB 13 l.161,
- *  LDB 18 l.23 ; EDOC 07 l.334), un coup sur une coque à 0 (AA 10 l.114 ; MDG 13 l.656), ou une règle qui l'impose
+ *  LDB 18 l.23 ; EDOC 07 l.334), un coup sur une coque à 0 (AA 10 l.114 ; MDG 13 l.654), ou une règle qui l'impose
  *  (op `blessureCritique`, CRB 037 l.45). */
 export type OrigineCritique = 'coup-critique' | 'depassement' | 'a-zero' | 'imposee';
 /** Cause d'un Coup Critique : double (LDB 13 l.183), Empaleuse (LDB 62 l.248), palier d'une manœuvre déclarée
@@ -205,7 +205,7 @@ export type OrigineCritique = 'coup-critique' | 'depassement' | 'a-zero' | 'impo
 export type CauseCoupCritique = 'double' | 'empaleuse' | 'palier' | 'incantation-critique';
 export interface CritiqueDuCoup { origine: OrigineCritique; overkill: number }
 /** Ce que `critiquesDuCoup` compte d'un coup. `current` = Blessures AVANT le coup ; `touche` : vrai pour un coup (AA 07 l.36 ;
- *  AA 10 l.114 ; MDG 13 l.656), faux pour une perte de Blessures hors d'un coup (LDB 18 l.17) ; `relance` = verdict de `relanceLaLocalisation` à la naissance du coup (LDB 18 l.53, l.55 ;
+ *  AA 10 l.114 ; MDG 13 l.654), faux pour une perte de Blessures hors d'un coup (LDB 18 l.17) ; `relance` = verdict de `relanceLaLocalisation` à la naissance du coup (LDB 18 l.53, l.55 ;
  *  AA 07 l.25, l.32) ; `blessures` = Blessures du coup à sa Localisation (LDB 13 l.159). */
 export interface CoupACompter {
   coupCritique: CauseCoupCritique | null;
@@ -239,7 +239,7 @@ export function estUnCoupCritique(origine: OrigineCritique | null | undefined): 
 
 /** Ce qu'un PORTEUR adresse au compte — table jumelle de `REGIMES_DE_CRITIQUE`. */
 interface RegimeDePorteur {
-  /** AA 10 l.114 ; MDG 13 l.656 ; MSRC 07 l.74. */
+  /** AA 10 l.114 ; MDG 13 l.654 ; MSRC 07 l.74. */
   aZeroToutCoup: boolean;
   /** AA 10 l.114 ; #1595 c.6221792068 Q5. */
   coupCritiqueCompte(lost: number, current: number): boolean;
@@ -249,7 +249,7 @@ interface RegimeDePorteur {
   plafond(jeu: JeuDeCritique): 0 | 1 | 2;
   /** LDB 18 l.53 : d100 nu du Coup Critique (`ldb`, Personnage). */
   coupCritiqueNu(jeu: JeuDeCritique): boolean;
-  /** AA 07 l.32 ; LDB 18 l.53 ; LDB 13 l.133 ; AA 10 l.105 ; MDG 13 l.571 ; EDOC 07 l.334. */
+  /** AA 07 l.32 ; LDB 18 l.53 ; LDB 13 l.133 ; AA 10 l.105 ; MDG 13 l.569 ; EDOC 07 l.334. */
   relance: boolean;
   /** AA 07 l.25, l.34, l.36, l.38 ; LDB 18 l.23 ; #1595 c.6226467544, c.6227274650 Q4. */
   passageAZeroEstCoupCritique(jeu: JeuDeCritique): boolean;
@@ -286,7 +286,7 @@ export function porteurDeCritique(
   throw new Error(`porteurDeCritique : « ${c.label} » (forme « ${forme} ») n'a pas de ligne dans REGIMES_DE_PORTEUR.`);
 }
 
-/** Le régime d'un porteur, celui d'une coque sous la règle de sa table. MDG 13 l.656 ; MSRC 07 l.74 ; EDOC 07 l.334 */
+/** Le régime d'un porteur, celui d'une coque sous la règle de sa table. MDG 13 l.654 ; MSRC 07 l.74 ; EDOC 07 l.334 */
 export function regimeDePorteur(
   c: Pick<Combatant, 'bodyShape' | 'creatureId' | 'inert' | 'label' | 'traits'> & CoqueEnVoie, cat: Catalogue = catalogueDuProcessus(),
 ): RegimeDePorteur {
@@ -330,7 +330,7 @@ function compteNe(critiques: readonly CritiqueDuCoup[], mortSubite: boolean, rel
 /**
  * Les Blessures critiques d'UN coup, dans leur ordre d'application — SOURCE UNIQUE du compte, pour l'arme
  * et la magie. `coup.relance` est le verdict de `relanceLaLocalisation`, jamais recalculé ici.
- * Prise : ADE II 08 l.296, l.300 ; MDG 13 l.605, l.614 ; LDB 85 l.98, l.278 ; LDB 47 l.358.
+ * Prise : ADE II 08 l.296, l.300 ; MDG 13 l.603, l.612 ; LDB 85 l.98, l.278 ; LDB 47 l.358.
  * Coque à `surBlessures` : une attaque seule ouvre, au `seuil` ou au Critique d'au moins `minimum` Blessures ; plus rien une fois
  * son État à 0 Blessure tenu. EW 19 l.122-124.
  * Mort subite : LDB 18 l.44, l.46 ; AA 07 l.65, l.67 ; CRB 038 l.96-98 ; #1595 c.6219992594.

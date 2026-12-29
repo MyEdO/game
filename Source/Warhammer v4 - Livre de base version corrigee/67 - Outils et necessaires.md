@@ -14,28 +14,28 @@ La majorité des outils sont considérés comme des armes Improvisées quand ils
 
 **Nécessaire d'écriture :** renferme une plume d'oie, un encrier et du papier buvard.
 
-| Objet              | Coût    |          | Disponibilité      |  |
-|--------------------|---------|----------|--------------------|--|
-| Aiguille           | 1/–     | Enc<br>0 |                    |  |
-| Balai              | 10sc    | 2        |                    |  |
-| Béquille           | 3/–     | 2        | Commune<br>Commune |  |
-| Bésicles           | 3CO     | 0        | Rare               |  |
-| Binette            | 4/–     | 2        | Commune            |  |
-| Boulier            | 3/4     | 0        | Limitée            |  |
-| Brosse pour le sol | 1/6     | 0        | Commune            |  |
-| Cachet, gravé      | 5CO     | 0        |                    |  |
-| Ciseau             | 4/2     | 0        | Commune            |  |
-| Clef               | 1/–     | 0        |                    |  |
-| Clous (12)         | 2sc     | 0        | Commune            |  |
-| Couteau            | 8/–     | 0        | Commune            |  |
-| Cure-oreille       | 2/–     | 0        | Limitée            |  |
-| Faucille           | 1CO     | 1        | Commune            |  |
-| Gaffe              | 5/–     | 1        | Commune            |  |
-| Hameçons (12)      | 1/–     | 0        | Commune            |  |
-| Maillet            | 1CO     | 0        | Limitée            |  |
-| Marteau            | 3/–     | 0        | Commune            |  |
-| Menottes           | 18/–    | 0        | Limitée            |  |
-| Miroir à main      | 1CO 1/6 | 0        | Exotique           |  |
+| Objet              | Coût    |          | Disponibilité      |
+|--------------------|---------|----------|--------------------|
+| Aiguille           | 1/–     | Enc<br>0 |                    |
+| Balai              | 10sc    | 2        |                    |
+| Béquille           | 3/–     | 2        | Commune<br>Commune |
+| Bésicles           | 3CO     | 0        | Rare               |
+| Binette            | 4/–     | 2        | Commune            |
+| Boulier            | 3/4     | 0        | Limitée            |
+| Brosse pour le sol | 1/6     | 0        | Commune            |
+| Cachet, gravé      | 5CO     | 0        |                    |
+| Ciseau             | 4/2     | 0        | Commune            |
+| Clef               | 1/–     | 0        |                    |
+| Clous (12)         | 2sc     | 0        | Commune            |
+| Couteau            | 8/–     | 0        | Commune            |
+| Cure-oreille       | 2/–     | 0        | Limitée            |
+| Faucille           | 1CO     | 1        | Commune            |
+| Gaffe              | 5/–     | 1        | Commune            |
+| Hameçons (12)      | 1/–     | 0        | Commune            |
+| Maillet            | 1CO     | 0        | Limitée            |
+| Marteau            | 3/–     | 0        | Commune            |
+| Menottes           | 18/–    | 0        | Limitée            |
+| Miroir à main      | 1CO 1/6 | 0        | Exotique           |
 
 | Objet                     | Coût | Enc | Disponibilité |
 |---------------------------|------|-----|---------------|

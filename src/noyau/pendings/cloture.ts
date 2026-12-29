@@ -58,7 +58,7 @@ export type Cloture =
    *  `cleActionJouee`) : c'est l'ACTION qui s'épuise, pas le décor. */
   | { verbe: 'marquerActionJouee'; entityId: string; actionId: string }
   /** L'issue d'un Test du héros (`jouerLIssueDuTest`) — elle APPLIQUE des ops, elle attend le dé. `peche` et `statuQuo` :
-   *  `IssueDuTest`. MSRC 16 l.152 ; LDB 17 l.81 ; LDB 40 l.36 */
+   *  `IssueDuTest`. MSRC 16 l.146 ; LDB 17 l.81 ; LDB 40 l.36 */
   | { verbe: 'issueDuTest'; actorId: string; issue: IssueDeTest; de: number | null; jet: JetDeTest; tue?: boolean; peche?: number; statuQuo?: true }
   /** Seam `onIssueChoisie` d'un Test dont `actorId` a décidé l'issue par l'usage de l'entité `de`. HEPG 17 l.21 */
   | { verbe: 'issueChoisie'; actorId: string; de: import('../../engine/issueDeSeance').SourceDUsage }
@@ -137,10 +137,10 @@ export type Cloture =
    *  `pxSeuls` : sans acheter ses objets. #7589 ; MyEdO/game#7875 */
   | { verbe: 'suivreLePlan'; heros: IdDeMembre; reprise: import('../monde/planDuNiveau').RepriseDuPlan<RaisonDuRefus>; ia?: true; pxSeuls?: true | undefined }
   /** La série d'attaques subies de `op`, son assaillant et le membre du bord nés aux faces `faces` (`combat/porterLeCoup.ts`).
-   *  MDG 15 l.161-164, l.176-178 ; #7589 */
+   *  MDG 15 l.160-163, l.175-177 ; #7589 */
   | { verbe: 'commencerLaSerieSubie'; cible: { heros: string } | { poste: MembreDuBord['poste']; id: string }; assaillant: string;
     op: Extract<GameOp, { op: 'attaquesSubies' }>; restantes: number; apresSuite?: Suite; faces: FacesDeNaissance }
-  /** Les invoqués `ids` de `invocateur` posés en rencontre, nés aux faces `faces` (`summonFlow.ts`). ZI 13 l.596 ; #7589 */
+  /** Les invoqués `ids` de `invocateur` posés en rencontre, nés aux faces `faces` (`summonFlow.ts`). ZI 13 l.594 ; #7589 */
   | { verbe: 'poserLesInvoques'; invocateur: string; invocation: Extract<GameOp, { op: 'summon' }> | Omit<Extract<GameOp, { op: 'summon' }>, 'op'>; opts: import('../summonFlow').SummonOpts; ids: readonly string[]; dejaDit?: true; faces: FacesDeNaissance }
   /** Le Test opposé du nœud `noeud`, son rival `rival` né aux faces `faces` (`effets/`). LDB 12 l.160-166 ; #7589 */
   | { verbe: 'opposerLeRival'; noeud: Extract<Flow, { kind: 'test' }>; label: string; porteur?: PorteurDuFlow; rival: string; faces: FacesDeNaissance }
@@ -172,7 +172,7 @@ export type Cloture =
   | { verbe: 'poursuivreLeRituel'; rituel: RituelEnCours; etape: 'tour' | 'focalisation' | 'echec'; issue?: IssueDeTest }
   /** Le dénouement de la poursuite d'une scène : la rencontre `encounter` s'ouvre aux poursuivis rejoints. LDB 15 l.94 */
   | { verbe: 'ouvrirLaRencontre'; encounter: string; verdict: VerdictDePoursuite }
-  /** L'op `summon` hostile que `casterId` a subie hors de la rencontre, une fois son geste résolu (`summonFlow.ts`). LDB 40 l.76, l.87 */
+  /** L'op `summon` hostile que `casterId` a subie hors de la rencontre, une fois son geste résolu (`summonFlow.ts`). LDB 40 l.73, l.84 */
   | { verbe: 'ouvrirLInvocation'; casterId: string; op: import('../summonFlow').Summon; opts: import('../../engine/types').PorteeDInvocation }
   /** Le dénouement de la poursuite d'un trajet : `flow` se joue à chaque poursuivi rejoint, son porteur. LSS 35 l.77 */
   | { verbe: 'subirLeRattrapage'; flow: Flow; label: string; verdict: VerdictDePoursuite }
@@ -197,7 +197,7 @@ export type Cloture =
   | { verbe: 'reprendreLeRepos'; reprise: import('../restFlow').RepriseDuRepos }
   | { verbe: 'terminerLInterlude'; suite: import('../interlude/etat').SuiteDuReposDInterlude }
   /** Le Test de la Compétence `teste` joué sur la coque `coqueId`, que son dé `roll` éprouve au moteur (`critiqueDeNavire.ts`).
-   *  MDG 12 l.315 ; MSRC 12 l.255 */
+   *  MDG 12 l.313 ; MSRC 12 l.255 */
   | { verbe: 'eprouverLeMoteur'; coqueId: string; teste: RefDesignee; reussi: boolean; sl: number; roll: number }
   /** L'épreuve `test` d'un coup à plusieurs `victimes`, une fois tombés les dés de ses Dégâts (`problemeDeVehicule.ts`).
    *  SWC 05 l.95, l.173-174 */
@@ -205,10 +205,10 @@ export type Cloture =
   /** Un coup a brisé en marche le véhicule `coqueId` : qui le conduit l'éprouve (`problemeDeVehicule.ts`). SWC 05 l.55 ;
    *  EDOC 07 l.334 */
   | { verbe: 'eprouverLaConduite'; coqueId: string }
-  /** La manche que l'équipage joue contre les États de la coque `meta.hullId`, en voyage (`combat/`). MDG 13 l.672-676 ;
+  /** La manche que l'équipage joue contre les États de la coque `meta.hullId`, en voyage (`combat/`). MDG 13 l.670-674 ;
    *  MDG 12 l.331-350 */
   | { verbe: 'secourirLaCoque'; meta: CascadeStepMeta }
-  /** Le reste du jour en mer, après la Progression et la panne qu'elle a causée (`voyageEnMer/`). MDG 12 l.315 */
+  /** Le reste du jour en mer, après la Progression et la panne qu'elle a causée (`voyageEnMer/`). MDG 12 l.313 */
   | { verbe: 'poursuivreLeJourEnMer' }
   /** La tranche de vol que les Critiques d'un « Tenir l'air » raté ont suspendue (`airVoyageFlow.ts`). EER 014 l.29 */
   | { verbe: 'poursuivreLeVol' }
@@ -216,7 +216,7 @@ export type Cloture =
   | { verbe: 'persisterLeHeros'; heroId: string }
   /** L'eau, l'horloge et l'accostage de la traversée rapide, après son palier (`voyageEnMer/journee.ts`). MDG 15 l.21-37 */
   | { verbe: 'acheverLeVoyageRapide' }
-  /** La nuit en mer après les dés de l'infestation (`voyageEnMer/journee.ts`). MDG 15 l.145 */
+  /** La nuit en mer après les dés de l'infestation (`voyageEnMer/journee.ts`). MDG 15 l.144 */
   | { verbe: 'passerLaNuitEnMer' }
   /** Suite du pas maritime déjà écoulé. */
   | { verbe: 'reprendreLeTempsEnMer'; borneDuPas: number; minutes: number; reste: 'horloge' | 'entretien' }
@@ -249,7 +249,7 @@ export type Cloture =
    *  (`noyau/enfants.ts`). LDB 43 l.50 */
   | { verbe: 'naitre'; naissance: NaissanceAVenir; terme: number; sexe: FormuleLiee; label: string }
   /** Les jours `duree` d'un travail fini au chantier, au moins un, passés une fois liés (`voyageEnMer/perils.ts`).
-   *  MDG 15 l.254 ; MDG 12 l.232, l.295 */
+   *  MDG 15 l.253 ; MDG 12 l.232, l.293 */
   | { verbe: 'passerLesTravaux'; duree: FormuleLiee; label: string }
   /** La suite de la chaîne de Conduite d'attelage du jour, après les dés d'un Problème de véhicule (`travelFlow.ts`).
    *  EDOC 07 l.266-286 */
@@ -261,11 +261,11 @@ export type Cloture =
   | { verbe: 'suivreLAttelage'; cocher: string }
   /** La fin d'une fouille après les dés de son butin (`sites.ts`). Lustria 84 l.44-51 */
   | ({ verbe: 'finirLaFouille' } & import('../sites').FouilleAFinir)
-  /** L'événement de port dont l'heure est venue (`voyageEnMer/escale.jouerLEvenementDePort`). MDG 15 l.129 */
+  /** L'événement de port dont l'heure est venue (`voyageEnMer/escale.jouerLEvenementDePort`). MDG 15 l.128 */
   | ({ verbe: 'evenementDePort' } & EvenementDePort)
   /** Suite d'un événement à liaison d'équipage (`voyageEnMer/escale.jouerLEvenementDePort`), jouée après le retrait des
    *  marins : ses retours `{tire: cle}` deviennent les postes perdus depuis les registres `avant` le retrait.
-   *  MDG 15 l.245 */
+   *  MDG 15 l.244 */
   | { verbe: 'ramenerLesMarins'; cle: string; suite: Flow; avant: Pick<CampaignVessel, RegistreDuBord>; label: string }
   /** Reste d'une pile de Flow d'effet déclenché, rejoué par le walker de COMBAT (`runCombatFlow`) sur
    *  sa cible et avec le contexte porté de sa pile, celui de ses frappes accordées compris. */
@@ -285,7 +285,7 @@ export type Cloture =
   /** Fin de la touche d'une manœuvre dont un dé fait attendre les effets, `avant` : les Blessures et l'État Empêtré de la
    *  cible avant eux (`combatManeuvers.ts`). LDB 85 l.170 */
   | { verbe: 'acheverLaManoeuvre'; touche: ToucheDeManoeuvre; avant: { pb: number; empetre: number } }
-  /** Les Blessures que la coque a perdues depuis `avant` comptent comme Usure (`voyageEnMer/perils.ts`). MDG 15 l.159 */
+  /** Les Blessures que la coque a perdues depuis `avant` comptent comme Usure (`voyageEnMer/perils.ts`). MDG 15 l.158 */
   | { verbe: 'compterLUsure'; avant: number }
   /** Les Traits et les Talents que la frappe nue de `frappeurs` faisait taire jouent à nouveau (`combat/deplacement.taireLesDons`). TOS 28 l.73 */
   | { verbe: 'rendreLesDons'; frappeurs: string[] };

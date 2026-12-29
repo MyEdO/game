@@ -4,11 +4,11 @@
 
 Activities Characters undertake between adventures are known as Endeavours. You may choose one Endeavour per week if you are not adventuring, up to a maximum of three Endeavours in each period of downtime.
 
-# **Duties & Responsibilities**
+## **Duties & Responsibilities**
 
 You may lose one or more of your Endeavours due to your Career or Species.
 
-# **Burdens of Power**
+### **Burdens of Power**
 
 *'The common folk will never understand my burdens. The sheer weight of the duties I bear. The guilty will not judge themselves, and there are always so many villages to cleanse, for our enemies are legion.'*
 
@@ -36,19 +36,19 @@ Because of this need to maintain a sense of spiritual and psychological balance,
 
 The ***High Elf Players Guide*** gives more detailed information on maintaining *yenlui*, and what the consequences are of failing to keep it in balance. If using those rules, the elf Character does not need to spend one of their Endeavours on monitoring *yenlui*  — either they will be keeping it under control as a result of their behaviour, or suffering as a result of being imbalanced.
 
-# **Common Endeavours**
+## **Common Endeavours**
 
 Below you will find details of the Endeavours any Character may undertake between adventures. Note that the GM can decide whether a particular Endeavour is available, given the location and circumstances of the Characters during their period of Downtime.
 
-#### **Advance Career**
+### **Advance Career**
 
 To advance in your Career, you need to spend some time rubbing shoulders with the right people, impressing your superiors, or removing those that block your rise with a discreet knife to the back. Once you have filled enough boxes on the Career Advancement Tracker on your Character Sheet by aquiring Trappings, Talents, and Advances, choose this Endeavour and spend 100 XP to move up a level in your Career. You must tick 10 boxes before moving up to level two, 12 more for level three, and 14 more for level four, as shown on your Character Sheet.
 
-# **Animal Training**
+### **Animal Training**
 
 You spend time training one of your animals. Make an **Average (+2 SL) Animal Training** Test. If successful, add one skill to your animal from the *Trained* Creature Trait (see page 363).
 
-# <span id="page-196-0" data-folio="197"></span>**Banking**
+### <span id="page-196-0" data-folio="197"></span>**Banking**
 
 All the money remaining at the end of your 'Between Adventures' phase is lost before the next adventure begins, unless it is saved with this Endeavour. You have two options when taking the Banking Endeavour:
 
@@ -71,11 +71,11 @@ All the money remaining at the end of your 'Between Adventures' phase is lost be
 
 Time spent on this Endeavour represents making the appropriate introductions, doling out bribes, acquiring permits and anything else needed to start a new Career. Work out the particulars with your GM — switching from Soldier to Sailor might be as simple as being press-ganged into the navy, while switching from a Rat Catcher to become a Noble is all but impossible. Additionally, not every Career is available to every Species. Assuming your GM agrees, you may pay 100 XP to change to a Career within your current Class, or 200 XP to change to a Career in another Class.
 
-# **Combat Training**
+### **Combat Training**
 
 You spend time training with the weapons you know, honing your skills for the day when it matters most. After undertaking this Endeavour, you may reroll one Melee or Ranged Skill Test in your next adventure. You can take this Endeavour multiple times if you wish.
 
-# **Commission**
+### **Commission**
 
 So, you wish to own one of von Meinkopt's legendary repeating pistols, or commission a custom shield with a personalised crest representing your greatest victory? The *Commission* Endeavour allows you to acquire Exotic Trappings and other bespoke items unavailable in the Empire's shops. Such commissions take time.
 
@@ -83,7 +83,7 @@ If you wish to commission an Exotic item, you must first find someone capable of
 
 Each *Commission* Endeavour allows you to order one Exotic item. Additional items require additional *Commission* Endeavours.
 
-# **Consult an Expert**
+### **Consult an Expert**
 
 You may undertake the *Consult an Expert* Endeavour either to facilitate another Endeavour—such as *Commission*, *Training*, or *Unusual Learning* — or to obtain specific knowledge.
 
@@ -95,7 +95,7 @@ The information you receive depends on both the expert consulted and the questio
 
 If you use this Endeavour to gain knowledge, rather than support another Endeavour, you also gain an Expert Reroll (record this on your Character Sheet). You may use this reroll once on a Test directly related to the knowledge you gained before the end of your next adventure.
 
-# **Crafting**
+### **Crafting**
 
 Crafting allows you to make any trapping from **Chapter 11: Consumer Guide** (or anything else the GM allows) if you have the correct Trade Skills. To do this, you require appropriate Trade Tools, raw materials, and access to an appropriate workshop. In general, the raw materials to create the trapping of your choice will cost a quarter of the Trapping's list price.
 
@@ -118,7 +118,7 @@ To craft the Trapping, attempt an Extended Trade Test, with a Difficulty set by 
 | Silver     | 10  |
 | Gold       | 15+ |
 
-# **CUSTOM GEAR**
+### **CUSTOM GEAR**
 
 With a GM's permission, a Character may undertake two (or more) consecutive Commission Endeavours to acquire even more unusual items: personal commissions from the Engineering Guild, a rare and virulent poison, or a magically ensorcelled item. The prices for such things generally range from 'very high' to 'staggering' and may well involve a Favour or two (see **Do Me a Favour!** on page 200) or even an entire adventure to acquire raw materials.
 
@@ -126,7 +126,7 @@ The number of SL required to succeed at the Test is also set by the GM, using th
 
 The SL required is further modified by the Qualities or Flaws you work into the Trapping. Each Flaw halves the SL required, and each Quality adds +5 (worked out after halving for Flaws). Each Endeavour you spend Crafting allows you to make one roll towards your Extended Test. Unfinished work can be kept in whatever you have that amounts to lodgings, or carried around with you as you adventure, should that be possible.
 
-#### **Foment Dissent**
+### **Foment Dissent**
 
 If you wish to stir civil unrest against a specific individual, group, or institution, undertake the *Foment Dissent* Endeavour. By spreading rumours, leading meetings, and exploiting local grievances, you gradually turn public opinion against your chosen target. This takes time, requiring two Endeavours (and also counts as an *Income* Endeavour if you are an Agitator).
 
@@ -136,7 +136,7 @@ If successful, you can attempt a Charm Test during your next adventure to rally 
 
 Once you have successfully fomented dissent, you may try to turn the mob against a different target during the same adventure, though the Charm Test is two Difficulty levels harder.
 
-#### <span id="page-198-0" data-folio="199"></span>**Income**
+### <span id="page-198-0" data-folio="199"></span>**Income**
 
 Most people resume their usual employment between bouts of adventuring. Bounty Hunters hunt bounties, Riverwardens ward rivers, Troll Slayers slay trolls — in the modern Empire, some even rely on a lucrative skill not featured in their job title. Wealthier Characters, such as Nobles and Merchants, might collect a stipend by (briefly) indulging their family, or collecting interest on their investments and business ventures. Roguish types have any number of means to acquire funds, though it's best not to ask for details.
 
@@ -156,7 +156,7 @@ Certain results on the **Events Tables** may directly affect your income. The mo
 
 *Example: Molli needs to earn some coin, so she takes to the streets to do some good, honest thieving. As a Thief, her Earning Skill is Stealth (Urban), so she makes an Average (+2 SL) Stealth (Urban) Test. Her Stealth (Urban) is 46, but she rolls 83 — a failure even with the +2 SL bonus. Ranald has turned his back on her, it seems. Molli is a Level 1 Prowler with Brass 3 Status, so she rolls 6d10 for her income. The result is 34, halved to 17 because of the failed Test. She earns just 17 brass pennies this Endeavour, and makes a mental note to leave an offering at the next shrine to Ranald in the hope of regaining the Trickster God's favour.*
 
-#### **Invent!**
+### **Invent!**
 
 The *Invent* Endeavour allows you to create entirely new Trappings by combining the properties of two or more existing ones. A pair of Pistols might become a Repeating Pistol, or Pigeons combined with Bombs might produce Pigeon Bombs. The exact effects of any invention are ultimately determined by the GM.
 
@@ -171,29 +171,29 @@ Inventing is a two-stage process: Plan and Build.
 
 The GM has the final say on the rules and capabilities of every invention.
 
-# **HARDLY WORKING**
+### **HARDLY WORKING**
 
 If you do not take the *Income* Endeavour during Downtime, you neglect your Career and earn no income. You begin the next adventure with just a single coin appropriate to your Status Tier: 1 brass penny, 1 silver shilling, or 1 gold crown.
 
 For Characters at the highest Level of their Career, neglecting the demands of their position has more lasting consequences. See **Burdens of Power**, page 196.
 
-#### <span id="page-199-0" data-folio="200"></span>**The Latest News**
+### <span id="page-199-0" data-folio="200"></span>**The Latest News**
 
 This Endeavour allows you to learn the latest news from afar. Attempt a **Challenging (+0 SL) Gossip** Test. On a success, you hear an interesting rumour, with your SL determining how accurate and detailed it is. The news may relate to an upcoming adventure, events elsewhere in the region, or anything else the GM considers appropriate. If you fail particularly badly (an Impressive Failure) you learn something false you are convinced is true. To facilitate this, the GM may want to make the Gossip Test in secret on your behalf.
 
-# **Raise Reputation**
+### **Raise Reputation**
 
 The most reliable way to increase your social standing and exert influence in the Empire is through a gratuitous and conspicuous demonstration of wealth. From funding lavish feasts to buying the entire tavern a round, nothing impresses quite like spending money where everyone can see it.
 
 Spend coin equal to your maximum Earnings (see page 199). For example, if your maximum Earnings are 4d10 brass pennies, you must spend 40d. Your Standing increases by +1 until your next Downtime, unless your reputation is somehow damaged during an adventure.
 
-# **Research Lore**
+### **Research Lore**
 
 This Endeavour allows you to seek greater knowledge concerning a specific subject, such as the site of a battle, a famed historical event, or an individual. Your Character must have access to an appropriate storehouse of lore, such as a library, the annals of a dwarf hold, the records of a guild, or a temple of Verena.
 
 Attempt an **Average (+2 SL) Research** Test. If you succeed, you learn one piece of interesting, useful, or hidden knowledge about the subject researched, and each SL adds another piece of relevant information. If you fail particularly badly (an Impressive or Astounding Failure), you learn something false that you are convinced is true. To facilitate this, the GM may want to make the Research Test in secret on your behalf.
 
-# **DO ME A FAVOUR!**
+### **DO ME A FAVOUR!**
 
 The powerful often find it preferable to be owed favours rather than money. They are already wealthy, and a favour can be a superior investment: help a student today, call in a favour from a successful Lawyer years later. Favours may be referred to as 'boons', 'services', or 'obligations', but they all amount to the same.
 
@@ -205,7 +205,7 @@ Favours come in three levels: Minor, Major, and Significant. Regardless of a Fav
 
 In the Old World, breaking one's sworn word carries significant social ramifications. No-one trusts oath breakers, meaning your Status is reduced by 1 Tier (see page 140). Powerful and dangerous folks tend to take it very, very poorly if someone refuses a Favour owed them, so bloody consequences may follow.
 
-# <span id="page-200-0" data-folio="201"></span>**Study a Mark**
+### <span id="page-200-0" data-folio="201"></span>**Study a Mark**
 
 Use this Endeavour to observe a potential target and gain advantages during future criminal enterprises. A Charlatan may study a merchant in order to better impersonate them during a future scam, or a Thief may spend time watching the comings and goings of a warehouse's guards to get an idea of their patrol routes.
 
@@ -219,7 +219,7 @@ You should be able to find a tutor for most skills, especially in a large city s
 
 > Some Skills, particularly certain Lore Skills, can only be learned at appropriate institutions, while others are outright forbidden in the Empire. Finding a tutor able (and willing) to teach proscribed subjects, such as Necromancy or those related to the Ruinous Powers, may itself become an adventure. Such tutors usually demand far more than the usual fee, often requiring a Significant Favour (see **Do Me a Favour!**, page 200).
 
-#### **Unusual Learning**
+### **Unusual Learning**
 
 It is one thing to pick up a Skill that can be readily practised, quite another to awaken a Talent. This Endeavour allows you to learn the first level of a Talent outside your Career. It cannot be used to gain additional levels in a Talent you already possess.
 

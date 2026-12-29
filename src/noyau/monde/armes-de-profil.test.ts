@@ -187,7 +187,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     expect(reachTiles(arme, 2)).toBe(cases);
   });
 
-  it('les trois armes de Moritz ont une panoplie (MCLB 02 l.699 ; LDB 62 l.39-40 ; AA 08 l.188/209)', () => {
+  it('les trois armes de Moritz ont une panoplie (MCLB 02 l.698 ; LDB 62 l.39-40 ; AA 08 l.188/209)', () => {
     const c = porteur('moritz-valgeir');
     verifierProfil(armeDuCatalogue(c, 'arme-simple'), 8, [], 'Moyenne');
     verifierProfil(armeDuCatalogue(c, 'marteau-a-bec-de-corbin'), 9, ['assommante'], 'Longue');
@@ -207,7 +207,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     expect(meleeReachRank(arme)).toBeNull();
   });
 
-  // ZI 04 l.46/48 ; ZI 05 l.122/138 ; VDM 13 l.24/26 ; Guide de Frenchy, chap. 51, lignes 272, 350 ; ADE II 02 l.651/753
+  // ZI 04 l.46/48 ; ZI 05 l.122/138 ; VDM 13 l.24/26 ; Guide de Frenchy, chap. 51, lignes 272, 350 ; ADE II 02 l.651/750
   it.each([
     ['troll-des-rivieres', 'merlin-grossier'],
     ['sorciere-troll-des-rivieres', 'baton-en-bois-mort'],
@@ -220,7 +220,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     expect(modDeTaille(c, armeDuCatalogue(c, trapping))).toBeUndefined();
   });
 
-  it('une dague reçue par un grand porteur naît à sa Taille ; une dague faite pour un humain lui inflige le malus (ADE II 02 l.751, l.753 ; #4091)', () => {
+  it('une dague reçue par un grand porteur naît à sa Taille ; une dague faite pour un humain lui inflige le malus (ADE II 02 l.748, l.750 ; #4091)', () => {
     const c = spawnEnemy({ ref: 'troll-des-rivieres' }, 'troll-dague', undefined, sourceDeLaGraine, { inventaire: { dague: true } });
     const dague = armeDuCatalogue(c, 'dague');
     expect(dague.sizeFor).toBe(c.size);
@@ -276,7 +276,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     expect(armes.find(({ id }) => id === 'griffes-de-poing')).toMatchObject({ reserveeA: 'clan-eshin' });
     expect(armesSansDegatsDeCatalogue.some(([, id]) => armes.some((arme) => arme.id === id))).toBe(false);
 
-    const [joker] = emplacementsDeDotation([{ wildcard: 'arme' }]);
+    const [joker] = emplacementsDeDotation([{ wildcard: 'arme' }], catalogueDuProcessus());
     const eshin = porteurDuProfil(findCreatureById('coureur-nocturne')!);
     const skaven = porteurDuProfil(findCreatureById('skaven')!);
     expect(valeursDeLEmplacement(joker, eshin)).toContain('griffes-de-poing');
@@ -284,7 +284,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
   });
 
   it('l’Étoile de jet à malepierre et le Fumigène sont réservés au clan Eshin (LRCC 21 l.258, l.259)', () => {
-    const [joker] = emplacementsDeDotation([{ wildcard: 'arme' }]);
+    const [joker] = emplacementsDeDotation([{ wildcard: 'arme' }], catalogueDuProcessus());
     const eshin = porteurDuProfil(findCreatureById('coureur-nocturne')!);
     const skaven = porteurDuProfil(findCreatureById('skaven')!);
     expect(valeursDeLEmplacement(joker, eshin)).toContain('etoile-de-malepierre');

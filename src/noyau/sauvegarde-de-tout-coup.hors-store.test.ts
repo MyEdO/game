@@ -2,7 +2,7 @@
  * Tout coup reçu passe par les défenses de sa victime : la manœuvre, la touche sans jet propre, l'aire d'un tir, le coup
  * qui atteint l'équipage d'une coque. LDB 85 l.98, l.170, l.278, l.318-320 ; LDB 47 l.24, l.410, l.509 ; LDB 62 l.254 ;
  * LDB 48 l.302 ; LDB 14 l.159 ; LDB 62 l.76 ; AA 08 l.93 ; ADE II 04 l.479 ; CRB 025 l.25 ; CRB 070 l.71 ;
- * CRB 086 l.212 ; MDG 13 l.584 ; #3263
+ * CRB 086 l.212 ; MDG 13 l.582 ; #3263
  */
 import { issueDeMarge } from '../engine/issueDeTest';
 import { describe, expect, it } from 'vitest';
@@ -566,7 +566,7 @@ describe('l’arme retournée contre son porteur (LDB 14 l.29-34)', () => {
   });
 });
 
-describe('le marin atteint à travers la coque a sa propre sauvegarde (MDG 13 l.584 ; LDB 85 l.98)', () => {
+describe('le marin atteint à travers la coque a sa propre sauvegarde (MDG 13 l.582 ; LDB 85 l.98)', () => {
   const jet = { label: 'CC', base: 60, modifier: 0, target: 60, roll: 43, success: verdictFixe(true), sl: drFixe(2), difficulty: 'intermediaire' as const };
   const DEJA = { sauvegarde: { sauve: true } } as unknown as Pick<AttackResult, 'sauvegarde'>;
   const coups: Record<string, (att: Combatant, nav: Combatant) => CoupDeTouche> = {

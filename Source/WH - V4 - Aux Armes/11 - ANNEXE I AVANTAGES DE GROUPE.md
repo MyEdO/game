@@ -50,19 +50,19 @@ Beaucoup de MJ se contentent de faire démarrer les deux réserves d'Avantages �
 
 Seul le modificateur le plus élevé applicable à une circonstance donnée doit être accordé pour cette circonstance. Les Avantages sont générés dans la réserve du camp qui bénéficie de la circonstance concernée.
 
-| AVANTAGE INITIAL                                                                                                                                                |                    |  |
-|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------|--|
-| Circonstances                                                                                                                                               | Avantages<br>accordés |  |
-| Manœuvrabilité : un camp possède un avantage de<br>mouvement, par exemple s'il est monté ou si ce sont<br>des araignées géantes qui se battent dans les arbres. | 2                  |  |
-| Menace : un camp possède une menace dangereuse,<br>par exemple un Lance-feu à maleflamme, un ogre<br>ou un troll.                                               | 1                  |  |
-| Menace<br>: un camp possède une menace très<br>dangereuse qui équivaut à plusieurs adversaires,<br>par exemple un canon orgue, une manticore ou un<br>griffon.  | 3                  |  |
-| Menace : un camp possède une menace extrêmement<br>dangereuse qui équivaut à une douzaine d'ennemis plus<br>faibles, par exemple un dragon ou un démon majeur.  | 5                  |  |
-| Surnombre : un plus grand nombre d'adversaires,<br>mais moins que deux fois le nombre de combattants<br>de l'autre camp.                                        | 1                  |  |
-| Surnombre : deux fois le nombre de combattants<br>de l'autre camp.                                                                                              | 2                  |  |
-| Surnombre : trois fois le nombre de combattants<br>de l'autre camp.                                                                                             | 3                  |  |
-| Surprise : un camp a déclenché un assaut inattendu.                                                                                                             | 2                  |  |
-| Terrain : fortifications ou couvert léger ou position<br>tenue avantageuse, par exemple sur une colline.                                                   | 1 |  |
-| Terrain : couvert lourd ou position tenue décisive,<br>par exemple un pont.                                                                                | 2 |  |
+| AVANTAGE INITIAL                                                                                                                                                |                    |
+|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------|
+| Circonstances                                                                                                                                               | Avantages<br>accordés |
+| Manœuvrabilité : un camp possède un avantage de<br>mouvement, par exemple s'il est monté ou si ce sont<br>des araignées géantes qui se battent dans les arbres. | 2                  |
+| Menace : un camp possède une menace dangereuse,<br>par exemple un Lance-feu à maleflamme, un ogre<br>ou un troll.                                               | 1                  |
+| Menace<br>: un camp possède une menace très<br>dangereuse qui équivaut à plusieurs adversaires,<br>par exemple un canon orgue, une manticore ou un<br>griffon.  | 3                  |
+| Menace : un camp possède une menace extrêmement<br>dangereuse qui équivaut à une douzaine d'ennemis plus<br>faibles, par exemple un dragon ou un démon majeur.  | 5                  |
+| Surnombre : un plus grand nombre d'adversaires,<br>mais moins que deux fois le nombre de combattants<br>de l'autre camp.                                        | 1                  |
+| Surnombre : deux fois le nombre de combattants<br>de l'autre camp.                                                                                              | 2                  |
+| Surnombre : trois fois le nombre de combattants<br>de l'autre camp.                                                                                             | 3                  |
+| Surprise : un camp a déclenché un assaut inattendu.                                                                                                             | 2                  |
+| Terrain : fortifications ou couvert léger ou position<br>tenue avantageuse, par exemple sur une colline.                                                   | 1 |
+| Terrain : couvert lourd ou position tenue décisive,<br>par exemple un pont.                                                                                | 2 |
 
 *Exemple : un groupe de cinq aventuriers a réussi à s'approcher discrètement de dix gobelins et de leur chamane monté sur une manticore. La réserve d'Avantages des alliés gagne 2 Avantages pour l'effet de surprise. La réserve d'Avantages des adversaires gagne 2 Avantages pour le surnombre (deux fois plus nombreux) par rapport aux aventuriers et 3 Avantages pour la manticore, pour un total de 5 Avantages.*
 

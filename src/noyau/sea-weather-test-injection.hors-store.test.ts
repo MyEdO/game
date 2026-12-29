@@ -21,7 +21,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * atteint RÉELLEMENT un Test joué par `openSkillTest` (#183).
  */
 const meteo = (): ModLine[] => lignesDe(testOuvert(banc.getState())!.mods, RULE_REF['meteo-maritime']);
-describe('Météo maritime — Précipitations injectées au Test réel (#183, MDG 13 l.187-201)', () => {
+describe('Météo maritime — Précipitations injectées au Test réel (#183, MDG 13 l.187-200)', () => {
   beforeEach(() => { banc.setState({ battle: null, pendingCascade: null, travelPlan: null }); });
 
   const sailor = (): Combatant => (blessuresSurLeProfil({

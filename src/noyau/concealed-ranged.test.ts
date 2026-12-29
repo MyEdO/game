@@ -14,7 +14,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 
 /**
  * L'environnement d'attaque sous la météo du lieu (`meteoDuLieu`) : la pénombre (LDB 14 l.75), le temps
- * (EDOC 08 l.76, l.82, l.127 ; LDB 14 l.76) et la visibilité (MDG 13 l.234-243), sommés sous le plafond (LDB 14 l.95).
+ * (EDOC 08 l.76, l.82, l.127 ; LDB 14 l.76) et la visibilité (MDG 13 l.233-242), sommés sous le plafond (LDB 14 l.95).
  */
 const bow = { name: 'Arc', type: 'distance' } as unknown as Weapon;
 const sword = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
@@ -87,7 +87,7 @@ describe('Temps du lieu au tir et en mêlée (EDOC 08 l.76, l.82, l.127 ; LDB 14
   });
 });
 
-describe('Visibilité du lieu au tir : la seule pénalité graduée de MDG 13 l.234-243, jamais la cible dissimulée', () => {
+describe('Visibilité du lieu au tir : la seule pénalité graduée de MDG 13 l.233-242, jamais la cible dissimulée', () => {
   const brouillard = scene({ visibilite: { id: 'brouillard' } });
   it('brouillard authoré : aucune ligne à l’environnement, son malus de DR au-delà de sa distance', () => {
     const { env, get, attacker } = envDe({ scene: brouillard, cibleX: 20 });

@@ -32,7 +32,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 // INCANTATION IMPARFAITE / COLÈRE DES DIEUX en étape à TABLE (#942 L6) — le d100 des Tableaux
-// (LDB 46 l.34-80, LDB 40 l.52-89) passe par le résolveur d'étape UNIQUE (`rollTableStep`), et les
+// (LDB 46 l.34-80, LDB 40 l.52-86) passe par le résolveur d'étape UNIQUE (`rollTableStep`), et les
 // RELANCES prescrites par une ligne sont des étapes INSÉRÉES, pilotables niveau par niveau :
 //  - « 96-00 Chaos en cascade : effectuez un nouveau lancer sur le Tableau des Incantations
 //    Imparfaites Majeures » (LDB 46 l.55) ;
@@ -102,7 +102,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
     }
   });
 
-  it('Colère des dieux « 151+ » (LDB 40 l.89) : la dernière bande est OUVERTE en donnée et au tirage', () => {
+  it('Colère des dieux « 151+ » (LDB 40 l.86) : la dernière bande est OUVERTE en donnée et au tirage', () => {
     const cat = banc.getState().catalogue;
     const colere = miscastTables(cat).find((t) => t.id === 'miscast-colere')!;
     expect(colere.entries[colere.entries.length - 1].max).toBeNull();

@@ -231,7 +231,7 @@ function refusDeLaSource(s: EtatDInterlude, h: Combatant, sourceId: IdDeSource):
 /** Refus d'engager ou de poursuivre (`chantier`) l'ouvrage à DR fixe `o` de `def` : le Métier qu'exige son outillage
  *  (`refusDuMetier`) ; à l'engagement, son accès, hors de tout lieu ce qui se mène sur place, une option qui ne s'ouvre pas à `h`,
  *  les Activités de son premier Test
- *  (`activitesDeLOuvrage`), puis des matériaux hors de sa bourse. LSS 42 l.15-73 ; VDM 03 l.685-707 */
+ *  (`activitesDeLOuvrage`), puis des matériaux hors de sa bourse. LSS 42 l.15-73 ; VDM 03 l.683-705 */
 export function refusDeLOuvrageFixe(s: EtatDInterlude & EtatDuMarche, h: Combatant, def: ActivityDef, o: OuvrageFixe, chantier: Chantier | undefined, c: CompositionDActivite): RaisonDuRefus | null {
   const refus = o.outillage ? refusDuMetier(s, h, def, undefined) : null;
   if (refus || chantier) return refus;

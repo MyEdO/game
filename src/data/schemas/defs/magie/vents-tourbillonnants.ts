@@ -1,5 +1,5 @@
 import { nommerChamps, metaDesChamps } from '../../grammaire/meta';
-/** LDB 46 l.183-190 */
+/** LDB 46 l.183-189 */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { plageSchema } from '../../grammaire/valeurs/plages';

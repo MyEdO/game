@@ -12,7 +12,7 @@ export type NomDOpDuNavire = (typeof OPS_DU_NAVIRE)[number];
 export type OpDuNavire = Extract<GameOp, { op: NomDOpDuNavire }>;
 export const estNomDOpDuNavire = (op: string): boolean => (OPS_DU_NAVIRE as readonly string[]).includes(op);
 /** L'op de MÉTÉO : sur la cible `navire` d'une feuille de scène, le temps qu'il fait au navire (`noyau/navireOps.ts`) ; ailleurs,
- *  le ciel du lieu (`OpsCtx.onMeteo`). MDG 15 l.153 ; TOS 28 l.164 */
+ *  le ciel du lieu (`OpsCtx.onMeteo`). MDG 15 l.152 ; TOS 28 l.164 */
 export const estNomDeMeteo = (op: string): op is 'meteoImposee' => op === 'meteoImposee';
 /** Les ops qu'`appliquerAuNavire` (`noyau/navireOps.ts`) résout sur le navire : celles de NAVIRE, la météo, et l'op `jauge` d'une
  *  jauge que tient un navire, celle d'un personnage étant jouée par `applyOps`. */
@@ -39,7 +39,7 @@ export function opsJoueesEnPlace(ops: readonly OpParcourue[], chemin: readonly (
 
 /** Une table à rangées en ligne qui joue en place une op résolue À BORD (`estNomDOpABord`, `opsJoueesEnPlace`) : `appliquerAuNavire`
  *  (`noyau/navireOps.ts`) la tire à la portée du navire, où ses ops se résolvent et où le `delayed` de ses rangées se
- *  programme ; `applyOps` laisserait les unes et l'autre inertes. MDG 15 l.165, l.257 ; #5663 #5676 */
+ *  programme ; `applyOps` laisserait les unes et l'autre inertes. MDG 15 l.164, l.256 ; #5663 #5676 */
 export const estTableDuNavire = <O extends OpParcourue>(o: O): o is O & { op: 'rollTable' } =>
   o.op === 'rollTable' && o.entries !== undefined && opsJoueesEnPlace([o]).some(({ o: jouee }) => estNomDOpABord(jouee.op));
 

@@ -34,7 +34,7 @@ const doc = document(
     suffocation: z.literal(true).optional(),
     /** EDOC 13 l.237 */
     types: z.array(ref('breathType')).optional(),
-    /** LDB 85 l.174, l.326-328 ; VDM 10 l.153 */
+    /** LDB 85 l.174, l.326-328 ; VDM 10 l.152 */
     typeDeDegats: ref('damageType').optional(),
     /** EERC 024 l.33 */
     testDesDegats: noeudTest(flowSchema, { difficulteRequise: true }).optional(),

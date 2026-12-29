@@ -177,7 +177,7 @@ describe('castTestDRModsInconditionnels et castTestDRModsSurReussite — gates p
     expect(INC(DICTION(), 'dissipation', { env: {} }), 'Talent appliqué à un Contre-sort RATÉ').toBe(0);
   });
 
-  it('mer (MDG 02 l.182-186) : le kind choisit la VARIANTE, réussite comme échec, la Dissipation n’en a aucune', () => {
+  it('mer (MDG 02 l.181-185) : le kind choisit la VARIANTE, réussite comme échec, la Dissipation n’en a aucune', () => {
     expect(INC(NU(), 'incantation', { spell: SORT('cieux'), sea: TEMPETE, env: {} }), 'Cieux en Violente tempête : +1 DR d’Incantation muet').toBe(1);
     expect(INC(NU(), 'focalisation', { spell: SORT('cieux'), sea: TEMPETE, env: {} }), 'la variante d’Incantation fuit vers la Focalisation').toBe(0);
     expect(INC(NU(), 'focalisation', { spell: SORT('feu'), sea: TEMPETE, env: {} }), 'Feu en mer : −1 DR de Focalisation muet').toBe(-1);

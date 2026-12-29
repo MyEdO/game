@@ -338,12 +338,12 @@ describe('Shyish, le Domaine de la Mort', () => {
     c.banc.getState().jouerLeGesteOffert('l', 'spells/ame-emprisonnee', 'c');
     draineCascade(c.banc.getState, 20, undefined, (e) => (e.options?.some((o) => o.key === ou) ? ou : undefined));
   };
-  it('Âme emprisonnée : le réceptacle ouvert loin du corps tue la cible, dont l’âme revient en fantôme (VDM 09 l.268)', () => {
+  it('Âme emprisonnée : le réceptacle ouvert loin du corps tue la cible, dont l’âme revient en fantôme (VDM 09 l.267)', () => {
     const c = lancer(auCombat(E('c', 3), E('d', 20)), 'ame-emprisonnee', { cible: 'c' });
     ouvrirLeReceptacle(c, 'loin');
     expect([c.qui('c').dead, invoque(c)?.creatureId]).toEqual([true, 'fantome']);
   });
-  it('Âme emprisonnée : le corps inerte, jusqu’à ce que le lanceur ouvre le réceptacle (VDM 09 l.266-268)', () => {
+  it('Âme emprisonnée : le corps inerte, jusqu’à ce que le lanceur ouvre le réceptacle (VDM 09 l.265-267)', () => {
     const c = lancer(auCombat(E('c', 3), E('d', 20)), 'ame-emprisonnee', { cible: 'c' });
     for (let i = 0; i < 2; i++) passerLeRound(c);
     expect(stacks(c.qui('c'), COND.inconscient, CAT)).toBe(1);
@@ -351,18 +351,18 @@ describe('Shyish, le Domaine de la Mort', () => {
     expect([stacks(c.qui('c'), COND.inconscient, CAT), dites(c).includes('c doit réaliser un Test d\'Exposition Modérée')]).toEqual([0, true]);
   });
 
-  it('Aperçu de la mort : la cible Inconsciente, les ennemis vivants d’alentour Sonnés, nul autre ; l’Attribut Mort ajoute son Exténué (VDM 09 l.278-280)', () => {
+  it('Aperçu de la mort : la cible Inconsciente, les ennemis vivants d’alentour Sonnés, nul autre ; l’Attribut Mort ajoute son Exténué (VDM 09 l.277-279)', () => {
     const c = lancer(auCombat(E('c', 6), E('v', 7), E('m', 5, MORT_VIVANT), E('loin', 9), E('a', 4, {}, 'heros')), 'apercu-de-la-mort', { cible: 'c', de: RATE });
     const lu = (id: string) => { const x = c.qui(id); return [stacks(x, COND.inconscient, CAT), stacks(x, COND.sonne, CAT), stacks(x, COND.extenue, CAT), hasTrait(x.traits, 'desespoir', CAT)]; };
     expect(['c', 'v', 'm', 'loin', 'a'].map(lu)).toEqual([[1, 0, 2, true], [0, 1, 2, true], [0, 0, 0, false], [0, 0, 0, false], [0, 0, 0, false]]);
   });
 
-  it('Contraindre les esprits : l’esprit qui perd le Test opposé obéit, pas le mort-vivant de chair (VDM 09 l.311-314)', () => {
+  it('Contraindre les esprits : l’esprit qui perd le Test opposé obéit, pas le mort-vivant de chair (VDM 09 l.310-313)', () => {
     const c = lancer(auCombat(E('s', 3, { traits: [{ id: 'mort-vivant' }, { id: 'ethere' }], characteristics: { 'force-mentale': 1 } } as never), E('m', 2, { ...MORT_VIVANT, pos: { x: 3, y: 5 } })), 'contraindre-les-esprits', { choix: 'soumettre', en: { x: 3, y: 4 }, de: RATE });
     expect([campOf(c.qui('s')) === campOf(c.qui('l')), campOf(c.qui('m')) === campOf(c.qui('l'))]).toEqual([true, false]);
   });
 
-  it('Contraindre les esprits : nulle Dissipation ne le vise, quand un autre Sort actif s’offre (VDM 09 l.313)', () => {
+  it('Contraindre les esprits : nulle Dissipation ne le vise, quand un autre Sort actif s’offre (VDM 09 l.312)', () => {
     const c = lancer(auCombat(E('s', 3, { traits: [{ id: 'mort-vivant' }, { id: 'ethere' }], characteristics: { 'force-mentale': 1 } } as never), E('loin', 19)), 'contraindre-les-esprits', { choix: 'soumettre', en: { x: 3, y: 4 }, de: RATE });
     expect(campOf(c.qui('s'))).toBe(campOf(c.qui('l')));
     donnerUnTourNeuf(c.banc, 'l');
@@ -370,7 +370,7 @@ describe('Shyish, le Domaine de la Mort', () => {
     expect(sortsDissipables(c.banc.getState()).map((x) => x.spellId)).toEqual(['etreinte-d-iyrtu']);
   });
 
-  it('Embrasser son destin : l’allié sans Peur, la Terreur devenue Peur, le Désespoir ôté pour de bon (VDM 09 l.352)', () => {
+  it('Embrasser son destin : l’allié sans Peur, la Terreur devenue Peur, le Désespoir ôté pour de bon (VDM 09 l.351)', () => {
     const combat = auCombat(E('a', 3), E('p', 4, { traits: [{ id: 'peur', value: 2 }], causesPeur: 2 } as never), E('t', 7, { traits: [{ id: 'terreur', value: 2 }], causesTerreur: 2 } as never));
     lancer(combat, 'apercu-de-la-mort', { cible: 'p', de: RATE });
     donnerUnTourNeuf(combat.banc, 'l');
@@ -384,7 +384,7 @@ describe('Shyish, le Domaine de la Mort', () => {
     expect([immunise('p', 'peur'), hasTrait(c.qui('a').traits, 'desespoir', CAT)]).toEqual([false, false]);
   });
 
-  it('Étreinte d’Iyrtu : l’Empoignade au plancher de +0 DR, elle seule (VDM 09 l.362)', () => {
+  it('Étreinte d’Iyrtu : l’Empoignade au plancher de +0 DR, elle seule (VDM 09 l.361)', () => {
     const { qui } = lancer(auCombat(), 'etreinte-d-iyrtu');
     const issues = (empoigne: boolean) => issuesDuTest(qui('l'), { teste: { skill: { id: 'corps-a-corps', spec: 'bagarre' } } } as never, CAT, empoigne);
     expect([issues(true).length, issues(false).length]).toEqual([1, 0]);
@@ -393,7 +393,7 @@ describe('Shyish, le Domaine de la Mort', () => {
 
 describe('Shyish : délivrer et étouffer de rire', () => {
   const esprit = (id: string, x: number) => E(id, x, { traits: [{ id: 'mort-vivant' }, { id: 'ethere' }], characteristics: { 'force-mentale': 1 } } as never);
-  it('Libération de la mort lève l’allégeance qu’impose Contraindre les esprits, de l’esprit visé seul (VDM 09 l.313)', () => {
+  it('Libération de la mort lève l’allégeance qu’impose Contraindre les esprits, de l’esprit visé seul (VDM 09 l.312)', () => {
     const combat = auCombat(esprit('s', 3), esprit('t', 4), E('loin', 19));
     combat.banc.setState((e) => ({ scene: { ...e.scene!, metresPerTile: 1 } }));
     lancer(combat, 'contraindre-les-esprits', { choix: 'soumettre', en: { x: 3, y: 4 }, de: RATE });
@@ -403,12 +403,12 @@ describe('Shyish : délivrer et étouffer de rire', () => {
     lancer(combat, 'liberation-de-la-mort', { cible: 's', de: REUSSIT });
     expect(obeissent()).toEqual([false, true]);
   });
-  it.each([[30, 'tete'], [55, 'brasG'], [80, 'corps'], [98, 'jambeD']] as const)('Destin de Bjuna, le dé de Localisation à %i : 6 + Bonus de Force de la cible, %s (VDM 09 l.338)', (de, lieu) => {
+  it.each([[30, 'tete'], [55, 'brasG'], [80, 'corps'], [98, 'jambeD']] as const)('Destin de Bjuna, le dé de Localisation à %i : 6 + Bonus de Force de la cible, %s (VDM 09 l.337)', (de, lieu) => {
     const combat = auCombat(E('c', 3, { characteristics: { force: 50, endurance: 30, 'force-mentale': 1 }, wounds: { ...blessuresDeBase(60), current: 1 } } as never));
     lancer(combat, 'destin-de-bjuna', { en: { x: 3, y: 4 }, de });
     expect(combat.banc.getState().battle!.log.flatMap(({ entree }) => (entree.sorte === 'critique' ? entree.critique.localisation ?? [] : []))).toEqual([lieu]);
   });
-  it('Destin de Bjuna : le Bonus d’Endurance réduit ces Dégâts, l’armure non (VDM 09 l.338)', () => {
+  it('Destin de Bjuna : le Bonus d’Endurance réduit ces Dégâts, l’armure non (VDM 09 l.337)', () => {
     const combat = auCombat(E('c', 3, { characteristics: { force: 50, endurance: 30, 'force-mentale': 1 }, traits: [{ id: 'armure', value: 4 }] } as never));
     lancer(combat, 'destin-de-bjuna', { en: { x: 3, y: 4 }, de: RATE });
     expect(combat.qui('c').wounds.max - combat.qui('c').wounds.current).toBe(6 + 5 - 3);

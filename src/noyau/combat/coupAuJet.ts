@@ -34,7 +34,7 @@ import { avantageDiffere } from './advantagePool';
  *  désigné (`victimeDuTir`). Rend `MAIN_RENDUE` quand une fenêtre ou le coup tient la main. */
 export function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee, victimeId?: string): SignalDeSuite {
   const { battle } = get();
-  // Hors bataille, l'assaillant est celui de la série d'attaques subies (`porteurParId`). MDG 15 l.163-164
+  // Hors bataille, l'assaillant est celui de la série d'attaques subies (`porteurParId`). MDG 15 l.162-163
   const attacker = porteurParId(get(), pa.attackerId);
   const target = porteurParId(get(), pa.targetId);
   const wasChain = !!pa.cleave; // cette attaque faisait-elle partie d'un balayage en cours ?

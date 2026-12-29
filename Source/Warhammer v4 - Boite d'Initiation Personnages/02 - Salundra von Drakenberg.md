@@ -154,10 +154,6 @@ Ce sont les objets que votre Personnage transporte et toutes les règles qu'ils 
 | Nom   | Comp. | Portée | Dégâts | Atouts / Défauts |
 | Épée  | 62    | Aucune | +4     | Aucun            |
 | Dague | 62    | Aucune | +2     | Aucun            |
-|       |       |        |        |                  |
-|       |       |        |        |                  |
-|       |       |        |        |                  |
-|       |       |        |        |                  |
 
 ## NOTES
 
@@ -222,4 +218,3 @@ Vous débutez le jeu avec 1d10 pièces d'argent. En plus, vous gagnez +1d10 piè
 | BOURSE |        |        |
 |--------|--------|--------|
 | Or     | Argent | Cuivre |
-|        |        |        |

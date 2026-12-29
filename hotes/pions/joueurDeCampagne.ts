@@ -21,7 +21,7 @@ import { monterLEcranDeScene } from './ecranDeScene';
 import { marcher } from './joueurDeCampagne/route';
 import { brancherLaSeance } from './joueurDeCampagne/gestes';
 import { calculer, poserLeCoup, prendre, resoudre, tenter } from './joueurDeCampagne/tour';
-import { combatOuvert } from './ecranDeCombat';
+import { combatOuvert } from './combatALEcran';
 import { rendre } from './joueurDeCampagne/rendu';
 import type { CoupJoue } from '../../src/hote/jouerLeJeu';
 import type { PartieEnvoyee } from '../../src/hote/coop/protocol';

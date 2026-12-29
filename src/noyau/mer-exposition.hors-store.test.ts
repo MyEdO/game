@@ -20,7 +20,7 @@ import { freshState, get, set, banc, stepCascade, mjAuSiege1, poserLeBancDeMer }
 poserLeBancDeMer();
 
 /**
- * #1104(b) — EXPOSITION du jour de mer (MDG 13 l.203-225) : chaque Test de la Période de travail est
+ * #1104(b) — EXPOSITION du jour de mer (MDG 13 l.202-224) : chaque Test de la Période de travail est
  * une ÉTAPE influençable (héros × Tests de la bande), toutes dans UNE cascade du jour — plus de
  * résolution synchrone dont le journal était la seule surface. Même applier que la nuit (`EXPOSURE_BAND_KINDS`). LDB 18 l.330
  */
@@ -110,7 +110,7 @@ describe('Exposition en mer — une étape influençable par Test, une cascade p
     expect(get().pendingRest).toBeTruthy(); // la journée reprend jusqu'à la halte
   });
 
-  /** La traversée de `r1` jour par jour sous un froid glacial imposé (MDG 15 l.153), jouée comme le joueur, haltes et
+  /** La traversée de `r1` jour par jour sous un froid glacial imposé (MDG 15 l.152), jouée comme le joueur, haltes et
    *  nuits à bord comprises, jusqu'au bout du `jours`-ième jour d'Exposition : chaque héros échoue la première vague du
    *  jour et tient les suivantes. Rend le nombre de jours d'Exposition joués. */
   function joursGlaciaux(jours: number): number {

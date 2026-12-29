@@ -67,7 +67,7 @@ const catalogue = catalogueDeTest({
     { type: 'reglesOptionnelles', id: 'combat-plafond-avantage', label: 'Plafond d’Avantage', ref: 'LDB 14 l.198', group: 'Combat', kind: 'param', default: 10, min: 1, max: 20, coeur: '4e' },
     { type: 'reglesOptionnelles', id: 'combat-cadavre-recent', label: 'Cadavre récent', ref: 'LDB 85 l.17', maison: 'fixture', group: 'Combat', kind: 'flag', default: false },
     { type: 'reglesOptionnelles', id: 'combat-relancer-initiative', label: 'Relancer l’Initiative chaque Round', ref: 'LDB 13 l.43', group: 'Combat', kind: 'flag', default: false, coeur: '4e' },
-    { type: 'reglesOptionnelles', id: 'vents-tourbillonnants', label: 'Vents Tourbillonnants', ref: 'LDB 46 l.179-190', group: 'Magie', kind: 'mode', default: 'off', options: ['off', 'scene', 'round'] },
+    { type: 'reglesOptionnelles', id: 'vents-tourbillonnants', label: 'Vents Tourbillonnants', ref: 'LDB 46 l.179-189', group: 'Magie', kind: 'mode', default: 'off', options: ['off', 'scene', 'round'] },
     { type: 'reglesOptionnelles', id: 'combat-se-fatiguer', label: 'Se fatiguer au combat', ref: 'LDB 16 l.97', group: 'Combat', kind: 'flag', default: false },
     { type: 'reglesOptionnelles', id: 'combat-frappe-mortelle', label: 'Frappe Mortelle', ref: 'LDB 14 l.9', group: 'Combat', kind: 'flag', default: false },
     { type: 'reglesOptionnelles', id: 'magie-vdm-incantation', label: 'Incantation révisée', ref: 'VDM 02 l.5-7', group: 'Magie', kind: 'flag', default: false },

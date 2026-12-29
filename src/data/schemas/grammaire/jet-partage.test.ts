@@ -125,7 +125,7 @@ describe('testFixeSchema — aucun champ de décision', () => {
   });
 });
 
-describe('Test fixe d’équipage (MDG 14 l.98-104, MDG 15 l.145, l.149)', () => {
+describe('Test fixe d’équipage (MDG 14 l.98-104, MDG 15 l.144, l.148)', () => {
   /** Le type d'équipage, lui, se restreint aux types qui déclarent leurs heures par Test : `ops-de-scene.test.ts`. */
   it('la difficulté reprend le nœud du Test fixe et du Flow', () => {
     expect(testFixeDEquipageSchema.shape.difficulty).toBe(testFixeSchema.shape.difficulty.unwrap());

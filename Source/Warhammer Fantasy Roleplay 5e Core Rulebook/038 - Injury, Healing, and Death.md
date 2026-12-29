@@ -4,37 +4,37 @@
 
 Getting hurt is all but unavoidable. Combat, accidents, spells gone awry, and simple bad luck can all lead to lost Wounds, hideous infections, or an untimely trip to the Garden of Morr.
 
-# **Wounds**
+## **Wounds**
 
 Wound loss represents minor cuts, bruises, and depleted reserves of energy. Wounds are lost by sustaining Damage (page 164). The lowest number of Wounds you can ever have is 0. If you would be taken to negative Wounds, you instead suffer a Critical Wound.
 
-# **Healing Wounds**
+### **Healing Wounds**
 
 At the end of each day, make an **Average (+2 SL) Endurance** Test. If successful, you recover Wounds equal to the SL + your Toughness Bonus. If the day was spent restfully, you recover a further number of Wounds equal to your Toughness Bonus even if you failed this Test.
 
-#### **Using the Heal Skill**
+### **Using the Heal Skill**
 
 You, or another Character, can use the Heal skill to recover more Wounds, so long as they have access to bandages, poultices, or other medical supplies. A successful Heal Test recovers Intelligence Bonus + SL Wounds. The difficulty of the Test is determined by the circumstances and the nature of the injury — during Combat it is never easier than Challenging (+0 SL). A patient can only benefit from one Heal roll per incident in which they lost Wounds, such as a fight, fall, or unfortunate accident involving the graf 's horse.
 
 A fumbled Heal Test inflicts 1d10 Wounds, but cannot reduce the target below 1 Wound.
 
-#### **THE HEAL SKILL AND BLEEDING CONDITIONS**
+### **THE HEAL SKILL AND BLEEDING CONDITIONS**
 
 Characters remove one *Bleeding* Condition for each Wound they recover. While the Heal Skill can only be used to recover Wounds once per incident, you can still use it to remove *Bleeding* Conditions — simply remove one for each Wound that would have been recovered.
 
-#### <span id="page-170-0" data-folio="171"></span>**HEALING ANIMALS**
+### <span id="page-170-0" data-folio="171"></span>**HEALING ANIMALS**
 
 When attempting to heal an animal, follow the rules for healing as laid out here but replace the Heal Skill with the Animal Care Skill.
 
-# **OPEN WOUNDS**
+### **OPEN WOUNDS**
 
 If you lose Wounds and do not apply a Bandage (page 316) or have your injury seen to in some other way, such as by a successful use of the Heal Skill, you risk infection. At the end of the day, make an **Average (+2 SL) Endurance** Test. If you fail, you incur the *Infection* Symptom (page 182) until you are treated with a successful **Difficult (-1 SL) Heal** Test, or obtain a herbal Remedy (page 314) or other suitable cure.
 
-# **Magic, Alchemy, and Healing**
+### **Magic, Alchemy, and Healing**
 
 Spells and Blessings can also heal Wounds, though such means are all either rare, expensive, or both.
 
-# **Critical Wounds**
+## **Critical Wounds**
 
 Critical Wounds are severe, and include broken bones, torn muscles, internal injuries, and sundered flesh. Critical Wounds are debilitating and dangerous. Gain too many and you risk death.
 
@@ -52,7 +52,7 @@ For a Critical Wound caused by a Critical Hit, do not reverse your attack roll t
 
 > Attack Tests that both result in a Critical Hit and which inflict Damage that would reduce Wounds below zero inflict two Critical Wounds — one inflicted to a hit location determined by reversing the roll, and an additional one inflicted to a random hit location, as explained above.
 
-# **PULLING YOUR BLOWS**
+### **PULLING YOUR BLOWS**
 
 The rules assume you wish to inflict every possible Critical Wound you can. It is also possible you may just want to subdue, not kill, your opponents — or you may be sparring. With that in mind, you may ignore any Critical Wound you should inflict upon your opponents if you declare you are 'pulling your blow' before you roll to hit. If you do this, make sure you describe the situation appropriately, making it clear you are using the flat of your blade or otherwise doing what you can to avoid properly hurting your opponent.
 
@@ -71,11 +71,11 @@ Or use the Silent Takedown rules (page 135).
 
 Use the Wounds column on the **Critical Wounds** table to determine additional Wounds lost as a result of that Critical Wound. Work out this extra damage after calculating all other effects of normal damage and Critical Wounds. Wounds caused in this way do not cause further rolls on the **Critical Wounds** table.
 
-# <span id="page-171-0" data-folio="172"></span>**Healing Critical Wounds**
+## <span id="page-171-0" data-folio="172"></span>**Healing Critical Wounds**
 
 If you have received any Critical Wounds, you are said to be Critically Wounded. Critical Wounds can be very serious. Refer to the appropriate **Critical Wounds** table to see exactly what penalties and Injuries (page 176) you suffer for any Critical Wounds sustained. Critical Wounds do not count as healed until all Conditions they inflict are removed and all non-permanent negative modifiers are resolved. When you are Critically Wounded, you may still heal your Wounds using the normal rules.
 
-# **Medical Attention**
+### **Medical Attention**
 
 Several Critical Wound results and conditions cannot be resolved until you receive some kind of Medical Attention. All of the following count as Medical Attention, as could other means and effects, at the GM's discretion.
 
@@ -83,11 +83,11 @@ Several Critical Wound results and conditions cannot be resolved until you recei
 - Application of a Bandage, Healing Poultice, or similar.
 - Successful use of a Prayer or Spell that heals Wounds.
 
-#### **Surgery**
+### **Surgery**
 
 Some wounds are beyond simple stitching and foul-smelling poultices. If you suffer a Critical Wound where surgery is required to attend to it (marked 'Surgery'), you suffer the marked penalties until you visit an appropriately trained doktor or barber-surgeon, or somehow source a magical or divine surgery equivalent. A character with the Surgery Talent can treat such a Critical Wound by making a **Challenging (+0 SL) Heal** Test.
 
-# **Death**
+## **Death**
 
 Death can result directly from a Critical Wound or if a Character succumbs to many injuries. If you have more Critical Wounds than your Toughness Bonus, you are at risk of death. In such circumstances, should you incur the *Unconscious* Condition from an attack, Spell, *Bleeding* Condition, or the effects of a Critical Wound, you begin to succumb to your injuries. You will perish after Toughness Bonus rounds unless you are healed of one or more Critical Wounds or the *Unconscious* Condition is removed.
 
@@ -197,19 +197,19 @@ Sudden Death is useful for determining the fate of background NPCs such as briga
 | 121–125        | Cut Tendon            | 5      | Your leg collapses. Gain 2 Bleeding, 2 Stunned, and the Prone Condition and your leg never works again — Amputation (Very Hard -3 SL).                                                                                                                                                |
 | 126 or more | Shattered Pelvis      | Death  | The blow shatters your pelvis, severing a leg. You die instantly from traumatic shock.                                                                                                                                                                                                   |
 
-# **Injuries**
+## **Injuries**
 
 Injuries are lasting ailments inflicted by Critical Wounds that require specialist treatment or some other step to address. While you have an Injury, the Critical Wound that caused it does not count as healed.
 
-## **Broken Bones**
+### **Broken Bones**
 
 Small fractures may heal on their own accord, but severe breaks, with bone protruding at odd angles from the flesh, are a different matter entirely. If you suffer a Broken Bone, it will be marked as *Minor* or *Major*.
 
-# <span id="page-176-0" data-folio="177"></span>**CHARACTERISTIC LOSS**
+### <span id="page-176-0" data-folio="177"></span>**CHARACTERISTIC LOSS**
 
 Sometimes, terrible injuries, horrific spells, or other events may cause your Character to suffer a loss to their Characteristics. When this occurs, reduce the base Characteristic first. If your Character finds themselves in the unfortunate position of having a base Characteristic reduced to 0, then remove any Advances you may have purchased.
 
-# **HEALING TIMES AND DOWNTIME**
+### **HEALING TIMES AND DOWNTIME**
 
 The recovery times from various Injuries are given in days and assume that you are keeping track of the number of days that have passed. Each Downtime (page 190) is about a week long, or 8 days by the Imperial calendar (page 289).
 
@@ -229,7 +229,7 @@ One of your bones is badly broken, and is either resting at an odd angle, or has
 
 **Healing:** Healing takes 10 days longer. All associated Tests are Challenging (+0 SL). If the Test is failed, you suffer –2 SL to all Agility Tests when using a damaged arm, a permanent loss of -2 Movement and -20 to your Agility Characteristic for a badly healed body or leg hit, or -2 SL to spoken Language Tests for a badly healed head hit.
 
-#### **Torn Muscles**
+### **Torn Muscles**
 
 Sprains or tears to your muscles or ligaments result in significant pain and possible loss of use depending upon the severity, which will be marked as *Minor* or *Major*.
 
@@ -245,58 +245,58 @@ One of your muscles or some important tendons have been severely damaged, result
 
 **Healing:** The muscle will partially heal in 30 - Toughness Bonus days, after which the penalty for using the limb reduces to -1 SL to all relevant Tests. The muscle will completely heal after another 30 - Toughness Bonus days. Use of the Heal Skill does little but inform you of the extent of the damage.
 
-# **Amputated Parts**
+## **Amputated Parts**
 
 Many of the more severe Critical Wounds result in the loss of a body part, such as fingers, hands, feet, or even a whole leg! Should a Character suffer more than one severed body part, it is probably time to start looking for an appropriate replacement to mitigate any possible penalties (see **Chapter 11: Consumer Guide**).
 
 <span id="page-177-0" data-folio="178"></span>Whenever you suffer a Critical Wound marked '**Amputation (Difficulty)**', you must pass an Endurance Test (the Difficulty is marked in the parentheses) or gain the *Prone* Condition. On a Failure (-1 SL) or worse, you also gain a *Stunned* Condition; on an Impressive Failure (-4 SL or worse), gain the *Unconscious*  Condition. All amputations require Surgery to heal properly, the associated Critical Wound does not count as healed until you visit a surgeon. See **Surgery** on page 172.
 
-# **IMPRESSIVE SCARS**
+### **IMPRESSIVE SCARS**
 
 Scars and amputations are common in the Empire, and even sought out as a mark of an accomplished duelist or street tough. Should you accumulate a sufficient number of visible scars, severed appendages, and other marks of hard-lived life, and the GM agrees, you gain a permanent bonus of +1 SL to Intimidate Tests, and incur -1 SL penalty to Charm Tests.
 
-# **Arm**
+### **Arm**
 
 Use the rules for lost hand, but you cannot strap a shield to the arm since you do not have one.
 
-#### **Ear**
+### **Ear**
 
 Losing an ear is painful, but does not lead to any measurable penalty. Should you have the bad luck to lose both your ears, you suffer Disadvantage on all hearing-based Perception Tests.
 
-# **Eye**
+### **Eye**
 
 Losing an eye is horrendous, but you soon learn to compensate. Should you have the misfortune to lose both eyes, you suffer Disadvantage on all Tests influenced by sight and opponents gain Advantage on Tests made to hit you in melee.
 
-# **Fingers**
+### **Fingers**
 
 Losing a finger results in lessened grip, you suffer a -1 SL penalty to all Tests using the hand in question per finger lost. Once 4 or more fingers are lost on a hand, use the rules for a severed hand.
 
-#### **Foot**
+### **Foot**
 
 Losing a foot reduces your Movement by half, rounding up, permanently. Further, you lose 10 points each of Weapon Skill and Agility, and suffer Disadvantage on all Dodge and Athletics Tests. If you lose a second foot, reduce your Movement to 1, and lose another 5 points of Weapon Skill and Agility. Reduce the Characteristic penalty caused by a lost foot by the number of toes previously severed from that appendage, if any.
 
-#### **Hand**
+### **Hand**
 
 You suffer Disadvantage on all Tests that typically rely on the use of two hands and you cannot wield two-handed weapons; however, a shield can be strapped to the injured arm. Should the lost hand be your primary hand, remember that there is a -2 SL penalty to Melee Tests made with weapons using your off-hand. For every 100 XP you spend, you can reduce this penalty by 1 SL as you relearn how to do everything with the other hand. If you lose both hands, you will need to use prosthetics in order to manipulate objects.
 
-#### **Leg**
+### **Leg**
 
 Treat this as a lost foot, but you cannot use the Dodge Skill at all.
 
-#### **Nose**
+### **Nose**
 
 A loss of a nose is an unsettling injury. This always counts as an Impressive Scar, but the bonus and penalty increase to +2 SL and -2 SL respectively. All Tests involving the sense of smell suffer Disadvantage.
 
-# **Teeth**
+### **Teeth**
 
 Loss of teeth may be unsightly and can make eating difficult. For every two teeth you lose, you also suffer a permanent loss of 1 from your Fellowship Characteristic.
 
 <span id="page-178-0" data-folio="179"></span>Further, once more than half your teeth (Humans: 16; Elves: 18; Halflings and Dwarfs: 20) are lost, you find consuming solids significantly more difficult than your peers, doubling eating times, and making some foodstuffs nigh-on impossible to eat, which is largely a matter of roleplaying and narrative description of your actions.
 
-#### **Toes**
+### **Toes**
 
 Loss of toes has an adverse effect on your balance. For each toe lost, suffer a permanent loss of -1 to your Weapon Skill and Agility Characteristics.
 
-## **Tongue**
+### **Tongue**
 
 A loss of a tongue leaves you grunting and humming, or relying on sign language, for communication. You automatically fail all Language Tests involving speaking.

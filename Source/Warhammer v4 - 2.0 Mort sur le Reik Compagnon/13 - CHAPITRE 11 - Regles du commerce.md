@@ -41,13 +41,13 @@ Selon ces règles, la taille d'une cargaison est mesurée en Points d'Encombreme
 
 Si un lieu est indiqué dans l'Index géographique comme tirant sa Richesse du Commerce, vous devez inverser le résultat du jet de d100 utilisé pour déterminer la taille de la cargaison et choisir le plus grand de ces deux résultats. Dans l'exemple ci-dessus, le résultat de 36 serait inversé en 63, qui serait arrondi à 70 pour donner une taille de cargaison finale de 280.
 
-| TAILLE DE LA COMMUNAUTÉ |                     |                  |  |  |  |  |
-|-------------------------|---------------------|------------------|--|--|--|--|
-| Type d'emplacement      | Population          | Indice de taille |  |  |  |  |
-| Hameau                  | Jusqu'à 200         | 1                |  |  |  |  |
-| Village                 | Jusqu'à 1 500       | 2                |  |  |  |  |
-| Ville                   | Jusqu'à 10 000      | 3                |  |  |  |  |
-| Grande ville            | Supérieure à 10 000 | 4                |  |  |  |  |
+| TAILLE DE LA COMMUNAUTÉ |                     |                  |
+|-------------------------|---------------------|------------------|
+| Type d'emplacement      | Population          | Indice de taille |
+| Hameau                  | Jusqu'à 200         | 1                |
+| Village                 | Jusqu'à 1 500       | 2                |
+| Ville                   | Jusqu'à 10 000      | 3                |
+| Grande ville            | Supérieure à 10 000 | 4                |
 
 |            | RICHESSE           |
 |------------|--------------------|
@@ -81,12 +81,12 @@ Une fois que vous avez déterminé les cargaisons disponibles, soit à l'aide du
 
 #### TABLEAU DES PRIX DE BASE
 
-|           | Vivres | Armement | Produits de<br>luxe | Métal | Bois | Vin/Eau-de-vie | Laine |  |  |  |
-|-----------|--------|----------|---------------------|-------|------|----------------|-------|--|--|--|
-| Printemps | 1      | 12       | 50                  | 8     | 3    | n/a            | 1     |  |  |  |
-| Été       | 0,5    | 10       | 50                  | 8     | 1,5  | n/a            | 1,5   |  |  |  |
-| Automne   | 0,25   | 8        | 50                  | 8     | 2    | n/a            | 2     |  |  |  |
-| Hiver     | 0,5    | 10       | 50                  | 8     | 3,5  | n/a            | 3     |  |  |  |
+|           | Vivres | Armement | Produits de<br>luxe | Métal | Bois | Vin/Eau-de-vie | Laine |
+|-----------|--------|----------|---------------------|-------|------|----------------|-------|
+| Printemps | 1      | 12       | 50                  | 8     | 3    | n/a            | 1     |
+| Été       | 0,5    | 10       | 50                  | 8     | 1,5  | n/a            | 1,5   |
+| Automne   | 0,25   | 8        | 50                  | 8     | 2    | n/a            | 2     |
+| Hiver     | 0,5    | 10       | 50                  | 8     | 3,5  | n/a            | 3     |
 
 Le prix est indiqué en CO par 10 Points d'Encombrement de la cargaison.
 

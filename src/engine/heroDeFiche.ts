@@ -9,6 +9,7 @@ import type { ObjetDeCatalogue } from '../data/schemas/grammaire/reference';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ligneDuHeros } from '../data/schemas/catalogue/porteurs';
+import { predictionEcrite } from './acquisitionTalents';
 import { acquerirTalent, refusDeLaPrise, freeSlotFor, refKey, skillSlots, talentSlots, talentSlotsUpTo, type PorteurDeTalents } from './careerSlots';
 import {
   assemblerLeHeros,
@@ -45,7 +46,7 @@ export interface FicheDeHeros {
   /** La ligne « Augmentation ». */
   charAdvances: Partial<Record<CharKey, number>>;
   skills: readonly (RefDesignee & { advances: number })[];
-  talents: readonly (RefDesignee & { times: number })[];
+  talents: readonly (RefDesignee & { times: number; prediction?: string })[];
   /** Possessions, chacune à sa quantité imprimée : un objet du catalogue avec ses Atouts attachés, ou la ligne de la
    *  fiche hors catalogue. */
   trappings: readonly ((Pick<ObjetDeCatalogue, 'id' | 'spec' | 'qualities'> | { texte: string }) & { qte: number })[];
@@ -134,7 +135,7 @@ function acquisDeLaFiche(fiche: FicheJugee, cat: Catalogue): { characteristics: 
     }
   }
 
-  // Les Initiales imprimées comptent déjà les `charMod` des Talents (EDOC 16 l.494) : retirés AVANT l'acquisition, dont le
+  // Les Initiales imprimées comptent déjà les `charMod` des Talents (EDOC 16 l.491) : retirés AVANT l'acquisition, dont le
   // Maxi (LDB 10 l.17) les relit par `caracDeProfil`.
   const characteristics = { ...fiche.initiales };
   for (const k of CHAR_KEYS) characteristics[k] += fiche.charAdvances[k] ?? 0;
@@ -196,6 +197,7 @@ export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId, cat: Catal
     apparence: fiche.apparence,
     variante,
   }, cat);
+  Object.assign(hero, predictionEcrite(fiche.talents));
   reposerLesOptions(hero, prises, idNeuf, cat);
   return hero;
 }

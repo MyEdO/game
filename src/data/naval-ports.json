@@ -105,7 +105,8 @@
     "dirigeant": "Baron Martinus van Buuren",
     "source": {
       "book": "mer-des-griffes",
-      "page": 138
+      "page": 138,
+      "note": "MDG 15 l.447"
     }
   },
   {
@@ -123,7 +124,8 @@
     "desc": "Pièces détachées de navire souvent récupérées sur des épaves, rumeurs de piraterie",
     "source": {
       "book": "mer-des-griffes",
-      "page": 138
+      "page": 138,
+      "note": "MDG 15 l.448"
     }
   },
   {
@@ -140,7 +142,8 @@
     "dirigeant": "Conseil du village",
     "source": {
       "book": "mer-des-griffes",
-      "page": 138
+      "page": 138,
+      "note": "MDG 15 l.449"
     }
   },
   {
@@ -198,7 +201,7 @@
     "chantierNavalSpecialise": {
       "book": "mer-des-griffes",
       "page": 24,
-      "note": "MDG 03 l.196"
+      "note": "MDG 03 l.195"
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -382,7 +385,8 @@
     "desc": "Pièces détachées de navire souvent récupérées sur des épaves, rumeurs de piraterie",
     "source": {
       "book": "mer-des-griffes",
-      "page": 138
+      "page": 138,
+      "note": "MDG 15 l.458"
     }
   },
   {
@@ -405,7 +409,8 @@
     "dirigeant": "Alexandr Yevschenko",
     "source": {
       "book": "mer-des-griffes",
-      "page": 138
+      "page": 138,
+      "note": "MDG 15 l.460"
     }
   },
   {
@@ -463,7 +468,8 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 138
+      "page": 138,
+      "note": "MDG 15 l.464"
     }
   },
   {
@@ -514,7 +520,8 @@
     "dirigeant": "Haut roi Ulfric Grondal",
     "source": {
       "book": "mer-des-griffes",
-      "page": 138
+      "page": 138,
+      "note": "MDG 15 l.468"
     }
   },
   {
@@ -600,7 +607,8 @@
     "dirigeant": "Skiftet Fyrr",
     "source": {
       "book": "mer-des-griffes",
-      "page": 138
+      "page": 138,
+      "note": "MDG 15 l.471"
     }
   },
   {
@@ -806,7 +814,8 @@
     "desc": "La Taille de Miragliano est actuellement diminuée à cause des troubles civils et de la fièvre jaune",
     "source": {
       "book": "mer-des-griffes",
-      "page": 139
+      "page": 139,
+      "note": "MDG 15 l.488"
     }
   },
   {
@@ -940,7 +949,8 @@
     "dirigeant": "Le Triumvirat",
     "source": {
       "book": "mer-des-griffes",
-      "page": 139
+      "page": 139,
+      "note": "MDG 15 l.492"
     }
   },
   {
@@ -1020,7 +1030,7 @@
       {
         "book": "mer-des-griffes",
         "page": 108,
-        "note": "MDG 13 l.351",
+        "note": "MDG 13 l.350",
         "quote": "Certains ports, dont le plus célèbre est en Bilbali en Estalie, utilisent des clochers pour guider les navires plutôt que des phares."
       }
     ]
@@ -1044,7 +1054,8 @@
     "dirigeant": "Le roi des jakkers (sur le papier)",
     "source": {
       "book": "mer-des-griffes",
-      "page": 139
+      "page": 139,
+      "note": "MDG 15 l.497"
     },
     "alsoIn": [
       {
@@ -1306,7 +1317,8 @@
     "dirigeant": "Sultan de Copher",
     "source": {
       "book": "mer-des-griffes",
-      "page": 139
+      "page": 139,
+      "note": "MDG 15 l.504"
     }
   },
   {
@@ -1326,7 +1338,8 @@
     "dirigeant": "Grand sultan d'Arabie",
     "source": {
       "book": "mer-des-griffes",
-      "page": 139
+      "page": 139,
+      "note": "MDG 15 l.505"
     }
   }
 ]

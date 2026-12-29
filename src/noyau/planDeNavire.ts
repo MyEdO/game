@@ -581,7 +581,7 @@ export function refusDeLaPose(courante: Scene, auteur: Scene, id: string, vers: 
 }
 
 /** La zone frappée par une collision reçue en la case `contact` de la flottaison du navire posé `id` de `scene`.
- *  MDG 13 l.456-457 ; maison #6523. PUR. */
+ *  MDG 13 l.454-455 ; maison #6523. PUR. */
 export function zoneFrappee(scene: SceneDesNavires, id: string, contact: Pt, cat: Catalogue = catalogueDuProcessus()): 'milieu' | 'poupe' | undefined {
   const pose = posesParId(scene, cat).get(id);
   if (!pose) return undefined;

@@ -70,14 +70,14 @@ et s'il souffle dans la bonne direction. Pour plus de détails, reportez-vous au
 
 ### TABLEAU D'EFFET DU SORT
 
-| Résultat<br>du d10 | Vent                | Persiste<br>pendant… | Direction                                             |  |  |  |  |
-|--------------------|---------------------|----------------------|-------------------------------------------------------|--|--|--|--|
-| 1                  | Calme plat          | 1 heure              | La direction<br>désirée                               |  |  |  |  |
-| 2 à 4              | Légère brise        | 1d10<br>heures       | La direction<br>désirée                               |  |  |  |  |
-| 5 à 7              | Brise fraîche       | 2d10<br>heures       | La direction<br>désirée                               |  |  |  |  |
-| 8                  | Vent modéré         | 3d10<br>heures       | 90 degrés sur<br>la gauche de la<br>direction désirée |  |  |  |  |
-| 9                  | Vent violent        | 1 jour               | 90 degrés sur<br>la droite de la<br>direction désirée |  |  |  |  |
-| 10                 | Violente<br>tempête | 1d10<br>jours        | À l'opposé de la<br>direction désirée                 |  |  |  |  |
+| Résultat<br>du d10 | Vent                | Persiste<br>pendant… | Direction                                             |
+|--------------------|---------------------|----------------------|-------------------------------------------------------|
+| 1                  | Calme plat          | 1 heure              | La direction<br>désirée                               |
+| 2 à 4              | Légère brise        | 1d10<br>heures       | La direction<br>désirée                               |
+| 5 à 7              | Brise fraîche       | 2d10<br>heures       | La direction<br>désirée                               |
+| 8                  | Vent modéré         | 3d10<br>heures       | 90 degrés sur<br>la gauche de la<br>direction désirée |
+| 9                  | Vent violent        | 1 jour               | 90 degrés sur<br>la droite de la<br>direction désirée |
+| 10                 | Violente<br>tempête | 1d10<br>jours        | À l'opposé de la<br>direction désirée                 |
 
 # **SKJOLD**
 

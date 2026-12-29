@@ -113,7 +113,7 @@ export function refusDArgHorsRegistre(id: string, arg: string, juger: (id: strin
 type RegimeDeCible = 'catalogue' | 'scene';
 
 /** Refus de toute Cible d'individu (`individusNommes` sous `cat`) de `valeur`, dans un `document` sans personnages
- *  de scène. EDOC 11 l.648 ; #3045 */
+ *  de scène. EDOC 11 l.646 ; #3045 */
 export function refuserLesIndividus(valeur: unknown, ctx: z.RefinementCtx, document: string, cat: Catalogue): void {
   for (const id of new Set(individusNommes(valeur, cat)))
     ctx.addIssue({ code: 'custom', message: `Cible psy « ${id} » : ${document} n'a pas de personnages de scène, sa Cible est un Groupe.` });
@@ -245,7 +245,7 @@ export const penaliteDePortSchema = nommerChamps(
   },
 );
 
-/** ADE II 02 l.753 ; ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
+/** ADE II 02 l.750 ; ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
 const ajustementsDArmeSchema = nommerChamps(z.strictObject({
   qualities: listeSansCle(z.array(qualityRefSchema).min(1)).optional(),
   removeQualities: refs('quality', { min: 1 }).optional(),
@@ -273,7 +273,7 @@ export const CLES_DE_VALEUR_DU_TRAIT = ['value', 'plage', 'parLocalisation'] as 
 const CHAMPS_DU_TRAIT_POSE = { id: { label: "identifiant" }, value: { label: "valeur" }, arg: { label: "argument" }, count: { label: "nombre" }, range: { label: "portée" }, plage: { label: "fourchette" }, parLocalisation: { label: "par Localisation" }, matiere: { label: "matière" }, difficulty: { label: "Difficulté" }, align: { label: "alignement" }, confere: { label: "Traits conférés" }, profilDArme: { label: "Profil d’arme" }, shape: { label: "forme" }, natural: { label: "naturel" }, hidden: { label: "caché" }, source: { label: "source" }, alsoIn: { label: "autres sources" }, maison: { label: "arbitrage maison" } } as const;
 
 /** Les refus du Trait posé : une seule clé de valeur, la capacité de la def, l'`arg` (un individu, hors du
- *  registre, n'est admis que dans une scène, `regime`). EDOC 11 l.648 ; #3045 */
+ *  registre, n'est admis que dans une scène, `regime`). EDOC 11 l.646 ; #3045 */
 function refusDuTraitPose(lire: LecturesDuRaffinement, regime: RegimeDeCible) {
   const predicats = tableTotale(CHAMPS_A_CAPACITE, (champ) => lireLaCapaciteDuTrait(lire, champ));
   const admet = (id: string, champ: CapaciteDuTrait): boolean => predicats[champ](id);
@@ -409,22 +409,28 @@ const swapGrantSchema = z.union([
  *  TT 03 l.485-487 ; MyEdO/game#6005 */
 export const traitsRetiresSchema = z.array(idDe('trait', undefined, { nue: true }));
 
-/** `TalentRef` (`src/data/index.ts`) — référence au catalogue (`idDe`) + niveau facultatif (« Maîtrise du combat 2 »).
- *  Porte UNIQUE de la forme `{id, spec?, times?}` : `creatures`, le statbloc de scène et le profil de
- *  PNJ embarqué en dépendent. `refusDeSpec` juge sa spécialisation. Un Talent sans catalogue peut
- *  porter un texte d'instance (#1621).
- *  Les trois clés sont ÉCRITES, jamais épandues d'un autre schéma : le mesureur de redéclarations lit
- *  les littéraux par AST et ne résout pas un spread — la forme épandue lui présenterait la signature
- *  `times` seule, qu'il attribuerait à ce schéma sur tout littéral à clé `times` unique. */
-export const talentRefSchema = nommerChamps(affinerAvecCatalogues(z.strictObject({ id: idDe('talent', undefined, { nue: true }), spec: z.string().optional(), times: z.number().int().min(1).optional() }), (lire) => {
-  const specialisations = lire.specialisations('talent');
-  return (r, ctx) => {
-    if (r.spec === undefined) return;
-    const refus = specialisations.refus(r.id, r.spec);
-    if (refus === null || refus === 'nonSpecialisable') return;
-    ctx.addIssue({ code: 'custom', path: ['spec'], message: specialisations.message(r.id, r.spec, refus, false) });
+/** Ce qu'une référence de Talent ajoute à sa désignation : son rang (« Maîtrise du combat 2 »), et le texte que prédit un
+ *  Talent de Destinée. LDB 10 l.315 ; #1621 */
+const chargeDuTalent = {
+  times: nommerNoeud(z.number().int().min(1).optional(), { nom: 'multiplicateur' }),
+  prediction: nommerNoeud(z.string().min(1).optional(), { nom: 'prédiction', texte: { regime: 'designation' } }),
+};
+
+/** Le nœud `noeud` d'une référence de Talent, où seul un Talent qui prédit une mort (`destinee`) porte une `prediction`. */
+const auSeulTalentQuiPredit = <S extends z.ZodType<{ id: string; prediction?: string }>>(noeud: S): S => affinerAvecCatalogues(noeud, (lire) => {
+  const predit = lire.catalogue('talent').porteLeMarqueur('destinee');
+  return (v, ctx) => {
+    if (v.prediction !== undefined && !predit(v.id)) ctx.addIssue({ code: 'custom', path: ['prediction'], message: `« ${v.id} » ne prédit aucune mort : ce Talent ne porte pas de « prediction ».` });
   };
-}), { id: { label: "identifiant" }, spec: { label: "spécialisation" }, times: { label: "multiplicateur" } });
+});
+
+/** `TalentRef` (`schemas/catalogue/refFormatLivre.ts`) — le Talent désigné d'un statbloc de scène, d'une fiche de héros ou
+ *  d'une note « swap ». */
+export const talentRefSchema = auSeulTalentQuiPredit(refOuSpec('talent', chargeDuTalent));
+
+/** Le Talent d'un profil du Bestiaire : sa Spécialisation désignée, ou laissée au choix que le spawn désigne
+ *  (`talentsDesignes`, `noyau/monde/designationsDuProfil.ts`). LDB 09 l.40 ; #1621 */
+export const talentDeProfilSchema = auSeulTalentQuiPredit(refOuSpec('talent', chargeDuTalent, 'specOuChoixFacultatifs'));
 
 /** La note « swap » (`OptionalSwap`, `engine/statEntry.ts`, en dérive) d'un statbloc (Grand Loup ZI 1 l.251, Griffon ZI) : son
  *  `label` source VERBATIM et ses champs d'application. Composée par les `optionals` du Bestiaire (`defs/creatures/creatures.ts`)
@@ -444,7 +450,7 @@ export const optionalSwapSchema = nommerNoeud(nommerChamps(z.strictObject({
 }), { note: { label: "note" }, label: { label: "libellé" }, remove: { label: "retirer" }, grant: { label: "ajouts" }, ajouteTraits: { label: "Traits posés" }, ajouteTalents: { label: "Talents posés" }, size: { label: "Taille" }, blessures: { label: "Blessures" } }), { label: 'remplacement de Traits' });
 
 /** Le Trait posé du statbloc d'une SCÈNE : la Cible d'un Trait psy y est aussi un individu (`@id`,
- *  EDOC 11 l.648), dont `validateScene` juge l'existence. #3045 */
+ *  EDOC 11 l.646), dont `validateScene` juge l'existence. #3045 */
 export const traitPoseDeSceneSchema = poseDeTrait('scene');
 
 /** `NavalTraitRef` (`src/data/index.ts`) — Trait ou Amélioration de navire (MDG 12), + Indice éventuel. Son
@@ -457,7 +463,7 @@ export const traitDeVehiculeSchema = ref('trait', { value: magnitude() });
 
 /** Qualité MAJORÉE d'une munition (« Explosion +1 », « Tir de zone +3 ») : `majoration` s'ajoute à l'Indice de la même
  *  qualité de l'arme, exclusive de `value` ; négative, elle le réduit. Résolue par `weaponWithAmmo` (`engine/items/munitions.ts`). LDB 62 l.123 ;
- *  AA 08 l.496-497 ; VDM 03 l.718 ; #4346 */
+ *  AA 08 l.496-497 ; VDM 03 l.716 ; #4346 */
 const qualiteMajoreeRefSchema = ref('quality', { majoration: nommerNoeud(z.number().int().refine((n) => n !== 0, { message: 'une majoration change l’Indice' }), { nom: 'majoration' }) });
 
 /** Qualité d'un objet du CATALOGUE (`TrappingData.qualities`) : la référence indicée, ou la qualité majorée d'une
@@ -669,6 +675,8 @@ type FormeSansTexte<O = ObjetDeCatalogue> =
 /** Plusieurs objets dotés gravés de la même rune au choix. DPG 20 l.608 ; DPG 34 l.119 */
 type LotGrave = { lot: ObjetDeCreature[]; qualityChoice: ClasseDeRune };
 type LotDeDotation = { lot: (ObjetDeCreature | DotationDePossession)[] };
+type FormeDeCarriere = Exclude<FormeDeDotation, DotationDeTexte> | JokerDObjetMagique | LotGrave;
+type DotationDeCarriere = FormeDeCarriere | Parmi<1, FormeDeCarriere | LotDeDotation>;
 type DotationSansTexte = FormeSansTexte | Parmi<1, FormeSansTexte>;
 type DotationDeTexte = z.infer<typeof dotationDeTexteSchema>;
 type FormeDeDotation<O = ObjetDeCatalogue> = FormeSansTexte<O> | JokerDeDotation | DotationDeTexte | DotationDeMention;
@@ -681,6 +689,10 @@ const jokerDeDotationSchema = nommerNoeud(nommerChamps(z.strictObject({
   qualityChoice: z.literal('qualite').optional(),
 }), { wildcard: { label: "choix libre" }, groupe: { label: "Groupe d’armes" }, qualityChoice: { label: 'qualité au choix' } }), { label: 'arme au choix' });
 type JokerDeDotation = z.infer<typeof jokerDeDotationSchema>;
+
+/** Un objet magique au choix, ou une arme magique (`objetsMagiquesChoisissables`). LDB 08 l.2470 ; ADE II 04 l.21 ; HEPG 26 l.17 */
+const jokerDObjetMagiqueSchema = nommerNoeud(nommerChamps(z.strictObject({ wildcard: enumNomme({ objetMagique: 'un objet magique', armeMagique: 'une arme magique' }) }), { wildcard: { label: 'choix libre' } }), { label: 'objet magique au choix' });
+type JokerDObjetMagique = z.infer<typeof jokerDObjetMagiqueSchema>;
 
 /** Plusieurs objets ou possessions dotés ENSEMBLE, option d'un « 1 parmi » : ni emplacement, ni somme, ni mention, ni texte. */
 const lotDeDotationSchema = nommerNoeud(nommerChamps(z.strictObject({
@@ -712,16 +724,16 @@ function formesDeDotation<F, O = never, D = never>(
 
 /** Dotation sans texte, mention, joker ni lot : `classes.json`. LDB 05 l.552 ; #4053 */
 export const dotationSansTexteSchema: z.ZodType<DotationSansTexte> = formesDeDotation<FormeSansTexte>([dotationDeCatalogueSchema, dotationDePossessionSchema, sommeSchema]);
-/** `TrappingRef` — dotation de `careerLevels.json` (`trappingRefSchema`), l'annotation de ce schéma récursif : par id
+/** `TrappingRef` — dotation d'une carrière (`trappingRefSchema`) ou d'une créature (`possessionDeCreatureSchema`) : par id
  *  de catalogue (+ quantité, + Atouts ATTACHÉS `qualities` ou emplacement « Atouts au choix » `qualityChoice`, sa classe de qualité — LDB 60 l.7 ; LDB 60 l.11),
- *  texte narratif hors catalogue (+ quantité), dotation de POSSESSION (`dotationDePossessionSchema`,
+ *  texte narratif hors catalogue (+ quantité, d'une créature seule), dotation de POSSESSION (`dotationDePossessionSchema`,
  *  véhicule ou bête — SOCLE POSSESSIONS #615/#617 §9), somme d'argent (`sommeSchema`), mention par nature
  *  (`dotationDeMentionSchema`), « 1 parmi » (`pick`, `{ pick: 1, of }`, RÉCURSIF, EN MIROIR d'`advancementRefSchema`,
- *  dont une option peut aussi être un lot `{ lot }`), ou joker d'arme (`wildcard`, + `groupe`, + `qualityChoice`). Composé
+ *  dont une option peut aussi être un lot `{ lot }`), ou joker (`wildcard`) : d'arme (+ `groupe`, + `qualityChoice`) ou, d'une carrière seule, d'objet magique. Composé
  *  par `careerLevels`/`creatures` ; `classes` compose `dotationSansTexteSchema`, sans texte, mention, joker ni lot. Sa `spec` est la PRÉCISION imprimée d'un
  *  objet, que le pool de son trapping (`specsSource`) ne juge pas ; seul l'objet donné (`objetDonneSpecialisableSchema`)
  *  y désigne une entrée de ce pool. */
-export type TrappingRef = FormeDeDotation | LotGrave | Parmi<1, FormeDeDotation | LotGrave | LotDeDotation>;
+export type TrappingRef = FormeDeCarriere | DotationDeTexte | Parmi<1, FormeDeCarriere | DotationDeTexte | LotDeDotation>;
 /** Un échange de dotations : ce qu'il vise (des objets, les armes de Groupes, des bêtes), et ce que le joueur peut
  *  recevoir à la place, une arme et sa munition en lot. DPG 20 l.31-43 */
 export const echangeDeDotationSchema = structureDuDomaine(nommerChamps(z.strictObject({
@@ -734,13 +746,12 @@ export const echangeDeDotationSchema = structureDuDomaine(nommerChamps(z.strictO
 }, { label: 'échange de dotation' }), { raison: 'l’échange qu’une race offre sur les dotations d’une carrière, que seule la race déclare', ticket: 7493 });
 export type EchangeDeDotation = z.infer<typeof echangeDeDotationSchema>;
 
-const autresFormesDesPossessions = [
-  dotationDeTexteSchema, dotationDeMentionSchema, dotationDePossessionSchema, sommeSchema, jokerDeDotationSchema,
-];
+const formesDuCatalogue = [dotationDeMentionSchema, dotationDePossessionSchema, sommeSchema, jokerDeDotationSchema];
 /** Dotation de `careerLevels.json`. */
-export const trappingRefSchema: z.ZodType<TrappingRef> = formesDeDotation<FormeDeDotation | LotGrave, LotDeDotation>(
-  [dotationDeCatalogueSchema, ...autresFormesDesPossessions, lotGraveSchema], [lotDeDotationSchema],
+export const trappingRefSchema: z.ZodType<DotationDeCarriere> = formesDeDotation<FormeDeCarriere, LotDeDotation>(
+  [dotationDeCatalogueSchema, ...formesDuCatalogue, jokerDObjetMagiqueSchema, lotGraveSchema], [lotDeDotationSchema],
 );
+const autresFormesDesPossessions = [dotationDeTexteSchema, ...formesDuCatalogue];
 
 const dotationDObjetDeCreature = dotationDObjet(objetDeCatalogueSansApparence);
 const dotationDirecteDeCreature = dotationDObjet(objetDeCatalogueSansApparence, idDe('trapping', undefined, { portee: OBJETS_DU_PROJET }));

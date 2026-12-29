@@ -1,6 +1,6 @@
 /**
  * Le Critique d'un navire porte sur ce qu'il a : son moteur, ses pièces, ses Améliorations et tout son bord, en bataille et en
- * route. MDG 12 l.313-349 ; MDG 13 l.571-582, l.664-668, l.694-766 ; MSRC 07 l.48-94 ; DPG 28 l.27
+ * route. MDG 12 l.311-349 ; MDG 13 l.569-580, l.662-666, l.692-764 ; MSRC 07 l.48-94 ; DPG 28 l.27
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -118,7 +118,7 @@ const frapper = (lieu: Lieu, localisation: string, critique: number, rangee = 1)
 /** Joue toute étape en attente, ses dés à 5. */
 const finirLesEtapes = (): void => { for (let n = 0; get().pendingCascade && n < 200; n++) avanceEtapeCascade(get, () => 5); };
 
-describe('le moteur d’un navire à vapeur de conception tombe en panne sous un Critique à la Coque (MDG 12 l.315 ; MSRC 12 l.255 ; DPG 28 l.27)', () => {
+describe('le moteur d’un navire à vapeur de conception tombe en panne sous un Critique à la Coque (MDG 12 l.313 ; MSRC 12 l.255 ; DPG 28 l.27)', () => {
   it.each<[Lieu, string, string]>([
     ['bataille', 'monitor', 'moteur-broute'], ['route', 'monitor', 'moteur-broute'],
     ['bataille', 'canonniere', 'moteur-broute-fluvial'], ['route', 'canonniere', 'moteur-broute-fluvial'],
@@ -168,7 +168,7 @@ describe('le moteur d’un navire à vapeur de conception tombe en panne sous un
   });
 });
 
-describe('un Critique que le navire n’a pas de quoi subir cède la place (MDG 13 l.571-582, l.758-766)', () => {
+describe('un Critique que le navire n’a pas de quoi subir cède la place (MDG 13 l.569-580, l.756-764)', () => {
   /** Ce que la rangée veut du navire : un Trait, une pièce. */
   const rangees = (table: string) => [...new Set(collectionDuCatalogue('localisationsDeCoque', CAT).flatMap(({ id }) => critiquesDeLaTable(table, id, CAT)?.document ?? []))];
   const veut = (r: ReturnType<typeof rangees>[number]['entries'][number]) => ({
@@ -225,7 +225,7 @@ describe('un Critique que le navire n’a pas de quoi subir cède la place (MDG 
   });
 });
 
-describe('le Critique qui prive le navire d’une Amélioration (MDG 13 l.713, l.726, l.764, l.766)', () => {
+describe('le Critique qui prive le navire d’une Amélioration (MDG 13 l.711, l.724, l.762, l.764)', () => {
   const porte = (id: string) => vesselNavalTraits(get().vessel, CAT).some((x) => x.id === id);
 
   it.each([['ancre', 'equipements', 5], ['clinfoc', 'greement', 5], ['lissage', 'coque', 1]] as const)(
@@ -240,7 +240,7 @@ describe('le Critique qui prive le navire d’une Amélioration (MDG 13 l.713, l
       expect([porte(trait), get().vessel!.criticals, get().vessel!.upgrades]).toEqual([true, [], [{ id: trait }]]);
     });
 
-  it('l’embarcation de bord perdue se remplace au chantier, au prix du modèle choisi (MDG 12 l.264-274 ; MDG 13 l.766)', () => {
+  it('l’embarcation de bord perdue se remplace au chantier, au prix du modèle choisi (MDG 12 l.264-274 ; MDG 13 l.764)', () => {
     ouvrir('escale', 'cogue', { upgrades: [{ id: 'embarcation-de-bord' }], escale: lieuDeTest('A') });
     const devis = () => ameliorationsAuChantier(get().vessel!, get().party, null, undefined, CAT).filter((d) => d.traitId === 'embarcation-de-bord');
     expect(devis()).toEqual([]);
@@ -281,7 +281,7 @@ describe('le Critique qui prive le navire d’une Amélioration (MDG 13 l.713, l
   });
 });
 
-describe('l’explosion du dépôt de munitions (MDG 13 l.702)', () => {
+describe('l’explosion du dépôt de munitions (MDG 13 l.700)', () => {
   const piece = (id: string) => ({ item: hydratePoste({ engin: { id } }, `piece-${id}`, CAT).item });
   it.each<[string, Navire, number]>([
     ['aucune pièce', {}, 0], ['une baliste', { pieces: [piece('baliste')] }, 0], ['un canon', { pieces: [piece('canon-petit')] }, 3],
@@ -294,7 +294,7 @@ describe('l’explosion du dépôt de munitions (MDG 13 l.702)', () => {
   });
 });
 
-describe('les Éclats sont pour tout le bord (MDG 13 l.664-668)', () => {
+describe('les Éclats sont pour tout le bord (MDG 13 l.662-666)', () => {
   const EQUIPAGE = [{ role: 'mousse', count: 12 }, { role: 'vigie', count: 8 }];
   const blessesDuRegistre = () => (get().vessel!.crew ?? []).flatMap((l) => l.blessures ?? []);
   const herosBlesses = (avant: Combatant[]) => {
@@ -375,7 +375,7 @@ describe('les Éclats sont pour tout le bord (MDG 13 l.664-668)', () => {
   });
 
   it.each<[Lieu, number[], number]>([['route', [], 0], ['route', [3], 1], ['bataille', [3], 0], ['bataille', [0], 1]])(
-    'en %s, blessés du registre %j : %i bras manque aux huit qu’il faut (MDG 12 l.305 ; MDG 14 l.55)', (lieu, blessures, manque) => {
+    'en %s, blessés du registre %j : %i bras manque aux huit qu’il faut (MDG 12 l.303 ; MDG 14 l.55)', (lieu, blessures, manque) => {
       ouvrir(lieu, 'cogue', { crew: [{ role: 'mousse', count: 4, ...(blessures.length ? { blessures } : {}) }] });
       expect(shipUndercrew(get, coque(), []).tranches > 0).toBe(manque > 0);
     });

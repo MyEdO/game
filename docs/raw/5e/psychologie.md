@@ -61,7 +61,7 @@ D'autres chapitres appellent un Psychology Test à Difficulty imprimée, ou le m
 |---|---|---|---|
 | *Blackpowder* (Weapon Quality) — `CRB 086 l.206-208` | « **Average (+2 SL) Psychology** » | *Broken* Condition, « even if the shot misses » | `equipement` |
 | *The Horror!* (**MINOR MISCAST TABLE**, 56–60) — `CRB 070 l.161`, `l.176` | « Hard (-2 SL) Psychology » | 1 *Broken* Condition | `magie` |
-| *Haunting Horror* (Spell) — `CRB 072 l.140-146` | « **Challenging (+0 SL) Psychology** » | *Fatigued* + *Broken*, retirés en quittant le lieu | `magie` |
+| *Haunting Horror* (Spell) — `CRB 072 l.138-144` | « **Challenging (+0 SL) Psychology** » | *Fatigued* + *Broken*, retirés en quittant le lieu | `magie` |
 | *Screaming Skull* (Spell) — `CRB 073 l.63-67` | « **Challenging (+0 SL) Psychology** » | *Broken* Condition | `magie` |
 | *Fever* (symptôme) — `CRB 039 l.163-165` | « Any Agility, Dexterity, or Psychology Tests suffer a penalty of -2 SL. » | — | `maladies` |
 | Lore of Slaanesh (Lore Attribute) — `CRB 074 l.35`, `l.39` | -2 SL contre *Animosity*, *Hatred* ; +2 SL contre *Fear*, *Terror* | — | `magie` |
@@ -84,7 +84,7 @@ Le chapitre ne dit pas non plus comment un personnage **acquiert** un trait psyc
 - `CRB 041 l.13` — section **Psychological Traits** (cinq traits, `l.15`, `l.21`, `l.27`, `l.35`, `l.41`)
 - `CRB 020 l.103-105` — Skill **Cool (WP)**, renvoi au chapitre Psychology — aire `competences`
 - `CRB 024 l.146` — on n'aide normalement pas à résister à la peur — topic [Getting Help](tests.md#getting-help--se-faire-aider-sur-un-test)
-- `CRB 086 l.206-208`, `CRB 070 l.161`, `l.176`, `CRB 072 l.140-146`, `CRB 073 l.63-67`, `CRB 039 l.163-165`, `CRB 074 l.35`, `l.39`, `CRB 028 l.216`, `l.220` — Psychology Tests et modificateurs nommés hors du chapitre — aires porteuses au tableau
+- `CRB 086 l.206-208`, `CRB 070 l.161`, `l.176`, `CRB 072 l.138-144`, `CRB 073 l.63-67`, `CRB 039 l.163-165`, `CRB 074 l.35`, `l.39`, `CRB 028 l.216`, `l.220` — Psychology Tests et modificateurs nommés hors du chapitre — aires porteuses au tableau
 
 > « Our emotions and instincts have a powerful impact on how we react in certain circumstances. These rules bring another level of drama to your game and help bring the Old World's inhabitants to life. » — `CRB 041 l.5`
 
@@ -234,7 +234,7 @@ La procédure générale de l'Extended Test (objectif de SL, fréquence, planche
 | Talent *Frightening* — `CRB 021 l.288-290` | *Fear* Trait de Rating 1, ou 2 si Large | `talents` |
 | **Intimidate in Combat** — `CRB 037 l.31-37` | « treating you as having a *Fear* rating of 1, plus 1 more for each SL after the first » | `combat` |
 | **Intimidation Tactics** — `CRB 028 l.32/158` | « instill Fear (page 183) » par un Intimidate Test opposé à la Cool | `social` |
-| Spells *Fearsome* (`CRB 070 l.513-519`), *Hunter's Hide* (`CRB 071 l.53-59`), *Wyssan's Wildform* (`CRB 071 l.67-73`), *Purple Pall of Shyish* (`CRB 071 l.97-103`), *Crown of Flame* (`CRB 071 l.161-167`), *The Evil Eye* (`CRB 072 l.154-158`), *Shadowsteed* (`CRB 071 l.549-553`, la monture gagne *Fear 1* hors de la lumière du soleil), Lore of Beasts (`CRB 071 l.7-9`) | *Fear*, *Fear 1*, Rating croissant par SL selon le Spell | `magie` |
+| Spells *Fearsome* (`CRB 070 l.513-519`), *Hunter's Hide* (`CRB 071 l.53-59`), *Wyssan's Wildform* (`CRB 071 l.67-73`), *Purple Pall of Shyish* (`CRB 071 l.97-103`), *Crown of Flame* (`CRB 071 l.161-167`), *The Evil Eye* (`CRB 072 l.152-156`), *Shadowsteed* (`CRB 071 l.549-553`, la monture gagne *Fear 1* hors de la lumière du soleil), Lore of Beasts (`CRB 071 l.7-9`) | *Fear*, *Fear 1*, Rating croissant par SL selon le Spell | `magie` |
 | Miracles *Death Mask* (`CRB 067 l.65-69`), *Beacon of Righteous Virtue* (`CRB 067 l.308-314`), *Hoarfrost's Chill* (`CRB 067 l.404-410`) | *Fear* | `religion` |
 
 ### Qui résiste ou y échappe — renvois
@@ -327,7 +327,7 @@ La *Fear* interdit de **gagner** la Momentum (`CRB 041 l.25`) ; elle n'est pas u
 - `CRB 036 l.246` — montures et *Fear* — aire `combat`
 - `CRB 028 l.32/158` — **Intimidation Tactics** — aire `social`
 - `CRB 043 l.113`, `l.129` — *Shaky Morale* — aire `corruption`
-- `CRB 070 l.513-519`, `CRB 071 l.7-9`, `l.53-59`, `l.67-73`, `l.97-103`, `l.161-167`, `l.549-553`, `CRB 072 l.154-158` — Spells conférant la *Fear* — aire `magie`
+- `CRB 070 l.513-519`, `CRB 071 l.7-9`, `l.53-59`, `l.67-73`, `l.97-103`, `l.161-167`, `l.549-553`, `CRB 072 l.152-156` — Spells conférant la *Fear* — aire `magie`
 - `CRB 076 l.113` — réussite et échec d'un Extended Test, conséquences de l'échec décidées par la GM — topic [EXTENDED TESTS](tests.md#extended-tests--les-tests-étendus)
 - `CRB 067 l.65-69`, `l.308-314`, `l.404-410` — Miracles conférant la *Fear* — aire `religion`
 

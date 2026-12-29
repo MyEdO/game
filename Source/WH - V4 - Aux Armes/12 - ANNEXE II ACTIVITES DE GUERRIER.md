@@ -8,12 +8,12 @@ Les Activités de guerrier visent souvent à affûter ses capacités dans les ar
 
 Tous ceux qui pratiquent le combat à distance connaissent la valeur d'un tir parfait au moment idéal. Une flèche ou une balle bien placée sur la bonne cible peut mettre fin à une bataille aussi sûrement qu'une charge d'un ordre de chevalerie. Le Personnage cherche à améliorer ses capacités de tir en consultant le manuel d'entraînement d'Allavandrel Fanmaris et s'entraîne à tirer dans des conditions distrayantes et sur des cibles compliquées. Après avoir entrepris cette Activité, effectuez un Test de **Projectiles (Arc) Complexe (–10)**. En cas de Succès, une fois au cours de la prochaine aventure, vous pouvez utiliser le bénéfice suivant : après avoir passé un Round de combat à viser votre adversaire, vous pouvez déclarer que vous accomplissez un Tir parfait. Effectuez un Test de **Projectiles** avec les pénalités et les bonus normaux, y compris le +20 de la visée. Votre attaque gagne les effets supplémentaires ci-dessous en fonction du DR total obtenu sur votre Test de Projectiles. Tous les effets sont cumulatifs.
 
-| DR      | Effet (cumulatif)                                                                                                                                                        |  |
-|---------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--|
-| +1      | Vous pouvez choisir la Localisation des Dégâts.                                                                                                                          |  |
-| +2 à +3 | Votre arme gagne l'Atout Perforante (page 298<br>de WFJDR) pour cette attaque. Si elle est déjà<br>Perforante, augmentez ses Dégâts de 2.                                |  |
-| +4 à +5 | Vous infligez automatiquement un Coup Critique.                                                                                                                          |  |
-| +6      | Votre arme gagne l'Atout Dévastatrice (page 298<br>de WFJDR) pour cette attaque. Si elle est déjà<br>Dévastatrice, elle gagne l'Atout Percutante (page<br>298 de WFJDR). |  |
+| DR      | Effet (cumulatif)                                                                                                                                                        |
+|---------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| +1      | Vous pouvez choisir la Localisation des Dégâts.                                                                                                                          |
+| +2 à +3 | Votre arme gagne l'Atout Perforante (page 298<br>de WFJDR) pour cette attaque. Si elle est déjà<br>Perforante, augmentez ses Dégâts de 2.                                |
+| +4 à +5 | Vous infligez automatiquement un Coup Critique.                                                                                                                          |
+| +6      | Votre arme gagne l'Atout Dévastatrice (page 298<br>de WFJDR) pour cette attaque. Si elle est déjà<br>Dévastatrice, elle gagne l'Atout Percutante (page<br>298 de WFJDR). |
 
 Vous pouvez entreprendre cette Activité plusieurs fois si vous le désirez.
 
@@ -87,23 +87,22 @@ Pour obtenir l'objet, faites un jet dans le Tableau de lieu pour savoir où vous
 | 76-80 | Un cimetière dont certaines tombes ont été<br>récemment remuées.                             |
 | 81-85 | Une tour de sorcier dont le rez-de-chaussée est couvert<br>d'une substance inhabituelle.     |
 | 86-90 | Un temple de Verena abandonné.                                                               |
-|       |                                                                                              |
 | 91-95 | Une cave utilisée comme lieu de rendez-vous secret.                                          |
 | 96-100 | Un quai pourri à plusieurs endroits.                                                        |
 
 #### **TABLEAU D'OBJECTIF**
 
-| 1d100 | Objectif                                       |  |
-|-------|------------------------------------------------|--|
-| 01-05 | Un coffre verrouillé et incroyablement lourd.  |  |
-| 06-10 | Plusieurs sacs d'épices rares d'Ind.           |  |
-| 11-15 | Un bocal scellé d'Arabie.                      |  |
-| 16-20 | Une plaque en or prise dans les Terres du Sud. |  |
-| 21-25 | Une épée brisée en trois morceaux.             |  |
-| 26-30 | Un magnifique collier d'obsidienne.            |  |
-| 31-35 | Un noble enlevé.                               |  |
-| 36-40 | Une sacoche de poudre de malepierre.           |  |
-| 41-45 | Un titre de propriété.                         |  |
+| 1d100 | Objectif                                       |
+|-------|------------------------------------------------|
+| 01-05 | Un coffre verrouillé et incroyablement lourd.  |
+| 06-10 | Plusieurs sacs d'épices rares d'Ind.           |
+| 11-15 | Un bocal scellé d'Arabie.                      |
+| 16-20 | Une plaque en or prise dans les Terres du Sud. |
+| 21-25 | Une épée brisée en trois morceaux.             |
+| 26-30 | Un magnifique collier d'obsidienne.            |
+| 31-35 | Un noble enlevé.                               |
+| 36-40 | Une sacoche de poudre de malepierre.           |
+| 41-45 | Un titre de propriété.                         |
 
 | 1d100  | Objectif                                                                                 |
 |--------|------------------------------------------------------------------------------------------|

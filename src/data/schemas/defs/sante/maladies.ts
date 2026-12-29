@@ -83,7 +83,7 @@ const champs = {
   prolongations: z.array(prolongationSchema).min(1).optional(),
   /** LDB 20 l.127-129 ; CRB 039 l.27-29 ; Lustria 79 l.126. */
   apresGuerison: enumNomme({ immunite: 'Immunité', accoutumance: 'Immunité, sur un Test réussi', testQuotidienAvecAvantage: 'Un Test par jour, avec Avantage' }).optional(),
-  /** MSRC 16 l.138. */
+  /** MSRC 16 l.132. */
   infectionPassive: passifsDe().optional(),
   /** MDG 14 l.209. */
   contaminatesWaterBarrel: z.boolean().optional(),
