@@ -128,6 +128,7 @@ import { enPhrase, elision, listeEt, pluriel, t, type MsgKey } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import { RESERVES } from './journal';
 import { raccourcisDeLaFiche } from './rapides';
+import { avariesDuBien, gestesDeReparation } from './reparationsDuBien';
 import {
   avecCout,
   boutonDeGeste,
@@ -1318,6 +1319,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
       boutonDeGeste('deteler/' + i, t('ecran.bien.deteler'), x.geste, humanizeRefus(x.refus, cat)),
     ]))));
   }
+  etatDuBien.push(...avariesDuBien(b.reparer, cat));
   const gestes: Element[] = b.bete ? [boutonDeFiche('fiche/' + uid, t('ecran.fiche.ouvrir'), { porteur: uid }, false)] : [];
   if (b.renommer) gestes.push(formulaireDuNoyau('renommer', t('ecran.bien.renommer'), { geste: b.renommer, refus: null }, [{
     type: 'saisieTexte', id: 'nom', nom: 'label', libelle: t('ecran.bien.nom'), valeur: b.nom, optionnel: false, ton: 'neutre',
@@ -1332,6 +1334,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
     valeurs: b.atteler.choix.map((c, i) => ({ ...boutonDeGeste('attelage/' + i, c.nom, c.geste, humanizeRefus(c.refus, cat)), page: pageDuPorteur(etat, 'vehicule', c.nom, c) })),
   });
   if (b.deteler) gestes.push(boutonDeGeste('deteler', t('ecran.bien.deteler'), b.deteler.geste, humanizeRefus(b.deteler.refus, cat)));
+  gestes.push(...gestesDeReparation(b.reparer, cat));
   if (b.abandon) gestes.push(choisir('abandon', t('ecran.bien.abandonner')));
   const chargement: Element[] = b.lots.map((lot, i) => entite('lot/' + i, lot.nom, [
     puce('enc', t('ecran.bien.encombrement'), String(lot.enc)),

@@ -1,8 +1,10 @@
-/** La réparation d'un objet abîmé par un héros, que portent un Groupe d'armure (`weaponGroups.json`) et la règle des armes
+/** Les réparations : l'artisan d'un établissement qui rafistole un véhicule (`lieux-services.json`), et celle d'un objet abîmé par un héros, que portent un Groupe d'armure (`weaponGroups.json`) et la règle des armes
  *  (`regles.json`). LDB 62 l.135 ; LDB 63 l.66 ; ADE3 24 l.11-24 ; CRB 031 l.17, l.21 */
 import { z } from 'zod';
 import { champsDAcces, META_DE_L_ACCES, refuserLAccesMuet } from './acces';
-import { nommerChamps } from './meta';
+import { structureDuDomaine } from './interne/domaine';
+import { sujetDuJetSchema } from './mecanique/valeursDOp';
+import { metaDesChamps, nommerChamps } from './meta';
 import { refOuSpec } from './ref';
 import { difficultySchema } from './valeurs/difficulte';
 import { maisonSchema } from './valeurs/source';
@@ -34,3 +36,14 @@ export const reparationParUnHerosSchema = nommerChamps(z.strictObject({
   atelier: { label: 'Atelier exigé', hint: 'Ce qu’il faut en plus des outils à un objet plus abîmé' },
   maison: { label: 'arbitrage maison' },
 });
+
+/** Qui rafistole un véhicule dans un établissement : son Métier, sa valeur, et son prix en couronnes par heure de travail. EDOC 07 l.355 */
+export const rafistoleurSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  ...sujetDuJetSchema.shape,
+  artisan: z.number().int().min(1).max(99),
+  tarif: z.number().int().positive(),
+}), {
+  ...metaDesChamps(sujetDuJetSchema, { exigees: true }),
+  artisan: { label: 'compétence de l’artisan' },
+  tarif: { label: 'Couronnes d’or par heure', hint: 'Payées si le Test réussit' },
+}), { raison: 'l’artisan d’un établissement qui rafistole un véhicule', ticket: 7491 });

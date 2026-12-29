@@ -6,6 +6,7 @@ import { structureDuDomaine } from './interne/domaine';
 import { jetSchema, sujetDuJetSchema } from './mecanique/valeursDOp';
 import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
 import { recordDIds, ref } from './ref';
+import { tractionSchema } from './route';
 import { difficultySchema } from './valeurs/difficulte';
 import { enumNomme } from './valeurs/enums';
 import { formulaSchema } from './valeurs/formules';
@@ -152,17 +153,23 @@ export const reparationsDeCoqueSchema = structureDuDomaine(nommerChamps(z.strict
   }), ADMISSION_DES_REPARATIONS).optional(),
   fortune: structureDuDomaine(nommerChamps(z.strictObject({ ...jetSchema.shape, minutes: z.number().int().positive(), blessures: tirageSchema }), {
     ...metaDesChamps(jetSchema, { exigees: true }), minutes: MINUTES_DE_REPARATION, blessures: BLESSURES_RENDUES,
-  }), ADMISSION_DES_REPARATIONS),
+  }), ADMISSION_DES_REPARATIONS).optional(),
   chantier: structureDuDomaine(nommerChamps(z.strictObject({
     ...sujetDuJetSchema.shape, minutes: z.number().int().positive(), blessures: tirageSchema, artisan: z.number().int().min(1).max(99), tarif: z.number().int().positive(),
+    /** EW 19 l.135 */
+    partout: z.literal(true).optional(),
   }), {
     ...metaDesChamps(sujetDuJetSchema, { exigees: true }), minutes: MINUTES_DE_REPARATION, blessures: BLESSURES_RENDUES,
-    artisan: { label: 'compétence de l’artisan' }, tarif: { label: 'Couronnes d’or par Blessure', hint: 'Ce que prend l’artisan' },
+    artisan: { label: 'compétence de l’artisan' }, tarif: { label: 'Couronnes d’or par Blessure', hint: 'Ce que prend l’artisan ; une avarie, autant par heure de travail' },
+    partout: { label: 'partout, avec ses outils', hint: 'Absent : à l’atelier d’une ville seulement' },
   }), ADMISSION_DES_REPARATIONS),
+  /** EW 19 l.139 */
+  remorquage: tractionSchema.optional(),
 }), {
   critique: { label: 'un Critique', hint: 'Vide : seule la réparation de fortune en vient à bout' },
-  fortune: { label: 'de fortune' },
+  fortune: { label: 'de fortune', hint: 'Vide : ses Blessures ne se rafistolent pas' },
   chantier: { label: 'au chantier d’une ville' },
+  remorquage: { label: 'remorquage', hint: 'Ce qui tire la coque qui a son État à 0 Blessure ; vide : elle reste où elle est' },
 }), ADMISSION_DES_REPARATIONS);
 
 /** Une table de hauteur de chute, référencée par son id depuis l'op `fall` (`{ hauteur: { table } }`). MDG 13 l.678-688 */

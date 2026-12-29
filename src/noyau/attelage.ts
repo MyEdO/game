@@ -20,6 +20,7 @@ import {
   type Allure,
   type BeteDeTrait,
 } from '../engine/mountTravel';
+import { etatAZeroTenu, tableDeLaCoque } from '../engine/shipBuild';
 import { possessionCapacity, possessionLabel, possessionLoadEnc, possessionRideable, type Possession } from '../engine/possession';
 import { hasSkillAdvance, peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { passiveMoveMod } from '../engine/trauma';
@@ -52,6 +53,23 @@ const propulsionsDeRoute = (vehicleId: string, cat: Catalogue) => {
 export const betesDemandees = (vehicleId: string, cat: Catalogue): { min: number; max: number } | undefined =>
   propulsionsDeRoute(vehicleId, cat).flatMap((p) => ('betes' in p ? [p.betes] : []))[0];
 
+/** Ce qui remorque le véhicule possédé `p` : le Mode de sa table de coque, tant qu'il est une épave. EW 19 l.139 */
+function remorquageDe(s: EtatDuConvoi, p: VehiculePossede, cat: Catalogue) {
+  const coque = coqueQuiRoule(s, p, cat);
+  return coque && etatAZeroTenu(coque, cat) ? tableDeLaCoque(coque, cat)?.reparations?.remorquage : undefined;
+}
+
+/** Combien de bêtes s'attellent au véhicule possédé `p` : pour le tirer, ou le remorquer. EDOC 07 l.233-243 ; EW 19 l.139 */
+export const betesAdmises = (s: EtatDuConvoi, p: VehiculePossede, cat: Catalogue): { min: number; max: number } | undefined =>
+  betesDemandees(p.vehicleId, cat) ?? remorquageDe(s, p, cat);
+
+/** Le véhicule possédé `p` reste-t-il sur place : il ne se conduit plus, et aucun attelage ne le remorque. EDOC 07 l.274, l.343 ; EW 19 l.139 */
+export function resteSurPlace(s: EtatDuConvoi, p: VehiculePossede, cat: Catalogue): boolean {
+  if (!vehiculeHorsDUsage(coqueQuiRoule(s, p, cat), cat)) return false;
+  const remorquage = remorquageDe(s, p, cat);
+  return !remorquage || betesAttelees(s, p.uid).length < remorquage.min || tractionDe(s, p, cat).marche <= 0;
+}
+
 /** Les bêtes attelées au véhicule `uid`, avec le groupe comme lui. SWC 05 l.161 */
 export const betesAttelees = (s: Pick<Jeu, 'party' | 'possessions'>, uid: string): BetePossedee[] =>
   partyLandPossessions(s).filter((p): p is BetePossedee => p.nature === 'bete' && p.atteleeA === uid);
@@ -60,8 +78,9 @@ export const betesAttelees = (s: Pick<Jeu, 'party' | 'possessions'>, uid: string
 export const vehiculesDeRoute = (s: Pick<Jeu, 'party' | 'possessions'>, cat: Catalogue): VehiculePossede[] =>
   partyLandPossessions(s).filter((p): p is VehiculePossede => p.nature === 'vehicule' && propulsionsDeRoute(p.vehicleId, cat).length > 0);
 
-/** Les `betes` à l'attelage du véhicule `coque`, chacune sous ce qu'elle porte et sa part de ce qu'il pèse avec ses `gens`. SWC 05 l.11-13 */
-export function chargerLAttelage(possessions: Possession[], coque: { id: string; vehicleId: string }, betes: readonly Combatant[], gens: readonly Combatant[], cat: Catalogue): BeteDeTrait[] {
+/** Les `betes` à l'attelage du véhicule `coque`, chacune sous ce qu'elle porte et sa part de ce qu'il pèse avec ses `gens`, celle de sa
+ *  fiche ou `part`. SWC 05 l.11-13 */
+export function chargerLAttelage(possessions: Possession[], coque: { id: string; vehicleId: string }, betes: readonly Combatant[], gens: readonly Combatant[], cat: Catalogue, part?: number): BeteDeTrait[] {
   const fiche = garanti(entreeDe('vehicles', coque.vehicleId, cat), coque.vehicleId, 'véhicule attelé');
   const vehicule = possessionEnJeu({ possessions }, coque.id);
   return attelageCharge(betes.map((bete) => {
@@ -70,7 +89,7 @@ export function chargerLAttelage(possessions: Possession[], coque: { id: string;
       bete, profile: profilDeRoute(bete, cat), portee: p ? possessionLoadEnc(p, possessions, cat) : totalEncumbrance(bete, cat),
       ...(p?.nature === 'bete' ? { possession: p } : {}),
     };
-  }), { enc: fiche.enc ?? 0, chargement: vehicule ? possessionLoadEnc(vehicule, possessions, cat) : 0, gens, part: fiche.traction?.part ?? 0 }, cat);
+  }), { enc: fiche.enc ?? 0, chargement: vehicule ? possessionLoadEnc(vehicule, possessions, cat) : 0, gens, part: part ?? fiche.traction?.part ?? 0 }, cat);
 }
 
 const aBord = (s: Pick<Jeu, 'party'>): Combatant[] => s.party.filter((h) => !h.dead && !h.outOfRencontre);
@@ -102,13 +121,15 @@ export function rythmesDeRoute(s: Pick<Jeu, 'party'>, vehicleId: string, cat: Ca
 export interface Traction { attelage: BeteDeTrait[]; marche: number }
 
 /** Le véhicule possédé `p` tel qu'il roule : la coque du trajet en cours, sinon celle du registre. */
-const coqueQuiRoule = (s: EtatDuConvoi, p: VehiculePossede, cat: Catalogue): CombatantEnVoie | undefined =>
+export const coqueQuiRoule = (s: EtatDuConvoi, p: VehiculePossede, cat: Catalogue): CombatantEnVoie | undefined =>
   (s.travelPlan?.vehicle?.id === p.uid ? s.travelPlan.vehicle : coqueDuVehicule(p, cat));
 
 /** Ce qui meut le véhicule possédé `p` : ses bêtes en état sous leur charge, sinon son moteur, sous les États de sa coque et poussé
  *  de `rythme`. EDOC 07 l.140 ; DPG 28 l.29-33 ; EW 16 l.35-37 ; EW 17 l.24, l.28 */
 export function tractionDe(s: EtatDuConvoi, p: VehiculePossede, cat: Catalogue = catalogueDu(s), rythme = 0): Traction {
-  const attelage = betesDemandees(p.vehicleId, cat) ? chargerLAttelage(s.possessions, { id: p.uid, vehicleId: p.vehicleId }, betesAttelees(s, p.uid).map((b) => laBeteEnJeu(s, b)), aBord(s), cat) : [];
+  const remorquage = remorquageDe(s, p, cat);
+  const attelage = betesAdmises(s, p, cat)
+    ? chargerLAttelage(s.possessions, { id: p.uid, vehicleId: p.vehicleId }, betesAttelees(s, p.uid).map((b) => laBeteEnJeu(s, b)), remorquage ? [] : aBord(s), cat, remorquage?.part) : [];
   if (attelage.length) return { attelage, marche: mouvementDeLAttelage(attelage, cat) };
   const m = propulsionsDeRoute(p.vehicleId, cat).flatMap((x) => x.m ?? [])[0] ?? 0;
   const coque = coqueQuiRoule(s, p, cat);
@@ -196,6 +217,12 @@ export function vehiculeDuGroupeEnRoute(s: Pick<Jeu, 'travelPlan' | 'possessions
   const { travelPlan: plan } = s;
   const p = plan?.vehicle && plan.mode !== 'pied' ? possessionEnJeu(s, plan.vehicle.id) : undefined;
   return p?.nature === 'vehicule' ? p : undefined;
+}
+
+/** Le véhicule que le groupe a quitté en route, dès qu'il roule de nouveau. EDOC 07 l.274, l.343, l.355 */
+export function vehiculeDeNouveauEnRoute(s: EtatDuConvoi & Pick<Jeu, 'travelPlan'>, cat: Catalogue = catalogueDu(s)): VehiculePossede | undefined {
+  const { travelPlan: plan } = s;
+  return plan?.vehicle && plan.mode === 'pied' ? vehiculesDeRoute(s, cat).find((p) => p.uid === plan.vehicle?.id && refusDeRouler(s, p, cat) === null) : undefined;
 }
 
 /** L'attelage du trajet en cours : celui du véhicule possédé, sous sa charge, ou celui du passage payé. */

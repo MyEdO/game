@@ -103,6 +103,8 @@ export type Possession = PossessionCommon &
         wounds?: { current: number; max: number };
         conditions?: Combatant['conditions']; // les États persistants de sa coque, EW 17 l.20-40
         pieces?: PieceGardee[]; // ses pièces telles que la route ou le combat les a rendues, EW 17 l.32
+        criticals?: string[]; // ses Critiques au registre, comme `CampaignVessel.criticals`, EDOC 07 l.336-347
+        blessuresRafistolees?: number; // rendues de fortune, comme `CampaignVessel.blessuresRafistolees`, EDOC 07 l.355
         heuresDeMarche?: number; // depuis le dernier Test de son machiniste, EW 16 l.35
       }
     | {

@@ -19,6 +19,9 @@ import { bulkCarriers, chargeDuNavireDeCampagne, espacesDEquipageOccupes, nomDuN
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { nomDeLaMarchandise } from './etatsDesLieux';
 import type { GesteDuNoyau } from './actionsDuNoyau';
+import { vehiculeAPortee } from './coqueTenue';
+import { refusDeReparerEnRoute, reparationsEnVue } from './reparationEnRoute';
+import { chantierEnVue } from './voyageEnMer/reparationPermanente';
 import { compagnieDeLaPlace, placeDuHeros } from './compagnies';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -111,6 +114,12 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
       }))),
     };
   };
+  /** Les réparations du véhicule `x` à portée du groupe : son choix en route, chaque geste dit, puis ce qu'offre l'atelier. EDOC 07 l.351-355 */
+  const reparer = (x: Possession & { nature: 'vehicule' }) => ({
+    gestes: reparationsEnVue(s, x.uid),
+    choix: { geste: { verbe: 'reparerEnRoute', args: [x.uid] } satisfies GesteDuNoyau, refus: refusDeReparerEnRoute(s, x.uid) },
+    atelier: (chantierEnVue(s, cat, x.uid)?.offres ?? []).map(({ voie, ...o }) => ({ ...o, voie, geste: { verbe: voie === 'constructeur' ? 'reparerLeNavire' : 'reparerParLeGroupe', args: [x.uid] } satisfies GesteDuNoyau })),
+  });
   const heros = v ? s.party.filter((h) => !h.dead && !h.outOfRencontre) : [];
   const faire = (verbe: GesteDuNoyau['verbe'], geste: GesteDePossession) => ({
     action: geste.kind, refus: refusGestePossession(s, uid, geste),
@@ -167,6 +176,7 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
     })) },
     deteler: p?.nature === 'bete' && p.atteleeA !== undefined ? faire('detelerLaBete', { kind: 'deteler' }) : null,
     enRoute: p?.nature === 'vehicule' && vehiculesDeRoute(s, cat).includes(p) ? enRoute(p) : null,
+    reparer: p?.nature === 'vehicule' && vehiculeAPortee(s, uid) ? reparer(p) : null,
     abandon: p && faire('cederLaPossession', { kind: 'abandonner' }),
   };
 }

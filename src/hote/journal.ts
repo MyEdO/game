@@ -425,6 +425,7 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
       : t('journal.geste.accepterLOffre', { name, offre: g.offre });
     case 'sAsseoir': case 'seLever': case 'fouiller': case 'monterLaTente': case 'seMenager': case 'continuerAPied': case 'reprendreLaSelle': case 'repasserAuPas': case 'refuserLeTribut': case 'abandonnerLaManche': case 'effacerUneChouette': case 'refuserLeMarche': case 'renierLeMarche':
       return t(`journal.geste.${g.verbe}`, { name });
+    case 'laisserLeVehicule': case 'reprendreLeVehicule': return t(`journal.geste.${g.verbe}`, { name, vehicule: g.vehicule.nom });
     case 'prendreLeNavire': return t('journal.geste.prendreLeNavire', { name, navire: g.navire.nom });
     case 'fouillerLeLieu': return g.trouves.length
       ? t('journal.geste.fouillerLeLieu', { name, lieu: enPhrase(g.lieu.nom), objets: listeEt(g.trouves.map((o) => o.nom)) })

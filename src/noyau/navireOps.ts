@@ -11,6 +11,7 @@ import {
   laBeteEnJeu,
   meneurDuMonde,
   actorIn,
+  possessionEnJeu,
 } from './monde/combatants';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique/valeursDOp';
@@ -248,18 +249,22 @@ export function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpA
       return poser({ ...posee, ...(heures !== undefined ? { heures: minutes / 60 } : { jours: minutes / MINUTES_PER_DAY }) });
     }
     case 'cargaison': {
+      if (o.perduePct !== undefined || o.perdueEnc !== undefined) {
+        const { auFeu } = 'auFeu' in o ? o : {};
+        const { vessel, possessions } = get();
+        const vehicule = possessionEnJeu({ possessions }, coque.id);
+        const porteur = vehicule?.nature === 'vehicule' ? vehicule : garanti(vessel, o.op, 'navire de campagne de la coque visée');
+        const { lots, pertes } = o.perduePct !== undefined ? spoilCargoByPct(porteur.cargo ?? [], o.perduePct) : spoilCargoByEnc(porteur.cargo ?? [], quantite(o.perdueEnc), auFeu && ((l) => lotQuiBrule(l, cat)));
+        if (porteur === vehicule) set({ possessions: possessions.map((p) => (p === vehicule ? { ...vehicule, cargo: lots } : p)) });
+        else set({ vessel: vessel && { ...vessel, cargo: lots } });
+        peserLaCoque(get);
+        return faitsDeCargaison(get(), porteur.uid, pertes.map((p) => ({ ...p, enc: -p.enc })), cargoTotalEnc(lots), source);
+      }
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');
       if (o.perteAuDechargement !== undefined) {
         const perte = Math.max(0, Math.round(quantite(o.perteAuDechargement)));
         set({ vessel: { ...vessel, perteAuDechargement: perte } });
         return poser({ ...o, perteAuDechargement: perte });
-      }
-      if (o.perduePct !== undefined || o.perdueEnc !== undefined) {
-        const { auFeu } = 'auFeu' in o ? o : {};
-        const { lots, pertes } = o.perduePct !== undefined ? spoilCargoByPct(vessel.cargo ?? [], o.perduePct) : spoilCargoByEnc(vessel.cargo ?? [], quantite(o.perdueEnc), auFeu && ((l) => lotQuiBrule(l, cat)));
-        set({ vessel: { ...vessel, cargo: lots } });
-        peserLaCoque(get);
-        return faitsDeCargaison(get(), vessel.uid, pertes.map((p) => ({ ...p, enc: -p.enc })), cargoTotalEnc(lots), source);
       }
       const enc = Math.max(0, Math.round(quantite(o.enc)));
       if (!enc) return [];

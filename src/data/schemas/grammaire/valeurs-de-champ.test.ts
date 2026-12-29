@@ -325,8 +325,8 @@ const NOMMES = [
   'bonus|malus',
   'boule|griffon',
   // `familleDEnginSchema` (#4574) : la famille d'un engin que lit `removeShipPoste`. MDG 12 l.387, l.395
-  // `reparationDeCritique.lieu` : où une avarie de coque se répare. MDG 13 l.733, l.737
-  'caleSeche',
+  // `reparationDeCritique.lieu` : où une avarie de coque se répare. MDG 13 l.733, l.737 ; EDOC 07 l.351
+  'caleSeche|atelier',
   'camp|lanceur',
   'canon|pierrier',
   'capacite-de-combat|capacite-de-tir',
@@ -431,7 +431,7 @@ const NOMMES = [
   // `testType` d'un `skillDRBonus` : tous les Tests d'équipage (MDG 14 l.189, l.200).
   'tous',
   'tous|unSuffit|pourSoi|compter',
-  'tous|un|attelageCompris',
+  'tous|un|unOuChargement|attelageCompris',
   'intermedeOuTrahison|prochainRegain',
   'intermediaire|complexe|difficile|tresDifficile',
   'interruption|corruption',

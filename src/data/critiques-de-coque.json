@@ -2287,6 +2287,7 @@
       "page": 29,
       "note": "EDOC 07 l.336-338"
     },
+    "maison": "EDOC 07 l.253-286, l.343-355 veut un Test de Métier (Charpentier) ou d’une Compétence voisine, sans Difficulté ni durée pour une avarie : Intermédiaire (+0) et une heure, comme les Blessures (l.353), à l’atelier d’une ville comme elles (l.351). #7491",
     "localisation": {
       "id": "harnachement"
     },
@@ -2307,6 +2308,21 @@
             "bonus": -4
           }
         ],
+        "reparation": {
+          "essais": [
+            {
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "charpentier"
+                },
+                "difficulty": "intermediaire"
+              }
+            }
+          ],
+          "minutes": 60,
+          "lieu": "atelier"
+        },
         "note": "Les brancards sont brisés, les brides coupées, ou les bêtes sont séparées du véhicule d'une autre manière."
       }
     ],
@@ -2328,6 +2344,7 @@
       "page": 30,
       "note": "EDOC 07 l.341-343"
     },
+    "maison": "EDOC 07 l.253-286, l.343-355 veut un Test de Métier (Charpentier) ou d’une Compétence voisine, sans Difficulté ni durée pour une avarie : Intermédiaire (+0) et une heure, comme les Blessures (l.353), à l’atelier d’une ville comme elles (l.351). Une roue de secours se pose partout, sans outils, par Conduite d’attelage ou Métier (l.255). #7491",
     "localisation": {
       "id": "roues"
     },
@@ -2350,6 +2367,44 @@
         "problemeEnMarche": {
           "id": "renverse"
         },
+        "reparation": {
+          "essais": [
+            {
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "charpentier"
+                },
+                "difficulty": "intermediaire"
+              }
+            },
+            {
+              "test": {
+                "skill": {
+                  "id": "conduite-d-attelage"
+                },
+                "difficulty": "intermediaire"
+              },
+              "materiel": {
+                "id": "roue-de-secours"
+              }
+            },
+            {
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "charpentier"
+                },
+                "difficulty": "intermediaire"
+              },
+              "materiel": {
+                "id": "roue-de-secours"
+              }
+            }
+          ],
+          "minutes": 60,
+          "lieu": "atelier"
+        },
         "note": "Une roue se casse ou tombe, nécessitant des réparations avant que le véhicule ne puisse poursuivre sa route."
       }
     ]
@@ -2363,6 +2418,7 @@
       "page": 30,
       "note": "EDOC 07 l.341-343"
     },
+    "maison": "EDOC 07 l.253-286, l.343-355 veut un Test de Métier (Charpentier) ou d’une Compétence voisine, sans Difficulté ni durée pour une avarie : Intermédiaire (+0) et une heure, comme les Blessures (l.353), à l’atelier d’une ville comme elles (l.351). Une roue de secours se pose partout, sans outils, par Conduite d’attelage ou Métier (l.255). #7491 La cargaison répandue (l.343) est perdue ; les objets se ramassent et restent au véhicule. #7491",
     "localisation": {
       "id": "roues"
     },
@@ -2380,6 +2436,10 @@
               "id": "vehicule-hors-d-usage"
             },
             "value": 1
+          },
+          {
+            "op": "cargaison",
+            "perduePct": 100
           }
         ],
         "crewHit": {
@@ -2398,6 +2458,44 @@
         "problemeEnMarche": {
           "id": "renverse"
         },
+        "reparation": {
+          "essais": [
+            {
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "charpentier"
+                },
+                "difficulty": "intermediaire"
+              }
+            },
+            {
+              "test": {
+                "skill": {
+                  "id": "conduite-d-attelage"
+                },
+                "difficulty": "intermediaire"
+              },
+              "materiel": {
+                "id": "roue-de-secours"
+              }
+            },
+            {
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "charpentier"
+                },
+                "difficulty": "intermediaire"
+              },
+              "materiel": {
+                "id": "roue-de-secours"
+              }
+            }
+          ],
+          "minutes": 60,
+          "lieu": "atelier"
+        },
         "note": "Une roue se casse ou tombe, nécessitant des réparations avant que le véhicule ne puisse poursuivre sa route. Un véhicule à deux roues se renverse, se débarrasse de son chargement et projette ses passagers au sol dans une chute d'1 mètre."
       }
     ]
@@ -2411,7 +2509,7 @@
       "page": 30,
       "note": "EDOC 07 l.345-347"
     },
-    "maison": "La moitié des Dégâts s'arrondit à l'inférieur : le livre ne le dit pas (EDOC 07 l.347), la règle voisine arrondit ainsi la moitié des PX (LDB 75 l.11). #7491",
+    "maison": "La moitié des Dégâts s'arrondit à l'inférieur : le livre ne le dit pas (EDOC 07 l.347), la règle voisine arrondit ainsi la moitié des PX (LDB 75 l.11). #7491 EDOC 07 l.253-286, l.343-355 veut un Test de Métier (Charpentier) ou d’une Compétence voisine, sans Difficulté ni durée pour une avarie : Intermédiaire (+0) et une heure, comme les Blessures (l.353), à l’atelier d’une ville comme elles (l.351). #7491 Un lot de cargaison touché perd autant de points d’Encombrement que ces Dégâts ; un objet prend 1 Dégât. #7491",
     "localisation": {
       "id": "chargement"
     },
@@ -2425,7 +2523,7 @@
         "label": "Sièges/chargement",
         "crewHit": {
           "crewTarget": {
-            "occupants": "un"
+            "occupants": "unOuChargement"
           },
           "ops": [
             {
@@ -2441,6 +2539,21 @@
             }
           ]
         },
+        "reparation": {
+          "essais": [
+            {
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "charpentier"
+                },
+                "difficulty": "intermediaire"
+              }
+            }
+          ],
+          "minutes": 60,
+          "lieu": "atelier"
+        },
         "note": "L'attaque touche l'endroit où les gens sont assis ou bien là où les marchandises sont stockées, occasionnant un trou important dans le véhicule. La moitié des Dégâts de l'attaque est également infligée à un élément aléatoire du chargement ou à un passager à l'intérieur du véhicule."
       }
     ]
@@ -2454,7 +2567,7 @@
       "page": 30,
       "note": "EDOC 07 l.345-347"
     },
-    "maison": "La moitié des Dégâts s'arrondit à l'inférieur : le livre ne le dit pas (EDOC 07 l.347), la règle voisine arrondit ainsi la moitié des PX (LDB 75 l.11). #7491",
+    "maison": "La moitié des Dégâts s'arrondit à l'inférieur : le livre ne le dit pas (EDOC 07 l.347), la règle voisine arrondit ainsi la moitié des PX (LDB 75 l.11). #7491 EDOC 07 l.253-286, l.343-355 veut un Test de Métier (Charpentier) ou d’une Compétence voisine, sans Difficulté ni durée pour une avarie : Intermédiaire (+0) et une heure, comme les Blessures (l.353), à l’atelier d’une ville comme elles (l.351). #7491 Un lot de cargaison touché perd autant de points d’Encombrement que ces Dégâts ; un objet prend 1 Dégât. #7491",
     "localisation": {
       "id": "chargement"
     },
@@ -2476,7 +2589,7 @@
         ],
         "crewHit": {
           "crewTarget": {
-            "occupants": "un"
+            "occupants": "unOuChargement"
           },
           "ops": [
             {
@@ -2492,6 +2605,21 @@
             }
           ]
         },
+        "reparation": {
+          "essais": [
+            {
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "charpentier"
+                },
+                "difficulty": "intermediaire"
+              }
+            }
+          ],
+          "minutes": 60,
+          "lieu": "atelier"
+        },
         "note": "L'attaque touche l'endroit où les gens sont assis ou bien là où les marchandises sont stockées, occasionnant un trou important dans le véhicule. La moitié des Dégâts de l'attaque est également infligée à un élément aléatoire du chargement ou à un passager à l'intérieur du véhicule. Une chaise ou une litière a l'un de ses brancards brisé, tombe au sol et demeure immobilisée."
       }
     ]
@@ -2505,6 +2633,7 @@
       "page": 22,
       "note": "EW 17 l.7-40"
     },
+    "maison": "EW 17 l.36 laisse au MJ les jours d’atelier d’un engin immobilisé, et à l’ingénieur habile de le remettre en marche sur le terrain : trois jours de travail, partout où il a ses outils, Intermédiaire (+0) comme les autres incidents. #7491",
     "localisation": {
       "id": "rouages"
     },
@@ -2746,7 +2875,20 @@
             }
           ]
         },
-        "sansAvarie": true
+        "reparation": {
+          "essais": [
+            {
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "ingenieur"
+                },
+                "difficulty": "intermediaire"
+              }
+            }
+          ],
+          "minutes": 720
+        }
       },
       {
         "min": 95,
@@ -2814,7 +2956,20 @@
             }
           ]
         },
-        "sansAvarie": true
+        "reparation": {
+          "essais": [
+            {
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "ingenieur"
+                },
+                "difficulty": "intermediaire"
+              }
+            }
+          ],
+          "minutes": 4320
+        }
       },
       {
         "min": 100,
