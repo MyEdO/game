@@ -79,17 +79,17 @@ export const POSTURES = {
   /** Le genou qui monte, puis le pied qui frappe à la hauteur du ventre. */
   genouHaut: { fond: [0.32, 0.5, 20], pres: [-0.08], bassin: [-0.06, 0.05], penche: -4, hoche: 0, torse: -0.2, arme: [128, 0.7, 24], libre: [210, 0.8] },
   coupDePied: { fond: [0.98, 0.62, -50], pres: [-0.14], bassin: [-0.12, 0.06], penche: -26, hoche: 14, torse: -0.4, arme: [140, 0.8, 30], libre: [236, 0.9] },
-  /** Campé, la poitrine en avant, les bras écartés vers le bas : il rugit. */
-  rugit: { fond: [0.4], pres: [-0.5, 0, 12], bassin: [0.02, 0.2], penche: -12, hoche: -9, torse: 0.2, arme: [138, 0.96, 96], libre: [222, 0.95] },
+  /** Campé, la tête tendue en avant, l'arme basse et l'autre poing serré devant lui : il rugit. */
+  rugit: { fond: [0.5], pres: [-0.52, 0, 20], bassin: [0.12, 0.2], penche: 16, hoche: -24, torse: -0.4, arme: [198, 0.8, 78], libre: [98, 0.8] },
   /** Ramassé sur ses jambes pour sauter, puis en l'air, l'arme au-dessus de lui. */
   ramasse: { fond: [0.32], pres: [-0.36, 0, 24], bassin: [-0.02, 0.34], penche: 28, hoche: -16, torse: -0.6, arme: [-64, 0.72, -52], libre: [196, 0.8] },
   bond: { fond: [0.42, 0.44, 20], pres: [-0.36, 0.42, 60], bassin: [0.06, -0.36], penche: -10, hoche: 4, torse: -0.8, arme: [-14, 1, -84], libre: [58, 0.95] },
   /** L'épaule en avant, de tout son poids. */
-  epaulee: { fond: [0.72], pres: [-0.6, 0, 44], bassin: [0.34, 0.24], penche: 38, hoche: -26, torse: 1.3, arme: [164, 0.74, 24], libre: [150, 0.5] },
+  epaulee: { fond: [0.72], pres: [-0.6, 0, 44], bassin: [0.34, 0.24], penche: 38, hoche: -26, torse: 1.3, arme: [202, 0.72, 84], libre: [150, 0.5] },
   /** Enlevé du sol par un choc, en arrière. */
   projete: { fond: [0.55, 0.32, -40], pres: [0.16, 0.44, -24], bassin: [-0.25, -0.1], penche: -44, hoche: 24, torse: -0.8, arme: [82, 0.98, 62], libre: [66, 1] },
   /** Ramassé, la tête rentrée, pour rouler. */
-  boule: { fond: [0.26], pres: [-0.06], bassin: [-0.1, 0.56], penche: 78, hoche: 40, torse: 0, arme: [140, 0.6, 196], libre: [128, 0.55] },
+  boule: { fond: [0.44], pres: [0.3], bassin: [-0.1, 0.4], penche: 88, hoche: 66, torse: 0, arme: [150, 0.62, -30], libre: [128, 0.55] },
   /** À l'arc, `arme` est la main de l'arc et `libre` celle de la corde : la flèche prise au carquois, posée sur la corde, tirée jusqu'à la joue, partie. */
   puise: { fond: [0.36], pres: [-0.4, 0, 14], bassin: [0, 0.05], penche: 3, hoche: -2, torse: 0.2, arme: [126, 0.84, 16], libre: [193, 0.52, 200] },
   degaine: { fond: [0.36], pres: [-0.4, 0, 14], bassin: [0, 0.05], penche: 1, hoche: 2, torse: -0.2, arme: [120, 0.86, 12], libre: [112, 0.42, 214] },
@@ -224,10 +224,12 @@ export function jouer(corps: Corps, ms: number, jeu: readonly Temps[], { echelle
   const [auFut, pose] = [A, B].map((p) => enNombres(p.surLeFut)).reduce(([d0, n0], [d1, n1]) => { const t = a_('surLeFut'); return [n0 === 0 ? d1 : n1 === 0 ? d0 : d0 + (d1 - d0) * t, n0 + (n1 - n0) * t]; }), [mx, my] = main(0), [gx, gy] = [mx + (droite.ou[0] + auFut * Math.sin(droite.angle!) - mx) * pose, my + (droite.ou[1] - auFut * Math.cos(droite.angle!) - my) * pose], gauche: Main = { ou: [gx + (droite.ou[0] - k * Math.sin(droite.angle!) - gx) * aDeux, gy + (droite.ou[1] + k * Math.cos(droite.angle!) - gy) * aDeux], ...(aDeux > 0.5 ? { tient: 'hampe', angle: droite.angle } as const : enLibre ? { tient: enLibre, angle: droite.angle } : {}), ...(aDeuxMains > 0 && aDeux <= 0.5 ? { devant: true } : {}) };
   /** Au milieu d'un demi-tour, on le voit de face, et son arme passe devant lui d'un côté à l'autre, sous son visage ; ce qu'il tient la tête en bas y reste, ce qu'il lève reste levé, ce qu'il a à l'épaule y reste. */
   if (corps.deCote && Math.abs(ms - demiTour) < VOLTE) {
-    const v = (ms - demiTour) / VOLTE, [direction, , angle] = entre('arme'), basse = angle > 120, haute = Math.abs(direction) < 60, L = longueurDuBras(corps.bras![1]), [, haut] = corps.bras![1].epaule;
-    const auPoint: [Point, number] = basse ? [[L * 0.3 * v, haut + L * 0.92], Math.PI] : haute ? [[L * 0.3 * v, haut - L * 0.98], RAD * angle * 0.6 * v] : angle < -20 ? [[corps.bras![1].epaule[0] + L * 0.1, haut + L * 0.5], 0.7] : [[L * 0.3 * v, haut + L * 0.8], 0.32 * v];
+    const passe = (ms - demiTour) / VOLTE, [direction, , angle] = entre('arme'), basse = angle > 120, change = basse && !!objet && passe > 0, v = change ? -passe : passe, haute = Math.abs(direction) < 60, L = longueurDuBras(corps.bras![1]), [, haut] = corps.bras![1].epaule;
+    const auPoint: [Point, number] = basse ? [[L * 0.3 * v, haut + L * 0.92], Math.PI - v * (Math.PI - RAD * angle)] : haute ? [[L * 0.3 * v, haut - L * 0.98], RAD * angle * 0.6 * v] : angle < -20 ? [[corps.bras![1].epaule[0] + L * 0.1, haut + L * 0.5], 0.7] : [[L * 0.3 * v, haut + L * 0.8], 0.32 * v];
     const tenue: Main = { ou: auPoint[0], angle: auPoint[1], ...(objet ? { tient: objet } : {}) };
-    return { x, allure: { vue: 'face', versLaGauche: !versLaGauche, bassin: [0, by * H], mains: [haute && aDeux > 0.5 ? { ou: [tenue.ou[0] - k * Math.sin(tenue.angle!), tenue.ou[1] + k * Math.cos(tenue.angle!)], tient: 'hampe', angle: tenue.angle! } : { ou: portee(corps, 0, -0.1, 0.92) }, tenue], ...(visage ? { visage } : {}) } };
+    /** Une arme baissée passe d'une main à l'autre au milieu du demi-tour : ses deux mains s'y rejoignent, et la voilà du côté qu'on voit. */
+    const [X, Y] = portee(corps, 0, -0.1, 0.92), pres = basse && objet ? adoucie(1 - Math.abs(v)) : 0, l_autre: Main = { ou: [X + (tenue.ou[0] - X) * pres, Y + (tenue.ou[1] - Y) * pres] };
+    return { x, allure: { vue: 'face', versLaGauche: versLaGauche === change, bassin: [0, by * H], mains: [haute && aDeux > 0.5 ? { ou: [tenue.ou[0] - k * Math.sin(tenue.angle!), tenue.ou[1] + k * Math.cos(tenue.angle!)], tient: 'hampe', angle: tenue.angle! } : l_autre, tenue], ...(visage ? { visage } : {}) } };
   }
   return { x, allure: {
     ...(Math.abs(ms - demiTour) < VOLTE ? { vue: 'face', quart: Math.abs(ms - demiTour) / VOLTE * 0.8 } as const : { vue: 'profil' } as const), versLaGauche: aGauche, appuis: corps.deCote ? [pied('pres', 0), pied('fond', 1)] : [pied('fond', 0), pied('pres', 1)], bassin: [bx * H + 0.5 * lent, by * H + 0.45 * vie], penche: RAD * (penche + 0.8 * lent), hoche: RAD * hoche, torse,

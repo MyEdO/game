@@ -204,20 +204,26 @@ function enVol(corps: Corps, i: 0 | 1, v: number, descend: number): Required<App
   return { x: x - J.cheville[0] + (J.semelle[0] + J.semelle[1]) / 2, leve: Math.max(0.13 * -corps.hanche * Math.sin(Math.PI * v), J.cheville[1] - Math.max(...J.semelle.map((X) => plante([X, J.sol])[1])) - y), angle };
 }
 /** La part d'une foulée que chaque pied passe au sol, au pas puis à la course. */
-const AU_SOL = [0.6, 0.32] as const;
+const AU_SOL = [0.6, 0.25] as const;
+/** La part de son vol où un pied perd la vitesse du sol qu'il quitte, et reprend celle du sol où il se pose. */
+const ELAN_DU_PIED = 0.035;
 /** Ce que posent les pieds de `corps` vu de profil, et où se tient son bassin : un pied au sol n'y glisse pas, l'autre passe
  *  d'un arc, et le bassin monte au pas sur la jambe qui porte, plonge puis s'envole à la course. */
 function foulee(corps: Corps, { marche, plie = 0, bassin = [0, 0] }: Allure): { appuis: [Appui, Appui]; bassin: Point } {
   const H = -corps.hanche, m = marche?.ampleur ?? 0, r = course(corps, marche), p = phaseDe(corps, marche), sol = entre(AU_SOL[0], AU_SOL[1], r), avance = sol * pasDe(corps, r) * m;
   /** Vers 1 quand un pied porte à l'aplomb du corps. */
-  const porte = Math.cos(2 * (p - Math.PI / 2 - Math.PI * sol)), bas = 1 - Math.sqrt(1 - Math.min(0.5, avance / H) ** 2), descend = bassin[1] + H * (m * entre(bas * (0.54 - 0.4 * porte), 0.03 + 0.1 * porte, r) + 0.3 * plie);
+  const porte = Math.cos(2 * (p - Math.PI / 2 - Math.PI * sol)), bas = 1 - Math.sqrt(1 - Math.min(0.5, avance / H) ** 2), descend = bassin[1] + H * (m * entre(bas * (0.54 - 0.4 * porte), 0.115 + 0.065 * porte, r) + 0.3 * plie);
   const pied = (i: 0 | 1): Appui => {
     const u = tours(p + (i ? 0 : Math.PI) - Math.PI / 2), x0 = piedDebout(corps, i), leve = talonLeve(corps, i), pousse = entre(0.5, 0.85, r) * m;
-    if (u < sol) { const v = u / sol; return { x: x0 + avance * (1 - 2 * v), angle: Math.min(leve, v < 0.18 ? -0.2 * m * (1 - r) * (1 - v / 0.18) : pousse * borne((v - 0.62) / 0.38) ** 2) }; }
-    const v = (u - sol) / (1 - sol), passe = Math.sin(Math.PI * v ** 0.8), auPas = { x: x0 + avance * (2 * adoucie(v) - 1), leve: H * m * passe * 0.09, angle: Math.min(leve, entre(pousse, -0.2 * m * (1 - r), adoucie(v))) };
+    /** Où le sol emporte un pied, à `w` de son appui : à la course, il se pose presque sous le corps et le quitte loin derrière. */
+    const auSol = (w: number): Appui => ({ x: x0 + avance * (1 - 0.18 * r - 2 * w), angle: Math.min(leve, w < 0.18 ? -0.2 * m * (1 - r) * (1 - w / 0.18) : pousse * Math.max(0, (w - 0.62) / 0.38) ** 2) });
+    if (u < sol) return auSol(u / sol);
+    const v = (u - sol) / (1 - sol), passe = Math.sin(Math.PI * v ** 0.8), suite = (2 * (1 - sol)) / sol, auPas = { x: x0 + avance * (2 * adoucie(v) - 1 - 0.18 * r - suite * v * (1 - v) * (1 - 2 * v)), leve: H * m * passe * 0.09, angle: Math.min(leve, entre(pousse, -0.2 * m * (1 - r), adoucie(v)) + (pousse / 0.38) * suite * v * (1 - v) ** 2) };
     if (r <= 0) return auPas;
-    const vol = enVol(corps, i, v, descend), part = r * m * adoucie(borne(Math.min(v, 1 - v) / 0.22));
-    return { x: entre(auPas.x, vol.x, part), leve: entre(auPas.leve, vol.leve, part), angle: entre(auPas.angle, vol.angle, part) };
+    /** Il quitte le sol et le retrouve à la vitesse du sol, qu'il perd et reprend en l'air. */
+    const lance = (e: number) => ((1 - sol) / sol) * ELAN_DU_PIED * (1 - Math.exp(-e / ELAN_DU_PIED)), file = v < 0.5 ? auSol(1 + lance(v)) : auSol(-lance(1 - v));
+    const vol = enVol(corps, i, v, descend + droiture(corps)), part = adoucie(borne(Math.min(v, 1 - v) / 0.35)), decolle = Math.sin((Math.PI / 2) * borne(Math.min(v, 1 - v) / 0.35)), a = r * m;
+    return { x: entre(auPas.x, entre(file.x, vol.x, part), a), leve: entre(auPas.leve, vol.leve * decolle, a), angle: entre(auPas.angle, entre(file.angle!, vol.angle, part), a) };
   };
   return { appuis: [pied(0), pied(1)], bassin: [bassin[0], descend] };
 }
@@ -226,10 +232,12 @@ const tours = (a: number): number => { const t = a / (2 * Math.PI); return t - M
 /** Où sont les pieds et le bassin de `corps` vu de profil : à ses appuis, ou là où sa marche les mène. */
 const tenue = (corps: Corps, allure: Allure): { appuis?: readonly [Appui, Appui]; bassin?: Point } => (allure.appuis || allure.vue !== 'profil' || !corps.jambes ? allure : foulee(corps, allure));
 
+/** De quelle part de sa longueur s'étend une jambe qui en demande `part` : à `tend` de 0, celle d'un coureur, elle ne se bloque jamais droite. */
+const etendue = (part: number, tend: number): number => entre(part < 0.94 ? part : 0.94 + 0.045 * Math.tanh((part - 0.94) / 0.045), Math.min(0.999, part), tend);
 /** La jambe `J`, sa hanche en `hanche`, sa semelle posée à l'`appui` : son genou plie vers l'avant. */
-function jambeSurAppui(J: Jambe, hanche: Point, { x, leve = 0, angle = 0 }: Appui): JambePosee {
+function jambeSurAppui(J: Jambe, hanche: Point, { x, leve = 0, angle = 0 }: Appui, tend = 1): JambePosee {
   const cheville = chevilleSur(J, { x, leve, angle }), [a, b] = osDe(J);
-  const d = Math.max(Math.abs(a - b) + 0.1, Math.min((a + b) * 0.999, Math.hypot(cheville[0] - hanche[0], cheville[1] - hanche[1])));
+  const d = Math.max(Math.abs(a - b) + 0.1, (a + b) * etendue(Math.hypot(cheville[0] - hanche[0], cheville[1] - hanche[1]) / (a + b), tend));
   const cuisse0 = Math.atan2(cheville[1] - hanche[1], cheville[0] - hanche[0]) - Math.acos(Math.max(-1, Math.min(1, (a * a + d * d - b * b) / (2 * a * d))));
   const auGenou = cuisse0 - Math.atan2(J.genou[1] - J.hanche[1], J.genou[0] - J.hanche[0]), cuisse = rotation(auGenou, J.hanche, hanche), genou = cuisse(J.genou);
   const auTibia = Math.atan2(cheville[1] - genou[1], cheville[0] - genou[0]) - Math.atan2(J.cheville[1] - J.genou[1], J.cheville[0] - J.genou[0]), tibia = rotation(auTibia, J.genou, genou);
@@ -242,19 +250,25 @@ function chevilleSur(J: Jambe, { x, leve = 0, angle = 0 }: Appui): Point {
 }
 /** La part de sa longueur dont une jambe s'écarte au plus de l'aplomb de sa hanche. */
 const ECART_DE_JAMBE = 0.86;
+/** Où est la cheville de la jambe `i` sous sa hanche, le pied à l'`appui`, et de combien elle s'étend, au plus `etend` fois sa longueur. */
+const sousLaHanche = (corps: Corps, i: number, appui: Appui, etend = 1) => { const J = jambesJouees(corps)[i], [x, y] = chevilleSur(J, appui), [a, b] = osDe(J); return { x: x - ecartDeHanche(corps, i), y: y - J.hanche[1], long: (a + b) * etend, repli: Math.abs(a - b) + 0.1 }; };
+/** La hauteur d'un bassin en `x` que porte la jambe `j`, tendue à la `part` de sa longueur. */
+const tendue = (j: ReturnType<typeof sousLaHanche>, x: number, part: number) => j.y - Math.sqrt(Math.max(0, (j.long * part) ** 2 - (j.x - x) ** 2));
+/** Debout, il se tient droit : de combien son bassin monte sur ses jambes, dessinées un peu pliées. */
+const droiture = (corps: Corps): number => Math.min(0, ...([0, 1] as const).map((i) => tendue(sousLaHanche(corps, i, { x: piedDebout(corps, i) }), 0, 0.994)));
 /** Ce dont le bassin de `corps` quitte sa place debout, entre ses deux pieds et assez bas pour qu'ils tiennent leurs appuis. */
 export function bassinPose(donne: Corps, allure: Allure): Point {
   const corps = vuA(donne, allure), { appuis, bassin = [0, 0] } = tenue(corps, allure);
   if (!appuis || !corps.jambes) return bassin;
-  const os = jambesJouees(corps), sur = (i: number, appui: Appui) => { const [x, y] = chevilleSur(os[i], appui), [a, b] = osDe(os[i]); return { x: x - ecartDeHanche(corps, i), y: y - os[i].hanche[1], long: a + b, repli: Math.abs(a - b) + 0.1 }; };
-  const jambes = [0, 1].map((i) => sur(i, appuis[i])), porte = (j: (typeof jambes)[number], x: number, part: number) => j.y - Math.sqrt(Math.max(0, (j.long * part) ** 2 - (j.x - x) ** 2));
+  /** Le pied qu'une course a quitté du sol ne retient plus le bassin. */
+  const libre = 8 * course(corps, allure.marche) / -corps.hanche, jambes = [0, 1].map((i) => sousLaHanche(corps, i, appuis[i], 1 + libre * (appuis[i].leve ?? 0)));
   const [devant, derriere] = [Math.max(...jambes.map((j) => j.x - ECART_DE_JAMBE * j.long)), Math.min(...jambes.map((j) => j.x + ECART_DE_JAMBE * j.long))];
   const x = devant > derriere ? (devant + derriere) / 2 : Math.max(devant, Math.min(derriere, bassin[0]));
-  /** Debout, il se tient droit : son bassin monte autant que le permettent ses jambes, dessinées un peu pliées. */
-  const droit = Math.min(0, ...([0, 1] as const).map((i) => porte(sur(i, { x: piedDebout(corps, i) }), 0, 0.994)));
   /** Au plus bas, une jambe se replie sur elle-même : son tibia plus court que sa cuisse l'arrête avant. */
   const auPlusBas = Math.min(...jambes.map((j) => (Math.abs(j.x - x) < j.repli ? j.y - Math.sqrt(j.repli ** 2 - (j.x - x) ** 2) : Infinity)));
-  return [x, Math.max(Math.min(bassin[1] + droit, auPlusBas), ...jambes.map((j) => porte(j, x, 0.998)))];
+  /** Qui marche passe d'une jambe à l'autre sans à-coup. */
+  const fond = 0.03 * -corps.hanche * (allure.marche?.ampleur ?? 0), auMoins = (a: number, b: number) => (a + b + Math.hypot(a - b, fond)) / 2;
+  return [x, jambes.reduce((y, j) => auMoins(y, tendue(j, x, 0.998)), Math.min(bassin[1] + droiture(corps), auPlusBas))];
 }
 /** La longueur des deux os de `J`, sa cuisse puis son tibia. */
 const osDe = (J: Jambe): [number, number] => [Math.hypot(J.genou[0] - J.hanche[0], J.genou[1] - J.hanche[1]), Math.hypot(J.cheville[0] - J.genou[0], J.cheville[1] - J.genou[1])];
@@ -275,7 +289,7 @@ export function jambesDeProfil(donne: Corps, allure: Allure): [loin: JambePosee,
   const corps = donne.deCote ?? donne;
   if (!corps.jambes) return null;
   const appuis = appuisDe(corps, allure)!, [bx, by] = bassinPose(corps, { ...allure, vue: 'profil' }), jambes = jambesJouees(corps);
-  const jambe = (i: 0 | 1) => jambeSurAppui(jambes[i], [ecartDeHanche(corps, i) + bx, jambes[i].hanche[1] + by], appuis[i]);
+  const jambe = (i: 0 | 1) => jambeSurAppui(jambes[i], [ecartDeHanche(corps, i) + bx, jambes[i].hanche[1] + by], appuis[i], allure.appuis ? 1 : 1 - course(corps, allure.marche));
   return [jambe(0), jambe(1)];
 }
 /** Les appuis d'un `corps` vu de profil à l'`allure` : les siens, ou ceux de sa marche. */

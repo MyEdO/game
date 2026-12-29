@@ -1424,7 +1424,10 @@ function suivreLeChemin(e: DuDeplacement, t0: number, depuisLeDepart: boolean) {
   let parcourus = 0;
   const pieds = e.cases.map((c) => placeDuPion(sol, c.x, c.y, 1, c.z ?? 0));
   if (deLuiMeme(e)) courir(el, e.cases.slice(1).map((c, i) => [duree * c.metres / metres, c.metres, pieds[i + 1].px - pieds[i].px]), t0, vitesseDuCombat());
-  if (el.classList.contains('actif')) plusTard(t0, () => accompagner(el, e.cases[e.cases.length - 1], duree / vitesseDuCombat()));
+  if (el.classList.contains('actif')) plusTard(t0, () => {
+    const suivre = accompagner(el, e.cases[e.cases.length - 1], duree / vitesseDuCombat());
+    plusTard(duree, () => suivre(true));
+  });
   for (const c of e.cases.slice(1)) {
     const ms = duree * c.metres / metres;
     plusTard(t0 + duree * parcourus / metres, () => aller(c, ms / vitesseDuCombat()));
@@ -1433,22 +1436,23 @@ function suivreLeChemin(e: DuDeplacement, t0: number, depuisLeDepart: boolean) {
 }
 
 /** Le champ glisse vers l'arrivée `la` du pion `el` pendant les `dureeMs` de l'écran de sa marche, dès qu'il ne montre plus l'un et
- *  l'autre ; il ne bouge pas tant qu'il les montre, et s'arrête quand le joueur regarde ailleurs. */
-function accompagner(el: HTMLElement, { x, y, z = 0 }: CaseDEffet, dureeMs: number) {
+ *  l'autre ; il ne bouge pas tant qu'il les montre, et s'arrête quand le joueur regarde ailleurs. Rend de quoi l'y mettre d'un coup. */
+function accompagner(el: HTMLElement, { x, y, z = 0 }: CaseDEffet, dureeMs: number): (arrive: boolean) => void {
   const r = enCours!, champ = $('.champ-de-bataille'), vers = plateau!.centre(x, y, 1, z), debut = performance.now();
   let parti: { left: number; top: number; ms: number } | null = null;
-  const suivre = () => {
+  const suivre = (arrive: boolean) => {
     if (enCours !== r || r.regarde || !champ.isConnected) return;
-    const ms = Math.min(dureeMs, performance.now() - debut);
+    const ms = arrive ? dureeMs : Math.min(dureeMs, performance.now() - debut);
     if (!parti && !(enVue(piedEnRoute(el)) && enVue(vers, MARGE_D_UNE_ACTION))) parti = { left: champ.scrollLeft, top: champ.scrollTop, ms };
     const la = parti && defilementVers([vers]);
     if (parti && la) {
       const u = ms < dureeMs ? adoucie((ms - parti.ms) / (dureeMs - parti.ms)) : 1;
       champ.scrollTo({ left: parti.left + (la.left - parti.left) * u, top: parti.top + (la.top - parti.top) * u, behavior: 'instant' });
     }
-    if (ms < dureeMs) requestAnimationFrame(suivre);
+    if (ms < dureeMs) requestAnimationFrame(() => suivre(false));
   };
-  suivre();
+  suivre(false);
+  return suivre;
 }
 
 /** Où porte l'effet `e` et d'où il part, `null` pour celui qui ne porte sur personne. */

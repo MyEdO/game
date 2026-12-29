@@ -220,6 +220,8 @@ export function peindreActeur(ctx: Toile, donne: Corps, { x, y, echelle }: Place
       dans(ctx, () => {
         ctx.translate(...main);
         ctx.rotate(q.nom.startsWith('arme') ? angle - corps.arme!.angle : suivant.tourne - suivant.angle);
+        /** Pour rouler, il la tient de côté : elle se voit en raccourci. */
+        if (q.nom.startsWith('arme') && enBoule) { const a = corps.arme!.angle; ctx.rotate(a); ctx.scale(1, 1 - 0.65 * enBoule); ctx.rotate(-a); }
         if (q.nom.startsWith('arme')) { const g = dePlus(corps, mains[i]), a = corps.arme!.angle; ctx.translate(Math.sin(a) * g, -Math.cos(a) * g); }
         const [px, py] = q.nom.startsWith('arme') ? q.pivot : repos.poignet; ctx.translate(-px, -py);
         for (const t of q.traces) if (t.arme === 'carreau' && mains[i].parti) continue; else if (profil && (t.arme === 'branches' || t.arme === 'tendue')) parLaTranche(q.pivot, t, pinceau, mains[i].lache); else pinceau.trace(t);
@@ -336,12 +338,17 @@ export function peindreActeur(ctx: Toile, donne: Corps, { x, y, echelle }: Place
   /** De combien ses deux pieds ont quitté le sol, de 0 à 1. */
   const enLAir = jambes && corps.epaules && !allure.marche ? borne(Math.min(...jambesJouees(corps).map((J, i) => J.cheville[1] - jambes[i].ou(J.cheville)[1])) / (-0.2 * corps.hanche)) : 0;
   /** De combien ce qui pend à sa taille suit son dos au lieu de pendre d'aplomb, de 0 à 1 : couché, ou enlevé du sol. */
-  const suitLeDos = Math.max(adoucie(borne((Math.abs(penche) - 0.8) / 0.5)), enLAir);
+  const suitLeDos = roule ? 0 : Math.max(adoucie(borne((Math.abs(penche) - 0.8) / 0.5)), enLAir);
+  /** De combien il est ramassé sur lui-même pour rouler, de 0 à 1. */
+  const enBoule = adoucie(borne((Math.PI - Math.abs(Math.PI - roule)) / 0.6));
   /** Où va le point à `dx` et `dy` de sa taille d'une étoffe qui y pend, à la part `d` de sa longueur : le haut tourne avec le buste, le bas
    *  tombe d'aplomb, raccourci à la part `court` pour ne pas traîner, et rien n'entre dans le sol. */
   const pend = (dx: number, dy: number, d: number, court: number): Point => {
-    const a = penche * ((1 - d) ** 2 * (1 - suitLeDos) + suitLeDos), long = dy > 0 ? dy * (court + (1 - court) * suitLeDos) : dy, s = Math.sin(a), k = Math.cos(a);
-    return [bassin[0] + dx * k - long * s, Math.min(-1.2, corps.hanche + bassin[1] + dx * s + long * k)];
+    const a = penche * ((1 - d) ** 2 * (1 - suitLeDos) + suitLeDos), long = dy > 0 ? dy * (court + (1 - court) * suitLeDos) : dy, s = Math.sin(a), k = Math.cos(a), x = bassin[0] + dx * k - long * s, y = Math.min(-1.2, corps.hanche + bassin[1] + dx * s + long * k);
+    if (!enBoule || dy <= 0) return [x, y];
+    /** Ramassé, l'étoffe s'enroule autour de ses reins et de ses jambes. */
+    const b = penche - ENROULE * d, H = -corps.hanche, rayon = H * 0.16, w = dx + (dx * 0.3 - H * 0.1 - dx) * Math.min(1, 2.5 * d);
+    return [x + (bassin[0] + w * Math.cos(b) - rayon * (Math.cos(b) - Math.cos(penche)) - x) * enBoule, y + (corps.hanche + bassin[1] + w * Math.sin(b) - rayon * (Math.sin(b) - Math.sin(penche)) - y) * enBoule];
   };
   /** Une jupe de mailles ou d'étoffe, du bassin au-dessus des bottes : son ourlet s'ouvre sur les genoux et s'arrête au sol. */
   const laJupe = (q: PieceDuCorps, posees: readonly [JambePosee, JambePosee]) => {
@@ -434,15 +441,19 @@ export function peindreActeur(ctx: Toile, donne: Corps, { x, y, echelle }: Place
 
   dans(ctx, () => {
     ctx.translate(x, y);
-    const enBoule: Point = [sens * bassin[0] * echelle, corps.hanche * 0.56 * echelle];
     if (seule === undefined) dans(ctx, () => {
       /** Son ombre va de l'un à l'autre de ses pieds, de son bassin et de sa tête. */
       const places = [bassin[0], bassin[0] - corps.hanche * Math.sin(penche), ...(profil && appuisDe(corps, allure) || []).map((pied) => pied.x)], [de, a] = [Math.min(...places), Math.max(...places)];
       ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath();
       ctx.ellipse(sens * (de + a) / 2 * echelle, -0.04 * corps.largeur * echelle, Math.max(corps.largeur * 0.74, (a - de) / 2 + corps.largeur * 0.2) * echelle, corps.largeur * 0.14 * echelle, 0, 0, 7); ctx.fill();
     });
-    /** Il roule sur la tête, les épaules puis les reins : son milieu monte, puis descend. */
-    if (roule) { ctx.translate(0, 0.3 * Math.sin(roule) * corps.hanche * echelle); tourne(ctx, enBoule, sens * roule); }
+    /** Il roule sur la tête, les épaules puis les reins : ce qui passe dessous touche le sol. */
+    if (enBoule && jambes) {
+      const H = -corps.hanche, auDos = (haut: number): Point => [bassin[0] + haut * H * Math.sin(penche), corps.hanche + bassin[1] - haut * H * Math.cos(penche)], [cx, cy] = auDos(0.42);
+      const corpsRond: readonly (readonly [Point, number])[] = [[auDos(-0.1), 0.26], [auDos(0.6), 0.01], [auDos(0.8), 0.01], ...jambesJouees(corps).flatMap((J, i): [Point, number][] => [[jambes[i].ou(J.genou), 0.1], [jambes[i].ou(J.cheville), 0.17]])];
+      const bas = Math.log(corpsRond.reduce((n, [[X, Y], r]) => n + Math.exp((cy + (X - cx) * Math.sin(roule) + (Y - cy) * Math.cos(roule) + r * H) / 0.8), 0)) * 0.8;
+      ctx.translate(0, -bas * enBoule * echelle); tourne(ctx, [sens * cx * echelle, cy * echelle], sens * roule);
+    }
     ctx.translate(0, -haut * echelle);
     ctx.scale(echelle * sens * (profil ? 1 : 1 - 0.26 * quart), echelle);
     if (seule === undefined && bras) for (const i of [0, 1] as const) { const m = mains?.[i]; if (typeof m?.tient === 'function' && m.tient.lueur) auBuste(() => { ctx.translate(...bras[i].main); ctx.rotate(m.angle ?? 0); (m.tient as Objet).lueur!(ctx); }); }
@@ -461,6 +472,8 @@ const LES_DOIGTS: Record<Doigts, readonly [contour: string, plis: string]> = {
   serres: ['M-5,-1.9L-1.8,-3.2Q-.9,-4.3 .5,-4.1Q1.7,-4.2 1.9,-3.5Q3.6,-3.7 3.7,-2.5Q4.7,-2.1 4.3,-.9Q4.9,-.2 4.2,.7Q4.5,1.8 3.6,2.2Q3.3,3.5 1.8,3.2Q.2,3.7 -1.5,3.1L-5,1.9Z', 'M1.9,-3.5Q2.2,-2.6 1,-2.3Q-.6,-2 -1,-.9M1.4,-2.2H3.7M1.1,-.8H4.2M1.1,.7H4.1M1.2,2.1H3.5M1.1,-2.1Q.5,.4 1.3,3.2'],
   saisis: ['M-2.6,-2Q-1.4,-2.8 0,-2.9Q.8,-4.2 2.2,-4.2Q3.6,-4 3.4,-3L6.2,-2.9Q7.4,-2.6 7.4,-1.2L7.2,2.4Q7,3.7 5.9,3.6Q5.2,4.4 4.2,3.7Q3.2,4.3 2.4,3.4L.8,2.8Q-1.2,2.9 -2.6,2Z', 'M2.7,-1.6L2.5,3.2M4.3,-1.7L4.2,3.5M5.9,-1.6L5.9,3.4'],
 };
+/** De combien un manteau s'enroule autour de qui roule, en radians. */
+const ENROULE = 1.9;
 function peindreLesDoigts(pinceau: Pinceau, doigts: Doigts, peau: string, taille: number, ou?: (p: Point) => Point): void {
   const lu = (d: string) => { const segments = segmentsDe(d); return cheminDe(ou ? segments.map(([lettre, ...v]): Segment => [lettre, ...v.flatMap((x, i) => (i % 2 ? [] : ou([x, v[i + 1]])))]) : segments); };
   const { ctx } = pinceau, [contour, plis] = LES_DOIGTS[doigts], p = lu(contour);

@@ -53,7 +53,7 @@ export const RECEPTIONS = {
   manque: [[-300, 0, 'garde'], [-60, -14, 'recule', 'jete'], [260, -14, 'garde'], [760, 0, 'garde']],
 } as const satisfies Record<string, readonly Pas[]>;
 /** Il prend son souffle, courbé, puis rugit deux fois ; la bouche ouverte pendant `RUGIT_MS`. */
-export const RAGE = [[0, 0, 'garde'], [260, 0, 'baisse'], [420, 0, 'rugit', 'jete'], [760, 1, 'rugit'], [860, 2, 'rugit', 'jete'], [1080, 0, 'rugit'], [1450, 0, 'garde']] as const satisfies readonly Pas[];
+export const RAGE = [[0, 0, 'garde'], [260, 0, 'baisse', 'doux', { bassin: [-0.04, 0.24], penche: 30, pres: [-0.46, 0, 24] }], [420, 0, 'rugit', 'jete'], [760, 1, 'rugit'], [860, 2, 'rugit', 'jete'], [1080, 0, 'rugit'], [1450, 0, 'garde']] as const satisfies readonly Temps[];
 export const RUGIT_MS = [330, 1150] as const;
 /** Il tombe sur le dos, depuis l'instant où ses jambes lâchent ; il se relève. */
 export const CHUTE = [[0, 0, 'garde'], [280, -4, 'cede', 'tombe'], [640, -10, 'surLeDos', 'vole']] as const satisfies readonly Pas[];

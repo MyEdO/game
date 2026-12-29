@@ -4,7 +4,7 @@ import { surLArme } from '../../kit/animation/acteur';
 import { ASSAUTS, CHUTE, RECEPTIONS, RELEVE } from '../../kit/animation/assauts';
 import { enMarche, porter } from '../../kit/animation/gestes';
 import { bourse, fleche, lanterne, pelle, torche } from '../../kit/animation/objets';
-import { appuisDe, brasPoses, jambesDeProfil, jambesJouees, longueurDuBras } from '../../kit/animation/pose';
+import { appuisDe, bassinPose, brasPoses, jambesDeProfil, jambesJouees, longueurDuBras } from '../../kit/animation/pose';
 import { jouer, POSTURES, type NomDePosture, type Temps } from '../../kit/animation/postures';
 import type { Objet } from '../../kit/animation/pose';
 import { enMainAuTir, tir, type NomDeTir } from '../../kit/animation/tirs';
@@ -53,6 +53,17 @@ describe('le chasseur de trois quarts', () => {
       return [porter(corps, a, [null, null])![1].ou[0], jambesDeProfil(corps, a)![1].ou(jambesJouees(corps.deCote!)[1].genou)[0]];
     }), [main, genou] = [0, 1].map((k) => pas.reduce((somme, q) => somme + q[k], 0) / pas.length);
     expect(pas.reduce((somme, [x, X]) => somme + (x - main) * (X - genou), 0)).toBeLessThan(0);
+  });
+
+  it.each([46, 190])('va, à %i unités par seconde, sans que son bassin ni ses genoux ne tressaillent', (vitesse) => {
+    const PAS_MS = 8, suivis = Array.from({ length: 120 }, (_, i) => {
+      const a = enMarche(corps, { chemin: vitesse * i * PAS_MS / 1000, ampleur: 1, vitesse: vitesse / 1000 }, false), J = jambesJouees(corps);
+      return [bassinPose(corps, a)[1], ...jambesDeProfil(corps, a)!.flatMap((j, k) => j.ou(J[k].genou))];
+    });
+    /** Le plus fort à-coup d'une courbe : de combien sa vitesse change en un pas. */
+    const aCoup = (k: number) => Math.max(...suivis.slice(2).map((q, i) => Math.abs(q[k] - 2 * suivis[i + 1][k] + suivis[i][k])));
+    expect(aCoup(0)).toBeLessThan(0.15);
+    expect(Math.max(...[1, 2, 3, 4].map(aCoup))).toBeLessThan(0.6);
   });
 
   it('ne fait sauter ni main ni coude d’une image à l’autre, dans aucun coup ni aucun tir', () => {
