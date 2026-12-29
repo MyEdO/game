@@ -168,7 +168,7 @@ describe('un Sort qui provoque la Peur en est la source, pas son lanceur (VDM 08
     combat('4e');
     lancer(['cible'], 0, { id: CENDRE.id });
     const lignes = g().battle!.log.map((l) => redigerLEntree(l.entree) ?? '');
-    const rangs = [/lance Cendre/, /subit 5 Blessures/, /tombe sous Peur/].map((motif) => lignes.findIndex((l) => motif.test(l)));
+    const rangs = [/lance Cendre/, /subit 5 Blessures/, /Cible — Peur/].map((motif) => lignes.findIndex((l) => motif.test(l)));
     expect(rangs, lignes.join('\n')).toEqual([...rangs].sort((a, b) => a - b));
     expect(rangs).not.toContain(-1);
   });
@@ -304,7 +304,7 @@ describe('la Peur d’un Sort se tient au milieu de sa zone, et finit avec elle 
     const parRound: [number, number][] = [];
     jouerJusquAu(3, (round) => parRound.push([round, peurs().length]));
     expect(parRound).toEqual([[2, 0], [3, 0]]);
-    expect(journal().filter((l) => /Peur.*Hantise/.test(l) && !/tombe/.test(l))).toHaveLength(1);
+    expect(journal().filter((l) => /Peur.*Hantise/.test(l) && !/Cible — Peur/.test(l))).toHaveLength(1);
   });
 });
 
@@ -341,7 +341,7 @@ describe('qui voit la zone d’un Sort qui provoque la Peur l’éprouve à la f
     const parRound: number[][] = [];
     jouerJusquAu(5, () => parRound.push(peurs().map(([, , indice]) => indice as number)));
     expect(parRound).toEqual([[3], [3], [3]]);
-    expect(journal().filter((l) => /Cible tombe sous Peur/.test(l))).toHaveLength(1);
+    expect(journal().filter((l) => /Cible — Peur/.test(l))).toHaveLength(1);
   });
 
   it('la Peur surmontée ne revient pas à la vue suivante', () => {
