@@ -53,4 +53,7 @@ Quand la liste n'a plus d'écart à tes yeux, un agent `juge` neuf reçoit l'ill
 Question : ce qui manque, ce qui est de trop, ce qui diffère, par ordre d'importance. Corriger, un second passage, puis s'arrêter là.
 
 ## 7. L'envoi
+Avant de pousser des décors neufs, ou un geste de `scripts/personnage-3d/decor/` que d'autres modèles partagent : `npm run personnage-3d:tests -- test_decor`,
+que la CI ne joue qu'en file de fusion. Tout modèle qui n'y rend plus ses octets publiés se reconstruit, se regarde et se verse.
+
 La planche, avec ce qui diffère encore, dit en une phrase par écart. La planche est privée : jamais au dépôt public, ni dans un ticket ou une PR.

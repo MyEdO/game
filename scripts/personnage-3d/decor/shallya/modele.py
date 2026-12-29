@@ -141,7 +141,7 @@ def fresque_de_shallya(g):
     def libre(u, v): return not (abs(u) < .72 and -1 < v < -.2)
     gouttes = [polaire(.4 + .46 * ((j * .754877) % 1), j * 2.39996 + .5) for j in range(150)]
     p.couches([lambda q=q, j=j: p.larme(*q, .013 + .007 * (j % 3)) for j, q in enumerate(gouttes) if libre(*q)])
-    p.couches([lambda x=x, j=j, s=s: p.larme(s * x, -.7 - .055 * j, .015) for s in (-1, 1) for j in range(4) for x in (.57 + .035 * (j % 2), .65 - .02 * (j % 2))])
+    p.couches([lambda x=x, j=j, s=s: p.larme(s * x, -.6 - .05 * j, .015) for s in (-1, 1) for j in range(4) for x in (.54 + .035 * (j % 2), .62 - .02 * (j % 2))])
     vols = [(.62, 12, .095), (.8, 28, .075), (.55, 42, .07), (.72, 55, .1), (.6, 75, .085), (.82, 86, .08), (.66, 104, .1), (.8, 122, .075), (.56, 132, .07), (.7, 146, .095), (.84, 160, .07), (.62, 172, .09), (.76, 188, .085), (.77, -6, .08), (.86, 206, .08), (.86, -24, .08), (.48, 92, .055), (.5, 20, .05), (.5, 158, .055), (.73, 70, .06), (.73, 114, .055)]
     for i in range(2): p.couches([lambda r=r, t=t, k=k, j=j: p.colombe(*polaire(r, math.radians(t)), k, math.radians(t) + (1.9 if j % 2 else -1.9) + .5 * math.sin(j * 1.9), .8 + .25 * math.cos(j * 2.1)) for j, (r, t, k) in enumerate(vols) if j % 2 == i])
 

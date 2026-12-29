@@ -829,7 +829,7 @@ def racines_pendues(g):
             for i in range(1, 5):
                 a = 2.4 * i + k; racine(pts[i], (math.cos(a), .5 * math.sin(a), -.9), l * (.44 if rang == 0 else .4), r * .42, rang + 1, k + 1.1 * i)
     for k in range(5):
-        x = -.44 + .22 * k; g.tore("corde", "x", x, 0, haut - .055, .034, .008, (9, 3)); g.tore("corde", "z", x, 0, haut - .14, .034, .009, (9, 3))
+        x = -.38 + .19 * k; g.tore("corde", "x", x, 0, haut - .055, .034, .008, (9, 3)); g.tore("corde", "z", x, 0, haut - .14, .034, .009, (9, 3))
         for j in range(2):
             a = 2.6 * k + 3.1 * j; racine((x + .02 * math.cos(a), .02 * math.sin(a), haut - .09), dirige((.2 * math.cos(a), .2 * math.sin(a), -1)), .46 + .1 * math.sin(3.1 * k + j), .021 + .006 * math.cos(2 * k + j), 0, a)
 
