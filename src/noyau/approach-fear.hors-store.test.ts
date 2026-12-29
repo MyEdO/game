@@ -9,14 +9,15 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { entreeDeNarration } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { approachFearTrigger } from './combat/tourPilote';
+import { fearedSourcesTowards } from './combat/deplacement';
 import { advanceTurn } from './combat/passageDuTour';
 import { finishPlayerAction } from './combat/finDeCombat';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { seedBattleRng } from './battleRng';
-import { stacks, COND } from '../engine/conditions';
+import { stacks, COND, poserLEtat } from '../engine/conditions';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { refLabel } from '../data';
 
@@ -31,6 +32,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { testAvec } from './testDeScene.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { idDeLAttaque } from './attaque.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -153,6 +155,23 @@ describe('approachFearTrigger — source de Peur qui s’approche (LDB 21 l.27)'
   });
 });
 
+describe('au cœur 5e, la Peur ne demande aucun Test d’approche (CRB 041 l.23-25)', () => {
+  it('ni quand sa source s’approche, ni pour s’approcher d’elle', () => {
+    banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() });
+    const h = hero({}), e = mover({ pos: { x: 8, y: 5 } });
+    run([h], e, { x: 12, y: 5 });
+    expect(banc.getState().pendingCascade).toBeNull();
+    expect(fearedSourcesTowards(banc.getState, banc.getState().battle!, h, { x: 6, y: 5 })).toEqual([]);
+  });
+
+  it('au cœur 4e, le même pas en demande un', () => {
+    const h = hero({}), e = mover({ pos: { x: 8, y: 5 } });
+    run([h], e, { x: 12, y: 5 });
+    expect(bande().participants).toHaveLength(1);
+    expect(fearedSourcesTowards(banc.getState, banc.getState().battle!, h, { x: 6, y: 5 }).map((s) => s.id)).toEqual(['e']);
+  });
+});
+
 /**
  * UNITÉ DE LA RÈGLE = LE DÉPLACEMENT (LDB 21 l.27, « si la source de votre *Peur* se rapproche de
  * vous ») : la phrase ne connaît ni pas, ni case, ni cadence. Le déclencheur s'évalue donc UNE fois
@@ -199,7 +218,7 @@ describe('approachFearTrigger — l’unité est le DÉPLACEMENT COMPLET, pas le
  * rapproche de vous » (LDB 21 l.27) — un HÉROS source de Peur d'un ennemi doit donc l'appeler aussi.
  * Le déplacement d'un combattant PILOTÉ étant révocable (`annulerLeDeplacement`, charge annulée avant le jet),
  * l'événement est mis EN ATTENTE (`noteApproachMove`) et ne s'évalue qu'à son IRRÉVOCABILITÉ, à la
- * PREMIÈRE des deux portes : une Action prise (`markActed`) ou la fin du tour (`advanceTurn`).
+ * PREMIÈRE de ses portes : le premier dé de l'acteur (`eprouverAvantLeDe`), une réaction à sa Charge (`subirLaCharge`), une Action prise (`markActed`) ou la fin du tour (`advanceTurn`).
  * Un déplacement annulé n'effraie donc JAMAIS, et l'attaque qui suit le déplacement n'est pas un
  * second événement. La SURFACE du Test (rangée interactive vs inline) reste dérivée de la POSSESSION
  * par le déclencheur lui-même (`humanControlled`), jamais du camp.
@@ -275,6 +294,132 @@ describe('Approche du HÉROS vers un ennemi qui le craint (LDB 21 l.27)', () => 
     expect(H.approachMoves).toBeUndefined();
     advanceTurn(banc.getState, banc.setState);
     expect(brise(E.id)).toBe(0);
+  });
+
+  /** Charge `E`, jusqu'au premier dé de l'attaque ou, sans `frappe`, de ce qui la précède. */
+  function charger(E: Combatant, frappe = true): void {
+    cliquerSurLeCombattant(banc.getState, E.id, { confirm: true, intentionId: 'charge' });
+    banc.reprendreLesEnAttente();
+    if (frappe) expect(attaqueEnCours(banc.getState())?.fromCharge, 'chemin : la frappe de la Charge est ouverte').toBe(true);
+  }
+  const courante = () => { const { participants, cursor } = banc.getState().pendingCascade!; return participants[cursor].id; };
+  /** Ce que le journal écrit après l'annonce de la Charge : l'objet de chaque Test, l'id de chaque État, `coup`. */
+  const suites = (): string[] => {
+    const entrees = banc.getState().battle!.log.map((l) => l.entree);
+    return entrees.slice(entrees.findIndex((e) => e.sorte === 'geste') + 1).flatMap((e) => {
+      if (e.sorte === 'coup') return ['coup'];
+      if (e.sorte === 'fait' && e.fait.genre === 'etat') return [e.fait.id];
+      if (e.sorte !== 'jet' || !('camp' in e) || !('teste' in e.camp.sujet)) return [];
+      const { teste } = e.camp.sujet;
+      return ['skill' in teste && teste.skill ? teste.skill.id : String('characteristic' in teste && teste.characteristic)];
+    });
+  };
+
+  it('CHARGE → l’apeuré teste AVANT le jet d’attaque : il se défend Brisé (LDB 21 l.27)', () => {
+    const { E } = field();
+    charger(E);
+    expect(brise(E.id), 'la Charge s’annule encore : rien n’est dû').toBe(0);
+    banc.getState().jetLancer('cascade', idDeLAttaque(banc.getState()));
+    expect(attaqueEnCours(banc.getState())?.result, 'le dé est tombé').toBeTruthy();
+    expect(brise(E.id), 'l’attaque n’est pas encore résolue').toBe(1);
+    banc.getState().jetValider('cascade');
+    expect(brise(E.id), 'un déplacement, un Test').toBe(1);
+    expect(suites().slice(0, 3)).toEqual(['calme', 'brise', 'coup']);
+  });
+
+  it('CHARGE d’une main ensanglantée → le Test précède son premier dé, et la Charge ne s’annule plus (AA 07 l.117)', () => {
+    const { H, E } = field();
+    H.handGates = ['main'];
+    poserLEtat(H, 'hemorragique', 2, banc.getState().catalogue, { auteur: null });
+    H.characteristics.dexterite = 99;
+    charger(E, false);
+    banc.getState().jetLancer('cascade', courante());
+    expect(brise(E.id)).toBe(1);
+    banc.getState().jetValider('cascade');
+    banc.reprendreLesEnAttente();
+    expect(attaqueEnCours(banc.getState())?.fromCharge, 'chemin : la frappe de la Charge est ouverte').toBe(true);
+    const arrivee = { ...H.pos! };
+    banc.getState().jetAnnuler('cascade');
+    expect([H.pos, attaqueEnCours(banc.getState())?.fromCharge]).toEqual([arrivee, true]);
+  });
+
+  it('CHARGE sur qui a Frappe réactive → son Test précède sa riposte (LDB 10 l.500)', () => {
+    const { E } = field();
+    E.talents = [{ talentId: 'frappe-reactive', times: 1 }];
+    E.characteristics.initiative = 99;
+    charger(E, false);
+    expect(brise(E.id)).toBe(1);
+    expect(suites().slice(0, 3)).toEqual(['calme', 'brise', 'initiative']);
+  });
+
+  it('CHARGE sur qui a épuisé sa Frappe réactive → rien n’a joué, la Charge s’annule encore', () => {
+    const { H, E } = field();
+    E.talents = [{ talentId: 'frappe-reactive', times: 1 }];
+    E.freeAttacksThisRound = { 'frappe-reactive': 1 };
+    charger(E);
+    expect(brise(E.id)).toBe(0);
+    banc.getState().jetAnnuler('cascade');
+    expect(H.pos).toEqual({ x: 6, y: 10 });
+  });
+
+  it('un pas, puis son propre Calme raté sans que nul ne le craigne → le pas s’annule encore', () => {
+    const { H, E } = field();
+    E.psychState = [];
+    H.psychState = [{ type: 'peur', sourceId: E.id, indice: 2, calmeDR: 0 }];
+    H.characteristics['force-mentale'] = 1;
+    banc.getState().cliquerLaCase({ x: 5, y: 10 }, undefined, { confirm: true });
+    banc.getState().cliquerLaCase({ x: 6, y: 10 }, undefined, { confirm: true });
+    banc.getState().jetLancer('cascade', courante());
+    banc.getState().jetValider('cascade');
+    expect(H.pos, 'chemin : un seul pas').toEqual({ x: 5, y: 10 });
+    banc.getState().annulerLeDeplacement();
+    expect(H.pos).toEqual({ x: 6, y: 10 });
+  });
+
+  it.each<[string, (id: string) => void]>([
+    ['Résilience épuisée', (id) => banc.getState().jetForcerLaReussite('cascade', id)],
+    ['autre étape', () => banc.getState().jetLancer('cascade', 'autre')],
+  ])('CHARGE, geste refusé (%s) → aucun Test, la Charge s’annule encore', (_cas, geste) => {
+    const { H, E } = field();
+    H.resilience = 0;
+    charger(E);
+    geste(idDeLAttaque(banc.getState()));
+    expect([attaqueEnCours(banc.getState())?.result, brise(E.id)]).toEqual([null, 0]);
+    banc.getState().jetAnnuler('cascade');
+    expect(H.pos).toEqual({ x: 6, y: 10 });
+  });
+
+  it('deux pas PUIS une frappe au contact → les deux Tests précèdent le jet d’attaque', () => {
+    const { H, E } = field();
+    banc.setState({ net: { ...banc.getState().net, gmSeat: 0 } });
+    E.pos = { x: 9, y: 10 };
+    banc.getState().cliquerLaCase({ x: 7, y: 10 }, undefined, { confirm: true });
+    banc.getState().cliquerLaCase({ x: 8, y: 10 }, undefined, { confirm: true });
+    cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
+    banc.reprendreLesEnAttente();
+    expect(H.approachMoves?.map((m) => m.to.x), 'chemin : deux pas en attente').toEqual([7, 8]);
+    banc.getState().jetLancer('cascade', idDeLAttaque(banc.getState()));
+    expect(banc.getState().pendingCascade!.participants.map((s) => s.kind)).toEqual(['testDeclencheEnBande', 'testDeclencheEnBande', 'jetDAttaque']);
+    expect(banc.getState().battle!.moveSnapshot, 'un Test dû ferme l’annulation du déplacement').toBeNull();
+  });
+
+  it('CHARGE, l’apeuré piloté à la main → sa rangée passe devant le dé, puis l’attaque se jette, la Charge engagée', () => {
+    const { H, E } = field();
+    banc.setState({ net: { ...banc.getState().net, gmSeat: 0 } });
+    charger(E);
+    const attaque = idDeLAttaque(banc.getState());
+    banc.getState().jetLancer('cascade', attaque);
+    expect(banc.getState().pendingCascade!.participants.map((s) => s.kind)).toEqual(['testDeclencheEnBande', 'jetDAttaque']);
+    expect(attaqueEnCours(banc.getState())?.result, 'le dé d’attaque attend').toBeNull();
+    banc.getState().jetLancer('cascadeEnBande', E.id);
+    banc.getState().jetValider('cascade');
+    expect(brise(E.id)).toBe(1);
+    const arrivee = { ...H.pos! };
+    banc.getState().jetAnnuler('cascade');
+    expect([H.pos, attaqueEnCours(banc.getState())?.fromCharge], 'le Test joué engage la Charge').toEqual([arrivee, true]);
+    banc.getState().jetLancer('cascade', attaque);
+    expect(attaqueEnCours(banc.getState())?.result).toBeTruthy();
+    expect(bandes().filter((s) => !s.committed), 'un déplacement, un Test').toEqual([]);
   });
 
   it('DEUX déplacements puis une Action → DEUX événements, donc DEUX Tests', () => {
