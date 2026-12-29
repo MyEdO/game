@@ -96,7 +96,7 @@ describe('#4860 — le Destin ouvert par un Tir rapide de l’IA suspend la bouc
       const b = g().battle!;
       expect(b.over).toBeNull();
       expect(b.round).toBe(2);
-      expect(b.tirsRapidesSuspendus).toBeUndefined();
+      expect(b.tirsRapides).toBeUndefined();
       const actif = issue === 'eviter' ? 'h1' : 'h2';
       expect(activeCombatant(b)?.id, 'le Round ouvert sur le premier combattant en action').toBe(actif);
       expect([de(actif).loseNextMovement, b.movementUsed > 0], 'le Round s’ouvre une fois : son dû pris, jamais remis à zéro').toEqual([undefined, true]);
@@ -126,7 +126,7 @@ describe('#4860 — le Destin ouvert par un Tir rapide de l’IA suspend la bouc
       const b = g().battle!;
       expect(b.over).toBeNull();
       expect(b.round).toBe(2);
-      expect(b.tirsRapidesSuspendus).toBeUndefined();
+      expect(b.tirsRapides).toBeUndefined();
       expect(b.turn, 'le tour quitte E1').toBe(1);
       expect(activeCombatant(b)?.id, 'le Round ouvert sur le premier combattant en action').toBe('h2');
       expect([de('h2').loseNextMovement, b.movementUsed > 0], 'le Round s’ouvre une fois : son dû pris, jamais remis à zéro').toEqual([undefined, true]);
@@ -141,10 +141,10 @@ describe('#4860 — le Destin ouvert par un Tir rapide de l’IA suspend la bouc
     finalizeHeroDeath(banc.getState, banc.setState, de('h2'), instantaneAvantLeCoup(de('h2')), [], de('e2'));
     defenseRatee(Array(60).fill(50));
     draineCascade(g);
-    expect([g().pendingFateSave?.heroId, g().battle!.tirsRapidesSuspendus], 'la boucle parquée').toEqual(['h2', ['e1']]);
+    expect([g().pendingFateSave?.heroId, g().battle!.tirsRapides], 'la boucle parquée').toEqual(['h2', ['e1']]);
     expect(tirsDe('e2')).toBe(0);
     g().fenetreChoisir('destin', 'issue', 'survivre');
-    expect([g().battle!.tirsRapidesSuspendus, tirsDe('e1'), tirsDe('e2')]).toEqual([undefined, 1, 1]);
+    expect([g().battle!.tirsRapides, tirsDe('e1'), tirsDe('e2')]).toEqual([undefined, 1, 1]);
   });
 });
 

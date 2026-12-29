@@ -53,3 +53,8 @@ export const refDeLieuDe = (r: RefDeLieuEcrite): RefDeLieu => ({ lieu: r.lieu.id
 /** La clé du nœud que désigne `ref` (le lieu, ou l'établissement de ce lieu) : celle d'un registre de l'état keyé par
  *  nœud de la carte (`EtatDeJeu.tenants`). */
 export const cleDuNoeud = (ref: RefDeLieu): string => (ref.etablissement === undefined ? ref.lieu : `${ref.lieu}/${ref.etablissement}`);
+
+/** Indice de Taille d'un lieu (`LIBELLES_DE_TAILLE`, `defs-scenes/worldmap.ts`), MSRC 13 l.44-50 : un nœud pour ses trois porteurs, le port
+ *  (`portProfileSchema`), le lieu sans port (`mapPlaceSchema`) et le lieu du Codex (`defs/lieux/locations.ts`). Le MDG n'imprime AUCUNE échelle : son Index des ports
+ *  emploie celle-ci — mesuré 2026-09-01, 39/39 ports de `naval-ports.json` dans 1..4 ; `MDG 15 l.248`. */
+export const tailleDuLieuSchema = z.number().int().min(1).max(4);

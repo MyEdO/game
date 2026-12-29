@@ -303,3 +303,12 @@ describe('Dialogue sous le catalogue de la partie', () => {
     ]);
   });
 });
+
+describe('un accueil déjà entendu (`relu`, MyEdO/game#7967)', () => {
+  const dlg: Dialogue = { ...noeud([{ id: 'partir', label: 'Partir.' }]), nodes: [{ id: 'n1', desc: 'Je suis Berthe.', relu: 'Encore vous.', choix: [{ id: 'partir', label: 'Partir.' }] }] } as Dialogue;
+  const entendu = (nodeText: string, dialogueId = dlg.id) => etat(dlg, { dialogueHistory: [{ dialogueId, session: 0, nodeText }] as unknown as DialogueTurn[] });
+  it('se présente la première fois, puis reconnaît qui revient ; un autre dialogue n’y compte pas', () => {
+    expect([etat(dlg, { dialogueHistory: [] }), entendu('Je suis Berthe.'), entendu('Je suis Berthe.', 'autre')].map((s) => conversationEnVue(s)!.replique))
+      .toEqual(['Je suis Berthe.', 'Encore vous.', 'Je suis Berthe.']);
+  });
+});

@@ -107,6 +107,7 @@ export const soins = {
   'rf.expositions': 'Exposition ×{n}',
   'rf.note': 'Note {cout} · Bourse {bourse}',
   // ── #1318 V8c₄ — ENTRETIEN QUOTIDIEN (`noyau/upkeep.ts`, `noyau/entretien/`, `upkeep.*`).
+  'plaie.nonSoignee': 'Le soin n’a pas pris : {name} garde ses Blessures.',
   'plaie.infectee': '{name} contracte une Infection de plaie.',
   'plaie.pansee': '{name} a reçu des soins pour sa plaie ouverte.',
   'plaie.traitee': '{name} guérit d’une Infection de plaie.',

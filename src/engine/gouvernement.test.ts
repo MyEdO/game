@@ -4,7 +4,7 @@ import { gouvernementSchema, type Gouvernement } from '../data/schemas/grammaire
 import { issuePreferee, positionsDesSieges, recettesDuJour, trancher, voixParIssue, type IssueProposee } from './gouvernement';
 
 const POUR_CONTRE: IssueProposee[] = [{ id: 'pour' }, { id: 'contre' }];
-const lire = (g: object): Gouvernement => gouvernementSchema.parse({ habitants: 1000, ...g });
+const lire = (g: object): Gouvernement => gouvernementSchema.parse(g);
 const heros = ['bjorn', 'mira', 'aldric', 'greta'].map((id) => ({ id, label: id, pourvu: 'nomination' }));
 
 /** EERC 100 l.63 ; EERC 102 */
@@ -123,8 +123,8 @@ describe('recettesDuJour', () => {
 describe('gouvernementSchema', () => {
   it('refuse un seuil hors d’atteinte, un conseil sans voix et un départage qui vote', () => {
     const sieges = [{ id: 'a', label: 'A' }];
-    expect(gouvernementSchema.safeParse({ label: 'X', habitants: 1000, sieges, seigneur: { label: 'S', seuil: 2 } }).success).toBe(false);
-    expect(gouvernementSchema.safeParse({ label: 'X', habitants: 1000, sieges: [] }).success).toBe(false);
-    expect(gouvernementSchema.safeParse({ label: 'X', habitants: 1000, sieges, departage: { id: 'a' } }).success).toBe(false);
+    expect(gouvernementSchema.safeParse({ label: 'X', sieges, seigneur: { label: 'S', seuil: 2 } }).success).toBe(false);
+    expect(gouvernementSchema.safeParse({ label: 'X', sieges: [] }).success).toBe(false);
+    expect(gouvernementSchema.safeParse({ label: 'X', sieges, departage: { id: 'a' } }).success).toBe(false);
   });
 });

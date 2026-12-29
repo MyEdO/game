@@ -77,6 +77,8 @@
 .gs-chrome.au-jet .gs-puces { margin: calc(10 * var(--u)) calc(32 * var(--u)) 0; }
 .gs-chrome.au-jet .gs-puces > * { font-size: calc(23 * var(--u)); }
 .gs-chrome.au-jet .gs-puces > button { min-height: calc(54 * var(--u)); }
+/* un réglage à deux valeurs tient sur la ligne de son nom */
+.gs-chrome.au-jet h3:has(+ .gs-puces > button:nth-child(2):last-child) { float: left; clear: left; line-height: calc(54 * var(--u)); margin-block: calc(10 * var(--u)) 0; }
 .gs-chrome.gs-fenetre footer > * + .gs-appel { margin-top: calc(14 * var(--u)); }
 /* à côté d'un geste qui mène, la valeur retenue se marque sans s'armer */
 .gs-choix > .gs-ligne.tenu { background: var(--gs-choisi); color: var(--gs-os); }

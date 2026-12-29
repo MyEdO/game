@@ -115,11 +115,13 @@ export function advanceTurn(get: Get, set: SetFn) {
   if (!horsDuTour && (prevActive?.riderId || prevActive?.mountable) && battle.acted) prendreLActionDeLaMonture(prevActive); // AA 09 l.27
   if (prevActive?.chargedThisTurn) prevActive.chargedThisTurn = false;
   if (prevActive?.chargeAvecAvantage) prevActive.chargeAvecAvantage = false;
+  if (prevActive) delete prevActive.elanDeCharge;
   if (prevActive?.approcheEprouvee) prevActive.approcheEprouvee = undefined;
   if (prevActive?.freeAttacksThisTurn) prevActive.freeAttacksThisTurn = undefined; // `Combatant.freeAttacksThisTurn`
   remettreLesAttaquesAchetees(battle.combatants, get().catalogue);
   if (prevActive?.pendingFreeAttacks) prevActive.pendingFreeAttacks = undefined; // la file des gratuites de créature se pose une fois par tour
   if (horsDuTour) return cloreLActionImmediate(get, set);
+  if (prevActive?.sansGainDElan) prevActive.sansGainDElan = undefined;
   if (prevActive) ecoulerLeTour(get, set, prevActive.id, 'fin');
   if (prevActive) finirLaMarche(get, set, prevActive);
   fireTurnEndTriggers(get, set, prevActive); // effets de bord « fin de tour » authorés (inerte sans donnée)
@@ -425,8 +427,8 @@ export function enterRoundStartPause(get: Get, set: SetFn): void {
 }
 
 /** Lance le Round que la pause tenait : la pause se ferme et toute visée Tir rapide armée retombe, puis les tirs
- *  d'interruption, et `ouvrirLeRound` au bout de leur boucle (LDB 11 l.97-103). Rien ne suit ici : un tir qui tient la
- *  main emporte la boucle dans sa suite (`enchainement: 'tirRapide'`). Corps de `fenetreValider('debutDuRound')`, joué
+ *  d'interruption, et `ouvrirLeRound` au bout de leur boucle (LDB 11 l.97-103). Rien ne suit ici : la
+ *  boucle qu'un tir suspend reprend au combat (`reprendreLesTirsRapides`). Corps de `fenetreValider('debutDuRound')`, joué
  *  aussi par l'enchaînement des Rounds sans pause. */
 export function lancerLeRound(get: Get, set: SetFn): void {
   set({ pendingRoundStart: null, preemptAiming: null });

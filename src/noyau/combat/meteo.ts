@@ -9,7 +9,6 @@ import { enJet } from '../../engine/combat';
 import { groupeDeLArme } from '../../data/schemas/catalogue/objets';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { garanti } from '../../lib/garanti';
-import { tireSesMunitions } from '../../engine/relations';
 import { chambrePleine, loadRegister, objetSourceDeLArme } from '../../engine/weaponLoad';
 import { loadedAmmo, unloadWeapon } from '../../engine/items/munitions';
 import { consumeAmmo } from '../../engine/items/inventaire';
@@ -101,7 +100,7 @@ export function gaterLaPoudreAuDebutDuCombat(get: Get<JeuAvecCatalogue>, set: Se
   for (const c of battle.combatants) for (const arme of c.weapons ?? []) {
     if (!groupeAPoudre(groupeDeLArme(arme, cat), cat) || !chambrePleine(c, arme) || !poudreGateeParLeTemps(temps, objetSourceDeLArme(c, arme), cat)) continue;
     const coups = loadRegister(c, arme).chambered ?? 1;
-    const charge = tireSesMunitions(c) ? loadedAmmo(objetDuNarratif(campaignNarratif, cat), c, arme, cat) : undefined;
+    const charge = loadedAmmo(objetDuNarratif(campaignNarratif, cat), c, arme, cat);
     unloadWeapon(c, arme);
     if (!charge) continue;
     const perdue: EntreeDuJournal[] = [];

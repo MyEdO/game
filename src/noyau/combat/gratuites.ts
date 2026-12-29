@@ -19,6 +19,7 @@ import type { AttackResult } from '../../engine/combat';
 import { reachTiles, setEngaged } from '../../engine/engagement';
 import { empoigner } from '../../engine/grapple';
 import { regleDElanJoue } from '../../engine/elan';
+import { groupAdvantage } from '../../engine/advantagePool';
 import { campGain, attaquePayable } from './advantagePool';
 import { sizeGap } from '../../engine/size';
 import { refusDAttaquer } from '../refusDuTour';
@@ -42,7 +43,7 @@ import { inBattleId } from '../monde/combatants';
 import type { Possession } from '../../engine/possession';
 import { garanti } from '../../lib/garanti';
 import { touchActors } from '../combatOrParty';
-import { campOf, tireSesMunitions } from '../../engine/relations';
+import { campOf } from '../../engine/relations';
 import { loadedAmmo, spendChamberedRound } from '../../engine/items/munitions';
 import { consumeAmmo, retirerLesUnites } from '../../engine/items/inventaire';
 import { contexteDeNaissanceDObjet } from '../../engine/items/naissance';
@@ -68,7 +69,6 @@ import { tirerALaVapeur } from '../airVoyageFlow';
 import { armeDeChoc } from '../conduiteDeCoque';
 import { regimeDeLImparfaite } from '../../engine/contrecoup';
 import type { ContrecoupEnJeu } from '../../engine/contrecoup';
-import { seLargue } from '../../engine/weaponGroup';
 import { moveReachFor, pullToward } from '../monde/path';
 import { distanceEntre } from '../../engine/grid';
 import { expectedDamage } from '../monde/aiSpellValue';
@@ -535,7 +535,7 @@ export function lacherLaCible(get: Get, set: SetFn, porteur: Combatant, cible: C
 }
 
 /** Le tir de `weapon` parti des mains de `tireur`, touché ou non, ses entrées à `log` : la pièce servie comptée pour ce Round
- *  (`unParRound`) et son prix pris à la réserve de son porteur, l'arme déchargée, la munition de qui tire les siennes dépensée et
+ *  (`unParRound`) et son prix pris à la réserve de son porteur, l'arme déchargée, la munition dépensée et
  *  notée sur le jet `coup.res` ; magique et manquant `coup.cible`, elle s'offre à la récupération. Écriture unique du coup, de la
  *  bordée, du pilonnage et de la manœuvre d'une pièce. EW 16 l.29 ; EW 19 l.5-7 ; LDB 62 l.229, l.231, l.335 ; CRB 086 l.264-266, l.294-296 ; ADE I 08 l.80 */
 export function servirLeTir(get: Get, set: SetFn, tireur: Combatant, weapon: Weapon, log: EntreeDuJournal[], coup?: { cible: Combatant; res: Pick<AttackResult, 'hit' | 'munition'> }): DepenseDuTir {
@@ -548,8 +548,7 @@ export function servirLeTir(get: Get, set: SetFn, tireur: Combatant, weapon: Wea
     if (poste.cout) log.push(...payerDeLaReserve(get, set, tireur, porteur, poste.cout));
   }
   // Munition du coup : CELLE QUI ÉTAIT DANS L'ARME (`loadedAmmo`), lue AVANT que le tir ne décharge.
-  const compteSesCoups = tireSesMunitions(tireur) || seLargue(weapon, cat);
-  const firedAmmo = compteSesCoups ? loadedAmmo(resoudre, tireur, weapon, cat) : undefined;
+  const firedAmmo = loadedAmmo(resoudre, tireur, weapon, cat);
   // ADE I 08 l.80
   const atoutPaye = coup && firedAmmo && battle && resolveQualities(weapon, cat).find((r) => r.id === atoutPayeDuCoup(weapon));
   const ciblesPayees = atoutPaye ? Math.min((firedAmmo.qty ?? 1) - 1, battleAreaTargets(get)(atoutPaye)({ primaryTarget: coup.cible }, cat).length) : undefined;
@@ -559,7 +558,6 @@ export function servirLeTir(get: Get, set: SetFn, tireur: Combatant, weapon: Wea
   }
   if (poste && battle) revelerLaPiece(poste.item.uid, battle.combatants);
   log.push(...tirerALaVapeur(get, set, weapon)); // DPG 29 l.52
-  if (!compteSesCoups) return {};
   tireur.shotsThisTurn = (tireur.shotsThisTurn ?? 0) + 1; // Salve : compteur de tirs du tour (−10 cumulatif)
   if (!firedAmmo) return {};
   if (coup && !coup.res.hit && coup.cible.pos && estUnObjetMagique(firedAmmo, cat)) {
@@ -626,17 +624,20 @@ export function useSpellComponent(caster: Combatant, spellId: string, lines: Ent
 export const regimeDuSort = (caster: Combatant, contrecoups: readonly ContrecoupEnJeu[], spell: SpellData, composant: boolean, cat: Catalogue) =>
   ({ ...regimeDeLImparfaite(caster, contrecoups, composant, entreeDe('domains', domaineDuLancement(caster, spell, cat), cat)?.composant?.jetMax), sort: spell.id });
 
-/** `chargeur` Charge `cible`, `adv` = l'Avantage de sa course (`chargeAdvantage`) : SOURCE UNIQUE de la déclaration
+/** `chargeur` Charge `cible`, `adv` = l'Avantage de sa course (`chargeAdvantage`), que l'Avantage de groupe change en bonus de son
+ *  premier Test de Corps à corps (`elanDeCharge`, AA 11 l.92) : SOURCE UNIQUE de la déclaration
  *  d'une Charge, de l'IA comme du joueur, après le placement et avant la frappe. Rend `true` si la cible a répondu
  *  (`subirLaCharge`) ou si le chargeur, sans voir où il court, a dû faire son Test (`courirDansLeNoir`). LDB 15 l.35-37 ; LDB 85 l.83 ; LDB 62 l.319 */
 export function declarerLaCharge(get: Get, set: SetFn, chargeur: Combatant, cible: Combatant, adv: number): boolean {
-  const gain = adv ? campGain(get, chargeur, adv, 'charge') : null;
+  const enGroupe = groupAdvantage(get().catalogue);
+  const gain = adv && !enGroupe ? campGain(get, chargeur, adv, 'charge') : null;
   if (adv) {
+    if (enGroupe) chargeur.elanDeCharge = true;
     chargeur.gainedAdvThisRound = true;
     chargeur.chargeAvecAvantage = true;
   }
   chargeur.chargedThisTurn = true;
-  const geste = evDuGeste('charge', { id: chargeur.id, nom: nomDe(chargeur) }, { verbe: 'joue', entite: { kind: 'action', id: 'charge' }, cible: { id: cible.id, nom: nomDe(cible) } });
+  const geste = evDuGeste('charge', { id: chargeur.id, nom: nomDe(chargeur) }, { verbe: 'charger', cible: { id: cible.id, nom: nomDe(cible) } }, { kind: 'action', id: 'charge' });
   journaliser(get, set, [], 'information', { extra: [geste, ...(gain ? [ev('detail', entreeDeFait(chargeur, gain), chargeur.id)] : [])] });
   const trebuche = courirDansLeNoir(get, set, chargeur);
   return subirLaCharge(get, set, cible, chargeur) || trebuche;

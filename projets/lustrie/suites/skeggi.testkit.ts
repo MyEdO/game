@@ -56,17 +56,19 @@ export const greverLePremierObjet = (c: CompagnieSauvee, depuis: number): Compag
   ...c, reserve: c.reserve.map((m, k) => (k ? m : { ...m, heros: { ...m.heros, items: m.heros.items!.map((i, j) => (j ? i : { ...i, grief: griefDeLOr(depuis) })) } })),
 });
 
-/** La partie de Skeggi où le groupe d'un héros recruté (`recruterLeHeros`), entré dans sa campagne, se tient à la tour d'Eriksson avec les
+/** La partie de Skeggi où le groupe de `membres` héros recrutés (`recruterLeHeros`), entré dans sa campagne, se tient à la tour d'Eriksson avec les
  *  Défricheurs de la Baie, qui portent l'or de Pahuax. */
-export function leGroupeALaTour(): Ouverte {
+export function leGroupeALaTour(membres = 1): Ouverte {
   const x = partie.ouvrir(1);
   const cat = x.partie.etat().catalogue;
-  const depart = brouillonDeLaPartie(7, 0, cat);
-  const carriere = carriereSousLEdition('defricheur' as never, cat)!;
-  const espece = especesOffertes(depart, cat).find((e) => careersForSpecies(e, false, cat).some((c) => c.id === carriere))!;
-  const brouillon = x.partie.leverLeBrouillon(withCareer(withSpecies(depart, espece.id), carriere), 'presentation');
-  if ('refus' in brouillon) throw new Error(humanizeRefus(brouillon.refus, cat));
-  x.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon }] } as never);
+  for (let i = 0; i < membres; i++) {
+    const depart = brouillonDeLaPartie(7, i, cat);
+    const carriere = carriereSousLEdition('defricheur' as never, cat)!;
+    const espece = especesOffertes(depart, cat).find((e) => careersForSpecies(e, false, cat).some((c) => c.id === carriere))!;
+    const brouillon = x.partie.leverLeBrouillon(withCareer(withSpecies(depart, espece.id), carriere), 'presentation');
+    if ('refus' in brouillon) throw new Error(humanizeRefus(brouillon.refus, cat));
+    x.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon }] } as never);
+  }
   const { worldMap, campaignDoc } = x.partie.etat();
   const { scene: { id: entree } } = worldMap!.places.find((l) => l.id === 'tour-d-eriksson')!;
   x.partie.entrer({ scene: campaignDoc!.scenes.find((d) => d.id === entree)! });

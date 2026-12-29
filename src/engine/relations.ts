@@ -46,9 +46,9 @@ export const estUnHeros = (c: Pick<Combatant, 'porteurDeFiche' | 'bodyShape' | '
 export const estPersonnageJoueur = (h: Combatant): boolean =>
   h.kind === 'heros' && estUnHeros(h) && !h.aiControlled && h.patron === undefined;
 
-/** Ce tireur tire-t-il la munition qu'il porte (chargée, décomptée, Salve) : tout combattant du camp des héros, et tout
- *  héros quel que soit son camp (`estUnHeros`). LDB 62 l.121, l.231 ; #126 */
-export const tireSesMunitions = (c: Pick<Combatant, 'kind' | 'activeEffects' | 'porteurDeFiche' | 'bodyShape' | 'inert'>): boolean =>
+/** Ce tireur choisit-il sa posture de tir (immobile, dans le tas) : tout combattant du camp des héros, et tout héros quel que
+ *  soit son camp (`estUnHeros`). LDB 14 l.70, l.106 */
+export const choisitSaPostureDeTir = (c: Pick<Combatant, 'kind' | 'activeEffects' | 'porteurDeFiche' | 'bodyShape' | 'inert'>): boolean =>
   campOf(c) === 'groupe' || estUnHeros(c);
 
 /** Ce combattant suit-il les règles de PERSONNAGE (#143) ? — prédicat UNIQUE, DISTINCT du camp

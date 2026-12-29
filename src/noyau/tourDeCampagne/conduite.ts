@@ -1,4 +1,5 @@
 import type { Compagnie, Jeu } from '../etat';
+import { enceinteDuLieu } from '../constructionsDuLieu';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { IdDeCompagnie } from '../designations';
 import type { IdDeLieu } from '../../lib/idDeLieu';
@@ -25,7 +26,7 @@ import { objectifsEnCours } from '../partyFlow';
 import { impunite, lieuxAPatrouiller } from '../justiceDuTour';
 import { chassesDe, lieuxDeLaCible } from '../mandats';
 import { refDeLieuDe } from '../../data/schemas/grammaire/lieu';
-import { ASSAILLANTS_PAR_DEFENSEUR, forceLEnceinteDe } from '../placeAssiegee';
+import { poidsDerriereLesMurs } from '../placeAssiegee';
 import { regardDe } from '../vueDesBandes';
 import type { ForcesHostiles } from './forces';
 import { aSaPlaceAuLieu, hostileAuLieu } from './presence';
@@ -74,15 +75,14 @@ export function conduiteDuQuand(s: Jeu, id: IdDeCompagnie, quand: ConditionCondC
 }
 
 /** Le rapport de forces de la compagnie `c` au lieu `lieu` : ses membres debout (`membresDebout`) sur la
- *  force hostile du lieu (`forcesHostiles`), garde comprise, comptée `ASSAILLANTS_PAR_DEFENSEUR` fois à un lieu clos (`MapPlace.assaut`) où
- *  `c` n'a pas sa place (`aSaPlaceAuLieu`) et qu'elle n'a pas de quoi forcer (`forceLEnceinte`) ; infini sans force
+ *  force hostile du lieu (`forcesHostiles`), garde comprise, comptée à son poids derrière ses murs (`poidsDerriereLesMurs`) à un lieu clos (`enceinteDuLieu`) où
+ *  `c` n'a pas sa place (`aSaPlaceAuLieu`) ; infini sans force
  *  hostile. Valeur maison du tour. PUR. MyEdO/game#5956 ; MyEdO/game#7566 ; MyEdO/game#7632 */
 export const rapportDesHommes = (s: Jeu & CatalogueDeLaPartie, c: Compagnie, forces: ForcesHostiles, lieu: IdDeLieu): number => {
   const adverse = (forces.compagnies.get(lieu) ?? 0) + (forces.gardes.get(lieu) ?? 0);
   if (adverse === 0) return Infinity;
-  const debout = hommesDebout(s, c.id);
-  const clos = placeById(s.worldMap!, lieu)?.assaut !== undefined && !aSaPlaceAuLieu(s, c, lieu) && !forceLEnceinteDe(s, [c.id], debout);
-  return debout / (clos ? adverse * ASSAILLANTS_PAR_DEFENSEUR : adverse);
+  const clos = enceinteDuLieu(s, placeById(s.worldMap!, lieu)) !== undefined && !aSaPlaceAuLieu(s, c, lieu);
+  return hommesDebout(s, c.id) / (clos ? adverse * poidsDerriereLesMurs(s, [c.id], lieu) : adverse);
 };
 
 /** Le rapport de forces de la compagnie `c` au lieu `lieu` (`rapportDesHommes`), borné à 1. PUR. MyEdO/game#5956 */

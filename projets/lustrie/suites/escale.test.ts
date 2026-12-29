@@ -67,7 +67,7 @@ it.each([true, false])('la vergue brisée de la cogue à quai, un charpentier ou
     }), null);
     const debut = etat().gameTime;
     const reparer = () => jouerLeJeu(o, { type: 'reparerEnRoute', args: [] }, null);
-    if (!expert) expect(reparer).toThrow('Personne dans le groupe ne peut tenter le Test de Métier (Charpentier).');
+    if (!expert) expect(reparer).toThrow('Personne dans le groupe ne peut tenter le Test de Métier (Charpentier) : il faut d’abord apprendre cette Compétence.');
     else {
       reparer();
       const { decider, passer } = pilote(o);

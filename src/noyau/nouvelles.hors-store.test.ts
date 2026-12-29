@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { FaitDuTour } from '../engine/journal';
 import { raconter, repliqueDite } from '../hote/nouvelles';
+import { t } from '../i18n';
 import { ouvrirLeBanc } from './banc.testkit';
 import { avecLaPosition } from './compagnies';
 import { engage } from './creation/engagement.testkit';
@@ -66,7 +67,7 @@ describe('les nouvelles du monde (MyEdO/game#7917)', () => {
   });
 
   it('suit la réplique du nœud ; sans nouvelle, l’interlocuteur le dit ; sans demande, rien', () => {
-    expect(repliqueDite({ replique: '*Il se tait.*', nouvelles: [] })).toBe('*Il se tait.*\n\n« Rien de neuf, ces jours-ci. »');
+    expect(repliqueDite({ replique: '*Il se tait.*', nouvelles: { sujet: 'routes', faits: [] } })).toBe(`*Il se tait.*\n\n${t('nouvelle.aucune.routes')}`);
     expect(repliqueDite({ replique: '« Bonjour. »', nouvelles: null })).toBe('« Bonjour. »');
   });
 });

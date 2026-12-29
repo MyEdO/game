@@ -74,6 +74,12 @@ describe('la valeur qui classe l’objet le plus précieux (LDB 22 l.107)', () =
     expect(plusPrecieux([huit, lot])).toBe(lot);
   });
 
+  it('une pile compte pour un seul de ses achats : soixante objets à huit sous valent moins qu’une couronne (MyEdO/game#7967)', () => {
+    const pile = { ...objet('possession-a-huit-sous'), qty: 60 };
+    const couronne = objet('possession-a-une-couronne');
+    expect(plusPrecieux([pile, couronne])).toBe(couronne);
+  });
+
   it('la Fabrication compte : un Atout d’objet double le prix de la fiche (LDB 60 l.11)', () => {
     const simple = objet('possession-a-douze-sous');
     const deQualite = { ...objet('possession-a-douze-sous'), uid: 'objet-de-qualite', qualities: [{ id: QUALITE.id }] };
