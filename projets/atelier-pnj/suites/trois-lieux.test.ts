@@ -233,6 +233,7 @@ describe('la liste et sa sélection', () => {
   it('« Choisir plusieurs » : imprimer, exporter et supprimer ne touchent que les choisis', async () => {
     const racine = pageSansPersonnage(ecrireLeDocument(tenus(3), [rencontreNeuve('Duel')]));
     vi.stubGlobal('print', () => dispatchEvent(new Event('beforeprint')));
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     let exporte: Promise<string> | undefined;
     const creer = URL.createObjectURL;
     URL.createObjectURL = (b: Blob | MediaSource) => { exporte = (b as Blob).text(); return 'blob:'; };
@@ -244,6 +245,8 @@ describe('la liste et sa sélection', () => {
       expect($(racine, '.gs-gardes > footer > p')!.textContent).toBe('2 choisis');
       presser(racine, 'imprimerLaSelection');
       expect(racine.querySelectorAll('.impression article')).toHaveLength(2);
+      vi.advanceTimersByTime(400);
+      expect($(racine, '[role="dialog"]'), 'le navigateur a ouvert sa boîte d’impression : rien à expliquer').toBeNull();
       presser(racine, 'exporterLaSelection');
       expect(lireLeDocument(await exporte!)).toMatchObject({ pnj: [{ entite: { id: 'tenu-0' } }, { entite: { id: 'tenu-2' } }], rencontres: [] });
       presser(racine, 'supprimerLaSelection');
@@ -254,6 +257,7 @@ describe('la liste et sa sélection', () => {
     } finally {
       URL.createObjectURL = creer;
       vi.unstubAllGlobals();
+      vi.useRealTimers();
     }
   });
 
