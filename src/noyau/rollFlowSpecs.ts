@@ -44,7 +44,7 @@ import { porteurParId } from './monde/combatants';
 import { paresseux } from '../lib/paresseux';
 import { garanti } from '../lib/garanti';
 import { fluxDAttaque } from './combat/jetDAttaque';
-import { eprouverAvantLeDe } from './combat/tourPilote';
+import { eprouverAvantLeDe, mobileDuDe } from './combat/tourPilote';
 import { fluxDIncantation } from './combat/jetDIncantation';
 import { attaqueDeLEtape, etapeDAttaqueCourante } from './etapeDAttaque';
 import { etapeDIncantationCourante, incantationDeLEtape } from './etapeDIncantation';
@@ -240,7 +240,8 @@ export function creerVerbesDeJet(get: Get, set: Set, clotures: CloturesDuJet): V
     const refus = refusDuGesteDeJet(verbe, flux, pid);
     if (refus) { refuserGeste(get, set, refus); return; }
     const h = FLOWS[flux as FlowKey], rangee = pid as string | undefined;
-    if (flux === 'cascade' && VERBES_QUI_JETTENT.has(verbe) && !h.fermetures(get, rangee)[verbe] && eprouverAvantLeDe(get, set, rangee)) return; // LDB 21 l.27
+    const mobile = flux === 'cascade' && VERBES_QUI_JETTENT.has(verbe) ? mobileDuDe(get, rangee) : undefined;
+    if (mobile && !h.fermetures(get, rangee)[verbe] && eprouverAvantLeDe(get, set, mobile)) return; // LDB 21 l.27
     geste(h, flux as FlowKey, rangee);
   };
   const simple = (verbe: Exclude<RollVerb, 'lancer' | 'imposerLeResultat' | 'deciderLIssue' | 'forcerLaReussite' | 'annuler' | 'valider'>) =>
