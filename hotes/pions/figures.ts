@@ -720,7 +720,7 @@ function humanoide(g: Gabarit): string {
   const { dos, jambes, tenue } = corps(g);
   const [dessin, coiffures] = teteDessinee(g);
   const figure = `<g transform="translate(${n(hx)},${n(hy)}) rotate(${g.deFace ? 0 : g.prise ? 5 : 2}) scale(${n(g.chef)})">${dessin}${coiffures}${partie(g, 'tete')}</g>`;
-  const large = (s: string) => (c === 1 ? s : `<g transform="scale(${c},1)">${s}</g>`);
+  const large = (s: string) => (c === 1 || s === '' ? s : `<g transform="scale(${c},1)">${s}</g>`);
   const bas = c === 1 && g.jambes === 1 ? jambes : `<g transform="scale(${c},${g.jambes})">${jambes}</g>`;
   const epaules = large(partie(g, 'epaules'));
   const [[mancheG, gauche], [mancheD, droit]] = enArmes(g);
