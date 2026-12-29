@@ -133,6 +133,7 @@ import { risquerLeSurmenage } from '../surmenage';
 import { payerLesActions } from './etapes';
 import { noterLaMagieDuTour } from './tourPilote';
 import { MAIN_RENDUE } from '../effets/marche';
+import { minutesDePriere, rompreSesPrieres } from '../effets/soins';
 import { hebergerLesCibles } from '../combatPlacement';
 
 
@@ -171,6 +172,7 @@ type Lancement = ReturnType<typeof ouvrirLeLancement>;
 export function applyCast(
   get: Get, set: SetFn, passe: LaissezPasser, caster: Combatant, designees: readonly Combatant[], sort: SortJoue, res: ResultatDuJet, missile: boolean, critChoice?: CritChoice, reglages: ReglagesDuLancement = {},
 ): void {
+  rompreSesPrieres(get, set, caster.id); // LDB 43 l.97
   const ciblesDuLancer = hebergerLesCibles(get, set, designees);
   const suitesAvant = comptePorteursDeSuite(get());
   const l = ouvrirLeLancement(get, set, passe, caster, ciblesDuLancer, sort, res, missile, critChoice, reglages);
@@ -603,4 +605,6 @@ function cloreLeLancement({ get, set, cat, caster, ciblesDuLancer, spell, res, b
   if (rituel && !porte) {
     cloturer(get, set, comptePorteursDeSuite(get()) > suitesAvant ? MAIN_RENDUE : undefined, [{ verbe: 'poursuivreLeRituel', rituel, etape: 'echec', issue: issueDeMarge(res.sl, res.isFumble) }]);
   }
+  const minutes = battle ? 0 : minutesDePriere(get(), caster.id); // LDB 43 l.97
+  if (minutes) cloturer(get, set, comptePorteursDeSuite(get()) > suitesAvant ? MAIN_RENDUE : undefined, [{ verbe: 'avancerHorloge', minutes }]);
 }

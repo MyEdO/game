@@ -87,6 +87,8 @@ const jumeauxMuets = (vocabulaires: Map<string, CompteDeNoeuds>): string[] =>
 
 /** Les vocabulaires NOMMÉS, par leurs options — un par `enumNomme` atteint depuis le registre. */
 const NOMMES = [
+  // `interruptible` d'une op `delayed` (#5336) : ce que son interruption perd. LDB 43 l.20, l.97
+  'priere|soin',
   // `sujetDeNouvelleSchema` : ce dont parle qui raconte des nouvelles. MyEdO/game#7917
   'places|routes|travail',
   // `sorteDAcquisSchema` : ce que perd l'op `perdreUnAcquis`. TOS 28 l.115 ; EDOC 13 l.295

@@ -30,6 +30,7 @@ import { corrompreParLaChance } from '../../corruptionFlow';
 import { libererLesPnjsHeberges, passerLeTestSansObjet } from '../../cascade';
 import { ouvrirLaRecuperation, refusDeJouerLeGesteOffert, refusDeSeRemettre, secourirLaCoque } from './offerts';
 import { garanti } from '../../../lib/garanti';
+import { minutesDePriere, rompreSesPrieres } from '../../effets/soins';
 import { consignerLeGesteGratuit } from '../../../engine/gesteOffert';
 import { prendreToutLeMouvement } from '../../mount';
 import { echelleDe } from '../../../geometry/grid';
@@ -66,7 +67,7 @@ export function gestesDuTour(get: Get, set: Set) {
       const b = s.battle;
       const active = b ? activeCombatant(b) : undefined;
       if (active && laMontureLEmporte(get, set, active.id)) return;
-      if (b && active && wastesAction(active, b, s.pendingCleave, catalogueDu(s)) && !endTurnArmed(b)) { s.armerLaFinDuTour(); return; }
+      if (b && active && wastesAction(active, b, s.pendingCleave, catalogueDu(s)) && !endTurnArmed(b) && !minutesDePriere(s, active.id)) { s.armerLaFinDuTour(); return; }
       advanceTurn(get, set);
     },
     /** ARMEMENT du garde-fou « tour gâché » : le 1er geste de fin de tour EMPREINT l'économie du tour
@@ -121,7 +122,8 @@ export function gestesDuTour(get: Get, set: Set) {
       const battle = get().battle;
       const active = battle && activeCombatant(battle);
       if (!battle || battle.over || !active || !actionDePlusOfferte(active, battle, get().catalogue)) return;
-      set({ battle: { ...ouvrirLActionDePlus(active, battle, get().catalogue), action: null, moveSnapshot: null, log: prolonger(get(), battle.log, [evDuGeste('detail', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'action-de-plus' } })]) } });
+      rompreSesPrieres(get, set, active.id); // LDB 43 l.97
+      set({ battle: { ...ouvrirLActionDePlus(active, battle, get().catalogue), action: null, moveSnapshot: null, log: prolonger(get(), garanti(get().battle, active.id, 'combat de l’Action de plus').log, [evDuGeste('detail', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'action-de-plus' } })]) } });
       bus.emit(EVT.SCENE_DIRTY);
     },
     lancerLeCombat: (encounterId, onVictory, opts) => ouvrirUnCombat(get, set, encounterId, onVictory, opts),
