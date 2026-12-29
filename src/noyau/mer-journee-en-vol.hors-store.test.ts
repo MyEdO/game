@@ -179,7 +179,8 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
   const monterLeJour = (graine: number, cadence: (typeof CADENCES)[number], sea: Partial<SeaVoyageState> = {}, daysToEvent = 1) => {
     freshState();
     set({
-      party: get().party.map((h) => ({ ...h, station: 'greement', skills: (h.skills ?? []).filter((s) => s.id !== 'voile') })),
+      // Aucun coup de l'événement n'est mortel : la fenêtre du Destin tiendrait le jour. LDB 18 l.15
+      party: get().party.map((h) => ({ ...h, wounds: blessuresDeBase(200), station: 'greement', skills: (h.skills ?? []).filter((s) => s.id !== 'voile') })),
       vessel: { ...get().vessel!, jauges: { 'humeur-de-manann': { score: -60 } } },
     } as never);
     seedBattleRng(graine);

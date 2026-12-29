@@ -16,10 +16,9 @@ import {
   finDEffet,
   modificateurAuChoix,
   prochainesAttaquesConsommees,
-  consommerLesProchains,
-  prochainsConsommes,
   removeActiveEffects,
 } from '../engine/conditions';
+import { consommerLesProchains, prochainsConsommes } from '../engine/prochainsModificateurs';
 import type { Applique } from '../engine/faits';
 import { prochainTestDOffice } from '../engine/issueDeSeance';
 import type {

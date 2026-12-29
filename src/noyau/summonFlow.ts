@@ -51,6 +51,7 @@ import { applyOps } from '../engine/ops';
 import { SERVITEUR_DIVIN } from '../engine/ops/contexte';
 import type { Formula } from '../engine/ops/formules';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { refCouvre } from '../data/schemas/grammaire/ref';
 import { culteDe, serviteurDe } from '../engine/magic';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { TIME_COST } from '../engine/timeCost';
@@ -168,6 +169,9 @@ export function kindDeLInvoque(caster: Pick<Combatant, 'kind' | 'activeEffects'>
   return (sien === 'groupe') === adverse ? 'ennemi' : 'heros';
 }
 
+/** La Compétence qu'un invoqué tient de son lanceur (`summon.perceptionDe`). */
+const PERCEPTION = { id: 'perception' };
+
 /** Le nom de ce que `op` invoque. */
 const nomDeLInvoque = ({ creature: { id } }: Summon, cat: Catalogue) =>
   (id === SERVITEUR_DIVIN ? t('codex.op.invocation.serviteur') : refLabel('creatures', { id }, undefined, cat));
@@ -260,7 +264,7 @@ function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, 
     if (summon.conduite === 'soi') c.aiControlled = true;
     if (summon.size) c.size = summon.size;
     if (summon.movement) c.movement = effectiveMovement(caster, cat);
-    if (summon.perceptionDe) c.skills = [...(c.skills ?? []).filter((s) => s.id !== 'perception'), { id: 'perception', characteristic: 'initiative', advances: testValue(caster, { skill: summon.perceptionDe }, undefined, cat) - effectiveChar(c, 'initiative', cat) }];
+    if (summon.perceptionDe) c.skills = [...(c.skills ?? []).filter((s) => !refCouvre(PERCEPTION, s)), { ...PERCEPTION, characteristic: 'initiative', advances: testValue(caster, { skill: summon.perceptionDe }, undefined, cat) - effectiveChar(c, 'initiative', cat) }];
     for (const t of traits) grantTrait(c, t, undefined, cat);
     if ('blessures' in summon && summon.blessures !== undefined) c.wounds.current = Math.min(c.wounds.max, summon.blessures);
     if (summon.envers) c.psychState = [...(c.psychState ?? []), { type: summon.envers.id, cible: ciblePsy.individu(caster.id), active: true }];

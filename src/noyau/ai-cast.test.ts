@@ -1,6 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
-import { aiOvercastPlan, overcastTargetCandidates } from './combat/incantation';
+import { aiOvercastPlan } from './combat/incantation';
+import { overcastTargetCandidates } from './combat/ciblesDeSurincantation';
 import { chooseEnemyAction, type EnemyTurnInput, type CastableSpell } from './monde/ai';
 import { opValue, spellActionValue, type SpellPlacement } from './monde/aiSpellValue';
 import { creatureToCombatant } from './monde/spawn';

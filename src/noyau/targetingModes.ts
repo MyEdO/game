@@ -106,14 +106,13 @@ import { noteApproachMove, frappePiloteeEnAttente } from './combat/tourPilote';
 import {
   placingZoneOf,
   placedZoneValidAt,
-  candidatesDeLIncantation,
   castZoneSpell,
   castSpell,
   sortElu,
-  spellSightOf,
   castTargetBlock,
   sortsDissipables,
 } from './combat/incantation';
+import { candidatesDeLIncantation, spellSightOf } from './combat/ciblesDeSurincantation';
 import { commitPlacedZone } from './combat/lancement';
 import { ciblesDuBalayage } from './combat/attaque';
 import { etapeDeProtection } from './combat/protection';

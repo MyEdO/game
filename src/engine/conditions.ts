@@ -2,6 +2,7 @@
  * États (conditions) — Livre de base, chapitre « États ».
  * Gestion minimale pour le combat tactique : ajout, empilement, retrait.
  */
+import { solderLesCritiques } from './suiviDesCritiques';
 import {
   elanDe,
   perdreLElan,
@@ -79,7 +80,6 @@ import { groupAdvantage } from './advantagePool';
 import { bonus, effectiveChar, effectPool, poolDeNonCumul, retenirParPool, blessuresDeFeu, blessuresReconciliees } from './characteristics';
 import { estDeFeu, typesDeLArme } from './typesDeDegats';
 import { DE_CENT, DE_DIX, type DiceSpec } from './dice';
-import { solderLesCritiques } from './suiviDesCritiques';
 import { trouveDans } from './milieux';
 import {
   annulateurDeSequelles,
@@ -88,10 +88,10 @@ import {
   passifsSubis,
   passiveGlobalTestParts,
   montantDuTestMod,
-  settleHealedCriticals,
   leverLesSequellesPassageres,
   opsDuPorteur,
   passifsAvecLesTraits,
+  settleHealedCriticals,
 } from './trauma';
 import { incomingDamageNullified } from './mitigation';
 import {
@@ -1621,7 +1621,7 @@ const caracteristiqueDuTest = (ctx: PorteeDuTest & Pick<EtatTestCtx, 'characteri
  *  (LDB 16 l.105) : le Test résiste à l'une des maladies visées. Compétences visées ou exclues (LDB 16 l.52 ;
  *  CRB 042 l.61), Caractéristique (CRB 042 l.47), Test d'attaque (CRB 036 l.169), Condition jugée sur le testeur `c` et l'autre
  *  partie (`contexteDuTesteur`, ADE3 34 l.55). */
-function etatScopeApplies(c: Combatant, op: Extract<OpPassive, { op: 'testMod' }>, ctx: EtatTestCtx, cat: Catalogue): boolean {
+export function etatScopeApplies(c: Combatant, op: Extract<OpPassive, { op: 'testMod' }>, ctx: EtatTestCtx, cat: Catalogue): boolean {
   return !(op.usage === 'auChoix' && ctx.joue !== op) && !malusTu(c, caracteristiqueDuTest(ctx, cat), op.unite === 'desavantage' ? -1 : op.amount) && porteeAtteinte(c, op, ctx, cat);
 }
 
@@ -1641,33 +1641,13 @@ function porteeAtteinte(c: Combatant, op: PorteeDUnPassif, ctx: EtatTestCtx, cat
 }
 
 /** Ce que la portée d'un `testMod` de `c` lit de son jet `jet` ; `null` : un jet qui n'est pas un Test. */
-function contexteDuJetDe(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, cat: Catalogue, monde?: () => ConditionCtx['monde']): EtatTestCtx | null {
+export function contexteDuJetDe(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, cat: Catalogue, monde?: () => ConditionCtx['monde']): EtatTestCtx | null {
   const { teste, contexte, psych, domaine, menace, attaque, autrePartie } = jet;
   return 'puissance' in teste ? null : {
     skill: teste.skill, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, psych, domaine, menace, autrePartie,
     ...(attaque ? { attaque: attaque.mode, autrePartie: attaque.contre } : {}),
     get monde() { return monde?.(); },
   };
-}
-
-/** Les effets de `c` dont un `testMod` ne sert qu'au prochain Test de sa portée, et que le jet `jet` éteint. VDM 07 l.439 */
-export function prochainsConsommes(c: Combatant, jet: JetDeTest, cat: Catalogue): ActiveEffect[] {
-  const ctx = contexteDuJetDe(c, jet, cat);
-  return ctx ? effetsAgissants(c).filter((e) => e.passive?.some((o) => estUnProchain(o) && etatScopeApplies(c, o, ctx, cat))) : [];
-}
-
-const estUnProchain = (o: OpPassive): o is Extract<OpPassive, { op: 'testMod' }> => o.op === 'testMod' && o.usage === 'prochain';
-
-/** Éteint les modificateurs que le jet `jet` consomme (`prochainsConsommes`), et rend les effets qui n'en gardent aucun autre à jouer.
- *  VDM 03 l.485 */
-export function consommerLesProchains(c: Combatant, jet: JetDeTest, cat: Catalogue): ActiveEffect[] {
-  const ctx = contexteDuJetDe(c, jet, cat);
-  return prochainsConsommes(c, jet, cat).filter((e) => {
-    const restent = e.passive!.filter((o) => !(estUnProchain(o) && etatScopeApplies(c, o, ctx!, cat)));
-    if (!restent.some(estUnProchain)) return true;
-    e.passive = restent;
-    return false;
-  });
 }
 
 /** Les ops `issueDuTest` de portée `ctx`, d'une Empoignade déclarée si `empoigne`, sinon de tout autre Test. */

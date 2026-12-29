@@ -67,15 +67,13 @@ import {
 } from '../fenetreDIncantation';
 import { etapeDIncantationCourante, incantationCourante, incantationEnCours, reglerLIncantation } from '../etapeDIncantation';
 import {
-  capaciteDeCibles,
   centreDeLIA,
   choixDuSortPermis,
   ciblesDeLIncantation,
-  candidatesDeLIncantation,
   poserLeDomaineDeFocalisation,
-  spellSightOf,
   surincantationRejugee,
 } from './incantation';
+import { capaciteDeCibles, candidatesDeLIncantation, spellSightOf } from './ciblesDeSurincantation';
 import { effectiveSpellOf, epreuveDue, overcastReset } from './surincantation';
 import { domainesEnAttente, estCapDePoussee, formesEnAttente, optionsDeSurincantationEnAttente } from '../reglagesDIncantation';
 import { finirLIncantation, perdreDesBlessuresContreDR } from './jetDIncantation';

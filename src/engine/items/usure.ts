@@ -402,9 +402,11 @@ export function metauxEtGemmesDe(it: Pick<ItemInstance, 'trappingId' | 'matiere'
 
 /** Ce qu'un objet tient de sa matière, que change sa version métallique (`enVersionMetallique`). ISS 10 l.31-33 */
 export const CHAMPS_DE_LA_MATIERE = ['matiere', 'kind', 'subType', 'pa', 'damage', 'reach', 'hands', 'bladed', 'qualities', 'enc'] as const satisfies readonly (keyof ItemInstance)[];
+/** Un champ de `CHAMPS_DE_LA_MATIERE`. */
 export type ChampDeLaMatiere = (typeof CHAMPS_DE_LA_MATIERE)[number];
+/** Ce que l'objet `it` tient de sa matière (`CHAMPS_DE_LA_MATIERE`), pour le lui rendre. ISS 10 l.31-33 */
 export const champsDeLaMatiere = (it: Pick<ItemInstance, ChampDeLaMatiere>): Pick<ItemInstance, ChampDeLaMatiere> =>
-  Object.fromEntries(CHAMPS_DE_LA_MATIERE.map((k) => [k, it[k]])) as Pick<ItemInstance, ChampDeLaMatiere>;
+  tableTotale(CHAMPS_DE_LA_MATIERE, (k) => it[k]) as Pick<ItemInstance, ChampDeLaMatiere>;
 
 /** Ce que l'objet `it` tient de sa version métallique : celle d'une armure est la pièce de sa couverture, de plate si elle avait une matière, sinon de
  *  mailles, la plus proche par ses Qualités ; hors armure, l'objet que sa fiche nomme (`enMetal`), sinon sa matière seule. ISS 10 l.31-33 */

@@ -36,12 +36,11 @@ import { fermeturesDuFlux } from './verbesOuverts';
 import { magieDuLieu } from './magieDuLieu';
 import { fermetureDuReglage } from './rollFlowSpecs';
 import {
-  capaciteDeCibles,
   poseDuSupport,
   formeDuLancer,
-  candidatesDeLIncantation,
   surincantationRejugee,
 } from './combat/incantation';
+import { capaciteDeCibles, candidatesDeLIncantation } from './combat/ciblesDeSurincantation';
 import { castOvercastAxes, effectiveSpellOf, optionsEnTrop } from './combat/surincantation';
 import { contreSortAttendu } from './combat/contreSort';
 import { libelleDuLancement, previewCast } from './combat/apercu';
