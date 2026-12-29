@@ -89,10 +89,9 @@ import type { IdDIntimidation } from './designations';
 import { tourEnCoursDe, type BattleState } from './etat';
 import type { Get } from './flowTypes';
 import { voileDuLieu } from './meteoDuLieu';
-import {
-  adversairesDe, chooseEnemyAction, decisionNotee, degatsDeLaFrappe, frappeEsperee, nouveauMemoDeLaDecision,
-  type CauseDeLaDecision, type DecisionDeLIA, type EnemyAction, type EnemyTurnInput,
-} from './monde/ai';
+import { adversairesDe, degatsDeLaFrappe, frappeEsperee } from './monde/ai/frappe';
+import { chooseEnemyAction, decisionNotee } from './monde/ai';
+import { nouveauMemoDeLaDecision, type CauseDeLaDecision, type DecisionDeLIA, type EnemyAction, type EnemyTurnInput } from './monde/ai/contrat';
 import {
   bestAttackEV, chanceDeLOppose, chanceDuTest, cloneSousLesOps, drsMedians, expectedDamage, FRIENDLY_FIRE_AVERSION, harmOfOps, HORIZON_DE_BENEFICE, issuesDeLaManoeuvre, malDeLaFumee,
   opValue, soinPerdu, valeurDeLaManoeuvre, type OpEvalCtx,

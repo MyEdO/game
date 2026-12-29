@@ -30,7 +30,8 @@ import { faitsDuLieu } from './faitsDuLieu';
 import { applyCast } from './combat/resolutionDuSort';
 import { buildAiInput } from './combat/vueIA';
 import { drFixe } from '../engine/tests.testkit';
-import { consumeAiRanking, decisionNotee, setAiTrace } from './monde/ai';
+import { consumeAiRanking, setAiTrace } from './monde/ai/candidats';
+import { decisionNotee } from './monde/ai';
 import { expectedDamage, harmOfOps, spellActionValue, spellTargetHarm, valeurDeLaManoeuvre, valeurNetteDeZone, type SpellEvalCtx } from './monde/aiSpellValue';
 import { emptyScene, type Scene } from './monde/scene';
 

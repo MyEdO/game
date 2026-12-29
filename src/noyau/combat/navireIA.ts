@@ -48,7 +48,7 @@ import { seLargue } from '../../engine/weaponGroup';
 import { distancesDeMarcheVers, tileKey } from '../monde/path';
 import type { Pt } from '../monde/path';
 import { casesDansLaPortee, porteeEnCases } from '../../engine/grid';
-import { degatsDeLaFrappe } from '../monde/ai';
+import { degatsDeLaFrappe } from '../monde/ai/frappe';
 import { HORIZON_DE_BENEFICE, opValue } from '../monde/aiSpellValue';
 import { estAmarree } from '../grappins';
 import { moveEnv, combatantsWithinRadius } from '../monde/combatGeometry';

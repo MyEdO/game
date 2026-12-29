@@ -4,8 +4,9 @@ import { refusDIncantationLibre } from '../refusDuTour';
 import { barriereFranchie, zonesEnJeu, poseurDeLaZone } from '../monde/zones';
 import { cheminsDepuis } from '../monde/path';
 import type { Pt } from '../monde/path';
-import { chooseEnemyAction, nouveauMemoDeLaDecision } from '../monde/ai';
-import type { EnemyAction, EnemyTurnInput } from '../monde/ai';
+import { chooseEnemyAction } from '../monde/ai';
+import { nouveauMemoDeLaDecision } from '../monde/ai/contrat';
+import type { EnemyAction, EnemyTurnInput } from '../monde/ai/contrat';
 import { moveEnv } from '../monde/combatGeometry';
 
 /** L'incantation que l'IA joue en Action gratuite avant l'`action` décidée : la meilleure de celles que le verdict du joueur

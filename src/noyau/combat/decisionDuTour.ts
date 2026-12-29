@@ -3,16 +3,10 @@
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { Combatant } from '../../engine/types';
 import { type BattleState, type GesteDeSuite, tourEnCoursDe } from '../etat';
-import {
-  type AiCandTrace,
-  type DecisionDeLIA,
-  type EnemyAction,
-  type EnemyTurnInput,
-  consumeAiRanking,
-  decisionNotee,
-  nouveauMemoDeLaDecision,
-  sortDeLAction,
-} from '../monde/ai';
+import { type AiCandTrace, consumeAiRanking } from '../monde/ai/candidats';
+import { type DecisionDeLIA, type EnemyAction, type EnemyTurnInput, nouveauMemoDeLaDecision } from '../monde/ai/contrat';
+import { decisionNotee } from '../monde/ai';
+import { sortDeLAction } from '../monde/ai/frappe';
 import type { MoveEnv, Pt } from '../monde/path';
 import { barrieresATest, casesDeLaZdE, clampZoneTiles, zonesEnJeu } from '../monde/zones';
 import { moveEnv } from '../monde/combatGeometry';

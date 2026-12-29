@@ -38,7 +38,7 @@ import { combatAdvanceBlocked } from './combatGate';
 import { DUEL_4E, DUEL_5E, MORSURE, combatDeLElan, herosDeLElan } from './elanDuDuel.testkit';
 import { initialNet } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
-import { adversairesDe } from './monde/ai';
+import { adversairesDe } from './monde/ai/frappe';
 import { tientLeTour } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { ciblesDeLaMonture } from './mount';

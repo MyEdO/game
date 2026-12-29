@@ -35,7 +35,7 @@ import {
 } from './monde/zones';
 import { duCampDuGroupe } from './visionState';
 import { caseDeZoneEnVue, caseEnVue, corpsEnVue, porteurEnVue } from './visionDuGroupe';
-import type { Evenement } from './partie';
+import type { Evenement } from './partie/appels';
 
 type RenduDef = EntreeDuDataset<'rendus'>;
 type DomainData = EntreeDuDataset<'domains'>;

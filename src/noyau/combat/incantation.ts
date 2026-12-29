@@ -160,7 +160,7 @@ import { tileKey } from '../monde/path';
 import type { Pt } from '../monde/path';
 import { estAbsent } from '../monde/terrain';
 import { distanceEntre, porteeEnCases } from '../../engine/grid';
-import { gardeSaDistance } from '../monde/ai';
+import { gardeSaDistance } from '../monde/ai/contrat';
 import {
   HORIZON_DE_BENEFICE,
   cloneSousLesOps,
