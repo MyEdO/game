@@ -64,7 +64,7 @@ import {
 } from '../../engine/grid';
 import { isStructure, structureAimCell } from '../../engine/structures';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 const worst = couvertLePlusProtecteur;
 
@@ -237,13 +237,15 @@ function couvertDesAretes(scene: Scene, de: Corps, vers: Corps, valeur: (seg: Wa
 }
 
 /** Couvert de la cible d'un coup de corps à corps : celui des arêtes qui l'abritent (`couvertDArete`), et celui de
- *  toute croisée ouverte par laquelle passe le coup, du côté de l'attaquant compris (arbitrage #4291 du 2026-11-15). Au
- *  déplacement libre, celui du regard d'un corps à l'autre. */
-export function couvertDuCoup(scene: Scene, attaquant: Corps, cible: Corps, croisee: (mur: CoverClass) => CoverClass, cat: Catalogue = catalogueDuProcessus()): CoverClass {
+ *  toute croisée ouverte par laquelle passe le coup, du côté de l'attaquant compris, au cran de la règle
+ *  `combat-croisee-melee-difficulte` (arbitrages #4105 du 2026-11-13 et #4291 du 2026-11-15). Au déplacement libre, celui
+ *  du regard d'un corps à l'autre. */
+export function couvertDuCoup(scene: Scene, attaquant: Corps, cible: Corps, cat: Catalogue = catalogueDuProcessus()): CoverClass {
   if (scene.deplacement === 'libre') return lineOfSightCover(scene, attaquant.pos, pointDeVueDe(cible, cible.pos), [], SANS_VOILE, cat).cover;
+  const croisee = couvertDepuisDifficulte(regle('combat-croisee-melee-difficulte', cat));
   return worst(
-    couvertDArete(scene, attaquant, cible, croisee, cat),
-    couvertDesAretes(scene, cible, attaquant, (seg, mur) => (croiseeOuverte(seg) ? croisee(mur) : 'none'), cat),
+    couvertDArete(scene, attaquant, cible, () => croisee, cat),
+    couvertDesAretes(scene, cible, attaquant, (seg) => (croiseeOuverte(seg) ? croisee : 'none'), cat),
   );
 }
 

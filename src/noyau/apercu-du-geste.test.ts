@@ -91,6 +91,14 @@ describe('G1 — le geste COMBINÉ compte l’Engagement de l’attaque prépar�
     expect(withAttackerAt(battle, a)).toBe(battle);
     expect(withAttackerAt(battle, { ...a, pos: dest }).combatants[0].pos).toEqual(dest);
   });
+
+  it('la monture de l’attaquant arrive avec lui (LDB 14 l.179)', () => {
+    const { a, allie, cible } = setup();
+    const monture = guerrier({ id: 'M', pos: { x: 0, y: 0 } });
+    const cavalier = { ...a, mountId: 'M' };
+    const arrives = withAttackerAt(mkGet([cavalier, monture, allie, cible])().battle!, { ...cavalier, pos: dest });
+    expect(arrives.combatants.map((c) => c.pos)).toEqual([dest, dest, allie.pos, cible.pos]);
+  });
 });
 
 describe('G2 — l’aperçu du geste tire la Difficulté de l’arme ÉPINGLÉE par l’option armée', () => {

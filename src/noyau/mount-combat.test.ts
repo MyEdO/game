@@ -146,7 +146,7 @@ describe('monture sans Dressé (Guerre) : Désavantage aux Tests du couple (CRB 
     const cible = mk('cible', 'moyenne', { armour: {} as never, skills: [] });
     const estime = (sources: LigneDeSource[]) => expectedDamage(cavalier, cible, EPEE, { kind: 'melee', monture: sources }, CAT_5E);
     expect(estime(sourcesDeMonture(combattants, cavalier, CAT_5E))).toBeLessThan(estime([]));
-    expect(optionsDeLaFrappe({ combattants, scene: null, resolveTrapping: () => undefined }, cavalier, cible).monture).toEqual(sourcesDeMonture(combattants, cavalier));
+    expect(optionsDeLaFrappe({ combattants, scene: null, resolveTrapping: () => undefined }, cavalier, cible, EPEE).monture).toEqual(sourcesDeMonture(combattants, cavalier));
   });
 
   it('rien sous une monture de guerre, hors bataille, ni au 4e', () => {

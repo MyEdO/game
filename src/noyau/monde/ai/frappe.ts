@@ -17,7 +17,8 @@ import { surnombreDeLAttaque } from '../../combat/surnombre';
 import { foyersDeLaCoque, gestesDExtinction, intensiteDuFoyer } from '../../../engine/feuDeCoque';
 import { shipOfCrew } from '../shipPostes';
 import type { TrappingResolver } from '../../../data/schemas/trappings.types';
-import { expectedDamage } from '../aiSpellValue';
+import { expectedDamage, tirEgareAttendu } from '../aiSpellValue';
+import type { AttackEnv } from '../../combat/environnement';
 import { finite, type OptionsDeLaFrappe } from '../chanceDeToucher';
 import { findTrappingById } from '../../../data';
 import { inattaquable } from '../../../engine/conditions';
@@ -121,38 +122,53 @@ export function coqueQuiSePerd(combattants: Combatant[], c: Combatant, cat: Cata
   return foyersDeLaCoque(coque).reduce((n, lieu) => n + intensiteDuFoyer(coque, lieu), 0) * ROUNDS_DE_FEU_TENUS >= coque.wounds.current;
 }
 /** Ce que lit l'estimation d'une frappe : les combattants et la scène de la supériorité numérique, dont l'échelle, la
- *  résolution des objets. */
-interface ContexteDeLaFrappe {
+ *  résolution des objets, et l'environnement du coup que lirait la résolution (`EnemyTurnInput.environDuCoup`) ; sans lui, le
+ *  seul Surnombre. */
+export interface ContexteDeLaFrappe {
   combattants: readonly Combatant[];
   scene: Scene | null;
   resolveTrapping: TrappingResolver;
+  environ?: (attaquant: Combatant, cible: Combatant, arme: Weapon) => AttackEnv;
 }
-/** Les modificateurs que lit l'estimation de la frappe de `attaquant` sur `cible` : au tir à `tir.dist` cases, sinon
+/** Les modificateurs que lit l'estimation de la frappe d'`arme` de `attaquant` sur `cible` : au tir à `tir.dist` cases, sinon
  *  en mêlée, Surnombre compris (LDB 14 l.110) ; ce que sa monture donne à l'attaquant (CRB 032 l.55). */
-export function optionsDeLaFrappe(ctx: ContexteDeLaFrappe, attaquant: Combatant, cible: Combatant, tir?: { dist: number }, cat: Catalogue = catalogueDuProcessus()): OptionsDeLaFrappe {
+export function optionsDeLaFrappe(ctx: ContexteDeLaFrappe, attaquant: Combatant, cible: Combatant, arme: Weapon, tir?: { dist: number }, cat: Catalogue = catalogueDuProcessus()): OptionsDeLaFrappe {
+  return optionsSous(ctx, ctx.environ?.(attaquant, cible, arme), attaquant, cible, tir, cat);
+}
+function optionsSous(ctx: ContexteDeLaFrappe, environ: AttackEnv | undefined, attaquant: Combatant, cible: Combatant, tir: { dist: number } | undefined, cat: Catalogue): OptionsDeLaFrappe {
   const monture = sourcesDeMonture(ctx.combattants, attaquant);
-  if (tir) return { kind: 'distance', monture, distanceTiles: tir.dist, metresPerTile: sceneMetresPerTile(ctx.scene), resolveTrapping: ctx.resolveTrapping };
+  if (tir) return { kind: 'distance', monture, env: environ?.env, distanceTiles: tir.dist, metresPerTile: sceneMetresPerTile(ctx.scene), resolveTrapping: ctx.resolveTrapping };
+  if (environ) return { kind: 'melee', monture, env: environ.env, flankRear: environ.flankRear };
   const mod = surnombreDeLAttaque(ctx.scene, ctx.combattants, attaquant, cible, cat);
   return { kind: 'melee', monture, env: mod ? [mod] : undefined };
 }
-/** Les Blessures espérées de la frappe d'`arme` de `attaquant` sur `cible` (`expectedDamage`, `optionsDeLaFrappe`).
+/** Les Blessures espérées de la frappe d'`arme` de `attaquant` sur `cible` (`expectedDamage`, `optionsDeLaFrappe`), le tir égaré
+ *  dans la mêlée compté (`tirEgareAttendu`) ; aucune si le coup ne part pas (`AttackEnv.blocked`).
  *  L'estimation de la frappe que porte l'IA, à sa décision, à sa Frénésie et à la 2ᵉ frappe que joue la machine ;
- *  `gratuite` : celle d'une attaque gratuite ou supplémentaire ; `nue` : sans ses effets à la touche. */
+ *  `gratuite` : celle d'une attaque gratuite ou supplémentaire ; `nue` : celles de la cible seule, sans les effets à la touche. */
 export function degatsDeLaFrappe(ctx: ContexteDeLaFrappe, attaquant: Combatant, cible: Combatant, arme: Weapon, tir?: { dist: number }, cat: Catalogue = catalogueDuProcessus(), gratuite?: true, nue?: true): number {
-  return finite(expectedDamage(attaquant, cible, arme, { ...optionsDeLaFrappe(ctx, attaquant, cible, tir, cat), gratuite, nue }, cat), 0);
+  const environ = ctx.environ?.(attaquant, cible, arme);
+  if (environ?.blocked) return 0;
+  const options = { ...optionsSous(ctx, environ, attaquant, cible, tir, cat), gratuite, nue };
+  const egare = !nue && environ?.tirDansLaMelee ? tirEgareAttendu(attaquant, cible, arme, options, environ.tirDansLaMelee, cat) : 0;
+  return finite(expectedDamage(attaquant, cible, arme, options, cat), 0) + finite(egare, 0);
 }
+/** Le tir d'`arme` sur `cible` à `dist` cases risque-t-il surtout ceux de `tireur` ? Choix d'IA, aucune règle ne l'interdit.
+ *  MyEdO/game#4906 */
+export const tirRetenu = (ctx: ContexteDeLaFrappe, tireur: Combatant, cible: Combatant, arme: Weapon, dist: number, cat: Catalogue): boolean =>
+  degatsDeLaFrappe(ctx, tireur, cible, arme, { dist }, cat) < 0;
 /** Les Blessures espérées de la frappe que porte `action` (mêlée, tir), l'attaquant posé en `depuis` (sa case à
  *  défaut), à l'arme de la décision (`weaponUid`, sinon la première de mêlée ou de tir) ; 0 pour une action sans
  *  frappe ; `gratuite` : portée par une attaque gratuite. */
 export function frappeEsperee(input: EnemyTurnInput, action: EnemyAction, depuis?: Pt, gratuite?: true): number {
   if (action.kind !== 'melee' && action.kind !== 'tir') return 0;
   const cat = input.catalogue ?? catalogueDuProcessus();
-  const attaquant = depuis ? { ...input.enemy, pos: depuis } : input.enemy;
+  const attaquant = depuis ? { ...input.enemy, pos: positionPosee(input.scene, depuis, cat, input.enemy.altitude) } : input.enemy;
   const cible = [...adversairesDe(input), ...(input.meleeDeStructure?.cibles ?? input.structures ?? [])].find((c) => c.id === action.targetId);
   const type = action.kind === 'tir' ? 'distance' : 'melee';
   const arme = attaquant.weapons.find((w) => (action.weaponUid ? w.uid === action.weaponUid : w.type === type)) ?? (type === 'melee' ? attaquant.weapons[0] : undefined);
   if (!cible?.pos || !attaquant.pos || !arme) return 0;
-  const ctx = { combattants: combattantsDeLaDecision(input), scene: input.scene, resolveTrapping: input.resolveTrapping ?? findTrappingById };
+  const ctx = { combattants: combattantsDeLaDecision(input), scene: input.scene, resolveTrapping: input.resolveTrapping ?? findTrappingById, environ: input.environDuCoup };
   const tir = type === 'distance' ? { dist: distanceAuSol(input.scene, corpsDe(attaquant)!, corpsDe(cible)!, cat) } : undefined;
   return degatsDeLaFrappe(ctx, attaquant, cible, arme, tir, cat, gratuite);
 }

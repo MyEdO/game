@@ -9,9 +9,9 @@ import { Pt } from '../path';
 import { distanceEntre } from '../../../engine/grid';
 import { corpsDe, directionDesCorps } from '../footprint';
 import { corpsQuiPorte } from '../../mount';
-import { cibleDegagee, couvertDuTir, pointDeVueDe, tilesBetween } from '../lineOfSight';
+import { cibleDegagee, pointDeVueDe, tilesBetween } from '../lineOfSight';
 import { COVER_ORDER } from '../../../engine/cover';
-import { expectedDamage, harmOfOps, HORIZON_DE_BENEFICE, spellActionValue, valeurNetteDeZone, type SpellPlacement, valeurDeLaManoeuvre } from '../aiSpellValue';
+import { harmOfOps, HORIZON_DE_BENEFICE, spellActionValue, valeurNetteDeZone, type SpellPlacement, valeurDeLaManoeuvre } from '../aiSpellValue';
 import { effectSourcesOf } from '../../triggeredEffects';
 import { spellIsOffensive } from '../../../engine/polariteDesOps';
 import { spellOps } from '../../../engine/flowCore';
@@ -26,7 +26,8 @@ import { ancreDeLaZdE, toucheApresSaPose, viseLesMorts } from '../../../engine/s
 import type { Moyens, Arsenal, Marche, Choix, Tour } from './etapes';
 import { cleCase, centreSur, couvertureDeLaZdE } from './frappe';
 import {
-  degatsSubis,
+  coupSubi,
+  couvertDuTireur,
   withinMelee,
   aPorteeDeTir,
   approcheVers,
@@ -61,7 +62,7 @@ export const frenzyPick = (ia: Arsenal): Combatant | null => (ia.frenzied ? ia.h
  *  `expectedDamage`, réciprocité, PUR). Un ennemi évite donc les cases exposées (et, blessé, d'autant
  *  plus, puisque la pénalité s'ajoute à un score offensif moindre). Coût borné aux cases candidates ;
  *  les armes des héros sont mémoïsées hors boucle. Squad/heroes vides → 0 (neutre). */
-// Mémos de position par case (`dangerAt`, `coverRank`) : ces deux grandeurs ne dépendent QUE de la case d'arrivée —
+// Mémos de position par case (`dangerAt`, `couvertDuTireur`) : ces deux grandeurs ne dépendent QUE de la case d'arrivée —
 // les héros, l'escouade et la scène ne bougent pas pendant la décision ni ses ré-énumérations (`aiApproachPlan`).
 export const dangerAt = (ia: Marche, to: Pt, nue?: true): number => {
   const k = `${cleCase(to)}${nue ? '|nue' : ''}`;
@@ -72,33 +73,21 @@ export const dangerAt = (ia: Marche, to: Pt, nue?: true): number => {
   return v;
 };
 const dangerBrut = (ia: Marche, to: Pt, nue?: true): number => {
-  const suite = nue ? '|nue' : '';
   let total = 0;
-  for (const { h, monture, melee, ranged } of ia.heroThreatWeapons) {
+  for (const menace of ia.heroThreatWeapons) {
+    const { h, melee, ranged } = menace;
     if (!h.pos) continue;
     const dist = distanceEntre(echelleDe(ia.scene), to, h.pos);
-    const dm = melee ? degatsSubis(ia, `${h.id}|melee${suite}`, () => expectedDamage(h, ia.enemy, melee, { kind: 'melee', monture, nue }, ia.cat)) : 0;
-    const dr = ranged ? degatsSubis(ia, `${h.id}|distance|${dist}${suite}`, () => expectedDamage(h, ia.enemy, ranged, { kind: 'distance', monture, distanceTiles: dist, metresPerTile: ia.mpt, resolveTrapping: ia.resolveTrapping, nue }, ia.cat)) : 0;
+    const dm = melee ? coupSubi(ia, menace, melee, to, dist, nue) : 0;
+    const dr = ranged ? coupSubi(ia, menace, ranged, to, dist, nue) : 0;
     total += Math.max(dm, dr); // le héros joue SON meilleur coup contre nous depuis cette case
   }
   return total;
 };
 // Meilleur cran de couvert dont la case `from` bénéficie face aux héros qui portent une arme de tir (échelle UNIQUE
 // `engine/cover.ts`).
-const coverRank = (ia: Marche, from: Pt): number => {
-  const k = cleCase(from);
-  const vu = ia.memo.couverts.get(k);
-  if (vu !== undefined) return vu;
-  let meilleur = 0;
-  for (const { h, ranged } of ia.heroThreatWeapons) {
-    if (!ranged) continue;
-    const c = ia.los.cover(pointDeVueDe(h, h.pos!), pointDeVueDe(ia.enemy, from));
-    const rang = COVER_ORDER.indexOf(c.blocked ? c.cover : couvertDuTir(ia.scene, c.cover, corpsDe(h)!, { pos: from, size: ia.enemy.size, footprint: ia.enemy.footprint }, ia.cat));
-    if (rang > meilleur) meilleur = rang;
-  }
-  ia.memo.couverts.set(k, meilleur);
-  return meilleur;
-};
+const coverRank = (ia: Marche, from: Pt): number =>
+  Math.max(0, ...ia.heroThreatWeapons.map(({ h, ranged }) => (ranged ? COVER_ORDER.indexOf(couvertDuTireur(ia, h, from)) : 0)));
 /** Bonus de POSITIONNEMENT d'une case d'arrivée `to` pour attaquer `target` (Lot 3) : flanc/dos +
  *  gain de couvert pour soi + respect de la portée préférée (tireur/lanceur reste à distance+LdV ;
  *  mêlée au contact). Lot 4 : − danger-map (cases exposées) + cohésion (ne pas s'isoler de l'escouade). PUR. */
@@ -136,19 +125,22 @@ export const positionValue = (ia: Choix, to: Pt, target: Combatant): number => {
   return v;
 };
 /** Candidats d'APPROCHE de `target` (Lot 3 : chaque pas d'approche, le scoring arbitre) : utilité d'attaque `atk`
- *  + positionnement − route qui reste jusqu'au contact. Aucun sans route ; un pas qui ne raccourcit pas la route n'en
- *  est un que vers une place qui vaut mieux que la sienne. */
-export const approcheDe = (ia: Choix, target: Combatant, atk: number): Candidate[] => {
+ *  + positionnement − route qui reste jusqu'au contact. Au contact, l'attaque vaut ce qu'elle vaut de cette place ; en route,
+ *  jamais plus que de la pire place de contact atteinte. Aucun sans route ; un pas qui ne raccourcit pas la route n'en est un
+ *  que vers une place qui vaut mieux que la sienne, et jamais vers une cible au tir retenu (`tirsRetenus`). */
+export const approcheDe = (ia: Choix, target: Combatant, atk: (place?: Pt) => number): Candidate[] => {
   const approche = approcheVers(ia, target);
   if (!approche) return [];
   const porte = approche.parLesPortes && gesteVersLaPorte(ia, approche, target);
-  if (porte) return [{ action: porte, kind: 'deplacement', utility: atk - ia.Weff.approachDist * (approche.vers(ia.hereKey) ?? 0), targetId: target.id, coord: porte.kind === 'deplacement' ? porte.to : ia.pos }];
+  if (porte) return [{ action: porte, kind: 'deplacement', utility: atk() - ia.Weff.approachDist * (approche.vers(ia.hereKey) ?? 0), targetId: target.id, coord: porte.kind === 'deplacement' ? porte.to : ia.pos }];
   const ici = approche.vers(ia.hereKey);
   const valeur = (place: Pt, reste: number) => positionValue(ia, place, target) - ia.Weff.approachDist * reste;
-  return pasVers(ia, target, approche)
+  const pas = pasVers(ia, target, approche)
     .map(({ action, arrivee, reste, mouvement }) => ({ action, arrivee, reste, mouvement, vaut: valeur(arrivee, reste) }))
-    .filter(({ reste, vaut }) => ici === undefined || reste < ici || vaut > valeur(ia.pos, ici))
-    .map(({ action, arrivee, mouvement, vaut }) => ({ action, kind: 'deplacement', utility: atk + vaut, targetId: target.id, coord: arrivee, mouvement }));
+    .filter(({ reste, vaut }) => ici === undefined || reste < ici || (!ia.tirsRetenus.includes(target) && vaut > valeur(ia.pos, ici)))
+    .map((p) => ({ ...p, frappe: !ia.isShooterOrCaster && withinMelee(ia, p.arrivee, target) ? atk(p.arrivee) : undefined }));
+  const enRoute = Math.min(atk(), ...pas.flatMap(({ frappe }) => frappe ?? []));
+  return pas.map(({ action, arrivee, mouvement, vaut, frappe }) => ({ action, kind: 'deplacement', utility: (frappe ?? enRoute) + vaut, targetId: target.id, coord: arrivee, mouvement }));
 };
 export const tourDesInvocations = (ia: Choix, auteur: Combatant): number => (ia.invocations.length ? effectSourcesOf(auteur, ia.resolveTrapping, undefined, ia.cat) : []).flatMap(({ effects }) => effects.filter((e) => e.on === 'invocation'))
   .reduce((n, { flow }) => n + ia.invocations.reduce((m, c) => m + valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'victime', flow }] }, auteur, [c], ia.evaluationDuGeste), 0), 0);
@@ -253,5 +245,5 @@ export const attackableNow = (ia: Choix, t: Combatant): boolean =>
   || ia.ciblesDUnSort.has(t.id);
 // Estimation d'attaque pour scorer une cible (utilité d'arme de mêlée si on en a une, sinon menace seule
 // — un caster hors de portée qui s'approche n'a pas de dégât d'arme mais score la menace/fragilité).
-export const targetUtility = (ia: Choix, t: Combatant): number =>
-  ia.meleeWeapon ? attackUtility(ia, t, { kind: 'melee', weapon: ia.meleeWeapon }) : (ia.Weff.threat * threatOf(ia, t) - acharnement(ia, t));
+export const targetUtility = (ia: Choix, t: Combatant, place?: Pt): number =>
+  ia.meleeWeapon ? attackUtility(ia, t, { kind: 'melee', weapon: ia.meleeWeapon, place }) : (ia.Weff.threat * threatOf(ia, t) - acharnement(ia, t));

@@ -123,8 +123,8 @@ describe('le regard', () => {
     const voit = () => true;
     expect(pointVise(scene, { ...en(5, 5), size: 'moyenne' }, geant, voit, cat)).toMatchObject({ size: 'monstrueuse' });
     const homme = pose(scene, en(9.4, 9.4)), derriere = pose(scene, en(10.7, 9.6));
-    expect(couvertDuCoup(scene, { pos: homme.pos! }, { pos: derriere.pos! }, () => 'imparfaite', cat)).toBe('none');
-    expect(couvertDuCoup(scene, { pos: pose(scene, en(9.6, 11)).pos! }, { pos: pose(scene, en(10.5, 9.6)).pos! }, () => 'imparfaite', cat)).toBe('totale');
+    expect(couvertDuCoup(scene, { pos: homme.pos! }, { pos: derriere.pos! }, cat)).toBe('none');
+    expect(couvertDuCoup(scene, { pos: pose(scene, en(9.6, 11)).pos! }, { pos: pose(scene, en(10.5, 9.6)).pos! }, cat)).toBe('totale');
   });
 
   it('s’arrête à la fumée, traversée, dedans ou devant', () => {
