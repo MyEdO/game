@@ -11,14 +11,11 @@ import { puce, boutonDeGeste } from '../elements';
 import type { Choix, Element, Entite, Plan, PionDuPlan, PointDuPlan, Ton } from '../elements';
 
 /** Le nom du mode `m` d'un trajet, et l'allure de l'attelage qui le fait, la machine qu'on pousse ou le bateau de la compagnie. */
-const nomDuMode = (m: TrajetEnVue['modes'][number]): string => {
+export const nomDuMode = (m: TrajetEnVue['modes'][number]): string => {
   const allure = m.allure === null ? m.rythme && t('ecran.bien.vapeurForcee') : allureLabel(m.allure);
   if (m.aSoi) return t('ecran.carte.aSoi', { mode: m.mode.nom });
   return allure ? t('ecran.carte.allure', { mode: m.mode.nom, allure: allure.toLowerCase() }) : m.mode.nom;
 };
-
-/** Ce que le mode `m` ajoute à l'id de son véhicule, pour un hôte qui nomme chaque choix : l'allure ou le rythme forcé. */
-export const conduiteDuMode = ({ allure, rythme }: TrajetEnVue['modes'][number]): string | null => allure ?? (rythme ? `vapeur-${rythme}` : null);
 
 /** Le mode `m` d'un trajet en clair : son nom (`nomDuMode`), la vitesse d'un véhicule possédé et le Test de sa machine, ses jours de route, les vivres qui y manquent et le prix de son passage. */
 export const libelleDuMode = (m: TrajetEnVue['modes'][number], cat: Catalogue): string =>
@@ -32,7 +29,7 @@ const DESSIN_DE_L_ORDRE = { embusquer: 'scenario/embuscade', reperer: 'action/vi
 const departDuTrajet = (tr: TrajetEnVue, cat: Catalogue): Choix => ({
   type: 'choix', id: tr.route, ton: 'neutre', focus: false, refus: null, libelle: libelleDeDistance(tr.distance),
   valeurs: [...tr.modes.map((m) => ({
-    ...boutonDeGeste(m.allure === 'pas' || !conduiteDuMode(m) ? m.mode.id : `${m.mode.id}/${conduiteDuMode(m)}`, libelleDuMode(m, cat), m.geste, humanizeRefus(m.refus, cat), m.donne),
+    ...boutonDeGeste(m.id, libelleDuMode(m, cat), m.geste, humanizeRefus(m.refus, cat), m.donne),
     sur: tr.destination, dessin: m.mode.icone, couple: { rubrique: nomDuMode(m), valeur: [dureeDuMode(tr, m), ...(m.epreuve && m.kmh ? [t('ecran.bien.kmh', { kmh: m.kmh.toLocaleString('fr') }), epreuveDeRoute(m.epreuve, cat)] : [])].filter(Boolean).join(' · ') },
     ...(m.prix && { prix: formatMoney(m.prix) }),
     ...(m.classes.length && { classes: m.classes.map((c) => ({ ...boutonDeGeste(c.id, c.nom, c.geste, humanizeRefus(c.refus, cat)), prix: formatMoney(c.prix) })) }),

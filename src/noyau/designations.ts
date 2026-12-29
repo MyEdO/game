@@ -99,7 +99,7 @@ import { seaActivitiesCatalog } from './seaActivities';
 import { catalogEntryOf } from '../engine/articles';
 import { objetsPrevus } from './objetPrevu';
 import { affichesLues } from './compagnieRejointe';
-import { candidatsDuDepart, idsAAcheter, preparatifsAAcheter } from './preparerLeDepart';
+import { candidatsDuDepart, idsAAcheter, modesDuDepart, preparatifsAAcheter } from './preparerLeDepart';
 import { libelleDeLaRepartition, lignesDAchat } from './merchantFlow';
 import { bulkCarriers } from './carriers';
 import { offresDeCargaison } from './cargaison';
@@ -270,6 +270,8 @@ export type IdDeFaveur = string;
 /** Un préparatif du départ que le groupe prépare (`Jeu.preparation`) dont une unité au moins s'achète à son lieu, par son id
  *  (`idDuPreparatif`), ou tous (`TOUT`). MyEdO/game#5602 */
 export type IdDePreparatif = string;
+/** Une façon de prendre la route du départ que le groupe prépare (`modesDuDepart`) : son mode, et l'allure ou le bateau à lui qui la fait. MyEdO/game#6516 */
+export type IdDeModeDuDepart = string;
 /** Quelqu'un prêt à partir au lieu du groupe pour le poste qu'il cherche (`candidatsAuPoste`). MyEdO/game#5602 */
 export type IdDeCandidat = string;
 /** Une affiche de recrutement que lit le groupe (`affichesLues`), par sa compagnie et son poste. MyEdO/game#5602 */
@@ -754,6 +756,10 @@ export const DESIGNATIONS = {
   IdDePreparatif: {
     mot: 'id de préparatif', lire: (s) => idsAAcheter({ ...s, catalogue: catalogueDu(s) }),
     nom: (s) => indexe(preparatifsAAcheter({ ...s, catalogue: catalogueDu(s) }), (p) => p.id, (p) => p.objets[0] ?? null),
+  },
+  IdDeModeDuDepart: {
+    mot: 'id de mode du départ', lire: (s) => ids(modesDuDepart({ ...s, catalogue: catalogueDu(s) })),
+    nom: (s) => indexe(modesDuDepart({ ...s, catalogue: catalogueDu(s) }), (m) => m.id, (m) => m.mode.nom),
   },
   IdDAffiche: {
     mot: 'id d’affiche', lire: (s) => ids(affichesLues(s)),

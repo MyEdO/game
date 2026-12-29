@@ -62,6 +62,7 @@ import type {
   IdDAffiche,
   IdDeRumeurACeder,
   IdDeCandidat,
+  IdDeModeDuDepart,
   IdDePreparatif,
   IdDeSorteDeContact,
   CleDeCible,
@@ -297,6 +298,8 @@ export interface ChoixDesFenetres {
   preparatifs: {
     /** Ce qui manque d'un préparatif, ou de tous, acheté aux étals du lieu. MyEdO/game#5602 */
     acheter: IdDePreparatif;
+    /** Comment le groupe prend la route : à pied, un passage à payer, son bateau. MyEdO/game#6516 */
+    mode: IdDeModeDuDepart;
     /** L'argent gardé au cas où, en sous de cuivre. MyEdO/game#5602 */
     epargne: number;
     /** Le poste de la route que nul ne tient, à pourvoir, ou `null` : le matériel. MyEdO/game#5602 */
@@ -430,7 +433,7 @@ export const CHOIX_DES_FENETRES = {
   // La bourse, la cale et les porteurs du groupe sont au siège du monde.
   port: marche,
   marcheDeTerre: marche,
-  preparatifs: { acheter: figeParLeMonde, epargne: reprenableParLeMonde, poste: reprenableParLeMonde, engager: figeParLeMonde, paie: reprenableParLeMonde, epingler: reprenableParLeMonde },
+  preparatifs: { acheter: figeParLeMonde, mode: reprenableParLeMonde, epargne: reprenableParLeMonde, poste: reprenableParLeMonde, engager: figeParLeMonde, paie: reprenableParLeMonde, epingler: reprenableParLeMonde },
   ecranDuLieu: { entrer: clotParLeMonde, jouer: reprenableParLeMonde, rejoindre: reprenableParLeMonde, engager: reprenableParLeMonde, refuser: reprenableParLeMonde, offrir: reprenableParLeMonde, quitter: reprenableParLeMonde, acheterLaRumeur: figeParLeMonde, payerDUneFaveur: figeDuHeros, cederLaRumeur: figeParLeMonde },
   creation: { jouer: reprenable, renommer: reprenable },
 } as const satisfies { [F in FenetreAChoix]: { [A in AxeDe<F>]: DeclarationDuChoix } };

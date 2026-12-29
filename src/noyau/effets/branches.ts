@@ -101,7 +101,7 @@ export function ouvrirLeTestDuFlow(
 ): boolean {
   const { catalogue } = get();
   const manque = Object.entries(desDuTestSocial(node.test, catalogue)).find(([cle]) => !(cle in des));
-  if (!manque) return openSkillTest(get, set, node.test, cc, node.reussite, node.echec, { ...qui, ...(porteur !== undefined ? { porteur } : {}), des });
+  if (!manque) return openSkillTest(get, set, node.test, cc, node.reussite, node.echec, { ...qui, ...(porteur !== undefined ? { porteur } : {}), ...(label === t('eff.titreDeFlux') ? {} : { flowLabel: label }), des });
   const impose = qui.actorId ? porteurParId(get(), qui.actorId) : undefined;
   if ((qui.actorId && !impose) || !preparerLeTestDuPorteur(get(), node.test, cc, { ...qui, porteur }, catalogue, { impose })) return false;
   const [cle, spec] = manque as [keyof DesDuTestSocial, DiceSpec];

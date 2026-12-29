@@ -171,7 +171,17 @@ import { FORMULES_DES_MARCHES, devisDeLAchat, type FenetreDuMarche } from './car
 import { bulkCarriers, vueDuMarche } from './carriers';
 import { carrierFreeEnc, nomDeLaCargaison, type CargoLot } from '../engine/cargo';
 import { affichesLues, gestesAupresDesCompagnies, peutSOffrir, type GesteAupresDUneCompagnie } from './compagnieRejointe';
-import { afficheDuDepart, bornesDeLEpargne, candidatsDuDepart, epargneDuGroupe, postesARecruter, preparatifsAAcheter, TOUT } from './preparerLeDepart';
+import {
+  afficheDuDepart,
+  bornesDeLEpargne,
+  candidatsDuDepart,
+  epargneDuGroupe,
+  modeChoisi,
+  modesDuDepart,
+  postesARecruter,
+  preparatifsAAcheter,
+  TOUT,
+} from './preparerLeDepart';
 import { gestesDeRumeur, type GesteDeRumeur } from './passageDesRumeurs';
 import { entreesDuLieu, refusDEntrerAuPoint, refusDeJouerLaCompagnie } from './lieuFlow';
 import { gestesOfferts } from './creation/vueDeLaCreation';
@@ -1043,6 +1053,7 @@ export const OUVERTS_DU_CHOIX = {
       const achetables = preparatifsAAcheter({ ...s, catalogue: cat });
       return achetables.length ? [...achetables.map((p) => ouverte(p.id, p.objets[0])), ouverte(TOUT, garanti(libelleDuLitteral(TOUT), TOUT, 'libellé du tout'))] : [];
     }),
+    mode: reglage('preparatifs', 'mode', (s, _pid, cat) => modesDuDepart({ ...s, catalogue: cat }).map((m) => ouverte(m.id, m.mode.nom, m.refus)), (s, _pid, cat) => modeChoisi({ ...s, catalogue: cat })?.id ?? null),
     poste: reglage('preparatifs', 'poste', (s, _pid, cat) => [
       ouverte(null, garanti(libelleDuLitteral(null), 'aucun', 'libellé d’aucun')), ...postesARecruter({ ...s, catalogue: cat }).map((p) => ouverte(p.id, p.nom)),
     ], (s) => s.preparation?.poste ?? null),

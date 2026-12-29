@@ -28,6 +28,7 @@ import { appliquerIssueActivite } from './activityIssue';
 import { ouvrirLeBanc } from './banc.testkit';
 import { conditionCtxDe } from './bourseFlow';
 import { trajetsDepuis } from './carteEnVue';
+import { departEnVue } from './preparerLeDepart';
 import { engage } from './creation/engagement.testkit';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -147,6 +148,19 @@ describe('un bateau à quai est un mode de la route (Lustria 86 l.72 ; Lustria 8
     expect(refusDeNaviguer(etat(o), c, sien(o, 'galere'))).toEqual({ motif: 'equipageSousLeMinimum', n: 1, minimum: 6 });
     partir(o, c, GALERE, 'galere');
     expect([etat(o).refus?.raison, etat(o).tourDeCampagne!.ordres[c]]).toEqual([{ motif: 'equipageSousLeMinimum', n: 1, minimum: 6 }, undefined]);
+  });
+
+  it('les préparatifs du départ laissent choisir le sien, ferment de sa raison celui qui manque de bras, et partent sur le choisi (MyEdO/game#6516)', () => {
+    const { o, c } = aQuai([coqueDe(CANOT, 'canot'), coqueDe(GALERE, 'galere')]);
+    auSiege(o, 'ouvrirLesPreparatifs', [ROUTE, 'pied']);
+    const voyage = () => garanti(departEnVue(etat(o)), ROUTE, 'départ en préparation').voyage;
+    expect(voyage().modes.map((m) => [m.id, m.refus])).toEqual([['pied', null], [`${CANOT}/canot`, null], [`${GALERE}/galere`, { motif: 'equipageSousLeMinimum', n: 1, minimum: 6 }]]);
+    expect(voyage().choisi?.id).toBe('pied');
+    auSiege(o, 'fenetreChoisir', ['preparatifs', 'mode', `${CANOT}/canot`]);
+    expect([voyage().choisi?.id, voyage().jusqua]).toEqual([`${CANOT}/canot`, null]);
+    auSiege(o, 'fenetreValider', ['preparatifs']);
+    resoudreLeTour(o);
+    expect(trajet(o, c)?.bateau).toBe('canot');
   });
 });
 

@@ -2,6 +2,7 @@
  *  joue face à la patronne. MyEdO/game#7967 */
 import { describe, expect, it } from 'vitest';
 import { enScene } from '../../../src/hote/enScene';
+import { preparatifsEnScene } from '../../../src/hote/preparatifsEnScene';
 import { jouerLesGestesAttendus } from '../../../src/hote/rencontre';
 import { bourseDeLaCompagnie, placeById, toBrass, trajetsDepuis } from '../../../src/noyau';
 import { partie } from '../skeggi';
@@ -117,6 +118,11 @@ describe('les gens de Skeggi', () => {
     const modes = trajetsDepuis(s(), s().worldMap!, placeById(s().worldMap!, lieu.id)!).flatMap((t) => t.modes.filter((m) => m.aSoi));
     expect(modes.length, 'les traversées du lac').toBeGreaterThan(0);
     expect(modes.map((m) => [m.prix, m.refus])).toEqual(modes.map(() => [null, null]));
+    const { geste } = trajetsDepuis(s(), s().worldMap!, placeById(s().worldMap!, lieu.id)!).flatMap((t) => t.modes).find((m) => m.geste.verbe === 'ouvrirLesPreparatifs' && !m.aSoi)!;
+    s().ouvrirLesPreparatifs(...geste.args as Parameters<ReturnType<typeof s>['ouvrirLesPreparatifs']>);
+    const voyage = () => preparatifsEnScene(s())!.besoins.find((b) => b.id === 'voyage')!;
+    expect([voyage().dit, voyage().gestes.map((g) => g.libelle)]).toEqual([expect.stringMatching(/^Une place à bord/), [expect.stringMatching(/^Votre barque .* rien à payer$/)]]);
+    s().fenetreFermer('preparatifs');
     flow({ type: 'ops', on: 'navire', ops: [{ op: 'wounds', amount: 7, ignoreTB: true, ignoreAP: true }] });
     const { current, max } = bateau().wounds!;
     expect(current).toBeLessThan(max);
