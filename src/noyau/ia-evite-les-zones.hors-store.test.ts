@@ -6,6 +6,12 @@ import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { testScene } from '../scenes/test-fixture';
 import type { Flow } from '../engine/flowCore';
 import type { BattleZone } from './monde/zones';
+import { cleCase } from './monde/ai/frappe';
+import { applyCast } from './combat/resolutionDuSort';
+import { PASSE } from './laissezPasser.testkit';
+import { drFixe } from '../engine/tests.testkit';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
 
 const HAUTEUR = testScene().dimensions.h;
 const brule = (amount: number): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount, ignoreTB: true, ignoreAP: true }] } });
@@ -40,6 +46,25 @@ describe('l’IA de mêlée devant une zone qui blesse', () => {
   });
   it('elle en sort', () => {
     expect(quatreTours({ x: 8, lignes: [5], mal: 2 }).cases[0]).toBeLessThan(8);
+  });
+  // LDB 48 l.147-149
+  it('elle ne s’arrête pas là où une comète va tomber', () => {
+    const tour = (annoncee: boolean) => {
+      const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
+      const { getState: jeu, setState } = banc, { H, E } = heroFaceAUnEnnemi(banc, testScene());
+      reluDans(jeu, H).pos = { x: 2, y: 5 };
+      reluDans(jeu, H).characteristics.initiative = 60;
+      reluDans(jeu, E).pos = { x: 8, y: 5 };
+      const comete = garanti(entreeDe('spells', 'comete-de-cassandora', jeu().catalogue), 'comete-de-cassandora', 'sort');
+      if (annoncee) applyCast(jeu, setState, PASSE, reluDans(jeu, H), [], comete, { cast: true, roll: 13, target: 85, sl: drFixe(0), isCritical: false, isFumble: false }, true, undefined, { pose: { centre: { x: 4, y: 5 }, cases: [{ x: 4, y: 5 }] } });
+      const dessous = jeu().battle!.zones?.[0]?.tiles ?? [];
+      jouerLeTourDeLIA(banc, H.id, E.id);
+      return { dessous: dessous.map(cleCase), arrivee: reluDans(jeu, E).pos! };
+    };
+    const [sousElle, temoin] = [tour(true), tour(false)];
+    expect(sousElle.dessous).toContain(cleCase(temoin.arrivee));
+    expect(sousElle.dessous).not.toContain(cleCase(sousElle.arrivee));
+    expect(sousElle.arrivee.x).toBeLessThan(8);
   });
   it('témoin : celle qui ne se voit pas la prend', () => {
     expect(quatreTours({ x: 5, lignes: [3, 4, 5, 6, 7], mal: 5, enVue: false }).perdues).toBeGreaterThan(0);

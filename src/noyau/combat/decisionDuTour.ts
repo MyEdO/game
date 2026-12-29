@@ -5,7 +5,7 @@ import type { Combatant } from '../../engine/types';
 import { type BattleState, type GesteDeSuite, tourEnCoursDe } from '../etat';
 import { type AiCandTrace, consumeAiRanking } from '../monde/ai/candidats';
 import { type DecisionDeLIA, type EnemyAction, type EnemyTurnInput, nouveauMemoDeLaDecision } from '../monde/ai/contrat';
-import { decisionNotee } from '../monde/ai';
+import { decisionNotee, malDuChemin } from '../monde/ai';
 import { sortDeLAction } from '../monde/ai/frappe';
 import type { MoveEnv, Pt } from '../monde/path';
 import { barrieresATest, casesDeLaZdE, clampZoneTiles, zonesEnJeu } from '../monde/zones';
@@ -355,8 +355,12 @@ function jouerLeDeplacement(d: DecisionDuTour, action: ActionDe<'deplacement'>):
   const marche = plan.kind === 'deplacement' ? plan : action;
   const cible = inBattleId(battle, marche.thenTargetId);
   const refusee = !!cible && !!tourEnCoursDe(battle, acteur.id)?.ciblesRefusees?.includes(cible.id);
-  const charge = contourne && cible ? attackPlan(get, acteur, cible) : undefined;
-  const detourne = charge?.kind === 'charge' && eprouveUneBarriere(get, acteur, geom, [acteur.pos!, ...charge.path]);
+  const charge = (contourne || input.zones?.length) && auContact && cible ? attackPlan(get, acteur, cible) : undefined;
+  const elan = charge?.kind === 'charge' ? charge.path : undefined;
+  const detourne = !!contourne && !!elan && eprouveUneBarriere(get, acteur, geom, elan);
+  // La Charge arrive au plus court : elle ne se joue pas là où elle blesse plus que la place décidée.
+  const blessante = !!elan?.length && malDuChemin(input, elan) > malDuChemin(input, cheminDuDeplacement(scene, battle, geom, acteur.pos!, marche.to, catalogue, { env: contourne, enCourse: true }) ?? [acteur.pos!, marche.to]);
+  if (blessante) return annoncerLeDeplacement(d, action.to, { thenTargetId: action.thenTargetId });
   if (allure !== 'course' && auContact && !detourne && !action.fuite && !marche.versLeBut && cible && !refusee && !refusDeCharge(scene, battle, acteur, catalogue)) {
     armerLaSuite(get, set, acteur, { kind: 'frappe', cibleId: cible.id, charge: true }, TEMPO.aimTelegraph);
     return;

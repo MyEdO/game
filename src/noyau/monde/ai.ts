@@ -31,6 +31,8 @@ import { isFrenzied } from '../../engine/psychology';
 import type { EnemyTurnInput, EnemyAction, DecisionDeLIA } from './ai/contrat';
 import { cleCase, combattantsDeLaDecision, permisSousPriereImposee, coqueQuiSePerd } from './ai/frappe';
 import type { Choix } from './ai/etapes';
+import { malDuTrajet, zonesEnVue } from './ai/perils';
+import type { Pt } from './path';
 import { type Candidate, argmax, SANS_L_ACTION, tracerLeClassement, DU_MOUVEMENT } from './ai/candidats';
 import { threatOf, noter, forced, imposer } from './ai/lecture';
 import { situationDe, arsenalDe, moyensDe, choixDe } from './ai/montee';
@@ -64,6 +66,12 @@ export const chooseEnemyAction = (input: EnemyTurnInput): EnemyAction => decisio
 /** La décision d'un ennemi pour son tour (`DecisionDeLIA`). Pure et déterministe. */
 export const decisionNotee = (input: EnemyTurnInput): DecisionDeLIA =>
   surFichesFigees([input.enemy, ...combattantsDeLaDecision(input)], () => decider(input));
+/** Ce que coûtent à l'acteur d'`input` les zones en vue s'il suit `chemin`, sa case d'abord. */
+export function malDuChemin(input: EnemyTurnInput, chemin: readonly Pt[]): number {
+  if (!input.zones?.length) return 0;
+  const ia = situationDe(input), { traversee, round } = malDuTrajet(ia, zonesEnVue(ia), chemin, chemin[chemin.length - 1]);
+  return traversee + round;
+}
 /** Compte à chaque candidat sur les siens (`appui`) la menace de la cible de la meilleure attaque de `permis`. */
 function compterLesAppuis(ia: Choix, permis: readonly Candidate[]): void {
   const visee = argmax(permis.filter((c) => !c.appui && ia.adversaires.some((h) => h.id === c.targetId)))?.targetId;
