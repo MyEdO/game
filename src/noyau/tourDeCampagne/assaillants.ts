@@ -21,7 +21,7 @@ export const lancerLesAssaillants = (set: SetFn, id: IdDeCompagnie, bande: Bande
 
 /** Met sur pied les assaillants de chaque trajet du tour, une compagnie sans lieu ni faction (`Compagnie.garde`), ses hommes en nombre,
  *  ou en fiches sous leurs gabarits (`engagerEnFiche`), et révèle leur rencontre sur sa route, à la minute du tour (`poserLesRencontres`) ; rend vrai s'il y en a. DSLF 113 */
-export function poserLesAssaillants(get: Get, set: Set): boolean {
+export function poserLesAssaillants(get: Get, set: SetFn): boolean {
   const attaques = Object.entries(get().tourDeCampagne!.trajets).flatMap(([id, tr]) => (tr?.assaillants ? [{ id, route: tr.route, bande: tr.assaillants }] : []));
   for (const { id, route, bande } of attaques) {
     const { catalogue, gameTime } = get();
