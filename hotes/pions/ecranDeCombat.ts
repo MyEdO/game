@@ -30,10 +30,11 @@ import { defilerAuPied } from '../kit/listes';
 import { poserLesInsecables } from '../kit/survols';
 import { combatAutomatique } from './cadence';
 import { idDuRang, montrerLaZone, poserLaMain, RANGS_A_JOUER, retirerLaMain } from './mainDuJoueur';
+import { offrirLesPortes, porterLesOffresDuChamp } from './offresDuChamp';
 import { auDoigt, encore, montrerLaCase } from './toucherDesCases';
 import { cleDuJeu } from '../../src/hote/fenetreDeCombat';
 import { libelleDeLaSource, redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
-import { deploiementEnVue, portesDuTour, solDuTourEnVue, type CombattantProjete, type SolDuTourEnVue, type ViseeDuSol } from '../../src/hote/projection';
+import { deploiementEnVue, solDuTourEnVue, type CombattantProjete, type SolDuTourEnVue, type ViseeDuSol } from '../../src/hote/projection';
 import { esc, jauge, plaque, portrait, rondsDuZoom, ruban } from '../kit/kit';
 import { reconnaitreLesGestes, zoomDuChamp } from '../kit/gestes';
 import { poserLeDialogue } from '../kit/pose';
@@ -656,7 +657,7 @@ function brancherLesClics(ecran: HTMLElement, vie: AbortSignal) {
   branches.add(ecran);
   // Un second toucher parti trop vite ne joue pas ce que la main vient de poser sous le doigt.
   ecran.addEventListener('click', (ev) => {
-    if (ev.detail > 0 && enCours?.scene === ecran && (ev.target as Element).closest('.main [data-jeu]') && performance.now() - enCours.mainPosee < TEMPS_DE_VOIR_MS) ev.stopPropagation();
+    if (ev.detail > 0 && enCours?.scene === ecran && (ev.target as Element).closest(':is(.main, .pastilles-entite) [data-jeu]') && performance.now() - enCours.mainPosee < TEMPS_DE_VOIR_MS) ev.stopPropagation();
   }, { capture: true });
   ecran.addEventListener('click', (ev) => {
     if (enCours?.scene === ecran) cliquer(ev);
@@ -991,7 +992,7 @@ function viserLeSol(ev: MouseEvent | null) {
   const pion = ev && (ev.target as Element).closest<HTMLElement>('.pion.camp-ennemi:not(.gisant)');
   let visee: ViseeDuSol | null = null;
   r.vise = ev && pointSous(ev);
-  if (r.tour && r.vise && !(ev!.target as Element).closest('.porte-du-tour')) visee = r.tour.viser(r.vise, libre.coupe());
+  if (r.tour && r.vise && !(ev!.target as Element).closest('.porte-du-tour, .pastilles-entite')) visee = r.tour.viser(r.vise, libre.coupe());
   if (pion && visee?.genre !== 'zone') visee = r.tour?.approcher(pion.dataset.id!) ?? null;
   libre.viser($('.plateau'), visee?.genre === 'chemin' && visee.jeu && !pion && ev && auDoigt(ev) ? { ...visee, mots: encore(visee.mots) } : visee);
   if (visee?.jeu && !pion) champ.dataset.jeu = JSON.stringify(visee.jeu);
@@ -1052,26 +1053,6 @@ function suivreLeCurseur(champ: HTMLElement) {
   });
 }
 
-/** Ce qu'une porte offerte couvre de part et d'autre de son mur (m). */
-const EPAISSEUR_DE_PORTE_M = 0.9;
-
-/** Offre au clic du plateau chaque porte du bâti que le mobile du tour touche (`portesDuTour`). */
-function offrirLesPortes(etat: Parameters<typeof portesDuTour>[0]) {
-  for (const { libelle, geste: { verbe, args }, x, y, largeurM, angle } of portesDuTour(etat)) {
-    const sol = plateau!;
-    const [px, py] = sol.centre(x, y, 1, 0);
-    const auMetre = (sol.centre(x + 1, y, 1, 0)[0] - px) / sol.terrain.metresParCase;
-    const el = document.createElement('button');
-    el.type = 'button';
-    el.className = 'porte-du-tour';
-    el.dataset.jeu = JSON.stringify({ type: verbe, args });
-    el.title = libelle;
-    el.setAttribute('aria-label', libelle);
-    Object.assign(el.style, { left: `${px}px`, top: `${py}px`, width: `${largeurM * auMetre}px`, height: `${EPAISSEUR_DE_PORTE_M * auMetre}px`, rotate: `${angle}rad` });
-    $('.pions').append(el);
-  }
-}
-
 /** Offre au clic du plateau, le temps du déploiement (`deploiementEnVue`), ceux que le joueur place et les cases de celui qu'il tient. */
 function offrirLeDeploiement(v: Vivant) {
   const enVue = deploiementEnVue(v.partie.partie.etat(), v.tenu);
@@ -1118,7 +1099,8 @@ function rattraper() {
     if (!$('.main').querySelector('[data-jeu]')) r.mainPosee = performance.now();
     const { jeteurs, aRetenir } = poserLaMain($('.plateau'), $('.chrome-du-combat'), $('.main'), v.partie, v.panneau, v.refus, v.dessins, v.retenue, v.barre.liste ?? v.barre.onglet ?? undefined, v.barre.garnie);
     v.aRetenir = aRetenir;
-    offrirLesPortes(v.partie.partie.etat());
+    offrirLesPortes($('.pions'), plateau!, v.partie.partie.etat());
+    porterLesOffresDuChamp($('.main'), $('.pions'), plateau!, v.partie.partie.etat(), pionsDu(r.vus.pas!));
     offrirLeDeploiement(v);
     if (plateau!.libre) porterLeTour(solDuTourEnVue(v.partie.partie.etat()));
     // Lors d'une réaction, le héros qui se défend n'est pas le personnage qui joue son tour.
@@ -1735,7 +1717,7 @@ function cliquer(ev: MouseEvent) {
     r.vivant!.tenu = pris;
     return offrirLeDeploiement(r.vivant!);
   }
-  const presse = cible.closest<HTMLElement>('.main #barre :is([data-a="onglet"], [data-element="choix"], [data-element="liste"])');
+  const presse = cible.closest<HTMLElement>(':is(.main #barre, .pastilles-entite) :is([data-a="onglet"], [data-element="choix"], [data-element="liste"])');
   if (presse) {
     const { barre } = r.vivant!;
     const { k, id } = presse.dataset;

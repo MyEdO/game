@@ -178,6 +178,24 @@ const SIGNES_D_UNE_LIGNE = 16;
 /** Une offre de la barre : un bouton, ou le choix d'une offre par candidat, qui se dessine une fois à sa place. */
 type OffreDeLaBarre = Bouton | Choix;
 
+/** Les offres `offres` du champ, par l'entité qui les porte (`Bouton.sur`) : celle qui n'y a qu'un candidat le joue, celle
+ *  qui en a plusieurs les ouvre en liste, les siens seuls. */
+function offresDuChamp(offres: readonly OffreDeLaBarre[]): Map<string, OffreDeLaBarre[]> {
+  const parEntite = new Map<string, OffreDeLaBarre[]>();
+  const porter = (sur: string, o: OffreDeLaBarre) => parEntite.set(sur, [...parEntite.get(sur) ?? [], o]);
+  for (const o of offres) {
+    if (!('valeurs' in o)) {
+      porter(o.sur!, o);
+      continue;
+    }
+    for (const sur of new Set(o.valeurs.map((b) => b.sur!))) {
+      const siens = o.valeurs.filter((b) => b.sur === sur);
+      porter(sur, siens.length > 1 ? { ...o, id: `${o.id}/${sur}`, valeurs: siens } : { ...siens[0], libelle: o.libelle, icone: o.icone });
+    }
+  }
+  return parEntite;
+}
+
 /** La mesure `libelle` de `courant` sur `max`, sa jauge dessous, à la teinte `teinte`. */
 const mesure = (libelle: string, courant: number, max: number, teinte: 'cire' | 'or' = 'cire') =>
   regle({ libelle: esc(libelle), valeur: `${courant} / ${max}`, variante: 'mesure', format: 'nombre', dessous: jauge(courant / max, { teinte, taille: 'forte' }) });
@@ -319,7 +337,7 @@ const garnitureDuTour = (g: Entite, d: DessinsDeLHote): string => {
 /** Le tour de l'actif (`combat`, MyEdO/game#7160) sur son chrome (`chromeDuCombat`) : la barre de l'actif (ses
  *  valeurs, ses emplacements rapides, ses offres rangées par place sous l'onglet ouvert, les outils du tour), son
  *  portrait et son nom ; la liste qu'une offre par candidat ouvre, l'aperçu de ce que le curseur survole (`survol` : un
- *  emplacement rapide, un candidat de la liste) ou de la cible visée, les pastilles du champ (une par candidat, sur l'entité qui le porte). L'onglet
+ *  emplacement rapide, un candidat de la liste) ou de la cible visée, les pastilles du champ (`offresDuChamp`), réunies sur l'entité qui les porte. L'onglet
  *  ouvert, ou la `garniture` d'un emplacement rapide (`garnitureDuTour`) : celui du contrôle pressé (`pressee`), l'onglet que `pressee` nomme (`onglet/<place>`), sinon le premier qui
  *  a des offres ; `enScene` : sans onglet, les offres de l'action nommées et les autres en petit, celles du champ comprises, sur une même rangée. L'adversaire qui joue n'offre que la fin du tour : sa barre ne montre que ses Blessures. */
 export function tourDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: DessinsDeLHote, { pressee, survol, garniture, enScene }: { pressee?: string; survol?: string; garniture?: Entite; enScene?: boolean } = {}): string {
@@ -359,14 +377,14 @@ export function tourDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: Dess
     `<div id="actif-portrait" data-mobile data-ancre="ancre">${visage?.type === 'portrait' ? d.portrait(visage.combattant, 'maitre') : ''}</div>`,
     `<div id="actif-nom" data-mobile data-ancre="ancre" style="--lettres:${actif.nom.length}">${nom({ texte: esc(actif.nom), cle: "nom de l'actif" })}<div class="a rubrique" data-bulle="${(actif.arme ?? []).map((p) => esc(p.valeur ?? '')).join(', ')}">${(actif.arme ?? []).map((p) => esc(p.valeur ?? '')).join(separateur())}</div></div>`,
   ].join('') : '';
-  const liste = offres.find((o): o is Choix => 'valeurs' in o && o.id === pressee);
+  const pastilles = enScene ? new Map<string, OffreDeLaBarre[]>() : offresDuChamp(aLaPlaceDe('champ'));
+  const liste = [...offres, ...[...pastilles.values()].flat()].find((o): o is Choix => 'valeurs' in o && o.id === pressee);
   const candidat = liste?.valeurs.find((b) => b.id === survol);
   const rapide = cases.findIndex((e) => e.id === survol);
   const survole = cases[rapide];
   const sort = survole?.type === 'bouton' && survole.page ? `<div id="apercu-sort" class="rapide">${apercuDuSort(survole.page, MOTS.touche(rapide + 1), 'bas')}</div>`
     : candidat?.page ? `<div id="apercu-sort" class="liste">${apercuDuSort(candidat.page, MOTS.sort, 'droite')}</div>` : '';
   const cible = z['combat.apercu']?.[0]?.page;
-  const pastilles = (enScene ? [] : aLaPlaceDe('champ')).flatMap((o) => ('valeurs' in o ? o.valeurs : [o]).map((b) => `<div class="pastille-entite" data-piece="pastille ${esc(o.libelle)}" data-mobile data-ancre="scene" data-sur="${esc(b.sur ?? '')}">${rond(d.icone(o.icone ?? ''), esc(o.libelle), gesteDuBouton(b), 'petit')}<span class="rubrique ombre">${esc(o.libelle)}</span></div>`)).join('');
   return [
     chromeDuCombat(z, d, { pressee, cede: cible !== undefined }),
     barre,
@@ -377,7 +395,8 @@ export function tourDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: Dess
     garniture ? garnitureDuTour(garniture, d) : '',
     sort,
     cible ? apercuDeLaCible(cible) : '',
-    pastilles,
+    ...[...pastilles].map(([sur, siennes]) => `<div class="pastilles-entite" data-piece="pastille ${siennes.map((o) => esc(o.libelle)).join(' ')}" data-mobile data-ancre="scene" data-sur="${esc(sur)}">${siennes.map((o) =>
+      `<div class="pastille-entite">${rond(d.icone(o.icone ?? ''), esc(o.libelle), attrs(o), 'petit', { ferme: o.refus !== null, arme: armee(o) || o.id === pressee, ...(o.refus === null ? {} : { bulle: esc(o.refus) }) })}<span class="rubrique ombre">${esc(o.libelle)}</span></div>`).join('')}</div>`),
   ].join('');
 }
 
