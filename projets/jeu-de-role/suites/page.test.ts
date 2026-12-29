@@ -65,12 +65,15 @@ describe('la page du jeu de rôle jouée au clic (MyEdO/game#5004)', () => {
     await choisir('illisible');
     expect(importe.page.textContent).toContain(t('refus.personnageIllisible'));
     await choisir(rosterExport(heros));
-    importe.clic('[data-provenance="groupe.roster"]');
+    /** Regarde Magda parmi ceux qui s'offrent au groupe. */
+    const regarder = (vue: typeof importe) => vue.clic(`.gs-rang [data-regarde$="${heros.hero.id}"]`);
+    regarder(importe);
     importe.clic(`[data-id="recruter/${heros.hero.id}"]`);
+    importe.clic(`[data-regarde="membre/${heros.hero.id}"]`);
     expect(importe.$(`[data-id="renvoyer/${heros.hero.id}"]`), 'au groupe').not.toBeNull();
 
     const autre = mesPersonnages(JEUX.find((j) => j.id !== 'barge-du-sel')!.id);
-    autre.clic('[data-provenance="groupe.roster"]');
+    regarder(autre);
     const remis: Blob[] = [];
     vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: (b: Blob) => { remis.push(b); return 'blob:perso'; }, revokeObjectURL: () => {} }));
     autre.clic(`[data-id="exporter/${heros.hero.id}"]`);
