@@ -283,6 +283,7 @@ export function eprouverLApproche(get: Get, set: SetFn, corps: readonly string[]
  *  déplacement = UN événement : deux déplacements dans le tour en laissent deux. */
 export function noteApproachMove(c: Combatant, from: Pt, to = c.pos): void {
   if (!to) return;
+  c.approcheEprouvee = undefined;
   c.approachMoves = [...(c.approachMoves ?? []), { from: { x: from.x, y: from.y }, to: { x: to.x, y: to.y } }];
 }
 
@@ -299,7 +300,9 @@ export function sealApproachMoves(get: Get, set: SetFn, c: Combatant | null | un
   const moves = c?.approachMoves;
   if (!c || !moves?.length) return false;
   c.approachMoves = undefined;
-  return moves.filter((m) => approachFearTrigger(get, set, c, m.from, m.to)).length > 0;
+  if (!moves.filter((m) => approachFearTrigger(get, set, c, m.from, m.to)).length) return false;
+  c.approcheEprouvee = true;
+  return true;
 }
 
 /** Le dé de l'étape courante, celle de `rangee` si elle est nommée, rend irrévocable le déplacement qui a mené là son acteur, seul,

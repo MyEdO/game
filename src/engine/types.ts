@@ -2155,6 +2155,8 @@ export interface Combatant {
    *  (LDB 21 l.27) : l'événement s'évalue à l'IRRÉVOCABILITÉ du déplacement (`sealApproachMoves`).
    *  Un déplacement DÉFAIT les purge. */
   approachMoves?: { from: { x: number; y: number }; to: { x: number; y: number } }[];
+  /** Ceux que son dernier déplacement a approchés ont dû leur Test : la Charge qui l'a mené ne se défait plus. LDB 21 l.27 */
+  approcheEprouvee?: true;
   /** Règle optionnelle « se fatiguer » (LDB 16 l.97) : Rounds d'effort soutenu accumulés ; à BE Rounds,
    *  Test de Résistance → échec = Exténué. Inerte tant que la règle `combat-se-fatiguer` est inactive. */
   effortRounds?: number;

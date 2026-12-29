@@ -77,7 +77,7 @@ export const REPORT_DE_COMBATTANT = {
   riderId: rencontre(REGLE), // LDB 14 l.175-187
   rangDeCombat: PERSISTE, travelRole: PERSISTE, shipRole: PERSISTE, station: PERSISTE,
   pendingFreeAttacks: rencontre(TOUR), chargedThisTurn: rencontre(TOUR), aCouru: rencontre(TOUR), chargeAvecAvantage: rencontre(TOUR),
-  approachMoves: rencontre(REGLE), // LDB 21 l.27
+  approachMoves: rencontre(REGLE), approcheEprouvee: rencontre(TOUR), // LDB 21 l.27
   freeAttacksThisTurn: rencontre(TOUR),
   freeAttacksThisRound: rencontre(TOUR),
   servisCeRound: rencontre(TOUR),

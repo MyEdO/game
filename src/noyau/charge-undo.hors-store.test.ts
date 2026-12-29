@@ -39,13 +39,10 @@ function setup(): void {
 // État d'AVANT la charge : le héros était en (2,5), Mouvement 0, sans Avantage de charge ni chargedThisTurn.
 const chargeUndo = { pos: { h: { x: 2, y: 5 }, e: { x: 7, y: 5 } }, facing: {}, movedPreAction: false, movementUsed: 0, advGained: 1, gainedAdvBefore: false, chargedBefore: false, avecAvantageBefore: false };
 const h = () => banc.getState().battle!.combatants.find((c) => c.id === 'h')!;
-/** L'approche de la Charge, qu'aucun dé n'a scellée (LDB 21 l.27). */
-const approche = () => { h().approachMoves = [{ from: { x: 2, y: 5 }, to: { x: 6, y: 5 } }]; };
 
 describe('jetAnnuler — annuler une charge (déplacement + attaque)', () => {
   it('AVANT le jet : restaure position, Mouvement, Avantage (+1 rendu) et chargedThisTurn', () => {
     setup();
-    approche();
     banc.setState({ ...attaquePosee({ attackerId: 'h', targetId: 'e', location: null, result: null, fromCharge: true, chargeUndo } as never) });
     banc.getState().jetAnnuler('cascade');
     const s = banc.getState();
@@ -57,8 +54,9 @@ describe('jetAnnuler — annuler une charge (déplacement + attaque)', () => {
     expect(attaqueEnCours(s)).toBeNull();
   });
 
-  it('l’approche scellée par un dé : refuse l’annulation (LDB 21 l.27)', () => {
+  it('un apeuré approché a dû son Test : refuse l’annulation (LDB 21 l.27)', () => {
     setup();
+    h().approcheEprouvee = true;
     banc.setState({ ...attaquePosee({ attackerId: 'h', targetId: 'e', location: null, result: null, fromCharge: true, chargeUndo } as never) });
     banc.getState().jetAnnuler('cascade');
     expect(attaqueEnCours(banc.getState())?.fromCharge).toBe(true);

@@ -270,7 +270,7 @@ const armeDuJet = (s: Jeu & Partial<CatalogueDeLaPartie>, p: AttaqueDue, actor: 
 
 /** Pourquoi l'Annuler d'avant le jet est refusé, `null` s'il est offert : la 2ᵉ frappe d'un Maniement de deux armes
  *  (LDB 10 l.767-773) ; un coup au prix payé (`AttaqueDue.suite`) ; une Charge dont la cible a répondu, ou dont
- *  l'approche est scellée par un dé (LDB 15 l.35 ; LDB 10 l.500 ; LDB 21 l.27) ; la frappe
+ *  l'approche a dû un Test (LDB 15 l.35 ; LDB 10 l.500 ; LDB 21 l.27) ; la frappe
  *  d'un héros qu'un autre conduit (`ActiveEffect.allegeance`), dont son joueur ne tient que le jet. Lu par `refusDAnnuler` et par
  *  la fenêtre (`fenetreDAttaque`). */
 export function refusDAnnulerLAttaque(s: Jeu, pa: AttaqueDue): RaisonDuRefus | null {
@@ -279,6 +279,6 @@ export function refusDAnnulerLAttaque(s: Jeu, pa: AttaqueDue): RaisonDuRefus | n
   if (pa.suite) return { motif: 'coupEngage' };
   const attaquant = inBattleId(s.battle, pa.attackerId);
   if (attaquant && campDeNature(attaquant) === 'groupe' && effetAgissant(attaquant, 'allegeance')) return { motif: 'pasLaMain', qui: nomDe(attaquant) };
-  if (pa.fromCharge && !(pa.chargeUndo && attaquant?.approachMoves)) return { motif: 'chargeEngagee' };
+  if (pa.fromCharge && (!pa.chargeUndo || attaquant?.approcheEprouvee)) return { motif: 'chargeEngagee' };
   return null;
 }
