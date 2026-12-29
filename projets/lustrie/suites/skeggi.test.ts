@@ -7,6 +7,7 @@ import {
   effectifDeLaCompagnie,
   entreeDe,
   exporterLaSauvegarde,
+  flowFromEffects,
   idDeLieuSchema,
   lireSave,
   orDeLaPartie,
@@ -319,7 +320,7 @@ describe('la fin d’une affaire passe la séance', () => {
     let x = leGroupeALaTour();
     const heros = () => x.partie.etat().party[0]!;
     try {
-      x.partie.envoyer({ type: 'fixerLAmbition', args: ['rentrer-riche', heros().id] } as never);
+      x.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'revealClue', indiceId: 'pierre-rentrer-riche' }, { type: 'poserAmbition', ambitionId: 'rentrer-riche' }]) });
       expect(prendreLaChasse(x, x.partie.etat().compagnieDuGroupe)).toBeNull();
       x = rechargerAvec(x, (data) => ({
         ...data, party: data.party.map((h, k) => (k ? h : { ...h, items: h.items!.map((i, j) => (j ? i : { ...i, grief: griefDeLOr(data.gameTime) })) })),

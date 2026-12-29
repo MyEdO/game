@@ -126,6 +126,26 @@ describe('intégration store — un héros ne peut pas FINIR sur la case d\'un e
     }
   });
 
+  it('Engagé avec la cible seule, hors d\'Allonge : le clic la rejoint sans Charge ; Engagé avec un autre, il refuse', () => {
+    const { H, enemies } = setup();
+    const [E, autre] = enemies;
+    enemies.slice(1).forEach((e) => (e.dead = true));
+    H.pos = { x: 6, y: 10 };
+    E.pos = { x: 8, y: 10 };
+    donnerUnTourNeuf(banc, H.id);
+    const hero = inBattleId(banc.getState().battle!, H.id)!;
+    hero.engagedWith = [E.id];
+    E.engagedWith = [hero.id];
+
+    const plan = attackPlan(banc.getState, hero, E);
+    expect(plan).toMatchObject({ kind: 'deplacementEtAttaque', dest: { x: 7 } });
+
+    autre.dead = false;
+    hero.engagedWith = [E.id, autre.id];
+    autre.engagedWith = [hero.id];
+    expect(attackPlan(banc.getState, hero, E)).toEqual({ kind: 'bloque', reason: { motif: 'desengageAvantDeRejoindre' } });
+  });
+
   it('computeRunReach exclut AUSSI la case de l\'ennemi plus petit (même invariant moveEnv/noStop que la Marche)', () => {
     const { H, enemies } = setup();
     const E = enemies[0];

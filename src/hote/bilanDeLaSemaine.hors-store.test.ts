@@ -1,5 +1,6 @@
 /** LE BILAN DE LA SEMAINE ET SES MOMENTS (MyEdO/game#7875, `bilanDeLaSemaine.ts`, `momentsDeLaSemaine.ts`) : une phrase par fait, au joueur, et des comptes dont chaque ligne nomme sa cause. */
 import { describe, expect, it } from 'vitest';
+import { toBrass } from '../engine/money';
 import { faitDArgent, faitDePossession, objetPossede } from '../engine/faits';
 import { fixtureText } from '../i18n/fixtureText';
 import { heros } from '../noyau/herosDeRencontre.testkit';
@@ -80,6 +81,15 @@ describe('le bilan de la semaine', () => {
   it('chaque ligne des comptes nomme sa cause', () => {
     const { comptes } = bilan([fait(faitDArgent(MIRA, 120), { libelle: 'Travail honnête' }), fait(faitDArgent(MIRA, -24), { libelle: 'Vivres des captifs' })]);
     expect(comptes.lignes.map((l) => [l.nom, l.signe])).toEqual([['Travail honnête', '+'], ['Vivres des captifs', '−']]);
+  });
+
+  it('qui est parti faute de gages avait payé sa part : le prix du voyage se lit en entier (MyEdO/game#7976)', () => {
+    const parti = heros('parti', 40, []), voyage = { libelle: 'Traversée' };
+    const { comptes } = bilan([
+      fait(faitDArgent(MIRA, -60), voyage), fait(faitDArgent(parti, -40), voyage),
+      { ...fait({ genre: 'gages', cible: parti.id, camp: 'groupe', valeur: 0, depart: 'impaye' }), nom: fixtureText('Odo') } as EntreeDuJournal,
+    ]);
+    expect(comptes.lignes.map((l) => [l.nom, l.signe, toBrass(l.montant)])).toEqual([['Traversée', '−', 100]]);
   });
 
   it('ce qu’un membre a perdu dit à cause de quoi', () => {

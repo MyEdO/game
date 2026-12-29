@@ -33,10 +33,10 @@ const vente = (x: Partie) => offresDesObjets(x.partie.etat(), QUARTIER, x.partie
 /** Les Ambitions que le carnet offre au groupe. */
 const offertesAuGroupe = (x: Partie) => carnetEnVue(x.partie.etat()).choix.filter((c) => c.heros === undefined).flatMap((c) => c.offertes.map((o) => o.ambition.id));
 
-/** Le groupe à la tour d'Eriksson, l'or de Pahuax pillé par une autre compagnie, puis au Naufragé où il écoute la rumeur
+/** Le groupe de deux à la tour d'Eriksson, l'or de Pahuax pillé par une autre compagnie, puis au Naufragé où il écoute la rumeur
  *  et se fixe l'Ambition au carnet. */
 function lAmbitionFixee(): Partie {
-  const x = allerA(leGroupeALaTour(), 'cast-away');
+  const x = allerA(leGroupeALaTour(2), 'cast-away');
   expect(offertesAuGroupe(x), 'sans la rumeur, rien au carnet').not.toContain(AMBITION);
   expect(prendre(x, 'cast-away', 'rumeur-de-huatl')).toBeNull();
   expect(offertesAuGroupe(x)).toContain(AMBITION);
@@ -45,6 +45,15 @@ function lAmbitionFixee(): Partie {
 }
 
 describe('la carte de Huatl', () => {
+  it('un héros seul entend la rumeur sans qu’une Ambition de groupe s’offre à lui', () => {
+    const x = allerA(leGroupeALaTour(), 'cast-away');
+    try {
+      expect(prendre(x, 'cast-away', 'rumeur-de-huatl')).toBeNull();
+      expect(x.partie.etat().party).toHaveLength(1);
+      expect(offertesAuGroupe(x)).toEqual([]);
+    } finally { x.partie.fermer(); }
+  }, 60_000);
+
   it('le groupe l’achète au cartographe : l’Ambition est accomplie, un point de Destin à son héros, et la vente se ferme', () => {
     const demunie = lAmbitionFixee();
     expect(vente(demunie), 'la bourse du départ n’y suffit pas').toEqual([]);

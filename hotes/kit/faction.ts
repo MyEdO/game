@@ -7,7 +7,7 @@ import { CADRES, ecran, place } from './ecran';
 import { gesteDuBouton, presse, type DessinsDeLHote, type GesteDePage } from './elements';
 import { ecu } from './ecu';
 import { choixDesRegles } from './figures';
-import { figureEnScene, figuresDe, siLong, teteQuiQuitte, texteDeLaLigne, type PoseDeFigure } from './figuresEnScene';
+import { figureEnScene, portraitsDe, siLong, teteQuiQuitte, texteDeLaLigne, type PoseDeFigure } from './figuresEnScene';
 import type { Gabarit } from './gabarits';
 import { esc, plaque } from './kit';
 
@@ -23,11 +23,26 @@ export const FACTION = {
   socle: [],
 } as const satisfies Gabarit;
 
-/** Où se tient chaque membre de la bande regardée, son chef au centre : quatre devant, quatre dans leurs intervalles. */
-const POSES: readonly PoseDeFigure[] = [
-  { x: 400, pied: -8, hauteur: 404, rang: 8 }, ...[235, 565, 70].map((x, i) => ({ x, pied: 18, hauteur: 342, versLaGauche: x > 400, rang: 7 - i })),
-  ...[150, 318, 484, 650].map((x, i) => ({ x, pied: 98, hauteur: 292, loin: true, versLaGauche: x >= 400, rang: 1 + i })),
-];
+/** Où se tient chaque membre de la bande regardée, tous face au joueur, selon son plan (`Portrait.plan`) : debout, son
+ *  chef au centre, quatre autour de lui, dont les deux du bord arment vers lui, trois dans leurs intervalles ; au sol, les bêtes devant eux ; au fond, qui les dépasse. */
+const pose = (x: number, reste: Omit<PoseDeFigure, 'x'>): PoseDeFigure => ({ x, versLaGauche: x < 424, ...reste });
+const POSES = {
+  debout: [
+    { x: 424, pied: -22, hauteur: 470, rang: 8 }, ...[262, 586].map((x, i) => pose(x, { pied: 4, hauteur: 396, rang: 7 - i })),
+    ...[118, 730].map((x, i) => ({ x, pied: 26, hauteur: 356, versLaGauche: x > 424, rang: 5 - i })),
+    ...[340, 508, 190].map((x, i) => pose(x, { pied: 74, hauteur: 330, loin: true, rang: 2 + i })),
+  ],
+  sol: [664, 178, 520, 330].map((x) => pose(x, { pied: -6, hauteur: 400, rang: 9 })),
+  fond: [640, 214].map((x) => ({ x, pied: 92, hauteur: 320, loin: true, versLaGauche: x > 424, rang: 1 })),
+} as const satisfies Record<string, readonly PoseDeFigure[]>;
+/** Les figures de la bande `e`, chacune à la prochaine place de son plan. */
+function bandeEnScene(e: Entite, d: DessinsDeLHote): string {
+  const prises = { debout: 0, sol: 0, fond: 0 };
+  return portraitsDe(e).map(({ combattant, plan }) => {
+    const rangee = plan ?? 'debout', place = POSES[rangee][prises[rangee]++] as PoseDeFigure | undefined;
+    return place ? figureEnScene(combattant, place, d) : '';
+  }).join('');
+}
 
 const puceDe = (e: Entite, id: string): Puce | undefined => e.elements.find((x): x is Puce => x.type === 'puce' && x.id === id);
 const boutonDe = (e: Entite): Bouton | undefined => e.elements.find((x): x is Bouton => x.type === 'bouton');
@@ -52,7 +67,7 @@ export function factionAChoisir(z: Partial<ZonesDeLaFondation & Pick<ZonesDeLaPa
       const ennemi = factions.find((e) => e.id === p.id.replace('ennemi/', 'faction/'));
       return `<span role="img" aria-label="${esc(p.valeur ?? '')}" data-bulle="${esc(p.valeur ?? '')}">${ecu(ennemi?.blason ?? {}, d)}</span>`;
     }).join('')}</dd>` : ''}</dl></div>`,
-    `<div class="figures" ${place(CADRES.bande)}>${figuresDe(regardee).slice(0, POSES.length).map((id, i) => figureEnScene(id, POSES[i], d)).join('')}</div>`,
+    `<div class="figures" ${place(CADRES.bande)}>${bandeEnScene(regardee, d)}</div>`,
     `<div class="fonder" ${place(CADRES.fonder)}>${fonder ? plaque(esc(fonder.libelle), gesteDuBouton(fonder), { armee: true, fermee: fonder.refus !== null, titre: esc(fonder.refus ?? '') }) : ''}</div>`,
     `<nav class="rang-des-ecus" ${place(CADRES.ecus)}>${factions.map((e) => {
       const refus = boutonDe(e)?.refus ?? null;

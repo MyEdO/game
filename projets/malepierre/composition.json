@@ -1382,6 +1382,28 @@
      "elfe-sylvain"
     ],
     "effectifMax": 15,
+    "tenues": {
+     "soldat": {
+      "id": "livree-de-marienburg"
+     },
+     "soldat-5e": {
+      "id": "livree-de-marienburg"
+     },
+     "duelliste": {
+      "id": "livree-de-marienburg"
+     },
+     "duelliste-5e": {
+      "id": "livree-de-marienburg"
+     }
+    },
+    "livree": {
+     "vet1": {
+      "id": "tissu-azur"
+     },
+     "vet2": {
+      "id": "tissu-ecru"
+     }
+    },
     "champDeLEcu": "#dccfa6",
     "embleme": {
      "id": "couronne-de-manann"
@@ -3718,6 +3740,114 @@
    }
   ],
   "garde-robe.json": [
+   {
+    "id": "livree-de-marienburg",
+    "type": "garde-robe",
+    "label": "Livrée de Marienburg",
+    "kind": "tenue",
+    "variantesPieces": {
+     "bottes": {
+      "id": "bottes-a-revers"
+     },
+     "pourpoint": {
+      "id": "pourpoint-a-creves"
+     },
+     "haut-de-chausses": {
+      "id": "haut-de-chausses-mi-parti"
+     }
+    }
+   },
+   {
+    "id": "tenue-livree-de-marienburg",
+    "type": "garde-robe",
+    "label": "Livrée de Marienburg",
+    "kind": "ensemble",
+    "habille": {
+     "id": "livree-de-marienburg",
+     "type": "tenue"
+    },
+    "pieces": [
+     "chemise",
+     "pourpoint",
+     "haut-de-chausses",
+     "bottes",
+     "gants",
+     "cape",
+     "beret",
+     "plumet",
+     "ceinture",
+     "fraise",
+     "insigne"
+    ]
+   },
+   {
+    "id": "habit-de-matriarche-de-sigmar",
+    "type": "garde-robe",
+    "label": "Habit de Matriarche de Sigmar",
+    "kind": "tenue",
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-cramoisi"
+     },
+     "vet2": {
+      "id": "tissu-ecru"
+     }
+    }
+   },
+   {
+    "id": "tenue-habit-de-matriarche-de-sigmar",
+    "type": "garde-robe",
+    "label": "Habit de Matriarche de Sigmar",
+    "kind": "ensemble",
+    "habille": {
+     "id": "habit-de-matriarche-de-sigmar",
+     "type": "tenue"
+    },
+    "pieces": [
+     "robe",
+     "cape",
+     "braconniere",
+     "ceinture",
+     "parchemins-de-ceinture",
+     "plastron-consacre",
+     "epaulieres-consacrees",
+     "sceau-de-cire",
+     "bandeau"
+    ]
+   },
+   {
+    "id": "habit-d-augure-de-sigmar",
+    "type": "garde-robe",
+    "label": "Habit d’Augure de Sigmar",
+    "kind": "tenue",
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-ecru"
+     },
+     "vet2": {
+      "id": "tissu-cramoisi"
+     }
+    }
+   },
+   {
+    "id": "tenue-habit-d-augure-de-sigmar",
+    "type": "garde-robe",
+    "label": "Habit d’Augure de Sigmar",
+    "kind": "ensemble",
+    "habille": {
+     "id": "habit-d-augure-de-sigmar",
+     "type": "tenue"
+    },
+    "pieces": [
+     "robe",
+     "capuche",
+     "mantelet",
+     "ceinture",
+     "insigne",
+     "ruban",
+     "bandeau-sur-les-yeux"
+    ]
+   },
    {
     "id": "habit-de-soeur-de-sigmar",
     "type": "garde-robe",

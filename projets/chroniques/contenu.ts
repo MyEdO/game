@@ -137,7 +137,7 @@ const LIMIER = { servir: 1 } as const;
 const CONTRAT_DE_BRUNNER = 20 * 240;
 
 /** Les profils, un par rôle et composition, et leurs effectifs : patrouille de 4, troupe de l'armée de 5, répurgateurs de 4, harde
- *  de 6, bande de mutants de 4, bande de brigands de 5, équipage de pirates de 4, bande de gobelins de 6, cellule de culte
+ *  de 6, dont un minotaure (LDB 83 l.38 ; MyEdO/game#6075), bande de mutants de 4, bande de brigands de 5, équipage de pirates de 4, bande de gobelins de 6, cellule de culte
  *  de 4, chasseurs de primes à deux, Brunner seul (DSLF 105 l.21), chacun aux membres que la source de sa faction cite (`src/data/factions.json`) ; le
  *  recherché, seul, se terre, sans but ; l'équipe du gang d'un héros, qui ne quitte pas sa
  *  ville, ou de sa bande, à deux, vit de ses délits
@@ -152,7 +152,7 @@ const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
   'patrouille-fluviale': { ...profil(GARDIEN, recrues(4, 'patrouilleur-fluvial')), accueille: ['patrouilleur-fluvial'] },
   troupe: { ...profil(GARDIEN, recrues(5, 'soldat')), accueille: ['soldat'] },
   repurgateurs: { ...profil(TRAQUEUR, [...recrues(2, 'repurgateur'), ...recrues(2, 'soldat')]), accueille: ['soldat', 'garde'] },
-  harde: profil(PILLARD, [...creatures(1, 'chamane-brey'), ...creatures(2, 'gor'), ...creatures(3, 'ungor')]),
+  harde: profil(PILLARD, [...creatures(1, 'chamane-brey'), ...creatures(1, 'minotaure'), ...creatures(1, 'gor'), ...creatures(3, 'ungor')]),
   mutants: profil(PILLARD, creatures(4, 'mutant')),
   brigands: { ...profil(BRIGAND, [...recrues(2, 'hors-la-loi'), ...creatures(3, 'brigand')]), accueille: ['hors-la-loi'] },
   pirates: { ...profil(PILLARD, [...creatures(3, 'pirate-fluvial'), ...recrues(1, 'contrebandier')]), accueille: ['contrebandier'] },
@@ -232,7 +232,7 @@ const EQUIPES: NonNullable<ReglageDuTour['equipes']> = {
 const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', levees: LEVEES, equipes: EQUIPES, deserteurs: DESERTEURS, rencontres: 'resumees' };
 
 /** Les héros qu'engage son groupe, aucun contenu de projet, aucune succession de patron, aucune réserve, aucune richesse
- *  de départ de compagnie, les profils de ses compagnies et le réglage du tour, sa composition où la guerre coûte (ADE II 08 l.55-56), le plan du
+ *  de départ de compagnie, les profils de ses compagnies et le réglage du tour, sa composition où la guerre coûte (ADE II 08 l.55-56) et où les lieux s'administrent (MyEdO/game#6075), le plan du
  *  soldat modifié et son livre ; sa seule campagne, ni scénario de test ni fiche de dossier. */
 export const contenu: ContenuDUnJeu<typeof LIVRE> = {
   id: 'chroniques',
@@ -241,7 +241,7 @@ export const contenu: ContenuDUnJeu<typeof LIVRE> = {
   offreLesPretires: true,
   richesseDeDepartDeCompagnie: null,
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
-  composition: { regles: { 'cout-de-la-guerre': true }, modifications: MODIFICATIONS, livre: LIVRE },
+  composition: { regles: { 'cout-de-la-guerre': true, 'regie-des-lieux': true }, modifications: MODIFICATIONS, livre: LIVRE },
   tailleDuGroupe: 4,
   campagnes: [chroniques],
   scenarios: [],

@@ -16,12 +16,12 @@ export const COMMANDE_ARBRE_INCHANGE = 'git status --porcelain && test -z "$(git
 export const COMMANDE_VERSION_PYTHON_3D =
   `node --input-type=module -e "import { PYTHON } from './scripts/personnage-3d/environnement.mjs'; console.log('version=' + PYTHON)" >> "$GITHUB_OUTPUT"`
 
-/** Commande EXACTE du step des jobs `migrations` et `roguelite-recette` de `ci.yml` (#5037, #7142) qui dépose les GLB
+/** Commande EXACTE du step des jobs `migrations` et `pages` de `ci.yml` (#5037, #7142) qui dépose les GLB
  *  épinglés (`recupererModeles`, hotes/godot/asset/release.ts) que `personnage-3d:tests` et
  *  `atelier-des-villes:construire` lisent. */
 export const COMMANDE_RECUPERER_MODELES = 'node hotes/godot/asset/recuperer-modeles.mjs'
 
-/** Commande EXACTE du step de `ci.yml` qui installe le navigateur épinglé de `roguelite:recette` (#5010), de `malepierre:recette` et de `lustrie:recette` : le Chromium que
+/** Commande EXACTE du step de `ci.yml` qui installe le navigateur épinglé (#5010) de `malepierre:recette` et de `lustrie:recette` : le Chromium que
  *  le Playwright des devDependencies nomme (`EPINGLE`, scripts/recette/navigateur.mjs). */
 export const COMMANDE_NAVIGATEUR_EPINGLE = 'npx playwright install chromium'
 
@@ -45,12 +45,12 @@ export const CI_SEULEMENT = {
     'ses `CANDIDATS`',
   [COMMANDE_RECUPERER_MODELES]:
     'dépose sur le runner du job `migrations` les GLB épinglés que `personnage-3d:tests` lit dans le cache des modèles, et les textures épinglées du projet, ' +
-    'et sur celui du job `roguelite-recette` les GLB que `atelier-des-villes:construire` et `ubersreik:construire` copient du projet — ' +
+    'et sur celui du job `pages` les GLB que `atelier-des-villes:construire` et `ubersreik:construire` copient du projet — ' +
     'localement, la même commande les y dépose une fois',
   [COMMANDE_ZONE_DU_PUSH]:
     'pose la zone du push et ses essais écartés dans l’environnement de la tranche — localement, les variables absentes jouent la suite entière',
   [COMMANDE_NAVIGATEUR_EPINGLE]:
-    'installe sur le runner le Chromium épinglé de `roguelite:recette`, de `malepierre:recette` et de `lustrie:recette` — localement, `lancerLeNavigateurEpingle` refuse ' +
+    'installe sur le runner le Chromium épinglé de `malepierre:recette` et de `lustrie:recette` — localement, `lancerLeNavigateurEpingle` refuse ' +
     'tout autre navigateur et nomme celui qu’il attend',
 }
 
@@ -116,10 +116,10 @@ export const LANE_LOCALE_DE_JOB = {
       '`personnage-3d:tests` (#3145) suit le rejeu des migrations sur son runner pour raccourcir le chemin critique de la ' +
       'CI (#5037) ; le rejeu local tient `PLAFOND_LANES` lanes, et `types` le porte',
   },
-  'roguelite-recette': {
+  'pages': {
     lane: 'types',
     raison:
-      '`roguelite:construire` et `roguelite:recette` (#4929) ont leur job pour raccourcir le chemin critique de la CI ' +
+      '`roguelite:construire` (#4929) a son job pour raccourcir le chemin critique de la CI ' +
       '(#5037), et `chroniques:construire` (#5584), `jeu-de-role:construire` (#5004), `malepierre:construire` (#5205) et sa recette, `atelier-pnj:construire` (#5705), `ubersreik:construire` (#5994) et `atelier-des-villes:construire` (#7142) y partagent la construction commune d’une page ; le rejeu local tient ' +
       '`PLAFOND_LANES` lanes, et `types` les porte',
   },
