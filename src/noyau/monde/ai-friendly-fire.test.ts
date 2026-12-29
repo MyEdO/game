@@ -5,7 +5,8 @@
  * que les DÉGÂTS → une ZdE de CONTRÔLE (qui « KO » par un État) n'avait aucune pénalité d'ami.
  */
 import { describe, it, expect } from 'vitest';
-import { chooseEnemyAction, type EnemyTurnInput, type CastableSpell } from './ai';
+import { chooseEnemyAction } from './ai';
+import type { EnemyTurnInput, CastableSpell } from './ai/contrat';
 import { spellTargetHarm } from './aiSpellValue';
 import { emptyScene } from './scene';
 import type { Combatant } from '../../engine/types';

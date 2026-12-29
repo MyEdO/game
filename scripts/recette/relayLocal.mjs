@@ -1,5 +1,5 @@
 // LE RELAY LOCAL D'UNE RECETTE (#3009, MyEdO/game#5325) : `npm run relay:dev` (`server/` installé) sur un port libre, lancé et
-// arrêté par la recette qui le demande ; et le journal d'un lancement (`journaliser`), que la construction Godot partage.
+// arrêté par la recette qui le demande ; et le journal d'un lancement (`journaliser`).
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { closeSync, mkdtempSync, openSync, readFileSync, rmSync } from 'node:fs'

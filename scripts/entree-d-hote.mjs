@@ -1,8 +1,8 @@
 // L'ENTRÉE D'UN HÔTE DU NOYAU (#2928) : un module virtuel qui
 // charge le gel du catalogue (`src/data/overrides.ts`) PUIS les modules de l'hôte (ordre d'évaluation des imports), et
 // les greffons de Vite qui le servent, `proseSource()` compris : la même porte que la suite du noyau (`vitest.config.ts`).
-// Le lanceur de l'hôte texte (`scripts/hote-texte.mjs`) la charge par le module runner de Vite, le bundle du pont de
-// Godot (`hotes/godot/construire.mjs`) la bâtit par `vite build`, qui la nomme par `entree`.
+// Le lanceur de l'hôte texte (`scripts/hote-texte.mjs`) et l'outillage des modèles 3D (`hotes/godot/asset/charger.mjs`)
+// la chargent par le module runner de Vite.
 import { fileURLToPath } from 'node:url'
 import { proseSource } from './source/prose-source-plugin.mjs'
 import { analyserTexte } from './guards/lib/dialecte.mjs'

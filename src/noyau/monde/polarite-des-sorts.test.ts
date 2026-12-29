@@ -6,7 +6,8 @@
  */
 import { elanFixe } from '../../engine/elan.testkit';
 import { afterEach, beforeEach, describe, it, expect } from 'vitest';
-import { chooseEnemyAction, type EnemyTurnInput, type CastableSpell } from './ai';
+import { chooseEnemyAction } from './ai';
+import type { EnemyTurnInput, CastableSpell } from './ai/contrat';
 import { oppositionDiscount, spellActionValue } from './aiSpellValue';
 import { sortDansSaZone, spellAffinity, spellIsOffensive } from '../../engine/polariteDesOps';
 import { emptyScene } from './scene';
@@ -32,7 +33,15 @@ const CAT = catalogueDeTest({
     ref: 'LDB 41 l.17', group: 'Prières', kind: 'param', default: 1, min: 0, max: 3,
   }],
   'etats.json': [...ETATS_DU_COMBAT, ...LIVRE_DE_LA_PSYCHOLOGIE['etats.json']],
-  'traits.json': LIVRE_DE_LA_PSYCHOLOGIE['traits.json'],
+  'traits.json': [
+    ...LIVRE_DE_LA_PSYCHOLOGIE['traits.json'],
+    { id: 'trait-nu', type: 'traits', label: 'Trait nu', source: { book: 'livre-de-base', page: 1 } },
+    { id: 'trait-mele', type: 'traits', label: 'Trait mêlé', source: { book: 'livre-de-base', page: 1 }, passive: [{ op: 'charMod', characteristic: 'force', mod: 10 }, { op: 'charMod', characteristic: 'agilite', mod: -5 }] },
+    {
+      id: 'trait-du-mal', type: 'traits', label: 'Trait du mal', source: { book: 'livre-de-base', page: 1 },
+      effects: [{ trigger: 'onWake', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } } }],
+    },
+  ],
   'psychology.json': LIVRE_DE_LA_PSYCHOLOGIE['psychology.json'].map((p) => (p.id === 'frenesie' ? { ...p, passive: [{ op: 'grantFreeAttack', weapon: 'held', when: 'available' }] }
     : p.id === 'peur' ? { ...p, attackDR: { amount: -1, vs: 'source' } } : p)),
 });
@@ -129,6 +138,9 @@ describe('spellAffinity : une op se classe par sa polarité signée', () => {
     ['critTwice', { op: 'critTwice' }, 'allie'],
     ['suppressPsych', { op: 'suppressPsych' }, 'allie'],
     ['loseTurn', { op: 'loseTurn' }, 'ennemi'],
+    ['un Trait qui ne fait que du mal à son porteur', { op: 'grantTrait', trait: { id: 'trait-du-mal' } }, 'ennemi'],
+    ['un Trait qui le sert aussi', { op: 'grantTrait', trait: { id: 'trait-mele' } }, 'allie'],
+    ['un Trait sans effet sur lui', { op: 'grantTrait', trait: { id: 'trait-nu' } }, 'allie'],
   ];
   it.each(cas)('%s → %s', (_nom, op, cote) => {
     expect(spellAffinity(sort('signe', { effects: surLaCible([op]) }), CAT)).toBe(cote);

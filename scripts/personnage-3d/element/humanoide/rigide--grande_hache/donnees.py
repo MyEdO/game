@@ -148,6 +148,6 @@ Illustration : un bout qui retombe en S sous le fer, un autre au milieu du manch
 côté du tranchant, ils sortent ici du côté du bloc à pointes (-Z), où la spire finit et où va sa tangente ; celui du
 milieu s'y envole vers le haut, il s'écarte et retombe vers le talon ici (ce qui pend pend). Les deux restent
 au-dessus de la prise (le plus bas descend à y = 0,15), dans la boîte de la hache, et du côté -X de l'axe du manche :
-le jeu range la hache à plat, son côté +X contre le dos, et l'appuie par ses sommets (`MontageDeComposition._ranger`)."""
+le jeu range la hache à plat, son côté +X contre le dos, et l'appuie par ses sommets (`hotes/godot/asset/evaluateur/ranger.ts`)."""
 
 ANGLE_LISSE = 40                 # degrés : arêtes plus vives que cet angle gardées vives

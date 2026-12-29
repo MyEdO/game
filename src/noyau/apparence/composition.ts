@@ -3,15 +3,11 @@
  * `presets-de-personnage.json` (`PresetDePersonnage`). `porteeDeComposition` rend ce qu'elle porte, sans aucun élément 3D :
  * la tête, la coiffure, les pièces, chaque objet à son point, et les facteurs de son gabarit (`gabaritResolu`).
  * `cataloguesDeComposition` rend les choix de chacun de ses champs, tirés des marques du schéma (feuilles `idDe`,
- * `optionsDuNoeud`), et ses axes (`AXES`) ; `lireComposition` la valide, seule validation d'une composition, et
- * `presetDeComposition` rend son entrée JSON, l'enveloppe d'un preset reprise, et les fautes de son schéma.
+ * `optionsDuNoeud`), et ses axes (`AXES`) ; `lireComposition` la valide, seule validation d'une composition.
  */
 import { z } from 'zod';
 import type { HitLocation } from '../../engine/types';
-import type { EntityAppearance } from '../../engine/authoringAppearance';
-import { entityAppearanceSchema } from '../../data/schemas/grammaire/valeurs/apparence';
 import { type FormesDeTete } from '../../data/schemas/grammaire/valeurs/objets';
-import { serializeDataset } from '../../data/schemas/serialize';
 import { candidatsDApparenceDObjet } from '../../data/schemas/catalogue/apparences';
 import { racineDesCandidats } from '../../engine/items/apparence';
 import type { TenueId } from '../../data/schemas/defs/apparence/garde-robe';
@@ -19,10 +15,8 @@ import type { GabaritId } from '../../data/schemas/defs/apparence/gabarits';
 import {
   coiffureEtPiecesSchema,
   compositionSchema,
-  surchargesDEmblemesSchema,
   file as FICHIER_DES_PRESETS,
   meta as metaDesPresets,
-  schema as schemaDesPresets,
 } from '../../data/schemas/defs/personnages/presets-de-personnage';
 import { defDe, enfantsDe, ouverts, pasDeDonnee } from '../../data/schemas/grammaire/descente';
 import { CLES_ENVELOPPE, type CleEnveloppe } from '../../data/schemas/grammaire/document';
@@ -55,7 +49,6 @@ import {
   type Palette,
 } from './gardeRobe';
 
-/** `hotes/godot/pont/CONTRAT.md`, « Composition d'un personnage ». */
 export function facteursDeComposition(
   gabarit: GabaritId | undefined,
   race: RaceDuGabarit,
@@ -102,15 +95,6 @@ export const lireComposition = (brut: unknown, cat: Catalogue = catalogueDuProce
 
 export const lireCoiffureEtPieces = (brut: unknown, cat: Catalogue): LectureAuSchema<CoiffureEtPieces> =>
   lireAuSchema(coiffureEtPiecesSchema, brut, cat);
-
-/** `brut` lu au schéma de l'apparence d'auteur (`entityAppearanceSchema`), sous `cat`. */
-export const lireApparenceDAuteur = (brut: unknown, cat: Catalogue = catalogueDuProcessus()): LectureAuSchema<EntityAppearance> => lireAuSchema(entityAppearanceSchema, brut, cat);
-
-/** Par emplacement de montage, l'emblème choisi à l'atelier, `null` pour une surface sans emblème. */
-export type SurchargesDEmblemes = typeof surchargesDEmblemesSchema._output;
-
-/** `brut` lu au schéma des surcharges d'emblème (`surchargesDEmblemesSchema`). */
-export const lireSurchargesDEmblemes = (brut: unknown, cat: Catalogue = catalogueDuProcessus()): LectureAuSchema<SurchargesDEmblemes> => lireAuSchema(surchargesDEmblemesSchema, brut, cat);
 
 /** La clé de l'élément qui monte une chose portée : son champ et son id ; une apparence variante porte aussi sa forme
  *  `racine` (`racineDesCandidats`), une pièce variante sa pièce (`pieceRacine`, #3446), dont l'élément la monte à défaut
@@ -330,7 +314,6 @@ const AXES = ['race', 'gabarit', 'sex', 'build', 'tete', 'coiffure', 'tenue'] as
 const NEUTRES: Partial<Record<(typeof AXES)[number], number>> = { build: BUILD_NEUTRE };
 
 /**
- * @contrat Composition d'un personnage
  * `catalogues` rend
  * `{ race, gabarit, sex, tete, coiffure, tenue, pieces, objets, prises, couleurs, axes, presets, nuancier }`, chacun
  * hors `axes`, `presets` et `nuancier` une liste `{ id, label }` : l'id se stocke, le libellé s'affiche. Chaque champ
@@ -391,15 +374,13 @@ function choixDuChamp(champ: string, cat: Catalogue): Choix[] {
 }
 
 /**
- * @contrat Composition d'un personnage
  * `label` est le libellé de la méta du champ au schéma du preset (`meta`, `schemas/defs/personnages/presets-de-personnage.ts`).
  * `forme` se lit au nœud du champ : `ref` quand son `id` est une feuille `idDe` (le champ porte `{ id }`), `valeur`
  * pour un enum nommé (le champ porte l'id nu), `plage` pour un nombre borné ; `liste` est la clé de `catalogues` qui
  * donne ses choix, `min` et `max` les bornes du nœud, `neutre` la valeur que vaut le champ absent (`build` :
  * `BUILD_NEUTRE`, `src/lib/corpulence.ts`), que porte toute `plage` : un nombre borné sans neutre dans `NEUTRES`
- * (`composition.ts`) fait échouer `catalogues`. Godot tient la composition courante : appliquer un preset la
- * remplace, changer un axe ou une couleur la modifie, et l'une ou l'autre se recompose par `composer` ;
- * `presetDeComposition` sérialise cette même forme, l'enveloppe ajoutée par le noyau.
+ * (`composition.ts`) fait échouer `catalogues`. L'hôte tient la composition courante : appliquer un preset la
+ * remplace, changer un axe ou une couleur la modifie.
  */
 function axeDuChamp(champ: (typeof AXES)[number]): Axe {
   const noeuds = ouverts([noeudDuChamp(FICHIER_DES_PRESETS, champ)]);
@@ -433,38 +414,4 @@ export function cataloguesDeComposition(cat: Catalogue = catalogueDuProcessus())
       .filter((m): m is CouleurNommee => m.domain === 'couleur')
       .map((c) => ({ id: c.id, label: c.label, couleur: c.couleur })),
   };
-}
-
-/** Le `type` d'une entrée de `presets-de-personnage.json`, le littéral de son nœud au schéma. */
-function typeDuPreset(): PresetDePersonnage['type'] {
-  const [type] = (defDe(noeudDuChamp(FICHIER_DES_PRESETS, 'type'))?.values ?? []) as PresetDePersonnage['type'][];
-  if (type === undefined) throw new Error(`presetDeComposition : le champ type de ${FICHIER_DES_PRESETS} n'est aucun littéral.`);
-  return type;
-}
-
-/**
- * @contrat Composition d'un personnage
- * `presetDeComposition` rend `{ entree: string, verdict: { chemin: (string | number)[]; message: string }[] }` :
- * `entree` est l'entrée au format du fichier (`serializeDataset`), clés dans l'ordre du schéma quand elle est
- * valide : le `type` de la collection, lu au schéma, l'enveloppe entière du preset `preset` s'il est donné (ses clés
- * de `CLES_ENVELOPPE`, hors `type`), puis la composition. `verdict` porte les fautes du schéma de la collection
- * (`validateDocument`), chemin dans l'entrée, vide si elle est valide : sa composition étant validée d'abord, ce sont
- * celles de l'enveloppe, `id`, `label` et `source` sans `preset`. Chaque id se juge sous `cat`. Seule une entrée au verdict vide se copie dans le
- * fichier.
- *
- * Un `preset` qu'aucune entrée ne porte est refusé, avec les ids des presets.
- */
-export function presetDeComposition(
-  composition: Composition,
-  preset: string | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
-): { ok: true; entree: string; verdict: FauteDePreset[] } | { ok: false; presets: string[] } {
-  const enveloppe = entreeDe('presetsDePersonnage', preset, cat);
-  if (preset !== undefined && !enveloppe) return { ok: false, presets: collectionDuCatalogue('presetsDePersonnage', cat).map((p) => p.id) };
-  const { type: _type, ...enveloppeHorsType } = enveloppe ? partDuPreset(enveloppe, true) : {};
-  const entree = { type: typeDuPreset(), ...enveloppeHorsType, ...composition };
-  const lu = parserSousCatalogue(schemaDesPresets, [entree], cat);
-  if (lu.success) return { ok: true, entree: serializeDataset((lu.data as unknown[])[0]), verdict: [] };
-  const fautes = validateDocument(schemaDesPresets, [entree], cat) ?? [];
-  return { ok: true, entree: serializeDataset(entree), verdict: fautes.map(({ chemin, message }) => ({ chemin: chemin.slice(1), message })) };
 }

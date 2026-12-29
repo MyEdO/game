@@ -11,15 +11,16 @@ import {
 import { arbreDesPnj, cleDAide } from '../listes';
 import { projetDeLAtelier } from '../page';
 import { chargerLePnjEnCours } from '../mesPnj';
-import { cat, choisir, cles, garder, garderEnTroupe, gardes, GRAINE, montreLaFiche, page, presser } from './page.testkit';
+import { cat, choisir, cles, galerie, garder, garderEnTroupe, gardes, GRAINE, montreLaFiche, nomMontre, page, presser } from './page.testkit';
 
 beforeEach(() => localStorage.clear());
 
 /** Le PNJ affiché, tel que la page le mémorise à chaque dessin. */
 const enCours = () => chargerLePnjEnCours().pnj!;
 const champ = (racine: HTMLElement) => racine.querySelector<HTMLInputElement>('.liste-a-choisir[data-attrs*="quelPnj"] [data-filtre]')!;
-/** Tape `texte` dans « Quel PNJ ? ». */
+/** Tape `texte` dans « Quel PNJ ? », au milieu de tous. */
 function taper(racine: HTMLElement, texte: string): void {
+  galerie(racine);
   champ(racine).focus();
   champ(racine).value = texte;
   champ(racine).dispatchEvent(new Event('input', { bubbles: true }));
@@ -73,7 +74,7 @@ describe('« Quel PNJ ? »', () => {
     expect(carrieresOuvertes(entite.appearance!.species, false).map((c) => c.id)).toContain(carriere);
   });
 
-  it.each(['garde', 'capitaine', 'gobelin', 'pretre'])('« %s » puis Entrée : le premier résultat, qui commence par la saisie, devient le PNJ affiché, non gardé ; le champ vidé', (mot) => {
+  it.each(['garde', 'capitaine', 'gobelin', 'pretre'])('« %s » puis Entrée : le premier résultat, qui commence par la saisie, s’ouvre, non gardé ; de retour parmi tous, le champ vidé', (mot) => {
     const racine = page();
     garder(racine);
     const avant = gardes();
@@ -88,8 +89,8 @@ describe('« Quel PNJ ? »', () => {
     montreLaFiche(racine, entite);
     expect(gardes()).toEqual(avant);
     expect(avant.map((p) => p.entite.id)).not.toContain(entite.id);
-    expect([champ(racine).value, document.activeElement === champ(racine)]).toEqual(['', true]);
-    expect(racine.querySelector('.mes-personnages [aria-current="true"]')!.textContent).toContain('pas encore gardé');
+    const montre = galerie(racine).filter((b) => b.getAttribute('aria-current') === 'true');
+    expect([champ(racine).value, montre.length, montre[0].textContent!.includes('Pas encore gardé')]).toEqual(['', 1, true]);
   });
 
   it('range les profils par livre puis par chapitre, sans chapitre unique à traverser, et les Niveaux par classe puis carrière', () => {
@@ -152,7 +153,7 @@ describe('« Quel PNJ ? »', () => {
     const bete = profils.find((p) => !especesDuProfil(p.ent).length)!;
     const prendre = (id: string) => {
       choisir(racine, 'quelPnj', `profil|${id}`);
-      return { nom: racine.querySelector('.atelier-droite .fiche [data-primitive="nom"]')!.textContent, sexe: enCours().entite.appearance?.sex };
+      return { nom: nomMontre(racine), sexe: enCours().entite.appearance?.sex };
     };
     const tire = prendre(anonyme.id);
     expect([tire.nom === anonyme.label, ['M', 'F'].includes(tire.sexe!)]).toEqual([false, true]);
@@ -164,6 +165,7 @@ describe('« Quel PNJ ? »', () => {
     choisir(racine, 'nom', 'Prêtre Ælfric');
     garderEnTroupe(racine, 7);
     garder(racine);
+    presser(racine, 'choisirPlusieurs');
     for (const [mot, n] of [['pretre', 1], ['PRÊTRE aelfric', 1], ['licorne', 0]] as const) {
       const recherche = racine.querySelector<HTMLInputElement>('[data-a="recherche"]')!;
       recherche.value = mot;

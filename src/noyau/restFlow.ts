@@ -68,7 +68,9 @@ import type { OpsCtx } from '../engine/ops/contexte';
 import { issueDeTest } from '../engine/issueDeTest';
 import { flattenFlow } from '../engine/flowCore';
 import { applyFractureEnd } from '../engine/trauma';
-import type { CouvertDuJour, DeferredUpkeepTest } from './upkeep';
+import { type CouvertDuJour, caleDuGroupe, reservistesAuCamp } from './entretien/journee';
+import { type DeferredUpkeepTest, differe, testDeLaBeteNegligee, testDeLInfection } from './entretien/tests';
+import { runDailyUpkeep } from './upkeep';
 import {
   exposureTestCount,
   fixerLEcheanceDExposition,
@@ -128,7 +130,6 @@ import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { libelleOuAbsence, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs/enums';
 import { aubeApresNuits, MINUTES_PER_DAY, dayIndex } from '../engine/clock';
-import { caleDuGroupe, differe, reservistesAuCamp, runDailyUpkeep, testDeLaBeteNegligee, testDeLInfection } from './upkeep';
 import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { comptePorteursDeSuite, confierLaSuite, jouerLesClotures } from './effets/suites';
@@ -238,7 +239,7 @@ export interface PendingRest extends PendingBase {
 }
 
 import type { Get, Set } from './flowTypes';
-import type { PendingBase } from './rollFlowFactory';
+import type { PendingBase } from './fluxDeJet/contrat';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { listeEt, t, type MsgKey } from '../i18n';
 import { lieuDuGroupe, couchagesDeLAubergeDeScene, type CouchageDuRepos } from './worldMap';
@@ -730,7 +731,7 @@ export function deferredUpkeepSteps(
       difficulty: t.difficulty, ...(t.contexte ? { contexte: t.contexte } : {}),
       // L'ENTRÉE JOUÉE (le symptôme dû ce jour) entre dans la clé : le renvoi descend à SA fiche.
       stake: stakeRef('nuit', t.kind, { entryId: symptomOf(t.meta as CascadeStepMeta | undefined) }, cat),
-      // Ligne montée par le wrapper d'entretien (`upkeep.ts`, `rollStep`) AU MOMENT du Test dû : la
+      // Ligne montée par le wrapper d'entretien (`entretien/tests.ts`, `rollStep`) AU MOMENT du Test dû : la
       // remonter ici la calculerait sur un héros que l'entretien a changé entre-temps.
       montee: { base: t.base, ...(t.mods?.length ? { mods: t.mods } : {}), ...(t.modsDR ? { modsDR: t.modsDR } : {}), ...cibleMesuree(t) },
       teste: designeGaranti(t.test ?? {}, t.kind),

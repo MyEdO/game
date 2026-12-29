@@ -589,6 +589,7 @@ export const refus = {
   'refus.sortDejaActif.parCible': '{qui} a déjà subi {sort}, qui ne s’y lance qu’une fois.',
   'refus.sortDejaActif.parDomaine': '{qui} a déjà subi {sort} de ce Domaine, qui ne s’y lance qu’une fois.',
   'refus.conditionDeLancement': '{sort} se lance à une condition : {condition}.',
+  'refus.sortDeDeuxLanceurs': '{sort} ne fait effet que sur l’un de ses deux lanceurs.',
   'refus.corpsConsacre': 'Le corps de {qui} est soustrait aux Sorts : {sort} ne peut pas le viser.',
   'refus.cibleHorsDesBetes': '{sort} ne vise que l’un de vos familiers ou de vos Fabriqués.',
   'refus.cibleInattaquable': '{qui} est hors d’atteinte : rien ne peut l’attaquer.',

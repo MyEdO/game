@@ -7,7 +7,8 @@
 import type { FormulaireDuTrace, OperationsDuTrace } from '../../src/hote/traceDeVille';
 import { esc, plaque } from '../kit/kit';
 import { preparerVilleDuCommun } from '../../src/hote/partieDuCommun';
-import { batimentsDe, emprisesDe, type Etat } from './atelierEmprises';
+import { batimentsDe, emprisesDe } from './atelierEmprises/ville';
+import type { Etat } from './atelierEmprises/contrat';
 import { dessinsSansPartie, racineDeLaPage } from './page';
 import { fondDuPlan, traceDeLaVille, type PlanDuReleve, type RepereTrace } from './documentEmprises';
 import { dossierDuReleve, lire, lireLaVille, ouvrirLaScene, proposerLesVues, type VillesServies } from './immersion';

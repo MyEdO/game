@@ -13,7 +13,7 @@ import { apercuDe, esc } from './kit';
 import type { DispositionDeLEtape, PlaceDuParcours } from './parcours';
 import { enLigne, prose } from './pages';
 import {
-  appelDeScene, familleDeScene, jaugeDeScene, ligneDeScene, mesureDeScene, modesDeScene, pageDeScene, panneauDeScene, piedDeScene, pucesDeScene, scoresDeScene, tuileDeScene,
+  appelDeScene, familleDeScene, fondDeLEmpire, jaugeDeScene, ligneDeScene, mesureDeScene, modesDeScene, pageDeScene, panneauDeScene, piedDeScene, pucesDeScene, scoresDeScene, tuileDeScene,
 } from './piecesDeScene';
 import { dansLesPages } from './pieces';
 
@@ -22,10 +22,12 @@ export interface VueDeLaCreation {
   /** L'id de ce que le joueur regarde ; vide, ce que l'étape a retenu. */
   regarde: string;
   refus: string | null;
+  /** Hors de toute partie : elle porte son paysage, et la quitter la met de côté. */
+  seule?: true;
 }
 
 /** Ce que le kit écrit lui-même à la création. */
-const MOTS = { quitter: 'Abandonner', perdu: 'Tout ce que vous avez choisi sera perdu : cliquez encore pour abandonner.', retenu: 'Votre personnage', px: 'PX', competences: 'Compétences', talents: 'Talents' };
+const MOTS = { quitter: 'Abandonner', laisser: 'Finir plus tard', perdu: 'Tout ce que vous avez choisi sera perdu : cliquez encore pour abandonner.', retenu: 'Votre personnage', px: 'PX', competences: 'Compétences', talents: 'Talents' };
 /** Les valeurs au plus d'un choix en segments, et les lettres au plus de chacune. */
 const SEGMENTS = 4, LETTRES = 22;
 /** Les valeurs au plus d'un compteur qui tient sur une demi-largeur. */
@@ -93,7 +95,7 @@ const attrsDeLaPuce = (p: Puce, presse: boolean): string | undefined => (presse 
 /** Des puces ensemble : les chiffres en scores, un long mot sur sa ligne, le reste à la file. */
 function desPuces(ps: readonly Puce[], presse: boolean, regarde = ''): string {
   const scores = ps.filter(estScore), longues = ps.filter((p) => (p.valeur ?? '').length > LETTRES_DE_LA_PUCE), autres = ps.filter((p) => !scores.includes(p) && !longues.includes(p));
-  return scoresDeScene(scores.map((p) => ({ valeur: p.valeur!, nom: p.libelle, mal: p.ton === 'alerte', bulle: p.detail ?? undefined, attrs: attrsDeLaPuce(p, presse), tenue: p.id === regarde })), 5)
+  return scoresDeScene(scores.map((p) => ({ valeur: p.valeur!, nom: p.libelle, mal: p.ton === 'alerte', bulle: p.detail ?? undefined, attrs: attrsDeLaPuce(p, presse), tenue: p.id === regarde })), scores.length > 10 ? 6 : 5)
     + pucesDeScene(autres.map((p) => ({ nom: p.libelle, valeur: p.valeur, mal: p.ton === 'alerte' || p.ton === 'echec', attrs: attrsDeLaPuce(p, presse), apercu: apercuDe(p.apercu), tenue: p.id === regarde })))
     + longues.map((p) => ligneDeScene({ nom: p.libelle, precision: p.valeur })).join('');
 }
@@ -183,7 +185,7 @@ function rubriquesDe(x: DispositionDeLEtape, corps: readonly Element[]): { rubri
   return { rubriques: nommes.filter((r) => r.els.length), suivent };
 }
 
-export function creationDeScene({ zones: z, regarde, refus }: VueDeLaCreation, d: DessinsDeLHote): string {
+export function creationDeScene({ zones: z, regarde, refus, seule }: VueDeLaCreation, d: DessinsDeLHote): string {
   const [abandonner] = z['groupe.gestes'], porteur = abandonner.page!, etapes = z['creation.titre'][0].etapes!, corps = z['creation.corps'];
   const rang = etapes.findIndex((b) => b.presse), ouverte = etapes[rang];
   const x: DispositionDeLEtape = CREATION.etapes[ouverte.id as keyof typeof CREATION.etapes];
@@ -210,13 +212,13 @@ export function creationDeScene({ zones: z, regarde, refus }: VueDeLaCreation, d
   // À la fin, le personnage entier se lit d'un seul panneau.
   const fini = !suivante && corps.every((e) => e.type === 'puce' && !seLit(e.page));
   return pageDeScene({
-    classe: 'gs-creation', titre: ouverte.libelle, refus,
+    classe: `gs-creation${seule ? ' gs-seule' : ''}`, titre: ouverte.libelle, refus,
     sous: `<p>Étape ${rang + 1} sur ${etapes.length}</p>`,
     outils: [
       ...gestes.slice(0, -1).map((b) => ({ nom: b.libelle, designe: designe('bouton', b.id), attrs: joue(b.jeu), fermee: b.refus })),
-      { nom: MOTS.quitter, touche: 'Échap', designe: designe('bouton', abandonner.id), attrs: `${joue(abandonner.jeu)}${rang > 0 ? ` data-confirme="${esc(MOTS.perdu)}"` : ''}` },
+      { nom: seule ? MOTS.laisser : MOTS.quitter, touche: 'Échap', designe: designe('bouton', abandonner.id), attrs: `${joue(abandonner.jeu)}${rang > 0 && !seule ? ` data-confirme="${esc(MOTS.perdu)}"` : ''}` },
     ],
-    corps: `<div class="gs-heros">${elementDe(porteur.elements, 'puce', 'carriere') ? piedDeScene(porteur.id, undefined, d) : ''}<div class="gs-son-nom"><b>${esc(porteur.nom)}</b>${px && px.valeur !== '0' ? `<small>${esc(px.valeur ?? '0')} ${MOTS.px}</small>` : ''}</div>
+    corps: `${seule ? fondDeLEmpire(d) : ''}<div class="gs-heros">${elementDe(porteur.elements, 'puce', 'carriere') ? piedDeScene(porteur.id, undefined, d) : ''}<div class="gs-son-nom"><b>${esc(porteur.nom)}</b>${px && px.valeur !== '0' ? `<small>${esc(px.valeur ?? '0')} ${MOTS.px}</small>` : ''}</div>
       <nav class="gs-etapes">${etapes.map(etape).join('')}</nav></div>
       ${fini ? '' : panneauDeScene({ corps: milieu, cle: ouverte.id }, d)}
       ${panneauDeScene({

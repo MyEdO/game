@@ -6,7 +6,7 @@ import { ecartsDuDeDeLaTable, rangeeDeTable } from '../../grammaire/valeurs/plag
 import { enumNomme } from '../../grammaire/valeurs/enums';
 import { formatDice, type DiceSpec } from '../../../../engine/dice';
 import { couvertureDeclareeDuDe } from '../../grammaire/couverture-table';
-import { idDe } from '../../grammaire/ref';
+import { ref } from '../../grammaire/ref';
 
 export const file = 'carrieres-aleatoires.json';
 export const famille = 'entite';
@@ -36,7 +36,7 @@ const LIBELLES_DE_KIND = { colonne: 'Colonne', portion: 'Portion', variante: 'Va
 
 /** Un document du tableau tel que le lit l'affinage du fichier : sa charge, bornée par sa sorte
  *  (`espace.chargeParDiscriminant`), y est encore celle de la donnée, que `refusDeCharge` nomme. */
-type Document = { id: string; die?: DiceSpec; kind: keyof typeof LIBELLES_DE_KIND; colonne?: string; carriere?: string; entries: z.output<typeof rangee>[]; variants?: { when: { coeur?: string }; entries?: z.output<typeof rangee>[] }[] };
+type Document = { id: string; die?: DiceSpec; kind: keyof typeof LIBELLES_DE_KIND; colonne?: { id: string }; carriere?: { id: string }; entries: z.output<typeof rangee>[]; variants?: { when: { coeur?: string }; entries?: z.output<typeof rangee>[] }[] };
 /** Un document qui porte le dé de son tirage : une colonne, une variante (`chargeParDiscriminant`). */
 type DocumentADe = Document & { die: DiceSpec };
 
@@ -48,9 +48,9 @@ const doc = document(
   {
     kind: enumNomme(LIBELLES_DE_KIND),
     /** MDG 09 l.9 */
-    colonne: idDe('carrieresAleatoires', 'colonne').optional(),
+    colonne: ref('carrieresAleatoires', undefined, 'colonne').optional(),
     /** AA 02 l.117 */
-    carriere: idDe('career').optional(),
+    carriere: ref('career').optional(),
     /** AA 02 l.109 ; VDM 03 l.17 */
     tableauDuLdb: z.boolean().optional(),
   },
@@ -78,13 +78,13 @@ const doc = document(
         const vues = new Map<string, string>();
         for (const [i, p] of documents.entries()) {
           if (p.kind !== 'portion' || p.colonne === undefined) continue;
-          const deja = vues.get(p.colonne);
+          const deja = vues.get(p.colonne.id);
           if (deja !== undefined) {
-            refus(i, 'entries', `la colonne « ${p.colonne} » porte déjà la portion « ${deja} » : une seule portion par colonne`);
+            refus(i, 'entries', `la colonne « ${p.colonne.id} » porte déjà la portion « ${deja} » : une seule portion par colonne`);
             continue;
           }
-          vues.set(p.colonne, p.id);
-          const base = colonneDeBase(p.colonne);
+          vues.set(p.colonne.id, p.id);
+          const base = colonneDeBase(p.colonne.id);
           const coeurs = new Set([p, base].flatMap((d) => (d?.variants ?? []).flatMap((v) => v.when.coeur ?? [])));
           for (const coeur of [undefined, ...coeurs]) {
             const sousLeCoeur = coeur === undefined ? '' : ` — sous le cœur ${coeur}`;
@@ -105,7 +105,7 @@ const doc = document(
         const variantes = new Map<string, string>();
         for (const [i, d] of documents.entries()) {
           if (d.kind !== 'variante' || d.carriere === undefined) continue;
-          const carriere = d.carriere;
+          const carriere = d.carriere.id;
           const premiere = variantes.get(carriere);
           if (premiere !== undefined) {
             refus(i, 'carriere', `la carrière détaillée « ${carriere} » porte déjà la variante « ${premiere} » : une seule variante par carrière détaillée`);

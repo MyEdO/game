@@ -58,7 +58,6 @@ import {
   type Formulaire,
   type Ligne,
   type Puce,
-  type ZoneDuKit,
 } from './elements';
 import { apercuDuRenvoyable } from './ficheDePnj';
 import { ErreurDeGeste, valider } from './partie';
@@ -69,11 +68,10 @@ import { dessine, elementsDuFormulaireTire, refusDeValeurDit, valeurDuFormulaire
  * bouton joue `{ compendium }`, un geste du Compendium, que l'hôte rend à la méthode `compendium` ; chaque formulaire
  * `{ type, args }`. La fiche porte l'entrée entière : chaque référence (lien de libellé, rangée, prose, renvoi inverse)
  * est un bouton qui la suit. « Enregistrer » et « Supprimer » rendent `donnees`, que l'hôte écrit au dépôt servi.
- * @contrat Compendium
  */
 export interface ZonesDuCompendium {
   /** « Précédent » et « Suivant » dans l'historique des entrées montrées, `{ geste: 'precedent' | 'suivant' }`, refusés à ses bords */
-  'compendium.historique': ZoneDuKit<Bouton[]>;
+  'compendium.historique': Bouton[];
   /**
    * chaque famille du Codex (`CODEX_GROUPS`) en choix, la consultée pressée, jouant `{ geste: 'famille', famille }`, son
    * nombre de catégories montrées en `detail` ; le formulaire du filtre de l'Index, `{ type: 'index', args: [terme] }` ;
@@ -126,13 +124,6 @@ const jeu = (g: GesteDuCompendium) => ({ compendium: g });
 
 /** Le refus `refus` du dernier geste, dit à l'auteur : tel quel, ou celui d'une valeur écrite à son chemin (`refusDeValeurDit`). */
 export const refusDuCompendiumDit = (refus: RefusDuCompendium): string => (typeof refus === 'string' ? refus : refusDeValeurDit(refus.refus, refus.chemin));
-
-/** Si `g` est l'issue d'une écriture au dépôt : `{ geste: 'enregistrement', reussi, refus? }`, `refus` un texte. */
-export function estLIssueDUneTransaction(g: unknown): g is Extract<GesteDuCompendium, { geste: 'enregistrement' }> {
-  if (!estObjet(g) || g.geste !== 'enregistrement' || typeof g.reussi !== 'boolean') return false;
-  const cles = Object.keys(g).length;
-  return 'refus' in g ? cles === 3 && typeof g.refus === 'string' : cles === 2;
-}
 
 /** Le bouton du geste `g`, refusé de ce que la session `s` refuse à ce geste (`compendium`), sans le jouer. */
 const boutonDuGeste = (s: SessionDuCompendium, id: string, libelle: string, g: GesteDuCompendium, presse = false): Bouton => {

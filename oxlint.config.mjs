@@ -13,8 +13,8 @@ import { SKILLS, racinesDeMods } from './scripts/mods/racines.mjs';
 const RACINE = fileURLToPath(new URL('.', import.meta.url));
 
 /** Les fichiers de `hotes/pions` qui écrivent encore leur HTML sans la pose du kit (MyEdO/game#7507). */
-const PAGES_QUI_ECRIVENT_LEUR_HTML = ['atelierEmprises', 'atelierInterieur', 'avantApres', 'carteDEdition', 'climatDeVisite',
-  'ecranDeCombat', 'ecranDeLaCarte', 'editeurDuPlateau', 'galerie', 'galerieDesDecors', 'immersion', 'mainDuJoueur', 'page',
+const PAGES_QUI_ECRIVENT_LEUR_HTML = ['atelierEmprises', 'atelierEmprises/*', 'atelierInterieur', 'avantApres', 'carteDEdition', 'climatDeVisite',
+  'ecranDeCombat', 'ecranDeLaCarte', 'ecranDeLaCarte/*', 'editeurDuPlateau', 'galerie', 'galerieDesDecors', 'immersion', 'mainDuJoueur', 'page',
   'pageDAtelierDeVille', 'pageDAventure', 'pause', 'planDeScene', 'plateau', 'plateaux', 'sceneDEdition', 'surfaceDEdition',
   'visiteDeVille'];
 
@@ -208,7 +208,7 @@ export const REGLES_ORDRE_TOTAL = { ...REGLES_MARCHE, ...REGLES_LOCALE };
 const GLOBS_GENERATEURS = [
   'scripts/docs/**', 'scripts/raw/**', 'scripts/guards/lib/**',
 
-  'scripts/gen-registry.mjs', 'scripts/gen-sorts-doc.mts', 'scripts/gen-formats.mjs', 'scripts/gen-verbes.mjs', 'scripts/gen-combattants-de-l-etat.mjs', 'scripts/gen-etats-a-auteur.mjs', 'scripts/gen-noyau-godot.mjs',
+  'scripts/gen-registry.mjs', 'scripts/gen-sorts-doc.mts', 'scripts/gen-formats.mjs', 'scripts/gen-verbes.mjs', 'scripts/gen-combattants-de-l-etat.mjs', 'scripts/gen-etats-a-auteur.mjs',
   'scripts/data/check-progression-schemas.mjs',
 
   'scripts/test/partition.mjs',
@@ -699,7 +699,7 @@ const BLOCS_LINT = [
     // #6853 — hors du banc : la surface des hôtes, les levées au lancement, un choix d'éditeur, les fautes d'auteur.
     files: ['src/noyau/**'],
     excludeFiles: ['**/*.test.*', '**/*.testkit.*', 'src/noyau/index.ts', 'src/noyau/lancementDeScenario.ts',
-      'src/noyau/sceneEditLecture.ts', 'src/noyau/validateScene.ts', 'src/noyau/effets/**'],
+      'src/noyau/sceneEditLecture.ts', 'src/noyau/validateScene/pose.ts', 'src/noyau/effets/**'],
     rules: { 'murs/quarantaine': ['error', REFUS_REDIGE] },
   },
   {

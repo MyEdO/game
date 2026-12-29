@@ -1,0 +1,68 @@
+// @vitest-environment jsdom
+/** La page du Compendium jouée au clic (MyEdO/game#5004) : une fiche corrigée part au dépôt, un refus se lit et garde la
+ *  saisie, et sans dépôt rien ne s'édite. */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { dossierDesProjetsLivres, lireLeLivre, listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
+import { hash32 } from '../../../src/lib/hash';
+import type { Depot } from '../../../src/hote/compendiumAuDepot';
+import { poserLEcranDeJsdom } from '../ecranDeJsdom.testkit';
+import { monterLeCompendium } from './page';
+
+const FICHIER = 'doctrines.json';
+
+/** Les projets livrés tels que le poste les sert (`GET donnees/`). */
+const projetsServis = (): Depot['paquets'] => listerProjetsLivres().map((fichier) => {
+  const chemin = join(dossierDesProjetsLivres(), fichier);
+  return { fichier, projet: JSON.parse(readFileSync(chemin, 'utf8')) as unknown, livre: lireLeLivre(chemin) };
+});
+
+/** La page ouverte sur la doctrine « Embuscade », et les écritures que le dépôt a reçues, auxquelles il répond `refus`. */
+function ouvrir(depot: boolean, refus: string | null = null, paquets: Depot['paquets'] = []) {
+  const page = document.createElement('main');
+  document.body.replaceChildren(page);
+  const ecrits: Parameters<Depot['ecrire']>[] = [];
+  const servi: Depot = { manifeste: {}, paquets, chapitre: async () => null, ecrire: async (...e) => { ecrits.push(e); return refus; } };
+  monterLeCompendium(page, depot ? servi : null);
+  const $ = (sel: string) => page.querySelector<HTMLElement>(sel);
+  const clic = (sel: string) => { expect($(sel), sel).not.toBeNull(); $(sel)!.click(); };
+  clic('[data-id="effets"]');
+  clic('[data-id="doctrines"]');
+  clic('[data-piece="liste-du-compendium"] [data-id="embuscade"]');
+  const corriger = async () => {
+    clic('[data-id="modifier"]');
+    const saisie = $('[data-id="valeur/label"] input') as HTMLInputElement;
+    saisie.value = 'Guet-apens';
+    saisie.dispatchEvent(new Event('change', { bubbles: true }));
+    clic('[data-id="enregistrer"]');
+    await new Promise((r) => setTimeout(r));
+  };
+  return { page, $, ecrits, corriger };
+}
+
+describe('la page du Compendium jouée au clic (MyEdO/game#5004)', () => {
+  poserLEcranDeJsdom();
+  it('sans dépôt, une fiche se lit et ne s’édite pas', () => {
+    const { page, $ } = ouvrir(false);
+    expect(page.textContent).toContain('Frappe l’isolé de dos');
+    expect($('[data-id="modifier"]')).toBeNull();
+  }, 60_000);
+
+  it('un refus du dépôt se lit, l’atelier garde la saisie', async () => {
+    const { page, $, ecrits, corriger } = ouvrir(true, 'le disque a changé');
+    await corriger();
+    expect(ecrits).toHaveLength(1);
+    expect(page.textContent).toContain('le disque a changé');
+    expect(($('[data-id="valeur/label"] input') as HTMLInputElement).value).toBe('Guet-apens');
+  }, 60_000);
+
+  it('une fiche corrigée part au dépôt des projets livrés avec l’empreinte du fichier lu, et la page la relit', async () => {
+    const { $, ecrits, corriger } = ouvrir(true, null, projetsServis());
+    await corriger();
+    const lu = readFileSync(`src/data/${FICHIER}`, 'utf8');
+    expect(ecrits).toEqual([[FICHIER, lu.replace('"label": "Embuscade"', '"label": "Guet-apens"'), hash32(lu)]]);
+    expect($('[data-id="enregistrer"]'), 'l’atelier fermé').toBeNull();
+    expect($('[data-piece="liste-du-compendium"] [data-id="embuscade"]')?.textContent).toContain('Guet-apens');
+  }, 60_000);
+});

@@ -105,7 +105,7 @@ function etapesJouables({ etapes, sortie }: Document, dire: Dire, cat: Catalogue
         couvrir(tirage.etape.id, tirage.tables, chemin, 'tables');
         return Object.entries(tirage.tables).map(([rangee, table]) => rangeesDeLaTable(table, [...chemin, 'tables', rangee], dire, cat));
       case 'carrieres':
-        return [...new Set(especesDe(tirage.etape.id, [...chemin, 'etape']).map((sp) => sp.refCareer))].map((id) => {
+        return [...new Set(especesDe(tirage.etape.id, [...chemin, 'etape']).map((sp) => sp.refCareer?.id))].map((id) => {
           const colonne = entreeDe('carrieresAleatoires', id, cat);
           return colonne?.die && { die: colonne.die, ids: colonne.entries.map((r) => r.id) };
         });

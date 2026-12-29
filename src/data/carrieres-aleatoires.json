@@ -3827,7 +3827,9 @@
     "type": "carrieres-aleatoires",
     "kind": "portion",
     "label": "Côtiers — Humain",
-    "colonne": "humain",
+    "colonne": {
+      "id": "humain"
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 64,
@@ -3931,7 +3933,9 @@
     "type": "carrieres-aleatoires",
     "kind": "portion",
     "label": "Côtiers — Halfling",
-    "colonne": "halfling",
+    "colonne": {
+      "id": "halfling"
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 64,
@@ -3995,7 +3999,9 @@
     "type": "carrieres-aleatoires",
     "kind": "portion",
     "label": "Côtiers — Nain",
-    "colonne": "nain",
+    "colonne": {
+      "id": "nain"
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 64,
@@ -4069,7 +4075,9 @@
     "type": "carrieres-aleatoires",
     "kind": "portion",
     "label": "Côtiers — Haut elfe",
-    "colonne": "haut-elfe",
+    "colonne": {
+      "id": "haut-elfe"
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 64,
@@ -4143,7 +4151,9 @@
     "type": "carrieres-aleatoires",
     "kind": "portion",
     "label": "Côtiers — Elfe sylvain",
-    "colonne": "elfe-sylvain",
+    "colonne": {
+      "id": "elfe-sylvain"
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 64,
@@ -4181,7 +4191,9 @@
       "n": 1,
       "sides": 100
     },
-    "carriere": "cavalier",
+    "carriere": {
+      "id": "cavalier"
+    },
     "source": {
       "book": "aux-armes",
       "page": 9,
@@ -4209,7 +4221,9 @@
       "n": 1,
       "sides": 100
     },
-    "carriere": "chevalier",
+    "carriere": {
+      "id": "chevalier"
+    },
     "source": {
       "book": "aux-armes",
       "page": 9,
@@ -4252,7 +4266,9 @@
       "n": 1,
       "sides": 100
     },
-    "carriere": "pretre-guerrier",
+    "carriere": {
+      "id": "pretre-guerrier"
+    },
     "source": {
       "book": "aux-armes",
       "page": 9,
@@ -4280,7 +4296,9 @@
       "n": 1,
       "sides": 100
     },
-    "carriere": "soldat",
+    "carriere": {
+      "id": "soldat"
+    },
     "source": {
       "book": "aux-armes",
       "page": 9,
@@ -4333,7 +4351,9 @@
       "n": 1,
       "sides": 100
     },
-    "carriere": "colporteur",
+    "carriere": {
+      "id": "colporteur"
+    },
     "source": {
       "book": "aux-armes",
       "page": 9,
@@ -4361,7 +4381,9 @@
       "n": 1,
       "sides": 100
     },
-    "carriere": "erudit",
+    "carriere": {
+      "id": "erudit"
+    },
     "source": {
       "book": "aux-armes",
       "page": 9,
@@ -4389,7 +4411,9 @@
       "n": 1,
       "sides": 100
     },
-    "carriere": "ingenieur",
+    "carriere": {
+      "id": "ingenieur"
+    },
     "source": {
       "book": "aux-armes",
       "page": 9,
@@ -4417,7 +4441,9 @@
       "n": 1,
       "sides": 100
     },
-    "carriere": "apothicaire",
+    "carriere": {
+      "id": "apothicaire"
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 35,
@@ -4445,7 +4471,9 @@
       "n": 1,
       "sides": 100
     },
-    "carriere": "sorcier",
+    "carriere": {
+      "id": "sorcier"
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 35,
@@ -4473,7 +4501,9 @@
       "n": 1,
       "sides": 100
     },
-    "carriere": "garde",
+    "carriere": {
+      "id": "garde"
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 35,
@@ -4501,7 +4531,9 @@
       "n": 1,
       "sides": 100
     },
-    "carriere": "mystique",
+    "carriere": {
+      "id": "mystique"
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 35,
@@ -5104,7 +5136,9 @@
     "type": "carrieres-aleatoires",
     "kind": "portion",
     "label": "Côtiers — Nain (Karaz-a-Karak)",
-    "colonne": "nain-karaz-a-karak",
+    "colonne": {
+      "id": "nain-karaz-a-karak"
+    },
     "source": {
       "book": "guide-des-nains",
       "page": 53,
@@ -5435,7 +5469,9 @@
     "type": "carrieres-aleatoires",
     "kind": "portion",
     "label": "Côtiers — Nain (Barak Varr)",
-    "colonne": "nain-barak-varr",
+    "colonne": {
+      "id": "nain-barak-varr"
+    },
     "source": {
       "book": "guide-des-nains",
       "page": 53,
@@ -5766,7 +5802,9 @@
     "type": "carrieres-aleatoires",
     "kind": "portion",
     "label": "Côtiers — Nain (Karak Azul)",
-    "colonne": "nain-karak-azul",
+    "colonne": {
+      "id": "nain-karak-azul"
+    },
     "source": {
       "book": "guide-des-nains",
       "page": 53,
@@ -6097,7 +6135,9 @@
     "type": "carrieres-aleatoires",
     "kind": "portion",
     "label": "Côtiers — Nain (Karak aux Huit Pics)",
-    "colonne": "nain-karak-aux-huit-pics",
+    "colonne": {
+      "id": "nain-karak-aux-huit-pics"
+    },
     "source": {
       "book": "guide-des-nains",
       "page": 53,
@@ -6428,7 +6468,9 @@
     "type": "carrieres-aleatoires",
     "kind": "portion",
     "label": "Côtiers — Nain (Karak Kadrin)",
-    "colonne": "nain-karak-kadrin",
+    "colonne": {
+      "id": "nain-karak-kadrin"
+    },
     "source": {
       "book": "guide-des-nains",
       "page": 53,
@@ -6759,7 +6801,9 @@
     "type": "carrieres-aleatoires",
     "kind": "portion",
     "label": "Côtiers — Nain (Zhufbar)",
-    "colonne": "nain-zhufbar",
+    "colonne": {
+      "id": "nain-zhufbar"
+    },
     "source": {
       "book": "guide-des-nains",
       "page": 53,
@@ -7090,7 +7134,9 @@
     "type": "carrieres-aleatoires",
     "kind": "portion",
     "label": "Côtiers — Nain (Karak Hirn)",
-    "colonne": "nain-karak-hirn",
+    "colonne": {
+      "id": "nain-karak-hirn"
+    },
     "source": {
       "book": "guide-des-nains",
       "page": 53,
@@ -7421,7 +7467,9 @@
     "type": "carrieres-aleatoires",
     "kind": "portion",
     "label": "Côtiers — Nain (Karak Izor)",
-    "colonne": "nain-karak-izor",
+    "colonne": {
+      "id": "nain-karak-izor"
+    },
     "source": {
       "book": "guide-des-nains",
       "page": 53,
@@ -7752,7 +7800,9 @@
     "type": "carrieres-aleatoires",
     "kind": "portion",
     "label": "Côtiers — Nain (Karak Norn)",
-    "colonne": "nain-karak-norn",
+    "colonne": {
+      "id": "nain-karak-norn"
+    },
     "source": {
       "book": "guide-des-nains",
       "page": 53,
@@ -8083,7 +8133,9 @@
     "type": "carrieres-aleatoires",
     "kind": "portion",
     "label": "Côtiers — Nain (Norse)",
-    "colonne": "nain-norse",
+    "colonne": {
+      "id": "nain-norse"
+    },
     "source": {
       "book": "guide-des-nains",
       "page": 53,
@@ -8414,7 +8466,9 @@
     "type": "carrieres-aleatoires",
     "kind": "portion",
     "label": "Côtiers — Nain (Impérial)",
-    "colonne": "nain-imperial",
+    "colonne": {
+      "id": "nain-imperial"
+    },
     "source": {
       "book": "guide-des-nains",
       "page": 53,
@@ -8681,7 +8735,9 @@
     "type": "carrieres-aleatoires",
     "kind": "portion",
     "label": "Côtiers — Haut elfe (Royaumes extérieurs)",
-    "colonne": "haut-elfe-exterieurs",
+    "colonne": {
+      "id": "haut-elfe-exterieurs"
+    },
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 58,
@@ -8923,7 +8979,9 @@
     "type": "carrieres-aleatoires",
     "kind": "portion",
     "label": "Côtiers — Haut elfe (Nagarythe)",
-    "colonne": "haut-elfe-nagarythe",
+    "colonne": {
+      "id": "haut-elfe-nagarythe"
+    },
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 58,
@@ -9170,7 +9228,9 @@
     "type": "carrieres-aleatoires",
     "kind": "portion",
     "label": "Côtiers — Haut elfe (Royaumes intérieurs)",
-    "colonne": "haut-elfe-interieurs",
+    "colonne": {
+      "id": "haut-elfe-interieurs"
+    },
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 58,
@@ -9403,7 +9463,9 @@
     "type": "carrieres-aleatoires",
     "kind": "portion",
     "label": "Côtiers — Haut elfe (Avelorn)",
-    "colonne": "haut-elfe-avelorn",
+    "colonne": {
+      "id": "haut-elfe-avelorn"
+    },
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 58,
@@ -9650,7 +9712,9 @@
     "type": "carrieres-aleatoires",
     "kind": "portion",
     "label": "Côtiers — Haut elfe (Elfes des mers)",
-    "colonne": "haut-elfe-des-mers",
+    "colonne": {
+      "id": "haut-elfe-des-mers"
+    },
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 58,

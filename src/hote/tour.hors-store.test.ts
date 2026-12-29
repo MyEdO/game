@@ -17,7 +17,7 @@
  * guilde hostile à la ligue. Compagnies posées et ralliées par les ops du monde d'un Flow de scène (plan § 3.2).
  */
 import { jusquAuBout } from '../lib/jusquAuBout';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, onTestFinished } from 'vitest';
 import { ouvrirLeLancement, rouvrirLaSauvegarde, type EntreesDeLEntete, type JeuOuvert, type PartieAuGroupe, type PartieOuverte } from './partie';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from './catalogue';
 import { CARRIERE_DE_LA_RECRUE, ESPECE_DE_LA_RECRUE, LIVRE_D_UNE_RECRUE } from './catalogue.testkit';
@@ -536,6 +536,8 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
     const { o } = partieDuGroupe();
     const save = snapshotSave(o.partie.etat(), '2026-12-21T00:00:00.000Z');
     o.partie.fermer();
+    preferenceDef('combat-cadence')!.set('auto');
+    onTestFinished(() => preferenceDef('combat-cadence')!.set('manuel'));
     const campagne = { contenu: JEU_DU_GROUPE, recharger: (s) => rouvrirLaSauvegarde(s, JEU_DU_GROUPE, () => {}) } satisfies Partial<PartieDeCampagne> as Partial<PartieDeCampagne> as PartieDeCampagne;
     const joueur = ouvrirLaPartieJoueur(campagne, { depart: A, reprise: save });
     const etat = () => joueur.o.partie.etat();

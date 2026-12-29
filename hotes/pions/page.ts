@@ -70,6 +70,18 @@ export const dessinsDeLaPage = (etat: () => Parameters<typeof combattantDeLEcran
 /** Les dessins d'une page qui n'a pas de partie à lire. */
 export const dessinsSansPartie = (): DessinsDeLHote => dessinsDeLaPage(() => { throw new Error('écran hors de la partie : aucun combattant à dessiner'); });
 
+/** Ce que montre un personnage hors d'une partie, sous un id que lui seul porte sur la page. */
+export interface FigureDAtelier extends Pick<ReturnType<typeof apparenceDuCombattant>, 'portee' | 'forme'> { id: string; camp: 'heros' | 'ennemi' }
+/** Les dessins `dessins`, chaque personnage à sa figure parmi `figures` ; rien de celui qui n'en a pas. */
+export function dessinsAuxFigures(figures: readonly FigureDAtelier[], dessins: DessinsDeLHote): DessinsDeLHote {
+  const parId = new Map(figures.map((f) => [f.id, f]));
+  return {
+    ...dessins,
+    portrait: (id, taille) => { const f = parId.get(id); return f ? portrait(buste(f, f.camp), f.camp, { taille }) : ''; },
+    figurine: (id, versLaGauche) => { const f = parId.get(id); return f ? figurine(f, versLaGauche ? 'ennemi' : 'heros') : ''; },
+  };
+}
+
 /** Le stockage d'une page : le stockage local du navigateur, où persistent ses préférences (#6000) et ses sauvegardes,
  *  comprimées (`quiComprime`). */
 export const STOCKAGE_DE_LA_PAGE = quiComprime(stockageWeb('localStorage'));

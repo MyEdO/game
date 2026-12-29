@@ -16,7 +16,7 @@ import type { Scene } from '../../noyau/monde/scene';
  * Le Porte-écu tient l'arme simple (forme épée) en main principale et le bouclier en main secondaire ; son apparence d'auteur nomme
  * l'emblème `taureau-rouge` de la garde-robe (`appearanceOverride.embleme`, lu par `emblemeDe`). L'hôte compose son
  * corps sur la base servie et pose l'emblème sur la surface `blason` de l'élément qui monte le bouclier, par la même
- * primitive que l'atelier (`MontageDeComposition`). Le Chasseur, puis l'orc, au contact après la charge, jouent le
+ * primitive que l'atelier. Le Chasseur, puis l'orc, au contact après la charge, jouent le
  * tour d'un combat court.
  */
 

@@ -26,6 +26,13 @@ describe('le gabarit d’écran du kit', () => {
     }
   });
 
+  it('l’échelle de la scène suit la hauteur de la vue', () => {
+    const page = poser(ecran({ nom: 'Fiche', cadres: '' }));
+    vue(1366, 540);
+    ajusterLaScene(720);
+    expect(page.querySelector<HTMLElement>('.scene-fixe')!.style.transform).toBe('scale(0.75)');
+  });
+
   it('la fenêtre du bas pose sa rangée de gestes quand elle porte une plaque ou sa réserve, rien sinon : la rangée vide ne couvre pas le bas de ses places', () => {
     const rangee = (plaques: string[], reserve = '') => poser(fenetreDuBas('Butin', { 'pleine-droite': 'objets' }, plaques, { reserve })).querySelector('#jet [data-place="fenetre/gestes"]');
     expect([rangee([]), !!rangee(['<button class="plaque">Lancer</button>']), !!rangee([], '<span>réserve</span>')]).toEqual([null, true, true]);

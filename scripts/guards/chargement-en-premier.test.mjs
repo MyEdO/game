@@ -84,7 +84,7 @@ test('le champ : les scripts de src et le TypeScript des hôtes externes, hors t
   const horsChamp = [
     'src/lib/a.test.ts', 'src/lib/a.testkit.cjs', 'src/lib/a.bench.mjs', 'src/lib/a.hors-store.test.ts',
     'src/lib/a.d.ts', 'src/lib/a.d.mts', 'src/lib/a.d.cts', 'src/lib/a.json',
-    'hotes/godot/recette.mjs', 'hotes/godot/cibles/propositions/sources/gestes.js',
+    'hotes/godot/servir.mjs', 'hotes/godot/cibles/propositions/sources/gestes.js',
   ]
   assert.deepEqual([...scripts, ...horsChamp].filter(estModuleACharger), scripts)
 })

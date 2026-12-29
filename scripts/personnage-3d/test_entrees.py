@@ -59,7 +59,7 @@ class Decision(unittest.TestCase):
         self.assertEqual([a_reconstruire(s, SUJETS, change(f'{M}amelioration--sabord.glb')) for s in SUJETS], [False, False, True])
 
     def test_hors_des_racines_ne_reconstruit_rien(self):
-        for ailleurs in ('package.json', 'src/noyau/combat.ts', 'hotes/godot/projet/ecrans/menu.gd', 'scripts/gates/toutes.mjs'):
+        for ailleurs in ('package.json', 'src/noyau/combat.ts', 'hotes/pions/plateau.ts', 'scripts/gates/toutes.mjs'):
             with self.subTest(ailleurs=ailleurs):
                 self.assertEqual([a_reconstruire(s, SUJETS, change(ailleurs)) for s in SUJETS], [False, False, False])
 

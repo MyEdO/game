@@ -1,7 +1,6 @@
 /**
- * Les fiches de dossier de chapitre (#2290), côté app : un jeu les remet par son contenu (`ContenuDUnJeu.dossiers`,
- * `src/hote/contenu.ts`), chacune lue par `lireFicheDeDossier` (`src/data/schemas/source/dossier.ts`), la lecture que partage
- * le chargeur Node (`scripts/raw/lib/dossiers.mjs`). Un fichier hors de la forme `<ABBR>/<NN>.json` LÈVE à la lecture.
+ * Les fiches de dossier de chapitre (#2290), côté app : chacune est lue par `lireFicheDeDossier`
+ * (`src/data/schemas/source/dossier.ts`), la lecture que partage le chargeur Node (`scripts/raw/lib/dossiers.mjs`). Un fichier hors de la forme `<ABBR>/<NN>.json` LÈVE à la lecture.
  */
 import { entreesDeLaFiche, lireFicheDeDossier, type EntreeNommee, type FicheLue } from './source/dossier';
 

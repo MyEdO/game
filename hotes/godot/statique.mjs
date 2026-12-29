@@ -1,6 +1,4 @@
-// LE SERVICE DE FICHIERS DE L'HÔTE GODOT, sur la boucle locale : ce que partagent le serveur de l'export et du dépôt
-// (`servir.mjs`) et le noyau embarqué dans l'exécutable de bureau (`embarque.mjs`, #3951). Sans dépendance hors de Node :
-// `embarque.mjs` s'empaquette en un fichier.
+// LE SERVICE DE FICHIERS SUR LA BOUCLE LOCALE, que lit le serveur du poste (`servir.mjs`). Sans dépendance hors de Node.
 import { once } from 'node:events'
 import { createReadStream, fstatSync } from 'node:fs'
 import { createServer } from 'node:http'

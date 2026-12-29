@@ -3,11 +3,10 @@ import type { ZonesDuChapitre } from '../chapitre';
 import type { ZonesDeLaCreation } from '../creation';
 import type { ZonesDeLaFiche } from '../fiche';
 import type { ZonesDeLaPartie } from '../groupe';
-import type { Bouton, Choix, Element, Entite, Formulaire, Ligne, Puce, Ton, ZoneDuKit } from '../elements';
+import type { Bouton, Choix, Element, Entite, Formulaire, Ligne, Puce, Ton } from '../elements';
 import type { ZonesDuCompendium } from '../compendium';
 
 /**
- * @contrat Vue
  * Chaque zone de l'écran et ses éléments, dans l'ordre où elle les montre, la création comprise (`ZonesDeLaCreation`).
  *
  * Une zone vide n'a rien à montrer : hors combat, les zones `combat.*` ; en combat, `exploration.gestes` ; sans
@@ -18,7 +17,7 @@ import type { ZonesDuCompendium } from '../compendium';
  *
  * Chaque élément porte son `type` (sa forme de donnée, jamais une fenêtre), son `id`, stable dans sa zone, son `ton`
  * quand il dit un texte (`neutre`, `reussite`, `echec`, `alerte` : une variation du thème de l'hôte) et ses textes,
- * déjà dits en mots du joueur : Godot n'écrit aucun libellé. À l'écran, ce qui se lit d'un coup d'œil ; le `detail`
+ * déjà dits en mots du joueur : l'hôte n'écrit aucun libellé. À l'écran, ce qui se lit d'un coup d'œil ; le `detail`
  * d'un jet ou d'une puce (la composition d'une cible, ce qu'une posture change) et le `refus` d'un geste se disent au
  * survol, dans la bulle du thème.
  *
@@ -30,7 +29,7 @@ import type { ZonesDuCompendium } from '../compendium';
  * `choix` ou une `liste` porte son `refus` et chacune de ses valeurs en bouton, refusée avec lui ; un `formulaire`
  * porte son verbe, son `refus` et ses saisies dans l'ordre de ses paramètres (`fixe`, posée par la fenêtre,
  * `saisieChoix`, `saisieNombre` et ses bornes, `saisieTexte`,
- * `saisieMultiligne` (un texte sur plusieurs lignes), `saisieJson`, `saisieObjet` et ses champs), dont Godot lit les
+ * `saisieMultiligne` (un texte sur plusieurs lignes), `saisieJson`, `saisieObjet` et ses champs), dont l'hôte lit les
  * valeurs à l'instant où il se joue ; une saisie optionnelle laissée vide clôt les arguments, une saisie requise
  * laissée vide part `null`. Seuls les gestes `ouvert` de la fenêtre (`fenetreADessiner`, `src/hote/gestes.ts`) se
  * dessinent. Un geste du noyau (bouton, valeur d'un choix, formulaire) que la route de son verbe refuse au siège local
@@ -86,7 +85,7 @@ export interface ZonesDeLEcran extends ZonesDeLaFiche, ZonesDeLaCreation, ZonesD
    * en laissant l'Action intacte ; la fin du combat.
    */
   'combat.avis': Ligne[];
-  /** ce que l'aperçu du premier clic coûte ou vise, que Godot montre au-dessus de sa case. */
+  /** ce que l'aperçu du premier clic coûte ou vise, que l'hôte montre au-dessus de sa case. */
   'combat.apercu': Ligne[];
   /**
    * chaque offre de l'actif qui déclare son geste (`gesteDeLOffre`) en bouton, l'armée pressée (`offreArmee`) et
@@ -118,30 +117,30 @@ export interface ZonesDeLEcran extends ZonesDeLaFiche, ZonesDeLaCreation, ZonesD
   'exploration.gestes': Bouton[];
   /** à l'infirmerie, le patient en entité : ses Blessures en jauge, chaque plaie qui attend une opération en ligne
    *  (`plaie/<uid>`), ce qu'elle attend au détail. */
-  'soins.patient'?: ZoneDuKit<Entite[]>;
+  'soins.patient'?: Entite[];
   /** le praticien qui tient l'infirmerie, le titre de sa page en ligne `soins`, son Test et sa valeur en ligne `sous` ; aucun quand les héros se soignent. */
-  'soins.praticien'?: ZoneDuKit<Entite[]>;
+  'soins.praticien'?: Entite[];
   /** entre héros, celui qui soignera (`heros/<id>`), son Test en ligne `test` ; aucun chez un praticien ou sans soin à jouer. */
-  'soins.soigneur'?: ZoneDuKit<Entite[]>;
+  'soins.soigneur'?: Entite[];
   /** ce que l'acte choisi coûte (`aPayer`) et la bourse qui le paie (`bourse`) ; aucune quand il est gratuit. */
-  'soins.compte'?: ZoneDuKit<Puce[]>;
+  'soins.compte'?: Puce[];
   /** les services du lieu de commerce, chacun une entité : ce qui se pose dans sa scène (`offre/<id>`, un porteur et ses lots
    *  `lot/<uid>`, le navire, qui accueille), chaque chose que l'on compose ou traite à sa `page`, la sienne quand il n'en a qu'une. */
-  'commerce.services'?: ZoneDuKit<Entite[]>;
+  'commerce.services'?: Entite[];
   /** ce que le lieu produit et ce qu'il demande. */
-  'commerce.rumeur'?: ZoneDuKit<Puce[]>;
+  'commerce.rumeur'?: Puce[];
   /** le joueur qui tient la main au commerce, vu d'un autre siège, ce qu'il fait en ligne `sous`. */
-  'commerce.main'?: ZoneDuKit<Entite[]>;
+  'commerce.main'?: Entite[];
   /** ce qui se tient au lieu où l'on arrive : qui accueille (`accueil`) et ses gestes, le navire du groupe et ses mesures. */
-  'escale.services'?: ZoneDuKit<Entite[]>;
+  'escale.services'?: Entite[];
   /** chaque départ de ce lieu : sa voie et sa longueur (`sous`), la place qu'une voiture vend (`place`), un bouton par moyen. */
-  'escale.departs'?: ZoneDuKit<Entite[]>;
+  'escale.departs'?: Entite[];
   /** le lieu où le groupe se tient, son nom ; ce qu'on y vit en ligne `sous` ; à un commerce, le titre de ses services (`services`),
    *  leur note (`pied`), et ce que fait un héros, une puce à son id ; à une escale, le récit de l'arrivée (`recit`), le titre
    *  de ses départs (`departs`) et le temps qu'il y fait (puce `ciel`). */
-  'exploration.lieu'?: ZoneDuKit<Entite[]>;
+  'exploration.lieu'?: Entite[];
   /** le héros qui parle pour le groupe, à une conversation : son portrait, son nom, ce qu'il y porte. */
-  'dialogue.heros'?: ZoneDuKit<Entite[]>;
+  'dialogue.heros'?: Entite[];
   /**
    * la conversation en cours, `Projection.conversation`, quand aucune fenêtre ne la suspend : le nom de son
    * interlocuteur, son portrait et ce qu'il est à sa `page`.

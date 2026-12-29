@@ -39,7 +39,7 @@ import { buildBand, dieStep, openSequence, stepPrecision, tableStep, worldStep, 
 import { porteursABord, type PorteurABord } from './shipCrew';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { differe, enfilerLEntretien, type DeferredUpkeepTest } from './upkeep';
+import { differe, enfilerLEntretien, type DeferredUpkeepTest } from './entretien/tests';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = ['temps-de-maladie', 'epreuve-de-maladie', 'risque-de-maladie'] as const;

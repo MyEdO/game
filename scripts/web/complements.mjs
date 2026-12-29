@@ -1,5 +1,5 @@
 // Sort de la donnée d'une page (`src/data/*.json`) ses longs textes et ses dessins, et du paquet de sa campagne
-// (`<id>-projet.json`) ses scènes et sa carte, en un fichier par module de donnée à côté du code, que `complement/completer.ts` remet à leur place : le premier écran ne les attend pas. #7810
+// (`<id>-projet.json`) ses scènes, sa carte et son narratif, en un fichier par module de donnée à côté du code, que `complement/completer.ts` remet à leur place : le premier écran ne les attend pas. #7810
 import { basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -22,7 +22,7 @@ const DATASET = /\/src\/data\/[^/]+\.json$/;
 /** Le paquet d'une campagne livrée, dont l'ouverture de la page ne lit que l'identité (`campagneDuPaquet`). */
 const PAQUET = /-projet\.json$/;
 /** Ce qu'un paquet porte hors de son identité. */
-const CORPS_DU_PAQUET = ['scenes', 'worldMap'];
+const CORPS_DU_PAQUET = new Set(['scenes', 'worldMap', 'narratif']);
 
 /** Vide `donnee` de ses longs textes, de ses `JUSTIFICATIONS` et de ce qui se lit `A_LA_DEMANDE`, une `MARQUE` à leur place ; rend leurs
  *  valeurs, dans l'ordre où `completer` relit les marques : celles d'un objet ou d'une liste, puis celles de ses enfants. Ce que la composition d'un
@@ -42,9 +42,9 @@ export function sortir(donnee) {
   return valeurs;
 }
 
-/** `sortir` d'un paquet de campagne : ses scènes et sa carte, entières. */
+/** `sortir` d'un paquet de campagne : ses scènes, sa carte et son narratif, entiers. */
 export function sortirLeCorps(paquet) {
-  const cles = CORPS_DU_PAQUET.filter((cle) => Object.hasOwn(paquet, cle));
+  const cles = Object.keys(paquet).filter((cle) => CORPS_DU_PAQUET.has(cle));
   const valeurs = cles.map((cle) => paquet[cle]);
   for (const cle of cles) paquet[cle] = MARQUE;
   return valeurs;

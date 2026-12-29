@@ -24,7 +24,7 @@ import {
 import { applyHealWounds } from '../engine/healing';
 import { applyOps } from '../engine/ops';
 import { carryOverState } from '../engine/persistence';
-import { purgeClockEffects } from './upkeep';
+import { purgeClockEffects } from './entretien/horloge';
 import type { Applique } from '../engine/faits';
 import type { Combatant, ConditionInstance } from '../engine/types';
 

@@ -14,24 +14,21 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { allAbbrAlternation } from '../../raw/_lib.mjs';
-import { EXTENSION_GDSCRIPT, EXTENSIONS_DE_SCRIPT } from './dialecte.mjs';
+import { EXTENSIONS_DE_SCRIPT } from './dialecte.mjs';
 import { estRetenu, readCorpus, sAppliqueA } from './sourceCorpus.mjs';
 import { RACINES_PRESENTES } from './racinesPresentes.mjs';
 import { porteDeTousLesProjets } from './porteDesProjets.mjs';
-import { lexemesGdscript } from './gdscript.mjs';
 import { positionsDesAncres } from './stock.mjs';
-
-const estGdscript = (rel) => String(rel).endsWith(EXTENSION_GDSCRIPT);
 
 /** PÉRIMÈTRE DES GARDES — SOURCE UNIQUE des trois portes anti-poison (suite Vitest, pre-commit, hook
  *  au stylo) et du corpus des gardes qui balaient l'arbre (`corpusDesGardes`). Un fichier hors de ce
  *  périmètre n'est lu par aucune ; un fichier dedans l'est par toutes, tests compris (le poison écrit
  *  dans un test est du poison). Ses racines : `scripts`, et chaque racine des zones que l'arbre porte
  *  (`RACINES_PRESENTES`), un corpus vide levant (`readCorpus`) ; ses extensions sont celles des scripts
- *  JS et TS et celle du GDScript. */
+ *  JS et TS. */
 export const PERIMETRE_DES_GARDES = Object.freeze({
   racines: Object.freeze([...RACINES_PRESENTES, 'scripts']),
-  extensions: Object.freeze([...EXTENSIONS_DE_SCRIPT, EXTENSION_GDSCRIPT]),
+  extensions: EXTENSIONS_DE_SCRIPT,
   tests: true,
 });
 
@@ -39,13 +36,6 @@ export const PERIMETRE_DES_GARDES = Object.freeze({
  *  projets, #5037). */
 export const corpusDesGardes = () =>
   readCorpus(PERIMETRE_DES_GARDES.racines, { exts: PERIMETRE_DES_GARDES.extensions, tests: PERIMETRE_DES_GARDES.tests, porte: porteDeTousLesProjets });
-
-/** Les commentaires du fichier `rel`, de contenu `contenu`, via `lexemesGdscript` pour le GDScript
- *  et `extractComments` pour les autres chemins.
- * @param {string} rel @param {string} contenu @returns {Comment[]} */
-export function commentairesDe(rel, contenu) {
-  return estGdscript(rel) ? lexemesGdscript(contenu).commentaires : extractComments(contenu);
-}
 
 /** Le fichier est-il dans le périmètre des gardes ? Sous l'une des racines, et retenu par le corpus
  *  (`estRetenu`) : la porte au fichier et le corpus ne diffèrent pas.
@@ -524,7 +514,7 @@ export function tombstonesIn(text) {
  */
 export function scanTombstones(relPath, contenu) {
   const findings = [];
-  for (const c of commentairesDe(relPath, contenu)) {
+  for (const c of extractComments(contenu)) {
     for (const fam of TOMBSTONE_FAMILIES) {
       const m = fam.rx.exec(c.text);
       if (m) findings.push({ line: matchLine(c, m.index), detail: `[${fam.label}] ${excerptAt(c, m.index)}` });
@@ -536,27 +526,12 @@ export function scanTombstones(relPath, contenu) {
 // ---------------------------------------------------------------------------------------------
 // JSDOC ORPHELINE (#5177, #2955). Tolérance ZÉRO. Une JSDoc documente le symbole qui la SUIT : un
 // bloc de documentation suivi, après des blancs seulement, d'un autre bloc de documentation ne
-// documente rien, et l'outillage (survol, `docs:build`) ne le rattache à aucun symbole. Trois
+// documente rien, et l'outillage (survol, `docs:build`) ne le rattache à aucun symbole. Deux
 // exceptions, de FORME : le bloc d'en-tête du fichier (rien avant lui que des blancs ou un shebang) ;
-// le bloc de DÉCLARATION, qui déclare lui-même son symbole (`estBlocDeDeclaration`) ; le bloc du
-// contrat du pont, dont une ligne porte le tag du contrat (`titreDuContrat`, la lecture même de
-// `build-contrat-du-pont.mjs`, qui le lit et ne le rattache à aucun symbole). Dialectes TypeScript et
-// JavaScript : le GDScript n'a pas ce bloc.
+// le bloc de DÉCLARATION, qui déclare lui-même son symbole (`estBlocDeDeclaration`).
 // ---------------------------------------------------------------------------------------------
 
 const OUVRE_UNE_JSDOC = '/**';
-
-/** Les lignes d'une JSDoc brute, préfixes `/**`, ` * ` et `*\/` retirés, une par ligne de source.
- * @param {string} brut @returns {string[]} */
-export const lignesDeJsdoc = (brut) =>
-  brut.slice(3, -2).split('\n').map((l, i) => (i === 0 ? l.replace(/^ /, '') : l.replace(/^\s*(?:\* ?)?/, '')).trimEnd());
-
-const TAG_DU_CONTRAT = /^@contrat\s+(.+?)\s*$/;
-
-/** Le titre de section que porte une ligne de commentaire extraite `@contrat <Titre>`, sinon `null`. SOURCE
- *  UNIQUE du tag du contrat du pont : `build-contrat-du-pont.mjs` en lit ses blocs, `scanJsdocOrphelines` les écarte.
- * @param {string} ligne @returns {string | null} */
-export const titreDuContrat = (ligne) => TAG_DU_CONTRAT.exec(ligne)?.[1] ?? null;
 
 const TAGS_DECLARANTS = new Set(['typedef', 'callback', 'import']);
 const MEMBRES_DE_DECLARATION = new Set(['property', 'prop']);
@@ -575,12 +550,11 @@ function estBlocDeDeclaration(brut) {
 
 /**
  * Les JSDoc orphelines d'un fichier : chaque bloc de documentation suivi, après des blancs seulement,
- * d'un autre bloc de documentation, hors bloc d'en-tête du fichier, bloc de déclaration et bloc du contrat.
+ * d'un autre bloc de documentation, hors bloc d'en-tête du fichier et bloc de déclaration.
  * @param {string} relPath @param {string} contenu
  * @returns {{ line: number, detail: string }[]}
  */
 export function scanJsdocOrphelines(relPath, contenu) {
-  if (estGdscript(relPath)) return [];
   const findings = [];
   const commentaires = extractComments(contenu);
   for (let i = 0; i + 1 < commentaires.length; i++) {
@@ -589,7 +563,7 @@ export function scanJsdocOrphelines(relPath, contenu) {
     if (!c.text.startsWith(OUVRE_UNE_JSDOC) || !suivant.text.startsWith(OUVRE_UNE_JSDOC)) continue;
     if (contenu.slice(c.end, suivant.start).trim() !== '') continue;
     const brut = contenu.slice(c.start, c.end);
-    if (estBlocDeDeclaration(brut) || lignesDeJsdoc(brut).some((l) => titreDuContrat(l) !== null)) continue;
+    if (estBlocDeDeclaration(brut)) continue;
     if (contenu.slice(0, c.start).replace(/^#![^\n]*/, '').trim() === '') continue;
     findings.push({ line: c.line, detail: `[JSDoc orpheline] ${excerptAt(c, 0)}` });
   }
@@ -615,7 +589,7 @@ const RENVOI_DE_LIGNE_RX = new RegExp('(?<![\\w./-])[\\w./-]*[\\w-]\\.' + EXT_DE
  */
 export function scanRenvoisDeLigne(relPath, contenu) {
   const findings = [];
-  for (const c of commentairesDe(relPath, contenu)) {
+  for (const c of extractComments(contenu)) {
     for (const m of c.text.matchAll(RENVOI_DE_LIGNE_RX))
       findings.push({ line: matchLine(c, m.index), detail: `[renvoi de ligne] ${excerptAt(c, m.index)}` });
   }
@@ -754,7 +728,7 @@ export function untaggedExcuseMatch(text) {
  */
 export function scanExcuses(relPath, contenu) {
   const findings = [];
-  for (const c of commentairesDe(relPath, contenu)) {
+  for (const c of extractComments(contenu)) {
     const m = untaggedExcuseMatch(c.text);
     if (m) findings.push({ line: matchLine(c, m.index), detail: excerptAt(c, m.index) });
   }
@@ -944,7 +918,7 @@ export function legacyVocabIn(text, relPath) {
  */
 export function scanLegacyVocab(relPath, contenu) {
   const findings = [];
-  for (const c of commentairesDe(relPath, contenu)) {
+  for (const c of extractComments(contenu)) {
     if (ENTERINE_TAG_RX.test(c.text)) continue;
     for (const fam of LEGACY_VOCAB_FAMILIES) {
       if (!sAppliqueA({ rel: relPath }, fam)) continue;
@@ -1002,7 +976,7 @@ export const DECISION_TRACE_RX = ENTERINE_TAG_RX;
  */
 export function scanDecisionClaims(relPath, contenu) {
   const findings = [];
-  for (const c of commentairesDe(relPath, contenu)) {
+  for (const c of extractComments(contenu)) {
     for (const fam of DECISION_CLAIM_FAMILIES) {
       const m = fam.rx.exec(c.text);
       if (!m) continue;
@@ -1021,7 +995,7 @@ export function scanDecisionClaims(relPath, contenu) {
  */
 export function scanRawClaims(relPath, contenu) {
   const findings = [];
-  for (const c of commentairesDe(relPath, contenu)) {
+  for (const c of extractComments(contenu)) {
     for (const fam of RAW_CLAIM_FAMILIES) {
       const m = fam.rx.exec(c.text);
       if (!m) continue;

@@ -2,17 +2,17 @@
 
 Jeu de rôle vidéoludique en français, web d’abord, basé sur Warhammer Fantasy Roleplay.
 Un groupe de quatre aventuriers traverse la campagne impériale *L’Ennemi Intérieur*.
-Godot porte le jeu en export Web et au bureau, avec la création de personnages,
-les sauvegardes, la coop en ligne, l’éditeur de campagne et le Compendium.
+Les pages web portent les jeux, avec la création de personnages, les sauvegardes,
+la coop en ligne et l’éditeur de campagne.
 
-Les règles sont vérifiées dans les livres autorisés sous `Source/`. Le Compendium Godot
-édite la base de jeu dans `src/data/`. [Sources VF](docs/sources-vf.md)
+Les règles sont vérifiées dans les livres autorisés sous `Source/`. La base de jeu vit
+dans `src/data/`. [Sources VF](docs/sources-vf.md)
 
 ## Démarrage
 
 ```bash
 npm ci
-npm run godot:ouvrir
+npm run roguelite:construire && npx vite dist/roguelite
 ```
 
 `npm test` joue la suite de tests. `npm run typecheck` vérifie les types.
@@ -25,7 +25,7 @@ et sa bibliothèque standard. Sous Windows, elles utilisent Windows PowerShell.
 
 | Chemin | Rôle |
 |---|---|
-| `hotes/godot/` | Jeu Godot et pont JSON du noyau |
+| `hotes/pions/`, `hotes/immersion/`, `hotes/kit/` | Pages web 2D, rendu 3D et kit d’interface |
 | `src/engine/` | Règles WFRP pures |
 | `src/noyau/` | Orchestration du jeu, modèle du monde et édition de campagne |
 | `src/hote/` | Projections et services communs, dont sauvegardes et coop |

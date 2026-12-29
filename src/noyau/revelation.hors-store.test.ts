@@ -13,7 +13,7 @@ import { gesteDIncantation } from './combat/gestes/magie';
 import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
 import { poserLObjet, ramasserHorsCombat } from './objetsAuSol';
 import { presencesRevelees } from './revelation';
-import { purgeClockEffects } from './upkeep';
+import { purgeClockEffects } from './entretien/horloge';
 import { entiteConnue } from './visionDuGroupe';
 import { sortDeTest, poserLesSorts } from './sortDeTest.testkit';
 import type { SpellData } from '../data';

@@ -98,7 +98,7 @@ describe('Corruption personnelle au combat (#4096)', () => {
   });
   it('un PNJ éligible joue le document et le dé de sa propre race', () => {
     const table = {
-      id: 'nature-nain-de-fixture', type: 'mutation-nature', label: 'Nature de test', race: 'nain', die: { n: 1, sides: 10 },
+      id: 'nature-nain-de-fixture', type: 'mutation-nature', label: 'Nature de test', race: { id: 'nain' }, die: { n: 1, sides: 10 },
       entries: [{ id: 'mentale', min: 1, max: 10 }], source: { book: 'livre-de-base', page: 183 },
     } satisfies EntreeVivante<(typeof mutationNature)[number]>;
     const originales = [...mutationNature];

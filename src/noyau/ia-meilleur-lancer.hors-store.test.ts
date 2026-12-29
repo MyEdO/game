@@ -11,7 +11,8 @@ import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { MELEE, poser } from './combatDeTest.testkit';
 import { buildAiInput } from './combat/vueIA';
-import { decisionNotee, type DecisionDeLIA } from './monde/ai';
+import { decisionNotee } from './monde/ai';
+import type { DecisionDeLIA } from './monde/ai/contrat';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 
 type Ops = Extract<SpellData['effects'], { kind: 'effet' }>['effet']['ops'];
@@ -27,6 +28,7 @@ const COURONNE = sortDeTest('couronne-de-fixture', { range: { kind: 'self' }, ta
 const COURONNE_ARDUE = sortDeTest('couronne-ardue-de-fixture', { cn: 14, range: { kind: 'self' }, target: { kind: 'area', span: 'radius', metres: 4, excludesCaster: true }, effects: COUP });
 const VIGUEUR = sortDeTest('vigueur-de-fixture', { range: { kind: 'self' }, target: { kind: 'self' }, duration: RONDS, effects: joue([{ op: 'charMod', characteristic: 'force', mod: 20 }]) });
 const VIGUEUR_ARDUE = sortDeTest('vigueur-ardue-de-fixture', { cn: 14, range: { kind: 'self' }, target: { kind: 'self' }, duration: RONDS, effects: FORCE_BRUTE });
+const EPEE_LOURDE = { ...MELEE, uid: 'lourde', damage: { plusBF: true, flat: 9 } };
 const RELEVER = sortDeTest('relever-de-fixture', { range: PORTEE, target: { kind: 'count', n: 1 }, effects: joue([{ op: 'heal', amount: 8 }, { op: 'removeCondition', id: { id: 'inconscient' }, all: true }] as Ops) });
 poserLesSorts(TRAIT, ZONE, COURONNE, COURONNE_ARDUE, VIGUEUR, VIGUEUR_ARDUE, RELEVER);
 
@@ -80,6 +82,15 @@ describe('une seule échelle', () => {
     const [zone, trait] = [ZONE, TRAIT].map((s) => decider(mage([s]), face()));
     expect([zone.action.kind, trait.action.kind]).toEqual(['incantationDeZone', 'incantation']);
     expect(zone.utilite).toBeCloseTo(trait.utilite);
+  });
+});
+
+describe('un sort sur soi contre la frappe qu’il remplace', () => {
+  const MASSE = { ...MELEE, uid: 'masse', damage: { plusBF: true, flat: 40 } };
+  it.each([['seul', []], ['un colosse hors d’atteinte', [pion('loin', 'heros', 11, 11, { weapons: [MASSE] })]]] as const)('l’adversaire au contact, %s : il frappe', (_cas, loin) => {
+    const [moi, lui] = [mage([VIGUEUR], { weapons: [EPEE_LOURDE] }), pion('h', 'heros', 4, 5)];
+    engage(moi, lui);
+    expect(decider(moi, lui, ...loin).action).toMatchObject({ kind: 'melee', targetId: 'h' });
   });
 });
 

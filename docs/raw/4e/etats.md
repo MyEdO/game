@@ -928,7 +928,7 @@ Points identifiés :
 1. **Assourdi** : bonus +10 par le flanc/derrière — l'orientation des combattants n'est pas suivie (`conditions.ts l.163`).
 2. **Sonné** : +1 Avantage pour l'attaquant — `incomingMeleeAdvantage` (`conditions.ts`), lu par `combat/`.
 3. **Brisé** : contrainte comportementale (fuir, se cacher) — gérée par l'IA ennemie/décision joueur, non bloquée mécaniquement par le moteur.
-4. **Durées en heures** (EDO App.2, LDB 46 Imparfaites, LDB 18 Commotion) : États à durée horaire/calendaire et retraits conditionnels atypiques (Aveuglé inamovible, Exténué 1d10h, Exténué 1d10 jours) — à auditer dans `magic.ts`/`miscast.ts`/`upkeep.ts`.
+4. **Durées en heures** (EDO App.2, LDB 46 Imparfaites, LDB 18 Commotion) : États à durée horaire/calendaire et retraits conditionnels atypiques (Aveuglé inamovible, Exténué 1d10h, Exténué 1d10 jours) — à auditer dans `magic.ts`/`miscast.ts`/`src/noyau/entretien/horloge.ts`.
 5. **États verrouillés sur Blessures Critiques** (LDB 18) : verrouillage conditionnel (Aveuglé sur Hémorragique, Aveuglé/Sonné/Inconscient sur Aide Médicale, Hémorragique sur Chirurgie) — non génériques dans `conditions.ts`.
 6. **Atout Assommante** → Sonné : à vérifier dans `combat.ts` (chercher `assommante` ou `stunningQuality`).
 7. **Empêtré Force variable** (LDB 46 Imparfaites Tenue indisciplinée, 1d10×5) : Force de source aléatoire — non modélisée.

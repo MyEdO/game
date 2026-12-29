@@ -3,15 +3,14 @@
  *  renfort majeur garde, en statbloc, les valeurs que l'ancien atelier affichait (recalculées ici depuis la fixture, au
  *  format de `build()` de l'atelier d'origine) ; un id hors du catalogue est retiré et nommé au rapport par son libellé
  *  v1 ; une spécialisation écrite en libellé prend son id, une « au choix » se retire seule ; les Blessures écrites à la
- *  main, l'espèce et la quantité d'une possession passent ; deux conversions ne partagent aucun id ; l'import refuse un
- *  export v1, « Convertir un export v1 » l'accepte. MyEdO/game#5705 */
+ *  main, l'espèce et la quantité d'une possession passent ; deux conversions ne partagent aucun id ; l'import le reconnaît
+ *  seul. MyEdO/game#5705 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { bibliothequeDeLHote } from '../../../src/hote/catalogue';
 import { CHAR_KEYS, categoryByKey, entreeDe, type CharKey } from '../../../src/noyau';
 import { caracteristiqueDeLaCompetence, libelleDe, profilsDuBestiaire } from '../atelier';
 import { RENFORTS } from '../aides';
 import { convertirLExportV1 } from '../conversion-v1';
-import { REFUS_DE_LA_VERSION_1 } from '../mesPnj';
 import { campDe, membresDe } from '../rencontres';
 import { cat, ficheDuNoyau, gardes, page, rencontresGardees } from './page.testkit';
 
@@ -185,21 +184,20 @@ describe('convertisseur v1', () => {
     expect(converti([NU, NU], new Set(['v1-1', 'v1-3'])).pnj.map((x) => x.entite.id)).toEqual(['v1-2', 'v1-4']);
   });
 
-  it('l’import refuse un export v1 ; « Convertir un export v1 » l’accepte, affiche son rapport, et deux conversions gardent deux PNJ', async () => {
+  it('l’import reconnaît un export v1, le convertit, affiche son rapport, et deux imports gardent deux PNJ', async () => {
     const racine = page();
-    const envoyer = async (a: string, texte: string) => {
+    const importer = async (texte: string) => {
       const avant = racine.querySelector('.message[role="status"]')!.textContent;
-      const input = racine.querySelector<HTMLInputElement>(`[data-a="${a}"]`)!;
+      const input = racine.querySelector<HTMLInputElement>('[data-a="importer"]')!;
       Object.defineProperty(input, 'files', { value: [new File([texte], 'export.json')], configurable: true });
       input.dispatchEvent(new Event('change', { bubbles: true }));
       await expect.poll(() => racine.querySelector('.message[role="status"]')!.textContent).not.toBe(avant);
       return racine.querySelector('.message[role="status"]')!.textContent;
     };
-    expect(await envoyer('importer', EXPORT_V1)).toBe(REFUS_DE_LA_VERSION_1);
     const lu = converti([PNJ_V1]);
-    expect(await envoyer('convertir', EXPORT_V1)).toBe(['1 personnage et 1 rencontre convertis.', ...lu.refus].join('\n'));
+    expect(await importer(EXPORT_V1)).toBe(['1 personnage et 1 rencontre convertis.', ...lu.refus].join('\n'));
     expect([gardes(), rencontresGardees()]).toEqual([lu.pnj, lu.rencontres]);
-    await envoyer('convertir', exportV1(NU));
+    await importer(exportV1(NU));
     expect(gardes().map((x) => x.entite.id)).toEqual(['v1-1', 'v1-2']);
   });
 });

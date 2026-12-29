@@ -1,6 +1,6 @@
 """Construction des décors (#4335) : chaque modèle de `decor/` reconstruit depuis le dépôt les GLB et les manifestes
 publiés sous `hotes/godot/projet/modeles/`, et chaque décor publié y a son modèle (`reconstruction.py`). Chaque sommet de
-chaque GLB publié d'un décor, lu dans le cache des modèles (`CACHE_DES_MODELES`, que remplit `godot:sonde` avant ce test
+chaque GLB publié d'un décor, lu dans le cache des modèles (`CACHE_DES_MODELES`, que remplit `hotes/godot/asset/recuperer-modeles.mjs` avant ce test
 en CI) à l'empreinte de son manifeste publié, tient dans l'enveloppe convexe des primitives de sa recette
 (`decor/gabarit.py`), sol compris, à `TOLERANCE` près : le modèle garde l'encombrement que le jeu lit dans ces
 primitives ; et chaque nœud de ce GLB est une réunion de coques closes aux faces vers le dehors (`glb.coques_en_defaut`).

@@ -35,8 +35,7 @@ vers +y, qui se coupent sur la diagonale ; la croupe en est le plus bas des deux
 
 
 def posee(sommets):
-    """Les `sommets` (glTF) d'une pièce posée comme l'hôte la pose (`MiseEnPage.echelle_de_faitiere`,
-    `VolumeDeScene.transform_d_instance`) sur la diagonale du toit d'école : (x, y, hauteur), sa hauteur étirée à la
+    """Les `sommets` (glTF) d'une pièce posée comme l'hôte la pose sur la diagonale du toit d'école : (x, y, hauteur), sa hauteur étirée à la
     demi-différence des gradients (1, 0) et (0, 1) des deux pans, puis cisaillée de leur gradient moyen."""
     le_long, travers = np.array([1.0, 1.0]) / math.sqrt(2.0), np.array([1.0, -1.0]) / math.sqrt(2.0)
     plan = sommets[:, [0]] * le_long + sommets[:, [2]] * travers

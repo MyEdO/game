@@ -10,7 +10,8 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
 import { buildAiInput } from './vueIA';
 import { collectRoundEndPsych } from './psychologie';
-import { chooseEnemyAction, degatsDeLaFrappe } from '../monde/ai';
+import { chooseEnemyAction } from '../monde/ai';
+import { degatsDeLaFrappe } from '../monde/ai/frappe';
 import { heroFaceAUnEnnemi, reluDans } from '../combatDeTest.testkit';
 import { deDeCombat, jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { projeter } from '../../hote/projection';

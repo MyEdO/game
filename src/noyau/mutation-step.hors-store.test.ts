@@ -102,7 +102,7 @@ describe('Mutation — les trois tirages en étapes à table (#942 L5)', () => {
       expect(def.die).toEqual(deDeLaTableTiree(doc));
     }
     // Chaque espèce tire au document de sa race (`refChar`).
-    for (const sp of LIVRE_DE_CORRUPTION['species.json']) expect(natureDeMutationDe(sp.id, cat()).race, sp.id).toBe(sp.refChar);
+    for (const sp of LIVRE_DE_CORRUPTION['species.json']) expect(natureDeMutationDe(sp.id, cat()).race.id, sp.id).toBe(sp.refChar.id);
     // Sur TOUT le dé et pour chaque race, l'id de ligne EST la nature du moteur.
     for (const sp of ['hauts-elfes', 'nains', 'halflings', 'ogres', 'gnomes', HUMAIN]) {
       const doc = natureDeMutationDe(sp, cat());

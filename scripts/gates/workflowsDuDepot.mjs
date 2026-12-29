@@ -2,7 +2,7 @@
 // c'est lui qu'on importe, jamais lui qui importe une gate (`gatesDeCi.mjs` ne le connaît pas).
 //
 // La question : « comment un rouge de `main` hors `ci.yml` est-il vu ? ». Chaque workflow est dans UN
-// des trois états d'`ETATS`, et chaque état DÉCLARÉ ici est MESURÉ sur le YAML par `mesurerEtat` :
+// des deux états d'`ETATS`, et chaque état DÉCLARÉ ici est MESURÉ sur le YAML par `mesurerEtat` :
 // une déclaration sans mesure ne prouve rien. Un workflow neuf = une entrée ICI, ET son état se
 // mesure : sans l'un ou sans l'autre, `verdict` rougit (scripts/gates/workflowsDuDepot.test.mjs).
 //
@@ -34,9 +34,6 @@ export const ETATS = Object.freeze({
     `le workflow se nomme lui-même en rougissant : un step qui joue MÊME sur rouge (\`if\` portant ` +
     `\`always()\`, \`!cancelled()\` ou \`failure()\` non nié, jamais sous \`success()\`) EXÉCUTE ` +
     `\`${SIGNALEUR}\`, qui commente ou ouvre l'issue survivante`,
-  manuel:
-    'le workflow est lancé à la main sur demande explicite et regardé par celui qui le lance : son ' +
-    'bloc `on:` ne porte que `workflow_dispatch`',
 })
 
 /**
@@ -118,18 +115,6 @@ export const WORKFLOWS = Object.freeze({
     raison:
       'le step « Se nommer en rougissant » (`if: ${{ !cancelled() }}`) nomme le run et son ' +
       `\`job.status\` par \`${SIGNALEUR}\` : un site des pages des projets qui ne se publie plus a son canal`,
-  },
-  'deploy.yml': {
-    etat: 'manuel',
-    raison:
-      '`on: workflow_dispatch:` seul : lancé et regardé par une main humaine (AGENTS.md § Pile et ' +
-      'commandes : cible `jeu`, « prod — sur demande explicite SEULEMENT » ; cible `dev`, le test de l’hôte Godot)',
-  },
-  'bureau.yml': {
-    etat: 'manuel',
-    raison:
-      '`on: workflow_dispatch:` seul : lancé par celui qui veut l’exécutable de bureau (#3951), qui lit son run et ' +
-      'en télécharge l’artefact ; `npm run godot:bureau` y rougit si l’exécutable ne joue pas sa partie',
   },
 })
 
@@ -370,7 +355,7 @@ function joueSurRouge(si) {
  * L'état MESURÉ d'un workflow, depuis son seul texte. PUR.
  * @param {string} fichier nom de fichier (`ci.yml`)
  * @param {string} texte contenu YAML
- * @returns {{ porte: boolean, autosignale: boolean, manuel: boolean, motifs: string[] }}
+ * @returns {{ porte: boolean, autosignale: boolean, motifs: string[] }}
  */
 export function mesurerEtat(fichier, texte) {
   const motifs = []
@@ -379,7 +364,6 @@ export function mesurerEtat(fichier, texte) {
   if (porte) motifs.push(`porte : ce fichier EST PORTE (${PORTE}) ou SUITE (${SUITE})`)
 
   const declencheurs = declencheursDe(texte, fichier)
-  const manuel = declencheurs.length === 1 && declencheurs[0] === 'workflow_dispatch'
   motifs.push(`déclencheurs : ${declencheurs.join(', ')}`)
 
   // Le signaleur doit être EXÉCUTÉ (corps d'un `run:`, commentaires ôtés) sous un `if` qui joue sur
@@ -394,7 +378,7 @@ export function mesurerEtat(fichier, texte) {
       : `aucun step n’EXÉCUTE ${SIGNALEUR} sous un \`if\` qui joue sur rouge (always(), !cancelled() ou failure() non nié, hors success())`,
   )
 
-  return { porte, autosignale, manuel, motifs }
+  return { porte, autosignale, motifs }
 }
 
 /**

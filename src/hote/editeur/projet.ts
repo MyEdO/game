@@ -48,54 +48,6 @@ export function refusDEnregistrer(s: SessionDEdition): string | null {
   return projetEdite(s) === s.depot.enregistre ? t('ecran.editeur.rien.enregistrer') : null;
 }
 
-/**
- * @contrat Éditeur
- * La réponse porte `zones`, ci-dessus, et `couche`, la couche éditée. `surcouche.cases` porte les cases `{ x, y, z }`
- * que trace le geste en cours (`surcoucheDeLEdition`) : le rectangle tiré, ou les cases que le pinceau a couvertes,
- * puis le tracé de la volée, dont chaque case appuyée ou glissée bascule ; `surcouche.arete`, l'arête sélectionnée
- * (`areteDessinee`), `null` sans elle ; `surcouche.zones`, chaque zone de la couche éditée, déclencheurs, zones de
- * repos puis zones d'effet, `{ sorte, nom, cases, choisi }` (`declencheur`, `repos`, `piece` (`isRoomZone`) ou `zone` ;
- * son nom, l'id d'un déclencheur ou le libellé d'une zone d'effet ; ses cases `{ x, y, z }`, l'emprise d'une zone
- * d'effet (`sceneZoneTiles`) ; et si elle est sélectionnée), puis, à l'outil d'architecture, chaque partie du corps
- * actif et chacune de ses masses de toiture posées à la main (`partie`, `masse`, nommées de leur id), puis le défaut de
- * plan suivi, tant que la validation le relève (`defaut`, « Défaut », ses cases sur la couche éditée, `casesDuDefaut`,
- * choisi) ; `surcouche.poignee`, la case `{ x, y, z }` du coin sud-est du rectangle de la sélection sur la couche
- * éditée (`poigneeDeLaSelection`), `null` sans elle : l'appui de la sélection sur elle redimensionne la sélection au
- * glissé (`resizeSel`) ; `surcouche.zoneJouable`, les cases `{ x, y, z }` du bord de la zone jouable sur la couche
- * éditée, aucune sans elle ; `surcouche.reperes`, chaque entité puis chaque entrée de la couche éditée, `{ sorte, id, x, y,
- * z, nom, choisi }` (plusieurs peuvent tenir dans une case : deux décors calés, un objet posé sur une table ; l'hôte y
- * montre la plaque de la sélection et joint leurs noms) (`prop`, `personnage`, `heroStart` ou `entree`, son nom comme à
- * `editeur.pointee`, et si elle est sélectionnée). `aretes` porte les arêtes de la couche éditée hors des ponts des
- * navires (`aretesDeLaCouche`, chacune comme la méthode `aretes` la sert), `cotesDeMarches` les côtés des cases de
- * marches de la couche éditée (`cotesDeMarchesDeLaCouche`, chacun comme la méthode `aretes` le sert), rendues avec
- * `monde`, comme `coques`, les coques de la scène sous la forme de `corps.coques`, et `decors`, ses décors servis sous celle de `corps.decors` (section « Corps
- * d'un combattant »). `monde` porte le manifeste du volume du monde de
- * la vue de la scène éditée, les ponts de ses navires posés (`vueDeLaScene`), comme `monde.monde` (section « Monde ») ;
- * `morceaux`, source `edition`, en sert la géométrie. `retrait` porte le masque des couches au-dessus de la couche
- * éditée (`retraitDuMonde(scene, z)`, section « Monde »). Tous deux ne sont rendus qu'à l'ouverture, et sans geste en
- * cours quand la scène ou la couche a changé depuis le dernier rendu : jamais pendant un glissé, dont la surcouche
- * tient lieu. Le
- * geste « Enregistrer » rend `depot: { id, texte }`, le texte du projet édité (`projetEdite`), passé par la porte, en
- * forme dépôt (`texteAEnregistrer`) ; l'enregistrement est en cours jusqu'à son issue, et le projet écrit n'est tenu
- * pour enregistré qu'à l'issue réussie, qui oublie les calques des scènes retirées.
- *
- * Le calque de référence (#830, #5630) est une planche posée sur le plan édité pour la décalquer, un par couche de
- * chaque scène et un pour la carte du monde : une aide d'auteur que l'hôte garde chez lui, jamais une donnée du projet.
- * `calque` porte celui du plan ouvert, `null` sans lui, caché ou sur le plan d'un lieu (`CalqueAffiche`, ci-dessus).
- * Le geste « Charger une planche… » rend `planche: { image }`, le chemin où l'hôte écrit l'image que l'auteur choisit
- * (`cheminDeLaPlanche`), celui du plan ouvert à la demande ; le chargement est en cours jusqu'à son issue, qui pose le
- * calque neuf sur ce plan, même quitté entre-temps : l'image entière dans son cadre, sans déformation, son coin
- * haut-gauche au coin de la case 0, 0 d'une scène ou au coin haut-gauche de la carte, à 60 %. Pendant le calage, l'appui
- * du plan ouvert cale le calque au point touché (`caler`, `src/noyau/edition/calque.ts` ; `advanceCalibration`,
- * `src/noyau/edition/calage.ts`), le glissé et le relâché n'ouvrent aucun geste : deux points de l'image, chacun suivi
- * de son nœud, le coin de case le plus proche du point touché sur une scène, le point touché sur la carte ; au second
- * nœud, la similitude qui les y envoie, à angle nul sans la rotation, isotrope dans le cadre de la carte (`CADRE`).
- * Changer de couche, de document ou ouvrir le plan d'un lieu l'abandonne. Chaque geste qui change les calques rend
- * `memoire: { calques, oublier, deplacer }` (`memoireDesCalques`) : tous les calques de la campagne dans la forme que
- * l'hôte garde (`{ version, scenes, carte }`), les chemins des planches des calques retirés, et ceux des planches de la
- * scène renommée, `{ de, vers }`, le chemin quitté et le chemin pris ; l'ouverture le rend aussi quand elle a retiré
- * des calques d'un autre format.
- */
 /** Les zones propres à la scène ouverte de la session `s`. Le terrain s'ouvre sur le premier terrain, ou garde celui de
  *  l'outil ; le navire, sur le premier type et le premier cap. Les couches et la case pointée se lisent sur la vue de
  *  la scène (`vueDeLaScene`), ses navires posés par leurs ponts. */

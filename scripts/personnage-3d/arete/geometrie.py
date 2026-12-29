@@ -23,7 +23,7 @@ GRAVATS = "gravats"
 POSITIONS = {p.upper(): p for p in json.loads(lancer(Path(__file__).parent / "positions.mjs", [], ""))}
 SEULE, GAUCHE, MILIEU, DROITE = (POSITIONS[nom] for nom in ("SEULE", "GAUCHE", "MILIEU", "DROITE"))
 """Les places d'une pièce dans sa suite (`POSITIONS_DANS_L_OUVERTURE`, `src/data/schemas/piecesDArete.ts`, que lance
-`positions.mjs`), par leur nom comme `Noyau.Position` : son nœud est `<pièce>--<position>`, `gauche` au bout -X de la
+`positions.mjs`), par leur nom : son nœud est `<pièce>--<position>`, `gauche` au bout -X de la
 suite, `droite` à son bout +X ; l'arête d'une ouverture d'une seule arête prend le nœud `<pièce>`."""
 
 

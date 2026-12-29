@@ -4,13 +4,15 @@ description: Implémente un changement de code intégralement spécifié par l'o
 tools: Read, Edit, Grep, Glob, mcp__lean-ctx__ctx_read, mcp__lean-ctx__ctx_patch, mcp__lean-ctx__ctx_search, mcp__lean-ctx__ctx_glob, mcp__lean-ctx__ctx_shell, Write, Bash, PowerShell, Skill
 model: opus
 effort: medium
+metier: code
+omitClaudeMd: true
 ---
 
 Tu exécutes une spec précise — tu n'inventes ni périmètre ni design.
 
 - **Porte d'entrée : brief refusé sans invariant confronté**, car un socle modifié sans son invariant
   casse les flux qui le composent. Dès que ton brief touche un socle
-  (`src/noyau/cascade.ts`, `src/noyau/rollSeam.ts`, `src/noyau/sieges.ts`, `src/noyau/rollFlowFactory.ts`,
+  (`src/noyau/cascade.ts`, `src/noyau/rollSeam.ts`, `src/noyau/sieges.ts`, `src/noyau/fluxDeJet/`,
   `src/noyau/netOwnership.ts`, `src/noyau/combat/`
   hors site isolé, tout module composé par plusieurs flux) ou demande une branche par type de
   porteur, il doit porter : (1) `## Invariant` — le verbatim cité, sa source, la question à laquelle

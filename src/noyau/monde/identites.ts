@@ -25,7 +25,7 @@ export const AUCUNE_IDENTITE: Identites = identitesDe(new Map());
 
 /** Le couple à figer pour un héros : `undefined` sans espèce connue ou sans sexe d'apparence. */
 export function coupleDIdentite(heros: { readonly species?: string; readonly appearance?: { readonly sex: Sexe } } | undefined, cat: Catalogue = catalogueDuProcessus()): CoupleDIdentite | undefined {
-  const espece = entreeDe('species', heros?.species, cat)?.refChar;
+  const espece = entreeDe('species', heros?.species, cat)?.refChar.id;
   const sexe = heros?.appearance?.sex;
   return espece && sexe ? { espece, sexe } : undefined;
 }

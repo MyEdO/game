@@ -1,5 +1,5 @@
 /**
- * LE SERVICE DE FICHIERS DE L'HÔTE GODOT (`statique.mjs`, #3951) : `ecouter` transforme toute levée ou tout rejet de son
+ * LE SERVICE DE FICHIERS SUR LA BOUCLE LOCALE (`statique.mjs`) : `ecouter` transforme toute levée ou tout rejet de son
  * traiteur, flux de `rendre` compris, en 500 et sa raison, et le serveur sert la requête suivante.
  */
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';

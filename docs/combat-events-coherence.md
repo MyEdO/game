@@ -55,7 +55,7 @@ couvert). Ajouter une source = l'ajouter **dans `fireTriggers`**, jamais un nouv
 
 **Contrat des effets.** Le schéma de `TriggeredEffect` compose le déclencheur, sa cible et un `Flow`.
 Les branches conditionnelles de ce flux composent `Condition`. Ses feuilles mécaniques contiennent des
-`GameOp`, dont les charges strictes sont déclarées dans `OP_DEFS`. Le formulaire Godot lit les
+`GameOp`, dont les charges strictes sont déclarées dans `OP_DEFS`. Le formulaire de l’éditeur lit les
 variantes et les champs de ces mêmes schémas. Le catalogue est généré dans
 `docs/vocabulaire-mecanique.md`.
 
@@ -208,7 +208,7 @@ Modèle de mort (RAW LDB 18, `engine/conditions.ts`) :
 Côté IA (`noyau/monde/ai.ts`, `noyau/combat/decisionDuTour.ts`, `noyau/combat/tourDeLIA.ts`) :
 - Le filtre `heroes` (`combat/tourDeLIA.ts`) n'exclut que `!isOutOfAction` → un héros à
   0 PB **conscient y reste** une cible valide.
-- L'IA cible par **menace composite** (`targetThreat`, `noyau/monde/ai.ts` : atteignabilité × fragilité ×
+- L'IA cible par **menace composite** (`targetThreat`, `noyau/monde/ai/frappe.ts` : atteignabilité × fragilité ×
   danger — PAS un tri simple par PB). La fragilité (`1 + (PBmax−PBcourant)/PBmax`) double le score
   d'un héros déjà entamé, ce qui le remet en tête de cible **sans mécanisme de répartition explicite**
   entre ennemis.

@@ -126,13 +126,13 @@ export function ouvrirLeDepartage(get: Get, set: SetFn, suite: SuiteDeLInitiativ
   if (!depart) return false;
   const en5e = coeurDeLaPartie(get().catalogue) === '5e';
   const step = en5e ? etapeOpposee(get, depart) : bandeDAgilite(get, groupes, 0);
-  return !!step && jouerSousSaSuite(get, set, [step], t(en5e ? 'step.initiativeOpposee' : 'step.agiliteOpposee'), suite);
+  return !!step && jouerSousSaSuite(get, set, [step], t('step.departageDInitiative'), suite);
 }
 
 /** Le Test d'Agilité opposé des groupes `groupes`, une rangée par membre, `rang` le compteur des reprises. LDB 13 l.31 */
 function bandeDAgilite(get: Get, groupes: readonly string[][], rang: number): BuiltCascadeStep | undefined {
   return buildBand(get, {
-    id: `${DEPARTAGE_PAR_AGILITE}-${rang}`, kind: DEPARTAGE_PAR_AGILITE, icon: ICONE, label: t('step.agiliteOpposee'), difficulty: DIFFICULTE_PAR_DEFAUT,
+    id: `${DEPARTAGE_PAR_AGILITE}-${rang}`, kind: DEPARTAGE_PAR_AGILITE, icon: ICONE, label: t('step.departageDInitiative'), difficulty: DIFFICULTE_PAR_DEFAUT,
     porteurs: groupes.flat().map((id) => ({ actor: enCombat(get, id), ligne: { test: AGILITE } })),
     stake: combatStakeRef('initiative-test-agilite', undefined, get().catalogue), meta: { groupes, rang, differeLaSuite: true },
   });
@@ -155,7 +155,7 @@ function premierDepartage(groupes: readonly string[][], rang: number): Departage
 /** Le Test d'Initiative opposé du premier entrant et du membre placé au rang `membre`, une rangée chacun. CRB 033 l.29 */
 function etapeOpposee(get: Get, d: Departage): BuiltCascadeStep | undefined {
   return buildBand(get, {
-    id: `${TEST_D_INITIATIVE}-${d.rang}`, kind: TEST_D_INITIATIVE, icon: ICONE, label: t('step.initiativeOpposee'), difficulty: DIFFICULTE_PAR_DEFAUT,
+    id: `${TEST_D_INITIATIVE}-${d.rang}`, kind: TEST_D_INITIATIVE, icon: ICONE, label: t('step.departageDInitiative'), difficulty: DIFFICULTE_PAR_DEFAUT,
     porteurs: [d.places[d.membre], d.attente[0]].map((id) => ({ actor: enCombat(get, id), ligne: { test: INITIATIVE } })),
     stake: combatStakeRef('initiative-test-oppose', undefined, get().catalogue), meta: { ...d, differeLaSuite: true },
   });

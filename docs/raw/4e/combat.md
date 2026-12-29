@@ -2362,6 +2362,12 @@ Tout objet pèse un nombre de **Points d'Encombrement** (abrégé **Enc**), en g
 
 La réduction de Mouvement et la Fatigue du voyage dues à l'Encombrement **se cumulent avec toutes les pénalités d'Armure**.
 
+### L'équipement de départ compte
+
+Aucune exception pour l'équipement qu'un personnage ou un PNJ reçoit à sa naissance ; le livre l'applique à un familier de combat :
+
+> « Ceci implique que le familier subit naturellement des pénalités puisque son équipement dépasse sa capacité d'Encombrement (qui est de 8, compte tenu de son Talent Costaud). » — `VDM 13 l.505`
+
 ### Surcharge et État Exténué
 
 Chaque fois qu'un Personnage gagne un État **Exténué** **en étant Surchargé**, **pour une raison autre que la Surcharge**, il gagne **+1 État supplémentaire**.
@@ -5909,7 +5915,7 @@ Tout le monde, ou presque, sait monter un cheval : **Chevaucher est une Compéte
 - Capacité de prise en charge : une seule personne peut s'occuper de **six animaux** dans de mauvaises conditions, ou **douze** avec une écurie bien approvisionnée.
 - **Soins négligés** : pour chaque jour où des soins nécessaires sont négligés, la monture effectue un Test de **Résistance Intermédiaire (+0)**. En cas d'Échec, premier Échec = État *Exténué* ; avec le temps, problèmes plus graves (maladie, perte d'un fer, parasites — le premier et le dernier cas potentiellement transmissibles au cavalier), voire fuite de la bête.
 
-**Dans le jeu**, ce jour vaut pour toute bête dont le maître vit le sien et pour toute bête déposée à un lieu, en rencontre comme hors d'elle (`src/noyau/upkeep.ts`, #7726, #6307). Ses soigneurs sont ceux de sa place : sa compagnie, ou le logement. Une bête logée, ou déposée à un lieu qui héberge, y est soignée contre une nuit d'écurie par jour (`ecurie-nuit`, `LDB 66 l.14`), que paie son maître logé, sinon la compagnie de son maître ; impayée, elle revient aux soigneurs présents au lieu, et n'est négligée que s'ils manquent (`LDB 09 l.523`, `AA 09 l.15`). La bête d'un maître du groupe qui dort à l'auberge y est logée de même ; la nuit qui ne franchit aucun minuit la tient pour soignée jusqu'au minuit suivant compris (`ecurieJusquAu`). Dans la ville où sa compagnie a une Entreprise en fonction à écurie (`apporte.ecurie`), un palefrenier à l'œuvre (`estALOeuvre`, `AA 09 l.467-470`) en soigne douze sans paiement, et un soigneur en garde douze au lieu de six (`animaux-par-soigneur-a-l-ecurie`, `AA 09 l.15`, `ADE3 15 l.21`). Hors du groupe, elle dort à chaque aube (`LDB 18 l.296`).
+**Dans le jeu**, ce jour vaut pour toute bête dont le maître vit le sien et pour toute bête déposée à un lieu, en rencontre comme hors d'elle (`src/noyau/entretien/betes.ts`, #7726, #6307). Ses soigneurs sont ceux de sa place : sa compagnie, ou le logement. Une bête logée, ou déposée à un lieu qui héberge, y est soignée contre une nuit d'écurie par jour (`ecurie-nuit`, `LDB 66 l.14`), que paie son maître logé, sinon la compagnie de son maître ; impayée, elle revient aux soigneurs présents au lieu, et n'est négligée que s'ils manquent (`LDB 09 l.523`, `AA 09 l.15`). La bête d'un maître du groupe qui dort à l'auberge y est logée de même ; la nuit qui ne franchit aucun minuit la tient pour soignée jusqu'au minuit suivant compris (`ecurieJusquAu`). Dans la ville où sa compagnie a une Entreprise en fonction à écurie (`apporte.ecurie`), un palefrenier à l'œuvre (`estALOeuvre`, `AA 09 l.467-470`) en soigne douze sans paiement, et un soigneur en garde douze au lieu de six (`animaux-par-soigneur-a-l-ecurie`, `AA 09 l.15`, `ADE3 15 l.21`). Hors du groupe, elle dort à chaque aube (`LDB 18 l.296`).
 
 **Sources RAW** :
 - `AA 09 l.9-15` — Soin aux Animaux en campagne : Chevaucher = Compétence de Base ; entretien = Soin aux animaux ; 1 Augmentation suffit ; Tests Accessible (+20)/Intermédiaire (+0) par jour ; 6 / 12 animaux par soignant ; soins négligés → Résistance Intermédiaire (+0), 1er Échec = *Exténué*.

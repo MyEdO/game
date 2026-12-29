@@ -21,7 +21,7 @@ import { jetDeLaRangee, jetDeLEtape, jeterLEtape } from './cascade';
 import { bandeTriggeredTest, resolveFlowTest } from './combat/triggeredTest';
 import { previsualiserLeTest } from './effets/branches';
 import { runFlow } from './effets/effets';
-import { hitProbability } from './monde/aiSpellValue';
+import { hitProbability } from './monde/chanceDeToucher';
 import { testFlow } from './monde/flow';
 import { designeGaranti } from './ligneDeJet';
 import { frequenceDuDe } from './frequenceDuDe.testkit';

@@ -23,7 +23,7 @@ import type { Prix, stageOutcomeSchema } from '../data/schemas/grammaire/mecaniq
 import { evalCondition, reecrireFlow, refusDAcces, walkConditionLeaves, walkFlow, type FlowTest } from './flowCore';
 import { classesDeCarriere } from './groups';
 import type { ModLine } from './combat';
-import { bestSkilledOption, peutTenter, refusNePeutTenter, testeDeLaCle, testValue, type TestDesigne } from './skills';
+import { bestSkilledOption, contexteDesEtats, peutTenter, refusNePeutTenter, testeDeLaCle, testValue, type TestDesigne } from './skills';
 import { maxBy } from './pick';
 import type { RefusNonTentable } from './journal';
 import type { Equipe } from './relations';
@@ -694,7 +694,7 @@ export function cibleAtteinte(hero: Combatant, def: ActivityDef, cat: Catalogue)
   const spec = travelActivitySpec(hero, def, {}, cat);
   if (!spec || spec.refus) return 0;
   if (spec.target == null) return 100;
-  const dr = sommeDesModificateursDR([...drDesEffets(hero, {}, cat), ...drDuPorteur(hero, { teste: spec.test }, false, {}, cat).toute]);
+  const dr = sommeDesModificateursDR([...drDesEffets(hero, { ...contexteDesEtats(hero, spec.test, undefined, cat), skill: spec.test.skill?.id }, cat), ...drDuPorteur(hero, { teste: spec.test }, false, {}, cat).toute]);
   return seuilModule(cibleDuTest(spec.value, spec.difficulty, spec.skillMod, getTestPolicy(cat)), { solde: 0, dr }, undefined, cat);
 }
 

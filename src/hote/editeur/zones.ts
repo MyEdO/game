@@ -2,7 +2,7 @@ import type { AreteDessinee } from '../../noyau/index';
 import type { Bouton, Choix, Formulaire, Ligne, Plan } from '../elements';
 
 /**
- * L'éditeur de carte (#3508) est un état du pont, qu'aucune partie ne touche : la session d'édition du noyau
+ * L'éditeur de carte (#3508) est un état de l'hôte, qu'aucune partie ne touche : la session d'édition du noyau
  * (`SessionDEdition`, `src/noyau/edition/session.ts` : l'historique du projet ouvert et de sa scène éditée, l'outil, la
  * couche, le pinceau, la sélection, le geste du pointeur en cours, l’entité copiée et les calques de référence), que
  * chaque geste fait avancer (`editer`, du même module).
@@ -99,7 +99,7 @@ import type { Bouton, Choix, Formulaire, Ligne, Plan } from '../elements';
  *
  * L'entité s'écrit par sa porte (`editEntity`), et l'écriture qui lui fait enfreindre une règle qu'elle n'enfreignait
  * pas (`refusDeLEntite`, `src/data/schemas/defs-scenes/scene.ts` ; `TypeNonNomme`) est refusée, la règle dite ; une
- * entité déjà fautive reste éditable. Sinon le pont refuse le geste en `regle`, sa raison dite (`refusDeLaValeurDit`,
+ * entité déjà fautive reste éditable. Sinon l'hôte refuse le geste en `regle`, sa raison dite (`refusDeLaValeurDit`,
  * `src/hote/editeur/gestes.ts`) : le champ que le formulaire n'offre pas, une valeur hors de sa sorte, un JSON illisible,
  * arrivé `null`, là où le champ ne l'admet pas, le champ requis dont la valeur est absente, ou la règle que l'entité
  * écrite enfreint ; la session reste telle quelle. Le schéma entier ne se vérifie qu'à l'enregistrement, à l'essai et
@@ -107,7 +107,6 @@ import type { Bouton, Choix, Formulaire, Ligne, Plan } from '../elements';
  *
  * La réponse porte la vue de l'éditeur : `zones` (`zonesDeLEditeur`, `src/hote/editeur/vues.ts`), les zones de l'éditeur,
  * dans l'ordre où chacune montre ses éléments :
- * @contrat Éditeur
  */
 export interface ZonesDeLEditeur {
   /** Le document ouvert, avec le nom du projet en détail. */
@@ -197,7 +196,7 @@ export interface ZonesDeLEditeur {
    * chaque document que le menu ouvre, `document/<document>` (`DOCUMENTS_DU_MENU`), l'ouvert pressé,
    * `{ geste: 'document', document }` ;
    * « Tester la scène », `{ geste: 'tester' }`, refusé si l'hôte ne sert pas l'essai (`SessionDEdition.tester`).
-   * Le pont soumet le projet à jour à `essaiDeLaScene`, qui rend sa raison de refus ou le lancement du projet
+   * L'hôte soumet le projet à jour à `essaiDeLaScene`, qui rend sa raison de refus ou le lancement du projet
    * (`essai: true`) avec la scène éditée à l'entrée,
    * les autres scènes, sa carte et son narratif, joué par le groupe vitrine (`groupeVitrine`), qu'ouvre `demarrer {
    * essai: true }` ; la session reste telle quelle
@@ -592,7 +591,6 @@ export interface SurcoucheDeLEdition {
  * planche chez l'hôte (`image`, `cheminDeLaPlanche`), ses quatre coins (`coins`) dans l'ordre haut-gauche, haut-droit,
  * bas-droit, bas-gauche de l'image (`coinsDuCalque`), son opacité de 0 à 1 (`opacite`), et s'il passe au-dessus du plan
  * construit (`dessus`).
- * @contrat Éditeur
  */
 export type CalqueAffiche =
   /** sur la couche éditée de la scène, posé sur le monde : ses coins en cases continues, `plan` la hauteur la plus

@@ -141,8 +141,26 @@ export function memoireDesCalques(avant: SessionDEdition | null, apres: SessionD
 export const plancheEnAttente = (s: SessionDEdition) =>
   s.chargement && cheminDeLaPlanche(projetEdite(s).id, s.chargement);
 
-/** Le calque visible, la mémoire modifiée et la demande de fichier à l'entrée en chargement seulement.
- *  Le pont et l'éditeur sur plateau jouent la même transition. MyEdO/game#6789 */
+/**
+ * Le calque visible, la mémoire modifiée et la demande de fichier à l'entrée en chargement seulement. MyEdO/game#6789
+ *
+ * Le calque de référence (#830, #5630) est une planche posée sur le plan édité pour la décalquer, un par couche de
+ * chaque scène et un pour la carte du monde : une aide d'auteur que l'hôte garde chez lui, jamais une donnée du projet.
+ * `calque` porte celui du plan ouvert, `null` sans lui, caché ou sur le plan d'un lieu (`CalqueAffiche`, ci-dessus).
+ * Le geste « Charger une planche… » rend `planche: { image }`, le chemin où l'hôte écrit l'image que l'auteur choisit
+ * (`cheminDeLaPlanche`), celui du plan ouvert à la demande ; le chargement est en cours jusqu'à son issue, qui pose le
+ * calque neuf sur ce plan, même quitté entre-temps : l'image entière dans son cadre, sans déformation, son coin
+ * haut-gauche au coin de la case 0, 0 d'une scène ou au coin haut-gauche de la carte, à 60 %. Pendant le calage, l'appui
+ * du plan ouvert cale le calque au point touché (`caler`, `src/noyau/edition/calque.ts` ; `advanceCalibration`,
+ * `src/noyau/edition/calage.ts`), le glissé et le relâché n'ouvrent aucun geste : deux points de l'image, chacun suivi
+ * de son nœud, le coin de case le plus proche du point touché sur une scène, le point touché sur la carte ; au second
+ * nœud, la similitude qui les y envoie, à angle nul sans la rotation, isotrope dans le cadre de la carte (`CADRE`).
+ * Changer de couche, de document ou ouvrir le plan d'un lieu l'abandonne. Chaque geste qui change les calques rend
+ * `memoire: { calques, oublier, deplacer }` (`memoireDesCalques`) : tous les calques de la campagne dans la forme que
+ * l'hôte garde (`{ version, scenes, carte }`), les chemins des planches des calques retirés, et ceux des planches de la
+ * scène renommée, `{ de, vers }`, le chemin quitté et le chemin pris ; l'ouverture le rend aussi quand elle a retiré
+ * des calques d'un autre format.
+ */
 export function suiteDesCalques(avant: SessionDEdition | null, apres: SessionDEdition) {
   const memoire = memoireDesCalques(avant, apres);
   const image = !avant?.chargement && plancheEnAttente(apres);

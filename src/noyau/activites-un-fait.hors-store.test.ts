@@ -25,7 +25,7 @@ const FESTIVITES = 'festivites-de-fixture-7083';
 const LIBELLE_DE_LA_RANGEE = 'Festivités de fixture';
 const VIDE = 'rangee-vide-de-fixture-7083';
 const especes = [{
-  id: ELFES, type: 'species', label: 'Elfes de fixture', source: sourceDuCoeur('4e'), refChar: 'haut-elfe', refCareer: 'haut-elfe',
+  id: ELFES, type: 'species', label: 'Elfes de fixture', source: sourceDuCoeur('4e'), refChar: { id: 'haut-elfe' }, refCareer: { id: 'haut-elfe' },
   movement: 5, fate: { fate: 0, resilience: 0, extra: 0 }, skills: [], talents: [], grantGroups: ['elfe'], baseChar: tableTotale(CHAR_KEYS, () => 30),
 }];
 const table = (id: string, entree: { id: string; label: string; ops: unknown[] }, remplacees: string[]) => ({

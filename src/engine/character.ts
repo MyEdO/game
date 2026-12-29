@@ -558,7 +558,7 @@ function acheverLeNiveau(hero: Combatant, sp: Pick<SpeciesData, 'baseChar'>, car
   }
   if (tientUnTalentDuNiveau(hero, talentSlots(levels, niveau, cat), designationsFor(hero, careerId, cat), cat)) return;
   const flux = fluxDuNiveau(seed, niveau, 'talent');
-  const talent = talentTire(hero, talentSlots(levels, niveau, cat), [], (liste) => tirerUn(liste, flux), cat);
+  const talent = talentTire(hero, talentSlots(levels, niveau, cat), [], [], (liste) => tirerUn(liste, flux), cat);
   if (!talent || !acquerirTalent(hero, talent, cat)) throw new Error(`Niveau ${niveau} de « ${careerId} » : aucun Talent du Niveau n'est acquérable (LDB 07 l.124 ; LDB 10 l.18).`);
   designerLeTalentDeCarriere(hero, careerId, levels, niveau, talent, cat);
 }
@@ -634,7 +634,7 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
     prendre: (etape, ...suite) => auDe(fluxDeCreation(opts.seed, etape, ...suite)),
     talentDeCarriere: (acquis) => {
       const flux = fluxDuNiveau(opts.seed, 1, 'talent');
-      return talentTire(acquis, talentSlots(levels, 1, cat), [], (liste) => tirerUn(liste, flux), cat);
+      return talentTire(acquis, talentSlots(levels, 1, cat), [], [], (liste) => tirerUn(liste, flux), cat);
     },
     niveau,
     // LDB 07 l.124, l.137

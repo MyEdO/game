@@ -404,7 +404,7 @@ describe('#1262 V2 — la FILE d’entretien et la FABRIQUE de nuit n’accepten
 
   /**
    * LA RAISON du régime, mesurée : une ligne montée AU MOMENT DÛ ne suit pas le héros. L'entretien
-   * quotidien monte le Test de Faim (`upkeep.ts`) puis continue de MUTER le héros (Blessures, États)
+   * quotidien monte le Test de Faim (`entretien/tests.ts`) puis continue de MUTER le héros (Blessures, États)
    * avant que `deferredUpkeepSteps` n'assemble l'étape. La déclarer en `ligne` la ferait recalculer sur
    * l'état d'APRÈS — un autre jet que celui qui était dû.
    */

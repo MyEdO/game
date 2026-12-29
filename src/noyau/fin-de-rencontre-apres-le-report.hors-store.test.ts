@@ -30,11 +30,12 @@ import { mutationById, mutationTableRows } from '../data/schemas/catalogue/mutat
 import { projeterLaBete } from './monde/spawn';
 import { touchActors } from './combatOrParty';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { purgeClockEffects, runDailyUpkeep } from './upkeep';
+import { purgeClockEffects } from './entretien/horloge';
+import { runDailyUpkeep } from './upkeep';
 import { actorIn, betesALEntretien, inBattleId, porteurParId } from './monde/combatants';
 import { bus, EVT } from './bus';
 import { effetsDeLAppel } from './effetsDeLAppel';
-import type { Evenement } from './partie';
+import type { Evenement } from './partie/appels';
 import { flowFromEffects } from './monde/flow';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';

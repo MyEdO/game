@@ -55,10 +55,8 @@ test('aucune gate SAUTABLE ne nomme un chemin DOCUMENTAIRE dans le code qu’ell
 // (c3) — #4903 L4 : chaque gate SAUTÉE sur un push confiné à un dossier de zone hors de `src/` confrontée à son CORPUS.
 // La protection est le mur : le code d'une zone n'importe que les zones qu'elle ouvre, et aucune zone n'importe un projet
 // (`murs/purete-imports`, `fermeParLeProjet`, scripts/guards/lib/couches.mjs), d'où la part de `lit` que `zones` dérive.
-// Ce cas ne voit que l'outillage de la fermeture statique (`scripts/`…) qui lirait un autre dossier : mesuré le
-// 2026-11-25, une soixantaine de fichiers par gate Godot, un seul par gate du roguelite (son `construire.mjs`, son `lot.mjs`). Mêmes ANGLES MORTS que (c1), plus les modules qu'une entrée de bundle charge
-// par chaîne (`entreeDHote`, hotes/godot/construire.mjs), hors de la fermeture statique, et les suites Vitest que
-// `hotes/godot/lot-de-recettes.mjs` lance pour le jeu `bord`, absent des `--jeux` de la CI.
+// Ce cas ne voit que l'outillage de la fermeture statique (`scripts/`…) qui lirait un autre dossier. Mêmes ANGLES MORTS
+// que (c1), plus les modules qu'une entrée de bundle charge par chaîne (`entreeDHote`), hors de la fermeture statique.
 
 test('aucune gate sautée sur un push confiné à un dossier de zone n’atteint un module de ce dossier', () => {
   const corpus = corpusParGate(RACINE)

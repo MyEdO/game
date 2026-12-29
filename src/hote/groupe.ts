@@ -43,7 +43,6 @@ import {
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { idDuPretire } from '../lib/idDeHerosDuRoster';
-import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { coeurSchema } from '../data/schemas/grammaire/valeurs/enums';
 import {
   avecCout,
@@ -65,7 +64,6 @@ import {
   type PlanDuPortrait,
   type Portrait,
   type Puce,
-  type ZoneDuKit,
 } from './elements';
 import type { ContenuDUnJeu } from './contenu';
 import { idDeCreatureMontree } from './projection';
@@ -73,7 +71,6 @@ import type { RosterMontre } from './roster';
 import { valider } from './partie';
 
 /**
- * @contrat Vue
  * Les zones de la partie hors de sa scène : son groupe à composer et la campagne à lancer, vides dès qu'elle est en
  * cours (`partieEnCours`, surface du noyau), et le geste qui la quitte.
  */
@@ -99,7 +96,7 @@ export interface ZonesDeLaPartie {
    * portraits de sa bande (`figuresDeLaFaction`), son écu (`Entite.blason`), et « Fonder cette bande », pressé pour celle de la compagnie du groupe, dont le `jeu`
    * `{ faction }` rouvre la partie neuve à sa graine pour elle (`factionARouvrir`), refusé comme `groupe.coeur`.
    */
-  'groupe.factions': ZoneDuKit<Entite[]>;
+  'groupe.factions': Entite[];
   /**
    * chaque candidat en entité (`candidatsOfferts`, surface du noyau : un membre de la réserve d'une autre compagnie au
    * lieu de la compagnie du groupe) : son nom, son espèce et sa carrière, son portrait (`Portrait`, le combattant que
@@ -126,7 +123,7 @@ export interface ZonesDeLaPartie {
    *  (méthode `roster`). */
   'groupe.import': Bouton[];
   /**
-   * ce que le chargement du roster a retiré (`avisDuRoster` : un roster d'un autre format, des héros élagués de ce
+   * ce que le chargement du roster a retiré (`RosterMontre.avis` : un roster d'un autre format, des héros élagués de ce
    * que le jeu ne connaît plus), dit tant que la partie se compose.
    */
   'groupe.avis': Ligne[];
@@ -309,13 +306,6 @@ export function zonesDeLaPartie(
       };
     }),
   };
-}
-
-/** Le bouton des zones `groupe.roster` et `groupe.import` de `z` qui joue le geste du roster `roster`, égal en
- *  profondeur (`memeJsonCanonique`) ; `undefined` quand l'écran n'en offre aucun. */
-export function boutonDuRoster(z: Pick<ZonesDeLaPartie, 'groupe.roster' | 'groupe.import'>, roster: unknown): Bouton | undefined {
-  const joue = { roster };
-  return [...z['groupe.import'], ...z['groupe.roster'].flatMap((e) => e.elements.filter((x): x is Bouton => x.type === 'bouton'))].find((b) => memeJsonCanonique(b.jeu, joue));
 }
 
 /** Ce que demande le bouton `b` d'une valeur sous laquelle rouvrir la partie neuve `etat` : la graine des brouillons à

@@ -231,7 +231,7 @@ describe('beginShipwreck — cascade de survie (héros pilotés par un humain, d
  * ni renversement. Le naufrage mêle dans la MÊME cascade un nageur piloté à la main et un autre conduit par
  * l'IA, dont le socle tire l'étape à son tour (`cascade.tirageSansSiege`).
  *
- * La passivité est DÉRIVÉE (`rollFlowFactory.passive` : jet posé + porteur non surfacé), plus déclarée
+ * La passivité est DÉRIVÉE (`passive`, `fluxDeJet/testDuSlot.ts` : jet posé + porteur non surfacé), plus déclarée
  * par un drapeau d'étape : ces deux cas sont donc la mesure du contrat, pas celle d'un booléen.
  */
 describe('#1262 V2 L4 — un jet POSÉ sans pilote ne se force pas ; un jet VIVANT, si', () => {

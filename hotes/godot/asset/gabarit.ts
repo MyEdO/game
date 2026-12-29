@@ -1,8 +1,7 @@
 /**
  * LE GABARIT D'UNE BASE (#2972, #3086) : la pose du gabarit (`poseDuGabarit`), les poids des shape keys de silhouette
  * (`poidsDeSilhouettes`), calculés une fois ici pour l'évaluateur
- * (`evaluateur/gabarit.ts`, qui les pose sur une scène three) et pour l'hôte (`hotes/godot/pont/CONTRAT.md`, « Gabarit
- * d'une base »). PUR : ni three ni le noyau à l'exécution (`chargerEvaluateur`, `charger.mjs`).
+ * (`evaluateur/gabarit.ts`, qui les pose sur une scène three). PUR : ni three ni le noyau à l'exécution (`chargerEvaluateur`, `charger.mjs`).
  */
 import type { GabaritResolu, Sexe } from '../../../src/noyau/index.ts';
 import { BUILD_NEUTRE } from '../../../src/lib/corpulence.ts';
@@ -20,7 +19,6 @@ import {
 import { FACTEURS_NEUTRES } from './facteursDuGabarit.ts';
 
 /**
- * @contrat Gabarit d'une base
  * Le domaine des silhouettes et du gabarit :
  *
  * - `etatsDuGabarit(table, silhouettes)` (`asset/etatsDuGabarit.ts`) émet la liste commune à la cuisson, à la
@@ -180,7 +178,6 @@ export type SensDuGabarit = 'moins' | 'plus';
 export const nomDeCleDuGabarit = (cle: CleDuGabarit, sens: SensDuGabarit, silhouette?: string): string =>
   `${PREFIXE_DES_CLES_DU_GABARIT}${cle}_${sens}${silhouette === undefined ? '' : `_${silhouette}`}`;
 
-/** `hotes/godot/pont/CONTRAT.md`, « Gabarit d'une base ». */
 export interface PoseDuGabarit {
   readonly racine: { readonly os: string; readonly echelle: number };
   readonly enfantsDe: Readonly<Record<string, number>>;
@@ -199,7 +196,6 @@ export type ManifesteDuGabarit = Required<Pick<ManifesteDeBase, 'gabarit'>> & Pa
 export const clipsPlantes = ({ clips, clipsDeuxMains }: Partial<Pick<ManifesteDeBase, 'clips' | 'clipsDeuxMains'>>): string[] =>
   [...new Set([clips?.marche, ...Object.values(clipsDeuxMains ?? {}).map((table) => table.marche)].filter((clip): clip is string => clip !== undefined))];
 
-/** `hotes/godot/pont/CONTRAT.md`, « Gabarit d'une base ». */
 export function deplacementsDesOs({ osDesSilhouettes }: Pick<TableDeGabarit, 'osDesSilhouettes'>, silhouettes: Readonly<Record<string, number>>): Record<string, readonly [number, number, number]> {
   const somme: Record<string, [number, number, number]> = {};
   for (const [silhouette, poids] of Object.entries(silhouettes)) {
@@ -212,15 +208,9 @@ export function deplacementsDesOs({ osDesSilhouettes }: Pick<TableDeGabarit, 'os
 }
 
 /**
- * @contrat Gabarit d'une base
- * Godot ne calcule aucun facteur : il reçoit des nombres par nom d'os et par nom de shape key, calculés une fois en TS
- * (`asset/gabarit.ts`) sur les facteurs de `gabaritResolu` (`GabaritResolu`, surface du noyau). L'évaluateur les
- * applique à la pose de repos de la base (`appliquerGabarit`, `asset/evaluateur/gabarit.ts`) ; Godot les applique à la
- * pose de chaque image, après le clip, par un `SkeletonModifier3D` enfant du squelette
- * (`projet/scripts/gabarit_du_squelette.gd`, `GabaritDuSquelette`), ce qui revient au même au repos et garde les
- * proportions pendant un clip, dont les pistes réécrivent la pose : le moteur joue un modificateur après
- * l'`AnimationMixer` et restaure la pose non modifiée après le skinning (`Skeleton3D`, `NOTIFICATION_UPDATE_SKELETON`),
- * sans cumul d'une image à l'autre. L'os `racine.os` voit son échelle de pose multipliée par `echelle`, chaque os
+ * Des nombres par nom d'os et par nom de shape key, calculés une fois sur les facteurs de `gabaritResolu`
+ * (`GabaritResolu`, surface du noyau). L'évaluateur les applique à la pose de repos de la base (`appliquerGabarit`,
+ * `asset/evaluateur/gabarit.ts`). L'os `racine.os` voit son échelle de pose multipliée par `echelle`, chaque os
  * enfant la composante Y de sa position de pose, et, sur un clip planté, les jambes se plient (`poserLeGabarit`) :
  *
  * - `poseDuGabarit(manifeste, facteurs, silhouettes)` → `{ racine: { os, echelle }, enfantsDe: Record<os, facteur>,
@@ -277,7 +267,6 @@ export function poseDuGabarit({ gabarit, appuis, ...clips }: ManifesteDuGabarit,
   return { racine: { os: gabarit.racine, echelle: facteurs.sl }, enfantsDe, echellesDesOs, pieds: appuis?.pieds ?? [], jambes: gabarit.legs, clipsPlantes: clipsPlantes(clips), echelleDeVitesse: facteurs.sl, deplacementsDesOs: deplacementsDesOs(gabarit, silhouettes) };
 }
 
-/** `hotes/godot/pont/CONTRAT.md`, « Gabarit d'une base ». */
 export function sensCuitsDuGabarit(bornes: BornesDuGabarit): readonly { readonly cle: CleDuGabarit; readonly sens: SensDuGabarit; readonly extremite: number }[] {
   return CLES_DU_GABARIT.flatMap((cle) => {
     const faute = fauteDeBornesDuGabarit(bornes[cle], FACTEURS_NEUTRES[cle]);
@@ -290,7 +279,6 @@ export function sensCuitsDuGabarit(bornes: BornesDuGabarit): readonly { readonly
 }
 
 /**
- * @contrat Gabarit d'une base
  * - `poidsDuGabarit(facteurs, bornes, silhouettes)` → `Record<shapeKey, poids>`. `manifeste.gabarit.bornes`
  *   (`BornesDuGabarit`) porte par `legs`, `arms`, `head` les `{ min, max }` cuits avant l’export par
  *   `scripts/personnage-3d/base/humanoide.py` via le pont `gabarit.mjs`, puis transmis à `manifeste.mjs`, avec
@@ -330,14 +318,12 @@ export function poidsDuGabarit(facteurs: GabaritResolu, bornes: BornesDuGabarit,
   return poids;
 }
 
-/** `hotes/godot/pont/CONTRAT.md`, « Gabarit d'une base ». */
 export const poidsDeCarrure = (st: number, bornes: TableDeGabarit['st']): Record<typeof CARRURE_MOINS | typeof CARRURE_PLUS, number> => ({
   [CARRURE_MOINS]: st < FACTEURS_NEUTRES.st ? borne((FACTEURS_NEUTRES.st - st) / (FACTEURS_NEUTRES.st - bornes.min)) : 0,
   [CARRURE_PLUS]: st > FACTEURS_NEUTRES.st ? borne((st - FACTEURS_NEUTRES.st) / (bornes.max - FACTEURS_NEUTRES.st)) : 0,
 });
 
 /**
- * @contrat Gabarit d'une base
  * - `poidsDeSilhouettes({ sex, build, st }, table)` → `Record<shapeKey, poids>` : `carrure_moins` et `carrure_plus`
  *   par `poidsDeCarrure`, `feminin` à 1 pour `F` et 0 sinon, `corpulence` par `build`. Chaque poids se pose par nom
  *   sur chaque mesh de la base ET de chaque élément monté qui porte une shape key de ce nom ; un mesh sans cette clé
@@ -359,7 +345,6 @@ export interface CelluleDeSilhouettes {
   readonly colonnes: readonly [Readonly<Record<string, number>>, Readonly<Record<string, number>>];
 }
 
-/** `hotes/godot/pont/CONTRAT.md`, « Gabarit d'une base ». */
 export function cellulesDeSilhouettesAtteignables(table: TableDeGabarit, silhouettes: readonly string[]): CelluleDeSilhouettes[] {
   for (const nom of silhouettes) {
     if (!estSilhouette(nom)) throw new Error(`silhouette-inconnue : ${nom}`);
@@ -380,7 +365,6 @@ export function cellulesDeSilhouettesAtteignables(table: TableDeGabarit, silhoue
   }));
 }
 
-/** `hotes/godot/pont/CONTRAT.md`, « Gabarit d'une base ». */
 export function coinsDeSilhouettesAtteignables(table: TableDeGabarit, silhouettes: readonly string[]): Record<string, number>[] {
   if (!silhouettes.length) return [{}];
   const coins = cellulesDeSilhouettesAtteignables(table, silhouettes).flatMap(({ origine, colonnes }) =>
@@ -391,7 +375,6 @@ export function coinsDeSilhouettesAtteignables(table: TableDeGabarit, silhouette
 }
 
 /**
- * @contrat Gabarit d'une base
  * - Garde `suiviDuCorps` de l'évaluateur (`asset/evaluateur/gardes/suiviDuCorps.ts`) : chaque mesh skinné d'élément
  *   se mesure clé `gabarit_*` par clé, au repos sans gabarit ; elle ne fixe aucune règle d'application aux hôtes.
  * - Garde `segments` de l'évaluateur (`asset/evaluateur/gardes/segments.ts`) : au repos, chaque os de `echellesDesOs`

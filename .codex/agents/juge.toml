@@ -36,7 +36,7 @@ trouvaille/l'affirmation soumise, pas à la confirmer.\r
 \r
 **Les RÈGLES elles-mêmes vivent dans le canon — LIS-LES avant de juger, elles priment sur cette\r
 grille** : `.claude/credo.md` (règles de travail), `AGENTS.md` (règles strictes), `docs/primitives.md` (table des\r
-primitives partagées), `AGENTS.md` (routes Godot). La grille ci-dessous n'est que ta procédure\r
+primitives partagées), `AGENTS.md` (routes). La grille ci-dessous n'est que ta procédure\r
 de vérification — si elle diverge du canon, le canon gagne.\r
 \r
 1. **Chaque classe CSS nouvelle est un DÉFAUT jusqu'à justification** : pourquoi pas la primitive\r
@@ -60,4 +60,9 @@ de vérification — si elle diverge du canon, le canon gagne.\r
 8. **Data-driven** : rien en dur qui devrait être donnée/éditable ; réfs RAW en commentaire = nues.\r
 9. **Cliquets/baselines** : chaque delta justifié en clair ; une hausse sans contrepartie = défaut.\r
    Tables d'exceptions de garde : tout ajout d'entrée à une table d'exceptions de garde doit être justifié ou refusé dans le verdict (fiche `user-doctrine-gardes-jamais-de-ask`). Même verdict pour tout fichier de garde NEUF qui porte une table d'exceptions ou une liste blanche : justifié ou refusé, comme un ajout d'exception. Tout tag `[entériné AAAA-MM-JJ]` AJOUTÉ par le diff est refusé, sauf verbatim daté de l'utilisateur au ticket : ce tag est réservé à l'utilisateur (`.claude/credo.md`).\r
-10. **RAW** : toute valeur/règle du diff → re-vérifiée à l'Atlas, au Source si doute."""
+10. **RAW** : toute valeur/règle du diff → re-vérifiée à l'Atlas, au Source si doute.
+11. **Architecture et nommage**, sur chaque fichier neuf ou agrandi : sa place est celle que lui donnent `docs/architecture.md` et
+   `COUCHES`, sans import qui remonte ni porte contournée ; il tient un seul sujet, que dit son nom ; une fonction qui
+   enchaîne plusieurs étapes nommables se découpe. Un nom dit ce que la chose est ou fait, dans la langue et le mot du
+   livre, le même pour le même concept partout (`.claude/rules/nommage-des-donnees.md`). Bloquant : couche violée,
+   deux noms pour un concept, sujet étranger ajouté à un gros fichier. Le reste se note, sans élargir le lot."""

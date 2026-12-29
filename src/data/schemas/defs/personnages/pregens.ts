@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { sexeSchema } from '../../grammaire/valeurs/apparence';
 import { metaDesChamps } from '../../grammaire/meta';
-import { idDe } from '../../grammaire/ref';
+import { ref } from '../../grammaire/ref';
 import { sommeSchema } from '../../grammaire/reference';
 import { ficheDeHerosSchema } from '../../grammaire/ficheDeHeros';
 
@@ -18,7 +18,7 @@ const doc = document(
   {
     ...ficheDeHerosSchema.shape,
     xp: entier(0),
-    motivation: idDe('motivation'),
+    motivation: ref('motivation'),
     age: entier(1),
     sex: sexeSchema,
     /** La « Richesse de départ » imprimée. */

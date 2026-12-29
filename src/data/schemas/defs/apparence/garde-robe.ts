@@ -36,8 +36,8 @@
  *   `flancs`, l'arrière et l'avant de son tronc au torse et aux jambes (#6485), la couleur de ses bras et de ses mains, et
  *   `griffes`, que ses mains en portent.
  * - `ensemble` : ce qu'`habille` (référence typée `{ id, type }` : un objet ou une tenue de cette garde-robe) revêt, la liste ordonnée de ses `pieces` ; un même `habille` ne figure qu'une fois.
- * - `embleme` (#3111) : un dessin posé au montage sur les surfaces `blason` d'un élément (`hotes/godot/pont/CONTRAT.md`,
- *   « Atelier 3D ») et sur l'étoffe d'une bannière murale (`bannieres.ts`), dans un carré de `tailleDeLEmbleme` ; `svg` est
+ * - `embleme` (#3111) : un dessin posé au montage sur les surfaces `blason` d'un élément
+ *   et sur l'étoffe d'une bannière murale (`bannieres.ts`), dans un carré de `tailleDeLEmbleme` ; `svg` est
  *   un document SVG complet, couleurs comprises, à `viewBox` carré ; `surLEcu` : son carré sur l'écu d'une faction (`Blason`).
  *
  * Tout `svg`, et chaque dessin de `dessins`, est un document nu : ni `<metadata>`, ni attribut `id`, ni espace de noms

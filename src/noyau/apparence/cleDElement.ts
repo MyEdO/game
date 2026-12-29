@@ -39,9 +39,7 @@ const CHAMPS = {
   definition: {
     find: (id, cat) => {
       const fiche = definitionDeVehicule(id, cat);
-      if (!fiche) return undefined;
-      const livre = fiche.source?.book;
-      return { label: livre === undefined ? fiche.label : `${fiche.label} (${entreeDe('books', livre, cat)?.abbr ?? livre})` };
+      return fiche && { label: fiche.label };
     },
     quoi: 'coque de `vehicles.json` ni engin de `siege-engines.json`',
   },
@@ -81,13 +79,4 @@ export function ecartsDeCleDElement(categorie: string, cle: Readonly<Record<stri
     if (!entree) return [{ code: 'cle-inconnue', champ, detail: `${id} n’est aucune ${resolu.quoi}` }];
     return entree.categorie === undefined || entree.categorie === categorie ? [] : [{ code: 'piece-hors-categorie', champ, detail: `${id} est une pièce \`${entree.categorie}\`, pas \`${categorie}\`` }];
   });
-}
-
-/** Le libellé de l'entrée que désigne le premier champ résolu de la clé `cle`, `undefined` si aucun ne résout. */
-export function libelleDeCleDElement(cle: Readonly<Record<string, string | undefined>>, cat: Catalogue = catalogueDuProcessus()): string | undefined {
-  for (const [champ, id] of Object.entries(cle)) {
-    const entree = id === undefined ? undefined : champDeCle(champ)?.find(id, cat);
-    if (entree) return entree.label;
-  }
-  return undefined;
 }

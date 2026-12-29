@@ -1,7 +1,7 @@
 import { t } from '../i18n';
 import { chapitreEnVue, type FenetreDuJeu, type Jeu } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
-import { entite, ligne, type Entite, type Ligne, type ZoneDuKit } from './elements';
+import { entite, ligne, type Entite, type Ligne } from './elements';
 
 /** Texte de campagne dans le corps commun de la fenêtre. Ses gestes restent ceux du noyau. */
 export function textesDuChapitre(etat: Jeu, cle: FenetreDuJeu['cle']): Ligne[] {
@@ -29,12 +29,11 @@ export function textesDuChapitre(etat: Jeu, cle: FenetreDuJeu['cle']): Ligne[] {
 }
 
 /**
- * @contrat Vue
  * Le chapitre qui se clôt.
  */
 export interface ZonesDuChapitre {
   /** sa campagne, nommée du titre de son ouverture, son tome en ligne (`tome`). */
-  'chapitre.campagne': ZoneDuKit<Entite[]>;
+  'chapitre.campagne': Entite[];
 }
 
 /** Les zones du chapitre que clôt la fenêtre `cle` ; aucune hors d'elle, ou quand la campagne ne s'est ouverte sur aucun

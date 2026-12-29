@@ -1,7 +1,8 @@
 import { flowFromEffects, testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { architectureSelectionForWarning, validateScene, type Warning } from './validateScene';
+import { architectureSelectionForWarning, validateScene } from './validateScene';
+import type { Warning } from './validateScene/avis';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe, MAINS_NUES_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -54,7 +55,7 @@ const CAT = catalogueDeTest({
     ...LIVRE_DU_PERSONNAGE['creatures.json'][0], id: 'brute', label: 'Brute de la scène de test',
   }],
   'species.json': [{
-    id: 'humains-reiklander', type: 'species', label: 'Espèce jouable du banc', refChar: 'humain', refCareer: 'humain',
+    id: 'humains-reiklander', type: 'species', label: 'Espèce jouable du banc', refChar: { id: 'humain' }, refCareer: { id: 'humain' },
     movement: 4, fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: profilDeTest(), skills: [], talents: [], grantGroups: [], source,
   }],
   'planDeBestiaire.json': [

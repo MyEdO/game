@@ -55,7 +55,7 @@ import { aCouvertDuPoint } from './monde/lineOfSight';
 import { prisesDuRound, zonesEnJeu, type PriseDeZone } from './monde/zones';
 import { jouerLaPriseDeZone, jouerLesFinsDEffet } from './combat/triggeredTest';
 import { jouerLEscaladeDesTraumas, offrirLesProlongations } from './combat/roundHooks';
-import { purgeDHorlogeDue, purgerLHorlogeAuRound } from './upkeep';
+import { purgeDHorlogeDue, purgerLHorlogeAuRound } from './entretien/horloge';
 import { reserveSoumiseALEntretien } from './compagnies';
 import { persistHullWounds } from './voyageEnMer/coque';
 import { isInanimate } from '../engine/structures';

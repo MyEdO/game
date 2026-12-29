@@ -11857,7 +11857,7 @@
     "price": {
       "gold": 0,
       "silver": 6,
-      "brass": 0
+      "brass": 6
     },
     "source": {
       "book": "livre-de-base",
@@ -11872,11 +11872,6 @@
           "book": "core-rulebook-5e",
           "page": 310,
           "note": "CRB 091 l.43"
-        },
-        "price": {
-          "gold": 0,
-          "silver": 6,
-          "brass": 6
         }
       }
     ]

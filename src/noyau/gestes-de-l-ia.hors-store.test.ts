@@ -30,7 +30,8 @@ import { runEnemyAI } from './combat/tourDeLIA';
 import { buildAiInput } from './combat/vueIA';
 import { setCadence } from '../engine/cadence';
 import { offresDeLActif } from './actionRegistry';
-import { consumeAiRanking, decisionNotee, setAiTrace } from './monde/ai';
+import { consumeAiRanking, setAiTrace } from './monde/ai/candidats';
+import { decisionNotee } from './monde/ai';
 import { BANDAGES } from '../engine/healing';
 import { CLASSEMENT, gesteVoulu, offresNotees } from './gestesDeLIA';
 import { entiteDeLaLigne } from './combatLog';
@@ -42,6 +43,7 @@ import { poserLElan } from '../engine/elan';
 import { spendResolveForPsychImmunity } from '../engine/psychology';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { campGain } from './combat/advantagePool';
 import type { ActionId, EtatData } from '../data';
 import { collectionDuCatalogue, composer, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { defenseEnCours } from './combat/oppositionDuCoup';
@@ -699,7 +701,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     expect(banc.getState().battle!.tourEnCours?.gestesJoues).toEqual([JSON.stringify(['armerLAttaque', 'langue-prehensile', 'heros'])]);
   });
 
-  describe.each([['hurlement-fantomatique', '4e', 4], ['hurlement-fantomatique', '5e', 1], ['souffle', '4e', 2], ['souffle', '5e', 1]] as const)('%s au cœur %s, attaque gratuite de zone (LDB 85 l.170, l.318 ; CRB 115 l.41, l.118)', (attaque, coeur, avantage) => {
+  describe.each([['hurlement-fantomatique', '4e', 4], ['hurlement-fantomatique', '5e', 1], ['souffle', '4e', 2], ['souffle', '5e', 1], ['vomissement', '4e', 3]] as const)('%s au cœur %s, attaque gratuite de zone (LDB 85 l.170, l.318, l.443 ; CRB 115 l.41, l.118)', (attaque, coeur, avantage) => {
     /** La bête, sa zone payée, l'arme `arme` en main, face aux `autres` ; tout se joue d'office. */
     const face = (arme: Weapon, ...autres: Combatant[]): void => {
       setCadence('auto');
@@ -729,7 +731,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     });
 
     it('un des siens dans la zone : elle s’abstient, avant comme après la frappe', () => {
-      face(EPEE, pres('a', 'heros', 0, 60), pres('b', 'heros', 1, 60), pres('ami', 'ennemi', -1));
+      face(EPEE, pres('a', 'heros', 0, 60), pres('b', 'heros', 2, 60), pres('ami', 'ennemi', 1));
       expect(enJeu('bete')).toBe(false);
       jouer('bete');
       expect(actes()).toEqual(['frappe']);
@@ -744,6 +746,44 @@ describe('Les gestes de l’IA (#5042)', () => {
       jouer('bete');
       expect(actes()).toEqual(['frappe']);
     });
+  });
+
+  describe('la fumée et le hurlement, sans une Blessure', () => {
+    /** Les actes de la bête au Trait `trait`, `elan` en main, au contact de trois adversaires dont `aussi` change le dernier. */
+    const tour = (trait: { id: string; value?: number; arg?: string }, coeur: '4e' | '5e', elan: number, dernier: 'heros' | 'ennemi', blessures = 60): string[] => {
+      setCadence('auto');
+      banc.recomposer(composer(BIBLIOTHEQUE, { regles: {}, coeur }));
+      const pres = (id: string, kind: 'heros' | 'ennemi', dy: number): Combatant => fiche(id, kind, ICI.x + 1, { ...IMPASSIBLE, aiControlled: true, pos: { x: ICI.x + 1, y: ICI.y + dy } }, blessures);
+      bataille(fiche('bete', 'ennemi', ICI.x, { weapons: [BATON], traits: [trait] as never }), pres('a', 'heros', 0), pres('b', 'heros', 1), pres('c', dernier, -1));
+      poserLElan(vif('bete'), elan);
+      setEngaged(vif('bete'), vif('a'));
+      deDeCombat(5);
+      jouer('bete');
+      return banc.getState().battle!.log.flatMap((l) => (l.actorId !== 'bete' ? [] : l.entree.sorte === 'coup' ? ['frappe'] : l.entree.sorte === 'geste' && entiteDeLaLigne(l)?.id === trait.id ? [trait.id] : []));
+    };
+    it.each([['4e', 2], ['5e', 0]] as const)('la fumée, cœur %s : posée avant la frappe, jamais sur un des siens (LDB 85 l.329 ; CRB 115 l.48)', (coeur, elan) => {
+      const fumee = { id: 'souffle', value: 9, arg: 'fumee' };
+      expect(tour(fumee, coeur, elan, 'heros')).toEqual(['souffle', 'frappe']);
+      expect(tour(fumee, coeur, elan, 'ennemi')).toEqual(['frappe']);
+    });
+    it('le hurlement de la Bête indomptable brise ses adversaires avant qu’elle frappe, et épargne les siens (Middenheim 04 l.22)', () => {
+      const bete = { id: 'hurlement-de-la-bete-indomptable' };
+      expect(tour(bete, '4e', 1, 'heros')).toEqual([bete.id, 'frappe']);
+      expect(tour(bete, '4e', 1, 'ennemi')).toEqual([bete.id, 'frappe']);
+      expect(tour(bete, '4e', 0, 'heros')).toEqual(['frappe']);
+    });
+  });
+
+  it('l’Avantage du camp se compte : au bâton elle souffle, à l’arme lourde elle garde la réserve commune (AA 11 l.11, l.30)', () => {
+    const souffle = (arme: Weapon): boolean => {
+      banc.recomposer(composer(BIBLIOTHEQUE, { regles: { 'combat-aa-avantage-groupe': true }, coeur: '4e' }));
+      bataille(fiche('bete', 'ennemi', ICI.x, { weapons: [arme], traits: [{ id: 'souffle', value: 9 }] as never }), fiche('a', 'heros', ICI.x + 1, IMPASSIBLE, 60), fiche('meute', 'ennemi', ICI.x - 8));
+      setEngaged(vif('bete'), vif('a'));
+      campGain(banc.getState, vif('meute'), 2, 'contenu');
+      return notes('bete').some(({ offre: o }) => o.args.attackId === 'souffle');
+    };
+    expect(souffle(BATON)).toBe(true);
+    expect(souffle({ ...EPEE, damage: { plusBF: true, flat: 25 } })).toBe(false);
   });
 
   it.each([['un des siens au contact', true], ['seul', false]])('armer le Battement de lame, %s : il ne vaut que par qui en profite (CRB 021 l.63)', (_cas, accompagne) => {

@@ -2,7 +2,7 @@
  * GARDE DU SUIVI DU CORPS (#3205) : sur la scène montée, au repos et sans gabarit. Chaque sommet d'un mesh skinné
  * d'élément se lie une fois pour toutes au point le plus proche de la surface du corps ; sous chaque clé `gabarit_*` du
  * corps posée seule à 1, son déplacement d_E se compare au déplacement d_B interpolé au point lié. Un rigide n'est pas
- * concerné. `hotes/godot/pont/CONTRAT.md`, « Gabarit d'une base ». L'état des shape keys trouvé à l'entrée est restauré
+ * concerné. `hotes/godot/asset/gabarit.ts`. L'état des shape keys trouvé à l'entrée est restauré
  * à la sortie (`sousLesFormes`).
  *
  * Par (mesh skinné, clé), h(v) le jeu du sommet v, D = max |d_B|, M = max |d_E|, ε = `ECART_DE_SUIVI_M` :

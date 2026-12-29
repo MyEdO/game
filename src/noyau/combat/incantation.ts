@@ -99,6 +99,8 @@ import { invocationsEnScene } from '../summonFlow';
 import { documentDesVents } from '../../data/schemas/catalogue/vents-tourbillonnants';
 import {
   auDomaineDuLancement,
+  aUnNi,
+  partsDuSort,
   domaineAssocie,
   domainesDuLancement,
   canCastFromGrimoire,
@@ -156,7 +158,7 @@ import { tileKey } from '../monde/path';
 import type { Pt } from '../monde/path';
 import { estAbsent } from '../monde/terrain';
 import { distanceEntre, porteeEnCases } from '../../engine/grid';
-import { gardeSaDistance } from '../monde/ai';
+import { gardeSaDistance } from '../monde/ai/contrat';
 import {
   HORIZON_DE_BENEFICE,
   cloneSousLesOps,
@@ -268,11 +270,19 @@ export function refusDeLaCibleNommee(s: Jeu & Partial<CatalogueDeLaPartie>, lanc
   return fermee ? { motif: 'conditionDeLancement', sort: { id: spell.id }, condition: fermee } : null;
 }
 
+/** L'autre lanceur qui, ce Round, a déjà lancé d'un autre Domaine sa part du Sort uni `spell` de `caster`. VDM 15 l.407 */
+export const autrePart = (s: Parameters<typeof acteursEnJeu>[0] & Pick<Jeu, 'gameTime'>, caster: Combatant, spell: SortJoue, cat: Catalogue): Combatant | undefined => {
+  if (!partsDuSort(spell, cat).length) return undefined;
+  const domaine = domaineDuLancement(caster, spell, cat);
+  return acteursEnJeu(s).find(({ id, partDeSort: part }) => id !== caster.id && part?.sort === spell.id && part.domaine !== domaine && part.minute === s.gameTime);
+};
+
 /** Le refus de lancer `spell` de `caster` sur `cible`, ou sur la case où `cible` se tient quand il vise un point : sa Condition de
  *  lancement fermée, ou son usage unique déjà dépensé sur elle. LDB 43 l.91, l.115 ; LDB 42 l.86 ; EDOC 13 l.370 */
 export function refusSelonLaCible(s: JeuAvecCatalogue, caster: Combatant, spell: SortJoue, cible: Combatant): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const { conditionDeLancement: condition, once: uneFois } = spell;
+  if (cible.id !== caster.id && partsDuSort(spell, cat).length && autrePart(s, caster, spell, cat)?.id !== cible.id) return { motif: 'sortDeDeuxLanceurs', sort: { id: spell.id } };
   if (condition && !evalCondition(condition, combatConditionCtx(cible, { caster, now: s.gameTime, catalogue: cat }, faitsDuLieu(() => s)), cat)) {
     return { motif: 'conditionDeLancement', sort: { id: spell.id }, condition };
   }
@@ -451,7 +461,7 @@ export function refusDIncanter(s: JeuAvecCatalogue & Parameters<typeof magieDuLi
   const suspension = suspensionDe(caster, { category: 'spells', id: spell.id }); // HEPG 42 l.79
   if (suspension) return { motif: priere ? 'priereBloquee' : 'incantationBloquee', qui: nomDe(caster), par: dataLabel(suspension.label) };
   if (!s.battle && spell.target?.kind !== 'navire' && opsDuSortAuNavire(spell.effects).length && !navireVise(s)) return { motif: 'sansNavire' };
-  if (!priere && spell.cn === null) return { motif: 'rituelNoFormula', sort: { id: spell.id } };
+  if (!priere && !aUnNi(spell, cat)) return { motif: 'rituelNoFormula', sort: { id: spell.id } };
   const talentManquant = prayerTalentMissing(caster, spell, cat);
   if (talentManquant) return { motif: 'talentDePriereManquant', qui: nomDe(caster), talent: talentManquant };
   const suspendu = talentSuspenduDuSort(caster, spell, cat);

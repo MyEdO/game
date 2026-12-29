@@ -616,8 +616,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 184
-    },
-    "subTable": "edoc-phys-toute"
+    }
   },
   {
     "id": "atroces-desirs",
@@ -2166,8 +2165,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
-    },
-    "subTable": "edoc-tete-bestiale"
+    }
   },
   {
     "id": "extremites-armees",

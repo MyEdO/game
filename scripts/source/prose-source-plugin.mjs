@@ -19,7 +19,7 @@
 // dans le module JSON par le `transform` ci-dessus.
 //
 // LE BUILD N'ÉMET AUCUN ASSET `source/**` — il n'y a pas de `generateBundle` ici, et c'est le geste,
-// pas un oubli : `deploy.yml` pousse `dist/.` sur GitHub Pages, donc un asset émis publierait les
+// pas un oubli : `pages.yml` publie les constructions sur GitHub Pages, donc un asset émis publierait les
 // 16 livres VF (11,0 Mo de texte intégral) sur le web ouvert. Décision fail-closed de #1389
 // (2026-09-07) : rien n'est publié tant que la question posée au pilotage #1388 n'est pas tranchée.
 // L'éditeur d'adresse est un outil de POSTE DE DÉVELOPPEMENT ; hors dev il ne trouve ni manifeste ni
@@ -152,7 +152,7 @@ const texteManifeste = (corpus) => JSON.stringify(manifesteDe(corpus), null, 1)
 /**
  * Sert la route `chemin` du `Source/` sur la réponse `res` : le manifeste (`ROUTE_MANIFESTE`), ou le texte d'un chapitre
  * (`ROUTE`), 404 et sa raison s'il n'existe pas. Le serveur de dev de Vite (`configureServer`) et celui de l'éditeur
- * Godot sous `--depot <racine>` (`hotes/godot/servir.mjs`) l'appellent, jamais un build : rien de `Source/` ne part en asset.
+ * sous `--depot <racine>` (`hotes/godot/servir.mjs`) l'appellent, jamais un build : rien de `Source/` ne part en asset.
  * @param {string} chemin le chemin de l'URL, sans sa requête
  * @param {import('node:http').ServerResponse} res
  * @param {typeof CORPUS_DISQUE} [corpus]

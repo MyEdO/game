@@ -61,7 +61,7 @@ const GABARITS_DE_TROLL = [
     talents: [{ id: 'harmonisation-aethyrique' }, { id: 'magie-des-arcanes', spec: 'mort' }, { id: 'baratiner' }, { id: 'diction-instinctive' }, { id: 'perception-de-la-magie' }, { id: 'seconde-vue' }, { id: 'mage-de-guerre' }],
     ajouteTraits: [{ id: 'souffle', value: 10, arg: 'poison' }, { id: 'taille', arg: 'enorme' }],
     sortsConnus: ['reperes', 'pas-leger', 'drain', 'feux-follets', 'terrifiant', 'protection', 'caresse-de-laniph', 'vortex-d-ames', 'vol-de-vie'],
-    requiert: 'riviere-de-test', ...TROLL_SEUL },
+    requiert: { id: 'riviere-de-test' }, ...TROLL_SEUL },
   /** TT 10 l.147-153 */
   { id: 'chaos-de-test', label: 'Troll du Chaos', source: TT, characteristics: chars([10, 0, 5, 0, 5, 0, 0, 0, 10, 0]),
     ajouteTraits: [{ id: 'mutation', value: 2, align: 'khorne' }, { id: 'vomissement', confere: [{ id: 'vomi-corrupteur-de-test' }] }],
@@ -84,7 +84,7 @@ const GABARITS = [
   { id: 'chef-de-test', label: 'Chef', source: TT, characteristics: chars([25, 10, 15, 15, 25, 20, 0, 10, 25, 10].map((n) => n || undefined!)),
     skills: [g(15, sk('calme'), sk('esquive'), sk('intimidation'), sk('intuition'), sk('commandement'), deuxArmes), g(10, sk('savoir', 'guerre'), sk('perception'))],
     dotations: [{ id: 'arme-simple' }, { pick: 1, of: [{ id: 'chemise-de-mailles' }, { lot: [{ id: 'veste-de-cuir' }, { id: 'chemise-de-mailles' }] }, { id: 'plastron' }] }, { id: 'bouclier' }, { id: 'lance' }],
-    options: [{ id: 'arc', dotations: [{ id: 'arc' }, { id: 'fleche', count: { fixed: 12 } }] }, { id: 'projectiles-arc', skills: [g(10, sk('projectiles', 'arc'))], requiert: 'arc' },
+    options: [{ id: 'arc', dotations: [{ id: 'arc' }, { id: 'fleche', count: { fixed: 12 } }] }, { id: 'projectiles-arc', skills: [g(10, sk('projectiles', 'arc'))], requiert: { id: 'arc' } },
       monture('monture-de-test', ['gobelin-de-la-nuit-de-test']), monture('autre-monture-de-test', ['gobelin-de-la-nuit-de-test'])],
     exclut: ['troll-de-test'] },
   /** TT 03 l.457 : E +5, I +15, Dex +10, Int +15, FM +15 */

@@ -9,7 +9,8 @@
  */
 import { describe, it, expect } from 'vitest';
 import { ELAN_NUL } from '../../engine/elan';
-import { chooseEnemyAction, type EnemyAction, type EnemyTurnInput, type CastableSpell } from './ai';
+import { chooseEnemyAction } from './ai';
+import type { EnemyAction, EnemyTurnInput, CastableSpell } from './ai/contrat';
 import { emptyScene, type Scene } from './scene';
 import { chebyshev } from '../../engine/grid';
 import type { Combatant, Weapon } from '../../engine/types';
@@ -214,11 +215,11 @@ describe('GOLDEN parité Lot 2 — cœur discrétionnaire (enumerate → score �
     expect(face({ x: 5, y: 9 }, { x: 6, y: 9 })).toBe('incantationDeZone');
   });
 
-  it('anti-acharnement : cible au sol (À Terre) délaissée pour une cible debout (mêlée)', () => {
+  it('la cible à terre qu’un coup abat passe avant celle debout (LDB 16 l.35)', () => {
     const e = mk('e', 'ennemi', { x: 5, y: 5 }, { movement: 4 });
     const downed = mk('downed', 'heros', { x: 5, y: 6 }, { wounds: blessuresDeBase(10, 1), conditions: [{ id: 'a-terre', value: 1 }] });
     const standing = mk('standing', 'heros', { x: 6, y: 5 }, { wounds: blessuresDeBase(10, 9) });
-    expect(tidOf(chooseEnemyAction(input(e, [downed, standing])))).toBe('standing');
+    expect(tidOf(chooseEnemyAction(input(e, [downed, standing])))).toBe('downed');
   });
 
   it('anti-acharnement : seule cible neutralisée → on l’achève (dernier recours)', () => {
