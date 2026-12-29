@@ -76,7 +76,7 @@ export function refusDApprocher(s: EnJeu, c: Compagnie, approche: Approche, lieu
 }
 
 /** La Race du combattant `c`. PUR. */
-const raceDe = (c: Combatant, cat: Catalogue) => entreeDe('species', c.species, cat)?.refChar ?? entreeDe('creatures', c.creatureId, cat)?.appearance?.species;
+const raceDe = (c: Combatant, cat: Catalogue) => entreeDe('species', c.species, cat)?.refChar.id ?? entreeDe('creatures', c.creatureId, cat)?.appearance?.species;
 
 /** Le Test `test` de `acteur`, à la Difficulté `difficulte`, tel qu'il se tire en secret. PUR. */
 export const enSecret = (acteur: Combatant, test: TestDesigne, difficulte: Difficulty, cat: Catalogue): TestSecret =>

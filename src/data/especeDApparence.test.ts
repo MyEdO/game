@@ -13,7 +13,7 @@ const race = idDeFixtureSousCatalogue('race', 'race-d-apparence-de-test', undefi
 const colonne = idDeFixtureSousCatalogue('carrieresAleatoires', 'colonne-d-apparence-de-test', 'colonne', vide);
 const especeJouable = {
   id: 'espece-jouable-de-test', type: 'species', label: 'Espèce jouable de test',
-  source, refChar: race, refCareer: colonne, movement: 4, fate: { fate: 0, resilience: 0, extra: 0 },
+  source, refChar: { id: race }, refCareer: { id: colonne }, movement: 4, fate: { fate: 0, resilience: 0, extra: 0 },
   skills: [], talents: [], grantGroups: [], baseChar: tableTotale(CHAR_KEYS, () => 30),
 } satisfies NonNullable<LivreDeTest['species.json']>[number];
 const planDuBestiaire = {

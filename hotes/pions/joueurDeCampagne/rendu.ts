@@ -3,7 +3,6 @@ import { type Entite, type Ligne, type Puce, ligne } from '../../../src/hote/ele
 import {
   EN_MEMOIRE,
   REPARTIR,
-  SORTIES,
   type Seance,
   auDevant,
   auJourLeJour,
@@ -54,6 +53,8 @@ import { troupesDe } from '../../kit/compagnieDeScene';
 import { enLettres } from '../../kit/enLettres';
 import { zonesDeLaFiche } from '../../../src/hote/fiche';
 import { enCommun } from '../../../src/hote/ficheEnScene';
+import { musiqueDeLaTable } from '../../../src/hote/musique';
+import { musique } from '../musique';
 import { menuDeLaPage } from '../pause';
 import { lignesDuJournal } from '../../../src/hote/ecran/ensemble';
 import { OUVRIR_LE_MENU } from '../../kit/ouverture';
@@ -66,6 +67,7 @@ const deScene = (l: Ligne): boolean => !l.horsRecit && !l.id.startsWith('journal
 export const rendre = (seance: Seance) => {
   seance.section.setAttribute('aria-busy', String(seance.calculDu));
   const s = etat(seance);
+  musique.jouer(musiqueDeLaTable(table(seance)));
   const { lieu, disposition, monde, commerce, pagesDuLieu, duJet, zones: vue } = vueDeGestion(table(seance), seance.panneau, (_, jeu) => refusDuGeste(seance, jeu));
   const { ici, employeur } = groupeALaTable(table(seance));
   const lieuActuel = seance.joueur.lieu();
@@ -425,6 +427,6 @@ const enPause = (seance: Seance, s: ReturnType<typeof etat>, sous: string): Part
     garde: seance.tableEnLigne ? null : gardeDeLaPartie(seance.garde, seance.projet, {
       aJour, auJourLeJour: auJourLeJour(seance), refus: seance.visite ? 'Finissez votre visite d’abord.' : refus, sauver: () => seance.campagne.sauver(seance.o, new Date().toISOString()), reprendre: (autre) => { fermer(seance); seance.retour(autre); },
     }),
-    sortie: { nom: seance.tableEnLigne ? seance.sortie.libelle : `Revenir à ${seance.sortie === SORTIES.carte ? 'la carte' : 'l’écran titre'}`, touche: 'T', attrs: joue({ quitter: true }), precision: seance.tableEnLigne ? null : aJour ? 'La partie est déjà gardée' : 'Elle reprendra à sa dernière sauvegarde' },
+    sortie: { nom: seance.sortie.auMenu, touche: 'T', attrs: joue({ quitter: true }), precision: seance.tableEnLigne ? null : aJour ? 'La partie est déjà gardée' : 'Elle reprendra à sa dernière sauvegarde' },
   };
 };

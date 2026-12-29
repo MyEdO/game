@@ -26,7 +26,7 @@ function ecartsDeSens(documents: readonly Colonne[], careers: readonly Carriere[
       ecarts.push(`${p.id} : ses carrières sont de ${parClasse.length} Classes (${parClasse.join(', ')}), une seule attendue`);
       continue;
     }
-    const base = documents.find((d) => d.id === p.colonne && d.kind === 'colonne')!;
+    const base = documents.find((d) => d.id === p.colonne?.id && d.kind === 'colonne')!;
     const restantes = new Set(tableDeCarrieres(base.entries, p.entries));
     const remplacees = [...new Set(base.entries.filter((r) => !restantes.has(r)).map((r) => classeDe(r.id)))];
     if (remplacees.length !== 1 || remplacees[0] === parClasse[0])
@@ -38,7 +38,7 @@ function ecartsDeSens(documents: readonly Colonne[], careers: readonly Carriere[
 /** Les carrières d'une variante, hors sa carrière détaillée, ou qui portent `aLaPlaceDe`, sans `races`. */
 function sansRaces(documents: readonly Colonne[], careers: readonly Carriere[]): string[] {
   const offertes = new Set([
-    ...documents.flatMap((d) => (d.kind !== 'variante' ? [] : d.entries.map((r) => r.id).filter((id) => id !== d.carriere))),
+    ...documents.flatMap((d) => (d.kind !== 'variante' ? [] : d.entries.map((r) => r.id).filter((id) => id !== d.carriere?.id))),
     ...careers.filter((c) => c.aLaPlaceDe !== undefined).map((c) => c.id),
   ]);
   return careers.filter((c) => offertes.has(c.id) && !c.races?.length).map((c) => c.id);
@@ -124,7 +124,7 @@ const SECONDS_LANCERS: readonly [ref: string, carriere: string, rangees: string]
 
 describe('variantes du VDM au livre (VDM 03 l.17-31)', () => {
   it.each(SECONDS_LANCERS)('%s — %s', (_ref, carriere, rangees) => {
-    const variante = DOCUMENTS.find((d) => d.kind === 'variante' && d.carriere === carriere);
+    const variante = DOCUMENTS.find((d) => d.kind === 'variante' && d.carriere?.id === carriere);
     expect(variante, `aucune variante de « ${carriere} »`).toBeDefined();
     expect(variante!.entries.map((r) => `${r.min}-${r.max}:${r.id}`).join(' ')).toBe(rangees);
   });

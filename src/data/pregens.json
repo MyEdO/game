@@ -186,7 +186,9 @@
     "fate": 2,
     "resilience": 3,
     "xp": 0,
-    "motivation": "curieux",
+    "motivation": {
+      "id": "curieux"
+    },
     "age": 29,
     "sex": "M",
     "richesse": {
@@ -385,7 +387,9 @@
     "fate": 3,
     "resilience": 3,
     "xp": 0,
-    "motivation": "dependance-a-l-adrenaline",
+    "motivation": {
+      "id": "dependance-a-l-adrenaline"
+    },
     "age": 20,
     "sex": "M",
     "richesse": {
@@ -570,7 +574,9 @@
     "fate": 4,
     "resilience": 3,
     "xp": 0,
-    "motivation": "faire-ses-preuves",
+    "motivation": {
+      "id": "faire-ses-preuves"
+    },
     "age": 24,
     "sex": "F",
     "richesse": {
@@ -741,7 +747,9 @@
     "fate": 3,
     "resilience": 3,
     "xp": 0,
-    "motivation": "s-ameliorer",
+    "motivation": {
+      "id": "s-ameliorer"
+    },
     "age": 35,
     "sex": "M",
     "richesse": {
@@ -936,7 +944,9 @@
     "fate": 1,
     "resilience": 1,
     "xp": 0,
-    "motivation": "explorer",
+    "motivation": {
+      "id": "explorer"
+    },
     "age": 20,
     "sex": "M",
     "richesse": {
@@ -1128,7 +1138,9 @@
     "fate": 4,
     "resilience": 2,
     "xp": 0,
-    "motivation": "plus-maline-que-les-autorites",
+    "motivation": {
+      "id": "plus-maline-que-les-autorites"
+    },
     "age": 18,
     "sex": "F",
     "richesse": {
@@ -1353,7 +1365,9 @@
     "fate": 3,
     "resilience": 3,
     "xp": 0,
-    "motivation": "vengeance",
+    "motivation": {
+      "id": "vengeance"
+    },
     "age": 26,
     "sex": "F",
     "richesse": {
@@ -1573,7 +1587,9 @@
     "fate": 3,
     "resilience": 3,
     "xp": 0,
-    "motivation": "excellence",
+    "motivation": {
+      "id": "excellence"
+    },
     "age": 24,
     "sex": "F",
     "richesse": {
@@ -1753,7 +1769,9 @@
     "fate": 1,
     "resilience": 3,
     "xp": 0,
-    "motivation": "vengeance",
+    "motivation": {
+      "id": "vengeance"
+    },
     "age": 39,
     "sex": "M",
     "richesse": {
@@ -1963,7 +1981,9 @@
     "fate": 4,
     "resilience": 2,
     "xp": 0,
-    "motivation": "perfectionner-mon-art",
+    "motivation": {
+      "id": "perfectionner-mon-art"
+    },
     "age": 21,
     "sex": "M",
     "richesse": {
@@ -2185,7 +2205,9 @@
     "fate": 2,
     "resilience": 2,
     "xp": 5,
-    "motivation": "connaissance",
+    "motivation": {
+      "id": "connaissance"
+    },
     "age": 97,
     "sex": "F",
     "richesse": {
@@ -2392,7 +2414,9 @@
     "fate": 1,
     "resilience": 1,
     "xp": 0,
-    "motivation": "trouver-l-espoir",
+    "motivation": {
+      "id": "trouver-l-espoir"
+    },
     "age": 295,
     "sex": "M",
     "richesse": {
@@ -2601,7 +2625,9 @@
     "fate": 3,
     "resilience": 3,
     "xp": 0,
-    "motivation": "eduquer-mon-prochain",
+    "motivation": {
+      "id": "eduquer-mon-prochain"
+    },
     "age": 29,
     "sex": "M",
     "richesse": {
@@ -2785,7 +2811,9 @@
     "fate": 3,
     "resilience": 3,
     "xp": 10,
-    "motivation": "un-bon-combat",
+    "motivation": {
+      "id": "un-bon-combat"
+    },
     "age": 25,
     "sex": "M",
     "richesse": {
@@ -2986,7 +3014,9 @@
     "fate": 3,
     "resilience": 3,
     "xp": 5,
-    "motivation": "montrer-l-utilite-de-la-magie",
+    "motivation": {
+      "id": "montrer-l-utilite-de-la-magie"
+    },
     "age": 29,
     "sex": "F",
     "richesse": {

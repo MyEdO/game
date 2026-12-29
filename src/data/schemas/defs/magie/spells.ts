@@ -29,6 +29,7 @@ import {
   spellTargetSchema,
   surincantationSchema,
   degatsContreSchema,
+  partDeSortSchema,
 } from '../../grammaire/sort';
 import { hitLocationSchema } from '../../grammaire/valeurs/armure';
 import { spellDurationSchema } from '../../grammaire/valeurs/plages';
@@ -131,6 +132,8 @@ const champs = {
   /** `runique` : DPG 34 l.441-443 */
   famille: castingKindSchema,
   cn: z.number().nullable(),
+  /** VDM 15 l.407 */
+  parts: z.array(partDeSortSchema).length(2).optional(),
   range: spellRangeSchema.nullable(),
   target: spellTargetSchema.nullable(),
   duration: spellDurationSchema.nullable(),
@@ -227,6 +230,7 @@ const doc = document(
     },
     famille: { label: 'Famille de sort', hint: 'Mineure/Arcane/Invocation/Béni/Chaos/Runique — discriminant de logique' },
     cn: { label: 'Niveau d’Incantation' },
+    parts: { label: 'Parts de deux lanceurs', hint: 'Deux lanceurs différents l’unissent au même Round, chacun à son Domaine et à son Niveau d’Incantation' },
     range: { label: 'Portée' },
     target: { label: 'Cible' },
     duration: { label: 'Durée' },
@@ -301,6 +305,10 @@ const doc = document(
         const s = v as { commun?: true; famille?: string; domain?: unknown; ritual?: unknown; ventsDeMagie?: unknown };
         if (s.ventsDeMagie && (s.famille !== 'arcane' || s.domain !== undefined || s.commun || s.ritual !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['ventsDeMagie'], message: 'un Sort à plusieurs Vents est de la famille « arcane », sans Domaine propre, ni commun, ni rubriques de Rituel.' });
+        }
+        const { parts, cn } = v as { parts?: { id: string }[]; cn?: number | null };
+        if (parts && (cn !== null || parts[0].id === parts[1].id)) {
+          ctx.addIssue({ code: 'custom', path: ['parts'], message: 'les parts d’un Sort uni ont deux Domaines différents et portent seules son Niveau d’Incantation.' });
         }
         if (s.commun && (s.famille !== 'arcane' || s.domain !== undefined || s.ritual !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['commun'], message: 'un Sort d’Arcane commun est de la famille « arcane », sans Domaine ni rubriques de Rituel.' });

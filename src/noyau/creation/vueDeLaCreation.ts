@@ -521,12 +521,12 @@ const gains = (g: Gain): RubriqueDeCreation[] => PARTS_DU_GAIN.flatMap((part) =>
 /** Les races des espèces que le brouillon `d` offre (`especesAdmises`), groupées par `refChar`, dans l'ordre de la
  *  donnée, celles d'un livre de cœur (`coeur`) d'abord ; chacune ses espèces, sa première la canonique, et le libellé du
  *  groupe de son document de race (LDB 04 l.91). */
-function famillesDEspeces(d: Pick<CreatorDraft, 'procedure' | 'admis' | 'faction'>, cat: Catalogue): { race: SpeciesData['refChar']; famille: string; especes: SpeciesData[] }[] {
-  const familles: { race: SpeciesData['refChar']; famille: string; especes: SpeciesData[] }[] = [];
+function famillesDEspeces(d: Pick<CreatorDraft, 'procedure' | 'admis' | 'faction'>, cat: Catalogue): { race: SpeciesData['refChar']['id']; famille: string; especes: SpeciesData[] }[] {
+  const familles: { race: SpeciesData['refChar']['id']; famille: string; especes: SpeciesData[] }[] = [];
   for (const s of especesAdmises(d, cat)) {
-    const f = familles.find((x) => x.race === s.refChar);
+    const f = familles.find((x) => x.race === s.refChar.id);
     if (f) f.especes.push(s);
-    else familles.push({ race: s.refChar, famille: documentDeRace(s.refChar, cat).groupe, especes: [s] });
+    else familles.push({ race: s.refChar.id, famille: documentDeRace(s.refChar.id, cat).groupe, especes: [s] });
   }
   const duLivreDeBase = (f: (typeof familles)[number]) => Number(f.especes.some((s) => !!entreeDe('books', s.source.book, cat)?.coeur));
   return familles.sort((a, b) => duLivreDeBase(b) - duLivreDeBase(a));
@@ -552,7 +552,7 @@ function physiqueDuBrouillon(d: CreatorDraft, cat: Catalogue): Extract<RubriqueD
   const sp = draftSpecies(d, cat);
   const jetDe = (trait: keyof JetsDuPhysique): JetDuPhysique | null => {
     const n = d.jetsDuPhysique?.[trait];
-    return sp && n !== undefined ? { de: traitsDuPhysique[trait].de(sp.refChar, cat), n: [n].flat() } : null;
+    return sp && n !== undefined ? { de: traitsDuPhysique[trait].de(sp.refChar.id, cat), n: [n].flat() } : null;
   };
   // Un âge posé par une option de création ne dit rien du physique avant ses jets. DPG 19 l.99
   if (d.height === undefined && ageDesOptions(prisesDuBrouillon(d, cat))) return d.age === undefined ? [] : [valeur('age', { genre: 'age', ans: d.age, jet: null })];
@@ -609,7 +609,7 @@ function pageDeLEspece(d: CreatorDraft, contexte: ContexteDeCreation, cat: Catal
   const sp = draftSpecies(d, cat);
   const offertes = especesAdmises(d, cat);
   const familles = famillesDEspeces(d, cat);
-  const famille = sp && familles.find((f) => f.race === sp.refChar);
+  const famille = sp && familles.find((f) => f.race === sp.refChar.id);
   const lignees = contexte.choixComplets ? offertes : famille?.especes ?? [];
   const rangees = d.admis?.especes ? [] : rangeesDuTirageDEspece(d, cat);
   const de = !rangees.length ? null : tirageEntier(d, cat) ? randomSpeciesTable(offertes, cat).die : deDeLaTableTiree({ die: { n: 1, sides: rangees[rangees.length - 1].max } });
@@ -667,7 +667,7 @@ function pageDeLaCarriere(d: CreatorDraft, contexte: ContexteDeCreation, cat: Ca
   const enOrdre = contexte.choixComplets || classe !== null ? dansLOrdreDuJet : dansLOrdreDesNoms;
   const tirees = sp ? [...new Set(d.careerRolls.flatMap((r) => offreDuJet(sp, r, cat)))] : [];
   const quotaDeDotations = gainDeCarriere(d, cat).dotations ?? 0;
-  const table = sp && !d.admis?.carrieres ? tableDeCarrieres(sp.refCareer, d.coastalSwap, cat) : null;
+  const table = sp && !d.admis?.carrieres ? tableDeCarrieres(sp.refCareer?.id, d.coastalSwap, cat) : null;
   const de: DiceSpec | null = table?.die ?? null;
   /** La rangée de la table dont le jet offre chaque carrière (`offreDuJet`), la sienne d'abord. */
   const rangees = new Map<string, { min: number; max: number }>();
@@ -752,7 +752,7 @@ function pageDesOptions(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
       const rangee = dataLabel(v.rangee.label);
       const enVue = competencesEnVue(d, rangee, [], cat);
       return [
-        ...(v.carriere.jet ? [] : [gesteDe(`tirageVecu/${cle}`, geste('tirerLaCarriereVecue', ...args), { genre: 'carriereVecue', rangee, de: tableDeCarrieres(sp.refCareer, d.coastalSwap, cat).die, n: v.option.augmentations!.tiree / pas })]),
+        ...(v.carriere.jet ? [] : [gesteDe(`tirageVecu/${cle}`, geste('tirerLaCarriereVecue', ...args), { genre: 'carriereVecue', rangee, de: tableDeCarrieres(sp.refCareer?.id, d.coastalSwap, cat).die, n: v.option.augmentations!.tiree / pas })]),
         choix(`carriereVecue/${cle}`, { genre: 'carriereVecue', rangee, n: v.quota / pas }, offertes.map((c) =>
           nomme(libelleDeCarriere(d, c.id, cat), geste('carriereVecue', ...args, c.id), c.id === v.carriere.careerId, null, renvoyable('careers', c.id, libelleDeCarriere(d, c.id, cat), cat).renvoi))),
         ...competencesVecues(v, cat).flatMap((c) => {
@@ -785,7 +785,7 @@ function pageDesCaracteristiques(d: CreatorDraft, cat: Catalogue): RubriqueDeCre
   const sp = draftSpecies(d, cat);
   const { cles } = pointsARepartir(d, cat);
   /** Le nom de la race de l'espèce `s`, celui que le profil porte (`documentDeRace`). */
-  const famille = (s: SpeciesData) => dataLabel(documentDeRace(s.refChar, cat).groupe);
+  const famille = (s: SpeciesData) => dataLabel(documentDeRace(s.refChar.id, cat).groupe);
   const avecAugmentations = (cle: CharKey) => valeurs[cle] + (d.charAdvancesAlloc[cle] ?? 0);
   /** La composition de la Caractéristique `cle` : son dé lu ou ses Points, sa part d'espèce, ses Augmentations ; `null`
    *  sans espèce, hors de l'espèce, ou avant les dés. */
@@ -1189,7 +1189,7 @@ function reglageDeLAge(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
  *  (`ModeleDeProgression.motivation`) ; la prédiction de sa mort, quand un Talent l'ouvre. LDB 05 l.431-443, l.701-768 ; LDB 10 l.315 ; ADE II 02 l.327 */
 function pageDeLIdentite(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const sp = draftSpecies(d, cat);
-  const race = sp && documentDeRace(sp.refChar, cat);
+  const race = sp && documentDeRace(sp.refChar.id, cat);
   const emprunt = race?.nomDEmprunt && documentDeRace(race.nomDEmprunt.id, cat);
   return [
     choix('sexe', null, sexesAdmis(d, cat).map((s) => nomme(dataLabel(libelleDeValeur(sexeSchema, s)), geste('sexe', s), s === d.apparence.sex))),

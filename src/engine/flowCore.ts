@@ -931,7 +931,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'talent': return matchParty(cond.portee === 'compagnie' ? { ...ctx, party: ctx.compagnie?.porteurs } : ctx, cond.who ?? 'any', (m) => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec }) && (t.times ?? 1) >= (cond.rang ?? 1)));
     case 'sorts': return matchParty(ctx, cond.who ?? 'any', (m) => (cond.domain ? domainSpellsKnown({ ...m, spells: m.spells?.filter((id) => !cond.hors?.some((x) => x === id)) }, cond.domain.id, cat) : (m.spells ?? []).filter((id) => cond.spells?.some((x) => x === id)).length) >= cond.min);
     case 'species': return matchParty(ctx, cond.who ?? 'any', (m) => m.species === cond.id);
-    case 'race': return matchParty(ctx, cond.who ?? 'any', (m) => entreeDe('species', m.species, cat)?.refChar === cond.id);
+    case 'race': return matchParty(ctx, cond.who ?? 'any', (m) => entreeDe('species', m.species, cat)?.refChar.id === cond.id);
     case 'motivation': return matchParty(ctx, cond.who ?? 'any', (m) => m.motivation === cond.id);
     case 'status': return matchParty(ctx, cond.who ?? 'any', (m) => statusMeets(cond.carriere === 'entree' ? statutTenu({ career: m.career }, cat) : ctx.interlocuteur?.prete?.(ctx.interlocuteur.groups) ?? actorStatus(m, cat, ctx.interlocuteur?.groups), cond.atLeast));
     case 'all': return cond.of.every((c) => evalCondition(c, ctx, cat));

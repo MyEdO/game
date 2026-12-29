@@ -3,6 +3,8 @@ name: recetteur
 description: Recette d'une page en JOUEUR — dérouler un scénario de test de bout en bout aux contrôles réels (clavier + clics), console à 0 erreur, et rapporter chaque friction rencontrée. À utiliser pour valider toute feature visible en jeu ou diagnostiquer la testabilité d'un système.
 model: sonnet
 effort: medium
+metier: recette
+omitClaudeMd: true
 disallowedTools: Agent, Workflow, Edit, NotebookEdit, mcp__lean-ctx__ctx_patch
 ---
 

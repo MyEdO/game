@@ -174,8 +174,8 @@ describe('Tableau des Races aléatoires (LDB 04 l.93-101 ; NADJ 14 l.66-75 ; ADE
     for (let masque = 0; masque < 2 ** regles.length; masque++) {
       const choix = tableTotale(regles, (_regle, i) => (masque & (2 ** i)) !== 0);
       const sous = sousRegles(choix);
-      const ouvertes = new Set(species.filter((s) => ouvertParSaRegle(s, sous)).map((s) => s.refChar));
-      const races = randomSpeciesTable(undefined, sous).entries.map((e) => entreeDe('species', e.ids[0], sous)!.refChar);
+      const ouvertes = new Set(species.filter((s) => ouvertParSaRegle(s, sous)).map((s) => s.refChar.id));
+      const races = randomSpeciesTable(undefined, sous).entries.map((e) => entreeDe('species', e.ids[0], sous)!.refChar.id);
       expect(new Set(races), regles.filter((_, i) => masque & (2 ** i)).join('+') || 'aucune').toEqual(ouvertes);
       expect(races).toHaveLength(ouvertes.size);
     }
@@ -188,7 +188,7 @@ describe('Tableau des Races aléatoires (LDB 04 l.93-101 ; NADJ 14 l.66-75 ; ADE
   });
 
   it('le gate porte sur l’ESPÈCE (`gatedByRule`), pas sur son livre : une espèce sans le champ est ouverte dans sa race', () => {
-    const fictive = { ...findSpeciesById('gnomes')!, id: idDeFixtureSousCatalogue('species', 'sonde-espece', undefined, cat), label: 'Sonde', refChar: 'halfling' as const };
+    const fictive = { ...findSpeciesById('gnomes')!, id: idDeFixtureSousCatalogue('species', 'sonde-espece', undefined, cat), label: 'Sonde', refChar: { id: 'halfling' as const } };
     delete fictive.gatedByRule;
     const documents = { ...LIVRE_DE_CREATION, 'species.json': [...species, fictive] };
     expect(auJet(8, catalogueDeTest(documents))).toContain('sonde-espece');

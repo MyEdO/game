@@ -78,3 +78,8 @@ Vérificateur adversarial : ta posture par défaut est de RÉFUTER.
    canonique »), quel que soit le brief : chaque symbole neuf du diff a sa ligne dans la table
    « neuf → canonique » du codeur (`codeur.md`) ; une ligne manquante, ou un canonique que tu trouves là
    où le codeur prouvait l'absence, est bloquant. Contre-grep chaque preuve d'absence.
+9. Architecture et nommage, sur chaque fichier neuf ou agrandi : sa place est celle que lui donnent `docs/architecture.md` et
+   `COUCHES`, sans import qui remonte ni porte contournée ; il tient un seul sujet, que dit son nom ; une fonction qui
+   enchaîne plusieurs étapes nommables se découpe. Un nom dit ce que la chose est ou fait, dans la langue et le mot du
+   livre, le même pour le même concept partout (`.claude/rules/nommage-des-donnees.md`). Bloquant : couche violée,
+   deux noms pour un concept, sujet étranger ajouté à un gros fichier. Le reste se note, sans élargir le lot.

@@ -112,7 +112,7 @@ export function ficheSansPartie(c: Combatant, cat: Catalogue, objet?: string): {
   const zones = zonesDeLaFiche(etat, ouverte), scene = garanti(ficheEnScene(etat, ouverte), c.id, 'porteur de la fiche');
   const [porteur] = zones['fiche.porteur'], reserves = porteur.elements.filter((x) => x.id.startsWith('reserve/'));
   const tus = ['espece', 'carriere', ...(reserves.some((x) => x.type === 'puce' && x.valeur !== '0') ? [] : reserves.map((x) => x.id))];
-  const sansRenvoi = (e: Entite): Entite => ({ ...e, elements: e.elements.filter((x) => x.id !== 'renvoi') });
+  const sansRenvoi = (e: Entite): Entite => ({ ...e, elements: e.elements.filter((x) => x.type !== 'bouton' || !('compendium' in x.jeu)) });
   return {
     zones: {
       ...zones, 'fiche.source': [], 'fiche.objet': zones['fiche.objet'].map(sansRenvoi),

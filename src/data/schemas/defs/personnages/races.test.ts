@@ -28,7 +28,7 @@ describe('#5892 — un document de race ajouté par un livre', () => {
   });
 
   it('est une race qu’une espèce désigne : `refChar` le juge au catalogue des races', () => {
-    const especes = [...base['species.json']!, { ...base['species.json']![0], id: 'espece-du-livre-de-test', refChar: RACE }];
+    const especes = [...base['species.json']!, { ...base['species.json']![0], id: 'espece-du-livre-de-test', refChar: { id: RACE } }];
     expect(validateDataset('species.json', especes, cat)).toBeNull();
     expect(validateDataset('species.json', especes, catalogueDeTest(base))).toMatch(new RegExp(`${RACE}.*races`));
   });
@@ -36,13 +36,13 @@ describe('#5892 — un document de race ajouté par un livre', () => {
   it('exige son document de nature de mutation, que le raffinement lit au catalogue des races', () => {
     const natures = base['mutation-nature.json']!;
     expect(validateDataset('mutation-nature.json', natures, cat)).toMatch(new RegExp(`aucun document ne tire la nature de la mutation de la race « ${RACE} »`));
-    const nature = { ...natures[0], id: `mutation-nature-${RACE}`, race: RACE };
+    const nature = { ...natures[0], id: `mutation-nature-${RACE}`, race: { id: RACE } };
     expect(validateDataset('mutation-nature.json', [...natures, nature], cat)).toBeNull();
   });
 
   it('a son jeu de races au tableau des races aléatoires, que le raffinement lit au catalogue des races', () => {
     const ESPECE = 'espece-du-livre-de-test';
-    const especes = [...base['species.json']!, { ...base['species.json']![0], id: ESPECE, refChar: idDeFixtureSousCatalogue('race', RACE, undefined, cat) }];
+    const especes = [...base['species.json']!, { ...base['species.json']![0], id: ESPECE, refChar: { id: idDeFixtureSousCatalogue('race', RACE, undefined, cat) } }];
     const avecEspece = catalogueDeTest({ ...livre, 'species.json': especes });
     const tableaux = base['especes-aleatoires.json']!;
     expect(validateDataset('especes-aleatoires.json', tableaux, avecEspece)).toMatch(new RegExp(`aucun document pour le jeu de races « [^»]*${RACE}`));

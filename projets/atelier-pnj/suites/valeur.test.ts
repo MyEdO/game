@@ -10,7 +10,7 @@ import { cat, choisir, ecrite, page, presser } from './page.testkit';
 /** Un profil du bestiaire dont l'apparence désigne une espèce ouverte à des carrières, cette espèce et sa première carrière. */
 const [profilDEspece, espece] = profilsDuBestiaire().flatMap((p) => {
   const cle = entreeDe('creatures', p.id, cat)?.appearance?.species;
-  const sp = especesOffertes(newDraft(0)).find((s) => s.id === cle || s.refChar === cle);
+  const sp = especesOffertes(newDraft(0)).find((s) => s.id === cle || s.refChar.id === cle);
   return sp && careersForSpecies(sp, false, cat).length ? [[p.id, sp] as const] : [];
 })[0];
 const [premiere] = careersForSpecies(espece, false, cat);

@@ -20,7 +20,8 @@ export interface OptionsDeLEditeurDuPlateau {
   quandEdite: (s: Session) => void;
   fermer?: () => void;
   calques?: ReturnType<typeof calquesDEdition>;
-  tester?: (s: Session) => void;
+  /** Joue la scène de la session ; rend pourquoi elle ne se joue pas, `null` si elle se joue. */
+  tester?: (s: Session) => Promise<string | null>;
   /** Écrit au dépôt le projet de la session ; rend pourquoi il ne s'écrit pas, `null` s'il s'écrit. */
   enregistrer?: (s: Session) => Promise<string | null>;
   chapitre?: (book: string, ch: string) => Promise<string | null>;
@@ -98,14 +99,19 @@ export function monterLEditeurDuPlateau(racine: HTMLElement, depart: Session, o:
     }
   }
 
+  /** Dit pourquoi l'hôte n'a pas fait ce que la session lui demande ; rien s'il l'a fait. */
+  function refuser(raison: string | null): void {
+    if (raison === null) return;
+    refus = raison;
+    rendre();
+  }
+
   function effets(avant: Session | null): void {
     calques.actualiser(avant, s, jouer);
     if (s.depot?.enCours && !avant?.depot?.enCours && o.enregistrer) {
       void o.enregistrer(s).then((raison) => {
         jouer({ edition: { geste: 'enregistrement', reussi: raison === null } });
-        if (raison === null) return;
-        refus = raison;
-        rendre();
+        refuser(raison);
       });
     }
     const demande = s.source.chapitreEnAttente;
@@ -132,7 +138,7 @@ export function monterLEditeurDuPlateau(racine: HTMLElement, depart: Session, o:
     }
     effets(avant);
     o.quandEdite(s);
-    if ('edition' in jeu && jeu.edition && typeof jeu.edition === 'object' && 'geste' in jeu.edition && jeu.edition.geste === 'tester') o.tester?.(s);
+    if ('edition' in jeu && jeu.edition && typeof jeu.edition === 'object' && 'geste' in jeu.edition && jeu.edition.geste === 'tester') void o.tester?.(s).then(refuser);
     rendre();
   }
 

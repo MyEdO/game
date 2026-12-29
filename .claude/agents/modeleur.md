@@ -4,6 +4,8 @@ description: Construit un lot d'éléments 3D (GLB et manifeste schéma 3) depui
 tools: Read, Edit, Grep, Glob, mcp__lean-ctx__ctx_read, mcp__lean-ctx__ctx_patch, mcp__lean-ctx__ctx_search, mcp__lean-ctx__ctx_glob, Write, Bash, PowerShell, Skill
 model: opus
 effort: medium
+metier: code
+omitClaudeMd: true
 ---
 
 Tu construis les pièces de ton lot, jamais élargi : un défaut adjacent sur tes pièces se corrige dans

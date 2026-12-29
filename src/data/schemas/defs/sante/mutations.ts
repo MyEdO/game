@@ -21,8 +21,6 @@ const doc = document(
     passive: passifsDe(mecaniqueDe({ 'charMod.min': 'admis' }).gameOp).optional(),
     effects: z.array(triggeredEffectSchema).optional(),
     note: z.string().optional(),
-    /** id d'une autre entrée `mutations.json` (Tête bestiale EDOC → sous-table alignée, `rollMutation`). */
-    subTable: z.string().optional(),
     /** Les formes de la tête que la Mutation donne à son porteur dessiné (#4413). */
     formesDeTete: formesDeTeteSchema.optional(),
   },
@@ -34,7 +32,6 @@ const doc = document(
     passive: { label: 'Effets passifs', inverseCodex: { operations: { grantTrait: 'trait', grantTalent: 'talent' } } },
     effects: { label: 'Effets déclenchés' },
     note: { label: 'Note', hint: 'Note mécanique de l’entrée — ex. bonus de Perception' },
-    subTable: { label: 'Sous-table de tirage', hint: 'Entrée dont la sous-table est tirée en cascade' },
     formesDeTete: { label: 'Formes de la tête', hint: 'Poids de 0 à 1 par forme de la tête du porteur dessiné' },
   },
   {

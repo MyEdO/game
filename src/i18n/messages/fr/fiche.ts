@@ -98,6 +98,8 @@ export const fiche = {
   'picker.tab.roster': 'Mes personnages',
   'picker.tab.pregens': 'Pré-tirés',
   'picker.roster.create': 'Créer un personnage',
+  'picker.roster.elague': 'Personnages enregistrés : cette version du jeu ne connaît plus {liste} ; ils ont été retirés de leurs fiches.',
+  'picker.roster.retire': 'Personnages enregistrés d’un autre format : ils ont été retirés.',
   'picker.hero.inParty': 'Déjà choisi',
   'picker.hero.choose': 'Choisir',
   'picker.hero.purse': 'Bourse',

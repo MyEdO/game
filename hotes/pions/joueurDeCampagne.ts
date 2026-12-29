@@ -29,6 +29,7 @@ import type { RencontreClose } from '../../src/hote/rencontre';
 import type { PartieDeCampagne } from '../../src/hote/partieDeCampagne';
 import { AUTO_SLOT, type JeuQuiRelitSesSauvegardes, lireLaSauvegarde } from '../../src/hote/sauvegardes';
 import { type Stockage, avecLaMemoire } from '../../src/lib/stockage';
+import type { RosterDuJeu } from '../../src/hote/roster';
 import type { MotsDesCommandes } from '../kit/commandes';
 import { t } from '../../src/i18n';
 import { poserLEcran } from '../kit/pose';
@@ -40,7 +41,7 @@ import { monterLeGabarit } from '../kit/gabarits';
 function ouvrirLaSeance(jeu: Campagne, section: HTMLElement, lancement: LancementDePartie, retour: Retour, sortie: Sortie, tableEnLigne?: TableDeLaSession) {
   const controle = new AbortController();
   const vie = AbortSignal.any([jeu.page, controle.signal]);
-  const tenue: Campagne & EtatDeSeance = { ...jeu, ...etatDeDepart(jeu.campagne, jeu.projet, jeu.stockage, lancement, retour, sortie, tableEnLigne) };
+  const tenue: Campagne & EtatDeSeance = { ...jeu, ...etatDeDepart(jeu, lancement, retour, sortie, tableEnLigne) };
   const dessins = dessinsDeLaPage(() => etat(tenue), (id) => tenue.joueur.chef(id) ?? (combattantDeLEcran(etat(tenue), id) ? undefined : tenue.bandeDeLaSemaine.get(id)));
   const { afficher, brancher, combat } = monterLaGestion(section, dessins, vie, jeu.poser);
   const barre = document.createElement('header');
@@ -92,14 +93,14 @@ function ouvrirLaSeance(jeu: Campagne, section: HTMLElement, lancement: Lancemen
 }
 
 /** La partie du groupe d'un jeu de campagne : son jeu (`jeu`) et sa garde, que lit l'écran titre ; `lancer`, qui l'ouvre
- *  de cet écran, neuve à une graine de `graine` ou de sa `reprise`, `decor` derrière sa fondation, le temps de la `page`, en scène sous les
- *  mots `commandes` qu'elle donne à ses commandes, sinon à l'écran du lieu (`null`) ; `depuisLaCarte`, qui l'offre au lieu choisi sur la carte. MyEdO/game#7541 */
-export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSesSauvegardes, stockage: Stockage | null, poser: ReturnType<typeof installerLaPage>, graine: () => number, decor: readonly string[], page: AbortSignal, commandes: MotsDesCommandes | null = null, promenade?: Promenade) {
+ *  de cet écran ou de celui où mène sa `sortie`, neuve à une graine de `graine` ou de sa `reprise`, `decor` derrière sa fondation, le temps de la `page`, en scène sous les
+ *  mots `commandes` qu'elle donne à ses commandes, sinon à l'écran du lieu (`null`), ses personnages gardés au `roster` ; `depuisLaCarte`, qui l'offre au lieu choisi sur la carte. MyEdO/game#7541 */
+export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSesSauvegardes, stockage: Stockage | null, poser: ReturnType<typeof installerLaPage>, graine: () => number, decor: readonly string[], page: AbortSignal, commandes: MotsDesCommandes | null = null, promenade?: Promenade, roster?: RosterDuJeu) {
   const projet = { ...jeu, id: jeu.id + '-joueur' };
   const garde = avecLaMemoire(stockage);
   const reglesEnScene = commandes ? projet.composition.regles : undefined;
   const contexte: Campagne = {
-    campagne, projet, garde, stockage, poser, decor, page, commandes, promenade, reglesEnScene, motDuRetour: commandes?.carte?.revenir ?? t('ecran.enScene.revenir'),
+    campagne, projet, garde, stockage, poser, decor, page, commandes, promenade, roster, reglesEnScene, motDuRetour: commandes?.carte?.revenir ?? t('ecran.enScene.revenir'),
   };
   const depuisLaCarte = (section: HTMLElement, depart: string, nom: string, retour: Retour, autre?: LancementDePartie['reprise']) => {
     const ouvrir = (lancement: LancementDePartie) => { ouvrirLaSeance(contexte, section, lancement, retour, SORTIES.carte); };
@@ -121,7 +122,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
   };
   return {
     jeu: projet, garde, reglesEnScene, depuisLaCarte,
-    lancer: (section: HTMLElement, depart: string | undefined, reprise: ReturnType<PartieDeCampagne['sauver']> | null, retour: Retour) => { ouvrirLaSeance(contexte, section, reprise ? { depart, reprise } : { depart, graine: graine() }, retour, SORTIES.titre); },
+    lancer: (section: HTMLElement, depart: string | undefined, reprise: ReturnType<PartieDeCampagne['sauver']> | null, retour: Retour, sortie: Sortie = SORTIES.titre) => { ouvrirLaSeance(contexte, section, reprise ? { depart, reprise } : { depart, graine: graine() }, retour, sortie); },
     /** Ouvre sous `section` la partie `lancement` d'un joueur à la table `table`. MyEdO/game#5325 */
     enLigne: (section: HTMLElement, lancement: LancementDePartie, table: TableDeLaSession) => ouvrirLaSeance(contexte, section, lancement, () => {}, SORTIES.enLigne, table),
   };

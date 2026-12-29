@@ -327,7 +327,7 @@ const tablesDesRaces = memoParIdentite((cat: Catalogue) => new Map(collectionDuC
 const tablesDesCarrieres = memoParIdentite((cat: Catalogue) => new Map(collectionDuCatalogue('carrieresAleatoires', cat).map((doc): [string, TableStepDef] => {
   const { die, entries } = doc.kind === 'variante'
     ? { die: deDeLaTableTiree(doc), entries: doc.entries }
-    : tableDeCarrieres(doc.kind === 'portion' ? garanti(doc.colonne, doc.id, 'colonne de la portion') : doc.id, doc.kind === 'portion', cat);
+    : tableDeCarrieres(doc.kind === 'portion' ? garanti(doc.colonne, doc.id, 'colonne de la portion').id : doc.id, doc.kind === 'portion', cat);
   return [doc.id, {
     label: dataLabel(doc.label),
     die,
@@ -345,7 +345,7 @@ function etapeDeLaCarriere(d: CreatorDraft, porteur: string, cat: Catalogue): Bu
 function jetSurLaColonne(d: CreatorDraft, porteur: string, cat: Catalogue, propre: { id: string; kind: 'tirageDeCarriere' | 'carriereVecue'; meta?: BuiltCascadeStep['meta'] }): BuiltCascadeStep | undefined {
   const sp = draftSpecies(d, cat);
   if (!sp?.refCareer) return undefined;
-  const table = (d.coastalSwap && portionDeLaColonne(sp.refCareer, cat)?.id) || sp.refCareer;
+  const table = (d.coastalSwap && portionDeLaColonne(sp.refCareer.id, cat)?.id) || sp.refCareer.id;
   return tableStep({ ...propre, label: t('crea.etape.carriere'), actorId: porteur, table: { tableId: table }, stake: stakeRef('flux', 'carriere-aleatoire', undefined, cat) });
 }
 
@@ -460,7 +460,7 @@ function etapeDeLEspece(d: CreatorDraft, porteur: string, cat: Catalogue): Built
     const total = rangees[rangees.length - 1]?.max;
     return total ? deDeLaCreation('tirageDEspeceParCarriere', porteur, total, label) : undefined;
   }
-  const table = tableDesRacesAleatoires(new Set(especesOffertes(d, cat).map((s) => s.refChar)), cat);
+  const table = tableDesRacesAleatoires(new Set(especesOffertes(d, cat).map((s) => s.refChar.id)), cat);
   return tableStep({ id: `tirageDEspece-${porteur}`, kind: 'tirageDEspece', label, actorId: porteur, table: { tableId: table.id }, stake: stakeRef('flux', 'race-aleatoire', undefined, cat) });
 }
 

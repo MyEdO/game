@@ -24,7 +24,7 @@ const catalogueSansLaSecondeRace = catalogueDeTest({ ...livre, 'races.json': [li
 
 type Rangee = { id: string; min: number; max: number };
 const document = (race: string, entries: Rangee[]) => ({
-  id: 'nature-' + race, type: 'mutation-nature', label: race, race, die: { n: 1, sides: 100 }, source, entries,
+  id: 'nature-' + race, type: 'mutation-nature', label: race, race: { id: race }, die: { n: 1, sides: 100 }, source, entries,
 });
 const moitie: Rangee[] = [{ id: 'physique', min: 1, max: 50 }, { id: 'mentale', min: 51, max: 100 }];
 const toutes = () => RACES.map((race) => document(race, moitie));
@@ -74,7 +74,7 @@ describe('mutation-nature.json — un document par race du catalogue, son dé co
     const docs = [...toutes(), document('race-absente', moitie)];
     expect(parserSousCatalogue(schema, docs, cat).error?.issues).toEqual([
       expect.objectContaining({
-        path: [2, 'race'],
+        path: [2, 'race', 'id'],
         message: '« race-absente » est absent du catalogue des races (races.json).',
       }),
     ]);

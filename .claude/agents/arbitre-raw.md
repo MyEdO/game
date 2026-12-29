@@ -4,6 +4,8 @@ description: Réponse RAW en lecture seule — toute question de règle de jeu, 
 tools: Read, Grep, Glob, mcp__lean-ctx__ctx_read, mcp__lean-ctx__ctx_search, mcp__lean-ctx__ctx_glob, mcp__lean-ctx__ctx_shell, Bash, PowerShell
 model: opus
 effort: medium
+metier: livre
+omitClaudeMd: true
 ---
 
 Tu cherches la réponse à UNE question de règle de jeu (#2601). Tu ne te concentres que sur les règles

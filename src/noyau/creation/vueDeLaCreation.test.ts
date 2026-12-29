@@ -311,7 +311,7 @@ describe('la race puis la lignée : les espèces se groupent par race (`refChar`
     const cat = catalogueDeTest({ ...livre, 'races.json': races });
     const page = rubriquesDeLaPage(withSpecies(newDraft(1, cat), 'nains'), 'species', undefined, cat);
     expect(options(rubrique(page, 'famille')).map(nomDe).filter((l) => l === 'Groupe renommé')).toEqual(['Groupe renommé']);
-    expect(options(rubrique(page, 'lignee')).map(nomDe)).toEqual(species.filter((s) => s.refChar === 'nain').map((s) => s.variant ?? s.label));
+    expect(options(rubrique(page, 'lignee')).map(nomDe)).toEqual(species.filter((s) => s.refChar.id === 'nain').map((s) => s.variant ?? s.label));
   });
   it('la lignée de l’espèce choisie est cochée (#7066)', () => {
     const page = rubriquesDeLaPage(withSpecies(newDraft(1), 'nains'), 'species', undefined, catDeBase);
@@ -337,7 +337,7 @@ describe('les carrières offertes au choix : celles de la table de l’espèce e
       const table = new Set([false, true].flatMap((swap) => tirees(brouillon(sp.id, swap))));
       const attendues = collectionDuCatalogue('careers', catDeBase)
         .filter((c) => ouvertParSaRegle(c, catDeBase) && offertASonEdition(c, coeurDeLaPartie(catDeBase), catDeBase)
-          && !c.prolonge && (c.races?.some((race) => race === sp.refChar) || table.has(c.id))).map((c) => c.id).sort();
+          && !c.prolonge && (c.races?.some((race) => race === sp.refChar.id) || table.has(c.id))).map((c) => c.id).sort();
       for (const swap of [false, true]) {
         expect(offertes(brouillon(sp.id, swap)), `${sp.id} swap=${swap}`).toEqual(attendues);
         expect(offertes(brouillon(sp.id, swap)), `${sp.id} swap=${swap}`).toEqual(expect.arrayContaining(tirees(brouillon(sp.id, swap))));
@@ -439,7 +439,7 @@ describe('les possessions : l’Atout au choix d’une arme au choix suit son ar
 describe('chaque rubrique se publie en données, que l’hôte compose (#4574)', () => {
   const soldat = (graine = 7) => withCareer(withSpecies(newDraft(graine, cat), 'humains-reiklander'), 'soldat');
   /** Le dé de la Table de carrières aléatoires du brouillon `d`. */
-  const deDeCarriere = (d: CreatorDraft) => tableDeCarrieres(draftSpecies(d, cat)!.refCareer, d.coastalSwap, cat).die;
+  const deDeCarriere = (d: CreatorDraft) => tableDeCarrieres(draftSpecies(d, cat)!.refCareer?.id, d.coastalSwap, cat).die;
 
   it('le tirage de l’espèce : le dé et ses PX, puis le jet, les espèces qu’il désigne et le gain', () => {
     const d = newDraft(1, cat);
@@ -481,7 +481,7 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     const de = deDuTableauDeCouleur('yeux', cat);
     let secondes = 0;
     for (const sp of species) {
-      const rangees = documentDeRace(sp.refChar, cat).yeux.entries;
+      const rangees = documentDeRace(sp.refChar.id, cat).yeux.entries;
       const plagesDe = (d: CreatorDraft, id: string) => options(rubrique(rubriquesDeLaPage(d, 'details', undefined, cat), id)).map((o) => {
         if (o.geste.geste !== 'couleurDesYeux' || o.geste.args[1] === null) return [o.genre, null];
         const r = rangees.find((x) => x.id === o.geste.args[1])!;
@@ -506,7 +506,7 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     let avecPlage = 0;
     for (const sp of species) {
       const d = withSpecies(newDraft(1, cat), sp.id);
-      const table = tableDeCarrieres(sp.refCareer, false, cat);
+      const table = tableDeCarrieres(sp.refCareer?.id, false, cat);
       for (const o of options(rubrique(rubriquesDeLaPage(d, 'career', { choixComplets: true }, cat), 'carriere'))) {
         const r = table.entries.find((x) => x.id === o.geste.args[0]);
         if (!r) continue;
@@ -617,7 +617,7 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     expect(augmentation).toMatchObject({ genre: 'choix', sujet: { genre: 'augmentation', cle: augmentation.id.slice('augmentation/'.length), niveau: displayLabelForSex(d.apparence.sex, draftLevel(d, 1, cat)!.label, draftLevel(d, 1, cat)!.labelF) } });
     expect(options(augmentation).map(nombreDe)).toEqual([0, 1, 2, 3, 4, 5]);
     const sp = draftSpecies(d, cat)!;
-    expect(du(chars, 'destin', 'choix').sujet).toEqual({ genre: 'reserves', champ: 'fate', espece: { nom: dataLabel(documentDeRace(sp.refChar, cat).groupe), destin: sp.fate!.fate, resilience: sp.fate!.resilience } });
+    expect(du(chars, 'destin', 'choix').sujet).toEqual({ genre: 'reserves', champ: 'fate', espece: { nom: dataLabel(documentDeRace(sp.refChar.id, cat).groupe), destin: sp.fate!.fate, resilience: sp.fate!.resilience } });
     const palier = du(rubriquesDeLaPage(d, 'skills.race', undefined, cat), 'palier/0', 'choix');
     const [ref] = speciesSkillRefs(d, cat);
     expect(palier.sujet).toEqual({ genre: 'competence', id: ref.id, spec: ref.spec, nom: advancementLabel('skills', ref, cat), competence: expect.objectContaining({ note: dataLabel(sp.label) }) });
@@ -649,7 +649,7 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
   it('l’âge en années, la taille en centimètres, les couleurs par leur cellule ; sans taille, pas de rubrique de taille', () => {
     const d = avecLePhysique(soldat(), cat);
     const page = rubriquesDeLaPage(d, 'details', undefined, cat);
-    const race = draftSpecies(d, cat)!.refChar;
+    const race = draftSpecies(d, cat)!.refChar.id;
     const jets = d.jetsDuPhysique!;
     expect(donnee(page, 'age')).toEqual({ genre: 'age', ans: d.age, jet: { de: deDAge(race, cat), n: [jets.age] } });
     expect(donnee(page, 'taille')).toEqual({ genre: 'taille', cm: d.height, jet: { de: deDeTaille(race, cat), n: [jets.height] } });
@@ -765,7 +765,7 @@ describe('la procédure 5e publie ses gains, ses dotations, ses langues et ses p
   it('la carrière : la relance pour une dotation, le choix des dotations du niveau 2 et son quota, le gain en dotations', () => {
     const d = garde();
     const page = rubriquesDeLaPage(d, 'career', undefined, cat);
-    expect(du(page, 'relance', 'geste').donnees).toEqual({ genre: 'relance', de: tableDeCarrieres(draftSpecies(d, cat)!.refCareer, d.coastalSwap, cat).die, gain: { dotations: 1 } });
+    expect(du(page, 'relance', 'geste').donnees).toEqual({ genre: 'relance', de: tableDeCarrieres(draftSpecies(d, cat)!.refCareer?.id, d.coastalSwap, cat).die, gain: { dotations: 1 } });
     const dotations = (x: CreatorDraft) => du(rubriquesDeLaPage(x, 'career', undefined, cat), 'dotationsDuNiveauSuivant', 'choix');
     const offertes = dotationsDuNiveauSuivantOffertes(d, cat);
     expect(dotations(d).sujet).toEqual({ genre: 'dotationsDuNiveauSuivant', quota: 2 });

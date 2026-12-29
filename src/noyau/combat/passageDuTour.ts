@@ -339,6 +339,7 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
       if (!corps.some((x) => x.meleeThisRound?.length)) perdreLElan(c, 'tout', 'pauseDuCombat', catalogue);
     }
     passerLeRoundDesInfluences(c); // LDB 09 l.108, l.219
+    c.partDeSort = undefined;
     c.usedShieldReactionRound = false; // Porte-Bouclier (variante AA 13 l.84) : « une fois par Round »
     c.ripostesThisRound = undefined; // LDB 10 l.1037
     c.freeAttacksThisRound = undefined; // CRB 021 l.294 ; LDB 10 l.78 ; LDB 10 l.500

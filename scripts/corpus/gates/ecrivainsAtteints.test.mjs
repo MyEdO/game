@@ -22,6 +22,9 @@ const ATTENDU = {
     // +1 le 2026-10-17 (#2586) : `node-tests.mjs` tient le verrou des gestes lourds (`verrou.mjs`) sous le
     // répertoire git COMMUN. L'arbre n'est jamais écrit.
     'scripts/test/verrou.mjs',
+    // +1 le 2026-12-28 : `consignesDeMetier.test.mjs` pose ses consignes d'essai sous un `mkdtempSync` d'os.tmpdir(),
+    // retiré par `rmSync` en finally. L'arbre n'est jamais écrit.
+    'scripts/agents/consignesDeMetier.test.mjs',
   ],
   'test:hooks': ['scripts/guards/lib/protectionWorktree.mjs',
     'scripts/agents/compat-cli.mjs',

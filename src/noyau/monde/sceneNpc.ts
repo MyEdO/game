@@ -72,7 +72,7 @@ export function individuDeRace(ent: Pick<SceneEntity, 'kind' | 'creature' | 'her
   const creature = ent.creature && entreeDe('creatures', ent.creature.id, cat);
   if (!ent.heros && (!creature || isNamed(creature))) return undefined;
   const espece = ent.appearance?.species ?? ent.heros?.species.id ?? creature?.appearance?.species;
-  const race = entreeDe('species', espece, cat)?.refChar ?? entreeDe('races', espece, cat)?.id;
+  const race = entreeDe('species', espece, cat)?.refChar.id ?? entreeDe('races', espece, cat)?.id;
   return race === undefined ? undefined : { race, sexe: sexeDuPorteur({ appearanceOverride: ent.appearance, creatureId: creature?.id }, cat) ?? 'M' };
 }
 

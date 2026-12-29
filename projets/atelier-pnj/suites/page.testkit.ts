@@ -4,6 +4,7 @@
 import { sansInsecables, texteDe } from '../../../src/lib/insecables.testkit';
 import { expect } from 'vitest';
 import { stockageWeb } from '../../../src/hote/stockageWeb';
+import { tableTotale } from '../../../src/lib/tableTotale';
 import { emptyNarratif, fautesDeLEntite, ficheDuCombattant, ficheEditee, type FicheDuPorteur, type SceneEntity } from '../../../src/noyau';
 import type { ListeDAtelier as Branche } from '../../../hotes/pions/pageDAtelier';
 import { jouerDansLEdition } from '../../../src/hote/editeur/gestes';
@@ -205,11 +206,11 @@ export const papier = (racine: HTMLElement): Element => surLaFiche(racine, () =>
   return montre;
 });
 /** Chaque page de la fiche du personnage ouvert, par son onglet. */
-export const pagesDeLaFiche = (racine: HTMLElement): Record<string, Element> => surLaFiche(racine, () => Object.fromEntries(
-  [...racine.querySelectorAll<HTMLElement>('[data-onglet-de-fiche]')].map((o) => o.dataset.ongletDeFiche!).map((o) => {
+export const pagesDeLaFiche = (racine: HTMLElement): Record<string, Element> => surLaFiche(racine, () => tableTotale(
+  [...racine.querySelectorAll<HTMLElement>('[data-onglet-de-fiche]')].map((o) => o.dataset.ongletDeFiche!), (o) => {
     racine.querySelector<HTMLElement>(`[data-onglet-de-fiche="${o}"]`)!.click();
-    return [o, racine.querySelector('.gs-lecture')!.cloneNode(true) as Element];
-  }),
+    return racine.querySelector('.gs-lecture')!.cloneNode(true) as Element;
+  },
 ));
 
 /** Les Traits que disent déjà les armes et l'armure du personnage. */

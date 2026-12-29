@@ -468,7 +468,6 @@ const idsCourants = (type: TypeEntite): ReadonlySet<string> => idsDe(lectureCour
 
 type LecturesDeCatalogue<T extends TypeEntite> = {
   readonly ids: () => ReadonlySet<string>;
-  readonly idsDeLaSousListe: (sousListe: SousListe) => readonly string[];
   readonly refus: (id: string, sousListe?: SousListe) => string | null;
   readonly refusDeLEntree: (sousListe: SousListe, entree: { readonly id: string }) => string | null;
   readonly porteLeMarqueur: (marqueur: MarqueurDe<T>) => (id: string) => boolean;
@@ -526,7 +525,6 @@ export function raffinementDeCatalogue<V = unknown>(
       espaces.add(espaceDe(type));
       return {
         ids: () => idsCourants(type),
-        idsDeLaSousListe: (sousListe) => idsDeLaSousListe(lectureCourante(), type, sousListe),
         refus: (id, sousListe) => refusDe(lectureCourante(), type, sousListe, site, id),
         refusDeLEntree: (sousListe, entree) => refusDeLEntree(lectureCourante(), type, sousListe, entree),
         porteLeMarqueur: (marqueur) => {

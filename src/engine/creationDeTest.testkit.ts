@@ -21,8 +21,8 @@ export const REGLE_DU_GNOME = 'creation-gnome-jouable' as const;
 export const REGLE_DE_L_OGRE = 'creation-ogre-jouable' as const;
 export const REGLE_DE_LA_SUBSTITUTION = 'creation-chevaucheur-de-blaireau' as const;
 
-const espece = (id: Espece['id'], refChar: Espece['refChar'], refCareer: Espece['refCareer'], gate?: NonNullable<Espece['gatedByRule']>['id']): Espece => ({
-  id, type: 'species', label: id, refChar, refCareer, movement: 4,
+const espece = (id: Espece['id'], refChar: Espece['refChar']['id'], refCareer: NonNullable<Espece['refCareer']>['id'], gate?: NonNullable<Espece['gatedByRule']>['id']): Espece => ({
+  id, type: 'species', label: id, refChar: { id: refChar }, refCareer: { id: refCareer }, movement: 4,
   fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: profilDeTest(), skills: [], talents: [], grantGroups: [], source,
   ...(gate ? { gatedByRule: { id: gate } } : {}),
 });
@@ -93,11 +93,11 @@ export const LIVRE_DE_CREATION = {
   'carrieres-aleatoires.json': documentsDeCarrieres([
     { id: 'humain', type: 'carrieres-aleatoires', kind: 'colonne', label: 'Colonne humaine', source, tableauDuLdb: true, die: { n: 1, sides: 10 },
       entries: [{ id: 'agitateur', min: 1, max: 2 }, { id: 'artisan', min: 3, max: 6 }, { id: 'soldat', min: 7, max: 10 }] },
-    { id: 'cotiers-humain', type: 'carrieres-aleatoires', kind: 'portion', label: 'Portion côtière', source, colonne: 'humain',
+    { id: 'cotiers-humain', type: 'carrieres-aleatoires', kind: 'portion', label: 'Portion côtière', source, colonne: { id: 'humain' },
       entries: [{ id: 'marin-cotier', min: 3, max: 4 }, { id: 'enqueteur', min: 5, max: 6 }] },
     { id: 'halfling', type: 'carrieres-aleatoires', kind: 'colonne', label: 'Colonne halfling', source, tableauDuLdb: true, die: { n: 1, sides: 10 },
       entries: [{ id: 'artisan', min: 1, max: 5 }, { id: 'soldat', min: 6, max: 10 }] },
-    { id: 'variantes-soldat', type: 'carrieres-aleatoires', kind: 'variante', label: 'Variante du Soldat', source, carriere: 'soldat', die: { n: 1, sides: 4 },
+    { id: 'variantes-soldat', type: 'carrieres-aleatoires', kind: 'variante', label: 'Variante du Soldat', source, carriere: { id: 'soldat' }, die: { n: 1, sides: 4 },
       entries: [{ id: 'soldat', min: 1, max: 2 }, { id: 'archer', min: 3, max: 3 }, { id: 'joueur-d-epee', min: 4, max: 4 }] },
   ]),
 } satisfies LivreDeTest;

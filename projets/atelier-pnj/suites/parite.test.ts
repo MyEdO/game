@@ -76,7 +76,7 @@ poserLeDataset('carrieresAleatoires', (livre) => [...livre, {
 poserLeDataset('planDeBestiaire', (livre) => [...livre,
   { id: RACE, type: 'planDeBestiaire', label: 'Espèce de la fixture', omis: 'fixture', localisations: 'humanoide', source }]);
 poserLeDataset('species', (livre) => [...livre, ...[ESPECE, AUTRE_ESPECE].map((id) => ({
-  id, type: 'species' as const, label: `Espèce ${id}`, refChar: RACE, refCareer: COLONNE, movement: 4,
+  id, type: 'species' as const, label: `Espèce ${id}`, refChar: { id: RACE }, refCareer: { id: COLONNE }, movement: 4,
   fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: CHAR, skills: [], talents: [], source, grantGroups: [],
 }))]);
 poserLeDataset('careers', (livre) => [...livre, { id: carriere, type: 'careers', label: 'Carrière de la fixture', class: { id: 'citadins' }, races: [RACE], source }]);

@@ -82,6 +82,7 @@ import { ErreurDeGeste } from '../../src/hote/partie';
 import { jouerUnReglage } from '../../src/hote/reglages';
 import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { lecteurDeSons, type Son } from '../kit/sons';
+import { musique } from './musique';
 import { clicAuxOptions, menuDeLaPage, poserLeMenu, poserLesOptions, refermeLeMenu, repriseDuMenu, type OptionsTenues } from './pause';
 import { ouvrirLaPauseDeScene, type PartieEnPause } from './pauseDeScene';
 import { t } from '../../src/i18n';
@@ -924,6 +925,7 @@ function regler(reglage: Appel) {
   }
   if (enCours !== r) return;
   sons.reaccorder();
+  musique.reaccorder();
   if (r.calque) r.calque.vitesse = vitesseDuCombat();
   tenirLaPause(r.pause);
 }

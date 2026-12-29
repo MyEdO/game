@@ -318,11 +318,11 @@ describe('le physique et les rangs du nom se vident avec ce qui les a tirés (LD
     for (const [nom, c] of [['4e', cat], ['5e', catalogueDuJeu5e()]] as const) {
       const especes = especesOffertes(newDraft(7, c), c);
       const paires = especes.flatMap((a) => especes.filter((b) => b.id !== a.id).map((b) => [a, b] as const));
-      expect(new Set(paires.map(([a, b]) => a.refChar === b.refChar)), `${nom}, témoin`).toEqual(new Set(nom === '4e' ? [true, false] : [false]));
+      expect(new Set(paires.map(([a, b]) => a.refChar.id === b.refChar.id)), `${nom}, témoin`).toEqual(new Set(nom === '4e' ? [true, false] : [false]));
       const nommes = new Map(especes.map((s) => [s, avecLeNom(avecLePhysique(withSpecies(newDraft(7, c), s.id, c), c), c)]));
       for (const [a, b] of paires) {
         const d = nommes.get(a)!;
-        const garde = a.refChar === b.refChar;
+        const garde = a.refChar.id === b.refChar.id;
         const change = withSpecies(d, b.id, c);
         expect([...physique(change), change.jetsDuNom, change.label], `${nom}, ${a.id} → ${b.id}`).toEqual([...(garde ? [...physique(d), d.jetsDuNom] : Array.from({ length: 6 }, () => undefined)), d.label]);
         expect(refusDesJets(change, c), `${nom}, ${a.id} → ${b.id}`).toBeNull();

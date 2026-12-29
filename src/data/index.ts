@@ -1348,7 +1348,7 @@ export function speciesSize(sp: SpeciesData): import('../engine/size').SizeCateg
 /** Tailles DISTINCTES (`speciesSize`) des espèces d'une race d'apparence, jointes par `species.refChar`
  *  (`races-keyspaces.test.ts`) : une seule est la Taille de la race ; aucune ou plusieurs, elle est indéterminée. */
 export function taillesDeLaRace(race: string): import('../engine/size').SizeCategory[] {
-  return [...new Set(species.filter((sp) => sp.refChar === race).map(speciesSize))];
+  return [...new Set(species.filter((sp) => sp.refChar.id === race).map(speciesSize))];
 }
 
 /** LDB 05 l.208-214, l.314-316 ; MDG 09 l.9 */

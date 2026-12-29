@@ -57,7 +57,7 @@ type EtatDeLaFondation = Partie & Partial<CatalogueDeLaPartie>;
 /** Le métier de `h` au catalogue `cat` : `metierDe`, à défaut son nom ; sa race à la suite quand ce n'est pas
  *  celle qui domine dans la faction (`dominante`). */
 function metier(h: Combatant, dominante: string | undefined, cat: Catalogue): string {
-  const race = entreeDe('species', h.species, cat)?.refChar;
+  const race = entreeDe('species', h.species, cat)?.refChar.id;
   const autre = race && race !== dominante ? entreeDe('races', race, cat)?.individu : undefined;
   return [metierDe(h, cat) ?? h.label, autre?.toLowerCase()].filter(Boolean).join(' ');
 }

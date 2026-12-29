@@ -257,9 +257,8 @@ export type PanneauDeLHote = { fiche: FicheOuverte } | { creation: CreationOuver
 export type GesteDeLaCreation = { geste: 'ouvrir'; args: [heroId?: string, origine?: string] } | { geste: 'engager'; args: [] } | { geste: 'page'; args: [PageDeCreation] } | GesteDuBrouillon;
 
 /** Un geste sur le roster de l'hôte : recruter au groupe le héros d'une entrée, retirer l'entrée du roster, ou
- *  l'exporter en fichier, chacune par l'id de son héros ; demander le choix d'un fichier d'export à importer
- *  (`importer`), puis en importer le texte (`importe`, `null` si le joueur renonce). */
-export type GesteDuRoster = { recruter: string } | { retirer: string } | { exporter: string } | { importer: true } | { importe: string | null };
+ *  l'exporter en fichier, chacune par l'id de son héros ; choisir un fichier d'export à importer (`importer`). */
+export type GesteDuRoster = { recruter: string } | { retirer: string } | { exporter: string } | { importer: true };
 
 /** Une entrée de l'accueil de l'hôte : le jeu au groupe à composer, son monde à observer sans groupe, les sauvegardes à reprendre, le salon à
  *  rejoindre, le combat d'un scénario de test, l'atelier, l'éditeur de carte, le Compendium. */

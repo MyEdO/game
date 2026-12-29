@@ -572,3 +572,7 @@ export const contrecoupSchema = nommerChamps(z.strictObject({
   imparfaites: { label: 'Table des Imparfaites', hint: 'Tirée à la place de la Mineure et de la Majeure' },
   etranger: { label: 'Ce que risque un étranger à cette énergie', hint: 'À un Test manqué sur l’un de ses Sorts ou un objet de cette énergie' },
 });
+
+/** La part d'un lanceur dans un Sort que deux lanceurs unissent : le Domaine où il la lance, et son NI. VDM 15 l.407 */
+export const partDeSortSchema = structureDuDomaine(ref('domain', { cn: nommerNoeud(z.number().int().min(0), { nom: 'Niveau d’Incantation' }) }), {
+  raison: 'la part d’un lanceur dans un Sort uni (Peau d’écorce et d’os), que seuls les Sorts composent', ticket: 5042 });
