@@ -265,7 +265,7 @@ describe('bâton enchanté tenu : −1 au NI (VDM 12 l.48)', () => {
   it('né avec un héros créé, il est lié au Domaine de son Talent', () => {
     const cat = catalogueDuProcessus();
     const cauteriser = entreeDe('spells', 'cauteriser', cat)!;
-    const c = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier-5e', careerLevel: 3, label: 'x', seed: 17 });
+    const c = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier-5e', careerLevel: 3, label: 'x', seed: 2 });
     c.spells = [cauteriser.id];
     const [baton, ...autres] = c.items!.filter((i) => i.trappingId === 'baton-enchante');
     expect([autres.length, baton.spec, arcaneDomainOf(c)]).toEqual([0, 'feu', 'feu']);

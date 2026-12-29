@@ -193,8 +193,8 @@ export interface CreatorDraft
   // 2) Carrière
   /** `id` STABLE de la carrière (`CareerData.id`) — ≠ libellé. */
   careerId: string;
-  /** La Classe dont les carrières s'offrent (`withClasse`) ; absente, celle de la carrière choisie. */
-  classeOuverte?: string;
+  /** La Classe dont les carrières s'offrent (`withClasse`) ; `null`, celles de toutes ; absente, celle de la carrière choisie, ou toutes. */
+  classeOuverte?: string | null;
   ignoreRestrictions: boolean;
   /** Remplacer les Riverains par les CÔTIERS dans la table de tirage (MDG 09 l.9 : choix du joueur
    *  AVANT de lancer les dés) ; verrouillé dès qu'un jet de carrière est tombé (`withCoastalSwap`). */
@@ -650,8 +650,8 @@ export function withDotationDuNiveauSuivant(d: CreatorDraft, i: number, cat: Cat
   if (!dotationsDuNiveauSuivantOffertes(d, cat)[i] || d.dotationsDuNiveauSuivant.length >= (gainDeCarriere(d, cat).dotations ?? 0)) return d;
   return { ...d, dotationsDuNiveauSuivant: [...d.dotationsDuNiveauSuivant, i] };
 }
-/** Ouvre les carrières de la Classe `id` ; la carrière choisie le reste jusqu'à ce qu'une autre soit choisie. */
-export const withClasse = (d: CreatorDraft, id: string): CreatorDraft => ({ ...d, classeOuverte: id });
+/** Ouvre les carrières de la Classe `id`, `null` de toutes ; la carrière choisie le reste jusqu'à ce qu'une autre soit choisie. */
+export const withClasse = (d: CreatorDraft, id: string | null): CreatorDraft => ({ ...d, classeOuverte: id });
 export function withCareer(d: CreatorDraft, id: string): CreatorDraft {
   if (id === d.careerId) return d.classeOuverte === undefined ? d : { ...d, classeOuverte: undefined };
   return {

@@ -5,6 +5,7 @@ import * as dialogues from './dialoguesDAtelier';
 import { coupeAuMot } from '../../src/lib/coupeAuMot.mjs';
 import { esc, plaque } from '../kit/kit';
 import type { VueDeLaFiche } from '../kit/ficheDeScene';
+import type { CreationAMener } from './creationDAtelier';
 import type { VueDuPersonnage } from '../kit/personnageDeScene';
 import type { GesteDeScene } from '../kit/piecesDeScene';
 import { champ, type ReglageDePage } from '../kit/saisies';
@@ -84,6 +85,8 @@ function saisieDAtelier(v: OngletDAtelier): string {
 interface Personnage { id: string; nom: string; sousTitre: string; valeur: string; figure?: Omit<FigureDAtelier, 'id'> }
 /** Ce qu'une création pas à pas crée : un PNJ, un Personnage Joueur, ou le personnage affiché, repris. */
 export type SorteDeCreation = 'pnj' | 'pj' | 'reprise';
+/** Une création laissée en route : le brouillon d'où elle est partie, celui où elle en est, et l'étape montrée. */
+export type CreationLaissee = Record<'depart' | 'brouillon', CreationAMener['brouillon']> & Required<Pick<CreationAMener, 'page'>>;
 export interface PersonnagesDAtelier {
   /** Les créations laissées en route, à reprendre. */
   laissees: readonly SorteDeCreation[];
@@ -167,21 +170,25 @@ export function tousEnScene({ offre, laissees, total, neuf, lignes, choisis, rec
 
 /** La fiche d'un personnage ouverte à une chose, ou les fautes qui l'empêchent de se lire. */
 export type FicheLue = Pick<VueDeLaFiche, 'zones' | 'scene'> | { fautes: readonly string[] };
-/** Où la page tient cette fiche : son onglet, la chose qu'elle ouvre à droite. */
-type Regard = Pick<VueDeLaFiche, 'onglet' | 'objet'>;
+/** Où la page tient cette fiche : son onglet, la chose qu'elle ouvre à droite, pressée ou d'office. */
+type Regard = Pick<VueDeLaFiche, 'onglet' | 'objet' | 'pressee'>;
 type Fiche = Extract<VueDuPersonnage, { sorte: 'fiche' }>;
 const ficheEnVue = (lue: FicheLue, regard: Regard): Fiche['fiche'] =>
   'fautes' in lue ? { fautes: fautesDeSaisie(lue.fautes) } : { ...lue, ...regard, deroule: '' };
-const sousLeNom = ({ sousTitre, valeur }: Pick<Personnage, 'sousTitre' | 'valeur'>) => [sousTitre, valeur && `Valeur ${valeur}`].filter(Boolean).join(' · ');
+/** Ce qui se lit sous le nom d'un personnage, et ce qu'en explique le survol. */
+const sousLeNom = ({ sousTitre, valeur }: Pick<Personnage, 'sousTitre' | 'valeur'>) => ({
+  sous: [sousTitre, valeur && `Force au combat ${valeur} PX`].filter(Boolean).join(' · '),
+  aide: valeur && 'Estimée sur ses Caractéristiques, ses Traits et sa Taille, en points d’expérience. Pour savoir si un combat est équilibré, lancez l’essai depuis Rencontres.',
+});
 
 /** Le personnage ouvert, gardé ou neuf : sa fiche, et ce qui se fait de lui. */
 export function ouvertEnScene(f: FicheOuverte, lue: FicheLue, regard: Regard): VueDuPersonnage {
   return {
-    sorte: 'fiche', nom: f.nom, sous: sousLeNom(f), fiche: ficheEnVue(lue, regard),
+    sorte: 'fiche', nom: f.nom, ...sousLeNom(f), fiche: ficheEnVue(lue, regard),
     outils: [
       { nom: 'Personnages', attrs: 'data-a="liste"' }, { nom: 'Modifier', attrs: 'data-a="modifier"' },
       ...(f.duHasard ? [{ nom: 'Tirer un autre', attrs: 'data-a="unAutre"' }] : []),
-      { nom: 'En troupe…', attrs: 'data-a="troupe"' }, { nom: 'Imprimer…', attrs: 'data-a="sortirLaFiche"' },
+      { nom: 'En troupe…', attrs: 'data-a="troupe"' }, { nom: 'Imprimer ou envoyer…', attrs: 'data-a="sortirLaFiche"' },
       ...(f.neuve ? [] : [{ nom: 'Supprimer', attrs: 'data-a="supprimer"' }]),
     ],
     appel: f.neuve ? { nom: 'Garder ce personnage', attrs: 'data-a="garder"' } : { nom: 'Ajouter à une rencontre', attrs: 'data-a="dansUneRencontre" data-k="fiche"' },
@@ -192,9 +199,9 @@ export function ouvertEnScene(f: FicheOuverte, lue: FicheLue, regard: Regard): V
 export function reglagesEnScene(f: FicheOuverte, onglets: readonly [OngletDAtelier['onglet'], string][], saisie: OngletDAtelier): VueDuPersonnage {
   const lue = f.lire();
   return {
-    sorte: 'reglages', id: f.id, nom: f.nom, sous: sousLeNom(f),
+    sorte: 'reglages', id: f.id, nom: f.nom, ...sousLeNom(f),
     outils: [{ nom: 'Annuler les changements', attrs: 'data-a="annulerLesChangements"', fermee: f.modifiee ? null : 'Rien n’a changé.' }],
-    appel: { nom: 'Terminé', attrs: 'data-a="terminer"' },
+    appel: { nom: 'Voir la fiche', precision: f.neuve ? 'Elle reste à garder.' : 'Chaque changement est déjà gardé.', attrs: 'data-a="terminer"' },
     onglets: onglets.map(([k, nom]) => ({ nom, tenue: k === saisie.onglet, attrs: `data-a="onglet" data-k="${k}"` })), cle: `${f.id} ${saisie.onglet}`,
     html: ('fautes' in lue ? fautesDeSaisie(lue.fautes) : '') + saisieDAtelier(saisie),
   };
@@ -203,7 +210,7 @@ export function reglagesEnScene(f: FicheOuverte, onglets: readonly [OngletDAteli
 /** Un membre d'une rencontre, dont on regarde la fiche ; `camp`, celui qu'il rejoint d'un geste. */
 export interface MembreRegarde extends Personnage { nombre: number; enFace: 'ennemi' | 'allie'; lire: (objet?: string) => FicheLue }
 export const membreEnScene = (m: MembreRegarde, lue: FicheLue, regard: Regard): VueDuPersonnage => ({
-  sorte: 'fiche', nom: `${m.nom}${m.nombre > 1 ? ` ×${m.nombre}` : ''}`, sous: sousLeNom(m), fiche: ficheEnVue(lue, regard),
+  sorte: 'fiche', nom: `${m.nom}${m.nombre > 1 ? ` ×${m.nombre}` : ''}`, ...sousLeNom(m), fiche: ficheEnVue(lue, regard),
   outils: [{ nom: `Passer chez les ${m.enFace === 'allie' ? 'alliés' : 'adversaires'}`, attrs: `data-a="passerEnFace" data-k="${m.enFace}" data-id="${esc(m.id)}"` }],
   appel: { nom: 'Revenir à la rencontre', attrs: 'data-a="quitterLaFiche"' },
 });

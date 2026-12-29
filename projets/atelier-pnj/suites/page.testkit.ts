@@ -25,6 +25,7 @@ const stockage = (): Storage => stockageWeb('localStorage')!;
  *  d'ouvert. MyEdO/game#7507 */
 export function pageSansPersonnage(document_?: string, tirer: () => number = () => GRAINE): HTMLElement {
   stockage().clear();
+  history.replaceState(null, '');
   if (document_ !== undefined) stockage().setItem(CLE_DU_STOCKAGE, document_);
   return recharger(tirer);
 }
@@ -33,6 +34,7 @@ export function pageSansPersonnage(document_?: string, tirer: () => number = () 
  *  rouvre. */
 export function page(document_?: string, tirer: () => number = () => GRAINE): HTMLElement {
   stockage().clear();
+  history.replaceState(null, '');
   if (document_ !== undefined) stockage().setItem(CLE_DU_STOCKAGE, document_);
   garderLePnjEnCours({ entite: personnageDuProfil(profilsDuBestiaire()[0].id, 'pnj-0') });
   return recharger(tirer);
@@ -106,7 +108,7 @@ export function cocher(racine: HTMLElement, a: string, oui: boolean, k?: string)
 /** Le dialogue qui porte chaque geste de fichier ou de sortie, à ouvrir d'abord. */
 const DIALOGUE_DU_GESTE: Readonly<Record<string, string>> = {
   importerFichier: 'fichiersEtTheme', exporterTout: 'fichiersEtTheme', theme: 'fichiersEtTheme',
-  imprimer: 'sortirLaFiche', copier: 'sortirLaFiche', exporterPourFoundry: 'sortirLaFiche',
+  imprimer: 'sortirLaFiche', copier: 'sortirLaFiche', exporterLaFiche: 'sortirLaFiche', exporterPourFoundry: 'sortirLaFiche',
   apparenceDansLEncadre: 'sortirLaFiche', notesDansLEncadre: 'sortirLaFiche', bourseDansLEncadre: 'sortirLaFiche', descriptionDe: 'sortirLaFiche', longueur: 'sortirLaFiche',
 };
 /** Ouvre le dialogue qui porte le geste `a`, si un autre ne l'est déjà. */
