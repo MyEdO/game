@@ -11,7 +11,9 @@ import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { advanceTurn } from './combat/passageDuTour';
 import { applyCast } from './combat/resolutionDuSort';
 import { castTargetBlock, refusDIncanter } from './combat/incantation';
+import { surprendreParLInvisible } from './combat/arme';
 import { effectiveSpellOf } from './combat/surincantation';
+import { ouvrirLesReperages } from './combat/turnHooks';
 import { etatDeTourNeuf } from './combat/tour';
 import { finalizeBattle } from './combat/finDeCombat';
 import { bulkCarriers } from './carriers';
@@ -27,23 +29,32 @@ import { effectiveChar } from '../engine/characteristics';
 import { bourseBrass } from '../engine/bourse';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { conditionGating, hasCondition, stacks } from '../engine/conditions';
+import { detourneDe, markAttacked } from '../engine/engagement';
 import { EMPTY_FLOW, evalCondition, type Flow } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import type { CastResult } from '../engine/magic';
+import { armeDeTest } from '../engine/objetsDeTest.testkit';
+import { apercoit } from '../engine/perception';
+import { castBlockedBy, type CastResult } from '../engine/magic';
 import { testValue } from '../engine/skills';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { skillDRBonusLines } from '../engine/ops/passifs';
+import { applyOps } from '../engine/ops';
 import { campOf } from '../engine/relations';
 import { objetsDuSort } from '../engine/objetsDuSort';
 import { sansVoix } from '../engine/voix';
 import { texteAuJournal } from '../hote/journal';
 import { t } from '../i18n';
+import { fermeturesDuFlux } from './verbesOuverts';
 import { PASSE } from './laissezPasser.testkit';
+import { personnesHorsJeu } from './revelation';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { attaquePosee, idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { etapeEnAttente } from './cascade';
+import { garanti } from '../lib/garanti';
 
 type Coeur = '4e' | '5e';
 const FM = 40;
@@ -186,11 +197,12 @@ describe('Le Domaine de Slaanesh (PDTC 27)', () => {
     const v = lu(b, 'v');
     expect(hasCondition(v, 'empetre') ? 'empetre' : v.wounds.current < 60 ? 'blesse' : 'rien').toBe(subit);
   });
-  it('Marionnette de chair : gagné, le Test opposé étendu livre la cible ; perdu, il la laisse', () => {
+  it('Marionnette de chair : gagné, le Test opposé étendu livre la cible, qui n’incante plus ; perdu, il la laisse (PDTC 27 l.303)', () => {
     for (const [fm, camp] of [[90, 'groupe'], [5, 'hostile']] as const) {
       const b = ouvrir('4e', [mage({ characteristics: { 'force-mentale': fm } as never }), pion('e', 'ennemi', 7), loin()]);
       lancer(b, 'marionnette-de-chair', { sur: ['e'], test: 50 });
       expect(campOf(lu(b, 'e'))).toBe(camp);
+      expect(!!castBlockedBy(lu(b, 'e'), 'langue')).toBe(camp === 'groupe');
     }
   });
   it('Pavane de Slaanesh : qui danse n’est Surpris qu’à la première attaque', () => {
@@ -232,9 +244,24 @@ describe('Le Domaine de Slaanesh (PDTC 27)', () => {
 
 describe('Les miracles d’Ulric (PDTC 35)', () => {
   it('Anéantissement des faibles : une relance d’attaque manquée, rouverte chaque Round', () => {
-    const b = ouvrir('4e', [mage(), loin()]);
+    const b = ouvrir('4e', [mage({ fortune: 0, weapons: [armeDeTest('dague')] }), pion('e', 'ennemi', 6, { weapons: [], conditions: [{ id: 'surpris', value: 1 }] } as never), loin()]);
     lancer(b, 'aneantissement-des-faibles');
-    expect(JSON.stringify(effetsDe(lu(b, 'mage'), 'aneantissement-des-faibles'))).toMatch(/"cadence":"round"/);
+    /** Le mage attaque au dé `de` ; sa relance offerte, puis ce qu'elle rejoue. */
+    const attaquer = (de: number) => {
+      donnerUnTourNeuf(b, 'mage');
+      b.setState({ ...attaquePosee({ attackerId: 'mage', targetId: 'e', location: null, result: null } as never) });
+      lesDesA(de, de, () => lancerLAttaque(b.getState()));
+      const jet = idDeLAttaque(b.getState());
+      const offerte = fermeturesDuFlux(b.getState(), 'cascade', jet).relancer === null;
+      lesDesA(1, 1, () => b.getState().jetRelancer('cascade', jet));
+      const relancee = !!garanti(etapeEnAttente(b.getState(), (st) => st.id === jet) ?? undefined, jet, 'étape de l’attaque').rerolled;
+      b.getState().jetValider('cascade');
+      draineCascade(b.getState, 40);
+      return [offerte, relancee];
+    };
+    expect([attaquer(1), attaquer(99), attaquer(99)]).toEqual([[false, false], [true, true], [false, false]]);
+    finDuRound(b);
+    expect(attaquer(99)).toEqual([true, true]);
   });
   it('Cœur du loup : les alliés ne craignent plus rien', () => {
     const b = ouvrir('4e', [mage(), pion('a', 'heros', 6, { conditions: [{ id: 'brise', stacks: 2 }] } as never), loin()]);
@@ -271,6 +298,12 @@ describe('Les indispensables sorts de Sullasara (ISS)', () => {
     for (const _coup of [1, 2]) evenement(b, 'loup', 'onHitTaken', { victim: lu(b, 'e'), woundsDealt: 3 });
     expect(effectiveChar(lu(b, 'e'), 'sociabilite', cat(b))).toBe(30);
   });
+  it.each([[1, true], [99, false]])('Repousser la cruauté : qui la voit, l’Intuition jetée à %i, s’en détourne : %s ; la bête sans raison, jamais', (de, detourne) => {
+    const b = ouvrir('4e', [mage(), pion('loup', 'heros', 6, { traits: [{ id: 'bestial' }] } as never), pion('e', 'ennemi', 7), pion('ours', 'ennemi', 8, { groups: ['sans-raison'] } as never), loin()]);
+    lancer(b, 'repousser-la-cruaute', { sur: ['loup'] });
+    evenement(b, 'loup', 'onCombatStart', {}, de);
+    expect(['e', 'ours'].map((id) => detourneDe(lu(b, id), lu(b, 'loup'), b.getState().battle!.combatants))).toEqual([detourne, false]);
+  });
   it.each([[2, false], [3, true]])('Dégoût : à %i de Corruption, qui rate son Test se trahit : %s', (corruption, trahi) => {
     const b = ouvrir('4e', [mage({ items: [objet('dague')] }), pion('e', 'ennemi', 7, { corruption, characteristics: { 'force-mentale': 5 } as never }), loin()]);
     lancer(b, 'degout', { objet: 'dague' });
@@ -292,11 +325,37 @@ describe('Les indispensables sorts de Sullasara (ISS)', () => {
     expect([aveugles(true), aveugles(false)]).toEqual([['e'], []]);
   });
   it.each([['petite', 6, true], ['petite', 11, false], ['tresPetite', 6, false]])('Mouchard : une créature de Taille %s à %i m, signalée : %s', (size, x, signalee) => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 20, { size } as never), loin()]);
-    lancer(b, 'mouchard');
+    const b = ouvrir('4e', [mage({ items: [objet('dague')] }), pion('e', 'ennemi', 20, { size } as never), loin()]);
+    lancer(b, 'mouchard', { choix: 'objet/dague' });
     const chemin = Array.from({ length: 20 - (x + 1) }, (_, i) => ({ x: 19 - i, y: 5 })), avant = dites(b).length;
     franchirLesAuras(b.getState, b.setState, lu(b, 'e'), { x: 20, y: 5 }, chemin);
     expect(/Mouchard/.test(dites(b).slice(avant))).toBe(signalee);
+  });
+  it('Mouchard : la toile suit l’objet, chez qui le porte comme au sol, et rien n’alerte près du lanceur', () => {
+    const b = ouvrir('4e', [mage({ items: [objet('dague')] }), pion('h', 'heros', 18), pion('e', 'ennemi', 29), loin()]);
+    lancer(b, 'mouchard', { choix: 'objet/dague' });
+    const signale = (de: number, a: number) => {
+      const pas = Math.sign(a - de), chemin = Array.from({ length: Math.abs(a - de) }, (_, i) => ({ x: de + pas * (i + 1), y: 5 })), avant = dites(b).length;
+      franchirLesAuras(b.getState, b.setState, lu(b, 'e'), { x: de, y: 5 }, chemin);
+      return /Mouchard/.test(dites(b).slice(avant));
+    };
+    const tenir = (id?: string) => b.setState((s) => ({ battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => (c.id === 'mage' || c.id === 'h' ? { ...c, items: c.id === id ? [objet('dague')] : [] } : c)) } }));
+    tenir('h');
+    const chezLAutre = [signale(29, 20), signale(12, 7)];
+    tenir();
+    const perdue = signale(29, 20);
+    b.setState((s) => ({ scene: { ...s.scene!, entities: [{ id: 'sac', kind: 'prop', pos: { x: 22, y: 9 } } as never] }, objetsAuSol: { sac: [objet('dague')] } }));
+    expect([chezLAutre, perdue, signale(29, 22), signale(12, 7)]).toEqual([[true, false], false, true, false]);
+  });
+  it.each([[['seconde-vue'], 1, true], [['seconde-vue'], 99, false], [[], 1, false]] as const)('Mouchard : l’intrus aux Talents %j, dé à %i, apprend quel objet le trahit : %s', (talents, de, su) => {
+    const intrus = pion('e', 'heros', 20, { talents: talents.map((talentId) => ({ talentId, times: 1 })) } as never);
+    const b = ouvrir('4e', [mage({ items: [objet('dague'), objet('cape')] }), intrus, loin()]);
+    lancer(b, 'mouchard', { choix: 'objet/dague' });
+    const avant = b.getState().journal.length;
+    b.setState((s) => ({ battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => (c.id === 'e' ? { ...c, pos: { x: 7, y: 5 } } : c)) } }));
+    lesDesA(5, de, () => { franchirLesAuras(b.getState, b.setState, lu(b, 'e'), { x: 20, y: 5 }, Array.from({ length: 13 }, (_, i) => ({ x: 19 - i, y: 5 }))); draineCascade(b.getState, 40, () => de); });
+    const revele = [...b.getState().journal.slice(avant), ...b.getState().battle!.log.map((l) => l.entree)].flatMap((e) => (e.sorte === 'revelation' && e.revele.quoi === 'objets' ? [[e.auSiegeDe, e.revele.objets.map((o) => String(o.nom))]] : []));
+    expect(revele).toEqual(su ? [['e', ['Dague']]] : []);
   });
   it('Coffre en bois : en forêt, l’objet d’Encombrement 1 + DR quitte le monde', () => {
     const b = seul(['dague']);
@@ -335,12 +394,30 @@ describe('Les indispensables sorts de Sullasara (ISS)', () => {
     lancer(b, 'parole-d-oiseau', { test: 2 });
     expect(!!sansVoix(lu(b, 'mage'), cat(b))).toBe(true);
   });
-  it('Cape d’activité cède à la première attaque', () => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 7), loin()]);
+  const leVisent = (b: Banc) => ['e', 'loin'].map((id) => apercoit(lu(b, id), lu(b, 'mage'), cat(b), 'adversaire'));
+  it('Cape d’activité : nul ne vise le lanceur ; celui qu’il attaque le perce à jour, et lui seul (ISS 07)', () => {
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 6), loin()]);
     lancer(b, 'cape-d-activite');
-    expect(effetsDe(lu(b, 'mage'), 'cape-d-activite').length).toBeGreaterThan(0);
-    evenement(b, 'mage', 'onAttackResolved', { victim: lu(b, 'e') });
-    expect(effetsDe(lu(b, 'mage'), 'cape-d-activite').length).toBe(0);
+    expect(leVisent(b)).toEqual([false, false]);
+    surprendreParLInvisible(b.getState, lu(b, 'mage'), lu(b, 'e'));
+    expect(leVisent(b)).toEqual([true, false]);
+  });
+  it.each([[1], [99]])('Cape d’activité : l’attaque du lanceur, au dé %i, le montre à l’attaqué seul (ISS 13 l.19)', (de) => {
+    const b = ouvrir('4e', [mage({ weapons: [armeDeTest('dague')] }), pion('e', 'ennemi', 6), loin()]);
+    lancer(b, 'cape-d-activite');
+    donnerUnTourNeuf(b, 'mage');
+    expect(leVisent(b)).toEqual([false, false]);
+    b.setState({ ...attaquePosee({ attackerId: 'mage', targetId: 'e', location: null, result: null } as never) });
+    lesDesA(de, de, () => lancerLAttaque(b.getState()));
+    b.getState().jetValider('cascade');
+    draineCascade(b.getState, 40);
+    expect(leVisent(b)).toEqual([true, false]);
+  });
+  it.each([[1, true], [99, false]] as const)('Cape d’activité : l’Intuition de l’observateur, à son Tour, au dé de %i le perce : %s', (de, perce) => {
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 6), loin()]);
+    lancer(b, 'cape-d-activite');
+    lesDesA(de, de, () => { ouvrirLesReperages(b.getState, b.setState, lu(b, 'e')); draineCascade(b.getState, 20); });
+    expect(leVisent(b)).toEqual([perce, false]);
   });
   it.each([['precieux', 5], ['rien', 0]])('Splendeur ombreuse : %s, l’objet paraît valoir %i fois son prix', (choix, facteur) => {
     const b = seul(['dague']);
@@ -452,6 +529,20 @@ describe('Les miracles de Handrich (ADE3 34)', () => {
     draineCascade(get, 200, () => 5);
     expect([get().travelRecap?.status, ...portent()]).toEqual(['arrived', true, []]);
   });
+  it.each([[30, 4, 0], [30, 0, 2], [50, 0, 3]] as const)('Topez là, l’Opposition gagnée à la Force Mentale de %i contre %i DR : %i attaques permises, une par Round', (fm, dr, permises) => {
+    const b = ouvrir('4e', [mage({ characteristics: { sociabilite: 1 } as never }), pion('e', 'ennemi', 6, { characteristics: { 'force-mentale': fm } as never }), loin()]);
+    lancer(b, 'topez-la', { sur: ['e'], dr, test: 1 });
+    const attaque = () => { const libre = !detourneDe(lu(b, 'e'), lu(b, 'mage'), b.getState().battle!.combatants, cat(b)); lu(b, 'e').attackedThisRound = []; markAttacked(lu(b, 'e'), lu(b, 'mage')); return libre; };
+    expect([1, 2, 3].map(attaque).filter(Boolean)).toHaveLength(permises);
+  });
+  it('Porte mes fardeaux, hors combat : la bête de la scène suit aussitôt le mage, et quitte la scène (ADE3 34 l.29)', () => {
+    const b = ouvrir('4e', [mage({ skills: [{ id: 'dressage', characteristic: 'intelligence', advances: 40 }] } as never)], { entities: [{ id: 'mule', kind: 'personnage', creature: { id: 'loup' }, pos: { x: 6, y: 5 } }] as never }, false);
+    const mule = personnesHorsJeu(b.getState()).find((c) => c.id === 'mule')!;
+    applyCast(b.getState, b.setState, PASSE, lu(b, 'mage'), [mule], sort(b, 'porte-mes-fardeaux'), jet(0), false);
+    lesDesA(2, 2, () => draineCascade(b.getState, 40, () => 2));
+    expect(b.getState().possessions.filter((p) => !p.destroyed)).toMatchObject([{ nature: 'bete', ownerId: 'mage' }]);
+    expect(b.getState().scene!.entities.map((e) => e.id)).toEqual([]);
+  });
   it('Topez là : la cible liée ne peut plus attaquer le lanceur, qui pèche s’il l’attaque', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 6), pion('f', 'ennemi', 7), loin()]);
     lancer(b, 'topez-la', { sur: ['e'], dr: 9, test: 99 });
@@ -460,5 +551,44 @@ describe('Les miracles de Handrich (ADE3 34)', () => {
     expect(lu(b, 'mage').sinPoints ?? 0).toBe(0);
     for (const _coup of [1, 2]) evenement(b, 'mage', 'onAttackResolved', { victim: lu(b, 'e') });
     expect(lu(b, 'mage').sinPoints).toBe(1);
+  });
+});
+
+describe('la chair, la mort et la piste', () => {
+  it('Fléau de la chair : l’écrasé se dégage par l’Agilité Complexe, un essai par Round, et suffoque après une minute (PDTC 27 l.240)', () => {
+    const ecraser = () => {
+      const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 18), pion('v', 'ennemi', 19, { characteristics: { agilite: 40, 'force-mentale': 40, endurance: 30, initiative: 40, force: 90 } as never }), loin()]);
+      lancer(b, 'fleau-de-la-chair', { sur: ['e'], test: 95 });
+      lesDesA(1, 99, () => { fireTriggers(b.getState, lu(b, 'e'), 'onRoundStart', { set: b.setState }); draineCascade(b.getState, 40); });
+      lesDesA(1, 99, () => { fireTriggers(b.getState, lu(b, 'e'), 'onTurnStart', { set: b.setState }); draineCascade(b.getState, 40); });
+      lu(b, 'e').activeEffects = [];
+      return b;
+    };
+    const etat = (b: Banc) => [stacks(lu(b, 'v'), 'empetre'), effetsDe(lu(b, 'v'), 'fleau-de-la-chair').some((e) => e.suffocates)];
+    const b = ecraser();
+    applyOps(lu(b, 'v'), [{ op: 'removeCondition', id: { id: 'empetre' }, all: true }], { catalogue: cat(b), idNeuf: b.getState().forgerUnId, auteurId: null });
+    expect(etat(b)).toEqual([1, false]);
+    for (let i = 0; i < 9; i++) finDuRound(b, 31); // Agilité 40 − 10
+    expect(etat(b)).toEqual([1, false]);
+    finDuRound(b, 31);
+    expect(etat(b)).toEqual([1, true]);
+    finDuRound(b, 30);
+    expect(etat(b)).toEqual([0, false]);
+  });
+  it.each([['foret', 35, false], ['cimetiere', 35, true], ['cimetiere', 30, false]] as const)('Vision de la mort, au milieu « %s », le Calme au dé %i : Brisé %s (ISS 14 l.45)', (milieu, test, brise) => {
+    const b = ouvrir('4e', [mage(), pion('a', 'heros', 6)], {}, false);
+    auSite(b, milieu);
+    lancer(b, 'vision-de-la-mort', { sur: ['a'], choix: 'oui', test });
+    expect(hasCondition(lu(b, 'a'), 'brise')).toBe(brise);
+  });
+  it('Passé de la piste se refuse en ville, et finit à la proie trouvée (ISS 11 l.61)', () => {
+    const ou = (milieu: string) => { const x = ouvrir('4e', [mage(), pion('e', 'ennemi', 7), loin()], { ambiance: 'exterieur' }); auSite(x, milieu); return x; };
+    expect(['foret', 'prairie', 'ville'].map((x) => refus(ou(x), 'passe-de-la-piste'))).toEqual([undefined, undefined, 'conditionDeLancement']);
+    const b = ou('foret'), pistage = () => skillDRBonusLines(lu(b, 'mage'), { id: 'pistage' }, {}, cat(b)).length;
+    lancer(b, 'passe-de-la-piste', { test: 2 });
+    evenement(b, 'mage', 'onDeplacement');
+    expect(pistage()).toBe(1);
+    evenement(b, 'mage', 'onProieTrouvee');
+    expect(pistage()).toBe(0);
   });
 });

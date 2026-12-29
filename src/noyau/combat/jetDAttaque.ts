@@ -125,8 +125,8 @@ export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>
     if (!target) return null;
     const cat = catalogueDu(s);
     const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
-    const { attackerDetail, defenderDetail } = p.result ?? {};
-    if (!attackerDetail || !defenderDetail) return jeterLAttaqueEnAttente(get, p, actor, target, attackWeaponOf(resolveTrapping, s.scene, s.battle, actor, target, p, cat), jeterAuDe(cat));
+    const { attackerDetail } = p.result ?? {};
+    if (!attackerDetail) return jeterLAttaqueEnAttente(get, p, actor, target, attackWeaponOf(resolveTrapping, s.scene, s.battle, actor, target, p, cat), jeterAuDe(cat));
     const pose = hydrateAttackTR(attackerDetail, cat);
     const jet = { porteur: actor.id, teste: testeDeLAttaque(s, p, actor, target) };
     const cible = cibleDe(pose);
@@ -251,8 +251,8 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, s: Jeu & Parti
       : dd.competenceSubstituee && substitutionJetee(target, dd.competenceSubstituee, cat);
     const binome = combatants ? bouclierDuBinomeEnDefense(scene, combatants, target, cat) : undefined;
     return weapon.type === 'distance'
-      ? finishRanged(resolveTrapping, attacker, target, weapon, atk2, def, mode, { fige: r.critLocation, ...provenance, emplacement: p.emplacement }, p.distanceTiles, lieu, [], r.parryWeapon, p.defenseEnv, sceneMetresPerTile(scene), compo, retenu, binome, cat)
-      : finishMelee(attacker, target, weapon, atk2, def, mode, { fige: r.critLocation, ...provenance, emplacement: p.emplacement }, lieu, [], p.defenseEnv, dmgProxy, r.parryWeapon, retenu, sub, compo, binome, cat);
+      ? finishRanged(resolveTrapping, attacker, target, weapon, atk2, def, mode, { fige: r.critLocation, ...provenance, emplacement: p.emplacement }, p.distanceTiles, lieu, [], r.parryWeapon, p.defenseEnv, sceneMetresPerTile(scene), compo, retenu, binome, cat, frozenDifficulty(dd))
+      : finishMelee(attacker, target, weapon, atk2, def, mode, { fige: r.critLocation, ...provenance, emplacement: p.emplacement }, lieu, [], p.defenseEnv, dmgProxy, r.parryWeapon, retenu, sub, compo, binome, cat, frozenDifficulty(dd));
   }
   return rederivePassiveAttack(attacker, target, weapon, atk2, weapon.type === 'distance' ? 'distance' : 'melee',
     { fige: r.critLocation, ...provenance, emplacement: p.emplacement, catalogue: cat }, lieu, retenu, compo, dmgProxy);

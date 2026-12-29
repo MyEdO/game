@@ -21,7 +21,6 @@ import { elanDe } from '../engine/elan';
 import { applyHealWounds } from '../engine/healing';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
-import { opSansObjet } from '../engine/ops/sansObjet';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { opsAuxFaces } from '../engine/opsAuxDes.testkit';
 import { careerTalentAdditions, determinationDe } from '../engine/talentEffects';
@@ -41,9 +40,9 @@ const CONTEXTE = { auteurId: null, idNeuf: idsDeTest, catalogue: CAT };
 const EPEE = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as unknown as Weapon;
 const poser = (c: Combatant, ...ops: GameOp[]) => applyOps(c, ops, { ...CONTEXTE, label: 'Sort de fixture', defaultDurationRounds: 3 });
 
-describe('`rollMutation` sans table (LDB 19 l.76-83)', () => {
+describe('`rollMutation` selon l’espèce (LDB 19 l.76-83)', () => {
   /** Les tables jetées et la nature attachée, le dé de nature à `nature` et celui de la table à sa première rangée. */
-  const tirer = (species: string, nature: number) => {
+  const tirer = (species: string | undefined, nature: number) => {
     const c = combattantDeTest({ id: 'h', kind: 'heros', species });
     const des: number[] = [];
     opsAuxFaces(c, [{ op: 'rollMutation' }], CONTEXTE, (spec) => { des.push(spec.sides); return des.length === 1 ? nature : 1; });
@@ -62,11 +61,9 @@ describe('`rollMutation` sans table (LDB 19 l.76-83)', () => {
     expect(c.mutations?.[0]?.id).toBe(premiere.id);
   });
 
-  it('une créature sans espèce n’a pas de tableau : l’op reste sans objet et rien ne se jette', () => {
-    const c = combattantDeTest({ id: 'x', kind: 'ennemi', species: undefined });
-    expect(opSansObjet(c, { op: 'rollMutation' }, CONTEXTE)).toEqual({ op: 'rollMutation' });
-    opsAuxFaces(c, [{ op: 'rollMutation' }], CONTEXTE, () => { throw new Error('dé jeté'); });
-    expect(c.mutations ?? []).toEqual([]);
+  it('une créature sans espèce tire dans la colonne Humain', () => {
+    expect([tirer(undefined, 50), tirer(undefined, 51)]).toEqual([tirer('humains-reiklander', 50), tirer('humains-reiklander', 51)]);
+    expect([tirer(undefined, 50)[1], tirer(undefined, 51)[1]]).toEqual(['physique', 'mentale']);
   });
 });
 

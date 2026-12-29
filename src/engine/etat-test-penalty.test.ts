@@ -47,31 +47,31 @@ it('fait jouer restrictions et pénalités de déplacement sous le seul catalogu
   const acteur = mk();
   poserLEtat(acteur, id, 2, avec, { auteur: 's' });
   expect(acteur.conditions).toEqual([{ id, value: 1, sourceId: 's' }]);
-  expect(conditionGating(acteur, avec)).toEqual({ noAction: 'Gel du témoin', cannotDefend: true, sansCouvertDeStructure: true, movement: 'crawl', rampe: true, interdit: new Map(), competences: [], augmentationsIgnorees: false, determination: undefined, volInterdit: false, ambitions: new Set() });
+  expect(conditionGating(acteur, avec)).toEqual({ noAction: 'Gel du témoin', cannotDefend: true, sansCouvertDeStructure: true, movement: 'crawl', rampe: true, interdit: new Map(), competences: [], augmentationsIgnorees: false, determination: undefined, volInterdit: false, ambitions: new Set(), gratuitesPerdues: false });
   expect(conditionSeverity(id, avec)).toBe(42);
   expect(isOutOfAction(acteur, avec)).toBe(false);
   const lignes = [{ label: 'Gel du témoin', value: -17, famille: 'jet', ref: { category: 'etats', id } }];
-  expect(combatTestPenaltyParts(acteur, { skill: 'athletisme' }, avec)).toEqual(lignes);
-  expect(testStatePenalty(acteur, 'athletisme', {}, avec)).toBe(-17);
-  expect(conditionGating(acteur, sans)).toEqual({ noAction: undefined, cannotDefend: false, sansCouvertDeStructure: false, movement: 'half', rampe: false, interdit: new Map(), competences: [], augmentationsIgnorees: false, determination: undefined, volInterdit: false, ambitions: new Set() });
-  expect(combatTestPenaltyParts(acteur, { skill: 'athletisme' }, sans)).toEqual([]);
-  expect(testStatePenalty(acteur, 'athletisme', {}, sans)).toBe(0);
-  expect(combatTestPenaltyParts(acteur, { skill: 'athletisme' }, avec)).toEqual(lignes);
+  expect(combatTestPenaltyParts(acteur, { skill: { id: 'athletisme' } }, avec)).toEqual(lignes);
+  expect(testStatePenalty(acteur, { id: 'athletisme' }, {}, avec)).toBe(-17);
+  expect(conditionGating(acteur, sans)).toEqual({ noAction: undefined, cannotDefend: false, sansCouvertDeStructure: false, movement: 'half', rampe: false, interdit: new Map(), competences: [], augmentationsIgnorees: false, determination: undefined, volInterdit: false, ambitions: new Set(), gratuitesPerdues: false });
+  expect(combatTestPenaltyParts(acteur, { skill: { id: 'athletisme' } }, sans)).toEqual([]);
+  expect(testStatePenalty(acteur, { id: 'athletisme' }, {}, sans)).toBe(0);
+  expect(combatTestPenaltyParts(acteur, { skill: { id: 'athletisme' } }, avec)).toEqual(lignes);
 });
 
 describe('Hémorragique : −10 par pion aux Tests de résistance aux infections (LDB 16 l.105, l.11, #1138)', () => {
   const saignant = (pions: number) => { const c = mk(); for (let i = 0; i < pions; i++) poserLEtat(c, COND.hemorragique, 1, cat, { auteur: null }); return c; };
   it('Blessure Purulente, Infection Mineure, Infection du Sang : −10 × pions', () => {
     for (const disease of ['blessure-purulente', 'infection-mineure', 'infection-du-sang']) {
-      expect(combatTestPenalty(saignant(1), { skill: 'resistance', disease }, cat)).toBe(-10);
-      expect(combatTestPenalty(saignant(3), { skill: 'resistance', disease }, cat)).toBe(-30);
-      expect(testStatePenalty(saignant(2), 'resistance', { disease }, cat)).toBe(-20);
+      expect(combatTestPenalty(saignant(1), { skill: { id: 'resistance' }, disease }, cat)).toBe(-10);
+      expect(combatTestPenalty(saignant(3), { skill: { id: 'resistance' }, disease }, cat)).toBe(-30);
+      expect(testStatePenalty(saignant(2), { id: 'resistance' }, { disease }, cat)).toBe(-20);
     }
   });
   it('aucune pénalité hors de ces maladies, ni sans maladie au contexte', () => {
-    expect(combatTestPenalty(saignant(2), { skill: 'resistance', disease: 'pneumonie' }, cat)).toBe(0);
-    expect(combatTestPenalty(saignant(2), { skill: 'corps-a-corps' }, cat)).toBe(0);
-    expect(testStatePenalty(saignant(2), 'resistance', {}, cat)).toBe(0);
+    expect(combatTestPenalty(saignant(2), { skill: { id: 'resistance' }, disease: 'pneumonie' }, cat)).toBe(0);
+    expect(combatTestPenalty(saignant(2), { skill: { id: 'corps-a-corps' } }, cat)).toBe(0);
+    expect(testStatePenalty(saignant(2), { id: 'resistance' }, {}, cat)).toBe(0);
   });
 });
 
@@ -85,9 +85,9 @@ describe('pénalités de Test d’État lues en DONNÉES (etats.json passive tes
     });
     it('Aveuglé → −10 aux Tests d’Arme et d’Esquive, 0 à un Test sans la vue (LDB 16 l.45)', () => {
       const c = mk(); ajouter(c, COND.aveugle);
-      expect(combatTestPenalty(c, { skill: 'corps-a-corps' }, cat)).toBe(-10);
-      expect(combatTestPenalty(c, { skill: 'esquive' }, cat)).toBe(-10);
-      expect(combatTestPenalty(c, { skill: 'resistance' }, cat)).toBe(0);
+      expect(combatTestPenalty(c, { skill: { id: 'corps-a-corps' } }, cat)).toBe(-10);
+      expect(combatTestPenalty(c, { skill: { id: 'esquive' } }, cat)).toBe(-10);
+      expect(combatTestPenalty(c, { skill: { id: 'resistance' } }, cat)).toBe(0);
     });
     it('À Terre → 0 (pénalité de DÉPLACEMENT, pas un Test de combat)', () => { const c = mk(); ajouter(c, COND.aTerre); expect(combatTestPenalty(c, {}, cat)).toBe(0); });
     it('Assourdi → 0 en combat (pénalité d’AUDITION, pas un Test de combat — LDB 16 l.29)', () => { const c = mk(); ajouter(c, COND.assourdi); expect(combatTestPenalty(c, {}, cat)).toBe(0); });
@@ -95,29 +95,29 @@ describe('pénalités de Test d’État lues en DONNÉES (etats.json passive tes
   describe('hors combat (testStatePenalty)', () => {
     it('Aveuglé → −10 à la Perception par la vue, 0 par l’ouïe (LDB 16 l.45)', () => {
       const c = mk(); ajouter(c, COND.aveugle);
-      expect(testStatePenalty(c, 'perception', {}, cat)).toBe(-10);
-      expect(testStatePenalty(c, 'perception', { sense: 'vue' }, cat)).toBe(-10);
-      expect(testStatePenalty(c, 'perception', { sense: 'ouie' }, cat)).toBe(0);
-      expect(testStatePenalty(c, 'charme', {}, cat)).toBe(0);
+      expect(testStatePenalty(c, { id: 'perception' }, {}, cat)).toBe(-10);
+      expect(testStatePenalty(c, { id: 'perception' }, { sense: 'vue' }, cat)).toBe(-10);
+      expect(testStatePenalty(c, { id: 'perception' }, { sense: 'ouie' }, cat)).toBe(0);
+      expect(testStatePenalty(c, { id: 'charme' }, {}, cat)).toBe(0);
     });
-    it('Assourdi → 0 à la Perception par la vue (LDB 16 l.29)', () => { const c = mk(); ajouter(c, COND.assourdi); expect(testStatePenalty(c, 'perception', { sense: 'vue' }, cat)).toBe(0); });
-    it('À Terre → −20 sur un Test de DÉPLACEMENT (Athlétisme)', () => { const c = mk(); ajouter(c, COND.aTerre); expect(testStatePenalty(c, 'athletisme', {}, cat)).toBe(-20); });
-    it('À Terre → 0 sur un Test NON-déplacement (Perception)', () => { const c = mk(); ajouter(c, COND.aTerre); expect(testStatePenalty(c, 'perception', {}, cat)).toBe(0); });
+    it('Assourdi → 0 à la Perception par la vue (LDB 16 l.29)', () => { const c = mk(); ajouter(c, COND.assourdi); expect(testStatePenalty(c, { id: 'perception' }, { sense: 'vue' }, cat)).toBe(0); });
+    it('À Terre → −20 sur un Test de DÉPLACEMENT (Athlétisme)', () => { const c = mk(); ajouter(c, COND.aTerre); expect(testStatePenalty(c, { id: 'athletisme' }, {}, cat)).toBe(-20); });
+    it('À Terre → 0 sur un Test NON-déplacement (Perception)', () => { const c = mk(); ajouter(c, COND.aTerre); expect(testStatePenalty(c, { id: 'perception' }, {}, cat)).toBe(0); });
     it('Brisé → −10 sauf course/dissimulation', () => {
       const c = mk(); ajouter(c, COND.brise);
-      expect(testStatePenalty(c, 'perception', {}, cat)).toBe(-10);
-      expect(testStatePenalty(c, 'athletisme', {}, cat)).toBe(0);
-      expect(testStatePenalty(c, 'discretion', {}, cat)).toBe(0);
+      expect(testStatePenalty(c, { id: 'perception' }, {}, cat)).toBe(-10);
+      expect(testStatePenalty(c, { id: 'athletisme' }, {}, cat)).toBe(0);
+      expect(testStatePenalty(c, { id: 'discretion' }, {}, cat)).toBe(0);
     });
     it('Empêtré → −10 sur un Test de déplacement seulement', () => {
       const c = mk(); ajouter(c, COND.empetre);
-      expect(testStatePenalty(c, 'escalade', {}, cat)).toBe(-10);
-      expect(testStatePenalty(c, 'perception', {}, cat)).toBe(0);
+      expect(testStatePenalty(c, { id: 'escalade' }, {}, cat)).toBe(-10);
+      expect(testStatePenalty(c, { id: 'perception' }, {}, cat)).toBe(0);
     });
     it('Assourdi → −10 sur un Test d’AUDITION (Perception) seulement (LDB 16 l.29)', () => {
       const c = mk(); ajouter(c, COND.assourdi);
-      expect(testStatePenalty(c, 'perception', {}, cat)).toBe(-10); // Perception = hearing:true
-      expect(testStatePenalty(c, 'athletisme', {}, cat)).toBe(0); // pas un Test d'audition
+      expect(testStatePenalty(c, { id: 'perception' }, {}, cat)).toBe(-10); // Perception = hearing:true
+      expect(testStatePenalty(c, { id: 'athletisme' }, {}, cat)).toBe(0); // pas un Test d'audition
     });
   });
   // Cumul du MÊME État : les pénalités s'additionnent (LDB 16 l.11) — le « pire seul » (l.13) ne
@@ -126,9 +126,9 @@ describe('pénalités de Test d’État lues en DONNÉES (etats.json passive tes
     it('Brisé ×3 → −30 (combat ET hors combat), sauf course/dissimulation', () => {
       const c = mk(); ajouter(c, COND.brise); ajouter(c, COND.brise); ajouter(c, COND.brise);
       expect(combatTestPenalty(c, {}, cat)).toBe(-30);
-      expect(testStatePenalty(c, 'perception', {}, cat)).toBe(-30);
-      expect(testStatePenalty(c, 'athletisme', {}, cat)).toBe(0);
-      expect(testStatePenalty(c, 'discretion', {}, cat)).toBe(0);
+      expect(testStatePenalty(c, { id: 'perception' }, {}, cat)).toBe(-30);
+      expect(testStatePenalty(c, { id: 'athletisme' }, {}, cat)).toBe(0);
+      expect(testStatePenalty(c, { id: 'discretion' }, {}, cat)).toBe(0);
     });
     it('Sonné ×2 → −20', () => {
       const c = mk(); ajouter(c, COND.sonne); ajouter(c, COND.sonne);
@@ -140,15 +140,15 @@ describe('pénalités de Test d’État lues en DONNÉES (etats.json passive tes
     });
     it('Aveuglé ×2 → −20 à un Test d’Arme', () => {
       const c = mk(); ajouter(c, COND.aveugle); ajouter(c, COND.aveugle);
-      expect(combatTestPenalty(c, { skill: 'corps-a-corps' }, cat)).toBe(-20);
+      expect(combatTestPenalty(c, { skill: { id: 'corps-a-corps' } }, cat)).toBe(-20);
     });
     it('Assourdi ×2 → −20 sur un Test d’audition', () => {
       const c = mk(); ajouter(c, COND.assourdi); ajouter(c, COND.assourdi);
-      expect(testStatePenalty(c, 'perception', {}, cat)).toBe(-20);
+      expect(testStatePenalty(c, { id: 'perception' }, {}, cat)).toBe(-20);
     });
     it('Empêtré ×2 → −20 sur un Test de déplacement', () => {
       const c = mk(); ajouter(c, COND.empetre); ajouter(c, COND.empetre);
-      expect(testStatePenalty(c, 'escalade', {}, cat)).toBe(-20);
+      expect(testStatePenalty(c, { id: 'escalade' }, {}, cat)).toBe(-20);
     });
     it('Assourdi ×3 : le bonus de flanc/dos reste +10 (LDB 16 l.29)', () => {
       const c = mk(); ajouter(c, COND.assourdi); ajouter(c, COND.assourdi); ajouter(c, COND.assourdi);
@@ -156,12 +156,12 @@ describe('pénalités de Test d’État lues en DONNÉES (etats.json passive tes
     });
     it('À Terre ne se cumule pas (LDB 16 l.37) : 2 pions → toujours −20', () => {
       const c = mk(); ajouter(c, COND.aTerre); ajouter(c, COND.aTerre);
-      expect(testStatePenalty(c, 'athletisme', {}, cat)).toBe(-20);
+      expect(testStatePenalty(c, { id: 'athletisme' }, {}, cat)).toBe(-20);
     });
     it('MIXTE : Brisé ×3 + Sonné ×1 → −30 (le pire POOL après ×pions, LDB 16 l.13)', () => {
       const c = mk(); ajouter(c, COND.brise); ajouter(c, COND.brise); ajouter(c, COND.brise); ajouter(c, COND.sonne);
       expect(combatTestPenalty(c, {}, cat)).toBe(-30);
-      expect(testStatePenalty(c, 'perception', {}, cat)).toBe(-30);
+      expect(testStatePenalty(c, { id: 'perception' }, {}, cat)).toBe(-30);
     });
   });
   // TÉMOIN INVERSE : c'est la DONNÉE (`perStack` de l'entrée) qui gouverne le cumul, pas le code.
@@ -255,7 +255,7 @@ describe('pools distincts, sommés entre eux (LDB 14 l.95)', () => {
   it('testMod global de Sorts : la pire pénalité seule (LDB 46 l.119)', () => {
     const c = mk(); c.activeEffects = [effet('s1', 'sort', -10), effet('s2', 'sort', -20)] as never;
     expect(combatTestPenalty(c, {}, cat)).toBe(-20);
-    expect(testStatePenalty(c, 'charme', {}, cat)).toBe(-20);
+    expect(testStatePenalty(c, { id: 'charme' }, {}, cat)).toBe(-20);
   });
   it('testMod global d’un objet et d’un Sort : sommés', () => {
     const c = mk(); c.activeEffects = [effet('o', 'objet', -10), effet('s', 'sort', -10)] as never;
@@ -263,7 +263,7 @@ describe('pools distincts, sommés entre eux (LDB 14 l.95)', () => {
   });
   it('testMod borné à des Groupes : seulement face à l’un d’eux (DSLF 060 l.49)', () => {
     const c = mk(); c.activeEffects = [{ ...effet('g', 'objet', 10), testModGroupes: ['groupe-de-fixture'] }] as never;
-    const face = (vsGroups?: string[]) => testStatePenalty(c, 'charme', { vsGroups }, cat);
+    const face = (vsGroups?: string[]) => testStatePenalty(c, { id: 'charme' }, { vsGroups }, cat);
     expect([face(['groupe-de-fixture', 'autre']), face(['autre']), face()]).toEqual([10, 0, 0]);
   });
   it('aura : son propre pool (« une seule fois », LDB 85 l.262), sommé avec le pool des États (LDB 16 l.13)', () => {
@@ -276,8 +276,8 @@ describe('pools distincts, sommés entre eux (LDB 14 l.95)', () => {
 describe('pénalités de déplacement en combat (LDB 16 l.35, l.64 ; LDB 14 l.77)', () => {
   it('À Terre : −20 à l’Esquive, 0 à un Test d’Arme', () => {
     const c = mk(); ajouter(c, COND.aTerre);
-    expect(combatTestPenalty(c, { skill: 'esquive' }, cat)).toBe(-20);
-    expect(combatTestPenalty(c, { skill: 'corps-a-corps' }, cat)).toBe(0);
+    expect(combatTestPenalty(c, { skill: { id: 'esquive' } }, cat)).toBe(-20);
+    expect(combatTestPenalty(c, { skill: { id: 'corps-a-corps' } }, cat)).toBe(0);
   });
   it('Empêtré : −10 au Test de Force d’Empoignade', () => {
     const c = mk(); ajouter(c, COND.empetre);

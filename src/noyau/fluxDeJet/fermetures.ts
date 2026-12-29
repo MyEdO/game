@@ -1,4 +1,5 @@
 /** Les fenêtres d'influence d'un jet, prédicats purs : ce qui ferme chaque verbe, `null` quand il est ouvert. */
+import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import type { FermetureDuJet } from '../../engine/journal';
 import type { RollVerb } from '../flowVerbs';
 import { type Catalogue, type DepenseDeReserve, depenseOfferteDe, entreeDe, entreeOfferteDe } from '../../data/schemas/catalogue/catalogue';
@@ -78,7 +79,7 @@ export interface RollInfluenceView {
 export const reussiteAchetee = (slot: PendingBase): boolean => !!slot.forcee && !slot.sansDe;
 
 /** La Compétence (id) d'un Test, ou `undefined`. */
-export const competenceDuTest = (teste: CeQueTeste | undefined): string | undefined => (teste && 'skill' in teste ? teste.skill?.id : undefined);
+export const competenceDuTest = (teste: CeQueTeste | undefined): RefDesignee | undefined => (teste && 'skill' in teste ? teste.skill : undefined);
 
 /** Ce que la relance lit d'un jet : ce qu'il teste, ce qu'en lit une relance gratuite, et celle que lui offre l'adversaire
  *  (`relanceContreLui`) ou son porteur (`relanceTenueDe`). */
@@ -87,7 +88,7 @@ export type JetLuParLaRelance = Partial<Pick<JetDeTest, 'teste' | 'relanceOffert
 /** La relance gratuite de `actor` pour `jet`, à défaut celle que porte un de ses `compagnons`. DSLF 079 l.69 */
 export function relanceDuJet(actor: Combatant, jet: JetLuParLaRelance | null | undefined, echec: boolean): { porteur: Combatant; effet: ActiveEffect } | undefined {
   for (const porteur of [actor, ...(jet?.compagnons ?? [])]) {
-    const effet = relanceGratuite(porteur, competenceDuTest(jet?.teste), echec, { ...jet, dAutrui: porteur !== actor });
+    const effet = relanceGratuite(porteur, competenceDuTest(jet?.teste)?.id, echec, { ...jet, dAutrui: porteur !== actor });
     if (effet) return { porteur, effet };
   }
   return undefined;

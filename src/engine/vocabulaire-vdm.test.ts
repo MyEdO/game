@@ -19,6 +19,7 @@ import { effectiveArmourAt } from './characteristics';
 import { attackDRAdjust, hasQuality, resolveQualities } from './qualities/dispatch';
 import { recomputeLoadout } from './items/armesDuPorteur';
 import { easeExposure, corruptionEaseSteps } from './corruption';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { findSpellById } from '../data';
 import { durationClockMinutes } from './magic';
 import type { Combatant, ItemInstance } from './types';
@@ -120,22 +121,22 @@ describe('2 — `augmentWeapon` DÉGRADANT : Défaut (VDM 05)', () => {
 const niveauxDus = (c: Combatant, level: 'moderee' | 'majeure') =>
   applyOps(c, [{ op: 'corruptionExposure', niveau: level, nature: 'physique' }], { auteurId: null, idNeuf: idsDeTest }).flatMap((e) => (e.sorte === 'jalon' && e.jalon.flux === 'corruption' && e.jalon.test === 'exposition' ? [e.jalon.niveau] : []));
 
+const ABRI = { op: 'corruptionExposure', easeSteps: 2 } as const;
 describe('3 — `corruptionExposure` `easeSteps` : Bouclier en acier doré (VDM 05)', () => {
   it('la donnée porte l’abri de 2 crans', () => {
-    const e = opsOf('bouclier-en-acier-dore').find((o) => o.op === 'corruptionExposure');
-    expect(e).toEqual({ op: 'corruptionExposure', easeSteps: 2 });
+    expect(opsOf('bouclier-en-acier-dore').flatMap((o) => (o.op === 'zone' ? o.passive ?? [] : []))).toContainEqual(ABRI);
   });
 
   it('« une Exposition Majeure en devient une Mineure » — l’abri atténue le niveau POSÉ', () => {
     const c = dummy();
-    applyOps(c, opsOf('bouclier-en-acier-dore'), { auteurId: null, idNeuf: idsDeTest, label: 'Bouclier en acier doré', defaultDurationRounds: 10 });
-    expect(corruptionEaseSteps(c)).toBe(2);
+    applyOps(c, [ABRI], { auteurId: null, idNeuf: idsDeTest, label: 'Bouclier en acier doré', defaultDurationRounds: 10 });
+    expect(corruptionEaseSteps(c, catalogueDuProcessus())).toBe(2);
     expect(niveauxDus(c, 'majeure')).toEqual(['mineure']);
   });
 
   it('sous le premier cran, aucune exposition n’est posée', () => {
     const c = dummy();
-    applyOps(c, opsOf('bouclier-en-acier-dore'), { auteurId: null, idNeuf: idsDeTest, label: 'Bouclier en acier doré', defaultDurationRounds: 10 });
+    applyOps(c, [ABRI], { auteurId: null, idNeuf: idsDeTest, label: 'Bouclier en acier doré', defaultDurationRounds: 10 });
     expect(niveauxDus(c, 'moderee')).toEqual([]);
   });
 

@@ -35,14 +35,16 @@ export function completer<T extends object>(donnee: T, marque: string, url: stri
   // Un fil de fond ne télécharge que ce qu'il lit, et la page, qu'après son premier écran, monté d'un bloc à son évaluation.
   if (typeof document !== 'undefined') file = (file ?? new Promise<void>((montee) => { setTimeout(montee); })).then(devancer);
   let rang = 0;
+  // La place posée est celle du porteur lu, une copie qui en a reporté l'accesseur (`remplacerLesChamps`) comprise.
   const poserLaPlace = (porteur: object, cle: string) => {
     const place = rang++;
-    const poser = (value: unknown) => Object.defineProperty(porteur, cle, { value, writable: true, enumerable: true, configurable: true });
+    const poser = (sur: object, value: unknown) => Object.defineProperty(sur, cle, { value, writable: true, enumerable: true, configurable: true });
     Object.defineProperty(porteur, cle, {
-      enumerable: true, configurable: true, set: poser,
+      enumerable: true, configurable: true,
+      set(value: unknown) { poser(this, value); },
       get() {
         const lue = valeur(place);
-        poser(lue);
+        poser(this, lue);
         return lue;
       },
     });

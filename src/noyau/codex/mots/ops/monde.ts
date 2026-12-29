@@ -7,6 +7,7 @@ import { graviteSchema } from '../../../../data/schemas/grammaire/justice';
 import { avecSigne } from '../../../../lib/avecSigne';
 import { type MotsDesOps, humanizeOp } from '../../humanize';
 import { compagnieEcrite, factionEcrite, lieuEcrit, relationEcrite, tenantEcrit } from '../noms';
+import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
 
 export const MOTS_DU_MONDE = {
   payerEnObjets: (o, cat) => t('codex.op.depenseDObjet', { n: o.count, objet: refLabel('trappings', o.objet, undefined, cat) }),
@@ -49,7 +50,7 @@ export const MOTS_DU_MONDE = {
   presenceDeFaction: (o, cat) => t(o.presente ? 'codex.op.presenceDeFaction' : 'codex.op.absenceDeFaction', { faction: factionEcrite(o.faction, cat), lieu: lieuEcrit(o.lieu) }),
   poserAttitude: (o, cat) => t('codex.op.poserAttitude', { faction: factionEcrite(o.faction, cat), ...relationEcrite(o.relation, cat) }),
   changerDeFaction: (o, cat) => o.faction === null ? t('codex.op.changerDeFaction.sansFaction', { compagnie: compagnieEcrite(o.compagnie) }) : t('codex.op.changerDeFaction', { compagnie: compagnieEcrite(o.compagnie), faction: factionEcrite(o.faction, cat) }),
-  deplacerCompagnie: (o) => o.vers === null ? t('codex.op.deplacerCompagnie.horsDesLieux', { compagnie: compagnieEcrite(o.compagnie) }) : t('codex.op.deplacerCompagnie', { compagnie: compagnieEcrite(o.compagnie), lieu: lieuEcrit(o.vers) }),
+  deplacerCompagnie: (o) => o.vers === null ? t('codex.op.deplacerCompagnie.horsDesLieux', { compagnie: compagnieEcrite(o.compagnie) }) : o.vers === ARG_TEMPLATE ? t('codex.op.deplacerCompagnie.auChoix', { compagnie: compagnieEcrite(o.compagnie) }) : t('codex.op.deplacerCompagnie', { compagnie: compagnieEcrite(o.compagnie), lieu: lieuEcrit(o.vers) }),
   tirageDeDivinite: (o, cat) => t('codex.op.tirageDeDivinite', { dieux: o.dieux.map((id) => refLabel('gods', { id }, undefined, cat)).join(', '), ops: o.ops.map((op) => humanizeOp(op, cat)).join(' ; ') }),
   parChance: (o, cat) => t('codex.op.parChance', { chance: o.chance, ops: o.ops.map((op) => humanizeOp(op, cat)).join(' ; ') })
     + (o.sinon ? t('codex.op.parChance.sinon', { ops: o.sinon.map((op) => humanizeOp(op, cat)).join(' ; ') }) : ''),

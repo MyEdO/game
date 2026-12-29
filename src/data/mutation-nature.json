@@ -26,7 +26,9 @@
         "min": 51,
         "max": 100
       }
-    ]
+    ],
+    "sansEspece": true,
+    "maison": "Une créature sans espèce n’a pas de colonne au tableau (LDB 19 l.76-81) : elle tire dans la colonne Humain. Valeur maison révisable (#6255)."
   },
   {
     "id": "mutation-nature-halfling",

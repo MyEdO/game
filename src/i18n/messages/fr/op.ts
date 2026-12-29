@@ -96,7 +96,7 @@ export const op = {
   'op.sansIvresseARetirer': '{name} n’est pas sous les effets de l’alcool.',
   'op.corpsDejaConsacre': 'Le corps de {name} est déjà soustrait aux Sorts.',
   'op.sansMortARanimer': '{name} ne peut pas être ramené à la vie.',
-  'op.sansTableauDeMutation': '{name} est d’une espèce qui n’a pas de tableau de Corruption.',
+  'op.sansCorpsAMuter': '{name} est un objet : aucune mutation ne le touche.',
   'op.sansPecheARetirer': '{name} n’a aucun Point de Péché à expier.',
   'op.sansPenitenceDue': '{name} ne doit aucune Pénitence.',
   'op.sansPionDEtatARetirer': '{name} n’a aucun pion {cond} qui puisse être retiré.',

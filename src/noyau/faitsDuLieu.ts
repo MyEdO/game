@@ -3,18 +3,27 @@
  * `src/engine/flowCore.ts`) : chacun calculé à la première Condition qui le demande, sur l'état du moment.
  */
 import type { FaitsDuLieu, ConditionCtx } from '../engine/flowCore';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { isOutOfAction } from '../engine/conditions';
 import { isEngaged } from '../engine/engagement';
+import { valeurSansTirage } from '../engine/formule';
 import { distanceEntre } from '../engine/grid';
 import { etatDeLaJauge, jaugesDuPorteur, scoreLu } from '../engine/jauges';
 import { apercoit } from '../engine/perception';
 import { campOf } from '../engine/relations';
+import { porteeDuContact } from '../engine/sortDeContact';
 import type { Combatant } from '../engine/types';
 import { echelleDe } from '../geometry/grid';
+import { feuxAuContact } from './feuDuDecor';
 import { conditionCtxDe, type EtatDesConditions } from './bourseFlow';
 import { compagnieDeLaPlace, placeDuHeros, porteurDuFlow } from './compagnies';
 import type { EtatDeJeu } from './etat';
+import {
+  magieDuLieu,
+  lieuxAuPhenomene,
+  phenomenesALaRonde,
+} from './magieDuLieu';
 import { circonstancesDuGroupe, voileDuLieu } from './meteoDuLieu';
 import { milieuxAuSite } from './milieuxDeLaCarte';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
@@ -25,7 +34,9 @@ import { sourcesEnVue } from './monde/porteurs';
 import { shipOfCrew } from './monde/shipPostes';
 import { terrainSousLeCorps } from './monde/spawn';
 import { eclairageDeLaCase, porteUneFlamme } from './monde/vision';
-import { largeurDeLaFlammeM, propEnFeu } from './monde/decorVise';
+import { casesDuDecor, decorDeLaScene, decorVise, largeurDeLaFlammeM, propEnFeu } from './monde/decorVise';
+import { aPorteeDe } from './monde/exploreNav';
+import { distanceDeContact } from './monde/footprint';
 import { capEnCombat } from './planDeNavire';
 import { caseDuRegard, sceneLightField, type VisionInput } from './visionState';
 import { objetsPerdus } from './objetsAuSol';
@@ -36,7 +47,7 @@ import type { EntreesDuMonde } from '../engine/optionsDuChoix';
 import { ouSeTient, profilDeVoyageDeLaRoute } from './worldMap';
 
 /** La tranche d'état que lisent les faits du lieu : le monde, et ce qui décide de la vue. */
-export type EtatDuLieu = EtatDesConditions & VisionInput & Pick<EtatDeJeu, 'battle' | 'travelPlan' | 'tourDeCampagne' | 'worldMap' | 'objectives' | 'explored' | 'personnesVues' | 'pnjsHeberges' | 'campaignNarratif' | 'fichesDesPnj' | 'sceneInstances'> & Partial<Pick<EtatDeJeu, 'facing' | 'objetsAuSol' | 'vessel'>>;
+export type EtatDuLieu = EtatDesConditions & VisionInput & Pick<EtatDeJeu, 'battle' | 'enSceneDepuis' | 'travelRecap' | 'travelPlan' | 'tourDeCampagne' | 'worldMap' | 'objectives' | 'explored' | 'personnesVues' | 'pnjsHeberges' | 'campaignNarratif' | 'fichesDesPnj' | 'sceneInstances'> & Partial<Pick<EtatDeJeu, 'facing' | 'objetsAuSol' | 'vessel'>>;
 
 /** La case où se tient `c` : la sienne en combat ; hors combat, celle de sa scène pour un PNJ, celle du groupe pour qui y va,
  *  aucune pour un héros placé ailleurs, ni pour sa bête. */
@@ -68,6 +79,15 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
     entreesDuMonde: (lanceur) => (source) => {
       const s = get();
       if (source.de === 'objetsPerdus') return objetsPerdus(s);
+      if (source.de === 'objetsPoses') {
+        const cat = catalogueDu(s), ici = lanceur && caseDuRegard(s, lanceur);
+        return !s.scene || !ici ? [] : s.scene.entities.filter((e) => e.kind === 'prop' && aPorteeDe(s.scene, ici, e, cat)).map((e) => ({ id: e.id, label: decorVise(s.scene, e.id, cat)?.label ?? e.id }));
+      }
+      if (source.de === 'navireDuGroupe') {
+        const fiche = entreeDe('vehicles', s.vessel?.vehicleId, catalogueDu(s));
+        return s.vessel && fiche?.ship && (fiche.hull?.footprint ?? 1) <= source.empriseMax ? [{ id: s.vessel.uid, label: s.vessel.label ?? fiche.label }] : [];
+      }
+      if (source.de === 'lieuxAuPhenomene') return lieuxAuPhenomene(s, source.phenomenes);
       const place = source.recherches && lanceur ? placeDuHeros(s, lanceur.id) : undefined;
       const proies = place ? chassesDe(s, compagnieDeLaPlace(s, place)) : [];
       return [...proies.filter(({ vise }) => !vise.cible.dead).map(({ vise }) => ({ id: vise.cible.id, label: nomDe(vise.cible) })), ...personnesRencontrees(s, source, lanceur)];
@@ -78,6 +98,10 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         const cat = catalogueDu(s);
         const pos = s.scene && caseDuCorps(s, c);
         return pos ? eclairageDeLaCase(pos, sceneLightField(s, cat).light, null, cat) : undefined;
+      },
+      eclairagesDuDecor: (id) => {
+        const s = get(), cat = catalogueDu(s), decor = decorDeLaScene(s.scene, id);
+        return s.scene && decor ? casesDuDecor(s.scene, decor, cat).map((p) => eclairageDeLaCase(p, sceneLightField(s, cat).light, null, cat)) : [];
       },
       get terrain() {
         const s = get();
@@ -91,6 +115,11 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         const cat = catalogueDu(s), ou = ouSeTient(s, porteurDuFlow(s, c.id)?.compagnie);
         const route = ou && !('lieu' in ou) ? s.worldMap?.routes.find((r) => r.id === ou.route) : undefined;
         return [...milieuxAuSite(s.worldMap, ou, cat), ...(route && !route.voie && !route.horsPiste ? profilDeVoyageDeLaRoute(s.worldMap, route.id, cat).milieuxDesRoutes : [])];
+      },
+      phenomenes: (kmALaRonde) => {
+        const s = get(), { phenomena = [], poses = [] } = magieDuLieu({ ...s, interlude: s.interlude ?? null }, c);
+        const alentour = kmALaRonde === undefined ? [] : phenomenesALaRonde(s, valeurSansTirage(kmALaRonde, c, catalogueDu(s)));
+        return [...[...phenomena, ...poses].map(({ id }) => id), ...alentour];
       },
       get enEspaceClos() {
         const s = get();
@@ -115,12 +144,17 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         const s = get();
         return Math.min(...adversaires(s, c).map((e) => distanceEntre(echelleDe(s.scene), c.pos!, e.pos!)));
       },
-      regarde: ({ vers, feuMaxM = Infinity, who: qui }) => {
+      regarde: ({ vers, feuMaxM = Infinity, auContact, who: qui }) => {
         const s = get();
         if (qui) return !!visee?.lanceur && adversaires(s, visee.lanceur).some((f) => lieu.duCorps(f, visee).regarde({ vers, feuMaxM }));
         const cat = catalogueDu(s);
         const { scene } = s, de = caseDuCorps(s, c);
         if (!scene || !de) return false;
+        if (auContact && vers === 'caster') {
+          const lanceur = visee?.lanceur, ou = lanceur && caseDuCorps(s, lanceur);
+          return !!lanceur && !!ou && distanceDeContact(scene, { ...lanceur, pos: ou }, { ...c, pos: de }, cat) <= porteeDuContact(lanceur, {}, echelleDe(scene));
+        }
+        if (auContact) return feuxAuContact(scene, de, cat).length > 0;
         const { clear } = makeLosMemo(scene, voileDuLieu(s, c), cat);
         const cap = capEnCombat(s, c.id);
         const vu = (but: Pt | undefined, corps?: Combatant): boolean => {
@@ -130,7 +164,7 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
             && !(cap && isFlankOrRear(cap, { x: but.x - de.x, y: but.y - de.y }));
         };
         if (vers === 'feu') return scene.entities.some((e) => propEnFeu(scene, e, cat) && largeurDeLaFlammeM(e, cat) <= feuMaxM && vu({ ...e.pos, z: e.z }))
-          || (s.battle?.combatants ?? s.party).some((p) => p.id !== c.id && porteUneFlamme(p) && vu(caseDuCorps(s, p), p));
+          || (s.battle?.combatants ?? s.party).some((p) => p.id !== c.id && porteUneFlamme(p, catalogueDu(s)) && vu(caseDuCorps(s, p), p));
         return vers === 'caster' && visee?.lanceur ? vu(caseDuCorps(s, visee.lanceur), visee.lanceur) : vu(visee?.point);
       },
       get jaugesDuBord() {

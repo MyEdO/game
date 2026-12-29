@@ -85,7 +85,7 @@ export function usageDeLIA(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant, 
   if (tenuParUnHumain(s, c.id)) return null;
   const cat = catalogueDu(s);
   if (reussiteDOfficeDe(c, jet.teste, cat) !== null) return null;
-  const reussites = issuesOffertes(c, { ...jet, attaque: jet.attaque?.mode, ...('puissance' in jet.teste ? {} : { skill: jet.teste.skill?.id }) }, cat).filter((o) => o.issue === 'reussite' && (o.avantLeJet || o.de === null));
+  const reussites = issuesOffertes(c, { ...jet, attaque: jet.attaque?.mode, ...('puissance' in jet.teste ? {} : { skill: jet.teste.skill }) }, cat).filter((o) => o.issue === 'reussite' && (o.avantLeJet || o.de === null));
   const reussite = reussites.find((o) => o.de === null) ?? reussites[0];
   if (reussite) return { reussite: { de: reussite.de, sl: reussite.dr ?? 0 } };
   const levier = levierSansMalus(c, cat);

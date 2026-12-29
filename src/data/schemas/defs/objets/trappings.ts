@@ -17,7 +17,7 @@ import { ammoRangeModSchema, itemCapabilitiesSchema, reachSchema, weaponDamageSp
 import { availabilitySchema, rechargeSchema, preparationSchema, type PreparationId } from '../../grammaire/valeurs/enums';
 import { consumableDurationSchema, periodeDeDoseSchema } from '../../grammaire/valeurs/durees';
 import { contenantSchema, entrainementDeProtheseSchema, OBJETS_DU_PROJET } from '../../grammaire/valeurs/objets';
-import { issueDUsureSchema, matiereDObjetSchema } from '../../grammaire/valeurs/armure';
+import { issueDUsureSchema, matiereDObjetSchema, metalOuGemmeSchema } from '../../grammaire/valeurs/armure';
 import { moneySchema } from '../../grammaire/valeurs/monnaie';
 import { saisonSchema } from '../../grammaire/valeurs/meteo';
 import { sizeCategorySchema } from '../../grammaire/valeurs/profil';
@@ -294,6 +294,10 @@ const doc = document(
     organicProjectile: z.boolean().optional(),
     /** LDB 48 l.134 ; LRCC 23 l.245 ; AA 08 l.120, l.128, l.153, l.228, l.234, l.268, l.351 */
     matiere: matiereDObjetSchema.optional(),
+    /** DPG 34 l.289 */
+    metauxEtGemmes: listeSansCle(z.array(metalOuGemmeSchema).min(1)).optional(),
+    /** ISS 10 l.33 */
+    enMetal: ref('trapping').optional(),
     /** LRCC 21 l.51 ; LRCC 21 l.97-105 ; #4202 */
     effects: effetsDObjetPorte.optional(),
     /** ZI 13 l.199 */
@@ -453,6 +457,8 @@ const doc = document(
       label: 'Matière (maison)',
       hint: 'Approximation maison, sauf là où la description de l’objet la donne : ce dont il est fait — vide : non métallique',
     },
+    metauxEtGemmes: { label: 'Métaux et gemmes', hint: 'Ceux qu’il contient, que cherche une rune naine ; vide : l’objet de métal est d’acier' },
+    enMetal: { label: 'Version métallique', hint: 'L’objet de métal dont il a la forme, et dont il prend le profil quand un sort le change en métal' },
     effects: { label: 'Effets déclenchés', hint: 'Effets déclenchés tant que l’objet est porté ou tenu' },
     passifDArme: { label: 'Effets passifs de l’arme', hint: 'Effets continus de l’arme elle-même lors de ses attaques, distincts de ceux du porteur' },
     ...metaDesChamps(apparenceDObjetSchema, { exigees: true }),
