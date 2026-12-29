@@ -160,8 +160,8 @@ export const dureParSesEtapes = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageur
 
 /** Change de `n` le nombre d'Étapes du trajet des `voyageurs`, au minimum 1. Quand le trajet dure ce que durent ses Étapes
  *  (`dureParSesEtapes`), son rang d'Étape est gardé : au tour de campagne, ses heures de marche suivent dans le même
- *  rapport, et son arrivée du même écart, sur le retour comme à l'aller ; hors tour, ses km parcourus.
- *  EDOC 08 l.27 ; Lustria 83 l.17, l.122, l.127 ; LSS 37 l.18, l.22, l.25, l.27 */
+ *  rapport, et son arrivée du même écart, sur le retour comme à l'aller ; hors tour, ses km parcourus. Une descente gagne ou perd la
+ *  longueur de ses Étapes. EDOC 08 l.27 ; Lustria 83 l.17, l.122, l.127, l.139 ; LSS 37 l.18, l.22, l.25, l.27 */
 export function changerLesEtapes(set: Set, voyageurs: VoyageursDuTrajet, n: number): void {
   set((s: Jeu) => {
     const etapes = garanti(trajetDEtape(s, voyageurs)?.etapes, 'etapes', 'Étapes du trajet');
@@ -169,6 +169,7 @@ export function changerLesEtapes(set: Set, voyageurs: VoyageursDuTrajet, n: numb
     const compte = avecLEtatDEtape(s, voyageurs, (e) => ({ ...e, etapes: apres }));
     if (voyageurs === 'groupe') {
       const plan = garanti(compte.travelPlan ?? undefined, 'travelPlan', 'trajet en cours');
+      if (plan.river) return { travelPlan: { ...plan, km: (plan.km * apres) / etapes } };
       return dureParSesEtapes(s, voyageurs) ? { travelPlan: { ...plan, kmDone: Math.min(plan.km, (plan.kmDone * etapes) / apres) } } : compte;
     }
     const tour = garanti(compte.tourDeCampagne ?? undefined, voyageurs.compagnie, 'tour de campagne');

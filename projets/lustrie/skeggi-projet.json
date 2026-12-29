@@ -122832,9 +122832,10 @@
      {
       "id": "eureka",
       "kind": {
-       "id": "taverne"
+       "id": "lieu-de-divertissement"
       },
       "label": "L’Eureka",
+      "niveau": 1,
       "scene": {
        "id": "eureka"
       }

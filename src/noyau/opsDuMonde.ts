@@ -216,7 +216,7 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
   },
   etapes: {
     refus: (s, o, porteurId) => {
-      const trajet = trajetDuPorteur(s, porteurId);
+      const trajet = trajetDEtape(s, porteurId === undefined ? 'groupe' : voyageursDuHeros(s, porteurId));
       if (trajet?.etapes === undefined) return { motif: 'horsDuTrajetParEtapes' };
       return o.n < 0 && trajet.etapesOuvertes && trajet.etapes + o.n < trajet.etapesOuvertes ? { motif: 'etapeDejaOuverte' } : null;
     },

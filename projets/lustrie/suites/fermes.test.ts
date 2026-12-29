@@ -6,7 +6,7 @@ import { conditionCtxDe } from '../../../src/noyau/bourseFlow';
 import { partie } from '../skeggi';
 import { rechargerAvec, type Ouverte } from './skeggi.testkit';
 
-const STRUCTURES = { stockade: 'port-de-la-dodvakt', 'kings-hill': 'highholt' };
+const STRUCTURES = { stockade: ['port-de-la-dodvakt', 'eureka'], 'kings-hill': ['highholt'] };
 
 let o: Ouverte;
 afterEach(() => o.partie.fermer());
@@ -18,19 +18,19 @@ const monde = () => garanti(conditionCtxDe(o.partie.etat()).monde, 'monde', 'mon
 const vacants = () => Object.keys(STRUCTURES).flatMap((id) => [...structuresVacantes(lieu(id), monde())]);
 
 describe('le ravitaillement de Skeggi', () => {
-  it('à l’ouverture, ses dix fermes nourrissent toute la ville : le port de la Dodvakt et le Highholt sont en fonction', () => {
+  it('à l’ouverture, ses dix fermes nourrissent toute la ville : le port de la Dodvakt, l’Eureka et le Highholt sont en fonction', () => {
     o = partie.ouvrir(1);
-    for (const [id, structure] of Object.entries(STRUCTURES)) expect(lieu(id).services!.map((s) => s.id), 'prémisse : la structure est bâtie').toContain(structure);
+    for (const [id, structures] of Object.entries(STRUCTURES)) expect(lieu(id).services!.map((s) => s.id), 'prémisse : les structures sont bâties').toEqual(expect.arrayContaining(structures));
     expect(lieu('fermes').services!.filter((s) => s.kind.id === 'ferme')).toHaveLength(10);
     expect(vacants()).toEqual([]);
     expect(ravitaillementDuLieu(lieu('stockade'), monde()), 'le même compte de chaque quartier').toBe(ravitaillementDuLieu(lieu('fermes'), monde()));
   });
 
-  it('réduites à une seule, elle ne nourrit plus qu’une des deux', () => {
+  it('réduites à une seule, elle ne nourrit plus qu’une des trois', () => {
     o = rechargerAvec(partie.ouvrir(1), (data) => ({
       ...data,
       worldMap: { ...data.worldMap!, places: data.worldMap!.places.map((p) => (p.id === 'fermes' ? { ...p, services: p.services!.filter((s) => s.kind.id !== 'ferme' || s.id === 'ferme-1') } : p)) },
     }));
-    expect(vacants()).toHaveLength(1);
+    expect(vacants()).toHaveLength(2);
   });
 });

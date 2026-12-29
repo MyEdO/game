@@ -205,14 +205,15 @@ function vusParLeGroupe(a: AppelsDeLaPartie, evenements: Evenement[]): Evenement
 /** Ce que le jeu achève de lui-même à la fin d'un appel. */
 function acheverLAppel({ proprietaire: { get, set } }: AppelsDeLaPartie): void {
   const autorite = detientLAutoriteDuJeu(get());
+  if (!travailEnCours(get)) {
+    if (autorite) franchirLesEtapesSansSiege(get, set);
+    acheverLesEffetsSansEtat(get, set);
+    constaterLesMisesHorsDeCombat(get, set);
+    jouerLesAppelsEnAttente(get, set);
+    relireLesConditionsDEtat(get, set);
+    rattraperLesInstructionsDeDestinee(get(), set);
+  }
   if (autorite) quitterLesBateauxPerdus(get, set);
-  if (travailEnCours(get)) return;
-  if (autorite) franchirLesEtapesSansSiege(get, set);
-  acheverLesEffetsSansEtat(get, set);
-  constaterLesMisesHorsDeCombat(get, set);
-  jouerLesAppelsEnAttente(get, set);
-  relireLesConditionsDEtat(get, set);
-  rattraperLesInstructionsDeDestinee(get(), set);
 }
 
 /** Un appel qui lève ne retire que les événements et les lignes venus après son entrée. */
