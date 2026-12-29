@@ -277,9 +277,9 @@ export function bilanDeLaSemaine(s: Partie, { entrees, depart }: SemaineVecue, a
   const heros = new Map([...membresDeLaCompagnieDuGroupe(s), ...retenusDuGroupe(s).map((d) => d.heros)].map((h) => [h.id, h]));
   const phrases = nouvellesDe(s, lues);
   const lignes = mouvementsDe(lues, s);
-  // Ce qu'un quartier rapporte se lit chez lui ; ce qui s'achète et se vend, aux comptes ; les repas d'une route ne se comptent pas.
+  // Ce qu'un quartier rapporte se lit chez lui ; ce qui s'achète et se vend, aux comptes ; ce qu'une règle consomme en route (les repas) ne se compte pas.
   const ditAilleurs = new Set([...lues.flatMap((e) => (estRapport(e, s) ? [e.fait.lieu.nom] : [])), ...lignes.map((l) => l.de)]);
-  const auxMembres = lues.filter((e) => !(e.sorte === 'fait' && e.fait.genre === 'possession' && ((e.source?.libelle && ditAilleurs.has(e.source.libelle)) || (arrivee && e.source?.entite?.id === 'faim-et-soif'))));
+  const auxMembres = lues.filter((e) => !(e.sorte === 'fait' && e.fait.genre === 'possession' && ((e.source?.libelle && ditAilleurs.has(e.source.libelle)) || (arrivee && e.fait.valeur < 0 && e.source?.entite?.kind === 'regle'))));
   return {
     sous: [lieuDuGroupe(s)?.label, t('ecran.bilan.jour', { jour: jourDit(s.gameTime), an: toDate(s.gameTime).annee })].filter(Boolean).join(', '),
     meneurs: cartesDe(s, meneurs, auxMembres, heros, arrivee), hommes: cartesDe(s, hommes, auxMembres, heros, arrivee),

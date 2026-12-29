@@ -92,6 +92,7 @@ import { garanti } from '../lib/garanti';
 import { chargeDuMembre, type ChargeDuMembre } from './charge';
 import { annonceDeLAffiche, repliqueDuPorteParole, titreDeLAffiche } from './ecran/lieu';
 import type { Jeu as JeuDeLHote } from './elements';
+import { mauxDe } from './fiche';
 import { recruesParMetier } from './fondation';
 import type { CoupJoue } from './jouerLeJeu';
 import { repliqueDite } from './nouvelles';
@@ -397,6 +398,9 @@ function roleDeLaChose(s: Partie, id: string): string | null {
   return t(tenu.scene && tenu.scene.id !== s.scene!.id ? 'ecran.enScene.entrer' : 'ecran.enScene.approcherDe');
 }
 
+/** Ce que vaut un combat contre des adversaires `rapport` fois plus forts que le groupe. Valeurs maison. */
+const dangerEnMots = (rapport: number): string | null => (rapport >= 2 ? t('ecran.enScene.danger.perdu') : rapport >= 1 ? t('ecran.enScene.danger.risque') : null);
+
 /** Ce que tente chaque héros à la fouille `f`, puis le combat contre ce qui la garde ; un refus commun à tous se dit une fois. */
 function gestesDeLaFouille(s: Partie, f: FouilleEnVue, cat: Catalogue): ReponseEnScene[] {
   const duree = f.jours ? [{ genre: 'prix' as const, texte: t('ecran.enScene.jours', { jours: f.jours }) }] : [];
@@ -412,7 +416,7 @@ function gestesDeLaFouille(s: Partie, f: FouilleEnVue, cat: Catalogue): ReponseE
       }))),
     ...(f.combat ? [{
       id: `${f.activite}/combat`, texte: t('ecran.enScene.affronter', { engages: f.combat.engages, adversaires: listeEt(f.combat.adversaires.map(({ nom, nombre }) => `${nombre} ${nom}`)) }),
-      marques: [{ genre: 'combat' as const, texte: t('ecran.enScene.combat') }], note: null, refus: humanizeRefus(f.combat.refus, cat), jeu: { type: f.combat.geste.verbe, args: f.combat.geste.args },
+      marques: [{ genre: 'combat' as const, texte: t('ecran.enScene.combat') }], note: dangerEnMots(f.combat.rapport), refus: humanizeRefus(f.combat.refus, cat), jeu: { type: f.combat.geste.verbe, args: f.combat.geste.args },
     }] : []),
   ];
 }
@@ -442,8 +446,11 @@ function siteEnScene(s: Partie, cat: Catalogue): EnScene['conversation'] {
   };
 }
 
-/** Le héros `h` au pied de l'écran : ses Blessures, ses États, ou sa mort, et son rang. */
-const membreEnScene = (h: Combatant, rangs: ReturnType<typeof rangsDeLaBande>): EnScene['equipe'][number] => ({ rang: rangs(h.id), id: h.id, nom: h.label, vie: [h.wounds.current, h.wounds.max], etats: h.dead ? [t('ecran.mort')] : h.conditions.map((e) => (e.value > 1 ? `${conditionLabel(e.id)} ×${e.value}` : conditionLabel(e.id))) });
+/** Le héros `h` au pied de l'écran : ses Blessures, ses États et ses maux, ou sa mort, et son rang. */
+const membreEnScene = (h: Combatant, rangs: ReturnType<typeof rangsDeLaBande>, cat: Catalogue): EnScene['equipe'][number] => ({ rang: rangs(h.id), id: h.id, nom: h.label, vie: [h.wounds.current, h.wounds.max], etats: h.dead ? [t('ecran.mort')] : [
+  ...h.conditions.map((e) => (e.value > 1 ? `${conditionLabel(e.id)} ×${e.value}` : conditionLabel(e.id))),
+  ...mauxDe(h, cat).map(([, x]) => x.libelle),
+] });
 
 /** Un membre de la bande et sa troupe : les membres sans rang d'un même profil, une créature du bestiaire ou une Carrière ;
  *  `null` à qui a un rang, ou partout sans rangs ; `bete`, une bête que son Trait borne (`activitesDeLaBete`) ; sa charge, et ses PX à dépenser. */
@@ -451,7 +458,7 @@ export type MembreDeLaBande = EnScene['equipe'][number] & { bete: boolean; troup
 /** Les héros `heros` autour de leur chef : lui, ses lieutenants, puis ses troupes, chacune d'un tenant. MyEdO/game#7875 */
 function rangesEnBande(s: Partie, heros: readonly Combatant[]): { h: Combatant; membre: MembreDeLaBande }[] {
   const rangs = rangsDeLaBande(s, s.compagnieDuGroupe), cat = catalogueDu(s);
-  const bande = heros.map((h) => ({ h, membre: { ...membreEnScene(h, rangs), bete: activitesDeLaBete(h, cat) !== undefined, charge: chargeDuMembre(h, cat), px: h.xp ?? 0, troupe: rangs(h.id) || !s.reglageDuTour?.lieutenants ? null : h.creatureId ?? `${h.species}/${h.career}` } }));
+  const bande = heros.map((h) => ({ h, membre: { ...membreEnScene(h, rangs, cat), bete: activitesDeLaBete(h, cat) !== undefined, charge: chargeDuMembre(h, cat), px: h.xp ?? 0, troupe: rangs(h.id) || !s.reglageDuTour?.lieutenants ? null : h.creatureId ?? `${h.species}/${h.career}` } }));
   const troupes = [...new Set(bande.map(({ membre }) => membre.troupe))];
   const place = ({ membre: m }: (typeof bande)[number]) => (m.rang === 'chef' ? -2 : m.rang ? -1 : troupes.indexOf(m.troupe));
   return bande.sort((x, y) => place(x) - place(y));
@@ -658,7 +665,7 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
         : entree && !entree.refus && but.vers?.lieu.id === ici?.id ? { geste: entree.nom, jeu: { type: entree.geste.verbe, args: entree.geste.args } } : null,
     } : null,
     pistes: geole ? [] : ouverts.filter((o) => o.porteur === undefined).reverse().map((o) => ({ id: o.id, titre: o.titre ?? o.texte, texte: o.texte, ou: ouMene(o), suivie: o.id === but?.id && (!!o.epingle || !o.enRetrait), jeu: { type: NOM_DE_VERBE.epinglerLObjectif, args: [o.id, true] } })),
-    equipe: (geole ? retenusDuGroupe(s).map((d) => d.heros) : libres).map((h) => membreEnScene(h, rangs)),
+    equipe: (geole ? retenusDuGroupe(s).map((d) => d.heros) : libres).map((h) => membreEnScene(h, rangs, catalogueDu(s))),
     porteurs: [...porteurs, ...passage],
     sorties: geole || s.site ? [] : sortiesEnScene(s),
     conversation: suspendue ? abordeEnScene(s, aborde, cat) ?? tableEnScene(s, cat) ?? soinEnScene(s, cat) ?? nuitEnScene(s, cat) : !conversation ? siteEnScene(s, cat) : { orateur: conversation.orateur && { ...conversation.orateur, visage: !!s.scene?.entities.every((e) => e.id !== conversation.orateur!.id || e.kind === 'personnage') }, replique: repliqueDite(conversation), reponses: conversation.reponses.filter((r) => r.refus?.motif !== 'sansIntrigue').map((r) => reponseEnScene(s, r, cat)) },

@@ -30,6 +30,7 @@ import {
   acteursEnJeu,
   chanceDisponible,
   porteurParId,
+  modeleDe,
   agressionDe,
   atteintsDuCoup,
   nomEnVue,
@@ -42,7 +43,6 @@ import {
   aAgiCeRound,
   humanizeRefus,
   libelleDElan,
-  libelleDeLUnite,
   depenseOfferteDe,
   faitsDeLancement,
   verbeDeJetDe,
@@ -60,10 +60,11 @@ import type { Projection } from '../projection';
 import type { GesteDeLaFenetre } from '../gestes';
 import { cibleCodex } from '../../data/schemas/catalogue/references';
 import { apercuDuRenvoyable } from '../ficheDePnj';
+import { RESERVES } from '../journal';
 import { boutonDeFiche, etatsEnPuces, ICONE_DE_SORT, nombre, reservesDuPorteur, trahison, voletDuTerme } from '../fiche';
 import { listesDeGarnitures, nomDePastille, viderLeRapide } from '../rapides';
 import { ligneDeLObjectif } from '../objectif';
-import { CHOIX_EN_BOUTONS, jauge, ligne, puce, TOUCHES_RAPIDES } from '../elements';
+import { CHOIX_EN_BOUTONS, jauge, ligne, puce, puceDElan, TOUCHES_RAPIDES } from '../elements';
 import type { Bouton, Choix, Element, Entite, FicheOuverte, Formulaire, Ligne, Puce, Ton, Touche } from '../elements';
 import type { Combat } from './fenetreDeJet';
 import { jetDuDuel, estDuGroupe } from './fenetreDeJet';
@@ -149,7 +150,7 @@ export function actifDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, ac
       { type: 'portrait', id: 'portrait', combattant: actif.id },
       ...(avecRapides ? [] : [jauge('blessures', t('ecran.jauge.blessures'), actif.pb)]),
       mouvementEnJetons(actif.mouvement, echelleDe(etat.scene)),
-      puce('avantage', libelleDeLUnite('nom', undefined, actif.uniteDElan), String(actif.avantage)),
+      puceDElan('avantage', actif.uniteDElan, String(actif.avantage)),
       puce('action', t('ecran.action'), t(`ecran.action.${actif.action}`), null, actif.action === 'libre' ? 'reussite' : 'neutre'),
         ...reserveDeLActif(b.combatants, porteur, cat),
         ...minuteriesDeLActif(b.combatants, porteur),
@@ -452,22 +453,23 @@ export function gestesDesCartes(etat: Jeu, p: Projection, gestes: (Bouton | Choi
   return { restants, parHeros };
 }
 
-/** La dépense de réserve (`characteristics.options`) que joue chaque influence d'un jet. LDB 17 l.23-24, l.68 ; CRB 025 l.9-10, l.32 */
-const DEPENSE_DE_L_INFLUENCE: Readonly<Partial<Record<RollVerb, readonly ['chance' | 'resilience', string]>>> = {
-  relancer: ['chance', 'relancer'], ajouterUnDR: ['chance', 'ajouterUnDR'], gagnerUnAvantage: ['chance', 'gagnerUnAvantage'], forcerLaReussite: ['resilience', 'je-ne-faillirai-pas'],
+/** La dépense de réserve (`characteristics.options`) que joue chaque influence d'un jet, et le champ que paie le modèle du testeur. LDB 17 l.23-24, l.68 ; CRB 025 l.9-10, l.32 */
+const DEPENSE_DE_L_INFLUENCE: Readonly<Partial<Record<RollVerb, readonly ['chance' | 'resilience', string, (c: Combatant) => keyof typeof RESERVES]>>> = {
+  relancer: ['chance', 'relancer', () => 'fortune'], ajouterUnDR: ['chance', 'ajouterUnDR', () => 'fortune'], gagnerUnAvantage: ['chance', 'gagnerUnAvantage', () => 'fortune'],
+  forcerLaReussite: ['resilience', 'je-ne-faillirai-pas', (c) => modeleDe(c).reserves.resilience],
 };
 
 /** Ce qu'une influence du jet fait et ce qu'elle coûte, au survol de son bouton : la dépense de réserve qu'elle joue
  *  (`DEPENSE_DE_L_INFLUENCE`), sans son prix quand la relance est `gratuite`, ou le Sombre Pacte. LDB 19 l.17 ; MyEdO/game#6888 */
-export function influenceExpliquee<E extends Element>(e: E, g: GesteDeLaFenetre | undefined, gratuite: (rangee: string | undefined) => boolean, cat: Catalogue): E {
+export function influenceExpliquee<E extends Element>(e: E, g: GesteDeLaFenetre | undefined, gratuite: (rangee: string | undefined) => boolean, testeur: Combatant | undefined, cat: Catalogue): E {
   const verbe = g && e.type === 'bouton' ? verbeDeJetDe(g.verbe) : null;
   if (!g || !verbe) return e;
   if (verbe === 'pactiser') {
     const pacte = apercuDuRenvoyable(renvoyable('regles', 'sombre-pacte', t('verbe.pactiser'), cat), cat);
     return pacte ? { ...e, apercu: { ...pacte, lignes: [{ nom: t('ecran.jet.cout'), valeur: t('ecran.jet.cout.corruption') }] } } : e;
   }
-  const [reserve, id] = DEPENSE_DE_L_INFLUENCE[verbe] ?? [];
+  const [reserve, id, champ] = DEPENSE_DE_L_INFLUENCE[verbe] ?? [];
   const depense = reserve && id ? depenseOfferteDe(reserve, id, cat) : undefined;
-  if (!reserve || !depense) return e;
-  return { ...e, apercu: { nom: depense.label, ...(verbe === 'relancer' && gratuite(g.rangee) ? {} : { lignes: [{ nom: t('ecran.jet.cout'), valeur: t(`ecran.jet.cout.${reserve}`) }] }), ...(depense.desc ? { texte: depense.desc } : {}) } };
+  if (!champ || !depense || !testeur) return e;
+  return { ...e, apercu: { nom: depense.label, ...(verbe === 'relancer' && gratuite(g.rangee) ? {} : { lignes: [{ nom: t('ecran.jet.cout'), valeur: t('ecran.jet.cout.point', { reserve: t(RESERVES[champ(testeur)].libelle) }) }] }), ...(depense.desc ? { texte: depense.desc } : {}) } };
 }

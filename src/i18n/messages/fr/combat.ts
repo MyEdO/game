@@ -193,7 +193,7 @@ export const combat = {
   'fx.perte.action': 'Action perdue',
   'fx.perte.mouvement': 'Mouvement perdu',
   // Le nom d'un porteur hors de la vue du groupe (`noyau/visionDuGroupe.ts`).
-  'vision.horsDeVue': 'Inconnu',
+  'vision.horsDeVue': 'Quelqu’un',
   // La fiche refusée d'un combattant hors de la vue du groupe.
   'vision.ficheHorsDeVue': 'le groupe ne voit pas ce combattant',
   // #1318 V8c₂ — les DEUX lignes de `combat/` que la 7ᵉ forme du garde (`return [ … ]`) a

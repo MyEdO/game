@@ -397,6 +397,12 @@ export function etatsEnPuces(c: Pick<Combatant, 'conditions' | 'bodyShape' | 'al
   ];
 }
 
+/** Les séquelles et les maladies déclarées que porte `c`, chacune sous son id de puce. */
+export const mauxDe = (c: Combatant, cat: Catalogue) => [
+  ...(c.traumas ?? []).filter((x) => !x.cosmetic).map((x) => [`sequelle/${x.uid}`, renvoyable('traumas', x.traumaId ?? x.critiqueId, x.label, cat)] as const),
+  ...(c.diseases ?? []).filter(maladieDeclaree).map((x) => [`maladie/${x.id}`, renvoyable('maladies', x.id, refLabel('maladies', { id: x.id }, undefined, cat), cat)] as const),
+];
+
 /** Les réserves de Points de `c`, une puce par champ (`reserve/<champ>`, `RESERVES`), sans double, celles qu'il a : sur
  *  un Test (`test`), la Chance et les champs que son modèle lit pour la Résilience et la Détermination ; sur sa fiche, le
  *  Destin en tête ; `commune`, la Chance dont il dispose, réserve commune comprise (`chanceDisponible`), dite quand elle
@@ -549,10 +555,7 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
       ...(du ? [{ ...puceDeBourse(f.bourse), valeur: argentEnMots(f.bourse) }] : []),
       ...(achats ? [puce('experience', t('ecran.experience'), String(achats.vue.xp))] : []),
       ...etatsEnPuces(porteurDeLaFiche(etat, f.id)!, cat).map((p, i) => (i < f.etats.length ? ouvrir(p, () => voletDuTerme(p.id, renvoyable('etats', f.etats[i].id, p.libelle, cat), ICONE_DE_REGLE, cat)) : p)),
-      ...(du ? [
-        ...(du.traumas ?? []).filter((x) => !x.cosmetic).map((x) => [`sequelle/${x.uid}`, renvoyable('traumas', x.traumaId ?? x.critiqueId, x.label, cat)] as const),
-        ...(du.diseases ?? []).filter(maladieDeclaree).map((x) => [`maladie/${x.id}`, renvoyable('maladies', x.id, refLabel('maladies', { id: x.id }, undefined, cat), cat)] as const),
-      ].map(([id, x]) => ouvrir(terme(puce(id, x.libelle, null, null, 'alerte'), x, cat), () => voletDuTerme(id, x, ICONE_DE_REGLE, cat))) : []),
+      ...(du ? mauxDe(du, cat).map(([id, x]) => ouvrir(terme(puce(id, x.libelle, null, null, 'alerte'), x, cat), () => voletDuTerme(id, x, ICONE_DE_REGLE, cat))) : []),
       ...(f.pieces ?? []).map((p, i) => puce(`piece/${i}`, p.libelle, nombre(p.nombre), p.horsService ? t('ecran.piece.horsService') : null, p.horsService ? 'alerte' : 'neutre')),
       ...f.gardes.map((g, i) => {
         const p = terme(puce(`garde/${i}`, g.libelle, g.dieu, g.detail), g, cat);

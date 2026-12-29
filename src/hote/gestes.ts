@@ -73,6 +73,7 @@ import { CHOIX_EN_BOUTONS, type Valeur } from './elements';
 import type { Forme, ParametreDeVerbe } from './formes';
 import { parametresDeLAxe } from './geste';
 import { redigerLeDocument } from './document';
+import { NOM_DE_VERBE } from './verbes.generated';
 import { VERBES } from './verbes.generated';
 
 /** Le nom du paramètre qui reçoit l'id que la fenêtre désigne (`argumentsPosesDuGeste`). */
@@ -328,7 +329,8 @@ export function fenetreADessiner(etat: EtatPourLaProjection): FenetreADessiner |
         const nomme = duVerbe.find((r) => r.parametre === p.nom);
         const a = argument(etat, verbe, { ...p, optionnel: p.optionnel && !(nomme && verbe === VERBE_DE_CHOIX) }, nomme ?? libre, valeurRegle);
         if (!nomme) libre = undefined;
-        return a;
+        // Le dé qu'une réussite achetée a posé, celui que le joueur retouche.
+        return verbe === NOM_DE_VERBE.jetImposerLeResultat && a.saisie === 'nombre' ? { ...a, valeur: a.valeur ?? fenetre.etape?.result?.roll ?? null } : a;
       });
       const fermeture = fermetures.get(cle) ?? null;
       const sansValeur = args.some((a) => !a.optionnel && (a.saisie === 'choix' || a.saisie === 'selection') && !a.valeurs?.some((v) => !v.refus));

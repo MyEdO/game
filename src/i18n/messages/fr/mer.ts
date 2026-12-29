@@ -6,7 +6,7 @@ export const mer = {
   'pont.ecrans': 'Écrans de campagne',
   'pont.possessions': 'Possessions du groupe',
   'pont.carnet': 'Carnet d’enquête',
-  'pont.carnetNouveau': 'Carnet d’enquête — nouvelles entrées',
+  'pont.carnetNouveau': 'Du nouveau au carnet',
   'pont.dossierNavire': 'Dossier du navire — état, cargaison, équipage',
   'pont.voyage': 'Rouvrir l’écran de voyage',
   'pont.carte': 'Carte du monde — voyager',

@@ -15,6 +15,7 @@ import {
   enTeteDuPorteur,
   entreeDe,
   faitsDeLEtape,
+  findCritEntrySuffered,
   fenetreDeDefense,
   fenetreDuJeu,
   formatDice,
@@ -191,6 +192,7 @@ function critique(etat: Partie, p: Projection, corps: readonly Element[], espace
   const partie = corps.find((e): e is Puce => e.type === 'puce' && e.id === `${espace}/localisation`);
   // `revelationDeLEtape` dit chaque fait de l'étape en puce, dans leur ordre.
   const puces = corps.filter((e): e is Puce => e.type === 'puce');
+  const sauve = rangee && porteurParId(etat, touche)?.exitReason === 'destin' && findCritEntrySuffered(rangee.id)?.entry.lethal;
   const blessures = faits.flatMap((f, k) => (f.genre === 'blessures' && f.cible === touche && puces[k] ? [puces[k]] : []));
   return [
     ...(auTour && auTour.id !== touche ? [entite(`heros/${auTour.id}`, nomEnVue(etat, auTour.id) ?? '', [...visage(etat, auTour.id), ligne('critique', t('ecran.critique.sur', { cible: nom }))])] : []),
@@ -199,7 +201,7 @@ function critique(etat: Partie, p: Projection, corps: readonly Element[], espace
       ...(lieu ? [puce(String(lieu.valeur), partie?.libelle ?? '', partie?.valeur ?? null)] : []),
       ...blessures.flatMap((x) => [{ ...x, id: 'blessures', valeur: (x.valeur ?? '').replace(/^[−-]/, '') }, ligne('issue/blessures', t('ecran.critique.perdues'), 'alerte')]),
     ], 'alerte'),
-    entite('critique', (rangee && codexLookupById(rangee.category, rangee.id)?.label) ?? t('ecran.critique.sansNom'), corps.filter((e) => e.id.startsWith(`${espace}/effet/`)).flatMap(dit)),
+    entite('critique', (rangee && codexLookupById(rangee.category, rangee.id)?.label) ?? t('ecran.critique.sansNom'), sauve ? [ligne('effet/0', t('ecran.critique.sauve'))] : corps.filter((e) => e.id.startsWith(`${espace}/effet/`)).flatMap(dit)),
   ];
 }
 

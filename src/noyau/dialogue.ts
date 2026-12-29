@@ -44,6 +44,7 @@ import { ownsGroupDecision } from './netOwnership';
 import { t } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
 import { surfaceTientLaMain } from './modalArbiter';
+import type { SujetDeNouvelle } from '../data/schemas/grammaire/valeurs/enums';
 import type { Nouvelle } from '../engine/journal';
 import { nouvellesDuMonde } from './nouvelles';
 import type { Jeu } from './etat';
@@ -309,8 +310,8 @@ export interface ConversationEnVue {
   orateur: { id: string; nom: string } | null;
   /** La réplique du nœud, en Markdown verbatim ; `null` sans réplique. */
   replique: string | null;
-  /** Les nouvelles du monde qu'il raconte ensuite (`nouvellesDuMonde`) ; `null` : ce nœud n'en demande pas. */
-  nouvelles: Nouvelle[] | null;
+  /** Les nouvelles du monde qu'il raconte ensuite (`nouvellesDuMonde`), et ce dont il parle d'abord ; `null` : ce nœud n'en demande pas. */
+  nouvelles: { sujet: SujetDeNouvelle; faits: Nouvelle[] } | null;
   reponses: ReponseEnVue[];
 }
 
@@ -350,7 +351,7 @@ export function conversationEnVue(s: Jeu): ConversationEnVue | null {
   return {
     orateur: interlocuteur(s) ?? null,
     replique: repliqueDuNoeud(s, node) ?? null,
-    nouvelles: node.nouvelles ? nouvellesDuMonde(s, node.nouvelles) : null,
+    nouvelles: node.nouvelles ? { sujet: node.nouvelles[0], faits: nouvellesDuMonde(s, node.nouvelles) } : null,
     reponses: reponsesDuNoeud(s).map((r) => ({ ...r, geste: { verbe: 'fenetreChoisir', args: ['dialogue', 'reponse', r.id] } })),
   };
 }

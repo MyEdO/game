@@ -5176,7 +5176,7 @@
                    "type": "setObjective",
                    "id": "le-metier-guerriers",
                    "titre": "Karl veut vous voir",
-                   "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "quartier-des-explorateurs"
@@ -5201,7 +5201,7 @@
                    "type": "setObjective",
                    "id": "le-metier-roublards",
                    "titre": "Hallvard veut vous voir",
-                   "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Hallvard, le sterk, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "tour-d-eriksson"
@@ -5226,7 +5226,7 @@
                    "type": "setObjective",
                    "id": "le-metier-lettres",
                    "titre": "Anselm Vogelsang veut vous voir",
-                   "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "quartier-des-etrangers"
@@ -5251,7 +5251,7 @@
                    "type": "setObjective",
                    "id": "le-metier-riverains",
                    "titre": "Willsen veut vous voir",
-                   "desc": "Willsen, au Naufragé, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Willsen, au Naufragé, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "cast-away"
@@ -5276,7 +5276,7 @@
                    "type": "setObjective",
                    "id": "le-metier-cotiers",
                    "titre": "Ragnhild veut vous voir",
-                   "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "corpse-reef"
@@ -5302,7 +5302,7 @@
                    "type": "setObjective",
                    "id": "le-metier-ruraux",
                    "titre": "Elsabeth Vogt veut vous voir",
-                   "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "tour-d-eriksson"
@@ -5327,7 +5327,7 @@
                    "type": "setObjective",
                    "id": "le-metier-citadins",
                    "titre": "Aldegonde Brask veut vous voir",
-                   "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "playa"
@@ -5352,7 +5352,7 @@
                    "type": "setObjective",
                    "id": "le-metier-courtisans",
                    "titre": "Silemon veut vous voir",
-                   "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "kings-hill"
@@ -5617,7 +5617,7 @@
                    "type": "setObjective",
                    "id": "le-metier-guerriers",
                    "titre": "Karl veut vous voir",
-                   "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "quartier-des-explorateurs"
@@ -5642,7 +5642,7 @@
                    "type": "setObjective",
                    "id": "le-metier-roublards",
                    "titre": "Hallvard veut vous voir",
-                   "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Hallvard, le sterk, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "tour-d-eriksson"
@@ -5667,7 +5667,7 @@
                    "type": "setObjective",
                    "id": "le-metier-lettres",
                    "titre": "Anselm Vogelsang veut vous voir",
-                   "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "quartier-des-etrangers"
@@ -5692,7 +5692,7 @@
                    "type": "setObjective",
                    "id": "le-metier-riverains",
                    "titre": "Willsen veut vous voir",
-                   "desc": "Willsen, au Naufragé, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Willsen, au Naufragé, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "cast-away"
@@ -5717,7 +5717,7 @@
                    "type": "setObjective",
                    "id": "le-metier-cotiers",
                    "titre": "Ragnhild veut vous voir",
-                   "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "corpse-reef"
@@ -5743,7 +5743,7 @@
                    "type": "setObjective",
                    "id": "le-metier-ruraux",
                    "titre": "Elsabeth Vogt veut vous voir",
-                   "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "tour-d-eriksson"
@@ -5768,7 +5768,7 @@
                    "type": "setObjective",
                    "id": "le-metier-citadins",
                    "titre": "Aldegonde Brask veut vous voir",
-                   "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "playa"
@@ -5793,7 +5793,7 @@
                    "type": "setObjective",
                    "id": "le-metier-courtisans",
                    "titre": "Silemon veut vous voir",
-                   "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "kings-hill"
@@ -6255,6 +6255,17 @@
          }
         },
         {
+         "id": "r-travail",
+         "label": "« Et du travail, il y en a ? »",
+         "when": {
+          "kind": "flag",
+          "expr": "!elfe_vue"
+         },
+         "next": {
+          "id": "travail"
+         }
+        },
+        {
          "id": "r-nouvelles",
          "label": "« Et à part ça ? »",
          "next": {
@@ -6288,6 +6299,41 @@
         {
          "id": "r1",
          "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "travail",
+       "desc": "« Un Halfling cherche quelqu’un qui grimpe bien. Il attend au pied de l’Escarpe, et il paie en couronnes. Moi, j’ai le vertige. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« J’irai le voir. »",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "le-halfling",
+             "titre": "Un Halfling qui veut grimper",
+             "desc": "Un Halfling attend au pied de l’Escarpe. Il paie quelqu’un pour le monter en haut.",
+             "vers": {
+              "lieu": {
+               "id": "scarp"
+              },
+              "who": "petipois"
+             },
+             "enRetrait": true
+            }
+           }
+          ]
+         }
+        },
+        {
+         "id": "r9",
+         "label": "« Pas pour moi. »"
         }
        ]
       }
@@ -7637,7 +7683,7 @@
           "kind": "flag",
           "expr": "metier_citadins_fait,metier_citadins_a,!reconnu_citadins"
          },
-         "note": "Vous pourrez monter en grade dans votre métier",
+         "note": "Il faut l’avoir fait pour monter en grade dans votre métier",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -7701,7 +7747,7 @@
           "kind": "flag",
           "expr": "metier_citadins_fait,metier_citadins_b,!reconnu_citadins"
          },
-         "note": "Vous pourrez monter en grade dans votre métier",
+         "note": "Il faut l’avoir fait pour monter en grade dans votre métier",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -8111,7 +8157,7 @@
                    "type": "setObjective",
                    "id": "le-metier-guerriers",
                    "titre": "Karl veut vous voir",
-                   "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "quartier-des-explorateurs"
@@ -8136,7 +8182,7 @@
                    "type": "setObjective",
                    "id": "le-metier-roublards",
                    "titre": "Hallvard veut vous voir",
-                   "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Hallvard, le sterk, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "tour-d-eriksson"
@@ -8161,7 +8207,7 @@
                    "type": "setObjective",
                    "id": "le-metier-lettres",
                    "titre": "Anselm Vogelsang veut vous voir",
-                   "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "quartier-des-etrangers"
@@ -8186,7 +8232,7 @@
                    "type": "setObjective",
                    "id": "le-metier-riverains",
                    "titre": "Willsen veut vous voir",
-                   "desc": "Willsen, au Naufragé, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Willsen, au Naufragé, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "cast-away"
@@ -8211,7 +8257,7 @@
                    "type": "setObjective",
                    "id": "le-metier-cotiers",
                    "titre": "Ragnhild veut vous voir",
-                   "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "corpse-reef"
@@ -8237,7 +8283,7 @@
                    "type": "setObjective",
                    "id": "le-metier-ruraux",
                    "titre": "Elsabeth Vogt veut vous voir",
-                   "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "tour-d-eriksson"
@@ -8262,7 +8308,7 @@
                    "type": "setObjective",
                    "id": "le-metier-citadins",
                    "titre": "Aldegonde Brask veut vous voir",
-                   "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "playa"
@@ -8287,7 +8333,7 @@
                    "type": "setObjective",
                    "id": "le-metier-courtisans",
                    "titre": "Silemon veut vous voir",
-                   "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "kings-hill"
@@ -13209,7 +13255,7 @@
                    "type": "setObjective",
                    "id": "le-metier-guerriers",
                    "titre": "Karl veut vous voir",
-                   "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "quartier-des-explorateurs"
@@ -13234,7 +13280,7 @@
                    "type": "setObjective",
                    "id": "le-metier-roublards",
                    "titre": "Hallvard veut vous voir",
-                   "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Hallvard, le sterk, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "tour-d-eriksson"
@@ -13259,7 +13305,7 @@
                    "type": "setObjective",
                    "id": "le-metier-lettres",
                    "titre": "Anselm Vogelsang veut vous voir",
-                   "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "quartier-des-etrangers"
@@ -13284,7 +13330,7 @@
                    "type": "setObjective",
                    "id": "le-metier-riverains",
                    "titre": "Willsen veut vous voir",
-                   "desc": "Willsen, au Naufragé, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Willsen, au Naufragé, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "cast-away"
@@ -13309,7 +13355,7 @@
                    "type": "setObjective",
                    "id": "le-metier-cotiers",
                    "titre": "Ragnhild veut vous voir",
-                   "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "corpse-reef"
@@ -13335,7 +13381,7 @@
                    "type": "setObjective",
                    "id": "le-metier-ruraux",
                    "titre": "Elsabeth Vogt veut vous voir",
-                   "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "tour-d-eriksson"
@@ -13360,7 +13406,7 @@
                    "type": "setObjective",
                    "id": "le-metier-citadins",
                    "titre": "Aldegonde Brask veut vous voir",
-                   "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "playa"
@@ -13385,7 +13431,7 @@
                    "type": "setObjective",
                    "id": "le-metier-courtisans",
                    "titre": "Silemon veut vous voir",
-                   "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "kings-hill"
@@ -13664,7 +13710,7 @@
                    "type": "setObjective",
                    "id": "le-metier-guerriers",
                    "titre": "Karl veut vous voir",
-                   "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "quartier-des-explorateurs"
@@ -13689,7 +13735,7 @@
                    "type": "setObjective",
                    "id": "le-metier-roublards",
                    "titre": "Hallvard veut vous voir",
-                   "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Hallvard, le sterk, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "tour-d-eriksson"
@@ -13714,7 +13760,7 @@
                    "type": "setObjective",
                    "id": "le-metier-lettres",
                    "titre": "Anselm Vogelsang veut vous voir",
-                   "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "quartier-des-etrangers"
@@ -13739,7 +13785,7 @@
                    "type": "setObjective",
                    "id": "le-metier-riverains",
                    "titre": "Willsen veut vous voir",
-                   "desc": "Willsen, au Naufragé, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Willsen, au Naufragé, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "cast-away"
@@ -13764,7 +13810,7 @@
                    "type": "setObjective",
                    "id": "le-metier-cotiers",
                    "titre": "Ragnhild veut vous voir",
-                   "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "corpse-reef"
@@ -13790,7 +13836,7 @@
                    "type": "setObjective",
                    "id": "le-metier-ruraux",
                    "titre": "Elsabeth Vogt veut vous voir",
-                   "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "tour-d-eriksson"
@@ -13815,7 +13861,7 @@
                    "type": "setObjective",
                    "id": "le-metier-citadins",
                    "titre": "Aldegonde Brask veut vous voir",
-                   "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "playa"
@@ -13840,7 +13886,7 @@
                    "type": "setObjective",
                    "id": "le-metier-courtisans",
                    "titre": "Silemon veut vous voir",
-                   "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "kings-hill"
@@ -14098,7 +14144,7 @@
                    "type": "setObjective",
                    "id": "le-metier-guerriers",
                    "titre": "Karl veut vous voir",
-                   "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "quartier-des-explorateurs"
@@ -14123,7 +14169,7 @@
                    "type": "setObjective",
                    "id": "le-metier-roublards",
                    "titre": "Hallvard veut vous voir",
-                   "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Hallvard, le sterk, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "tour-d-eriksson"
@@ -14148,7 +14194,7 @@
                    "type": "setObjective",
                    "id": "le-metier-lettres",
                    "titre": "Anselm Vogelsang veut vous voir",
-                   "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "quartier-des-etrangers"
@@ -14173,7 +14219,7 @@
                    "type": "setObjective",
                    "id": "le-metier-riverains",
                    "titre": "Willsen veut vous voir",
-                   "desc": "Willsen, au Naufragé, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Willsen, au Naufragé, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "cast-away"
@@ -14198,7 +14244,7 @@
                    "type": "setObjective",
                    "id": "le-metier-cotiers",
                    "titre": "Ragnhild veut vous voir",
-                   "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "corpse-reef"
@@ -14224,7 +14270,7 @@
                    "type": "setObjective",
                    "id": "le-metier-ruraux",
                    "titre": "Elsabeth Vogt veut vous voir",
-                   "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "tour-d-eriksson"
@@ -14249,7 +14295,7 @@
                    "type": "setObjective",
                    "id": "le-metier-citadins",
                    "titre": "Aldegonde Brask veut vous voir",
-                   "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "playa"
@@ -14274,7 +14320,7 @@
                    "type": "setObjective",
                    "id": "le-metier-courtisans",
                    "titre": "Silemon veut vous voir",
-                   "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "kings-hill"
@@ -19687,7 +19733,7 @@
           "kind": "flag",
           "expr": "metier_ruraux_fait,metier_ruraux_a,!reconnu_ruraux"
          },
-         "note": "Vous pourrez monter en grade dans votre métier",
+         "note": "Il faut l’avoir fait pour monter en grade dans votre métier",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -19752,7 +19798,7 @@
           "kind": "flag",
           "expr": "metier_ruraux_fait,metier_ruraux_b,!reconnu_ruraux"
          },
-         "note": "Vous pourrez monter en grade dans votre métier",
+         "note": "Il faut l’avoir fait pour monter en grade dans votre métier",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -20217,7 +20263,7 @@
           "kind": "flag",
           "expr": "metier_ruraux_fait,metier_ruraux_a,!reconnu_ruraux"
          },
-         "note": "Vous pourrez monter en grade dans votre métier",
+         "note": "Il faut l’avoir fait pour monter en grade dans votre métier",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -20282,7 +20328,7 @@
           "kind": "flag",
           "expr": "metier_ruraux_fait,metier_ruraux_b,!reconnu_ruraux"
          },
-         "note": "Vous pourrez monter en grade dans votre métier",
+         "note": "Il faut l’avoir fait pour monter en grade dans votre métier",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -20593,7 +20639,7 @@
                  "type": "setObjective",
                  "id": "le-metier-guerriers",
                  "titre": "Karl veut vous voir",
-                 "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                 "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                  "vers": {
                   "lieu": {
                    "id": "quartier-des-explorateurs"
@@ -20618,7 +20664,7 @@
                  "type": "setObjective",
                  "id": "le-metier-roublards",
                  "titre": "Hallvard veut vous voir",
-                 "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                 "desc": "Hallvard, le sterk, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                  "vers": {
                   "lieu": {
                    "id": "tour-d-eriksson"
@@ -20643,7 +20689,7 @@
                  "type": "setObjective",
                  "id": "le-metier-lettres",
                  "titre": "Anselm Vogelsang veut vous voir",
-                 "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                 "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                  "vers": {
                   "lieu": {
                    "id": "quartier-des-etrangers"
@@ -20668,7 +20714,7 @@
                  "type": "setObjective",
                  "id": "le-metier-riverains",
                  "titre": "Willsen veut vous voir",
-                 "desc": "Willsen, au Naufragé, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                 "desc": "Willsen, au Naufragé, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                  "vers": {
                   "lieu": {
                    "id": "cast-away"
@@ -20693,7 +20739,7 @@
                  "type": "setObjective",
                  "id": "le-metier-cotiers",
                  "titre": "Ragnhild veut vous voir",
-                 "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                 "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                  "vers": {
                   "lieu": {
                    "id": "corpse-reef"
@@ -20719,7 +20765,7 @@
                  "type": "setObjective",
                  "id": "le-metier-ruraux",
                  "titre": "Elsabeth Vogt veut vous voir",
-                 "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                 "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                  "vers": {
                   "lieu": {
                    "id": "tour-d-eriksson"
@@ -20744,7 +20790,7 @@
                  "type": "setObjective",
                  "id": "le-metier-citadins",
                  "titre": "Aldegonde Brask veut vous voir",
-                 "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                 "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                  "vers": {
                   "lieu": {
                    "id": "playa"
@@ -20769,7 +20815,7 @@
                  "type": "setObjective",
                  "id": "le-metier-courtisans",
                  "titre": "Silemon veut vous voir",
-                 "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                 "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                  "vers": {
                   "lieu": {
                    "id": "kings-hill"
@@ -21155,7 +21201,7 @@
           "kind": "flag",
           "expr": "metier_roublards_fait,metier_roublards_a,!reconnu_roublards"
          },
-         "note": "Vous pourrez monter en grade dans votre métier",
+         "note": "Il faut l’avoir fait pour monter en grade dans votre métier",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -21219,7 +21265,7 @@
           "kind": "flag",
           "expr": "metier_roublards_fait,metier_roublards_b,!reconnu_roublards"
          },
-         "note": "Vous pourrez monter en grade dans votre métier",
+         "note": "Il faut l’avoir fait pour monter en grade dans votre métier",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -21490,7 +21536,7 @@
                    "type": "setObjective",
                    "id": "le-metier-guerriers",
                    "titre": "Karl veut vous voir",
-                   "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "quartier-des-explorateurs"
@@ -21515,7 +21561,7 @@
                    "type": "setObjective",
                    "id": "le-metier-roublards",
                    "titre": "Hallvard veut vous voir",
-                   "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Hallvard, le sterk, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "tour-d-eriksson"
@@ -21540,7 +21586,7 @@
                    "type": "setObjective",
                    "id": "le-metier-lettres",
                    "titre": "Anselm Vogelsang veut vous voir",
-                   "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "quartier-des-etrangers"
@@ -21565,7 +21611,7 @@
                    "type": "setObjective",
                    "id": "le-metier-riverains",
                    "titre": "Willsen veut vous voir",
-                   "desc": "Willsen, au Naufragé, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Willsen, au Naufragé, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "cast-away"
@@ -21590,7 +21636,7 @@
                    "type": "setObjective",
                    "id": "le-metier-cotiers",
                    "titre": "Ragnhild veut vous voir",
-                   "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "corpse-reef"
@@ -21616,7 +21662,7 @@
                    "type": "setObjective",
                    "id": "le-metier-ruraux",
                    "titre": "Elsabeth Vogt veut vous voir",
-                   "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "tour-d-eriksson"
@@ -21641,7 +21687,7 @@
                    "type": "setObjective",
                    "id": "le-metier-citadins",
                    "titre": "Aldegonde Brask veut vous voir",
-                   "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "playa"
@@ -21666,7 +21712,7 @@
                    "type": "setObjective",
                    "id": "le-metier-courtisans",
                    "titre": "Silemon veut vous voir",
-                   "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "kings-hill"
@@ -21959,7 +22005,7 @@
                    "type": "setObjective",
                    "id": "le-metier-guerriers",
                    "titre": "Karl veut vous voir",
-                   "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "quartier-des-explorateurs"
@@ -21984,7 +22030,7 @@
                    "type": "setObjective",
                    "id": "le-metier-roublards",
                    "titre": "Hallvard veut vous voir",
-                   "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Hallvard, le sterk, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "tour-d-eriksson"
@@ -22009,7 +22055,7 @@
                    "type": "setObjective",
                    "id": "le-metier-lettres",
                    "titre": "Anselm Vogelsang veut vous voir",
-                   "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "quartier-des-etrangers"
@@ -22034,7 +22080,7 @@
                    "type": "setObjective",
                    "id": "le-metier-riverains",
                    "titre": "Willsen veut vous voir",
-                   "desc": "Willsen, au Naufragé, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Willsen, au Naufragé, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "cast-away"
@@ -22059,7 +22105,7 @@
                    "type": "setObjective",
                    "id": "le-metier-cotiers",
                    "titre": "Ragnhild veut vous voir",
-                   "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "corpse-reef"
@@ -22085,7 +22131,7 @@
                    "type": "setObjective",
                    "id": "le-metier-ruraux",
                    "titre": "Elsabeth Vogt veut vous voir",
-                   "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "tour-d-eriksson"
@@ -22110,7 +22156,7 @@
                    "type": "setObjective",
                    "id": "le-metier-citadins",
                    "titre": "Aldegonde Brask veut vous voir",
-                   "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "playa"
@@ -22135,7 +22181,7 @@
                    "type": "setObjective",
                    "id": "le-metier-courtisans",
                    "titre": "Silemon veut vous voir",
-                   "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "kings-hill"
@@ -22405,7 +22451,7 @@
           "kind": "flag",
           "expr": "metier_roublards_fait,metier_roublards_a,!reconnu_roublards"
          },
-         "note": "Vous pourrez monter en grade dans votre métier",
+         "note": "Il faut l’avoir fait pour monter en grade dans votre métier",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -22469,7 +22515,7 @@
           "kind": "flag",
           "expr": "metier_roublards_fait,metier_roublards_b,!reconnu_roublards"
          },
-         "note": "Vous pourrez monter en grade dans votre métier",
+         "note": "Il faut l’avoir fait pour monter en grade dans votre métier",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -22939,7 +22985,7 @@
                    "type": "setObjective",
                    "id": "le-metier-guerriers",
                    "titre": "Karl veut vous voir",
-                   "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "quartier-des-explorateurs"
@@ -22964,7 +23010,7 @@
                    "type": "setObjective",
                    "id": "le-metier-roublards",
                    "titre": "Hallvard veut vous voir",
-                   "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Hallvard, le sterk, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "tour-d-eriksson"
@@ -22989,7 +23035,7 @@
                    "type": "setObjective",
                    "id": "le-metier-lettres",
                    "titre": "Anselm Vogelsang veut vous voir",
-                   "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "quartier-des-etrangers"
@@ -23014,7 +23060,7 @@
                    "type": "setObjective",
                    "id": "le-metier-riverains",
                    "titre": "Willsen veut vous voir",
-                   "desc": "Willsen, au Naufragé, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Willsen, au Naufragé, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "cast-away"
@@ -23039,7 +23085,7 @@
                    "type": "setObjective",
                    "id": "le-metier-cotiers",
                    "titre": "Ragnhild veut vous voir",
-                   "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "corpse-reef"
@@ -23065,7 +23111,7 @@
                    "type": "setObjective",
                    "id": "le-metier-ruraux",
                    "titre": "Elsabeth Vogt veut vous voir",
-                   "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "tour-d-eriksson"
@@ -23090,7 +23136,7 @@
                    "type": "setObjective",
                    "id": "le-metier-citadins",
                    "titre": "Aldegonde Brask veut vous voir",
-                   "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "playa"
@@ -23115,7 +23161,7 @@
                    "type": "setObjective",
                    "id": "le-metier-courtisans",
                    "titre": "Silemon veut vous voir",
-                   "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "kings-hill"
@@ -26530,7 +26576,7 @@
           "kind": "flag",
           "expr": "metier_riverains_fait,metier_riverains_a,!reconnu_riverains"
          },
-         "note": "Vous pourrez monter en grade dans votre métier",
+         "note": "Il faut l’avoir fait pour monter en grade dans votre métier",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -26594,7 +26640,7 @@
           "kind": "flag",
           "expr": "metier_riverains_fait,metier_riverains_b,!reconnu_riverains"
          },
-         "note": "Vous pourrez monter en grade dans votre métier",
+         "note": "Il faut l’avoir fait pour monter en grade dans votre métier",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -41361,7 +41407,7 @@
           "kind": "flag",
           "expr": "metier_cotiers_fait,metier_cotiers_a,!reconnu_cotiers"
          },
-         "note": "Vous pourrez monter en grade dans votre métier",
+         "note": "Il faut l’avoir fait pour monter en grade dans votre métier",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -41425,7 +41471,7 @@
           "kind": "flag",
           "expr": "metier_cotiers_fait,metier_cotiers_b,!reconnu_cotiers"
          },
-         "note": "Vous pourrez monter en grade dans votre métier",
+         "note": "Il faut l’avoir fait pour monter en grade dans votre métier",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -53772,7 +53818,7 @@
           "kind": "flag",
           "expr": "metier_lettres_fait,metier_lettres_a,!reconnu_lettres"
          },
-         "note": "Vous pourrez monter en grade dans votre métier",
+         "note": "Il faut l’avoir fait pour monter en grade dans votre métier",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -53836,7 +53882,7 @@
           "kind": "flag",
           "expr": "metier_lettres_fait,metier_lettres_b,!reconnu_lettres"
          },
-         "note": "Vous pourrez monter en grade dans votre métier",
+         "note": "Il faut l’avoir fait pour monter en grade dans votre métier",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -54304,7 +54350,7 @@
           "kind": "flag",
           "expr": "metier_lettres_fait,metier_lettres_a,!reconnu_lettres"
          },
-         "note": "Vous pourrez monter en grade dans votre métier",
+         "note": "Il faut l’avoir fait pour monter en grade dans votre métier",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -54368,7 +54414,7 @@
           "kind": "flag",
           "expr": "metier_lettres_fait,metier_lettres_b,!reconnu_lettres"
          },
-         "note": "Vous pourrez monter en grade dans votre métier",
+         "note": "Il faut l’avoir fait pour monter en grade dans votre métier",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -54641,7 +54687,7 @@
           "kind": "flag",
           "expr": "metier_lettres_fait,metier_lettres_a,!reconnu_lettres"
          },
-         "note": "Vous pourrez monter en grade dans votre métier",
+         "note": "Il faut l’avoir fait pour monter en grade dans votre métier",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -54705,7 +54751,7 @@
           "kind": "flag",
           "expr": "metier_lettres_fait,metier_lettres_b,!reconnu_lettres"
          },
-         "note": "Vous pourrez monter en grade dans votre métier",
+         "note": "Il faut l’avoir fait pour monter en grade dans votre métier",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -54930,7 +54976,7 @@
           "kind": "flag",
           "expr": "metier_lettres_fait,metier_lettres_a,!reconnu_lettres"
          },
-         "note": "Vous pourrez monter en grade dans votre métier",
+         "note": "Il faut l’avoir fait pour monter en grade dans votre métier",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -54994,7 +55040,7 @@
           "kind": "flag",
           "expr": "metier_lettres_fait,metier_lettres_b,!reconnu_lettres"
          },
-         "note": "Vous pourrez monter en grade dans votre métier",
+         "note": "Il faut l’avoir fait pour monter en grade dans votre métier",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -57818,7 +57864,7 @@
           "kind": "flag",
           "expr": "metier_guerriers_fait,metier_guerriers_a,!reconnu_guerriers"
          },
-         "note": "Vous pourrez monter en grade dans votre métier",
+         "note": "Il faut l’avoir fait pour monter en grade dans votre métier",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -57882,7 +57928,7 @@
           "kind": "flag",
           "expr": "metier_guerriers_fait,metier_guerriers_b,!reconnu_guerriers"
          },
-         "note": "Vous pourrez monter en grade dans votre métier",
+         "note": "Il faut l’avoir fait pour monter en grade dans votre métier",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -61405,7 +61451,7 @@
       },
       {
        "id": "lac",
-       "desc": "« Alors il vous faut des vivres pour dix jours, une corde et une tente. La tente, ne discutez pas : il pleut tout le temps et il y a des bêtes qui tombent des arbres. Je vous fais le tout à neuf pistoles. »",
+       "desc": "« Alors il vous faut de quoi manger : une ration par jour, pour chacun de vous, et c’est loin. Il vous faut aussi une corde et une tente. La tente, ne discutez pas : il pleut tout le temps et il y a des bêtes qui tombent des arbres. Vingt rations et le reste, je vous fais le tout à neuf pistoles. »",
        "choix": [
         {
          "id": "r1",
@@ -61509,7 +61555,7 @@
       },
       {
        "id": "elsabeth",
-       "desc": "« Ah, Elsabeth ! Alors c’est pour le lac. Des vivres pour dix jours, une corde et une tente : neuf pistoles, et sept pour vous. Si vous la voyez, dites-lui qu’elle me doit toujours une barque. »",
+       "desc": "« Ah, Elsabeth ! Alors c’est pour le lac. Vingt rations, une corde et une tente : neuf pistoles, et sept pour vous. Si vous la voyez, dites-lui qu’elle me doit toujours une barque. »",
        "choix": [
         {
          "id": "r1",
@@ -64281,7 +64327,7 @@
           "kind": "flag",
           "expr": "metier_courtisans_fait,metier_courtisans_a,!reconnu_courtisans"
          },
-         "note": "Vous pourrez monter en grade dans votre métier",
+         "note": "Il faut l’avoir fait pour monter en grade dans votre métier",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -64345,7 +64391,7 @@
           "kind": "flag",
           "expr": "metier_courtisans_fait,metier_courtisans_b,!reconnu_courtisans"
          },
-         "note": "Vous pourrez monter en grade dans votre métier",
+         "note": "Il faut l’avoir fait pour monter en grade dans votre métier",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -64651,7 +64697,7 @@
           "kind": "flag",
           "expr": "metier_courtisans_fait,metier_courtisans_a,!reconnu_courtisans"
          },
-         "note": "Vous pourrez monter en grade dans votre métier",
+         "note": "Il faut l’avoir fait pour monter en grade dans votre métier",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -64715,7 +64761,7 @@
           "kind": "flag",
           "expr": "metier_courtisans_fait,metier_courtisans_b,!reconnu_courtisans"
          },
-         "note": "Vous pourrez monter en grade dans votre métier",
+         "note": "Il faut l’avoir fait pour monter en grade dans votre métier",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -65019,7 +65065,7 @@
                    "type": "setObjective",
                    "id": "le-metier-guerriers",
                    "titre": "Karl veut vous voir",
-                   "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "quartier-des-explorateurs"
@@ -65044,7 +65090,7 @@
                    "type": "setObjective",
                    "id": "le-metier-roublards",
                    "titre": "Hallvard veut vous voir",
-                   "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Hallvard, le sterk, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "tour-d-eriksson"
@@ -65069,7 +65115,7 @@
                    "type": "setObjective",
                    "id": "le-metier-lettres",
                    "titre": "Anselm Vogelsang veut vous voir",
-                   "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "quartier-des-etrangers"
@@ -65094,7 +65140,7 @@
                    "type": "setObjective",
                    "id": "le-metier-riverains",
                    "titre": "Willsen veut vous voir",
-                   "desc": "Willsen, au Naufragé, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Willsen, au Naufragé, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "cast-away"
@@ -65119,7 +65165,7 @@
                    "type": "setObjective",
                    "id": "le-metier-cotiers",
                    "titre": "Ragnhild veut vous voir",
-                   "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "desc": "Ragnhild, au Récif aux Cadavres, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "corpse-reef"
@@ -65145,7 +65191,7 @@
                    "type": "setObjective",
                    "id": "le-metier-ruraux",
                    "titre": "Elsabeth Vogt veut vous voir",
-                   "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "tour-d-eriksson"
@@ -65170,7 +65216,7 @@
                    "type": "setObjective",
                    "id": "le-metier-citadins",
                    "titre": "Aldegonde Brask veut vous voir",
-                   "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
+                   "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "playa"
@@ -65195,7 +65241,7 @@
                    "type": "setObjective",
                    "id": "le-metier-courtisans",
                    "titre": "Silemon veut vous voir",
-                   "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
+                   "desc": "Silemon, au bas de la Colline du Roi, veut vous voir. Il a un travail à vous confier. Il faut l’avoir fait pour monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
                      "id": "kings-hill"
@@ -69108,6 +69154,56 @@
      "creature": {
       "id": "faucon"
      }
+    },
+    {
+     "id": "petipois",
+     "kind": "personnage",
+     "pos": {
+      "x": 17,
+      "y": 14
+     },
+     "label": "Petipois Culbute",
+     "facing": "S",
+     "creature": {
+      "id": "halfling"
+     },
+     "appearance": {
+      "species": "halflings",
+      "sex": "M"
+     },
+     "dialogueId": {
+      "id": "petipois"
+     }
+    },
+    {
+     "id": "elfe",
+     "kind": "personnage",
+     "pos": {
+      "x": 18,
+      "y": 5
+     },
+     "label": "Une Elfe",
+     "facing": "S",
+     "creature": {
+      "id": "elfe-haut-et-sylvain"
+     },
+     "appearance": {
+      "species": "hauts-elfes-des-mers",
+      "sex": "F"
+     }
+    },
+    {
+     "id": "pegase",
+     "kind": "personnage",
+     "pos": {
+      "x": 20,
+      "y": 5
+     },
+     "label": "Un cheval ailé",
+     "facing": "S",
+     "creature": {
+      "id": "pegase"
+     }
     }
    ],
    "dialogues": [
@@ -69916,6 +70012,1367 @@
        ]
       }
      ]
+    },
+    {
+     "id": "petipois",
+     "start": {
+      "id": "accueil"
+     },
+     "reprises": [
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "moot_conte"
+       },
+       "noeud": {
+        "id": "trahi"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "moot_paye"
+       },
+       "noeud": {
+        "id": "paye"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "elfe_vue"
+       },
+       "noeud": {
+        "id": "merci"
+       }
+      }
+     ],
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "*Un Halfling regarde la falaise, la tête en arrière. Son chapeau tombe. Il le ramasse.*\n\n« J’ai rendez-vous là-haut ce soir. Et je n’ai jamais grimpé plus haut qu’un tabouret. Vous m’aidez ? Je paie deux couronnes. »",
+       "relu": "« Elle est toujours là-haut, et moi toujours en bas. Deux couronnes, si vous m’aidez. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« D’accord. Comment on fait ? »",
+         "next": {
+          "id": "comment"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Qui vous attend, là-haut ? »",
+         "next": {
+          "id": "qui"
+         }
+        },
+        {
+         "id": "r9",
+         "label": "« Non, merci. »"
+        }
+       ]
+      },
+      {
+       "id": "qui",
+       "desc": "« Une Elfe. Elle vend des bateaux, et elle a un cheval qui vole. Pour elle, c’est facile d’y aller. Je crois qu’elle espère que je ne viendrai pas. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Je vais vous aider. »",
+         "next": {
+          "id": "comment"
+         }
+        },
+        {
+         "id": "r9",
+         "label": "« Bonne chance. »"
+        }
+       ]
+      },
+      {
+       "id": "comment",
+       "desc": "« Je ne pèse presque rien. Enfin, je viens de déjeuner. »",
+       "choix": [
+        {
+         "id": "m1",
+         "label": "Le prendre sur votre dos et grimper.",
+         "when": {
+          "kind": "flag",
+          "expr": "!voie_du_scarp"
+         },
+         "note": "Raté : vous tombez de trois mètres",
+         "flow": {
+          "kind": "test",
+          "test": {
+           "skill": {
+            "id": "escalade"
+           },
+           "difficulty": "intermediaire",
+           "stake": {
+            "authored": "Monter Petipois jusqu’à la grande corniche ; raté, vous tombez tous les deux."
+           }
+          },
+          "reussite": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "moveEntity",
+              "id": {
+               "id": "petipois"
+              },
+              "to": {
+               "x": 17,
+               "y": 6
+              }
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "transition",
+              "scene": {
+               "id": "skeggi-scarp"
+              },
+              "entry": "grande-corniche"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "la-grande-corniche"
+              },
+              "speakerId": {
+               "id": "elfe"
+              }
+             }
+            }
+           ]
+          },
+          "echec": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "fall",
+              "target": "heros",
+              "metres": 3
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "petipois-tombe"
+              },
+              "speakerId": {
+               "id": "petipois"
+              }
+             }
+            }
+           ]
+          }
+         }
+        },
+        {
+         "id": "m2",
+         "label": "Le prendre sur votre dos et suivre le chemin d’Ylva.",
+         "when": {
+          "kind": "flag",
+          "expr": "voie_du_scarp"
+         },
+         "note": "Raté : vous tombez de trois mètres",
+         "flow": {
+          "kind": "test",
+          "test": {
+           "skill": {
+            "id": "escalade"
+           },
+           "difficulty": "facile",
+           "stake": {
+            "authored": "Monter Petipois jusqu’à la grande corniche ; raté, vous tombez tous les deux."
+           }
+          },
+          "reussite": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "moveEntity",
+              "id": {
+               "id": "petipois"
+              },
+              "to": {
+               "x": 17,
+               "y": 6
+              }
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "transition",
+              "scene": {
+               "id": "skeggi-scarp"
+              },
+              "entry": "grande-corniche"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "la-grande-corniche"
+              },
+              "speakerId": {
+               "id": "elfe"
+              }
+             }
+            }
+           ]
+          },
+          "echec": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "fall",
+              "target": "heros",
+              "metres": 3
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "petipois-tombe"
+              },
+              "speakerId": {
+               "id": "petipois"
+              }
+             }
+            }
+           ]
+          }
+         }
+        },
+        {
+         "id": "m3",
+         "label": "« Faisons un feu. Elle verra la fumée, elle descendra. »",
+         "note": "Il ne vous paiera qu’une couronne",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "elfe_descendue"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "elfe"
+             },
+             "to": {
+              "x": 18,
+              "y": 14
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "pegase"
+             },
+             "to": {
+              "x": 20,
+              "y": 14
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "startDialogue",
+             "dialogue": {
+              "id": "le-feu"
+             },
+             "speakerId": {
+              "id": "elfe"
+             }
+            }
+           }
+          ]
+         }
+        },
+        {
+         "id": "m9",
+         "label": "« Une autre fois. »"
+        }
+       ]
+      },
+      {
+       "id": "merci",
+       "desc": "« J’ai encore les genoux qui tremblent. Merci. Ma patronne sera contente. »",
+       "choix": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "paye",
+       "desc": "*Il recule d’un pas.*\n\n« Je vous ai donné tout ce que j’avais. Il ne me reste même pas de quoi manger. Vous vous rendez compte ? »",
+       "choix": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "trahi",
+       "desc": "« Vous l’avez raconté ! À un homme avec trois chapeaux ! Je pars au prochain bateau. Et je ne vous dis pas au revoir. »",
+       "choix": [
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "petipois-tombe",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Vous tombez, et Petipois tombe sur vous.*\n\n« Moi, ça va ! » dit-il. « Et vous ? On recommence ? »",
+       "choix": [
+        {
+         "id": "m1",
+         "label": "Le prendre sur votre dos et grimper.",
+         "when": {
+          "kind": "flag",
+          "expr": "!voie_du_scarp"
+         },
+         "note": "Raté : vous tombez de trois mètres",
+         "flow": {
+          "kind": "test",
+          "test": {
+           "skill": {
+            "id": "escalade"
+           },
+           "difficulty": "intermediaire",
+           "stake": {
+            "authored": "Monter Petipois jusqu’à la grande corniche ; raté, vous tombez tous les deux."
+           }
+          },
+          "reussite": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "moveEntity",
+              "id": {
+               "id": "petipois"
+              },
+              "to": {
+               "x": 17,
+               "y": 6
+              }
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "transition",
+              "scene": {
+               "id": "skeggi-scarp"
+              },
+              "entry": "grande-corniche"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "la-grande-corniche"
+              },
+              "speakerId": {
+               "id": "elfe"
+              }
+             }
+            }
+           ]
+          },
+          "echec": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "fall",
+              "target": "heros",
+              "metres": 3
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "petipois-tombe"
+              },
+              "speakerId": {
+               "id": "petipois"
+              }
+             }
+            }
+           ]
+          }
+         }
+        },
+        {
+         "id": "m2",
+         "label": "Le prendre sur votre dos et suivre le chemin d’Ylva.",
+         "when": {
+          "kind": "flag",
+          "expr": "voie_du_scarp"
+         },
+         "note": "Raté : vous tombez de trois mètres",
+         "flow": {
+          "kind": "test",
+          "test": {
+           "skill": {
+            "id": "escalade"
+           },
+           "difficulty": "facile",
+           "stake": {
+            "authored": "Monter Petipois jusqu’à la grande corniche ; raté, vous tombez tous les deux."
+           }
+          },
+          "reussite": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "moveEntity",
+              "id": {
+               "id": "petipois"
+              },
+              "to": {
+               "x": 17,
+               "y": 6
+              }
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "transition",
+              "scene": {
+               "id": "skeggi-scarp"
+              },
+              "entry": "grande-corniche"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "la-grande-corniche"
+              },
+              "speakerId": {
+               "id": "elfe"
+              }
+             }
+            }
+           ]
+          },
+          "echec": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "fall",
+              "target": "heros",
+              "metres": 3
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "petipois-tombe"
+              },
+              "speakerId": {
+               "id": "petipois"
+              }
+             }
+            }
+           ]
+          }
+         }
+        },
+        {
+         "id": "m3",
+         "label": "« Faisons un feu. Elle verra la fumée, elle descendra. »",
+         "note": "Il ne vous paiera qu’une couronne",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "elfe_descendue"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "elfe"
+             },
+             "to": {
+              "x": 18,
+              "y": 14
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "pegase"
+             },
+             "to": {
+              "x": 20,
+              "y": 14
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "startDialogue",
+             "dialogue": {
+              "id": "le-feu"
+             },
+             "speakerId": {
+              "id": "elfe"
+             }
+            }
+           }
+          ]
+         }
+        },
+        {
+         "id": "m9",
+         "label": "« Une autre fois. »"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "la-grande-corniche",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Une Elfe est assise au bord du vide. Derrière elle, un cheval blanc replie ses ailes.*\n\n« Tu es venu », dit-elle à Petipois. « Je ne pensais pas. Bon. Parlons. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "Rester à côté et écouter.",
+         "next": {
+          "id": "secret"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "Les laisser parler seuls.",
+         "next": {
+          "id": "seuls"
+         }
+        }
+       ]
+      },
+      {
+       "id": "secret",
+       "desc": "*Petipois parle tout bas.*\n\n« Mon pays veut quitter l’Empire. L’Empereur enverra des soldats. Il nous faut des cavaliers dans le ciel. »\n\n« Ça vous coûtera très cher », répond l’Elfe.\n\n*Puis ils vous regardent tous les deux.*",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Je n’ai rien entendu. »",
+         "note": "Trois couronnes, et ils vous croient",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "moot_su"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 720
+               },
+               "groupe": true
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "px",
+               "amount": 25
+              }
+             ]
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "fin"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« L’Empereur paierait cher pour savoir ça. »",
+         "note": "Cinq couronnes, et Petipois ne vous le pardonnera pas",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "moot_su"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "moot_paye"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 1200
+               },
+               "groupe": true
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "px",
+               "amount": 25
+              }
+             ]
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "fin-chere"
+         }
+        }
+       ]
+      },
+      {
+       "id": "seuls",
+       "desc": "*Ils parlent longtemps. À la fin, l’Elfe lui serre la main. Elle doit se baisser beaucoup.*\n\n« C’est fait ! » dit Petipois. « Voilà votre argent. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Merci. »",
+         "note": "Deux couronnes",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 480
+               },
+               "groupe": true
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "px",
+               "amount": 25
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "elfe_vue"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "le-halfling"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "elfe"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "pegase"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "petipois"
+             },
+             "to": {
+              "x": 17,
+              "y": 14
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "transition",
+             "scene": {
+              "id": "skeggi-scarp"
+             },
+             "entry": "pied"
+            }
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "id": "fin",
+       "desc": "*L’Elfe monte sur son cheval. Il saute dans le vide, puis il ouvre les ailes.*\n\n« Je préfère les poneys », dit Petipois.",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "Le ramener en bas.",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "elfe_vue"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "le-halfling"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "elfe"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "pegase"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "petipois"
+             },
+             "to": {
+              "x": 17,
+              "y": 14
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "transition",
+             "scene": {
+              "id": "skeggi-scarp"
+             },
+             "entry": "pied"
+            }
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "id": "fin-chere",
+       "desc": "*Petipois vide sa bourse dans votre main, pièce par pièce. L’Elfe monte sur son cheval.*\n\n« La prochaine fois, je choisirai un endroit encore plus haut », dit-elle.",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "La regarder partir.",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "elfe_vue"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "le-halfling"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "elfe"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "pegase"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "petipois"
+             },
+             "to": {
+              "x": 17,
+              "y": 14
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "transition",
+             "scene": {
+              "id": "skeggi-scarp"
+             },
+             "entry": "pied"
+            }
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "le-feu",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Le feu fume beaucoup. Un cheval blanc se pose à côté, et une Elfe en descend.*\n\n« J’avais dit en haut », dit-elle.\n\n« En haut, il y a des oiseaux qui mordent », répond Petipois.",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "Rester à côté et écouter.",
+         "next": {
+          "id": "secret"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "Les laisser parler seuls.",
+         "next": {
+          "id": "seuls"
+         }
+        }
+       ]
+      },
+      {
+       "id": "secret",
+       "desc": "*Petipois parle tout bas.*\n\n« Mon pays veut quitter l’Empire. L’Empereur enverra des soldats. Il nous faut des cavaliers dans le ciel. »\n\n« Ça vous coûtera très cher », répond l’Elfe.\n\n*Puis ils vous regardent tous les deux.*",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Je n’ai rien entendu. »",
+         "note": "Deux couronnes, et ils vous croient",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "moot_su"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 480
+               },
+               "groupe": true
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "px",
+               "amount": 25
+              }
+             ]
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "fin"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« L’Empereur paierait cher pour savoir ça. »",
+         "note": "Cinq couronnes, et Petipois ne vous le pardonnera pas",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "moot_su"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "moot_paye"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 1200
+               },
+               "groupe": true
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "px",
+               "amount": 25
+              }
+             ]
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "fin-chere"
+         }
+        }
+       ]
+      },
+      {
+       "id": "seuls",
+       "desc": "*Ils parlent longtemps. À la fin, l’Elfe lui serre la main. Elle doit se baisser beaucoup.*\n\n« C’est fait ! » dit Petipois. « Voilà votre argent. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Merci. »",
+         "note": "Une couronne",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 240
+               },
+               "groupe": true
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "px",
+               "amount": 25
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "elfe_vue"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "le-halfling"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "elfe"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "pegase"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "petipois"
+             },
+             "to": {
+              "x": 17,
+              "y": 14
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "transition",
+             "scene": {
+              "id": "skeggi-scarp"
+             },
+             "entry": "pied"
+            }
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "id": "fin",
+       "desc": "*L’Elfe monte sur son cheval. Il saute dans le vide, puis il ouvre les ailes.*\n\n« Je préfère les poneys », dit Petipois.",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "Le ramener en bas.",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "elfe_vue"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "le-halfling"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "elfe"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "pegase"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "petipois"
+             },
+             "to": {
+              "x": 17,
+              "y": 14
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "transition",
+             "scene": {
+              "id": "skeggi-scarp"
+             },
+             "entry": "pied"
+            }
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "id": "fin-chere",
+       "desc": "*Petipois vide sa bourse dans votre main, pièce par pièce. L’Elfe monte sur son cheval.*\n\n« La prochaine fois, je choisirai un endroit encore plus haut », dit-elle.",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "La regarder partir.",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "elfe_vue"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "le-halfling"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "elfe"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "pegase"
+             },
+             "remove": true
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "moveEntity",
+             "id": {
+              "id": "petipois"
+             },
+             "to": {
+              "x": 17,
+              "y": 14
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "transition",
+             "scene": {
+              "id": "skeggi-scarp"
+             },
+             "entry": "pied"
+            }
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ]
     }
    ],
    "triggers": [],
@@ -69941,6 +71398,10 @@
     "pied": {
      "x": 14,
      "y": 14
+    },
+    "grande-corniche": {
+     "x": 17,
+     "y": 5
     }
    },
    "zoneJouable": {
@@ -78096,6 +79557,46 @@
          }
         },
         {
+         "id": "r-moot",
+         "label": "« Un Halfling et une Elfe préparent une guerre, en haut de l’Escarpe. »",
+         "when": {
+          "kind": "flag",
+          "expr": "moot_su,!moot_conte"
+         },
+         "note": "Cinq pistoles, mais Petipois saura que c’est vous",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "moot_conte"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 60
+               },
+               "groupe": true
+              }
+             ]
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "moot"
+         }
+        },
+        {
          "id": "r-genre",
          "label": "« Quel genre d’histoire vous faut-il ? »",
          "next": {
@@ -78193,6 +79694,16 @@
           "id": "accueil"
          }
         },
+        {
+         "id": "r9",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "moot",
+       "desc": "« Un Halfling ? Une guerre ? » Il rit si fort que ses chapeaux tombent. « Personne ne va me croire. Tant mieux, ça se vendra bien. »",
+       "choix": [
         {
          "id": "r9",
          "label": "S’éloigner."
@@ -102122,7 +103633,7 @@
     "region": {
      "id": "territoire-de-pahuax"
     },
-    "prose": "The smallest settlements are little more than camps. These semi-permanent villages consist of one cohort living in simple huts close to their spawning pool. Led by a Skink chief, they maintain a loose affiliation with a temple-city and concern themselves chiefly with hunting and foraging. Skink camps provide scouts to monitor the jungle over a wide area. The braves hunt and tether great reptiles which they lead to the city as tribute. An example is Huank'haxa, a small hunting camp near Spektazuma, where the Skinks hunt giant beetles and bats.",
+    "prose": "Des huttes rondes autour d’un bassin. Des Skinks lèvent la tête, tous en même temps. Personne ne crie.",
     "source": {
      "book": "lustria",
      "page": 156,

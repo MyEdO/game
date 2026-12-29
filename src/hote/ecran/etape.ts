@@ -16,7 +16,6 @@ import {
   porteurEnVue,
   humanizeLevee,
   opRow,
-  libelleDeLUnite,
 } from '../../noyau/index';
 import type { Catalogue, EtapeDeConvalescence, FaitApplique, EntreeDuJournal, Jeu } from '../../noyau/index';
 import { avecSigne } from '../../lib/avecSigne';
@@ -35,7 +34,7 @@ import {
   texteDesSoupcons,
   tonDeLEntree,
 } from '../journal';
-import { ligne, puce, entite } from '../elements';
+import { ligne, puce, puceDElan, entite } from '../elements';
 import type { Element, Puce, Ton } from '../elements';
 import { LIBELLE_DE_PRIVATION } from './finDuCombat';
 
@@ -97,7 +96,7 @@ export function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, to
   switch (f.genre) {
     case 'localisation': return puce(`${cle}/localisation`, t('ecran.critique.localisation'), locationLabel(f.valeur, porteurParId(etat, f.cible)?.bodyShape), null, ton);
     case 'blessures': return puce(`${cle}/blessures/${i}`, t('ecran.jauge.blessures'), avecSigne(f.valeur), null, ton);
-    case 'avantage': return puce(`${cle}/avantage/${i}`, libelleDeLUnite('nom', undefined, f.unite), avecSigne(f.valeur), null, ton);
+    case 'avantage': return puceDElan(`${cle}/avantage/${i}`, f.unite, avecSigne(f.valeur), ton);
     case 'etat': return puce(`${cle}/etat/${f.id}/${i}`, conditionLabel(f.id), avecSigne(f.valeur), null, ton);
     case 'psychologie': return 'trauma' in f
       ? puce(`${cle}/psychologie/${f.trauma}/${i}`, t('rf.nightmaresLabel'), avecSigne(f.valeur), null, ton)

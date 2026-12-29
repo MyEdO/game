@@ -55,18 +55,23 @@ function besoinsDe(d: DepartEnVue, cat: Catalogue): BesoinDeLaRoute[] {
   const de = (...sortes: PreparatifEnVue['sorte'][]) => d.preparatifs.filter((p) => sortes.includes(p.sorte));
   const ou = (p: PreparatifEnVue): string | null => (p.refus && humanizeRefus(p.refus, cat)) || null;
   const besoin = (id: 'manger' | 'soigner' | 'dormir', ps: readonly PreparatifEnVue[], dit: string): BesoinDeLaRoute[] => {
-    const absents = manquants(ps), refus = id !== 'dormir' && absents.length === 1 && !absents[0].achat ? ou(absents[0]) : null;
+    const absents = manquants(ps);
     return ps.length ? [{
-      id, nom: t(`ecran.depart.${id}`), icone: ps[0].icone, couvert: !absents.length, dit: refus ? `${dit} ${refus}.` : dit, manque: t(`ecran.depart.manque.${id}`), gestes: achats(absents),
+      id, nom: t(`ecran.depart.${id}`), icone: ps[0].icone, couvert: !absents.length, dit, manque: t(`ecran.depart.manque.${id}`), gestes: achats(absents),
     }] : [];
+  };
+  /** `dit`, et la raison du seul `ps` absent qui ne s'achète pas. */
+  const avecSaRaison = (dit: string, ps: readonly PreparatifEnVue[]): string => {
+    const absents = manquants(ps), refus = absents.length === 1 && !absents[0].achat ? ou(absents[0]) : null;
+    return refus ? `${dit} ${refus}.` : dit;
   };
   const [vivres, camp, soin, guides] = [de('vivres'), de('abri', 'couchage', 'vetement'), de('pansement'), de('carte', 'orientation')];
   const absents = manquants(camp).map((p) => [enPhrase(nomDuPreparatif(p)), ou(p)].flatMap((x, i) => (x ? [i ? `(${enPhrase(x)})` : x] : [])).join(' '));
   const route = d.postes.filter((p) => p.activite === null);
   const guide = [...new Set(route.flatMap((p) => p.qui))];
   return [
-    ...besoin('manger', vivres, ditDesVivres(d)),
-    ...besoin('soigner', soin, manquants(soin).length ? t('ecran.depart.soigner.non', { present: soin[0].present, requis: soin[0].requis }) : t('ecran.depart.soigner.oui')),
+    ...besoin('manger', vivres, avecSaRaison(ditDesVivres(d), vivres)),
+    ...besoin('soigner', soin, avecSaRaison(manquants(soin).length ? t('ecran.depart.soigner.non', { present: soin[0].present, requis: soin[0].requis }) : t('ecran.depart.soigner.oui'), soin)),
     ...besoin('dormir', camp, absents.length ? t('ecran.depart.dormir.non', { liste: listeEt(absents) }) : t('ecran.depart.dormir.oui')),
     ...(route.length ? [{
       id: 'route', nom: t('ecran.depart.route'), icone: 'voyage/boussole', couvert: guide.length > 0,

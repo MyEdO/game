@@ -18,6 +18,7 @@ import { bourseBrass } from '../engine/bourse';
 import { catalogueDu } from '../engine/catalogueDu';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { estUnBien, faitsDe, type Applique } from '../engine/faits';
+import { effectiveChar } from '../engine/characteristics';
 import { isOutOfAction } from '../engine/conditions';
 import { refusHorsDEtatDAgir } from './refusDuTour';
 import { entreeDeDonnee, entreeDePiste, type EntreeDuJournal, type FaitDuTour, type RaisonDuRefus } from '../engine/journal';
@@ -753,8 +754,12 @@ export interface FouilleEnVue {
   close: boolean;
   /** `test` : la Compétence du Test et les chances de ce héros, en pour cent ; `null` sans jet. */
   gestes: (GesteFermable & { heros: string; test: { libelle: string; chances: number } | null })[];
-  combat: (GesteFermable & { engages: number; adversaires: { creature: string; nom: string; nombre: number }[] }) | null;
+  /** `rapport` : la force des adversaires sur celle des engagés (`forceAuCombat`). */
+  combat: (GesteFermable & { engages: number; adversaires: { creature: string; nom: string; nombre: number }[]; rapport: number }) | null;
 }
+
+/** La force d'un combattant en première lecture : ses Blessures restantes par sa Capacité de Combat. Valeur maison. */
+const forceAuCombat = (blessures: number | null | undefined, capacite: number | null | undefined): number => (blessures ?? 0) * (capacite ?? 0);
 
 /** Le site où se tient le groupe : sa rangée, les règles que ses fouilles désignent (défenses et butin, #5274 A2), la
  *  piste déclarée et les fouilles de la rangée. */
@@ -776,13 +781,16 @@ function testDuFouilleur(s: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant, de
 }
 
 function actionEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, def: ActivityDef, rangee?: RangeeDeSite): FouilleEnVue {
+  const cat = catalogueDu(s), engages = engagesDuGroupe(s);
   return {
     activite: def.id, nom: def.label, jours: def.jours ?? 0, repetable: !!rangee?.repetable, surPiste: !!rangee?.surPiste,
     close: !!s.site?.closes.includes(def.id),
     gestes: s.party.map((h) => ({ heros: h.id, test: testDuFouilleur(s, h, def), geste: { verbe: 'fouillerLeSite', args: [h.id, def.id] }, refus: refusDeLaTenue(compagnieTenante(s, h.id)) ?? refusDeFouillerLeSite(s, h.id, def.id) })),
     combat: def.adversaires && placeDeLaGarde(plateauDeLaGarde(s)) ? {
-      engages: engagesDuGroupe(s).length,
-      adversaires: def.adversaires.map(({ id, count: nombre }) => ({ creature: id, nom: refLabel('creatures', { id }, undefined, catalogueDu(s)), nombre })),
+      engages: engages.length,
+      adversaires: def.adversaires.map(({ id, count: nombre }) => ({ creature: id, nom: refLabel('creatures', { id }, undefined, cat), nombre })),
+      rapport: def.adversaires.reduce((n, { id, count }) => { const c = entreeDe('creatures', id, cat)?.char; return n + count * forceAuCombat(c?.B, c?.['capacite-de-combat']); }, 0)
+        / Math.max(1, engages.reduce((n, h) => n + forceAuCombat(h.wounds.current, effectiveChar(h, 'capacite-de-combat', cat)), 0)),
       geste: { verbe: 'affronterLaGarde', args: [def.id] }, refus: refusDAffronterLaGarde(s, def.id),
     } : null,
   };

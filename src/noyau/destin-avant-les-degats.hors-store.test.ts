@@ -48,6 +48,7 @@ describe('« How Did That Miss? » avant les Dégâts : CRB 025 l.25 ; CRB 076 l
     expect(res.hit, 'chemin : la touche').toBe(true);
     expect(banc.getState().pendingFateSave, 'la fenêtre s’ouvre avant les Dégâts').toMatchObject({ heroId: H.id, source: 'avantLesDegats' });
     expect(issuesOuvertes(banc)).toEqual(['eviter', 'accepter']);
+    expect(OUVERTS_DU_CHOIX.destin.issue(banc.getState(), undefined, banc.getState().catalogue).courant, 'rien ne se dépense sans le dire').toBe('accepter');
     expect(H.wounds.current, 'rien d’écrit avant le choix').toBe(12);
     banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
     const h = vivant(banc, H.id);

@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { jouerLesGestesAttendus } from '../../../src/hote/rencontre';
 import { enScene } from '../../../src/hote/enScene';
+import { t } from '../../../src/i18n';
 import type { Jeu } from '../../../src/hote/elements';
 import { entreeDe, flowFromEffects, idDeLieuSchema, intentionDuClicDExploration, lieuDuGroupe, porteursEnVue } from '../../../src/noyau';
 import { echoppesDuLieu, servicesDuLieu } from '../../../src/noyau/lieuFlow';
@@ -313,6 +314,14 @@ describe('la première heure à Skeggi', () => {
     j.o.partie.envoyer({ type: 'fouillerLeSite', args: [berta.id, 'eviter-les-guetteurs'] } as never);
     j.sansDecision(null);
     expect(s().pendingCascade?.participants[0]?.actorId).toBe(berta.id);
+  }), 120000);
+
+  it('à Pahuax, un combat que le groupe n’a guère de chances de gagner le dit avant qu’il ne l’engage (MyEdO/game#7967)', () => avec(PRETS[0].id, (j, s) => {
+    const { flow } = conteur(j, s, 'envie_riche');
+    flow({ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: 'pahuax' } } }] } as never);
+    j.o.partie.envoyer({ type: 'entrerAuSite', args: [] } as never);
+    const note = () => enScene(s())!.conversation?.reponses.find((r) => r.id === 'eviter-les-guetteurs/combat')?.note;
+    expect(note()).toBe(t('ecran.enScene.danger.perdu'));
   }), 120000);
 
   it.each([['r1', 'deux rations'], ['r2', 'une journée à tirer la corde']])('à Pahuax, Gisella montre au groupe comment passer derrière les guetteurs, contre %s : %s (MyEdO/game#7967)', (reponse) => avec(PRETS[0].id, (j, s) => {
