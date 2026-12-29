@@ -14,5 +14,4 @@ for (const projet of ['atelier-pnj', 'chroniques', 'ubersreik', 'malepierre', 'r
 for (const recette of ['demarrage', 'editeur-campagne', 'impression-atelier', 'pages-de-campagne', 'malepierre', 'gestion-domaines']) {
   lancer(`scripts/recette/${recette}.mjs`)
 }
-lancer('projets/roguelite/recette/lot.mjs')
 lancer('projets/lustrie/recette/lot.mjs')

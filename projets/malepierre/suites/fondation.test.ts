@@ -5,10 +5,12 @@ import { francTireur } from '../../../src/engine/gages';
 import {
   bourseDeLaCompagnie,
   candidatsOfferts,
+  chefDeBande,
   compagnieParId,
   entreeDe,
   ficheDuCombattant,
   formatMoney,
+  lieutenantsDe,
   membresDeLaCompagnieDuGroupe,
   placeDuHeros,
   fromBrass,
@@ -216,15 +218,16 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     expect([etat().creation !== null, joueur.refusDuJeu(renvoi)]).toEqual([true, t('ecran.groupe.refus.creationEnCours')]);
   });
 
-  it('le chef renvoyé, trois autres s’offrent ; engagé, le suivant mène la bande et reçoit sa richesse (#5202)', () => {
+  it('le chef renvoyé, trois autres s’offrent ; engagé, le suivant mène la bande et reçoit sa richesse ; sa première recrue est son lieutenant, à gages (#5202)', () => {
     const { joueur, etat, jouer, chef } = fonder('bande-de-mordheim');
     chef();
     const [premier] = etat().party;
     jouer({ type: NOM_DE_VERBE.renvoyerLeHeros, args: [premier!.id] });
     expect([etat().party, prets(joueur).length]).toEqual([[], 3]);
     chef();
-    for (let i = 0; i < 3; i++) jouer(candidatsOfferts(etat()).find((c) => c.refus === null)!.engagement);
-    const [second, , , recrue] = etat().party;
-    expect([second!.patron, recrue!.patron, !!recrue!.gages]).toEqual([undefined, second!.id, true]);
+    // Un candidat peut partir avec son avance (AA 09 l.465).
+    while (etat().party.length < 2) jouer(candidatsOfferts(etat()).find((c) => c.refus === null)!.engagement);
+    const [second, recrue] = etat().party;
+    expect([chefDeBande(etat(), etat().compagnieDuGroupe)?.id, lieutenantsDe(etat(), etat().compagnieDuGroupe).map((h) => h.id), !!recrue!.gages]).toEqual([second!.id, [recrue!.id], true]);
   });
 });

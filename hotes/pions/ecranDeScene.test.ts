@@ -275,8 +275,8 @@ it('la page du groupe se pose devant la scène assombrie : ses membres debout, c
   expect(racine.classList.contains('en-fond')).toBe(true);
   expect([...racine.querySelectorAll<HTMLElement>('.gs-compagnon')].map((el) => [el.dataset.membreEnScene, el.getAttribute('aria-pressed')])).toEqual([['h1', 'false'], ['h2', 'true']]);
   expect(racine.querySelector('div.gs-ligne.tenu')!.textContent).toBe('Guet de BrunoVoir venir');
-  expect([...racine.querySelectorAll<HTMLDetailsElement>('.gs-famille')].map((f) => [f.open, f.querySelector('p')?.textContent ?? null, [...f.querySelectorAll('.gs-ligne')].map((r) => r.textContent)]), 'les rôles par famille, l’effet qu’ils partagent écrit une fois, le refus en clair').toEqual([
-    [true, null, ['Guet de BrunoVoir venir']], [false, null, ['PisterAucun gibier ici']], [false, 'Progresser', ['Nage', 'Chant']],
+  expect([...racine.querySelectorAll<HTMLDetailsElement>('.gs-famille')].map((f) => [f.open, f.querySelector('p')?.textContent ?? null, [...f.querySelectorAll<HTMLElement>('.gs-ligne')].map((r) => [r.textContent, r.dataset.bulle].filter(Boolean).join(' : '))]), 'les rôles par famille, l’effet qu’ils partagent écrit une fois, le refus au survol').toEqual([
+    [true, null, ['Guet de BrunoVoir venir']], [false, null, ['Pister : Aucun gibier ici']], [false, 'Progresser', ['Nage', 'Chant']],
   ]);
   // Une fenêtre fermée laisse le focus à sa vue vide : la page du fond garde ses touches ; une fenêtre ouverte garde les siennes.
   const outil = racine.querySelector<HTMLElement>('.gs-compagnie button')!;

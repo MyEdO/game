@@ -28,10 +28,10 @@ import { quandDuMonde } from './projection';
 type Partie = Jeu & { readonly catalogue?: Catalogue };
 
 const ORDRES = {
-  embusquer: { nom: 'ecran.carte.embusquer', precision: 'ecran.voyage.embusquer.effet' },
-  reperer: { nom: 'ecran.carte.reperer', precision: 'ecran.voyage.approche.effet' },
-  infiltrer: { nom: 'ecran.carte.infiltrer', precision: 'ecran.voyage.approche.effet' },
-} as const satisfies Record<TrajetEnVue['ordres'][number]['ordre'], { nom: string; precision: string }>;
+  embusquer: { nom: 'ecran.carte.embusquer', dit: 'ecran.voyage.embusquer.effet' },
+  reperer: { nom: 'ecran.carte.reperer', dit: 'ecran.voyage.approche.effet' },
+  infiltrer: { nom: 'ecran.carte.infiltrer', dit: 'ecran.voyage.approche.effet' },
+} as const satisfies Record<TrajetEnVue['ordres'][number]['ordre'], { nom: string; dit: string }>;
 
 const enSuite = (dits: readonly (string | null)[]): string => dits.filter(Boolean).join(t('ecran.separateur'));
 const joursDits = (jours: number): string => (jours > 1 ? t('ecran.carte.jours', { n: jours, s: pluriel(jours) }) : t('ecran.voyage.moinsDUnJour'));
@@ -43,12 +43,9 @@ export function lieuxVoisins(s: Partie): Set<string> {
   const ici = lieuDuGroupe(s);
   return new Set(ici ? trajetsDepuis(s, s.worldMap!, ici).map((x) => x.destination) : []);
 }
-/** Le geste `g` d'un mode est le départ `j` : même route et même mode, sans allure ni rythme choisis quand il se prépare. */
-const memeDepart = (g: { verbe: string; args: readonly unknown[] }, j: JeuDeLHote): boolean => {
-  if (!('type' in j) || j.type !== g.verbe) return false;
-  const [route, mode, , conduite] = g.args;
-  return j.type === 'ouvrirLesPreparatifs' ? conduite === undefined && route === j.args[0] && mode === j.args[1] : JSON.stringify(j.args) === JSON.stringify(g.args);
-};
+/** Le geste `g` d'un mode est le départ `j` : le même verbe, et tout ce que `g` précise. */
+const memeDepart = (g: { verbe: string; args: readonly unknown[] }, j: JeuDeLHote): boolean =>
+  'type' in j && j.type === g.verbe && g.args.every((a, i) => JSON.stringify(a) === JSON.stringify(j.args[i]));
 
 /** Ce qui s'ordonne au lieu `l`, vu d'un autre : s'y rendre, au plus court ou autrement, ce qui se donne au bout de la route qui y mène, y envoyer un éclaireur, suivre chaque bande que l'on y sait et que l'on peut suivre, entrer
  *  au plan de sa ville. */
@@ -62,10 +59,10 @@ function gestesDuLieu(s: Partie, monde: PlanMisEnPage, l: LieuMisEnPage, eclaire
       id: `mode/${i}`, nom: nomDuMode(m), precision: enSuite([m.jours === null ? null : joursDits(m.jours), m.prix && t('ecran.enScene.prixDuPassage', { prix: argentEnMots(m.prix) })]),
       refus: humanizeRefus(m.refus, cat), semaine: true, jeu: jeuDe(m.geste),
     })),
-    ...(trajet?.ordres ?? []).map((o) => ({ id: o.ordre, nom: t(ORDRES[o.ordre].nom), precision: t(ORDRES[o.ordre].precision), refus: humanizeRefus(o.refus, cat), semaine: true, jeu: jeuDe(o.geste) })),
+    ...(trajet?.ordres ?? []).map((o) => ({ id: o.ordre, nom: t(ORDRES[o.ordre].nom), dit: t(ORDRES[o.ordre].dit), refus: humanizeRefus(o.refus, cat), semaine: true, jeu: jeuDe(o.geste) })),
     ...eclaireurEtPistes(s, eclaireur, bandesAuLieu(s, monde, id).ici, 'voyage', cat),
-    ...(l.ville ? [{ id: 'ville', nom: t('ecran.voyage.planDeLaVille'), precision: '', refus: null, semaine: false, jeu: jeuDe(l.ville) }] : []),
-    ...(monde.ville ? [{ id: 'monde', nom: t('ecran.voyage.touteLaCarte'), precision: '', refus: null, semaine: false, jeu: jeuDe(monde.ville.sortie) }] : []),
+    ...(l.ville ? [{ id: 'ville', nom: t('ecran.voyage.planDeLaVille'), refus: null, semaine: false, jeu: jeuDe(l.ville) }] : []),
+    ...(monde.ville ? [{ id: 'monde', nom: t('ecran.voyage.touteLaCarte'), refus: null, semaine: false, jeu: jeuDe(monde.ville.sortie) }] : []),
   ];
 }
 

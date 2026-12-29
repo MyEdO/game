@@ -50,13 +50,16 @@ function grouper<T>(entrees: readonly T[], cle: (e: T) => string): [string, T[]]
 const ARMES_DU_SOLDAT = { 'arme-simple': true, 'pistolet-ogre': true, pistolet: true } as const;
 
 /** Chaque race de rendu, en homme et en femme : un statbloc nu sous l'espèce de la race ; puis en homme, en `soldat` au
- *  Niveau 1 sur la créature `humain`, sa dotation comprise, avec les armes de `ARMES_DU_SOLDAT`. */
+ *  Niveau 1 sur la créature `humain`, sa dotation comprise, avec les armes de `ARMES_DU_SOLDAT` et le Talent qui les
+ *  manie par paires. */
 function races(cat: Catalogue): SectionDeLaGalerie {
   const liste = collectionDuCatalogue('raceAppearance', cat);
+  /** L'espèce de même id que la race, sinon un humain dessiné sous elle. */
+  const apparence = (id: string) => (entreeDe('planDeBestiaire', id, cat) ? { species: id } : { species: 'humain', rendu: { id } });
   const sansCarriere = liste.flatMap((r) => SEXES.map(([sex, mot]) =>
-    pion(`${r.id}-${mot}`, `${r.label} (${mot})`, { statblock: { type: 'statblock', label: r.label, char: {} }, appearance: { species: r.id, sex } }, cat)));
+    pion(`${r.id}-${mot}`, `${r.label} (${mot})`, { statblock: { type: 'statblock', label: r.label, char: {} }, appearance: { ...apparence(r.id), sex } }, cat)));
   const enSoldat = liste.map((r) =>
-    pion(`${r.id}-soldat`, `${r.label} (soldat)`, { creature: { id: 'humain' }, appearance: { species: r.id, sex: 'M' }, carrieres: { soldat: 1 }, inventaire: ARMES_DU_SOLDAT }, cat));
+    pion(`${r.id}-soldat`, `${r.label} (soldat)`, { creature: { id: 'humain' }, appearance: { ...apparence(r.id), sex: 'M' }, carrieres: { soldat: 1 }, inventaire: ARMES_DU_SOLDAT, combat: { talents: [{ id: 'maniement-de-deux-armes' }] } }, cat));
   return { id: 'races', titre: 'Races de rendu', camp: 'heros', groupes: [{ titre: 'Sans carrière', pions: sansCarriere }, { titre: 'En soldat', pions: enSoldat }] };
 }
 

@@ -2,10 +2,10 @@
  *  chaque chose qu'une fois, quand elle arrive. */
 import type { Bulle, Guide, IssueDeLaSemaineZero, NiveauAChoisir } from '../../src/hote/guide';
 import { garanti } from '../../src/lib/garanti';
-import { PRETES, sceneDuPaquet, type NIVEAUX } from './contenu';
+import { habitantDuPaquet, PRETES, type NIVEAUX } from './contenu';
 import { prologue } from './prologue';
 
-const hedda = garanti(sceneDuPaquet('bourg').entities.find((e) => e.id === 'hedda'), 'hedda', 'recruteuse du bourg');
+const hedda = habitantDuPaquet('bourg', 'hedda');
 
 /** Une fenêtre de jet où le joueur se défend. */
 const DEFENSE = '[data-id*="#reaction/"]';
@@ -35,20 +35,20 @@ const BULLES: Bulle[] = [
 ];
 
 const LES_NIVEAUX: (NiveauAChoisir & { id: keyof typeof NIVEAUX })[] = [
-  { id: 'decouverte', nom: 'Découverte', devise: 'Pour apprendre sans tout perdre.', gravure: 'moment-camp', change: [
+  { id: 'decouverte', nom: 'Découverte', gravure: 'moment-camp', change: [
     { nom: 'Rivaux', valeur: 'sans leur élite' }, { nom: 'Vos lieutenants', valeur: 'blessés, jamais tués' }, { nom: 'Attaques contre vous', valeur: 'après la semaine 3' },
   ] },
-  { id: 'aventure', nom: 'Aventure', devise: 'Le jeu tel qu’il a été pensé.', gravure: 'moment-cite', change: [
+  { id: 'aventure', nom: 'Aventure', gravure: 'moment-cite', change: [
     { nom: 'Rivaux', valeur: 'au complet' }, { nom: 'Vos lieutenants', valeur: 'peuvent mourir' }, { nom: 'Attaques contre vous', valeur: 'à tout moment' },
   ] },
-  { id: 'cite-maudite', nom: 'Cité maudite', devise: 'Pour qui connaît déjà les ruines.', gravure: 'ruine-corrompue', change: [
+  { id: 'cite-maudite', nom: 'Cité maudite', gravure: 'ruine-corrompue', change: [
     { nom: 'Rivaux', valeur: 'plus nombreux' }, { nom: 'Vos lieutenants', valeur: 'peuvent mourir' }, { nom: 'Bourse de départ', valeur: 'réduite', auDepart: true },
   ] },
 ];
 
 /** Ce que Hedda conseille à qui a mené ses gens. */
 function conseiller(issue: IssueDeLaSemaineZero | null): ReturnType<Guide['conseiller']> {
-  if (!issue) return { niveau: 'aventure', dit: 'Je ne vous ai pas vu vous battre. Si vous débutez, prenez Découverte.' };
+  if (!issue) return { niveau: 'aventure', dit: 'Je ne vous ai pas vu vous battre. Si vous débutez, prenez Découverte. On en change quand on veut.' };
   if (!issue.pris && issue.morts === PRETES) return { niveau: 'decouverte', dit: 'Personne n’est revenu. Mordheim ne pardonne pas, mais Découverte vous laissera le temps d’apprendre.' };
   if (!issue.pris) return { niveau: 'decouverte', dit: 'Mes gens ont reculé. Rien de grave, tout le monde y passe. Commencez par Découverte.' };
   if (issue.morts) return { niveau: 'decouverte', dit: `Le quartier est pris, mais ${issue.morts > 1 ? `${issue.morts} de mes gens n’en reviendront pas` : 'un de mes gens n’en reviendra pas'}. Commencez par Découverte.` };

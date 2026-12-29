@@ -73,7 +73,7 @@ function lesPrisonniers({ tous, vu, sorts, nombre, deGarde, garde }: Gardes, voi
       ...(un ? [] : [puce('hommes', t('ecran.prisonniers.captifs'), vu.nombre.toLocaleString('fr'))]), puce('siens', t('ecran.prisonniers.siens'), siensDits(vu)), ...(un ? [depuis(vu)] : []),
       ...(deTrop > 0 ? [ligne('avis/garde', deTrop === 1 ? t('ecran.prisonniers.unDeTrop') : t('ecran.prisonniers.deTrop', { n: deTrop }), 'alerte')] : []),
       voies(t(un ? 'ecran.prisonniers.sonSort' : 'ecran.prisonniers.leurSort'), [
-        { id: 'rancon', nom: t('ecran.prisonniers.rancon'), geste: sorts.rancon, exige: t('ecran.prisonniers.ranconExige'), prix: argent(vu.valeur), aide: t('ecran.prisonniers.ranconAide') },
+        { id: 'rancon', nom: t('ecran.prisonniers.rancon'), geste: sorts.rancon, prix: argent(vu.valeur), aide: t('ecran.prisonniers.ranconAide') },
         {
           id: 'echange', nom: t(un ? 'ecran.prisonniers.lEchanger' : 'ecran.prisonniers.lesEchanger'), geste: echange, prix: echange.contre ? nomDit(echange.contre) : '',
           exige: echange.contre ? t('ecran.prisonniers.echangeExige', { nom: nomDit(echange.contre) }) : '', aide: t('ecran.prisonniers.echangeAide'), ...(echange.contre ? {} : { ferme: t('ecran.prisonniers.sansEchange') }),
@@ -83,8 +83,8 @@ function lesPrisonniers({ tous, vu, sorts, nombre, deGarde, garde }: Gardes, voi
           exige: enrolement.hommes === null ? t('ecran.prisonniers.enrolerExige') : t('ecran.prisonniers.enrolerDesHommes', { n: enrolement.hommes, s: pluriel(enrolement.hommes) }),
           prix: enrolement.chance === null || enrolement.contre === null ? '' : t('ecran.prisonniers.contre', { n: enrolement.chance, m: enrolement.contre }),
         },
-        ...(justice ? [{ id: 'justice', nom: t('ecran.prisonniers.livrer'), geste: justice, exige: t('ecran.prisonniers.livrerExige'), prix: vu.prime === null ? '' : argent(vu.prime), aide: t('ecran.prisonniers.livrerAide') }] : []),
-        { id: 'liberation', nom: t(un ? 'ecran.prisonniers.leRelacher' : 'ecran.prisonniers.lesRelacher'), geste: sorts.liberation, exige: t('ecran.prisonniers.relacherExige'), prix: t('ecran.prisonniers.rien') },
+        ...(justice ? [{ id: 'justice', nom: t('ecran.prisonniers.livrer'), geste: justice, prix: vu.prime === null ? '' : argent(vu.prime), aide: t('ecran.prisonniers.livrerAide') }] : []),
+        { id: 'liberation', nom: t(un ? 'ecran.prisonniers.leRelacher' : 'ecran.prisonniers.lesRelacher'), geste: sorts.liberation, aide: t('ecran.prisonniers.relacherAide') },
       ]),
     ] },
   };
@@ -96,8 +96,8 @@ function lesSiens({ tous, vu, recours, nombre }: Siens, voies: Voies, difficulte
   const chez = (c: Vu) => (c.gardien === null ? null : t('ecran.prisonniers.auxMainsDe', { gardien: enTete(sansArticle(c.gardien)) }));
   return {
     debout: tous.map((c) => debout(c, chez(c), c.id === vu.id)),
-    feuille: { titre: nomDit(vu), sous: suite(chez(vu), nombre > 1 ? compte('nombreDesSiens', nombre) : null), note: renvoi === null ? undefined : t('ecran.prisonniers.noteDesSiens', { jours: compte('jours', renvoi) }), blocs: [
-      puce('ou', t('ecran.prisonniers.ou'), vu.lieu), depuis(vu),
+    feuille: { titre: nomDit(vu), sous: suite(chez(vu), nombre > 1 ? compte('nombreDesSiens', nombre) : null), blocs: [
+      puce('ou', t('ecran.prisonniers.ou'), vu.lieu), depuis(vu), ...(renvoi === null ? [] : [puce('renvoi', t('ecran.prisonniers.libreDans'), compte('jours', renvoi))]),
       voies(t(un ? 'ecran.prisonniers.leReprendre' : 'ecran.prisonniers.lesReprendre'), [
         { id: 'rachat', nom: t('ecran.prisonniers.payer'), geste: recours.rachat, exige: t(evasion ? 'ecran.prisonniers.payerExige' : 'ecran.prisonniers.payerDesVotres'), prix: argent(vu.valeur) },
         {

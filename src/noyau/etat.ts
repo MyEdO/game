@@ -296,11 +296,15 @@ export interface BattleState {
    *  sa seule garde, `maybeRunEnemyTurn` son seul point de reprise (`combat/passageDuTour.ts`). Porté par `battle` : il naît
    *  et meurt avec le combat. */
   tourEnCours?: TourEnCours;
-  /** Les tireurs déjà passés de la boucle des Tirs rapides de l'IA (`runPreemptShots`) que le Destin suspend, repris par
-   *  `reprendreLesTirsRapides`. LDB 11 l.97-103 ; LDB 17 l.29-32 */
-  tirsRapidesSuspendus?: string[];
+  /** La boucle des Tirs rapides de l'IA en cours (`runPreemptShots`, repris par `reprendreLesTirsRapides`) : les tireurs déjà
+   *  passés, le dernier étant celui qui tire. LDB 11 l.97-103 ; LDB 17 l.29-32 */
+  tirsRapides?: string[];
   /** Les Actions de plus déjà prises ce Tour (`prendreLActionDePlus`). ADE II 04 l.238 */
   actionsDePlus?: number;
+  /** L'une d'elles a été achetée à la réserve d'Avantage (`acheterUneAction`). AA 11 l.38 */
+  actionAchetee?: true;
+  /** Les États infligés par Coup tordu ce combat : `<auteur>><cible>` et leurs ids. AA 11 l.35 */
+  coupsTordus?: Readonly<Record<string, readonly string[]>>;
   /** La file des Actions jouées hors du tour, par rang d'Initiative : une entrée, une Action, sans Mouvement ni déclencheur de
    *  tour. `reprise` : celui après qui le tour reprend, posé tant que la première entrée se joue, `null` quand nul ne le précède ;
    *  `mort` : celle qui se constate une fois l'Action jouée. VDM 04 l.349 ; VDM 09 l.500 */

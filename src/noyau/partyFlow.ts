@@ -148,6 +148,7 @@ import { blessuresReconciliees } from '../engine/characteristics';
 import {
   add,
   fromBrass,
+  montantAuPct,
   toMoney,
   Money,
   toBrass,
@@ -1993,11 +1994,18 @@ function payerLAvanceDesGages(get: Get, set: Set, heros: Combatant, avance: Avan
 const compagnieDeLEntree = (s: Pick<Jeu, 'compagnieDuGroupe'>, entree: EntreeDuRecrute): IdDeCompagnie =>
   (entree.ou === 'groupe' ? s.compagnieDuGroupe : entree.compagnie);
 
-/** La richesse de départ (`richesseDeDepartDeCompagnie`) que la compagnie `compagnie` verse à sa recrue, si elle la doit
+/** La richesse de départ d'une compagnie de la faction `faction` : celle que le jeu déclare (`richesseDeDepartDeCompagnie`), à
+ *  la variation de la faction (`richesseDeDepartPct`) ; `null` pour un jeu qui n'en déclare pas. MyEdO/game#5215 */
+export function richesseDeDepartDe(s: Pick<Jeu, 'richesseDeDepartDeCompagnie'> & CatalogueDeLaPartie, faction: string | undefined): Money | null {
+  const pct = entreeDe('factions', faction, s.catalogue)?.richesseDeDepartPct;
+  return s.richesseDeDepartDeCompagnie && pct ? fromBrass(montantAuPct(toBrass(s.richesseDeDepartDeCompagnie), pct)) : s.richesseDeDepartDeCompagnie;
+}
+
+/** La richesse de départ (`richesseDeDepartDe`) que la compagnie `compagnie` verse à sa recrue, si elle la doit
  *  encore (`Compagnie.richesseVersee`) ; rien sinon, ni au groupe qu'une origine lance, parti avec la seule bourse de son héros.
  *  MyEdO/game#5202 ; MyEdO/game#7827 */
-function richesseDeLaCompagnie(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'campaignNarratif' | 'richesseDeDepartDeCompagnie'>, compagnie: IdDeCompagnie): { montant: Money; compagnie: IdDeCompagnie } | undefined {
-  const montant = s.richesseDeDepartDeCompagnie;
+function richesseDeLaCompagnie(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'campaignNarratif' | 'richesseDeDepartDeCompagnie'> & CatalogueDeLaPartie, compagnie: IdDeCompagnie): { montant: Money; compagnie: IdDeCompagnie } | undefined {
+  const montant = richesseDeDepartDe(s, compagnieParId(s, compagnie)?.faction);
   if (compagnie === s.compagnieDuGroupe && s.campaignNarratif?.origines?.length) return undefined;
   return montant && !compagnieParId(s, compagnie)?.richesseVersee ? { montant, compagnie } : undefined;
 }

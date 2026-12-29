@@ -795,6 +795,46 @@
       "id": "parade"
      }
     ]
+   },
+   "griffes-de-poing": {
+    "price": {
+     "gold": 7,
+     "silver": 0,
+     "brass": 0
+    },
+    "horsCommerce": true
+   },
+   "pistolet-a-malepierre": {
+    "price": {
+     "gold": 7,
+     "silver": 0,
+     "brass": 0
+    },
+    "horsCommerce": true
+   },
+   "poudre-et-balles-en-malepierre": {
+    "price": {
+     "gold": 0,
+     "silver": 10,
+     "brass": 0
+    },
+    "horsCommerce": true
+   },
+   "etoile-de-malepierre": {
+    "price": {
+     "gold": 3,
+     "silver": 0,
+     "brass": 0
+    },
+    "horsCommerce": true
+   },
+   "boulet-et-chaine": {
+    "price": {
+     "gold": 3,
+     "silver": 0,
+     "brass": 0
+    },
+    "horsCommerce": true
    }
   },
   "lieuxServices": {
@@ -911,6 +951,21 @@
      },
      {
       "id": "gantelet-a-pointes"
+     }
+    ]
+   }
+  },
+  "plansDeCarriere": {
+   "repurgateur": {
+    "aLEngagement": [
+     {
+      "op": "grantPsychTrait",
+      "psychType": {
+       "id": "haine"
+      },
+      "target": {
+       "id": "lanceurs-de-sorts"
+      }
      }
     ]
    }
@@ -2049,6 +2104,28 @@
      "elfe-sylvain"
     ],
     "effectifMax": 15,
+    "tenues": {
+     "soldat": {
+      "id": "livree-de-marienburg"
+     },
+     "soldat-5e": {
+      "id": "livree-de-marienburg"
+     },
+     "duelliste": {
+      "id": "livree-de-marienburg"
+     },
+     "duelliste-5e": {
+      "id": "livree-de-marienburg"
+     }
+    },
+    "livree": {
+     "vet1": {
+      "id": "tissu-azur"
+     },
+     "vet2": {
+      "id": "tissu-ecru"
+     }
+    },
     "champDeLEcu": "#dccfa6",
     "embleme": {
      "id": "couronne-de-manann"
@@ -2120,7 +2197,8 @@
       },
       "attitude": "hostile"
      }
-    ]
+    ],
+    "richesseDeDepartPct": 20
    },
    {
     "id": "morts-vivants",
@@ -4716,7 +4794,8 @@
     "talents": [],
     "grantGroups": [
      "cultiste",
-     "humain"
+     "humain",
+     "possedes"
     ],
     "source": {
      "book": "livre-de-base",
@@ -4901,7 +4980,8 @@
       "id": "magie-mineure"
      },
      {
-      "id": "magie-des-arcanes"
+      "id": "magie-des-arcanes",
+      "spec": "ruse"
      },
      {
       "id": "seconde-vue"
@@ -5121,6 +5201,114 @@
   ],
   "garde-robe.json": [
    {
+    "id": "livree-de-marienburg",
+    "type": "garde-robe",
+    "label": "Livrée de Marienburg",
+    "kind": "tenue",
+    "variantesPieces": {
+     "bottes": {
+      "id": "bottes-a-revers"
+     },
+     "pourpoint": {
+      "id": "pourpoint-a-creves"
+     },
+     "haut-de-chausses": {
+      "id": "haut-de-chausses-mi-parti"
+     }
+    }
+   },
+   {
+    "id": "tenue-livree-de-marienburg",
+    "type": "garde-robe",
+    "label": "Livrée de Marienburg",
+    "kind": "ensemble",
+    "habille": {
+     "id": "livree-de-marienburg",
+     "type": "tenue"
+    },
+    "pieces": [
+     "chemise",
+     "pourpoint",
+     "haut-de-chausses",
+     "bottes",
+     "gants",
+     "cape",
+     "beret",
+     "plumet",
+     "ceinture",
+     "fraise",
+     "insigne"
+    ]
+   },
+   {
+    "id": "habit-de-matriarche-de-sigmar",
+    "type": "garde-robe",
+    "label": "Habit de Matriarche de Sigmar",
+    "kind": "tenue",
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-cramoisi"
+     },
+     "vet2": {
+      "id": "tissu-ecru"
+     }
+    }
+   },
+   {
+    "id": "tenue-habit-de-matriarche-de-sigmar",
+    "type": "garde-robe",
+    "label": "Habit de Matriarche de Sigmar",
+    "kind": "ensemble",
+    "habille": {
+     "id": "habit-de-matriarche-de-sigmar",
+     "type": "tenue"
+    },
+    "pieces": [
+     "robe",
+     "cape",
+     "braconniere",
+     "ceinture",
+     "parchemins-de-ceinture",
+     "plastron-consacre",
+     "epaulieres-consacrees",
+     "sceau-de-cire",
+     "bandeau"
+    ]
+   },
+   {
+    "id": "habit-d-augure-de-sigmar",
+    "type": "garde-robe",
+    "label": "Habit d’Augure de Sigmar",
+    "kind": "tenue",
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-ecru"
+     },
+     "vet2": {
+      "id": "tissu-cramoisi"
+     }
+    }
+   },
+   {
+    "id": "tenue-habit-d-augure-de-sigmar",
+    "type": "garde-robe",
+    "label": "Habit d’Augure de Sigmar",
+    "kind": "ensemble",
+    "habille": {
+     "id": "habit-d-augure-de-sigmar",
+     "type": "tenue"
+    },
+    "pieces": [
+     "robe",
+     "capuche",
+     "mantelet",
+     "ceinture",
+     "insigne",
+     "ruban",
+     "bandeau-sur-les-yeux"
+    ]
+   },
+   {
     "id": "habit-de-soeur-de-sigmar",
     "type": "garde-robe",
     "label": "Habit de Sœur de Sigmar",
@@ -5178,71 +5366,6 @@
      "ceinture",
      "insigne",
      "bottes"
-    ]
-   },
-   {
-    "id": "habit-de-matriarche-de-sigmar",
-    "type": "garde-robe",
-    "label": "Habit de Matriarche de Sigmar",
-    "kind": "tenue",
-    "couleurs": {
-     "vet1": {
-      "id": "tissu-rouge"
-     },
-     "vet2": {
-      "id": "tissu-ecru"
-     }
-    }
-   },
-   {
-    "id": "tenue-habit-de-matriarche-de-sigmar",
-    "type": "garde-robe",
-    "label": "Habit de Matriarche de Sigmar",
-    "kind": "ensemble",
-    "habille": {
-     "id": "habit-de-matriarche-de-sigmar",
-     "type": "tenue"
-    },
-    "pieces": [
-     "robe",
-     "cape",
-     "epaulieres",
-     "ceinture",
-     "sceau-de-cire",
-     "insigne",
-     "bandeau",
-     "parchemins-de-ceinture"
-    ]
-   },
-   {
-    "id": "habit-d-augure-de-sigmar",
-    "type": "garde-robe",
-    "label": "Habit d’Augure de Sigmar",
-    "kind": "tenue",
-    "couleurs": {
-     "vet1": {
-      "id": "tissu-ecru"
-     },
-     "vet2": {
-      "id": "tissu-rouge"
-     }
-    }
-   },
-   {
-    "id": "tenue-habit-d-augure-de-sigmar",
-    "type": "garde-robe",
-    "label": "Habit d’Augure de Sigmar",
-    "kind": "ensemble",
-    "habille": {
-     "id": "habit-d-augure-de-sigmar",
-     "type": "tenue"
-    },
-    "pieces": [
-     "robe",
-     "ceinture",
-     "insigne",
-     "capuche",
-     "bandeau-sur-les-yeux"
     ]
    }
   ],
@@ -7343,7 +7466,8 @@
       "id": "coude-a-coude"
      },
      {
-      "id": "bon-marcheur"
+      "id": "bon-marcheur",
+      "spec": "regions-boisees"
      }
     ],
     "trappings": [
@@ -13848,6 +13972,140 @@
     }
    },
    {
+    "id": "superieure-des-soeurs-de-sigmar",
+    "type": "plans-de-carriere",
+    "label": "Sœur supérieure de Sigmar",
+    "maison": "Plan de la recrue superieure-des-soeurs-de-sigmar de la campagne de Mordheim, MyEdO/game#5215",
+    "carriere": {
+     "id": "pretre-guerrier"
+    },
+    "talents": {
+     "1": [
+      {
+       "id": "beni",
+       "spec": "sigmar"
+      }
+     ],
+     "2": [
+      {
+       "id": "invocation"
+      }
+     ],
+     "3": [
+      {
+       "id": "coeur-vaillant"
+      }
+     ],
+     "4": [
+      {
+       "id": "haine-sacree"
+      }
+     ]
+    },
+    "skills": {
+     "1": [
+      {
+       "id": "corps-a-corps"
+      },
+      {
+       "id": "priere"
+      },
+      {
+       "id": "esquive"
+      }
+     ],
+     "2": [
+      {
+       "id": "corps-a-corps"
+      },
+      {
+       "id": "priere"
+      },
+      {
+       "id": "esquive"
+      }
+     ],
+     "3": [
+      {
+       "id": "corps-a-corps"
+      },
+      {
+       "id": "priere"
+      },
+      {
+       "id": "perception"
+      }
+     ],
+     "4": [
+      {
+       "id": "corps-a-corps"
+      },
+      {
+       "id": "priere"
+      },
+      {
+       "id": "esquive"
+      }
+     ]
+    },
+    "characteristics": {
+     "1": [
+      "capacite-de-combat",
+      "force-mentale"
+     ],
+     "2": [
+      "capacite-de-combat",
+      "force"
+     ],
+     "3": [
+      "capacite-de-combat",
+      "endurance"
+     ],
+     "4": [
+      "capacite-de-combat",
+      "force-mentale"
+     ]
+    },
+    "equipement": {
+     "1": [
+      {
+       "id": "marteau-de-sigmar"
+      },
+      {
+       "id": "bouclier"
+      },
+      {
+       "id": "justaucorps-de-cuir"
+      },
+      {
+       "id": "symbole-religieux"
+      }
+     ],
+     "2": [
+      {
+       "id": "plastron"
+      }
+     ],
+     "3": [
+      {
+       "id": "heaume"
+      },
+      {
+       "id": "brassards"
+      }
+     ],
+     "4": [
+      {
+       "id": "jambieres-d-acier"
+      },
+      {
+       "id": "bouclier-grand"
+      }
+     ]
+    },
+    "titre": "Sœur supérieure"
+   },
+   {
     "id": "matriarche-des-soeurs-de-sigmar",
     "type": "plans-de-carriere",
     "label": "Matriarche des Sœurs de Sigmar",
@@ -13888,6 +14146,9 @@
       },
       {
        "id": "esquive"
+      },
+      {
+       "id": "commandement"
       }
      ],
      "2": [
@@ -14118,7 +14379,8 @@
        "id": "potion-de-guerison"
       }
      ]
-    }
+    },
+    "titre": "Sœur de Sigmar"
    },
    {
     "id": "augure-des-soeurs-de-sigmar",
@@ -14806,7 +15068,15 @@
        "id": "symbole-religieux"
       }
      ]
-    }
+    },
+    "aLEngagement": [
+     {
+      "op": "grantTrait",
+      "trait": {
+       "id": "immunite-psychologique"
+      }
+     }
+    ]
    },
    {
     "id": "arquebusier",
@@ -15744,6 +16014,9 @@
       },
       {
        "id": "esquive"
+      },
+      {
+       "id": "commandement"
       }
      ],
      "4": [
@@ -15883,6 +16156,9 @@
       },
       {
        "id": "resistance"
+      },
+      {
+       "id": "commandement"
       }
      ],
      "4": [
@@ -15953,7 +16229,18 @@
       }
      ]
     },
-    "titre": "Capitaine"
+    "titre": "Capitaine",
+    "aLEngagement": [
+     {
+      "op": "grantPsychTrait",
+      "psychType": {
+       "id": "haine"
+      },
+      "target": {
+       "id": "lanceurs-de-sorts"
+      }
+     }
+    ]
    },
    {
     "id": "sorcier-du-chaos",
@@ -16008,6 +16295,9 @@
       },
       {
        "id": "esquive"
+      },
+      {
+       "id": "commandement"
       }
      ],
      "3": [
@@ -16682,6 +16972,9 @@
       },
       {
        "id": "esquive"
+      },
+      {
+       "id": "commandement"
       }
      ],
      "4": [
@@ -17629,6 +17922,9 @@
       },
       {
        "id": "esquive"
+      },
+      {
+       "id": "commandement"
       }
      ],
      "2": [
@@ -18241,6 +18537,9 @@
       },
       {
        "id": "esquive"
+      },
+      {
+       "id": "commandement"
       }
      ],
      "2": [
@@ -20041,7 +20340,12 @@
      "jambieres-en-gromril"
     ],
     "bargainSkill": 45,
-    "maison": "Assortiment et prix d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+    "maison": "Assortiment et prix d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 290,
+     "note": "LDB 59 l.15-50"
+    }
    },
    {
     "id": "armurier-des-corbeaux",
@@ -20101,7 +20405,12 @@
      "fleche"
     ],
     "bargainSkill": 45,
-    "maison": "Assortiment et prix d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+    "maison": "Assortiment et prix d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 290,
+     "note": "LDB 59 l.15-50"
+    }
    },
    {
     "id": "poudrier",
@@ -20137,7 +20446,12 @@
      "bombe-incendiaire"
     ],
     "bargainSkill": 45,
-    "maison": "Assortiment et prix d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+    "maison": "Assortiment et prix d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 290,
+     "note": "LDB 59 l.15-50"
+    }
    },
    {
     "id": "piegeur",
@@ -20172,7 +20486,12 @@
     ],
     "resaleRate": 0.5,
     "bargainSkill": 45,
-    "maison": "Assortiment et prix d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+    "maison": "Assortiment et prix d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 290,
+     "note": "LDB 59 l.15-50"
+    }
    },
    {
     "id": "empoisonneur",
@@ -20192,7 +20511,12 @@
     ],
     "resaleRate": 0.5,
     "bargainSkill": 45,
-    "maison": "Assortiment et prix d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+    "maison": "Assortiment et prix d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 290,
+     "note": "LDB 59 l.15-50"
+    }
    },
    {
     "id": "receleur",
@@ -20216,7 +20540,12 @@
      "hache-de-lancer-naine"
     ],
     "bargainSkill": 45,
-    "maison": "Assortiment et prix d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+    "maison": "Assortiment et prix d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 290,
+     "note": "LDB 59 l.15-50"
+    }
    },
    {
     "id": "contrebandier-des-elfes",
@@ -20242,7 +20571,12 @@
     ],
     "resaleRate": 0.5,
     "bargainSkill": 45,
-    "maison": "Assortiment et prix d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+    "maison": "Assortiment et prix d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 290,
+     "note": "LDB 59 l.15-50"
+    }
    },
    {
     "id": "libraire-des-ruines",
@@ -20263,7 +20597,304 @@
     ],
     "resaleRate": 0.5,
     "bargainSkill": 45,
-    "maison": "Assortiment et prix d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+    "maison": "Assortiment et prix d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 290,
+     "note": "LDB 59 l.15-50"
+    }
+   },
+   {
+    "id": "forge-du-cloitre",
+    "type": "merchants",
+    "label": "Forge du cloître",
+    "categorie": {
+     "categories": [
+      "melee",
+      "distance",
+      "ammunition",
+      "armor",
+      "trapping"
+     ]
+    },
+    "rayon": [
+     "dague",
+     "massue",
+     "arme-simple",
+     "marteau-de-sigmar",
+     "fouet-d-acier",
+     "fleau",
+     "marteau-de-guerre",
+     "fronde",
+     "projectile-de-pierre",
+     "bille-de-plomb",
+     "bouclier-targe",
+     "bouclier",
+     "calotte-de-cuir",
+     "veste-de-cuir",
+     "jambieres-en-cuir",
+     "justaucorps-de-cuir",
+     "plastron-de-cuir",
+     "livre-saint"
+    ],
+    "resaleRate": 0.5,
+    "bargainSkill": 45,
+    "maison": "Assortiment d’une bande de Mordheim et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 290,
+     "note": "LDB 59 l.15-50"
+    }
+   },
+   {
+    "id": "forge-du-gibet",
+    "type": "merchants",
+    "label": "Forge du gibet",
+    "categorie": {
+     "categories": [
+      "melee",
+      "distance",
+      "ammunition",
+      "armor",
+      "trapping"
+     ]
+    },
+    "rayon": [
+     "dague",
+     "massue",
+     "arme-simple",
+     "fleau",
+     "fer-a-braise",
+     "arbalete",
+     "arbalete-de-poing",
+     "carreau",
+     "pistolet",
+     "balle-et-poudre",
+     "bouclier-targe",
+     "bouclier",
+     "calotte-de-cuir",
+     "veste-de-cuir",
+     "jambieres-en-cuir",
+     "justaucorps-de-cuir",
+     "plastron-de-cuir",
+     "marteau-des-sorcieres"
+    ],
+    "resaleRate": 0.5,
+    "bargainSkill": 45,
+    "maison": "Assortiment d’une bande de Mordheim et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 290,
+     "note": "LDB 59 l.15-50"
+    }
+   },
+   {
+    "id": "forge-du-terrier",
+    "type": "merchants",
+    "label": "Forge du terrier",
+    "categorie": {
+     "categories": [
+      "melee",
+      "distance",
+      "ammunition",
+      "armor",
+      "trapping"
+     ]
+    },
+    "rayon": [
+     "dague",
+     "arme-simple",
+     "lance",
+     "griffes-de-poing",
+     "lame-suintante",
+     "couteau-de-lancer",
+     "etoile-de-malepierre",
+     "fronde",
+     "projectile-de-pierre",
+     "bille-de-plomb",
+     "pistolet-a-malepierre",
+     "poudre-et-balles-en-malepierre",
+     "bouclier-targe",
+     "bouclier",
+     "calotte-de-cuir",
+     "veste-de-cuir",
+     "jambieres-en-cuir",
+     "justaucorps-de-cuir",
+     "plastron-de-cuir"
+    ],
+    "resaleRate": 0.5,
+    "bargainSkill": 45,
+    "maison": "Assortiment d’une bande de Mordheim et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 290,
+     "note": "LDB 59 l.15-50"
+    }
+   },
+   {
+    "id": "forge-de-la-cale",
+    "type": "merchants",
+    "label": "Forge de la cale",
+    "categorie": {
+     "categories": [
+      "melee",
+      "distance",
+      "ammunition",
+      "armor",
+      "trapping"
+     ]
+    },
+    "rayon": [
+     "baton-de-combat",
+     "dague",
+     "massue",
+     "arme-simple",
+     "lance",
+     "fleau",
+     "arc-court",
+     "arc",
+     "fleche",
+     "bouclier-targe",
+     "bouclier",
+     "calotte-de-cuir",
+     "veste-de-cuir",
+     "jambieres-en-cuir",
+     "justaucorps-de-cuir",
+     "plastron-de-cuir"
+    ],
+    "resaleRate": 0.5,
+    "bargainSkill": 45,
+    "maison": "Assortiment d’une bande de Mordheim et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 290,
+     "note": "LDB 59 l.15-50"
+    }
+   },
+   {
+    "id": "atelier-de-marienburg",
+    "type": "merchants",
+    "label": "Atelier de Marienburg",
+    "categorie": {
+     "categories": [
+      "melee",
+      "distance",
+      "ammunition",
+      "armor",
+      "trapping"
+     ]
+    },
+    "rayon": [
+     "dague",
+     "massue",
+     "arme-simple",
+     "lance",
+     "rapiere",
+     "main-gauche",
+     "arc-court",
+     "arc",
+     "fleche",
+     "fronde",
+     "projectile-de-pierre",
+     "carreau",
+     "balle-et-poudre",
+     "bouclier-targe",
+     "bouclier",
+     "calotte-de-cuir",
+     "veste-de-cuir",
+     "jambieres-en-cuir",
+     "justaucorps-de-cuir",
+     "plastron-de-cuir",
+     "habit-de-soie-de-cathay"
+    ],
+    "resaleRate": 0.5,
+    "bargainSkill": 45,
+    "maison": "Assortiment d’une bande de Mordheim et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 290,
+     "note": "LDB 59 l.15-50"
+    }
+   },
+   {
+    "id": "forge-froide",
+    "type": "merchants",
+    "label": "Forge froide",
+    "categorie": {
+     "categories": [
+      "melee",
+      "distance",
+      "ammunition",
+      "armor",
+      "trapping"
+     ]
+    },
+    "rayon": [
+     "baton-de-combat",
+     "dague",
+     "massue",
+     "arme-simple",
+     "lance",
+     "arc-court",
+     "arc",
+     "fleche",
+     "bouclier-targe",
+     "bouclier",
+     "calotte-de-cuir",
+     "veste-de-cuir",
+     "jambieres-en-cuir",
+     "justaucorps-de-cuir",
+     "plastron-de-cuir",
+     "livre-des-morts"
+    ],
+    "resaleRate": 0.5,
+    "bargainSkill": 45,
+    "maison": "Assortiment d’une bande de Mordheim et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 290,
+     "note": "LDB 59 l.15-50"
+    }
+   },
+   {
+    "id": "ferraille-orque",
+    "type": "merchants",
+    "label": "Ferraille orque",
+    "categorie": {
+     "categories": [
+      "melee",
+      "distance",
+      "ammunition",
+      "armor",
+      "trapping"
+     ]
+    },
+    "rayon": [
+     "dague",
+     "massue",
+     "arme-simple",
+     "lance",
+     "boulet-et-chaine",
+     "arc-court",
+     "arc",
+     "fleche",
+     "bouclier-targe",
+     "bouclier",
+     "calotte-de-cuir",
+     "veste-de-cuir",
+     "jambieres-en-cuir",
+     "justaucorps-de-cuir",
+     "plastron-de-cuir",
+     "champignons-de-folie"
+    ],
+    "resaleRate": 0.5,
+    "bargainSkill": 45,
+    "maison": "Assortiment d’une bande de Mordheim et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 290,
+     "note": "LDB 59 l.15-50"
+    }
    }
   ],
   "lieux-services.json": [
@@ -20298,8 +20929,7 @@
     ],
     "ateliers": [
      "atelier-forgeron"
-    ],
-    "maison": "Boutique d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+    ]
    },
    {
     "id": "forge-des-corbeaux",
@@ -20332,8 +20962,7 @@
     ],
     "ateliers": [
      "atelier-forgeron"
-    ],
-    "maison": "Boutique d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+    ]
    },
    {
     "id": "magasin-de-poudre",
@@ -20360,8 +20989,7 @@
        "minutes": 0
       }
      }
-    ],
-    "maison": "Boutique d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+    ]
    },
    {
     "id": "atelier-de-pieges",
@@ -20388,8 +21016,7 @@
        "minutes": 0
       }
      }
-    ],
-    "maison": "Boutique d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+    ]
    },
    {
     "id": "empoisonneuse",
@@ -20419,8 +21046,7 @@
     ],
     "ateliers": [
      "atelier-apothicaire"
-    ],
-    "maison": "Boutique d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+    ]
    },
    {
     "id": "receleur",
@@ -20447,8 +21073,7 @@
        "minutes": 0
       }
      }
-    ],
-    "maison": "Boutique d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+    ]
    },
    {
     "id": "pieces-elfiques",
@@ -20478,8 +21103,7 @@
     ],
     "ateliers": [
      "atelier-apothicaire"
-    ],
-    "maison": "Boutique d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+    ]
    },
    {
     "id": "cabinet-de-l-erudit",
@@ -20509,8 +21133,238 @@
     ],
     "ateliers": [
      "atelier-apothicaire"
+    ]
+   },
+   {
+    "id": "forge-du-cloitre",
+    "type": "lieux-services",
+    "label": "Forge du cloître",
+    "desc": "marteaux de Sigmar, fouets d’acier, livres saints",
+    "metier": "Forgeron",
+    "metierF": "Forgeronne",
+    "icon": "objet/arme",
+    "merchantArchetype": {
+     "id": "forge-du-cloitre"
+    },
+    "backdrop": {
+     "id": "forge"
+    },
+    "offres": [
+     {
+      "id": "entrer",
+      "flow": {
+       "kind": "effet",
+       "effet": {
+        "type": "ouvrirLEtablissement",
+        "ecran": "boutique"
+       }
+      },
+      "temps": {
+       "minutes": 0
+      }
+     }
     ],
-    "maison": "Boutique d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215."
+    "ateliers": [
+     "atelier-forgeron"
+    ]
+   },
+   {
+    "id": "forge-du-gibet",
+    "type": "lieux-services",
+    "label": "Forge du gibet",
+    "desc": "fers à braise, arbalètes de poing, Marteau des sorcières",
+    "metier": "Forgeron",
+    "metierF": "Forgeronne",
+    "icon": "objet/arme",
+    "merchantArchetype": {
+     "id": "forge-du-gibet"
+    },
+    "backdrop": {
+     "id": "forge"
+    },
+    "offres": [
+     {
+      "id": "entrer",
+      "flow": {
+       "kind": "effet",
+       "effet": {
+        "type": "ouvrirLEtablissement",
+        "ecran": "boutique"
+       }
+      },
+      "temps": {
+       "minutes": 0
+      }
+     }
+    ],
+    "ateliers": [
+     "atelier-forgeron"
+    ]
+   },
+   {
+    "id": "forge-du-terrier",
+    "type": "lieux-services",
+    "label": "Forge du terrier",
+    "desc": "griffes, lames suintantes, pistolets à malepierre",
+    "metier": "Forgeron",
+    "metierF": "Forgeronne",
+    "icon": "objet/arme",
+    "merchantArchetype": {
+     "id": "forge-du-terrier"
+    },
+    "backdrop": {
+     "id": "forge"
+    },
+    "offres": [
+     {
+      "id": "entrer",
+      "flow": {
+       "kind": "effet",
+       "effet": {
+        "type": "ouvrirLEtablissement",
+        "ecran": "boutique"
+       }
+      },
+      "temps": {
+       "minutes": 0
+      }
+     }
+    ],
+    "ateliers": [
+     "atelier-forgeron"
+    ]
+   },
+   {
+    "id": "forge-de-la-cale",
+    "type": "lieux-services",
+    "label": "Forge de la cale",
+    "desc": "lances, fléaux et arcs",
+    "metier": "Forgeron",
+    "metierF": "Forgeronne",
+    "icon": "objet/arme",
+    "merchantArchetype": {
+     "id": "forge-de-la-cale"
+    },
+    "backdrop": {
+     "id": "forge"
+    },
+    "offres": [
+     {
+      "id": "entrer",
+      "flow": {
+       "kind": "effet",
+       "effet": {
+        "type": "ouvrirLEtablissement",
+        "ecran": "boutique"
+       }
+      },
+      "temps": {
+       "minutes": 0
+      }
+     }
+    ],
+    "ateliers": [
+     "atelier-forgeron"
+    ]
+   },
+   {
+    "id": "atelier-de-marienburg",
+    "type": "lieux-services",
+    "label": "Atelier de Marienburg",
+    "desc": "rapières, mains gauches, habits de soie",
+    "metier": "Forgeron",
+    "metierF": "Forgeronne",
+    "icon": "objet/arme",
+    "merchantArchetype": {
+     "id": "atelier-de-marienburg"
+    },
+    "backdrop": {
+     "id": "forge"
+    },
+    "offres": [
+     {
+      "id": "entrer",
+      "flow": {
+       "kind": "effet",
+       "effet": {
+        "type": "ouvrirLEtablissement",
+        "ecran": "boutique"
+       }
+      },
+      "temps": {
+       "minutes": 0
+      }
+     }
+    ],
+    "ateliers": [
+     "atelier-forgeron"
+    ]
+   },
+   {
+    "id": "forge-froide",
+    "type": "lieux-services",
+    "label": "Forge froide",
+    "desc": "lames rouillées, arcs, Livre des morts",
+    "metier": "Forgeron",
+    "metierF": "Forgeronne",
+    "icon": "objet/arme",
+    "merchantArchetype": {
+     "id": "forge-froide"
+    },
+    "backdrop": {
+     "id": "forge"
+    },
+    "offres": [
+     {
+      "id": "entrer",
+      "flow": {
+       "kind": "effet",
+       "effet": {
+        "type": "ouvrirLEtablissement",
+        "ecran": "boutique"
+       }
+      },
+      "temps": {
+       "minutes": 0
+      }
+     }
+    ],
+    "ateliers": [
+     "atelier-forgeron"
+    ]
+   },
+   {
+    "id": "ferraille-orque",
+    "type": "lieux-services",
+    "label": "Ferraille orque",
+    "desc": "boulets et chaînes, champignons de folie",
+    "metier": "Ferrailleur",
+    "metierF": "Ferrailleuse",
+    "icon": "objet/arme",
+    "merchantArchetype": {
+     "id": "ferraille-orque"
+    },
+    "backdrop": {
+     "id": "forge"
+    },
+    "offres": [
+     {
+      "id": "entrer",
+      "flow": {
+       "kind": "effet",
+       "effet": {
+        "type": "ouvrirLEtablissement",
+        "ecran": "boutique"
+       }
+      },
+      "temps": {
+       "minutes": 0
+      }
+     }
+    ],
+    "ateliers": [
+     "atelier-forgeron"
+    ]
    }
   ],
   "trappings.json": [
@@ -20770,7 +21624,7 @@
      }
     ],
     "price": {
-     "gold": 2,
+     "gold": 3,
      "silver": 0,
      "brass": 0
     },
@@ -20786,7 +21640,510 @@
     "rangement": {
      "id": "ceinture_g"
     },
+    "matiere": "metal",
+    "horsCommerce": true,
+    "contre": {
+     "onlyGroups": [
+      "mort-vivant",
+      "possedes"
+     ],
+     "damageBonus": 1
+    }
+   },
+   {
+    "id": "fouet-d-acier",
+    "type": "trappings",
+    "label": "Fouet d’acier",
+    "accord": "masculin",
+    "categorie": "melee",
+    "subType": {
+     "id": "base"
+    },
+    "enc": 1,
+    "availability": "commune",
+    "reach": "Longue",
+    "localisation": null,
+    "pa": null,
+    "damage": {
+     "plusBF": true,
+     "flat": 3
+    },
+    "qualities": [
+     {
+      "id": "a-enroulement"
+     }
+    ],
+    "price": {
+     "gold": 2,
+     "silver": 0,
+     "brass": 0
+    },
+    "horsCommerce": true,
+    "maison": "Arme de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 294,
+     "note": "Repère de l’Encombrement et des Dégâts, sans l’objet"
+    },
+    "effects": [
+     {
+      "trigger": "onCharged",
+      "on": "soi",
+      "flow": {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+         {
+          "op": "grantFreeAttack",
+          "weapon": "mainHand",
+          "when": "immediate",
+          "perChargerOncePerRound": true
+         }
+        ]
+       }
+      }
+     }
+    ],
+    "shape": {
+     "id": "fouet"
+    },
+    "rangement": {
+     "id": "ceinture_d"
+    },
     "matiere": "metal"
+   },
+   {
+    "id": "fer-a-braise",
+    "type": "trappings",
+    "label": "Fer à braise",
+    "accord": "masculin",
+    "categorie": "melee",
+    "subType": {
+     "id": "deux-mains"
+    },
+    "enc": 2,
+    "availability": "rare",
+    "reach": "Longue",
+    "localisation": null,
+    "pa": null,
+    "damage": {
+     "plusBF": true,
+     "flat": 5
+    },
+    "qualities": [],
+    "price": {
+     "gold": 7,
+     "silver": 0,
+     "brass": 0
+    },
+    "horsCommerce": true,
+    "maison": "Arme de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 294,
+     "note": "Repère de l’Encombrement et des Dégâts, sans l’objet"
+    },
+    "hands": 2,
+    "onHitEffects": [
+     {
+      "trigger": "onHit",
+      "on": "victime",
+      "flow": {
+       "kind": "test",
+       "test": {
+        "skill": {
+         "id": "athletisme"
+        },
+        "difficulty": "accessible",
+        "label": "Fer à braise"
+       },
+       "reussite": {
+        "kind": "sequence",
+        "etapes": []
+       },
+       "echec": {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "target",
+         "ops": [
+          {
+           "op": "condition",
+           "id": {
+            "id": "en-flammes"
+           }
+          }
+         ]
+        }
+       }
+      }
+     }
+    ],
+    "shape": {
+     "id": "marteau_guerre"
+    },
+    "rangement": {
+     "id": "dos"
+    },
+    "matiere": "metal"
+   },
+   {
+    "id": "lame-suintante",
+    "type": "trappings",
+    "label": "Lame suintante",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+     "id": "base"
+    },
+    "enc": 1,
+    "availability": "rare",
+    "reach": "Moyenne",
+    "localisation": null,
+    "pa": null,
+    "damage": {
+     "plusBF": true,
+     "flat": 4
+    },
+    "qualities": [],
+    "price": {
+     "gold": 10,
+     "silver": 0,
+     "brass": 0
+    },
+    "horsCommerce": true,
+    "maison": "Arme de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 294,
+     "note": "Repère de l’Encombrement et des Dégâts, sans l’objet"
+    },
+    "onHitEffects": [
+     {
+      "trigger": "onHit",
+      "on": "victime",
+      "flow": {
+       "kind": "si",
+       "condition": {
+        "kind": "woundsDealt",
+        "op": ">",
+        "value": 0
+       },
+       "alors": {
+        "kind": "test",
+        "test": {
+         "characteristic": "endurance",
+         "skill": {
+          "id": "resistance"
+         },
+         "difficulty": "complexe",
+         "when": {
+          "kind": "not",
+          "of": {
+           "kind": "has",
+           "who": "target",
+           "what": "immunity",
+           "ref": {
+            "id": "poison"
+           }
+          }
+         },
+         "menace": "poison"
+        },
+        "reussite": {
+         "kind": "sequence",
+         "etapes": []
+        },
+        "echec": {
+         "kind": "effet",
+         "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+           {
+            "op": "condition",
+            "id": {
+             "id": "empoisonne"
+            },
+            "value": 2
+           }
+          ]
+         }
+        }
+       }
+      }
+     }
+    ],
+    "shape": {
+     "id": "epee"
+    },
+    "rangement": {
+     "id": "ceinture_g"
+    },
+    "bladed": true,
+    "matiere": "metal"
+   },
+   {
+    "id": "livre-saint",
+    "type": "trappings",
+    "label": "Livre saint",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+     "id": "livres-et-documents"
+    },
+    "enc": 1,
+    "availability": "rare",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+     "gold": 20,
+     "silver": 0,
+     "brass": 0
+    },
+    "horsCommerce": true,
+    "maison": "Objet de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 304,
+     "note": "Repère de l’Encombrement, sans l’objet"
+    },
+    "shape": {
+     "id": "livre"
+    },
+    "passive": [
+     {
+      "op": "skillDRBonus",
+      "skill": {
+       "id": "priere"
+      },
+      "bonus": 1
+     }
+    ],
+    "matiere": "organique"
+   },
+   {
+    "id": "marteau-des-sorcieres",
+    "type": "trappings",
+    "label": "Marteau des sorcières",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+     "id": "livres-et-documents"
+    },
+    "enc": 1,
+    "availability": "rare",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+     "gold": 20,
+     "silver": 0,
+     "brass": 0
+    },
+    "horsCommerce": true,
+    "maison": "Objet de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 304,
+     "note": "Repère de l’Encombrement, sans l’objet"
+    },
+    "shape": {
+     "id": "livre"
+    },
+    "passive": [
+     {
+      "op": "grantPsychTrait",
+      "psychType": {
+       "id": "haine"
+      },
+      "target": {
+       "id": "ennemis-de-sigmar"
+      }
+     }
+    ],
+    "matiere": "organique"
+   },
+   {
+    "id": "livre-des-morts",
+    "type": "trappings",
+    "label": "Livre des morts",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+     "id": "livres-et-documents"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+     "gold": 40,
+     "silver": 0,
+     "brass": 0
+    },
+    "horsCommerce": true,
+    "maison": "Objet de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 304,
+     "note": "Repère de l’Encombrement, sans l’objet"
+    },
+    "shape": {
+     "id": "livre"
+    },
+    "passive": [
+     {
+      "op": "skillDRBonus",
+      "skill": {
+       "id": "focalisation"
+      },
+      "bonus": 1
+     }
+    ],
+    "matiere": "organique"
+   },
+   {
+    "id": "champignons-de-folie",
+    "type": "trappings",
+    "label": "Champignons de folie",
+    "accord": "masculinPluriel",
+    "categorie": "trapping",
+    "subType": {
+     "id": "drogues-et-poisons"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+     "gold": 5,
+     "silver": 0,
+     "brass": 0
+    },
+    "consumable": {
+     "kind": "effet",
+     "effet": {
+      "type": "ops",
+      "ops": [
+       {
+        "op": "charMod",
+        "characteristic": "force",
+        "mod": 10
+       },
+       {
+        "op": "attrMod",
+        "attr": "wounds",
+        "mod": 4,
+        "auTotal": true
+       },
+       {
+        "op": "grantTalent",
+        "talent": {
+         "id": "frenesie"
+        }
+       },
+       {
+        "op": "atExpiry",
+        "flow": {
+         "kind": "sequence",
+         "etapes": [
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "ops",
+            "ops": [
+             {
+              "op": "wounds",
+              "amount": {
+               "dice": {
+                "n": 1,
+                "sides": 10
+               }
+              },
+              "ignoreTB": true,
+              "ignoreAP": true
+             }
+            ]
+           }
+          },
+          {
+           "kind": "test",
+           "test": {
+            "skill": {
+             "id": "resistance"
+            },
+            "difficulty": "intermediaire",
+            "exceptGroups": [
+             "peau-verte"
+            ],
+            "label": "Bonnet de fou"
+           },
+           "reussite": {
+            "kind": "sequence",
+            "etapes": []
+           },
+           "echec": {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "ops": [
+              {
+               "op": "contractDisease",
+               "disease": {
+                "id": "infection-mineure"
+               }
+              }
+             ]
+            }
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    "consumableDuration": {
+     "minutes": {
+      "dice": {
+       "n": 2,
+       "sides": 10
+      }
+     }
+    },
+    "horsCommerce": true,
+    "maison": "Objet de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 306,
+     "note": "Repère de l’effet et du prix, sans l’objet"
+    }
+   }
+  ],
+  "groups.json": [
+   {
+    "id": "possedes",
+    "type": "groups",
+    "label": "Possédés",
+    "maison": "Groupe des Possédés de la campagne de Mordheim, MyEdO/game#5215",
+    "source": {
+     "book": "livre-de-base",
+     "page": 333
+    }
    }
   ]
  }

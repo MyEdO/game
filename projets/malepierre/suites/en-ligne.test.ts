@@ -186,6 +186,7 @@ describe('la partie en ligne de Malepierre (MyEdO/game#5325)', () => {
     entreeDeLAccueil(j.page(), 'jouer')!.click();
     await j.clic(`.rang-des-ecus [data-id="faction/${MORDHEIM}"]`);
     await j.clic(`.fonder [data-id="choisir/${MORDHEIM}"]:enabled`);
+    await j.clic('[data-geste="jouer-au-niveau"]');
     await j.fonder();
     await j.clic('[data-geste="commencer"]:enabled');
     expect([ecoutes().length > avant.length, await auTitre()], 'une partie ouverte en prend').toEqual([true, avant]);

@@ -196,7 +196,7 @@ function lesConstructions(lieu: Lieu, { chantier, debout, offres }: Construction
       sujets: familles.map(({ sert }) => ({ id: `sert/${sert}`, nom: t(`ecran.lieuTenu.sert.${sert}`), tenu: sert === vue!.sert })),
       blocs: vue ? [choix('voies', t('ecran.lieuTenu.aBatir'), vue.siennes.map((o): Bouton => {
         const effets = suite(compte('jours', o.jours), faitAuLieu(o));
-        return { ...geste(o.id, o.nom, o), page: entite(o.id, o.nom, []), presse: o === prise, exige: effets, detail: effets, prix: argent(o.prix) };
+        return { ...geste(o.id, o.nom, o), page: entite(o.id, o.nom, []), presse: o === prise, exige: effets, prix: argent(o.prix) };
       }))] : debout.map((c) => ligne(`bati/${c.id}`, suite(c.nom, faitAuLieu(c)))),
       gestes: prise ? [geste('batir', t('ecran.lieuTenu.batir', { nom: prise.nom }), prise)] : [], note: offres ? t('ecran.lieuTenu.noteDesConstructions') : undefined,
     },
@@ -220,12 +220,11 @@ function gestesEnvers({ caractere, parler, present, appel, debaucher, promouvoir
     },
     { id: 'present', nom: t('ecran.lieuTenu.present'), geste: present, exige: t(caractere === 'interet' ? 'ecran.lieuTenu.presentDouble' : 'ecran.lieuTenu.presentExige'), prix: formatMoney(present.prix), aide: t('ecran.lieuTenu.presentAide') },
     ...(appel ? [{
-      id: 'appel', nom: t('ecran.lieuTenu.appel'), geste: appel, condition: t(appel.refus ? 'ecran.lieuTenu.appelExige' : 'ecran.lieuTenu.appelRejoint'),
-      exige: t('ecran.lieuTenu.appelAide'), prix: appel.refus ? '' : compte('hommes', appel.hommes),
+      id: 'appel', nom: t('ecran.lieuTenu.appel'), geste: appel, aide: t('ecran.lieuTenu.appelAide'), prix: appel.refus ? '' : compte('hommes', appel.hommes),
     }] : []),
-    ...(debaucher ? [{ id: 'debaucher', nom: t('ecran.lieuTenu.debaucher'), geste: debaucher, exige: t('ecran.lieuTenu.debaucherExige'), prix: formatMoney(debaucher.prix), aide: t('ecran.lieuTenu.debaucherAide') }] : []),
+    ...(debaucher ? [{ id: 'debaucher', nom: t('ecran.lieuTenu.debaucher'), geste: debaucher, prix: formatMoney(debaucher.prix), aide: t('ecran.lieuTenu.debaucherAide') }] : []),
     ...(promouvoir ? [{
-      id: 'promouvoir', nom: t('ecran.lieuTenu.promouvoir'), geste: promouvoir, condition: t('ecran.lieuTenu.promouvoirExige'), exige: t('ecran.lieuTenu.promouvoirAide'),
+      id: 'promouvoir', nom: t('ecran.lieuTenu.promouvoir'), geste: promouvoir, aide: t('ecran.lieuTenu.promouvoirAide'),
       prix: promouvoir.vers ? t(`ecran.lieuTenu.poste.${promouvoir.vers}`) : '',
     }] : []),
     ...(relever ? [{

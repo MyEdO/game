@@ -164,7 +164,7 @@ export function chromeDuCombat(z: ZonesDuChrome, d: DessinsDeLHote, { pressee, c
   const armee = z['combat.avis']?.find((l) => l.id === 'finDeTourArmee');
   return [
     tour ? cadre(`${titreDuPanneau({ texte: MOTS.round(tour.round) })}${rubrique({ texte: tour.tour === null ? MOTS.debut : MOTS.tour(tour.tour, tour.tours) })}`, { fond: 'bois', attrs: `id="round" data-piece="round" ${place(CADRES.round)}` }) : '',
-    objectif ? `<p id="objectif" class="ombre" data-piece="objectif" ${place(CADRES.objectif)}>${esc(objectif.texte)}</p>` : '',
+    objectif ? `<p id="objectif" class="ombre" data-piece="objectif"${objectif.detail ? ` data-bulle="${esc(objectif.detail)}"` : ''} ${place(CADRES.objectif)}>${esc(objectif.texte)}</p>` : '',
     rangs || actif ? `<div id="ordre" data-piece="ordre" ${place(CADRES.ordre)}>${defile(`<div class="rangs">${rangs}</div>`, { classe: 'au-pied', liste: true })}${auxPlaces('ordre', { actif }, 'chromeDuCombat')}</div>` : '',
     journal,
     fin ? rondDeFin(d.icone(fin.icone ?? ''), esc(fin.libelle), { attrs: `${gesteDuBouton(fin)} data-touche="F"`, ferme: fin.refus !== null, bulle: armee ? '' : esc(aide ?? ''), avis: armee && bulle(esc(armee.texte)) }) : '',
@@ -451,7 +451,7 @@ export const FENETRE_DE_COMBAT = {
         cartes: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('reaction'), REGLAGE('cascade')('reaction')] },
         cartesAuSurvol: { zone: 'fenetre.reglages', ids: [REGLAGE('cascade')('chanson')] },
         equipage: { zone: 'fenetre.reglages', ids: [REGLAGE('cascade')('virage'), REGLAGE('cascade')('distance'), REGLAGE('cascade')('munition')] },
-        reglages: { zone: 'fenetre.reglages', ids: [...reglagesDAttaque('arme', 'atoutOptionnel'), REGLAGE('cascade')('voie'), `${REGLAGE('cascadeEnBande')('voie')}/`] },
+        reglages: { zone: 'fenetre.reglages', ids: [...reglagesDAttaque('arme', 'atoutOptionnel'), REGLAGE('cascade')('voie'), `${REGLAGE('cascadeEnBande')('voie')}/`, REGLAGE('cascade')('effort')] },
         testeurs: { zone: 'fenetre.reglages', ids: [REGLAGE('cascade')('participants')] },
         parade: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('armeDeParade'), REGLAGE('cascade')('armeDeParade')] },
         reponse: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('porteBouclier'), REGLAGE('cascade')('porteBouclier'), REGLAGE_DE_DEFENSE('riposte'), REGLAGE('cascade')('riposte')] },

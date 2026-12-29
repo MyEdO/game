@@ -43,7 +43,7 @@ const blocs = (liste: FeuilleDuDomaine['blocs'], prise: Bouton | undefined): str
   if (x.type === 'curseur') return `<div class="gs-combien"><b>${esc(x.libelle)}</b>${curseurDeScene({ nom: x.libelle, valeur: x.valeur, min: x.min, max: x.max, pas: x.pas, texte: String(x.valeur), attrs: `${designe('curseur', x.id, x.ton, x.refus)} data-curseur="${esc(JSON.stringify({ type: x.verbe, args: x.arguments }))}"`, ferme: x.refus !== null || x.max <= x.min })}</div>`;
   if (x.type === 'entite') return `<h3>${esc(x.nom)}</h3>${blocs(x.elements as FeuilleDuDomaine['blocs'], prise)}`;
   return `<h3>${esc(x.libelle)}</h3>${x.valeurs.map((b, k) => ligneDeScene({
-    nom: b.libelle, touche: k < 9 ? String(k + 1) : undefined, precision: b.refus ?? b.exige, marques: b.prix ? `<em>${esc(b.prix)}</em>` : undefined, tenue: b === prise,
+    nom: b.libelle, touche: k < 9 ? String(k + 1) : undefined, precision: b.exige, marques: b.prix ? `<em>${esc(b.prix)}</em>` : undefined, tenue: b === prise,
     designe: `${designe('voie', b.id)}${apercuDe(b.detail ? { nom: b.libelle, texte: b.detail } : undefined)}`, attrs: ouvre('voie', b.id), fermee: b.refus,
   })).join('')}`;
 }).join('');
@@ -54,9 +54,9 @@ function feuille(f: FeuilleDuDomaine, { voie }: VueDuDomaine, d: DessinsDeLHote)
   const prise = voies.find((b) => b.id === voie && b.refus === null) ?? voies.find((b) => b.presse) ?? voies.find((b) => b.refus === null);
   const [premier, ...autres] = [...(prise && !prise.page ? [prise] : []), ...f.gestes ?? []];
   return panneauDeScene({
-    titre: f.titre, sousTitre: f.sous || null, cle: f.titre,
+    titre: f.titre, dit: f.note, sousTitre: f.sous || null, cle: f.titre,
     corps: (f.sujets?.length ? enModes('choisi', f.sujets) : '') + scoresDeScene(f.scores ?? [], Math.min(3, f.scores?.length ?? 1)) + blocs(f.blocs, prise),
-    pied: outilsDeScene([...autres, ...f.aCote ?? []].map(gesteDuBoutonDeScene)) + (premier ? appelDeScene({ ...gesteDuBoutonDeScene(premier), touche: 'Entrée', precision: f.note }) : f.note ? `<p class="gs-note">${esc(f.note)}</p>` : ''),
+    pied: outilsDeScene([...autres, ...f.aCote ?? []].map(gesteDuBoutonDeScene)) + (premier ? appelDeScene({ ...gesteDuBoutonDeScene(premier), touche: 'Entrée' }) : ''),
   }, d);
 }
 

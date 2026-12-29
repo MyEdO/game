@@ -50,6 +50,8 @@ const CAMPS = ['bourg', 'havre', 'coupe-gorges', 'brigandsburg'];
 const MENACES = {
   palais: 'courtisans-mutes', geoles: 'forcats-evades', cimetiere: 'morts-sans-repos', marche: 'la-bete', amphitheatre: 'gladiateurs-mutes', fosse: 'choses-du-bois-mort',
 };
+/** Le premier quartier de la bande de Mordheim. */
+const PORTE_SUD = 'porte-sud';
 const GARDES: Readonly<Record<string, string>> = {
   ...MENACES, executions: 'repurgateurs', 'temple-de-morr': 'morts-vivants', roc: 'soeurs-de-sigmar', quais: 'culte-des-possedes', 'quartier-pauvre': 'clan-eshin',
   'manoir-des-sorciers': 'mercenaires-de-marienburg', 'porte-ouest': 'peaux-vertes',
@@ -126,7 +128,7 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     const quartiers = worldMap!.places.filter((p) => !CAMPS.includes(p.id));
     expect(quartiers).toHaveLength(30);
     for (const p of quartiers) {
-      expect(p.tenant?.faction.id, `la garde de ${p.id}`).toBe(GARDES[p.id]);
+      expect(p.tenant?.faction.id, `la garde de ${p.id}`).toBe(p.id === PORTE_SUD ? BANDE : GARDES[p.id]);
       expect(p.rapporte, `la paie de ${p.id}`).toBeDefined();
       expect(p.site, `le site de ${p.id}`).toEqual({ table: { id: 'ruines-de-mordheim' } });
       expect(p.scene.id, `le plateau de ${p.id}`).toBe(p.id.startsWith('quartier-') ? p.id : `quartier-${p.id}`);
@@ -243,8 +245,8 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
 
   // Les premières graines, mesurées de 1 à 40, où chaque bande compte un mort ; aucune n'y montre un vaincu qui ait abattu le chef adverse.
   it.each([
-    ['à la plus forte, qui a abattu le chef adverse', 3, [75 + 10 + 25 + 15, 10]],
-    ['à la plus faible, l’autre au moins une fois et demie plus forte (`ReglageDuTour.victoire`)', 16, [10, 100 + 10 + 25]],
+    ['à la plus forte, qui a abattu le chef adverse', 36, [75 + 10 + 25 + 15, 10]],
+    ['à la plus faible, l’autre au moins une fois et demie plus forte (`ReglageDuTour.victoire`)', 1, [10, 100 + 10 + 25]],
   ] as const)('une bataille rendue au monde paie les vivants des deux bandes : la fouille fructueuse à chacune, l’objectif et le quartier %s (MyEdO/game#5204)', (_, graine, dusAuxVivants) => {
     const o = monde({ [BANDE]: 'pont', 'clan-eshin': 'pont' }, {}, { graine });
     const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');

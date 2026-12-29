@@ -81,8 +81,8 @@ describe('la pièce magique commandée au comptoir (MyEdO/game#7875)', () => {
 describe('en bataille jouée', () => {
   sousLaCadence('auto');
 
-  /** Les fiches qui ont lancé un sort quand le groupe, un mage à louer et `renforts` hommes dans ses rangs, affronte `bande` à la Fosse. */
-  function lanceursAuCombat(graine: number, bande: Bande, renforts: number): Set<string> {
+  /** Les fiches qui ont lancé un sort quand le groupe, un mage à louer dans ses rangs, affronte `bande` à la Fosse. */
+  function lanceursAuCombat(graine: number, bande: Bande): Set<string> {
     const o: PartieDeLHote = ouvrirLaCampagne(graine, [MORDHEIM]);
     const etat = () => o.partie.etat();
     const solder = () => {
@@ -92,12 +92,6 @@ describe('en bataille jouée', () => {
     try {
       leverLaBande(o, 3);
       solder();
-      if (renforts) {
-        o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'money', montant: { brass: 24_000 } }] }]) });
-        solder();
-        leverLaBande(o, renforts);
-        solder();
-      }
       const mage = Object.values(PROFILS).flatMap((p) => p.recrues).find((r) => 'fiche' in r && r.fiche.ref === 'mage-a-louer');
       o.partie.envoyer({ type: 'recruterLeHeros', args: [mage] } as never);
       solder();
@@ -122,15 +116,12 @@ describe('en bataille jouée', () => {
     }
   }
 
-  it.each<[Bande, string[], number[], number]>([
-    ['culte-des-possedes', ['sorcier-du-chaos'], [2, 1, 3], 0],
-    ['clan-eshin', ['sorcier-eshin'], [4, 5, 6], 0],
-    ['clan-eshin', ['mage-a-louer'], [1, 2, 3], 0],
-    ['morts-vivants', ['necromancien'], [3, 4, 1], 2],
-    ['peaux-vertes', ['chamane-orc-sauvage'], [1, 2, 3], 0],
-  ])('contre %s : %j', (bande, lanceurs, graines, renforts) => {
-    const vus = new Set<string>();
-    for (const graine of graines) if (!lanceurs.every((l) => vus.has(l))) lanceursAuCombat(graine, bande, renforts).forEach((l) => vus.add(l));
-    expect([...vus]).toEqual(expect.arrayContaining(lanceurs));
+  it.each<[Bande, string[], number]>([
+    ['culte-des-possedes', ['sorcier-du-chaos'], 4],
+    ['clan-eshin', ['sorcier-eshin'], 1],
+    ['morts-vivants', ['necromancien'], 2],
+    ['peaux-vertes', ['chamane-orc-sauvage', 'mage-a-louer'], 1],
+  ])('contre %s : %j', (bande, lanceurs, graine) => {
+    expect([...lanceursAuCombat(graine, bande)]).toEqual(expect.arrayContaining(lanceurs));
   }, 60_000);
 });

@@ -16,6 +16,8 @@ import { memoParIdentite } from '../../lib/memoParIdentite';
 import { loadRegister, chambrePleine, weaponLoaded } from '../weaponLoad';
 import type { WeaponLoadState } from '../weaponLoad';
 import { dataLabel } from '../../data/schemas/dataLabel';
+import { estUnHeros } from '../relations';
+import { profilDuPorteur } from '../statblock';
 import { ficheDObjetPorte } from './naissance';
 import { objetAuProfilEffectif } from './profilEffectif';
 
@@ -112,6 +114,17 @@ function qualitesHorsArme(munition: { trappingId?: string }, arme: ArmePourMunit
   return entreeDe('trappings', arme.trappingId, cat)?.munitions?.some((id) => id === munition.trappingId) ? [] : qualites.map(qualityInstance);
 }
 
+/** `c` compte-t-il les munitions de son `arme` : un héros toujours ; une fiche, quand son profil ou le coffre de la pièce qu'elle
+ *  sert en note qui la chargent, le Trait À distance n'en demandant pas. LDB 85 l.9 ; MyEdO/game#7417 */
+export function compteSesMunitions(resolveTrapping: TrappingResolver, c: Combatant, arme: Weapon, cat: Catalogue): boolean {
+  if (estUnHeros(c)) return true;
+  if (c.mannedPoste?.item.uid === arme.uid) return c.mannedPoste?.ammo !== undefined;
+  return (profilDuPorteur(c.porteurDeFiche, cat)?.trappings ?? []).some((r) => {
+    const objet = 'id' in r ? resolveTrapping(r.id) : undefined;
+    return objet?.categorie === 'ammunition' && chargeLArme(resolveTrapping, { trappingId: objet.id, subType: objet.subType?.id }, arme, cat);
+  });
+}
+
 /** Munitions disponibles : le coffre de la pièce servie, puis l'inventaire du porteur. MDG 12 l.412-426 */
 function munitionsDisponibles(c: Combatant, weapon: Weapon): ItemInstance[] {
   if (weapon.type !== 'distance') return [];
@@ -159,6 +172,12 @@ export function loadedAmmo(
   const uid = (weapon.reload ?? 0) > 0 ? loadRegister(c, weapon).loadedAmmoUid : undefined;
   const capture = uid !== undefined ? munitionsDisponibles(c, weapon).find((munition) => munition.uid === uid) : undefined;
   return capture ?? selectedAmmo(resolveTrapping, c, weapon, cat);
+}
+
+/** La munition que `w` réclame et que `c`, qui compte les siennes (`compteSesMunitions`), n'a plus ; `undefined` : rien ne lui manque.
+ *  Lue par le refus de tirer, la recharge du Tour et la décision de l'IA. LDB 62 l.99, l.335 */
+export function munitionQuiManque(resolveTrapping: TrappingResolver, c: Combatant, w: Weapon, cat: Catalogue): NomDeDonnee | undefined {
+  return compteSesMunitions(resolveTrapping, c, w, cat) && !loadedAmmo(resolveTrapping, c, w, cat) ? libelleMunitionRequise(resolveTrapping, w, cat) : undefined;
 }
 
 /** Portée de TIR de l'arme `w` aux mains de `c` (mètres) : sa munition chargée (`loadedAmmo`) et le BF

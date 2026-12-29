@@ -1310,7 +1310,7 @@ export function aiOvercastPlan(
   let prises: OptionDuLancement[] = [];
   for (;;) {
     const payables = groupes.filter((g) => g.ouvert && g.marge === undefined && !g.exclusif).flatMap((g) => g.options)
-      .filter((o) => o.dr > 0 && nombreDePrises(clesDe(prises), o.cle) < prisesAuPlus(o, caster, cat) && o.dr <= drRestantsDeSurincantation(coutDuPas, surplus, {}, prises))
+      .filter((o) => nombreDePrises(clesDe(prises), o.cle) < prisesAuPlus(o, caster, cat) && o.dr <= drRestantsDeSurincantation(coutDuPas, surplus, {}, prises))
       .map((o) => ({ dr: o.dr, avec: optionsPrises(groupes, [...clesDe(prises), o.cle]) }))
       .filter(({ avec }) => survitAuPrix(avec) && !optionsEnTrop(avec, sousOptions(avec).effects, spell.effects));
     if (!payables.length) break;

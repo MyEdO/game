@@ -63,7 +63,7 @@ describe('les prisonniers en scène', () => {
     fermer(o, () => {
       const s = o.partie.etat();
       const seule = page({ ...s, ...lenaPrise(s) });
-      expect([seule.feuille.titre, seule.feuille.sous, ...dits(seule)]).toEqual(['lena', expect.stringMatching(/^Aux mains de : ligue$/i), 'Gardé à Lieu 3', 'Pris il y a 5 jours']);
+      expect([seule.feuille.titre, seule.feuille.sous, ...dits(seule)]).toEqual(['lena', expect.stringMatching(/^Aux mains de : ligue$/i), 'Gardé à Lieu 3', 'Pris il y a 5 jours', 'Libre sans rançon dans 27 jours']);
       expect(voies(seule).map((b) => [b.libelle, b.refus])).toEqual([['Payer la rançon', expect.any(String)], ['Proposer un échange', 'Vous ne gardez aucun des leurs.'], ['Tenter de s’évader', null]]);
       expect(voies(seule)[2]).toMatchObject({ exige: expect.stringMatching(/^Discrétion · .+ · un essai par semaine$/), prix: expect.stringMatching(/^\d+ %$/) });
       const avecLots = page({ ...s, ...lenaPrise(s), postesDesLieux: LOTS(s) }, { service: 'siens' });

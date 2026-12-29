@@ -84,6 +84,7 @@ const REGLES_DE_L_ELAN = {
   opposeDeMeleeGagne: ['4e', '5e'], // LDB 13 l.123 ; CRB 037 l.11
   opposeGagneParEsquive: ['4e'], // LDB 13 l.123 ; CRB 037 l.11
   toucheSansOpposition: ['4e'], // LDB 13 l.125 ; LDB 15 l.66 ; LDB 14 l.209
+  victoire: ['4e'], // LDB 14 l.207 ; AA 11 l.23
   charge: ['4e', '5e'], // LDB 15 l.37 ; CRB 035 l.41
   fuiteAdverse: ['4e'], // LDB 15 l.63
   fuiteAdversesEngages: ['5e'], // CRB 035 l.57
@@ -186,12 +187,16 @@ export function plafondDElan(c: Combatant | undefined, cat: Catalogue = catalogu
   return corps && regleActive('combat-plafond-avantage-bi', cat) ? Math.max(...corps.map((x) => bonus(effectiveChar(x, 'initiative', cat)))) : regleActive('combat-plafond-avantage', cat) ?? PLAFOND_SANS_REGLE;
 }
 
-/** `porteur` peut-il gagner de l'élan : ni privé de tout gain par un Trait, ni distrait, ni sous une Psychologie active qui le lui refuse ; un camp sans
- *  fiche (`undefined`) le peut. AA 09 l.57 ; LDB 10 l.364 ; CRB 021 l.199 ; CRB 041 l.25 ; VDM 09 l.433 */
+/** `porteur` peut-il gagner de l'élan : ni privé de tout gain par une dépense (`Combatant.sansGainDElan`) ou un Trait, ni distrait, ni sous une Psychologie active qui le lui refuse ; un camp sans
+ *  fiche (`undefined`) le peut. AA 09 l.57 ; AA 11 l.36, l.38 ; LDB 10 l.364 ; CRB 021 l.199 ; CRB 041 l.25 ; VDM 09 l.433 */
 export function peutGagnerLElan(porteur: Combatant | undefined, cat: Catalogue): boolean {
-  return !porteur || (!priveDElan(porteur) && !estDistrait(porteur) && !traitCapability(porteur.traits, 'pasDeGainDElan', cat)
+  return !porteur || (!porteur.sansGainDElan && !priveDElan(porteur) && !estDistrait(porteur) && !traitCapability(porteur.traits, 'pasDeGainDElan', cat)
     && !afflictionsDe(porteur, cat).some((p) => isPsychAfflictionActive(p, cat) && entreeDe('psychologies', p.type, cat)?.pasDeGainDElan));
 }
+
+/** L'élan que gagne qui met `vaincu` hors de combat : 2 d'une némésis, 1 d'un PNJ important, aucun d'un autre.
+ *  LDB 14 l.207 ; AA 11 l.23 */
+export const gainDeLaVictoire = (vaincu: Pick<Combatant, 'important' | 'nemesis'>): number => (vaincu.nemesis ? 2 : vaincu.important ? 1 : 0);
 
 /** L'élan `avant` de `porteur` après un gain de `n` par la règle `regle`, sous `plafond` ; `avant` si la règle ne joue
  *  pas ou si `porteur` ne peut le gagner (`peutGagnerLElan`). LDB 14 l.198 */

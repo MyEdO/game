@@ -93,10 +93,10 @@ describe('le lieu à tenir en scène', () => {
       expect([chefs.feuille.titre, chefs.feuille.sous, chefs.feuille.scores!.map((x) => `${x.nom} ${x.valeur}`)]).toEqual(['Kurt', 'Garnison · sert par orgueil', ['Les hommes 10', 'Loyauté 44', 'Estime pour vous 50']]);
       expect(dits(chefs)).toEqual(['Ces dernières semaines : Battu sans secours −23, Une victoire +6']);
       expect(voies(chefs).map((b) => [b.libelle, b.exige, b.prix, b.presse, b.refus])).toEqual([
-        ['Parler', 'Vous lui avez déjà parlé cette semaine.', '', true, 'Vous lui avez déjà parlé cette semaine.'],
-        ['Faire un présent', 'Pas assez d’argent : il faut 1 couronne 4 pistoles.', '1 CO 4/–', false, 'Pas assez d’argent : il faut 1 couronne 4 pistoles.'],
-        ['Demander des hommes', 'Un chef ami en envoie', '', false, 'Il ne vous estime pas assez.'],
-        ['Promouvoir', 'À un poste vacant', '', false, 'Aucun poste au-dessus du sien n’est vacant.'],
+        ['Parler', '', '', true, 'Vous lui avez déjà parlé cette semaine.'],
+        ['Faire un présent', 'Une fois par semaine', '1 CO 4/–', false, 'Pas assez d’argent : il faut 1 couronne 4 pistoles.'],
+        ['Demander des hommes', undefined, '', false, 'Il ne vous estime pas assez.'],
+        ['Promouvoir', undefined, '', false, 'Aucun poste au-dessus du sien n’est vacant.'],
         ['Relever de son poste', 'C’est un affront', '5 hommes partiraient', false, null],
       ]);
     });

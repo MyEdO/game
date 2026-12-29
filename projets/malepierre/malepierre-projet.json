@@ -163620,7 +163620,7 @@
      {
       "id": "forge",
       "kind": {
-       "id": "forgeron"
+       "id": "forge-du-gibet"
       },
       "label": "La forge du gibet",
       "hostLine": "« Des chaînes, des fers, des lames. Dans cet ordre-là, d’ordinaire. »\n\n*Il essuie son front avec un gant de cuir roussi.*\n\n« Pour vous, je commence par les lames. »",
@@ -163747,7 +163747,10 @@
       "presentation": {
        "nomCourt": "Clan Eshin",
        "propos": "Sous les pavés, vingt paires d’yeux. On ne les voit que lorsqu’il est trop tard, oui-oui.",
-       "rang": 6
+       "rang": 6,
+       "figures": [
+        "rat-ogre"
+       ]
       }
      }
     ],
@@ -164006,7 +164009,7 @@
      {
       "id": "forge",
       "kind": {
-       "id": "forgeron"
+       "id": "forge-du-terrier"
       },
       "label": "La forge du terrier",
       "hostLine": "« Pas toucher ! Chaud-chaud ! »\n\n*Il lui reste six doigts. Il s’en sert tous à la fois.*\n\n« Lames noires, étoiles, griffes. Volé en haut, refait en bas. Ça coupe mieux qu’avant. »",
@@ -164391,7 +164394,7 @@
      {
       "id": "forge",
       "kind": {
-       "id": "forgeron"
+       "id": "forge-de-la-cale"
       },
       "label": "La forge de la cale",
       "hostLine": "« Deux mains pour tenir, une pour frapper. »\n\n*La troisième sort de sous son tablier et fait un signe amical.*\n\n« Tu vois ? J’ai été béni pour ce métier. »",
@@ -164701,7 +164704,7 @@
      {
       "id": "forge",
       "kind": {
-       "id": "forgeron"
+       "id": "atelier-de-marienburg"
       },
       "label": "L’atelier de Griet Hamer",
       "hostLine": "« Chez nous, une lame se vend avec sa facture. »\n\n*Elle fait sonner l’acier contre l’enclume, écoute, hoche la tête.*\n\n« Celle-là ne vous lâchera pas. Celle-ci, je la garde pour quelqu’un que je n’aime pas. »",
@@ -165170,7 +165173,7 @@
      {
       "id": "forge",
       "kind": {
-       "id": "forgeron"
+       "id": "forge-froide"
       },
       "label": "La forge froide",
       "hostLine": "*Le chevalier mort ne dit rien. Il frappe une lame rouge de rouille contre une enclume sans feu. À chaque coup, un peu de rouille tombe, et la lame devient plus noire.*\n\n*Il vous tend la poignée.*",
@@ -166258,7 +166261,7 @@
      {
       "id": "forge",
       "kind": {
-       "id": "forgeron"
+       "id": "forge-du-cloitre"
       },
       "label": "La forge du cloître",
       "hostLine": "« Je forge des marteaux. On peut me demander autre chose. Je fais alors un marteau plus petit. »\n\n*Elle retourne la pièce dans la braise en murmurant un psaume. Au dernier mot, elle frappe.*",
@@ -166974,7 +166977,10 @@
       "presentation": {
        "nomCourt": "Peaux-vertes",
        "propos": "Une ville entière à casser, et des bandes à cogner à chaque coin de rue. Le paradis.",
-       "rang": 8
+       "rang": 8,
+       "figures": [
+        "troll"
+       ]
       }
      }
     ],
@@ -167035,7 +167041,7 @@
      {
       "id": "forge",
       "kind": {
-       "id": "forgeron"
+       "id": "ferraille-orque"
       },
       "label": "La ferraille d’Urzog",
       "hostLine": "« C’est pointu. Ça coupe. Tu veux quoi d’plus ? »\n\n*Il redresse une lame en marchant dessus.*\n\n« Si ça casse, t’as tapé trop fort. C’est bien. Tu r’viens, j’en fais une plus grosse. »",

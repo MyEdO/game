@@ -165,7 +165,7 @@ describe('le camp de chaque faction dans son quartier (MyEdO/game#7875)', () => 
     expect(gens(camp).filter((e) => !e.label || !isWalkable(camp, e.pos!.x, e.pos!.y)).map((e) => e.id), 'sans nom, ou sur une case fermée').toEqual([]);
 
     const tenus = new Set(gens(camp).flatMap((e) => (e.etablissement ? [e.etablissement.id] : [])));
-    expect(lieu.services!.filter((s) => tenus.has(s.id)).map((s) => s.kind.id)).toEqual(expect.arrayContaining(['forgeron', 'fournitures-d-expedition']));
+    expect(lieu.services!.filter((s) => tenus.has(s.id)).map((s) => s.id), 'sa forge et ses provisions').toEqual(expect.arrayContaining(['forge', 'provisions']));
     expect(lieu.services!.filter((s) => tenus.has(s.id) && !(s.hostLine && s.offres?.length)).map((s) => s.id), 'sans un mot pour la bande').toEqual([]);
     expect(camp.dialogues.filter((d) => JSON.stringify(d).includes('"medicalAid"')).map((d) => gens(camp).some((e) => e.dialogueId?.id === d.id)), 'qui panse').toEqual([true]);
 

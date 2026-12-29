@@ -48,11 +48,11 @@ describe('le domaine en scène', () => {
     expect(tenues(lire({ feuille: feuille(voies) }, { voie: 'fermee' })), 'une voie qui s’est fermée').toEqual(['avant']);
     expect(tenues(lire({ feuille: feuille(voies.slice(0, 2)) }))).toEqual(['ouverte']);
     const fermee = [...lire({ feuille: feuille(voies) }).querySelectorAll<HTMLElement>('.gs-panneau .gs-ligne')].find((x) => x.textContent!.includes('Voie fermee'))!;
-    expect([fermee.getAttribute('aria-disabled') ?? fermee.querySelector('[aria-disabled]')?.getAttribute('aria-disabled'), fermee.textContent]).toEqual(['true', expect.stringContaining('Il manque du bois.')]);
+    expect([fermee.getAttribute('aria-disabled') ?? fermee.querySelector('[aria-disabled]')?.getAttribute('aria-disabled'), fermee.dataset.bulle]).toEqual(['true', 'Il manque du bois.']);
   });
 
-  it('sans voie : ses rubriques, ce qui alerte, et sa note au pied', () => {
+  it('sans voie : ses rubriques, ce qui alerte, et sa note au survol de son titre', () => {
     const page = lire({ feuille: { titre: 'Les comptes', sous: '', note: 'Rien à payer.', blocs: [puce('solde', 'Solde', '6 CO'), { ...ligne('retard', 'Deux semaines dues'), ton: 'alerte' }] } });
-    expect([texte(page, '.gs-panneau .mal'), texte(page, '.gs-panneau .gs-note'), page.querySelector('.gs-appel')]).toEqual([['Deux semaines dues'], ['Rien à payer.'], null]);
+    expect([texte(page, '.gs-panneau .mal'), page.querySelector<HTMLElement>('.gs-panneau h2')!.dataset.bulle, page.querySelector('.gs-appel')]).toEqual([['Deux semaines dues'], 'Rien à payer.', null]);
   });
 });

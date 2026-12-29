@@ -64,9 +64,10 @@ function traitsDeLaCite(lieux: readonly LieuDeLaCite[], choisi: string): string 
   return `<svg class="gs-traits" aria-hidden="true">${lieux.filter((l) => l.etat === 'offert').map(trait).join('')}</svg>`;
 }
 
-/** Le geste `g`, à la touche `k` ; le premier qui prend la semaine se joue aussi d'Entrée (`tenue`). */
-const gesteDeLaCite = (g: GesteDeLaCite, k: number, tenue: boolean): string => ligneDeScene({
-  nom: g.nom, touche: String(k + 1), precision: g.refus === null ? g.precision : null, fermee: g.refus, attrs: g.partir === undefined ? joue(g.jeu) : `data-partir="${esc(g.partir)}"`, designe: `${designe('geste', g.id)}${tenue ? ' data-entree' : ''}`, ...(tenue ? { tenue } : {}),
+/** Le geste `g`, à la touche `k` ; ce qui le ferme s'écrit dessous, sauf si le geste d'avant (`dejaDit`) l'a écrit ; le premier qui prend la semaine se
+ *  joue aussi d'Entrée (`tenue`). */
+const gesteDeLaCite = (g: GesteDeLaCite, k: number, tenue: boolean, dejaDit?: string | null): string => ligneDeScene({
+  nom: g.nom, touche: String(k + 1), precision: g.refus !== null && g.refus !== dejaDit ? g.refus : g.precision, dit: g.dit, marques: g.marque && `<em>${esc(g.marque)}</em>`, fermee: g.refus, attrs: g.partir === undefined ? joue(g.jeu) : `data-partir="${esc(g.partir)}"`, designe: `${designe('geste', g.id)}${tenue ? ' data-entree' : ''}`, ...(tenue ? { tenue } : {}),
 });
 
 function quartier({ choisi, revenir }: CiteEnScene, remede: GesteDeScene | null, d: DessinsDeLHote): string {
@@ -74,7 +75,7 @@ function quartier({ choisi, revenir }: CiteEnScene, remede: GesteDeScene | null,
   const premier = remede ? -1 : gestes.findIndex((g) => g.refus === null);
   return panneauDeScene({
     titre: choisi.titre, sousTitre: choisi.tenant, cle: choisi.id, corps: choisi.phrases.map((p) => `<p>${esc(p)}</p>`).join('') + groupesDePastilles(choisi.atouts, d),
-    pied: (remede ? ligneDeScene({ ...remede, tenue: true, designe: 'data-entree' }) : '') + gestes.map((g, k) => gesteDeLaCite(g, k, k === premier && (g.semaine || g === revenir))).join(''),
+    pied: (remede ? ligneDeScene({ ...remede, tenue: true, designe: 'data-entree' }) : '') + gestes.map((g, k) => gesteDeLaCite(g, k, k === premier && (g.semaine || g === revenir), gestes[k - 1]?.refus)).join(''),
   }, d);
 }
 

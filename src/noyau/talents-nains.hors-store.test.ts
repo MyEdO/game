@@ -150,7 +150,7 @@ describe('Sapeur (DPG 21 l.195)', () => {
   const mods = (talentId: string | null, h: number, surpris: boolean) => {
     const { banc, H, E } = duel(talentId ? [talentId] : []);
     E.pos = { ...E.pos!, h };
-    H.characteristics['capacite-de-combat'] = 40;
+    H.characteristics['capacite-de-combat'] = 30;
     if (surpris) projeterLesEtats(E, [{ id: 'surpris', value: 1 }]);
     return previewAttack(banc.getState, H, E, undefined, { weapon: H.weapons[0] })!.target;
   };

@@ -14,7 +14,7 @@ export interface FigureDuDomaine { readonly id: string; readonly nom: string; re
 export interface CompteDuDomaine { readonly id: string; readonly nom: string; readonly valeur?: string | null; readonly sous?: string | null; readonly mesure?: MesureDuDomaine | null }
 /** Ce dont la feuille parle parmi d'autres. */
 export interface SujetDuDomaine { readonly id: string; readonly nom: string; readonly tenu: boolean }
-/** La feuille : ce dont elle parle, ses chiffres, ses blocs dans l'ordre (une entité est une rubrique, un choix ses voies), ses gestes, sa note. */
+/** La feuille : ce dont elle parle, ses chiffres, ses blocs dans l'ordre (une entité est une rubrique, un choix ses voies), ses gestes, et la note qu'on lit au survol de son titre. */
 export interface FeuilleDuDomaine {
   readonly titre: string;
   readonly sous: string;
@@ -41,14 +41,14 @@ export function auServiceOuvert(tete: Pick<DomaineEnScene, 'titre' | 'faits'>, s
   return { ...tete, services: services.map((s) => ({ id: s.id, nom: s.nom, tenu: s === vu })), ...vu.contenu() };
 }
 
-/** Une voie : ce que l'on fait, ce qu'elle demande, sa `condition` dite même quand elle se ferme, ce qu'elle rapporte ou coûte, et ce qui la ferme s'il se dit autrement que son refus ;
+/** Une voie : ce que l'on fait, ce qu'elle demande, ce qu'elle rapporte ou coûte, et ce qui la ferme s'il se dit autrement que son refus ;
  *  `grave` : on ne la met jamais en avant. */
-export interface Voie { id: string; nom: string; geste: GesteFermable; exige: string; condition?: string; prix: string; aide?: string; ferme?: string; grave?: true }
+export interface Voie { id: string; nom: string; geste: GesteFermable; exige?: string; prix?: string; aide?: string; ferme?: string; grave?: true }
 /** Les voies `voies`, la première que rien ne ferme mise en avant, hors des voies `grave` ; à défaut, la première s'il en est une. */
 export function voiesDuNoyau(libelle: string, voies: readonly Voie[], cat: Catalogue): Choix {
   const premiere = voies.find((v) => !v.grave && v.geste.refus === null && v.ferme === undefined) ?? (voies.some((v) => v.grave) ? voies[0] : undefined);
   return choix('voies', libelle, voies.map((v): Bouton => {
     const refus = v.ferme ?? (v.geste.refus && humanizeRefus(v.geste.refus, cat));
-    return { ...boutonDuNoyau(v.id, { ...v.geste, libelle: v.nom }, cat), refus, presse: v === premiere, exige: v.condition ?? refus ?? v.exige, prix: v.prix, detail: v.aide ?? v.exige };
+    return { ...boutonDuNoyau(v.id, { ...v.geste, libelle: v.nom }, cat), refus, presse: v === premiere, exige: v.exige, prix: v.prix, detail: v.aide ?? null };
   }));
 }

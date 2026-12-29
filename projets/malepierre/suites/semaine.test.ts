@@ -7,6 +7,10 @@ import { jouerAuClic } from '../../../hotes/pions/ecranDeCombat.testkit';
 import { AUX_ORDRES, EN_SCENE, pageDeLaFaction, REVENIR } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
+import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
+import { AUTO_SLOT, ecrireLaSauvegarde, lireLaSauvegarde } from '../../../src/hote/sauvegardes';
+import { changer } from '../../../src/noyau/bandesDeJoueurs.testkit';
+import { BOURSE_TRAPPING_ID } from '../../../src/engine/bourse';
 import { bourseDeLaCompagnie, toBrass, type Jeu as Partie } from '../../../src/noyau';
 import type { Bande } from '../livre';
 import { demarrer } from '../page';
@@ -14,13 +18,23 @@ import { JEU, partie } from '../partie';
 
 type Page = ReturnType<typeof enBande>;
 /** La bande de la faction `faction`, entrée dans la cité avec `hommes` recrues, ou toutes celles que sa bourse paie, les moins chères d'abord ou du seul métier `metier`. */
-function enBande(faction: Bande, hommes: number | 'tout', metier?: string) {
-  const p = pageDeLaFaction({ demarrer, jeu: JEU, partie });
+function enBande(faction: Bande, hommes: number | 'tout', metier?: string, stockage = stockageEnMemoire()) {
+  const p = pageDeLaFaction({ demarrer, jeu: JEU, partie }, stockage);
   p.choisir(faction);
   p.prendreUnChef();
   p.engager(hommes, metier);
   p.clic('[data-geste="commencer"]:enabled');
   return p;
+}
+/** La bande de trois de la faction `faction`, sa partie reprise la bourse à ce que rend `reste` de ce que sa semaine coûte, en sous. */
+function sansLeSou(faction: Bande, reste: (cout: number) => number): Page {
+  const stockage = stockageEnMemoire(), duGroupe = { ...JEU, id: `${JEU.id}-joueur` };
+  const cout = sousDuTexte(enBande(faction, 2, undefined, stockage).$(dans('.gs-bourse small'))!.textContent!);
+  const o = partie.recharger(lireLaSauvegarde(stockage, duGroupe, AUTO_SLOT)!);
+  changer(o.partie, ({ party }) => ({ party: party.map((h, i) => ({ ...h, items: h.items!.map((o) => (o.trappingId === BOURSE_TRAPPING_ID ? { ...o, money: { gold: 0, silver: 0, brass: i ? 0 : reste(cout) } } : o)) })) }));
+  ecrireLaSauvegarde(stockage, duGroupe, AUTO_SLOT, partie.sauver(o, '2026-01-01T00:00:00.000Z'));
+  o.partie.fermer();
+  return pageDeLaFaction({ demarrer, jeu: JEU, partie }, stockage);
 }
 const dans = (sel: string) => `${EN_SCENE} ${sel}`;
 const presser = (key: string) => document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
@@ -71,7 +85,7 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
     p.clic(dans('.gs-panneau [data-semaine-membres]'));
     const tenue = p.$(dans('.gs-panneau .tenu b'))!.textContent;
     p.cliquer(mission('Apprentissage particulier'));
-    expect([mission('Apprentissage particulier').getAttribute('aria-disabled'), mission('Apprentissage particulier').querySelector('small')!.textContent]).toEqual(['true', expect.stringMatching(/PX insuffisants/)]);
+    expect([mission('Apprentissage particulier').getAttribute('aria-disabled'), mission('Apprentissage particulier').dataset.bulle]).toEqual(['true', expect.stringMatching(/PX insuffisants/)]);
     expect([p.$(dans('.gs-panneau .tenu b'))!.textContent, groupes().length], 'sa mission lui reste').toEqual([tenue, 1]);
     p.cliquer(mission('Dernières nouvelles'));
     expect(groupes().map((g) => g.querySelectorAll('.gs-rond').length).sort(), 'il quitte le groupe').toEqual([1, combien - 1]);
@@ -112,7 +126,7 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
   }, 240_000);
 
   it('qui la bourse ne paie pas s’annonce avant la semaine, hors du compte des prêts, et le bilan dit son départ', () => {
-    const p = enBande('bande-de-mordheim', 'tout', 'arquebusier');
+    const p = sansLeSou('bande-de-mordheim', () => 0);
     presser('r');
     const annonces = p.tous(dans('.gs-pret p')).map((e) => e.textContent!);
     const noms = /^(.+) quitte(?:nt)? la bande cette semaine\.$/.exec(annonces.find((x) => /la bande cette semaine/.test(x)) ?? '')?.[1];
@@ -123,10 +137,10 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
   }, 120_000);
 
   it('un seul s’en va impayé : les prêts se comptent parmi ceux qui restent', () => {
-    enBande('mercenaires-de-marienburg', 'tout', 'arquebusier');
+    sansLeSou('mercenaires-de-marienburg', (cout) => Math.floor(cout / 2));
     presser('r');
     const annonces = [...document.querySelectorAll(dans('.gs-pret p'))].map((e) => e.textContent);
     expect(annonces, 'prémisse : l’un part').toContainEqual(expect.stringMatching(/ quitte la bande cette semaine\.$/));
-    expect(annonces[0]).toBe('Tous prêts à se battre');
+    expect(annonces.filter((x) => x?.includes('se battre')), 'tous le sont : rien à dire').toEqual([]);
   }, 120_000);
 });

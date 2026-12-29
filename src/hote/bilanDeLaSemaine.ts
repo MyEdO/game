@@ -7,7 +7,7 @@ import {
   buildAdvancementView,
   campEnVue,
   catalogueDu,
-  argentEnMots,
+  compagnieParId,
   fromBrass,
   lieuDuGroupe,
   membresDeLaCompagnieDuGroupe,
@@ -24,7 +24,7 @@ import {
   type Combatant,
   type EntreeDuJournal,
   type Money,
-  compagnieParId,
+  argentEnMots,
 } from '../noyau/index';
 import { regle } from '../data/schemas/catalogue/catalogue';
 import { enTete, listeEt, nomEtNombre, t } from '../i18n';

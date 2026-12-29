@@ -3,11 +3,11 @@ import { vi } from 'vitest';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { arena, creerPartie, etatInitialDuJeu, gestesDExploration, TIME_COST, type Catalogue, type Combatant, type Scene } from '../../../src/noyau';
 import { composerLeJeu } from '../../../src/hote/catalogue';
-import type { Coeur } from '../src/noyau';
+import type { Coeur } from './noyau';
 import { ouvrirLeLancement } from '../../../src/hote/partie';
-import { conduireLEpreuve, type Epreuve, type IssueDEpreuve } from '../src/noyau/epreuve';
-import { HAMEAU, jouerAuHameau, releverLeHameau, sceneDeLaPlace, type Geste, type IssueAuHameau, type Place } from '../src/noyau/hameau';
-import { JEU_DU_ROGUELITE, ouvrirEnAuto, type PartieOuverte } from '../src/noyau/partie';
+import { conduireLEpreuve, type Epreuve, type IssueDEpreuve } from './noyau/epreuve';
+import { HAMEAU, jouerAuHameau, releverLeHameau, sceneDeLaPlace, type Geste, type IssueAuHameau, type Place } from './noyau/hameau';
+import { JEU_DU_ROGUELITE, ouvrirEnAuto, type PartieOuverte } from './noyau/partie';
 
 export function installerLeStockageDuBanc() {
   const memoire = stockageEnMemoire();

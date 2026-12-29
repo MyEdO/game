@@ -179,7 +179,8 @@ import {
   trajetDuSouffle,
   distanceDeCombat,
 } from './monde/lineOfSight';
-import { chanceDeLOppose, FRIENDLY_FIRE_AVERSION, malDeLaFumee, malDeLaManoeuvre } from './monde/aiSpellValue';
+import { FRIENDLY_FIRE_AVERSION, malDeLaFumee, malDeLaManoeuvre } from './monde/aiSpellValue';
+import { chanceDeLOppose } from './monde/chanceDuTest';
 import type { faitsDuLieu } from './faitsDuLieu';
 import { clampZoneTiles, discTiles, entreeDeZone, sansLesVapeursChassees, type BattleZone } from './monde/zones';
 import type { LaissezPasser } from '../engine/actesReconnus';

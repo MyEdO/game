@@ -28,6 +28,7 @@ import {
   fenetreDeDefense,
   fenetreDuSoin,
   fenetreDeLaChanson,
+  fenetreDeLEffort,
   fenetreDeManoeuvre,
   fenetreDesParticipants,
   fenetreDesRangees,
@@ -184,6 +185,7 @@ const LECTEURS: readonly { lire: (s: Jeu) => object | null; regle?: (g: GesteDuJ
   { lire: fenetreDIncantation, regle: duFlux('cascade', REGLAGES_DE_L_INCANTATION.filter((r) => r !== 'jetsDeTable')) },
   { lire: fenetreDuSoin },
   { lire: fenetreDeLaChanson, regle: duFlux('cascade', ['chanson']) },
+  { lire: fenetreDeLEffort, regle: duFlux('cascade', ['effort']) },
   { lire: fenetreDeManoeuvre, regle: duFlux('cascade', ['virage', 'distance']) },
   // Les participants d'un Test de groupe se retiennent parmi les membres qui peuvent y participer (#6561), sur la voie
   // retenue parmi celles du Test (LDB 12 l.195).

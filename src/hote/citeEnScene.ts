@@ -16,7 +16,7 @@ import { quandDuMonde } from './projection';
 type Partie = Jeu & { readonly catalogue?: Catalogue };
 
 /** Un ordre ou un passage : ce qu'il est, ce qu'il coûte ou rapporte, la raison qui le ferme ; `semaine` : il la prend ; `partir` : le lieu où il mène le groupe. */
-export interface GesteDeLaCite { id: string; nom: string; precision: string; refus: string | null; semaine: boolean; jeu: JeuDeLHote; partir?: string }
+export interface GesteDeLaCite { id: string; nom: string; precision?: string; dit?: string; marque?: string; refus: string | null; semaine: boolean; jeu: JeuDeLHote; partir?: string }
 
 /** Une chose qui distingue un lieu, à son icône ; `mal` : elle dessert. */
 export interface SigneDuLieu { icone: string; mal: boolean }
@@ -141,10 +141,11 @@ export function gensDuLieu(s: Partie, monde: PlanMisEnPage, l: Pick<LieuVuDuCamp
 
 /** Ce qui s'ordonne au lieu `l`, puis y passer, y envoyer un éclaireur, puis suivre chaque bande qui s'y tient. */
 function gestesDuLieu(s: Partie, l: LieuVuDuCamp, ici: readonly CompagnieDuPlan[], cat: Catalogue): GesteDeLaCite[] {
+  const combat = ici.length ? { marque: t('ecran.enScene.combat') } : {};
   const mots = {
-    sortir: { nom: t(l.sien ? 'ecran.cite.garder' : 'ecran.cite.aller'), precision: t(ici.length ? 'ecran.cite.aller.bataille' : 'ecran.cite.aller.fouille') },
-    embusquer: { nom: t('ecran.cite.guetter'), precision: t('ecran.cite.guetter.effet') },
-    camper: { nom: t('ecran.cite.camper'), precision: t(ici.length && !l.treve ? 'ecran.cite.camper.bataille' : 'ecran.cite.camper.effet') },
+    sortir: { nom: t(l.sien ? 'ecran.cite.garder' : 'ecran.cite.aller'), ...combat },
+    embusquer: { nom: t('ecran.cite.guetter'), dit: t('ecran.cite.guetter.effet') },
+    camper: { nom: t('ecran.cite.camper'), dit: t('ecran.cite.camper.effet'), ...(l.treve ? {} : combat) },
   };
   return [
     ...l.gestes.map((g) => ({ id: g.ordre, ...mots[g.ordre], refus: humanizeRefus(g.refus, cat), semaine: true, jeu: jeuDe(g) })),
@@ -155,20 +156,20 @@ function gestesDuLieu(s: Partie, l: LieuVuDuCamp, ici: readonly CompagnieDuPlan[
 
 /** Envoyer un éclaireur au lieu `l`, puis suivre chaque bande de `ici` qui se suit, aux mots de la carte `carte` ; celle de `voyage` tait la filature qui se refuse. */
 export const eclaireurEtPistes = (s: Partie, l: EclaireurAuLieu, ici: readonly CompagnieDuPlan[], carte: 'cite' | 'voyage', cat: Catalogue): GesteDeLaCite[] => [
-  ...(l.eclairer ? [{ id: 'eclairer', nom: t('ecran.cite.eclairer'), precision: t(`ecran.${carte}.eclairer.effet`, { heros: l.eclairer.heros, chances: l.eclairer.chances }), refus: humanizeRefus(l.eclairer.refus, cat), semaine: false, jeu: jeuDe(l.eclairer) }] : []),
+  ...(l.eclairer ? [{ id: 'eclairer', nom: t('ecran.cite.eclairer'), dit: t(`ecran.${carte}.eclairer.effet`, { heros: l.eclairer.heros, chances: l.eclairer.chances }), marque: t('ecran.enScene.chances', { chances: l.eclairer.chances }), refus: humanizeRefus(l.eclairer.refus, cat), semaine: false, jeu: jeuDe(l.eclairer) }] : []),
   ...ici.flatMap((c) => {
     const piste = pisteEnScene(s, c);
-    return piste && (carte === 'cite' || piste.refus === null) ? [{ id: `suivre/${c.id}`, nom: t('ecran.cite.suivre', { bande: c.nom }), precision: t(`ecran.${carte}.suivre.effet`), refus: piste.refus, semaine: true, jeu: piste.jeu }] : [];
+    return piste && (carte === 'cite' || piste.refus === null) ? [{ id: `suivre/${c.id}`, nom: t('ecran.cite.suivre', { bande: c.nom }), dit: t(`ecran.${carte}.suivre.effet`), refus: piste.refus, semaine: true, jeu: piste.jeu }] : [];
   }),
 ];
 
 /** Passer sans attendre au lieu `l` que l'on tient, s'il ouvre quelque chose. */
 const passageAuLieu = ({ passer, ouvertures }: LieuVuDuCamp, cat: Catalogue): GesteDeLaCite[] =>
-  (passer && ouvertures.length ? [{ id: 'passer', nom: t('ecran.cite.passer'), precision: t('ecran.cite.passer.effet'), refus: humanizeRefus(passer.refus, cat), semaine: false, jeu: jeuDe(passer) }] : []);
+  (passer && ouvertures.length ? [{ id: 'passer', nom: t('ecran.cite.passer'), dit: t('ecran.cite.passer.effet'), refus: humanizeRefus(passer.refus, cat), semaine: false, jeu: jeuDe(passer) }] : []);
 
 /** Le geste qui ramène au camp la bande passée chez elle. */
 const retourAuCamp = ({ revenir }: CampEnVue, cat: Catalogue): GesteDeLaCite | null =>
-  revenir && { id: 'revenir', nom: t('ecran.cite.revenir'), precision: '', refus: humanizeRefus(revenir.refus, cat), semaine: false, jeu: jeuDe(revenir) };
+  revenir && { id: 'revenir', nom: t('ecran.cite.revenir'), refus: humanizeRefus(revenir.refus, cat), semaine: false, jeu: jeuDe(revenir) };
 
 /** Le camp choisi : le repaire perdu et qui le tient, les quartiers que la bande tient et ce que chacun ouvre, où elle passe sans attendre. */
 function campChoisi(vue: CampEnVue, monde: PlanMisEnPage, noms: ReadonlyMap<string, string>, cat: Catalogue): QuartierChoisi {
@@ -253,17 +254,17 @@ export function citeEnScene(s: Partie, monde: PlanMisEnPage, choisi: string | nu
   };
 }
 
-/** Qui attend la bande : un ou deux nommés, leur titre tu, au-delà comptés ; `null` : personne. PUR. */
-function quiAttend(gens: readonly string[]): string | null {
-  if (gens.length > 2) return t('ecran.cite.attendentNombre', { n: gens.length });
+/** Qui attend la bande : un ou deux nommés, leur titre tu, au-delà comptés ; vide : personne. PUR. */
+function quiAttend(gens: readonly string[]): { dit?: string } {
+  if (gens.length > 2) return { dit: t('ecran.cite.attendentNombre', { n: gens.length }) };
   const noms = gens.map((nom) => nom.split(',')[0]);
-  return noms.length === 0 ? null : noms.length === 1 ? t('ecran.cite.attend', { nom: noms[0] }) : t('ecran.cite.attendent', { noms: listeEt(noms) });
+  return noms.length === 0 ? {} : { dit: noms.length === 1 ? t('ecran.cite.attend', { nom: noms[0] }) : t('ecran.cite.attendent', { noms: listeEt(noms) }) };
 }
 
-/** Ce que la scène dit de la semaine d'une bande qui vit à son camp : son `id`, la semaine en cours, combien de lieux sont `aPortee`, ce que ses
- *  `quartiers` lui ouvrent (`null` : rien), et le geste qui l'y ramène quand elle est passée chez elle ; `null` sans camp. PUR. */
-export function campEnScene(s: Partie): Pick<CiteEnScene, 'revenir' | 'semaine'> & { id: string; aPortee: number; quartiers: string | null } | null {
+/** Ce que la scène dit de la semaine d'une bande qui vit à son camp : son `id`, la semaine en cours, qui l'attend dans
+ *  ses `quartiers` (`null` : aucun ne lui ouvre rien), et le geste qui l'y ramène quand elle est passée chez elle ; `null` sans camp. PUR. */
+export function campEnScene(s: Partie): Pick<CiteEnScene, 'revenir' | 'semaine'> & { id: string; quartiers: { dit?: string } | null } | null {
   const cat = catalogueDu(s), vue = campEnVue({ ...s, catalogue: cat });
   const ouverts = vue?.lieux.filter((l) => passageAuLieu(l, cat).length) ?? [], gens = ouverts.flatMap((l) => l.ouvertures.flatMap((o) => o.qui ?? []));
-  return vue && { id: vue.camp, revenir: retourAuCamp(vue, cat), semaine: semaineEnCours(s), aPortee: vue.lieux.filter((l) => l.aPortee).length, quartiers: ouverts.length ? quiAttend(gens) ?? t('ecran.cite.passer.effet') : null };
+  return vue && { id: vue.camp, revenir: retourAuCamp(vue, cat), semaine: semaineEnCours(s), quartiers: ouverts.length ? quiAttend(gens) : null };
 }

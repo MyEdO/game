@@ -26,6 +26,7 @@ import { applyMutation, crochetsDeCorruption, gainCorruption } from './corruptio
 import { EMPTY_FLOW, testFlow } from '../engine/flowCore';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
+import { jouerLeJetDeLEtape } from './combatAuto';
 import { DEUX_JETS, monoStep, openSequence } from './rollSeam';
 import { FLOWS } from './rollFlowSpecs';
 import { soldeAttendu } from './soldeDuJet';
@@ -99,6 +100,18 @@ describe('le jet de l’arme', () => {
       };
       expect([attaque(visee), attaque(visee, rune), attaque(autre, rune)]).toEqual([82, 28, 82]);
     });
+    it('le combattant qu’aucun humain ne tient inverse son attaque manquée, jamais sa réussite (DPG 34 l.103)', () => {
+      const pertes = (de: number, ...runes: string[]) => {
+        const cible = corps('h', 1, null, { groups: ['geants'], aiControlled: true });
+        const banc = auCombat(coeur, [ennemi('e', 0, grave('epee', runes), LAME), cible], de);
+        banc.setState({ ...attaquePosee({ attackerId: 'e', targetId: 'h', location: null, result: null } as never) });
+        jouerLeJetDeLEtape(banc.getState, idDeLAttaque(banc.getState()));
+        const h = banc.getState().battle!.combatants.find((c) => c.id === 'h')!;
+        return h.wounds.current < h.wounds.max;
+      };
+      const RUNE = 'rune-maitresse-de-tuegeant';
+      expect([pertes(82), pertes(82, RUNE), pertes(28), pertes(28, RUNE)]).toEqual([false, true, true, true]);
+    });
     it.each(VISEES)('%s : la Blessure critique infligée à sa cible se choisit entre le jet et son inversé (DPG 34 l.103)', (rune, arg, visee, autre) => {
       const critique = (groupe: string, ...runes: string[]) => {
         const a = corps('h', 0, grave('epee', runes, arg));
@@ -122,6 +135,13 @@ describe('le jet de l’arme', () => {
       const RUNE = 'rune-de-parade';
       expect([defense('parade', 'epee'), defense('parade', 'epee', RUNE), defense('esquive', 'epee', RUNE), defense('parade', 'arc', RUNE)]).toEqual([82, 28, 82, 82]);
     });
+  });
+  it('la parade qu’aucune fenêtre ne tient s’inverse quand elle y gagne (LSS 10 l.55)', () => {
+    const parade = (de: number, ...runes: string[]) => {
+      const [a, c] = [corps('h', 0, grave('epee', [])), ennemi('e', 1, grave('epee', runes), LAME)];
+      return resolveMelee(a, c, a.weapons[0], desDe(desEnSuite([30, de], { ensuite: de })), { defense: 'parade', location: 'corps' }, CATS['4e']).defenderDetail?.roll;
+    };
+    expect([parade(82), parade(82, 'rune-de-parade'), parade(28, 'rune-de-parade')]).toEqual([82, 28, 28]);
   });
 });
 

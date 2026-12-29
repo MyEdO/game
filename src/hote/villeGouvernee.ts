@@ -59,7 +59,7 @@ function effets({ cout, effets: e, sinon, oppose }: Issue): string {
 
 /** Les issues `issues`, dont `choisie`, que la page fait choisir ; le geste qui la décide est au pied. */
 const aChoisir = (geste: (i: Issue) => Bouton, libelle: string, issues: readonly Issue[], choisie: Issue, prix: (i: Issue) => string) =>
-  choix('voies', libelle, issues.map((i): Bouton => ({ ...geste(i), refus: null, page: entite(i.id, i.nom, []), presse: i === choisie, exige: effets(i), detail: effets(i), prix: prix(i) })));
+  choix('voies', libelle, issues.map((i): Bouton => ({ ...geste(i), refus: null, page: entite(i.id, i.nom, []), presse: i === choisie, exige: effets(i), prix: prix(i) })));
 
 const attitude = (x: Voix['tous'][number]) => t(x.hostile ? 'ecran.gouverner.hostile' : x.lassitude ? 'ecran.gouverner.lasse' : 'ecran.gouverner.neutre');
 /** Les voix du conseil debout, celle que la feuille regarde (`vue`), ou aucune qui se choisisse (`null`). */

@@ -33,6 +33,9 @@ import {
   type BuiltinCampaign,
   type Catalogue,
   type Combatant,
+  creatureMontree,
+  formeDuCombattant,
+  sizeGap,
   type Jeu as Partie,
   humanizeRefus,
   fromBrass,
@@ -58,10 +61,12 @@ import {
   type Choix,
   type Entite,
   type Ligne,
+  type PlanDuPortrait,
   type Portrait,
   type Puce,
 } from './elements';
 import type { ContenuDUnJeu } from './contenu';
+import { idDeCreatureMontree } from './projection';
 import type { RosterMontre } from './roster';
 import { valider } from './partie';
 
@@ -209,9 +214,22 @@ export const zonesDuMenuDeLaPartie = (instant?: Entite): Pick<ZonesDeLaPartie, '
 
 /** Combien des membres d'une bande l'écran du choix de la faction montre. */
 const FIGURES_DE_LA_FACTION = 8;
-/** Les portraits de la bande que mène la faction `faction` dans la partie `etat`. */
-const figuresDeLaFaction = (etat: Pick<Partie, 'compagnies'> & Parameters<typeof effectifDeLaCompagnie>[0], faction: string) =>
-  etat.compagnies.filter((c) => c.faction === faction).flatMap((c) => effectifDeLaCompagnie(etat, c.id)).slice(0, FIGURES_DE_LA_FACTION).map((h) => portraitDe(h.id));
+/** Le type d'unité de `h` : sa créature, sinon sa carrière et son espèce. */
+const typeDUnite = (h: Combatant): string => h.creatureId ?? `${h.career ?? ''}/${h.species ?? ''}`;
+/** Où `h` se tient dans sa bande : au fond s'il dépasse la Taille moyenne, au sol s'il est une bête. */
+const planDe = (h: Combatant, cat: Catalogue): PlanDuPortrait | undefined =>
+  sizeGap(h.size, undefined, cat) > 0 ? 'fond' : formeDuCombattant(h, cat)?.corps ? 'sol' : undefined;
+/** Les portraits de la bande que mène la faction `faction` dans la partie `etat` : un membre de chaque type d'unité, son
+ *  chef en tête, les créatures `figures` qu'elle engage plus tard, puis le reste de ses membres. */
+function figuresDeLaFaction(etat: Pick<Partie, 'compagnies'> & Parameters<typeof effectifDeLaCompagnie>[0], faction: string, figures: readonly string[], cat: Catalogue): Portrait[] {
+  const membres = etat.compagnies.filter((c) => c.faction === faction).flatMap((c) => effectifDeLaCompagnie(etat, c.id));
+  const premiers = [...new Map([...membres].reverse().map((h) => [typeDUnite(h), h])).values()].sort((a, b) => membres.indexOf(a) - membres.indexOf(b));
+  const aVenir = figures.map((id) => creatureMontree(id, idDeCreatureMontree(id), cat));
+  return [...premiers, ...aVenir, ...membres.filter((h) => !premiers.includes(h))].slice(0, FIGURES_DE_LA_FACTION).map((h) => {
+    const plan = planDe(h, cat);
+    return { ...portraitDe(h.id), ...(plan ? { plan } : {}) };
+  });
+}
 
 /** Les factions qu'un joueur mène dans la partie neuve `etat`, au rang de leur présentation (`groupe.factions`), leur
  *  choix refusé par `refus`. MyEdO/game#5215 */
@@ -230,7 +248,7 @@ function factionsAMener(etat: Parameters<typeof figuresDeLaFaction>[0] & Pick<Pa
       puce('especes', t('ecran.groupe.factions.especes'), especes.map((id) => garanti(entreeDe('races', id, cat), id, 'race').groupe).join(', ')),
       ...(faction.effectifMax === undefined ? [] : [puce('effectif', t('ecran.groupe.factions.effectif'), t('ecran.groupe.factions.effectif.texte', { n: faction.effectifMax }))]),
       ...departs.filter((d) => hostile(faction, d.faction.id) || hostile(d.faction, faction.id)).map((d) => puce(`ennemi/${d.faction.id}`, t('ecran.groupe.factions.ennemi'), d.faction.label)),
-      ...figuresDeLaFaction(etat, faction.id),
+      ...figuresDeLaFaction(etat, faction.id, presentation?.figures ?? [], cat),
       bouton(`choisir/${faction.id}`, t('ecran.groupe.factions.choisir'), { faction: faction.id }, faction.id === courante, refus),
     ]),
     blason: blasonDeLaFaction(faction, cat),

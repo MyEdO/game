@@ -5,7 +5,8 @@
  *
  * - `tete` : la tête d'une race de rendu, dont l'`id` est celui de cette race (`raceAppearance.json`, #3113) ;
  *   aucune autre ligne ne porte un id de race ; son dessin `svg`, au repère de la tête, et le `sommet`, ordonnée du haut
- *   de son dessin, entre le haut du repère et le centre du visage (#6432).
+ *   de son dessin, entre le haut du repère et le centre du visage (#6432) ; `svgFeminin`, son dessin sur une femme ; `visages` et `visagesFeminins`, d'autres dessins de l'un et de l'autre ; `visagesDeFace`, son
+ *   dessin vu de face, pour une tête dessinée de profil.
  * - `corps` (#6433) : le corps d'une espèce sans base humanoïde, que nomme `planDeBestiaire.corps` ; son dessin `svg`,
  *   au repère `-50 -130 100 150` de la figurine qu'il ne déborde pas, le `pointDeTete` où se tient sa tête dans ce
  *   repère, et le `sommet`, ordonnée du haut de son dessin, entre le haut du repère et le point de tête.
@@ -92,7 +93,7 @@ export type CategorieDePiece = keyof typeof LIBELLES_DE_CATEGORIE;
  * `document()` le type de chaque `kind`.
  */
 const chargeParDiscriminant = {
-  tete: ['svg', 'sommet'],
+  tete: ['svg', 'visages', 'svgFeminin', 'visagesFeminins', 'visagesDeFace', 'sommet'],
   coiffure: ['svg', 'rase', 'sommet'],
   tenue: ['carrieres', 'dieux', 'couleurs', 'coiffure', 'variantesPieces', 'masque', 'parDefaut'],
   emplacement: ['couvreChef'],
@@ -111,6 +112,7 @@ const requisesParDiscriminant = {
   tenue: [],
   emplacement: [],
   embleme: ['svg'],
+  tete: ['svg', 'sommet'],
   piece: ['categorie', 'rang'],
   variante: ['piece'],
   'corps-de-race': ['dessins', 'flancs'],
@@ -197,6 +199,10 @@ const doc = document(
     variantesPieces: variantesPiecesSchema.optional(),
     masque: refs('gardeRobe', { min: 1, sousListe: 'piece' }).optional(),
     svg: z.string().optional(),
+    visages: z.array(z.string()).min(1).optional(),
+    svgFeminin: z.string().optional(),
+    visagesFeminins: z.array(z.string()).min(1).optional(),
+    visagesDeFace: z.array(z.string()).min(1).optional(),
     surLEcu: surLEcuSchema.optional(),
     rase: z.boolean().optional(),
     pointDeTete: pointDuPlanSchema.optional(),
@@ -233,6 +239,10 @@ const doc = document(
       label: 'Dessin',
       hint: 'Le dessin vectoriel, nu : sans métadonnées, sans nom posé sur ses formes ni marque d’un logiciel de dessin, sur fond transparent. Un emblème est carré. Un corps tient dans le cadre de la figurine, 100 de large sur 150 de haut, les pieds sur la ligne du sol, tourné vers la droite ; ses couleurs suivent la palette de la créature. Une tête tient dans un cadre de 40 sur 40, le centre du visage 30 sous le haut du cadre, au milieu de sa largeur ; elle porte les traits de sa race, ses cheveux à la couleur de cheveux du porteur, sans couleur par défaut. Une coiffure prolonge ce cadre de 20 vers le bas, pour la barbe.',
     },
+    svgFeminin: { label: 'Dessin féminin', hint: 'Le dessin de la tête d’une femme de cette race, au même cadre et au même sommet ; absent, le dessin commun' },
+    visages: { label: 'Autres visages', hint: 'D’autres dessins de la même tête, au même cadre et au même sommet, dont chaque porteur prend toujours le même ; absent, le dessin commun à tous' },
+    visagesFeminins: { label: 'Autres visages féminins', hint: 'D’autres dessins du dessin féminin, dont chaque femme prend toujours le même' },
+    visagesDeFace: { label: 'Visages de face', hint: 'Les dessins d’une tête à museau vue de face, quand son dessin commun la montre de profil, dont chaque porteur prend toujours le même ; absents, le dessin commun' },
     surLEcu: { label: 'Sur l’écu', hint: 'Le carré de l’emblème sur un écu de 100 de large sur 116 de haut ; absent, sa place commune' },
     rase: { label: 'Rasée', hint: 'La coiffure rase les cheveux de la tête : ils ne prennent pas la couleur de cheveux du porteur' },
     pointDeTete: { label: 'Point de tête', hint: 'Où se tient la tête du corps dans le cadre de son dessin : à droite du centre en positif, au-dessus de la ligne du sol en négatif' },
@@ -320,10 +330,12 @@ const doc = document(
                     ? `garde-robe : la tête « ${e.id} » porte l’id de sa race de rendu — ${refMorte('raceAppearance', e.id)}`
                     : `garde-robe : « ${e.id} » (kind « ${e.kind} ») porte l’id d’une race de rendu (raceAppearance.json), que seule une tête porte.`,
               });
-            if (DESSINEES.has(e.kind) && typeof e.svg === 'string') {
+            const dessinees = (['svg', 'visages', 'svgFeminin', 'visagesFeminins', 'visagesDeFace'] as const).flatMap((champ) => [e[champ]].flat().map((svg) => [champ, svg] as const));
+            for (const [champ, svg] of dessinees) {
+              if (!DESSINEES.has(e.kind) || typeof svg !== 'string') continue;
               const nature = e.kind as NatureDessinee;
-              const refus = refusDeSvg(e.svg, REPERE_DE_LA_NATURE[nature]);
-              if (refus) ctx.addIssue({ code: 'custom', path: ['svg'], message: `garde-robe : ${NOM_DE_LA_NATURE[nature]} « ${e.id} » ${refus}.` });
+              const refus = refusDeSvg(svg, REPERE_DE_LA_NATURE[nature]);
+              if (refus) ctx.addIssue({ code: 'custom', path: [champ], message: `garde-robe : ${NOM_DE_LA_NATURE[nature]} « ${e.id} » ${refus}.` });
             }
             if (e.kind === 'corps-de-race' && estObjet(e.dessins) && e.dessins.tete !== undefined)
               ctx.addIssue({ code: 'custom', path: ['dessins', 'tete'], message: `garde-robe : le corps de race « ${e.id} » ne dessine pas la tête, que dessine la tête de sa race.` });

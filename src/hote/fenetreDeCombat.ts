@@ -413,7 +413,7 @@ export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADe
   const motifs = [...(etat.pendingRoundStart ? [ligne('sous', t(regles.some((r) => axeDuChoix(r) === 'promouvoir') ? 'ecran.debut.promouvoir' : 'ecran.debut.sous'))] : []), ...(situe ? [ligne('motif', fenetre.etape!)] : []), ...(enChoix ? dits : [])];
   const deploie = seDeploie(etat);
   if (deploie && !regles.length) {
-    return { ...rendre([...contreQui(etat), ligne('consigne', t('ecran.deploiement.consigne'))], [], gestes.flatMap((g) => (g.type === 'bouton' && 'type' in g.jeu && g.jeu.type === NOM_DE_VERBE.fenetreValider ? [{ ...g, libelle: t('ecran.deploiement.engager') }] : []))), 'fenetre.titre': [ligne('titre', t('ecran.deploiement'))], 'fenetre.etape': [] };
+    return { ...rendre([...contreQui(etat)], [], gestes.flatMap((g) => (g.type === 'bouton' && 'type' in g.jeu && g.jeu.type === NOM_DE_VERBE.fenetreValider ? [{ ...g, libelle: t('ecran.deploiement.engager') }] : []))), 'fenetre.titre': [ligne('titre', t('ecran.deploiement'), undefined, t('ecran.deploiement.consigne'))], 'fenetre.etape': [] };
   }
   return { ...rendre([
     ...(qui ? [entite(`heros/${qui}`, nomEnVue(etat, qui) ?? '', [...visage(etat, qui), ...motifs])]
