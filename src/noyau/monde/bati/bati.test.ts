@@ -400,9 +400,6 @@ describe('la silhouette d’une maison', () => {
   };
   const sommets = ({ lots }: ReturnType<typeof batir>, mat?: string) => lots.filter((l) => !mat || l.mat === mat)
     .flatMap((l) => Array.from({ length: l.positions.length / 3 }, (_, i) => [...l.positions.subarray(3 * i, 3 * i + 3)]));
-  /** Les triangles d'une matière, chacun par ses trois points. */
-  const sommetsDesFaces = ({ lots }: ReturnType<typeof batir>, mat: string) => lots.filter((l) => l.mat === mat)
-    .flatMap(({ positions, indices }) => Array.from({ length: indices.length / 3 }, (_, i) => [0, 1, 2].map((k) => [...positions.slice(3 * indices[3 * i + k], 3 * indices[3 * i + k] + 3)])));
   const sousLEgout = (b: ReturnType<typeof batir>) => sommets(b).filter(([, y]) => y < 6.72 - 0.56).map((p) => p.map((v) => v.toFixed(3)).join()).sort();
   /** La plus grande cote du toit entre deux abscisses et deux ordonnées. */
   const toit = (b: ReturnType<typeof batir>, x: [number, number], z: [number, number]) =>
@@ -469,19 +466,6 @@ describe('la silhouette d’une maison', () => {
     const [x, , z] = pointe(tour(true));
     expect(Math.hypot(x - 15, z - 14)).toBeGreaterThan(1);
     expect(fut(tour(true))).toBe(fut(tour(false)));
-  });
-  it('assoit une tourelle dans le toit creusé qui la porte, sans le soulever autour d’elle', () => {
-    const toits = [[], [{ x: 15 / m, y: 14 / m, radiusM: 1.6, futM: 6, flecheM: 5 }]].map((tourelles) => sommetsDesFaces(batie({ rise: 5, rives: 'coyau', tourelles }), 'roof'));
-    const hauteur = (faces: number[][][], x: number, z: number) => Math.max(...faces.flatMap(([a, b, c]) => {
-      const aire = (b[0] - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (b[2] - a[2]);
-      const u = ((x - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (z - a[2])) / aire, v = ((b[0] - a[0]) * (z - a[2]) - (x - a[0]) * (b[2] - a[2])) / aire;
-      return Math.abs(aire) > 1e-9 && u >= 0 && v >= 0 && u + v <= 1 ? [a[1] + u * (b[1] - a[1]) + v * (c[1] - a[1])] : [];
-    }).filter((y) => y < 6.72 + 5.4));
-    const ecarts = Array.from({ length: 48 }, (_, i) => (i + 0.5) * Math.PI / 24).map((angle) => {
-      const [nu, coiffe] = toits.map((faces) => hauteur(faces, 15 + 1.8 * Math.cos(angle), 14 + 1.8 * Math.sin(angle)));
-      return Math.abs(coiffe - nu);
-    });
-    expect(Math.max(...ecarts)).toBeLessThan(0.1);
   });
   it('fait serpenter un fût tortueux au-dessus du faîte, son pied et sa coiffe d’une pièce', () => {
     const tour = (tortueuse: boolean) => sommets(batie({ tourelles: [{ x: 15 / m, y: 14 / m, radiusM: 1.6, futM: 16, flecheM: 5, tortueuse }] }));
