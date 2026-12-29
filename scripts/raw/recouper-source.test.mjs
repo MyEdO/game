@@ -18,10 +18,12 @@ import {
   indexDe,
   planDe,
   recalerStock,
-  recouper,
+  recouper, chapitresEnService, fichiersSuivis,
 } from './recouper-source.mjs'
 import { carteDeLignes } from './lib/carte-lignes.mjs'
 import { hunksDe } from '../guards/lib/hunks.mjs'
+import { livreExtraitDe } from './_lib.mjs'
+import { INDEX } from './check-source-format.mjs'
 
 const CH1 = [
   '*Pages PDF 1-2*',
@@ -217,6 +219,16 @@ test('#1739 : --suivre-diff ne porte que les clés de SECTION — une clé de fi
   const entrees = [{ famille: 'sans-folio', fichier: `${racine}/001 - Cover.md`, ref: '122 chapitre(s)', occurrence: 1 }]
   const r = recalerStock(entrees, racine, new Map(), { portee: aUneCleDeSection })
   assert.deepEqual(r, { entrees, recalees: [], orphelines: [] })
+})
+
+test('#5377 : --suivre-diff suit l’index hors flux — une entrée de stock y garde sa section porteuse', () => {
+  const { dir } = livreExtraitDe('mer-des-griffes')
+  assert.ok(fichiersSuivis(dir).includes(INDEX))
+  assert.equal(chapitresEnService(dir).includes(INDEX), false)
+  const texte = '# Index\n\n## Sommaire\n\n| a | b |\n|---|---|\n'
+  const { carte } = carteDesSlugs(INDEX, texte, texte, carteDeLignes([]))
+  const entrees = [{ famille: 'br-litteral', fichier: `${dir}/${INDEX}`, ref: 'sommaire#1 :: a|b', occurrence: 1 }]
+  assert.deepEqual(recalerStock(entrees, dir, carte), { entrees, recalees: [], orphelines: [] })
 })
 
 test('#1739 : --suivre-diff est BLOQUÉ (rien écrit, sortie en échec) par une entrée orpheline — un titre rapporté ne bloque que si une entrée le keye', () => {

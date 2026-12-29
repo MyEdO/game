@@ -103,7 +103,7 @@ export const castingNumberModDe = <D extends z.ZodType<string, string>>(domaine:
 /** Le modificateur de NI d'une entrée, ses Domaines nommés au catalogue. */
 export const castingNumberModSchema = castingNumberModDe(idDe('domain'));
 
-/** Quantité fixe ou tirage de dés (`CountSpec`) : un entier de 1, ou un dé de tirage NdM. LDB 08 l.240, l.985, l.1703 #4056 */
+/** Quantité fixe ou tirage de dés (`CountSpec`) : un entier de 1, ou un dé de tirage NdM. LDB 08 l.240, l.985, l.1701 #4056 */
 export const countSpecSchema = z.union([
   nommerChamps(z.strictObject({ fixed: z.number().int().min(1) }), { fixed: { label: "fixé" } }),
   nommerChamps(z.strictObject({ roll: deDeTirageSchema }), { roll: { label: "jet" } }),

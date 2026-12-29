@@ -122,7 +122,7 @@ Décrite avec les armoiries de ses Grandes Familles, incluant celle de notre vé
 
 #### ~Graf Boris X~
 
-#### de la Maison Todbringer,
+de la Maison Todbringer,
 
 Surnommé Ban-Ulric en signe de la faveur dont il bénéficie aux yeux du Loup Blanc. Long soit son règne.
 
@@ -202,6 +202,6 @@ Décrite avec les armoiries de ses Grandes Familles, incluant celle de notre vé
 
 #### ~Graf Boris X~
 
-#### de la Maison Todbringer,
+de la Maison Todbringer,
 
 Surnommé Ban-Ulric en signe de la faveur dont il bénéficie aux yeux du Loup Blanc. Long soit son règne.

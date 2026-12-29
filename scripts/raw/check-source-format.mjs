@@ -64,6 +64,10 @@
 // perdu ou illisible avant le schéma suivant) échappe à cette garde : seul le témoin PDF le voit,
 // `node scripts/raw/reparer-schemas-de-progression.mjs <id> --check`, local (aucun PDF suivi, aucune gate).
 //
+// LIGNE DE CORPS PRISE POUR UN TITRE (famille `corps-en-titre`, #5382) : sur tous les `.md` de tout dossier suivi, une
+// marque de titre sur l'étiquette d'un champ de carrière (`**Possessions :**`), et hors VO sur une ligne ouverte en
+// minuscule, est un ROUGE NOMMÉ, sans stock. Prédicat : `lib/corps-en-titre.mjs`.
+//
 // TRAIT D'UNION VERBE-PRONOM (famille `imperatif-soude`, #1595) : sur tous les `.md` de tout dossier FR,
 // un pronom soudé à son verbe ou détaché d'une espace est un ROUGE NOMMÉ, sans stock — le geste est
 // de rendre le trait d'union au `.md`, puis `npm run raw:reanchor`. Le prédicat est dans
@@ -119,6 +123,7 @@ import {
 import { mobilierDuDossier } from './lib/mobilier.mjs'
 import { exempter, exemptionsFausses } from '../guards/lib/exemptionsAuSite.mjs'
 import { sitesDeTitresSoudes } from './lib/titres-soudes.mjs'
+import { corpsEnTitre } from './lib/corps-en-titre.mjs'
 import { MARQUE, rupturesDeCycle, titresDeNiveau } from './lib/titres-de-niveau.mjs'
 import { EXEMPTIONS_MOBILIER } from '../guards/lib/mobilierExemptions.mjs'
 import { sitesImperatifSoude } from '../guards/lib/imperatifSoude.mjs'
@@ -429,6 +434,7 @@ export const ROUGES = [
     famille: 'titre-de-niveau',
     entete: (n) => `TITRES DE NIVEAU DE CARRIÈRE — ${n} site(s) (geste : node scripts/raw/reparer-titres-de-niveau.mjs <id> pour la forme, node scripts/raw/reparer-schemas-de-progression.mjs <id> pour le glyphe) :`,
   },
+  { famille: 'corps-en-titre', entete: (n) => `CORPS EN TITRE — ${n} ligne(s) (geste : ôter la marque ou rendre la ligne à sa phrase par node scripts/raw/corriger-livre.mjs <id>, puis npm run raw:reanchor) :` },
   { famille: 'imperatif-soude', entete: (n) => `TRAIT D'UNION VERBE-PRONOM — ${n} site(s) (geste : rendre le trait d'union au .md, puis npm run raw:reanchor) :` },
   { famille: 'compose-soude', entete: (n) => `MOT COMPOSÉ — ${n} graphie(s) hors majoritaire (geste : ${GESTE_TYPOGRAPHIE}) :` },
   { famille: 'espace-ponctuation', entete: (n) => `ESPACE DE PONCTUATION — ${n} espace(s) perdue(s) (geste : ${GESTE_TYPOGRAPHIE}) :` },
@@ -485,6 +491,7 @@ export function mesureDuDossier(dir, lus, exemptions = EXEMPTIONS, registre = RE
     ...nommes('mobilier', rougesAuSite(liste ? mobilierDuDossier(dir, texteDe, liste, ongletsDe(livre.id), { exemptions: mobilier }) : [], mobilier)),
     ...nommes('titre-soude', livre && livresATitres().includes(livre.id) ? titresSoudesDuDossier(dir, texteDe, decoupeDe(livre.id)) : []),
     ...nommes('titre-de-niveau', titresDeNiveauDuDossier(dir, fichiers, niveauDeSectionDe(livre?.abbr))),
+    ...nommes('corps-en-titre', fichiers.flatMap(({ nom, texte }) => corpsEnTitre(texte, { vo: livre?.langue === 'VO' }).map((s) => ({ fichier: `${dir}/${nom}`, ref: `l.${s.ligne} ${s.classe} : ${s.texte.trim().slice(0, 60)}` })))),
     ...nommes('imperatif-soude', livre?.langue === 'VO' ? [] : fichiers.flatMap(({ nom, texte }) => sitesImperatifSoude(texte).map((s) => rougeDUnSite({ ...s, fichier: `${dir}/${nom}` })))),
     ...nommes('compose-soude', rougesAuSite(typographique ? composesSoudesDuDossier(dir, fichiers, compose) : [], compose)),
     ...nommes('espace-ponctuation', rougesAuSite(typographique ? espacesPonctuationDuDossier(dir, fichiers, espace) : [], espace)),
@@ -675,7 +682,7 @@ function main() {
     for (const s of perimees) console.log(`  ${s}`)
   }
   if (!neuves.length && !perimees.length && rouges.every((r) => !r.sites.length)) {
-    console.log('OK — cliquet aligné, aucune régression, aucun écart au grain, aucun mobilier de page, aucun titre soudé, aucun titre de niveau hors forme, aucun trait d’union verbe-pronom perdu, aucune graphie de mot composé hors majoritaire, aucune espace de ponctuation perdue.')
+    console.log('OK — cliquet aligné, aucune régression, aucun écart au grain, aucun mobilier de page, aucun titre soudé, aucun titre de niveau hors forme, aucune ligne de corps en titre, aucun trait d’union verbe-pronom perdu, aucune graphie de mot composé hors majoritaire, aucune espace de ponctuation perdue.')
     return
   }
   process.exitCode = 1

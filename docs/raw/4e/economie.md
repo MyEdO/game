@@ -236,7 +236,7 @@ La licence ne s'achète pas : la Guilde la donne à ses membres. (LDB 68 l.25)
 
 Le personnage qui détient une licence appropriée peut faire un Test simple de Ragot après l’échec à l’achat d’un article Limité ou Rare. En cas de réussite, la relance reprend le seuil de Disponibilité de l’article. La recherche active d’une journée relève de LDB 59 l.50.
 
-Le négoce déclare les licences dont les contacts peuvent renseigner le client. L’archétype Médecin admet la licence de la Guilde des Médecins, dont les membres prescrivent des remèdes et pratiquent des interventions chirurgicales (LDB 08 l.2275, l.2289, l.2311). L’auteur d’une scène peut ajuster la liste à son négoce.
+Le négoce déclare les licences dont les contacts peuvent renseigner le client. L’archétype Médecin admet la licence de la Guilde des Médecins, dont les membres prescrivent des remèdes et pratiquent des interventions chirurgicales (LDB 08 l.2273, l.2287, l.2309). L’auteur d’une scène peut ajuster la liste à son négoce.
 
 La difficulté du Ragot de Guilde est un réglage maison, Intermédiaire (+0) par défaut (LDB 12 l.135-151).
 

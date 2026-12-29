@@ -1631,9 +1631,7 @@ Persévérant, Voyageur aguerri
 
 **Compétences :** Intuition, Orientation, Projectiles (Poudre noire), Ragot, Résistance à l'alcool, Savoir (Région)
 
-**Talents :** Artilleur, Claquer le fouet, Imperturbable, Obstiné **Possessions :** tromblon avec dix munitions, corne de cocher,
-
-#### veste en cuir, chapeau
+**Talents :** Artilleur, Claquer le fouet, Imperturbable, Obstiné **Possessions :** tromblon avec dix munitions, corne de cocher, veste en cuir, chapeau
 
 #### ③ **Maître cocher – Argent 3**
 

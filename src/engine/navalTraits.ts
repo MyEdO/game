@@ -50,7 +50,7 @@ export function navalTraitsDe(
   return portes.filter(({ id }) => !prives.has(id));
 }
 
-/** Contenance de la cale d'un navire, ses Traits et Améliorations compris ; 0 sans profil naval. MDG 54 l.71-76 ; SWC 03 l.1154. PUR. */
+/** Contenance de la cale d'un navire, ses Traits et Améliorations compris ; 0 sans profil naval. MDG 54 l.71-76 ; SWC 03 l.1146. PUR. */
 export function contenanceDuNavire(vehicleId: string | undefined, upgrades: NavalTraitRef[] | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   const pct = navalTraitsDe(vehicleId, upgrades, undefined, cat).reduce((somme, t) => somme + (entreeDe('navalTraits', t.id, cat)?.capacityPct ?? 0), 0);
   return Math.round((entreeDe('vehicles', vehicleId, cat)?.ship?.capacity ?? 0) * (1 + pct / 100));

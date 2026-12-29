@@ -18,9 +18,7 @@ Grigerid Unterdaumen est une octogénaire qui a toujours eu le sens des affaires
 <span id="page-39-0" data-folio="39"></span>flagrant délit au cours d'activités illégales, elle emploie des étrangers, payant une misère pour qu'ils effectuent des courses et récupèrent la contrebande pour elle.
 - Fritzman est un Ventrejaune (page 63), qui espionne certaines familles de criminels pour ses maîtres. Il fait ses rapports à Jacobs l'Insaisissable, un racoleur des docks, et on a entendu dire qu'il partage les secrets des Havrebas. Ceux-ci peuvent rapporter beaucoup s'ils sont revendus aux bonnes personnes.
 
-## **La Boutique aux Potions**
-
-## **de von Holzenauer**
+## **La Boutique aux Potions de von Holzenauer**
 
 La Boutique aux Potions, un spacieux bâtiment à deux étages, possède de grandes fenêtres cintrées qui illuminent le rez-de-chaussée où les potions sont confectionnées et vendues. Le premier étage est composé des quartiers privés, spacieux et très bien éclairés, du propriétaire, Siegfried von Holzenauer. Les chambres du personnel sont au deuxième et dernier étage dans des mansardes exiguës.
 

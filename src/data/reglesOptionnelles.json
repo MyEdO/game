@@ -2929,7 +2929,7 @@
     "type": "reglesOptionnelles",
     "label": "Résistance de l'équipage aux maladies",
     "citation": "MDG 75 l.29",
-    "maison": "MDG 75 l.29 prévoit un Test de Résistance par Personnage et MDG 77 l.15-20 indique les soldes des marins. Les marins qui ne sont pas des héros font ici un seul Test pour tout l’équipage. La valeur par défaut de 40 correspond à l’Endurance moyenne d’un humain (LDB 06 l.42) et à son entraînement en Résistance comme Marin de Niveau 2 (LDB 08 l.2787-2791), arrondi à 10 Avances.",
+    "maison": "MDG 75 l.29 prévoit un Test de Résistance par Personnage et MDG 77 l.15-20 indique les soldes des marins. Les marins qui ne sont pas des héros font ici un seul Test pour tout l’équipage. La valeur par défaut de 40 correspond à l’Endurance moyenne d’un humain (LDB 06 l.42) et à son entraînement en Résistance comme Marin de Niveau 2 (LDB 08 l.2785-2789), arrondi à 10 Avances.",
     "group": "Voyage",
     "kind": "param",
     "default": 40,
@@ -3723,7 +3723,7 @@
     "id": "betes-d-ulthuan-swc",
     "type": "reglesOptionnelles",
     "label": "Profils des bêtes d’Ulthuan (Cothique)",
-    "citation": "SWC 06 l.13-37 ; SWC 03 l.849-857",
+    "citation": "SWC 06 l.13-37 ; SWC 03 l.841-849",
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 81

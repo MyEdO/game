@@ -456,7 +456,7 @@ export function ouvrirLaJournee(get: Get, set: Set): BuiltCascadeStep[] {
   return etapesDuBord(get, set);
 }
 
-/** Les étapes du bord : le dé d'un facteur que ses occupants remplissent, sinon la journée. SWC 03 l.418 ; HEPG 46 l.83 */
+/** Les étapes du bord : le dé d'un facteur que ses occupants remplissent, sinon la journée. SWC 03 l.410 ; HEPG 46 l.83 */
 export function etapesDuBord(get: Get, set: Set): BuiltCascadeStep[] {
   const faveur = reglerLesFacteursDuBord(get, set);
   return faveur ? [faveur] : buildSeaDayCascade(get, set);

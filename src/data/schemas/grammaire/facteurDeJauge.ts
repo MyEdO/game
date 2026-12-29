@@ -11,7 +11,7 @@ export const facteurDeJaugeSchema = nommerChamps(z.strictObject({
   label: z.string().min(1),
   effet: effetSigneSchema,
   groupe: z.string().min(1).optional(),
-  /** SWC 03 l.418 ; HEPG 46 l.83 */
+  /** SWC 03 l.410 ; HEPG 46 l.83 */
   aBord: nommerChamps(z.strictObject({ when: conditionDuPorteurSchema, min: z.number().int().min(1) }), {
     when: { label: 'Condition de l’occupant' },
     min: { label: 'Effectif minimal' },

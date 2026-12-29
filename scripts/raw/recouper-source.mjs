@@ -20,7 +20,8 @@
 // Usage    : node scripts/raw/recouper-source.mjs <id du livre> [--dry] [--carte <fichier>]
 //            node scripts/raw/recouper-source.mjs <id du livre> --suivre-diff [--dry]
 // `--suivre-diff` ne re-coupe rien : les `.md` ont été édités EN PLACE, et les stocks suivent la
-// carte de SLUGS dérivée du diff `git HEAD` → arbre (`carteDesSlugs`) — à lancer AVANT de committer.
+// carte de SLUGS dérivée du diff `git HEAD` → arbre (`carteDesSlugs`) — à lancer AVANT de committer. Il suit tout `.md`
+// du dossier, `00 - Index.md` compris : une entrée de stock y est vivante tant que sa section existe (`fichiersSuivis`).
 // Idempotent : rejoué sur un livre déjà au grain, il n'écrit rien et sort 0.
 import { writeFileSync, rmSync, existsSync } from 'node:fs'
 import { basename, join } from 'node:path'
@@ -39,10 +40,13 @@ import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
 
 /** Les `.md` de CHAPITRE d'un dossier, dans l'ordre de leur numéro — le FLUX du livre. */
 export function chapitresEnService(dir) {
-  return listerDossier(dir, { absent: 'lever' })
-    .filter((n) => n.endsWith('.md') && numeroDuFichier(n) != null)
+  return fichiersSuivis(dir)
+    .filter((n) => numeroDuFichier(n) != null)
     .sort((a, b) => numeroDuFichier(a) - numeroDuFichier(b))
 }
+
+/** Les `.md` d'un dossier que `--suivre-diff` suit, l'index hors flux compris (#5377). */
+export const fichiersSuivis = (dir) => listerDossier(dir, { absent: 'lever' }).filter((n) => n.endsWith('.md'))
 
 /** Nombre de lignes d'EN-TÊTE d'un chapitre : la ligne `*Pages PDF X-Y*` et la ligne vide qui la
  *  suit, ou 0 quand le fichier n'en porte pas — un livre sorti d'une autre chaîne d'extraction. */
@@ -377,7 +381,7 @@ function suivreLeDiff(dir, racine, DRY) {
   const carte = new Map()
   const rapportees = []
   const scindees = []
-  for (const nom of chapitresEnService(dir)) {
+  for (const nom of fichiersSuivis(dir)) {
     const texteArbre = readText(join(dir, nom))
     const git = carteDuFichier(`${racine}/${nom}`)
     if (!git) { rapportees.push(`${nom} — absent de HEAD`); continue }

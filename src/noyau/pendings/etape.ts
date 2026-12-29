@@ -189,7 +189,7 @@ export interface CascadeStepMeta {
   sansAction?: true;
   /** La clé du dé que tire l'étape `deDuSort` (`DesDuSort`). */
   cleDuDe?: string;
-  /** La jauge (id) et son facteur (id) que tire l'étape `echeance-de-jauge`, ou celle d'un facteur du bord. MDG 74 l.13 ; SWC 03 l.418 */
+  /** La jauge (id) et son facteur (id) que tire l'étape `echeance-de-jauge`, ou celle d'un facteur du bord. MDG 74 l.13 ; SWC 03 l.410 */
   jaugeRecalculee?: string;
   facteurDeJauge?: string;
   /** L'échéance de ce recalcul, et la somme de ses facteurs sans dé. MDG 74 l.13 */

@@ -711,7 +711,7 @@ const jokerDeDotationSchema = nommerNoeud(nommerChamps(z.strictObject({
 }), { wildcard: { label: "choix libre" }, groupe: { label: "Groupe d’armes" }, qualityChoice: { label: 'qualité au choix' } }), { label: 'arme au choix' });
 type JokerDeDotation = z.infer<typeof jokerDeDotationSchema>;
 
-/** Un objet magique au choix, ou une arme magique (`objetsMagiquesChoisissables`). LDB 08 l.2502 ; ADE II 21 l.21 ; HEPG 26 l.17 */
+/** Un objet magique au choix, ou une arme magique (`objetsMagiquesChoisissables`). LDB 08 l.2500 ; ADE II 21 l.21 ; HEPG 26 l.17 */
 const jokerDObjetMagiqueSchema = nommerNoeud(nommerChamps(z.strictObject({ wildcard: enumNomme({ objetMagique: 'un objet magique', armeMagique: 'une arme magique' }) }), { wildcard: { label: 'choix libre' } }), { label: 'objet magique au choix' });
 type JokerDObjetMagique = z.infer<typeof jokerDObjetMagiqueSchema>;
 

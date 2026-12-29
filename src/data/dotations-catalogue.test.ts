@@ -129,7 +129,7 @@ describe('dotations : ce que le catalogue NOMME est une référence (#1463 L-ref
   /**
    * ARBITRAGE ÉPINGLÉ : deux entrées du catalogue portent le MÊME libellé « Carreau » — `carreau`
    * (munition d'arbalète) et `carreau-de-baliste` (munition de siège). Les dotations que le livre
-   * écrit « arbalète (de poing) et dix carreaux » (`LDB 08 l.1467, l.1577, l.2862, l.3279, l.3442 ;
+   * écrit « arbalète (de poing) et dix carreaux » (`LDB 08 l.1467, l.1577, l.2860, l.3277, l.3440 ;
    * `MDG 43 l.59 ; `MDG 77 l.57) visent l'arbalète — distinction que `MDG 57 l.13 pose explicitement. L'index
    * libellé → ids n'est donc PAS injectif : sans cet arbitrage, un appariement par libellé peut poser
    * la mauvaise munition en silence.

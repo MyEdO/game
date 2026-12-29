@@ -621,6 +621,23 @@ test('titre-de-niveau : un livre qui porte des titres de niveau rougit si son ni
   assert.deepEqual(titresDeNiveauDuDossier(DIR, [{ nom: '01 - X.md', texte: '#### **Archer**' }], 4), [])
 })
 
+// --- LIGNE DE CORPS PRISE POUR UN TITRE (#5382) : la famille `corps-en-titre`, rouge nommé sans stock ---
+
+test('corps-en-titre : l’arbre est VERT — aucune marque de titre sur du corps', () => {
+  assert.deepEqual(rougesDeLArbre('corps-en-titre'), [])
+})
+
+test('corps-en-titre : l’étiquette d’un champ et la suite d’une phrase rougissent ; un titre, un niveau et une date non', () => {
+  const texte = [
+    '# **Possessions :** arc et dix flèches', '#### <span id="page-3-0"></span>veste en cuir, chapeau',
+    '#### h **Archer – Argent 3**', '#### **c. 300 CI**', '#### v. -50 CI', '## **Élimination**', '**Talents :** Obstiné',
+  ].join('\n')
+  const lus = (langue) => mesureDuDossier(DIR, [{ fichier: '01 - X.md', texte }], { mobilier: [], 'compose-soude': [], 'espace-ponctuation': [] }, [{ id: 'livre', abbr: 'LIV', dir: DIR, langue, pdf: nomPdf('Livre') }])
+    .filter((s) => s.famille === 'corps-en-titre').map((s) => s.ref.split(' : ')[0])
+  assert.deepEqual(lus('VF'), ['l.1 champ', 'l.2 suite'])
+  assert.deepEqual(lus('VO'), ['l.1 champ'])
+})
+
 // --- TRAIT D'UNION VERBE-PRONOM (#1595) : la famille `imperatif-soude`, rouge nommé sans stock ---
 
 test('imperatif-soude : l’arbre est VERT — aucun pronom soudé ni détaché de son verbe dans un dossier FR', () => {

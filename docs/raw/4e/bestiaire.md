@@ -707,11 +707,11 @@ Les profils de l'ettin maudit, du squig colossal et du colosse nécrofex sont au
 
 **Règle RAW** : le supplément VO décrit les bêtes d'Ulthuan et les Héritiers de Mathlann ; ses profils de lion blanc, de grand aigle et de roc diffèrent de ceux déjà publiés.
 
-> « The Scions of Mathlann are a professional regiment of High Elf spearmen who assist in patrolling the city, especially the Palace District and temples on the surface. They are sponsored by Prince Dalloran and bear shields that make their allegiance clear, for their regimental heraldry is clearly designed to leave people in mind of that of the ruling house. They are not the only soldiers to patrol the city, as many of the noble families with property in the city sponsor their own militias, but they are funded by Prince Dalloran himself and are numerous and well-equipped as a result. » — `SWC 03 l.380`
+> « The Scions of Mathlann are a professional regiment of High Elf spearmen who assist in patrolling the city, especially the Palace District and temples on the surface. They are sponsored by Prince Dalloran and bear shields that make their allegiance clear, for their regimental heraldry is clearly designed to leave people in mind of that of the ruling house. They are not the only soldiers to patrol the city, as many of the noble families with property in the city sponsor their own militias, but they are funded by Prince Dalloran himself and are numerous and well-equipped as a result. » — `SWC 03 l.372`
 
-Les deux profils impriment la même ligne de Traits (`SWC 03 l.392`, `l.408`).
+Les deux profils impriment la même ligne de Traits (`SWC 03 l.384`, `l.400`).
 
-> « **Traits:** Bestial, Bite +6, Flight 100, Night Vision, Size (Large), Weapon (Talons) +8 **Optional:** Frenzy, Trained (Broken, Drive, Magic, War) » — `SWC 03 l.853`
+> « **Traits:** Bestial, Bite +6, Flight 100, Night Vision, Size (Large), Weapon (Talons) +8 **Optional:** Frenzy, Trained (Broken, Drive, Magic, War) » — `SWC 03 l.845`
 
 > « **Traits:** Armour 2 (6), Bestial, Bite +9 (Fast, Penetrating), Fury, Grim 2, Night Vision, Size (Large), Skittish, Stealthy, Stride, Tracker, Weapon (Claws) +10 (Fast, Penetrating) **Skills:** Melee (Brawling) 65, Stealth (Rural) 62 (+4 SL from Stealthy) **Optional:** Champion, Frenzy, Size (Average), Magical, Painless, Territorial, Trained (Broken, Drive, Guard, Magic, Mount, Shock Cavalry, War) » — `SWC 06 l.19`
 
@@ -752,8 +752,8 @@ Les deux profils impriment la même ligne de Traits (`SWC 03 l.392`, `l.408`).
 > « **Mounts:** Flamespyre and Frostheart Phoenixes are proud and intelligent creatures. Whilst they can be used as mounts, they are not given the option for *Trained* Traits, as they will only behave according to their own whim. They are known to befriend Elves and seek common cause with them in much the same way as many Dragons and Great Eagles do. Should one grant an Elf help, the Elf will require magical protection so as not to suffer from heat or cold due to proximity to the Phoenix. » — `SWC 06 l.111`
 
 **Sources RAW** :
-- `SWC 03 l.380-414` — Héritiers de Mathlann et leur Sentinelle
-- `SWC 03 l.849-857` — profil du roc
+- `SWC 03 l.372-406` — Héritiers de Mathlann et leur Sentinelle
+- `SWC 03 l.841-849` — profil du roc
 - `SWC 06 l.13-51` — lion blanc, grand aigle, kraken
 - `SWC 06 l.55-111` — phénix, vents tourbillonnants, renaissance, aura de gel, monte
 

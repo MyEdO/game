@@ -8814,11 +8814,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3485) : Encombrement posé sur le repère Besace, Enc 1 (LDB 64 l.10).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3483) : Encombrement posé sur le repère Besace, Enc 1 (LDB 64 l.10).",
     "source": {
       "book": "livre-de-base",
       "page": 109,
-      "note": "LDB 08 l.3485"
+      "note": "LDB 08 l.3483"
     }
   },
   {
@@ -9898,11 +9898,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2608) : Encombrement posé sur le repère Gants, Enc 0 (LDB 65 l.20).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2606) : Encombrement posé sur le repère Gants, Enc 0 (LDB 65 l.20).",
     "source": {
       "book": "livre-de-base",
       "page": 94,
-      "note": "LDB 08 l.2608"
+      "note": "LDB 08 l.2606"
     }
   },
   {
@@ -10020,11 +10020,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2266) : Encombrement posé sur le repère Chapeau, Enc 0 (LDB 65 l.15).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2264) : Encombrement posé sur le repère Chapeau, Enc 0 (LDB 65 l.15).",
     "source": {
       "book": "livre-de-base",
       "page": 88,
-      "note": "LDB 08 l.2266"
+      "note": "LDB 08 l.2264"
     }
   },
   {
@@ -10044,11 +10044,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2667) : Encombrement posé sur le repère Chapeau, Enc 0 (LDB 65 l.15).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2665) : Encombrement posé sur le repère Chapeau, Enc 0 (LDB 65 l.15).",
     "source": {
       "book": "livre-de-base",
       "page": 95,
-      "note": "LDB 08 l.2667"
+      "note": "LDB 08 l.2665"
     }
   },
   {
@@ -10068,11 +10068,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3844) : Encombrement posé sur le repère Chapeau, Enc 0 (LDB 65 l.15).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3842) : Encombrement posé sur le repère Chapeau, Enc 0 (LDB 65 l.15).",
     "source": {
       "book": "livre-de-base",
       "page": 115,
-      "note": "LDB 08 l.3844"
+      "note": "LDB 08 l.3842"
     }
   },
   {
@@ -10117,11 +10117,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2136) : Encombrement posé sur le repère Chapeau, Enc 0 (LDB 65 l.15).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2134) : Encombrement posé sur le repère Chapeau, Enc 0 (LDB 65 l.15).",
     "source": {
       "book": "livre-de-base",
       "page": 86,
-      "note": "LDB 08 l.2136"
+      "note": "LDB 08 l.2134"
     }
   },
   {
@@ -10823,11 +10823,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2116) : Encombrement posé sur le repère Spiritueux, pinte, Enc 0 (LDB 66 l.17).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2114) : Encombrement posé sur le repère Spiritueux, pinte, Enc 0 (LDB 66 l.17).",
     "source": {
       "book": "livre-de-base",
       "page": 86,
-      "note": "LDB 08 l.2116"
+      "note": "LDB 08 l.2114"
     },
     "liquide": true
   },
@@ -10993,11 +10993,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3027) : Encombrement posé sur le repère Bière, pinte, Enc 0 (LDB 66 l.9).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3025) : Encombrement posé sur le repère Bière, pinte, Enc 0 (LDB 66 l.9).",
     "source": {
       "book": "livre-de-base",
       "page": 101,
-      "note": "LDB 08 l.3027"
+      "note": "LDB 08 l.3025"
     },
     "liquide": true
   },
@@ -12694,11 +12694,11 @@
       "silver": 1,
       "brass": 6
     },
-    "maison": "Aucune table d’équipement ne liste cet objet (LDB 08 l.2242) : Encombrement posé sur le repère Bésicles, Enc 0 (LDB 67 l.22) ; prix, Disponibilité et Difficulté de trouver un client sur le miroir à main, que VDM 21 l.58 fabrique du même Test.",
+    "maison": "Aucune table d’équipement ne liste cet objet (LDB 08 l.2240) : Encombrement posé sur le repère Bésicles, Enc 0 (LDB 67 l.22) ; prix, Disponibilité et Difficulté de trouver un client sur le miroir à main, que VDM 21 l.58 fabrique du même Test.",
     "source": {
       "book": "livre-de-base",
       "page": 88,
-      "note": "LDB 08 l.2242"
+      "note": "LDB 08 l.2240"
     },
     "clientele": {
       "difficulty": "difficile"
@@ -12722,11 +12722,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.1927) : Encombrement posé sur le repère Outils professionnels, Enc 1 (LDB 69 l.10).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.1925) : Encombrement posé sur le repère Outils professionnels, Enc 1 (LDB 69 l.10).",
     "source": {
       "book": "livre-de-base",
       "page": 83,
-      "note": "LDB 08 l.1927"
+      "note": "LDB 08 l.1925"
     }
   },
   {
@@ -12746,11 +12746,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2785) : Encombrement posé sur le repère Brosse pour le sol, Enc 0 (LDB 67 l.25).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2783) : Encombrement posé sur le repère Brosse pour le sol, Enc 0 (LDB 67 l.25).",
     "source": {
       "book": "livre-de-base",
       "page": 97,
-      "note": "LDB 08 l.2785"
+      "note": "LDB 08 l.2783"
     }
   },
   {
@@ -12916,11 +12916,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2718) : Encombrement posé sur le repère entre Canne de marche, Enc 1 (LDB 65 l.12) et Perche (3 mètres), Enc 3 (LDB 67 l.48).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2716) : Encombrement posé sur le repère entre Canne de marche, Enc 1 (LDB 65 l.12) et Perche (3 mètres), Enc 3 (LDB 67 l.48).",
     "source": {
       "book": "livre-de-base",
       "page": 96,
-      "note": "LDB 08 l.2718"
+      "note": "LDB 08 l.2716"
     }
   },
   {
@@ -12940,11 +12940,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2718) : Encombrement posé sur le repère Vers (6), Enc 0 (LDB 70 l.27).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2716) : Encombrement posé sur le repère Vers (6), Enc 0 (LDB 70 l.27).",
     "source": {
       "book": "livre-de-base",
       "page": 96,
-      "note": "LDB 08 l.2718"
+      "note": "LDB 08 l.2716"
     }
   },
   {
@@ -12964,11 +12964,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2813) : Encombrement posé sur le repère Télescope, Enc 0 (LDB 67 l.61).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2811) : Encombrement posé sur le repère Télescope, Enc 0 (LDB 67 l.61).",
     "source": {
       "book": "livre-de-base",
       "page": 97,
-      "note": "LDB 08 l.2813"
+      "note": "LDB 08 l.2811"
     }
   },
   {
@@ -12988,11 +12988,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3325) : Encombrement posé sur le repère Bésicles, Enc 0 (LDB 67 l.22).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3323) : Encombrement posé sur le repère Bésicles, Enc 0 (LDB 67 l.22).",
     "source": {
       "book": "livre-de-base",
       "page": 106,
-      "note": "LDB 08 l.3325"
+      "note": "LDB 08 l.3323"
     }
   },
   {
@@ -13346,7 +13346,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 89,
-      "note": "LDB 08 l.2275, l.2289, l.2311"
+      "note": "LDB 08 l.2273, l.2287, l.2309"
     }
   },
   {
@@ -13901,11 +13901,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2116) : Encombrement posé sur le repère Livre, toute spécialité, Enc 1 (LDB 68 l.12-19).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2114) : Encombrement posé sur le repère Livre, toute spécialité, Enc 1 (LDB 68 l.12-19).",
     "source": {
       "book": "livre-de-base",
       "page": 86,
-      "note": "LDB 08 l.2116"
+      "note": "LDB 08 l.2114"
     },
     "matiere": "organique"
   },
@@ -13974,11 +13974,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2116) : Encombrement posé sur le repère Document légal, Enc 0 (LDB 68 l.10).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2114) : Encombrement posé sur le repère Document légal, Enc 0 (LDB 68 l.10).",
     "source": {
       "book": "livre-de-base",
       "page": 86,
-      "note": "LDB 08 l.2116"
+      "note": "LDB 08 l.2114"
     }
   },
   {
@@ -13998,11 +13998,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.1986) : Encombrement posé sur le repère Livre, toute spécialité, Enc 1 (LDB 68 l.12-19).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.1984) : Encombrement posé sur le repère Livre, toute spécialité, Enc 1 (LDB 68 l.12-19).",
     "source": {
       "book": "livre-de-base",
       "page": 84,
-      "note": "LDB 08 l.1986"
+      "note": "LDB 08 l.1984"
     }
   },
   {
@@ -14022,11 +14022,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2492) : Encombrement posé sur le repère Licence de Guilde, Enc 0 (LDB 68 l.11).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2490) : Encombrement posé sur le repère Licence de Guilde, Enc 0 (LDB 68 l.11).",
     "source": {
       "book": "livre-de-base",
       "page": 92,
-      "note": "LDB 08 l.2492"
+      "note": "LDB 08 l.2490"
     }
   },
   {
@@ -14118,11 +14118,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2083) : Encombrement posé sur le repère Licence de Guilde, Enc 0 (LDB 68 l.11).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2081) : Encombrement posé sur le repère Licence de Guilde, Enc 0 (LDB 68 l.11).",
     "source": {
       "book": "livre-de-base",
       "page": 85,
-      "note": "LDB 08 l.2083"
+      "note": "LDB 08 l.2081"
     }
   },
   {
@@ -14142,11 +14142,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2126) : Encombrement posé sur le repère Licence de Guilde, Enc 0 (LDB 68 l.11).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2124) : Encombrement posé sur le repère Licence de Guilde, Enc 0 (LDB 68 l.11).",
     "source": {
       "book": "livre-de-base",
       "page": 86,
-      "note": "LDB 08 l.2126"
+      "note": "LDB 08 l.2124"
     }
   },
   {
@@ -14166,11 +14166,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2325) : Encombrement posé sur le repère Licence de Guilde, Enc 0 (LDB 68 l.11).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2323) : Encombrement posé sur le repère Licence de Guilde, Enc 0 (LDB 68 l.11).",
     "source": {
       "book": "livre-de-base",
       "page": 89,
-      "note": "LDB 08 l.2325"
+      "note": "LDB 08 l.2323"
     }
   },
   {
@@ -19898,11 +19898,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3648) : Encombrement posé sur le repère herbes et potions, Enc 0 (LDB 72 l.9-16).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3646) : Encombrement posé sur le repère herbes et potions, Enc 0 (LDB 72 l.9-16).",
     "source": {
       "book": "livre-de-base",
       "page": 112,
-      "note": "LDB 08 l.3648"
+      "note": "LDB 08 l.3646"
     }
   },
   {
@@ -21510,11 +21510,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3816) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3814) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
     "source": {
       "book": "livre-de-base",
       "page": 115,
-      "note": "LDB 08 l.3816"
+      "note": "LDB 08 l.3814"
     }
   },
   {
@@ -21724,11 +21724,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.1764) : Encombrement posé sur le repère Symbole religieux, Enc 0 (LDB 65 l.27).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.1762) : Encombrement posé sur le repère Symbole religieux, Enc 0 (LDB 65 l.27).",
     "source": {
       "book": "livre-de-base",
       "page": 80,
-      "note": "LDB 08 l.1764"
+      "note": "LDB 08 l.1762"
     }
   },
   {
@@ -21820,11 +21820,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2675) : Encombrement posé sur le repère petit instrument, Enc 0 (LDB 74 l.47).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2673) : Encombrement posé sur le repère petit instrument, Enc 0 (LDB 74 l.47).",
     "source": {
       "book": "livre-de-base",
       "page": 95,
-      "note": "LDB 08 l.2675"
+      "note": "LDB 08 l.2673"
     }
   },
   {
@@ -21844,11 +21844,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3027) : Encombrement posé sur le repère Poudre pour le visage, Enc 0 (LDB 65 l.24).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3025) : Encombrement posé sur le repère Poudre pour le visage, Enc 0 (LDB 65 l.24).",
     "source": {
       "book": "livre-de-base",
       "page": 101,
-      "note": "LDB 08 l.3027"
+      "note": "LDB 08 l.3025"
     }
   },
   {
@@ -21868,11 +21868,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3027) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3025) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
     "source": {
       "book": "livre-de-base",
       "page": 101,
-      "note": "LDB 08 l.3027"
+      "note": "LDB 08 l.3025"
     }
   },
   {
@@ -21892,11 +21892,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3027) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3025) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
     "source": {
       "book": "livre-de-base",
       "page": 101,
-      "note": "LDB 08 l.3027"
+      "note": "LDB 08 l.3025"
     }
   },
   {
@@ -21916,11 +21916,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3389) : Encombrement posé sur le repère barème de LDB 61 l.7-13, rang de la mandoline (l.11).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3387) : Encombrement posé sur le repère barème de LDB 61 l.7-13, rang de la mandoline (l.11).",
     "source": {
       "book": "livre-de-base",
       "page": 107,
-      "note": "LDB 08 l.3389"
+      "note": "LDB 08 l.3387"
     }
   },
   {
@@ -21940,11 +21940,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3317) : Encombrement posé sur le repère barème de LDB 61 l.7-13, rang de la besace (l.11).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3315) : Encombrement posé sur le repère barème de LDB 61 l.7-13, rang de la besace (l.11).",
     "source": {
       "book": "livre-de-base",
       "page": 106,
-      "note": "LDB 08 l.3317"
+      "note": "LDB 08 l.3315"
     }
   },
   {

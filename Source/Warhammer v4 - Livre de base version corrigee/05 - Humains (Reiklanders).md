@@ -34,7 +34,7 @@ Au-delà de leur style de vie aisé et de leur personnalité arrogantes, les Rei
 
 – Siggina Gerster, racoleuse d'Ubersreik
 
-#### **nains**
+# **NAINS**
 
 Les nains, ou *Dawi,* le nom qu'ils se donnent – sont légendairement bourrus et têtus. Bien que la majorité vive dans de vastes constructions à flanc de montagne, connues sous le nom de « forteresses », la plupart des grandes villes et la capitale du Reikland abritent également des populations naines. Compte tenu de leur nature clanique, les nains ont tendance à se regrouper, formant des enclaves ou des quartiers partout où ils s'installent. Beaucoup de nains vivant dans le Reikland sont les descendants de ceux qui ont été chassés de forteresses tombées il y a plusieurs siècles, mais la plupart se considèrent toujours comme des nains des Montagnes Grises, bien que certains n'aient jamais vu une colline, et encore moins une montagne.
 

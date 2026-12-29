@@ -9,9 +9,7 @@ Les Poissons ont des relations avec des criminels et des révolutionnaires. Ce s
 Le lien qu'entretiennent les Poissons avec les anarchistes nuit davantage à leur réputation que leur travail de contrebandier. Pendant les Grandes Émeutes du Brouillard, les Poissons ont suivi le cracheur de feu Yevgeny Yefimovich, alors que les Crochets se sont alliés aux autorités de la ville. Quand on a découvert que Yefimovich était un fidèle de Tzeentch, les Poissons se sont rendu compte qu'ils avaient soutenu un adepte du Chaos à leur insu, et ont cessé les émeutes.
 
 
-<span id="page-33-0" data-folio="31"></span>Les Poissons ont une structure de pouvoir assez horizontale. Leurs meneurs arborent des tatouages de poisson à la bouche ouverte sur la joue. Cette marque se mérite. Quiconque arborant un tatouage semblable sans avoir obtenu le respect des Poissons risque de se retrouver nez à nez avec des personnages
-
-# peu commodes.
+<span id="page-33-0" data-folio="31"></span>Les Poissons ont une structure de pouvoir assez horizontale. Leurs meneurs arborent des tatouages de poisson à la bouche ouverte sur la joue. Cette marque se mérite. Quiconque arborant un tatouage semblable sans avoir obtenu le respect des Poissons risque de se retrouver nez à nez avec des personnages peu commodes.
 
 ### UNE AFFAIRE QUI SENT MAUVAIS
 

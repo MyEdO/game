@@ -242,7 +242,7 @@ Serres d'ambre 148
 
 du prestigieux . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . nom du sorcier ici . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . ordre du sorcier ici
 
-# pour la période de TROIS ANS et UN JOUR à compter du jour auquel cette licence est cachetée et signée, date à laquelle elle doit être renouvelée.
+pour la période de TROIS ANS et UN JOUR à compter du jour auquel cette licence est cachetée et signée, date à laquelle elle doit être renouvelée.
 
 Le Magister susmentionné est libre de pratiquer, d'étudier, de se documenter et d'expérimenter les forces arcaniques de la magie présentes en ce monde, sous réserve qu'il se conforme rigoureusement aux Articles de l'Ordonnance impériale sur la Magie. Il peut procéder ainsi dans les limites permises par les lois et idéaux du Saint Empire de Sigmar et son Empereur légitimement élu, le Patriarche Suprême des Collèges de Magie, les lois et idéaux de son ordre, le Patriarche de son ordre, les autorités qui peuvent demander à tout Magister de servir dans le cadre de son exercice et les supérieurs au sein de son ordre.
 
