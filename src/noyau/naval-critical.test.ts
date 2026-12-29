@@ -151,7 +151,7 @@ describe('applyCriticalToTarget — coque/navire (MDG 13) au lieu de Trauma huma
       if (avarie) subirLesCritiques({ getState: get, setState: set }, { coqueId: coque.id, file: [{ id: 'greement' }] }, { critique: 2 });
       get().manoeuvrerLeNavire(timonier.id);
       const roles = manoeuvreEnCours(get())!.participants!;
-      expect(roles.map(({ roleId, essential }) => ({ roleId, essential }))).toEqual([
+      expect(roles.map(({ roleId, essential }) => ({ roleId, essential: !!essential }))).toEqual([
         { roleId: 'timonier', essential: true }, { roleId: 'capitaine', essential: false },
       ]);
       for (const { id } of roles) {
@@ -171,7 +171,7 @@ describe('applyCriticalToTarget — coque/navire (MDG 13) au lieu de Trauma huma
     const intact = jouer(false);
     const avarie = jouer(true);
     expect(intact.voile).toMatchObject({ roll: 73, target: 56, sl: -2 });
-    expect(avarie.voile).toEqual({ ...intact.voile, sl: -3 });
+    expect(avarie.voile).toEqual({ ...intact.voile, drComptes: -1, sl: -3 });
     expect(avarie.commandement).toEqual(intact.commandement);
     expect(avarie.commandement).toMatchObject({ roll: 73, target: 56, sl: -2 });
     expect(avarie.total).toBe(intact.total - 2);

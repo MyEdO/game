@@ -2,7 +2,7 @@ import { lancerLeSoin, soinTenu } from './soin.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { testeurDOffice } from './rollSeam';
+import { testeurPrevu } from './rollSeam';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
@@ -285,7 +285,7 @@ describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 vo
     const st = jetDe(steps.find((s) => s.kind === 'campement')!);
 
     const survie = { skill: { id: 'survie-en-exterieur' } };
-    expect(testeurDOffice({ membres: get().party }, survie, 'sansSiege')!.support.bonus, 'l’aide pourrait soutenir — sinon le test ne prouve rien').toBeGreaterThan(0);
+    expect(testeurPrevu({ membres: get().party }, survie)!.support.bonus, 'l’aide pourrait soutenir — sinon le test ne prouve rien').toBeGreaterThan(0);
     expect(st.target).toBe(clampTarget(cibleDuTest(testValue(meneur, survie) + modificateurDeDifficulte('intermediaire', '4e'))).target);
     expect(soutienDe(st)).toBe(0);
     expect(st.base, 'Niveau de Compétence NU du meneur').toBe(skillBaseValue(meneur, survie));

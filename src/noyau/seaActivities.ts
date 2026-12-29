@@ -1,6 +1,6 @@
 /** MDG 15 l.266-272 */
-import { activityById, activitiesFor, travelActivitySpec, type ActivityDef } from '../engine/activities';
-import { appliquerIssueActivite, applyOpsDeLActivite } from './activityIssue';
+import { activityById, activitiesFor, specsAuTest, travelActivitySpec, travelActivitySpecs, type ActivityDef } from '../engine/activities';
+import { appliquerIssueActivite, applyOpsDeLActivite, voiesDeLActivite } from './activityIssue';
 import { issueDeTest } from '../engine/issueDeTest';
 import { pushStep } from './cascade';
 import { peutTenter, refusNePeutTenter } from '../engine/skills';
@@ -29,13 +29,13 @@ import { texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { t } from '../i18n';
-import { sommeDesModificateursDR, verser, type Combatant, type ModificateursDuTest } from '../engine/types';
+import { DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, verser, type Combatant, type ModificateursDuTest } from '../engine/types';
 import type { TravelRecapDay } from './travelFlow';
 import type { Get, Set } from './flowTypes';
 import type { CampaignVessel, Jeu } from './etat';
 import type { CascadeStep } from './pendings/cascade';
 import type { BuiltCascadeStep } from './stepBrand';
-import { choiceStep, composeRollLabel, idDansLaSequence, monoStep, openSequence, pousseSi, quantityStep, type RollRequest } from './rollSeam';
+import { choiceStep, composeRollLabel, groupeDUnSeul, idDansLaSequence, monoStep, openSequence, pousseSi, quantityStep, type RollRequest } from './rollSeam';
 import { jetDuPorteurSeul } from './effets/testEtendu';
 import { blessuresDeCoqueARestaurer } from './voyageEnMer/croisiere';
 import { coqueDuNavireDeCampagne, fixerLesCritiquesDuNavire } from './voyageEnMer/coque';
@@ -159,8 +159,8 @@ function buildSeaChartStep(hero: Combatant, def: ActivityDef, pick: SeaActivityP
   }, cat);
 }
 
-/** Étape MONO chemin GÉNÉRIQUE data-driven (`merActiviteGenerique`) : `travelActivitySpec` choisit la
- *  meilleure compétence TENTABLE de l'acteur, la porte lance le Test.
+/** Étape MONO chemin GÉNÉRIQUE data-driven (`merActiviteGenerique`) : le Test sur l'une des compétences TENTABLES de
+ *  l'acteur, au choix (`voiesDeLActivite`).
  *  `undefined` = Activité SANS Test (Récupérer…), appliquée d'office ici : aucune étape à jouer. La spec
  *  est toujours rendue : le schéma d'édition refuse `freeSkill` à une Activité de contexte 'mer'
  *  (`superRefine` de `data/schemas/defs/regles/activities.ts`).
@@ -169,23 +169,22 @@ function buildSeaChartStep(hero: Combatant, def: ActivityDef, pick: SeaActivityP
  *  ce résolveur au catalogue livré. Ses tests posent une Activité 'mer' dérivée d'une entrée réelle au
  *  catalogue par le seam `setDataset` (`activiteMer.testkit.ts`). */
 export function buildSeaGenericStep(get: Get, set: Set, hero: Combatant, def: ActivityDef): BuiltCascadeStep | undefined {
-  const spec = travelActivitySpec(hero, def, {}, get().catalogue)!;
-  if (spec.target == null) {
-    const { applique } = appliquerIssueActivite(get, set, hero, def, spec, null);
+  const { catalogue } = get();
+  const specs = travelActivitySpecs(hero, def, {}, catalogue);
+  const jouables = specsAuTest(specs);
+  if (!jouables.length) {
+    const { applique } = appliquerIssueActivite(get, set, hero, def, garanti(specs[0], def.id, 'spec de l’Activité en mer'), null);
     set({ party: [...get().party] });
     noteSeaLine(get, set, recapDe(applique).map((l) => l.entree));
     return undefined;
   }
-  const difficulty = spec.difficulty;
-  const test: RollRequest['test'] = spec.test;
   return monoStep({
-    id: `merActiviteGenerique-${hero.id}`, kind: 'merActiviteGenerique', actor: hero,
-    label: composeRollLabel(hero, def.label, test, get().catalogue), difficulty, rollLabel: def.label,
+    id: `merActiviteGenerique-${hero.id}`, kind: 'merActiviteGenerique', label: composeRollLabel(hero, def.label, {}, catalogue),
+    groupe: groupeDUnSeul(hero), test: voiesDeLActivite(jouables), difficulty: DIFFICULTE_PAR_DEFAUT,
     // Idem : l'enjeu descend à l'Activité jouée, quelle qu'elle soit (fail-closed si elle n'en a pas).
-    stake: stakeRef('activite', def.id, undefined, get().catalogue),
-    ligne: { test, surLaCible: spec.mods },
+    stake: stakeRef('activite', def.id, undefined, catalogue),
     meta: { activityId: def.id },
-  }, get().catalogue);
+  }, catalogue);
 }
 
 function buildSeaActivitiesCascade(get: Get, set: Set, picks: Record<string, SeaActivityPick | null>): { steps: BuiltCascadeStep[]; file: string[] } {
@@ -465,16 +464,14 @@ function testDEntretien(
   get: Get, hero: Combatant, def: ActivityDef, kind: 'merEntretienUsure' | 'merEntretienCritique',
   etat: EtatDEntretien, meta: CascadeStep['meta'],
 ): BuiltCascadeStep | undefined {
-  const spec = travelActivitySpec(hero, def, { mods: etat.mod.mods, contexte: 'reparation' }, get().catalogue);
+  const specs = specsAuTest(travelActivitySpecs(hero, def, { mods: etat.mod.mods, contexte: 'reparation' }, get().catalogue));
   const modificateurDR = sommeDesModificateursDR(etat.mod.modsDR);
-  if (!spec || spec.target == null || spec.refus) return undefined;
+  if (!specs.length) return undefined;
   const label = kind === 'merEntretienUsure'
     ? t('sact.entretienUsure') : t('sact.entretienCritique', { note: noteDuCritiqueDeNavire(String(meta?.cibleCritique), get().catalogue) });
   return monoStep({
-    id: idDansLaSequence(get, kind, 'seaActivities'), kind, actor: hero, icon: ICONE_ENTRETIEN, contexte: 'reparation',
-    label: composeRollLabel(hero, label, spec.test, get().catalogue),
-    difficulty: kind === 'merEntretienCritique' ? 'difficile' : spec.difficulty,
-    ligne: { test: spec.test, surLaCible: spec.mods },
+    id: idDansLaSequence(get, kind, 'seaActivities'), kind, icon: ICONE_ENTRETIEN, contexte: 'reparation', label: composeRollLabel(hero, label, {}, get().catalogue),
+    groupe: groupeDUnSeul(hero), test: voiesDeLActivite(specs, kind === 'merEntretienCritique' ? 'difficile' : undefined), difficulty: DIFFICULTE_PAR_DEFAUT,
     stake: stakeRef('activite', def.id, undefined, get().catalogue),
     meta: { ...meta, ...(modificateurDR ? { modificateurDR } : {}) },
   }, get().catalogue);
@@ -666,7 +663,7 @@ export const TABLES = {
     'merActiviteGenerique': (get, set, step, hero) => {
       if (!step.result || !hero) return;
       const def = typeof step.meta?.activityId === 'string' ? activityById(step.meta.activityId, get().catalogue) : undefined;
-      const spec = def ? travelActivitySpec(hero, def, {}, get().catalogue) : null;
+      const spec = def ? travelActivitySpec(hero, def, { teste: step.teste }, get().catalogue) : null;
       if (!def || !spec) return;
       const { applique } = appliquerIssueActivite(get, set, hero, def, spec, step.result);
       set({ party: [...get().party] });

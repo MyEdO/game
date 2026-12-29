@@ -14,7 +14,7 @@ import type { Combatant } from '../engine/types';
 import { battleRng } from './battleRng';
 import { cibleDuTest, evaluateTest } from '../engine/tests';
 
-import { testeurDOffice } from './rollSeam';
+import { testeurPrevu } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { entreeDeCompte } from '../engine/journal';
@@ -83,7 +83,7 @@ describe('#57 — recherche active de Disponibilité (LDB 59 l.50)', () => {
     const d100 = des.mock.calls.flatMap((args, i) => (args[0] === 1 && args[1] === 100 ? [des.mock.results[i].value as number] : []));
     des.mockRestore();
     expect(d100, 'un seul d100 : le Ragot').toHaveLength(1);
-    const jet = evaluateTest(d100[0], cibleDuTest(testeurDOffice({ membres: [h] }, { skill: { id: 'ragot' }, characteristic: 'sociabilite' }, 'decideur')!.value));
+    const jet = evaluateTest(d100[0], cibleDuTest(testeurPrevu({ membres: [h] }, { skill: { id: 'ragot' }, characteristic: 'sociabilite' })!.value));
     expect(jet.success, 'témoin : le Ragot réussit').toBe(true);
     const journee = entreeDeCompte({ flux: 'marche', quoi: 'disponibilite', par: { id: h.id, nom: dataLabel(h.label) }, pct: 10 });
     const ordre = ecrites.flatMap((e) => (e.sorte === 'jet' && e.camp.nom === h.label && 'teste' in e.camp.sujet && e.camp.sujet.teste.skill?.id === 'ragot'

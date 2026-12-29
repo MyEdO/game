@@ -16,11 +16,10 @@ import { creditBourse } from './bourseFlow';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { draineEtapes } from './cascade.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
-import { clore, pratiquer, tirerSansEffet, expertDeTest, activiteOuverte, idDeLActivite } from './interlude.testkit';
+import { clore, pratiquer, preJetPropose, tirerSansEffet, expertDeTest, activiteOuverte, idDeLActivite } from './interlude.testkit';
 import { emptyScene, type Scene } from './monde/scene';
 import { projeterLaBete } from './monde/spawn';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { preJetDActivite } from './verdictsDInterlude/voiesDuTest';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
@@ -160,7 +159,7 @@ describe('Dressage d’un animal possédé (LDB 23 l.130 ; CRB 048 l.49)', () =>
     expect(disciplines()).toEqual(DISCIPLINES);
 
     const cibles = { animalUid: chien.uid, disciplineId: COMMUNE };
-    expect(preJetDActivite(getState(), h.id, activityById(ACTIVITE)!, cibles)).toMatchObject({
+    expect(preJetPropose(getState(), h.id, activityById(ACTIVITE)!, cibles)).toMatchObject({
       test: dressage('molosse'), difficulty: 'accessible', value: testValue(h, dressage('molosse')),
     });
     expect(modificateurDeDifficulte('accessible', '4e')).toBe(20);

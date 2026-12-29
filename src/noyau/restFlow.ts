@@ -86,7 +86,7 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import { startCascade, runCascadeImmediate, confierLaBorne } from './cascade';
 import { nightBands, bandeDeNuit, ISSUES_DUES, type NightRowApplier, nextExposureWave, exposureWaveBand } from './nightBands';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
-import { coutureStep, dieStep, idDansLaSequence, monoStep, choiceStep, displayStep, ligneReportee, pousseSi, tableStep, testeurDOffice } from './rollSeam';
+import { coutureStep, dieStep, idDansLaSequence, monoStep, choiceStep, displayStep, ligneReportee, pousseSi, tableStep } from './rollSeam';
 import { jouerLaRangee } from './rangeesDeTable';
 import { enjeuDuTirage } from './verdictsDInterlude/tirage';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
@@ -612,16 +612,12 @@ function difficulteDuCampDuGroupe(get: Get): Difficulty {
   return severite === 'clement' ? regle('campement-difficulte', catalogue) : severite === 'difficile' ? 'intermediaire' : 'difficile';
 }
 
-/** L'étape du camp du meilleur des `candidats` qui peut tenter le Test de Survie en extérieur (`testeurDOffice`), à la
- *  Difficulté de la chaîne `chaine` qu'elle porte ; aucune sans candidat qui peut tenter.
- *  LDB 09 l.554 ; LDB 12 l.189 ; MyEdO/game#6112 */
+/** L'étape du camp : l'un des `candidats`, que le groupe désigne, tente la Survie en extérieur, à la Difficulté de la
+ *  chaîne `chaine` qu'elle porte ; aucune sans candidat qui peut tenter. LDB 09 l.554 ; LDB 12 l.189 ; MyEdO/game#6112 */
 function etapeDuCamp(candidats: Combatant[], chaine: ChaineDuCamp, cat: Catalogue): BuiltCascadeStep | undefined {
-  const best = testeurDOffice({ membres: candidats, sansSoutien: true }, SURVIE, 'ordre', cat);
-  if (!best) return undefined;
-  return monoStep({ id: `campement-${best.actor.id}`, kind: 'campement', actor: best.actor, label: t('step.campement'), icon: 'repos/campement',
-    rollLabel: refLabel('skills', SURVIE.skill, undefined, cat), difficulty: chaine.difficulte,
-    stake: stakeRef('nuit', 'abri-de-fortune', undefined, cat),
-    ligne: { test: SURVIE }, meta: { ...chaine } }, cat);
+  return monoStep({ id: `campement-j${chaine.day}-${chaine.campeurs[0]}-${chaine.testes.length + 1}`, kind: 'campement', label: t('step.campement'), icon: 'repos/campement',
+    difficulty: chaine.difficulte, stake: stakeRef('nuit', 'abri-de-fortune', undefined, cat),
+    groupe: { membres: candidats, sansSoutien: true }, test: SURVIE, meta: { ...chaine } }, cat);
 }
 
 /** Les `campeurs` dans l'ordre où le DR d'un testeur les pourvoit : ceux qui ne peuvent pas tenter (`peutTenter`), puis
@@ -633,7 +629,7 @@ function ordreDuPourvoi(campeurs: readonly Combatant[], cat: Catalogue): Combata
 }
 
 /** Le camp des `campeurs` d'une compagnie, à l'aube du jour `day` : l'étape de son premier testeur (`etapeDuCamp`) parmi ceux
- *  que le Test aurait à pourvoir, à mettre en bande (`nightBands`) ; sous une tente (`partyHasTent`), qui a ses vivres
+ *  que le Test aurait à pourvoir ; sous une tente (`partyHasTent`), qui a ses vivres
  *  (`aCourtDeVivres`) est déjà pourvu, valeur maison. LDB 09 l.554 ; LDB 12 l.189 ; MyEdO/game#6112 ; MyEdO/game#7616 */
 export function etapesDuCamp(campeurs: Combatant[], camp: Pick<ChaineDuCamp, 'day' | 'difficulte' | 'expose'>, cat: Catalogue): BuiltCascadeStep[] {
   const demunis = partyHasTent(campeurs) ? aCourtDeVivres(campeurs, vivresAssuresParmi(campeurs) ? 0 : 1, cat) : campeurs;
@@ -1437,7 +1433,7 @@ export function continueRestNights(get: Get, set: Set, ctx: NonNullable<PendingC
     const camp = etapes.filter((e) => e.kind === 'campement');
     const campAuCoucher = {
       abrites: camp[camp.length - 1].meta!.pourvus as string[],
-      aResister: camp.flatMap((e) => (e.participants ?? []).flatMap((r) => (r.result?.success ? [] : [r.id]))),
+      aResister: camp.flatMap((e) => (e.result?.success || e.actorId === undefined ? [] : [e.actorId])),
     };
     return openRestNight(get, set, { ...ctx.p, campAuCoucher }, ctx.nightsLeft, ctx.auCoucher);
   }
@@ -1523,30 +1519,32 @@ export const TABLES = {
       return { ...sortie, insert: suitesPuisVague(get, band, []) };
     },
     // LDB 09 l.554 ; CRB 030 l.25 ; MyEdO/game#6112
-    campement: bandeDeNuit((get, _set, band, row, hero) => {
+    campement: (get, set, step, hero) => {
+      if (!step.result || !hero || attendSonDestin(get(), hero)) return;
       const { catalogue } = get();
-      const chaine = band.meta as unknown as ChaineDuCamp;
+      const chaine = step.meta as unknown as ChaineDuCamp;
       const auCoucher = !!get().pendingCascade?.restNights?.auCoucher;
       const campeurs = campeursVivants(get, chaine.campeurs);
       const pourvus = [...chaine.pourvus];
       const testes = [...chaine.testes, hero.id];
       const applique = nourrirParLeFourrage(campeurs, catalogue);
       const insert: BuiltCascadeStep[] = [];
-      if (row.result!.success && !hero.dead) {
+      if (step.result.success && !hero.dead) {
         const autres = ordreDuPourvoi(campeurs.filter((h) => h.id !== hero.id && !pourvus.includes(h.id)), catalogue);
-        for (const h of [hero, ...autres].slice(0, forageYield(row.result!, 'recherche', catalogue))) {
+        for (const h of [hero, ...autres].slice(0, forageYield(step.result, 'recherche', catalogue))) {
           pourvus.push(h.id);
           applique.push(...donnerLesRations([h], 1, get().forgerUnId, catalogue, { libelle: t('step.campement') }));
           if (auCoucher) applique.push(...mettreALAbri(h, catalogue));
         }
       } else if (!auCoucher && !hero.dead) pousseSi(insert, etapeDeResistanceDuCamp(hero, chaine.day, catalogue));
       const suite = { ...chaine, pourvus, testes };
-      band.meta = { ...suite };
+      step.meta = { ...suite };
       const suivant = etapeDuCamp(campeurs.filter((h) => !pourvus.includes(h.id) && !testes.includes(h.id)), suite, catalogue);
       if (suivant) insert.push(suivant);
       else if (chaine.expose) insert.push(...expositionDuCamp(get, chaine.campeurs, pourvus));
-      return { applique, insert };
-    }),
+      set(touchActors(get(), chaine.campeurs));
+      return { applique, insert: nightBands(insert, get) };
+    },
     'campement-resistance': extenueSurEchec,
     // AA 09 l.15 ; EDOC 07 l.146
     'animal-neglige': bandeDeNuit((get, _set, band, row, bete) => {

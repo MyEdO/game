@@ -14,6 +14,7 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import { collectionDuCatalogue, regle } from '../data/schemas/catalogue/catalogue';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { testValue } from '../engine/skills';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex } from '../engine/clock';
 import { nombreDHommes, POSTES_DU_LIEU, troupesDe, type HommeDuLieu, type PosteDuLieu } from '../engine/effectifs';
@@ -46,7 +47,6 @@ import {
 import { posteDuHeros, refusDePrendreLePoste } from './chefsDePoste';
 import { chefDuPoste, commandeLePoste, equipesDuLieu, hommesDuLieuEntier, refusDAffecter, tenantEnPersonne, type Affectation } from './garde';
 import { facteursAttendus, indemniteDuLieu, refusDIndemniser } from './humeurDesLieux';
-import { testeurDOffice } from './rollSeam';
 import { soldeDuJour } from './soldeDesTroupes';
 import { puissanceDesTravaux } from './travauxDuLieu';
 import { chefsLoyaux, leChef, lesChefs, type RefDeChef } from './viesDesChefs';
@@ -165,7 +165,7 @@ function vieEnVue(s: Partie, ref: RefDeChef, id: IdDeChef) {
   };
 }
 
-/** Les chefs des postes du lieu et des compagnies qui s'y tiennent, celui que l'on regarde, sa vie, qui peut prendre une place vacante, et le héros du groupe qui peut quitter la sienne. */
+/** Les chefs des postes du lieu et des compagnies qui s'y tiennent, celui que l'on regarde, sa vie, ceux qui peuvent prendre une place vacante, le meilleur au Commandement d'abord, et le héros du groupe qui peut quitter la sienne. */
 function commandement(s: Partie, place: MapPlace, { chef: choisi }: CompositionAuLieu) {
   const { compagnieDuGroupe: groupe } = s;
   const tous = hommesDuLieuEntier(s, place.id);
@@ -185,12 +185,14 @@ function commandement(s: Partie, place: MapPlace, { chef: choisi }: CompositionA
   const siens = effectifDeLaCompagnie(s, groupe).filter((h) => !h.dead);
   const libres = siens.filter((h) => !posteDuHeros(s, h.id));
   const membres = libres.length ? libres : siens;
-  const candidat = testeurDOffice({ membres, sansSoutien: true }, { skill: { id: 'commandement' } }, 'chef', s.catalogue)?.actor ?? membres[0];
+  const auCommandement = new Map(membres.map((h) => [h, testValue(h, { skill: { id: 'commandement' } }, undefined, s.catalogue)]));
+  const candidats = [...membres].sort((a, b) => auCommandement.get(b)! - auCommandement.get(a)!);
   const enPoste = postes.filter((p) => siens.some((h) => h.id === p.chef.heros));
   const sortant = (enPoste.find((p) => p === vu) ?? enPoste[0])?.chef.heros;
   return {
     chefs, vu,
-    prendre: candidat && vu.poste && !vu.vie && !enPoste.some((p) => p === vu) ? { nom: nomDe(candidat), ...geste('prendreLePoste', [groupe, candidat.id, vu.poste], refusDePrendreLePoste(s, groupe, candidat.id, vu.poste)) } : null,
+    prendre: vu.poste && !vu.vie && !enPoste.some((p) => p === vu)
+      ? candidats.map((h) => ({ id: h.id, nom: nomDe(h), ...geste('prendreLePoste', [groupe, h.id, vu.poste!], refusDePrendreLePoste(s, groupe, h.id, vu.poste!)) })) : [],
     quitter: sortant === undefined || vu.vie ? null : geste('quitterLeCommandement', [groupe, sortant], null),
   };
 }

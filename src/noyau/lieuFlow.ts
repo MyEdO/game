@@ -72,14 +72,13 @@ import { conclureLaPrise, nomDeLOffreVisee, offreAuNegoce, refusDeLOffre, type P
 import { acheterLaRumeur, cederLaRumeur, payerDUneFaveur } from './passageDesRumeurs';
 import { OCCUPER_LE_TOUR } from './tourDeCampagne/reglage';
 import { refusDOrdonner } from './tourDeCampagne/ordres';
-import { MARCHANDAGE, type SensDuPrix } from '../engine/bargain';
+import type { SensDuPrix } from '../engine/bargain';
 import { estJete } from '../engine/tests';
 import { fromBrass, type Money } from '../engine/money';
 import { horsDeLaScene } from '../engine/persistence';
 import type { Applique } from '../engine/faits';
 import type { PlayerText } from '../i18n/playerText';
 import { ouvrirLeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
-import { testeurDOffice } from './rollSeam';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import {
   appliqueDuChoixDeNegoce,
@@ -98,6 +97,7 @@ import {
   sansMarchandeur,
   type IssueDuNegoce,
   type PrixAu,
+  marchandeurDuGroupe,
 } from './negoceDeCargaison';
 import type { CascadeStep } from './pendings/cascade';
 import type { CascadeStepMeta } from './pendings/etape';
@@ -628,7 +628,7 @@ const libelleDuMarchand = (sens: SensDuPrix): PlayerText => t(sens === 'achat' ?
 
 /** Le héros de la compagnie qui marchande la prise `id` ; `undefined` : personne ne le peut. */
 const marchandeurDeLaPrise = (s: EtatDeLEtal, id: IdentiteDeLaPrise): Combatant | undefined =>
-  testeurDOffice({ membres: marchandeursDe(s, id), sansSoutien: true }, MARCHANDAGE, 'decideur', s.catalogue)?.actor;
+  marchandeurDuGroupe(marchandeursDe(s, id), s.catalogue);
 
 /** Les dés du marchand de l'offre `id`, puis le choix du marchandeur, qui marchande ou prend au prix écrit (`etapeDAchat` à
  *  l'achat, `etapeDeConclusion` à la vente). MDG 15 l.335, l.337, l.385 ; LDB 59 l.43 */

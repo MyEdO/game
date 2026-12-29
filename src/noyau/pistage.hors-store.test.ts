@@ -28,6 +28,8 @@ import { horsDeSaVue } from './vueDesBandes';
 import { gesteDePister } from './tourDeCampagne/gestes';
 import { type OrdreDeCampagne, type ReglageDuTour, type TrajetDuTour } from './tourDeCampagne/etat';
 import { draineLeTour, resoudreAuSiege } from '../tourAuSiege.testkit';
+import { avanceJusquAuGenre, jeteursAuChoix, retenirLesParticipants } from './cascade.testkit';
+import { setCadence } from '../engine/cadence';
 
 let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
 beforeAll(() => {
@@ -84,6 +86,21 @@ describe('pister une bande (MyEdO/game#7875)', () => {
     const x = proieEnB();
     expect(gesteDePister(etat(), g, compagnieParId(etat(), x)!)!.refus).toMatchObject({ motif: 'nonTentable', qui: null });
   });
+
+  it('deux pisteurs : la compagnie désigne qui jette, un des siens étant proposé (LDB 12 l.189)', () => {
+    groupe(PISTE, ['meneur', 'second']);
+    const x = proieEnB();
+    setCadence('manuel');
+    if (!etat().lieuOuvert) etat().ouvrirLeLieu();
+    ordonnerAuSiege(ouverte!, etat().compagnieDuGroupe, { verbe: 'pister', proie: x });
+    resoudreAuSiege(ouverte!);
+    avanceJusquAuGenre(etat, 'pistage');
+    const { retenu, candidats } = jeteursAuChoix(etat);
+    expect(candidats).toEqual(['meneur', 'second']);
+    const autre = candidats.find((id) => id !== retenu)!;
+    retenirLesParticipants(etat, [autre]);
+    expect(jeteursAuChoix(etat).retenu).toBe(autre);
+  }, 60_000);
 
   it('réussi : elle suit la proie jusqu’où son ordre la mène, et y arrive après elle', () => {
     const g = groupe();
