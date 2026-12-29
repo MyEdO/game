@@ -556,6 +556,7 @@ export { atelierDuMorceau, reunirLeBati, sceneDuVolume, type BatiDUnMorceau } fr
 export { morceauxDuBati, type MorceauDeBati } from './monde/bati/morceaux';
 export { empreinteDuBati, lireLeReleve, type ReleveServi } from './monde/bati/releve';
 export type { DessinDeMorceau } from './monde/bati/dessinsServis';
+export { MOTIF_DE_LOQUE_M } from './monde/bati/loques';
 export { axeDuPortail } from './monde/bati/clotures';
 export { maisonsConfondues } from './monde/batiment/verifications';
 export type { Conduit } from './monde/bati/cheminees';
@@ -573,7 +574,7 @@ export {
   type EscalierDuBati,
 } from './monde/bati/escaliersDuBati';
 export { arretsDeLAscenseur, equipageDeLAscenseur } from './monde/batiment/ascenseur';
-export { ENJAMBEE_M, pleinDe } from './monde/batiment/espaceLibre';
+export { pleinDe } from './monde/batiment/espaceLibre';
 export type { PlanDuBatiment } from './monde/batiment/plan';
 export { carreDeLaDistanceAuSegment, dansLeContour } from '../geometry/contour';
 export { RETOUR_DE_POSE_M } from '../data/schemas/piecesDArete';
@@ -600,7 +601,7 @@ export { battantDePorte, distanceAuDebattement, vantauxDePorte } from './monde/b
 export { buildRoofs } from './monde/volume/toits';
 export { cretesDesFacades } from './monde/volume/creneaux';
 export { capsSolid, capsSolidDirect, DECK_THICKNESS_M, hauteurLibreSousLaVoute } from './monde/volume/floors';
-export { METRES_PER_LEVEL, RAYON_DE_L_OEIL_M, EYE_H } from './monde/relief';
+export { ENJAMBEE_M, METRES_PER_LEVEL, RAYON_DE_L_OEIL_M, EYE_H } from './monde/relief';
 export { facesDuDecor } from './monde/volume/propVolumes';
 export { displayHeightAt, dessusDe, facesDuDessus, profilDArete } from './monde/volume/pente';
 export { memoByRef } from './monde/sceneMemo';
@@ -701,8 +702,20 @@ export { valeurNeuveDe, variantesAChoisir } from './valeursNeuves';
 export { type CheminsOfferts, type RefusDeValeur, type Segment } from './edition/formulaire';
 export { empriseNeuve, ecritureDEmprise, formulaireDEmprise, libellesDesAjouts, monteeDEmprise } from './edition/formulaireDEmprise';
 export { batimentsDeLEmpriseRenommee, batimentsSansLEmprise, ecritureDeBatiment, formulaireDeBatiment, idsDuBatiment } from './edition/formulaireDeBatiment';
-export { interieurDuTrace } from './edition/interieurDuTrace';
-export { contourDuMeuble, fixerEnFacade, poseAdossee, poseDuMeuble, poserLeMeuble, retirerLeMeuble, surelevationMaximale } from './edition/meublesDuTrace';
+export { sansAjoutsAvales } from './edition/ajoutsAvales';
+export { interieurDuTrace, memeDedans } from './edition/interieurDuTrace';
+export {
+  contourDuMeuble,
+  fixerEnFacade,
+  poseAdossee,
+  poseDuMeuble,
+  poserLeMeuble,
+  remplacerLesMeubles,
+  retirerLeMeuble,
+  surelevationMaximale,
+} from './edition/meublesDuTrace';
+export { meublerLesNiveauxVides, TRAINS_DE_VIE } from './edition/mobilierDuTrace';
+export { cloisonnerLesNiveaux } from './edition/piecesDuTrace';
 export { vignetteDuTrace } from './edition/vignetteDuTrace';
 export {
   atelierIdentifiable,

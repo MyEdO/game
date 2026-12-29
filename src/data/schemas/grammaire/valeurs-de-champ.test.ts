@@ -853,10 +853,10 @@ const NOMMES = [
   'ouverts|clos',
   'lancette|rose',
   'comedie|tragedie',
-  'ancre|crane|toile|cordage|barreaux|planches|vitreBrisee|lierre|breche|fissure|levage|feuillage|lys|tronc|guirlande|contrefort|colonne|arcature|arcade|fronton|comete|ailes|voile|corne|echauguette|meurtriere',
+  'ancre|crane|toile|cordage|barreaux|planches|porteCondamnee|vitreBrisee|lierre|breche|clayonnage|trou|fissure|levage|feuillage|lys|tronc|guirlande|contrefort|colonne|arcature|arcade|fronton|comete|ailes|voile|corne|echauguette|tourelle|meurtriere',
   'poutre|corde|linge',
   'potence|applique',
-  'ronde|cage|fleuron',
+  'ronde|cage|fleuron|falot',
   'moulure|fronton|volutes',
   'pointe|queueDAronde|effrangee',
   'complet|bas',
@@ -871,7 +871,7 @@ const NOMMES = [
   'rural|urbain|sauvage',
   's-accrocher',
   // `modeleDePorteSchema`, `modeleDePortailSchema` (#7260) : les dessins des portes et des grandes portes du bâti.
-  'cintree|linteau|coupee|vitree|panneaux|cloutee|naine|fortune',
+  'cintree|linteau|coupee|vitree|panneaux|cloutee|naine|fortune|defoncee',
   'lames|croix|panneaux|ferree',
   // Op `bienDeLEntreprise` : le geste d'un Événement sur un bien. ADE3 09 l.19, l.27, l.91, l.131
   'voler|degrader|ameliorer|acquerir',
