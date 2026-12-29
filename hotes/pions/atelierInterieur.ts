@@ -9,6 +9,7 @@ import { refusDeValeurDit, type ElementDuFormulaire } from '../../src/hote/formu
 import type { FormulaireDuTrace, OperationsDuTrace } from '../../src/hote/traceDeVille';
 import { brancherLesElements, dessinerLesElements } from '../kit/elements';
 import { esc } from '../kit/kit';
+import { avecSigne } from '../../src/lib/avecSigne';
 import type { Batiment, Decor, Emprise, PointTrace as Point, RepereTrace } from './documentEmprises';
 import { elementsDuTrace, gesteDuTrace } from './formulaireDuTrace';
 
@@ -473,7 +474,7 @@ export function monterLInterieur(options: OptionsDInterieur) {
     const etagesAuPied = ({ x, z }: AuReleve) => floorsDe(emprises.find((e) => options.trace.dansLeContour(enCases({ x, y: z }), e.contour)) ?? emprises[0]);
     const nomDuPassage = (p: Passage) => (p.type === 'volee' ? `Escalier vers ${nomDuNiveau(p.niveau + 1, etagesAuPied(p.trajet[0])).toLowerCase()}` : p.battant ? 'Porte' : 'Ouverture');
     liste.innerHTML = [
-      ...(b.pieces ?? []).filter((p) => p.niveau === niveau).map((p) => ligne('pieces', p.id, p.releveM ? `${p.label} (${p.releveM > 0 ? '+' : '−'}${Math.abs(p.releveM).toLocaleString('fr')} m)` : p.label)),
+      ...(b.pieces ?? []).filter((p) => p.niveau === niveau).map((p) => ligne('pieces', p.id, p.releveM ? `${p.label} (${avecSigne(p.releveM, (m) => m.toLocaleString('fr'))} m)` : p.label)),
       ...(b.passages ?? []).filter((p) => p.niveau === niveau).map((p) => ligne('passages', p.id, `${nomDuPassage(p)} · ${p.id}`)),
       ...calculees.filter((p) => p.niveau === niveau).map((p) => `<li class="ae-calcul">${esc(nomDuPassage(p))} · calculé</li>`),
       ...dedans.meubles.filter((q) => q.niveau === niveau).map((q) => ligne('meubles', q.id, `${q.nom}${q.enFacade ? ' · façade' : q.dehors ? ' · rue' : ''}${q.signale ? ' · mal placé' : ''}`)),

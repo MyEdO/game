@@ -314,8 +314,8 @@ function interieur(a: AtelierDeBati, e: Emprise3, maison: MaisonMarchande, escal
       a.rattacher(e.id, null, 'masse');
       if (ruine) plancherEnRuine(a, contour, y, etage ? SOUS_FACE_M : 0, trous, ruine.trous?.contours ?? [], hash32(e.id, etage));
       else for (const cote of etage ? [y, y - SOUS_FACE_M] : [y])
-        plancherPerce(a, contour, cote, trous, pierre ? SOL_DE_PIERRE : undefined);
-      if (etage && !pierre && !ruine) soliver(a, contour, y - SOUS_FACE_M, trous);
+        plancherPerce(a, contour, cote, trous, pierre && cote === y ? SOL_DE_PIERRE : undefined);
+      if (etage && !ruine) soliver(a, contour, y - SOUS_FACE_M, trous);
       ruine?.trous?.habiller(a, y, SOUS_FACE_M);
       if (tranche && etage > 0) raccord(a, planAuNiveau(e, etage - 1), planAuNiveau(e, etage), y, couverture(etage - 1), trous);
       continue;

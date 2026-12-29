@@ -13,6 +13,8 @@ import { convexesDe, DEVANT_UNE_VOLEE_M, passagesDuPlan, type PlanDuBatiment, ty
 const MAILLE_M = 0.25;
 /** L'écart (m) jusqu'auquel un parcours rejoint le nœud d'un passage. */
 const PORTEE_D_UN_NOEUD_M = 1.5 * MAILLE_M;
+/** L'écart (m) de cote, une marche, jusqu'auquel un pied foule un nœud. */
+const ECART_D_UN_NOEUD_M = 0.2;
 /** Le recul (m) d'un nœud devant un passage ou un bout de volée. */
 const RECUL_M = 0.6;
 /** Le pas (m) dont se mesure la place libre d'une pièce. */
@@ -63,42 +65,58 @@ function parcoursDe(plan: PlanDuBatiment, pleins?: Pleins) {
 
 /** Les pièces atteintes, et les nœuds foulés de chaque passage, depuis les portes de façade du rez et les ascenseurs,
  *  ou, sans eux, les baies de cave qui sortent du bâtiment, tous battants ouverts,
- *  entre les `pleins`, sans poser le pied dans une pièce `interdite`. */
-export function atteindre(plan: PlanDuBatiment, { interdite = () => false, pleins }: { interdite?: (piece: string) => boolean; pleins?: Pleins } = {}) {
-  const parcours = parcoursDe(plan, pleins), foulees = fouler(parcours, interdite);
-  // Un passage hors d'atteinte se cherche à la maille fine, au sortir de chaque volée et devant lui, avant de se dire gêné.
-  const manques = parcours.passages.flatMap(({ chaine }, i) => chaine.filter((_, n) => !foulees.passages[i].foules[n]));
-  if (!manques.length) return foulees;
-  const bouts = parcours.passages.slice(0, plan.volees.length).flatMap(({ chaine }) => [chaine[0], chaine[chaine.length - 1]]);
-  return fouler({ ...parcours, etroits: [...new Set([...parcours.etroits, ...bouts, ...manques])] }, interdite);
+ *  entre les `pleins`, sans poser le pied dans une pièce `interdite` ; le parcours s'arrête aux pièces `cherchees` atteintes,
+ *  ou, sans elles, à toute pièce et tout passage. */
+export function atteindre(plan: PlanDuBatiment, { interdite = () => false, pleins, cherchees }: { interdite?: (piece: string) => boolean; pleins?: Pleins; cherchees?: readonly string[] } = {}) {
+  const parcours = parcoursDe(plan, pleins), but = cherchees ?? plan.planchers.flatMap((c) => c.pieces.map((p) => p.id));
+  const { libre, passages, etroits } = parcours, serres = new Set(etroits);
+  const bouts = passages.slice(0, plan.volees.length).flatMap(({ chaine }) => [chaine[0], chaine[chaine.length - 1]]);
+  let foulees = fouler(parcours, interdite, but, !cherchees);
+  // Un passage hors d'atteinte se cherche à la maille fine, devant lui puis au sortir de chaque volée, avant de se dire gêné ;
+  // un nœud où nul corps ne tient n'a pas de quoi être foulé.
+  for (const repris of [[], bouts]) {
+    const manques = passages.flatMap(({ chaine, cotes }, i) => chaine.filter((p, n) => !foulees.passages[i].foules[n] && libre.aller(p, p, cotes[n]) !== null));
+    if (cherchees ? cherchees.every((id) => foulees.pieces.has(id)) : !manques.length) break;
+    for (const p of [...manques, ...repris]) serres.add(p);
+    foulees = fouler({ ...parcours, etroits: [...serres] }, interdite, but, !cherchees);
+  }
+  return foulees;
 }
 
-function fouler({ libre, passages, etroits, departs }: ReturnType<typeof parcoursDe>, interdite: (piece: string) => boolean) {
+function fouler({ libre, passages, etroits, departs }: ReturnType<typeof parcoursDe>, interdite: (piece: string) => boolean, but: readonly string[], noeuds: boolean) {
   const unNoeud = indexDeBoites(passages.flatMap(({ chaine }) => chaine.map((p, j) => [boiteDe([p], PORTEE_D_UN_NOEUD_M), { chaine, j }] as const)), 1);
-  const pieces = new Set<string>(), file = [...departs];
-  const cle = (p: Point, y: number) => `${Math.round(p.x * 50)},${Math.round(p.y * 50)},${Math.round(y / 1.2)}`;
+  /** `maille` : le nœud serré dont le point suit la maille fine. */
+  const pieces = new Set<string>(), file: { p: Point; y: number; maille?: Point }[] = [...departs];
+  const cle = (p: Point, y: number) => ((Math.round(p.x * 50) + 2 ** 20) * 2 ** 21 + Math.round(p.y * 50) + 2 ** 20) * 2 ** 8 + Math.round(y / 1.2) + 2 ** 7;
+  const clesDe = (p: Point, y: number) => [-ECART_D_UN_NOEUD_M, ECART_D_UN_NOEUD_M].map((e) => cle(p, y + e));
   const vus = new Set(file.map(({ p, y }) => cle(p, y)));
+  const aVoir = new Set(but), aFouler = noeuds ? passages.flatMap(({ chaine, cotes }) => chaine.map((p, i) => clesDe(p, cotes[i]))) : [];
+  const fini = () => {
+    if (aVoir.size) return false;
+    while (aFouler.length && aFouler[aFouler.length - 1].some((c) => vus.has(c))) aFouler.pop();
+    return !aFouler.length;
+  };
   /** Un pas voisin arrive à la cote d'où il part ; le long d'une volée, sous sa tête, le même point est aussi au rez. */
-  const visiter = (de: { p: Point; y: number }, vers: Point, voisin = true) => {
+  const visiter = (de: { p: Point; y: number }, vers: Point, voisin = true, maille?: Point) => {
     if ((voisin && vus.has(cle(vers, de.y))) || Math.hypot(vers.x - de.p.x, vers.y - de.p.y) < 1e-6) return;
     const y = libre.aller(de.p, vers, de.y);
     if (y === null || vus.has(cle(vers, y))) return;
     const piece = libre.pieceA(vers, y)?.piece;
     if (piece !== undefined && interdite(piece)) return;
     vus.add(cle(vers, y));
-    if (piece !== undefined) pieces.add(piece);
-    file.push({ p: vers, y });
+    if (piece !== undefined) { pieces.add(piece); aVoir.delete(piece); }
+    file.push({ p: vers, y, maille });
   };
-  for (let i = 0; i < file.length; i++) {
+  for (let i = 0; i < file.length && !fini(); i++) {
     const ici = file[i], gx = Math.round(ici.p.x / MAILLE_M), gy = Math.round(ici.p.y / MAILLE_M);
     for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) visiter(ici, { x: (gx + dx) * MAILLE_M, y: (gy + dy) * MAILLE_M });
     // La maille fine se cale sur le nœud serré : une bande large d'un pas y passerait entre deux nœuds du monde.
-    for (const p of etroits) if (Math.hypot(p.x - ici.p.x, p.y - ici.p.y) < ABORD_ETROIT_M) for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++)
-      visiter(ici, { x: p.x + (Math.round((ici.p.x - p.x) / PAS_DE_PLACE_M) + dx) * PAS_DE_PLACE_M, y: p.y + (Math.round((ici.p.y - p.y) / PAS_DE_PLACE_M) + dy) * PAS_DE_PLACE_M });
+    for (const p of ici.maille ? [ici.maille] : etroits) if (Math.hypot(p.x - ici.p.x, p.y - ici.p.y) < ABORD_ETROIT_M) for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++)
+      visiter(ici, { x: p.x + (Math.round((ici.p.x - p.x) / PAS_DE_PLACE_M) + dx) * PAS_DE_PLACE_M, y: p.y + (Math.round((ici.p.y - p.y) / PAS_DE_PLACE_M) + dy) * PAS_DE_PLACE_M }, true, p);
     // Droit d'un nœud serré à ce qui l'entoure, et l'inverse, comme `desservir` joint ses volées.
     for (const p of etroits) if (p !== ici.p && Math.hypot(p.x - ici.p.x, p.y - ici.p.y) < PORTEE_DROITE_M) visiter(ici, p);
     if (etroits.includes(ici.p)) for (let dx = -RANGS_DROITS; dx <= RANGS_DROITS; dx++) for (let dy = -RANGS_DROITS; dy <= RANGS_DROITS; dy++)
-      if (Math.hypot(dx, dy) <= RANGS_DROITS) visiter(ici, { x: ici.p.x + dx * PAS_DE_PLACE_M, y: ici.p.y + dy * PAS_DE_PLACE_M });
+      if (Math.hypot(dx, dy) <= RANGS_DROITS) visiter(ici, { x: ici.p.x + dx * PAS_DE_PLACE_M, y: ici.p.y + dy * PAS_DE_PLACE_M }, true, ici.p);
     const proches: { chaine: Point[]; j: number }[] = [];
     unNoeud(ici.p, ici.p, (n) => { proches.push(n); return false; });
     for (const { chaine, j } of proches) if (Math.hypot(chaine[j].x - ici.p.x, chaine[j].y - ici.p.y) <= PORTEE_D_UN_NOEUD_M) visiter(ici, chaine[j]);
@@ -108,7 +126,7 @@ function fouler({ libre, passages, etroits, departs }: ReturnType<typeof parcour
       if (j < chaine.length - 1) visiter(ici, chaine[j + 1], false);
     }
   }
-  return { pieces, passages: passages.map(({ id, chaine, cotes }) => ({ id, foules: chaine.map((p, i) => [-0.01, 0.01].some((e) => vus.has(cle(p, cotes[i] + e)))) })) };
+  return { pieces, passages: passages.map(({ id, chaine, cotes }) => ({ id, foules: chaine.map((p, i) => clesDe(p, cotes[i]).some((c) => vus.has(c))) })) };
 }
 
 /** Les passages qui n'ouvrent qu'un recoin d'une pièce, coupée par un meuble, un vantail ouvert ou un mur : la maille large
@@ -215,7 +233,7 @@ export function signalementsDuBatiment(b: Batiment, plan: PlanDuBatiment, pleins
   for (const local of b.locaux ?? []) {
     const siennes = pieces.filter((p) => p.local?.id === local.id);
     if (!siennes.length) { dits.push(localVide(local)); continue; }
-    const { pieces: seul } = atteindre(plan, { interdite: (id) => { const q = pieces.find((p) => p.id === id); return !!q?.local && q.local.id !== local.id; } });
+    const { pieces: seul } = atteindre(plan, { cherchees: siennes.map((p) => p.id).filter((id) => atteintes.has(id)), interdite: (id) => { const q = pieces.find((p) => p.id === id); return !!q?.local && q.local.id !== local.id; } });
     const traversee = siennes.filter((p) => atteintes.has(p.id) && !seul.has(p.id));
     if (traversee.length) dits.push(t('bati.signalement.local-traverse', { local: local.label, pieces: traversee.map((p) => t('bati.signalement.piece', lieu(p.id))).join(', ') }));
   }
