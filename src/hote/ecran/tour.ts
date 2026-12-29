@@ -256,8 +256,8 @@ const PLACE_DE_LA_SURFACE: Record<(typeof ACTIONS)[number]['surface'], NonNullab
   'gouttiere-arche': 'outils', frise: 'outils', 'bandeau-de-phase': 'outils', interlude: 'outils', 'pastille-entite': 'champ', 'coin-de-tour': 'fin',
 };
 
-/** La touche d'une offre de la barre, par l'id de son action ; une autre n'en a pas. */
-const TOUCHES_DES_OFFRES: Partial<Record<string, Touche>> = { 'fin-de-tour': 'fin_de_tour' };
+/** La touche d'une offre de la barre, par la surface de son action ; une autre n'en a pas. */
+const TOUCHE_DE_LA_SURFACE: Partial<Record<(typeof ACTIONS)[number]['surface'], Touche>> = { 'coin-de-tour': 'fin_de_tour' };
 
 /** L'action d'une offre de la barre, par son id. */
 const actionDeLOffre = (id: string) => garanti(ACTIONS.find((a) => a.id === id), id, 'action de l’offre');
@@ -276,7 +276,7 @@ function partDuTour(e: (typeof ACTIONS)[number]['coutAction'], valeurs: Bouton[]
 function tourTenu(raison: string, sorties: Bouton[]): Choix {
   const fin = actionDeLOffre('fin-de-tour');
   return partDuTour('aucun', [...sorties, {
-    type: 'bouton', id: fin.id, libelle: fin.label, jeu: { suite: [] }, presse: false, focus: false, detail: null, touche: TOUCHES_DES_OFFRES[fin.id] ?? null, refus: raison, icone: fin.icon,
+    type: 'bouton', id: fin.id, libelle: fin.label, jeu: { suite: [] }, presse: false, focus: false, detail: null, touche: TOUCHE_DE_LA_SURFACE[fin.surface] ?? null, refus: raison, icone: fin.icon,
     place: PLACE_DE_LA_SURFACE[fin.surface],
   }]);
 }
@@ -311,7 +311,7 @@ export function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c
   };
   const jeuDe = (g: GesteDuNoyau): Bouton['jeu'] => ({ type: g.verbe, args: g.args });
   const bouton = (o: (typeof offres)[number]): Bouton => ({
-    type: 'bouton', id: o.id, libelle: action(o).label, jeu: jeuDe(garanti(o.geste, o.id, 'geste de l’offre')), presse: o.armee, focus: false, detail: null, touche: TOUCHES_DES_OFFRES[o.id] ?? null, refus: humanizeRefus(o.refus, cat), icone: action(o).icon,
+    type: 'bouton', id: o.id, libelle: action(o).label, jeu: jeuDe(garanti(o.geste, o.id, 'geste de l’offre')), presse: o.armee, focus: false, detail: null, touche: TOUCHE_DE_LA_SURFACE[action(o).surface] ?? null, refus: humanizeRefus(o.refus, cat), icone: action(o).icon,
     apercu: apercuDeLAction(action(o)), ...place(o),
   });
   if (raison !== null) return [tourTenu(raison, offres.map(bouton))];

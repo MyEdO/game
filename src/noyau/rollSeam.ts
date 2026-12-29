@@ -82,6 +82,7 @@ import {
   type JetDeTest,
   type Jeteur,
 } from '../engine/tests';
+import { defautInterne } from '../lib/defautInterne';
 import { garanti } from '../lib/garanti';
 import type { IdDeVoie } from './designations';
 import {
@@ -1147,9 +1148,7 @@ export function openWorldTest(
  *  regroupe des déclarations et appelle `bandStep`) et les dés sans fenêtre (`testSansFenetre.ts`) — elles refusent par le MÊME canal, jamais par un
  *  `console.warn` local qui ne casserait rien en DEV. */
 export function refusePorte(msg: string): void {
-  const m = `[seam] ${msg}`;
-  console.error(m);
-  if (import.meta.env?.DEV) throw new Error(m);
+  defautInterne(`[seam] ${msg}`);
 }
 
 /** Déclaration de LIGNE d'un porteur de bande : celle du monteur canonique, l'ACTEUR et la DIFFICULTÉ

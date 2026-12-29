@@ -590,14 +590,12 @@ describe('Cascade séquentielle influençable', () => {
  * ligne de `mods`) : aucune étape ne peut plus y fondre un Soutien.
  */
 describe('étape opposée — base NUE (LDB 12 l.160)', () => {
-  const aT = { roll: 20, target: 60, success: true, sl: 4, isDouble: false, base: 60 };
+  const aT = { roll: 20, target: 60, success: verdictFixe(true), sl: drFixe(4), isDouble: false, base: 60 };
   it('une étape opposée rend son freeze', () => {
-    const st = { id: 's1', kind: 'x', base: 40, target: 40, meta: { opposed: { aT } } } as unknown as CascadeStep;
-    expect(stepOpposedFreeze(st)?.aT.roll).toBe(20);
+    expect(stepOpposedFreeze({ meta: { opposed: { aT, attackerName: fixtureText('Agresseur') } } })?.aT.roll).toBe(20);
   });
   it('une étape NON opposée n’en rend aucun', () => {
-    const st = { id: 's1', kind: 'x', base: 50, target: 50, mods: [{ label: 'Soutien', value: 10 }] } as unknown as CascadeStep;
-    expect(stepOpposedFreeze(st)).toBeUndefined();
+    expect(stepOpposedFreeze({ meta: {} })).toBeUndefined();
   });
 });
 

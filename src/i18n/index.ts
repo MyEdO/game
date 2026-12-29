@@ -1,8 +1,7 @@
 /**
  * Seam i18n (plan évacué → https://github.com/MyEdO/game/issues/320) — PUR (aucun React/DOM) → importable par le moteur sans casser sa
- * pureté (peer module, comme src/data). `t(key, params)` résout depuis le catalogue de la locale courante
- * (FR par défaut, figée au lancement en v1) ; `MsgKey` est dérivé du catalogue FR → une clé absente est
- * une ERREUR DE COMPILATION. La 2ᵉ langue = un catalogue frère ajouté à `CATALOGS`.
+ * pureté (peer module, comme src/data). `t(key, params)` résout depuis le catalogue français ; `MsgKey` en est
+ * dérivé → une clé absente est une ERREUR DE COMPILATION.
  */
 import { fr } from './messages/fr';
 import type { PlayerText, SansMarqueNonAffichable } from './playerText';
@@ -21,31 +20,6 @@ interface ParamsDeLibelle {
   readonly talent?: PlayerText;
 }
 type Params = Record<string, SansMarqueNonAffichable | number> & ParamsDeLibelle;
-
-const CATALOGS = { fr } as const;
-export type Locale = keyof typeof CATALOGS;
-
-let locale: Locale = 'fr';
-export const getLocale = (): Locale => locale;
-
-/**
- * Change la locale COURANTE — et ne rétro-agit PAS sur ce qui est déjà résolu.
- *
- * GEL AU CHARGEMENT (dette nommée, #1318 V8a₁) : plusieurs cartes de libellés appellent `t()` à
- * l'ÉVALUATION DU MODULE et gardent la chaîne obtenue — `CHAR_LABELS`/
- * `HIT_LOCATION_LABELS`/`BODY_SHAPE_LOC_LABELS` (`engine/types.ts`).
- * Les cartes de la tranche V8c₄ n'en sont PAS : `ALLURE_KEY`/`ENCOUNTER_KEY`/`SPELL_*` portent
- * des CLÉS (`MsgKey`), résolues à l'appel — c'est la forme à reprendre pour éteindre les précédentes.
- * V8c₅ n'AJOUTE aucun site à cette liste : ses cartes de module portent des CLÉS résolues à l'appel
- * (`SPEC_SOURCE_KEY` de `engine/traits/dispatch.ts`, `KEY_SECTION_KEY`/`labelKey`/`NAMED_KEY_KEY` du registre des raccourcis) — la forme à reprendre.
- * Appeler `setLocale` après le chargement les laisse donc en FR, SANS erreur ni avertissement.
- *
- * Ce n'est pas un bug tant que la v1 fige la locale au lancement (plan i18n évacué vers #320, Non-objectifs :
- * « re-rendu live au changement de locale »), mais c'est la CONDITION de cette fonction : la 2ᵉ langue
- * devra transformer ces cartes en accesseurs (`charLabel(k)`) ou re-résoudre au rendu — pas se
- * contenter d'appeler `setLocale`.
- */
-export const setLocale = (l: Locale): void => { locale = l; };
 
 /** `valeur` compte-t-elle pour plusieurs : un nombre au-delà de un, ou un nom à l'article « Les » (« Les Peaux-vertes ») ou « Vos ». MyEdO/game#7875 */
 const auPluriel = (valeur: string | number): boolean => (typeof valeur === 'number' ? Math.abs(valeur) > 1 : /^(?:les|vos) /i.test(valeur));
@@ -90,7 +64,7 @@ export function contracter(preposition: Preposition, nom: string): string {
 export const enPhrase = (nom: string): string => contracter('vers', nom).slice('vers '.length);
 
 /**
- * Texte de la clé dans la locale courante (repli FR puis clé), paramètres interpolés.
+ * Texte de la clé (repli : la clé), paramètres interpolés.
  *
  * MINTEUR (a) de `PlayerText` (#1318 V8a₀) — la voie NORMALE : tout ce qui sort du catalogue est du
  * texte joueur par construction. Le retour reste assignable vers `string`, donc aucun consommateur
@@ -98,18 +72,18 @@ export const enPhrase = (nom: string): string => contracter('vers', nom).slice('
  * minteur. `interpolate` reste `string` : elle interpole un patron quelconque, elle ne mint pas.
  */
 export function t(key: MsgKey, params?: Params): PlayerText {
-  const pat: string = CATALOGS[locale][key] ?? CATALOGS.fr[key] ?? key;
+  const pat: string = fr[key] ?? key;
   // eslint-disable-next-line murs/marques -- #1318 : minteur (a) de `PlayerText` — ce qui sort du catalogue est du texte joueur (cf. JSDoc de `t`).
   return interpolate(pat, params) as PlayerText;
 }
 
 /** `cle` est-elle une clé du catalogue ? La garde des libellés lus par id (`noyau/libelles.ts`). */
-export const estUneCle = (cle: string): cle is MsgKey => Object.prototype.hasOwnProperty.call(CATALOGS.fr, cle);
+export const estUneCle = (cle: string): cle is MsgKey => Object.prototype.hasOwnProperty.call(fr, cle);
 
 /** La phrase de la clé dont les valeurs sont des noms à article : chacun au fil de la phrase (`enPhrase`), sauf un titre
  *  entre guillemets, sa tête en capitale. MyEdO/game#7875 */
 export function dire(key: MsgKey, params: Params): PlayerText {
-  const patron: string = CATALOGS[locale][key];
+  const patron: string = fr[key];
   const auFil = Object.fromEntries(Object.entries(params).map(([k, v]) => [k, typeof v === 'string' && !patron.includes(`« {${k}} »`) ? enPhrase(v) : v])) as Params;
   // eslint-disable-next-line murs/marques -- MyEdO/game#7875 : la capitale d'une phrase du catalogue (`t`) reste du texte joueur.
   return enTete(t(key, auFil)) as PlayerText;

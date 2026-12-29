@@ -330,7 +330,7 @@ export function appliquerLaManoeuvreSurCible(get: Get, set: SetFn, touche: Touch
   const { def } = touche;
   const { battle, scene, catalogue: cat } = get();
   if (touche.sauvegarde?.sauve) {
-    return [{ sorte: 'coup', issue: { id: 'touche', attaquant: nomDe(attacker), cible: nomDe(tgt), ...(touche.sort ? { sort: { id: touche.sort.id } } : {}), forme: tgt.bodyShape, mitigation: 'sans' }, chiffres: { relance: false, critique: false, degats: 0, blessures: 0 }, sansPrise: 'sauvegarde' }];
+    return [{ sorte: 'coup', issue: { genre: 'touche', attaquant: nomDe(attacker), cible: nomDe(tgt), ...(touche.sort ? { sort: { id: touche.sort.id } } : {}), forme: tgt.bodyShape, mitigation: 'sans' }, chiffres: { relance: false, critique: false, degats: 0, blessures: 0 }, sansPrise: 'sauvegarde' }];
   }
   if (!touche.sauvegarde) {
     const sort = touche.sort && garanti(entreeDe('spells', touche.sort.id, cat), touche.sort.id, 'Sort de la manœuvre');
@@ -1083,7 +1083,7 @@ export function resolveManeuver(
     const resistance = sousLaResistance(projectile, affected, spell, cat);
     incantation = resistance.res;
     lines.push(...resistance.lignes);
-    if (!incantation.cast && incantation.niRequired === undefined) lines.push(entreeDIncantation(attacker, spell, { id: 'echec' }));
+    if (!incantation.cast && incantation.niRequired === undefined) lines.push(entreeDIncantation(attacker, spell, { genre: 'echec' }));
   }
   const atteintes = incantation ? affected.filter((tgt) => {
     const sous = sousLeNiContre(incantation, tgt, cat);

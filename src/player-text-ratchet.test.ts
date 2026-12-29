@@ -1,27 +1,18 @@
 /**
- * QUATRE CLIQUETS DU MURAGE DU TEXTE JOUEUR (#1318 V8a₀, étendus en V8a₁ puis E7). Le verrou passe SEUL — la
- * marque `PlayerText` est exigée par le champ pilote (`CascadeStep.label`) ET par les 7 portes du seam
- * (`rollSeam`) — et les STOCKS que ce verrou met au jour sont GELÉS ici plutôt que migrés dans le
- * même geste : ce sont des échafaudages à lot d'extinction NOMMÉ, pas des baselines muettes.
+ * QUATRE GARDES DU MURAGE DU TEXTE JOUEUR (#1318 V8a₀, étendues en V8a₁ puis E7) : la marque `PlayerText` est
+ * exigée par le champ pilote (`CascadeStep.label`) ET par les 7 portes du seam (`rollSeam`). Toutes ont pour cible 0,
+ * sans gel : leur seul rouge est une occurrence hors de son lieu licite.
  *
- *  2. `as CascadeStep` — le contournement de CONTENEUR (T2) dans les fichiers de TEST. En production
- *     il n'en reste AUCUN (mesuré, et le lint l'y refuse : `built-brand-lint.test.ts`) ; les tests sont
- *     hors du sélecteur, donc c'est CE cliquet qui les tient — sans lui, « les tests sont exclus »
- *     serait un trou et non un choix.
+ *  2. `as CascadeStep` — le contournement de CONTENEUR (T2). Le lint le refuse en production
+ *     (`built-brand-lint.test.ts`) ; les tests sont hors du sélecteur : cette garde les tient.
  *  3. `dataLabel('…')` — le littéral FR passé au MINTEUR du texte authoré (V8a₁). Sans lui, `dataLabel`
- *     minterait des phrases libres. CIBLE 0 dès sa pose, donc SANS gel.
+ *     minterait des phrases libres.
  *  4. l'IMPORT de `i18n/fixtureText` hors d'un HARNAIS (E7) — le minteur des libellés de test est muré
- *     par CHEMIN D'IMPORT. CIBLE 0, SANS gel.
+ *     par CHEMIN D'IMPORT.
  *  5. `fixtureText(` hors d'un HARNAIS (E7) — la serrure 4 seule laisserait passer un ré-export ;
- *     l'appel est donc compté à part. CIBLE 0, SANS gel. Dans les tests, l'outil est LIBRE.
+ *     l'appel est donc compté à part. Dans les tests, l'outil est LIBRE.
  *
- * Le SEUL cliquet à porter encore un gel est le 2 : ses DEUX rouges, mesurés plus bas, sont un fichier qui
- * DÉPASSE son gel et un fichier ABSENT du gel qui s'y met. Descendre SOUS son gel ne rougit pas (c'est le
- * but) — mais le gel doit être abaissé dans le même commit, ce que le volet « le gel est SERRÉ » rapporte.
- * Les cliquets SANS gel (3, 4, 5) n'ont qu'un rouge : toute occurrence hors de
- * son lieu licite.
- *
- * CE QUE CES CLIQUETS NE VOIENT PAS (dette nommée V8a₁ — ils comptent des APPELS, pas des littéraux
+ * CE QUE CES GARDES NE VOIENT PAS (dette nommée V8a₁ — ils comptent des APPELS, pas des littéraux
  * FR en général ; les deux dernières sont consignées AU SITE, pas seulement ici) :
  *  - les champs de texte encore NON marqués du seam : `RollRequest.actionLabel` (`rollSeam.ts`, 8ᵉ
  *    porte — ses littéraux sont policés par `roll-action-label-guard.test.ts`), `BandPorteur.label`,
@@ -32,30 +23,11 @@
  *    `SPEC_SOURCES[].label` (`data/index.ts`) ;
  *  - la météo du lieu (`meteoDuLieu`, #5493) n'a AUCUNE carte : le libellé d'un temps vit dans
  *    `weather.json` seul, servi par l'unique porte `engine/travelStages.ts::weatherCondition` (#1580),
- *    celui d'une visibilité dans `sea-weather.json`, servi par `engine/seaWeather.ts::visibilityDef` ;
- *  - le GEL DE LOCALE au chargement des cartes dérivées du catalogue — `setLocale` les laisserait en FR
- *    en silence ; consigné sur `setLocale` lui-même (`i18n/index.ts`).
+ *    celui d'une visibilité dans `sea-weather.json`, servi par `engine/seaWeather.ts::visibilityDef`.
  */
 import { describe, it, expect } from 'vitest';
 import { join, relative } from 'node:path';
 import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
-import { estFichierVitest, estKitDeTest } from '../scripts/guards/lib/fichierVitest.mjs';
-
-/** GEL DU 2026-08-17 (`as CascadeStep` en TEST) — 21 casts dans 11 fichiers. Zéro en production. E7 en a
- *  éteint DEUX, dans des fichiers déjà ouverts pour la migration : leur cast ne servait qu'à blanchir un
- *  `label` écrit au call-site — minté en fixture, le littéral satisfait le type et le cast tombe. */
-export const GEL_AS_CASCADE_STEP: Readonly<Record<string, number>> = {
-  'src/noyau/act-gate-possession.hors-store.test.ts': 2,
-  'src/noyau/cascade-bande-possession.hors-store.test.ts': 1,
-  'src/noyau/cascade-batch-socle.hors-store.test.ts': 1,
-  'src/noyau/cascade-quantite-second.hors-store.test.ts': 6,
-  'src/noyau/cascade.hors-store.test.ts': 2,
-  'src/noyau/combat-tables-choix-porte.hors-store.test.ts': 1,
-  'src/noyau/miscast-step.hors-store.test.ts': 1,
-  'src/noyau/rest-flow.hors-store.test.ts': 1,
-  'src/noyau/zone-cross-test-gate.hors-store.test.ts': 1,
-};
-
 
 /** Un HARNAIS de test — le seul lieu où `fixtureText` est licite (cliquets T4/T5, en bas de fichier). */
 export const estHarnais = (f: string): boolean => /\.test(-d)?\.tsx?$/.test(f);
@@ -178,11 +150,10 @@ export function recense(
  * (`engine/size.ts`, littéraux nus) — passée à `dataLabel` en repli est BLANCHIE sans un
  * mot : l'argument est une expression, pas une chaîne. C'est voulu (un repli dérivé du catalogue est
  * licite, cf. le JSDoc de `dataLabel`), mais ça veut dire qu'une telle carte reste du FR hors catalogue,
- * invisible à `setLocale`, et que seule sa relecture la tient.
+ * et que seule sa relecture la tient.
  * PÉRIMÈTRE MESURÉ (2026-08-30) : `CHAR_LABELS` (`engine/types.ts`) et `DEFENSE_LABEL`
  * (`engine/combat.ts`) ne sont PAS de cette classe — ils sont bâtis entièrement sur `t('char.*')` /
- * `t('defense.*')`, donc AU catalogue. Ce qui leur reste est le GEL DE LOCALE au chargement du module,
- * consigné sur `setLocale` lui-même (dernier point de cette liste) — un défaut d'un AUTRE axe.
+ * `t('defense.*')`, donc AU catalogue.
  */
 export function litterauxDataLabel(source: string): string[] {
   const out: string[] = [];
@@ -213,50 +184,9 @@ export function litterauxDataLabel(source: string): string[] {
  *  les gabarits n'assemblent que des libellés déjà dérivés du catalogue (`refLabel`, `specLabel`, `t()`). */
 const HORS_DATA_LABEL = new Set(['src/data/schemas/dataLabel.ts', 'src/data/index.ts']);
 
-/** Violations d'un cliquet : dépassement d'un gel, ou fichier NEUF hors gel. Vide = vert. */
-export function violations(recensement: Record<string, number>, gel: Readonly<Record<string, number>>, quoi: string): string[] {
-  return Object.entries(recensement)
-    .filter(([f, n]) => n > (gel[f] ?? 0))
-    .map(([f, n]) => `${f} : ${n} ${quoi} pour un gel de ${gel[f] ?? 0}`);
-}
-
-/** Entrées de gel qui SURESTIMENT l'arbre : à rabaisser dans le commit qui les a fait descendre. */
-function relachees(reel: Record<string, number>, gel: Readonly<Record<string, number>>): string[] {
-  return Object.entries(gel)
-    .filter(([f, n]) => (reel[f] ?? 0) < n)
-    .map(([f, n]) => `${f} : gel ${n} > ${reel[f] ?? 0} mesuré — abaisser le gel dans CE commit`);
-}
-
-const somme = (m: Record<string, number>): number => Object.values(m).reduce((a, b) => a + b, 0);
-
-describe('#1318 V8a₀ T2 — les `as CascadeStep` des TESTS sont GELÉS (la production n’en a plus)', () => {
-  const reel = recense(process.cwd(), compteCasts, undefined, HORS_CASCADE_STEP);
-
-  it('AUCUN cast de conteneur en PRODUCTION — c’est le lint qui l’y refuse, et le fait le confirme', () => {
-    expect(Object.keys(reel).filter((f) => !estFichierVitest(f) && !estKitDeTest(f)), 'un `as CascadeStep` hors test rouvrirait la voie canonique').toEqual([]);
-  });
-
-  it('les fichiers de TEST ne dépassent pas leur gel', () => {
-    expect(violations(reel, GEL_AS_CASCADE_STEP, 'cast(s) `as CascadeStep`')).toEqual([]);
-  });
-
-  it('le gel est SERRÉ, et son TOTAL est dit (cible 0 — V8a₁ passe ces tests par les portes)', () => {
-    expect(relachees(reel, GEL_AS_CASCADE_STEP)).toEqual([]);
-    expect(somme(GEL_AS_CASCADE_STEP)).toBe(16);
-  });
-
-  it('MUTATION : un cast de PLUS dans un test gelé rougit', () => {
-    expect(violations({ 'src/noyau/cascade.hors-store.test.ts': 3 }, GEL_AS_CASCADE_STEP, 'cast(s) `as CascadeStep`'))
-      .toEqual(['src/noyau/cascade.hors-store.test.ts : 3 cast(s) `as CascadeStep` pour un gel de 2']);
-  });
-
-  it('MUTATION : un test NEUF qui caste rougit', () => {
-    expect(violations({ 'src/noyau/neuf.test.ts': 1 }, GEL_AS_CASCADE_STEP, 'cast(s) `as CascadeStep`'))
-      .toEqual(['src/noyau/neuf.test.ts : 1 cast(s) `as CascadeStep` pour un gel de 0']);
-  });
-
-  it('MUTATION : un fichier qui DESCEND sous son gel ne rougit pas — la sémantique du cliquet 2', () => {
-    expect(violations({ 'src/noyau/un-harnais.test.ts': 3 }, { 'src/noyau/un-harnais.test.ts': 5 }, 'appel(s)')).toEqual([]);
+describe('#1318 V8a₀ T2 — aucun `as CascadeStep`, production comme tests', () => {
+  it('aucun cast de conteneur dans l’arbre', () => {
+    expect(recense(process.cwd(), compteCasts, undefined, HORS_CASCADE_STEP), 'un `as CascadeStep` rouvre la voie que les portes du seam ferment').toEqual({});
   });
 });
 
@@ -316,7 +246,7 @@ describe('#1318 E7 T4/T5 — le minteur `fixtureText` est muré aux HARNAIS (cib
 
   it('les HARNAIS, eux, l’emploient, sans borne de volume (cf. JSDoc)', () => {
     expect(Object.keys(appels).every(estHarnais)).toBe(true);
-    expect(somme(appels), 'les tests sont LIBRES de leur outil : ce compte est mesuré, pas figé').toBeGreaterThan(0);
+    expect(Object.keys(appels), 'les tests sont LIBRES de leur outil : ce compte est mesuré, pas figé').not.toEqual([]);
   });
 
   it('T4/T5 n’héritent d’AUCUNE exemption d’un autre cliquet : un fichier de PROD exempté ailleurs est vu', () => {

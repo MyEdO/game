@@ -26,9 +26,9 @@ describe('l’entrée du coup au jet (`coupAuJet`)', () => {
     const res = resolveMelee(a, d, epee, desDe(des(22)), { defense: 'aucune' });
     expect(hitLocationByShape(reverseRoll(22))).toBe('brasG');
     const { entree } = coupAuJet(d, res, epee, a);
-    expect(entree).toMatchObject({ sorte: 'coup', issue: { id: 'touche' }, chiffres: { relance: 'aTirer' } });
+    expect(entree).toMatchObject({ sorte: 'coup', issue: { genre: 'touche' }, chiffres: { relance: 'aTirer' } });
     expect(entree).not.toHaveProperty('chiffres.lieu');
     const tire = coupAuJet(d, { ...res, critLocation: hitLocationByShape(5) }, epee, a).entree;
-    expect(tire).toMatchObject({ sorte: 'coup', issue: { id: 'touche' }, chiffres: { lieu: 'tete', relance: true } });
+    expect(tire).toMatchObject({ sorte: 'coup', issue: { genre: 'touche' }, chiffres: { lieu: 'tete', relance: true } });
   });
 });

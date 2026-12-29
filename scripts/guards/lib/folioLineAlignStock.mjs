@@ -74,10 +74,8 @@ export const FOLIO_LINE_ALIGN_RATCHET = [
   { fichier: 'src/data/stakes.json', ref: 'fleuve-chavirage', occurrence: 1 },
   { fichier: 'src/data/stakes.json', ref: 'fleuve-louvoyage', occurrence: 1 },
   { fichier: 'src/data/stakes.json', ref: 'fleuve-navigation', occurrence: 1 },
-  { fichier: 'src/data/stakes.json', ref: 'fleuve-peril-detection', occurrence: 1 },
   { fichier: 'src/data/stakes.json', ref: 'fleuve-preserver-greement', occurrence: 1 },
   { fichier: 'src/data/stakes.json', ref: 'fleuve-redressement', occurrence: 1 },
-  { fichier: 'src/data/stakes.json', ref: 'mer-forcer-le-rythme', occurrence: 1 },
   { fichier: 'src/data/stakes.json', ref: 'rencontre-psychologie', occurrence: 1 },
   { fichier: 'src/data/stakes.json', ref: 'structure-critique', occurrence: 1 },
 ]

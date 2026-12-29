@@ -16,6 +16,8 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { startCascade } from './cascade';
 import type { CascadeStep } from './pendings/cascade';
+import { cleDeFixture } from './noyau.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 import { TESTE_DE_TEST } from './cascade.testkit';
 
 let banc: Banc;
@@ -26,8 +28,8 @@ describe('#1262 V2 L4 — une bande DÉCLARE sa possession', () => {
     banc.setState({ pendingCascade: null, suspendedCascades: [] } as never);
   });
 
-  const bande = (over: Partial<CascadeStep>): CascadeStep =>
-    ({ id: 'b', kind: 'sonde-bande', label: 'Bande', aggregate: 'none', ...over }) as CascadeStep;
+  const NUE = { kind: cleDeFixture('sonde-bande'), label: fixtureText('Bande'), aggregate: 'none' } as const;
+  const bande = (over: Partial<Pick<CascadeStep, 'id' | 'actorId' | 'groupOwner' | 'participants'>>): CascadeStep => ({ id: 'b', ...NUE, ...over });
   const rangee = (id: string) => ({ difficulty: 'intermediaire' as const, teste: TESTE_DE_TEST, id, interactive: true, label: 'Résistance', base: 40, target: 40, result: null });
   const ouvrir = (st: CascadeStep) => () => startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps: [st] });
 
@@ -46,7 +48,7 @@ describe('#1262 V2 L4 — une bande DÉCLARE sa possession', () => {
   });
 
   it('une étape SANS rangées n’est pas concernée (mono, choix, affichage)', () => {
-    expect(ouvrir(bande({ id: 'mono', actorId: 'h1', rollLabel: 'Résistance', difficulty: 'intermediaire', teste: TESTE_DE_TEST, target: 40 }))).not.toThrow();
+    expect(ouvrir({ ...NUE, id: 'mono', actorId: 'h1', rollLabel: 'Résistance', difficulty: 'intermediaire', teste: TESTE_DE_TEST, target: 40 })).not.toThrow();
     banc.setState({ pendingCascade: null, suspendedCascades: [] } as never);
     expect(ouvrir(bande({ id: 'affichage' }))).not.toThrow();
   });

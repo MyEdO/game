@@ -76,6 +76,7 @@ import {
   surfaceDuChoix,
   deNuDOffice,
 } from './rollSeam';
+import { defautInterne } from '../lib/defautInterne';
 import { garanti } from '../lib/garanti';
 import { getTestPolicy } from '../engine/testPolicy';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -1484,11 +1485,9 @@ function assertBandeDeclarePossession(steps: readonly CascadeStep[]): void {
     const porteurs = new Set(rows.map((r) => r.id)).size;
     if (st.groupOwner) continue;               // possession de GROUPE : toute forme
     if (porteurs <= 1 && st.actorId) continue; // porteur UNIQUE : nommé
-    const msg = `[cascade] bande « ${st.id} » (${st.kind}) : ${porteurs} porteur(s) et AUCUNE possession déclarée `
+    defautInterne(`[cascade] bande « ${st.id} » (${st.kind}) : ${porteurs} porteur(s) et AUCUNE possession déclarée `
       + '(`groupOwner` au-delà d\'un porteur, `actorId` pour un seul) — la fenêtre échoirait au siège du monde, '
-      + 'et le siège du porteur ne verrait jamais sa rangée.';
-    console.error(msg);
-    if (import.meta.env?.DEV) throw new Error(msg);
+      + 'et le siège du porteur ne verrait jamais sa rangée.');
   }
 }
 
@@ -1500,11 +1499,9 @@ function assertBandeDeclarePossession(steps: readonly CascadeStep[]): void {
  */
 function assertDejaDitesPorteSesLignes(step: CascadeStep, lines: readonly RecapLine[]): void {
   if (lines.length) return;
-  const msg = `[cascade] étape « ${step.id} » (${step.kind}) : « dejaDites » sans conclusion à désigner — `
+  defautInterne(`[cascade] étape « ${step.id} » (${step.kind}) : « dejaDites » sans conclusion à désigner — `
     + 'le drapeau COUPE le journal du goulot, il ne remplace pas une conclusion absente '
-    + '(applier qui a déjà écrit ses lignes : il les rend en `applique`).';
-  console.error(msg);
-  if (import.meta.env?.DEV) throw new Error(msg);
+    + '(applier qui a déjà écrit ses lignes : il les rend en `applique`).');
 }
 
 /**
@@ -1531,11 +1528,9 @@ function assertIdsUniques(steps: readonly CascadeStep[], dejaLa: readonly Cascad
   const vus = new Set(dejaLa.map((x) => x.id));
   for (const st of steps) {
     if (!vus.has(st.id)) { vus.add(st.id); continue; }
-    const msg = `[cascade] étape « ${st.id} » (${st.kind}) : une étape de CE même id est déjà dans la `
+    defautInterne(`[cascade] étape « ${st.id} » (${st.kind}) : une étape de CE même id est déjà dans la `
       + 'séquence — l\'id est l\'adresse d\'une étape, deux homonymes en rendent une in-adressable '
-      + '(dériver l\'id du compteur `seq` : `rollSeam.idDansLaSequence`, patron `pushDie`).';
-    console.error(msg);
-    if (import.meta.env?.DEV) throw new Error(msg);
+      + '(dériver l\'id du compteur `seq` : `rollSeam.idDansLaSequence`, patron `pushDie`).');
   }
 }
 
@@ -2162,12 +2157,9 @@ function franchirLesHotesOrphelins(get: Get, p: PendingCascade): PendingCascade 
   const s = get();
   while (cursor < p.participants.length && (incantationOrpheline(s, p.participants[cursor]) || attaqueOrpheline(s, p.participants[cursor]))) {
     const st = p.participants[cursor];
-    const cause = `[cascade] étape orpheline « ${st.id} » (${st.kind}) : sa donnée manque `
-      + '(combattants, enchaînement) — la fenêtre n\'aurait aucun corps à rendre.';
-    // DEUX messages, chacun vrai : en PROD l'étape est FRANCHIE (la partie ne se fige pas sur une
-    // fenêtre morte) ; en DEV rien n'est franchi — on JETTE, au premier passage du producteur fautif.
-    console.error(`${cause} Étape FRANCHIE.`); // le seam tourne DANS un `set` (`pushStep`) : la ligne va au journal technique, jamais au `battle.log` (ré-entrance)
-    if (import.meta.env?.DEV) throw new Error(cause);
+    // Le seam tourne DANS un `set` (`pushStep`) : la ligne va au journal technique, jamais au `battle.log`.
+    defautInterne(`[cascade] étape orpheline « ${st.id} » (${st.kind}) : sa donnée manque `
+      + '(combattants, enchaînement) — la fenêtre n\'aurait aucun corps à rendre. Étape franchie hors développement.');
     cursor++;
   }
   return cursor === p.cursor ? p : { ...p, cursor };
@@ -2875,9 +2867,7 @@ function jouerTantQueCaBouge(manche: () => boolean): void {
 function assertBornesPortees(bornes: BornesDuFragment): void {
   const perdues = (Object.keys(bornes) as (keyof BornesDuFragment)[]).filter((k) => !!bornes[k]);
   if (!perdues.length) return;
-  const msg = `[cascade] pilote immédiat allé au bout avec des bornes collectées (${perdues.join(', ')}) — `
+  defautInterne(`[cascade] pilote immédiat allé au bout avec des bornes collectées (${perdues.join(', ')}) — `
     + 'aucun slot ne les porte, leur dénouement serait perdu (ouvrir ce fragment hors application, ou '
-    + 'arrêter le pilote sur une étape qui écrit le slot).';
-  console.error(msg);
-  if (import.meta.env?.DEV) throw new Error(msg);
+    + 'arrêter le pilote sur une étape qui écrit le slot).');
 }

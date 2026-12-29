@@ -12,7 +12,7 @@ import { frozenOpposedBatchStep, type TestAEnjeu } from './combat/triggeredTest'
 import type { CascadeStep, BatchParticipant } from './pendings/cascade';
 import type { Combatant } from '../engine/types';
 import { EMPTY_FLOW, type Flow } from '../engine/flowCore';
-import { avecLesTables } from './noyau.testkit';
+import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
@@ -42,12 +42,12 @@ const bandHero = (id: string, over: Partial<Combatant> = {}): Combatant => {
 /** Bande GÉNÉRIQUE (`aggregate:'none'` — jets indépendants) : une rangée par héros, cible 50. La
  *  POSSESSION se dérive des rangées comme dans `bandStep` (plusieurs porteurs → `groupOwner`, un seul →
  *  SON `actorId`) : une bande anonyme n'entre plus dans une séquence (#1262 V2 L4). */
-const band = (kind: string, parts: BatchParticipant[], over: Partial<CascadeStep> = {}): CascadeStep =>
+const band = (kind: string, parts: BatchParticipant[], over: Partial<Pick<CascadeStep, 'id' | 'aggregate' | 'menace' | 'meta' | 'psychologieDeCombat'>> = {}): CascadeStep =>
   ({
-    id: 'bande', kind, label: 'Bande', aggregate: 'none', participants: parts, result: null,
+    id: 'bande', kind: cleDeFixture(kind), label: fixtureText('Bande'), aggregate: 'none', participants: parts, result: null,
     ...(new Set(parts.map((p) => p.id)).size > 1 ? { groupOwner: true } : { actorId: parts[0]?.id }),
     ...over,
-  }) as CascadeStep;
+  });
 
 const row = (id: string, over: Partial<BatchParticipant> = {}): BatchParticipant =>
   ({ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id, interactive: true, base: 50, target: 50, result: null, ...over });

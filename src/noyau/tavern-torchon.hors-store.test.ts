@@ -332,15 +332,7 @@ describe('Le torchon trempé (NADJ 16 l.109-111)', () => {
   it('GRAINE RÉELLE (aucun DR posé) : la partie entière se déroule et se dénoue', () => {
     seedBattleRng(17);
     jouer(heros(2));
-    for (let i = 0; i < 200 && get().pendingCascade; i++) {
-      const pc = get().pendingCascade!;
-      const cur = pc.participants[pc.cursor];
-      if (cur?.participants) {
-        for (const row of cur.participants) if (row.interactive !== false && !row.result) get().jetLancer('cascadeEnBande', row.id);
-      } else if (cur && cur.target != null && !cur.result) get().jetLancer('cascade', cur.id);
-      else if (cur?.de && !cur.de.result) get().jetLancer('cascadeTirage', cur.id);
-      get().jetValider('cascade');
-    }
+    draineCascade(get);
     expect(get().sequence, 'la séquence est retirée').toBeNull();
     const res = get().tavernGames!.result!;
     expect(res.resultat.rounds).toBe(24);

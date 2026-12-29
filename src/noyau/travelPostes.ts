@@ -58,7 +58,7 @@ import {
   type HealMode,
 } from '../engine/healing';
 import { bonusDe } from '../engine/characteristics';
-import { COND, pionsRetirables, removeActiveEffects, retirerLEtat, stacks } from '../engine/conditions';
+import { pionsRetirables, removeActiveEffects, retirerLEtat, stacks } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
 import { extendedTestSteps, isDoubleRoll, type EchecSansJet, type JetPose } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -164,8 +164,9 @@ export interface StageContext {
 }
 
 /** EDOC 08 l.176 */
-function aSouffertDExtenue(hero: Combatant, stage: StageContext): boolean {
-  return stacks(hero, COND.extenue) > 0 || stage.relevesDuCamp.includes(hero.id);
+function etatQuiFerme(hero: Combatant, def: ActivityDef, stage: StageContext): ActivityDef['fermeeParLEtat'] {
+  const etat = def.fermeeParLEtat;
+  return etat && (stacks(hero, etat.id) > 0 || stage.relevesDuCamp.includes(hero.id)) ? { id: etat.id } : undefined;
 }
 
 /** Un Plein air réussi à l'Étape `stage` dispense le groupe de tout Test d'Exposition dû au mauvais temps. EDOC 08 l.141 */
@@ -502,7 +503,7 @@ function choixDActiviteSupplementaire(s: Jeu & { catalogue: Catalogue }, voyageu
   if (!stage || heroId === undefined) return undefined;
   const hero = garanti(porteurParId(s, heroId), heroId, 'héros de l’Activité supplémentaire');
   const options: { key: string; label: PlayerText; refus?: RaisonDuRefus }[] = postesOfferts(hero, gibierDeLaRoute(s, plan), activitesSurLaRoute(s, plan.routeId, stage.weather, s.catalogue), s.catalogue)
-    .filter(({ poste }) => !(activityById(poste.activityId, s.catalogue)!.unavailableIfExtenue && aSouffertDExtenue(hero, stage)))
+    .filter(({ poste }) => !etatQuiFerme(hero, activityById(poste.activityId, s.catalogue)!, stage))
     .map(({ poste, label, refus }) => ({ key: cleDuPoste(poste), label, ...(refus === null ? {} : { refus }) }));
   options.push({ key: RENONCER, label: t('tp.supplementRenoncer') });
   return choiceStep({
@@ -558,8 +559,8 @@ function donnerLIssueIndividuelle(get: Get, set: Set, voyageurs: VoyageursDuTraj
 
 /** UN poste RÉSOLU : son issue (`appliquerIssueActivite`, source unique terre et mer) enregistrée dans le
  *  contexte d'Étape (l'agrégation `etapeBilan` la relira) avec les `betes` qui l'ont aidé, puis ce qu'elle donne à son titulaire
- *  (`donnerLIssueIndividuelle`) ; sans effet pour qui a souffert d'un État Exténué pendant l'Étape, si l'Activité s'y
- *  ferme (`unavailableIfExtenue`). Partagé par le pas d'affichage (`etapePoste`, sans Test) et le pas BATCH
+ *  (`donnerLIssueIndividuelle`) ; sans effet pour qui a souffert pendant l'Étape de l'État qui ferme l'Activité
+ *  (`fermeeParLEtat`). Partagé par le pas d'affichage (`etapePoste`, sans Test) et le pas BATCH
  *  (`etapePosteEnBande`, avec Test). EDOC 08 l.176 */
 function applyPoste(
   get: Get, set: Set, voyageurs: VoyageursDuTrajet, hero: Combatant, def: ActivityDef, posting: StagePosting,
@@ -571,9 +572,8 @@ function applyPoste(
     freeSkill: posting.freeSkill, voies: voiesDuGibier(def, posting.gibier, get().catalogue), stages: plan ? etapesDuPlan(plan) : undefined,
   }, get().catalogue);
   if (!spec) return [];
-  if (def.unavailableIfExtenue && plan?.stage && aSouffertDExtenue(hero, plan.stage)) {
-    return [entreeDeSansObjet(nomDe(hero), { motif: 'extenuePendantLEtape', activite: dataLabel(def.label) })];
-  }
+  const etat = plan?.stage && etatQuiFerme(hero, def, plan.stage);
+  if (etat) return [entreeDeSansObjet(nomDe(hero), { motif: 'etatPendantLEtape', etat, activite: dataLabel(def.label) })];
   const { result, applique } = appliquerIssueActivite(get, set, hero, def, spec, roll);
   if (result.success) applique.push(...donnerLIssueIndividuelle(get, set, voyageurs, hero, result.stageOutcome));
   const stage = trajetDEtape(get(), voyageurs)?.stage;

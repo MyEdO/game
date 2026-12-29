@@ -228,6 +228,7 @@ import {
   couperLeTrajet,
   type EndroitDeLaCarte,
   interlocuteursEnScene,
+  estATousLesSieges,
 } from '../noyau/index';
 import { NOM_DE_VERBE } from './verbes.generated';
 
@@ -737,12 +738,12 @@ export interface Apercu {
  *  l'état (`null` : l'état ne le nomme pas). Un hôte le dit en ses mots ; jamais un id. */
 export type ProprietaireDeLaFenetre = { genre: 'tous' } | { genre: 'aucun' } | { genre: 'porteur'; nom: string | null };
 
-/** Le propriétaire d'une fenêtre (`fenetreDuJeu`) : `'*'`, tous ; sans id, aucun (`modalOwnerOf`) ; un id, son porteur
+/** Le propriétaire d'une fenêtre (`fenetreDuJeu`) : tous les sièges (`estATousLesSieges`) ; sans id, aucun (`modalOwnerOf`) ; un id, son porteur
  *  (`nomEnVue`). */
-export const proprietaireDeLaFenetre = (etat: Jeu, id: string | undefined | null): ProprietaireDeLaFenetre => {
-  if (id == null) return { genre: 'aucun' };
-  if (id === '*') return { genre: 'tous' };
-  return { genre: 'porteur', nom: nomEnVue(etat, id) };
+export const proprietaireDeLaFenetre = (etat: Jeu, proprietaire: string | undefined | null): ProprietaireDeLaFenetre => {
+  if (proprietaire == null) return { genre: 'aucun' };
+  if (estATousLesSieges(proprietaire)) return { genre: 'tous' };
+  return { genre: 'porteur', nom: nomEnVue(etat, proprietaire) };
 };
 
 /** `c` est hors du combat : mort, ou sorti de la rencontre. */

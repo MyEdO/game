@@ -169,7 +169,7 @@ import { litLaBenediction } from '../engine/croissances';
 import { creaturesDeLaRecolte, refusDeDepecer } from './effets/butin';
 import { FORMULES_DES_MARCHES, devisDeLAchat, type FenetreDuMarche } from './cargaison';
 import { bulkCarriers, vueDuMarche } from './carriers';
-import { carrierFreeEnc, findCargoById, type CargoLot } from '../engine/cargo';
+import { carrierFreeEnc, nomDeLaCargaison, type CargoLot } from '../engine/cargo';
 import { affichesLues, gestesAupresDesCompagnies, peutSOffrir, type GesteAupresDUneCompagnie } from './compagnieRejointe';
 import { afficheDuDepart, bornesDeLEpargne, candidatsDuDepart, epargneDuGroupe, postesARecruter, preparatifsAAcheter, TOUT } from './preparerLeDepart';
 import { gestesDeRumeur, type GesteDeRumeur } from './passageDesRumeurs';
@@ -615,7 +615,7 @@ const choixDuMarche = (fenetre: FenetreDuMarche) => {
   const ouvert = (s: Jeu): boolean => garanti(fenetreDuRegistre(fenetre), fenetre, 'fenêtre de marché').ouverte(s);
   const brouillon = (s: Jeu) => (ouvert(s) ? formule().brouillon(s) : undefined);
   const lots = (s: Jeu, refus: (porteur: string, lot: CargoLot) => RaisonDuRefus | null, cat: Catalogue): ValeurDuReglage[] => (ouvert(s)
-    ? bulkCarriers(vueDuMarche(s), cat).flatMap((c) => c.cargo.map((l) => ouverte(l.uid, t('valeur.lot', { lot: findCargoById(l.cargoId, cat)?.label ?? l.cargoId, enc: l.enc, porteur: c.label }), refus(c.id, l))))
+    ? bulkCarriers(vueDuMarche(s), cat).flatMap((c) => c.cargo.map((l) => ouverte(l.uid, t('valeur.lot', { lot: nomDeLaCargaison(l.cargoId, cat), enc: l.enc, porteur: c.label }), refus(c.id, l))))
     : []);
   return {
     offre: reglage(fenetre, 'offre', (s) => (ouvert(s) ? formule().offres(s).map((o) => ouverte(o.id, o.label)) : []), (s) => brouillon(s)?.offre ?? null),

@@ -182,10 +182,10 @@ describe('perdre des Blessures contre des DR', () => {
     banc = ouvrirLeBanc({ catalogue: objetsAuCoeur('5e') });
     lanceur('interdit');
     incanter(91);
-    expect([issueDuJetDIncantation(SORT_COMMUN, jet(), undefined, banc.getState().catalogue).id, offre()]).toEqual(['echec', [1, 2, 3]]);
+    expect([issueDuJetDIncantation(SORT_COMMUN, jet(), undefined, banc.getState().catalogue).genre, offre()]).toEqual(['echec', [1, 2, 3]]);
     const { sl } = jet();
     banc.getState().jetRegler('cascade', 'blessuresContreDR', 3, idDeLIncantation(banc.getState()));
-    expect([jet().sl - sl, issueDuJetDIncantation(SORT_COMMUN, jet(), undefined, banc.getState().catalogue).id, heros().wounds.current]).toEqual([3, 'sousLeNi', 9]);
+    expect([jet().sl - sl, issueDuJetDIncantation(SORT_COMMUN, jet(), undefined, banc.getState().catalogue).genre, heros().wounds.current]).toEqual([3, 'sousLeNi', 9]);
   });
 
   describe('le lanceur que le moteur conduit', () => {

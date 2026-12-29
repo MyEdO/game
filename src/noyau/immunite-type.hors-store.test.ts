@@ -381,7 +381,7 @@ describe.each(COEURS)('Immunité à une classe de coups, %s (EERC 030 l.17 ; LDB
     expect(avant.alerte).toBe('Sans effet : Immunité (Armes contondantes).');
     expect(avant.ecran).toContain('Sans effet : Immunité (Armes contondantes).');
     expect(apresLeJet).toBeNull();
-    expect(res).toMatchObject({ hit: true, advantageTo: 'attaquant', woundsLost: 0, sansPrise: 'immunite', issue: { id: 'touche', immunite: 'armes-contondantes' } });
+    expect(res).toMatchObject({ hit: true, advantageTo: 'attaquant', woundsLost: 0, sansPrise: 'immunite', issue: { genre: 'touche', immunite: 'armes-contondantes' } });
     expect(perdus).toBe(0);
     expect(lignes.filter((l) => l.includes('mais le coup est sans effet : Immunité (Armes contondantes).'))).not.toEqual([]);
   });
@@ -398,7 +398,7 @@ describe.each(COEURS)('Immunité à une classe de coups, %s (EERC 030 l.17 ; LDB
   it('la hache d’armes : rien avec Assommante choisie, des Blessures avec Taille, choisie ou par défaut (AA 08 l.69-77)', () => {
     const cat = jeu(coeur);
     const hache = arme('hache-d-armes', cat);
-    const type = (w: Weapon) => { const r = coup(w, carcasse(cat), cat); return [r.issue.id === 'touche' ? r.issue.immunite : r.issue.id, r.woundsLost! > 0]; };
+    const type = (w: Weapon) => { const r = coup(w, carcasse(cat), cat); return [r.issue.genre === 'touche' ? r.issue.immunite : r.issue.genre, r.woundsLost! > 0]; };
     expect(type(appliquerAtoutOptionnel(hache, 'assommante', cat))).toEqual(['armes-contondantes', false]);
     expect(type(appliquerAtoutOptionnel(hache, 'taille', cat))).toEqual([undefined, true]);
     expect(type(hache)).toEqual([undefined, true]);
@@ -407,7 +407,7 @@ describe.each(COEURS)('Immunité à une classe de coups, %s (EERC 030 l.17 ; LDB
   it('la lance, la flèche, le bâton pointu et la balle n’ôtent rien (LDB 62 l.248, l.250)', () => {
     const cat = jeu(coeur, coeur === '4e' ? { 'combat-aa-armement': true } : {});
     const types = [arme('lance', cat), chargee('arc', 'fleche', cat), chargee('arc', 'baton-pointu', cat), chargee('pistolet', 'balle-et-poudre', cat)]
-      .map((w) => coup(w, carcasse(cat), cat)).map((r) => [r.issue.id === 'touche' ? r.issue.immunite : r.issue.id, r.woundsLost]);
+      .map((w) => coup(w, carcasse(cat), cat)).map((r) => [r.issue.genre === 'touche' ? r.issue.immunite : r.issue.genre, r.woundsLost]);
     expect(types[0]).toEqual(['empaleuse', 0]);
     expect(types[1][1]).toBe(0);
     expect(types[2]).toEqual(['fleches-carreaux', 0]);
@@ -416,7 +416,7 @@ describe.each(COEURS)('Immunité à une classe de coups, %s (EERC 030 l.17 ; LDB
 
   it('la même lance blesse une créature sans cette Immunité', () => {
     const cat = jeu(coeur);
-    expect(coup(arme('lance', cat), combattantDeTest({ id: 'b', kind: 'ennemi' }), cat)).toMatchObject({ hit: true, issue: { id: 'touche' } });
+    expect(coup(arme('lance', cat), combattantDeTest({ id: 'b', kind: 'ennemi' }), cat)).toMatchObject({ hit: true, issue: { genre: 'touche' } });
     expect(coup(arme('lance', cat), combattantDeTest({ id: 'b', kind: 'ennemi' }), cat).woundsLost).toBeGreaterThan(0);
   });
 

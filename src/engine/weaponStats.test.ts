@@ -74,7 +74,7 @@ const belier = { qualities: [{ id: 'test-portes' }, { id: idQualiteStructures }]
 const armeDeSiege = { qualities: [{ id: idQualiteStructures }], damage: { plusBF: false, flat: 20 } };
 const catalogueDArmement = (flat: number, siege: boolean) => catalogueDeTest({
   'qualities.json': [
-    { ...qualite, id: 'solide', label: 'Solide', subType: 'objet', indice: { label: 'Indice' } },
+    { ...qualite, id: 'solide', label: 'Solide', subType: 'objet', indice: { label: 'Indice' }, capabilities: { encaisse: true } },
     { ...qualite, id: 'test-portes', label: 'Portes', capabilities: { ram: true } },
     { ...qualite, id: idQualiteStructures, label: 'Structures', capabilities: siege ? { siege: true } : {} },
   ],

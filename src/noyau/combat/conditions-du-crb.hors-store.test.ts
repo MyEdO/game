@@ -119,8 +119,8 @@ const ETATS = [
     condition: true, nonCumulable: true, gating: { action: 'none', movement: 'none', cannotDefend: true },
     effects: [{ trigger: 'onAttacked', on: 'soi', flow: retrait('surpris') }],
   }),
-  etat('inconscient', { nonCumulable: true, gating: { action: 'none', movement: 'none', cannotDefend: true } }, {
-    condition: true, nonCumulable: true, gating: { action: 'none', movement: 'none', cannotDefend: true }, heuresParDefaut: 3,
+  etat('inconscient', { passive: [{ op: 'sansDefense' }], nonCumulable: true, gating: { action: 'none', movement: 'none', cannotDefend: true } }, {
+    passive: [{ op: 'sansDefense' }], condition: true, nonCumulable: true, gating: { action: 'none', movement: 'none', cannotDefend: true }, heuresParDefaut: 3,
     effects: [{ trigger: 'onGainCondition', on: 'soi', condition: 'inconscient', flow: ops({ op: 'removeCondition', id: { id: 'sonne' }, all: true }) }],
   }),
   etat('assourdi', { passive: [{ op: 'testMod', amount: -10, sense: 'ouie' }], perStack: true }, {

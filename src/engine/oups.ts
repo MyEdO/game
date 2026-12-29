@@ -20,7 +20,7 @@ import {
   type TableDIncident,
 } from '../data/schemas/catalogue/oups';
 import type { QualityCapabilities } from '../data/schemas/defs/objets/qualities';
-import { resolveQualities, hasQuality, isUnbreakable, qualiteACapacite } from './qualities/dispatch';
+import { resolveQualities, isUnbreakable, qualiteACapacite } from './qualities/dispatch';
 import { solideSaveThreshold, sauvegardeImperdable } from './weaponDamage';
 import { lireSalveMisfire, TABLE_SALVE_MISFIRE } from './artilleryMisfire';
 import type { DemandeDe } from './faitsDOp';
@@ -231,7 +231,7 @@ export const CLE_SOLIDE = 'solide';
 /** LDB 60 l.50 ; LDB 14 l.34 ; CRB 036 l.113 ; AA 10 l.274-276 ; EW 19 l.99-101 */
 export function casseSurMaladresse(weapon: Weapon, r: OupsResolved, cat: Catalogue = catalogueDuProcessus(), des?: ReadonlyMap<string, number>): boolean {
   const salve = des?.get(CLE_DE_LA_TABLE_DE_SALVE);
-  return hasQuality(weapon, 'bacle', cat) || !!r.explosion || (salve !== undefined && lireSalveMisfire(salve, 0, cat).destroyed);
+  return !!qualiteACapacite(weapon, 'casseSurMaladresse', cat) || !!r.explosion || (salve !== undefined && lireSalveMisfire(salve, 0, cat).destroyed);
 }
 
 /** LDB 60 l.30 ; LDB 62 l.280 */

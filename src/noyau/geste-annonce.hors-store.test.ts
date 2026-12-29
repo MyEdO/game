@@ -263,7 +263,7 @@ describe('un Critique placé en défense se dit avant son entrée (C7 ; LDB 13 l
     const jet = (roll: number, success: boolean, sl: number) => ({ label: 'Corps à corps', difficulty: 'intermediaire', base: 40, target: 40, roll, success: verdictFixe(success), sl: drFixe(sl), mods: [] });
     const res = {
       hit: false, attackerRoll: 64, defenderRoll: 22, netSL: -2, critical: false, advantageTo: 'defenseur', defenderDefeated: false,
-      issue: { id: 'manque', attaquant: 'Fritz', cible: 'Hans' }, parryWeapon: lame,
+      issue: { genre: 'manque', attaquant: 'Fritz', cible: 'Hans' }, parryWeapon: lame,
       attackerDetail: jet(64, false, -2), defenderDetail: { ...jet(22, true, 2), mode: 'parade' },
     } as unknown as AttackResult;
     applyAttackResult(g, banc.setState, f, h, lame, res, { suite: { passe: PASSE } });
@@ -331,12 +331,12 @@ describe('une ligne versée sous un jet saisi porte `deFixe`, quelle que soit la
     const jet = (roll: number, success: boolean, sl: number) => ({ label: 'Corps à corps', difficulty: 'intermediaire', base: 40, target: 40, roll, success: verdictFixe(success), sl: drFixe(sl), mods: [] });
     applyAttackResult(g, banc.setState, f, h, lame, {
       hit: false, attackerRoll: 64, defenderRoll: 22, netSL: -2, critical: false, advantageTo: 'defenseur', defenderDefeated: false,
-      issue: { id: 'manque', attaquant: 'Fritz', cible: 'Hans' }, attackerDetail: jet(64, false, -2), defenderDetail: { ...jet(22, true, 2), mode: 'esquive' },
+      issue: { genre: 'manque', attaquant: 'Fritz', cible: 'Hans' }, attackerDetail: jet(64, false, -2), defenderDetail: { ...jet(22, true, 2), mode: 'esquive' },
     } as unknown as AttackResult, { suite: { passe: PASSE } });
     banc.abandonner();
     expect(g().battle!.log.slice(n)).toEqual([
       { kind: 'deplacement', entree: { sorte: 'geste', acteur: A(h), geste: { verbe: 'franchir', passage: 'escalade' }, deFixe: true }, actorId: 'h', targetId: undefined, entite: undefined },
-      { kind: 'attaque', entree: { sorte: 'coup', issue: { id: 'rateEtAvantage', attaquant: 'Fritz', cible: 'Hans', n: 1, unite: 'avantage' }, deFixe: true }, actorId: 'f', targetId: 'h' },
+      { kind: 'attaque', entree: { sorte: 'coup', issue: { genre: 'rateEtAvantage', attaquant: 'Fritz', cible: 'Hans', n: 1, unite: 'avantage' }, deFixe: true }, actorId: 'f', targetId: 'h' },
     ]);
   });
 });

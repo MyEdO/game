@@ -163,9 +163,7 @@ function jetteLeDe(get: () => Jeu, cur: CascadeStep, poser?: PoseDe): void {
  * la validation. Rend le `kind` de l'étape jouée (`undefined` si aucune cascade active).
  *
  * Pilote CANONIQUE de la cascade en test (#1426) : une copie par fichier dérive, et c'est ainsi qu'un
- * flux refondu se voit reproché SA refonte par un pilote périmé. Les copies qui restent sont MESURÉES
- * par la garde `src/noyau/pilote-cascade.test.ts` (stock `scripts/guards/lib/piloteCascadeStock.mjs`,
- * qui ne fait que décroître).
+ * flux refondu se voit reproché SA refonte par un pilote périmé. Garde : `src/noyau/pilote-cascade.test.ts`.
  *
  * Une table que le socle a résolue lui-même (cadence déférée à un automate, `cascade.poserLeCurseur`)
  * se présente ici en `'affichage'` : rien à lancer, on valide — le kit n'a AUCUNE branche pour la

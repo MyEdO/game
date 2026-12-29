@@ -1,7 +1,6 @@
 /**
  * Catalogue de messages FR — SOURCE UNIQUE des textes traduisibles (seam i18n, plan évacué → #320).
- * Clés stables `domaine.cle` ; patrons à `{param}` interpolés par `t()`. Une 2ᵉ langue = un fichier frère
- * (mêmes clés) ; la logique ne change pas. Phase B : on y MIGRE les maps de labels jusqu'ici en dur.
+ * Clés stables `domaine.cle` ; patrons à `{param}` interpolés par `t()`.
  */
 import { codex } from './fr/codex.ts';
 import { combat } from './fr/combat.ts';

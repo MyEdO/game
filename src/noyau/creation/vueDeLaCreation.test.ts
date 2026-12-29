@@ -143,7 +143,7 @@ describe('la création en pages', () => {
     expect(rubriquesDeLaPage(avecCarriere, 'skills.career', undefined, cat).some((r) => r.id.startsWith('specialite/'))).toBe(false);
 
     const competence = rubriquesDeLaPage(avecCarriere, 'skills.career', contexte, cat)
-      .find((r) => r.genre === 'choix' && r.sujet?.genre === 'specialite' && r.sujet.competence.id === 'discretion');
+      .find((r) => r.genre === 'choix' && r.sujet.genre === 'specialite' && r.sujet.competence.id === 'discretion');
     if (competence?.genre !== 'choix') throw new Error('La Discrétion du Ratier offre ses spécialités');
     const souterrains = competence.options.find((o) => o.geste.geste === 'specialiteDeCarriere' && o.geste.args[1] === 'souterrains');
     expect(souterrains?.refus).toBeNull();
@@ -733,7 +733,7 @@ describe('la procédure 5e publie ses gains, ses dotations, ses langues et ses p
 
   it('les Compétences de race se lisent dans l’ordre de leur nom (`parLibelle`), chacune à l’adresse de sa référence', () => {
     const d = garde();
-    const noms = rubriquesDeLaPage(d, 'skills.race', undefined, cat).flatMap((r) => (r.genre === 'choix' && r.sujet?.genre === 'competence' ? [[r.id, r.sujet.nom]] : []));
+    const noms = rubriquesDeLaPage(d, 'skills.race', undefined, cat).flatMap((r) => (r.genre === 'choix' && r.sujet.genre === 'competence' ? [[r.id, r.sujet.nom]] : []));
     const refs = speciesSkillRefs(d, cat).map((ref, i) => [`palier/${i}`, advancementLabel('skills', ref, cat)]);
     expect(noms.map(([, nom]) => nom), 'la donnée ne les range pas déjà').not.toEqual(refs.map(([, nom]) => nom));
     expect(noms).toEqual([...refs].sort(([, a], [, b]) => parLibelle(a, b)));

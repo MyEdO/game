@@ -81,7 +81,7 @@ const cles = (b: Banc) => etape(b)!.options!.map((x) => x.key);
 const option = (b: Banc, cle: string) => garanti(etape(b)!.options!.find((x) => x.key === cle), cle, 'option');
 const objets = (b: Banc, id = OBJET) => (mage(b).items ?? []).filter((i) => i.trappingId === id);
 const familiers = (b: Banc) => b.getState().possessions.filter((p): p is Bete => p.nature === 'bete' && !p.uid.startsWith('ancien'));
-const echecs = (b: Banc) => b.getState().journal.filter((e) => e.sorte === 'incantation' && e.issue.id === 'rituelEchoue').length;
+const echecs = (b: Banc) => b.getState().journal.filter((e) => e.sorte === 'incantation' && e.issue.genre === 'rituelEchoue').length;
 const activites = (b: Banc) => b.getState().interlude?.perHero[mage(b).id]?.left;
 /** Le NI que dit l'étape de choix, ou le tour. */
 const niDit = (b: Banc) => Number(/NI (?:de )?(\d+)/.exec(String(etape(b)!.label))![1]);

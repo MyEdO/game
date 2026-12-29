@@ -14,7 +14,7 @@ import { estFichierVitest, estKitDeTest } from '../scripts/guards/lib/fichierVit
  * QUESTION : un fichier de production de `PORTEE_HARDCODE` nomme-t-il une entité dans une réaction ? →
  * marqueurs par-nom (`hardcode.mjs`) : `hasTraitKey`/`hasTalent`/`hasQuality`/`qualityIndice` à 2ᵉ argument
  * LITTÉRAL, `hasCondition`/`stacks` à `COND.*` ou à littéral hors machinerie d'arène (`MACHINERY_RX`),
- * marqueur nu `isUnstable` → compte par fichier confronté à `BASELINES`.
+ * marqueur nu `isUnstable` → aucun site.
  *
  * PRIMITIVE : `scanHardcode` (`scripts/guards/lib/hardcode.mjs`, partagée avec le hook pre-commit), scan
  * LIGNE par ligne, commentaires et imports retirés.
@@ -24,60 +24,22 @@ import { estFichierVitest, estKitDeTest } from '../scripts/guards/lib/fichierVit
  * ANGLES MORTS : un appel dont le 2ᵉ argument est sur une AUTRE ligne que la parenthèse ouvrante ; un
  * littéral factorisé en constante (`hasQuality(w, SALVE)`) ; un appel par un autre nom (alias d'import).
  *
- * BASELINE : `decroissant` — gelée par fichier à la mesure, cliquet dans les deux sens (un site de plus est une
- * régression, un site de moins exige d'abaisser l'entrée). Un fichier absent a une baseline 0. Tickets : Lot 8,
- * #385, #411, #413, #3059, #6056.
+ * BASELINE : aucune, zéro site. Tickets : Lot 8, #385, #411, #413, #3059, #4574, #6056.
  */
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const EXCLUDED = (rel: string) => estFichierVitest(rel) || estKitDeTest(rel);
 
-const BASELINES: Record<string, number> = {
-  'src/engine/rest.ts': 2,
-  'src/engine/combat.ts': 1,
-  // `determination: { category: 'characteristics', id: 'determination' }` matche la signature textuelle
-  // `id: 'determination` de `TRAIT_TALENT_RX` : une entrée de TABLE d'ids stables du Codex (#1078), pas une
-  // réaction. Une SECONDE occurrence dans ce fichier échouera.
-  'src/engine/ruleRefs.ts': 1,
-  'src/noyau/restFlow.ts': 1, // AA 09 l.15
-  'src/noyau/travelPostes.ts': 1,
-  // #6056 — stock révélé par le volet `hasQuality`/`qualityIndice` et par la portée hôtes et projets, GELÉ.
-  'src/engine/items/armure.ts': 1,
-  'src/engine/items/lots.ts': 2,
-  'src/engine/items/munitions.ts': 1,
-  'src/engine/items/profilEffectif.ts': 1,
-  'src/engine/items/usure.ts': 1,
-  'src/engine/oups.ts': 1,
-  'src/engine/warMachineCrew.ts': 1,
-  'src/engine/weaponDamage.ts': 2,
-  'src/noyau/combat/critique.ts': 1,
-  'src/noyau/testsDeScene.ts': 1,
-};
-
-/** Nombre de sites réactifs par-nom, par fichier relatif (uniquement les fichiers non-vides). */
-function countsByFile(): Record<string, number> {
-  const counts: Record<string, number> = {};
-  for (const { rel, text } of readCorpus(PORTEE_HARDCODE, { tests: true, porte: porteDeTousLesProjets })) {
-    if (EXCLUDED(rel)) continue;
-    const n = scanHardcode(rel, text).length;
-    if (n > 0) counts[rel] = n;
-  }
-  return counts;
+/** Les sites réactifs par-nom de `PORTEE_HARDCODE`, `fichier : ligne`. */
+function sitesParNom(): string[] {
+  return readCorpus(PORTEE_HARDCODE, { tests: true, porte: porteDeTousLesProjets })
+    .filter(({ rel }) => !EXCLUDED(rel))
+    .flatMap(({ rel, text }) => scanHardcode(rel, text).map(({ line, detail }) => `${rel}:${line} ${detail}`));
 }
 
-describe('garde-fou « tout migrer » — réactions de combat hardcodées (cliquet généralisé, Lot 8)', () => {
-  it(`aucun fichier de ${PORTEE_HARDCODE.join(', ')} ne dépasse sa baseline gelée`, () => {
-    const counts = countsByFile();
-    const offenders: string[] = [];
-    for (const [rel, n] of Object.entries(counts)) {
-      const baseline = BASELINES[rel] ?? 0;
-      if (n > baseline) offenders.push(`${rel} : ${n} sites réactifs par-nom (baseline gelée ${baseline})`);
-    }
-    expect(
-      offenders,
-      'Nouveau(x) hardcode(s) réactif(s) par-nom — migrer vers la DONNÉE (TriggeredEffect/passive), ' +
-        `ou si migration déjà faite ABAISSER la baseline du fichier :\n${offenders.join('\n')}`,
-    ).toEqual([]);
+describe('garde-fou « tout migrer » — réactions de combat hardcodées (Lot 8)', () => {
+  it(`aucun fichier de ${PORTEE_HARDCODE.join(', ')} ne nomme une entité dans une réaction`, () => {
+    expect(sitesParNom(), 'Réaction codée par nom : la déclarer dans la DONNÉE (TriggeredEffect, passif, capacité, champ de l’entrée)').toEqual([]);
   });
 
   it('#385 — arg LITTÉRAL de chaîne signalé, arg DONNÉE/variable/paramètre non signalé', () => {
@@ -115,18 +77,5 @@ describe('garde-fou « tout migrer » — réactions de combat hardcodées (cliq
   it('#413 — arg littéral en ligne de machinerie compté ; COND.* canonique retranché', () => {
     expect(scanHardcode('src/x.ts', "const _ = stacks(c, 'inconscient');").length).toBe(1);
     expect(scanHardcode('src/x.ts', 'const before = stacks(c, COND.extenue);').length).toBe(0);
-  });
-
-  it('CLIQUET : toute baseline devenue trop haute (fichier assaini) doit être ABAISSÉE', () => {
-    // Sans ce resserrage, la baseline ne fond jamais : un fichier nettoyé par un lot suivant
-    // resterait toléré à son ancien niveau. Ici elle devient rouge → la dette se rembourse
-    // mécaniquement au fil des migrations (même patron que no-emoji-affordance.test.ts).
-    const counts = countsByFile();
-    const stale: string[] = [];
-    for (const [rel, baseline] of Object.entries(BASELINES)) {
-      const n = counts[rel] ?? 0;
-      if (n < baseline) stale.push(`${rel} : baseline ${baseline}, réel ${n} — ABAISSER la baseline`);
-    }
-    expect(stale, 'Baseline(s) PÉRIMÉE(s) — abaisser ces entrées de BASELINES').toEqual([]);
   });
 });

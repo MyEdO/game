@@ -145,7 +145,7 @@ const doc = document(
     /** Prix de la Construction par la Commission, en multiple du prix cumulé des composants. CRB 048 l.170 */
     commandeDeConstruction: z.number().int().min(1).optional(),
     stageOutcome: stageOutcomeSchema.optional(),
-    unavailableIfExtenue: z.boolean().optional(),
+    fermeeParLEtat: ref('etat').optional(),
     /** Ce qu'une personne de ce poste couvre d'une cargaison (`besoinsDeLaCargaison`, `noyau/convoi.ts`). LDB 75 l.17-23 */
     convoi: partDuConvoiSchema.optional(),
     // ── Bataille de masse (ADE II 8) ──
@@ -259,7 +259,7 @@ const doc = document(
     materiauxDeConstruction: { label: 'Matériaux de la Construction', hint: 'Multiple du prix cumulé des composants, payé par l’Artisanat' },
     commandeDeConstruction: { label: 'Commission de la Construction', hint: 'Multiple du prix cumulé des composants, payé à la Commission' },
     stageOutcome: { label: 'Issue par Étape', hint: 'Effet de portée Étape, pour les Activités de voyage' },
-    unavailableIfExtenue: { label: 'Indisponible si Exténué' },
+    fermeeParLEtat: { label: 'Fermée par l’État', hint: 'Qui en souffre pendant l’Étape ne peut pas l’entreprendre' },
     convoi: { label: 'Part du convoi', hint: 'Ce qu’une personne de ce poste couvre de la cargaison' },
     assisted: { label: 'Test à soutien', hint: 'Les assistants capables ajoutent un bonus au meneur du Test' },
     lame: { label: 'Exige une lame' },

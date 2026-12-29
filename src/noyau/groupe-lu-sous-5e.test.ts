@@ -24,7 +24,7 @@ import { refLabel as refLabelAuCatalogue } from '../data/schemas/catalogue/libel
 import { t as tr } from '../i18n';
 import { codexLookupById } from './codex/registry';
 import { catalogueDuBanc } from './banc.testkit';
-import { competencesDesignees } from './monde/spawn';
+import { competencesDesignees } from './monde/competencesDuProfil';
 import { sourceDeLaGraine } from './rollSeam';
 
 const BANC = catalogueDuBanc();

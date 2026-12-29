@@ -73,11 +73,11 @@ function essayerUnSort(get: Get, set: Set, porteur: Combatant, it: ItemInstance,
   const res = { ...evaluateCasting(lanceur, sort, jet, false, {}, [], cat), base: op.value };
   if (!res.cast && incantationCritique(res, sort)) {
     const total = applyFullPower(res);
-    return [entreeDIncantation(lanceur, sort, { id: 'puissanceTotale' }), ...jouerLeSortLance(get, set, lanceur, cible, sort, spellSLFor(total.sl, cible, undefined, cat))];
+    return [entreeDIncantation(lanceur, sort, { genre: 'puissanceTotale' }), ...jouerLeSortLance(get, set, lanceur, cible, sort, spellSLFor(total.sl, cible, undefined, cat))];
   }
   const resiste = res.cast ? sousLeNi(res, cible, undefined, cat) : null;
   return [
-    entreeDIncantation(lanceur, sort, resiste ? { id: 'sousLeNi', ...resiste } : issueDuJetDIncantation(sort, res, undefined, cat)),
+    entreeDIncantation(lanceur, sort, resiste ? { genre: 'sousLeNi', ...resiste } : issueDuJetDIncantation(sort, res, undefined, cat)),
     ...(res.cast && !resiste ? jouerLeSortLance(get, set, lanceur, cible, sort, spellSLFor(res.sl, cible, undefined, cat)) : []),
   ];
 }

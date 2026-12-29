@@ -39,7 +39,7 @@ import { reposDeLaScene } from './monde/scene';
 import { peutTenter, testValue } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
 import { dessouler } from '../engine/drunkenness';
-import { COND, epuiserLesRoundsHorsCombat, hasCondition, poserLEtat } from '../engine/conditions';
+import { COND, epuiserLesRoundsHorsCombat, poserLEtat, stacks } from '../engine/conditions';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
@@ -1552,9 +1552,9 @@ export const TABLES = {
     'animal-neglige': bandeDeNuit((get, _set, band, row, bete) => {
       if (row.result!.success) return {};
       const cat = get().catalogue;
-      const dejaExtenuee = hasCondition(bete, COND.extenue, cat);
+      const avant = stacks(bete, COND.extenue, cat);
       const applique = poserLEtat(bete, COND.extenue, 1, cat);
-      if (!dejaExtenuee || !regle('entretien-des-animaux-suites', cat)) return { applique };
+      if (avant === 0 || !regle('entretien-des-animaux-suites', cat)) return { applique };
       const proprietaire = garanti(get().possessions.find((p) => p.uid === bete.id), bete.id, 'possession de la bête négligée').ownerId;
       return { applique, insert: tirerLaTableDeLaNuit(ANIMAL_NEGLIGE_SUITE, proprietaire, cat, { beteLiee: bete.id, ...(band.meta?.day !== undefined ? { day: band.meta.day } : {}) }) };
     }),

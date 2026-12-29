@@ -8,6 +8,8 @@ import { carriedFlows, flowHasTest, racinesDeFlow, walkConditionLeaves, walkFlow
 import { formatMoney, spellMoney } from '../../engine/money';
 import { libellesDesDifficultes } from '../../engine/tests';
 import { CHAR_LABELS } from '../../engine/types';
+import { t } from '../../i18n';
+import type { PlayerText } from '../../i18n/playerText';
 import { termeRecopie, type VocabulaireDuTag } from '../dialogueLibelle';
 import type { EffectHandler } from '../effets/contratDesEffets';
 import { EFFECT_HANDLERS } from '../effets/effets';
@@ -23,12 +25,12 @@ type Portee = Warning['scope'];
 
 /** Avertissement d'un dialogue qu'aucun ouvreur de sa scène ne cite — le texte est l'IDENTITÉ de la
  *  famille (la garde de corpus `scenes/dialogue-jamais-ouvert.test.ts` le relit). */
-export const avisDialogueJamaisOuvert = (dialogueId: string): string =>
-  `Dialogue « ${dialogueId} » : aucune entité ni aucun effet de la scène ne l'ouvre — il est injouable. Donne-le à une entité, ou ouvre-le par un effet « ${EFFECT_HANDLERS.startDialogue.label} ».`;
+export const avisDialogueJamaisOuvert = (dialogueId: string): PlayerText =>
+  t('compo.avis.dialogueJamaisOuvert', { dialogue: dialogueId, effet: EFFECT_HANDLERS.startDialogue.label });
 
 /** Avertissement d'un libellé de réponse qui recopie ce que la fenêtre annonce (Test, coût). */
-export const avisLibelleRecopie = (dialogueId: string, label: string, terme: string): string =>
-  `Dialogue « ${dialogueId} » : le libellé « ${label} » recopie ce que la fenêtre annonce déjà (« ${terme} ») — le Test et le coût d'une réponse s'affichent d'eux-mêmes.`;
+export const avisLibelleRecopie = (dialogueId: string, label: string, terme: string): PlayerText =>
+  t('compo.avis.libelleRecopie', { dialogue: dialogueId, label, terme });
 
 /** Vocabulaire du tag dérivé d'une réponse (`termeRecopie`), lu à ses sources. */
 export const vocabulaireDuTag = (cat: Catalogue): VocabulaireDuTag => ({

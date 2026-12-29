@@ -1,6 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { emptyScene } from './monde/scene';
+import { avanceEtapeCascade } from './cascade.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
@@ -373,9 +374,7 @@ describe('rangées d’équipage — le libellé de ligne est DÉRIVÉ de la Com
         }
         return;
       }
-      const c = p.participants[p.cursor];
-      if (c && c.target != null && !c.result) get().jetLancer('cascade', c.id);
-      else get().jetValider('cascade');
+      avanceEtapeCascade(get);
     }
   });
 });

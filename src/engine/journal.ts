@@ -369,17 +369,17 @@ type Incidents = { incidents?: readonly IncidentDuCoup[] };
  *  sans la Compétence d'incantation ; `rituelEchoue` : le Rituel n'aboutit pas, VDM 02 l.391. LDB 46 l.22-24, l.31 ; VDM 02 l.55 ; `critique` : LDB 46 l.28-32, CRB 070 l.13-17 ;
  *  `garanti` : #98 */
 export type IssueDeLIncantation =
-  | { id: 'echec' } | { id: 'sousLeNi'; dr: number; ni: number }
-  | { id: 'lance'; dr: number; critique?: CritChoice; garanti?: true }
-  | { id: 'puissanceTotale' }
-  | { id: 'rituelEchoue' }
-  | { id: 'nonMaitrisee'; competence: TestDesigne };
+  | { genre: 'echec' } | { genre: 'sousLeNi'; dr: number; ni: number }
+  | { genre: 'lance'; dr: number; critique?: CritChoice; garanti?: true }
+  | { genre: 'puissanceTotale' }
+  | { genre: 'rituelEchoue' }
+  | { genre: 'nonMaitrisee'; competence: TestDesigne };
 
 /** L'issue d'un Round de Focalisation : réussi à son DR ou raté ; ou la perte des DR de la réserve. LDB 46 l.128-132 ;
  *  `critique` : LDB 46 l.136 (`lancable`), VDM 02 l.145 (`bonus`) ; `perdue` : LDB 46 l.130, l.144 ; `evacuee` : VDM 02 l.141 */
 export type IssueDeLaFocalisation =
-  | { id: 'reussie'; dr: number; critique?: 'lancable' | 'bonus' } | { id: 'echec' }
-  | { id: 'perdue'; dr: number } | { id: 'evacuee'; dr: number };
+  | { genre: 'reussie'; dr: number; critique?: 'lancable' | 'bonus' } | { genre: 'echec' }
+  | { genre: 'perdue'; dr: number } | { genre: 'evacuee'; dr: number };
 
 /** Un coup : son issue, et pour une touche ses chiffres et ce qui lui ôte prise sur sa cible. */
 type Coup =

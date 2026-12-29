@@ -34,7 +34,7 @@ import { poserLaCourante, porteurDuJetDeGroupe } from './cascade';
 import { tablesPosees, type FragmentDeTables, type PartDeTable } from './tablesPosees';
 import { armesDEnfoncement, bilanDuRound, testDEnfoncement } from './enfoncerUnePorte';
 import { refuserGeste } from './refusVisible';
-import { hasQuality, isUnbreakable } from '../engine/qualities/dispatch';
+import { qualiteACapacite, isUnbreakable } from '../engine/qualities/dispatch';
 import { cederALaForce } from './verrous';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { applyZoneCrossings } from './combatPlacement';
@@ -177,7 +177,7 @@ export const TABLES = {
       const issue = issueDeTest(result, { requis: step.requireSL ?? 0 }, get().catalogue);
       const outil = step.itemUid ? hero.items?.find((i) => i.uid === step.itemUid) : undefined;
       // LDB 60 l.50
-      if (outil && issue.maladresse && hasQuality(outil, 'bacle', get().catalogue) && !isUnbreakable(outil)) {
+      if (outil && issue.maladresse && qualiteACapacite(outil, 'casseSurMaladresse', get().catalogue) && !isUnbreakable(outil)) {
         outil.destroyed = true;
         set(touchActors(get(), [hero.id]));
         get().ecrireAuJournal(entreeDeFait(hero, faitDObjet(hero, objetTenu(outil), 'brisee')));

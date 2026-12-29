@@ -1019,7 +1019,7 @@ test('image — une extension hors de `DIALECTE` n’a pas d’image : `entreesN
 
 test('porteurs réels — l’image lit des entrées, et jamais moins que le repli de ligne', (t) => {
   const porteurs = [
-    'scripts/guards/lib/piloteCascadeStock.mjs',
+    'scripts/guards/lib/integriteStock.mjs',
     'scripts/guards/balayages-non-resolus-stock.json',
   ]
   for (const rel of porteurs) {

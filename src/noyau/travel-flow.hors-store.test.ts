@@ -1816,7 +1816,7 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
     return garanti(cles[etape.actorId], etape.actorId, 'clé choisie');
   };
   /** Les Activités de voyage que l'Exténué de l'Étape ferme, lues sur leur donnée. EDOC 08 l.176 */
-  const fermeesParLExtenue = () => activitiesFor('voyage', get().catalogue).filter((d) => d.unavailableIfExtenue).map((d) => d.id);
+  const fermeesParLExtenue = () => activitiesFor('voyage', get().catalogue).filter((d) => d.fermeeParLEtat?.id === 'extenue').map((d) => d.id);
   const jouer = (fin: () => boolean, choix?: ChoisitCle, pose?: PoseDe) => {
     for (let i = 0; i < 300 && !fin(); i++) {
       if (get().pendingCascade) avanceEtapeCascade(get, pose, choix);

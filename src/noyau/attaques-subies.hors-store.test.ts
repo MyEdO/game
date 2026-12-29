@@ -225,7 +225,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     expect(res.hit).toBe(false);
     expect(s.party[0].wounds.current).toBe(avant);
     const coup = coupApplique(res);
-    expect(s.journal, 'le défenseur vainqueur gagne l’Avantage, que la ligne dit').toContainEqual({ ...coup, deFixe: true, issue: { ...coup.issue, id: 'rateEtAvantage', unite: 'avantage', n: 1 } });
+    expect(s.journal, 'le défenseur vainqueur gagne l’Avantage, que la ligne dit').toContainEqual({ ...coup, deFixe: true, issue: { ...coup.issue, genre: 'rateEtAvantage', unite: 'avantage', n: 1 } });
     expect(s.serieSubie).toMatchObject({ cibleId: H.id, restantes: 6 });
     expect(defenseEnCours(s)).toMatchObject({ attackerId: s.serieSubie!.assaillant.id, defenderId: H.id });
   });
@@ -907,7 +907,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const assaillant = s.serieSubie!.assaillant;
     expect(defenseEnCours(s)).toBeNull();
     expect(s.party[0].wounds.current).toBe(0);
-    expect(s.journal.filter((e) => e.sorte === 'coup')).toMatchObject([{ issue: { id: 'sansDefense', attaquant: nomDe(assaillant), cible: nomDe(H) } }]);
+    expect(s.journal.filter((e) => e.sorte === 'coup')).toMatchObject([{ issue: { genre: 'sansDefense', attaquant: nomDe(assaillant), cible: nomDe(H) } }]);
     expect(s.pendingFateSave).toMatchObject({ heroId: H.id, cause: { genre: 'coup', assaillantId: assaillant.id } });
     expect(s.serieSubie).toMatchObject({ cibleId: H.id, restantes: 7 });
   });
