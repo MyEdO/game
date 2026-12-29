@@ -11,13 +11,13 @@ import { filDeLHistoire, membresAuPied, type MembreEnScene } from './grandeScene
 import { esc, picto } from './kit';
 import {
   attenteDeScene,
+  barreDeScene,
   bourseDeScene,
   ligneDeScene,
-  outilDeScene,
-  outilsDeScene,
   panneauDeScene,
   rondDeScene,
   type GesteDeScene,
+  type GroupeDeScene,
   type OutilDeScene,
 } from './piecesDeScene';
 
@@ -25,13 +25,12 @@ export interface VueDeLaCite {
   cite: CiteEnScene;
   /** Ce que l'histoire demande (`EnScene`). */
   fil: Pick<EnScene, 'ambition' | 'but'>;
-  outils: readonly OutilDeScene[];
+  /** Les gestes au pied : revenir, passer la semaine, puis ce qui range les autres. */
+  pied: readonly (OutilDeScene | GroupeDeScene)[];
   bourse: Parameters<typeof bourseDeScene>[0];
   equipe: readonly MembreEnScene[];
   /** La semaine qui se joue, et ses dates. */
   semaine: { titre: string; dates: string };
-  /** Passer la semaine au camp ; `null` à qui n'a rien à y ordonner. */
-  rester: GesteDeScene | null;
   /** Le geste qui rouvre le départ, quand le lieu choisi se ferme sur une bande trop chargée. */
   remede: GesteDeScene | null;
   /** La semaine qui se joue : la carte se regarde seulement. */
@@ -84,16 +83,15 @@ export const solDeLaCite = ({ dessin }: { dessin: string }): string => dessin;
 export const lieuxDeLaCite = ({ cite, chef }: VueDesLieuxDeLaCite, d: DessinsDeLHote): string =>
   traitsDeLaCite(cite.lieux, cite.choisi.id) + cite.lieux.map((l) => lieuDeLaCite(l, l.id === cite.choisi.id, chef, d)).join('');
 
-export function citeDeScene({ cite, fil, outils, bourse, equipe, semaine, rester, remede, attente, refus }: VueDeLaCite, d: DessinsDeLHote): string {
+export function citeDeScene({ cite, fil, bourse, equipe, semaine, pied, remede, attente, refus }: VueDeLaCite, d: DessinsDeLHote): string {
   return `<div class="gs-chrome gs-cite">
-    ${filDeLHistoire(fil, null)}
+    ${filDeLHistoire(fil)}
     ${bourseDeScene(bourse, d)}
-    ${outilsDeScene(outils)}
     ${attente === null ? quartier(cite, remede, d) : attenteDeScene(attente, d)}
     <div class="gs-au-pied">
       <div class="gs-nouvelles" role="status">${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : ''}</div>
       ${membresAuPied(equipe, d)}
-      <div class="gs-lieu"><h1>${esc(semaine.titre)}</h1><p>${esc(semaine.dates)}</p>${rester ? `<nav class="gs-outils">${outilDeScene(rester)}</nav>` : ''}</div>
+      <div class="gs-lieu"><h1>${esc(semaine.titre)}</h1><p>${esc(semaine.dates)}</p>${barreDeScene(pied, d)}</div>
     </div>
   </div>`;
 }

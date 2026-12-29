@@ -39,6 +39,7 @@ it('à Kemperbad, sans captif nul outil ; ceux du groupe s’enrôlent ou se rel
     e!.click();
   };
   Array.from(reprise.querySelectorAll('button')).find((b) => b.textContent?.includes('Continuer'))!.click();
+  presser('[data-domaine=tenir]');
   presser('[data-domaine=garder]');
   expect(lu('.gs-domaine')).toContain('Otto Krebs');
   presser('[data-commerce-voie=enrolement]');

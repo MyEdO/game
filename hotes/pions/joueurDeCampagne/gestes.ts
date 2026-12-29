@@ -262,6 +262,7 @@ const cliquerLeLieu = (seance: Seance, cible: Element): boolean => {
   }); return true; }
   const offre = cible.closest<HTMLElement>('[data-offre]')?.dataset.offre;
   if (offre) { tenter(seance, () => {
+    seance.ouvert = null;
     seance.aborde = offre;
     poserLeCoup(seance, jouerLeJeu(table(seance), offresDuLieu(etat(seance)).find((x) => x.id === offre)!.jeu, seance.panneau));
   }); return true; }

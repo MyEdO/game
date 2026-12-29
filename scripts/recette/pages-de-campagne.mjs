@@ -77,7 +77,7 @@ try {
         await capturer('lieu')
         await page.setViewportSize({ width: 390, height: 820 })
         await capturer('lieu-mobile')
-        for (const cible of ['[data-interlude]', '[data-ouvrir="carte"]', '[data-geste=menu]']) {
+        for (const cible of ['[data-interlude]', '[data-ouvrir="carte"]', '.gs-tiroir > summary']) {
           const cadre = await joueur.locator(scene + cible).first().boundingBox()
           assert.ok(cadre && cadre.x >= 0 && cadre.x + cadre.width <= 390 && cadre.y >= 0 && cadre.y + cadre.height <= 820, `${projet} — ${cible} hors écran au téléphone`)
         }
@@ -88,6 +88,7 @@ try {
         await capturer('semaine')
         await clic('[data-semaine-rester]')
         const quitter = async () => {
+          await joueur.locator(scene + '.gs-tiroir > summary', { hasText: 'Menu' }).click()
           await clic(scene + '[data-geste=menu]')
           await clic('.pause [data-jeu*="quitter"]')
         }
