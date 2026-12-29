@@ -107,7 +107,7 @@ import { conditionsTenues } from '../soldeDuJet';
 import { activeCombatant, refusDuDetourne } from './arme';
 import type { JeuAvecCatalogue } from './arme';
 import { payerLesActions, APPROCHE_KIND } from './etapes';
-import { peursDe, groupesDesSources } from './psychologie';
+import { peursDApproche, groupesDesSources } from './psychologie';
 
 /** L'actif s'il est un héros-ATTAQUANT (arme à brandir + position) — précondition PARTAGÉE des calculs
  *  d'éligibilité de cible. Un navire-coque (sans arme) renvoie null : il agit en UNITÉ (Tests d'équipage), il
@@ -707,7 +707,7 @@ export function fearedSourcesTowards(get: Get, battle: BattleState, active: Comb
   const { pos } = active;
   if (!pos || isPsychImmune(active, undefined, get().catalogue)) return [];
   const { scene, campaignNarratif, catalogue: cat } = get();
-  return peursDe(battle, active, cat).flatMap((p) => {
+  return peursDApproche(battle, active, cat).flatMap((p) => {
     if (p.sourceId === undefined) return [];
     const src = sourcePsyAuCombat(battle, p.sourceId, cat);
     const { ancre } = src;

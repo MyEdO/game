@@ -184,6 +184,7 @@ describe('la Charge dit son gain d’Avantage, et son annulation le rend (C4, C4
     poser(banc, [h, f], 'h');
     declarerLaCharge(g, banc.setState, h, f, 1);
     const n = g().battle!.log.length;
+    h.approachMoves = [{ from: { x: 2, y: 4 }, to: { x: 4, y: 4 } }];
     const chargeUndo = { pos: { h: { x: 2, y: 4 }, f: { x: 5, y: 4 } }, facing: {}, movedPreAction: false, movementUsed: 0, advGained: 1, gainedAdvBefore: false, chargedBefore: false, avecAvantageBefore: false };
     banc.setState({ ...attaquePosee({ attackerId: 'h', targetId: 'f', location: null, result: null, fromCharge: true, chargeUndo } as never) });
     g().jetAnnuler('cascade');

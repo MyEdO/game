@@ -43,7 +43,7 @@ import { frappeDArmeJouable, availableAttacks } from '../combatManeuvers';
 import type { AttackOption } from '../combatManeuvers';
 import type { ArgumentsDuReglage } from '../reglagesDuJet';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
-import { jouerPourLIA } from '../cascade';
+import { jouerPourLIA, passerDevant } from '../cascade';
 import type { ActionsDuNoyau } from '../actionsDuNoyau';
 import { surfaceDuJet } from '../rollSeam';
 import { entreeDeGeste } from '../../engine/journal';
@@ -51,7 +51,7 @@ import type { EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
 import { conditionsTenues } from '../soldeDuJet';
 import { activeCombatant } from './arme';
 import type { ActionId } from './arme';
-import { peursDe, groupesDesSources } from './psychologie';
+import { peursDApproche, groupesDesSources } from './psychologie';
 
 /** Un geste que mène le pilote du tour, devant tout geste de l'IA : sa frappe, ou sa Charge pas à pas. */
 export const estPilotee = (geste: GesteDeSuite | undefined): geste is Extract<GesteDeSuite, { reprise?: GesteDeSuite }> =>
@@ -209,30 +209,31 @@ export function rienNaBouge(get: Get, acteur: Combatant, avant: ReturnType<typeo
  *  UNE BANDE influençable quand ils sont pilotés à la main ; les autres (ennemi, héros auto) restent
  *  résolus INLINE par le même Flow — patron EXACT de la Surprise (`resolveAmbush`). La conséquence PURE
  *  de l'échec (1 État Brisé) est une op `condition` portée par la branche `echec`. */
-export function approachFearTrigger(get: Get, set: SetFn, mover: Combatant, fromPos: Pt, toPos?: Pt): void {
+export function approachFearTrigger(get: Get, set: SetFn, mover: Combatant, fromPos: Pt, toPos?: Pt): boolean {
   const arrivee = toPos ?? mover.pos;
-  if (!arrivee || !eprouverLApproche(get, set, mover.id, fromPos, arrivee, mover)) return;
+  if (!arrivee || !eprouverLApproche(get, set, corpsEntraines(get().battle, mover).map((x) => x.id), fromPos, arrivee, mover)) return false;
   // Inline (mover ennemi → héros auto/ennemi craintif) : les lignes partent dans la file différée. Le héros
   // manuel suspend (cascade) et n'en pousse aucune. On les folde dans le `battle.log` que le `move` réécrit.
   const verses = drainPendingLog(get, set);
   const vivante = get().battle;
   if (vivante) vivante.log = prolonger(get(), vivante.log, verses);
+  return true;
 }
 
-/** Le Test de chacun de ceux que la source `sourceId`, venue de `fromPos` à `arrivee`, a fini par approcher, elle ou les objets
- *  que porte `mover` ; les lignes des Tests joués sans fenêtre restent en file. Rend si un Test est dû. LDB 21 l.27 */
-export function eprouverLApproche(get: Get, set: SetFn, sourceId: string, fromPos: Pt, arrivee: Pt, mover?: Combatant): boolean {
+/** Le Test de chacun de ceux que les sources `corps`, venues ensemble de `fromPos` à `arrivee`, ont fini par approcher, elles ou les
+ *  objets que porte `mover` ; les lignes des Tests joués sans fenêtre restent en file. Rend si un Test est dû. LDB 21 l.27 */
+export function eprouverLApproche(get: Get, set: SetFn, corps: readonly string[], fromPos: Pt, arrivee: Pt, mover?: Combatant): boolean {
   const { battle, scene, campaignNarratif, catalogue: cat } = get();
   if (!battle) return false;
   const portees = mover ? etiquettesDesObjetsPortes(mover, objetDuNarratif(campaignNarratif, cat), cat) : [];
-  const objets = new Set(portees.map((s) => s.id));
+  const venues = new Set(corps), objets = new Set(portees.map((s) => s.id));
   const dues: { c: Combatant; indice: number | undefined; sourceIds: readonly string[] }[] = [];
   for (const c of battle.combatants) {
     const pos = c.pos;
-    if (c.id === sourceId || isOutOfAction(c, cat) || !pos) continue;
+    if (venues.has(c.id) || isOutOfAction(c, cat) || !pos) continue;
     if (distanceEntre(echelleDe(scene), arrivee, pos) >= distanceEntre(echelleDe(scene), fromPos, pos)) continue;
-    const peurs = peursDe(battle, c, cat).filter((p) => (p.sourceId === sourceId
-      || (mover && p.sourceId !== undefined && objets.has(p.sourceId) && scene !== null && losClear(scene, pointDeVueDe(c, pos), pointDeVueDe(mover, arrivee), voileDuLieu(get(), c), cat))));
+    const peurs = peursDApproche(battle, c, cat).filter((p) => p.sourceId !== undefined && (venues.has(p.sourceId)
+      || (mover && objets.has(p.sourceId) && scene !== null && losClear(scene, pointDeVueDe(c, pos), pointDeVueDe(mover, arrivee), voileDuLieu(get(), c), cat))));
     if (peurs.length) dues.push({ c, indice: indiceDePeur(peurs[0]), sourceIds: peurs.map((p) => p.sourceId!) });
   }
   if (!dues.length) return false;
@@ -274,14 +275,15 @@ export function eprouverLApproche(get: Get, set: SetFn, sourceId: string, fromPo
   return true;
 }
 
-/** Enregistre le déplacement COMPLET de `c` (`from` → sa position d'arrivée) comme événement d'approche
- *  EN ATTENTE. Le déclencheur (LDB 21 l.27) ne s'évalue qu'à l'IRRÉVOCABILITÉ du déplacement : Action
- *  prise (`markActed`) ou fin de tour (`advanceTurn`) — le premier des deux. Un déplacement encore
+/** Enregistre le déplacement COMPLET de `c` (`from` → `to`, à défaut là où il est) comme événement d'approche
+ *  EN ATTENTE. Le déclencheur (LDB 21 l.27) ne s'évalue qu'à l'IRRÉVOCABILITÉ du déplacement : premier dé
+ *  de l'acteur (`eprouverAvantLeDe`), réaction à sa Charge (`subirLaCharge`), Action prise (`markActed`) ou fin de tour
+ *  (`advanceTurn`), au premier des quatre. Un déplacement encore
  *  révocable (`annulerLeDeplacement`, charge annulée avant le jet) est purgé par `clearApproachMoves`. Un
  *  déplacement = UN événement : deux déplacements dans le tour en laissent deux. */
-export function noteApproachMove(c: Combatant, from: Pt): void {
-  if (!c.pos) return;
-  c.approachMoves = [...(c.approachMoves ?? []), { from: { x: from.x, y: from.y }, to: { x: c.pos.x, y: c.pos.y } }];
+export function noteApproachMove(c: Combatant, from: Pt, to = c.pos): void {
+  if (!to) return;
+  c.approachMoves = [...(c.approachMoves ?? []), { from: { x: from.x, y: from.y }, to: { x: to.x, y: to.y } }];
 }
 
 /** Purge les événements d'approche en attente de `c` — le déplacement a été DÉFAIT (la position d'avant
@@ -292,12 +294,26 @@ export function clearApproachMoves(c: Combatant | null | undefined): void {
 
 /** Consomme les événements d'approche en attente de `c` : chacun rejoue `approachFearTrigger` sur SON
  *  déplacement complet (départ→arrivée de cet événement, la position courante ne décide pas). Consommés
- *  d'abord : jamais deux Tests pour le même déplacement. */
-export function sealApproachMoves(get: Get, set: SetFn, c: Combatant | null | undefined): void {
+ *  d'abord : jamais deux Tests pour le même déplacement. Rend si un Test est dû. */
+export function sealApproachMoves(get: Get, set: SetFn, c: Combatant | null | undefined): boolean {
   const moves = c?.approachMoves;
-  if (!c || !moves?.length) return;
+  if (!c || !moves?.length) return false;
   c.approachMoves = undefined;
-  for (const m of moves) approachFearTrigger(get, set, c, m.from, m.to);
+  return moves.filter((m) => approachFearTrigger(get, set, c, m.from, m.to)).length > 0;
+}
+
+/** Le dé de l'étape courante, celle de `rangee` si elle est nommée, rend irrévocable le déplacement qui a mené là son acteur, seul,
+ *  monté ou porté : ceux qu'il a approchés passent leur Test AVANT ce dé, et un Test dû ferme l'annulation du déplacement. Rend si
+ *  une bande a pris la place de l'étape : le dé attend qu'elle soit close. LDB 21 l.27 */
+export function eprouverAvantLeDe(get: Get, set: SetFn, rangee: string | undefined): boolean {
+  const { battle, pendingCascade } = get();
+  const etape = pendingCascade?.participants[pendingCascade.cursor];
+  if (!etape || etape.result || (rangee ?? etape.id) !== etape.id) return false;
+  const mobile = battle?.combatants.find((c) => c.approachMoves && corpsEntraines(battle, c).some((x) => x.id === etape.actorId));
+  if (!mobile) return false;
+  return passerDevant(get, set, () => {
+    if (sealApproachMoves(get, set, mobile)) set({ battle: { ...garanti(get().battle, etape.id, 'combat du dé'), moveSnapshot: null } });
+  });
 }
 
 /** `c` perd tout son élan par `regle` ; rend l'évènement du fait d'Avantage de la perte réelle. LDB 14 l.219 ; CRB 037 l.17 */

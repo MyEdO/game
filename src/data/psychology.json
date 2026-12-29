@@ -440,6 +440,7 @@
         "pasDeGainDElan": null,
         "saufAllies": null,
         "testUniqueAuPlusHaut": null,
+        "calmeDApproche": null,
         "targets": null,
         "endedByOtherPsych": null,
         "immuneToFromTarget": null,
@@ -494,6 +495,7 @@
       "book": "livre-de-base",
       "page": 190
     },
+    "calmeDApproche": true,
     "attackDR": {
       "amount": -1,
       "vs": "source"
@@ -558,6 +560,7 @@
         "pasDeGainDElan": true,
         "saufAllies": true,
         "testUniqueAuPlusHaut": true,
+        "calmeDApproche": null,
         "targets": null,
         "endedByOtherPsych": null,
         "immuneToFromTarget": null,
@@ -678,6 +681,7 @@
         "pasDeGainDElan": null,
         "saufAllies": true,
         "testUniqueAuPlusHaut": true,
+        "calmeDApproche": null,
         "targets": null,
         "endedByOtherPsych": null,
         "immuneToFromTarget": null,
@@ -905,6 +909,7 @@
         "pasDeGainDElan": null,
         "saufAllies": null,
         "testUniqueAuPlusHaut": null,
+        "calmeDApproche": null,
         "targets": [
           "groupe",
           "individu"
@@ -1109,6 +1114,7 @@
         "pasDeGainDElan": null,
         "saufAllies": null,
         "testUniqueAuPlusHaut": null,
+        "calmeDApproche": null,
         "targets": [
           "groupe",
           "individu"
@@ -1441,6 +1447,7 @@
         "pasDeGainDElan": null,
         "saufAllies": null,
         "testUniqueAuPlusHaut": null,
+        "calmeDApproche": null,
         "targets": [
           "groupe",
           "individu"

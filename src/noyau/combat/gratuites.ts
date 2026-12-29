@@ -31,7 +31,7 @@ import { agressionDe, enfreint, refuseParSonDieu } from '../infraction';
 import { fuitSansBrise, secondeArmeSansMomentum } from '../../engine/combatFeatures/dispatch';
 import { composantLie } from '../../engine/magic';
 import { flowHasFreeAttack, flowPorteUneOp } from '../../engine/flowCore';
-import type { DeclencheurDAttaqueGratuite } from '../../engine/flowCore';
+import type { DeclencheurDAttaqueGratuite, TriggeredEffect } from '../../engine/flowCore';
 import { ouiOuNon } from '../noeudDeChoix';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { domaineDuLancement } from '../../engine/grimoire';
@@ -113,7 +113,7 @@ import {
 import { distanceDeLAttaque } from './environnement';
 import { activeCombatant, refusDuDetourne, weaponContextOf, firedWeapon } from './arme';
 import { aUneActionADonner } from './etapes';
-import { jouerSousLePiloteIA, frappePiloteeEnAttente } from './tourPilote';
+import { jouerSousLePiloteIA, frappePiloteeEnAttente, scellerLeDeplacement } from './tourPilote';
 import type { ManeuverDef, SpellData } from './arme';
 import { poserLeRecul, ouvrirLaRecuperationDeMunition } from './coup';
 import { battleAreaTargets } from './critique';
@@ -314,19 +314,14 @@ export function direLeGeste(get: Get, set: SetFn, acteur: Combatant, entite: Eff
   journaliser(get, set, [], 'information', { extra: [...enFile, evDuGeste('information', { id: acteur.id, nom: nomDe(acteur) }, { verbe: 'joue', entite })] });
 }
 
-/** SEUL émetteur des Flows qui accordent une attaque gratuite (`flowHasFreeAttack`) de `actor` pour
- *  `trigger` (contre `victim`, le tiers threadé dans `ctx.freeAttack`) : le bus les saute
- *  (`applyTriggeredEffects`). Chaque Flow est JOUÉ ENTIER par `runCombatFlow` (nœud `choix`/`test`
- *  cadence-aware, `effet`/`grantFreeAttack` qui ouvre la frappe), aux cibles de la MÊME enveloppe que le bus
- *  (`ciblesDeLEffet`). `ctx` = le contexte de l'événement (arme de la touche, type d'attaque). Vaut héros
- *  ET IA, qui n'en joue aucun contre qui le dieu d'`actor` protège (`enfreint`). Rend le nombre de Flows joués ; la file
- *  s'arrête à la première défense ouverte. LDB 10 l.500 ; LDB 40 l.25-31. */
-export function resolveFreeAttacks(
-  get: Get, set: SetFn, actor: Combatant, trigger: DeclencheurDAttaqueGratuite, victim: Combatant | undefined,
+/** Les attaques gratuites que `trigger` offre à `actor` contre `victim`, une à une : chacune se lit sur l'état que la précédente a
+ *  laissé, et la file s'arrête au premier coup ouvert (#1858). L'IA n'en a aucune contre qui le dieu d'`actor` protège (`enfreint`).
+ *  LDB 10 l.500 ; LDB 40 l.25-31 */
+function* attaquesGratuitesOffertes(
+  get: Get, actor: Combatant, trigger: DeclencheurDAttaqueGratuite, victim: Combatant | undefined,
   ctx: Pick<TriggerCtx, 'weapon' | 'attackType' | 'conditionName' | 'origine'> = {},
-): number {
-  if (!victim || (aiDriven(get(), actor) && enfreint(actor, [agressionDe(victim)], get().gameTime, get().catalogue))) return 0;
-  let joues = 0;
+): Generator<{ src: ReturnType<typeof freeAttackSourcesOf>[number]; eff: TriggeredEffect; fa: FreeAttackFreeze; cible: Combatant }, void> {
+  if (!victim || (aiDriven(get(), actor) && enfreint(actor, [agressionDe(victim)], get().gameTime, get().catalogue))) return;
   for (const src of freeAttackSourcesOf(actor, objetDuNarratif(get().campaignNarratif, get().catalogue), ctx.weapon, get().catalogue)) {
     for (const declare of src.effects) {
       if (declare.trigger !== trigger || !flowHasFreeAttack(declare.flow)) continue;
@@ -338,19 +333,33 @@ export function resolveFreeAttacks(
       };
       const ciblage = ciblesDeLEffet(get, actor, eff, trigger, { ...ctx, victim });
       if ('demande' in ciblage) throw new Error(`Attaque gratuite de ${actor.id} : un ciblage à dé, que la grammaire lui refuse (\`triggeredEffectSchema\`).`);
-      for (const t of ciblage.cibles) {
-        if (coupEnCours(get())) return joues; // #1858
-        if (!flowOffreUneAttaqueGratuite(get, actor, eff.flow, fa)) continue;
-        // L'ENTITÉ PORTEUSE de la réaction (Talent/Trait/Atout, taguée par `withSource`) voyage dans
-        // l'`opsCtx` : un Test enfoui dans son Flow en DÉRIVE son enjeu (#1262 V2 L6d).
-        runCombatFlow(
-          { get, set, target: t, caster: actor, label: src.label, freeAttack: fa, ...(eff.source ? { opsCtx: { source: eff.source } } : {}) },
-          flowOffert(eff),
-        );
-        joues++;
-        if (coupEnCours(get())) return joues; // #1858
+      for (const cible of ciblage.cibles) {
+        if (coupEnCours(get())) return;
+        if (flowOffreUneAttaqueGratuite(get, actor, eff.flow, fa)) yield { src, eff, fa, cible };
       }
     }
+  }
+}
+
+/** SEUL émetteur des Flows qui accordent une attaque gratuite (`flowHasFreeAttack`) de `actor` pour
+ *  `trigger` (contre `victim`, le tiers threadé dans `ctx.freeAttack`) : le bus les saute
+ *  (`applyTriggeredEffects`). Chaque Flow est JOUÉ ENTIER par `runCombatFlow` (nœud `choix`/`test`
+ *  cadence-aware, `effet`/`grantFreeAttack` qui ouvre la frappe), aux cibles de la MÊME enveloppe que le bus
+ *  (`ciblesDeLEffet`). `ctx` = le contexte de l'événement (arme de la touche, type d'attaque). Vaut héros
+ *  ET IA. Rend le nombre de Flows joués. LDB 10 l.500 */
+export function resolveFreeAttacks(
+  get: Get, set: SetFn, actor: Combatant, trigger: DeclencheurDAttaqueGratuite, victim: Combatant | undefined,
+  ctx: Pick<TriggerCtx, 'weapon' | 'attackType' | 'conditionName' | 'origine'> = {},
+): number {
+  let joues = 0;
+  for (const { src, eff, fa, cible } of attaquesGratuitesOffertes(get, actor, trigger, victim, ctx)) {
+    // L'ENTITÉ PORTEUSE de la réaction (Talent/Trait/Atout, taguée par `withSource`) voyage dans
+    // l'`opsCtx` : un Test enfoui dans son Flow en DÉRIVE son enjeu (#1262 V2 L6d).
+    runCombatFlow(
+      { get, set, target: cible, caster: actor, label: src.label, freeAttack: fa, ...(eff.source ? { opsCtx: { source: eff.source } } : {}) },
+      flowOffert(eff),
+    );
+    joues++;
   }
   return joues;
 }
@@ -618,9 +627,17 @@ export function declarerLaCharge(get: Get, set: SetFn, chargeur: Combatant, cibl
 }
 
 /** `charge` est Chargé par `chargeur` (LDB 15 l.35) : l'événement `onCharged` part UNE fois — le bus
- *  pour ses effets, `resolveFreeAttacks` pour ses attaques gratuites, AVANT l'attaque du chargeur (LDB 10 l.500).
+ *  pour ses effets, `resolveFreeAttacks` pour ses attaques gratuites, AVANT l'attaque du chargeur (LDB 10 l.500), et après
+ *  les Tests de ceux qu'il approche (LDB 21 l.27).
  *  Rend `true` si au moins un effet ou une attaque gratuite a été exercé. */
 export function subirLaCharge(get: Get, set: SetFn, charge: Combatant, chargeur: Combatant): boolean {
+  const { campaignNarratif, catalogue: cat } = get();
+  const parLeBus = freeAttackSourcesOf(charge, objetDuNarratif(campaignNarratif, cat), undefined, cat)
+    .some((src) => src.effects.some((e) => {
+      const ciblage = flowHasFreeAttack(e.flow) ? { cibles: [] } : ciblesDeLEffet(get, charge, e, 'onCharged', { victim: chargeur });
+      return 'demande' in ciblage || ciblage.cibles.length > 0;
+    }));
+  if (parLeBus || !attaquesGratuitesOffertes(get, charge, 'onCharged', chargeur).next().done) set({ battle: scellerLeDeplacement(get, set) });
   const lignes: EntreeDuJournal[] = [];
   const effets = emitCombatEvent('onCharged', { get, set, battle: get().battle!, self: charge, sink: (entree) => lignes.push(entree), triggerCtx: { victim: chargeur } });
   journaliser(get, set, lignes, 'etat', { actorId: charge.id });
