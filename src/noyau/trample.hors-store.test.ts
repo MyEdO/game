@@ -298,9 +298,9 @@ describe('Piétinement en combat (store)', () => {
     expect(suspended).toBe(false);
     const st = banc.getState();
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.wounds.current).toBeLessThan(before);
-    // Coût de l'Action de Piétinement = 0 (freeTrample) ; le +1 gagné vient du Test opposé remporté (RAW),
-    // pas du coût — sans Se cabrer, `enemy.advantage < 1` aurait sauté l'attaque (0 < 1).
-    expect(st.battle!.combatants.find((c) => c.id === E.id)!.advantage).toBe(1);
+    // Coût de l'Action de Piétinement = 0 (freeTrample) ; +1 d'attaquer un Surpris et +1 du Test opposé remporté (LDB 14 l.204, l.208),
+    // rien du coût — sans Se cabrer, `enemy.advantage < 1` aurait sauté l'attaque (0 < 1).
+    expect(st.battle!.combatants.find((c) => c.id === E.id)!.advantage).toBe(2);
     // Preuve du VRAI coût (LDB 85 l.314 : « pour une Action de Mouvement ») : le plein Mouvement est dépensé.
     expect(st.battle!.movementUsed).toBe(mountMovement(st.battle!, E, sceneMetresPerTile(st.scene)));
   });

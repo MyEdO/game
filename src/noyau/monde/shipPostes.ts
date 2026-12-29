@@ -8,7 +8,7 @@ import type { StationData } from '../../data';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { inFireArc } from './fireArc';
 import { auService, mannedPosteWeapon } from '../../engine/items/postes';
-import { loadWeapon, loadedAmmo, selectedAmmo, unloadWeapon, weaponWithAmmo } from '../../engine/items/munitions';
+import { loadWeapon, loadedAmmo, munitionQuiManque, selectedAmmo, unloadWeapon, weaponWithAmmo } from '../../engine/items/munitions';
 import { lacherLArme } from '../../engine/items/lacher';
 import { type TrappingResolver } from '../../data/schemas/trappings.types';
 import { hasWeaponGroupSkill } from '../../engine/combat';
@@ -752,12 +752,13 @@ export function dechargerApresUsage(
   if (actionsDeRecharge(porteur, chargee, present, cat) === 0) loadWeapon(resolveTrapping, porteur, arme, poste, cat);
 }
 
-/** L'arme que recharge le Tour de `active` (`weaponUid`, à défaut la première à recharger) et son PORTEUR, qui y dépense
+/** L'arme que recharge le Tour de `active` (`weaponUid`, à défaut la première à recharger dont la munition ne manque pas) et son PORTEUR, qui y dépense
  *  son Action : `active` lui-même, son Action du Tour (`acted`), la pièce qu'il aide à servir comprise ; le chef d'une pièce de `active` sans Tour propre
  *  (`order`), son engagement du Round (`crewActed`) ; en mer, un marin libre de `active` pour chacune des pièces que sert son équipage abstrait. Lu par le gate `arme-a-recharger`, `rechargerLArme` et l'IA.
  *  LDB 62 l.335 ; CRB 086 l.296 ; LDB 13 l.106 (arbitrage #3595, 2026-11-07) ; MDG 14 l.37-39 ;
  *  EW 16 l.29 */
 export function rechargeDuTour(
+  resolveTrapping: TrappingResolver,
   active: Combatant,
   battle: { combatants: Combatant[]; order: string[]; acted?: boolean; crewActed?: Record<string, string[]> },
   scene: Pick<Scene, 'metresPerTile'> | null,
@@ -776,6 +777,7 @@ export function rechargeDuTour(
     const servie = porteur.mannedPoste && mannedPosteWeapon(porteur, porteur.mannedPoste, cat);
     const arme = [...porteur.weapons, ...(servie && !porteur.weapons.some((w) => w.uid === servie.uid) ? [servie] : [])].find((w) => {
       if (weaponUid != null && w.uid !== weaponUid) return false;
+      if (munitionQuiManque(resolveTrapping, porteur, w, cat) !== undefined) return false;
       if (aRecharger(porteur, w)) return true;
       const coups = weaponLoaded(porteur, w) ? loadRegister(porteur, w).chambered ?? 0 : 0;
       return (!parTest || !!qualiteACapacite(w, 'salvo', cat)) && coups > 0 && coups < (magazineSize(w, cat) ?? 0); // AA 10 l.195
@@ -792,7 +794,7 @@ export const DESAMORCAGE = { skill: { id: 'metier', spec: 'ingenieur' } } as con
  *  `active` : `active` lui-même, à la pièce qu'il sert ; un servant d'une pièce de `active` sans Tour propre, ou quiconque
  *  de son équipage quand nul n'y est nommé. DPG 30 l.167 ; MDG 14 l.37 */
 export function pieceADesamorcer(
-  active: Combatant, battle: Parameters<typeof rechargeDuTour>[1], weaponUid: string | undefined, cat: Catalogue,
+  active: Combatant, battle: Parameters<typeof rechargeDuTour>[2], weaponUid: string | undefined, cat: Catalogue,
 ): { servant: Combatant; poste: ShipPoste } | undefined {
   const engages = battle.crewActed?.[active.id] ?? [];
   const servie = battle.acted || !active.mannedPoste ? undefined : posteDeLaBataille(active.mannedPoste.item.uid, battle.combatants)?.poste;

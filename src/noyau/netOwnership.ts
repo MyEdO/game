@@ -649,6 +649,7 @@ const REGLES_DU_MONDE: Partial<Record<ActionDeClasse<'monde'>, Route['rule']>> =
 const SUJETS_DU_MONDE: Record<ActionDeClasse<'monde'>, Route['sujets']> = {
   ouvrirLaCarte: null,
   ouvrirLesPreparatifs: null,
+  releverLeGroupe: null,
   changerDeCadre: null,
   ouvrirLeLieu: null,
   prendreLOffre: (_s, args) => [idArg(args[2])],
@@ -750,6 +751,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['passerChezSoi', PAR_LA_COMPAGNIE_ARG0],
     ['envoyerUnEclaireur', PAR_LA_COMPAGNIE_ARG0],
     ['affecterDesHommes', PAR_LA_COMPAGNIE_ARG0],
+    ['faireBatir', PAR_LA_COMPAGNIE_ARG0],
     ['fixerLaSolde', PAR_LA_COMPAGNIE_ARG0],
     ['indemniserLesHabitants', PAR_LA_COMPAGNIE_ARG0],
     ['prendreLePoste', PAR_LA_COMPAGNIE_ARG0],

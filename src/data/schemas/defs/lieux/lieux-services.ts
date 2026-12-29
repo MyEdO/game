@@ -13,6 +13,7 @@ import { couchagesDAubergeSchema } from '../../grammaire/hebergement';
 import { offresDEtablissementSchema } from '../../grammaire/offre';
 import { evenementDInterludeSchema, marquesSchema, niveauxDEtablissementSchema, refuserLesMarquesEtrangeres, siegeSchema } from '../../grammaire/etablissement';
 import { geoleSchema } from '../../grammaire/justice';
+import { constructionSchema } from '../../grammaire/construction';
 import { conditionCondCtxSchema } from '../../grammaire/campagne';
 import { refusDAccesSchema, refuserLAccesMuet } from '../../grammaire/acces';
 import { rafistoleurSchema } from '../../grammaire/reparation';
@@ -94,6 +95,9 @@ const doc = document(
      *  (`offresDesMandats`). DSLF 104 l.39 */
     avisSous: conditionCondCtxSchema.optional(),
     refusDesAvis: refusDAccesSchema.optional(),
+    /** Ce que coûte un établissement de cette sorte à qui tient le lieu, et ce qu'il y fait une fois debout, bâti ou d'auteur
+     *  (`engine/constructions.ts`), sous la règle `regie-des-lieux`. MyEdO/game#6075 */
+    construction: constructionSchema.optional(),
   },
   {
     hostLine: { label: 'Réplique d’accueil', hint: 'Phrase dite par l’interlocuteur statique du service' },
@@ -121,6 +125,7 @@ const doc = document(
     consacre: { label: 'Consacré', hint: 'Un établissement de cette sorte peut dire le dieu auquel il est consacré' },
     avisSous: { label: 'Avis réservés', hint: 'La condition pour prendre les avis placardés de sa ville' },
     refusDesAvis: { label: 'Refus des avis', hint: 'Ce que lit le joueur quand les avis placardés lui sont fermés' },
+    construction: { label: 'Construction', hint: 'Ce qu’elle coûte à qui tient le lieu, et ce qu’elle y fait' },
     evenements: { label: 'Événements', hint: 'Les Événements de la sorte, joués à la place des Événements alternatifs d’une Entreprise' },
   },
   {

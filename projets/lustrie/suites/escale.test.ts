@@ -67,7 +67,7 @@ it.each([['outillé', true, true], ['sans ses outils', true, false], ['absent', 
     }), null);
     const debut = etat().gameTime;
     const reparer = () => jouerLeJeu(o, { type: 'reparerEnRoute', args: [] }, null);
-    if (!outille) expect(reparer).toThrow(expert ? 'n’a pas les outils : Métier (Charpentier).' : 'Personne dans le groupe ne peut tenter le Test de Métier (Charpentier).');
+    if (!outille) expect(reparer).toThrow(expert ? 'n’a pas les outils : Métier (Charpentier).' : 'Personne dans le groupe ne peut tenter le Test de Métier (Charpentier) : il faut d’abord apprendre cette Compétence.');
     else {
       reparer();
       const { decider, passer } = pilote(o);

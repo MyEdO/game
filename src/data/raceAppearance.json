@@ -78,7 +78,8 @@
     },
     "tenue": {
       "id": "habit-de-fimir"
-    }
+    },
+    "facture": "brutale"
   },
   {
     "id": "geant",
@@ -101,7 +102,8 @@
     "allure": "brute",
     "tenue": {
       "id": "harnais-de-brute"
-    }
+    },
+    "facture": "brutale"
   },
   {
     "id": "gnome",
@@ -146,7 +148,8 @@
     },
     "tenue": {
       "id": "habit-de-gobelin"
-    }
+    },
+    "facture": "brutale"
   },
   {
     "id": "goule",
@@ -175,7 +178,8 @@
     "corps": {
       "id": "goule-corps"
     },
-    "nu": true
+    "nu": true,
+    "facture": "rongee"
   },
   {
     "id": "guerrier-du-chaos",
@@ -263,7 +267,8 @@
     },
     "tenue": {
       "id": "habit-d-homme-bete"
-    }
+    },
+    "facture": "brutale"
   },
   {
     "id": "homme-lezard",
@@ -329,7 +334,33 @@
     },
     "corps": {
       "id": "minotaure-corps"
-    }
+    },
+    "facture": "brutale"
+  },
+  {
+    "id": "mutant",
+    "type": "raceAppearance",
+    "label": "Mutant",
+    "gabarit": {
+      "id": "moyen"
+    },
+    "couleurs": {
+      "peau": {
+        "id": "peau-pale"
+      },
+      "cheveux": {
+        "id": "cheveux-bruns"
+      },
+      "yeux": {
+        "id": "yeux-ambre"
+      }
+    },
+    "allure": "brute",
+    "corps": {
+      "id": "mutant-corps"
+    },
+    "nu": true,
+    "facture": "brutale"
   },
   {
     "id": "nain",
@@ -379,7 +410,8 @@
     },
     "tenue": {
       "id": "habit-d-ogre"
-    }
+    },
+    "facture": "brutale"
   },
   {
     "id": "orc",
@@ -405,7 +437,8 @@
     },
     "tenue": {
       "id": "habit-d-orc"
-    }
+    },
+    "facture": "brutale"
   },
   {
     "id": "ostrix",
@@ -445,7 +478,8 @@
     },
     "tenue": {
       "id": "habit-de-skaven"
-    }
+    },
+    "facture": "rongee"
   },
   {
     "id": "skink",
@@ -485,7 +519,8 @@
     },
     "tenue": {
       "id": "habit-de-snotling"
-    }
+    },
+    "facture": "brutale"
   },
   {
     "id": "squelette",
@@ -502,7 +537,8 @@
     },
     "tenue": {
       "id": "hardes-d-os"
-    }
+    },
+    "facture": "rongee"
   },
   {
     "id": "troll",
@@ -522,7 +558,8 @@
     },
     "corps": {
       "id": "troll-corps"
-    }
+    },
+    "facture": "brutale"
   },
   {
     "id": "ungor",
@@ -551,7 +588,8 @@
     },
     "tenue": {
       "id": "peaux-d-ungor"
-    }
+    },
+    "facture": "brutale"
   },
   {
     "id": "vampire",
@@ -566,6 +604,12 @@
       "legs": 1
     },
     "couleurs": {
+      "vet1": {
+        "id": "tissu-noir"
+      },
+      "vet2": {
+        "id": "tissu-rouge"
+      },
       "peau": {
         "id": "peau-livide"
       }
@@ -595,7 +639,8 @@
     },
     "corps": {
       "id": "zombie-corps"
-    }
+    },
+    "facture": "rongee"
   },
   {
     "id": "elfe-noir",

@@ -11,7 +11,7 @@ import { excesDeProfondeur, isVehicle, voieDePlongee } from '../engine/coque';
 import { entreeDeFait, faitDeJauge, type Applique } from '../engine/faits';
 import { entreeDeRefus, type RaisonDuRefus } from '../engine/journal';
 import { nomDe } from '../engine/nom';
-import { campOf, effectivelyHostile, tireSesMunitions } from '../engine/relations';
+import { campOf, effectivelyHostile } from '../engine/relations';
 import { mApresAvarie } from '../engine/shipCritical';
 import { etatDeLaJauge, sureteDe } from '../engine/jauges';
 import type { Combatant, ShipPoste } from '../engine/types';
@@ -138,9 +138,9 @@ export function doitRemonter(s: Jeu & Partial<CatalogueDeLaPartie>, coque: Comba
   return excesDeProfondeur(coque, cat) > 0 || (!!surete && etatDeLaJauge(coque.jauges, reserve).score <= surete.min);
 }
 
-/** Les pièces en état de `coque` qui tirent sous l'eau, une munition encore à tirer pour qui tire les siennes. DPG 30 l.107 */
+/** Les pièces en état de `coque` qui tirent sous l'eau, une munition encore à leur coffre s'il est tenu. DPG 30 l.107 */
 export const piecesSousLEau = (coque: Combatant, cat: Catalogue): ShipPoste[] =>
-  (coque.postes ?? []).filter(({ item, horsService, ammo }) => !horsService && !item.destroyed && tireSousLEau(item, cat) && (!tireSesMunitions(coque) || !!ammo?.some((m) => (m.qty ?? 0) > 0)));
+  (coque.postes ?? []).filter(({ item, horsService, ammo }) => !horsService && !item.destroyed && tireSousLEau(item, cat) && (!ammo || ammo.some((m) => (m.qty ?? 0) > 0)));
 
 /** L'IA ordonne-t-elle à `coque`, à la surface, de plonger : une de ses pièces y frappe une coque de `cibles`, et rien ne l'en
  *  empêche ni ne la ramènerait aussitôt, la moitié de sa réserve au moins devant elle (maison). DPG 30 l.107-119, l.151 */

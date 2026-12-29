@@ -73,17 +73,17 @@ export const uneFoisParFiche = <T>(c: Combatant, lu: readonly unknown[], cat: Ca
 export const finite = (n: number, fallback = 0): number => (Number.isFinite(n) ? n : fallback);
 
 /** Les options d'une frappe attendue : celles de l'attaque, l'attaque gratuite ou supplémentaire, et les sources que sa
- *  monture donne au porteur (`sourcesDeMonture`) ; `nue` : sans le mal des effets à la touche. */
-export type OptionsDeLaFrappe = AttackModOpts & { gratuite?: true; nue?: true; monture?: readonly LigneDeSource[] };
+ *  monture donne au porteur (`sourcesDeMonture`), l'Effort supplémentaire qu'il y met (`sourceDeLEffort`) ; `nue` : sans le mal des effets à la touche. */
+export type OptionsDeLaFrappe = AttackModOpts & { gratuite?: true; nue?: true; monture?: readonly LigneDeSource[]; effort?: LigneDeSource };
 
 /** La cible du Test d'attaque attendu, sources d'Avantage comprises, et ce que la fiche de l'attaquant y apporte
  *  (`modulationDeLaFiche`, `null` si elle l'impose raté) ; `null` sur une valeur indéfinie. */
 export function attaqueAttendue(attacker: Combatant, target: Combatant, weapon: Weapon, opts: OptionsDeLaFrappe, cat: Catalogue): { cible: Cible; modulation: ModulationDuJet | null; dOffice: boolean } | null {
   const val = uneFoisParFiche(attacker, ['valeur', opts.kind, weapon], cat, () => combatValue(attacker, opts.kind, weapon, cat));
-  const m = attackModifiers(attacker, target, weapon, opts, cat);
+  const m = attackModifiers(attacker, target, weapon, { ...opts, aVenir: true }, cat);
   const targetVal = finite(val + combineMods(m.mods, cat), NaN);
   if (!Number.isFinite(targetVal)) return null;
-  const cible = m.sources.reduce(avecSource, cibleDuJetDeCombat(targetVal, 'intermediaire', 0, getTestPolicy(cat), sommeDesModificateursDR(m.modsDR)));
+  const cible = [...m.sources, ...(opts.effort ? [opts.effort] : [])].reduce(avecSource, cibleDuJetDeCombat(targetVal, 'intermediaire', 0, getTestPolicy(cat), sommeDesModificateursDR(m.modsDR)));
   return { cible, modulation: modulationDeLaFiche(attacker, { teste: attackTestOf(attacker, weapon, opts.kind, { cat }) }, cible, cat, { monture: opts.monture }), dOffice: opts.kind === 'melee' && toucheeDOffice(target, opts.emplacement, cat) };
 }
 

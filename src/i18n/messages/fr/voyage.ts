@@ -216,7 +216,7 @@ export const voyage = {
   'prov.soifMortelle': 'La soif réduit le Mouvement de {name} à 1. Sans eau, la mort surviendra dans {n} jour(s).',
   'prov.starving': '{name} est affamé : −10 en Force et en Endurance.',
   'prov.wasting': '{name} dépérit : −10 à toutes les autres Caractéristiques.',
-  'prov.fedAgain': '{name} mange enfin à sa faim — les effets de la faim se dissipent.',
+  'prov.fedAgain': '{name} mange enfin à sa faim et reprend des forces.',
   'prov.parched': '{name} a la gorge sèche : −10 en Intelligence, Force Mentale et Sociabilité.',
   'prov.dehydrating': '{name} se déshydrate : −10 à toutes les autres Caractéristiques.',
   'prov.quenched': '{name} se désaltère — les effets de la soif se dissipent.',

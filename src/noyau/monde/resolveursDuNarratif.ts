@@ -6,6 +6,7 @@
 // (`trappingDesObjetsPuisDuCatalogue`). Aucune lecture du store : l'appelant passe son narratif.
 import { memoByRef } from './sceneMemo';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
+import { nomDuCorps } from '../../engine/nom';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import type { Ambition, DocumentNarratif, Indice, NarratifBlock, PresetPnj, ProfilDePreset } from '../../data/schemas/defs-scenes/narratif';
 import { REGISTRES_NARRATIFS, type CleDeRegistreNarratif } from '../../data/schemas/defs-scenes/registres-narratifs';
@@ -86,7 +87,8 @@ export function objetsInstanciablesDuProjet(narratif: NarratifBlock, cat: Catalo
 /** Le NOM d'un preset : celui de son profil, sinon celui de sa créature de base, comme `mergeCreatureProfile`
  *  le pose ; `undefined` sans l'un ni l'autre. */
 export function nomDePreset(p: PresetPnj, cat: Catalogue = catalogueDuProcessus()): string | undefined {
-  return p.profil?.label ?? entreeDe('creatures', p.base?.id, cat)?.label;
+  const base = entreeDe('creatures', p.base?.id, cat);
+  return p.profil?.label ?? (base && nomDuCorps(base));
 }
 
 /**
@@ -102,6 +104,8 @@ export function mergeCreatureProfile(base: CreatureData, profil?: ProfilDePreset
   const { char, ...rest } = profil;
   return {
     ...base,
+    individu: undefined,
+    label: nomDuCorps(base),
     ...rest, // surcharge au niveau champ (tableaux remplacés en bloc si présents)
     id: base.id,
     char: char ? { ...base.char, ...char } : base.char, // char fusionné par caractéristique

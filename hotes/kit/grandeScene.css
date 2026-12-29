@@ -99,6 +99,12 @@
 .gs-de-la-semaine { margin-top: calc(14 * var(--u)); text-shadow: none; }
 .gs-chrome .gs-de-la-semaine > h3 { margin: 0 0 calc(8 * var(--u)); font: 700 max(15px, calc(20 * var(--u)))/1.2 "Alegreya Sans", sans-serif; color: var(--gs-marque); text-shadow: 0 1px 8px rgb(var(--gs-contour)); }
 .gs-de-la-semaine > div { display: flex; justify-content: flex-end; gap: calc(14 * var(--u)); }
+.gs-au-pied:has(.gs-ou) > .gs-lieu { max-width: none; }
+.gs-de-la-semaine:has(.gs-ou) > div { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, calc(390 * var(--u))); }
+.gs-de-la-semaine .gs-carte:has(.gs-ou) { align-items: start; text-align: left; border-left: calc(4 * var(--u)) solid var(--gs-or); }
+.gs-carte:has(.gs-ou) small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; margin-top: calc(4 * var(--u)); }
+.gs-carte .gs-ou { display: block; margin-top: calc(5 * var(--u)); font: 700 max(14px, calc(18 * var(--u)))/1.2 "Alegreya Sans", sans-serif; font-style: normal; color: var(--gs-marque); }
+.gs-fil > .gs-outils { justify-content: flex-start; margin-top: calc(8 * var(--u)); }
 .gs-lieu .gs-outils { justify-content: flex-end; margin: calc(5 * var(--u)) 0 -9px; }
 .gs-nouvelles { position: absolute; left: 50%; bottom: calc(180 * var(--u)); width: calc(760 * var(--u)); transform: translateX(-50%); display: grid; gap: calc(6 * var(--u)); text-align: center; text-shadow: 0 1px 6px rgb(var(--gs-contour)), 0 0 12px rgb(var(--gs-contour)); }
 .gs-nouvelles p { animation: gs-nouvelle 9s forwards; }
@@ -132,6 +138,19 @@
 .gs-chapitre > .gs-panneau { width: calc(980 * var(--u)); max-width: 95%; max-height: 95%; }
 .gs-chapitre ul { display: grid; gap: calc(9 * var(--u)); margin: calc(26 * var(--u)) calc(32 * var(--u)) calc(14 * var(--u)); padding: calc(20 * var(--u)) 0 0; border-top: 1px solid rgba(var(--gs-relief), .18); list-style: none; font: max(16px, calc(22 * var(--u)))/1.3 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .gs-chapitre li::before { content: ""; display: inline-block; width: calc(9 * var(--u)); height: calc(9 * var(--u)); margin: 0 calc(14 * var(--u)) calc(3 * var(--u)) 0; transform: rotate(45deg); background: var(--gs-or); }
+/* un métier qui s'offre : le héros en pied à gauche, à droite qui le lui ouvre, ce qu'il y apprend et ses deux partis */
+.gs-metier { display: grid; grid-template: minmax(0, 1fr) / minmax(0, .5fr) minmax(0, 1fr); gap: calc(40 * var(--u)); align-items: center; padding: calc(60 * var(--u)) calc(70 * var(--u)); background: rgba(var(--gs-noir), .78); pointer-events: auto; }
+.gs-metier > .gs-qui { height: 100%; min-height: 0; display: flex; flex-direction: column; text-align: center; }
+.gs-metier > .gs-qui > .gs-pied { flex: 1 1 0; min-height: 0; margin: 0; }
+.gs-metier > .gs-qui > p { margin: calc(6 * var(--u)) 0 0; font: max(15px, calc(22 * var(--u))) "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
+.gs-metier > .gs-panneau { max-height: 100%; }
+.gs-metier .gs-corps > p { margin: 0 calc(32 * var(--u)) calc(18 * var(--u)); font-size: max(16px, calc(24 * var(--u))); }
+.gs-metier article { display: flex; gap: calc(26 * var(--u)); align-items: flex-start; margin: 0 calc(32 * var(--u)) calc(22 * var(--u)); }
+.gs-metier .gs-visage { flex: 0 0 calc(230 * var(--u)); position: static; height: calc(264 * var(--u)); }
+.gs-metier .gs-parole { margin: 0; font-size: max(17px, calc(26 * var(--u))); }
+.gs-metier dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: calc(5 * var(--u)) calc(18 * var(--u)); margin: calc(18 * var(--u)) 0 0; font: max(15px, calc(20 * var(--u)))/1.3 "Alegreya Sans", sans-serif; }
+.gs-metier dt { font-weight: 700; color: var(--gs-or); }
+.gs-metier dd { margin: 0; }
 /* le départ d'un héros : la liste, le héros en pied, ce qui se dit de ce qui est choisi */
 .grande-scene.au-depart > .gs-ombre { background: linear-gradient(90deg, rgba(var(--gs-fond), .96) 0, rgba(var(--gs-fond), .88) 27%, rgba(var(--gs-fond), .19) 38%, rgba(var(--gs-fond), .19) 60%, rgba(var(--gs-fond), .9)), linear-gradient(rgba(var(--gs-fond), .5), transparent 18%, transparent 70%, rgba(var(--gs-fond), .82)); }
 .grande-scene.au-depart > .gs-champ { cursor: default; }
@@ -204,7 +223,7 @@
 .gs-creation .gs-formulaire label { font-size: var(--mot); }
 .gs-creation .gs-formulaire input { min-height: 44px; font-size: var(--texte); }
 /* derrière une fenêtre, le lieu assombri ; la page de la compagnie, ses membres debout */
-.grande-scene.sous-fenetre > .gs-ombre { background: rgba(var(--gs-fond), .55); }
+.grande-scene.sous-fenetre > .gs-ombre { background: rgba(var(--gs-fond), .8); }
 .grande-scene.en-fond > .gs-champ { cursor: default; pointer-events: none; }
 .grande-scene:is(.en-fond, .sous-fenetre) :is(.gs-sorties, .gs-noms) { display: none; }
 .grande-scene.en-fond > .gs-ombre { background: linear-gradient(90deg, rgba(var(--gs-fond), .8), rgba(var(--gs-fond), .7) 40%, rgba(var(--gs-fond), .86)); }
@@ -277,6 +296,17 @@
 .gs-vecu > section > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(10 * var(--u)) calc(12 * var(--u)); }
 .gs-vecu > .gs-suivi > div { display: block; columns: 2; column-gap: calc(12 * var(--u)); }
 .gs-vecu > .gs-suivi .gs-ligne { break-inside: avoid; }
+.gs-besoin { display: grid; grid-template-columns: calc(52 * var(--u)) minmax(0, 1fr) auto; gap: 0 calc(16 * var(--u)); align-content: start; padding: calc(14 * var(--u)) calc(18 * var(--u)); border-left: calc(4 * var(--u)) solid var(--gs-perte); background: rgba(var(--gs-fond), .9); }
+.gs-besoin.couvert { border-left-color: var(--gs-gain); }
+.gs-besoin > i:first-child { width: calc(48 * var(--u)); height: calc(48 * var(--u)); color: var(--gs-or); }
+.gs-besoin > i > svg { width: 100%; height: 100%; }
+.gs-besoin b { font: 500 max(18px, calc(28 * var(--u)))/1.1 "Grenze Gotisch", serif; }
+.gs-besoin p { margin: calc(4 * var(--u)) 0 0; font: max(16px, calc(21 * var(--u)))/1.3 Alegreya, serif; }
+.gs-besoin .gs-outils { justify-content: flex-start; flex-wrap: wrap; margin-top: calc(10 * var(--u)); }
+.gs-besoin .gs-outils button { padding: calc(6 * var(--u)) calc(14 * var(--u)); border: 1px solid var(--gs-or); }
+.gs-besoin > .gs-etat { font: 700 max(20px, calc(30 * var(--u)))/1 "Alegreya Sans", sans-serif; font-style: normal; color: var(--gs-perte); }
+.gs-besoin.couvert > .gs-etat { color: var(--gs-gain); }
+.gs-preparatifs .gs-pret { display: grid; gap: calc(12 * var(--u)); justify-items: end; }
 .gs-vecu .gs-essai { background: rgba(var(--gs-fond), .9); }
 .gs-vecu .gs-chiffre { font-size: max(24px, calc(38 * var(--u))); }
 .gs-vecu .gs-fin { display: grid; justify-items: end; gap: calc(6 * var(--u)); }
@@ -412,13 +442,20 @@ h3 + .gs-entrees { flex: none; max-height: none; }
   .gs-au-pied:has(.gs-membre:nth-child(3)) { flex-direction: column-reverse; align-items: stretch; }
   .gs-lieu :is(h1, p) { margin-right: calc(14 * var(--u)); }
   .gs-lieu .gs-outils { margin: 0; }
-  .gs-de-la-semaine .gs-carte { flex: 1; width: 0; }
+  .gs-de-la-semaine .gs-carte:not(:has(.gs-ou)) { flex: 1; width: 0; }
+  .gs-au-pied:has(.gs-ou) { flex-direction: column; align-items: stretch; }
+  .gs-de-la-semaine:has(.gs-ou) > div { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .grande-scene .gs-de-la-semaine .gs-carte:has(.gs-ou) { justify-content: start; }
+  .gs-metier { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: 8px; padding: 14px; }
+  .gs-metier > .gs-qui { height: auto; }
+  .gs-metier > .gs-qui > .gs-pied, .gs-metier .gs-visage { display: none; }
   .gs-nouvelles { width: calc(640 * var(--u)); }
   .gs-conversation, .gs-conversation.sans-visage { left: 0; right: 0; bottom: 0; }
   .gs-conversation > .gs-panneau { display: flex; min-height: 0; }
   .gs-conversation:not(.sans-visage) :is(h2, .gs-replique) { margin-left: calc(32 * var(--u)); }
   .gs-conversation .gs-panneau > footer { max-height: 44vh; padding-block: calc(8 * var(--u)) calc(24 * var(--u)); overflow: auto; }
   .gs-visage { left: calc(16 * var(--u)); bottom: 100%; width: calc(226 * var(--u)); height: calc(260 * var(--u)); }
+  .gs-conversation:not(.sans-visage) > .gs-nouvelles { left: calc(250 * var(--u)); right: calc(16 * var(--u)); width: auto; transform: none; }
   .grande-scene.au-depart > .gs-ombre { background: rgba(var(--gs-fond), .8); }
   .gs-ecran > header > .gs-outils { order: -1; flex-basis: 100%; justify-content: flex-end; }
   :is(.gs-compagnie, .gs-semaine, .gs-bilan) > header > .gs-outils { grid-area: 1 / 1 / 2 / 3; }
@@ -469,7 +506,7 @@ h3 + .gs-entrees { flex: none; max-height: none; }
   .gs-libre > .gs-pied { display: none; }
   .gs-foule { margin-bottom: calc(4 * var(--u)); }
   .gs-fiche { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); }
-  .gs-fiche:has(> .gs-a-droite .gs-outil[aria-pressed="true"]) { grid-template-rows: auto auto minmax(0, .5fr) minmax(0, 1fr); }
+  .gs-fiche:has(> .gs-a-droite:not(.d-office) .gs-outil[aria-pressed="true"]) { grid-template-rows: auto auto minmax(0, .5fr) minmax(0, 1fr); }
   /* la chose pressée monte du bas, par-dessus la page qu'elle laisse lire ; ouverte d'office, elle attend */
   .gs-a-droite { grid-area: 4 / 1; max-height: 58dvh; gap: 0; }
   .gs-a-droite.d-office > .gs-panneau { display: none; }
@@ -486,6 +523,12 @@ h3 + .gs-entrees { flex: none; max-height: none; }
 }
 /* couché : 760 cotes de haut */
 @media (max-height: 500px) and (orientation: landscape) {
+  .gs-au-pied:has(.gs-ou) > .gs-lieu { max-width: calc(100% - 90px); }
+  .gs-de-la-semaine:has(.gs-ou) > div { grid-auto-columns: minmax(0, 190px); gap: 6px; }
+  .gs-carte:has(.gs-ou) small { -webkit-line-clamp: 3; }
+  .gs-metier { grid-template-columns: minmax(0, .3fr) minmax(0, 1fr); gap: 10px; padding: 8px 14px; }
+  .gs-metier .gs-visage { display: none; }
+  .gs-metier .gs-corps > p, .gs-metier .gs-parole { font-size: 15px; line-height: 1.2; }
   .gs-chrome:not(.gs-ecran) > .gs-outils { top: calc(12 * var(--u)); }
   .gs-nouvelles { width: calc(620 * var(--u)); }
   .gs-conversation { left: calc(260 * var(--u)); right: 0; bottom: 0; }
@@ -495,6 +538,8 @@ h3 + .gs-entrees { flex: none; max-height: none; }
   .gs-conversation .gs-panneau > footer { max-height: 80vh; overflow: auto; }
   .gs-visage { width: calc(330 * var(--u)); height: calc(380 * var(--u)); }
   .gs-depart { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) calc(580 * var(--u)); }
+  .gs-preparatifs { grid-template-columns: minmax(0, 1fr) 300px; }
+  .gs-preparatifs .gs-vecu > section > div { grid-template-columns: minmax(0, 1fr); }
   .gs-qui > div > small { display: none; }
   .gs-creation { grid-template-columns: calc(260 * var(--u)) minmax(0, 1fr) calc(400 * var(--u)); }
   .gs-heros > .gs-pied { display: none; }

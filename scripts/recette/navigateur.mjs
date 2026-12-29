@@ -1,5 +1,5 @@
 // LE NAVIGATEUR ÉPINGLÉ DES OUTILS WEB (#4903 L6) : le build de Chromium que Playwright installe (`EPINGLE`), seul
-// navigateur des images comparées au pixel (maquettes, recette d'images du roguelite) et des
+// navigateur des images comparées au pixel (maquettes) et des
 // recettes des pages web. `lancerLeNavigateurEpingle` le lance et refuse tout autre build (`refusDuNavigateur`) ;
 // `lancerSousLesPolices` le lance sous les polices de `polices.conf`, `pageServie` y ouvre la page construite d'un
 // projet servie par interception, `polices` attend ses polices, et `jouerLaRecette` joue la recette, dont chaque page
@@ -52,15 +52,16 @@ export const lancerSousLesPolices = (options = {}) =>
  *  l'interception de ses requêtes (`BrowserContext.route`), sans serveur ni port, ou, sans `sortie`, par le serveur
  *  d'`origine` (`hotes/godot/servir.mjs`) ; ouverte à `chemin` (query comprise, `/index.html` par défaut), à la vue
  *  `[largeur, hauteur]` et à la densité `densite` (`deviceScaleFactor`, 1 par défaut), sur le stockage `entrees`
- *  (`{ clé: valeur }`, vide : une partie neuve), prête quand `attendre` paraît ; ses erreurs de page vont dans
- *  `erreurs`, et, si `echecs` est donné, chaque erreur de console, requête échouée et réponse en erreur (statut 400 ou
- *  plus) dans `echecs`. Sous `sortie`, un chemin de `reponses` (`{ '/chemin': corps JSON }`) répond son corps au lieu
- *  du fichier construit. `avant(contexte)` prépare le contexte avant que la page s'ouvre. */
+ *  (`{ clé: valeur }`, vide : une partie neuve), que son premier document écrit avant ses propres scripts
+ *  (`storageState` l'écrirait d'une autre page, dont l'écriture arrive parfois après l'ouverture de celle-ci), prête
+ *  quand `attendre` paraît ; ses erreurs de page vont dans `erreurs`, et, si `echecs` est donné, chaque erreur de
+ *  console, requête échouée et réponse en erreur (statut 400 ou plus) dans `echecs`. Sous `sortie`, un chemin de
+ *  `reponses` (`{ '/chemin': corps JSON }`) répond son corps au lieu du fichier construit. `avant(contexte)` prépare le
+ *  contexte avant que la page s'ouvre. */
 export async function pageServie(navigateur, { sortie, origine, erreurs, echecs, chemin = '/index.html', densite = 1, reponses = {}, avant }, [width, height], entrees, attendre) {
   const contexte = await navigateur.newContext({
     viewport: { width, height },
     deviceScaleFactor: densite,
-    storageState: { cookies: [], origins: [{ origin: origine, localStorage: Object.entries(entrees).map(([name, value]) => ({ name, value })) }] },
   })
   if (sortie) {
     await contexte.route(`${origine}/**`, (r) => {
@@ -78,7 +79,9 @@ export async function pageServie(navigateur, { sortie, origine, erreurs, echecs,
     p.on('requestfailed', (r) => echecs.push(`requête échouée : ${r.url()} (${r.failure()?.errorText})`))
     p.on('response', (r) => { if (r.status() >= 400) echecs.push(`réponse ${r.status()} : ${r.url()}`) })
   }
+  const depot = await p.addInitScript((e) => { for (const [cle, valeur] of Object.entries(e)) localStorage.setItem(cle, valeur) }, entrees)
   await p.goto(`${origine}${chemin}`)
+  await depot.dispose()
   await p.waitForSelector(attendre)
   return p
 }

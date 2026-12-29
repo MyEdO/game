@@ -11,7 +11,6 @@ import { nombreDHommes, presenceDuGuet } from '../engine/effectifs';
 import { PA_PER_SC, toBrass } from '../engine/money';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Jeu } from './etat';
-import { poserLObservateurDesJets } from '../engine/tests';
 import { draineCascade } from './cascade.testkit';
 import { lireSave, snapshotSave } from './persistance/save';
 import { gardeDuLieu, hommesDuLieuEntier, refusDAffecter, type Affectation } from './garde';
@@ -32,6 +31,7 @@ import {
   milice,
   noms,
   partie,
+  puissancesDeLAssaut,
   sousLesFactionsDeTest,
   tenue,
   tour,
@@ -114,18 +114,7 @@ describe('les travaux de défense d’un lieu clos (EERC 103 l.13)', () => {
   it('fini, un travail ajoute sa Puissance à qui défend le lieu, et à lui seul', () => {
     const puissances = (journees: number) => {
       const o = enSaison(partie({ [D]: garnison(20) }, { enceintes: [D] }), 'ete', RESUMEES, () => ({ [D]: { travaux: { [PORTES]: { journees } } } }));
-      const cibles: number[] = [];
-      const precedent = poserLObservateurDesJets((jet, resultat, origine) => {
-        if ('puissance' in jet.teste) cibles.push(resultat.target);
-        precedent?.(jet, resultat, origine);
-      });
-      try {
-        donnerLAssaut(o, poserSous(o, 'Ligue', noms(15, 'l'), D, LIGUE, undefined));
-        return cibles.slice(0, 2);
-      } finally {
-        poserLObservateurDesJets(precedent);
-        o.partie.fermer();
-      }
+      return puissancesDeLAssaut(o, poserSous(o, 'Ligue', noms(15, 'l'), D, LIGUE, undefined));
     };
     const [sans, avec] = [puissances(299), puissances(300)];
     expect(sans).toHaveLength(2);

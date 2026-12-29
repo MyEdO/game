@@ -19,6 +19,10 @@ const allureSchema = enumNomme({ debout: 'Debout', ...LIBELLES_DES_AUTRES_ALLURE
 /** L'allure d'une race, `debout` si elle n'en déclare pas. */
 export type Allure = z.output<typeof allureSchema>;
 
+/** La facture des armes d'une race. */
+const factureSchema = enumNomme({ brutale: 'Brutale', rongee: 'Rongée' });
+export type Facture = z.output<typeof factureSchema>;
+
 const doc = document(
   'raceAppearance',
   famille,
@@ -31,6 +35,7 @@ const doc = document(
     coiffures: z.partialRecord(sexeSchema, ref('gardeRobe', undefined, 'coiffure')).optional(),
     tenue: ref('gardeRobe', undefined, 'tenue').optional(),
     corps: ref('gardeRobe', undefined, 'corps-de-race').optional(),
+    facture: factureSchema.optional(),
   },
   {
     gabarit: { label: 'Gabarit', hint: 'Identifiant du gabarit de silhouette par défaut de la race' },
@@ -44,6 +49,7 @@ const doc = document(
     coiffures: { label: 'Coiffures', hint: 'Par sexe, la coiffure que tout membre de la race porte en plus de celle de sa tenue, la barbe par exemple' },
     tenue: { label: 'Tenue', hint: 'La tenue que porte tout membre de la race sans tenue de carrière' },
     corps: { label: 'Corps', hint: 'La peau dessinée de la race, partie par partie ; absente, la peau unie de son allure' },
+    facture: { label: 'Facture des armes', hint: 'Le métal et la taille des armes de la race : grossières ou rongées ; absente, l’ouvrage ordinaire' },
   },
   {
     codex: { keys: ['raceAppearance'] },

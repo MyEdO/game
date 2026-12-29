@@ -16,7 +16,7 @@ import { villeEnVue, type CompositionAuConseil } from './villeEnVue';
 
 sousLesFactionsDeTest();
 
-const CONSEIL: Gouvernement = { label: 'Conseil', habitants: 8000, sieges: [
+const CONSEIL: Gouvernement = { label: 'Conseil', sieges: [
   { id: 'marchands', label: 'Les marchands', poids: 3, pourvu: 'election', penchants: { commerce: 2 } },
   { id: 'temple', label: 'Le temple', pourvu: 'fonction', penchants: { foi: 2, humbles: 1 } },
   { id: 'heraut', label: 'Le héraut', sansVote: true, veto: true, penchants: { ordre: 2 } },

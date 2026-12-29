@@ -11,7 +11,7 @@ import { corpsDe, directionDesCorps } from '../footprint';
 import { corpsQuiPorte } from '../../mount';
 import { cibleDegagee, couvertDuTir, pointDeVueDe, tilesBetween } from '../lineOfSight';
 import { COVER_ORDER } from '../../../engine/cover';
-import { expectedDamage, HORIZON_DE_BENEFICE, spellActionValue, valeurNetteDeZone, type SpellPlacement, valeurDeLaManoeuvre } from '../aiSpellValue';
+import { expectedDamage, harmOfOps, HORIZON_DE_BENEFICE, spellActionValue, valeurNetteDeZone, type SpellPlacement, valeurDeLaManoeuvre } from '../aiSpellValue';
 import { effectSourcesOf } from '../../triggeredEffects';
 import { spellIsOffensive } from '../../../engine/polariteDesOps';
 import { spellOps } from '../../../engine/flowCore';
@@ -19,7 +19,7 @@ import { isOutOfAction } from '../../../engine/conditions';
 import { isEngaged } from '../../../engine/engagement';
 import { isFlankOrRear } from '../combatGeometry';
 import { sourceCombattant, vise } from '../../../engine/psychology';
-import { priereFeraitPecher, type FormeDeZdE } from '../../../engine/magic';
+import { pechesDeLaPriereRepetee, priereFeraitPecher, type FormeDeZdE } from '../../../engine/magic';
 import { casesCouvrent, casesDeLaZdE, type PoseDeZone } from '../zones';
 import { meilleurePose } from '../vortex';
 import { ancreDeLaZdE, toucheApresSaPose, viseLesMorts } from '../../../engine/spellRange';
@@ -202,19 +202,20 @@ const zonesDe = (ia: Choix, sp: CastableSpell, forme: FormeDeZdE, sort: { spell:
     return centres.map((centre) => placement(centre, ia.shootableHeroes.filter((c) => casesCouvrent(cases, c, ia.scene, ia.cat)), chance, valeur, () => 0));
   }
   const nette = (centre: Pt, adverses: Combatant[], proches: Combatant[]): number =>
-    abouti(ia, sp, `zone|${[...adverses, ...proches].map((c) => c.id).join()}${ouvreUneRoute ? `|${cleCase(centre)}` : ''}`, () => ({ valeur: valeurNetteDeZone(ia.enemy, sp.data, adverses, proches, { ...evaluation(ia, sp), ...(ouvreUneRoute ? { pose: casesDeLaZdE(forme, ia.pos, centre, centre.z, ia.scene) } : {}) }) })).valeur;
+    abouti(ia, sp, `zone|${[...adverses, ...proches].map((c) => c.id).join()}${ouvreUneRoute ? `|${cleCase(centre)}` : ''}`, () => ({ valeur: valeurNetteDeZone(ia.enemy, sp.data, adverses, proches, { ...evaluation(ia, sp), ...(ouvreUneRoute ? { pose: casesDeLaZdE(forme, ia.pos, centre, centre.z, ia.scene) } : {}) })
+      - harmOfOps(ia.enemy, ia.enemy, pechesDeLaPriereRepetee(ia.enemy, sp.id, [...adverses, ...proches].map((c) => c.id), ia.cat), ia.cat, ia.input.lieu) })).valeur;
   const poses = centres.flatMap((centre) => {
     const couverts = couvertureDeLaZdE(ia.scene, forme, ia.pos, centre, ia.cat, viseLesMorts(sp.data) ? (c) => c.dead || !isOutOfAction(c, ia.cat) : undefined);
     const touches = (qui: readonly Combatant[]): Combatant[] => couverts(qui).filter((c) => sp.touche?.(c, centre) !== false);
     if (offensive && !touches(ia.heroes).every((c) => permise(ia, c))) return [];
     const adverses = touches([...ia.shootableHeroes, ...ia.caches]), proches = touches(siens);
     const chance: Placement['chance'] = (fiabilite) => fiabilite(null, [...adverses, ...proches]);
-    const tous = [...adverses, ...proches];
-    return aboutit(ia, sp, chance) ? [{ centre, adverses, proches, chance, ...(sp.pourLesDeuxCamps ? { voulus: tous, subis: tous } : offensive ? { voulus: adverses, subis: proches } : { voulus: proches, subis: adverses }) }] : [];
+    const tous = [...adverses, ...proches], repetes = tous.filter((c) => priereFeraitPecher(ia.enemy, sp.id, c.id, ia.cat));
+    return aboutit(ia, sp, chance) ? [{ centre, adverses, proches, chance, repetes, ...(sp.pourLesDeuxCamps ? { voulus: tous, subis: tous } : offensive ? { voulus: adverses, subis: proches } : { voulus: proches, subis: adverses }) }] : [];
   });
-  // Hors d'un sol qu'elle ouvre là où elle tombe, une pose qui n'en atteint pas plus de voulus, ni moins de subis, ni plus sûrement qu'une autre ne se mesure pas.
+  // Hors d'un sol qu'elle ouvre là où elle tombe, une pose qui n'en atteint pas plus de voulus, ni moins de subis ou de déjà priés, ni plus sûrement qu'une autre ne se mesure pas.
   const parmi = (a: readonly Combatant[], b: readonly Combatant[]): boolean => a.every((c) => b.includes(c));
-  const vautAuMoins = (a: typeof poses[number], b: typeof poses[number]): boolean => parmi(b.voulus, a.voulus) && parmi(a.subis, b.subis)
+  const vautAuMoins = (a: typeof poses[number], b: typeof poses[number]): boolean => parmi(b.voulus, a.voulus) && parmi(a.subis, b.subis) && parmi(a.repetes, b.repetes)
     && a.chance(sp.landProb) >= b.chance(sp.landProb) && (!focalisable(sp) || a.chance(sp.focusState.landProbNI0) >= b.chance(sp.focusState.landProbNI0));
   return poses.filter((p, i) => ouvreUneRoute || !poses.some((q, j) => vautAuMoins(q, p) && (j < i || !vautAuMoins(p, q))))
     .map(({ centre, adverses, proches, chance }) => placement(centre, adverses, chance, nette(centre, adverses, proches), (c) => blessuresDuSort(ia, sp, c)));

@@ -52,6 +52,10 @@ export type RuleId =
   | 'charger'
   /** Désengagement : quitter un Engagement (`LDB 15 l.45-49`, `CRB 035 l.43-51`). */
   | 'desengagement'
+  /** AA 11 l.30-40 */
+  | 'depenses-d-avantage'
+  /** AA 11 l.92 */
+  | 'charge-en-avantage-de-groupe'
   | 'soutien'
   | 'sombre-pacte'
   | 'chance'
@@ -184,6 +188,8 @@ export const RANGEES_DE_REGLE = {
   avantage: ['par-point'],
   soutien: ['aide'],
   desengagement: ['en-surnombre'],
+  'depenses-d-avantage': ['effort-supplementaire'],
+  'charge-en-avantage-de-groupe': ['premier-test-de-corps-a-corps'],
   encombrement: ['resister-a-l-extenue'],
   'allure-forcee-attelage': ['par-km'],
   'conduite-de-coque': ['pas', 'trot', 'petit-galop', 'galop', 'ventre-a-terre'],

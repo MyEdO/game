@@ -11,6 +11,9 @@ import type { Jeu } from '../noyau/etat';
 import { SOLDAT, deJours, fermer, garnison, groupeDe, guet, milice, partie, sousLesFactionsDeTest, tenue } from '../bancDeLaGarde.testkit';
 import { A, B, jouerLesOps } from '../noyau/tourDeCampagne.testkit';
 import { heros } from '../noyau/herosDeRencontre.testkit';
+import { withBourseMoney } from '../engine/bourse';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { auSiege } from './geste.testkit';
 
 sousLesFactionsDeTest();
 
@@ -92,6 +95,24 @@ describe('le lieu à tenir en zones', () => {
       const hommes = service(zones(o), 'hommes');
       expect(boutons(hommes).map((b) => [b.libelle, b.refus])).toEqual([['Mobiliser', 'Vos compagnons ne commandent pas les hommes de ce lieu.']]);
       expect(hommes.page!.elements.some((x) => x.type === 'curseur')).toBe(false);
+    });
+  });
+
+  it('un village tenu sans un homme ouvre ses constructions ; une construction ordonnée s’y lit, et ferme les autres tant que dure son chantier', () => {
+    const meneur = withBourseMoney(heros('meneur', 40, []), { gold: 300, silver: 0, brass: 0 }, idsDeTest);
+    const o = partie({}, { party: [meneur], regles: { 'regie-des-lieux': true }, lieux: { [A]: { habitants: 900, taille: 2, richesse: 2 } } });
+    fermer(o, () => {
+      const groupe = { id: groupeDe(o) };
+      jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: groupe, vers: { lieu: { id: A } } } as never, { op: 'changerDeTenant', lieu: { lieu: { id: A } }, tenant: { compagnie: groupe } } as never);
+      o.partie.etat().ouvrirLeLieu();
+      const constructions = () => service(zones(o, { service: 'constructions', voie: 'sert/defense' }), 'constructions');
+      const voies = () => constructions().page!.elements.flatMap((x) => (x.type === 'choix' ? x.valeurs : []));
+      expect(zones(o)['commerce.services']!.map((x) => x.id)).toEqual(['constructions', 'habitants']);
+      expect(dits(constructions().elements)).toEqual(['Le chantier : Rien ne s’y bâtit', 'Déjà bâti : 0 construction']);
+      expect(voies().map((b) => b.refus)).toContain(null);
+      auSiege(o, 'faireBatir', [groupeDe(o), 'fortification']);
+      expect(dits(constructions().elements)[0]).toContain('Fortification');
+      expect(new Set(voies().map((b) => b.refus !== null)), 'un chantier à la fois').toEqual(new Set([true]));
     });
   });
 });

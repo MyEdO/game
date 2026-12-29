@@ -54,6 +54,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/persuasion.ts', "Persuasion : intégrité et prix d'un pot-de-vin, auditoire que gagne un discours"],
   ['src/engine/influence.ts', "Influence en combat : sensible au Charme, état d'une influence d'un Round à l'autre"],
   ['src/engine/croissances.ts', "Croissance d'un lieu : valeur écrite, établissements bâtis, croissance qui vaut pour lui"],
+  ['src/engine/constructions.ts', "Constructions d'un lieu : sortes à bâtir, prix, ce qui empêche d'en bâtir une, somme de leurs effets"],
   ['src/engine/jauges.ts', "Jauges nommées : état sur le porteur, compte d'un facteur, recalcul périodique, paliers et leurs passifs"],
   ['src/engine/faitsDeJauge.ts', "Jouer l'op `jauge` : variation ou facteur, palier atteint et lignes de journal"],
   ['src/engine/fichesFigees.ts', 'Fiches figées le temps d’une lecture : chaque collecte ne s’y fait qu’une fois'],

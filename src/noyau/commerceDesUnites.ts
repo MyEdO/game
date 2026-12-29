@@ -1,12 +1,14 @@
 /** Le commerce des unités, bêtes, véhicules, navires et engins de siège : ce que le lieu en vend, leur livraison, leur reprise. MyEdO/game#7899 */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
+import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
 import { catalogEntryOf, cleDeLUnite, type CatalogEntry, type UniteVendue } from '../engine/articles';
 import { isTradable, outOfTradeReason } from '../engine/disponibilite';
 import type { Applique } from '../engine/faits';
 import type { EntreeDuJournal, RaisonDuRefus, SourceDuFait } from '../engine/journal';
 import { fromBrass, priceToMoney, toBrass, toMoney, type Money } from '../engine/money';
 import { shipHasNavalTrait, vesselNavalTraits } from '../engine/navalTraits';
+import type { ConditionCtx } from '../engine/flowCore';
 import { estLieeAuMaitre, idDuCatalogue, possessionLabel, type Possession } from '../engine/possession';
 import { possessionNeuve } from '../engine/possessionGrants';
 import { prixDeLaReparation, reparationsDeLaCoque } from '../engine/shipBuild';
@@ -16,6 +18,7 @@ import { prixDuCarenage } from '../engine/seaNavigation';
 import type { Combatant } from '../engine/types';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
+import type { IdDeLieu } from '../lib/idDeLieu';
 import { compagnieDeLaPlace, membreParId, placeDuHeros } from './compagnies';
 import { resoudreLeDressage } from './dressageDInterlude';
 import type { IdDeCompagnie } from './designations';
@@ -29,9 +32,18 @@ import { blessuresDeCoqueARestaurer } from './voyageEnMer/croisiere';
 import { conditionCtxDe } from './bourseFlow';
 import { coqueDuVehicule } from './attelage';
 import { piecesDeSerie } from './monde/coqueDeCampagne';
-import { estBateauFluvial, recoitLaCoque } from './worldMap';
+import { estBateauFluvial, lieuDuGroupe, portDuLieu, type EtatDuLieuDuGroupe } from './worldMap';
 
 type Partie = Jeu & Partial<CatalogueDeLaPartie>;
+
+/** Le lieu où se tient la compagnie `compagnie`, s'il a les eaux du véhicule `vehicule` : la mer à son Port en fonction, comme `quaiDuGroupe`,
+ *  le fleuve au bout d'une route qu'un bateau fluvial suit, l'air partout. PUR. MyEdO/game#7899 */
+function recoitLaCoque(s: EtatDuLieuDuGroupe, vehicule: string, ctx: ConditionCtx, cat: Catalogue, compagnie?: IdDeCompagnie): IdDeLieu | undefined {
+  const lieu = lieuDuGroupe(s, compagnie);
+  const eau = procedureDeLaVoie(premiereVoie(vehicule, cat), cat);
+  const parRoute = () => (s.worldMap?.routes ?? []).filter((r) => r.a.id === lieu?.id || r.b.id === lieu?.id).some((r) => r.modes.some((m) => procedureDeLaVoie(premiereVoie(m, cat), cat) === eau));
+  return lieu && (eau === 'air' || (eau === 'mer' ? portDuLieu(lieu, ctx) : parRoute())) ? lieu.id : undefined;
+}
 
 /** Ce qui ferme l'unité de l'article `cle` au lieu où se tient la compagnie `compagnie` : un navire dont ce lieu n'a pas les eaux
  *  (`recoitLaCoque`) ; `null` : elle s'y vend. PUR. */

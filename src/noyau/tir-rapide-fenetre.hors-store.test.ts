@@ -16,6 +16,7 @@ import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { lancerLAttaque } from './attaque.testkit';
+import { imposerLesD100 } from './battleRng.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -69,11 +70,11 @@ describe('#997 — Tir rapide de l’IA : chaque tir ouvre la fenêtre du défen
     // 1ʳᵉ fenêtre : E1 (talent ×2) sur H1. La boucle est PARQUÉE : E2 n'a pas tiré, le Round n'est pas ouvert.
     expect(defenseEnCours(g())?.attackerId).toBe('e1');
     expect(defenseEnCours(g())?.defenderId).toBe('h1');
-    expect(de('e1').loseNextAction, 'le prix se paie avant le tir').toEqual({ kind: 'talent', id: 'tir-rapide', cause: 'prise' });
     expect(de('e2').loseNextAction, 'E2 attend la fermeture de la 1ʳᵉ fenêtre').toBeFalsy();
     expect(g().battle!.turn).toBe(-1);
     jouerLaDefense(g);
     // La boucle REPREND : 2ᵉ fenêtre, E2 sur H2 — le Round attend toujours.
+    expect(de('e1').loseNextAction, 'le tir d’E1 est payé').toEqual({ kind: 'talent', id: 'tir-rapide', cause: 'prise' });
     expect(defenseEnCours(g())?.attackerId).toBe('e2');
     expect(defenseEnCours(g())?.defenderId).toBe('h2');
     expect(g().battle!.turn).toBe(-1);
@@ -92,6 +93,16 @@ describe('#997 — Tir rapide de l’IA : chaque tir ouvre la fenêtre du défen
     advanceTurn(banc.getState, banc.setState);
     expect([g().battle!.order[g().battle!.turn], g().battle!.acted, de('e1').loseNextAction, de('e1').loseNextMovement]).toEqual(['e1', true, undefined, undefined]);
     expect(attaques()).toBe(avant);
+  });
+
+  it('un tireur que rien ne s’offre à viser ne paie rien : le suivant tire, puis le Round s’ouvre (LDB 13 l.114)', () => {
+    finDeRound();
+    de('e1').weapons = [{ ...ARC(), range: 0.1 }];
+    advanceTurn(banc.getState, banc.setState);
+    g().fenetreValider('debutDuRound');
+    expect(defenseEnCours(g())?.attackerId, 'E1 passé, E2 tire').toBe('e2');
+    jouerLaDefense(g);
+    expect([tirsDe('e1'), tirsDe('e2'), g().battle!.order[g().battle!.turn]]).toEqual([0, 1, 'h1']);
   });
 });
 
@@ -141,7 +152,7 @@ describe('#997 — Tir rapide d’un tireur à gratuite de créature : la suite 
 });
 
 /** #1765 (DoD, point 2) — le tir d'interruption est SUSPENDU par la Maladresse de son défenseur : la boucle
- *  des tireurs suivants est la suite du coup (`enchainement: tirRapide`), elle ne reprend qu'au dé. */
+ *  des tireurs suivants reprend au combat (`reprendreLesTirsRapides`), une fois le dé joué. */
 describe('#1765 — Tir rapide : la Maladresse du défenseur suspend la boucle, qui reprend au dé, une fois', () => {
   beforeEach(() => { seedBattleRng(3); });
 
@@ -159,10 +170,9 @@ describe('#1765 — Tir rapide : la Maladresse du défenseur suspend la boucle, 
     expect(g().battle!.turn, 'le Round attend la boucle').toBe(-1);
     jouerLaMaladresse(g);
     expect(defenseEnCours(g())?.attackerId, 'la boucle reprend sur E2').toBe('e2');
-    expect(tirsDe('e2'), 'E2 tire UNE fois').toBe(1);
     jouerLaDefense(g);
     draineCascade(g, 10, poseSurDeNonTombe(1));
-    expect(tirsDe('e2'), 'aucune reprise de plus').toBe(1);
+    expect(tirsDe('e2'), 'E2 tire UNE fois').toBe(1);
     expect(g().pendingCascade, 'aucune étape orpheline').toBeNull();
   });
 });
@@ -201,12 +211,11 @@ describe('#1765 — Tir rapide : Maladresse d’arme Bâclé+Solide, la boucle r
     g().jetValider('cascade');
     expect(de('e1').weapons.some((w) => w.uid === 'lame'), 'la Lame Bâclée se brise (1 < Solide)').toBe(false);
     expect(defenseEnCours(g())?.attackerId, 'la boucle reprend sur H2').toBe('h2');
-    expect(tirsDe('h2'), 'H2 tire UNE fois').toBe(1);
     g().jetLancer('cascade', idDeLaDefense(g()));
     g().jetImposerLeResultat('cascade', 96, idDeLaDefense(g())); // la défense échoue sans Maladresse
     g().jetValider('cascade');
     draineCascade(g, 10, poseSurDeNonTombe(1));
-    expect(tirsDe('h2'), 'aucune reprise de plus').toBe(1);
+    expect(tirsDe('h2'), 'H2 tire UNE fois').toBe(1);
     expect(g().pendingCascade, 'aucune étape orpheline').toBeNull();
     expect(defenseEnCours(g()), 'aucune défense orpheline').toBeNull();
     expect(g().battle!.order[g().battle!.turn], 'le Round s’ouvre').toBe('h1');
@@ -214,29 +223,23 @@ describe('#1765 — Tir rapide : Maladresse d’arme Bâclé+Solide, la boucle r
 });
 
 /** #1765 — le tir d'interruption de l'IA sur un porteur de sauvegarde (LDB 85 l.98) sans siège passe par le
- *  chemin INSTANTANÉ (`runPreemptShots` → `applyAttackResult`) : le retour suspendu arrête la boucle, le
- *  tireur suivant ne tire qu'au dé, une fois. */
-describe('#1765 — Tir rapide instantané : la sauvegarde de la cible suspend la boucle, qui reprend au dé, une fois', () => {
+ *  jeu d'office : la sauvegarde se jette avant que le tireur suivant ne tire, une fois. */
+describe('#1765 — Tir rapide sans siège : la sauvegarde de la cible passe avant le tireur suivant', () => {
   beforeEach(() => { seedBattleRng(5); });
 
-  it('E1 touche H1 (Protection, sans siège) : E2 attend le dé de sauvegarde, puis tire UNE fois', () => {
+  it('E1 touche H1 (Protection, sans siège) : E2 tire UNE fois, la sauvegarde jetée', () => {
     finDeRound();
     for (const id of ['h1', 'h2']) {
       de(id).aiControlled = true;
       de(id).traits = [{ id: 'protection', value: 10 }];
     }
     advanceTurn(banc.getState, banc.setState);
+    imposerLesD100(11, 96); // E1 touche, H1 rate sa défense
     g().fenetreValider('debutDuRound');
     expect(defenseEnCours(g()), 'aucune fenêtre de défense : le tir est instantané').toBeNull();
-    expect(tirsDe('e1'), 'E1 a tiré').toBe(1);
-    const sauvegarde = etape();
-    expect(sauvegarde?.kind, 'la sauvegarde de H1 tient la main').toBe('sauvegarde');
-    expect(sauvegarde?.de, 'une étape à dé').toBeTruthy();
-    expect(tirsDe('e2'), 'E2 n’a pas tiré').toBe(0);
-    expect(de('e2').loseNextAction, 'E2 n’a rien payé').toBeFalsy();
-    expect(g().battle!.turn, 'le Round attend la boucle').toBe(-1);
-    g().jetValider('cascade');
-    expect(tirsDe('e2'), 'la boucle reprend : E2 tire UNE fois').toBe(1);
+    expect(g().battle!.log.filter((l) => l.kind === 'tir' || (l.kind === 'information' && l.actorId)).map((l) => l.actorId),
+      'le tir d’E1 payé, la sauvegarde de H1, le tir porté, puis E2').toEqual(['e1', 'h1', 'e1', 'e2', 'h2', 'e2']);
+    expect([tirsDe('e1'), tirsDe('e2')], 'chacun UNE fois').toEqual([1, 1]);
     expect(g().pendingCascade, 'aucune étape orpheline').toBeNull();
     expect(g().battle!.order[g().battle!.turn], 'le Round s’ouvre').toBe('h1');
   });

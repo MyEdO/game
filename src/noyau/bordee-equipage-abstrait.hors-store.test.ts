@@ -3,6 +3,7 @@ import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
 import { rechargeDuTour } from './monde/shipPostes';
+import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { hydratePoste } from '../engine/items/postes';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -52,7 +53,7 @@ describe('pièce que sert l’équipage abstrait (MDG 14 l.39)', () => {
     const banc = monter(4);
     tirer(banc);
     banc.setState((s) => ({ battle: { ...s.battle!, crewActed: {} } }));
-    const offre = () => rechargeDuTour(vif(banc, 'navire'), banc.getState().battle!, banc.getState().scene, undefined, cat);
+    const offre = () => rechargeDuTour(objetDuNarratif(null, cat), vif(banc, 'navire'), banc.getState().battle!, banc.getState().scene, undefined, cat);
     expect(offre()).toMatchObject({ porteur: { id: 'm1' }, arme: { uid: 'canon' } });
     seedBattleRng(1); banc.getState().rechargerLArme('canon');
     draineCascade(banc.getState);
@@ -66,7 +67,7 @@ describe('pièce que sert l’équipage abstrait (MDG 14 l.39)', () => {
   it('à l’échelle d’une rencontre à terre, nul ne la recharge à sa place', () => {
     const banc = monter(4, { metresPerTile: 2 });
     vif(banc, 'navire').postes![0].loaded = false;
-    expect(rechargeDuTour(vif(banc, 'navire'), banc.getState().battle!, banc.getState().scene, undefined, cat)).toBeUndefined();
+    expect(rechargeDuTour(objetDuNarratif(null, cat), vif(banc, 'navire'), banc.getState().battle!, banc.getState().scene, undefined, cat)).toBeUndefined();
   });
 });
 

@@ -1,12 +1,15 @@
 /**
- * LES ENGINS PROPOSÉS À L'IA (#5042) : le porteur tient la station d'un engin à réserve qui lui donne une manœuvre.
+ * LES ENGINS PROPOSÉS À L'IA (#5042) : le navire que monte un équipage ; l'engin à réserve dont une station donne une manœuvre au porteur.
  */
-import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { poserLEtat } from '../engine/conditions';
+import { hydraterLesPostes } from '../engine/items/postes';
 import { jaugesTenues } from '../engine/jauges';
 import type { Combatant } from '../engine/types';
-import { vehicleCombatant } from '../engine/vehicle';
+import { postesDeLaCoque, vehicleCombatant } from '../engine/vehicle';
 import { garanti } from '../lib/garanti';
+import { VOIE_D_EAU } from './voyageEnMer/coque';
 
 /** Ce que savent les servants d'un engin. EW 16 l.17-31 */
 export const METIERS_DE_L_ENGIN: Combatant['skills'] = [
@@ -36,4 +39,13 @@ export function servantsDUnEngin(trait: string, cat: Catalogue) {
   return ([1, 14] as const).flatMap((reserve) => (['aDistance', 'cerne'] as const).map((lieu) => ({
     nom: `engin, ${lieu}, ${reserve}`, station, scene: { entities: [{ id: ENGIN, kind: 'personnage' as const, vehicule: { id: engin.id }, pos: PLACE, facing: 'E' as const }] }, adversaires: ADVERSAIRES[lieu], engin: (servant: string) => coqueServie(equipe, reserve, servant, cat),
   })));
+}
+
+export type PoseDeCoque = [id: string, kind: 'heros' | 'ennemi', x: number, y: number, crewIds: string[], modele?: string];
+/** La coque d'un navire qui prend l'eau, que son équipage monte. */
+export function coqueQuiPrendLEau(cat: Catalogue, ...[id, kind, x, y, crewIds, modele = 'cogue']: PoseDeCoque): Combatant {
+  const fiche = garanti(entreeDe('vehicles', modele, cat), modele, 'véhicule');
+  const c = { ...garanti(vehicleCombatant(fiche, id, 'maritime', cat), modele, 'coque'), kind, pos: { x, y }, crewIds, postes: hydraterLesPostes(postesDeLaCoque(undefined, fiche) ?? [], id, cat) };
+  poserLEtat(c, VOIE_D_EAU, 1, cat, { auteur: null });
+  return c;
 }

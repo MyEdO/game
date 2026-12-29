@@ -58,7 +58,7 @@ export const dessinsDeLaPage = (etat: () => Parameters<typeof combattantDeLEcran
   },
   figurine: (id, versLaGauche) => {
     const c = garanti(horsPartie(id) ?? combattantDeLEcran(etat(), id), id, 'combattant d’une figurine');
-    return figurine(apparenceEnVue(etat(), c), versLaGauche ?? campEnVue(etat(), c) !== 'heros' ? 'ennemi' : 'heros');
+    return figurine({ ...apparenceEnVue(etat(), c), deFace: versLaGauche !== undefined }, versLaGauche ?? campEnVue(etat(), c) !== 'heros' ? 'ennemi' : 'heros');
   },
   pnj: figurant,
   get motifs() { return motifsDesPlans(); },

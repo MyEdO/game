@@ -11,7 +11,7 @@ export type Decor = Parameters<typeof terrainDeLaScene>[0];
 export type Porteur = VueDeLaGrandeScene['scene']['porteurs'][number];
 
 /** Ce qui se lit de l'histoire, du groupe et du lieu, par-dessus la scène. */
-export const DEVANT_LA_SCENE = '.gs-but, .gs-pourquoi, .gs-appel, .gs-bourse, .gs-outils, .gs-equipe, .gs-lieu, .gs-nouvelles';
+export const DEVANT_LA_SCENE = '.gs-but, .gs-pourquoi, .gs-appel, .gs-bourse, .gs-outils, .gs-equipe > *, .gs-lieu, .gs-nouvelles';
 
 /** Un rectangle de l'écran. */
 export interface Cadre { x: number; y: number; l: number; h: number }

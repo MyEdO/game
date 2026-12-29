@@ -183,6 +183,14 @@ export function batir(get: Get, set: Set, sorte: PlaceService['kind']['id'], niv
   return [entreeDeDonnee({ category: 'lieuxServices', id: sorte }, { nature: 'etablissementBati', lieu: nomDuLieu(s.worldMap, lieu.id) }), ...changerDEffectif(get, set, ref, { niveau: 0, gens: new Map() }), ...amenager(get, set, ref)];
 }
 
+/** Bâtit au lieu `lieu` un établissement neuf de la sorte `sorte`, à son premier niveau si elle en a, que tient qui tient le lieu (`noyau/chantierDuLieu.ts`). MyEdO/game#6075 */
+export function batirAuLieu(get: Get, set: Set, lieu: IdDeLieu, sorte: PlaceService['kind']['id']): void {
+  const cat = catalogueDu(get());
+  const place = garanti(placeById(get().worldMap!, lieu), lieu, 'lieu à bâtir');
+  const neuf: PlaceService = { ...etablissementNeuf(place, sorte, cat), ...(entreeDe('lieuxServices', sorte, cat)?.niveaux ? { niveau: 1 } : {}) };
+  ecrireLaCarte(get, set, (carte) => majLieu(carte, lieu, etablissementAjoute(place, neuf)));
+}
+
 /** Au lieu du groupe, le premier établissement bâti des `sortes` de l'op `o`, dans l'ordre de bâtisse, dont le niveau
  *  apporte du ravitaillement (`apportDuNiveau`) et qui n'en apporte pas déjà en plus, en apporte 1 en plus ; rend
  *  l'entrée du journal qui le dit. Sans tel établissement, ou hors de la carte, rien. Lustria 87 l.127 */

@@ -1,7 +1,6 @@
 /**
- * LE TIREUR TIRE SA MUNITION (#5252) : un tireur du camp des héros, allié à fiche compris, et un héros quel que soit son
- * camp tirent la munition chargée dans leur arme (`tireSesMunitions`) ; une créature adverse apparue de sa fiche tire son
- * arme nue. LDB 62 l.121, l.231 ; #126
+ * LE TIREUR TIRE SA MUNITION (#5252, #5052) : quel que soit son camp, héros ou apparu de sa fiche, il tire la munition chargée
+ * dans son arme (`loadedAmmo`) ; qui n'en porte pas tire son arme nue. LDB 62 l.121, l.231 ; LDB 85 l.9
  */
 import { describe, it, expect } from 'vitest';
 import { firedWeapon } from './combat/arme';
@@ -51,16 +50,16 @@ function tir(c: Combatant, arme: Weapon): { degats: Weapon['damage']; atouts: st
 }
 
 describe('#5252 — qui tire sa munition', () => {
-  it('le héros du groupe, l’allié à fiche du groupe et le héros adverse tirent avec les Dégâts et l’Atout de leur munition', () => {
-    for (const over of [{ kind: 'heros' }, { kind: 'heros', porteurDeFiche: FICHE_DE_TEST }, { kind: 'ennemi' }] as const) {
+  it('héros, allié à fiche, héros adverse et créature adverse tirent avec les Dégâts et l’Atout de leur munition', () => {
+    for (const over of [{ kind: 'heros' }, { kind: 'heros', porteurDeFiche: FICHE_DE_TEST }, { kind: 'ennemi' }, { kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST }] as const) {
       const { c, arme } = tireur(over);
       expect(tir(c, arme), JSON.stringify(over)).toEqual({ degats: { plusBF: false, flat: 6 }, atouts: ['perforante'] });
     }
   });
 
-  it('la créature adverse apparue de sa fiche tire son arme nue, sans les Dégâts ni l’Atout de la munition', () => {
+  it('la créature sans munition tire son arme nue', () => {
     const { c, arme } = tireur({ kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST });
-    expect({ degats: arme.damage, atouts: arme.qualities.map((q) => q.id) }, 'témoin : l’arme nue, sans la munition').toEqual({ degats: { plusBF: false, flat: 4 }, atouts: [] });
+    c.items = c.items!.filter((i) => i.kind !== 'ammo');
     expect(tir(c, arme)).toEqual({ degats: { plusBF: false, flat: 4 }, atouts: [] });
   });
 });

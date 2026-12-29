@@ -46,7 +46,8 @@ import { refusComposition, refusDeLancer, refusDeMettreEnReserve } from './party
 import { refusDuBudget } from './creation/engagement';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { nomDuSiege, refusDAttribuerLeHeros, refusDuSiegeMJ } from './sieges';
-import { ACTION_GATES, actionGate, etatDeLaBarre, refusDeFocalisation, refusDuGeste } from './actionRegistry';
+import { ACTION_GATES, actionGate, etatDeLaBarre, refusDuGeste } from './actionRegistry';
+import { refusDeFocalisation } from './refusDeFocalisation';
 import { nomEnVue } from './visionDuGroupe';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { isArcaneSpell, ventDuDomaine } from '../engine/magic';
