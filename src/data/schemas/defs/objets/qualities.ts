@@ -9,7 +9,7 @@ import { litLArgumentDeLInstance } from '../../../../engine/flowCore';
 import { contreSchema } from '../../grammaire/reference';
 import { enumNomme, polariteSchema, rechargeSchema } from '../../grammaire/valeurs/enums';
 import { pointageDeLArmeSchema, sangleDeBouclierSchema } from '../../grammaire/valeurs/combat';
-import { coucheDArmureSchema } from '../../grammaire/valeurs/armure';
+import { coucheDArmureSchema, metalOuGemmeSchema } from '../../grammaire/valeurs/armure';
 import { specsSourceSchema } from '../../grammaire/valeurs/sources';
 import { difficultySchema } from '../../grammaire/valeurs/difficulte';
 import { listeSansCle } from '../../grammaire/liste-sans-cle';
@@ -183,8 +183,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   magic: z.boolean().optional(),
   /** Objet magique, lu par `estQualiteMagique` ; ses attaques sont magiques. ADE II 04 l.214 ; VDM 12 l.788 */
   objetMagique: z.boolean().optional(),
-  /** ISS 10 l.55 */
-  alliage: z.literal(true).optional(),
+  /** ISS 10 l.55 ; DPG 34 l.289 */
+  alliage: metalOuGemmeSchema.optional(),
   /** DPG 33 l.31, 34 l.119 */
   matiereSeule: z.literal(true).optional(),
   /** LDB 60 l.26 ; LDB 60 l.30 */

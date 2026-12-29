@@ -44,7 +44,7 @@ import type {
   testDeSceneSchema,
 } from '../data/schemas/grammaire/mecanique/tests';
 import type { effectTargetingSchema, effectTriggerSchema } from '../data/schemas/grammaire/mecanique/declencheurs';
-import type { MatiereDObjet } from '../data/schemas/grammaire/valeurs/armure';
+import { metalOuGemmeSchema, type MatiereDObjet } from '../data/schemas/grammaire/valeurs/armure';
 import type { PeriodeDHorloge } from '../data/schemas/grammaire/valeurs/durees';
 import type { Offre } from '../data/schemas/grammaire/offre';
 import type { acteReconnuSchema } from '../data/schemas/grammaire/motivation';
@@ -1732,6 +1732,10 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   }
   if (op.op === 'aura' && op.groupes?.includes(ARG_TEMPLATE)) {
     return arg === undefined ? null : { ...op, groupes: op.groupes.map((g) => (g === ARG_TEMPLATE ? arg as Id<'groupe'> : g)) };
+  }
+  if (op.op === 'sentinelle' && op.metalOuGemme === ARG_TEMPLATE) return arg === undefined ? null : { ...op, metalOuGemme: metalOuGemmeSchema.parse(arg) };
+  if (op.op === 'aura' && op.passive.some((p) => p.op === 'sentinelle' && p.metalOuGemme === ARG_TEMPLATE)) {
+    return arg === undefined ? null : { ...op, passive: op.passive.map((p) => (p.op === 'sentinelle' ? opAvecLArgument(p, instance) as typeof p : p)) };
   }
   if (op.op === 'freeReroll' && op.skills?.includes(ARG_TEMPLATE)) return arg === undefined ? null : { ...op, skills: remplir(op.skills) };
   if (op.op === 'deplacerCompagnie' && op.vers === ARG_TEMPLATE) return arg === undefined ? op : { ...op, vers: { lieu: { id: idDeLieuSchema.parse(arg) } } };

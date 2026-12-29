@@ -117,6 +117,11 @@ export function reperer(observateur: Combatant, cible: Combatant, cat: Catalogue
   }
 }
 
+/** Les effets de `cible` dont `observateur`, qui n'en gardait pas la marque (`repereePar`), perce l'illusion sans Test (op `percer`). DPG 34 l.189 */
+export const illusionsPercees = (observateur: Combatant, cible: Combatant, cat: Catalogue): ActiveEffect[] =>
+  (campOf(observateur) === campOf(cible) || !ops(observateur, 'percer', cat).some((o) => !o.test && o.quoi.includes('illusion') && vautPour(o, cible, cat)) ? []
+    : effetsAgissants(cible).filter((e) => !e.repereePar?.includes(observateur.id) && cachesDeLEffet(e).some((o) => o.forme === 'leurre' && trompe(o, observateur, cat))));
+
 /** `victime`, que `auteur` attaque, ne le prend plus pour autre chose que son adversaire. ISS 08 l.57 ; ISS 13 l.19 */
 export function demasquer(victime: Combatant, auteur: Combatant): void {
   for (const e of effetsAgissants(auteur)) if (!e.repereePar?.includes(victime.id) && cachesDeLEffet(e).some((o) => o.forme === 'leurre')) e.repereePar = [...(e.repereePar ?? []), victime.id];

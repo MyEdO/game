@@ -293,7 +293,7 @@ const NOMMES = [
   // `capabilities.explosion` d'une qualité (#6968) : la dimension de l'aire que chiffre son Indice (LDB 62 l.254, CRB 086 l.212).
   'radius|diameter',
   // `capabilities.piegeALame` d'une qualité (#6968) : ce que fait le choix de piéger une lame (LDB 62 l.280, CRB 086 l.272).
-  'opposeDeForce|arrachement', 'ordinaire|majeure',
+  'opposeDeForce|arrachement', 'ordinaire|majeure', 'or|argent|laiton|cuivre|etain|plomb|fer|acier|gromril|ithilmar|obsinite|malepierre|diamant|rubis|saphir|opale|jade|jais|ambre|obsidienne',
   // `target.span` d'un sort à Zone d'Effet (#5363) : la dimension que nomme sa Cible (LDB 47 l.15, LRCC 23 l.191, l.381).
   'radius|diameter|ligne-largeur|ligne-longueur',
   'rancon|enrolement',
@@ -618,7 +618,7 @@ const NOMMES = [
   // `giveTrapping.provenance` (#6255) : de qui ou de quoi vient l'objet donné. EDOC 13 l.493 ; DSLF 079 l.25
   'target|nature',
   'tous|hostiles',
-  'weaponGroupsMelee|weaponGroupsRanged|winds|cultBlessings|cultMiracles|cultChaos|seaShanties|careers|ciblesPsy|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|terrainsDElection|astres|runes|runesMajeures|arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures|difficulties',
+  'weaponGroupsMelee|weaponGroupsRanged|winds|cultBlessings|cultMiracles|cultChaos|seaShanties|careers|ciblesPsy|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|terrainsDElection|astres|runes|runesMajeures|metauxEtGemmes|arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures|difficulties',
   'woundsCurrent|woundsMax|altitude|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|armureDeMetal|enCourse|meilleureArme|armesAPoudre|piecesEnEtat|allonge|joursSansManger|initiativeDeCombat|age|blessuresCritiques|destin|mouvement|altitudeEnPieds|mats|excesDeProfondeur|chance|focalisation|minutesDepuisCorruption|heuresDepuisLaMort|corruption|peche|echelonDeStatut',
   'onHit|onCrit|onCritSubi|onWoundLoss|onSlain|onDeath|onZeroWounds|onBlessuresRegagnees|onMutation|onMortDuMaitre|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onEtatPsychologique|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onEntreeDansLAura|onBruit|onHorloge|onDeplacement|onWake|onReveilDuDormeur|onTestDArmeGagne|onAttackResolved|onAttaquePerdue|onCastResolved|onMiscast|onSonSortDissipe|onRituelRompu|onSortDissipe|onDistraction|onAsperge|onRencontre|onFinDuVoyage|onProieTrouvee|onBattement|onProtectionPretee|onHorsSurete|onVehiculeBrise|onAllureForcee|onDesarmement|onDepouille|onSaisieEnLAir|onToucheMalgreLaDefense|onSauvegarde|onOwnTestFailed|onOwnTestPassed|onObjetUtilise|onSortSubi|onGainDeCorruption|onAgression|onAgresse|onPort|onActivite|onAugmentation|onBoisson|onIssueChoisie|onDelit',
   'soi|victime|engages|empoigne|maitre|cavalier|temoins|invocation|aBord|sonVehicule|porteurs',

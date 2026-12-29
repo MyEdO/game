@@ -3,9 +3,10 @@ import type { Formula } from '../../../../engine/ops/formules';
 import { type Catalogue, coeurDeLaPartie } from '../../../../data/schemas/catalogue/catalogue';
 import { deElide, listeEt, pluriel, t } from '../../../../i18n';
 import { type ArmourBypass, CHAR_LABELS, libelleDeDifficulte, montantAffiche } from '../../../../engine/types';
+import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
 import { deFormule, humanizeFormula, plural } from '../nombres';
 import { libelleDeValeur } from '../../../../data/schemas/grammaire/meta';
-import { armourBypassCategorieSchema } from '../../../../data/schemas/grammaire/valeurs/armure';
+import { armourBypassCategorieSchema, metalOuGemmeSchema } from '../../../../data/schemas/grammaire/valeurs/armure';
 import { groupesLabel, qualityRefLabel, refLabel } from '../../../../data/schemas/catalogue/libelles';
 import { enversLisible } from '../portees';
 import { avecSigne } from '../../../../lib/avecSigne';
@@ -54,6 +55,7 @@ export const MOTS_DES_PASSIFS = {
   difficulteEnversLesFideles: (o, cat) => t('codex.op.difficulteEnversLesFideles', { difficulte: libelleDeDifficulte(o.difficulty, coeurDeLaPartie(cat)) }),
   sonEtouffe: (o) => t(`codex.op.sonEtouffe.${o.sens}`),
   sentinelle: (o, cat) => {
+    if (o.metalOuGemme) return t('codex.op.sentinelle.metalOuGemme', { matiere: o.metalOuGemme === ARG_TEMPLATE ? t('codex.op.sentinelle.matiereVisee') : libelleDeValeur(metalOuGemmeSchema, o.metalOuGemme) });
     if (!o.skill || o.value === undefined) return t(o.bruyante ? 'codex.op.sentinelle.signalBruyant' : 'codex.op.sentinelle.signal', { taille: libelleDeValeur(sizeCategorySchema, o.tailleMin) }) + (o.denombre ? t('codex.op.sentinelle.nombre') : '');
     return t('codex.op.sentinelle', { skill: refLabel('skills', o.skill, undefined, cat), n: o.value, taille: libelleDeValeur(sizeCategorySchema, o.tailleMin) });
   },
@@ -118,6 +120,7 @@ export const MOTS_DES_PASSIFS = {
   plafondDeVol: (o) => t('codex.op.plafondDeVol', { num: o.num, den: o.den }),
   ralentitLAssaut: (o) => t('codex.op.ralentitLAssaut', { n: o.metres }),
   invisibleJusquAuTir: () => t('codex.op.invisibleJusquAuTir'),
-  demasquerLeFaux: () => t('codex.op.demasquerLeFaux'),
+  demasquerLeFaux: (o) => t('codex.op.demasquerLeFaux') + (o.procede ? t('codex.op.demasquerLeFaux.procede') : ''),
+  serrureDuGraveur: () => t('codex.op.serrureDuGraveur'),
   chatieLesProfanateurs: (o, cat) => t('codex.op.chatieLesProfanateurs', { etat: stateItal(o.etat.id, cat), domaine: refLabel('domains', o.domain, undefined, cat) }),
 } satisfies Partial<MotsDesOps>;

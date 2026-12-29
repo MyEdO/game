@@ -404,6 +404,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'invisibleJusquAuTir': return { op: 'invisibleJusquAuTir' };
     case 'testInterdit': return { op: 'testInterdit', skill: { id: '' } };
     case 'demasquerLeFaux': return { op: 'demasquerLeFaux' };
+    case 'serrureDuGraveur': return { op: 'serrureDuGraveur' };
     case 'chatieLesProfanateurs': return { op: 'chatieLesProfanateurs', etat: { id: '' }, domain: { id: '' } };
     case 'skillMod': return { op: 'skillMod', skill: { id: '' }, mod: -10 };
     case 'skillDRBonus': return { op: 'skillDRBonus', skill: { id: '' }, bonus: 1 };

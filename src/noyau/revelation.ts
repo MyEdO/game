@@ -6,6 +6,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refCouvre } from '../data/schemas/grammaire/ref';
+import type { MetalOuGemme } from '../data/schemas/grammaire/valeurs/armure';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { capacitesMagiques, qualitesDArtisanat } from '../data/schemas/catalogue/objets';
 import { ouvrageDArtisanat } from '../engine/activities';
@@ -27,7 +28,7 @@ import { domainesPratiques } from '../engine/grimoire';
 import { ficheDObjetPorte } from '../engine/items/naissance';
 import { itemFromTrappingById, objetTenu, revelerLObjet } from '../engine/items/gabarit';
 import { itemLabel } from '../engine/items/don';
-import { objetsVisables } from '../engine/items/usure';
+import { metauxEtGemmesDe, objetsVisables } from '../engine/items/usure';
 import { sePorteAReception } from '../engine/items/port';
 import type { ObjetVise } from '../engine/items/usure';
 import type { EntreeDuJournal, FaitRevele, IntentionRevelee, LieuRevele, MaleficeRevele, MortRevelee, ObjetRevele } from '../engine/journal';
@@ -124,11 +125,10 @@ const presagesDe = (c: Combatant): string[] => effetsAgissants(c).flatMap((e) =>
 /** Les Attributs du corps. VDM 05 l.350 */
 const ATTRIBUTS_PHYSIQUES = ['force', 'endurance', 'initiative', 'agilite', 'dexterite'] as const satisfies readonly CharKey[];
 
-/** L'alliage de l'objet `uid` de `c` : la Qualité qui le nomme (`capabilities.alliage`), aucune pour l'acier. ISS 10 l.55 */
-function alliageDe(c: Combatant, uid: string, cat: Catalogue): { alliage?: string } {
+/** Les métaux et les gemmes de l'objet `uid` de `c`. ISS 10 l.55 */
+function matieresDe(c: Combatant, uid: string, cat: Catalogue): MetalOuGemme[] {
   const objet = (c.items ?? []).find((i) => i.uid === uid) ?? c.weapons.find((w) => w.uid === uid);
-  const alliage = objet?.qualities.find((q) => entreeDe('qualities', q.id, cat)?.capabilities?.alliage)?.id;
-  return alliage === undefined ? {} : { alliage };
+  return objet ? metauxEtGemmesDe(objet, cat) : [];
 }
 
 /** Ce que `champ` dit de `c` : `nombre`, au plus tant de Traits ; `auRegard`, ce qui s'en voit seulement ; `sensMagique`, ce qu'en livrent les sens magiques,
@@ -166,7 +166,7 @@ function faitDeLaPersonne(s: EtatLu, lanceur: Combatant, c: Combatant, champ: Ch
       quoi: champ, nom, vents: [...new Set([...domainesPratiques(c, cat).filter(duVent), ...sorts().flatMap((x) => entreeDe('spells', x.spellId, cat)?.domain?.id ?? [])])].filter((d) => entreeDe('domains', d, cat)?.ventDeMagie),
       ...(sorts().length ? { sort: true as const } : {}),
     };
-    case 'metal': return { quoi: champ, nom, objets: objetsVisables(c, { dans: 'possessions', matiere: 'metal' }, cat).map((o) => ({ nom: o.label, ...alliageDe(c, o.uid, cat) })), pistoles: bourseOf(c).silver };
+    case 'metal': return { quoi: champ, nom, objets: objetsVisables(c, { dans: 'possessions', matiere: 'metal' }, cat).map((o) => ({ nom: o.label, matieres: matieresDe(c, o.uid, cat) })), pistoles: bourseOf(c).silver };
     case 'auteur': return { quoi: champ, nom, ...(lanceur.id === c.id ? {} : { auteur: nomDe(lanceur) }) };
     case 'corruption': return { quoi: champ, nom, points: c.corruption ?? 0, ...(degresDExposition(c, cat).length ? { trait: true as const } : {}) };
     case 'motivation': return { quoi: champ, nom, ...(c.motivation === undefined ? {} : { motivation: c.motivation }) };
@@ -244,10 +244,9 @@ function mortsAutour(s: EtatLu, porteur: Combatant, metres: number, mois: number
     && distanceDeCombat(scene, { ...porteur, pos: centre }, c, catalogue) <= porteeEnCases(metres, echelleDe(scene)));
 }
 
-/** Les êtres vivants de la scène, embusqués compris, à `metres` au plus de `porteur`, hors lui. */
-function vivantsAutour(s: EtatLu, porteur: Combatant, metres: number): (Combatant & { pos: PresenceRevelee['pos'] })[] {
+/** Les êtres vivants de la scène, embusqués compris, à `metres` au plus de `porteur`, ou de `centre`, hors lui. */
+function vivantsAutour(s: EtatLu, porteur: Combatant, metres: number, centre = caseDuRegard(s, porteur)): (Combatant & { pos: PresenceRevelee['pos'] })[] {
   const { scene, catalogue } = s;
-  const centre = caseDuRegard(s, porteur);
   if (!scene || !centre) return [];
   return corpsDeLaScene(s).flatMap((c) => (c.id === porteur.id || c.dead || !c.pos
     || distanceDeCombat(scene, { ...porteur, pos: centre }, c, catalogue) > porteeEnCases(metres, echelleDe(scene)) ? [] : [{ ...c, pos: c.pos }]));
@@ -267,10 +266,9 @@ function presencesAutour(s: EtatLu, porteur: Combatant, lanceur: Combatant, metr
   });
 }
 
-/** Les objets à `metres` au plus de `porteur` que `viser` retient des possessions d'un porteur : au sol, dans un décor qui en garde, puis parmi les possessions de ceux qui s'y tiennent et de `porteur`. VDM 04 l.290 */
-function objetsAutour(s: EtatLu, porteur: Combatant, metres: number, viser: (c: Combatant) => readonly ObjetVise[]): (ObjetRevele & { id: string; pos: PresenceRevelee['pos'] })[] {
+/** Les objets à `metres` au plus de `porteur`, ou de `centre`, que `viser` retient des possessions d'un porteur : au sol, dans un décor qui en garde, puis parmi les possessions de ceux qui s'y tiennent et de `porteur`. VDM 04 l.290 */
+export function objetsAutour(s: EtatLu, porteur: Combatant, metres: number, viser: (c: Combatant) => readonly Pick<ObjetVise, 'uid' | 'label'>[], centre = caseDuRegard(s, porteur)): (ObjetRevele & { id: string; pos: PresenceRevelee['pos'] })[] {
   const { scene, objetsAuSol, catalogue: cat, flags } = s;
-  const centre = caseDuRegard(s, porteur);
   if (!scene || !centre) return [];
   const portee = porteeEnCases(metres, echelleDe(scene));
   let rang = 0;
@@ -284,7 +282,7 @@ function objetsAutour(s: EtatLu, porteur: Combatant, metres: number, viser: (c: 
       .flatMap((n) => deLaFiche((n.objet as { id: string }).id));
     return admis(gardes).map((o) => ({ id: `${e.id}/${o.uid}`, nom: o.label, chez: libelleDuDecor(e, cat), pos }));
   });
-  const surEux = [...vivantsAutour(s, porteur, metres), { ...porteur, pos: centre }]
+  const surEux = [...vivantsAutour(s, porteur, metres, centre), { ...porteur, pos: centre }]
     .flatMap((c) => viser(c).map((o) => ({ id: o.uid, nom: o.label, chez: c.id === porteur.id ? nomDe(c) : nomEnVue(s, c.id) ?? t('vision.horsDeVue'), pos: c.pos })));
   return [...desDecors, ...surEux];
 }

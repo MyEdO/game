@@ -13,7 +13,7 @@ import { gagesDeLaPersonne, type PersonneAEngager } from './creation/engagement'
 import { walkFlow } from '../engine/flowCore';
 import { coutDesMateriaux } from './opsDIntermede';
 import type { RaisonDuRefus } from '../engine/journal';
-import { refLabel } from '../data/schemas/catalogue/libelles';
+import { refLabel, specLabel } from '../data/schemas/catalogue/libelles';
 import { nomEtNombre, t, type MsgKey } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
@@ -881,9 +881,10 @@ export const OUVERTS_DU_CHOIX = {
     } }, (...lu) => duCatalogue(...lu) || aGraver(...lu)),
     sort: reglage('interlude', 'sort', (s, pid, cat) => [...valeursDeLaCible('sort', SORT)(s, pid, cat), ...valeursDeLaCible('sort', SORT_LIE)(s, pid, cat)],
       (s, pid, cat) => composee(s, pid, (...lu) => duCatalogue(...lu) || aLier(...lu), cat)?.c.cibles.spellId ?? null),
-    // ADE II 04 l.468 ; DPG 34 l.53, l.295
+    // ADE II 04 l.468 ; DPG 34 l.53, l.289, l.295
     groupe: reglage('interlude', 'groupe', valeursDeLaCible('groupe', {
-      lue: aViser, liste: (h, def, _s, c, cat) => groupesDeLaComposition(h, def, c, cat), valeur: (id) => id, libelle: libelleDuGroupe,
+      lue: aViser, liste: (h, def, _s, c, cat) => groupesDeLaComposition(h, def, c, cat).map((id) => ({ id, rune: ouvrageDeRuneDe(def) && c.atouts[0] })), valeur: ({ id }) => id,
+      libelle: ({ id, rune }, cat, s) => (rune && !ciblePsyLue(id, cat) ? specLabel('qualities', rune, id, cat) : libelleDuGroupe(id, cat, s)),
     }), (s, pid, cat) => composee(s, pid, aViser, cat)?.c.cibles.groupId ?? null),
     // DPG 34 l.271
     phrase: (s, pid, cat): Reglage => {

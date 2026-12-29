@@ -18,6 +18,13 @@ const LIBELLES_DES_MATIERES_D_OBJET = { ...LIBELLES_DES_MATIERES, verre: 'verre'
 /** Matière d'un objet (`trappings.matiere`). LDB 47 l.238 ; VDM 07 l.186 */
 export const matiereDObjetSchema = enumNomme(LIBELLES_DES_MATIERES_D_OBJET);
 export type MatiereDObjet = z.infer<typeof matiereDObjetSchema>;
+/** Le métal ou la gemme que cherche une rune, que nomment un objet ou un décor (`metauxEtGemmes`) et l'alliage d'une Qualité
+ *  (`capabilities.alliage`). DPG 34 l.289 */
+export const metalOuGemmeSchema = enumNomme({
+  or: 'Or', argent: 'Argent', laiton: 'Laiton', cuivre: 'Cuivre', etain: 'Étain', plomb: 'Plomb', fer: 'Fer', acier: 'Acier', gromril: 'Gromril', ithilmar: 'Ithilmar', obsinite: 'Obsinite', malepierre: 'Malepierre',
+  diamant: 'Diamant', rubis: 'Rubis', saphir: 'Saphir', opale: 'Opale', jade: 'Jade', jais: 'Jais', ambre: 'Ambre', obsidienne: 'Obsidienne',
+});
+export type MetalOuGemme = z.infer<typeof metalOuGemmeSchema>;
 /** Matière d'un objet que vise un sort (`cibleObjet`) ; `nonMetal` : toute autre que le métal ; `organique` : le cuir et la peau
  *  compris (`deLaMatiereVisee`). VDM 05 l.409 ; LDB 47 l.238 */
 export const matiereViseeSchema = enumNomme({ ...LIBELLES_DES_MATIERES_D_OBJET, nonMetal: 'autre que le métal' });

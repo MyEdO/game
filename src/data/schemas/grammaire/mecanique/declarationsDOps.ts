@@ -45,7 +45,7 @@ import {
   formuleSansTirageSchema,
   messageDeTermeDeJet,
 } from '../valeurs/formules';
-import { hitLocationSchema, matiereDObjetSchema } from '../valeurs/armure';
+import { hitLocationSchema, matiereDObjetSchema, metalOuGemmeSchema } from '../valeurs/armure';
 import { axeDuCielSchema, meteoImposeeSchema } from '../valeurs/meteo';
 import { proseNommee } from '../prose';
 import { graviteSchema, issueDuDelitSchema } from '../justice';
@@ -492,7 +492,8 @@ export const DECLARATIONS_D_OPS = {
   briseALaPlaceDeLArmure: nommerChamps(z.strictObject({ op: z.literal('briseALaPlaceDeLArmure') }), { op: { label: "opération" } }),
   /** L'objet veille : un Test de sa Compétence `skill`, à `valeur`, contre qui se faufile, et l'alerte qu'il donne empêche
    *  la Surprise de son camp ; il ne voit que les créatures vivantes de Taille `tailleMin` ou plus. Sans Test, projetée par une
-   *  aura ou une zone, elle signale quiconque y entre, et dit combien ils sont (`nombre`). ADE II 04 l.500 ; DPG 34 l.271, l.295 ; HEPG 37 l.45 */
+   *  aura ou une zone, elle signale quiconque y entre, et dit combien ils sont (`nombre`), ou le seul `metalOuGemme` qu'elle cherche
+   *  (`signalerLesMatieres`). ADE II 04 l.500 ; DPG 34 l.271, l.289, l.295 ; HEPG 37 l.45 */
   sentinelle: nommerChamps(z.strictObject({
     op: z.literal('sentinelle'),
     skill: ref('skill').optional(),
@@ -500,8 +501,9 @@ export const DECLARATIONS_D_OPS = {
     tailleMin: sizeCategorySchema,
     bruyante: z.literal(true).optional(),
     denombre: z.literal(true).optional(),
+    metalOuGemme: ouReserve(metalOuGemmeSchema, ARG_TEMPLATE).optional(),
   }).refine((o) => (o.skill === undefined) === (o.value === undefined), { message: '`skill` et `valeur` font ensemble le Test de veille', path: ['value'] })
-    .refine((o) => !(o.bruyante || o.denombre) || !o.skill, { message: '`bruyante`, `nombre` : la veille sans Test, elle seule', path: ['skill'] }), { op: { label: "opération" }, bruyante: { label: 'à grand bruit' }, denombre: { label: 'dit combien ils sont' }, skill: { label: "Compétence de veille", hint: 'Absente : aucun Test' }, value: { label: "valeur" }, tailleMin: { label: "Taille vue, au moins" } }),
+    .refine((o) => !(o.bruyante || o.denombre || o.metalOuGemme) || !o.skill, { message: '`bruyante`, `nombre`, `metalOuGemme` : la veille sans Test, elle seule', path: ['skill'] }), { op: { label: "opération" }, bruyante: { label: 'à grand bruit' }, denombre: { label: 'dit combien ils sont' }, metalOuGemme: { label: 'métal ou gemme cherché', hint: 'Signale la matière, non qui la porte', texte: { regime: 'technique' } }, skill: { label: "Compétence de veille", hint: 'Absente : aucun Test' }, value: { label: "valeur" }, tailleMin: { label: "Taille vue, au moins" } }),
   /** L'occupant de l'objet tente de prendre la main : un Test de sa Compétence `skill`, à `valeur` ; réussi, il l'a pendant `heures`,
    *  pour `sorts` Sorts au plus (`ItemInstance.emprise`, `noyau/combat/occupant.ts`). ADE II 04 l.179 */
   empriseDeLOccupant: nommerChamps(z.strictObject({
@@ -942,9 +944,12 @@ export const DECLARATIONS_D_OPS = {
   invisibleJusquAuTir: nommerChamps(z.strictObject({ op: z.literal('invisibleJusquAuTir') }), { op: { label: "opération" } }),
   /** `testInterdit` : passif, le porteur ne peut tenter aucun Test de `skill` (`peutTenter`). DPG 34 l.301 ; DSLF 019 l.19 */
   testInterdit: nommerChamps(z.strictObject({ op: z.literal('testInterdit'), skill: refOuSpec('skill'), ...CHAMPS_D_ECHEANCE }), { op: { label: "opération" }, skill: { label: "Compétence" }, ...META_D_ECHEANCE }),
-  /** `demasquerLeFaux` : passif, le porteur reconnaît la marchandise altérée et la fausse monnaie (`demasqueLeFaux`).
-   *  DPG 34 l.189 */
-  demasquerLeFaux: nommerChamps(z.strictObject({ op: z.literal('demasquerLeFaux') }), { op: { label: "opération" } }),
+  /** `serrureDuGraveur` : passif, la clé d'une serrure n'y fait rien pour le porteur, que seul le graveur de la rune ouvre à volonté
+   *  (`noyau/monde/moyensDOuverture.ts`). DPG 34 l.301 */
+  serrureDuGraveur: nommerChamps(z.strictObject({ op: z.literal('serrureDuGraveur') }), { op: { label: "opération" } }),
+  /** `demasquerLeFaux` : passif, le porteur reconnaît la marchandise altérée et la fausse monnaie (`demasqueLeFaux`) ; `procede` : il apprend
+   *  aussi le Sort de l'illusion qu'il perce (`direLesProcedes`). DPG 34 l.189 */
+  demasquerLeFaux: nommerChamps(z.strictObject({ op: z.literal('demasquerLeFaux'), procede: z.literal(true).optional() }), { op: { label: "opération" }, procede: { label: "dit le procédé de l’illusion percée" } }),
   /** `chatieLesProfanateurs` : passif, le porteur qui dépouille un mort ou lance un Sort du Domaine `domaine` prend l'État
    *  `etat` (`chatierLeProfanateur`). DPG 34 l.313 */
   chatieLesProfanateurs: nommerChamps(z.strictObject({ op: z.literal('chatieLesProfanateurs'), etat: refDEtatSchema, domain: ref('domain') }), { op: { label: "opération" }, etat: { label: "État" }, domain: { label: "Domaine" } }),
