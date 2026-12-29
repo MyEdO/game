@@ -105,7 +105,7 @@ import { arretVoulu, marcheVoulue, secoursVoulu } from './equipage';
 import { isMerScene } from '../monde/scene';
 import { appareilAuxCommandes } from '../airVoyageFlow';
 import { machineSansEmploi } from '../siegePush';
-import { aiSelectLoadout } from './pieces';
+import { panoplieDeLIA } from './pieces';
 
 
 /** Une frappe pilotée armée tient le tour jusqu'à son ouverture. Une frappe parquée se réarme à la reprise. */
@@ -546,6 +546,7 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
   if (combatAdvanceBlocked(get())) return;
   // Sélection de loadout (avant de bâtir l'entrée IA) : dégaine l'arme à distance hors de portée de mêlée,
   // l'arme de mêlée au contact — pour que `buildAiInput` voie le bon `weapons` (le tireur tire sa fronde).
-  aiSelectLoadout(get, set, moi, get().battle!);
+  const panoplie = panoplieDeLIA(get, moi, get().battle!);
+  if (panoplie) jouerSousLePiloteIA(get, moi, (a) => a.prendreLaPanoplie(moi.id, panoplie));
   deciderLeTour(get, set, moi);
 }

@@ -72,9 +72,8 @@ import { formeResolue, type SourceDeForme } from '../engine/items/apparence';
 import { isWearable } from '../engine/items/port';
 import { itemLabel } from '../engine/items/don';
 import { unitesDeLObjet } from '../engine/items/inventaire';
-import { libelleMunitionRequise, loadedAmmo } from '../engine/items/munitions';
+import { compteSesMunitions, libelleMunitionRequise, loadedAmmo } from '../engine/items/munitions';
 import { trappingDuCatalogue } from '../engine/items/naissance';
-import { tireSesMunitions } from '../engine/relations';
 import { commandementsDe, culteDe, gardesDesCommandements, penitencesDe } from '../engine/magic';
 import { acteRouvertLe } from '../engine/actesReconnus';
 import { effetsAPenitence } from '../engine/conditions';
@@ -131,7 +130,7 @@ export interface TalentDeLaFiche extends Renvoyable, RefDesignee { fois: number;
 /** Une arme tenue, puis rangée dans un autre de ses sets (`armesDuCombattant`, MyEdO/game#5817) : son nom, la valeur du Test qui l'emploie (`attackTestOf`, à la
  *  même valeur que ses Compétences, `testValue`) et ce qu'il éprouve (`teste`, porté par `caracteristique`), les Augmentations qui y comptent (`avances`, `skillBaseValue`), les `modificateurs` qu'elle compte (`testValueParts`), son profil pour son porteur (`profilDArme`), ses Atouts et Défauts
  *  (`resolveQualities`) et son icône (`iconeDeLObjet`) ; l'arme désignée par son identité de catalogue (`trappingId`,
- *  sinon `builtinId`), l'objet qu'elle est (`uid`, `null` : une arme naturelle), et la munition qu'il lui faut et que n'a pas qui tire les siennes (`tireSesMunitions`). */
+ *  sinon `builtinId`), l'objet qu'elle est (`uid`, `null` : une arme naturelle), et la munition qu'il lui faut et que n'a pas qui les compte (`compteSesMunitions`). */
 export interface ArmeDeLaFiche extends Renvoyable { uid: string | null; valeur: number; teste: TestDesigne; caracteristique: CharKey; avances: number; modificateurs: ModificateurDeLaFiche[]; profil: ProfilDArme; qualites: Renvoyable[]; icone: string; munitionManquante: NomDeDonnee | null }
 
 /** Les Points d'Armure effectifs d'une localisation qui en porte (`effectiveArmourAt`) : la localisation, son id et son
@@ -520,7 +519,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
       ...renvoyable('trappings', w.trappingId ?? w.builtinId, w.label, cat), uid: w.uid ?? null, valeur: testValue(c, teste, undefined, cat), teste, caracteristique, avances: skillBaseValue(c, teste, cat) - effectiveChar(c, caracteristique, cat), modificateurs: testValueParts(c, teste, undefined, cat).map((l) => ({ libelle: l.label, valeur: l.value })), profil: profilDArme(w, force, cat),
       qualites: qualitesDeLaFiche(c, w, cat),
       icone: iconeDeLObjet(w, cat),
-      munitionManquante: w.type === 'distance' && tireSesMunitions(c) && !loadedAmmo(objets, c, w, cat) ? libelleMunitionRequise(objets, w, cat) ?? null : null,
+      munitionManquante: w.type === 'distance' && compteSesMunitions(objets, c, w, cat) && !loadedAmmo(objets, c, w, cat) ? libelleMunitionRequise(objets, w, cat) ?? null : null,
     })),
     ...(isVehicle(c) ? { pieces: piecesDeLaCoque(c, cat) } : {}),
     armure: LOCALISATIONS_DE_COUP.flatMap((l) => {

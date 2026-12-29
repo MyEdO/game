@@ -68,7 +68,7 @@ import { actorIn, autresDuLien, inBattleId, porteurParId, possessionEnJeu, renco
 import { estLieeAuMaitre, partageLaVie } from '../../engine/possession';
 import { detruireLaPossession } from '../possessionsFlow';
 import { garanti } from '../../lib/garanti';
-import { campOf, effectivelyHostile, tireSesMunitions } from '../../engine/relations';
+import { campOf, effectivelyHostile } from '../../engine/relations';
 import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
 import { weaponWithAmmo, loadedAmmo } from '../../engine/items/munitions';
 import { blessuresDeCritiqueEnMoins, damageArmour, deviatableArmourAt, casserLaPieceBaclee } from '../../engine/items/usure';
@@ -1046,7 +1046,7 @@ export function battleAreaTargets(get: Get<JeuAvecCatalogue>): (qualite: Resolve
 /** Rayon (cases) de l'aire d'une pièce indirecte servie par `gunner` (munition CHARGÉE prise en compte —
  *  l'Explosion vient de la bombe), à l'échelle de la scène. Sert à dimensionner le placeur de case. */
 export function siegeBlastRadiusTiles(resolveTrapping: TrappingResolver, gunner: Combatant, weapon: Weapon, scene: Scene | null, cat: Catalogue = catalogueDuProcessus()): number {
-  const ammo = tireSesMunitions(gunner) ? loadedAmmo(resolveTrapping, gunner, weapon, cat) : undefined;
+  const ammo = loadedAmmo(resolveTrapping, gunner, weapon, cat);
   const eff = ammo ? weaponWithAmmo(weapon, ammo, cat) : weapon;
   return Math.max(0, ...resolveQualities(eff, cat).filter((r) => r.caps?.explosion || r.caps?.areaFire).map((r) => blastRadiusTiles(r, echelleDe(scene))));
 }

@@ -1,7 +1,7 @@
 /** Les gestes d'attaque. */
 import type { Get, Set } from '../../flowTypes';
 import type { FabriqueDuNoyau } from '../../machinerieDuNoyau';
-import { activeCombatant, firedWeapon, refusDuDetourne, refusDuLargage } from '../arme';
+import { activeCombatant, refusDuDetourne, refusDuLargage } from '../arme';
 import {
   adversairesADesarmer,
   attaqueImmediate,
@@ -16,7 +16,7 @@ import {
   startDesarmer,
   startDistraire,
 } from '../../combatManeuvers';
-import { motifDeSeparation, posteDeLaBataille } from '../../monde/shipPostes';
+import { posteDeLaBataille } from '../../monde/shipPostes';
 import { agressionDe, franchirLaPorte } from '../../infraction';
 import { portDe } from '../../../engine/actesReconnus';
 import { changerDePiece } from '../pieces';
@@ -35,10 +35,7 @@ import { frenesieMaitrisee, hasBattement, hasDesarmer } from '../../../engine/co
 import { attaqueEnCours, declarerSurLOffre } from '../attaqueEnCours';
 import { preemptShooterIds } from '../../targeting';
 import { inBattleId } from '../../monde/combatants';
-import { cibleDegagee, makeLosMemo, pointDeVueDe } from '../../monde/lineOfSight';
-import { dataLabel } from '../../../data/schemas/dataLabel';
-import { inFiringBand } from '../oups';
-import { horsDuTirEnSelle } from '../../mount';
+import { refusDuTirRapide } from '../tirsPreventifs';
 import type { AttaqueDue } from '../../pendings/attaque';
 import { coupEnCours, withArmedStance } from '../defense';
 import { ciblesDuBalayage, frapperDeLaSeconde, openAttackCascade } from '../attaque';
@@ -172,21 +169,10 @@ export function gestesDAttaque(get: Get, set: Set) {
       const hero = garanti(inBattleId(battle, heroId), heroId, 'tireur');
       const target = inBattleId(battle, targetId);
       if (!target || !peutPrendrePourCible(hero, target, get().catalogue)) return;
-      const detourne = refusDuDetourne(get, hero, target); // LDB 09 l.219
-      if (detourne) return void refuserGeste(get, set, detourne);
-      // Cible VALIDE seulement (arme à distance + bande de portée + Ligne de Vue) — sinon on N'OUVRE PAS la
-      // modale (le tir résolu hors-tour heurterait la cascade). Le refus se DIT au point du geste
-      // (`refusVisible`) : le survol, lui, ne montre plus rien sur une cible invalide (arbitrage 2026-08-24).
-      const scene = get().scene;
-      const weapon = firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), scene, hero, target, undefined, battle.combatants, undefined, undefined, get().catalogue);
-      const separation = motifDeSeparation(battle.combatants, hero, target, get().catalogue, weapon.uid);
-      if (separation) return void refuserGeste(get, set, { motif: separation });
-      const blocked = !!(hero.pos && target.pos && scene) && !cibleDegagee(scene, pointDeVueDe(hero, hero.pos), target, makeLosMemo(scene, voileDuLieu(get(), hero), get().catalogue).clear, get().catalogue);
-      // Chaque cause dit LA SIENNE : une cible hors de portée n'annonce pas un mur qui n'existe pas.
-      if (weapon.type !== 'distance') return void refuserGeste(get, set, { motif: 'tirArmeDeMelee', arme: dataLabel(weapon.label) });
-      if (!inFiringBand(objetDuNarratif(get().campaignNarratif, get().catalogue), scene, hero, target, weapon, get().catalogue)) return void refuserGeste(get, set, { motif: 'cibleHorsDePortee' });
-      if (blocked) return void refuserGeste(get, set, { motif: 'ligneDeVueMasquee' });
-      if (horsDuTirEnSelle(get(), battle, hero, target, weapon, get().catalogue)) return void refuserGeste(get, set, { motif: 'horsDuTirEnSelle', arme: dataLabel(weapon.label) }); // AA 09 l.40
+      // Cible VALIDE seulement — sinon on N'OUVRE PAS la modale (le tir résolu hors-tour heurterait la cascade). Le refus se
+      // DIT au point du geste (`refusVisible`) : le survol, lui, ne montre plus rien sur une cible invalide (arbitrage 2026-08-24).
+      const refus = refusDuTirRapide(get, hero, target);
+      if (refus) return void refuserGeste(get, set, refus);
       const tir: AttaqueDue = { attackerId: hero.id, targetId: target.id, location: null, result: null, interrupt: true, tirImmobile: true };
       if (!franchirLaPorte(get, set, hero, atteintsDeLAttaque(get, withArmedStance(get, tir)).map(agressionDe), { verbe: 'declencherLeTirPreventif', args: [heroId, targetId] })) return;
       // Le tir se résout par l'étape d'attaque du tireur, qui n'est pas l'actif : `AttaqueDue.interrupt` l'applique sans

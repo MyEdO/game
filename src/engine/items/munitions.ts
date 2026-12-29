@@ -16,6 +16,8 @@ import { memoParIdentite } from '../../lib/memoParIdentite';
 import { loadRegister, chambrePleine, weaponLoaded } from '../weaponLoad';
 import type { WeaponLoadState } from '../weaponLoad';
 import { dataLabel } from '../../data/schemas/dataLabel';
+import { estUnHeros } from '../relations';
+import { profilDuPorteur } from '../statblock';
 import { ficheDObjetPorte } from './naissance';
 import { objetAuProfilEffectif } from './profilEffectif';
 
@@ -110,6 +112,17 @@ function qualitesHorsArme(munition: { trappingId?: string }, arme: ArmePourMunit
   const qualites = entreeDe('trappings', munition.trappingId, cat)?.qualitesHorsArme;
   if (!qualites || arme.defaultAmmo === munition.trappingId) return [];
   return entreeDe('trappings', arme.trappingId, cat)?.munitions?.some((id) => id === munition.trappingId) ? [] : qualites.map(qualityInstance);
+}
+
+/** `c` compte-t-il les munitions de son `arme` : un héros toujours ; une fiche, quand son profil ou le coffre de la pièce qu'elle
+ *  sert en note qui la chargent, le Trait À distance n'en demandant pas. LDB 85 l.9 ; MyEdO/game#7417 */
+export function compteSesMunitions(resolveTrapping: TrappingResolver, c: Combatant, arme: Weapon, cat: Catalogue): boolean {
+  if (estUnHeros(c)) return true;
+  if (c.mannedPoste?.item.uid === arme.uid) return c.mannedPoste?.ammo !== undefined;
+  return (profilDuPorteur(c.porteurDeFiche, cat)?.trappings ?? []).some((r) => {
+    const objet = 'id' in r ? resolveTrapping(r.id) : undefined;
+    return objet?.categorie === 'ammunition' && chargeLArme(resolveTrapping, { trappingId: objet.id, subType: objet.subType?.id }, arme, cat);
+  });
 }
 
 /** Munitions disponibles : le coffre de la pièce servie, puis l'inventaire du porteur. MDG 12 l.412-426 */

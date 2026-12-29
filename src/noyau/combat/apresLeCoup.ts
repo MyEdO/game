@@ -114,6 +114,11 @@ export function jouerLApresCoup(get: Get, set: SetFn, queue: QueueDuCoup): boole
         break;
       }
       case 'suite': {
+        // Un dé du coup repris pendant qu'un autre coup tient la main : sa suite attend la fermeture. LDB 85 l.41-43
+        if (coupEnCours(get())) {
+          confierLaSuite(set, [{ verbe: 'apresCoup', queue: { ...q, depuis: 'suite' } }]);
+          return true;
+        }
         const avant = comptePorteursDeSuite(get());
         const suspendu = jouerLaSuiteDuCoup(get, set, attacker, target, q);
         reconcilierLOffre(get, set, attacker);

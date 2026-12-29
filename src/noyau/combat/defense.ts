@@ -22,7 +22,7 @@ import { isInanimate } from '../../engine/structures';
 import { auContactDeLaSerie, inBattleId, porteurParId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import type { QualityCapabilities } from '../../data/schemas/defs/objets/qualities';
-import { tireSesMunitions } from '../../engine/relations';
+import { choisitSaPostureDeTir } from '../../engine/relations';
 import { objetSourceDeLArme } from '../../engine/weaponLoad';
 import { objetTenu } from '../../engine/items/gabarit';
 import { mainLibrePour } from '../../engine/items/reception';
@@ -344,7 +344,7 @@ export function openSurfacedDefense(get: Get, set: SetFn, attacker: Combatant, t
  * `weapon` = l'arme d'UN tir précis (fenêtre de jet) ; absente, la question est celle de l'ARSENAL
  * (la console arme la posture avant toute cible). */
 export function heldGroundStanceBlock(battle: BattleState, c: Combatant, echelle: Echelle, weapon?: Weapon, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  if (!tireSesMunitions(c)) return { motif: 'stanceHeroOnlyHold' };
+  if (!choisitSaPostureDeTir(c)) return { motif: 'stanceHeroOnlyHold' };
   const tir = weapon ? weapon.type === 'distance' : c.weapons.some((w) => w.type === 'distance');
   if (!tir) return { motif: weapon ? 'stanceNotAShot' : 'noRangedWeapon' };
   if (entreeDe('regles', 'tir-en-mouvement', cat)?.avantLeTir) return { motif: 'stanceSansObjet' };
@@ -358,7 +358,7 @@ export function heldGroundStanceBlock(battle: BattleState, c: Combatant, echelle
  * (`engagesDuTirDansLaMelee` non vide). `target` absente = question de contexte (la console arme avant toute cible) :
  * une telle cible suffit. LDB 14 l.106 ; LDB 14 l.116 ; CRB 036 l.199 ; CRB 036 l.205 */
 export function intoCrowdStanceBlock(scene: Scene | null, battle: BattleState, c: Combatant, weapon: Weapon | undefined = undefined, target: Combatant | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  if (!tireSesMunitions(c)) return { motif: 'stanceHeroOnlyCrowd' };
+  if (!choisitSaPostureDeTir(c)) return { motif: 'stanceHeroOnlyCrowd' };
   const tir = weapon ? weapon.type === 'distance' : c.weapons.some((w) => w.type === 'distance');
   if (!tir) return { motif: weapon ? 'stanceNotAShot' : 'noRangedWeapon' };
   const serre = (t: Combatant) => !!crowdMod(crowdEligible(scene, battle, c, t, cat).length, cat) || engagesDuTirDansLaMelee(battle, c, t, cat).length > 0;

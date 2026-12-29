@@ -1453,8 +1453,6 @@ describe('#1508 — angles morts du scan, mesurés (alias local, appel par objet
       'src/noyau/combat/suiteDuCoup.ts jouerLesTirsDeBordee',
       'src/noyau/combat/suiteDuCoup.ts resumeCleaveChain',
       'src/noyau/combat/suiteDuCoup.ts runCleaveChain',
-      'src/noyau/combat/tirsPreventifs.ts jouerLeTirRapide',
-      'src/noyau/combat/tirsPreventifs.ts runPreemptShots',
       'src/noyau/rompreLeContact.ts porterLeCoupDansLeDos',
     ]);
   });

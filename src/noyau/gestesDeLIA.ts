@@ -961,7 +961,7 @@ export const CLASSEMENT: Readonly<Record<ActionId, Classement>> = {
   'fin-de-tour': { decision: 'advanceTurn' },
   'debut-de-round': { horsDeLIA: 'le quorum des sièges' },
   pause: { horsDeLIA: 'la demande d’un siège' },
-  panoplie: { decision: 'aiSelectLoadout' },
+  panoplie: { decision: 'panoplieDeLIA' },
   'fin-balayage': SORTIE_DE_FENETRE,
   'renoncement-frappe': SORTIE_DE_FENETRE,
   'validation-surincantation': SORTIE_DE_FENETRE,
