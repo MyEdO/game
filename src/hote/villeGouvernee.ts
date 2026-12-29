@@ -21,7 +21,7 @@ import type { TenueAuCommerce } from './commerce';
 import { auServiceOuvert, type CompteDuDomaine, type DomaineEnScene, type FigureDuDomaine, type ServiceDuDomaine } from './domaineEnScene';
 import { boutonDuNoyau, choix, entite, ligne, puce, type Bouton } from './elements';
 import { figurant } from './figurants';
-import { habitants, sousDuLieu } from './lieuTenu';
+import { chantierDebout, habitants, sousDuLieu } from './lieuTenu';
 import { combattantDeLEcran } from './projection';
 
 type Partie = Jeu & { readonly catalogue?: Catalogue };
@@ -52,6 +52,7 @@ function effets({ cout, effets: e, sinon, oppose }: Issue): string {
     e?.corvee ? t('ecran.gouverner.corvee') : null,
     e?.portes ? t(e.portes.fouille ? 'ecran.gouverner.fouille' : 'ecran.gouverner.passage') : null,
     e?.rues ? t(`ecran.gouverner.rues.${e.rues}`) : null,
+    e?.construit ? t('ecran.gouverner.construit', { nom: e.construit.nom, n: e.construit.jours }) : null,
   ];
   return enSuite([...(dits.some((x) => x !== null) ? dits : [t(sinon ? 'ecran.gouverner.sinon' : 'ecran.gouverner.sansEffet')]), oppose && t('ecran.gouverner.oppose', { nom: oppose })]);
 }
@@ -152,6 +153,7 @@ function laVille({ ville: x }: Ville, geste: Geste): ServiceDuDomaine {
     guet: [x.corvee ? t('ecran.gouverner.miliceAuTravail') : t('ecran.gouverner.auPoste'), hommes],
     portes: [t('ecran.gouverner.marchandises'), t(x.fouille ? 'ecran.gouverner.fouillees' : 'ecran.gouverner.libres')],
     rues: [ouvriers, t(`ecran.gouverner.soin.${x.rues.soin}`)],
+    construit: x.chantier ? [x.chantier.nom, enJours(x.chantier.jours - x.chantier.faits)] : ['', t('ecran.gouverner.sansChantier')],
   };
   const [detail, valeur] = etat[regle?.touche ?? 'impot'];
   return {
@@ -159,6 +161,7 @@ function laVille({ ville: x }: Ville, geste: Geste): ServiceDuDomaine {
       ...x.humeurs.slice(0, 1).map(habitants),
       { id: 'guet', nom: t('ecran.lieuTenu.lePoste.guet'), sous: hommes, figures: [0, 1, 2].map((k) => figurant('carriere', 'garde', k)), tenu: null, mesure: x.guet.complet === null ? null : { nom: t('ecran.gouverner.auPoste'), dit: hommes, jauge: [x.guet.hommes, x.guet.complet] } },
       { id: 'rues', nom: t('ecran.gouverner.lesRues'), sous: enSuite([t(`ecran.gouverner.soin.${x.rues.soin}`), ouvriers]), figures: OUVRIERS.map((c) => figurant('carriere', c, 'rues')), tenu: null },
+      ...(x.chantier ? [chantierDebout(x.chantier)] : []),
     ],
     comptes: [
       { id: 'caisse', nom: t('ecran.gouverner.laCaisse'), valeur: argent(x.caisse) }, { id: 'entrees', nom: t('ecran.gouverner.impots'), valeur: `+${argent(x.recettes)}`, sous: t('ecran.lieuTenu.cetteSemaine') },

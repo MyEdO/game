@@ -1,6 +1,6 @@
 /**
- * LE LIEU À TENIR EN SCÈNE (MyEdO/game#7672 ; MyEdO/game#7801) : les hommes, les travaux de défense, les chefs et les habitants du lieu où
- * se tient le groupe (`DomaineEnScene`). Ce que le joueur y prépare est tenu par sa page (`TenueAuCommerce`) et jugé par le noyau
+ * LE LIEU À TENIR EN SCÈNE (MyEdO/game#7672 ; MyEdO/game#7801) : les hommes, les travaux de défense, les constructions, les chefs et les
+ * habitants du lieu où se tient le groupe (`DomaineEnScene`). Ce que le joueur y prépare est tenu par sa page (`TenueAuCommerce`) et jugé par le noyau
  * (`lieuTenuEnVue`). Lecteur PUR.
  */
 import {
@@ -8,6 +8,7 @@ import {
   formatDice,
   formatEffetSigne,
   formatMoney,
+  fromBrass,
   humanizeRefus,
   lieuTenuEnVue,
   type Catalogue,
@@ -29,7 +30,7 @@ import {
   type ServiceDuDomaine,
   type Voie,
 } from './domaineEnScene';
-import { boutonDuNoyau, choix, entite, ligne, puce, type Bouton } from './elements';
+import { boutonDuNoyau, choix, entite, ligne, puce, type Bouton, type Ligne } from './elements';
 import { figurant, foule } from './figurants';
 import { combattantDeLEcran } from './projection';
 
@@ -40,7 +41,7 @@ type Troupe = Lieu['auLieu'][number];
 type Fermable = Lieu['indemniser'];
 
 const nombre = (n: number) => n.toLocaleString('fr');
-const compte = (cle: 'hommes' | 'jours' | 'aFaire', n: number) => t(`ecran.lieuTenu.${cle}`, { n: nombre(n), s: pluriel(n) });
+const compte = (cle: 'hommes' | 'jours' | 'aFaire' | 'nBaties', n: number) => t(`ecran.lieuTenu.${cle}`, { n: nombre(n), s: pluriel(n) });
 /** Le nom d'une faction en tête d'une fiche, sans son article. */
 export const sansArticle = (nom: string) => enTete(nom.replace(/^(?:L['’]|Les? |La )/u, ''));
 const suite = (...dits: (string | null | undefined | false)[]) => dits.filter(Boolean).join(t('ecran.separateur'));
@@ -58,14 +59,15 @@ export function tenirEnScene(etat: Partie, tenue: TenueAuCommerce): DomaineEnSce
   /** Le geste `g` en bouton, ce qui le ferme dit au nom du groupe. */
   const geste: Geste = (id, libelle, g, refus) =>
     ({ ...boutonDuNoyau(id, { ...g, libelle }, cat), refus: g.refus && (g.refus.motif === 'lieuNonCommande' ? t('ecran.lieuTenu.nonCommande') : refus ?? humanizeRefus(g.refus, cat)) });
-  const { travaux, commandement, commandes } = lieu;
+  const { travaux, constructions, commandement, commandes } = lieu;
   return auServiceOuvert({ titre: dire('ecran.lieuTenu.titre', { lieu: lieu.nom }), faits: [
     sousDuLieu(lieu), commandes.length ? t('ecran.lieuTenu.commande', { postes: listeEt(commandes.map((p) => t(`tour.poste.${p}`))), lieu: lieu.nom })
       : lieu.enPropre ? dire('ecran.lieuTenu.tient', { lieu: lieu.nom })
         : lieu.tenant ? t('ecran.lieuTenu.tenant', { tenant: lieu.tenant }) : t('ecran.lieuTenu.sansTenant'),
   ] }, [
-    { id: 'hommes', nom: t('ecran.lieuTenu.service.hommes'), contenu: () => lesHommes(lieu, geste) },
+    ...(lieu.postes.length || lieu.enRang.length ? [{ id: 'hommes', nom: t('ecran.lieuTenu.service.hommes'), contenu: () => lesHommes(lieu, geste) }] : []),
     ...(travaux ? [{ id: 'travaux', nom: t('ecran.lieuTenu.service.travaux'), contenu: () => lesTravaux(lieu, travaux, geste) }] : []),
+    ...(constructions ? [{ id: 'constructions', nom: t('ecran.lieuTenu.service.constructions'), contenu: () => lesConstructions(lieu, constructions, tenue, geste) }] : []),
     ...(commandement ? [{ id: 'chefs', nom: t('ecran.lieuTenu.service.chefs'), contenu: () => lesChefs(etat, commandement, geste, cat) }] : []),
     { id: 'habitants', nom: t('ecran.lieuTenu.service.habitants'), contenu: () => lesHabitants(lieu, geste) },
   ], tenue.service);
@@ -81,6 +83,10 @@ const nomDeTroupe = (x: Troupe, toutes: readonly Troupe[]): string => (toutes.fi
 const chefDit = ({ poste, chef }: Poste) => (poste === 'milice' ? t('ecran.lieuTenu.miliceAuLieu') : chef ? chef.nom ?? t('ecran.lieuTenu.sansChef') : t(`ecran.lieuTenu.metier.${poste}`));
 /** Ce que ses défenses vaudront au lieu assiégé. */
 const auSiege = ({ travaux }: Lieu): CompteDuDomaine[] => (travaux ? [{ id: 'siege', nom: t('ecran.lieuTenu.puissance'), valeur: avecSigne(travaux.puissance), sous: t('ecran.lieuTenu.auSiege') }] : []);
+
+/** Ce que la garnison du lieu ne touche pas de sa solde. ADE II 08 l.55-56 */
+const soldeDue = ({ solde }: Lieu): Ligne[] => (solde === null ? []
+  : [ligne('avis/solde', solde === 'demie' ? t('ecran.lieuTenu.soldeDemie') : t('ecran.lieuTenu.soldeImpayee', { n: nombre(solde.impayee), s: pluriel(solde.impayee) }), 'alerte')]);
 
 /** Les troupes du lieu et celles des rangs, ce qu'on en mobilise ou qu'on y laisse, et ce que la solde y gagne. */
 function lesHommes(lieu: Lieu, geste: Geste): ServiceDuDomaine {
@@ -107,11 +113,11 @@ function lesHommes(lieu: Lieu, geste: Geste): ServiceDuDomaine {
     feuille: {
       titre: choisie ? nomDe(choisie) : t('ecran.lieuTenu.lesHommes'), sous: poste ? t(`ecran.lieuTenu.metier.${poste.poste}`) : choisie ? t('ecran.lieuTenu.avecVous') : '',
       scores: poste ? [{ nom: t('ecran.lieuTenu.auPoste'), valeur: nombre(poste.hommes) }, { nom: t('ecran.lieuTenu.auxTravaux'), valeur: nombre(poste.auTravail) }, { nom: t('ecran.lieuTenu.aRemplacer'), valeur: nombre(poste.morts) }] : [],
-      blocs: m && lieu.commande ? [
+      blocs: [...soldeDue(lieu), ...(m && lieu.commande ? [
         curseur('hommes', t(m.troupe.enRang ? 'ecran.lieuTenu.aLaisser' : 'ecran.lieuTenu.aMobiliser'), [m.hommes, 1, m.max], { type: PREPARER, args: ['hommes'] }),
         ...(m.troupe.enRang ? [] : [puce('reste', t(`ecran.lieuTenu.restent.${m.troupe.homme.poste}`), nombre(m.restent))]),
         ...(m.solde ? [puce('solde', t('ecran.lieuTenu.solde'), formatMoney(m.solde.total), t('ecran.lieuTenu.soldeDe', { n: nombre(m.hommes), prix: formatMoney(m.solde.parHomme) }))] : []),
-      ] : [],
+      ] : [])],
       gestes: choisie?.enRang ? gestes.reverse() : gestes, note: lieu.commande ? t('ecran.lieuTenu.noteDesHommes') : undefined,
     },
   };
@@ -145,6 +151,54 @@ function lesTravaux(lieu: Lieu, x: NonNullable<Lieu['travaux']>, geste: Geste): 
         ...(x.max > 0 ? [curseur('hommes', t('ecran.lieuTenu.auTravail'), [x.hommes, 0, x.max], { type: PREPARER, args: ['hommes'] })] : []),
         ...(x.jours === null ? [] : [puce('fin', t('ecran.lieuTenu.finiDans'), compte('jours', x.jours), compte('hommes', x.equipe))]),
       ],
+    },
+  };
+}
+
+type Constructions = NonNullable<Lieu['constructions']>;
+type Construction = Constructions['debout'][number];
+const argent = (sous: number) => formatMoney(fromBrass(Math.abs(sous)));
+
+/** Ce que la construction `c` fait au lieu. */
+const faitAuLieu = (c: Construction): string => suite(
+  c.clos && t('ecran.lieuTenu.ferme'), c.puissance > 0 && t('ecran.lieuTenu.renforce', { puissance: avecSigne(c.puissance) }),
+  c.hommes && t('ecran.lieuTenu.enrole', { n: nombre(c.hommes.nombre), poste: t(`ecran.lieuTenu.poste.${c.hommes.poste}`) }),
+  c.revenu !== 0 && t(c.revenu > 0 ? 'ecran.lieuTenu.rapporte' : 'ecran.lieuTenu.coute', { prix: argent(c.revenu) }),
+  c.humeur && t('ecran.lieuTenu.plait', { jauge: c.humeur.jauge, effet: formatEffetSigne(c.humeur.effet) }),
+  c.vivres > 0 && t('ecran.lieuTenu.stocke', { n: nombre(c.vivres) }), c.produit && t('ecran.lieuTenu.produit', { nom: c.produit }),
+);
+
+/** Le chantier `c` d'un lieu, à ce qu'il en reste. */
+export const chantierDebout = (c: { nom: string; faits: number; jours: number } | null): FigureDuDomaine => ({
+  id: 'chantier', nom: t('ecran.lieuTenu.leChantier'), sous: c?.nom ?? t('ecran.lieuTenu.sansChantier'), figures: c ? BATISSEURS.map((x, k) => figurant('carriere', x, k)) : [], tenu: null,
+  mesure: c && { nom: t('ecran.lieuTenu.finiDans'), dit: compte('jours', c.jours - c.faits), jauge: [c.faits, c.jours] },
+});
+
+/** Ce que l'on bâtit, par ce qu'il sert. */
+const FAMILLES = ['argent', 'defense', 'habitants'] as const;
+/** Le chantier du lieu et ce qu'on y a bâti ; à qui le tient, ce qu'il peut y bâtir, par ce qu'il y sert. MyEdO/game#6075 */
+function lesConstructions(lieu: Lieu, { chantier, debout, offres }: Constructions, { choisi, voie }: TenueAuCommerce, geste: Geste): ServiceDuDomaine {
+  const somme = (cle: 'revenu' | 'vivres' | 'puissance') => debout.reduce((n, c) => n + c[cle], 0);
+  const [revenu, vivres, puissance] = [somme('revenu'), somme('vivres'), somme('puissance')];
+  const familles = FAMILLES.map((sert) => ({ sert, siennes: (offres ?? []).filter((o) => o.sert === sert) })).filter((f) => f.siennes.length > 0);
+  const vue = familles.find((f) => choisi === `sert/${f.sert}`) ?? familles[0];
+  const prise = vue?.siennes.find((o) => o.id === voie && o.refus === null) ?? vue?.siennes.find((o) => o.refus === null);
+  return {
+    debout: [chantierDebout(chantier), ...lieu.humeurs.slice(0, 1).map(habitants)],
+    comptes: [
+      { id: 'debout', nom: t('ecran.lieuTenu.debout'), valeur: nombre(debout.length), sous: debout.map((c) => c.nom).join(', ') },
+      ...(revenu ? [{ id: 'revenu', nom: t('ecran.lieuTenu.revenuDesConstructions'), valeur: `${revenu > 0 ? '+' : '−'}${argent(revenu)}` }] : []),
+      ...(vivres ? [{ id: 'vivres', nom: t('ecran.lieuTenu.vivresAuSiege'), valeur: compte('jours', vivres) }] : []),
+      ...(puissance ? [{ id: 'puissance', nom: t('ecran.lieuTenu.puissance'), valeur: avecSigne(puissance), sous: t('ecran.lieuTenu.auSiege') }] : []),
+    ],
+    feuille: {
+      titre: t('ecran.lieuTenu.service.constructions'), sous: offres ? t('ecran.lieuTenu.unChantier') : compte('nBaties', debout.length),
+      sujets: familles.map(({ sert }) => ({ id: `sert/${sert}`, nom: t(`ecran.lieuTenu.sert.${sert}`), tenu: sert === vue!.sert })),
+      blocs: vue ? [choix('voies', t('ecran.lieuTenu.aBatir'), vue.siennes.map((o): Bouton => {
+        const effets = suite(compte('jours', o.jours), faitAuLieu(o));
+        return { ...geste(o.id, o.nom, o), page: entite(o.id, o.nom, []), presse: o === prise, exige: effets, detail: effets, prix: argent(o.prix) };
+      }))] : debout.map((c) => ligne(`bati/${c.id}`, suite(c.nom, faitAuLieu(c)))),
+      gestes: prise ? [geste('batir', t('ecran.lieuTenu.batir', { nom: prise.nom }), prise)] : [], note: offres ? t('ecran.lieuTenu.noteDesConstructions') : undefined,
     },
   };
 }
@@ -213,6 +267,8 @@ function lesChefs(etat: Partie, { chefs, vu, prendre, quitter }: Commandement, g
   };
 }
 
+/** Ceux qui bâtissent. */
+const BATISSEURS = ['artisan', 'villageois', 'artisan'] as const;
 /** Les gens du lieu, à leur carrière. */
 const GENS = ['bourgeois', 'artisan', 'villageois', 'marchand', 'nonne'] as const;
 /** Les habitants d'un lieu, debout, à leur humeur `h`. */

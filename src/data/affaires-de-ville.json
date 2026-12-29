@@ -205,6 +205,27 @@
         }
       },
       {
+        "id": "batir-pour-la-ville",
+        "label": "Bâtir pour les marchands",
+        "themes": {
+          "commerce": 2,
+          "etrangers": 1
+        },
+        "effects": {
+          "construit": "commerce"
+        }
+      },
+      {
+        "id": "fortifier-la-ville",
+        "label": "Fortifier la ville",
+        "themes": {
+          "defense": 2
+        },
+        "effects": {
+          "construit": "defense"
+        }
+      },
+      {
         "id": "renforcer-le-guet",
         "label": "Renforcer le Guet",
         "themes": {
@@ -625,6 +646,72 @@
       "book": "middenheim",
       "page": 104,
       "note": "MCLB 02 l.2304"
+    }
+  },
+  {
+    "id": "regler-les-chantiers",
+    "type": "affaires-de-ville",
+    "label": "Un chantier",
+    "delai": 8,
+    "repos": 0,
+    "issues": [
+      {
+        "id": "batir-pour-le-commerce",
+        "label": "Bâtir pour les marchands",
+        "themes": {
+          "commerce": 2,
+          "etrangers": 1
+        },
+        "effects": {
+          "construit": "commerce"
+        }
+      },
+      {
+        "id": "batir-pour-la-defense",
+        "label": "Bâtir pour la défense",
+        "themes": {
+          "defense": 2
+        },
+        "effects": {
+          "construit": "defense"
+        }
+      },
+      {
+        "id": "batir-pour-les-humbles",
+        "label": "Bâtir pour les humbles",
+        "themes": {
+          "humbles": 2
+        },
+        "effects": {
+          "construit": "humbles"
+        }
+      },
+      {
+        "id": "batir-pour-la-foi",
+        "label": "Bâtir pour les dieux",
+        "themes": {
+          "foi": 2
+        },
+        "effects": {
+          "construit": "foi"
+        }
+      },
+      {
+        "id": "ne-rien-batir",
+        "label": "Ne rien bâtir",
+        "themes": {
+          "impot": 1
+        }
+      }
+    ],
+    "sinon": {
+      "id": "ne-rien-batir"
+    },
+    "maison": "Un élu la propose ; les thèmes et le délai sont des valeurs maison révisables. Chaque décision bâtit ce qui sert le mieux son thème, au prix de cette construction.",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 16,
+      "note": "EDOC 05 l.238-240"
     }
   }
 ]

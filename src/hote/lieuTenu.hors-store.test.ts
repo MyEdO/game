@@ -13,6 +13,9 @@ import { SOLDAT, deJours, fermer, garnison, groupeDe, guet, milice, partie, seig
 import { A, B, jouerLesOps } from '../noyau/tourDeCampagne.testkit';
 import { LIGUE } from '../engine/factionsDeTest.testkit';
 import { heros } from '../noyau/herosDeRencontre.testkit';
+import { withBourseMoney } from '../engine/bourse';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { auSiege } from './geste.testkit';
 
 sousLesFactionsDeTest();
 
@@ -107,6 +110,39 @@ describe('le lieu à tenir en scène', () => {
       const hommes = page(o);
       expect(gestes(hommes)).toEqual([['Mobiliser', 'Vos compagnons ne commandent pas les hommes de ce lieu.']]);
       expect(hommes.feuille.blocs).toEqual([]);
+    });
+  });
+
+  it('la garnison que l’on ne paie plus, ou à moitié, le dit en tête de la feuille des hommes', () => {
+    const o = tenue(guet(1, garnison(10)));
+    fermer(o, () => {
+      const s = o.partie.etat();
+      const dit = (solde: object) => dits(page(o, {}, { ...s, postesDesLieux: { [A]: { solde } } } as never))[0];
+      expect([dit({ impayee: { jours: 3 } }), dit({ demie: true })]).toEqual(['La garnison n’est pas payée depuis 3 jours : elle finira par partir.', 'La garnison ne touche que la moitié de sa solde.']);
+    });
+  });
+
+  it('un village tenu sans un homme ouvre ses constructions ; une construction ordonnée s’y lit, et ferme les autres tant que dure son chantier', () => {
+    const meneur = withBourseMoney(heros('meneur', 40, []), { gold: 300, silver: 0, brass: 0 }, idsDeTest);
+    const o = partie({}, { party: [meneur], regles: { 'regie-des-lieux': true }, lieux: { [A]: { habitants: 900, taille: 2, richesse: 2 } } });
+    fermer(o, () => {
+      const groupe = { id: groupeDe(o) };
+      jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: groupe, vers: { lieu: { id: A } } } as never, { op: 'changerDeTenant', lieu: { lieu: { id: A } }, tenant: { compagnie: groupe } } as never);
+      o.partie.etat().ouvrirLeLieu();
+      const constructions = () => page(o, { service: 'constructions', choisi: 'sert/defense' });
+      expect(services(page(o))).toEqual(['Constructions', 'Les habitants']);
+      const avant = constructions();
+      expect(vus(avant)[0]).toEqual(['Le chantier', 'Rien ne s’y bâtit', 0]);
+      expect(avant.comptes![0]).toMatchObject({ nom: 'Déjà bâti', valeur: '0' });
+      expect(avant.feuille.sujets!.find((x) => x.tenu)!.nom).toBe('La défense');
+      const prise = voies(avant).find((b) => b.presse)!;
+      expect([prise.refus, gestes(avant)]).toEqual([null, [[`Bâtir : ${prise.libelle}`, null]]]);
+      expect(gestes(page(o, { service: 'constructions', choisi: 'sert/defense', voie: 'fortification' }))).toEqual([['Bâtir : Fortification', null]]);
+      auSiege(o, 'faireBatir', [groupeDe(o), 'fortification']);
+      const ouvert = constructions();
+      expect(vus(ouvert)[0]).toEqual(['Le chantier', 'Fortification', 3]);
+      expect(ouvert.debout[0].mesure).toMatchObject({ nom: 'Fini dans', dit: '20 jours' });
+      expect([new Set(voies(ouvert).map((b) => b.refus !== null)), ouvert.feuille.gestes], 'un chantier à la fois').toEqual([new Set([true]), []]);
     });
   });
 });

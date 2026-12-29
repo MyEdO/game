@@ -153,6 +153,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   stride: z.boolean().optional(),
   /** LDB 85 l.160-162 */
   autoClimb: z.boolean().optional(),
+  /** Éthéré (LDB 85), Fouissement (ZI 14), Tunnelier. MyEdO/game#6075 */
+  franchitLesMurs: z.boolean().optional(),
   /** LDB 85 l.160-162 ; LDB 15 l.55 */
   climbFullSpeed: z.boolean().optional(),
   /** MSRC 15 */
@@ -238,6 +240,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   leap: { label: 'Bond' },
   stride: { label: 'Foulée' },
   autoClimb: { label: 'Escalade automatique' },
+  franchitLesMurs: { label: 'Franchit les murs', hint: 'Il passe sous une enceinte, ou au travers : elle ne l’arrête pas à l’assaut d’une place' },
   climbFullSpeed: { label: 'Escalade à pleine vitesse' },
   noRun: { label: 'Course interdite' },
   seesInDark: { label: 'Voit dans l’obscurité comme en plein jour' },

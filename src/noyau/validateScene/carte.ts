@@ -83,6 +83,11 @@ function validerLesServices(p: ProjetValide, lieu: MapPlace, signaler: Signaler)
   }
 }
 
+/** Le plateau des enceintes bâties de la carte existe. */
+function validerLEnceinteBatie(p: ProjetValide, carte: WorldMap, signaler: Signaler): void {
+  if (carte.enceinteBatie && !p.sceneIds.has(carte.enceinteBatie.id)) signaler('carte', `Carte → scène des enceintes bâties inexistante « ${carte.enceinteBatie.id} »`);
+}
+
 function validerLeLieu(p: ProjetValide, carte: WorldMap, lieu: MapPlace, signaler: Signaler): void {
   if (!p.sceneIds.has(lieu.scene.id)) signaler(lieu.id, `Lieu « ${lieu.label} » → scène inexistante « ${lieu.scene.id} »`);
   if (lieu.assaut && !p.sceneIds.has(lieu.assaut.id)) signaler(lieu.id, `Lieu « ${lieu.label} » → scène d’assaut inexistante « ${lieu.assaut.id} »`);
@@ -142,6 +147,7 @@ function validerLesArrivees(p: ProjetValide, carte: WorldMap): void {
 export function validerLaCarte(p: ProjetValide, carte: WorldMap): void {
   const signaler: Signaler = (refId, message) => p.avis.push({ level: 'error', sceneId: carte.id, scope: 'worldMap', refId, message });
   signalerLeSchema(p, worldMapSchema, carte, carte.id, 'worldMap');
+  validerLEnceinteBatie(p, carte, signaler);
   for (const lieu of carte.places) validerLeLieu(p, carte, lieu, signaler);
   for (const r of carte.routes) validerLaRoute(p, carte, r, signaler);
   validerLesArrivees(p, carte);

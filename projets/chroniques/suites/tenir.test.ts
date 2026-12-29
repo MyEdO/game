@@ -47,3 +47,39 @@ it('le lieu d’un autre se lit ; chef de sa garnison, le groupe y lève des hom
   presser('.gs-domaine [data-touche="Échap"]');
   expect(reprise.querySelector('.gs-domaine')).toBeNull();
 }, 60000);
+
+it('seigneur d’Eilhart, bourg ouvert, le groupe y ordonne une palissade, la paie, et suit son chantier ; le lieu d’un autre montre ce qu’il a bâti (MyEdO/game#6075)', () => {
+  const stockage = stockageEnMemoire();
+  const { page, $, clic } = partieJoueurA(demarrer, 'Eilhart', stockage);
+  recruterUnPretire(page);
+  clic('[data-geste=commencer]:enabled');
+  $('[data-domaine=tenir]')!.click();
+  $('[data-commerce-service=constructions]')!.click();
+  expect($('.gs-domaine .gs-panneau h2')?.textContent, 'celui d’un autre se lit').toBe('Constructions');
+  expect($('[data-jeu*="faireBatir"]')).toBeNull();
+  page.remove();
+
+  const save = JSON.parse(stockage.getItem(SAUVEGARDE)!);
+  save.data.tenants = { ...save.data.tenants, eilhart: { compagnie: { id: save.data.compagnieDuGroupe } } };
+  const bourse = save.data.party[0].items.find((i: { trappingId?: string }) => i.trappingId === 'bourse');
+  bourse.money = { gold: 200, silver: 0, brass: 0 };
+  stockage.setItem(SAUVEGARDE, JSON.stringify(save));
+  const reprise = document.createElement('main');
+  document.body.append(reprise);
+  demarrer(reprise, stockage);
+  const lu = (sel: string) => reprise.querySelector(sel)?.textContent ?? '';
+  const presser = (sel: string) => {
+    const e = reprise.querySelector<HTMLElement>(sel);
+    expect(e, `${sel} — ${lu('.gs-domaine')}`).toBeTruthy();
+    e!.click();
+  };
+  Array.from(reprise.querySelectorAll('button')).find((b) => b.textContent?.includes('Continuer'))!.click();
+  presser('[data-domaine=tenir]');
+  presser('[data-commerce-service=constructions]');
+  presser('[data-commerce-choisi="sert/defense"]');
+  presser('[data-commerce-voie=fortification]');
+  expect(lu('.gs-domaine .gs-panneau')).toContain('enceinte');
+  presser('.gs-domaine .gs-appel[data-jeu*="faireBatir"]:enabled');
+  expect(lu('.gs-tenue'), 'le chantier est ouvert').toMatch(/Le chantierFortification.*Fini dans/u);
+  expect(reprise.querySelector('.gs-domaine [data-jeu*="faireBatir"]:enabled'), 'un chantier à la fois').toBeNull();
+}, 60000);
