@@ -121,11 +121,11 @@ const troupeDebout = (hommes: Troupe, tenue: boolean, d: DessinsDeLHote): string
   `<button type="button" class="gs-troupe" style="--hommes:${hommes.length}" data-troupe-en-scene="${esc(hommes[0].troupe!)}" aria-pressed="${tenue}"><span class="gs-foule">${hommes.map((m) => piedDeScene(m.id, undefined, d)).join('')}</span><b>${esc(nomDeTroupe(hommes))}</b><small>${esc(etatDeTroupe(hommes))}</small>${
     vieDeScene([hommes.reduce((n, m) => n + Math.max(0, m.vie[0]), 0), hommes.reduce((n, m) => n + m.vie[1], 0)])}${chargeDeTroupe(hommes)}</button>`;
 
-/** Ce que `commun` dit de qui est choisi : ses scores, sa `charge`, ce qu'il porte, son sac, ce qui le distingue ; `milieu` avant ce dernier. */
+/** Ce que `commun` dit de qui est choisi : ses scores, ce qu'il porte, sa `charge`, son sac, ce qui le distingue ; `milieu` avant ce dernier. */
 function affairesDe({ scores, porte, sac, distingue }: CommunDesMembres, charge: string, mots: (typeof MOTS)['un'], milieu: string, d: DessinsDeLHote): string {
-  return scoresDeScene(scores, 3) + charge
+  return scoresDeScene(scores, 3)
     + (porte.length ? `<h3>${mots.porte}</h3>${porte.map((p) => ligneDeScene({ nom: p.nom, apercu: apercuDe(p.apercu) }) + pastillesDeScene(p.mesures, d)).join('')}` : '')
-    + (sac.length ? `<h3>${mots.sac}</h3><p>${esc(sac.join(', '))}</p>` : '') + milieu
+    + charge + (sac.length ? `<h3>${mots.sac}</h3><p>${esc(sac.join(', '))}</p>` : '') + milieu
     + (distingue.length ? `<h3>${mots.distingue}</h3>${pucesDeScene(distingue.map((x) => ({ nom: x.nom, apercu: apercuDe(x.apercu) })))}` : '');
 }
 
@@ -133,12 +133,13 @@ function affairesDe({ scores, porte, sac, distingue }: CommunDesMembres, charge:
 function panneauDuMembre(m: MarcheurEnScene, v: VueDeLaCompagnie, d: DessinsDeLHote): string {
   const tenu = m.roles.find((r) => r.tenu);
   const milieu = (tenu?.famille ? `<h3>${MOTS.enChemin}</h3>${ligneDeScene({ nom: tenu.libelle, precision: tenu.effet })}` : '')
-    + (v.rang ? `<h3>${MOTS.bataille}</h3>${modesDeScene(v.rang.valeurs.map((x) => ({ nom: x.libelle, attrs: `${designe('bouton', x.id)} ${joue(x.jeu)}`, tenue: x.presse })))}` : '');
+    + (v.rang ? `<h3>${MOTS.bataille}</h3>${modesDeScene(v.rang.valeurs.map((x) => ({ nom: x.libelle, attrs: `${designe('bouton', x.id)} ${joue(x.jeu)}`, tenue: x.presse })))}` : '')
+    + (v.rangDansLaBande ? ligneDeScene({ nom: v.rangDansLaBande.libelle, precision: v.rangDansLaBande.detail }) : '');
   const conge = v.renvoyer && m.renvoi.refus === null
     ? `<h3>Renvoyer ${esc(m.nom)} ?</h3>${ligneDeScene({ nom: 'Renvoyer', precision: 'Ce départ est sans retour.', attrs: joue(m.renvoi.jeu) })}${ligneDeScene({ nom: MOTS.garder, attrs: 'data-renvoyer' })}` : '';
   return panneauDeScene({
     titre: m.nom, rang: m.rang, sousTitre: [m.qui, m.rang && (m.qui ? MOTS[m.rang].toLowerCase() : MOTS[m.rang])].filter(Boolean).join(', ') || null, cle: `${m.id}/${v.route}/${v.renvoyer}`,
-    corps: conge + (v.rangDansLaBande ? ligneDeScene({ nom: v.rangDansLaBande.libelle, precision: v.rangDansLaBande.detail }) : '') + (m.caractere ? `<p>${esc(m.caractere)}</p>` : '') + (v.route ? rolesDe(m.roles) : affairesDe(v.commun, chargeDeScene(m.charge), MOTS.un, milieu, d)),
+    corps: conge + (m.caractere ? `<p>${esc(m.caractere)}</p>` : '') + (v.route ? rolesDe(m.roles) : affairesDe(v.commun, chargeDeScene(m.charge), MOTS.un, milieu, d)),
     pied: outilsDeScene(v.gestes) + (v.suite ? appelDeScene(v.suite) : ''),
   }, d);
 }

@@ -1178,7 +1178,7 @@ export { engagementDeLaRecrue } from './piloteDesCompagnies';
 export type { Livre } from '../data/schemas/catalogue/composition';
 export { campDe } from './camps';
 export { etablissementTenu, metierEnVue } from './metiers';
-export { campEnVue, type ApportDuLieu, type CampEnVue, type LieuVuDuCamp, type OuvertureDuLieu } from './campEnVue';
+export { campEnVue, type CampEnVue, type LieuVuDuCamp } from './campEnVue';
 export { departVers } from './tourDeCampagne/gestes';
 export { gesteDeResoudreLeTour, ordresDuSiege, siegesEnAttente, tourADerouler } from './tourDeCampagne/sieges';
 export { joursDuTour, premierTour } from './tourDeCampagne/reglage';
