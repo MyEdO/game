@@ -99,7 +99,7 @@ export const exploration = {
   'arete.enjamberFenetre': 'Enjamber la fenêtre',
   'arete.enjamber': 'Enjamber',
   'site.entrer': 'Explorer {lieu}',
-  'site.sortir': 'Quitter le site',
+  'site.sortir': 'Ressortir',
   'site.fouille.titre': 'La fouille · {lieu}',
   'site.fouille': '{nom} · {heros}',
   'site.fouilleDuree': '{nom} · {heros} · {jours} j',

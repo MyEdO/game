@@ -652,8 +652,8 @@ const postesDuHeros = (s: Jeu, pid: IdDeHeros | undefined, retenu: (postes: read
   return postesDeBataille(mb, cat).filter((def) => heros.some((h) => retenu(mb.assignment[def.id] ?? [], h))).map((def) => ouverte(def.id, def.label));
 };
 
-/** L'issue du Sauvetage par le Destin, dans l'ordre de la fenêtre : celles que sa source offre (`fateSaveOptions`), puis
- *  la mort acceptée. LDB 17 l.29-32 */
+/** Les issues du Sauvetage par le Destin dans l'ordre de la fenêtre, chacune offerte par sa source (`fateSaveOptions`) ou
+ *  acceptée ; un coup avant ses Dégâts retient d'abord l'acceptation. LDB 17 l.29-32 */
 const ISSUES_DU_DESTIN = ['eviter', 'survivre', 'accepter'] as const;
 
 /** Les valeurs ouvertes de chaque choix, table TOTALE sur `ChoixDesFenetres`. */
@@ -663,7 +663,7 @@ export const OUVERTS_DU_CHOIX = {
       const p = s.pendingFateSave;
       const offertes = p ? fateSaveOptions(p.source, cat) : [];
       return p ? ISSUES_DU_DESTIN.filter((v) => v === 'accepter' || offertes.includes(v)).map((v) => ouverte(v, t(`valeur.issue.${v}`))) : [];
-    }),
+    }, (s) => (s.pendingFateSave?.source === 'avantLesDegats' ? 'accepter' : null)),
   },
   cibleDeMonture: {
     cible: reglage('cibleDeMonture', 'cible', (s) => {

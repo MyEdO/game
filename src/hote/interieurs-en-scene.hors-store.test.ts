@@ -69,6 +69,17 @@ const sortir = (banc: Banc) => {
   for (const { type, args } of (jeu as { suite: { type: 'ouvrirLeLieu' | 'fenetreChoisir'; args: never }[] }).suite) (banc.getState()[type] as (...a: unknown[]) => void)(...(args as unknown[]));
 };
 
+describe('le métier d’une personne en scène', () => {
+  it('est sa Carrière ; son habit n’en dit rien (MyEdO/game#7967)', () => {
+    const banc = dansLaRue();
+    const { carrieres: _, ...sansMetier } = forgeron as SceneEntity & { carrieres: unknown };
+    const passants = [forgeron, { ...sansMetier, id: 'captive', pos: { x: 4, y: 4 }, appearance: { sex: 'femme', tenue: 'soldat' } } as unknown as SceneEntity];
+    banc.setState((s) => ({ scene: { ...s.scene!, entities: [...s.scene!.entities, ...passants] } }));
+    const roles = Object.fromEntries(enScene(partie(banc))!.porteurs.map((p) => [p.id, p.role]));
+    expect([roles.berthe === null, roles.captive]).toEqual([false, null]);
+  });
+});
+
 describe('la porte d’un établissement', () => {
   it('se dit « entrer » quand elle a un intérieur, « s’approcher » sans lui', () => {
     expect(enScene(partie(dansLaRue()))!.porteurs.map((p) => [p.id, p.role])).toEqual([['porte', t('ecran.enScene.entrer')], ['affiche', t('ecran.enScene.approcherDe')]]);
@@ -128,7 +139,7 @@ describe('la route', () => {
   it('compte ses jours, du premier à celui de l’arrivée', () => {
     const jour = 24 * 60;
     const voyage = { depart: 600, arrivee: 600 + 3 * jour };
-    expect([600, 600 + jour, 600 + 3 * jour].map((gameTime) => jourDeRoute({ gameTime }, voyage))).toEqual([{ jour: 1, jours: 3 }, { jour: 2, jours: 3 }, { jour: 3, jours: 3 }]);
+    expect([600, 600 + jour, 600 + 3 * jour].map((gameTime) => jourDeRoute({ gameTime }, voyage))).toEqual(['Jour 1 · encore 3 jours', 'Jour 2 · encore 2 jours', 'Jour 4 · bientôt arrivés']);
   });
 });
 

@@ -7,26 +7,27 @@ import { CONDITIONS_DE_REDDITION, consent, mortsAuCamp, resistanceDe, tiendraJus
 describe('les vivres d’une place', () => {
   it('enfermée, chaque bouche mange une ration par jour, et chaque jour non couvert compte à la faim', () => {
     const siege = { rations: 40, enfermee: true } as const;
-    expect(vivresApres(siege, { hommes: 10, bouches: 10, jours: 3 })).toEqual({ rations: 10, enfermee: true });
-    expect(vivresApres(siege, { hommes: 10, bouches: 10, jours: 4 })).toEqual({ rations: 0, enfermee: true });
-    expect(vivresApres(siege, { hommes: 10, bouches: 12, jours: 5 })).toEqual({ rations: 0, enfermee: true, faim: 2 });
-    expect(vivresApres({ ...siege, rations: 0, faim: 2 }, { hommes: 10, bouches: 10, jours: 1 })?.faim).toBe(3);
+    expect(vivresApres(siege, { hommes: 10, bouches: 10, jours: 3, reserve: 28 })).toEqual({ rations: 10, enfermee: true });
+    expect(vivresApres(siege, { hommes: 10, bouches: 10, jours: 4, reserve: 28 })).toEqual({ rations: 0, enfermee: true });
+    expect(vivresApres(siege, { hommes: 10, bouches: 12, jours: 5, reserve: 28 })).toEqual({ rations: 0, enfermee: true, faim: 2 });
+    expect(vivresApres({ ...siege, rations: 0, faim: 2 }, { hommes: 10, bouches: 10, jours: 1, reserve: 28 })?.faim).toBe(3);
   });
 
   it('libre, elle regagne ses vingt-huit jours, une ration par homme et par jour, et sa faim passe', () => {
-    expect(vivresApres({ rations: 0, faim: 3, offre: 'pillage' }, { hommes: 10, bouches: 10, jours: 8 })).toEqual({ rations: 80 });
-    expect(vivresApres({ rations: 200 }, { hommes: 10, bouches: 10, jours: 8 })).toBeUndefined();
-    expect(vivresApres(undefined, { hommes: 10, bouches: 10, jours: 8 })).toBeUndefined();
+    expect(vivresApres({ rations: 0, faim: 3, offre: 'pillage' }, { hommes: 10, bouches: 10, jours: 8, reserve: 28 })).toEqual({ rations: 80 });
+    expect(vivresApres({ rations: 200 }, { hommes: 10, bouches: 10, jours: 8, reserve: 28 })).toBeUndefined();
+    expect(vivresApres(undefined, { hommes: 10, bouches: 10, jours: 8, reserve: 28 })).toBeUndefined();
   });
 });
 
 describe('ce que tient une garnison', () => {
-  const place = { hommes: 10, bouches: 10, secours: false, intenable: false };
+  const place = { hommes: 10, bouches: 10, reserve: 28, secours: false, intenable: false };
   const consenties = (resistance: number) => CONDITIONS_DE_REDDITION.filter((c) => consent(resistance, c));
 
   it('ses jours de vivres, ou moins ceux de sa faim ; des secours l’affermissent, des murs intenables l’ébranlent', () => {
     expect(resistanceDe(undefined, place)).toBe(28);
     expect(resistanceDe(undefined, { ...place, bouches: 20 })).toBe(14);
+    expect(resistanceDe(undefined, { ...place, reserve: 56 }), 'un grenier double ses jours').toBe(56);
     expect(resistanceDe({ rations: 0, faim: 3 }, place)).toBe(-3);
     expect(resistanceDe({ rations: 0, faim: 3 }, { ...place, secours: true })).toBe(11);
     expect(resistanceDe(undefined, { ...place, intenable: true })).toBe(21);

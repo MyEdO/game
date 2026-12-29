@@ -616,6 +616,9 @@ export function reverseRoll(r: number): number {
   return rev;
 }
 
+/** L'issue `a` vaut-elle mieux que `b` : la réussite d'abord, puis le DR ? */
+export const meilleureIssue = (a: { success: boolean; sl: number }, b: { success: boolean; sl: number }): boolean => (a.success === b.success ? a.sl > b.sl : a.success);
+
 /** Le DR `sl` d'un dé `r` réussi contre `cible`, modificateurs de DR compris : relevé au chiffre des unités quand la
  *  cible en porte la source (`unites`). Seul lieu qui les convertit. CRB 021 l.680 */
 const avecLesUnites = (r: number, sl: number, cible: Cible): number =>

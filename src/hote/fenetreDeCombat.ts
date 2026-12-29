@@ -8,13 +8,13 @@ import {
   armesDuCombattant,
   bandeCourante,
   catalogueDu,
-  chancesDeLaLigne,
   codexLookupById,
   combattantsAPlacer,
   compagnieParId,
   enTeteDuPorteur,
   entreeDe,
   faitsDeLEtape,
+  findCritEntrySuffered,
   fenetreDeDefense,
   fenetreDuJeu,
   formatDice,
@@ -165,15 +165,6 @@ function defense(etat: Partie, p: Projection, corps: readonly Element[]): Elemen
   ];
 }
 
-/** Les `reglages` de la Défense, chaque réaction à ses chances. */
-function chancesDesReactions(etat: Partie, reglages: Fenetre['fenetre.reglages']): Fenetre['fenetre.reglages'] {
-  const reaction = fenetreDeDefense(etat)!.reaction;
-  if (!reaction) return reglages;
-  const chances = reaction.options.map((o) => chancesDeLaLigne({ cible: o.cible, jet: null, sources: o.sources }, catalogueDu(etat)));
-  return reglages.map((e) => (e.type === 'choix' && e.libelle === reaction.libelle && e.valeurs.length === chances.length
-    ? { ...e, valeurs: e.valeurs.map((b, k) => (chances[k] === null ? b : { ...b, detail: t('ecran.enScene.chances', { chances: chances[k] }) })) } : e));
-}
-
 /** Un Coup Critique révélé : celui dont c'est le tour à gauche s'il ne le subit pas, le touché à droite, sa partie marquée ; au centre, le nom de
  *  sa rangée, son effet et ce qu'il inflige. */
 function critique(etat: Partie, p: Projection, corps: readonly Element[], espace: string): Element[] {
@@ -191,6 +182,7 @@ function critique(etat: Partie, p: Projection, corps: readonly Element[], espace
   const partie = corps.find((e): e is Puce => e.type === 'puce' && e.id === `${espace}/localisation`);
   // `revelationDeLEtape` dit chaque fait de l'étape en puce, dans leur ordre.
   const puces = corps.filter((e): e is Puce => e.type === 'puce');
+  const sauve = rangee && porteurParId(etat, touche)?.exitReason === 'destin' && findCritEntrySuffered(rangee.id)?.entry.lethal;
   const blessures = faits.flatMap((f, k) => (f.genre === 'blessures' && f.cible === touche && puces[k] ? [puces[k]] : []));
   return [
     ...(auTour && auTour.id !== touche ? [entite(`heros/${auTour.id}`, nomEnVue(etat, auTour.id) ?? '', [...visage(etat, auTour.id), ligne('critique', t('ecran.critique.sur', { cible: nom }))])] : []),
@@ -199,7 +191,7 @@ function critique(etat: Partie, p: Projection, corps: readonly Element[], espace
       ...(lieu ? [puce(String(lieu.valeur), partie?.libelle ?? '', partie?.valeur ?? null)] : []),
       ...blessures.flatMap((x) => [{ ...x, id: 'blessures', valeur: (x.valeur ?? '').replace(/^[−-]/, '') }, ligne('issue/blessures', t('ecran.critique.perdues'), 'alerte')]),
     ], 'alerte'),
-    entite('critique', (rangee && codexLookupById(rangee.category, rangee.id)?.label) ?? t('ecran.critique.sansNom'), corps.filter((e) => e.id.startsWith(`${espace}/effet/`)).flatMap(dit)),
+    entite('critique', (rangee && codexLookupById(rangee.category, rangee.id)?.label) ?? t('ecran.critique.sansNom'), sauve ? [ligne('effet/0', t('ecran.critique.sauve'))] : corps.filter((e) => e.id.startsWith(`${espace}/effet/`)).flatMap(dit)),
   ];
 }
 
@@ -261,7 +253,7 @@ function jets(etat: Partie, p: Projection, corps: readonly Element[], titre: str
     ...(enjeux.length ? [entite('enjeu', premier.poste!.nom, enjeux.map(({ genre, titre, effet }, k) => puce(`enjeu/${k}`, titre || t(`ecran.jet.${genre === 'reussite' ? 'reussite' : 'echec'}`), effet)))] : []),
     ...corps.filter((e) => e.type === 'entite' && sous('enjeu')(e)),
     ...consequences(etat, p),
-    ...opposition(p.jets[0], premier === fige ? 0 : 1, premier.ton === 'reussite'),
+    ...opposition(p.jets[0], duel ? (premier === fige ? 0 : 1) : p.jets[0]?.lignes.findIndex((l) => l.qui === premier.combattant) ?? 0, premier.ton === 'reussite'),
     ...(tombe ? issues.map((e) => ({ ...e, id: 'issue' })) : []),
     ...annonces.filter(() => !tombe).map((e) => ({ ...e, id: 'phrase' })),
   ];
@@ -372,7 +364,7 @@ export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADe
     'fenetre.titre': [ligne('titre', titre)], 'fenetre.etape': situe ? [ligne('etape', fenetre.etape!)] : [],
     'fenetre.corps': c, 'fenetre.reglages': r, 'fenetre.gestes': g,
   });
-  if (etape?.meta?.defense && fenetreDeDefense(etat)) return rendre(defense(etat, p, corps), chancesDesReactions(etat, reglages));
+  if (etape?.meta?.defense && fenetreDeDefense(etat)) return rendre(defense(etat, p, corps), reglages);
   const testeur = places(jetsDe(corps)).get('jet');
   if (testeur) {
     const repond = places(corps).has('defense');

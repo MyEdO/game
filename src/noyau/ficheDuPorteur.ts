@@ -17,6 +17,7 @@ import { gestesDesTirages, rangeesDeCaractere } from './tiragesDePersonnage';
 import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { CONSCIENCE_PROFESSIONNELLE } from '../engine/gages';
+import { maladieDeclaree } from '../engine/passifsDeMaladie';
 import { bibliothequeDe, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { mentionsParNature, qualitesImprimees } from '../data/schemas/catalogue/objets';
 import { etatDeLaJauge, jaugesTenues, palierDeLaJauge, passifsDuPalier } from '../engine/jauges';
@@ -73,9 +74,8 @@ import { isWearable } from '../engine/items/port';
 import { itemLabel } from '../engine/items/don';
 import { qualitesSues, renvoiDeLObjet, resteAApprendre } from '../engine/items/connaissance';
 import { unitesDeLObjet } from '../engine/items/inventaire';
-import { libelleMunitionRequise, loadedAmmo } from '../engine/items/munitions';
+import { compteSesMunitions, libelleMunitionRequise, loadedAmmo } from '../engine/items/munitions';
 import { trappingDuCatalogue } from '../engine/items/naissance';
-import { tireSesMunitions } from '../engine/relations';
 import { commandementsDe, culteDe, gardesDesCommandements, penitencesDe } from '../engine/magic';
 import { acteRouvertLe } from '../engine/actesReconnus';
 import { effetsAPenitence } from '../engine/conditions';
@@ -134,7 +134,7 @@ export interface TalentDeLaFiche extends Renvoyable, RefDesignee { fois: number;
 /** Une arme tenue, puis rangée dans un autre de ses sets (`armesDuCombattant`, MyEdO/game#5817) : son nom, la valeur du Test qui l'emploie (`attackTestOf`, à la
  *  même valeur que ses Compétences, `testValue`) et ce qu'il éprouve (`teste`, porté par `caracteristique`), les Augmentations qui y comptent (`avances`, `skillBaseValue`), les `modificateurs` qu'elle compte (`testValueParts`), son profil pour son porteur (`profilDArme`), ses Atouts et Défauts
  *  (`resolveQualities`) et son icône (`iconeDeLObjet`) ; l'arme désignée par son identité de catalogue (`trappingId`,
- *  sinon `builtinId`), l'objet qu'elle est (`uid`, `null` : une arme naturelle), et la munition qu'il lui faut et que n'a pas qui tire les siennes (`tireSesMunitions`). */
+ *  sinon `builtinId`), l'objet qu'elle est (`uid`, `null` : une arme naturelle), et la munition qu'il lui faut et que n'a pas qui les compte (`compteSesMunitions`). */
 export interface ArmeDeLaFiche extends Renvoyable { uid: string | null; valeur: number; teste: TestDesigne; caracteristique: CharKey; avances: number; modificateurs: ModificateurDeLaFiche[]; profil: ProfilDArme; qualites: Renvoyable[]; icone: string; munitionManquante: NomDeDonnee | null }
 
 /** Les Points d'Armure effectifs d'une localisation qui en porte (`effectiveArmourAt`) : la localisation, son id et son
@@ -297,6 +297,12 @@ export function foiDe(c: Combatant, now: number, cat: Catalogue): FicheDuPorteur
 
 /** L'entrée `id` de la catégorie `categorie`, nommée `libelle`. */
 export const renvoyable = (categorie: string, id: string | undefined, libelle: string, cat: Catalogue): Renvoyable => ({ libelle, renvoi: cibleDuCodex(categorie, id, undefined, bibliothequeDe(cat), cat) });
+/** Les séquelles et les maladies déclarées que porte `c`, chacune sous son id de puce. */
+export const mauxDe = (c: Combatant, cat: Catalogue) => [
+  ...(c.traumas ?? []).filter((x) => !x.cosmetic).map((x) => [`sequelle/${x.uid}`, renvoyable('traumas', x.traumaId ?? x.critiqueId, x.label, cat)] as const),
+  ...(c.diseases ?? []).filter(maladieDeclaree).map((x) => [`maladie/${x.id}`, renvoyable('maladies', x.id, refLabel('maladies', { id: x.id }, undefined, cat), cat)] as const),
+];
+
 /** Le terme `libelle` d'une instance de l'entrée `id` de `categorie` (Spécialisation, Indice, niveau, page), qui la
  *  renvoie sous son nom. */
 const instance = (categorie: string, id: string | undefined, libelle: string, cat: Catalogue): Renvoyable => ({ libelle, renvoi: cibleDuCodex(categorie, id, libelle, bibliothequeDe(cat), cat) });
@@ -551,7 +557,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
       ...renvoyableDeLObjet({ ...w, trappingId: w.trappingId ?? w.builtinId }, w.label, cat), uid: w.uid ?? null, valeur: testValue(c, teste, undefined, cat), teste, caracteristique, avances: skillBaseValue(c, teste, cat) - effectiveChar(c, caracteristique, cat), modificateurs: testValueParts(c, teste, undefined, cat).map((l) => ({ libelle: l.label, valeur: l.value })), profil: profilDArme(w, force, cat),
       qualites: qualitesDeLaFiche(c, w, cat),
       icone: iconeDeLObjet(w, cat),
-      munitionManquante: w.type === 'distance' && tireSesMunitions(c) && !loadedAmmo(objets, c, w, cat) ? libelleMunitionRequise(objets, w, cat) ?? null : null,
+      munitionManquante: w.type === 'distance' && compteSesMunitions(objets, c, w, cat) && !loadedAmmo(objets, c, w, cat) ? libelleMunitionRequise(objets, w, cat) ?? null : null,
     })),
     ...(isVehicle(c) ? { pieces: piecesDeLaCoque(c, cat) } : {}),
     armure: LOCALISATIONS_DE_COUP.flatMap((l) => {

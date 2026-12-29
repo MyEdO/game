@@ -32,7 +32,7 @@ import { isInanimate } from '../../engine/structures';
 import { inBattleId, porteurParId, corpsDuCouple } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { touchActors } from '../combatOrParty';
-import { campOf, tireSesMunitions } from '../../engine/relations';
+import { campOf } from '../../engine/relations';
 import { loadRegister, objetSourceDeLArme } from '../../engine/weaponLoad';
 import { loadedAmmo, porteeDeTir, garderLeCoup, unloadWeapon } from '../../engine/items/munitions';
 import { consumeAmmo } from '../../engine/items/inventaire';
@@ -380,7 +380,7 @@ function perdreLesTirs(get: Get, set: SetFn, c: Combatant, weapon: Weapon, { ent
   const enjeu = combatStakeRef('artillerie-salve-incident', { entryId: entry.id, entryCategory: 'artilleryMisfire' }, cat);
   const esquive = testFlow<EffectOp>({ skill: { id: 'esquive' }, difficulty: entry.strayFire.esquive, label: tr('valeur.esquive'), stake: enjeu }, EMPTY_FLOW,
     { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: degats, localisationAuHasard: true, ignoreTB: false, ignoreAP: false }] } });
-  const munition = tireSesMunitions(c) ? loadedAmmo(objetDuNarratif(get().campaignNarratif, cat), c, weapon, cat) : undefined;
+  const munition = loadedAmmo(objetDuNarratif(get().campaignNarratif, cat), c, weapon, cat);
   const ctx: OpsCtx = { idNeuf: get().forgerUnId, auteurId: c.id, catalogue: cat, label: weapon.label };
   return Array.from({ length: perdus }, (_, i) => i + 1).flatMap((coup) => {
     const [direction, distance] = clesDuTirPerdu(coup).map((cle) => garanti(des.get(cle), cle, 'dé du tir perdu'));

@@ -25,7 +25,7 @@ import { amortirLeCoup, toucheATrancher, armeADesarmer } from '../../engine/comb
 import { armePlusLongue } from '../../engine/engagement';
 import { cleDeLaPriseResolue, clearGrapple, type IssueDEmpoignade } from '../../engine/grapple';
 import { groupAdvantage } from '../../engine/advantagePool';
-import { campGain, spendableAdvantage } from './advantagePool';
+import { gagnerALOppose, spendableAdvantage } from './advantagePool';
 import { dir8Schema } from '../../data/schemas/grammaire/valeurs/enums';
 import { critTableSchema } from '../../data/schemas/grammaire/valeurs/plages';
 import { hasBladeTrap } from '../../engine/qualities/dispatch';
@@ -389,7 +389,7 @@ export const TABLES = {
         : opsDeLAction(get, battle, cibles.filter((c) => !immuniseALaPeurDe(battle, c, mover, cat)),
           opPsy.peurInfligee(garanti(regle.peurInfligee, step.id, 'Peur d’Intimider'), mover.id, net, action.id), mover, action.id);
       const [gagnant, perdant] = success ? [mover, opposant] : [opposant, mover];
-      const gain = statuQuo ? null : campGain(get, gagnant, 1, 'testOpposeGagne');
+      const gain = statuQuo ? null : gagnerALOppose(get, gagnant, mover, 'testOpposeGagne');
       const pertes = statuQuo || groupAdvantage(cat) ? [] : perdreToutLElan(perdant, 'opposeDeMeleePerdu', cat);
       set(touchActors(get()));
       return { applique: [...poses, ...(gain ? [entreeDeFait(gagnant, gain, { entite: { kind: 'action', id: action.id } })] : []), ...pertes.map((e) => e.entree), ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)] };
@@ -555,7 +555,7 @@ export const TABLES = {
       actor.freeAttacksThisTurn = { ...actor.freeAttacksThisTurn, [cleDeLaPriseResolue(foe)]: 1 };
       const { statuQuo, success } = step.result;
       const [gagnant, perdant] = success ? [actor, foe] : [foe, actor];
-      const gain = statuQuo ? null : campGain(get, gagnant, 1, 'testOpposeGagne');
+      const gain = statuQuo ? null : gagnerALOppose(get, gagnant, actor, 'testOpposeGagne');
       const pertes = statuQuo || groupAdvantage(cat) ? [] : perdreToutLElan(perdant, 'opposeDeMeleePerdu', cat);
       const paye = [...applique, ...jouerLAgression(get, set, garanti(step.meta?.passe, step.id, 'laissez-passer d’Empoignade'), actor, foe), ...(gain ? [entreeDeFait(gagnant, gain, { entite: GRAPPLE_SOURCE })] : []), ...pertes.map((e) => e.entree)];
       if (statuQuo || !success) return { applique: paye };

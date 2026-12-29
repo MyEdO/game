@@ -43,10 +43,22 @@ const CAT = catalogueDeTest({
       desc: 'Incassable', capabilities: { unbreakable: true }, source: SOURCE,
     },
     {
+      id: 'pistolet', type: 'qualities', label: 'Pistolet', polarite: 'atout', subType: 'arme',
+      desc: 'Pistolet', capabilities: { canFireWhileEngaged: true }, source: SOURCE,
+    },
+    {
+      id: 'defensive', type: 'qualities', label: 'Défensive', polarite: 'atout', subType: 'arme',
+      desc: 'Défensive', capabilities: { bonusDOpposition: 1 }, source: SOURCE,
+    },
+    {
       id: 'servie', type: 'qualities', label: 'Servie', polarite: 'defaut', subType: 'arme',
       desc: 'Servie', capabilities: { posteServi: true }, source: SOURCE,
     },
   ],
+  'talents.json': [{
+    id: 'maniement-de-deux-armes', type: 'talents', label: 'Maniement de deux armes', max: 2, test: null,
+    combat: { attackModes: ['dual-wield'] }, source: SOURCE,
+  }],
 });
 const resoudreObjet = (id: string) => entreeDe('trappings', id, CAT);
 
@@ -218,7 +230,7 @@ describe('recomputeLoadout piloté par loadout', () => {
     const c = heroWith([a, b]);
     recomputeLoadout(c, CAT);
     expect((c.loadouts ?? []).length).toBeGreaterThanOrEqual(1); // loadout créé à la volée
-    expect(c.weapons.map((x) => [x.label, x.hand])).toEqual([['A', 'main'], ['B', 'secondaire']]);
+    expect(c.weapons.map((x) => [x.label, x.hand])).toEqual([['A', 'main']]);
   });
 });
 
@@ -280,13 +292,22 @@ describe('ensureDefaultLoadout', () => {
   it('crée « Set I » = meilleure arme de mêlée en main, bouclier en secondaire', () => {
     const c = hero([
       w('e', 'Epee', { subType: 'Base', hands: 1, damage: { plusBF: true, flat: 4 } }),
-      w('b', 'Bouclier', { subType: 'Base', hands: 1, damage: { plusBF: true, flat: 0, bare: true }, qualities: [{ id: 'defensive' }] }),
+      w('b', 'Bouclier', { subType: 'Base', hands: 1, damage: { plusBF: true, flat: 0, bare: true }, shield: true }),
     ]);
     ensureDefaultLoadout(c, CAT);
     const lo = c.loadouts![0]; // 1er set = mêlée
     expect(lo.main).toBe('e');
     expect(lo.secondaire).toBe('b');
     expect(c.activeLoadoutId).toBe(lo.id);
+  });
+
+  it('sa main secondaire ne prend une arme que Défensive, ou s’il attaque de ses deux armes (LDB 14 l.136-140 ; LDB 10 l.767-773)', () => {
+    const pistolet = (uid: string) => w(uid, uid, { kind: 'distance', subType: 'poudre-noire', hands: 1, qualities: [{ id: 'pistolet' }] });
+    const armes = () => [w('e', 'Epee', { hands: 1 }), w('d', 'Dague', { hands: 1, damage: { plusBF: true, flat: 2 } }), pistolet('p1'), pistolet('p2')];
+    const secondaires = (c: Combatant) => { ensureDefaultLoadout(c, CAT); return c.loadouts!.map((l) => [l.main, l.secondaire]); };
+    expect(secondaires(hero(armes()))).toEqual([['e', undefined], ['p1', undefined]]);
+    expect(secondaires(hero([...armes(), w('g', 'Main gauche', { hands: 1, damage: { plusBF: true, flat: 1 }, qualities: [{ id: 'defensive' }] })]))).toEqual([['e', 'g'], ['p1', undefined]]);
+    expect(secondaires({ ...hero(armes()), talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] } as Combatant)).toEqual([['e', 'd'], ['p1', 'p2']]);
   });
 
   it('un porteur d’arme a deux sets : le 2nd porte la 1re arme à distance (sinon vide)', () => {

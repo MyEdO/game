@@ -314,6 +314,7 @@ describe('Coop Rapide : la fenêtre de l’invité reste montrée, son jet n’a
     banc = ouvrirLeBanc({ catalogue: CAT, cadence: 'rapide' });
     const { H } = heroFaceAUnEnnemi(banc, testScene());
     H.weapons = [{ uid: 'w-arb', label: 'Arbalète', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [{ id: 'recharge', value: 1 }], subType: 'Arbalète', reload: 1, loaded: false }];
+    H.items = [{ uid: 'carreaux', kind: 'ammo', label: 'Carreaux', subType: 'Arbalète', qty: 5, qualities: [], enc: 0, equipped: false }];
     banc.setState({ battle: { ...banc.getState().battle! }, net: { ...initialNet(), mode: 'hote', mySeat: 0, ownership: { [H.id]: 1 }, slots: [0, 1, 0, 0] } });
     seedBattleRng(1);
     const l0 = banc.getState().battle!.log.length;

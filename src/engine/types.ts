@@ -2168,6 +2168,8 @@ export interface Combatant {
   aCouru?: boolean;
   /** Sa Charge de ce tour lui a rapporté l'Avantage (LDB 15 l.37) — Attaque gratuite de Cornes, LDB 85 l.83. */
   chargeAvecAvantage?: boolean;
+  /** Sa Charge aide le premier Test de Corps à corps qu'il déclenche, en Avantage de groupe. AA 11 l.92 */
+  elanDeCharge?: true;
   /** Déplacements COMPLETS (départ→arrivée) accomplis ce tour, EN ATTENTE du déclencheur d'approche
    *  (LDB 21 l.27) : l'événement s'évalue à l'IRRÉVOCABILITÉ du déplacement (`sealApproachMoves`).
    *  Un déplacement DÉFAIT les purge. */
@@ -2514,6 +2516,8 @@ export interface Combatant {
   ameBannie?: true;
   /** PNJ important : utilise le système complet de critiques au lieu de la Mort Subite. */
   important?: boolean;
+  /** PNJ important, némésis du groupe (`gainDeLaVictoire`). LDB 14 l.207 */
+  nemesis?: true;
   /** Sorti vivant de la rencontre (`sortirDeLaRencontre`). */
   outOfRencontre?: boolean;
   /** La raison de la sortie de rencontre (`outOfRencontre`). */
@@ -2590,6 +2594,9 @@ export interface Combatant {
   initiative?: number;
   /** A gagné de l'Avantage durant le Round courant, lu par la règle `finDeRound` de l'élan (`engine/elan`). LDB 14 l.219 */
   gainedAdvThisRound?: boolean;
+  /** Il ne gagne pas d'Avantage : de ce `test`, payé d'un Effort supplémentaire, ou jusqu'à la fin de son `tour`, d'une
+   *  Action supplémentaire achetée. AA 11 l.36, l.38 */
+  sansGainDElan?: 'test' | 'tour';
   /** La plus forte perte de Blessures qu'une Condition lui a faite à cette fin de Round (`OpsCtx.pertesDeFinDeRound`),
    *  effacée quand la suivante commence. CRB 042 l.13 */
   perteDeFinDeRound?: number;

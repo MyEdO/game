@@ -10,7 +10,7 @@
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import { joursParSemaine, semainesCompletes } from '../engine/clock';
+import { dayIndex, joursParSemaine, semainesCompletes } from '../engine/clock';
 import {
   contratDe,
   francTireur,
@@ -101,6 +101,20 @@ export function laisserLesSedentaires(get: Get, set: Set, voyageurs: VoyageursDu
   if (partis.length) get().ecrireAuJournal(partis, voyageurs === 'groupe' ? get().compagnieDuGroupe : voyageurs.compagnie);
 }
 
+/** Les semaines de gages dues à `h` au terme de la semaine `semaine`, sa semaine dangereuse comptée double. LDB 75 l.5, l.7 */
+const semainesDues = ({ gages }: Combatant, semaine: number): number =>
+  (gages && semaine > gages.payeeJusqua ? semaine - gages.payeeJusqua + (gages.dangereuse ? 1 : 0) : 0);
+
+/** Les membres du groupe de `s` à qui des gages seront dus d'ici à `jours` jours, leur semaine à tous et ce total. PUR. LDB 75 l.5 ; MyEdO/game#7976 */
+export function gagesAVenir(s: Pick<Jeu, 'party' | 'gameTime'> & Partial<CatalogueDeLaPartie>, jours: number): { noms: string[]; semaine: Money; total: Money } {
+  const cat = catalogueDu(s), semaine = semainesCompletes(dayIndex(s.gameTime) + jours, cat);
+  const dus = vivantsAGages(s.party).filter((h) => semainesDues(h, semaine) > 0 && toBrass(semaineDeGages(h, cat)) > 0);
+  return {
+    noms: dus.map(nomDe), semaine: fromBrass(sommeDesGages(dus, cat)),
+    total: fromBrass(dus.reduce((somme, h) => somme + toBrass(semaineDeGages(h, cat)) * semainesDues(h, semaine), 0)),
+  };
+}
+
 /** Règle les gages de chaque membre vivant à gages de chaque compagnie, pour les semaines franchies jusqu'au jour `jour`
  *  depuis la dernière payée, plus une semaine pour la semaine marquée dangereuse : sa compagnie les lui paie de la cotisation
  *  qui le paie (`payerLesGagesDuHeros`), chaque bourse débitée et la sienne créditée dites au journal, ou il part,
@@ -117,10 +131,10 @@ export function reglerLesGages(get: Get, set: Set, jour: number): { entree: Entr
     const place = placeDuHeros(get(), id);
     const gages = place?.heros.gages;
     if (!place || !gages || place.heros.dead) continue;
-    if (semaine <= gages.payeeJusqua) continue;
+    const semaines = semainesDues(place.heros, semaine);
+    if (!semaines) continue;
     const compagnie = compagnieDeLaPlace(get(), place), duGroupe = get().compagnieDuGroupe;
     const dire = (...entrees: EntreeDuJournal[]) => faits.push(...entrees.map((entree) => ({ entree, compagnie: gages.detacheDe === duGroupe ? duGroupe : compagnie })));
-    const semaines = semaine - gages.payeeJusqua + (gages.dangereuse ? 1 : 0);
     const montant = fromBrass(toBrass(semaineDeGages(place.heros, get().catalogue)) * semaines);
     const debits = auTermeDeSonService(get(), place.heros) ? null : payerLesGagesDuHeros(get, set, compagnie, id, montant);
     if (!debits) {

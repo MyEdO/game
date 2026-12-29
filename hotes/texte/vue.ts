@@ -73,12 +73,8 @@ import { t } from '../../src/i18n';
 import { formeEcrite, signature, type ParametreDeVerbe } from '../../src/hote/formes';
 import { VERBES } from '../../src/hote/verbes.generated';
 import { parametresDuGeste } from '../../src/hote/gestes';
-import {
-  libelleDuStupefiant,
-  texteAuJournal,
-  texteDuSujetDeRumeur,
-  detailDeLEntree,
-} from '../../src/hote/journal';
+import { libelleDuStupefiant } from '../../src/hote/desAuJournal';
+import { texteAuJournal, texteDuSujetDeRumeur, detailDeLEntree } from '../../src/hote/journal';
 import { elementsDeLaFoi } from '../../src/hote/fiche';
 import { conduiteDuMode, libelleDuMode } from '../../src/hote/ecran/carte';
 import { detailDeLAccueil } from '../../src/hote/ecran/lieu';

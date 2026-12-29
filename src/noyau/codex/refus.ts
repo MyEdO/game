@@ -63,6 +63,10 @@ function quoiRefuse(quoi: QuoiRefuse, cat: Catalogue): PlayerText {
   return 'action' in quoi ? t('refus.quoiAction', { action: quoi.action }) : t('refus.quoiTest', { de: deElide(testSkillLabel(quoi, cat)) });
 }
 
+/** Le Test que nomme `quoi` demande-t-il une Compétence avancée ? LDB 09 l.30 */
+const competenceAApprendre = (quoi: QuoiRefuse, cat: Catalogue): boolean =>
+  'skill' in quoi && quoi.skill !== undefined && entreeDe('skills', quoi.skill.id, cat)?.acces === 'avancee';
+
 /** Ce qu'une progression refusée visait, sous le catalogue : une Caractéristique, une Compétence ou un Talent. */
 function cibleDeProgression(quoi: RefusDuMotif<'progressionRefusee'>['quoi'], cat: Catalogue): string {
   if ('talent' in quoi) return refLabel('talents', quoi.talent, undefined, cat);
@@ -78,7 +82,7 @@ function ventRefuse(r: RefusDuMotif<'noFocusSkill'>, cat: Catalogue) {
  *  du motif choisit le texte. */
 function cleDuRefus(r: RaisonDuRefus, cat: Catalogue): MsgKey {
   switch (r.motif) {
-    case 'nonTentable': return r.qui === null ? 'refus.nonTentable.personne' : r.source ? 'refus.nonTentable.source' : 'refus.nonTentable';
+    case 'nonTentable': return r.qui === null ? (competenceAApprendre(r.quoi, cat) ? 'refus.nonTentable.aApprendre' : 'refus.nonTentable.personne') : r.source ? 'refus.nonTentable.source' : 'refus.nonTentable';
     case 'pose': return `refus.pose.${r.pose}`;
     case 'jetFerme': return `refus.jetFerme.${r.fermeture}`;
     case 'rienATraiter': return estActeDuCorps(r.acte) ? `refus.rienATraiter.${r.acte}` : 'refus.rienATraiter';

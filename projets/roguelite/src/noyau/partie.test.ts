@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { JEU_DU_ROGUELITE } from './partie';
-import { ouvrirLeBancDesRegles } from '../../recette/noyau.testkit';
+import { ouvrirLeBancDesRegles } from '../noyau.testkit';
 import { nouvellePartie, type PartieDuRoguelite } from '../jeu';
 import { coeurDeLaPartie, entreeDe } from '../../../../src/noyau';
 import { composerLeJeu } from '../../../../src/hote/catalogue';

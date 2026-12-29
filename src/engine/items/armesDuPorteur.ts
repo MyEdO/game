@@ -22,7 +22,8 @@ import type { EntityAppearance } from '../authoringAppearance';
 import { LOCALISATIONS_DE_COUP } from '../localisations';
 import { dansLaSousListe } from '../../data/schemas/grammaire/ref';
 import { INSTANCIABLE_PAR_ID } from '../../data/schemas/grammaire/sousListes';
-import { bouclierSangle, maniementAvecSangle, peutSeSangler } from '../qualities/dispatch';
+import { bouclierSangle, estDefensive, maniementAvecSangle, peutSeSangler } from '../qualities/dispatch';
+import { attackModesFor } from '../combatFeatures/dispatch';
 import { paDeLaPiece } from '../pieceDArmure';
 import { garanti } from '../../lib/garanti';
 import { objetsAuMonde } from '../capabilities';
@@ -461,9 +462,10 @@ export function porteurALEquipementEffectif(c: Combatant, cat: Catalogue = catal
 
 /** Génère les DEUX sets d'armes par défaut d'un héros qui n'en a pas, parmi ses objets qui peuvent occuper
  *  un slot (`objetDeSlot`, seul filtre) : le 1er = meilleure arme de mêlée, et sous une arme à 1 main un
- *  bouclier en secondaire, sinon une 2e arme éligible (`isOffHandEligible`) ; le 2nd = 1re arme à distance
- *  (sinon vide) et, sous elle éligible à la paire et tenue à 1 main, une autre arme à distance éligible en
- *  secondaire (LDB 14 l.138). Sans aucune arme, un seul set, vide.
+ *  bouclier en secondaire, sinon une arme éligible (`isOffHandEligible`) Défensive, ou toute autre s'il attaque de ses
+ *  deux armes (`attackModesFor`) ; le 2nd = 1re arme à distance (sinon vide) et, sous elle éligible à la paire et tenue
+ *  à 1 main, une autre arme à distance éligible en secondaire à la même condition. Sans aucune arme, un seul set, vide.
+ *  LDB 14 l.136-140 ; LDB 10 l.767-773
  *  Chaque arme restante nommée par le profil reçoit son propre set. Idempotent.
  *  Le libellé d'un set est DÉRIVÉ de son contenu à l'affichage (`loadoutLabel`). */
 export function ensureDefaultLoadout(c: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
@@ -474,18 +476,19 @@ export function ensureDefaultLoadout(c: Combatant, cat: Catalogue = catalogueDuP
     && (!sangle || setCompatibleAvecSangle(c, { ...set1, main: i.uid }, cat)));
   const melee = items.filter((i) => i.kind === 'melee');
   const ranged = items.filter((i) => i.kind === 'distance');
+  const deSesDeuxArmes = attackModesFor(c, cat).includes('dual-wield');
 
   if (melee.length) {
     const main = [...melee].sort((a, b) => damageScore(objetAuProfilEffectif(b, cat).damage) - damageScore(objetAuProfilEffectif(a, cat).damage))[0];
     set1.main = main.uid;
     if (mainsDuPorteur(c, main, undefined, cat) === 1) {
       const secondaires = items.filter((i) => i.uid !== main.uid && isOffHandEligible(i, cat, sangle));
-      set1.secondaire = (secondaires.find(isShieldItem) ?? secondaires[0])?.uid;
+      set1.secondaire = (secondaires.find(isShieldItem) ?? secondaires.find((i) => estDefensive(i, cat)) ?? (deSesDeuxArmes ? secondaires[0] : undefined))?.uid;
     }
   }
   const tir = ranged[0];
   const set2: WeaponLoadout = { id: nextEntityId(PREFIXE_DE_SET, [set1.id]), main: tir?.uid };
-  if (tir && mainsDuPorteur(c, tir, undefined, cat) === 1 && isOffHandEligible(tir, cat)) {
+  if (tir && deSesDeuxArmes && mainsDuPorteur(c, tir, undefined, cat) === 1 && isOffHandEligible(tir, cat)) {
     const secondaire = ranged.find((i) => i.uid !== tir.uid && isOffHandEligible(i, cat, sangle));
     if (secondaire) set2.secondaire = secondaire.uid;
   }
