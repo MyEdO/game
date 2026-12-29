@@ -285,7 +285,7 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
    *  MDG 13 l.109-111) — une rangée par héros appelé, surfacée dès qu'un siège humain tient l'un d'eux
    *  (`rollSeam.surfaceDesEtapes`, #1479) ; à la clôture, le store enchaîne la phase suivante de la
    *  journée (`continueSeaDayAfterScorbut`/`continueSeaDayAfterExhaustion`) ;
-   *  'seaActivities' (MDG 15 l.268) — `continueSeaActivitiesAfterCascade` enchaîne les Activités.
+   *  'seaActivities' (MDG 15 l.267) — `continueSeaActivitiesAfterCascade` enchaîne les Activités.
    *  En mer, la halte de nuit reprend après la dernière. Au port, la fenêtre se ferme.
    *  'riverExposure' (MSRC 16 : le dé d'Exposition hydrique de
    *  la descente fluviale et ses Tests, puis les Tests de Contraction, joués APRÈS le jour, avant la halte — la
@@ -333,7 +333,7 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
    *  `cascade.resumeSuspendedCascade`), jamais en fenêtre, avec le CONTEXTE de son lancement
    *  (`ReprisePilote`). */
   piloteImmediat?: ReprisePilote;
-  /** ACCOSTAGE à finaliser À LA CLÔTURE (MDG 15 l.245) : une cascade dont la fermeture doit résoudre
+  /** ACCOSTAGE à finaliser À LA CLÔTURE (MDG 15 l.244) : une cascade dont la fermeture doit résoudre
    *  l'événement de port puis transitionner vers la scène du lieu — porté par la désertion à la relâche
    *  (choix `relacheATerre.accorder`), surfacée au siège MJ (`travelPlan` déjà nul à l'accostage, hors de la branche
    *  générique `purpose:'test' && travelPlan.sea`). La clôture (`dispatchCascadeDone`) enchaîne

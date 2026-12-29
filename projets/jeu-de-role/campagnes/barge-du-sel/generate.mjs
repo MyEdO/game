@@ -156,7 +156,7 @@ scenes.push(scene({
   visibilite: { id: 'brouillard' },
   base: 'eau',
   legend: { '=': 'planches' },
-  // COUCHE MER (10 m/case, MDG 13 l.362 : 1 point de Distance = 10 m → 1 case). Duel de coques NAVIRE-UNITÉ, témoin
+  // COUCHE MER (10 m/case, MDG 13 l.361 : 1 point de Distance = 10 m → 1 case). Duel de coques NAVIRE-UNITÉ, témoin
   // du modèle : l'IA de coque (`runShipAI`) manœuvre la cogue pirate pour aligner sa bordée puis fait feu ; le
   // joueur joue le tour de la Louve grise. Coques ouvertes à ~150 m (15 cases) → l'approche se JOUE. Cf. loup-et-saumure.
   metresPerTile: 10,

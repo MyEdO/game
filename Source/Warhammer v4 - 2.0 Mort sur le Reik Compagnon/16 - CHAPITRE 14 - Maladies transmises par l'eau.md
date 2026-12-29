@@ -52,12 +52,6 @@ Si le Test de Résistance est raté, lancez un dé selon le tableau suivant, ave
 
 | 01–40<br>Courante galopante<br>41–60<br>Colique<br>61–70<br>Infection mineure1<br>71–75<br>Blessure Purulente1<br>76–80<br>Vers de carie<br>81–90<br>Vers du Reik | 1d100 | Maladie       |
 |-------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------|---------------|
-|                                                                                                                                                                   |       |               |
-|                                                                                                                                                                   |       |               |
-|                                                                                                                                                                   |       |               |
-|                                                                                                                                                                   |       |               |
-|                                                                                                                                                                   |       |               |
-|                                                                                                                                                                   |       |               |
 |                                                                                                                                                                   | 91–00 | Flux sanglant |
 
 <sup>1</sup> Relancez si le Personnage n'est pas blessé.

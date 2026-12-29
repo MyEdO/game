@@ -1071,18 +1071,18 @@ Liste : `CRB 072 l.7-78`.
 - **Channelling** : (*Dhar*) ou (Magick).
 - Le livre n'intitule aucun paragraphe « Lore Attribute » pour ce Lore : ces règles en tiennent lieu.
 
-Liste : `CRB 072 l.79-158`.
+Liste : `CRB 072 l.79-156`.
 
 | Spell | Réf | Folio | CN | Range | Target | Duration |
 |---|---|---|---|---|---|---|
 | Blight | `CRB 072 l.85-96` | 256 | 14 | Willpower Bonus yards | Special | Instant |
 | Creeping Menace | `CRB 072 l.98-104` | 257 | 6 | Willpower yards | 1 | Willpower Bonus Rounds |
 | Curse of Crippling Pain | `CRB 072 l.106-118` | 257 | 10 | Willpower yards | 1 | Willpower Bonus Rounds |
-| Curse of Ill Fortune | `CRB 072 l.120-130` | 257 | 8 | Willpower yards or Willpower Bonus miles (with ingredient) | 1 | Willpower Bonus minutes or days (with ingredient) |
-| Glamour | `CRB 072 l.132-138` | 257 | 4 | Touch | 1 adult | Willpower Bonus hours |
-| Haunting Horror | `CRB 072 l.140-146` | 257 | 8 | Touch | Special | Willpower days |
-| Make Hale | `CRB 072 l.148-152` | 257 | 4 | Touch | 1 | Instant |
-| The Evil Eye | `CRB 072 l.154-158` | 257 | 6 | 10 yards (maximum) | 1 (maximum) | Instant |
+| Curse of Ill Fortune | `CRB 072 l.120-128` | 257 | 8 | Willpower yards or Willpower Bonus miles (with ingredient) | 1 | Willpower Bonus minutes or days (with ingredient) |
+| Glamour | `CRB 072 l.130-136` | 257 | 4 | Touch | 1 adult | Willpower Bonus hours |
+| Haunting Horror | `CRB 072 l.138-144` | 257 | 8 | Touch | Special | Willpower days |
+| Make Hale | `CRB 072 l.146-150` | 257 | 4 | Touch | 1 | Instant |
+| The Evil Eye | `CRB 072 l.152-156` | 257 | 6 | 10 yards (maximum) | 1 (maximum) | Instant |
 
 **Implémente :** [État calculé](../implemente.generated.md#5emagielore-of-witchcraft-attribut-ingredients-et-sorts)
 

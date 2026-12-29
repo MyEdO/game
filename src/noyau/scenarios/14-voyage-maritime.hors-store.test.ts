@@ -56,7 +56,7 @@ function sailToPort(maxSteps = 400): string[] {
     }
     if (get().pendingSeaActivities) { get().fenetreValider('activitesEnMer'); continue; }
     if (get().pendingRest) { sleepThroughHalt(); continue; }
-    if (get().pendingShoreLeave) { get().fenetreChoisir('relacheATerre', 'accorder', true); continue; } // accoste : relâche accordée par défaut (MDG 15 l.245)
+    if (get().pendingShoreLeave) { get().fenetreChoisir('relacheATerre', 'accorder', true); continue; } // accoste : relâche accordée par défaut (MDG 15 l.244)
     if (!get().travelPlan) break; // sécurité : plus de plan et pas au port → on s'arrête
   }
   return kinds;
@@ -75,7 +75,7 @@ describe('Scénario Voyage maritime — enregistrement & carte', () => {
     expect(scenConstruit.extraScenes?.some((s) => s.id === 'test-mer-arrivee')).toBe(true);
   });
 
-  it('cap EST — vent de dos sur les dominantes d\'ouest (MDG 13 l.253), jamais de face permanent (#408)', () => {
+  it('cap EST — vent de dos sur les dominantes d\'ouest (MDG 13 l.252), jamais de face permanent (#408)', () => {
     const route = scenConstruit.worldMap!.routes.find((r) => r.id === 'route-marienburg')!;
     expect(route.seaHeading).toBe('est');
   });
@@ -88,7 +88,7 @@ describe('Scénario Voyage maritime — durée bornée sur un échantillon de se
    *  « plusieurs jours » attendus. Cap EST (vent de dos dominant) : plafond large pour couvrir la
    *  variance légitime des tempêtes (RAW), mais qui aurait échoué sur l'ancien cap.
    *
-   *  MESURE du 2026-09-27 (#1897 ; MDG 13 l.272, l.294 ; MDG 14 l.242) :
+   *  MESURE du 2026-09-27 (#1897 ; MDG 13 l.271, l.293 ; MDG 14 l.242) :
    *  [2,875 · 1,875 · 1,875 · 1,875 · 10,875 · 3,875 · 1,875 · 13,875 · 2,875 · 1,875 · 1,875 · 1,875
    *   · 1,875 · 1,875 · 2,875], max 13,875 (seed 8), moyenne 3,608 ; équipages décalés (graines
    *  +1 / +2 / +7000) : max 13,875 / 16,875 / 21,875. Le plafond de 42 j n'est donc pas serré : il
@@ -175,7 +175,7 @@ describe('Scénario Voyage maritime — traversée JOUABLE de bout en bout', () 
     sailToPort();
     expect(positionDuGroupe(get())?.lieu).toBe('p-marienburg');
 
-    // MDG 13 l.643
+    // MDG 13 l.641
     setVesselHull(get, banc.setState, get().vessel!.wounds!.max - 5, get().vessel!.wounds!.max);
     const goldBefore = partyMoneyTotal(get).gold;
     get().reparerLeNavire();

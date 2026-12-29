@@ -1,7 +1,7 @@
 /**
  * L'ENTRAÎNEMENT D'ÉQUIPAGE : un héros enseigne aux inscrits du bord une Compétence d'un rôle d'équipage ; ce qu'ils
  * apprennent vit sur le navire (`CampaignVessel.formation`) et chacun le porte dès qu'il naît (`membreDuBord`).
- * MDG 15 l.294-300
+ * MDG 15 l.293-299
  */
 import { activityById, type ActivityDef } from '../engine/activities';
 import type { Applique } from '../engine/faits';
@@ -39,7 +39,7 @@ interface Lecon {
   eleves: number;
 }
 
-/** Les Compétences des rôles d'équipage où `hero` a plus d'Augmentations qu'un inscrit au moins. MDG 15 l.296-300 */
+/** Les Compétences des rôles d'équipage où `hero` a plus d'Augmentations qu'un inscrit au moins. MDG 15 l.295-299 */
 function leconsDe(s: Pick<Jeu, 'vessel'> & Partial<CatalogueDeLaPartie>, hero: Combatant): Lecon[] {
   const cat = catalogueDu(s);
   const duBord = collectionDuCatalogue('crewRoles', cat).flatMap((r) => r.skills);
@@ -55,13 +55,13 @@ function leconsDe(s: Pick<Jeu, 'vessel'> & Partial<CatalogueDeLaPartie>, hero: C
 const leconDe = (get: Get, hero: Combatant, cle: string | undefined): Lecon | undefined =>
   leconsDe(get(), hero).find(({ competence: k }) => refKey(k.id, k.spec) === cle);
 
-/** Ce que coûte la leçon à `eleves` inscrits par l'Activité `def`. MDG 15 l.296 */
+/** Ce que coûte la leçon à `eleves` inscrits par l'Activité `def`. MDG 15 l.295 */
 const coutDeLaLecon = (def: ActivityDef, { eleves }: Lecon): Money =>
   fromBrass(toBrass(priceToMoney(garanti(def.prixParMarin, def.id, 'prix par marin'))) * eleves);
 
 type EtatDeLaFormation = Pick<Jeu, 'vessel'> & EtatDesRangs & Partial<CatalogueDeLaPartie>;
 
-/** Pourquoi `hero` ne peut rien enseigner par l'Activité `def` : aucune leçon à donner, ou la moins chère hors des bourses. MDG 15 l.296 */
+/** Pourquoi `hero` ne peut rien enseigner par l'Activité `def` : aucune leçon à donner, ou la moins chère hors des bourses. MDG 15 l.295 */
 export function refusDeLaFormation(s: EtatDeLaFormation, hero: Combatant, def: ActivityDef): RaisonDuRefus | undefined {
   const lecons = leconsDe(s, hero);
   if (!lecons.length) return { motif: 'rienAEnseigner', qui: nomDe(hero) };
@@ -89,7 +89,7 @@ export function ouvrirLaFormation(get: Get, set: Set, hero: Combatant, def: Acti
   return !choix || !!openSequence(get, set, { title: dataLabel(def.label), icon: def.icon, purpose: 'seaActivities', steps: [choix] });
 }
 
-/** L'étape d'un des deux Tests de la formation : le Commandement, puis la Compétence enseignée. MDG 15 l.296 */
+/** L'étape d'un des deux Tests de la formation : le Commandement, puis la Compétence enseignée. MDG 15 l.295 */
 function testDeLaFormation(get: Get, hero: Combatant, def: ActivityDef, kind: 'merFormationCommandement' | 'merFormationCompetence', formation: FormationDEquipage) {
   const { catalogue } = get();
   const [commandement] = garanti(def.tests, def.id, 'Test de l’Entraînement');
@@ -106,7 +106,7 @@ function testDeLaFormation(get: Get, hero: Combatant, def: ActivityDef, kind: 'm
 }
 
 /** L'équipage gagne en `competence` les `dr` de l'instructeur `hero`, chacun borné à ce qui le sépare de lui (`membreDuBord`), contre
- *  le prix de l'Activité `def`. MDG 15 l.296-300 */
+ *  le prix de l'Activité `def`. MDG 15 l.295-299 */
 function former(get: Get, set: Set, hero: Combatant, def: ActivityDef, { competence, dr = 0 }: FormationDEquipage): Applique {
   const lecon = leconDe(get, hero, refKey(competence.id, competence.spec));
   if (!lecon) return [];
@@ -118,7 +118,7 @@ function former(get: Get, set: Set, hero: Combatant, def: ActivityDef, { compete
   return [entreeDeGeste({ id: hero.id, nom: nomDe(hero) }, { verbe: 'formerLEquipage', competence: refLabel('skills', competence, undefined, get().catalogue), n: Math.min(dr, lecon.ecart) })];
 }
 
-/** L'étape `step` de la formation tranchée par `hero` : le Test suivant, ou l'équipage formé. MDG 15 l.296 */
+/** L'étape `step` de la formation tranchée par `hero` : le Test suivant, ou l'équipage formé. MDG 15 l.295 */
 function suivre(get: Get, set: Set, step: CascadeStep, hero: Combatant | undefined) {
   if (!hero || hero.dead || hero.outOfRencontre) return;
   const { catalogue } = get();

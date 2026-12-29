@@ -3,66 +3,15 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { listerArbre } from '../../scripts/guards/lib/lister.mjs';
-import { ecartsDeStock, cleDeSite, sitesEnEntrees, type EntreeDeSite, type Site } from '../../scripts/guards/lib/stock.mjs';
-import { MAISON_SANS_SOURCE, MAISON_MASQUEES } from '../../scripts/guards/lib/integriteStock.mjs';
-import { SANS_LIVRE_DEFINITIF, SANS_PROVENANCE_EXIGEE, SOURCE_EN_PROFONDEUR } from './schemas/grammaire/sans-livre';
-import { exigeProvenanceExclusive } from './schemas/grammaire/document';
-import { schemaForFile } from './schemas/validate';
+import { SANS_LIVRE_DEFINITIF, SOURCE_EN_PROFONDEUR } from './schemas/grammaire/sans-livre';
 
 const DATA_DIR = __dirname;
 const SCENES_DIR = fileURLToPath(new URL('../scenes', import.meta.url));
 const lire = (dir: string, f: string): unknown => JSON.parse(readFileSync(join(dir, f), 'utf8'));
 const jsons = (dir: string): string[] => listerArbre(dir, { filtre: (rel) => rel.endsWith('.json') });
 
-function sitesMaison(f: string, data: unknown, masquee: boolean) {
-  const sites: (Site & { famille: string })[] = [];
-  for (const entree of Array.isArray(data) ? data : [data]) {
-    if (!entree || typeof entree !== 'object') continue;
-    const r = entree as Record<string, unknown>;
-    if (typeof r.maison !== 'string' || !r.maison.length || r.source !== undefined) continue;
-    if (Array.isArray(data) && typeof r.id !== 'string') throw new Error(f + ' : entrée maison sans id');
-    sites.push({ famille: masquee ? 'maison-masquee' : 'maison-sans-source', fichier: 'src/data/' + f, ref: JSON.stringify([r.id ?? '$racine', 'maison', '', '']) });
-  }
-  return sites;
-}
-
-function mesure(masquee: boolean) {
-  const sites: (Site & { famille: string })[] = [];
-  for (const f of jsons(DATA_DIR)) {
-    if (Boolean(SANS_PROVENANCE_EXIGEE[f.replace(/\.json$/, '')]) !== masquee) continue;
-    if (!masquee && exigeProvenanceExclusive(schemaForFile(f))) continue;
-    const data = lire(DATA_DIR, f);
-    sites.push(...sitesMaison(f, data, masquee));
-  }
-  return sitesEnEntrees(sites);
-}
-
-function ecartMaison(observe: EntreeDeSite[], stock: readonly EntreeDeSite[]) {
-  const ecart = ecartsDeStock({ observe, stock, cle: cleDeSite });
-  expect(ecart.taille, 'Stock dupliqué : retirer les identités répétées').toBe(stock.length);
-  return ecart;
-}
-
-describe('maison sans source — collections nominatives', () => {
-  for (const masquee of [false, true]) {
-    it(masquee ? 'les exemptions ne masquent que les identités déclarées' : 'les entrées maison sans source sont déclarées et soldées', () => {
-      const ecart = ecartMaison(mesure(masquee), masquee ? MAISON_MASQUEES : MAISON_SANS_SOURCE);
-      expect(ecart.neuves, 'Nouvelles entrées au cliquet — scripts/guards/lib/integriteStock.mjs ne fait que décroître :\n' + ecart.neuves.join('\n')).toEqual([]);
-      expect(ecart.perimees, 'Entrées soldées : retirer de scripts/guards/lib/integriteStock.mjs :\n' + ecart.perimees.join('\n')).toEqual([]);
-    });
-  }
-  it('un échange à cardinal constant nomme les deux identités', () => {
-    const stock = sitesEnEntrees(sitesMaison('fixture.json', [{ id: 'id-original', maison: 'raison' }], false));
-    const observe = sitesEnEntrees(sitesMaison('fixture.json', [{ id: 'id-neuf', maison: 'raison' }], false));
-    const ecart = ecartMaison(observe, stock);
-    expect(ecart.neuves[0]).toContain('id-neuf');
-    expect(ecart.perimees[0]).toContain('id-original');
-  });
-  it('une identité de stock répétée rougit', () => {
-    const original = { famille: 'maison-sans-source', fichier: 'src/data/fixture.json', ref: 'proprietaire-fixture', occurrence: 1 };
-    expect(() => ecartMaison([original], [original, original])).toThrow(/Stock dupliqué/);
-  });
-  it('le CONTENU des deux listes d’exemption est gelé (un ajout sort des entrées du cliquet)', () => {
+describe('provenance des documents de données', () => {
+  it('le CONTENU des deux listes d’exemption est gelé (un ajout retire à un document sa provenance due)', () => {
 
     expect(Object.keys(SOURCE_EN_PROFONDEUR).sort()).toEqual([
 

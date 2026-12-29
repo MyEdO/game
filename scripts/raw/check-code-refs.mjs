@@ -6,7 +6,7 @@
 // et signale la réf dont la borne haute dépasse le nombre de lignes du chapitre, OU dont le chapitre
 // est introuvable. Regex de réfs RÉUTILISÉE (`refRe`/`ancresDuSuffixe`/`borneHaute`/`bookOf`) — jamais réécrite.
 // Cliquet NOMINATIF (`scripts/raw/dead-code-refs-stock.json`, écart calculé par `ecartDuVolet` de
-// `scripts/guards/lib/stock.mjs`, forme de `reconciliation-stock.json`) : une ENTRÉE par site, et les deux
+// `scripts/guards/lib/stock.mjs`) : une ENTRÉE par site, et les deux
 // sens échouent — un site NEUF est une régression à corriger ou à déclarer, une entrée dont le site
 // a disparu est une dette SOLDÉE à retirer. Un nombre relevé dans un fichier de compte est net 0 à la
 // porte de plage ; une entrée ajoutée est une croissance qui se déclare (`stocksNominatifs.mjs`).

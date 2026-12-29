@@ -1,5 +1,5 @@
 /**
- * `naval-ports.json` — Index des ports de la Mer des Griffes (#217, MDG 15 l.441-506) et de Lustrie (#6499, Lustria 86 l.56-62). Catalogue
+ * `naval-ports.json` — Index des ports de la Mer des Griffes (#217, MDG 15 l.440-505) et de Lustrie (#6499, Lustria 86 l.56-62). Catalogue
  * chargé par référence (`MapPlace.port.ref`, `noyau/worldMap.ts`).
  */
 import { describe, it, expect } from 'vitest';
@@ -23,7 +23,7 @@ describe('naval-ports.json — catalogue de l’Index des ports (#217)', () => {
   });
 
   it('chaque id de production/surplus/demande résout dans la voie maritime du catalogue (cargoes.json)', () => {
-    // MDG 15 l.313, l.321, l.441-506
+    // MDG 15 l.312, l.320, l.440-505
     const cat = catalogueDuProcessus();
     const cargoIds = new Set<string>(marchandisesDe('mer', cat).map((c) => c.id));
     const columnIds = new Set<string>(collectionDuCatalogue('cargoes', cat).filter((c) => c.voie === 'mer').map((c) => c.id));
@@ -40,7 +40,7 @@ describe('naval-ports.json — catalogue de l’Index des ports (#217)', () => {
     }
   });
 
-  it('Salzenmund : Taille 4, Richesse 4, Surplus produits-de-luxe +1, Demande armes+céréales +1 (MDG 15 l.452, folio 138)', () => {
+  it('Salzenmund : Taille 4, Richesse 4, Surplus produits-de-luxe +1, Demande armes+céréales +1 (MDG 15 l.451, folio 138)', () => {
     const salzenmund = findNavalPortById('salzenmund')!;
     expect(salzenmund.taille).toBe(4);
     expect(salzenmund.richesse).toBe(4);
@@ -48,7 +48,7 @@ describe('naval-ports.json — catalogue de l’Index des ports (#217)', () => {
     expect(salzenmund.demande).toEqual({ armes: 1, cereales: 1 });
   });
 
-  it('Erengrad : Taille 4, Richesse 4, Surplus pièces-détachées-de-navire +1, Demande laine +1 (MDG 15 l.461, folio 138)', () => {
+  it('Erengrad : Taille 4, Richesse 4, Surplus pièces-détachées-de-navire +1, Demande laine +1 (MDG 15 l.460, folio 138)', () => {
     const erengrad = findNavalPortById('erengrad')!;
     expect(erengrad.taille).toBe(4);
     expect(erengrad.richesse).toBe(4);
@@ -56,33 +56,33 @@ describe('naval-ports.json — catalogue de l’Index des ports (#217)', () => {
     expect(erengrad.demande).toEqual({ 'laine-mer': 1 });
   });
 
-  it('Marienburg : Surplus pièces-détachées-de-navire +1, Demande armes/bois/métaux/produits-de-luxe +1 (MDG 15 l.447, folio 138)', () => {
+  it('Marienburg : Surplus pièces-détachées-de-navire +1, Demande armes/bois/métaux/produits-de-luxe +1 (MDG 15 l.446, folio 138)', () => {
     const marienburg = findNavalPortById('marienburg')!;
     expect(marienburg.surplus).toEqual({ 'pieces-detachees-de-navire': 1 });
     expect(marienburg.demande).toEqual({ armes: 1, 'bois-mer': 1, metaux: 1, 'produits-de-luxe-mer': 1 });
   });
 
-  it('Norden : Surplus poisson-salé +1, Demande armes +2/bois/métaux/pièces-détachées-de-navire +1 (MDG 15 l.456, folio 138)', () => {
+  it('Norden : Surplus poisson-salé +1, Demande armes +2/bois/métaux/pièces-détachées-de-navire +1 (MDG 15 l.455, folio 138)', () => {
     const norden = findNavalPortById('norden')!;
     expect(norden.surplus).toEqual({ 'poisson-sale': 1 });
     expect(norden.demande).toEqual({ armes: 2, 'bois-mer': 1, metaux: 1, 'pieces-detachees-de-navire': 1 });
   });
 
-  it('Kirkjugarður Langskipa : production armes/produits-de-luxe, sans surplus ni demande (MDG 15 l.467, folio 138)', () => {
+  it('Kirkjugarður Langskipa : production armes/produits-de-luxe, sans surplus ni demande (MDG 15 l.466, folio 138)', () => {
     const kirkjugardur = findNavalPortById('kirkjugardur-langskipa')!;
     expect(kirkjugardur.production).toEqual(['armes', 'produits-de-luxe-mer']);
     expect(kirkjugardur.surplus).toBeUndefined();
     expect(kirkjugardur.demande).toBeUndefined();
   });
 
-  it('Fjirgard : production produits-de-luxe, Demande armes +1, sans surplus (MDG 15 l.472, folio 138)', () => {
+  it('Fjirgard : production produits-de-luxe, Demande armes +1, sans surplus (MDG 15 l.471, folio 138)', () => {
     const fjirgard = findNavalPortById('fjirgard')!;
     expect(fjirgard.production).toEqual(['produits-de-luxe-mer']);
     expect(fjirgard.surplus).toBeUndefined();
     expect(fjirgard.demande).toEqual({ armes: 1 });
   });
 
-  it('Marienburg et Lothern : cosmopolite (MDG 15 l.343-349) ; les autres ports commerce ordinaires ne le sont pas', () => {
+  it('Marienburg et Lothern : cosmopolite (MDG 15 l.342-348) ; les autres ports commerce ordinaires ne le sont pas', () => {
     expect(findNavalPortById('marienburg')!.cosmopolite).toBe(true);
     expect(findNavalPortById('lothern')!.cosmopolite).toBe(true);
     expect(findNavalPortById('altdorf-port')!.cosmopolite).toBeFalsy();
@@ -117,7 +117,7 @@ describe('naval-ports.json — catalogue de l’Index des ports (#217)', () => {
 describe('naval-ports.json — chantier naval spécialisé (#4052, MDG 12 l.232)', () => {
   it('le champ exige une citation : un simple booléen est refusé', () => {
     const { desc: _desc, ...salzenmund } = findNavalPortById('salzenmund')!;
-    expect(parserSousCatalogue(navalPortsSchema, [{ ...salzenmund, chantierNavalSpecialise: { book: 'mer-des-griffes', page: 24, note: 'MDG 03 l.196' } }], catalogueDuProcessus()).error).toBeUndefined();
+    expect(parserSousCatalogue(navalPortsSchema, [{ ...salzenmund, chantierNavalSpecialise: { book: 'mer-des-griffes', page: 24, note: 'MDG 03 l.195' } }], catalogueDuProcessus()).error).toBeUndefined();
     expect(parserSousCatalogue(navalPortsSchema, [{ ...salzenmund, chantierNavalSpecialise: true }], catalogueDuProcessus()).error?.issues.map((i) => i.path)).toEqual([[0, 'chantierNavalSpecialise']]);
   });
 });

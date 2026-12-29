@@ -57,7 +57,7 @@ export interface ItemCapabilities {
   /** Pièces détachées de navire (MDG 14 l.281-283) : « consommées quand vous entreprenez l'Activité
    *  Entretien du navire » — NON gaté (stock de cale). */
   shipParts?: boolean;
-  /** Arme SOLIDEMENT FIXÉE au porteur (Poing de fer ogre, ADE II 02 l.737-741 : « il ne pourra pas en
+  /** Arme SOLIDEMENT FIXÉE au porteur (Poing de fer ogre, ADE II 02 l.734-738 : « il ne pourra pas en
    *  être désarmé ») — immunité PERMANENTE et INCONDITIONNELLE au retrait (op `disarm`, `engine/ops/objets.ts`),
    *  distincte du Gantelet verrouillé (`preventForcedDrop`, AA folio 94 : protection À USAGE UNIQUE par
    *  période avec pénalité de -20). Lue par-objet (`itemCapability`), pas gatée sur le port : l'arme est
@@ -65,11 +65,11 @@ export interface ItemCapabilities {
   disarmImmune?: boolean;
   /** Objet lancé détruit, qui ne tombe pas au sol (`appliquerLaTouche`, `noyau/combat/toucheDuCoup.ts`). #4330 */
   detruitAuLancer?: boolean;
-  /** Employé contre une porte ou un mur, il en vient à bout (`enfoncerUnePorte.ts`). VDM 03 l.752 */
+  /** Employé contre une porte ou un mur, il en vient à bout (`enfoncerUnePorte.ts`). VDM 03 l.750 */
   dissoutLObstacle?: boolean;
   /** Armure de monture, portée par la bête et jamais équipée par une dotation (`harnacher`, `noyau/mount.ts`). AA 09 l.184 ; ADE I 07 l.66 ; #4135 */
   armureDeMonture?: boolean;
-  /** Arme à corde séparable (Lance-harpon, ADE II 02 l.720 : « Si la corde est séparée de la flèche, la
+  /** Arme à corde séparable (Lance-harpon, ADE II 02 l.717 : « Si la corde est séparée de la flèche, la
    *  portée passe à 60 et l'arme ne possède plus l'Atout Immobilisante ») — active le mode de tir
    *  `WeaponContext.harpoonRopeCut` (`effectiveWeapon`, `noyau/combat/arme.ts` `weaponContextOf`), choisi
    *  par le joueur avant le jet (`AttaqueDue.harpoonRopeCut`). Lue par-objet (`itemCapability`). */
@@ -150,7 +150,7 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
   unarmed?: true;
   /** LDB 62 l.31 ; LDB 62 l.135 */
   improvised?: true;
-  /** LDB 62 l.33-35 ; AA 08 l.156 ; ZI 13 l.912 ; AA 08 l.290 ; ADE II 02 l.660 */
+  /** LDB 62 l.33-35 ; AA 08 l.156 ; ZI 13 l.910 ; AA 08 l.290 ; ADE II 02 l.660 */
   shield?: true;
   /** Formes choisibles (racines de `apparences.json`) d'une arme ABSTRAITE (« Arme simple » → épée/hache/
    *  masse/marteau de guerre/demi-lance). Le picker pose le choix sur `ItemInstance.apparence` ;
@@ -182,7 +182,7 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
   enc?: number | 'ND' | 'Variable' | null;
   /** Taille pour laquelle l'entrée est faite, son Encombrement et son prix à leur valeur (ADE II 02 l.651). Absente : une
    *  possession ordinaire, dont l'objet naît à la version de la Taille de son porteur (`tailleALaNaissance`,
-   *  ADE II 02 l.751 ; CRB 087 l.56). Propagée à `ItemInstance.sizeFor` / `Weapon.sizeFor`. */
+   *  ADE II 02 l.748 ; CRB 087 l.56). Propagée à `ItemInstance.sizeFor` / `Weapon.sizeFor`. */
   sizeFor?: import('../../engine/size').SizeCategory;
   /** Seul Groupe de peuple (`groups.json`) à qui une arme au choix de carrière l'offre (`offerteAuPorteur`).
    *  Arbitrage #4110 (2026-11-16) */

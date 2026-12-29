@@ -1,4 +1,4 @@
-/** #1595 — couverture des Événements de bord (MDG 15 l.136, l.175), du Voyage rapide (l.33, l.37) et des
+/** #1595 — couverture des Événements de bord (MDG 15 l.135, l.174), du Voyage rapide (l.33, l.37) et des
  *  Événements d’escale (l.129, l.243), patron `structureCriticals.test.ts`. */
 import { describe, expect, it } from 'vitest';
 import { validateDataset } from '../../validate';
@@ -26,7 +26,7 @@ describe('sea-events.json — les tables ouvertes couvrent leur jet d’un seul 
     expect(validateDataset('sea-events.json', trouee, catalogueDuProcessus())).toMatch(/fastVoyage\.entries : les bandes ne couvrent pas le 1d10 du Voyage rapide/);
   });
 
-  it('REFUSE un trou dans les Événements d’escale (2d10 ± 1, MDG 15 l.129 : 1..21)', () => {
+  it('REFUSE un trou dans les Événements d’escale (2d10 ± 1, MDG 15 l.128 : 1..21)', () => {
     const trouee = clone();
     const bande = trouee.portEvents.entries[3];
     bande.max = (bande.max as number) - 1;

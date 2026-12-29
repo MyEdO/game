@@ -802,15 +802,15 @@ Règle optionnelle : dans un lieu saint, le GM peut lancer 1d100 en secret ; sur
 
 **Miracles :** =. (CRB 067 l.306)
 
-**Commandements :** (CRB 058 l.39)
+**Commandements :** (CRB 058 l.37)
 
-- Obéis à tes ordres. (CRB 058 l.39)
-- Aide les nains et ne leur fais jamais de mal. (CRB 058 l.40)
-- Œuvre pour l'unité de l'Empire. (CRB 058 l.41)
-- Sois loyal au trône impérial. (CRB 058 l.42)
-- Éradique sans pitié les orcs et les gobelins, les adorateurs du Chaos et les sorcières. (CRB 058 l.43)
+- Obéis à tes ordres. (CRB 058 l.37)
+- Aide les nains et ne leur fais jamais de mal. (CRB 058 l.38)
+- Œuvre pour l'unité de l'Empire. (CRB 058 l.39)
+- Sois loyal au trône impérial. (CRB 058 l.40)
+- Éradique sans pitié les orcs et les gobelins, les adorateurs du Chaos et les sorcières. (CRB 058 l.41)
 
-**Pénitences :** détruire une cellule d'adorateurs du Chaos, démasquer un fonctionnaire corrompu au service de la Ruine ou d'une puissance étrangère, bâtir ou rebâtir une communauté. (CRB 058 l.35)
+**Pénitences :** détruire une cellule d'adorateurs du Chaos, démasquer un fonctionnaire corrompu au service de la Ruine ou d'une puissance étrangère, bâtir ou rebâtir une communauté. (CRB 058 l.33)
 
 #### Les dix cultes de l'Empire › Taal
 
@@ -932,13 +932,13 @@ Chaque culte a ses *strictures* : en briser une vaut un ou plusieurs [Sin Points
 
 ### Cult of Sigmar
 
-> « Sigmarite cultists may be ordered to destroy a cell of Chaos worshippers, or expose a corrupt official who is secretly in league with the Ruinous Powers or a foreign power. It is also common to be tasked with building, or rebuilding, local communities to better promote unity and strength in the Empire. » — `CRB 058 l.35`
+> « Sigmarite cultists may be ordered to destroy a cell of Chaos worshippers, or expose a corrupt official who is secretly in league with the Ruinous Powers or a foreign power. It is also common to be tasked with building, or rebuilding, local communities to better promote unity and strength in the Empire. » — `CRB 058 l.33`
 
-> Obey your orders. — `CRB 058 l.39`  
-> Aid dwarf-folk, never do them harm. — `CRB 058 l.40`  
-> Promote the unity of the Empire. — `CRB 058 l.41`  
-> Bear true allegiance to the imperial throne. — `CRB 058 l.42`  
-> Root out orcs and goblins, Chaos worshippers, and foul witches without mercy. — `CRB 058 l.43`  
+> Obey your orders. — `CRB 058 l.37`  
+> Aid dwarf-folk, never do them harm. — `CRB 058 l.38`  
+> Promote the unity of the Empire. — `CRB 058 l.39`  
+> Bear true allegiance to the imperial throne. — `CRB 058 l.40`  
+> Root out orcs and goblins, Chaos worshippers, and foul witches without mercy. — `CRB 058 l.41`  
 
 ### Cult of Taal
 

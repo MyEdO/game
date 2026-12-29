@@ -1,5 +1,5 @@
 /**
- * Le navire posé par ses ponts se déplace sur l'eau et emporte son bord (#6523) : MDG 13 l.49-75, l.113-119, l.456-457.
+ * Le navire posé par ses ponts se déplace sur l'eau et emporte son bord (#6523) : MDG 13 l.49-75, l.113-119, l.454-455.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { buildScene } from './mapSpec';

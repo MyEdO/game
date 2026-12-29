@@ -181,9 +181,9 @@ describe('paquet de campagne — bloc narratif', () => {
     expect(() => parseProject(doc(presetTalent('Au choix', FERMEE)), cat)).toThrow(/n'est pas une spécialisation mais un EMPLACEMENT non désigné/);
   });
 
-  it('(m) preset PNJ : un Talent SANS catalogue de spécs porte un texte d’instance, admis comme dans creatures.json (#1621)', () => {
+  it('(m) preset PNJ : la prédiction d’un Talent de Destinée s’écrit à sa référence (#1621)', () => {
     const n = validNarratif();
-    n.presetsPnj.push({ id: 'pnj-promis', base: { id: GLOBAL_CREATURE }, profil: { talents: [{ id: 'destinee', spec: "L'escroc, le cerf et le loup dans la nuit" }] } as NarratifBlock['presetsPnj'][number]['profil'] });
+    n.presetsPnj.push({ id: 'pnj-promis', base: { id: GLOBAL_CREATURE }, profil: { talents: [{ id: 'destinee', prediction: "L'escroc, le cerf et le loup dans la nuit" }] } as NarratifBlock['presetsPnj'][number]['profil'] });
     expect(parseProject(doc(n)).narratif.presetsPnj.length).toBe(2);
   });
 });

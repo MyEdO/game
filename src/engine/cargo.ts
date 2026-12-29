@@ -16,7 +16,7 @@ import { PA_PER_CO } from './money';
 /** Une entrée de catalogue de cargaison, au type de son schéma (`schemas/defs/commerce/cargoes.ts`) : une marchandise, ou un
  *  MARQUEUR de la colonne Production/Produits de l'Index (« Commerce », « Minimum vital », « Subsistance »,
  *  `echangeable: false`), qui partage le vocabulaire des cargaisons sans disponibilité ni prix. MSRC 13 l.24-28 ;
- *  MSRC 13 l.80-91 ; MDG 15 l.321 ; MDG 15 l.420-436 */
+ *  MSRC 13 l.80-91 ; MDG 15 l.320 ; MDG 15 l.419-435 */
 export type CargoEntry = EntreeDuDataset<'cargoes'>;
 
 /** Un type de cargaison (bien volumineux) : prix du livre par saison, ou un jet de dés (`{dice}`), dans l'unité
@@ -57,7 +57,7 @@ export function findCargoById(id: string, cat: Catalogue = catalogueDuProcessus(
 export const nomDeLaCargaison = (id: string, cat: Catalogue): string => garanti(findCargoEntryById(id, cat), id, 'cargaison au catalogue').label;
 
 /** L'entrée désigne-t-elle une PLAQUE TOURNANTE du commerce ? Lit le CHAMP `tradeHub` du marqueur
- *  (MSRC 13 l.24-28, MDG 15 l.321) — SOURCE UNIQUE du concept pour les deux commerces : aucun site ne
+ *  (MSRC 13 l.24-28, MDG 15 l.320) — SOURCE UNIQUE du concept pour les deux commerces : aucun site ne
  *  teste l'id d'une entrée de la colonne Production/Produits. Une entrée absente du catalogue (id
  *  inconnu) n'en est pas une. PUR. */
 export function isTradeHubEntry(entry: CargoEntry | undefined): boolean {
@@ -71,7 +71,7 @@ export function isTradeHubColumn(produits: readonly string[] | undefined, cat: C
 }
 
 /** Le document de `cargaisons-aleatoires.json` qui tire la colonne `saison` de la table de `voie`, lu à l'appel.
- *  MDG 15 l.404-418 ; MSRC 13 l.69-78 */
+ *  MDG 15 l.403-417 ; MSRC 13 l.69-78 */
 export function tableDesCargaisons(
   voie: Voie,
   saison: Season,
@@ -82,7 +82,7 @@ export function tableDesCargaisons(
 }
 
 /** Cargaison ALÉATOIRE de la saison : au dé du document de la colonne (`tableDesCargaisons`), dont les rangées
- *  couvrent ce dé au parse (`defs/commerce/cargaisons-aleatoires.ts`). PUR. MDG 15 l.404 ; MSRC 13 l.69 */
+ *  couvrent ce dé au parse (`defs/commerce/cargaisons-aleatoires.ts`). PUR. MDG 15 l.403 ; MSRC 13 l.69 */
 export function rollSeasonalCargo(voie: Voie, saison: Season, lancer: LancerUnDe, cat: Catalogue = catalogueDuProcessus()): CargoDef {
   const table = tableDesCargaisons(voie, saison, cat);
   const { id } = findTableEntry(table.entries, lancer(deDeLaTableTiree(table)));
@@ -92,16 +92,16 @@ export function rollSeasonalCargo(voie: Voie, saison: Season, lancer: LancerUnDe
 const fichierParVoie = { mer: 'sea-cargo.json', terre: 'land-cargo.json' } as const;
 
 /** SEULE conversion d'un prix du livre de la voie en CO par point d'Enc, l'unité de `CargoLot.basePriceGold`.
- *  PUR. MSRC 13 l.91, MDG 15 l.436 */
+ *  PUR. MSRC 13 l.91, MDG 15 l.435 */
 export function prixParPointDEnc(prixDuLivre: number, voie: Voie, cat: Catalogue = catalogueDuProcessus()): number {
   return prixDuLivre / cat[fichierParVoie[voie]].prixDuLivre.encParPrix;
 }
 
-/** Le prix de base au dé moyen, là où un dé le fixe. PUR. MSRC 13 l.80-91 ; MDG 15 l.420-436 */
+/** Le prix de base au dé moyen, là où un dé le fixe. PUR. MSRC 13 l.80-91 ; MDG 15 l.419-435 */
 export const prixDeBaseAttendu = (cargo: CargoDef, season: Season, cat: Catalogue): number =>
   prixParPointDEnc('dice' in cargo.price ? moyenneDuDe(cargo.price.dice) : cargo.price[season], cargo.voie, cat);
 
-/** MSRC 13 l.80-91 ; MDG 15 l.420-436 */
+/** MSRC 13 l.80-91 ; MDG 15 l.419-435 */
 export function cargoBasePrice(cargo: CargoDef, season: Season, lancer: LancerUnDe, cat: Catalogue = catalogueDuProcessus()): number {
   return prixParPointDEnc('dice' in cargo.price ? lancer(cargo.price.dice) : cargo.price[season], cargo.voie, cat);
 }
@@ -126,7 +126,7 @@ export interface CargoLot {
   passe?: IdDeLieu;
 }
 
-/** VALEUR de la cargaison au prix de base noté de chaque lot, en sous de cuivre. PUR. MDG 15 l.335, l.436 */
+/** VALEUR de la cargaison au prix de base noté de chaque lot, en sous de cuivre. PUR. MDG 15 l.334, l.435 */
 export function valeurDeLaCargaison(lots: CargoLot[]): number {
   return Math.round(lots.reduce((s, l) => s + Math.max(0, l.enc) * l.basePriceGold, 0) * PA_PER_CO);
 }
@@ -166,7 +166,7 @@ export function removeCargo(lots: CargoLot[], cargoId: string, enc: number): { l
 // ── RISQUE sur la marchandise (lot D #327) — avaries, voie d'eau, pillage ─────────────────────────
 
 /** RETIRE un MONTANT d'Enc au fil des lots que `prend` admet, tous sans lui (pillage partiel, vol gradué, feu) — arrondi à
- *  l'entier, lots vidés éliminés ; rend la perte de chaque lot touché, dans l'ordre des lots. MDG 13 l.592. PUR (nouvelle
+ *  l'entier, lots vidés éliminés ; rend la perte de chaque lot touché, dans l'ordre des lots. MDG 13 l.590. PUR (nouvelle
  *  liste). */
 export function spoilCargoByEnc(lots: CargoLot[], enc: number, prend: (l: CargoLot) => boolean = () => true): { lots: CargoLot[]; pertes: { cargoId: string; enc: number }[] } {
   let left = Math.max(0, Math.round(enc));
@@ -183,13 +183,13 @@ export function spoilCargoByEnc(lots: CargoLot[], enc: number, prend: (l: CargoL
 }
 
 /** Les lots qui ne sont pas étanches perdent toute leur valeur quand le bateau prend l'eau : ceux qui restent, et la perte
- *  de chaque lot gâté. MDG 13 l.672 ; MSRC 7 l.105 */
+ *  de chaque lot gâté. MDG 13 l.670 ; MSRC 7 l.105 */
 export function gaterLesLotsNonEtanches(lots: readonly CargoLot[], cat: Catalogue): { lots: CargoLot[]; pertes: { cargoId: string; enc: number }[] } {
   const etanche = (l: CargoLot) => findCargoById(l.cargoId, cat)?.etanche === true;
   return { lots: lots.filter(etanche), pertes: lots.filter((l) => !etanche(l) && l.enc > 0).map(({ cargoId, enc }) => ({ cargoId, enc })) };
 }
 
-/** Le feu prend-il le lot `l` : il ne lui résiste pas. MDG 13 l.592 ; EER 014 l.68. PUR. */
+/** Le feu prend-il le lot `l` : il ne lui résiste pas. MDG 13 l.590 ; EER 014 l.68. PUR. */
 export const lotQuiBrule = (l: CargoLot, cat: Catalogue): boolean => findCargoById(l.cargoId, cat)?.resisteAuFeu !== true;
 
 /** RETIRE un POURCENTAGE de l'Enc TOTAL (pillage/vol gradué) — arrondi à l'entier le plus proche, réparti

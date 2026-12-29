@@ -1,13 +1,14 @@
 /** MSRC 15 l.162-170. */
 import { describe, expect, it } from 'vitest';
-import { catalogueDeTest } from '../../catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, LIVRE_DE_TEST, SOURCE_DE_TEST } from '../../catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../../catalogue/references';
 import { schema } from './tableau-capricieux';
 
-const cat = catalogueDeTest({});
+const cat = catalogueDeTest(LIVRE_DE_TEST);
 const table = {
   id: 'caprices-de-fixture', type: 'tableau-capricieux', label: 'Caprices de test',
   maison: 'Document synthétique pour le test.',
+  source: SOURCE_DE_TEST,
   die: { n: 1, sides: 10 },
   entries: [
     { id: 'caprice-bas', min: 1, max: 3, dr: -1 },

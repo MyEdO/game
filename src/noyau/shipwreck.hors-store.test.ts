@@ -334,7 +334,7 @@ describe('beginShipwreck — repli IA/rafale (aucun pilote humain à bord) : inl
   });
 });
 
-describe('voyage — une coque à 0 Blessure navigue (MDG 13 l.656, l.674)', () => {
+describe('voyage — une coque à 0 Blessure navigue (MDG 13 l.654, l.672)', () => {
   beforeEach(freshState);
 
   it('runSeaDay déroule la journée sur une coque à 0 : ni naufrage ni perte du navire', () => {
@@ -358,7 +358,7 @@ describe('voyage — une coque à 0 Blessure navigue (MDG 13 l.656, l.674)', () 
   });
 });
 
-describe('ce qui sombre avec un navire (#6877 ; MDG 13 l.674 ; Lustria 87 l.35)', () => {
+describe('ce qui sombre avec un navire (#6877 ; MDG 13 l.672 ; Lustria 87 l.35)', () => {
   beforeEach(freshState);
 
   /** Le lot `cargoId` perdu de la cale (`enc` signé), son reste `total`, sur la coque `coque` du navire de campagne. */
@@ -445,11 +445,11 @@ describe('détection en combat — coque de campagne coulée → naufrage (pas d
     hull.id = 'hull-campagne'; hull.kind = 'ennemi';
     hull.crewIds = heroes.map((h) => h.id);
     hull.wounds = { ...hull.wounds, current: 0 };
-    if (coulee) poserLEtat(hull, 'naufrage', 1, catalogueDuProcessus(), { auteur: null }); // MDG 13 l.674
+    if (coulee) poserLEtat(hull, 'naufrage', 1, catalogueDuProcessus(), { auteur: null }); // MDG 13 l.672
     return hull;
   };
 
-  it('coque à 0 Blessure sans État naufrage : le combat continue, le navire reste (MDG 13 l.656)', () => {
+  it('coque à 0 Blessure sans État naufrage : le combat continue, le navire reste (MDG 13 l.654)', () => {
     const heroes = get().party.slice(0, 2).map((h) => swim(h, 200));
     const hull = coqueDeCampagne(heroes, false);
     const battle = {

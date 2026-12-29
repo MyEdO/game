@@ -63,7 +63,7 @@
  *       • règle↔sort : mal-de-mer — la maladie de bord (MDG 14 l.211-222 folio 125), que la fiche de RÈGLE adresse,
  *           vs le Miracle homonyme (MDG folio 91), qui y renvoie.
  *       • cargaison↔trapping : pieces-detachees-de-navire — la possession de bord (MDG 14 l.255, l.281)
- *           vs la cargaison en vrac du tableau des cargaisons (MDG 15 l.418, l.434).
+ *           vs la cargaison en vrac du tableau des cargaisons (MDG 15 l.417, l.433).
  *       • créature↔décor : epouvantail — la créature animée (FOB 15 l.9) vs l'épouvantail des champs ; chien, boeuf,
  *           cheval, cochon, mouton, ours — la bête du bestiaire vs celle qui se tient dans une rue ou un enclos, sans fiche.
  *       • créature↔sort : rebouteux — le PNJ rebouteux vs le Sort *Bonesetter* de la Magie naturelle (RM 48 l.23) ;

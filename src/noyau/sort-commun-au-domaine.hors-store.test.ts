@@ -116,22 +116,22 @@ describe('Tests d’un sort commun : les modificateurs du Domaine de son lanceur
     expect([dr('carreau', 'incantation', {}), dr('carreau', 'incantation', {}, 'metal')]).toEqual([0, 0]);
   });
 
-  it('en mer : Feu et Cieux (MDG 02 l.182-184)', () => {
+  it('en mer : Feu et Cieux (MDG 02 l.181-183)', () => {
     expect([dr('carreau', 'focalisation', { atSea: true }, 'feu'), dr('carreau', 'focalisation', { atSea: true })]).toEqual([-1, 0]);
     expect(dr('carreau', 'incantation', { atSea: true, wind: 'violente-tempete' }, 'cieux')).toBe(1);
   });
 
-  it('en mer, Vie : le DR de Focalisation double (MDG 02 l.186)', () => {
+  it('en mer, Vie : le DR de Focalisation double (MDG 02 l.185)', () => {
     const focalise = (...domaines: string[]) => drDuJetDeFocalisation(duel(...domaines).mage, sort('carreau'), { success: true, sl: 3 }, true, {}).dr;
     expect([focalise('vie'), focalise('feu'), focalise()]).toEqual([6, 3, 3]);
   });
 
-  it('en mer, Bête : Incantation critique sur un 0 (MDG 02 l.180)', () => {
+  it('en mer, Bête : Incantation critique sur un 0 (MDG 02 l.179)', () => {
     const critique = (...domaines: string[]) => evaluateCasting(duel(...domaines).mage, sort('carreau'), evaluateTest(20, cibleDuTest(70)), true, {}).isCritical;
     expect([critique('bete'), critique('feu'), critique()]).toEqual([true, false, false]);
   });
 
-  it('en mer, Bête : Focalisation critique sur un 0 (MDG 02 l.180)', () => {
+  it('en mer, Bête : Focalisation critique sur un 0 (MDG 02 l.179)', () => {
     const critique = (...domaines: string[]) => {
       const { mage } = duel(...domaines);
       mage.characteristics['force-mentale'] = 60;
@@ -141,7 +141,7 @@ describe('Tests d’un sort commun : les modificateurs du Domaine de son lanceur
     expect([critique('bete'), critique('feu')]).toEqual([true, false]);
   });
 
-  it('en mer, Bête : la mer raccourcit la Focalisation estimée d’un sort commun (MDG 02 l.180)', () => {
+  it('en mer, Bête : la mer raccourcit la Focalisation estimée d’un sort commun (MDG 02 l.179)', () => {
     const { mage } = duel('bete');
     mage.skills = [{ id: 'focalisation', spec: 'bete', characteristic: 'force-mentale', advances: 10 }];
     const rounds = (atSea: boolean) => roundsDeFocalisationAttendus(mage, sort('carreau'), { sea: { atSea }, env: {} }, catalogueDuBanc())!;
@@ -234,13 +234,13 @@ describe('la Focalisation d’un sort commun lit le Domaine de son lanceur', () 
     return contrecoups().map(({ severity, domaine }) => [severity, domaine]);
   }
 
-  it('critique : son contrecoup est celui du Domaine ; en mer, Majeur pour la Vie (MDG 02 l.186)', () => {
+  it('critique : son contrecoup est celui du Domaine ; en mer, Majeur pour la Vie (MDG 02 l.185)', () => {
     expect(focaliser('vie', 33, false)).toEqual([['mineure', 'vie']]);
     expect(focaliser('vie', 33, true)).toEqual([['majeure', 'vie']]);
     expect(focaliser('feu', 33, true)).toEqual([['mineure', 'feu']]);
   });
 
-  it('en mer, Bête : critique sur un 0 (MDG 02 l.180)', () => {
+  it('en mer, Bête : critique sur un 0 (MDG 02 l.179)', () => {
     expect(focaliser('bete', 20, true)).toEqual([['mineure', 'bete']]);
     expect(focaliser('feu', 20, true)).toEqual([]);
   });

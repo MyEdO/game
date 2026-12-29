@@ -1,5 +1,5 @@
 import { nommerChamps, metaDesChamps } from '../../grammaire/meta';
-/** MSRC 16 l.11-63 */
+/** MSRC 16 l.11-57 */
 import { z } from 'zod';
 import { document, tableTiree } from '../../grammaire/document';
 import { ecartsDuDeDeLaTable, plageSchema } from '../../grammaire/valeurs/plages';

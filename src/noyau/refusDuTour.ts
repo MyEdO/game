@@ -152,7 +152,7 @@ export function refusActionIndisponible(battle: Pick<BattleState, 'acted'>, c: C
 }
 
 /** Le porteur doit effectuer des Tests de Prière pour son Action (`prayerForActionBy`) : un geste qui
- *  coûte l'Action sans être une Prière est refusé. LDB 40 l.74 */
+ *  coûte l'Action sans être une Prière est refusé. LDB 40 l.71 */
 export function refusPriereImposee(c: Combatant): RaisonDuRefus | null {
   const source = prayerForActionBy(c);
   return source ? { motif: 'priereImposee', qui: nomDe(c), source: dataLabel(source) } : null;
@@ -220,7 +220,7 @@ export function refusDeMarcher(scene: Scene | null, battle: BattleState, c: Comb
     ?? (mouvement && mouvement !== 'piedATerreRequis' ? { motif: mouvement, qui: nomDe(c) } : null);
 }
 
-/** Un effet actif retient le porteur au combat (`fleeForbidden`). VDM 09 l.354 */
+/** Un effet actif retient le porteur au combat (`fleeForbidden`). VDM 09 l.353 */
 export function refusDeFuirSousEffet(c: Combatant): RaisonDuRefus | null {
   return effetsAgissants(c).some((effect) => effect.fleeForbidden) ? { motif: 'retenuAuCombat' } : null;
 }

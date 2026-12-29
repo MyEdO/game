@@ -31,7 +31,7 @@
       "intuition",
       "savoir"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Toute création, les cieux » et des Adorateurs « Dirigeants, juges, juristes ».",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Toute création, les cieux » et des Adorateurs « Dirigeants, juges, juristes ».",
     "alsoIn": [
       {
         "book": "guide-des-hauts-elfes",
@@ -73,7 +73,7 @@
       "emprise-sur-les-animaux",
       "representation"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Plaisir, séduction, serpents » et des Adorateurs « Hédonistes, racoleurs ».",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Plaisir, séduction, serpents » et des Adorateurs « Hédonistes, racoleurs ».",
     "alsoIn": [
       {
         "book": "guide-des-hauts-elfes",
@@ -113,7 +113,7 @@
       "natation",
       "marchandage"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la Sphère « Rivière Bögen » et des Adorateurs « Bateliers, marchands »."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de la Sphère « Rivière Bögen » et des Adorateurs « Bateliers, marchands »."
   },
   {
     "id": "borchbach",
@@ -145,7 +145,7 @@
       "commandement",
       "subornation"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la Sphère « Rhétorique » et des Adorateurs « Agitateurs, politiciens, juristes »."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de la Sphère « Rhétorique » et des Adorateurs « Agitateurs, politiciens, juristes »."
   },
   {
     "id": "clio",
@@ -177,7 +177,7 @@
       "recherche",
       "langue"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la Sphère « Histoire » et des Adorateurs « Érudits »."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de la Sphère « Histoire » et des Adorateurs « Érudits »."
   },
   {
     "id": "deesse-araignee",
@@ -201,7 +201,8 @@
     ],
     "source": {
       "book": "zoo-imperial",
-      "page": 14
+      "page": 14,
+      "note": "ZI 01 l.158"
     },
     "associatedSkills": [
       "escalade",
@@ -219,13 +220,13 @@
             "id": "survie-en-exterieur"
           }
         },
-        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.100), déduit de son domaine."
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.97), déduit de son domaine."
       }
     ],
     "serviteur": {
       "id": "araignee-geante-tt"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du chamane gobelin des forêts qui la sert (ZI 01 : Arboricole, Bénédictions de La Chasse et de Sauvagerie). Serviteur divin : l’araignée, sa forme (LDB 40 l.96)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du chamane gobelin des forêts qui la sert (ZI 01 : Arboricole, Bénédictions de La Chasse et de Sauvagerie). Serviteur divin : l’araignée, sa forme (LDB 40 l.93)."
   },
   {
     "id": "dyrath",
@@ -257,7 +258,7 @@
       "guerison",
       "ragot"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la Sphère « Femmes » et du culte secret des villages."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de la Sphère « Femmes » et du culte secret des villages."
   },
   {
     "id": "esmeralda",
@@ -291,7 +292,7 @@
       "charme",
       "resistance-a-l-alcool"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Terre, foyer, hospitalité » et des Offrandes « Nourriture, feu, confort »."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Terre, foyer, hospitalité » et des Offrandes « Nourriture, feu, confort »."
   },
   {
     "id": "evawn",
@@ -356,7 +357,7 @@
         "activites": [
           "vol-a-la-tire"
         ],
-        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.100), déduit de son domaine."
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.97), déduit de son domaine."
       },
       {
         "id": "marchandage",
@@ -367,13 +368,13 @@
             "id": "marchandage"
           }
         },
-        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.100), déduit de son domaine."
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.97), déduit de son domaine."
       }
     ],
     "serviteur": {
       "id": "corneille"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Voyage, Commerce, Vol » et des Adorateurs « Marchands, mendiants, voleurs ». Serviteur divin : l’oiseau du bestiaire le plus proche de sa pie (LDB 40 l.96)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Voyage, Commerce, Vol » et des Adorateurs « Marchands, mendiants, voleurs ». Serviteur divin : l’oiseau du bestiaire le plus proche de sa pie (LDB 40 l.93)."
   },
   {
     "id": "grand-pere-reik",
@@ -406,7 +407,7 @@
       "marchandage",
       "survie-en-exterieur"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la Sphère « Fleuve Reik » et des Adorateurs « Marchands, mariniers, pêcheurs »."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de la Sphère « Fleuve Reik » et des Adorateurs « Marchands, mariniers, pêcheurs »."
   },
   {
     "id": "grimnir",
@@ -441,7 +442,7 @@
       "resistance",
       "intimidation"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Guerrier, courage » et des Adorateurs « Soldats, tueurs ».",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Guerrier, courage » et des Adorateurs « Soldats, tueurs ».",
     "alsoIn": [
       {
         "book": "guide-des-nains",
@@ -482,7 +483,7 @@
       "evaluation",
       "resistance"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Exploitation minière, travail des métaux, travail de la pierre » et des Adorateurs « Artisans, mineurs ».",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Exploitation minière, travail des métaux, travail de la pierre » et des Adorateurs « Artisans, mineurs ».",
     "alsoIn": [
       {
         "book": "guide-des-nains",
@@ -546,7 +547,7 @@
     "serviteur": {
       "id": "maistre-marchand-habitants-des-villes"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de son commerce et des vertus qu’il prise, esprit et négoce (ADE3 31). Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (ADE3 31 l.25). Serviteur divin : un dévot défunt, marchand (LDB 40 l.96).",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de son commerce et des vertus qu’il prise, esprit et négoce (ADE3 31). Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (ADE3 31 l.25). Serviteur divin : un dévot défunt, marchand (LDB 40 l.93).",
     "commandements": [
       {
         "id": "rumeurs",
@@ -568,7 +569,7 @@
             "id": "marchandage"
           }
         },
-        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.100), déduit de son domaine."
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.97), déduit de son domaine."
       }
     ]
   },
@@ -604,7 +605,7 @@
       "recherche",
       "langue"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Sagesse, connaissance, apprentissage » et des Adorateurs « Érudits, mages ».",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Sagesse, connaissance, apprentissage » et des Adorateurs « Érudits, mages ».",
     "alsoIn": [
       {
         "book": "guide-des-hauts-elfes",
@@ -646,7 +647,7 @@
       "charme",
       "resistance-a-l-alcool"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Naissance, fertilité, sexe » et des Adorateurs « Sages-femmes, femmes enceintes, fêtards »."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Naissance, fertilité, sexe » et des Adorateurs « Sages-femmes, femmes enceintes, fêtards »."
   },
   {
     "id": "isha",
@@ -680,7 +681,7 @@
       "soin-aux-animaux",
       "survie-en-exterieur"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Fertilité, vie » et des Adorateurs « Populations rurales ».",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Fertilité, vie » et des Adorateurs « Populations rurales ».",
     "alsoIn": [
       {
         "book": "guide-des-hauts-elfes",
@@ -723,7 +724,7 @@
       "conduite-d-attelage",
       "metier"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Agriculture, animaux domestiques » et des Adorateurs « Fermiers, bergers, jardiniers »."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Agriculture, animaux domestiques » et des Adorateurs « Fermiers, bergers, jardiniers »."
   },
   {
     "id": "katya",
@@ -755,7 +756,7 @@
       "representation",
       "divertissement"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la Sphère « Beauté désarmante » et des Adorateurs « Racoleurs, amoureux »."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de la Sphère « Beauté désarmante » et des Adorateurs « Racoleurs, amoureux »."
   },
   {
     "id": "khaine",
@@ -789,7 +790,7 @@
       "discretion",
       "intimidation"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Guerre, sang versé, violence » et du meurtre patient que prise son culte (ADE3 40).",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Guerre, sang versé, violence » et du meurtre patient que prise son culte (ADE3 40).",
     "alsoIn": [
       {
         "book": "guide-des-hauts-elfes",
@@ -833,7 +834,7 @@
       "intimidation",
       "resistance"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de son Épithète « Dieu de la Rage » et de son nom de « dieu du Sang »."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de son Épithète « Dieu de la Rage » et de son nom de « dieu du Sang »."
   },
   {
     "id": "kurnous",
@@ -868,7 +869,7 @@
       "projectiles",
       "emprise-sur-les-animaux"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Animaux, régions sauvages, chasse » et des Adorateurs « Chasseurs, hommes des bois ».",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Animaux, régions sauvages, chasse » et des Adorateurs « Chasseurs, hommes des bois ».",
     "alsoIn": [
       {
         "book": "guide-des-hauts-elfes",
@@ -942,7 +943,7 @@
             "id": "discretion"
           }
         },
-        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.100), déduit de son domaine."
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.97), déduit de son domaine."
       },
       {
         "id": "entrainement",
@@ -952,13 +953,13 @@
           "entrainement-au-combat",
           "entrainement-au-combat-5e"
         ],
-        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.100), déduit de son domaine."
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.97), déduit de son domaine."
       }
     ],
     "serviteur": {
       "id": "gnome-crb"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Ombres, Vengeance » et des Adorateurs « Assassins, victimes d'injustice ». Serviteur divin : une dévote défunte (LDB 40 l.96)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Ombres, Vengeance » et des Adorateurs « Assassins, victimes d'injustice ». Serviteur divin : une dévote défunte (LDB 40 l.93)."
   },
   {
     "id": "manann",
@@ -1050,7 +1051,7 @@
     "serviteur": {
       "id": "triton"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Mers, océans » et des Adorateurs « Marins, pêcheurs ». Serviteur divin : un seigneur de ses mers (LDB 40 l.96)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Mers, océans » et des Adorateurs « Marins, pêcheurs ». Serviteur divin : un seigneur de ses mers (LDB 40 l.93)."
   },
   {
     "id": "mathlann",
@@ -1084,7 +1085,7 @@
       "natation",
       "orientation"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la Sphère « Océans » et des Adorateurs « Tous les peuples liés à la mer ».",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de la Sphère « Océans » et des Adorateurs « Tous les peuples liés à la mer ».",
     "alsoIn": [
       {
         "book": "guide-des-hauts-elfes",
@@ -1126,7 +1127,7 @@
       "calme",
       "perception"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Mort, destin, corbeaux » et des Adorateurs « Les endeuillés ».",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Mort, destin, corbeaux » et des Adorateurs « Les endeuillés ».",
     "alsoIn": [
       {
         "book": "guide-des-hauts-elfes",
@@ -1219,7 +1220,7 @@
     "serviteur": {
       "id": "garde-noir-de-morr"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Mort et rêves » et des Adorateurs « Fossoyeurs, endeuillés, chasseurs de morts-vivants, mystiques ». Serviteur divin : un dévot défunt, de sa Garde noire (LDB 40 l.96)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Mort et rêves » et des Adorateurs « Fossoyeurs, endeuillés, chasseurs de morts-vivants, mystiques ». Serviteur divin : un dévot défunt, de sa Garde noire (LDB 40 l.93)."
   },
   {
     "id": "myrmidia",
@@ -1286,7 +1287,7 @@
     "serviteur": {
       "id": "aigle-geant"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Stratégie martiale » et des Adorateurs « stratèges ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 28 l.37-41 ; AA 06 l.223). Serviteur divin : l’aigle que nomme le livre (LDB 40 l.96).",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Stratégie martiale » et des Adorateurs « stratèges ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 28 l.37-41 ; AA 06 l.223). Serviteur divin : l’aigle que nomme le livre (LDB 40 l.93).",
     "commandements": [
       {
         "id": "sans-defense",
@@ -1460,7 +1461,7 @@
       "calme",
       "guerison"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de son Épithète « Dieu du Désespoir » et des maladies qu’il répand.",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de son Épithète « Dieu du Désespoir » et des maladies qu’il répand.",
     "variants": [
       {
         "when": {
@@ -1552,7 +1553,7 @@
       "recherche",
       "langue"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Connaissance, tradition ancestrale » et des Adorateurs « Érudits »."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Connaissance, tradition ancestrale » et des Adorateurs « Érudits »."
   },
   {
     "id": "ranald",
@@ -1615,7 +1616,7 @@
     "serviteur": {
       "id": "chat-sauvage"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Duperie, voleurs, chance » et des Adorateurs « Voleurs, parieurs ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 29 l.40-41). Serviteur divin : le chat, son animal (LDB 40 l.96).",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Duperie, voleurs, chance » et des Adorateurs « Voleurs, parieurs ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 29 l.40-41). Serviteur divin : le chat, son animal (LDB 40 l.93).",
     "commandements": [
       {
         "id": "violence",
@@ -1739,7 +1740,7 @@
       "charme",
       "intuition"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de l’aspect du joueur, qui tente sa chance contre ses rivaux (DSLF 005)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de l’aspect du joueur, qui tente sa chance contre ses rivaux (DSLF 005)."
   },
   {
     "id": "ranald-le-protecteur",
@@ -1789,7 +1790,7 @@
       "commandement",
       "discretion"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de l’aspect du défenseur des pauvres, agitateur et meneur d’opprimés (DSLF 005)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de l’aspect du défenseur des pauvres, agitateur et meneur d’opprimés (DSLF 005)."
   },
   {
     "id": "ranald-le-rodeur-nocturne",
@@ -1840,7 +1841,7 @@
       "escamotage",
       "escalade"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de l’aspect du patron des voleurs, contrebandiers et coupe-bourses (DSLF 005)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de l’aspect du patron des voleurs, contrebandiers et coupe-bourses (DSLF 005)."
   },
   {
     "id": "ranald-le-trompeur",
@@ -1889,7 +1890,7 @@
       "divertissement",
       "representation"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de l’aspect du menteur, patron des charlatans, espions et amuseurs (DSLF 005)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de l’aspect du menteur, patron des charlatans, espions et amuseurs (DSLF 005)."
   },
   {
     "id": "rhya",
@@ -1952,7 +1953,7 @@
     "serviteur": {
       "id": "grande-pretresse-de-rhya"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Fertilité, vie, été » et des Adorateurs « Fermiers, herboristes, sages-femmes ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 30 l.39). Serviteur divin : une dévote défunte (LDB 40 l.96).",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Fertilité, vie, été » et des Adorateurs « Fermiers, herboristes, sages-femmes ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 30 l.39). Serviteur divin : une dévote défunte (LDB 40 l.93).",
     "commandements": [
       {
         "id": "violence",
@@ -2087,13 +2088,13 @@
             "id": "divertissement"
           }
         },
-        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.100), déduit de son domaine."
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.97), déduit de son domaine."
       }
     ],
     "serviteur": {
       "id": "gnome-crb"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Divertissement, Espionnage, Tromperie » et des Adorateurs « Charlatans, amuseurs, espions ». Serviteur divin : un dévot défunt (LDB 40 l.96)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Divertissement, Espionnage, Tromperie » et des Adorateurs « Charlatans, amuseurs, espions ». Serviteur divin : un dévot défunt (LDB 40 l.93)."
   },
   {
     "id": "shallya",
@@ -2150,7 +2151,7 @@
     "serviteur": {
       "id": "pretresse-de-shallya"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Miséricorde et guérison » et des Adorateurs « médecins, malades ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 31 l.36-39). Serviteur divin : une dévote défunte (LDB 40 l.96).",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Miséricorde et guérison » et des Adorateurs « médecins, malades ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 31 l.36-39). Serviteur divin : une dévote défunte (LDB 40 l.93).",
     "commandements": [
       {
         "id": "violence",
@@ -2364,7 +2365,7 @@
     "serviteur": {
       "id": "griffon"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « L'Empire, Reikland » : le dieu guerrier, protecteur du peuple de l'Empire. Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 32 l.26). Serviteur divin : le griffon, symbole de son Empire (LDB 40 l.96).",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « L'Empire, Reikland » : le dieu guerrier, protecteur du peuple de l'Empire. Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 32 l.26). Serviteur divin : le griffon, symbole de son Empire (LDB 40 l.93).",
     "commandements": [
       {
         "id": "nain",
@@ -2437,7 +2438,7 @@
       "divertissement",
       "musicien"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de son Épithète « Dieu de l’Excès ».",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de son Épithète « Dieu de l’Excès ».",
     "variants": [
       {
         "when": {
@@ -2561,7 +2562,7 @@
     "serviteur": {
       "id": "repurgateur"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la juste vengeance et de la traque des corrompus que prêche son culte (ADE3 43). Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (ADE3 45 l.8). Serviteur divin : un dévot défunt, chasseur de corrompus (LDB 40 l.96).",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de la juste vengeance et de la traque des corrompus que prêche son culte (ADE3 43). Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (ADE3 45 l.8). Serviteur divin : un dévot défunt, chasseur de corrompus (LDB 40 l.93).",
     "commandements": [
       {
         "id": "amusement",
@@ -2657,7 +2658,7 @@
     "serviteur": {
       "id": "requins"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du « Dieu Requin, le prédateur […] le Naufrageur, la fureur de la mer » et de ses fidèles « pirates, pillards ou naufrageurs » (MDG 11). Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (MDG 11 l.72-74). Pénitence : la nage est de son culte (MDG 11 l.82). Serviteur divin : le requin, sa forme (LDB 40 l.96).",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du « Dieu Requin, le prédateur […] le Naufrageur, la fureur de la mer » et de ses fidèles « pirates, pillards ou naufrageurs » (MDG 11). Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (MDG 11 l.72-74). Pénitence : la nage est de son culte (MDG 11 l.82). Serviteur divin : le requin, sa forme (LDB 40 l.93).",
     "commandements": [
       {
         "id": "force",
@@ -2744,7 +2745,7 @@
     "serviteur": {
       "id": "grand-cerf"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Régions sauvages, printemps » et des Adorateurs « Bergers, forestiers ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 33 l.45-47). Serviteur divin : le cerf de ses forêts (LDB 40 l.96).",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Régions sauvages, printemps » et des Adorateurs « Bergers, forestiers ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 33 l.45-47). Serviteur divin : le cerf de ses forêts (LDB 40 l.93).",
     "commandements": [
       {
         "id": "bete",
@@ -2889,7 +2890,7 @@
       "savoir",
       "charme"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de son Épithète « Dieu de l’Ambition » et du changement qu’il sert.",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de son Épithète « Dieu de l’Ambition » et du changement qu’il sert.",
     "variants": [
       {
         "when": {
@@ -2999,7 +3000,7 @@
     "serviteur": {
       "id": "loup-blanc"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Guerre, hiver, loups » et des Adorateurs « Guerriers ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 34 l.41-43). Serviteur divin : le loup blanc que nomme le livre (LDB 40 l.96).",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Guerre, hiver, loups » et des Adorateurs « Guerriers ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 34 l.41-43). Serviteur divin : le loup blanc que nomme le livre (LDB 40 l.93).",
     "commandements": [
       {
         "id": "armes-indignes",
@@ -3142,7 +3143,7 @@
       "guerison",
       "resistance-a-l-alcool"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Brassage, terre, guérison » et des Adorateurs « Artisans, érudits, médecins ».",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Brassage, terre, guérison » et des Adorateurs « Artisans, érudits, médecins ».",
     "alsoIn": [
       {
         "book": "guide-des-nains",
@@ -3207,7 +3208,7 @@
     "serviteur": {
       "id": "hiboux-geants"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des Sphères « Apprentissage, justice, sagesse » et des Adorateurs « Scribes, juristes, érudits ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 35 l.32-35). Serviteur divin : la chouette, son symbole (LDB 40 l.96).",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des Sphères « Apprentissage, justice, sagesse » et des Adorateurs « Scribes, juristes, érudits ». Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (LDB 35 l.32-35). Serviteur divin : la chouette, son symbole (LDB 40 l.93).",
     "commandements": [
       {
         "id": "violence",
@@ -3348,7 +3349,7 @@
     "serviteur": {
       "id": "homme-arbre"
     },
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du respect de la nature, des lieux sacrés à retrouver et des traditions à garder (ADE3 51-52). Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (ADE3 52 l.5-6). Serviteur divin : l’esprit des forêts anciennes (LDB 40 l.96).",
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du respect de la nature, des lieux sacrés à retrouver et des traditions à garder (ADE3 51-52). Commandements : les actes que le jeu reconnaît et leur prix, de 1 à 3 Points de Péché selon l’ampleur (LDB 40 l.29), adaptent ceux de son culte (ADE3 52 l.5-6). Serviteur divin : l’esprit des forêts anciennes (LDB 40 l.93).",
     "commandements": [
       {
         "id": "bete",
@@ -3441,7 +3442,7 @@
       "resistance",
       "commandement"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : le soleil, le feu, l’énergie et la vigueur."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du domaine que lui prête Lustria 50 : le soleil, le feu, l’énergie et la vigueur."
   },
   {
     "id": "tzunki",
@@ -3473,7 +3474,7 @@
       "esquive",
       "survie-en-exterieur"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : l’eau, les rivières et l’agilité de ses élus."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du domaine que lui prête Lustria 50 : l’eau, les rivières et l’agilité de ses élus."
   },
   {
     "id": "tepok",
@@ -3505,7 +3506,7 @@
       "intuition",
       "savoir"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : l’air, la sagesse et la contemplation mystique."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du domaine que lui prête Lustria 50 : l’air, la sagesse et la contemplation mystique."
   },
   {
     "id": "tlazcotl",
@@ -3537,7 +3538,7 @@
       "perception",
       "intuition"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : l’impassibilité, la patience et le regard de la lune."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du domaine que lui prête Lustria 50 : l’impassibilité, la patience et le regard de la lune."
   },
   {
     "id": "huanchi",
@@ -3569,7 +3570,7 @@
       "pistage",
       "perception"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : la chasse nocturne et silencieuse."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du domaine que lui prête Lustria 50 : la chasse nocturne et silencieuse."
   },
   {
     "id": "quetzl",
@@ -3601,7 +3602,7 @@
       "calme",
       "corps-a-corps"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : la résistance, la défense et la protection."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du domaine que lui prête Lustria 50 : la résistance, la défense et la protection."
   },
   {
     "id": "itzl",
@@ -3635,7 +3636,7 @@
       "chevaucher",
       "soin-aux-animaux"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : les bêtes et les montures."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du domaine que lui prête Lustria 50 : les bêtes et les montures."
   },
   {
     "id": "sotek",
@@ -3668,7 +3669,7 @@
       "intimidation",
       "priere"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : la vengeance sanglante et le sacrifice."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du domaine que lui prête Lustria 50 : la vengeance sanglante et le sacrifice."
   },
   {
     "id": "axlberyn",
@@ -3701,7 +3702,7 @@
       "orientation",
       "perception"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : le ciel nocturne et les constellations."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du domaine que lui prête Lustria 50 : le ciel nocturne et les constellations."
   },
   {
     "id": "caxuatn",
@@ -3734,7 +3735,7 @@
       "calme",
       "perception"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : l’immobilité du prédateur à l’affût."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du domaine que lui prête Lustria 50 : l’immobilité du prédateur à l’affût."
   },
   {
     "id": "conalxa",
@@ -3767,7 +3768,7 @@
       "piegeage",
       "perception"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : la dissimulation."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du domaine que lui prête Lustria 50 : la dissimulation."
   },
   {
     "id": "inhamex",
@@ -3800,7 +3801,7 @@
       "commandement",
       "corps-a-corps"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : la droiture et la colère contre les envahisseurs."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du domaine que lui prête Lustria 50 : la droiture et la colère contre les envahisseurs."
   },
   {
     "id": "potec",
@@ -3833,7 +3834,7 @@
       "priere",
       "savoir"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : la protection contre le surnaturel."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du domaine que lui prête Lustria 50 : la protection contre le surnaturel."
   },
   {
     "id": "quatl",
@@ -3866,7 +3867,7 @@
       "savoir",
       "intuition"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : l’obscur, dont on ne sait rien que son nom sur les plaques."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du domaine que lui prête Lustria 50 : l’obscur, dont on ne sait rien que son nom sur les plaques."
   },
   {
     "id": "quetli",
@@ -3899,7 +3900,7 @@
       "commandement",
       "corps-a-corps"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : la voie que ce dieu guerrier trace vers le but."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du domaine que lui prête Lustria 50 : la voie que ce dieu guerrier trace vers le but."
   },
   {
     "id": "rigg",
@@ -3932,7 +3933,7 @@
       "corps-a-corps",
       "projectiles"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : la bannie, mère des Amazones."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du domaine que lui prête Lustria 50 : la bannie, mère des Amazones."
   },
   {
     "id": "tlanxa",
@@ -3965,7 +3966,7 @@
       "corps-a-corps",
       "savoir"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : la tactique et la stratégie."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du domaine que lui prête Lustria 50 : la tactique et la stratégie."
   },
   {
     "id": "tzcalli",
@@ -3998,7 +3999,7 @@
       "intimidation",
       "charme"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : le pouvoir d’influer sur les événements."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du domaine que lui prête Lustria 50 : le pouvoir d’influer sur les événements."
   },
   {
     "id": "tzcatli",
@@ -4031,7 +4032,7 @@
       "intimidation",
       "resistance"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : la force de l’attaque et la férocité."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du domaine que lui prête Lustria 50 : la force de l’attaque et la férocité."
   },
   {
     "id": "uxmac",
@@ -4064,7 +4065,7 @@
       "athletisme",
       "representation"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : le messager des Anciens."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du domaine que lui prête Lustria 50 : le messager des Anciens."
   },
   {
     "id": "xapati",
@@ -4097,7 +4098,7 @@
       "intuition",
       "calme"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : le rétablissement de l’ordre."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du domaine que lui prête Lustria 50 : le rétablissement de l’ordre."
   },
   {
     "id": "xhotl",
@@ -4130,7 +4131,7 @@
       "perception",
       "commandement"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : le destin qui choisit ses élus."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du domaine que lui prête Lustria 50 : le destin qui choisit ses élus."
   },
   {
     "id": "xholanka",
@@ -4163,7 +4164,7 @@
       "survie-en-exterieur",
       "perception"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : l’égaré, parti au commencement du temps."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du domaine que lui prête Lustria 50 : l’égaré, parti au commencement du temps."
   },
   {
     "id": "xokha",
@@ -4196,7 +4197,7 @@
       "metier",
       "calme"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : la pierre et le devoir."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du domaine que lui prête Lustria 50 : la pierre et le devoir."
   },
   {
     "id": "xoloc",
@@ -4229,7 +4230,7 @@
       "perception",
       "metier"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : la précision."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du domaine que lui prête Lustria 50 : la précision."
   },
   {
     "id": "yuxa",
@@ -4262,7 +4263,7 @@
       "charme",
       "savoir"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du domaine que lui prête Lustria 50 : le langage et la parole."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du domaine que lui prête Lustria 50 : le langage et la parole."
   },
   {
     "id": "gazul",
@@ -4297,7 +4298,7 @@
       "intuition",
       "priere"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du passage des défunts et de la garde de leurs tombes (DPG 39 l.125-137)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du passage des défunts et de la garde de leurs tombes (DPG 39 l.125-137)."
   },
   {
     "id": "smednir",
@@ -4332,7 +4333,7 @@
       "evaluation",
       "resistance"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la fonte, de la forge et de l’orfèvrerie (DPG 39 l.147-161)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de la fonte, de la forge et de l’orfèvrerie (DPG 39 l.147-161)."
   },
   {
     "id": "thungni",
@@ -4367,7 +4368,7 @@
       "savoir",
       "signes-secrets"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la forge des runes et de ses secrets (DPG 39 l.169-171)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de la forge des runes et de ses secrets (DPG 39 l.169-171)."
   },
   {
     "id": "morgrim",
@@ -4402,7 +4403,7 @@
       "savoir",
       "evaluation"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de l’ingénierie (DPG 39 l.197)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de l’ingénierie (DPG 39 l.197)."
   },
   {
     "id": "bylorak",
@@ -4461,10 +4462,10 @@
             "id": "mort-vivant"
           }
         },
-        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.100), déduit du repos des morts que ses fidèles lui demandent."
+        "maison": "Le livre ne nomme aucune pénitence de ce culte : acte d’adaptation (LDB 40 l.97), déduit du repos des morts que ses fidèles lui demandent."
       }
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des marais, et du secours qu’y cherchent les malades et les endeuillés (SYL 11 l.13-19). Serviteur divin : l’anguille, son emblème (LDB 40 l.96)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des marais, et du secours qu’y cherchent les malades et les endeuillés (SYL 11 l.13-19). Serviteur divin : l’anguille, son emblème (LDB 40 l.93)."
   },
   {
     "id": "vaul",
@@ -4497,7 +4498,7 @@
       "resistance",
       "evaluation"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la forge, des artisans et de l’endurance à la douleur (HEPG 44 l.55)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de la forge, des artisans et de l’endurance à la douleur (HEPG 44 l.55)."
   },
   {
     "id": "lileath",
@@ -4530,7 +4531,7 @@
       "intuition",
       "savoir"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des mages, des devins et des érudits qu’elle protège (HEPG 44 l.77)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des mages, des devins et des érudits qu’elle protège (HEPG 44 l.77)."
   },
   {
     "id": "loec",
@@ -4563,7 +4564,7 @@
       "divertissement",
       "discretion"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite des danses, des ruses et des ombres (HEPG 44 l.81)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite des danses, des ruses et des ombres (HEPG 44 l.81)."
   },
   {
     "id": "ereth-khial",
@@ -4596,7 +4597,7 @@
       "intimidation",
       "charme"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de l’enfer qu’elle gouverne et de l’armée des morts qu’elle lève (HEPG 44 l.109)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de l’enfer qu’elle gouverne et de l’armée des morts qu’elle lève (HEPG 44 l.109)."
   },
   {
     "id": "anath-raema",
@@ -4637,7 +4638,7 @@
       "projectiles",
       "intimidation"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la chasse sauvage (HEPG 44 l.115)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de la chasse sauvage (HEPG 44 l.115)."
   },
   {
     "id": "hekarti",
@@ -4678,7 +4679,7 @@
       "langue",
       "savoir"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la conjuration et de la Magie noire (HEPG 44 l.123)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de la conjuration et de la Magie noire (HEPG 44 l.123)."
   },
   {
     "id": "ladrielle",
@@ -4719,7 +4720,7 @@
       "orientation",
       "survie-en-exterieur"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de ce qui est caché ou perdu et des voyageurs (HEPG 44 l.133)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de ce qui est caché ou perdu et des voyageurs (HEPG 44 l.133)."
   },
   {
     "id": "drakira",
@@ -4752,7 +4753,7 @@
       "intimidation",
       "calme"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la vengeance patiente (HEPG 44 l.137)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de la vengeance patiente (HEPG 44 l.137)."
   },
   {
     "id": "nethu",
@@ -4785,7 +4786,7 @@
       "calme",
       "intuition"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la garde de la dernière porte (HEPG 44 l.147)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de la garde de la dernière porte (HEPG 44 l.147)."
   },
   {
     "id": "eldrazor",
@@ -4818,7 +4819,7 @@
       "esquive",
       "intimidation"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de l’art de la guerre et des duels (HEPG 44 l.151)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de l’art de la guerre et des duels (HEPG 44 l.151)."
   },
   {
     "id": "ellinill",
@@ -4851,7 +4852,7 @@
       "intimidation",
       "commandement"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la destruction et de ses fils (HEPG 44 l.155-157)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de la destruction et de ses fils (HEPG 44 l.155-157)."
   },
   {
     "id": "estreuth",
@@ -4884,7 +4885,7 @@
       "resistance",
       "discretion"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la famine, de la sécheresse et de sa fuite (HEPG 44 l.163)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de la famine, de la sécheresse et de sa fuite (HEPG 44 l.163)."
   },
   {
     "id": "addaioth",
@@ -4917,7 +4918,7 @@
       "intimidation",
       "resistance"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite du feu, de la fureur et de la forge (HEPG 44 l.167)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite du feu, de la fureur et de la forge (HEPG 44 l.167)."
   },
   {
     "id": "hukon",
@@ -4950,7 +4951,7 @@
       "corps-a-corps",
       "resistance"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la force et des séismes (HEPG 44 l.171)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de la force et des séismes (HEPG 44 l.171)."
   },
   {
     "id": "amecs",
@@ -4983,6 +4984,6 @@
       "evaluation",
       "voile"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.70), déduite de la prospérité des Elfes marins (HEPG 23 l.15)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de la prospérité des Elfes marins (HEPG 23 l.15)."
   }
 ]

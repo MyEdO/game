@@ -101,7 +101,7 @@ function waterModifiersSection(mods: Catalogue[typeof fichierExposition]['modifi
 }
 
 
-/** Compétence d'un marchand tiré au hasard (« 3d10 + 40 »), MDG 15 l.337 et MSRC 13 l.129. */
+/** Compétence d'un marchand tiré au hasard (« 3d10 + 40 »), MDG 15 l.336 et MSRC 13 l.129. */
 const competenceDuMarchand = (c: { d10: number; plus: number }): string => `${c.d10}d10 + ${c.plus}`;
 
 export const CATEGORIES_VOYAGE = {
@@ -385,7 +385,7 @@ export const CATEGORIES_VOYAGE = {
     build: (_bibliotheque, cat) => {
       const n = cat[fichierNavigationMaritime];
       if (!n) return [];
-      const derive = n.orientation.reperes.find((r) => r.issue === 'derive-majeure'); // MDG 13 l.320
+      const derive = n.orientation.reperes.find((r) => r.issue === 'derive-majeure'); // MDG 13 l.319
       return [{
         id: 'seaNavigation', label: tr('codex.fiche.navigationMaritime'), source: src(n.epuisement.source, cat),
         sections: sections(

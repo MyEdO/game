@@ -32,11 +32,11 @@ import { blessuresDeCoqueARestaurer } from './croisiere';
 import { leverLaReparationTemporaire } from './reparationTemporaire';
 
 /** Le lot de cale `l` est-il des pièces détachées de navire : sa marchandise déclare `shipParts`.
- *  MDG 15 l.418, l.434 ; MDG 14 l.283 */
+ *  MDG 15 l.417, l.433 ; MDG 14 l.283 */
 const lotDePieces = (lot: CargoLot, cat: Catalogue): boolean => findCargoById(lot.cargoId, cat)?.shipParts === true;
 
 /** Enc de pièces détachées de navire du groupe : en cale (`CargoLot.enc`) et sur les héros (`shipParts`).
- *  MDG 14 l.283 ; MDG 15 l.418, l.434 */
+ *  MDG 14 l.283 ; MDG 15 l.417, l.433 */
 export function encDePiecesDetachees(
   vessel: Pick<CampaignVessel, 'cargo'>, party: readonly Combatant[], cat: Catalogue = catalogueDuProcessus(),
 ): number {
@@ -44,7 +44,7 @@ export function encDePiecesDetachees(
 }
 
 /** Débite `enc` Enc de pièces détachées, la cale d'abord, puis les héros (`consommerLaCapacite`) ; rend le navire, le groupe
- *  et le fait de ce que chaque héros perd, sous `source`, ou `null` si le groupe ne les a pas. MDG 15 l.306 */
+ *  et le fait de ce que chaque héros perd, sous `source`, ou `null` si le groupe ne les a pas. MDG 15 l.305 */
 export function debiterPiecesDetachees(
   vessel: CampaignVessel, party: readonly Combatant[], enc: number, source: SourceDuFait, cat: Catalogue = catalogueDuProcessus(),
 ): { vessel: CampaignVessel; party: Combatant[]; faits: Applique } | null {
@@ -64,7 +64,7 @@ export function debiterPiecesDetachees(
 }
 
 /** Blessures que la réparation par le groupe peut restaurer à `vessel` : au plus les manquantes et ce que paient les
- *  pièces détachées du groupe (`encDePiecesDetachees`). MDG 15 l.306 ; MDG 12 l.297 */
+ *  pièces détachées du groupe (`encDePiecesDetachees`). MDG 15 l.305 ; MDG 12 l.295 */
 export function plafondDeLaReparationDuGroupe(vessel: CampaignVessel, party: readonly Combatant[], cat: Catalogue): number {
   const lissage = shipHasNavalTrait(vesselNavalTraits(vessel, cat), 'lissage');
   return Math.min(blessuresDeCoqueARestaurer(vessel, cat).missing, blessuresPayeesParLesPieces(encDePiecesDetachees(vessel, party, cat), lissage, cat));
@@ -72,7 +72,7 @@ export function plafondDeLaReparationDuGroupe(vessel: CampaignVessel, party: rea
 
 export const CONSTRUCTION_DE_BATEAUX = 'construction-de-bateaux';
 
-/** Les Tests de Métier au choix de qui répare un bateau, de fleuve ou de mer. LDB 12 l.187-200 ; MDG 13 l.641 ; MSRC 7 l.109 */
+/** Les Tests de Métier au choix de qui répare un bateau, de fleuve ou de mer. LDB 12 l.187-200 ; MDG 13 l.639 ; MSRC 7 l.109 */
 export function voiesDuConstructeur(fluvial: boolean, cat: Catalogue): VoieDuTest[] {
   const malus = fluvial ? navigationFluviale(cat).permanentRepairCarpenterPenalty : reparationMaritime(cat).charpentierMalus;
   return [
@@ -88,7 +88,7 @@ export function voiesDuConstructeur(fluvial: boolean, cat: Catalogue): VoieDuTes
 export const reparateurParmi = (party: readonly Combatant[], voies: VoieDuTest[], cat: Catalogue): ReparationDuGroupe | null =>
   (party.some((h) => voies.some((v) => peutTenter(h, { ...v.test, contexte: 'reparation' }, cat))) ? { groupe: { membres: party }, test: voies } : null);
 
-/** Le groupe qui répare un navire de mer. MDG 13 l.641 */
+/** Le groupe qui répare un navire de mer. MDG 13 l.639 */
 export const reparateurDuGroupe = (party: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): ReparationDuGroupe | null =>
   reparateurParmi(party, voiesDuConstructeur(false, cat), cat);
 
@@ -112,7 +112,7 @@ export function etapeDeReparation(
 
 type DeDeReparation = { kind: GenreDEtape; tirage: Tirage; mod?: number };
 
-/** MDG 13 l.643 ; MSRC 7 l.111 ; EDOC 07 l.353 */
+/** MDG 13 l.641 ; MSRC 7 l.111 ; EDOC 07 l.353 */
 export function desDeReparation(
   step: CascadeStep, duree?: DeDeReparation, degats?: DeDeReparation & { label: PlayerText },
 ): BuiltCascadeStep[] {
@@ -129,7 +129,7 @@ export function desDeReparation(
  *  groupe (`encDePiecesDetachees`), qu'elle consomme, la cale d'abord, puis les héros dans l'ordre du groupe ; la
  *  réparation temporaire est levée, les Critiques restent. Rend les faits des pièces prises aux héros, des Blessures
  *  restaurées et de la levée.
- *  MDG 13 l.641-643 ; MDG 15 l.306, l.418 ; MDG 12 l.297 */
+ *  MDG 13 l.639-641 ; MDG 15 l.305, l.417 ; MDG 12 l.295 */
 export function reparerLaCoqueParLeGroupe(get: Get, set: Set, tirees: number): Applique {
   const vessel = garanti(get().vessel, 'navire', 'navire réparé au chantier');
   const cat = get().catalogue;

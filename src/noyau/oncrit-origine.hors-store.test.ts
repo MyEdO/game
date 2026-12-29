@@ -86,7 +86,7 @@ describe('onCrit : chaque Blessure critique non létale, le filtre coupCritique 
     expect(munitions(cible(E.id))).toBe(1);
   });
 
-  it('Poings d’ignominie : maladie au seul Coup Critique, rien au dépassement (VDM 12 l.910, l.916)', () => {
+  it('Poings d’ignominie : maladie au seul Coup Critique, rien au dépassement (VDM 12 l.908, l.914)', () => {
     const poings = () => weaponFromItem(itemFromTrappingById('poings-d-ignominie', idsDeTest)!);
     let { H, E } = setup(); E.pos = { x: 11, y: 10 }; E.wounds.current = 2;
     applyAttackResult(banc.getState, banc.setState, H, E, poings(), touche({ woundsLost: 3 }), { suite: { passe: PASSE } });

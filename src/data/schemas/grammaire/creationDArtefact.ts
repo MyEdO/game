@@ -41,7 +41,7 @@ const ingredientDArtefactSchema = structureDuDomaine(nommerChamps(z.strictObject
   maison: { label: 'Raison' },
 }), admission('l’ingrédient exotique d’une séance : seule la création d’un artefact en verse un'));
 
-/** ADE II 04 l.94, l.98, l.102-115, l.251, l.371 ; ZI 13 l.879 */
+/** ADE II 04 l.94, l.98, l.102-115, l.251, l.371 ; ZI 13 l.877 */
 export const creationDArtefactSchema = structureDuDomaine(nommerChamps(z.strictObject({
   dr: z.number().int().positive(),
   talent: ref('talent'),

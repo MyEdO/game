@@ -40,7 +40,6 @@ A Navigate Endeavour can be done as a Double Endeavour. This means that the navi
 | Map Endeavour carried out successfully during previous Stage      | +1 SL        |
 | Navigator possesses Trade Tools (Navigator)                       | +2 SL        |
 | Unobscured view of clear skies                                    | +1 SL        |
-|                                                                   |              |
 
 #### **NAVIGATION ENDEAVOUR OUTCOMES**
 

@@ -71,7 +71,7 @@ const ADVERSAIRES_SEULS = [
 const SOI_ET_ALLIES = [
   'les-lunes-du-chasseur', // VDM 11 l.351
   'fantasmagorie', // PDTC 27 l.220
-  'festin-des-damnes', // ADE II 02 l.808
+  'festin-des-damnes', // ADE II 02 l.805
 ];
 
 describe("`affects` — ZdE réservées aux ALLIÉS du lanceur", () => {

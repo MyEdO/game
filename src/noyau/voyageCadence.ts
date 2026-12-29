@@ -52,7 +52,7 @@ export const CADENCES_AU_CHOIX: readonly VoyageCadence[] = (Object.keys(CADENCES
  * français préfixé de sa route). Le pilote du jour (`cascade.jouerLaJournee`), lui, ne la lit pas : sous ordres, il
  * joue tout jet de la journée, terre, fleuve ou mer, hors l'étape `meta.horsOrdres`, et seul ce qui ouvre (une interruption,
  * un combat, une scène) l'arrête. En mer, seuls les jours de pure routine (`voyageEnMer/meteo.seaDayAllRoutine`) se jouent sous ordres.
- * Mer : MDG 13 l.111, MDG 13 l.203-225, 14 l.206-234. Fleuve : MSRC 16 l.5-13.
+ * Mer : MDG 13 l.111, MDG 13 l.202-224, 14 l.206-234. Fleuve : MSRC 16 l.5-13.
  * L'Exposition y entre par le `kind` PROPRE à sa route (`merExposition`, `fleuveExposition`) : un ordre
  * de traversée ne commande ni la nuit de camp (`exposition-nocturne`) ni un Effet de scène (`waterExposure`).
  * Attendu validé en recette #1426 « Traversée commandée sans fenêtre » (#1479).

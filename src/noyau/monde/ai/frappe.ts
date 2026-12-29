@@ -99,7 +99,7 @@ export function routeAvecFranchissements(scene: Scene, buts: readonly Pt[], env:
 }
 /** Le vivier de cibles de l'ennemi, sans ceux qu'aucune attaque ne peut viser (`inattaquable`) ni ceux qu'il n'aperçoit pas (`apercoit`) : les héros, puis les combattants que vise sa pulsion (`ciblesDePulsion`), sans
  *  doublon ni combattant dont il est détourné (`detourneDe`). SEULE lecture du vivier : tout choix ou jugement
- *  d'une cible de l'IA part de là. #3045 ; LDB 09 l.219 ; RM 48 l.257-259 ; VDM 09 l.434 */
+ *  d'une cible de l'IA part de là. #3045 ; LDB 09 l.219 ; RM 48 l.257-259 ; VDM 09 l.433 */
 export function adversairesDe(input: Pick<EnemyTurnInput, 'enemy' | 'heroes' | 'ciblesDePulsion' | 'combatants' | 'catalogue'>): Combatant[] {
   return [...input.heroes, ...(input.ciblesDePulsion ?? []).filter((c) => c.pos && !input.heroes.some((h) => h.id === c.id))]
     .filter((c) => !detourneDe(input.enemy, c, input.combatants ?? input.heroes, input.catalogue) && !inattaquable(c, input.catalogue) && apercoit(input.enemy, c, input.catalogue, 'adversaire'));
@@ -111,7 +111,7 @@ export function combattantsDeLaDecision(input: EnemyTurnInput): readonly Combata
 }
 /** Les Rounds de feu dont la pilote laisse la marge à sa coque avant de lâcher les armes. */
 const ROUNDS_DE_FEU_TENUS = 3;
-/** La coque qui porte `c` brûle-t-elle plus vite qu'elle ne le supporte, `c` ayant de quoi l'éteindre ? MDG 13 l.588 ;
+/** La coque qui porte `c` brûle-t-elle plus vite qu'elle ne le supporte, `c` ayant de quoi l'éteindre ? MDG 13 l.586 ;
  *  EER 014 l.68, l.79 */
 export function coqueQuiSePerd(combattants: Combatant[], c: Combatant, cat: Catalogue): boolean {
   const coque = shipOfCrew(combattants, c.id);
@@ -159,7 +159,7 @@ export const sortDeLAction = (spells: readonly CastableSpell[], a: { spell: stri
   spells.find((s) => s.id === a.spell && s.supportUid === a.supportUid);
 /** Le candidat reste-t-il permis quand l'Action est due à une Prière (`prayerForActionBy`) ? L'incantation
  *  d'une Prière (`castInfoIsPrayer`), le Mouvement (l'attaque d'après est gardée à l'exécution), dont le
- *  franchissement sans Test, et la Détermination, qui ne sont pas l'Action. LDB 40 l.74 */
+ *  franchissement sans Test, et la Détermination, qui ne sont pas l'Action. LDB 40 l.71 */
 export function permisSousPriereImposee(a: EnemyAction, spells: readonly CastableSpell[], sansTestDeGrimpe: boolean): boolean {
   if (a.kind === 'deplacement' || a.kind === 'saut' || a.kind === 'poussee' || a.kind === 'depenseDeRessource') return true;
   if (a.kind === 'franchir') return a.geste === 'enjamber' || sansTestDeGrimpe;

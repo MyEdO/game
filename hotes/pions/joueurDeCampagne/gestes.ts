@@ -12,7 +12,7 @@ import { depuisBase64 } from '../../../src/lib/base64';
 import { garanti } from '../../../src/lib/garanti';
 import { jouerLeJeu, jouerLeReglage } from '../../../src/hote/jouerLeJeu';
 import { coeurARouvrir, factionARouvrir } from '../../../src/hote/groupe';
-import { combatOuvert } from '../ecranDeCombat';
+import { combatOuvert } from '../combatALEcran';
 import { presenceAuPoste } from '../../../src/hote/domaines';
 import { laSemaineEnVue } from './compagnie';
 import { type SujetDeConversation, offresDuLieu } from '../../../src/hote/enScene';

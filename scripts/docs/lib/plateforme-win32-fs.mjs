@@ -60,3 +60,5 @@ export function fsSousWin32(disque = disqueHote) {
   }
   return resultat
 }
+
+export const CONTRATS_DE_DERIVATION = [{ fonction: fsSousWin32, lectures: 'corpus' }]

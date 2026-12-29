@@ -4,7 +4,7 @@
  * Le NI est une donnée du Sort (`SpellData.cn` — un Rituel EST un Sort, `VDM 02 l.363`/`l.379`,
  * distingué par sa seule rubrique d'anatomie `l.377-393`) que plusieurs
  * porteurs MODIFIENT : un bâton enchanté (`VDM 12 l.48`), un support de lecture (LDB 47 l.21,
- * `VDM 12 l.647`), un breuvage (`VDM 12` folio 162), un lieu (`VDM 14 l.437`, l.489, l.353), une
+ * `VDM 12 l.645`), un breuvage (`VDM 12` folio 162), un lieu (`VDM 14 l.437`, l.489, l.353), une
  * Activité (`VDM 02 l.777`). Aucun de ces porteurs n'est nommé ici : chacun apporte une liste de
  * `CastingNumberMod` en DONNÉE, et un 8ᵉ porteur ne coûte pas une ligne de moteur.
  *
@@ -22,7 +22,7 @@ import type { SourceRef } from '../data/schemas/grammaire/valeurs/source';
 export type CastingNumberRounding = 'inferieur' | 'superieur';
 
 /** Un Rituel est un Sort (`VDM 02 l.363`) ; plusieurs modificateurs ne visent pourtant QUE l'un des
- *  deux (`VDM 12 l.646-647` : ×2 un Sort, ×4 un Rituel ; `VDM 14 l.489` : les Rituels seulement).
+ *  deux (`VDM 12 l.644-645` : ×2 un Sort, ×4 un Rituel ; `VDM 14 l.489` : les Rituels seulement).
  *  D'où cet axe — un TAG de l'entrée de sort, jamais une mécanique de résolution distincte. */
 export type CastingNumberKind = 'sort' | 'rituel';
 
@@ -53,7 +53,7 @@ export interface CastingNumberScope {
  * arrondi par `round`), puis `delta`, puis le plancher `min` du modificateur.
  */
 export interface CastingNumberMod {
-  /** NI multiplié (`VDM 12 l.647` : ×2 pour un Sort lu au grimoire, ×4 pour un Rituel). */
+  /** NI multiplié (`VDM 12 l.645` : ×2 pour un Sort lu au grimoire, ×4 pour un Rituel). */
   multiply?: number;
   /** NI divisé (`VDM 12` folio 162 : « de moitié » = 2). Exige `round`. */
   divide?: number;

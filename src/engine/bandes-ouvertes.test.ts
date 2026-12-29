@@ -40,7 +40,7 @@ describe('bandes ouvertes — la valeur extrême tombe dans la bande extrême', 
     expect(findTableEntry(paliersDeVoyageRapide(catalogueDuProcessus()), 1000).id).toBe('parfait');
   });
 
-  it('Table d’effets (VDM 12 l.435) : dé déclaré et borne haute ouverte', () => {
+  it('Table d’effets (VDM 12 l.433) : dé déclaré et borne haute ouverte', () => {
     const id = 'catastrophes-de-test';
     const cat = catalogueDeTest({ 'tables.json': [{
       id, type: 'tables', kind: 'tiree', label: 'Catastrophes de test', die: { n: 2, sides: 10 }, borneHauteOuverte: true,

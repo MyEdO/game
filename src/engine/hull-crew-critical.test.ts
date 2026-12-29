@@ -24,7 +24,7 @@ const hull = () => vehicleCombatant(findVehicleById('cogue')!)!; // rig 'voile'
 /** La rangée 8 de la Coque (Éclats 6, Voie d'eau) appliquée à `ship` et `crew`. */
 const voieDEau = (ship: Combatant, crew: Combatant[]) => appliquerCritiqueDeNavire(ship, crew, critiqueLu('navire', 'coque', 8), idsDeTest, null, { shrapnelHit: entreeDe('tablesDeCoque', 'navire', catalogueDuProcessus())!.shrapnelHit });
 
-describe('appliquerCritiqueDeNavire — les Éclats touchent réellement l’équipage (MDG 13 l.664-668)', () => {
+describe('appliquerCritiqueDeNavire — les Éclats touchent réellement l’équipage (MDG 13 l.662-666)', () => {
   it('Voie d’eau sur la coque et Éclats 6 : 6 marins encaissent l’effet (9 Dégâts − BE)', () => {
     const ship = hull();
     const crew = Array.from({ length: 8 }, (_, i) => sailor(`marin-${i}`));
@@ -44,7 +44,7 @@ describe('appliquerCritiqueDeNavire — les Éclats touchent réellement l’éq
   });
 });
 
-/** Coque à 0 Blessure : MDG 13 l.656, l.674 ; MSRC 07 l.74. */
+/** Coque à 0 Blessure : MDG 13 l.654, l.672 ; MSRC 07 l.74. */
 describe('Coque — à 0 PB reste en jeu, ne sort que coulée (ni figurant, ni Inconscient)', () => {
   it("une coque n'utilise jamais la Mort Subite (figurant)", () => {
     expect(usesSuddenDeath(hull())).toBe(false);
@@ -59,7 +59,7 @@ describe('Coque — à 0 PB reste en jeu, ne sort que coulée (ni figurant, ni I
     expect(hasCondition(s, COND.inconscient)).toBe(false);
     expect(s.roundsAtZero ?? 0).toBe(0);
   });
-  it('coulée (État naufrage, MDG 13 l.674) → hors de combat', () => {
+  it('coulée (État naufrage, MDG 13 l.672) → hors de combat', () => {
     const s = hull();
     s.wounds.current = 0;
     poserLEtat(s, 'naufrage', 1, catalogueDuProcessus(), { auteur: null });

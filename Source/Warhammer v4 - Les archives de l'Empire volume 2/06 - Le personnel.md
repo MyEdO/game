@@ -41,9 +41,9 @@ Avec ses cheveux blonds, sœur Clémentine paraît plus jeune que ses 50 printem
 
 #### CLÉMENTINE CLAUSEWITZ - NONNE (SHALLYA) (BRONZE 4)
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|
-| 4 | 21 | 24 | 27 | 32 | 34 | 32 | 38  | 37  | 35 | 39  | 11 |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 21 | 24 | 27 | 32 | 34 | 32 | 38  | 37  | 35 | 39  | 11 |
 
 **Compétences :** Calme 45, Charme 44, Divertissement (Narration) 49, Guérison 47, Métier (Herboriste) 43, Prière 45, Ragot 49, Recherche 42, Résistance 42, Savoir (Théologie) 47
 
@@ -57,9 +57,9 @@ L'apothicaire de l'hospice, sœur Anna-Lise, est âgée d'une trentaine d'année
 
 #### ANNA-LISE LEVERTSKE - NONNE (SHALLYA), ANCIEN APOTHICAIRE (BRONZE 4)
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|
-| 4 | 28 | 34 | 31 | 42 | 31 | 29 | 46  | 48  | 36 | 43  | 14 |  |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 28 | 34 | 31 | 42 | 31 | 29 | 46  | 48  | 36 | 43  | 14 |
 
 **Compétences :** Calme 46, Charme 48, Guérison 58, Langue (Classique 58, Guilde 53), Marchandage 48, Métier (Apothicaire 56, Brasseur 51, Herboriste 51), Perception 36, Prière 46, Ragot 53, Recherche 58, Résistance 52, Savoir (Chimie 58, Plantes 58, Remèdes 58, Science 53, Théologie 58)
 

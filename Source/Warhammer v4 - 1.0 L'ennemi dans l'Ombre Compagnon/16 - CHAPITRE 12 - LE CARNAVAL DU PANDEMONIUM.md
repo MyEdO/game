@@ -115,13 +115,13 @@ Bien qu'il puisse être dangereux s'il est réveillé, Urzo est avec Wolfgang de
 
 Rassarak est un skaven d'un blanc pur, un rat de clan aveugle depuis sa naissance. Son ouïe, son odorat et ses moustaches sont devenus incroyablement sensibles pour compenser sa cécité. Il peut « observer » les spectateurs avec une précision étrange et alarmante. Son emprisonnement l'irrite, mais il attend patiemment une bonne occasion pour s'échapper.
 
-| RASSARK - HOMME-BÊTE À L'ASPECT |  |
-|---------------------------------|--|
-| INHABITUEL DE RAT               |  |
+| RASSARK - HOMME-BÊTE À L'ASPECT |
+|---------------------------------|
+| INHABITUEL DE RAT               |
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|
-| 5 | 47 | 8  | 32 | 36 | 21 | 34 | 27  | 39  | 36 | 17  | 12 |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 5 | 47 | 8  | 32 | 36 | 21 | 34 | 27  | 39  | 36 | 17  | 12 |
 
 **Talents :** Seconde vue, Sens aiguisé (Odorat), Sens aiguisé
 
@@ -135,10 +135,10 @@ Créatures normalement sauvages, les trois hommes-bêtes de Khorne ont été sou
 
 Ces hommes-bêtes portent tous la marque du dieu du sang quelque part sur leur corps. L'un d'entre eux arbore une énorme cicatrice sur la poitrine, une rune en forme de crâne, le visage d'un autre a été déformé par le même symbole, et le troisième le porte en fourrure jaune sur son dos rouge foncé. Tous ont des cornes extrêmement aiguisées, de longs crocs, des mains et des pieds griffus. Contrairement à Urzo, ces trois-là sont encore assoiffés de sang, et leur férocité n'est pas feinte. Ils sont prêts à détruire tout ce qu'ils peuvent atteindre. Heureusement, cela ne va pas bien au-delà des barreaux de leur cage.
 
-| LES HOMMES-BÊTES DE KHORNE |    |    |    |    |    |    |     |     |    |     |    |  |
-|----------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|--|
-| M                          | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |
-| 4                          | 45 | 30 | 35 | 45 | 30 | 35 | 25  | 25  | 30 | 25  | 14 |  |
+| LES HOMMES-BÊTES DE KHORNE |    |    |    |    |    |    |     |     |    |     |    |
+|----------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|
+| M                          | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4                          | 45 | 30 | 35 | 45 | 30 | 35 | 25  | 25  | 30 | 25  | 14 |
 
 **Traits :** Arme +3, Armure 1, Cornes +6, Effrayé (Feu), Frénésie, Griffe +5, Morsure +4, Rage, Vision nocturne
 
@@ -146,10 +146,10 @@ Ces hommes-bêtes portent tous la marque du dieu du sang quelque part sur leur c
 
 Les jumeaux occupent environ un tiers de la cage 4, la Bête impériale prend la partie restante. Les jumeaux sont de minuscules hommes-bêtes de moins de trente centimètres de haut, mais ils sont d'une férocité disproportionnée par rapport à leur taille, et se jettent sur les barreaux de leur cage en grondant et en grognant contre tout ce qui bouge.
 
-|   | LES JUMEAUX |    |    |    |    |    |     |     |    |     |   |  |
-|---|-------------|----|----|----|----|----|-----|-----|----|-----|---|--|
-| M | CC          | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B |  |
-| 3 | 40          | 25 | 10 | 30 | 40 | 35 | 25  | 18  | 30 | 21  | 6 |  |
+|   | LES JUMEAUX |    |    |    |    |    |     |     |    |     |   |
+|---|-------------|----|----|----|----|----|-----|-----|----|-----|---|
+| M | CC          | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B |
+| 3 | 40          | 25 | 10 | 30 | 40 | 35 | 25  | 18  | 30 | 21  | 6 |
 
 **Traits :** Arme +4, Endurant, Frénésie, Griffe +3, Morsure +2, Rage, Taille (Très petit), Vision nocturne
 
@@ -162,10 +162,10 @@ Si la Bête impériale était tuée, sa peau vaudrait au moins 2d100 couronnes d
 
 On peut aussi faire fondre la fourrure pour en faire de la monnaie, mais cela ne donne qu'assez d'or pour fabriquer 10d10 couronnes d'or. Toute personne impliquée dans ce processus de fonte souffrira d'une Exposition modérée à la Corruption. Quiconque manipule des lingots ou des pièces fabriqués à partir de la peau subit une Exposition mineure, mais des gants assurent une protection adéquate. Il n'y a aucun moyen d'éliminer la Marque du Chaos de cet or. S'il est fondu avec de l'or provenant d'une autre source, tous les moulages en porteront la souillure.
 
-|   | LA BÊTE IMPÉRIALE |    |    |    |    |    |     |     |    |     |   |  |  |
-|---|-------------------|----|----|----|----|----|-----|-----|----|-----|---|--|--|
-| M | CC                | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B |  |  |
-| 4 | 41                | 25 | 33 | 41 | 32 | 37 | 13  | 18  | 16 | 11  | 9 |  |  |
+|   | LA BÊTE IMPÉRIALE |    |    |    |    |    |     |     |    |     |   |
+|---|-------------------|----|----|----|----|----|-----|-----|----|-----|---|
+| M | CC                | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B |
+| 4 | 41                | 25 | 33 | 41 | 32 | 37 | 13  | 18  | 16 | 11  | 9 |
 
 **Traits :** Arme +5, Griffe +4, Morsure +3, Rage, Taille (Petite), Vision nocturne
 
@@ -175,10 +175,10 @@ La « basse-cour », composée d'un homme-bête à tête de chèvre, d'un autre 
 
 Les travailleurs veillent toujours à maintenir le public à une distance de sécurité et à disposer de seaux d'eau pour laver toute personne qui aurait la malchance de se faire cracher dessus.
 
-|   | LES BÊTES DE BASSE-COUR |    |    |    |    |    |     |     |    |     |    |  |  |  |  |
-|---|-------------------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|--|
-| M | CC                      | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |  |
-| 4 | 40                      | 45 | 30 | 40 | 30 | 35 | 30  | 25  | 25 | 10  | 13 |  |  |  |  |
+|   | LES BÊTES DE BASSE-COUR |    |    |    |    |    |     |     |    |     |    |
+|---|-------------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                      | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4 | 40                      | 45 | 30 | 40 | 30 | 35 | 30  | 25  | 25 | 10  | 13 |
 
 **Traits :** Arme +5, Haine (Gardiens), Morsure +3, Rage, Vision nocturne, Venin (Intermédiaire)
 
@@ -316,10 +316,10 @@ Humain, homme, 60 ans.
 
 Benbow ressemble exactement à ce qu'il est : un vieux loup de mer, au corps et aux bras solides, et à l'affût des problèmes. Bien que des années se soient écoulées depuis qu'il a cessé d'aller en mer, Benbow n'a jamais perdu l'apparence et les habitudes de ses jours de navigation. Ses mains sont dures et calleuses, ses yeux bleus attentifs à la météo, et son visage a pris la texture du vieux cuir après une centaine de tempêtes et d'années de brume chargée de sel et de soleil, comme elles ont délavé ses cheveux gris. Il porte une seule boucle d'oreille en or en forme d'ancre. Il se tient debout, attentif, les jambes arc-boutées contre une houle inattendue, même sur la terre ferme...
 
-|   | MAGNUS BUGMAN - MAÎTRE DU SAVOIR NAIN (OR 2) |    |    |    |    |    |     |     |    |     |    |  |  |  |
-|---|----------------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| M | CC                                           | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-| 3 | 44                                           | 27 | 46 | 54 | 36 | 19 | 51  | 60  | 77 | 33  | 21 |  |  |  |
+|   | MAGNUS BUGMAN - MAÎTRE DU SAVOIR NAIN (OR 2) |    |    |    |    |    |     |     |    |     |    |
+|---|----------------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                                           | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 3 | 44                                           | 27 | 46 | 54 | 36 | 19 | 51  | 60  | 77 | 33  | 21 |
 
 **Compétences :** Athlétisme 24, Calme 92, Commandement 48, Corps à corps (Deux-mains) 54, Discrétion (Urbaine) 29, Esquive 24, Évaluation 65, Intuition 51, Langue (Guilde) 75, Langue (Khazalid ancien) 80, Langue (Khazalid) 80, Métier (Brasseur) 71, Perception 51, Ragot 43, Recherche 80, Résistance 64, Résistance à l'alcool 59, Savoir (Chaos) 80, Savoir (Histoire) 80, Savoir (Local) 75 **Talents :** Lire/Écrire, Maître artisan (Brasseur), Savoir-vivre (Guilde), Travailleur qualifié (Brasseur)
 
@@ -327,10 +327,10 @@ Benbow ressemble exactement à ce qu'il est : un vieux loup de mer, au corps et 
 
 **Possessions :** notes éparses en arcane naine et khazalid, marteau de guerre, nécessaire d'écriture, robes, 1d10 couronnes d'or.
 
-|   | BENBOW - COCHER HUMAIN (ARGENT 2) |    |    |    |    |    |     |     |    |     |    |  |  |  |
-|---|-----------------------------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| M | CC                                | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-| 4 | 48                                | 42 | 25 | 46 | 39 | 48 | 41  | 34  | 35 | 35  | 13 |  |  |  |
+|   | BENBOW - COCHER HUMAIN (ARGENT 2) |    |    |    |    |    |     |     |    |     |    |
+|---|-----------------------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                                | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4 | 48                                | 42 | 25 | 46 | 39 | 48 | 41  | 34  | 35 | 35  | 13 |
 
 **Compétences :** Athlétisme 53, Calme 40, Chevaucher (Cheval) 53, Conduite d'attelage 46, Corps à corps (Base) 58, Corps à corps (Bagarre) 53, Discrétion (Rurale) 53, Emprise sur les animaux 40, Escalade 30, Esquive 58, Intuition 49, Langue (Bataille) 39, Musicien (Fifre) 51, Natation 35, Orientation 44, Pari 44, Perception 49, Projectiles (Enchevêtrement) 47, Ragot 46, Ramer 35, Résistance 56, Résistance à l'alcool 56, Savoir (Local) 44, Signes secrets (Contrebandier) 44, Soin aux animaux 39, Subornation 46, Survie en extérieur 44, Voile 58
 
@@ -433,48 +433,45 @@ CUEILLEUR
 
 ### COMPÉTENCES DE BASE
 
-| Nom                   | Charac. |    |    | Aug. Comp. |  |  |  |  |
-|-----------------------|---------|----|----|------------|--|--|--|--|
-| Art                   | Dex     | 42 |    | 42         |  |  |  |  |
-| Athlétisme            | Ag      | 32 |    | 32         |  |  |  |  |
-| Calme                 | FM      | 54 |    | 54         |  |  |  |  |
-| Charme                | Soc     | 40 |    | 40         |  |  |  |  |
-| Chevaucher            | Ag      | 32 |    | 32         |  |  |  |  |
-| Commandement          | Soc     | 40 |    | 40         |  |  |  |  |
-| Conduite d'attelage   | Ag      | 32 |    | 32         |  |  |  |  |
-| Corps à corps (base)  | CC      | 23 |    | 23         |  |  |  |  |
-| Corps à corps         | CC      | 23 |    | 23         |  |  |  |  |
-| Discrétion            | Ag      | 32 |    | 32         |  |  |  |  |
-| Divertissement        | Soc     | 40 |    | 40         |  |  |  |  |
-| Emprise animaux       | FM      | 54 | 5  | 59         |  |  |  |  |
-| Escalade              | F       | 21 | 5  | 26         |  |  |  |  |
-| Esquive               | Ag      | 32 | 3  | 35         |  |  |  |  |
-| Intimidation          | F       | 21 |    | 21         |  |  |  |  |
-| Intuition             | I       | 30 | 3  | 33         |  |  |  |  |
-| Marchandage           | Soc     | 40 |    | 40         |  |  |  |  |
-| Orientation           | I       | 30 |    | 30         |  |  |  |  |
-| Pari                  | Int     | 30 |    | 30         |  |  |  |  |
-| Perception            | I       | 30 | 10 | 40         |  |  |  |  |
-| Ragot                 | Soc     | 40 |    | 40         |  |  |  |  |
-| Ramer                 | F       | 21 |    | 21         |  |  |  |  |
-| Résistance            | E       | 22 | 5  | 27         |  |  |  |  |
-| Résistance à l'alcool | E       | 22 | 3  | 25         |  |  |  |  |
-| Subornation           | Soc     | 40 |    | 40         |  |  |  |  |
-| Survie en extérieur   | Int     | 30 | 5  | 35         |  |  |  |  |
+| Nom                   | Charac. |    |    | Aug. Comp. |
+|-----------------------|---------|----|----|------------|
+| Art                   | Dex     | 42 |    | 42         |
+| Athlétisme            | Ag      | 32 |    | 32         |
+| Calme                 | FM      | 54 |    | 54         |
+| Charme                | Soc     | 40 |    | 40         |
+| Chevaucher            | Ag      | 32 |    | 32         |
+| Commandement          | Soc     | 40 |    | 40         |
+| Conduite d'attelage   | Ag      | 32 |    | 32         |
+| Corps à corps (base)  | CC      | 23 |    | 23         |
+| Corps à corps         | CC      | 23 |    | 23         |
+| Discrétion            | Ag      | 32 |    | 32         |
+| Divertissement        | Soc     | 40 |    | 40         |
+| Emprise animaux       | FM      | 54 | 5  | 59         |
+| Escalade              | F       | 21 | 5  | 26         |
+| Esquive               | Ag      | 32 | 3  | 35         |
+| Intimidation          | F       | 21 |    | 21         |
+| Intuition             | I       | 30 | 3  | 33         |
+| Marchandage           | Soc     | 40 |    | 40         |
+| Orientation           | I       | 30 |    | 30         |
+| Pari                  | Int     | 30 |    | 30         |
+| Perception            | I       | 30 | 10 | 40         |
+| Ragot                 | Soc     | 40 |    | 40         |
+| Ramer                 | F       | 21 |    | 21         |
+| Résistance            | E       | 22 | 5  | 27         |
+| Résistance à l'alcool | E       | 22 | 3  | 25         |
+| Subornation           | Soc     | 40 |    | 40         |
+| Survie en extérieur   | Int     | 30 | 5  | 35         |
 
 #### COMP. GROUPÉES ET AVANCÉES
 
-| Nom                  |     | Charac. |    | Aug. Comp. |  |  |  |
-|----------------------|-----|---------|----|------------|--|--|--|
-| Langue (Moot)        | Int | 30      | 5  | 35         |  |  |  |
-| Natation             | F   | 23      | 5  | 29         |  |  |  |
-| Métier (Cuisinier)   | Dex | 42      | 5  | 47         |  |  |  |
-| Métier (Herboriste)  | Dex | 42      | 10 | 52         |  |  |  |
-| Projectiles (Fronde) | CT  | 43      | 2  | 45         |  |  |  |
-| Savoir (Herbes)      | Int | 30      | 5  | 35         |  |  |  |
-|                      |     |         |    |            |  |  |  |
-|                      |     |         |    |            |  |  |  |
-|                      |     |         |    |            |  |  |  |
+| Nom                  |     | Charac. |    | Aug. Comp. |
+|----------------------|-----|---------|----|------------|
+| Langue (Moot)        | Int | 30      | 5  | 35         |
+| Natation             | F   | 23      | 5  | 29         |
+| Métier (Cuisinier)   | Dex | 42      | 5  | 47         |
+| Métier (Herboriste)  | Dex | 42      | 10 | 52         |
+| Projectiles (Fronde) | CT  | 43      | 2  | 45         |
+| Savoir (Herbes)      | Int | 30      | 5  | 35         |
 
 ### POSSESSIONS
 
@@ -488,24 +485,20 @@ CUEILLEUR
 
 #### TALENTS
 
-| Nom                  | Nbre<br>pris | Description                               |  |  |  |  |  |  |
-|----------------------|--------------|-------------------------------------------|--|--|--|--|--|--|
-| Bon marcheur (Rural) | 1            | Aucune pénalité dans<br>les zones rurales |  |  |  |  |  |  |
-| Imperturbable        | 1            | +5 FM, déjà compté                        |  |  |  |  |  |  |
-| Lire/écrire          | 1            | Vous savez lire et écrire                 |  |  |  |  |  |  |
-| Petit                | 1            | Voir le Livre de Règles, page 341         |  |  |  |  |  |  |
-| Résistance (Chaos)   | 1            | Réussissez un Test par session<br>de jeu  |  |  |  |  |  |  |
-| Sens aiguisé (goût)  | 1            | Remarque les goûts imperceptibles         |  |  |  |  |  |  |
-| Vision nocturne      | 1            | Voit à 20 mètres dans la<br>pénombre      |  |  |  |  |  |  |
+| Nom                  | Nbre<br>pris | Description                               |
+|----------------------|--------------|-------------------------------------------|
+| Bon marcheur (Rural) | 1            | Aucune pénalité dans<br>les zones rurales |
+| Imperturbable        | 1            | +5 FM, déjà compté                        |
+| Lire/écrire          | 1            | Vous savez lire et écrire                 |
+| Petit                | 1            | Voir le Livre de Règles, page 341         |
+| Résistance (Chaos)   | 1            | Réussissez un Test par session<br>de jeu  |
+| Sens aiguisé (goût)  | 1            | Remarque les goûts imperceptibles         |
+| Vision nocturne      | 1            | Voit à 20 mètres dans la<br>pénombre      |
 
 #### ARMURE
 
-| Nom | Localisation<br>Enc |  | PA | Atouts / Défauts |  |  |  |  |  |
-|-----|---------------------|--|----|------------------|--|--|--|--|--|
-|     |                     |  |    |                  |  |  |  |  |  |
-|     |                     |  |    |                  |  |  |  |  |  |
-|     |                     |  |    |                  |  |  |  |  |  |
-|     |                     |  |    |                  |  |  |  |  |  |
+| Nom | Localisation<br>Enc | PA | Atouts / Défauts |
+|-----|---------------------|----|------------------|
 
 #### ARMES
 
@@ -513,7 +506,6 @@ CUEILLEUR
 |--------|--------|-----|----------------|--------|------------------|
 | Fronde | Fronde | 0   | 60             | +4     |                  |
 | Dague  | Base   | 0   | Très courte    | +6     |                  |
-|        |        |     |                |        |                  |
 
 #### RICHESSE DE DÉPART
 
@@ -527,13 +519,13 @@ CUEILLEUR
 
 = 240 sous de cuivre (sc)
 
-| RICHESSES |  | ENCOMBREMENT |   |  |  |  |
-|-----------|--|--------------|---|--|--|--|
-| sc        |  | Armes        | 0 |  |  |  |
-|           |  | Armure       |   |  |  |  |
-| /-        |  | Possessions  | 3 |  |  |  |
-|           |  | Enc Max.     | 6 |  |  |  |
-| CO        |  | Total        | 3 |  |  |  |
+| RICHESSES | ENCOMBREMENT |   |
+|-----------|--------------|---|
+| sc        | Armes        | 0 |
+|           | Armure       |   |
+| /-        | Possessions  | 3 |
+|           | Enc Max.     | 6 |
+| CO        | Total        | 3 |
 
 #### BLESSURES
 
@@ -543,7 +535,6 @@ CUEILLEUR
 | 5 |
 | 0 |
 | 9 |
-|   |
 
 
 #### <span id="page-115-0" data-folio="115"></span>APPARENCE ET PERSONNALITÉ
@@ -589,9 +580,8 @@ APPRENTI ARTISAN
 | Augmentation |    |    |    | 5                |    |    |     |     |    |        |           |   |   | MOUVEMENT                           |                              |        |                          |    |
 | Courantes    | 37 | 32 | 43 | 41               | 31 | 26 | 32  | 27  | 35 | 38     | Mouvement |   | 4 | Marche                              | 8                            | Course |                          | 16 |
 
-| COMPÉTENCES DE BASE |  |  |
-|---------------------|--|--|
-|                     |  |  |
+| COMPÉTENCES DE BASE |
+|---------------------|
 
 | Nom                   | Charac. |    |   | Aug. Comp. |
 |-----------------------|---------|----|---|------------|
@@ -629,29 +619,22 @@ APPRENTI ARTISAN
 | Évaluation                 | Int     | 27 | 3  | 30         |
 | Métier (Charpentier)       | Dex     | 32 | 5  | 37         |
 | Soin aux animaux           | Int     | 27 | 3  | 30         |
-|                            |         |    |    |            |
-|                            |         |    |    |            |
-|                            |         |    |    |            |
-|                            |         |    |    |            |
-|                            |         |    |    |            |
 
 ### POSSESSIONS
 
-| 1d10 chiffons<br>2 haches de lancer<br>Besace contenant le déjeuner<br>et une flasque de tisane.<br>Chapeau<br>Craie | Dague<br>Heaume<br>Manteau à capuche<br>Poche<br>Pourpoint de cuir<br>Vêtements |  |
-|----------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|--|
-|                                                                                                                      |                                                                                 |  |
+| 1d10 chiffons<br>2 haches de lancer<br>Besace contenant le déjeuner<br>et une flasque de tisane.<br>Chapeau<br>Craie | Dague<br>Heaume<br>Manteau à capuche<br>Poche<br>Pourpoint de cuir<br>Vêtements |
+|----------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
 
 #### TALENTS
 
-| Nom                          | Nbre<br>pris | Description                   |  |
-|------------------------------|--------------|-------------------------------|--|
-| Affable                      | 1            | +5 Soc, déjà inclus           |  |
-| Destinée                     | 1            | Ne porte pas le fléau du Bœuf |  |
-| Infatigable                  | 1            | +1 Enc, +1 DR aux tests Force |  |
-| Maître artisan (Charpentier) | 1            | ajouter à toute Carrière      |  |
-| Très fort                    | 1            | +5 Force, déjà inclus         |  |
-| Très résistant               | 1            | +5 Endurance, déjà inclus     |  |
-|                              |              |                               |  |
+| Nom                          | Nbre<br>pris | Description                   |
+|------------------------------|--------------|-------------------------------|
+| Affable                      | 1            | +5 Soc, déjà inclus           |
+| Destinée                     | 1            | Ne porte pas le fléau du Bœuf |
+| Infatigable                  | 1            | +1 Enc, +1 DR aux tests Force |
+| Maître artisan (Charpentier) | 1            | ajouter à toute Carrière      |
+| Très fort                    | 1            | +5 Force, déjà inclus         |
+| Très résistant               | 1            | +5 Endurance, déjà inclus     |
 
 #### ARMURE
 
@@ -659,8 +642,6 @@ APPRENTI ARTISAN
 |-------------------|--------------|-----|----|----------------------------------------------|
 | Pourpoint de cuir | Corps        | 1   | 1  |                                              |
 | Heaume            | Tête         | 2   | 2  | -20 Perception, Impénétrable, Points faibles |
-|                   |              |     |    |                                              |
-|                   |              |     |    |                                              |
 
 #### ARMES
 
@@ -668,13 +649,12 @@ APPRENTI ARTISAN
 |-----------------|--------|-----|----------------|--------|------------------|
 | Dague           | Base   | 0   | Très courte    | +6     |                  |
 | Hache de lancer | Jet    | 1   | 8              | +7     | Taille           |
-|                 |        |     |                |        |                  |
 
 #### RICHESSE DE DÉPART
 
-| Vous commencez avec 4d10 sous |  |
-|-------------------------------|--|
-| de cuivre (sc)                |  |
+| Vous commencez avec 4d10 sous |
+|-------------------------------|
+| de cuivre (sc)                |
 
 1 Couronne d'Or (CO)
 
@@ -682,14 +662,13 @@ APPRENTI ARTISAN
 
 = 240 sous de cuivre (sc)
 
-|    | RICHESSES | ENCOMBREMENT |   |  |  |
-|----|-----------|--------------|---|--|--|
-| sc |           | Armes        | 2 |  |  |
-|    |           | Armure       | 3 |  |  |
-| /- |           | Possessions  | 1 |  |  |
-| CO |           | Enc Max.     | 9 |  |  |
-|    |           | Total        | 6 |  |  |
-|    |           |              |   |  |  |
+|    | RICHESSES | ENCOMBREMENT |   |
+|----|-----------|--------------|---|
+| sc |           | Armes        | 2 |
+|    |           | Armure       | 3 |
+| /- |           | Possessions  | 1 |
+| CO |           | Enc Max.     | 9 |
+|    |           | Total        | 6 |
 
 #### BLESSURES
 
@@ -737,12 +716,12 @@ SORCIER NOVICE
 
 **Nom :** Wanda Weltschmertz **Âge :** 24 **Race :** Humain **Statut :** Bronze 3 **Carrière :** Sorcier **Joueur : Niveau de Carrière :** Sorcier novice
 
-| CARACTÉRISTIQUES |    |    |    | DESTIN |    | RÉSILIENCE |     | EXPÉRIENCE |    |        |                                                    |  |                          |        |                      |        |    |
-|------------------|----|----|----|--------|----|------------|-----|------------|----|--------|----------------------------------------------------|--|--------------------------|--------|----------------------|--------|----|
-|                  | CC | CT | F  | E      | I  | Ag         | Dex | Int        |    | FM Soc | Destin<br>4<br>Résilience Détermination Motivation |  | Actuelle Dépensée Totale |        |                      |        |    |
-| Initiales        | 34 | 31 | 26 | 32     | 33 | 27         | 29  | 36         | 29 | 31     | Chance<br>4                                        |  | 3                        | 3      | Faire ses<br>preuves |        |    |
-| Augmentation     |    |    |    |        |    |            |     |            | 5  |        | MOUVEMENT                                          |  |                          |        |                      |        |    |
-| Courantes        | 34 | 31 | 26 | 32     | 33 | 27         | 29  | 36         | 34 | 31     | Mouvement                                          |  | 4                        | Marche | 8                    | Course | 16 |
+| CARACTÉRISTIQUES |    |    |    | DESTIN |    | RÉSILIENCE |     | EXPÉRIENCE |    |        |                                                    |                          |        |                      |        |    |
+|------------------|----|----|----|--------|----|------------|-----|------------|----|--------|----------------------------------------------------|--------------------------|--------|----------------------|--------|----|
+|                  | CC | CT | F  | E      | I  | Ag         | Dex | Int        |    | FM Soc | Destin<br>4<br>Résilience Détermination Motivation | Actuelle Dépensée Totale |        |                      |        |    |
+| Initiales        | 34 | 31 | 26 | 32     | 33 | 27         | 29  | 36         | 29 | 31     | Chance<br>4                                        | 3                        | 3      | Faire ses<br>preuves |        |    |
+| Augmentation     |    |    |    |        |    |            |     |            | 5  |        | MOUVEMENT                                          |                          |        |                      |        |    |
+| Courantes        | 34 | 31 | 26 | 32     | 33 | 27         | 29  | 36         | 34 | 31     | Mouvement                                          | 4                        | Marche | 8                    | Course | 16 |
 
 #### COMPÉTENCES DE BASE
 
@@ -775,19 +754,15 @@ SORCIER NOVICE
 | Subornation           | Soc     | 31 |    | 31         |
 | Survie en extérieur   | Int     | 36 |    | 36         |
 
-| COMP. GROUPÉES ET AVANCÉES   |     |         |   |            |  |  |  |  |
-|------------------------------|-----|---------|---|------------|--|--|--|--|
-| Nom                          |     | Charac. |   | Aug. Comp. |  |  |  |  |
-| Corps à corps (Armes d'hast) | CC  | 34      | 5 | 39         |  |  |  |  |
-| Évaluation                   | Int | 36      | 3 | 39         |  |  |  |  |
-| Focalisation (Azyr)          | FM  | 34      | 5 | 39         |  |  |  |  |
-| Langue (Magick)              | Int | 36      | 5 | 41         |  |  |  |  |
-| Savoir (Magie)               | Int | 36      | 5 | 41         |  |  |  |  |
-| Savoir (Reikland)            | Int | 36      | 3 | 39         |  |  |  |  |
-|                              |     |         |   |            |  |  |  |  |
-|                              |     |         |   |            |  |  |  |  |
-|                              |     |         |   |            |  |  |  |  |
-|                              |     |         |   |            |  |  |  |  |
+| COMP. GROUPÉES ET AVANCÉES   |     |         |   |            |
+|------------------------------|-----|---------|---|------------|
+| Nom                          |     | Charac. |   | Aug. Comp. |
+| Corps à corps (Armes d'hast) | CC  | 34      | 5 | 39         |
+| Évaluation                   | Int | 36      | 3 | 39         |
+| Focalisation (Azyr)          | FM  | 34      | 5 | 39         |
+| Langue (Magick)              | Int | 36      | 5 | 41         |
+| Savoir (Magie)               | Int | 36      | 5 | 41         |
+| Savoir (Reikland)            | Int | 36      | 3 | 39         |
 
 ### POSSESSIONS
 
@@ -797,24 +772,19 @@ SORCIER NOVICE
 
 #### TALENTS
 
-| Nom             | Nbre<br>pris | Description                                         |  |  |  |
-|-----------------|--------------|-----------------------------------------------------|--|--|--|
-| Destinée        | 1            | Tes lèvres ont scellé ton destin                    |  |  |  |
-| Linguistique    | 1            | Test d'Int pour apprendre des langues               |  |  |  |
-| Lire/Écrire     | 1            | Vous savez lire et écrire                           |  |  |  |
-| Magie mineure   | 1            | Apprendre à lancer des Sorts de la<br>Magie mineure |  |  |  |
-| Oreille absolue | 1            | + Divertissement (Chant) à la Carrière              |  |  |  |
-| Perspicace      | 1            | +5 Int, déjà inclus                                 |  |  |  |
-|                 |              |                                                     |  |  |  |
+| Nom             | Nbre<br>pris | Description                                         |
+|-----------------|--------------|-----------------------------------------------------|
+| Destinée        | 1            | Tes lèvres ont scellé ton destin                    |
+| Linguistique    | 1            | Test d'Int pour apprendre des langues               |
+| Lire/Écrire     | 1            | Vous savez lire et écrire                           |
+| Magie mineure   | 1            | Apprendre à lancer des Sorts de la<br>Magie mineure |
+| Oreille absolue | 1            | + Divertissement (Chant) à la Carrière              |
+| Perspicace      | 1            | +5 Int, déjà inclus                                 |
 
 #### ARMURE
 
-| Nom | Localisation | Enc | PA | Atouts / Défauts |  |  |  |
-|-----|--------------|-----|----|------------------|--|--|--|
-|     |              |     |    |                  |  |  |  |
-|     |              |     |    |                  |  |  |  |
-|     |              |     |    |                  |  |  |  |
-|     |              |     |    |                  |  |  |  |
+| Nom | Localisation | Enc | PA | Atouts / Défauts |
+|-----|--------------|-----|----|------------------|
 
 #### ARMES
 
@@ -822,7 +792,6 @@ SORCIER NOVICE
 |-------|-------------|-----|----------------|--------|-----------------------|
 | Dague | Base        | 0   | Très courte    | +4     |                       |
 | Bâton | Arme d'hast | 2   | Longue         | +6     | Assommante, Défensive |
-|       |             |     |                |        |                       |
 
 #### RICHESSE DE DÉPART
 
@@ -880,8 +849,6 @@ Commencez avec 1d10 sous de cuivre supplémentaires par secret choisi.
 | Coup de vent    | 0  | 34      | Spécial | Instantané | Crée un coup de vent                            |
 | Lumière         | 0  | Vous    | Vous    | 34 minutes | Crée une lumière semblable à celle d'une torche |
 | Serrure ouverte | 0  | Toucher | Spécial | Instantané | Ouvre les serrures non-magiques                 |
-|                 |    |         |         |            |                                                 |
-|                 |    |         |         |            |                                                 |
 
 
 ## <span id="page-120-0" data-folio="120"></span>**JOHANN « DAM'DE NAGE » DASSBÜT**
@@ -897,9 +864,8 @@ Nom : Johann « Dam'de nage » Dassbüt **Âge :** 35 **Race :** Humain **Statut
 | Augmentation     |    |    | 5  |    |    |    |     |     |    |        | MOUVEMENT            |   |                                     |             |                          |    |
 | Courantes        | 34 | 35 | 43 | 36 | 45 | 30 | 34  | 29  | 31 | 30     | Mouvement            | 4 | Marche                              | 8           | Course                   | 16 |
 
-| COMPÉTENCES DE BASE |  |  |
-|---------------------|--|--|
-|                     |  |  |
+| COMPÉTENCES DE BASE |
+|---------------------|
 
 | Nom                   | Charac. |    |    | Aug. Comp. |
 |-----------------------|---------|----|----|------------|
@@ -939,36 +905,31 @@ Nom : Johann « Dam'de nage » Dassbüt **Âge :** 35 **Race :** Humain **Statut
 | Langue (Wastelander)    | Int | 29      | 3 | 32         |
 | Savoir (Reikland)       | Int | 29      | 5 | 34         |
 | Voile                   | Ag  | 30      | 5 | 35         |
-|                         |     |         |   |            |
-|                         |     |         |   |            |
 
-| POSSESSIONS                 |               |  |  |  |
-|-----------------------------|---------------|--|--|--|
-| Arme (Gaffe)                | Possessions   |  |  |  |
-| Besace contenant un flasque | Perche        |  |  |  |
-| d'alcool                    | Bourse        |  |  |  |
-| Dague                       | Veste en cuir |  |  |  |
-| Manteau                     | Vêtements     |  |  |  |
+| POSSESSIONS                 |               |
+|-----------------------------|---------------|
+| Arme (Gaffe)                | Possessions   |
+| Besace contenant un flasque | Perche        |
+| d'alcool                    | Bourse        |
+| Dague                       | Veste en cuir |
+| Manteau                     | Vêtements     |
 
 #### TALENTS
 
-| Nom                   | Nbre<br>pris | Description                                    |  |  |  |  |  |  |
-|-----------------------|--------------|------------------------------------------------|--|--|--|--|--|--|
-| Affable               | 1            | +5 Soc, déjà inclus                            |  |  |  |  |  |  |
-| Destinée              | 1            | Ne tolère pas la traversée de la<br>grenouille |  |  |  |  |  |  |
-| Nageur endurant       | 1            | +1 BE en retenant son souffle                  |  |  |  |  |  |  |
-| Sens de l'orientation | 1            | Trouve facilement le nord                      |  |  |  |  |  |  |
-| Très fort             | 1            | +5 F, déjà inclus                              |  |  |  |  |  |  |
-| Vivacité              | 1            | +5 I, déjà inclus                              |  |  |  |  |  |  |
-|                       |              |                                                |  |  |  |  |  |  |
+| Nom                   | Nbre<br>pris | Description                                    |
+|-----------------------|--------------|------------------------------------------------|
+| Affable               | 1            | +5 Soc, déjà inclus                            |
+| Destinée              | 1            | Ne tolère pas la traversée de la<br>grenouille |
+| Nageur endurant       | 1            | +1 BE en retenant son souffle                  |
+| Sens de l'orientation | 1            | Trouve facilement le nord                      |
+| Très fort             | 1            | +5 F, déjà inclus                              |
+| Vivacité              | 1            | +5 I, déjà inclus                              |
 
 #### ARMURE
 
-| Nom           | Localisation | Enc | PA | Atouts / Défauts |  |  |  |  |  |  |  |
-|---------------|--------------|-----|----|------------------|--|--|--|--|--|--|--|
-| Veste en cuir | Bras, Corps  | 1   | 1  |                  |  |  |  |  |  |  |  |
-|               |              |     |    |                  |  |  |  |  |  |  |  |
-|               |              |     |    |                  |  |  |  |  |  |  |  |
+| Nom           | Localisation | Enc | PA | Atouts / Défauts |
+|---------------|--------------|-----|----|------------------|
+| Veste en cuir | Bras, Corps  | 1   | 1  |                  |
 
 #### ARMES
 
@@ -976,7 +937,6 @@ Nom : Johann « Dam'de nage » Dassbüt **Âge :** 35 **Race :** Humain **Statut
 |-------|--------|-----|----------------|--------|------------------|
 | Gaffe | Base   | 1   | Moyenne        | +8     |                  |
 | Dague | Base   | 0   | Très courte    | +6     |                  |
-|       |        |     |                |        |                  |
 
 #### RICHESSE DE DÉPART
 
@@ -990,14 +950,13 @@ Nom : Johann « Dam'de nage » Dassbüt **Âge :** 35 **Race :** Humain **Statut
 
 ## ENCOMBREMENT
 
-|    | RICHESSES | ENCOMBREMENT |   |  |  |  |
-|----|-----------|--------------|---|--|--|--|
-| sc |           | Armes        | 1 |  |  |  |
-|    |           | Armure       | 1 |  |  |  |
-| /- |           | Possessions  | 2 |  |  |  |
-|    |           | Enc Max.     | 7 |  |  |  |
-| CO |           | Total        | 4 |  |  |  |
-|    |           |              |   |  |  |  |
+|    | RICHESSES | ENCOMBREMENT |   |
+|----|-----------|--------------|---|
+| sc |           | Armes        | 1 |
+|    |           | Armure       | 1 |
+| /- |           | Possessions  | 2 |
+|    |           | Enc Max.     | 7 |
+| CO |           | Total        | 4 |
 
 #### BLESSURES
 
@@ -1054,9 +1013,9 @@ MUSICIEN DES RUES
 | Augmentation     |    |    |        |            |    |            |     |     |    | 5      |             |   | MOUVEMENT                           |          |                          |    |
 | Courantes        | 40 | 43 | 32     | 34         | 55 | 41         | 45  | 42  | 42 | 34     | Mouvement   | 4 | Marche                              | 8        | Course                   | 16 |
 
-| COMPÉTENCES DE BASE |  |  |
-|---------------------|--|--|
-|---------------------|--|--|
+| COMPÉTENCES DE BASE |
+|---------------------|
+|---------------------|
 
 | Nom                   | Charac. |    |   | Aug. Comp. |
 |-----------------------|---------|----|---|------------|
@@ -1089,9 +1048,9 @@ MUSICIEN DES RUES
 
 #### RICHESSE DE DÉPART
 
-| Vous commencez avec 6d10 sous |  |
-|-------------------------------|--|
-| de cuivre (sc)                |  |
+| Vous commencez avec 6d10 sous |
+|-------------------------------|
+| de cuivre (sc)                |
 
 1 Couronne d'Or (CO)
 
@@ -1110,7 +1069,6 @@ MUSICIEN DES RUES
 | Musicien (Mandoline)     | Dex     | 45 | 5  | 50         |
 | Projectiles (Arc)        | CT      | 43 | 5  | 48         |
 | Représentation (Danseur) | Soc     | 34 | 5  | 39         |
-|                          |         |    |    |            |
 
 #### POSSESSIONS
 
@@ -1121,28 +1079,22 @@ MUSICIEN DES RUES
 | Dague                     | Sac à dos renfermant de    |
 | Épée                      | quoi faire du feu (amadou) |
 | Mandoline                 | Vêtements                  |
-|                           |                            |
 
 #### TALENTS
 
-| Nom                | Nbre<br>pris | Description                                 |  |
-|--------------------|--------------|---------------------------------------------|--|
-| Sens aiguisé (Vue) | 1            | Remarque des choses imperceptibles          |  |
-| Dur à cuire        | 1            | +BE aux Blessures                           |  |
-| Vision nocturne    | 1            | Voit à 20 mètres avec une faible<br>lumière |  |
-| Orateur            | 1            | Personnes influencées par Charme x 5        |  |
-| Nomade             | 1            | Traverse discrètement les zones rurales     |  |
-| Très resistant     | 1            | +5 E, déjà inclus                           |  |
-|                    |              |                                             |  |
+| Nom                | Nbre<br>pris | Description                                 |
+|--------------------|--------------|---------------------------------------------|
+| Sens aiguisé (Vue) | 1            | Remarque des choses imperceptibles          |
+| Dur à cuire        | 1            | +BE aux Blessures                           |
+| Vision nocturne    | 1            | Voit à 20 mètres avec une faible<br>lumière |
+| Orateur            | 1            | Personnes influencées par Charme x 5        |
+| Nomade             | 1            | Traverse discrètement les zones rurales     |
+| Très resistant     | 1            | +5 E, déjà inclus                           |
 
 #### ARMURE
 
-| Nom | Localisation | Enc | PA | Atouts / Défauts |  |  |  |  |
-|-----|--------------|-----|----|------------------|--|--|--|--|
-|     |              |     |    |                  |  |  |  |  |
-|     |              |     |    |                  |  |  |  |  |
-|     |              |     |    |                  |  |  |  |  |
-|     |              |     |    |                  |  |  |  |  |
+| Nom | Localisation | Enc | PA | Atouts / Défauts |
+|-----|--------------|-----|----|------------------|
 
 #### ARMES
 
@@ -1204,43 +1156,43 @@ RÔDEUR
 
 **Carrière :** Voleur **Joueur : Niveau de Carrière :** Rôdeur
 
-| CARACTÉRISTIQUES |    |    |    |    | DESTIN | RÉSILIENCE |     | EXPÉRIENCE |    |        |             |   |                                     |                                  |        |                          |  |
-|------------------|----|----|----|----|--------|------------|-----|------------|----|--------|-------------|---|-------------------------------------|----------------------------------|--------|--------------------------|--|
-|                  | CC | CT | F  | E  | I      | Ag         | Dex | Int        |    | FM Soc | Destin<br>4 |   | Résilience Détermination Motivation |                                  |        | Actuelle Dépensée Totale |  |
-| Initiales        | 31 | 30 | 34 | 32 | 38     | 35         | 35  | 33         | 29 | 30     | Chance<br>4 | 2 | 2                                   | Plus maline que<br>les autorités |        |                          |  |
-| Augmentation     |    |    |    |    |        | 5          |     |            |    |        |             |   | MOUVEMENT                           |                                  |        |                          |  |
-| Courantes        | 31 | 30 | 34 | 32 | 38     | 40         | 35  | 33         | 29 | 30     | Mouvement   | 4 | Marche                              | 8                                | Course | 16                       |  |
+| CARACTÉRISTIQUES |    |    |    |    | DESTIN | RÉSILIENCE |     | EXPÉRIENCE |    |        |             |   |                                     |                                  |        |                          |
+|------------------|----|----|----|----|--------|------------|-----|------------|----|--------|-------------|---|-------------------------------------|----------------------------------|--------|--------------------------|
+|                  | CC | CT | F  | E  | I      | Ag         | Dex | Int        |    | FM Soc | Destin<br>4 |   | Résilience Détermination Motivation |                                  |        | Actuelle Dépensée Totale |
+| Initiales        | 31 | 30 | 34 | 32 | 38     | 35         | 35  | 33         | 29 | 30     | Chance<br>4 | 2 | 2                                   | Plus maline que<br>les autorités |        |                          |
+| Augmentation     |    |    |    |    |        | 5          |     |            |    |        |             |   | MOUVEMENT                           |                                  |        |                          |
+| Courantes        | 31 | 30 | 34 | 32 | 38     | 40         | 35  | 33         | 29 | 30     | Mouvement   | 4 | Marche                              | 8                                | Course | 16                       |
 
 #### COMPÉTENCES DE BASE
 
-| Nom                   | Charac. |    |   | Aug. Comp. |  |  |
-|-----------------------|---------|----|---|------------|--|--|
-| Art                   | Dex     | 35 |   | 35         |  |  |
-| Athlétisme            | Ag      | 40 | 5 | 45         |  |  |
-| Calme                 | FM      | 29 | 8 | 37         |  |  |
-| Charme                | Soc     | 30 | 5 | 35         |  |  |
-| Chevaucher            | Ag      | 40 |   | 40         |  |  |
-| Commandement          | Soc     | 30 |   | 30         |  |  |
-| Conduite d'attelage   | Ag      | 40 |   | 40         |  |  |
-| Corps à corps         | CC      | 31 |   | 31         |  |  |
-| Corps à corps (base)  | CC      | 31 | 5 | 36         |  |  |
-| Discrétion            | Ag      | 40 |   | 40         |  |  |
-| Divertissement        | Soc     | 30 |   | 30         |  |  |
-| Emprise animaux       | FM      | 29 |   | 29         |  |  |
-| Escalade              | F       | 34 | 5 | 39         |  |  |
-| Esquive               | Ag      | 40 |   | 40         |  |  |
-| Intimidation          | F       | 34 |   | 34         |  |  |
-| Intuition             | I       | 38 | 5 | 43         |  |  |
-| Marchandage           | Soc     | 30 | 3 | 33         |  |  |
-| Orientation           | I       | 38 |   | 38         |  |  |
-| Pari                  | Int     | 33 |   | 33         |  |  |
-| Perception            | I       | 38 | 5 | 43         |  |  |
-| Ragot                 | Soc     | 30 | 3 | 33         |  |  |
-| Ramer                 | F       | 34 |   | 34         |  |  |
-| Résistance            | E       | 32 | 5 | 37         |  |  |
-| Résistance à l'alcool | E       | 32 |   | 32         |  |  |
-| Subornation           | Soc     | 30 |   | 30         |  |  |
-| Survie en extérieur   | Int     | 33 |   | 33         |  |  |
+| Nom                   | Charac. |    |   | Aug. Comp. |
+|-----------------------|---------|----|---|------------|
+| Art                   | Dex     | 35 |   | 35         |
+| Athlétisme            | Ag      | 40 | 5 | 45         |
+| Calme                 | FM      | 29 | 8 | 37         |
+| Charme                | Soc     | 30 | 5 | 35         |
+| Chevaucher            | Ag      | 40 |   | 40         |
+| Commandement          | Soc     | 30 |   | 30         |
+| Conduite d'attelage   | Ag      | 40 |   | 40         |
+| Corps à corps         | CC      | 31 |   | 31         |
+| Corps à corps (base)  | CC      | 31 | 5 | 36         |
+| Discrétion            | Ag      | 40 |   | 40         |
+| Divertissement        | Soc     | 30 |   | 30         |
+| Emprise animaux       | FM      | 29 |   | 29         |
+| Escalade              | F       | 34 | 5 | 39         |
+| Esquive               | Ag      | 40 |   | 40         |
+| Intimidation          | F       | 34 |   | 34         |
+| Intuition             | I       | 38 | 5 | 43         |
+| Marchandage           | Soc     | 30 | 3 | 33         |
+| Orientation           | I       | 38 |   | 38         |
+| Pari                  | Int     | 33 |   | 33         |
+| Perception            | I       | 38 | 5 | 43         |
+| Ragot                 | Soc     | 30 | 3 | 33         |
+| Ramer                 | F       | 34 |   | 34         |
+| Résistance            | E       | 32 | 5 | 37         |
+| Résistance à l'alcool | E       | 32 |   | 32         |
+| Subornation           | Soc     | 30 |   | 30         |
+| Survie en extérieur   | Int     | 33 |   | 33         |
 
 #### RICHESSE DE DÉPART
 
@@ -1254,13 +1206,11 @@ Vous commencez avec 2d10 sous de cuivre (sc)
 
 CO
 
-| COMP. GROUPÉES ET AVANCÉES |     |         |    |            |  |  |  |  |
-|----------------------------|-----|---------|----|------------|--|--|--|--|
-| Nom                        |     | Charac. |    | Aug. Comp. |  |  |  |  |
-| Évaluation                 | Int | 33      | 5  | 38         |  |  |  |  |
-| Discrétion (Urbain)        | Ag  | 40      | 10 | 50         |  |  |  |  |
-|                            |     |         |    |            |  |  |  |  |
-|                            |     |         |    |            |  |  |  |  |
+| COMP. GROUPÉES ET AVANCÉES |     |         |    |            |
+|----------------------------|-----|---------|----|------------|
+| Nom                        |     | Charac. |    | Aug. Comp. |
+| Évaluation                 | Int | 33      | 5  | 38         |
+| Discrétion (Urbain)        | Ag  | 40      | 10 | 50         |
 
 #### POSSESSIONS
 
@@ -1272,22 +1222,21 @@ Besace contenant 2 bougies 1d10 allumettes Capuche Épée 3 couteaux de lancer D
 
 Pied-de-biche
 
-| TALENTS              |              |                                            |  |  |
-|----------------------|--------------|--------------------------------------------|--|--|
-| Nom                  | Nbre<br>pris | Description                                |  |  |
-| Affable              | 1            | +5 Soc, déjà inclus                        |  |  |
-| Chat de gouttière    | 1            | Inverse les dés sur Discrétion<br>(Urbain) |  |  |
-| Destinée             | 1            | Je préfèrerais ne pas le dire              |  |  |
-| Réflexes foudroyants | 1            | +5 Ag, déjà inclus                         |  |  |
-| Sens aiguisés (Ouïe) | 1            | Entend des sons imperceptibles             |  |  |
-| Sixième Sens         | 1            | Le MJ peut vous avertir d'un danger        |  |  |
+| TALENTS              |              |                                            |
+|----------------------|--------------|--------------------------------------------|
+| Nom                  | Nbre<br>pris | Description                                |
+| Affable              | 1            | +5 Soc, déjà inclus                        |
+| Chat de gouttière    | 1            | Inverse les dés sur Discrétion<br>(Urbain) |
+| Destinée             | 1            | Je préfèrerais ne pas le dire              |
+| Réflexes foudroyants | 1            | +5 Ag, déjà inclus                         |
+| Sens aiguisés (Ouïe) | 1            | Entend des sons imperceptibles             |
+| Sixième Sens         | 1            | Le MJ peut vous avertir d'un danger        |
 
 #### ARMURE
 
-| Nom               | Localisation | Enc | PA | Atouts / Défauts |  |  |  |  |
-|-------------------|--------------|-----|----|------------------|--|--|--|--|
-| Pourpoint en cuir | Corps        | 1   | 1  |                  |  |  |  |  |
-|                   |              |     |    |                  |  |  |  |  |
+| Nom               | Localisation | Enc | PA | Atouts / Défauts |
+|-------------------|--------------|-----|----|------------------|
+| Pourpoint en cuir | Corps        | 1   | 1  |                  |
 
 #### ARMES
 
@@ -1309,7 +1258,6 @@ Total 4
 | BFM         | 2  |
 | Dur à cuire |    |
 | Blessures   | 11 |
-|             |    |
 
 
 #### <span id="page-125-0" data-folio="125"></span>APPARENCE ET PERSONNALITÉ

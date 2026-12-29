@@ -29,7 +29,7 @@ export interface TestDEquipage {
   difficulte: (marin: Combatant) => Difficulty;
   /** Les précipitations sur le pont du marin. MDG 13 l.185 */
   pont: (marin: Combatant) => string | undefined;
-  /** Le navire dont les Critiques et les États pèsent sur chaque jet. MDG 13 l.754 */
+  /** Le navire dont les Critiques et les États pèsent sur chaque jet. MDG 13 l.752 */
   avaries: Pick<Combatant, 'critEntriesSuffered' | 'conditions'>;
   sense?: PairedSense;
   /** Les lignes posées sur la cible de qui jette la Compétence de propulsion. */
@@ -39,7 +39,7 @@ export interface TestDEquipage {
 }
 
 /** Les voies du Test du rôle `role` à bord de `ship`, une par Compétence du rôle (`competencesDuRole`) : la propulsion prend les lignes de la barre
- *  (`surLaBarre`), chacune le DR que les `avaries` lui retirent. MDG 14 l.24-32 ; MDG 13 l.754 */
+ *  (`surLaBarre`), chacune le DR que les `avaries` lui retirent. MDG 14 l.24-32 ; MDG 13 l.752 */
 export const voiesDuRole = (
   role: EntreeDuDataset<'crewRoles'>, navigation: RefDesignee, ship: Combatant, { avaries, surLaBarre = [] }: Pick<TestDEquipage, 'avaries' | 'surLaBarre'>, cat: Catalogue,
 ): VoieDuTest[] => competencesDuRole(role, navigation, cat).map((skill) => {

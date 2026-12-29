@@ -11,7 +11,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { reglesDEmpoignade } from '../data/schemas/catalogue/documentsDeCombat';
 
-/** LDB 14 l.159 ; AA 10 l.96 ; MDG 13 l.612 ; EDOC 07 l.314 ; #1595 c.6230022636. */
+/** LDB 14 l.159 ; AA 10 l.96 ; MDG 13 l.610 ; EDOC 07 l.314 ; #1595 c.6230022636. */
 export function peutEtreEmpoigne(target: Pick<Combatant, 'bodyShape' | 'inert'>): boolean {
   return !isInanimate(target);
 }

@@ -6,7 +6,7 @@ Poisons can inflict some of the same symptoms as a disease, but the effects usua
 
 Poisoning is almost always handled by having the affected Character make an Endurance Test to avoid or mitigate the effects of the poison. The effects of poisons vary. Most commonly they impose *Poisoned* Conditions on the affected Character, but they may cause sleepiness, delirium, disease Symptoms, or a combination of such factors.
 
-#### **Dosage**
+### **Dosage**
 
 Most poisons are prepared with the intention of harming a human-sized target. A dose of poison is defined as the amount needed to force a single Endurance Test on characters of *Small* or *Average* Size. For every additional dose applied, the Difficulty of the Endurance Test required to resist the poison worsens by 1 step. When used against creatures of different Sizes, more or less poison may be required.
 

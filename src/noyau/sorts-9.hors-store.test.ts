@@ -288,7 +288,7 @@ describe('les navires', () => {
     lancer(b, id, { sur: ['nef'] });
     expect([allure(b) - avant[0], manoeuvre(b) - avant[1]]).toEqual([m, dr]);
   });
-  it('Que d’eau, que d’eau remplit les tonneaux vidés, jamais au-delà (MDG 02 l.213)', () => {
+  it('Que d’eau, que d’eau remplit les tonneaux vidés, jamais au-delà (MDG 02 l.212)', () => {
     const b = enMer(), eau = () => b.getState().vessel!.waterLitres;
     b.setState((s) => ({ vessel: { ...s.vessel, uid: 'nef', label: 'nef', vehicleId: 'cogue', jauges: {}, ...boireLEauDuBord({ waterLitres: 7 * LITRES_PAR_TONNEAU }, 800) } as never }));
     const bue = eau();

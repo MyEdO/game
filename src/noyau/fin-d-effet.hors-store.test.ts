@@ -77,7 +77,7 @@ describe('l’ouverture de l’interlude dit la fin des effets et des contrecoup
   });
 });
 
-describe('une feuille à durée tirée en jours se dit par la durée du fait de sa pose (MDG 15 l.164)', () => {
+describe('une feuille à durée tirée en jours se dit par la durée du fait de sa pose (MDG 15 l.163)', () => {
   it('C10 : le seul fait de la pose, à sa durée en minutes', () => {
     const banc = ouvrirLeBanc();
     const h = heros();

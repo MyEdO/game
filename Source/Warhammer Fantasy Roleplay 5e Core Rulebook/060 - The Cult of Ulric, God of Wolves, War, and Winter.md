@@ -22,17 +22,17 @@ Ulric's cult is strongest in the north of the Empire. The city-state of Middenhe
 
 Ulric's cult is split into just two orders: the priestly Howling Wolves, and the templar White Wolves. The Howling Wolves are not very popular outside Middenland and Nordland, viewed by most folk to be too coarse for this enlightened era. By comparison, the Knights of the White Wolf are enormously popular, easily the largest knightly order in the Empire, and the oldest templar order in the Old World. Ulric's priests wear black robes with a howling white wolf emblem on the chest. A wolf pelt across the shoulders is also common, as is fur trimmings.
 
-#### **Holy Sites**
+### **Holy Sites**
 
 Ulric's high temple is in Middenheim, and the cult's leader, Ar-Ulric (Son of Ulric), has enormous temporal and spiritual sway. At the back of the high temple lies the Flame of Ulric, a huge, ever-burning, argent fire granted by the god to guide his people. All Ulricans of Middenland are expected to bathe in its cold light at least once in their lives. Smaller temples are found in cities and towns of any size, but are grander and more numerous in the north than in the south. Chapels and shrines can be found in barracks and forts throughout the Old World.
 
 Temples resemble fortified keeps and are normally square. The interior of the main hall is lit by small windows high in the walls, and by an ever-stocked fire in a circular hearth tended by the priesthood. Behind the fire, usually against a rear wall, stands a statue of Ulric enthroned, often flanked by a pair of enormous wolves. Shrines are similar but smaller, with a lamp in place of a fire and small statues just a foot or two tall.
 
-#### **Penances**
+### **Penances**
 
 Penances set by Ulric are almost always tests of strength, courage, and martial skill. Slaying a powerful monster, or clearing out a nest of beastmen or outlaws, are typical tasks.
 
-#### **Strictures**
+### **Strictures**
 
 - Obey your betters.
 - Defend your honour in all matters, and never refuse a challenge.

@@ -511,9 +511,8 @@ Comme toujours, n'hésitez pas à attribuer des PX pour toutes les actions que v
 
 Ces malheureux ont terriblement souffert des expériences menées par dame Margritte et administrées par Jean Rousseaux. Chaque mendiant possède déjà 4 points de Corruption, et vous êtes invité à leur attribuer une ou deux mutations à déterminer en effectuant un ou deux lancers en vous basant sur le tableau de **WFJDR** p. 184. Même un bref contact physique compte comme une Exposition Mineure à la Corruption (**WFJDR** p. 182).
 
-|  |  | LES MENDIANTS DE WITTGENDORF (BRONZE 0) |  |
-|--|--|-----------------------------------------|--|
-|  |  |                                         |  |
+| LES MENDIANTS DE WITTGENDORF (BRONZE 0) |
+|-----------------------------------------|
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
@@ -529,9 +528,9 @@ Ces malheureux ont terriblement souffert des expériences menées par dame Margr
 
 Herbert est aubergiste à L'Étoile Filante depuis deux décennies. Ayant perdu sa famille dans un incident survenu deux ans plus tôt, il est normal qu'il paraisse un peu renfrogné.
 
-|  | HERBERT MARCUSE - MARCHAND HUMAIN (ARGENT 5) |
-|--|----------------------------------------------|
-|--|----------------------------------------------|
+| HERBERT MARCUSE - MARCHAND HUMAIN (ARGENT 5) |
+|----------------------------------------------|
+|----------------------------------------------|
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
@@ -603,9 +602,9 @@ Sigrid est une femme déterminée qui protège les hors-la-loi sous son commande
 
 #### SIGRID - CHEF DE BANDE HUMAIN, ANCIEN INITIÉ DE RHYA (BRONZE 4)
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|
-| 4 | 43 | 50 | 41 | 36 | 40 | 37 | 30  | 37  | 36 | 41  | 13 |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 43 | 50 | 41 | 36 | 40 | 37 | 30  | 37  | 36 | 41  | 13 |
 
 **Compétences :** Athlétisme 43, Calme 44, Charme 44, Commandement 56, Corps à corps (Base) 53, Discrétion (Rurale) 49, Esquive 42, Intimidation 46, Intuition 45, Marchandage 46, Pari 42, Perception 50, Prière 46, Projectiles (Arc) 60, Savoir (Région 50, Théologie 45), Survie en extérieur 47
 

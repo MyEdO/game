@@ -1238,7 +1238,7 @@ Vous portez l'empreinte du Vent de Magie gris, que les personnes dotées de Seco
 ### AA --- Aux Armes (VF disponible)
 
 > Source VF : `Source/WH - V4 - Aux Armes/` (un fichier par chapitre).
-> Annexe III (`AA 13 l.3-343`) : « Nouveaux Talents et Talents Mis À Jour ».
+> Annexe III (`AA 13 l.3-330`) : « Nouveaux Talents et Talents Mis À Jour ».
 
 #### Artilleur (mise à jour AA)
 **Source :** AA Annexe III l.4457-4460  

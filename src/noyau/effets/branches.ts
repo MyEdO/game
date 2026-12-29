@@ -117,7 +117,7 @@ export function ouvrirLeTestDuFlow(
 }
 
 /** Ce que fait une branche de choix, en prose joueur : la conséquence chiffrée (valeurs liées déjà tirées) se
- *  lit avant de trancher. MDG 15 l.246 */
+ *  lit avant de trancher. MDG 15 l.245 */
 export const detailDeBranche = (f: Flow | undefined, cat: Catalogue): { detail?: string } => {
   const detail = f ? humanizeFlowSentence(f, [], cat) : '';
   return detail ? { detail } : {};
@@ -365,9 +365,9 @@ export const metaDeBranche = (node: Extract<Flow, { kind: 'test' }>, label: stri
   ...(porteur !== undefined ? { flowPorteur: porteur } : {}),
 });
 
-/** Les héros vivants de `heros` qui ouvrent le `when` du Test, évalué sur chacun seul. MDG 15 l.157, l.173 */
+/** Les héros vivants de `heros` qui ouvrent le `when` du Test, évalué sur chacun seul. MDG 15 l.156, l.172 */
 export function testeursAdmis(heros: readonly Combatant[], test: FlowTest, cc: ConditionCtx, cat: Catalogue): string[] | undefined {
-  // lecture déclarée : le `when` d'un Test de scène se juge par héros, chacun par `resoudreFlowTest` (MDG 15 l.157)
+  // lecture déclarée : le `when` d'un Test de scène se juge par héros, chacun par `resoudreFlowTest` (MDG 15 l.156)
   if (!test.when && !test.testeur) return undefined;
   return heros.filter((h) => !h.dead && (!test.testeur || h.id === test.testeur)
     && resoudreFlowTest(test, { cc: ccDuTesteur(cc, h, cat), catalogue: cat }).joue).map((h) => h.id);

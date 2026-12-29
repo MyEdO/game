@@ -110,20 +110,13 @@ test('JSON : une version qui n’est pas un POINT FIXE de son format → 3-voies
   assert.deepEqual(fusion(TABLES, O, A, B), ordinaire(O, A, B))
 })
 
-test('`reconciliation-stock.json` et un `empty-folios-*-stock.json` changés des deux côtés → 3-voies, `trous` intact', () => {
-  const R = 'scripts/raw/reconciliation-stock.json'
-  const O = lu(R)
-  const brut = JSON.parse(O)
-  const [A, B] = ['A', 'B'].map((c) => `${JSON.stringify({ ...brut, quoi: `${brut.quoi} ${c}` }, null, 2)}\n`)
-  const r = fusion(R, O, A, B)
-  assert.deepEqual(r, ordinaire(O, A, B))
+test('un `empty-folios-*-stock.json` changé des deux côtés → 3-voies', () => {
   const E = 'scripts/raw/empty-folios-perdues-stock.json'
   const Oe = lu(E)
   const [g1] = groupes(entrees(E, Oe))
   const pdf = (n) => (xs) => xs.map((e) => (groupeDeSite(e) === g1 ? { ...e, pdfChars: n } : e))
   const [Ae, Be] = [varie(E, Oe, pdf(1)), varie(E, Oe, pdf(2))]
   assert.deepEqual(fusion(E, Oe, Ae, Be), ordinaire(Oe, Ae, Be))
-  assert.equal(JSON.stringify(JSON.parse(lu(R)).trous), JSON.stringify(brut.trous))
 })
 
 test('`source-format-stock.json` : deux soldes de groupes disjoints de TAILLES différentes, `quoi` inchangé → les deux, sans conflit', () => {

@@ -1145,7 +1145,8 @@
     ],
     "source": {
       "book": "aux-armes",
-      "page": 55
+      "page": 55,
+      "note": "AA 05 l.114"
     },
     "grantGroups": [
       "humain",
@@ -2184,7 +2185,8 @@
     ],
     "source": {
       "book": "archives-de-l-empire-1",
-      "page": 25
+      "page": 25,
+      "note": "ADE I 02 l.96"
     },
     "grantGroups": [
       "halfling"
@@ -3321,7 +3323,8 @@
     ],
     "source": {
       "book": "livre-de-base",
-      "page": 25
+      "page": 25,
+      "note": "LDB 05 l.37"
     },
     "grantGroups": [
       "nain"

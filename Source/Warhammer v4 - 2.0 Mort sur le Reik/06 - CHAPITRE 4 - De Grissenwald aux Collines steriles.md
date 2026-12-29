@@ -274,9 +274,9 @@ Les Baumenvolks sont un peuple robuste. Les dangers des forêts alentour et la p
 
 #### VORSTER LE DOYEN - DOYEN HUMAIN (ARGENT 2)
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|--|
-| 4 | 48 | 30 | 44 | 46 | 29 | 45 | 28  | 44  | 32 | 56  | 15 |  |  |  |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 48 | 30 | 44 | 46 | 29 | 45 | 28  | 44  | 32 | 56  | 15 |
 
 **Compétences :** Athlétisme 50, Calme 35, Charme 74, Commandement 72, Corps à corps (Bagarre 56, Base 54, Deux mains 60), Divertissement (Narration) 73, Esquive 50, Évaluation 49, Intimidation 53, Intuition 44, Langue (Bretonnien) 49, Marchandage 71, Projectiles (Arc) 35, Ragot 73, Résistance 53, Résistance à l'alcool 56, Savoir (Région 60, Reikland 47), Soin aux animaux 54, Subornation 71, Survie en extérieur 59
 
@@ -317,19 +317,19 @@ Corrobreth est conscient des transformations causées par la météorite de male
 
 Corrobreth a entraîné Graulich pour qu'il lui serve d'éclaireur : il peut voler dans une direction donnée et descendre en piqué pour indiquer la position de personnes ou de créatures plus grandes que lui. Quand il ne sert pas d'éclaireur à Corrobreth, Graulich reste généralement perché sur son épaule.
 
-|                                                               | GRAULICH LE CORBEAU |   |   |    |    |    |   |    |    |    |   |  |  |  |  |
-|---------------------------------------------------------------|---------------------|---|---|----|----|----|---|----|----|----|---|--|--|--|--|
-| M<br>CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc |                     |   |   |    |    |    |   |    |    |    | B |  |  |  |  |
-| 2                                                             | 15                  | - | 5 | 15 | 25 | 40 | - | 20 | 20 | 10 | 1 |  |  |  |  |
+|                                                               | GRAULICH LE CORBEAU |   |   |    |    |    |   |    |    |    |   |
+|---------------------------------------------------------------|---------------------|---|---|----|----|----|---|----|----|----|---|
+| M<br>CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc |                     |   |   |    |    |    |   |    |    |    | B |
+| 2                                                             | 15                  | - | 5 | 15 | 25 | 40 | - | 20 | 20 | 10 | 1 |
 
 **Traits :** Arme +0, Bestial, Dressé (Éclaireur), Nerveux,
 
 Taille (Minuscule), Vol 100 **Facultatif :** Taille (Très Petit)
 
-| ASTRIT - VILLAGEOIS HUMAIN (BRONZE 3) |    |    |    |    |    |    |     |     |    |     |    |  |  |  |
-|---------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| M                                     | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-| 4                                     | 35 | 33 | 35 | 35 | 30 | 35 | 29  | 31  | 30 | 30  | 12 |  |  |  |
+| ASTRIT - VILLAGEOIS HUMAIN (BRONZE 3) |    |    |    |    |    |    |     |     |    |     |    |
+|---------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|
+| M                                     | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4                                     | 35 | 33 | 35 | 35 | 30 | 35 | 29  | 31  | 30 | 30  | 12 |
 
 **Compétences :** Athlétisme 40, Conduite d'attelage 40, Corps à corps (Base 40, Bagarre 40), Divertissement (Narration) 35, Marchandage 35, Ragot 35, Résistance 45, Résistance à l'alcool 45, Savoir (Région) 40, Soin aux
 
@@ -341,17 +341,17 @@ Il y a cent vingt ans, Brunhilde servit d'éclaireur à l'expédition organisée
 
 Depuis ce jour, Brunhilde hante la région autour de la Cuvette du Diable, animée par la seule volonté que sa dépouille et celles de ses compagnons soient enfin convenablement enterrées. Elle racontera l'histoire de la trahison de Dagmar, comment il les mena dans ces collines verdoyantes pour trouver une météorite dont il avait calculé le point d'impact, et comment il changea une fois celle-ci trouvée, adoptant d'abord un comportement mystérieux, puis meurtrier.
 
-| BRUNHILDE GRATTEN – FANTÔME                                   |    |    |    |    |    |    |    |    |    |    |    |  |  |
-|---------------------------------------------------------------|----|----|----|----|----|----|----|----|----|----|----|--|--|
-| M<br>CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc |    |    |    |    |    |    |    |    |    | B  |    |  |  |
-| 6                                                             | 30 | 55 | 30 | 40 | 20 | 45 | 20 | 15 | 15 | 30 | 12 |  |  |
+| BRUNHILDE GRATTEN – FANTÔME                                   |    |    |    |    |    |    |    |    |    |    |    |
+|---------------------------------------------------------------|----|----|----|----|----|----|----|----|----|----|----|
+| M<br>CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc |    |    |    |    |    |    |    |    |    | B  |    |
+| 6                                                             | 30 | 55 | 30 | 40 | 20 | 45 | 20 | 15 | 15 | 30 | 12 |
 
 **Traits :** À distance (Arc) +6 (50), Arme +6, Éthéré, Infravision, Insensible à la douleur, Instable, Mort-vivant, Peur 2
 
-|                                                               | SQUELETTES (4) |    |    |    |    |    |    |   |   |   |    |  |  |  |  |
-|---------------------------------------------------------------|----------------|----|----|----|----|----|----|---|---|---|----|--|--|--|--|
-| M<br>CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc |                |    |    |    |    |    |    |   |   | B |    |  |  |  |  |
-| 4                                                             | 35             | 25 | 40 | 30 | 30 | 20 | 25 | - | - | - | 14 |  |  |  |  |
+|                                                               | SQUELETTES (4) |    |    |    |    |    |    |   |   |   |    |
+|---------------------------------------------------------------|----------------|----|----|----|----|----|----|---|---|---|----|
+| M<br>CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc |                |    |    |    |    |    |    |   |   | B |    |
+| 4                                                             | 35             | 25 | 40 | 30 | 30 | 20 | 25 | - | - | - | 14 |
 
 **Compétences :** Corps à corps (Base) 45, Esquive 30
 

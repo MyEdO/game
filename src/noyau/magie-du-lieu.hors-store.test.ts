@@ -251,7 +251,7 @@ describe('les DR propres au Test se lisent à l’écran', () => {
     expect(jetEnVue().modsDR).toBeUndefined();
   });
 
-  it('en mer, la ligne de la mer nomme le Vent du Domaine (MDG 02 l.184)', () => {
+  it('en mer, la ligne de la mer nomme le Vent du Domaine (MDG 02 l.183)', () => {
     entrer(NUE, mage('m', 'heros', 'cieux'));
     banc.setState({ travelPlan: { mode: 'mer', sea: { weather: { vent: 'violente-tempete' } } } as never });
     g().incanterLeSort('m', CIEUX.id);

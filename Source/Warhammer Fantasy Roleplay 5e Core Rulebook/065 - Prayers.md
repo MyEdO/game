@@ -4,15 +4,15 @@
 
 A small number of the faithful stand apart from their peers, seemingly able to appeal for their deity's direct intervention in the form of miracles. Those who perform such feats are known by many names in different parts of the Old World, including: living saints, gods' servants, the hallowed, divine wills, anointed ones — but, in the Empire, they are most commonly referred to as 'blessed', which is often used as a title. So, if Sister Anna were to be blessed by Sigmar and started to manifest miracles and blessings, she would become 'Blessed Anna', or, in full, 'Blessed Anna, Sister of Sigmar'.
 
-#### **The Blessed**
+### **The Blessed**
 
 There are two Talents that specifically mark out those Blessed by the gods: *Bless* and *Invoke*. Characters with the *Bless* Talent may enact Blessings, which are minor manifestations of divine will, while the *Invoke* Talent allows the Blessed to call on their gods for more powerful Miracles. For more on these Talents, see **Chapter 4: Skills and Talents**.
 
-#### **Blessings and Miracles**
+### **Blessings and Miracles**
 
 Blessing and Miracles are prayers spoken by one of the Blessed, and then empowered by a god. To enact a Blessing or Miracle, make a **Challenging (+0 SL) Pray** Test. If you score a success, your Blessing or Miracle manifests according to its rules, and a high SL will give you bonus effects. If you score a failure, your words are spoken, but your god, for whatever reason, refuses to listen. If you Fumble the Pray Test, you have offended your god and must roll on the **Wrath of the Gods** table.
 
-#### **Limitations**
+### **Limitations**
 
 You must be able to speak to intone the required prayer, rite, chant, or song to enact a Blessing or Miracle. Each of your Blessings or Miracles can only be in effect once, meaning you have to wait for an existing one to come to an end before using the same prayer again. Each of the gods have different styles of prayers, designed to be intoned in different ways. Whether these are the warcries of Ulric, the shanties of Manann, or the threnodies of Morr, each requires the words be spoken (or sung) firmly, and with conviction.
 
@@ -20,17 +20,17 @@ To represent this, the GM may require that any Pray Tests that are intoned quiet
 
 Multiple invocations of the same prayer by different individuals do not offer cumulative bonuses. Thus, intoning two *Blessings of Finesse* will only provide a bonus of +10 to *Dexterity*.
 
-# **Sin Points**
+## **Sin Points**
 
 The Blessed are watched closely by the gods, and risk gaining the disfavour of their deities if they should act contrary to their gods' will. In game, this is represented with Sin Points.
 
 If you violate any of the cult strictures listed under your god, the GM will award one or more Sin Points depending on the severity of your offence. Every time you receive a Sin Point, it is added to your running total. There is no maximum to the number of Sin Points you can earn. The more points you have, the more upset your god is likely to be should you call upon divine aid.
 
-#### <span id="page-217-0" data-folio="218"></span>**Sin and Wrath**
+### <span id="page-217-0" data-folio="218"></span>**Sin and Wrath**
 
 Appealing to your deity when you have been acting contrary to the god's wishes is risky. Whenever you make a Pray Test, if the units die of the result is equal to or less than your current Sin Point total, then you will suffer the Wrath of the Gods, even if the Pray Test is successful.
 
-# **Wrath of the Gods**
+## **Wrath of the Gods**
 
 Whenever you Fumble a Pray Test, or when the units die of a Pray Test is equal or lower than your current Sin Points, roll on the **Wrath of the Gods** table. The GM may also use it, or pluck results from it, whenever you foolishly insult any of the gods.
 
@@ -76,10 +76,10 @@ When rolling on the **Wrath of the Gods** table, add +10 to the roll for each Si
 
 Divine Servants are supernatural minions of the gods in the material realm, in the same way that Daemons serve the Dark Gods. They tend to take the form either of a favoured animal — such as a white wolf for Ulric or a golden eagle for Myrmidia — or a departed devotee of the god, such as a legendary priest or templar. To construct Divine Servants appropriate to the god at hand, use the rules in **Chapter 12: Bestiary**, modifying an animal, human, or daemon as you see fit.
 
-#### **Penance**
+### **Penance**
 
 Some Wrath of the Gods results require penance. The GM can decide upon a suitable penance depending on your misdeed, or they may prefer you to choose your own penance, with further punishment awaiting if you are insufficiently penitent. Examples of typical penances are listed in each cult description. Penances may come in the form of a vision, divine inspiration or, very rarely, by direct communication from your deity. If you are not worthy of such contact, a penance may be conveyed through another member of your cult. Alternatively, a Divine Servant of the cult could manifest — this could be a dead teacher, a figure of legend, or an appropriate animal — and inform you what is required. The GM should consider the sins involved, and how the god in question would likely react to these.
 
-#### **Absolution**
+### **Absolution**
 
 If a character behaves in a particularly pious manner, such as completing an arduous pilgrimage, or making a significant donation to their cult, the GM may wish to remove one or more Sin Points with a successful Pray Test, used to show you are begging for absolution. This, of course, also risks the chance of Wrath of the Gods. Otherwise, the only way to remove Sin Points is by rolling on the **Wrath of the Gods** table.
