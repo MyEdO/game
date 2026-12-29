@@ -77,6 +77,14 @@ const ritualSection = (r: EntreeDuDataset<'spells'>['ritual']): CodexSection | n
 const withReduced = (value: unknown, reduced: number | undefined): unknown =>
   value == null || reduced == null ? value : `${value} (${reduced})`;
 
+/** Ce qu'il faut savoir du Sort `s` pour le lancer : les faits de sa fiche, dans son ordre. MyEdO/game#7945 */
+export const faitsDeLancement = (s: EntreeDuDataset<'spells'>, cat: Catalogue): Record<'ni' | 'portee' | 'cible' | 'duree', CodexFact | null> => ({
+  ni: fact('NI', s.parts ? s.parts.map((p) => `${p.cn} (${refLabelAuCatalogue('domains', p, undefined, cat)})`).join(', ') : withReduced(s.cn ?? s.ritual?.cnFrom, s.ritual?.reduced?.cn)),
+  portee: fact(tr('codex.fiche.portee'), s.range ? formatSpellRange(s.range) : null),
+  cible: fact(tr('codex.fiche.cible'), s.target ? formatSpellTarget(s.target) : null),
+  duree: fact(tr('codex.fiche.duree'), s.duration ? formatSpellDuration(s.duration, cat) : null),
+});
+
 type MiscastRowEntry = RangeeDe<typeof miscastDef>;
 
 /** Libellé lisible d'un montant au dialecte du Péché (nombre / dé / terme de Péché / somme —
@@ -380,15 +388,17 @@ export const CATEGORIES_MAGIE = {
   },
   spells: {
     label: 'codex.fiche.sorts', genre: 'codex.genre.sorts', group: 'magie',
-    build: (bibliotheque, cat) => collectionDuCatalogue('spells', cat).map((s) => depuisEnveloppe(s, {
+    build: (bibliotheque, cat) => collectionDuCatalogue('spells', cat).map((s) => {
+      const lancement = faitsDeLancement(s, cat);
+      return depuisEnveloppe(s, {
       sub: join(s.ecole, s.subType),
       meta: facts(
-        fact('NI', s.parts ? s.parts.map((p) => `${p.cn} (${refLabelAuCatalogue('domains', p, undefined, cat)})`).join(', ') : withReduced(s.cn ?? s.ritual?.cnFrom, s.ritual?.reduced?.cn)),
+        lancement.ni,
         fact(tr('codex.fiche.vents'), s.ventsDeMagie?.map((id) => refLabelAuCatalogue('domains', { id }, undefined, cat)).join(', ')),
         fact(tr('codex.fiche.pxDApprentissage'), withReduced(s.ritual?.xp, s.ritual?.reduced?.xp)),
-        fact(tr('codex.fiche.portee'), s.range ? formatSpellRange(s.range) : null),
-        fact(tr('codex.fiche.cible'), s.target ? formatSpellTarget(s.target) : null),
-        fact(tr('codex.fiche.duree'), s.duration ? formatSpellDuration(s.duration, cat) : null),
+        lancement.portee,
+        lancement.cible,
+        lancement.duree,
         fact(tr('codex.fiche.conditionDeLancement'), s.conditionDeLancement ? humanizeCondition(s.conditionDeLancement, [], false, cat) : null),
         fact(tr('codex.fiche.usageUnique'), s.once ? tr(`codex.fiche.usageUnique.${s.once}`) : null),
         fact(tr('codex.fiche.origineVO'), s.titreVO ? join(s.titreVO, s.livreVO ? refLabelAuCatalogue('books', s.livreVO, undefined, cat) : null) : null),
@@ -405,7 +415,8 @@ export const CATEGORIES_MAGIE = {
         surincantationSection(s.surincantation, ETATS_DU_CODEX, cat),
         ...reverseSections('spells', s.id, bibliotheque, cat),
       ),
-    }, cat)),
+    }, cat);
+    }),
   },
   gods: {
     label: 'codex.fiche.dieux', genre: 'codex.genre.dieux', group: 'magie',

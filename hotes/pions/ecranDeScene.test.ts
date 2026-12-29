@@ -68,9 +68,10 @@ function aLEcran(montre = true) {
 it('l’écran quitté ne garde ni minuteur ni image en attente, marche comprise (refs #7930)', () => {
   const { montrer, meneur, quitter } = aLEcran();
   montrer(8);
-  expect([meneur()[1], vi.getTimerCount() > 0], 'témoin : la marche et la vue à redessiner attendent').toEqual([true, true]);
+  expect(meneur()[1], 'témoin : la marche est en cours').toBe(true);
+  const enAttente = vi.getTimerCount();
   quitter();
-  expect(vi.getTimerCount()).toBe(0);
+  expect(enAttente - vi.getTimerCount(), 'l’image de la marche et la vue à redessiner ; jsdom a les siens').toBe(2);
 });
 
 it('le meneur gagne sa case pas après pas, son compagnon avec lui, puis ce qui attend son arrivée se joue', () => {

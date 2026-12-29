@@ -15,8 +15,13 @@ export const tableDApercu = (lignes: string) => defile(`<table>${lignes}</table>
 /** Ce que valent les `lignes` d'un aperçu (`Apercu.lignes`), nom et valeur, en table. */
 export const lignesDApercu = (lignes: NonNullable<Apercu['lignes']>) => tableDApercu(lignes.map((l) => ligne({ libelle: esc(l.nom), valeur: esc(l.valeur), variante: 'tabulaire' })).join(''));
 
+/** Les signes que la prose échappe (`\*`, `\_`, `\-`), et ce qui en tient lieu le temps d'y lire le gras et l'italique. */
+const ECHAPPES = ['*', '_', '-'], RESERVE = 0xF8F0;
 /** Le texte d'une ligne de prose, échappé, son gras (`**…**`) et son italique (`*…*`, `_…_`) rendus. */
-export const enLigne = (texte: string) => esc(texte).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*\s][^*]*)\*|(?<![\p{L}\d])_([^_]+)_(?![\p{L}\d])/gu, (_, a, b) => `<i>${a ?? b}</i>`);
+export const enLigne = (texte: string) => esc(texte)
+  .replace(/\\([*_-])/g, (_, signe: string) => String.fromCharCode(RESERVE + ECHAPPES.indexOf(signe)))
+  .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*\s][^*]*)\*|(?<![\p{L}\d])_([^_]+)_(?![\p{L}\d])/gu, (_, a, b) => `<i>${a ?? b}</i>`)
+  .replace(/[\uF8F0-\uF8F2]/g, (c) => ECHAPPES[c.charCodeAt(0) - RESERVE]);
 
 /** Ce qui lit un bloc de prose en table du livre, que l'hôte fournit (`tableDuLivre`). */
 export type LecteurDeTable = typeof tableDuLivre;

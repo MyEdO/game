@@ -12,7 +12,8 @@ import { audioEnregistre } from '../kit/audioEnregistre.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import type { DessinsDeLHote } from '../kit/elements';
 import { installerLesListesAChoisir } from '../kit/saisies';
-import { combatOuvert, fermerLeCombat, ouvrirLeCombat } from './ecranDeCombat';
+import { combatOuvert, ouvrirLeCombat } from './ecranDeCombat';
+import { RANGS_A_JOUER } from './mainDuJoueur';
 import {
   ouvrirLesOptions,
   avancerJusquALaMain,
@@ -62,6 +63,7 @@ function ouvrir(cadence: Entete['cadence'], graine = 3, variante: Variante = {},
   return { ecran, racine, close: () => close, poses, etat: () => ouverte.partie.etat(), fermer: () => ouverte.partie.fermer() };
 }
 
+const echap = () => document.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }));
 /** Les lignes que le journal de l'écran de combat montre. */
 const lignesDuJournal = (ecran: HTMLElement) => [...ecran.querySelectorAll('.chrome-du-combat #journal p')].map((p) => p.textContent!);
 
@@ -187,7 +189,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       vi.runAllTimers();
       presser('.combat-tete [data-geste="menu"]');
       expect(entree()!.textContent).toContain(t('ecran.combat.quitter'));
-      for (const refermer of [fermerLeCombat, () => presser('.dialogues .plaque[data-geste="rester"]')]) {
+      for (const refermer of [echap, () => presser('.dialogues .plaque[data-geste="rester"]')]) {
         cliquer(entree()!);
         expect(demande()!.textContent).toContain(t('ecran.combat.quitter.titre'));
         refermer();
@@ -220,14 +222,16 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       jouerAuClic(t.ecran, () => !!t.close() || cases().length > 0);
       for (const c of cases()) expect(c.dataset.bulle).toMatch(/^Marche · \d+ cases?$/);
       const vers = cases()[0], actif = t.racine.querySelector<HTMLElement>('.pion.actif')!.dataset.id!;
-      const survolees: EventTarget[] = [];
-      t.racine.addEventListener('mouseover', (ev) => survolees.push(ev.target!));
+      const mots = () => t.racine.querySelector('.plateau .mots-de-la-visee')?.textContent;
       const presser = () => { vers.dispatchEvent(new PointerEvent('click', { bubbles: true, cancelable: true, pointerType })); vi.runAllTimers(); };
       const cle = () => { const { x, y } = t.etat().battle!.combatants.find((c) => c.id === actif)!.pos!; return `${x},${y}`; };
       const depart = cle();
       if (pointerType === 'touch') {
+        const loin = t.racine.querySelector('.plateau .case:not(.jouable)')!;
+        loin.dispatchEvent(new PointerEvent('click', { bubbles: true, cancelable: true, pointerType }));
+        expect([cle(), mots()], 'une case hors d’atteinte le dit').toEqual([depart, 'Hors d’atteinte ce tour']);
         presser();
-        expect([cle(), survolees], 'le premier toucher montre la case').toEqual([depart, [vers]]);
+        expect([cle(), vers.classList.contains('touchee'), mots()], 'le premier toucher montre la case').toEqual([depart, true, `${vers.dataset.bulle}\ntouchez encore pour confirmer`]);
       }
       presser();
       expect(cle()).toBe(vers.dataset.cle);
@@ -274,6 +278,17 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       expect(offres(t)).toEqual([]);
     }));
 
+    it('un toucher parti avant que l’offre se voie ne la joue pas', () => auChamp((t) => {
+      const offre = offreDe(t, CHEVAL).querySelector('[data-jeu]')!, presses = vi.fn();
+      const toucher = () => offre.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+      t.racine.addEventListener('click', presses);
+      toucher();
+      expect(presses, 'trop tôt').not.toHaveBeenCalled();
+      vi.advanceTimersByTime(400);
+      toucher();
+      expect(presses, 'vue, puis pressée').toHaveBeenCalledOnce();
+    }));
+
     it('« Ramasser » ouvre au clic les objets de son coffre ; l’objet pressé passe au héros', () => auChamp((t) => {
       cliquer(offreDe(t, COFFRE).querySelector('button')!);
       const objets = [...t.racine.querySelectorAll<HTMLElement>('.main #liste [data-jeu]')];
@@ -284,6 +299,49 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       vi.runAllTimers();
       expect(portes()).toBe(avant + 1);
     }));
+  });
+
+  it('un geste armé dit ce qu’il attend, « Échap » le désarme ; un portrait de l’ordre du tour amène son pion en vue', () => {
+    const t = ouvrir('manuel');
+    const attaque = () => t.racine.querySelector<HTMLElement>('.main #gestes [data-id="attaque"]');
+    const consigne = () => t.racine.querySelector('.main .avis-de-la-scene.consigne')?.textContent ?? null;
+    try {
+      jouerAuClic(t.ecran, () => !!t.close() || !!attaque());
+      cliquer(attaque()!);
+      vi.runAllTimers();
+      expect(consigne()).toMatch(/^Attaque · /);
+      echap();
+      vi.runAllTimers();
+      expect([consigne(), t.racine.querySelector<HTMLElement>('.pause')?.hidden ?? true], 'désarmé, sans ouvrir le menu').toEqual([null, true]);
+      const rang = [...t.racine.querySelectorAll<HTMLElement>(RANGS_A_JOUER)].find((el) => !el.closest('.actif'))!;
+      const defiler = vi.fn();
+      Object.defineProperties(t.racine.querySelector('.champ-de-bataille')!, { clientWidth: { value: 600 }, scrollTo: { value: defiler } });
+      cliquer(rang);
+      expect(defiler).toHaveBeenCalled();
+    } finally {
+      t.fermer();
+    }
+  });
+
+  it('un second toucher trop rapide ne joue pas ce que la main vient de poser sous le doigt', () => {
+    const t = ouvrir('manuel');
+    const fin = () => t.racine.querySelector<HTMLElement>('.main #fin [data-jeu]');
+    const toucher = (el: Element) => el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+    try {
+      jouerAuClic(t.ecran, () => !!t.close() || !!fin());
+      toucher(fin()!);
+      const main = () => t.racine.querySelector<HTMLElement>('.main [data-jeu]');
+      while (!main() && vi.getTimerCount()) vi.advanceTimersToNextTimer();
+      const posee = main()!, presses = vi.fn();
+      t.racine.addEventListener('click', presses);
+      toucher(posee);
+      expect([presses.mock.calls.length, posee.isConnected], 'trop tôt').toEqual([0, true]);
+      vi.advanceTimersByTime(400);
+      toucher(posee);
+      expect([presses.mock.calls.length, posee.isConnected], 'vu, puis pressé').toEqual([1, false]);
+    } finally {
+      t.fermer();
+    }
   });
 
   it('un onglet de la barre s’ouvre au clic et le reste après un geste ; la liste d’une offre s’ouvre et se referme (#7448)', () => {
@@ -541,7 +599,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     }
   });
 
-  it('« Passer » et « Échap » posent la file jusqu’à la main sans quitter la rencontre ouverte ; la fenêtre de fin pressée la rend au projet', () => {
+  it('« Passer » pose la file jusqu’à la main, « Échap » ouvre et ferme le menu, sans quitter la rencontre ouverte ; la fenêtre de fin pressée la rend au projet', () => {
     const t = ouvrir('manuel');
     try {
       vi.runAllTimers();
@@ -551,11 +609,14 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       expect(passer(t.racine), '« Passer » tant que le combat se déroule').toBe(true);
       expect([t.ecran.hidden, t.close(), mainPosee(t.racine)], 'Passer').toEqual([false, null, true]);
       expect(t.racine.querySelector(PASSER), 'la file rattrapée, plus rien à passer').toBeNull();
-      fermerLeCombat();
-      expect([t.ecran.hidden, t.close(), mainPosee(t.racine)], 'Échap').toEqual([false, null, true]);
+      const menu = () => t.racine.querySelector<HTMLElement>('.pause')?.hidden === false;
+      echap();
+      expect([menu(), t.close(), mainPosee(t.racine)], 'Échap').toEqual([true, null, true]);
+      echap();
+      expect(menu(), 'Échap encore').toBe(false);
       for (let n = 0; n < 5 && !t.close(); n++) {
         presserLaFenetre(t.racine);
-        fermerLeCombat();
+        passer(t.racine);
       }
       expect([t.ecran.hidden, t.close()?.issue]).toEqual([true, expect.stringMatching(/^(victoire|defaite)$/)]);
     } finally {

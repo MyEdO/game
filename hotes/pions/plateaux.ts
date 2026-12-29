@@ -8,7 +8,7 @@
  */
 import { plateauxDesProjets, terrainDuPlateau, type PaquetLu, type PlateauDuProjet, type ProjetDesPlateaux } from '../../src/hote/plateauxDesProjets';
 import { cadre, esc, plaque, poserLesTextures } from '../kit/kit';
-import { champ } from '../kit/saisies';
+import { champ, motsDuFiltre, pourLeFiltre } from '../kit/saisies';
 import { glose, rubrique, titre } from '../kit/textes';
 import { dessinerLePlateau, plateauCadre } from './plateau';
 
@@ -31,7 +31,7 @@ const entrees = (libelle: string, noms: readonly string[]) =>
 function carte({ scene, lieux, routes }: PlateauDuProjet, projet: string, designe: boolean): string {
   const nom = scene.label ?? scene.id;
   const desc = scene.desc ? glose({ texte: esc(scene.desc) }) : '';
-  return `<figure class="plateau-de-projet" data-projet="${esc(projet)}" data-scene="${esc(scene.id)}" data-cherche="${esc(`${nom} ${designe ? scene.desc ?? '' : scene.id}`.toLowerCase())}"${designe ? ' data-designer' : ''}>`
+  return `<figure class="plateau-de-projet" data-projet="${esc(projet)}" data-scene="${esc(scene.id)}" data-cherche="${esc(pourLeFiltre(`${nom} ${designe ? scene.desc ?? '' : scene.id}`))}"${designe ? ' data-designer' : ''}>`
     + `<img class="vue" src="../${DOSSIER_DES_IMAGES}/${esc(fichierDeLImage(projet, scene.id))}" alt="" loading="lazy" decoding="async"><figcaption>${designe ? `<b>${esc(nom)}</b>${desc}${plaque('Choisir', `aria-label="Choisir ${esc(nom)}"`, { taille: 'petite' })}`
       : `${esc(nom)}<code>${esc(scene.id)}</code>${desc}${entrees('Lieux', lieux)}${entrees('Routes', routes)}`}</figcaption></figure>`;
 }
@@ -39,7 +39,7 @@ function carte({ scene, lieux, routes }: PlateauDuProjet, projet: string, design
 /** La page des `projets` : chaque projet dans son cadre, sous son libellé, et le compte de ses scènes ; chaque carte se
  *  choisit si la page `designe`. */
 export const pageDesPlateaux = (projets: readonly ProjetDesPlateaux[], designe = false): string =>
-  `${titre({ texte: 'Plateaux de combat', ecran: true })}${champ('Chercher', 'data-recherche', { attente: designe ? 'un marché, une cave, un pont…' : 'libellé ou id' })}`
+  `${titre({ texte: 'Plateaux de combat', ecran: true })}${champ('Chercher', 'data-recherche', { attente: designe ? 'un marché, une cave, un pont…' : 'libellé ou id' })}<p data-aucun hidden>Aucun plateau ne porte ces mots.</p>`
   + projets.map((p) => cadre(`${rubrique({ texte: designe ? 'Terrains' : 'Scènes', note: String(p.plateaux.length) })}<div class="plateaux-de-projet">${p.plateaux.map((s) => carte(s, p.id, designe)).join('')}</div>`,
     { ruban: esc(p.libelle), classe: 'projet-des-plateaux', attrs: `data-projet="${esc(p.id)}"` })).join('');
 
@@ -61,8 +61,17 @@ export function monterLesPlateaux(racine: HTMLElement, projets: readonly ProjetD
   racine.innerHTML = pageDesPlateaux(montres, designer !== undefined);
   const plateaux = new Map(projets.flatMap((p) => p.plateaux.map((s) => [`${p.id}/${s.scene.id}`, s] as const)));
   racine.querySelector<HTMLInputElement>('[data-recherche]')!.addEventListener('input', (ev) => {
-    const cherche = (ev.target as HTMLInputElement).value.trim().toLowerCase();
-    racine.querySelectorAll<HTMLElement>('[data-cherche]').forEach((el) => { el.hidden = !el.dataset.cherche!.includes(cherche); });
+    const mots = motsDuFiltre((ev.target as HTMLInputElement).value);
+    let trouves = 0;
+    for (const projet of racine.querySelectorAll<HTMLElement>('.projet-des-plateaux')) {
+      const cartes = [...projet.querySelectorAll<HTMLElement>('[data-cherche]')];
+      for (const el of cartes) el.hidden = !mots.every((m) => el.dataset.cherche!.includes(m));
+      const montrees = cartes.filter((el) => !el.hidden).length;
+      projet.hidden = !montrees;
+      projet.querySelector('.rub > *')!.textContent = String(montrees);
+      trouves += montrees;
+    }
+    racine.querySelector<HTMLElement>('[data-aucun]')!.hidden = trouves > 0;
   });
   if (!designer) return;
   racine.addEventListener('click', (ev) => {

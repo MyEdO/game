@@ -1,6 +1,7 @@
 /** Les gestes de l'Atelier et les valeurs au moment du geste. MyEdO/game#5236 */
 import type { Jeu } from '../../src/hote/elements';
 import { cliquerAuClavier, jeuDuClic } from '../kit/elements';
+import { avancerLeNombre } from '../kit/personnageDeScene';
 import { installerLesListesAChoisir } from '../kit/saisies';
 import { ficheDuCatalogue, type FicheDuCatalogue } from './ficheDePnj';
 import { combatOuvert } from './ecranDeCombat';
@@ -63,6 +64,14 @@ export function brancherLesGestesDAtelier(racine: HTMLElement, g: Gestes): void 
     if (cible.classList.contains('voile-du-dialogue')) return g.saisir('fermerDialogue', lire(cible));
     const onglet = cible.closest<HTMLElement>('[data-onglet-de-fiche]');
     if (onglet) return g.tourner(onglet.dataset.ongletDeFiche!);
+    const pas = cible.closest<HTMLElement>('button[data-pas]:enabled');
+    if (pas) {
+      // La page se redessine : le rond pressé reprend le focus.
+      const ronds = () => [...racine.querySelectorAll<HTMLElement>('button[data-pas]')];
+      const rang = ronds().indexOf(pas);
+      avancerLeNombre(pas);
+      return ronds()[rang]?.focus({ preventScroll: true });
+    }
     const jeu = jeuDuClic(cible);
     if (jeu) return g.regarder(jeu);
     const el = cible.closest<HTMLElement>('button[data-a], [role="button"][data-a]');

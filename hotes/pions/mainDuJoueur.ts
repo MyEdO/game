@@ -8,7 +8,7 @@
  */
 import { garnitureDuRapide } from '../../src/hote/ecran/tour';
 import { zonesDeLEcran } from '../../src/hote/ecran/ensemble';
-import type { PanneauDeLHote } from '../../src/hote/elements';
+import type { Bouton, PanneauDeLHote } from '../../src/hote/elements';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { clesARetenir, fenetreDuCombat, fenetreSansLecture, seDeploie } from '../../src/hote/fenetreDeCombat';
 import { recitDeLaFenetre, recitEnScene } from '../../src/hote/recit';
@@ -20,6 +20,7 @@ import {
   cleDeLaCase,
   clicDuCombattant,
   consigneDeLaCarte,
+  consigneDuGesteArme,
   motsDeLaCase, motsDuCombattant,
   occupantsEnVue,
   projeter,
@@ -96,7 +97,8 @@ export function poserLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTM
     return { jeteurs, aRetenir: new Set() };
   }
   const scene = fenetre ? monterLeGabarit('fenetreDeCombat', { ...sansChrome, ...fenetreDuCombat(etat, projection, fenetre, zones, retenue) }, dessins) : monterLeGabarit('combat', sansChrome, dessins, { pressee, enScene, garniture: (garnie && garnitureDuRapide(etat, garnie)) || undefined });
-  const consigne = fenetre ? null : consigneDeLaCarte(etat);
+  const offertes = [...zones['combat.rapides'], ...zones['combat.offres'].flatMap((c) => c.valeurs)];
+  const consigne = fenetre ? null : consigneDeLaCarte(etat) ?? consigneDuGesteArme(etat, offertes.find((e): e is Bouton => e.type === 'bouton' && e.presse), viseur);
   main.innerHTML = `<div class="scene-fixe">${scene}${refus ? avisDeLaScene(esc(refus)) : consigne ? avisDeLaScene(esc(consigne), { consigne: true }) : ''}</div>`;
   return { jeteurs, aRetenir: fenetre ? clesARetenir(zones) : new Set() };
 }
@@ -126,9 +128,9 @@ const retirerLesOffres = (plateau: HTMLElement): void => plateau.querySelectorAl
 export function retirerLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTMLElement): void {
   for (const el of [...plateau.querySelectorAll<HTMLElement | SVGElement>('[data-jeu]'), ...chrome.querySelectorAll<HTMLElement>(RANGS_A_JOUER)]) delete el.dataset.jeu;
   retirerLesOffres(plateau);
-  plateau.querySelector('.plateau-sol > .zone-visee')?.remove();
-  for (const el of plateau.querySelectorAll<HTMLElement | SVGElement>('.jouable, .ciblable, .a-placer')) {
-    el.classList.remove('jouable', 'ciblable', 'a-placer', 'en-main');
+  for (const el of plateau.querySelectorAll('.plateau-sol > .zone-visee, .mots-de-la-visee.de-la-case')) el.remove();
+  for (const el of plateau.querySelectorAll<HTMLElement | SVGElement>('.jouable, .ciblable, .a-placer, .touchee')) {
+    el.classList.remove('jouable', 'ciblable', 'a-placer', 'en-main', 'touchee');
     delete el.dataset.bulle;
   }
   main.innerHTML = '';

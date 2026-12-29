@@ -51,7 +51,7 @@ const segments = (c: Choix): string => (c.refus !== null ? valeurDite(c)
 const valeurDite = (c: Choix): string => `<em>${esc(c.valeurs.find((v) => v.presse)?.libelle ?? '')}</em>`;
 
 /** Une préférence : son réglage, puis ce que fait sa valeur. */
-const tuileDePreference = ({ controle: c, aide }: PreferenceEnScene): string => reglageDeScene({ nom: c.libelle, precision: aide, reglage: c.type === 'curseur' ? tirer(c) : segments(c) });
+const tuileDePreference = ({ controle: c, aide, autres }: PreferenceEnScene): string => reglageDeScene({ nom: c.libelle, precision: aide, autres, reglage: c.type === 'curseur' ? tirer(c) : segments(c) });
 
 /** Une règle : son réglage à portée quand il tient dans la tuile, sinon la valeur qu'elle a. */
 function tuileDeRegle(r: RegleEnScene, tenue: boolean): string {
