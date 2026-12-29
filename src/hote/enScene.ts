@@ -79,7 +79,7 @@ import {
   refusDeRepartir,
   retenusDuGroupe,
 } from '../noyau/index';
-import { metierDe } from '../data/schemas/catalogue/libelles';
+import { idDuMetier, metierDe } from '../data/schemas/catalogue/libelles';
 import { nomEtNombre, pluriel, t } from '../i18n';
 import { chargeDuMembre, type ChargeDuMembre } from './charge';
 import { annonceDeLAffiche, repliqueDuPorteParole, titreDeLAffiche } from './ecran/lieu';
@@ -432,13 +432,13 @@ function siteEnScene(s: Partie, cat: Catalogue): EnScene['conversation'] {
 /** Le héros `h` au pied de l'écran : ses Blessures, ses États, ou sa mort, et son rang. */
 const membreEnScene = (h: Combatant, rangs: ReturnType<typeof rangsDeLaBande>): EnScene['equipe'][number] => ({ rang: rangs(h.id), id: h.id, nom: h.label, vie: [h.wounds.current, h.wounds.max], etats: h.dead ? [t('ecran.mort')] : h.conditions.map((e) => (e.value > 1 ? `${conditionLabel(e.id)} ×${e.value}` : conditionLabel(e.id))) });
 
-/** Un membre de la bande et sa troupe : les membres sans rang d'un même profil, une créature du bestiaire ou une Carrière ;
+/** Un membre de la bande et sa troupe : les membres sans rang d'un même profil, une créature du bestiaire ou un métier (`idDuMetier`) ;
  *  `null` à qui a un rang, ou partout sans rangs ; `bete`, une bête que son Trait borne (`activitesDeLaBete`) ; sa charge, et ses PX à dépenser. */
 export type MembreDeLaBande = EnScene['equipe'][number] & { bete: boolean; troupe: string | null; charge: ChargeDuMembre; px: number };
 /** Les héros `heros` autour de leur chef : lui, ses lieutenants, puis ses troupes, chacune d'un tenant. MyEdO/game#7875 */
 function rangesEnBande(s: Partie, heros: readonly Combatant[]): { h: Combatant; membre: MembreDeLaBande }[] {
   const rangs = rangsDeLaBande(s, s.compagnieDuGroupe), cat = catalogueDu(s);
-  const bande = heros.map((h) => ({ h, membre: { ...membreEnScene(h, rangs), bete: activitesDeLaBete(h, cat) !== undefined, charge: chargeDuMembre(h, cat), px: h.xp ?? 0, troupe: rangs(h.id) || !s.reglageDuTour?.lieutenants ? null : h.creatureId ?? `${h.species}/${h.career}` } }));
+  const bande = heros.map((h) => ({ h, membre: { ...membreEnScene(h, rangs), bete: activitesDeLaBete(h, cat) !== undefined, charge: chargeDuMembre(h, cat), px: h.xp ?? 0, troupe: rangs(h.id) || !s.reglageDuTour?.lieutenants ? null : h.creatureId ?? `${h.species}/${idDuMetier(h, cat)}` } }));
   const troupes = [...new Set(bande.map(({ membre }) => membre.troupe))];
   const place = ({ membre: m }: (typeof bande)[number]) => (m.rang === 'chef' ? -2 : m.rang ? -1 : troupes.indexOf(m.troupe));
   return bande.sort((x, y) => place(x) - place(y));

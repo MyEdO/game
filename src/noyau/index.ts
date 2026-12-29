@@ -1168,6 +1168,7 @@ export {
 } from './persistance/elagage';
 export { refusDuProfil, type ProfilsDeCompagnie, type RecrueDuProfil } from './profilsDeCompagnie';
 export { contratDeLEngage, coutDeLaSemaine, gagesDuGroupe, repasPayes } from './gages';
+export { metierDeLaRecrue } from './besoinsDeCompagnie';
 export { engagementDeLaRecrue } from './piloteDesCompagnies';
 export type { Livre } from '../data/schemas/catalogue/composition';
 export { campDe } from './camps';

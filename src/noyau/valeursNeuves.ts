@@ -424,6 +424,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'disponibilite': return { op: 'disponibilite', mod: 10 };
     case 'reussiteDOffice': return { op: 'reussiteDOffice', skills: [''] };
     case 'decalageDeMeteo': return { op: 'decalageDeMeteo', mod: 1 };
+    case 'decalageDeSite': return { op: 'decalageDeSite', mod: 10 };
     case 'determinationAuTestEtendu': return { op: 'determinationAuTestEtendu' };
     case 'statutAuxTests': return { op: 'statutAuxTests', skills: [''], echelons: 1 };
     case 'issueDeSeance': return { op: 'issueDeSeance', issues: ['reussite'], moment: 'avantLeJet', contexte: 'psych' };

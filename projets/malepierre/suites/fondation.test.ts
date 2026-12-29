@@ -15,6 +15,7 @@ import {
   toBrass,
   type Combatant,
 } from '../../../src/noyau';
+import { metierDe } from '../../../src/data/schemas/catalogue/libelles';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import type { Bouton, Entite, Jeu } from '../../../src/hote/elements';
 import { ficheEnBref } from '../../../src/hote/fiche';
@@ -102,6 +103,16 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     const prix = z['fondation.recrues'].map((r) => offres.get(r.elements.find((e) => e.type === 'bouton')!.id)!);
     expect(prix, 'les moins chères d’abord').toEqual([...prix].sort((a, b) => a - b));
     expect(noms.some((n) => / (nain|halfling|elfe)$/.test(n)), 'la race dite quand ce n’est pas celle de la faction').toBe(true);
+  });
+
+  it('les Sœurs de Sigmar : la Matriarche, première de leurs chefs prêts, ne se recrute pas ; l’Augure se recrute une fois', () => {
+    const { joueur, etat, chef } = fonder('soeurs-de-sigmar');
+    chef();
+    expect(etat().party.map((h) => metierDe(h, etat().catalogue))).toEqual(['Matriarche']);
+    const recrues = joueur.fondation()['fondation.recrues'];
+    const augure = recrues.filter((r) => /Augure/.test(r.nom!));
+    expect([recrues.filter((r) => /Matriarche/.test(r.nom!)).length, augure.length]).toEqual([0, 1]);
+    expect((augure[0]!.elements.find((e) => e.id === 'reste') as { texte: string }).texte).toMatch(/1/);
   });
 
   it('sans chef, l’offre des recrues se refuse et ne lève personne', () => {

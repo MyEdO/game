@@ -37,6 +37,18 @@ const deSigmar = (n: number, carriere: 'pretre-guerrier' | 'nonne'): Recrue[] =>
  *  MyEdO/game#5215 */
 const encapuchonnees = (n: number): Recrue[] => deSigmar(n, 'pretre-guerrier').map((r) => ({ ...r, apparence: { tenue: 'habit-de-soeur-de-sigmar-a-capuche' } }));
 
+/** La Matriarche des Sœurs de Sigmar, à leur tête, et le prix de son plastron (`trappings.json`). Valeur d'adaptation
+ *  MyEdO/game#5215 */
+const MATRIARCHE: Recrue = {
+  carriere: 'pretre-guerrier', plan: 'matriarche-des-soeurs-de-sigmar', chef: true, budget: { px: 0, argent: { gold: 15, silver: 0, brass: 0 } },
+  apparence: { tenue: 'habit-de-matriarche-de-sigmar' },
+};
+
+/** L'Augure des Sœurs de Sigmar, une au plus. Valeur d'adaptation MyEdO/game#5215 */
+const AUGURE: Recrue = {
+  carriere: 'nonne', plan: 'augure-des-soeurs-de-sigmar', budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } }, apparence: { tenue: 'habit-d-augure-de-sigmar' },
+};
+
 /** L'espèce des recrues que les camps et les quartiers offrent à toute bande, hors le Petit Moot. Valeur d'adaptation
  *  MyEdO/game#5215 */
 const HUMAINE = 'humains-reiklander';
@@ -96,7 +108,7 @@ const TROUPES: Readonly<Record<Bande, { buts: Parameters<typeof profil>[0]; list
     ...recrues(3, 'soldat'), ...recrues(1, 'duelliste'), ...recrues(2, 'spadassin'), ...recrues(1, 'arquebusier'),
     ...recrues(2, 'soldat'), ...recrues(1, 'duelliste'), ...recrues(2, 'spadassin'), ...recrues(2, 'arquebusier')] },
   'soeurs-de-sigmar': { buts: { conquerir: 1, defendre: 0.5, chasser: 0.3, explorer: 0.2 }, francs: francs('gladiateur-a-louer'), liste: [
-    ...deSigmar(2, 'pretre-guerrier'), ...encapuchonnees(1), ...deSigmar(4, 'nonne'), ...deSigmar(1, 'pretre-guerrier'), ...encapuchonnees(1), ...deSigmar(5, 'nonne')] },
+    MATRIARCHE, ...deSigmar(1, 'pretre-guerrier'), ...encapuchonnees(1), ...deSigmar(3, 'nonne'), AUGURE, ...deSigmar(1, 'pretre-guerrier'), ...encapuchonnees(1), ...deSigmar(5, 'nonne')] },
   repurgateurs: { buts: { chasser: 1, conquerir: 0.3, explorer: 0.2 }, francs: francs('chevalier-solitaire'), liste: [
     ...recrues(2, 'repurgateur'), ...deSigmar(1, 'pretre-guerrier'), ...recrues(2, 'flagellant'), ...creatures(2, 'chien-de-chasse'),
     ...recrues(1, 'repurgateur'), ...recrues(2, 'flagellant'), ...creatures(1, 'chien-de-chasse')] },

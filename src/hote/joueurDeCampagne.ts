@@ -22,6 +22,7 @@ import {
   libelleDuStatut,
   lieuDuGroupe,
   membresDeLaCompagnieDuGroupe,
+  metierDeLaRecrue,
   meteoDuLieu,
   MINUTES_PER_DAY,
   PARTICIPANT_LOCAL,
@@ -66,6 +67,7 @@ import {
   type CreatorDraft,
 } from '../noyau/index';
 import type { IdDeLieu } from '../lib/idDeLieu';
+import { metierDe } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { bouton, type Jeu, type PanneauDeLHote } from './elements';
@@ -173,7 +175,7 @@ function chefsPrets(o: PartieDeLHote, recrues: OffreDuRepaire): ChefPret[] {
   const flow = lieuDuGroupe(s)?.services?.find((x) => x.id === recrues.etablissement)?.offres?.find((x) => x.id === recrues.offre)?.flow;
   const profil = flow?.kind === 'effet' && flow.effet.type === 'offrirDesRecrues' ? s.profilsDeCompagnie[flow.effet.profil] : undefined;
   const liste = profil?.recrues ?? [];
-  const metier = (r: (typeof liste)[number]) => ('fiche' in r ? r.fiche.ref : r.carriere);
+  const metier = (r: (typeof liste)[number]) => metierDeLaRecrue(r, s.catalogue);
   const premier = (r: (typeof liste)[number], i: number) => liste.findIndex((x) => metier(x) === metier(r)) === i;
   const prets: ChefPret[] = [];
   for (const r of [...liste.filter(premier), ...liste.filter((r, i) => !premier(r, i))]) {
@@ -369,7 +371,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
       const fiche = garanti(ficheDuPorteur(etat(), h.id), h.id, 'fiche du héros composé');
       return {
         peuple: { nom: nomDeLEspece(h.species!), texte: accroche(entreeDe('species', h.species!, cat)?.desc ?? '') },
-        metier: { nom: careerLabelFor(h), texte: accroche(entreeDe('careers', h.career!, cat)?.desc ?? '') },
+        metier: { nom: metierDe(h, cat)!, texte: accroche(entreeDe('careers', h.career!, cat)?.desc ?? '') },
         forts: fiche.competences.filter((c) => c.avances > 0).sort((a, b) => b.avances - a.avances || b.valeur - a.valeur).slice(0, 5).map((c) => c.libelle),
         porte: fiche.possessions.map((x) => x.libelle),
       };
@@ -404,8 +406,8 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
       if (etapes.length) poser(jouerLeFlow({ kind: 'sequence', etapes }, entree.panneau));
       poser(jouerLeResultat(o, o.partie.poserLeGroupe(etat().partyPos), entree.panneau));
     },
-    /** Ce qu'est le héros en une ligne : son Espèce, sa Carrière, son Statut. MyEdO/game#7827 */
-    quiEst: (h: Combatant) => [h.species && nomDeLEspece(h.species), careerLabelFor(h), libelleDuStatut(actorStatus(h, etat().catalogue))].filter(Boolean).join(' · '),
+    /** Ce qu'est le héros en une ligne : son Espèce, son métier (`metierDe`), son Statut. MyEdO/game#7827 */
+    quiEst: (h: Combatant) => [h.species && nomDeLEspece(h.species), metierDe(h, etat().catalogue), libelleDuStatut(actorStatus(h, etat().catalogue))].filter(Boolean).join(' · '),
     /** Mène le groupe vers le lieu `lieu` (`departVers`) jusqu'à y être dans sa ville, ou ordonne son départ ; vers le sien,
      *  il sort de l'établissement où il est. MyEdO/game#7827 */
     partir(lieu: string, panneau: PanneauDeLHote): CoupJoue {

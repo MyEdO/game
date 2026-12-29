@@ -6,7 +6,7 @@ import type { Jeu } from './etat';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { RaisonDuRefus } from '../engine/journal';
-import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { metierDe, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex, joursParSemaine } from '../engine/clock';
@@ -44,7 +44,7 @@ function vu(s: Partie, c: Captif) {
   const faction = factionGardienne(s, c);
   return {
     id: c.id, nom: c.nom ?? null, nombre: c.nombre,
-    metier: heros?.career ? refLabel('careers', { id: heros.career }, undefined, cat) : profil === undefined ? null : refLabel('creatures', { id: profil }, undefined, cat),
+    metier: heros?.career ? metierDe(heros, cat) : profil === undefined ? null : refLabel('creatures', { id: profil }, undefined, cat),
     siens: c.faction === undefined ? heros ? dataLabel(compagnieParId(s, c.detenu!.compagnie)!.label) : null : refLabel('factions', { id: c.faction }, undefined, cat),
     lieu: placeById(s.worldMap!, c.lieu)?.label ?? c.lieu, commandait: c.lot?.chef ? { poste: c.lot.chef.poste, lieu: placeById(s.worldMap!, c.lot.chef.lieu)?.label ?? c.lot.chef.lieu } : null,
     gardien: gardien ? dataLabel(gardien.label) : faction === undefined ? null : refLabel('factions', { id: faction }, undefined, cat),

@@ -114,7 +114,7 @@ describe('Option réservée à un sacrifice (HEPG 45 l.55)', () => {
   const cle = `spells:${RESERVE.id}:percer`;
   const poserSurSoi = (op: object) => (banc: Banc, c: Combatant) => runCombatFlow({ get: banc.getState, set: banc.setState, target: c, caster: c, label: 'Fixture' }, ops('target', op) as never);
   const offrir = poserSurSoi({ op: 'effetDurable', effet: OFFRANDE, durationHours: 5 });
-  const saveugler = poserSurSoi({ op: 'poserLaSequelle', trauma: { id: 'cecite' } });
+  const saveugler = poserSurSoi({ op: 'amputer', sequels: ['oeil-perdu'], unites: 2, localisation: 'tete', cicatrisee: true });
 
   it.each([
     ['trouble et sans sacrifice', 0, undefined, false], ['clair sans sacrifice', 1, undefined, false], ['trouble, son offrande faite', 0, offrir, false],

@@ -34,6 +34,9 @@ export interface RecrueDeCarriere<out L extends Livre = LivreVide> {
   apparence?: { sex?: Sexe; tenue?: IdDuJeu<'gardeRobe', L> };
   /** LDB 17 l.9 ; LDB 18 l.46 */
   important?: true;
+  /** Elle mène la bande : offerte à qui en fonde une (`chefsPrets`), jamais en renfort (`recruesDeRenfort`).
+   *  MyEdO/game#5215 */
+  chef?: true;
 }
 
 /** Une recrue de la donnée : la fiche de créature qu'elle engage (`FicheDeCreature`), sa créature sous la base et le livre

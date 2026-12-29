@@ -25,6 +25,7 @@ import { nomDe } from '../engine/nom';
 import { maxBy } from '../engine/pick';
 import { testValue } from '../engine/skills';
 import { deDeLaTableTiree, findTableEntry, tableOuverte } from '../engine/tables';
+import { opsDuPorteur } from '../engine/trauma';
 import { cibleDe, estJete, type EchecSansJet, type JetPose } from '../engine/tests';
 import type { Combatant, GriefDeLObjet, ItemInstance } from '../engine/types';
 import { dire, t } from '../i18n';
@@ -157,6 +158,11 @@ function modificateurDeLaBataille(s: Pick<Jeu, 'reglageDuTour' | 'faitsDuTour'>,
   }).pop();
   return derniere ? s.reglageDuTour?.fouille?.vainqueur ?? 0 : 0;
 }
+
+/** Ce que les membres debout de la compagnie `compagnie` ajoutent au dé de la table de sites qu'elle ouvre (op passive
+ *  `decalageDeSite`). Salzenmund 65 l.44 */
+const decalageDuDeDeSite = (s: Jeu & CatalogueDeLaPartie, compagnie: IdDeCompagnie): number =>
+  membresDebout(s, compagnie).flatMap((h) => opsDuPorteur(h, 'decalageDeSite', s.catalogue)).reduce((n, o) => n + o.mod, 0);
 
 /** Refus d'agir au site : le lieu qu'une autre bande joue (`refusDuLieuOccupe`), ou une fouille en cours de jet dans la
  *  cascade (`ETAPE_DE_FOUILLE` au curseur ou après) ; `null` : aucun. PUR. */
@@ -458,13 +464,14 @@ function fouiller(get: Get, set: Set, hero: Combatant, fouille: string): void {
   }
 }
 
-/** La table de sites `table` ouverte au dé du monde, à l'étape `id` : sa rangée tirée, au modificateur `modificateur`,
- *  s'applique sous `meta` (`TABLES.appliers`). Lustria 84 l.11 */
-function ouvrirLaDecouverte(get: Get, set: Set, id: string, table: string | undefined, meta: CascadeStepMeta, modificateur = 0): void {
+/** La table de sites `table` ouverte au dé du monde, à l'étape `id` : sa rangée tirée, au modificateur `modificateur`
+ *  et à celui de la compagnie qui l'ouvre (`decalageDuDeDeSite`), s'applique sous `meta` (`TABLES.appliers`). Lustria 84 l.11 */
+function ouvrirLaDecouverte(get: Get, set: Set, id: string, table: string | undefined, meta: CascadeStepMeta & { compagnie?: IdDeCompagnie }, modificateur = 0): void {
   const { label } = garanti(entreeDe('tablesDeSites', table, get().catalogue), id, 'table de sites à tirer');
+  const mod = modificateur + decalageDuDeDeSite(get(), meta.compagnie ?? get().compagnieDuGroupe);
   const etape = tableStep({
     id, kind: ETAPE_DE_DECOUVERTE, label: dataLabel(label), icon: 'navigation/des', worldOwner: true,
-    table: { tableId: tableTirable(garanti(table, id, 'table de sites à tirer')), ...(modificateur ? { mod: modificateur } : {}) },
+    table: { tableId: tableTirable(garanti(table, id, 'table de sites à tirer')), ...(mod ? { mod } : {}) },
     stake: stakeRef('flux', 'site-decouverte', undefined, get().catalogue),
     meta,
   });

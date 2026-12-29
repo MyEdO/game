@@ -31,6 +31,7 @@ import {
   premierNiveau,
   type NiveauDeCarriere,
 } from '../data/schemas/catalogue/porteurs';
+import { planTitre } from '../data/schemas/catalogue/libelles';
 import { findTableEntryIndex, tableOuverte } from './tables';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { prixRemise } from './talentEffects';
@@ -426,9 +427,14 @@ export function carrieresAtteintes(hero: Pick<Combatant, 'career' | 'careerLevel
   return hero.careerHistory ?? (hero.career ? { [hero.career]: hero.careerLevel ?? 1 } : {});
 }
 
-/** La Carrière, présente ou passée, qui interdit à `hero` toute armure et tout bouclier, sous sa règle. DPG 20 l.231-237 */
-export const carriereSansProtection = (hero: Pick<Combatant, 'career' | 'careerLevel' | 'careerHistory'>, cat: Catalogue): string | undefined =>
-  Object.keys(carrieresAtteintes(hero)).find((id) => { const r = entreeDe('careers', id, cat)?.sansProtection; return !!r && regleActive(r.id, cat); });
+/** Ce qui interdit à `hero` toute armure et tout bouclier : une Carrière présente ou passée, sous sa règle, ou le plan titré sous
+ *  lequel il s'est engagé (`planTitre`). DPG 20 l.231-237 ; MyEdO/game#5215 */
+export function voieSansProtection(hero: Pick<Combatant, 'career' | 'careerLevel' | 'careerHistory' | 'planDeCarriere'>, cat: Catalogue): { category: 'careers' | 'plansDeCarriere'; id: string } | undefined {
+  const carriere = Object.keys(carrieresAtteintes(hero)).find((id) => { const r = entreeDe('careers', id, cat)?.sansProtection; return !!r && regleActive(r.id, cat); });
+  if (carriere) return { category: 'careers', id: carriere };
+  const plan = planTitre(hero, cat);
+  return plan?.sansProtection && { category: 'plansDeCarriere', id: plan.id };
+}
 
 /** La Compétence ou le Talent `id` est-il un secret du métier (`secretDuMetier`) fermé à `hero` : aucun emplacement, à aucun Niveau, d'une
  *  Carrière qu'il a un jour portée (`carrieresAtteintes`) ne l'ouvre, quelle qu'en soit la spécialisation ? DPG 32 l.17 */

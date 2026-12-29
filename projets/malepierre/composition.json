@@ -3777,6 +3777,71 @@
      "insigne",
      "bottes"
     ]
+   },
+   {
+    "id": "habit-de-matriarche-de-sigmar",
+    "type": "garde-robe",
+    "label": "Habit de Matriarche de Sigmar",
+    "kind": "tenue",
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-rouge"
+     },
+     "vet2": {
+      "id": "tissu-ecru"
+     }
+    }
+   },
+   {
+    "id": "tenue-habit-de-matriarche-de-sigmar",
+    "type": "garde-robe",
+    "label": "Habit de Matriarche de Sigmar",
+    "kind": "ensemble",
+    "habille": {
+     "id": "habit-de-matriarche-de-sigmar",
+     "type": "tenue"
+    },
+    "pieces": [
+     "robe",
+     "cape",
+     "epaulieres",
+     "ceinture",
+     "sceau-de-cire",
+     "insigne",
+     "bandeau",
+     "parchemins-de-ceinture"
+    ]
+   },
+   {
+    "id": "habit-d-augure-de-sigmar",
+    "type": "garde-robe",
+    "label": "Habit d’Augure de Sigmar",
+    "kind": "tenue",
+    "couleurs": {
+     "vet1": {
+      "id": "tissu-ecru"
+     },
+     "vet2": {
+      "id": "tissu-rouge"
+     }
+    }
+   },
+   {
+    "id": "tenue-habit-d-augure-de-sigmar",
+    "type": "garde-robe",
+    "label": "Habit d’Augure de Sigmar",
+    "kind": "ensemble",
+    "habille": {
+     "id": "habit-d-augure-de-sigmar",
+     "type": "tenue"
+    },
+    "pieces": [
+     "robe",
+     "ceinture",
+     "insigne",
+     "capuche",
+     "bandeau-sur-les-yeux"
+    ]
    }
   ],
   "plans-de-carriere.json": [
@@ -3920,6 +3985,143 @@
     }
    },
    {
+    "id": "matriarche-des-soeurs-de-sigmar",
+    "type": "plans-de-carriere",
+    "label": "Matriarche des Sœurs de Sigmar",
+    "maison": "Plan de la recrue matriarche-des-soeurs-de-sigmar de la campagne de Mordheim, son plastron payé par le budget de la recrue, MyEdO/game#5215",
+    "carriere": {
+     "id": "pretre-guerrier"
+    },
+    "talents": {
+     "1": [
+      {
+       "id": "beni",
+       "spec": "sigmar"
+      }
+     ],
+     "2": [
+      {
+       "id": "invocation"
+      }
+     ],
+     "3": [
+      {
+       "id": "coeur-vaillant"
+      }
+     ],
+     "4": [
+      {
+       "id": "haine-sacree"
+      }
+     ]
+    },
+    "skills": {
+     "1": [
+      {
+       "id": "corps-a-corps"
+      },
+      {
+       "id": "priere"
+      },
+      {
+       "id": "esquive"
+      }
+     ],
+     "2": [
+      {
+       "id": "corps-a-corps"
+      },
+      {
+       "id": "priere"
+      },
+      {
+       "id": "esquive"
+      }
+     ],
+     "3": [
+      {
+       "id": "corps-a-corps"
+      },
+      {
+       "id": "priere"
+      },
+      {
+       "id": "perception"
+      }
+     ],
+     "4": [
+      {
+       "id": "corps-a-corps"
+      },
+      {
+       "id": "priere"
+      },
+      {
+       "id": "esquive"
+      }
+     ]
+    },
+    "characteristics": {
+     "1": [
+      "capacite-de-combat",
+      "force-mentale"
+     ],
+     "2": [
+      "capacite-de-combat",
+      "force"
+     ],
+     "3": [
+      "capacite-de-combat",
+      "endurance"
+     ],
+     "4": [
+      "capacite-de-combat",
+      "force-mentale"
+     ]
+    },
+    "equipement": {
+     "1": [
+      {
+       "id": "plastron"
+      },
+      {
+       "id": "arme-simple"
+      },
+      {
+       "id": "bouclier"
+      },
+      {
+       "id": "symbole-religieux"
+      }
+     ],
+     "2": [
+      {
+       "id": "arbalete"
+      },
+      {
+       "id": "carreau"
+      }
+     ],
+     "3": [
+      {
+       "id": "heaume"
+      },
+      {
+       "id": "brassards"
+      }
+     ],
+     "4": [
+      {
+       "id": "jambieres-d-acier"
+      },
+      {
+       "id": "bouclier-grand"
+      }
+     ]
+    },
+    "titre": "Matriarche"
+   },
+   {
     "id": "nonne-de-sigmar",
     "type": "plans-de-carriere",
     "label": "Nonne de Sigmar",
@@ -4048,6 +4250,152 @@
       }
      ]
     }
+   },
+   {
+    "id": "augure-des-soeurs-de-sigmar",
+    "type": "plans-de-carriere",
+    "label": "Augure des Sœurs de Sigmar",
+    "maison": "Plan de la recrue augure-des-soeurs-de-sigmar de la campagne de Mordheim : aveugle, sans armure, sa Vue bénie pour la fouille, MyEdO/game#5215",
+    "carriere": {
+     "id": "nonne"
+    },
+    "talents": {
+     "1": [
+      {
+       "id": "beni",
+       "spec": "sigmar"
+      }
+     ],
+     "2": [
+      {
+       "id": "invocation"
+      }
+     ],
+     "3": [
+      {
+       "id": "coeur-vaillant"
+      }
+     ],
+     "4": [
+      {
+       "id": "ame-pure"
+      }
+     ]
+    },
+    "skills": {
+     "1": [
+      {
+       "id": "priere"
+      },
+      {
+       "id": "guerison"
+      },
+      {
+       "id": "calme"
+      }
+     ],
+     "2": [
+      {
+       "id": "priere"
+      },
+      {
+       "id": "guerison"
+      },
+      {
+       "id": "corps-a-corps"
+      }
+     ],
+     "3": [
+      {
+       "id": "priere"
+      },
+      {
+       "id": "guerison"
+      },
+      {
+       "id": "perception"
+      }
+     ],
+     "4": [
+      {
+       "id": "priere"
+      },
+      {
+       "id": "guerison"
+      },
+      {
+       "id": "calme"
+      }
+     ]
+    },
+    "characteristics": {
+     "1": [
+      "sociabilite",
+      "intelligence"
+     ],
+     "2": [
+      "force-mentale",
+      "sociabilite"
+     ],
+     "3": [
+      "force-mentale",
+      "initiative"
+     ],
+     "4": [
+      "force-mentale",
+      "endurance"
+     ]
+    },
+    "equipement": {
+     "1": [
+      {
+       "id": "dague"
+      },
+      {
+       "id": "symbole-religieux"
+      },
+      {
+       "id": "bandages"
+      }
+     ],
+     "2": [
+      {
+       "id": "arme-simple"
+      }
+     ],
+     "3": [
+      {
+       "id": "livre-religion"
+      }
+     ],
+     "4": [
+      {
+       "id": "outils-professionnels-herboriste"
+      },
+      {
+       "id": "potion-de-guerison"
+      }
+     ]
+    },
+    "titre": "Augure",
+    "aLEngagement": [
+     {
+      "op": "amputer",
+      "sequels": [
+       "oeil-perdu"
+      ],
+      "unites": 2,
+      "localisation": "tete",
+      "cicatrisee": true
+     },
+     {
+      "op": "grantTalent",
+      "talent": {
+       "id": "vue-benie"
+      }
+     }
+    ],
+    "sansProtection": true
    },
    {
     "id": "hors-la-loi",
@@ -4298,6 +4646,37 @@
       }
      ]
     }
+   }
+  ],
+  "talents.json": [
+   {
+    "id": "vue-benie",
+    "type": "talents",
+    "label": "Vue bénie",
+    "max": 1,
+    "test": null,
+    "specs": [],
+    "desc": "Aveugle aux choses de ce monde, l’Augure voit par la grâce de Sigmar.",
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125,
+     "note": "CRB 021 l.570"
+    },
+    "maison": "Talent de la campagne de Mordheim : une attaque ou une défense manquée se relance, et le dé de la fouille monte de 10, ce que vaut la Seconde vue à la prospection (Salzenmund 65 l.44). MyEdO/game#5215",
+    "codexOnly": true,
+    "passive": [
+     {
+      "op": "relanceTenue",
+      "jets": [
+       "attaque",
+       "defense"
+      ]
+     },
+     {
+      "op": "decalageDeSite",
+      "mod": 10
+     }
+    ]
    }
   ]
  }

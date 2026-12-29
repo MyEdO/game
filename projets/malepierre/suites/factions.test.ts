@@ -9,9 +9,15 @@ import {
 import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import type { Livre } from '../../../src/data/schemas/catalogue/composition';
 import { collectionDuCatalogue } from '../../../src/data/schemas/catalogue/catalogue';
+import { idDuMetier, metierDe, nomDuMetier } from '../../../src/data/schemas/catalogue/libelles';
+import { protectionInterdite } from '../../../src/engine/items/armesDuPorteur';
+import { itemFromTrappingById } from '../../../src/engine/items/gabarit';
+import { cibleSansVue } from '../../../src/engine/sequellesDuTest';
+import { opsDuPorteur } from '../../../src/engine/trauma';
 import { attitudeDuScore } from '../../../src/engine/entente';
 import { refusDeLaBande } from '../../../src/engine/factions';
 import { francTireur } from '../../../src/engine/gages';
+import { recruesDeRenfort } from '../../../src/noyau/besoinsDeCompagnie';
 import { termeDUneBande } from '../../../src/noyau/chapitreRecap';
 import { PARTICIPANT_LOCAL } from '../../../src/noyau/participantsDeCampagne';
 import { bandesDesJoueurs } from '../../../src/noyau/sieges';
@@ -100,13 +106,60 @@ describe('les relations et les troupes des huit bandes', () => {
     for (const h of soeurs) expect(allure(h, catalogue)).toEqual({ ...SOEUR, coiffe: [expect.any(String)] });
     expect(new Set(soeurs.flatMap((h) => allure(h, catalogue).coiffe))).toEqual(new Set(['bandeau', 'capuche', 'coiffe-a-cornes']));
     const chezLIA = effectifDeLaCompagnie(s, s.compagnies.find(({ faction: f }) => f === ('soeurs-de-sigmar' as string))!.id);
-    expect(chezLIA.map((h) => allure(h, catalogue).coiffe[0])).toEqual(['bandeau', 'bandeau', 'capuche', ...Array.from({ length: 4 }, () => 'coiffe-a-cornes')]);
+    expect(chezLIA.map((h) => allure(h, catalogue).coiffe[0])).toEqual(['bandeau', 'bandeau', 'capuche', ...Array.from({ length: 3 }, () => 'coiffe-a-cornes'), 'capuche']);
     for (const h of chezLIA) expect(allure(h, catalogue)).toMatchObject(SOEUR);
     const prenoms = new Set(collectionDuCatalogue('races', catalogue).find((r) => r.id === 'humain')!.femaleFirstNames);
     expect(chezLIA.every((h) => [...prenoms].some((p) => h.label.startsWith(`${p} `)))).toBe(true);
     const pretres = leves('repurgateurs').filter((h) => priestCult(h, catalogue));
     expect(pretres.length).toBeGreaterThan(0);
     for (const h of pretres) expect(allure(h, catalogue)).toMatchObject({ rase: true, coiffe: [] });
+  });
+});
+
+describe('la Matriarche et l’Augure des Sœurs de Sigmar', () => {
+  const [MATRIARCHE, AUGURE] = (['Matriarche', 'Augure'] as const).map((titre) => {
+    const plan = collectionDuCatalogue('plansDeCarriere', CATALOGUE).find((p) => p.titre === titre)!;
+    return PROFILS['recrues-soeurs-de-sigmar']!.recrues.filter((r) => 'plan' in r && r.plan === plan.id);
+  });
+
+  it('une seule de chaque ; la Matriarche mène, en plastron au départ, à toute graine', () => {
+    const { partie } = ouvrirLaCampagne(1, ['soeurs-de-sigmar']);
+    const s = partie.etat();
+    expect([MATRIARCHE!.length, AUGURE!.length]).toEqual([1, 1]);
+    for (const graine of [0, 1, 2, 3]) {
+      const h = leve(partie, MATRIARCHE![0]!, graine, 'soeurs-de-sigmar' as Id<'faction'>);
+      expect([metierDe(h, s.catalogue), h.items!.filter((i) => i.trappingId === 'plastron' && i.equipped).length], `graine ${graine}`).toEqual(['Matriarche', 1]);
+    }
+  });
+
+  it('elle mène la bande que tient l’IA', () => {
+    const s = ouvrirLaCampagne(1, ['repurgateurs']).partie.etat();
+    const [meneuse] = effectifDeLaCompagnie(s, s.compagnies.find(({ faction: f }) => f === ('soeurs-de-sigmar' as string))!.id);
+    expect(metierDe(meneuse!, s.catalogue)).toBe('Matriarche');
+  });
+
+  it('en renfort, ni la Matriarche tombée ni l’Augure détenue ne se remplacent ; morte, l’Augure se remplace', () => {
+    const { partie } = ouvrirLaCampagne(1, ['soeurs-de-sigmar']);
+    const s = partie.etat(), compagnie = s.compagnieDuGroupe;
+    const heros = leve(partie, AUGURE![0]!, 0, 'soeurs-de-sigmar' as Id<'faction'>);
+    const renforts = (dead: boolean) => {
+      const offertes = recruesDeRenfort({ detenus: [{ compagnie, heros: { ...heros, dead } } as never] }, compagnie, PROFILS['recrues-soeurs-de-sigmar']!, [], s.catalogue);
+      return [offertes.includes(MATRIARCHE![0]!), offertes.includes(AUGURE![0]!)];
+    };
+    expect([renforts(false), renforts(true)]).toEqual([[false, false], [false, true]]);
+    expect(nomDuMetier(idDuMetier(heros, s.catalogue)!, s.catalogue)).toBe('Augure');
+  });
+
+  it('l’Augure est aveugle sans plaie, relance ses attaques et ses défenses ratées, aide à la fouille et refuse l’armure', () => {
+    const { partie } = ouvrirLaCampagne(1, ['soeurs-de-sigmar']);
+    const { catalogue } = partie.etat();
+    const h = leve(partie, AUGURE![0]!, 0, 'soeurs-de-sigmar' as Id<'faction'>);
+    expect(metierDe(h, catalogue)).toBe('Augure');
+    expect([cibleSansVue(h).length, h.traumas!.map((x) => x.traumaId)]).toEqual([1, ['oeil-perdu', 'cecite']]);
+    expect(opsDuPorteur(h, 'relanceTenue', catalogue).flatMap((o) => o.jets)).toEqual(['attaque', 'defense']);
+    expect(opsDuPorteur(h, 'decalageDeSite', catalogue).map((o) => o.mod)).toEqual([10]);
+    for (const id of ['plastron', 'bouclier'])
+      expect(protectionInterdite(h, itemFromTrappingById(id, fabriqueLocale('objet'), undefined, undefined, catalogue)!, catalogue)).toEqual({ category: 'plansDeCarriere', id: h.planDeCarriere });
   });
 });
 
