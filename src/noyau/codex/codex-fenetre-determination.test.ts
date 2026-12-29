@@ -11,7 +11,7 @@ const CAT = catalogueDeTest({
     { id: 'extenue', type: 'etats', label: 'Exténué', source: SOURCE, marqueCouleur: '#773355' },
   ],
   'reglesOptionnelles.json': [{
-    id: REGLE, type: 'reglesOptionnelles', label: 'Durée de la fenêtre de test', ref: 'LDB 20 l.170',
+    id: REGLE, type: 'reglesOptionnelles', label: 'Durée de la fenêtre de test', citation: 'LDB 20 l.170',
     source: SOURCE, group: 'Test', kind: 'param', default: 5, min: 1, max: 60,
   }],
   regles: { [REGLE]: 8 },

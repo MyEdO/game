@@ -1891,7 +1891,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 79
 
   it('Constructeur de navires itinérant : chaque Amélioration qu’il pose tire ses 1d10 jours, même le Blindage, au port à chantier naval spécialisé (MDG 63 l.92 ; MDG 56 l.37)', () => {
     escale('constructeur-de-navires-itinerant');
-    set({ worldMap: { ...deuxPorts, places: deuxPorts.places.map((p, i) => (i === 1 ? { ...p, port: { ...p.port!, ref: get().catalogue['naval-ports.json'].find((p) => p.chantierNavalSpecialise)!.id } } : p)) } });
+    set({ worldMap: { ...deuxPorts, places: deuxPorts.places.map((p, i) => (i === 1 ? { ...p, port: { ...p.port!, navalPort: { id: get().catalogue['naval-ports.json'].find((p) => p.chantierNavalSpecialise)!.id } } } : p)) } });
     creditBourse(get, set, get().party[0].id, { gold: 100000, silver: 0, brass: 0 });
     const poser = (traitId: string, face: number) => {
       const avant = get().gameTime;

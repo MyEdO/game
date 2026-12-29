@@ -45,13 +45,12 @@ const catPerils = catalogueDeTest({
     type: 'river-perils',
     label: 'Dangers du fleuve de test',
     perils: [
-      { id: 'debris', label: 'Débris', kind: 'navigation', echec: { hullHits: 2, damagePerHit: 10 }, ref: 'MSRC 31 l.9', source },
-      { id: 'rochers', label: 'Rochers', kind: 'perception', onHit: { hullDamage: 15, holeChancePct: 50, echouageChancePct: 20 }, ref: 'MSRC 31 l.23', source },
+      { id: 'debris', label: 'Débris', kind: 'navigation', echec: { hullHits: 2, damagePerHit: 10 }, source },
+      { id: 'rochers', label: 'Rochers', kind: 'perception', onHit: { hullDamage: 15, holeChancePct: 50, echouageChancePct: 20 }, source },
       { id: 'barrage', label: 'Barrage', kind: 'obstacle',
-        obstacle: { endurance: tirage, enduranceMult: 10, blessures: { dice: { n: 2, sides: 10 } }, ramDamage: 10 },
-        ref: 'MSRC 31 l.11', source },
+        obstacle: { endurance: tirage, enduranceMult: 10, blessures: { dice: { n: 2, sides: 10 } }, ramDamage: 10 }, source },
       { id: 'eaux-peu-profondes', label: 'Eaux peu profondes', kind: 'perception',
-        onHit: { hullDamage: 5, echouageChancePct: 40 }, ref: 'MSRC 31 l.27', source },
+        onHit: { hullDamage: 5, echouageChancePct: 40 }, source },
     ],
   },
 });

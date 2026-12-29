@@ -8,10 +8,11 @@ import { nommerChamps, nommerNoeud } from '../grammaire/meta';
 import { z } from 'zod';
 import { possessionDeCreatureSchema, specialisationDeDressageSchema, talentRefSchema, traitPoseDeSceneSchema } from '../grammaire/reference';
 import { ref, refOuSpec, refs, type PorteeLocale, type RefDesignee } from '../grammaire/ref';
+import { cell2Schema } from '../grammaire/valeurs/plan';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { listeCle } from '../grammaire/collection-cle';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
-import { profilChiffreSchema, sizeCategorySchema } from '../grammaire/valeurs/profil';
+import { profilChiffreSchema, sizeCategorySchema, valeurDeProfilSchema } from '../grammaire/valeurs/profil';
 import { ID_D_ENTREE } from '../source/dossier';
 
 /** Les scènes du projet, que désignent un lieu de la carte, son point d'intérêt, l'embuscade d'une route et
@@ -35,7 +36,7 @@ export const RENCONTRES_DE_LA_SCENE = { collection: 'encounters', catalogue: 're
 export const PORTEES_DE_LA_SCENE: readonly PorteeLocale[] = [DIALOGUES_DE_LA_SCENE, ENTITES_DE_LA_SCENE, PERSONNAGES_DE_LA_SCENE, MARCHANDS_DE_LA_SCENE, RENCONTRES_DE_LA_SCENE];
 
 /** `Pt` (`noyau/monde/path.ts`) — case, `z` = couche d'empilement (absent = base). */
-export const ptSchema = nommerChamps(z.strictObject({ x: z.number(), y: z.number(), z: z.number().optional() }), { x: { label: "abscisse" }, y: { label: "ordonnée" }, z: { label: "étage" } });
+export const ptSchema = nommerChamps(z.strictObject({ ...cell2Schema.shape, z: z.number().optional() }), { x: { label: "abscisse" }, y: { label: "ordonnée" }, z: { label: "étage" } });
 /** `SkillRef` d'un porteur qui DÉSIGNE (`competenceChiffreeSchema`) : la scène
  *  et le `CustomStatblock` ne portent aucun emplacement (`choix`). */
 export type SkillRefDesignee = RefDesignee & { value: number };
@@ -62,7 +63,7 @@ const sortsConnusSchema: z.ZodType<string[], string[]> = refs('spell');
 const groupesDuStatblocSchema: z.ZodType<string[], string[]> = refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR });
 
 /** `CustomStatblock.char` — `Partial<Record<CharKey | 'M' | 'B', number>>`. */
-export const charStatsSchema = profilChiffreSchema(z.number());
+export const charStatsSchema = profilChiffreSchema(valeurDeProfilSchema);
 
 /**
  * `CustomStatblock` (`engine/statblock.ts`, sa forme de sortie) — profil PNJ/bête custom d'éditeur, DOCUMENT EMBARQUÉ du

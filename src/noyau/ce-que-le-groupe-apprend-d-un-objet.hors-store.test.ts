@@ -73,8 +73,8 @@ const LIVRE = {
   'regles.json': [{ id: 'soutien', type: 'regles', label: 'Soutien (fixture)', desc: '', source, augmentationExigee: 'toujours' }],
   'calendarPhases.json': [{ id: 'aube', type: 'calendarPhases', seuil: 300, label: 'Aube', icon: 'temps/aube' }],
   'reglesOptionnelles.json': [...REGLES_DES_FLUX,
-    { type: 'reglesOptionnelles', id: 'interlude-actif', label: 'Entre deux aventures', ref: 'LDB 21 l.108', group: 'Activités', kind: 'flag', default: true },
-    { type: 'reglesOptionnelles', id: 'marche-evaluation-delai-jours', label: 'Délai de l’Évaluation (fixture)', ref: 'LDB 59 l.41', group: 'Marché', kind: 'param', default: 1, min: 0, max: 30 }],
+    { type: 'reglesOptionnelles', id: 'interlude-actif', label: 'Entre deux aventures', citation: 'LDB 21 l.108', group: 'Activités', kind: 'flag', default: true },
+    { type: 'reglesOptionnelles', id: 'marche-evaluation-delai-jours', label: 'Délai de l’Évaluation (fixture)', citation: 'LDB 59 l.41', group: 'Marché', kind: 'param', default: 1, min: 0, max: 30 }],
 } satisfies LivreDeTest;
 const CAT = catalogueDeTest(LIVRE);
 

@@ -24,7 +24,7 @@ const source = { book: 'livre-de-navigation-du-temoin', page: 1 };
 const temoin = navigationDeTest(source);
 const vitesse = (min: number, max: number | null, difficulty: Difficulty, per: OverspeedRow['per'], damage: number) =>
   ({ min, max, difficulty, per, damage, source });
-const repere = (min: number | null, max: number | null, outcome: OrientationOutcome) => ({ min, max, issue: outcome, desc: 'Repère', source });
+const repere = (min: number | null, max: number | null, outcome: OrientationOutcome) => ({ min, max, tenueDuCap: outcome, desc: 'Repère', source });
 const changement = (min: number, max: number, outcome: ReturnType<typeof rangeesDuChangementDeCap>[number]['issue'], delayPct?: number) =>
   ({ min, max, issue: outcome, delayPct, desc: 'Cap', source });
 const delta = (min: number | null, max: number | null, delta: number) => ({ min, max, delta, source });

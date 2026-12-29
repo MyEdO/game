@@ -26,7 +26,6 @@ import { controlerSousPortee, ouvrirPortees } from '../collection-cle';
 import type { ControleSousPortee } from '../collection-cle';
 import { listeSansCle } from '../liste-sans-cle';
 import { marquerProduit } from '../interne/produits';
-import { structureDuDomaine } from '../interne/domaine';
 import { entreeDe } from '../../catalogue/catalogue';
 import type { Catalogue } from '../../catalogue/catalogue';
 import { issueDeTable } from '../../catalogue/effectTables';
@@ -170,18 +169,17 @@ import {
 } from './fabrique';
 import type { CatalogueDePayloads, NoeudsDe, FamilleMecanique } from './fabrique';
 import { OP_LABEL, REGIMES_DES_NOEUDS, regimesDuNoeud } from './libellesDesOps';
-import { cibleDeRoleSchema, cibleDeVolontairesSchema, crewTargetSchema, DU_CRITIQUE_DE_COQUE } from './declencheurs';
+import { cibleDeRoleSchema, cibleDeVolontairesSchema, crewTargetSchema } from './declencheurs';
 import type { FormePassive } from './familles';
 
 /** Ce que retient le bord d'une zone de scène : qui veut entrer, et sous `deuxSens` qui veut sortir. LDB 48 l.387-393 */
-export const barriereDeSceneSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const barriereDeSceneSchema = nommerChamps(z.strictObject({
   deuxSens: z.literal(true).optional(),
   test: z.lazy(() => testDeSceneSansVoiesSchema).optional(),
   reussite: z.lazy(() => executeesDe()).optional(),
 }).refine((b) => b.reussite === undefined || b.test !== undefined, { path: ['reussite'], message: '« reussite » est la branche du Test de la barrière : écrire « test ».' }), {
   deuxSens: { label: "retient aussi qui veut sortir" }, test: { label: "Test pour la franchir", hint: "Vide : infranchissable" }, reussite: { label: "si le Test réussit" },
-}),
-  { raison: 'la barrière d’une zone de scène : la scène seule la compose', ticket: 6255 });
+});
 
 /** Une op lue pour ses renvois de table : `rollTable` à table référencée, ou à rangées en ligne. */
 type OpARenvois = { op: string; table?: { id: string }; entries?: readonly { ops: readonly OpARenvois[] }[] };
@@ -321,7 +319,7 @@ export const rollTableDe = <O,>(opDeRangee: z.ZodType<O>) => z.union([
       mod: nombreOuPecheSchema.optional(),
       drAjoute: drAjouteSchema.optional(),
       extraRollsPerStep: z.number().optional(),
-      entries: z.array(marquerProduit(nommerChamps(z.strictObject({ min: z.number(), max: z.number(), ops: executeesDe(opDeRangee) }), { min: { label: "minimum" }, max: { label: "maximum" }, ops: { label: "opérations" } }), 'declarationsDOpsRecursives', 'rollTable.entries[]')),
+      entries: z.array(marquerProduit(nommerChamps(z.strictObject({ ...plageSchema.shape, ops: executeesDe(opDeRangee) }), { min: { label: "minimum" }, max: { label: "maximum" }, ops: { label: "opérations" } }), 'declarationsDOpsRecursives', 'rollTable.entries[]')),
     }).superRefine(exigerLaCouvertureDuDe), { op: { label: "opération"  }, die: { label: "dé de tirage" , texte: { regime: "technique"} }, mod: { label: "modificateur" }, drAjoute: { label: "DR ajouté au dé" }, extraRollsPerStep: { label: "jets supplémentaires par cran" }, entries: { label: "rangées" } }), 'declarationsDOpsRecursives', 'rollTable.inline'),
     tableDeTirageReferencee,
   ], {
@@ -991,23 +989,23 @@ export function construire<R extends Regimes>(regimes: R) {
     }), { crewTarget: { label: "cible d’équipage" }, test: { label: "Test" }, ops: { label: "opérations" } }), 'construire', 'shipCrewHit');
 
   /** Le Test d'une réparation : une Compétence, une Caractéristique, ou un Test d'équipage. MDG 70 l.41 ; MDG 73 l.61-65 */
-  const testDeReparation = structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
+  const testDeReparation = marquerProduit(nommerChamps(z.strictObject({
     ...jetSchema.shape,
     crewTestType: ref('crewTestType').optional(),
     difficulty: difficultySchema,
   }).refine((v) => (v.crewTestType === undefined) !== (v.skill === undefined && v.characteristic === undefined), { message: 'une réparation se joue par un Test d’équipage, ou par une Compétence ou une Caractéristique.' }), {
     ...metaDesChamps(jetSchema, { exigees: true }), crewTestType: { label: 'Test d’équipage' }, difficulty: { label: 'Difficulté' },
-  }), 'construire', 'testDeReparation'), DU_CRITIQUE_DE_COQUE);
+  }), 'construire', 'testDeReparation');
 
   /** La ligne « Réparation » d'un Critique de coque. MDG 70 l.41-112 ; MSRC 29 l.37-43 */
   const reparationDeCritique = z.union([
     variante('À remplacer', enumNomme({ remplacer: 'à remplacer' })),
-    variante('Par des Tests', structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
+    variante('Par des Tests', marquerProduit(nommerChamps(z.strictObject({
       reperage: testDeReparation.optional(),
-      essais: z.array(structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
+      essais: z.array(marquerProduit(nommerChamps(z.strictObject({
         test: testDeReparation,
         dr: z.number().int().positive().optional(),
-      }), { test: { label: 'Test' }, dr: { label: 'DR à réunir', hint: 'Absent : un Test simple' } }), 'construire', 'essaiDeReparation'), DU_CRITIQUE_DE_COQUE)).min(1),
+      }), { test: { label: 'Test' }, dr: { label: 'DR à réunir', hint: 'Absent : un Test simple' } }), 'construire', 'essaiDeReparation')).min(1),
       lieu: enumNomme({ caleSeche: 'en cale sèche' }).optional(),
       fortune: passifsDe().optional(),
     }), {
@@ -1015,26 +1013,26 @@ export function construire<R extends Regimes>(regimes: R) {
       essais: { label: 'Tests au choix' },
       lieu: { label: 'lieu', hint: 'Absent : là où est le navire' },
       fortune: { label: 'réparation de fortune', hint: 'Ce que la rangée fait encore une fois réparée ; absente : la réparation la lève' },
-    }), 'construire', 'reparationDeCritique'), DU_CRITIQUE_DE_COQUE)),
+    }), 'construire', 'reparationDeCritique')),
   ]);
 
   /** Ce qui aggrave la rangée au Test d'équipage manqué de `drDEchec` DR ou plus. MDG 70 l.74 */
-  const ruptureDeCritique = structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
+  const ruptureDeCritique = marquerProduit(nommerChamps(z.strictObject({
     crewTestType: ref('crewTestType'),
     drDEchec: z.number().int().positive(),
     ops: executeesDe(gameOp),
   }), {
     crewTestType: { label: 'Test d’équipage' }, drDEchec: { label: 'DR d’échec' }, ops: { label: 'opérations' },
-  }), 'construire', 'ruptureDeCritique'), DU_CRITIQUE_DE_COQUE);
+  }), 'construire', 'ruptureDeCritique');
 
   /** Ce que subit qui monte à la station que l'avarie menace. MDG 70 l.57 */
-  const chuteALaMontee = structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
+  const chuteALaMontee = marquerProduit(nommerChamps(z.strictObject({
     chance: z.number().int().min(1).max(99),
     coup: shipCrewHit,
-  }), { chance: { label: 'chances sur cent' }, coup: { label: 'coup à qui monte' } }), 'construire', 'chuteALaMontee'), DU_CRITIQUE_DE_COQUE);
+  }), { chance: { label: 'chances sur cent' }, coup: { label: 'coup à qui monte' } }), 'construire', 'chuteALaMontee');
 
   /** EW 19 l.126-130 */
-  const siVise = structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
+  const siVise = marquerProduit(nommerChamps(z.strictObject({
     localisation: ref('localisationDeCoque'),
     par: z.string().optional(),
     fois: z.literal(2).optional(),
@@ -1042,11 +1040,11 @@ export function construire<R extends Regimes>(regimes: R) {
     localisation: { label: 'Localisation visée' },
     par: { label: 'Rangée jouée à la place', texte: { regime: 'technique' } },
     fois: { label: 'Fois où la rangée se joue' },
-  }), 'construire', 'siVise'), DU_CRITIQUE_DE_COQUE);
+  }), 'construire', 'siVise');
 
   /** `ShipCritEntry` (`src/data/schemas/catalogue/shipCriticals.ts`) — une rangée de Critique de coque, à fourchette quand
    *  sa table se tire. MDG 70 l.43-112 ; MSRC 29 l.29-51 */
-  const shipCritEntry = structureDuDomaine(marquerProduit(nommerChamps(proseAdressable(z.strictObject({
+  const shipCritEntry = marquerProduit(nommerChamps(proseAdressable(z.strictObject({
     min: plageSchema.shape.min.optional(),
     max: plageSchema.shape.max.optional(),
     id: z.string(),
@@ -1082,7 +1080,7 @@ export function construire<R extends Regimes>(regimes: R) {
     note: z.string().optional(),
   }), { type: 'critiques-de-coque', exigeProse: false, porteurs: ['descRef'] }).superRefine((v, ctx) => {
     if ((v.note === undefined) === (v.descRef === undefined)) ctx.addIssue({ code: 'custom', path: ['note'], message: 'Un seul texte : la note du livre, ou l’adresse de son passage.' });
-  }).check(controlerLaJaugeDeLaCoque), { ...metaDesChamps(plageSchema, { exigees: true }), id: { label: "identifiant"  , texte: { regime: "technique"} }, label: { label: "libellé"  , texte: { regime: "designation"} }, ...META_PROSE, siVise: { label: 'si le coup visait', hint: 'Ce que la visée du coup change à la rangée tirée, avant sa relance' }, relanceSi: { label: 'relancée si', hint: 'Jugée sur la coque quand la rangée tombe : le dé se rejette' }, ops: { label: "opérations" }, passive: { label: "modificateurs passifs" }, reparation: { label: "réparation" }, rupture: { label: "se brise au Test manqué" }, aLaMontee: { label: "à la montée" }, shrapnel: { label: "éclats" }, hullCrits: { label: "Critiques de coque"  , texte: { regime: "technique"} }, critiquesA: { label: "Critiques à d’autres localisations" }, detruitLeMoteur: { label: "détruit le moteur" }, crewHit: { label: "coup à l’équipage" }, exige: { label: "exige du navire", hint: 'Les Traits et Améliorations sans lesquels la rangée ne joue pas' }, prive: { label: "prive le navire de", hint: 'Les Traits et Améliorations sans effet tant que le Critique est au registre' }, problemeEnMarche: { label: "problème subi à la place, en marche" }, sansAvarie: { label: "sans avarie de la coque" }, note: { label: "note"  , texte: { regime: "narration",horsContrat: { motif: "catalogue",preuve: "src/data/schemas/defs/mer/critiques-de-coque.ts:schema"}} } }), 'construire', 'shipCritEntry'), DU_CRITIQUE_DE_COQUE);
+  }).check(controlerLaJaugeDeLaCoque), { ...metaDesChamps(plageSchema, { exigees: true }), id: { label: "identifiant"  , texte: { regime: "technique"} }, label: { label: "libellé"  , texte: { regime: "designation"} }, ...META_PROSE, siVise: { label: 'si le coup visait', hint: 'Ce que la visée du coup change à la rangée tirée, avant sa relance' }, relanceSi: { label: 'relancée si', hint: 'Jugée sur la coque quand la rangée tombe : le dé se rejette' }, ops: { label: "opérations" }, passive: { label: "modificateurs passifs" }, reparation: { label: "réparation" }, rupture: { label: "se brise au Test manqué" }, aLaMontee: { label: "à la montée" }, shrapnel: { label: "éclats" }, hullCrits: { label: "Critiques de coque"  , texte: { regime: "technique"} }, critiquesA: { label: "Critiques à d’autres localisations" }, detruitLeMoteur: { label: "détruit le moteur" }, crewHit: { label: "coup à l’équipage" }, exige: { label: "exige du navire", hint: 'Les Traits et Améliorations sans lesquels la rangée ne joue pas' }, prive: { label: "prive le navire de", hint: 'Les Traits et Améliorations sans effet tant que le Critique est au registre' }, problemeEnMarche: { label: "problème subi à la place, en marche" }, sansAvarie: { label: "sans avarie de la coque" }, note: { label: "note"  , texte: { regime: "narration",horsContrat: { motif: "catalogue",preuve: "src/data/schemas/defs/mer/critiques-de-coque.ts:schema"}} } }), 'construire', 'shipCritEntry');
 
   for (const noeud of [gameOp, gameOpPassif, effectOp, flow]) REGIMES_DES_NOEUDS.set(noeud, regimes);
   const catalogue: Readonly<Record<string, z.ZodType>> = opDefs;

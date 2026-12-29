@@ -30,7 +30,7 @@ const source = { book: 'livre-de-base', page: 338 } as const;
 const reglesDIncantation = [
   {
     id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Incantation révisée', group: 'Magie',
-    ref: 'VDM 10 l.5-7', kind: 'flag', default: false,
+    citation: 'VDM 10 l.5-7', kind: 'flag', default: false,
   },
 ] as const;
 const livreDIncantation = { 'reglesOptionnelles.json': reglesDIncantation, 'regles.json': REGLES_DE_MAGIE, 'surincantation.json': TABLES_DE_SURINCANTATION } satisfies LivreDeTest;

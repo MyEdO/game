@@ -7,12 +7,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { fusionnerStocks } from './merge-stocks.mjs'
 import { threeWay } from './three-way.mjs'
-import { FORMAT_JSON, FORMAT_MJS, formatDe } from '../guards/lib/stockDeSites.mjs'
+import { FORMAT_JSON, FORMAT_MJS, formatDe, texteDeStock } from '../guards/lib/stockDeSites.mjs'
 import { ecartDuVolet, groupeDeSite, refusDeCroissance, sitesEnEntrees } from '../guards/lib/stock.mjs'
 
 const STOCK_MJS = 'scripts/guards/lib/spellNarratifStock.mjs'
 const TABLES = 'scripts/raw/source-tables-stock.json'
-const FORMAT = 'scripts/raw/source-format-stock.json'
 const lu = (chemin) => readFileSync(chemin, 'utf8')
 const fusion = (chemin, base, ours, theirs) => fusionnerStocks({ base, ours, theirs, chemin })
 const ordinaire = (base, ours, theirs) => threeWay(ours, base, theirs)
@@ -31,6 +30,13 @@ const entrees = (chemin, texte, nom) => {
 }
 const sans = (...groupes) => (es) => es.filter((e) => !groupes.includes(groupeDeSite(e)))
 const groupes = (es) => [...new Set(es.map(groupeDeSite))]
+
+const FORMAT = 'scripts/raw/fixture-stock.json'
+/** Quatre groupes de tailles 3, 1, 2 et 1. */
+const QUATRE_GROUPES = texteDeStock('fixture', sitesEnEntrees(
+  [['01-a.md', 3], ['02-b.md', 1], ['03-c.md', 2], ['04-d.md', 1]].flatMap(([fichier, n]) =>
+    Array.from({ length: n }, () => ({ famille: 'html-residuel', fichier, ref: '<br>', date: '2026-09-26' }))),
+))
 
 test('deux soldes disjoints → les deux', () => {
   const O = lu(STOCK_MJS)
@@ -74,11 +80,9 @@ test('homonymes : le groupe se recompte par ordinal, la porte reste verte, la r�
 })
 
 test('JSON point fixe : une `preuve` posée par %B sur un groupe que %A ne touche pas pendant que %A solde un autre groupe → gardée', () => {
-  const O = lu(TABLES)
-  const es = entrees(TABLES, O)
-  const sansPreuve = es.find((e) => !e.preuve)
-  const autre = groupes(es).find((g) => g !== groupeDeSite(sansPreuve))
-  const B = varie(TABLES, O, (xs) => xs.map((e) => (e === sansPreuve ? { ...e, preuve: 'PDF p.1 : jugé', date: '2026-09-27' } : e)))
+  const [g1, autre] = groupes(entrees(TABLES, lu(TABLES)))
+  const O = varie(TABLES, lu(TABLES), (xs) => xs.map((e) => (groupeDeSite(e) === g1 ? { ...e, preuve: undefined } : e)))
+  const B = varie(TABLES, O, (xs) => xs.map((e) => (groupeDeSite(e) === g1 ? { ...e, preuve: 'PDF p.1 : jugé', date: '2026-09-27' } : e)))
   const r = fusion(TABLES, O, varie(TABLES, O, sans(autre)), B)
   assert.equal(r.conflict, false)
   assert.equal(r.text, varie(TABLES, B, sans(autre)))
@@ -119,8 +123,8 @@ test('un `empty-folios-*-stock.json` changé des deux côtés → 3-voies', () =
   assert.deepEqual(fusion(E, Oe, Ae, Be), ordinaire(Oe, Ae, Be))
 })
 
-test('`source-format-stock.json` : deux soldes de groupes disjoints de TAILLES différentes, `quoi` inchangé → les deux, sans conflit', () => {
-  const O = lu(FORMAT)
+test('JSON : deux soldes de groupes disjoints de TAILLES différentes, `quoi` inchangé → les deux, sans conflit', () => {
+  const O = QUATRE_GROUPES
   const [g1, g2, g3] = groupes(entrees(FORMAT, O))
   const r = fusion(FORMAT, O, varie(FORMAT, O, sans(g1)), varie(FORMAT, O, sans(g2, g3)))
   assert.equal(r.conflict, false)
@@ -129,7 +133,7 @@ test('`source-format-stock.json` : deux soldes de groupes disjoints de TAILLES d
 })
 
 test('une base %O vide (ajout des deux côtés) → 3-voies', () => {
-  const A = lu(FORMAT)
+  const A = QUATRE_GROUPES
   const [g1] = groupes(entrees(FORMAT, A))
   const B = varie(FORMAT, A, sans(g1))
   assert.deepEqual(fusion(FORMAT, '', A, B), ordinaire('', A, B))

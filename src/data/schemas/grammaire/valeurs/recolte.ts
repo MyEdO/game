@@ -3,7 +3,6 @@ import { tableTotale } from '../../../../lib/tableTotale';
 import { z } from 'zod';
 import { ECHELONS_DE_STATUT, libelleDEchelon } from '../../../../engine/money';
 import type { Status } from '../../../../engine/money';
-import { structureDuDomaine } from '../interne/domaine';
 import { enumNomme, LIBELLES_DE_DISPONIBILITE } from './enums';
 
 const ARMES = { melee: 'Armes de mêlée', distance: 'Armes à distance' } as const;
@@ -33,10 +32,10 @@ export const statutSchema = nommerChamps(
 
 /** Le Statut que compte un gain (`StatutDesGains`, `engine/social`), quand il passe celui du héros ou toujours (`impose`).
  *  Lustria 88 l.52 ; LSS 41 l.9 */
-export const statutDesGainsSchema = structureDuDomaine(nommerChamps(
+export const statutDesGainsSchema = nommerChamps(
   z.strictObject({ ...statutSchema.shape, impose: z.literal(true).optional() }),
   { tier: { label: 'échelon' }, standing: { label: 'standing' }, impose: { label: 's’impose' } },
-), { raison: 'le Statut que compte une Activité à Revenus : seule l’Activité le déclare', ticket: 7493 });
+);
 
 /** ZI 46 l.38 */
 export const harvestRaritySchema = enumNomme({ ...LIBELLES_DE_DISPONIBILITE, unique: 'Unique' });

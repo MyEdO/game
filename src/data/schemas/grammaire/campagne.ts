@@ -14,9 +14,8 @@ import { sourceRefSchema } from './valeurs/source';
 import { statutSchema } from './valeurs/recolte';
 import { idDe, ref, refs } from './ref';
 import { LIEUX_DU_PROJET } from './route';
-import { structureDuDomaine } from './interne/domaine';
 import { marquerProduit } from './interne/produits';
-import { ciblePsyExecutee } from './mecanique/valeursDOp';
+import { ciblePsyExecutee, etatDeCampagneSchema, valeurDEtatSchema } from './mecanique/valeursDOp';
 import { conditionAuxKinds } from './mecanique/conditions';
 import { listeCle } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
@@ -54,10 +53,7 @@ export const conditionDuPorteurSchema = conditionAuxKinds(new Set([...CONDITION_
   `Condition : « ${hors.join(' », « ')} » ne se lit pas sur le seul héros qui la remplit : elle serait FAUSSE en silence.`);
 
 /** Le Statut `statut` où le porteur d'une Carrière est tenu tant que `when` est vraie. HEPG 44 l.211 */
-export const statutSousConditionSchema = structureDuDomaine(
-  nommerChamps(z.strictObject({ when: conditionCondCtxSchema, statut: statutSchema }), { when: { label: 'Condition' }, statut: { label: 'Statut' } }),
-  { raison: 'le Statut de carrière que change une condition : seule la carrière porte un Statut par niveau', ticket: 7492 },
-);
+export const statutSousConditionSchema = nommerChamps(z.strictObject({ when: conditionCondCtxSchema, statut: statutSchema }), { when: { label: 'Condition' }, statut: { label: 'Statut' } });
 
 /** La Condition hors combat, telle qu'un document la porte. */
 export type ConditionCondCtx = z.output<typeof conditionCondCtxSchema>;
@@ -66,14 +62,12 @@ export type ConditionCondCtx = z.output<typeof conditionCondCtxSchema>;
  *  `tableQuiRemplace` (`src/engine/flowCore.ts`) : chaque document pose sa liste et les Conditions que son lecteur nourrit.
  *  Lustria 87 l.7 ; Lustria 86 l.5 ; VDM 10 l.218, l.248 */
 export const remplacementDeTableSchema = <T extends z.ZodType<readonly string[]>, C extends z.ZodType<Condition>>(tables: T, when: C) =>
-  structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({ tables, when }), { tables: { label: 'tables remplacées' }, when: { label: 'quand' } }), 'remplacementDeTableSchema', 'remplacement', { tables, when }), {
-    raison: 'le remplacement d’une table par une autre, que seul le document des deux tables compose', ticket: 5480,
-  });
+  marquerProduit(nommerChamps(z.strictObject({ tables, when }), { tables: { label: 'tables remplacées' }, when: { label: 'quand' } }), 'remplacementDeTableSchema', 'remplacement', { tables, when });
 
 /** La relance qu'une rangée prescrit : `fois` jets (1) sur la table de `gravite` (celle en cours), dont chaque dé effectif
  *  d'au moins `relancerDes` se relance ; `sansRemplacement`, la table qui relance n'en remplace plus aucune pour ces jets ni
  *  pour ceux qu'ils prescrivent. LDB 46 l.56-57 ; VDM 10 l.239-241 ; EERC 022 l.48-60 */
-export const relanceSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const relanceSchema = nommerChamps(z.strictObject({
   gravite: graviteDuTirageSchema.optional(),
   fois: z.int().positive().optional(),
   relancerDes: z.int().positive().optional(),
@@ -83,25 +77,19 @@ export const relanceSchema = structureDuDomaine(nommerChamps(z.strictObject({
   fois: { label: 'nombre de jets' },
   relancerDes: { label: 'relancer dès' },
   sansRemplacement: { label: 'sans remplacement' },
-}), {
-  raison: 'la relance d’une rangée d’Incantation Imparfaite, que seul le document de ces tables compose', ticket: 7422,
 });
 
 /** Ce que le solde des Ambitions ajoute au dé d'une table (`tirageDuGroupeSchema`, `modDesAmbitions`). LSS 48 l.39 */
-const modDesAmbitionsSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const modDesAmbitionsSchema = nommerChamps(z.strictObject({
   sortes: refs('sorteDAmbition', { min: 1 }),
   borne: z.int().positive(),
-}), { sortes: { label: 'sortes d’Ambition' }, borne: { label: 'au plus', hint: 'Ce que le solde des Ambitions ajoute ou retire au plus' } }), {
-  raison: 'le modificateur des Ambitions au tirage d’une table par le groupe, que seul le document des tables compose', ticket: 7490,
-});
+}), { sortes: { label: 'sortes d’Ambition' }, borne: { label: 'au plus', hint: 'Ce que le solde des Ambitions ajoute ou retire au plus' } });
 
 /** Le tirage d'une table par le groupe (`tirageDuGroupe`). LSS 48 l.39-48 */
-export const tirageDuGroupeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const tirageDuGroupeSchema = nommerChamps(z.strictObject({
   when: conditionCondCtxSchema,
   modDesAmbitions: modDesAmbitionsSchema.optional(),
-}), { when: { label: 'quand' }, modDesAmbitions: { label: 'solde des Ambitions', hint: 'Une de plus par Ambition accomplie depuis le dernier intermède, une de moins par Ambition perdue' } }), {
-  raison: 'le tirage d’une table d’intermède par le groupe, que seul le document des tables compose', ticket: 7490,
-});
+}), { when: { label: 'quand' }, modDesAmbitions: { label: 'solde des Ambitions', hint: 'Une de plus par Ambition accomplie depuis le dernier intermède, une de moins par Ambition perdue' } });
 
 /** Ce qu'un acteur conduit fait d'une étape : le but de campagne qu'il y poursuit (`but`, `BUTS_DE_CAMPAGNE` hors `replier`)
  *  et le lieu de la carte qu'il vise (`lieu`, absent : tout lieu candidat du but), lus par l'ordre de l'IA (`ordreDeLIA`),
@@ -150,26 +138,20 @@ const metaDAmbition = {
  *  que l'Effet `poserAmbition` pose toutes à son porteur. Le jeu en constate le progrès à la fin de séance (`terminerLaSeance`), l'accomplissement au solde de sa dernière étape (`franchirLesEtapes`).
  *  CRB 017 l.23, l.25, l.68 ; LDB 06 l.477-523 ; MyEdO/game#7019 ; MyEdO/game#7020 ; MyEdO/game#7315 ;
  *  MyEdO/game#7318 ; DPG 22 l.13, l.49, l.53 */
-export const ambitionSchema = structureDuDomaine(proseNommee(nommerChamps(z.strictObject({
+export const ambitionSchema = proseNommee(nommerChamps(z.strictObject({
   ...champsDAmbition,
   sorte: ref('sorteDAmbition'),
-}), { ...metaDAmbition, sorte: { label: 'sorte' } }), 'narratif.ambitions[].desc'), {
-  raison: 'l’Ambition en étapes, personnelle ou de groupe, que seul le narratif du paquet compose', ticket: 7019,
-});
+}), { ...metaDAmbition, sorte: { label: 'sorte' } }), 'narratif.ambitions[].desc');
 
 /** Une Ambition toute faite d'une sorte (`sortesDAmbition.json`, `exemples`) : celle d'un paquet, sans sa sorte.
  *  HEPG 17 l.23-36 ; HEPG 18 l.19-28 */
-export const exempleDAmbitionSchema = structureDuDomaine(proseNommee(nommerChamps(z.strictObject(champsDAmbition), metaDAmbition), 'narratif.ambitions[].desc'), {
-  raison: 'l’Ambition toute faite d’une sorte, que seul leur catalogue compose', ticket: 7492,
-});
+export const exempleDAmbitionSchema = proseNommee(nommerChamps(z.strictObject(champsDAmbition), metaDAmbition), 'narratif.ambitions[].desc');
 
 /** Le récit que la campagne donne à une rangée de table tirée, par l'id stable de la rangée (`rangeesNommees`), unique dans la
  *  liste : l'hôte le dit quand le dé y tombe. MyEdO/game#7827 */
-export const recitDeRangeeSchema = structureDuDomaine(proseNommee(nommerChamps(z.strictObject({
+export const recitDeRangeeSchema = proseNommee(nommerChamps(z.strictObject({
   rangee: z.string().min(1, 'rangée vide.'),
-}), { rangee: { label: 'rangée', texte: { regime: 'technique' } } }), 'narratif.recits[].prose'), {
-  raison: 'le récit d’une rangée tirée, que seul le narratif du paquet compose', ticket: 7827,
-});
+}), { rangee: { label: 'rangée', texte: { regime: 'technique' } } }), 'narratif.recits[].prose');
 
 /** Métacaractères Markdown refusés dans un texte d'identité : il est substitué dans une prose AVANT son parse. */
 const METACARACTERES_MARKDOWN = /[\\`*_[\]<>#|~]/;
@@ -244,24 +226,22 @@ export const ouvertureSchema = proseNommee(nommerChamps(z.strictObject({
  *  l'atteint quitte seule la partie que d'autres joueurs continuent (MyEdO/game#5325). `when` évalué au contexte HORS COMBAT (`condCtx`),
  *  d'où le MÊME schéma borné que le `when` d'un lieu de carte (un kind non évaluable serait FAUX
  *  en silence : le chapitre ne se fermerait jamais, sans qu'aucune donnée ne soit fautive). */
-export const clotureSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const clotureSchema = nommerChamps(z.strictObject({
   id: z.string().min(1, 'id vide.'),
   when: conditionCondCtxSchema,
   pendantJours: z.number().positive().optional(),
   perdue: z.literal(true).optional(),
   titre: z.string().min(1, 'titre vide.'),
   sousTitre: sousTitreClotureSchema.optional(),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, when: { label: "condition" }, pendantJours: { label: "jours à tenir" }, perdue: { label: "fin perdue" }, titre: { label: "titre" , texte: { regime: "designation"} }, sousTitre: { label: "sous-titre" } }), {
-  raison: 'une fin de la campagne, que seul le narratif du paquet compose', ticket: 7432,
-});
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, when: { label: "condition" }, pendantJours: { label: "jours à tenir" }, perdue: { label: "fin perdue" }, titre: { label: "titre" , texte: { regime: "designation"} }, sousTitre: { label: "sous-titre" } });
 
 /** Pose la VALEUR `valeur` (id déclaré) de l'état de campagne ÉNUMÉRÉ `etat` (`narratif.etats`, #2539) —
  *  EDO 09 l.163. Forme et valeur contrôlées au chargement (`fautesDUsageDEtat`). */
-export const poserEtatSchema = nommerChamps(z.strictObject({ type: z.literal('poserEtat'), etat: z.string(), value: z.string() }), { type: { label: "type"  }, etat: { label: "état de campagne" , texte: { regime: "technique"} }, value: { label: "valeur" , texte: { regime: "technique"} } });
+export const poserEtatSchema = nommerChamps(z.strictObject({ type: z.literal('poserEtat'), etat: etatDeCampagneSchema, value: valeurDEtatSchema }), { type: { label: "type"  }, etat: { label: "état de campagne" , texte: { regime: "technique"} }, value: { label: "valeur" , texte: { regime: "technique"} } });
 
 /** Ouvre la DÉSIGNATION d'un héros vivant pour l'état de campagne `etat` de forme `heros` — choix du
  *  joueur, non annulable (EDO 16 l.17) ; `invite` = la prose que la modale affiche. */
-export const designerHerosSchema = proseNommee(nommerChamps(z.strictObject({ type: z.literal('designerHeros'), etat: z.string() }), { type: { label: "type"  }, etat: { label: "état de campagne" , texte: { regime: "technique"} } }), 'designerHeros.invite');
+export const designerHerosSchema = proseNommee(nommerChamps(z.strictObject({ type: z.literal('designerHeros'), etat: etatDeCampagneSchema }), { type: { label: "type"  }, etat: { label: "état de campagne" , texte: { regime: "technique"} } }), 'designerHeros.invite');
 
 /** Remet au joueur un document du narratif (#679) : `documentId` → `narratif.documents`, résolu au parse
  *  du projet (`refsNarrativesPendantes`, `./refs-narratives.ts`). */

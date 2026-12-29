@@ -4,7 +4,6 @@ import { texteDeLaFaute } from '../../../../engine/fauteDeDonnee';
 import { refusDuTermeDeBareme } from '../../../../engine/modeleDeProgression';
 import type { PosteDeRecompense } from '../../../../engine/modeleDeProgression';
 import { z } from 'zod';
-import { structureDuDomaine } from '../interne/domaine';
 import { ref, idDe } from '../ref';
 import { descendre } from '../descente';
 import { marquerProduit } from '../interne/produits';
@@ -46,9 +45,7 @@ export const termeBonusDe = nommerChamps(z.strictObject({ bonusOf: charKeySchema
 /** Le Maxi d'un Talent pris une fois par spécialisation ; `sum` borne ses prises, toutes spécialisations comprises, à la
  *  somme de ses Bonus. CRB 021 l.13 ; LDB 10 l.570 ; DPG 21 l.49, l.147-173 ;
  *  MDG 39 l.34-36 */
-export const maxiParSpecialisation = structureDuDomaine(nommerChamps(z.strictObject({ parSpecialisation: z.literal(1), sum: z.array(termeBonusDe).min(1).optional() }), { parSpecialisation: { label: 'Prises par spécialisation' }, sum: { label: 'somme' } }), {
-  raison: 'le Maxi « Specialisations only once each » n’appartient qu’à la fiche de Talent', ticket: 7376,
-});
+export const maxiParSpecialisation = nommerChamps(z.strictObject({ parSpecialisation: z.literal(1), sum: z.array(termeBonusDe).min(1).optional() }), { parSpecialisation: { label: 'Prises par spécialisation' }, sum: { label: 'somme' } });
 /** Le Maxi d'un Talent « Nombre de Sorts disponibles dans le Domaine de Magie du Chaos choisi » (`LDB 10 l.705`). */
 export const maxiSortsDuDomaine = nommerNoeud(z.literal('sortsDuDomaine'), { label: 'Sorts du Domaine' });
 

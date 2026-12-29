@@ -832,7 +832,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   },
   givePossession: {
     group: 'Récompenses', label: libelleEffet('givePossession'), icon: 'objet/divers',
-    make: (cat) => ({ type: 'givePossession', nature: 'bete', ref: { id: creatureSemee(cat), type: 'creature' } }),
+    make: (cat) => ({ type: 'givePossession', nature: 'bete', possession: { id: creatureSemee(cat), type: 'creature' } }),
     refusDOuverture: (e, s, porteurId) => refusSansHeros(s, porteurId, e.heroId) ?? (e.auLieu && positionDuGroupe(s) === null ? { motif: 'horsDesLieux' } : null),
     apply: (e, env) => {
       const owner = env.hero(e.heroId ?? env.porteurId);
@@ -845,7 +845,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         });
       }
       // La possession au choix se résout à la composition de l'Activité (`flowDeLActivite`).
-      const r = garanti(e.ref, 'givePossession', 'référence résolue avant la pose (`flowDeLActivite`)');
+      const r = garanti(e.possession, 'givePossession', 'possession résolue avant la pose (`flowDeLActivite`)');
       // Le `type` de la référence choisit la variante : un véhicule ou un navire, ou le vivant (`LivingRef`) de sa nature.
       const ici = positionDuGroupe(env.get());
       const location: PossessionLocation = e.auLieu && ici ? { kind: 'au-lieu', ref: { lieu: ici.lieu } } : { kind: 'avec-son-proprietaire' };
@@ -864,7 +864,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       env.get().ecrireAuJournal(entreeDeFait(owner, faitDePossession(owner, { possession: { id: uid, nom } }, 1)), env.porteurId);
     },
     // La bête ou le serviteur donné est une RÉFÉRENCE : sa fiche (monture de combat, `spawnEnemy`) s'y lit (#1882).
-    refs: (e, ctx) => (e.parmi ?? [e.ref]).flatMap((r): ReturnType<NonNullable<EffectHandler['refs']>> => {
+    refs: (e, ctx) => (e.parmi ?? [e.possession]).flatMap((r): ReturnType<NonNullable<EffectHandler['refs']>> => {
       if (!r || 'custom' in r) return [];
       switch (r.type) {
         case 'creature':

@@ -14,7 +14,7 @@ import { enumNomme } from '../../grammaire/valeurs/enums';
 import { formuleSansTirageSchema } from '../../grammaire/valeurs/formules';
 import { maisonSchema, sourceRefSchema } from '../../grammaire/valeurs/source';
 import { plageSchema } from '../../grammaire/valeurs/plages';
-import { castingNumberModSchema } from '../../grammaire/valeurs/incantation';
+import { castingNumberModSchema, magieDuChaosSchema } from '../../grammaire/valeurs/incantation';
 
 export const file = 'arcane-phenomena.json';
 export const famille = 'config';
@@ -36,8 +36,7 @@ const scope = nommerChamps(z.strictObject({
   domainsExcept: refs('domain', { min: 1 }).optional(),
   /** Les Vents dont le Test est celui de leur Focalisation. EDOC 098 l.48 */
   focalisation: refs('domain', { min: 1 }).optional(),
-  /** Magie du Chaos, du sort ou de son lanceur (`estMagieDuChaos`, `src/engine/combatFeatures/dispatch.ts`). */
-  chaosMagic: z.boolean().optional(),
+  chaosMagic: magieDuChaosSchema.optional(),
 
   dominantWinds: z.boolean().optional(),
 
@@ -143,7 +142,7 @@ const tableArcanique = tableTiree(
 
     domains: refs('domain', { min: 1 }).optional(),
 
-    chaosMagic: z.boolean().optional(),
+    chaosMagic: magieDuChaosSchema.optional(),
 
     maison: maisonSchema.optional(),
   }), {

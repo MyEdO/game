@@ -32,7 +32,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { listerArbre } from '../../scripts/guards/lib/lister.mjs';
-import { cheminsDeSchema } from '../../scripts/guards/lib/structuresLocales.mts';
+import { cheminsDeSchema } from '../../scripts/guards/lib/cheminsDeSchema.mts';
 import { SCHEMA_DEFS } from './schemas/_registry.generated';
 import { SCHEMA_DEFS_SCENES } from './schemas/_registry-scenes.generated';
 import { defDe, descendre, enfantsDe, ouverts } from './schemas/grammaire/descente';

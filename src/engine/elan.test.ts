@@ -12,9 +12,9 @@ import type { Composition } from '../data/schemas/catalogue/catalogue';
 /** Les deux règles du plafond d'Avantage (LDB 14 l.195-196), sous les choix `regles`. */
 const sous = (regles: Composition['regles'] = {}) => catalogueDeTest({
   'reglesOptionnelles.json': [
-    { type: 'reglesOptionnelles', id: 'combat-plafond-avantage', label: 'Plafond d’Avantage', ref: 'LDB 14 l.196',
+    { type: 'reglesOptionnelles', id: 'combat-plafond-avantage', label: 'Plafond d’Avantage', citation: 'LDB 14 l.196',
       group: 'Combat', kind: 'param', default: 10, min: 1, max: 20 },
-    { type: 'reglesOptionnelles', id: 'combat-plafond-avantage-bi', label: 'Plafond = Bonus d’Initiative', ref: 'LDB 14 l.195',
+    { type: 'reglesOptionnelles', id: 'combat-plafond-avantage-bi', label: 'Plafond = Bonus d’Initiative', citation: 'LDB 14 l.195',
       group: 'Combat', kind: 'flag', default: false },
   ],
   regles,

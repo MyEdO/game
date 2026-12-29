@@ -14,7 +14,6 @@
  */
 import { z } from 'zod';
 import { nommerChamps, nommerNoeud } from './meta';
-import { structureDuDomaine } from './interne/domaine';
 import { chaosAlignSchema, mutationKindSchema } from './valeurs/enums';
 import {
   idDe,
@@ -64,16 +63,16 @@ export function rangDeLEmplacement(emplacements: readonly object[], cible: RefAS
 }
 
 /** EDOC 095 l.13 */
-export const mutationALEntreeDeNiveauSchema = structureDuDomaine(nommerChamps(
+export const mutationALEntreeDeNiveauSchema = nommerChamps(
   z.strictObject({ chance: z.number().int().min(1).max(100), colonnes: z.partialRecord(mutationKindSchema, chaosAlignSchema).optional() }),
   { chance: { label: 'Chance (%)' }, colonnes: { label: 'Colonne du Tableau des mutations, par nature' } },
-), { raison: 'le risque de mutation d’une carrière à l’entrée de ses Niveaux, que seule la carrière déclare', ticket: 6002 });
+);
 
 /** Les seuls Sorts qu'une carrière laisse apprendre d'un Talent. CRB 071 l.289 */
-export const talentBorneSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const talentBorneSchema = nommerChamps(z.strictObject({
   talent: specRef('talent'),
   spells: refs('spell', { min: 1 }),
 }), {
   talent: { label: 'Talent' },
   spells: { label: 'Sorts', hint: 'Les seuls Sorts que le Talent ouvre' },
-}), { raison: 'les Sorts dont une carrière borne un Talent, que seule la carrière déclare', ticket: 7376 });
+});

@@ -338,7 +338,7 @@ describe('Registre des règles optionnelles — l’option VDM s’auto-rend dan
     expect(def!.group).toBe('Magie');
     expect(def!.kind).toBe('flag');
     expect(def!.default).toBe(false);
-    expect(def!.ref).toBe('VDM 10 l.5-7');
+    expect(def!.citation).toBe('VDM 10 l.5-7');
     expect(def!.label).toBeTruthy();
     expect(def!.hint).toBeTruthy();
   });

@@ -77,9 +77,9 @@ function etatAQuai(vessel: CampaignVessel, bourse: Money, mode: 'local' | 'invit
   };
 }
 
-/** Le groupe au lieu-port `A` (scène `port`) du catalogue `ref` (`MapPlace.port.ref`). */
+/** Le groupe au lieu-port `A` (scène `port`) du catalogue `ref` (`MapPlace.port.navalPort`). */
 const auPort = (ref: string): Partial<EtatDeJeu> => ({
-  worldMap: { id: 'm', label: 'Mer', places: [{ id: lieuDeTest('A'), label: 'Port', pos: { x: 0, y: 0 }, scene: { id: 'port' }, port: resolvePortRef({ ref }) }], routes: [] },
+  worldMap: { id: 'm', label: 'Mer', places: [{ id: lieuDeTest('A'), label: 'Port', pos: { x: 0, y: 0 }, scene: { id: 'port' }, port: resolvePortRef({ navalPort: { id: ref } }) }], routes: [] },
   ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('A') }),
 });
 
@@ -397,8 +397,8 @@ describe('#4214 — un geste à quai porte sur le navire à quai au lieu du grou
   const groupeADietershafen = (escale: string, vessel: Partial<CampaignVessel> = {}) => aQuai(navire({ escale: lieuDeTest(escale), ...vessel }), riche, 'local', {
     worldMap: {
       id: 'm', label: 'Mer', routes: [], places: [
-        { id: lieuDeTest('S'), label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'salzenmund' }, port: resolvePortRef({ ref: 'salzenmund' }) },
-        { id: lieuDeTest('D'), label: 'Dietershafen', pos: { x: 1, y: 0 }, scene: { id: 'port' }, port: resolvePortRef({ ref: 'dietershafen' }) },
+        { id: lieuDeTest('S'), label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'salzenmund' }, port: resolvePortRef({ navalPort: { id: 'salzenmund' } }) },
+        { id: lieuDeTest('D'), label: 'Dietershafen', pos: { x: 1, y: 0 }, scene: { id: 'port' }, port: resolvePortRef({ navalPort: { id: 'dietershafen' } }) },
       ],
     },
     ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('D') }),

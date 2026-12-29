@@ -65,7 +65,6 @@ const doc = document(
           .optional(),
         /** Écluse : posée par le nombre d'écluses de sa route (`MapRoute.ecluses`), jamais par un tirage. */
         ecluse: ecluseSchema.optional(),
-        ref: z.string(),
         source: sourceRefSchema,
         maison: maisonSchema.optional(),
       }), {
@@ -81,7 +80,6 @@ const doc = document(
         clear: { label: 'Dégagement' },
         onHit: { label: 'À l’impact' },
         ecluse: { label: 'Écluse' },
-        ref: { label: 'Référence' },
         source: { label: 'Source' },
         maison: { label: 'arbitrage maison' },
       }),

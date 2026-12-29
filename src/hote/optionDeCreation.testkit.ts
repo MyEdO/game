@@ -33,7 +33,7 @@ export const JAUGE = 'yenlui';
 export const REGLE = 'regle-des-options-de-test';
 export const REGLE_DU_DON_LIBRE = 'regle-du-don-libre-de-test';
 
-const regle = (id: string) => ({ id, type: 'reglesOptionnelles', label: id, ref: 'DPG 19 l.95', source: SOURCE, group: 'Création', kind: 'flag', default: false });
+const regle = (id: string) => ({ id, type: 'reglesOptionnelles', label: id, citation: 'DPG 19 l.95', source: SOURCE, group: 'Création', kind: 'flag', default: false });
 const duGroupe = (id: string) => ({ kind: 'has', who: 'target', what: 'group', ref: { id } });
 const semaine = (op: '>' | '<', value: number, sign: 1 | -1, label: string) => [{
   trigger: 'onHorloge', tousLes: { semaines: 1 }, on: 'soi',

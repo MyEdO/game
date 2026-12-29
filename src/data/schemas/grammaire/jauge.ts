@@ -2,7 +2,6 @@
 import { z } from 'zod';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { nommerChamps } from './meta';
-import { structureDuDomaine } from './interne/domaine';
 import { raffinementDeCatalogue, ref } from './ref';
 import { enumNomme } from './valeurs/enums';
 import { sourceRefSchema } from './valeurs/source';
@@ -73,13 +72,11 @@ export const caractereDeChefSchema = enumNomme({ devoir: 'Par devoir', ambition:
 export type CaractereDeChef = z.output<typeof caractereDeChefSchema>;
 
 /** Un constat fait à un lieu ou d'un chef, et le facteur qu'il suscite ; `caractere` : chez les seuls chefs de ce caractère. EERC 108 l.5-39 ; MyEdO/game#7711 */
-export const circonstanceDeJaugeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const circonstanceDeJaugeSchema = nommerChamps(z.strictObject({
   fait: constatDeJaugeSchema,
   caractere: caractereDeChefSchema.optional(),
   facteur: ref(z.string().min(1)),
-}), { fait: { label: 'Constat' }, caractere: { label: 'Caractère', hint: 'Présent : le constat ne vaut que pour un chef de ce caractère' }, facteur: { label: 'Facteur', texte: { regime: 'technique' } } }), {
-  raison: 'ce qu’un lieu ou un chef fait à une jauge : seul le catalogue des jauges (`jauges.json`) le dit', ticket: 7672,
-});
+}), { fait: { label: 'Constat' }, caractere: { label: 'Caractère', hint: 'Présent : le constat ne vaut que pour un chef de ce caractère' }, facteur: { label: 'Facteur', texte: { regime: 'technique' } } });
 
 /** Un facteur désigné, l'un de ceux d'une jauge : le formulaire d'une op `jauge` les offre au point (`noeudDuChampAuPoint`). */
 export const facteurDeLaJaugeSchema = ref(z.string().min(1));
@@ -100,7 +97,7 @@ export const facteurDuneJaugeDeLieuSchema = nommerChamps(z.strictObject({
 })), { jauge: { label: 'Jauge du lieu' }, facteur: { label: 'Facteur', texte: { regime: 'technique' } } });
 
 /** MDG 78 l.28, MDG 79 l.11, l.50 */
-export const humeurLueSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const humeurLueSchema = nommerChamps(z.strictObject({
   jauge: ref('jauge', undefined, 'navire'),
   modDePort: z.number(),
   source: sourceRefSchema,
@@ -108,4 +105,4 @@ export const humeurLueSchema = structureDuDomaine(nommerChamps(z.strictObject({
   jauge: { label: 'Jauge lue' },
   modDePort: { label: 'Modificateur d’événement au port' },
   source: { label: 'Source' },
-}), { raison: 'la jauge que lisent ensemble les trois tables de mer : seul `sea-events.json` les porte', ticket: 7488 });
+});

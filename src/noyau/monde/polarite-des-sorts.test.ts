@@ -30,7 +30,7 @@ const CAT = catalogueDeTest({
   'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT, {
     id: 'priere-repetee-peche', type: 'reglesOptionnelles', label: 'Prière répétée du test',
-    ref: 'LDB 41 l.17', group: 'Prières', kind: 'param', default: 1, min: 0, max: 3,
+    citation: 'LDB 41 l.17', group: 'Prières', kind: 'param', default: 1, min: 0, max: 3,
   }],
   'etats.json': [...ETATS_DU_COMBAT, ...LIVRE_DE_LA_PSYCHOLOGIE['etats.json']],
   'traits.json': [

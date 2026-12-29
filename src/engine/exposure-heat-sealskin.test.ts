@@ -80,7 +80,7 @@ describe('peau de phoque — +1 DR aux Tests de Résistance contre le froid (MDG
 
 describe('valeurs maison de l’Exposition, lues au catalogue reçu (LDB 18 l.326 ; LDB 65 l.44)', () => {
   const parametre = (id: 'exposition-sans-manteau' | 'exposition-tests-nuit-difficile' | 'exposition-tests-nuit-extreme', valeur: number) =>
-    ({ id, type: 'reglesOptionnelles' as const, label: id, ref: 'LDB 18 l.326', group: 'Voyage', kind: 'param' as const, default: valeur, min: 0, max: 30 });
+    ({ id, type: 'reglesOptionnelles' as const, label: id, citation: 'LDB 18 l.326', group: 'Voyage', kind: 'param' as const, default: valeur, min: 0, max: 30 });
   const sous = catalogueDExposition({ 'reglesOptionnelles.json': [
     ...LIVRE_D_EXPOSITION['reglesOptionnelles.json'].filter((r) => r.id !== 'exposition-sans-manteau'),
     parametre('exposition-sans-manteau', 25), parametre('exposition-tests-nuit-difficile', 3), parametre('exposition-tests-nuit-extreme', 7),

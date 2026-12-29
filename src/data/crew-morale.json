@@ -34,7 +34,7 @@
   ],
   "circonstances": [
     {
-      "fait": {
+      "constatDuBord": {
         "vivreSeul": {
           "id": "nourriture-courses-journee"
         }
@@ -44,7 +44,7 @@
       }
     },
     {
-      "fait": {
+      "constatDuBord": {
         "vivreSeul": {
           "id": "ration-biscuits-de-mer"
         }
@@ -54,37 +54,37 @@
       }
     },
     {
-      "fait": "maladie",
+      "constatDuBord": "maladie",
       "facteur": {
         "id": "maladie-fait-rage"
       }
     },
     {
-      "fait": "manqueDeBras",
+      "constatDuBord": "manqueDeBras",
       "facteur": {
         "id": "manque-de-bras"
       }
     },
     {
-      "fait": "disette",
+      "constatDuBord": "disette",
       "facteur": {
         "id": "nourriture-insuffisante"
       }
     },
     {
-      "fait": "famine",
+      "constatDuBord": "famine",
       "facteur": {
         "id": "famine"
       }
     },
     {
-      "fait": "relacheAccordee",
+      "constatDuBord": "relacheAccordee",
       "facteur": {
         "id": "relache-a-terre-accordee"
       }
     },
     {
-      "fait": "relacheRefusee",
+      "constatDuBord": "relacheRefusee",
       "facteur": {
         "id": "relache-a-terre-refusee"
       }

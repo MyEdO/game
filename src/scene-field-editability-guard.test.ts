@@ -114,8 +114,8 @@ describe('#841 — chaque champ du document de scène a un chemin d’écriture 
     const ecrits = champsEcritsDans(ROOT, perimetre(), RACINES.scene, 'src/noyau/mapSpec.ts');
     for (const field of ['tiles', 'area', 'id', 'label', 'z']) expect(ecrits, `SceneEffectZone.${field} sans écrivain de pipeline`).toContain(`SceneEffectZone.${field}`);
     // Le littéral IMBRIQUÉ dans ce même retour de callback est crédité aussi — mais seulement sur le
-    // membre d'union réellement écrit (`kind: 'rect'`), jamais sur `disc`.
-    expect(ecrits).toContain('SceneEffectZone.area.w');
+    // membre d'union réellement écrit (`kind: 'rect'`, dont les cases sont `rectDeCasesSchema`), jamais sur `disc`.
+    expect(ecrits).toContain('RectDeCases.w');
     expect(ecrits).not.toContain('SceneEffectZone.area.radius');
   });
 
@@ -481,13 +481,13 @@ export const tracerCalque = () => {
       'Scene.reliefDefaults.ramp', // clé LITTÉRALE d'un type mappé, sans déclaration de propriété
       'Dialogue.nodes',
       'DialogueNode.choix',
-      // Feuille PARTAGÉE d'un AUTRE module (`grammaire/valeurs/monnaie.ts`, `moneyPartialSchema`) que le document
+      // Feuille PARTAGÉE d'un AUTRE module (`grammaire/valeurs/monnaie.ts`, `moneySchema`) que le document
       // COMPOSE : elle n'entre que par l'inclusion par IDENTITÉ — une frontière posée sur le MODULE
       // perdait les 3 champs de coût d'un choix de dialogue (239 → 236, cf. le test d'identité).
-      'MoneyPartial.gold',
-      // `Rect` est déclaré DANS le document (`rectSchema`, `defs-scenes/scene.ts`) : il ne doit rien à l'inclusion
-      // par identité — `Trigger.rect.*` → `Rect.*` relève du NOMMAGE du porteur rendu par `z.infer`.
-      'Rect.z',
+      'Money.gold',
+      // L'étage d'un rectangle est déclaré DANS le document (`rectSchema`, `defs-scenes/scene.ts`) : il ne doit rien
+      // à l'inclusion par identité — `Trigger.rect.*` → `RectDeCases.*` relève du NOMMAGE du porteur rendu par `z.infer`.
+      'RectDeCases.z',
       'EncounterDef.victoryCondition',
       'EncounterMember.ridesEntityId',
       'WallClimb.requiresGrimpeur',
@@ -708,7 +708,7 @@ export interface Scene { id: string; walls: (typeof murSchema)['sortie'][]; voc:
         expect(horsModules.map((r) => r.id)).toEqual(expect.arrayContaining([
           'AjustementsDArme.ajusteeAuPorteur', 'Calage.x', 'CharStats.B', 'Couleurs.cheveux', 'Scene.startMessage.adapteDe',
         ]));
-        expect(parModule.some((r) => r.id === 'Rect.z')).toBe(true);
+        expect(parModule.some((r) => r.id === 'RectDeCases.z')).toBe(true);
       }
     }
   });

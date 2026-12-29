@@ -1,7 +1,6 @@
 import { nommerChamps, nommerNoeud, libelleDeValeur } from '../meta';
 import { tableTotale } from '../../../../lib/tableTotale';
 import { z } from 'zod';
-import { structureDuDomaine } from '../interne/domaine';
 import { CHAR_LABELS } from '../../../../engine/types';
 import { marquerProduit } from '../interne/produits';
 import { enumNomme } from './enums';
@@ -29,6 +28,9 @@ export const caracteristiqueChiffreeSchema = nommerChamps(
  */
 export const charStatKeySchema = enumNomme({ ...CHAR_LABELS, M: 'Mouvement', B: 'Blessures' });
 
+/** Une valeur d'un profil chiffré. */
+export const valeurDeProfilSchema = z.number();
+
 /**
  * Un PROFIL chiffré (`CustomStatblock.char`, `Creature.char`) : clés FERMÉES sur `charStatKeySchema`,
  * chacune facultative. Écrit en objet à champs optionnels, jamais en `z.record` : `z.record(z.enum, …)`
@@ -54,7 +56,7 @@ export const sizeCategorySchema = enumNomme({
 
 /** La VALEUR en PX d'une entrée à Indice : sa `base`, et `parPoint` par point d'Indice (`valeurDuCombattant`,
  *  `noyau/valeurDuCombattant.ts`). MyEdO/game#6609 */
-export const valeurParIndiceSchema = structureDuDomaine(nommerChamps(z.strictObject({ base: z.number().int(), parPoint: z.number().int().optional() }), {
+export const valeurParIndiceSchema = nommerChamps(z.strictObject({ base: z.number().int(), parPoint: z.number().int().optional() }), {
   base: { label: 'Base', hint: 'PX de l’entrée portée' },
   parPoint: { label: 'Par point d’Indice', hint: 'PX ajoutés par point d’Indice, au-delà du Bonus de Force pour un Indice BF inclus ; négatif quand un Indice plus bas vaut plus' },
-}), { raison: 'la valeur d’un Trait : seuls les Traits portent un Indice qui se chiffre en PX', ticket: 6609 });
+});

@@ -1,6 +1,5 @@
 import { nommerChamps, nommerNoeud } from '../meta';
 import { z } from 'zod';
-import { structureDuDomaine } from '../interne/domaine';
 import { idDe, refs } from '../ref';
 import { marquerProduit } from '../interne/produits';
 import { enumNomme } from './enums';
@@ -36,7 +35,7 @@ export const seuilsDesDomainesSchema = nommerChamps(z.strictObject({ spells: z.n
  *  que vaut chaque Sort obtenu ; `domaineSombreSeul` : un Domaine sombre s'apprend sans autre Domaine ; `domaineSuivant` :
  *  ce qu'un nouveau Domaine exige du précédent.
  *  LDB 10 l.625, l.681-687, l.705-709, l.715 ; LDB 46 l.180 ; CRB 021 l.31-35, l.115-121, l.346, l.466, l.744 ; CRB 070 l.159 */
-export const apprentissageDesSortsSchema = z.lazy(() => structureDuDomaine(nommerChamps(z.strictObject({
+export const apprentissageDesSortsSchema = z.lazy(() => nommerChamps(z.strictObject({
   offerts: nombreOuBonus,
   cout: z.number().int().min(0),
   pas: z.number().int().min(0),
@@ -58,11 +57,13 @@ export const apprentissageDesSortsSchema = z.lazy(() => structureDuDomaine(nomme
   corruption: { label: 'Corruption par Sort' },
   domaineSombreSeul: { label: 'Domaine sombre sans autre Domaine' },
   domaineSuivant: { label: 'Pour un Domaine de plus' },
-}), { raison: 'le barème d’apprentissage des Sorts d’un Talent : seules les capacités de combat le composent', ticket: 7376 }));
+}));
 
 /** Le lancement qu'un Talent ouvre en Action gratuite, contre le Momentum : le NI le plus haut qu'il admet. CRB 021 l.728 */
-export const incantationLibreSchema = structureDuDomaine(nommerChamps(z.strictObject({ niMax: z.number().int().min(0) }), { niMax: { label: 'NI le plus haut' } }),
-  { raison: 'le lancement en Action gratuite d’un Talent : seules les capacités de combat le composent', ticket: 7376 });
+export const incantationLibreSchema = nommerChamps(z.strictObject({ niMax: z.number().int().min(0) }), { niMax: { label: 'NI le plus haut' } });
+
+/** Magie du Chaos, du sort ou de son lanceur (`estMagieDuChaos`, `src/engine/combatFeatures/dispatch.ts`). */
+export const magieDuChaosSchema = z.boolean();
 
 /**
  * `CastingNumberMod` (`src/engine/castingNumber.ts`) — modificateur de NIVEAU D'INCANTATION porté
@@ -80,7 +81,7 @@ export const castingNumberModDe = <D extends z.ZodType<string, string>>(domaine:
       .strictObject({
         domains: z.array(domaine).min(1).optional(),
         domainsExcept: refs('domain', { min: 1 }).optional(),
-        chaosMagic: z.boolean().optional(),
+        chaosMagic: magieDuChaosSchema.optional(),
         commun: z.literal(true).optional(),
         spellIds: refs('spell', { min: 1 }).optional(),
         kinds: z.array(z.enum(['sort', 'rituel'])).min(1).optional(),

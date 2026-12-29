@@ -694,9 +694,9 @@ Le LDB 16 exprime toutes les durées en Rounds. Plusieurs sources introduisent d
 - Sur 6-9 : gain d'**1 État Sonné** pendant l'heure qui suit.
 - Sur 10 : gain de **+1 État Sonné** pendant 1d10 heures.
 
-> « 3-5 endormi mais pas reposé. Vous gagnez 1 État _Inconscient_ pendant l'heure suivante et 1 État _Exténué_ pendant les 1d10 heures suivantes. » — `EDO 81 l.29`
+> 3-5 : « Sommeil agité : vous vous tournez et vous retournez, endormi mais pas reposé. Vous gagnez 1 État Inconscient pendant l'heure suivante et 1 État Exténué pendant les 1d10 heures suivantes. » — `EDO 81 l.32`
 
-> « 6-9 déformées, vous gagnez un État _Sonné_ pendant l'heure qui suit. » — `EDO 81 l.32`
+> 6-9 : « Confusion : en proie à des visions étranges et déformées, vous gagnez un État Sonné pendant l'heure qui suit. » — `EDO 81 l.33`
 
 **LDB 46 (Règles magiques) — Imparfaites (contrecoups mineurs d100)** :
 - **16-20 Cérumen** : **État Assourdi** qui ne peut être retiré que lorsque quelqu'un nettoie les oreilles via un Test de Guérison réussi. Retrait conditionnel (compétence tierce, non par Test propre). `LDB 46 l.38`
@@ -743,7 +743,7 @@ Le LDB 16 exprime toutes les durées en Rounds. Plusieurs sources introduisent d
 - **131-135** : gain de **1 + (Points de Péché) États Hémorragique chaque matin** jusqu'à accomplissement d'une Pénitence (durée indéfinie/permanente jusqu'à condition remplie). `LDB 40 l.82`
 
 **Sources RAW** :
-- `EDO 81 l.29-36` — délire : durées en heures pour Inconscient, Exténué, Sonné
+- `EDO 81 l.29-34` — délire : durées en heures pour Inconscient, Exténué, Sonné
 - `LDB 46 l.38` — Imparfaites Cérumen : Assourdi non retirable sans Guérison tierce
 - `LDB 46 l.41-42` — Imparfaites Rupture (1d10 Hémorragique) + Secousse spirituelle (À Terre)
 - `LDB 46 l.45-46` — Imparfaites Tenue indisciplinée : Enchevêtré/Empêtré Force 1d10×5

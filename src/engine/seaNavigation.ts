@@ -120,7 +120,7 @@ export function weeklyFoulingLevel(level: number, success: boolean, cat: Catalog
 
 // ── Orientation : Repères & Changement de cap (MDG 64 l.3-27) ────────────────────────────────────────
 
-export type OrientationOutcome = FicheDeNavigation['orientation']['reperes'][number]['issue'];
+export type OrientationOutcome = FicheDeNavigation['orientation']['reperes'][number]['tenueDuCap'];
 
 export interface OrientationResult {
   outcome: OrientationOutcome;
@@ -137,8 +137,8 @@ export interface OrientationResult {
 export function orientationOutcome(dr: number, minorDriftBefore: boolean, cat: Catalogue = catalogueDuProcessus()): OrientationResult {
   const seaNavigation = navigationMaritime(cat);
   const row = findTableEntry(tables(seaNavigation).reperes, dr);
-  const changeDeCap = row.issue === 'derive' || row.issue === 'derive-majeure' || (row.issue === 'derive-mineure' && minorDriftBefore);
-  return { outcome: row.issue, desc: garanti(row.desc, row.issue, 'texte du repère matérialisé'), changeDeCap, courseChangeBonus: row.issue === 'derive-majeure' ? seaNavigation.orientation.bonusDeDeriveMajeure : 0 };
+  const changeDeCap = row.tenueDuCap === 'derive' || row.tenueDuCap === 'derive-majeure' || (row.tenueDuCap === 'derive-mineure' && minorDriftBefore);
+  return { outcome: row.tenueDuCap, desc: garanti(row.desc, row.tenueDuCap, 'texte du repère matérialisé'), changeDeCap, courseChangeBonus: row.tenueDuCap === 'derive-majeure' ? seaNavigation.orientation.bonusDeDeriveMajeure : 0 };
 }
 
 /** Une zone de mer de la fiche de navigation. SWC 02 l.35-67 */

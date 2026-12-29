@@ -6,8 +6,7 @@ import { metaDesChamps, nommerChamps } from './meta';
 import { z } from 'zod';
 import { enumNomme } from './valeurs/enums';
 import { maisonSchema, sourceRefSchema } from './valeurs/source';
-import { ouReserve, palierSchema, plageEntiereSchema } from './valeurs/plages';
-import { structureDuDomaine } from './interne/domaine';
+import { bornesDuDomaine, ouReserve, palierSchema, plageSchema } from './valeurs/plages';
 import { refuserSansProvenance } from './document';
 import { marquerCollection, marqueDeRecord } from './collection-cle';
 import { idDe, ref, refs, type PorteeLocale } from './ref';
@@ -29,11 +28,10 @@ export const travelModeSchema = ouReserve(idDe('vehicle', undefined, { nue: true
 
 /** Mode d'un véhicule terrestre : ce qui le tire ou le porte, de combien à combien, et la part de son Encombrement et de sa
  *  charge qui pèse à ses porteurs ou à ses bêtes. EDOC 044 l.50-68 ; SWC 05 l.13 */
-export const tractionSchema = structureDuDomaine(nommerChamps(
-  z.strictObject({ ...plageEntiereSchema.shape, par: enumNomme({ animaux: 'Animaux', porteurs: 'Porteurs' }), part: z.number().positive().max(1) })
-    .refine((x) => x.min >= 1 && x.min <= x.max, { path: ['max'], message: 'le maximum est sous le minimum' }),
-  { ...metaDesChamps(plageEntiereSchema, { exigees: true }), par: { label: 'tiré ou porté par' }, part: { label: 'part du poids portée ou tirée' } },
-), { raison: 'le Mode de la table des véhicules : seul un véhicule le déclare', ticket: 7196 });
+export const tractionSchema = nommerChamps(
+  z.strictObject({ ...plageSchema.shape, par: enumNomme({ animaux: 'Animaux', porteurs: 'Porteurs' }), part: z.number().positive().max(1) }).superRefine(bornesDuDomaine({ entier: true, min: 1 })),
+  { ...metaDesChamps(plageSchema, { exigees: true }), par: { label: 'tiré ou porté par' }, part: { label: 'part du poids portée ou tirée' } },
+);
 
 /** Prix d'un passage par classe du véhicule (`vehicles.json` `travel.classes[].id`), en sous par passager. */
 const prixParClasseSchema = marquerCollection(z.partialRecord(z.string(), z.number().int().min(0)), marqueDeRecord());

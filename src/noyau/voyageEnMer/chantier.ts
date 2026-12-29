@@ -112,7 +112,7 @@ export function portCareenVessel(get: Get, set: Set): EntreeDuJournal[] {
 
 /** Devis de POSE d'une Amélioration navale (MDG 56 l.3-170 ; MSRC 39 l.21-25, l.53-131) : coût et poids
  *  (`installCost`), durée en jours (`duree`, tirée à la porte), et refus (`null` : la pose passe) contre les bourses
- *  de `porteurs` (`refusDesPorteurs`) et le port `portRef` (`MapPlace.port.ref`, `naval-ports.json`). SOURCE UNIQUE de
+ *  de `porteurs` (`refusDesPorteurs`) et le port `portRef` (`MapPlace.port.navalPort`, `naval-ports.json`). SOURCE UNIQUE de
  *  `installerLAmelioration` et de l'écran du port. PUR. MDG 79 l.173 ; MDG 56 l.37 */
 export type DevisDAmelioration = { traitId: string; label: PlayerText; enc: number | null; modele?: string } & ({ refus: null; gold: number; duree: Formula } | { refus: RaisonDuRefus; gold: number | null; duree: Formula | null });
 
@@ -174,7 +174,7 @@ export function installerLAmelioration(get: Get, set: Set, traitId: string, unit
   const ici = lieuDuGroupe(s);
   const port = ici && portDuLieu(ici, conditionCtxDe(s));
   const refusDuQuai = port ? refusAQuai(s) : refusDeGesteAQuai(s);
-  const devis = devisDAmelioration(vessel, traitId, units, porteursDeLaCotisation(s), refusDuQuai, port?.ref, get().catalogue, modele);
+  const devis = devisDAmelioration(vessel, traitId, units, porteursDeLaCotisation(s), refusDuQuai, port?.navalPort?.id, get().catalogue, modele);
   if (devis.refus !== null) { refuserGeste(get, set, devis.refus); return; }
   const navire = garanti(vessel, 'vessel', 'navire du devis d’Amélioration');
   const { gold, label } = devis;

@@ -19,7 +19,7 @@ const catalogue = catalogueDeTest({
   ],
   'reglesOptionnelles.json': [{
     id: TAVERN_FAST_RULE, type: 'reglesOptionnelles', label: 'Jeux rapides',
-    ref: 'NADJ 54 l.9-11', source: sourceNadj, group: 'Activités', kind: 'flag', default: false,
+    citation: 'NADJ 54 l.9-11', source: sourceNadj, group: 'Activités', kind: 'flag', default: false,
   }],
 });
 const catalogueRapide = catalogueDeTest({ ...livreDe(catalogue), regles: { [TAVERN_FAST_RULE]: true } });

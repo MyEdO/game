@@ -1,4 +1,3 @@
-import { metaDesChamps, nommerNoeud } from '../../grammaire/meta';
 /** LDB 19 l.76-81 ; ADE II 08 l.71-76 ; NADJ 53 l.5 */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
@@ -10,14 +9,9 @@ import { raffinementDeCatalogue, ref } from '../../grammaire/ref';
 export const file = 'mutation-nature.json';
 export const famille = 'entite';
 
-const plage = metaDesChamps(plageSchema, { exigees: true });
-
 /** Une rangée du tableau : le Tableau de Corruption de la nature qu'elle tire (`physique`, `mentale`), à sa
  *  fourchette. LDB 19 l.83 */
-export const rangee = ref('mutationTable', {
-  min: nommerNoeud(z.number(), { nom: plage.min.label }),
-  max: nommerNoeud(z.number(), { nom: plage.max.label }),
-});
+export const rangee = ref('mutationTable', plageSchema.shape);
 
 type Document = { id: string; race: { id: string }; die: DiceSpec; entries: z.output<typeof rangee>[] };
 

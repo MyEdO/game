@@ -101,7 +101,7 @@ export const TYPES = {
   carrieresAleatoires: { espace: 'carrieres-aleatoires.json', catalogue: 'colonnes du Tableau des Classes et Carrières aléatoires' },
   talentsAleatoires: { espace: 'talents-aleatoires.json', catalogue: 'tables de Talents aléatoires' },
   navalTrait: { espace: 'naval-traits.json', catalogue: 'traits navals' },
-  // PORT du catalogue naval : `MapPlace.port.ref` résout AU PARSE, toutes les réfs mortes nommées.
+  // PORT du catalogue naval : `MapPlace.port.navalPort` résout AU PARSE, toutes les réfs mortes nommées.
   navalPort: { espace: 'naval-ports.json', catalogue: 'ports' },
   station: { espace: 'stations.json', catalogue: 'stations à bord' },
   crewRole: { espace: 'crew-roles.json', catalogue: 'rôles d’équipage' },
@@ -1271,6 +1271,11 @@ export function declarationDeRefASpecialisation(noeud: unknown): { type: TypeEnt
   return type && { type, regime: produit.role as RegimeDeSpec, extra: Object.keys(produit.clesDExtra) };
 }
 
+/** La spécialisation que désigne une référence. */
+export const specDesigneeSchema = z.string().min(1);
+/** L'emplacement de spécialisation qu'une référence laisse au choix. */
+const specAuChoix = z.union([nommerNoeud(z.literal(true), { label: 'spécialisation au choix' }), nommerNoeud(z.array(z.string().min(1)), { label: 'spécialisation parmi' }), nommerNoeud(z.literal('toutes'), { label: 'toutes les spécialisations' })]);
+
 /** Nœud `{ id, spec?, choix?, …extra }` + validation de la spécialisation, au `regime` du porteur. */
 function noeudASpecialisation<T extends TypeEntite>(
   type: T,
@@ -1290,8 +1295,8 @@ function noeudASpecialisation<T extends TypeEntite>(
   };
   const champs = {
     id: feuille,
-    spec: z.string().min(1).optional(),
-    choix: z.union([nommerNoeud(z.literal(true), { label: 'spécialisation au choix' }), nommerNoeud(z.array(z.string().min(1)), { label: 'spécialisation parmi' }), nommerNoeud(z.literal('toutes'), { label: 'toutes les spécialisations' })]).optional(),
+    spec: specDesigneeSchema.optional(),
+    choix: specAuChoix.optional(),
     ...((extra ?? {}) as Record<string, z.ZodType>),
   };
   const { choix: _choix, ...designe } = champs;

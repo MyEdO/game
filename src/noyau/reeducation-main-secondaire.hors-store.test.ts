@@ -22,8 +22,8 @@ function catalogue(coeur: '4e' | '5e', aa = false, perLevel = 0) {
     'sizes.json': TAILLES_DU_BANC,
     'reglesOptionnelles.json': [
       ...REGLES_DES_FLUX,
-      { type: 'reglesOptionnelles', id: 'progression-mentor', label: 'Mentor', ref: 'LDB 07 l.89', group: 'Progression', kind: 'flag', default: false },
-      { type: 'reglesOptionnelles', id: 'progression-saut-de-niveau', label: 'Saut de niveau', ref: 'LDB 07 l.140', group: 'Progression', kind: 'flag', default: false },
+      { type: 'reglesOptionnelles', id: 'progression-mentor', label: 'Mentor', citation: 'LDB 07 l.89', group: 'Progression', kind: 'flag', default: false },
+      { type: 'reglesOptionnelles', id: 'progression-saut-de-niveau', label: 'Saut de niveau', citation: 'LDB 07 l.140', group: 'Progression', kind: 'flag', default: false },
     ],
     'regles.json': [{
       id: 'main-secondaire', type: 'regles', label: 'Malus de test', desc: '', source,

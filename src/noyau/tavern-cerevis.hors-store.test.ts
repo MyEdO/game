@@ -514,8 +514,8 @@ describe('C20 — un joueur SOUS LA TABLE arrête la partie avant terme : l’ar
     'etats.json': [{ type: 'etats', id: ARRET, label: 'Inconscient (fixture)', marqueCouleur: '#779966', source }],
     'skills.json': [{ type: 'skills', id: 'pari', label: 'Pari (fixture)', acces: 'base', characteristic: 'intelligence', source }],
     'reglesOptionnelles.json': [...REGLES_DES_FLUX,
-      { id: 'jeux-de-taverne', type: 'reglesOptionnelles', label: 'Jeux de taverne', source, ref: 'NADJ 54 l.9', group: 'Activités', kind: 'flag', default: true },
-      { id: 'jeux-de-taverne-rapides', type: 'reglesOptionnelles', label: 'Jeux de taverne rapides', source, ref: 'NADJ 54 l.9-11', group: 'Activités', kind: 'flag', default: false },
+      { id: 'jeux-de-taverne', type: 'reglesOptionnelles', label: 'Jeux de taverne', source, citation: 'NADJ 54 l.9', group: 'Activités', kind: 'flag', default: true },
+      { id: 'jeux-de-taverne-rapides', type: 'reglesOptionnelles', label: 'Jeux de taverne rapides', source, citation: 'NADJ 54 l.9-11', group: 'Activités', kind: 'flag', default: false },
     ],
   });
 

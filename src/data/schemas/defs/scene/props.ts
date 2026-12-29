@@ -1,4 +1,4 @@
-import { nommerChamps } from '../../grammaire/meta';
+import { metaDesChamps, nommerChamps } from '../../grammaire/meta';
 /**
  * Schéma de `props.json` — accessoires de scène : couche sémantique (solidité/opacité/couvert/lumière),
  * recette VOLUMIQUE locale, REQUISE (#3198, d'où les cases du décor se dérivent) et places assises. Les sous-schémas sont des exports
@@ -29,7 +29,7 @@ export const famille = 'entite';
  *  `z.strictObject` : une recette qui porterait encore `x`/`y`/`h` (cases) n'entre pas — c'est le
  *  verrou d'unité, il n'a PAS d'alias. */
 export const propPoint3Schema = nommerChamps(z.strictObject({ xM: z.number().finite(), yM: z.number().finite(), hM: z.number().finite() }), { xM: { label: 'Abscisse (m)' }, yM: { label: 'Ordonnée (m)' }, hM: { label: 'Hauteur en mètres' } });
-export const propSize3Schema = nommerChamps(z.strictObject({ xM: z.number().finite(), yM: z.number().finite(), hM: z.number().finite() }), { xM: { label: 'Abscisse (m)' }, yM: { label: 'Ordonnée (m)' }, hM: { label: 'Hauteur en mètres' } });
+export const propSize3Schema = nommerChamps(z.strictObject(propPoint3Schema.shape), metaDesChamps(propPoint3Schema, { exigees: true }));
 
 /** FOYER d'un décor qui éclaire (`PropPrimitive.emet`, `src/data/schemas/props.types.ts`). `true` SEUL est
  *  admis, comme au type : un `emet: false` dirait l'absence en une seconde graphie. Le CARDINAL (une

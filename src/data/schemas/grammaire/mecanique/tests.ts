@@ -7,7 +7,6 @@ import { proseNommee } from '../prose';
 import { ptSchema } from '../../defs-scenes/communs';
 import { listeSansCle } from '../liste-sans-cle';
 import { marquerProduit } from '../interne/produits';
-import { structureDuDomaine } from '../interne/domaine';
 import { categorieAPool, trousDeLEnjeu } from '../../catalogue/enjeux';
 import { participantsHorsDeLeurTest } from '../../../../engine/flowCore';
 import type { Flow, FlowTestNode } from '../../../../engine/flowCore';
@@ -132,7 +131,7 @@ export const champsDePorteeDuTest = {
  *  ou un allié de son camp qui le voit ajoute son Niveau au DR de son premier Test de la Caractéristique `niveauAuDR`
  *  réussi du Round, le plus haut porteur en vue seul (LDB 10 l.1085). */
 export const chefDeGuerreSchema = z.discriminatedUnion('kind', [
-  structureDuDomaine(variante('Psychologie résistée', nommerChamps(z.strictObject({
+  variante('Psychologie résistée', nommerChamps(z.strictObject({
     kind: z.literal('resiste'),
     resiste: ref('psychology'),
     valideSi: conditionSurLaVue('Chef de guerre'),
@@ -140,20 +139,20 @@ export const chefDeGuerreSchema = z.discriminatedUnion('kind', [
     kind: { label: 'type' },
     resiste: { label: 'Psychologie résistée' },
     valideSi: { label: 'Porteur apte si', hint: 'Condition lue sur le porteur (cible de la Condition)' },
-  })), { raison: 'la résistance que le Commandement d’un chef prête à ses alliés : seul le def des Talents la compose', ticket: 6165 }),
-  structureDuDomaine(variante('Niveau au DR', nommerChamps(z.strictObject({
+  })),
+  variante('Niveau au DR', nommerChamps(z.strictObject({
     kind: z.literal('niveauAuDR'),
     niveauAuDR: charKeySchema,
   }), {
     kind: { label: 'type' },
     niveauAuDR: { label: 'Niveau au DR du Test de', hint: 'La Caractéristique du Test des alliés qui voient le porteur, une fois par Round' },
-  })), { raison: 'le DR que le Niveau d’un chef prête aux alliés qui le voient : seul le def des Talents la compose', ticket: 6165 }),
+  })),
 ]);
 
 /** La Peur qu'une règle fait subir : son Indice, plus `parDRApresLePremier` par DR au-delà du premier, absent pour une Peur
  *  sans Test étendu ; son échéance ; `maison` trace une valeur que le livre ne chiffre pas. LDB 09 l.204, l.287 ;
  *  CRB 037 l.33 */
-export const peurInfligeeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const peurInfligeeSchema = nommerChamps(z.strictObject({
   indice: z.number().int().min(1).optional(),
   parDRApresLePremier: z.number().int().min(0).optional(),
   jusquALaFinDuProchainTour: CHAMPS_D_ECHEANCE.jusquALaFinDuProchainTour,
@@ -163,12 +162,12 @@ export const peurInfligeeSchema = structureDuDomaine(nommerChamps(z.strictObject
   parDRApresLePremier: { label: 'Indice en plus par DR après le premier' },
   jusquALaFinDuProchainTour: META_D_ECHEANCE.jusquALaFinDuProchainTour,
   maison: { label: 'Valeur maison', texte: { regime: 'technique' } },
-}), { raison: 'la Peur qu’une règle fait subir : seul le def des Règles la compose', ticket: 6165 });
+});
 
 /** Un groupe de Symptômes que la règle nomme pour ses remèdes : le prix d'un remède du commerce qui soigne l'un d'eux et la
  *  Difficulté du Test d'Endurance qui le fait agir ; chaque symptôme désigne son groupe (`symptoms.groupeDeRemede`).
  *  CRB 039 l.207-215 ; CRB 097 l.15-17 */
-export const groupeDeSymptomesSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const groupeDeSymptomesSchema = nommerChamps(z.strictObject({
   id: z.string(),
   price: moneySchema,
   difficulty: difficultySchema,
@@ -176,7 +175,7 @@ export const groupeDeSymptomesSchema = structureDuDomaine(nommerChamps(z.strictO
   id: { label: 'Identifiant', texte: { regime: 'technique' } },
   price: { label: 'Prix d’un remède' },
   difficulty: { label: 'Difficulté du remède' },
-}), { raison: 'les groupes de symptômes des remèdes du commerce : seul le def des Règles les compose', ticket: 7292 });
+});
 
 /** `CatalogStake` (`src/data/index.ts`) — RÉFÉRENCE d'enjeu vers un DATASET, à sa forme AUTHORÉE : la
  *  clé de la donnée seule. Un Flow authoré peut DIRE ce qu'il met en jeu sans qu'aucun texte n'entre au
@@ -228,11 +227,11 @@ export const exigenceDeSortieSchema = enumNomme({ sourceALArret: 'Celui qui le r
 export const META_DE_L_EXIGENCE = { label: 'demande', hint: 'Ce qu’il faut pour tenter le Test ; absent : rien' };
 
 /** L'autre Test qui retire un État entier, au choix de qui le porte. EDOC 043 l.47 */
-export const autreSortieSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const autreSortieSchema = nommerChamps(z.strictObject({
   ...jetSchema.shape, stake: z.string(), form: stakeFormSchema, exige: exigenceDeSortieSchema.optional(),
 }), {
   ...metaDesChamps(jetSchema, { exigees: true }), stake: { label: 'enjeu', texte: { regime: 'designation' } }, form: { label: 'forme' }, exige: META_DE_L_EXIGENCE,
-}), { raison: 'le second Test qu’offre un État, que seule sa Guérison compose', ticket: 4884 });
+});
 
 /** Tag `menace` d'un Test : une spécialisation de l'entrée `resistance` de `talents.json`
  *  (`MenaceId`, `engine/menace.ts`). */
@@ -676,9 +675,9 @@ export const declarationDeTestFixe = (noeud: unknown): TestFixe | undefined =>
   typeof noeud === 'object' && noeud !== null ? TESTS_FIXES.get(noeud) : undefined;
 
 /** Ce qui déplace un vortex à son Tableau de mouvements (`deplacementDuVortex`) : sa distance et son Test de trajectoire. VDM 10 l.78-82 */
-export const deplacementDuVortexSchema = structureDuDomaine(marquerProduit(nommerChamps(porteurDeTestFixe(z.strictObject({ distance: diceSpecSchema, test: testFixeSchema }), 'difficulty'), {
+export const deplacementDuVortexSchema = marquerProduit(nommerChamps(porteurDeTestFixe(z.strictObject({ distance: diceSpecSchema, test: testFixeSchema }), 'difficulty'), {
   distance: { label: 'distance de chaque déplacement (m)' }, test: { label: 'Test de trajectoire' },
-}), 'deplacementDuVortexSchema', 'deplacement'), { raison: 'le déplacement des vortex, que seul leur Tableau de mouvements porte', ticket: 5725 });
+}), 'deplacementDuVortexSchema', 'deplacement');
 
 /** Options de `noeudTest` — ce qu'un document RESSERRE sur le nœud partagé, jamais un spread. */
 export interface OptionsNoeudTest {

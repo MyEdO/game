@@ -30,8 +30,8 @@ type DocumentDuMoral = NonNullable<LivreDeTest['crew-morale.json']>;
 const documentDeMoral = {
   id: 'crew-morale', type: 'crew-morale', label: 'Moral du témoin', jauge: { id: JAUGE }, paies,
   circonstances: [
-    { fait: 'maladie', facteur: { id: 'maladie-du-temoin' } },
-    { fait: 'manqueDeBras', facteur: { id: 'bras-du-temoin' } },
+    { constatDuBord: 'maladie', facteur: { id: 'maladie-du-temoin' } },
+    { constatDuBord: 'manqueDeBras', facteur: { id: 'bras-du-temoin' } },
   ],
 } as unknown as DocumentDuMoral;
 
@@ -43,9 +43,9 @@ const catalogueDeMoral = (document: Partial<DocumentDuMoral> = {}, regles: Livre
   'crew-morale.json': { ...documentDeMoral, ...document },
   'reglesOptionnelles.json': [
     { type: 'reglesOptionnelles', id: 'equipage-zero-dr-succes', label: 'Succès d’équipage à zéro', group: 'Voyage',
-      ref: 'MDG 72 l.9', kind: 'flag', default: false },
+      citation: 'MDG 72 l.9', kind: 'flag', default: false },
     { type: 'reglesOptionnelles', id: 'mer-moral-maladie-contagieuse-a-bord', label: 'Maladie contagieuse à bord', group: 'Voyage',
-      ref: 'MDG 74 l.42', kind: 'flag', default: true },
+      citation: 'MDG 74 l.42', kind: 'flag', default: true },
   ],
   regles,
 });

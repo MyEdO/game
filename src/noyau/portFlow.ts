@@ -133,9 +133,9 @@ export interface PortOffer {
 export interface PortState {
   placeId: IdDeLieu;
   label: string;
-  /** id `naval-ports.json` du lieu-port (#217, `MapPlace.port.ref`) — source de la desc/région du
+  /** id `naval-ports.json` du lieu-port (#217, `MapPlace.port.navalPort`) — source de la desc/région du
    *  catalogue pour l'en-tête du hub. Absent = port authoré sans référence de catalogue. */
-  ref?: string;
+  navalPort?: { id: string };
   port: PortProfile;
   offers: PortOffer[];
   /** L'achat en composition (`fenetreChoisir('port', …)`). */
@@ -148,13 +148,13 @@ const log = (get: Get, _set: Set, lines: EntreeDuJournal[]) => {
 
 /** Lieu portuaire courant (place de la carte dont la scène EST la scène courante + `port`), son profil de marché à la
  *  Taille et à la Richesse en jeu du lieu (`portDuLieu`) sous les altérations actives (`profilDuMarche`). */
-export function currentPort(get: () => EtatDeLEtal): { placeId: IdDeLieu; label: string; ref?: string; port: PortProfile; cosmopolite: boolean } | null {
+export function currentPort(get: () => EtatDeLEtal): { placeId: IdDeLieu; label: string; navalPort?: { id: string }; port: PortProfile; cosmopolite: boolean } | null {
   const s = get();
   const place = lieuDuGroupe(s);
   const duLieu = place && portDuLieu(place, conditionCtxDe(s));
   if (!place || !duLieu) return null;
   const port = profilDuMarche(duLieu, alterationsDuPort(s.alterationsDuMarche, place.id, s.gameTime), s.catalogue);
-  return { placeId: place.id, label: place.label, ref: duLieu.ref, port, cosmopolite: !!duLieu.cosmopolite };
+  return { placeId: place.id, label: place.label, navalPort: duLieu.navalPort, port, cosmopolite: !!duLieu.cosmopolite };
 }
 
 /** Les ports en fonction de la carte (`portDuLieu`) que le groupe connaît (`visiblePlaces`), hors le lieu de l'escale
@@ -310,7 +310,7 @@ function genererEtalPort(s: EtatDeLEtal, _lot: object, tirer: TirerAuLot): Rendu
       basePrice: prixDeBase(`prix-remise-${i + 1}`, cargo), remisePct: o.remisePct, surplus: false,
     });
   }
-  return { offres: offers, poser: (_get, set) => set({ port: { placeId: cur.placeId, label: cur.label, ref: cur.ref, port: structuredClone(port), offers } }) }; // #2097
+  return { offres: offers, poser: (_get, set) => set({ port: { placeId: cur.placeId, label: cur.label, navalPort: cur.navalPort, port: structuredClone(port), offers } }) }; // #2097
 }
 
 /** L'achat qu'une étape de Marchandage d'achat porte (`meta`), ou que le chemin sans marchandeur conclut. */

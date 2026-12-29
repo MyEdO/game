@@ -114,7 +114,7 @@ function lumiere(ent: Scene['entities'][number], cat: Catalogue): (Choix | Ligne
     boutonDEdition('lumiere/plus', t('ecran.editeur.lumiere.plus'), rayon(l.radiusM + PAS_DE_RAYON)),
     choix('lumiere/ton', t('ecran.editeur.lumiere.ton'), [
       boutonDEdition('lumiere/ton/herite', t('ecran.editeur.lumiere.ton.herite'), { geste: 'entite', patch: { light: heritee } }, l.tone === undefined),
-      ...lightTones.map((ton) => boutonDEdition(`lumiere/ton/${ton.id}`, ton.label, { geste: 'entite', patch: { light: { ...ent.light, tone: ton.id } } }, l.tone === ton.id)),
+      ...lightTones.map((ton) => boutonDEdition(`lumiere/ton/${ton.id}`, ton.label, { geste: 'entite', patch: { light: { ...ent.light, tone: { id: ton.id } } } }, l.tone?.id === ton.id)),
     ], 'liste'),
   ];
 }

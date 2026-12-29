@@ -27,7 +27,7 @@ const cat = catalogueDeTest({
   'reglesOptionnelles.json': [
     ...livre['reglesOptionnelles.json'],
     { type: 'reglesOptionnelles', id: 'test-etendu-dr-minimum', label: 'Minimum de DR du test',
-      ref: 'LDB 12 l.185', group: 'Tests', kind: 'flag', default: false, coeur: '4e' },
+      citation: 'LDB 12 l.185', group: 'Tests', kind: 'flag', default: false, coeur: '4e' },
   ],
 });
 

@@ -61,8 +61,8 @@ const PERCEPTION = [{ skill: { id: 'perception' }, value: -20 }] as Armure['pena
 const PLATE_LDB = q('impenetrable', 'points-faibles');
 const livre: LivreDeTest = {
   'reglesOptionnelles.json': [
-    { type: 'reglesOptionnelles', id: REGLE, label: 'Armures', ref: 'ADE3 26', group: 'Possessions', kind: 'flag', default: false, coeur: '4e' },
-    { type: 'reglesOptionnelles', id: RAPIDES, label: 'Rapides', ref: 'LDB 63 l.93-101', group: 'Possessions', kind: 'flag', default: false },
+    { type: 'reglesOptionnelles', id: REGLE, label: 'Armures', citation: 'ADE3 26', group: 'Possessions', kind: 'flag', default: false, coeur: '4e' },
+    { type: 'reglesOptionnelles', id: RAPIDES, label: 'Rapides', citation: 'LDB 63 l.93-101', group: 'Possessions', kind: 'flag', default: false },
   ],
   'weaponGroups.json': [
     type('doublure', 0, { matiere: undefined, rangDePort: 'souple' }),

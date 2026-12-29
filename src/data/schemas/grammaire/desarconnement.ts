@@ -1,7 +1,6 @@
 /** Ce qui fait tomber un cavalier de sa monture, et de quelle hauteur. AA 69 l.9, l.19, l.23-25, l.31 */
 import { z } from 'zod';
 import { TESTS_DE_REGLE } from '../../../engine/ruleRefs';
-import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps } from './meta';
 import { ref } from './ref';
 import { enumNomme } from './valeurs/enums';
@@ -12,7 +11,7 @@ const [cavalierSurpris, cavalierSonne, montureSurprise, montureEmpetree, sAccroc
 /** Un État qui, subi par l'un des deux corps du couple, fait tomber le cavalier : d'office, ou à l'échec du Test `test` de la
  *  même fiche ; `montureAuTrait` borne la cause aux montures qui portent ce Trait, `saufPartage` l'écarte quand l'autre
  *  corps porte le même État. */
-const causeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const causeSchema = nommerChamps(z.strictObject({
   subiPar: enumNomme({ cavalier: 'le cavalier', monture: 'la monture' }),
   etat: ref('etat'),
   test: enumNomme({
@@ -26,18 +25,19 @@ const causeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   test: { label: 'Test pour rester en selle', hint: 'Absent : le cavalier tombe d’office' },
   montureAuTrait: { label: 'Monture au Trait', hint: 'La cause ne vaut que si la monture porte ce Trait' },
   saufPartage: { label: 'Sauf État partagé', hint: 'La cause ne vaut pas quand l’autre corps du couple porte le même État' },
-}), { raison: 'un État qui fait tomber le cavalier de sa monture, que seule la fiche de cette chute compose', ticket: 6388 });
+});
 
 /** L'État dont la source retient le cavalier, et le Test qui le fait compter à la Taille de sa monture. AA 69 l.29 */
-const accrocheSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const accrocheSchema = nommerChamps(z.strictObject({
   etat: ref('etat'),
   test: enumNomme({ [sAccrocher]: 'S’accrocher à sa monture' }),
 }), {
   etat: { label: 'État qui retient' },
   test: { label: 'Test pour s’accrocher' },
-}), { raison: 'le cavalier retenu qui s’accroche à sa monture, que seule la fiche de la chute compose', ticket: 6388 });
+});
 
-export const desarconnementSchema = structureDuDomaine(nommerChamps(z.strictObject({
+/** La chute du cavalier désarçonné. */
+export const desarconnementSchema = nommerChamps(z.strictObject({
   metres: z.number().positive(),
   auDelaDe: sizeCategorySchema,
   metresParCran: z.number().nonnegative(),
@@ -49,4 +49,4 @@ export const desarconnementSchema = structureDuDomaine(nommerChamps(z.strictObje
   metresParCran: { label: 'Mètres par cran de Taille' },
   causes: { label: 'Causes' },
   accroche: { label: 'S’accrocher', hint: 'À la réussite, le cavalier retenu oppose sa Force à la Taille de sa monture' },
-}), { raison: 'la chute du cavalier désarçonné, que seule sa fiche compose', ticket: 6388 });
+});

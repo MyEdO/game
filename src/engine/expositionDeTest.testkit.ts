@@ -16,10 +16,10 @@ export const LIVRE_D_EXPOSITION = {
   'etats.json': ['extenue', 'inconscient', 'a-terre'].map((id) => ({ id, type: 'etats' as const, label: id, marqueCouleur: '#6a6a90', source })),
   'skills.json': [{ id: 'resistance', type: 'skills', label: 'Résistance', characteristic: 'endurance', acces: 'base', source }],
   'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
-    id: 'exposition-sans-manteau', type: 'reglesOptionnelles', label: 'Pénalité sans Manteau', ref: 'LDB 65 l.44',
+    id: 'exposition-sans-manteau', type: 'reglesOptionnelles', label: 'Pénalité sans Manteau', citation: 'LDB 65 l.44',
     group: 'Voyage', kind: 'param', default: 10, min: 0, max: 30,
   }, {
-    id: 'exposition-dissipation-heures', type: 'reglesOptionnelles', label: 'Dissipation des pénalités d’Exposition', ref: 'LDB 18',
+    id: 'exposition-dissipation-heures', type: 'reglesOptionnelles', label: 'Dissipation des pénalités d’Exposition', citation: 'LDB 18',
     group: 'Voyage', kind: 'param', default: 24, min: 1, max: 168,
   }],
 } satisfies LivreDeTest;

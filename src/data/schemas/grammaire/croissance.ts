@@ -8,15 +8,11 @@ import { nommerChamps } from './meta';
 import { conditionCondCtxSchema } from './campagne';
 import { sourceRefSchema } from './valeurs/source';
 import { listeCle } from './collection-cle';
-import { structureDuDomaine } from './interne/domaine';
 import { richesseDuLieuSchema, tailleDuLieuSchema } from '../defs-scenes/worldmap';
-
-/** L'admission du palier : `croissances.json` seul le compose. */
-const ADMISSION = { raison: 'les paliers d’une croissance : seul le catalogue des croissances (`croissances.json`) les déclare', ticket: 5480 };
 
 /** Un palier d'une croissance : la Taille ou la Richesse, exactement l'une des deux, que prend le lieu dont le prérequis
  *  est vrai, et sa provenance. */
-const palierDeCroissanceSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const palierDeCroissanceSchema = nommerChamps(z.strictObject({
   id: z.string().min(1),
   taille: tailleDuLieuSchema.optional(),
   richesse: richesseDuLieuSchema.optional(),
@@ -25,7 +21,7 @@ const palierDeCroissanceSchema = structureDuDomaine(nommerChamps(z.strictObject(
 }).superRefine((palier, ctx) => {
   if ((palier.taille === undefined) === (palier.richesse === undefined))
     ctx.addIssue({ code: 'custom', path: ['taille'], message: 'un palier relève la taille ou la richesse du lieu : posez exactement l’une des deux.' });
-}), { id: { label: 'identifiant', texte: { regime: 'technique' } }, taille: { label: 'taille' }, richesse: { label: 'richesse' }, prerequis: { label: 'prérequis' }, source: { label: 'source' } }), ADMISSION);
+}), { id: { label: 'identifiant', texte: { regime: 'technique' } }, taille: { label: 'taille' }, richesse: { label: 'richesse' }, prerequis: { label: 'prérequis' }, source: { label: 'source' } });
 export type PalierDeCroissance = z.output<typeof palierDeCroissanceSchema>;
 
 /** Les paliers d'une croissance, au moins un. */

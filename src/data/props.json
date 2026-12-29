@@ -271,7 +271,9 @@
     "solid": true,
     "light": {
       "radiusM": 10,
-      "tone": "chandelle",
+      "tone": {
+        "id": "chandelle"
+      },
       "feu": true
     },
     "source": {
@@ -391,7 +393,9 @@
     "solid": true,
     "light": {
       "radiusM": 20,
-      "tone": "lanterne"
+      "tone": {
+        "id": "lanterne"
+      }
     },
     "source": {
       "book": "livre-de-base",
@@ -10475,7 +10479,9 @@
     "solid": true,
     "light": {
       "radiusM": 10,
-      "tone": "flamme",
+      "tone": {
+        "id": "flamme"
+      },
       "feu": true
     },
     "cover": "totale",
@@ -11801,7 +11807,9 @@
     "label": "Applique murale",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle",
+      "tone": {
+        "id": "chandelle"
+      },
       "feu": true
     },
     "volume": {
@@ -14429,7 +14437,9 @@
     "solid": true,
     "light": {
       "radiusM": 20,
-      "tone": "lanterne"
+      "tone": {
+        "id": "lanterne"
+      }
     },
     "source": {
       "book": "livre-de-base",
@@ -14604,7 +14614,9 @@
     "label": "Lustre d'opéra",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle",
+      "tone": {
+        "id": "chandelle"
+      },
       "feu": true
     },
     "volume": {
@@ -16946,7 +16958,9 @@
     "label": "Fanal sur hampe",
     "light": {
       "radiusM": 20,
-      "tone": "lanterne"
+      "tone": {
+        "id": "lanterne"
+      }
     },
     "source": {
       "book": "livre-de-base",
@@ -22182,7 +22196,9 @@
     "solid": true,
     "light": {
       "radiusM": 10,
-      "tone": "flamme",
+      "tone": {
+        "id": "flamme"
+      },
       "feu": true
     },
     "source": {
@@ -22918,7 +22934,9 @@
     "solid": true,
     "light": {
       "radiusM": 20,
-      "tone": "lanterne"
+      "tone": {
+        "id": "lanterne"
+      }
     },
     "source": {
       "book": "livre-de-base",
@@ -23259,7 +23277,9 @@
     "solid": true,
     "light": {
       "radiusM": 10,
-      "tone": "flamme",
+      "tone": {
+        "id": "flamme"
+      },
       "feu": true
     },
     "cover": "totale",
@@ -24828,7 +24848,9 @@
     "solid": true,
     "light": {
       "radiusM": 10,
-      "tone": "flamme",
+      "tone": {
+        "id": "flamme"
+      },
       "feu": true
     },
     "source": {
@@ -26547,7 +26569,9 @@
     "solid": true,
     "light": {
       "radiusM": 4,
-      "tone": "malepierre"
+      "tone": {
+        "id": "malepierre"
+      }
     },
     "corruptionExposure": "mineure",
     "source": {
@@ -26968,7 +26992,9 @@
     "label": "Champignons luisants",
     "light": {
       "radiusM": 1,
-      "tone": "malepierre"
+      "tone": {
+        "id": "malepierre"
+      }
     },
     "source": {
       "book": "livre-de-base",
@@ -27978,7 +28004,9 @@
     "cover": "imparfaite",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": {
+        "id": "chandelle"
+      }
     },
     "source": {
       "book": "livre-de-base",
@@ -31740,7 +31768,9 @@
     "label": "Lustre à bougies",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle",
+      "tone": {
+        "id": "chandelle"
+      },
       "feu": true
     },
     "maison": "rayon maison : le lustre PORTE six bougies (def d’art : une couronne de fer et ses bobèches) — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m), le canon ne chiffrant pas le nombre de mèches",
@@ -34041,7 +34071,9 @@
     "label": "Table de jeu",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle",
+      "tone": {
+        "id": "chandelle"
+      },
       "feu": true
     },
     "searchable": true,
@@ -34974,7 +35006,9 @@
     "label": "Alcôve à banquettes",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle",
+      "tone": {
+        "id": "chandelle"
+      },
       "feu": true
     },
     "maison": "rayon maison : la table PORTE une chandelle — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
@@ -35476,7 +35510,9 @@
     "label": "Oratoire de Ranald",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle",
+      "tone": {
+        "id": "chandelle"
+      },
       "feu": true
     },
     "maison": "rayon maison : l’oratoire PORTE une chandelle — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
@@ -35677,7 +35713,9 @@
     "label": "Table de comptable",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle",
+      "tone": {
+        "id": "chandelle"
+      },
       "feu": true
     },
     "maison": "rayon maison : la table PORTE une chandelle — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
@@ -36120,7 +36158,9 @@
     "label": "Âtre à chaudron",
     "light": {
       "radiusM": 10,
-      "tone": "flamme",
+      "tone": {
+        "id": "flamme"
+      },
       "feu": true
     },
     "maison": "rayon maison : aucun folio ne chiffre un âtre — même étalon que le feu de camp (bougie, LDB 74 l.43 : 10 m), c’est le même foyer ouvert. Couvert maison : un manteau d’âtre maçonné s’apparente au mur de pierre de l’étalon de couvert TOTAL (LDB 14 l.86), et il coupe la vue",
@@ -36326,7 +36366,9 @@
     "label": "Âtre à broche",
     "light": {
       "radiusM": 10,
-      "tone": "flamme",
+      "tone": {
+        "id": "flamme"
+      },
       "feu": true
     },
     "maison": "rayon maison : aucun folio ne chiffre un âtre — même étalon que le feu de camp (bougie, LDB 74 l.43 : 10 m), c’est le même foyer ouvert. Couvert maison : un manteau d’âtre maçonné s’apparente au mur de pierre de l’étalon de couvert TOTAL (LDB 14 l.86), et il coupe la vue",
@@ -37226,7 +37268,9 @@
     "label": "Fourneau de cuisine",
     "light": {
       "radiusM": 10,
-      "tone": "flamme",
+      "tone": {
+        "id": "flamme"
+      },
       "feu": true
     },
     "conduit": true,
@@ -37467,7 +37511,9 @@
     "label": "Table dressée",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle",
+      "tone": {
+        "id": "chandelle"
+      },
       "feu": true
     },
     "maison": "rayon maison : la table PORTE une chandelle — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
@@ -37666,7 +37712,9 @@
     "label": "Grande table dressée",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle",
+      "tone": {
+        "id": "chandelle"
+      },
       "feu": true
     },
     "maison": "rayon maison : la table PORTE une chandelle — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
@@ -38176,7 +38224,9 @@
     "label": "Pupitre de maître d’hôtel",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle",
+      "tone": {
+        "id": "chandelle"
+      },
       "feu": true
     },
     "maison": "rayon maison : le pupitre PORTE une chandelle — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
@@ -38486,7 +38536,9 @@
     "label": "Autel de Stromfels",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle",
+      "tone": {
+        "id": "chandelle"
+      },
       "feu": true
     },
     "maison": "rayon maison : l’autel PORTE une chandelle — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
@@ -42527,7 +42579,9 @@
     "label": "Autel de Sigmar",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": {
+        "id": "chandelle"
+      }
     },
     "maison": "rayon maison : l’autel PORTE des cierges — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
     "source": {
@@ -45630,7 +45684,9 @@
     },
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": {
+        "id": "chandelle"
+      }
     },
     "maison": "rayon maison : la table PORTE trois bougies — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
     "source": {
@@ -47046,7 +47102,9 @@
     },
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": {
+        "id": "chandelle"
+      }
     },
     "maison": "rayon maison : le pupitre PORTE une bougie — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
     "source": {
@@ -47908,7 +47966,9 @@
     },
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": {
+        "id": "chandelle"
+      }
     },
     "maison": "rayon maison : la niche PORTE deux cierges — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
     "source": {
@@ -47970,7 +48030,9 @@
     },
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": {
+        "id": "chandelle"
+      }
     },
     "maison": "rayon maison : la table PORTE deux cierges — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
     "source": {
@@ -48379,7 +48441,9 @@
     },
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": {
+        "id": "chandelle"
+      }
     },
     "maison": "rayon maison : l’autel PORTE des cierges — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
     "source": {
@@ -48632,7 +48696,9 @@
     },
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": {
+        "id": "chandelle"
+      }
     },
     "maison": "rayon maison : le coffre PORTE une bougie — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
     "source": {
@@ -49026,7 +49092,9 @@
     },
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": {
+        "id": "chandelle"
+      }
     },
     "maison": "rayon maison : ce décor PORTE des bougies — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
     "source": {
@@ -49328,7 +49396,9 @@
     },
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": {
+        "id": "chandelle"
+      }
     },
     "maison": "rayon maison : ce décor PORTE des bougies — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
     "source": {
@@ -49407,7 +49477,9 @@
     },
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": {
+        "id": "chandelle"
+      }
     },
     "maison": "rayon maison : ce décor PORTE des bougies — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
     "source": {
@@ -50165,7 +50237,9 @@
     },
     "light": {
       "radiusM": 20,
-      "tone": "lanterne"
+      "tone": {
+        "id": "lanterne"
+      }
     },
     "maison": "rayon maison : ce décor PORTE une lanterne vitrée, pendue au-dessus de son seau d’eau, calé sur l’étalon de la lanterne (LDB 74 l.58 : 20 m)",
     "source": {
@@ -51536,7 +51610,9 @@
     "label": "Roue aux bougies",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": {
+        "id": "chandelle"
+      }
     },
     "maison": "rayon maison : la roue PORTE huit chandelles — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m), comme le lustre à bougies",
     "source": {
@@ -51609,7 +51685,9 @@
     "label": "Lustre de laiton",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": {
+        "id": "chandelle"
+      }
     },
     "maison": "rayon maison : le lustre PORTE douze bougies — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m), comme le lustre à bougies",
     "source": {
@@ -51685,7 +51763,9 @@
     "label": "Chandelle au clou",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": {
+        "id": "chandelle"
+      }
     },
     "maison": "rayon maison : la planchette PORTE une chandelle — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m), comme l’applique murale",
     "source": {
@@ -51734,7 +51814,9 @@
     "label": "Applique au miroir",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": {
+        "id": "chandelle"
+      }
     },
     "maison": "rayon maison : l’applique PORTE deux bougies — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m), comme l’applique murale",
     "source": {
@@ -52072,7 +52154,9 @@
     "maison": "Couverture moyenne retenue pour la façade du comptoir en bois, par analogie avec la barrière en bois (LDB 14 l.81) · rayon maison de 10 m calé sur la bougie (LDB 74 l.43)",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": {
+        "id": "chandelle"
+      }
     },
     "volume": {
       "capIdentite": "S",
@@ -52397,7 +52481,9 @@
     "solid": true,
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": {
+        "id": "chandelle"
+      }
     },
     "volume": {
       "capIdentite": "S",
@@ -53096,7 +53182,9 @@
     "solid": true,
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": {
+        "id": "chandelle"
+      }
     },
     "volume": {
       "capIdentite": "S",
@@ -53576,7 +53664,9 @@
     "solid": true,
     "light": {
       "radiusM": 6,
-      "tone": "chandelle"
+      "tone": {
+        "id": "chandelle"
+      }
     },
     "volume": {
       "capIdentite": "S",
@@ -53664,7 +53754,9 @@
     "solid": true,
     "light": {
       "radiusM": 11,
-      "tone": "chandelle"
+      "tone": {
+        "id": "chandelle"
+      }
     },
     "volume": {
       "capIdentite": "S",
@@ -53727,7 +53819,9 @@
     "solid": true,
     "light": {
       "radiusM": 4,
-      "tone": "chandelle"
+      "tone": {
+        "id": "chandelle"
+      }
     },
     "volume": {
       "capIdentite": "S",
@@ -53865,7 +53959,9 @@
     "solid": true,
     "light": {
       "radiusM": 18,
-      "tone": "flamme-argentee"
+      "tone": {
+        "id": "flamme-argentee"
+      }
     },
     "volume": {
       "capIdentite": "S",
@@ -54022,7 +54118,9 @@
     "label": "Rampe de chandelles",
     "light": {
       "radiusM": 10,
-      "tone": "chandelle"
+      "tone": {
+        "id": "chandelle"
+      }
     },
     "volume": {
       "capIdentite": "S",

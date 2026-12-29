@@ -60,11 +60,11 @@ const champs = {
     source: sourceRefSchema,
     reperes: z.array(
       nommerChamps(proseAdressable(tableRange.extend({
-        issue: z.enum(['exact', 'correct', 'derive-mineure', 'derive', 'derive-majeure']),
+        tenueDuCap: z.enum(['exact', 'correct', 'derive-mineure', 'derive', 'derive-majeure']),
         source: sourceRefSchema,
       }), PROSE), {
         ...metaDesChamps(tableRange, { exigees: true }),
-        issue: { label: 'Issue' },
+        tenueDuCap: { label: 'Tenue du cap' },
         ...META_PROSE,
         source: { label: 'Source' },
       }),
@@ -74,8 +74,6 @@ const champs = {
     /** MDG 64 l.22 */
     changementDeCap: tableTiree(
       nommerChamps(proseAdressable(tableRange.extend({
-        /** ISSUE tirée du Changement de cap — même graphie que `reperes.issue` ci-dessus, qui est
-         *  déjà la forme du dépôt pour une issue de table. */
         issue: z.enum(['aucun', 'retard', 'quart-de-tour', 'demi-tour']),
         delayPct: z.number().optional(),
         source: sourceRefSchema,

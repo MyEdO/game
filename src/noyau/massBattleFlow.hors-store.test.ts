@@ -119,11 +119,11 @@ const catalogueDeBataille = catalogueDeTest({
   'reglesOptionnelles.json': [
     ...REGLES_DU_COMBAT,
     ...LIVRE_DES_COMPETENCES['reglesOptionnelles.json'],
-    { id: 'combat-methode-initiative', type: 'reglesOptionnelles', label: 'Méthode d’Initiative', ref: 'LDB 13 l.29',
+    { id: 'combat-methode-initiative', type: 'reglesOptionnelles', label: 'Méthode d’Initiative', citation: 'LDB 13 l.29',
       group: 'Combat', kind: 'mode', default: 'fixed-i', options: ['fixed-i', 'roll-i', 'roll-bi'] },
-    { id: 'vents-tourbillonnants', type: 'reglesOptionnelles', label: 'Vents Tourbillonnants', ref: 'LDB 46 l.182-192',
+    { id: 'vents-tourbillonnants', type: 'reglesOptionnelles', label: 'Vents Tourbillonnants', citation: 'LDB 46 l.182-192',
       group: 'Magie', kind: 'mode', default: 'off', options: ['off', 'scene', 'round'] },
-    { id: 'interlude-assister-coute-un-creneau', type: 'reglesOptionnelles', label: 'Créneau de soutien', ref: 'ADE II 28 l.9',
+    { id: 'interlude-assister-coute-un-creneau', type: 'reglesOptionnelles', label: 'Créneau de soutien', citation: 'ADE II 28 l.9',
       group: 'Activités', kind: 'flag', default: true },
   ],
   'skills.json': [

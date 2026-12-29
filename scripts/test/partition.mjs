@@ -725,7 +725,6 @@ export const TETE_DE_LA_SUITE = Object.freeze({
   'src/hote/partie.hors-store.test.ts': 10_296,
   'src/comment-poison-guard.test.ts': 10_249,
   'src/noyau/vortex-aleatoires.hors-store.test.ts': 10_184,
-  'src/data/structures-locales.test.ts': 10_076,
   'src/noyau/air-d-un-vehicule.hors-store.test.ts': 10_003,
 })
 

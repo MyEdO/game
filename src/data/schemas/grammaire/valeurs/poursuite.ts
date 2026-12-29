@@ -1,6 +1,5 @@
 import { nommerChamps } from '../meta';
 import { z } from 'zod';
-import { structureDuDomaine } from '../interne/domaine';
 import { ref } from '../ref';
 import { enumNomme } from './enums';
 
@@ -11,7 +10,7 @@ export type RoleDansLaPoursuite = z.infer<typeof roleDansLaPoursuiteSchema>;
 /** Ce qu'un Talent apporte dans une poursuite : un DR à chacun de ses Tests, un Mouvement de plus à qui court ou à la
  *  bête qui le porte, au rôle, à la Compétence de Mouvement ou au terrain de la spécialisation que l'apport nomme.
  *  AA 86 l.67 ; CRB 021 l.161, l.278, l.510, l.538, l.628, l.656 */
-export const apportDePoursuiteSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const apportDePoursuiteSchema = nommerChamps(z.strictObject({
   role: roleDansLaPoursuiteSchema.optional(),
   mouvementPar: ref('skill').optional(),
   surSonTerrain: z.literal(true).optional(),
@@ -25,7 +24,7 @@ export const apportDePoursuiteSchema = structureDuDomaine(nommerChamps(z.strictO
   surSonTerrain: { label: 'Sur son terrain', hint: 'Seulement dans un des milieux de sa spécialisation' },
   dr: { label: 'DR' },
   movement: { label: 'Mouvement' },
-}), { raison: 'l’apport d’un Talent à une poursuite, sous ses conditions propres', ticket: 7389 });
+});
 
 /** Un Test au choix d'un Obstacle, offert à son rôle ou à qui court par sa Compétence de Mouvement, avec Avantage pour
  *  qui porte son objet. CRB 032 l.108-114, l.128-141 */

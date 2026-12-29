@@ -74,7 +74,7 @@ import {
   empriseSchema,
   fleuveSchema,
   origineDuReleveSchema,
-  PENTE_TOIT_DEG,
+  penteDeToitSchema,
   pontonLibreSchema,
   quaiSchema,
   typeDeBatimentSchema,
@@ -127,7 +127,7 @@ export const POINTS_D_ENTREE_DE_LA_SCENE = { collection: 'entryPoints', catalogu
  *  d'une place assise de décor (`defs/scene/props.ts`) : la const NOMMÉE de la grammaire est partagée (#1694). */
 export { dir8Schema };
 /** Rectangle de zone/déclencheur — `z` = étage (défaut 0). */
-export const rectSchema = nommerChamps(z.strictObject({ x: z.number(), y: z.number(), w: z.number(), h: z.number(), z: z.number().optional() }), { x: { label: "abscisse" }, y: { label: "ordonnée" }, w: { label: "largeur" }, h: { label: "hauteur" }, z: { label: "étage" } });
+export const rectSchema = nommerChamps(z.strictObject({ ...rectDeCasesSchema.shape, z: z.number().optional() }), { x: { label: "abscisse" }, y: { label: "ordonnée" }, w: { label: "largeur" }, h: { label: "hauteur" }, z: { label: "étage" } });
 /** Offre de couchage d'une scène/zone (`RestPlaces` sans `bord`, réservé au navire de campagne). */
 export const restPlacesSchema = nommerChamps(z.strictObject({ auberge: z.boolean().optional(), maison: z.boolean().optional(), camp: z.boolean().optional() }), { auberge: { label: "auberge" }, maison: { label: "chez soi" }, camp: { label: "camp" } });
 
@@ -533,7 +533,7 @@ export const sceneRoofDefaultsSchema = nommerChamps(z.strictObject({
    *  (`noyau/sceneEdit/toitures.ts`) la rabat jusqu'à ce que le comble tienne dans `riseMaxStoreys`. Bornée à
    *  `PENTE_TOIT_DEG` — la MÊME plage que celle dont `validateScene.ts` signale la sortie sur une
    *  masse matérialisée : une toiture plate ou verticale n'est pas une toiture. */
-  pitchDeg: z.number().min(PENTE_TOIT_DEG.min).max(PENTE_TOIT_DEG.max),
+  pitchDeg: penteDeToitSchema,
   /** BORNE de comble en hauteurs d'ÉTAGE (`METRES_PER_LEVEL`) — c'est elle qui fait s'adapter la
    *  pente à la portée (#947). */
   riseMaxStoreys: z.number().int().min(1),
@@ -600,7 +600,7 @@ export const roofDefaultsSchema = nommerChamps(z.strictObject({
    *  dérivation calcule la pente de CHAQUE masse par `fittedPitchDeg` (`sceneEdit/toitures.ts`) — pente de
    *  référence rabattue jusqu'à ce que le comble tienne dans `riseMaxStoreys` (#947). Bornée à
    *  `PENTE_TOIT_DEG`, la même plage que la pente de référence de la scène. */
-  pitchDeg: z.number().min(PENTE_TOIT_DEG.min).max(PENTE_TOIT_DEG.max).optional(),
+  pitchDeg: penteDeToitSchema.optional(),
   /** Matière de COUVERTURE des masses DÉRIVÉES — même porte que `BuildingMass.material`. SURCHARGE :
    *  absente = celle du TYPE de bâtiment du corps (`buildings.json › roofMaterial`) si le corps en
    *  porte un, sinon celle de la scène (`Scene.roofDefaults.material`). */
@@ -613,7 +613,7 @@ export const roofDefaultsSchema = nommerChamps(z.strictObject({
    *  fait s'adapter la PENTE à la portée (#947) — un corps profond porte un toit plus PLAT, sa
    *  couverture ne se découpe jamais. Absente = celle de la scène (`Scene.roofDefaults`). Sans effet
    *  dès que `pitchDeg` est posé : l'intention de l'auteur passe avant la borne. */
-  riseMaxStoreys: z.number().int().min(1).optional(),
+  riseMaxStoreys: sceneRoofDefaultsSchema.shape.riseMaxStoreys.optional(),
 }), { profilDuToit: { label: "profil"  }, pitchDeg: { label: "pente en degrés" }, material: { label: "matériau" , texte: { regime: "technique"} }, eaveSide: { label: "côté de l’égout"  }, riseMaxStoreys: { label: "élévation maximale" } });
 /** `ArchitectureBody` — corps architectural authoré (volumes, façades, toitures). */
 export const architectureBodySchema = nommerChamps(z.strictObject({
@@ -855,7 +855,7 @@ export const layerSchema = nommerChamps(z.strictObject({
 
 /** `ZoneArea` — rectangle ou disque de Chebyshev (rayon en CASES). */
 export const zoneAreaSchema = z.discriminatedUnion('kind', [
-  nommerChamps(z.strictObject({ kind: z.literal('rect'), x: z.number(), y: z.number(), w: z.number(), h: z.number() }), { kind: { label: "type"  }, x: { label: "abscisse" }, y: { label: "ordonnée" }, w: { label: "largeur" }, h: { label: "hauteur" } }),
+  nommerChamps(z.strictObject({ kind: z.literal('rect'), ...rectDeCasesSchema.shape }), { kind: { label: "type"  }, ...metaDesChamps(rectDeCasesSchema, { exigees: true }) }),
   nommerChamps(z.strictObject({ kind: z.literal('disc'), cx: z.number(), cy: z.number(), radius: z.number() }), { kind: { label: "type"  }, cx: { label: "centre horizontal" }, cy: { label: "centre vertical" }, radius: { label: "rayon" } }),
 ]);
 

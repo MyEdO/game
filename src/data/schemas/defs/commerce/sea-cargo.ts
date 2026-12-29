@@ -6,7 +6,13 @@ import { cibleEtendueSchema, plageOuverteSchema } from '../../grammaire/valeurs/
 import { difficultySchema } from '../../grammaire/valeurs/difficulte';
 import { ecartsDeCouverture } from '../../grammaire/ecarts-de-couverture';
 import { issueDuTestSchema } from '../../grammaire/valeurs/enums';
-import { prixDuLivreSchema } from '../../grammaire/valeurs/monnaie';
+import {
+  champsDeVenteDeCargaison,
+  competenceDuMarchandSchema,
+  multiplicateurDeDisponibiliteSchema,
+  pctDeLOffreSchema,
+  prixDuLivreSchema,
+} from '../../grammaire/valeurs/monnaie';
 import { sourceRefSchema } from '../../grammaire/valeurs/source';
 import { baremeDeSurchargeSchema } from '../../grammaire/deplacement';
 import { testFixeSchema, porteurDeTestFixe } from '../../grammaire/mecanique/tests';
@@ -22,7 +28,7 @@ export const famille = 'config';
  * La validation du tableau vérifie que chaque somme possible désigne une bande unique.
  */
 const prixDOffreSchema = z
-  .array(nommerChamps(z.strictObject({ ...plageOuverteSchema.shape, pct: z.number() }), { ...metaDesChamps(plageOuverteSchema, { exigees: true }), pct: { label: 'Pourcentage' } }))
+  .array(nommerChamps(z.strictObject({ ...plageOuverteSchema.shape, pct: pctDeLOffreSchema }), { ...metaDesChamps(plageOuverteSchema, { exigees: true }), pct: { label: 'Pourcentage' } }))
   .superRefine((bandes, ctx) => {
     const ecarts = ecartsDeCouverture(bandes, 1, 'ouverte', (b) => `la bande ${b.min}–${b.max ?? '+'} (${b.pct} %)`);
     if (ecarts.length) {
@@ -37,9 +43,9 @@ const champs = {
   /** MDG 81 l.128 */
   prixDuLivre: prixDuLivreSchema,
   achat: nommerChamps(z.strictObject({
-    multiplicateurDeDisponibilite: z.number(),
-    competenceDuMarchand: nommerChamps(z.strictObject({ d10: z.number(), plus: z.number() }), { d10: { label: 'Dés à dix faces' }, plus: { label: 'Ajout' } }),
-    competenceGrandPort: nommerChamps(z.strictObject({ d10: z.number(), plus: z.number() }), { d10: { label: 'Dés à dix faces' }, plus: { label: 'Ajout' } }),
+    multiplicateurDeDisponibilite: multiplicateurDeDisponibiliteSchema,
+    competenceDuMarchand: competenceDuMarchandSchema,
+    competenceGrandPort: competenceDuMarchandSchema,
     drVendeurAchatPartiel: z.number(),
     drVendeurSurplus: z.number(),
     source: sourceRefSchema,
@@ -54,7 +60,7 @@ const champs = {
   vente: nommerChamps(z.strictObject({
     prixDOffre: prixDOffreSchema,
     cibleParTailleSansProduction: z.number(),
-    bonusDeCommerce: z.number(),
+    ...champsDeVenteDeCargaison,
     ragotSiProduction: nommerChamps(z.strictObject({ difficulty: difficultySchema, cibleParTaille: z.number(), millesMin: z.number() }), {
       difficulty: { label: 'Difficulté' },
       cibleParTaille: { label: 'Cible par taille' },
@@ -67,7 +73,6 @@ const champs = {
       production: { label: 'Production' },
       surplus: { label: 'Surplus' },
     }),
-    pctDeBradage: z.number(),
     source: sourceRefSchema,
   }), {
     prixDOffre: { label: 'Prix proposé' },

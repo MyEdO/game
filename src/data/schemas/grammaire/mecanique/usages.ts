@@ -2,7 +2,6 @@ import { nommerChamps, metaDesChamps, variante } from '../meta';
 import { z } from 'zod';
 import { listeCle } from '../collection-cle';
 import { outillageSchema } from '../outillage';
-import { structureDuDomaine } from '../interne/domaine';
 import { cibleEtendueSchema } from '../valeurs/plages';
 import { consumableDurationSchema, periodeDeDoseSchema } from '../valeurs/durees';
 import { difficultySchema } from '../valeurs/difficulte';
@@ -18,7 +17,7 @@ import { REGIMES_DES_HEROS_VISES, REGIMES_DE_MANOEUVRE } from './regimes';
 import type { effetDeclencheSur } from './fabrique';
 
 /** Durée commune des effets d'une rangée, tirée une fois à l'application (`dureeDuCtx`, `engine/ops/contexte.ts`). CRB 070 l.177 */
-export const dureeDeRangeeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const dureeDeRangeeSchema = nommerChamps(z.strictObject({
   durationRounds: formulaSinSchema.optional(),
   durationMinutes: formulaSinSchema.optional(),
   durationHours: formulaSinSchema.optional(),
@@ -26,15 +25,14 @@ export const dureeDeRangeeSchema = structureDuDomaine(nommerChamps(z.strictObjec
   durationRounds: { label: 'en Rounds', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
   durationMinutes: { label: 'en minutes', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
   durationHours: { label: 'en heures', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
-}), { raison: 'la durée d’une rangée de contrecoup : seul le def des tables d’Incantation Imparfaite la compose', ticket: 7377 });
+});
 
 /** L'aire autour du lanceur où se tire la cible du Sort que la rangée lance. TT 11 l.70 */
-export const sortAuHasardSchema = structureDuDomaine(nommerChamps(z.strictObject({ radiusM: formuleSansTirageSchema }), { radiusM: { label: 'rayon en mètres', hint: 'Lanceur compris' } }),
-  { raison: 'le Sort qu’un contrecoup détourne : seul le def des tables d’Incantation Imparfaite la compose', ticket: 7695 });
+export const sortAuHasardSchema = nommerChamps(z.strictObject({ radiusM: formuleSansTirageSchema }), { radiusM: { label: 'rayon en mètres', hint: 'Lanceur compris' } });
 
 /** L'aire autour du lanceur où jouent les opérations et le Test de la rangée. CRB 070 l.173, l.196, l.207, l.209 ; TOS 27 l.40, l.43 ;
  *  TT 11 l.65, l.72-73, l.78, l.81, l.84 */
-export const autourDuLanceurSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const autourDuLanceurSchema = nommerChamps(z.strictObject({
   radiusM: formulaSinSchema,
   centreCompris: z.literal(true).optional(),
   onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }).optional(),
@@ -48,25 +46,25 @@ export const autourDuLanceurSchema = structureDuDomaine(nommerChamps(z.strictObj
   parmi: { label: 'parmi ceux où' },
   auLanceur: { label: 'opérations sur le lanceur', hint: 'Jouées d’abord, en plus de celles de l’aire' },
   siPersonne: { label: 'opérations sur le lanceur si personne n’est à portée' },
-}), { raison: 'l’aire d’une rangée de contrecoup : seul le def des tables d’Incantation Imparfaite la compose', ticket: 7377 });
+});
 /** Le Flow que joue le symptôme d'une maladie : son `contractDisease` sans maladie vise la sienne (régime `maladieDuSymptome`). */
 export const flowDuSymptomeSchema: z.ZodType<FlowAuteur> = mecaniqueDe({ maladieDuSymptome: 'admis' }).flow;
 /** La perte d'une Localisation par une maladie : Test quotidien, conséquences à la Localisation et à la perte, symptômes de la
  *  Localisation. LDB 20 l.176 ; CRB 039 l.179-181 */
-export const perteLocaliseeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const perteLocaliseeSchema = nommerChamps(z.strictObject({
   test: noeudTestFixe(flowSchema, { echecSeulServi: 'plat' }),
   aLaLocalisation: luSansStore(flowDuSymptomeSchema).optional(),
   aLaPerte: luSansStore(flowDuSymptomeSchema),
-  symptomesDeLaLocalisation: z.array(structureDuDomaine(nommerChamps(z.strictObject({
+  symptomesDeLaLocalisation: z.array(nommerChamps(z.strictObject({
     symptom: idDe('symptome'),
     jusquALaPerte: z.literal(true).optional(),
-  }), { symptom: { label: 'symptôme' }, jusquALaPerte: { label: 'Jusqu’à la perte' } }), { raison: 'les symptômes que pose la Localisation d’une perte localisée : seul le def des symptômes la compose', ticket: 7310 })).optional(),
+  }), { symptom: { label: 'symptôme' }, jusquALaPerte: { label: 'Jusqu’à la perte' } })).optional(),
 }), {
   test: { label: 'Test quotidien' },
   aLaLocalisation: { label: 'À la Localisation', hint: 'Joué une fois, quand la Localisation tombe' },
   aLaPerte: { label: 'À la perte', hint: 'Joué quand les échecs dépassent le Bonus d’Endurance ; sans effet à la Localisation, le symptôme tombe' },
   symptomesDeLaLocalisation: { label: 'Symptômes de la Localisation', hint: 'Rejoignent la maladie quand la Localisation tombe ; « jusqu’à la perte » survit à la guérison' },
-}), { raison: 'la perte d’une Localisation par la Gangrène d’une maladie : seul le def des symptômes la compose', ticket: 7310 });
+});
 /** Le Flow d'un consommable, joué par `runConsumable` (`noyau/consumableFlow.ts`) : l'op différée s'y programme à sa
  *  feuille, les ops des héros visés s'y jouent sur son buveur et celles du walker par ses crochets (`applyLeafOps`), en
  *  combat comme en scène, et son Test

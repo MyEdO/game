@@ -76,10 +76,10 @@ const cat = catalogueDeCreation({
   'stars.json': { ...LIVRE_DE_CREATION['stars.json'], entries: LIVRE_DE_CREATION['stars.json'].entries.map((s) => (s.id === signeATalent.id ? { ...s, ops: [{ op: 'grantTalent', talent: { id: TALENT, choix: true } }] } : s)) },
   'trappings.json': [MAINS_NUES_DE_TEST],
   'reglesOptionnelles.json': [...LIVRE_DE_CREATION['reglesOptionnelles.json'],
-    { id: 'creation-5e', type: 'reglesOptionnelles', label: 'Création 5e', ref: 'CRB 005 l.13', group: 'Création', kind: 'flag', default: false, coeur: '4e' },
-    { id: 'creation-signes-astraux', type: 'reglesOptionnelles', label: 'Signes astraux', ref: 'ADE II 18 l.3', group: 'Création', kind: 'flag', default: true },
-    { id: 'creation-plancher-des-caracteristiques', type: 'reglesOptionnelles', label: 'Plancher', ref: 'CRB 102 l.19', group: 'Création', kind: 'flag', default: true },
-    { id: 'creation-points-caracteristique-inexistante', type: 'reglesOptionnelles', label: 'Points retirés', ref: 'CRB 014 l.17', group: 'Création', kind: 'param', default: 10, min: 0, max: 16, step: 1 }],
+    { id: 'creation-5e', type: 'reglesOptionnelles', label: 'Création 5e', citation: 'CRB 005 l.13', group: 'Création', kind: 'flag', default: false, coeur: '4e' },
+    { id: 'creation-signes-astraux', type: 'reglesOptionnelles', label: 'Signes astraux', citation: 'ADE II 18 l.3', group: 'Création', kind: 'flag', default: true },
+    { id: 'creation-plancher-des-caracteristiques', type: 'reglesOptionnelles', label: 'Plancher', citation: 'CRB 102 l.19', group: 'Création', kind: 'flag', default: true },
+    { id: 'creation-points-caracteristique-inexistante', type: 'reglesOptionnelles', label: 'Points retirés', citation: 'CRB 014 l.17', group: 'Création', kind: 'param', default: 10, min: 0, max: 16, step: 1 }],
 });
 const ADRESSE_ESPECE = adresseDeCreation.especeTalent(0);
 const ADRESSE_SIGNE = adresseDeCreation.signe(0);

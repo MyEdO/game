@@ -227,7 +227,7 @@
       {
         "min": 4,
         "max": null,
-        "issue": "exact",
+        "tenueDuCap": "exact",
         "descRef": {
           "book": "mer-des-griffes",
           "ch": "64",
@@ -251,7 +251,7 @@
       {
         "min": 0,
         "max": 3,
-        "issue": "correct",
+        "tenueDuCap": "correct",
         "descRef": {
           "book": "mer-des-griffes",
           "ch": "64",
@@ -275,7 +275,7 @@
       {
         "min": -2,
         "max": -1,
-        "issue": "derive-mineure",
+        "tenueDuCap": "derive-mineure",
         "descRef": {
           "book": "mer-des-griffes",
           "ch": "64",
@@ -299,7 +299,7 @@
       {
         "min": -4,
         "max": -3,
-        "issue": "derive",
+        "tenueDuCap": "derive",
         "descRef": {
           "book": "mer-des-griffes",
           "ch": "64",
@@ -323,7 +323,7 @@
       {
         "min": null,
         "max": -5,
-        "issue": "derive-majeure",
+        "tenueDuCap": "derive-majeure",
         "descRef": {
           "book": "mer-des-griffes",
           "ch": "64",

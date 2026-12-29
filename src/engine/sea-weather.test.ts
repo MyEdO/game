@@ -36,7 +36,7 @@ const catMeteo = catalogueDeTest({
     availability: null, qualities: [], price: null, source,
   })),
   'reglesOptionnelles.json': [{
-    id: 'mer-eau-litres-mediane', type: 'reglesOptionnelles', label: 'Régime médian', ref: 'MDG 76 l.9',
+    id: 'mer-eau-litres-mediane', type: 'reglesOptionnelles', label: 'Régime médian', citation: 'MDG 76 l.9',
     group: 'Voyage', kind: 'param', default: 3, min: 2, max: 3, source,
   }],
   'weather.json': {

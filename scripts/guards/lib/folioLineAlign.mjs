@@ -184,11 +184,11 @@ function visiter(data, voir) {
 
 /** La source `{book, page}` d'un nœud, ou `null`. */
 const sourceDe = ({ source: s }) => (estObjet(s) && typeof s.book === 'string' && typeof s.page === 'number' ? s : null)
-/** La citation d'un nœud sourcé : `source.note`, à défaut le champ `ref` frère, ou `null`. */
-const citationDe = (node) => [node.source.note, node.ref].find((c) => typeof c === 'string') ?? null
+/** La citation d'un nœud sourcé : `source.note`, à défaut le champ `citation` frère, ou `null`. */
+const citationDe = (node) => [node.source.note, node.citation].find((c) => typeof c === 'string') ?? null
 
 /** Toute entrée d'un dataset qui porte À LA FOIS `source:{book,page}` et une citation
- *  (`source.note` ou le champ `ref` frère), et une citation par réf à la ligne de chaque item
+ *  (`source.note` ou le champ `citation` frère), et une citation par réf à la ligne de chaque item
  *  `alsoIn[i]` à `{book, page}`, d'id `<id>.alsoIn[i]` ; une sous-entrée sans id, `<id de l'ancêtre>.<clé>`. PUR (aucun disque) — `data` est le JSON
  *  déjà parsé.
  *  @param {unknown} data @param {string} file

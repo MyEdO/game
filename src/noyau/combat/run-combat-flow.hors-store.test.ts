@@ -22,7 +22,7 @@ const source = { book: 'livre-de-base', page: 243 } as const;
 const marque = 'marque-du-flux-de-test';
 const catalogue = catalogueDeTest({
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT,
-    { id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Incantation', ref: 'VDM 10 l.5-7', group: 'Magie', kind: 'flag', default: false },
+    { id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Incantation', citation: 'VDM 10 l.5-7', group: 'Magie', kind: 'flag', default: false },
   ],
   'spells.json': [{
     id: 'chute', type: 'spells', label: 'Chute', ecole: 'Magie des Arcanes', subType: null, famille: 'arcane', cn: 1,

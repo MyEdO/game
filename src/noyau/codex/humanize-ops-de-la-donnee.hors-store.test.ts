@@ -205,7 +205,7 @@ describe('humanize — GARDE structurelle (toutes les données réelles)', () =>
 });
 
 it('un Effet qui n’est pas une liste d’opérations se dit par son libellé, jamais par son type', () => {
-  const flow: Flow = { kind: 'effet', effet: { type: 'givePossession', nature: 'bete', ref: { id: 'chat-doue', type: 'creature' } } };
+  const flow: Flow = { kind: 'effet', effet: { type: 'givePossession', nature: 'bete', possession: { id: 'chat-doue', type: 'creature' } } };
   expect(humanizeFlowSentence(flow, [], CAT)).toBe(libelleEffet('givePossession'));
 });
 

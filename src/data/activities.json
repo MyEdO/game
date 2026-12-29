@@ -737,10 +737,8 @@
           "objet": {
             "id": "carte"
           },
-          "price": {
-            "gold": 1,
-            "silver": 0,
-            "brass": 0
+          "montant": {
+            "brass": 240
           }
         }
       ]
@@ -10334,15 +10332,18 @@
         "objet": {
           "id": "ornements-d-or"
         },
-        "price": {
-          "gold": {
-            "dice": {
-              "n": 1,
-              "sides": 10
+        "montant": {
+          "brass": {
+            "times": {
+              "of": {
+                "dice": {
+                  "n": 1,
+                  "sides": 10
+                }
+              },
+              "facteur": 240
             }
-          },
-          "silver": 0,
-          "brass": 0
+          }
         }
       }
     ],

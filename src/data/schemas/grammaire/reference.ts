@@ -1,5 +1,5 @@
 import { litLIndiceDeLInstance } from '../../../engine/indiceDeLInstance';
-import { libelleDeValeur, metaDesChamps, nommerChamps, nommerNoeud } from './meta';
+import { libelleDeValeur, metaDesChamps, nommerChamps, nommerNoeud, type MetaDesChamps } from './meta';
 /**
  * RÉFÉRENCES de la grammaire de document (#1466 L1a) — les formes ACTUELLES de désignation d'une
  * entité par son id (réf simple, réf de Qualité, dotation, emplacement d'avancement, Trait posé).
@@ -7,7 +7,6 @@ import { libelleDeValeur, metaDesChamps, nommerChamps, nommerNoeud } from './met
  * la migration de la donnée se font aux lots L2/L3 (#1463).
  */
 import { z } from 'zod';
-import { structureDuDomaine } from './interne/domaine';
 import { avecApparenceDObjetDonne, OBJETS_DU_PROJET } from './valeurs/objets';
 import { baremeDEmbaucheSchema, monnaieSchema, moneySchema, natureDeMentionSchema } from './valeurs/monnaie';
 import { caracteristiqueChiffreeSchema, sizeCategorySchema } from './valeurs/profil';
@@ -35,6 +34,7 @@ import {
   refOuSpec,
   refTypee,
   specDe,
+  specDesigneeSchema,
   type LecturesDuRaffinement,
   type RefusDeSpec,
   type Parmi,
@@ -146,6 +146,8 @@ function refusDeVarianteDeCible(id: string, arg: string, cat: Catalogue): string
 /** L'id d'un Trait posé : le moteur porte des ids nus (`TraitInstance.id`, `engine/statEntry.ts`). */
 const idDeTrait: z.ZodType<string, string> = idDe('trait');
 
+/** L'argument d'une Qualité ou d'un Trait posé : une chaîne que juge sa déclaration. */
+const argumentSchema = z.string();
 /** La MAGNITUDE d'une « référence indicée » (`scripts/guards/lib/structuresStock.mjs`, signature `id,value`). */
 const magnitude = () => nommerNoeud(z.number().optional(), { nom: 'valeur' });
 
@@ -154,7 +156,7 @@ const magnitude = () => nommerNoeud(z.number().optional(), { nom: 'valeur' });
  *  l'importe (#1463 L-gram-2). Ce que le livre imprime entre parenthèses (`AA 49 l.11` « Taillade (XA) ») est une
  *  MAGNITUDE, portée par `value` et déclarée par la qualité (`QualityData.indice`) ; son argument, `arg` comme celui d'un
  *  Trait posé, est un id de la source qu'elle déclare (`QualityData.specsSource`). ADE II 21 l.118-133, l.159, l.167 */
-export const qualityRefSchema = affinerAvecCatalogues(ref('quality', { value: magnitude(), arg: nommerNoeud(z.string().optional(), { nom: 'argument' }) }), (lire) => {
+export const qualityRefSchema = affinerAvecCatalogues(ref('quality', { value: magnitude(), arg: nommerNoeud(argumentSchema.optional(), { nom: 'argument' }) }), (lire) => {
   const cat = lire.catalogueLu('quality');
   const specialisations = lire.specialisations('quality');
   return (q, ctx) => {
@@ -327,7 +329,7 @@ function refusDuTraitPose(lire: LecturesDuRaffinement, regime: RegimeDeCible) {
 const champsDuTraitPose = {
   id: idDeTrait,
   value: formuleSansTirageSchema.optional(),
-  arg: z.string().optional(),
+  arg: argumentSchema.optional(),
   count: z.number().optional(),
   range: z.number().optional(),
   /** Fourchette imprimée à la place de l'Indice (« Peur 1-2 », ZI 41 l.31), tirée pour son porteur
@@ -409,10 +411,13 @@ const swapGrantSchema = z.union([
  *  TT 03 l.485-487 ; MyEdO/game#6005 */
 export const traitsRetiresSchema = z.array(idDe('trait', undefined, { nue: true }));
 
+/** Le rang d'un Talent. LDB 10 l.315 */
+export const rangDeTalentSchema = z.number().int().min(1);
+
 /** Ce qu'une référence de Talent ajoute à sa désignation : son rang (« Maîtrise du combat 2 »), et le texte que prédit un
  *  Talent de Destinée. LDB 10 l.315 ; #1621 */
 const chargeDuTalent = {
-  times: nommerNoeud(z.number().int().min(1).optional(), { nom: 'multiplicateur' }),
+  times: nommerNoeud(rangDeTalentSchema.optional(), { nom: 'rang' }),
   prediction: nommerNoeud(z.string().min(1).optional(), { nom: 'prédiction', texte: { regime: 'designation' } }),
 };
 
@@ -514,6 +519,31 @@ export const contreSchema = nommerChamps(z.strictObject({
   damageBonus: { label: 'Dégâts', hint: 'Ajoutés aux Dégâts de l’arme, ôtés s’ils sont négatifs' },
 });
 
+/** Ce qui se dit d'une arme du catalogue et de l'arme qu'en tire un profil. */
+export const CHAMPS_DE_L_ARME = {
+  hands: z.union([z.literal(1), z.literal(2)]).optional(),
+  /** AA 78 l.35-37 */
+  indirect: z.boolean().optional(),
+};
+export const META_DE_L_ARME = {
+  hands: { label: 'Mains requises', hint: '1 ou 2 mains pour manier l’objet' },
+  indirect: { label: 'Tir indirect', hint: 'Tir en arc qui vise une case' },
+} satisfies MetaDesChamps<typeof CHAMPS_DE_L_ARME>;
+/** Ce que l'arme oppose aux sorts et aux Atouts qui la jugent. */
+export const CHAMPS_DE_LA_FACTURE = {
+  /** LDB 62 l.276 */
+  bladed: z.boolean().optional(),
+  /** VDM 39 l.74, l.243 */
+  typesDeDegats: refs('damageType', { min: 1 }).optional(),
+  /** LDB 47 */
+  organicProjectile: z.boolean().optional(),
+};
+export const META_DE_LA_FACTURE = {
+  bladed: { label: 'Porte une lame (maison)', hint: 'Approximation maison : l’arme a une lame (condition de la Qualité Piège-lame)' },
+  typesDeDegats: { label: 'Types de ses Dégâts (maison)', hint: 'Approximation maison : l’arme écrase, ou c’est une hache', texte: { regime: 'technique' } },
+  organicProjectile: { label: 'Projectile organique (maison)', hint: 'Approximation maison : le projectile est organique (arrêté par le Bouclier anti-flèches)' },
+} satisfies MetaDesChamps<typeof CHAMPS_DE_LA_FACTURE>;
+
 /** LDB 73 */
 export const weaponSchema = nommerChamps(z.strictObject({
   label: z.string(),
@@ -525,16 +555,10 @@ export const weaponSchema = nommerChamps(z.strictObject({
   subType: ref('weaponGroup').optional(),
   weaponGroup: ref('weaponGroup').optional(),
   perteSansEquipe: consequenceDeManiementSchema.optional(),
-  indirect: z.boolean().optional(),
-  /** LDB 62 l.276 */
-  bladed: z.boolean().optional(),
-  /** VDM 39 l.74, l.243 */
-  typesDeDegats: refs('damageType', { min: 1 }).optional(),
-  /** LDB 47 */
-  organicProjectile: z.boolean().optional(),
+  ...CHAMPS_DE_L_ARME,
+  ...CHAMPS_DE_LA_FACTURE,
   /** LDB 48 l.134 ; LRCC 23 l.245 */
   matiere: matiereDArmureSchema.optional(),
-  hands: z.union([z.literal(1), z.literal(2)]).optional(),
 }), {
   label: { label: 'Libellé' },
   type: { label: 'Type' },
@@ -545,12 +569,9 @@ export const weaponSchema = nommerChamps(z.strictObject({
   subType: { label: 'Sous-type' },
   weaponGroup: { label: 'Groupe d’armes' },
   perteSansEquipe: { label: 'Perte sans équipe' },
-  indirect: { label: 'Tir indirect' },
-  bladed: { label: 'Arme à lame' },
-  typesDeDegats: { label: 'Types de ses Dégâts', texte: { regime: 'technique' } },
-  organicProjectile: { label: 'Projectile organique' },
+  ...META_DE_L_ARME,
+  ...META_DE_LA_FACTURE,
   matiere: { label: 'Matière' },
-  hands: { label: 'Mains' },
 });
 
 /** Une somme : `count` pièces de `monnaie` (`Somme`, tirée par `sommeTiree`, `engine/possessionGrants.ts`). Dotation
@@ -564,7 +585,7 @@ const idDObjetDeCatalogue = idDe('trapping');
  *  de son trapping (`specsSource`) ne juge pas. Membre d'un lot (`lotDeDotationSchema`). */
 const objetDeCatalogueSansApparence = nommerNoeud(nommerChamps(marquerProduit(z.strictObject({
   id: idDObjetDeCatalogue,
-  spec: z.string().optional(),
+  spec: specDesigneeSchema.optional(),
   count: countSpecSchema.optional(),
   qualities: listeSansCle(z.array(qualityRefSchema)).optional(),
   value: sommeSchema.optional(),
@@ -649,9 +670,9 @@ export const dotationDeTexteSchema = nommerNoeud(nommerChamps(z.strictObject({ t
  *  compte ses unités. MyEdO/game#5816 */
 export const objetDAuteurSchema = z.union([
   nommerNoeud(z.boolean(), { nom: 'porté', label: 'porté seulement' }),
-  structureDuDomaine(nommerChamps(z.strictObject({ porte: z.literal(true).optional(), count: z.number().int().nonnegative().optional(), money: moneySchema.optional() }), {
+  nommerChamps(z.strictObject({ porte: z.literal(true).optional(), count: z.number().int().nonnegative().optional(), money: moneySchema.optional() }), {
     porte: { label: 'porté' }, count: { label: 'nombre d’exemplaires' }, money: { label: 'somme tenue' },
-  }, { label: 'avec nombre ou somme' }), { raison: 'l’objet tenu par un personnage de scène, dont seul l’inventaire d’auteur de l’entité porte le port, le nombre et la somme', ticket: 5816 }),
+  }, { label: 'avec nombre ou somme' }),
 ]);
 
 /** Ce qu'un effet `givePossession` donne hors du sac : une bête du bestiaire ou un véhicule (SOCLE POSSESSIONS #615). */
@@ -736,14 +757,14 @@ export const dotationSansTexteSchema: z.ZodType<DotationSansTexte> = formesDeDot
 export type TrappingRef = FormeDeCarriere | DotationDeTexte | Parmi<1, FormeDeCarriere | DotationDeTexte | LotDeDotation>;
 /** Un échange de dotations : ce qu'il vise (des objets, les armes de Groupes, des bêtes), et ce que le joueur peut
  *  recevoir à la place, une arme et sa munition en lot. DPG 20 l.31-43 */
-export const echangeDeDotationSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const echangeDeDotationSchema = nommerChamps(z.strictObject({
   objets: refs('trapping', { min: 1 }).optional(),
   groupes: refs('weaponGroup', { min: 1 }).optional(),
   betes: refs('creature', { min: 1 }).optional(),
   contre: listeSansCle(z.array(z.union([objetDeCatalogueSansApparence, lotDeDotationSchema], { error: messageDeFormes })).min(1)),
 }).refine((e) => e.objets || e.groupes || e.betes, { message: 'un échange vise des objets, des Groupes d’armes ou des bêtes.' }), {
   objets: { label: 'objets échangés' }, groupes: { label: 'Groupes d’armes échangés' }, betes: { label: 'bêtes échangées' }, contre: { label: 'contre' },
-}, { label: 'échange de dotation' }), { raison: 'l’échange qu’une race offre sur les dotations d’une carrière, que seule la race déclare', ticket: 7493 });
+}, { label: 'échange de dotation' });
 export type EchangeDeDotation = z.infer<typeof echangeDeDotationSchema>;
 
 const formesDuCatalogue = [dotationDeMentionSchema, dotationDePossessionSchema, sommeSchema, jokerDeDotationSchema];

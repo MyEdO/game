@@ -9,7 +9,7 @@ import { availabilitySchema, enumNomme } from '../../grammaire/valeurs/enums';
 import { couvertDifficultySchema } from '../../grammaire/valeurs/difficulte';
 import { formuleSansTirageSchema } from '../../grammaire/valeurs/formules';
 import { moneySchema } from '../../grammaire/valeurs/monnaie';
-import { sizeCategorySchema } from '../../grammaire/valeurs/profil';
+import { sizeCategorySchema, valeurDeProfilSchema } from '../../grammaire/valeurs/profil';
 import { document } from '../../grammaire/document';
 import {
   profilDePropulsionSchema,
@@ -151,7 +151,7 @@ const doc = document(
     materiel: z.array(materielDuVehiculeSchema).min(1).optional(),
     /** Facette COQUE (entité à PV, `bodyShape` toujours `'vehicule'` dans les 22 entrées observées). */
     hull: nommerChamps(z.strictObject({
-      char: nommerChamps(z.strictObject({ endurance: z.number(), B: z.number() }), { endurance: { label: "Endurance" }, B: { label: "Blessures" } }),
+      char: nommerChamps(z.strictObject({ endurance: valeurDeProfilSchema, B: valeurDeProfilSchema }), { endurance: { label: "Endurance" }, B: { label: "Blessures" } }),
       bodyShape: z.literal('vehicule'),
       /** Côté N de l'empreinte de grille N×N (`footprintN`, `src/noyau/monde/footprint.ts`) ; absent = 1. */
       footprint: z.number().int().positive().optional(),

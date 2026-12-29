@@ -351,7 +351,7 @@ export function donResolu(e: DonDePossession, total: number): DonDePossession | 
   }
   if (e.auHasard && e.parmi) {
     const { auHasard: _, parmi, ...don } = e;
-    return { ...don, ref: parmi[total - 1] };
+    return { ...don, possession: parmi[total - 1] };
   }
   const { jeune, ...don } = e;
   return typeof jeune === 'object' && total <= jeune.chance ? { ...don, jeune: true } : don;

@@ -260,7 +260,7 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
     ['ambitionLost (héros absent)', { type: 'ambitionLost', heroId: 'absent' }, () => { banc.recomposer(catalogueDuBanc({ 'psycho-acquisition-optionnelle': true })); return {}; }, null, { motif: 'aucuneCible' }],
     ['inflictTrauma', { type: 'inflictTrauma', trauma: { id: 'fracture-bras-mineure' }, localisation: 'brasD', heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],
     ['giveSin', { type: 'giveSin', amount: 1, heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],
-    ['givePossession', { type: 'givePossession', nature: 'bete', ref: { id: 'cheval', type: 'creature' }, heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],
+    ['givePossession', { type: 'givePossession', nature: 'bete', possession: { id: 'cheval', type: 'creature' }, heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],
     ['inflictNightmares', { type: 'inflictNightmares', heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],
     ['giveTrapping', { type: 'giveTrapping', custom: 'Fiole', heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],
     ['poserAmbition', { type: 'poserAmbition', ambitionId: 'inconnue', heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],

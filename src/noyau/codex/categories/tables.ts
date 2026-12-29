@@ -602,7 +602,7 @@ export const CATEGORIES_TABLES = {
     build: (_bibliotheque, cat) => collectionDuCatalogue('reglesOptionnelles', cat).map((r) => depuisEnveloppe(r, {
       sub: r.group, desc: r.hint,
       meta: facts(
-        fact(tr('codex.fiche.ref'), r.ref),
+        fact(tr('codex.fiche.ref'), r.citation),
         fact(tr('codex.fiche.controle'), valeurFR(fichierReglesOptionnelles, 'kind', r.kind)),
         fact(tr('codex.fiche.defaut'), ruleValueLabel(r.default)),
         fact(tr('codex.fiche.valeurs'), r.kind === 'mode' ? r.options.join(' · ') : null),

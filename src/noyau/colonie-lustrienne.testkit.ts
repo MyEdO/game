@@ -67,7 +67,7 @@ const LIVRE = {
     ],
   }],
   'stakes.json': [{ id: TABLE, type: 'stakes', label: 'Expédition de fixture', cascade: 'combat', template: 'Fixture.', form: 'descripteur', source }],
-  'reglesOptionnelles.json': [{ type: 'reglesOptionnelles', id: REGLE_TAILLE, label: 'Taille de fixture', ref: 'LDB 23 l.116', maison: 'fixture', group: 'Activités', kind: 'flag', default: false }],
+  'reglesOptionnelles.json': [{ type: 'reglesOptionnelles', id: REGLE_TAILLE, label: 'Taille de fixture', citation: 'LDB 23 l.116', maison: 'fixture', group: 'Activités', kind: 'flag', default: false }],
   'activities.json': [
     {
       type: 'activities', id: SPECTACLE, label: 'Spectacle de fixture', contexts: ['interlude'], source, resolver: 'income',

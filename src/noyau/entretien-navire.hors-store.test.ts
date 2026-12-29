@@ -114,7 +114,7 @@ function fixture(lieu: Lieu, navire: Partial<CampaignVessel> = {}, party = [hero
     id: 'carte', label: 'Mer', places: [
       {
         id: lieuDeTest('A'), label: 'Escale', pos: { x: 0, y: 0 }, scene: { id: 'port' },
-        port: { ref: PORT, taille: 3, richesse: 3, production: [] },
+        port: { navalPort: { id: PORT }, taille: 3, richesse: 3, production: [] },
       },
       { id: lieuDeTest('B'), label: 'Destination', pos: { x: 10, y: 0 }, scene: { id: 'destination' } },
     ],

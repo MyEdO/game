@@ -21,7 +21,7 @@ const OBJET = {
 
 const A = catalogueDeTest({
   'reglesOptionnelles.json': [{
-    id: REGLE, type: 'reglesOptionnelles', label: 'Intensité du froid', ref: 'Fixture du Codex',
+    id: REGLE, type: 'reglesOptionnelles', label: 'Intensité du froid', citation: 'Fixture du Codex',
     source: SOURCE, group: 'Test', kind: 'param', default: 1, min: 1, max: 10,
   }],
   'trappings.json': [OBJET],
@@ -31,7 +31,7 @@ const A = catalogueDeTest({
 
 const B = catalogueDeTest({
   'reglesOptionnelles.json': [{
-    id: REGLE, type: 'reglesOptionnelles', label: 'Intensité de la chaleur', ref: 'Fixture du Codex',
+    id: REGLE, type: 'reglesOptionnelles', label: 'Intensité de la chaleur', citation: 'Fixture du Codex',
     source: SOURCE, group: 'Test', kind: 'param', default: 1, min: 1, max: 10,
   }],
   'trappings.json': [OBJET],

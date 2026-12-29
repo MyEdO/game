@@ -48,11 +48,11 @@ const entraver = (escapeStrength: number | '$indice' | { charOf: 'force' }) =>
 const immunite = { ...trait, id: 'immunite', label: 'Immunité', specsSource: 'damageTypes', capabilities: { damageImmunityByArg: true } } as const;
 const cat = catalogueDeTest({
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT,
-    { id: 'combat-frappe-mortelle', type: 'reglesOptionnelles', label: 'Frappe Mortelle', ref: 'LDB 14 l.9',
+    { id: 'combat-frappe-mortelle', type: 'reglesOptionnelles', label: 'Frappe Mortelle', citation: 'LDB 14 l.9',
       group: 'Combat', kind: 'flag', default: false },
-    { id: 'combat-plafond-avantage-bi', type: 'reglesOptionnelles', label: 'Plafond d’Avantage en BI', ref: 'LDB 14 l.195',
+    { id: 'combat-plafond-avantage-bi', type: 'reglesOptionnelles', label: 'Plafond d’Avantage en BI', citation: 'LDB 14 l.195',
       group: 'Combat', kind: 'flag', default: false, coeur: '4e' },
-    { id: 'combat-plafond-avantage', type: 'reglesOptionnelles', label: 'Plafond d’Avantage', ref: 'LDB 14 l.196',
+    { id: 'combat-plafond-avantage', type: 'reglesOptionnelles', label: 'Plafond d’Avantage', citation: 'LDB 14 l.196',
       group: 'Combat', kind: 'param', default: 10, min: 1, max: 20, coeur: '4e' },
   ],
   'skills.json': [

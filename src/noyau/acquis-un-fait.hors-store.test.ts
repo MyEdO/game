@@ -85,7 +85,7 @@ describe('l’Apprentissage particulier sans Test (CRB 048 l.224-226)', () => {
     'activities.json': [{ id: APPRENDRE, type: 'activities', label: 'Apprendre du banc', icon: 'navigation/compendium', contexts: ['interlude'], source: { book: 'core-rulebook-5e', page: 1 }, resolver: 'learnTalent' }],
     'calendarPhases.json': [{ id: 'aube', type: 'calendarPhases', seuil: 300, label: 'Aube', icon: 'temps/aube' }],
     'reglesOptionnelles.json': [...REGLES_DES_FLUX,
-      { type: 'reglesOptionnelles', id: 'interlude-actif', label: 'Entre deux aventures', ref: 'LDB 21 l.108', group: 'Activités', kind: 'flag', default: true }],
+      { type: 'reglesOptionnelles', id: 'interlude-actif', label: 'Entre deux aventures', citation: 'LDB 21 l.108', group: 'Activités', kind: 'flag', default: true }],
     'trappings.json': [MAINS_NUES_DE_TEST, {
       id: 'bourse', type: 'trappings', label: 'Bourse du banc', accord: 'feminin', categorie: 'trapping', subType: null,
       availability: null, price: null, qualities: [], source,

@@ -28,7 +28,7 @@ import { effetsAgissants } from './suspension';
 type CrewRoleData = EntreeDuDataset<'crewRoles'>;
 type Paie = Catalogue['crew-morale.json']['paies'][number];
 /** Ce que le jeu constate à bord et qui suscite un facteur de Moral. MDG 74 l.26, l.30, l.36, l.41, l.42 */
-export type ConstatDuBord = Catalogue['crew-morale.json']['circonstances'][number]['fait'];
+export type ConstatDuBord = Catalogue['crew-morale.json']['circonstances'][number]['constatDuBord'];
 
 /** La jauge du Moral d'équipage. MDG 74 l.11-71 */
 export const jaugeDuMoral = (cat: Catalogue): Jauge => jaugeDuCatalogue(garanti(cat['crew-morale.json'], 'crew-morale.json', 'Moral d’équipage').jauge.id, cat);
@@ -41,7 +41,7 @@ const paie = (facteur: string, cat: Catalogue): Paie | undefined => paies(cat).f
 
 /** Les facteurs de Moral (ids) que suscite chaque constat du bord que retient `retenu`. MDG 74 l.26, l.30, l.36, l.41, l.42 */
 export const facteursDuConstat = (retenu: (fait: ConstatDuBord) => boolean, cat: Catalogue): string[] =>
-  (cat['crew-morale.json']?.circonstances ?? []).filter((c) => retenu(c.fait)).map((c) => c.facteur.id);
+  (cat['crew-morale.json']?.circonstances ?? []).filter((c) => retenu(c.constatDuBord)).map((c) => c.facteur.id);
 
 /** Les facteurs de Moral (ids) que suscite le nombre des officiers à bord : les membres d'équipage que mène chacun, parmi les
  *  inscrits `inscrits`, les officiers comptés à part (`encadrement.officier`), les vivants de `personnages` parmi eux sous la règle maison

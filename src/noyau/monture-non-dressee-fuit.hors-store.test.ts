@@ -43,7 +43,7 @@ const REGLE = 'monture-non-dressee-fuit';
 const DRESSE = 'dresse-guerre-de-la-fixture-6793';
 type RegleDeTest = NonNullable<LivreDeTest['reglesOptionnelles.json']>[number];
 type TraitDeTest = NonNullable<LivreDeTest['traits.json']>[number];
-const FIXTURE_REGLE: RegleDeTest = { type: 'reglesOptionnelles', id: REGLE, label: 'La monture non dressée fuit', ref: 'CRB 032 l.55', maison: 'fixture', group: 'Combat', kind: 'flag', default: true, coeur: '5e' };
+const FIXTURE_REGLE: RegleDeTest = { type: 'reglesOptionnelles', id: REGLE, label: 'La monture non dressée fuit', citation: 'CRB 032 l.55', maison: 'fixture', group: 'Combat', kind: 'flag', default: true, coeur: '5e' };
 const FIXTURE_DRESSE: TraitDeTest = { id: DRESSE, type: 'traits', label: 'Dressé de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 339 }, capabilities: { montureDeGuerre: true } };
 
 /** Le catalogue du banc, la règle et le Trait de guerre de fixture à la place des entrées vivantes, sous `composition`. */

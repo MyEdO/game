@@ -1,6 +1,6 @@
 /**
  * `naval-ports.json` — Index des ports de la Mer des Griffes (#217, MDG 81 l.132-195) et de Lustrie (#6499, Lustria 86 l.56-62). Catalogue
- * chargé par référence (`MapPlace.port.ref`, `noyau/worldMap.ts`).
+ * chargé par référence (`MapPlace.port.navalPort`, `noyau/worldMap.ts`).
  */
 import { describe, it, expect } from 'vitest';
 import { navalPorts, findNavalPortById } from './index';

@@ -77,7 +77,7 @@ const catalogue = catalogueDeTest({
   },
   'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
     id: 'mer-vivres-frais-peremption-jours', type: 'reglesOptionnelles', label: 'Péremption des vivres',
-    group: 'Voyage', kind: 'param', default: 7, min: 1, max: 30, ref: 'MDG 76 l.5',
+    group: 'Voyage', kind: 'param', default: 7, min: 1, max: 30, citation: 'MDG 76 l.5',
   }],
 });
 

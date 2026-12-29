@@ -227,8 +227,8 @@ export function flowDeLActivite(
     }
     if (n.kind === 'effet' && n.effet.type === 'givePossession' && !n.effet.auHasard) {
       const { parmi, fretEnRabais: _, ...don } = n.effet;
-      const ref = parmi?.find((x) => x.id === possession);
-      return ref ? { ...n, effet: { ...don, ref } } : n;
+      const choisie = parmi?.find((x) => x.id === possession);
+      return choisie ? { ...n, effet: { ...don, possession: choisie } } : n;
     }
     if (n.kind !== 'effet' || n.effet.type !== 'ops') return n;
     const change = n.effet.ops.some((o) => o.op === 'statusMod' && o.aComposer);

@@ -49,7 +49,7 @@ function partieDuSorcier() {
     o.partie.envoyer({ type: 'ouvrirLeLieu', args: [] });
   };
   conter(
-    { type: 'givePossession', nature: 'bete', ref: { id: 'chien', type: 'creature' }, heroId: MAITRE },
+    { type: 'givePossession', nature: 'bete', possession: { id: 'chien', type: 'creature' }, heroId: MAITRE },
     { type: 'ops', on: 'heros', heroId: MAITRE, ops: [{ op: 'px', amount: PX }, { op: 'naitreLeFamilier', creation: { creature: { id: 'familier-de-combat' }, domain: { id: 'feu' }, traits: [] } }] },
   );
   const uid = (ref: string) => etat().possessions.find((p) => p.nature === 'bete' && 'id' in p.ref && p.ref.id === ref)!.uid;

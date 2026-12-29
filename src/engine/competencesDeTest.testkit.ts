@@ -55,8 +55,8 @@ export const LIVRE_DES_COMPETENCES = {
   }],
   'reglesOptionnelles.json': [
     ...REGLES_DES_FLUX,
-    { id: REGLE_METIER_INT, type: 'reglesOptionnelles', label: 'Métier sur l’Intelligence', ref: 'LDB 09 l.356', group: 'Tests', kind: 'flag', default: false },
-    { id: REGLE_INTIMIDATION_CARAC, type: 'reglesOptionnelles', label: 'Caractéristique d’Intimidation', ref: 'LDB 09 l.294', group: 'Tests',
+    { id: REGLE_METIER_INT, type: 'reglesOptionnelles', label: 'Métier sur l’Intelligence', citation: 'LDB 09 l.356', group: 'Tests', kind: 'flag', default: false },
+    { id: REGLE_INTIMIDATION_CARAC, type: 'reglesOptionnelles', label: 'Caractéristique d’Intimidation', citation: 'LDB 09 l.294', group: 'Tests',
       kind: 'mode', default: 'F', options: ['F', 'max', 'FM', 'Int'] },
   ],
 } satisfies LivreDeTest;

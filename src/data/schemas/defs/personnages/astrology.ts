@@ -6,7 +6,7 @@ import type { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { metaDesChamps } from '../../grammaire/meta';
 import { ecartsDeCouverture } from '../../grammaire/ecarts-de-couverture';
-import { plageEntiereSchema } from '../../grammaire/valeurs/plages';
+import { plageSchema } from '../../grammaire/valeurs/plages';
 
 export const file = 'astrology.json';
 export const famille = 'entite';
@@ -14,8 +14,8 @@ export const famille = 'entite';
 const doc = document(
   'astrology',
   famille,
-  plageEntiereSchema.shape,
-  metaDesChamps(plageEntiereSchema, { exigees: true }),
+  plageSchema.shape,
+  metaDesChamps(plageSchema, { exigees: true }),
   {
     codex: { keys: ['celestialHouses'] },
     edit: { dataset: 'celestialHouses' },
@@ -23,7 +23,7 @@ const doc = document(
   {
     exiges: ['desc', 'source'],
     affinerDataset: (dataset) => dataset.superRefine((v, ctx) => {
-      const demeures = v as (z.output<typeof plageEntiereSchema> & { id: string })[];
+      const demeures = v as (z.output<typeof plageSchema> & { id: string })[];
       const ecarts = ecartsDeCouverture(demeures, 1, 10, (d) => `la demeure « ${d.id} »`);
       if (ecarts.length) {
         ctx.addIssue({

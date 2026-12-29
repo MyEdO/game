@@ -201,7 +201,7 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
     const id = 'engin-de-siege-vitesse-de-poussee';
     const registre = [{
       id, type: 'reglesOptionnelles', label: 'Vitesse de poussée', kind: 'param',
-      ref: 'ADE II 29 l.149', maison: 'Vitesse de poussée du banc', group: 'Combat', default: 2, min: 1, max: 6,
+      citation: 'ADE II 29 l.149', maison: 'Vitesse de poussée du banc', group: 'Combat', default: 2, min: 1, max: 6,
     }] as const;
     const a = catalogueDeTest({ 'reglesOptionnelles.json': registre, regles: { [id]: 1 } });
     const b = catalogueDeTest({ 'reglesOptionnelles.json': registre, regles: { [id]: 2 } });

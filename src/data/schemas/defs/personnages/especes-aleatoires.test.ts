@@ -27,7 +27,7 @@ const livre: LivreDeTest = {
   'races.json': [documentDeRaceDeTest(colline, source), documentDeRaceDeTest(vallee, source)],
   'species.json': [especeDeLaColline, { ...especeDeLaVallee, gatedByRule: { id: ouvrirLaVallee } }],
   'reglesOptionnelles.json': [
-    { id: ouvrirLaVallee, type: 'reglesOptionnelles', label: 'Ouvrir la vallée', ref: 'Règle de test', group: 'Test', kind: 'flag', default: false },
+    { id: ouvrirLaVallee, type: 'reglesOptionnelles', label: 'Ouvrir la vallée', citation: 'Règle de test', group: 'Test', kind: 'flag', default: false },
   ],
 };
 

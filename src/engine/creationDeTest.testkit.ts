@@ -30,7 +30,7 @@ const espece = (id: Espece['id'], refChar: Espece['refChar']['id'], refCareer: N
 const tableDesRaces = (id: string, entries: TableDesRaces['entries']): TableDesRaces =>
   ({ id, type: 'especes-aleatoires', label: id, die: { n: 1, sides: 10 }, source, entries });
 
-const regle = (id: string) => ({ id, type: 'reglesOptionnelles' as const, label: id, ref: 'LDB 04 l.91', group: 'Création', kind: 'flag' as const, default: false });
+const regle = (id: string) => ({ id, type: 'reglesOptionnelles' as const, label: id, citation: 'LDB 04 l.91', group: 'Création', kind: 'flag' as const, default: false });
 
 const signe = (id: string, min: number, max: number, o: Partial<Signe> = {}): Signe => ({
   id, label: id, min, max, source, desc: 'Signe de test.', signe: 'Signe', classique: 'Classique', ascendant: 'Ascendant',

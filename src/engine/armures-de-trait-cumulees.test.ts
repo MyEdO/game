@@ -26,7 +26,7 @@ const catalogue = (coeur: '4e' | '5e') => catalogueDeTest({
     bande('legere-de-fixture', 'cuir-de-fixture', ['cuir-de-fixture'], ['cuir-de-fixture']),
     bande('moyenne-de-fixture', 'maille-de-fixture', ['maille-de-fixture'], ['cuir-de-fixture', 'maille-de-fixture']),
   ],
-  'reglesOptionnelles.json': [{ id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Règle', group: 'Magie', ref: 'VDM 10 l.5-7', kind: 'flag', default: false }],
+  'reglesOptionnelles.json': [{ id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Règle', group: 'Magie', citation: 'VDM 10 l.5-7', kind: 'flag', default: false }],
   'regles.json': REGLES_DE_MAGIE, 'surincantation.json': TABLES_DE_SURINCANTATION,
   coeur,
 } as never);

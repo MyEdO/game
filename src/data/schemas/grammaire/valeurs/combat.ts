@@ -1,6 +1,5 @@
 import { nommerChamps, metaDesChamps } from '../meta';
 import { z } from 'zod';
-import { structureDuDomaine } from '../interne/domaine';
 import { ref, refOuSpec, refs } from '../ref';
 import { CIBLE_D_APPARTENANCE, RACINE_D_APPARENCE } from '../sousListes';
 import { enumNomme, genreDArmeSchema, contexteDeTestSchema } from './enums';
@@ -21,40 +20,37 @@ export type ModeDeTouche = z.infer<typeof modeDeToucheSchema>;
 export const blessureNommeeSchema = enumNomme({ 'cheville-tordue': 'Cheville tordue' });
 
 /** CRB 087 l.38 */
-export const sangleDeBouclierSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const sangleDeBouclierSchema = nommerChamps(z.strictObject({
   groupe: ref('weaponGroup', undefined, 'melee'),
   targe: ref('apparence', undefined, RACINE_D_APPARENCE),
-}), { groupe: { label: 'Groupe maniable à deux mains' }, targe: { label: 'Forme permettant une arme d’Enc 0 en main secondaire' } }),
-{ raison: 'les contraintes de maniement propres au port sanglé de la qualité Bouclier', ticket: 6163 });
+}), { groupe: { label: 'Groupe maniable à deux mains' }, targe: { label: 'Forme permettant une arme d’Enc 0 en main secondaire' } });
 
 /** Le Test que joue le tireur pour pointer l'arme avant de tirer : raté, chaque DR d'écart ajoute `parDR` au Test du tir.
  *  DPG 27 l.133 */
-export const pointageDeLArmeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const pointageDeLArmeSchema = nommerChamps(z.strictObject({
   skill: refOuSpec('skill'),
   difficulty: z.lazy(() => difficultySchema),
   parDR: z.number().int().negative(),
-}), { skill: { label: 'Compétence du pointage' }, difficulty: { label: 'Difficulté' }, parDR: { label: 'Modificateur du tir par DR d’échec' } }),
-{ raison: 'le Test de pointage, que seule la qualité d’une arme déclare', ticket: 7493 });
+}), { skill: { label: 'Compétence du pointage' }, difficulty: { label: 'Difficulté' }, parDR: { label: 'Modificateur du tir par DR d’échec' } });
 
 /** Le Distraire d'un Talent : les Compétences que le porteur teste, au choix, celle que la cible lui oppose et la portée
  *  en mètres (sans portée : toute la mêlée) ; ce que le Distraire gagné fait se déclare en `effects` (`onDistraction`).
  *  LDB 10 l.364 ; CRB 021 l.199 */
-export const distraireSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const distraireSchema = nommerChamps(z.strictObject({
   tests: z.array(refOuSpec('skill')).min(1),
   contre: refOuSpec('skill'),
   range: z.number().positive().optional(),
-}), { tests: { label: 'Compétences du porteur' }, contre: { label: 'Compétence de la cible' }, range: { label: 'portée (m)' } }),
-{ raison: 'le Test opposé de Distraire, que seul le talent qui le porte déclare', ticket: 6163 });
+}), { tests: { label: 'Compétences du porteur' }, contre: { label: 'Compétence de la cible' }, range: { label: 'portée (m)' } });
 
 /** L'Indice de Peur que cause le porteur d'un Talent : `indice`, ou celui de sa Taille effective (`parTaille`).
  *  CRB 021 l.290 */
-export const peurDuPorteurSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const peurDuPorteurSchema = nommerChamps(z.strictObject({
   indice: z.number().int().min(1),
   parTaille: z.partialRecord(z.lazy(() => sizeCategorySchema), z.number().int().min(1)).optional(),
 }), {
   indice: { label: 'Indice' },
   parTaille: { label: 'Indice par Taille', hint: 'Remplace l’Indice pour un porteur de cette Taille' },
-}), { raison: 'l’Indice de Peur chiffré d’un Talent : seules les capacités de combat le composent', ticket: 6165 });
+});
 
 /** Les Dégâts qu'une capacité ajoute, par niveau, à la touche d'une arme du `canal`, d'un seul `groupe` ou de tous, dans
  *  la circonstance `circonstance` ou toujours. LDB 10 l.168, l.208, l.285, l.342 ; CRB 021 l.9, l.71, l.632, l.676 */
@@ -67,28 +63,25 @@ export const degatsEnPlusSchema = nommerChamps(z.strictObject({
 
 /** La pénalité de Localisation visée du porteur au `canal` : ramenée à `dr`, effacée sans lui, et effacée quand l'attaque
  *  tient `sansPenaliteSi`. LDB 10 « Tir mortel » ; CRB 021 l.101, l.175 */
-export const localisationViseeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const localisationViseeSchema = nommerChamps(z.strictObject({
   canal: genreDArmeSchema,
   dr: z.number().int().max(-1).optional(),
   sansPenaliteSi: enumNomme({ visee: 'En ayant visé', avantage: 'Attaque faite avec l’Avantage' }).optional(),
-}), { canal: { label: 'arme' }, dr: { label: 'pénalité ramenée à (DR)' }, sansPenaliteSi: { label: 'sans pénalité' } }),
-{ raison: 'la pénalité de Localisation visée d’un Talent : seules les capacités de combat la composent', ticket: 7376 });
+}), { canal: { label: 'arme' }, dr: { label: 'pénalité ramenée à (DR)' }, sansPenaliteSi: { label: 'sans pénalité' } });
 
 /** Les États dont le porteur gagne un pion de moins à chaque gain. CRB 021 l.332 */
-export const gainReduitSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const gainReduitSchema = nommerChamps(z.strictObject({
   etats: refs('etat', { min: 1 }),
-}), { etats: { label: 'États' } }),
-{ raison: 'le gain d’État réduit d’un Talent : seules les capacités de combat le composent', ticket: 7376 });
+}), { etats: { label: 'États' } });
 
 /** Un Défaut que le porteur ignore, de l'arme qu'il emploie ou de l'armure qu'elle frappe, quand cette arme est de l'un
  *  des `groupes`, du `canal`, et porte `avecAtout` ; sans eux, avec toute arme. CRB 021 l.302, l.676 */
-export const defautIgnoreSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const defautIgnoreSchema = nommerChamps(z.strictObject({
   defaut: ref('quality'),
   groupes: refs('weaponGroup', { min: 1 }).optional(),
   canal: genreDArmeSchema.optional(),
   avecAtout: ref('quality').optional(),
-}), { defaut: { label: 'Défaut' }, groupes: { label: 'Groupes d’armes' }, canal: { label: 'arme' }, avecAtout: { label: 'Atout exigé de l’arme' } }),
-{ raison: 'le Défaut qu’un Talent ignore : seules les capacités de combat le composent', ticket: 7376 });
+}), { defaut: { label: 'Défaut' }, groupes: { label: 'Groupes d’armes' }, canal: { label: 'arme' }, avecAtout: { label: 'Atout exigé de l’arme' } });
 
 /** `DeckCoverClass` (`src/engine/types.ts`) — couvert gradué d'un poste de pont, d'un décor ou d'une capacité : porte
  *  UNIQUE des defs qui le portent (`vehicles`, `naval-traits`, `props`, `talents`). */
@@ -96,57 +89,50 @@ export const deckCoverSchema = enumNomme({ imparfaite: 'Imparfaite', moyenne: 'M
 
 /** Les crans dont le couvert change : celui que vise le porteur (`attaque`) avec une arme à `avecAtout`, ou celui dont il
  *  s'abrite (`defense`), parmi les classes `depuis`, ou toutes. DPG 21 l.71, l.85 */
-export const cransDeCouvertSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const cransDeCouvertSchema = nommerChamps(z.strictObject({
   cote: enumNomme({ attaque: 'Couvert de sa cible', defense: 'Couvert du porteur' }),
   crans: z.number().int().refine((n) => n !== 0, 'Un changement de couvert compte au moins un cran.'),
   depuis: z.array(deckCoverSchema).min(1).optional(),
   avecAtout: ref('quality').optional(),
-}), { cote: { label: 'couvert concerné' }, crans: { label: 'crans' }, depuis: { label: 'classes de couvert concernées' }, avecAtout: { label: 'Atout exigé de l’arme' } }),
-{ raison: 'les crans de couvert d’un Talent : seules les capacités de combat les composent', ticket: 7493 });
+}), { cote: { label: 'couvert concerné' }, crans: { label: 'crans' }, depuis: { label: 'classes de couvert concernées' }, avecAtout: { label: 'Atout exigé de l’arme' } });
 
 /** Les PA de plus que l'Atout `avecAtout` du porteur entame, par niveau. DPG 21 l.71 */
-export const degatsDArmureEnPlusSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const degatsDArmureEnPlusSchema = nommerChamps(z.strictObject({
   avecAtout: ref('quality'),
-}), { avecAtout: { label: 'Atout exigé de l’arme' } }),
-{ raison: 'les Dégâts d’armure d’un Talent : seules les capacités de combat les composent', ticket: 7493 });
+}), { avecAtout: { label: 'Atout exigé de l’arme' } });
 
 /** L'Indice de l'Atout `atout` d'une arme de l'un des `groupes`, relevé de 1 par niveau. DPG 21 l.179 */
-export const indiceDAtoutEnPlusSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const indiceDAtoutEnPlusSchema = nommerChamps(z.strictObject({
   atout: ref('quality'),
   groupes: refs('weaponGroup', { min: 1 }),
-}), { atout: { label: 'Atout' }, groupes: { label: 'Groupes d’armes' } }),
-{ raison: 'l’Indice d’Atout relevé par un Talent : seules les capacités de combat le composent', ticket: 7493 });
+}), { atout: { label: 'Atout' }, groupes: { label: 'Groupes d’armes' } });
 
 /** Les pions d'un État dont le porteur ignore les pénalités (`penalites`) ou les effets de fin de Round (`finDeRound`) :
  *  `base`, plus 1 par niveau. LDB 10 « Endurci » ; DPG 21 l.187 */
-export const pionsIgnoresSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const pionsIgnoresSchema = nommerChamps(z.strictObject({
   etat: ref('etat'),
   de: enumNomme({ penalites: 'Pénalités', finDeRound: 'Effets de fin de Round' }),
   base: z.number().int().min(1).optional(),
-}), { etat: { label: 'État' }, de: { label: 'ce qui est ignoré' }, base: { label: 'pions ignorés d’office', hint: 'S’ajoutent au pion par niveau' } }),
-{ raison: 'les pions d’État qu’un Talent ignore : seules les capacités de combat les composent', ticket: 7493 });
+}), { etat: { label: 'État' }, de: { label: 'ce qui est ignoré' }, base: { label: 'pions ignorés d’office', hint: 'S’ajoutent au pion par niveau' } });
 
 /** Ce que le porteur ajoute, par niveau, au jet de Blessure critique d'un Coup Critique d'une arme du `groupe`.
  *  DPG 21 l.109 */
-export const severiteEnPlusSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const severiteEnPlusSchema = nommerChamps(z.strictObject({
   groupe: ref('weaponGroup'),
   parNiveau: z.number().int().min(1),
-}), { groupe: { label: 'Groupe d’armes' }, parNiveau: { label: 'au jet, par niveau' } }),
-{ raison: 'la sévérité relevée par un Talent : seules les capacités de combat la composent', ticket: 7493 });
+}), { groupe: { label: 'Groupe d’armes' }, parNiveau: { label: 'au jet, par niveau' } });
 
 /** Ce que multiplie chaque niveau du nombre de personnes qu'influence le porteur par la Compétence `par`. LDB 10 l.419-440, l.866-884 */
-export const auditoireSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const auditoireSchema = nommerChamps(z.strictObject({
   par: ref('skill'),
   fois: z.array(z.number().int().positive()).min(1),
-}), { par: { label: 'Compétence' }, fois: { label: 'multiplicateur, par niveau' } }),
-{ raison: 'l’auditoire qu’un Talent multiplie : seules les capacités de combat le composent', ticket: 7696 });
+}), { par: { label: 'Compétence' }, fois: { label: 'multiplicateur, par niveau' } });
 
 /** Les capacités de combat d'une affliction psychologique active (`featuresOf`), sous-ensemble de `combatFeatureSchema`.
  *  CRB 041 l.31 */
-export const combatDePsychologieSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const combatDePsychologieSchema = nommerChamps(z.strictObject({
   degatsEnPlus: z.array(degatsEnPlusSchema).min(1).optional(),
-}), { degatsEnPlus: { label: 'Dégâts en plus' } }),
-{ raison: 'les capacités de combat d’une affliction psychologique : seul le def des Psychologies les compose', ticket: 6165 });
+}), { degatsEnPlus: { label: 'Dégâts en plus' } });
 
 const capacitesDeCombatSchema = z.lazy(() =>
   nommerChamps(z.strictObject({
@@ -407,8 +393,7 @@ export const combatFeatureSchema = z.lazy(() => {
   const capacites = capacitesDeCombatSchema.unwrap();
   const champs = metaDesChamps(capacites, { exigees: true });
   const { encumbranceBonus, forceOpposee, revenus, deuxJets } = champs;
-  const unePrise = structureDuDomaine(nommerChamps(capacites.pick({ encumbranceBonus: true, forceOpposee: true, revenus: true, deuxJets: true }), { encumbranceBonus, forceOpposee, revenus, deuxJets }),
-    { raison: 'ce que vaut la n-ième prise d’un Talent : seules les capacités de combat le composent', ticket: 7376 });
+  const unePrise = nommerChamps(capacites.pick({ encumbranceBonus: true, forceOpposee: true, revenus: true, deuxJets: true }), { encumbranceBonus, forceOpposee, revenus, deuxJets });
   return nommerChamps(z.strictObject({ ...capacites.shape, parPrise: z.array(unePrise).min(2).optional() }), {
     ...champs, parPrise: { label: 'par prise', hint: 'Les capacités de la n-ième prise, au total et non en plus' },
   });

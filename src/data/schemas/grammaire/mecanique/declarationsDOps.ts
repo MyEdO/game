@@ -31,7 +31,7 @@ import {
 } from '../valeurs/enums';
 import { echelonDeStatutSchema, favorLevelSchema, trappingCategorieSchema, statutSchema } from '../valeurs/recolte';
 import { moneyPartialSchema } from '../valeurs/monnaie';
-import { acteDeRisqueSchema, ouReserve, graviteDuTirageSchema, perSLSchema } from '../valeurs/plages';
+import { acteDeRisqueSchema, bornesDuDomaine, ouReserve, graviteDuTirageSchema, perSLSchema, plageSchema } from '../valeurs/plages';
 import { castingKindSchema, castingNumberModDe } from '../valeurs/incantation';
 import { delaiDeMaladieSchema, deDeTirageSchema, diceSpecSchema, tirageSchema } from '../valeurs/des';
 import { acteDeDeverrouillageSchema, difficultySchema } from '../valeurs/difficulte';
@@ -168,6 +168,7 @@ import {
   usageDeTestModSchema,
   verifierLeModDeTest,
   usageDeModificateurSchema,
+  encParRoundSchema,
 } from './valeursDOp';
 import {
   attenuationSubieSchema,
@@ -909,7 +910,7 @@ export const DECLARATIONS_D_OPS = {
   /** DPG 30 l.115 */
   remonterEnSurface: nommerChamps(z.strictObject({ op: z.literal('remonterEnSurface') }), { op: { label: "opération" } }),
   /** EER 014 l.66 */
-  fuiteDeCargaison: nommerChamps(z.strictObject({ op: z.literal('fuiteDeCargaison'), encParRound: z.number().int().min(1) }), { op: { label: "opération" }, encParRound: { label: "Encombrement perdu par Round" } }),
+  fuiteDeCargaison: nommerChamps(z.strictObject({ op: z.literal('fuiteDeCargaison'), encParRound: encParRoundSchema }), { op: { label: "opération" }, encParRound: { label: "Encombrement perdu par Round" } }),
   /** EER 014 l.103 */
   plafondDeVol: nommerChamps(z.strictObject({ op: z.literal('plafondDeVol'), num: z.number().min(1), den: z.number().min(1) }), { op: { label: "opération" }, num: { label: "numérateur de la part ôtée" }, den: { label: "dénominateur de la part ôtée" } }),
   maxWeaponHands: nommerChamps(z.strictObject({ op: z.literal('maxWeaponHands'), hands: z.number().min(0), membreInutilisable: enumNomme({ main: 'Main', bras: 'Bras' }).optional(), durationRounds: formulaSchema.optional() }), { op: { label: "opération"  }, membreInutilisable: { label: 'membre inutilisable' }, hands: { label: "mains" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
@@ -1056,7 +1057,7 @@ export const DECLARATIONS_D_OPS = {
   /** Sans `table`, la nature se tire d'abord au tableau de l'espèce de la cible (`tableDeMutationTiree`). LDB 19 l.76-83 ; EDOC 104 l.39 */
   rollMutation: nommerChamps(z.strictObject({ op: z.literal('rollMutation'), table: ref('mutationTable').optional(), duration: z.literal('permanent').optional(), horsCompte: z.literal(true).optional() }), { horsCompte: { label: 'hors compte', hint: 'Ses effets jouent, sans être une Mutation pour aucune règle' }, op: { label: "opération"  }, table: { label: "table de Corruption", hint: 'Absente : corps ou esprit, tiré selon l’espèce', texte: { regime: "technique"} }, duration: { label: "permanente" } }),
   /** `money` — mouvement de la bourse PERSONNELLE de la cible. La charge porte son NOM (`montant`),
-   *  comme toute autre action du vocabulaire (`px.amount`, `givePossession.ref`) : elle n'est jamais
+   *  comme toute autre action du vocabulaire (`px.amount`, `givePossession.possession`) : elle n'est jamais
    *  étalée parmi les clés de l'op (garde `src/data/monnaie-forme-unique.test.ts`, sonde A). La seule
    *  dénomination chiffrable est `brass`, l'unité de compte de `engine/money.ts`. `groupe` en fait une op du MONDE
    *  (`estOpDeLaBourseDuGroupe`) : champ réservé, admis par `REGIMES_DU_MONDE`. */
@@ -1572,7 +1573,7 @@ export const DECLARATIONS_D_OPS = {
     op: z.literal('financerUneExpedition'),
     table: ref('table', undefined, 'tiree'),
     mise: z.number().int().min(1).optional(),
-    bornes: nommerChamps(z.strictObject({ min: z.number().int().min(1), max: z.number().int().min(1) }), { min: { label: "mise minimale (CO)" }, max: { label: "mise maximale (CO)" } }).optional(),
+    bornes: nommerChamps(z.strictObject(plageSchema.shape).superRefine(bornesDuDomaine({ entier: true, min: 1 })), { min: { label: "mise minimale (CO)", neuve: 1 }, max: { label: "mise maximale (CO)", neuve: 1 } }).optional(),
   }).refine((o) => (o.mise === undefined) !== (o.bornes === undefined), { message: 'financerUneExpedition : exactement l’une de `mise` (posée par la composition) ou `bornes` (en donnée).' }),
   { op: { label: "opération" }, table: { label: "table", texte: { regime: "technique" } }, mise: { label: "mise (CO)" }, bornes: { label: "bornes de la mise" } }),
   /** L'objet en jeu (`PorteurDuFlow.objet`) est repris au héros visé et attend (`EtatDeJeu.pendingOrders`) `pct` pour cent
@@ -2705,7 +2706,8 @@ export const DECLARATIONS_D_OPS = {
     provenance: enumNomme({ target: 'la cible', nature: 'la nature' }).optional(),
     /** Le nombre donné vaut ⌊(`count` + `parDR`) / `parTranche`⌋, 1 au moins. DSLF 121 l.15 ; MyEdO/game#7466 */
     parTranche: z.number().int().positive().optional(),
-    price: nommerChamps(z.strictObject({ gold: formulaSchema, silver: formulaSchema, brass: formulaSchema }), { gold: { label: "couronnes d’or" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, silver: { label: "pistoles d’argent" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, brass: { label: "sous de cuivre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }).optional(),
+    /** Ce que vaut chaque objet donné. */
+    montant: montantSchema.optional(),
     qualities: refs('quality').optional(),
     aComposer: z.union([
       variante('Objet du commerce sous un plafond, avec ses Atouts', nommerChamps(z.strictObject({ plafond: formuleSansActeurSchema }), { plafond: { label: "prix maximal en couronnes d’or" } })),
@@ -2728,7 +2730,7 @@ export const DECLARATIONS_D_OPS = {
       const refuse = groupeTirableRefuse(cible.id, objet.id, specAuCatalogue, cat());
       if (refuse) ctx.addIssue({ code: 'custom', path: ['target'], message: `Objet « ${objet.id} » : la table de Cibles « ${cible.id} » tire un Groupe absent de ses spécialisations (« ${refuse} »…).` });
     };
-  })), { op: { label: "opération"  }, appearance: { label: "apparence" }, objet: { label: "objet" }, identified: { label: "identifié", hint: "Ne se pose qu’à « faux » : l’objet arrive non identifié" }, sortTire: { label: "Sort tiré que porte l’objet" }, target: { label: "Cible tirée que porte l’objet" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, parDR: { label: "par DR" }, aLUnite: { label: 'compté à l’unité' }, provenance: { label: "vient de" }, parTranche: { label: "un objet par tranche de" }, price: { label: "prix" }, qualities: { label: "Atouts ajoutés" , texte: { regime: "technique"} }, aComposer: { label: "à composer avec l’Activité" }, aChoisir: { label: 'objet choisi sous une option' }, jusquAuTerme: { label: 'repris au terme de la Durée' }, replique: { label: 'une réplique qu’un artisan reconnaît' } }),
+  })), { op: { label: "opération"  }, appearance: { label: "apparence" }, objet: { label: "objet" }, identified: { label: "identifié", hint: "Ne se pose qu’à « faux » : l’objet arrive non identifié" }, sortTire: { label: "Sort tiré que porte l’objet" }, target: { label: "Cible tirée que porte l’objet" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, parDR: { label: "par DR" }, aLUnite: { label: 'compté à l’unité' }, provenance: { label: "vient de" }, parTranche: { label: "un objet par tranche de" }, montant: { label: "valeur de l’objet" }, qualities: { label: "Atouts ajoutés" , texte: { regime: "technique"} }, aComposer: { label: "à composer avec l’Activité" }, aChoisir: { label: 'objet choisi sous une option' }, jusquAuTerme: { label: 'repris au terme de la Durée' }, replique: { label: 'une réplique qu’un artisan reconnaît' } }),
   /** L'auteur choisit un adversaire en vue, puis lesquels de ses invoqués de ce Sort l'attaquent (`crochetsDInvocation`) : `nombre` au
    *  plus, tous sans lui ; sur un autre que l'auteur, il est la cible. `uneFois` : l'attaque donnée, l'invoqué disparaît. LDB 49 l.85 ;
    *  LDB 50 l.43 ; ADE3 64 l.29 ; CRB 073 l.31 */

@@ -47,7 +47,7 @@ const forme = (id: string, force: number): NonNullable<LivreDeTest['creatures.js
 function catalogue(variante: boolean, ambiant = false): Catalogue {
   return catalogueDeTest({
     'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
-      type: 'reglesOptionnelles', id: 'structure-soin-magique', label: 'Soin magique d’une Structure', ref: 'AA 77 l.41',
+      type: 'reglesOptionnelles', id: 'structure-soin-magique', label: 'Soin magique d’une Structure', citation: 'AA 77 l.41',
       group: 'Combat', kind: 'flag', default: false,
     }],
     ...AUX_ARMES_DE_TEST,

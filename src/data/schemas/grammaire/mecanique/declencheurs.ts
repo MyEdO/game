@@ -218,8 +218,6 @@ export const cibleDeRoleSchema = nommerChamps(z.strictObject({ role: ref('crewRo
  *  (`EffectOp.on`, `CibleDeVolontaires`). MDG 79 l.75 */
 export const cibleDeVolontairesSchema = nommerChamps(z.strictObject({ volontaires: z.string().min(1) }), { volontaires: { label: "volontaires" , texte: { regime: "designation"} } });
 
-export const DU_CRITIQUE_DE_COQUE = { raison: 'ce qu’un Critique de coque fait à la coque et à son équipage', ticket: 7491 };
-
 /**
  * QUI encaisse un coup à l'ÉQUIPAGE — les trois désignations que les livres impriment, et rien
  * d'autre :

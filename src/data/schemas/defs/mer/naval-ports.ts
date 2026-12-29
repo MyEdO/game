@@ -1,6 +1,6 @@
 /**
  * Schéma de `naval-ports.json` — Index des ports de la Mer des Griffes (#217, MDG 81 l.132-195) :
- * catalogue par id STABLE, consommé par référence (`MapPlace.port.ref`) depuis la carte du monde
+ * catalogue par id STABLE, consommé par référence (`MapPlace.port.navalPort`) depuis la carte du monde
  * (`src/noyau/worldMap.ts`). `production`/`surplus`/`demande` sont keyés par id de la voie
  * `mer` de `cargoes.json` (marqueurs compris, cf. `PortProfile`, `src/engine/seaVoyage.ts`).
  */

@@ -62,7 +62,7 @@ export function escaleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, { embauche, .
       reparation: { prix: toMoney({ gold: chantier.reparationGold }), refus: chantier.refusReparation },
       groupe: chantier.refusReparationParLeGroupe,
       carenage: { prix: toMoney({ gold: chantier.carenageGold }), refus: chantier.refusCarenage },
-      ameliorations: ameliorationsAuChantier(vessel, porteurs, refusAQuai(s), port.ref, cat).map(({ traitId, modele, label, enc, gold, refus }) => ({
+      ameliorations: ameliorationsAuChantier(vessel, porteurs, refusAQuai(s), port.navalPort?.id, cat).map(({ traitId, modele, label, enc, gold, refus }) => ({
         id: modele === undefined ? traitId : `${traitId}/${modele}`, args: modele === undefined ? [traitId, 1] as const : [traitId, 1, modele] as const, nom: label, enc, prix: gold === null ? null : toMoney({ gold }), refus,
       })),
     },

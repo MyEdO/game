@@ -42,7 +42,7 @@ const sous = (regles: NonNullable<LivreDeTest['regles']> = {}): Catalogue => cat
   ],
   'trappings.json': [contenant('outre-de-test'), contenant('seau-de-test')],
   'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
-    type: 'reglesOptionnelles', id: 'combat-round-secondes', label: 'Durée d’un Round (secondes)', ref: 'LDB 13 l.13',
+    type: 'reglesOptionnelles', id: 'combat-round-secondes', label: 'Durée d’un Round (secondes)', citation: 'LDB 13 l.13',
     group: 'Combat', kind: 'param', default: 10, min: 1, max: 60,
   }],
   regles,

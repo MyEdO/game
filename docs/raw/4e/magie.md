@@ -640,7 +640,7 @@ Porter les couleurs appropriées au Vent manipulé aide à l'attirer. C'est pour
 - `Magie des Arcanes (Bêtes)` → peut ignorer les pénalités des armures de cuir.
 - `Magie du Chaos` (VDM 10 l.169, règle `magie-vdm-incantation`) → peut ignorer les pénalités des armures du Chaos.
 
-> **Verbatim** (VDM 10 l.150) : « tout Lanceur de Sorts portant une armure subit une pénalité de −1 DR à tous ses Tests d'Incantation et de Focalisation, pour chaque PA sur la Localisation la mieux protégée du corps. »
+> **Verbatim** (LDB 46 l.153) : « tout Lanceur de Sorts portant une armure subit une pénalité de -1 DR à tous ses Tests d'Incantation et de Focalisation, pour chaque PA sur la Localisation la mieux protégée du corps. »
 
 **Implémente :** [État calculé](../implemente.generated.md#4emagierepousser-les-vents-armure-et-tenue)
 
@@ -724,7 +724,7 @@ Les durées se lisent :
 
 > **Verbatim** (`LDB 47 l.311`) : « **Remarque :** tous les Sorts marqués d'un « + » à la fin de leur Durée gagnent le texte supplémentaire suivant : lorsque le Sort doit prendre fin, vous pouvez effectuer un Test de Force Mentale pour prolonger la Durée pour +1 Round. »
 
-> **Verbatim** (l.93) : « Si un Sort est lancé avec succès, il reste actif pour sa Durée à moins d'être dissipé. Vous ne pouvez pas simplement mettre fin à vos Sorts déjà en jeu, mais vous pouvez tenter de les Dissiper. »
+> **Verbatim** (l.96) : « Si un Sort est lancé avec succès, il reste actif pour sa Durée à moins d'être dissipé. Vous ne pouvez pas simplement mettre fin à vos Sorts déjà en jeu, mais vous pouvez tenter de les Dissiper. »
 
 **Implémente :** [État calculé](../implemente.generated.md#4emagieduree-des-sorts)
 

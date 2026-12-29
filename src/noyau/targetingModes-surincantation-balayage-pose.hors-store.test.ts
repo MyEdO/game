@@ -18,7 +18,7 @@ const CAT = catalogueDeTest({
   ...LIVRE_DE_SCENE,
   'lightLevels.json': LIVRE_D_AMBIANCE['lightLevels.json'].filter((niveau) => niveau.id === 'jour'),
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT,
-    { id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Incantation du témoin', ref: 'VDM 10 l.5-7',
+    { id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Incantation du témoin', citation: 'VDM 10 l.5-7',
       group: 'Magie', kind: 'flag', default: false },
   ],
   'regles.json': REGLES_DE_MAGIE,

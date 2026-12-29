@@ -1234,7 +1234,7 @@ const PROFILS_NEUFS_DU_LIEU = {
 /** Les ports du catalogue qu'un lieu reçoit à son port absent : chaque port de l'Index (`navalPorts`), son profil
  *  entier tiré du catalogue (`resolvePortRef`). MDG 78-81 */
 const portsDuCatalogue = (cat: Catalogue): readonly ChoixDuContexte[] =>
-  collectionDuCatalogue('navalPorts', cat).map((p) => ({ valeur: resolvePortRef({ ref: p.id }, cat), libelle: `${p.label} (${p.region})`, refus: null }));
+  collectionDuCatalogue('navalPorts', cat).map((p) => ({ valeur: resolvePortRef({ navalPort: { id: p.id } }, cat), libelle: `${p.label} (${p.region})`, refus: null }));
 
 /** Les offres d'un établissement (`PlaceService.offres`). */
 const OFFRES = ['offres'] as const;

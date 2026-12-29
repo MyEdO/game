@@ -8,7 +8,7 @@ import { nommerChamps, nommerNoeud } from './meta';
 import { enumNomme, exposureLevelSchema } from './valeurs/enums';
 import { formuleAuDRSchema, formuleSansTirageSchema } from './valeurs/formules';
 import { maisonSchema } from './valeurs/source';
-import { spellDurationSchema } from './valeurs/plages';
+import { spellDurationSchema, valeurSpecialeDeSortSchema } from './valeurs/plages';
 import { conditionSchema, type Condition } from './mecanique/conditions';
 import { effetDeclencheDeManoeuvreSchema } from './mecanique/usages';
 import { executeesDe, flowSchema, mecaniqueDe } from './mecanique/opsRecursives';
@@ -19,7 +19,6 @@ import { listeCle } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
 import { idDe, ref, refs } from './ref';
 import { CIBLE_D_APPARTENANCE } from './sousListes';
-import { structureDuDomaine } from './interne/domaine';
 import { marquerProduit } from './interne/produits';
 import { choixDuLancement } from '../../../engine/spellRange';
 import { estOpABord } from '../../../engine/famillesDOps';
@@ -40,17 +39,13 @@ export const spellRangeSchema = z.discriminatedUnion('kind', [
   nommerChamps(z.strictObject({ kind: z.literal('self') }), { kind: { label: 'Type' } }, { label: 'Vous' }),
   nommerChamps(z.strictObject({ kind: z.literal('touch') }), { kind: { label: 'Type' } }, { label: 'Contact' }),
   nommerChamps(z.strictObject({ kind: z.literal('distance'), value: formuleSansTirageSchema, unite: z.enum(['m', 'km']) }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, unite: { label: 'Unité' } }, { label: 'Distance' }),
-  nommerChamps(z.strictObject({
-    kind: z.literal('special'), texte: z.string(),
-    /** Le Sort est posé sur un objet, dont la magie n'est pas un maléfice de qui le porte. RM 48 l.45 */
-    surUnObjet: z.literal(true).optional(),
-  }), { kind: { label: 'Type' }, texte: { label: 'Texte' }, surUnObjet: { label: 'Posé sur un objet' } }, { label: 'Spéciale' }),
+  valeurSpecialeDeSortSchema,
 ]);
 
 /** La Portée et la Durée d'un Sort dont le lanceur porte un bien de la cible. CRB 072 l.124-128 */
-export const avecUnBienDeLaCibleSchema = structureDuDomaine(nommerChamps(z.strictObject({ range: spellRangeSchema, duration: spellDurationSchema }), {
+export const avecUnBienDeLaCibleSchema = nommerChamps(z.strictObject({ range: spellRangeSchema, duration: spellDurationSchema }), {
   range: { label: 'Portée' }, duration: { label: 'Durée' },
-}), { raison: 'la Portée et la Durée qu’un bien de la cible donne à un Sort : seul le def des Sorts les compose', ticket: 6255 });
+});
 
 /** Cible d'un Sort (`SpellTarget` en dérive, `engine/spellRange.ts`). `maison` : valeur maison ÉDITABLE portant sa
  *  justification, quand le RAW laisse un point ouvert — AGENTS.md règle 7. */
@@ -108,11 +103,7 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     enChemin: { label: 'Effets entre le lanceur et la Zone' },
     maison: { label: 'Arbitrage maison' },
   }, { label: 'Zone' }),
-  nommerChamps(z.strictObject({
-    kind: z.literal('special'), texte: z.string(),
-    /** Le Sort est posé sur un objet, dont la magie n'est pas un maléfice de qui le porte. RM 48 l.45 */
-    surUnObjet: z.literal(true).optional(),
-  }), { kind: { label: 'Type' }, texte: { label: 'Texte' }, surUnObjet: { label: 'Posé sur un objet' } }, { label: 'Spéciale' }),
+  valeurSpecialeDeSortSchema,
   /** VDM 11 l.73 */
   nommerChamps(z.strictObject({ kind: z.literal('bete'), traits: refs('trait', { min: 1 }), texte: z.string() }), {
     kind: { label: 'Type' }, traits: { label: 'Traits admis' }, texte: { label: 'Texte' },
@@ -445,33 +436,32 @@ export const surincantationHorsDuSortSchema = listeSansCle(surincantationSchema.
 }));
 
 /** Les options qu'un Talent ouvre aux Sorts d'un Domaine que lance son porteur. */
-export const surincantationDuDomaineSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const surincantationDuDomaineSchema = nommerChamps(z.strictObject({
   domain: ref('domain'),
   groupes: surincantationHorsDuSortSchema,
 }), {
   domain: { label: 'Domaine', hint: 'Les sorts lancés dans ce Domaine offrent ces options au porteur' },
   groupes: { label: 'Groupes d’options' },
-}), { raison: 'le Domaine dont un Talent ouvre les options de Surincantation : seul le def des Talents la compose', ticket: 7492 });
+});
 
 /** Un nombre par Talent de Prière. */
 const parTalentDePriere = <V extends z.ZodType>(valeur: V) =>
   marquerProduit(nommerChamps(z.strictObject({ beni: valeur, invocation: valeur }), { beni: { label: 'Béni' }, invocation: { label: 'Invocation' } }), 'parTalentDePriere', 'talents');
 
 /** ADE3 53 l.13-15 */
-export const prieresAuChoixSchema = structureDuDomaine(parTalentDePriere(z.number().int().min(0)),
-  { raison: 'les Prières qu’un fidèle choisit à chaque Talent de Prière : seuls les dieux en laissent le choix', ticket: 6721 });
+export const prieresAuChoixSchema = parTalentDePriere(z.number().int().min(0));
 
 /** MDG 53 l.5 */
 export const verrousDePecheSchema = parTalentDePriere(z.number().optional());
 
 /** Les DR que des Vents affaiblis retirent à la Focalisation du Domaine qui les réunit, par seuil. HEPG 38 l.7 */
-export const ventsAffaiblisSchema = z.array(structureDuDomaine(nommerChamps(z.strictObject({
+export const ventsAffaiblisSchema = z.array(nommerChamps(z.strictObject({
   des: z.number().int().min(1),
   dr: z.number().int().min(1),
-}), { des: { label: 'Vents touchés, au moins' }, dr: { label: 'DR' } }), { raison: 'un seuil de Vents affaiblis : seul le def des Domaines le compose', ticket: 7492 })).min(1);
+}), { des: { label: 'Vents touchés, au moins' }, dr: { label: 'DR' } })).min(1);
 
 /** Ce qu'une Surincantation excessive fait risquer au lanceur d'un Domaine. HEPG 39 l.11-15 ; HEPG 41 l.21 */
-export const surmenageSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const surmenageSchema = nommerChamps(z.strictObject({
   onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }),
   franchise: formuleSansTirageSchema,
   temporaire: flowSchema,
@@ -483,7 +473,7 @@ export const surmenageSchema = structureDuDomaine(nommerChamps(z.strictObject({
   temporaire: { label: 'Au résultat simple', hint: 'Joué sur le lanceur, le résultat du dé en main' },
   definitif: { label: 'Au double', hint: 'Joué sur le lanceur' },
   marque: { label: 'À la place d’une Marque arcanique', hint: 'Joué sur le lanceur' },
-}), { raison: 'le surmenage magique d’un Domaine : seul le def des Domaines le compose', ticket: 7492 });
+});
 
 /** Ce que coûtent certains résultats du dé d'un Test d'Incantation ou de Focalisation, au d100 lu de 01 à 00 : la première
  *  rangée qui vaut joue seule. EDOC 100 l.5-7, EDOC 101 l.13 ; LDB 46 l.92 ; VDM 10 l.157 ; TOS 27 l.13 */
@@ -513,16 +503,14 @@ export const chiffresDuTestSchema = listeSansCle(z.array(nommerChamps(z.strictOb
   aggrave: { label: 'Aggrave', hint: 'Une Incantation Imparfaite Mineure déjà due à ce Test devient Majeure, à la place de celle de la rangée' },
 })).min(1));
 
-const FOULE_D_UN_DOMAINE = { raison: 'ce qu’un Domaine compte autour du lanceur : seul le def des Domaines le compose', ticket: 7695 };
-
 /** Le compte des pions d'un État. LDB 48 l.203 */
-const compteDUnEtatSchema = structureDuDomaine(nommerChamps(z.strictObject({ etat: idDe('etat') }), { etat: { label: 'État', hint: 'Chaque pion porté vaut une unité' } }, { label: 'Un État porté' }), FOULE_D_UN_DOMAINE);
+const compteDUnEtatSchema = nommerChamps(z.strictObject({ etat: idDe('etat') }), { etat: { label: 'État', hint: 'Chaque pion porté vaut une unité' } }, { label: 'Un État porté' });
 
 /** Un Groupe compté, et ce qu'il faut de ses membres pour une unité. TT 11 l.22 */
-const groupeCompteSchema = structureDuDomaine(nommerChamps(z.strictObject({ groupe: ref('groupe', undefined, CIBLE_D_APPARTENANCE), pour: z.number().int().min(2).optional() }), {
+const groupeCompteSchema = nommerChamps(z.strictObject({ groupe: ref('groupe', undefined, CIBLE_D_APPARTENANCE), pour: z.number().int().min(2).optional() }), {
   groupe: { label: 'Groupe' },
   pour: { label: 'Membres pour une unité', hint: 'Vide : un seul' },
-}), FOULE_D_UN_DOMAINE);
+});
 
 /** Le Test que nourrit une foule. */
 export const testDeFouleSchema = enumNomme({ incantation: 'Incantation', focalisation: 'Focalisation' });
@@ -533,7 +521,7 @@ export const testDeFouleSchema = enumNomme({ incantation: 'Incantation', focalis
 export const foulePorteeSchema = nommerChamps(z.strictObject({
   compte: z.union([
     compteDUnEtatSchema,
-    structureDuDomaine(nommerChamps(z.strictObject({ groupes: listeSansCle(z.array(groupeCompteSchema).min(1)) }), { groupes: { label: 'Groupes', hint: 'Le lanceur ne se compte pas' } }, { label: 'Des combattants' }), FOULE_D_UN_DOMAINE),
+    nommerChamps(z.strictObject({ groupes: listeSansCle(z.array(groupeCompteSchema).min(1)) }), { groupes: { label: 'Groupes', hint: 'Le lanceur ne se compte pas' } }, { label: 'Des combattants' }),
   ]),
   radiusM: formuleSansTirageSchema,
   tests: z.array(testDeFouleSchema).min(1).optional(),
@@ -594,5 +582,4 @@ export const contrecoupSchema = nommerChamps(z.strictObject({
 });
 
 /** La part d'un lanceur dans un Sort que deux lanceurs unissent : le Domaine où il la lance, et son NI. VDM 98 l.37 */
-export const partDeSortSchema = structureDuDomaine(ref('domain', { cn: nommerNoeud(z.number().int().min(0), { nom: 'Niveau d’Incantation' }) }), {
-  raison: 'la part d’un lanceur dans un Sort uni (Peau d’écorce et d’os), que seuls les Sorts composent', ticket: 5042 });
+export const partDeSortSchema = ref('domain', { cn: nommerNoeud(z.number().int().min(0), { nom: 'Niveau d’Incantation' }) });

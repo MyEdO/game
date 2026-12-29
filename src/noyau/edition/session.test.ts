@@ -375,8 +375,8 @@ describe('session d’édition', () => {
     const pnjId = pnj.sel?.type === 'entity' ? pnj.sel.id : '';
     const table = jouer(pnj, { geste: 'outil', outil: { mode: 'entite', kind: 'prop', ref: 'table-ronde-4-tabourets' } }, { geste: 'appui', point: point(3, 3) });
     const tableId = table.sel?.type === 'entity' ? table.sel.id : '';
-    const allumee = jouer(table, { geste: 'entite', patch: { light: { radiusM: 6, tone: 'lanterne' } } });
-    expect(ent(allumee)?.light).toEqual({ radiusM: 6, tone: 'lanterne' });
+    const allumee = jouer(table, { geste: 'entite', patch: { light: { radiusM: 6, tone: { id: 'lanterne' } } } });
+    expect(ent(allumee)?.light).toEqual({ radiusM: 6, tone: { id: 'lanterne' } });
     expect(ent(jouer(allumee, { geste: 'entite', patch: { light: null } }))?.light).toBeUndefined();
     const ouverte = jouer(table, { geste: 'entite', patch: { assise: true } });
     expect(ent(ouverte)?.usable).toEqual({ ...ent(table)?.usable, assise: true });
@@ -2033,12 +2033,12 @@ describe('la carte du monde, document ouvert du menu Fichier, ses lieux et ses r
       ['Lieu privé', { x: 50, y: 50 }], ['Lieu privé', { x: 80, y: 80 }],
     ]);
     const ports = choixDuChamp('lieu', lieux[0], ['port'], cadreDeLaSession(posee));
-    expect(ports?.map((choix) => choix.valeur)).toEqual([portNeuf(), expect.objectContaining({ ref: port.id, taille: 2 })]);
+    expect(ports?.map((choix) => choix.valeur)).toEqual([portNeuf(), expect.objectContaining({ navalPort: { id: port.id }, taille: 2 })]);
     const ecrite = jouer(posee, valeur('lieu', lieux[0].id, ['port'], ports?.[1].valeur));
     const texte = texteAEnregistrer(ecrite);
     expect(texte).toMatchObject({ ok: true });
     if (!texte.ok) throw new Error(texte.refus);
-    expect(JSON.parse(texte.valeur).worldMap.places[0].port).toEqual({ ref: port.id });
+    expect(JSON.parse(texte.valeur).worldMap.places[0].port).toEqual({ navalPort: { id: port.id } });
   });
 
   it('ouvrir la carte d’un projet qui en a une, puis revenir à la scène, navigue sans cran et remet la session à zéro', () => {
@@ -2087,8 +2087,8 @@ describe('la carte du monde, document ouvert du menu Fichier, ses lieux et ses r
     expect(refusDeLaValeur(s, valeur('lieu', 'x', ['services'], [{ id: 'auberge', kind: { id: 'auberge' } }])), 'une seule voie : l’outil dédié').toBe('nonOffert');
     expect(choixDuChamp('lieu', carte(s).places[0], ['entry'], cadreDeLaSession(s))?.map((c) => c.valeur)).toEqual(['porte', 'quai']);
     const ports = choixDuChamp('lieu', carte(s).places[0], ['port'], cadreDeLaSession(s));
-    expect([ports?.map((c) => c.valeur), choixDuChamp('lieu', carte(ecrit).places[0], ['port'], cadreDeLaSession(ecrit))]).toEqual([[portNeuf(), ...navalPorts.map((p) => resolvePortRef({ ref: p.id }))], undefined]);
-    const duCatalogue = resolvePortRef({ ref: navalPorts[0].id });
+    expect([ports?.map((c) => c.valeur), choixDuChamp('lieu', carte(ecrit).places[0], ['port'], cadreDeLaSession(ecrit))]).toEqual([[portNeuf(), ...navalPorts.map((p) => resolvePortRef({ navalPort: { id: p.id } }))], undefined]);
+    const duCatalogue = resolvePortRef({ navalPort: { id: navalPorts[0].id } });
     expect(carte(jouer(s, valeur('lieu', 'x', ['port'], duCatalogue))).places[0].port, 'un port du catalogue se pose avec son profil').toEqual(duCatalogue);
     expect(refusDeLaValeur(s, valeur('lieu', 'x', ['entry'], 'nulle-part'))).toBe('horsSorte');
     expect(jouer(s, { geste: 'nommer', nom: 'z' }), 'un lieu ne se renomme pas : aucun écrivain ne propage son identifiant').toBe(s);

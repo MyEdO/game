@@ -4,7 +4,6 @@
  * LDB 06 l.475-523 ; CRB 017 l.13-25, l.68-70 ; DPG 22 l.7, l.33, l.39-49, l.59-67
  */
 import { z } from 'zod';
-import { structureDuDomaine } from './interne/domaine';
 import { executeesDe, mecaniqueDe } from './mecanique/opsRecursives';
 import { REGIMES_DES_HEROS_VISES } from './mecanique/regimes';
 import { listeSansCle } from './liste-sans-cle';
@@ -21,7 +20,7 @@ const opsDuHerosPaye = executeesDe(mecaniqueDe(REGIMES_DES_HEROS_VISES).gameOp);
 /** Combien d'Ambitions d'une sorte un porteur prend, toutes gardées : tant qu'il n'en a eu aucune (`auDepart`), puis à
  *  chaque séance (`parSeance`), et ce que chacune de plus lui coûte de Points de Chance à la séance suivante (`auDela`).
  *  DPG 22 l.33, l.39-45, l.61-63 */
-const placesDAmbitionSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const placesDAmbitionSchema = nommerChamps(z.strictObject({
   auDepart: z.number().int().positive(),
   parSeance: z.number().int().positive().optional(),
   auDela: z.number().int().positive().optional(),
@@ -29,11 +28,11 @@ const placesDAmbitionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   auDepart: { label: 'Au départ', hint: 'Combien il en prend quand il n’en a encore eu aucune' },
   parSeance: { label: 'Par séance', hint: 'Combien il en prend ensuite à chaque séance' },
   auDela: { label: 'Au-delà', hint: 'Points de Chance en moins à la séance suivante, pour chacune de plus' },
-}), { raison: 'les places d’une sorte d’Ambition qui en tient plusieurs, que seul leur catalogue compose', ticket: 7318 });
+});
 
 /** Le Trait que tient chaque héros qui porte l'Ambition et satisfait `when`, tant qu'elle court : un Trait psychologique,
  *  envers la Cible de l'Ambition (`ambitionSchema`, `cible`), ou un Trait sans Cible. DPG 22 l.49, l.67 ; HEPG 17 l.7-21 */
-const traitDAmbitionSchema = structureDuDomaine(nommerChamps(affinerAvecCatalogues(z.strictObject({
+const traitDAmbitionSchema = nommerChamps(affinerAvecCatalogues(z.strictObject({
   trait: ref(idDe('trait', undefined, { nue: true })),
   when: conditionCondCtxSchema.optional(),
 }), (lire) => {
@@ -45,26 +44,24 @@ const traitDAmbitionSchema = structureDuDomaine(nommerChamps(affinerAvecCatalogu
 }), {
   trait: { label: 'Trait' },
   when: { label: 'Pour quel héros', hint: 'Jugée sur chaque héros qui la porte ; absente, tous' },
-}), { raison: 'le Trait d’une Ambition en cours, que seul le catalogue des sortes compose', ticket: 7318 });
+});
 
 /** Les PX d'une victoire notable (`talentDAmbitionSchema`, `victoire`). DPG 21 l.47-49 */
-const victoireDAmbitionSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const victoireDAmbitionSchema = nommerChamps(z.strictObject({
   px: z.int().positive(),
   pxSurUneTribu: z.int().positive().optional(),
-}), { px: { label: 'PX' }, pxSurUneTribu: { label: 'PX quand la Cible est une tribu ou un clan' } }), {
-  raison: 'les PX d’une victoire notable, que seul le catalogue des sortes compose', ticket: 7490,
-});
+}), { px: { label: 'PX' }, pxSurUneTribu: { label: 'PX quand la Cible est une tribu ou un clan' } });
 
 /** Un Talent à Cible dont chaque achat tient lieu d'Ambition de la sorte, jamais accomplie : les PX que vaut à son porteur
  *  chaque victoire notable sur sa Cible (`payerLesVictoires`), `pxSurUneTribu` quand elle est une tribu.
  *  DPG 21 l.39-49 */
-const talentDAmbitionSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const talentDAmbitionSchema = nommerChamps(z.strictObject({
   talent: ref('talent'),
   victoire: victoireDAmbitionSchema,
 }), {
   talent: { label: 'Talent' },
   victoire: { label: 'À chaque victoire notable sur sa Cible' },
-}), { raison: 'le Talent qui tient lieu d’une Ambition, que seul le catalogue des sortes compose', ticket: 7490 });
+});
 
 /** Une sorte d'Ambition sous un cœur de règles : qui peut la porter (`when`, jugée au contexte du porteur), les sortes dont
  *  une Ambition en cours l'empêche, et réciproquement (`exclusiveDe`), combien il en prend (`places` ; absent, une,
@@ -77,7 +74,7 @@ const talentDAmbitionSchema = structureDuDomaine(nommerChamps(z.strictObject({
  *  les autres quand le premier l'accomplit (`commune`), et si l'accomplie garde sa place jusqu'à la fin de la séance (`suivanteALaSeance`). Celle qui prend la place d'une autre en suit les exclusions et
  *  les places, moins ce que ses propres `places` en limitent au départ.
  *  LDB 06 l.477-482, l.519-524 ; CRB 017 l.23-25, l.68-70 ; DPG 22 l.7, l.33, l.59, l.67, l.73 ; DPG 21 l.39-49 ; HEPG 17 l.11, l.46 */
-export const ambitionDUnCoeurSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const ambitionDUnCoeurSchema = nommerChamps(z.strictObject({
   when: conditionCondCtxSchema.optional(),
   exclusiveDe: refs('sorteDAmbition', { min: 1 }).optional(),
   places: placesDAmbitionSchema.optional(),
@@ -115,7 +112,7 @@ export const ambitionDUnCoeurSchema = structureDuDomaine(nommerChamps(z.strictOb
   repriseParUnParent: { label: 'Reprise par un parent', hint: 'En cours à la mort de son porteur, elle passe au prochain héros de son joueur s’il est son parent' },
   talents: { label: 'Talents qui en tiennent lieu', hint: 'Chaque achat de l’un d’eux compte pour une de plus, en cours à la mort de son porteur' },
   suivanteALaSeance: { label: 'La suivante à la fin de la séance', hint: 'Accomplie, elle garde sa place jusqu’à la fin de la séance' },
-}), { raison: 'ce que vaut une sorte d’Ambition sous un cœur de règles, que seul leur catalogue compose', ticket: 7318 });
+});
 
 /** Ce que le jugement d'une Ambition lit de sa sorte (`sortesDAmbition.json`). */
 export interface SorteLue {

@@ -45,8 +45,8 @@ const catalogue = catalogueDeTest({
   }],
   'stakes.json': [{ id: 'taverne-partie', type: 'stakes', label: 'Partie (fixture)', cascade: 'combat', template: '{jeu} contre {adversaire}.', form: 'descripteur', source }],
   'reglesOptionnelles.json': [...REGLES_DES_FLUX,
-    { id: 'jeux-de-taverne', type: 'reglesOptionnelles', label: 'Jeux de taverne', source, ref: 'NADJ 54 l.9', group: 'Activités', kind: 'flag', default: true },
-    { id: 'jeux-de-taverne-rapides', type: 'reglesOptionnelles', label: 'Jeux de taverne rapides', source, ref: 'NADJ 54 l.9-11', group: 'Activités', kind: 'flag', default: false },
+    { id: 'jeux-de-taverne', type: 'reglesOptionnelles', label: 'Jeux de taverne', source, citation: 'NADJ 54 l.9', group: 'Activités', kind: 'flag', default: true },
+    { id: 'jeux-de-taverne-rapides', type: 'reglesOptionnelles', label: 'Jeux de taverne rapides', source, citation: 'NADJ 54 l.9-11', group: 'Activités', kind: 'flag', default: false },
   ],
 });
 

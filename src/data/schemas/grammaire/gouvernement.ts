@@ -5,12 +5,9 @@
  */
 import { z } from 'zod';
 import { listeCle, ouvrirPortees } from './collection-cle';
-import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps, nommerNoeud } from './meta';
 import { ref, type PorteeLocale } from './ref';
 import { enumNomme } from './valeurs/enums';
-
-const DU_GOUVERNEMENT = { raison: 'une forme du gouvernement d’un lieu, que seule la carte compose', ticket: 7769 } as const;
 
 /** Ce que touche une issue d'une délibération, et ce dont se soucie une voix. */
 export const themeDeVilleSchema = nommerNoeud(enumNomme({
@@ -43,7 +40,7 @@ export const pourvoiDuSiegeSchema = nommerNoeud(enumNomme({
 export const SEIGNEUR = 'seigneur';
 
 /** Un siège : qui le tient, au nom de quoi, ce que pèse sa voix. EDO 74 l.9-16 ; PDT 22 l.37-49 */
-export const siegeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const siegeSchema = nommerChamps(z.strictObject({
   id: z.string().min(1).regex(new RegExp(`^(?!${SEIGNEUR}$)`), { error: '« seigneur » désigne la voix du seigneur du lieu.' }),
   label: z.string().min(1),
   corps: z.string().min(1).optional(),
@@ -63,11 +60,11 @@ export const siegeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   penchants: { label: 'Ce dont il se soucie' },
   pourvu: { label: 'Pourvu' },
   ouvertA: { label: 'Ouvert à', hint: 'Les classes de carrière qui peuvent y prétendre ; absent : toutes' },
-}), DU_GOUVERNEMENT);
+});
 
 /** Le seigneur du lieu : il décide quand il est là ; sous un `seuil`, il suit les voix qui l'atteignent.
  *  EERC 100 l.63 ; PDT 22 l.37, l.55 */
-export const seigneurDuLieuSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const seigneurDuLieuSchema = nommerChamps(z.strictObject({
   label: z.string().min(1),
   penchants: themesPesesSchema.optional(),
   seuil: z.number().int().min(1).optional(),
@@ -77,10 +74,10 @@ export const seigneurDuLieuSchema = structureDuDomaine(nommerChamps(z.strictObje
   penchants: { label: 'Ce dont il se soucie' },
   seuil: { label: 'Voix qui l’emportent sur lui', hint: 'Absent : il n’écoute que lui' },
   absent: { label: 'Absent au départ', hint: 'Mort, ou loin : le conseil vote' },
-}), DU_GOUVERNEMENT);
+});
 
 /** Le gouvernement d'un lieu. */
-export const gouvernementSchema = structureDuDomaine(nommerChamps(ouvrirPortees(z.strictObject({
+export const gouvernementSchema = nommerChamps(ouvrirPortees(z.strictObject({
   label: z.string().min(1),
   seigneur: seigneurDuLieuSchema.optional(),
   habitants: z.number().int().min(1),
@@ -98,7 +95,7 @@ export const gouvernementSchema = structureDuDomaine(nommerChamps(ouvrirPortees(
   habitants: { label: 'Habitants', hint: 'Ceux que l’impôt de la ville frappe' },
   sieges: { label: 'Sièges' },
   departage: { label: 'Départage', hint: 'Le siège sans vote qui tranche une égalité' },
-}), DU_GOUVERNEMENT);
+});
 
 export type ThemesPeses = z.output<typeof themesPesesSchema>;
 export type ThemeDeVille = z.output<typeof themeDeVilleSchema>;

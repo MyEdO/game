@@ -3,7 +3,6 @@
  * Métiers de chaque forme de préparation (`regles.json`). ZI 47 l.7-37, ZI 48 l.11, ZI 49 l.5-25
  */
 import { z } from 'zod';
-import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps } from './meta';
 import { ref, refs, specDe } from './ref';
 import { conservationSchema } from './valeurs/recolte';
@@ -34,7 +33,7 @@ const LIBELLES_DE_L_OBJET_VISE = { groupes: { label: 'Groupes de l’objet' }, m
 /** Une matière que l'artisan emploie à l'ouvrage : elle se paie en pièces d'une des créatures, une unité par point
  *  d'Encombrement de l'objet à créer, ou d'un exemplaire de l'objet dont elle se tire ; `dr` pèse sur chaque Test de
  *  l'ouvrage. ZI 48 l.13-23, l.57-67, l.103 ; HEPG 09 l.186 */
-export const matiereDOuvrageSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const matiereDOuvrageSchema = nommerChamps(z.strictObject({
   type: genreDArmeSchema.optional(),
   ...CHAMPS_DE_L_OBJET_VISE,
   creatures: refs('creature', { min: 1 }).optional(),
@@ -48,12 +47,10 @@ export const matiereDOuvrageSchema = structureDuDomaine(nommerChamps(z.strictObj
   objet: { label: 'Objet débité', inverseCodex: true, hint: 'L’objet dont la matière se tire, un exemplaire par ouvrage' },
   prixParEnc: { label: 'Prix par point d’Encombrement', hint: 'S’ajoute au prix de l’objet' },
   dr: { label: 'DR de l’ouvrage', hint: 'S’ajoute à chaque Test de l’artisan' },
-}), { raison: 'la matière qu’un artisan emploie à un ouvrage : seule une Qualité la déclare', ticket: 738 });
-
-const admissionRunique = (raison: string) => ({ raison, ticket: 7464 });
+});
 
 /** Des objets qu'admet un genre runique. DPG 33 l.29-33, 34 l.7, l.119, l.177, l.265, l.365 */
-const supportsRuniquesSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const supportsRuniquesSchema = nommerChamps(z.strictObject({
   ...CHAMPS_DE_L_OBJET_VISE,
   objets: refs('trapping', { min: 1 }).optional(),
   engins: refs('engin', { min: 1 }).optional(),
@@ -62,16 +59,16 @@ const supportsRuniquesSchema = structureDuDomaine(nommerChamps(z.strictObject({
   ...LIBELLES_DE_L_OBJET_VISE,
   objets: { label: 'Objets nommés', inverseCodex: true, hint: 'Admis quels que soient leurs Groupes et leur matière' },
   engins: { label: 'Engins nommés', inverseCodex: true },
-}), admissionRunique('les supports d’une forme de rune : seul le bloc `runique` d’`artefacts.json` les déclare'));
+});
 
 /** Ce que l'alerte d'une rune dit, selon le nombre de ses exemplaires sur un même objet. DPG 34 l.271 */
-const messageDeRuneSchema = structureDuDomaine(nommerChamps(z.strictObject({ phrase: z.number().int().positive(), graveur: z.number().int().positive() }), {
+const messageDeRuneSchema = nommerChamps(z.strictObject({ phrase: z.number().int().positive(), graveur: z.number().int().positive() }), {
   phrase: { label: 'Phrase dès', hint: 'Les exemplaires sur un même objet dont l’alerte dit la phrase saisie à la gravure' },
   graveur: { label: 'Graveur prévenu dès', hint: 'Les exemplaires sur un même objet dont l’alerte atteint aussi leur graveur, où qu’il soit' },
-}), admissionRunique('le message d’une rune : seule la rune d’une Qualité le déclare'));
+});
 
 /** La rune naine : `dr` absent, elle ne s'apprend ni ne se grave. DPG 33 l.19, l.37, l.43, 34 l.13, l.155 */
-export const runeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const runeSchema = nommerChamps(z.strictObject({
   dr: z.number().int().positive().optional(),
   majeure: z.literal(true).optional(),
   exempteDOrgueil: z.literal(true).optional(),
@@ -81,7 +78,7 @@ export const runeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   majeure: { label: 'Rune maîtresse' },
   exempteDOrgueil: { label: 'Exempte de la Règle de l’Orgueil' },
   message: { label: 'Message enregistré', hint: 'La gravure demande une phrase, que répète l’alerte de la rune' },
-}), admissionRunique('la rune naine : seule une Qualité la déclare'));
+});
 
 /** Ce qu'un objet ajoute aux Tests étendus des ouvrages d'une Compétence. DPG 26 l.43 */
 export const modDOuvrageSchema = nommerChamps(z.strictObject({
@@ -112,7 +109,7 @@ const eveilDeRuneSchema = enumNomme({
 });
 
 /** Ce que les règles des runes chiffrent : combien en tient un objet, l'écart où deux objets runiques se jugent, et la table de leurs défauts. DPG 33 l.17, l.37, l.43, l.51-60 */
-export const runesNainesSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const runesNainesSchema = nommerChamps(z.strictObject({
   parObjet: z.number().int().positive(),
   majeuresParObjet: z.number().int().positive(),
   voisinageM: z.number().positive(),
@@ -123,10 +120,10 @@ export const runesNainesSchema = structureDuDomaine(nommerChamps(z.strictObject(
   majeuresParObjet: { label: 'Runes maîtresses au plus' },
   voisinageM: { label: 'Voisinage de deux objets runiques', hint: 'En mètres, l’écart jusqu’où la Règle de l’Orgueil et celle de la Jalousie les jugent' },
   defauts: { label: 'Table des défauts', hint: 'Tirée quand une rune au défaut caché agit pour la première fois' },
-}), admissionRunique('les nombres des règles des runes : seule leur fiche de `regles.json` les déclare'));
+});
 
 /** Une forme de rune naine : ses supports, et la portée de son bienfait. DPG 33 l.29-33, 34 l.265 */
-export const formeRuniqueSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const formeRuniqueSchema = nommerChamps(z.strictObject({
   supports: supportsRuniquesSchema,
   voisins: supportsRuniquesSchema.optional(),
   malusDesVoisins: z.number().int().negative().multipleOf(10).optional(),
@@ -148,7 +145,7 @@ export const formeRuniqueSchema = structureDuDomaine(nommerChamps(z.strictObject
   supportsAuRayonDouble: { label: 'Supports au rayon doublé', hint: 'Les supports sur lesquels la rune porte deux fois plus loin' },
   etendueA: { label: 'Étendue aux pièces', inverseCodex: true, hint: 'Portées avec un support gravé, ces pièces ont aussi le bienfait de la rune' },
   dotes: { label: 'Dotés gravés', hint: 'Les objets qu’une dotation donne gravés de cette forme sans qu’ils en soient un support' },
-}), admissionRunique('la forme d’une rune naine : seul `artefacts.json` la déclare'));
+});
 
 export const fabricationSchema = nommerChamps(z.strictObject({
   composant: composantSchema.optional(),
@@ -165,7 +162,7 @@ export const fabricationSchema = nommerChamps(z.strictObject({
 });
 
 /** Un Métier qui prépare une forme, et le modificateur de son Test. ZI 47 l.17, l.27, l.37 */
-const voieDePreparationSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const voieDePreparationSchema = nommerChamps(z.strictObject({
   metier: specDe('skill', 'metier'),
   mod: z.number().int().multipleOf(10).optional(),
   subType: ref('weaponGroup').optional(),
@@ -173,16 +170,16 @@ const voieDePreparationSchema = structureDuDomaine(nommerChamps(z.strictObject({
   metier: { label: 'Métier' },
   mod: { label: 'modificateur' },
   subType: { label: 'Sous-type', hint: 'Seulement pour une préparation de ce sous-type' },
-}), { raison: 'un Métier d’une forme de préparation : seule sa fiche de `regles.json` les déclare', ticket: 738 });
+});
 
 /** Qui prépare une forme, et combien de jours elle se garde selon l'état de son composant. ZI 47 l.17-37 */
-const formeDePreparationSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const formeDePreparationSchema = nommerChamps(z.strictObject({
   voies: z.array(voieDePreparationSchema).min(1).optional(),
   jours: z.partialRecord(conservationSchema, z.number().int().positive()),
 }), {
   voies: { label: 'Métiers', hint: 'Vide : aucune Compétence ne la prépare, et elle ne s’achète pas' },
   jours: { label: 'Conservation (jours)', hint: 'Par état du composant ; un état absent ne donne pas cette forme' },
-}), { raison: 'une forme de préparation : seule la fiche `preparation-alchimique` de `regles.json` les déclare', ticket: 738 });
+});
 
 /** Les formes de préparation. ZI 47 l.13-37 */
 export const preparationsSchema = z.partialRecord(preparationSchema, formeDePreparationSchema);

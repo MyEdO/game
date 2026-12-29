@@ -12,7 +12,7 @@ import { harvestDangerSchema, harvestRaritySchema } from '../../grammaire/valeur
 import { entityAppearanceSchema } from '../../grammaire/valeurs/apparence';
 import { maisonSchema } from '../../grammaire/valeurs/source';
 import { moneySchema, venteDeJeuneSchema, pitanceDeBeteSchema } from '../../grammaire/valeurs/monnaie';
-import { profilChiffreSchema } from '../../grammaire/valeurs/profil';
+import { profilChiffreSchema, valeurDeProfilSchema } from '../../grammaire/valeurs/profil';
 import {
   embaucheSchema,
   lireLaCapaciteDuTrait,
@@ -118,7 +118,7 @@ const champs = {
     /** Entrée du bestiaire dont cette créature est une espèce ou une variante (`groupsFor`). */
     genre: ref('creature').optional(),
     /** src/data/index.ts */
-    char: profilChiffreSchema(z.number().nullable()),
+    char: profilChiffreSchema(valeurDeProfilSchema.nullable()),
     traits: listeSansCle(z.array(traitInstanceSchema)),
     optionals: listeSansCle(z.array(optionalEntrySchema)),
     skills: listeSansCle(z.array(competenceChiffreeAEmplacementSchema)),

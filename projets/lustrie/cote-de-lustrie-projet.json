@@ -20048,7 +20048,9 @@
      "id": "cote-skeggi"
     },
     "port": {
-     "ref": "skeggi"
+     "navalPort": {
+      "id": "skeggi"
+     }
     },
     "market": {
      "produits": [
@@ -20237,7 +20239,9 @@
      "id": "cote-port-reaver"
     },
     "port": {
-     "ref": "port-reaver"
+     "navalPort": {
+      "id": "port-reaver"
+     }
     },
     "market": {
      "produits": [
@@ -20524,7 +20528,9 @@
      "id": "cote-swamp-town"
     },
     "port": {
-     "ref": "swamp-town"
+     "navalPort": {
+      "id": "swamp-town"
+     }
     },
     "market": {
      "produits": [
@@ -20606,7 +20612,9 @@
      "id": "cote-santa-magritta"
     },
     "port": {
-     "ref": "santa-magritta"
+     "navalPort": {
+      "id": "santa-magritta"
+     }
     },
     "market": {
      "produits": [
@@ -20733,7 +20741,9 @@
      "id": "cote-citadelle-du-crepuscule"
     },
     "port": {
-     "ref": "citadelle-du-crepuscule"
+     "navalPort": {
+      "id": "citadelle-du-crepuscule"
+     }
     },
     "market": {
      "produits": [

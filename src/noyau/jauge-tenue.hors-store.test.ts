@@ -44,7 +44,7 @@ const palier = (id: string, n: number, reste: object = {}) => ({ id, label: id, 
 const paliers = [palier('Sombre', -1, { parAge }), palier('Égal', 0), palier('Clair', 1)];
 const JAUGE = { type: 'jauges', porteur: 'personnage', base: 0, cadence: { mois: 1 }, source, facteurs, paliers };
 poserLeDataset('reglesOptionnelles', (livrees) => [
-  { id: REGLE, type: 'reglesOptionnelles', label: 'Humeur des Nains', ref: 'MDG 78-81', group: 'Psychologie', kind: 'flag', default: false } as never,
+  { id: REGLE, type: 'reglesOptionnelles', label: 'Humeur des Nains', citation: 'MDG 78-81', group: 'Psychologie', kind: 'flag', default: false } as never,
   ...livrees,
 ]);
 poserLeDataset('groups', (livres) => [{ id: PEUPLE, type: 'groups', label: 'Peuple du banc', inclut: ['nain'] } as never, ...livres]);

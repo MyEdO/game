@@ -26,7 +26,7 @@ const ARGENTIER = 'argentier-de-fixture';
 /** La carrière de fixture, et la règle maison de la rumeur déclarée par la suite, réglée sur `active`. LDB 23 l.139 */
 const catalogueDeLaRumeur = (active: boolean) => catalogueDeTest({
   'reglesOptionnelles.json': [{
-    type: 'reglesOptionnelles', id: 'faveur-rumeur-se-repand', label: 'Rumeur de fixture', ref: 'LDB 23 l.139', group: 'Activités', kind: 'flag', default: true,
+    type: 'reglesOptionnelles', id: 'faveur-rumeur-se-repand', label: 'Rumeur de fixture', citation: 'LDB 23 l.139', group: 'Activités', kind: 'flag', default: true,
   }],
   'careers.json': [{ id: ARGENTIER, type: 'careers', label: 'Argentier de fixture', desc: 'Carrière de fixture.', class: { id: 'citadins' }, source: sourceDuCoeur('5e') }],
   'careerLevels.json': [{

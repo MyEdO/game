@@ -56,7 +56,7 @@ const sous = (regles: NonNullable<LivreDeTest['regles']> = {}, coeur: '4e' | '5e
     etat('harpon-barbele', { retireParSoins: { label: 'Arracher un harpon barbelé', difficulty: 'difficile', parDR: { every: 1, amount: 0 }, blessures: 1 } }),
   ],
   'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
-    type: 'reglesOptionnelles', id: 'structure-soin-magique', label: 'Soin magique d’une Structure', ref: 'AA 77 l.41',
+    type: 'reglesOptionnelles', id: 'structure-soin-magique', label: 'Soin magique d’une Structure', citation: 'AA 77 l.41',
     group: 'Combat', kind: 'flag', default: false,
   }],
 }, { regles, coeur });

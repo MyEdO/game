@@ -31,7 +31,7 @@ function catalogue({ version, diff, mod }: Temoin, avecEnjeu = true) {
     'reglesOptionnelles.json': [
       ...REGLES_DES_FLUX,
       {
-        id: regle, type: 'reglesOptionnelles', label: 'Difficulté du banc', ref: 'MDG 67 l.63',
+        id: regle, type: 'reglesOptionnelles', label: 'Difficulté du banc', citation: 'MDG 67 l.63',
         kind: 'mode', default: 'complexe', options: ['complexe', 'intermediaire', 'difficile'],
         group: 'Voyage', maison: 'Difficulté du banc',
       },

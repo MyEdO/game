@@ -9,7 +9,7 @@ import { CONTRECOUP_DE_DHAR, CONTRECOUP_DE_SORCELLERIE } from './ventsDeTest.tes
 
 const DU_LIVRE = {
   ...LIVRE_D_INCANTATION,
-  'reglesOptionnelles.json': [...LIVRE_D_INCANTATION['reglesOptionnelles.json'], { type: 'reglesOptionnelles', id: 'magie-sorcellerie', label: 'Sorcellerie', ref: 'LDB 49 l.5', group: 'Magie', kind: 'flag', default: false }],
+  'reglesOptionnelles.json': [...LIVRE_D_INCANTATION['reglesOptionnelles.json'], { type: 'reglesOptionnelles', id: 'magie-sorcellerie', label: 'Sorcellerie', citation: 'LDB 49 l.5', group: 'Magie', kind: 'flag', default: false }],
   'domains.json': [
     { id: 'noir-temoin', label: 'Noir', type: 'domains', contrecoup: CONTRECOUP_DE_DHAR,
       variants: [{ when: { coeur: '5e' }, contrecoup: {

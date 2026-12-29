@@ -214,7 +214,7 @@ function placerLesLumieres(scene: SceneDuVolume, cat: Catalogue): readonly Light
     const type = prop?.light;
     const rM = inst?.radiusM ?? type?.radiusM;
     if (type?.feu && !leFeuBrule(scene, e.id)) continue;
-    if (rM && rM > 0) out.push({ pos: e.pos, z: e.z, radiusTiles: rayonEnCases(rM, mpt), srcId: e.id, tone: inst?.tone ?? type?.tone, ...foyerDe(scene, e, prop, mpt, cat) });
+    if (rM && rM > 0) out.push({ pos: e.pos, z: e.z, radiusTiles: rayonEnCases(rM, mpt), srcId: e.id, tone: (inst?.tone ?? type?.tone)?.id, ...foyerDe(scene, e, prop, mpt, cat) });
   }
   return out;
 }

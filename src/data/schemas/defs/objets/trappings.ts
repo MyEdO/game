@@ -52,6 +52,10 @@ import {
   type QualiteDObjetRef,
   gibierSchema,
   valeurDeReventeSchema,
+  CHAMPS_DE_L_ARME,
+  CHAMPS_DE_LA_FACTURE,
+  META_DE_L_ARME,
+  META_DE_LA_FACTURE,
 } from '../../grammaire/reference';
 import {
   affinerAvecCatalogues,
@@ -142,11 +146,9 @@ const effetDeConsommation = restreindreSousPortee(z.lazy(() => flowDeConsommable
   refusDeLObjetHorsInventaire(branche.parent?.valeur));
 
 export const profilDArmeDeCatalogueSchema = nommerChamps(z.strictObject({
-  hands: z.union([z.literal(1), z.literal(2)]).optional(),
+  ...CHAMPS_DE_L_ARME,
   /** #3771 */
   rendu: ref('rendu').optional(),
-  /** AA 78 l.35-37. */
-  indirect: z.boolean().optional(),
   /** ADE II 29 l.142-144. */
   minRangeBand: z.enum(RANGEES_DE_REGLE['portee-d-une-arme']).optional(),
   perteSansEquipe: consequenceDeManiementSchema.optional(),
@@ -162,9 +164,8 @@ export const profilDArmeDeCatalogueSchema = nommerChamps(z.strictObject({
   /** DPG 25 l.56, l.62 */
   removedQualities: refs('quality', { min: 1 }).optional(),
 }), {
-  hands: { label: 'Mains requises', hint: '1 ou 2 mains pour manier l’objet' },
+  ...META_DE_L_ARME,
   rendu: { label: 'Rendu du coup', hint: 'Rendu visuel et sonore de l’arme à la place de celui de son Groupe' },
-  indirect: { label: 'Tir indirect', hint: 'Tir en arc qui vise une case' },
   minRangeBand: { label: 'Portée minimale de tir', hint: 'Bande sous laquelle l’arme ne peut pas tirer' },
   perteSansEquipe: {
     label: 'Perte sans équipe',
@@ -284,14 +285,9 @@ const doc = document(
     improvised: z.literal(true).optional(),
     /** LDB 62 l.33-35 ; AA 52 l.3 ; ZI 49 l.51 ; AA 57 l.23 ; ADE II 12 l.16 */
     shield: z.literal(true).optional(),
-    /** LDB 62 l.276 */
-    bladed: z.boolean().optional(),
+    ...CHAMPS_DE_LA_FACTURE,
     /** LDB 62 l.125, l.276 */
     formesALame: refs('apparence', { sousListe: RACINE_D_APPARENCE, min: 1 }).optional(),
-    /** VDM 39 l.74, l.243 */
-    typesDeDegats: refs('damageType', { min: 1 }).optional(),
-    /** LDB 47 */
-    organicProjectile: z.boolean().optional(),
     /** LDB 48 l.134 ; LRCC 23 l.245 ; AA 51 l.13, l.21, l.45, AA 55 l.7, l.13, AA 56 l.9, AA 59 l.15 */
     matiere: matiereDObjetSchema.optional(),
     /** DPG 34 l.289 */
@@ -439,20 +435,8 @@ const doc = document(
     },
     improvised: { label: 'Est l’arme improvisée', hint: 'Marque l’entrée « Arme improvisée » du catalogue' },
     shield: { label: 'Est un bouclier', hint: 'Marque une entrée de bouclier du catalogue — seule lue pour reconnaître un bouclier' },
-    bladed: {
-      label: 'Porte une lame (maison)',
-      hint: 'Approximation maison : l’arme a une lame (condition de la Qualité Piège-lame)',
-    },
+    ...META_DE_LA_FACTURE,
     formesALame: { label: 'Formes à lame (maison)', hint: 'Celles des formes proposées qui portent une lame' },
-    typesDeDegats: {
-      label: 'Types de ses Dégâts (maison)',
-      hint: 'Approximation maison : l’arme écrase, ou c’est une hache',
-      texte: { regime: 'technique' },
-    },
-    organicProjectile: {
-      label: 'Projectile organique (maison)',
-      hint: 'Approximation maison : le projectile est organique (arrêté par le Bouclier anti-flèches)',
-    },
     matiere: {
       label: 'Matière (maison)',
       hint: 'Approximation maison, sauf là où la description de l’objet la donne : ce dont il est fait — vide : non métallique',

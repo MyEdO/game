@@ -130,7 +130,7 @@ const LIVRE = {
     ] }, source }],
   }],
   'reglesOptionnelles.json': [{
-    type: 'reglesOptionnelles', id: REGLE, label: 'Maladie de fixture', ref: 'Lustria 88 l.17', maison: 'fixture', group: 'Activités',
+    type: 'reglesOptionnelles', id: REGLE, label: 'Maladie de fixture', citation: 'Lustria 88 l.17', maison: 'fixture', group: 'Activités',
     kind: 'flag', default: false,
   }],
   'maladies.json': [{

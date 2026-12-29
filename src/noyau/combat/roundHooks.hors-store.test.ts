@@ -33,13 +33,13 @@ const idPsy = 'defense-du-temoin-de-round';
 const idSequelle = 'sequelle-du-temoin-de-round';
 const catalogueDeRound = (regles: LivreDeTest['regles'] = {}, documents: LivreDeTest = {}) => catalogueDeTest({
   'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
-    type: 'reglesOptionnelles', id: 'combat-se-fatiguer', label: 'Se fatiguer', ref: 'LDB 16 l.97',
+    type: 'reglesOptionnelles', id: 'combat-se-fatiguer', label: 'Se fatiguer', citation: 'LDB 16 l.97',
     group: 'Combat', kind: 'flag', default: false,
   }, {
-    type: 'reglesOptionnelles', id: 'combat-round-secondes', label: 'Durée du round', ref: 'LDB 13 l.13',
+    type: 'reglesOptionnelles', id: 'combat-round-secondes', label: 'Durée du round', citation: 'LDB 13 l.13',
     group: 'Combat', kind: 'param', default: 5, min: 1, max: 60,
   }, {
-    type: 'reglesOptionnelles', id: 'vents-tourbillonnants', label: 'Vents Tourbillonnants', ref: 'LDB 46 l.182-192',
+    type: 'reglesOptionnelles', id: 'vents-tourbillonnants', label: 'Vents Tourbillonnants', citation: 'LDB 46 l.182-192',
     group: 'Magie', kind: 'mode', default: 'off', options: ['off', 'scene', 'round'],
   }, ...REGLES_D_INCANTATION],
   'etats.json': [{ id: 'extenue', type: 'etats', label: 'Exténué', marqueCouleur: '#779966', source }],

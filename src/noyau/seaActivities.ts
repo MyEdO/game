@@ -333,7 +333,7 @@ function etatDEntretien(get: Get): EtatDEntretien | RaisonDuRefus {
   if (pending.escale !== undefined) {
     const port = currentPort(get);
     if (refusAQuai(s) || port?.placeId !== pending.escale) return { motif: 'pasAQuai' };
-    if (port.ref && entreeDe('navalPorts', port.ref, s.catalogue)?.chantierNavalSpecialise) {
+    if (port.navalPort && entreeDe('navalPorts', port.navalPort.id, s.catalogue)?.chantierNavalSpecialise) {
       verser(mod, ligneDeRegle('lieu-de-l-entretien-du-navire', 'chantier-specialise', undefined, get().catalogue));
     }
   } else {
@@ -644,7 +644,7 @@ export const TABLES = {
       if (step.result.success) {
         const def = garanti(typeof step.meta?.activityId === 'string' ? activityById(step.meta.activityId, get().catalogue) : undefined, String(step.meta?.activityId), 'Activité de cartographie en mer');
         const valeur = Math.max(0, step.result.sl);
-        applique.push(...applyOpsDeLActivite(get, set, hero, def, [{ op: 'giveTrapping', objet: { id: 'carte-marine' }, price: { gold: valeur, silver: 0, brass: 0 } }], issueDeTest(step.result, { requis: 0 }, get().catalogue)));
+        applique.push(...applyOpsDeLActivite(get, set, hero, def, [{ op: 'giveTrapping', objet: { id: 'carte-marine' }, montant: { brass: valeur * PA_PER_CO } }], issueDeTest(step.result, { requis: 0 }, get().catalogue)));
         if (stashGold > 0) {
           const stashBrass = stashGold * PA_PER_CO;
           const debits = soloPayer(hero.id, fromBrass(stashBrass));

@@ -385,7 +385,7 @@ export const CATEGORIES_VOYAGE = {
     build: (_bibliotheque, cat) => {
       const n = cat[fichierNavigationMaritime];
       if (!n) return [];
-      const derive = n.orientation.reperes.find((r) => r.issue === 'derive-majeure'); // MDG 64 l.16
+      const derive = n.orientation.reperes.find((r) => r.tenueDuCap === 'derive-majeure'); // MDG 64 l.16
       return [{
         id: 'seaNavigation', label: tr('codex.fiche.navigationMaritime'), source: src(n.epuisement.source, cat),
         sections: sections(
@@ -711,7 +711,7 @@ export const CATEGORIES_VOYAGE = {
           { title: tr('codex.fiche.paies'), layout: 'list', rows: c.paies.map((p): CodexRow => ({ t: 'kv', k: facteur(p.facteur.id), v: `×${p.foisLaSolde}${p.recommandee ? tr('codex.fiche.paieRecommandee') : ''}` })) },
           {
             title: tr('codex.fiche.constatsDuBord'), layout: 'list',
-            rows: c.circonstances.map(({ fait, facteur: f }): CodexRow => ({
+            rows: c.circonstances.map(({ constatDuBord: fait, facteur: f }): CodexRow => ({
               t: 'kv', v: facteur(f.id),
               k: typeof fait === 'string' ? libelleDeValeur(constatDuBordSchema, fait) : tr('codex.fiche.seulVivre', { vivre: refLabelAuCatalogue('trappings', fait.vivreSeul, undefined, cat) }),
             })),

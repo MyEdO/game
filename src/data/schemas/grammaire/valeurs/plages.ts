@@ -5,7 +5,6 @@ import { formatDice, totalDuDe } from '../../../../engine/dice';
 import type { DiceSpec } from '../../../../engine/dice';
 import { deDeLaTableTiree, facesDuDe } from '../../../../engine/tables';
 import type { DeDeTable, PorteurDeDe } from '../../../../engine/tables';
-import { structureDuDomaine } from '../interne/domaine';
 import { refusDeSvg } from '../svg';
 import { affinerAvecCatalogues, ref, refOuSpec, refs } from '../ref';
 import type { TypeEntite } from '../ref';
@@ -34,34 +33,35 @@ import { formuleAuDRSchema } from './formules';
  * ou sur une expression de dé authorée (`structure-criticals.die`). La couverture EXACTE du domaine
  * se vérifie, elle, par `ecartsDeCouverture` ci-dessous.
  */
-export const plageSchema = nommerChamps(z.strictObject({ min: z.number(), max: z.number() }), { min: { label: "Minimum" }, max: { label: "Maximum" } });
+export const plageSchema = nommerChamps(z.strictObject({
+  min: nommerNoeud(z.number(), { nom: 'Minimum' }),
+  max: nommerNoeud(z.number(), { nom: 'Maximum' }),
+}), { min: { label: "Minimum" }, max: { label: "Maximum" } });
 
-/** Le nom affiché d'une borne de `plageSchema`. */
-const nomDeBorne = (borne: 'min' | 'max'): string => metaDesChamps(plageSchema, { exigees: true })[borne].label;
+/** Juge une plage que ne couvre aucun dé : son minimum au plus égal à son maximum, ses bornes entières (`entier`) et dans le
+ *  domaine `min`-`max` du porteur. */
+export const bornesDuDomaine = ({ entier, min, max }: { entier?: true; min?: number; max?: number }) => (plage: { min: number; max: number }, ctx: z.RefinementCtx): void => {
+  for (const borne of ['min', 'max'] as const) {
+    const v = plage[borne];
+    if (entier && !Number.isInteger(v)) ctx.addIssue({ code: 'custom', path: [borne], message: `${v} n'est pas un nombre entier.` });
+    else if ((min !== undefined && v < min) || (max !== undefined && v > max)) ctx.addIssue({ code: 'custom', path: [borne], message: `${v} sort du domaine ${min ?? '…'} à ${max ?? '…'}.` });
+  }
+  if (plage.min > plage.max) ctx.addIssue({ code: 'custom', path: ['max'], message: 'le maximum est sous le minimum.' });
+};
 
 /** Rangée d'une table tirée qui désigne une entrée du catalogue `type`, sa spécialisation si la table la fixe, à sa
  *  fourchette `plageSchema`. */
 export const rangeeDeTable = <T extends TypeEntite>(type: T) =>
-  refOuSpec(type, { min: nommerNoeud(z.number(), { nom: nomDeBorne('min') }), max: nommerNoeud(z.number(), { nom: nomDeBorne('max') }) });
-
-/** Fourchette de résultats entiers. */
-export const plageEntiereSchema = nommerChamps(z.strictObject({
-  min: plageSchema.shape.min.int(),
-  max: plageSchema.shape.max.int(),
-}), metaDesChamps(plageSchema, { exigees: true }));
+  refOuSpec(type, plageSchema.shape);
 
 /** Fourchette du sous-tirage d'une rangée, au dé du sous-tirage de sa table. ADE II 18 l.36 */
-export const plageDeSousTirageSchema = structureDuDomaine(
-  nommerChamps(z.strictObject({ ...plageEntiereSchema.shape }), metaDesChamps(plageEntiereSchema, { exigees: true })),
-  { raison: 'la fourchette du sous-tirage d’un signe (Étoile du Sorcier), que seul le tableau des signes astrologiques compose', ticket: 5892 },
-);
+export const plageDeSousTirageSchema = nommerChamps(z.strictObject({ ...plageSchema.shape }), metaDesChamps(plageSchema, { exigees: true }));
 
 /** Rangée d'une table de Mutations : la Mutation tirée, et la table qu'elle fait tirer à son tour. LDB 19 l.83 ; EDOC 084 l.12-88 */
-export const rangeeDeMutationSchema = structureDuDomaine(ref('mutation', {
-  min: nommerNoeud(plageEntiereSchema.shape.min, { nom: nomDeBorne('min') }),
-  max: nommerNoeud(plageEntiereSchema.shape.max, { nom: nomDeBorne('max') }),
+export const rangeeDeMutationSchema = ref('mutation', {
+  ...plageSchema.shape,
   sousTable: nommerNoeud(ref('mutationTable').optional(), { nom: 'sous-table tirée' }),
-}), { raison: 'une Mutation tirée qui renvoie à une autre table de Mutations, que seules ces tables composent', ticket: 2968 });
+});
 
 /** JOUR DU CALENDRIER impérial hors intercalaire : index 0-based du mois (`calendarMonths`) et jour 1-based
  *  (`DateDuCalendrier`, `engine/clock.ts`), jugé au parse sous le catalogue : le mois et son jour existent. Composé tel
@@ -92,7 +92,13 @@ export type JourDuCalendrier = z.output<typeof jourDuCalendrierSchema>;
  * donnée sont NOMMÉES, une par document, par `src/data/plage-bornes-contrat.test.ts` (volet E). La
  * couverture d'une suite de telles bandes se vérifie par `ecartsDeCouverture(…, 'ouverte')` ci-dessous.
  */
-export const plageOuverteSchema = nommerChamps(z.strictObject({ min: z.number().nullable(), max: z.number().nullable() }), metaDesChamps(plageSchema, { exigees: true }));
+export const plageOuverteSchema = nommerChamps(z.strictObject({ min: plageSchema.shape.min.nullable(), max: plageSchema.shape.max.nullable() }), metaDesChamps(plageSchema, { exigees: true }));
+
+/** Les DR qu'une issue couvre, bornes comprises ; absente, la bande est ouverte de ce côté. */
+export const bandeDeDR = { drMin: z.number().int().optional(), drMax: z.number().int().optional() };
+
+/** Une chance ou une part sur cent, entière. */
+export const chanceSurCentSchema = z.number().int().min(1).max(100);
 
 /**
  * PALIER d'une table à SEUILS — forme CANONIQUE du concept `palier`
@@ -275,6 +281,13 @@ const plusDeDuree = {
   ]).optional(),
   libelle: { label: 'Ajout' },
 };
+/** La Portée, la Cible ou la Durée d'un Sort que son texte seul dit. */
+export const valeurSpecialeDeSortSchema = nommerChamps(z.strictObject({
+  kind: z.literal('special'), texte: z.string(),
+  /** Le Sort est posé sur un objet, dont la magie n'est pas un maléfice de qui le porte. RM 48 l.45 */
+  surUnObjet: z.literal(true).optional(),
+}), { kind: { label: 'Type' }, texte: { label: 'Texte' }, surUnObjet: { label: 'Posé sur un objet' } }, { label: 'Spéciale' });
+
 /** Durée d'un Sort (`SpellDuration` en dérive, `engine/spellDuration.ts`). `de` : `value` par point du dé, tombé une fois
  *  par lancer. VDM 33 l.72 */
 export const spellDurationSchema = z.discriminatedUnion('kind', [
@@ -284,11 +297,7 @@ export const spellDurationSchema = z.discriminatedUnion('kind', [
   nommerChamps(z.strictObject({ kind: z.literal('untilDawn') }), { kind: { label: 'Type' } }, { label: "Jusqu'au lever du soleil" }),
   /** VDM 69 l.208-210 */
   nommerChamps(z.strictObject({ kind: z.literal('prochaineFete'), fetes: refs('jourIntercalaire', { min: 1 }) }), { kind: { label: 'Type' }, fetes: { label: 'Jours intercalaires, le premier venu' } }, { label: 'Jusqu’à la prochaine fête' }),
-  nommerChamps(z.strictObject({
-    kind: z.literal('special'), texte: z.string(),
-    /** Le Sort est posé sur un objet, dont la magie n'est pas un maléfice de qui le porte. RM 48 l.45 */
-    surUnObjet: z.literal(true).optional(),
-  }), { kind: { label: 'Type' }, texte: { label: 'Texte' }, surUnObjet: { label: 'Posé sur un objet' } }, { label: 'Spéciale' }),
+  valeurSpecialeDeSortSchema,
 ]);
 
 /** La gravité d'un tirage. LDB 46 l.34, l.60 ; LDB 40 l.54 ; ADE II 21 l.162, l.448 ; TOS 27 l.19 */

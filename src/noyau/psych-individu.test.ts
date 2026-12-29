@@ -224,7 +224,7 @@ describe('l’op psy de donnée : sa Cible est un Groupe, dans tout document', (
   it('une péripétie de route refuse la Cible d’individu, à l’op comme au statbloc', () => {
     const peril = (effect: unknown) => ({ label: 'Péril', chance: 10, effects: [effect] });
     const op = (cible: object) => ({ type: 'ops', ops: [{ op: 'grantPsychTrait', psychType: { id: mixte!.id }, target: cible }] });
-    const possession = (arg: string) => ({ type: 'givePossession', nature: 'bete', ref: { custom: statblocAvec(arg) } });
+    const possession = (arg: string) => ({ type: 'givePossession', nature: 'bete', possession: { custom: statblocAvec(arg) } });
     expect(parserSousCatalogue(routePerilSchema, peril(op({ id: groupe.id })), catalogueDuProcessus()).success).toBe(true);
     expect(parserSousCatalogue(routePerilSchema, peril(op({ personnage: 'p' })), catalogueDuProcessus()).success).toBe(false);
     expect(parserSousCatalogue(routePerilSchema, peril(possession(groupe.id)), catalogueDuProcessus()).success).toBe(true);
@@ -232,7 +232,7 @@ describe('l’op psy de donnée : sa Cible est un Groupe, dans tout document', (
   });
 
   it('ce que rapporte un lieu refuse la Cible d’individu (MyEdO/game#7431)', () => {
-    const juger = (arg: string) => parserSousCatalogue(mapPlaceSchema.shape.rapporte, { kind: 'effet', effet: { type: 'givePossession', nature: 'bete', ref: { custom: statblocAvec(arg) } } }, catalogueDuProcessus()).success;
+    const juger = (arg: string) => parserSousCatalogue(mapPlaceSchema.shape.rapporte, { kind: 'effet', effet: { type: 'givePossession', nature: 'bete', possession: { custom: statblocAvec(arg) } } }, catalogueDuProcessus()).success;
     expect([juger(groupe.id), juger('@p')]).toEqual([true, false]);
   });
 });

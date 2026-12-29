@@ -11,7 +11,6 @@
         "hullHits": 2,
         "damagePerHit": 10
       },
-      "ref": "MSRC 31 l.7-9",
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 30,
@@ -53,7 +52,6 @@
         },
         "encPerHour": 100
       },
-      "ref": "MSRC 31 l.11",
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 31,
@@ -69,7 +67,6 @@
         "holeChancePct": 50,
         "echouageChancePct": 20
       },
-      "ref": "MSRC 31 l.13-23",
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 31,
@@ -84,7 +81,6 @@
         "hullDamage": 5,
         "echouageChancePct": 40
       },
-      "ref": "MSRC 31 l.25-27",
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 31,
@@ -170,7 +166,6 @@
           }
         }
       },
-      "ref": "MSRC 24 l.21-36",
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 25,
@@ -185,7 +180,6 @@
       "etat": {
         "id": "encrasse"
       },
-      "ref": "SYL 09 l.137",
       "source": {
         "book": "sylvania",
         "page": 23,
@@ -204,7 +198,6 @@
         "plusDR": true,
         "echouageChancePct": 20
       },
-      "ref": "SYL 09 l.138",
       "source": {
         "book": "sylvania",
         "page": 23,
@@ -216,7 +209,6 @@
       "label": "Échouage",
       "kind": "certain",
       "echouage": true,
-      "ref": "SYL 09 l.139",
       "source": {
         "book": "sylvania",
         "page": 23,

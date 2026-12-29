@@ -420,7 +420,7 @@ export const OPS_DES_OBJETS = {
   giveTrapping: (o, a, rang) => {
     const { target, ctx, cat, sujets, source, emettre, mettreEnJeu, lecteurDe } = a;
     const n = Math.max(1, Math.floor(((o.count === undefined ? 1 : Math.round(formuleDuCtx(o.count, sujets, ctx))) + slBonus(ctx, o.parDR)) / (o.parTranche ?? 1)));
-    const price = o.price && { gold: Math.round(formuleDuCtx(o.price.gold, sujets, ctx)), silver: Math.round(formuleDuCtx(o.price.silver, sujets, ctx)), brass: Math.round(formuleDuCtx(o.price.brass, sujets, ctx)) };
+    const price = o.montant && fromBrass(Math.round(formuleDuCtx(o.montant.brass, sujets, ctx)));
     const tombe = (champ: 'cible' | 'famille' | 'niveau' | 'sort' | ChampDuGrimoire): number => lecteurDe(rang, desDeclaresDe(o, target, ctx))(champ);
     const spec = o.sortTire ? tirerLeSort(o.sortTire, tombe, cat) : o.target ? cibleTiree(o.target.id, tombe('cible'), cat) : o.objet?.spec;
     let unites = 0;

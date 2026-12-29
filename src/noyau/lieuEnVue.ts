@@ -107,7 +107,7 @@ export interface LieuEnVue { nom: string; prose: string | null; plan: PlanMisEnP
 /** La description du lieu `ici` : sa prose, ou à défaut le dirigeant du port qu'il référence (`naval-ports.json`),
  *  nommée pour la partie `s`. MyEdO/game#7031 */
 function descriptionDuLieu(s: Jeu, ici: MapPlace, cat: Catalogue): string | null {
-  const prose = ici.prose ?? (ici.port?.ref && entreeDe('navalPorts', ici.port.ref, cat)?.dirigeant);
+  const prose = ici.prose ?? (ici.port?.navalPort && entreeDe('navalPorts', ici.port.navalPort.id, cat)?.dirigeant);
   return prose ? nommer(prose, identitesResolues(s)) : null;
 }
 

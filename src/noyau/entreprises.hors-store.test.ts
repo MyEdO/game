@@ -233,7 +233,7 @@ const catalogueDuMode = (mode: ModeDuCreancier, carriere = false, gaspiller = fa
   return catalogueDeTest({
     ...base,
     regles: { ...base.regles, [CHOIX_DU_CREANCIER]: mode, 'source-competence-de-carriere': carriere, 'argent-a-gaspiller': gaspiller },
-    'reglesOptionnelles.json': [...(base['reglesOptionnelles.json'] ?? []), { type: 'reglesOptionnelles', id: CHOIX_DU_CREANCIER, label: 'Choix du créancier de fixture', ref: 'ADE3 07 l.7', group: 'Activités', kind: 'mode', default: 'joueur', options: ['joueur', 'faveur'] }],
+    'reglesOptionnelles.json': [...(base['reglesOptionnelles.json'] ?? []), { type: 'reglesOptionnelles', id: CHOIX_DU_CREANCIER, label: 'Choix du créancier de fixture', citation: 'ADE3 07 l.7', group: 'Activités', kind: 'mode', default: 'joueur', options: ['joueur', 'faveur'] }],
     'tables.json': [
       ...(base['tables.json'] ?? []).filter((t) => t.id !== TABLE_DES_IMPAYES), TABLE_DES_IMPAYES_DE_FIXTURE,
       { id: TIREE, type: 'tables', kind: 'tiree', label: 'Tirée de fixture', source, die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [] }] },

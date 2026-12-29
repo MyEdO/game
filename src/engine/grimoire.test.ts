@@ -234,7 +234,7 @@ describe('le contenu d’un grimoire (VDM 76 l.21-29 ; VDM 10 l.23, VDM 12 l.9-1
     const livre = livreDe(CAT);
     return catalogueDeTest({
       ...livre, regles: { ...CAT.composition.regles, 'grimoire-rituel-pourcent': pourcent },
-      'reglesOptionnelles.json': [...livre['reglesOptionnelles.json']!, { type: 'reglesOptionnelles', id: 'grimoire-rituel-pourcent', label: 'Rituels', ref: 'VDM 76 l.21-29', group: 'Magie', kind: 'param', default: 10, min: 0, max: 100 }],
+      'reglesOptionnelles.json': [...livre['reglesOptionnelles.json']!, { type: 'reglesOptionnelles', id: 'grimoire-rituel-pourcent', label: 'Rituels', citation: 'VDM 76 l.21-29', group: 'Magie', kind: 'param', default: 10, min: 0, max: 100 }],
       'domains.json': livre['domains.json']!.map((d) => (d.id === 'feu' ? { ...d, ventDeMagie: 'Aqshy' } : d)),
       'spells.json': [...livre['spells.json']!, RITUEL],
       'trappings.json': [...(livre['trappings.json'] ?? []), MAINS_NUES_DE_TEST],

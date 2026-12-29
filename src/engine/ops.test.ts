@@ -465,7 +465,7 @@ describe('applyOps — opérations unitaires', () => {
 
   it('giveTrapping : le prix tiré à la remise est posé sur l’objet reçu', () => {
     const c = hero({ items: [] });
-    opsAuxDes(c, [{ op: 'giveTrapping', custom: 'Ornement', price: { gold: { dice: { n: 1, sides: 10 } }, silver: 0, brass: 0 } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest }, deFixe(3));
+    opsAuxDes(c, [{ op: 'giveTrapping', custom: 'Ornement', montant: { brass: { times: { of: { dice: { n: 1, sides: 10 } }, facteur: 240 } } } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest }, deFixe(3));
     expect(c.items?.find((it) => it.label === 'Ornement')?.valeurDeMarche).toEqual({ gold: 3, silver: 0, brass: 0 });
   });
 

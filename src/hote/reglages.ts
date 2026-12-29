@@ -161,7 +161,7 @@ const actionDe = (r: OptionalRule, valeur: RuleValue, refus: string | null, hors
 function regleEnEntite(r: OptionalRule, cote: 'gauche' | 'droite', surcharges: Readonly<Record<string, RuleValue>>, refus: string | null, horsPartie: boolean): Entite {
   const surchargee = r.id in surcharges;
   const valeur = surchargee ? surcharges[r.id] : r.default;
-  const ref = r.maison === undefined ? r.ref : t('ecran.reglages.valeurMaison', { ref: r.ref });
+  const ref = r.maison === undefined ? r.citation : t('ecran.reglages.valeurMaison', { ref: r.citation });
   const action = actionDe(r, valeur, refus, horsPartie);
   return {
     type: 'entite', id: `${cote}/${r.id}`, ton: surchargee ? 'alerte' : 'neutre', nom: r.label,

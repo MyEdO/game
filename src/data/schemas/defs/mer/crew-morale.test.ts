@@ -16,7 +16,7 @@ const cat = catalogueDeTest({
 const document = {
   id: 'moral-de-test', type: 'crew-morale', label: 'Moral de test', source, jauge: { id: 'moral-de-test' },
   paies: [{ facteur: { id: 'solde-de-test' }, foisLaSolde: 1, recommandee: true }],
-  circonstances: [{ fait: 'maladie', facteur: { id: 'solde-de-test' } }],
+  circonstances: [{ constatDuBord: 'maladie', facteur: { id: 'solde-de-test' } }],
   encadrement: { officier: { id: 'officier-de-test' }, paliers: [{ min: null, max: 10, facteur: { id: 'solde-de-test' } }, { min: 11, max: null }] },
 };
 const fautes = (plus: object) => (parserSousCatalogue(schema, { ...document, ...plus }, cat).error?.issues ?? []).map((i) => i.path.join('.'));
@@ -29,7 +29,7 @@ describe('crew-morale.json — le bord et la jauge du Moral', () => {
 
   it('refuse une paie ou un constat dont le facteur n’est pas de la jauge', () => {
     expect(fautes({ paies: [{ facteur: { id: 'inconnu' }, foisLaSolde: 1 }] })).toEqual(['paies.0.facteur.id']);
-    expect(fautes({ circonstances: [{ fait: 'maladie', facteur: { id: 'inconnu' } }] })).toEqual(['circonstances.0.facteur.id']);
+    expect(fautes({ circonstances: [{ constatDuBord: 'maladie', facteur: { id: 'inconnu' } }] })).toEqual(['circonstances.0.facteur.id']);
   });
 
   it('refuse un palier d’officiers dont le facteur n’est pas de la jauge, et des paliers qui ne sont pas d’un seul tenant (MDG 74 l.39, l.48)', () => {

@@ -148,7 +148,7 @@ describe('terme `{rule}` d’une Formula — la VALEUR au joueur, la règle nomm
   const catalogueAmende = (sous: number) => catalogueDeTest({
     'reglesOptionnelles.json': [{
       id: 'mendier-amende-sous', type: 'reglesOptionnelles', label: 'Mendier : amende des gardes locaux',
-      ref: 'LDB 09 l.97', group: 'Social', kind: 'param', default: 12, min: 0, max: 240, source,
+      citation: 'LDB 09 l.97', group: 'Social', kind: 'param', default: 12, min: 0, max: 240, source,
     }],
     regles: { 'mendier-amende-sous': sous },
   });
@@ -177,7 +177,7 @@ describe('terme `{rule}` d’une Formula — la VALEUR au joueur, la règle nomm
     const cat = catalogueDeTest({
       'reglesOptionnelles.json': [{
         id: 'test-critiques-doubles', type: 'reglesOptionnelles', label: 'Doubles du catalogue de test',
-        ref: 'LDB 12 l.127', group: 'Tests', kind: 'flag', default: false, source,
+        citation: 'LDB 12 l.127', group: 'Tests', kind: 'flag', default: false, source,
       }],
     });
     expect(humanizeFormula({ rule: 'test-critiques-doubles' }, cat)).toBe('la règle « Doubles du catalogue de test »');

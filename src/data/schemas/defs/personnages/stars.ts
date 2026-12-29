@@ -4,7 +4,7 @@ import { document, sousTirage } from '../../grammaire/document';
 import { executeesDe, mecaniqueDe } from '../../grammaire/mecanique/opsRecursives';
 import { metaDesChamps, nommerChamps } from '../../grammaire/meta';
 import { META_PROSE, proseAdressable } from '../../grammaire/prose';
-import { ecartsDuDeDeLaTable, plageDeSousTirageSchema, plageEntiereSchema } from '../../grammaire/valeurs/plages';
+import { ecartsDuDeDeLaTable, plageDeSousTirageSchema, plageSchema } from '../../grammaire/valeurs/plages';
 import { sourceRefSchema } from '../../grammaire/valeurs/source';
 import { formatDice, type DiceSpec } from '../../../../engine/dice';
 
@@ -14,7 +14,7 @@ export const famille = 'config';
 export const rangee = nommerChamps(proseAdressable(z.strictObject({
   id: z.string(),
   label: z.string(),
-  ...plageEntiereSchema.shape,
+  ...plageSchema.shape,
   signe: z.string().optional(),
   classique: z.string().optional(),
   ascendant: z.string().optional(),
@@ -32,7 +32,7 @@ export const rangee = nommerChamps(proseAdressable(z.strictObject({
 }), { type: 'stars', exigeProse: false }), {
   id: { label: 'identifiant' },
   label: { label: 'libellé' },
-  ...metaDesChamps(plageEntiereSchema, { exigees: true }),
+  ...metaDesChamps(plageSchema, { exigees: true }),
   signe: { label: 'Signe' },
   classique: { label: 'Nom classique' },
   ascendant: { label: 'Ascendant' },

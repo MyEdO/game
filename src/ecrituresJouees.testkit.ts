@@ -853,7 +853,7 @@ export function ecrituresDeLaCarte(): EcritureJouee[] {
   s = ecrituresDesRegions(s, out);
   const depart = projetEdite(s).worldMap!.places[0];
   const lieuNeuf = cree(s, cliquer(presser(s, 'outil/lieu'), 85, 15), 'lieu', out);
-  ecrire(lieuNeuf, gesteDuChoix(lieuNeuf, 'valeur/port/ajouter', (v) => estObjet(v) && typeof v.ref === 'string'), 'saisieChoix', out, 'ref');
+  ecrire(lieuNeuf, gesteDuChoix(lieuNeuf, 'valeur/port/ajouter', (v) => estObjet(v) && estObjet(v.navalPort)), 'saisieChoix', out, 'navalPort');
   const relireLieu = (session: SessionDEdition) =>
     projetEdite(session).worldMap!.places.find((lieu) => lieu.id === selectionne(lieuNeuf))!;
   const choisirAmarrage = (session: SessionDEdition, valeur: 'simple' | 'cale-seche') =>

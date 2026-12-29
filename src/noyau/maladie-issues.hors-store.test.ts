@@ -43,28 +43,28 @@ const aLaJambe = { kind: 'any' as const, of: [{ kind: 'location' as const, is: '
 const catalogue = catalogueDeTest({
   'calendarPhases.json': LIVRE_D_AMBIANCE['calendarPhases.json'],
   'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
-    type: 'reglesOptionnelles', id: 'penurie-d-eau', label: 'Pénurie d’eau', ref: 'LDB 18 l.338', source: { book: 'livre-de-base', page: 181 },
+    type: 'reglesOptionnelles', id: 'penurie-d-eau', label: 'Pénurie d’eau', citation: 'LDB 18 l.338', source: { book: 'livre-de-base', page: 181 },
     group: 'Voyage', kind: 'flag', default: false,
   }, {
-    type: 'reglesOptionnelles', id: 'voyage-privation-de-sommeil', label: 'Privation de sommeil', ref: 'LDB 18', source: { book: 'livre-de-base', page: 181 },
+    type: 'reglesOptionnelles', id: 'voyage-privation-de-sommeil', label: 'Privation de sommeil', citation: 'LDB 18', source: { book: 'livre-de-base', page: 181 },
     group: 'Voyage', kind: 'flag', default: false,
   }, {
-    type: 'reglesOptionnelles', id: 'animaux-par-soigneur', label: 'Animaux par soigneur', ref: 'AA 66 l.9', source: { book: 'aux-armes', page: 105 },
+    type: 'reglesOptionnelles', id: 'animaux-par-soigneur', label: 'Animaux par soigneur', citation: 'AA 66 l.9', source: { book: 'aux-armes', page: 105 },
     group: 'Possessions', kind: 'param', default: 6, min: 1, max: 12,
   }, {
-    type: 'reglesOptionnelles', id: 'entretien-des-animaux-laborieux', label: 'Entretien laborieux des animaux', ref: 'AA 66 l.7', maison: 'Fixture.',
+    type: 'reglesOptionnelles', id: 'entretien-des-animaux-laborieux', label: 'Entretien laborieux des animaux', citation: 'AA 66 l.7', maison: 'Fixture.',
     group: 'Possessions', kind: 'mode', default: 'off', options: ['off', 'accessible', 'intermediaire'],
   }, {
-    type: 'reglesOptionnelles', id: 'entretien-des-animaux-suites', label: 'Suites de la négligence des animaux', ref: 'AA 66 l.9', maison: 'Fixture.',
+    type: 'reglesOptionnelles', id: 'entretien-des-animaux-suites', label: 'Suites de la négligence des animaux', citation: 'AA 66 l.9', maison: 'Fixture.',
     group: 'Possessions', kind: 'flag', default: false,
   }, {
-    type: 'reglesOptionnelles', id: 'campement-difficulte', label: 'Difficulté du camp', ref: 'LDB 09 l.552', maison: 'Fixture.',
+    type: 'reglesOptionnelles', id: 'campement-difficulte', label: 'Difficulté du camp', citation: 'LDB 09 l.552', maison: 'Fixture.',
     group: 'Voyage', kind: 'mode', default: 'accessible', options: ['accessible'],
   }, {
-    type: 'reglesOptionnelles', id: 'mer-vivres-frais-peremption-jours', label: 'Péremption des vivres frais', ref: 'MDG 76 l.5', maison: 'Fixture.',
+    type: 'reglesOptionnelles', id: 'mer-vivres-frais-peremption-jours', label: 'Péremption des vivres frais', citation: 'MDG 76 l.5', maison: 'Fixture.',
     group: 'Voyage', kind: 'param', default: 7, min: 1, max: 30,
   }, {
-    type: 'reglesOptionnelles', id: 'conserver-les-apparences', label: 'Conserver les apparences', ref: 'LDB 08 l.93-101', maison: 'Fixture.',
+    type: 'reglesOptionnelles', id: 'conserver-les-apparences', label: 'Conserver les apparences', citation: 'LDB 08 l.93-101', maison: 'Fixture.',
     group: 'Social', kind: 'flag', default: false,
   }],
   'regles.json': [...REGLES_DE_GUERISON, ...REGLES_DE_FAIM_ET_SOIF],

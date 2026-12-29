@@ -16908,10 +16908,8 @@
                       {
                         "op": "giveTrapping",
                         "custom": "Relique interdite",
-                        "price": {
-                          "gold": 100,
-                          "silver": 0,
-                          "brass": 0
+                        "montant": {
+                          "brass": 24000
                         }
                       }
                     ]
@@ -16937,10 +16935,8 @@
                         {
                           "op": "giveTrapping",
                           "custom": "Relique interdite",
-                          "price": {
-                            "gold": 10,
-                            "silver": 0,
-                            "brass": 0
+                          "montant": {
+                            "brass": 2400
                           }
                         }
                       ]
@@ -16966,10 +16962,8 @@
                           {
                             "op": "giveTrapping",
                             "custom": "Relique interdite",
-                            "price": {
-                              "gold": 1,
-                              "silver": 0,
-                              "brass": 0
+                            "montant": {
+                              "brass": 240
                             }
                           }
                         ]
@@ -16984,10 +16978,8 @@
                           {
                             "op": "giveTrapping",
                             "custom": "Relique interdite",
-                            "price": {
-                              "gold": 0,
-                              "silver": 10,
-                              "brass": 0
+                            "montant": {
+                              "brass": 120
                             }
                           }
                         ]
@@ -17240,10 +17232,8 @@
                   "objet": {
                     "id": "bijoux"
                   },
-                  "price": {
-                    "gold": 100,
-                    "silver": 0,
-                    "brass": 0
+                  "montant": {
+                    "brass": 24000
                   }
                 }
               ]
@@ -17271,10 +17261,8 @@
                     "objet": {
                       "id": "bijoux"
                     },
-                    "price": {
-                      "gold": 10,
-                      "silver": 0,
-                      "brass": 0
+                    "montant": {
+                      "brass": 2400
                     }
                   }
                 ]
@@ -17302,10 +17290,8 @@
                       "objet": {
                         "id": "bijoux"
                       },
-                      "price": {
-                        "gold": 1,
-                        "silver": 0,
-                        "brass": 0
+                      "montant": {
+                        "brass": 240
                       }
                     }
                   ]
@@ -17322,10 +17308,8 @@
                       "objet": {
                         "id": "bijoux"
                       },
-                      "price": {
-                        "gold": 0,
-                        "silver": 10,
-                        "brass": 0
+                      "montant": {
+                        "brass": 120
                       }
                     }
                   ]
@@ -18888,10 +18872,8 @@
               {
                 "op": "giveTrapping",
                 "custom": "Mouchoir de taffetas",
-                "price": {
-                  "gold": 0,
-                  "silver": 1,
-                  "brass": 0
+                "montant": {
+                  "brass": 12
                 }
               }
             ]
@@ -18937,10 +18919,8 @@
                 "objet": {
                   "id": "bijoux"
                 },
-                "price": {
-                  "gold": 0,
-                  "silver": 3,
-                  "brass": 0
+                "montant": {
+                  "brass": 36
                 }
               }
             ]
@@ -18962,10 +18942,8 @@
               {
                 "op": "giveTrapping",
                 "custom": "Mouchoir de soie",
-                "price": {
-                  "gold": 0,
-                  "silver": 3,
-                  "brass": 6
+                "montant": {
+                  "brass": 42
                 }
               }
             ]
@@ -19011,10 +18989,8 @@
                 "objet": {
                   "id": "bijoux"
                 },
-                "price": {
-                  "gold": 0,
-                  "silver": 5,
-                  "brass": 0
+                "montant": {
+                  "brass": 60
                 }
               }
             ]
@@ -19110,10 +19086,8 @@
                 "objet": {
                   "id": "bijoux"
                 },
-                "price": {
-                  "gold": 0,
-                  "silver": 10,
-                  "brass": 0
+                "montant": {
+                  "brass": 120
                 }
               }
             ]
@@ -19583,10 +19557,8 @@
                 "objet": {
                   "id": "malepierre-brute"
                 },
-                "price": {
-                  "gold": 3,
-                  "silver": 0,
-                  "brass": 0
+                "montant": {
+                  "brass": 720
                 }
               }
             ]
@@ -19610,10 +19582,8 @@
                 "objet": {
                   "id": "insigne"
                 },
-                "price": {
-                  "gold": 0,
-                  "silver": 6,
-                  "brass": 8
+                "montant": {
+                  "brass": 80
                 }
               }
             ]
@@ -19707,10 +19677,8 @@
                 "objet": {
                   "id": "bijoux"
                 },
-                "price": {
-                  "gold": 0,
-                  "silver": 5,
-                  "brass": 0
+                "montant": {
+                  "brass": 60
                 }
               }
             ]
@@ -19734,10 +19702,8 @@
                 "objet": {
                   "id": "insigne"
                 },
-                "price": {
-                  "gold": 0,
-                  "silver": 6,
-                  "brass": 8
+                "montant": {
+                  "brass": 80
                 }
               }
             ]

@@ -114,7 +114,7 @@ describe('option `magie-vdm-environnementale` — entrée du registre', () => {
     expect(def?.group).toBe('Magie');
     expect(def?.kind).toBe('flag');
     expect(def?.default).toBe(false);
-    expect(def?.ref).toMatch(/^VDM 85 l\.16/);
+    expect(def?.citation).toMatch(/^VDM 85 l\.16/);
     expect(OPTIONAL_RULES.filter((r) => r.id === RULE)).toHaveLength(1);
   });
 });

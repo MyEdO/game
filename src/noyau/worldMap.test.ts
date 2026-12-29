@@ -287,16 +287,16 @@ describe('parseProject — validation du format projet', () => {
     expect(round.worldMap!.places[0].port).toEqual(port);
   });
 
-  it('#217 : MapPlace.port.ref seul → résolu aux valeurs du catalogue naval-ports.json au chargement', () => {
-    const mapWithRef = { id: 'm', label: 'Côte', places: [{ id: 'l1', label: PORT_DE_LA_DUNE.label, pos: { x: 50, y: 50 }, scene: { id: 's1' }, port: { ref: PORT_DE_LA_DUNE.id } }], routes: [] };
+  it('#217 : MapPlace.port.navalPort seul → résolu aux valeurs du catalogue naval-ports.json au chargement', () => {
+    const mapWithRef = { id: 'm', label: 'Côte', places: [{ id: 'l1', label: PORT_DE_LA_DUNE.label, pos: { x: 50, y: 50 }, scene: { id: 's1' }, port: { navalPort: { id: PORT_DE_LA_DUNE.id } } }], routes: [] };
     const doc = projet([scene('s1')], { worldMap: mapWithRef as never });
     const round = parseProject(JSON.parse(JSON.stringify(doc)), CAT);
     const port = round.worldMap!.places[0].port!;
     expect(port.taille).toBe(5);
     expect(port.richesse).toBe(3);
-    expect(port.ref).toBe(PORT_DE_LA_DUNE.id);
+    expect(port.navalPort).toEqual({ id: PORT_DE_LA_DUNE.id });
     const depot = projetVersDepot(round, CAT);
-    expect(depot.worldMap!.places[0].port).toEqual({ ref: PORT_DE_LA_DUNE.id });
+    expect(depot.worldMap!.places[0].port).toEqual({ navalPort: { id: PORT_DE_LA_DUNE.id } });
     expect(parseProject(depot, CAT).worldMap!.places[0].port).toEqual(port);
   });
 
@@ -310,7 +310,7 @@ describe('parseProject — validation du format projet', () => {
     const a = catalogue(2, 'terre');
     const b = catalogue(4, 'sable');
     const { layers: _layers, ...nue } = scene('s1');
-    const placeAuPort = { ...place('s1'), port: { ref: port.id, richesse: 1 } };
+    const placeAuPort = { ...place('s1'), port: { navalPort: { id: port.id }, richesse: 1 } };
     const doc = projet([nue], { worldMap: { ...wm, places: [placeAuPort] } });
     const luA = parseProject(doc, a);
     const luB = parseProject(doc, b);
@@ -322,11 +322,11 @@ describe('parseProject — validation du format projet', () => {
     expect(projetVersDepot(luA, a).worldMap?.places[0].port).toEqual(placeAuPort.port);
     expect(projetVersDepot(luB, b).worldMap?.places[0].port).toEqual(placeAuPort.port);
     expect(projetVersDepot(luA, b).worldMap?.places[0].port).toEqual({ ...placeAuPort.port, taille: 2 });
-    expect(placeAuPort.port).toEqual({ ref: port.id, richesse: 1 });
+    expect(placeAuPort.port).toEqual({ navalPort: { id: port.id }, richesse: 1 });
   });
 
-  it('#217 : MapPlace.port.ref + surcharge locale → la surcharge gagne sur le catalogue', () => {
-    const mapWithOverride = { id: 'm', label: 'Côte', places: [{ id: 'l1', label: PORT_DE_LA_DUNE.label, pos: { x: 50, y: 50 }, scene: { id: 's1' }, port: { ref: PORT_DE_LA_DUNE.id, taille: 1 } }], routes: [] };
+  it('#217 : MapPlace.port.navalPort + surcharge locale → la surcharge gagne sur le catalogue', () => {
+    const mapWithOverride = { id: 'm', label: 'Côte', places: [{ id: 'l1', label: PORT_DE_LA_DUNE.label, pos: { x: 50, y: 50 }, scene: { id: 's1' }, port: { navalPort: { id: PORT_DE_LA_DUNE.id }, taille: 1 } }], routes: [] };
     const doc = projet([scene('s1')], { worldMap: mapWithOverride as never });
     const round = parseProject(JSON.parse(JSON.stringify(doc)), CAT);
     const port = round.worldMap!.places[0].port!;
@@ -342,10 +342,10 @@ describe('parseProject — validation du format projet', () => {
     expect(round.worldMap!.places[0].port).toEqual(port);
   });
 
-  it('#217 : MapPlace.port.ref inconnue → erreur EXPLICITE (fail-fast, jamais un port silencieusement vide)', () => {
-    const mapBadRef = { id: 'm', label: 'Côte', places: [{ id: 'l1', label: 'Nulle-part', pos: { x: 50, y: 50 }, scene: { id: 's1' }, port: { ref: 'port-qui-n-existe-pas' } }], routes: [] };
+  it('#217 : MapPlace.port.navalPort inconnue → erreur EXPLICITE (fail-fast, jamais un port silencieusement vide)', () => {
+    const mapBadRef = { id: 'm', label: 'Côte', places: [{ id: 'l1', label: 'Nulle-part', pos: { x: 50, y: 50 }, scene: { id: 's1' }, port: { navalPort: { id: 'port-qui-n-existe-pas' } } }], routes: [] };
     const doc = projet([scene('s1')], { worldMap: mapBadRef as never });
-    expect(() => parseProject(JSON.parse(JSON.stringify(doc)), CAT)).toThrow(/Carte du monde › lieux « l1 » › port › référence: « port-qui-n-existe-pas » est absent du catalogue des ports \(naval-ports\.json\)/);
+    expect(() => parseProject(JSON.parse(JSON.stringify(doc)), CAT)).toThrow(/Carte du monde › lieux « l1 » › port › port du catalogue › identifiant: « port-qui-n-existe-pas » est absent du catalogue des ports \(naval-ports\.json\)/);
   });
 
   it('resolvePortRef : sans ref, retourne le port TEL QUEL (même référence)', () => {
@@ -355,16 +355,16 @@ describe('parseProject — validation du format projet', () => {
 
   it('#217 : resolvePortRef({ ref }) SPARSE (picker) — le catalogue l\'emporte sur le port neuf de l\'éditeur', () => {
     // Verrou anti-régression : le port neuf de l'éditeur (`portNeuf`, taille:2, richesse:2) ne doit JAMAIS écraser le catalogue.
-    const resolved = resolvePortRef({ ref: PORT_DE_LA_DUNE.id }, CAT);
+    const resolved = resolvePortRef({ navalPort: { id: PORT_DE_LA_DUNE.id } }, CAT);
     expect(resolved!.taille).toBe(5);
     expect(resolved!.richesse).toBe(3);
   });
 
   it('#4357 : le signal du port vient du catalogue, une surcharge locale l\'emporte', () => {
-    expect(resolvePortRef({ ref: PORT_DU_CLOCHER.id }, CAT)!.signal).toBe('clocher');
-    expect(resolvePortRef({ ref: PORT_DE_LA_DUNE.id, signal: 'phare' }, CAT)!.signal).toBe('phare');
-    expect(portVersDepot(resolvePortRef({ ref: PORT_DE_LA_DUNE.id, signal: 'phare' }, CAT), CAT)).toEqual({ ref: PORT_DE_LA_DUNE.id, signal: 'phare' });
-    expect(portVersDepot(resolvePortRef({ ref: PORT_DU_CLOCHER.id, signal: 'clocher' }, CAT), CAT)).toEqual({ ref: PORT_DU_CLOCHER.id });
+    expect(resolvePortRef({ navalPort: { id: PORT_DU_CLOCHER.id } }, CAT)!.signal).toBe('clocher');
+    expect(resolvePortRef({ navalPort: { id: PORT_DE_LA_DUNE.id }, signal: 'phare' }, CAT)!.signal).toBe('phare');
+    expect(portVersDepot(resolvePortRef({ navalPort: { id: PORT_DE_LA_DUNE.id }, signal: 'phare' }, CAT), CAT)).toEqual({ navalPort: { id: PORT_DE_LA_DUNE.id }, signal: 'phare' });
+    expect(portVersDepot(resolvePortRef({ navalPort: { id: PORT_DU_CLOCHER.id }, signal: 'clocher' }, CAT), CAT)).toEqual({ navalPort: { id: PORT_DU_CLOCHER.id } });
   });
 });
 
@@ -372,25 +372,25 @@ describe('portVersDepot — forme canonique : une surcharge égale au catalogue 
   it('chaque port du catalogue : résolu puis rendu au dépôt, il redevient `{ ref }`, et se re-résout à l’identique', () => {
     expect(navalPorts.length, 'catalogue vide — rien ne serait mesuré').toBeGreaterThan(0);
     for (const { id } of navalPorts) {
-      const resolu = resolvePortRef({ ref: id }, CAT);
-      expect(portVersDepot(resolu, CAT), id).toEqual({ ref: id });
+      const resolu = resolvePortRef({ navalPort: { id: id } }, CAT);
+      expect(portVersDepot(resolu, CAT), id).toEqual({ navalPort: { id: id } });
       expect(resolvePortRef(portVersDepot(resolu, CAT), CAT), id).toEqual(resolu);
     }
   });
 
   it('une SURCHARGE qui diffère du catalogue survit ; celle qui l’égale disparaît', () => {
     const [{ id }] = navalPorts;
-    const def = resolvePortRef({ ref: id }, CAT)!;
+    const def = resolvePortRef({ navalPort: { id: id } }, CAT)!;
     const autreTaille = def.taille === 1 ? 2 : 1;
-    const surcharge = { ref: id, taille: autreTaille, production: [...def.production, 'commerce-local'] };
+    const surcharge = { navalPort: { id: id }, taille: autreTaille, production: [...def.production, 'commerce-local'] };
     expect(portVersDepot(resolvePortRef(surcharge, CAT), CAT)).toEqual(surcharge);
-    expect(portVersDepot(resolvePortRef({ ref: id, richesse: def.richesse }, CAT), CAT)).toEqual({ ref: id });
+    expect(portVersDepot(resolvePortRef({ navalPort: { id: id }, richesse: def.richesse }, CAT), CAT)).toEqual({ navalPort: { id: id } });
   });
 
   it('sans ref, le port est rendu TEL QUEL (même référence) ; ref inconnue → la même erreur que resolvePortRef', () => {
     const port: MapPlace['port'] = { taille: 2, richesse: 2, production: [] };
     expect(portVersDepot(port, CAT)).toBe(port);
-    expect(() => portVersDepot({ ref: 'port-fantome', taille: 1, richesse: 1, production: [] }, CAT)).toThrow(/réf de port inconnue "port-fantome"/);
+    expect(() => portVersDepot({ navalPort: { id: 'port-fantome' }, taille: 1, richesse: 1, production: [] }, CAT)).toThrow(/réf de port inconnue "port-fantome"/);
   });
 });
 

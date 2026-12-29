@@ -1,9 +1,6 @@
 /**
  * LA RÉGION D'UNE CARTE (MyEdO/game#5490, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.8) : un nœud de la carte du
  * monde au-dessus des lieux et des routes, imbriqué par `parent`.
- *
- * Structure du domaine (`structureDuDomaine`) : la carte du monde seule la compose, comme son décor (`decor.ts`), que le
- * plan d'une ville (`plan`) porte aussi.
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
@@ -14,11 +11,8 @@ import { pointDuPlanSchema } from './valeurs/plan';
 import { tenantDeFactionSchema } from './faction';
 import { idDeRegionSchema } from './lieu';
 import { LIEUX_DE_LA_CARTE, provenanceDeValeurSchema, REGIONS_DE_LA_CARTE } from './route';
-import { structureDuDomaine } from './interne/domaine';
 import { etendueDeRegionSchema } from './etablissement';
 import { exigerLesProvenances } from './document';
-
-const DE_LA_CARTE = { raison: 'la région de la carte du monde, que seule la carte compose', ticket: 5490 } as const;
 
 /** Le décalage du jet de météo d'étape d'une région. EDOC 052 l.17-21 */
 export const decalageMeteoSchema = z.int().refine((v) => v === 0 || (Math.abs(v) >= 10 && Math.abs(v) <= 30),
@@ -39,11 +33,11 @@ const provenancesExigees = exigerLesProvenances([
 /** Le plan d'une ville : son symbole dans le cadre parent (`pos`), la carte du monde ou la région à plan qui la contient,
  *  le motif de ce symbole (`motif`, absent : celui d'une ville), et son dessin (`decor`) ; les lieux de la région posent
  *  leur `pos` dans ce plan, et son `contour` aussi. MyEdO/game#4277 MyEdO/game#7024 */
-export const planDeVilleSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const planDeVilleSchema = nommerChamps(z.strictObject({
   pos: pointDuPlanSchema,
   motif: idDeMotifPoseSchema.optional(),
   decor: decorSchema.optional(),
-}), { pos: { label: 'position' }, motif: { label: 'symbole' }, decor: { label: 'décor' } }), { raison: 'le plan d\'une ville de la carte du monde (`Region.plan`), que seule la carte compose', ticket: 4277 });
+}), { pos: { label: 'position' }, motif: { label: 'symbole' }, decor: { label: 'décor' } });
 
 /** La région `depart` puis ses régions parentes dans `regions`, de la plus interne à la plus large. La marche s'arrête
  *  avant la première région déjà vue : une imbrication fautive (`fautesDImbrication`) la boucle. */
@@ -74,7 +68,7 @@ export function villesParentesDe<R extends { id: string; parent?: { id: string }
 
 /** `Region` — un nœud de la carte au-dessus des lieux, imbriqué par `parent` (province, domaine, fief). EDOC 011 l.13,
  *  EDOC 012 l.7, EDOC 013 l.5, EDOC 014 l.5 ; Ubersreik 06 l.9 ; MyEdO/game#5490 */
-export const regionSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const regionSchema = nommerChamps(z.strictObject({
   id: idDeRegionSchema,
   label: z.string().min(1),
   parent: ref(REGIONS_DE_LA_CARTE).optional(),
@@ -115,4 +109,4 @@ export const regionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   plan: planDeVilleSchema.optional(),
 }).superRefine(provenancesExigees).superRefine((r, ctx) => {
   if (r.tenant && r.chefLieu) ctx.addIssue({ code: 'custom', path: ['tenant'], message: 'une région à chef-lieu est à qui tient ce lieu : elle ne déclare pas de tenant.' });
-}), { id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, parent: { label: 'région parente', texte: { regime: 'technique' } }, tenant: { label: 'tenant' }, chefLieu: { label: 'chef-lieu' }, presences: { label: 'factions présentes', texte: { regime: 'technique' } }, decalageMeteo: { label: 'décalage de météo' }, provenanceDuDecalage: { label: 'provenance du décalage' }, merChaude: { label: 'mer chaude' }, nouveauMonde: { label: 'Nouveau Monde' }, maladiesALArrivee: { label: 'maladies éprouvées à l’arrivée' }, provenanceDesMaladiesALArrivee: { label: 'provenance des maladies éprouvées à l’arrivée' }, milieux: { label: 'milieux' }, provenanceDesMilieux: { label: 'provenance des milieux' }, valeurDesRencontres: { label: 'valeur des rencontres au hasard' }, provenanceDeLaValeurDesRencontres: { label: 'provenance de la valeur des rencontres' }, profilDeVoyage: { label: 'profil de voyage' }, provenanceDuProfilDeVoyage: { label: 'provenance du profil de voyage' }, savoir: { label: 'Savoir de la région' }, provenanceDuSavoir: { label: 'provenance du Savoir' }, etendue: { label: 'étendue' }, provenanceDeLEtendue: { label: 'provenance de l’étendue' }, terreTenue: { label: 'terre tenue par la noblesse' }, provenanceDeLaTenure: { label: 'provenance de la tenure' }, contour: { label: 'contour' }, plan: { label: 'plan de la ville' } }), DE_LA_CARTE);
+}), { id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, parent: { label: 'région parente', texte: { regime: 'technique' } }, tenant: { label: 'tenant' }, chefLieu: { label: 'chef-lieu' }, presences: { label: 'factions présentes', texte: { regime: 'technique' } }, decalageMeteo: { label: 'décalage de météo' }, provenanceDuDecalage: { label: 'provenance du décalage' }, merChaude: { label: 'mer chaude' }, nouveauMonde: { label: 'Nouveau Monde' }, maladiesALArrivee: { label: 'maladies éprouvées à l’arrivée' }, provenanceDesMaladiesALArrivee: { label: 'provenance des maladies éprouvées à l’arrivée' }, milieux: { label: 'milieux' }, provenanceDesMilieux: { label: 'provenance des milieux' }, valeurDesRencontres: { label: 'valeur des rencontres au hasard' }, provenanceDeLaValeurDesRencontres: { label: 'provenance de la valeur des rencontres' }, profilDeVoyage: { label: 'profil de voyage' }, provenanceDuProfilDeVoyage: { label: 'provenance du profil de voyage' }, savoir: { label: 'Savoir de la région' }, provenanceDuSavoir: { label: 'provenance du Savoir' }, etendue: { label: 'étendue' }, provenanceDeLEtendue: { label: 'provenance de l’étendue' }, terreTenue: { label: 'terre tenue par la noblesse' }, provenanceDeLaTenure: { label: 'provenance de la tenure' }, contour: { label: 'contour' }, plan: { label: 'plan de la ville' } });

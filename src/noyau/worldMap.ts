@@ -91,8 +91,8 @@ export interface InstallationsDuLieu {
   materiauxPourLeGroupe?: ChampsDAmarrage['materiauxCaleSeche'];
 }
 
-type PortSansReference = PortProfile & { ref?: undefined };
-type PortDuDocument = PortSansReference | (Omit<z.input<typeof portProfileSchema>, 'ref'> & { ref: string });
+type PortSansReference = PortProfile & { navalPort?: undefined };
+type PortDuDocument = PortSansReference | (Omit<z.input<typeof portProfileSchema>, 'navalPort'> & { navalPort: { id: string } });
 
 /** Lieu posé sur la carte. On y arrive par un trajet (`arriverAuLieu`) ; « Explorer » entre dans sa `scene`. */
 export interface MapPlace extends ChampsDAmarrage {
@@ -114,7 +114,7 @@ export interface MapPlace extends ChampsDAmarrage {
    *  par-dessus le catalogue (sparse en authoring JSON, résolues/complétées au chargement du projet
    *  par `resolvePortRef`, `parseProject`) ; le type reste NON-partiel car tout consommateur aval lit
    *  `place.port` APRÈS résolution (jamais la forme sparse brute). */
-  port?: PortSansReference | (PortProfile & { ref: string });
+  port?: PortSansReference | (PortProfile & { navalPort: { id: string } });
   /** Taille d'un lieu SANS port (`tailleEcrite`), MSRC 40 l.43-49 ; absente : le lieu n'est pas une agglomération. */
   taille?: number;
   /** Richesse d'un lieu SANS port (`richesseEcrite`), MSRC 40 l.51-59. */
@@ -306,24 +306,24 @@ export function emptyWorldMap(id: string, cat: Catalogue = catalogueDuProcessus(
 }
 
 /**
- * Résout un `MapPlace.port` par RÉFÉRENCE (#217) : `ref` absent → inchangé. `ref` présent → les champs
+ * Résout un `MapPlace.port` par RÉFÉRENCE (#217) : `navalPort` absent → inchangé. `navalPort` présent → les champs
  * du catalogue `naval-ports.json` servent de DÉFAUTS, tout champ déjà présent sur `port` (surcharge
- * locale d'auteur, authoring SPARSE toléré en entrée — `Partial<PortProfile>`) l'emporte. `ref` inconnu
+ * locale d'auteur, authoring SPARSE toléré en entrée — `Partial<PortProfile>`) l'emporte. `navalPort` inconnu
  * → erreur EXPLICITE (fail-fast, jamais un port silencieusement vide). Appelée par `parseProject`
  * (chargement de projet, entrée déjà résolue/concrète ou sparse à plat) et par l'éditeur au moment où
- * l'auteur choisit une réf au picker (`WorldMapEditor` — entrée sparse `{ ref }` : choisir une réf REMPLACE
+ * l'auteur choisit une réf au picker (`WorldMapEditor` — entrée sparse `{ navalPort }` : choisir une réf REMPLACE
  * le profil par celui du catalogue).
  * Inverse : `portVersDepot`.
  */
 export function resolvePortRef(port: PortDuDocument | undefined, cat: Catalogue = catalogueDuProcessus()): MapPlace['port'] {
-  if (!port || port.ref === undefined) return port;
-  const trouve = entreeDe('navalPorts', port.ref, cat);
+  if (!port || port.navalPort === undefined) return port;
+  const trouve = entreeDe('navalPorts', port.navalPort.id, cat);
   if (!trouve) {
-    throw new Error(`Lieu-port : réf de port inconnue "${port.ref}" (absente de naval-ports.json).`);
+    throw new Error(`Lieu-port : réf de port inconnue "${port.navalPort.id}" (absente de naval-ports.json).`);
   }
   const def = structuredClone(trouve); // #2097
   return {
-    ref: port.ref,
+    navalPort: port.navalPort,
     taille: port.taille ?? def.taille,
     richesse: port.richesse ?? def.richesse,
     production: port.production ?? def.production ?? [],
@@ -345,18 +345,18 @@ function egalJson(a: unknown, b: unknown): boolean {
 }
 
 /**
- * FORME CANONIQUE d'un port (dépôt) : une surcharge égale au catalogue disparaît. Sans `ref`, le port
- * est rendu tel quel (même référence). Avec `ref`, il ne garde que `ref` et chaque champ qui DIFFÈRE du défaut que `resolvePortRef({ ref })` en tire — source UNIQUE des défauts
- * comme de l'erreur de `ref` inconnue.
+ * FORME CANONIQUE d'un port (dépôt) : une surcharge égale au catalogue disparaît. Sans `navalPort`, le port
+ * est rendu tel quel (même référence). Avec `navalPort`, il ne garde que `navalPort` et chaque champ qui DIFFÈRE du défaut que `resolvePortRef({ navalPort })` en tire — source UNIQUE des défauts
+ * comme de l'erreur de `navalPort` inconnu.
  */
 export function portVersDepot(port: MapPlace['port'], cat: Catalogue = catalogueDuProcessus()): PortDuDocument | undefined {
-  if (!port || port.ref === undefined) return port;
-  const { ref: _ref, ...defauts } = resolvePortRef({ ref: port.ref }, cat)!;
+  if (!port || port.navalPort === undefined) return port;
+  const { navalPort: _navalPort, ...defauts } = resolvePortRef({ navalPort: port.navalPort }, cat)!;
   const clesSurchargees = (Object.keys(defauts) as (keyof typeof defauts)[]).filter(
     (k) => port[k] !== undefined && !egalJson(port[k], defauts[k]),
   );
   const surcharges = tableTotale(clesSurchargees, (k) => port[k]) as Partial<typeof defauts>;
-  return { ref: port.ref, ...surcharges };
+  return { navalPort: port.navalPort, ...surcharges };
 }
 
 /** Le lieu dont `sceneId` est la scène. */
@@ -1226,7 +1226,7 @@ function refusDeFormeVivante(sujet: 'Projet' | 'Scène', { cause, fautes }: Refu
  *  autre format, ou fautif, est REFUSÉ (`ProjetRefuse`, cause `schema`, rapport zod), jamais migré ; une
  *  prose adressée sans son texte (la forme disque d'un projet livré : un lecteur Node passe par
  *  `lireProjetLivre`) l'est sous la cause `prose-non-materialisee`. `projetSchema` porte la FORME et les
- *  sémantiques du seam — FK `activeAxes` → `axes.json`, FK `worldMap.places[].port.ref` →
+ *  sémantiques du seam — FK `activeAxes` → `axes.json`, FK `worldMap.places[].port.navalPort` →
  *  `naval-ports.json`, invariants du bloc narratif, FK intra-document `entity.presetId` →
  *  `narratif.presetsPnj`, invariant d'identité —, validé AVANT `resolvePortRef` et `normalizeScene`.
  *  Chaque scène ressort passée par `normalizeScene` (`scene.ts`), au SEUL point d'entrée. La porte

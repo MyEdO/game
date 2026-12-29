@@ -203,7 +203,7 @@ describe('les entrées dites par un fait (P2)', () => {
   it('l’Effet `givePossession` dit +1 de la Possession, à son uid au registre', () => {
     set({ party: [heros('a', 'Anna')] });
     const bete = { type: 'statblock', label: 'Bête de la fixture', char: { force: 30, endurance: 30 }, traits: [] };
-    const entrees = ajoutees(() => applyEffects(get, set, [{ type: 'givePossession', nature: 'bete', ref: { custom: bete }, heroId: 'a' } as Effect]));
+    const entrees = ajoutees(() => applyEffects(get, set, [{ type: 'givePossession', nature: 'bete', possession: { custom: bete }, heroId: 'a' } as Effect]));
     const [mule] = get().possessions;
     expect(possessions(entrees)).toEqual([{ cible: 'a', valeur: 1, objet: { possession: { id: mule.uid, nom: 'Bête de la fixture' } } }]);
   });

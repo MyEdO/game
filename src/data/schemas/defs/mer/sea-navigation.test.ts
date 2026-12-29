@@ -31,9 +31,9 @@ const doc: NonNullable<LivreDeTest['sea-navigation.json']> = {
   orientation: {
     testsPerDay: 1, bonusDeDeriveMajeure: 2, coteDeLaDerive: { tribordMax: 1 }, source,
     reperes: [
-      { min: null, max: -1, issue: 'derive', desc: 'Dérive', source },
-      { min: 0, max: 1, issue: 'correct', desc: 'Route correcte', source },
-      { min: 2, max: null, issue: 'exact', desc: 'Route exacte', source },
+      { min: null, max: -1, tenueDuCap: 'derive', desc: 'Dérive', source },
+      { min: 0, max: 1, tenueDuCap: 'correct', desc: 'Route correcte', source },
+      { min: 2, max: null, tenueDuCap: 'exact', desc: 'Route exacte', source },
     ],
     changementDeCap: {
       die: { n: 1, sides: 10 },

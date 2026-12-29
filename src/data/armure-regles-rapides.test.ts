@@ -64,7 +64,7 @@ const bande = (id: string, type: Type, pa: number, remplace: Type[], qualites: A
 const CUIRS: Type[] = ['cuir-souple', 'cuir-bouilli'];
 const FLEXIBLE: Armure['qualities'] = [{ id: 'flexible' }];
 const livre: LivreDeTest = {
-  'reglesOptionnelles.json': [{ type: 'reglesOptionnelles', id: REGLE, label: 'Armure, règles rapides', ref: 'LDB 63 l.93-101', group: 'Possessions', kind: 'flag', default: false }],
+  'reglesOptionnelles.json': [{ type: 'reglesOptionnelles', id: REGLE, label: 'Armure, règles rapides', citation: 'LDB 63 l.93-101', group: 'Possessions', kind: 'flag', default: false }],
   'weaponGroups.json': [typeDArmure('cuir-souple', 0, { rangDePort: 'souple' }), typeDArmure('cuir-bouilli', 1), typeDArmure('mailles', 2), typeDArmure('plate', 3)],
   'qualities.json': [
     { id: 'flexible', type: 'qualities', label: 'Flexible', polarite: 'atout', subType: 'armure', source: LDB, capabilities: { layerable: true } },

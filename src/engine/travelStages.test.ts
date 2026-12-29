@@ -27,19 +27,19 @@ import { idDeFixture } from '../data/idDeFixture.testkit';
 const regles: LivreDeTest['reglesOptionnelles.json'] = [
   {
     id: 'voyage-etapes-supplementaires', type: 'reglesOptionnelles', label: 'Bonus du témoin',
-    ref: 'EDOC 050 l.22', group: 'Voyage', kind: 'flag', default: false, maison: 'Témoin',
+    citation: 'EDOC 050 l.22', group: 'Voyage', kind: 'flag', default: false, maison: 'Témoin',
   },
   {
     id: 'voyage-etapes-supplementaires-nombre', type: 'reglesOptionnelles', label: 'Nombre du bonus du témoin',
-    ref: 'EDOC 050 l.22', group: 'Voyage', kind: 'param', default: 2, min: 2, max: 4, maison: 'Témoin',
+    citation: 'EDOC 050 l.22', group: 'Voyage', kind: 'param', default: 2, min: 2, max: 4, maison: 'Témoin',
   },
   {
     id: 'voyage-etapes-groupe-lent', type: 'reglesOptionnelles', label: 'Groupe lent du témoin',
-    ref: 'EDOC 050 l.7', group: 'Voyage', kind: 'param', default: 1, min: 1, max: 2, maison: 'Témoin',
+    citation: 'EDOC 050 l.7', group: 'Voyage', kind: 'param', default: 1, min: 1, max: 2, maison: 'Témoin',
   },
   {
     id: 'voyage-etapes-km-par-etape', type: 'reglesOptionnelles', label: 'Kilomètres par Étape du témoin',
-    ref: 'EDOC 050 l.22', group: 'Voyage', kind: 'param', default: 50, min: 10, max: 200, maison: 'Témoin',
+    citation: 'EDOC 050 l.22', group: 'Voyage', kind: 'param', default: 50, min: 10, max: 200, maison: 'Témoin',
   },
 ];
 

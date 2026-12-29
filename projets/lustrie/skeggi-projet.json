@@ -92996,7 +92996,9 @@
     },
     "motif": "lieu/port",
     "port": {
-     "ref": "skeggi"
+     "navalPort": {
+      "id": "skeggi"
+     }
     },
     "services": [
      {

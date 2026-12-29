@@ -1,4 +1,3 @@
-import { metaDesChamps, nommerNoeud } from '../../grammaire/meta';
 /** LDB 04 l.93-101 ; NADJ 50 l.11-20 ; ADE II 08 l.11-20 */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
@@ -11,13 +10,8 @@ import { valeurConforme, type FormeDeControle } from '../../grammaire/formeDeCon
 export const file = 'especes-aleatoires.json';
 export const famille = 'entite';
 
-const plage = metaDesChamps(plageSchema, { exigees: true });
-
 /** Une rangée du tableau : la référence de l'espèce nominale de sa race, à sa fourchette. */
-export const rangee = ref('species', {
-  min: nommerNoeud(z.number(), { nom: plage.min.label }),
-  max: nommerNoeud(z.number(), { nom: plage.max.label }),
-});
+export const rangee = ref('species', plageSchema.shape);
 
 type Document = { id: string; die: DiceSpec; entries: z.output<typeof rangee>[] };
 

@@ -26,10 +26,10 @@ const cat = catalogueDeTest({
   ...LIVRE_DE_SCENE,
   'regles.json': REGLES_DE_GUERISON,
   'reglesOptionnelles.json': [...LIVRE_D_INTERACTION['reglesOptionnelles.json'], {
-    type: 'reglesOptionnelles', id: 'penurie-d-eau', label: 'Pénurie d’eau', ref: 'LDB 18 l.338', source: { book: 'livre-de-base', page: 181 },
+    type: 'reglesOptionnelles', id: 'penurie-d-eau', label: 'Pénurie d’eau', citation: 'LDB 18 l.338', source: { book: 'livre-de-base', page: 181 },
     group: 'Voyage', kind: 'flag', default: false,
   }, {
-    type: 'reglesOptionnelles', id: 'voyage-privation-de-sommeil', label: 'Privation de sommeil', ref: 'LDB 18', source: { book: 'livre-de-base', page: 181 },
+    type: 'reglesOptionnelles', id: 'voyage-privation-de-sommeil', label: 'Privation de sommeil', citation: 'LDB 18', source: { book: 'livre-de-base', page: 181 },
     group: 'Voyage', kind: 'flag', default: false,
   }],
   'calendarMonths.json': MOIS_DE_FIXTURE,

@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { couleurHexSchema } from '../../grammaire/valeurs/apparence';
 import { recordDIds, ref } from '../../grammaire/ref';
+import { axesDuSol } from '../../grammaire/valeurs/plan';
 
 export const file = 'ambiance.json';
 export const famille = 'config';
@@ -32,7 +33,7 @@ const precipSchema = nommerChamps(z
     /** Vitesse de CHUTE (m/s). */
     fallMs: z.number().gt(0).max(40),
     /** Dérive du VENT (m/s) dans le plan du sol (`x` = est, `z` = sud). */
-    windMs: nommerChamps(z.strictObject({ x: z.number().min(-30).max(30), z: z.number().min(-30).max(30) }), { x: { label: 'abscisse' }, z: { label: 'axe sud' } }),
+    windMs: nommerChamps(z.strictObject(axesDuSol).refine(({ x, z }) => Math.max(Math.abs(x), Math.abs(z)) <= 30, { error: 'le vent dépasse 30 m/s sur un axe.' }), { x: { label: 'abscisse' }, z: { label: 'axe sud' } }),
     /** Largeur et longueur (m) d'une particule — la longueur court dans le sens de la chute. */
     largeurM: z.number().gt(0).max(1),
     longueurM: z.number().gt(0).max(4),

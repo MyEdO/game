@@ -169,7 +169,7 @@ export function reglerLesFacteursDuBord(get: Get, set: Set): BuiltCascadeStep | 
 /** La zone de mer que passe une traversée de `milles` entre deux lieux, au port de chacun. SWC 02 l.37-43 */
 export function zoneDuTrajet(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, depart: IdDeLieu, arrivee: IdDeLieu, milles: number) {
   const { worldMap } = get();
-  const port = (lieu: IdDeLieu) => (worldMap ? placeById(worldMap, lieu)?.port?.ref : undefined);
+  const port = (lieu: IdDeLieu) => (worldMap ? placeById(worldMap, lieu)?.port?.navalPort?.id : undefined);
   return zoneDeLaTraversee(port(depart), port(arrivee), milles, catalogueDu(get()));
 }
 

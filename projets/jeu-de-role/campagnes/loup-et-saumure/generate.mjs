@@ -691,7 +691,7 @@ const worldMap = {
     {
       id: 'salzenmund', region: { id: 'nordland' }, label: 'Salzenmund', pos: { x: 25, y: 60 }, scene: { id: 'ls-quai-salzenmund' }, motif: 'lieu/port',
       backdrop: { id: 'port' }, // #371
-      port: { ref: 'salzenmund' }, // #217 — Taille/Richesse/Production/Surplus/Demande RAW coulent du catalogue
+      port: { navalPort: { id: 'salzenmund' } }, // #217 — Taille/Richesse/Production/Surplus/Demande RAW coulent du catalogue
       // `temple` : `naval-ports.json#salzenmund.desc` (MDG 81 l.143) — Frère Aldo (NPC de la scène) l'incarne (bénédiction du départ, #360).
       services: [
         { id: 'auberge', kind: { id: 'auberge' }, label: 'Auberge du Port' },
@@ -710,7 +710,7 @@ const worldMap = {
     {
       id: 'erengrad', region: { id: 'kislev' }, label: 'Erengrad', pos: { x: 78, y: 20 }, scene: { id: 'ls-quai-erengrad' }, motif: 'lieu/port',
       backdrop: { id: 'port' },
-      port: { ref: 'erengrad' }, // #217
+      port: { navalPort: { id: 'erengrad' } }, // #217
       // `guilde` : la guilde marchande d'Erengrad (dlg-rumeur-olg, prime sur Olg Blóðsalt) ; `chantier` :
       // `naval-ports.json#erengrad.surplus` (MDG 81 l.152) — le Charpentier de bord (NPC de la scène, réparation du Grimm) l'incarne (#360).
       services: [

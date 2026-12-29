@@ -83,7 +83,7 @@ describe('le catalogue du banc sert la fenêtre d’incantation', () => {
       'spells.json': [priere],
       'reglesOptionnelles.json': [...LIVRE_D_INCANTATION['reglesOptionnelles.json'], {
         id: 'priere-conviction', type: 'reglesOptionnelles', label: 'Voix du banc', group: 'Prières',
-        ref: 'LDB 40 l.42', kind: 'flag', default: false,
+        citation: 'LDB 40 l.42', kind: 'flag', default: false,
       }],
     });
     const banc = ouvrirLeBanc();

@@ -218,7 +218,7 @@ describe('fermeturesDeLaFenetre — un geste de jet se juge sur SON flux (#3311)
       }],
       'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
         id: 'priere-conviction', type: 'reglesOptionnelles', label: 'Voix du témoin', group: 'Prières',
-        ref: 'LDB 40 l.42', kind: 'flag', default: false,
+        citation: 'LDB 40 l.42', kind: 'flag', default: false,
       }],
     });
     const priere = verbes({ catalogue, ...incantationPosee({ ...incantation(false), spellId }) }, true);

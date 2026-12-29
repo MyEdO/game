@@ -17,7 +17,6 @@ import { PORTEES_DE_LA_SCENE } from '../defs-scenes/communs';
 import { effetDurableSchema, enumNomme } from './valeurs/enums';
 import { formuleSansTirageSchema } from './valeurs/formules';
 import { walkFlow } from '../../../engine/flowCore';
-import { structureDuDomaine } from './interne/domaine';
 
 /** Le temps d'une offre : les minutes d'horloge qu'elle avance, une formule lue avant tout jet (`{ rule }` compris).
  *  `docs/plans/2026-12-01-lieu-unique.md` § 7.4 */
@@ -25,10 +24,7 @@ const tempsDeLOffreSchema = nommerChamps(z.strictObject({ minutes: formuleSansTi
 
 /** Le temps d'une entrée d'offre d'interlude (`defs/regles/activities.ts`) : les Activités qu'elle coûte, une formule lue avant
  *  tout jet (`coutDeLActivite`), jamais l'horloge. LDB 23 l.5 */
-export const tempsDActiviteSchema = structureDuDomaine(
-  nommerChamps(z.strictObject({ activites: formuleSansTirageSchema }), { activites: { label: 'Activités' } }),
-  { raison: 'le temps d’une Activité d’interlude, compté en Activités : seule l’entrée d’offre du catalogue des Activités le déclare', ticket: 5477 },
-);
+export const tempsDActiviteSchema = nommerChamps(z.strictObject({ activites: formuleSansTirageSchema }), { activites: { label: 'Activités' } });
 
 /** Le temps d'une entrée d'offre d'interlude (`tempsDActiviteSchema`). */
 export type TempsDActivite = z.output<typeof tempsDActiviteSchema>;

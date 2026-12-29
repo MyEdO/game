@@ -489,7 +489,7 @@ describe('devis et départ fluviaux', () => {
     applyEffects(get, set, [
       { type: 'setVessel', navire: { id: 'barge-fluviale' }, hullMax: 60, hullCurrent: 41 },
       { type: 'ops', on: 'navire', ops: [{ op: 'cargaison', enc: 3 }] },
-      { type: 'givePossession', nature: 'vehicule', ref: { type: 'vehicle', id: 'charrette' } },
+      { type: 'givePossession', nature: 'vehicule', possession: { type: 'vehicle', id: 'charrette' } },
     ]);
     draineCascade(get);
     const [lot] = get().vessel!.cargo!;
@@ -1541,9 +1541,9 @@ describe('renvoi Codex au niveau ÉTAPE (#1117)', () => {
     for (const f of get().catalogue['regles.json'].filter((r) => ids.has(r.id))) {
       expect(f.source.book).toBe('mort-sur-le-reik-compagnon');
       expect(f.source.page).toBeGreaterThan(0);
-      const chapitre = /^MSRC 0?(\d) l\.\d+(?:-\d+)?$/.exec(f.source.note ?? '')?.[1];
-      expect(['6', '7'], 'le chapitre du voyage ou des écluses').toContain(chapitre);
-      expect(f.descRef).toMatchObject({ book: f.source.book, ch: `0${chapitre}` });
+      const chapitre = /^MSRC (\d+) l\.\d+(?:-\d+)?$/.exec(f.source.note ?? '')?.[1];
+      expect(['24', '28', '29', '30', '31'], 'un chapitre du voyage ou des écluses').toContain(chapitre);
+      expect(f.descRef).toMatchObject({ book: f.source.book, ch: chapitre });
       expect(f.desc?.length, 'le verbatim est résolu à la Source').toBeGreaterThan(60);
     }
   });
@@ -2194,9 +2194,9 @@ describe('les périls subis d’une table du jour', () => {
       ...livreDe(fond),
       'etats.json': [...fond['etats.json'], { id: ALOURDI, type: 'etats', label: 'Alourdi', source, marqueCouleur: '#775533', passive: [{ op: 'moveMod', mod: -1 }, { op: 'testMod', amount: -1, unite: 'dr' }] }],
       'river-perils.json': { ...fond['river-perils.json'], perils: [...fond['river-perils.json'].perils,
-        { id: ALGUES, label: 'Algues', kind: 'certain', etat: { id: ALOURDI }, ref: 'SYL 09 l.137', source },
-        { id: HAUT_FOND, label: 'Haut-fond', kind: 'certain', echouage: true, ref: 'SYL 09 l.139', source },
-        { id: ECUEIL, label: 'Écueil', kind: 'navigation', difficulty: 'complexe', manoeuvre: true, echec: { hullHits: 1, damagePerHit: 12, plusDR: true, echouageChancePct: 20 }, ref: 'SYL 09 l.138', source },
+        { id: ALGUES, label: 'Algues', kind: 'certain', etat: { id: ALOURDI }, source },
+        { id: HAUT_FOND, label: 'Haut-fond', kind: 'certain', echouage: true, source },
+        { id: ECUEIL, label: 'Écueil', kind: 'navigation', difficulty: 'complexe', manoeuvre: true, echec: { hullHits: 1, damagePerHit: 12, plusDR: true, echouageChancePct: 20 }, source },
       ] },
       'vehicles.json': fond['vehicles.json'].map((v) => (v.id === 'barge-fluviale' ? { ...v, manoeuvre: 2 } : v)),
     }));

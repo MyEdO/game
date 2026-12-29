@@ -63,7 +63,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
       desc: '« La cour est à vous. Que voulez-vous faire ? »',
       choix: [
         { id: 'chat', label: 'Prendre le chat doué, pour Hedda.', when: { kind: 'flag', expr: '!chat_donne' }, flow: flowFromEffects([
-          { type: 'givePossession', nature: 'bete', ref: { id: 'chat-doue', type: 'creature' }, heroId: 'hedda' },
+          { type: 'givePossession', nature: 'bete', possession: { id: 'chat-doue', type: 'creature' }, heroId: 'hedda' },
           { type: 'setFlag', flag: 'chat_donne' },
           { type: 'endDialogue' },
         ]) },

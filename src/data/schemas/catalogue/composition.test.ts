@@ -31,7 +31,7 @@ const BIB = bibliothequeDe(catalogueDeTest({
   'books.json': [{ id: ID_DU_LIVRE, type: 'books', label: 'Livre de la composition', abbr: 'LDC', langue: null, folder: null }],
   'races.json': [documentDeRaceDeTest('humain', SOURCE)],
   'reglesOptionnelles.json': [
-    { id: REGLE, type: 'reglesOptionnelles', label: 'Règle de la composition', ref: 'LDB 12 l.127', source: SOURCE, group: 'Test', kind: 'flag', default: false },
+    { id: REGLE, type: 'reglesOptionnelles', label: 'Règle de la composition', citation: 'LDB 12 l.127', source: SOURCE, group: 'Test', kind: 'flag', default: false },
   ],
   'weaponGroups.json': [
     {

@@ -33,12 +33,12 @@ describe('Taille du lieu (MSRC 40 l.43-49)', () => {
 
   it('un lieu à port du catalogue : son marché lit la Taille du port', () => {
     const ref = navalPorts.find((p) => p.taille !== 3)!;
-    const market = marcheAuLieu(lieu({ port: resolvePortRef({ ref: ref.id }), market: MARCHE }));
+    const market = marcheAuLieu(lieu({ port: resolvePortRef({ navalPort: { id: ref.id } }), market: MARCHE }));
     expect([market?.taille, market && availabilityPct(market)]).toEqual([ref.taille, (ref.taille + ref.richesse) * 10]);
   });
 
   it('le schéma refuse la Taille posée avec un port, et un marché sans Taille', () => {
-    const port = { ref: navalPorts[0].id };
+    const port = { navalPort: { id: navalPorts[0].id } };
     expect(refus(lieu({ taille: 3, port: port as MapPlace['port'] }))).toContain('taille');
     expect(refus(lieu({ market: MARCHE }))).toContain('market');
     expect(refus(lieu({ taille: 3, richesse: 2, market: MARCHE }))).toEqual([]);

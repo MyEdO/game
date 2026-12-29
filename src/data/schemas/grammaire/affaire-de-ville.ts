@@ -6,13 +6,10 @@
 import { z } from 'zod';
 import { listeCle } from './collection-cle';
 import { themesPesesSchema } from './gouvernement';
-import { structureDuDomaine } from './interne/domaine';
 import { facteurDuneJaugeDeLieuSchema } from './jauge';
 import { nommerChamps, nommerNoeud } from './meta';
 import { ref, type PorteeLocale } from './ref';
 import { enumNomme } from './valeurs/enums';
-
-const D_UNE_AFFAIRE = { raison: 'une forme des affaires d’une ville : seul leur catalogue (`affaires-de-ville.json`) la compose', ticket: 7769 } as const;
 
 /** L'impôt par tête d'un lieu. EDOC 027 l.5-7 */
 export const niveauDImpotSchema = nommerNoeud(enumNomme({ bas: 'bas', ordinaire: 'ordinaire', haut: 'haut' }), { nom: 'impôt' });
@@ -21,21 +18,21 @@ export const niveauDImpotSchema = nommerNoeud(enumNomme({ bas: 'bas', ordinaire:
 export const soinDesRuesSchema = nommerNoeud(enumNomme({ tenues: 'tenues', laissees: 'laissées à l’abandon' }), { nom: 'soin des rues' });
 
 /** Ce que la ville fait des cargaisons à ses portes : les fouiller à une table (`MapPlace.controle`), ou les laisser passer. EDOC 027 l.7 */
-const portesDeLaVilleSchema = structureDuDomaine(nommerChamps(z.strictObject({ controle: ref('table', undefined, 'tiree').optional() }), {
+const portesDeLaVilleSchema = nommerChamps(z.strictObject({ controle: ref('table', undefined, 'tiree').optional() }), {
   controle: { label: 'Fouille des cargaisons', hint: 'Vide : elles passent' },
-}), D_UNE_AFFAIRE);
+});
 
 /** Les issues d'une affaire, dont celle qui vaut sans décision. */
 export const ISSUES_DE_L_AFFAIRE = { collection: 'issues', catalogue: 'issues de l’affaire' } as const satisfies PorteeLocale;
 
 /** Le plafond d'humeur des habitants sous lequel naît une affaire. EERC 108 l.5-39 */
-const humeurAuPlusSchema = structureDuDomaine(nommerChamps(z.strictObject({ jauge: ref('jauge', undefined, 'lieu'), auPlus: z.number().int() }), {
+const humeurAuPlusSchema = nommerChamps(z.strictObject({ jauge: ref('jauge', undefined, 'lieu'), auPlus: z.number().int() }), {
   jauge: { label: 'Jauge du lieu' },
   auPlus: { label: 'Au plus' },
-}), D_UNE_AFFAIRE);
+});
 
 /** Ce qui fait naître une affaire : tout ce qui est écrit doit être vrai au lieu. */
-export const naissanceDAffaireSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const naissanceDAffaireSchema = nommerChamps(z.strictObject({
   humeur: humeurAuPlusSchema.optional(),
   caisseAuPlus: z.number().min(0).optional(),
   caisseAuMoins: z.number().min(0).optional(),
@@ -49,16 +46,16 @@ export const naissanceDAffaireSchema = structureDuDomaine(nommerChamps(z.strictO
   impot: { label: 'Impôt' },
   menace: { label: 'L’ennemi approche', hint: 'Et la milice n’est pas encore aux travaux' },
   refugies: { label: 'Des réfugiés engorgent la ville' },
-}), D_UNE_AFFAIRE);
+});
 
 /** Les hommes en armes qu'une décision demande pour être tenue, et ce que les habitants en pensent sans eux. EERC 108 l.39 */
-const tenueDIssueSchema = structureDuDomaine(nommerChamps(z.strictObject({ hommes: z.number().int().min(1), sinon: facteurDuneJaugeDeLieuSchema }), {
+const tenueDIssueSchema = nommerChamps(z.strictObject({ hommes: z.number().int().min(1), sinon: facteurDuneJaugeDeLieuSchema }), {
   hommes: { label: 'Hommes en armes au lieu' },
   sinon: { label: 'Sans eux' },
-}), D_UNE_AFFAIRE);
+});
 
 /** Ce qu'une issue fait au lieu. */
-export const effetsDIssueSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const effetsDIssueSchema = nommerChamps(z.strictObject({
   humeur: facteurDuneJaugeDeLieuSchema.optional(),
   tenue: tenueDIssueSchema.optional(),
   impot: niveauDImpotSchema.optional(),
@@ -76,10 +73,10 @@ export const effetsDIssueSchema = structureDuDomaine(nommerChamps(z.strictObject
   portes: { label: 'Aux portes' },
   rues: { label: 'Les rues' },
   renvoi: { label: 'Renvoie les réfugiés', hint: 'Et n’en accueille pas d’une semaine' },
-}), D_UNE_AFFAIRE);
+});
 
 /** Une issue proposée au vote. */
-export const issueDAffaireSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const issueDAffaireSchema = nommerChamps(z.strictObject({
   id: z.string().min(1),
   label: z.string().min(1),
   themes: themesPesesSchema.optional(),
@@ -91,6 +88,6 @@ export const issueDAffaireSchema = structureDuDomaine(nommerChamps(z.strictObjec
   themes: { label: 'Ce qu’elle sert ou dessert' },
   coute: { label: 'Coûte à la ville', hint: 'En semaines de recettes' },
   effects: { label: 'Effets sur le lieu' },
-}), D_UNE_AFFAIRE);
+});
 
 export const issuesDAffaireSchema = listeCle(issueDAffaireSchema, 'id', { min: { taille: 2, message: 'Une affaire se tranche entre deux issues au moins.' } });
