@@ -103,6 +103,7 @@ export type Possession = PossessionCommon &
         wounds?: { current: number; max: number };
         conditions?: Combatant['conditions']; // les États persistants de sa coque, EW 17 l.20-40
         jauges?: JaugesPortees; // sa réserve (`VehicleData.reserve`), MDG 04 l.150
+        criticals?: string[]; // les Critiques de sa coque, par leur clé, comme `CampaignVessel.criticals`, SWC 05 l.63-65
         pieces?: PieceGardee[]; // ses pièces telles que la route ou le combat les a rendues, EW 17 l.32
         heuresDeMarche?: number; // depuis le dernier Test de son machiniste, EW 16 l.35
       }
@@ -274,13 +275,14 @@ function traitsPsyAcquis(c: Pick<Combatant, 'traits' | 'psychTraits' | 'activeEf
 /** La bête ou le serviteur `p` sous l'état de corps de `c`, sa projection (`projeterLaBete`) : morte, détruite et dételée (SWC 05 l.161) ; ses Blessures
  *  courantes, absentes au maximum du profil, et son corps (`CHAMPS_DU_CORPS_DE_LA_BETE`), réduit aux champs qui portent
  *  une valeur, sa Corruption et ses mutations telles quelles ; née en Personnage, ses champs de Personnage aussi
- *  (`CHAMPS_DU_PERSONNAGE_DE_LA_BETE`), tels quels ; et les objets de `c` à la place de ceux qu'elle avait sur elle
+ *  (`CHAMPS_DU_PERSONNAGE_DE_LA_BETE`), tels quels ; celle que son registre dit attelée (`atteleeA`) n'écrit pas sa station ; et les objets de `c` à la place de ceux qu'elle avait sur elle
  *  (`objetsSurElle`), chacun à son rang, son chargement intact. Seul écrivain de la bête et du serviteur depuis leur projection. Rend `p` inchangée quand rien ne bouge. #4804 #6143 #6267 #6536 */
 export function ecrireLeCorpsDeLaBete(p: PossessionVivante, c: Pick<Combatant, 'wounds' | 'traits' | 'items'> & CorpsDeLaBete, cat: Catalogue = catalogueDuProcessus()): PossessionVivante {
   const acquis = estNeeEnPersonnage(p) ? traitsPsyAcquis(c, cat) : [];
+  const attelee = p.nature === 'bete' && p.atteleeA !== undefined; // #6875
   const porte: CorpsDeLaBete = { ...c, psychTraits: acquis.length ? acquis : undefined };
   const corps = tableTotale([
-    ...CHAMPS_DU_CORPS_DE_LA_BETE.filter((k) => k === 'roundsAvantMortParCritiques' || k === 'corruption' || k === 'mutations' ? porte[k] != null : porteUneValeur(porte[k])),
+    ...CHAMPS_DU_CORPS_DE_LA_BETE.filter((k) => (k !== 'station' || !attelee) && (k === 'roundsAvantMortParCritiques' || k === 'corruption' || k === 'mutations' ? porte[k] != null : porteUneValeur(porte[k]))),
     ...(estNeeEnPersonnage(p) ? CHAMPS_DU_PERSONNAGE_DE_LA_BETE.filter((k) => porte[k] !== undefined) : []),
   ], (k) => structuredClone(porte[k])) as CorpsDeLaBete;
   const blessures = c.wounds.current < c.wounds.max ? c.wounds.current : undefined;

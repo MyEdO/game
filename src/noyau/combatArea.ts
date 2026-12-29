@@ -183,7 +183,7 @@ function prendreDansLeJet(get: Get, set: SetFn, hit: AreaHit, prises: readonly C
   const cat = get().catalogue;
   const { attacker, weapon } = hit;
   const adverse = { aT: attaque, attackerName: nomDe(attacker), attackerLabel: dataLabel(weapon.label) };
-  const reactions = prises.filter(({ id }) => !compares.has(id)).map((cible) => ({ cible, reaction: reactionDe(cible, 'esquive', cat) }));
+  const reactions = prises.filter(({ id }) => !compares.has(id)).map((cible) => ({ cible, reaction: reactionDe(cible, 'esquive', cat, get().battle?.combatants ?? []) }));
   const porteurs = reactions.flatMap(({ cible, reaction }) => (reaction ? [{ actor: cible, test: reaction.teste }] : []));
   if (porteurs.length) {
     const whenHolds = conditionsTenues(get());

@@ -105,10 +105,11 @@ export function rendreLesPieces(coque: Combatant, vessel: PorteurDePieces, poste
 export const reserveDeLaCoque = (hull: Combatant, portees: JaugesPortees | undefined, cat: Catalogue): JaugesPortees =>
   Object.fromEntries(jaugesTenues(hull, cat).filter((j) => j.porteur === 'vehicule').map((j) => [j.id, etatDeLaJauge(portees, j)]));
 
-/** Pose sur `coque`, neuve de sa fiche, l'état que garde le véhicule possédé `p` : ses Blessures, ses États, sa réserve, ses pièces. Mute
+/** Pose sur `coque`, neuve de sa fiche, l'état que garde le véhicule possédé `p` : ses Blessures, ses États, ses Critiques, sa réserve, ses pièces. Mute
  *  `coque`. EDOC 07 l.266-286 ; EW 17 l.20-40 */
 export function reprendreLaCoque(coque: Combatant, p: Possession & { nature: 'vehicule' }, cat: Catalogue): void {
   if (p.wounds) coque.wounds = { ...coque.wounds, current: p.wounds.current };
+  if (p.criticals) coque.critEntriesSuffered = [...p.criticals];
   if (p.conditions) projeterLesEtats(coque, structuredClone(p.conditions));
   if (p.jauges) coque.jauges = structuredClone(p.jauges);
   const postes = postesDeLaCoque(undefined, entreeDe('vehicles', p.vehicleId, cat));
@@ -116,7 +117,7 @@ export function reprendreLaCoque(coque: Combatant, p: Possession & { nature: 've
 }
 
 /** Le véhicule possédé `p` sous l'état de sa coque `coque` : ses Blessures, absentes au maximum, ses États persistants
- *  (`synchroniserLesEtatsNavals`), sa réserve quand le combat ne la remet pas à sa base, et ses pièces (`rendreLesPieces`). PUR. EDOC 07 l.266-286 ; EW 17 l.20-40 */
+ *  (`synchroniserLesEtatsNavals`), ses Critiques, sa réserve quand le combat ne la remet pas à sa base, et ses pièces (`rendreLesPieces`). PUR. EDOC 07 l.266-286 ; EW 17 l.20-40 */
 export function garderLaCoque(p: Possession & { nature: 'vehicule' }, coque: Combatant, cat: Catalogue): Possession {
   const { current, max } = coque.wounds;
   const etats: Pick<Combatant, 'conditions'> = { conditions: [] };
@@ -125,6 +126,7 @@ export function garderLaCoque(p: Possession & { nature: 'vehicule' }, coque: Com
   const jauges = Object.fromEntries(Object.entries(reserveDeLaCoque(coque, coque.jauges, cat)).filter(([id]) => !entreeDe('jauges', id, cat)?.remiseAuCombat));
   return {
     ...p, wounds: current < max ? { current, max } : undefined, conditions: etats.conditions.length ? etats.conditions : undefined,
+    criticals: coque.critEntriesSuffered?.length ? [...coque.critEntriesSuffered] : undefined,
     jauges: Object.keys(jauges).length ? jauges : undefined, ...(postes ? { pieces: rendreLesPieces(coque, p, postes, cat) } : {}),
   };
 }

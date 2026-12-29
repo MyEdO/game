@@ -69,6 +69,25 @@ it('sous « Argent à gaspiller » cochée dans les réglages, annonce la perte 
   } finally { o.partie.fermer(); }
 }, 60_000);
 
+it('chaque façon de mener un véhicule à moteur est une offre à elle, le rythme forcé compris (EW 16 l.37-39)', () => {
+  const o = ouvrir(11);
+  const { passer } = pilote(o);
+  try {
+    passer(() => o.partie.etat().interlude?.phase === 'activities');
+    const s = o.partie.etat();
+    const aMoteur = s.catalogue['vehicles.json'].filter((v) => v.propulsions?.some((p) => 'm' in p));
+    const metiers = s.catalogue['propulsions.json'].flatMap((p) => (p.machiniste ? [{ ...p.machiniste.skill, characteristic: 'dexterite', advances: 10 }] : []));
+    const garage = {
+      ...s, interlude: null, pendingCascade: null, party: s.party.map((h) => ({ ...h, skills: [...h.skills, ...metiers] })),
+      possessions: aMoteur.map((v) => ({ uid: v.id, ownerId: s.party[0].id, nature: 'vehicule', vehicleId: v.id, location: { kind: 'avec-son-proprietaire' }, items: [], cargo: [] })),
+    } as unknown as typeof s;
+    const departs = cycle({ ...o, partie: { ...o.partie, etat: () => garage } }).commandes.filter((c) => c.id.startsWith('depart/'));
+    const rythmes = departs.filter((c) => JSON.stringify(c.jouer()).includes('"rythme"'));
+    expect(rythmes.length, 'prémisse : un rythme forcé s’offre').toBeGreaterThan(1);
+    expect(new Set(departs.map((c) => c.id)).size).toBe(departs.length);
+  } finally { o.partie.fermer(); }
+}, 60_000);
+
 it('guide vers le relais puis propose une autre activité', () => {
   const o = ouvrir(11);
   const { passer, agir } = pilote(o);

@@ -41,6 +41,8 @@ import { opValue } from './monde/aiSpellValue';
 import { spellOps } from '../engine/flowCore';
 import { poserLElan } from '../engine/elan';
 import { spendResolveForPsychImmunity } from '../engine/psychology';
+import { vehicleCombatant } from '../engine/vehicle';
+import { garanti } from '../lib/garanti';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 import { campGain } from './combat/advantagePool';
@@ -543,6 +545,23 @@ describe('Les gestes de l’IA (#5042)', () => {
       return notes('soigneur').find(({ offre: o }) => o.actionId === 'desarmement')!.gain;
     };
     expect(contre(60)).toBeLessThan(contre(0));
+  });
+
+  /** Le héros aux rênes d'une charrette à l'allure `allure`, bon cocher et piètre bretteur, au contact du soigneur `moi` ; ce que l'IA note de `action`. */
+  function contreLeCocher(allure: number, action: string, moi: Partial<Combatant>): number | undefined {
+    const { characteristics } = fiche('modele', 'heros', ICI.x);
+    const char = garanti(vehicleCombatant(entreeDe('vehicles', 'charrette', cat)!, 'char', undefined, cat), 'char', 'coque');
+    bataille(soigneur(moi), fiche('heros', 'heros', ICI.x + 1, { station: 'conduite', weapons: [EPEE], skills: [{ id: 'conduite-d-attelage', characteristic: 'agilite', advances: 60 }], characteristics: { ...characteristics, 'capacite-de-combat': 20, agilite: 20 } }));
+    banc.getState().battle!.combatants.push(Object.assign(char, { kind: 'heros', pos: { ...vif('heros').pos! }, crewIds: ['heros'], conduite: { allure } }));
+    setEngaged(vif('soigneur'), vif('heros'));
+    return notes('soigneur').find(({ offre: o }) => o.actionId === action)?.gain;
+  }
+
+  it('viser le Désarmement vaut moins contre un cocher aux rênes, qui oppose sa Conduite (CRB 021 l.195 ; EDOC 07 l.314)', () => {
+    banc.recomposer(composer(BIBLIOTHEQUE, { regles: {}, coeur: '5e' }));
+    const [lance, arret] = [4, 0].map((allure) => contreLeCocher(allure, 'desarmement', { skills: [], talents: [{ talentId: 'desarmer', times: 1 }] })!);
+    expect(arret).toBeGreaterThan(0);
+    expect(lance).toBeLessThan(arret);
   });
 
   it('à valeur égale, le Rayon va à celui qu’il met à terre', () => {
