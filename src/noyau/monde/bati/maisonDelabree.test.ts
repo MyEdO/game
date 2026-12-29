@@ -14,7 +14,7 @@ import { piedEnRuine } from './piedEnRuine';
 import { lucarneEnRuine, soucheEcroulee } from './toitEnRuine';
 import { vantailEnRuine } from '../batiment/porteEnRuine';
 import { panEnRuine, sousPenteEnRuine, trousDuPlancher } from './plafondsEnRuine';
-import { cat, rectangle, maison, batir, aireDes, type Maison, type Ajout } from './bati.testkit';
+import { cat, rectangle, maison, batir, aireDes, type Maison, type Ajout } from '../../../bati.testkit';
 
 describe('une maison délabrée', () => {
   it('jettent une passerelle dans la maison d’en face, si l’un de ses étages est de plain-pied', () => {

@@ -23,6 +23,8 @@ const COUPES_DU_PAN = [0.15, 0.35, 0.6], COUPES_DU_FAITE = [0, 1 / 4, 1 / 2, 3 /
 const COUPES_SOUS_LES_BARDEAUX = { montee: Array.from({ length: 19 }, (_, i) => (i - 4) / 14), avance: Array.from({ length: 13 }, (_, i) => i / 12) };
 /** L'étendue (m) sous laquelle une face se déplace sans se couper. */
 const FACE_ENTIERE_M = 1.2;
+/** De part et d'autre du toit (m), ce qu'une tourelle a de pris dans lui : elle le suit là, et s'en tient droite au-dessus. */
+const SOLIN_M = 0.2;
 /** Le rang, dans les valeurs d'un sommet, de sa montée du mur au faîte et de son avance le long du faîte. */
 const MONTEE = 5, AVANCE = 6;
 /** Sous l'égout, la hauteur (m) d'où une pièce commence à suivre la rive, et celle où elle la suit toute. */
@@ -59,9 +61,12 @@ function deformationDe(e: Emprise, scene: Releve, sorties: readonly Conduit[]) {
 
   function affaisse(x: number, y: number, z: number) {
     if (!maison || y < plancher) return 0;
-    const tour = tours.find((t) => { const d = Math.hypot(x - t.centre.x, z - t.centre.y); return d <= t.radiusM * 1.02 || (y > h + t.futM - 0.5 && d < t.radiusM * 1.3); });
-    if (tour) return 0;
-    const p = auLot(x, z), t = montee(p), toit = t * rise, rive = borne(1 - toit);
+    const p = auLot(x, z), t = montee(p), toit = t * rise;
+    if (tours.some((tour) => {
+      const d = Math.hypot(x - tour.centre.x, z - tour.centre.y);
+      return (d <= tour.radiusM * 1.02 && !(Math.abs(y - h - toit) < SOLIN_M && dansLeContour(p, anneau))) || (y > h + tour.futM - 0.5 && d < tour.radiusM * 1.3);
+    })) return 0;
+    const rive = borne(1 - toit);
     const suit = borne((y - (h - PIED_DE_RIVE_M * rive)) / Math.max(1e-6, toit - TETE_DE_RIVE_M * rive + PIED_DE_RIVE_M * rive));
     const pli = maison.type === 'maisonMarchande' && maison.rives ? -(1 - PENTE_A_L_EGOUT) * t * (1 - t) * rise : 0;
     const q = leLong(p), fleche = -creux * t * Math.max(0, 4 * q * (1 - q));

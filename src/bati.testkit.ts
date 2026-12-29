@@ -1,10 +1,10 @@
-import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
-import { sceneMetresPerTile } from '../../../geometry/grid';
-import { scenarioDeVille } from '../../../scenes/villes/ville';
-import type { Emprise } from '../scene';
-import { decorsDuBati } from '../volume/passagesDuCorps';
-import { atelierDuMonde, type BatiDUnMorceau } from './atelierDuMonde';
-import { creerEmprise } from './tracerEmprise';
+import { catalogueDuProcessus } from './data/catalogueDuProcessus';
+import { sceneMetresPerTile } from './geometry/grid';
+import { scenarioDeVille } from './scenes/villes/ville';
+import type { Emprise } from './noyau/monde/scene';
+import { decorsDuBati } from './noyau/monde/volume/passagesDuCorps';
+import { atelierDuMonde, type BatiDUnMorceau } from './noyau/monde/bati/atelierDuMonde';
+import { creerEmprise } from './noyau/monde/bati/tracerEmprise';
 
 export const cat = catalogueDuProcessus();
 export const semence = cat['semences-de-scene.json'];
