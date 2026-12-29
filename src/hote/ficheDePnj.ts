@@ -2,6 +2,7 @@
 import { t, type MsgKey } from '../i18n';
 import {
   codexLookupById,
+  faitsDeLancement,
   formatMoney,
   weaponStatParts,
   type Catalogue,
@@ -11,7 +12,7 @@ import {
   renvoyable,
   type Renvoyable,
 } from '../noyau';
-import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { avecSigne } from '../lib/avecSigne';
 import type { Apercu } from './elements';
 import { tableDuLivre, type TableDuLivre } from './texteDuLivre';
@@ -41,12 +42,10 @@ export function termeDuCodex(r: Renvoi | null, cat: Catalogue): Terme | undefine
   return x && { ...(valeurs.length ? { valeurs } : {}), ...(x.sub ? { nature: x.sub } : {}), ...(faits ? { faits } : {}), ...(x.desc ? { texte: x.desc } : {}), ...(x.source ? { source: `${x.source.book}${folioDe(x.source)}` } : {}) };
 }
 
-/** Ce qu'il faut savoir d'un Sort pour le lancer, chacun un fait de son entrée au Compendium. */
-export const FAITS_DU_SORT = ['NI', 'Portée', 'Cible', 'Durée'] as const;
-/** Les faits (`FAITS_DU_SORT`) du Sort que désigne `r` sous le catalogue `cat` : libellé, valeur ; rien d'une autre chose. MyEdO/game#7945 */
+/** Les faits de lancement (`faitsDeLancement`) du Sort que désigne `r` sous le catalogue `cat` : libellé, valeur ; rien d'une autre chose. MyEdO/game#7945 */
 export function faitsDuSort(r: Renvoi | null, cat: Catalogue): [string, string][] {
-  const meta = r?.categorie === 'spells' ? codexLookupById(r.categorie, r.id, bibliothequeDe(cat), cat)?.meta ?? [] : [];
-  return FAITS_DU_SORT.flatMap((k) => meta.filter((f) => f.label === k).map((f): [string, string] => [k, f.value]));
+  const s = r?.categorie === 'spells' ? entreeDe('spells', r.id, cat) : undefined;
+  return s ? Object.values(faitsDeLancement(s, cat)).flatMap((f): [string, string][] => (f ? [[f.label, f.value]] : [])) : [];
 }
 
 /** Les cases d'une ligne de tableau Markdown. */

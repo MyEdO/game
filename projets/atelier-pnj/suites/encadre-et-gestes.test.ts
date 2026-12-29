@@ -6,7 +6,7 @@ import { texteDe } from '../../../src/lib/insecables.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe } from '../../../src/noyau';
 import { auProfil, ficheDuPersonnage, nomTire, personnageDuProfil } from '../atelier';
-import { contenuSurPapier, coupe, ficheEnTexte, LONGUEURS, SANS_COMPLEMENT, termeDuCodex, faitsDuSort, FAITS_DU_SORT } from '../../../src/hote/ficheDePnj';
+import { contenuSurPapier, coupe, ficheEnTexte, LONGUEURS, SANS_COMPLEMENT, termeDuCodex, faitsDuSort } from '../../../src/hote/ficheDePnj';
 import { tableDuLivre } from '../../../src/hote/texteDuLivre';
 import {
   cat,
@@ -90,10 +90,10 @@ describe('l’encadré', () => {
     choisir(racine, 'domaine', 'feu');
     choisir(racine, 'ajouterSort', 'carreau');
     const faits = faitsDuSort({ categorie: 'spells', id: 'carreau' }, cat);
-    expect(faits.map(([k]) => k)).toEqual([...FAITS_DU_SORT]);
+    expect(faits.map(([k]) => k)).toEqual(['NI', 'Portée', 'Cible', 'Durée']);
     const f = ficheDuNoyau(ecrite(racine));
     const c = { ...SANS_COMPLEMENT, faitsDuSort: (r: { categorie: string; id: string }) => faitsDuSort(r, cat) };
-    expect(contenuSurPapier(f, {}, c).rubriques.flatMap((r) => r.lignes)).toContainEqual({ table: { headers: ['Nom', ...FAITS_DU_SORT], rows: [['Carreau', ...faits.map(([, v]) => v)]] } });
+    expect(contenuSurPapier(f, {}, c).rubriques.flatMap((r) => r.lignes)).toContainEqual({ table: { headers: ['Nom', 'NI', 'Portée', 'Cible', 'Durée'], rows: [['Carreau', ...faits.map(([, v]) => v)]] } });
     expect(ficheEnTexte(f, {}, c)).toContain(`Carreau (${faits.map(([k, v]) => `${k} ${v}`).join(', ')})`);
     presser(racine, 'terminer');
     for (const o of racine.querySelectorAll<HTMLElement>('[data-onglet-de-fiche]')) if (!racine.querySelector('[data-id="sort/0"]')) racine.querySelector<HTMLElement>(`[data-onglet-de-fiche="${o.dataset.ongletDeFiche}"]`)!.click();

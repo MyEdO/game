@@ -30,17 +30,10 @@ import { defilerAuPied } from '../kit/listes';
 import { poserLesInsecables } from '../kit/survols';
 import { combatAutomatique } from './cadence';
 import { idDuRang, montrerLaZone, poserLaMain, RANGS_A_JOUER, retirerLaMain } from './mainDuJoueur';
+import { auDoigt, encore, montrerLaCase } from './toucherDesCases';
 import { cleDuJeu } from '../../src/hote/fenetreDeCombat';
 import { libelleDeLaSource, redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
-import {
-  caseDeLaCle,
-  deploiementEnVue,
-  portesDuTour,
-  solDuTourEnVue,
-  type CombattantProjete,
-  type SolDuTourEnVue,
-  type ViseeDuSol,
-} from '../../src/hote/projection';
+import { deploiementEnVue, portesDuTour, solDuTourEnVue, type CombattantProjete, type SolDuTourEnVue, type ViseeDuSol } from '../../src/hote/projection';
 import { esc, jauge, plaque, portrait, rondsDuZoom, ruban } from '../kit/kit';
 import { reconnaitreLesGestes, zoomDuChamp } from '../kit/gestes';
 import { poserLeDialogue } from '../kit/pose';
@@ -1008,28 +1001,6 @@ function viserLeSol(ev: MouseEvent | null) {
 /** À combien d'unités du plan du point déjà montré un toucher le joue. */
 const PRES_DU_POINT = 0.4;
 
-const auDoigt = (ev: MouseEvent): boolean => (ev as PointerEvent).pointerType === 'touch';
-/** Les `mots` d'un premier toucher, et ce que fera le second. */
-const encore = (mots: string): string => [mots, t('ecran.sol.encore')].filter(Boolean).join('\n');
-
-/** Montre au doigt la case `laCase` d'un sol en cases, ce que couvrirait la zone en pose, et `mots` au-dessus d'elle, tenus dans le champ ; `null` l'efface. */
-function montrerLaCase(laCase: SVGElement | null, mots = '') {
-  const partie = enCours!.vivant?.partie, plan = $('.plateau');
-  if (!partie) return;
-  montrerLaZone(plan, partie.partie.etat(), laCase);
-  plan.querySelector('.case.touchee')?.classList.remove('touchee');
-  plan.querySelector('.mots-de-la-visee.de-la-case')?.remove();
-  if (!laCase) return;
-  laCase.classList.add('touchee');
-  const texte = Object.assign(document.createElement('div'), { className: 'mots-de-la-visee de-la-case', textContent: mots });
-  const { x, y, z = 0 } = caseDeLaCle(laCase.dataset.cle!), [gauche, haut] = plateau!.centre(x, y, 1, z);
-  Object.assign(texte.style, { left: `${gauche}px`, top: `${haut}px` });
-  plan.append(texte);
-  const dit = texte.getBoundingClientRect(), champ = $('.champ-de-bataille').getBoundingClientRect();
-  texte.style.marginLeft = `${(Math.max(0, champ.left - dit.left) - Math.max(0, dit.right - champ.right)) / echelleDuCadre()}px`;
-  if (dit.top < champ.top) texte.style.marginTop = `${(champ.top - dit.top - 18) / echelleDuCadre()}px`;
-}
-
 /** Suit au champ `champ` le curseur sur le sol du tour, une visée par image ; un toucher montre ce qu'il vise, le suivant au
  *  même point le joue. Sur un sol en cases, la case se dit au survol, la zone en pose s'y montre
  *  (`montrerLaZone`), et le clic la joue ; un premier toucher la montre (`montrerLaCase`), le second la joue, et celui d'une case hors d'atteinte le dit. */
@@ -1069,7 +1040,7 @@ function suivreLeCurseur(champ: HTMLElement) {
     touchee = laCase;
     if (enCases && (!jouable || laCase !== dejaTouchee || !laCase!.classList.contains('touchee'))) {
       const auTour = !!$('.plateau').querySelector('.case.jouable');
-      montrerLaCase(auTour ? laCase : null, jouable ? encore(laCase!.dataset.bulle ?? '') : t('ecran.sol.impossible'));
+      montrerLaCase(enCours!.vivant?.partie, $('.plateau'), plateau!, echelleDuCadre(), auTour ? laCase : null, jouable ? encore(laCase!.dataset.bulle ?? '') : t('ecran.sol.impossible'));
       if (jouable) ev.stopPropagation();
       return;
     }

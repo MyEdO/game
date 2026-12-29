@@ -727,6 +727,7 @@ export {
 } from './codex/session';
 export { CODEX_GROUPS, categoryByKey, codexGroupLabel, codexLookupById } from './codex/registry';
 export { type CodexItem, type CodexRow } from './codex/fiche';
+export { faitsDeLancement } from './codex/categories/magie';
 export { tokenizeLinks } from './codex/relations';
 export { buildingsMeta } from './monde/buildings';
 export { FACADE_APPEARANCE_IDS, apparencesDeLOuverture } from './monde/facades';

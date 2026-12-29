@@ -142,7 +142,6 @@ import {
   LONGUEURS,
   SORTES_DE_DESCRIPTIONS,
   SORTES_DE_PIECES,
-  FAITS_DU_SORT,
   faitsDuSort,
   SANS_COMPLEMENT,
   sortesDecrites,
@@ -723,10 +722,9 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     const { listes, autres } = sortsDuPersonnage(e.ent);
     const rayon = (titre: string, ids: readonly string[]) => ({
       titre,
-      lignes: ids.map((id) => {
-        const faits = faitsDuCodex('spells', id);
-        return { cle: id, libelle: libelleDe('spells', id), faits: FAITS_DU_SORT.flatMap((c) => (faits[c] ? [`${c} ${faits[c]}`] : [])).join(' · '), retirable: !!ecrits?.includes(id) };
-      }),
+      lignes: ids.map((id) => ({
+        cle: id, libelle: libelleDe('spells', id), faits: faitsDuSort({ categorie: 'spells', id }, catalogue()).map((f) => f.join(' ')).join(' · '), retirable: !!ecrits?.includes(id),
+      })),
     });
     const ajout = (id: string) => {
       const ni = faitsDuCodex('spells', id).NI;

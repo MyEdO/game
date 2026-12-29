@@ -68,7 +68,7 @@ import { type AdversaireDuCombat, effectifDeLaCompagnie, possessionLaOuEstLeGrou
 import { machinesDe } from '../monde/machinesDeSiege';
 import { siegeEmplacementEntity } from '../monde/siegeEmplacement';
 import { ficheDEntite, ficheDuPnjDeScene, ficheExigeeDuPnjDeScene, individuDeRace } from '../monde/sceneNpc';
-import { numerote } from '../../lib/numerote';
+import { nomLibre } from '../../lib/numerote';
 import { sourceSansDe } from '../rollSeam';
 import { accueilDuGroupe } from '../accueil';
 import { estLeNavireDeCampagne, lierLaCoqueDeCampagne, prendreLesPieces } from '../monde/coqueDeCampagne';
@@ -310,7 +310,7 @@ function distinguerLesNomsTires(roster: readonly MembreEnrole[], corps: readonly
   const noms = new Set<string>();
   roster.forEach(({ ent }, i) => {
     const c = corps[i];
-    if (!ent.label && noms.has(c.label) && individuDeRace(ent, cat)) c.label = numerote(c.label, noms, 2);
+    if (!ent.label && individuDeRace(ent, cat)) c.label = nomLibre(c.label, noms);
     noms.add(c.label);
   });
 }

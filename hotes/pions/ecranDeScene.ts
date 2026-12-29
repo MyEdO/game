@@ -199,9 +199,10 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
     const [x, y] = [taille.l / 2 - vu[0] * k, taille.h * HAUTEUR_DU_MENEUR[parle ? 'parle' : 'libre'] - vu[1] * k];
     if (plateau.style.getPropertyValue('--k') !== String(k)) {
       plateau.style.setProperty('--k', String(k));
-      // Le navigateur garde le dessin d'un calque à l'échelle où il l'a peint : une fois la vue tenue, il le repeint.
+      // Le navigateur garde le dessin d'un calque à l'échelle où il l'a peint : une fois la vue tenue, il le repeint, si elle est encore là.
       clearTimeout(nette);
       nette = setTimeout(() => {
+        if (!champ.isConnected) return;
         champ.classList.add('a-repeindre');
         requestAnimationFrame(() => requestAnimationFrame(() => champ.classList.remove('a-repeindre')));
       }, NETTE_MS);

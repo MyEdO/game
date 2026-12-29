@@ -3,7 +3,17 @@
  *  Atouts et défauts, niveaux de carrière, texte, source), ou depuis l'aide de création qu'elle désigne. Aucun texte de
  *  livre ici : tout vient du catalogue. MyEdO/game#5814 */
 import { t } from '../../src/i18n';
-import { codexLookupById, entreeDe, entreesDeNiveau, estEquipee, parseRefKey, refKey, type PossessionDeLaFiche } from '../../src/noyau';
+import {
+  codexLookupById,
+  entreeDe,
+  entreesDeNiveau,
+  estEquipee,
+  levelsForCareer,
+  parseRefKey,
+  refKey,
+  refLabelSousCatalogue,
+  type PossessionDeLaFiche,
+} from '../../src/noyau';
 import { REFERENCE_DES_AIDES, type Aide, type CompetenceDAide } from './aides';
 import {
   aidesDeCreation, carrieresOuvertes, catalogue, entreesDuCodex, especesDeCreation, especesDuProfil, libelleDe, niveauxDeLaCarriere, personnageDuProfil,
@@ -69,10 +79,11 @@ export const arbreDesProfils = (): Branche => {
 /** La clé d'une aide de création dans son menu. */
 export const cleDAide = (a: Aide): string => `${a.sorte}:${a.id}`;
 
-/** Ce que dit d'une carrière de magie sa précision : qu'elle est d'un Sorcier, et son domaine. */
+/** Ce que dit d'une carrière d'un seul Domaine arcanique sa précision : qu'elle est d'un Sorcier, et ce Domaine. */
 function domaineDeLaCarriere(id: string): string {
-  const arcanes = entreeDuCodex('careers', id)?.tabs?.[0]?.sections.flatMap((s) => s.rows).find((r) => r.t === 'ref' && r.id === 'magie-des-arcanes');
-  return arcanes?.t === 'ref' && id !== 'sorcier' ? ` · ${libelleDe('careers', 'sorcier')}, ${arcanes.show}` : '';
+  const [arcanes] = levelsForCareer(id, catalogue()).flatMap((n) => n.talents)
+    .flatMap((r) => ('spec' in r && r.spec && entreeDe('talents', r.id, catalogue())?.specsSource === 'arcaneDomains' ? [refLabelSousCatalogue('talents', r, undefined, catalogue())] : []));
+  return arcanes ? ` · ${libelleDe('careers', 'sorcier')}, ${arcanes}` : '';
 }
 
 /** Les PNJ que « Quel PNJ ? » offre, par source : les profils du bestiaire (`parLivre`, clé `profil|<id>`), chaque

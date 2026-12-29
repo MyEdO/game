@@ -44,6 +44,7 @@ import {
   libelleDElan,
   libelleDeLUnite,
   depenseOfferteDe,
+  faitsDeLancement,
   verbeDeJetDe,
   etatDeLaJauge,
   jaugesTenues,
@@ -58,7 +59,7 @@ import { ordreEnVue } from '../projection';
 import type { Projection } from '../projection';
 import type { GesteDeLaFenetre } from '../gestes';
 import { cibleCodex } from '../../data/schemas/catalogue/references';
-import { apercuDuRenvoyable, faitsDuSort } from '../ficheDePnj';
+import { apercuDuRenvoyable } from '../ficheDePnj';
 import { boutonDeFiche, etatsEnPuces, ICONE_DE_SORT, nombre, reservesDuPorteur, trahison, voletDuTerme } from '../fiche';
 import { listesDeGarnitures, nomDePastille, viderLeRapide } from '../rapides';
 import { ligneDeLObjectif } from '../objectif';
@@ -235,10 +236,11 @@ function ficheDuSort(etat: Jeu, lanceur: Combatant, id: string, cout: (typeof AC
   const s = garanti(findSpellById(id), id, 'sort de la fiche');
   const ni = niDuSortPour(etat, lanceur, s, cat);
   const r = renvoyable('spells', id, s.label, cat);
+  const { portee, cible, duree } = faitsDeLancement(s, cat);
   const faits = ([
     [t('codex.fiche.cout2'), t(`ecran.economie.${cout}`)],
     [t('codex.fiche.niveauDIncantation'), ni === null ? null : String(ni)],
-    ...faitsDuSort(r.renvoi, cat).filter(([k]) => k !== 'NI'),
+    ...[portee, cible, duree].flatMap((f): [string, string][] => (f ? [[f.label, f.value]] : [])),
   ] as const).flatMap(([libelle, valeur]): [string, string][] => (valeur === null ? [] : [[libelle, valeur]]));
   const page = garanti(voletDuTerme(`sort/${id}`, r, ICONE_DE_SORT, cat, { faits }).page, id, 'page du sort');
   return { page, detail: [page.nom, ...page.elements.flatMap((e) => (e.type === 'puce' && e.valeur !== null ? [`${e.libelle} : ${e.valeur}`] : []))].join('\n') };
