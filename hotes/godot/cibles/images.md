@@ -76,9 +76,6 @@ Aucune cible écrite. Le contenu vient de `src/hote/accueil.ts`, `groupe.ts`, `s
 | État | Intention | Choix à valider |
 |---|---|---|
 | `accueil` | la compagnie face à Altdorf, jeu en plaques, outils en pastilles | « Continuer » en premier, qui charge la dernière sauvegarde ; sur-titre et sous-titre ajoutés |
-| `nouvelle-partie` | la salle d'une auberge-relais, le groupe attablé, les voyageurs à recruter, les campagnes en avis cloués | cinq voyageurs visibles à la fois ; espèce absente de l'étiquette |
-| `nouvelle-partie-roster` | état : « Mes personnages », Exporter et Supprimer sur le personnage pointé, « Modifier » au bandeau | verbe d'ouverture de la création sur un héros à modifier |
-| `nouvelle-partie-coop` | état : le siège de la « Place libre » | noms des sièges |
 | `sauvegardes` | quatre feuillets sur la table, l'automatique d'abord, chacun ce que la sauvegarde porte | état sans partie non dessiné |
 | `sauvegardes-combat` | état : « Sauvegarder » fermé en combat, raison au survol | aucun |
 | `menu-de-la-partie` | le jeu assombri, la colonne de l'accueil | geste « Reprendre » ; colonne à gauche |

@@ -81,10 +81,13 @@ const cliquerLaPage = (seance: Seance, cible: Element): boolean => {
   if (cible.closest('[data-parcourir]') && seance.destination && seance.promenade && !seance.balade && !combatOuvert()) {
     const lieu = seance.joueur.lieu();
     if (!lieu) { return true; }
+    // Un marchand de la ville sert à l'écran du lieu, ouvert derrière la promenade.
+    poserLeCoup(seance, seance.joueur.ouvrirLeLieu(seance.panneau));
     seance.section.hidden = true;
     const controle = seance.promenade.ouvrir({ ...seance.destination, climat: seance.joueur.climat, service: (lieu, service) => consulter(seance, lieu, service), auPoste: presenceAuPoste(() => etat(seance)) }, () => {
       seance.balade = undefined;
       seance.section.hidden = false;
+      tenter(seance, () => {});
       seance.section.querySelector<HTMLElement>('[data-parcourir]')?.focus();
     });
     seance.balade = { controle, lieu, marchand: false };
@@ -102,6 +105,7 @@ const cliquerLaPage = (seance: Seance, cible: Element): boolean => {
     return true;
   }
   if (cible.closest('[data-geste="titre"]')) { quitter(seance); return true; }
+  if (cible.closest('[data-geste="laisser"]')) { laisser(seance); return true; }
   if (cible.closest('[data-geste="factions"]')) { tenter(seance, () => rouvrir(seance, { graine: etat(seance).suiteDesBrouillons.graine }, seance.joueur.coeur(), undefined)); return true; }
   if (cible.closest('[data-geste="recrues-vues"]')) {
     seance.sujet = null;
@@ -319,8 +323,7 @@ const cliquerLaRoute = (seance: Seance, cible: Element): boolean => {
   if (cible.closest('[data-repartir]:enabled')) { tenter(seance, () => repartir(seance)); return true; }
   if (cible.closest('[data-interlude]')) tenter(seance, () => {
     if (seance.fermerLeLieu) poserLeCoup(seance, jouerLeJeu(seance.o, seance.fermerLeLieu, seance.panneau));
-    if (seJoueEnScene(seance)) ouvrirLaSemaine(seance);
-    else poserLeCoup(seance, seance.joueur.semaine(seance.panneau));
+    ouvrirLaSemaine(seance);
   });
   return false;
 };

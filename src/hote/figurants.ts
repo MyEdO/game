@@ -24,10 +24,11 @@ export const enCarriere = (id: string, cat: Catalogue): Pick<SceneEntity, 'creat
 /** `c` tête nue. */
 const teteNue = (c: Combatant): Combatant => ({ ...c, items: c.items?.map((i) => (i.locs?.includes('tete') && i.locs.length === 1 ? { ...i, equipped: false } : i)) });
 
-/** Le figurant d'id `cle`, un homme de troupe sur deux tête nue ; `undefined` : cet id n'en désigne aucun. */
-export function figurantDId(cle: string, cat: Catalogue = catalogueDu({})): Combatant | undefined {
+/** Le figurant d'id `cle` dans la partie `etat`, un homme de troupe sur deux tête nue ; `undefined` : cet id n'en désigne aucun. */
+export function figurantDId(cle: string, etat: Parameters<typeof catalogueDu>[0]): Combatant | undefined {
   const [genre, modele, id, rang] = cle.split('/');
   if (genre !== FIGURANT) return undefined;
+  const cat = catalogueDu(etat);
   const fiche = ficheDEntite({ id: cle, kind: 'personnage', pos: { x: 0, y: 0 }, ...(modele === 'carriere' ? enCarriere(id, cat) : { creature: { id } }) }, () => undefined, sourceDeLaGraine, undefined, cat);
   return modele === 'creature' && Number(rang) % 2 === 1 ? teteNue(fiche) : fiche;
 }

@@ -1,11 +1,10 @@
 /** Dessine une vue de la page de gestion, et ce que la page en tient. */
-import { ligne } from '../../../src/hote/elements';
 import { PAYSAGE_DU_SOIR } from '../../kit/decision';
 import { monterLeGabarit } from '../../kit/gabarits';
 import { esc } from '../../kit/kit';
 import { combatOuvert } from '../ecranDeCombat';
 import { poserLesOptions } from '../pause';
-import { cadreDe, defilerLaPage, texteDeLaConsigne, type Cadre } from './cadre';
+import { cadreDe, texteDeLaConsigne, type Cadre } from './cadre';
 import { dessinerLeCommerce } from './commerce';
 import { dessinerLeCodex, ficheOuParcours } from './fiche';
 import { annoncesDe, nouvellesDuCarnet } from './nouvelles';
@@ -15,7 +14,7 @@ import { alEcranDuLieu, type Panneau, type Vue } from './vue';
 
 /** Tient les nouvelles que le carnet dit à l'écran du lieu de la vue `v`. */
 function tenirLesNouvelles(g: Gestion, v: Vue): void {
-  if (v.type === 'accueil' || v.type === 'gestion' || v.type === 'sauvegardes') [g.dites, g.decorDuLieu] = [undefined, undefined];
+  if (v.type === 'accueil' || v.type === 'sauvegardes') [g.dites, g.decorDuLieu] = [undefined, undefined];
   else if (v !== g.montree && v.type === 'panneau' && alEcranDuLieu(v, g.bord.postes ? 'postesDeBord' : v.disposition ?? '')) {
     const auCarnet = nouvellesDuCarnet(v.zones['carnet.affaires']);
     g.neuves = g.dites ? auCarnet.filter((n) => !g.dites!.has(n.cle)) : [];
@@ -45,8 +44,6 @@ function tenirLaVue(g: Gestion, v: Vue): void {
   if (!panneau || (panneau.disposition ?? 'ecranDuLieu') !== 'ecranDuLieu') g.volet = 'surPlace';
   if (g.tableau && !(panneau && annoncesDe(panneau.zones, g.tableau.service))) g.tableau = undefined;
   tenirLEscale(g, panneau);
-  if (v.type === 'gestion') g.selection = {};
-  else g.salle = {};
   if (!panneau || panneau.surLaCarte || alEcranDuLieu(panneau, panneau.disposition ?? '')) g.repit = undefined;
 }
 
@@ -62,13 +59,6 @@ function tenirLeMenu(g: Gestion, v: Vue): boolean {
     g.poserLaVue(g.vue, 720);
   });
   return true;
-}
-
-function dessinerLaCompagnie(g: Gestion, v: Extract<Vue, { type: 'gestion' }>, c: Cadre): void {
-  const haut = g.vue.querySelector('.compagnie-a-composer .ecran-plein')?.scrollTop ?? 0;
-  const avis = [...v.zones['groupe.avis'], ...(v.refus ? [ligne('refus', v.refus, 'alerte')] : [])];
-  c.poser(monterLeGabarit('gestion', { ...v.zones, 'groupe.campagnes': [], 'salon.sieges': [], 'groupe.avis': avis }, g.dessins,
-    { ...g.salle, depart: v.depart, salle: true, fermer: true }), () => defilerLaPage(g, haut));
 }
 
 function dessinerLaColonie(g: Gestion, v: Extract<Vue, { type: 'lieu' }>, c: Cadre): void {
@@ -90,7 +80,6 @@ function dessinerLEcran(g: Gestion, v: Exclude<Vue, { type: 'compendium' }>, c: 
     case 'sauvegardes': return c.poser(monterLeGabarit('sauvegardes', v.zones, dessins, { avis: dessus + (v.confirmation ? `<span class="ombre" role="status">${esc(v.confirmation)}</span>` : '') }));
     case 'lieu': return dessinerLaColonie(g, v, c);
     case 'panneau': return dessinerLePanneau(g, v, c);
-    case 'gestion': return dessinerLaCompagnie(g, v, c);
   }
 }
 

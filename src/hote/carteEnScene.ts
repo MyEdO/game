@@ -37,7 +37,12 @@ export function lieuxVoisins(s: Partie): Set<string> {
   return new Set(ici ? trajetsDepuis(s, s.worldMap!, ici).map((x) => x.destination) : []);
 }
 const bandesDites = (n: number): string | null => (n ? t('ecran.voyage.bandes', { n, s: pluriel(n) }) : null);
-const memeGeste = (g: { verbe: string; args: readonly unknown[] }, j: JeuDeLHote): boolean => 'type' in j && j.type === g.verbe && JSON.stringify(j.args) === JSON.stringify(g.args);
+/** Le geste `g` d'un mode est le départ `j` : même route et même mode, sans allure ni rythme choisis quand il se prépare. */
+const memeDepart = (g: { verbe: string; args: readonly unknown[] }, j: JeuDeLHote): boolean => {
+  if (!('type' in j) || j.type !== g.verbe) return false;
+  const [route, mode, , conduite] = g.args;
+  return j.type === 'ouvrirLesPreparatifs' ? conduite === undefined && route === j.args[0] && mode === j.args[1] : JSON.stringify(j.args) === JSON.stringify(g.args);
+};
 
 /** Ce qui s'ordonne au lieu `l`, vu d'un autre : s'y rendre, au plus court ou autrement, ce qui se donne au bout de la route qui y mène, suivre chaque bande qui s'y tient, entrer
  *  au plan de sa ville. */
@@ -47,7 +52,7 @@ function gestesDuLieu(s: Partie, monde: PlanMisEnPage, l: LieuMisEnPage, cat: Ca
   const jeuDe = ({ verbe, args }: { verbe: string; args: readonly unknown[] }): JeuDeLHote => ({ type: verbe, args: [...args] }) as JeuDeLHote;
   return [
     ...(depart && !l.ici ? [{ id: 'partir', nom: depart.geste, precision: precisionsDuDepart(depart).join(t('ecran.separateur')), refus: depart.refus, semaine: !depart.surLeChamp, jeu: depart.jeu, partir: depart.lieu }] : []),
-    ...(trajet?.modes ?? []).filter((m) => !depart || !memeGeste(m.geste, depart.jeu)).map((m, i) => ({
+    ...(trajet?.modes ?? []).filter((m) => !depart || !memeDepart(m.geste, depart.jeu)).map((m, i) => ({
       id: `mode/${i}`, nom: nomDuMode(m), precision: enSuite([m.jours === null ? null : joursDits(m.jours), m.prix && t('ecran.enScene.prixDuPassage', { prix: argentEnMots(m.prix) })]),
       refus: humanizeRefus(m.refus, cat), semaine: true, jeu: jeuDe(m.geste),
     })),

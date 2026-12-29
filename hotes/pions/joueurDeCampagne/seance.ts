@@ -19,7 +19,7 @@ import type { OngletDeFiche } from '../../kit/ficheDeScene';
 import { REGARD_NEUF, type RegardAuComptoir } from '../../../src/hote/comptoirEnScene';
 import type { VueDeLaSemaine } from '../../kit/semaineDeScene';
 import type { RoutePrise } from '../../../src/hote/bilanDeLaRoute';
-import { semaineAuJournal } from '../../../src/hote/bilanDeLaSemaine';
+import { semaineAuJournal, tourDUneSemaine } from '../../../src/hote/bilanDeLaSemaine';
 import type { Jeu, Ligne, PanneauDeLHote } from '../../../src/hote/elements';
 import type { EcranDeLaCarte, EcranDeLaCarteOuvert } from '../ecranDeLaCarte';
 import type { monterLaGestion } from '../pageDeGestion';
@@ -89,12 +89,11 @@ export interface Campagne {
   poser: ReturnType<typeof installerLaPage>;
   decor: readonly string[];
   page: AbortSignal;
-  commandes: MotsDesCommandes | null;
+  commandes: MotsDesCommandes;
   promenade?: Promenade;
   /** Où le jeu garde les personnages du joueur, d'une partie à l'autre. */
   roster?: RosterDuJeu;
   /** Un jeu qui se joue en scène y met ses combats, leur pause réglant ces règles. */
-  reglesEnScene?: JeuQuiRelitSesSauvegardes['composition']['regles'];
   motDuRetour: string;
 }
 
@@ -203,6 +202,8 @@ interface Page extends Pick<ReturnType<typeof monterLaGestion>, 'afficher' | 'br
   controle: AbortController;
   vie: AbortSignal;
   dessins: ReturnType<typeof dessinsDeLaPage>;
+  /** Le personnage que la page montre hors de la partie : un chef prêt, un héros du roster, un figurant, un membre de la bande avant sa semaine. */
+  horsPartie: NonNullable<Parameters<typeof dessinsDeLaPage>[1]>;
   barre: HTMLElement;
   route: HTMLElement;
   voile: ReturnType<typeof monterLeVoile>;
@@ -238,10 +239,12 @@ export const retenirLaBande = (seance: Seance) => { seance.bandeDeLaSemaine = ne
 export const enHistoire = (seance: Seance) => !!etat(seance).campaignNarratif?.origines.length;
 // La partie se joue en scène : le lieu en plein écran, d'où s'ouvrent la carte, le carnet et la compagnie, un seul à
 // la fois ; jamais ce que le joueur relit, ses ordres donnés. MyEdO/game#7827 ; MyEdO/game#7875
-export const seJoueEnScene = (seance: Seance) => seance.commandes !== null && commencee(seance) && !seance.lecture;
+export const seJoueEnScene = (seance: Seance) => commencee(seance) && !seance.lecture;
 // Le temps se déroule de lui-même, le groupe rendu à la main où il arrive : sans tour de campagne, ou sous un tour qui la lui rend ; sans quoi le joueur donne les ordres du tour
 // depuis la carte, puis le finit. MyEdO/game#7827
 export const auJourLeJour = (seance: Seance) => seJoueEnScene(seance) && !seance.visite && (!etat(seance).tourDeCampagne || !!etat(seance).reglageDuTour?.rendLaMain);
+/** Un tour de la partie dure-t-il des semaines, et non des heures ? */
+export const aLaSemaine = (seance: Seance) => tourDUneSemaine(etat(seance));
 /** Les dés du monde tombent-ils sans fenêtre (`ReglageDuTour.desDuMondeDOffice`), celle d'un autre siège exceptée ? MyEdO/game#7875 */
 export const desDuMondeDOffice = (seance: Seance) => seJoueEnScene(seance) && !seance.visite && !!etat(seance).reglageDuTour?.desDuMondeDOffice && seance.joueur.siegeDeLaFenetre() === null;
 /** Ce qu'une fenêtre dit en scène. */

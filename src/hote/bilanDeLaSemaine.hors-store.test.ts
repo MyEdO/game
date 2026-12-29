@@ -1,11 +1,12 @@
 /** LE BILAN DE LA SEMAINE ET SES MOMENTS (MyEdO/game#7875, `bilanDeLaSemaine.ts`, `momentsDeLaSemaine.ts`) : une phrase par fait, au joueur, et des comptes dont chaque ligne nomme sa cause. */
 import { describe, expect, it } from 'vitest';
 import { faitDArgent, faitDePossession, objetPossede } from '../engine/faits';
+import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
 import { heros } from '../noyau/herosDeRencontre.testkit';
 import type { EntreeDuJournal } from '../noyau/index';
 import { fermer, partie, sousLesFactionsDeTest } from '../bancDeLaGarde.testkit';
-import { bilanDeLaSemaine } from './bilanDeLaSemaine';
+import { bilanDeLaSemaine, semaineQuiPasse, tempsDuTour } from './bilanDeLaSemaine';
 import { batailleLivree, momentsDeLaSemaine } from './momentsDeLaSemaine';
 
 type FaitDuTour = Extract<EntreeDuJournal, { sorte: 'tour' }>['fait'];
@@ -28,6 +29,18 @@ function semaine<T>(lire: (s: Parameters<typeof bilanDeLaSemaine>[0], vecue: { e
   });
 }
 const bilan = (entrees: EntreeDuJournal[], tours?: Parameters<typeof semaine>[2]) => semaine(bilanDeLaSemaine, entrees, tours);
+
+describe('le temps que l’écran nomme', () => {
+  it('le tour d’une journée se dit « journée », celui d’une semaine et la semaine de repos « semaine » (MyEdO/game#7801)', () => {
+    const sous = (duree: unknown, reste: object = {}) => semaine((s) => {
+      const la = { ...s, reglageDuTour: { ...s.reglageDuTour, duree }, ...reste } as unknown as typeof s;
+      return [tempsDuTour(la), semaineQuiPasse(la).titre];
+    }, []);
+    const [jour, sept] = [480, { semaines: 1 }].map((duree) => sous(duree));
+    expect([jour[0], sept[0]]).toEqual(['journée', 'semaine']);
+    expect([jour[1], sept[1], sous(480, { interlude: {} })[1]]).toEqual(['journée', 'semaine', 'semaine'].map((temps) => t('ecran.cite.passe', { temps })));
+  });
+});
 
 describe('le bilan de la semaine', () => {
   it('la carte d’un membre ne redit pas son nom, et ne compte reçu que ce qu’il porte encore', () => {

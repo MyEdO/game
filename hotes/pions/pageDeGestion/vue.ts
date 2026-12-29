@@ -7,7 +7,6 @@ import type { ZonesDeLEcran } from '../../../src/hote/ecran/zones';
 import type { RecitEnScene } from '../../../src/hote/recit';
 import type { RencontreEnScene } from '../../../src/hote/rencontreEnScene';
 import type { ZonesDesSauvegardes } from '../../../src/hote/sauvegardes';
-import type { DepartDeLaCompagnie } from '../../kit/compagnie';
 import type { GesteDePage } from '../../kit/elements';
 import type { monterLeGabarit } from '../../kit/gabarits';
 import type { PagesDuLieu } from '../../kit/lieuOuvert';
@@ -24,7 +23,6 @@ export type Vue = { refus: string | null; menu?: Menu } & (
   | { type: 'recit'; zones: Parameters<typeof monterLeGabarit<'recit'>>[1]; surLaCarte?: true }
   | { type: 'recitDeScene'; recit: RecitEnScene }
   | { type: 'accueil'; zones: Parameters<typeof monterLeGabarit<'accueil'>>[1] }
-  | { type: 'gestion'; zones: ZonesDeLEcran; depart: DepartDeLaCompagnie }
   | { type: 'faction'; decor: readonly string[]; pressee?: string; retour: GesteDePage; zones: Parameters<typeof monterLeGabarit<'faction'>>[1] }
   | { type: 'salon'; zones: Parameters<typeof monterLeGabarit<'salon'>>[1]; aide: string }
   | { type: 'table'; decor: readonly string[]; retour: GesteDePage; zones: Parameters<typeof monterLeGabarit<'table'>>[1] }

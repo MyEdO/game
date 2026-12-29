@@ -141,16 +141,6 @@ const aLaTableDeJeu: Geste = (g, cible) => {
   return true;
 };
 
-const enSalle: Geste = (g, cible) => {
-  const presse = g.montree?.type === 'gestion' && pres(cible, '[data-provenance], [data-tour-de-salle], [data-recrue], [data-a="fermer-panneau"]');
-  if (!g.montree || !presse) return false;
-  const { a, provenance, tourDeSalle: tour, recrue } = presse.dataset;
-  if (a) return g.jouer?.({ quitter: true }), true;
-  g.salle = provenance ? { provenance } : tour ? { ...g.salle, tour: Number(tour), recrue: undefined } : { ...g.salle, recrue };
-  afficher(g, g.montree);
-  return true;
-};
-
 const surLaCarte: Geste = (g, cible) => {
   const presse = pres(cible, '.carte-ouverte :is([data-carte-lieu], [data-lieu], [data-carte-moyen])');
   if (!g.surLeMonde || !presse || presse.matches('[data-jeu]') || !g.montree) return false;
@@ -187,7 +177,7 @@ const aLaColonie: Geste = (g, cible) => {
 /** Les gestes de la page, le premier à qui le clic revient. */
 const GESTES: readonly Geste[] = [
   choisirUneAmbition, auCarnet, auTableau, auLieu, aLaFiche, auCompendium, auDossier, auParcours, aBord, aLaBataille,
-  aLaTableDeJeu, enSalle, surLaCarte, auCommerce, aLaColonie,
+  aLaTableDeJeu, surLaCarte, auCommerce, aLaColonie,
 ];
 
 export const cliquerSurLaVue = (g: Gestion, ev: Event): void => {
@@ -213,8 +203,6 @@ export function jouerSurLaPage(g: Gestion, jeu: Jeu, jouer: (jeu: Jeu) => void):
   } else if (g.options && 'type' in jeu) g.regler(jeu);
   else if (negoce && 'type' in jeu) jouerAuCommerce(negoce, jeu, jouer, () => afficher(g, negoce.vue));
   else {
-    // Le geste joué, la salle vise la première recrue encore libre.
-    g.salle = { ...g.salle, recrue: undefined };
     jouer(jeu);
   }
 }

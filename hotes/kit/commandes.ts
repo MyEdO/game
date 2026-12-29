@@ -12,6 +12,7 @@ export const COMMANDES = {
   lieutenant: { touche: 'L', nom: 'Nommer lieutenant', usage: 'à la page de la compagnie, donner ou retirer ce rang à celui que l’on a choisi' },
   renvoyer: { touche: 'R', nom: 'Renvoyer', usage: 'à la page de la compagnie, se séparer de celui que l’on a choisi' },
   nuit: { touche: 'N', nom: 'Passer la nuit', usage: 'dormir sur place et guérir un peu' },
+  parcourir: { touche: 'W', nom: 'Parcourir à pied', usage: 'dans une ville bâtie, s’y promener et entrer chez ses marchands' },
   piste: { touche: 'L', nom: 'Changer de piste', usage: 'choisir une autre des affaires en cours' },
   noms: { touche: 'V', nom: 'Noms', usage: 'montrer ou cacher tous les noms autour de vous' },
   lieu: { touche: 'E', nom: 'Ce que le lieu offre', usage: 'dans une campagne à la semaine, ce que le lieu offre sans personne pour le tenir : entrer, fouiller, recruter ; F, G, H, K et B pour les suivants' },

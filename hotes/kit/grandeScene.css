@@ -238,7 +238,7 @@
 .gs-rang:has(.gs-insigne) > .gs-compagnon > .gs-pied { margin-bottom: calc(26 * var(--u)); }
 .gs-compagnon[aria-pressed="false"]:not(:hover) > .gs-pied > svg.figurine { filter: brightness(.62) saturate(.85); }
 .grande-scene .gs-compagnon[aria-pressed="true"] { border-color: var(--gs-or); background: var(--gs-choisi) border-box; box-shadow: 0 0 calc(10 * var(--u)) var(--gs-eclat); }
-.gs-compagnon > b { font: 500 max(16px, calc(28 * var(--u)))/1.05 "Grenze Gotisch", serif; overflow-wrap: break-word; }
+.gs-compagnon > b { font: 500 max(16px, calc(min(28, 190 / var(--colonnes, 1)) * var(--u)))/1.05 "Grenze Gotisch", serif; overflow-wrap: break-word; }
 .gs-compagnon > span:not(.gs-pied, .gs-vie, .gs-mesure) { margin-top: calc(2 * var(--u)); font: max(14px, calc(18 * var(--u)))/1.2 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .gs-compagnon > .gs-vie { flex: none; margin-top: calc(8 * var(--u)); }
 .grande-scene .gs-compagnon.gs-libre { border: 1px dashed var(--gs-rond); background: rgba(var(--gs-fond), .6); }
@@ -462,6 +462,7 @@ h3 + .gs-entrees { flex: none; max-height: none; }
   .gs-fil { left: calc(28 * var(--u)); top: calc(94 * var(--u)); }
   .gs-au-pied { left: calc(24 * var(--u)); right: calc(14 * var(--u)); bottom: calc(18 * var(--u)); gap: calc(14 * var(--u)); }
   .gs-au-pied:has(.gs-membre:nth-child(3)) { flex-direction: column-reverse; align-items: stretch; }
+  .gs-lieu { flex: 0 1 auto; min-width: 0; }
   .gs-lieu :is(h1, p) { margin-right: calc(14 * var(--u)); }
   .gs-lieu .gs-outils { margin: 0; }
   .gs-de-la-semaine .gs-carte:not(:has(.gs-ou)) { flex: 1; width: 0; }

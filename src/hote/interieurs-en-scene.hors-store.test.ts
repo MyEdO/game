@@ -22,7 +22,7 @@ import { RANGEES, carteAuSite } from '../noyau/sites.testkit';
 import { aLInterieur, versLaPersonne } from '../noyau/sortiesDeLaScene';
 import type { WorldMap } from '../noyau/worldMap';
 import { t } from '../i18n';
-import { departEnScene, enScene, jourDeRoute } from './enScene';
+import { departEnScene, enScene, jourDeRoute, offresDuLieu } from './enScene';
 
 const [BOURG, FORT] = ['bourg-aux-portes', 'fort-aux-portes'].map((id) => lieuDeTest(id));
 const [ATELIER, PANNEAU] = ['atelier-aux-portes', 'panneau-aux-portes'].map((id) => etablissementDeTest(id));
@@ -113,6 +113,17 @@ describe('la porte d’un établissement', () => {
 });
 
 describe('l’offre d’un établissement', () => {
+  it('qui n’a qu’un geste en porte le nom, sauf quand un autre établissement offre le même (MyEdO/game#7801)', () => {
+    const noms = (nombre: number) => {
+      const banc = dansLaRue(), [bourg, ...autres] = carte.places as WorldMap['places'];
+      const services = Array.from({ length: nombre }, (_, i) => ({ id: etablissementDeTest(`autel-${i}-aux-portes`), label: `L’autel ${i}`, kind: { id: 'guilde' }, offres: [graver] }));
+      banc.setState({ worldMap: { ...carte, places: [{ ...bourg, services } as unknown as typeof bourg, ...autres] } as WorldMap });
+      return offresDuLieu(partie(banc)).map((o) => o.nom);
+    };
+    expect(noms(1)).toEqual(['Faire graver']);
+    expect(noms(2)).toEqual(['L’autel 0', 'L’autel 1']);
+  });
+
   it('se prend d’une réplique, à son prix et à son refus', () => {
     const banc = dansLaRue();
     cliquer(banc, 'porte');

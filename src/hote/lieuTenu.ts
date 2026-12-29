@@ -18,7 +18,15 @@ import {
 import { avecSigne } from '../lib/avecSigne';
 import { dire, enTete, listeEt, pluriel, t } from '../i18n';
 import { curseur, PREPARER, type TenueAuCommerce } from './commerce';
-import { auServiceOuvert, voiesDuNoyau, type CompteDuDomaine, type DomaineEnScene, type FigureDuDomaine, type ServiceDuDomaine, type Voie } from './domaineEnScene';
+import {
+  auServiceOuvert,
+  voiesDuNoyau,
+  type CompteDuDomaine,
+  type DomaineEnScene,
+  type FigureDuDomaine,
+  type ServiceDuDomaine,
+  type Voie,
+} from './domaineEnScene';
 import { boutonDuNoyau, choix, entite, ligne, puce, type Bouton } from './elements';
 import { figurant, foule } from './figurants';
 import { combattantDeLEcran } from './projection';
@@ -191,9 +199,7 @@ function lesChefs(etat: Partie, { chefs, vu, prendre, quitter }: Commandement, g
         ...(vie.souvenirs.length ? [entite('memoire', t('ecran.lieuTenu.dernieresSemaines'), vie.souvenirs.map((x, i) => puce(`souvenir/${i}`, x.nom, avecSigne(x.effet))))] : []),
         voiesDuNoyau(t('ecran.lieuTenu.ceChef'), gestesEnvers(vie, cat), cat),
       ] : [],
-      gestes: vie ? [] : [
-        ...(prendre ? [geste('prendre', t('ecran.lieuTenu.prendre', { nom: prendre.nom }), prendre)] : []),
-      ],
+      gestes: vie || !prendre ? [] : [geste('prendre', t('ecran.lieuTenu.prendre', { nom: prendre.nom }), prendre)],
       aCote: vie || !quitter ? [] : [geste('quitter', t('ecran.lieuTenu.quitterUnPoste'), quitter)],
     },
   };

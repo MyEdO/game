@@ -70,7 +70,7 @@ describe('La fouille du vainqueur à la partie joueur', () => {
         vi.runAllTimers();
       };
       const refus = () => $('.refus')?.textContent ?? null;
-      joueurDeCampagne(campagne, PROJET, stockage, () => {}, () => 1, [], VIE_DE_LA_PAGE, {}).depuisLaCarte(section, RUINES, 'Ruines', () => {});
+      joueurDeCampagne(campagne, PROJET, stockage, () => {}, () => 1, [], VIE_DE_LA_PAGE).depuisLaCarte(section, RUINES, 'Ruines', () => {});
       clic('[data-reprendre]');
       clic('[data-ouvrir="carte"]');
       clic('[data-tour]');

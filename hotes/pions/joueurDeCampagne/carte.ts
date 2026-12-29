@@ -1,6 +1,6 @@
 /** La carte du tour et la cité de la semaine. */
 import { type Entite, type Ligne, motifsDesPlans } from '../../../src/hote/elements';
-import { EN_MEMOIRE, REPARTIR, type Seance, auJourLeJour, etat } from './seance';
+import { EN_MEMOIRE, REPARTIR, type Seance, aLaSemaine, auJourLeJour, etat } from './seance';
 import { type EcranDeLaCarte, ICONES_DE_LA_CARTE, ouvrirLEcranDeLaCarte } from '../ecranDeLaCarte';
 import { groupeALaTable } from '../../../src/hote/joueurDeCampagne';
 import { t } from '../../../src/i18n';
@@ -50,7 +50,7 @@ export const surLaCarte = (seance: Seance, monde: EcranDeLaCarte['monde'], suivi
   return {
     titre: {
       nom: lieuEnVue ?? (voyage ? t('ecran.enScene.enRoute', { lieu: nomDe(voyage.vers) }) : 'En route'),
-      sous: quandDuMonde(etat(seance).gameTime), marque: voyage ? jourDeRoute(etat(seance), voyage) : numero ? `${seance.commandes ? 'Semaine' : 'Tour'} ${numero}` : undefined, icone: dessinDeLIcone('expedition/cartographie'),
+      sous: quandDuMonde(etat(seance).gameTime), marque: voyage ? jourDeRoute(etat(seance), voyage) : numero ? `${aLaSemaine(seance) ? 'Semaine' : 'Jour'} ${numero}` : undefined, icone: dessinDeLIcone('expedition/cartographie'),
     },
     monde: voyage ? { ...monde, compagnies: monde.compagnies.filter((c) => 'marche' in c.ou) } : monde, motifs: motifsDesPlans(), rencontres: [], socle: cartesDesHeros(heros, seance.dessins),
     panneaux: [...(employeur ? [{
@@ -79,7 +79,7 @@ export const rendreLaCite = (seance: Seance, s: ReturnType<typeof etat>, monde: 
     outils: seance.lecture ? [{ ...COMMANDES.menu, nom: seance.sortie.libelle, attrs: 'data-observer' }] : seance.calculDu ? [] : [
       { ...COMMANDES.carte, nom: cite.revenir ? 'Fermer' : seance.motDuRetour, attrs: 'data-geste="scene"' },
       { ...COMMANDES.journal, attrs: 'data-ouvrir="carnet"' },
-      { ...COMMANDES.compagnie, ...seance.commandes?.compagnie, attrs: 'data-ouvrir="compagnie"' },
+      { ...COMMANDES.compagnie, ...seance.commandes.compagnie, attrs: 'data-ouvrir="compagnie"' },
       { ...COMMANDES.menu, attrs: `data-geste="${OUVRIR_LE_MENU}"` },
     ],
     rester: lue || cite.revenir ? null : { ...COMMANDES.interlude, ...(campEnScene(s) ? {} : { nom: t('ecran.voyage.rester') }), attrs: 'data-interlude' },

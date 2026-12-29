@@ -197,7 +197,7 @@ interface Campagne {
   campagne?: string;
   /** Les couches du paysage derrière l'écran titre et la fondation du groupe ; absent, celui du soir. */
   decor?: Readonly<Paysage['paysage']>;
-  /** Le groupe s'y joue en scène, ses commandes sous ces mots ; absent, à l'écran du lieu. MyEdO/game#7875 */
+  /** Les mots que le projet donne aux commandes de sa scène. MyEdO/game#7875 */
   enScene?: MotsDesCommandes;
   /** Le jeu dont ses campagnes partagent les personnages du joueur ; absent, elle n'en garde aucun. */
   roster?: RosterDuJeu['jeu'];

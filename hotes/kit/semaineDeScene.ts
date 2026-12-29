@@ -32,7 +32,7 @@ export interface VueDeLaSemaine {
 
 const MOTS = {
   chef: 'Votre chef', lieutenant: 'Lieutenant', nommer: 'Nommer un lieutenant', libre: 'Place libre', pasEncore: 'Pas encore', sienne: 'Son occupation cette semaine', leur: 'Leur occupation cette semaine', repos: 'Se reposer',
-  progres: 'Leurs progrès', suivent: 'Ils suivent leur plan', suit: 'Il suit son plan', seuls: 'Leurs progrès vous attendent', banque: 'À la banque', seul: 'À qui donner cet ordre ?', passer: 'Passer la semaine', revenir: 'Revenir au camp',
+  progres: 'Leurs progrès', suivent: 'Ils suivent leur plan', suit: 'Il suit son plan', seuls: 'Leurs progrès vous attendent', banque: 'À la banque', seul: 'À qui donner cet ordre ?', passer: 'Passer la semaine', revenir: 'Revenir',
 };
 
 /** Ce qui choisit les membres `ids`. */

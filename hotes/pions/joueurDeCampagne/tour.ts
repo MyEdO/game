@@ -2,6 +2,7 @@
 import {
   type Seance,
   type TableDeLaSession,
+  aLaSemaine,
   auJourLeJour,
   commencee,
   desDuMondeDOffice,
@@ -66,7 +67,7 @@ const seTenirAuLieu = (seance: Seance) => {
     const lieu = seance.joueur.lieu();
     if (lieu === seance.enPlace) {
       // L'écran du lieu ne s'ouvre que sur qui le groupe aborde.
-      if (disposition === 'ecranDuLieu' && !enScene(s, seance.aborde)?.conversation) fermerLaFenetre(seance);
+      if (disposition === 'ecranDuLieu' && !seance.balade && !enScene(s, seance.aborde)?.conversation) fermerLaFenetre(seance);
       return;
     }
     if (disposition && disposition !== 'ecranDuLieu') return;
@@ -104,7 +105,8 @@ const suivreLaSemaine = (seance: Seance): boolean => {
   if (!seance.semaine && etat(seance).interlude && !seance.visite) ouvrirLaSemaine(seance);
   if (!seance.semaine?.page.lancee() || !seance.semaine.page.avancer((c) => poserLeCoup(seance, c), seance.panneau)) return false;
   seance.semaine = null;
-  seance.bilanDu = auJourLeJour(seance);
+  // Une semaine de repos se lit avant les journées qui la suivent.
+  seance.bilanDu = !aLaSemaine(seance);
   if (seance.bilanDu) return false;
   if (seance.tableEnLigne) ordonner(seance, seance.tableEnLigne);
   else if (etat(seance).reglageDuTour?.depuisLeCamp) calculer(seance, () => jouerLeTour(seance));
@@ -162,7 +164,7 @@ const jouerLAffaire = function* (seance: Seance): Generator<void, void> {
   seance.grandeScene.cacher();
   seance.voile.lever();
   musique.jouer(musiqueDeLaTable(derivee));
-  ouvrirLeCombat(seance.combat, { vie: seance.vie, enScene: seance.reglesEnScene, partie: derivee, dessins: dessinsDeLaPage(() => derivee.partie.etat()), stockage: seance.stockage, recus, fin: ({ issue }) => seance.voile.couvrir(() => tenter(seance, () => {
+  ouvrirLeCombat(seance.combat, { vie: seance.vie, enScene: seance.projet.composition.regles, partie: derivee, dessins: dessinsDeLaPage(() => derivee.partie.etat()), stockage: seance.stockage, recus, fin: ({ issue }) => seance.voile.couvrir(() => tenter(seance, () => {
     if (!seance.tableEnLigne?.rendue) return poserLeCoup(seance, clore(issue, seance.panneau));
     seance.ailleurs = true;
     seance.tableEnLigne.rendue(derivee, issue);
@@ -197,7 +199,7 @@ const jouer = (seance: Seance, agir: () => void) => {
       seance.grandeScene.cacher();
       seance.voile.lever();
       musique.jouer(musiqueDeLaTable(table(seance)));
-      ouvrirLeCombat(seance.combat, { vie: seance.vie, enScene: seance.reglesEnScene, partie: table(seance), dessins: seance.dessins, stockage: seance.stockage, recus: [], fin: (f) => seance.voile.couvrir(() => tenter(seance, () => dire(seance, lignesSuivantes(table(seance), f.journal)))) });
+      ouvrirLeCombat(seance.combat, { vie: seance.vie, enScene: seance.projet.composition.regles, partie: table(seance), dessins: seance.dessins, stockage: seance.stockage, recus: [], fin: (f) => seance.voile.couvrir(() => tenter(seance, () => dire(seance, lignesSuivantes(table(seance), f.journal)))) });
     }
     if (combatOuvert()) return;
     if (seJoueEnScene(seance) && !seance.panneau && suivreLaSemaine(seance)) return;
@@ -239,7 +241,7 @@ export const calculer = (seance: Seance, agir: () => Iterator<void, void>) => {
     }
     if (suite) return jouer(seance, suite);
     seance.calculDu = true;
-    if (seance.commandes && performance.now() - dessinee > NOUVELLES_MS) {
+    if (performance.now() - dessinee > NOUVELLES_MS) {
       rendre(seance);
       dessinee = performance.now();
     }

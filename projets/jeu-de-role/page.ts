@@ -7,6 +7,6 @@ import { JEUX } from './partie';
 const NOM = 'Le jeu de rôle';
 
 export const demarrer = choixDeCampagne(NOM, JEUX, ({ titre, ouvrir }, page) =>
-  pageDeCampagne({ ...ouvrir(), titre, campagne: NOM, adresse: import.meta.url, enScene: {} })(page));
+  pageDeCampagne({ ...ouvrir(), titre, campagne: NOM, adresse: import.meta.url })(page));
 
 if (import.meta.main) demarrer();

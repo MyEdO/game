@@ -16,7 +16,6 @@ import type { LancementDePartie } from '../../src/hote/joueurDeCampagne';
 import { dessinsDeLaPage, type installerLaPage } from './page';
 import { figurantDId } from '../../src/hote/figurants';
 import { combattantDeLEcran } from '../../src/hote/projection';
-import { catalogueDu } from '../../src/noyau';
 import { monterLaGestion } from './pageDeGestion';
 import { monterLeVoile } from './voile';
 import { monterLEcranDeScene } from './ecranDeScene';
@@ -31,7 +30,7 @@ import type { RencontreClose } from '../../src/hote/rencontre';
 import type { PartieDeCampagne } from '../../src/hote/partieDeCampagne';
 import { AUTO_SLOT, type JeuQuiRelitSesSauvegardes, lireLaSauvegarde } from '../../src/hote/sauvegardes';
 import { type Stockage, avecLaMemoire } from '../../src/lib/stockage';
-import type { RosterDuJeu } from '../../src/hote/roster';
+import { chargerLeRoster, type RosterDuJeu } from '../../src/hote/roster';
 import type { MotsDesCommandes } from '../kit/commandes';
 import { t } from '../../src/i18n';
 import { poserLEcran } from '../kit/pose';
@@ -46,10 +45,12 @@ function ouvrirLaSeance(jeu: Campagne, section: HTMLElement, lancement: Lancemen
   const tenue: Campagne & EtatDeSeance = { ...jeu, ...etatDeDepart(jeu, lancement, retour, sortie, tableEnLigne) };
   const figurants = new Map<string, ReturnType<typeof figurantDId>>();
   const figurantDe = (id: string) => {
-    if (!figurants.has(id)) figurants.set(id, figurantDId(id, catalogueDu(etat(tenue))));
+    if (!figurants.has(id)) figurants.set(id, figurantDId(id, etat(tenue)));
     return figurants.get(id);
   };
-  const dessins = dessinsDeLaPage(() => etat(tenue), (id) => tenue.joueur.chef(id) ?? figurantDe(id) ?? (combattantDeLEcran(etat(tenue), id) ? undefined : tenue.bandeDeLaSemaine.get(id)));
+  const horsPartie = (id: string) => tenue.joueur.chef(id) ?? figurantDe(id) ?? (combattantDeLEcran(etat(tenue), id) ? undefined
+    : tenue.bandeDeLaSemaine.get(id) ?? chargerLeRoster(tenue.roster ?? null, etat(tenue).catalogue).find((e) => e.hero.id === id)?.hero);
+  const dessins = dessinsDeLaPage(() => etat(tenue), horsPartie);
   const { afficher, brancher, combat } = monterLaGestion(section, dessins, vie, jeu.poser);
   const barre = document.createElement('header');
   section.prepend(barre);
@@ -59,7 +60,7 @@ function ouvrirLaSeance(jeu: Campagne, section: HTMLElement, lancement: Lancemen
   section.prepend(scene);
   const voile = monterLeVoile(section);
   const seance: Seance = Object.assign(tenue, {
-    section, controle, vie, dessins, afficher, brancher, combat, barre, route, voile,
+    section, controle, vie, dessins, horsPartie, afficher, brancher, combat, barre, route, voile,
     grandeScene: monterLEcranDeScene(scene, dessins, { cliquer: (cible, id) => marcher(seance, cible, id), vie }),
   });
   brancherLaSeance(seance);
@@ -101,13 +102,12 @@ function ouvrirLaSeance(jeu: Campagne, section: HTMLElement, lancement: Lancemen
 
 /** La partie du groupe d'un jeu de campagne : son jeu (`jeu`) et sa garde, que lit l'écran titre ; `lancer`, qui l'ouvre
  *  de cet écran ou de celui où mène sa `sortie`, neuve à une graine de `graine` ou de sa `reprise`, `decor` derrière sa fondation, le temps de la `page`, en scène sous les
- *  mots `commandes` qu'elle donne à ses commandes, sinon à l'écran du lieu (`null`), ses personnages gardés au `roster` ; `depuisLaCarte`, qui l'offre au lieu choisi sur la carte. MyEdO/game#7541 */
-export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSesSauvegardes, stockage: Stockage | null, poser: ReturnType<typeof installerLaPage>, graine: () => number, decor: readonly string[], page: AbortSignal, commandes: MotsDesCommandes | null = null, promenade?: Promenade, roster?: RosterDuJeu) {
+ *  mots `commandes` qu'elle donne à ses commandes, ses personnages gardés au `roster` ; `depuisLaCarte`, qui l'offre au lieu choisi sur la carte. MyEdO/game#7541 */
+export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSesSauvegardes, stockage: Stockage | null, poser: ReturnType<typeof installerLaPage>, graine: () => number, decor: readonly string[], page: AbortSignal, commandes: MotsDesCommandes = {}, promenade?: Promenade, roster?: RosterDuJeu) {
   const projet = { ...jeu, id: jeu.id + '-joueur' };
   const garde = avecLaMemoire(stockage);
-  const reglesEnScene = commandes ? projet.composition.regles : undefined;
   const contexte: Campagne = {
-    campagne, projet, garde, stockage, poser, decor, page, commandes, promenade, roster, reglesEnScene, motDuRetour: commandes?.carte?.revenir ?? t('ecran.enScene.revenir'),
+    campagne, projet, garde, stockage, poser, decor, page, commandes, promenade, roster, motDuRetour: commandes.carte?.revenir ?? t('ecran.enScene.revenir'),
   };
   const depuisLaCarte = (section: HTMLElement, depart: string, nom: string, retour: Retour, autre?: LancementDePartie['reprise']) => {
     const ouvrir = (lancement: LancementDePartie) => { ouvrirLaSeance(contexte, section, lancement, retour, SORTIES.carte); };
@@ -128,7 +128,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     });
   };
   return {
-    jeu: projet, garde, reglesEnScene, depuisLaCarte,
+    jeu: projet, garde, depuisLaCarte,
     lancer: (section: HTMLElement, depart: string | undefined, reprise: ReturnType<PartieDeCampagne['sauver']> | null, retour: Retour, sortie: Sortie = SORTIES.titre) => { ouvrirLaSeance(contexte, section, reprise ? { depart, reprise } : { depart, graine: graine() }, retour, sortie); },
     /** Ouvre sous `section` la partie `lancement` d'un joueur à la table `table`. MyEdO/game#5325 */
     enLigne: (section: HTMLElement, lancement: LancementDePartie, table: TableDeLaSession) => ouvrirLaSeance(contexte, section, lancement, () => {}, SORTIES.enLigne, table),

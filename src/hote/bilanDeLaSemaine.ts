@@ -196,7 +196,7 @@ function quartiersDe(entrees: readonly EntreeDuJournal[], s: Partie): BilanDeLaS
       ...[...parPorteur].map(([porteur, objets]) => t('ecran.bilan.recuPar', { objets: comptes(objets), nom: porteur })),
       ...siens.flatMap((x) => (x.sorte === 'jalon' && x.jalon.flux === 'corruption' && x.jalon.test === 'exposition' ? [t('ecran.bilan.expose', { nom: x.jalon.porteur.nom })] : [])),
     ];
-    return lignes.length || !argent ? [{ nom, lignes: lignes.length ? lignes : [t('ecran.bilan.rienDePris')] }] : [];
+    return lignes.length || !argent ? [{ nom, lignes: lignes.length ? lignes : [t('ecran.bilan.rienDePris', { temps: tempsDuTour(s) })] }] : [];
   });
 }
 
@@ -263,9 +263,16 @@ export interface SemaineQuiPasse { titre: string; jour: string; dits: string[] }
 /** Combien de nouvelles se lisent pendant que la semaine se joue. */
 const NOUVELLES_QUI_PASSENT = 5;
 
-/** La semaine que le monde de `s` joue. PUR. */
+/** Le tour de campagne de `s` dure une semaine, et non une journée. MyEdO/game#7801 */
+export const tourDUneSemaine = (s: Partie): boolean => typeof s.reglageDuTour?.duree === 'object';
+
+const SEMAINE = 'semaine';
+/** Le temps que prend un tour de `s`, comme l'écran le nomme. */
+export const tempsDuTour = (s: Partie): string => (s.tourDeCampagne && !tourDUneSemaine(s) ? 'journée' : SEMAINE);
+
+/** La semaine, ou la journée, que le monde de `s` joue. PUR. */
 export const semaineQuiPasse = (s: Partie): SemaineQuiPasse => ({
-  titre: t('ecran.cite.passe'), jour: jourDit(s.gameTime),
+  titre: t('ecran.cite.passe', { temps: s.interlude ? SEMAINE : tempsDuTour(s) }), jour: jourDit(s.gameTime),
   dits: nouvellesDe(s, semaineAuJournal(s, false).entrees.filter((e) => !e.ailleurs && seLitAuSiege(e, s)))(false).slice(-NOUVELLES_QUI_PASSENT),
 });
 
