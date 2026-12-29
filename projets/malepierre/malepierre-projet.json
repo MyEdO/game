@@ -128352,7 +128352,7 @@
      "id": "pierre"
     },
     "pilier": {
-     "id": "pilier"
+     "id": "pieux"
     }
    },
    "roofDefaults": {
@@ -128383,76 +128383,13 @@
       "terre-corrompue",
       "sol",
       "sol",
-      "sol",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "sol",
-      "sol",
-      "sol",
-      "sol",
-      "sol",
-      "sol",
-      "sol",
-      "cendre",
-      "cendre",
-      "cendre",
-      "cendre",
-      "plancher",
-      "sol",
-      "plancher",
-      "plancher",
-      "plancher",
-      "sol",
-      "plancher",
-      "plancher",
-      "plancher",
-      "plancher",
-      "plancher",
-      "sol",
-      "sol",
-      "sol",
-      "pave",
-      "terre-corrompue",
-      "terre-corrompue",
-      "terre-corrompue",
-      "terre-corrompue",
-      "pave",
-      "pave",
-      "sol",
-      "sol",
-      "sol",
-      "sol",
-      "sol",
-      "sol",
-      "sol",
-      "cendre",
-      "cendre",
-      "terre-corrompue",
-      "cendre",
-      "cendre",
-      "plancher",
-      "plancher",
-      "plancher",
-      "plancher",
-      "dalle",
-      "plancher",
-      "cendre",
-      "sol",
-      "plancher",
-      "plancher",
       "dalle",
       "dalle",
       "dalle",
       "dalle",
-      "plancher",
-      "plancher",
-      "plancher",
-      "terre-corrompue",
+      "dalle",
+      "dalle",
+      "dalle",
       "dalle",
       "sol",
       "sol",
@@ -128465,93 +128402,156 @@
       "cendre",
       "cendre",
       "cendre",
-      "dalle",
-      "dalle",
-      "dalle",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "dalle",
+      "plancher",
+      "sol",
       "plancher",
       "plancher",
       "plancher",
-      "cendre",
+      "sol",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "sol",
+      "sol",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
       "dalle",
       "sol",
-      "cendre",
-      "cendre",
-      "cendre",
+      "sol",
+      "sol",
+      "sol",
       "sol",
       "sol",
       "sol",
       "cendre",
       "cendre",
-      "cendre",
-      "pave",
-      "pave",
-      "terre-corrompue",
-      "sol",
-      "terre-corrompue",
-      "cendre",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
       "terre-corrompue",
       "cendre",
       "cendre",
-      "dalle",
-      "dalle",
-      "dalle",
-      "terre-corrompue",
-      "terre-corrompue",
-      "cendre",
-      "dalle",
-      "terre-corrompue",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
       "plancher",
       "plancher",
       "plancher",
+      "plancher",
+      "dalle",
+      "plancher",
       "cendre",
-      "cendre",
-      "pave",
-      "pave",
-      "cendre",
-      "terre-corrompue",
       "sol",
       "plancher",
       "plancher",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "dalle",
+      "dalle",
+      "dalle",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "cendre",
+      "cendre",
+      "sol",
+      "sol",
+      "sol",
+      "cendre",
+      "cendre",
+      "cendre",
+      "pave",
+      "pave",
+      "terre-corrompue",
+      "sol",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "dalle",
       "plancher",
+      "plancher",
+      "plancher",
+      "pave-de-ville",
+      "terre-corrompue",
+      "cendre",
+      "cendre",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
       "pave",
       "pave",
+      "pave",
+      "plancher",
+      "plancher",
+      "plancher",
+      "cendre",
+      "cendre",
+      "pave",
+      "pave",
+      "cendre",
+      "terre-corrompue",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
       "dalle",
-      "dalle",
+      "plancher",
+      "plancher",
+      "plancher",
+      "pave-de-ville",
       "sol",
       "cendre",
       "dalle",
-      "pave",
-      "dalle",
-      "pave",
-      "dalle",
-      "pave",
-      "dalle",
-      "terre-corrompue",
-      "dalle",
-      "dalle",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
       "dalle",
       "pave",
       "pave",
@@ -128564,26 +128564,26 @@
       "pave",
       "terre-corrompue",
       "pave",
-      "pave",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "dalle",
       "plancher",
       "plancher",
       "plancher",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
+      "pave-de-ville",
       "terre-corrompue",
       "cendre",
       "dalle",
       "dalle",
       "dalle",
-      "pave",
-      "dalle",
-      "pave",
-      "dalle",
-      "pave",
-      "pave",
-      "dalle",
+      "plancher",
+      "plancher",
+      "plancher",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
       "dalle",
       "dalle",
       "dalle",
@@ -128608,14 +128608,14 @@
       "dalle",
       "dalle",
       "dalle",
-      "pave",
-      "pave",
-      "dalle",
-      "pave",
       "dalle",
       "dalle",
-      "pave",
-      "pave",
+      "dalle",
+      "dalle",
+      "dalle",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
       "dalle",
       "dalle",
       "dalle",
@@ -128640,14 +128640,14 @@
       "pierre",
       "terre-corrompue",
       "dalle",
-      "pave",
-      "dalle",
-      "dalle",
-      "terre-corrompue",
-      "cendre",
-      "dalle",
-      "dalle",
-      "sol",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
       "pave",
       "dalle",
       "dalle",
@@ -128756,9 +128756,9 @@
       "cendre",
       "dalle",
       "dalle",
-      "pave",
-      "pave",
-      "pave",
+      "plancher",
+      "plancher",
+      "dalle",
       "dalle",
       "pierre",
       "terre-corrompue",
@@ -128788,9 +128788,9 @@
       "cendre",
       "cendre",
       "pave",
-      "pave",
-      "pave",
-      "pave",
+      "plancher",
+      "plancher",
+      "dalle",
       "dalle",
       "terre-corrompue",
       "terre-corrompue",
@@ -128820,9 +128820,9 @@
       "cendre",
       "cendre",
       "sol",
-      "pave",
-      "pave",
-      "pave",
+      "plancher",
+      "plancher",
+      "dalle",
       "pave",
       "terre-corrompue",
       "pierre",
@@ -128835,139 +128835,139 @@
       "dalle",
       "dalle",
       "dalle",
+      "pave-de-ville",
+      "plancher",
+      "plancher",
+      "dalle",
+      "pave-de-ville",
+      "terre-corrompue",
+      "terre-corrompue",
+      "dalle",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
       "pave",
       "pave",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "terre-corrompue",
+      "dalle",
+      "pave",
+      "pave",
+      "dalle",
+      "dalle",
+      "dalle",
+      "pave-de-ville",
+      "plancher",
+      "plancher",
+      "dalle",
+      "pave-de-ville",
+      "terre-corrompue",
+      "terre-corrompue",
+      "terre-corrompue",
+      "sol",
+      "plancher",
+      "terre-corrompue",
+      "plancher",
+      "plancher",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "pave",
+      "pave",
+      "dalle",
+      "dalle",
+      "dalle",
+      "pave-de-ville",
+      "dalle",
+      "plancher",
+      "pave-de-ville",
+      "pave-de-ville",
+      "dalle",
+      "dalle",
+      "dalle",
+      "sol",
+      "sol",
+      "sol",
+      "plancher",
+      "plancher",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
       "sol",
       "terre-corrompue",
+      "dalle",
+      "dalle",
+      "dalle",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "pave",
+      "pave",
+      "dalle",
+      "dalle",
+      "dalle",
+      "pave-de-ville",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "terre-corrompue",
+      "dalle",
+      "pave",
+      "plancher",
+      "plancher",
+      "plancher",
+      "sol",
+      "sol",
+      "sol",
+      "cendre",
       "cendre",
       "terre-corrompue",
-      "terre-corrompue",
-      "dalle",
-      "plancher",
-      "plancher",
-      "plancher",
-      "plancher",
-      "plancher",
-      "sol",
-      "sol",
-      "sol",
-      "sol",
-      "sol",
-      "pave",
-      "pave",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "terre-corrompue",
-      "dalle",
-      "pave",
-      "pave",
-      "dalle",
-      "dalle",
-      "dalle",
-      "pave",
-      "pave",
-      "terre-corrompue",
-      "terre-corrompue",
-      "terre-corrompue",
-      "terre-corrompue",
-      "terre-corrompue",
-      "terre-corrompue",
-      "sol",
-      "plancher",
-      "terre-corrompue",
-      "plancher",
-      "plancher",
-      "sol",
-      "sol",
-      "sol",
-      "sol",
-      "sol",
       "sol",
       "dalle",
       "dalle",
       "dalle",
       "dalle",
-      "dalle",
-      "dalle",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "dalle",
-      "dalle",
-      "dalle",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "sol",
-      "sol",
-      "sol",
-      "plancher",
-      "plancher",
-      "sol",
-      "sol",
-      "sol",
-      "sol",
-      "sol",
-      "sol",
-      "terre-corrompue",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "dalle",
-      "dalle",
-      "dalle",
-      "dalle",
-      "plancher",
-      "plancher",
-      "plancher",
-      "pave",
-      "dalle",
-      "dalle",
-      "dalle",
-      "terre-corrompue",
-      "dalle",
-      "pave",
-      "plancher",
-      "plancher",
-      "plancher",
-      "sol",
-      "sol",
-      "sol",
-      "cendre",
-      "cendre",
-      "terre-corrompue",
-      "sol",
-      "dalle",
-      "dalle",
-      "dalle",
-      "pave",
-      "pave",
-      "pave",
-      "pave",
-      "cendre",
       "dalle",
       "dalle",
       "dalle",
       "cendre",
-      "plancher",
-      "plancher",
-      "plancher",
-      "pave",
+      "dalle",
+      "dalle",
+      "dalle",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
+      "pave-de-ville",
       "dalle",
       "sol",
       "terre-corrompue",
@@ -129217,6 +129217,11 @@
       0,
       0,
       0,
+      4,
+      4,
+      4,
+      4,
+      4,
       0,
       0,
       0,
@@ -129236,6 +129241,7 @@
       0,
       0,
       0,
+      4,
       0,
       0,
       0,
@@ -129267,6 +129273,7 @@
       0,
       0,
       0,
+      4,
       0,
       0,
       0,
@@ -129298,6 +129305,7 @@
       0,
       0,
       0,
+      2,
       0,
       0,
       0,
@@ -129305,16 +129313,8 @@
       0,
       0,
       0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
+      4,
+      4,
       0,
       0,
       0,
@@ -129345,11 +129345,11 @@
       0.9,
       0.9,
       0,
-      0,
-      0,
-      0,
-      0,
-      0,
+      4,
+      4,
+      3,
+      2,
+      1,
       0,
       0,
       0,
@@ -129377,7 +129377,7 @@
       0.45,
       0.45,
       0.3,
-      0,
+      2,
       0,
       0,
       0,
@@ -129496,7 +129496,7 @@
       0,
       0,
       0,
-      0,
+      4,
       0.9,
       0.45,
       0,
@@ -129528,7 +129528,7 @@
       0,
       0,
       0,
-      0,
+      4,
       0.9,
       0.3,
       0.3,
@@ -129560,7 +129560,7 @@
       0,
       0,
       0,
-      0,
+      2,
       0,
       0.3,
       0.45,
@@ -129576,7 +129576,7 @@
       0,
       0,
       0,
-      0,
+      4,
       0,
       0,
       0,
@@ -129608,6 +129608,7 @@
       0,
       0,
       0,
+      4,
       0,
       0,
       0,
@@ -129637,6 +129638,7 @@
       0,
       0,
       0,
+      4,
       0,
       0,
       0,
@@ -129668,6 +129670,9 @@
       0,
       0,
       0,
+      3,
+      2,
+      1,
       0,
       0,
       0,
@@ -129687,15 +129692,10 @@
       0,
       0,
       0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
+      4,
+      3,
+      2,
+      1,
       0,
       0,
       0,
@@ -129863,13 +129863,6 @@
       "vide",
       "vide",
       "vide",
-      "pierre",
-      "pierre",
-      "pierre",
-      "pierre",
-      "pierre",
-      "pierre",
-      "pierre",
       "vide",
       "vide",
       "vide",
@@ -129895,40 +129888,112 @@
       "vide",
       "vide",
       "vide",
-      "pierre",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "plancher",
+      "plancher",
+      "plancher",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
       "plancher",
       "plancher",
       "plancher",
       "plancher",
-      "pierre",
-      "pierre",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "pierre",
-      "plancher",
       "plancher",
       "vide",
       "vide",
@@ -129950,16 +130015,17 @@
       "vide",
       "vide",
       "vide",
+      "plancher",
+      "plancher",
+      "plancher",
+      "planches",
+      "planches",
       "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "pierre",
+      "planches",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
       "plancher",
       "vide",
       "vide",
@@ -130169,6 +130235,8 @@
       "vide",
       "vide",
       "vide",
+      "plancher",
+      "plancher",
       "vide",
       "vide",
       "vide",
@@ -130199,6 +130267,8 @@
       "vide",
       "vide",
       "vide",
+      "plancher",
+      "plancher",
       "vide",
       "vide",
       "vide",
@@ -130245,6 +130315,8 @@
       "vide",
       "vide",
       "vide",
+      "plancher",
+      "plancher",
       "vide",
       "vide",
       "vide",
@@ -130275,6 +130347,8 @@
       "vide",
       "vide",
       "vide",
+      "plancher",
+      "plancher",
       "vide",
       "vide",
       "vide",
@@ -130295,7 +130369,16 @@
       "vide",
       "vide",
       "vide",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "planches",
+      "planches",
       "vide",
+      "planches",
+      "planches",
+      "planches",
       "vide",
       "vide",
       "vide",
@@ -130318,93 +130401,10 @@
       "vide",
       "vide",
       "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
       "vide",
       "vide",
       "vide",
@@ -130601,13 +130601,6 @@
       0,
       0,
       0,
-      6,
-      6,
-      6,
-      6,
-      6,
-      5,
-      5,
       0,
       0,
       0,
@@ -130633,13 +130626,6 @@
       0,
       0,
       0,
-      6,
-      5,
-      5,
-      5,
-      5,
-      5,
-      5,
       0,
       0,
       0,
@@ -130665,9 +130651,6 @@
       0,
       0,
       0,
-      6,
-      5,
-      5,
       0,
       0,
       0,
@@ -130697,8 +130680,6 @@
       0,
       0,
       0,
-      6,
-      5,
       0,
       0,
       0,
@@ -130740,10 +130721,18 @@
       0,
       0,
       0,
+      4,
+      4,
+      4,
       0,
       0,
       0,
       0,
+      4,
+      4,
+      4,
+      4,
+      4,
       0,
       0,
       0,
@@ -130764,7 +130753,18 @@
       0,
       0,
       0,
+      4,
+      4,
+      4,
+      4,
+      4,
       0,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
       0,
       0,
       0,
@@ -130973,6 +130973,8 @@
       0,
       0,
       0,
+      4,
+      4,
       0,
       0,
       0,
@@ -131003,6 +131005,8 @@
       0,
       0,
       0,
+      4,
+      4,
       0,
       0,
       0,
@@ -131049,6 +131053,8 @@
       0,
       0,
       0,
+      4,
+      4,
       0,
       0,
       0,
@@ -131079,6 +131085,8 @@
       0,
       0,
       0,
+      4,
+      4,
       0,
       0,
       0,
@@ -131099,7 +131107,16 @@
       0,
       0,
       0,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
       0,
+      4,
+      4,
+      4,
       0,
       0,
       0,
@@ -131122,27 +131139,10 @@
       0,
       0,
       0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
+      4,
+      4,
+      4,
+      4,
       0,
       0,
       0,
@@ -131375,8 +131375,71 @@
       "vide",
       "vide",
       "vide",
-      "plancher",
-      "plancher",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
       "vide",
       "vide",
       "vide",
@@ -131408,71 +131471,8 @@
       "vide",
       "vide",
       "plancher",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
-      "vide",
+      "plancher",
+      "plancher",
       "vide",
       "vide",
       "vide",
@@ -132113,8 +132113,6 @@
       0,
       0,
       0,
-      9,
-      9,
       0,
       0,
       0,
@@ -132145,7 +132143,6 @@
       0,
       0,
       0,
-      9,
       0,
       0,
       0,
@@ -132211,6 +132208,9 @@
       0,
       0,
       0,
+      8,
+      8,
+      8,
       0,
       0,
       0,
@@ -132802,147 +132802,6 @@
     }
    ],
    "walls": [
-    {
-     "x": 7,
-     "y": 5,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 8,
-     "y": 5,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 9,
-     "y": 5,
-     "side": "N",
-     "structure": "mur-en-pierre",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 7,
-     "y": 8,
-     "side": "N",
-     "structure": "mur-en-pierre",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 8,
-     "y": 8,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 9,
-     "y": 8,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 6,
-     "y": 5,
-     "side": "E",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 6,
-     "y": 6,
-     "side": "E",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 6,
-     "y": 7,
-     "side": "E",
-     "structure": "mur-en-pierre",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 9,
-     "y": 5,
-     "side": "E",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 9,
-     "y": 6,
-     "side": "E",
-     "structure": "mur-en-pierre",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 9,
-     "y": 7,
-     "side": "E",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 22,
-     "y": 17,
-     "side": "N",
-     "structure": "mur-a-ossature-en-bois",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 23,
-     "y": 17,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 24,
-     "y": 17,
-     "side": "N",
-     "structure": "mur-a-ossature-en-bois",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 22,
-     "y": 19,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 23,
-     "y": 19,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 24,
-     "y": 19,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 21,
-     "y": 17,
-     "side": "E",
-     "structure": "mur-a-ossature-en-bois",
-     "appearance": "mur-enduit"
-    },
-    {
-     "x": 21,
-     "y": 18,
-     "side": "E",
-     "structure": "mur-a-ossature-en-bois",
-     "appearance": "mur-enduit"
-    },
-    {
-     "x": 24,
-     "y": 17,
-     "side": "E",
-     "structure": "mur-a-ossature-en-bois",
-     "appearance": "mur-enduit"
-    },
-    {
-     "x": 24,
-     "y": 18,
-     "side": "E",
-     "appearance": "mur-en-pierre"
-    },
     {
      "x": 3,
      "y": 1,
@@ -133843,102 +133702,21 @@
      "appearance": "mur-en-pierre"
     },
     {
-     "x": 18,
-     "y": 0,
-     "side": "N",
+     "x": 16,
+     "y": 4,
+     "side": "E",
      "appearance": "mur-en-pierre"
     },
     {
-     "x": 19,
-     "y": 0,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 20,
-     "y": 0,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 21,
-     "y": 0,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 22,
-     "y": 0,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 19,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 20,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre",
-     "window": true
-    },
-    {
-     "x": 21,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 22,
-     "y": 1,
-     "side": "N",
-     "appearance": "mur-en-pierre",
-     "window": true
-    },
-    {
-     "x": 17,
-     "y": 0,
+     "x": 16,
+     "y": 5,
      "side": "E",
      "appearance": "mur-en-pierre"
     },
     {
      "x": 17,
-     "y": 1,
-     "side": "E",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 17,
-     "y": 2,
-     "side": "E",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 17,
-     "y": 3,
-     "side": "E",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 18,
-     "y": 1,
-     "side": "E",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 18,
-     "y": 2,
-     "side": "E",
-     "appearance": "mur-en-pierre",
-     "window": true
-    },
-    {
-     "x": 18,
-     "y": 3,
-     "side": "E",
+     "y": 4,
+     "side": "N",
      "appearance": "mur-en-pierre"
     },
     {
@@ -133948,217 +133726,477 @@
      "appearance": "mur-en-pierre"
     },
     {
+     "x": 19,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 20,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 21,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 21,
+     "y": 4,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 21,
+     "y": 5,
+     "side": "E",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 21,
+     "y": 4,
+     "side": "E",
+     "z": 1,
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 20,
+     "y": 5,
+     "side": "N",
+     "z": 2,
+     "climb": {
+      "kind": "ladder"
+     }
+    },
+    {
+     "x": 17,
+     "y": 9,
+     "side": "N",
+     "appearance": "mur-en-pierres-seches",
+     "climb": {
+      "kind": "surface"
+     }
+    },
+    {
+     "x": 17,
+     "y": 8,
+     "side": "N",
+     "appearance": "mur-en-pierres-seches",
+     "climb": {
+      "kind": "surface"
+     }
+    },
+    {
+     "x": 9,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 10,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 11,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 4,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 8,
+     "y": 4,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 8,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 8,
+     "y": 6,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 4,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 4,
+     "side": "N",
+     "z": 1,
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 10,
+     "y": 4,
+     "side": "N",
+     "z": 1,
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 11,
+     "y": 4,
+     "side": "N",
+     "z": 1,
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 8,
+     "y": 4,
+     "side": "E",
+     "z": 1,
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 8,
+     "y": 5,
+     "side": "E",
+     "z": 1,
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 7,
+     "side": "N",
+     "appearance": "mur-en-pierres-seches",
+     "climb": {
+      "kind": "surface"
+     }
+    },
+    {
+     "x": 9,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierres-seches",
+     "climb": {
+      "kind": "surface"
+     }
+    },
+    {
+     "x": 11,
+     "y": 6,
+     "side": "N",
+     "z": 1,
+     "climb": {
+      "kind": "ladder"
+     }
+    },
+    {
+     "x": 6,
+     "y": 12,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 7,
+     "y": 12,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 8,
+     "y": 12,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 5,
+     "y": 12,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 5,
+     "y": 14,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 5,
+     "y": 13,
+     "side": "E",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 8,
+     "y": 12,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 6,
+     "y": 12,
+     "side": "N",
+     "z": 1,
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 7,
+     "y": 12,
+     "side": "N",
+     "z": 1,
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 5,
+     "y": 12,
+     "side": "E",
+     "z": 1,
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 6,
+     "y": 14,
+     "side": "N",
+     "z": 1,
+     "climb": {
+      "kind": "ladder"
+     }
+    },
+    {
+     "x": 8,
+     "y": 15,
+     "side": "N",
+     "appearance": "mur-en-pierres-seches",
+     "climb": {
+      "kind": "surface"
+     }
+    },
+    {
+     "x": 8,
+     "y": 14,
+     "side": "N",
+     "appearance": "mur-en-pierres-seches",
+     "climb": {
+      "kind": "surface"
+     }
+    },
+    {
+     "x": 12,
+     "y": 16,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 13,
+     "y": 16,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 14,
+     "y": 16,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 15,
+     "y": 16,
+     "side": "N",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 11,
+     "y": 16,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 11,
+     "y": 17,
+     "side": "E",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 12,
+     "y": 16,
+     "side": "N",
+     "z": 1,
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 11,
+     "y": 16,
+     "side": "E",
+     "z": 1,
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 11,
+     "y": 17,
+     "side": "E",
+     "z": 1,
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 22,
+     "y": 14,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
      "x": 23,
-     "y": 0,
+     "y": 14,
      "side": "N",
      "appearance": "mur-en-pierre"
     },
     {
      "x": 24,
-     "y": 0,
+     "y": 14,
      "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 21,
+     "y": 14,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 21,
+     "y": 15,
+     "side": "E",
      "appearance": "mur-en-pierre"
     },
     {
      "x": 22,
-     "y": 0,
-     "side": "E",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 22,
-     "y": 1,
-     "side": "E",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 24,
-     "y": 0,
-     "side": "E",
-     "appearance": "mur-en-pierre",
-     "window": true
-    },
-    {
-     "x": 24,
-     "y": 1,
-     "side": "E",
-     "appearance": "mur-en-pierre",
-     "window": true
-    },
-    {
-     "x": 23,
-     "y": 2,
-     "side": "N",
-     "appearance": "mur-en-pierre",
-     "window": true
-    },
-    {
-     "x": 24,
-     "y": 2,
-     "side": "N",
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 23,
-     "y": 0,
-     "side": "N",
-     "z": 1,
-     "appearance": "mur-en-pierre"
-    },
-    {
-     "x": 24,
-     "y": 0,
+     "y": 14,
      "side": "N",
      "z": 1,
      "appearance": "mur-en-pierre"
     },
     {
      "x": 23,
-     "y": 2,
+     "y": 14,
      "side": "N",
-     "z": 1,
-     "appearance": "mur-en-pierre",
-     "window": true
-    },
-    {
-     "x": 24,
-     "y": 2,
-     "side": "N",
-     "z": 1,
-     "appearance": "mur-en-pierre",
-     "window": true
-    },
-    {
-     "x": 22,
-     "y": 0,
-     "side": "E",
      "z": 1,
      "appearance": "mur-en-pierre"
     },
     {
-     "x": 22,
-     "y": 1,
+     "x": 21,
+     "y": 14,
      "side": "E",
      "z": 1,
      "appearance": "mur-en-pierre"
     },
     {
      "x": 24,
-     "y": 0,
+     "y": 14,
      "side": "E",
-     "z": 1,
-     "appearance": "mur-en-pierre",
-     "window": true
+     "appearance": "mur-en-pierres-seches",
+     "climb": {
+      "kind": "surface"
+     }
     },
     {
-     "x": 24,
-     "y": 1,
+     "x": 21,
+     "y": 6,
      "side": "E",
-     "z": 1,
-     "appearance": "mur-en-pierre",
-     "window": true
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 21,
+     "y": 7,
+     "side": "N",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 5,
+     "side": "E",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 6,
+     "side": "E",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 12,
+     "y": 7,
+     "side": "N",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 11,
+     "y": 7,
+     "side": "N",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 10,
+     "y": 7,
+     "side": "N",
+     "structure": "mur-en-pierre",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 6,
+     "y": 15,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 7,
+     "y": 15,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 15,
+     "y": 16,
+     "side": "E",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 15,
+     "y": 17,
+     "side": "E",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
+    },
+    {
+     "x": 15,
+     "y": 18,
+     "side": "N",
+     "structure": "mur-a-ossature-en-bois",
+     "appearance": "mur-a-ossature-en-bois"
     }
    ],
    "entities": [
-    {
-     "id": "bloc-de-malepierre-1",
-     "kind": "prop",
-     "decor": {
-      "id": "bloc-de-malepierre"
-     },
-     "pos": {
-      "x": 21,
-      "y": 3
-     }
-    },
-    {
-     "id": "bloc-de-malepierre-2",
-     "kind": "prop",
-     "decor": {
-      "id": "bloc-de-malepierre"
-     },
-     "pos": {
-      "x": 22,
-      "y": 2
-     }
-    },
-    {
-     "id": "escalier-bois-1",
-     "kind": "prop",
-     "decor": {
-      "id": "escalier-bois"
-     },
-     "pos": {
-      "x": 19,
-      "y": 3
-     }
-    },
-    {
-     "id": "pilotis-1",
-     "kind": "prop",
-     "decor": {
-      "id": "pilotis"
-     },
-     "pos": {
-      "x": 20,
-      "y": 3
-     }
-    },
-    {
-     "id": "pilotis-2",
-     "kind": "prop",
-     "decor": {
-      "id": "pilotis"
-     },
-     "pos": {
-      "x": 22,
-      "y": 1
-     }
-    },
-    {
-     "id": "racines-tentacules-1",
-     "kind": "prop",
-     "decor": {
-      "id": "racines-tentacules"
-     },
-     "pos": {
-      "x": 20,
-      "y": 4
-     }
-    },
-    {
-     "id": "gravats-1",
-     "kind": "prop",
-     "decor": {
-      "id": "gravats"
-     },
-     "pos": {
-      "x": 21,
-      "y": 4
-     }
-    },
-    {
-     "id": "gravats-2",
-     "kind": "prop",
-     "decor": {
-      "id": "gravats"
-     },
-     "pos": {
-      "x": 22,
-      "y": 4
-     }
-    },
-    {
-     "id": "tronc-couche-1",
-     "kind": "prop",
-     "decor": {
-      "id": "tronc-couche"
-     },
-     "pos": {
-      "x": 20,
-      "y": 2
-     }
-    },
     {
      "id": "cadran-d-horloge-1",
      "kind": "prop",
@@ -134168,76 +134206,6 @@
      "pos": {
       "x": 12,
       "y": 10
-     }
-    },
-    {
-     "id": "engrenage-geant-1",
-     "kind": "prop",
-     "decor": {
-      "id": "engrenage-geant"
-     },
-     "pos": {
-      "x": 8,
-      "y": 13
-     },
-     "facing": "E"
-    },
-    {
-     "id": "engrenage-geant-2",
-     "kind": "prop",
-     "decor": {
-      "id": "engrenage-geant"
-     },
-     "pos": {
-      "x": 21,
-      "y": 12
-     },
-     "facing": "E"
-    },
-    {
-     "id": "engrenage-geant-3",
-     "kind": "prop",
-     "decor": {
-      "id": "engrenage-geant"
-     },
-     "pos": {
-      "x": 16,
-      "y": 16
-     },
-     "facing": "S"
-    },
-    {
-     "id": "engrenage-geant-4",
-     "kind": "prop",
-     "decor": {
-      "id": "engrenage-geant"
-     },
-     "pos": {
-      "x": 11,
-      "y": 6
-     },
-     "facing": "S"
-    },
-    {
-     "id": "cloche-tombee-1",
-     "kind": "prop",
-     "decor": {
-      "id": "cloche-tombee"
-     },
-     "pos": {
-      "x": 18,
-      "y": 8
-     }
-    },
-    {
-     "id": "roue-dentee-1",
-     "kind": "prop",
-     "decor": {
-      "id": "roue-dentee"
-     },
-     "pos": {
-      "x": 19,
-      "y": 9
      }
     },
     {
@@ -134252,17 +134220,6 @@
      }
     },
     {
-     "id": "bloc-de-malepierre-3",
-     "kind": "prop",
-     "decor": {
-      "id": "bloc-de-malepierre"
-     },
-     "pos": {
-      "x": 18,
-      "y": 14
-     }
-    },
-    {
      "id": "bloc-de-malepierre-4",
      "kind": "prop",
      "decor": {
@@ -134270,17 +134227,6 @@
      },
      "pos": {
       "x": 9,
-      "y": 8
-     }
-    },
-    {
-     "id": "gravats-3",
-     "kind": "prop",
-     "decor": {
-      "id": "gravats"
-     },
-     "pos": {
-      "x": 22,
       "y": 8
      }
     },
@@ -134307,28 +134253,6 @@
      }
     },
     {
-     "id": "gravats-6",
-     "kind": "prop",
-     "decor": {
-      "id": "gravats"
-     },
-     "pos": {
-      "x": 19,
-      "y": 16
-     }
-    },
-    {
-     "id": "gravats-7",
-     "kind": "prop",
-     "decor": {
-      "id": "gravats"
-     },
-     "pos": {
-      "x": 12,
-      "y": 17
-     }
-    },
-    {
      "id": "gravats-8",
      "kind": "prop",
      "decor": {
@@ -134351,39 +134275,6 @@
      }
     },
     {
-     "id": "excroissance-de-chair-1",
-     "kind": "prop",
-     "decor": {
-      "id": "excroissance-de-chair"
-     },
-     "pos": {
-      "x": 19,
-      "y": 6
-     }
-    },
-    {
-     "id": "excroissance-de-chair-2",
-     "kind": "prop",
-     "decor": {
-      "id": "excroissance-de-chair"
-     },
-     "pos": {
-      "x": 7,
-      "y": 15
-     }
-    },
-    {
-     "id": "excroissance-de-chair-3",
-     "kind": "prop",
-     "decor": {
-      "id": "excroissance-de-chair"
-     },
-     "pos": {
-      "x": 20,
-      "y": 17
-     }
-    },
-    {
      "id": "statue-de-sorcier-1",
      "kind": "prop",
      "decor": {
@@ -134395,28 +134286,6 @@
      }
     },
     {
-     "id": "ronces-noires-1",
-     "kind": "prop",
-     "decor": {
-      "id": "ronces-noires"
-     },
-     "pos": {
-      "x": 24,
-      "y": 6
-     }
-    },
-    {
-     "id": "ronces-noires-2",
-     "kind": "prop",
-     "decor": {
-      "id": "ronces-noires"
-     },
-     "pos": {
-      "x": 11,
-      "y": 4
-     }
-    },
-    {
      "id": "ronces-noires-3",
      "kind": "prop",
      "decor": {
@@ -134425,39 +134294,6 @@
      "pos": {
       "x": 23,
       "y": 13
-     }
-    },
-    {
-     "id": "racines-tentacules-2",
-     "kind": "prop",
-     "decor": {
-      "id": "racines-tentacules"
-     },
-     "pos": {
-      "x": 21,
-      "y": 5
-     }
-    },
-    {
-     "id": "racines-tentacules-3",
-     "kind": "prop",
-     "decor": {
-      "id": "racines-tentacules"
-     },
-     "pos": {
-      "x": 19,
-      "y": 5
-     }
-    },
-    {
-     "id": "gargouille-1",
-     "kind": "prop",
-     "decor": {
-      "id": "gargouille"
-     },
-     "pos": {
-      "x": 24,
-      "y": 10
      }
     },
     {
@@ -134483,17 +134319,6 @@
      }
     },
     {
-     "id": "charnier-3",
-     "kind": "prop",
-     "decor": {
-      "id": "charnier"
-     },
-     "pos": {
-      "x": 14,
-      "y": 17
-     }
-    },
-    {
      "id": "barricade-de-fortune-1",
      "kind": "prop",
      "decor": {
@@ -134502,18 +134327,6 @@
      "pos": {
       "x": 9,
       "y": 15
-     },
-     "facing": "E"
-    },
-    {
-     "id": "barricade-de-fortune-2",
-     "kind": "prop",
-     "decor": {
-      "id": "barricade-de-fortune"
-     },
-     "pos": {
-      "x": 23,
-      "y": 10
      },
      "facing": "E"
     },
@@ -134592,39 +134405,6 @@
      }
     },
     {
-     "id": "fissure-de-malepierre-1",
-     "kind": "prop",
-     "decor": {
-      "id": "fissure-de-malepierre"
-     },
-     "pos": {
-      "x": 20,
-      "y": 6
-     }
-    },
-    {
-     "id": "fissure-de-malepierre-2",
-     "kind": "prop",
-     "decor": {
-      "id": "fissure-de-malepierre"
-     },
-     "pos": {
-      "x": 20,
-      "y": 8
-     }
-    },
-    {
-     "id": "fissure-de-malepierre-3",
-     "kind": "prop",
-     "decor": {
-      "id": "fissure-de-malepierre"
-     },
-     "pos": {
-      "x": 20,
-      "y": 12
-     }
-    },
-    {
      "id": "fissure-de-malepierre-4",
      "kind": "prop",
      "decor": {
@@ -134658,39 +134438,6 @@
      }
     },
     {
-     "id": "fissure-de-malepierre-7",
-     "kind": "prop",
-     "decor": {
-      "id": "fissure-de-malepierre"
-     },
-     "pos": {
-      "x": 18,
-      "y": 7
-     }
-    },
-    {
-     "id": "fissure-de-malepierre-8",
-     "kind": "prop",
-     "decor": {
-      "id": "fissure-de-malepierre"
-     },
-     "pos": {
-      "x": 8,
-      "y": 14
-     }
-    },
-    {
-     "id": "fissure-de-malepierre-9",
-     "kind": "prop",
-     "decor": {
-      "id": "fissure-de-malepierre"
-     },
-     "pos": {
-      "x": 23,
-      "y": 11
-     }
-    },
-    {
      "id": "fissure-de-malepierre-10",
      "kind": "prop",
      "decor": {
@@ -134699,28 +134446,6 @@
      "pos": {
       "x": 24,
       "y": 13
-     }
-    },
-    {
-     "id": "fissure-de-malepierre-11",
-     "kind": "prop",
-     "decor": {
-      "id": "fissure-de-malepierre"
-     },
-     "pos": {
-      "x": 25,
-      "y": 17
-     }
-    },
-    {
-     "id": "fissure-de-malepierre-12",
-     "kind": "prop",
-     "decor": {
-      "id": "fissure-de-malepierre"
-     },
-     "pos": {
-      "x": 17,
-      "y": 6
      }
     },
     {
@@ -134746,17 +134471,6 @@
      }
     },
     {
-     "id": "fissure-de-malepierre-15",
-     "kind": "prop",
-     "decor": {
-      "id": "fissure-de-malepierre"
-     },
-     "pos": {
-      "x": 7,
-      "y": 11
-     }
-    },
-    {
      "id": "fissure-de-malepierre-16",
      "kind": "prop",
      "decor": {
@@ -134765,17 +134479,6 @@
      "pos": {
       "x": 23,
       "y": 9
-     }
-    },
-    {
-     "id": "fissure-de-malepierre-17",
-     "kind": "prop",
-     "decor": {
-      "id": "fissure-de-malepierre"
-     },
-     "pos": {
-      "x": 24,
-      "y": 11
      }
     },
     {
@@ -134809,28 +134512,6 @@
      "pos": {
       "x": 19,
       "y": 13
-     }
-    },
-    {
-     "id": "fissure-de-malepierre-21",
-     "kind": "prop",
-     "decor": {
-      "id": "fissure-de-malepierre"
-     },
-     "pos": {
-      "x": 22,
-      "y": 15
-     }
-    },
-    {
-     "id": "fissure-de-malepierre-22",
-     "kind": "prop",
-     "decor": {
-      "id": "fissure-de-malepierre"
-     },
-     "pos": {
-      "x": 15,
-      "y": 17
      }
     },
     {
@@ -134911,17 +134592,6 @@
      }
     },
     {
-     "id": "fissure-de-malepierre-30",
-     "kind": "prop",
-     "decor": {
-      "id": "fissure-de-malepierre"
-     },
-     "pos": {
-      "x": 13,
-      "y": 5
-     }
-    },
-    {
      "id": "fissure-de-malepierre-31",
      "kind": "prop",
      "decor": {
@@ -134944,61 +134614,6 @@
      }
     },
     {
-     "id": "fissure-de-malepierre-33",
-     "kind": "prop",
-     "decor": {
-      "id": "fissure-de-malepierre"
-     },
-     "pos": {
-      "x": 20,
-      "y": 7
-     }
-    },
-    {
-     "id": "eclats-de-malepierre-1",
-     "kind": "prop",
-     "decor": {
-      "id": "eclats-de-malepierre"
-     },
-     "pos": {
-      "x": 20,
-      "y": 9
-     }
-    },
-    {
-     "id": "eclats-de-malepierre-2",
-     "kind": "prop",
-     "decor": {
-      "id": "eclats-de-malepierre"
-     },
-     "pos": {
-      "x": 25,
-      "y": 16
-     }
-    },
-    {
-     "id": "eclats-de-malepierre-3",
-     "kind": "prop",
-     "decor": {
-      "id": "eclats-de-malepierre"
-     },
-     "pos": {
-      "x": 22,
-      "y": 14
-     }
-    },
-    {
-     "id": "eclats-de-malepierre-4",
-     "kind": "prop",
-     "decor": {
-      "id": "eclats-de-malepierre"
-     },
-     "pos": {
-      "x": 24,
-      "y": 7
-     }
-    },
-    {
      "id": "eclats-de-malepierre-5",
      "kind": "prop",
      "decor": {
@@ -135010,17 +134625,6 @@
      }
     },
     {
-     "id": "eclats-de-malepierre-6",
-     "kind": "prop",
-     "decor": {
-      "id": "eclats-de-malepierre"
-     },
-     "pos": {
-      "x": 6,
-      "y": 13
-     }
-    },
-    {
      "id": "eclats-de-malepierre-7",
      "kind": "prop",
      "decor": {
@@ -135029,17 +134633,6 @@
      "pos": {
       "x": 7,
       "y": 19
-     }
-    },
-    {
-     "id": "eclats-de-malepierre-8",
-     "kind": "prop",
-     "decor": {
-      "id": "eclats-de-malepierre"
-     },
-     "pos": {
-      "x": 22,
-      "y": 5
      }
     },
     {
@@ -135062,28 +134655,6 @@
      "pos": {
       "x": 8,
       "y": 10
-     }
-    },
-    {
-     "id": "eclats-de-malepierre-11",
-     "kind": "prop",
-     "decor": {
-      "id": "eclats-de-malepierre"
-     },
-     "pos": {
-      "x": 10,
-      "y": 6
-     }
-    },
-    {
-     "id": "eclats-de-malepierre-12",
-     "kind": "prop",
-     "decor": {
-      "id": "eclats-de-malepierre"
-     },
-     "pos": {
-      "x": 22,
-      "y": 17
      }
     },
     {
@@ -135142,17 +134713,6 @@
      }
     },
     {
-     "id": "champignons-luisants-2",
-     "kind": "prop",
-     "decor": {
-      "id": "champignons-luisants"
-     },
-     "pos": {
-      "x": 18,
-      "y": 5
-     }
-    },
-    {
      "id": "champignons-luisants-3",
      "kind": "prop",
      "decor": {
@@ -135175,17 +134735,6 @@
      }
     },
     {
-     "id": "champignons-luisants-5",
-     "kind": "prop",
-     "decor": {
-      "id": "champignons-luisants"
-     },
-     "pos": {
-      "x": 8,
-      "y": 5
-     }
-    },
-    {
      "id": "champignons-luisants-6",
      "kind": "prop",
      "decor": {
@@ -135194,17 +134743,6 @@
      "pos": {
       "x": 28,
       "y": 7
-     }
-    },
-    {
-     "id": "racines-tentacules-4",
-     "kind": "prop",
-     "decor": {
-      "id": "racines-tentacules"
-     },
-     "pos": {
-      "x": 18,
-      "y": 6
      }
     },
     {
@@ -135285,17 +134823,6 @@
      }
     },
     {
-     "id": "corbeaux-3",
-     "kind": "prop",
-     "decor": {
-      "id": "corbeaux"
-     },
-     "pos": {
-      "x": 15,
-      "y": 16
-     }
-    },
-    {
      "id": "corbeaux-4",
      "kind": "prop",
      "decor": {
@@ -135318,17 +134845,6 @@
      }
     },
     {
-     "id": "mare-empoisonnee-2",
-     "kind": "prop",
-     "decor": {
-      "id": "mare-empoisonnee"
-     },
-     "pos": {
-      "x": 25,
-      "y": 8
-     }
-    },
-    {
      "id": "mare-empoisonnee-3",
      "kind": "prop",
      "decor": {
@@ -135338,134 +134854,6 @@
       "x": 28,
       "y": 18
      }
-    },
-    {
-     "id": "engrenage-geant-haut-0",
-     "kind": "prop",
-     "decor": {
-      "id": "engrenage-geant"
-     },
-     "pos": {
-      "x": 21,
-      "y": 1
-     },
-     "z": 1,
-     "facing": "S"
-    },
-    {
-     "id": "roue-dentee-haut-1",
-     "kind": "prop",
-     "decor": {
-      "id": "roue-dentee"
-     },
-     "pos": {
-      "x": 19,
-      "y": 3
-     },
-     "z": 1,
-     "facing": "S"
-    },
-    {
-     "id": "roue-dentee-haut-2",
-     "kind": "prop",
-     "decor": {
-      "id": "roue-dentee"
-     },
-     "pos": {
-      "x": 19,
-      "y": 1
-     },
-     "z": 2,
-     "facing": "S"
-    },
-    {
-     "id": "tronc-couche-haut-3",
-     "kind": "prop",
-     "decor": {
-      "id": "tronc-couche"
-     },
-     "pos": {
-      "x": 20,
-      "y": 2
-     },
-     "z": 1,
-     "facing": "E"
-    },
-    {
-     "id": "angle-de-mur-303",
-     "kind": "prop",
-     "decor": {
-      "id": "angle-de-mur"
-     },
-     "pos": {
-      "x": 18,
-      "y": 0
-     },
-     "z": 1
-    },
-    {
-     "id": "pan-de-mur-gothique-170",
-     "kind": "prop",
-     "decor": {
-      "id": "pan-de-mur-gothique"
-     },
-     "pos": {
-      "x": 19,
-      "y": 0
-     },
-     "facing": "S",
-     "z": 1
-    },
-    {
-     "id": "pan-de-mur-gothique-220",
-     "kind": "prop",
-     "decor": {
-      "id": "pan-de-mur-gothique"
-     },
-     "pos": {
-      "x": 18,
-      "y": 1
-     },
-     "facing": "E",
-     "z": 1
-    },
-    {
-     "id": "pan-de-mur-gothique-brise-200",
-     "kind": "prop",
-     "decor": {
-      "id": "pan-de-mur-gothique-brise"
-     },
-     "pos": {
-      "x": 21,
-      "y": 0
-     },
-     "facing": "S",
-     "z": 1
-    },
-    {
-     "id": "souche-de-mur-134",
-     "kind": "prop",
-     "decor": {
-      "id": "souche-de-mur"
-     },
-     "pos": {
-      "x": 18,
-      "y": 3
-     },
-     "facing": "E",
-     "z": 1
-    },
-    {
-     "id": "souche-de-mur-135",
-     "kind": "prop",
-     "decor": {
-      "id": "souche-de-mur"
-     },
-     "pos": {
-      "x": 23,
-      "y": 3
-     },
-     "facing": "S"
     },
     {
      "id": "pan-de-mur-ecroule-440",
@@ -135480,16 +134868,354 @@
      "facing": "E"
     },
     {
-     "id": "pan-de-mur-ecroule-441",
+     "id": "pan-de-tour-d-horloge-1",
      "kind": "prop",
      "decor": {
-      "id": "pan-de-mur-ecroule"
+      "id": "pan-de-tour-d-horloge"
+     },
+     "pos": {
+      "x": 17,
+      "y": 3
+     },
+     "facing": "S"
+    },
+    {
+     "id": "engrenage-geant-1",
+     "kind": "prop",
+     "decor": {
+      "id": "engrenage-geant"
      },
      "pos": {
       "x": 23,
-      "y": 8
+      "y": 11
      },
      "facing": "S"
+    },
+    {
+     "id": "caisse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 21,
+      "y": 4
+     },
+     "z": 1
+    },
+    {
+     "id": "charpente-tombee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "charpente-tombee"
+     },
+     "pos": {
+      "x": 24,
+      "y": 8
+     }
+    },
+    {
+     "id": "tonneau-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "pos": {
+      "x": 6,
+      "y": 12
+     },
+     "z": 1
+    },
+    {
+     "id": "caisse-2",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 12,
+      "y": 16
+     },
+     "z": 1
+    },
+    {
+     "id": "caisse-3",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 22,
+      "y": 14
+     },
+     "z": 1
+    },
+    {
+     "id": "cloche-tombee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cloche-tombee"
+     },
+     "pos": {
+      "x": 19,
+      "y": 9
+     }
+    },
+    {
+     "id": "bloc-de-malepierre-1",
+     "kind": "prop",
+     "decor": {
+      "id": "bloc-de-malepierre"
+     },
+     "pos": {
+      "x": 18,
+      "y": 14
+     }
+    },
+    {
+     "id": "fissure-de-malepierre-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fissure-de-malepierre"
+     },
+     "pos": {
+      "x": 20,
+      "y": 6
+     }
+    },
+    {
+     "id": "fissure-de-malepierre-2",
+     "kind": "prop",
+     "decor": {
+      "id": "fissure-de-malepierre"
+     },
+     "pos": {
+      "x": 20,
+      "y": 8
+     }
+    },
+    {
+     "id": "fissure-de-malepierre-3",
+     "kind": "prop",
+     "decor": {
+      "id": "fissure-de-malepierre"
+     },
+     "pos": {
+      "x": 20,
+      "y": 12
+     }
+    },
+    {
+     "id": "fissure-de-malepierre-7",
+     "kind": "prop",
+     "decor": {
+      "id": "fissure-de-malepierre"
+     },
+     "pos": {
+      "x": 18,
+      "y": 8
+     }
+    },
+    {
+     "id": "fissure-de-malepierre-8",
+     "kind": "prop",
+     "decor": {
+      "id": "fissure-de-malepierre"
+     },
+     "pos": {
+      "x": 7,
+      "y": 14
+     }
+    },
+    {
+     "id": "fissure-de-malepierre-9",
+     "kind": "prop",
+     "decor": {
+      "id": "fissure-de-malepierre"
+     },
+     "pos": {
+      "x": 23,
+      "y": 10
+     }
+    },
+    {
+     "id": "fissure-de-malepierre-11",
+     "kind": "prop",
+     "decor": {
+      "id": "fissure-de-malepierre"
+     },
+     "pos": {
+      "x": 25,
+      "y": 17
+     }
+    },
+    {
+     "id": "fissure-de-malepierre-12",
+     "kind": "prop",
+     "decor": {
+      "id": "fissure-de-malepierre"
+     },
+     "pos": {
+      "x": 16,
+      "y": 6
+     }
+    },
+    {
+     "id": "fissure-de-malepierre-15",
+     "kind": "prop",
+     "decor": {
+      "id": "fissure-de-malepierre"
+     },
+     "pos": {
+      "x": 7,
+      "y": 11
+     }
+    },
+    {
+     "id": "fissure-de-malepierre-17",
+     "kind": "prop",
+     "decor": {
+      "id": "fissure-de-malepierre"
+     },
+     "pos": {
+      "x": 24,
+      "y": 11
+     }
+    },
+    {
+     "id": "fissure-de-malepierre-21",
+     "kind": "prop",
+     "decor": {
+      "id": "fissure-de-malepierre"
+     },
+     "pos": {
+      "x": 22,
+      "y": 15
+     },
+     "z": 1
+    },
+    {
+     "id": "fissure-de-malepierre-22",
+     "kind": "prop",
+     "decor": {
+      "id": "fissure-de-malepierre"
+     },
+     "pos": {
+      "x": 15,
+      "y": 17
+     },
+     "z": 1
+    },
+    {
+     "id": "fissure-de-malepierre-30",
+     "kind": "prop",
+     "decor": {
+      "id": "fissure-de-malepierre"
+     },
+     "pos": {
+      "x": 13,
+      "y": 5
+     },
+     "z": 1
+    },
+    {
+     "id": "fissure-de-malepierre-33",
+     "kind": "prop",
+     "decor": {
+      "id": "fissure-de-malepierre"
+     },
+     "pos": {
+      "x": 21,
+      "y": 7
+     }
+    },
+    {
+     "id": "eclats-de-malepierre-1",
+     "kind": "prop",
+     "decor": {
+      "id": "eclats-de-malepierre"
+     },
+     "pos": {
+      "x": 20,
+      "y": 9
+     }
+    },
+    {
+     "id": "eclats-de-malepierre-2",
+     "kind": "prop",
+     "decor": {
+      "id": "eclats-de-malepierre"
+     },
+     "pos": {
+      "x": 25,
+      "y": 16
+     }
+    },
+    {
+     "id": "eclats-de-malepierre-3",
+     "kind": "prop",
+     "decor": {
+      "id": "eclats-de-malepierre"
+     },
+     "pos": {
+      "x": 22,
+      "y": 13
+     }
+    },
+    {
+     "id": "eclats-de-malepierre-4",
+     "kind": "prop",
+     "decor": {
+      "id": "eclats-de-malepierre"
+     },
+     "pos": {
+      "x": 24,
+      "y": 7
+     }
+    },
+    {
+     "id": "eclats-de-malepierre-6",
+     "kind": "prop",
+     "decor": {
+      "id": "eclats-de-malepierre"
+     },
+     "pos": {
+      "x": 5,
+      "y": 13
+     }
+    },
+    {
+     "id": "eclats-de-malepierre-8",
+     "kind": "prop",
+     "decor": {
+      "id": "eclats-de-malepierre"
+     },
+     "pos": {
+      "x": 22,
+      "y": 5
+     }
+    },
+    {
+     "id": "eclats-de-malepierre-11",
+     "kind": "prop",
+     "decor": {
+      "id": "eclats-de-malepierre"
+     },
+     "pos": {
+      "x": 10,
+      "y": 6
+     }
+    },
+    {
+     "id": "eclats-de-malepierre-12",
+     "kind": "prop",
+     "decor": {
+      "id": "eclats-de-malepierre"
+     },
+     "pos": {
+      "x": 21,
+      "y": 17
+     }
     }
    ],
    "dialogues": [],
@@ -135505,15 +135231,6 @@
     }
    ],
    "flags": {
-    "__struct_down_9_5_N_0": true,
-    "__struct_down_7_8_N_0": true,
-    "__struct_down_6_7_E_0": true,
-    "__struct_down_9_6_E_0": true,
-    "__struct_down_22_17_N_0": true,
-    "__struct_down_24_17_N_0": true,
-    "__struct_down_21_17_E_0": true,
-    "__struct_down_21_18_E_0": true,
-    "__struct_down_24_17_E_0": true,
     "__struct_down_4_3_N_0": true,
     "__struct_down_7_3_N_0": true,
     "__struct_down_8_2_E_0": true,
@@ -135544,7 +135261,24 @@
     "__struct_down_23_20_N_0": true,
     "__struct_down_25_20_N_0": true,
     "__struct_down_21_21_E_0": true,
-    "__struct_down_26_20_E_0": true
+    "__struct_down_26_20_E_0": true,
+    "__struct_down_21_5_E_0": true,
+    "__struct_down_21_4_E_1": true,
+    "__struct_down_12_6_E_0": true,
+    "__struct_down_11_4_N_1": true,
+    "__struct_down_5_13_E_0": true,
+    "__struct_down_14_16_N_0": true,
+    "__struct_down_21_6_E_0": true,
+    "__struct_down_21_7_N_0": true,
+    "__struct_down_12_5_E_0": true,
+    "__struct_down_12_7_N_0": true,
+    "__struct_down_11_7_N_0": true,
+    "__struct_down_10_7_N_0": true,
+    "__struct_down_6_15_N_0": true,
+    "__struct_down_7_15_N_0": true,
+    "__struct_down_15_16_E_0": true,
+    "__struct_down_15_17_E_0": true,
+    "__struct_down_15_18_N_0": true
    },
    "entryPoints": {
     "adverse": {
@@ -135559,9 +135293,9 @@
      "area": {
       "kind": "rect",
       "x": 11,
-      "y": 8,
-      "w": 3,
-      "h": 3
+      "y": 11,
+      "w": 5,
+      "h": 4
      }
     },
     {
@@ -135569,30 +135303,8 @@
      "label": "La cloche tombée",
      "area": {
       "kind": "rect",
-      "x": 17,
-      "y": 7,
-      "w": 3,
-      "h": 3
-     }
-    },
-    {
-     "id": "lieu-breche",
-     "label": "La brèche",
-     "area": {
-      "kind": "rect",
-      "x": 15,
-      "y": 11,
-      "w": 3,
-      "h": 3
-     }
-    },
-    {
-     "id": "lieu-grand-engrenage",
-     "label": "Le grand engrenage",
-     "area": {
-      "kind": "rect",
-      "x": 20,
-      "y": 11,
+      "x": 18,
+      "y": 8,
       "w": 3,
       "h": 3
      }
@@ -135602,11 +135314,117 @@
      "label": "Les rouages du sud",
      "area": {
       "kind": "rect",
-      "x": 10,
-      "y": 15,
+      "x": 8,
+      "y": 16,
       "w": 3,
       "h": 3
      }
+    },
+    {
+     "id": "lieu-mecanisme",
+     "label": "Le mécanisme de l’horloge",
+     "area": {
+      "kind": "rect",
+      "x": 17,
+      "y": 4,
+      "w": 5,
+      "h": 2
+     },
+     "tiles": [
+      {
+       "x": 17,
+       "y": 4,
+       "z": 1
+      },
+      {
+       "x": 18,
+       "y": 4,
+       "z": 1
+      },
+      {
+       "x": 19,
+       "y": 4,
+       "z": 1
+      },
+      {
+       "x": 20,
+       "y": 4,
+       "z": 1
+      },
+      {
+       "x": 21,
+       "y": 4,
+       "z": 1
+      },
+      {
+       "x": 17,
+       "y": 5,
+       "z": 1
+      },
+      {
+       "x": 18,
+       "y": 5,
+       "z": 1
+      },
+      {
+       "x": 19,
+       "y": 5,
+       "z": 1
+      },
+      {
+       "x": 20,
+       "y": 5,
+       "z": 1
+      },
+      {
+       "x": 21,
+       "y": 5,
+       "z": 1
+      }
+     ]
+    },
+    {
+     "id": "lieu-chambre-du-guetteur",
+     "label": "La chambre du guetteur",
+     "area": {
+      "kind": "rect",
+      "x": 10,
+      "y": 4,
+      "w": 3,
+      "h": 2
+     },
+     "tiles": [
+      {
+       "x": 10,
+       "y": 4,
+       "z": 1
+      },
+      {
+       "x": 11,
+       "y": 4,
+       "z": 1
+      },
+      {
+       "x": 12,
+       "y": 4,
+       "z": 1
+      },
+      {
+       "x": 10,
+       "y": 5,
+       "z": 1
+      },
+      {
+       "x": 11,
+       "y": 5,
+       "z": 1
+      },
+      {
+       "x": 12,
+       "y": 5,
+       "z": 1
+      }
+     ]
     }
    ],
    "zoneJouable": {
@@ -135617,53 +135435,7 @@
    },
    "lisiere": {
     "id": "ruines-de-ville"
-   },
-   "architecture": [
-    {
-     "id": "maisons",
-     "label": "Les maisons encore couvertes",
-     "storeys": [
-      {
-       "id": "horloge-toit-1-emprise",
-       "z": 1,
-       "parts": [
-        {
-         "id": "horloge-toit-1-volume",
-         "foot": {
-          "x": 23,
-          "y": 0,
-          "w": 2,
-          "h": 2
-         }
-        }
-       ],
-       "roomZoneIds": []
-      }
-     ],
-     "facades": [],
-     "masses": [
-      {
-       "id": "horloge-toit-1",
-       "z": 1,
-       "footprint": [
-        {
-         "x": 23,
-         "y": 0,
-         "w": 2,
-         "h": 2
-        }
-       ],
-       "niveaux": 2,
-       "profilDuToit": "hip",
-       "pitchDeg": 68,
-       "material": {
-        "id": "toit-ardoise"
-       },
-       "ridge": "x"
-      }
-     ]
-    }
-   ]
+   }
   },
   {
    "type": "scene",
