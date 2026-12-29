@@ -31,7 +31,7 @@ const construireLaCour = (cat: Catalogue): Scene => buildScene({
   rest: { auberge: true },
   startMessage: {
     texte: 'Ouvrez la fiche de chaque héros : la puce « Sa magie dort » dit quel objet dort, et pourquoi. L’arme de l’astre s’éveille la nuit, '
-      + 'en plein air. L’arme au mot de commande s’éveille quand on l’identifie. L’arme vampirique s’éveille au matin si « Nourrir chaque matin » est '
+      + 'en plein air. L’arme au mot de commande, inconnue, ne dit rien ; elle s’éveille quand on l’identifie. L’arme vampirique s’éveille au matin si « Nourrir chaque matin » est '
       + 'enfoncé. L’armure enchantée perd sa magie au bout de deux jours. Dormez chez l’aubergiste pour voir passer la nuit et les jours. Le coffre '
       + 'donne un objet magique au hasard à chaque fouille. Le chasseur porte le Décret du cinquième domaine : présentez une licence au péager, '
       + 'il la lit à –30 ; décret hors d’usage, il la lit sans malus.',
