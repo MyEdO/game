@@ -5,7 +5,7 @@ import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { RaisonDuRefus } from '../../engine/journal';
 import type { WorldMap, MapRoute } from '../worldMap';
 import { noeudDe } from '../../engine/factions';
-import { compagnieParId } from '../compagnies';
+import { compagnieParId, effectifDeLaCompagnie } from '../compagnies';
 import {
   arcsDesRoutes,
   distancesDepuis,
@@ -27,6 +27,7 @@ import { refusDAcces } from '../../engine/flowCore';
 import { garanti } from '../../lib/garanti';
 import { surfaceTientLaMain } from '../modalArbiter';
 import { catalogueDu } from '../../engine/catalogueDu';
+import { surFichesFigees } from '../../engine/fichesFigees';
 import { peutRejoindreSonLieu } from '../garde';
 import { APPROCHES, refusDApprocher, seApproche } from '../approches';
 import type { Approche } from '../approches';
@@ -158,7 +159,10 @@ export const allureRefusee = (heures: number, carte: WorldMap | null): boolean =
  *  qu'elle est retenue au travail (`retenueAuTravail`), guet d'une vaincue (`Compagnie.vaincue`), approche déjà
  *  tentée ou sans éclaireur (`refusDApprocher`), piste sans pisteur (`refusSansPisteur`), allure refusée (`allureRefusee`), marche refusée par une route connue de son lieu (`routesCliquables`, son accès réservé d'abord, puis
  *  `refusDeLaMarche`, passage compris), sortie refusée par le premier pas vers son lieu (`refusDeSortir`), ou ordre hors de l'offre (`ordresPossibles`) ; `null` : l'ordre est donné. PUR. MyEdO/game#7147 */
-export function refusDOrdonner(s: Jeu & Partial<CatalogueDeLaPartie>, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne): RaisonDuRefus | null {
+export const refusDOrdonner = (s: Jeu & Partial<CatalogueDeLaPartie>, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne): RaisonDuRefus | null =>
+  surFichesFigees(effectifDeLaCompagnie(s, compagnie), () => jugerLOrdre(s, compagnie, ordre));
+
+function jugerLOrdre(s: Jeu & Partial<CatalogueDeLaPartie>, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne): RaisonDuRefus | null {
   const sansTour = refusSansTour(s);
   if (sansTour) return sansTour;
   if (s.battle) return { motif: 'tourApresLeCombat' };

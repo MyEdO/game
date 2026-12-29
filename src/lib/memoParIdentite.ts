@@ -3,17 +3,20 @@
  * ni gel. `src/noyau/monde/sceneMemo.ts` le compose avec la version des datasets et le gel en développement.
  */
 
+/** Le mémo que tient `cache` : une valeur par clé, bâtie à sa première lecture. */
+const memoSur = <K, V>(cache: { get(key: K): V | undefined; has(key: K): boolean; set(key: K, value: V): unknown }, build: (key: K) => V) => (key: K): V => {
+  const retenue = cache.get(key);
+  if (retenue !== undefined || cache.has(key)) return retenue!;
+  const value = build(key);
+  cache.set(key, value);
+  return value;
+};
+
 /** Mémoïsation par IDENTITÉ de la clé : une valeur par référence, bâtie à sa première lecture. */
-export function memoParIdentite<K extends object, V>(build: (key: K) => V): (key: K) => V {
-  const cache = new WeakMap<K, V>();
-  return (key: K) => {
-    const retenue = cache.get(key);
-    if (retenue !== undefined || cache.has(key)) return retenue!;
-    const value = build(key);
-    cache.set(key, value);
-    return value;
-  };
-}
+export const memoParIdentite = <K extends object, V>(build: (key: K) => V): (key: K) => V => memoSur(new WeakMap<K, V>(), build);
+
+/** Mémoïsation par VALEUR d'une clé primitive, le temps d'une lecture : le mémo retient chaque clé tant qu'il vit. */
+export const memoParValeur = <K extends string | number, V>(build: (key: K) => V): (key: K) => V => memoSur(new Map<K, V>(), build);
 
 /**
  * Mémoïsation d'UNE variante par identité d'un jeu de DÉPENDANCES, comparées par identité (`===`),
