@@ -83,7 +83,6 @@ import {
 } from '../engine/travelStages';
 import { issueDeMarge } from '../engine/issueDeTest';
 import { weatherTestMods } from '../engine/weatherTestMod';
-import { procedureDeLaVoie } from '../engine/coque';
 import { abriterDeLExposition, exposureFirstFailChars, partyHasTent, quitterLAbriDeLEtape } from '../engine/exposure';
 import { aCourtDeVivres, donnerLesRations, estNourriParLeFourrage, isStarving, nourrirParLeFourrage } from '../engine/provisions';
 import { dayIndex } from '../engine/clock';
@@ -136,7 +135,7 @@ import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { IntegriteDuLieu } from '../data/schemas/grammaire/integrite';
 import { nomDe } from '../engine/nom';
-import { etapeResumee, ouSeTient, profilDeVoyageDeLaRoute, routeSansEtape, type OuSurLaCarte } from './worldMap';
+import { etapeResumee, ouSeTient, profilDeVoyageDeLaRoute, routeEnMer, routeSansEtape, type OuSurLaCarte } from './worldMap';
 import { entendreUneRumeur } from './rumeursFlow';
 import { deDeRencontreDeLEtape, etapeDeRencontre, referentDesVoyageurs, tablesDEtape } from './rencontresDeVoyage';
 import { lieuDeLaRoute } from '../engine/modeleDeProgression';
@@ -451,7 +450,7 @@ export interface MarcheurEnVue { id: IdDeHeros; nom: string; roles: (GesteFermab
 function routesAuDepart(s: Jeu & Partial<CatalogueDeLaPartie>): { route: IdDeRoute }[] {
   const ou = ouSeTient(s);
   if (!ou || !('lieu' in ou)) return [];
-  return (s.worldMap?.routes ?? []).filter((r) => procedureDeLaVoie(r.voie?.id, catalogueDu(s)) !== 'mer' && (r.a.id === ou.lieu || r.b.id === ou.lieu)).map((r) => ({ route: r.id }));
+  return (s.worldMap?.routes ?? []).filter((r) => !routeEnMer(r, catalogueDu(s)) && (r.a.id === ou.lieu || r.b.id === ou.lieu)).map((r) => ({ route: r.id }));
 }
 
 /** Les Activités de voyage des routes `ou` que le groupe peut prendre (`activitesDeVoyage`), dans l'ordre du catalogue ;

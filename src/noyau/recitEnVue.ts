@@ -12,7 +12,8 @@ import { distanceDeRoute, type Distance } from '../engine/travel';
 import { fenetreDuJeu } from './combatAuto';
 import { modeEnVue, type ModeEnVue } from './carteEnVue';
 import { journeeEnVue, type JourneeEnVue } from './voyageEnVue';
-import { nomDuLieu } from './worldMap';
+import { nomDuLieu, routeEnMer } from './worldMap';
+import { garanti } from '../lib/garanti';
 
 /** Le récit en vue : son issue ; `depart`, `arrivee` et `route` par leur id, `de` et `vers` les noms des deux lieux ;
  *  `distance` du trajet et `reste`, la distance exacte qui reste (`null` à l'arrivée), en milles en mer, en km ailleurs ;
@@ -32,12 +33,13 @@ export function recitEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, cat = catalogu
   if (!r || fenetreDuJeu(s)?.cle !== 'recitDeVoyage') return null;
   const nom = (id: IdDeLieu) => nomDuLieu(s.worldMap, id);
   const arrive = r.status === 'arrived';
+  const enMer = routeEnMer(garanti(s.worldMap?.routes.find((x) => x.id === r.route), r.route, 'route du récit'), cat);
   return {
     issue: r.then ? 'embuscade' : arrive ? 'arrivee' : r.status === 'interrupted' ? 'interruption' : 'arret',
     depart: r.depart, arrivee: r.arrivee, route: r.route, de: nom(r.depart), vers: nom(r.arrivee),
     mode: modeEnVue(r.mode),
-    distance: distanceDeRoute(r.km, r.mode === 'mer'),
-    reste: arrive ? null : distanceDeRoute(Math.max(0, r.km - r.kmDone), r.mode === 'mer'),
+    distance: distanceDeRoute(r.km, enMer),
+    reste: arrive ? null : distanceDeRoute(Math.max(0, r.km - r.kmDone), enMer),
     dureeMin: r.dureeMin ?? null,
     journees: r.days.map((d) => journeeEnVue(d, cat)),
   };
