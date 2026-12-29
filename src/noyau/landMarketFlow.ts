@@ -19,6 +19,7 @@ import {
   marcheDuLieu,
   placeById,
 } from './worldMap';
+import type { ConditionCtx } from '../engine/flowCore';
 import { peutTenter, refusPersonneNePeutTenter, testValue } from '../engine/skills';
 import { estJete, type TestResult } from '../engine/tests';
 import type { Combatant } from '../engine/types';
@@ -844,10 +845,10 @@ export function devisDeVenteALaHalle(s: Jeu, lot: CargoLot, cat: Catalogue) {
 }
 
 /** Ce que la compagnie du groupe de `s` attend de la vente du lot `lot` à la halle du lieu `lieu` : son prix en sous de
- *  cuivre, sans Marchandage, et la chance sur cent d'y trouver acheteur ; `null` où il ne se vend pas. PUR. MSRC 13 l.146-156 ; MyEdO/game#7625 */
-export function venteAttendue(s: Jeu, lieu: IdDeLieu, lot: CargoLot, cat: Catalogue): { prix: number; chance: number } | null {
+ *  cuivre, sans Marchandage, et la chance sur cent d'y trouver acheteur, sous le contexte `ctx` de `s` (`conditionCtxDe`) ; `null` où il ne se vend pas. PUR. MSRC 13 l.146-156 ; MyEdO/game#7625 */
+export function venteAttendue(s: Jeu, ctx: ConditionCtx, lieu: IdDeLieu, lot: CargoLot, cat: Catalogue): { prix: number; chance: number } | null {
   const place = placeById(s.worldMap!, lieu);
-  const market = place && marcheDuLieu(place, conditionCtxDe(s));
+  const market = place && marcheDuLieu(place, ctx);
   if (!market) return null;
   const st: LandMarketState = { placeId: lieu, label: place.label, market, offers: [] };
   const la = { ...s, landMarket: st };

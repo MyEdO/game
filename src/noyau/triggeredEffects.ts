@@ -181,7 +181,7 @@ import {
  *  `applyOps` la stampe sur les `ActiveEffect` posés : une pastille d'effet ouvre alors la fiche de son
  *  trait/talent/qualité/symptôme/État. Rend une COPIE, jamais authorée en JSON. */
 function withSource(effects: TriggeredEffect[], source: EffectSource): TriggeredEffect[] {
-  return structuredClone(effects.map((e) => (e.source ? e : { ...e, source }))); // #2097
+  return effects.map((e) => structuredClone(e.source ? e : { ...e, source })); // #2097
 }
 
 /** Les effets déclenchés que porte le passif `m`, au nom de sa source. DPG 34 l.277, l.331, l.355 */

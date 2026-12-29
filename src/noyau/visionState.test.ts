@@ -10,6 +10,7 @@ import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import { MUR_DE_CHATEAU_DU_BANC } from './monde/sceneCatalogue.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { AUCUN_VOYAGE } from './meteoDuLieu.testkit';
+import type { TourDeCampagne } from './tourDeCampagne/etat';
 
 const CAT = catalogueDeTest(LIVRE_D_AMBIANCE);
 
@@ -194,6 +195,37 @@ describe('computeStateVisibleAndLight — vue + lumière en un seul calcul (mutu
     const both = computeStateVisibleAndLight({ catalogue: CAT, scene: null, battle: null, party: [], meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null });
     expect(both.visible.size).toBe(0);
     expect(both.light.at(0, 0)).toBe(1);
+  });
+});
+
+describe('la vue suit ses entrées, jamais l’objet qui les porte (#6399)', () => {
+  const s = scene(6, 3);
+  const entrees = { catalogue: CAT, scene: s, party: [], meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null };
+  const vueAvec = (battle: object) => computeStateVisibleAndLight({ ...entrees, battle: battle as never });
+
+  it('une bataille réécrite sans que ses yeux ni ses lumières bougent rend la MÊME vue', () => {
+    const file = { combatants: [hero(1, 1)], round: 1 };
+    expect(vueAvec({ ...file, round: 2 })).toBe(vueAvec(file));
+  });
+
+  it('un combattant déplacé en place, publié par sa bataille, rend une autre vue', () => {
+    const file = { combatants: [hero(1, 1)] };
+    const avant = vueAvec(file);
+    file.combatants[0].pos = { x: 4, y: 1 };
+    expect(vueAvec({ ...file })).not.toBe(avant);
+  });
+
+  it('un tour de campagne réécrit aux mêmes trajets ne relit personne ; des trajets neufs relisent le groupe', () => {
+    let lectures = 0;
+    const party = [Object.defineProperty(hero(1, 1), 'traits', { get: () => { lectures += 1; return []; } })];
+    const lire = (tourDeCampagne: Pick<TourDeCampagne, 'trajets'>): boolean => {
+      const avant = lectures;
+      computeStateVisibleAndLight({ ...entrees, battle: null, party, tourDeCampagne });
+      return lectures > avant;
+    };
+    const trajets = {};
+    const pose = { trajets, numero: 1 };
+    expect([lire(pose), lire({ ...pose, numero: 2 } as typeof pose), lire({ trajets: {} })]).toEqual([true, false, true]);
   });
 });
 

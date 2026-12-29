@@ -31,20 +31,21 @@ import type { ForcesHostiles } from './forces';
 import { aSaPlaceAuLieu, hostileAuLieu } from './presence';
 import { modesDeLaCompagnie, devisDeMarche, routesOuvertes, marcheSurLeChamp } from './marche';
 import { joursDuTour } from './reglage';
+import { memoParIdentite, memoParValeur } from '../../lib/memoParIdentite';
 
-/** Ce que coûte à la compagnie `c`, à l'allure de son profil, d'aller d'un lieu à un autre (`cheminVers`) : ses passages et ses péages prévus
+/** Ce que coûte à la compagnie `c`, à l'allure de son profil, d'aller d'un lieu à un autre (`routesDe`) : ses passages et ses péages prévus
  *  (`previsionsDeTrajet`), chaque trajet lu une fois. PUR. MyEdO/game#7625 */
 export function fraisDeRoute(s: Jeu & CatalogueDeLaPartie, c: Compagnie): FraisDeRoute {
   const heures = c.pilotage && s.profilsDeCompagnie[c.pilotage.profil]?.ordres?.heuresParJour;
-  const lus = new Map<string, number>();
-  return (depuis, vers) => {
-    const cle = `${depuis}>${vers}`;
-    const lu = lus.get(cle);
-    if (lu !== undefined) return lu;
-    const { passages, peages } = previsionsDeTrajet(s, { compagnie: c.id }, { aller: cheminVers(s, c.id, depuis, vers, heures), sejour: 0, retour: [] });
-    lus.set(cle, passages + peages);
-    return passages + peages;
-  };
+  const routes = routesDe(s, c.id, heures);
+  const frais = memoParValeur((depuis: IdDeLieu) => {
+    const { cheminVers } = routes(depuis);
+    return memoParValeur((vers: IdDeLieu) => {
+      const { passages, peages } = previsionsDeTrajet(s, { compagnie: c.id }, { aller: cheminVers(vers), sejour: 0, retour: [] });
+      return passages + peages;
+    });
+  });
+  return (depuis, vers) => frais(depuis)(vers);
 }
 
 /** Les lieux des recherchés que chasse la compagnie `id` (`lieuxDeLaCible`). PUR. MyEdO/game#7467 */
@@ -147,35 +148,37 @@ export function modeDeLIA(s: Jeu, id: IdDeCompagnie, route: MapRoute, depart: Id
   return garanti(meilleur, route.id, 'mode de la route ouverte').mode;
 }
 
-/** Les distances en kilomètres de la compagnie `id` depuis `depuis` par ses routes ouvertes (`routesOuvertes`,
+/** Pour chaque lieu `depuis`, les distances en kilomètres de la compagnie `id` depuis lui par ses routes ouvertes (`routesOuvertes`,
  *  `distancesDepuis`), et `cheminVers` : son chemin jusqu'à un lieu, au plus court, chaque route aux jours et au prix du
  *  passage de sa marche au mode de l'IA (`modeDeLIA`), aucun jour à celle qu'elle fait sur-le-champ (`marcheSurLeChamp`) ;
- *  vide sans chemin. Une route partagée par deux chemins se devise une fois. PUR. MyEdO/game#5982 */
-export function routesDepuis(s: Jeu, id: IdDeCompagnie, depuis: IdDeLieu, heuresParJour?: number) {
+ *  vide sans chemin. Une route partagée par deux chemins, d'où qu'ils partent, se devise une fois. PUR. MyEdO/game#5982 */
+export function routesDe(s: Jeu, id: IdDeCompagnie, heuresParJour?: number) {
   const aPied = vitesseAPied(s, { compagnie: id });
   const ouvertes = routesOuvertes(s, id, aPied);
-  const atteints = distancesDepuis(depuis, (l) => arcsDesRoutes(ouvertes(l), l, (r) => r.km));
-  const troncons = new Map<IdDeLieu, TronconPaye>();
-  const tronconVers = (vers: IdDeLieu, route: MapRoute): TronconPaye => {
-    const ici = otherEnd(route, vers);
+  const tronconDepuis = memoParValeur((ici: IdDeLieu) => memoParIdentite((route: MapRoute): TronconPaye => {
+    const vers = otherEnd(route, ici);
     const mode = modeDeLIA(s, id, route, ici, heuresParJour, aPied);
     const { plan, passage, peages, etapes } = devisDeMarche(s, id, route, ici, mode, heuresParJour, aPied);
     return { route, mode, vers, jours: marcheSurLeChamp(s, id, route, vers) ? 0 : garanti(plan, route.id, 'plan de la route ouverte').days, passage: passage?.cost ? toBrass(passage.cost) : 0, peages, etapes };
+  }));
+  return (depuis: IdDeLieu) => {
+    const atteints = distancesDepuis(depuis, (l) => arcsDesRoutes(ouvertes(l), l, (r) => r.km));
+    const cheminVers = (cible: IdDeLieu): TronconPaye[] => {
+      const chemin: TronconPaye[] = [];
+      for (let ici = cible; ici !== depuis;) {
+        const route = atteints.precedent.get(ici);
+        if (!route) return [];
+        ici = otherEnd(route, ici);
+        chemin.unshift(tronconDepuis(ici)(route));
+      }
+      return chemin;
+    };
+    return { ...atteints, cheminVers };
   };
-  const cheminVers = (cible: IdDeLieu): TronconPaye[] => {
-    const chemin: TronconPaye[] = [];
-    for (let ici = cible; ici !== depuis;) {
-      const route = atteints.precedent.get(ici);
-      if (!route) return [];
-      const troncon = troncons.get(ici) ?? tronconVers(ici, route);
-      troncons.set(ici, troncon);
-      chemin.unshift(troncon);
-      ici = otherEnd(route, ici);
-    }
-    return chemin;
-  };
-  return { ...atteints, cheminVers };
 }
+
+/** Les routes de la compagnie `id` depuis le seul lieu `depuis` (`routesDe`). */
+export const routesDepuis = (s: Jeu, id: IdDeCompagnie, depuis: IdDeLieu, heuresParJour?: number) => routesDe(s, id, heuresParJour)(depuis);
 
 /** Le chemin de la compagnie `id` depuis `depuis` jusqu'au lieu `cible` (`routesDepuis`). */
 export const cheminVers = (s: Jeu, id: IdDeCompagnie, depuis: IdDeLieu, cible: IdDeLieu, heuresParJour: number | undefined): TronconPaye[] =>
