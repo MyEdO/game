@@ -28,7 +28,6 @@ import { refusDEquiperLHomme } from './lieutenants';
 import { echoppesDuLieu } from './lieuFlow';
 import {
   destinatairesDesAchats,
-  facteurDePreference,
   lignesDAchat,
   objetDeLArticle,
   porteursDeLaVisite,
@@ -37,6 +36,7 @@ import {
   type MerchantState,
 } from './merchantFlow';
 import { marchandeurPrevu } from './negoceDeCargaison';
+import { facteurDePreference } from './preneurDeLEtal';
 import { effectifDeLaCompagnie } from './compagnies';
 import { testeurPrevu } from './rollSeam';
 import { lieuDuGroupe, placeServiceMerchantId } from './worldMap';

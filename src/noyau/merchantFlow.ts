@@ -131,6 +131,7 @@ import {
   testeurPrevu,
   worldStep,
 } from './rollSeam';
+import { acheteurDeLEtal, entiteDuMarchand, facteurDePreference } from './preneurDeLEtal';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { designeGaranti } from './ligneDeJet';
@@ -396,11 +397,6 @@ function marketRule(ent: SceneEntity | undefined, key: 'guild' | 'marketMode' | 
 /** LDB 59 l.11 */
 function comptesFree(ent: SceneEntity | undefined, party: Combatant[], listedBrass: number, cat: Catalogue): boolean {
   return !!marketRule(ent, 'tenirComptes', cat) && listedBrass > 0 && listedBrass <= partyStatusBudgetBrass(party);
-}
-
-/** Entité de scène du marchand ouvert (porteuse de ses surcharges de Marché, #93). */
-function entiteDuMarchand(s: Jeu, m: MerchantState): SceneEntity | undefined {
-  return s.scene?.entities.find((e) => e.id === m.entityId);
 }
 
 /** CRB 047 l.41 */
@@ -1526,15 +1522,6 @@ export function coursDuProchain(s: Jeu, m: MerchantState, resolveTrapping: Trapp
     if (cours && !parMarche.has(cours.marche)) parMarche.set(cours.marche, { marche: cours.marche, objet: it.label, part: partDuCours(s, m, t, it.uid, resolveTrapping) });
   }
   return [...parMarche.values()];
-}
-
-/** Ce que l'étal `m` recherche : à sa surcharge de scène, sinon à son archétype. */
-export const acheteurDeLEtal = (s: Jeu | undefined, m: MerchantState, cat: Catalogue) => (s && entiteDuMarchand(s, m)?.merchant?.acheteur) ?? entreeDe('merchants', m.archetype, cat)?.acheteur;
-
-/** Combien de fois sa valeur l'étal `m` paie l'objet de fiche `t` : le plus fort facteur de ses métiers, un sans préférence. Lustria 85 l.7 */
-export function facteurDePreference(s: Jeu | undefined, m: MerchantState, t: TrappingData | undefined, cat: Catalogue): number {
-  const metiers = acheteurDeLEtal(s, m, cat)?.metiers;
-  return (t?.acheteursPreferes ?? []).reduce((n, p) => (metiers?.some((x) => x === p.acheteur) ? Math.max(n, p.facteur) : n), 1);
 }
 
 /** Gain de revente d'un objet (catalogue × qualité × resaleRate × facteur de Marchandage), à la valeur que l'acheteur lui voit (`facteurFeint`). SOURCE UNIQUE
