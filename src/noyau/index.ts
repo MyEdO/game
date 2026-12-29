@@ -405,8 +405,6 @@ export {
   porteesDeCoiffureEtPieces,
   porteesDeLaTenueDeRace,
   type CoiffureEtPieces,
-  type Composition,
-  type LectureAuSchema,
   type Portee,
   type PorteeDeComposition,
 } from './apparence/composition';
