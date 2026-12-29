@@ -1,18 +1,20 @@
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import {
-  cadenceDeContagion,
   contractionDue,
   difficulteDeContraction,
-  exposerALaMaladie,
-  exposeSesProches,
   diseaseHasCapability,
   incubationDue,
   maladieDeclaree,
   sansEcheance,
-  sExposeAuJour,
-  trierLesExpositions,
   type Disease,
 } from '../engine/disease';
+import {
+  cadenceDeContagion,
+  exposerALaMaladie,
+  exposeSesProches,
+  sExposeAuJour,
+  trierLesExpositions,
+} from '../engine/expositionDeMaladie';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { easeDifficulty } from '../engine/tests';
 import { garanti } from '../lib/garanti';

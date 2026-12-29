@@ -82,7 +82,8 @@ import {
 } from '../../engine/conditions';
 import { carryOverState, sortieDeRencontre } from '../../engine/persistence';
 import { auteurDeLaCause, constaterDeces, sortDeLaCause, survivreParLeDestin } from '../../engine/fortune';
-import { expositionDue, diseaseDefs, epreuveDeContraction, sujetDeContraction, tireSonEpreuve, trierLesExpositions } from '../../engine/disease';
+import { diseaseDefs, epreuveDeContraction, sujetDeContraction, tireSonEpreuve } from '../../engine/disease';
+import { expositionDue, trierLesExpositions } from '../../engine/expositionDeMaladie';
 import type { EpreuveDeMaladie, PorteurDeMaladies } from '../../engine/disease';
 import { prendreAmputationsDifferees } from '../../engine/critical';
 import { rangeeADistance, rangeeDeDispersion } from '../../engine/scatter';

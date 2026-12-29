@@ -2,7 +2,8 @@
  * LES MALADIES D'UNE RÉGION (`Region.maladiesALArrivee`, MyEdO/game#7441) : ce que la compagnie qui y arrive éprouve, ce que son
  * départ lève, et la fin sans Test de celle que son porteur n'y subit plus. Lustria 79 l.111, l.126
  */
-import { exposerALaMaladie, perdreLAccoutumance } from '../engine/disease';
+import { perdreLAccoutumance } from '../engine/disease';
+import { exposerALaMaladie } from '../engine/expositionDeMaladie';
 import type { Combatant } from '../engine/types';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeCompagnie } from './designations';

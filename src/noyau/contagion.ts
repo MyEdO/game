@@ -1,6 +1,6 @@
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { expositionDue } from '../engine/disease';
+import { expositionDue } from '../engine/expositionDeMaladie';
 import type { Difficulty } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';

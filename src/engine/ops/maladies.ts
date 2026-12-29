@@ -7,14 +7,13 @@ import {
   aggravateDiseaseSymptom,
   attenuateDiseaseSymptom,
   contractDiseaseOnce,
-  exposeeParSaSource,
-  exposerALaMaladie,
   grantDiseaseSymptom,
   muerLaMaladie,
   prendreLeRemede,
   revenirParPalier,
   suspendSymptom,
 } from '../disease';
+import { exposeeParSaSource, exposerALaMaladie } from '../expositionDeMaladie';
 import { desDeclaresDe } from '../faitsDOp';
 import { abregerLaConvalescence, lesionAAbreger } from '../trauma';
 import { dayIndex } from '../clock';

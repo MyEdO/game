@@ -52,8 +52,6 @@ import {
   seDelasser,
 } from '../engine/rest';
 import {
-  expositionDue,
-  protegerDeLaMaladie,
   compterLaPerteLocalisee,
   difficulteDeContraction,
   dansLaMaladie,
@@ -62,7 +60,9 @@ import {
   infectionsActives,
   issueDeLaPlaie,
   issueDeLInfection,
+  protegerDeLaMaladie,
 } from '../engine/disease';
+import { expositionDue } from '../engine/expositionDeMaladie';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
 import { issueDeTest } from '../engine/issueDeTest';
