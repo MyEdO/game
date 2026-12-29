@@ -17,6 +17,7 @@
 //   - cle                                            l'emprise `cle` supprimée (une cour découpée dans l'îlot) ;
 //   = cle chemin=valeur …                              les valeurs de l'emprise `cle`, réglées au formulaire ; un choix
 //                                                      s'écrit par sa valeur au schéma (`false`, `clay`) ;
+//   desencombrer                                       les ajouts logés chez un voisin, retirés de toute la ville ;
 //   * …                                                le dedans et la façade d'une maison présente, en mètres du
 //                                                      relevé : `scripts/recette/pilote-atelier-dedans.mjs`.
 // Points en pixels de la vue, suffixés `s` (Maj), `l` (Alt, référence), `a`, `r`, `p` ; marqueurs `b` (fermer), `o`
@@ -93,6 +94,7 @@ function lireLeLot(texte) {
       if (!vers || references.some(([, , m]) => m !== 'l')) throw new RefusDuLot(`glisser illisible : « ${l} »`);
       return { sorte: 'tirer', cle, de: /^#\d+$/.test(de) ? Number(de.slice(1)) : points(de)[0], references, vers };
     }
+    if (l === 'desencombrer') return { sorte: 'desencombrer' };
     if (/^- \S+$/.test(l)) return { sorte: 'supprimer', cle: l.slice(2) };
     if (l.startsWith('^')) {
       const [tete, nom = '', tour = ''] = l.slice(1).split('/').map((t) => t.trim()), [cle, ...toit] = tete.split(/ +/);
@@ -406,6 +408,11 @@ async function principal() {
           refuses.push(e.message.replace(/\nCall log:[\s\S]*/, ''));
           await p.keyboard.press('Escape');
         }
+        continue;
+      }
+      if (g.sorte === 'desencombrer') {
+        await p.locator('[data-desencombrer]').click({ timeout: 120_000 });
+        console.log(await p.locator('footer [role=status]').innerText());
         continue;
       }
       const id = idDe.get(g.cle) ?? g.cle;

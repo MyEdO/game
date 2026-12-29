@@ -7,8 +7,9 @@ import type { DecorPose } from '../../data/schemas/grammaire/entiteDeScene';
 import { carreDeLaDistanceAuSegment, dansLeContour } from '../../geometry/contour';
 import { boiteDe } from '../../geometry/indexDeBoites';
 import { t } from '../../i18n';
+import { ajoutsAvales } from './ajoutsAvales';
 import { libellesDesAjouts } from './formulaireDEmprise';
-import { contourDuMeuble, facadesDuTrace, surelevationAuMur, surelevationMaximale } from './meublesDuTrace';
+import { contourDuMeuble, surelevationAuMur, surelevationMaximale } from './meublesDuTrace';
 import { type BatiDUnMorceau, releverLeBati } from '../monde/bati/atelierDuMonde';
 import { battantsOuverts } from '../monde/bati/charniere';
 import { sApprochent } from '../monde/bati/morceaux';
@@ -28,8 +29,6 @@ import { maisonsVoisines, signalementsDuBatiment } from '../monde/batiment/verif
 
 /** Jusqu'où (m) une emprise voisine compte : ses murs bouchent portes et fenêtres. */
 const VOISINAGE_M = 4;
-/** À quelle distance (m) du mur un ajout qui tombe chez le voisin est perdu. */
-const DEVANT_LE_MUR_M = 0.3;
 
 export interface InterieurDuTrace {
   /** Absent d'une maison d'un seul niveau que rien ne décrit, ou refusée. */
@@ -53,15 +52,8 @@ const boite = (emprises: readonly Emprise[], mpc: number) => boiteDe(emprises.fl
 
 /** Une ligne par maison de `voisines` qui avale des ajouts de la façade de `e`. */
 function ajoutsChezLeVoisin(e: Emprise, voisines: readonly Emprise[], rep: RepereTrace, cat: Catalogue): string[] {
-  const murs = facadesDuTrace(e, rep, 0), { enScene } = reperesDuReleve(rep), perdus = new Map<Emprise, string[]>(), libelles = libellesDesAjouts(cat);
-  for (const [rang, ajout] of (e.ajouts ?? []).entries()) {
-    if (!('cote' in ajout && typeof ajout.cote === 'number' && 'x' in ajout && 'y' in ajout && typeof ajout.x === 'number' && typeof ajout.y === 'number')) continue;
-    const { x, y } = ajout, mur = murs[ajout.cote];
-    if (!mur) continue;
-    const p = enScene({ x: mur.x + mur.nz * x + mur.nx * DEVANT_LE_MUR_M, y: mur.z - mur.nx * x + mur.nz * DEVANT_LE_MUR_M });
-    const voisin = voisines.find((v) => v !== e && v.batisseur?.type === 'maisonMarchande' && y < v.batisseur.h && dansLeContour(p, v.contour));
-    if (voisin) perdus.set(voisin, [...perdus.get(voisin) ?? [], `${libelles.get(ajout.type)} n° ${rang + 1}`]);
-  }
+  const perdus = new Map<Emprise, string[]>(), libelles = libellesDesAjouts(cat);
+  for (const { rang, voisin } of ajoutsAvales(voisines, rep)(e)) perdus.set(voisin, [...perdus.get(voisin) ?? [], `${libelles.get(e.ajouts![rang].type)} n° ${rang + 1}`]);
   return [...perdus].map(([v, rangs]) => t('bati.signalement.ajouts-chez-le-voisin', { voisin: v.label || v.id, rangs: rangs.join(', ') }));
 }
 

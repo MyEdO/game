@@ -695,6 +695,7 @@ export { valeurNeuveDe, variantesAChoisir } from './valeursNeuves';
 export { type CheminsOfferts, type RefusDeValeur, type Segment } from './edition/formulaire';
 export { empriseNeuve, ecritureDEmprise, formulaireDEmprise, libellesDesAjouts, monteeDEmprise } from './edition/formulaireDEmprise';
 export { batimentsDeLEmpriseRenommee, batimentsSansLEmprise, ecritureDeBatiment, formulaireDeBatiment, idsDuBatiment } from './edition/formulaireDeBatiment';
+export { sansAjoutsAvales } from './edition/ajoutsAvales';
 export { interieurDuTrace, memeDedans } from './edition/interieurDuTrace';
 export {
   contourDuMeuble,

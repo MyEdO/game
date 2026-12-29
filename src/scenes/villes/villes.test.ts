@@ -4,6 +4,7 @@ import { listerDossier } from '../../../scripts/guards/lib/lister.mjs';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { dansLeContour } from '../../geometry/contour';
 import { sceneMetresPerTile } from '../../geometry/grid';
+import { ajoutsAvales } from '../../noyau/edition/ajoutsAvales';
 import { ancreDuDecor } from '../../noyau/monde/footprint';
 import { maisonsConfondues } from '../../noyau/monde/batiment/verifications';
 import { boiteDe, indexDeBoites } from '../../geometry/indexDeBoites';
@@ -27,6 +28,12 @@ it.each(villes)('%s : ne pose aucun décor d’un secteur dans une maison d’un
 
 it.each(villes)('%s : ne trace pas deux maisons à la même place', (_fichier, { secteurs }) => {
   expect(maisonsConfondues(secteurs.flatMap((q) => q.emprises), sceneMetresPerTile(catalogueDuProcessus()['semences-de-scene.json'])).map(([a, b]) => `${a.id} et ${b.id}`)).toEqual([]);
+});
+
+it.each(villes)('%s : ne loge aucun ajout de façade dans une maison voisine', (_fichier, { scene, secteurs }) => {
+  const emprises = secteurs.flatMap((q) => q.emprises), repere = { origineDuReleve: scene.origineDuReleve ?? { x: 0, z: 0 }, metresPerTile: sceneMetresPerTile(catalogueDuProcessus()['semences-de-scene.json']) };
+  const avales = ajoutsAvales(emprises, repere);
+  expect(emprises.flatMap((e) => avales(e).map(({ rang, voisin }) => `${e.id} n° ${rang + 1} dans ${voisin.id}`))).toEqual([]);
 });
 
 it('une ville dont deux courbes de niveau se croisent d’un secteur à l’autre ne se lit pas', () => {

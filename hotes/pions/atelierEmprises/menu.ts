@@ -69,6 +69,7 @@ export function menu(atelier: Atelier) {
   atelier.bouton('supprimer').disabled = !e || atelier.mode !== 'choisir';
   atelier.bouton('vers-secteur').disabled = !e || atelier.mode !== 'choisir' || !!atelier.prise || !atelier.etat.secteurOuvert
     || !!atelier.etat.secteurs.find((secteur) => secteur.id === atelier.etat.secteurOuvert)?.emprises.includes(e);
+  atelier.bouton('desencombrer').disabled = atelier.mode !== 'choisir' || !!atelier.prise;
   atelier.bouton('centrer').disabled = !e;
   atelier.bouton('valider').disabled = atelier.mode !== 'pans' || !!atelier.points.length || !atelier.pans.length;
   atelier.bouton('valider').textContent = atelier.pans.length ? `Valider le toit (${atelier.pans.length} pan${atelier.pans.length > 1 ? 's' : ''})` : 'Valider le toit';
