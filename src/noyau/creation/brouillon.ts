@@ -50,7 +50,7 @@ import {
   signeAuJet,
   appliquerLesOpsDeNaissance,
 } from '../../engine/creation';
-import { admetLEspece, admetLeSexe } from '../../engine/factions';
+import { admetLEspece, admetLeSexe, carriereDeLaFaction } from '../../engine/factions';
 import {
   heroDesChoix,
   resolveSpeciesTalentsDetail,
@@ -534,11 +534,12 @@ export const coastalSwapAvailable = (d: CreatorDraft, cat: Catalogue = catalogue
 };
 
 /** Les carrières de l'espèce du brouillon (`careersForSpecies`) : celles qui lui sont ouvertes, toutes celles qu'ouvre leur
- *  règle sans le filtre de race, hors celles qui en prolongent une autre (#7492) ; aucune sans espèce. */
+ *  règle sans le filtre de race, hors celles qui en prolongent une autre (#7492) ou que sa faction ferme
+ *  (`carriereDeLaFaction`) ; aucune sans espèce. */
 export function carrieresDeLEspece(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CareerData[] {
   const sp = draftSpecies(d, cat);
   if (!sp) return [];
-  return careersForSpecies(sp, d.ignoreRestrictions, cat).filter((c) => !c.prolonge);
+  return careersForSpecies(sp, d.ignoreRestrictions, cat).filter((c) => !c.prolonge && carriereDeLaFaction(c, d.faction));
 }
 
 /** Les carrières offertes au choix du brouillon : celles de son espèce (`carrieresDeLEspece`) qu'admet l'origine choisie

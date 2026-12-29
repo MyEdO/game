@@ -26,7 +26,7 @@ import {
   type Combatant,
   type Jeu as Partie, humanizeRefus,
 } from '../noyau/index';
-import { metierDe } from '../data/schemas/catalogue/libelles';
+import { idDuMetier, metierDe } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { blasonDeLaFaction, bouton, entite, ligne, portraitDe, type Bouton, type Element, type Entite, type Ligne } from './elements';
@@ -68,7 +68,7 @@ export function recruesParMetier(etat: Parameters<typeof candidatsOfferts>[0] & 
   const parMetier = new Map<string, { h: Combatant; offre: ReturnType<typeof candidatsOfferts>[number] }[]>();
   for (const offre of candidatsOfferts(etat)) {
     const { heros: h } = garanti(placeDuHeros(etat, offre.id), offre.id, 'place de la recrue');
-    const id = `${h.career ?? h.creatureId}/${h.species}`;
+    const id = `${idDuMetier(h, cat)}/${h.species}`;
     parMetier.set(id, [...(parMetier.get(id) ?? []), { h, offre }]);
   }
   return [...parMetier].map(([id, offertes]) => {

@@ -246,10 +246,10 @@ export function rollMiscast(
 
 /** Le contrecoup `m`, la durée commune et le rayon de sa rangée posés en valeurs liées (`lierLesTirages`) : leurs dés
  *  tombent une fois pour toute la rangée. CRB 070 l.177, l.196 */
-export function contrecoupALier(m: MiscastResult): MiscastResult {
+export function contrecoupALier<M extends { duration?: object; autour?: { radiusM: unknown } }>(m: M): M {
   return {
     ...m,
-    ...(m.duration ? { duration: Object.fromEntries(Object.entries(m.duration).map(([unite, de]) => [unite, { tire: 'duree', de }])) as MiscastResult['duration'] } : {}),
+    ...(m.duration ? { duration: Object.fromEntries(Object.entries(m.duration).map(([unite, de]) => [unite, { tire: 'duree', de }])) } : {}),
     ...(m.autour ? { autour: { ...m.autour, radiusM: { tire: 'rayon', de: m.autour.radiusM } } } : {}),
   };
 }

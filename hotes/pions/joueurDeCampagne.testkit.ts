@@ -14,13 +14,15 @@ type Demarrer = ReturnType<typeof pageDeCampagne>;
 
 /** La scène montrée au joueur, et son geste qui ouvre, du camp, la carte où choisir la semaine. MyEdO/game#7875 */
 export const EN_SCENE = '.grande-scene:not([hidden]) .gs-chrome';
-export const AUX_ORDRES = `${EN_SCENE} .gs-de-la-semaine [data-ouvrir="carte"]`;
+export const AUX_ORDRES = `${EN_SCENE} .gs-de-la-semaine [data-ouvrir="carte"]:not([data-quartier])`;
 /** Une prédiction de Destinée à trancher, posée par-dessus la scène (`noyau/instructionDeDestinee.ts`). */
 export const PREDICTION = '.vue [data-jeu*="ecartee"]:enabled';
+/** Le geste qui ramène au camp la bande passée dans un quartier qu'elle tient. */
+export const REVENIR = '.gs-de-la-semaine [data-jeu*="passerChezSoi"]';
 /** Ce que la page attend du groupe hors de sa scène, dans l'ordre où elle l'offre : passer la semaine, lire son bilan, mener la fenêtre qui tient la main, attaquer
  *  la bande qu'il croise, lire sa fouille. MyEdO/game#7875 */
 export const SUITES: readonly string[] = [
-  '[data-semaine-passer]:not([aria-disabled="true"])', '[data-moment-lu]', '[data-bilan-lu]',
+  '[data-semaine-passer]:not([aria-disabled="true"])', '[data-moment-lu]', REVENIR, '[data-bilan-lu]',
   '.vue .plaque.armee[data-jeu*="jetValider"]:enabled', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]:enabled',
   '.vue .gs-fenetre:has([data-jeu*="ecartee"][aria-pressed="true"]) .gs-appel:enabled', PREDICTION, ...['jetValider', 'jetLancer', 'fenetreValider', '"attaquer"'].map((v) => `.vue [data-jeu*='${v}']:enabled`),
   '.vue .gs-fenetre footer [data-jeu]:enabled', '[data-fouille-lue]', '.vue [data-jeu*="fenetreFermer"]:enabled',

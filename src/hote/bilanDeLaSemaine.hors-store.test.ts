@@ -60,14 +60,18 @@ describe('le bilan de la semaine', () => {
     expect(comptes.lignes.map((l) => l.nom)).toEqual(['Achat']);
   });
 
-  it('un lieu désert puis fouillé tient en une phrase, un objectif atteint en une autre, sans nommer le groupe', () => {
+  it('un lieu désert puis fouillé tient en une pastille, un objectif atteint en une autre, sans nommer le groupe', () => {
     const { bande } = bilan([], (nous) => [
       { genre: 'croisement', lieu: TOUR, compagnies: [nous], fouilles: [nous] },
       { genre: 'fouille', compagnie: nous, lieu: TOUR, rangee: { id: 'cave', nom: 'Cave murée' } },
       { genre: 'objectif-rempli', objectif: { id: 'engager', nom: 'Engager une compagnie' }, paye: 0, enEntier: true },
       { genre: 'objectif-echoue', porteur: nous, objectif: { id: 'tenir', nom: 'Tenir la place' } },
     ]);
-    expect(bande).toEqual(['Vos gens fouillent la tour de l’Horloge : Cave murée.', 'Objectif atteint : Engager une compagnie', 'Objectif manqué : Tenir la place']);
+    expect(bande).toEqual([
+      { icone: 'action/ramasser', nom: 'La tour de l’Horloge', valeur: 'fouillé : Cave murée' },
+      { icone: 'interface/etoile', nom: 'Engager une compagnie', valeur: 'objectif atteint' },
+      { icone: 'interface/etoile', nom: 'Tenir la place', valeur: 'objectif échoué', mal: true },
+    ]);
   });
 
   it('la Corruption gagnée en plusieurs fois tient en une ligne', () => {
@@ -77,7 +81,7 @@ describe('le bilan de la semaine', () => {
 
   it('qui est parti faute de gages se dit pour toute la bande', () => {
     const { bande } = bilan([{ ...fait({ genre: 'gages', cible: 'parti', camp: 'groupe', valeur: 0, depart: 'impaye' }), nom: fixtureText('Odo') } as EntreeDuJournal]);
-    expect(bande).toEqual(['Odo, impayé, quitte sa compagnie.']);
+    expect(bande).toEqual([{ nom: 'Odo, impayé, quitte sa compagnie.', mal: true }]);
   });
 
   it('un quartier perdu nomme qui le prend, un quartier repris qui le perd', () => {
@@ -87,8 +91,11 @@ describe('le bilan de la semaine', () => {
       { genre: 'prise', lieu: { id: 'le-pont', nom: 'Le pont Neuf' }, tenant: nous, ancien: adverse },
       { genre: 'prise', lieu: { id: 'le-puits', nom: 'Le puits' }, tenant: adverse },
     ]);
-    expect(bande).toEqual(['La tour de l’Horloge échappe à vos gens et passe à Guilde des marchands.', 'Le pont Neuf échappe à Guilde des marchands et passe à vos gens.']);
-    expect(ailleurs).toHaveLength(1);
+    expect(bande).toEqual([
+      expect.objectContaining({ nom: 'La tour de l’Horloge', valeur: 'nouveau tenant : Guilde des marchands', mal: true }),
+      expect.objectContaining({ nom: 'Le pont Neuf', valeur: 'à vous, repris à Guilde des marchands' }),
+    ]);
+    expect(ailleurs).toEqual([expect.not.objectContaining({ mal: true })]);
   });
 
   it('chaque ligne des comptes nomme sa cause', () => {
@@ -113,7 +120,7 @@ describe('le bilan de la semaine', () => {
   it('l’entente de deux bandes se dit d’un verbe, au camp de qui la tient', () => {
     const entente = (id: string, nomDuPalier: string) => ({ genre: 'entente', faction: { id: 'la-guilde', nom: 'Guilde des marchands' }, envers: { id: 'les-forcats', nom: 'Les forçats' }, palier: { id, nom: nomDuPalier } });
     const { ailleurs } = bilan([], () => [entente('guerre', 'En guerre'), entente('hostile', 'Hostile'), entente('alliee', 'Alliée')]);
-    expect(ailleurs).toEqual([expect.stringMatching(/entre en guerre contre les forçats/), expect.stringMatching(/cherche querelle aux forçats/), expect.stringMatching(/s’allie aux forçats/)]);
+    expect(ailleurs.map((x) => x.nom)).toEqual([expect.stringMatching(/entre en guerre contre les forçats/), expect.stringMatching(/cherche querelle aux forçats/), expect.stringMatching(/s’allie aux forçats/)]);
   });
 });
 

@@ -72,6 +72,7 @@ import {
   reperesDuReleve,
   apercuDuPreview,
   apercuSurLaCible,
+  chancesDeLaLigne,
   couvertDeLApercu,
   jetsEnVue,
   consequencesDeLEtape,
@@ -106,7 +107,6 @@ import {
   marcheEnVue,
   siteEnVue,
   catalogueDu,
-  chancesDeLaLigne,
   ligneDeLApercu,
   estDetention,
   libreAuTerme,
@@ -1338,7 +1338,7 @@ export function motsDeLaCase(etat: EtatPourLaProjection, { zone, case: ou, cout 
 }
 
 /** Ce que dit un combattant `id` au survol : son nom, ses Blessures en vue, et ce que l'attaque armée fait de lui s'il est
- *  `vise` : son Test et ses Dégâts avant le dé. */
+ *  `vise` : ses chances, celles de sa fenêtre (`chancesDeLaLigne`), et ses Dégâts avant le dé. */
 export function motsDuCombattant(etat: EtatPourLaProjection, id: string, vise: boolean): string | null {
   const c = porteurEnVue(etat, id) ? porteurParId(etat, id) : null, nom = nomEnVue(etat, id);
   if (!c || !nom) return nom;

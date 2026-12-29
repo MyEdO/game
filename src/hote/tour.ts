@@ -11,7 +11,7 @@
  */
 import {
   humanizeRefus,
-  desFixes, fermerLeSiege, gesteDeResoudreLeTour, membresDebout, ouDeLaRencontre, partieDeLAffaire, plateauDeLaRencontre, poseDuScenario, rapportDeLaRencontre, refusDeLaRencontreDistante,
+  desFixes, fermerLeSiege, gesteDeResoudreLeTour, membresDebout, ouDeLaRencontre, partieDeLAffaire, plateauDeLaRencontre, poseDuScenario, rapportDeLaRencontre, refusDeLaRencontreDistante, sansSesTenanciers,
   rencontreAuxDesDuMonde, sceneAuteurDuRegistre, sceneDuScenario, scenarioDeLaRencontre,
   surfaceTientLaMain,
   type AdversaireDuCombat, type EntreeDuJournal, type Jeu, type OuDeLaRencontre, type RapportDeRencontre, type RencontreDuTour, type ResultatDeLAppel,
@@ -86,7 +86,7 @@ export function ouvrirLaRencontre(o: PartieAuGroupe, jeu: JeuOuvert<Livre>): Par
     valider(scene, `aucune scène ${plateau.scene}`);
     const tire = 'visite' in rencontre ? null : scenarioDeLaRencontre(s, rencontre, scene!);
     const lancement = derivee.partie.entrer('visite' in rencontre ? { scene: scene! } : {
-      scene: tire ? sceneDuScenario(scene!, plateau.rencontre!, tire) : scene!,
+      scene: sansSesTenanciers(tire ? sceneDuScenario(scene!, plateau.rencontre!, tire) : scene!),
       combat: { rencontre: garanti(plateau.rencontre, plateau.scene, 'rencontre du plateau'), camps: { groupe: engagees(s, rencontre.camps[0]), adverses: engagees(s, rencontre.camps[1]) }, ...(tire ? { scenario: poseDuScenario(tire) } : {}) },
     });
     return { ...derivee, lancement };

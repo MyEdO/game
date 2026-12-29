@@ -704,7 +704,7 @@ export type RaisonDuRefus =
   | { motif: 'sansMarche' | 'sansPort' | 'pasUnEtablissement' | 'prerequisNonRempli' | 'sansRepos' }
   | { motif: 'jetFerme'; fermeture: FermetureDuJet }
   | { motif: 'caracteristiqueInexistante' | 'tableEpuisee' | 'pxInsuffisants' | 'talentMax' | 'unknownSkill' | 'unknownLevel'
-      | 'sameLevel' | 'descenteFermee' | 'levelNotCompleted' | 'jumpNeedsGm' | 'especeFermee' | 'niveauFerme' | 'newCareerFirstLevel' }
+      | 'sameLevel' | 'descenteFermee' | 'levelNotCompleted' | 'jumpNeedsGm' | 'especeFermee' | 'factionFermee' | 'niveauFerme' | 'newCareerFirstLevel' }
   | { motif: 'incompatible'; avec: RefTypee<'talent' | 'trait' | 'skill'> }
   | { motif: 'carrierePrealable'; carrieres: readonly string[] }
   | { motif: 'carriereAProlonger'; carriere: { id: string }; niveau: number }
@@ -712,7 +712,7 @@ export type RaisonDuRefus =
   | { motif: 'interditALEspece' | 'secretDuMetier' | 'notCovered' | 'alreadyDesignated' | 'takenByOther' | 'darkOnlyOne' | 'darkNeedsNormal' }
   | { motif: 'domainCap'; cap: number }
   | { motif: 'prevDomain'; domain: { id: string }; advances: number; known: number; sorts: number; augmentations: number }
-  | { motif: 'protectionInterdite'; qui: NomDeDonnee; carriere: { id: string } }
+  | { motif: 'protectionInterdite'; qui: NomDeDonnee; par: { category: 'careers' | 'plansDeCarriere'; id: string } }
   | { motif: 'campSansCompagnie' | 'groupeEngage' | 'personneTropCharge' | 'chargeSansPreneur' }
   | { motif: 'sansBienDePrix' | 'sansAllie' }
   | { motif: 'reserveInsuffisante'; qui: NomDeDonnee; reserve: ReserveVariee; n: number; stock: number }

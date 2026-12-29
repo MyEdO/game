@@ -74,7 +74,7 @@ import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/ca
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { sceneAuteurDuRegistre } from '../monde/registreDesScenes';
 import type { Scene } from '../monde/scene';
-import { placeDeLAdversaire, sceneAuxAdversaires } from '../bandeDeRencontre';
+import { placeDeLAdversaire, sansSesTenanciers, sceneAuxAdversaires } from '../bandeDeRencontre';
 import { mortsDesCompagnies, journaliserLesMorts, journaliser, avecLeTour } from './journal';
 import { prochainePisteuse, prendreLaPiste, arriverALaMinute, tomberDansLEmbuscade } from './pistes';
 import { materielDeLaRoute } from './executionDesOrdres';
@@ -242,19 +242,17 @@ export const avantLaRencontre = (s: Jeu & Partial<CatalogueDeLaPartie>, r: Extra
 const palierDeVictoire = (r: ReglageDuTour, vainqueur: number, vaincu: number) =>
   r.victoire?.filter((p) => p.rapport * vainqueur <= vaincu).pop();
 
-/** Paie à chaque compagnie des deux camps de `rencontre` ce que le combat lui vaut (`ReglageDuTour.combat`,
- *  `recompenserLaCompagnie`) : la survie, puis l'antagoniste de chaque chef adverse que l'un des siens, debout `avant`
- *  elle, y a mis hors de combat (`misHorsDeCombat`) ; `resumee` : sans combat joué, aucun antagoniste.
- *  CRB 076 l.129, l.132 ; MyEdO/game#5204 */
-function payerLeCombat(get: Get, set: Set, { camps }: Extract<RencontreDuTour, { camps: unknown }>, avant: MondeDAvant, resumee: boolean): void {
+/** Paie à chaque compagnie des deux camps de `rencontre` jouée ce que le combat lui vaut (`ReglageDuTour.combat`,
+ *  `recompenserLaCompagnie`) : l'antagoniste de chaque chef adverse que l'un des siens, debout `avant`
+ *  elle, y a mis hors de combat (`misHorsDeCombat`). CRB 076 l.132 ; MyEdO/game#5204 */
+function payerLeCombat(get: Get, set: Set, { camps }: Extract<RencontreDuTour, { camps: unknown }>, avant: MondeDAvant): void {
   const { combat } = get().reglageDuTour!;
   if (!combat) return;
   const tombes = camps.map((_, i) => {
     const auteurs = avant.idsDebout[i].flatMap((id) => membreParId(get(), id) ?? []);
-    return resumee ? 0 : avant.chefs[1 - i].reduce((n, chef) => n + nombreDeMisHorsDeCombat(auteurs, chef), 0);
+    return avant.chefs[1 - i].reduce((n, chef) => n + nombreDeMisHorsDeCombat(auteurs, chef), 0);
   });
   camps.forEach((camp, i) => camp.forEach((id) => {
-    recompenserLaCompagnie(get, set, id, combat.survie);
     for (let n = 0; n < tombes[i]; n++) recompenserLaCompagnie(get, set, id, combat.antagoniste);
   }));
 }
@@ -278,7 +276,7 @@ export function suivreLIssue(get: Get, set: Set, rencontre: Extract<RencontreDuT
   const fouilles = fouillesDeLIssue(get(), rencontre, issue);
   const fait = journaliser(get, { genre: 'issue', numero, ...designeOu(get(), rencontre), vainqueurs, origine: rencontre.fait, ...(engages.length ? { engages } : {}), ...(fouilles ? { fouilles: fouilles.map((id) => designeLaCompagnie(get(), id)) } : {}), ...(cause ? { cause: { entite: cause } } : {}) });
   journaliserLesMorts(get, avant.morts);
-  payerLeCombat(get, set, rencontre, avant, cause !== undefined);
+  if (!cause) payerLeCombat(get, set, rencontre, avant);
   compterLaBataille(get, set, avant.idsDebout.flat());
   if (gagnant !== null) {
     const palier = palierDeVictoire(get().reglageDuTour!, avant.valeurs[gagnant], avant.valeurs[1 - gagnant]);
@@ -428,7 +426,8 @@ export function chefAdverse(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown
  *  d'hommes en nombre, ou ce plateau pas de place pour eux. Valeur maison. ADE II 08 l.137-145, l.225 ; MyEdO/game#7672 */
 function plateauDeLaBataille(s: Jeu & CatalogueDeLaPartie, r: Extract<RencontreDuTour, { camps: unknown }>, id: string): Scene | undefined {
   const { scene, rencontre } = plateauDeLaRencontre(s, r);
-  const auteur = s.scene ? sceneAuteurDuRegistre(scene) : undefined;
+  const duRegistre = s.scene ? sceneAuteurDuRegistre(scene) : undefined;
+  const auteur = duRegistre && sansSesTenanciers(duRegistre);
   const place = auteur?.encounters.filter((e) => e.id === rencontre).map((e) => placeDeLAdversaire(auteur, e))[0];
   if (!auteur || !place) return undefined;
   let reste = membresDebout(s, s.compagnieDuGroupe).length;

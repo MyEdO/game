@@ -290,6 +290,7 @@ export {
 } from '../data';
 export { ammoFamily, chargeLArme } from '../engine/items/munitions';
 export { contexteDeNaissanceDObjet } from '../engine/items/naissance';
+export { passifsDeLaFiche } from '../engine/qualities/dispatch';
 export { COUCHES_D_ARMURE, isWearable, seMetEnUsage } from '../engine/items/port';
 export { damageString, isShieldTrapping, reachRankOf } from '../engine/items/arme';
 export { emplacementDArmure, emplacementDeCape, wornArmourPoints } from '../engine/items/armure';
@@ -1176,11 +1177,12 @@ export {
 } from './persistance/elagage';
 export { refusDuProfil, type ProfilsDeCompagnie, type RecrueDuProfil } from './profilsDeCompagnie';
 export { contratDeLEngage, coutDeLaSemaine, gagesAVenir, gagesDuGroupe, repasPayes } from './gages';
+export { metierDeLaRecrue } from './besoinsDeCompagnie';
 export { engagementDeLaRecrue } from './piloteDesCompagnies';
 export type { Livre } from '../data/schemas/catalogue/composition';
 export { campDe } from './camps';
 export { etablissementTenu, metierEnVue } from './metiers';
-export { campEnVue, type ApportDuLieu, type CampEnVue, type LieuVuDuCamp } from './campEnVue';
+export { campEnVue, eclaireursEnVue, ouverturesAuGroupe, type CampEnVue, type EclaireurAuLieu, type LieuVuDuCamp } from './campEnVue';
 export { departVers } from './tourDeCampagne/gestes';
 export { gesteDeResoudreLeTour, ordresDuSiege, siegesEnAttente, tourADerouler } from './tourDeCampagne/sieges';
 export { joursDuTour, premierTour } from './tourDeCampagne/reglage';
@@ -1298,7 +1300,7 @@ export { facultatifsOfferts } from '../engine/statEntry';
 export { parseSkillRef, parseTalentRef, parseTraitInstance } from '../data/refFormatLivre';
 export { statblockDeLaCreature } from './monde/spawn';
 export { valeurDuCombattant } from './valeurDuCombattant';
-export { candidatsDesMilieux, EFFECTIF_MAX, especesDuCorps, tirerUneBande, type Bande, type Candidat } from './bandeDeRencontre';
+export { candidatsDesMilieux, EFFECTIF_MAX, especesDuCorps, sansSesTenanciers, tirerUneBande, type Bande, type Candidat } from './bandeDeRencontre';
 
 export { semainesDuConseil } from './shipCrew';
 export { scoreDuMoral } from '../engine/crewMorale';

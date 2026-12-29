@@ -15,6 +15,7 @@ import {
   toBrass,
   type Combatant,
 } from '../../../src/noyau';
+import { metierDe } from '../../../src/data/schemas/catalogue/libelles';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import type { Bouton, Entite, Jeu } from '../../../src/hote/elements';
 import { ficheEnBref } from '../../../src/hote/fiche';
@@ -104,6 +105,16 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     expect(noms.some((n) => / (nain|halfling|elfe)$/.test(n)), 'la race dite quand ce n’est pas celle de la faction').toBe(true);
   });
 
+  it('les Sœurs de Sigmar : la Matriarche, première de leurs chefs prêts, ne se recrute pas ; l’Augure se recrute une fois', () => {
+    const { joueur, etat, chef } = fonder('soeurs-de-sigmar');
+    chef();
+    expect(etat().party.map((h) => metierDe(h, etat().catalogue))).toEqual(['Matriarche']);
+    const recrues = joueur.fondation()['fondation.recrues'];
+    const augure = recrues.filter((r) => /Augure/.test(r.nom!));
+    expect([recrues.filter((r) => /Matriarche/.test(r.nom!)).length, augure.length]).toEqual([0, 1]);
+    expect((augure[0]!.elements.find((e) => e.id === 'reste') as { texte: string }).texte).toMatch(/1/);
+  });
+
   it('sans chef, l’offre des recrues se refuse et ne lève personne', () => {
     const { joueur, etat } = fonder('bande-de-mordheim');
     const { compagnies } = etat();
@@ -182,7 +193,7 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     const { etat, chef } = fonder('clan-eshin');
     chef();
     const prix = new Map(candidatsOfferts(etat()).map((c) => [placeDuHeros(etat(), c.id)!.heros.creatureId as string, toBrass(c.prime!)]));
-    const rangs = ['rat-geant', 'jeune-skaven', 'skaven', 'coureur-nocturne', 'coureur-d-egouts', 'rat-ogre'];
+    const rangs = ['rat-geant', 'jeune-skaven', 'skaven', 'coureur-nocturne', 'vermine-de-choc', 'sorcier-eshin', 'coureur-d-egouts', 'rat-ogre'];
     expect(new Set(prix.keys())).toEqual(new Set(rangs));
     const croissant = rangs.map((id) => prix.get(id)!);
     expect(croissant).toEqual([...new Set(croissant)].sort((a, b) => a - b));

@@ -22,6 +22,7 @@ import {
   libelleDuStatut,
   lieuDuGroupe,
   membresDeLaCompagnieDuGroupe,
+  metierDeLaRecrue,
   meteoDuLieu,
   MINUTES_PER_DAY,
   PARTICIPANT_LOCAL,
@@ -67,6 +68,7 @@ import {
   type CreatorDraft,
 } from '../noyau/index';
 import type { IdDeLieu } from '../lib/idDeLieu';
+import { metierDe } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { bouton, type Jeu, type PanneauDeLHote } from './elements';
@@ -187,7 +189,7 @@ function chefsPrets(o: PartieDeLHote, recrues: OffreDuRepaire): ChefPret[] {
   const flow = lieuDuGroupe(s)?.services?.find((x) => x.id === recrues.etablissement)?.offres?.find((x) => x.id === recrues.offre)?.flow;
   const profil = flow?.kind === 'effet' && flow.effet.type === 'offrirDesRecrues' ? s.profilsDeCompagnie[flow.effet.profil] : undefined;
   const liste = profil?.recrues ?? [];
-  const metier = (r: (typeof liste)[number]) => ('fiche' in r ? r.fiche.ref : r.carriere);
+  const metier = (r: (typeof liste)[number]) => metierDeLaRecrue(r, s.catalogue);
   const premier = (r: (typeof liste)[number], i: number) => liste.findIndex((x) => metier(x) === metier(r)) === i;
   const prets: ChefPret[] = [];
   for (const r of [...liste.filter(premier), ...liste.filter((r, i) => !premier(r, i))]) {
@@ -268,6 +270,15 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
     const { resultat } = yield* rencontreDuMonde(o, campagne.contenu, (derivee, recus) => rencontreParReprise(derivee, recus, { choisir: choisirSansJoueur }));
     return yield* resultatParReprise(o, resultat, panneau);
   }
+  /** Joue ce qui se présente sans décision du joueur : sur la route, ses dés du monde, ses Tests, leur clôture
+   *  (`decisionEnRoute`) ; dans un lieu, les dés nus et les objets
+   *  remis (`sansDecisionDansUnLieu`), et les secours au groupe à terre (`secoursDu`). MyEdO/game#7827 ; MyEdO/game#7967 */
+  const sansDecision = (panneau: PanneauDeLHote): CoupJoue => {
+    const resultats: CoupJoue['resultats'] = [];
+    jouerLesGestesAttendus(o, [], { ecouter: (r) => { resultats.push(r); }, choisir: (f, s) => (!f.etape && sansDecisionDansUnLieu(s) ? choisirSansJoueur(f, s) : null) }, (s) => ((lieuDuGroupe(s) ? !sansDecisionDansUnLieu(s) : decisionEnRoute(s)) ? true : null));
+    if (secoursDu(etat())) resultats.push(...jouerLeJeu(o, { type: NOM_DE_VERBE.releverLeGroupe, args: [] }, panneau).resultats);
+    return { panneau, journal: lignesSuivantes(o, resultats.flatMap((r) => r.journal)), resultats };
+  };
   /** Met à la tête du groupe le héros du brouillon `d`, à la place de qui s'y tenait. */
   const menerPar = (d: CreatorDraft, panneau: PanneauDeLHote): CoupJoue => {
     const brouillon = leverLeHeros(o.partie, d);
@@ -337,14 +348,16 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
       const compagnie = etat().compagnieDuGroupe;
       return aUnPatron() && !creationDuSiege(etat()) ? [jouerLeJeu(o, { type: NOM_DE_VERBE.ouvrirLaCreation, args: [{ compagnie, options: optionsDuMembre(etat(), compagnie) }] }, panneau)] : [];
     },
-    /** Ce qui suit le geste `jeu` : dans une compagnie à chef, chaque membre lié à son chef (`lierAuChef`), et le candidat
+    /** Ce qui suit le geste `jeu` : les dés d'un héros engagé joués (`sansDecision`) dans un jeu qui jette d'office ceux du monde (`ReglageDuTour.desDuMondeDOffice`), dans une compagnie à chef, chaque membre lié à son chef (`lierAuChef`), et le candidat
      *  engagé à gages, au groupe (`engagerLeHeros`) ; avant le départ, les recrues de la faction présentées au chef
      *  (`PartieDeCampagne.recrues`) dès que l'offre se prend. Rend la phrase du journal sur le candidat engagé qui part
      *  aussitôt, `null` sans. AA 09 l.465 ; MyEdO/game#5215 */
     suivre(jeu: Jeu, panneau: PanneauDeLHote, poser: (coup: CoupJoue) => void): string | null {
       const { recrues } = campagne, compagnie = etat().compagnieDuGroupe;
       const engage = 'type' in jeu && jeu.type === NOM_DE_VERBE.changerDeCompagnie && jeu.args[1] === compagnie;
-      if (aUnPatron() && (engage || ('type' in jeu && jeu.type === NOM_DE_VERBE.recruterLeHeros) || ('creation' in jeu && jeu.creation?.geste === 'engager'))) lierAuChef(o, compagnie, panneau).forEach(poser);
+      const recrute = 'type' in jeu && jeu.type === NOM_DE_VERBE.recruterLeHeros;
+      if (recrute && etat().reglageDuTour?.desDuMondeDOffice) poser(sansDecision(panneau));
+      if (aUnPatron() && (engage || recrute || ('creation' in jeu && jeu.creation?.geste === 'engager'))) lierAuChef(o, compagnie, panneau).forEach(poser);
       const venu = engage && membresDeLaCompagnieDuGroupe(etat()).some((h) => h.id === jeu.args[0]);
       const parti = engage && !venu ? etat().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'gages' && e.fait.cible === jeu.args[0]).pop() : undefined;
       if (aUnPatron() && venu) poser(jouerLeJeu(o, { type: NOM_DE_VERBE.engagerLeHeros, args: [jeu.args[0]] }, panneau));
@@ -377,7 +390,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
       const fiche = garanti(ficheDuPorteur(etat(), h.id), h.id, 'fiche du héros composé');
       return {
         peuple: { nom: individuDeLEspece(h.species!, etat().catalogue), texte: accroche(entreeDe('species', h.species!, cat)?.desc ?? '') },
-        metier: { nom: careerLabelFor(h), texte: accroche(entreeDe('careers', h.career!, cat)?.desc ?? '') },
+        metier: { nom: metierDe(h, cat)!, texte: accroche(entreeDe('careers', h.career!, cat)?.desc ?? '') },
         forts: fiche.competences.filter((c) => c.avances > 0).sort((a, b) => b.avances - a.avances || b.valeur - a.valeur).slice(0, 5).map((c) => c.libelle),
         porte: fiche.possessions.map((x) => x.libelle),
       };
@@ -412,8 +425,8 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
       if (etapes.length) poser(jouerLeFlow({ kind: 'sequence', etapes }, entree.panneau));
       poser(jouerLeResultat(o, o.partie.poserLeGroupe(etat().partyPos), entree.panneau));
     },
-    /** Ce qu'est le héros en une ligne : son Espèce, sa Carrière, son Statut. MyEdO/game#7827 */
-    quiEst: (h: Combatant) => [h.species && individuDeLEspece(h.species, etat().catalogue), careerLabelFor(h), libelleDuStatut(actorStatus(h, etat().catalogue))].filter(Boolean).join(' · '),
+    /** Ce qu'est le héros en une ligne : son Espèce, son métier (`metierDe`), son Statut. MyEdO/game#7827 */
+    quiEst: (h: Combatant) => [h.species && individuDeLEspece(h.species, etat().catalogue), metierDe(h, etat().catalogue), libelleDuStatut(actorStatus(h, etat().catalogue))].filter(Boolean).join(' · '),
     /** Mène le groupe vers le lieu `lieu` (`departVers`) jusqu'à y être dans sa ville, ou ordonne son départ ; vers le sien,
      *  il sort de l'établissement où il est. MyEdO/game#7827 */
     partir(lieu: string, panneau: PanneauDeLHote): CoupJoue {
@@ -481,15 +494,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
       const cloture = f && (finDUnAutre(f) !== null ? type === fermerLaFin(f)!.type : type === NOM_DE_VERBE.fenetreFermer && !f.etape);
       return jouerLeResultat(o, o.partie.envoyer({ type, args, ...(cloture ? {} : { siege }) } as Parameters<typeof o.partie.envoyer>[0]), panneau);
     },
-    /** Joue ce qui se présente sans décision du joueur : sur la route, ses dés du monde, ses Tests, leur clôture
-     *  (`decisionEnRoute`) ; dans un lieu, les dés nus et les objets
-     *  remis (`sansDecisionDansUnLieu`), et les secours au groupe à terre (`secoursDu`). MyEdO/game#7827 ; MyEdO/game#7967 */
-    sansDecision(panneau: PanneauDeLHote): CoupJoue {
-      const resultats: CoupJoue['resultats'] = [];
-      jouerLesGestesAttendus(o, [], { ecouter: (r) => { resultats.push(r); }, choisir: (f, s) => (!f.etape && sansDecisionDansUnLieu(s) ? choisirSansJoueur(f, s) : null) }, (s) => ((lieuDuGroupe(s) ? !sansDecisionDansUnLieu(s) : decisionEnRoute(s)) ? true : null));
-      if (secoursDu(etat())) resultats.push(...jouerLeJeu(o, { type: NOM_DE_VERBE.releverLeGroupe, args: [] }, panneau).resultats);
-      return { panneau, journal: lignesSuivantes(o, resultats.flatMap((r) => r.journal)), resultats };
-    },
+    sansDecision,
     /** Joue la première affaire du tour en attente (`affaireEnAttente`) : une rencontre aux dés du monde
      *  (`rencontreAuxDesDuMonde`), le travail qui la joue sans joueur et rend le coup du monde ; sinon ouverte dans sa partie dérivée, que
      *  `rendre` clôt : une rencontre, sur l'issue de son combat, la visite d'un site, sans issue. Celle d'un autre joueur

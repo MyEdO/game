@@ -42,12 +42,12 @@ const voixDites = (n: number) => t('ecran.gouverner.nVoix', { n });
 const enJours = (n: number) => (n ? t('ecran.gouverner.jours', { n, s: pluriel(n) }) : t('ecran.gouverner.ceTour'));
 const argent = (sous: number) => formatMoney(fromBrass(Math.abs(Math.round(sous))));
 
-/** Ce que l'issue `i` coûte et fait à la ville. */
+/** Ce que l'issue `i` coûte et fait à la ville ; l'impôt qu'elle fixe, son nom le dit. */
 function effets({ cout, effets: e, sinon, oppose }: Issue): string {
   const dits = [
     cout ? t('ecran.gouverner.coute', { prix: argent(cout) }) : null,
     e?.humeur ? t('ecran.gouverner.humeur', { jauge: e.humeur.jauge, effet: formatEffetSigne(e.humeur.effet) }) : null,
-    e?.impot ? t(`ecran.gouverner.impot.${e.impot}`) : null,
+    e?.impot ? '' : null,
     e?.guet ? t('ecran.gouverner.guet', { n: avecSigne(e.guet) }) : null,
     e?.corvee ? t('ecran.gouverner.corvee') : null,
     e?.portes ? t(e.portes.fouille ? 'ecran.gouverner.fouille' : 'ecran.gouverner.passage') : null,
@@ -191,7 +191,7 @@ export function gouvernerEnScene(etat: Partie, tenue: TenueAuCommerce): DomaineE
   const { charges } = v;
   return auServiceOuvert({ titre: dire('ecran.gouverner.titre', { lieu: v.nom }), faits: [
     enSuite([sousDuLieu(v), v.conseil]), commentTranche(v),
-    v.seigneur?.duGroupe ? dire('ecran.lieuTenu.tient', { lieu: v.nom }) : v.assis.length === 1 ? t('ecran.gouverner.siege', { nom: v.assis[0].nom }) : v.assis.length ? t('ecran.gouverner.siegent', { n: v.assis.length }) : t('ecran.gouverner.sansCharge'),
+    v.seigneur?.duGroupe ? t('ecran.lieuTenu.tient') : v.assis.length === 1 ? t('ecran.gouverner.siege', { nom: v.assis[0].nom }) : v.assis.length ? t('ecran.gouverner.siegent', { n: v.assis.length }) : t('ecran.gouverner.sansCharge'),
   ] }, [
     { id: 'affaires', nom: t('ecran.gouverner.service.affaires'), contenu: () => lesAffaires(etat, v, geste) },
     { id: 'voix', nom: t('ecran.gouverner.service.voix'), contenu: () => lesVoix(etat, v, geste) },

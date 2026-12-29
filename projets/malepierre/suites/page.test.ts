@@ -3,7 +3,7 @@
  *  de la partie, et le monde que l'on y joue ou que l'on y observe. MyEdO/game#5215 */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { entreeDe, type Jeu as Partie } from '../../../src/noyau';
-import { neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
+import { changer, neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { tenantDe } from '../../../src/engine/factions';
 import { t } from '../../../src/i18n';
 import { texteDe } from '../../../src/lib/insecables.testkit';
@@ -41,11 +41,13 @@ function enVille(faction: Bande = MORDHEIM): Page {
   p.clic('[data-geste="commencer"]:enabled');
   return p;
 }
-/** La bande de la faction `faction` en ville, sa partie quittée puis reprise dans un monde réduit (`neGarderQue`). */
-function enVilleReduite(faction: Bande = MORDHEIM): Page {
+/** La bande de la faction `faction` en ville, sa partie quittée puis reprise dans un monde réduit (`neGarderQue`), la garde de la
+ *  Fosse à ses `gardiens` premiers membres. */
+function enVilleReduite(faction: Bande = MORDHEIM, gardiens?: number): Page {
   const { stockage } = enVille(faction), duGroupe = { ...JEU, id: `${JEU.id}-joueur` };
   const o = partie.recharger(lireLaSauvegarde(stockage, duGroupe, AUTO_SLOT)!);
   neGarderQue(o.partie, { factions: [faction], ...IA_EN_LIGNE });
+  changer(o.partie, ({ compagnies }) => ({ compagnies: compagnies.map((c) => (c.position?.lieu === IA_EN_LIGNE.garde ? { ...c, reserve: c.reserve.slice(0, gardiens) } : c)) }));
   ecrireLaSauvegarde(stockage, duGroupe, AUTO_SLOT, partie.sauver(o, '2026-01-01T00:00:00.000Z'));
   o.partie.fermer();
   return ouvrirLaPage(stockage);
@@ -167,18 +169,25 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     expect([jouee.gameTime, s.gameTime]).toEqual([OUVERTURE.date, OUVERTURE.date]);
   }, 60_000);
 
-  it('deux parties neuves ont deux graines ; changer de cœur ou de faction garde la sienne', () => {
-    let suivante = 7;
-    const graine = () => suivante++;
+  describe('la graine d’une partie', () => {
+    let suivante: number;
+    const ouvrir = () => { const p = ouvrirLaPage(stockageEnMemoire(), () => suivante++); p.choisir(MORDHEIM); return p; };
     const graineDe = (p: Page) => { p.prendreUnChef(); return p.gardee()!.suiteDesBrouillons.graine; };
-    const ouvrir = () => { const p = ouvrirLaPage(stockageEnMemoire(), graine); p.choisir(MORDHEIM); return p; };
-    expect([graineDe(ouvrir()), graineDe(ouvrir())]).toEqual([7, 8]);
-    const p = ouvrir();
-    p.clic('[data-geste="factions"]');
-    p.clic('.joueur-de-campagne [data-primitive="choixDesRegles"] .plaque:not(.armee)');
-    p.choisir('peaux-vertes');
-    expect(graineDe(p)).toBe(9);
-  }, 60_000);
+
+    it('deux parties neuves en ont deux', () => {
+      suivante = 7;
+      expect([graineDe(ouvrir()), graineDe(ouvrir())]).toEqual([7, 8]);
+    }, 60_000);
+
+    it('changer de cœur ou de faction garde la sienne', () => {
+      suivante = 7;
+      const p = ouvrir();
+      p.clic('[data-geste="factions"]');
+      p.clic('.joueur-de-campagne [data-primitive="choixDesRegles"] .plaque:not(.armee)');
+      p.choisir('peaux-vertes');
+      expect(graineDe(p)).toBe(7);
+    }, 60_000);
+  });
 
   it('au camp, la page de la bande donne à un membre la tête et son rang au départ de la bataille, gardés (MyEdO/game#7160)', () => {
     const p = enVille();
@@ -221,15 +230,25 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     expect(p.tous('[data-tour]:enabled'), 'aucun geste ne finit la semaine sans ordre').toEqual([]);
     p.clic('.gs-quartier[data-quartier="porte-sud"]');
     const panneau = () => texteDe(p.$('.gs-cite > .gs-panneau'))!;
-    expect(panneau(), 'ce que le quartier rapporte et ouvre').toMatch(/^La porte Sud.*2 couronnes.*le corps de garde/s);
+    expect(panneau(), 'ce que le quartier rapporte et ouvre').toMatch(/^La porte Sud.*2 couronnes.*Le corps de garde/s);
+    presser('Enter');
+    const entrer = '[data-moment-lu][data-entrer]';
+    for (let n = 0; n < 200 && !p.$(entrer); n++) avancer(p);
+    expect(p.$(entrer)!.textContent, 'la prise offre un geste : entrer').toContain(t('ecran.moment.suite.entrer'));
+    p.clic(entrer);
+    expect([lieuEnScene(p), p.$(`${EN_SCENE} [data-interlude]`)], 'elle y entre, son bilan l’attend').toEqual(['La porte Sud', null]);
+    Object.assign(p.$('.gs-pose')!, { tabIndex: -1 }).focus();
     presser('Enter');
     menerALaScene(p);
     expect([lieuEnScene(p), p.gardee()!.tourDeCampagne!.numero, tenantDe(p.gardee()!, { lieu: 'porte-sud' as never })], 'un clic joue la semaine : le quartier est pris, la bande est rentrée').toEqual(['Essen', 2, { faction: { id: MORDHEIM } }]);
+    expect(p.$(`${EN_SCENE} [data-quartier="bourg"]`)!.textContent, 'au camp, ceux qui l’attendent chez elle').toMatch(/Vos quartiers.*atten/s);
     p.clic(`${EN_SCENE} [data-quartier="bourg"]`);
     p.clic('.gs-cite [data-id="passer/porte-sud"]');
     expect([lieuEnScene(p), p.gardee()!.scene!.id, p.gardee()!.tourDeCampagne!.numero], 'elle passe chez elle sans y perdre la semaine').toEqual(['La porte Sud', 'quartier-porte-sud', 2]);
-    p.clic(`${EN_SCENE} [data-offre="service/recruteur"]`);
-    expect(p.$(reponse('engager/')) ?? p.$(reponse('recru')), 'ce que le quartier ouvre à qui le tient').not.toBeNull();
+    p.clic('.gs-nom[data-id="ulla"]');
+    p.clic(reponse('recruter'));
+    expect(p.$('.gs-fondation [data-id^="engager/"]'), 'ce que le quartier ouvre à qui le tient').not.toBeNull();
+    p.clic('[data-geste="recrues-vues"]');
     p.clic(reponse('laisser'));
     // L'écran redessiné tient le focus lui-même.
     Object.assign(p.$('.gs-pose')!, { tabIndex: -1 }).focus();
@@ -332,7 +351,7 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
   }, 60_000);
 
   it('la bande sort dans un quartier gardé : la bataille s’ouvre, se joue au clic, et rend son issue au monde, dont le tour se clôt', () => {
-    const p = enVilleReduite('clan-eshin');
+    const p = enVilleReduite('clan-eshin', 1);
     p.clic(AUX_ORDRES);
     p.clic('.gs-quartier[data-quartier="fosse"]');
     p.clic('.gs-cite [data-id="sortir"]');

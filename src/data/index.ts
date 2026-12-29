@@ -481,6 +481,8 @@ const STAKE_ENTRY_POOLS = {
   optionsDeCreation: (id) => optionsDeCreation.some((o) => o.id === id),
   // La pression d'une voie sous la surface (`pression.effects`, source `voieDeDeplacement`) : sa fiche porte la règle. DPG 30 l.119
   voiesDeDeplacement: (id) => voiesDeDeplacement.some((v) => v.id === id),
+  // Ce qu'un plan de carrière donne à l'engagement (`aLEngagement`, source `planDeCarriere`). MyEdO/game#5215
+  plansDeCarriere: (id) => plansDeCarriere.some((p) => p.id === id),
   // L'effet d'un lieu sur le dé d'une incantation (`chiffres`, source `phenomene`) : sa fiche porte la règle. EDOC 13 l.258
   arcanePhenomena: (id) => findArcanePhenomenonById(id, catalogueDuProcessus()) !== undefined,
   // L'effet d'un Domaine au lancement (`casterOps`, source `domaine`) : sa fiche porte la règle. MyEdO/game#5888

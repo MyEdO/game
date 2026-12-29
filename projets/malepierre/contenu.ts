@@ -2,7 +2,7 @@
  *  ruines où deux bandes se livrent bataille (MyEdO/game#5203, MyEdO/game#5215), le bourg où la bande vend son butin
  *  (MyEdO/game#5219), et l'accès à ses scènes ; les profils de ses compagnies et le réglage de son tour de campagne. */
 import {
-  campagneDuPaquet, campaignStart, flowFromEffects, MINUTES_PER_DAY, paquetDuJeu,
+  adresseDeCreation, campagneDuPaquet, campaignStart, flowFromEffects, MINUTES_PER_DAY, paquetDuJeu,
   type BuiltinCampaign, type FlowDeScene, type ProfilsDeCompagnie, type ReglageDuTour, type Scene,
 } from '../../src/noyau';
 import { composerLeJeu } from '../../src/hote/catalogue';
@@ -26,9 +26,9 @@ type Recrue = Profil['recrues'][number];
 
 type Metier = Extract<Recrue, { carriere: unknown }>;
 
-/** `n` recrues de la carrière `carriere`, engagées sans budget, de l'espèce `espece` (absente : tirée). */
-const recrues = (n: number, carriere: Metier['carriere'], espece?: Metier['espece']): Recrue[] =>
-  Array.from({ length: n }, () => ({ carriere, ...(espece ? { espece } : {}), budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }));
+/** `n` recrues de la carrière `carriere`, sous son plan, engagées sans budget, de l'espèce `espece` (absente : tirée). */
+const recrues = (n: number, carriere: Metier['carriere'] & NonNullable<Metier['plan']>, espece?: Metier['espece']): Recrue[] =>
+  Array.from({ length: n }, () => ({ carriere, plan: carriere, ...(espece ? { espece } : {}), budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }));
 
 /** `n` recrues de la carrière `carriere`, au service de Sigmar. */
 const deSigmar = (n: number, carriere: 'pretre-guerrier' | 'nonne'): Recrue[] => recrues(n, carriere).map((r) => ({ ...r, plan: `${carriere}-de-sigmar` }));
@@ -36,6 +36,23 @@ const deSigmar = (n: number, carriere: 'pretre-guerrier' | 'nonne'): Recrue[] =>
 /** `n` Sœurs de Sigmar prêtresses guerrières, en capuche au lieu du foulard de leur faction. Valeur d'adaptation
  *  MyEdO/game#5215 */
 const encapuchonnees = (n: number): Recrue[] => deSigmar(n, 'pretre-guerrier').map((r) => ({ ...r, apparence: { tenue: 'habit-de-soeur-de-sigmar-a-capuche' } }));
+
+/** La Matriarche des Sœurs de Sigmar, à leur tête, et le prix de son plastron (`trappings.json`). Valeur d'adaptation
+ *  MyEdO/game#5215 */
+const MATRIARCHE: Recrue = {
+  carriere: 'pretre-guerrier', plan: 'matriarche-des-soeurs-de-sigmar', chef: true, budget: { px: 0, argent: { gold: 15, silver: 0, brass: 0 } },
+  apparence: { tenue: 'habit-de-matriarche-de-sigmar' },
+};
+
+/** L'Augure des Sœurs de Sigmar, une au plus. Valeur d'adaptation MyEdO/game#5215 */
+const AUGURE: Recrue = {
+  carriere: 'nonne', plan: 'augure-des-soeurs-de-sigmar', budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } }, apparence: { tenue: 'habit-d-augure-de-sigmar' },
+};
+
+/** Le Capitaine d'une bande, de la carrière `carriere` sous le plan `plan`, à sa tête, et le prix `gold` de son armure
+ *  (`trappings.json`). Valeurs d'adaptation MyEdO/game#5215 */
+const capitaine = (carriere: 'soldat' | 'repurgateur', plan: 'capitaine-mercenaire' | 'capitaine-repurgateur', gold: number): Recrue =>
+  ({ carriere, plan, chef: true, budget: { px: 0, argent: { gold, silver: 0, brass: 0 } } });
 
 /** L'espèce des recrues que les camps et les quartiers offrent à toute bande, hors le Petit Moot. Valeur d'adaptation
  *  MyEdO/game#5215 */
@@ -45,6 +62,13 @@ const HUMAINE = 'humains-reiklander';
 const creatures = (n: number, ref: Extract<Recrue, { fiche: unknown }>['fiche']['ref']): Recrue[] =>
   Array.from({ length: n }, () => ({ fiche: { ref } }));
 
+/** `n` recrues de la créature `ref`, au premier rang de sa carrière (`careers.json`). MyEdO/game#5215 */
+const unites = (n: number, ref: Parameters<typeof creatures>[1]): Recrue[] =>
+  Array.from({ length: n }, () => ({ fiche: { ref, parcours: { carrieres: { [ref]: 1 } } } }));
+
+/** Le chef de bande qu'est la créature `ref`, au premier rang de sa carrière. MyEdO/game#5215 */
+const chefDe = (ref: Parameters<typeof creatures>[1]): Recrue => ({ ...unites(1, ref)[0], chef: true });
+
 /** Une recrue de la créature `ref` par nom de `noms`, valeurs d'adaptation. MyEdO/game#7875 */
 const nommees = (ref: Parameters<typeof creatures>[1], ...noms: string[]): Recrue[] => noms.map((nom) => ({ fiche: { ref, nom } }));
 
@@ -53,17 +77,26 @@ type Fiche = Extract<Recrue, { fiche: unknown }>['fiche'];
 /** Chaque franc-tireur et chaque personnage célèbre, le parcours de carrière de sa fiche. Valeurs d'adaptation
  *  MyEdO/game#5215 */
 const PARCOURS = {
-  'gladiateur-a-louer': { carrieres: { gladiateur: 2 } },
-  'ogre-a-louer': undefined,
+  'gladiateur-a-louer': {
+    carrieres: { gladiateur: 2 }, talentsDeCarriere: { gladiateur: [{ id: 'combat-deloyal' }, { id: 'maniement-de-deux-armes' }] },
+    competencesDeCarriere: { gladiateur: [{ id: 'corps-a-corps', spec: 'fleau' }] },
+  },
+  'ogre-a-louer': { carrieres: { 'mangeur-d-hommes': 1 } },
   'halfling-a-louer': { carrieres: { chasseur: 2 } },
-  'mage-a-louer': { carrieres: { sorcier: 2 }, talentsDeCarriere: { sorcier: [{ id: 'magie-mineure' }, { id: 'sixieme-sens' }] } },
-  'chevalier-solitaire': undefined,
+  'mage-a-louer': { carrieres: { 'sorcier-dissident': 2 }, talentsDeCarriere: { 'sorcier-dissident': [{ id: 'magie-mineure' }, { id: 'seconde-vue' }] } },
+  'chevalier-solitaire': { carrieres: { chevalier: 1 } },
   'eclaireur-elfe': { carrieres: { eclaireur: 2 } },
-  'tueur-de-trolls-a-louer': { carrieres: { tueur: 1 } },
+  'tueur-de-trolls-a-louer': { carrieres: { tueur: 1 }, talentsDeCarriere: { tueur: [{ id: 'maniement-de-deux-armes' }] } },
+  'geolier-a-louer': { carrieres: { ranconneur: 2 } },
   aenur: { carrieres: { duelliste: 2 } },
-  'johann-le-surin': undefined,
-  'bertha-bestraufrung': { carrieres: { 'pretre-guerrier': 4 }, talentsDeCarriere: { 'pretre-guerrier': [{ id: 'beni', spec: 'sigmar' }, { id: 'invocation', spec: 'sigmar' }, { id: 'coeur-vaillant' }, { id: 'haine-sacree' }] } },
-  veskit: undefined,
+  'johann-le-surin': { carrieres: { ranconneur: 1 } },
+  'bertha-bestraufrung': {
+    carrieres: { 'pretre-guerrier': 4 },
+    talentsDeCarriere: { 'pretre-guerrier': [{ id: 'beni', spec: 'sigmar' }, { id: 'invocation', spec: 'sigmar' }, { id: 'maniement-de-deux-armes' }, { id: 'coeur-vaillant' }, { id: 'haine-sacree' }] },
+    dotationsDeCarriere: { [adresseDeCreation.dotation([0])]: 'marteau-de-sigmar', [adresseDeCreation.dotation([5])]: 'marteau-de-sigmar' },
+  },
+  veskit: { carrieres: { assassin: 1 } },
+  luthor: { carrieres: { duelliste: 2 } },
 } satisfies Partial<Record<Fiche['ref'], Fiche['parcours']>>;
 
 /** Les recrues que sont les francs-tireurs `refs`, un de chaque. */
@@ -90,28 +123,28 @@ const profil = (buts: NonNullable<Profil['ordres']>['buts'], liste: readonly Rec
  *  `effectifMax` moins un au plus. Valeurs d'adaptation MyEdO/game#5215 */
 const TROUPES: Readonly<Record<Bande, { buts: Parameters<typeof profil>[0]; liste: readonly Recrue[]; francs: readonly Recrue[] }>> = {
   'bande-de-mordheim': { buts: { conquerir: 1, commercer: 0.5, defendre: 0.4, explorer: 0.2 }, francs: francs('chevalier-solitaire', 'ogre-a-louer'), liste: [
-    ...recrues(2, 'soldat'), ...recrues(1, 'spadassin'), ...recrues(1, 'arquebusier'), ...recrues(1, 'soldat', 'nains'), ...recrues(1, 'voleur', 'halflings'), ...recrues(1, 'eclaireur', 'elfes-sylvains'),
+    capitaine('soldat', 'capitaine-mercenaire', 17), ...recrues(1, 'soldat'), ...recrues(1, 'spadassin'), ...recrues(1, 'arquebusier'), ...recrues(1, 'soldat', 'nains'), ...recrues(1, 'voleur', 'halflings'), ...recrues(1, 'eclaireur', 'elfes-sylvains'),
     ...recrues(2, 'soldat'), ...recrues(2, 'spadassin'), ...recrues(2, 'arquebusier'), ...recrues(1, 'voleur')] },
   'mercenaires-de-marienburg': { buts: { conquerir: 0.8, commercer: 0.8, servir: 0.4, explorer: 0.2 }, francs: francs('eclaireur-elfe', 'tueur-de-trolls-a-louer'), liste: [
-    ...recrues(3, 'soldat'), ...recrues(1, 'duelliste'), ...recrues(2, 'spadassin'), ...recrues(1, 'arquebusier'),
+    capitaine('soldat', 'capitaine-mercenaire', 24), ...recrues(2, 'soldat'), ...recrues(1, 'duelliste'), ...recrues(2, 'spadassin'), ...recrues(1, 'arquebusier'),
     ...recrues(2, 'soldat'), ...recrues(1, 'duelliste'), ...recrues(2, 'spadassin'), ...recrues(2, 'arquebusier')] },
   'soeurs-de-sigmar': { buts: { conquerir: 1, defendre: 0.5, chasser: 0.3, explorer: 0.2 }, francs: francs('gladiateur-a-louer'), liste: [
-    ...deSigmar(2, 'pretre-guerrier'), ...encapuchonnees(1), ...deSigmar(4, 'nonne'), ...deSigmar(1, 'pretre-guerrier'), ...encapuchonnees(1), ...deSigmar(5, 'nonne')] },
+    MATRIARCHE, ...deSigmar(2, 'pretre-guerrier'), ...encapuchonnees(1), ...deSigmar(2, 'nonne'), AUGURE, ...encapuchonnees(1), ...deSigmar(6, 'nonne')] },
   repurgateurs: { buts: { chasser: 1, conquerir: 0.3, explorer: 0.2 }, francs: francs('chevalier-solitaire'), liste: [
-    ...recrues(2, 'repurgateur'), ...deSigmar(1, 'pretre-guerrier'), ...recrues(2, 'flagellant'), ...creatures(2, 'chien-de-chasse'),
-    ...recrues(1, 'repurgateur'), ...recrues(2, 'flagellant'), ...creatures(1, 'chien-de-chasse')] },
+    capitaine('repurgateur', 'capitaine-repurgateur', 15), ...recrues(1, 'repurgateur'), ...deSigmar(1, 'pretre-guerrier'), ...recrues(1, 'flagellant'), ...unites(1, 'fanatique-religieux'), ...unites(2, 'chien-de-chasse'),
+    ...recrues(1, 'repurgateur'), ...recrues(2, 'flagellant'), ...unites(1, 'fanatique-religieux')] },
   'culte-des-possedes': { buts: { conquerir: 1, commercer: 0.5, explorer: 0.2 }, francs: francs('mage-a-louer'), liste: [
-    ...creatures(1, 'sorcier-du-chaos'), ...creatures(3, 'cultiste-du-chaos'), ...creatures(2, 'mutant'), ...creatures(1, 'gor'),
-    ...creatures(3, 'cultiste-du-chaos'), ...creatures(2, 'mutant'), ...creatures(2, 'gor')] },
+    ...unites(1, 'sorcier-du-chaos'), ...unites(1, 'possede'), ...unites(1, 'mutant'), ...unites(2, 'ame-damnee'), ...unites(1, 'cultiste-du-chaos'), ...unites(1, 'mutant'),
+    ...unites(2, 'gor'), ...unites(1, 'possede'), ...unites(3, 'cultiste-du-chaos'), ...unites(1, 'mutant')] },
   'clan-eshin': { buts: { conquerir: 1, explorer: 0.2 }, francs: francs('mage-a-louer'), liste: [
-    ...creatures(1, 'coureur-d-egouts'), ...creatures(2, 'coureur-nocturne'), ...creatures(2, 'skaven'), ...creatures(1, 'jeune-skaven'), ...creatures(1, 'rat-geant'),
-    ...creatures(1, 'coureur-d-egouts'), ...creatures(3, 'skaven'), ...creatures(4, 'jeune-skaven'), ...creatures(3, 'rat-geant'), ...creatures(1, 'rat-ogre')] },
+    chefDe('assassin'), ...unites(1, 'sorcier-eshin'), ...unites(1, 'coureur-nocturne'), ...unites(1, 'vermine-de-choc'), ...unites(1, 'skaven'), ...unites(1, 'jeune-skaven'), ...unites(1, 'rat-geant'),
+    ...unites(1, 'coureur-d-egouts'), ...unites(1, 'coureur-nocturne'), ...unites(1, 'vermine-de-choc'), ...unites(3, 'skaven'), ...unites(3, 'jeune-skaven'), ...unites(2, 'rat-geant'), ...unites(1, 'rat-ogre')] },
   'morts-vivants': { buts: { conquerir: 1, defendre: 0.5, explorer: 0.2 }, francs: francs('ogre-a-louer'), liste: [
-    ...creatures(1, 'necromancien'), ...creatures(1, 'vampire'), ...creatures(2, 'goule-de-crypte'), ...creatures(2, 'zombie'), ...creatures(1, 'loup-funeste'),
-    ...creatures(2, 'goule-de-crypte'), ...creatures(3, 'zombie'), ...creatures(2, 'loup-funeste')] },
+    chefDe('vampire'), ...unites(1, 'necromancien'), ...unites(1, 'goule-de-crypte'), ...unites(1, 'rebut'), ...unites(2, 'zombie'), ...unites(1, 'loup-funeste'),
+    ...unites(1, 'rebut'), ...unites(2, 'goule-de-crypte'), ...unites(2, 'zombie'), ...unites(2, 'loup-funeste')] },
   'peaux-vertes': { buts: { conquerir: 1, chasser: 0.5, explorer: 0.2 }, francs: francs('ogre-a-louer'), liste: [
-    ...creatures(2, 'guerrier-orc'), ...creatures(1, 'archer-orc'), ...creatures(1, 'chamane-orc-sauvage'), ...creatures(2, 'gobelin'), ...creatures(1, 'squig'),
-    ...creatures(2, 'guerrier-orc'), ...creatures(2, 'archer-orc'), ...creatures(5, 'gobelin'), ...creatures(2, 'squig'), ...creatures(1, 'troll')] },
+    chefDe('chef-orc-sauvage'), ...unites(1, 'chamane-orc-sauvage'), ...unites(1, 'costaud-orc'), ...unites(3, 'gobelin'), ...unites(1, 'squig'),
+    ...unites(1, 'costaud-orc'), ...unites(3, 'guerrier-orc'), ...unites(2, 'archer-orc'), ...unites(3, 'gobelin'), ...unites(2, 'squig'), ...unites(1, 'troll')] },
 };
 
 /** Les premiers rangs de sa liste (`TROUPES`) qu'une bande de l'IA engage. Valeur d'adaptation MyEdO/game#5215 */
@@ -130,12 +163,18 @@ export const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
   'forcats-evades': sansOrdres(recrues(8, 'hors-la-loi')),
   'gladiateurs-mutes': sansOrdres([...recrues(2, 'gladiateur'), ...creatures(2, 'mutant')]),
   'la-bete': sansOrdres(creatures(1, 'troll')),
-  'recrues-d-essen': sansOrdres([...(['soldat', 'chasseur', 'medecin', 'voleur', 'duelliste', 'eclaireur'] as const).flatMap((c) => recrues(1, c, HUMAINE)), ...francs('mage-a-louer', 'chevalier-solitaire')]),
-  'recrues-hors-la-loi': sansOrdres([...recrues(4, 'hors-la-loi', HUMAINE), ...francs('gladiateur-a-louer', 'ogre-a-louer')]),
-  'recrues-du-petit-moot': sansOrdres([...(['voleur', 'eclaireur', 'herboriste', 'milicien'] as const).flatMap((c) => recrues(1, c, 'halflings')), ...francs('halfling-a-louer', 'eclaireur-elfe')]),
-  'recrues-de-l-amphitheatre': sansOrdres([...recrues(3, 'gladiateur', HUMAINE), ...francs('gladiateur-a-louer', 'ogre-a-louer')]),
-  'recrues-de-la-porte-sud': sansOrdres([...recrues(2, 'soldat', HUMAINE), ...recrues(2, 'spadassin', HUMAINE), ...francs('chevalier-solitaire', 'tueur-de-trolls-a-louer')]),
-  ...tableTotale(['aenur', 'johann-le-surin', 'bertha-bestraufrung', 'veskit'] as const, (id) => sansOrdres(francs(id))),
+  'recrues-d-essen': sansOrdres((['soldat', 'chasseur', 'medecin', 'voleur', 'duelliste', 'eclaireur'] as const).flatMap((c) => recrues(1, c, HUMAINE))),
+  'recrues-hors-la-loi': sansOrdres(recrues(4, 'hors-la-loi', HUMAINE)),
+  'recrues-des-geoles': sansOrdres([...recrues(4, 'hors-la-loi', HUMAINE), ...francs('geolier-a-louer')]),
+  'recrues-du-quartier-nain': sansOrdres(francs('tueur-de-trolls-a-louer')),
+  'recrues-des-baraquements': sansOrdres(francs('ogre-a-louer')),
+  'recrues-de-la-bibliotheque': sansOrdres(francs('mage-a-louer')),
+  'recrues-des-marchands': sansOrdres(francs('eclaireur-elfe')),
+  'recrues-du-petit-moot': sansOrdres([...(['voleur', 'eclaireur', 'herboriste', 'milicien'] as const).flatMap((c) => recrues(1, c, 'halflings')), ...francs('halfling-a-louer')]),
+  'recrues-de-l-amphitheatre': sansOrdres([...recrues(3, 'gladiateur', HUMAINE), ...francs('gladiateur-a-louer')]),
+  'recrues-de-la-porte-sud': sansOrdres([...recrues(2, 'soldat', HUMAINE), ...recrues(2, 'spadassin', HUMAINE)]),
+  'recrues-du-palais': sansOrdres(francs('chevalier-solitaire')),
+  ...tableTotale(['aenur', 'johann-le-surin', 'bertha-bestraufrung', 'veskit', 'luthor'] as const, (id) => sansOrdres(francs(id))),
 };
 
 /** La levée de chaque bande, sous son profil et le nom de sa compagnie de départ, au plafond d'une compagnie. Valeur
@@ -219,17 +258,17 @@ const TEMPERAMENTS: NonNullable<ReglageDuTour['croisement']> = {
 };
 
 /** Le tour d'une semaine, ses rencontres jouées, l'objectif principal au vainqueur, plus haut contre plus fort que lui
- *  (CRB 076 l.137), la survie et l'antagoniste aux deux bandes (CRB 076 l.129, l.132 ; MyEdO/game#5201 § 7), et la fouille des deux camps, celle du vainqueur à +10 au dé de la table, ce que vaut un Avantage (LDB 14 l.215 ; MyEdO/game#5274) ; les bandes d'un même lieu y choisissent de se battre (`TEMPERAMENTS`), et ne voient que leur lieu et ses voisins ; elles y envoient un éclaireur, s'y pistent, nomment cinq lieutenants au plus, dont deux dès la fondation, ensuite après trois batailles, et leurs Hommes de main suivent leur plan ; chacune vit à un camp qui l'accueille (`MapPlace.heberge`), en sort chaque semaine et y rentre (MyEdO/game#7875). Valeur d'adaptation MyEdO/game#5215 */
+ *  (CRB 076 l.137), l'antagoniste aux deux bandes (CRB 076 l.132 ; MyEdO/game#5201 § 7), la survie à chaque semaine, le lieu pris et la fouille fructueuse comme objectifs mineurs (CRB 076 l.129, l.133), et la fouille des deux camps, celle du vainqueur à +10 au dé de la table, ce que vaut un Avantage (LDB 14 l.215 ; MyEdO/game#5274) ; les bandes d'un même lieu y choisissent de se battre (`TEMPERAMENTS`), et ne voient que leur lieu et ses voisins ; elles y envoient un éclaireur, s'y pistent, nomment cinq lieutenants au plus, dont deux dès la fondation, ensuite après trois batailles, et leurs Hommes de main suivent leur plan ; chacune vit à un camp qui l'accueille (`MapPlace.heberge`), en sort chaque semaine et y rentre (MyEdO/game#7875). Valeur d'adaptation MyEdO/game#5215 */
 export const REGLAGE_DU_TOUR: ReglageDuTour = {
-  duree: { semaines: 1 }, rencontre: RENCONTRE_DE_LA_BATAILLE, rencontres: 'jouees', fouille: { vainqueur: 10 }, scenarios: SCENARIOS, giteEtCouvert: 'payes', trajets: 'locaux',
+  duree: { semaines: 1 }, rencontre: RENCONTRE_DE_LA_BATAILLE, rencontres: 'jouees', fouille: { vainqueur: 10, trouvaille: { bareme: 'objectifMineur', value: 10 } }, scenarios: SCENARIOS, giteEtCouvert: 'payes', trajets: 'locaux',
   croisement: TEMPERAMENTS, vue: 'voisins', eclaireurs: true, pistage: true, lieutenants: { max: 5, fondation: 2, batailles: 3 }, planDOffice: true,
   sansLouage: true, sansEvenements: true, entretienDOffice: true, desDuMondeDOffice: true, depuisLeCamp: true,
   // Lues au premier tour : la page s'ouvre sans la carte ni les scènes du paquet (`complements.mjs`).
   get levees() { return levees ??= leveesDuPaquet(); },
-  combat: { survie: { bareme: 'survie' }, antagoniste: { bareme: 'antagoniste', value: 15 } },
+  survie: { bareme: 'survie' }, prise: { bareme: 'objectifMineur', value: 25 }, combat: { antagoniste: { bareme: 'antagoniste', value: 15 } },
   victoire: [
-    { rapport: 0, px: { bareme: 'objectifPrincipal', value: 50 } },
-    { rapport: 1.25, px: { bareme: 'objectifPrincipal', value: 75 } },
+    { rapport: 0, px: { bareme: 'objectifPrincipal', value: 75 } },
+    { rapport: 1.25, px: { bareme: 'objectifPrincipal', value: 90 } },
     { rapport: 1.5, px: { bareme: 'objectifPrincipal', value: 100 } },
   ],
 };

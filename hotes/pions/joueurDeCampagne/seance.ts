@@ -157,6 +157,8 @@ export interface EtatDeSeance {
   tourVecu: number | null;
   /** Combien des moments de cette semaine le joueur a lus, avant son bilan. */
   momentsLus: number;
+  /** La bande est entrée dans le quartier qu'elle vient de prendre : ce qui reste de sa semaine et son bilan attendent qu'elle en revienne. */
+  auQuartierPris: boolean;
   /** Ce que le journal a dit depuis le dernier geste du joueur, que la scène montre. */
   depuis: number;
   /** Où commence au journal le voyage en cours, que la carte raconte. */
@@ -223,7 +225,7 @@ export function etatDeDepart({ campagne, projet, stockage, roster }: Campagne, l
     depart, reprise, retour, sortie, tableEnLigne, joueur, o, visite: null, bandeDeLaSemaine: new Map(), chemin: [], aborde: null, parole: null, sujet: null,
     ouvert: null, domaine: null, membre: null, troupe: null, renvoyer: false, onglet: 'combat', deroule: '', regard: REGARD_NEUF,
     enPlace: reprise && etat.scene ? joueur.lieu() : undefined, origine: null, origineDite: false, pret: null, enComposition: null,
-    semaine: null, semainePassee: null, bilanDu, vecue: semaineAuJournal(etat, bilanDu), tourVecu: null, momentsLus: 0, depuis: 0, voyageDepuis: 0, routeDepuis: null,
+    semaine: null, semainePassee: null, bilanDu, vecue: semaineAuJournal(etat, bilanDu), tourVecu: null, momentsLus: 0, auQuartierPris: false, depuis: 0, voyageDepuis: 0, routeDepuis: null,
     quartier: null, panneau: null, refus: null, journal: reprise ? journalRelu(o) : [], enVisite: [],
     recus: tableEnLigne?.sorte === 'semaine' ? [{ issue: 'appliquee', evenements: [], journal: fouilleDuTourJoue(etat) }] : [], recusDits: false,
     engagee: !!reprise, regarde: '', abandon: false, lecture: null, retirees: avisDesRetraits(stockage, projet), fermerLeLieu: null,

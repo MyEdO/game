@@ -61,8 +61,8 @@ export function tenirEnScene(etat: Partie, tenue: TenueAuCommerce): DomaineEnSce
     ({ ...boutonDuNoyau(id, { ...g, libelle }, cat), refus: g.refus && (g.refus.motif === 'lieuNonCommande' ? t('ecran.lieuTenu.nonCommande') : refus ?? humanizeRefus(g.refus, cat)) });
   const { travaux, constructions, commandement, commandes } = lieu;
   return auServiceOuvert({ titre: dire('ecran.lieuTenu.titre', { lieu: lieu.nom }), faits: [
-    sousDuLieu(lieu), commandes.length ? t('ecran.lieuTenu.commande', { postes: listeEt(commandes.map((p) => t(`tour.poste.${p}`))), lieu: lieu.nom })
-      : lieu.enPropre ? dire('ecran.lieuTenu.tient', { lieu: lieu.nom })
+    sousDuLieu(lieu), commandes.length ? t('ecran.lieuTenu.commande', { postes: listeEt(commandes.map((p) => t(`tour.poste.${p}`))) })
+      : lieu.enPropre ? t('ecran.lieuTenu.tient')
         : lieu.tenant ? t('ecran.lieuTenu.tenant', { tenant: lieu.tenant }) : t('ecran.lieuTenu.sansTenant'),
   ] }, [
     ...(lieu.postes.length || lieu.enRang.length ? [{ id: 'hommes', nom: t('ecran.lieuTenu.service.hommes'), contenu: () => lesHommes(lieu, geste) }] : []),
@@ -296,7 +296,6 @@ function lesHabitants(lieu: Lieu, geste: Geste): ServiceDuDomaine {
         ...seuils.map(dit),
       ],
       gestes: [geste('indemniser', t('ecran.lieuTenu.indemniser', { prix: formatMoney(lieu.indemniser.prix) }), lieu.indemniser)],
-      note: premiere && t('ecran.lieuTenu.noteDesHabitants', { jauge: premiere.nom }),
     },
   };
 }

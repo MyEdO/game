@@ -816,7 +816,8 @@ function equiperDeLInventaire(
       redefinis.push(redefini);
     }
   }
-  const dotations = [...carriere, ...duProfil];
+  // À arme égale, celle de la fiche prend la main (`ensureDefaultLoadout`).
+  const dotations = [...duProfil, ...carriere];
   for (const o of [...auteurSeul, ...redefinis]) {
     if (o.equipped) for (const x of equipConflicts({ items: dotations }, o, cat)) x.equipped = false;
   }
