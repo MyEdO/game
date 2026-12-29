@@ -17,7 +17,7 @@ import { SLOTS, type Slot } from '../../src/lib/palette';
 import { BUILD_NEUTRE } from '../../src/lib/corpulence';
 import { hash32 } from '../../src/lib/hash';
 import { melange } from '../kit/peinture';
-import { CARQUOIS, dessinDArme, estUnBatonDArcane, longueurDe, mancheSousLaMain, type Arme, type Facture } from './armes';
+import { CARQUOIS, dessinDArme, estUnBatonDArcane, longueurDe, mancheSousLaMain, poigneeADeuxMains, type Arme, type Facture } from './armes';
 import { assombrir, BRONZE, C, cerne, ENCRE, p, rond, trait } from './trace';
 import { deFace, deTroisQuarts, dessinDeforme, postureDe, TROIS_QUARTS, type Attitude, type Deformation } from './posture';
 
@@ -391,16 +391,16 @@ const tete = (g: Gabarit): readonly [number, number] => {
   return [x + (g.deFace ? 0 : g.prise ? 1.8 : 0.8), y + leve(g) + (g.deFace ? 0.2 + (TETE_RENTREE[g.corps] ?? 0) : 0)];
 };
 
-const JAMBE = 'M.5,-36C.8,-29 .8,-24 1.7,-19.4C1,-15 1.5,-9 2.6,-4.6C1.4,-2.8 1.2,-1 1.5,0H10.6C11.5,-1.7 9.7,-3.3 8,-4.6C8.5,-9 10.3,-13.6 9,-19.2C9.6,-25 9.3,-31 8.6,-36Z';
-const OMBRE_DE_LA_JAMBE = 'M.5,-36C.8,-29 .8,-24 1.7,-19.4C1,-15 1.5,-9 2.6,-4.6L1.5,0H3.4C3.2,-2 3.8,-3.6 4.6,-4.8C3.2,-10 3,-15 3.6,-19.4C2.8,-25 3,-31 3.2,-36Z';
-const GENOU_ET_ORTEILS = 'M3.4,-20.6Q5.4,-18 7.6,-20.4M3.4,0V-1.5M5.2,0V-1.8M7,0V-1.8M8.7,0V-1.5';
+const JAMBES = 'M-0.5,-36C-0.8,-29,-0.8,-24,-1.7,-19.4C-1,-15,-1.5,-9,-2.6,-4.6C-1.4,-2.8,-1.2,-1,-1.5,0H-10.6C-11.5,-1.7,-9.7,-3.3,-8,-4.6C-8.5,-9,-10.3,-13.6,-9,-19.2C-9.6,-25,-9.3,-31,-8.6,-36ZM.5,-36C.8,-29 .8,-24 1.7,-19.4C1,-15 1.5,-9 2.6,-4.6C1.4,-2.8 1.2,-1 1.5,0H10.6C11.5,-1.7 9.7,-3.3 8,-4.6C8.5,-9 10.3,-13.6 9,-19.2C9.6,-25 9.3,-31 8.6,-36Z';
+const OMBRE_DES_JAMBES = 'M-0.5,-36C-0.8,-29,-0.8,-24,-1.7,-19.4C-1,-15,-1.5,-9,-2.6,-4.6L-1.5,0H-3.4C-3.2,-2,-3.8,-3.6,-4.6,-4.8C-3.2,-10,-3,-15,-3.6,-19.4C-2.8,-25,-3,-31,-3.2,-36ZM.5,-36C.8,-29 .8,-24 1.7,-19.4C1,-15 1.5,-9 2.6,-4.6L1.5,0H3.4C3.2,-2 3.8,-3.6 4.6,-4.8C3.2,-10 3,-15 3.6,-19.4C2.8,-25 3,-31 3.2,-36Z';
+const GENOUX_ET_ORTEILS = 'M-3.4,-20.6Q-5.4,-18,-7.6,-20.4M-3.4,0V-1.5M-5.2,0V-1.8M-7,0V-1.8M-8.7,0V-1.5M3.4,-20.6Q5.4,-18 7.6,-20.4M3.4,0V-1.5M5.2,0V-1.8M7,0V-1.8M8.7,0V-1.5';
 const HAUT = 'M-10,-55C-12.6,-48 -12,-40 -11,-34Q0,-32 11,-34C12,-40 12.6,-48 10,-55Q0,-58.4 -10,-55Z';
 
 /** Les allures humanoïdes, chacune à son squelette et dans sa peau unie. */
 const CARRURES: Readonly<Record<Corps, Carrure>> = {
   debout: {
     visage: [0, -62], hanche: -36, epaule: [10.5, -52.5], flancs: { torse: { min: -11.8, max: 11.9 }, jambes: { min: -9.4, max: 9.9 } },
-    jambes: (g) => ['', ' transform="scale(-1 1)"'].map((t) => `<g${t}>${p(JAMBE, assombrir(g.peau, 0.94))}${p(OMBRE_DE_LA_JAMBE, assombrir(g.peau, 0.74), 'stroke="none"')}${trait(GENOU_ET_ORTEILS, assombrir(g.peau, 0.5), 0.6)}</g>`).join(''),
+    jambes: (g) => p(JAMBES, assombrir(g.peau, 0.94)) + p(OMBRE_DES_JAMBES, assombrir(g.peau, 0.74), 'stroke="none"') + trait(GENOUX_ET_ORTEILS, assombrir(g.peau, 0.5), 0.6),
     tronc: (g) => p(HAUT, g.peau) + p('M-10,-55C-12.6,-48 -12,-40 -11,-34Q-9,-33.4 -7,-33C-8.6,-40 -8.8,-48 -7,-56.2Z', assombrir(g.peau, 0.8), 'stroke="none"')
       + trait('M-7.6,-46.6Q-3.6,-43.6 0,-46.2Q3.6,-43.6 7.6,-46.6M0,-46V-39.4M-6.4,-54Q-3,-52.4 -1.2,-53M6.4,-54Q3,-52.4 1.2,-53M-4.4,-42Q-2.6,-41 -1,-41.6M4.4,-42Q2.6,-41 1,-41.6M0,-37.4V-36.6', assombrir(g.peau, 0.62), 0.6),
   },
@@ -655,7 +655,7 @@ const COTE_A_L_ECRAN = { [-1]: 'gauche', 1: 'droite' } as const satisfies Record
 
 /** Les gestes d'un corps campé de face, chaque bras compté vers le dehors ; `plantee`, les deux poings au pommeau. */
 const DE_FACE = {
-  basse: { coude: [3.8, 9.6], poing: [6.4, 18.6], pente: 157 },
+  basse: { coude: [4.6, 9.6], poing: [8.6, 17.4], pente: 132 },
   enTravers: { coude: [6.4, 9.4], poing: [-3.6, 11.4], pente: -66 },
   offerte: { coude: [5, 9.8], poing: [9.4, 7.4], pente: 18 },
   epaulee: { coude: [4.8, 9.2], poing: [6, 16.4], pente: 5 },
@@ -781,16 +781,18 @@ function enArmes(g: Gabarit): [Bras, Bras] {
     };
     const armeEn = (cote: Cote, tenue: ArmeDessinee, au: [number, number], pente: number, glisse = 0) => enPieceDuHaut(g, `arme-${COTE_A_L_ECRAN[cote]}`, au, poser(tenue, [au[0], n(au[1] + glisse)], pente));
     const mainEn = (cote: Cote, au: [number, number], coude: readonly [number, number], pente?: number, prise?: PriseEnMain) => enPieceDuHaut(g, `main-${COTE_A_L_ECRAN[cote]}`, au, mainEnPlace(au, coude, cote, pente, prise));
-    /** Les deux bras sur l'arme `a`, qui traverse le corps : le poing gauche au bas d'elle, le droit plus haut. */
+    /** Les deux bras sur l'arme `a`, qui traverse le corps : le poing gauche au bas d'elle, le droit plus haut, tous deux
+     *  sous sa garde si elle en a une. */
     const saisie = (a: ArmeDessinee, { milieu: [mx, my], ecart, pente }: PriseADeuxMains): [Bras, Bras] => {
       const r = (pente * Math.PI) / 180, [sx, sy] = [(epaules[-1][0] + epaules[1][0]) / 2 + ampleur * mx, (epaules[-1][1] + epaules[1][1]) / 2 + ampleur * my];
       const auLong = (d: number): [number, number] => [n(sx + ampleur * d * Math.sin(r)), n(sy - ampleur * d * Math.cos(r))];
-      const [bas, haut] = [auLong(-ecart / 2), auLong(ecart / 2)];
+      const poignee = poigneeADeuxMains(a.arme)?.map((y) => (y * echelleDesArmes) / ampleur), demi = poignee ? (poignee[0]! - poignee[1]!) / 2 : ecart / 2;
+      const [bas, haut] = [auLong(-demi), auLong(demi)];
       const COUDES = { [-1]: [4.6, 9.8], 1: [5.6, 8.8] } as const;
       const coudeDe = (cote: Cote): [number, number] => [n(epaules[cote][0] + cote * ampleur * COUDES[cote][0]), n(epaules[cote][1] + ampleur * COUDES[cote][1])];
       const [mancheG] = bras(-1, { coude: COUDES[-1], poing: [-(bas[0] - epaules[-1][0]) / ampleur, (bas[1] - epaules[-1][1]) / ampleur], pente: 0 });
       const [mancheD] = bras(1, { coude: COUDES[1], poing: [(haut[0] - epaules[1][0]) / ampleur, (haut[1] - epaules[1][1]) / ampleur], pente: 0 });
-      return [[mancheG, ''], [mancheD, armeEn(1, a, bas, pente) + mainEn(-1, bas, coudeDe(-1), pente) + mainEn(1, haut, coudeDe(1), pente)]];
+      return [[mancheG, ''], [mancheD, armeEn(1, a, auLong((poignee?.[0] ?? 0) - demi), pente) + mainEn(-1, bas, coudeDe(-1), pente) + mainEn(1, haut, coudeDe(1), pente)]];
     };
     const campe = traitDe(g.id, 'campe', LOURDES.has(a?.arme ?? 'epee') ? CAMPES_D_UNE_LOURDE : CAMPES);
     /** Une main prise par un objet n'est pas au pommeau. */

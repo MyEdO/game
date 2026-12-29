@@ -245,11 +245,12 @@ const pioche = (d: Dessin) => {
 };
 const bombe = () => cerne('M0,-8.6Q1,-12.4 4.4,-12.6', CORDE, 1) + rond(5, -12.8, 2.8, '#ffb347', 'opacity=".4"') + rond(5, -12.8, 1.2, '#ffe9a8') + rond(0, -3.4, 5, '#33363d', C) + rond(-1.6, -5.2, 1.3, '#7d828c') + p('M-1.6,-9.6H1.6V-7.6H-1.6Z', FER);
 
-/** Ce que chaque arme tenue d'une main fait de sa poignée à son bout, ce que son manche dépasse sous elle, et son dessin. */
+/** Ce que chaque arme fait de sa poignée à son bout, ce que son manche dépasse sous elle, où deux mains la serrent sous sa
+ *  garde (la plus basse, puis la plus haute, depuis la poignée), et son dessin. */
 const ARMES = {
-  epee: { longueur: 38, dessin: (d: Dessin, auFourreau: boolean) => epee(d, auFourreau) },
+  epee: { longueur: 38, deuxMains: [5.4, -0.6], dessin: (d: Dessin, auFourreau: boolean) => epee(d, auFourreau) },
   dague: { longueur: 19.4, dessin: dague },
-  'grande-epee': { longueur: 60, dessin: grandeEpee },
+  'grande-epee': { longueur: 60, deuxMains: [3.8, -5.2], dessin: grandeEpee },
   hache: { longueur: 35, manche: 10, dessin: (d: Dessin) => (d.forme === 'grande_hache' || d.forme === 'hache_armes'
     ? hampe(14, -47, 2.4) + (d.facture === 'brutale' ? ferDeHache(d, -40) + p('M-2.4,-46.4L-10.4,-47L-11.6,-45.6V-35.2L-10.2,-34L-2.4,-34.8Z', METAUX.brutale.sombre) + trait('M-8.8,-46.6V-34.4', METAUX.brutale.clair, 0.9) : `<g transform="scale(-1,1)">${ferDeHache(d, -40)}</g>` + ferDeHache(d, -40)) + p('M-1.8,-46L0,-52L1.8,-46Z', METAUX[d.facture ?? 'ordinaire'].clair) + liens(1.7, CUIR, 9, 3, -3)
     : hampe(13, -34, 2.4) + ferDeHache(d, -27) + liens(1.7, CUIR, 9.6, 6.4, 3.2)) },
@@ -276,6 +277,8 @@ export type Arme = keyof typeof ARMES;
 export const dessinDArme = (arme: Arme, d: Dessin, auFourreau = false): string => ARMES[arme].dessin(d, auFourreau);
 /** Ce que le manche de l'arme `arme` dépasse sous sa poignée. */
 export const mancheSousLaMain = (arme: Arme): number => { const a = ARMES[arme]; return 'manche' in a ? a.manche : 0; };
+/** Où deux mains serrent l'arme `arme` sous sa garde, la plus basse puis la plus haute, si elle en a une. */
+export const poigneeADeuxMains = (arme: Arme): readonly [number, number] | undefined => { const a = ARMES[arme]; return 'deuxMains' in a ? a.deuxMains : undefined; };
 /** Ce que l'arme `arme` mesure de sa poignée à son bout. */
 export const longueurDe = (arme: Arme): number => ARMES[arme].longueur;
 

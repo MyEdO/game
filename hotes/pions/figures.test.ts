@@ -529,8 +529,8 @@ describe('les traits et la pose d’un porteur', () => {
     const tenues = IDS.map((porteur) => {
       const svg = figurine(gens(porteur, [{ cle: { champ: 'apparence', id }, label: id, point: 'main', mains: 1 }], { deFace: true }), 'heros');
       const mains = poingsDe(svg), { x, pente } = armePortee(svg, dessinDArme(arme, { forme: id, modele: id, mains: 1 }));
-      expect(pente < 10 || pente > 150, `${porteur} : ${pente}`).toBe(true);
-      return pente === 180 && mains.every((m) => Math.abs(m.x - x) < 3) ? 'plantee' : pente > 150 ? 'pendue' : 'epaulee';
+      expect(pente < 10 || pente > 120, `${porteur} : ${pente}`).toBe(true);
+      return pente === 180 && mains.every((m) => Math.abs(m.x - x) < 3) ? 'plantee' : pente > 120 ? 'pendue' : 'epaulee';
     });
     expect(new Set(tenues)).toEqual(new Set(['plantee', 'pendue', 'epaulee']));
   });
@@ -543,14 +543,17 @@ describe('les traits et la pose d’un porteur', () => {
     }
   });
 
-  it.each([['hache', 'grande_hache'], ['marteau', 'marteau_guerre'], ['grande-epee', 'zweihander'], ['arbalete', 'arbalete'], ['fusil', 'arquebuse'], ['lance', 'demi_lance'], ['hallebarde', 'hallebarde'], ['baton', 'baton']] as const)(
+  it.each([['hache', 'grande_hache'], ['marteau', 'marteau_guerre'], ['epee', 'epee'], ['grande-epee', 'zweihander'], ['arbalete', 'arbalete'], ['fusil', 'arquebuse'], ['lance', 'demi_lance'], ['hallebarde', 'hallebarde'], ['baton', 'baton']] as const)(
     'campé de face, tient des deux poings l’arme à deux mains %s, le pied d’une hampe au sol', (arme, id) => {
       const svg = figurine(gens('porteur', [{ cle: { champ: 'apparence', id }, label: id, point: 'main', mains: 2 }], { deFace: true }), 'heros');
       const { x, y, pente, echelle } = armePortee(svg, dessinDArme(arme, { forme: id, modele: id, mains: 2 })), r = (pente * Math.PI) / 180;
       const poings = poingsDe(svg);
       expect(poings).toHaveLength(2);
       for (const p of poings) expect((p.x - x) * Math.cos(r) + (p.y - y) * Math.sin(r), 'sur l’axe de l’arme').toBeCloseTo(0, 1);
-      expect(Math.hypot(poings[0].x - poings[1].x, poings[0].y - poings[1].y)).toBeGreaterThan(8);
+      expect(Math.hypot(poings[0].x - poings[1].x, poings[0].y - poings[1].y)).toBeGreaterThan(5.5);
+      /** Le bas de la garde d'une épée, depuis sa poignée ; un poing en couvre 3,6 au-dessus de son centre. */
+      const garde = arme === 'epee' ? 4 : arme === 'grande-epee' ? 11 : undefined;
+      if (garde !== undefined) for (const p of poings) expect(((p.x - x) * Math.sin(r) - (p.y - y) * Math.cos(r)) / echelle, 'sous la garde').toBeLessThan(garde - 3);
       if (arme === 'lance' || arme === 'hallebarde' || arme === 'baton') {
         const leve = +(/data-piece="arme-droite"[^>]*><g transform="translate\(0,(-?[\d.]+)\)"/.exec(svg)?.[1] ?? 0);
         expect(y + leve + 40 * echelle * Math.cos(r)).toBeCloseTo(0, 0);
