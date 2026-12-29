@@ -3,7 +3,7 @@
  *  l'attitude des Sœurs de Sigmar et des répurgateurs, la fouille de chaque camp, chaque fin et leur priorité, et la
  *  sauvegarde relue en plein tour. L'état de chaque cas est monté sur la sauvegarde d'une même campagne neuve. */
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { FaitDuTour, SaveGame } from '../../../src/noyau';
+import type { EntreeDuJournal, FaitDuTour, SaveGame } from '../../../src/noyau';
 import {
   candidatsOfferts,
   effectifDeLaCompagnie,
@@ -252,10 +252,10 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     const { camps } = rencontre;
     const bandes = ['clan-eshin', BANDE].map((f) => compagnie(o, f).id);
     expect(camps.flat().sort(), 'prémisse : les deux bandes se rencontrent').toEqual([...bandes].sort());
-    const px = () => bandes.map((id) => new Map(o.partie.etat().compagnies.find((c) => c.id === id)!.reserve.map(({ heros }) => [heros.id, heros])));
-    const avant = px();
-    jouerLaPremiereRencontre(o, JEU, camps, { choisir: choisirSansJoueur }, []);
-    const gains = px().map((membres, i) => [...membres.values()].map((h) => [h.dead ?? false, (h.xp ?? 0) - (avant[i].get(h.id)!.xp ?? 0), h.patron !== undefined] as const));
+    const journal: EntreeDuJournal[] = [];
+    const { rapport } = jouerLaPremiereRencontre(o, JEU, camps, { choisir: choisirSansJoueur }, journal);
+    const verses = (heros: string) => journal.reduce((n, e) => n + (e.sorte === 'fait' && e.fait.genre === 'px' && e.fait.cible === heros ? e.fait.valeur : 0), 0);
+    const gains = bandes.map((id) => rapport.compagnies.find((c) => c.id === id)!.reserve.map(({ heros: h }) => [h.dead ?? false, verses(h.id), h.patron !== undefined] as const));
     const dus = (vivant: number) => gains.map((bande) => bande.map(([mort, , hommeDeMain]) => [mort, mort ? 0 : hommeDeMain ? Math.floor(vivant / 2) : vivant, hommeDeMain]));
     expect(gains[1].some(([mort, , hommeDeMain]) => !mort && hommeDeMain), 'prémisse : un Homme de main vivant, à demi-PX (LDB 75 l.11 ; CRB 101 l.17)').toBe(true);
     expect(gains.map((bande) => bande.some(([mort]) => mort)), 'prémisse : un mort de chaque côté').toEqual([true, true]);
