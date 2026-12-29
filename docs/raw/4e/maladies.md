@@ -975,7 +975,7 @@ compte des Rounds de combat, `LDB 16 l.97`). Le Test est donc roulé à chaque j
 
 Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les pénalités sont **permanentes** (seuls des moyens magiques ou miraculeux peuvent les annuler).
 
-**Implémente :** [État calculé](../implemente.generated.md#4emaladiesvers-de-carie-msrc-16-l-71-86)
+**Implémente :** [État calculé](../implemente.generated.md#4emaladiesvers-de-carie-msrc-16-l-65-80)
 
 ---
 
@@ -993,7 +993,7 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 
 **Traitement** (`MSRC 16 l.103-105`) : Aucun remède à base d'herbes n'est plus efficace qu'un autre. Seul vrai traitement : s'hydrater (compenser la perte de liquides) et attendre.
 
-**Implémente :** [État calculé](../implemente.generated.md#4emaladiescolique-msrc-16-l-104-118)
+**Implémente :** [État calculé](../implemente.generated.md#4emaladiescolique-msrc-16-l-98-112)
 
 ---
 
@@ -1017,7 +1017,7 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 
 **Traitement** : aucun traitement connu. Toute tentative d'extraction chirurgicale fait plus de mal que de bien.
 
-**Implémente :** [État calculé](../implemente.generated.md#4emaladiesvers-du-reik-msrc-16-l-121-144)
+**Implémente :** [État calculé](../implemente.generated.md#4emaladiesvers-du-reik-msrc-16-l-115-138)
 
 ---
 
@@ -1035,7 +1035,7 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 
 **Traitement** (`MSRC 16 l.154`) : infusion d'écorce de saule → bonus de +10 à tous les Tests résultant de la colique pendant 1d10 heures. Pas d'autre traitement.
 
-**Implémente :** [État calculé](../implemente.generated.md#4emaladiesnouveau-symptome-crampes-abdominales-msrc-16-l-149-160)
+**Implémente :** [État calculé](../implemente.generated.md#4emaladiesnouveau-symptome-crampes-abdominales-msrc-16-l-143-154)
 
 ---
 

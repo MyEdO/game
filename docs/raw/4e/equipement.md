@@ -370,7 +370,7 @@ Vendus déjà préparés (`ZI 13 l.720-727`) : leur emploi n'exige pas la Compé
 
 Non modélisés : le Test de Corps à corps Intermédiaire (+0) pour enduire une lame en combat (`ZI 13 l.454`), la pénalité de détection (`l.495`), le doublement des *Exténué* d'autres causes sous sibilance (`l.512`).
 
-**Implémente :** [État calculé](../implemente.generated.md#4eequipementpoisons-du-zoo-imperial-zi-13-l-471-516)
+**Implémente :** [État calculé](../implemente.generated.md#4eequipementpoisons-du-zoo-imperial-zi-13-l-469-514)
 
 ### État Empoisonné — mécanique (rappel, LDB 16)
 

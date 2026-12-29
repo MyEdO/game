@@ -17,19 +17,19 @@ Armour is listed in the following format:
 - **AP:** The number of Armour Points the armour provides to the protected Hit Locations.
 - **Qualities and Flaws:** Any Armour Qualities or Flaws the armour may possess.
 
-# **Armour Qualities**
+## **Armour Qualities**
 
 Armour can possess the following Armour Qualities:
 
-#### **Flexible**
+### **Flexible**
 
 *Flexible* armour can be worn under a layer of non-Flexible armour if you wish. If you do so, you gain the benefit of both.
 
-#### **Impenetrable**
+### **Impenetrable**
 
 The armour is especially resilient, meaning most attacks simply cannot penetrate it. All Critical Hits caused by an odd number to hit you, such as 11 or 33, are ignored.
 
-#### **Shield**
+### **Shield**
 
 When Opposing an attack with *Dodge* or *Melee*, a shield provides +1 SL (this does not stack with the *Defensive* Quality) and applies its AP should the attack hit you.
 
@@ -39,19 +39,19 @@ Shields are often carried in the off hand, gripped behind the boss at the centre
 
 You may use any shield as a weapon, albeit a somewhat unwieldy one. Shields used in this way count as Improvised Weapons with a reach of Personal. After attacking with it, you cannot use it as a shield again until the beginning of your next turn.
 
-# **Armour Flaws**
+## **Armour Flaws**
 
 Some armours have points of weakness, as described by Armour Flaws.
 
-#### **Partial**
+### **Partial**
 
 The armour does not cover the entire Hit Location. If a strike's Hit Location number is even (see page 164), it ignores the *Partial* armour's AP.
 
-#### **Weakpoints**
+### **Weakpoints**
 
 The armour has small weakpoints where a blade can slip in if your opponent is sufficiently skilled or lucky. If your opponent has a weapon with the *Impale* Quality and scores a Critical Hit, they ignore the armour's AP.
 
-# **Armour and Size**
+## **Armour and Size**
 
 Armour gets heavier and more expensive the larger the creature it is made for. For each step above Size (Average), a piece of armour gains +1 Encumbrance and doubles in price. Conversely, for each step below Size (Average), subtract –1 Encumbrance and halve the price.
 
@@ -84,7 +84,7 @@ Armour gets heavier and more expensive the larger the creature it is made for. F
 
 \*\* Wearing any Chainmail or Plate confers a penalty of –1 SL to Stealth Tests each.
 
-#### **QUICK ARMOUR**
+### **QUICK ARMOUR**
 
 For those who want fast, simple rules for armour, use the following. Armour is split into three bands: Light (equivalent to a suit of leather), Medium (with added mail), and Heavy (with added plate).
 

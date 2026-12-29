@@ -23622,7 +23622,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 257,
-          "note": "CRB 072 l.140"
+          "note": "CRB 072 l.138"
         },
         "effects": {
           "kind": "sequence",
@@ -25223,8 +25223,8 @@
               "kind": "blocs",
               "sec": "curse-of-ill-fortune",
               "secOcc": 1,
-              "b0": 4,
-              "b1": 4,
+              "b0": 3,
+              "b1": 3,
               "sum": "f439cf86dd68399d"
             }
           ]
@@ -25438,7 +25438,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 257,
-          "note": "CRB 072 l.154"
+          "note": "CRB 072 l.152"
         },
         "range": {
           "kind": "distance",
@@ -88948,7 +88948,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 257,
-      "note": "CRB 072 l.132"
+      "note": "CRB 072 l.130"
     },
     "famille": "arcane",
     "domain": {
@@ -89044,7 +89044,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 257,
-      "note": "CRB 072 l.148"
+      "note": "CRB 072 l.146"
     },
     "famille": "arcane",
     "domain": {

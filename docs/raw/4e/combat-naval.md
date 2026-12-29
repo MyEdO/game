@@ -44,15 +44,15 @@
 
 | Rôle | Compétence |
 |---|---|
-| Capitaine | Commandement |
-| Timonier | Voile |
-| Vigie | Perception |
+| Capitaine | = |
+| Timonier | = |
+| Vigie | = |
 | Mousse | = |
-| Navigateur | Orientation |
-| Artilleur | Projectiles (Poudre noire) |
-| Cuisinier | Métier (Cuisinier) |
+| Navigateur | = |
+| Artilleur | = |
+| Cuisinier | = |
 | Chirurgien | = |
-| Chansonnier | Divertissement (Chant) |
+| Chansonnier | = |
 
 (MDG 14 l.21-32)
 
