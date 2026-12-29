@@ -95,6 +95,7 @@ describe('fuir un combat ouvre une poursuite', () => {
     const attend = banc.getState().sequence;
     expect(attend, 'prémisse : une poursuite est ouverte').not.toBeNull();
     fuir(banc, ['h1']);
+    draineCascade(banc.getState);
     expect(banc.getState().battle?.over).toBe('fuite');
     expect(banc.getState().sequence).toEqual(attend);
   });
