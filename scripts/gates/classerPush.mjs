@@ -73,13 +73,13 @@ export const CI_SEULEMENT_DE_GATE = {
   },
   [COMMANDE_RECUPERER_MODELES]: {
     raison: 'GLB épinglés et textures épinglées, que lit `personnage-3d:tests` dans le job `migrations`, et ' +
-      '`atelier-des-villes:construire` dans le job `roguelite-recette`, où `ubersreik:construire` ne joue que si elle joue ' +
+      '`atelier-des-villes:construire` dans le job `pages`, où `ubersreik:construire` ne joue que si elle joue ' +
       '(son `lit` contient le sien, ECRIT_LU) ; sautables avec la gate qu’ils servent dans leur job',
     gates: ['personnage-3d:tests', 'atelier-des-villes:construire'],
   },
   [COMMANDE_NAVIGATEUR_EPINGLE]: {
-    raison: 'navigateur épinglé de `roguelite:recette`, de `malepierre:recette` et de `lustrie:recette`, sautable avec les gates qu’il sert dans son job',
-    gates: ['roguelite:recette', 'malepierre:recette', 'lustrie:recette'],
+    raison: 'navigateur épinglé de `malepierre:recette` et de `lustrie:recette`, sautable avec les gates qu’il sert dans son job',
+    gates: ['malepierre:recette', 'lustrie:recette'],
   },
 }
 

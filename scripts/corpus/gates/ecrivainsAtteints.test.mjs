@@ -974,13 +974,11 @@ const ATTENDU = {
     "scripts/test/verrou.mjs",
   ],
   // #4929, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` (#5582) écrit la page et ses feuilles sous `dist/roguelite/`
-  // (`ecritFerme`), que git ignore ; `lot.mjs` écrit la partie fixe et les captures sous `dist/roguelite-recette/`, que
-  // git ignore et qu'aucune gate ne lit.
+  // (`ecritFerme`), que git ignore et qu'aucune gate ne lit.
   // +1 le 2026-12-16 (#7000) : `protectionWorktree.mjs` est acquis par le greffon `proseSource` de `construire-une-page.mjs`
   // → `porteDuSource.mjs` → `_lib.mjs` → `gitPorte.mjs`, même chaîne qu'à `atelier-pnj:construire` : ses écrivains ne
   // sont appelés que depuis `retirerWorktree` ou sous un `mkdtempSync` d'os.tmpdir() ; l'arbre n'est écrit que sous `dist/`.
   'roguelite:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'scripts/web/construire-une-page.mjs'],
-  'roguelite:recette': ['projets/roguelite/recette/lot.mjs'],
   // #7006, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` (#5582) écrit la page de Lustrie et ses
   // feuilles sous `dist/lustrie/` (`ecritFerme`), que git ignore ; `lot.mjs` écrit les captures sous
   // `dist/lustrie-recette/`, que git ignore et qu'aucune gate ne lit.

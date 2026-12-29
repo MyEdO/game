@@ -1,5 +1,5 @@
 // LE NAVIGATEUR ÉPINGLÉ DES OUTILS WEB (#4903 L6) : le build de Chromium que Playwright installe (`EPINGLE`), seul
-// navigateur des images comparées au pixel (maquettes, recette d'images du roguelite) et des
+// navigateur des images comparées au pixel (maquettes) et des
 // recettes des pages web. `lancerLeNavigateurEpingle` le lance et refuse tout autre build (`refusDuNavigateur`) ;
 // `lancerSousLesPolices` le lance sous les polices de `polices.conf`, `pageServie` y ouvre la page construite d'un
 // projet servie par interception, `polices` attend ses polices, et `jouerLaRecette` joue la recette, dont chaque page
