@@ -9,6 +9,7 @@ import { effectifDeLaCompagnie, membresDebout } from './compagnies';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import { verserLesBourses } from './effets/butin';
 import { runFlow } from './effets/effets';
+import { jouerFlowEntier } from './effets/marche';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { partagerLesSacs } from './partageDesSacs';
@@ -33,7 +34,7 @@ export function creerActionsDesSecours(get: Get, set: Set) {
         partagerLesSacs(get, siens, () => []);
         verserLesBourses(get, set, morts, siens);
       }
-      runFlow(get, set, flow);
+      jouerFlowEntier(runFlow(get, set, flow));
     },
   } satisfies FabriqueDuNoyau;
 }

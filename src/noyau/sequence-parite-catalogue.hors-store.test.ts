@@ -376,7 +376,7 @@ const V8C4: Site[] = [
   },
   {
     site: 'hote/journal.ts — carrière acquise (CARRIÈRE lue à la donnée)',
-    avant: `${HEROS3} : carrière → ${'Chasseur de primes'} (niv. ${2}).`,
+    avant: `${HEROS3} change de métier : ${'Chasseur de primes'}, niveau ${2}.`,
     apres: t('journal.acquis.carriere', { name: HEROS3, career: dataLabel(findCareerById('chasseur-de-primes')!.label), level: 2 }),
   },
 ];
