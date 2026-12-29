@@ -40,7 +40,7 @@ import { seBattent } from '../hostilites';
 import { conduiteDuSiege, peutSortir, pourraitAffamer } from '../placeAssiegee';
 import { mondeVuPar, regardDe } from '../vueDesBandes';
 import { seRallie, guetATenir, proieDuGrief } from './croisements';
-import { tenanteDuLieu, aPrendre, aSaPlaceAuLieu, aUnMembreDebout } from './presence';
+import { tenanteDuLieu, aPrendre, aSaPlaceAuLieu, aUnMembreDebout, enRepit } from './presence';
 import {
   lieuxDesChasses,
   fraisDeRoute,
@@ -254,7 +254,7 @@ function choisirLOrdre(monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quit
   const portee = campDe(s, c!) === undefined ? undefined : new Set([depart, ...lieuxAPortee(s, c!, conditionCtxDe(s, id)).filter(seParcourt).map((p) => p.id)]);
   const chemins = (evites?: ReadonlySet<IdDeLieu>) => {
     const { distance, premierPas } = distancesDepuis(depart, arcs, evites);
-    return { distance, premierPas, lieux: [...distance.keys()].filter((l) => (portee?.has(l) ?? true) && !(part && l === depart) && !(visitee && l === expedition!.site) && (attache === undefined || memeVille(villes, attache, l))).sort() };
+    return { distance, premierPas, lieux: [...distance.keys()].filter((l) => (portee?.has(l) ?? true) && !(part && l === depart) && !(visitee && l === expedition!.site) && (l === depart || !enRepit(monde, l)) && (attache === undefined || memeVille(villes, attache, l))).sort() };
   };
   type Chemins = ReturnType<typeof chemins>;
   const marcher = (pas: MapRoute, vers: IdDeLieu): OrdreDeCampagne => (portee ? { verbe: 'sortir', lieu: vers }

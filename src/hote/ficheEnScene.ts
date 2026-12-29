@@ -20,7 +20,7 @@ import {
   type Renvoyable,
 } from '../noyau/index';
 import { testSkillLabel } from '../data/index';
-import { enPhrase, t } from '../i18n';
+import { enPhrase, enTete, t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import { garanti } from '../lib/garanti';
 import { chargeDuMembre, type ChargeDuMembre } from './charge';
@@ -28,6 +28,7 @@ import { bandeEnScene, type MembreDeLaBande } from './enScene';
 import type { Apercu, Entite, FicheOuverte } from './elements';
 import { achatsDuHeros, objetDeLaFiche, voletDuTerme, zonesDeLaFiche, type ZonesDeLaFiche } from './fiche';
 import { apercuDuRenvoyable, termeDuCodex } from './ficheDePnj';
+import type { Pastille } from './pastille';
 
 /** Un texte du livre, verbatim (Markdown), et ce qu'il décrit quand ce n'est pas la chose ouverte. */
 export interface TexteDuLivre { nom: string | null; texte: string }
@@ -123,7 +124,7 @@ export function ficheSansPartie(c: Combatant, cat: Catalogue, objet?: string): {
 }
 
 /** Ce qu'un membre montre de lui à la page de la bande, ou ce que plusieurs ont en commun : ses scores, ce qu'il porte, ce qu'il a dans son sac, ses Talents et ses Traits ; `apercu` : ce qu'en dit le livre. */
-export interface CommunDesMembres { scores: PartDuCalcul[]; porte: { nom: string; precision: string; apercu?: Apercu }[]; sac: string[]; distingue: { nom: string; apercu?: Apercu }[] }
+export interface CommunDesMembres { scores: PartDuCalcul[]; porte: { nom: string; mesures: Pastille[]; apercu?: Apercu }[]; sac: string[]; distingue: { nom: string; apercu?: Apercu }[] }
 
 const ESQUIVE_ET_CALME = ['esquive', 'calme'];
 /** Les Traits que disent déjà les armes d'un membre, puis son armure. */
@@ -135,7 +136,7 @@ function ceQueMontre(f: FicheDuPorteur, cat: Catalogue): CommunDesMembres {
   const lu = (x: Renvoyable) => ({ apercu: apercuDuRenvoyable(x, cat) });
   const meilleure = (nom: string, armes: readonly Arme[]): PartDuCalcul[] => (armes.length ? [{ nom, valeur: String(Math.max(...armes.map((a) => a.valeur))) }] : []);
   const [tete, ...reste] = f.armure;
-  const armure = f.armure.length === LOCALISATIONS_DE_COUP.length && reste.every((l) => l.pa === tete.pa) ? t('ecran.bande.partout', { pa: tete.pa }) : f.armure.map((l) => `${l.localisation.nom} ${l.pa}`).join(', ');
+  const armure: Pastille[] = f.armure.length === LOCALISATIONS_DE_COUP.length && reste.every((l) => l.pa === tete.pa) ? [{ nom: t('ecran.bande.partout'), valeur: String(tete.pa) }] : f.armure.map((l) => ({ nom: l.localisation.nom, valeur: String(l.pa) }));
   const portees = f.possessions.filter((p) => p.etat?.sorte === 'portee').map((p) => p.libelle);
   const nombre = (p: FicheDuPorteur['possessions'][number]) => (p.nombre > 1 ? `${p.libelle} ×${p.nombre}` : p.libelle);
   return {
@@ -148,13 +149,13 @@ function ceQueMontre(f: FicheDuPorteur, cat: Catalogue): CommunDesMembres {
     porte: [
       ...f.armes.map((a) => {
         const portee = rangeSpecLabel(a.profil.portee);
-        return { ...lu(a), nom: a.libelle, precision: [
-          t('ecran.bande.test', { valeur: a.valeur }), ...(a.profil.degats ? [t('ecran.bande.degats', { valeur: avecSigne(a.profil.degats.total) })] : []),
-          ...(portee ? [t('ecran.bande.portee', { valeur: portee })] : a.profil.allonge ? [t('ecran.bande.allonge', { valeur: a.profil.allonge.toLowerCase() })] : []),
-          ...(a.munitionManquante ? [t('ecran.arme.sansMunition', { munition: enPhrase(a.munitionManquante) })] : []),
-        ].join(', ') };
+        return { ...lu(a), nom: a.libelle, mesures: [
+          { nom: t('ecran.bande.test'), valeur: String(a.valeur) }, ...(a.profil.degats ? [{ nom: t('ecran.comptoir.nomDesDegats'), valeur: avecSigne(a.profil.degats.total) }] : []),
+          ...(portee ? [{ nom: t('ecran.fiche.portee'), valeur: portee }] : a.profil.allonge ? [{ nom: t('ecran.comptoir.allonge'), valeur: a.profil.allonge.toLowerCase() }] : []),
+          ...(a.munitionManquante ? [{ nom: enTete(t('ecran.arme.sansMunition', { munition: enPhrase(a.munitionManquante) })), mal: true }] : []),
+        ] };
       }),
-      ...(portees.length || armure ? [{ nom: portees.join(', ') || t('ecran.bande.armure'), precision: armure }] : []),
+      ...(portees.length || armure.length ? [{ nom: portees.join(', ') || t('ecran.bande.armure'), mesures: armure }] : []),
     ],
     sac: f.possessions.filter((p) => p.etat === null || !['enMain', 'portee', 'autrePanoplie'].includes(p.etat.sorte)).map(nombre),
     distingue: [...f.talents.map((x) => ({ ...lu(x), nom: x.fois > 1 ? `${x.libelle} ${x.fois}` : x.libelle })), ...f.traits.filter((x) => !D_EQUIPEMENT.includes(x.renvoi?.id ?? '')).map((x) => ({ ...lu(x), nom: x.libelle }))],

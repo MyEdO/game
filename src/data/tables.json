@@ -25378,8 +25378,10 @@
               {
                 "op": "amputer",
                 "sequels": [
-                  "cecite"
-                ]
+                  "oeil-perdu"
+                ],
+                "unites": 2,
+                "localisation": "tete"
               }
             ]
           }

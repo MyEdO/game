@@ -90,7 +90,7 @@ export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' |
   if (r.fouille && !(Number.isInteger(r.fouille.vainqueur) && r.fouille.vainqueur >= 0)) return { motif: 'modificateurDuSite' };
   const horsPoids = r.scenarios?.find(({ poids }) => !entier(poids));
   if (horsPoids) return { motif: 'scenarioPoidsNonEntier', scenario: horsPoids.id, poids: horsPoids.poids };
-  const terme = [...(r.victoire ?? []).map((p) => p.px), ...(r.combat ? [r.combat.survie, r.combat.antagoniste] : [])].map(refusDuTermeDeBareme).find((x) => x !== null);
+  const terme = [...(r.victoire ?? []).map((p) => p.px), ...[r.survie, r.prise, r.combat?.antagoniste, r.fouille?.trouvaille].flatMap((x) => x ?? [])].map(refusDuTermeDeBareme).find((x) => x !== null);
   if (terme) return terme;
   for (const [activite, { profil }] of reponsesDu(r)) {
     if (!entreeDe('activities', activite, catalogueDu(s))?.poursuite) return { motif: 'reponseActiviteInconnue', activite };

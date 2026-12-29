@@ -91,21 +91,23 @@ export interface BandeDeDeserteurs { faction: Id<'faction'>; profil: IdDeProfil;
  *  route (`MapRoute.ambush`, `plateauDeLaRencontre`). `rencontres` : une rencontre aux dés du monde
  *  (`rencontreAuxDesDuMonde`) se joue en combat (`jouees`) ou se résume sans combat (`resumees`, `resumerLaRencontre`).
  *  MyEdO/game#7010. `victoire` : les PX que vaut une rencontre gagnée aux membres vivants du camp vainqueur, par paliers de
- *  `rapport` croissant, le premier à 0 (`palierDeVictoire`) ; absent, aucun. MyEdO/game#7430. `combat` : les PX que chaque
- *  rencontre vaut aux deux camps, quelle qu'en soit l'issue (`payerLeCombat`) ; absent, aucun. MyEdO/game#5204. `oubli` : le délai, en
+ *  `rapport` croissant, le premier à 0 (`palierDeVictoire`) ; absent, aucun. MyEdO/game#7430. `combat` : les PX de chaque
+ *  chef adverse mis hors de combat (`payerLeCombat`) ; absent, aucun. MyEdO/game#5204. `survie` : les PX que chaque tour vaut à une bande de joueur, battue ou non, ses morts
+ *  exceptés (`payerLaSurvie`), celles de l'IA recevant ceux de leur profil (`toursDesCompagnies`) ; `prise` : ceux d'un lieu pris (`passerALaFaction`) ; absents, aucun. MyEdO/game#5215. `oubli` : le délai, en
  *  jours ou en semaines du calendrier, au bout duquel une compagnie de l'IA qui ne tient rien sort de l'état
  *  (`dissoudreLesCompagnies`) ; absent, aucune n'en sort. MyEdO/game#7022. `fouille` : le site d'un lieu ne
  *  se fouille qu'après une bataille à ce lieu, chacun de ses camps y ayant une fouille neuve (`ouvrirLaFouille`), au
- *  modificateur du dé `vainqueur` pour le vainqueur (Lustria 84 l.11) ; absent, il se fouille en tout temps. MyEdO/game#5274. `scenarios` : les scénarios de bataille du
+ *  modificateur du dé `vainqueur` pour le vainqueur (Lustria 84 l.11), une trouvaille valant à la bande les PX `trouvaille` ; absent, il se fouille en tout temps. MyEdO/game#5274. `scenarios` : les scénarios de bataille du
  *  jeu, tirés à chaque rencontre `jouees` (`scenarioDeLaRencontre`) et ignorés aux rencontres `resumees`, qui se jugent
  *  sans plateau ; absent, chaque rencontre garde l'objectif de sa scène. MyEdO/game#5215. `giteEtCouvert` : chaque compagnie paie de sa
- *  bourse, chaque jour, ceux de ses membres que rien ne loge (`CouvertDuJour`, `Combatant.gitePaye`) ; absent, ils mangent leur sac et campent. LDB 57 l.36.
+ *  bourse, chaque jour que ses sacs ne tiennent pas (`joursSurLesSacs`), ceux de ses membres que rien ne loge (`CouvertDuJour`, `Combatant.gitePaye`) ; absent, ils mangent leur sac et campent. LDB 57 l.36.
  *  `trajets` : `locaux`, la carte tient dans la région de ses mercenaires, aucun ne quitte sa compagnie en route (`sedentairesParmi`). AA 09 l.461.
  *  `rendLaMain` : le tour s'arrête où le groupe arrive, avant sa fin, et lui rend la main (`TourDeCampagne.mainRendue`). MyEdO/game#7827.
  *  `croisement` : à la clôture, les bandes hostiles d'un même lieu choisissent de se battre ou non, celles de l'IA au tempérament du
  *  caractère de leur chef (`noyau/croisement.ts`) ; absent, elles se battent. `vue` : `voisins`, une bande ne voit des autres que
  *  celles de son lieu et des lieux qu'une route y joint (`noyau/vueDesBandes.ts`) ; absent, toutes. `eclaireurs`, sous `vue` : une bande envoie un membre par tour à un lieu qu'elle ne voit pas (`noyau/eclaireurs.ts`) ; absent, aucune.
  *  `pistage`, sous `vue` : une bande en suit une autre par son ordre (`noyau/pistage.ts`) ; absent, aucune. `lieutenants` : le chef d'une bande nomme des lieutenants (`noyau/lieutenants.ts`) ; absent, aucun.
+ *  `repit` : pendant les `tours` premiers tours, nulle bande de l'IA ne va où un joueur se tient ou règne, ni ne l'attaque (`enRepit`) ; absent, aucun. MyEdO/game#5215.
  *  `planDOffice` : à la clôture de la semaine, les membres réglés ainsi dépensent leurs PX selon leur plan (`noyau/progressionDOffice.ts`) ; absent, nul ne le fait.
  *  `sansLouage` : la bande d'un joueur ne part à gages avec nulle autre (`noyau/compagnieRejointe.ts`) ; absent, elle le peut. `sansEvenements` : l'intermède ne tire
  *  aucun Événement (`noyau/interlude/`) ; absent, il en tire. `entretienDOffice` : l'entretien quotidien se joue sans fenêtre, dit au journal (`openSequence`) ; `desDuMondeDOffice` : un dé qui n'est à aucun personnage tombe sans fenêtre (`deDuMondeDOffice`), et en bataille toute table ou tout dé nu (`deNuDOffice`) ;
@@ -121,9 +123,11 @@ export interface ReglageDuTour {
   deserteurs?: BandeDeDeserteurs;
   rencontres: 'jouees' | 'resumees';
   victoire?: readonly { rapport: number; px: TermeDeBareme }[];
-  combat?: { survie: TermeDeBareme; antagoniste: TermeDeBareme };
+  combat?: { antagoniste: TermeDeBareme };
+  survie?: TermeDeBareme;
+  prise?: TermeDeBareme;
   oubli?: DureeEnJours;
-  fouille?: { vainqueur: number };
+  fouille?: { vainqueur: number; trouvaille?: TermeDeBareme };
   scenarios?: readonly ScenarioDeBataille[];
   giteEtCouvert?: 'payes';
   trajets?: 'locaux';
@@ -133,6 +137,7 @@ export interface ReglageDuTour {
   eclaireurs?: true;
   pistage?: true;
   lieutenants?: ReglageDesLieutenants;
+  repit?: { readonly tours: number };
   planDOffice?: true;
   sansLouage?: true;
   sansEvenements?: true;

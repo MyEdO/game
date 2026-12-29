@@ -73,8 +73,8 @@ function etatDesButs(etat: Jeu, battle: NonNullable<Jeu['battle']>, buts: readon
 const phraseDuScenario = ({ annonce, renforce }: NonNullable<NonNullable<Jeu['battle']>['scenario']>, camp: keyof ButAuSol['debout']): string =>
   (renforce ? t(renforce === camp ? 'ecran.objectif.renfort.siens' : 'ecran.objectif.renfort.adverse') : annonce[camp]);
 
-/** La ligne de l'objectif de la bataille de `etat` : le nom de son scénario, puis la phrase de son camp (`campDuGroupe`) tant que
- *  personne n'est à un de ses buts au Round 1, ou qu'il n'en a aucun ; sinon l'état de ses buts (`etatDesButs`). */
+/** La ligne de l'objectif de la bataille de `etat` : le nom de son scénario, suivi de l'état de ses buts (`etatDesButs`) dès que
+ *  quelqu'un est à l'un d'eux ou que le Round 1 est passé, ou de l'entrée de sa réserve ; son détail est la phrase de son camp (`campDuGroupe`). */
 export function ligneDeLObjectif(etat: EtatEnBataille): Ligne[] {
   const { battle } = etat;
   if (!battle) return [];
@@ -84,7 +84,9 @@ export function ligneDeLObjectif(etat: EtatEnBataille): Ligne[] {
   const { scenario } = battle;
   if (!scenario) return dit ? [ligne('objectif', dit)] : [];
   const aLOuverture = battle.round === 1 && buts.every(({ arrivee, debout }) => (arrivee ? !debout[arrivee.camp] : !debout.groupe && !debout.ennemis));
-  return [ligne('objectif', t('ecran.objectif.scenario', { nom: scenario.label, etat: aLOuverture || !dit ? phraseDuScenario(scenario, campDuGroupe(etat) === 'groupe' ? 'groupe' : 'ennemis') : dit }))];
+  const phrase = phraseDuScenario(scenario, campDuGroupe(etat) === 'groupe' ? 'groupe' : 'ennemis');
+  const nouvelle = aLOuverture || !dit ? scenario.renforce && phrase : dit;
+  return [ligne('objectif', nouvelle ? t('ecran.objectif.scenario', { nom: scenario.label, etat: nouvelle }) : scenario.label, undefined, phrase)];
 }
 
 /** Ce qui a fini la bataille de `etat` (`BattleState.raison`) ; `null` sans but au sol, avant la fin,

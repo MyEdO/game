@@ -113,7 +113,7 @@ import {
   contexteDeCarriere,
   inCareerChar,
   coutDuTalent,
-  carriereSansProtection,
+  voieSansProtection,
   poserLaCarriere,
 } from '../engine/advancement';
 import { entreeSansObjet } from '../engine/ops/sansObjet';
@@ -148,6 +148,7 @@ import { blessuresReconciliees } from '../engine/characteristics';
 import {
   add,
   fromBrass,
+  montantAuPct,
   toMoney,
   Money,
   toBrass,
@@ -390,13 +391,13 @@ function herosPorteur(get: Get, set: Set, uid: string): string | undefined {
   return refuseSi(get, set, (s) => refusDuHerosPorteur(s, uid)) ? undefined : porteurDeLObjet(get(), uid);
 }
 
-/** Le refus que la carrière de `c` oppose à la protection `it` (`protectionInterdite`), ou `null`. DPG 20 l.231-237 */
+/** Le refus que la voie de `c` oppose à la protection `it` (`protectionInterdite`), ou `null`. DPG 20 l.231-237 */
 function refusDeProtection(c: Combatant, it: ItemInstance, cat: Catalogue): RaisonDuRefus | null {
-  const carriere = protectionInterdite(c, it, cat);
-  return carriere ? { motif: 'protectionInterdite', qui: nomDe(c), carriere: { id: carriere } } : null;
+  const par = protectionInterdite(c, it, cat);
+  return par ? { motif: 'protectionInterdite', qui: nomDe(c), par } : null;
 }
 
-/** Pourquoi le héros `c` ne peut pas porter son objet `uid` : une protection que sa carrière lui interdit (`refusDeProtection`) ; un gantelet verrouillé quand l'un de ses sets tient déjà
+/** Pourquoi le héros `c` ne peut pas porter son objet `uid` : une protection que sa voie lui interdit (`refusDeProtection`) ; un gantelet verrouillé quand l'un de ses sets tient déjà
  *  un gantelet dans chaque main (`ganteletsAuxMains`) ; une pièce au mécanisme bloqué (`refusDuMecanisme`) ; une pièce qui en échange une que son mécanisme retient (`refusDOter`) ; une armure sans la doublure qu'elle exige (`manqueDeDoublure`),
  *  qui ne lui va pas (`essaiPour`), ou impossible hors de sa Taille (`impossibleHorsDeSaTaille`). AA 08 l.234 ; ADE II 04 l.306 ; ADE3 25 l.46 ; ADE3 22 l.31 ; ADE3 27 l.28 */
 export function refusDePorter(c: Combatant, uid: string, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
@@ -1564,7 +1565,7 @@ export function entrerEnCarriere(get: Get, set: Set, heroId: string, o: Extract<
   const entre = (h: Combatant): Combatant => {
     const clone = structuredClone(h);
     poserLaCarriere(clone, carriere.id, niveau, cat);
-    if (carriereSansProtection(clone, cat)) recomputeLoadout(clone, cat);
+    if (voieSansProtection(clone, cat)) recomputeLoadout(clone, cat);
     return clone;
   };
   if (niveau > 1) {
@@ -1601,7 +1602,7 @@ function resoudreChangementDeCarriere(s: EtatDAvancement, heros: Combatant, newC
   const risque = niveauNeuf(clone, newCareer, newLevel) ? entreeDe('careers', newCareer, cat)?.mutationALEntreeDeNiveau : undefined;
   const r = engineChangeCareer(clone, newCareer, newLevel, contexteDeChangement(clone, newCareer, newLevel, completed, cat, alternatif), cat, alternatif);
   if (!r.ok) return { refus: { motif: 'careerRefused', qui: nomDe(clone), raison: r.reason } };
-  if (carriereSansProtection(clone, cat)) recomputeLoadout(clone, cat);
+  if (voieSansProtection(clone, cat)) recomputeLoadout(clone, cat);
   const carriere = { id: newCareer, nom: careerLabelFor({ career: newCareer, appearance: clone.appearance }, cat) };
   return { heros: clone, cout: r.cost, ...(risque ? { mutation: { carriere: newCareer, niveau: newLevel, risque } } : {}), acquis: faitDAcquis(clone, { quoi: 'carriere', carriere, niveau: newLevel }, false) };
 }
@@ -1788,7 +1789,8 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
     return true;
   }
   const aBatir = 'fiche' in heros ? { fiche: heros.fiche, ...garanti(nee, heros.fiche.ref, 'naissance de la recrue') } : heros;
-  const bati = ensureBourse(herosDeLEngagement(aBatir, s.forgerUnId, s.catalogue), s.forgerUnId, s.catalogue);
+  const neuf = ensureBourse(herosDeLEngagement(aBatir, s.forgerUnId, s.catalogue), s.forgerUnId, s.catalogue);
+  const bati = options.aServi ? { ...neuf, gages: { payeeJusqua: semaineCourante(s) - 1 } } : neuf;
   const { heros: recrute, succession } = reprendreLeHeros(s.succession, bati);
   const ownership = { ...s.net.ownership, [recrute.id]: seat };
   if (entree.ou === 'groupe') {
@@ -1947,8 +1949,9 @@ function ouvrirLesMutationsDeNaissance(get: Get, set: Set, heroId: string): void
 
 /** Ce qu'un recrutement engage : à gages, sa première semaine payée d'avance par sa compagnie ; `promis` : les gages de la
  *  semaine que son affiche annonce, en sous de cuivre ; `dejaPaye` : l'effectif de départ d'une compagnie du monde, dont
- *  l'avance n'est pas due. MyEdO/game#5222 ; MyEdO/game#5602 ; MyEdO/game#7875 */
-export interface OptionsDeRecrutement { aGages?: true; promis?: number; dejaPaye?: true }
+ *  l'avance n'est pas due ; `aServi` : un homme prêté qui a déjà combattu, sous contrat jusqu'à la semaine d'avant, sans prime à
+ *  payer (`rappelerLesPretes`). MyEdO/game#5222 ; MyEdO/game#5602 ; MyEdO/game#7875 ; MyEdO/game#5215 */
+export interface OptionsDeRecrutement { aGages?: true; promis?: number; dejaPaye?: true; aServi?: true }
 
 /** Les options d'un membre engagé dans la compagnie `compagnie` : à gages quand elle a déjà son chef. PUR. CRB 101 l.17 ; MyEdO/game#7875 */
 export const optionsDuMembre = (s: Parameters<typeof effectifDeLaCompagnie>[0], compagnie: IdDeCompagnie): OptionsDeRecrutement =>
@@ -1990,11 +1993,18 @@ function payerLAvanceDesGages(get: Get, set: Set, heros: Combatant, avance: Avan
 const compagnieDeLEntree = (s: Pick<Jeu, 'compagnieDuGroupe'>, entree: EntreeDuRecrute): IdDeCompagnie =>
   (entree.ou === 'groupe' ? s.compagnieDuGroupe : entree.compagnie);
 
-/** La richesse de départ (`richesseDeDepartDeCompagnie`) que la compagnie `compagnie` verse à sa recrue, si elle la doit
+/** La richesse de départ d'une compagnie de la faction `faction` : celle que le jeu déclare (`richesseDeDepartDeCompagnie`), à
+ *  la variation de la faction (`richesseDeDepartPct`) ; `null` pour un jeu qui n'en déclare pas. MyEdO/game#5215 */
+export function richesseDeDepartDe(s: Pick<Jeu, 'richesseDeDepartDeCompagnie'> & CatalogueDeLaPartie, faction: string | undefined): Money | null {
+  const pct = entreeDe('factions', faction, s.catalogue)?.richesseDeDepartPct;
+  return s.richesseDeDepartDeCompagnie && pct ? fromBrass(montantAuPct(toBrass(s.richesseDeDepartDeCompagnie), pct)) : s.richesseDeDepartDeCompagnie;
+}
+
+/** La richesse de départ (`richesseDeDepartDe`) que la compagnie `compagnie` verse à sa recrue, si elle la doit
  *  encore (`Compagnie.richesseVersee`) ; rien sinon, ni au groupe qu'une origine lance, parti avec la seule bourse de son héros.
  *  MyEdO/game#5202 ; MyEdO/game#7827 */
-function richesseDeLaCompagnie(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'campaignNarratif' | 'richesseDeDepartDeCompagnie'>, compagnie: IdDeCompagnie): { montant: Money; compagnie: IdDeCompagnie } | undefined {
-  const montant = s.richesseDeDepartDeCompagnie;
+function richesseDeLaCompagnie(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'campaignNarratif' | 'richesseDeDepartDeCompagnie'> & CatalogueDeLaPartie, compagnie: IdDeCompagnie): { montant: Money; compagnie: IdDeCompagnie } | undefined {
+  const montant = richesseDeDepartDe(s, compagnieParId(s, compagnie)?.faction);
   if (compagnie === s.compagnieDuGroupe && s.campaignNarratif?.origines?.length) return undefined;
   return montant && !compagnieParId(s, compagnie)?.richesseVersee ? { montant, compagnie } : undefined;
 }
