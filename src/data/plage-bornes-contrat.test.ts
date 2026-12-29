@@ -51,11 +51,15 @@ import {
   celestialHouses,
 } from './index';
 
-/** Les DEUX racines de donnée du projet, comme le scan des structures (`scripts/docs/lib/structures-scan.mts`) :
+const EN_JSON = { filtre: (rel: string) => rel.endsWith('.json') };
+/** Le texte de chaque document JSON des DEUX racines de donnée du projet, comme le scan des structures (`scripts/docs/lib/structures-scan.mts`) :
  *  une graphie de bornes qui n'apparaîtrait que dans un document de SCÈNE échapperait sinon à la mesure.
  *  Mesuré 2026-08-31 : `src/scenes` (4 documents de projet) porte 0 paire de bornes, 0 borne haute
  *  seule, 0 `rand` — la sonde y verrouille donc une population VIDE, et c'est ce qu'on veut tenir. */
-const RACINES: [string, string][] = ['src/data', 'src/scenes'].map((r) => [r, join(process.cwd(), r)]);
+const DOCUMENTS: Record<string, [string, string][]> = {
+  'src/data': listerArbre('src/data', EN_JSON).map((nom) => [nom, readFileSync(join('src/data', nom), 'utf8')]),
+  'src/scenes': listerArbre('src/scenes', EN_JSON).map((nom) => [nom, readFileSync(join('src/scenes', nom), 'utf8')]),
+};
 
 /** Graphies CONNUES d'une paire de bornes — celles qu'on cherche, pas seulement celle qu'on écrit. */
 const PAIRES = [
@@ -110,13 +114,13 @@ type Mesure = {
   /** Documents JSON effectivement lus, PAR RACINE — sans quoi l'élargissement de la marche à une
    *  seconde racine serait un no-op indétectable (elle n'y porte, aujourd'hui, aucune borne). */
   documentsParRacine: Record<string, number>;
-  fichiers: Map<string, string>;
+  textes: Map<string, string>;
 };
 
 function mesurer(): Mesure {
   const m: Mesure = {
     paires: {}, emboites: [], deuxBornes: [], borneHauteSeule: [], bandesOuvertes: [], seuils: [],
-    documentsParRacine: {}, fichiers: new Map(),
+    documentsParRacine: {}, textes: new Map(),
   };
   const walk = (n: unknown, doc: string, chemin: string, adresse: readonly (string | number)[]): void => {
     if (Array.isArray(n)) {
@@ -147,16 +151,11 @@ function mesurer(): Mesure {
 
     for (const c of cles) walk(o[c], doc, `${chemin}.${c}`, [...adresse, c]);
   };
-  /** Les `.json` d'une racine, à toute profondeur : ce qui est collecté est de la DONNÉE, pas un
-   *  corpus source — `listerArbre`, jamais `readCorpus`. */
-  const documents = (dir: string): [string, string][] =>
-    listerArbre(dir, { filtre: (rel) => rel.endsWith('.json') }).map((rel) => [rel, join(dir, rel)]);
-  for (const [cle, racine] of RACINES) {
-    const lus = documents(racine);
-    m.documentsParRacine[cle] = lus.length;
-    for (const [nom, chemin] of lus) {
-      m.fichiers.set(nom, chemin);
-      walk(JSON.parse(readFileSync(chemin, 'utf8')), nom, '', []);
+  for (const [racine, documents] of Object.entries(DOCUMENTS)) {
+    m.documentsParRacine[racine] = documents.length;
+    for (const [nom, texte] of documents) {
+      m.textes.set(nom, texte);
+      walk(JSON.parse(texte), nom, '', []);
     }
   }
   return m;
@@ -253,9 +252,9 @@ describe('deux bornes : une seule graphie, et rien d’emboîté (#1463 L4, vagu
   });
 
   it.each([...FICHIERS_OUVERTS])('E — les domaines déclarés protègent les bandes hautes ouvertes (%s)', (fichier) => {
-    const chemin = M.fichiers.get(fichier);
-    if (chemin === undefined) throw new Error(`${fichier} est absent du corpus des plages`);
-    const donnee: unknown = JSON.parse(readFileSync(chemin, 'utf8'));
+    const texte = M.textes.get(fichier);
+    if (texte === undefined) throw new Error(`${fichier} est absent du corpus des plages`);
+    const donnee: unknown = JSON.parse(texte);
     expect(validateDataset(fichier, donnee, catalogueDuProcessus()), fichier).toBeNull();
 
     const bandes = M.bandesOuvertes.filter((site) => site.doc === fichier);
@@ -284,9 +283,9 @@ describe('deux bornes : une seule graphie, et rien d’emboîté (#1463 L4, vagu
 
   it('E — les Critiques du Livre de base refusent aussi le chevauchement du 100 fermé', () => {
     const fichier = 'criticals.json';
-    const chemin = M.fichiers.get(fichier);
-    if (chemin === undefined) throw new Error(`${fichier} est absent du corpus des plages`);
-    const mutant: unknown = JSON.parse(readFileSync(chemin, 'utf8'));
+    const texte = M.textes.get(fichier);
+    if (texte === undefined) throw new Error(`${fichier} est absent du corpus des plages`);
+    const mutant: unknown = JSON.parse(texte);
     const bras = Array.isArray(mutant) ? mutant.find((table) => estObjet(table) && table.id === 'criticals-ldb-bras') : undefined;
     expect(validateDataset(fichier, mutant, catalogueDuProcessus())).toBeNull();
     verifierLeRefusDuChevauchement(fichier, mutant, estObjet(bras) ? bras.entries : undefined, 100, PLAFOND_HISTORIQUE);
