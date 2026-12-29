@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { enScene } from '../../../src/hote/enScene';
 import { preparatifsEnScene } from '../../../src/hote/preparatifsEnScene';
 import { jouerLesGestesAttendus } from '../../../src/hote/rencontre';
-import { bourseDeLaCompagnie, placeById, toBrass, trajetsDepuis } from '../../../src/noyau';
+import { bourseDeLaCompagnie, ficheDuPorteur, placeById, toBrass, trajetsDepuis } from '../../../src/noyau';
 import { partie } from '../skeggi';
 import { avec, conteur, PAQUET } from './conteur.testkit';
 
@@ -45,6 +45,22 @@ describe('les gens de Skeggi', () => {
     expect(bourse() - avant).toBe(winner === 'joueur' ? 12 : winner === 'adversaire' ? -12 : 0);
     j.o.partie.envoyer(table()!.reponses.find((r) => r.id === 'laisser')!.jeu as Parameters<typeof j.o.partie.envoyer>[0]);
     expect(s().tavernGames).toBeFalsy();
+  }));
+
+  it('la patronne de la Dent d’Or prête : l’argent se reçoit, la dette se lit sur la fiche, et se rend', () => dansLaPeauDe(({ parler }, s) => {
+    const repondre = (...ids: string[]) => parler('la-dent-d-or', 'solveig', ...ids);
+    const offertes = () => enScene(s())!.conversation!.reponses.filter((r) => !r.refus).map((r) => r.id).filter((id) => ['r-pret', 'r-rendre'].includes(id));
+    const bourse = () => toBrass(bourseDeLaCompagnie(s(), s().compagnieDuGroupe));
+    const dette = () => ficheDuPorteur(s(), s().party[0].id)!.pret;
+    const avant = bourse();
+    repondre();
+    expect([offertes(), dette()]).toEqual([['r-pret'], null]);
+    repondre('r-pret', 'p5');
+    expect(bourse() - avant).toBe(dette()!.montant);
+    repondre();
+    expect(offertes()).toEqual(['r-rendre']);
+    repondre('r-rendre', 'd5');
+    expect([bourse(), dette()]).toEqual([avant, null]);
   }));
 
   it('qui l’objectif demande se rejoint d’un geste, même hors de vue', () => dansLaPeauDe(({ flow }, s, j) => {

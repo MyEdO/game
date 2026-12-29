@@ -24,6 +24,8 @@ import { engage } from './creation/engagement.testkit';
 import { applyEffects } from './effets/effets';
 import { touchActors } from './combatOrParty';
 import { detentionDe, estDetention, herosPlaces, placeDuHeros, videeParLaMort } from './compagnies';
+import { TABLE_DES_IMPAYES_D_UN_PRET } from './creances';
+import { pretDe } from '../engine/dettes';
 import { impunite, jugerLeTour, lieuxAPatrouiller } from './justiceDuTour';
 import { libreAuTerme, reprendreLesDetenus } from './justiceFlow';
 import { lancementDuProjet } from './lancementDeScenario';
@@ -66,6 +68,7 @@ const [DELITS, ARRESTATION] = ['delits-de-fixture', 'arrestation-de-fixture'];
 const delitDe = (heros: string) => ({ heros, op: { op: 'tirageCommun', table: { id: DELITS }, target: 'heros' } }) as never;
 const arrestationDe = (heros: string) => ({ heros, op: { op: 'rangeeDeTable', table: { id: ARRESTATION }, value: 1 } }) as never;
 const SOURCE = { book: 'livre-de-base', page: 1 };
+const auHeros = (...ops: GameOp[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops } });
 const LIVRE = {
   'lieux-services.json': [
     { id: POSTE, type: 'lieux-services', label: 'Guérite', geole: 'poste' },
@@ -75,6 +78,11 @@ const LIVRE = {
     { id: DELITS, type: 'tables', kind: 'tiree', label: 'Délits', source: SOURCE, die: { n: 1, sides: 10 }, entries: [{ id: 'larcin-de-fixture', min: 1, max: 10, label: 'Larcin', ops: [{ op: 'delit', gravite: 'mineur' }] }] },
     { id: ARRESTATION, type: 'tables', kind: 'parValeur', label: 'Arrestation', source: SOURCE, entries: [
       { id: 'pris-de-fixture', min: 1, max: 2, label: 'Pris', ops: [{ op: 'delit', gravite: 'grave', flagrant: true }, { op: 'emprisonner', geole: 'prison', terme: { jours: 3, puis: [{ op: 'liberer', auTerme: true }] } }] },
+    ] },
+    { id: TABLE_DES_IMPAYES_D_UN_PRET, type: 'tables', kind: 'parValeur', label: 'Impayés', source: SOURCE, borneHauteOuverte: true, entries: [
+      { id: 'rappel-de-fixture', min: 1, max: 2, label: 'Rappel', ops: [], consequence: auHeros({ op: 'interetMajore', facteur: 3, pret: true }) },
+      { id: 'exemple-de-fixture', min: 3, max: null, label: 'Exemple', ops: [], consequence: auHeros(
+        { op: 'leverLEffetDurable', effet: 'pret' }, { op: 'emprisonner', geole: 'prison', terme: { jours: 3, puis: [{ op: 'liberer', auTerme: true }] } }) },
     ] },
   ],
   'factions.json': [
@@ -345,6 +353,83 @@ describe('le casier au tour de campagne', () => {
     jouer(banc, 'm1', { op: 'confisquer', tout: true });
     const { heros } = garanti(placeDuHeros(banc.getState(), 'm1'), 'm1', 'héros placé');
     expect([(heros.items ?? []).filter((i) => i.money === undefined).length, toBrass(bourseOf(heros))]).toEqual([0, 0]);
+  });
+});
+
+describe('les prêts au tour de campagne', () => {
+  const PRET = { op: 'dette', montant: 100, pret: { creancier: 'Prêteur de fixture', interet: 10 } } as const;
+  const MOIS = 40;
+  const pret = (banc: Banc, id: string) => pretDe(garanti(placeDuHeros(banc.getState(), id), id, 'héros placé').heros);
+  /** Les larrons de `bourses`, chacun à sa bourse avant d'emprunter, les prêts des `emprunteurs` vus par une première clôture. */
+  function endettes(bourses: Record<string, number>, ...emprunteurs: string[]): Banc {
+    const { banc } = larronsEnA(...Object.keys(bourses));
+    for (const [id, brass] of Object.entries(bourses)) banc.setState((s) => ecrireActeur(s, id, (h) => withBourseMoney(h, fromBrass(brass), idsDeTest)));
+    for (const id of emprunteurs) jouer(banc, id, PRET);
+    for (const id of emprunteurs) banc.setState((s) => ecrireActeur(s, id, (h) => withBourseMoney(h, fromBrass(bourses[id]), idsDeTest)));
+    clore(banc);
+    return banc;
+  }
+  const clore = (banc: Banc) => jugerLeTour(banc.getState, banc.setState);
+  /** Un mois passe, puis le tour se clôt. */
+  const unMois = (banc: Banc) => { jours(banc, MOIS); clore(banc); };
+
+  it('l’emprunteur reçoit l’argent et le doit ; un second emprunt accroît le premier', () => {
+    const { banc } = larronsEnA('m1');
+    const avant = sous(banc, 'm1');
+    jouer(banc, 'm1', PRET);
+    expect([sous(banc, 'm1') - avant, pret(banc, 'm1')]).toEqual([100, { montant: 100, creancier: 'Prêteur de fixture', impayes: 0, interet: 10 }]);
+    jouer(banc, 'm1', PRET);
+    expect(pret(banc, 'm1')).toMatchObject({ montant: 200, interet: 20 });
+  });
+
+  it('l’intérêt se paie une fois quand un premier du mois est tombé, jamais avant, et les compagnons complètent la bourse qui manque', () => {
+    const banc = endettes({ m1: 4, m2: 50 }, 'm1');
+    clore(banc);
+    expect([sous(banc, 'm1'), sous(banc, 'm2')]).toEqual([4, 50]);
+    const depuis = [sous(banc, 'm1'), sous(banc, 'm2')];
+    unMois(banc);
+    const apres = [sous(banc, 'm1'), sous(banc, 'm2')];
+    expect(depuis[0] + depuis[1] - apres[0] - apres[1]).toBe(10);
+    expect(pret(banc, 'm1')).toMatchObject({ montant: 100, impayes: 0, depuis: banc.getState().gameTime });
+  });
+
+  it('deux dettes ne comptent pas deux fois la même bourse', () => {
+    const banc = endettes({ m1: 0, m2: 0, m3: 15 }, 'm1', 'm2');
+    unMois(banc);
+    expect([sous(banc, 'm3'), pret(banc, 'm1')?.impayes, pret(banc, 'm2')?.impayes]).toEqual([5, 0, 1]);
+  });
+
+  it('refusé ou sans argent, l’intérêt est manqué et le palier du créancier se joue ; le suivant, triplé, se paie et l’oublie', () => {
+    const banc = endettes({ m1: 100 }, 'm1');
+    jouer(banc, 'm1', { op: 'refuserLePret', refus: 'interet' });
+    unMois(banc);
+    expect([sous(banc, 'm1'), pret(banc, 'm1')]).toEqual([100, expect.objectContaining({ impayes: 1, majoration: 3 })]);
+    expect(pret(banc, 'm1')).not.toHaveProperty('refus');
+    unMois(banc);
+    expect([sous(banc, 'm1'), pret(banc, 'm1')?.majoration, pret(banc, 'm1')?.impayes]).toEqual([70, undefined, 1]);
+  });
+
+  it('renié, le prêt mène droit à l’exemple : l’emprunteur est pris et ne doit plus rien', () => {
+    const banc = endettes({ m1: 100 }, 'm1');
+    jouer(banc, 'm1', { op: 'refuserLePret', refus: 'dette' });
+    expect(detenu(banc, 'm1')).toBeUndefined();
+    unMois(banc);
+    expect([detenu(banc, 'm1')?.lieu.lieu, pret(banc, 'm1')]).toEqual([C, undefined]);
+  });
+
+  it('rien ne se réclame à un détenu', () => {
+    const banc = endettes({ m1: 0 }, 'm1');
+    jouer(banc, 'm1', { op: 'emprisonner', geole: 'prison', terme: { jours: 90, puis: [LIBERE_AU_TERME] } });
+    unMois(banc);
+    expect(pret(banc, 'm1')?.impayes).toBe(0);
+  });
+
+  it('il se rembourse par parts, et s’éteint soldé', () => {
+    const banc = endettes({ m1: 0 }, 'm1');
+    jouer(banc, 'm1', { op: 'rembourser', montant: 60, pret: true });
+    expect(pret(banc, 'm1')?.montant).toBe(40);
+    jouer(banc, 'm1', { op: 'rembourser', montant: 60, pret: true });
+    expect(pret(banc, 'm1')).toBeUndefined();
   });
 });
 

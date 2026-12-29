@@ -71,7 +71,7 @@ import type {
   IdDeTalent,
 } from './designations';
 import type { SensDuStatut } from '../engine/social';
-import type { RefusDeLaDette } from './entreprises';
+import type { RefusDeLaDette } from '../engine/dettes';
 import type { RestFood } from './restFlow';
 import type { ModeDeMarche } from './merchantFlow';
 import type { FlowKey } from './flowVerbs';
@@ -273,7 +273,7 @@ export interface ChoixDesFenetres {
     creancier: IdDeCreancier;
     /** ADE3 11 l.19 : la Compétence que sert l'atelier de l'Entreprise fondée. */
     competence: IdDeCompetenceDAtelier;
-    /** ADE3 07 l.23, l.29 : les investisseurs de l'Entreprise paient l'intérêt à la clôture (`aucun`), le refusent
+    /** ADE3 07 l.23, l.29 : les investisseurs de l'Entreprise, ou le héros qui a un prêt, paient l'intérêt à la clôture (`aucun`), le refusent
      *  (`interet`) ou renient la dette (`dette`). */
     refus: RefusDeLaDette | 'aucun';
     /** ADE3 06 l.40, l.46 : la Source de revenu de l'Entreprise par laquelle le héros prend ses Revenus (`null` : sa

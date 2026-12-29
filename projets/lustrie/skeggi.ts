@@ -211,6 +211,22 @@ const JUSTICE_DE_SKEGGI = {
       },
     }],
   },
+  // Lustria 18 l.21 ; Lustria 21 l.69-71 ; ADE3 07 l.23-29
+  'impayes-d-un-pret': {
+    label: 'La dette impayée', source: { book: 'archives-de-l-empire-3', page: 8 },
+    maison: 'À Skeggi, une dette ne se règle pas par une Faveur. Le premier intérêt manqué triple le suivant ; au deuxième, le prêteur fait prendre ce que le débiteur a de plus cher ; au troisième, ou s’il renie sa dette, il perd tout ce qu’il porte et sa liberté : sept jours enchaîné au Keðja Nes, puis vendu à un sterk, jusqu’à son rachat pour dix couronnes d’or, et la dette s’éteint.',
+    entries: [
+      { id: 'pret-interet-triple', min: 1, max: 1, label: 'L’intérêt triplé', ops: [], consequence: surLeHeros({ op: 'interetMajore', facteur: 3, pret: true }) },
+      { id: 'pret-saisie', min: 2, max: 2, label: 'La saisie', ops: [], consequence: surLeHeros({ op: 'objetPerdu', tirage: 'plusPrecieux' }) },
+      {
+        id: 'pret-asservi', min: 3, max: null, label: 'Vendu pour dette', ops: [],
+        consequence: surLeHeros(
+          { op: 'confisquer', tout: true }, { op: 'leverLEffetDurable', effet: 'pret' },
+          { op: 'emprisonner', geole: 'prison', terme: { jours: 7, puis: [{ op: 'emprisonner', geole: 'maitre', terme: { amende: { brass: RACHAT } } }] } },
+        ),
+      },
+    ],
+  },
 } as NonNullable<ContenuDUnJeu['composition']['modifications']>['effectTables'];
 
 /** Le Lieu de divertissement de Skeggi se trouve être une taverne, dont le comptoir sert à boire. Lustria 86 l.19, l.86 */
