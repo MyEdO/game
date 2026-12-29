@@ -77,6 +77,7 @@ it('un élu propose un chantier au conseil : la page dit ce qui se bâtirait, so
     e!.click();
   };
   Array.from(reprise.querySelectorAll('button')).find((b) => b.textContent?.includes('Continuer'))!.click();
+  presser('[data-domaine=tenir]');
   presser('[data-domaine=gouverner]');
   presser('[data-commerce-service=ville]');
   presser('[data-commerce-choisi="regle/regler-les-chantiers"]');
