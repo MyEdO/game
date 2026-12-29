@@ -802,7 +802,7 @@ export type RaisonDuRefus =
   | { motif: 'composantManquant'; qui: NomDeDonnee; objet: { id: string }; creatures: string[]; unites: number }
   | { motif: 'qualiteInadmise' | 'qualiteDejaLa' | 'runeHorsForme'; qualite: { id: string } }
   | { motif: 'capacitesAuMaximum' | 'runesAuMaximum' | 'runesMajeuresAuMaximum'; max: number }
-  | { motif: 'dejaMagique' }
+  | { motif: 'dejaMagique' | 'proprieteInconnue' }
   | { motif: 'sansRancuneDeSang'; qui: NomDeDonnee; qualite: { id: string } }
   /** L'objet `matiere` dont se tire une matière de l'ouvrage `objet`. HEPG 09 l.186 */
   | { motif: 'matiereManquante'; qui: NomDeDonnee; objet: { id: string }; matiere: { id: string } }
@@ -1030,7 +1030,7 @@ export type RaisonDuRefus =
   | { motif: 'objetReserveAuxGroupes'; objet: NomDeDonnee; groupes: readonly string[] }
   | { motif: 'objetEnRecharge'; objet: NomDeDonnee; heures: number }
   | { motif: 'objetDepensePourLAventure'; objet: NomDeDonnee }
-  | { motif: 'objetSansEntretien' | 'objetSansOccupant'; objet: NomDeDonnee }
+  | { motif: 'objetSansEntretien' | 'objetSansOccupant' | 'objetSansReaction'; objet: NomDeDonnee }
   | { motif: 'magieEndormie'; objet: NomDeDonnee; raison: CodexTarget | null }
   | { motif: 'consommableSansObjet'; qui: NomDeDonnee; objet: NomDeDonnee; sansObjet: RaisonSansObjet | FaitDeDureeDeMaladie }
   | { motif: 'prepDone' | 'allActed' | 'sceneHorsSituation' | 'roundJoue' | 'sceneResolue' | 'rallyHorsPhase' | 'rallyNobody' | 'aleaHorsRound' }

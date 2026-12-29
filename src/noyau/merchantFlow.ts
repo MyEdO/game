@@ -11,7 +11,7 @@ import { Combatant, ItemInstance, type TestIds } from '../engine/types';
 import { essaiPour } from '../engine/items/charge';
 import { contexteDeNaissanceDObjet, trappingDuCatalogue, ficheDObjetPorte, objetDuDestinataire } from '../engine/items/naissance';
 import { itemFromTrappingRef, prixDeFicheDeLObjet, objetTenu, objetDuTrapping, kindOf } from '../engine/items/gabarit';
-import { detecterLObjet, jaugerLObjet, porteUneAura, resteAApprendre, telQueSu } from '../engine/items/connaissance';
+import { detecterLObjet, exclureLaMagie, jaugerLObjet, porteUneAura, resteAApprendre, telQueSu } from '../engine/items/connaissance';
 import { avecObjet } from '../engine/items/reception';
 import { prixListeDeLObjet, partRestante, retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
 import { type TrappingResolver } from '../data/schemas/trappings.types';
@@ -1557,7 +1557,7 @@ export function sellGain(item: ItemInstance, m: MerchantState, resolveTrapping: 
  *  passe de Disponibilité l'objet PRÉ-VALUÉ (cote de la fiche ou `item.valeurDeMarche` : pièces de créature récoltées ZI, Carte marine
  *  MDG 15 l.289 « une carte qui peut être reproduite et vendue ») — elle porte sa propre valeur. Une pièce que son
  *  mécanisme retient ne se vend pas (`refusDOter`), ni l'équipement propre d'un franc-tireur
- *  (`ItemInstance.propreAuFranc`), ni, à une visite, sa Bourse (`estIncessible`) ou le bien d'un homme de main (`refusDePrendreALHomme`). */
+ *  (`ItemInstance.propreAuFranc`), ni un artefact que nul ne sait nommer (`ItemInstance.nomTu`), ni, à une visite, sa Bourse (`estIncessible`) ou le bien d'un homme de main (`refusDePrendreALHomme`). */
 export function sellRefusal(item: ItemInstance, resolveTrapping: TrappingResolver, visite?: CotationDeLaVisite, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const retenu = refusDOter(item, cat);
   if (retenu) return retenu;
@@ -1566,7 +1566,8 @@ export function sellRefusal(item: ItemInstance, resolveTrapping: TrappingResolve
   if (item.propreAuFranc || (porteur && estIncessible(porteur, item, cat))) return { motif: 'objetIncessible', objet: dataLabel(item.label) };
   const aLui = visite && porteur && refusDePrendreALHomme(visite.s, porteur, [item]);
   if (aLui) return aLui;
-  if (t && !valeurNette(item, t, cat) && !isTradable(t.availability)) return outOfTradeReason(item.nomTu === undefined ? t.label : item.label);
+  if (item.nomTu !== undefined) return outOfTradeReason(item.label);
+  if (t && !valeurNette(item, t, cat) && !isTradable(t.availability)) return outOfTradeReason(t.label);
   const reconnue = visite && t && refusDeLaReplique(item, t, visite.m, cat);
   if (reconnue) return reconnue;
   const prix = prixListeDeLObjet(item, t, cat);
@@ -2216,9 +2217,13 @@ function acquitterLEvaluation(get: Get, set: Set, step: CascadeStep & { result: 
   const etrangere = success ? [] : subirLEnergieEtrangere(get, set, qui, [fiche?.energie?.id]);
   if (step.meta?.mode === 'detection') {
     const detecteur = participantsDuJet(step);
-    if (!success || !porteUneAura(objet, cat)) {
+    if (!success) {
       patchAppraiseTarget(get, set, target, { detecteur });
-      return success ? apprend({ issue: 'sansAura', valeur: 0 }) : etrangere;
+      return etrangere;
+    }
+    if (!porteUneAura(objet, cat)) {
+      patchAppraiseTarget(get, set, target, { detecteur, apprendre: exclureLaMagie });
+      return apprend({ issue: 'sansAura', valeur: 0 });
     }
     const detecter = (it: ItemInstance) => detecterLObjet(it, sl, cat); // LDB 10 l.336
     patchAppraiseTarget(get, set, target, { detecteur, magicKnown: true, apprendre: detecter });

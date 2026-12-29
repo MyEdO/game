@@ -3,7 +3,7 @@
  * `suspectedQualities` et de `QualityInstance.tue`. ADE II 04 l.41-52 ; ACE 12 l.27-42 ; LDB 10 l.336 ; LDB 59 l.41
  */
 import type { Combatant, ItemInstance, QualityInstance } from '../types';
-import type { CodexTarget } from '../ruleRefs';
+import type { CibleEnVue } from '../ruleRefs';
 import type { ConnaissanceDObjet } from '../faits';
 import type { TrappingData } from '../../data/schemas/trappings.types';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -97,11 +97,10 @@ export function estEvidente(id: string, c: Combatant, cat: Catalogue): boolean {
   return !!q?.aspect || (!!q?.capabilities?.vuParLeTalent && niveauDuTalent(c, q.capabilities.vuParLeTalent.id, cat) > 0);
 }
 
-/** La Qualité `q` de `it` est-elle une Particularité cachée à `c` : une Particularité, ou la Fabrication d'un artefact, qui n'est pas
- *  évidente. ADE II 04 l.47-48, l.170, l.256 */
-const estCachee = (it: Connu, q: QualityInstance, c: Combatant, cat: Catalogue): boolean => {
+/** La Qualité `q` de `it` est-elle une de ses Particularités, la Fabrication d'un objet magique comprise ? ADE II 04 l.170, l.256 */
+const estUneDesSiennes = (it: Connu, q: QualityInstance, cat: Catalogue): boolean => {
   const fiche = ficheDe(q, cat);
-  return (estParticularite(fiche) || (it.artefact !== undefined && fiche?.subType === 'objet' && !estDArtefact(fiche))) && !estEvidente(q.id, c, cat);
+  return estParticularite(fiche) || (fiche?.subType === 'objet' && !estDArtefact(fiche) && porteUneAura(it, cat));
 };
 
 /** Le groupe soupçonne à tort `it` des Particularités `ids`. ADE II 04 l.51-52 */
@@ -116,11 +115,11 @@ export const reconnaitreLesEvidentes = (it: Connu, c: Combatant, cat: Catalogue)
 /** `c` identifie `it` : son nom et ses Qualités, hors les Particularités cachées que `percee` ne garde pas ; rend les Particularités
  *  apprises. ADE II 04 l.47-48 ; ACE 12 l.37-38 */
 export function identifierLObjet(it: Connu, c: Combatant, cat: Catalogue, percee: (q: QualityInstance, rang: number) => boolean = () => false): QualityInstance[] {
-  const cachees = it.qualities.filter((q) => q.tue && estCachee(it, q, c, cat));
+  const cachees = it.qualities.filter((q) => q.tue && estUneDesSiennes(it, q, cat) && !estEvidente(q.id, c, cat));
   delete it.identified;
   it.particularitesTues = true;
   nommer(it);
-  return apprendreLesQualites(it, (q) => !cachees.includes(q) || percee(q, cachees.indexOf(q))).filter((q) => estParticularite(ficheDe(q, cat)) || it.artefact !== undefined && ficheDe(q, cat)?.subType === 'objet');
+  return apprendreLesQualites(it, (q) => !cachees.includes(q) || percee(q, cachees.indexOf(q))).filter((q) => estUneDesSiennes(it, q, cat));
 }
 
 /** Les Particularités qu'éveille un geste ou une circonstance (`magieSi`, `entretien`) : comment activer l'objet. ACE 12 l.37-38 ;
@@ -141,6 +140,11 @@ export function jaugerLObjet(it: Connu, cat: Catalogue): void {
   if (it.identified === false && it.nomTu === undefined && !it.qualities.some((q) => q.tue)) revelerLObjet(it);
 }
 
+/** Une Détection d'artefact réussie ne trouve aucune magie en `it` : identifié, il n'a plus rien à taire. LDB 10 l.336 */
+export function exclureLaMagie(it: Connu): void {
+  if (it.identified !== false) revelerLObjet(it);
+}
+
 /** Une Détection d'artefact réussie de `dr` DR dit la magie de `it`, puis une règle spéciale par DR, celle de la fiche d'un artefact
  *  en dernier ; toutes dites, l'objet est révélé. LDB 10 l.336 */
 export function detecterLObjet(it: Connu, dr: number, cat: Catalogue): void {
@@ -151,5 +155,5 @@ export function detecterLObjet(it: Connu, dr: number, cat: Catalogue): void {
 }
 
 /** La fiche du Compendium qu'ouvre l'objet `it` ; `undefined` hors du catalogue, ou tant que son nom est tu. */
-export const renvoiDeLObjet = (it: Pick<ItemInstance, 'trappingId' | 'nomTu'>): CodexTarget | undefined =>
+export const renvoiDeLObjet = (it: Pick<ItemInstance, 'trappingId' | 'nomTu'>): CibleEnVue | undefined =>
   (it.nomTu !== undefined || it.trappingId === undefined ? undefined : { category: 'trappings', id: it.trappingId });

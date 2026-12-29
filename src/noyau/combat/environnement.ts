@@ -1,3 +1,4 @@
+import { cibleEnVue } from '../../data/schemas/catalogue/libelles';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import type { Jeu } from '../etat';
 import type { Get } from '../flowTypes';
@@ -170,7 +171,7 @@ export function attackEnv(
   // L'attaque d'en dessous qui surprend : DPG 21 l.195.
   if (denivele > STEP_MAX_M) for (const { etat, mod, source } of surprisesDEnDessous(attacker, cat)) {
     if (!hasCondition(target, etat.id, cat)) continue;
-    poser({ label: libelleDeLEntite(source, cat), value: mod, famille: 'circonstance', ref: effectRef({ source }) });
+    poser({ label: libelleDeLEntite(source, cat), value: mod, famille: 'circonstance', ref: cibleEnVue(effectRef({ source })) });
   }
   env.push(...lignesDuTestALObjet(weapon, () => groupesDesPresents(s, attacker), cat)); // ADE II 04 l.168
   // L'éclairage de la case de la cible pour l'attaquant, chaque rangée de son état sur son canal : LDB 14 l.75, l.79,
@@ -354,7 +355,7 @@ export function feinteDuCoupEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): Re
   return arme.type === 'melee' ? feinteOfferte(battle, attaquant, cible, cat) : undefined;
 }
 
-/** Le dé que l'arme de l'attaque en cours (`attaqueEnCours`) peut imposer au tir, chargé, `undefined` sans lui. DPG 34 l.437 */
+/** Le dé que l'arme de l'attaque en cours (`attaqueEnCours`) peut, au su du groupe, imposer au tir, chargé, `undefined` sans lui. DPG 34 l.437 */
 export function tirImposeEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): OpChargee<'imposeLeDe'> | undefined {
   const { battle } = s;
   const pa = attaqueEnCours(s);

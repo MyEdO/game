@@ -286,6 +286,7 @@ export {
   findSpellById,
   lightLevels,
   lightTones,
+  libelleDeLaCible,
   refLabel,
 } from '../data';
 export { ammoFamily, chargeLArme } from '../engine/items/munitions';

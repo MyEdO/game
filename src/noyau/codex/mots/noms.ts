@@ -121,7 +121,7 @@ export const effetDesigne = (effet: Extract<GameOp, { op: 'effetDurable' }>['eff
 
 /** Le libellé de la rangée d'intermède `rangee`, sinon l'Événement générique. LDB 22 l.5 */
 export const libelleDeLEvenement = (rangee?: CodexTarget, cat: Catalogue = catalogueDuProcessus()): PlayerText =>
-  rangee ? refLabel(rangee.category, { id: rangee.id }, undefined, cat) : t('if.eventGeneric');
+  rangee ? libelleDeLaCible(rangee, cat) : t('if.eventGeneric');
 
 /** Le libellé du facteur `facteur` de la jauge `jauge`, sinon son id. */
 export const libelleDuFacteur = (jauge: string, facteur: string, cat: Catalogue): string =>

@@ -17,7 +17,7 @@ import type { EtatDesEntreprises } from '../entreprises';
 import { tenantDe } from '../../engine/factions';
 import { classesDeCarriere, groupesDe } from '../../engine/groups';
 import { RULE_REF } from '../../engine/ruleRefs';
-import type { CodexTarget } from '../../engine/ruleRefs';
+import type { CibleEnVue, CodexTarget } from '../../engine/ruleRefs';
 import { entreeDeDonnee } from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Combatant } from '../../engine/types';
@@ -154,7 +154,7 @@ export const tablesDIntermedeDe = (cat: Catalogue): readonly string[] => [...new
 ])];
 
 /** La rangée d'intermède qui a posé le modificateur `m`, désignée ; `undefined` hors de toute table d'intermède. LDB 22 l.5 */
-export const rangeeDuModificateur = (m: ModificateurDIntermede, cat: Catalogue = catalogueDuProcessus()): CodexTarget | undefined =>
+export const rangeeDuModificateur = (m: ModificateurDIntermede, cat: Catalogue = catalogueDuProcessus()): CibleEnVue | undefined =>
   m.source !== undefined && tablesDIntermedeDe(cat).some((id) => entreeDe('effectTables', id, cat)?.entries.some((r) => r.id === m.source))
     ? { category: 'effectTableRows', id: m.source } : undefined;
 

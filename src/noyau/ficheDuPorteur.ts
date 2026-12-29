@@ -94,6 +94,8 @@ import {
   careerLabelFor,
   charAbr,
   qualityRefLabel,
+  cibleEnVue,
+  libelleDeLaCible,
   refLabel,
   skillInstanceLabel,
   sourceRefLabel,
@@ -278,7 +280,7 @@ const sortsConnus = (c: Combatant, priere: boolean, cat: Catalogue): EntreeDeLaF
 
 /** Ce que lève la dernière Pénitence de l'effet `e` : le Talent qu'il suspend, les objets qu'il retient, sinon lui-même. */
 const leveParLaPenitence = (e: ActiveEffect, cat: Catalogue): string =>
-  e.suppressedSource?.id !== undefined ? refLabel(e.suppressedSource.category, { id: e.suppressedSource.id }, undefined, cat)
+  e.suppressedSource?.id !== undefined ? libelleDeLaCible({ ...e.suppressedSource, id: e.suppressedSource.id }, cat)
     : e.objetsRetenus ? e.objetsRetenus.map((i) => i.label).join(', ') : e.label;
 
 /** La foi de `c` (`FicheDuPorteur.foi`) à la minute `now`. */
@@ -415,7 +417,7 @@ const accordDeLObjet = (it: ItemInstance, cat: Catalogue): Accord =>
 /** Ce qui endort l'objet `it`, si le groupe le connaît (`raisonDuSommeil`). */
 const nomDuSommeil = (it: ItemInstance, cat: Catalogue): string | null => {
   const raison = raisonDuSommeil(it);
-  return raison && ('id' in raison ? refLabel(raison.category, raison, undefined, cat) : humanizeSommeil(raison));
+  return raison && ('id' in raison ? libelleDeLaCible(raison, cat) : humanizeSommeil(raison));
 };
 
 /** Les Qualités de l'arme `w` de `c`, celles qui dorment en son objet dites endormies. ADE II 04 l.159-172 */
@@ -474,13 +476,13 @@ function effetsDeLAventure(c: Combatant, cat: Catalogue): FicheDuPorteur['aventu
   const exemplaires = new Map<string, number>();
   for (const e of c.activeEffects ?? []) {
     if (e.duration.scale !== 'adventure') continue;
-    const ref = effectRef(e);
+    const ref = effectRef(e), fiche = cibleEnVue(ref);
     const cible = e.reverseToken?.cible;
     const cle = jsonCanonique([ref, e.label, cible && cleDeLaCible(cible.designee)]);
     const exemplaire = jsonCanonique(e);
     const fois = (exemplaires.get(exemplaire) ?? 0) + 1;
     exemplaires.set(exemplaire, fois);
-    const dit = parOrigine.get(cle) ?? { ...renvoyable(ref?.category ?? 'activities', ref?.id, e.label, cat), cible: cible ? dataLabel(cible.nom) : null, fois };
+    const dit = parOrigine.get(cle) ?? { ...renvoyable(fiche?.category ?? 'activities', fiche?.id, e.label, cat), cible: cible ? dataLabel(cible.nom) : null, fois };
     parOrigine.set(cle, { ...dit, fois: Math.max(dit.fois, fois) });
   }
   return [...parOrigine.values()];
@@ -524,7 +526,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     ...enTeteDuCombattant(c, nomDe(c), cat),
     gardes: gardesDesCommandements(c).map(({ dieu, flow, effet }) => {
       const nom = refLabel('gods', { id: dieu }, undefined, cat);
-      const ref = effectRef(effet);
+      const ref = cibleEnVue(effectRef(effet));
       return { ...renvoyable(ref?.category ?? 'spells', ref?.id, effet.label, cat), dieu: nom, detail: enTete(gardeDite(flow, nom, cat)) };
     }),
     aventure: effetsDeLAventure(c, cat),

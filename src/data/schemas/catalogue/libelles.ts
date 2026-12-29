@@ -221,10 +221,14 @@ export function refLabel(category: string, ref: RefASpecialisation, repli: strin
 }
 
 /** La fiche que montre l'affichage pour la cible `ref` : la sienne, ou comment l'apprendre quand le groupe l'ignore. */
-export const cibleEnVue = (ref: CodexTarget): CibleEnVue => (ref.tue ? RULE_REF['propriete-inconnue'] : ref);
+export function cibleEnVue(ref: CodexTarget): CibleEnVue;
+export function cibleEnVue(ref: CodexTarget | undefined): CibleEnVue | undefined;
+export function cibleEnVue(ref: CodexTarget | undefined): CibleEnVue | undefined {
+  return ref?.tue ? RULE_REF['propriete-inconnue'] : ref && { category: ref.category, id: ref.id };
+}
 
-/** Le nom que montre l'affichage pour la cible `ref` : le sien, tu quand le groupe l'ignore. */
-export const libelleDeLaCible = (ref: CodexTarget, cat: Catalogue): PlayerText => (ref.tue ? t('ref.inconnue') : refLabel(ref.category, { id: ref.id }, undefined, cat));
+/** Le nom que montre l'affichage pour la cible `ref`, sa spécialisation comprise : le sien, tu quand le groupe l'ignore. */
+export const libelleDeLaCible = (ref: CodexTarget & { spec?: string }, cat: Catalogue): PlayerText => (ref.tue ? t('ref.inconnue') : refLabel(ref.category, { id: ref.id, spec: ref.spec }, undefined, cat));
 
 export function skillRefLabel(ref: SkillRef, cat: Catalogue): PlayerText {
   return dataLabel(refLabel('skills', ref, undefined, cat) + ' ' + ref.value);

@@ -15,7 +15,7 @@ import { instanceDuGabarit, gabaritSpecialise } from './gabarit';
 import type { GabaritDObjet } from './gabarit';
 import type { ContexteDeNaissanceDObjet } from './naissance';
 import { deciderALaNaissance, trappingDuCatalogue } from './naissance';
-import { apprendreLesQualites, nomDeLInconnu, rendreInconnu } from './connaissance';
+import { apprendreLesQualites, nomDeLInconnu, qualitesSues, rendreInconnu } from './connaissance';
 
 /** Objet « custom » minimal (trinket / objet de quête) quand le nom n'est PAS un vrai trapping de la
  *  base : permet de donner un objet au groupe via `giveTrapping` sans entrée de données (cf. retrait de
@@ -63,7 +63,10 @@ function gabaritDuDon(
   const ne = deciderALaNaissance(it, contexte, resolveTrapping, give.appearance, cat);
   if (give.identified === false) {
     rendreInconnu(ne, give.trappingId === undefined ? undefined : (resolveTrapping ?? trappingDuCatalogue(cat))(give.trappingId), cat);
-    apprendreLesQualites(ne, (q) => !!give.qualitesSues?.includes(q.id));
+    const sues = [...(give.qualitesSues ?? [])];
+    const estSue = ({ id }: { id: string }): boolean => sues.includes(id) && sues.splice(sues.indexOf(id), 1).length > 0;
+    qualitesSues(ne).forEach(estSue);
+    apprendreLesQualites(ne, estSue);
   }
   return ne;
 }

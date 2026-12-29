@@ -233,7 +233,7 @@ describe('#5204 — le butin des vaincus', () => {
   it('la ligne d’un artefact non identifié ne dit que son genre, celle d’un objet ordinaire son nom', () => {
     const don = (id: string, over: { identified?: false } = {}) => ({ type: 'giveTrapping', objet: { id }, ...over }) as const;
     const { gear } = gearFromEffects([don('dague', { identified: false }), don('silence', { identified: false }), don('silence')], trappingDuCatalogue(catalogueDuBanc()), idsDeTest);
-    expect(gear.map((g) => g.label)).toEqual(['Dague', 'Arme magique', 'Silence']);
+    expect(gear.map((g) => g.label)).toEqual(['Dague', 'Arme', 'Silence']);
   });
 });
 

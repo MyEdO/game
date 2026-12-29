@@ -181,7 +181,7 @@ import { isOffHandEligible } from './items/maniement';
 import { type TrappingResolver } from '../data/schemas/trappings.types';
 import { appliquerProfilDuTrait } from './items/profilEffectif';
 import { qualityInstance } from '../data/schemas/catalogue/objets';
-import { assautFausse, incomingAttackLines } from './ops/passifs';
+import { assautFausse, incomingAttackLines, type PassiveMod } from './ops/passifs';
 import { blessuresApresAbsorption, incomingDamageNullified } from './mitigation';
 import { sourceDuCoup } from './typesDeDegats';
 import { afflictionsDe, isPsychImmune, PSY, psychImmuneToFrom, sourceCombattant, sousPeur, traitsToujoursEnvers, vise } from './psychology';
@@ -425,9 +425,9 @@ export function combatValueModParts(c: Combatant, kind: 'melee' | 'distance', we
   if (weapon?.resolveChar) return []; // carac BRUTE (ADE II 8 l.233) : aucun mod de Test char-qualifié
   const charKey = kind === 'melee' ? 'capacite-de-combat' : 'capacite-de-tir';
   // Le bonus d'une arme ne vaut qu'aux coups portés avec elle. VDM 12 l.827
-  const autreArme = (l: ModLine) => l.ref?.category === 'trappings' && l.ref.id !== weapon?.trappingId && c.weapons.some((w) => w.trappingId === l.ref!.id);
+  const autreArme = ({ src }: PassiveMod) => src?.category === 'trappings' && src.id !== weapon?.trappingId && c.weapons.some((w) => w.trappingId === src.id);
   return [
-    ...skillModParts(c, { id: weaponSkillId(kind), ...(weapon?.subType ? { spec: weapon.subType } : {}) }, undefined, cat).filter((l) => !autreArme(l)),
+    ...skillModParts(c, { id: weaponSkillId(kind), ...(weapon?.subType ? { spec: weapon.subType } : {}) }, undefined, cat, (m) => !autreArme(m)),
     ...passiveTestModParts(c, charKey, {}, cat).map((m) => passivePartLine(m, montantDuTestMod(m), cat)),
     ...activeCharTestModParts(c, charKey, { weaponHand: weapon?.hand }, cat),
   ];

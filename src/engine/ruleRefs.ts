@@ -21,8 +21,8 @@ export interface CodexTarget {
   tue?: true;
 }
 
-/** La cible que montre l'affichage (`cibleEnVue`), dont rien n'est tu. */
-export type CibleEnVue = Omit<CodexTarget, 'tue'>;
+/** La cible que montre l'affichage (`cibleEnVue`), dont rien n'est tu : une `CodexTarget` n'en est pas une. */
+export type CibleEnVue = Omit<CodexTarget, 'tue'> & { tue?: never };
 
 /** La source ou la cible `ref`, que l'affichage tait quand `tu`. */
 export const tuSi = <R extends object>(tu: boolean, ref: R): R & { tue?: true } => (tu ? { ...ref, tue: true } : ref);
@@ -283,7 +283,7 @@ export type TestDe<R extends RegleATest> = (typeof TESTS_DE_REGLE)[R][number];
  *  consomment (`RULE_REF.charger`), l'affichage la résout en chip cliquable — jamais un
  *  `{category, id}` recopié au site de push. Chaque renvoi est typé par l'espace de sa catégorie
  *  (`RenvoiCodex`) : un id hors catalogue ne compile pas. */
-export const RULE_REF: Record<Exclude<RuleId, RegleChiffree>, CodexTarget> = gelerLaConstante({
+export const RULE_REF: Record<Exclude<RuleId, RegleChiffree>, CibleEnVue> = gelerLaConstante({
   'combat-deux-armes': { category: 'regles', id: 'combat-deux-armes' },
   charger: { category: 'regles', id: 'charger' },
   'sombre-pacte': { category: 'regles', id: 'sombre-pacte' },

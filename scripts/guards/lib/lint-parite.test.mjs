@@ -687,6 +687,23 @@ test('murs/sujet-spec : sous src, la Spécialisation d’une Compétence vit dan
   }
 })
 
+test('murs/cible-tue : le nom d’une cible du Codex ne se lit pas de sa catégorie et de son id bruts', () => {
+  const REGLE='murs/cible-tue'
+  const cas = [
+    ['src/hote/parite-cible-tue.ts','export const n=refLabel(src.category,{id:src.id});',1],
+    ['src/engine/parite-cible-tue-membre.ts','export const n=refLabelSousCatalogue(f.porte.src.category,f.porte.src,undefined,cat);',1],
+    ['projets/roguelite/src/noyau/parite-cible-tue.ts','export const n=refLabel(src.category,{id:src.id});',1],
+    ['src/hote/parite-cible-tue-dite.ts','export const n=libelleDeLaCible(src);',0],
+    ['src/hote/parite-cible-tue-categorie.ts',"export const n=refLabel('etats',{id});",0],
+    ['src/hote/parite-cible-tue.test.ts','export const n=refLabel(src.category,{id:src.id});',0],
+  ]
+  const resultats=lintFixtures(cas.map(([filePath,code])=>({filePath,code})))
+  for(let i=0;i<cas.length;i++) {
+    const vus=selectionnerMessages(resultats[i],m=>m.ruleId===REGLE)
+    assert.equal(vus.length,cas[i][2],`${cas[i][0]}: ${JSON.stringify(resultats[i].messages)}`)
+  }
+})
+
 test('murs/datalist : `<datalist>` et `<input list>` sous src sont refusés hors du dossier de RefField et des instruments Vitest', () => {
   const REGLE='murs/datalist'
   const cas = [

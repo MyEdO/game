@@ -3,7 +3,7 @@
  */
 import { findArcanePhenomenonById } from '../data/schemas/catalogue/arcanePhenomena';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { cibleEnVue, refLabel } from '../data/schemas/catalogue/libelles';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refCouvre } from '../data/schemas/grammaire/ref';
 import type { MetalOuGemme } from '../data/schemas/grammaire/valeurs/armure';
@@ -220,7 +220,7 @@ function mortDe(s: EtatLu, c: Combatant, champs: RevelationAuLanceur['champs'] =
   const deces = garanti(c.deces, c.id, 'décès');
   const auteurId = auteurDeLaCause(deces), entite = entiteDeLaCause(deces), auteur = auteurId ? acteursEnJeu(s).find((x) => x.id === auteurId) : undefined;
   return {
-    ...(champs.includes('cause') ? { cause: { genre: deces.genre, ...(auteur ? { auteur: nomDe(auteur) } : {}), ...(entite ? { source: cibleEnVue(effectRef({ source: entite })!) } : {}) } } : {}),
+    ...(champs.includes('cause') ? { cause: { genre: deces.genre, ...(auteur ? { auteur: nomDe(auteur) } : {}), ...(entite ? { source: effectRef({ source: entite }) } : {}) } } : {}),
     ...(champs.includes('date') ? { a: deces.a ?? s.gameTime } : {}),
     ...(champs.includes('espece') && (c.species || c.creatureId) ? { espece: c.species ? { category: 'species', id: c.species } : { category: 'creatures', id: c.creatureId! } } : {}),
   };

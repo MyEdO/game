@@ -142,7 +142,7 @@ describe('ce qui dort n’agit plus, le reste agit', () => {
       return ditParLeGeste(b, () => b.actions.utiliserLObjet('o')).refus;
     };
     expect(user(true, MIDI)).toEqual({ motif: 'magieEndormie', objet: 'fiole-du-banc', raison: { category: 'qualities', id: 'lunaire' } });
-    expect(user(false, MIDI)).toEqual({ motif: 'magieEndormie', objet: 'Colifichet', raison: null });
+    expect(user(false, MIDI)).toEqual({ motif: 'objetSansReaction', objet: 'Colifichet' });
     expect(user(true, MINUIT)).toBeNull();
   });
 

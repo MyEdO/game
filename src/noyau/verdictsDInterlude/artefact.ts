@@ -1,4 +1,4 @@
-import { resteAApprendre } from '../../engine/items/connaissance';
+import { resteAApprendre, telQueSu } from '../../engine/items/connaissance';
 import { objetsAuMonde } from '../../engine/capabilities';
 import { placeDuHeros, herosPlaces } from '../compagnies';
 import { findTrappingEnVente } from '../../data/schemas/catalogue/objets';
@@ -118,12 +118,16 @@ export function refusDArtisanat(
   return refusDeBourse(h, fromBrass(coutDesMateriaux(s, spec.materialsBrass)), (qui, cout) => ({ motif: 'craftMaterialsKo', qui, cout }));
 }
 
+/** Ce qui empêche `objet` de recevoir la rune `rune` (`qualiteSuperflue`), sans rien dire de ce que le groupe en ignore. */
+const refusDeRecevoir = (objet: ItemInstance, rune: string, cat: Catalogue): RaisonDuRefus | null =>
+  qualiteSuperflue(telQueSu(objet), { id: rune }, cat) ?? (qualiteSuperflue(objet, { id: rune }, cat) && { motif: 'proprieteInconnue' });
+
 /** Ce qui empêche `graveur` de graver la rune `rune` sur l'objet possédé `objet`, ou `null` : l'objet, avec ce que tout héros
- *  y grave déjà (`qualiteSuperflue`), ou une rune dont aucun argument ne s'offre au graveur (`argumentsDeLaRune`).
+ *  y grave déjà (`refusDeRecevoir`), ou une rune dont aucun argument ne s'offre au graveur (`argumentsDeLaRune`).
  *  DPG 33 l.17, l.29-33, l.43 ; DPG 34 l.53 */
 export function refusDeLaRuneAGraver(s: EtatDInterlude, graveur: Combatant, objet: ItemInstance, rune: string): RaisonDuRefus | null {
   const enCours = herosPlaces(s).flatMap((h) => h.ouvrages ?? []).flatMap((o) => (o.rune?.objet.uid === objet.uid ? [{ id: o.rune.id }] : []));
-  return qualiteSuperflue({ ...objet, qualities: [...objet.qualities, ...enCours] }, { id: rune }, catalogueDu(s))
+  return refusDeRecevoir({ ...objet, qualities: [...objet.qualities, ...enCours] }, rune, catalogueDu(s))
     ?? (argumentsDeLaRune(graveur, rune, catalogueDu(s))?.length === 0 ? { motif: 'sansRancuneDeSang', qui: nomDe(graveur), qualite: { id: rune } } : null);
 }
 
@@ -158,12 +162,12 @@ export function refusDeGraver(s: EtatDInterlude, h: Combatant, def: ActivityDef,
 }
 
 /** Refus de la séance qui grave une rune sur un objet que nul héros n'a plus (`exemplairesDuHeros`), brisé, ou qui ne la reçoit
- *  plus (`qualiteSuperflue`) ; `null` d'un autre ouvrage. LDB 23 l.102 ; DPG 33 l.7, l.17 */
+ *  plus (`refusDeRecevoir`) ; `null` d'un autre ouvrage. LDB 23 l.102 ; DPG 33 l.7, l.17 */
 export function refusDeLObjetGrave(s: EtatDInterlude, { rune }: OuvrageEnCours): RaisonDuRefus | null {
   if (!rune) return null;
   const objet = herosPlaces(s).flatMap((x) => exemplairesDuHeros(s, x)).find((i) => i.uid === rune.objet.uid);
   if (!objet) return refusDuHerosPorteur(s, rune.objet.uid) ?? { motif: 'objetSansPorteur' };
-  return objet.destroyed ? { motif: 'objetBrise' } : qualiteSuperflue(objet, { id: rune.id }, catalogueDu(s));
+  return objet.destroyed ? { motif: 'objetBrise' } : refusDeRecevoir(objet, rune.id, catalogueDu(s));
 }
 
 /** Refus des `composants` de l'ouvrage `ouvrage` que `h` ne porte pas (`prisesDesComposants`). ZI 13 l.760 */

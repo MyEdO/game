@@ -640,7 +640,7 @@ function surLeDRDeLAttaquant(opp: NonNullable<FlowTest['opposed']>, attaquant: C
   const dr = opp.drDeLAttaquant === undefined ? 0 : valeurAuDR(opp.drDeLAttaquant, attaquant, oc, cat);
   const source = sourceDuCtx(oc);
   const ref = effectRef({ source });
-  return dr ? [{ label: ref ? libelleDeLaCible(ref, cat) : nomDeSource(oc), famille: 'jet', dr, ref: ref && cibleEnVue(ref) }] : [];
+  return dr ? [{ label: ref ? libelleDeLaCible(ref, cat) : nomDeSource(oc), famille: 'jet', dr, ref: cibleEnVue(ref) }] : [];
 }
 
 /** Jette, pour le GEL d'un Test opposé, le jet de `jeteur` à la ligne montée `line` : sa cible, ses DR et ses malus nommés

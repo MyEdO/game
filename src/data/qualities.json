@@ -7047,8 +7047,7 @@
             "kind": "test",
             "test": {
               "characteristic": "agilite",
-              "difficulty": "accessible",
-              "label": "Armure argentée scintillante"
+              "difficulty": "accessible"
             },
             "reussite": {
               "kind": "sequence",

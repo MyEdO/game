@@ -15,7 +15,7 @@ import type { ExposureLevel } from './corruption';
 import type { ConsumableDuration } from './consumables';
 import type { CritTestNode } from '../data/criticals';
 import type { ReachId, ProprietesIntrinsequesDObjet, ProprietesIntrinsequesDArme } from './items/arme';
-import type { CodexTarget, ModProvenance, RangeeDe } from './ruleRefs';
+import type { CibleEnVue, CodexTarget, ModProvenance, RangeeDe } from './ruleRefs';
 import type { WallSide as WallSideCanon } from '../data/schemas/grammaire/arete';
 import type { ArmourBypass, ParadeDeCorruption, SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -773,7 +773,7 @@ export interface ModLine {
   /** La RÈGLE qui octroie ce modificateur, en ids STABLES (`RULE_REF`, ou une entité : État,
    *  Domaine, qualité d'arme). L'affichage en fait une chip liée au Codex ;
    *  le moteur ne la lit jamais. */
-  ref?: CodexTarget;
+  ref?: CibleEnVue;
   /** Qui octroie ce modificateur, en STRUCTURE (les soutiens d'un Test de groupe) — jamais du
    *  texte composé dans `label`. Rendu en micro-chips à côté de la chip de la règle. */
   by?: ModProvenance[];

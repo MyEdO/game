@@ -2,7 +2,6 @@ import { libelleOuAbsence, rangeesNommees } from '../data';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { talentDeDestinee } from '../engine/acquisitionTalents';
 import { catalogueDu } from '../engine/catalogueDu';
-import { cibleEnVue } from '../data/schemas/catalogue/libelles';
 import { entiteDeLaCause } from '../engine/fortune';
 import { entreeDeDonnee } from '../engine/journal';
 import { campOf, estPersonnageJoueur } from '../engine/relations';
@@ -111,8 +110,7 @@ function entreeDeLaCause(s: Jeu, d: DossierDeDestinee) {
   const genre = cause.genre;
   const auteur = genre === 'coup' && cause.assaillantId && nomEnVue(s, cause.assaillantId);
   const entite = entiteDeLaCause(cause);
-  const cible = effectRef({ source: entite });
-  const source = cible && cibleEnVue(cible);
+  const source = effectRef({ source: entite });
   return entreeDeDonnee(talentDuDossier(d), { nature: 'causeDeDestinee', genre, ...(auteur ? { auteur } : {}), ...(source ? { source } : {}) });
 }
 
