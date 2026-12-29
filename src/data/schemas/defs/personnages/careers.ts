@@ -39,7 +39,7 @@ const doc = document(
     /** Ids de `groups.json` accordés au titulaire de cette carrière (`groupesDe`), en plus de ceux de
      *  sa Classe. Absent = la carrière n'ouvre aucun Groupe d'appartenance. */
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
-    /** Races, et espèces du plan de bestiaire (`species.refChar`). AA 10 l.32 ; ADE I 40 l.11-23 ; ADE3 72 */
+    /** Races, et espèces du plan de bestiaire (`species.refChar`). AA 10 l.34 ; ADE I 40 l.11-23 ; ADE3 72 */
     races: z.array(z.union([idDe('race'), idDe('planDeBestiaire')], {
       error: (iss) => `race « ${String(iss.input)} » inconnue : ni race (races.json), ni espèce du plan de bestiaire (planDeBestiaire.json).`,
     })).optional(),

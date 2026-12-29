@@ -281,7 +281,7 @@ const objetsMagiquesOfferts = memoParIdentite((cat: Catalogue): ObjetMagiqueOffe
 const estArmeDArtefact = (t: TrappingData, cat: Catalogue): boolean =>
   (t.categorie === 'melee' || t.categorie === 'distance') && !!genreDArtefactDe(t, cat)?.categories?.includes(t.categorie);
 
-/** Les objets que le joker magique `ref` offre : tous, ou les seules armes. LDB 08 l.2408 ; HEPG 26 l.17 */
+/** Les objets que le joker magique `ref` offre : tous, ou les seules armes. LDB 08 l.2502 ; HEPG 26 l.17 */
 export const objetsMagiquesChoisissables = (ref: JokerMagique, cat: Catalogue): ObjetMagiqueOffert[] =>
   objetsMagiquesOfferts(cat).filter((o) => ref.wildcard === 'objetMagique' || estArmeDArtefact(garanti(entreeDe('trappings', o.id, cat), o.id, 'objet magique offert'), cat));
 
@@ -294,7 +294,7 @@ export type JokerDArme = Extract<JokerDeDotation, { wildcard: 'arme' }>;
 export type JokerMagique = Exclude<JokerDeDotation, JokerDArme>;
 
 /** L'objet possédé `objet` répond-il au joker `ref` : une arme choisissable, du Groupe qu'il nomme, ou un objet, une arme, magique de
- *  naissance ou par ses qualités ? LDB 08 l.2408 ; HEPG 26 l.17 */
+ *  naissance ou par ses qualités ? LDB 08 l.2502 ; HEPG 26 l.17 */
 export function repondAuJoker(ref: JokerDeDotation, objet: ObjetPossede, cat: Catalogue): boolean {
   if (ref.wildcard === 'arme') return armesChoisissables(cat).some((a) => a.id === objet.id && (ref.groupe === undefined || a.groupe === ref.groupe.id));
   const t = entreeDe('trappings', objet.id, cat);

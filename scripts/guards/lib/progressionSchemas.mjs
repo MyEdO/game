@@ -38,9 +38,10 @@
 // cases cochées, la comparaison porte sur des ENSEMBLES.
 
 import { readFileSync } from 'node:fs'
-import { join, dirname } from 'node:path'
+import { basename, join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { REGISTRE_LIVRES, estLivreExtrait } from '../../raw/_lib.mjs'
+import { lireTitreDeNiveau } from '../../raw/lib/titres-de-niveau.mjs'
 import { LECTEUR_DU_DISQUE, chapitresDuLecteur } from '../../source/lieux.mjs'
 import { sectionDe, tablesOf } from '../../../src/data/schemas/source/decoupe.ts'
 import {
@@ -179,21 +180,38 @@ export function schemasDuSource(lecteur = LECTEUR_DU_DISQUE) {
   return lu
 }
 
+/** La section qu'adresse le `descRef` d'une Carrière, puis celles qui l'englobent, lues au `lecteur` ; vide sans `descRef`
+ *  résolu. @param {any} career @param {Parameters<typeof chapitresDuLecteur>[1]} lecteur */
+function ligneeDeLaProse({ descRef: ref }, lecteur) {
+  const chapitre = ref && lecteur.lire(ref.book, ref.ch)
+  const section = chapitre && sectionDe(chapitre, ref.parts[0])
+  if (!chapitre || !section) return []
+  const lignee = [section]
+  for (let i = chapitre.sections.indexOf(section) - 1; i >= 0; i--)
+    if (chapitre.sections[i].level < /** @type {typeof section} */ (lignee.at(-1)).level) lignee.push(chapitre.sections[i])
+  return lignee
+}
+
 /** Le titre qui nomme la prose du `descRef` d'une Carrière dans le livre `book`, lu au `lecteur` : de sa section vers
  *  celles qui l'englobent, le premier que `schemasAuTitre` compte une seule fois ; à défaut celui de sa section, ou `undefined`.
  *  @param {any} career @param {string} book @param {Parameters<typeof chapitresDuLecteur>[1]} lecteur
  *  @param {(titre: string) => number} schemasAuTitre @returns {string | undefined} */
 function titreDeLaProse(career, book, lecteur, schemasAuTitre) {
-  const ref = career.descRef
-  if (ref?.book !== book) return undefined
-  const chapitre = lecteur.lire(ref.book, ref.ch)
-  const section = chapitre && sectionDe(chapitre, ref.parts[0])
-  if (!chapitre || !section) return undefined
-  const lignee = [section]
-  for (let i = chapitre.sections.indexOf(section) - 1; i >= 0; i--)
-    if (chapitre.sections[i].level < /** @type {typeof section} */ (lignee.at(-1)).level) lignee.push(chapitre.sections[i])
-  return (lignee.find((s) => schemasAuTitre(s.title) === 1) ?? section).title
+  if (career.descRef?.book !== book) return undefined
+  const lignee = ligneeDeLaProse(career, lecteur)
+  return (lignee.find((s) => schemasAuTitre(s.title) === 1) ?? lignee[0])?.title
 }
+
+/** Les noms sous lesquels un livre imprime une Carrière : ses libellés et la `quote` de l'`emplacement`, chacun aussi sans
+ *  son qualifiant entre parenthèses. @param {any} career @param {{ quote?: string } | undefined} emplacement */
+function nomsImprimes({ label, labelF }, emplacement) {
+  const noms = [label, labelF, emplacement?.quote].filter((x) => typeof x === 'string')
+  return [...noms, ...noms.map((l) => l.replace(/\s*\([^)]*\)/g, ''))]
+}
+
+/** L'emplacement d'une Carrière dans le livre `book` : son ancre `source`, ou un `alsoIn`.
+ *  @param {any} career @param {string | undefined} book */
+const emplacementAu = (career, book) => [career.source, ...(career.alsoIn ?? [])].find((e) => e?.book === book)
 
 /**
  * Compare les schémas du `Source/` à `careerLevels.json`.
@@ -229,14 +247,13 @@ export function auditProgressionSchemas(sources = {}) {
     const book = livreDesNiveaux.get(c.id)
     // L'emplacement est l'ancre `source`, ou l'emplacement secondaire `alsoIn` du livre des niveaux (une
     // Carrière CRB ancre sa prose dans le livre de sa jumelle) : sa `quote` est le titre que la page imprime.
-    const emplacement = [c.source, ...(c.alsoIn ?? [])].find((e) => e?.book === book)
+    const emplacement = emplacementAu(c, book)
     if (!book || !emplacement) continue
     emplacementDe.set(c.id, emplacement)
     // Le `label` porte parfois un qualifiant que la page n'imprime PAS dans son titre : la Mer des
     // Griffes titre « MARIN » folio 68 là où la donnée distingue « Marin (Côtier) » du Marin du LDB.
     // La clé étant portée par le LIVRE, indexer aussi la forme sans parenthèse ne crée pas de collision.
-    const noms = [c.label, c.labelF, emplacement.quote].filter((x) => typeof x === 'string')
-    const labels = [...noms, ...noms.map((l) => l.replace(/\s*\([^)]*\)/g, ''))]
+    const labels = nomsImprimes(c, emplacement)
     // La prose peut suivre le titre d'un NIVEAU, que d'autres Carrières impriment aussi (AA `13` l.16) : sa section
     // ne nomme la Carrière que si aucun schéma du livre n'imprime ses noms.
     const imprimee = labels.some((l) => titresImprimes.has(`${book}::${normTitle(l)}`))
@@ -335,6 +352,28 @@ export function auditProgressionSchemas(sources = {}) {
     }
   }
 
+  // La prose d'une Carrière vit sous un titre à elle : il la nomme, il porte le nom que lui donne la légende de son
+  // schéma, ou sa section enferme ce schéma et lui seul (« OWLER » enferme l'« Overland Smuggler », Salzenmund 72 l.3).
+  // Un titre de niveau n'est le titre d'aucune Carrière.
+  const sansTitre = []
+  for (const c of careers) {
+    const lignee = ligneeDeLaProse(c, lecteur)
+    if (!lignee.length) continue
+    const { book, ch } = c.descRef
+    const table = tablesDe.get(c.id)?.find((s) => s.book === book && basename(s.fichier).startsWith(`${ch} - `))
+    const noms = new Set([...nomsImprimes(c, emplacementAu(c, book)), ...(table?.legendes ?? [])].map(normTitle))
+    const duFichier = schemas.filter((s) => s.fichier === table?.fichier)
+    const { sections } = /** @type {NonNullable<ReturnType<typeof lecteur.lire>>} */ (lecteur.lire(book, ch))
+    /** @param {(typeof sections)[number]} section */
+    const enfermeSonSchema = (section) => {
+      const fin = sections.slice(sections.indexOf(section) + 1).find((s) => s.level <= section.level)?.line ?? Infinity
+      const enfermes = duFichier.filter((s) => s.ligne > section.line && s.ligne < fin)
+      return enfermes.length === 1 && enfermes[0] === table
+    }
+    const estSien = (s) => noms.has(normTitle(s.title)) || (s.title !== '' && !lireTitreDeNiveau(`**${s.title}**`) && enfermeSonSchema(s))
+    if (!lignee.some(estSien)) sansTitre.push({ career: c.id, book, ch, ligne: lignee[0].line, titres: lignee.map((s) => s.title) })
+  }
+
   /** @type {Record<string, string[]>} */
   const nonCouvertes = {}
   for (const c of careers) {
@@ -350,6 +389,7 @@ export function auditProgressionSchemas(sources = {}) {
     bandesHorsDonnee,
     horsForme,
     folioEcarts,
+    sansTitre,
     nonCouvertes,
     parLivre,
     totalTables: schemas.length,

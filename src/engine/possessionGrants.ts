@@ -24,7 +24,7 @@ export function sommeTiree(s: Somme, jet: (de: DiceSpec) => number): Money {
 
 /** La possession neuve du modèle `modele` du catalogue, née à l'heure `now` : une bête, un engin de siège, un véhicule, ou le
  *  navire qu'est un véhicule à coque (`ship`), ses jauges neuves (`jaugesNeuves`). SEULE naissance d'une possession de
- *  catalogue. PUR. MDG 74 l.11-13 ; AA 10 l.220-224 */
+ *  catalogue. PUR. MDG 74 l.11-13 ; AA 10 l.230-234 */
 export function possessionNeuve(modele: { id: string; type: 'creature' | 'vehicle' | 'engin' }, commun: Pick<Possession, 'ownerId' | 'location' | 'items' | 'label' | 'bien'>, now: number, cat: Catalogue): PossessionInput {
   switch (modele.type) {
     case 'creature': return { nature: 'bete', ref: { id: modele.id }, ...commun };

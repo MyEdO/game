@@ -26,7 +26,7 @@ import { casierPorte, type Casier } from './justice';
 /** Groupe de tout porteur d'une mutation (`groups.json`). EDOC 084 l.5, l.130. */
 export const GROUPE_DES_MUTANTS = 'mutants';
 
-/** Groupe de tout combattant monté (`Combatant.mountId`, `groups.json`). AA 21 l.148 ; Q13 A, #3045 */
+/** Groupe de tout combattant monté (`Combatant.mountId`, `groups.json`). AA 21 l.154 ; Q13 A, #3045 */
 const GROUPE_DE_LA_CAVALERIE = 'cavalerie';
 
 /** Groupe de tout combattant plus grand que « Grande » (`groups.json`). VDM 82 l.76, VDM 83 l.71 */

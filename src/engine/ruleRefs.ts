@@ -117,7 +117,7 @@ export type RuleId =
   | 'lieu-de-l-entretien-du-navire'
   /** ADE II 27 l.41-42 */
   | 'cout-de-la-guerre'
-  /** AA 21 l.255-257 ; ADE II 27 l.42 */
+  /** AA 21 l.261-263 ; ADE II 27 l.42 */
   | 'affamer-une-place'
   /** VDM 72 l.19 ; CRB 099 l.9 */
   | 'objet-d-un-autre-domaine'

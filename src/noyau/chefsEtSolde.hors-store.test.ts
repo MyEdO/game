@@ -274,7 +274,7 @@ describe('des troupes qui s’aguerrissent (MyEdO/game#7709)', () => {
     expect([vieille - relevee, relevee]).toEqual([30, puissance([{ id: RECRUE, count: 100 }])]);
   });
 
-  it('un poste forme ses recrues de semaine en semaine sous son chef, et s’arrête quand il n’en a plus ; sans chef, il n’en forme pas ; la milice non plus (LDB 08 l.1308)', () => {
+  it('un poste forme ses recrues de semaine en semaine sous son chef, et s’arrête quand il n’en a plus ; sans chef, il n’en forme pas ; la milice non plus (LDB 08 l.1364)', () => {
     const o = partie({ [A]: { ...recrues(10), milice: [{ id: RECRUE, count: 10 }] } }, { sous: deJours(8), regles: { 'entrainement-pct': 30 }, chefs: { [A]: KURT } });
     fermer(o, () => {
       const vus = [1, 2].map(() => { tour(o); return rang(o, A); });

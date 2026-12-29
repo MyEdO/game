@@ -399,7 +399,7 @@ Coût d'un saut accordé par le MJ : 100 PX si le Niveau courant est achevé, 20
 
 ### Preuves
 
-Propre à la Carrière de Guerrier de Tzeentch (`MSRC 61 l.171`, schéma `MSRC 61 l.195`) : monter d'un Niveau y exige, en plus des PX, une offrande.
+Propre à la Carrière de Guerrier de Tzeentch (`MSRC 61 l.171`, schéma `MSRC 61 l.197`) : monter d'un Niveau y exige, en plus des PX, une offrande.
 
 > « Il ne suffit pas de dépenser les Points d'Expérience requis pour progresser dans cette Carrière : les Puissances de la Ruine exigent davantage de leurs adeptes élus. Un acte majeur de corruption et de changement, faisant office d'offrande à Tzeentch, est nécessaire chaque fois que vous souhaitez passer à un niveau supérieur. Vous pouvez, par exemple, recruter un ancien citoyen loyal qui se dévouera à la cause du changement ou fomenter une rébellion qui verra des duchés entiers se détacher du giron de l'Empire. Les détails sont du ressort de votre MJ : lui seul peut juger de la satisfaction de Tzeentch à l'égard des exploits de votre Personnage. »
 > — MSRC 61 l.177

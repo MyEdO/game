@@ -1,6 +1,8 @@
 *Pages PDF 80-81*
 
-### <span id="page-79-0" data-folio="76"></span>**PRÊTRE MARIN DE MANANN** Humain
+### <span id="page-79-0" data-folio="76"></span>**PRÊTRE MARIN DE MANANN**
+
+Humain
 
 *Vous apportez la volonté de Manann à ses suivants et vous intercédez pour obtenir sa faveur et éviter sa colère.*
 

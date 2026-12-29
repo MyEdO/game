@@ -29,7 +29,9 @@ Les nouvelles Carrières de Warhammer Fantasy Roleplay ont tendance à utiliser 
 
 Bien qu'il y ait dix options pour progresser dans une Carrière, seules huit doivent être améliorées, comme l'explique le **Livre de Règles** WFJDR, avec pour but d'offrir un peu plus de variété dans l'approche d'une Carrière, en particulier dans les premiers niveaux.
 
-<span id="page-12-0" data-folio="10"></span>Elfe sylvain, haut elfe, halfling, humain
+## <span id="page-12-0" data-folio="10"></span>**ARCHER**
+
+Elfe sylvain, haut elfe, halfling, humain
 
 *En alliant à égalité la force et l'habileté, vous apportez finesse et précision sur le champ de bataille.*
 
@@ -105,7 +107,11 @@ Les archers humains ne doivent jamais être sous-estimés, mais les plus redouta
 
 Les elfes de la forêt sont connus pour leurs formations d'archers, qui utilisent le terrain à leur avantage, et dont les succès dépendent plus de la précision de chacun, plutôt que des volées massives de flèches. On leur attribue de tels prodiges d'archerie que les récits de leurs hauts faits sont difficiles à croire. Ils ne participent jamais aux tournois humains, car il n'y sont jamais conviés. Contrairement à leurs cousins les elfes sylvains, les hauts elfes sont réputés pour leurs archers alignés en rangs serrés dont les innombrables traits de flèches assombriraient le ciel.
 
-<span id="page-14-0" data-folio="12"></span>*En utilisant une arme à feu, vous infligez à distance la mort à vos ennemis, ou du moins, vous leur insufflez la peur de Sigmar.*
+## <span id="page-14-0" data-folio="12"></span>**ARQUEBUSIER**
+
+Halfling, humain, nain
+
+*En utilisant une arme à feu, vous infligez à distance la mort à vos ennemis, ou du moins, vous leur insufflez la peur de Sigmar.*
 
 L'arquebusier est un nouveau venu dans l'Armée Impériale. Même s'ils sont présents depuis quelques centaines d'années, les autres corps militaires ne leur font pas complètement confiance. Malgré cela, grâce aux progrès technologiques, ils se révèlent de plus en plus efficaces sur le champ de bataille, et les régiments d'arquebusiers sont de plus en plus nombreux dans les Armées Impériales.
 
@@ -177,7 +183,11 @@ Il s'agit d'une troupe d'arquebusiers dangereusement précis, ayant combattu dan
 
 Les arquebusiers de Ferlangen se sont attirés, même chez les Ostlanders pourtant têtus, une réputation de ténacité, de ne jamais abandonner la ligne de tir et d'envoyer des volées de feu vers les ennemis en approche. Leur refus de céder le flanc aux Skaelings maraudeurs durant les trois jours de la Guerre des Os éparpillés leur a valu le surnom de Briseurs de Crânes, car, à court de poudre noire le dernier jour, ils ont utilisé leurs armes comme des armes contondantes.
 
-<span id="page-16-0" data-folio="14"></span>*Vous introduisez les grosses armes à feu dans le combat. Vous entretenez, vous utilisez le matériel d'artillerie et vous connaissez les meilleurs moyens d'utiliser la poudre noire.*
+## <span id="page-16-0" data-folio="14"></span>**ARTILLEUR**
+
+Halfling, haut elfe, humain, nain
+
+*Vous introduisez les grosses armes à feu dans le combat. Vous entretenez, vous utilisez le matériel d'artillerie et vous connaissez les meilleurs moyens d'utiliser la poudre noire.*
 
 L'Empire est fier de son artillerie, réputée pour le spectacle impressionnant qui frappe de terreur le cœur de tous ses ennemis. Toutefois, les régiments d'artillerie ne détiennent pas le glamour des ordres de chevalerie ou des joueurs d'épée. C'est un dur labeur consistant à soulever de lourds poids, aller chercher, porter et entreprendre de pénibles excavations. Malgré cela, ils sont indispensables dans l'effort de guerre de l'Empire, et les artilleurs se considèrent eux-mêmes comme les héros de l'ombre des armées impériales.
 
@@ -329,7 +339,11 @@ La découverte d'anciens relevés peut également engendrer des aventures, et le
 
 - N'importe qui peut prétendre avoir civilisé un bout de terre dans les Principautés frontalières. Mais pour s'y imposer en tant que noble, il faut prouver ses dires en dressant une carte précise, même si l'on n'a pas pris la peine de s'y débarrasser de tous les peaux-vertes et autres monstres. Une expédition cartographique musclée pourrait faire d'une pierre deux coups.
 
-<span id="page-20-0" data-folio="18"></span>*Réputé extrêmement fiable, vous êtes le pilier de l'infanterie, et ce n'est pas à prendre à la légère.*
+## <span id="page-20-0" data-folio="18"></span>**HALLEBARDIER**
+
+Halfling, humain, nain
+
+*Réputé extrêmement fiable, vous êtes le pilier de l'infanterie, et ce n'est pas à prendre à la légère.*
 
 Soutien de toutes les armées impériales, les hallebardiers se retrouvent dans les armées de tout l'Empire, et au-delà. Ils sont réputés fiables et endurants, et, arborant leurs armes imposantes massés en rangs serrés sur le champ de bataille, ils forment une vision redoutable. Le hallebardier puise son courage dans le combat en groupe d'unités très soudées, dans lesquelles ils bénéficient de l'allonge de la hallebarde sans trop souffrir de son manque de maniabilité.
 
@@ -405,7 +419,11 @@ Le régiment enrôle, a priori, seulement les meilleurs et les plus courageux pa
 
 La Garde d'Averheim de Kragsburg est, de façon inhabituelle, un régiment créé par des nobles, fonctionnant comme une compagnie de mercenaires. Les autres aristocrates affichent leur désapprobation, mais « le Duc Déloyal » von Kragsburg s'y retrouve. Le régiment est, en définitive, bien entraîné et entretenu, bénéficiant d'une excellente réputation sur le champ de bataille. Il a reçu les honneurs de bataille dans tout l'Empire et bien au-delà. Une telle unité ne manque pas de clients prêts à payer.
 
-<span id="page-22-0" data-folio="20"></span>*Maniant avec habileté votre dangereuse zweihänder, vous êtes la crème des fantassins de l'Empire.*
+## <span id="page-22-0" data-folio="20"></span>**JOUEUR D'ÉPÉE**
+
+Humain
+
+*Maniant avec habileté votre dangereuse zweihänder, vous êtes la crème des fantassins de l'Empire.*
 
 Ces joueurs d'épée forment l'élite emblématique de l'infanterie des Armées impériales, crainte de tous les fantassins de l'Empire. Ils délaissent le bouclier pour brandir d'énormes épées zweihänder, pour garantir des combats courts et mortels où qu'ils aillent. Leurs immenses épées à deux mains étant peu maniables, les joueurs d'épée se doivent d'être athlétiques et véloces. Pour les mêmes raisons, ils s'alignent en formations plus flexibles que les autres fantassins.
 

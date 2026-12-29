@@ -1,6 +1,8 @@
 *Pages PDF 94*
 
-# <span id="page-93-0" data-folio="90"></span>**PRÊTRE DE STROMFELS** Humain
+# <span id="page-93-0" data-folio="90"></span>**PRÊTRE DE STROMFELS**
+
+Humain
 
 *Vous prêchez que les forts sont en droit d'exploiter les faibles et vous invoquez le nom de Stromfels pour qu'il vous aide dans vos prédations.*
 

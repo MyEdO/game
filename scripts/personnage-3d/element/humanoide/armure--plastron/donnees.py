@@ -1,5 +1,5 @@
 """Données de `humanoide--armure--plastron` (le Soldat, #4318), lues par `modele.py` : la pièce `plastron` de la
-garde-robe, l'objet `plastron` des possessions de Soldat (LDB 08 l.1340), localisation `corps`.
+garde-robe, l'objet `plastron` des possessions de Soldat (LDB 08 l.1396), localisation `corps`.
 
 Illustration directrice : « Soldat | soldat | `carrieres/soldat.png` | Livre de Base | 76 | certaine » (`INDEX.md` du
 recueil `illustrations-wfrp.zip` ; page du PDF, folio imprimé 74), hors dépôt.

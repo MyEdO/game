@@ -1,6 +1,6 @@
 /**
  * Groupes composites et Groupes de Sans Peur (Ennemi) (#1463, #3045) : un composite (`GroupData.inclut`) vise tout
- * membre de l'un des Groupes qu'il inclut (Q13 A) ; Cavalerie se dérive de la monture (AA 21 l.148), la Taille
+ * membre de l'un des Groupes qu'il inclut (Q13 A) ; Cavalerie se dérive de la monture (AA 21 l.154), la Taille
  * supérieure à Grande de la Taille courante (VDM 82 l.76, VDM 83 l.71) ; Sans Peur
  * prend son Ennemi dans `groups.json` hors des Groupes relatifs (LDB 10 l.1047).
  */
@@ -72,7 +72,7 @@ describe('Groupe composite (`inclut`)', () => {
   });
 });
 
-describe('Cavalerie, dérivée de la monture (AA 21 l.148 ; Q13 A)', () => {
+describe('Cavalerie, dérivée de la monture (AA 21 l.154 ; Q13 A)', () => {
   it('un combattant monté la porte, un combattant à pied non', () => {
     expect(groupesDe(mk({ mountId: 'cheval' }), cat)).toContain('cavalerie');
     expect(groupesDe(mk(), cat)).not.toContain('cavalerie');

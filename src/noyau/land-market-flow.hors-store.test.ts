@@ -141,7 +141,7 @@ it('le devis et la projection lisent le véhicule du catalogue de la halle', () 
 });
 
 /** Vend le lot 0 à Altdorf (place B) avec le board donné et renvoie le gain en brass : l'argent du groupe après la vente,
- *  moins celui d'avant (la Bourse du Marchand porte déjà ses 3d10 pistoles, LDB 08 l.407). */
+ *  moins celui d'avant (la Bourse du Marchand porte déjà ses 3d10 pistoles, LDB 08 l.421). */
 function sellAtB(board: RumeurDePrix[]): number {
   launchAtA();
   set({

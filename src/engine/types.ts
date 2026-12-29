@@ -1559,7 +1559,7 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
    *  `itemFromTrappingById`. ABSENT = objet CUSTOM (hors-base : `customTrapping`).
    *  Source de re-dérivation (arme dérivée de prothèse, prix de revente, réparation) — ≠ name-match. */
   trappingId?: string;
-  /** Spécialisation de CETTE possession : la précision imprimée entre parenthèses d'une dotation — `LDB 08 l.1106
+  /** Spécialisation de CETTE possession : la précision imprimée entre parenthèses d'une dotation — `LDB 08 l.1154
    *  « outils de la profession (Maréchal-ferrant) » —, ou, d'un objet donné par `giveTrapping`, une entrée du pool que son
    *  trapping déclare (`specsSource`), jugée au parse de l'op (`objetDonneSpecialisableSchema`), ou le Domaine d'un objet
    *  de sorcier (`domaineDeLObjet`, VDM 72 l.19, VDM 73 l.11 ; CRB 099 l.9). DONNÉE, pas affichage :

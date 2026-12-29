@@ -1,6 +1,8 @@
 *Pages PDF 39*
 
-## <span id="page-38-0" data-folio="37"></span>**BOUCHER OGRE** Ogre
+## <span id="page-38-0" data-folio="37"></span>**BOUCHER OGRE**
+
+Ogre
 
 Dans l'histoire des ogres, il fut un temps où le rôle du boucher était tout à fait prosaïque : il concernait seulement la préparation rudimentaire de la viande à la demande du mangeur. Cependant, depuis l'arrivée de la Gueule, cette fonction a pris une dimension inédite au sein de la société ogre. Chez les ogres des Montagnes des Larmes, le statut de boucher se situe quelque part entre celui de prêtre et de mystique. Leur foi est éprouvée dans la préparation de la viande : la pendaison d'une carcasse, la découpe de la chair ou encore le versement du sang sont pour eux ce que la prière et l'encens sont aux shalléens les plus dévots. Même si certains se tournent vers d'autres religions, la Gueule est la seule divinité qui compte vraiment, faisant appel au cœur (ou plutôt aux tripes) de chaque ogre.
 

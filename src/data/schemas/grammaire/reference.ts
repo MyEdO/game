@@ -679,7 +679,7 @@ export const objetDAuteurSchema = z.union([
 const LIBELLES_DE_POSSESSION = { creature: 'Créature', vehicle: 'Véhicule' } as const;
 export const typeDePossessionSchema = enumNomme(LIBELLES_DE_POSSESSION);
 /** Ce qu'une dotation POSSÈDE hors du sac : une possession, ou un engin de siège servi en poste
- *  (AA 10 l.220-224). */
+ *  (AA 10 l.230-234). */
 export const typeDeDotationDePossessionSchema = enumNomme({ ...LIBELLES_DE_POSSESSION, engin: 'Engin de siège' });
 /** Dotation d'une POSSESSION : la référence typée, sa quantité et son libellé imprimé. */
 export const dotationDePossessionSchema = nommerNoeud(refTypee(typeDeDotationDePossessionSchema, undefined, {
@@ -711,7 +711,7 @@ const jokerDeDotationSchema = nommerNoeud(nommerChamps(z.strictObject({
 }), { wildcard: { label: "choix libre" }, groupe: { label: "Groupe d’armes" }, qualityChoice: { label: 'qualité au choix' } }), { label: 'arme au choix' });
 type JokerDeDotation = z.infer<typeof jokerDeDotationSchema>;
 
-/** Un objet magique au choix, ou une arme magique (`objetsMagiquesChoisissables`). LDB 08 l.2408 ; ADE II 21 l.21 ; HEPG 26 l.17 */
+/** Un objet magique au choix, ou une arme magique (`objetsMagiquesChoisissables`). LDB 08 l.2502 ; ADE II 21 l.21 ; HEPG 26 l.17 */
 const jokerDObjetMagiqueSchema = nommerNoeud(nommerChamps(z.strictObject({ wildcard: enumNomme({ objetMagique: 'un objet magique', armeMagique: 'une arme magique' }) }), { wildcard: { label: 'choix libre' } }), { label: 'objet magique au choix' });
 type JokerDObjetMagique = z.infer<typeof jokerDObjetMagiqueSchema>;
 

@@ -570,7 +570,7 @@ describe('createHero — les Possessions du premier Échelon, argent, valeur et 
   const heros = (careerId: string, speciesId = REIK, seed = 4) => createHero({ idNeuf: idsDeTest, speciesId, careerId, label: 'T', seed }, cat);
   const bourse = (h: Combatant) => h.items!.filter((i) => i.trappingId === 'bourse');
 
-  it('le Marchand porte dans sa Bourse les 3d10 pistoles d’argent de son Échelon (LDB 08 l.407)', () => {
+  it('le Marchand porte dans sa Bourse les 3d10 pistoles d’argent de son Échelon (LDB 08 l.421)', () => {
     for (const seed of [1, 2, 3]) {
       const sacs = bourse(heros('marchand', REIK, seed));
       const pistoles = toBrass(sacs[0].money!) / 12;
@@ -578,14 +578,14 @@ describe('createHero — les Possessions du premier Échelon, argent, valeur et 
     }
   });
 
-  it('le Noble porte des bijoux valant 3d10 couronnes d’or, au prix tiré (LDB 08 l.945)', () => {
+  it('le Noble porte des bijoux valant 3d10 couronnes d’or, au prix tiré (LDB 08 l.985)', () => {
     const bijoux = heros('noble').items!.filter((i) => i.trappingId === 'bijoux');
     expect(bijoux).toHaveLength(1);
     const p = bijoux[0].valeurDeMarche!;
     expect([p.silver, p.brass, p.gold >= 3 && p.gold <= 30], String(p.gold)).toEqual([0, 0, true]);
   });
 
-  it('le Tueur porte la mention « Honte », sous sa nature (LDB 08 l.1448)', () => {
+  it('le Tueur porte la mention « Honte », sous sa nature (LDB 08 l.1510)', () => {
     expect(heros('tueur', 'nains').mentions).toEqual([{ nature: 'intangible', label: 'Honte', nombre: 1 }]);
   });
 

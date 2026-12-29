@@ -203,7 +203,7 @@ describe('dotations de la carrière actuelle et de ses Niveaux inférieurs, sans
     expect(plume.items!.map((i) => i.trappingId)).toEqual(['plume-d-oie']);
     expect(porte({ carrieres: { artiste: 1 } }).items!.map((i) => i.trappingId)).toEqual([expect.stringMatching(/^(pinceau|ciseau|plume-d-oie)$/)]);
   });
-  it('le Maître artilleur ne porte au sac aucune pièce d’artillerie, quelle qu’elle soit (AA 10 l.224 ; #4143)', () => {
+  it('le Maître artilleur ne porte au sac aucune pièce d’artillerie, quelle qu’elle soit (AA 10 l.234 ; #4143)', () => {
     const piece = emplacementsDeDotation(dotationsDuPnj('artilleur', 4, cat), cat).find((e) => e.sorte === 'branches' && e.ref.of.every((b) => 'type' in b && b.type === 'engin'))!;
     for (const j of valeursDeLEmplacement(piece, { size: 'moyenne' }, cat)) {
       const artilleur = porte({ carrieres: { artilleur: 4 }, dotationsDeCarriere: { [piece.adresse]: j } });
@@ -229,7 +229,7 @@ describe('armes au choix du PNJ : joker d’un Groupe d’armes, joker à Atout 
   });
 });
 
-describe('Atouts au choix d’une dotation de Haute Qualité : le Noble 4 (LDB 08 l.967, arbitrage #4053)', () => {
+describe('Atouts au choix d’une dotation de Haute Qualité : le Noble 4 (LDB 08 l.1007, arbitrage #4053)', () => {
   const habits = () => emplacementsDeDotation(dotationsDuPnj('noble', 4, cat), cat).find((e) => e.sorte === 'atout' && 'id' in e.ref && e.ref.id === 'costume-de-cour' && e.ref.qualityChoice === 'haute')!;
   const habitsDeHauteQualite = (c: Combatant) => c.items!.filter((i) => i.trappingId === 'costume-de-cour' && craftAtoutCount(i, cat) === 2);
   const quantite = (c: Combatant) => habitsDeHauteQualite(c).reduce((n, i) => n + unitesDeLObjet(i), 0);

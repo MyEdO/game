@@ -1,6 +1,6 @@
 /**
  * LE SIÈGE D'UNE PLACE (MyEdO/game#7708) : les vivres d'un lieu enfermé, la faim de sa garnison, ce qu'elle consent pour se
- * rendre, et ce que le camp coûte à l'assiégeant. AA 21 l.255-257 ; ADE II 27 l.42 ; valeurs maison
+ * rendre, et ce que le camp coûte à l'assiégeant. AA 21 l.261-263 ; ADE II 27 l.42 ; valeurs maison
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { SIZE_ORDER, type SizeCategory } from './size';
@@ -35,7 +35,7 @@ const SEUILS: Record<ConditionDeReddition, number> = { libreSortie: 7, prisonnie
 /** Ce que valent à la résistance des secours en marche, et un assaut que l'assiégeant est de taille à gagner. Valeurs maison. */
 const ESPOIR_DE_SECOURS = 14;
 const MURS_INTENABLES = -7;
-/** La part des hommes d'un camp que la maladie prend par semaine, et en hiver. AA 21 l.255 ; valeurs maison */
+/** La part des hommes d'un camp que la maladie prend par semaine, et en hiver. AA 21 l.261 ; valeurs maison */
 const MALADIE_DU_CAMP = 1 / 20;
 const MALADIE_D_HIVER = 1 / 10;
 

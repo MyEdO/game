@@ -1447,12 +1447,12 @@
     "id": "affamer-une-place",
     "type": "reglesOptionnelles",
     "label": "Affamer une place",
-    "citation": "AA 21 l.255-257",
+    "citation": "AA 21 l.261-263",
     "group": "Combat",
     "kind": "flag",
     "default": true,
     "hint": "Devant une enceinte gardée, une compagnie campe et peut l’affamer, la sommer de se rendre ou lui donner l’assaut. Désactivée : arriver devant l’enceinte vaut assaut.",
-    "maison": "AA 21 l.255-257 oppose le siège qui affame à l’assaut, sans chiffrer ni les vivres, ni la maladie du camp, ni la reddition : ces valeurs sont une adaptation."
+    "maison": "AA 21 l.261-263 oppose le siège qui affame à l’assaut, sans chiffrer ni les vivres, ni la maladie du camp, ni la reddition : ces valeurs sont une adaptation."
   },
   {
     "id": "pays-qui-souffre",
@@ -2929,7 +2929,7 @@
     "type": "reglesOptionnelles",
     "label": "Résistance de l'équipage aux maladies",
     "citation": "MDG 75 l.29",
-    "maison": "MDG 75 l.29 prévoit un Test de Résistance par Personnage et MDG 77 l.15-20 indique les soldes des marins. Les marins qui ne sont pas des héros font ici un seul Test pour tout l’équipage. La valeur par défaut de 40 correspond à l’Endurance moyenne d’un humain (LDB 06 l.42) et à son entraînement en Résistance comme Marin de Niveau 2 (LDB 08 l.2679-2683), arrondi à 10 Avances.",
+    "maison": "MDG 75 l.29 prévoit un Test de Résistance par Personnage et MDG 77 l.15-20 indique les soldes des marins. Les marins qui ne sont pas des héros font ici un seul Test pour tout l’équipage. La valeur par défaut de 40 correspond à l’Endurance moyenne d’un humain (LDB 06 l.42) et à son entraînement en Résistance comme Marin de Niveau 2 (LDB 08 l.2787-2791), arrondi à 10 Avances.",
     "group": "Voyage",
     "kind": "param",
     "default": 40,

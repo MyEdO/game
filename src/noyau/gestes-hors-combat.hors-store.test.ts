@@ -179,7 +179,7 @@ describe('buildAdvancementView — chaque rangée achetable est le geste de son 
 });
 
 describe('simulerAchatsDeProgression', () => {
-  it('rejoue la désignation d’Artiste, la remise sur Art et les achats suivants jusqu’au premier refus. AA 10 l.280-284 ; LDB 10 l.70', () => {
+  it('rejoue la désignation d’Artiste, la remise sur Art et les achats suivants jusqu’au premier refus. AA 10 l.290-294 ; LDB 10 l.70', () => {
     avecGroupe([heros('cartographe', { xp: 130, talents: [], skills: [], charAdvances: {}, careerSlotChoices: {} })], (partie) => {
       const etat = partie.etat();
       const initial = etat.party[0];

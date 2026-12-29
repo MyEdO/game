@@ -4,7 +4,7 @@
  *  - une portion (MDG 39 l.9) ne porte que des carrières d'UNE Classe, et l'étendue qu'elle couvre dans sa
  *    colonne ne porte que des carrières d'UNE autre Classe, la Classe remplacée ;
  *  - une carrière d'une variante (AA 10 l.5-24 ; VDM 14 l.17-31) ou qui se choisit à la place d'une autre (ADE I 40 l.11-23 ;
- *    Middenheim 54 l.11 ; AA 24 l.23-28 ; VDM 14 l.11) porte ses `races` (AA 10 l.32 ; ADE I 40 l.11 ; LDB 08 l.1640), qui
+ *    Middenheim 54 l.11 ; AA 24 l.23-28 ; VDM 14 l.11) porte ses `races` (AA 10 l.34 ; ADE I 40 l.11 ; LDB 08 l.1712), qui
  *    l'admettent au tirage.
  */
 import { describe, expect, it } from 'vitest';
@@ -75,7 +75,7 @@ describe('portions du Tableau des Classes et Carrières aléatoires — remplace
   });
 });
 
-describe('races des carrières offertes en plus du tirage (AA 10 l.5-32 ; ADE I 40 l.11-23)', () => {
+describe('races des carrières offertes en plus du tirage (AA 10 l.5-34 ; ADE I 40 l.11-23)', () => {
   it('toute carrière d’une variante ou qui porte `aLaPlaceDe` a des `races`', () => {
     expect(sansRaces(DOCUMENTS, CARRIERES)).toEqual([]);
   });

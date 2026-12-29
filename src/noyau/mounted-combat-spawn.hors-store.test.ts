@@ -426,7 +426,7 @@ describe('Barde authorée au cavalier : le couple pré-monté la passe à sa mon
   });
 });
 
-describe('Montures du Chevalier commandeur (LDB 08 l.1106, l.1116, l.1124 ; #773, #4355)', () => {
+describe('Montures du Chevalier commandeur (LDB 08 l.1154, l.1164, l.1172 ; #773, #4355)', () => {
   const destrier = 'destrier-cheval-de-guerre-lourd';
 
   it('la dotation cumulée de Chevalier 3 liste le cheval de monte et le destrier', () => {

@@ -386,7 +386,7 @@ const NOMMES = [
   'doublePair|doubleZero|chaqueTir|auLoin',
   // Les rangs des emplacements rapides d'une entité de scène (`barreSchema`, #7796).
   '0|1|2|3|4|5',
-  // `jokerDObjetMagiqueSchema` : l'objet ou l'arme magique au choix d'une dotation. LDB 08 l.2408 ; ADE II 21 l.21
+  // `jokerDObjetMagiqueSchema` : l'objet ou l'arme magique au choix d'une dotation. LDB 08 l.2502 ; ADE II 21 l.21
   'objetMagique|armeMagique',
   // Le cœur de `reglesOptionnelles.json` › `coeur` (#6161).
   '4e|5e',

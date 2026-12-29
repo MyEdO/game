@@ -117,7 +117,7 @@ export type Possession = PossessionCommon &
         jauges: JaugesPortees; // MDG 74 l.11-13
       }
     | {
-        // Engin de siège possédé, servi en poste, jamais un objet de sac (#4143). AA 10 l.220-224
+        // Engin de siège possédé, servi en poste, jamais un objet de sac (#4143). AA 10 l.230-234
         nature: 'engin';
         exemplaire: ItemInstance; // sa pièce, que le combat prend et rend (`finalizeBattle`), fiche de siege-engines.json. MyEdO/game#7464
       }

@@ -13,10 +13,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "format-des-carrieres",
+          "sec": "agitateur",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 10,
+          "b0": 1,
+          "b1": 9,
           "sum": "8240b6a19455ec2a"
         }
       ]
@@ -71,10 +71,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "maitre-de-guilde-or-1",
+          "sec": "bourgeois",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 8,
+          "b0": 1,
+          "b1": 6,
           "sum": "76c869d9dda4a84c"
         }
       ]
@@ -98,10 +98,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "bourgmestre-or-1",
+          "sec": "enqueteur",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 11,
+          "b0": 1,
+          "b1": 10,
           "sum": "e46c2dad31494830"
         }
       ]
@@ -125,10 +125,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "marchand-halfling-haut-elfe-humain-nain",
+          "sec": "marchand",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 7,
+          "b0": 1,
+          "b1": 8,
           "sum": "6497cc9d78e3a8dc"
         }
       ]
@@ -152,10 +152,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "prince-marchand-or-3",
+          "sec": "mendiant",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 4,
+          "b0": 1,
+          "b1": 3,
           "sum": "4a91be54595d2181"
         },
         {
@@ -191,10 +191,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "roi-des-mendiants-argent-2",
+          "sec": "milicien",
           "secOcc": 1,
-          "b0": 10,
-          "b1": 17,
+          "b0": 1,
+          "b1": 8,
           "sum": "d26b1c0575ce309a"
         }
       ]
@@ -218,10 +218,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "capitaine-de-la-milice-or-1",
+          "sec": "ratier",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 10,
+          "b0": 1,
+          "b1": 8,
           "sum": "6c1cd2519c497e6a"
         }
       ]
@@ -244,10 +244,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "artiste-elfe-sylvain-halfling-haut-elfe-humain-nain",
+          "sec": "artiste",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 5,
+          "b0": 1,
+          "b1": 6,
           "sum": "b851d49b7f0dc532"
         }
       ]
@@ -274,10 +274,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "conseiller-elfe-sylvain-halfling-haut-elfe-humain-nain",
+          "sec": "conseiller",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 6,
+          "b0": 1,
+          "b1": 7,
           "sum": "8633f6ea44bb9c6b"
         }
       ]
@@ -300,10 +300,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "duelliste-haut-elfe-humain-nain",
+          "sec": "duelliste",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 7,
+          "b0": 1,
+          "b1": 8,
           "sum": "c0c21702056d585b"
         }
       ]
@@ -356,10 +356,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "ambassadeur-or-5",
+          "sec": "espion",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 7,
+          "b0": 1,
+          "b1": 5,
           "sum": "1f5ac2269498aabf"
         }
       ]
@@ -386,10 +386,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "maitre-espion-or-4",
+          "sec": "intendant",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 7,
+          "b0": 1,
+          "b1": 6,
           "sum": "290dd45244be6da1"
         }
       ]
@@ -416,10 +416,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "noble-elfe-sylvain-haut-elfe-humain-nain",
+          "sec": "noble",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 5,
+          "b0": 1,
+          "b1": 6,
           "sum": "9e52bfd173b5c67a"
         }
       ]
@@ -443,10 +443,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "serviteur-halfling-humain-nain",
+          "sec": "serviteur",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 7,
+          "b0": 1,
+          "b1": 8,
           "sum": "f0b5ccc8e70e017f"
         }
       ]
@@ -473,10 +473,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "cavalier-elfe-sylvain-haut-elfe-humain",
+          "sec": "cavalier",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 5,
+          "b0": 1,
+          "b1": 6,
           "sum": "a0abf56cf6df4fb1"
         }
       ]
@@ -504,10 +504,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "officier-de-cavalerie-legere-or-2",
+          "sec": "chevalier",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 8,
+          "b0": 1,
+          "b1": 7,
           "sum": "af622499deee7770"
         }
       ]
@@ -534,10 +534,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "chevalier-du-cercle-interieur-or-4",
+          "sec": "garde",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 8,
+          "b0": 1,
+          "b1": 7,
           "sum": "38bb273b3f428ebe"
         }
       ]
@@ -619,10 +619,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "pretre-guerrier-humain",
+          "sec": "pretre-guerrier",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 4,
+          "b0": 1,
+          "b1": 5,
           "sum": "eb4b2f174643cbd8"
         }
       ]
@@ -650,10 +650,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "soldat-elfe-sylvain-halfling-haut-elfe-humain-nain",
+          "sec": "soldat",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 6,
+          "b0": 1,
+          "b1": 7,
           "sum": "22b3c8fc4fa47035"
         }
       ]
@@ -725,10 +725,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "spadassin-haut-elfe-humain-nain",
+          "sec": "spadassin",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 5,
+          "b0": 1,
+          "b1": 6,
           "sum": "5e9e88e948f3696e"
         }
       ]
@@ -753,10 +753,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "assassin-or-1",
+          "sec": "tueur",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 12,
+          "b0": 1,
+          "b1": 11,
           "sum": "fa28b0717e54f03e"
         }
       ]
@@ -819,10 +819,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "arpenteur-des-karak-argent-4",
-          "secOcc": 1,
-          "b0": 3,
-          "b1": 3,
+          "sec": "rodeur-fantome",
+          "secOcc": 2,
+          "b0": 1,
+          "b1": 1,
           "sum": "9aaacef8b950b5ad"
         },
         {
@@ -854,10 +854,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "chasseur-de-primes-veteran-or-1",
+          "sec": "cocher",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 8,
+          "b0": 1,
+          "b1": 7,
           "sum": "8b79e67d17c8853c"
         }
       ]
@@ -881,10 +881,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "maitre-des-routes-argent-5",
+          "sec": "colporteur",
           "secOcc": 1,
-          "b0": 4,
-          "b1": 9,
+          "b0": 1,
+          "b1": 6,
           "sum": "a0435b34c6d26f97"
         }
       ]
@@ -918,10 +918,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "flagellant-humain",
+          "sec": "flagellant",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 9,
+          "b0": 1,
+          "b1": 10,
           "sum": "e9fd71a65d747979"
         }
       ]
@@ -972,10 +972,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "messager-elfe-sylvain-halfling-haut-elfe-humain-nain",
+          "sec": "messager",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 7,
+          "b0": 1,
+          "b1": 8,
           "sum": "46f60942acbec78b"
         }
       ]
@@ -1005,10 +1005,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "capitaine-gardechamps-argent-5",
-          "secOcc": 1,
-          "b0": 6,
-          "b1": 9,
+          "sec": "patrouilleur-des-karak",
+          "secOcc": 2,
+          "b0": 1,
+          "b1": 4,
           "sum": "e8393db8ad8b1a63"
         }
       ]
@@ -1070,10 +1070,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "patrouilleur-routier-halfling-humain",
+          "sec": "patrouilleur-routier",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 6,
+          "b0": 1,
+          "b1": 7,
           "sum": "a201b50c563a37b9"
         }
       ]
@@ -1102,10 +1102,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "maitre-blaireau-or-1",
-          "secOcc": 1,
-          "b0": 6,
-          "b1": 6,
+          "sec": "gardechamps",
+          "secOcc": 2,
+          "b0": 1,
+          "b1": 1,
           "sum": "e01000bada2b6a11"
         },
         {
@@ -1140,10 +1140,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "repurgateur-humain",
+          "sec": "repurgateur",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 7,
+          "b0": 1,
+          "b1": 8,
           "sum": "4bb887a1882f7bae"
         }
       ]
@@ -1200,10 +1200,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "apothicaire-halfling-haut-elfe-humain-nain",
+          "sec": "apothicaire",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 6,
+          "b0": 1,
+          "b1": 7,
           "sum": "6b178a98e994f917"
         }
       ]
@@ -1227,10 +1227,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "boucher-ogre-ogre",
+          "sec": "boucher-ogre",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 0,
+          "b0": 1,
+          "b1": 1,
           "sum": "d701d6684e7c1045"
         },
         {
@@ -1262,10 +1262,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "erudit-elfe-sylvain-halfling-haut-elfe-humain-nain",
+          "sec": "erudit",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 6,
+          "b0": 1,
+          "b1": 7,
           "sum": "79940fe7e5395dc6"
         }
       ]
@@ -1289,10 +1289,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "professeur-or-1",
+          "sec": "ingenieur",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 4,
+          "b0": 1,
+          "b1": 2,
           "sum": "99dc1b1ad6bb71b7"
         },
         {
@@ -1327,10 +1327,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "juriste-halfling-haut-elfe-humain-nain",
+          "sec": "juriste",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 6,
+          "b0": 1,
+          "b1": 7,
           "sum": "7da5ec64ed6a28c5"
         }
       ]
@@ -1353,10 +1353,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "medecin-halfling-haut-elfe-humain-nain",
+          "sec": "medecin",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 8,
+          "b0": 1,
+          "b1": 9,
           "sum": "88f5048b7c5088ba"
         }
       ]
@@ -1402,10 +1402,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "nonne-humain",
+          "sec": "nonne",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 6,
+          "b0": 1,
+          "b1": 7,
           "sum": "487b428caceee4d5"
         }
       ]
@@ -1453,10 +1453,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "pretre-humain",
+          "sec": "pretre",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 8,
+          "b0": 1,
+          "b1": 9,
           "sum": "0d66504daf245684"
         }
       ]
@@ -1480,10 +1480,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "sorcier-elfe-sylvain-haut-elfe-humain",
+          "sec": "sorcier",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 5,
+          "b0": 1,
+          "b1": 6,
           "sum": "37c577636a7abfba"
         }
       ]
@@ -1507,10 +1507,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "batelier-halfling-haut-elfe-humain-nain",
+          "sec": "batelier",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 6,
+          "b0": 1,
+          "b1": 7,
           "sum": "0d6c20bf6e625bba"
         }
       ]
@@ -1534,10 +1534,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "contrebandier-halfling-haut-elfe-humain-nain",
+          "sec": "contrebandier",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 5,
+          "b0": 1,
+          "b1": 6,
           "sum": "257b3a7d96cf4308"
         }
       ]
@@ -1578,10 +1578,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "debardeur-halfling-humain-nain",
+          "sec": "debardeur",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 7,
+          "b0": 1,
+          "b1": 8,
           "sum": "8514bec5c41cbf54"
         }
       ]
@@ -1604,10 +1604,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "maitre-des-docks-argent-5",
+          "sec": "femme-du-fleuve",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 8,
+          "b0": 1,
+          "b1": 7,
           "sum": "3aa2ada7adfb7c98"
         }
       ]
@@ -1630,10 +1630,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "ancienne-du-fleuve-argent-2",
+          "sec": "marin",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 10,
+          "b0": 1,
+          "b1": 8,
           "sum": "4fabe2e27cd629af"
         }
       ]
@@ -1660,10 +1660,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "naufrageur-elfe-sylvain-humain-nain",
+          "sec": "naufrageur",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 7,
+          "b0": 1,
+          "b1": 8,
           "sum": "04174602609ec581"
         }
       ]
@@ -1687,10 +1687,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "capitaine-naufrageur-argent-2",
+          "sec": "nautonier",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 7,
+          "b0": 1,
+          "b1": 6,
           "sum": "fd66eb51e3b20ebc"
         }
       ]
@@ -1718,10 +1718,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "maitre-nocher-argent-5",
+          "sec": "patrouilleur-fluvial",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 7,
+          "b0": 1,
+          "b1": 6,
           "sum": "0b92a3a7f083e7b6"
         }
       ]
@@ -1745,10 +1745,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "maitre-abordeur-or-1",
+          "sec": "charlatan",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 10,
+          "b0": 1,
+          "b1": 8,
           "sum": "85dd2a58b039b9ef"
         }
       ]
@@ -1773,10 +1773,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "escroc-argent-4",
+          "sec": "entremetteur",
           "secOcc": 1,
-          "b0": 4,
-          "b1": 11,
+          "b0": 1,
+          "b1": 8,
           "sum": "8feec4cdb7576186"
         }
       ]
@@ -1859,10 +1859,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "roi-des-bandits-argent-2",
+          "sec": "pilleur-de-tombes",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 11,
+          "b0": 1,
+          "b1": 9,
           "sum": "09bcf2b6ec0458df"
         }
       ]
@@ -1886,9 +1886,9 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "chasseur-de-tresors-argent-5",
+          "sec": "ranconneur",
           "secOcc": 1,
-          "b0": 4,
+          "b0": 1,
           "finSec": "si-tu-ne-peux-pas-payer-le-prix-fais-pas-le-pari",
           "finSecOcc": 1,
           "b1": 3,
@@ -1916,10 +1916,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "receleur-halfling-humain-nain",
+          "sec": "receleur",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 6,
+          "b0": 1,
+          "b1": 7,
           "sum": "49439835adce85d6"
         }
       ]
@@ -1948,10 +1948,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "sorcier-dissident-humain",
+          "sec": "sorcier-dissident",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 4,
+          "b0": 1,
+          "b1": 5,
           "sum": "7695f66dd4841bde"
         }
       ]
@@ -1975,10 +1975,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "demoniste-bronze-5",
+          "sec": "voleur",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 9,
+          "b0": 1,
+          "b1": 8,
           "sum": "efd8b51603e4ab6b"
         }
       ]
@@ -2006,10 +2006,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "cambrioleur-argent-3",
+          "sec": "bailli",
           "secOcc": 1,
-          "b0": 4,
-          "b1": 10,
+          "b0": 1,
+          "b1": 7,
           "sum": "af513f0adb84331b"
         }
       ]
@@ -2060,10 +2060,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "maitre-de-la-chasse-argent-3",
+          "sec": "eclaireur",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 6,
+          "b0": 1,
+          "b1": 5,
           "sum": "b91a13010f80a61c"
         }
       ]
@@ -2121,7 +2121,7 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "explorateur-argent-5",
+          "sec": "herboriste",
           "secOcc": 1,
           "b0": 1,
           "b1": 5,
@@ -2148,10 +2148,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "herbaliste-de-renom-argent-3",
+          "sec": "mineur",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 8,
+          "b0": 1,
+          "b1": 6,
           "sum": "d91c4fc71c070faa"
         }
       ]
@@ -2174,7 +2174,7 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "contremaitre-de-la-mine-argent-4",
+          "sec": "mystique",
           "secOcc": 1,
           "b0": 1,
           "b1": 7,
@@ -2204,10 +2204,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "sorcier-de-village-humain",
+          "sec": "sorcier-de-village",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 5,
+          "b0": 1,
+          "b1": 6,
           "sum": "a2238c1125fd47d4"
         }
       ]
@@ -2231,10 +2231,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "villageois-halfling-humain-nain",
+          "sec": "villageois",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 6,
+          "b0": 1,
+          "b1": 7,
           "sum": "b634a4805c4e1901"
         }
       ]
@@ -2272,10 +2272,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "cavalier-leger-elfe-sylvain-haut-elfe-humain",
+          "sec": "cavalier-leger",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 3,
+          "b0": 1,
+          "b1": 4,
           "sum": "366ddcd8080b902d"
         }
       ]
@@ -2435,10 +2435,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "pretre-de-myrmidia-humains",
+          "sec": "pretre-de-myrmidia",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 5,
+          "b0": 1,
+          "b1": 6,
           "sum": "9fc64fa7908ed752"
         }
       ]
@@ -2471,10 +2471,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "dix-competences",
+          "sec": "archer",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 8,
+          "b0": 1,
+          "b1": 6,
           "sum": "14bb2e110fbb6f9a"
         }
       ]
@@ -2506,26 +2506,26 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "frontieres-genantes",
+          "sec": "hallebardier",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 2,
+          "b0": 1,
+          "b1": 1,
           "sum": "9896ed23c9640420"
         },
         {
           "kind": "blocs",
-          "sec": "frontieres-genantes",
+          "sec": "hallebardier",
           "secOcc": 1,
-          "b0": 4,
-          "b1": 6,
+          "b0": 3,
+          "b1": 5,
           "sum": "91fc9b39469c2b48"
         },
         {
           "kind": "blocs",
-          "sec": "frontieres-genantes",
+          "sec": "hallebardier",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 3,
+          "b0": 2,
+          "b1": 2,
           "sum": "46adf03144367bd2"
         }
       ]
@@ -2557,10 +2557,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "archers-non-humains",
+          "sec": "arquebusier",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 5,
+          "b0": 1,
+          "b1": 4,
           "sum": "250b7b5b4b831732"
         }
       ]
@@ -2590,7 +2590,7 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "la-garde-von-kragsburg",
+          "sec": "joueur-d-epee",
           "secOcc": 1,
           "b0": 1,
           "b1": 1,
@@ -2606,7 +2606,7 @@
         },
         {
           "kind": "blocs",
-          "sec": "la-garde-von-kragsburg",
+          "sec": "joueur-d-epee",
           "secOcc": 1,
           "b0": 2,
           "b1": 2,
@@ -2645,10 +2645,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "un-conte-au-coin-du-feu",
+          "sec": "piquier",
           "secOcc": 1,
-          "b0": 5,
-          "b1": 8,
+          "b0": 1,
+          "b1": 4,
           "sum": "6b63b53f56507a34"
         }
       ]
@@ -2678,7 +2678,7 @@
     "source": {
       "book": "aux-armes",
       "page": 48,
-      "note": "AA 21 l.195"
+      "note": "AA 21 l.201"
     }
   },
   {
@@ -2700,7 +2700,7 @@
     "source": {
       "book": "aux-armes",
       "page": 22,
-      "note": "AA 10 l.472"
+      "note": "AA 10 l.490"
     }
   },
   {
@@ -2759,26 +2759,26 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "les-arquebusiers-de-ferlangen",
+          "sec": "artilleur",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 2,
+          "b0": 1,
+          "b1": 1,
           "sum": "0700b07897f1aeef"
         },
         {
           "kind": "blocs",
-          "sec": "les-arquebusiers-de-ferlangen",
+          "sec": "artilleur",
           "secOcc": 1,
-          "b0": 4,
-          "b1": 5,
+          "b0": 3,
+          "b1": 4,
           "sum": "118025d8106ba8c9"
         },
         {
           "kind": "blocs",
-          "sec": "les-arquebusiers-de-ferlangen",
+          "sec": "artilleur",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 3,
+          "b0": 2,
+          "b1": 2,
           "sum": "cd7f306d0437b714"
         }
       ]
@@ -2989,9 +2989,9 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "pretre-marin-de-manann-humain",
+          "sec": "pretre-marin-de-manann",
           "secOcc": 1,
-          "b0": 0,
+          "b0": 1,
           "finSec": "baron-wolder-noble-de-l-ostland",
           "finSecOcc": 1,
           "b1": 1,
@@ -3065,10 +3065,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "pretre-de-stromfels-humain",
+          "sec": "pretre-de-stromfels",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 4,
+          "b0": 1,
+          "b1": 5,
           "sum": "f761f8ef50d106f2"
         }
       ]
@@ -3521,10 +3521,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "conseiller-elfe-sylvain-halfling-haut-elfe-humain-nain",
+          "sec": "conseiller",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 6,
+          "b0": 1,
+          "b1": 7,
           "sum": "8633f6ea44bb9c6b"
         }
       ]
@@ -3532,7 +3532,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 62,
-      "note": "LDB 08 l.664"
+      "note": "LDB 08 l.694"
     },
     "alsoIn": [
       {
@@ -3568,10 +3568,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "format-des-carrieres",
+          "sec": "agitateur",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 10,
+          "b0": 1,
+          "b1": 9,
           "sum": "8240b6a19455ec2a"
         }
       ]
@@ -3579,7 +3579,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 53,
-      "note": "LDB 08 l.163"
+      "note": "LDB 08 l.167"
     },
     "alsoIn": [
       {
@@ -3613,10 +3613,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "apothicaire-halfling-haut-elfe-humain-nain",
+          "sec": "apothicaire",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 6,
+          "b0": 1,
+          "b1": 7,
           "sum": "6b178a98e994f917"
         }
       ]
@@ -3624,7 +3624,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 85,
-      "note": "LDB 08 l.1957"
+      "note": "LDB 08 l.2035"
     },
     "alsoIn": [
       {
@@ -3670,7 +3670,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 54,
-      "note": "LDB 08 l.222"
+      "note": "LDB 08 l.226"
     },
     "alsoIn": [
       {
@@ -3704,10 +3704,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "artiste-elfe-sylvain-halfling-haut-elfe-humain-nain",
+          "sec": "artiste",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 5,
+          "b0": 1,
+          "b1": 6,
           "sum": "b851d49b7f0dc532"
         }
       ]
@@ -3715,7 +3715,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 61,
-      "note": "LDB 08 l.615"
+      "note": "LDB 08 l.643"
     },
     "alsoIn": [
       {
@@ -3751,10 +3751,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "cambrioleur-argent-3",
+          "sec": "bailli",
           "secOcc": 1,
-          "b0": 4,
-          "b1": 10,
+          "b0": 1,
+          "b1": 7,
           "sum": "af513f0adb84331b"
         }
       ]
@@ -3762,7 +3762,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 109,
-      "note": "LDB 08 l.3327"
+      "note": "LDB 08 l.3473"
     },
     "alsoIn": [
       {
@@ -3795,10 +3795,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "prince-marchand-or-3",
+          "sec": "mendiant",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 4,
+          "b0": 1,
+          "b1": 3,
           "sum": "4a91be54595d2181"
         },
         {
@@ -3814,7 +3814,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 58,
-      "note": "LDB 08 l.440"
+      "note": "LDB 08 l.458"
     },
     "alsoIn": [
       {
@@ -3849,10 +3849,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "batelier-halfling-haut-elfe-humain-nain",
+          "sec": "batelier",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 6,
+          "b0": 1,
+          "b1": 7,
           "sum": "0d6c20bf6e625bba"
         }
       ]
@@ -3860,7 +3860,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 93,
-      "note": "LDB 08 l.2431"
+      "note": "LDB 08 l.2527"
     },
     "alsoIn": [
       {
@@ -3906,7 +3906,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 77,
-      "note": "LDB 08 l.1491"
+      "note": "LDB 08 l.1553"
     },
     "alsoIn": [
       {
@@ -3942,10 +3942,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "cavalier-elfe-sylvain-haut-elfe-humain",
+          "sec": "cavalier",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 5,
+          "b0": 1,
+          "b1": 6,
           "sum": "a0abf56cf6df4fb1"
         }
       ]
@@ -3953,7 +3953,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 69,
-      "note": "LDB 08 l.1043"
+      "note": "LDB 08 l.1087"
     },
     "alsoIn": [
       {
@@ -3986,10 +3986,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "maitre-abordeur-or-1",
+          "sec": "charlatan",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 10,
+          "b0": 1,
+          "b1": 8,
           "sum": "85dd2a58b039b9ef"
         }
       ]
@@ -3997,7 +3997,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 101,
-      "note": "LDB 08 l.2881"
+      "note": "LDB 08 l.3003"
     },
     "alsoIn": [
       {
@@ -4031,10 +4031,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "chasseur-de-primes-veteran-or-1",
+          "sec": "cocher",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 8,
+          "b0": 1,
+          "b1": 7,
           "sum": "8b79e67d17c8853c"
         }
       ]
@@ -4042,7 +4042,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 78,
-      "note": "LDB 08 l.1546"
+      "note": "LDB 08 l.1612"
     },
     "alsoIn": [
       {
@@ -4074,10 +4074,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "duelliste-haut-elfe-humain-nain",
+          "sec": "duelliste",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 7,
+          "b0": 1,
+          "b1": 8,
           "sum": "c0c21702056d585b"
         }
       ]
@@ -4085,7 +4085,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 63,
-      "note": "LDB 08 l.725"
+      "note": "LDB 08 l.757"
     },
     "alsoIn": [
       {
@@ -4118,10 +4118,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "professeur-or-1",
+          "sec": "ingenieur",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 4,
+          "b0": 1,
+          "b1": 2,
           "sum": "99dc1b1ad6bb71b7"
         },
         {
@@ -4137,7 +4137,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 87,
-      "note": "LDB 08 l.2105"
+      "note": "LDB 08 l.2189"
     },
     "alsoIn": [
       {
@@ -4190,7 +4190,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 84,
-      "note": "LDB 08 l.1904"
+      "note": "LDB 08 l.1980"
     },
     "alsoIn": [
       {
@@ -4238,7 +4238,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 64,
-      "note": "LDB 08 l.782"
+      "note": "LDB 08 l.814"
     },
     "alsoIn": [
       {
@@ -4272,10 +4272,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "receleur-halfling-humain-nain",
+          "sec": "receleur",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 6,
+          "b0": 1,
+          "b1": 7,
           "sum": "49439835adce85d6"
         }
       ]
@@ -4283,7 +4283,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 106,
-      "note": "LDB 08 l.3171"
+      "note": "LDB 08 l.3307"
     },
     "alsoIn": [
       {
@@ -4319,10 +4319,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "flagellant-humain",
+          "sec": "flagellant",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 9,
+          "b0": 1,
+          "b1": 10,
           "sum": "e9fd71a65d747979"
         }
       ]
@@ -4330,7 +4330,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 80,
-      "note": "LDB 08 l.1662"
+      "note": "LDB 08 l.1734"
     },
     "alsoIn": [
       {
@@ -4362,10 +4362,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "roi-des-bandits-argent-2",
+          "sec": "pilleur-de-tombes",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 11,
+          "b0": 1,
+          "b1": 9,
           "sum": "09bcf2b6ec0458df"
         }
       ]
@@ -4373,7 +4373,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 104,
-      "note": "LDB 08 l.3062"
+      "note": "LDB 08 l.3192"
     },
     "alsoIn": [
       {
@@ -4411,10 +4411,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "chevalier-du-cercle-interieur-or-4",
+          "sec": "garde",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 8,
+          "b0": 1,
+          "b1": 7,
           "sum": "38bb273b3f428ebe"
         }
       ]
@@ -4422,7 +4422,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 71,
-      "note": "LDB 08 l.1147"
+      "note": "LDB 08 l.1199"
     },
     "alsoIn": [
       {
@@ -4456,10 +4456,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "sorcier-de-village-humain",
+          "sec": "sorcier-de-village",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 5,
+          "b0": 1,
+          "b1": 6,
           "sum": "a2238c1125fd47d4"
         }
       ]
@@ -4467,7 +4467,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 115,
-      "note": "LDB 08 l.3638"
+      "note": "LDB 08 l.3802"
     },
     "alsoIn": [
       {
@@ -4501,7 +4501,7 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "explorateur-argent-5",
+          "sec": "herboriste",
           "secOcc": 1,
           "b0": 1,
           "b1": 5,
@@ -4512,7 +4512,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 112,
-      "note": "LDB 08 l.3480"
+      "note": "LDB 08 l.3634"
     },
     "alsoIn": [
       {
@@ -4558,7 +4558,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 110,
-      "note": "LDB 08 l.3386"
+      "note": "LDB 08 l.3532"
     },
     "alsoIn": [
       {
@@ -4592,10 +4592,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "bourgmestre-or-1",
+          "sec": "enqueteur",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 11,
+          "b0": 1,
+          "b1": 10,
           "sum": "e46c2dad31494830"
         }
       ]
@@ -4603,7 +4603,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 56,
-      "note": "LDB 08 l.334"
+      "note": "LDB 08 l.346"
     },
     "alsoIn": [
       {
@@ -4636,10 +4636,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "escroc-argent-4",
+          "sec": "entremetteur",
           "secOcc": 1,
-          "b0": 4,
-          "b1": 11,
+          "b0": 1,
+          "b1": 8,
           "sum": "8feec4cdb7576186"
         }
       ]
@@ -4647,7 +4647,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 102,
-      "note": "LDB 08 l.2942"
+      "note": "LDB 08 l.3068"
     },
     "alsoIn": [
       {
@@ -4684,10 +4684,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "officier-de-cavalerie-legere-or-2",
+          "sec": "chevalier",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 8,
+          "b0": 1,
+          "b1": 7,
           "sum": "af622499deee7770"
         }
       ]
@@ -4695,7 +4695,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 70,
-      "note": "LDB 08 l.1094"
+      "note": "LDB 08 l.1142"
     },
     "alsoIn": [
       {
@@ -4732,10 +4732,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "juriste-halfling-haut-elfe-humain-nain",
+          "sec": "juriste",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 6,
+          "b0": 1,
+          "b1": 7,
           "sum": "7da5ec64ed6a28c5"
         }
       ]
@@ -4743,7 +4743,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 88,
-      "note": "LDB 08 l.2142"
+      "note": "LDB 08 l.2228"
     },
     "alsoIn": [
       {
@@ -4777,10 +4777,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "marchand-halfling-haut-elfe-humain-nain",
+          "sec": "marchand",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 7,
+          "b0": 1,
+          "b1": 8,
           "sum": "6497cc9d78e3a8dc"
         }
       ]
@@ -4788,7 +4788,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 57,
-      "note": "LDB 08 l.393"
+      "note": "LDB 08 l.407"
     },
     "alsoIn": [
       {
@@ -4823,10 +4823,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "messager-elfe-sylvain-halfling-haut-elfe-humain-nain",
+          "sec": "messager",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 7,
+          "b0": 1,
+          "b1": 8,
           "sum": "46f60942acbec78b"
         }
       ]
@@ -4834,7 +4834,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 81,
-      "note": "LDB 08 l.1719"
+      "note": "LDB 08 l.1793"
     },
     "alsoIn": [
       {
@@ -4867,10 +4867,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "herbaliste-de-renom-argent-3",
+          "sec": "mineur",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 8,
+          "b0": 1,
+          "b1": 6,
           "sum": "d91c4fc71c070faa"
         }
       ]
@@ -4878,7 +4878,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 113,
-      "note": "LDB 08 l.3531"
+      "note": "LDB 08 l.3689"
     },
     "alsoIn": [
       {
@@ -4910,7 +4910,7 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "contremaitre-de-la-mine-argent-4",
+          "sec": "mystique",
           "secOcc": 1,
           "b0": 1,
           "b1": 7,
@@ -4921,7 +4921,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 114,
-      "note": "LDB 08 l.3578"
+      "note": "LDB 08 l.3740"
     },
     "alsoIn": [
       {
@@ -4972,10 +4972,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "noble-elfe-sylvain-haut-elfe-humain-nain",
+          "sec": "noble",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 5,
+          "b0": 1,
+          "b1": 6,
           "sum": "9e52bfd173b5c67a"
         }
       ]
@@ -4983,7 +4983,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 67,
-      "note": "LDB 08 l.933"
+      "note": "LDB 08 l.973"
     },
     "alsoIn": [
       {
@@ -5017,10 +5017,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "nonne-humain",
+          "sec": "nonne",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 6,
+          "b0": 1,
+          "b1": 7,
           "sum": "487b428caceee4d5"
         }
       ]
@@ -5028,7 +5028,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 90,
-      "note": "LDB 08 l.2256"
+      "note": "LDB 08 l.2346"
     },
     "alsoIn": [
       {
@@ -5076,7 +5076,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 103,
-      "note": "LDB 08 l.3003"
+      "note": "LDB 08 l.3129"
     },
     "alsoIn": [
       {
@@ -5139,10 +5139,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "maitre-des-routes-argent-5",
+          "sec": "colporteur",
           "secOcc": 1,
-          "b0": 4,
-          "b1": 9,
+          "b0": 1,
+          "b1": 6,
           "sum": "a0435b34c6d26f97"
         }
       ]
@@ -5150,7 +5150,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 79,
-      "note": "LDB 08 l.1603"
+      "note": "LDB 08 l.1673"
     },
     "alsoIn": [
       {
@@ -5183,10 +5183,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "medecin-halfling-haut-elfe-humain-nain",
+          "sec": "medecin",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 8,
+          "b0": 1,
+          "b1": 9,
           "sum": "88f5048b7c5088ba"
         }
       ]
@@ -5194,7 +5194,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 89,
-      "note": "LDB 08 l.2203"
+      "note": "LDB 08 l.2291"
     },
     "alsoIn": [
       {
@@ -5228,10 +5228,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "capitaine-naufrageur-argent-2",
+          "sec": "nautonier",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 7,
+          "b0": 1,
+          "b1": 6,
           "sum": "fd66eb51e3b20ebc"
         }
       ]
@@ -5239,7 +5239,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 99,
-      "note": "LDB 08 l.2775"
+      "note": "LDB 08 l.2889"
     },
     "alsoIn": [
       {
@@ -5285,7 +5285,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 72,
-      "note": "LDB 08 l.1208"
+      "note": "LDB 08 l.1260"
     },
     "alsoIn": [
       {
@@ -5320,10 +5320,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "pretre-humain",
+          "sec": "pretre",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 8,
+          "b0": 1,
+          "b1": 9,
           "sum": "0d66504daf245684"
         }
       ]
@@ -5331,7 +5331,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 91,
-      "note": "LDB 08 l.2321"
+      "note": "LDB 08 l.2413"
     },
     "alsoIn": [
       {
@@ -5365,10 +5365,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "spadassin-haut-elfe-humain-nain",
+          "sec": "spadassin",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 5,
+          "b0": 1,
+          "b1": 6,
           "sum": "5e9e88e948f3696e"
         }
       ]
@@ -5376,7 +5376,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 75,
-      "note": "LDB 08 l.1371"
+      "note": "LDB 08 l.1429"
     },
     "alsoIn": [
       {
@@ -5410,9 +5410,9 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "chasseur-de-tresors-argent-5",
+          "sec": "ranconneur",
           "secOcc": 1,
-          "b0": 4,
+          "b0": 1,
           "finSec": "si-tu-ne-peux-pas-payer-le-prix-fais-pas-le-pari",
           "finSecOcc": 1,
           "b1": 3,
@@ -5423,7 +5423,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 105,
-      "note": "LDB 08 l.3117"
+      "note": "LDB 08 l.3251"
     },
     "alsoIn": [
       {
@@ -5457,10 +5457,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "capitaine-de-la-milice-or-1",
+          "sec": "ratier",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 10,
+          "b0": 1,
+          "b1": 8,
           "sum": "6c1cd2519c497e6a"
         }
       ]
@@ -5468,7 +5468,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 60,
-      "note": "LDB 08 l.562"
+      "note": "LDB 08 l.588"
     },
     "alsoIn": [
       {
@@ -5505,10 +5505,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "maitre-nocher-argent-5",
+          "sec": "patrouilleur-fluvial",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 7,
+          "b0": 1,
+          "b1": 6,
           "sum": "0b92a3a7f083e7b6"
         }
       ]
@@ -5516,7 +5516,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 100,
-      "note": "LDB 08 l.2826"
+      "note": "LDB 08 l.2944"
     },
     "alsoIn": [
       {
@@ -5548,10 +5548,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "maitre-des-docks-argent-5",
+          "sec": "femme-du-fleuve",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 8,
+          "b0": 1,
+          "b1": 7,
           "sum": "3aa2ada7adfb7c98"
         }
       ]
@@ -5559,7 +5559,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 96,
-      "note": "LDB 08 l.2598"
+      "note": "LDB 08 l.2702"
     },
     "alsoIn": [
       {
@@ -5595,10 +5595,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "patrouilleur-routier-halfling-humain",
+          "sec": "patrouilleur-routier",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 6,
+          "b0": 1,
+          "b1": 7,
           "sum": "a201b50c563a37b9"
         }
       ]
@@ -5606,7 +5606,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 82,
-      "note": "LDB 08 l.1778"
+      "note": "LDB 08 l.1854"
     },
     "alsoIn": [
       {
@@ -5639,10 +5639,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "ancienne-du-fleuve-argent-2",
+          "sec": "marin",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 10,
+          "b0": 1,
+          "b1": 8,
           "sum": "4fabe2e27cd629af"
         }
       ]
@@ -5650,7 +5650,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 97,
-      "note": "LDB 08 l.2663"
+      "note": "LDB 08 l.2771"
     },
     "alsoIn": [
       {
@@ -5685,10 +5685,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "erudit-elfe-sylvain-halfling-haut-elfe-humain-nain",
+          "sec": "erudit",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 6,
+          "b0": 1,
+          "b1": 7,
           "sum": "79940fe7e5395dc6"
         }
       ]
@@ -5696,7 +5696,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 86,
-      "note": "LDB 08 l.2024"
+      "note": "LDB 08 l.2104"
     },
     "alsoIn": [
       {
@@ -5731,10 +5731,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "maitre-de-la-chasse-argent-3",
+          "sec": "eclaireur",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 6,
+          "b0": 1,
+          "b1": 5,
           "sum": "b91a13010f80a61c"
         }
       ]
@@ -5742,7 +5742,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 111,
-      "note": "LDB 08 l.3435"
+      "note": "LDB 08 l.3585"
     },
     "alsoIn": [
       {
@@ -5775,10 +5775,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "serviteur-halfling-humain-nain",
+          "sec": "serviteur",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 7,
+          "b0": 1,
+          "b1": 8,
           "sum": "f0b5ccc8e70e017f"
         }
       ]
@@ -5786,7 +5786,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 68,
-      "note": "LDB 08 l.988"
+      "note": "LDB 08 l.1030"
     },
     "alsoIn": [
       {
@@ -5817,10 +5817,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "assassin-or-1",
+          "sec": "tueur",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 12,
+          "b0": 1,
+          "b1": 11,
           "sum": "fa28b0717e54f03e"
         }
       ]
@@ -5828,7 +5828,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 76,
-      "note": "LDB 08 l.1434"
+      "note": "LDB 08 l.1496"
     },
     "alsoIn": [
       {
@@ -5865,10 +5865,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "contrebandier-halfling-haut-elfe-humain-nain",
+          "sec": "contrebandier",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 5,
+          "b0": 1,
+          "b1": 6,
           "sum": "257b3a7d96cf4308"
         }
       ]
@@ -5876,7 +5876,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 94,
-      "note": "LDB 08 l.2494"
+      "note": "LDB 08 l.2592"
     },
     "alsoIn": [
       {
@@ -5932,10 +5932,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "soldat-elfe-sylvain-halfling-haut-elfe-humain-nain",
+          "sec": "soldat",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 6,
+          "b0": 1,
+          "b1": 7,
           "sum": "22b3c8fc4fa47035"
         }
       ]
@@ -5943,7 +5943,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 74,
-      "note": "LDB 08 l.1320"
+      "note": "LDB 08 l.1376"
     },
     "alsoIn": [
       {
@@ -5978,10 +5978,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "ambassadeur-or-5",
+          "sec": "espion",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 7,
+          "b0": 1,
+          "b1": 5,
           "sum": "1f5ac2269498aabf"
         }
       ]
@@ -5989,7 +5989,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 65,
-      "note": "LDB 08 l.833"
+      "note": "LDB 08 l.867"
     },
     "alsoIn": [
       {
@@ -6022,10 +6022,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "debardeur-halfling-humain-nain",
+          "sec": "debardeur",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 7,
+          "b0": 1,
+          "b1": 8,
           "sum": "8514bec5c41cbf54"
         }
       ]
@@ -6033,7 +6033,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 95,
-      "note": "LDB 08 l.2549"
+      "note": "LDB 08 l.2649"
     },
     "alsoIn": [
       {
@@ -6067,10 +6067,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "demoniste-bronze-5",
+          "sec": "voleur",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 9,
+          "b0": 1,
+          "b1": 8,
           "sum": "efd8b51603e4ab6b"
         }
       ]
@@ -6078,7 +6078,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 108,
-      "note": "LDB 08 l.3270"
+      "note": "LDB 08 l.3412"
     },
     "alsoIn": [
       {
@@ -6113,10 +6113,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "maitre-de-guilde-or-1",
+          "sec": "bourgeois",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 8,
+          "b0": 1,
+          "b1": 6,
           "sum": "76c869d9dda4a84c"
         }
       ]
@@ -6124,7 +6124,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 55,
-      "note": "LDB 08 l.275"
+      "note": "LDB 08 l.283"
     },
     "alsoIn": [
       {
@@ -6157,10 +6157,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "villageois-halfling-humain-nain",
+          "sec": "villageois",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 6,
+          "b0": 1,
+          "b1": 7,
           "sum": "b634a4805c4e1901"
         }
       ]
@@ -6168,7 +6168,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 116,
-      "note": "LDB 08 l.3698"
+      "note": "LDB 08 l.3864"
     },
     "alsoIn": [
       {
@@ -6206,10 +6206,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "maitre-espion-or-4",
+          "sec": "intendant",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 7,
+          "b0": 1,
+          "b1": 6,
           "sum": "290dd45244be6da1"
         }
       ]
@@ -6217,7 +6217,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 66,
-      "note": "LDB 08 l.880"
+      "note": "LDB 08 l.918"
     },
     "alsoIn": [
       {
@@ -6252,10 +6252,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "pretre-guerrier-humain",
+          "sec": "pretre-guerrier",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 4,
+          "b0": 1,
+          "b1": 5,
           "sum": "eb4b2f174643cbd8"
         }
       ]
@@ -6263,7 +6263,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 73,
-      "note": "LDB 08 l.1261"
+      "note": "LDB 08 l.1315"
     },
     "alsoIn": [
       {
@@ -6301,10 +6301,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "roi-des-mendiants-argent-2",
+          "sec": "milicien",
           "secOcc": 1,
-          "b0": 10,
-          "b1": 17,
+          "b0": 1,
+          "b1": 8,
           "sum": "d26b1c0575ce309a"
         }
       ]
@@ -6312,7 +6312,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 59,
-      "note": "LDB 08 l.507"
+      "note": "LDB 08 l.529"
     },
     "alsoIn": [
       {
@@ -6347,10 +6347,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "sorcier-dissident-humain",
+          "sec": "sorcier-dissident",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 4,
+          "b0": 1,
+          "b1": 5,
           "sum": "7695f66dd4841bde"
         }
       ]
@@ -6358,7 +6358,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 107,
-      "note": "LDB 08 l.3221"
+      "note": "LDB 08 l.3359"
     },
     "alsoIn": [
       {
@@ -6392,10 +6392,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "repurgateur-humain",
+          "sec": "repurgateur",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 7,
+          "b0": 1,
+          "b1": 8,
           "sum": "4bb887a1882f7bae"
         }
       ]
@@ -6403,7 +6403,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 83,
-      "note": "LDB 08 l.1839"
+      "note": "LDB 08 l.1915"
     },
     "alsoIn": [
       {
@@ -6436,10 +6436,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "sorcier-elfe-sylvain-haut-elfe-humain",
+          "sec": "sorcier",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 5,
+          "b0": 1,
+          "b1": 6,
           "sum": "37c577636a7abfba"
         }
       ]
@@ -6447,7 +6447,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 92,
-      "note": "LDB 08 l.2380"
+      "note": "LDB 08 l.2474"
     },
     "alsoIn": [
       {
@@ -6484,10 +6484,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "naufrageur-elfe-sylvain-humain-nain",
+          "sec": "naufrageur",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 7,
+          "b0": 1,
+          "b1": 8,
           "sum": "04174602609ec581"
         }
       ]
@@ -6495,7 +6495,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 98,
-      "note": "LDB 08 l.2726"
+      "note": "LDB 08 l.2836"
     },
     "alsoIn": [
       {
@@ -6703,10 +6703,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "human",
+          "sec": "liberator-priest",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 5,
+          "b0": 1,
+          "b1": 6,
           "sum": "ca767a50ed1f548d"
         }
       ]
@@ -7232,10 +7232,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "guerrier-de-tzeentch-humain",
+          "sec": "guerrier-de-tzeentch",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 4,
+          "b0": 1,
+          "b1": 5,
           "sum": "8b96597c44a2738b"
         }
       ]
@@ -7243,9 +7243,9 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 101,
-      "note": "MSRC 61 l.195"
+      "note": "MSRC 61 l.197"
     },
-    "maison": "Classe non imprimée (MSRC 61 l.184-195) : Guerriers, d’après le nom de la Carrière et LRCC 70 l.9 ; valeur d’adaptation du ticket MyEdO/game#6002"
+    "maison": "Classe non imprimée (MSRC 61 l.186-197) : Guerriers, d’après le nom de la Carrière et LRCC 70 l.9 ; valeur d’adaptation du ticket MyEdO/game#6002"
   },
   {
     "id": "forgeron-des-runes",
@@ -7512,10 +7512,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "high-elf",
+          "sec": "mage",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 1,
+          "b0": 1,
+          "b1": 2,
           "sum": "eb6c3788dc9d1073"
         }
       ]
@@ -7791,10 +7791,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "high-elf-wood-elf",
+          "sec": "smith-priest-of-vaul",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 1,
+          "b0": 1,
+          "b1": 2,
           "sum": "9a008b9c405f83b5"
         }
       ]
@@ -7887,10 +7887,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "high-elf",
+          "sec": "storm-weaver",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 1,
+          "b0": 1,
+          "b1": 2,
           "sum": "50bdd5f029bd7baf"
         }
       ]
@@ -7983,10 +7983,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "high-elf",
+          "sec": "loremaster-of-hoeth",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 1,
+          "b0": 1,
+          "b1": 2,
           "sum": "9c216e374affe2ec"
         }
       ]
@@ -8020,10 +8020,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "dwarf-halfling-high-elf-human",
+          "sec": "owler",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 1,
+          "b0": 1,
+          "b1": 2,
           "sum": "604fc1ad1ac80ece"
         }
       ]
@@ -8067,10 +8067,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "high-elf",
+          "sec": "sea-guard",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 1,
+          "b0": 1,
+          "b1": 2,
           "sum": "a90837a06b05284b"
         }
       ]
@@ -8098,10 +8098,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "high-elf",
+          "sec": "swordmaster",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 1,
+          "b0": 1,
+          "b1": 2,
           "sum": "f2557447cbf2cf8e"
         }
       ]
@@ -8129,10 +8129,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "high-elf",
+          "sec": "shadow-warrior",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 1,
+          "b0": 1,
+          "b1": 2,
           "sum": "b893969ddb6951cc"
         }
       ]
@@ -8160,10 +8160,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "high-elf",
+          "sec": "merchant-adventurer",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 1,
+          "b0": 1,
+          "b1": 2,
           "sum": "2f8781187fa8be0d"
         }
       ]
@@ -8190,10 +8190,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "high-elf",
+          "sec": "aestheticist",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 1,
+          "b0": 1,
+          "b1": 2,
           "sum": "f9b6e116b0674531"
         }
       ]

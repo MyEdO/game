@@ -564,19 +564,19 @@ Les Carrières de Riverain possédant la Compétence **Savoir (Voies fluviales)*
 | Prêtre marin de Manann | 71 | – | – | – | – |
 | Ratisseur de plages | 72–73 | – | 74–77 | – | – |
 
-Les 8 Carrières de la Classe (Race d'accès : ligne explicite de la Carrière quand elle existe — `MDG 40 l.5`, `MDG 46 l.3`, `MDG 47 l.5` — sinon déduite de la table de tirage `MDG 39 l.21-30`) :
+Les 8 Carrières de la Classe (Race d'accès : ligne explicite de la Carrière quand elle existe — `MDG 40 l.5`, `MDG 46 l.5`, `MDG 47 l.5` — sinon déduite de la table de tirage `MDG 39 l.21-30`) :
 - **Artilleur de navire** — Halfling, haut elfe, humain, nain (`MDG 40 l.5`) ; 4 niveaux : Mousse artilleur (Bronze 3) → Artilleur de navire (Argent 3) → Capitaine d'artillerie (Argent 5) → Maître artilleur (Or 1). Compétence d'acquisition (italique N1) = **Projectiles (Poudre noire)**. Variante hauts elfes : **Projectiles (Arbalète)** à la place de Poudre noire (`MDG 40 l.77`).
 - **Chansonnier** — Humain, haut elfe (déduit de la table `MDG 39 l.24`) ; Chanteur (Argent 1) → Chansonnier (Argent 3) → Capitaine chansonnier (Argent 5) → Maître chansonnier (Or 1). Italique N1 = **Divertissement (Chant)**.
 - **Marin** — Mousse (Argent 1) → Marin (Argent 3) → Quartier-maître (Argent 5) → Bosco (Or 2). Italique N1 = **Voile**.
 - **Naufrageur** — Pilleur d'épaves (Bronze 2) → Naufrageur (Bronze 3) → Pirate (Bronze 5) → Capitaine pirate (Argent 2). Italique N1 = **Corps à corps (Base)**.
 - **Nautonier** — Guide portuaire (Bronze 4) → Nautonier (Argent 1) → Pilote (Argent 3) → Maître pilote (Argent 5). Italique N1 = **Orientation**.
 - **Officier** — Enseigne (Argent 1) → Officier (Argent 5) → Capitaine (Or 2) → Amiral (Or 5). Italique N1 = **Commandement**.
-- **Prêtre marin de Manann** — Humain (`MDG 46 l.3`) ; Initié (Bronze 2) → Prêtre marin (Argent 1) → Prêtre capitaine (Or 1) → Seigneur des vagues (Or 2). Italique N1 = **Prière**.
+- **Prêtre marin de Manann** — Humain (`MDG 46 l.5`) ; Initié (Bronze 2) → Prêtre marin (Argent 1) → Prêtre capitaine (Or 1) → Seigneur des vagues (Or 2). Italique N1 = **Prière**.
 - **Ratisseur de plages** — Halfling, humain (`MDG 47 l.5`) ; Récupérateur (Bronze 1) → Ratisseur de plages (Bronze 3) → Dériveur (Bronze 5) → Maître des plages (Argent 2). Italique N1 = **Perception**.
 
 Détails complets par niveau (compétences/talents/possessions) → [`catalogue-carrieres.md`](catalogue-carrieres.md) section **[MDG 39-47]**.
 
-**Sources RAW** : `MDG 39 l.3-30` + `MDG 40 l.3-91, MDG 41 l.3-101, MDG 42 l.3-81, MDG 43 l.3-110, MDG 44 l.3-91, MDG 45 l.3-97, MDG 46 l.3-89, MDG 47 l.3-18`
+**Sources RAW** : `MDG 39 l.3-30` + `MDG 40 l.3-91, MDG 41 l.3-101, MDG 42 l.3-81, MDG 43 l.3-110, MDG 44 l.3-91, MDG 45 l.3-97, MDG 46 l.3-91, MDG 47 l.3-18`
 **Voir aussi** : [Index des carrières](#index-des-carrières) · [Carrières norses (MDG)](#carrières-norses-mdg) · [`talents.md`](talents.md) (Chanson de marin, Commandant d'équipe, Commandant émérite)
 **Implémente :** [État calculé](../implemente.generated.md#4ecarrieresclasse-cotier-mdg)
 

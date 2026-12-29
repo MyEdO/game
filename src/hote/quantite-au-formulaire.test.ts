@@ -1,7 +1,7 @@
 /**
  * La quantité d'une dotation (`countSpecSchema`) s'édite au formulaire tiré du schéma par des saisies de nombre
  * entier de 1 : `count/fixed`, ou le dé de tirage `count/roll/n` et `count/roll/sides`, jamais par un texte ni par
- * un multiplicateur ou un ajout (#4056, #841). LDB 08 l.236, l.945, l.1633
+ * un multiplicateur ou un ajout (#4056, #841). LDB 08 l.240, l.985, l.1703
  */
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';

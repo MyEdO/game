@@ -154,7 +154,7 @@ function sousSonChef(s: Jeu, lieu: IdDeLieu, poste: PosteDuLieu): boolean {
 }
 
 /** La garnison et le Guet d'un lieu entraînent leurs recrues, à la clôture d'un tour parti à la minute `debut` : chaque semaine franchie, une part
- *  `entrainement-pct` des hommes d'un poste sous son chef (`sousSonChef`), un au moins, monte du niveau de recrue au suivant (`montees`) ; la milice n'en forme pas (LDB 08 l.1308) ; fait
+ *  `entrainement-pct` des hommes d'un poste sous son chef (`sousSonChef`), un au moins, monte du niveau de recrue au suivant (`montees`) ; la milice n'en forme pas (LDB 08 l.1364) ; fait
  *  `recrues-formees` quand le poste n'en a plus. Valeur maison. MyEdO/game#7709 */
 export function entrainerLesPostes(get: Get, set: Set, debut: number): void {
   const cat = catalogueDu(get());

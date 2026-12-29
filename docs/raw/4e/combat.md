@@ -7733,10 +7733,10 @@ Le siège de Diesdorf (*L'Empire en Ruine — Compagnon*) fait décider un conse
 
 Aucun livre ne chiffre la durée d'un blocus. Ils disent ce que l'assiégeant risque à attendre, ce que l'assaut lui coûte, comment une ville vit sur ses réserves, et qu'elle peut traiter.
 
-**Attendre ou donner l'assaut** [AA 21 l.255-257] :
+**Attendre ou donner l'assaut** [AA 21 l.261-263] :
 
-- Camper dehors jusqu'à ce que les défenseurs meurent de faim ou se rendent expose à une force de secours, en terrain découvert, et aux épidémies [AA 21 l.255].
-- L'assaut « implique presque toujours de lourdes pertes parmi les assiégeants » [AA 21 l.257].
+- Camper dehors jusqu'à ce que les défenseurs meurent de faim ou se rendent expose à une force de secours, en terrain découvert, et aux épidémies [AA 21 l.261].
+- L'assaut « implique presque toujours de lourdes pertes parmi les assiégeants » [AA 21 l.263].
 - Une armée de secours peut surprendre l'assiégeante pendant qu'elle creuse ses tranchées [EER 071 l.13-19].
 
 **Les réserves d'une ville** se comptent en jours, et se prolongent :
@@ -7752,12 +7752,12 @@ Aucun livre ne chiffre la durée d'un blocus. Ils disent ce que l'assiégeant ri
 
 **L'armée qu'on ne nourrit plus** : le Coût de la Guerre d'ADE II, combat de masse [ADE II 27 l.42].
 
-> « Si les attaquants se contentaient de camper à l'extérieur jusqu'à ce que les défenseurs meurent de faim ou se rendent, ils risquaient d'être surpris en terrain découvert par une force de secours ou de voir leur armée décimée par les épidémies. » — `AA 21 l.255`
+> « Si les attaquants se contentaient de camper à l'extérieur jusqu'à ce que les défenseurs meurent de faim ou se rendent, ils risquaient d'être surpris en terrain découvert par une force de secours ou de voir leur armée décimée par les épidémies. » — `AA 21 l.261`
 
 > « Sans réapprovisionnement, les stocks ne vont durer que deux jours. » — `EERC 103 l.29`
 
 **Sources RAW** :
-- `AA 21 l.255-257` — le blocus, ses risques, le coût de l'assaut.
+- `AA 21 l.261-263` — le blocus, ses risques, le coût de l'assaut.
 - `EER 071 l.13-19, l.33` — l'armée de secours devant Streissen ; la ville que la famine fait céder.
 - `EERC 102 l.45` — le héraut et ses conditions.
 - `EERC 103 l.7, l.29` — la demande de capitulation, les silos.

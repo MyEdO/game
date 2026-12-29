@@ -1,6 +1,8 @@
 *Pages PDF 81*
 
-## <span id="page-80-0" data-folio="78"></span>**PRÊTRE DE MYRMIDIA** Humains
+## <span id="page-80-0" data-folio="78"></span>**PRÊTRE DE MYRMIDIA**
+
+Humains
 
 *Vous prisez l'honneur, l'obéissance et l'excellence martiale et tactique, pour suivre l'exemple de votre déesse protectrice, Myrmidia*.
 

@@ -573,13 +573,13 @@ Chevaucher jusqu'à réparation. EDOC 043 l.36-39.
 
 ### Sellerie — selle et harnais
 
-**Source :** LDB 70 l.7-25 · LDB 08 l.537-543
+**Source :** LDB 70 l.7-25 · LDB 08 l.559-565
 
 | Objet | Coût | Enc | Contenu | Disponibilité |
 |---|:--:|:--:|:--:|:--:|
 | Selle et Harnais | 6 CO | 4 | – | Commune |
 
-Les Possessions d'un Niveau de Carrière monté nomment la bête ET sa sellerie (LDB 08 l.543,
+Les Possessions d'un Niveau de Carrière monté nomment la bête ET sa sellerie (LDB 08 l.565,
 Capitaine de la Milice — Or 1) :
 
 > **Possessions :** cheval de selle avec selle et harnais, chapeau de qualité, arme simple de

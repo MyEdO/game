@@ -311,7 +311,7 @@ function libelleDeLaPossession(ref: DotationDePossession, cat: Catalogue): Playe
       return refLabel('siegeEngines', ref, undefined, cat);
   }
 }
-/** LDB 08 l.1106 */
+/** LDB 08 l.1154 */
 export function trappingRefLabel(ref: BrancheDeDotation | ObjetMagiqueOffert, cat: Catalogue): PlayerText {
   if ('pick' in ref) return libelleDuParmi(ref.pick, ref.of.map((option) => trappingRefLabel(option, cat)));
   if ('lot' in ref) {

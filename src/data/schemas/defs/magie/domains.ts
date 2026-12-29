@@ -70,7 +70,7 @@ const doc = document(
   {
 
     ventDeMagie: z.string().optional(),
-    /** LDB 49 l.5-7 ; LDB 50 l.43 ; LRCC 23 l.283, l.415 ; ADE II 16 l.23 ; CRB 070 l.99 ; CRB 072 l.81 */
+    /** LDB 49 l.5-7 ; LDB 50 l.43 ; LRCC 23 l.283, l.415 ; ADE II 16 l.25 ; CRB 070 l.99 ; CRB 072 l.81 */
     focalisation: refs('domain', { min: 1 }).optional(),
     /** HEPG 38 l.9 */
     plafondDeFocalisation: refs('domain', { min: 1 }).optional(),

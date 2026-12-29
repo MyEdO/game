@@ -147,7 +147,7 @@ describe('progression : plan conseillé', () => {
     expect(competencesTenues({ ...joue, careerLevel: 2 })).toBe(8);
   });
 
-  it.each([5, 4])('signale le refus de passage quand Musicien est au seuil sans désignation (CC +%i). LDB 08 l.1330', (cc) => {
+  it.each([5, 4])('signale le refus de passage quand Musicien est au seuil sans désignation (CC +%i). LDB 08 l.1386', (cc) => {
     const { e, h } = soldat4e(20_000);
     const c = h.c;
     c.careerSlotChoices = {};

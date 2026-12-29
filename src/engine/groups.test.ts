@@ -194,7 +194,7 @@ describe('Groupes du Tableau des Obsessions portés par le moteur (EDOC 084 l.12
     expect(groupesDe({ groups: ['race-a'], mutations: [] }, cat)).toEqual(['race-a']);
   });
 
-  it('Cavalerie : le combattant monté (AA 21 l.148)', () => {
+  it('Cavalerie : le combattant monté (AA 21 l.154)', () => {
     expect(groupesDe({ mountId: 'monture' }, cat)).toEqual(['cavalerie']);
   });
 

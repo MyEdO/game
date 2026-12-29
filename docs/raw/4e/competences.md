@@ -278,7 +278,7 @@ Duellistess des nouvelles Carrières).
 ### Divertissement (Soc) — Base, Groupée
 **LDB :** Chant, Comédie, Interprétation, Narration
 (LDB 09 l.198)
-**AA :** Divertissement (Discours) (AA 39 l.35)
+**AA :** Divertissement (Discours) (AA 39 l.37)
 
 ### Dressage (Int) — Avancée, Groupée
 **LDB :** Cheval, Chien, Demigriffon, Pégase, Pigeon
@@ -308,7 +308,7 @@ flèches, Forgeron, Maçon, Maréchale-ferrant, Mineur, Scribe
 ### Musicien (Dex) — Avancée, Groupée
 **LDB :** Clavecin, Cor, Cornemuse, Luth, Violon
 (LDB 09 l.368)
-**AA :** Musicien (Flûte), Musicien (Tambour) (AA 10 l.126, l.352)
+**AA :** Musicien (Flûte), Musicien (Tambour) (AA 10 l.132, l.366)
 
 ### Projectiles (Ct) — Avancée, Groupée
 **LDB :** Arbalète, Arc, Entraves, Explosifs, Fronde, Ingénierie, Lancer, Poudre noire
@@ -320,7 +320,7 @@ Catapulte = groupe Catapulte exclusif.
 ### Représentation (Ag) — Avancée, Groupée
 **LDB :** Acrobaties, Cracheur de feu, Danser, Funambule, Jonglage, Mime, Pitreries
 (LDB 09 l.463)
-**AA :** Représentation (Parade) — défilé militaire (AA 10 l.352)
+**AA :** Représentation (Parade) — défilé militaire (AA 10 l.366)
 
 ### Savoir (Int) — Avancée, Groupée
 **LDB :** Géologie, Héraldique, Histoire, Ingénierie, Loi, Magick, Métallurgie, Science, Théologie
@@ -337,7 +337,7 @@ MDG 94 l.30, MDG 95 l.23)
 ### Signes secrets (Int) — Avancée, Groupée
 **LDB :** Ordre Gris, Guildes (au choix), Ruraux, Éclaireurs, Voleurs, Vagabonds
 (LDB 09 l.502)
-**AA :** Signes secrets (Ranger) (ADE I 40 l.192) ; Signes secrets (Ulric) (AA 14 l.51) ;
+**AA :** Signes secrets (Ranger) (ADE I 40 l.204) ; Signes secrets (Ulric) (AA 14 l.51) ;
 Signes secrets (Soleil flamboyant) (AA 15 l.45) ; Signes secrets (Chevaliers Panthères) (AA 16 l.49)
 **Campagne :** Signes secrets (Main Pourpre) (MSR 17 l.118), profil de l'Adepte de la Main Pourpre ;
 Signes secrets (Espions) (EER 098 l.63), profil des agents du Spionwerber
