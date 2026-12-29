@@ -1,3 +1,4 @@
+<!-- GENERATED: agents:sync; source=.claude/skills/creer-un-personnage-3d/references/procedure.md -->
 # Produire un élément 3D depuis une illustration
 
 Procédure du skill `creer-un-personnage-3d`. Contrat d'élément :
