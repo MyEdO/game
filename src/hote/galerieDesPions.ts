@@ -1,12 +1,13 @@
 /**
  * La galerie des pions (#6435) : chaque race de rendu en homme et en femme sans carrière, puis en soldat (#6485), chaque
- * carrière sur un humain groupée par classe, et chaque espèce du plan de bestiaire groupée en races de rendu, corps
+ * carrière sur un humain, ou sur le peuple qui seul la prend, groupée par classe, et chaque espèce du plan de bestiaire groupée en races de rendu, corps
  * dessinés et omissions, au moyen d'une créature de l'espèce. Chaque pion naît d'une entité de scène (`ficheDEntite`) et se lit par l'apparence
  * que l'hôte projette (`apparenceDuCombattant`). Montée par `hotes/pions/galerie.ts`, et avec chaque décor du catalogue
  * sur sa case par la planche avant/après (`hotes/pions/avantApres.ts`, #6428).
  */
 import { arena, catalogueDu, ficheDEntite, niveauxProlonges, premierNiveau, sourceDeLaGraine, type Catalogue, type SceneEntity } from '../noyau';
 import { collectionDuCatalogue, entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { carriereOuverteA } from '../data/schemas/catalogue/carrieresAleatoires';
 import { apparenceDuCombattant, terrainDeLaScene, type TerrainEnVue } from './projection';
 
 /** Un pion de la galerie : l'id de ce qu'il montre, son libellé et son apparence ; `null` : une espèce sans créature. */
@@ -62,14 +63,22 @@ function races(cat: Catalogue): SectionDeLaGalerie {
   return { id: 'races', titre: 'Races de rendu', camp: 'heros', groupes: [{ titre: 'Sans carrière', pions: sansCarriere }, { titre: 'En soldat', pions: enSoldat }] };
 }
 
-/** Même modèle de carrière pour la galerie et les figurants anonymes des décors : son premier Niveau, après chaque carrière
- *  qu'elle prolonge (`niveauxProlonges`). */
-export function pionDeCarriere(id: string, cat: Catalogue = catalogueDu({})) {
-  const carrieres = { ...Object.fromEntries(niveauxProlonges({}, id, cat).map((l) => [l.carriere.id, l.niveau])), [id]: premierNiveau(id, cat)?.niveau ?? 1 };
-  return pion(id, entreeDe('careers', id, cat)?.label ?? id, { creature: { id: 'humain' }, carrieres }, cat);
+/** Le peuple qui joue la carrière `id` au pion de la galerie : la première espèce qui la prend (`carriereOuverteA`), l'humain
+ *  avant toutes, et l'humain sans aucune. */
+function peupleDe(id: string, cat: Catalogue): string {
+  const carriere = entreeDe('careers', id, cat);
+  const races = carriere ? collectionDuCatalogue('species', cat).filter((sp) => carriereOuverteA(carriere, sp, cat)).map((sp) => sp.refChar.id) : [];
+  return races.find((race) => race !== 'humain' && !races.includes('humain') && entreeDe('planDeBestiaire', race, cat)) ?? 'humain';
 }
 
-/** Chaque carrière, à son premier Niveau, sur la créature `humain`, groupée par classe. */
+/** Même modèle de carrière pour la galerie et les figurants anonymes des décors : son premier Niveau, après chaque carrière
+ *  qu'elle prolonge (`niveauxProlonges`), sous son peuple (`peupleDe`). */
+export function pionDeCarriere(id: string, cat: Catalogue = catalogueDu({})) {
+  const carrieres = { ...Object.fromEntries(niveauxProlonges({}, id, cat).map((l) => [l.carriere.id, l.niveau])), [id]: premierNiveau(id, cat)?.niveau ?? 1 };
+  return pion(id, entreeDe('careers', id, cat)?.label ?? id, { creature: { id: 'humain' }, appearance: { species: peupleDe(id, cat) }, carrieres }, cat);
+}
+
+/** Chaque carrière, à son premier Niveau, groupée par classe. */
 function carrieres(cat: Catalogue): SectionDeLaGalerie {
   const groupes = grouper(collectionDuCatalogue('careers', cat), (c) => c.class.id).map(([classe, liste]) => ({
     titre: entreeDe('classes', classe, cat)?.label ?? classe,

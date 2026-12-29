@@ -3194,12 +3194,12 @@
      {
       "id": "arme",
       "value": 5,
-      "arg": "coup-de-poing"
+      "arg": "dague"
      },
      {
       "id": "arme",
       "value": 5,
-      "arg": "dague"
+      "arg": "coup-de-poing"
      },
      {
       "id": "a-distance",
@@ -3338,10 +3338,10 @@
       "id": "veste-de-cuir"
      },
      {
-      "id": "coup-de-poing"
+      "id": "dague"
      },
      {
-      "id": "dague"
+      "id": "coup-de-poing"
      },
      {
       "id": "couteau-de-lancer"
@@ -4060,9 +4060,6 @@
      "vet2": {
       "id": "tissu-ocre"
      }
-    },
-    "arme": {
-     "id": "grande_hache"
     }
    },
    {
@@ -4135,7 +4132,7 @@
     "kind": "tenue",
     "couleurs": {
      "vet1": {
-      "id": "tissu-pourpre"
+      "id": "tissu-brun"
      },
      "vet2": {
       "id": "tissu-ocre"
@@ -4151,9 +4148,6 @@
      "baudrier": {
       "id": "bandouliere-a-parchemins"
      }
-    },
-    "arme": {
-     "id": "baton_de_flammes"
     }
    },
    {

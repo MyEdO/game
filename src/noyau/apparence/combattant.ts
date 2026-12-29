@@ -24,6 +24,7 @@ import type { CorpsId } from '../../data/schemas/defs/apparence/garde-robe';
 import { couleurTiree } from '../../data/schemas/catalogue/creation';
 import type { Couleurs } from '../../data/schemas/grammaire/valeurs/objets';
 import { planDeLEspece } from '../../data/schemas/catalogue/planDeBestiaire';
+import { maniementDeLaForme } from '../animation';
 import { armesDuCombattant, emblemeDe } from '../equipementDessine';
 import { definitionDeVehicule } from './cleDElement';
 import {
@@ -205,14 +206,15 @@ function formesDeTeteDuCombattant(c: Combatant, cat: Catalogue): Pick<PorteeDeCo
   return Object.keys(formes).length ? { formesDeTete: formes } : {};
 }
 
-/** Les formes candidates de l'arme `w` sous la tenue `tenue` : l'arme du métier (`arme`) pour une arme dont personne n'a choisi
- *  la forme, ou que sa seule classe a choisie (`classes`), si c'est une arme simple, une arme de statbloc à la forme commune, ou une arme de même racine ; sinon les
- *  siennes (`apparencesCandidates`). */
-function candidatsDeLArme(w: Weapon, tenue: LigneDeGardeRobe<'tenue'> | undefined, cat: Catalogue): readonly string[] {
+/** L'arme `w` sous la forme que son métier lui donne (`arme` de la tenue `tenue`), tenue à deux mains si cette forme est lourde
+ *  (`maniementDeLaForme`) : une arme dont personne n'a choisi la forme, ou que sa seule classe a choisie (`classes`), si c'est une arme
+ *  simple, une arme de statbloc à la forme commune, ou une arme de même racine ; elle-même sinon. */
+function armeDuMetier(w: Weapon, tenue: LigneDeGardeRobe<'tenue'> | undefined, cat: Catalogue): Weapon {
   const libre = w.apparence === undefined || entreeDe('apparences', w.apparence, cat)?.classes !== undefined;
   const forme = libre ? entreeDe('apparences', tenue?.arme?.id, cat) : undefined, racine = forme?.shape?.id ?? forme?.id;
   const simple = w.shape?.id === entreeDe('trappings', 'arme-simple', cat)?.shape?.id && (w.trappingId === undefined || w.trappingId === 'arme-simple');
-  return forme && racine && (simple || w.shape?.id === racine) ? [...new Set([forme.id, racine])] : apparencesCandidates(w, cat);
+  if (!forme || !racine || !(simple || w.shape?.id === racine)) return w;
+  return { ...w, shape: { id: racine }, apparence: forme.id, ...(maniementDeLaForme(racine, cat) === 'lourde2m' ? { hands: 2 } : {}) };
 }
 
 /** Ce que porte `c`, ses armes au poing (`auPoing`) ou toutes rangées, `null` si son espèce n'a aucune race de rendu (#2993) : sa tête, ses armes tenues puis rangées,
@@ -224,19 +226,20 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
   const race = raceDeRendu(c, cat);
   if (!race) return null;
   const tete = ligneDeGardeRobe('tete', race.id, cat);
-  const lues = armesDuCombattant(c, cat);
-  const { tenues, rangees } = auPoing ? lues : { tenues: [], rangees: [...lues.tenues.map((t) => t.arme), ...lues.rangees] };
-  const armes = new Set([...tenues.map((t) => t.arme), ...rangees].flatMap((w) => (w.uid ? [w.uid] : [])));
-  const armures = armuresDuCombattant(c, armes, cat);
   const tenuesDeLaFaction: Readonly<Partial<Record<string, { id: string }>>> = entreeDe('factions', factionDe(c), cat)?.tenues ?? {};
   const dAuteur = apparenceDAuteur(c, cat), carriere = c.career ?? dAuteur.tenue;
   const tenue = ligneDeGardeRobe('tenue', c.appearance?.tenue ?? dAuteur.habit?.id ?? tenuesDeLaFaction[carriere ?? '']?.id, cat)
     ?? tenueDeLaCarriere(carriere, priestCult(c, cat), cat);
+  const duMetier = new Set<Weapon>();
+  const lues = armesDuCombattant({ ...c, weapons: c.weapons?.map((w) => { const arme = armeDuMetier(w, tenue, cat); if (arme !== w) duMetier.add(arme); return arme; }) }, cat);
+  const { tenues, rangees } = auPoing ? lues : { tenues: [], rangees: [...lues.tenues.map((t) => t.arme), ...lues.rangees] };
+  const armes = new Set([...tenues.map((t) => t.arme), ...rangees].flatMap((w) => (w.uid ? [w.uid] : [])));
+  const armures = armuresDuCombattant(c, armes, cat);
   /** Les formes des armes tenues que son métier a choisies : la même arme ne se range pas en plus sur lui. */
-  const duMetier: ReadonlySet<string | undefined> = new Set(tenues.flatMap(({ arme }) => { const racine = candidatsDeLArme(arme, tenue, cat).at(-1); return racine === arme.shape?.id ? [] : [racine]; }));
+  const formesDuMetier: ReadonlySet<string | undefined> = new Set(tenues.flatMap(({ arme }) => (duMetier.has(arme) ? [arme.shape?.id] : [])));
   const objets: ObjetPorte[] = [
-    ...tenues.filter(({ arme }) => estUneVraieArme(arme)).map(({ arme, hand, mains }) => ({ nom: arme.trappingId ?? arme.label, trappingId: arme.trappingId, candidats: candidatsDeLArme(arme, tenue, cat), prise: hand, mains, ...saTeinte(arme, cat) })),
-    ...rangees.filter((w) => estUneVraieArme(w) && !duMetier.has(w.shape?.id)).map((w) => ({ nom: w.trappingId ?? w.label, trappingId: w.trappingId, candidats: candidatsDeLArme(w, tenue, cat), mains: weaponHands(w, undefined, cat), ...rangementDerive(w, cat), ...saTeinte(w, cat) })),
+    ...tenues.filter(({ arme }) => estUneVraieArme(arme)).map(({ arme, hand, mains }) => ({ nom: arme.trappingId ?? arme.label, trappingId: arme.trappingId, candidats: apparencesCandidates(arme, cat), prise: hand, mains, ...saTeinte(arme, cat) })),
+    ...rangees.filter((w) => estUneVraieArme(w) && !formesDuMetier.has(w.shape?.id)).map((x) => armeDuMetier(x, tenue, cat)).map((w) => ({ nom: w.trappingId ?? w.label, trappingId: w.trappingId, candidats: apparencesCandidates(w, cat), mains: weaponHands(w, undefined, cat), ...rangementDerive(w, cat), ...saTeinte(w, cat) })),
     ...(c.items ?? [])
       .filter((i) => i.equipped && i.kind !== 'armor' && !armes.has(i.uid) && i.trappingId !== undefined && piecesDeLObjet(i.trappingId, undefined, cat).length > 0)
       .map((i) => ({ nom: i.trappingId!, trappingId: i.trappingId, candidats: [], ...saTeinte(i, cat) })),
