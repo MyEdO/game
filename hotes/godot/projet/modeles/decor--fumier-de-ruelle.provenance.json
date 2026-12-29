@@ -1,0 +1,13 @@
+{
+  "model": "decor--fumier-de-ruelle.glb",
+  "model_sha256": "fc96085e2f90fca937cb5ae699d14414b1d4f896e93289e6dc776aad8b4df2a7",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

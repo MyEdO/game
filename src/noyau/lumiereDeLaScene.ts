@@ -103,8 +103,8 @@ function sourceDeLaScene(scene: Scene, s: LightSource, cat: Catalogue = catalogu
 export const sourcesPoseesDeLaScene = (scene: Scene, cat: Catalogue = catalogueDuProcessus()): SourceDeLumiere[] =>
   mapLights(scene, cat).map((s) => sourceDeLaScene(scene, s, cat));
 
-/** La portée (m) d'un feu du bâti, celle du décor de même feu : `lampadaire`, `brasero`. */
-const PORTEE_DU_FEU_M: Readonly<Record<FeuDuBati['ton'], number>> = { lanterne: 20, flamme: 8 };
+/** La portée (m) d'un feu du bâti, celle du décor de même feu : `lampadaire`, `brasero`, `chandelier`. */
+const PORTEE_DU_FEU_M: Readonly<Record<FeuDuBati['ton'], number>> = { lanterne: 20, flamme: 8, chandelle: 10 };
 
 /** La source du feu `feu` du bâti, une case faisant `mpc` mètres. */
 export function sourceDuBati({ ton, foyer: [x, y, z] }: { ton: FeuDuBati['ton']; foyer: Readonly<PointDeBati> }, mpc: number, cat: Catalogue = catalogueDuProcessus()): SourceDeLumiere {

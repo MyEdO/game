@@ -1,0 +1,41 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "bassin-aux-nenuphars"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "pierre",
+      "palette": "corps",
+      "matiere": "prop--albatre"
+    },
+    {
+      "nom": "eau",
+      "palette": "vitre",
+      "matiere": "prop--eau-dormante"
+    },
+    {
+      "nom": "vegetal",
+      "palette": "vegetal",
+      "matiere": "prop--feuillage"
+    },
+    {
+      "nom": "blanc",
+      "palette": "vet2",
+      "matiere": "prop--petale"
+    },
+    {
+      "nom": "jaune",
+      "palette": "cuir",
+      "matiere": "prop--petale-jaune"
+    }
+  ],
+  "glb": {
+    "sha256": "ad607d796cd5eaa827d4425635c0c5a5ebb3adacff2188bd049b3d74cc08c476",
+    "octets": 133912
+  }
+}

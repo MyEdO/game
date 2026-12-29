@@ -10,7 +10,17 @@ import { sceneDuRegistre } from './monde/registreDesScenes';
 import { rectJouable, startOf, type Scene, type SceneEntity } from './monde/scene';
 import { memoByRefDeps } from './monde/sceneMemo';
 import { entityBlockedAt } from './monde/sceneRules';
-import { lieuDeLaScene, lieuDuGroupe, otherEnd, routesCliquables, type EtatDuLieuDuGroupe, type MapPlace } from './worldMap';
+import {
+  lieuDeLaScene,
+  lieuDuGroupe,
+  otherEnd,
+  routeEnMer,
+  routesCliquables,
+  SERVICE_CITE,
+  type EtatDuLieuDuGroupe,
+  type MapPlace,
+  type MapRoute,
+} from './worldMap';
 import { catalogueDu } from '../engine/catalogueDu';
 import { chebyshev } from '../engine/grid';
 import { DIR8_DELTA } from '../geometry/dir8';
@@ -35,11 +45,15 @@ const ENTRE_DEUX_SORTIES = 4;
 
 const sortiesParScene = memoByRefDeps<Scene, SortieDeLaScene[]>();
 
+/** Un voisin du lieu, et la route qui y mène. */
+interface Voisin { lieu: MapPlace; route: MapRoute }
+
 /** Les sorties de la scène `scene` du lieu `ici` vers ses `voisins`, dans leur ordre : pour chacun, la case de la zone
- *  jouable que le départ de la scène atteint à pied, la plus avancée dans sa direction sur la carte (le nord vers y 0,
- *  l'ouest vers x 0), à l'écart des sorties déjà posées. */
-function sortiesVers(scene: Scene, ici: MapPlace, voisins: readonly MapPlace[], cat: Catalogue): SortieDeLaScene[] {
-  return sortiesParScene(scene, [ici, cat, ...voisins], () => {
+ *  jouable que le départ de la scène atteint à pied, à l'écart des sorties déjà posées : au plus près du quai
+ *  (l'établissement `port` de la scène) par une route de mer, sinon la plus avancée dans sa direction sur la carte (le
+ *  nord vers y 0, l'ouest vers x 0). */
+function sortiesVers(scene: Scene, ici: MapPlace, voisins: readonly Voisin[], cat: Catalogue): SortieDeLaScene[] {
+  return sortiesParScene(scene, [ici, cat, ...voisins.flatMap((v) => [v.lieu, v.route])], () => {
     const depart = startOf(scene);
     if (!depart) return [];
     const { x, y, w, h } = rectJouable(scene);
@@ -50,11 +64,12 @@ function sortiesVers(scene: Scene, ici: MapPlace, voisins: readonly MapPlace[], 
       const chemin = chemins.vers(c);
       return chemin ? [{ c, chemin, gene: Object.values(DIR8_DELTA).filter((d) => entityBlockedAt(scene, c.x + d.gx, c.y + d.gy, z, cat)).length }] : [];
     });
+    const quai = scene.entities.find((e) => 'etablissement' in e && e.etablissement?.id === SERVICE_CITE.port)?.pos;
     const posees: SortieDeLaScene[] = [];
-    for (const { id, pos } of voisins) {
+    for (const { lieu: { id, pos }, route } of voisins) {
       const [dx, dy] = [pos.x - ici.pos.x, pos.y - ici.pos.y];
       const loin = Math.hypot(dx, dy) || 1;
-      const vaut = ({ c, gene }: typeof atteintes[number]) => ((c.x - cx) * dx + (c.y - cy) * dy - ECART_A_LA_DIRECTION * Math.abs((c.x - cx) * dy - (c.y - cy) * dx)) / loin - ENCOMBREMENT * gene;
+      const vaut = ({ c, gene }: typeof atteintes[number]) => (quai && routeEnMer(route, cat) ? -Math.hypot(c.x - quai.x, c.y - quai.y) : ((c.x - cx) * dx + (c.y - cy) * dy - ECART_A_LA_DIRECTION * Math.abs((c.x - cx) * dy - (c.y - cy) * dx)) / loin - ENCOMBREMENT * gene);
       const libres = atteintes.filter(({ c }) => posees.every((p) => chebyshev(p.pos, c) >= ENTRE_DEUX_SORTIES));
       if (!libres.length) continue;
       const { chemin } = libres.reduce((a, b) => (vaut(b) > vaut(a) ? b : a));
@@ -69,8 +84,12 @@ function sortiesVers(scene: Scene, ici: MapPlace, voisins: readonly MapPlace[], 
 function sortiesDuLieuDansSaScene(s: EtatDesSorties, ici: MapPlace, scene: Scene): SortieDeLaScene[] {
   if (!scene.zoneJouable || !s.worldMap) return [];
   const { places } = s.worldMap;
-  const voisins = new Set(routesCliquables(s.worldMap, ici.id, conditionCtxDe(s)).map(({ route }) => otherEnd(route, ici.id)));
-  return sortiesVers(scene, ici, places.filter((p) => voisins.has(p.id)), catalogueDu(s));
+  const cat = catalogueDu(s);
+  const routes = routesCliquables(s.worldMap, ici.id, conditionCtxDe(s)).map(({ route }) => route).sort((a, b) => Number(routeEnMer(a, cat)) - Number(routeEnMer(b, cat)));
+  return sortiesVers(scene, ici, places.flatMap((lieu): Voisin[] => {
+    const route = routes.find((r) => otherEnd(r, ici.id) === lieu.id);
+    return route ? [{ lieu, route }] : [];
+  }), cat);
 }
 
 /** L'établissement du lieu `ici` dont la scène `scene` est l'intérieur (`PlaceService.scene`) ; `undefined` si elle ne

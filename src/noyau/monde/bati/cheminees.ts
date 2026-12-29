@@ -68,6 +68,9 @@ function atre(a: AtelierDeBati, f: FoyerDuBati, hauteur: number) {
 /** La hauteur (m) de la hotte qui serre dans sa gaine la fumée d'un foyer posé, et ce qu'elle laisse sous le plafond. */
 const HOTTE_M = 1.3, SOUS_PLAFOND_M = 0.4;
 
+/** Ce qu'un foyer dresse toujours au-dessus du sol (m), où que monte son conduit. */
+const PIED_DU_FOYER_M = 0.5;
+
 function trajet(s: Souche, f: FoyerDuBati, story: number, redresser = false) {
   const { emprise, x, z, largeur } = f;
   const g = dimensionsDeGaine(f);
@@ -135,6 +138,10 @@ function macon(a: AtelierDeBati, x: number, z: number) {
 
 /** Du centre d'un foyer au mur de pierre qui prend sa fumée, au plus. */
 const PORTEE_DE_LA_HOTTE_M = 2;
+/** L'écart (m) de deux foyers sous lequel une souche les sert tous deux. */
+const FOYERS_VOISINS_M = 2.5;
+/** Ce que le conduit d'une souche partagée court en travers, au plus, par mètre qu'il monte, avant que chaque groupe de foyers ne prenne la sienne. */
+const PENTE_PARTAGEE = 4;
 /** Le mur d'une forteresse, de sa rive à son parement intérieur. */
 const PAREMENT_M = 0.45;
 
@@ -198,6 +205,17 @@ const milieuDesFoyers = (foyers: readonly FoyerDuBati[]): FoyerDuBati => ({
   z: foyers.reduce((t, f) => t + f.z, 0) / foyers.length,
 });
 
+/** Les `foyers` d'une maison, réunis de proche en proche : ceux que `FOYERS_VOISINS_M` sépare au plus partagent une souche. */
+function foyersVoisins(foyers: readonly FoyerDuBati[]): FoyerDuBati[][] {
+  const groupes: FoyerDuBati[][] = [];
+  for (const f of foyers) {
+    const touches = groupes.filter((g) => g.some((o) => Math.hypot(o.x - f.x, o.z - f.z) <= FOYERS_VOISINS_M));
+    for (const g of touches) groupes.splice(groupes.indexOf(g), 1);
+    groupes.push([...touches.flat(), f]);
+  }
+  return groupes;
+}
+
 function* positions(s: Souche, plan: Emprise3, aFuir?: Point, foyer?: FoyerDuBati) {
   if (!foyer) yield s;
   const mur = plan.anneau.map(([x, y]) => ({ x, y }));
@@ -254,6 +272,8 @@ export function poserLesCheminees(scene: Scene, decors: DecorsDuBati, souches: S
   const planDe = new Map(interieurs.flatMap((plan) => plan.planchers.flatMap((c) => c.emprise ? [[c.emprise, plan] as const] : [])));
   const emprises = new Map(scene.emprises?.map((e) => [e.id, e])), reliees = new Set<string>();
   const acces = new Map(interieurs.map((plan) => [plan, accesAuxVolees(plan, portes)]));
+  const ajoutees: Souche[] = [];
+  const poser = (emprise: string, { pieces: dessinees, fumee }: ReturnType<Souche['dessiner']>) => { pieces.push(...dessinees); cheminees.push({ emprise, bouche: fumee }); };
   for (const [indice, initiale] of souches.entries()) {
     const id = initiale.emprise, { story } = emprises.get(id)!.batisseur as MaisonMarchande, plan = plans.get(id)!, vis = parMaison.get(id), interieur = planDe.get(id);
     const dedans: DedansDeMaison = { vis, plan: interieur, tourelles: escaliers.filter((e) => e.emprise === id && e.baseM !== undefined) };
@@ -261,27 +281,44 @@ export function poserLesCheminees(scene: Scene, decors: DecorsDuBati, souches: S
     const libre: typeof degage = (conduits) => degage(conduits) && (passage?.(conduits) ?? true);
     const comble = (vis?.comble ?? interieur?.volees.some((v) => v.haut === plan.h)) ? combleHabitable(emprises.get(id)!, scene) : undefined;
     const proche = interieur?.volees.map((v) => boutsDeVolee(v).pied)[0], aFuir = vis ? { x: vis.x, y: vis.z } : proche;
+    /** Les foyers dont le pied, d'une souche à l'autre, tient dans la maison. */
+    const pieds = new Map<string, boolean>();
+    const tientAuSol = ({ x, z, a, largeur, contour }: FoyerDuBati) => {
+      const cle = `${x},${z},${a},${largeur}`;
+      let tient = pieds.get(cle);
+      if (tient === undefined) pieds.set(cle, tient = libre([{ emprise: id, contour, bas: 0, haut: PIED_DU_FOYER_M }]));
+      return tient;
+    };
     let assemblage: ReturnType<Souche['dessiner']> | undefined;
     const siens = reliees.has(id) ? [] : foyers.map(({ contour, departM }) => foyerDeDecor(id, contour, departM)).filter((f) => dansLeContour({ x: f.x, y: f.z }, mur));
-    if (siens.length) for (const s of positions(initiale, plan, undefined, milieuDesFoyers(siens))) {
-      const chemins = siens.map((f) => trajet(s, f, story));
-      if (chemins.some((c) => c.depart < c.hotte) || !libre(chemins.flatMap((c) => c.conduits))) continue;
-      const dessin = s.dessiner();
-      if (initiale.horsDesTours && !initiale.horsDesTours(dessin.pieces)) continue;
-      souches[indice] = s;
-      reliees.add(id);
-      for (const chemin of chemins) {
-        raccorder(atelier, chemin);
-        conduits.push(...chemin.conduits);
+    /** Relie `lies` à une seule souche par des conduits qui courent au plus de `pente`, et lui donne le rang de la première ou l'ajoute aux autres. */
+    const relier = (lies: readonly FoyerDuBati[], pente = Infinity) => {
+      for (const s of positions(initiale, plan, undefined, milieuDesFoyers(lies))) {
+        const chemins = lies.map((f) => trajet(s, f, story));
+        if (chemins.some((c) => c.depart < c.hotte || c.rapport > pente) || !libre(chemins.flatMap((c) => c.conduits))) continue;
+        const dessin = s.dessiner();
+        if (initiale.horsDesTours && !initiale.horsDesTours(dessin.pieces)) continue;
+        if (assemblage) { ajoutees.push(s); poser(id, dessin); }
+        else { souches[indice] = s; assemblage = dessin; }
+        reliees.add(id);
+        for (const chemin of chemins) {
+          raccorder(atelier, chemin);
+          conduits.push(...chemin.conduits);
+        }
+        return true;
       }
-      assemblage = dessin;
-      break;
+      return false;
+    };
+    if (siens.length) {
+      const groupes = foyersVoisins(siens);
+      if (groupes.length === 1 || !relier(siens, PENTE_PARTAGEE)) for (const g of groupes) relier(g);
     }
     else for (const s of positions(initiale, plan, aFuir)) {
       const sommet = { emprise: id, contour: contourDuFoyer(...s.centre, s.a, s.w, s.d), bas: s.low, haut: s.high };
       if (!libre([sommet])) continue;
       let retenu: ReturnType<typeof trajet> | undefined;
       implantationCheminee(s, rez, portes, dedans, obstacles, comble, (f) => {
+        if (!tientAuSol(f)) return false;
         const chemin = trajet(s, f, story);
         if (!libre(chemin.conduits)) return false;
         retenu = chemin;
@@ -301,9 +338,9 @@ export function poserLesCheminees(scene: Scene, decors: DecorsDuBati, souches: S
       assemblage = initiale.dessiner();
       if (initiale.horsDesTours && !initiale.horsDesTours(assemblage.pieces)) continue;
     }
-    pieces.push(...assemblage.pieces);
-    cheminees.push({ emprise: id, bouche: assemblage.fumee });
+    poser(id, assemblage);
   }
+  souches.push(...ajoutees);
   for (const { id, batisseur } of scene.emprises ?? []) {
     if (batisseur?.type !== 'maisonMarchande' || appareilDe(batisseur.genre) !== 'stone' || reliees.has(id)) continue;
     const plan = plans.get(id)!;

@@ -1,0 +1,13 @@
+{
+  "model": "decor--fauteuil-de-hellin.glb",
+  "model_sha256": "e7963aa613ee804ae69c8db4281b8cc07f00974f877b8f1a0e2427fcda09f65e",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

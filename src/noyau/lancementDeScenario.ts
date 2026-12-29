@@ -11,12 +11,13 @@ import type { Combatant } from '../engine/types';
 import type { MassBattleSpec } from '../engine/massBattle';
 import type { Money } from '../engine/money';
 import type { Scene } from './monde/scene';
-import { quaiDuGroupe, type WorldMap } from './worldMap';
+import type { WorldMap } from './worldMap';
+import { prendreLaMer } from './navireDeCampagne';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { CampaignDoc, CampaignVessel } from './etat';
 import type { Get, Set } from './flowTypes';
-import { conditionCtxDe, creditBourse } from './bourseFlow';
+import { creditBourse } from './bourseFlow';
 import { jaugesNeuves } from '../engine/jauges';
 import { exigerUnProjetJouable } from './validateScene';
 import { refusDeLancerLeCombat } from './effets/refus';
@@ -40,7 +41,7 @@ export interface ContenuDeScenario {
   /** Bataille de masse (ADE II 08) : amorce le sous-système de Puissance de Bataille après le chargement
    *  de la scène (les Scènes de combat démarrent les rencontres de cette scène). */
   massBattle?: MassBattleSpec;
-  /** Navire de campagne (MDG 13-15) posé au lancement, APRÈS le reset de scène (comme la bourse) ; son quai suit le lieu du groupe (`quaiDuGroupe`). */
+  /** Navire de campagne (MDG 13-15) posé au lancement, APRÈS le reset de scène (comme la bourse) ; son quai suit le lieu du groupe (`prendreLaMer`). */
   vessel?: Omit<CampaignVessel, 'escale' | 'uid' | 'jauges'>;
 }
 
@@ -106,13 +107,12 @@ export function demarrerLeLancement(get: Get, set: Set, l: LancementDeScenario):
   if (l.bourse && lead) creditBourse(get, set, lead.id, l.bourse);
   // Les jauges et les vivres de la cale partent du lancement. MDG 14 l.143, l.238
   const { gameTime: now, catalogue } = get();
-  if (l.vessel) set({ vessel: {
+  if (l.vessel) prendreLaMer(get, set, {
     ...l.vessel,
     uid: get().forgerUnId('navire'),
     jauges: jaugesNeuves('navire', now, catalogue),
     ...(l.vessel.provisions ? { provisions: l.vessel.provisions.map((lot) => ({ ...lot, entre: now })) } : {}),
-    ...quaiDuGroupe(get(), l.vessel, conditionCtxDe(get()), catalogue),
-  } });
+  });
   if (l.combatDirect) get().lancerLeCombat(l.combatDirect);
   if (l.semainesDInterlude) get().ouvrirLInterlude(l.semainesDInterlude);
   if (l.massBattle) get().amorcerLaBataille(l.massBattle);

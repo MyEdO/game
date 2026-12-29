@@ -32,6 +32,7 @@ const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fic
   { racine: 'declenche', champ: /^\.passive\[\d+\]\.flow[.[]/ },
   { racine: 'declenche', champ: /^\.selonLObjet\[\d+\]\.capabilities\.projection\.effects[.[]/, fichier: 'qualities.json' },
   { racine: 'declenche', champ: /^\.aLEcheance[.[]/, fichier: 'etats.json' },
+  { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.aLaMort[.[]/, fichier: 'maladies.json' },
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.(effects|testDesDegats)[.[]/, fichier: 'breath-types.json' },
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.(gueuleDeBois|entries\[\d+\]\.ops\[\d+\]\.flow)[.[]/, fichier: 'drunkenness.json' },
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.entries\[\d+\]\.ops\[\d+\]\.(flow|perRound)[.[]/, fichier: 'miscast.json' },

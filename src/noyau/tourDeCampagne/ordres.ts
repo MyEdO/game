@@ -6,7 +6,18 @@ import type { RaisonDuRefus } from '../../engine/journal';
 import type { WorldMap, MapRoute } from '../worldMap';
 import { noeudDe } from '../../engine/factions';
 import { compagnieParId, effectifDeLaCompagnie } from '../compagnies';
-import { arcsDesRoutes, distancesDepuis, enVille, lieuDuGroupe, otherEnd, placeById, routesCliquables, routesConnues, estHabite } from '../worldMap';
+import {
+  arcsDesRoutes,
+  distancesDepuis,
+  enVille,
+  lieuDuGroupe,
+  otherEnd,
+  placeById,
+  routeEnMer,
+  routesCliquables,
+  routesConnues,
+  estHabite,
+} from '../worldMap';
 import { retenueAuTravail, travailOffert } from '../travailDesCompagnies';
 import { conditionCtxDe } from '../bourseFlow';
 import { maxHoursPerDay } from '../travelFlow';
@@ -24,7 +35,6 @@ import { accueille, campDe, lieuxAPortee, seParcourt } from '../camps';
 import { peutAssaillir } from '../placeAssiegee';
 import { refusSansPisteur, seSuit } from '../pistage';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { procedureDeLaVoie } from '../../engine/coque';
 import type { OrdreDeCampagne, TrajetDuTour } from './etat';
 import type { OrdreDuCamp } from './marche';
 import { cheminVers } from './conduite';
@@ -90,7 +100,7 @@ export function marchesAnnoncees(s: Jeu): Record<IdDeCompagnie, MarcheDuTour | u
 /** La route `route` se guette-t-elle : une route de terre, hors d'une ville (`enVille`). Valeur maison du tour. PUR.
  *  DSLF 099 l.7 */
 export const seGuette = (s: Jeu & Partial<CatalogueDeLaPartie>, route: MapRoute): boolean =>
-  procedureDeLaVoie(route.voie?.id, catalogueDu(s)) !== 'mer' && !!route.modes?.some((m) => m === 'pied') && !enVille(s.worldMap, { route: route.id }, catalogueDu(s));
+  !routeEnMer(route, catalogueDu(s)) && !!route.modes?.some((m) => m === 'pied') && !enVille(s.worldMap, { route: route.id }, catalogueDu(s));
 
 type OrdreDApproche = Extract<OrdreDeCampagne, { verbe: Approche }>;
 export const estUneApproche = (ordre: OrdreDeCampagne): ordre is OrdreDApproche => (APPROCHES as readonly string[]).includes(ordre.verbe);

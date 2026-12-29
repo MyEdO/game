@@ -12,6 +12,7 @@ import { choisirSansJoueur } from '../../src/hote/rencontre';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { appelDuGeste } from '../../src/hote/elements';
 import type { Geste } from '../../src/hote/geste';
+import { gesteDuDestin } from '../../src/hote/geste.testkit';
 import { fenetreDuJeu } from '../../src/noyau';
 import { contenu as contenuDuCommun } from '../../src/scenes/fixtures/contenuDuCommun';
 
@@ -89,7 +90,7 @@ export function fermerLesFenetres(r: PartieRejouee): void {
     const tenue = fenetreDuJeu(e);
     if (!tenue) return;
     if (e.pendingFateSave && tenue.cle === 'destin') {
-      jouerUnGeste(r, { type: 'fenetreChoisir', args: ['destin', 'issue', e.pendingFateSave.source === 'avantLesDegats' ? 'eviter' : 'survivre'] });
+      jouerUnGeste(r, gesteDuDestin(e.pendingFateSave));
       continue;
     }
     const gestes = fenetreADessiner(e)?.gestes ?? [];

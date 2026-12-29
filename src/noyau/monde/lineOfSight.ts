@@ -242,10 +242,10 @@ function couvertDesAretes(scene: Scene, de: Corps, vers: Corps, valeur: (seg: Wa
  *  du regard d'un corps à l'autre. */
 export function couvertDuCoup(scene: Scene, attaquant: Corps, cible: Corps, cat: Catalogue = catalogueDuProcessus()): CoverClass {
   if (scene.deplacement === 'libre') return lineOfSightCover(scene, attaquant.pos, pointDeVueDe(cible, cible.pos), [], SANS_VOILE, cat).cover;
-  const croisee = couvertDepuisDifficulte(regle('combat-croisee-melee-difficulte', cat));
+  const croisee = () => couvertDepuisDifficulte(regle('combat-croisee-melee-difficulte', cat));
   return worst(
-    couvertDArete(scene, attaquant, cible, () => croisee, cat),
-    couvertDesAretes(scene, cible, attaquant, (seg) => (croiseeOuverte(seg) ? croisee : 'none'), cat),
+    couvertDArete(scene, attaquant, cible, croisee, cat),
+    couvertDesAretes(scene, cible, attaquant, (seg) => (croiseeOuverte(seg) ? croisee() : 'none'), cat),
   );
 }
 

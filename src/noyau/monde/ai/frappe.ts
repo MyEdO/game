@@ -12,14 +12,19 @@ import { distancesDeMarcheVers, manhattan, Pt, tileKey, tileFromKey, type Distan
 import { distanceDeContact } from '../footprint';
 import { distanceDeCombat } from '../lineOfSight';
 import { occupants } from '../combatGeometry';
-import { combatGeomOfList, corpsQuiPorte, sourcesDeMonture } from '../../mount';
+import {
+  combatGeomOfList,
+  corpsQuiPorte,
+  sourcesDeMonture,
+  mountedAttackMods,
+} from '../../mount';
 import { surnombreDeLAttaque } from '../../combat/surnombre';
 import { foyersDeLaCoque, gestesDExtinction, intensiteDuFoyer } from '../../../engine/feuDeCoque';
 import { shipOfCrew } from '../shipPostes';
 import type { TrappingResolver } from '../../../data/schemas/trappings.types';
 import { expectedDamage, tirEgareAttendu } from '../aiSpellValue';
 import type { AttackEnv } from '../../combat/environnement';
-import { finite, type OptionsDeLaFrappe } from '../chanceDeToucher';
+import { blessuresDeLIncident, finite, type OptionsDeLaFrappe } from '../chanceDeToucher';
 import { findTrappingById } from '../../../data';
 import { inattaquable } from '../../../engine/conditions';
 import { detourneDe, reachTiles } from '../../../engine/engagement';
@@ -134,29 +139,34 @@ export interface ContexteDeLaFrappe {
   environ?: (attaquant: Combatant, cible: Combatant, arme: Weapon) => AttackEnv;
 }
 /** Les modificateurs que lit l'estimation de la frappe d'`arme` de `attaquant` sur `cible` : au tir à `tir.dist` cases, sinon
- *  en mêlée, Surnombre compris (LDB 14 l.110) ; ce que sa monture donne à l'attaquant (CRB 032 l.55). */
+ *  en mêlée, Surnombre compris (LDB 14 l.110) ; ce que sa monture donne à l'attaquant (CRB 032 l.55), et d'attaquer porté ou
+ *  de viser qui l'est (`mountedAttackMods`). */
 export function optionsDeLaFrappe(ctx: ContexteDeLaFrappe, attaquant: Combatant, cible: Combatant, arme: Weapon, tir?: { dist: number }, cat: Catalogue = catalogueDuProcessus()): OptionsDeLaFrappe {
-  return optionsSous(ctx, ctx.environ?.(attaquant, cible, arme), attaquant, cible, tir, cat);
+  return optionsSous(ctx, ctx.environ?.(attaquant, cible, arme), attaquant, cible, arme, tir, cat);
 }
-function optionsSous(ctx: ContexteDeLaFrappe, environ: AttackEnv | undefined, attaquant: Combatant, cible: Combatant, tir: { dist: number } | undefined, cat: Catalogue): OptionsDeLaFrappe {
+function optionsSous(ctx: ContexteDeLaFrappe, environ: AttackEnv | undefined, attaquant: Combatant, cible: Combatant, arme: Weapon, tir: { dist: number } | undefined, cat: Catalogue): OptionsDeLaFrappe {
   const monture = sourcesDeMonture(ctx.combattants, attaquant);
-  if (tir) return { kind: 'distance', monture, env: environ?.env, distanceTiles: tir.dist, metresPerTile: sceneMetresPerTile(ctx.scene), resolveTrapping: ctx.resolveTrapping };
+  const porte = environ ? [] : mountedAttackMods({ combatants: [...ctx.combattants] }, attaquant, cible, arme, cat);
+  if (tir) return { kind: 'distance', monture, env: environ?.env ?? porte, distanceTiles: tir.dist, metresPerTile: sceneMetresPerTile(ctx.scene), resolveTrapping: ctx.resolveTrapping };
   if (environ) return { kind: 'melee', monture, env: environ.env, flankRear: environ.flankRear };
   const mod = surnombreDeLAttaque(ctx.scene, ctx.combattants, attaquant, cible, cat);
-  return { kind: 'melee', monture, env: mod ? [mod] : undefined };
+  return { kind: 'melee', monture, env: mod ? [mod, ...porte] : porte };
 }
 /** Les Blessures espérées de la frappe d'`arme` de `attaquant` sur `cible` (`expectedDamage`, `optionsDeLaFrappe`), le tir égaré
  *  dans la mêlée compté (`tirEgareAttendu`) ; aucune si le coup ne part pas (`AttackEnv.blocked`).
  *  L'estimation de la frappe que porte l'IA, à sa décision, à sa Frénésie et à la 2ᵉ frappe que joue la machine ;
- *  `gratuite` : celle d'une attaque gratuite ou supplémentaire ; `nue` : celles de la cible seule, sans les effets à la touche. */
+ *  `gratuite` : celle d'une attaque gratuite ou supplémentaire ; `nue` : celles de la cible seule, sans les effets à la touche.
+ *  Un tir en retranche ce que ses Incidents coûtent au tireur (`blessuresDeLIncident`). LDB 14 l.34 */
 export function degatsDeLaFrappe(ctx: ContexteDeLaFrappe, attaquant: Combatant, cible: Combatant, arme: Weapon, tir?: { dist: number }, cat: Catalogue = catalogueDuProcessus(), gratuite?: true, nue?: true): number {
   const environ = ctx.environ?.(attaquant, cible, arme);
   if (environ?.blocked) return 0;
-  const options = { ...optionsSous(ctx, environ, attaquant, cible, tir, cat), gratuite, nue };
-  const egare = !nue && environ?.tirDansLaMelee ? tirEgareAttendu(attaquant, cible, arme, options, environ.tirDansLaMelee, cat) : 0;
-  return finite(expectedDamage(attaquant, cible, arme, options, cat), 0) + finite(egare, 0);
+  const options = { ...optionsSous(ctx, environ, attaquant, cible, arme, tir, cat), gratuite, nue };
+  const blessures = finite(expectedDamage(attaquant, cible, arme, options, cat), 0);
+  if (nue) return blessures;
+  const egare = environ?.tirDansLaMelee ? tirEgareAttendu(attaquant, cible, arme, options, environ.tirDansLaMelee, cat) : 0;
+  return blessures + finite(egare, 0) - blessuresDeLIncident(attaquant, cible, arme, options, cat);
 }
-/** Le tir d'`arme` sur `cible` à `dist` cases risque-t-il surtout ceux de `tireur` ? Choix d'IA, aucune règle ne l'interdit.
+/** Le tir d'`arme` sur `cible` à `dist` cases coûte-t-il aux siens, lui compris, plus qu'il ne promet ? Choix d'IA, aucune règle ne l'interdit.
  *  MyEdO/game#4906 */
 export const tirRetenu = (ctx: ContexteDeLaFrappe, tireur: Combatant, cible: Combatant, arme: Weapon, dist: number, cat: Catalogue): boolean =>
   degatsDeLaFrappe(ctx, tireur, cible, arme, { dist }, cat) < 0;

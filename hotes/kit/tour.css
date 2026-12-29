@@ -131,7 +131,7 @@
 #etat .pas{margin-top:5px}
 #etat .tiers{grid-column:1 / 3;display:flex;align-items:center;gap:16px;height:34px}
 #etat .en-reserve{color:var(--ivoire-doux)}
-#barre #gestes>.defile{position:relative;height:100%}
+#barre #gestes>.defile{position:relative;width:100%;height:100%}
 #barre .place>.plaque{width:100%}
 #barre #gestes .plaque.geste svg{flex:none}
 #barre .outil{width:100%;flex-direction:column;gap:3px}

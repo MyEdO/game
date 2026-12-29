@@ -1,0 +1,13 @@
+{
+  "model": "decor--table-de-rebut.glb",
+  "model_sha256": "91ca08bd6de0a7feb5ef7c46740b194f9275078ef53d771a4686fb0f47012d6a",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

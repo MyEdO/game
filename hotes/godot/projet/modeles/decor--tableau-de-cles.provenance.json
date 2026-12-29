@@ -1,0 +1,13 @@
+{
+  "model": "decor--tableau-de-cles.glb",
+  "model_sha256": "5dedb0f01d71af432c90ed4b52303e3391558bd8acba5407f3425ad6d7e9489b",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -115,7 +115,8 @@ import {
   joursDeMer,
 } from './traversee';
 import { mDeCroisiere } from './croisiere';
-import { navireDeLaCoque, consumeCrewProvisions, aCoule, cloreLeNaufrage } from './coque';
+import { beginShipwreck } from '../shipwreck';
+import { navireDeLaCoque, consumeCrewProvisions, aCoule } from './coque';
 import { reglerLesFacteursDuBord, etapesDeLaMeteo, seaDayAllRoutine } from './meteo';
 import {
   PALIER_RAPIDE,
@@ -434,7 +435,7 @@ export function runSeaDay(get: Get, set: Set): void {
   // séquence qu'un de ses appliers a ouverte) : l'arbitre la montre, sa clôture la reprend, rien à faire —
   // `reprendreLeVoyage` (couture d'événement) ne ré-entre dans AUCUNE FSM (#275 Ronde 2 cran 3, Décision c ; #4006).
   if (!plan?.sea || plan.interrupted || get().pendingCascade || sequenceDeMerParquee(get())) return;
-  if (aCoule(get())) return cloreLeNaufrage(get, set);
+  if (aCoule(get())) return beginShipwreck(get, set);
   const sea = plan.sea;
   if (sea.tempsEnMer) { continuerLeTempsEnMer(get, set); return; }
   // VOYAGE RAPIDE (MDG 15 l.21-37) : ce plan ne déroule JAMAIS la journée par étape — le palier
@@ -495,7 +496,7 @@ export function applySeaProgress(get: Get, set: Set, progressionDR: number, caus
   const miles = Math.round(seaMilesPerDay(eff.m, regle('mer-voguer-de-nuit', cat), progressionDR, cat));
   // `effMToday` PERSISTE le M effectif qui a servi à CETTE Progression, pour que le Test de survitesse (#443)
   // le lise sans le recalculer après coup.
-  patchSea(get, set, { milesToday: miles, effMToday: eff.m, modeToday: eff.propulsion.propulsion.id, causeDuJour: { cause } });
+  patchSea(get, set, { milesToday: miles, effMToday: eff.m, modeToday: eff.propulsion.propulsion.id, causeDuJour: { cause: cause === 'test' && eff.propulsion.remorque ? 'remorque' : cause } });
 }
 
 /** Lignes de conclusion d'une séquence RÉSOLUE D'OFFICE (aucune fenêtre ne les a montrées) : celles des
@@ -520,7 +521,7 @@ function lignesResolues(steps: readonly CascadeStep[]): EntreeDuJournal[] {
  */
 export function continueSeaDayAfterCascade(get: Get, set: Set): void {
   if (!get().travelPlan?.sea) return;
-  if (aCoule(get())) return cloreLeNaufrage(get, set);
+  if (aCoule(get())) return beginShipwreck(get, set);
 
   // MDG 15 l.144, l.148
   const avant = comptePorteursDeSuite(get());
@@ -657,7 +658,7 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
   const plan = get().travelPlan;
   if (!plan?.sea) return;
   if (doneSteps) noteSeaLine(get, set, lignesResolues(doneSteps));
-  if (aCoule(get())) return cloreLeNaufrage(get, set);
+  if (aCoule(get())) return beginShipwreck(get, set);
   // RELU APRÈS la reprise ci-dessus : `plan` a été capturé AVANT, et son `sea.lines` n'aurait pas
   // porté les conclusions de la fenêtre qui vient de se clore — le recap du jour les perdait.
   const sea = get().travelPlan!.sea!;

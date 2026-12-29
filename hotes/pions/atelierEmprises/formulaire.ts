@@ -14,7 +14,7 @@ const auCentieme = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 });
 /** Les éléments du formulaire de `e` sous les seules branches `branches`. */
 const elementsDe = (atelier: Atelier, e: Emprise, branches: (offerts: string[]) => string[]): ElementDuFormulaire[] =>
   elementsDuTrace(e.id, atelier.options.formulaire.formulaireDEmprise(e, atelier.options.catalogue, atelier.repere.metresPerTile), branches);
-/** Les valeurs de `e` hors de ses ajouts, et « Ajouter » de la liste des ajouts. */
+/** Les valeurs de `e` hors de ses ajouts, et « Ajouter » de la liste des ajouts, qui porte le rang neuf et sa place libre. */
 const elementsDesValeurs = (atelier: Atelier, e: Emprise) =>
   elementsDe(atelier, e, (offerts) => [...offerts.filter((b) => b !== 'valeur/ajouts'), 'valeur/ajouts/ajouter']);
 /** Les champs de l'ajout de rang `rang` de `e`, seuls : `dessine` compare des préfixes, et ceux d'un autre rang
@@ -51,8 +51,7 @@ export function montrerLeFormulaire(atelier: Atelier, e: Emprise | undefined, fi
   const meme = avant?.emprise.id === e.id ? avant : undefined;
   const ajouts = e.ajouts ?? [];
   const ouvert = meme?.ouvert !== undefined && meme.ouvert < ajouts.length ? meme.ouvert : undefined;
-  const valeursChangees = !meme || Object.keys({ ...meme.emprise, ...e }).some((cle) => cle !== 'ajouts'
-    && meme.emprise[cle as keyof Emprise] !== e[cle as keyof Emprise]);
+  const valeursChangees = !meme || Object.keys({ ...meme.emprise, ...e }).some((cle) => meme.emprise[cle as keyof Emprise] !== e[cle as keyof Emprise]);
   let valeurs = meme?.valeurs ?? [];
   if (valeursChangees) {
     valeurs = elementsDesValeurs(atelier, e);

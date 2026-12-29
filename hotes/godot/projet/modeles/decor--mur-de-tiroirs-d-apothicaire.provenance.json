@@ -1,0 +1,13 @@
+{
+  "model": "decor--mur-de-tiroirs-d-apothicaire.glb",
+  "model_sha256": "2d39c1b7d217b622fa9b23ef0f59f83c7753c0441a6df5bd279a2772dbf43698",
+  "importe_le": "2026-12-27",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

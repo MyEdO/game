@@ -14,8 +14,8 @@ import type { CorpsEnPlace } from '../espaceDeLaScene';
 import { portesAOuvrir, sceneAuxPortesOuvertes } from '../roomPortals';
 import { combatGeomOfList } from '../../mount';
 import { plateauAQuitter, surUneIssue } from '../../combat/sortieDuCombat';
-import { couvertContreLeTir } from '../shipPostes';
-import { cibleDegagee, distanceDeCombat, couvertDuCoup, pointDeVueDe, pointVise } from '../lineOfSight';
+import { couvertContreLeCoup, couvertContreLeTir } from '../shipPostes';
+import { cibleDegagee, distanceDeCombat, pointDeVueDe, pointVise } from '../lineOfSight';
 import { rangeBandId } from '../../../engine/combat';
 import { porteeDeTir } from '../../../engine/items/munitions';
 import { expectedDamage, HORIZON_DE_BENEFICE, isNeutralized, valeurDeLaManoeuvre, valeurDeLaVictoire } from '../aiSpellValue';
@@ -276,7 +276,7 @@ export const couvertDuTireur = (ia: Marche, h: Combatant, to: Pt): CoverClass =>
   const vu = ia.memo.couverts.get(k);
   if (vu !== undefined) return vu;
   const los = ia.los.cover(pointDeVueDe(h, h.pos!), pointDeVueDe(ia.enemy, to));
-  const v = los.blocked ? los.cover : couvertContreLeTir(ia.scene, los, corpsDe(h)!, corpsEn(ia, to), { ...ia.enemy, pos: to }, ia.combattants, ia.cat);
+  const v = los.blocked ? los.cover : couvertContreLeTir(ia.scene, los, h, corpsDe(h)!, corpsEn(ia, to), { ...ia.enemy, pos: to }, ia.combattants, ia.cat);
   ia.memo.couverts.set(k, v);
   return v;
 };
@@ -286,7 +286,7 @@ const corpsEn = (ia: Marche, to: Pt): Corps => ({ pos: to, size: ia.corps.size, 
 // décision (`MemoDeLaDecision.degatsSubis`).
 export const coupSubi = (ia: Marche, { h, monture }: Marche['heroThreatWeapons'][number], arme: Weapon, to: Pt, dist: number, nue?: true): number => {
   const auTir = arme.type === 'distance';
-  const couvert = auTir ? couvertDuTireur(ia, h, to) : withinMelee(ia, to, h) ? couvertDuCoup(ia.scene, corpsDe(corpsVise(ia, h))!, corpsEn(ia, to), ia.cat) : 'none';
+  const couvert = auTir ? couvertDuTireur(ia, h, to) : withinMelee(ia, to, h) ? couvertContreLeCoup(ia.scene, h, corpsDe(corpsVise(ia, h))!, corpsEn(ia, to), ia.enemy, ia.combattants, ia.cat) : 'none';
   const cle = `${h.id}|${auTir ? `distance|${dist}` : 'melee'}|${couvert}${nue ? '|nue' : ''}`;
   const vu = ia.memo.degatsSubis.get(cle);
   if (vu !== undefined) return vu;

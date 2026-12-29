@@ -593,7 +593,7 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
           { id: lieuDeTest('pa'), label: 'Altdorf', pos: { x: 0, y: 0 }, scene: { id: 'bourg' } },
           { id: lieuDeTest('pb'), label: 'Bourg B', pos: { x: 10, y: 0 }, scene: { id: 'bourg' } },
         ],
-        routes: [{ id: 'r1', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km: 30, modes: ['pied'] }],
+        routes: [{ id: 'r1', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km: 30, modes: ['pied'], ...(travelRecap?.mode === 'mer' ? { voie: { id: 'maritime' as const } } : {}) }],
       },
     });
     const etat = banc.getState();

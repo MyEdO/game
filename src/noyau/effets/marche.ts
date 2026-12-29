@@ -1,14 +1,3 @@
-import type { Jeu } from '../etat';
-import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
-import type { ScheduledEffect } from '../pendings/echeances';
-import { actorIn } from '../monde/combatants';
-
-/** L'un de ceux que l'entrée `e` tient au repos est parti, mort ou blessé depuis. LDB 43 l.20 */
-export const soinRompu = (s: Jeu & CatalogueDeLaPartie, e: ScheduledEffect): boolean => !!e.interruptible?.entre.some((id) => {
-  const c = actorIn(s, id);
-  return !c || !!c.dead || (c.soinJusqua ?? 0) < e.executeAt;
-});
-
 /**
  * L'application a RENDU LA MAIN (#1508, #2689) : un dé est ouvert à la porte ou un geste joueur est ouvert, un
  * porteur tient la suite (`comptePorteursDeSuite`), et l'appelant DOIT lui confier la sienne au lieu de poursuivre.

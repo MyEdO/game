@@ -5,6 +5,7 @@
  * Le Test d'équipage additionne les DR de jets distincts, le rôle essentiel doublé, là où le Test Soutenu ajoute à un seul
  * jet (LDB 12) : il a donc son propre additionneur, un `rollTest` par contributeur. MDG 14 l.7-19
  */
+import { cibleEnVue } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
@@ -211,7 +212,7 @@ export interface CrewAssignment {
 export function crewTestModParts(c: Combatant): ModLine[] {
   return effetsAgissants(c)
     .filter((e) => !!e.crewTestMod)
-    .map((e) => ({ label: e.label, value: e.crewTestMod!, famille: 'jet' as const, ref: effectRef(e) }));
+    .map((e) => ({ label: e.label, value: e.crewTestMod!, famille: 'jet' as const, ref: cibleEnVue(effectRef(e)) }));
 }
 
 /** Σ de `crewTestModParts` — SOURCE UNIQUE du montant (le jet et l'affichage lisent les MÊMES parts). */

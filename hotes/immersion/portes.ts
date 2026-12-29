@@ -1,5 +1,5 @@
 import {
-  Box3, BoxGeometry, type BufferGeometry, Color, Float32BufferAttribute, Group, InstancedMesh, type Material,
+  Box3, BoxGeometry, BufferGeometry, Color, Float32BufferAttribute, Group, InstancedBufferAttribute, InstancedMesh, type Material,
   Matrix4, type Mesh, type PerspectiveCamera, Ray, Raycaster, TorusGeometry, Vector2, Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -19,6 +19,9 @@ export type EtatDesPortes = Pick<Scene, 'flags'>;
 const PORTEE_M = 3.6;
 const DUREE_S = 0.6;
 const dureeDe = (p: PorteDuBati) => (p.leveeM ? 2 : DUREE_S);
+
+/** La teinte dont la rouille couvre les ferrures d'une porte délabrée. */
+const ROUILLE = new Color(0x5f4a3d);
 
 /** Un seul modèle par matière, exprimé en fractions de largeur et de hauteur depuis le gond, profondeur en mètres. */
 function menuiserie() {
@@ -110,7 +113,9 @@ export async function poserLesPortes(
   async function monter(parmi: readonly PorteDuBati[], dans: Group): Promise<() => void> {
     const simples = parmi.filter((p) => !p.vantail && p.epaisseurM === undefined), groupe = new Group();
     const instances = (g: BufferGeometry, m: Material, nombre: number) => {
-      const lot = new InstancedMesh(g, m, nombre);
+      const partagee = new BufferGeometry().copy(g);
+      partagee.setAttribute('usure', new InstancedBufferAttribute(new Float32Array(3 * nombre), 3));
+      const lot = new InstancedMesh(partagee, m, nombre);
       lot.castShadow = lot.receiveShadow = true;
       groupe.add(lot);
       return lot;
@@ -118,12 +123,15 @@ export async function poserLesPortes(
     const nombreDePlanches = parmi.reduce((n, p) => n + (p.vantail ? 0 : vantauxDePorte(p).length), 0);
     const cadre = instances(modele.cadre, bois, simples.length + simples.filter((p) => !p.maconnerie).length);
     const planches = instances(modele.planches, bois, nombreDePlanches), ferrures = instances(modele.ferrures, metal, nombreDePlanches);
+    const vieillir = (lot: InstancedMesh, i: number, { delabrement = 0 }: PorteDuBati) => lot.geometry.getAttribute('usure').setZ(i, delabrement);
     let rang = 0, encadrement = 0;
     for (const p of simples) {
       const fixe = pose(p, 0);
       if (p.gondADroite) fixe.multiply(retourner);
-      cadre.setMatrixAt(encadrement++, dormant.multiplyMatrices(fixe, interieur));
-      if (!p.maconnerie) cadre.setMatrixAt(encadrement++, dormant.multiplyMatrices(fixe, exterieur));
+      for (const cote of p.maconnerie ? [interieur] : [interieur, exterieur]) {
+        vieillir(cadre, encadrement, p);
+        cadre.setMatrixAt(encadrement++, dormant.multiplyMatrices(fixe, cote));
+      }
     }
     const ouvrages: Mesh[] = [];
     async function monterLOuvrage(p: PorteDuBati, lots: NonNullable<PorteDuBati['vantail']>) {
@@ -147,6 +155,8 @@ export async function poserLesPortes(
       const poses = await Promise.all(vantauxDePorte(p).map((v) => {
         if (v.vantail) return monterLOuvrage(v, v.vantail);
         const i = rang++;
+        vieillir(planches, i, p);
+        ferrures.setColorAt(i, new Color(1, 1, 1).lerp(ROUILLE, p.delabrement ?? 0));
         return (m: Matrix4) => {
           planches.setMatrixAt(i, m);
           ferrures.setMatrixAt(i, m);
@@ -165,7 +175,7 @@ export async function poserLesPortes(
       dans.remove(groupe);
       for (const [i] of siens) mobiles.delete(i);
       for (const o of ouvrages) o.geometry.dispose();
-      for (const lot of [cadre, planches, ferrures]) lot.dispose();
+      for (const lot of [cadre, planches, ferrures]) { lot.geometry.dispose(); lot.dispose(); }
     };
   }
 

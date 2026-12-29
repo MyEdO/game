@@ -1,6 +1,6 @@
 /** La ville tenue, lue et redistribuée entre ses secteurs, sans la page. */
 import type { Etat } from './contrat';
-import type { Batiment, Decor, Emprise, SecteurTrace, TourelleDeToit } from '../documentEmprises';
+import type { Batiment, Emprise, SecteurTrace, TourelleDeToit } from '../documentEmprises';
 import type { OperationsDuTrace } from '../../../src/hote/traceDeVille';
 
 const aplaties = new WeakMap<Etat, Emprise[]>();
@@ -12,7 +12,7 @@ export function emprisesDe(etat: Etat): Emprise[] {
 }
 /** Les bâtiments habités de tous les secteurs de `etat`. */
 export const batimentsDe = (etat: Etat): Batiment[] => etat.secteurs.flatMap((s) => s.batiments ?? []);
-export const SANS_DECOR: readonly Decor[] = [];
+export const SANS_SECTEUR = { emprises: [], decors: [] };
 /** Le secteur `secteur` et ses seuls bâtiments `batiments`. */
 export function avecBatiments(secteur: SecteurTrace, batiments: Batiment[]): SecteurTrace {
   const suite: SecteurTrace = { ...secteur, batiments };

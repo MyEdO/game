@@ -1,0 +1,13 @@
+{
+  "model": "decor--autel-de-verena.glb",
+  "model_sha256": "02a3d65d36b8707cfe0657eff8d1fcab7611368cbbb20cc3e38388655e478528",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}
