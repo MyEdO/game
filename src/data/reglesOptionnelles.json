@@ -3521,7 +3521,7 @@
     "group": "Voyage",
     "kind": "flag",
     "default": false,
-    "hint": "Hors des routes, le terrain dessiné sur la carte compte : la forêt, les marais et les montagnes ralentissent la marche, chaque terrain a ses événements, et il aide ou gêne le camp, la garde, la chasse, la cueillette et la recherche d’eau. Si elle est désactivée, le hors-piste va partout au même pas."
+    "hint": "Hors des routes, le terrain dessiné sur la carte compte : la forêt, les marais et les montagnes ralentissent la marche, chaque terrain a ses événements, et il aide ou gêne l’orientation, le camp, la garde, la chasse et la cueillette. Si elle est désactivée, le hors-piste va partout au même pas."
   },
   {
     "id": "choix-du-creancier",

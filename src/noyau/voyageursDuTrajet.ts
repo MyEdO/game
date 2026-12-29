@@ -24,6 +24,7 @@ import { ouEnChemin, terrainDuSite } from './milieuxDeLaCarte';
 import { etapeResumee, profilDeVoyageDeLaRoute, profilDeVoyageIci, type MapRoute } from './worldMap';
 import { betesHorsRencontre } from './monde/combatants';
 import type { EtatDeJeu, Jeu } from './etat';
+import type { IdDeCompagnie } from './designations';
 import type { TrajetDuTour } from './tourDeCampagne/etat';
 import type { PatchDeFlux, Set } from './flowTypes';
 import type { CascadeStepMeta } from './pendings/etape';
@@ -37,9 +38,9 @@ export const marcheursDe = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: Vo
  *  EDOC 09 l.21 */
 export type EtatDEtape = Pick<NonNullable<Jeu['travelPlan']>, 'etapes' | 'etapesOuvertes' | 'postes' | 'stage' | 'extendedProgress' | 'diseasesAtStart' | 'vivresGates' | 'etapeDesBetes' | 'montureEnFuite'>;
 
-/** Le trajet d'Étapes des voyageurs : l'état de ses Étapes, sa route (`routeId`) et sa longueur (`km`), celles du plan hors
- *  tour, dérivées de la route du `TrajetDuTour` au tour. */
-export type TrajetDEtape = EtatDEtape & Pick<NonNullable<Jeu['travelPlan']>, 'routeId' | 'km'>;
+/** Le trajet d'Étapes des voyageurs : l'état de ses Étapes, sa route (`routeId`), prise à travers champs ou non (`contourne`), et
+ *  sa longueur (`km`), celles du plan hors tour, dérivées de la route du `TrajetDuTour` au tour. */
+export type TrajetDEtape = EtatDEtape & Pick<NonNullable<Jeu['travelPlan']>, 'routeId' | 'km' | 'contourne'>;
 
 /** Le trajet d'Étapes des `voyageurs` (`TrajetDEtape`) ; `undefined` sans trajet. */
 export function trajetDEtape(s: Pick<Jeu, 'travelPlan' | 'tourDeCampagne' | 'worldMap'>, voyageurs: VoyageursDuTrajet): TrajetDEtape | undefined {
@@ -170,6 +171,18 @@ export function changerLesEtapes(set: Set, voyageurs: VoyageursDuTrajet, n: numb
     const tr = garanti(tour.trajets[voyageurs.compagnie], voyageurs.compagnie, 'trajet de la compagnie');
     const heures = (tr.heures * apres) / etapes;
     return { tourDeCampagne: { ...tour, trajets: { ...tour.trajets, [voyageurs.compagnie]: { ...tr, heures, arrivee: tr.depart + minuteDeMarche(heures, tr.H) } } } };
+  });
+}
+
+/** Le trajet de la compagnie `compagnie` au tour prend un jour de retard : une journée d'heures de marche de plus, son arrivée
+ *  avec elles (`minuteDeMarche`), et la part de route déjà faite (`partFaite`) gardée. LDB 51 l.215 ; DSLF 113 l.18 */
+export function retarderLeTrajetDuTour(set: Set, compagnie: IdDeCompagnie): void {
+  set((s: Jeu) => {
+    const tour = garanti(s.tourDeCampagne, compagnie, 'tour de campagne');
+    const tr = garanti(tour.trajets[compagnie], compagnie, 'trajet de la compagnie');
+    const total = heuresMarchees(tr.arrivee - tr.depart, tr.H);
+    const reste = Math.max(1 / 60, total - heuresMarchees(s.gameTime - tr.depart, tr.H));
+    return { tourDeCampagne: { ...tour, trajets: { ...tour.trajets, [compagnie]: { ...tr, heures: (tr.heures * (reste + tr.H)) / reste, arrivee: tr.depart + minuteDeMarche(total + tr.H, tr.H) } } } };
   });
 }
 

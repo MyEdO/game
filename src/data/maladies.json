@@ -2875,5 +2875,76 @@
       "note": "FOH 48 l.33 ; gobelins épargnés : FOH 36 l.13"
     },
     "maison": "Le contact direct avec le pus, plus dur de 20, est une exposition de scène au décalage de Difficulté."
+  },
+  {
+    "id": "mal-des-montagnes",
+    "type": "maladies",
+    "label": "Mal des montagnes",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "113",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "wilderness-travel-events",
+          "secOcc": 1,
+          "row": "6",
+          "col": "Result",
+          "table": "wilderness travel events table 2 - mountains#1",
+          "sum": "061167291a86d130"
+        }
+      ]
+    },
+    "contractDifficulty": "intermediaire",
+    "incubation": {
+      "dice": {
+        "n": 0,
+        "sides": 0
+      },
+      "unite": "hours"
+    },
+    "duration": {
+      "dice": {
+        "n": 0,
+        "sides": 0,
+        "plus": 1
+      },
+      "unite": "hours"
+    },
+    "symptoms": [
+      {
+        "symptom": "malaise"
+      },
+      {
+        "symptom": "nausee"
+      }
+    ],
+    "endTestDifficulty": "intermediaire",
+    "epargne": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "has",
+          "who": "target",
+          "what": "group",
+          "ref": {
+            "id": "ogre"
+          }
+        },
+        {
+          "kind": "has",
+          "who": "target",
+          "what": "group",
+          "ref": {
+            "id": "nain"
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 117,
+      "note": "DSLF 113 l.33"
+    }
   }
 ]

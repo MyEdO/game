@@ -5,6 +5,7 @@ import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { ButDeCampagne } from '../../engine/journal';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Id } from '../../data/schemas/grammaire/ref';
+import type { Bande } from '../bandeDeRencontre';
 import type { EtatDEtape } from '../voyageursDuTrajet';
 import type { TravelMode } from '../../engine/travel';
 import type { EquipeDeRepaire } from '../equipes';
@@ -26,11 +27,11 @@ export type OrdreDeCampagne = { verbe: 'tenir'; occupee?: true } | { verbe: 'tra
  *  plan § 3.18), sa minute de départ
  *  (`depart`), ses heures de marche pour la route entière (`heures`) et ses heures de route par jour (`H`), lues au devis
  *  du départ, et la minute d'où ses croisements restent à confronter (`aConfronterDepuis`) : son départ, ou la minute de
- *  la dernière rencontre en chemin qui l'a engagé (plan § 3.13) ; le
+ *  la dernière rencontre en chemin qui l'a engagé (plan § 3.13) ; à travers champs quand elle contourne ses postes (`contourne`, `DevisDeTrajet.contourne`) ; le
  *  nombre de ses tranches de marche jugées (`tranchesJugees`, plan § 3.17) ; le rang de son fait `depart`
  *  (`faitDuDepart`, `EtatDeJeu.faitsDuTour`), origine de son arrivée (MyEdO/game#7008) ; sur une piste (`piste`, `poursuivreLaPiste`) ou une sortie de plusieurs routes, celles qui la suivent encore et la minute où
- *  sa proie arrive ; sa position reste `Compagnie.position`, `null` en route. */
-export interface TrajetDuTour extends EtatDEtape { route: IdDeRoute; mode: TravelMode; depuis: RefDeLieu; vers: RefDeLieu; depart: number; heures: number; H: number; arrivee: number; aConfronterDepuis: number; tranchesJugees: number; faitDuDepart: number; piste?: PisteDuTrajet }
+ *  sa proie arrive ; la bande qu'un événement lance contre elle (`assaillants`, `poserLesAssaillants`) ; sa position reste `Compagnie.position`, `null` en route. */
+export interface TrajetDuTour extends EtatDEtape { route: IdDeRoute; mode: TravelMode; depuis: RefDeLieu; vers: RefDeLieu; depart: number; heures: number; H: number; arrivee: number; aConfronterDepuis: number; tranchesJugees: number; faitDuDepart: number; contourne?: true; piste?: PisteDuTrajet; assaillants?: Bande }
 
 /** Ce qui reste d'une piste : ses routes, dans l'ordre, et la minute après laquelle la dernière arrive. MyEdO/game#7875 */
 export interface PisteDuTrajet { readonly routes: readonly IdDeRoute[]; readonly apres: number }

@@ -51,6 +51,8 @@ export type AuthoredEnemy = AuMoinsUnPorteurDeFiche & Pick<SceneEntity, 'carrier
   talents?: NonNullable<SceneEntity['combat']>['talents'];
   /** Augmentations d'AUTEUR de Caractéristiques (LDB 05 l.463). MyEdO/game#5815 */
   charAdvances?: NonNullable<SceneEntity['combat']>['charAdvances'];
+  /** Gabarits de créature appliqués (`SceneEntity.combat.gabarits`). DSLF 113 l.36 */
+  gabarits?: NonNullable<SceneEntity['combat']>['gabarits'];
   /** La station tenue à bord (`SceneEntity.station`). */
   station?: SceneEntity['station'];
   altitude?: SceneEntity['altitude'];
@@ -108,7 +110,7 @@ export const CHAMPS_DE_L_ENTITE = [
  *  clé. MyEdO/game#5786 */
 export const CHAMPS_DU_COMBAT = {
   hidden: 'hiddenUntilCombat', optionals: 'optionals', spells: 'spells', randomChars: 'randomChars', graineDuTirage: 'graineDuTirage', skills: 'skills', talents: 'talents',
-  charAdvances: 'charAdvances',
+  charAdvances: 'charAdvances', gabarits: 'gabarits',
 } as const satisfies { [K in keyof AuthoredEnemy]?: keyof NonNullable<SceneEntity['combat']> };
 
 /** Un ennemi authoré sans sa position, variante par variante de `AuMoinsUnPorteurDeFiche`. */

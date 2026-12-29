@@ -3,7 +3,7 @@ import { nommerChamps } from '../../grammaire/meta';
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { flowDuSymptomeSchema } from '../../grammaire/mecanique/usages';
-import { hasConditionSchema } from '../../grammaire/mecanique/conditions';
+import { conditionSchema, hasConditionSchema } from '../../grammaire/mecanique/conditions';
 import { noeudTestFixe } from '../../grammaire/mecanique/tests';
 import { passifsDe } from '../../grammaire/mecanique/opsRecursives';
 import { sujetDuJetSchema, type SujetDuJet } from '../../grammaire/mecanique/valeursDOp';
@@ -99,8 +99,8 @@ const champs = {
   reExposition: nommerChamps(z.strictObject({ prolonge: delaiDeMaladieSchema }), { prolonge: { label: 'prolongation' } }).optional(),
   /** Lustria 79 l.134. */
   neToucheQue: hasConditionSchema.optional(),
-  /** Lustria 79 l.101, l.111. */
-  epargne: hasConditionSchema.optional(),
+  /** Lustria 79 l.101, l.111 ; DSLF 113 l.33. */
+  epargne: conditionSchema.optional(),
   /** Lustria 79 l.17-19. */
   suite: z.array(phaseDeMaladieSchema).min(1).optional(),
   /** MDG 14 l.220. */

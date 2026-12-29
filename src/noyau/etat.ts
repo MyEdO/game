@@ -847,7 +847,7 @@ export interface Compagnie {
    *  MyEdO/game#7711 */
   readonly chef?: { readonly membre: string; readonly vie: VieDeChef };
   /** Absent : une bande. Les hommes d'un lieu, mis sur pied le temps d'une rencontre (`mettreSurPied`), que son issue lui rend
-   *  (`rendreLaGarde`). MyEdO/game#7672 */
+   *  (`rendreLaGarde`), ou, sans `position`, les assaillants d'une route (`noyau/tourDeCampagne/assaillants.ts`). MyEdO/game#7672 */
   readonly garde?: true;
   /** La compagnie de la partie qui tient en personne le lieu de cette garde (`gardeDuLieu`), ou qui emploie cette compagnie franche (`franche`).
    *  MyEdO/game#7712 ; MyEdO/game#7860 */

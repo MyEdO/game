@@ -238,7 +238,7 @@ export function terrainDuSite(carte: WorldMap | null | undefined, ou: OuSurLaCar
   if (!ou.horsPiste && !carte.routes.find((r) => r.id === ou.route)?.horsPiste) return undefined;
   const [de, a] = ou.part ?? [0, 1];
   const troncons = tronconsDeLaRoute(carte, ou.route, cat);
-  if (a - de < 1e-9) return troncons.find((x) => de <= x.a)?.milieu;
+  if (a - de < 1e-9) return (troncons.find((x) => de <= x.a) ?? troncons[troncons.length - 1])?.milieu;
   const parts = new Map<string | undefined, number>();
   for (const x of troncons) {
     const part = Math.min(a, x.a) - Math.max(de, x.de);
@@ -270,7 +270,7 @@ export function portionDuTrajet(s: EnChemin, de: number, a: number, compagnie: I
   const [id, depuis] = trajet ? [trajet.route, trajet.depuis.lieu] : [plan?.routeId, plan?.fromPlaceId];
   const route = s.worldMap?.routes.find((r) => r.id === id);
   if (!route || !depuis) return undefined;
-  return { route: route.id, part: partDeLaRoute(route, depuis, de, a), ...(!trajet && plan?.contourne && { horsPiste: true as const }) };
+  return { route: route.id, part: partDeLaRoute(route, depuis, de, a), ...((trajet ?? plan)?.contourne && { horsPiste: true as const }) };
 }
 
 /** Où se tient la compagnie `compagnie` sur son chemin, par défaut celle du groupe : son lieu, sinon sa route (`ouSeTient`) à la
