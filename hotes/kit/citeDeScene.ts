@@ -29,7 +29,7 @@ export interface VueDeLaCite {
   pied: readonly (OutilDeScene | GroupeDeScene)[];
   bourse: Parameters<typeof bourseDeScene>[0];
   equipe: readonly MembreEnScene[];
-  /** La semaine qui se joue, et ses dates. */
+  /** La semaine qui se joue, et ses dates ; sans semaine, la date seule. */
   semaine: { titre: string; dates: string };
   /** Le geste qui rouvre le départ, quand le lieu choisi se ferme sur une bande trop chargée. */
   remede: GesteDeScene | null;
@@ -91,7 +91,7 @@ export function citeDeScene({ cite, fil, bourse, equipe, semaine, pied, remede, 
     <div class="gs-au-pied">
       <div class="gs-nouvelles" role="status">${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : ''}</div>
       ${membresAuPied(equipe, d)}
-      <div class="gs-lieu"><h1>${esc(semaine.titre)}</h1><p>${esc(semaine.dates)}</p>${barreDeScene(pied, d)}</div>
+      <div class="gs-lieu">${semaine.titre ? `<h1>${esc(semaine.titre)}</h1>` : ''}<p>${esc(semaine.dates)}</p>${barreDeScene(pied, d)}</div>
     </div>
   </div>`;
 }

@@ -60,6 +60,8 @@ export function partieJoueurA(demarrer: Demarrer, lieu: string, stockage = stock
 
 /** Le lieu où la scène montre le groupe. */
 const AU_LIEU = '.joueur-de-campagne .gs-au-pied .gs-lieu h1';
+/** Le lieu où la carte montre le groupe. */
+const SUR_LA_CARTE = '.gs-quartier.camp b';
 /** Quitte la partie par le menu de sa scène. */
 const quitterParLeMenu = (clic: (sel: string) => void): void => {
   clic(`${EN_SCENE} [data-geste=menu]`);
@@ -82,14 +84,14 @@ export function verifierLeVoyage(demarrer: Demarrer, lieu: string, voisin: strin
       const passe = () => [$('.gs-cite .gs-panneau h2')?.textContent, page.querySelectorAll('.gs-cite :is([data-partir], [data-tour], [data-interlude])').length];
       const enCalcul = [t('ecran.cite.passe', { temps: 'journée' }), 0];
       const attendre = (ms: number) => new Promise((suite) => { setTimeout(suite, ms); });
-      expect($(AU_LIEU)?.textContent, 'vu de son lieu').toBe(lieu);
+      expect($(SUR_LA_CARTE)?.textContent, 'vu de son lieu').toBe(lieu);
       clic('.gs-cite [data-partir]');
       // Le noir tombe d'abord.
       for (let i = 0; i < 100 && $('.gs-cite [data-partir]'); i++) {
         await attendre(20);
         if ($('.gs-cite [data-partir]')) images.splice(0).forEach((f) => f(0));
       }
-      expect([passe(), $('.gs-cite .gs-lieu h1')?.textContent], 'la carte, avant le calcul').toEqual([enCalcul, lieu]);
+      expect([passe(), $(SUR_LA_CARTE)?.textContent], 'la carte, avant le calcul').toEqual([enCalcul, lieu]);
       let calculs = 0, aCoups = 0;
       for (const fin = Date.now() + 90_000; Date.now() < fin && !$('.gs-bilan');) {
         if (images.length) {

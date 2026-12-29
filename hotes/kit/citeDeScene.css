@@ -54,13 +54,13 @@
 @media (max-width: 899px) and (orientation: portrait) {
   .gs-cite { display: flex; flex-direction: column; justify-content: flex-end; }
   .gs-cite::before { background: linear-gradient(rgb(var(--gs-fond)) calc(90 * var(--u)), transparent calc(170 * var(--u))); }
-  .gs-cite > .gs-panneau { order: 1; position: relative; right: auto; top: auto; width: auto; max-height: 56%; }
+  .gs-cite > .gs-panneau { order: 1; position: relative; right: auto; top: auto; width: auto; max-height: 48%; }
   .gs-cite > .gs-au-pied { position: relative; z-index: 2; inset: auto; padding: calc(60 * var(--u)) calc(14 * var(--u)) calc(10 * var(--u)) calc(24 * var(--u)); background: linear-gradient(transparent, rgb(var(--gs-fond)) 45%); }
   .gs-cite > .gs-fil { width: calc(400 * var(--u)); }
   .gs-chrome.gs-cite > .gs-bourse { top: calc(20 * var(--u)); }
   .gs-cite .gs-equipe { display: none; }
-  .gs-cite .gs-lieu { flex: 1; max-width: none; display: grid; grid-template-columns: 1fr auto; align-items: center; text-align: left; }
-  .gs-cite .gs-lieu > .gs-barre { grid-area: 1 / 2 / 3 / 3; }
+  .gs-cite .gs-lieu:has(h1) { flex: 1; max-width: none; display: grid; grid-template-columns: 1fr auto; align-items: center; text-align: left; }
+  .gs-cite .gs-lieu:has(h1) > .gs-barre { grid-area: 1 / 2 / 3 / 3; }
   .gs-plaque { padding: 3px 7px 4px; }
   .gs-plaque > b { font-size: 18px; }
 }

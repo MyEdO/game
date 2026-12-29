@@ -180,7 +180,7 @@ describe('la carte vue du lieu du groupe (MyEdO/game#7801)', () => {
 
   it('s’ouvre au lieu du groupe, sinon à celui de l’objectif voisin ; un lieu choisi se rejoint une fois, au plus court', () => {
     const banc = auPort();
-    expect([carte(banc).choisi.titre, gestes(carte(banc))]).toEqual(['Le Port', []]);
+    expect([carte(banc).choisi.titre, gestes(carte(banc))], 'de son lieu, que la carte marque, on choisit où aller').toEqual([t('ecran.voyage.ouAller'), []]);
     const ruine = carte(banc).lieux.find((l) => l.nom === 'La Ruine')!.id;
     expect([carte(banc, ruine).choisi.titre, gestes(carte(banc, ruine))]).toEqual(['La Ruine', ['partir']]);
     jouer(banc, { type: 'setObjective', id: 'y-aller', titre: 'Y aller', desc: 'Loin.', vers: { lieu: { id: RUINE } } } as Effect);

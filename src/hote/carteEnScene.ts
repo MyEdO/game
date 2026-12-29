@@ -24,11 +24,11 @@ const ORDRES = {
 const enSuite = (dits: readonly (string | null)[]): string => dits.filter(Boolean).join(t('ecran.separateur'));
 const joursDits = (jours: number): string => (jours > 1 ? t('ecran.carte.jours', { n: jours, s: pluriel(jours) }) : t('ecran.voyage.moinsDUnJour'));
 const bandeNommee = (c: CompagnieDuPlan): string => (c.effectif > 1 ? t('ecran.voyage.bande', { nom: c.nom, n: c.effectif }) : c.nom);
-/** Combien de bandes d'un lieu se nomment avant de se compter. */
-const BANDES_NOMMEES = 4;
-function bandesNommees(bandes: readonly CompagnieDuPlan[]): string {
-  const noms = bandes.map(bandeNommee), reste = noms.length - BANDES_NOMMEES;
-  return reste > 1 ? t('ecran.cite.rapporte.autres', { objets: noms.slice(0, BANDES_NOMMEES).join(', '), n: reste, s: pluriel(reste) }) : listeEt(noms);
+/** Combien de noms d'une liste se disent avant de se compter. */
+const NOMS_DITS = 4;
+function lesPremiers(noms: readonly string[]): string {
+  const reste = noms.length - NOMS_DITS;
+  return reste > 1 ? t('ecran.cite.rapporte.autres', { objets: noms.slice(0, NOMS_DITS).join(', '), n: reste, s: pluriel(reste) }) : listeEt(noms);
 }
 
 /** Les lieux qu'une route relie à celui du groupe. PUR. */
@@ -66,16 +66,15 @@ function gestesDuLieu(s: Partie, monde: PlanMisEnPage, l: LieuMisEnPage, cat: Ca
   ];
 }
 
-/** Le lieu `l` choisi, dit au joueur. */
+/** Le lieu `l` choisi, dit au joueur ; de celui du groupe, dont la scène montre le reste, seules les bandes. */
 function lieuChoisi(s: Partie, monde: PlanMisEnPage, l: LieuMisEnPage, cat: Catalogue): QuartierChoisi {
   const id = lieuDuNoeud(l), { ici, vues } = bandesAuLieu(s, monde, id);
   return {
-    id: l.id, titre: l.nom, aAlleger: (!l.ici && departEnScene(s, id)?.aAlleger) || null, gestes: gestesDuLieu(s, monde, l, cat),
-    tenant: enSuite([l.taille ?? null, l.tenant?.nom ? t('ecran.voyage.tenant', { tenant: enPhrase(l.tenant.nom) }) : null]),
+    id: l.id, titre: l.ici ? t('ecran.voyage.ouAller') : l.nom, aAlleger: (!l.ici && departEnScene(s, id)?.aAlleger) || null, gestes: gestesDuLieu(s, monde, l, cat),
+    tenant: l.ici ? t('ecran.voyage.choisir') : enSuite([l.taille ?? null, l.tenant?.nom ? t('ecran.voyage.tenant', { tenant: enPhrase(l.tenant.nom) }) : null]),
     phrases: [
-      ...(l.ici ? [t('ecran.voyage.choisir')] : []),
-      ...(l.etablissements.length ? [t('ecran.cite.trouve', { lieux: listeEt(l.etablissements.map(enPhrase)) })] : []),
-      ...(ici.length ? [t('ecran.cite.enVue', { bandes: bandesNommees(ici) })] : []),
+      ...(!l.ici && l.etablissements.length ? [t('ecran.cite.trouve', { lieux: lesPremiers(l.etablissements.map(enPhrase)) })] : []),
+      ...(ici.length ? [t('ecran.cite.enVue', { bandes: lesPremiers(ici.map(bandeNommee)) })] : []),
       ...vues.map((c) => t('ecran.cite.dejaVue', { bande: bandeNommee(c), quand: quandDuMonde(c.vueLe!) })),
     ],
   };
@@ -97,6 +96,6 @@ export function carteEnScene(s: Partie, monde: PlanMisEnPage, choisi: string | n
         dessous: l.ici ? t('ecran.voyage.ici') : enSuite([depart && !depart.surLeChamp ? joursDits(depart.jours) : null, bandes]) || null,
       };
     }),
-    choisi: lieuChoisi(s, monde, ouvert, cat), revenir: null, semaine: { titre: ou.label, dates: quandDuMonde(s.gameTime) },
+    choisi: lieuChoisi(s, monde, ouvert, cat), revenir: null, semaine: { titre: '', dates: quandDuMonde(s.gameTime) },
   };
 }

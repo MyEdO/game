@@ -240,6 +240,7 @@ export const ecran = {
   'ecran.voyage.tenant': 'tenu par {tenant}',
   'ecran.voyage.bande': '{nom} ({n})',
   'ecran.voyage.choisir': 'Choisissez un lieu pour y partir.',
+  'ecran.voyage.ouAller': 'Où aller ?',
   'ecran.voyage.moinsDUnJour': 'Moins d’un jour',
   'ecran.voyage.bandes': '{n} compagnie{s}',
   'ecran.voyage.embusquer.effet': 'Guetter qui passe sur cette route. La journée y passe.',
