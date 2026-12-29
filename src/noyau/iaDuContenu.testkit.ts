@@ -66,7 +66,7 @@ import { isVehicle } from '../engine/coque';
 import { structureCombatant } from '../engine/structures';
 import { postesDeLaCoque, vehicleCombatant } from '../engine/vehicle';
 import { VOIE_D_EAU } from './voyageEnMer/coque';
-import { RAISONS_D_ABSENCE, STOCK, type Famille } from './iaDuContenu.stock.testkit';
+import { RAISONS_D_ABSENCE, sansInteret, STOCK, type Famille } from './iaDuContenu.stock.testkit';
 import { offresNotees } from './gestesDeLIA';
 import { mountUp } from './mount';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
@@ -988,12 +988,6 @@ export const ecartsAuStock = (nonServis: readonly NonServie[], coeur: Coeur, fam
   auStockMaisServis: Object.keys(STOCK[coeur][famille]).filter((id) => retenu(id) && !nonServis.some((x) => x.id === id)),
   absentsMaisOfferts: nonServis.flatMap(({ id, offerte }) => { const raison = STOCK[coeur][famille][id]; return offerte && raison && RAISONS_D_ABSENCE.includes(raison) ? [`${id} (${raison})`] : []; }),
 });
-
-/** Le stock du `coeur` dit-il que l'effet du sort `id` n'intéresse pas l'IA, plutôt que jamais offert ? */
-const sansInteret = (coeur: Coeur, id: string): boolean => {
-  const raison = STOCK[coeur].sorts[id];
-  return raison !== undefined && !RAISONS_D_ABSENCE.includes(raison);
-};
 
 /** Le stock du `coeur` ne porte-t-il pas l'entrée `id` de la `famille` ? */
 const horsDuStock = (coeur: Coeur) => (famille: Famille, id: string): boolean => !(id in STOCK[coeur][famille]);

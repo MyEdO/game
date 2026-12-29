@@ -499,3 +499,9 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
     },
   },
 };
+
+/** Le stock du `coeur` dit-il que l'effet du sort `id` n'intéresse pas l'IA, plutôt que jamais offert ? */
+export const sansInteret = (coeur: Coeur, id: string): boolean => {
+  const raison = STOCK[coeur].sorts[id];
+  return raison !== undefined && !RAISONS_D_ABSENCE.includes(raison);
+};
