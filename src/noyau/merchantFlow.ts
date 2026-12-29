@@ -10,10 +10,19 @@ import type { Jeu } from './etat';
 import { Combatant, ItemInstance, type TestIds } from '../engine/types';
 import { essaiPour } from '../engine/items/charge';
 import { contexteDeNaissanceDObjet, trappingDuCatalogue, ficheDObjetPorte, objetDuDestinataire } from '../engine/items/naissance';
-import { itemFromTrappingRef, prixDeFicheDeLObjet, objetTenu, objetDuTrapping, kindOf } from '../engine/items/gabarit';
+import { itemFromTrappingRef, prixDeFicheDeLObjet, objetTenu, objetDuTrapping, kindOf, unitesDuLot } from '../engine/items/gabarit';
 import { detecterLObjet, exclureLaMagie, jaugerLObjet, porteUneAura, resteAApprendre, telQueSu } from '../engine/items/connaissance';
 import { avecObjet } from '../engine/items/reception';
-import { prixListeDeLObjet, partRestante, retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
+import {
+  lotsDeLObjet,
+  objetsPris,
+  prisesDesObjets,
+  prixListeDeLObjet,
+  partRestante,
+  retirerLesUnites,
+  unitesDeLObjet,
+  unitesDuTrapping,
+} from '../engine/items/inventaire';
 import { type TrappingResolver } from '../data/schemas/trappings.types';
 import { refusDOter } from '../engine/items/mecanisme';
 import { itemLabel } from '../engine/items/don';
@@ -83,7 +92,7 @@ import { t, t as msg } from '../i18n';
  // `msg` : alias local — `t` est aussi le nom d'un trapping résolu dans ce flux
 import { bourseOf } from '../engine/bourse';
 import { valeurDInstance } from '../engine/harvest';
-import { add as moneyAdd, fromBrass, toBrass, statusBudgetBrass, type Money } from '../engine/money';
+import { add as moneyAdd, fromBrass, toBrass, withinStatusBudget, type Money } from '../engine/money';
 import {
   payWithAllocation,
   payFromGroup,
@@ -197,7 +206,8 @@ import type { SelectionDuJeu } from './monde/planDuNiveau';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { refusDInventaire, refuseSi } from './verrousDeFiche';
-import { ecrireLesPorteurs, ecrireLExemplaire, exemplairesDuHeros, patchDuTransfert, porteurDeLObjet, refusDuHerosPorteur } from './monde/carrier';
+import { partDuCours, ventesAvec } from './coursDesBiens';
+import { ecrireLesPorteurs, ecrireLExemplaire, exemplairesDuHeros, mettreAPart, patchDuTransfert, porteurDeLObjet, refusDuHerosPorteur } from './monde/carrier';
 import {
   avecLaPosition,
   compagnieDeLaPlace,
@@ -376,18 +386,6 @@ export function objetDeLArticle(cle: IdDArticle, idNeuf: Parameters<typeof itemF
   return objet ? itemFromTrappingRef({ id: objet, ...(spec ? { spec } : {}), ...(qualities.length ? { qualities } : {}) }, idNeuf, undefined, contexte, cat) : null;
 }
 
-/** Meilleur seuil « Tenir les comptes » du groupe (LDB 59 l.9-11) : le plus haut budget de Statut
- *  (Bronze N = N sous / Argent N = N pistoles / Or N = N couronnes) parmi les héros — le membre le plus
- *  huppé couvre les achats courants. Consomme `statusBudgetBrass` (engine/money). */
-function partyStatusBudgetBrass(party: Combatant[]): number {
-  let best = 0;
-  for (const h of party) {
-    const st = actorStatus(h);
-    best = Math.max(best, statusBudgetBrass(st.tier, st.standing));
-  }
-  return best;
-}
-
 // LDB 59 l.7-11 ; LDB 60 l.34-38
 function marketRule(ent: SceneEntity | undefined, key: 'guild' | 'marketMode' | 'tenirComptes', cat: Catalogue): RuleValue {
   const override = ent?.merchant?.[key];
@@ -396,9 +394,9 @@ function marketRule(ent: SceneEntity | undefined, key: 'guild' | 'marketMode' | 
   return regle(ruleId, cat);
 }
 
-/** LDB 59 l.11 */
-function comptesFree(ent: SceneEntity | undefined, party: Combatant[], listedBrass: number, cat: Catalogue): boolean {
-  return !!marketRule(ent, 'tenirComptes', cat) && listedBrass > 0 && listedBrass <= partyStatusBudgetBrass(party);
+/** L'achat au prix listé `listedBrass` tient-il dans le Statut d'un des `acheteurs` ? LDB 59 l.11 ; MyEdO/game#5307 */
+function comptesFree(ent: SceneEntity | undefined, acheteurs: readonly Combatant[], listedBrass: number, cat: Catalogue): boolean {
+  return !!marketRule(ent, 'tenirComptes', cat) && listedBrass > 0 && acheteurs.map((h) => actorStatus(h, cat)).some(({ tier, standing }) => withinStatusBudget(listedBrass, tier, standing));
 }
 
 /** Entité de scène du marchand ouvert (porteuse de ses surcharges de Marché, #93). */
@@ -509,6 +507,9 @@ export const destinatairesDesAchats = (s: Jeu, m: MerchantState, cat: Catalogue)
  *  payeur, lu par le devis (`devisDuPanier`) et par les valeurs du choix `marchand.payeur`. */
 export const refusDuPayeur = (hero: Combatant, total: Money): RaisonDuRefus | null => refusDeBourse(hero, total, (qui, cout) => ({ motif: 'bourseDuPayeurInsuffisante', qui, cout }));
 
+/** Ceux dont la bourse paie l'achat : son payeur, sinon les porteurs de sa cotisation. MyEdO/game#5307 */
+export const acheteursDe = ({ payeur, porteurs }: Pick<ContexteDAchat, 'payeur' | 'porteurs'>): Combatant[] => (payeur ? [payeur] : porteurs);
+
 /** Refus de la bourse d'un achat de payer `montant` : celui de son payeur (`refusDuPayeur`), sinon celui des porteurs de
  *  sa cotisation (`refusDesPorteurs`). */
 export const refusDeLaBourseDAchat = ({ payeur, porteurs }: ContexteDAchat, montant: Money): RaisonDuRefus | null =>
@@ -532,13 +533,13 @@ export function prixDAchat(id: string, facteur = 1, cat: Catalogue = catalogueDu
 
 /** Prix d'achat UNITAIRE d'une ligne de stock : `prixDeLaFiche` avec la majoration du marchand, le Marchandage
  *  d'achat (LDB 59 l.43), les conditions de l'achat et le facteur de la version de Taille achetée (`facteurDeTaille`).
- *  Gratuit sous « Tenir les comptes » (LDB 59 l.9-11), au prix de cette version. CRB 046 l.57, l.89 ; CRB 047 l.41 ;
+ *  Gratuit sous « Tenir les comptes » au Statut des `acheteurs` (`acheteursDe`, LDB 59 l.9-11), au prix de cette version. CRB 046 l.57, l.89 ; CRB 047 l.41 ;
  *  ADE II 02 l.748 ; CRB 087 l.56 */
-export function prixDeLigne(m: MerchantState, id: string, ent: SceneEntity | undefined, party: Combatant[], facteur = 1, facteurDeTaille = 1, cat: Catalogue = catalogueDuProcessus()): Money | null {
+export function prixDeLigne(m: MerchantState, id: string, ent: SceneEntity | undefined, acheteurs: readonly Combatant[], facteur = 1, facteurDeTaille = 1, cat: Catalogue = catalogueDuProcessus()): Money | null {
   const fiche = catalogEntryOf(id, cat);
   const entry = fiche && sousLOffre(id, fiche, m.offre, cat);
   if (!entry?.price) return null;
-  if (comptesFree(ent, party, listedBrassOf(entry, cat) * facteurDeTaille, cat)) return fromBrass(0);
+  if (comptesFree(ent, acheteurs, listedBrassOf(entry, cat) * facteurDeTaille, cat)) return fromBrass(0);
   return prixDeLaFiche(entry, facteur * facteurDeTaille * (m.buyMarkup ?? 1) * (m.bargainBuy ? bargainBuyFactor(m.bargainBuy) : 1), cat);
 }
 
@@ -560,11 +561,12 @@ function tarifsDeLigne(m: MerchantState, id: string, contexte: ContexteDAchat, o
   const facteur = facteurRegional?.(id) ?? 1;
   // La version de Taille du destinataire, à défaut celui de la répartition. #4091
   const facteurDeTaille = facteurDeLaTaille(id, tailleDeLArticle(id, destinataire ?? party[0], cat), cat);
-  const unitaire = prixDeLigne(m, id, ent, party, facteur, facteurDeTaille, cat);
+  const acheteurs = acheteursDe(contexte);
+  const unitaire = prixDeLigne(m, id, ent, acheteurs, facteur, facteurDeTaille, cat);
   if (!offrirLeRabais || rabaisDIntermede?.articleId !== id || !unitaire || !toBrass(unitaire)) {
     return { unitaire };
   }
-  const uniteEnRabais = prixDeLigne(m, id, ent, party, facteur * 0.5, facteurDeTaille, cat);
+  const uniteEnRabais = prixDeLigne(m, id, ent, acheteurs, facteur * 0.5, facteurDeTaille, cat);
   if (!uniteEnRabais) return { unitaire };
   const reduit = toBrass(uniteEnRabais);
   return reduit > 0 && reduit < toBrass(unitaire) ? { unitaire, uniteEnRabais } : { unitaire };
@@ -1343,7 +1345,7 @@ function ligneReaffectee(get: Get, set: Set, d: LigneDeRepartition, heroId: stri
   if (taille === d.prix.taille) return { ...d, heroId };
   const contexte = contexteDAchat(s, m, cat);
   const prix = (version: SizeCategory | undefined) =>
-    toBrass(prixDeLigne(m, id, contexte.ent, contexte.party, d.prix.facteur, facteurDeLaTaille(id, version, cat), cat) ?? fromBrass(0));
+    toBrass(prixDeLigne(m, id, contexte.ent, acheteursDe(contexte), d.prix.facteur, facteurDeLaTaille(id, version, cat), cat) ?? fromBrass(0));
   if (!reglerLEcartDeTaille(get, set, m, contexte, heroId, prix(taille) - prix(d.prix.taille), d.item.label)) return null;
   return { ...d, heroId, prix: { facteur: d.prix.facteur, ...(taille ? { taille } : {}) } };
 }
@@ -1428,20 +1430,23 @@ function refusDeLaCotationAlimentaire(trapping: TrappingData | undefined, prix: 
 }
 
 /**
- * Lustria 85 l.7, l.15-21 — le butin est coté au prix que paie le premier acheteur.
+ * Lustria 85 l.7, l.15-21 — le butin est coté au prix que paie le premier acheteur, pour ses lots (`lotsDeLObjet`).
  * Une estimation propre à l'instance prime sur cette cote.
  */
 function valeurNette(item: ItemInstance, fiche: TrappingData | undefined, cat: Catalogue): Money | null {
   const propre = valeurDInstance(item, cat);
   if (propre) return toBrass(propre) > 0 ? propre : null;
-  return (fiche?.valeurDeRevente && typeof fiche.price === 'object' ? fiche.price : null);
+  return fiche?.valeurDeRevente && fiche.price && typeof fiche.price === 'object' ? fromBrass(Math.round(toBrass(fiche.price) * lotsDeLObjet(item, fiche))) : null;
 }
 
-/** Le prix d'un objet du catalogue à sa qualité, telle que le groupe la connaît, et à sa version de Taille, au facteur `facteur`, en sous de cuivre. */
+/** Le prix d'un objet du catalogue à sa qualité, telle que le groupe la connaît, et à sa version de Taille, pour ses lots
+ *  (`lotsDeLObjet`), au facteur `facteur`, en sous de cuivre. */
 const prixDeLObjetPorte = (porte: ItemInstance, fiche: TrappingData | undefined, facteur: number, cat: Catalogue): number => {
   const item = telQueSu(porte);
-  const prix = fiche && prixDeLaFiche({ price: prixDeFicheDeLObjet(item, fiche, cat), qualities: item.qualities }, facteur * partRestante(item, cat) * facteurDePrixDeLObjet(item, cat), cat);
-  return prix ? toBrass(prix) + Math.round(matieresEmployees(item, cat).reduce((n, m) => n + m.prix, 0) * facteur) : 0;
+  if (!fiche) return 0;
+  const facteurDesLots = facteur * lotsDeLObjet(item, fiche);
+  const prix = prixDeLaFiche({ price: prixDeFicheDeLObjet(item, fiche, cat), qualities: item.qualities }, facteurDesLots * partRestante(item, cat) * facteurDePrixDeLObjet(item, cat), cat);
+  return prix ? toBrass(prix) + Math.round(matieresEmployees(item, cat).reduce((n, m) => n + m.prix, 0) * facteurDesLots) : 0;
 };
 
 /** Ce que `item` paraît valoir à un acheteur sous l'état lu, en part de sa valeur (`ItemInstance.prixFeint`), sauf au
@@ -1488,51 +1493,7 @@ const facteurDeVente = (m: MerchantState): number => (m.bargainSell ? bargainSel
 /** Le facteur du prix de vente que donne un receleur : celui d'un Marchandage de vente gagné. DSLF 040 l.11 */
 const FACTEUR_DU_RECELEUR = 1;
 
-/** Le marché à cours de la fiche `t` (`TrappingData.valeurDeRevente`) ; `undefined` : elle se vend sans cours. */
-const coursDeLaFiche = (t: TrappingData | undefined) => (typeof t?.valeurDeRevente === 'object' ? t.valeurDeRevente.cours : undefined);
-
-/** Les exemplaires à cours que portent les membres de la compagnie de la visite `m`, parmi les objets `uids`, par marché. */
-function exemplairesParMarche(s: Jeu, uids: ReadonlySet<string>, compagnie: IdDeCompagnie, resolveTrapping: TrappingResolver): Record<string, number> {
-  const nombres: Record<string, number> = {};
-  for (const it of effectifDeLaCompagnie(s, compagnie).flatMap((h) => h.items ?? [])) {
-    const cours = uids.has(it.uid) ? coursDeLaFiche(ficheDObjetPorte(it, resolveTrapping)) : undefined;
-    if (cours) nombres[cours.marche] = (nombres[cours.marche] ?? 0) + 1;
-  }
-  return nombres;
-}
-
-/** Les exemplaires que la compagnie `id` a vendus cette semaine, par marché (`Compagnie.ventes`). */
-function ventesDeLaSemaine(s: Jeu, id: IdDeCompagnie): Readonly<Record<string, number>> {
-  const ventes = compagnieParId(s, id)?.ventes;
-  return ventes?.semaine === semaineCourante(s) ? ventes.nombres : {};
-}
-
-/** Le pourcentage de sa valeur que paie l'étal de la visite `m` pour l'objet `uid` de fiche `t` : celui de son cours au
- *  rang que lui donnent les exemplaires vendus par la compagnie cette semaine et ceux du panier de vente avant lui, tout
- *  le panier s'il n'y est pas ; cent pour une fiche sans cours. MyEdO/game#5215 */
-function partDuCours(s: Jeu, m: MerchantState, t: TrappingData | undefined, uid: string, resolveTrapping: TrappingResolver): number {
-  const cours = coursDeLaFiche(t);
-  if (!cours) return 100;
-  const panier = (m.sellCart ?? []).map((c) => c.uid);
-  const avant = new Set(panier.includes(uid) ? panier.slice(0, panier.indexOf(uid)) : panier);
-  const rang = (ventesDeLaSemaine(s, m.compagnie)[cours.marche] ?? 0) + (exemplairesParMarche(s, avant, m.compagnie, resolveTrapping)[cours.marche] ?? 0);
-  return cours.parts[Math.min(rang, cours.parts.length - 1)];
-}
-
-/** Le cours du prochain exemplaire de chaque marché dont la compagnie de la visite `m` porte un objet : cet objet, le
- *  premier hors du panier de vente s'il en reste, et la part de sa valeur (`partDuCours`). PUR. MyEdO/game#5215 */
-export function coursDuProchain(s: Jeu, m: MerchantState, resolveTrapping: TrappingResolver): { marche: string; objet: string; part: number }[] {
-  const auPanier = new Set((m.sellCart ?? []).map((c) => c.uid));
-  const parMarche = new Map<string, { marche: string; objet: string; part: number }>();
-  for (const it of effectifDeLaCompagnie(s, m.compagnie).flatMap((h) => h.items ?? [])) {
-    const t = ficheDObjetPorte(it, resolveTrapping);
-    const cours = auPanier.has(it.uid) ? undefined : coursDeLaFiche(t);
-    if (cours && !parMarche.has(cours.marche)) parMarche.set(cours.marche, { marche: cours.marche, objet: it.label, part: partDuCours(s, m, t, it.uid, resolveTrapping) });
-  }
-  return [...parMarche.values()];
-}
-
-/** Gain de revente d'un objet (catalogue × qualité × resaleRate × facteur de Marchandage), à la valeur que l'acheteur lui voit (`facteurFeint`). SOURCE UNIQUE
+/** Gain de revente d'un objet, ses unités comprises (catalogue × qualité × resaleRate × facteur de Marchandage), à la valeur que l'acheteur lui voit (`facteurFeint`). SOURCE UNIQUE
  *  du prix de vente — partagée par `vendreLeLot` ET l'aperçu UI (pas de formule dupliquée).
  *  Facteur : `facteurDeVente`, ou celui du receleur de son porteur quand il l'écoule (`recele`) ; un objet à cours, à la
  *  part de son rang (`partDuCours`). */
@@ -1546,7 +1507,7 @@ export function sellGain(item: ItemInstance, m: MerchantState, resolveTrapping: 
   // déjà nette (rareté × dangerosité × Taille, à l'état de la pièce) → revendu en DIRECT, sans le taux de revente
   // catalogue. Le Marchandage de vente joue quand même (×1 sans Marchandage, ×plus si gagné).
   const valeur = valeurNette(item, t, cat);
-  if (valeur) return fromBrass(halve(Math.round((toBrass(valeur) * (s ? partDuCours(s, m, t, item.uid, resolveTrapping) : 100)) / 100 * facteurRegional * (sellFactor / FACTEUR_DE_VENTE_SANS_MARCHANDAGE))));
+  if (valeur) return fromBrass(halve(Math.round((toBrass(valeur) * (s ? partDuCours(s, m, t, item.uid, unitesDeLObjet(item), resolveTrapping) : 100)) / 100 * facteurRegional * (sellFactor / FACTEUR_DE_VENTE_SANS_MARCHANDAGE))));
   return fromBrass(halve(prixDeLObjetPorte(item, t, facteurRegional * m.resaleRate * sellFactor, cat)));
 }
 
@@ -1597,7 +1558,8 @@ export interface BarterQuote {
   ratio: { give: number; get: number };
   giveAv: Availability;
   getAv: Availability;
-  /** Unités du bien donné requises pour acquérir `getCount` unités de l'autre bien. */
+  /** Unités du bien donné requises pour acquérir `getCount` lots de l'autre bien : ses unités vendues une à une, ou au
+   *  paquet (`unitesDuLot`). LDB 62 l.115 */
   giveCount: number;
 }
 
@@ -1643,14 +1605,21 @@ export function barterQuote(
   const giveAv = disponibiliteDecalee(giveT.availability, crans.donne), getAv = disponibiliteDecalee(getT.availability, crans.recu);
   const ratio = barterRatio(giveAv, getAv, cat);
   const giveValue = getCount * getPrice * (ratio.give / ratio.get);
-  return { ratio, giveAv, getAv, giveCount: Math.max(1, Math.ceil(giveValue / givePrice)) };
+  return { ratio, giveAv, getAv, giveCount: Math.max(1, Math.ceil((giveValue * unitesDuLot(giveT)) / givePrice)) };
 }
 
 /** La clé d'article (`IdDArticle`) d'un objet du catalogue porté : son objet et sa spécialisation (`refKey`). */
 const articleDeLObjet = (i: ItemInstance): IdDArticle | undefined => (i.trappingId ? refKey(i.trappingId, i.spec) : undefined);
 
-/** L'objet `i` de `hero` se cède-t-il au Troc : ni porté ni tenu (`isHeld`), ni l'équipement d'un franc-tireur (`estIncessible`) ? */
-const cedable = (hero: Combatant, i: ItemInstance, cat: Catalogue): boolean => !isHeld(hero, i) && !i.propreAuFranc && !estIncessible(hero, i, cat);
+/** L'objet `i` de `hero` se cède-t-il au Troc : ni détruit, ni porté ni tenu (`isHeld`), ni l'équipement d'un franc-tireur (`estIncessible`) ? */
+const cedable = (hero: Combatant, i: ItemInstance, cat: Catalogue): boolean => !i.destroyed && !isHeld(hero, i) && !i.propreAuFranc && !estIncessible(hero, i, cat);
+
+/** Les unités de l'article `article` que `hero` cède au Troc, jusqu'à `n`, par uid d'objet : prises à ses cédables
+ *  (`exemplairesCedables`). MyEdO/game#5571 */
+function unitesCedees(hero: Combatant, article: IdDArticle, n: number, s: Pick<Jeu, 'gameTime' | 'merchant'>, cat: Catalogue): Record<string, number> {
+  const cedables = new Set(exemplairesCedables(hero, article, s, cat));
+  return prisesDesObjets([hero], (i) => cedables.has(i), n)[hero.id] ?? {};
+}
 
 /** Exemplaires CÉDABLES (`cedable`) au Troc de l'article `article` (`IdDArticle`) chez un héros : de la Taille du premier, dont le prix est
  *  celui de sa version (ADE II 02 l.748), et du prix qu'il paraît valoir (`facteurFeint`), le plus élevé d'abord ; les répliques à part, après. */
@@ -1666,7 +1635,7 @@ export function exemplaireCede(hero: Combatant, article: IdDArticle, s: Pick<Jeu
   return garanti(exemplairesCedables(hero, article, s, cat)[0], article, 'exemplaire cédable').uid;
 }
 
-/** Un bien cédable au Troc : un article (`IdDArticle`) chez un héros, avec ses exemplaires, et ce qui refuse de le céder
+/** Un bien cédable au Troc : un article (`IdDArticle`) chez un héros, avec ses unités, et ce qui refuse de le céder
  *  (hors du commerce ordinaire, ou sans prix listé chiffré). */
 export interface OptionDeTroc { heroId: string; article: IdDArticle; label: string; count: number; refus: RaisonDuRefus | null }
 
@@ -1686,7 +1655,7 @@ export function optionsDeTroc(s: Jeu, m: MerchantState, resolveTrapping: Trappin
       const cedables = exemplairesCedables(h, article, s, cat);
       const refus = (cedables[0] && refusDePrendreALHomme(s, h, [cedables[0]])) ?? refusDuBienDeTroc(trapping, { s, m }, cat) ?? refusDeLaReplique(cedables[0], trapping, m, cat) ?? (prixListeDuBien(trapping, spec, cat) * (cedables[0] ? facteurFeint(cedables[0], s) : 1) > 0 ? null : { motif: 'trocSansPrix' });
       const label = spec ? refLabel('trappings', { id, spec }, undefined, cat) : trapping.label;
-      out.push({ heroId: h.id, article, label, count: cedables.length, refus });
+      out.push({ heroId: h.id, article, label, count: unitesDuTrapping([{ items: cedables }], undefined), refus });
     }
   }
   return out;
@@ -1712,12 +1681,13 @@ export function devisDeTroc(
   const tailles = { donne: cedables[0] ? facteurDePrixDeLObjet(cedables[0], cat) * facteurFeint(cedables[0], s) : 1, recu: recu ? facteurDePrixALaNaissance(recu, hero?.size, cat) : 1 };
   const quote = refused ? null : barterQuote(donne, recu, getCount, { s, m }, cat, tailles, specs, cransDuTroc(s, m, opts));
   const stockQty = m.stock.find((l) => l.id === opts.getStockId)?.qty ?? 0;
-  const dispo = cedables.length;
+  const valeurCedee = donne && quote ? lotsDeLObjet({ qty: quote.giveCount }, donne) * tailles.donne * prixListeDuBien(donne, cede.spec, cat) : 0;
+  const dispo = unitesDuTrapping([{ items: cedables }], undefined);
   const label = donne ? (cede.spec ? refLabel('trappings', cede, undefined, cat) : donne.label) : opts.giveArticle;
   const refus = refused ?? (donne && refusDeLaReplique(cedables[0], donne, m, cat)) ?? (!quote ? { motif: 'trocSansPrix' }
     : dispo < quote.giveCount ? { motif: 'trocExige', n: quote.giveCount, objet: dataLabel(label), dispo }
     : stockQty < getCount ? { motif: 'trocSansStock' }
-    : refusDeLaContrepartie(contrepartieDeLEtal(s, m), fromBrass(quote.giveCount * tailles.donne * prixListeDuBien(garanti(donne, opts.giveArticle, 'bien cédé'), cede.spec, cat))));
+    : refusDeLaContrepartie(contrepartieDeLEtal(s, m), fromBrass(Math.round(valeurCedee))));
   const max = Math.max(1, stockQty); // borne de la quantité acquise : le stock du marchand, plancher 1
   return refus == null && quote ? { refus: null, quote, getCount, max } : { refus: refus ?? { motif: 'trocSansPrix' }, quote, getCount, max };
 }
@@ -1728,7 +1698,7 @@ export function demandeDuTroc(m: MerchantState): DemandeDeTroc | null {
   return b?.cede && b.recu ? { giveHeroId: b.cede.heroId, giveArticle: b.cede.article, getStockId: b.recu, getCount: b.quantite } : null;
 }
 
-/** Exécute le Troc composé (LDB 59 l.64) : le héros cédant donne les exemplaires du devis (`devisDeTroc`), SANS argent,
+/** Exécute le Troc composé (LDB 59 l.64) : le héros cédant donne les unités du devis (`devisDeTroc`), SANS argent,
  *  contre les exemplaires acquis du stock, puis le brouillon se vide. Le choix `marchand.troquer` n'est admis que sur un
  *  devis sans refus. */
 function troquerLesObjets(get: Get, set: Set): void {
@@ -1741,17 +1711,21 @@ function troquerLesObjets(get: Get, set: Set): void {
   const quote = garanti(v.quote, opts.getStockId, 'devis du troc');
   const { getCount } = v;
   const hero = garanti(membreParId(s, opts.giveHeroId), opts.giveHeroId, 'troc — héros cédant');
-  const cedes = exemplairesCedables(hero, opts.giveArticle, s, cat).slice(0, quote.giveCount);
+  const cedes = unitesCedees(hero, opts.giveArticle, quote.giveCount, s, cat);
   const contexte = contexteDeNaissanceDObjet(hero, cat);
   const acquis = Array.from({ length: getCount }, () => objetDeLArticle(opts.getStockId, s.forgerUnId, contexte, m.offre, cat)).filter((i) => i !== null).map((i) => ecrireLeGrimoire(i, jetsDeLIdentite(i.uid), cat));
   const newStock = m.stock.map((l) => (l.id === opts.getStockId ? { ...l, qty: l.qty - getCount } : l));
   const source = { libelle: t('mf.troc') };
   const faits: Applique = [];
   const receveur = contrepartieDeLEtal(s, m)?.receveur;
-  const transfert = receveur && patchDuTransfert(s, cedes.map((i) => ({ de: hero.id, vers: receveur.id, lot: [i] })), cat, source);
-  if (transfert) { set(transfert.patch); faits.push(...transfert.faits); }
+  if (receveur) {
+    const parts = Object.fromEntries(Object.entries(cedes).map(([uid, n]) => [mettreAPart(get, set, hero.id, uid, n), n]));
+    const { patch, faits: transfert } = patchDuTransfert(get(), objetsPris(garanti(membreParId(get(), hero.id), hero.id, 'troc — héros cédant'), parts).map((i) => ({ de: hero.id, vers: receveur.id, lot: [i] })), cat, source);
+    set(patch);
+    faits.push(...transfert);
+  }
   const cedant: Combatant = structuredClone(garanti(membreParId(get(), hero.id), hero.id, 'troc — héros cédant'));
-  if (!transfert) retirerLesUnites(cedant, Object.fromEntries(cedes.map((i) => [i.uid, unitesDeLObjet(i)])), faits, source, cat); // biens cédés
+  if (!receveur) retirerLesUnites(cedant, cedes, faits, source, cat); // biens cédés
   const preneur = acquis.reduce((porteur, objet) => avecObjet(porteur, objet, cat), cedant); // biens acquis
   if (acquis.length) faits.push(entreeDeFait(preneur, faitDePossession(preneur, objetPossede(acquis[0], cat), acquis.reduce((u, i) => u + unitesDeLObjet(i), 0)), source));
   for (const { effet, article } of effetsDuTroc(get(), m, opts)) effet.disponibiliteAuTroc.article = article;
@@ -1844,7 +1818,7 @@ function etapeDInspection(s: Jeu & CatalogueDeLaPartie, geste: 'vente' | 'troc')
   const troc = geste === 'troc' ? demandeDuTroc(m) : null;
   const cedant = troc && membreParId(s, troc.giveHeroId);
   const cedes = geste === 'vente' ? devisDeVente(m, s, resolveTrapping, cat).lignes.flatMap((l) => (l.refus ? [] : [l.it]))
-    : troc && cedant ? exemplairesCedables(cedant, troc.giveArticle, s, cat).slice(0, devisDeTroc(m, s, troc, resolveTrapping, cat).quote?.giveCount ?? 0) : [];
+    : troc && cedant ? objetsPris(cedant, unitesCedees(cedant, troc.giveArticle, devisDeTroc(m, s, troc, resolveTrapping, cat).quote?.giveCount ?? 0, s, cat)) : [];
   const feint = cedes.find(({ prixFeint: p }) => p?.reperage && (p.jusquA ?? Infinity) > s.gameTime && p.inspecte?.[m.entityId] === undefined
     && (!p.reperage.talent || hasTalent(marchand, p.reperage.talent.id, cat)));
   const reperage = feint?.prixFeint?.reperage;
@@ -1889,12 +1863,8 @@ function vendreLeLot(get: Get, set: Set): void {
     const brass = [...recel?.valeurs.values() ?? []].reduce((n, v) => n + v, 0);
     if (recel && brass > 0) noterLeRecel(get, set, recel.receleur, heroId, brass);
   }
-  const aCours = exemplairesParMarche(s, new Set(vendues.map((l) => l.it.uid)), m.compagnie, objetDuNarratif(s.campaignNarratif, cat));
-  if (Object.keys(aCours).length) {
-    const nombres = { ...ventesDeLaSemaine(s, m.compagnie) };
-    for (const [marche, n] of Object.entries(aCours)) nombres[marche] = (nombres[marche] ?? 0) + n;
-    set((e) => ({ compagnies: avecLaCompagnie(e.compagnies, m.compagnie, (c) => ({ ...c, ventes: { semaine: semaineCourante(e), nombres } })) }));
-  }
+  const ventes = ventesAvec(s, m.compagnie, new Set(vendues.map((l) => l.it.uid)), objetDuNarratif(s.campaignNarratif, cat));
+  if (ventes) set((e) => ({ compagnies: avecLaCompagnie(e.compagnies, m.compagnie, (c) => ({ ...c, ventes })) }));
   if (!contrepartie) {
     const retrait = removeSold(get(), vendues, faits, source, cat);
     set((e) => ({ merchant: e.merchant ? { ...e.merchant, sellCart: [], bargainSellUsed: true } : e.merchant, ...retrait }));

@@ -18,7 +18,7 @@ import { t } from '../../i18n';
 import { cleFeuilleRamassee } from '../monde/usable';
 import type { Drapeaux } from '../monde/usable';
 import { runFlow } from './effets';
-import { MAIN_RENDUE } from './marche';
+import { jouerFlowEntier, MAIN_RENDUE } from './marche';
 import { confierLaSuite } from './suites';
 
 /**
@@ -65,7 +65,7 @@ export function jouerLesEvenementsDuRound(get: Get, set: SetFn, round: number): 
   const dus = battle?.auRound?.filter((e) => e.round <= round) ?? [];
   if (!battle || !dus.length) return;
   set({ battle: { ...battle, auRound: battle.auRound!.filter((e) => !dus.includes(e)) } });
-  runFlow(get, set, { kind: 'sequence', etapes: dus.map(({ when, flow }): Flow => (when ? { kind: 'si', condition: when, alors: flow } : flow)) });
+  jouerFlowEntier(runFlow(get, set, { kind: 'sequence', etapes: dus.map(({ when, flow }): Flow => (when ? { kind: 'si', condition: when, alors: flow } : flow)) }));
 }
 
 /** Joue `declencheurs` l'un après l'autre, sous leur condition, leur Flow porté par `porteur`. Rend si l'un a joué. */

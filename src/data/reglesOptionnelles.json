@@ -1255,7 +1255,7 @@
     "group": "Marché",
     "kind": "flag",
     "default": false,
-    "hint": "Un objet dont le prix ne dépasse pas votre niveau de Statut s’achète sans décompter les pièces. Bronze compte en sous, Argent en pistoles et Or en couronnes. Au-delà de ce seuil, un seul achat par jour est possible, avec un Test de Marchandage. Par défaut, chaque pièce est comptée."
+    "hint": "Un objet dont le prix ne dépasse pas votre niveau de Statut s’achète sans décompter les pièces. C’est le Statut du payeur, ou le plus haut de ceux dont la bourse paie quand le groupe cotise. Bronze compte en sous, Argent en pistoles et Or en couronnes. Au-delà de ce seuil, un seul achat par jour est possible, avec un Test de Marchandage. Par défaut, chaque pièce est comptée."
   },
   {
     "id": "marche-guildes",

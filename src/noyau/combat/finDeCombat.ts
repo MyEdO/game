@@ -1001,7 +1001,8 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   const balayerLesNavires = (b: BattleState): RenfortsEntres => {
     const vagues = scene ? monterLesVagues(get(), b, scene) : SANS_RENFORT;
     const reserve = b.round >= (b.scenario?.reserve?.auRound ?? Infinity) ? faireEntrerLaReserve(get, b) : SANS_RENFORT;
-    return { entrants: [...vagues.entrants, ...reserve.entrants], journal: [...vagues.journal, ...reserve.journal, ...resolveShipUnits(b.combatants, get().catalogue)] };
+    const journal = [...vagues.journal, ...reserve.journal, ...resolveShipUnits(b.combatants, get().catalogue)];
+    return { entrants: [...vagues.entrants, ...reserve.entrants], journal };
   };
   const renforts = balayerLesNavires(battle);
   verser(renforts.journal);
