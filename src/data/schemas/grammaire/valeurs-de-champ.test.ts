@@ -89,6 +89,8 @@ const jumeauxMuets = (vocabulaires: Map<string, CompteDeNoeuds>): string[] =>
 const NOMMES = [
   // `sujetDeNouvelleSchema` : ce dont parle qui raconte des nouvelles. MyEdO/game#7917
   'places|routes|travail',
+  // `abimeDuBateauSchema` : ce que le voyage a abîmé d'un bateau, et ce qu'une Activité en répare. Lustria 83 l.96
+  'coque|avaries',
   // `sorteDAcquisSchema` : ce que perd l'op `perdreUnAcquis`. TOS 28 l.115 ; EDOC 13 l.295
   // `incompatibleSchema` : le type de ce qui s'exclut. CRB 021 l.394
   'talent|skill',

@@ -30,8 +30,8 @@ export type OrdreDeCampagne = { verbe: 'tenir'; occupee?: true } | { verbe: 'tra
  *  la dernière rencontre en chemin qui l'a engagé (plan § 3.13) ; le
  *  nombre de ses tranches de marche jugées (`tranchesJugees`, plan § 3.17) ; le rang de son fait `depart`
  *  (`faitDuDepart`, `EtatDeJeu.faitsDuTour`), origine de son arrivée (MyEdO/game#7008) ; sur une piste (`piste`, `poursuivreLaPiste`) ou une sortie de plusieurs routes, celles qui la suivent encore et la minute où
- *  sa proie arrive ; sa position reste `Compagnie.position`, `null` en route. */
-export interface TrajetDuTour extends EtatDEtape { route: IdDeRoute; mode: TravelMode; depuis: RefDeLieu; vers: RefDeLieu; depart: number; heures: number; H: number; arrivee: number; aConfronterDepuis: number; tranchesJugees: number; faitDuDepart: number; piste?: PisteDuTrajet }
+ *  sa proie arrive ; l'uid du bateau à elle qui la porte (`bateau`, `noyau/bateauDuVoyage.ts`), Lustria 83 l.131 ; sa position reste `Compagnie.position`, `null` en route. */
+export interface TrajetDuTour extends EtatDEtape { route: IdDeRoute; mode: TravelMode; depuis: RefDeLieu; vers: RefDeLieu; depart: number; heures: number; H: number; arrivee: number; aConfronterDepuis: number; tranchesJugees: number; faitDuDepart: number; piste?: PisteDuTrajet; bateau?: string }
 
 /** Ce qui reste d'une piste : ses routes, dans l'ordre, et la minute après laquelle la dernière arrive. MyEdO/game#7875 */
 export interface PisteDuTrajet { readonly routes: readonly IdDeRoute[]; readonly apres: number }

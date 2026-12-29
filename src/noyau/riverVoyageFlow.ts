@@ -32,7 +32,7 @@ import { formatDice } from '../engine/dice';
 import { effectTargets } from './effets/cibles';
 import { etapesDExpositionHydrique } from './effets/exposition';
 import { ouvrirLeRepos, placesOfKind, routeLieu } from './restFlow';
-import { designeLeLieu, estBateauFluvial, placeById, type MapPlace, type MapRoute, type WorldMap } from './worldMap';
+import { designeLeLieu, estBateauFluvial, placeById, profilDeVoyageDeLaRoute, type MapPlace, type MapRoute, type WorldMap } from './worldMap';
 import { arriverAuLieu } from './lieuFlow';
 import { estLeNavireDeCampagne, lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { damageVesselHull, healVesselHull, VOIE_D_EAU, aCoule, persistHullWounds, rechargerLesAvariesDuNavire } from './voyageEnMer/coque';
@@ -43,7 +43,7 @@ import {
   poserLaReparationTemporaire,
 } from './voyageEnMer/reparationTemporaire';
 import { estUnAeronef } from '../engine/airNavigation';
-import { avancerLeTrajet, baseHoursPerDay, finishRecap, segmentDuVoyage, stepRecapLines } from './travelFlow';
+import { avancerLeTrajet, baseHoursPerDay, finishRecap, segmentDuVoyage, seuilDEtape, seuilPasse, stepRecapLines } from './travelFlow';
 import type { TravelPlan, TravelRecapDay } from './travelFlow';
 import type { TravelMode } from '../engine/travel';
 import { vehicleCombatant, type CombatantEnVoie } from '../engine/vehicle';
@@ -95,7 +95,10 @@ import {
   worldStep,
   type GroupeDuTest,
 } from './rollSeam';
-import { rencontresDuJour } from './rencontresDeVoyage';
+import { rencontreDeLEtape, rencontresDuJour, tablesDEtape } from './rencontresDeVoyage';
+import { etapesDuTrajet, suffixeDEtape } from './travelPostes';
+import { marcheursDe } from './voyageursDuTrajet';
+import { lieuDeLaRoute } from '../engine/modeleDeProgression';
 import type { BuiltCascadeStep } from './stepBrand';
 import { equipageApte } from './monde/combatants';
 import { garanti } from '../lib/garanti';
@@ -269,8 +272,12 @@ export function buildRiverPlan(get: Get, routeId: string, fromPlaceId: IdDeLieu,
   const coque = coqueDeDescente(etat, route, mode, etat.catalogue);
   if (!coque) return null;
   const orders: VoyageOrders = { cadence: opts.cadence ?? DEFAULT_VOYAGE_ORDERS.cadence };
+  // Lustria 83 l.15-16, l.131
+  const etapes = regle('voyage-etapes', etat.catalogue)
+    ? etapesDuTrajet(etat, { routeId, km: route.km, mode }, marcheursDe(etat, 'groupe'), undefined, riverPropulsion(coque, etat.catalogue).m) : undefined;
   return {
     routeId, fromPlaceId, toPlaceId, mode, hoursPerDay: 24, km: route.km, kmDone: 0, interrupted: false,
+    ...(etapes === undefined ? {} : { etapes }),
     orders,
     vehicle: coque,
     river: { daysAfloat: 0 },
@@ -579,10 +586,29 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
     steps.push(approcheDeLEcluse(get, `fleuve-ecluse-${rang}`, { rang }));
   }
 
-  // LDB 51 l.208 ; CRB 076 l.183
-  steps.push(...rencontresDuJour(get, route, 'fleuve-rencontre'));
+  steps.push(...rencontresDeLaDescente(get, set, route, plan.kmDone + kmDuJour(get, get().travelPlan!.river!.day)));
 
   return { steps, log: logs };
+}
+
+/** Les rencontres du jour de descente sur `route`, `kmFin` km parcourus au soir : celle de chaque Étape qu'il ouvre, aux tables
+ *  que le profil de voyage de la route tire à chaque Étape, sinon celles du jour (`rencontresDuJour`). Note au trajet les Étapes
+ *  ouvertes. LDB 51 l.208 ; CRB 076 l.183 ; Lustria 83 l.108, l.131 */
+function rencontresDeLaDescente(get: Get, set: Set, route: MapRoute, kmFin: number): BuiltCascadeStep[] {
+  const { catalogue, worldMap } = get();
+  const plan = get().travelPlan!;
+  const duJour = () => rencontresDuJour(get, route, 'fleuve-rencontre');
+  if (!plan.etapes) return duJour();
+  const profil = profilDeVoyageDeLaRoute(worldMap, route.id, catalogue);
+  const tables = tablesDEtape(profil.tablesDEtape ?? [], lieuDeLaRoute(route, catalogue, plan.mode), null, catalogue);
+  if (!tables.length) return duJour();
+  const steps: BuiltCascadeStep[] = [];
+  let ouvertes = plan.etapesOuvertes ?? 0;
+  for (; ouvertes < plan.etapes && (ouvertes === 0 || seuilPasse(seuilDEtape(plan, ouvertes), kmFin)); ouvertes += 1) {
+    pousseSi(steps, rencontreDeLEtape(get, 'groupe', profil, tables, `fleuve-rencontre${suffixeDEtape(ouvertes)}`));
+  }
+  set({ travelPlan: { ...plan, etapesOuvertes: ouvertes } });
+  return steps;
 }
 
 /** Les rangs des écluses de `route` que le trajet `plan` atteint `km` plus loin sans les avoir franchies : elles

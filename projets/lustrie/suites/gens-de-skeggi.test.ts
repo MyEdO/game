@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { enScene } from '../../../src/hote/enScene';
 import { jouerLesGestesAttendus } from '../../../src/hote/rencontre';
-import { bourseDeLaCompagnie, toBrass } from '../../../src/noyau';
+import { bourseDeLaCompagnie, placeById, toBrass, trajetsDepuis } from '../../../src/noyau';
 import { partie } from '../skeggi';
 import { avec, conteur, PAQUET } from './conteur.testkit';
 
@@ -100,5 +100,28 @@ describe('les gens de Skeggi', () => {
     jouer(commune.jeu);
     jouerLesGestesAttendus(j.o, [], {}, (e) => (e.pendingCascade ? null : true));
     expect([s().gameTime > avant, toBrass(bourseDeLaCompagnie(s(), s().compagnieDuGroupe)) < bourse, s().pendingRest]).toEqual([true, true, null]);
+  }));
+
+  it('la rameuse vend sa barque : elle attend au Cast Away, la carte l’offre sans prix ; abîmée, la rameuse la répare', () => dansLaPeauDe(({ flow, parler }, s) => {
+    const lieu = PAQUET.worldMap!.places.find((p) => p.id === 'cast-away')!;
+    const bourse = () => toBrass(bourseDeLaCompagnie(s(), s().compagnieDuGroupe));
+    const reponses = () => enScene(s())!.conversation!.reponses.map((r) => r.id);
+    const bateau = () => s().possessions.find((p) => p.nature === 'navire')!;
+    flow({ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: lieu.id } } }, { op: 'money', montant: { brass: 4800 } }] });
+    parler('cast-away-salle', 'rameuse');
+    expect(reponses()).not.toContain('r-abime');
+    const avant = bourse();
+    parler('cast-away-salle', 'rameuse', 'r-bateaux', 'r-barque', 'r-merci');
+    expect(avant - bourse(), 'six Couronnes').toBe(1440);
+    expect(bateau()).toMatchObject({ vehicleId: 'barque-fluviale', location: { kind: 'au-lieu', ref: { lieu: lieu.id } } });
+    const modes = trajetsDepuis(s(), s().worldMap!, placeById(s().worldMap!, lieu.id)!).flatMap((t) => t.modes.filter((m) => m.aSoi));
+    expect(modes.length, 'les traversées du lac').toBeGreaterThan(0);
+    expect(modes.map((m) => [m.prix, m.refus])).toEqual(modes.map(() => [null, null]));
+    flow({ type: 'ops', on: 'navire', ops: [{ op: 'wounds', amount: 7, ignoreTB: true, ignoreAP: true }] });
+    const { current, max } = bateau().wounds!;
+    expect(current).toBeLessThan(max);
+    const avantLaReparation = bourse();
+    parler('cast-away-salle', 'rameuse', 'r-abime', 'r-coque');
+    expect([bateau().wounds!.current, avantLaReparation - bourse()], 'Rend 5 Blessures').toEqual([current + 5, 1200]);
   }));
 });

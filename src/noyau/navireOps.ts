@@ -4,7 +4,15 @@
  * `engine/ops.ts`) s'y résolvent ici, les autres passent par `applyLeafOps` sur cette coque, puis ses
  * Blessures sont persistées sur `vessel.wounds`. MDG 15 l.83-125, l.132-262
  */
-import { entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
+import {
+  entreeDeConsequencePerdue,
+  entreeDeNarration,
+  entreeDeSansObjet,
+  type EntreeDuJournal,
+  type RaisonDuRefus,
+  type SourceDuFait,
+} from '../engine/journal';
+import { nomDe } from '../engine/nom';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import {
@@ -12,7 +20,7 @@ import {
   meneurDuMonde,
   actorIn,
 } from './monde/combatants';
-import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
+import { estLeNavireDeCampagne, garderLaCoque } from './monde/coqueDeCampagne';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { poserLesDes, tablesDepliees, demandesDeDes, cleDeDe, surLesDesTombes, type DemandeDe } from '../engine/faitsDOp';
 import { estOpABord, estTableDuNavire, type OpABord } from '../engine/famillesDOps';
@@ -28,7 +36,11 @@ import { campOf } from '../engine/relations';
 import { faitsDeCargaison, lotsIllicites, nomDuNavire } from './carriers';
 import { isRation, retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
 import { ecrireLesPorteurs } from './monde/carrier';
-import { membreParId, porteurDuFlow, possessionLaOuEstLeGroupe } from './compagnies';
+import { compagnieDeLaPossession, membreParId, porteurDuFlow, possessionLaOuEstLeGroupe } from './compagnies';
+import { bateauDeLaCompagnie, coqueDuBateau, type BateauPossede } from './bateauDuVoyage';
+import { changerLesEtapes, quitterLeBateau, voyageursDuHeros } from './voyageursDuTrajet';
+import { detruireLaPossession } from './possessionsFlow';
+import type { IdDeCompagnie } from './designations';
 import { flowFromEffects, reecrireLesOps, tiragesDuFlow, type EffectOp } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import { surLeDRDuJeteur } from './combat/triggeredTest';
@@ -91,9 +103,41 @@ export function navireVise(s: EtatDeJeu): { coque: Combatant; enVoyage: boolean 
   return bati ? { coque: bati.hull, enVoyage: false } : null;
 }
 
-/** La coque visée par `navire`, et l'écriture qui la persiste, avec au recap du jour en mer les lignes que ses ops ont
- *  dites ; `null` sans navire de campagne à coque. */
-export function coqueVisee(get: Get, set: Set): { coque: Combatant; persister: (lignes: EntreeDuJournal[]) => void } | null {
+/** La coque que vise une feuille, et l'écriture qui la persiste avec les lignes que ses ops ont dites. */
+interface CoqueVisee { coque: Combatant; persister: (lignes: EntreeDuJournal[]) => void }
+
+/** Le bateau que vise, au tour de campagne, une feuille `on: 'navire'` portée par le héros `porteurId`, du groupe sans porteur : celui de
+ *  sa compagnie (`bateauDeLaCompagnie`) ; `undefined` sans lui. PUR. Lustria 83 l.131-146 */
+export function bateauVise(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: string | undefined): { compagnie: IdDeCompagnie; bateau: BateauPossede } | undefined {
+  const voyageurs = porteurId === undefined ? 'groupe' : voyageursDuHeros(s, porteurId);
+  const compagnie = voyageurs === 'groupe' ? s.compagnieDuGroupe : voyageurs.compagnie;
+  const bateau = s.tourDeCampagne ? bateauDeLaCompagnie(s, compagnie) : undefined;
+  return bateau && { compagnie, bateau };
+}
+
+/** La coque du bateau possédé `bateau` de la compagnie `compagnie`, gardée au registre (`garderLaCoque`) ; sans Blessure, il coule
+ *  (`detruireLaPossession`), et ceux qu'il portait finissent à pied, une Étape de plus. Lustria 83 l.133 ; l'Étape est une valeur maison */
+function coqueDuBateauVise(get: Get, set: Set, compagnie: IdDeCompagnie, bateau: BateauPossede): CoqueVisee {
+  const coque = coqueDuBateau(bateau, get().catalogue);
+  const persister = (): void => {
+    set((s) => ({ possessions: s.possessions.map((p) => (p.uid === bateau.uid && p.nature === 'navire' ? garderLaCoque(p, coque, get().catalogue) : p)) }));
+    if (coque.wounds.current > 0 || get().possessions.find((p) => p.uid === bateau.uid)?.destroyed) return;
+    const nom = nomDe(coque);
+    const enRoute = get().tourDeCampagne?.trajets[compagnie]?.bateau === bateau.uid;
+    get().ecrireAuJournal(entreeDeNarration(t(enRoute ? 'fleuve.bateauCoule.enRoute' : 'fleuve.bateauCoule', { nom })));
+    get().ecrireAuJournal(detruireLaPossession(get, set, bateau.uid, { libelle: nom }));
+    if (!enRoute) return;
+    quitterLeBateau(set, compagnie);
+    changerLesEtapes(set, { compagnie }, 1);
+  };
+  return { coque, persister };
+}
+
+/** La coque visée par `navire`, au nom du héros `porteurId` : celle du bateau de sa compagnie (`bateauVise`), sinon celle du navire de
+ *  campagne, avec au recap du jour en mer les lignes que ses ops ont dites ; `null` sans l'un ni l'autre. */
+export function coqueVisee(get: Get, set: Set, porteurId?: string): CoqueVisee | null {
+  const sien = bateauVise(get(), porteurId);
+  if (sien) return coqueDuBateauVise(get, set, sien.compagnie, sien.bateau);
   const visee = navireVise(get());
   if (!visee) return null;
   const { coque } = visee;
@@ -111,9 +155,12 @@ export function coqueEnBataille(s: Jeu & Partial<CatalogueDeLaPartie>, cible: Co
  *  (`refusAQuai`). PUR. HEPG 46 l.137, l.175 */
 export const refusDuNavireVise = (s: Jeu): RaisonDuRefus | null => (navireVise(s)?.enVoyage ? null : refusAQuai(s));
 
-/** La coque `id` que vise un dé tombé, et l'écriture qui la persiste : celle du navire de campagne (`coqueVisee`), sinon le
- *  véhicule du trajet ; `null` quand elle n'est plus là. EDOC 07 l.268-286 */
-export function coqueReprise(get: Get, set: Set, id: string): ReturnType<typeof coqueVisee> {
+/** La coque `id` que vise un dé tombé, et l'écriture qui la persiste : celle d'un bateau possédé, celle du navire de campagne
+ *  (`coqueVisee`), sinon le véhicule du trajet ; `null` quand elle n'est plus là. EDOC 07 l.268-286 ; Lustria 83 l.133 */
+export function coqueReprise(get: Get, set: Set, id: string): CoqueVisee | null {
+  const bateau = get().possessions.find((p): p is BateauPossede => p.uid === id && p.nature === 'navire' && !p.destroyed);
+  const compagnie = bateau && compagnieDeLaPossession(get(), bateau);
+  if (bateau && compagnie) return coqueDuBateauVise(get, set, compagnie, bateau);
   const visee = coqueVisee(get, set);
   if (visee?.coque.id === id) return visee;
   const vehicule = get().travelPlan?.vehicle;
@@ -571,7 +618,7 @@ function deQuiManque(get: Get, coque: Combatant, o: GameOp, posee: GameOp, ctx: 
  *  de la bataille persiste ; ses ops dans l'ordre authoré, ses dés à la `porte` ; rend les lignes du journal (aussi posées
  *  au recap du jour en mer). */
 export function appliquerAuNavire(get: Get, set: Set, e: EffectOp, base: OpsCtx, porte?: PorteDuNavire, enBataille?: Combatant): EntreeDuJournal[] {
-  const visee = enBataille ? { coque: enBataille, persister: () => {} } : coqueVisee(get, set);
+  const visee = enBataille ? { coque: enBataille, persister: () => {} } : coqueVisee(get, set, porte?.porteur?.heroId);
   if (!visee) return [entreeDeConsequencePerdue(sourceDuLot(base) ?? { libelle: dataLabel(nomDeSource(base)) }, 'navire')];
   const { coque, persister } = visee;
   const ctx: OpsCtx = { ...base, hull: coque, catalogue: get().catalogue };

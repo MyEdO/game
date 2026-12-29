@@ -35,7 +35,7 @@ import { hommesDeLaPlace, hommesDuCamp, placeAssiegee } from '../placeAssiegee';
 import type { PlaceAssiegee } from '../placeAssiegee';
 import { regardDe } from '../vueDesBandes';
 import { entreeOfferteDe } from '../../data/schemas/catalogue/catalogue';
-import { premiereVoie, procedureDeLaVoie } from '../../engine/coque';
+import { vaSurLeFleuve } from '../../engine/coque';
 import type { Guet, MarcheDuTour } from './ordres';
 import { ordresPossibles, marchesAnnoncees, refusDOrdonner } from './ordres';
 import type { OrdreDeCampagne, RencontreDuTour, TrajetDuTour, OuDeLaRencontre } from './etat';
@@ -263,7 +263,7 @@ function proiesDe(s: Jeu & Partial<CatalogueDeLaPartie>, bande: Compagnie, guet:
   return s.compagnies.flatMap((c) => {
     const tr = marches[c.id];
     if (!tr || !('lieu' in guet ? tr.vers.lieu === guet.lieu && !tr.piste : tr.route === guet.route) || c.id === bande.id || !enLice(s, c) || membresDebout(s, c.id).length > force) return [];
-    if (procedureDeLaVoie(premiereVoie(tr.mode, relations.cat), relations.cat) === 'fleuve') return [];
+    if (vaSurLeFleuve(tr.mode, relations.cat)) return [];
     if ((bande.faction !== undefined && bande.faction === c.faction) || estAllieDe(relations, bande, c)) return [];
     if (estTenueParUnSiege(s, bande.id) && estTenueParUnSiege(s, c.id)) return [];
     if (partFaite(tr, tr.aConfronterDepuis) + 2 / (60 * tr.heures) >= 1 / 2) return [];

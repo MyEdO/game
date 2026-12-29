@@ -98,7 +98,17 @@ import { placerLeCouple } from '../monde/spawn';
 import { refuserGeste } from '../refusVisible';
 import { flowFromEffects } from '../monde/flow';
 import type { FlowTest, ConditionCtx, ArretDeFlow, ResteDuFlow } from '../../engine/flowCore';
-import { flowEffects, evalCondition, executerFlow, repartitionHorsDuLancer, EMPTY_FLOW, optionDOffice, testFlow } from '../../engine/flowCore';
+import {
+  flowEffects,
+  evalCondition,
+  executerFlow,
+  repartitionHorsDuLancer,
+  EMPTY_FLOW,
+  optionDOffice,
+  passagesDuFlow,
+  testFlow,
+  tiragesDuFlow,
+} from '../../engine/flowCore';
 import { hebergerLePnjGarde, removeEntity } from '../combatPlacement';
 import { engendrer, refusDEngendrer } from '../engendrer';
 import { denouerLesReponsesEchues, intriguer, refusDIntriguer } from '../intrigueFlow';
@@ -119,6 +129,7 @@ import { touchActors } from '../combatOrParty';
 import { actorIn, apresLeReport, ecrireActeur, meneurDuMonde, rencontreEngagee } from '../monde/combatants';
 import { appliquerAuNavire, faitsDesVivres, navireVise, ouvrirLeTestDEquipage } from '../navireOps';
 import { espacesDEquipageOccupes } from '../carriers';
+import { resolveFormula } from '../../engine/formule';
 import { garanti } from '../../lib/garanti';
 import { chasseEncore } from '../mandats';
 import { humanizeRefus } from '../codex/refus';
@@ -496,6 +507,13 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
       return ouvrir(() => ouvrirLeChoixDuFlow(get, set, node, label, conditions(), porteur, issue), after, { kind: 'sequence', etapes: [optionDOffice(node.options).flow ?? EMPTY_FLOW, after] });
     },
     repartition: repartitionHorsDuLancer,
+    // Des passages qui tirent une valeur liée rentrent par la porte des dés. Lustria 83 l.145
+    repeter: (node, reste) => {
+      const referent = garanti(groupeDuFlow()[0], node.kind, 'porteur du Flow');
+      const passages: Flow = { kind: 'sequence', etapes: passagesDuFlow(node, resolveFormula(node.fois, referent, undefined, undefined, undefined, undefined, undefined, {}, get().catalogue)) };
+      if (!tiragesDuFlow(passages).definitions.size) return passages;
+      return vidange(passages, reste) ?? { arret: runFlow(get, set, { kind: 'sequence', etapes: [passages, ...reste().etapes] }, label, porteur, issue) };
+    },
     // Vidange FINALE : la pile est vide, il n'y a plus de suite à confier — le signal est rendu tel quel
     // à l'appelant, à qui de décider (c'est lui qui sait s'il enchaîne quelque chose).
     fin: flush,

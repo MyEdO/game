@@ -1,5 +1,6 @@
 import type { Get, Set } from '../flowTypes';
 import type { Jeu } from '../etat';
+import { amarrerLeBateau } from '../bateauDuVoyage';
 import type { IdDeCompagnie } from '../designations';
 import { maxBy } from '../../engine/pick';
 import { dayIndex } from '../../engine/clock';
@@ -123,6 +124,7 @@ export function finirLeTrajet(get: Get, set: Set, id: IdDeCompagnie): void {
   emettreLaFinDuVoyage(get, set, { compagnie: id });
   avecLeTour(set, (tour) => ({ ...tour, trajets: sansLaCompagnie(tour.trajets, id) }));
   set((etat: Jeu) => avecLaRouteFinie(etat, id, trajet.route, trajet.arrivee, heuresDuJour(trajet, dayIndex(trajet.arrivee - 1))));
+  if (trajet.bateau) amarrerLeBateau(set, trajet.bateau, { kind: 'au-lieu', ref: trajet.vers });
   entrerAuLieu(get, set, id, trajet.vers, trajet.faitDuDepart);
   if (trajet.piste) poursuivreLaPiste(get, set, id, trajet.piste, trajet.faitDuDepart);
   if (get().tourDeCampagne!.trajets[id]) return;

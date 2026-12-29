@@ -21,7 +21,7 @@ import { groupePosable } from '../monde/exploreNav';
 import type { EffectOp } from '../../engine/flowCore';
 import { walkFlow } from '../../engine/flowCore';
 import { porteursDeLaCompagnie } from '../monde/combatants';
-import { navireVise, referentDeScene } from '../navireOps';
+import { bateauVise, navireVise, referentDeScene } from '../navireOps';
 import { marinsDuRole } from '../../engine/shipCritical';
 import { effectiveTalents } from '../../engine/talentEffects';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -82,14 +82,14 @@ export function ciblesDesOperations(s: Jeu, on: 'groupe' | 'porteurs' | 'heros',
 
 /** Le refus des ops de scène `e` : le refus déclaré d'une de ses ops du monde (`refusDOpDuMonde`) ; puis, quand aucune
  *  ne trouve sa cible : ni op du monde hors des héros visés (`seJoueSurLesHerosVises`) jouée sans référent
- *  (`exigeUnReferent`) ou avec le sien (`resoudreLesOpsDuMonde`), ni navire visé (`navireVise`), ni titulaire du rôle
+ *  (`exigeUnReferent`) ou avec le sien (`resoudreLesOpsDuMonde`), ni navire visé (`bateauVise`, `navireVise`), ni titulaire du rôle
  *  (`marinsDuRole`), ni groupe ou héros visé par le Flow de `porteurId` (`ciblesDuFlow`). PUR. */
 export function refusDesOps(s: Jeu & Partial<CatalogueDeLaPartie>, e: EffectOp, porteurId: string | undefined): RaisonDuRefus | null {
   const refus = e.ops.map((o) => refusDOpDuMonde(s, o, (seJoueSurLesHerosVises(o) ? e.heroId : undefined) ?? porteurId)).find((r) => r !== null);
   if (refus !== undefined) return refus;
   if (e.ops.some((o) => estOpDuMonde(o) && !seJoueSurLesHerosVises(o) && (!exigeUnReferent(o) || referentDeScene(s, porteeDeLOpDuMonde(o))))) return null;
   const on = e.on ?? 'groupe';
-  if (on === 'navire') return navireVise(s) ? null : { motif: 'sansNavire' };
+  if (on === 'navire') return bateauVise(s, porteurId) || navireVise(s) ? null : { motif: 'sansNavire' };
   if (typeof on === 'object' && 'role' in on) return marinsDuRole(effectTargets(s, 'groupe'), on.role.id).length ? null : { motif: 'roleSansTitulaire', role: { id: on.role.id } };
   return on === 'groupe' || on === 'porteurs' || on === 'heros' ? refusSansCible(ciblesDesOperations(s, on, e, e.heroId, (o, h) => ciblesDuFlow(s, porteurId, o, h))) : null;
 }

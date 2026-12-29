@@ -15,12 +15,14 @@ import type { Combatant, ContexteDeTest, ReverseQuery } from '../engine/types';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { bateauDeLaCompagnie, passifsDuBateau } from './bateauDuVoyage';
 import { compagnieDeLaPlace, effectifDesVoyageurs, placeDuHeros, type VoyageursDuTrajet } from './compagnies';
 import { testConcerneLaCible } from './cibleDesignee';
 import { cleDeMaladieDeVoyage } from './expositionAMaladie';
 import { etapeResumee, profilDeVoyageDeLaRoute, profilDeVoyageIci, type MapRoute } from './worldMap';
 import { betesHorsRencontre } from './monde/combatants';
 import type { EtatDeJeu, Jeu } from './etat';
+import type { IdDeCompagnie } from './designations';
 import type { TrajetDuTour } from './tourDeCampagne/etat';
 import type { PatchDeFlux, Set } from './flowTypes';
 import type { CascadeStepMeta } from './pendings/etape';
@@ -81,7 +83,8 @@ export const requeteDuTesteur = (s: EtatDeJeu & Partial<CatalogueDeLaPartie>, he
 
 /** Les passifs que leur voyage projette sur chaque voyageur, par id : ceux du profil de voyage de sa route du départ à
  *  l'arrivée, ou du lieu à explorer où il se tient (`profilDeVoyageIci`), et ceux du temps de l'Étape ouverte jusqu'à la
- *  suivante, le groupe et chaque compagnie au tour. LSS 35 l.55 ; LSS 36 l.9 ; Lustria 83 l.66 */
+ *  suivante, et ceux du bateau qu'il mène (`passifsDuBateau`), le groupe et chaque compagnie au tour. LSS 35 l.55 ; LSS 36 l.9 ;
+ *  Lustria 83 l.66, l.140-142 */
 export function passifsDuVoyage(s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Map<string, PassiveMod[]> {
   const cat = catalogueDu(s);
   const parHeros = new Map<string, PassiveMod[]>();
@@ -90,9 +93,11 @@ export function passifsDuVoyage(s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Ma
     const trajet = trajetDEtape(s, voyageurs);
     const profil = profilDeVoyageIci(s, cat, voyageurs === 'groupe' ? undefined : voyageurs.compagnie);
     const temps = trajet?.etapes && trajet.stage ? weatherCondition(trajet.stage.weather, cat) : undefined;
+    const bateau = trajet && voyageurs !== 'groupe' ? bateauDeLaCompagnie(s, voyageurs.compagnie) : undefined;
     const passifs: PassiveMod[] = [
       ...(profil?.passive ?? []).map((op) => ({ op, src: { category: 'profilsDeVoyage', id: profil!.id } as const, label: profil!.label })),
       ...(temps ? (temps.passive ?? []).map((op) => ({ op, src: weatherRef(temps.id as Weather), label: temps.label })) : []),
+      ...(bateau ? passifsDuBateau(bateau, cat) : []),
     ];
     if (passifs.length) for (const h of effectifDesVoyageurs(s, voyageurs)) parHeros.set(h.id, structuredClone(passifs));
   }
@@ -147,6 +152,13 @@ export function minuteDeMarche(heures: number, H: number): number {
   const jours = Math.max(0, Math.ceil(heures / H - 1e-9) - 1);
   return jours * MINUTES_PER_DAY + Math.round((heures - jours * H) * 60);
 }
+
+/** La compagnie `id` finit à pied le trajet que son bateau ne porte plus. Lustria 83 l.133 */
+export const quitterLeBateau = (set: Set, id: IdDeCompagnie): void => set((s: Jeu) => {
+  const tour = garanti(s.tourDeCampagne, id, 'tour de campagne');
+  const { bateau: _coule, ...trajet } = garanti(tour.trajets[id], id, 'trajet de la compagnie');
+  return { tourDeCampagne: { ...tour, trajets: { ...tour.trajets, [id]: { ...trajet, mode: 'pied' } } } };
+});
 
 /** Le trajet des `voyageurs` dure-t-il ce que durent ses Étapes, leur nombre changé en route : au tour de campagne, ou sous
  *  un profil de voyage qui donne sa durée à l'Étape (`joursParEtape`). LSS 34 l.7 */

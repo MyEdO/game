@@ -1,6 +1,7 @@
 import type { Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { IdDeCompagnie } from '../designations';
+import { bateauxDeLaRoute } from '../bateauDuVoyage';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { RaisonDuRefus } from '../../engine/journal';
 import { compagnieParId } from '../compagnies';
@@ -21,10 +22,10 @@ export const refusDeLaMarche = (s: Jeu, id: IdDeCompagnie, route: MapRoute, lieu
   refusDuSiege(s, id, lieu, otherEnd(route, lieu)) ?? refusDuTrajet(s, { compagnie: id }, route, lieu, mode, { hoursPerDay: heuresParJour }, aPied);
 
 /** Les modes où la compagnie `id` peut voyager par la route `route` depuis `lieu`, à l'allure `heuresParJour` : chaque
- *  mode de la route puis la selle, hors mer (plan § 3.14), que sa marche admet (`refusDeLaMarche`) ; dans cet ordre.
+ *  mode de la route puis la selle, hors mer (plan § 3.14), puis chacun de ses bateaux sur une rivière (`bateauxDeLaRoute`), que sa marche admet (`refusDeLaMarche`) ; dans cet ordre.
  *  Plan § 3.18 ; PUR. */
 export function modesDeLaCompagnie(s: Jeu, id: IdDeCompagnie, route: MapRoute, lieu: IdDeLieu, heuresParJour?: number, aPied?: number): TravelMode[] {
-  const candidats = [...new Set<TravelMode>([...route.modes, 'monture'])].filter((m) => m !== 'mer');
+  const candidats = [...new Set<TravelMode>([...route.modes, 'monture', ...bateauxDeLaRoute(s, id, route).map((p) => p.vehicleId)])].filter((m) => m !== 'mer');
   return candidats.filter((m) => refusDeLaMarche(s, id, route, lieu, m, heuresParJour, aPied) === null);
 }
 

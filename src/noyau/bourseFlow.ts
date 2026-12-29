@@ -46,6 +46,7 @@ import type { MontantDuChoix, PorteeDeCotisation, Prix, PrixDuChoix } from '../d
 import { valeurLiee } from '../engine/formule';
 import { entreeDeFait, faitDArgent, faitDeGages } from '../engine/faits';
 import { referentDeScene, referentDuHeros } from './navireOps';
+import { bateauDesConditions } from './bateauDuVoyage';
 import { garanti } from '../lib/garanti';
 import { nomDe } from '../engine/nom';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -335,7 +336,7 @@ const gardeSonLieu = (profils: Jeu['profilsDeCompagnie'] | undefined, c: Compagn
  *  trajet (`TravelPlan.routeId`, ou celui du tour de campagne), la lignée de sa région et les Savoirs qu'elle déclare, les compagnies qui détiennent un
  *  objet grevé au profit d'une faction (`detenteursDuGrief`), les vivants d'une faction et la valeur de leur bande
  *  (`valeurDeLaBande`), les natures des lots illicites du groupe (`lotsIllicites`), les héros que leur devoir retient (`elfDuty`), l'Étape
- *  ouverte de son voyage (`StageContext`, `ConditionCtx.enRoute.etape`), ses intrigues ouvertes (`Objective.intrigue`), et l'environnement et l'Échelon de sa scène,
+ *  ouverte de son voyage (`StageContext`, `ConditionCtx.enRoute.etape`), son bateau ou celui du passeur (`bateauDesConditions`), ses intrigues ouvertes (`Objective.intrigue`), et l'environnement et l'Échelon de sa scène,
  *  tant qu'elle n'est pas celle d'un lieu qu'il a quitté (`lieuDeLaScene`). Forme PURE,
  *  pour un verdict sur un état. MyEdO/game#5214 ; MyEdO/game#5480 ; Lustria 87 l.83 ; EDOC 08 l.27, l.50, l.163 ;
  *  LDB 23 l.54-56 */
@@ -382,7 +383,8 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
   };
   const duCombat = s.battle ? [abattusParLeGroupe(s.battle.combatants, s.battle.over === 'victoire', cat)] : [];
   const abattus = [...duCombat, ...(s.combatsRapportes ?? []), (s.abattus ?? []).map((id) => ({ id, groupes: [] }))];
-  return { ...ctx, abattus, compagnie: { porteurs, bourse: bourseDeLaCompagnie(s, compagnie), lieuxDits: lieuxDits({ ...s, rumeurs: s.rumeurs ?? [] }, compagnie) }, monde, ...(etape ? { enRoute: {
+  const bateau = bateauDesConditions({ ...s, possessions: s.possessions ?? [], tourDeCampagne: s.tourDeCampagne ?? null }, compagnie);
+  return { ...ctx, abattus, ...(bateau ? { bateau } : {}), compagnie: { porteurs, bourse: bourseDeLaCompagnie(s, compagnie), lieuxDits: lieuxDits({ ...s, rumeurs: s.rumeurs ?? [] }, compagnie) }, monde, ...(etape ? { enRoute: {
     etape: { saison: etape.season, issues: aggregateActivityOutcomes(etape.results).gates },
     betes: Object.fromEntries(porteurs.map((h) =>
       [h.id, betesDuHeros(h, s.possessions ?? []).flatMap((b) => profilDeLaBete(b, cat).traits.map((tr) => tr.id))] as const)),

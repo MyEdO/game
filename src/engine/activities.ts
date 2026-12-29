@@ -411,12 +411,12 @@ export function activitiesFor(context: ActivityContext, cat: Catalogue = catalog
 }
 
 /** Les Activités de voyage (`activitiesFor`) qu'offre l'un des `profils` : celles qu'il nomme, toutes s'il n'en nomme aucune ;
- *  hors celles que le temps `temps` de l'Étape ferme, ou les seules qu'il admet. PUR. EDOC 08 l.131 ; LSS 36 l.7, l.39 ;
- *  Lustria 83 l.60, l.68 */
-export function activitesDeVoyage(profils: readonly Pick<ProfilDeVoyage, 'activites'>[], cat: Catalogue, temps?: Weather): ActivityDef[] {
+ *  hors celles que le temps `temps` de l'Étape ferme, ou les seules qu'il admet, et celles qui réparent ce que le bateau n'a pas
+ *  d'abîmé (`abimes`). PUR. EDOC 08 l.131 ; LSS 36 l.7, l.39 ; Lustria 83 l.60, l.68, l.96 */
+export function activitesDeVoyage(profils: readonly Pick<ProfilDeVoyage, 'activites'>[], cat: Catalogue, temps?: Weather, abimes: readonly NonNullable<ActivityDef['repare']>[] = []): ActivityDef[] {
   const { activitesFermees: fermees = [], activitesSeules: seules } = temps === undefined ? {} : weatherCondition(temps, cat);
   const nommee = (ids: readonly string[], id: string): boolean => ids.includes(id);
-  return activitiesFor('voyage', cat).filter(({ id }) => profils.some(({ activites }) => !activites || nommee(activites, id)) && !nommee(fermees, id) && (!seules || nommee(seules, id)));
+  return activitiesFor('voyage', cat).filter(({ id, repare }) => (!repare || abimes.includes(repare)) && profils.some(({ activites }) => !activites || nommee(activites, id)) && !nommee(fermees, id) && (!seules || nommee(seules, id)));
 }
 
 /** Issue STRUCTURÉE d'une Activité de voyage tenue par l'acteur DÉSIGNÉ au poste (`applyTravelActivityResult`)

@@ -10,7 +10,9 @@ import { MINUTES_PER_DAY } from '../../engine/clock';
 import { membresDeLaCotisation } from '../bourseFlow';
 import { jouerLesOpsDuMonde } from '../opsDuMonde';
 import type { EffectOp } from '../../engine/flowCore';
-import { referentDeScene } from '../navireOps';
+import { bateauVise, referentDeScene } from '../navireOps';
+import { marcheursDe } from '../voyageursDuTrajet';
+import { garanti } from '../../lib/garanti';
 import { membreParId, porteurDuFlow } from '../compagnies';
 import type { EffectEnv } from './environnement';
 import { effectTargets } from './cibles';
@@ -48,16 +50,26 @@ export function avecSaDuree(env: EffectEnv, e: EffectOp, jours: number): EffectO
   return { ...reste, untilTime: env.get().gameTime + Math.max(0, Math.round(jours)) * MINUTES_PER_DAY, ...(label ? { label } : {}) };
 }
 
-/** Combien d'âmes à bord tient le tirage d'un membre du bord, une face chacune : les héros vivants, l'effectif PNJ, puis la
- *  troupe du groupe. MDG 15 l.145, l.149 ; MDG 14 l.15 */
-export function amesDuBord(s: Jeu): number {
+/** Ceux que porte le bateau de la compagnie du héros `porteurId` (`bateauVise`), debout ; `undefined` sans bateau. Lustria 83 l.141 */
+const rameursDuBateau = (s: Jeu, porteurId: string | undefined): Combatant[] | undefined => {
+  const vise = bateauVise(s, porteurId);
+  return vise && marcheursDe(s, { compagnie: vise.compagnie });
+};
+
+/** Combien d'âmes à bord tient le tirage d'un membre du bord, une face chacune : ceux que porte le bateau de la compagnie de
+ *  `porteurId`, sinon les héros vivants, l'effectif PNJ, puis la troupe du groupe. MDG 15 l.145, l.149 ; MDG 14 l.15 ; Lustria 83 l.141 */
+export function amesDuBord(s: Jeu, porteurId?: string): number {
+  const rameurs = rameursDuBateau(s, porteurId);
+  if (rameurs) return rameurs.length;
   const { crew, troupe } = shipboardSouls(s);
   return effectTargets(s, 'groupe').length + crew + troupe;
 }
 
 /** Le membre du bord que désigne la `face` d'un dé à `amesDuBord` faces : un héros, ou un membre sans fiche à son
  *  poste (`posteDuMembre`), que porte l'équipage collectif (`porteursABord`). MDG 15 l.145, l.149 ; MDG 14 l.15 */
-export function membreTire(get: Get, set: SetFn, face: number): { heros: Combatant } | { equipage: PorteurABord; poste: PosteDuBord } {
+export function membreTire(get: Get, set: SetFn, face: number, porteurId?: string): { heros: Combatant } | { equipage: PorteurABord; poste: PosteDuBord } {
+  const rameurs = rameursDuBateau(get(), porteurId);
+  if (rameurs) return { heros: garanti(rameurs[face - 1], String(face), 'rameur tiré') };
   const heros = effectTargets(get(), 'groupe');
   return face <= heros.length ? { heros: heros[face - 1] }
     : { equipage: equipageABord(get, set), poste: posteDuMembre(get(), face - 1 - heros.length) };

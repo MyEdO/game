@@ -113,6 +113,7 @@ export type Possession = PossessionCommon &
         wounds?: { current: number; max: number };
         upgrades?: NavalTraitRef[]; // MDG 12, MSRC 12
         qualities?: QualityInstance[]; // ADE3 09 l.27, l.91 ; ADE3 10 l.19
+        conditions?: Combatant['conditions']; // ses avaries de voyage, Lustria 83 l.140-142
         crew?: CrewHire[]; // marins nommés #250 (individuation)
         jauges: JaugesPortees; // MDG 14 l.141-143
       }

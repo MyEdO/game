@@ -21,7 +21,6 @@ import {
   travelActivitySpec,
   travelActivitySpecs,
   activitesDeVoyage,
-  activitiesFor,
   aggregateActivityOutcomes,
   activityById,
   chasseAvecDesBetes,
@@ -98,6 +97,8 @@ import { cranDuSoutien, effectiveSkillCharKey, soutienDe, type SupportDetail, ty
 import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../engine/types';
 import type { ModLine } from '../engine/combat';
 import { weatherRef } from '../engine/travelStages';
+import { vaSurLeFleuve } from '../engine/coque';
+import { abimesDuBateau, bateauEnLecture, type BateauPossede } from './bateauDuVoyage';
 import { partyWalkSpeed, vehicleTravel, type TravelMode } from '../engine/travel';
 import { partyMounts } from '../engine/mountTravel';
 import type { Possession } from '../engine/possession';
@@ -139,7 +140,7 @@ import type { IntegriteDuLieu } from '../data/schemas/grammaire/integrite';
 import { nomDe } from '../engine/nom';
 import { etapeResumee, ouSeTient, profilDeVoyageDeLaRoute, routeEnMer, routeSansEtape, type OuSurLaCarte } from './worldMap';
 import { entendreUneRumeur } from './rumeursFlow';
-import { deDeRencontreDeLEtape, etapeDeRencontre, referentDesVoyageurs, tablesDEtape } from './rencontresDeVoyage';
+import { referentDesVoyageurs, rencontreDeLEtape, tablesDEtape } from './rencontresDeVoyage';
 import { lieuDeLaRoute } from '../engine/modeleDeProgression';
 
 /** L'Étape en cours (posée par `buildStageSteps`, lue par les appliers et par chaque jour de l'Étape, remplacée par
@@ -216,26 +217,26 @@ function stageActivityMods(weather: Weather, wMod: number, pMod: number, cat: Ca
 
 /** Le groupe en route pour le mode de voyage courant (`GroupeEnRoute`) : à pied, le Mouvement effectif le plus lent
  *  (`partyWalkSpeed`, ou `aPied` que l'appelant tient déjà) ; en selle, le M le plus faible des montures possédées ; en véhicule, le Déplacement du véhicule, la `marche` d'un véhicule possédé.
- *  `undefined` si non déterminable (mode `monture` sans aucune bête). EDOC 8 l.25 */
-function groupeEnRoute(party: Combatant[], possessions: Possession[], mode: TravelMode, cat: Catalogue, aPied?: number, marche?: number): GroupeEnRoute | undefined {
+ *  Sur la rivière, le bateau qui les porte (`bateauEnLecture`), à eux (`bateau`) ou d'un passeur. `undefined` si non déterminable (mode `monture` sans aucune bête). EDOC 8 l.25 ; Lustria 83 l.15-16 */
+function groupeEnRoute(party: Combatant[], possessions: Possession[], mode: TravelMode, cat: Catalogue, aPied?: number, marche?: number, bateau?: BateauPossede): GroupeEnRoute | undefined {
   if (mode === 'monture') {
     const mounts = partyMounts(party, possessions, cat);
     return mounts.length ? { mouvementMin: Math.min(...mounts.map((m) => m.profile.m)), enSelle: true } : undefined;
   }
   const mouvementMin = mode === 'pied' ? aPied ?? partyWalkSpeed(party) : marche ?? vehicleTravel(mode, cat)?.movement;
-  return mouvementMin ? { mouvementMin, enSelle: false } : undefined;
+  return mouvementMin ? { mouvementMin, enSelle: false, ...(vaSurLeFleuve(mode, cat) ? { bateau: bateauEnLecture(mode, bateau, cat) } : {}) } : undefined;
 }
 
 /** Le nombre d'Étapes du `trajet` (`stageCount`) pour les `marcheurs` que l'appelant résout (le groupe, ou les membres
  *  debout d'une compagnie), sur la base de sa route (`MapRoute.etapes`) et le profil de voyage de sa région
  *  (`profilDeVoyageDeLaRoute`), lu au départ ; `undefined` sur une route sans Étape (`routeSansEtape`). EDOC 8 l.23,
  *  l.25 ; MyEdO/game#7014 ; MyEdO/game#7525. `aPied` : la vitesse à pied de ces marcheurs, que l'appelant tient déjà ;
- *  `marche` : celle du véhicule possédé qu'ils mènent (`tractionDe`). */
-export function etapesDuTrajet(s: Pick<Jeu, 'worldMap' | 'possessions'> & { catalogue: Catalogue }, trajet: Pick<NonNullable<Jeu['travelPlan']>, 'routeId' | 'km' | 'mode'>, marcheurs: Combatant[], aPied?: number, marche?: number): number | undefined {
+ *  `marche` : celle du véhicule ou du bateau possédé qu'ils mènent (`tractionDe`, `mouvementDuBateau`) ; `bateau` : ce bateau. */
+export function etapesDuTrajet(s: Pick<Jeu, 'worldMap' | 'possessions'> & { catalogue: Catalogue }, trajet: Pick<NonNullable<Jeu['travelPlan']>, 'routeId' | 'km' | 'mode'>, marcheurs: Combatant[], aPied?: number, marche?: number, bateau?: BateauPossede): number | undefined {
   if (routeSansEtape(s.worldMap, trajet.routeId)) return undefined;
   const route = s.worldMap?.routes.find((r) => r.id === trajet.routeId);
   const profil = profilDeVoyageDeLaRoute(s.worldMap, trajet.routeId, s.catalogue);
-  return stageCount({ km: trajet.km, etapes: route?.etapes }, groupeEnRoute(marcheurs, s.possessions, trajet.mode, s.catalogue, aPied, marche), profil, s.catalogue);
+  return stageCount({ km: trajet.km, etapes: route?.etapes }, groupeEnRoute(marcheurs, s.possessions, trajet.mode, s.catalogue, aPied, marche, bateau), profil, s.catalogue);
 }
 
 /** Le suffixe des ids des étapes de l'Étape de rang `index` : deux Étapes ouvertes le même jour partagent une séquence
@@ -258,9 +259,10 @@ function posteAuGibier(poste: StagePosting, gibier: readonly string[]): StagePos
 /** Le gibier qui vit sur la route du trajet `plan` (`gibierAuxSites`). */
 const gibierDeLaRoute = (s: Jeu & { catalogue: Catalogue }, plan: TrajetDEtape): string[] => gibierAuxSites(s, [{ route: plan.routeId }]);
 
-/** Les Activités qu'offre la route `route` sous le temps `temps` d'une Étape (`activitesDeVoyage`), ou de tout temps sans lui. */
-export const activitesSurLaRoute = (s: Pick<Jeu, 'worldMap'>, route: string, temps: Weather | undefined, cat: Catalogue): ActivityDef[] =>
-  activitesDeVoyage([profilDeVoyageDeLaRoute(s.worldMap, route, cat)], cat, temps);
+/** Les Activités qu'offre aux `voyageurs` la route `route` sous le temps `temps` d'une Étape (`activitesDeVoyage`), celles qui réparent leur
+ *  bateau comprises (`abimesDuBateau`). */
+const activitesSurLaRoute = (s: Jeu, voyageurs: VoyageursDuTrajet, route: string, temps: Weather, cat: Catalogue): ActivityDef[] =>
+  activitesDeVoyage([profilDeVoyageDeLaRoute(s.worldMap, route, cat)], cat, temps, abimesDuBateau(s, voyageurs === 'groupe' ? s.compagnieDuGroupe : voyageurs.compagnie));
 
 /** Le poste que joue `hero`, posté à `poste`, sous le temps `temps`, là où vit le `gibier` (`posteAuGibier`) : celui-là s'il
  *  est encore tenu, offert parmi les `activites` et ouvert (`posteEpingle`) ; sinon, d'un temps qui impose ses Activités
@@ -300,7 +302,7 @@ export function buildStageSteps(get: Get, set: Set, voyageurs: VoyageursDuTrajet
   const stages = etapesDuPlan(plan);
   const suffixe = suffixeDEtape(index);
   const gibier = gibierDeLaRoute(get(), plan);
-  const activites = activitesSurLaRoute(get(), plan.routeId, weather, cat);
+  const activites = activitesSurLaRoute(get(), voyageurs, plan.routeId, weather, cat);
   const impose = weatherCondition(weather, cat).activitesSeules !== undefined;
   const postes = enRoute.flatMap((hero) => {
     const tenu = plan.postes?.[hero.id];
@@ -445,10 +447,10 @@ function routesAuDepart(s: Jeu & Partial<CatalogueDeLaPartie>): { route: IdDeRou
 }
 
 /** Les Activités de voyage des routes `ou` que le groupe peut prendre (`activitesDeVoyage`), dans l'ordre du catalogue ;
- *  toutes sans route. */
+ *  toutes sans route ; celles qui réparent son bateau, quand il est abîmé (`abimesDuBateau`). */
 function activitesEnVue(s: Jeu, ou: readonly OuSurLaCarte[], cat: Catalogue): ActivityDef[] {
   const profils = ou.flatMap((o) => ('lieu' in o ? [] : [profilDeVoyageDeLaRoute(s.worldMap, o.route, cat)]));
-  return profils.length ? activitesDeVoyage(profils, cat) : activitiesFor('voyage', cat);
+  return activitesDeVoyage(profils.length ? profils : [{}], cat, undefined, abimesDuBateau(s, s.compagnieDuGroupe));
 }
 
 /** Le rôle de marche de chaque membre vivant du groupe (`MarcheurEnVue`), sous la règle des Étapes de voyage ; aucun sans
@@ -492,7 +494,7 @@ function choixDActiviteSupplementaire(s: Jeu & { catalogue: Catalogue }, voyageu
   const heroId = heros[index];
   if (!stage || heroId === undefined) return undefined;
   const hero = garanti(porteurParId(s, heroId), heroId, 'héros de l’Activité supplémentaire');
-  const options: { key: string; label: PlayerText; refus?: RaisonDuRefus }[] = postesOfferts(hero, gibierDeLaRoute(s, plan), activitesSurLaRoute(s, plan.routeId, stage.weather, s.catalogue), s.catalogue)
+  const options: { key: string; label: PlayerText; refus?: RaisonDuRefus }[] = postesOfferts(hero, gibierDeLaRoute(s, plan), activitesSurLaRoute(s, voyageurs, plan.routeId, stage.weather, s.catalogue), s.catalogue)
     .filter(({ poste }) => !etatQuiFerme(hero, activityById(poste.activityId, s.catalogue)!, stage))
     .map(({ poste, label, refus }) => ({ key: cleDuPoste(poste), label, ...(refus === null ? {} : { refus }) }));
   options.push({ key: RENONCER, label: t('tp.supplementRenoncer') });
@@ -518,7 +520,7 @@ function bandeSupplementaire(get: Get, voyageurs: VoyageursDuTrajet, heros: read
   const plan = trajetDEtape(s, voyageurs);
   if (!plan?.stage) return [];
   const gibier = gibierDeLaRoute(s, plan);
-  const activites = activitesSurLaRoute(s, plan.routeId, plan.stage.weather, s.catalogue);
+  const activites = activitesSurLaRoute(s, voyageurs, plan.routeId, plan.stage.weather, s.catalogue);
   const postes = heros.flatMap((id, k) => {
     const hero = porteurParId(s, id);
     const choisi = hero && postesOfferts(hero, gibier, activites, s.catalogue).find(({ poste }) => cleDuPoste(poste) === choix[k])?.poste;
@@ -901,7 +903,7 @@ export const TABLES = {
       const tables = tablesDEtape(profil.tablesDEtape ?? [], lieuDeLaRoute(route, catalogue, plan.mode), stageEncounterCategory(results), catalogue);
       const inverse = aggregateActivityOutcomes(results).gates.includes('rencontreInversee');
       const id = `etape-rencontre${suffixeDEtape(plan.stage?.index)}`;
-      pousseSi(solde.insert, profil.cadence ? deDeRencontreDeLEtape(profil, voyageurs, tables, id, catalogue, inverse) : etapeDeRencontre(get, voyageurs, tables, id, inverse));
+      pousseSi(solde.insert, rencontreDeLEtape(get, voyageurs, profil, tables, id, inverse));
       return solde;
     },
     /** EDOC 08 l.195 ; EDOC 09 l.5 */

@@ -1,6 +1,7 @@
 import type { Get, Set } from '../flowTypes';
 import type { Compagnie, Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
+import { amarrerLeBateau } from '../bateauDuVoyage';
 import type { IdDeCompagnie, IdDeProfil } from '../designations';
 import type { RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import type { IdDeLieu } from '../../lib/idDeLieu';
@@ -299,11 +300,12 @@ export function* revelerEtPartir(get: Get, set: Set, ids: readonly IdDeCompagnie
 /** La compagnie `id`, ses sédentaires laissés, paie le passage et les péages du devis `devis`, et quitte son lieu par la marche `marche`,
  *  l'état de ses Étapes lu une fois partie : fait `depart` à l'origine `origine`. */
 export function prendreLaRoute(get: Get, set: Set, id: IdDeCompagnie, { passage, peages, etapes, plan }: DevisDeTrajet, marche: MarcheDuTour, origine: number): void {
-  const { mode, arrivee, route } = marche;
+  const { mode, arrivee, route, bateau } = marche;
   laisserLesSedentaires(get, set, { compagnie: id });
   if (passage?.cost) payerLePassage(get, set, id, passage.cost);
   if (peages) payerLesPeages(get, set, peages, { compagnie: id });
   quitterLeLogement(get, set, id);
+  if (bateau) amarrerLeBateau(set, bateau, { kind: 'avec-son-proprietaire' });
   deplacer(get, set, id, null);
   const designeLeMode = { id: mode, nom: travelModeLabels(catalogueDu(get()))[mode] };
   const { worldMap, tourDeCampagne } = get();

@@ -3037,6 +3037,47 @@
         "op": "testMod",
         "amount": -30
       }
+    ],
+    "alsoIn": [
+      {
+        "book": "lustria",
+        "page": 206,
+        "quote": "Splintered Rudder"
+      }
+    ]
+  },
+  {
+    "id": "rame-brisee",
+    "type": "etats",
+    "label": "Rame brisée",
+    "source": {
+      "book": "lustria",
+      "page": 206,
+      "note": "Lustria 83 l.141"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "83",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "river-travel",
+          "secOcc": 1,
+          "row": "3",
+          "col": "Encounter",
+          "table": "river encounters#1",
+          "sum": "6f8738f6308cd4cb"
+        }
+      ]
+    },
+    "marqueCouleur": "#8c7040",
+    "persistsAfterCombat": true,
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": -1,
+        "unite": "dr"
+      }
     ]
   },
   {

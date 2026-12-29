@@ -22,7 +22,7 @@ const DU_PROFIL = { raison: 'le modificateur d’Étapes, que seul le profil de 
 const TABLE_DU_PROFIL = { raison: 'la table du jour, que seul le profil de voyage compose', ticket: 7495 } as const;
 
 /** Les kinds que nourrit le contexte d'un modificateur d'Étapes (`ConditionCtx.enRoute`, `stageCount`). */
-const KINDS_DU_GROUPE_EN_ROUTE: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>(['mouvementDuGroupe', 'groupeEnSelle', 'all', 'any', 'not']);
+const KINDS_DU_GROUPE_EN_ROUTE: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>(['mouvementDuGroupe', 'groupeEnSelle', 'bateau', 'all', 'any', 'not']);
 
 export const modificateurDEtapesSchema = structureDuDomaine(nommerChamps(z.strictObject({
   when: conditionAuxKinds(KINDS_DU_GROUPE_EN_ROUTE, (hors) =>

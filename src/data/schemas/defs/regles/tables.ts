@@ -39,9 +39,10 @@ export const famille = 'entite';
  *  qui les admet (`tablesJoueesSans`). #5698 ; RM 48 l.437 */
 const opsDeRangee = executeesDe(mecaniqueDe({ 'grantTrait.choix': 'admis', 'grantPsychTrait.envers': 'admis', ...REGIMES_DU_MONDE, poussees: 'admis', opsDuWalkerDeCombat: 'admis' }).gameOp);
 
-/** La conséquence d'une rangée d'une table de RENCONTRE (`nature: 'rencontre'`), une scène du groupe : la famille de scène.
+/** La conséquence d'une rangée d'une table de RENCONTRE (`nature: 'rencontre'`), une scène du groupe : la famille de scène, un même coup
+ *  répété compris (Lustria 83 l.145).
  *  Celle de toute autre table se restreint à la famille du monde (`conseqDuMonde`, `formeDeLaNature`). */
-const conseqDeScene = mecaniqueDe(REGIMES_DE_SCENE).flow;
+const conseqDeScene = mecaniqueDe({ ...REGIMES_DE_SCENE, repetitions: 'admis' }).flow;
 const conseqDuMonde = mecaniqueDe(REGIMES_DU_MONDE).flow;
 
 /** Ce que fait un vortex à la rangée tirée du Tableau de mouvements : un cap de la grille, sur place, ou sa disparition.

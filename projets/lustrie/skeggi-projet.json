@@ -1659,7 +1659,7 @@
    },
    {
     "rangee": "greement-arrache",
-    "prose": "Un coup de vent arrache les cordages. La voile claque dans le vide : le bateau n’avance plus."
+    "prose": "Une bourrasque arrive par le travers. Des cordages claquent et volent dans tous les sens."
    },
    {
     "rangee": "gouvernail-brise",
@@ -1679,7 +1679,7 @@
    },
    {
     "rangee": "bome-folle",
-    "prose": "Le vent tourne et la bôme traverse le pont à hauteur de tête. Baissez-vous !"
+    "prose": "Le vent tourne d’un coup et le bateau penche. Baissez-vous !"
    },
    {
     "rangee": "debris-genants",
@@ -1687,7 +1687,7 @@
    },
    {
     "rangee": "vent-contraire",
-    "prose": "Le vent souffle en face. Il faut ranger la voile et ramer."
+    "prose": "Le vent souffle en face. Il faut ramer, et longtemps."
    },
    {
     "rangee": "destinee-5e-01",
@@ -28556,6 +28556,35 @@
          }
         },
         {
+         "id": "r-bateaux",
+         "label": "« Vous vendez des bateaux ? »",
+         "next": {
+          "id": "bateaux"
+         }
+        },
+        {
+         "id": "r-abime",
+         "label": "« Mon bateau a pris des coups. »",
+         "when": {
+          "kind": "any",
+          "of": [
+           {
+            "kind": "bateau",
+            "possede": true,
+            "abime": "coque"
+           },
+           {
+            "kind": "bateau",
+            "possede": true,
+            "abime": "avaries"
+           }
+          ]
+         },
+         "next": {
+          "id": "reparer"
+         }
+        },
+        {
          "id": "r2",
          "label": "S’éloigner."
         }
@@ -28610,6 +28639,193 @@
         {
          "id": "r9",
          "label": "« Laissez-moi me préparer. »"
+        }
+       ]
+      },
+      {
+       "id": "bateaux",
+       "desc": "« J’en ai trois au ponton. La barque, on la mène tout seul, mais elle est lente. L’esquif a une voile. Le knarr est le plus rapide, et c’est lui qui porte le plus. Pour ces deux-là, il faut être deux. »",
+       "choix": [
+        {
+         "id": "r-barque",
+         "label": "« La barque. »",
+         "price": {
+          "montant": {
+           "brass": 1440
+          },
+          "payeur": "groupe"
+         },
+         "note": "Se mène seul ; porte 60 d’Encombrement ; une Étape de plus qu’avec la rameuse",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "givePossession",
+           "nature": "navire",
+           "ref": {
+            "id": "barque-fluviale",
+            "type": "vehicle"
+           },
+           "auLieu": true
+          }
+         },
+         "next": {
+          "id": "vendu"
+         }
+        },
+        {
+         "id": "r-esquif",
+         "label": "« L’esquif. »",
+         "price": {
+          "montant": {
+           "brass": 10800
+          },
+          "payeur": "groupe"
+         },
+         "note": "Deux personnes au moins ; porte 120 d’Encombrement ; aussi rapide que la rameuse",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "givePossession",
+           "nature": "navire",
+           "ref": {
+            "id": "esquif",
+            "type": "vehicle"
+           },
+           "auLieu": true
+          }
+         },
+         "next": {
+          "id": "vendu"
+         }
+        },
+        {
+         "id": "r-knarr",
+         "label": "« Le knarr. »",
+         "price": {
+          "montant": {
+           "brass": 14400
+          },
+          "payeur": "groupe"
+         },
+         "note": "Deux personnes au moins ; porte 150 d’Encombrement ; une Étape de moins qu’avec la rameuse",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "givePossession",
+           "nature": "navire",
+           "ref": {
+            "id": "knarr",
+            "type": "vehicle"
+           },
+           "auLieu": true
+          }
+         },
+         "next": {
+          "id": "vendu"
+         }
+        },
+        {
+         "id": "r-question",
+         "label": "« Une autre question. »",
+         "next": {
+          "id": "n"
+         }
+        }
+       ]
+      },
+      {
+       "id": "vendu",
+       "desc": "« Il est à vous. Je l’attache au bout du ponton. Si vous tapez dans quelque chose, ramenez-le-moi, je le réparerai. »",
+       "choix": [
+        {
+         "id": "r-merci",
+         "label": "« Merci. »",
+         "note": "Pour traverser avec lui, choisissez-le sur la carte au moment de partir"
+        }
+       ]
+      },
+      {
+       "id": "reparer",
+       "desc": "*Elle fait le tour du bateau et tape sur les planches.*\n\n« Ça se répare. Pour la coque, c’est cinq couronnes à chaque trou. Pour le gouvernail et les rames, une couronne. »",
+       "choix": [
+        {
+         "id": "r-coque",
+         "label": "« Réparez la coque. »",
+         "price": {
+          "montant": {
+           "brass": 1200
+          },
+          "payeur": "groupe"
+         },
+         "note": "Rend 5 Blessures au bateau",
+         "when": {
+          "kind": "bateau",
+          "possede": true,
+          "abime": "coque"
+         },
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "navire",
+           "ops": [
+            {
+             "op": "heal",
+             "amount": 5
+            }
+           ]
+          }
+         },
+         "next": {
+          "id": "reparer"
+         }
+        },
+        {
+         "id": "r-avaries",
+         "label": "« Réparez le gouvernail et les rames. »",
+         "price": {
+          "montant": {
+           "brass": 240
+          },
+          "payeur": "groupe"
+         },
+         "note": "Le bateau se mène de nouveau sans gêne",
+         "when": {
+          "kind": "bateau",
+          "possede": true,
+          "abime": "avaries"
+         },
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "navire",
+           "ops": [
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "gouvernail-brise"
+             }
+            },
+            {
+             "op": "removeCondition",
+             "id": {
+              "id": "rame-brisee"
+             }
+            }
+           ]
+          }
+         },
+         "next": {
+          "id": "reparer"
+         }
+        },
+        {
+         "id": "r-question",
+         "label": "« Une autre question. »",
+         "next": {
+          "id": "n"
+         }
         }
        ]
       }
@@ -111699,7 +111915,7 @@
      "id": "pahuax"
     },
     "km": 100,
-    "etapes": 2,
+    "etapes": 1,
     "modes": [
      "barque-fluviale"
     ],
@@ -111719,7 +111935,7 @@
       "maison": "Du Cast Away à Pahuax par le lac ; valeur d’adaptation MyEdO/game#7011 ; au monde de la page, l’arrière-pays de Skeggi se lit à 3 km par unité du cadre de la carte, MyEdO/game#7024."
      },
      "etapes": {
-      "maison": "La traversée du lac vaut l’Étape de deux lieux proches, et une de plus en barque sans voile ; Lustria 83 l.11, l.16 ; Lustria 22 l.13 ; valeur d’adaptation MyEdO/game#7827."
+      "maison": "La traversée du lac vaut l’Étape de deux lieux proches ; le bateau dit le reste (Lustria 83 l.11, l.15-16) ; Lustria 22 l.13 ; valeur d’adaptation MyEdO/game#7827, MyEdO/game#6516."
      }
     },
     "ambush": {
@@ -112142,7 +112358,7 @@
      "id": "ruines-de-la-rive"
     },
     "km": 55,
-    "etapes": 2,
+    "etapes": 1,
     "modes": [
      "barque-fluviale"
     ],

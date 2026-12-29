@@ -137,8 +137,9 @@
     "source": {
       "book": "lustria",
       "page": 202,
-      "note": "Lustria 83 l.9-17, l.66"
+      "note": "Lustria 83 l.9-17, l.66, l.96"
     },
+    "maison": "Lustria 83 l.100 laisse au MJ les Activités d'entre deux aventures tenues en route : aucune ; la liste des Activités du profil s'édite.",
     "halte": "halte-jungle",
     "modificateurs": [
       {
@@ -156,7 +157,15 @@
           "kind": "all",
           "of": [
             {
-              "kind": "groupeEnSelle"
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "groupeEnSelle"
+                },
+                {
+                  "kind": "bateau"
+                }
+              ]
             },
             {
               "kind": "mouvementDuGroupe",
@@ -167,6 +176,26 @@
         },
         "effet": {
           "ajoute": -1
+        }
+      },
+      {
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "bateau"
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "bateau",
+                "voile": true
+              }
+            }
+          ]
+        },
+        "effet": {
+          "ajoute": 1
         }
       }
     ],
@@ -256,7 +285,9 @@
       "cartographier-la-route",
       "camper-en-jungle",
       "soigner-au-camp-en-jungle",
-      "s-exercer-en-jungle"
+      "s-exercer-en-jungle",
+      "reparer-la-coque-en-jungle",
+      "reparer-les-avaries-en-jungle"
     ],
     "passive": [
       {

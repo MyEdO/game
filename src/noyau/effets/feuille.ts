@@ -71,11 +71,11 @@ export function jouerLaFeuille(env: EffectEnv, e: EffectOp, des: ReadonlyMap<str
   const catalogue = env.get().catalogue;
   let targets: Combatant[];
   if (on === 'membreAuHasard') {
-    const faces = amesDuBord(env.get());
+    const faces = amesDuBord(env.get(), env.porteurId);
     if (!faces) return;
     const face = faces > 1 ? des.get(CLE_DU_MEMBRE_DU_BORD) : 1;
     if (face === undefined) { ouvrir({ cle: CLE_DU_MEMBRE_DU_BORD, spec: { n: 1, sides: faces }, libelle: t('eff.membreAuHasard.de') }); return; }
-    const tire = membreTire(env.get, env.set, face);
+    const tire = membreTire(env.get, env.set, face, env.porteurId);
     if ('equipage' in tire) {
       const serie = e.ops.find(estOpDAttaquesSubies);
       if (serie) { ouvrirLeNombreDAttaquesSubies(env.set, serie, { poste: tire.poste }); return; }

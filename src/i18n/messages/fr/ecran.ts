@@ -1560,6 +1560,7 @@ export const ecran = {
   'ecran.carte.mode': '{mode} · {jours} j',
   'ecran.carte.contourne': 'à travers champs, faute de payer les péages',
   'ecran.carte.allure': '{mode}, {allure}',
+  'ecran.carte.aSoi': '{mode} (à vous)',
   'ecran.carte.epreuve': 'Test de {competence} {difficulte} toutes les {heures} h',
   'ecran.carte.epreuveHoraire': 'Test de {competence} {difficulte} chaque heure',
   'ecran.carte.jours': '{n} jour{s}',

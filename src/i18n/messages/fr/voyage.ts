@@ -43,6 +43,8 @@ export const voyage = {
   'fleuve.ventDeCote': 'vent de côté',
   'fleuve.ventContraire': 'vent contraire',
   'fleuve.sansBarreur': "Aucun batelier à la barre — le fleuve emporte l'embarcation à sa guise.",
+  'fleuve.bateauCoule': '{nom} coule.',
+  'fleuve.bateauCoule.enRoute': '{nom} coule. La compagnie finit le trajet à pied.',
   'fleuve.chavirageSansBarreur': 'Sans barreur, le bateau se renverse sous le vent violent et coule.',
   'fleuve.navigation': 'Navigation',
   'fleuve.cumulDeRedressement': '−5 cumulatif (Round {n})',

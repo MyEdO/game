@@ -820,7 +820,7 @@ const tourDeCampagneSchema = z.strictObject({
   trajets: z.record(z.string(), z.strictObject({
     route: z.string(), mode: z.string(), depuis: refDeLieuEtatSchema, vers: refDeLieuEtatSchema, depart: z.number(), heures: z.number().positive(), H: z.number().positive(), arrivee: z.number(),
     aConfronterDepuis: z.number(), tranchesJugees: z.int().nonnegative(), faitDuDepart: z.int().nonnegative(), ...champsDeLEtatDEtape,
-    piste: z.strictObject({ routes: z.array(z.string()).min(1), apres: z.number() }).optional(),
+    piste: z.strictObject({ routes: z.array(z.string()).min(1), apres: z.number() }).optional(), bateau: z.string().optional(),
   }).refine(({ depart, arrivee, aConfronterDepuis }) => depart < arrivee && depart <= aConfronterDepuis)),
   rencontres: z.array(z.union([
     z.strictObject({ lieu: refDeLieuEtatSchema, rixe: z.literal(true).optional(), rase: z.literal(true).optional(), ...champsDeLaRencontre } satisfies ChampsDe<Extract<RencontreDuTour, { camps: unknown; lieu: unknown }>>),
@@ -898,7 +898,7 @@ const faitsDuTourSchema = z.array(z.strictObject({
  *  un lieu qu'il nomme (ordre, trajet, rencontre, visite) qui ne désigne aucun nœud de la carte de l'état (`resolu`), une
  *  route qu'il nomme (ordre, trajet, rencontre en chemin) absente de cette carte, un trajet parti dans l'avenir ou
  *  dont les lieux ne sont pas les deux bouts de sa route, un ordre ou un trajet à un mode que sa route ne dessert pas
- *  (`modeDesservi`, qui juge aussi le mode lui-même), ou un ordre de marche à une allure que cette carte refuse (`allureRefusee`) ? MyEdO/game#5753,
+ *  (`modeDesservi`, qui juge aussi le mode lui-même) et qu'aucun bateau de la save ne mène (`TrajetDuTour.bateau`), ou un ordre de marche à une allure que cette carte refuse (`allureRefusee`) ? MyEdO/game#5753,
  *  MyEdO/game#5585, MyEdO/game#5803, MyEdO/game#5956, MyEdO/game#5894, MyEdO/game#7015 */
 function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean, cat: Catalogue): boolean {
   const archive = faitsDuTourSchema.safeParse(data.faitsDuTour);
@@ -932,7 +932,9 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean, ca
   const routesNommees = [...voyages.map((v) => v.route), ...Object.values(trajets).flatMap((t) => t?.piste?.routes ?? []), ...Object.values(ordres).flatMap((o) => (o?.verbe === 'embusquer' && o.route !== undefined ? [o.route] : [])), ...rencontres.flatMap((r) => ('lieu' in r ? [] : [r.route]))];
   const modeNonDesservi = voyages.some((v) => {
     const route = routes.get(v.route);
-    return route !== undefined && !modeDesservi(route, v.mode);
+    const uid = 'bateau' in v ? v.bateau : undefined;
+    const bateau = (data.possessions ?? []).some((q) => q.nature === 'navire' && !q.destroyed && q.vehicleId === v.mode && (uid === undefined || q.uid === uid));
+    return route !== undefined && !bateau && (uid !== undefined || !modeDesservi(route, v.mode));
   });
   const allureRefuseeParLaCarte = Object.values(ordres)
     .some((o) => o?.verbe === 'deplacer' && o.heuresParJour !== undefined && allureRefusee(o.heuresParJour, data.worldMap ?? null));

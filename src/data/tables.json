@@ -13491,43 +13491,69 @@
         },
         "ops": [],
         "consequence": {
-          "kind": "test",
-          "test": {
-            "characteristic": "initiative",
-            "difficulty": "intermediaire",
-            "chacun": "pourSoi",
-            "stake": {
-              "key": {
-                "dataset": "voyage",
-                "kind": "etape-rencontre-greement-arrache",
-                "entryId": "greement-arrache",
-                "entryCategory": "effectTableRows"
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "test",
+              "test": {
+                "characteristic": "initiative",
+                "difficulty": "intermediaire",
+                "chacun": "pourSoi",
+                "stake": {
+                  "key": {
+                    "dataset": "voyage",
+                    "kind": "etape-rencontre-greement-arrache",
+                    "entryId": "greement-arrache",
+                    "entryCategory": "effectTableRows"
+                  }
+                },
+                "contexte": "rencontreDExpedition"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": 5,
+                      "ignoreTB": false,
+                      "ignoreAP": false,
+                      "min": 1,
+                      "localisationAuHasard": true
+                    }
+                  ]
+                }
               }
             },
-            "contexte": "rencontreDExpedition"
-          },
-          "reussite": {
-            "kind": "sequence",
-            "etapes": []
-          },
-          "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "wounds",
-                  "amount": 5,
-                  "ignoreTB": false,
-                  "ignoreAP": false,
-                  "min": 1,
-                  "localisationAuHasard": true
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "bateau",
+                "voile": true
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "etapes",
+                      "n": 1
+                    }
+                  ]
                 }
-              ]
+              }
             }
-          }
-        }
+          ]
+        },
+        "maison": "« Travel aboard the boat is impossible until the damage is repaired » (Lustria 83 l.139) : remettre le gréement d’un bateau à voile prend une Étape de plus ; une barque sans voile continue à la rame. Valeur maison révisable. MyEdO/game#6516"
       },
       {
         "min": 2,
@@ -13549,7 +13575,30 @@
           ]
         },
         "ops": [],
-        "maison": "Le bateau, ses avirons et sa voile sont au passeur : ce qui les abîme ne coûte rien à qui a payé son passage. MyEdO/game#7967"
+        "maison": "Le bateau d’un passeur, ses rames et sa voile sont à lui : ce qui les abîme ne coûte rien à qui a payé son passage. MyEdO/game#7967",
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "bateau",
+            "possede": true
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "navire",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "gouvernail-brise"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
       },
       {
         "min": 3,
@@ -13572,7 +13621,52 @@
           ]
         },
         "ops": [],
-        "maison": "Le bateau, ses avirons et sa voile sont au passeur : ce qui les abîme ne coûte rien à qui a payé son passage. MyEdO/game#7967"
+        "maison": "Le bateau d’un passeur, ses rames et sa voile sont à lui : ce qui les abîme ne coûte rien à qui a payé son passage. MyEdO/game#7967",
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "bateau",
+            "possede": true
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "membreAuHasard",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": 5,
+                      "ignoreTB": false,
+                      "ignoreAP": false,
+                      "min": 1,
+                      "localisationAuHasard": true
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "navire",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "rame-brisee"
+                      },
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
       },
       {
         "min": 4,
@@ -13596,38 +13690,29 @@
         },
         "ops": [],
         "consequence": {
-          "kind": "test",
-          "test": {
-            "skill": {
-              "id": "ramer"
-            },
-            "difficulty": "intermediaire",
-            "stake": {
-              "key": {
-                "dataset": "voyage",
-                "kind": "etape-rencontre-hauts-fonds-traitres",
-                "entryId": "hauts-fonds-traitres",
-                "entryCategory": "effectTableRows"
-              }
-            },
-            "contexte": "rencontreDExpedition"
+          "kind": "si",
+          "condition": {
+            "kind": "bateau",
+            "voile": true
           },
-          "reussite": {
-            "kind": "sequence",
-            "etapes": []
-          },
-          "echec": {
+          "alors": {
             "kind": "test",
             "test": {
               "skill": {
-                "id": "resistance"
+                "id": "ramer"
               },
+              "ou": [
+                {
+                  "skill": {
+                    "id": "voile"
+                  }
+                }
+              ],
               "difficulty": "intermediaire",
-              "chacun": "pourSoi",
               "stake": {
                 "key": {
                   "dataset": "voyage",
-                  "kind": "etape-rencontre-barque-echouee",
+                  "kind": "etape-rencontre-hauts-fonds-traitres",
                   "entryId": "hauts-fonds-traitres",
                   "entryCategory": "effectTableRows"
                 }
@@ -13639,24 +13724,164 @@
               "etapes": []
             },
             "echec": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "heros",
-                "ops": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "extenue"
-                    },
-                    "value": 1
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "bateau",
+                    "possede": true
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "navire",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 12,
+                          "ignoreTB": false,
+                          "ignoreAP": false,
+                          "min": 1
+                        }
+                      ]
+                    }
                   }
-                ]
-              }
+                },
+                {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "resistance"
+                    },
+                    "difficulty": "intermediaire",
+                    "chacun": "pourSoi",
+                    "stake": {
+                      "key": {
+                        "dataset": "voyage",
+                        "kind": "etape-rencontre-barque-echouee",
+                        "entryId": "hauts-fonds-traitres",
+                        "entryCategory": "effectTableRows"
+                      }
+                    },
+                    "contexte": "rencontreDExpedition"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "extenue"
+                          },
+                          "value": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "ramer"
+              },
+              "difficulty": "intermediaire",
+              "stake": {
+                "key": {
+                  "dataset": "voyage",
+                  "kind": "etape-rencontre-hauts-fonds-traitres",
+                  "entryId": "hauts-fonds-traitres",
+                  "entryCategory": "effectTableRows"
+                }
+              },
+              "contexte": "rencontreDExpedition"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "bateau",
+                    "possede": true
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "navire",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 12,
+                          "ignoreTB": false,
+                          "ignoreAP": false,
+                          "min": 1
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "resistance"
+                    },
+                    "difficulty": "intermediaire",
+                    "chacun": "pourSoi",
+                    "stake": {
+                      "key": {
+                        "dataset": "voyage",
+                        "kind": "etape-rencontre-barque-echouee",
+                        "entryId": "hauts-fonds-traitres",
+                        "entryCategory": "effectTableRows"
+                      }
+                    },
+                    "contexte": "rencontreDExpedition"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "extenue"
+                          },
+                          "value": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
             }
           }
         },
-        "maison": "Le bateau, ses avirons et sa voile sont au passeur : ce qui les abîme ne coûte rien à qui a payé son passage. MyEdO/game#7967"
+        "maison": "Le bateau d’un passeur, ses rames et sa voile sont à lui : ce qui les abîme ne coûte rien à qui a payé son passage. MyEdO/game#7967"
       },
       {
         "min": 5,
@@ -13678,7 +13903,104 @@
           ]
         },
         "ops": [],
-        "maison": "Le bateau, ses avirons et sa voile sont au passeur : ce qui les abîme ne coûte rien à qui a payé son passage. MyEdO/game#7967"
+        "maison": "Le bateau d’un passeur, ses rames et sa voile sont à lui : ce qui les abîme ne coûte rien à qui a payé son passage. MyEdO/game#7967",
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "bateau",
+            "possede": true
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "bateau",
+              "voile": true
+            },
+            "alors": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "ramer"
+                },
+                "ou": [
+                  {
+                    "skill": {
+                      "id": "voile"
+                    }
+                  }
+                ],
+                "difficulty": "intermediaire",
+                "stake": {
+                  "key": {
+                    "dataset": "voyage",
+                    "kind": "etape-rencontre-rapides-de-la-riviere",
+                    "entryId": "rapides-de-la-riviere",
+                    "entryCategory": "effectTableRows"
+                  }
+                },
+                "contexte": "rencontreDExpedition"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "navire",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": 15,
+                      "ignoreTB": false,
+                      "ignoreAP": false,
+                      "min": 1
+                    }
+                  ]
+                }
+              }
+            },
+            "sinon": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "ramer"
+                },
+                "difficulty": "intermediaire",
+                "stake": {
+                  "key": {
+                    "dataset": "voyage",
+                    "kind": "etape-rencontre-rapides-de-la-riviere",
+                    "entryId": "rapides-de-la-riviere",
+                    "entryCategory": "effectTableRows"
+                  }
+                },
+                "contexte": "rencontreDExpedition"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "navire",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": 15,
+                      "ignoreTB": false,
+                      "ignoreAP": false,
+                      "min": 1
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
       },
       {
         "min": 6,
@@ -13762,7 +14084,126 @@
           ]
         },
         "ops": [],
-        "maison": "Le bateau, ses avirons et sa voile sont au passeur : ce qui les abîme ne coûte rien à qui a payé son passage. MyEdO/game#7967"
+        "maison": "Le bateau d’un passeur, ses rames et sa voile sont à lui : ce qui les abîme ne coûte rien à qui a payé son passage. MyEdO/game#7967",
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "bateau",
+            "possede": true
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "bateau",
+              "voile": true
+            },
+            "alors": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "ramer"
+                },
+                "ou": [
+                  {
+                    "skill": {
+                      "id": "voile"
+                    }
+                  }
+                ],
+                "difficulty": "intermediaire",
+                "stake": {
+                  "key": {
+                    "dataset": "voyage",
+                    "kind": "etape-rencontre-debris-genants",
+                    "entryId": "debris-genants",
+                    "entryCategory": "effectTableRows"
+                  }
+                },
+                "contexte": "rencontreDExpedition"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "repeter",
+                "fois": 2,
+                "faire": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "bateau",
+                    "possede": true
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "navire",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 10,
+                          "ignoreTB": false,
+                          "ignoreAP": false,
+                          "min": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "sinon": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "ramer"
+                },
+                "difficulty": "intermediaire",
+                "stake": {
+                  "key": {
+                    "dataset": "voyage",
+                    "kind": "etape-rencontre-debris-genants",
+                    "entryId": "debris-genants",
+                    "entryCategory": "effectTableRows"
+                  }
+                },
+                "contexte": "rencontreDExpedition"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "repeter",
+                "fois": 2,
+                "faire": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "bateau",
+                    "possede": true
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "navire",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 10,
+                          "ignoreTB": false,
+                          "ignoreAP": false,
+                          "min": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       },
       {
         "min": 9,

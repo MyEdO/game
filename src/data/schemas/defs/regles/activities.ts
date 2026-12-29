@@ -24,7 +24,7 @@ import { statutDesGainsSchema } from '../../grammaire/valeurs/recolte';
 import { executeesDe } from '../../grammaire/mecanique/opsRecursives';
 import { prixDActiviteSchema, stageOutcomeSchema } from '../../grammaire/mecanique/valeursDOp';
 import { testFixeSchema } from '../../grammaire/mecanique/tests';
-import { conditionAuxKinds } from '../../grammaire/mecanique/conditions';
+import { abimeDuBateauSchema, conditionAuxKinds } from '../../grammaire/mecanique/conditions';
 import { activiteEnGeoleSchema, evasionSchema } from '../../grammaire/geole';
 import { refuserLAccesMuet } from '../../grammaire/acces';
 import { champsDuPrixEtDeLAcces, tempsDActiviteSchema } from '../../grammaire/offre';
@@ -114,6 +114,8 @@ const doc = document(
     resolver: activityResolverSchema.optional(),
     /** LDB 09 l.562-564 */
     fourrage: methodeDeFourrageSchema.optional(),
+    /** Ce que ses effets réparent, joués sur le bateau de la compagnie. Lustria 83 l.96 */
+    repare: abimeDuBateauSchema.optional(),
     /** Les voies de plus du Dressage, par Groupe de bêtes. ADE3 70 l.5 */
     voiesParGroupe: z.array(voieDeGroupeSchema).min(1).optional(),
     reussite: executeesDe().optional(),
@@ -237,6 +239,7 @@ const doc = document(
     weatherMod: { label: 'Modificateur météo', hint: 'Modificateur au Test, par météo' },
     resolver: { label: 'Résolveur dédié', hint: 'Logique de résolution dédiée, réutilisée plutôt que dupliquée' },
     fourrage: { label: 'Méthode de fourrage', hint: 'La méthode dont la règle donne le rendement ; exigée par le résolveur de fourrage' },
+    repare: { label: 'Répare le bateau', hint: 'Ses effets vont au bateau de la compagnie ; l’Activité ne s’offre que si le voyage l’a abîmé ainsi' },
     voiesParGroupe: { label: 'Voies par groupe de bêtes', hint: 'Compétence de plus pour apprendre une discipline aux bêtes d’un groupe' },
     reussite: { label: 'Effets de réussite' },
     issues: {
@@ -339,6 +342,9 @@ const doc = document(
         }
         if ((a.resolver === 'forage') !== (a.fourrage !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['fourrage'], message: `${a.id} : la méthode de fourrage est requise par le résolveur « forage » et lui est réservée.` });
+        }
+        if ((v as { repare?: string }).repare && (a.contexts.length !== 1 || !a.contexts.includes('voyage'))) {
+          ctx.addIssue({ code: 'custom', path: ['repare'], message: `${a.id} : la réparation du bateau est une Activité de voyage.` });
         }
         if (a.resolver === 'shipMaintenance') {
           if (!a.tests?.length) ctx.addIssue({ code: 'custom', path: ['tests'], message: `${a.id} : l’Entretien du navire exige un Test` });

@@ -123,7 +123,7 @@ const tableDuDeDeLEtape = (profil: string) => `rencontre-de-l-etape-${profil}`;
 
 /** Le dé de l'Étape des `voyageurs` sous le `profil` de voyage qui en porte un (`cadence`), qui fait tirer l'une des
  *  `tables` à l'adresse `id`, son dé `inverse` ou non ; aucun sans table. LSS 37 l.5 ; Lustria 83 l.80 */
-export function deDeRencontreDeLEtape(profil: ProfilDeVoyage, voyageurs: VoyageursDuTrajet, tables: readonly TableDeRencontre[], id: string, cat: Catalogue, inverse = false): BuiltCascadeStep | undefined {
+function deDeRencontreDeLEtape(profil: ProfilDeVoyage, voyageurs: VoyageursDuTrajet, tables: readonly TableDeRencontre[], id: string, cat: Catalogue, inverse = false): BuiltCascadeStep | undefined {
   if (!tables.length) return undefined;
   return tableStep({
     id: `${id}-de`, kind: DU_JOUR, worldOwner: true, icon: 'interface/attention', label: t('step.rencontreDeLEtape'),
@@ -132,6 +132,11 @@ export function deDeRencontreDeLEtape(profil: ProfilDeVoyage, voyageurs: Voyageu
     meta: { enjeu: ENJEU_DE_L_ETAPE, survenue: SURVENUE, tablesDuJour: tables.map((table) => table.id), tirageDeRencontre: id, ...(inverse ? { deInverse: true } : {}), ...metaDesVoyageurs(voyageurs) },
   });
 }
+
+/** La rencontre d'une Étape des `voyageurs` parmi les `tables` du `profil` de voyage, à l'adresse `id` : à son dé s'il en a un
+ *  (`cadence`), sinon à chaque Étape ; son dé `inverse` ou non. LSS 37 l.5 ; Lustria 83 l.80, l.108, l.131 */
+export const rencontreDeLEtape = (get: Get, voyageurs: VoyageursDuTrajet, profil: ProfilDeVoyage, tables: readonly TableDeRencontre[], id: string, inverse = false): BuiltCascadeStep | undefined =>
+  profil.cadence ? deDeRencontreDeLEtape(profil, voyageurs, tables, id, get().catalogue, inverse) : etapeDeRencontre(get, voyageurs, tables, id, inverse);
 
 /** L'id de la table du dé du jour au dé `de` pour la face `face`. */
 const tableDuDeDuJour = (de: DeDeTable, face: number) => `rencontre-du-jour-d${facesDuDe(de)}-${face}`;
