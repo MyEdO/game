@@ -50,6 +50,7 @@ import {
   jaugesTenues,
   palierDeLaJauge,
   shipOfCrew,
+  ficheDeLaCoque,
 } from '../../noyau/index';
 import type { Catalogue, RaisonDuRefus, IconId, GesteDuNoyau, Echelle, Jeu, Combatant, RollVerb } from '../../noyau/index';
 import { avecSigne } from '../../lib/avecSigne';
@@ -111,7 +112,7 @@ function munitionsDeLActif(porteur: Combatant): Puce[] {
 function vehiculeDeLActif(combatants: Combatant[], c: Combatant, cat: Catalogue): Element[] {
   const coque = vehiculeDeBord(combatants, c, cat);
   if (!coque) return [];
-  const fiche = entreeDe('vehicles', coque.creatureId, cat);
+  const fiche = ficheDeLaCoque(coque, cat);
   const tenues = (id: string) => combatants.filter((x) => coque.crewIds?.includes(x.id) && fiche?.stations?.some((s) => s.bord?.id === id && s.station.id === x.station)).length;
   const piece = coque.postes?.find((p) => p.item.uid === c.mannedPoste?.item.uid);
   const refus = humanizeRefus(refusDeLaPiece(combatants, piece?.item.uid, cat), cat);

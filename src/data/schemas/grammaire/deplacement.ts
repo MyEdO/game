@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { COUCHES_DE_PAYSAGE } from '../paysages';
 import { structureDuDomaine } from './interne/domaine';
-import { executeesDe, mecaniqueDe } from './mecanique/opsRecursives';
+import { executeesDe, mecaniqueDe, passifsDe } from './mecanique/opsRecursives';
 import { REGIMES_DES_EFFETS_DECLENCHES } from './mecanique/regimes';
 import { coutEnReserveSchema } from './mecanique/valeursDOp';
 import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
@@ -14,8 +14,10 @@ import {
   refOuSpec,
   type PorteeLocale,
   idDe,
+  refs,
 } from './ref';
 import { consequenceDeManiementSchema } from './reference';
+import { reachSchema } from './valeurs/armes';
 import { difficultySchema } from './valeurs/difficulte';
 import { enumNomme } from './valeurs/enums';
 import { maisonSchema, sourceRefSchema } from './valeurs/source';
@@ -36,7 +38,7 @@ export const BORDS_DU_VEHICULE = { collection: 'bords', catalogue: 'bords du vé
 
 /** Un bord d'un véhicule : ses places, s'il enferme ceux qui s'y tiennent, la station par où il s'ouvre, et l'État du véhicule
  *  qui l'ouvre. EW 16 l.11-15 ; EW 19 l.11-15, l.131 */
-export const bordDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const bordDuVehiculeSchema = nommerChamps(z.strictObject({
   id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
   places: z.number().int().positive(),
   closed: z.literal(true).optional(),
@@ -44,14 +46,16 @@ export const bordDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObje
   ouvertPar: ref('etat').optional(),
   /** EW 16 l.17 */
   chargement: z.number().positive().optional(),
-}).refine((b) => b.closed || !b.ouvertPar, { path: ['ouvertPar'], message: 'seul un bord fermé dit l’État qui l’ouvre.' }), { id: { label: 'identifiant', texte: { regime: 'technique' } }, places: { label: 'places' }, closed: { label: 'fermé' }, trappe: { label: 'trappe', hint: 'La station par où il s’ouvre : personne pour la garder, et qui est monté dessus frappe dedans' }, ouvertPar: { label: 'État qui l’ouvre' }, chargement: { label: 'chargement', hint: 'Les Points d’Encombrement qu’il contient, en plus de ses places' } }), { raison: 'les places à bord d’un véhicule du catalogue', ticket: 7491 });
+}).refine((b) => b.closed || !b.ouvertPar, { path: ['ouvertPar'], message: 'seul un bord fermé dit l’État qui l’ouvre.' }), { id: { label: 'identifiant', texte: { regime: 'technique' } }, places: { label: 'places' }, closed: { label: 'fermé' }, trappe: { label: 'trappe', hint: 'La station par où il s’ouvre : personne pour la garder, et qui est monté dessus frappe dedans' }, ouvertPar: { label: 'État qui l’ouvre' }, chargement: { label: 'chargement', hint: 'Les Points d’Encombrement qu’il contient, en plus de ses places' } });
 
 /** Ce que chaque point de sa réserve fait parcourir à un véhicule. EW 18 l.31-35 */
 export const marcheDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   avant: z.number().positive(),
   arriere: z.number().positive(),
   virage: z.union([z.literal(45), z.literal(90), z.literal(180)]),
-}), { avant: { label: 'mètres en avant par point' }, arriere: { label: 'mètres en arrière par point' }, virage: { label: 'virage après chaque pas (degrés au plus)' } }), { raison: 'la marche d’un véhicule que meut sa réserve', ticket: 7491 });
+  /** EW 18 l.35 */
+  renverse: refs('structure', { min: 1 }).optional(),
+}), { avant: { label: 'mètres en avant par point' }, arriere: { label: 'mètres en arrière par point' }, virage: { label: 'virage après chaque pas (degrés au plus)' }, renverse: { label: 'renverse', hint: 'Les Structures qu’il abat en passant, sans ralentir' } }), { raison: 'la marche d’un véhicule que meut sa réserve', ticket: 7491 });
 
 /** La défense d'un véhicule en mêlée : la Compétence de qui tient la station qui le conduit. Sans conducteur : le DR de sa table
  *  de coque (`drDuDefenseurImmobile`). EW 19 l.116 */
@@ -80,7 +84,7 @@ export const materielDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strict
 }), { objet: { label: 'objet' }, count: { label: 'nombre' } }), { raison: 'le matériel de bord d’un véhicule du catalogue', ticket: 7421 });
 
 /** Une pièce d'artillerie montée : l'engin, son bord, son coffre, ce que coûte son tir et où on la sert. MDG 12-13 ; EW 19 l.5-9 */
-export const pieceMonteeSchema = nommerChamps(z.strictObject({
+export const pieceMonteeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   engin: ref(idDe('engin', undefined, { nue: true })),
   /** Absent : pivot libre (`inFireArc`). */
   side: posteSideSchema.optional(),
@@ -91,7 +95,7 @@ export const pieceMonteeSchema = nommerChamps(z.strictObject({
   unParRound: z.literal(true).optional(),
   /** La station du véhicule où ses servants se tiennent. EW 16 l.17-31 */
   station: ref('station').optional(),
-}), { engin: { label: 'pièce' }, side: { label: 'côté' }, munitions: { label: 'munitions', texte: { regime: 'technique' } }, cout: { label: 'prix du tir' }, unParRound: { label: 'un seul tir par Round' }, station: { label: 'station' } });
+}), { engin: { label: 'pièce' }, side: { label: 'côté' }, munitions: { label: 'munitions', texte: { regime: 'technique' } }, cout: { label: 'prix du tir' }, unParRound: { label: 'un seul tir par Round' }, station: { label: 'station' } }), { raison: 'les pièces qu’une Amélioration monte ; une pièce de conception ou de scène y ajoute ses champs', ticket: 7491 });
 
 export type PieceMontee = z.output<typeof pieceMonteeSchema>;
 
@@ -292,14 +296,26 @@ export const remorquageSchema = structureDuDomaine(nommerChamps(z.strictObject({
 }), {
   kmh: { label: 'Vitesse (km/h)' }, heuresParJour: { label: 'Heures par jour' }, maison: { label: 'Arbitrage maison' },
 }), { raison: 'le halage d’un aéronef', ticket: 7421 });
+
+/** Ce que demande à une attaque de Corps à corps le bord couvert d'où elle part, contre un adversaire à pied. EW 20 l.54 */
+export const frappeDuBordSchema = structureDuDomaine(nommerChamps(z.strictObject({ reach: reachSchema, rule: ref('regle') }), {
+  reach: { label: 'Allonge minimale' }, rule: { label: 'Règle de l’attaque' },
+}), { raison: 'ce que le bord couvert d’un véhicule demande à qui frappe au dehors', ticket: 7491 });
+
+/** Ce qu'une Amélioration donne à qui tient une station. EW 20 l.76 */
+export const servantsDAmeliorationSchema = structureDuDomaine(nommerChamps(z.strictObject({ station: ref('station'), passive: passifsDe() }), {
+  station: { label: 'Station' }, passive: { label: 'Effets' },
+}), { raison: 'ce qu’une Amélioration donne à qui tient une station', ticket: 7491 });
+
 /** Ce qu'une Amélioration change à l'arme de choc du véhicule (`armeDeChoc`), au vocabulaire de `ConsequenceDeManiement` ;
- *  `drDuConducteur` : ce que gagne le jet gardé du conducteur (`drBonusDeLAttaquant`). SWC 05 l.81-83 */
+ *  `drDuConducteur` : ce que gagne le jet gardé du conducteur (`drBonusDeLAttaquant`). SWC 05 l.81-83 ; EW 20 l.11 */
 export const chocAmelioreSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  ...consequenceDeManiementSchema.pick({ qualities: true, removeQualities: true }).shape,
+  ...consequenceDeManiementSchema.pick({ qualities: true, removeQualities: true, damageBonus: true }).shape,
   drDuConducteur: z.number().int().optional(),
 }), {
   qualities: { label: 'Atouts et Défauts', hint: 'Remplacent ceux de même id du choc' },
   removeQualities: { label: 'Atouts et Défauts ôtés' },
+  damageBonus: { label: 'Dégâts', hint: 'Ajoutés à ceux du choc' },
   drDuConducteur: { label: 'DR du conducteur', hint: 'Ajoutés au jet gardé du conducteur qui piétine' },
 }), { raison: 'ce qu’une Amélioration change au choc d’un véhicule', ticket: 7491 });
 

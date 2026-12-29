@@ -254,7 +254,7 @@ import { corpsDuCouple } from '../monde/combatants';
 import { CIBLE_CHOISIE_KIND } from '../targetingHolder';
 import { revenirEnJeu } from '../retraitDuJeu';
 import { distanceDeContact } from '../monde/footprint';
-import { bordDe, vehiculeDeBord } from '../monde/shipPostes';
+import { autourDuVehicule, bordDe, vehiculeDeBord } from '../monde/shipPostes';
 import { ligneParSeuil } from '../../engine/reglesChiffrees';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { casesDansLaPortee } from '../../engine/grid';
@@ -1151,11 +1151,11 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
     pourChaque: (node, reste) => {
       const { battle } = ctx.get();
       const auteur = ctx.caster;
-      if (typeof node.who === 'object') {
+      if (typeof node.who === 'object' && 'auChoix' in node.who) {
         designerLesAdversaires(vivant, garanti(auteur, node.kind, 'auteur qui désigne'), node.who.auChoix, node.faire, oc, { kind: 'sequence', etapes: [...seuils, ...reste().etapes] });
         return FIN_DU_FLOW;
       }
-      const engages = battle && auteur ? adversairesEngages({ active: auteur, battle }, catalogue).filter((c) => !isOutOfAction(c, catalogue)) : [];
+      const engages = typeof node.who === 'object' ? autourDuVehicule(ctx.get().scene, battle?.combatants ?? [], garanti(auteur, node.kind, 'servant du véhicule'), node.who, catalogue) : battle && auteur ? adversairesEngages({ active: auteur, battle }, catalogue).filter((c) => !isOutOfAction(c, catalogue)) : [];
       const vises = node.aPortee && auteur ? engages.filter((c) => aPorteeDeSonArme(ctx, auteur, c)) : engages;
       const etapes = [...seuils, ...reste().etapes];
       jouerLesClotures(ctx.get, ctx.set, [

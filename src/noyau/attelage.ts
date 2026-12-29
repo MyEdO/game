@@ -3,6 +3,7 @@
  * portent et tirent, et le véhicule que le groupe mène sur la route. Lu par le trajet, la course, la conduite en combat et
  * les écrans. EDOC 07 l.140-146, l.229-249 ; SWC 05 l.11-13, l.161 ; #6875 ; #7491
  */
+import { fichePossedee, navalMoveMult } from '../engine/navalTraits';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -112,7 +113,8 @@ export function tractionDe(s: EtatDuConvoi, p: VehiculePossede, cat: Catalogue =
   if (attelage.length) return { attelage, marche: mouvementDeLAttelage(attelage, cat) };
   const m = propulsionsDeRoute(p.vehicleId, cat).flatMap((x) => x.m ?? [])[0] ?? 0;
   const coque = coqueQuiRoule(s, p, cat);
-  return { attelage, marche: m && Math.max(0, m + rythme + (coque ? passiveMoveMod(coque, cat) : 0)) };
+  const { num, den } = navalMoveMult(coque, cat);
+  return { attelage, marche: m && Math.max(0, ((m + rythme + (coque ? passiveMoveMod(coque, cat) : 0)) * num) / den) };
 }
 
 /** Une façon de mener un véhicule possédé : l'`allure` de son attelage ou le `rythme` forcé de sa machine, sa vitesse (km/h), et le
@@ -140,9 +142,10 @@ export function conduitesDeRoute(s: EtatDuConvoi, p: VehiculePossede, cat: Catal
 
 /** La coque du trajet du véhicule possédé `p`, dans l'état où il la garde (`reprendreLaCoque`). */
 export function coqueDuVehicule(p: VehiculePossede, cat: Catalogue): CombatantEnVoie | undefined {
-  const fiche = entreeDe('vehicles', p.vehicleId, cat);
+  const fiche = fichePossedee(p, cat);
   const coque = fiche && vehicleCombatant(fiche, p.uid, undefined, cat);
   if (!coque) return undefined;
+  if (p.upgrades) coque.upgrades = structuredClone(p.upgrades);
   reprendreLaCoque(coque, p, cat);
   return { ...coque, label: possessionLabel(p, cat) };
 }

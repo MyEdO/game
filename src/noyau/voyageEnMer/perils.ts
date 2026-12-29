@@ -31,7 +31,7 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { t } from '../../i18n';
 import { coqueParId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
-import { referentDuNavire } from '../navireOps';
+import { referentDeScene } from '../navireOps';
 import type { PlayerText } from '../../i18n/playerText';
 import { entreeDeCompte, entreeDeJalon } from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';
@@ -191,6 +191,6 @@ export function ouvrirLesTravaux(get: Get, set: Set, jours: Formula, label: Play
 
 /** Les travaux d'une durée liée passent, au moins un jour. MDG 15 l.254 ; MDG 12 l.232, l.295 */
 export function cloreLesTravaux(get: Get, _set: Set, { duree }: Extract<Cloture, { verbe: 'passerLesTravaux' }>): void {
-  const jours = Math.max(1, Math.round(valeurLiee(duree, garanti(referentDuNavire(get()), 'navire', 'référent du navire au chantier'))));
+  const jours = Math.max(1, Math.round(valeurLiee(duree, garanti(referentDeScene(get()), 'groupe', 'référent des travaux du chantier'))));
   get().ecrireAuJournal(passerLesTravaux(get, jours * MINUTES_PER_DAY));
 }

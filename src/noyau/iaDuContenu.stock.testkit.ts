@@ -174,6 +174,7 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
     },
     manoeuvres: {
       'attaque-de-passage': 'situationAbsente',
+      autodetruire: 'situationAbsente',
       chauffer: 'situationAbsente',
       'defense-de-leitdorf': 'situationAbsente',
       'forme-humaine-ulric': 'horsCombat',
@@ -414,6 +415,7 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
     },
     manoeuvres: {
       'attaque-de-passage': 'situationAbsente',
+      autodetruire: 'situationAbsente',
       chauffer: 'situationAbsente',
       'defense-de-leitdorf': 'situationAbsente',
       'forme-humaine-ulric': 'horsCombat',

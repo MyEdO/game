@@ -664,6 +664,8 @@ export type RaisonDuRefus =
   | { motif: 'stationDejaServie'; station: NomDeDonnee }
   | { motif: 'bordFerme' | 'enPlongee' | 'cibleHorsDeLEau' }
   | { motif: 'pieceDejaTiree' | 'pieceHorsService'; arme: NomDeDonnee }
+  /** EW 20 l.54 */
+  | { motif: 'allongeDuBord'; arme: NomDeDonnee }
   /** Un coup coincé dans la pièce `arme` y reste encore `rounds` Rounds. DPG 30 l.165-167 */
   | { motif: 'pieceCoincee'; arme: NomDeDonnee; rounds: number }
   | { motif: 'tropGrandPourLaPlace'; qui: NomDeDonnee; vehicule: NomDeDonnee }
@@ -984,6 +986,7 @@ export type RaisonDuRefus =
   | { motif: 'caleSurchargee'; pct: number }
   | { motif: 'equipageSousLeMinimum'; n: number; minimum: number }
   | { motif: 'autonomieTropCourte'; distance: number; autonomie: number }
+  | { motif: 'upgradeRequires' | 'upgradeSupports'; amelioration: { id: string }; autre: { id: string } }
   | { motif: 'upgradeIsTrait' | 'upgradeNoPrice' | 'upgradeEmbedded' | 'upgradeNeedsShipyard'; amelioration: { id: string } }
   | { motif: 'partieDejaEnCours' | 'equipeContreLaSalle' | 'aucunCompagnon' | 'personneDansLaSalle' | 'abandonEntreDeuxManches' }
   | { motif: 'challengerAbsent' | 'adversaireAbsent' | 'equipeSansCoequipier' | 'coequipierHorsEquipe'; jeu: { id: string } }

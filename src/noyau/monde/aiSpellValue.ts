@@ -148,7 +148,7 @@ import { distanceEntre, porteeEnCases } from '../../engine/grid';
 import { joueLObjetVise } from '../../engine/faitsDOp';
 import { mutationKindFor, mutationTableIdFor } from '../../engine/corruption';
 import { mutationById, mutationSubTableFor, mutationTableDie, mutationTableRows, natureDeMutationDe } from '../../data/schemas/catalogue/mutations';
-import { bordDe, vehiculeDeBord } from './shipPostes';
+import { autourDuVehicule, bordDe, vehiculeDeBord } from './shipPostes';
 import {
   combatTestPenalty,
   cibleDuTesteur,
@@ -1293,6 +1293,7 @@ type PlateauDeLIA = Pick<OpEvalCtx, 'combatants' | 'scene' | 'lieu' | 'touche'>;
  *  (`parValeurAttendue`), au DR médian. HEPG 30 */
 function visesParLeNoeud(n: Extract<Flow, { kind: 'pourChaque' }>, auteur: Combatant, cible: Combatant, { combatants = [], scene = null, lieu }: PlateauDeLIA, cat: Catalogue): Combatant[] {
   if (typeof n.who !== 'object') return adversairesEngages({ active: auteur, battle: { combatants } }, cat).filter((c) => !isOutOfAction(c, cat));
+  if ('near' in n.who) return autourDuVehicule(scene, combatants, auteur, n.who, cat);
   const { count: nombre, range: portee, ...qui } = n.who.auChoix;
   const quantite = (f: Formula): number => Math.max(0, Math.round(valeurAuxDes(f, auteur, deMoyen, cat, undefined, undefined, undefined, undefined, drsMedians(cat))));
   const designables = adversairesADesigner({ scene, combatants, voile: SANS_VOILE }, auteur, { ...qui, portee: portee === undefined ? undefined : quantite(portee) }, cible, cat);

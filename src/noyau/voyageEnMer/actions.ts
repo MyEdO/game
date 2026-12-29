@@ -29,7 +29,7 @@ export function creerActionsDuVoyageEnMer(get: Get, set: Set) {
     reparerParLeGroupe: () => reparerParLeGroupe(get, set),
     reparerEnRoute: () => reparerEnRoute(get, set),
     carenerLeNavire: () => portCareenVessel(get, set).forEach((l) => get().ecrireAuJournal(l)),
-    installerLAmelioration: (traitId, units, modele) => installerLAmelioration(get, set, traitId, units, modele),
+    installerLAmelioration: (traitId, units, modele, vehicule, parLeGroupe) => installerLAmelioration(get, set, traitId, units, modele, vehicule, parLeGroupe),
   } satisfies FabriqueDuNoyau;
 }
 

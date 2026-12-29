@@ -697,8 +697,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   reparerEnRoute: () => void;
   /** Carène en cale sèche (Salissures, MDG 13 l.150-159). */
   carenerLeNavire: () => void;
-  /** Installe une Amélioration navale (coût par bande de Taille, MDG 12). */
-  installerLAmelioration: (traitId: IdDeTraitNaval, units?: number, modele?: IdDeVehicule) => void;
+  /** Installe une Amélioration au navire de campagne, ou au véhicule possédé `vehicule`, par l'artisan ou (`parLeGroupe`) au Test étendu du groupe. MDG 12 l.197-366 ; EW 20 */
+  installerLAmelioration: (traitId: IdDeTraitNaval, units?: number, modele?: IdDeVehicule, vehicule?: IdDePossession, parLeGroupe?: boolean) => void;
   /** Recrute `count` PNJ salariés au rôle `roleId` (escale-hub #228 — barème `crew-roles.json`, MDG 14 l.293-302). */
   recruterLEquipage: (roleId: IdDeRoleABord, count?: number) => void;
   /** Débarque `count` PNJ salariés du rôle `roleId` (#228). */

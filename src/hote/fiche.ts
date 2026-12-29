@@ -1266,8 +1266,10 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
     caseDuProfil('Man', t('ecran.bien.manoeuvre'), v.manoeuvre, avecSigne);
     caseDuProfil('Éq', t('ecran.bien.equipage'), n?.crew);
     caseDuProfil('Enc', t('ecran.bien.encombrement'), v.enc ?? undefined);
-    if (forme === 'vehicule') caseDuProfil('Ch', t('ecran.bien.chargement'), b.capacite);
-    else caseDuProfil('Cap', t('ecran.bien.capacite'), b.capacite);
+    const soutes = (v.bords ?? []).filter((x) => x.chargement !== undefined);
+    for (const x of soutes) profil.push(puce('profil/Ch/' + x.id, t('ecran.bien.chargementDuBord', { bord: t(x.closed ? 'ecran.bord.ferme' : 'ecran.bord.ouvert').toLowerCase() }), String(x.chargement)));
+    if (soutes.length === 0 && forme === 'vehicule') caseDuProfil('Ch', t('ecran.bien.chargement'), b.capacite);
+    else if (forme !== 'vehicule') caseDuProfil('Cap', t('ecran.bien.capacite'), b.capacite);
     if (b.choc) profil.push(puce('profil/Choc', t('arme.choc'), b.choc, t('ecran.bien.choc')));
     if (traction) profil.push(puce('profil/Att', t(`ecran.bien.traction.${traction.par}.ab`), traction.n, t(`ecran.bien.traction.${traction.par}.dit`, traction)));
   }
@@ -1353,7 +1355,18 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
       ...b.equipage.map((x, i) => puce('role/' + i, x.nom ?? t('ecran.bien.equipage'), String(x.nombre))),
     ])] : []),
     entite('charge', n ? t('ecran.bien.cargaison') : t('ecran.bien.chargement'), chargement.length ? chargement : [ligne('vide', t('ecran.bien.vide'))]),
-    ...(n ? [entite('ameliorations', t('ecran.bien.ameliorations'), b.ameliorations.length ? decrire(b.ameliorations) : [ligne('vide', t('ecran.bien.aucune'))])] : []),
+    ...(n || b.ameliorations.length || b.atelier.length ? [entite('ameliorations', t('ecran.bien.ameliorations'), [
+      ...(b.ameliorations.length ? decrire(b.ameliorations) : [ligne('vide', t('ecran.bien.aucune'))]),
+      ...b.atelier.map((x) => entite('pose/' + x.id, x.nom, [
+        puce('prix', t('ecran.escale.cout'), formatMoney(x.prix)), puce('jours', t('ecran.bien.jours'), x.jours),
+        boutonDeGeste('poser/' + x.id, t('ecran.escale.poser', { nom: x.nom }), x.geste, humanizeRefus(x.refus, cat)),
+        ...(x.parLeGroupe ? [
+          puce('pieces', t('ecran.bien.pieces'), formatMoney(x.parLeGroupe.prix)),
+          ligne('test', t('ecran.bien.poseParLeGroupe', { competence: refLabel('skills', x.parLeGroupe.competence, undefined, cat), difficulte: difficultyText(x.parLeGroupe.difficulty), dr: x.parLeGroupe.dr })),
+          boutonDeGeste('poserSoiMeme/' + x.id, t('ecran.bien.poserSoiMeme', { nom: x.nom }), x.parLeGroupe.geste, humanizeRefus(x.parLeGroupe.refus, cat)),
+        ] : []),
+      ])),
+    ])] : []),
   ];
   const actif: Entite = volet === 'abandon' && b.abandon ? { ...entite('abandon', t('ecran.bien.abandonner'), [
     ligne('perte', t('ecran.bien.perte'), 'alerte'), boutonDeGeste('confirmer', t('ecran.bien.confirmer'), b.abandon.geste, humanizeRefus(b.abandon.refus, cat)),

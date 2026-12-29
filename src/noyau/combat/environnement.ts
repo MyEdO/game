@@ -47,12 +47,22 @@ import {
   combatGeomOf,
   attackGeomOf,
   pickAttackWeaponList,
+  tropCourteDuBord,
 } from '../mount';
 import { distanceDeCombat, couvertDuCoup, couvertDuTir, lineOfSightCover, pointVise, corpsInterposes, makeLosMemo, pointDeVueDe } from '../monde/lineOfSight';
 import type { PointDeVue } from '../monde/lineOfSight';
 import { couvertDepuisDifficulte, couvertLePlusProtecteur } from '../../engine/cover';
 import { couvertDuPoste } from '../../engine/navalTraits';
-import { shipOfCrew, stationTenue, vehiculeDeBord, mountedWeaponBears, crewPosteOf, pieceInvisible, motifDeSeparation } from '../monde/shipPostes';
+import {
+  couvertDuBord,
+  shipOfCrew,
+  stationTenue,
+  vehiculeDeBord,
+  mountedWeaponBears,
+  crewPosteOf,
+  pieceInvisible,
+  motifDeSeparation,
+} from '../monde/shipPostes';
 import { capEnCombat, provenanceDesNavires } from '../planDeNavire';
 import { cielAlentour, meteoDuLieu, voileDuLieu } from '../meteoDuLieu';
 import { weatherAttackLine } from '../../engine/travelStages';
@@ -83,7 +93,7 @@ import { attaqueEnCours } from './attaqueEnCours';
  *  (la Recharge ne concerne que l'arme effectivement tirée, `firedWeapon`). */
 export function firedAttackBlock(get: Get, active: Combatant, target: Combatant, weaponUid?: string): Extract<RaisonDuRefus, { motif: 'equipeTropReduite'
   | 'attaqueInterdite' | 'armeQuiEntrave' | 'armeHorsDeSaTaille' | 'sansSpecialisationDeTir' | 'engageSansPistolet' | 'armeARecharger'
-  | 'armesADistanceBannies' | 'sansMunition' | 'tirTropProche' | 'tirHorsArc' | 'detourneDeLaCible' | 'pieceDejaTiree' | 'pieceHorsService' | 'vehiculeEpave' | 'reserveDuVehicule' | 'bordFerme' | 'enPlongee' | 'cibleHorsDeLEau' | 'pieceCoincee' }> | { motif: 'ligneDeVueMasquee' } | null {
+  | 'armesADistanceBannies' | 'sansMunition' | 'tirTropProche' | 'tirHorsArc' | 'detourneDeLaCible' | 'pieceDejaTiree' | 'pieceHorsService' | 'vehiculeEpave' | 'reserveDuVehicule' | 'bordFerme' | 'enPlongee' | 'cibleHorsDeLEau' | 'pieceCoincee' | 'allongeDuBord' }> | { motif: 'ligneDeVueMasquee' } | null {
   const b = get().battle;
   const detourne = refusDuDetourne(get, active, target);
   if (detourne) return detourne;
@@ -95,6 +105,7 @@ export function firedAttackBlock(get: Get, active: Combatant, target: Combatant,
     : (weaponUid ? active.weapons.find((x) => x.uid === weaponUid) : undefined) ?? assertAttackWeapon(active.weapons, distanceDeContact(get().scene, active, target, get().catalogue) <= meleeReachTiles(active.weapons, echelleDe(get().scene)), get().catalogue);
   const separation = b && motifDeSeparation(b.combatants, active, target, get().catalogue, w.uid);
   if (separation) return { motif: separation };
+  if (b && tropCourteDuBord(b.combatants, active, target, w, get().catalogue)) return { motif: 'allongeDuBord', arme: dataLabel(w.label) };
   const refus = refusDeLArmeSansCible(get, active, w);
   if (refus) return refus;
   if (campOf(target) !== campOf(active) && pieceInvisible(target, get().catalogue)) return { motif: 'ligneDeVueMasquee' };
@@ -143,7 +154,7 @@ export function visibiliteDeLAttaque(get: Get<JeuAvecCatalogue>, attacker: Comba
  *  (`previewAttack`), pour que l'aperçu affiche EXACTEMENT ce que le jet appliquera (R4). Pur (lit l'état).
  *  `blocked` = la cause qui empêche le coup (la cible hors d'atteinte de tout coup, pas de Ligne de Vue, un bord fermé, l'eau, le temps, ou le côté que la monture ne laisse pas), `null` s'il part.
  *  `flankRear` : l'attaque de flanc ou de dos, que lit le jet. */
-export interface AttackEnv { env: LigneDeModificateur[]; blocked: null | 'ligneDeVue' | 'temps' | 'horsDuTirEnSelle' | 'bordFerme' | 'enPlongee' | 'cibleHorsDeLEau' | 'cibleInattaquable'; flankRear?: boolean; }
+export interface AttackEnv { env: LigneDeModificateur[]; blocked: null | 'ligneDeVue' | 'temps' | 'horsDuTirEnSelle' | 'bordFerme' | 'enPlongee' | 'cibleHorsDeLEau' | 'cibleInattaquable' | 'allongeDuBord'; flankRear?: boolean; }
 export function attackEnv(
   get: Get<JeuAvecCatalogue>,
   attacker: Combatant,
@@ -161,6 +172,7 @@ export function attackEnv(
   const enBataille = s.battle && withAttackerAt(s.battle, attacker);
   const separation = enBataille && motifDeSeparation(enBataille.combatants, attacker, target, cat, weapon.uid);
   if (separation) return { env: [], blocked: separation };
+  if (enBataille && tropCourteDuBord(enBataille.combatants, attacker, target, weapon, cat)) return { env: [], blocked: 'allongeDuBord' };
   const { temps, subi } = meteoDuLieu(s);
   const canal = weapon.type === 'distance' ? 'distance' : 'melee';
   const env: LigneDeModificateur[] = [];
@@ -243,7 +255,7 @@ export function attackEnv(
     const coque = exposee || isInanimate(target) ? undefined : servi?.hull ?? abord ?? (bord === undefined ? undefined : inBattleId(battle, bord));
     const station = exposee ? undefined : stationTenue(battle.combatants, target, cat)?.cover;
     const cover = los.blocked ? 'none' : exposee ? los.cover : couvertDuTir(scene, los.cover, corpsA!, corpsC!, cat);
-    couvrir(couvertLePlusProtecteur(cover, couvertLePlusProtecteur(coque ? couvertDuPoste(coque, servi?.poste, cat) : 'none', station ?? 'none')));
+    couvrir(couvertLePlusProtecteur(couvertLePlusProtecteur(cover, exposee ? 'none' : couvertDuBord(battle.combatants, attacker, target, cat)), couvertLePlusProtecteur(coque ? couvertDuPoste(coque, servi?.poste, cat) : 'none', station ?? 'none')));
     obscurite.forEach(poser); // sommée sous le plafond de `combineMods` (LDB 14 l.95)
     // Tir en bougeant (LDB 14 l.70 ; CRB 036 l.161) : sous `avantLeTir`, le seul déplacement déjà parcouru avant l'Action de
     // qui tient le tour ; sinon si l'on bouge ET tire au même Round. Le Mouvement étant
@@ -278,6 +290,7 @@ export function attackEnv(
     const croisee = couvertDepuisDifficulte(regle('combat-croisee-melee-difficulte', cat));
     couvrir(couvertDuCoup(scene, corpsA, corpsC, () => croisee, cat));
   }
+  if (enBataille && !sansCouvertDeStructure(target, cat)) couvrir(couvertDuBord(enBataille.combatants, attacker, target, cat));
   // Météo « Tests physiques » (EDOC 8 l.82) : canal unique `weatherTestMods` (attackModifiers, `attacker.envWeather`),
   // pour l'attaque, la défense et les activités (#341).
   // Flanc/dos (LDB 14 l.62) : attaquer un adversaire ENGAGÉ dans le dos ou sur les côtés —

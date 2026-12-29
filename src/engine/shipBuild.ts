@@ -209,20 +209,22 @@ export function buildShip(spec: ShipBuildSpec, cat: Catalogue = catalogueDuProce
 
 // ── Installation d'Améliorations (MDG 12 l.197-366, `NavalInstall`) ───────────────────────────
 
-type CoqueAEquiper = { id: string; voies: VehicleData['voies']; ship: Pick<NonNullable<VehicleData['ship']>, 'longueurM'> };
+type CoqueAEquiper = { id: string; voies: VehicleData['voies']; ship?: Pick<NonNullable<VehicleData['ship']>, 'longueurM'> };
 
-/** MDG 12 l.197-366 ; MSRC 12 l.54-135 */
-function bandValue(bands: InstallBand[], longueurM: number, vehicleId: string | undefined, cat: Catalogue): number {
+/** La valeur de la bande qui nomme le véhicule `vehicleId`, sinon de celle de sa longueur ; `null` d'un véhicule sans longueur, ou d'un barème qui n'en dit aucune.
+ *  MDG 12 l.197-366 ; MSRC 12 l.54-135 ; EW 20 */
+function bandValue(bands: InstallBand[], longueurM: number | undefined, vehicleId: string | undefined, cat: Catalogue): number | null {
+  const parLongueur = longueurM === undefined ? [] : bands.filter((b) => b.maxLengthM !== undefined);
   const bande = bands.find((b) => b.vehicules?.some((id) => id === vehicleId))
-    ?? bands.find((b) => b.maxLengthM != null && longueurM <= b.maxLengthM)
-    ?? bands[bands.length - 1];
-  return dureeEnJours(bande?.value ?? 0, cat);
+    ?? parLongueur.find((b) => b.maxLengthM != null && longueurM! <= b.maxLengthM)
+    ?? parLongueur[parLongueur.length - 1];
+  return bande ? dureeEnJours(bande.value, cat) : null;
 }
 
 /** Coût (CO), poids (Enc) ou durée de pose (jours) : bande du type ou de la longueur, × multiplicateur
  *  `per:'5m'` (« par tranche de 5 mètres de Taille », l.225/289 — tranches ENTAMÉES comptées) ou
  *  `per:'unite'` (× `units`). `'modele'` (Embarcation de bord) → `null` : le prix est celui du modèle
- *  embarqué, résolu par l'appelant ; sur la durée, l'appelant lit `joursDePose` sous son catalogue. PUR. */
+ *  embarqué, résolu par l'appelant ; `null` aussi d'un barème muet sur cette coque ; sur la durée, l'appelant lit `joursDePose` sous son catalogue. PUR. */
 export function installAmount(
   part: InstallBareme,
   coque: CoqueAEquiper | number,
@@ -232,10 +234,11 @@ export function installAmount(
   if (part === 'modele') return null;
   const { id, longueurM } = typeof coque === 'number'
     ? { id: undefined, longueurM: coque }
-    : { id: coque.id, longueurM: coque.voies.find((v) => v.voie.id === voie)?.longueurM ?? coque.ship.longueurM };
+    : { id: coque.id, longueurM: coque.voies.find((v) => v.voie.id === voie)?.longueurM ?? coque.ship?.longueurM };
   const base = bandValue(part.bands, longueurM, id, cat);
-  if (part.per === '5m') return base * Math.max(1, Math.ceil(longueurM / 5));
-  if (part.per === '10m') return base * Math.max(1, Math.ceil(longueurM / 10)); // MSRC 12 « pour 10 mètres » (Coque de course l.23)
+  if (base === null) return null;
+  if (part.per === '5m') return base * Math.max(1, Math.ceil((longueurM ?? 0) / 5));
+  if (part.per === '10m') return base * Math.max(1, Math.ceil((longueurM ?? 0) / 10)); // MSRC 12 « pour 10 mètres » (Coque de course l.23)
   if (part.per === 'unite') return base * Math.max(1, units);
   return base;
 }

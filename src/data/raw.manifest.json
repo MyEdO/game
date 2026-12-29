@@ -333,18 +333,11 @@
     "bloque": "Reste la bête à remplacer pour repartir (SWC 05 l.172-173)."
   },
   {
-    "id": "4e/tank-a-vapeur#points-de-vapeur",
-    "type": "raw.manifest",
-    "label": "Points de Vapeur",
-    "ticket": "#7491",
-    "bloque": "Reste ce que les modifications changent à la Pression maximale (EW 18 l.11) ; la réserve, sa plage sûre, l’incident qu’elle ouvre et le maximum qu’une Surchauffe réduit sont joués."
-  },
-  {
     "id": "4e/tank-a-vapeur#marche-d-un-tank-en-combat",
     "type": "raw.manifest",
     "label": "Marche d’un tank en combat",
     "ticket": "#7491",
-    "bloque": "Restent les clôtures, murs et feuillages que le tank abattrait sans ralentir (EW 18 l.35), au jugement du MJ : aucun décor ne se détruit ainsi. La marche payée en Points de Vapeur, ses virages, son recul, le terrain qui gêne et l’attaque de qui se trouve sur la route, ennemi ou allié (l.37-41), sont joués."
+    "bloque": "Restent les feuillages et décors posés que le tank abattrait sans ralentir (EW 18 l.35), au jugement du MJ. Portes, clôtures et murs de bois ou de pierres sèches cèdent ; la marche payée en Points de Vapeur, ses virages, son recul, le terrain qui gêne et l’attaque de qui se trouve sur la route, ennemi ou allié (l.37-41), sont joués."
   },
   {
     "id": "4e/tank-a-vapeur#incidents-d-un-tank",
@@ -359,13 +352,6 @@
     "label": "Réparer un tank",
     "ticket": "#7491",
     "bloque": "Reste tout le topic, hors l’Action qui reprend un tank emballé (EW 17 l.20) : aucune réparation d’un tank, de ses incidents ni de son épave."
-  },
-  {
-    "id": "4e/tank-a-vapeur#modifications-d-un-tank",
-    "type": "raw.manifest",
-    "label": "Modifications d’un tank",
-    "ticket": "#7491",
-    "bloque": "Reste tout le topic : aucune modification de tank au catalogue."
   },
   {
     "id": "4e/runes-naines#maitres-des-runes-propriete-des-objets-et-runes-temporaires",

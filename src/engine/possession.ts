@@ -7,7 +7,7 @@
  */
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { chargementDuVehicule } from './coque';
-import { contenanceDuNavire } from './navalTraits';
+import { contenanceDuNavire, fichePossedee } from './navalTraits';
 import type {
   Characteristics,
   Combatant,
@@ -103,6 +103,7 @@ export type Possession = PossessionCommon &
         wounds?: { current: number; max: number };
         conditions?: Combatant['conditions']; // les États persistants de sa coque, EW 17 l.20-40
         pieces?: PieceGardee[]; // ses pièces telles que la route ou le combat les a rendues, EW 17 l.32
+        upgrades?: NavalTraitRef[]; // SWC 05 l.81-83 ; EW 20
         heuresDeMarche?: number; // depuis le dernier Test de son machiniste, EW 16 l.35
       }
     | {
@@ -155,7 +156,7 @@ export function possessionCapacity(p: Possession, cat: Catalogue = catalogueDuPr
     case 'serviteur':
       return undefined; // porte son sac (ItemInstance) comme un héros — pas de bât dédié (LDB 75)
     case 'vehicule':
-      return chargementDuVehicule(entreeDe('vehicles', p.vehicleId, cat));
+      return chargementDuVehicule(fichePossedee(p, cat));
     case 'navire':
       return entreeDe('vehicles', p.vehicleId, cat)?.ship && contenanceDuNavire(p.vehicleId, p.upgrades, cat);
     case 'engin':

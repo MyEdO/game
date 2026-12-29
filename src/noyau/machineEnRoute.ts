@@ -4,6 +4,7 @@
  * de sa table de coque, à la porte du combat (`ouvrirLesCritiques`). EW 16 l.35-41 ; EW 17
  */
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { fichePossedee } from '../engine/navalTraits';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { retirerLEtat } from '../engine/conditions';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../engine/types';
@@ -99,7 +100,7 @@ function poursuivreLaMarche(get: Get, set: Set, { marche }: Extract<Cloture, { v
  *  conduite, les autres aux places qui restent, bord fermé d'abord. EW 16 l.11-31 */
 export function prendreLesStations(s: Jeu & CatalogueDeLaPartie, p: VehiculePossede): Jeu['party'] {
   const { party, catalogue: cat } = s;
-  const fiche = entreeDe('vehicles', p.vehicleId, cat), machine = machineDeRoute(p.vehicleId, cat);
+  const fiche = fichePossedee(p, cat), machine = machineDeRoute(p.vehicleId, cat);
   if (!machine || !fiche?.stations) return party;
   const { machinistes, conducteurs } = equipeDeLaMachine(s, machine, cat);
   const meilleur = (membres: readonly Combatant[], skill: typeof machine.skill) => testeurDOffice({ membres, sansSoutien: true }, { skill }, 'role', cat)?.actor.id;

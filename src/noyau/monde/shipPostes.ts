@@ -14,8 +14,10 @@ import { type TrappingResolver } from '../../data/schemas/trappings.types';
 import { hasWeaponGroupSkill } from '../../engine/combat';
 import { defenseDuVehicule, isVehicle, procedureDeLaVoie, voieDePlongee, voieEnVigueur } from '../../engine/coque';
 import { tireSousLEau } from '../../engine/weaponGroup';
-import { hullNavalTraits } from '../../engine/navalTraits';
+import { ficheDeLaCoque, hullNavalTraits, navalDeckCover } from '../../engine/navalTraits';
+import { isInanimate } from '../../engine/structures';
 import { peutTenter } from '../../engine/skills';
+import type { CoverClass } from '../../engine/types';
 import { estUnAeronef } from '../../engine/airNavigation';
 import { exposedCrew, stationOuverte, tireLaCoque } from '../../engine/shipCritical';
 import { perdreLElanDePoste } from '../../engine/elan';
@@ -34,10 +36,10 @@ import {
   resolveQualities,
 } from '../../engine/qualities/dispatch';
 import { equipeDeLaPiece, serviceDeLaPiece } from '../../engine/warMachineCrew';
-import { auContact, EN_DECA_M, footprintN, footprintTiles, porteParLaScene, rayonDuCorps } from './footprint';
+import { auContact, distanceDeContact, EN_DECA_M, footprintN, footprintTiles, porteParLaScene, rayonDuCorps } from './footprint';
 import { espaceDeLaScene } from './espaceDeLaScene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
-import { distanceEntre } from '../../engine/grid';
+import { distanceEntre, porteeEnCases } from '../../engine/grid';
 import { rotateDir8, DIR8_DELTA, DIR8_ORDER, DELTA_DIR8, type Dir8 } from '../../geometry/dir8';
 import { dansLaZoneJouable, isMerScene, isWalkable, tileAt, type Scene } from './scene';
 import { footFits, pointDeCase, tileKey } from './path';
@@ -193,11 +195,14 @@ export function contexteDeBord(combatants: Combatant[], de: string, vers: string
 type CorpsABord = Pick<Combatant, 'id' | 'crewIds' | 'station' | 'creatureId' | 'upgrades'>;
 
 /** La station que `c` tient parmi `combatants` : la sienne, si le véhicule à bord duquel il est (`shipOfCrew`) l'ouvre
- *  (`stationOuverte`). #7491 */
+ *  (`stationOuverte`), et ce que ses Améliorations y donnent (`naval-traits.json › servants`). #7491 ; EW 20 l.76 */
 export function stationTenue(combatants: readonly CorpsABord[], c: CorpsABord, cat: Catalogue = catalogueDuProcessus()): StationData | undefined {
   if (!c.station) return undefined;
   const bord = shipOfCrew(combatants, c.id);
-  return bord && stationOuverte(bord.creatureId, hullNavalTraits(bord, cat), c.station, cat) ? entreeDe('stations', c.station, cat) : undefined;
+  const traits = bord && hullNavalTraits(bord, cat);
+  const station = bord && stationOuverte(bord.creatureId, traits, c.station, cat) ? entreeDe('stations', c.station, cat) : undefined;
+  const dons = (station && traits ? traits : []).flatMap(({ id }) => { const { servants } = entreeDe('navalTraits', id, cat) ?? {}; return servants?.station.id === c.station ? servants?.passive ?? [] : []; });
+  return station && dons.length ? { ...station, passive: [...(station.passive ?? []), ...dons] } : station;
 }
 
 /** Le véhicule sans ponts à bord duquel `c` tient une station (`stationTenue`) : il porte `c`, qui partage sa case ; jamais un
@@ -228,7 +233,7 @@ export function quiConduit(combatants: readonly Combatant[], vehicule: Combatant
 function bordFermeDe(combatants: readonly Combatant[], c: Combatant, cat: Catalogue): { vehicule: Combatant; bord: string } | undefined {
   const station = stationTenue(combatants, c, cat);
   const vehicule = station && shipOfCrew(combatants, c.id);
-  const fiche = vehicule && entreeDe('vehicles', vehicule.creatureId, cat);
+  const fiche = ficheDeLaCoque(vehicule, cat);
   const id = fiche?.stations?.find((s) => s.station.id === station!.id)?.bord?.id;
   const bord = fiche?.bords?.find((b) => b.id === id);
   return vehicule && bord?.closed && !(bord.ouvertPar && hasCondition(vehicule, bord.ouvertPar.id, cat)) ? { vehicule, bord: bord.id } : undefined;
@@ -239,7 +244,7 @@ function bordFermeDe(combatants: readonly Combatant[], c: Combatant, cat: Catalo
 function trappeOuverte(combatants: readonly Combatant[], c: Combatant, autre: Combatant, cat: Catalogue): boolean {
   const chez = bordFermeDe(combatants, c, cat);
   if (!chez || vehiculeDeBord(combatants, autre, cat)?.id !== chez.vehicule.id) return false;
-  const trappe = entreeDe('vehicles', chez.vehicule.creatureId, cat)!.bords!.find((b) => b.id === chez.bord)!.trappe?.id;
+  const trappe = ficheDeLaCoque(chez.vehicule, cat)!.bords!.find((b) => b.id === chez.bord)!.trappe?.id;
   const gardes = combatants.filter((x) => trappe !== undefined && x.station === trappe && chez.vehicule.crewIds?.includes(x.id));
   return gardes.length > 0 && gardes.every((x) => isOutOfAction(x, cat));
 }
@@ -291,6 +296,33 @@ export function bordQuiSepare(combatants: readonly Combatant[], auteur: Combatan
   if (auteur && (trappeOuverte(combatants, cible, auteur, cat) || trappeOuverte(combatants, auteur, cible, cat))) return undefined;
   if (chezLaCible) return chezLaCible.vehicule.id === auteur?.id || (chezLAuteur?.vehicule.id === chezLaCible.vehicule.id && chezLAuteur.bord === chezLaCible.bord) ? undefined : chezLaCible.vehicule;
   return !chezLAuteur || chezLAuteur.vehicule.id === cible.id || (arme !== undefined && auteur!.mannedPoste?.item.uid === arme) ? undefined : chezLAuteur.vehicule;
+}
+
+/** Le bord où `c` se tient sur `vehicule`, par sa station. EW 16 l.11-15 */
+export const bordTenu = (vehicule: Combatant, c: Combatant, cat: Catalogue): string | undefined =>
+  ficheDeLaCoque(vehicule, cat)?.stations?.find((s) => s.station.id === c.station)?.bord?.id;
+
+/** Le couvert que les Améliorations d'un véhicule donnent au seul bord où `cible` s'y tient (`naval-traits.json › bordCouvert`), contre `auteur` venu
+ *  d'ailleurs. EW 20 l.54, l.58 */
+export function couvertDuBord(combatants: readonly Combatant[], auteur: Combatant, cible: Combatant, cat: Catalogue): CoverClass {
+  const vehicule = vehiculeDeBord(combatants, cible, cat);
+  const bord = vehicule && vehiculeDeBord(combatants, auteur, cat)?.id !== vehicule.id ? bordTenu(vehicule, cible, cat) : undefined;
+  return vehicule && bord !== undefined ? navalDeckCover(hullNavalTraits(vehicule, cat), cat, bord) : 'none';
+}
+
+/** Les créatures en état à `radiusM` mètres au plus du véhicule d'`auteur`, ceux qu'il porte compris, sauf ceux du bord d'`auteur`, ou, sous
+ *  `horsDuBord`, tous ceux qu'il porte. EW 20 l.66, l.76 */
+export function autourDuVehicule(
+  scene: Scene | null, combatants: readonly Combatant[], auteur: Combatant, { radiusM, horsDuBord }: { radiusM: number; horsDuBord?: true }, cat: Catalogue,
+): Combatant[] {
+  const vehicule = vehiculeDeBord(combatants, auteur, cat);
+  if (!scene || !vehicule?.pos) return [];
+  const chez = bordTenu(vehicule, auteur, cat), rayon = porteeEnCases(radiusM, echelleDe(scene));
+  return combatants.filter((c) => {
+    if (!c.pos || isInanimate(c) || isOutOfAction(c, cat)) return false;
+    const aBord = vehiculeDeBord(combatants, c, cat)?.id === vehicule.id;
+    return aBord ? !horsDuBord && bordTenu(vehicule, c, cat) !== chez : (c.altitude ?? 0) === (vehicule.altitude ?? 0) && distanceDeContact(scene, vehicule, c, cat) <= rayon;
+  });
 }
 
 /** `c` est-il un PASSAGER au combat — un membre d'ÉQUIPAGE d'une coque présente, à l'échelle MER ? Le NAVIRE agit

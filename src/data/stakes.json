@@ -3086,6 +3086,20 @@
     }
   },
   {
+    "id": "pose-d-une-amelioration",
+    "type": "stakes",
+    "label": "Pose d’une Amélioration",
+    "cascade": "flux",
+    "template": "Chaque Test prend un jour et son DR s’ajoute au total ; un total passé sous 0 repart de zéro. À la cible, les pièces se paient et l’Amélioration est posée. Un arrêt ne pose rien et ne coûte que les jours passés.",
+    "form": "descripteur",
+    "entryCategory": "navalTraits",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 28,
+      "note": "EW 20"
+    }
+  },
+  {
     "id": "reparation-d-armure",
     "type": "stakes",
     "label": "Réparation ou ajustement d’une armure",

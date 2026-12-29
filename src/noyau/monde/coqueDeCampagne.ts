@@ -1,4 +1,5 @@
 import { postesDeLaCoque, type CombatantEnVoie } from '../../engine/vehicle';
+import { fichePossedee } from '../../engine/navalTraits';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import type { QuantitesDeVivres } from '../../engine/provisions';
@@ -63,7 +64,7 @@ export function prendreLesPieces(coque: Combatant, vessel: PorteurDePieces, post
 /** Les pièces en état que le navire `vessel` a à bord sans sa scène : celles de sa fiche, et celles que d'autres postes lui ont
  *  laissées (`CampaignVessel.pieces`). PUR. MDG 12 l.412-426 */
 export function piecesABord(vessel: CampaignVessel, cat: Catalogue): ShipPoste[] {
-  const serie = postesDeLaCoque(undefined, entreeDe('vehicles', vessel.vehicleId, cat)) ?? [];
+  const serie = postesDeLaCoque(undefined, fichePossedee(vessel, cat)) ?? [];
   const uids = uidsDesPieces(vessel, serie);
   const siennes = serie.map((auteur, i) => ({ ...hydratePoste(structuredClone(auteur), uids[i], cat), ...structuredClone(vessel.pieces?.find((p) => p.item.uid === uids[i])) }));
   const autres = (vessel.pieces ?? []).filter((p) => !uids.includes(p.item.uid));
@@ -100,9 +101,9 @@ export function rendreLesPieces(coque: Combatant, vessel: PorteurDePieces, poste
 /** Pose sur `coque`, neuve de sa fiche, l'état que garde le véhicule possédé `p` : ses Blessures, ses États, ses pièces. Mute
  *  `coque`. EDOC 07 l.266-286 ; EW 17 l.20-40 */
 export function reprendreLaCoque(coque: Combatant, p: Possession & { nature: 'vehicule' }, cat: Catalogue): void {
-  if (p.wounds) coque.wounds = { ...coque.wounds, current: p.wounds.current };
+  if (p.wounds) coque.wounds = { ...coque.wounds, current: Math.min(p.wounds.current, coque.wounds.max) };
   if (p.conditions) projeterLesEtats(coque, structuredClone(p.conditions));
-  const postes = postesDeLaCoque(undefined, entreeDe('vehicles', p.vehicleId, cat));
+  const postes = postesDeLaCoque(undefined, fichePossedee(p, cat));
   if (postes) prendreLesPieces(coque, p, postes, cat);
 }
 
@@ -112,20 +113,31 @@ export function garderLaCoque(p: Possession & { nature: 'vehicule' }, coque: Com
   const { current, max } = coque.wounds;
   const etats: Pick<Combatant, 'conditions'> = { conditions: [] };
   synchroniserLesEtatsNavals(etats, coque, cat);
-  const postes = coque.postes && postesDeLaCoque(undefined, entreeDe('vehicles', p.vehicleId, cat));
+  const postes = coque.postes && postesDeLaCoque(undefined, fichePossedee(p, cat));
   return {
     ...p, wounds: current < max ? { current, max } : undefined, conditions: etats.conditions.length ? etats.conditions : undefined,
     ...(postes ? { pieces: rendreLesPieces(coque, p, postes, cat) } : {}),
   };
 }
 
+/** Le véhicule possédé `p` une fois posées ses Améliorations `upgrades` : ses Blessures sous leur nouveau maximum, et les seules pièces qu'il monte
+ *  avant comme après. PUR. EW 20 l.23-58 */
+export function equiperLeVehicule(p: Possession & { nature: 'vehicule' }, upgrades: NonNullable<typeof p.upgrades>, cat: Catalogue): Possession {
+  const fiche = fichePossedee({ vehicleId: p.vehicleId, upgrades }, cat), uids = uidsDesPieces(p, fiche?.postes ?? []);
+  const max = fiche?.hull?.char.B, pieces = p.pieces?.filter(({ item }) => uids.includes(item.uid));
+  return {
+    ...p, upgrades, wounds: p.wounds && max !== undefined ? (p.wounds.current < max ? { current: p.wounds.current, max } : undefined) : p.wounds,
+    pieces: pieces?.length ? pieces : undefined,
+  };
+}
+
 /** Les pièces de `vessel` face à l'armement de sa fiche : ce que l'achat `achats` y remet, chaque pièce détruite à sa place, celles
  *  d'autres postes comprises, coffre vide, puis chaque munition à un coffre, et ce qui s'achète, `achats` compris. PUR. MDG 12 l.412-426 */
 export function regarnirLesPieces(
-  vessel: Pick<CampaignVessel, 'uid' | 'vehicleId' | 'pieces'>, achats: QuantitesDeVivres, cat: Catalogue,
+  vessel: Pick<CampaignVessel, 'uid' | 'vehicleId' | 'upgrades' | 'pieces'>, achats: QuantitesDeVivres, cat: Catalogue,
 ): { pieces: CampaignVessel['pieces']; perdues: Map<Id<'engin'>, number>; munitions: Map<Id<'trapping'>, number> } {
   const perdues = new Map<Id<'engin'>, number>(), munitions = new Map<Id<'trapping'>, number>();
-  const serie = postesDeLaCoque(undefined, entreeDe('vehicles', vessel.vehicleId, cat)) ?? [];
+  const serie = postesDeLaCoque(undefined, fichePossedee(vessel, cat)) ?? [];
   const uids = uidsDesPieces(vessel, serie);
   const reste = new Map<string, number>(Object.entries(achats));
   const prendre = (id: string, voulu: number): number => {
