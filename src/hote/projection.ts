@@ -812,9 +812,9 @@ export function piecesDessineesPortees(portee: PorteeDeComposition | null | unde
   return [...pieces, ...deRace].map(({ cle }) => dessinDeLaPiece(cle));
 }
 
-/** Les données d’apparence d’un combattant pour les hôtes, son camp courant (`campOf`) compris, sous le catalogue `cat`, ses armes au poing (`auPoing`) ou rangées. */
-export function apparenceDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus(), auPoing = true): Pick<CombattantProjete, 'portee' | 'forme'> {
-  return { portee: porteeDuCombattant(c, cat, auPoing), forme: formeDuCombattant(c, cat) };
+/** Les données d’apparence d’un combattant pour les hôtes, qui il est (`id`) compris, sous le catalogue `cat`, ses armes au poing (`auPoing`) ou rangées. */
+export function apparenceDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus(), auPoing = true): Pick<CombattantProjete, 'id' | 'portee' | 'forme'> {
+  return { id: c.id, portee: porteeDuCombattant(c, cat, auPoing), forme: formeDuCombattant(c, cat) };
 }
 
 /** Le camp courant du combattant `c` (`campOf`) par les yeux de qui la bataille se voit (`campDuGroupe`) : `heros` s'il en est. MyEdO/game#6358 */
@@ -833,7 +833,6 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
   const reserve = jaugesTenues(corps, cat).find((j) => j.surete);
   const surete = reserve && sureteDe(corps, reserve, cat);
   return {
-    id: c.id,
     nom,
     camp: campEnVue(etat, c),
     pb: [corps.wounds.current, corps.wounds.max],
