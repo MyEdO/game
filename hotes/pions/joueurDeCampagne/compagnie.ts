@@ -51,7 +51,8 @@ export const montrerLesVoyageurs = (seance: Seance, s: ReturnType<typeof etat>, 
   seance.afficher(sousLesDes ? { type: 'panneau', zones: { ...vue, 'journal.lignes': [] }, refus: null, monde: null, duJet, scene: { rencontre: null } } : { type: 'repos', refus: null });
   const { zones, comptes } = voyageursEnScene(s, vue, seance.joueur.depart(), seance.horsPartie);
   const n = s.party.length, dits = [seance.refus, enMemoire, ...[...seance.retirees, ...vue['groupe.avis']].map((l) => l.texte)].filter(Boolean).join(' ') || null;
-  const outils = [...vue['groupe.gestes'], ...vue['groupe.import']].flatMap((b) => (b.type === 'bouton' ? [{ ...gesteDuBoutonDeScene(b), ...(b.id === 'creation' ? { touche: 'N' } : {}) }] : []));
+  const [creer, importer] = [vue['groupe.gestes'], vue['groupe.import']].map((z) => z.flatMap((b) => (b.type === 'bouton' ? [gesteDuBoutonDeScene(b)] : [])));
+  const outils = [...creer.map((b) => ({ ...b, touche: 'N' })), ...importer];
   seance.grandeScene.montrerLeDepart(s, { fondation: {
     zones, comptes, regardee: seance.regardee, refus: dits, equipe: t('ecran.groupe.votreGroupe'), outils, sousLesDes,
     choix: vue['groupe.coeur'].flatMap((c) => c.valeurs.map((v) => ({ nom: `${c.libelle} ${v.libelle}`, attrs: joue(v.jeu), tenue: v.presse }))),

@@ -3,7 +3,7 @@
  * recrute (`ZonesDeLaFondation`). Le noyau juge qui se recrute et qui se renvoie, `zonesDeLaPartie` en rend les gestes ; ici chacun
  * prend sa figurine et sa fiche. PUR.
  */
-import { bourseDeLaCompagnie, catalogueDu, ficheDuCombattant, gagesDuGroupe, type Combatant } from '../noyau/index';
+import { bourseDeLaCompagnie, candidatsOfferts, catalogueDu, ficheDuCombattant, formatMoney, gagesDuGroupe, type Combatant } from '../noyau/index';
 import { metierDe } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -15,7 +15,7 @@ import type { comptesDeLaFondation, ZonesDeLaFondation } from './fondation';
 import { individuDeLEspece } from './herosPrets';
 import { combattantDeLEcran } from './projection';
 
-type Etat = Parameters<typeof combattantDeLEcran>[0] & Parameters<typeof gagesDuGroupe>[0] & Parameters<typeof bourseDeLaCompagnie>[0];
+type Etat = Parameters<typeof candidatsOfferts>[0] & Parameters<typeof combattantDeLEcran>[0] & Parameters<typeof gagesDuGroupe>[0] & Parameters<typeof bourseDeLaCompagnie>[0];
 type Zones = Pick<ZonesDeLEcran, 'groupe.titre' | 'groupe.heros' | 'groupe.pretires' | 'groupe.roster' | 'groupe.candidats'>;
 type Voyageurs = { zones: ZonesDeLaFondation; comptes: ReturnType<typeof comptesDeLaFondation> };
 
@@ -28,7 +28,7 @@ const heros = (e: Entite): string =>
 export function voyageursEnScene(etat: Etat, z: Zones, lieu: string, garde: (id: string) => Combatant | undefined): Voyageurs {
   const cat = catalogueDu(etat), argent = bourseDeLaCompagnie(etat, etat.compagnieDuGroupe);
   const places = z['groupe.titre'].flatMap((e) => e.elements).find((x) => x.type === 'jauge');
-  const membres = new Set(z['groupe.heros'].map(heros));
+  const membres = new Set(z['groupe.heros'].map(heros)), candidats = candidatsOfferts(etat);
   const enPied = (e: Entite) => {
     const id = heros(e), h = garanti(garde(id) ?? combattantDeLEcran(etat, id), id, 'personnage qui prend la route');
     const elements: Element[] = [
@@ -40,7 +40,7 @@ export function voyageursEnScene(etat: Etat, z: Zones, lieu: string, garde: (id:
   /** Qui s'offre au groupe : ce qu'il demande, ses autres gestes, puis celui qui le prend. */
   const offert = (e: Entite): Entite => {
     const { h, elements } = enPied(e), [prendre, ...autres] = boutons(e);
-    const gages = e.elements.flatMap((x) => (x.type === 'puce' && x.id === 'gages' ? [ligne('gages', t('ecran.fondation.parSemaine', { gages: x.valeur ?? '' }))] : []));
+    const gages = candidats.flatMap((c) => (c.id === heros(e) ? [ligne('gages', t('ecran.fondation.parSemaine', { gages: formatMoney(c.gages) }))] : []));
     const libelle = gages.length ? prendre.libelle : t(h.appearance?.sex === 'F' ? 'ecran.groupe.laPrendre' : 'ecran.groupe.lePrendre');
     return entite(e.id, e.nom, [...elements, ...gages, ...autres, { ...prendre, libelle }]);
   };
