@@ -108,6 +108,8 @@ describe('la mise en page de l’atelier', () => {
   it('Échap ferme le dialogue même quand l’impression a rendu le focus à la page', () => {
     const racine = page();
     presser(racine, 'imprimer');
+    vi.runAllTimers();
+    expect(racine.querySelector('[role="dialog"]'), 'témoin : le dialogue est ouvert').not.toBeNull();
     (document.activeElement as HTMLElement).blur();
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(racine.querySelector('[role="dialog"]')).toBeNull();

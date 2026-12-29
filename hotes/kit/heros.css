@@ -6,13 +6,14 @@
 .panneau-de-pieces .tete-l>.plaque{flex:none}
 .panneau-de-pieces .ligne-de-liste .trou{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--trait-encre);background:rgba(60,40,20,.08)}
 /* l'identité : le portrait et, à côté de lui, les réserves l'une sous l'autre ; le nom et ce qu'il est ; les mesures ;
-   la bourse et les PX sur un rang, les États dessous ; le profil, six cases par rang */
+   la bourse et les PX sur un rang, une longue somme à la ligne dans sa bourse, les États dessous ; le profil, six cases par rang */
 .identite-du-heros .l{font-family:"Fell SC";font-size:12.5px;line-height:19px;letter-spacing:1px;color:var(--rouille);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .identite-du-heros [data-place$="/nom"]{display:flex;flex-direction:column;justify-content:center}
 .identite-du-heros [data-place$="/reserves"]{display:flex;align-items:center;justify-content:center}
 .identite-du-heros .en-reserve{display:grid;grid-template-columns:66px;align-content:space-evenly;justify-content:center;height:100%;gap:0}
 .identite-du-heros [data-place$="/etats"]{display:flex;flex-wrap:wrap;align-content:flex-start;align-items:center;gap:5px 6px}
-.identite-du-heros .avoirs{flex:0 0 100%;display:flex;align-items:center;gap:6px}
+.identite-du-heros .avoirs{flex:0 0 100%;min-width:0;display:flex;align-items:center;gap:6px}
+.identite-du-heros .avoirs .etiquette{max-width:100%;height:auto;min-height:19px;white-space:normal}
 .identite-du-heros [data-place$="/profil"]{display:flex;flex-direction:column;gap:3px}
 .identite-du-heros .profil-en-cases{flex:1;grid-auto-rows:1fr}
 .identite-du-heros .profil-en-cases .carac{justify-content:center}
@@ -104,7 +105,7 @@
 .panneau-de-pieces .attaques .mesures .m{margin-right:8px}
 .panneau-de-pieces .attaques .mesures .m>span{display:block;font-size:12px;line-height:14px;color:var(--encre-2)}
 .panneau-de-pieces .attaques .mesures .m b{font-weight:600;font-size:15px;line-height:21px;color:var(--encre);white-space:nowrap}
-.panneau-de-pieces .attaques .atouts{display:flex;gap:6px;margin-top:7px;height:24px}
+.panneau-de-pieces .attaques .atouts{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;min-height:24px}
 /* une section de termes : ses lignes l'une sous l'autre ; ce qui compose un terme en colonnes (sa Caractéristique, ses
    Augmentations, sa valeur), titrées en tête, puis le geste qui l'achète */
 .panneau-de-pieces .termes>.rub{display:block;margin:10px 0 2px}
@@ -126,7 +127,7 @@
 /* sur un écran étroit : l'identité en une colonne, le portrait et ses réserves côte à côte en tête ; la page puis le
    volet de la chose ouverte dessous, dans le flux ; un terme composé, ce qui le compose sous son nom, au bout du rang ; le
    geste qui achète un terme, au bout d'un second rang quand la ligne ne le tient pas ; les mesures d'une attaque à la
-   ligne, ses atouts aussi */
+   ligne */
 @media (max-width:899px){
   .place-cadre>.cadre.identite-du-heros>.fond{display:grid;grid-template-columns:136px minmax(0,1fr);gap:8px 12px;align-items:start}
   .place-cadre>.cadre.identite-du-heros>.fond>.place:not([data-place$="/portrait"],[data-place$="/reserves"]){grid-column:1 / -1}
@@ -140,7 +141,6 @@
   .panneau-de-pieces .termes.composes .ligne-de-liste>.n{flex-basis:100%}
   .panneau-de-pieces .termes.composes .ligne-de-liste>.n+*{margin-left:auto}
   .panneau-de-pieces .attaques .mesures{flex-wrap:wrap;row-gap:4px}
-  .panneau-de-pieces .attaques .atouts{flex-wrap:wrap;height:auto}
   .panneau-de-pieces .chose-ouverte .sous-titre{white-space:normal}
   .panneau-de-pieces .raccourcis .case-r .plaque{width:44px}
   .panneau-de-pieces .raccourcis .case-r>span{max-width:100%;font-size:11px;line-height:12px;letter-spacing:0;white-space:normal;hyphens:auto;text-align:center}
