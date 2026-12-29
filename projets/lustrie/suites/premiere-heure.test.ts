@@ -207,6 +207,7 @@ describe('la première heure à Skeggi', () => {
       for (const lieu of PAQUET.worldMap!.places) {
         const scene = aller(j, lieu);
         visiter(lieu.id);
+        for (const { when } of lieu.services ?? []) if (when?.kind === 'etat' && when.value) j.o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'poserEtat', etat: when.etat, value: when.value }]) });
         for (const { id } of echoppesDuLieu(s())) {
           j.o.partie.envoyer({ type: 'prendreLOffre', args: [id, 'entrer'] } as never);
           expect(s().merchant, `${lieu.id} / ${id} : son échoppe s’ouvre`).toBeTruthy();

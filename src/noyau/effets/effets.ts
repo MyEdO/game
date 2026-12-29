@@ -1705,10 +1705,10 @@ export function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Object
   }
 }
 
-/** Avant que la compagnie `compagnie` et ses membres `membres` sortent de l'état : ce que ses défunts laissent
- *  (`transmettreDesDefunts`), puis les objectifs qu'elle ou eux portent, échoués (`solderLesObjectifs`), tant que l'état sait encore
+/** Avant que les héros `membres`, et leur compagnie `compagnie` si elle en sort aussi, sortent de l'état : ce que les défunts laissent
+ *  (`transmettreDesDefunts`), puis les objectifs qu'eux ou elle portent, échoués (`solderLesObjectifs`), tant que l'état sait encore
  *  les nommer. DPG 22 l.73 ; MyEdO/game#7128 */
-export function solderCeQuiSEnVa(get: Get, set: SetFn, compagnie: IdDeCompagnie, membres: ReadonlySet<string>): void {
+export function solderCeQuiSEnVa(get: Get, set: SetFn, membres: ReadonlySet<string>, compagnie?: IdDeCompagnie): void {
   transmettreDesDefunts(get, set);
   solderLesObjectifs(get, set, get().objectives.filter(({ porteur }) => porteur && ('compagnie' in porteur ? porteur.compagnie === compagnie : membres.has(porteur.heros))), true);
 }

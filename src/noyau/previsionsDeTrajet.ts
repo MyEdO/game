@@ -36,12 +36,13 @@ export const ravitaille = (s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, lieu
 export interface PrevisionsDeTrajet { jours: number; aNourrir: number; allerRetour: boolean; preparatifs: Preparatif[]; passages: number; peages: number; auberges: number }
 
 /** Les prévisions des `voyageurs` pour le chemin `aller`, `sejour` jours sur place s'il prend des jours, et `retour` (vide :
- *  aucun) ; les préparatifs s'arrêtent au bout de l'aller quand il ravitaille (`ravitaille`), et chaque halte coûte
+ *  aucun) ; les préparatifs s'arrêtent au bout de l'aller quand il ravitaille (`ravitaille`), ou un lieu du chemin à moins d'un jour de lui, et chaque halte coûte
  *  `sejour` jours de note (`noteDuJour`). PUR. MyEdO/game#5602 */
 export function previsionsDeTrajet(s: Jeu & CatalogueDeLaPartie, voyageurs: VoyageursDuTrajet, { aller, sejour, retour }: { aller: readonly TronconPaye[]; sejour: number; retour: readonly TronconPaye[] }): PrevisionsDeTrajet {
   const id = voyageurs === 'groupe' ? s.compagnieDuGroupe : voyageurs.compagnie;
   const bout = aller[aller.length - 1];
-  const allerRetour = bout !== undefined && retour.length > 0 && !ravitaille(s, id, bout.vers);
+  const auBout = aller.slice(aller.reduce((n, { jours }, i) => (jours > 0 ? i : n), 0));
+  const allerRetour = bout !== undefined && retour.length > 0 && !auBout.some(({ vers }) => ravitaille(s, id, vers));
   const surPlace = aller.some(({ jours }) => jours > 0) ? [{ ...bout, jours: sejour, etapes: undefined }] : [];
   const chemin = allerRetour ? [...aller, ...surPlace, ...retour] : aller;
   const membres = effectifDesVoyageurs(s, voyageurs).filter((h) => !h.dead);

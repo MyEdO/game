@@ -94,7 +94,7 @@ const vehicleTravelClassSchema = nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string(),
   brassPerKm: z.number(),
-}), { id: { label: "identifiant" }, label: { label: "nom" }, brassPerKm: { label: "sous par kilomètre" } });
+}), { id: { label: "identifiant" }, label: { label: "nom" }, brassPerKm: { label: "sous par kilomètre, ou par mille en mer" } });
 
 const doc = document(
   'vehicles',
@@ -114,7 +114,7 @@ const doc = document(
       price: moneySchema.optional(),
       availability: availabilitySchema.optional(),
     }), { price: { label: "prix" }, availability: { label: "disponibilité" } }).optional(),
-    /** Passage payant (LDB 51 l.178-189). */
+    /** Passage payant (LDB 51 l.178-189) ; d'un navire de mer, `movement` est son M (MDG 15 l.57-70). */
     travel: nommerChamps(z.strictObject({
       movement: z.number(),
       draft: nommerChamps(z.strictObject({ montureId: z.string(), count: z.number() }), { montureId: { label: "monture" }, count: { label: "nombre" } }).optional(),

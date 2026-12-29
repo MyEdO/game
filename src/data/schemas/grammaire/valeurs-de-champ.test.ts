@@ -353,6 +353,8 @@ const NOMMES = [
   // Lustria 79 l.126
   'immunite|accoutumance|testQuotidienAvecAvantage',
   'floor|ceil',
+  // `metierDAcheteurSchema` : ceux qu'une prise intéresse plus que le premier venu. Lustria 85 l.17-21
+  'forgeron|alchimiste|guilde-d-ingenieurs|naturaliste|collectionneur|menagerie|maitre-des-betes|lanceur-de-sorts|sorcier-imperial|mage-elfe',
   'gable|stone-entry|sign|window-band|belfry|faitage',
   'flag|param|mode',
   'fleche|carreau|balle|boulet|pierre|objet-lance|trait-magique|jet-de-flammes|jet-de-souffle|eclair|rayon',

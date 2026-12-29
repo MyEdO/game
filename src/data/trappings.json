@@ -36270,6 +36270,20 @@
       ]
     },
     "valeurDeRevente": true,
+    "acheteursPreferes": [
+      {
+        "acheteur": "forgeron",
+        "facteur": 2
+      },
+      {
+        "acheteur": "alchimiste",
+        "facteur": 3
+      },
+      {
+        "acheteur": "guilde-d-ingenieurs",
+        "facteur": 3
+      }
+    ],
     "consequences": [
       "consequences-de-l-obsinite"
     ],
@@ -36318,6 +36332,16 @@
       ]
     },
     "valeurDeRevente": true,
+    "acheteursPreferes": [
+      {
+        "acheteur": "naturaliste",
+        "facteur": 2
+      },
+      {
+        "acheteur": "collectionneur",
+        "facteur": 2
+      }
+    ],
     "consequences": [
       "consequences-des-restes-de-monstres"
     ]
@@ -36363,6 +36387,16 @@
       ]
     },
     "valeurDeRevente": true,
+    "acheteursPreferes": [
+      {
+        "acheteur": "menagerie",
+        "facteur": 2
+      },
+      {
+        "acheteur": "maitre-des-betes",
+        "facteur": 2
+      }
+    ],
     "consequences": [
       "consequences-des-restes-de-monstres"
     ]
@@ -36408,6 +36442,12 @@
       ]
     },
     "valeurDeRevente": true,
+    "acheteursPreferes": [
+      {
+        "acheteur": "lanceur-de-sorts",
+        "facteur": 10
+      }
+    ],
     "consequences": [
       "consequences-des-tablettes-de-pierre"
     ]
@@ -36453,6 +36493,16 @@
       ]
     },
     "valeurDeRevente": true,
+    "acheteursPreferes": [
+      {
+        "acheteur": "sorcier-imperial",
+        "facteur": 8
+      },
+      {
+        "acheteur": "mage-elfe",
+        "facteur": 15
+      }
+    ],
     "consequences": [
       "consequences-des-tablettes-de-pierre"
     ]
