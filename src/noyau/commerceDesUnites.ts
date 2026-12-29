@@ -20,7 +20,7 @@ import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { MerchantState } from './merchantFlow';
-import { armerLeNavire, refusDArmer } from './navireDeCampagne';
+import { armerLeNavire, desarme, refusDArmer, refusDeDesarmer, rendreAuRegistre } from './navireDeCampagne';
 import { ajouterLaPossession, detruireLaPossession, ownedPossessions, refusDAcces } from './possessionsFlow';
 import { blessuresDeCoqueARestaurer } from './voyageEnMer/croisiere';
 import { conditionCtxDe } from './bourseFlow';
@@ -79,19 +79,22 @@ function refusDeVendreLUnite(s: Partie, p: Possession, entree: CatalogEntry, cat
 }
 
 /** Les unités de `heros` que l'étal `m` reprend, celles des sortes qu'il vend (`unitKinds`), à leur prix listé moins la remise en état de
- *  la coque, au taux de rachat et au facteur du marché `facteur`. PUR. LDB 59 l.54-60 */
+ *  la coque, au taux de rachat et au facteur du marché `facteur` ; le navire de campagne au nom d'un des leurs en est, s'il se désarme
+ *  (`refusDeDesarmer`). PUR. LDB 59 l.54-60 ; MyEdO/game#7899 */
 export function unitesAVendre(s: Partie, m: Pick<MerchantState, 'archetype' | 'resaleRate'>, heros: readonly Combatant[], facteur: number, cat: Catalogue): UniteAVendre[] {
   const sortes = entreeDe('merchants', m.archetype, cat)?.unitKinds ?? [];
-  return heros.flatMap((hero) => ownedPossessions(s.possessions, hero.id).flatMap((bien): UniteAVendre[] => {
+  const arme = s.vessel?.titre && desarme(s, s.vessel);
+  return heros.flatMap((hero) => ownedPossessions(arme ? [arme, ...s.possessions] : s.possessions, hero.id).flatMap((bien): UniteAVendre[] => {
     const entree = bien.destroyed ? undefined : articleDeLaPossession(bien, cat);
     if (!entree || !sortes.includes(entree.unit.kind)) return [];
     const valeur = Math.max(0, toBrass(priceToMoney(entree.price)) - coutDeLaCoque(bien, cat));
-    return [{ hero, bien, gain: fromBrass(Math.round(valeur * m.resaleRate * facteur)), refus: refusDeVendreLUnite(s, bien, entree, cat) }];
+    return [{ hero, bien, gain: fromBrass(Math.round(valeur * m.resaleRate * facteur)), refus: (bien === arme ? refusDeDesarmer(s) : null) ?? refusDeVendreLUnite(s, bien, entree, cat) }];
   }));
 }
 
-/** Les unités vendues `vendues` quittent le registre, ou passent au `receveur` de l'étal qui les reprend ; rend les faits de leur départ. */
+/** Les unités vendues `vendues`, le navire de campagne d'abord désarmé, quittent le registre, ou passent au `receveur` de l'étal qui les reprend ; rend les faits de leur départ. */
 export function cederLesUnites(get: Get, set: Set, vendues: readonly UniteAVendre[], receveur: Combatant | undefined, source: SourceDuFait): Applique {
+  if (vendues.some((v) => v.bien.uid === get().vessel?.uid)) rendreAuRegistre(get, set);
   if (receveur) set((s) => ({ possessions: s.possessions.map((p) => (vendues.some((v) => v.bien.uid === p.uid) ? { ...p, ownerId: receveur.id } : p)) }));
   return receveur ? [] : vendues.flatMap((v) => detruireLaPossession(get, set, v.bien.uid, source));
 }

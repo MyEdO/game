@@ -2340,7 +2340,7 @@ export function choixDuMarchand(get: Get, set: Set) {
       oterDuPanier: (id) => ecrire((m) => ({ cart: m.cart.map((c) => (c.id === id ? enMoins(c) : c)).filter((c) => c.qty > 0) })),
       retirerDuPanier: (id) => ecrire((m) => ({ cart: m.cart.filter((c) => c.id !== id) })),
       viderLePanier: () => ecrire(() => ({ cart: [] })),
-      ajouterALaVente: (uid) => ecrire((m) => ({ sellCart: [...(m.sellCart ?? []), { uid, heroId: garanti(porteurDeLObjet(get(), uid) ?? get().possessions.find((p) => p.uid === uid)?.ownerId, uid, 'porteur du bien vendu') }] })),
+      ajouterALaVente: (uid) => ecrire((m) => ({ sellCart: [...(m.sellCart ?? []), { uid, heroId: garanti(porteurDeLObjet(get(), uid) ?? unitesDeLEtal(get(), m, get().catalogue).find(({ bien }) => bien.uid === uid)?.hero.id, uid, 'porteur du bien vendu') }] })),
       retirerDeLaVente: (uid) => ecrire((m) => ({ sellCart: (m.sellCart ?? []).filter((c) => c.uid !== uid) })),
       viderLaVente: () => ecrire(() => ({ sellCart: [] })),
       baisserLePrix: (uid) => baisses(uid, 1),

@@ -21,7 +21,7 @@ import { quaiDuGroupe } from './worldMap';
 type Partie = Jeu & Partial<CatalogueDeLaPartie>;
 
 /** La possession que redevient le navire `vessel`, laissée à son quai, au nom de son propriétaire s'il est encore du jeu, sinon du premier héros du groupe. PUR. */
-function desarme(s: Jeu, { titre, escale, ...navire }: CampaignVessel): NavirePossede {
+export function desarme(s: Jeu, { titre, escale, ...navire }: CampaignVessel): NavirePossede {
   const ownerId = titre && membreParId(s, titre.ownerId) ? titre.ownerId : garanti(s.party[0], navire.uid, 'héros à qui revient le navire').id;
   const lieu = escale ?? positionDuGroupe(s)?.lieu;
   return { ...navire, items: [], ...titre, ownerId, nature: 'navire', location: lieu === undefined ? { kind: 'avec-son-proprietaire' } : { kind: 'au-lieu', ref: { lieu } } };
@@ -69,7 +69,7 @@ export function armerLeNavire(get: Get, set: Set, uid: string): void {
 }
 
 /** Le navire de campagne revient au registre, les bêtes qui le tiraient lâchent ses traits. */
-function rendreAuRegistre(get: Get, set: Set): void {
+export function rendreAuRegistre(get: Get, set: Set): void {
   const { catalogue } = get();
   set((s) => ({ vessel: null, possessions: [...s.possessions, desarme(s, garanti(s.vessel, 'vessel', 'navire à désarmer'))] }));
   set((s) => ecrireLePorteur(s, s.possessions.flatMap((p) => (p.nature === 'bete' && tireLaCoque({ station: p.corps?.station }, catalogue) ? [p.uid] : [])), (b) => ({ ...b, station: undefined })));

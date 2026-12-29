@@ -89,9 +89,9 @@ export function rangDeRarete(id: string, cat: Catalogue = catalogueDuProcessus()
 const indexDesFamilles = memoParIdentite((cat: Catalogue) => {
   const familles = cat['merchantFamilies.json'];
   return {
-    unites: familles.find((f) => f.match.uniteVendue)?.id,
+    parUnite: new Map(familles.flatMap((f) => (f.match.unites ?? []).map((u) => [u, f.id] as const))),
     boucliers: familles.find((f) => f.match.shield)?.id,
-    repli: garanti(familles.find((f) => !f.match.categorie && !f.match.shield && !f.match.uniteVendue), 'divers', 'famille par défaut de l’étal').id,
+    repli: garanti(familles.find((f) => !f.match.categorie && !f.match.shield && !f.match.unites), 'divers', 'famille par défaut de l’étal').id,
     parCategorie: new Map(familles.flatMap((f) => (f.match.categorie ? [[f.match.categorie, f.id] as const] : []))),
   };
 });
@@ -100,7 +100,8 @@ const indexDesFamilles = memoParIdentite((cat: Catalogue) => {
  *  sinon la famille par défaut. */
 export function familleDeLArticle(id: string, cat: Catalogue = catalogueDuProcessus()): string {
   const familles = indexDesFamilles(cat);
-  if (catalogEntryOf(id, cat)?.unit) return familles.unites ?? familles.repli;
+  const unite = catalogEntryOf(id, cat)?.unit;
+  if (unite) return familles.parUnite.get(unite.kind) ?? familles.repli;
   const objet = ficheDeLArticle(id, cat);
   if (!objet) return familles.repli;
   if (isShieldTrapping(objet.id, undefined, cat)) return familles.boucliers ?? familles.repli;

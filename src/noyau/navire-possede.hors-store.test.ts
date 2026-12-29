@@ -23,6 +23,7 @@ import { orderCatalog } from '../engine/activities';
 import { postesAArmer, refusDeMonterLaPiece } from './echangeDePiece';
 import { etatInitialDuJeu, type EtatDeJeu } from './index';
 import { devisDeVente, unitesDeLEtal } from './merchantFlow';
+import { marchandEnVue } from './marchandEnVue';
 import { acheterAuPanier } from './marchand.testkit';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { emptyScene } from './monde/scene';
@@ -101,6 +102,12 @@ describe('acheter un navire au port', () => {
     expect(get().vessel).toMatchObject({ vehicleId: 'nautilus', escale: A, titre: { ownerId: get().party[0].id } });
   });
 
+  it('l’étal range d’abord les navires, à part des engins et des munitions', () => {
+    auPort();
+    ouvrirLeChantier(['canon-petit', 'boulet-et-poudre', 'knarr']);
+    expect(marchandEnVue(get(), CAT)!.etal.map((f) => [f.id, f.articles.map((a) => a.id)])).toEqual([['navires', ['knarr']], ['ammo', ['boulet-et-poudre']], ['engins', ['canon-petit']]]);
+  });
+
   it('le port ne met en rayon que les coques de ses eaux, et le chantier d’un lieu sans eau aucune', () => {
     auPort();
     const coques = () => get().merchant!.stock.flatMap(({ id }) => (entreeDe('vehicles', id, CAT)?.ship ? [id] : []));
@@ -170,6 +177,19 @@ describe('revendre ses unités', () => {
     get().fenetreChoisir('marchand', 'vendre', true);
     expect(bourse() - avant).toBe(abimee);
     expect(get().possessions.filter((p) => !p.destroyed)).toEqual([]);
+  });
+
+  it('le navire que le groupe mène se revend depuis son quai, sans l’y laisser d’abord', () => {
+    auPort();
+    const uid = donnerLeNavire('knarr');
+    get().armerLeNavire(uid);
+    ouvrirLeChantier();
+    expect(unitesDeLEtal(get(), get().merchant!, CAT)).toMatchObject([{ bien: { uid }, refus: null }]);
+    const avant = bourse();
+    get().fenetreChoisir('marchand', 'ajouterALaVente', uid);
+    get().fenetreChoisir('marchand', 'vendre', true);
+    expect(bourse() - avant).toBe(prixDe('knarr') / 4);
+    expect([get().vessel, get().possessions.filter((p) => !p.destroyed)]).toEqual([null, []]);
   });
 
   it('ce qu’un étal ne vend pas, il ne le reprend pas ; ce qui est chargé ou bien d’une Entreprise se refuse', () => {

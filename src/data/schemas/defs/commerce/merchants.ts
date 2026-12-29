@@ -6,7 +6,7 @@ import { nommerChamps } from '../../grammaire/meta';
  */
 import { z } from 'zod';
 import { marqueDeListe, marquerCollection } from '../../grammaire/collection-cle';
-import { exclusSchema, qualitesMinimalesSchema, tarifsSchema } from '../../grammaire/offreDuMarchand';
+import { exclusSchema, qualitesMinimalesSchema, tarifsSchema, uniteAchetableSchema } from '../../grammaire/offreDuMarchand';
 import { affinerAvecCatalogues, ref, refs } from '../../grammaire/ref';
 import { INSTANCIABLE_PAR_ID } from '../../grammaire/sousListes';
 import { document } from '../../grammaire/document';
@@ -61,7 +61,7 @@ const doc = document(
      *  (`grammaire/sousListes.ts`) ; `curated` ignore la Disponibilité. */
     curated: refs('trapping', { sousListe: INSTANCIABLE_PAR_ID }).optional(),
     rayon: refs('trapping', { sousListe: INSTANCIABLE_PAR_ID }).optional(),
-    unitKinds: z.array(z.enum(['bete', 'vehicule-terrestre', 'navire', 'engin'])).optional(),
+    unitKinds: z.array(uniteAchetableSchema).optional(),
   },
   {
     categorie: { label: 'Familles vendues', hint: 'Filtre le catalogue vendu par type/sous-type de possession' },

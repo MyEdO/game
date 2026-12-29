@@ -573,19 +573,6 @@
     },
     "offres": [
       {
-        "id": "entrer",
-        "flow": {
-          "kind": "effet",
-          "effet": {
-            "type": "ouvrirLEtablissement",
-            "ecran": "port"
-          }
-        },
-        "temps": {
-          "minutes": 0
-        }
-      },
-      {
         "id": "acheter",
         "label": "Acheter un navire",
         "flow": {

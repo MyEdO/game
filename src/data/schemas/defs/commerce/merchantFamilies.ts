@@ -4,6 +4,7 @@ import { nommerChamps } from '../../grammaire/meta';
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
+import { uniteAchetableSchema } from '../../grammaire/offreDuMarchand';
 import { trappingCategorieSchema } from '../../grammaire/valeurs/recolte';
 
 export const file = 'merchantFamilies.json';
@@ -19,11 +20,11 @@ const doc = document(
       /** CATÉGORIE de catalogue classée par cette famille (`TrappingData.categorie`). */
       categorie: trappingCategorieSchema.optional(),
       shield: z.boolean().optional(),
-      uniteVendue: z.boolean().optional(),
+      unites: z.array(uniteAchetableSchema).min(1).optional(),
     }), {
       categorie: { label: 'catégorie' },
       shield: { label: 'bouclier' },
-      uniteVendue: { label: 'unité' },
+      unites: { label: 'unités' },
     }),
   },
   {
@@ -40,24 +41,25 @@ const doc = document(
     },
     edit: { none: 'aucune catégorie Codex ne l’expose, donc aucun formulaire d’atelier ne l’édite' },
   },
-  // `FAMILLE_PAR_DEFAUT`, `FAMILLE_DES_UNITES`, `FAMILLE_DES_BOUCLIERS`, `FAMILLE_PAR_CATEGORIE` (`src/noyau/marchandEnVue.ts`).
+  // `familleDeLArticle` (`src/noyau/marchandEnVue.ts`).
   {
     affinerDataset: (dataset) =>
       dataset.superRefine((v, ctx) => {
-        const familles = v as { id: string; match: { categorie?: string; shield?: boolean; uniteVendue?: boolean } }[];
-        const replis = familles.filter((f) => !f.match.categorie && !f.match.shield && !f.match.uniteVendue).map((f) => f.id);
+        const familles = v as { id: string; match: { categorie?: string; shield?: boolean; unites?: string[] } }[];
+        const replis = familles.filter((f) => !f.match.categorie && !f.match.shield && !f.match.unites).map((f) => f.id);
         if (replis.length !== 1)
           ctx.addIssue({ code: 'custom', path: [], message: `merchantFamilies.json : EXACTEMENT UNE famille de repli (\`match\` vide) — ${replis.length} mesurée(s)${replis.length ? ` : ${replis.join(', ')}` : ''}.` });
-        for (const critere of ['uniteVendue', 'shield'] as const) {
-          const porteurs = familles.filter((f) => f.match[critere]).map((f) => f.id);
-          if (porteurs.length > 1)
-            ctx.addIssue({ code: 'custom', path: [], message: `merchantFamilies.json : AU PLUS UNE famille \`match.${critere}\` — ${porteurs.length} mesurées : ${porteurs.join(', ')}.` });
-        }
-        const parCategorie = new Map<string, string[]>();
-        for (const f of familles) if (f.match.categorie) parCategorie.set(f.match.categorie, [...(parCategorie.get(f.match.categorie) ?? []), f.id]);
-        for (const [categorie, porteurs] of parCategorie)
-          if (porteurs.length > 1)
-            ctx.addIssue({ code: 'custom', path: [], message: `merchantFamilies.json : la catégorie « ${categorie} » est classée par ${porteurs.length} familles (${porteurs.join(', ')}) — une \`match.categorie\` par famille.` });
+        const boucliers = familles.filter((f) => f.match.shield).map((f) => f.id);
+        if (boucliers.length > 1)
+          ctx.addIssue({ code: 'custom', path: [], message: `merchantFamilies.json : AU PLUS UNE famille \`match.shield\` — ${boucliers.length} mesurées : ${boucliers.join(', ')}.` });
+        const uneSeuleFamille = (nom: string, valeurs: (m: (typeof familles)[number]['match']) => readonly string[]) => {
+          const porteurs = new Map<string, string[]>();
+          for (const f of familles) for (const x of valeurs(f.match)) porteurs.set(x, [...(porteurs.get(x) ?? []), f.id]);
+          for (const [x, ids] of porteurs)
+            if (ids.length > 1) ctx.addIssue({ code: 'custom', path: [], message: `merchantFamilies.json : ${nom} « ${x} » est classée par ${ids.length} familles (${ids.join(', ')}) — une seule famille chacune.` });
+        };
+        uneSeuleFamille('la catégorie', (m) => (m.categorie ? [m.categorie] : []));
+        uneSeuleFamille('l’unité', (m) => m.unites ?? []);
       }),
   },
 );
