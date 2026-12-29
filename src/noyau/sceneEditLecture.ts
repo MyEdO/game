@@ -1586,7 +1586,7 @@ export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<
     retraits: (region) => CHAMPS_POSES_DE_LA_REGION.filter((champ) => region[champ]).map((champ) => [champ]),
     exclus: exclusDeLaRegion,
   },
-  carte: { acces: { document: 'carte' }, schema: worldMapSchema, portee: 'worldMap', champs: (carte) => [['label'], ['params'], ['depart'], ...(carte.decor ? champsDuTerrainNu('decor') : [])] },
+  carte: { acces: { document: 'carte' }, schema: worldMapSchema, portee: 'worldMap', champs: (carte) => [['label'], ['params'], ['depart'], ['enceinteBatie'], ...(carte.decor ? champsDuTerrainNu('decor') : [])] },
   projet: { acces: { document: 'projet' }, schema: projetSchema, champs: () => [['activeAxes']] },
   ...formulairesDesRegistres as { readonly [R in RegistreCreable]: FormulaireDuPorteur<DonneeDuPorteur[R]> },
   ecart: { acces: { document: 'narratif', collection: 'ecartes' }, sel: 'ecart', schema: ecartSchema, portee: 'narratif', logique: true, champs: () => [['motif']] },

@@ -175,7 +175,7 @@ export const chantierDebout = (c: { nom: string; faits: number; jours: number } 
 });
 
 /** Ce que l'on bâtit, par ce qu'il sert. */
-const FAMILLES = ['argent', 'defense', 'habitants'] as const;
+const FAMILLES = ['bourse', 'defense', 'habitants'] as const;
 /** Le chantier du lieu et ce qu'on y a bâti ; à qui le tient, ce qu'il peut y bâtir, par ce qu'il y sert. MyEdO/game#6075 */
 function lesConstructions(lieu: Lieu, { chantier, debout, offres }: Constructions, { choisi, voie }: TenueAuCommerce, geste: Geste): ServiceDuDomaine {
   const somme = (cle: 'revenu' | 'vivres' | 'puissance') => debout.reduce((n, c) => n + c[cle], 0);
@@ -187,7 +187,7 @@ function lesConstructions(lieu: Lieu, { chantier, debout, offres }: Construction
     debout: [chantierDebout(chantier), ...lieu.humeurs.slice(0, 1).map(habitants)],
     comptes: [
       { id: 'debout', nom: t('ecran.lieuTenu.debout'), valeur: nombre(debout.length), sous: debout.map((c) => c.nom).join(', ') },
-      ...(revenu ? [{ id: 'revenu', nom: t('ecran.lieuTenu.revenuDesConstructions'), valeur: `${revenu > 0 ? '+' : '−'}${argent(revenu)}` }] : []),
+      ...(revenu ? [{ id: 'revenu', nom: t('ecran.lieuTenu.revenuDesConstructions'), valeur: avecSigne(revenu, argent) }] : []),
       ...(vivres ? [{ id: 'vivres', nom: t('ecran.lieuTenu.vivresAuSiege'), valeur: compte('jours', vivres) }] : []),
       ...(puissance ? [{ id: 'puissance', nom: t('ecran.lieuTenu.puissance'), valeur: avecSigne(puissance), sous: t('ecran.lieuTenu.auSiege') }] : []),
     ],

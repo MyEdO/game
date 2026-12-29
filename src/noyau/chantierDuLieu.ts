@@ -128,7 +128,7 @@ const SANS_ESPOIR: readonly RaisonDuRefus['motif'][] = ['lieuTropPetit', 'sansCo
 function construite(s: EnJeu, { id, label, icon, construction: c }: SorteABatir) {
   const cat = catalogueDu(s);
   return {
-    id, nom: label, icone: icon, jours: c.jours, sert: c.clos || c.puissance || c.hommes ? 'defense' as const : c.humeur ? 'habitants' as const : 'argent' as const,
+    id, nom: label, icone: icon, jours: c.jours, sert: c.clos || c.puissance || c.hommes ? 'defense' as const : c.humeur ? 'habitants' as const : 'bourse' as const,
     revenu: (c.revenu ?? 0) * joursParSemaine(cat), vivres: c.vivres ?? 0, puissance: c.puissance ?? 0, clos: c.clos === true, hommes: c.hommes ?? null,
     produit: c.produit ? refLabel('cargo', c.produit, undefined, cat) : null,
     humeur: c.humeur ? { jauge: refLabel('jauges', c.humeur.jauge, undefined, cat), effet: facteurDeLaJauge(jaugeDuCatalogue(c.humeur.jauge.id, cat), c.humeur.facteur.id).effet } : null,
