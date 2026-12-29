@@ -173,7 +173,7 @@ describe('ce qui ferme la gravure, avant qu’une Activité se dépense', () => 
 });
 
 describe('le Test de gravure', () => {
-  const lignes = (banc: Banc) => (activiteOuverte(banc.getState())!.mods ?? []).filter((m) => m.famille === 'circonstance').map((m) => [m.ref?.id, m.value]);
+  const lignes = (banc: Banc) => activiteOuverte(banc.getState())!.mods.filter((m) => m.famille === 'circonstance').map((m) => [m.ref?.id, m.value]);
   const test = (id: string, catalogue: Catalogue = cat, sac: string[] = []) => {
     const arme = objet(id, [], catalogue);
     const banc = intermede([connait(forgeron(A, [arme, ...sac.map((x) => objet(x, [], catalogue))]), DECOUPE)], catalogue);
@@ -224,7 +224,7 @@ describe('un engin possédé se grave là où il est (DPG 33 l.7, l.29-33)', () 
     const { banc, engin } = servant('canon-a-flammes-nain-ade2');
     engager(banc, engin().uid, TIR);
     pratiquer(banc.getState, A, GRAVER);
-    expect(activiteOuverte(banc.getState())!.mods!.flatMap((m) => (m.ref?.id === 'rune-d-ingenierie' ? [m.value] : []))).toEqual([-20]);
+    expect(activiteOuverte(banc.getState())!.mods.flatMap((m) => (m.ref?.id === 'rune-d-ingenierie' ? [m.value] : []))).toEqual([-20]);
   });
 
   it('cédé à un allié, la gravure s’achève sur lui ; perdu, la séance se refuse sans dépenser d’Activité', () => {
@@ -248,7 +248,7 @@ describe('l’Enclume du Destin aide la gravure', () => {
     poser(banc);
     engager(banc, epee.uid, DECOUPE);
     pratiquer(banc.getState, A, GRAVER);
-    return (activiteOuverte(banc.getState())!.mods ?? []).filter((m) => m.ref?.id === 'enclume-du-destin').map((m) => m.value);
+    return activiteOuverte(banc.getState())!.mods.filter((m) => m.ref?.id === 'enclume-du-destin').map((m) => m.value);
   };
   const decoree = (id: string, decor: string): Scene => ({ ...emptyScene(id, 6, 4), entities: [{ id: 'decor-1', kind: 'prop', decor: { id: decor }, pos: { x: 1, y: 0 } } as unknown as Scene['entities'][number]] });
   const posee = (banc: Banc) => banc.setState({ scene: decoree('forge', 'enclume-du-destin') });
