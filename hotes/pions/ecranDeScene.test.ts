@@ -51,9 +51,9 @@ function aLEcran(montre = true) {
   banc.setState({ partyPos: { x: 2, y: 5 } });
   const racine = document.createElement('div');
   document.body.replaceChildren(racine);
-  const clics: unknown[] = [];
+  const clics: unknown[] = [], vie = new AbortController();
   const etat = () => banc.getState() as never;
-  const ecran = monterLEcranDeScene(racine, dessinsDeLaPage(etat), { cliquer: (cible, id) => clics.push([cible, id]), vie: new AbortController().signal });
+  const ecran = monterLEcranDeScene(racine, dessinsDeLaPage(etat), { cliquer: (cible, id) => clics.push([cible, id]), vie: vie.signal });
   const montrer = (x: number, scene: Partial<VueDeLaGrandeScene['scene']> = {}, fenetre = false) => {
     const de = banc.getState().partyPos.x;
     banc.setState({ partyPos: { x, y: 5 } });
@@ -62,8 +62,16 @@ function aLEcran(montre = true) {
   };
   if (montre) montrer(2);
   const meneur = () => { const el = racine.querySelector<HTMLElement>('.pion.camp-heros')!; return [parseFloat(el.style.left), el.classList.contains('marche')] as const; };
-  return { racine, ecran, montrer, meneur, clics };
+  return { racine, ecran, montrer, meneur, clics, quitter: () => vie.abort() };
 }
+
+it('l’écran quitté ne garde ni minuteur ni image en attente, marche comprise (refs #7930)', () => {
+  const { montrer, meneur, quitter } = aLEcran();
+  montrer(8);
+  expect([meneur()[1], vi.getTimerCount() > 0], 'témoin : la marche et la vue à redessiner attendent').toEqual([true, true]);
+  quitter();
+  expect(vi.getTimerCount()).toBe(0);
+});
 
 it('le meneur gagne sa case pas après pas, son compagnon avec lui, puis ce qui attend son arrivée se joue', () => {
   const { racine, ecran, montrer, meneur } = aLEcran();

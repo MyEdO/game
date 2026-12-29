@@ -336,6 +336,8 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
     poser(0);
     image = requestAnimationFrame(avancer);
   };
+  // L'écran quitté n'a plus rien à redessiner ni à faire marcher.
+  vie.addEventListener('abort', () => { clearTimeout(nette); marche?.arreter(); }, { once: true });
   addEventListener('resize', () => { if (!racine.hidden) (racine.matches('.en-cite') ? fondDeLaCite.mesurer : recadrer)(); }, { signal: vie });
   addEventListener('keydown', (e) => {
     if (racine.hidden || !racine.isConnected) return;
