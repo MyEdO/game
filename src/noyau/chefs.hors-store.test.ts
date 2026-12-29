@@ -152,8 +152,8 @@ describe('un chef qui n’en peut plus', () => {
 
 describe('ce que le monde lui fait', () => {
   it('un Guet que la ville ne paie plus s’en souvient ; à force, son capitaine s’en va en quelques semaines', () => {
-    const gouvernement = { label: 'Bailli', habitants: 100, sieges: [{ id: 'bailli', label: 'Le bailli' }] };
-    const o = partie({ [A]: garnison(4), [B]: guet(20) }, { sous: SEMAINE, guets: { [B]: veille(20) }, gouvernements: { [B]: gouvernement as never }, chefs: { [B]: { guet: CHEF('Olga') } } });
+    const gouvernement = { label: 'Bailli', sieges: [{ id: 'bailli', label: 'Le bailli' }] };
+    const o = partie({ [A]: garnison(4), [B]: guet(20) }, { sous: SEMAINE, guets: { [B]: veille(20) }, gouvernements: { [B]: gouvernement as never }, habitants: 100, chefs: { [B]: { guet: CHEF('Olga') } } });
     fermer(o, () => {
       let semaines = 0;
       while (!departs(o).length && semaines < 12) {

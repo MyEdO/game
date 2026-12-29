@@ -12,6 +12,7 @@ import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from '../engine/
 import { resetCadence, setCadence } from '../engine/cadence';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { hydratePoste } from '../engine/items/postes';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { drFixe, issue } from '../engine/tests.testkit';
@@ -20,6 +21,7 @@ import { JEU_DE_TEST_5E, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { attackEnv } from './combat/environnement';
 import { crochetDePoussee } from './combat/poussee';
+import { runEnemyAI } from './combat/tourDeLIA';
 import { doAttack } from './combat/porterLeCoup';
 import { previewAttack } from './combat/apercu';
 import { startVisee } from './combat/etapes';
@@ -154,6 +156,20 @@ describe('Ce qui gâche la visée (LDB 14 l.61 ; CRB 036 l.175)', () => {
       c.ici('h').mannedPoste = hydratePoste({ engin: { id: 'belier-ade2' }, crewIds: ['h'] }, idsDeTest('it'));
       c.banc.getState().quitterLePoste();
       expect(c.ici('h').mannedPoste, 'témoin : il a quitté la pièce').toBeFalsy();
+      expect(c.visee(), coeur).toEqual(PERDUE_AU_5E[coeur]);
+    }
+  });
+
+  it('un set d’armes que l’IA prend, comme celui du joueur', () => {
+    for (const coeur of COEURS) {
+      const [arc, epee] = ['arc', 'arme-simple'].map((ref) => ({ ...itemFromTrappingById(ref, idsDeTest, undefined, undefined, CATALOGUES[coeur])!, uid: ref }));
+      const c = champ(coeur, [
+        C('ennemi', 'h', 5, { weapons: [ARC], items: [arc, epee], loadouts: [{ id: 'tir', main: 'arc' }, { id: 'melee', main: 'arme-simple' }], activeLoadoutId: 'tir', aiming: GARDEE[coeur] }),
+        C('heros', 'e', 6),
+      ]);
+      c.banc.setState({ battle: { ...c.b(), acted: true } });
+      runEnemyAI(c.banc.getState, c.banc.setState as never, 'h');
+      expect(c.ici('h').activeLoadoutId, 'témoin : l’épée prise, sans Action').toBe('melee');
       expect(c.visee(), coeur).toEqual(PERDUE_AU_5E[coeur]);
     }
   });

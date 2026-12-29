@@ -18,6 +18,7 @@
 #affaire .indice>.plaque{flex:none;width:136px;margin-left:auto}
 #affaire .defile{flex:1;margin-top:14px}
 #affaire .lectures{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);column-gap:26px;padding-bottom:12px}
+#affaire .lectures>:only-child{grid-column:1/-1}
 #affaire .lectures .rub{margin-bottom:7px}
 .lu{padding:14px 20px 12px;border-radius:2px;background:var(--voile);box-shadow:0 0 0 1px var(--filet-encre),0 3px 8px var(--brou)}
 .lu+.lu{margin-top:12px}

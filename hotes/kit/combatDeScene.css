@@ -188,3 +188,9 @@
 
 /* la vie d'un des vôtres, du vert de vos pages ; celle de l'adversaire garde son rouge */
 .en-scene :is(.pion.camp-heros .pv-fig > i, #ordre .rang:has(.portrait.heros) .jauge.cire > i) { background: var(--gs-vive); }
+
+/* le dé se lit au bord de l'écran : ceux qui se battent restent à côté */
+@media (min-width: 900px) and (orientation: landscape) {
+  .combat-ecran .gs-fenetre.au-jet:not(:has(.gs-ligne + .gs-ligne)) { align-items: flex-end; }
+  .combat-ecran .gs-fenetre.au-jet:not(:has(.gs-ligne + .gs-ligne)) > .gs-panneau { width: min(44%, calc(760 * var(--u))); }
+}

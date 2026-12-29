@@ -69,7 +69,7 @@ import {
 } from '../engine/grid';
 import { echelleDe, echelleDuFait, sceneMetresPerTile } from '../geometry/grid';
 import { mirrorPools } from '../engine/advantagePool';
-import { nomDe } from '../engine/nom';
+import { distinguerLesHomonymes, nomDe } from '../engine/nom';
 import { campOf } from '../engine/relations';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
@@ -149,6 +149,7 @@ export function inscrireEnBataille(battle: BattleState, c: Combatant, apresId?: 
   // `baseOrder` peut être LE MÊME tableau que `order` en début de combat : dédoublé, sinon les deux insertions
   // frapperaient le même tableau et l'id y serait DEUX fois (doublon dans l'initiative → clés React en double).
   if (!battle.baseOrder || battle.baseOrder === battle.order) battle.baseOrder = [...battle.order];
+  distinguerLesHomonymes(battle.combatants, [c]);
   battle.combatants.push(c);
   insertAfter(battle.baseOrder, apresId, c.id);
   insertAfter(battle.order, apresId, c.id);
@@ -237,14 +238,14 @@ function naitreDAbord(get: Get, set: SetFn, caster: Combatant, summon: Invocatio
 }
 
 /**
- * Les créatures `nes` de `summon`, chacune sur sa case autour du centre, ou à sa distance (`aDistance`), avec l'entrée de chacune ;
- * à défaut, l'entrée qui dit pourquoi personne ne vient. Les recrues de l'établissement du héros répondront à
+ * Les créatures `nes` de `summon`, chacune sur sa case autour du centre, ou à sa distance (`aDistance`), et `dire`, l'entrée de
+ * chacune sous le nom qu'elle porte une fois inscrite ; à défaut, l'entrée qui dit pourquoi personne ne vient. Les recrues de l'établissement du héros répondront à
  * l'appel suivant (`aguerrirLesRecrues`). DSLF 060 l.49
  */
-function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts, lieu: LieuDeLInvocation, nes: Nes): { venus: Combatant[]; entrees: EntreeDuJournal[] } {
+function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts, lieu: LieuDeLInvocation, nes: Nes): { venus: Combatant[]; dire: () => EntreeDuJournal[] } {
   const { scene, presents, round, vise, proie, defunt } = lieu;
   const { catalogue: cat, gameTime } = get();
-  const personne = (entree: EntreeDuJournal) => ({ venus: [], entrees: [entree] });
+  const personne = (entree: EntreeDuJournal) => ({ venus: [], dire: () => [entree] });
   const { porteur, invoque } = appele(get, caster, summon, opts);
   const poste = 'poste' in summon ? summon.poste : undefined;
   const bien = bienDuPoste(get, caster, summon);
@@ -299,13 +300,8 @@ function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, 
     return c;
   });
   if (!venus.length) return personne(entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansCase', ...echelleDuFait(scene) }));
-  return {
-    venus,
-    entrees: venus.flatMap((c) => [
-      entreeEnPresence(c, 'porteur' in summon ? 'reconstitution' : 'invocation', source),
-      ...(summon.etats ?? []).flatMap((etat) => poserLEtat(c, etat, 1, cat, { auteur: caster.id, source })),
-    ]),
-  };
+  const atteints = venus.map((c) => ({ c, etats: (summon.etats ?? []).flatMap((etat) => poserLEtat(c, etat, 1, cat, { auteur: caster.id, source })) }));
+  return { venus, dire: () => atteints.flatMap(({ c, etats }) => [entreeEnPresence(c, 'porteur' in summon ? 'reconstitution' : 'invocation', source), ...etats]) };
 }
 
 /**
@@ -339,9 +335,9 @@ function poserPresDuGroupe(get: Get, set: SetFn, caster: Combatant, summon: Invo
   if (!scene || !centre) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationHorsRencontre' })];
   const nes = dejaNes ?? naitreDAbord(get, set, caster, summon, opts, () => get().forgerUnId('invocation'), false);
   if (!nes) return [];
-  const { venus, entrees } = convoquer(get, set, caster, summon, opts, { scene, centre, vise: !!opts.centre, presents: pnjsEnPlace(get()) }, nes);
+  const { venus, dire } = convoquer(get, set, caster, summon, opts, { scene, centre, vise: !!opts.centre, presents: pnjsEnPlace(get()) }, nes);
   for (const c of venus) poserEnScene(get, set, c);
-  return entrees;
+  return dire();
 }
 
 /** Pose les créatures de `summon` dans la rencontre en cours, et rend ce qui s'en dit ; sans place, l'appel reste sur `caster`
@@ -367,17 +363,18 @@ function rejoindreLaRencontre(get: Get, set: SetFn, caster: Combatant, summon: I
   const defunt = 'porteur' in summon ? inBattleId(battle, caster.id) : undefined;
   const visee = inBattleId(battle, opts.cibleId);
   const proie = summon.empoigne && visee?.pos && visee.id !== caster.id && peutEtreEmpoigne(visee) ? visee : undefined;
-  const { venus, entrees } = convoquer(get, set, caster, summon, opts, { scene, centre, vise: !!opts.centre, presents: battle, round: battle.round, proie, defunt }, nes);
+  const { venus, dire } = convoquer(get, set, caster, summon, opts, { scene, centre, vise: !!opts.centre, presents: battle, round: battle.round, proie, defunt }, nes);
+  const prises: EntreeDuJournal[] = [];
   for (const c of venus) {
     if (defunt && c.id === defunt.id) battle.combatants[battle.combatants.indexOf(defunt)] = c;
     else inscrireEnBataille(battle, c, caster.id);
     if (summon.engage && visee && !isOutOfAction(visee, cat)) engage(c, visee);
     if (!proie) continue;
     engage(c, proie);
-    entrees.push(...applyOps(proie, reglesDEmpoignade(cat).init, { idNeuf: forgerUnId, caster: c, auteurId: c.id, source: GRAPPLE_SOURCE, catalogue: cat })); // LDB 14 l.159
+    prises.push(...applyOps(proie, reglesDEmpoignade(cat).init, { idNeuf: forgerUnId, caster: c, auteurId: c.id, source: GRAPPLE_SOURCE, catalogue: cat })); // LDB 14 l.159
   }
   if (venus.length) set({ battle: { ...battle } });
-  return entrees;
+  return [...dire(), ...prises];
 }
 
 /** `id` tient-il une place dans la rencontre `battle`, encore disputée ? */
@@ -469,11 +466,11 @@ function ouvrirLeCombatDesInvoques(get: Get, set: SetFn, caster: Combatant, summ
   const rencontre = `invocation-${caster.id}`;
   const nes = dejaNes?.ids.every((id, i) => id === idDeLEnnemi(rencontre, i)) ? dejaNes : naitreDAbord(get, set, caster, summon, opts, (i) => idDeLEnnemi(rencontre, i), dejaDit);
   if (!nes) return null;
-  const { venus, entrees } = convoquer(get, set, caster, summon, opts, {
+  const { venus, dire } = convoquer(get, set, caster, summon, opts, {
     scene, centre: opts.centre ?? partyPos, vise: !!opts.centre, presents: { combatants: [{ ...('porteur' in summon ? party[0] : caster), pos: partyPos }], zones: sceneZonesToBattle(scene.effectZones, scene.dimensions) },
     round: 1,
   }, nes);
-  if (!venus.length) return entrees;
+  if (!venus.length) return dire();
   const { entities, encounter } = buildEncounter({
     id: rencontre,
     enemies: venus.map((c) => ({ ...corpsDuPorteur(garanti(c.porteurDeFiche, c.id, 'fiche de l’invoqué')), pos: garanti(c.pos, c.id, 'case de l’invoqué'), z: c.pos?.z })),
@@ -485,7 +482,7 @@ function ouvrirLeCombatDesInvoques(get: Get, set: SetFn, caster: Combatant, summ
   get().lancerLeCombat(rencontre);
   removeEntities(get, set, venus.map((c) => c.id));
   set((s) => (s.scene ? { scene: { ...s.scene, encounters: s.scene.encounters.filter((e) => e.id !== rencontre) } } : {}));
-  return entrees;
+  return dire();
 }
 
 /**

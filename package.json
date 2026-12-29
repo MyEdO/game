@@ -37,7 +37,6 @@
     "manuel:construire": "node scripts/docs/manuel/construire.mjs",
     "ubersreik:construire": "node projets/ubersreik/construire.mjs",
     "lustrie:construire": "node projets/lustrie/construire.mjs",
-    "roguelite:recette": "node projets/roguelite/recette/lot.mjs",
     "malepierre:recette": "node scripts/recette/malepierre.mjs",
     "lustrie:mesure": "node scripts/lancer-local.mjs tsx -- tsx projets/lustrie/mesure.ts",
     "banc:modeles": "node scripts/lancer-local.mjs tsx -- tsx scripts/modeles/banc.mts",
