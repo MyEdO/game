@@ -661,11 +661,14 @@ function enArmes(g: Gabarit): [Bras, Bras] {
       const [mancheG, poingG] = bras(-1, { ...plantee, poing: [(epaules[-1][0] + 1.8) / ampleur, plantee.poing[1] + (epaules[1][1] - epaules[-1][1]) / ampleur] });
       return [[mancheG, ''], [mancheD, armee + poingG]];
     }
-    const autre = secondaire ? bras(-1, COURTES.has(secondaire.arme) ? traitDe(g.id, 'seconde', [DE_FACE.basse, DE_FACE.enTravers, DE_FACE.offerte]) : DE_FACE.basse, secondaire) : bras(-1, g.bouclier ? DE_FACE.serre : DE_FACE.hanche);
+    /** La tête d'un corps voûté pend devant ses épaules : une lame y passe au large, ni en travers du buste ni à l'épaule. */
+    const auLarge = g.corps === 'voute';
+    const autre = secondaire ? bras(-1, COURTES.has(secondaire.arme) ? traitDe(g.id, 'seconde', auLarge ? [DE_FACE.basse, DE_FACE.offerte] : [DE_FACE.basse, DE_FACE.enTravers, DE_FACE.offerte]) : DE_FACE.basse, secondaire) : bras(-1, g.bouclier ? DE_FACE.serre : DE_FACE.hanche);
     /** Baissée ou en repos, une arme ne passe pas sous le sol : trop longue, elle s'épaule. */
     const bas = auSol(Math.cos(((180 - DE_FACE.basse.pente) * Math.PI) / 180)) > DE_FACE.basse.poing[1] && a.arme !== 'fleau';
     const geste = garde === 'plantee' || (garde === 'epaulee' && COURTES.has(a.arme)) ? 'basse' : garde;
-    return [autre, bras(1, DE_FACE[geste === 'basse' && !bas ? (COURTES.has(a.arme) ? 'offerte' : 'epaulee') : geste], a)];
+    const tenue = geste === 'basse' && !bas ? (COURTES.has(a.arme) ? 'offerte' : 'epaulee') : geste;
+    return [autre, bras(1, DE_FACE[auLarge && tenue === 'epaulee' ? 'offerte' : tenue], a)];
   }
   const arriere = secondaire
     ? auGeste(-1, COURTES.has(secondaire.arme) ? GESTES.dague : GESTES.seconde, secondaire)
