@@ -10,7 +10,7 @@ import { maisonsVoisines, signalementsDuBatiment } from '../../noyau/monde/batim
 import { EYE_H } from '../../noyau/monde/relief';
 import type { Scene } from '../../noyau/monde/scene';
 import { decorsDuBati, obstaclesDesDecors } from '../../noyau/monde/volume/passagesDuCorps';
-import { lireVille, scenarioDeVille } from './ville';
+import { autourDuSecteur, lireVille, scenarioDeVille } from './ville';
 
 const cat = catalogueDuProcessus();
 /** Les villes parmi les `fichiers` du dossier : leur nom de fichier et leur document lu. */
@@ -50,7 +50,8 @@ export function jugerLesInterieurs(fichiers: readonly string[], url: string) {
     const { scene } = scenarioDeVille(ville, id).construire(() => `e${n++}`, cat);
     const maisons = (scene.emprises ?? []).filter((e) => etagesDe(e) > 1);
     if (!maisons.length && !scene.batiments?.length) return;
-    const { escaliers, batiments, plans, sansAcces, conduits, portes, vitres } = releverLeBati(scene, decorsDuBati(scene, cat));
+    const { auSol, foyers } = decorsDuBati(scene, cat);
+    const { escaliers, batiments, plans, sansAcces, conduits, portes, vitres } = releverLeBati(scene, { auSol: [...auSol, ...autourDuSecteur(ville, id, cat)], foyers });
     const desservies = new Set([...escaliers.map((s) => s.emprise), ...batiments.flatMap((b) => b.emprises)]);
     const isoles = maisons.filter((e) => !desservies.has(e.id) || sansAcces.some((s) => s.emprise === e.id && s.niveaux.some((n) => n < etagesDe(e))));
     const meubles = obstaclesDesDecors(scene, cat, EYE_H), pleins = [...battantsOuverts(portes), ...conduits, ...meubles];

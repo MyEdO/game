@@ -91,6 +91,14 @@ export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacl
   });
   const unLieu = indexDeBoites(lieux, CELLULE_M);
   const unPlein = indexDeBoites(obstacles.map((o) => [boiteDe(o.contour, rayonM), o] as const), MAILLE_M);
+  /** Les pleins de chaque paroi, au dernier pied et aux derniers battants où elle s'est lue. */
+  const lus = new Map<Paroi, { y: number; ouvertes: string; pleins: Point[][] }>();
+  const pleinsDe = (paroi: Paroi, y: number) => {
+    const ouvertes = paroi.baies.map((o) => (o.battant && !ouverte(o.passage) ? '0' : '1')).join('');
+    let lu = lus.get(paroi);
+    if (lu?.y !== y || lu.ouvertes !== ouvertes) lus.set(paroi, lu = { y, ouvertes, pleins: pleinDe(paroi, y, ouverte) });
+    return lu.pleins;
+  };
   const autour = (de: Point, vers = de) => {
     const pres: typeof lieux[number][1][] = [];
     unLieu(de, vers, (l) => { pres.push(l); return false; });
@@ -134,7 +142,7 @@ export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacl
         && !(comble?.(c)?.trajetDegage?.(de, vers, HAUTEUR_DE_TETE_M) ?? true))
       || etages.some((etage) => etage.bas < tete && etage.haut > y + ENJAMBEE_M && etage.uneParoi(de, vers, (paroi) => paroi.bas < tete && paroi.haut > y + ENJAMBEE_M
         && !(paroi.nature === 'gardeCorps' && paroi.bas > y + ENJAMBEE_M)
-        && pleinDe(paroi, y, ouverte).some((plein) => toucheLeBati(plein, r2, de, vers))))
+        && pleinsDe(paroi, y).some((plein) => toucheLeBati(plein, r2, de, vers))))
       || unTroncon(de, vers, (t) => {
         const basse = y + ENJAMBEE_M;
         if (t.haut <= basse || t.bas >= tete || dansLeContour(vers, t.contour) || auPied(t, vers, y, rayonM)) return false;

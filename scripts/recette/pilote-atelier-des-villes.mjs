@@ -342,7 +342,7 @@ async function capturer(p, mode, sortie, nom, premier) {
 }
 
 /** Ce qu'un geste attend d'un bouton ou d'un champ avant d'être refusé, en ms. */
-const ATTENTE_D_UN_GESTE_MS = 9000;
+const ATTENTE_D_UN_GESTE_MS = 30_000;
 
 async function principal() {
   const { values: o, positionals: [chemin] } = parseArgs({

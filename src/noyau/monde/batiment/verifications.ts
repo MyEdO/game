@@ -19,6 +19,8 @@ const RECUL_M = 0.6;
 const PAS_DE_PLACE_M = 0.1;
 /** Jusqu'où (m) un parcours sort à pas fins d'un nœud serré. */
 const ABORD_ETROIT_M = 2;
+/** Jusqu'où (m, puis en pas fins) un nœud serré se joint tout droit. */
+const PORTEE_DROITE_M = 1.5, RANGS_DROITS = Math.round(PORTEE_DROITE_M / PAS_DE_PLACE_M);
 /** La part de la place libre d'une pièce sous laquelle un passage n'ouvre qu'un recoin. */
 const PART_D_UN_RECOIN = 0.5;
 /** Au-delà (m²), le sol d'un niveau décrit que nulle pièce ne couvre se signale. */
@@ -64,9 +66,11 @@ function parcoursDe(plan: PlanDuBatiment, pleins?: Pleins) {
  *  entre les `pleins`, sans poser le pied dans une pièce `interdite`. */
 export function atteindre(plan: PlanDuBatiment, { interdite = () => false, pleins }: { interdite?: (piece: string) => boolean; pleins?: Pleins } = {}) {
   const parcours = parcoursDe(plan, pleins), foulees = fouler(parcours, interdite);
-  // Un bout de volée resté hors d'atteinte se cherche à la maille fine avant de se dire gêné.
-  const manques = parcours.passages.slice(0, plan.volees.length).flatMap(({ chaine }, i) => { const { foules } = foulees.passages[i]; return [0, chaine.length - 1].flatMap((n) => foules[n] ? [] : [chaine[n]]); });
-  return manques.length ? fouler({ ...parcours, etroits: [...parcours.etroits, ...manques] }, interdite) : foulees;
+  // Un passage hors d'atteinte se cherche à la maille fine, au sortir de chaque volée et devant lui, avant de se dire gêné.
+  const manques = parcours.passages.flatMap(({ chaine }, i) => chaine.filter((_, n) => !foulees.passages[i].foules[n]));
+  if (!manques.length) return foulees;
+  const bouts = parcours.passages.slice(0, plan.volees.length).flatMap(({ chaine }) => [chaine[0], chaine[chaine.length - 1]]);
+  return fouler({ ...parcours, etroits: [...new Set([...parcours.etroits, ...bouts, ...manques])] }, interdite);
 }
 
 function fouler({ libre, passages, etroits, departs }: ReturnType<typeof parcoursDe>, interdite: (piece: string) => boolean) {
@@ -88,8 +92,13 @@ function fouler({ libre, passages, etroits, departs }: ReturnType<typeof parcour
   for (let i = 0; i < file.length; i++) {
     const ici = file[i], gx = Math.round(ici.p.x / MAILLE_M), gy = Math.round(ici.p.y / MAILLE_M);
     for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) visiter(ici, { x: (gx + dx) * MAILLE_M, y: (gy + dy) * MAILLE_M });
-    if (etroits.some((p) => Math.hypot(p.x - ici.p.x, p.y - ici.p.y) < ABORD_ETROIT_M)) for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++)
-      visiter(ici, { x: (Math.round(ici.p.x / PAS_DE_PLACE_M) + dx) * PAS_DE_PLACE_M, y: (Math.round(ici.p.y / PAS_DE_PLACE_M) + dy) * PAS_DE_PLACE_M });
+    // La maille fine se cale sur le nœud serré : une bande large d'un pas y passerait entre deux nœuds du monde.
+    for (const p of etroits) if (Math.hypot(p.x - ici.p.x, p.y - ici.p.y) < ABORD_ETROIT_M) for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++)
+      visiter(ici, { x: p.x + (Math.round((ici.p.x - p.x) / PAS_DE_PLACE_M) + dx) * PAS_DE_PLACE_M, y: p.y + (Math.round((ici.p.y - p.y) / PAS_DE_PLACE_M) + dy) * PAS_DE_PLACE_M });
+    // Droit d'un nœud serré à ce qui l'entoure, et l'inverse, comme `desservir` joint ses volées.
+    for (const p of etroits) if (p !== ici.p && Math.hypot(p.x - ici.p.x, p.y - ici.p.y) < PORTEE_DROITE_M) visiter(ici, p);
+    if (etroits.includes(ici.p)) for (let dx = -RANGS_DROITS; dx <= RANGS_DROITS; dx++) for (let dy = -RANGS_DROITS; dy <= RANGS_DROITS; dy++)
+      if (Math.hypot(dx, dy) <= RANGS_DROITS) visiter(ici, { x: ici.p.x + dx * PAS_DE_PLACE_M, y: ici.p.y + dy * PAS_DE_PLACE_M });
     const proches: { chaine: Point[]; j: number }[] = [];
     unNoeud(ici.p, ici.p, (n) => { proches.push(n); return false; });
     for (const { chaine, j } of proches) if (Math.hypot(chaine[j].x - ici.p.x, chaine[j].y - ici.p.y) <= PORTEE_D_UN_NOEUD_M) visiter(ici, chaine[j]);

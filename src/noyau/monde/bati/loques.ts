@@ -28,8 +28,8 @@ export const poseDesLoques = (atelier: AtelierDeBati) => function loque({ a, b, 
   };
   atelier.sculpture(() => {
     for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
-      const coins = [[i, j + 1], [i + 1, j + 1], [i + 1, j], [i, j]] as const;
-      atelier.face('linge', teinte, coins.map(([p, q]) => point(p, q)), 1, 1, 0, 0, coins.map(([p, q]) => [tirage + (p * l) / nu / MOTIF_DE_LOQUE_M, ((1 - q / nv) * chute * reste(p / nu)) / MOTIF_DE_LOQUE_M]));
+      // Une maille pliée n'est pas plane : un mur voisin qui la rogne la coupe par triangles.
+      for (const coins of [[[i, j + 1], [i + 1, j + 1], [i + 1, j]], [[i, j + 1], [i + 1, j], [i, j]]]) atelier.face('linge', teinte, coins.map(([p, q]) => point(p, q)), 1, 1, 0, 0, coins.map(([p, q]) => [tirage + (p * l) / nu / MOTIF_DE_LOQUE_M, ((1 - q / nv) * chute * reste(p / nu)) / MOTIF_DE_LOQUE_M]));
     }
   });
 };

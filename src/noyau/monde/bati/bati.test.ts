@@ -770,6 +770,7 @@ describe('les détails d’une façade', () => {
     const toile = (drap: 'gauche' | 'droite') => { const a = atelierDeBati(); poserAbri(a, { ...abri, drap } as never); return a.pieces.flatMap((p) => p.faces); };
     const centre = (drap: 'gauche' | 'droite') => { const xs = toile(drap).filter((f) => f.mat === 'linge').flatMap((f) => f.pts.map(([x]) => x)); return xs.reduce((s, x) => s + x, 0) / xs.length; };
     expect(centre('gauche')).toBeLessThan(-0.2);
+    expect(new Set(toile('gauche').flatMap((f) => (f.mat === 'linge' ? [f.pts.length] : [])))).toEqual(new Set([3]));
     expect(centre('droite')).toBeGreaterThan(0.2);
     expect(Math.max(...toile('gauche').flatMap((f) => f.pts.map(([, , z]) => z)))).toBeLessThan(2.6);
     expect(aireDes(batir(30, [maison('logis', rectangle(10, 10, 20, 18), [abri])]), 'linge')).toBeGreaterThan(1);

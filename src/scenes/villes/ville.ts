@@ -10,6 +10,7 @@ import { tableTotale } from '../../lib/tableTotale';
 import { buildScene } from '../../noyau/mapSpec';
 import { lireEmprises } from '../../noyau/monde/bati/tracerEmprise';
 import type { Scene } from '../../noyau/monde/scene';
+import { contourAuNiveau } from '../../noyau/monde/volume/partsDesCases';
 import { herosDeScenario } from '../test-scenarios/_heros';
 import type { TestScenario } from '../test-scenarios/_shared';
 
@@ -29,6 +30,12 @@ export function lireVille(brut: unknown, cat: Catalogue) {
   const refus = refusDesCourbes(ville.secteurs.flatMap((s) => s.courbesDeNiveau ?? []));
   if (refus) throw new Error(refus);
   return ville;
+}
+
+/** Les contours au sol des maisons hors du secteur `secteur`, en cases : ceux de ses voisines ferment ses cours. */
+export function autourDuSecteur(ville: ReturnType<typeof lireVille>, secteur: string, cat: Catalogue) {
+  const m = sceneMetresPerTile(cat['semences-de-scene.json']);
+  return ville.secteurs.filter((s) => s.id !== secteur).flatMap((s) => s.emprises.map((e) => contourAuNiveau(e, 0, m)));
 }
 
 export function scenarioDeVille(ville: ReturnType<typeof lireVille>, secteur?: string): TestScenario {
