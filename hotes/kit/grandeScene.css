@@ -518,7 +518,7 @@ h3 + .gs-entrees { flex: none; max-height: none; }
   .gs-pret { position: sticky; z-index: 2; bottom: 0; margin-top: 0; padding-block: calc(8 * var(--u)) calc(20 * var(--u)); background: rgba(var(--gs-fond), .95); }
   .gs-bande-en-semaine { grid-template-rows: auto auto; }
   .gs-compagnie > .gs-rang { grid-auto-rows: minmax(calc(330 * var(--u)), 1fr); align-content: stretch; }
-  .gs-compagnie .gs-scores { --par-rang: 5 !important; }
+  .gs-compagnie:not(.gs-domaine) .gs-scores { --par-rang: 5 !important; }
   .gs-bande-en-semaine > .gs-rang { grid-auto-rows: calc(400 * var(--u)); margin-top: 0; padding-top: calc(10 * var(--u)); overflow: visible; }
   .gs-hommes > div { grid-template-columns: minmax(0, 1fr); max-height: none; }
   .gs-vecu { overflow: visible; }

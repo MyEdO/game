@@ -86,9 +86,10 @@ function lesIssues(v: Ville, vue: Deliberation, { tous }: Voix): CompteDuDomaine
 /** Le conseil au repos : aucune délibération n'y court. */
 const rien = (titre: string): ServiceDuDomaine => ({ debout: [], feuille: { titre, sous: '', blocs: [ligne('avis/rien', t('ecran.gouverner.rien'))] } });
 
-const commentTranche = ({ seigneur, departage }: Ville): string => (seigneur && !seigneur.absent
-  ? seigneur.seuil === null ? t(seigneur.duGroupe ? 'ecran.gouverner.vousDecidez' : 'ecran.gouverner.seigneurDecide', { nom: seigneur.nom }) : t('ecran.gouverner.influence', { n: seigneur.seuil, nom: seigneur.nom })
-  : enSuite([t('ecran.gouverner.majorite'), departage && t('ecran.gouverner.departage', { nom: departage })]));
+/** Qui tranche au conseil, quand ce n'est pas la seule majorité. */
+const quiTranche = ({ seigneur, departage }: Ville): string[] => (seigneur && !seigneur.absent
+  ? [seigneur.seuil === null ? t(seigneur.duGroupe ? 'ecran.gouverner.vousDecidez' : 'ecran.gouverner.seigneurDecide', { nom: seigneur.nom }) : t('ecran.gouverner.influence', { n: seigneur.seuil, nom: seigneur.nom })]
+  : departage ? [t('ecran.gouverner.departage', { nom: departage })] : []);
 
 /** Les délibérations ouvertes, et l'issue que le groupe vote. */
 function lesAffaires(etat: Partie, v: Ville, geste: Geste): ServiceDuDomaine {
@@ -190,7 +191,7 @@ export function gouvernerEnScene(etat: Partie, tenue: TenueAuCommerce): DomaineE
   const geste: Geste = (id, libelle, g) => ({ ...boutonDuNoyau(id, { ...g, libelle }, cat), refus: g.refus && humanizeRefus(g.refus, cat) });
   const { charges } = v;
   return auServiceOuvert({ titre: dire('ecran.gouverner.titre', { lieu: v.nom }), faits: [
-    enSuite([sousDuLieu(v), v.conseil]), commentTranche(v),
+    enSuite([sousDuLieu(v), v.conseil]), ...quiTranche(v),
     v.seigneur?.duGroupe ? t('ecran.lieuTenu.tient') : v.assis.length === 1 ? t('ecran.gouverner.siege', { nom: v.assis[0].nom }) : v.assis.length ? t('ecran.gouverner.siegent', { n: v.assis.length }) : t('ecran.gouverner.sansCharge'),
   ] }, [
     { id: 'affaires', nom: t('ecran.gouverner.service.affaires'), contenu: () => lesAffaires(etat, v, geste) },
