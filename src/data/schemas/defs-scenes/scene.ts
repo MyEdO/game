@@ -41,7 +41,7 @@ import {
 } from '../defs/commerce/merchants';
 import { exclusSchema, qualitesMinimalesSchema, tarifsSchema } from '../grammaire/offreDuMarchand';
 import { barriereDeSceneSchema, executeesDe } from '../grammaire/mecanique/opsRecursives';
-import { franchissementDeZoneSchema, lecturesDuDR, porteeDeCotisationSchema, prixSchema } from '../grammaire/mecanique/valeursDOp';
+import { franchissementDeZoneSchema, lecturesDuDR, porteeDeCotisationSchema, prixSchema, refuserLesDes } from '../grammaire/mecanique/valeursDOp';
 import { conditionSchema, conditionSurLaVue } from '../grammaire/mecanique/conditions';
 import { testDeSceneSansVoiesSchema } from '../grammaire/mecanique/tests';
 import {
@@ -776,7 +776,12 @@ export const encounterMemberSchema = nommerChamps(z.strictObject({
   mount: z.boolean().optional(),
   /** La monture chevauchée au spawn (pré-monté), parmi les montures de la rencontre. */
   ridesEntityId: ref(MONTURES_DE_LA_RENCONTRE).optional(),
-}), { entityId: { label: "entité" , texte: { regime: "technique"} }, side: { label: "côté"  }, navireDeCampagne: { label: "navire de campagne" }, ai: { label: "intelligence artificielle" }, mount: { label: "monture" }, ridesEntityId: { label: "monture" , texte: { regime: "technique"} } });
+  /** Ce que le membre subit à l'ouverture de la rencontre (`applyOps`) : ses Blessures déjà perdues, ses États. EDO 02 l.27, l.83, l.239-261 */
+  ops: executeesDe().optional(),
+}).superRefine((m, ctx) => {
+  refuserLesDes(m.ops, ctx, 'ops');
+  for (const n of lecturesDuDR(m.ops)) ctx.addIssue({ code: 'custom', path: ['ops'], message: `participant « ${m.entityId.id} » : aucun Test ne lui donne ce DR, écrire une valeur fixe à la place de ${JSON.stringify(n)}.` });
+}), { entityId: { label: "entité" , texte: { regime: "technique"} }, side: { label: "côté"  }, navireDeCampagne: { label: "navire de campagne" }, ai: { label: "intelligence artificielle" }, mount: { label: "monture" }, ridesEntityId: { label: "monture" , texte: { regime: "technique"} }, ops: { label: "à l’ouverture" } });
 
 /** `EncounterDef` — les circonstances d'Avantage initial (`AA 11 l.53-65`) et la fin de combat. */
 export const encounterDefSchema = nommerChamps(ouvrirPortees(z.strictObject({

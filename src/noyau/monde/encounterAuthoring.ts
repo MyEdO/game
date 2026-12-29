@@ -40,6 +40,8 @@ export type AuthoredEnemy = AuMoinsUnPorteurDeFiche & Pick<SceneEntity, 'carrier
   mount?: boolean;
   /** Index (dans `enemies`) de la monture chevauchée au spawn. */
   rides?: number;
+  /** Cf. `EncounterMember.ops`. */
+  ops?: EncounterMember['ops'];
   optionals?: OptionalDeScene[];
   spells?: string[];
   randomChars?: boolean;
@@ -145,6 +147,7 @@ export function buildEncounter(a: AuthoredEncounter): BuiltEncounter {
     if (e.ai) m.ai = e.ai;
     if (e.mount) m.mount = e.mount;
     if (e.rides != null && ids[e.rides]) m.ridesEntityId = { id: ids[e.rides] };
+    if (e.ops) m.ops = e.ops;
     return m;
   });
   const encounter: EncounterDef = { id: a.id, members };

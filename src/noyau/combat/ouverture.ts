@@ -57,6 +57,8 @@ import { groupAdvantage, mirrorPools } from '../../engine/advantagePool';
 import { releaseSeatsOfCombatants } from './finDeCombat';
 import { resetFields } from '../stateFields';
 import { compteursDeRencontreRemis, entreeEnRencontre } from '../../engine/persistence';
+import { applyOps } from '../../engine/ops';
+import { marqueDeRencontre } from '../monde/usable';
 import { poserLeScenario } from '../objetsDuScenario';
 import { EVT, bus } from '../bus';
 import { vehiculeEnRencontre } from '../attelage';
@@ -237,7 +239,8 @@ export function ouvrirUnCombat(get: Get, set: Set, encounterId: string, onVictor
   get().marquerUnCombatOuvert();
   // La rencontre est celle du GROUPE : chaque membre, entrant ou non, y repart de ses compteurs (`compteursDeRencontreRemis`).
   // #5347 ; MyEdO/game#5204
-  set({ ...resetFields('combatStart'), ...(opts?.convoi ? { cargoRaid: true } : {}), battle, mode: 'battle', scene: deboutScene, scheduledEffects: get().scheduledEffects.filter((e) => !e.interruptible), party: get().party.map((h) => compteursDeRencontreRemis(h, get().catalogue)) });
+  const flags = enc.members?.some((m) => m.ops) ? { ...get().flags, [marqueDeRencontre(enc.id)]: true } : get().flags;
+  set({ ...resetFields('combatStart'), flags, ...(opts?.convoi ? { cargoRaid: true } : {}), battle, mode: 'battle', scene: deboutScene, scheduledEffects: get().scheduledEffects.filter((e) => !e.interruptible), party: get().party.map((h) => compteursDeRencontreRemis(h, get().catalogue)) });
   if (opts?.scenario) poserLeScenario(get, set, opts.scenario, reserveDuScenario(ouverture));
   get().orienterLesCombattants();
   const entree = surprise ? { surprise } : {};
@@ -326,6 +329,11 @@ function enrolerLaRencontre(o: OuvertureDuCombat): Combatant[] {
   });
   donnerSaCoqueAuGroupe(o, roster, corps);
   mettreEnSelle(roster, corps, cat);
+  if (!get().flags[marqueDeRencontre(enc.id)]) {
+    // Ce qu'ils ont subi AVANT la rencontre : le journal du combat ne le dit pas comme un coup reçu.
+    const ctx = { idNeuf: get().forgerUnId, auteurId: null, catalogue: cat, now: get().gameTime };
+    roster.forEach(({ m }, i) => { if (m.ops) applyOps(corps[i], m.ops, ctx); });
+  }
   const membres = new Set(roster.map(({ ent }) => ent.id));
   return [...corps, ...invocationsEnScene(get()).filter((c) => !membres.has(c.id))
     .map((c) => entreeEnRencontre(garanti(ficheDuPnjDeScene(get(), c.id, null), c.id, 'fiche de l’invocation'), sortie, cat))];
