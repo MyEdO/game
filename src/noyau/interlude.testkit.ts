@@ -289,7 +289,7 @@ export function activiteOuverte(s: Pick<Jeu, 'pendingCascade'>) {
   const { etape, activite } = ouverte;
   const { result, teste } = etape;
   if (!teste || 'puissance' in teste) throw new Error(`${etape.id} : Test d’Activité sans Compétence ni Caractéristique`);
-  return { ...etape, ...activite, teste, target: garanti(etape.target, etape.id, 'cible du Test'), roll: estJete(result) ? result.roll : null, success: result?.success, sl: result?.sl };
+  return { ...etape, ...activite, teste, mods: etape.mods ?? [], target: garanti(etape.target, etape.id, 'cible du Test'), roll: estJete(result) ? result.roll : null, success: result?.success, sl: result?.sl };
 }
 
 /** La cascade de la partie `s`, le Test d'Activité ouvert à l'issue `issue`, son dé jeté ou non. */
