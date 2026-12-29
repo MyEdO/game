@@ -1,6 +1,7 @@
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { chooseEnemyAction, type EnemyTurnInput } from './ai';
+import { chooseEnemyAction } from './ai';
+import type { EnemyTurnInput } from './ai/contrat';
 import type { Combatant } from '../../engine/types';
 import { chebyshev } from '../../engine/grid';
 import { emptyScene, heightAt, type Scene } from './scene';

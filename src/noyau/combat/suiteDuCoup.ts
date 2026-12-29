@@ -46,7 +46,7 @@ import { aiDriven } from '../netOwnership';
 import { regle } from '../../data/schemas/catalogue/catalogue';
 import { bonus, effectiveChar } from '../../engine/characteristics';
 import type { QueueDuCoup } from '../pendings/suiteDuCoup';
-import { degatsDeLaFrappe } from '../monde/ai';
+import { degatsDeLaFrappe } from '../monde/ai/frappe';
 import { distanceDeLAttaque } from './environnement';
 import { garanti } from '../../lib/garanti';
 import type { CoupRetenu, FreeAttackFreeze } from '../pendings/gels';

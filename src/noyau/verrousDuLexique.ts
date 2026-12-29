@@ -32,7 +32,7 @@ import type { FenetreDeDefense } from './fenetreDeDefense';
 import type { RoleDAnimation } from './animation';
 import type { GenreDeCascade } from './tablesPosees';
 import type { RevealEntry } from './pendings/critique';
-import type { EnemyAction } from './monde/ai';
+import type { EnemyAction } from './monde/ai/contrat';
 import type { ZoneEnPose } from './targetingHolder';
 import type { VerdictApprentissage } from '../engine/grimoire';
 import type { OrientationOutcome } from '../engine/seaNavigation';

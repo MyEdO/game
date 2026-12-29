@@ -3,7 +3,7 @@ import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/cat
 import { effetsDeLAppel, SONS_DE_LA_PARTIE, TEINTE_DU_CRITIQUE, TEINTE_DU_FLOTTANT, TEINTE_DU_GESTE, type Effet } from './effetsDeLAppel';
 import { sonDEffet } from '../data/schemas/sons/registre';
 import type { ChargeDAttaque } from './bus';
-import type { Evenement } from './partie';
+import type { Evenement } from './partie/appels';
 import { coupApplique, type AttackResult } from '../engine/combat';
 import { issueDuCoupDeTest } from '../engine/journal.testkit';
 import type { CastResult, MissileResult } from '../engine/magic';

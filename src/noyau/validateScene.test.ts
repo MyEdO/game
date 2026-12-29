@@ -1,7 +1,8 @@
 import { flowFromEffects, testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { architectureSelectionForWarning, validateScene, type Warning } from './validateScene';
+import { architectureSelectionForWarning, validateScene } from './validateScene';
+import type { Warning } from './validateScene/avis';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe, MAINS_NUES_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';

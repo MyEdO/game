@@ -16,7 +16,7 @@ import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { niSansFocalisation, focalisationAboutie } from '../engine/magic';
 import { roundsDeFocalisationAttendus } from './progresEtendu';
-import type { CastableSpell } from './monde/ai';
+import type { CastableSpell } from './monde/ai/contrat';
 import { canCastFromGrimoire } from '../engine/grimoire';
 import { focaliserJusquA } from './sortDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
