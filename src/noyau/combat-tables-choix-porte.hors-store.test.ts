@@ -293,9 +293,9 @@ describe('#1262 lot 5b — AFFICHAGES : une conséquence sans dé ne se rend pas
       options: [{ key: 'k', label: 'l' }],
       target: 40,
     } as never;
-    const st = displayStep(contrebande) as unknown as Record<string, unknown>;
+    const st = displayStep(contrebande);
     expect(Object.keys(st).sort(), 'l’affichage minté, et rien d’autre').toEqual(['actorId', 'id', 'kind', 'label']);
-    expect(stepInteraction(st as unknown as CascadeStep), 'aucune des formes de contrebande ne prend').toBe('affichage');
+    expect(stepInteraction(st), 'aucune des formes de contrebande ne prend').toBe('affichage');
   });
 });
 

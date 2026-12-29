@@ -103,7 +103,7 @@ describe('en bataille jouée', () => {
       const lanceurs = new Set<string>();
       const desabonner = o.partie.abonner((s) => {
         for (const { kind, actorId, entree } of s.battle?.log ?? []) {
-          const lance = kind === 'sort' && (entree.sorte === 'coup' || (entree.sorte === 'incantation' && entree.issue.id === 'lance'));
+          const lance = kind === 'sort' && (entree.sorte === 'coup' || (entree.sorte === 'incantation' && entree.issue.genre === 'lance'));
           if (lance && actorId && fiches.get(actorId)) lanceurs.add(fiches.get(actorId)!);
         }
       });

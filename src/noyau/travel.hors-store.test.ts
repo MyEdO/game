@@ -110,27 +110,12 @@ function etapesPosees(geste: () => void): CascadeStep[] {
   return [...vues.values()];
 }
 
-/** Déroule la cascade OUVERTE (jour `travelDay` OU nuit) : roule chaque étape-jet puis avance jusqu'à
- *  sa clôture. Depuis la Phase B, les jets du JOUR de voyage (Activités d'Étape, Exposition, péripéties
- *  Survie/Perception) sont une cascade influençable qui SUSPEND la journée → il faut la drainer. */
-function drainCascade(): void {
-  let guard = 0;
-  while (banc.getState().pendingCascade && guard++ < 200) {
-    const p = banc.getState().pendingCascade!;
-    const cur = p.participants[p.cursor];
-    if (cur?.participants && cur.participants.some((part) => !part.result)) { for (const part of cur.participants) if (!part.result) banc.getState().jetLancer('cascadeEnBande', part.id); }
-    else if (cur?.table && !cur.table.result) banc.getState().jetLancer('cascadeTirage', cur.id); // étape à TABLE (Météo d'Étape…)
-    else if (cur && cur.target != null && !cur.result) banc.getState().jetLancer('cascade', cur.id);
-    else banc.getState().jetValider('cascade');
-  }
-}
-
 /** Dort à une halte de nuit : « Dormir » puis déroule la CASCADE séquentielle (lance + valide chaque
  *  jet) s'il y en a une — sinon (rien à influencer) la route a déjà repris. La fin de cascade reprend
  *  le voyage (borne `travelHalt`). */
 function sleepThroughHalt(): void {
   banc.getState().fenetreValider('repos');
-  drainCascade();
+  draineCascade(banc.getState);
 }
 
 describe('partirEnVoyage — à pied', () => {
@@ -280,7 +265,7 @@ describe('péripéties d’auteur — interruption et reprise', () => {
     setup(map({ km: 30, perils: [{ label: 'Brigands sur la route !', chance: 100, effects: [{ type: 'transition', scene: { id: 'lieu-b-scene' } }] }] }));
     const j0 = banc.getState().journal.length;
     banc.getState().partirEnVoyage('r1', 'pied');
-    drainCascade();
+    draineCascade(banc.getState);
     expect(jalonsDe(banc.getState().journal.slice(j0))).toEqual([
       entreeDeJalon({ flux: 'voyage', moment: 'depart', vers: BOURG_B, distance: { valeur: 30, unite: 'km' }, moyen: { mode: 'pied' } }),
       entreeDeJalon({ flux: 'voyage', moment: 'interruption', vers: BOURG_B }),
@@ -296,7 +281,7 @@ describe('péripéties d’auteur — interruption et reprise', () => {
   it('C11a — repris au dernier kilomètre, le voyage arrive : le jalon d’arrivée ouvre la tranche de la reprise (#7051)', () => {
     setup(map({ perils: [{ label: 'Toujours là !', chance: 100, effects: [{ type: 'transition', scene: { id: 'lieu-b-scene' } }] }] }));
     banc.getState().partirEnVoyage('r1', 'pied');
-    drainCascade();
+    draineCascade(banc.getState);
     banc.getState().fenetreFermer('recitDeVoyage');
     const j1 = banc.getState().journal.length;
     banc.getState().reprendreLeVoyage();
@@ -312,7 +297,7 @@ describe('péripéties d’auteur — interruption et reprise', () => {
       perils: [{ label: 'Brigands sur la route !', chance: 100, effects: [{ type: 'transition', scene: { id: 'lieu-b-scene' } }] }],
     }));
     banc.getState().partirEnVoyage('r1', 'pied');
-    drainCascade(); // la péripétie du jour est une étape de la cascade travelDay → la drainer
+    draineCascade(banc.getState); // la péripétie du jour est une étape de la cascade travelDay → la drainer
     let st = banc.getState();
     // DIFFÉRÉ derrière le récit : la scène ne change pas tant que le recap n'est pas acquitté.
     expect(st.scene?.id).toBe('lieu-a-scene');
@@ -345,7 +330,7 @@ describe('péripéties d’auteur — interruption et reprise', () => {
     // la péripétie (sinon une péripétie à 100 % boucle indéfiniment).
     setup(map({ perils: [{ label: 'Toujours là !', chance: 100, effects: [{ type: 'transition', scene: { id: 'lieu-b-scene' } }] }] }));
     banc.getState().partirEnVoyage('r1', 'pied');
-    drainCascade(); // péripétie du jour en cascade → drainer pour l'interruption
+    draineCascade(banc.getState); // péripétie du jour en cascade → drainer pour l'interruption
     expect(banc.getState().travelPlan?.interrupted).toBe(true);
     expect(banc.getState().travelPlan?.kmDone).toBeCloseTo(12);
     banc.getState().fenetreFermer('recitDeVoyage'); // « Faire face » → la transition part
@@ -373,7 +358,7 @@ describe('péripéties d’auteur — interruption et reprise', () => {
   it('péripétie purement narrative (journal) : le voyage continue', () => {
     setup(map({ perils: [{ label: 'Un colporteur partage la route.', chance: 100, effects: [{ type: 'journal', desc: 'Il vend des amulettes.' }] }] }));
     banc.getState().partirEnVoyage('r1', 'pied');
-    drainCascade(); // péripétie narrative en cascade travelDay → drainer, puis arrivée
+    draineCascade(banc.getState); // péripétie narrative en cascade travelDay → drainer, puis arrivée
     const st = banc.getState();
     expect(positionDuGroupe(st)?.lieu).toBe('pb'); // arrivé malgré la péripétie
     expect(st.journal.some((l) => texteRedige(l).includes('Il vend des amulettes.'))).toBe(true);
@@ -416,7 +401,7 @@ describe('récapitulatif de voyage (audit M4) — modale à l’arrivée/interru
   it('arrivée : recap « arrived » avec ses journées', () => {
     setup(map({ perils: [{ label: 'Un colporteur partage la route.', chance: 100, effects: [{ type: 'journal', desc: 'Il vend des amulettes.' }] }] }));
     banc.getState().partirEnVoyage('r1', 'pied');
-    drainCascade(); // péripétie du jour en cascade travelDay → drainer, puis recap d'arrivée
+    draineCascade(banc.getState); // péripétie du jour en cascade travelDay → drainer, puis recap d'arrivée
     const r = banc.getState().travelRecap!;
     expect(r.status).toBe('arrived');
     expect([r.depart, r.arrivee, r.route]).toEqual(['pa', 'pb', 'r1']);
@@ -439,7 +424,7 @@ describe('récapitulatif de voyage (audit M4) — modale à l’arrivée/interru
       perils: [{ label: 'Brigands sur la route !', chance: 100, effects: [{ type: 'transition', scene: { id: 'lieu-b-scene' } }] }],
     }));
     banc.getState().partirEnVoyage('r1', 'pied');
-    drainCascade(); // péripétie du jour en cascade travelDay → drainer pour l'interruption
+    draineCascade(banc.getState); // péripétie du jour en cascade travelDay → drainer pour l'interruption
     let r = banc.getState().travelRecap!;
     expect(r.status).toBe('interrupted');
     expect(r.kmDone).toBeLessThan(30);
@@ -607,7 +592,7 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
     allumerLesEtapes();
     setup(map({ km: 12, perilDie: 0 }));
     banc.getState().partirEnVoyage('r1', 'pied');
-    drainCascade(); // cascade travelDay (postes) → drainer, puis arrivée
+    draineCascade(banc.getState); // cascade travelDay (postes) → drainer, puis arrivée
     const st = banc.getState();
     expect(positionDuGroupe(st)?.lieu).toBe('pb'); // arrive toujours (l'enrichissement ne bloque pas la route)
     expect(st.journal.filter((l) => l.sorte === 'donnee' && l.cible.category === 'weatherConditions'), 'la Météo du jour au journal, désignée par sa donnée, sans son d100').toHaveLength(1);
@@ -621,7 +606,7 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
     setup(map({ km: 12, perilDie: 0 }), [h]);
     const expose = exposeAuFroid(() => {
       banc.getState().partirEnVoyage('r1', 'pied');
-      drainCascade(); // cascade travelDay (poste Récupérer) → drainer
+      draineCascade(banc.getState); // cascade travelDay (poste Récupérer) → drainer
     });
     const st = banc.getState();
     expect(expose).toBe(false);
@@ -634,7 +619,7 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
     const h = hero({ travelRole: { activityId: 'approvisionnement' }, items: [], skills: [{ id: 'survie-en-exterieur', advances: 20 } as any] });
     setup(map({ km: 12, perilDie: 0 }), [h]);
     banc.getState().partirEnVoyage('r1', 'pied');
-    drainCascade(); // cascade travelDay (poste Approvisionnement) → drainer
+    draineCascade(banc.getState); // cascade travelDay (poste Approvisionnement) → drainer
     const st = banc.getState();
     // Le Test lui-même est DÉJÀ affiché par la rangée de l'étape (CascadeModal) — succès sans effet
     // propre (rien à re-print, #295 Lot 5) : on vérifie la CONSÉQUENCE réelle (ration OU Exténué),
@@ -658,7 +643,7 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
       banc.setState({ gameTime: winter });
       exposed = exposeAuFroid(() => {
         banc.getState().partirEnVoyage('r1', 'pied');
-        drainCascade(); // cascade travelDay (poste + Exposition insérée) → drainer
+        draineCascade(banc.getState); // cascade travelDay (poste + Exposition insérée) → drainer
       });
     }
     expect(exposed).toBe(true);
@@ -673,7 +658,7 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
       setup(map({ km: 12, perilDie: 0 }), [hero({ travelRole: { activityId: 'recuperer' } })]);
       banc.setState({ gameTime: campaignStart() }); // fin Jahrdrung = printemps, saison froide
       banc.getState().partirEnVoyage('r1', 'pied');
-      drainCascade();
+      draineCascade(banc.getState);
       sick = (banc.getState().party[0].diseases ?? []).find((d) => d.id === 'rhume-commun');
     }
     expect(sick, 'aucune Exposition ratée en saison froide sur 40 graines').toBeDefined();
@@ -699,7 +684,7 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
       setup(map({ km: 12, perilDie: 0 }), [porteur]);
       banc.setState({ gameTime: campaignStart() });
       banc.getState().partirEnVoyage('r1', 'pied');
-      drainCascade();
+      draineCascade(banc.getState);
       const dz = (banc.getState().party[0].diseases ?? []).find((d) => d.id === 'rhume-commun')!;
       if (dz.durationMinutes > 5 * JOUR) mesure = { avant: 5 * JOUR, apres: dz.durationMinutes };
     }
@@ -723,7 +708,7 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
       banc.setState({ gameTime: campaignStart() });
       const expose = exposeAuFroid(() => {
         banc.getState().partirEnVoyage('r1', 'pied');
-        drainCascade(); // cascade travelDay (Plein air, l'Exposition sautée si réussi) → drainer
+        draineCascade(banc.getState); // cascade travelDay (Plein air, l'Exposition sautée si réussi) → drainer
       });
       // Plein air joué et réussi (aucun Exténué : l'échec en porte un), et aucune Exposition cette Étape.
       const exhausted = banc.getState().party[0].conditions.some((c) => c.id === 'extenue');
@@ -737,7 +722,7 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
     const h = hero({ travelRole: { activityId: 'etablir-cartes' }, skills: [{ id: 'metier', spec: 'cartographe', advances: 80 } as any] });
     setup(map({ km: 12, perilDie: 0 }), [h]);
     banc.getState().partirEnVoyage('r1', 'pied');
-    drainCascade(); // cascade travelDay (poste Établir des cartes, Test étendu) → drainer
+    draineCascade(banc.getState); // cascade travelDay (poste Établir des cartes, Test étendu) → drainer
     const j = banc.getState().journal;
     // Le cumul se dit par l'entrée `etendu`, la carte achevée par le seul fait de la carte remise.
     expect(j.some((e) => (e.sorte === 'etendu' && e.test === 'activite') || (e.sorte === 'fait' && e.fait.genre === 'possession'))).toBe(true);
@@ -759,7 +744,7 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
     allumerLesEtapes();
     setup(map({ km: 12, perilDie: 0 }));
     banc.getState().partirEnVoyage('r1', 'pied');
-    drainCascade(); // cascade travelDay éventuelle (poste par défaut) → drainer, puis arrivée
+    draineCascade(banc.getState); // cascade travelDay éventuelle (poste par défaut) → drainer, puis arrivée
     // Trajet bouclé le jour même → plan purgé ; le départ n'aura de toute façon créé aucune coque.
     expect(banc.getState().travelPlan).toBeNull();
   });
@@ -774,7 +759,7 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
       const h = hero({ travelRole: { activityId: 'approvisionnement' }, items: [], skills: [{ id: 'survie-en-exterieur', advances: 0 } as any] });
       setup(map({ km: 12, perilDie: 0 }), [h]);
       banc.getState().partirEnVoyage('r1', 'pied');
-      drainCascade(); // cascade travelDay (échec de poste → Rencontre tirée après l'agrégation) → drainer
+      draineCascade(banc.getState); // cascade travelDay (échec de poste → Rencontre tirée après l'agrégation) → drainer
       if (banc.getState().journal.map(donneeDe).some((d) => typeof d === 'object' && 'category' in d && rangeesDeRencontre.includes(d.id))) met = true;
     }
     expect(met).toBe(true);
@@ -962,7 +947,7 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
       setup(map({ km: 30, modes: ['diligence'] }));
       const etapes = etapesPosees(() => {
         banc.getState().partirEnVoyage('r1', 'diligence', { classeId: 'exterieur', allure: 'galop' });
-        drainCascade(); // #270 : le Test de Conduite d'attelage au km est une étape influençable (conducteur piloté par un humain)
+        draineCascade(banc.getState); // #270 : le Test de Conduite d'attelage au km est une étape influençable (conducteur piloté par un humain)
       });
       const st = banc.getState();
       expect(etapes.some((e) => e.kind === 'rythmeForceATerre'), 'le km d’allure forcée pose son Test de Conduite d’attelage').toBe(true);
@@ -981,7 +966,7 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
       setup(map({ km: 200, modes: ['diligence'] }), [hero({ wounds: blessuresDeBase(80), items: [ration('r1'), ration('r2'), ration('r3')] })]);
       creditBourse(banc.getState, banc.setState, 'h', { gold: 5, silver: 0, brass: 0 });
       banc.getState().partirEnVoyage('r1', 'diligence', { classeId: 'exterieur', allure: 'galop' });
-      drainCascade();
+      draineCascade(banc.getState);
     }
     expect(horsDUsage()).toBe(true);
     const plan = banc.getState().travelPlan!;
@@ -1001,7 +986,7 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
       setup(map({ km: 200, modes: ['diligence'] }), [hero({ items: [ration('r1'), ration('r2'), ration('r3')] })]);
       creditBourse(banc.getState, banc.setState, 'h', { gold: 5, silver: 0, brass: 0 });
       banc.getState().partirEnVoyage('r1', 'diligence', { classeId: 'exterieur', allure: 'galop' });
-      drainCascade(); // #270 : le Test de Conduite d'attelage au km est une étape influençable (conducteur piloté par un humain)
+      draineCascade(banc.getState); // #270 : le Test de Conduite d'attelage au km est une étape influençable (conducteur piloté par un humain)
       lame = endommage();
       while (banc.getState().pendingRest && banc.getState().travelPlan && !lame) {
         sleepThroughHalt();
@@ -1018,7 +1003,7 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
     const jours = () => banc.getState().travelPlan?.log ?? [];
     const avant = jours().length;
     sleepThroughHalt();
-    drainCascade();
+    draineCascade(banc.getState);
     expect(jours().length).toBeGreaterThan(avant);
     const suivant = jours()[jours().length - 1];
     expect((suivant.kmTo - suivant.kmFrom) / suivant.hours).toBeCloseTo(auPas);

@@ -37,7 +37,7 @@ import {
 import { jouerPourLIA } from './cascade';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
 import { surfaceTientLaMain } from './modalArbiter';
-import { battleRng } from './battleRng';
+import { graineDuTirage } from './battleRng';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import {
   careerTalentOptions,
@@ -156,7 +156,7 @@ function engagerLaRecrue(lire: Get, jouer: JouerPourLIA, compagnie: IdDeCompagni
  *  remplacée, sans être un homme du lieu. MyEdO/game#5906 ; MyEdO/game#5215 ;
  *  MyEdO/game#7672 ; AA 09 l.465 */
 export function engagerLEffectifDeDepart(get: Get, set: Set, compagnie: IdDeCompagnie, p: ProfilDeCompagnie<Livre>, recrues = p.recrues.filter((r) => !estFrancTireur(r, get().catalogue))): void {
-  const graine = battleRng().graine();
+  const graine = graineDuTirage();
   const jouer: JouerPourLIA = (acteurId, geste) => jouerPourLIA(get, acteurId, geste);
   const vivants = () => vivantsDe(get(), compagnie);
   const manquantes = () => recruesManquantes({ recrues }, vivants(), get().catalogue);
@@ -229,7 +229,7 @@ function engagerUnRenfort(lire: Get, jouer: JouerPourLIA, compagnie: IdDeCompagn
   if (!leveUneRecrue(lire(), compagnie)) return false;
   const vivants = vivantsDe(lire(), compagnie), cat = lire().catalogue;
   const complet = effectifComplet(p, vivants, cat);
-  return recruesDeRenfort(lire(), compagnie, p, vivants, cat).some((r) => estFrancTireur(r, cat) === complet && engagerLaRecrue(lire, jouer, compagnie, p, r, battleRng().graine(), `${tour}`));
+  return recruesDeRenfort(lire(), compagnie, p, vivants, cat).some((r) => estFrancTireur(r, cat) === complet && engagerLaRecrue(lire, jouer, compagnie, p, r, graineDuTirage(), `${tour}`));
 }
 
 /** La récompense `recompense` de la compagnie `compagnie` (l'op `px` de son terme de barème), un fait du monde joué sur

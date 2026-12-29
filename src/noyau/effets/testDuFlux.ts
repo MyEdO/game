@@ -38,6 +38,7 @@ import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { regleDeLEnjeu } from '../../data';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
+import type { StakeRef } from '../../data';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { lignesDuTestALObjet, lignesDuTestRateALObjet } from '../../engine/qualities/dispatch';
 import { groupesDesPresents } from '../personneChoisie';
@@ -197,9 +198,13 @@ export function jouerLeTestSecret(get: Get, spec: FlowTest, cc: ConditionCtx, qu
 /** Le genre d'étape du Test de scène (`openSkillTest`), qu'applique `testsDeScene`. */
 export const TEST_DE_SCENE = 'testDeScene';
 
+/** L'enjeu du Test de scène `spec` (`withDerivedStake`), l'Activité de son `porteur` pour entité qui l'exige. */
+export const enjeuDuTestDeScene = (spec: FlowTest, porteur: Pick<PorteurDuFlow, 'activite'> | undefined, cat: Catalogue): StakeRef =>
+  withDerivedStake(spec, porteur?.activite ? { kind: 'activite', id: porteur.activite } : undefined, cat).stake;
+
 /** Ouvre l'étape d'un Test de compétence — SOURCE UNIQUE (le nœud Flow `test` et `Effect.test` y passent), jeté et
- *  soutenu par le groupe du Flow de son `porteur` (`effectifDuFlow`), sous l'enjeu qu'il déclare, à défaut celui de ce qui
- *  l'exige (`withDerivedStake`), à défaut celui du Test simple. `onSuccess`/`onFailure` : ses branches, jouées à la validation (`TEST_DE_SCENE`).
+ *  soutenu par le groupe du Flow de son `porteur` (`effectifDuFlow`), sous son enjeu
+ *  (`enjeuDuTestDeScene`). `onSuccess`/`onFailure` : ses branches, jouées à la validation (`TEST_DE_SCENE`).
  *  Retourne false si aucun héros vivant ne peut tenter (le flux continue sans Test). */
 export function openSkillTest(
   get: Get, set: SetFn, spec: FlowTest, cc: ConditionCtx, onSuccess: Flow, onFailure: Flow,
@@ -229,7 +234,7 @@ export function openSkillTest(
   // Le titre nomme le Test entier, toutes ses voies ; la ligne de jet, la voie jetée. EDOC 08 l.27
   const label = dataLabel(garanti(spec.label || testSkillLabel(spec, cat), jeu.propose.id, 'libellé du Test de scène'));
   const etape = etapeDuJeuDeGroupe({
-    id: idDansLaSequence(get, 'test-jet', 'test'), kind: TEST_DE_SCENE, label, stake: withDerivedStake(spec, porteur?.activite ? { kind: 'activite', id: porteur.activite } : undefined, cat).stake ?? stakeRef('flux', 'test-simple', undefined, cat),
+    id: idDansLaSequence(get, 'test-jet', 'test'), kind: TEST_DE_SCENE, label, stake: enjeuDuTestDeScene(spec, porteur, cat),
     contexte: contrepartie ?? spec.contexte, menace: spec.menace, vsGroups: spec.vsGroups, vsStatus: spec.vsStatus, etat: spec.etat, autrePartie: spec.autrePartie ?? entiteInterlocutrice(get())?.id,
     ...(spec.drRequis ? { requireSL: spec.drRequis } : {}),
     ...(porteur?.activiteDuTest ? { cadreDuTest: { activite: porteur.activiteDuTest } } : {}),

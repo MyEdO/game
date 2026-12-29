@@ -15,7 +15,6 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { DR_DE_LA_POURSUITE, enSecret, semeLesHommes } from './approches';
-import { battleRng } from './battleRng';
 import { connaitLesPrisonniers } from './captifs';
 import { avecLaCompagnie, compagnieParId, designeLaCompagnie, enLice, hommesDebout, membresDebout } from './compagnies';
 import type { IdDeCompagnie } from './designations';
@@ -77,7 +76,7 @@ const vraiRapport = (s: EnJeu, x: Compagnie, lieu: IdDeLieu): BandeVue =>
 /** Ce qu'un éclaireur trompé rapporte de la compagnie `x`, crue de `vrai` hommes : un effectif faussé au dé, de moitié moins à moitié
  *  plus, jamais le vrai, et ses membres à la mesure. Valeur maison. */
 function fauxRapport(s: EnJeu, x: Compagnie, lieu: IdDeLieu, vrai: number): BandeVue {
-  const de = deSansFenetre({ n: 1, sides: 10 }, battleRng());
+  const de = deSansFenetre({ n: 1, sides: 10 });
   const ecart = de <= 5 ? de - 6 : de - 5;
   const arrondi = Math.round((vrai * (10 + ecart)) / 10);
   const faux = Math.max(1, arrondi !== vrai ? arrondi : vrai + Math.sign(ecart));

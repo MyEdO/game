@@ -44,9 +44,9 @@ await recette('debords', async (b, constater) => {
       if (dehors.length) await constater(false, `${taille.join('x')} ${ecran} : hors de l'écran → ${dehors.join(', ')}`);
     };
     await relever('hameau');
-    for (const id of ['relais', 'hospice', 'salle', 'forge', 'cartographe']) {
+    for (const [id, emplacements = []] of [['relais'], ['hospice'], ['salle'], ['forge', ['secondaire', 'tir', 'armure']], ['cartographe']]) {
       await geste(p, 'batiment', id); await relever(id);
-      if (id === 'forge') for (const k of ['secondaire', 'tir', 'armure']) { await p.click(`.emplacement[data-k="${k}"]`); await relever(`forge ${k}`); }
+      for (const k of emplacements) { await p.click(`.emplacement[data-k="${k}"]`); await relever(`${id} ${k}`); }
       await geste(p, 'fermer-panneau');
     }
     // Le lanceur passé au niveau 2 par son plan, qui lui fait prendre sa voie : ses Compétences et les sorts de sa voie

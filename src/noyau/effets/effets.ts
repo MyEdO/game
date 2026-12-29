@@ -48,7 +48,7 @@ import { jaugesNeuves } from '../../engine/jauges';
 import { varierLaJaugeDuNavire, clampSaboteurDR, effectifNominal } from '../shipCrew';
 import { harvestSizeOf, harvestYield, testsDeConservation, testsDeRecolte } from '../../engine/harvest';
 import { harvestProfileFor } from '../recolteDeLaCreature';
-import { applySummon } from '../summonFlow';
+import { applySummon, attendLeGroupe } from '../summonFlow';
 import { avecLesDus } from '../maladiesALaPorte';
 import { applyContraction } from '../../engine/disease';
 import { HEAL_SKILL } from '../../engine/healing';
@@ -300,12 +300,13 @@ export function harvestVictoryCreature(get: Get, set: SetFn, creatureId: string)
  *  Tiré par `avancerLHorloge` à chaque avance d'horloge (le temps progresse par actions discrètes →
  *  un événement programmé entre deux pas se déclenche dès le pas qui le dépasse). Un effet dont le
  *  `cancelFlag` a été posé est CONSOMMÉ sans s'appliquer (désamorçage). Les entrées dues sont
- *  retirées AVANT application (pas de re-déclenchement) ; celle d'un joueur sans bande attend qu'il en
+ *  retirées AVANT application (pas de re-déclenchement) ; une reconstitution hors de la rencontre de sa scène attend le
+ *  groupe (`attendLeGroupe`) ; celle d'un joueur sans bande attend qu'il en
  *  tienne une (`bandeDeLaMinuterie`). */
 export function fireScheduledEffects(get: Get, set: SetFn) {
   const { gameTime: now, scheduledEffects: all, battle } = get();
   const enRencontre = battle?.reconstitutions ?? [];
-  const echu = (s: ScheduledEffect): boolean => s.executeAt <= now && !!bandeDeLaMinuterie(get(), s);
+  const echu = (s: ScheduledEffect): boolean => s.executeAt <= now && !(s.respawn && attendLeGroupe(get(), s.respawn)) && !!bandeDeLaMinuterie(get(), s);
   const due = [...all, ...enRencontre].filter(echu);
   if (!due.length) return;
   set({ scheduledEffects: all.filter((s) => !due.includes(s)) });

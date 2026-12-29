@@ -137,7 +137,7 @@ export function porterUneTouche(
     ...(jet.defautsIgnores ? { defautsIgnores: jet.defautsIgnores } : {}), ...(jet.tirDeFace ? { tirDeFace: true as const } : {}),
     ...(dejaJugee ? { sauvegarde: { sauve: false }, destin: { nie: false } } : {}),
     ...(blessures > 0 ? {} : { sansPrise: 'sans-degats' as const }), advantageTo: null, defenderDefeated: false,
-    issue: { id: 'touche', attaquant: frappeur ? nomDe(frappeur) : dataLabel(arme.label), cible: nomDe(cible), forme: cible.bodyShape, mitigation: { pa: 'touches', be: 'deduit' } },
+    issue: { genre: 'touche', attaquant: frappeur ? nomDe(frappeur) : dataLabel(arme.label), cible: nomDe(cible), forme: cible.bodyShape, mitigation: { pa: 'touches', be: 'deduit' } },
   };
   const coup: ToucheSansJet = {
     mode: 'melee', weapon: arme, res, attackerId: auteur, targetId: cible.id,

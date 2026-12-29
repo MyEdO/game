@@ -1,12 +1,7 @@
 /**
- * CLIQUET NOMINATIF « un enjeu porte sa RÈGLE » (#1117 L0b) — jumeau du cliquet « une étape dit son
- * enjeu », à l'étage de la DONNÉE : chaque entrée de `stakes.json`
- * doit renvoyer vers la fiche de sa règle, pour que la règle soit à UN CLIC.
- *
- * Le schéma EXIGE cette porte de toute cascade sauf le voyage (`schemas/defs/regles/stakes.ts`) ; le stock
- * VOYAGE restant est ÉNUMÉRÉ nominativement et DÉCROISSANT : chaque lot de curation (patron L0a)
- * retire ses ids d'ici. Un renvoi MORT casse au parse (`foyerDeRegleSchema`,
- * `src/data/schemas/grammaire/valeurs/enjeu.ts`).
+ * Un enjeu renvoie à la fiche de sa règle (#1117) : le schéma exige cette porte de toute entrée de `stakes.json`
+ * (`schemas/defs/regles/stakes.ts`) et refuse un renvoi mort (`foyerDeRegleSchema`). Ce fichier joue la résolution
+ * (`resolveStake`) sur toutes les entrées et toutes les natures de source.
  */
 import { describe, it, expect } from 'vitest';
 import { OPTIONAL_RULES } from '../engine/policy';
@@ -57,27 +52,6 @@ import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 import { arcanePhenomena } from './arcanePhenomena';
 
-
-/** Entrées d'enjeu de VOYAGE encore sans fiche — chacune attend SA curation verbatim (patron L0a).
- *  Mesuré le 2026-08-06 : 12 sur 33 ; 11 sur 41 depuis que l'Exposition renvoie à SA fiche (#1262 V2
- *  L6b — EDOC 08 l.90 convoque le Test de LDB p181 : UNE entrée sert la nuit ET l'Étape terrestre).
- *  Retirer un id d'ici est le geste de solde. */
-const VOYAGE_STAKES = STAKES.filter((e) => e.cascade === 'voyage');
-const VOYAGE_SANS_REGLE = [
-  // Fluvial — périls de rivière (MSRC 7 : tables de dangers).
-  'fleuve-peril-evitement',
-  'fleuve-peril-detection',
-  // Maritime — survitesse, rythme forcé, épuisement, maladies de bord, exposition, dégagement.
-  'mer-survitesse',
-  'mer-forcer-le-rythme',
-  'mer-epuisement',
-  'mer-scorbut',
-  'mer-mal-de-mer',
-  'mer-tonneau-expose',
-  'mer-tonneau-contamine',
-  'mer-degagement',
-];
-
 /** UN id RÉEL par catégorie Codex atteignable depuis une nature de source — la sonde du chemin RÉEL
  *  (`resolveStake`) : un pool absent rendrait `rule: undefined` sur une entrée pourtant existante. */
 const PROBE_ID: Record<string, string> = {
@@ -89,21 +63,7 @@ const PROBE_ID: Record<string, string> = {
   imparfaiteRows: 'colere-purifier-la-chair', massBattleHazards: massBattleHazards[0].id, reglesOptionnelles: OPTIONAL_RULES[0].id, stations: stations[0].id,
 };
 
-describe('cliquet — un enjeu porte sa RÈGLE (#1117)', () => {
-  it('le stock VOYAGE sans règle est EXACTEMENT celui énuméré (ni plus — ni périmé)', () => {
-    const sans: string[] = VOYAGE_STAKES.filter((e) => !e.rule).map((e) => e.id).sort();
-    const attendu = [...VOYAGE_SANS_REGLE].sort();
-    const neufs = sans.filter((id) => !VOYAGE_SANS_REGLE.includes(id));
-    expect(neufs, 'entrée d’enjeu NEUVE sans règle — une entrée qui naît naît avec sa fiche').toEqual([]);
-    const soldes = VOYAGE_SANS_REGLE.filter((id) => !sans.includes(id));
-    expect(soldes, 'stock PÉRIMÉ : ces entrées ont désormais leur règle — les retirer de la liste').toEqual([]);
-    expect(sans).toEqual(attendu);
-  });
-
-  it('le stock DÉCROÎT : le plafond mesuré ne remonte pas', () => {
-    expect(VOYAGE_STAKES.filter((e) => !e.rule).length).toBeLessThanOrEqual(11);
-  });
-
+describe('un enjeu porte sa RÈGLE (#1117)', () => {
   /**
    * Fiches curées en L1a pour les MODALES MONO : chaque fiche curée pour un jet est référencée par un
    * enjeu de `stakes.json`. Une fiche qui perdrait son référent (câblage retiré) rougit — c'est la dette

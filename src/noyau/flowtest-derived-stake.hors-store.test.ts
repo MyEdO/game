@@ -37,7 +37,7 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { catalogueDuBanc } from './banc.testkit';
 import { noeudsDeTest, KIND_PAR_FICHIER } from './noeudsDeTest.testkit';
-import { findTrappingById, resolveStake, findById, combatStakeRef, regles, type StakeRef, TAVERN_GAMES } from '../data';
+import { findTrappingById, resolveStake, findById, combatStakeRef, flowStakeRef, regles, type StakeRef, TAVERN_GAMES } from '../data';
 import {
   ACTIVITIES,
   profilsDeVoyage,
@@ -391,11 +391,10 @@ describe('#1262 V2 L6d — TOUT `FlowTest` de la donnée dit ce qui se joue', ()
     expect(ftA.stake).toBe(authore);
   });
 
-  /** FAIL-CLOSED de la dérivation : sans porteur, ou avec un porteur qui ne nomme aucune fiche, on
-   *  se TAIT (jamais une phrase qui nommerait un id brut ou renverrait vers un foyer mort). */
-  it('sans porteur résoluble, la dérivation se tait (elle n’invente rien)', () => {
-    expect(withDerivedStake({ skill: { id: 'resistance' }}, undefined).stake).toBeUndefined();
-    expect(withDerivedStake({ skill: { id: 'resistance' }}, { kind: 'sort', id: 'sort-qui-n-existe-pas' }).stake).toBeUndefined();
+  it('sans porteur à fiche, l’enjeu est celui du Test simple', () => {
+    const simple = flowStakeRef('test-simple');
+    expect(withDerivedStake({ skill: { id: 'resistance' }}, undefined).stake).toEqual(simple);
+    expect(withDerivedStake({ skill: { id: 'resistance' }}, { kind: 'sort', id: 'sort-qui-n-existe-pas' }).stake).toEqual(simple);
   });
 
   /** Natures sans `case` dans `findById` (#2820) : l'enjeu dérivé nomme le libellé de la fiche, lu par
@@ -472,14 +471,12 @@ describe('#1262 V2 L6d — l’enjeu nomme l’entité qui EXIGE le jet, jamais 
       .toContain(findById('trappings', 'dechireur-de-sociabilite')!.label);
   });
 
-  /** SANS provenance (op appliquée hors de tout contexte d'entité) : le socle SE TAIT — il ne se
-   *  rabat pas sur l'arme. C'est la règle du lot : se taire plutôt que mentir. */
-  it('effet fondu SANS provenance : la dérivation se tait plutôt que de nommer l’arme', () => {
+  it('effet fondu SANS provenance : l’enjeu est celui du Test simple, jamais celui de l’arme', () => {
     const c = porteur();
     applyOps(c, [{ op: 'augmentWeapon', onHitEffects: [testOnHit] }], { auteurId: null, idNeuf: idsDeTest, label: 'Enchantement anonyme', defaultDurationRounds: 4 });
     const eff = effectSourcesOf(c, findTrappingById, c.weapons[0]).find((s) => s.key.startsWith('weapon:'))!.effects[0];
     // Le dispatcher tague au porteur ce qui n'a pas de source : ici l'arme est SANS id de catalogue
-    // (arme forgée pour la sonde) → aucune fiche à nommer, la dérivation rend `undefined`.
-    expect(withDerivedStake({ skill: { id: 'resistance' }}, eff.source).stake).toBeUndefined();
+    // (arme forgée pour la sonde) : aucune fiche à nommer.
+    expect(withDerivedStake({ skill: { id: 'resistance' }}, eff.source).stake).toEqual(flowStakeRef('test-simple'));
   });
 });

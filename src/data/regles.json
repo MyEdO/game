@@ -15861,5 +15861,231 @@
         "drParNiveau": null
       }
     ]
+  },
+  {
+    "id": "navigation-debris",
+    "type": "regles",
+    "label": "Navigation — Débris",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "debris",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c1ec25e3cfbcb082"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 30,
+      "note": "MSRC 7 l.125"
+    }
+  },
+  {
+    "id": "navigation-rochers",
+    "type": "regles",
+    "label": "Navigation — Rochers et eaux peu profondes",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rochers-et-eaux-peu-profondes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "83fbfd9d9542a77c"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 31,
+      "note": "MSRC 7 l.132-136"
+    }
+  },
+  {
+    "id": "forcer-le-rythme",
+    "type": "regles",
+    "label": "Forcer le rythme",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "forcer-le-rythme",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "3fb89c8c58179da7"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 105,
+      "note": "MDG 13 l.97-107"
+    }
+  },
+  {
+    "id": "epuisement-de-l-equipage",
+    "type": "regles",
+    "label": "Épuisement de l’équipage",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "epuisement",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2b17adf5f77c3d18"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 105,
+      "note": "MDG 13 l.111"
+    }
+  },
+  {
+    "id": "vitesses-maximum",
+    "type": "regles",
+    "label": "Vitesses maximum",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vitesses-maximum",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "ca-va-lacher-capitaine",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "061e06f276aff941"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 105,
+      "note": "MDG 13 l.123-142"
+    }
+  },
+  {
+    "id": "degager-un-navire",
+    "type": "regles",
+    "label": "Dégager un navire",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "echouer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2ccc3c362ee923d3"
+        },
+        {
+          "kind": "blocs",
+          "sec": "debris-marins",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "e9de259e97dd10e7"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 112,
+      "note": "MDG 13 l.473, l.483-491"
+    }
+  },
+  {
+    "id": "maladies-a-bord",
+    "type": "regles",
+    "label": "Maladies à bord",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "maladies",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "c1f922b833c7ae0b"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 125,
+      "note": "MDG 14 l.206-209"
+    }
+  },
+  {
+    "id": "activites-de-voyage",
+    "type": "regles",
+    "label": "Activités de voyage",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "activites-de-voyage",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "af231150c326686b"
+        }
+      ]
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 34,
+      "note": "EDOC 8 l.131-137"
+    }
+  },
+  {
+    "id": "enfoncer-une-porte",
+    "type": "regles",
+    "label": "Enfoncer une porte",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "portes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "d18bddda1dd1d515"
+        }
+      ]
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 145,
+      "note": "EDO 11 l.91-95"
+    }
   }
 ]

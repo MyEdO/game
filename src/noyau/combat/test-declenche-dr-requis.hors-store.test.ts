@@ -4,7 +4,15 @@ import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogue
 import { heroFaceAUnEnnemi } from '../combatDeTest.testkit';
 import { avanceEtapeCascade } from '../cascade.testkit';
 import { testScene } from '../../scenes/test-fixture';
-import { bandeTriggeredTest, frozenOpposedBatchStep, resolveFlowTest, rollFrozenOpposedAttacker, sujetDeLOpposition, surLeDRDuJeteur } from './triggeredTest';
+import {
+  bandeTriggeredTest,
+  frozenOpposedBatchStep,
+  resolveFlowTest,
+  rollFrozenOpposedAttacker,
+  sujetDeLOpposition,
+  surLeDRDuJeteur,
+  type TestAEnjeu,
+} from './triggeredTest';
 import { runFlow } from '../effets/effets';
 import { startCascade } from '../cascade';
 import { EMPTY_FLOW, type FlowTest } from '../../engine/flowCore';
@@ -118,7 +126,7 @@ describe('Bonus de DR du jeteur (`FlowTest.bonusSL`) : chaque voie l’ajoute à
 
 describe('Test opposé : la branche lit le DR net et la Maladresse du jet propre, par les trois voies (LDB 12 l.164 ; LDB 14 l.15)', () => {
   afterEach(() => { vi.restoreAllMocks(); });
-  const OPPOSE: FlowTest = { characteristic: 'force', opposed: { attacker: 'force' }, stake: { from: { kind: 'etat', id: MARQUE } } };
+  const OPPOSE: TestAEnjeu = { characteristic: 'force', opposed: { attacker: 'force' }, stake: { from: { kind: 'etat', id: MARQUE } } };
   const siMarque = (...conditions: object[]) => conditions.reduceRight<object>((alors, condition) => ({ kind: 'si', condition, alors }), ECHEC) as Flow;
   /** Pose l'État au DR net −2 exactement ; à la réussite maladroite. */
   const A_MOINS_DEUX = siMarque({ kind: 'slThreshold', op: '<=', value: -2 }, { kind: 'slThreshold', op: '>=', value: -2 });

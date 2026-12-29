@@ -10,6 +10,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { creatureToCombatant, spawnEnemy } from './spawn';
+import { skillsFromBook } from './competencesDuProfil';
 import { poolDeSpecs } from '../../data/schemas/catalogue/ids';
 import { skillInstanceLabel } from '../../data/schemas/catalogue/libelles';
 import { testValue, actorHasSkill } from '../../engine/skills';
@@ -28,6 +29,15 @@ const spawn = (creatureId: string, uid = `${creatureId}-1`) => {
   return creatureToCombatant(c!, uid, sourceDeLaGraine, { x: 0, y: 0 }, undefined, cat);
 };
 const poolDe = (skillId: string) => poolDeSpecs(entreeDe('skills', skillId, cat)!, cat);
+
+describe('Compétence au format du livre', () => {
+  it('skillsFromBook : ref structurée (id + value) → SkillInstance ; id inconnu du catalogue → ignoré', () => {
+    const chars = { 'capacite-de-combat': 45 } as any;
+    const [cc] = skillsFromBook([{ id: 'corps-a-corps', spec: 'bagarre', value: 50 }], chars, 'spec:t', sourceDeLaGraine, cat);
+    expect(cc).toMatchObject({ id: 'corps-a-corps', characteristic: 'capacite-de-combat', advances: 5 });
+    expect(skillsFromBook([{ id: 'competence-inexistante', value: 50 }], chars, 'spec:t', sourceDeLaGraine, cat)).toEqual([]); // rien d'inventé
+  });
+});
 
 describe('désignation au spawn d’un `choix` de spécialisation (L2 #1548)', () => {
   it('heomreth-hibou-geant : Savoir 80 est porté par UNE spec du pool, désignée (ZI 05 l.396)', () => {

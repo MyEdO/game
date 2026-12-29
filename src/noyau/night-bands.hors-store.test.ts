@@ -337,7 +337,7 @@ describe('le Test d’Exposition sort d’une seule fabrique, toutes routes', ()
 describe('file de fin de combat — SCISSION par pilote (invariant 7)', () => {
   it('`splitBandRows` rend DEUX bandes entières, aucune rangée `interactive:false` dans la jouée', () => {
     const band: CascadeStep = {
-      id: 'bande-faim', kind: 'faim', label: fixtureText('Faim'), aggregate: 'none',
+      id: 'bande-faim', kind: 'faim', label: fixtureText('Faim'), stake: nightStakeRef('faim'), aggregate: 'none',
       participants: [
         { difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'manuel', interactive: true, label: 'Résistance', base: 40, target: 40, result: null },
         { difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'temoin', interactive: true, label: 'Résistance', base: 35, target: 35, result: null },

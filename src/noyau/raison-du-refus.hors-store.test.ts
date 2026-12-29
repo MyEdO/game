@@ -520,7 +520,7 @@ describe('la cascade sans fenêtre trace le refus d’une ligne non tentable en 
     const ligne = (c: Combatant, refus?: ReturnType<typeof refusNePeutTenter>) =>
       ({ difficulty: 'intermediaire' as const, teste: TESTE_DE_TEST, id: c.id, interactive: true, result: null, ...rollStep({ actor: c, test: TESTE_DE_TEST, difficulty: 'intermediaire', ...(refus ? { refus } : {}) }) });
     const refus = refusNePeutTenter(ko, TESTE_DE_TEST);
-    const step = bandStep({ id: 'bande', kind: BANDE }, [ligne(ko, refus), ligne(ok)])!;
+    const step = bandStep({ stake: { authored: 'Le Test.' }, id: 'bande', kind: BANDE }, [ligne(ko, refus), ligne(ok)])!;
     const avant = banc.getState().journal.length;
     runCascadeImmediate(banc.getState, banc.setState, [step]);
     expect(journalApres(avant)).toEqual([

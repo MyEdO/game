@@ -37,7 +37,7 @@ import { poursuitesEnVue } from './sites';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { dangersDeLaRoute, placeDeLAdversaire, sceneAuxAdversaires, type Bande } from './bandeDeRencontre';
 import { bandeDeLaRoute, ouvrirLesNaissancesPuis } from './naissances';
-import { battleRng } from './battleRng';
+import { graineDuTirage } from './battleRng';
 import { DE_DIX } from '../engine/dice';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
 import { garanti } from '../lib/garanti';
@@ -1671,7 +1671,7 @@ export function sortiesDuVoyage(get: Get, set: Set) {
         const { route, bande } = then;
         if (bande) entrerDansLEmbuscade(get, then, bande);
         else if (route !== undefined) {
-          const flux = [battleRng().graine(), 'embuscade', route, get().gameTime].join(':');
+          const flux = [graineDuTirage(), 'embuscade', route, get().gameTime].join(':');
           ouvrirLesNaissancesPuis(get, set, { route, flux }, { verbe: 'entrerDansLEmbuscade', then: { ...then, route }, flux });
         } else {
           get().quitterLaScene(then.scene, then.entry);

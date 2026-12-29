@@ -7,7 +7,6 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { TirageDuGenerateur } from '../data/schemas/grammaire/generateur';
 import { catalogueDu } from '../engine/catalogueDu';
-import { makeRNG } from '../engine/dice';
 import { entreeDeNarration } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { maxBy } from '../engine/pick';
@@ -19,7 +18,7 @@ import type { IdDeCompagnie } from './designations';
 import { rangeesDuTirage, type RangeeDuTirage } from './engendrer';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
-import { etapesSansDe, tirageDeLEtape, tirer } from './generateur';
+import { etapesSansDe, tirageDeLEtape, auxDes } from './generateur';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { ecrireActeur } from './monde/combatants';
 import { sourceDeLaGraine } from './rollSeam';
@@ -40,7 +39,7 @@ function tirageALaGraine(s: Partie, gen: Generateur, cle: string): TirageDuGener
   const de = sourceDeLaGraine(`${gen.id}/${s.suiteDesBrouillons.graine}/${cle}`);
   const suite = (des: TirageDuGenerateur['des']): TirageDuGenerateur['des'] => {
     const [etape] = etapesSansDe(gen, des, cat);
-    return etape ? suite({ ...des, [etape.id]: de(tableSpec(tirageDeLEtape(etape, tirer(gen, makeRNG(0), cat, des).rangees, cat), cat), dataLabel(etape.label)) }) : des;
+    return etape ? suite({ ...des, [etape.id]: de(tableSpec(tirageDeLEtape(etape, auxDes(gen, des, cat).rangees, cat), cat), dataLabel(etape.label)) }) : des;
   };
   return { generateur: { id: gen.id }, des: suite({}) };
 }

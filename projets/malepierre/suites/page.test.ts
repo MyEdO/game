@@ -6,6 +6,7 @@ import { entreeDe, type Jeu as Partie } from '../../../src/noyau';
 import { changer, neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { tenantDe } from '../../../src/engine/factions';
 import { t } from '../../../src/i18n';
+import { texteDe } from '../../../src/lib/insecables.testkit';
 import type { Stockage } from '../../../src/lib/stockage';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { composerLeJeu } from '../../../src/hote/catalogue';
@@ -221,7 +222,7 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     expect(offerts().length).toBeGreaterThan(0);
     expect(p.tous('[data-tour]:enabled'), 'aucun geste ne finit la semaine sans ordre').toEqual([]);
     p.clic('.gs-quartier[data-quartier="porte-sud"]');
-    const panneau = () => p.$('.gs-cite > .gs-panneau')!.textContent!;
+    const panneau = () => texteDe(p.$('.gs-cite > .gs-panneau'))!;
     expect(panneau(), 'ce que le quartier rapporte et ouvre').toMatch(/^La porte Sud.*2 couronnes.*le corps de garde/s);
     presser('Enter');
     menerALaScene(p);

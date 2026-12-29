@@ -38,7 +38,6 @@ import { testValue } from '../engine/skills';
 import { actorStatus } from '../engine/social';
 import { estimeDuChef, estRival, loyauteDuChef, suivants } from '../engine/vieDeChef';
 import { garanti } from '../lib/garanti';
-import { battleRng } from './battleRng';
 import { payerLesGages, refusDuMontant } from './bourseFlow';
 import { conduiteEnvers } from './captifs';
 import { monterEnGrade } from './chefsDePoste';
@@ -149,7 +148,7 @@ function changerDeCamp(get: Get, set: Set, ref: RefDeChef, camp: Camp | undefine
   const nombre = nombreDHommes(hommes);
   const { skill, difficulty } = testDeRegle(REGLE_DES_CHEFS.id, 'suivre', cat);
   const franche = 'compagnie' in ref && compagnieParId(s, ref.compagnie)!.franche !== undefined;
-  const suivent = nombre === 0 || franche ? nombre : suivants(nombre, jetSansPorteur(get, { skill }, testValue(enFiche(s, ref), { skill }, undefined, cat), difficulty, battleRng()).sl);
+  const suivent = nombre === 0 || franche ? nombre : suivants(nombre, jetSansPorteur(get, { skill }, testValue(enFiche(s, ref), { skill }, undefined, cat), difficulty).sl);
   const fideles = apresLesPertes(hommes, suivent);
   const partis = manquantsEntre(hommes, fideles);
   const servie = factionDuChef(s, ref);

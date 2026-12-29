@@ -32,7 +32,7 @@ it('au 5e, la Maladresse d’un tir dévié dit le 91 du Test joué, pas le 19 d
   expect(attaqueEnCours(getState()), 'prémisse : un double raté').toMatchObject({ targetId: 'B', result: { attackerRoll: 91 } });
   getState().jetValider('cascade');
   const courante = () => { const pc = getState().pendingCascade; return pc?.participants[pc.cursor]?.kind; };
-  expect(getState().battle!.log, 'prémisse : dévié sur C').toContainEqual(expect.objectContaining({ kind: 'tir', targetId: 'C', entree: expect.objectContaining({ incidents: [{ id: 'tirDevieDansLaMelee' }] }) }));
+  expect(getState().battle!.log, 'prémisse : dévié sur C').toContainEqual(expect.objectContaining({ kind: 'tir', targetId: 'C', entree: expect.objectContaining({ incidents: [{ genre: 'tirDevieDansLaMelee' }] }) }));
   for (let k = 0; k < 10 && courante() && courante() !== 'jetDeMaladresse'; k++) avanceEtapeCascade(getState, poseSurDeNonTombe(1));
   expect(courante(), 'prémisse').toBe('jetDeMaladresse');
   const s = getState(), p = projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetre = fenetreADessiner(s)!;

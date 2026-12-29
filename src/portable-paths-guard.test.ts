@@ -12,7 +12,7 @@ import { codeSeul } from '../scripts/guards/lib/commentPoison.mjs';
  * est détourné vers la base du document, la résolution y passe donc par
  * `join(dirname(fileURLToPath(import.meta.url)), '..', 'styles', 'x.css')`, ou `resolve(__dirname, …)` dans un test
  * Vitest. Une lecture du texte d'un module passe son chemin résolu à `entreeDe`. Les entrées TypeScript
- * résolues par Knip sont vérifiées dans `scripts/ops/knip-exports-ratchet.mjs` (#2931).
+ * résolues par Knip sont vérifiées dans `scripts/ops/exports-morts.mjs` (#2931).
  *
  * PÉRIMÈTRE : tous les scripts sous `src/**` et `scripts/**`, avec le Python de `scripts/**`.
  * Le même chemin de machine échoue en CI et dans les worktrees d'agents.

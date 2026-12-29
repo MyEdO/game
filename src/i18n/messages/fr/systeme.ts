@@ -250,6 +250,7 @@ export const systeme = {
   'cc.cout': 'Coût : {parts}',
   'liste.et': '{debut} et {fin}',
   // Les comptes en lettres (`compteEnLettres`), et leur féminin quand il s'en distingue.
+  'nombre.bandeSignee': '{bas} à {haut}',
   'nombre.0': 'zéro',
   'nombre.1': 'un',
   'nombre.2': 'deux',

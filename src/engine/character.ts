@@ -507,13 +507,13 @@ function designerLeTalentDeCarriere(hero: Combatant, careerId: string, levels: r
   const tSlots = talentSlots(levels, niveau, cat);
   const all = [...skillSlots(levels, niveau, cat), ...tSlots];
   const designations = designationsFor(hero, careerId, cat);
-  const quoi = `Talent de carrière « ${refKey(talentId, spec)} »`;
+  const refus = (cause: string) => new Error(`Talent de carrière « ${refKey(talentId, spec)} » : ${cause}`);
   switch (statutOuRefus(tSlots, designations, talentId, spec, all, cat)) {
     case 'free': designateSlot(hero, careerId, freeSlotFor(tSlots, designations, talentId, spec, all, cat)!, talentId, spec, all, cat); break;
     case 'explicit': case 'designated': break;
-    case 'absent': throw new Error(`${quoi} : absent du Niveau ${niveau} de « ${careerId} » (LDB 05 l.535).`);
-    case 'sansSpec': throw new Error(`${quoi} : l'emplacement « (Au choix) » du Niveau ${niveau} de « ${careerId} » exige une spécialisation (LDB 10 l.17).`);
-    case 'nonCouvert': throw new Error(`${quoi} : aucun emplacement libre du Niveau ${niveau} de « ${careerId} » ne couvre cette spécialisation.`);
+    case 'absent': throw refus(`absent du Niveau ${niveau} de « ${careerId} » (LDB 05 l.535).`);
+    case 'sansSpec': throw refus(`l'emplacement « (Au choix) » du Niveau ${niveau} de « ${careerId} » exige une spécialisation (LDB 10 l.17).`);
+    case 'nonCouvert': throw refus(`aucun emplacement libre du Niveau ${niveau} de « ${careerId} » ne couvre cette spécialisation.`);
   }
 }
 

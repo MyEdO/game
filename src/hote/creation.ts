@@ -227,8 +227,8 @@ function pageDuSigneTire(j: Extract<Rubrique<'jet'>['jet'], { tirage: 'signe' }>
   ]);
 }
 
-/** Le libellé d'un choix dont l'id dit le sujet (`sujet: null`). */
-const LIBELLE_DU_CHOIX: Readonly<Record<string, MsgKey>> = {
+/** Le libellé de ce que règle un choix que sa page nomme à elle seule. */
+const LIBELLE_DE_LA_PAGE: Readonly<Record<Extract<Rubrique<'choix'>['sujet'], { genre: 'page' }>['quoi'], MsgKey>> = {
   famille: 'crea.vue.race',
   lignee: 'crea.vue.lignee',
   variante: 'crea.page.variante',
@@ -246,12 +246,12 @@ const LIBELLE_DU_CHOIX: Readonly<Record<string, MsgKey>> = {
 };
 
 /** Le libellé d'un choix : ce qu'il règle (une Caractéristique, le jet écarté, son Augmentation, une Compétence, sa spécialisation,
- *  un Talent, son utilisation, son abandon contre une Compétence, les sorts et leur quota, une branche, un emplacement de dotation), sinon son id
- *  (`LIBELLE_DU_CHOIX`). */
+ *  un Talent, son utilisation, son abandon contre une Compétence, les sorts et leur quota, une branche, un emplacement de dotation,
+ *  ce que sa page nomme (`LIBELLE_DE_LA_PAGE`)). */
 function libelleDuChoixDeCreation(r: Rubrique<'choix'>, cat: Catalogue): string {
   const s = r.sujet;
-  if (!s) return t(LIBELLE_DU_CHOIX[r.id]);
   switch (s.genre) {
+    case 'page': return t(LIBELLE_DE_LA_PAGE[s.quoi]);
     case 'carac': return charAbr(s.cle, cat);
     case 'jetEcarte': return t('crea.vue.jetEcarte');
     case 'reserves': return t(RESERVES[s.champ].libelle);
@@ -372,8 +372,8 @@ function noteDuCompteur(s: Rubrique<'choix'>['sujet']): string | null {
  *  quand il en publie une, ce qu'il reste à répartir, sa note (`noteDuCompteur`). */
 function pageDuCompteur(r: Rubrique<'choix'>, libelle: string, cat: Catalogue): Entite | undefined {
   const c = r.compteur;
-  if (!c || r.sujet?.genre === 'carac') return undefined;
-  const augmentee = r.sujet?.genre === 'augmentation' ? r.sujet.cle : null;
+  if (!c || r.sujet.genre === 'carac') return undefined;
+  const augmentee = r.sujet.genre === 'augmentation' ? r.sujet.cle : null;
   const note = noteDuCompteur(r.sujet);
   return entite(r.id, augmentee ? CHAR_LABELS[augmentee] : libelle, [
     ...(augmentee ? [{ ...puce('carac', charAbr(augmentee, cat), null), apercu: apercuDuRenvoyable(renvoyable('characteristics', augmentee, CHAR_LABELS[augmentee], cat), cat) }] : []),
@@ -419,8 +419,8 @@ function pageDeLaCompetence(r: Rubrique<'choix'>, c: CompetenceEnVue, cat: Catal
 /** La page d'un choix : celle de la Caractéristique qu'il règle, quand elle se compose, celle de la Compétence, ou celle
  *  de son compteur. */
 function pageDuChoix(r: Rubrique<'choix'>, libelle: string, faits: () => Puce[], cat: Catalogue): Entite | undefined {
-  if (r.sujet?.genre === 'carac' && r.sujet.composition) return pageDeLaCarac(r.sujet.cle, r.sujet.composition, r.desc, faits, cat, r.compteur);
-  if (r.sujet?.genre === 'competence') return pageDeLaCompetence(r, r.sujet.competence, cat);
+  if (r.sujet.genre === 'carac' && r.sujet.composition) return pageDeLaCarac(r.sujet.cle, r.sujet.composition, r.desc, faits, cat, r.compteur);
+  if (r.sujet.genre === 'competence') return pageDeLaCompetence(r, r.sujet.competence, cat);
   return pageDuCompteur(r, libelle, cat);
 }
 
@@ -671,7 +671,7 @@ function element(r: RubriqueDeCreation, faits: () => Puce[], cat: Catalogue, ran
     case 'choix': {
       const libelle = libelleDuChoixDeCreation(r, cat);
       const page = pageDuChoix(r, libelle, faits, cat);
-      const apercu = r.sujet?.genre === 'competence' ? apercuDuRenvoyable(renvoyable('skills', r.sujet.id, r.sujet.nom, cat), cat) : undefined;
+      const apercu = r.sujet.genre === 'competence' ? apercuDuRenvoyable(renvoyable('skills', r.sujet.id, r.sujet.nom, cat), cat) : undefined;
       return {
         type: r.options.length > RANGEE_AU_PLUS ? 'liste' : 'choix', id: r.id, ton: 'neutre', libelle, focus: false, refus: null,
         valeurs: r.options.map((o, i) => ({ ...bouton(`${r.id}/${i}`, '', o.geste, humanizeRefus(o.refus, cat), o.choisie), ...libelleDOption(o, cat), ...auDePose(o, rangees) })),

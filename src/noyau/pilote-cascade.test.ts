@@ -1,50 +1,36 @@
 /**
- * PILOTE DE CASCADE RECOPIÉ — garde de cliquet (#1765).
+ * PILOTE DE CASCADE RECOPIÉ — garde (#1765).
  *
  * Une itération de test qui lit `pendingCascade` et joue un verbe de jet sur un flux de cascade PILOTE la cascade à la
  * main, à côté du kit (`cascade.testkit.ts`) : elle dérive quand un flux est refondu. La MESURE vit dans
- * `scripts/guards/lib/piloteCascadeAudit.ts`, partagée avec la régénération (`regenerations`) ; le stock
- * `scripts/guards/lib/piloteCascadeStock.mjs` porte les copies restantes et ne fait que décroître.
+ * `scripts/guards/lib/piloteCascadeAudit.ts`.
  */
 import { beforeAll, describe, it, expect } from 'vitest';
 import {
   EXEMPTIONS,
   bouclesPilotes,
   corpusMesure,
-  regenerations,
   sitesDeBoucles,
   sitesPiloteCascade,
   type ExemptionPilote,
 } from '../../scripts/guards/lib/piloteCascadeAudit';
-import { PILOTE_CASCADE_RATCHET } from '../../scripts/guards/lib/piloteCascadeStock.mjs';
-import { cleDeSite, ecartDuVolet, type Site } from '../../scripts/guards/lib/stock.mjs';
-import { ecartDeRegeneration, texteEnPlace } from '../../scripts/guards/lib/stockDeSites.mjs';
 import { detenteur } from '../lib/detenteur.testkit';
 import { avanceEtapeCascade, cascadeDeTest } from './cascade.testkit';
 import type { CascadeStep } from './pendings/cascade';
 import type { Jeu } from './etat';
 import { cleDeFixture } from './noyau.testkit';
 
-const STOCK = 'scripts/guards/lib/piloteCascadeStock.mjs';
 const mesure = detenteur(() => {
   const corpus = corpusMesure();
   const boucles = bouclesPilotes(corpus);
   return { corpus, boucles, sites: sitesDeBoucles(boucles) };
 });
-const ecart = (s: readonly Site[] = mesure().sites) => ecartDuVolet({ sites: s, stock: PILOTE_CASCADE_RATCHET, ou: STOCK });
 
 describe('pilote de cascade : aucune itération de test neuve ne pilote la cascade à la main (#1765)', () => {
   beforeAll(() => { mesure(); }, 120_000);
 
-  it('aucun site NEUF, et aucune entrée SOLDÉE ne traîne au stock', () => {
-    const { neuves, perimees } = ecart();
-    expect(neuves, `Itérations NEUVES qui jouent une cascade à la main — passer par \`avanceEtapeCascade\`/\`draineCascade\` :\n  ${neuves.join('\n  ')}`).toEqual([]);
-    expect(perimees, `Entrées de ${STOCK} dont l'itération a migré ou disparu — relancer\n`
-      + `npx tsx scripts/guards/lib/regenStock.mts scripts/guards/lib/piloteCascadeAudit.ts :\n  ${perimees.join('\n  ')}`).toEqual([]);
-  });
-
-  it('le stock committé est un point fixe de sa régénération', () => {
-    for (const r of regenerations(mesure().sites)) expect(ecartDeRegeneration(r, texteEnPlace(r.chemin))).toBeNull();
+  it('aucun site', () => {
+    expect(mesure().sites.map((s) => `${s.fichier} :: ${s.ref}`), 'itérations qui jouent une cascade à la main : passer par `avanceEtapeCascade`/`draineCascade`').toEqual([]);
   });
 
   it('chaque exemption AU SITE couvre EXACTEMENT un site de son fichier', () => {
@@ -54,25 +40,14 @@ describe('pilote de cascade : aucune itération de test neuve ne pilote la casca
 });
 
 /**
- * MORSURE — EN MÉMOIRE, sur une suite RÉELLE hors du stock : une itération neuve y est ajoutée, la mesure de cette
- * seule suite remplace la sienne, et l'écart se lit contre le stock committé.
+ * MORSURE — EN MÉMOIRE, sur une suite RÉELLE : une itération neuve y est ajoutée, et cette seule suite remesurée.
  */
 describe('morsure : une itération de pilotage ajoutée à une suite rougit la garde', () => {
-  const cible = detenteur(() => {
-    const stockes = new Set(PILOTE_CASCADE_RATCHET.map((e) => e.fichier));
-    return mesure().corpus.find((f) => f.rel.startsWith('src/noyau/') && !stockes.has(f.rel) && !f.text.includes('cascade.testkit'))!;
-  });
-  /** Les sites du corpus, la suite `cible` remesurée sur `texte`. */
-  const avec = (texte: string): Site[] => [
-    ...mesure().sites.filter((s) => s.fichier !== cible().rel),
-    ...sitesPiloteCascade([{ rel: cible().rel, text: texte }]),
-  ];
+  const cible = detenteur(() => mesure().corpus.find((f) => f.rel.startsWith('src/noyau/') && !f.text.includes('cascade.testkit'))!);
   /** `cible`, précédée de déclarations de MODULE, suivie d'un `it('morsure')` qui porte `corps`. */
   const ajoute = (corps: string, module = '') => `${module}\n${cible().text}\nit('morsure', () => {\n  ${corps}\n});\n`;
-  const neuves = (texte: string) => ecart(avec(texte)).neuves;
   /** Les `ref` des sites de `texte` — `cible` n'en porte aucun : ce sont ceux de l'ajout. */
   const refs = (texte: string, exemptions?: readonly ExemptionPilote[]) => sitesPiloteCascade([{ rel: cible().rel, text: texte }], exemptions).map((s) => s.ref);
-  const cle = (ref: string) => cleDeSite({ fichier: cible().rel, ref, occurrence: 1 });
   const KIT = "import { avanceEtapeCascade, cascadeDeTest } from './cascade.testkit';";
   const PAR_HELPER = `${KIT}\nconst avanceMorsure = () => avanceEtapeCascade(g);`;
   const CHOIX_A_LA_MAIN = 'const p = g().pendingCascade; if (!p) break; const cur = p.participants[p.cursor]; if (cur?.options && !cur.chosen) { g().jetRegler(\'cascade\', \'choix\', cur.options[0].key, cur.id); g().jetValider(\'cascade\'); continue; }';
@@ -80,27 +55,27 @@ describe('morsure : une itération de pilotage ajoutée à une suite rougit la g
   const PILOTE = 'const p = g().pendingCascade; g().jetValider(\'cascade\');';
 
   it('une boucle qui lit `pendingCascade` et appelle `jetValider(\'cascade\')` est un site NEUF, nommé', () => {
-    expect(neuves(ajoute('for (let i = 0; i < 9 && g().pendingCascade; i++) g().jetValider(\'cascade\');')).join('\n')).toContain(cle('it:morsure'));
+    expect(refs(ajoute('for (let i = 0; i < 9 && g().pendingCascade; i++) g().jetValider(\'cascade\');'))).toEqual(['it:morsure']);
   });
 
   it('la LECTURE par un helper local compte : la boucle qui l’appelle est un site', () => {
     const helper = 'const etapeMorsure = () => { const c = g().pendingCascade; return c?.participants[c.cursor]; };';
-    expect(neuves(ajoute('for (let i = 0; i < 9 && etapeMorsure(); i++) g().jetValider(\'cascade\');', helper)).join('\n')).toContain(cle('it:morsure'));
+    expect(refs(ajoute('for (let i = 0; i < 9 && etapeMorsure(); i++) g().jetValider(\'cascade\');', helper))).toEqual(['it:morsure']);
   });
 
   it('le VERBE par un helper local compte : la boucle qui l’appelle est un site', () => {
     const helper = 'const suivantMorsure = () => g().jetValider(\'cascade\');';
-    expect(neuves(ajoute('for (let i = 0; i < 9 && g().pendingCascade; i++) suivantMorsure();', helper)).join('\n')).toContain(cle('it:morsure'));
+    expect(refs(ajoute('for (let i = 0; i < 9 && g().pendingCascade; i++) suivantMorsure();', helper))).toEqual(['it:morsure']);
   });
 
   it('le CALLBACK d’un itérateur est une itération', () => {
     const corps = 'Array.from({ length: 9 }).forEach(() => { if (g().pendingCascade) g().jetValider(\'cascade\'); });';
-    expect(neuves(ajoute(corps)).join('\n')).toContain(cle('it:morsure'));
+    expect(refs(ajoute(corps))).toEqual(['it:morsure']);
   });
 
   it('une fonction RÉCURSIVE est une itération', () => {
     const recursive = 'function joueMorsure(): void { if (!g().pendingCascade) return; g().jetValider(\'cascade\'); joueMorsure(); }';
-    expect(neuves(ajoute('joueMorsure();', recursive)).join('\n')).toContain(cle('fn:joueMorsure'));
+    expect(refs(ajoute('joueMorsure();', recursive))).toEqual(['fn:joueMorsure']);
   });
 
   it('un helper à UNE étape n’est pas un pilote : les deux boucles qui l’appellent sont des sites, la ligne droite non', () => {
@@ -115,8 +90,8 @@ describe('morsure : une itération de pilotage ajoutée à une suite rougit la g
   });
 
   it('une itération qui n’appelle que le kit IMPORTÉ, directement ou par un helper, n’est pas un site', () => {
-    expect(neuves(ajoute('for (let i = 0; i < 9 && g().pendingCascade; i++) avanceEtapeCascade(g);', KIT))).toEqual([]);
-    expect(neuves(ajoute('for (let i = 0; i < 9 && g().pendingCascade; i++) avanceMorsure();', PAR_HELPER))).toEqual([]);
+    expect(refs(ajoute('for (let i = 0; i < 9 && g().pendingCascade; i++) avanceEtapeCascade(g);', KIT))).toEqual([]);
+    expect(refs(ajoute('for (let i = 0; i < 9 && g().pendingCascade; i++) avanceMorsure();', PAR_HELPER))).toEqual([]);
   });
 
   it('le kit ET un choix joué à la main : un site, que le kit soit appelé directement ou par un helper', () => {
@@ -228,7 +203,7 @@ describe('morsure : une itération de pilotage ajoutée à une suite rougit la g
   });
 
   it('la CLÉ d’une propriété `pendingCascade: …` écrit, elle ne lit pas', () => {
-    expect(neuves(ajoute('for (const n of [1, 2]) { useGame.setState({ pendingCascade: null }); g().jetValider(\'cascade\'); }'))).toEqual([]);
+    expect(refs(ajoute('for (const n of [1, 2]) { useGame.setState({ pendingCascade: null }); g().jetValider(\'cascade\'); }'))).toEqual([]);
   });
 
   it('un callback de DONNÉES (sans lecture ni verbe) ne disqualifie pas un helper : la boucle qui l’appelle est un site', () => {
@@ -238,14 +213,14 @@ describe('morsure : une itération de pilotage ajoutée à une suite rougit la g
 
   it('le RECEVEUR d’un itérateur ne s’itère pas', () => {
     const tire = 'const tireMorsure = () => { g().jetLancer(\'cascade\', \'s0\'); return [1, 2]; };';
-    expect(neuves(ajoute('tireMorsure().map(() => g().pendingCascade);', tire))).toEqual([]);
+    expect(refs(ajoute('tireMorsure().map(() => g().pendingCascade);', tire))).toEqual([]);
   });
 
   it('un nom importé du kit n’est pas un verbe, importé nommé ou par ESPACE DE NOMS', () => {
-    expect(neuves(ajoute('for (const n of [1, 2]) { const p = g().pendingCascade; useGame.setState({ pendingCascade: cascadeDeTest([], { cursor: n }) }); }', KIT))).toEqual([]);
+    expect(refs(ajoute('for (const n of [1, 2]) { const p = g().pendingCascade; useGame.setState({ pendingCascade: cascadeDeTest([], { cursor: n }) }); }', KIT))).toEqual([]);
     const espace = "import * as kit from './cascade.testkit';";
-    expect(neuves(ajoute('for (const n of [1, 2]) { const p = g().pendingCascade; useGame.setState({ pendingCascade: kit.cascadeDeTest([], { cursor: n }) }); }', espace))).toEqual([]);
-    expect(neuves(ajoute("for (const n of [1, 2]) { const p = g().pendingCascade; useGame.setState({ pendingCascade: kit['cascadeDeTest']([], { cursor: n }) }); }", espace))).toEqual([]);
+    expect(refs(ajoute('for (const n of [1, 2]) { const p = g().pendingCascade; useGame.setState({ pendingCascade: kit.cascadeDeTest([], { cursor: n }) }); }', espace))).toEqual([]);
+    expect(refs(ajoute("for (const n of [1, 2]) { const p = g().pendingCascade; useGame.setState({ pendingCascade: kit['cascadeDeTest']([], { cursor: n }) }); }", espace))).toEqual([]);
   });
 });
 
@@ -255,14 +230,5 @@ describe('le kit LÈVE sur une étape qui porte à la fois une table et un dé n
     const rien = () => {};
     const etat = { pendingCascade: cascadeDeTest([etape]), jetLancer: rien, jetImposerLeResultat: rien, jetValider: rien };
     expect(() => avanceEtapeCascade(() => etat as unknown as Jeu)).toThrow(/« s0 ».*`table`.*`de`/);
-  });
-});
-
-describe("l'autre sens du cliquet : une entrée que plus aucun site ne porte est SOLDÉE", () => {
-  it('une entrée fantôme ressort en `perimees`, avec le geste', () => {
-    const fantome = { fichier: PILOTE_CASCADE_RATCHET[0].fichier, ref: 'fn:boucleQuiNExistePlus', occurrence: 1 };
-    const { perimees } = ecartDuVolet({ sites: mesure().sites, stock: [...PILOTE_CASCADE_RATCHET, fantome], ou: STOCK });
-    expect(perimees).toHaveLength(1);
-    expect(perimees[0]).toContain(fantome.ref);
   });
 });

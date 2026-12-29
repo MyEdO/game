@@ -105,7 +105,7 @@ export function eprouverLesSansFiche(get: Get, set: SetFn, ops: readonly GameOp[
   const postes = membresSansFiche(get());
   if (!postes.length) return [];
   const rendus = postes.flatMap((poste) => {
-    const membre = membreDuBord(poste, forgerUnId('membre-du-bord'), sourceDeLaGraine, cat);
+    const membre = membreDuBord(get(), poste, forgerUnId('membre-du-bord'), sourceDeLaGraine);
     applyOps(membre, [...ops], { idNeuf: forgerUnId, auteurId: null, source, catalogue: cat, now: gameTime });
     if (blessureDuMembre(poste) === 0) membre.suffocationCountdown = 1;
     suffocationTick(membre, cat);

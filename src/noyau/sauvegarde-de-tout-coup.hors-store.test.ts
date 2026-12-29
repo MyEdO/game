@@ -312,7 +312,7 @@ describe('le Martyr d’une touche sans jet propre (LDB 43 l.107)', () => {
     expect([perdues(b, 'v'), perdues(b, 'cible') > 0]).toEqual([0, true]);
     const coups = [...journal(b), ...b.getState().journal].filter((e) => e.sorte === 'coup');
     expect(coups).toHaveLength(1);
-    expect(coups[0]).toMatchObject({ issue: { cible: 'v' }, incidents: [{ id: 'martyr', pretre: 'cible' }] });
+    expect(coups[0]).toMatchObject({ issue: { cible: 'v' }, incidents: [{ genre: 'martyr', pretre: 'cible' }] });
   });
 });
 
@@ -377,7 +377,7 @@ describe('le Critique d’un échange perdu est un coup reçu (LDB 14 l.3 ; LDB 
     const jet = (roll: number, sl: number) => ({ label: 'CC', base: 60, modifier: 0, target: 60, roll, success: verdictFixe(true), sl: drFixe(sl), difficulty: 'intermediaire' as const });
     const res: AttackResult = {
       hit: false, attackerRoll: aLaParade ? 31 : 33, attackerDetail: jet(aLaParade ? 31 : 33, 1), defenderDetail: { ...jet(aLaParade ? 22 : 21, 3), mode: 'parade' }, parryWeapon: sens === 'piège' ? PIEGE : HACHE,
-      netSL: -2, critical: false, advantageTo: 'defenseur', defenderDefeated: false, issue: { id: 'manque', attaquant: nomDe(relu(b, 'l')), cible: nomDe(relu(b, 'v')) },
+      netSL: -2, critical: false, advantageTo: 'defenseur', defenderDefeated: false, issue: { genre: 'manque', attaquant: nomDe(relu(b, 'l')), cible: nomDe(relu(b, 'v')) },
     };
     applyAttackResult(b.getState, b.setState, relu(b, 'l'), relu(b, 'v'), sens === 'piège' ? LAME : HACHE, res, { suite: { passe: PASSE } });
     const piege = b.getState().pendingCascade?.participants.find((e) => e.kind === 'piegeALame');

@@ -138,14 +138,14 @@ describe('une fois par jour, l’occupant tente de prendre la main', () => {
 describe('la main prise, il essaie un Sort par Round', () => {
   it('Incantation Critique sous le NI : Régénération au blessé à portée, sous le nom de l’occupant', () => {
     const b = enCombat(FARFADET, { ...VIVANTE });
-    expect(finDeRound(b, 33)).toEqual([{ lanceur: expect.any(String), sort: 'regeneration', issue: { id: 'puissanceTotale' } }]);
+    expect(finDeRound(b, 33)).toEqual([{ lanceur: expect.any(String), sort: 'regeneration', issue: { genre: 'puissanceTotale' } }]);
     expect(sous(b, 'regeneration').map(([id]) => id)).toEqual(['blesse']);
     expect(porte(b)!.emprise!.sorts).toBe(2);
   });
   it('un seul Test par Sort : manqué, il est dépensé ; le troisième, et la main est rendue', () => {
     const b = enCombat(FARFADET, { ...VIVANTE });
     for (const reste of [2, 1, undefined]) {
-      expect(finDeRound(b, 90)).toEqual([{ lanceur: expect.any(String), sort: 'regeneration', issue: { id: 'echec' } }]);
+      expect(finDeRound(b, 90)).toEqual([{ lanceur: expect.any(String), sort: 'regeneration', issue: { genre: 'echec' } }]);
       expect(porte(b)!.emprise?.sorts).toBe(reste);
     }
     expect(finDeRound(b)).toEqual([]);
@@ -153,12 +153,12 @@ describe('la main prise, il essaie un Sort par Round', () => {
   });
   it('sans blessé à portée, le Sort suivant de la liste ; sa durée est le Bonus de la Force Mentale 47, ce Round compté', () => {
     const b = enCombat(FARFADET, { ...VIVANTE }, [{ id: 'indemne', pos: { x: 2, y: 1 }, wounds: blessuresDeBase(10) }]);
-    expect(finDeRound(b, 12)).toEqual([{ lanceur: expect.any(String), sort: 'ecorce', issue: { id: 'lance', dr: 3 } }]);
+    expect(finDeRound(b, 12)).toEqual([{ lanceur: expect.any(String), sort: 'ecorce', issue: { genre: 'lance', dr: 3 } }]);
     expect(sous(b, 'ecorce')).toContainEqual(['indemne', { scale: 'rounds', left: 3 }]);
   });
   it('sous le NI, rien n’agit', () => {
     const b = enCombat(FARFADET, { ...VIVANTE }, [{ id: 'indemne', pos: { x: 2, y: 1 }, wounds: blessuresDeBase(10) }]);
-    expect(finDeRound(b, 30)).toEqual([{ lanceur: expect.any(String), sort: 'ecorce', issue: { id: 'sousLeNi', dr: 1, ni: 3 } }]);
+    expect(finDeRound(b, 30)).toEqual([{ lanceur: expect.any(String), sort: 'ecorce', issue: { genre: 'sousLeNi', dr: 1, ni: 3 } }]);
     expect(sous(b, 'ecorce')).toEqual([]);
   });
   it('sans adversaire à portée, ou les 24 h passées, aucun Sort ne se dépense', () => {
@@ -170,7 +170,7 @@ describe('la main prise, il essaie un Sort par Round', () => {
   });
   it('un autre occupant, sa liste et sa valeur', () => {
     const b = enCombat(LUTIN, { ...VIVANTE, sorts: 1 });
-    expect(finDeRound(b, 21)).toEqual([{ lanceur: expect.any(String), sort: 'ecorce', issue: { id: 'lance', dr: 4 } }]);
+    expect(finDeRound(b, 21)).toEqual([{ lanceur: expect.any(String), sort: 'ecorce', issue: { genre: 'lance', dr: 4 } }]);
     expect(sous(b, 'ecorce')).toContainEqual(['blesse', { scale: 'rounds', left: 5 }]);
     expect(porte(b)!.emprise).toBeUndefined();
   });

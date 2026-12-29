@@ -58,7 +58,6 @@ import type {
 import { actorIn } from './monde/combatants';
 import { acteurOuPnjDeScene } from './monde/sceneNpc';
 import { garderLesFichesDesPnj } from './combatPlacement';
-import { battleRng } from './battleRng';
 import { t } from '../i18n';
 
 import { tablesPosees, type FragmentDeTables, type PartDeTable } from './tablesPosees';
@@ -440,8 +439,7 @@ export function openSequenceRound(get: Get, set: Set): void {
   const def = sequenceDefOf(seq);
   if (!def) { clearSequence(set); return; }
   const next: SequenceState = { ...seq, manche: seq.manche + 1 };
-  const rng = battleRng();
-  const manche = def.manche(get, next, rng);
+  const manche = def.manche(get, next);
   if (!manche || !manche.steps.length) { clearSequence(set); return; }
   if (manche.chargeUtile !== undefined) next.chargeUtile = manche.chargeUtile;
   set({ sequence: next as EtatDeSequence });
@@ -476,7 +474,7 @@ export function closeSequenceRound(get: Get, set: Set, mancheClose: MancheClose)
     def.denouer?.(get, set, { ...seq, manche: seq.manche - 1 }, seq.abandon);
     return;
   }
-  const verdict = def.clore({ get, seq, mancheClose, rng: battleRng() });
+  const verdict = def.clore({ get, seq, mancheClose });
   const apres: SequenceState = {
     ...seq,
     ...(verdict.cumuls ? { cumuls: verdict.cumuls } : {}),

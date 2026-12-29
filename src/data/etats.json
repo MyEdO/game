@@ -151,7 +151,9 @@
         "typeDeDegats": null,
         "localisation": null,
         "surUneCoque": null,
-        "sansVirage": null
+        "sansVirage": null,
+        "aStabiliserAvantLeRepos": null,
+        "renduParLeRepos": null
       }
     ]
   },
@@ -254,7 +256,9 @@
         "surUneCoque": null,
         "blessureRetenueParPion": null,
         "localisation": null,
-        "sansVirage": null
+        "sansVirage": null,
+        "aStabiliserAvantLeRepos": null,
+        "renduParLeRepos": null
       },
       {
         "when": {
@@ -333,7 +337,9 @@
         "typeDeDegats": null,
         "localisation": null,
         "surUneCoque": null,
-        "sansVirage": null
+        "sansVirage": null,
+        "aStabiliserAvantLeRepos": null,
+        "renduParLeRepos": null
       }
     ]
   },
@@ -508,7 +514,9 @@
         "typeDeDegats": null,
         "localisation": null,
         "surUneCoque": null,
-        "sansVirage": null
+        "sansVirage": null,
+        "aStabiliserAvantLeRepos": null,
+        "renduParLeRepos": null
       }
     ]
   },
@@ -825,7 +833,9 @@
         "typeDeDegats": null,
         "localisation": null,
         "surUneCoque": null,
-        "sansVirage": null
+        "sansVirage": null,
+        "aStabiliserAvantLeRepos": null,
+        "renduParLeRepos": null
       }
     ]
   },
@@ -947,7 +957,9 @@
         "typeDeDegats": null,
         "localisation": null,
         "surUneCoque": null,
-        "sansVirage": null
+        "sansVirage": null,
+        "aStabiliserAvantLeRepos": null,
+        "renduParLeRepos": null
       }
     ]
   },
@@ -1493,7 +1505,9 @@
         "typeDeDegats": null,
         "localisation": null,
         "surUneCoque": null,
-        "sansVirage": null
+        "sansVirage": null,
+        "aStabiliserAvantLeRepos": null,
+        "renduParLeRepos": null
       }
     ]
   },
@@ -1683,7 +1697,9 @@
         "surUneCoque": {
           "id": "en-flammes-navire"
         },
-        "sansVirage": null
+        "sansVirage": null,
+        "aStabiliserAvantLeRepos": null,
+        "renduParLeRepos": null
       }
     ]
   },
@@ -1710,6 +1726,7 @@
       "page": 168
     },
     "persistsAfterCombat": true,
+    "renduParLeRepos": true,
     "passive": [
       {
         "op": "testMod",
@@ -1777,7 +1794,9 @@
         "typeDeDegats": null,
         "localisation": null,
         "surUneCoque": null,
-        "sansVirage": null
+        "sansVirage": null,
+        "aStabiliserAvantLeRepos": null,
+        "renduParLeRepos": true
       }
     ]
   },
@@ -1804,6 +1823,7 @@
       "page": 169
     },
     "persistsAfterCombat": true,
+    "aStabiliserAvantLeRepos": true,
     "aLaSortie": [
       {
         "op": "condition",
@@ -1937,7 +1957,9 @@
         "surUneCoque": null,
         "blessureRetenueParPion": null,
         "localisation": null,
-        "sansVirage": null
+        "sansVirage": null,
+        "aStabiliserAvantLeRepos": null,
+        "renduParLeRepos": null
       },
       {
         "when": {
@@ -2019,7 +2041,9 @@
         "surUneCoque": null,
         "blessureRetenueParPion": null,
         "localisation": null,
-        "sansVirage": null
+        "sansVirage": null,
+        "aStabiliserAvantLeRepos": true,
+        "renduParLeRepos": null
       }
     ]
   },
@@ -2047,6 +2071,11 @@
         "id": {
           "id": "extenue"
         }
+      }
+    ],
+    "passive": [
+      {
+        "op": "sansDefense"
       }
     ],
     "gating": {
@@ -2084,7 +2113,11 @@
           "note": "CRB 042 l.129-137"
         },
         "maison": "Posé sans durée, sans verrou et hors d’un Critique, l’Inconscient se réveille après 3 heures (CRB 042 l.135 ; lecture A23 de #6165).",
-        "passive": null,
+        "passive": [
+          {
+            "op": "sansDefense"
+          }
+        ],
         "condition": true,
         "effects": [
           {
@@ -2136,7 +2169,9 @@
         "typeDeDegats": null,
         "localisation": null,
         "surUneCoque": null,
-        "sansVirage": null
+        "sansVirage": null,
+        "aStabiliserAvantLeRepos": null,
+        "renduParLeRepos": null
       }
     ]
   },
@@ -2439,7 +2474,9 @@
         "typeDeDegats": null,
         "localisation": null,
         "surUneCoque": null,
-        "sansVirage": null
+        "sansVirage": null,
+        "aStabiliserAvantLeRepos": null,
+        "renduParLeRepos": null
       }
     ]
   },
@@ -2614,7 +2651,9 @@
         "typeDeDegats": null,
         "localisation": null,
         "surUneCoque": null,
-        "sansVirage": null
+        "sansVirage": null,
+        "aStabiliserAvantLeRepos": null,
+        "renduParLeRepos": null
       }
     ]
   },
@@ -4549,7 +4588,9 @@
         "typeDeDegats": null,
         "localisation": null,
         "surUneCoque": null,
-        "sansVirage": null
+        "sansVirage": null,
+        "aStabiliserAvantLeRepos": null,
+        "renduParLeRepos": null
       }
     ]
   },

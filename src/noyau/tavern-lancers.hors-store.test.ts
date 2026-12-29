@@ -95,7 +95,7 @@ function poseLancer(roll: number, sl: number): void {
     participants: [{ ...row, result: { roll, target: row.target!, sl: drFixe(sl), success: evaluateTest(roll, cibleDuTest(row.target!)).success } }],
   };
   banc.setState({ pendingCascade: { ...pc, participants, cursor: idx } });
-  get().jetValider('cascade');
+  avanceEtapeCascade(get);
 }
 
 /** Pose la pièce de monnaie qui désigne le premier lanceur sur sa face `face`. */
@@ -397,11 +397,8 @@ describe('Les boules — la MEILLEURE boule décide, plafonnée à 6 DR (l.57)',
       const board = sequenceBoardOf(get);
       expect(board?.camps, 'le tableau de marque dit les deux camps').toHaveLength(2);
       const cur = courant();
-      if (cur?.kind === 'taverneLancer') {
-        vus.push(board!.camps[0].score);
-        for (const row of cur.participants ?? []) if (row.interactive !== false && !row.result) get().jetLancer('cascadeEnBande', row.id);
-      }
-      get().jetValider('cascade');
+      if (cur?.kind === 'taverneLancer') vus.push(board!.camps[0].score);
+      avanceEtapeCascade(get);
       await tick();
     }
     const res = get().tavernGames!.result!;

@@ -65,8 +65,7 @@ export function formatSpellTarget(t2: SpellTarget): string {
   }
 }
 
-/** Unité d'horloge, au SINGULIER ou au PLURIEL — fonction, jamais carte de module : une carte figée à
- *  l'évaluation ne suivrait pas `setLocale` (dette nommée, `src/i18n/index.ts`). */
+/** Unité d'horloge, au SINGULIER ou au PLURIEL. */
 function clockUnit(unit: Extract<SpellDuration, { kind: 'clock' }>['unite'], plural: boolean): string {
   if (unit === 'minutes') return plural ? t('spellFmt.minutes') : t('spellFmt.minute');
   if (unit === 'hours') return plural ? t('spellFmt.heures') : t('spellFmt.heure');
