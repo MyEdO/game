@@ -1,6 +1,6 @@
 /** Tests de scène hors combat : Test simple, Test étendu (LDB 12), enfoncer une porte (EDO Appendice 2). */
 import { itemCapability } from '../engine/capabilities';
-import { elanDe } from '../engine/elan';
+import { elanAuPlafond, gainDeLaCompetence } from '../engine/skillCombatApps';
 import { entreeDeCompte, type EntreeDuJournal } from '../engine/journal';
 import { entreeDeFait, faitDObjet } from '../engine/faits';
 import { objetTenu } from '../engine/items/gabarit';
@@ -230,7 +230,7 @@ export const TABLES = {
       const battle = gain ? get().battle : null;
       if (gain && battle) {
         const c = inBattleId(battle, gain.combatantId);
-        if (c && issue.reussi && elanDe(c) < gain.cap) campGain(get, c, 1, 'contenu');
+        if (c && issue.reussi && !elanAuPlafond(c, gain.cap, get().catalogue)) campGain(get, c, gainDeLaCompetence(result.sl, get().catalogue), 'contenu');
         const b = markActed(get, set);
         set({ battle: { ...b, action: null, log: c ? prolonger(get(), b.log, [evDuGeste('information', { id: c.id, nom: nomDe(c) }, { verbe: 'joue', entite: { kind: 'action', id: 'avantage' } })]) : b.log } });
       }

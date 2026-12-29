@@ -132,7 +132,7 @@ describe('recrues du relais', () => {
     const tenue = (uid?: string) => membre().items?.find((i) => i.uid === uid);
     const melee = () => membre().loadouts!.find((l) => tenue(l.main)?.kind === 'melee')!;
     expect(tenue(melee().main)).toMatchObject({ spec: 'Hache', shape: { id: 'hache' } });
-    expect(tenue(melee().secondaire)?.trappingId).toBe('dague');
+    expect(melee().secondaire).toBeUndefined();
     h.c.xp = 1000;
     expect(acheter(e, h.c.id, { genre: 'talent', ref: { id: 'maniement-de-deux-armes' } })).toBeNull();
     expect(tenue(melee().main)).toMatchObject({ spec: 'Hache', shape: { id: 'hache' } });

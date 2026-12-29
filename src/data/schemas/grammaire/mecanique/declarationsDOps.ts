@@ -54,7 +54,6 @@ import { departDuContactSchema } from '../contacts';
 import { relationSchema } from '../faction';
 import { champsDeCible, cibleUnique, CIBLE_UNIQUE, META_DE_CIBLE } from '../cibleDesignee';
 import { idDeRegionSchema, refDeLieuSchema } from '../lieu';
-import { gabaritAppliqueSchema } from '../gabaritDeCreature';
 import { listeSansCle } from '../liste-sans-cle';
 import { verrouSchema } from '../arete';
 import { marquerProduit } from '../interne/produits';
@@ -1531,7 +1530,7 @@ export const DECLARATIONS_D_OPS = {
    *  nommée, ses hommes sous leurs gabarits. EDOC 08 l.227 ; DSLF 113 l.27, l.36-37 */
   embuscadeDeRoute: nommerChamps(z.strictObject({
     op: z.literal('embuscadeDeRoute'), surpris: z.boolean(),
-    bande: z.array(ref('creature', { count: nommerNoeud(formulaSchema, { nom: 'effectif' }), gabarits: nommerNoeud(listeSansCle(z.array(gabaritAppliqueSchema).min(1)).optional(), { nom: 'gabarits' }) })).min(1).optional(),
+    bande: listeSansCle(z.array(ref('creature', { count: nommerNoeud(z.lazy(() => formulaSchema), { nom: 'effectif' }), gabarits: nommerNoeud(listeSansCle(z.array(ref('gabaritDeCreature')).min(1)).optional(), { nom: 'gabarits' }) })).min(1)).optional(),
   }), { op: { label: "opération" }, surpris: { label: "groupe surpris" }, bande: { label: "bande", hint: "Vide : ceux que tirent les dangers de la route" } }),
   /** Le lieu fragile où se tient le héros visé est mis en jeu par `acte` (`risquerLeLieu`), son score d'abord relevé de `plus`.
    *  LSS 35 l.65 ; LSS 38 l.98-118 */

@@ -20,7 +20,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { joursParSemaine } from '../engine/clock';
-import { activitesDuSite, siteEnVue, visiterLeSite } from './sites';
+import { avecLaPosition } from './compagnies';
+import { activitesDuSite, refusDeFouillerLeSite, siteEnVue, visiterLeSite } from './sites';
 import { COND } from '../engine/conditions';
 import { garanti } from '../lib/garanti';
 import { premierTour } from './tourDeCampagne/reglage';
@@ -103,6 +104,18 @@ describe('le jour d’une visite de site (Lustria 84 l.50 ; MyEdO/game#7129)', (
     });
     expect(premiere.slice(0, 2)).toEqual([FOUILLE, VAGUES[1].difficulte]);
     expect(new Set(toutes)).toEqual(new Set([FOUILLE]));
+  });
+
+  it('un passage montré avant l’entrée lève la première vague de la visite du groupe, et elle seule (MyEdO/game#7967)', () => {
+    const b = ouvrirLeBanc({ etat: { party: [{ ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 }), id: 'h1' }], flags: {}, worldMap: carteAuSite({ rangee: RUINEE }) } });
+    b.setState((s) => avecLaPosition(s, { lieu: RUINES }));
+    b.actions.franchirLaGarde(VAGUES[0].id);
+    expect(b.getState().sitesVisites[RUINES]).toEqual({ lieu: RUINES, rangee: RUINEE, surPiste: false, closes: [], vaincues: [VAGUES[0].id] });
+    b.actions.entrerAuSite();
+    expect(refusDeFouillerLeSite(b.getState(), 'h1', FOUILLES.aTestRepetable)).toBeNull();
+    b.actions.fouillerLeSite('h1', FOUILLES.aTestRepetable);
+    draineCascade(b.getState, 10, () => 2);
+    expect(siteEnVue(b.getState())?.fouilles[0]?.activite).toBe(VAGUES[1].id);
   });
 
   it('la compagnie fouille jour après jour, sa vague monte, et la défense manquée coûte son jour : elle se retente le lendemain (MyEdO/game#7616)', () => {

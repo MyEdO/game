@@ -57,7 +57,7 @@ function deroule(main: boolean, pilote = main): Issue {
     const s = g();
     if (!s.battle || s.battle.over) return { issue: 'fin', fenetresTirRapide };
     const pd = defenseEnCours(s);
-    if (pd && pd.suite.mode === 'machine' && pd.suite.coup.enchainement?.mode === 'tirRapide') fenetresTirRapide++;
+    if (pd && s.battle.tirsRapides) fenetresTirRapide++;
     if (s.pendingRoundStart) { g().fenetreValider('debutDuRound'); continue; }
     if (main) {
       const surDef = !s.pendingCascade || s.pendingCascade.participants[s.pendingCascade.cursor]?.kind === 'jetDeDefense';

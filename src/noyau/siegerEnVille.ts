@@ -45,6 +45,7 @@ import { offreDesOptions, optionPrise, ouiOuNon } from './noeudDeChoix';
 import { conditionsTenues } from './soldeDuJet';
 import { jetSansPorteur } from './testSansFenetre';
 import {
+  affairesAProposer,
   deliberationDe,
   ecrireLaVille,
   gouvernementEnPlace,
@@ -111,7 +112,7 @@ export function refusDePeser(s: VilleEnJeu, id: IdDeCompagnie, herosId: string, 
   const tenue = voix === SEIGNEUR ? !joue.seigneur || tenueParLaPartie(s, la.lieu) : !la.g.sieges.some((x) => x.id === voix) || !joue.sieges.some((x) => x.id === voix);
   if (tenue) return { motif: 'voixSansPrise' };
   if ((voix === SEIGNEUR ? d.duSeigneur : d.positions[voix]) === issue) return { motif: 'voixAcquise' };
-  const { tentatives, percees } = villeDe(s, la.lieu, la.g);
+  const { tentatives, percees } = villeDe(s, la.lieu);
   const percee = facon === 'subornation' ? percees?.[voix] : undefined;
   if (percee && !sAchete(percee.integrite, catalogueDu(s))) return { motif: 'voixIncorruptible' };
   if (percee?.revenu !== undefined) return null;
@@ -122,7 +123,7 @@ export function refusDePeser(s: VilleEnJeu, id: IdDeCompagnie, herosId: string, 
  *  partie, ni hostiles, et combien de `personnes` il faut en gagner ; les moins lasses d'abord, puis celles que l'issue contrarie le moins. PUR. LDB 09 l.91 */
 export function auditoireDe(s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement, d: Deliberation, issue: string): { id: string; lassitude: number; penche: string | undefined; personnes: number }[] {
   const { sieges, seigneur } = gouvernementJoue(s, lieu, g);
-  const { tentatives = {} } = villeDe(s, lieu, g);
+  const { tentatives = {} } = villeDe(s, lieu);
   const visee = garanti(d.issues.find((i) => i.id === issue), issue, 'issue défendue');
   return [
     ...(seigneur && !seigneur.absent && seigneur.seuil === undefined && !tenueParLaPartie(s, lieu) ? [{ id: SEIGNEUR, personnes: 1, penchants: seigneur.penchants, penche: d.duSeigneur ?? issuePreferee(seigneur.penchants, d.issues) }] : []),
@@ -165,7 +166,7 @@ export function refusDeBriguer(s: VilleEnJeu, id: IdDeCompagnie, herosId: string
   const vise = la.g.sieges.find((x) => x.id === siege);
   if (siegeDuHeros(s, la.lieu, herosId) !== undefined) return { motif: 'dejaAuConseil' };
   if (!vise || placesLibres(s, la.lieu, vise) <= 0) return { motif: 'siegeFerme' };
-  const { scrutins = {} } = villeDe(s, la.lieu, la.g);
+  const { scrutins = {} } = villeDe(s, la.lieu);
   if (scrutins[siege] || Object.values(scrutins).some((x) => x.candidat.id === herosId)) return { motif: 'electionOuverte' };
   const { ouvertA } = vise;
   const classe = entreeDe('careers', la.heros.career, catalogueDu(s))?.class.id;
@@ -180,15 +181,15 @@ export function refusDeProposer(s: VilleEnJeu, id: IdDeCompagnie, herosId: strin
   if ('refus' in la) return la.refus;
   const seigneur = tenueParLaPartie(s, la.lieu, id);
   if (!seigneur && siegeDuHeros(s, la.lieu, herosId) === undefined) return { motif: 'sansVoixAuConseil' };
-  const visee = entreeDe('affairesDeVille', affaire, catalogueDu(s));
-  const { affaires, proposition = -Infinity } = villeDe(s, la.lieu, la.g);
-  if (!visee || visee.when || affaires?.[affaire] || !visee.issues.some((i) => i.id === issue)) return { motif: 'sansAffaire' };
+  const visee = affairesAProposer(s).find((a) => a.id === affaire);
+  const { affaires, proposition = -Infinity } = villeDe(s, la.lieu);
+  if (!visee || affaires?.[affaire] || !visee.issues.some((i) => i.id === issue)) return { motif: 'sansAffaire' };
   return !seigneur && s.gameTime < proposition + DELAI_ENTRE_PROPOSITIONS * MINUTES_PER_DAY ? { motif: 'propositionRecente' } : null;
 }
 
 /** Écrit la position `issue` de la voix `voix` à la délibération `cle` du lieu `lieu`. */
-function direLaVoix(get: Get, set: Set, lieu: IdDeLieu, g: Gouvernement, cle: string, voix: string, issue: string): void {
-  ecrireLaVille(get, set, lieu, g, (v) => {
+function direLaVoix(get: Get, set: Set, lieu: IdDeLieu, cle: string, voix: string, issue: string): void {
+  ecrireLaVille(get, set, lieu, (v) => {
     const avec = <D extends { readonly dites?: Readonly<Record<string, string>> }>(d: D): D => ({ ...d, dites: { ...d.dites, [voix]: issue } });
     const siege = siegeDeLElection(cle);
     const affaire = v.affaires?.[cle], scrutin = siege === undefined ? undefined : v.scrutins?.[siege];
@@ -235,7 +236,7 @@ export function etapeDeLaVoix(s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement, he
   const cat = catalogueDu(s);
   const { deliberation, voix, issue, facon } = p;
   const { salle, test, face } = rencontre(s, lieu, g, p);
-  const lassitude = !FACONS_QUI_LASSENT.includes(facon) ? 0 : (voix === null ? salle[0]?.lassitude : villeDe(s, lieu, g).tentatives?.[voix]) ?? 0;
+  const lassitude = !FACONS_QUI_LASSENT.includes(facon) ? 0 : (voix === null ? salle[0]?.lassitude : villeDe(s, lieu).tentatives?.[voix]) ?? 0;
   const { mods, modsDR, sources } = lignesDuStatut(s, { lieu }, heros, { ...face, monde: undefined, reaction }, cat);
   return garanti(monoStep({
     id: `voix-${lieu}-${voix ?? facon}`, kind: 'voix', label: nomDeLaVoix(g, voix), actor: heros, difficulty: easeDifficulty(test.difficulty, -lassitude),
@@ -261,7 +262,7 @@ function tenterDeConvaincre(get: Get, set: Set, la: Extract<AuConseil, { lieu: u
   const { lieu, g, heros } = la;
   if (p.facon === 'subornation') {
     const talent = dispenseAuConseil(s, heros, p.facon);
-    const dit = villeDe(s, lieu, g).percees?.[p.voix]?.revenu !== undefined;
+    const dit = villeDe(s, lieu).percees?.[p.voix]?.revenu !== undefined;
     if (talent && !dit) s.ecrireAuJournal([entreeDeSansObjet(nomDe(heros), { motif: 'dispenseDuTest', talent })]);
     if (talent || dit) return percerLaVoix(get, set, { ...la, ...p }, true);
   }
@@ -301,34 +302,34 @@ export function creerActionsDuConseil(get: Get, set: Set) {
       const s = get();
       const refus = refusDeVoter(s, compagnie, herosPlaceId, deliberation, issue);
       if (refus) return void refuserGeste(get, set, refus);
-      const { lieu, g } = auConseil(s, compagnie, herosPlaceId) as Extract<AuConseil, { lieu: unknown }>;
-      direLaVoix(get, set, lieu, g, deliberation, tenueParLaPartie(s, lieu, compagnie) ? SEIGNEUR : herosPlaceId, issue);
+      const { lieu } = auConseil(s, compagnie, herosPlaceId) as Extract<AuConseil, { lieu: unknown }>;
+      direLaVoix(get, set, lieu, deliberation, tenueParLaPartie(s, lieu, compagnie) ? SEIGNEUR : herosPlaceId, issue);
     },
     briguerUnSiege: (compagnie: IdDeCompagnie, herosPlaceId: IdDeHerosPlace, placeVisee: IdDeSiege) => {
       const s = get();
       const refus = refusDeBriguer(s, compagnie, herosPlaceId, placeVisee);
       if (refus) return void refuserGeste(get, set, refus);
-      const { lieu, g } = auConseil(s, compagnie, herosPlaceId) as Extract<AuConseil, { lieu: unknown }>;
-      ouvrirLeScrutin(get, set, lieu, g, placeVisee, herosPlaceId);
+      const { lieu } = auConseil(s, compagnie, herosPlaceId) as Extract<AuConseil, { lieu: unknown }>;
+      ouvrirLeScrutin(get, set, lieu, placeVisee, herosPlaceId);
     },
     proposerUneAffaire: (compagnie: IdDeCompagnie, herosPlaceId: IdDeHerosPlace, affaire: IdDAffaireDeVille, issue: IdDIssue) => {
       const s = get();
       const refus = refusDeProposer(s, compagnie, herosPlaceId, affaire, issue);
       if (refus) return void refuserGeste(get, set, refus);
-      const { lieu, g } = auConseil(s, compagnie, herosPlaceId) as Extract<AuConseil, { lieu: unknown }>;
+      const { lieu } = auConseil(s, compagnie, herosPlaceId) as Extract<AuConseil, { lieu: unknown }>;
       const { delai } = garanti(entreeDe('affairesDeVille', affaire, catalogueDu(s)), affaire, 'affaire proposée');
-      ecrireLaVille(get, set, lieu, g, (v) => ({ ...v, proposition: s.gameTime, affaires: { ...v.affaires, [affaire]: { echeance: s.gameTime + delai * MINUTES_PER_DAY, dites: { [tenueParLaPartie(s, lieu, compagnie) ? SEIGNEUR : herosPlaceId]: issue } } } }));
+      ecrireLaVille(get, set, lieu, (v) => ({ ...v, proposition: s.gameTime, affaires: { ...v.affaires, [affaire]: { echeance: s.gameTime + delai * MINUTES_PER_DAY, dites: { [tenueParLaPartie(s, lieu, compagnie) ? SEIGNEUR : herosPlaceId]: issue } } } }));
     },
   } satisfies FabriqueDuNoyau;
 }
 
 /** Ouvre l'élection au siège `siege` du lieu `lieu`, le héros `heros` pour candidat. */
-const ouvrirLeScrutin = (get: Get, set: Set, lieu: IdDeLieu, g: Gouvernement, siege: string, heros: string): void =>
-  ecrireLaVille(get, set, lieu, g, (v) => ({ ...v, scrutins: { ...v.scrutins, [siege]: { echeance: get().gameTime + DELAI_D_UNE_ELECTION * MINUTES_PER_DAY, candidat: { id: heros } } } }));
+const ouvrirLeScrutin = (get: Get, set: Set, lieu: IdDeLieu, siege: string, heros: string): void =>
+  ecrireLaVille(get, set, lieu, (v) => ({ ...v, scrutins: { ...v.scrutins, [siege]: { echeance: get().gameTime + DELAI_D_UNE_ELECTION * MINUTES_PER_DAY, candidat: { id: heros } } } }));
 
 /** Les voix `voix` essuient une tentative de plus ; `hostiles` : elles n'écoutent plus. EERC 100 l.63 */
-const lasser = (get: Get, set: Set, lieu: IdDeLieu, g: Gouvernement, voix: readonly string[], hostiles = false): void =>
-  ecrireLaVille(get, set, lieu, g, (v) => ({ ...v, tentatives: { ...v.tentatives,
+const lasser = (get: Get, set: Set, lieu: IdDeLieu, voix: readonly string[], hostiles = false): void =>
+  ecrireLaVille(get, set, lieu, (v) => ({ ...v, tentatives: { ...v.tentatives,
     ...tableTotale(voix, (x) => hostiles ? TENTATIVES_AVANT_L_HOSTILITE : Math.min(TENTATIVES_AVANT_L_HOSTILITE, (v.tentatives?.[x] ?? 0) + 1)) } }));
 
 /** Un héros devant la voix `voix`, absente devant toute la salle, et ce qu'il y défend. */
@@ -359,30 +360,30 @@ function gagnerLaVoix(get: Get, set: Set, step: CascadeStep): void {
     const salle = d ? auditoireDe(get(), lieu, g, d, issue) : [];
     const jete = estJete(jet) ? jet : undefined;
     const maladroit = jete !== undefined && !evaluateTest(jete.roll, cibleBrute(jete), undefined, undefined, catalogue).success && palierDuJet(jete.sl, jete.roll, catalogue) === 'stupefiant';
-    lasser(get, set, lieu, g, salle.map((x) => x.id), maladroit);
+    lasser(get, set, lieu, salle.map((x) => x.id), maladroit);
     let gagnees = jet.success && jete ? auditoireGagne(heros, oppositionDeLEtape(step, jete)?.netSL ?? jete.sl, catalogue) : 0;
     for (const { id, personnes } of salle) {
       if (personnes > gagnees) continue;
       gagnees -= personnes;
-      direLaVoix(get, set, lieu, g, deliberation, id, issue);
+      direLaVoix(get, set, lieu, deliberation, id, issue);
     }
     return;
   }
   if (step.meta?.facon === 'subornation') {
     if (jet.success) percerLaVoix(get, set, { ...la, voix }, jet.sl >= 1);
-    else if (jet.sl <= -1) lasser(get, set, lieu, g, [voix]);
+    else if (jet.sl <= -1) lasser(get, set, lieu, [voix]);
     return;
   }
   const mensonge = step.meta?.facon === 'mensonge';
-  if (!mensonge || !jet.success) lasser(get, set, lieu, g, [voix], mensonge);
-  if (jet.success) direLaVoix(get, set, lieu, g, deliberation, voix, issue);
+  if (!mensonge || !jet.success) lasser(get, set, lieu, [voix], mensonge);
+  if (jet.success) direLaVoix(get, set, lieu, deliberation, voix, issue);
 }
 
 type FaceAUneVoix = Approche & { voix: string };
 
 /** Le prix de la voix percée que `la` approche, celui de la majorité d'un siège à plusieurs, tel que son héros le négocie ; `null` : elle ne l'a pas dit. PUR. LDB 09 l.541 ; DSLF 096 l.7-18 */
 export function prixDeLaVoix(s: VilleEnJeu, { lieu, g, deliberation, issue, heros, voix }: FaceAUneVoix): PrixResolu | null {
-  const { integrite, revenu } = villeDe(s, lieu, g).percees?.[voix] ?? {};
+  const { integrite, revenu } = villeDe(s, lieu).percees?.[voix] ?? {};
   if (integrite === undefined || revenu === undefined) return null;
   const visee = deliberationDe(s, lieu, g, deliberation)?.issues.find((i) => i.id === issue);
   const siege = gouvernementJoue(s, lieu, g).sieges.find((x) => x.id === voix);
@@ -396,7 +397,7 @@ export function prixDeLaVoix(s: VilleEnJeu, { lieu, g, deliberation, issue, hero
 function percerLaVoix(get: Get, set: Set, la: FaceAUneVoix, prixDit: boolean): void {
   const s = get(), cat = catalogueDu(s);
   const { lieu, g, heros, voix, deliberation, issue } = la;
-  const percee = villeDe(s, lieu, g).percees?.[voix];
+  const percee = villeDe(s, lieu).percees?.[voix];
   if (percee && (!prixDit || !sAchete(percee.integrite, cat))) return;
   if (percee?.revenu !== undefined) return offrirLePrix(get, set, la);
   const { tier, standing } = statutDeLaVoix(voix);
@@ -415,7 +416,7 @@ function percerLaVoix(get: Get, set: Set, la: FaceAUneVoix, prixDit: boolean): v
 function apprendreDeLaVoix(get: Get, set: Set, la: FaceAUneVoix, prixDit: boolean, total: number): void {
   const cat = catalogueDu(get());
   const { tier, standing } = statutDeLaVoix(la.voix);
-  ecrireLaVille(get, set, la.lieu, la.g, (v) => {
+  ecrireLaVille(get, set, la.lieu, (v) => {
     const percee = v.percees?.[la.voix];
     const apprise = percee ? { ...percee, revenu: toBrass(enPieces(gainDeStatut(tier, standing).unite, total)) }
       : { integrite: garanti(findTableEntry(findEffectTableById(INTEGRITE, cat).entries, total).id, INTEGRITE, 'id de rangée') };
@@ -445,33 +446,33 @@ function acheterLaVoix(get: Get, set: Set, step: CascadeStep): void {
   if (!la || !prix) return;
   const refus = payerLePrix(get, set, prix, { libelle: t('ville.potDeVin.source') });
   if (refus) return void refuserGeste(get, set, refus);
-  direLaVoix(get, set, la.lieu, la.g, la.deliberation, garanti(la.voix, step.id, 'voix achetée'), la.issue);
+  direLaVoix(get, set, la.lieu, la.deliberation, garanti(la.voix, step.id, 'voix achetée'), la.issue);
 }
 
 /** Les sièges des héros d'une ville au terme d'un tour, avant ses délibérations : un héros mort ou sorti de la partie perd le sien, son
  *  élection avec ; quand la rue se soulève (`HUMEUR_QUI_DESTITUE`), un élu remet le sien en jeu ; et chaque voix se lasse d'une
  *  tentative de moins. Valeurs maison. EERC 100 l.63 ; EERC 108 l.17-23 */
-export function tenirLesSieges(get: Get, set: Set, lieu: IdDeLieu, g: Gouvernement): void {
+export function tenirLesSieges(get: Get, set: Set, lieu: IdDeLieu): void {
   const s = get();
   const la = (id: string) => {
     const place = placeDuHeros(s, id);
     return place !== undefined && !place.heros.dead;
   };
   const soulevee = jaugesDuPorteur('lieu', catalogueDu(s)).some((j) => (s.postesDesLieux[lieu]?.jauges?.[j.id]?.score ?? j.base) <= HUMEUR_QUI_DESTITUE);
-  const { tenus = {}, scrutins = {}, tentatives = {} } = villeDe(s, lieu, g);
+  const { tenus = {}, scrutins = {}, tentatives = {} } = villeDe(s, lieu);
   const restent = Object.fromEntries(Object.entries(tenus).map(([k, l]) => [k, l.filter((h) => la(h.id))] as const).filter(([, l]) => l.length > 0));
   const ouverts = Object.fromEntries(Object.entries(scrutins).filter(([, x]) => la(x.candidat.id)));
   const lasses = Object.fromEntries(Object.entries(tentatives).map(([k, n]) => [k, n - 1] as const).filter(([, n]) => n > 0));
-  if (s.villes[lieu]) ecrireLaVille(get, set, lieu, g, ({ tenus: _t, scrutins: _s, tentatives: _n, ...v }: EtatDeVille) => ({
+  if (s.villes[lieu]) ecrireLaVille(get, set, lieu, ({ tenus: _t, scrutins: _s, tentatives: _n, ...v }: EtatDeVille) => ({
     ...v, ...(Object.keys(restent).length ? { tenus: restent } : {}), ...(Object.keys(ouverts).length ? { scrutins: ouverts } : {}), ...(Object.keys(lasses).length ? { tentatives: lasses } : {}),
   }));
-  if (soulevee) for (const [siege, [premier]] of Object.entries(restent)) if (!ouverts[siege]) ouvrirLeScrutin(get, set, lieu, g, siege, premier.id);
+  if (soulevee) for (const [siege, [premier]] of Object.entries(restent)) if (!ouverts[siege]) ouvrirLeScrutin(get, set, lieu, siege, premier.id);
 }
 
 /** Le résultat de l'élection au siège `siege` : élu, le candidat y siège ; écarté, il n'y siège pas, ou plus. Fait `siege-de-ville`. */
 export function pourvoirLeSiege(get: Get, set: Set, lieu: IdDeLieu, g: Gouvernement, siege: string, candidat: string, elu: boolean): void {
   const s = get();
-  ecrireLaVille(get, set, lieu, g, ({ scrutins: { [siege]: _clos, ...scrutins } = {}, tenus: { [siege]: assis = [], ...tenus } = {}, ...v }) => {
+  ecrireLaVille(get, set, lieu, ({ scrutins: { [siege]: _clos, ...scrutins } = {}, tenus: { [siege]: assis = [], ...tenus } = {}, ...v }) => {
     const autres = assis.filter((h) => h.id !== candidat);
     const apres = elu ? [...autres, { id: candidat }] : autres;
     const sieges = apres.length ? { ...tenus, [siege]: apres } : tenus;

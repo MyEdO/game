@@ -354,7 +354,7 @@
         "id": "chambre-commune-rien",
         "min": 11,
         "max": 100,
-        "label": "Rien de plus",
+        "label": "Aucun voleur",
         "ops": []
       }
     ]
@@ -6340,7 +6340,7 @@
         "enGeole": {
           "consequence": {
             "kind": "choix",
-            "invite": "Accepter l’aide d’un protecteur qui te fait sortir",
+            "invite": "Accepter l’aide d’un protecteur qui vous fait sortir",
             "options": [
               {
                 "id": "oui",
@@ -8130,7 +8130,7 @@
         "enGeole": {
           "consequence": {
             "kind": "choix",
-            "invite": "Accepter l’aide d’un protecteur qui te fait sortir",
+            "invite": "Accepter l’aide d’un protecteur qui vous fait sortir",
             "options": [
               {
                 "id": "oui",
@@ -12784,7 +12784,7 @@
           },
           "echec": {
             "kind": "choix",
-            "invite": "Le prédateur bondit. Que lui laisses-tu ?",
+            "invite": "Le prédateur bondit. Que lui laissez-vous ?",
             "options": [
               {
                 "id": "encaisser",
@@ -12809,7 +12809,7 @@
               },
               {
                 "id": "laisser-son-bien",
-                "label": "Ton bien le plus précieux",
+                "label": "Votre bien le plus précieux",
                 "flow": {
                   "kind": "effet",
                   "effet": {
@@ -12897,7 +12897,7 @@
           },
           "echec": {
             "kind": "choix",
-            "invite": "Le courant t’entraîne. Avaler de l’eau plutôt que de lâcher ton bien le plus précieux ?",
+            "invite": "Le courant vous entraîne. Que faites-vous de votre bien le plus précieux ?",
             "options": [
               {
                 "id": "oui",
@@ -13508,7 +13508,45 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "characteristic": "initiative",
+            "difficulty": "intermediaire",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-greement-arrache",
+                "entryId": "greement-arrache",
+                "entryCategory": "effectTableRows"
+              }
+            },
+            "contexte": "rencontreDExpedition"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": 5,
+                  "ignoreTB": false,
+                  "ignoreAP": false,
+                  "min": 1,
+                  "localisationAuHasard": true
+                }
+              ]
+            }
+          }
+        }
       },
       {
         "min": 2,
@@ -13529,7 +13567,8 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "maison": "Le bateau, ses avirons et sa voile sont au passeur : ce qui les abîme ne coûte rien à qui a payé son passage. MyEdO/game#7967"
       },
       {
         "min": 3,
@@ -13551,7 +13590,8 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "maison": "Le bateau, ses avirons et sa voile sont au passeur : ce qui les abîme ne coûte rien à qui a payé son passage. MyEdO/game#7967"
       },
       {
         "min": 4,
@@ -13573,7 +13613,69 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "ramer"
+            },
+            "difficulty": "intermediaire",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-hauts-fonds-traitres",
+                "entryId": "hauts-fonds-traitres",
+                "entryCategory": "effectTableRows"
+              }
+            },
+            "contexte": "rencontreDExpedition"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "intermediaire",
+              "chacun": "pourSoi",
+              "stake": {
+                "key": {
+                  "dataset": "voyage",
+                  "kind": "etape-rencontre-barque-echouee",
+                  "entryId": "hauts-fonds-traitres",
+                  "entryCategory": "effectTableRows"
+                }
+              },
+              "contexte": "rencontreDExpedition"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "extenue"
+                    },
+                    "value": 1
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "maison": "Le bateau, ses avirons et sa voile sont au passeur : ce qui les abîme ne coûte rien à qui a payé son passage. MyEdO/game#7967"
       },
       {
         "min": 5,
@@ -13594,7 +13696,8 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "maison": "Le bateau, ses avirons et sa voile sont au passeur : ce qui les abîme ne coûte rien à qui a payé son passage. MyEdO/game#7967"
       },
       {
         "min": 6,
@@ -13616,7 +13719,47 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "esquive"
+            },
+            "difficulty": "intermediaire",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-bome-folle",
+                "entryId": "bome-folle",
+                "entryCategory": "effectTableRows"
+              }
+            },
+            "contexte": "rencontreDExpedition"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": 5,
+                  "ignoreTB": false,
+                  "ignoreAP": false,
+                  "min": 1,
+                  "localisationAuHasard": true
+                }
+              ]
+            }
+          }
+        }
       },
       {
         "min": 7,
@@ -13637,7 +13780,8 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "maison": "Le bateau, ses avirons et sa voile sont au passeur : ce qui les abîme ne coûte rien à qui a payé son passage. MyEdO/game#7967"
       },
       {
         "min": 9,
@@ -13658,7 +13802,46 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "ramer"
+            },
+            "difficulty": "intermediaire",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-vent-contraire",
+                "entryId": "vent-contraire",
+                "entryCategory": "effectTableRows"
+              }
+            },
+            "contexte": "rencontreDExpedition"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "extenue"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
       }
     ]
   },
@@ -13784,7 +13967,7 @@
           },
           "sinon": {
             "kind": "choix",
-            "invite": "Ton créancier accepte de passer l’éponge si ton prochain intérêt est triplé. Acceptes-tu, plutôt que de lui devoir une Faveur Mineure ?",
+            "invite": "Votre créancier accepte de passer l’éponge si votre prochain intérêt est triplé. Acceptez-vous, plutôt que de lui devoir une Faveur Mineure ?",
             "options": [
               {
                 "id": "oui",
@@ -13854,7 +14037,7 @@
           },
           "sinon": {
             "kind": "choix",
-            "invite": "Ton créancier envoie ses agents saisir ton bien le plus précieux. Les laisses-tu faire, plutôt que de lui devoir une Faveur Majeure ?",
+            "invite": "Votre créancier envoie ses agents saisir votre bien le plus précieux. Les laissez-vous faire, plutôt que de lui devoir une Faveur Majeure ?",
             "options": [
               {
                 "id": "oui",
@@ -13924,7 +14107,7 @@
           },
           "sinon": {
             "kind": "choix",
-            "invite": "Ton créancier fait de toi un exemple et saisit ton Entreprise. La lui abandonnes-tu, plutôt que de lui devoir une Faveur Importante ?",
+            "invite": "Votre créancier fait de vous un exemple et saisit votre Entreprise. La lui abandonnez-vous, plutôt que de lui devoir une Faveur Importante ?",
             "options": [
               {
                 "id": "oui",
@@ -29016,7 +29199,7 @@
         "id": "chariot-renverse",
         "min": 1,
         "max": 1,
-        "label": "Un chariot se renverse",
+        "label": "Le passage se bouche",
         "ops": [],
         "obstacle": {
           "voies": [
@@ -29037,7 +29220,7 @@
         "id": "garde-curieux",
         "min": 2,
         "max": 2,
-        "label": "Un garde trop curieux",
+        "label": "Quelqu’un se met en travers",
         "ops": [],
         "obstacle": {
           "voies": [
@@ -29079,7 +29262,7 @@
         "id": "sur-le-passage",
         "min": 4,
         "max": 4,
-        "label": "Un importun ou une bête affolée",
+        "label": "Une bête affolée",
         "ops": [],
         "obstacle": {
           "voies": [
@@ -29100,7 +29283,7 @@
         "id": "bourbier-ou-foule",
         "min": 5,
         "max": 5,
-        "label": "Un bourbier ou une foule",
+        "label": "Un bourbier",
         "ops": [],
         "obstacle": {
           "voies": [
@@ -29161,7 +29344,7 @@
         "id": "sombre-couvert",
         "min": 7,
         "max": 7,
-        "label": "Une ruelle sombre ou un fourré",
+        "label": "Une cachette dans l’ombre",
         "ops": [],
         "obstacle": {
           "voies": [
@@ -64734,7 +64917,12 @@
         "max": 2,
         "id": "butin-rien",
         "label": "Rien",
-        "ops": []
+        "ops": [],
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 121,
+          "note": "DSLF 114 l.66-67"
+        }
       },
       {
         "min": 3,
@@ -64756,6 +64944,11 @@
               }
             ]
           }
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 121,
+          "note": "DSLF 114 l.68"
         }
       },
       {
@@ -64788,6 +64981,11 @@
               }
             ]
           }
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 121,
+          "note": "DSLF 114 l.69"
         }
       },
       {
@@ -64820,6 +65018,11 @@
               }
             ]
           }
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 121,
+          "note": "DSLF 114 l.70-71"
         }
       },
       {
@@ -64827,7 +65030,12 @@
         "max": 7,
         "id": "butin-rouille",
         "label": "Armes rouillées, sans valeur",
-        "ops": []
+        "ops": [],
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 121,
+          "note": "DSLF 114 l.72"
+        }
       },
       {
         "min": 8,
@@ -64859,6 +65067,11 @@
               }
             ]
           }
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 121,
+          "note": "DSLF 114 l.73"
         },
         "maison": "La pièce, de 4 d’Encombrement, est comptée à son prix"
       },
@@ -64906,6 +65119,11 @@
               }
             ]
           }
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 121,
+          "note": "DSLF 114 l.74"
         }
       },
       {
@@ -64934,6 +65152,11 @@
               }
             ]
           }
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 121,
+          "note": "DSLF 114 l.75"
         },
         "maison": "Le livre donne une arme magique ou des potions, au choix du MJ : l’arme"
       }

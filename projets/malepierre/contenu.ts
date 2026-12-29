@@ -30,12 +30,16 @@ type Metier = Extract<Recrue, { carriere: unknown }>;
 const recrues = (n: number, carriere: Metier['carriere'], espece?: Metier['espece']): Recrue[] =>
   Array.from({ length: n }, () => ({ carriere, ...(espece ? { espece } : {}), budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }));
 
+/** Les recrues `liste`, l'arme simple de chacune à la forme de même rang de `formes`, reprises en boucle. */
+const armees = (liste: Recrue[], ...formes: ('epee' | 'hache' | 'masse' | 'marteau_guerre' | 'demi_lance')[]): Recrue[] =>
+  liste.map((r, i) => ('fiche' in r ? r : { ...r, apparence: { ...r.apparence, apparencesObjets: { 'arme-simple': { id: formes[i % formes.length] } } } }));
+
 /** `n` recrues de la carrière `carriere`, au service de Sigmar. */
 const deSigmar = (n: number, carriere: 'pretre-guerrier' | 'nonne'): Recrue[] => recrues(n, carriere).map((r) => ({ ...r, plan: `${carriere}-de-sigmar` }));
 
-/** `n` Sœurs de Sigmar prêtresses guerrières, en capuche au lieu du foulard de leur faction. Valeur d'adaptation
+/** Une Sœur de Sigmar prêtresse guerrière, en `tenue` au lieu de l'habit de sa faction. Valeur d'adaptation
  *  MyEdO/game#5215 */
-const encapuchonnees = (n: number): Recrue[] => deSigmar(n, 'pretre-guerrier').map((r) => ({ ...r, apparence: { tenue: 'habit-de-soeur-de-sigmar-a-capuche' } }));
+const soeurEn = (tenue: 'habit-de-matriarche-de-sigmar' | 'habit-d-augure-de-sigmar' | 'habit-de-soeur-de-sigmar-a-capuche'): Recrue[] => deSigmar(1, 'pretre-guerrier').map((r) => ({ ...r, apparence: { tenue } }));
 
 /** L'espèce des recrues que les camps et les quartiers offrent à toute bande, hors le Petit Moot. Valeur d'adaptation
  *  MyEdO/game#5215 */
@@ -89,17 +93,17 @@ const profil = (buts: NonNullable<Profil['ordres']>['buts'], liste: readonly Rec
 /** Chaque bande : les buts de l'IA qui la mène, les francs-tireurs qu'elle engage à la suite, et la liste entière de ses recrues, son chef au premier rang, longue de son
  *  `effectifMax` moins un au plus. Valeurs d'adaptation MyEdO/game#5215 */
 const TROUPES: Readonly<Record<Bande, { buts: Parameters<typeof profil>[0]; liste: readonly Recrue[]; francs: readonly Recrue[] }>> = {
-  'bande-de-mordheim': { buts: { conquerir: 1, commercer: 0.5, defendre: 0.4, explorer: 0.2 }, francs: francs('chevalier-solitaire', 'ogre-a-louer'), liste: [
+  'bande-de-mordheim': { buts: { conquerir: 1, commercer: 0.5, defendre: 0.4, explorer: 0.2 }, francs: francs('chevalier-solitaire', 'ogre-a-louer'), liste: armees([
     ...recrues(2, 'soldat'), ...recrues(1, 'spadassin'), ...recrues(1, 'arquebusier'), ...recrues(1, 'soldat', 'nains'), ...recrues(1, 'voleur', 'halflings'), ...recrues(1, 'eclaireur', 'elfes-sylvains'),
-    ...recrues(2, 'soldat'), ...recrues(2, 'spadassin'), ...recrues(2, 'arquebusier'), ...recrues(1, 'voleur')] },
-  'mercenaires-de-marienburg': { buts: { conquerir: 0.8, commercer: 0.8, servir: 0.4, explorer: 0.2 }, francs: francs('eclaireur-elfe', 'tueur-de-trolls-a-louer'), liste: [
+    ...recrues(2, 'soldat'), ...recrues(2, 'spadassin'), ...recrues(2, 'arquebusier'), ...recrues(1, 'voleur')], 'epee', 'hache', 'masse', 'epee', 'hache', 'epee', 'demi_lance') },
+  'mercenaires-de-marienburg': { buts: { conquerir: 0.8, commercer: 0.8, servir: 0.4, explorer: 0.2 }, francs: francs('eclaireur-elfe', 'tueur-de-trolls-a-louer'), liste: armees([
     ...recrues(3, 'soldat'), ...recrues(1, 'duelliste'), ...recrues(2, 'spadassin'), ...recrues(1, 'arquebusier'),
-    ...recrues(2, 'soldat'), ...recrues(1, 'duelliste'), ...recrues(2, 'spadassin'), ...recrues(2, 'arquebusier')] },
-  'soeurs-de-sigmar': { buts: { conquerir: 1, defendre: 0.5, chasser: 0.3, explorer: 0.2 }, francs: francs('gladiateur-a-louer'), liste: [
-    ...deSigmar(2, 'pretre-guerrier'), ...encapuchonnees(1), ...deSigmar(4, 'nonne'), ...deSigmar(1, 'pretre-guerrier'), ...encapuchonnees(1), ...deSigmar(5, 'nonne')] },
-  repurgateurs: { buts: { chasser: 1, conquerir: 0.3, explorer: 0.2 }, francs: francs('chevalier-solitaire'), liste: [
+    ...recrues(2, 'soldat'), ...recrues(1, 'duelliste'), ...recrues(2, 'spadassin'), ...recrues(2, 'arquebusier')], 'epee', 'demi_lance', 'demi_lance', 'epee', 'masse', 'epee', 'epee') },
+  'soeurs-de-sigmar': { buts: { conquerir: 1, defendre: 0.5, chasser: 0.3, explorer: 0.2 }, francs: francs('gladiateur-a-louer'), liste: armees([
+    ...soeurEn('habit-de-matriarche-de-sigmar'), ...deSigmar(1, 'pretre-guerrier'), ...soeurEn('habit-d-augure-de-sigmar'), ...deSigmar(4, 'nonne'), ...deSigmar(1, 'pretre-guerrier'), ...soeurEn('habit-de-soeur-de-sigmar-a-capuche'), ...deSigmar(5, 'nonne')], 'marteau_guerre', 'masse', 'marteau_guerre', 'masse') },
+  repurgateurs: { buts: { chasser: 1, conquerir: 0.3, explorer: 0.2 }, francs: francs('chevalier-solitaire'), liste: armees([
     ...recrues(2, 'repurgateur'), ...deSigmar(1, 'pretre-guerrier'), ...recrues(2, 'flagellant'), ...creatures(2, 'chien-de-chasse'),
-    ...recrues(1, 'repurgateur'), ...recrues(2, 'flagellant'), ...creatures(1, 'chien-de-chasse')] },
+    ...recrues(1, 'repurgateur'), ...recrues(2, 'flagellant'), ...creatures(1, 'chien-de-chasse')], 'epee', 'epee', 'marteau_guerre') },
   'culte-des-possedes': { buts: { conquerir: 1, commercer: 0.5, explorer: 0.2 }, francs: francs('mage-a-louer'), liste: [
     ...creatures(1, 'sorcier-du-chaos'), ...creatures(3, 'cultiste-du-chaos'), ...creatures(2, 'mutant'), ...creatures(1, 'gor'),
     ...creatures(3, 'cultiste-du-chaos'), ...creatures(2, 'mutant'), ...creatures(2, 'gor')] },

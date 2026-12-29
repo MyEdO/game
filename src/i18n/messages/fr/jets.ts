@@ -111,6 +111,7 @@ export const jets = {
   'reglage.participants': 'Participants',
   'reglage.voie': 'Test tenté',
   'reglage.cascade.avantage': 'Avantage dépensé',
+  'reglage.cascade.effort': 'Effort supplémentaire',
   'reglage.cascade.chanson': 'Chanson',
   'reglage.cascade.acte': 'Soin',
   'reglage.cascade.test': 'Test',
@@ -176,6 +177,8 @@ export const jets = {
   'valeur.repousser': 'Repousser',
   'valeur.empetrer': 'Empêtrer',
   'valeur.liberer': 'Se libérer',
+  'valeur.effort': '+{bonus} pour {n} Avantages',
+  'valeur.effort.aucun': 'Aucun',
   'valeur.etrangler': 'Étrangler',
   'valeur.dissoudre': 'Dissoudre le cuir',
   'valeur.tester': 'Test opposé de Force',
@@ -392,6 +395,10 @@ export const jets = {
   // Forme OPPOSÉE (#1294) : les DEUX jets d'une même opposition sur UNE ligne — `issue` vient des trois
   // verdicts de `resolveOpposed` et nomme le vainqueur.
   'casc.opposedTrace': '{who} ({label}) {roll}/{target} (DR {dr}) vs {who2} ({label2}) {roll2}/{target2} (DR {dr2}) — {issue}.',
+  'casc.bref': '{who} — {label} : {issue}.',
+  'casc.brefAnonyme': '{label} : {issue}.',
+  'casc.brefTest': 'Test {sujet}',
+  'casc.brefOppose': '{who} ({label}) contre {who2} ({label2}) : {issue}.',
   'casc.opposedPrevails': '{nom} l’emporte',
   'casc.opposedTie': 'égalité, rien ne se passe',
   // La précision du coup porté dans le dos d'un fuyard (LDB 15 l.63).
@@ -453,6 +460,7 @@ export const jets = {
   'opt.desengagement.esquive': 'Esquive',
   'opt.desengagement.acrobaties': 'Représentation (Acrobaties)',
   'opt.desengagement.fuir': 'Fuir',
+  'opt.desengagement.fuirDetail': 'Gagnez un bord ou un accès : de là, vous pourrez quitter le combat.',
   'opt.garderSonAction': 'Garder son Action',
   'opt.rituel.focaliser': 'Focaliser',
   'opt.rituel.incanter': 'Incanter',

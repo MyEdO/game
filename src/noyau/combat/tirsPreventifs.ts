@@ -4,7 +4,7 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import type { Combatant } from '../../engine/types';
 import { type SpellData, firedWeapon, refusDuDetourne, resolveSpell } from './arme';
 import type { DiceSpec } from '../../engine/dice';
-import type { EntreeDuJournal } from '../../engine/journal';
+import type { EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
 import { applyMiscast } from './contrecoupDuSort';
 import { optionsDuContrecoup } from './imparfaite';
 import { pushDie } from '../rollSeam';
@@ -24,20 +24,17 @@ import { canTakeAction, isOutOfAction, peutPrendrePourCible } from '../../engine
 import { cibleDegagee, distanceDeCombat, makeLosMemo, pointDeVueDe } from '../monde/lineOfSight';
 import { voileDuLieu } from '../meteoDuLieu';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import { inFiringBand, ouvrirLeTour, payerLeTirRapide } from './oups';
+import { inFiringBand, ouvrirLeTour } from './oups';
+import { jouerSousLePiloteIA } from './tourPilote';
+import { combatAdvanceBlocked } from '../combatGate';
+import { maxBy } from '../../engine/pick';
+import { dataLabel } from '../../data/schemas/dataLabel';
 import { horsDuTirEnSelle } from '../mount';
 import { motifDeSeparation } from '../monde/shipPostes';
 import { refusDeLaPiece } from '../combatManeuvers';
-import { agressionDe, enfreint, franchirLaConscience } from '../infraction';
+import { agressionDe, enfreint } from '../infraction';
 import { atteintsDuCoup } from './critique';
-import type { CoupRetenu } from '../pendings/gels';
-import { etapeDeProtection } from './protection';
-import { jouerAvantLeCoup, testerLaMain } from './attaque';
-import { coupNonParti, porterLeCoup } from './porterLeCoup';
 import { MAIN_RENDUE, jouerFlowEntier } from '../effets/marche';
-import { attackHandGate } from '../../engine/combat';
-import { EVT, bus } from '../bus';
-import type { SuiteDeCoup } from '../pendings/coup';
 import { sauterLeTour } from './tour';
 import { oublierLeTour } from './turnHooks';
 import { openRoundStartPsych } from './psychologie';
@@ -98,81 +95,76 @@ export function applyFocusInterruption(get: Get, set: SetFn, focuser: Combatant,
   enfilerAuJournal(get, set, lines, focuser.id);
 }
 
+/** Refus du Tir rapide de `tireur` sur `cible`, de son arme en main ; `voit`, sa vue du lieu. Verdict UNIQUE de
+ *  `declencherLeTirPreventif` et de la cible que l'IA lui donne (`cibleDuTirRapide`). LDB 11 l.97-103 ; LDB 13 l.114 */
+export function refusDuTirRapide(get: Get, tireur: Combatant, cible: Combatant, voit = vueDe(get, tireur)): RaisonDuRefus | null {
+  const { scene, battle, campaignNarratif, catalogue: cat } = get();
+  const combatants = garanti(battle, tireur.id, 'combat du Tir rapide').combatants;
+  const detourne = refusDuDetourne(get, tireur, cible); // LDB 09 l.219
+  if (detourne) return detourne;
+  const resoudre = objetDuNarratif(campaignNarratif, cat);
+  const arme = firedWeapon(resoudre, scene, tireur, cible, undefined, combatants, undefined, undefined, cat);
+  const separation = motifDeSeparation(combatants, tireur, cible, cat, arme.uid);
+  if (separation) return { motif: separation };
+  if (arme.type !== 'distance') return { motif: 'tirArmeDeMelee', arme: dataLabel(arme.label) };
+  const piece = refusDeLaPiece(combatants, arme.uid, cat);
+  if (piece) return piece;
+  if (!inFiringBand(resoudre, scene, tireur, cible, arme, cat)) return { motif: 'cibleHorsDePortee' };
+  if (scene && tireur.pos && cible.pos && !cibleDegagee(scene, pointDeVueDe(tireur, tireur.pos), cible, voit, cat)) return { motif: 'ligneDeVueMasquee' };
+  return horsDuTirEnSelle(get(), battle!, tireur, cible, arme, cat) ? { motif: 'horsDuTirEnSelle', arme: dataLabel(arme.label) } : null; // AA 09 l.40
+}
+
+/** La vue de `tireur` sur le lieu, mémoïsée. */
+const vueDe = (get: Get, tireur: Combatant) => makeLosMemo(garanti(get().scene, tireur.id, 'lieu du tireur'), voileDuLieu(get(), tireur), get().catalogue).clear;
+
+/** La cible que l'IA donne au Tir rapide de `tireur` : le plus proche de ceux qu'il peut viser (`refusDuTirRapide`) et que son
+ *  dieu ne protège pas (`enfreint`) ; le plus proche est un choix de code. LDB 11 l.97-103 ; LDB 40 l.25-31 */
+function cibleDuTirRapide(get: Get, tireur: Combatant): Combatant | undefined {
+  const { battle, scene, gameTime, campaignNarratif, catalogue: cat } = get();
+  const { combatants } = battle!;
+  const voit = vueDe(get, tireur);
+  const arme = (cible: Combatant) => firedWeapon(objetDuNarratif(campaignNarratif, cat), scene, tireur, cible, undefined, combatants, undefined, undefined, cat);
+  return combatants
+    .filter((c) => peutPrendrePourCible(tireur, c, cat) && !!c.pos)
+    .sort((a, b) => distanceDeCombat(scene, tireur, a, cat) - distanceDeCombat(scene, tireur, b, cat))
+    .find((c) => !refusDuTirRapide(get, tireur, c, voit) && !enfreint(tireur, atteintsDuCoup(get, tireur, c, arme(c)).map(agressionDe), gameTime, cat));
+}
+
 /**
- * Tir rapide de l'IA, `LDB 11 l.97-103`. Boucle reprenable (#997) : suite `enchainement: 'tirRapide'`
- * (patron `runCleaveChain`), `faits` = tireurs déjà passés. Nul ne tire sur qui son dieu protège (`enfreint`,
- * LDB 40 l.25-31). Rend `true` quand un tir tient la main.
+ * Les Tirs rapides des tireurs que l'IA conduit, au geste du joueur (`declencherLeTirPreventif`), le Talent le plus élevé
+ * d'abord, puis l'ouverture du Round. Boucle reprenable (#997) : `faits`, les tireurs déjà passés, celui qui tire compris, au
+ * combat (`tirsRapides`), que la reprise du combat relit (`reprendreLesTirsRapides`). Rend `true` quand un tir ou le Destin
+ * tient la main. LDB 11 l.97-103 ; LDB 17 l.29-32
  */
 export function runPreemptShots(get: Get, set: SetFn, faits: string[] = []): boolean {
-  const battle = get().battle;
-  if (!battle || battle.over) return false;
-  // LDB 17 l.29-32 ; #4860
-  if (get().pendingFateSave) {
-    set({ battle: { ...battle, tirsRapidesSuspendus: faits } });
-    return true;
-  }
   if (faits.length && checkBattleOver(get, set)) return false;
   const cat = get().catalogue;
   const niveauDuTirRapide = (c: Combatant) => garanti(tirRapideDe(c, cat), c.id, 'Tir rapide').level;
-  const shooters = battle.combatants
-    .filter((s) => !faits.includes(s.id) && aiDriven(get(), s) && canPreemptRanged(s, cat) && canTakeAction(s, cat) && !s.loseNextAction && !isOutOfAction(s, cat) && !!s.pos)
-    .sort((a, b) => niveauDuTirRapide(b) - niveauDuTirRapide(a)); // LDB 11 l.103
-  const scene = get().scene!;
-  let vus = faits;
-  for (const shooter of shooters) {
-    const voit = makeLosMemo(scene, voileDuLieu(get(), shooter), cat).clear;
-    vus = [...vus, shooter.id];
-    // Cible à portée et en Ligne de Vue : LDB 13 l.114 ; le plus proche d'abord est un choix de code. La LdV se tranche ici (`cibleDegagee`, au
-    // point visé `pointVise` que vise aussi `resolveAttack`) AVANT le gate : un candidat masqué ne consomme aucun Test.
-    const t0 = battle.combatants
-      .filter((f) => peutPrendrePourCible(shooter, f, cat) && !!f.pos && !refusDuDetourne(get, shooter, f))
-      .map((f) => ({ f, weapon: firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, shooter, f, undefined, battle.combatants, undefined, undefined, get().catalogue) }))
-      .filter((x) => x.weapon.type === 'distance' && inFiringBand(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, shooter, x.f, x.weapon, get().catalogue)
-        && !horsDuTirEnSelle(get(), battle, shooter, x.f, x.weapon, cat) // AA 09 l.40
-        && !motifDeSeparation(battle.combatants, shooter, x.f, cat, x.weapon.uid) && !refusDeLaPiece(battle.combatants, x.weapon.uid, cat))
-      .sort((a, b) => distanceDeCombat(get().scene, shooter, a.f, get().catalogue) - distanceDeCombat(get().scene, shooter, b.f, get().catalogue))
-      .find((x) => !enfreint(shooter, atteintsDuCoup(get, shooter, x.f, x.weapon).map(agressionDe), get().gameTime, cat) && cibleDegagee(scene, pointDeVueDe(shooter, shooter.pos!), x.f, voit, cat))?.f;
-    if (!t0) continue;
-    return jouerLeTirRapide(get, set, shooter, t0, vus);
+  for (;;) {
+    const battle = get().battle;
+    if (!battle || battle.over) return false;
+    const tireur = maxBy(battle.combatants.filter((c) => !faits.includes(c.id) && aiDriven(get(), c) && !!c.pos && canPreemptRanged(c, cat)
+      && canTakeAction(c, cat) && !c.loseNextAction && !isOutOfAction(c, cat)), niveauDuTirRapide)?.item;
+    if (!tireur) break;
+    faits = [...faits, tireur.id];
+    const cible = cibleDuTirRapide(get, tireur);
+    if (!cible) continue;
+    set({ battle: { ...battle, tirsRapides: faits } });
+    jouerSousLePiloteIA(get, tireur, () => get().declencherLeTirPreventif(tireur.id, cible.id));
+    if (combatAdvanceBlocked(get())) return !get().battle?.over;
+    if (get().battle!.tirsRapides?.length !== faits.length) return false; // la clôture du tir a repris la boucle
   }
+  const { tirsRapides: _finis, ...battle } = get().battle!;
+  set({ battle });
   ouvrirLeRound(get, set);
   return false;
 }
 
-/** Le Tir rapide de `tireur` sur `cible`, une fois franchis le Test que la cible exige avant un acte hostile (`etapeDeProtection`),
- *  puis son Test de main ; `franchis`, ceux qui le sont déjà ; `faits`, les tireurs déjà passés, lui compris. Rend `true` quand
- *  le tir, ou le suivant, tient la main. LDB 11 l.97-103 ; LDB 41 l.142 ; AA 07 l.117 ; TOS 28 l.13, l.190 */
-export function jouerLeTirRapide(get: Get, set: SetFn, tireur: Combatant, cible: Combatant, faits: string[], franchis: readonly ('protection' | 'main')[] = []): boolean {
-  const tir = { mode: 'tirRapide', cibleId: cible.id, faits } as const;
-  const garde: CoupRetenu = { ...tir, franchis: ['protection'] };
-  const etape = franchis.includes('protection') ? undefined : etapeDeProtection(get, tireur, cible, { coupRetenu: garde });
-  if (etape) {
-    jouerAvantLeCoup(get, set, garde, () => etape);
-    return true;
-  }
-  const weapon = firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, tireur, cible, undefined, get().battle!.combatants, undefined, undefined, get().catalogue);
-  const passes = [...new Set(['protection' as const, ...franchis])];
-  const coup: CoupRetenu = { ...tir, franchis: passes };
-  const passe = franchirLaConscience(get, set, tireur, atteintsDuCoup(get, tireur, cible, weapon).map(agressionDe), { reprise: coup });
-  if (passe === 'attend' || passe === 'perdu') return coupNonParti(get, set, tireur, coup, passe) === MAIN_RENDUE;
-  const main = franchis.includes('main') ? null : attackHandGate(tireur, weapon.uid);
-  if (main) {
-    testerLaMain(get, set, tireur, main, { ...tir, franchis: [...passes, 'main'] });
-    return true;
-  }
-  payerLeTirRapide(get, set, tireur);
-  bus.emit(EVT.SCENE_DIRTY);
-  const suite: SuiteDeCoup = { passe, enchainement: { mode: 'tirRapide', faits } };
-  const issue = porterLeCoup(get, set, { attaquant: tireur, cible, arme: weapon, suite });
-  return issue === null ? runPreemptShots(get, set, faits) : issue === MAIN_RENDUE;
-}
-
-/** La boucle des Tirs rapides que le Destin suspendait reprend à ses tireurs déjà passés (`runPreemptShots`), une fois
- *  le combat débloqué ; rend `true` quand elle reprend. LDB 11 l.97-103 ; LDB 17 l.29-32 */
+/** La boucle des Tirs rapides de l'IA reprend à ses tireurs déjà passés (`runPreemptShots`), une fois le combat débloqué ;
+ *  rend `true` quand elle reprend. LDB 11 l.97-103 ; LDB 17 l.29-32 */
 export function reprendreLesTirsRapides(get: Get, set: SetFn): boolean {
-  const { tirsRapidesSuspendus: faits, ...battle } = get().battle!;
+  const faits = get().battle!.tirsRapides;
   if (!faits) return false;
-  set({ battle });
   jouerFlowEntier(runPreemptShots(get, set, faits) ? MAIN_RENDUE : undefined);
   return true;
 }

@@ -40,7 +40,7 @@ export type EtatDEtape = Pick<NonNullable<Jeu['travelPlan']>, 'etapes' | 'etapes
 
 /** Le trajet d'Étapes des voyageurs : l'état de ses Étapes, sa route (`routeId`), prise à travers champs ou non (`contourne`), et
  *  sa longueur (`km`), celles du plan hors tour, dérivées de la route du `TrajetDuTour` au tour. */
-export type TrajetDEtape = EtatDEtape & Pick<NonNullable<Jeu['travelPlan']>, 'routeId' | 'km' | 'contourne'>;
+export type TrajetDEtape = EtatDEtape & Pick<NonNullable<Jeu['travelPlan']>, 'routeId' | 'km' | 'contourne' | 'mode'>;
 
 /** Le trajet d'Étapes des `voyageurs` (`TrajetDEtape`) ; `undefined` sans trajet. */
 export function trajetDEtape(s: Pick<Jeu, 'travelPlan' | 'tourDeCampagne' | 'worldMap'>, voyageurs: VoyageursDuTrajet): TrajetDEtape | undefined {

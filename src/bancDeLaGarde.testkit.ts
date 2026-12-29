@@ -11,6 +11,7 @@ import type { Combatant } from './engine/types';
 import { regionDeTest } from './engine/lieuDeTest.testkit';
 import { tenantDe } from './engine/factions';
 import { nombreDHommes, type PosteDuLieu } from './engine/effectifs';
+import { poserLObservateurDesJets } from './engine/tests';
 import { currentSeason, type Season } from './engine/travelStages';
 import { MINUTES_PER_DAY } from './engine/clock';
 import { fromBrass } from './engine/money';
@@ -67,25 +68,30 @@ interface PartieGardee {
   guets?: Partial<Record<string, Guet>>;
   chefs?: Partial<Record<string, MapPlace['chefs']>>;
   gouvernements?: Partial<Record<string, MapPlace['gouvernement']>>;
+  /** Les habitants de chaque lieu gouverné. */
+  habitants?: number;
+  /** Ce que la carte ajoute à un lieu. */
+  lieux?: Partial<Record<string, Partial<MapPlace>>>;
   regles?: Parameters<typeof ouvrirLeLancement>[0]['regles'];
   graine?: number;
 }
 
 /** La partie du tour où chaque lieu de `effectifs` compte ses hommes. */
-export function partie(effectifs: Partial<Record<string, EffectifDuLieu>>, { sous = RESUMEES, party = [], enceintes = [], tenants = {}, guets = {}, chefs = {}, gouvernements = {}, regles = {}, graine = ENTREES.graine }: PartieGardee = {}): PartieAuGroupe {
+export function partie(effectifs: Partial<Record<string, EffectifDuLieu>>, { sous = RESUMEES, party = [], enceintes = [], tenants = {}, guets = {}, chefs = {}, gouvernements = {}, habitants = 8000, lieux = {}, regles = {}, graine = ENTREES.graine }: PartieGardee = {}): PartieAuGroupe {
   const scenes = [...[...LIEUX, 'route'].map((l) => sceneDu(l)), buildScene({
     id: ENCEINTE, label: 'Enceinte', size: [8, 8], terrain: 'herbe', heroStart: [1, 1], ambientLight: 'jour', entryPoints: { adverse: [6, 6] },
     encounters: (['groupe', 'ennemis'] as const).map((siege) => ({ id: `assaut-${siege}`, siege, adversaire: { id: 'adverse' } })),
   })];
   const c = carte();
-  const worldMap: WorldMap = { ...c, regions: [{ id: VILLE, label: 'Ville', plan: { pos: { x: 0, y: 50 } } }], places: c.places.map((p) => ({
+  const worldMap: WorldMap = { ...c, regions: [{ id: VILLE, label: 'Ville', plan: { pos: { x: 0, y: 50 } } }], enceinteBatie: { id: ENCEINTE as never }, places: c.places.map((p) => ({
     ...p,
     ...(effectifs[p.id] ? { effectif: effectifs[p.id] } : {}),
     ...(chefs[p.id] ? { chefs: chefs[p.id] } : {}),
-    ...(gouvernements[p.id] ? { gouvernement: gouvernements[p.id] } : {}),
+    ...(gouvernements[p.id] ? { gouvernement: gouvernements[p.id], habitants } : {}),
     ...(guets[p.id] ? { ...guets[p.id], region: { id: VILLE } } : {}),
     ...(tenants[p.id] ? { tenant: { faction: { id: tenants[p.id] as never } } } : {}),
     ...(enceintes.includes(p.id) ? { assaut: { id: ENCEINTE as never } } : {}),
+    ...lieux[p.id],
   })) };
   return ouvrirLeLancement({ ...ENTREES, regles, graine }, sous, () => lancementDuProjet({ scenes, worldMap, narratif: emptyNarratif() }, party, scenes[0].id, null), () => {});
 }
@@ -152,6 +158,22 @@ export function tour(o: PartieAuGroupe, ...tiennent: string[]): void {
 export function donnerLAssaut(o: PartieAuGroupe, id: string): void {
   expect(ordonnerAuSiege(o, id, { verbe: 'assaillir' }).issue).toBe('appliquee');
   tour(o);
+}
+
+/** Les cibles des deux Tests de Puissance du premier Round de l'assaut que donne la compagnie `id` (`donnerLAssaut`), sans l'ordre de leurs camps ; `o` se ferme. ADE II 08 l.124 */
+export function puissancesDeLAssaut(o: PartieAuGroupe, id: string): number[] {
+  const cibles: number[] = [];
+  const precedent = poserLObservateurDesJets((jet, resultat, origine) => {
+    if ('puissance' in jet.teste) cibles.push(resultat.target);
+    precedent?.(jet, resultat, origine);
+  });
+  try {
+    donnerLAssaut(o, id);
+    return cibles.slice(0, 2);
+  } finally {
+    poserLObservateurDesJets(precedent);
+    o.partie.fermer();
+  }
 }
 
 export const noms = (n: number, prefixe: string) => Array.from({ length: n }, (_, i) => `${prefixe}${i}`);

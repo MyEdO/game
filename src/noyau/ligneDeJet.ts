@@ -53,6 +53,8 @@ import {
   cibleDuTest,
   cibleMesuree,
   DIFFICULTY_LADDER,
+  probabiliteDeReussite,
+  seuilDeReussite,
   type CibleMesuree,
   type MalusDuJet,
 } from '../engine/tests';
@@ -386,4 +388,22 @@ export function rollLine(declaree: RollLineSpec, cat: Catalogue = catalogueDuPro
     ...(compo?.difficultyCombined != null ? { difficultyCombined: compo.difficultyCombined } : {}),
     ...(compo?.difficultyParts ? { difficultyParts: compo.difficultyParts } : {}),
   };
+}
+
+/** Les chances, en pour cent, du Test en attente de la ligne `l`, ses sources d'Avantage et de Désavantage comptées ;
+ *  `null` sans cible, ou le dé tombé. CRB 024 l.50-54 */
+export function chancesDeLaLigne(l: { cible: number | null; jet?: unknown; sources?: readonly LigneDeSource[] }, cat: Catalogue): number | null {
+  if (l.cible === null || l.jet) return null;
+  const policy = getTestPolicy(cat);
+  return Math.round(100 * probabiliteDeReussite((l.sources ?? []).reduce(avecSource, cibleDuTest(l.cible, 'intermediaire', 0, policy)), policy, cat));
+}
+
+/** Ce que lit `chancesDeLaLigne` de l'attaque d'avance `p` : son seuil, ses modificateurs de DR comptés, et ses sources. MyEdO/game#7976 */
+export const ligneDeLApercu = ({ target, modsDR = [], sources }: { target: number; modsDR?: readonly LigneDeDR[]; sources?: readonly LigneDeSource[] }, cat: Catalogue): { cible: number; sources?: readonly LigneDeSource[] } =>
+  ({ cible: seuilDeReussite({ target, drComptes: sommeDesModificateursDR(modsDR) }, undefined, cat), sources });
+
+/** Les chances du Test `l` au détail de la valeur qui le choisit ; rien sans cible. */
+export function detailDesChances(l: Parameters<typeof chancesDeLaLigne>[0], cat: Catalogue): { detail?: string } {
+  const chances = chancesDeLaLigne(l, cat);
+  return chances === null ? {} : { detail: tr('ecran.enScene.chances', { chances }) };
 }

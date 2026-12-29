@@ -102,10 +102,13 @@ describe('qui porte une sorte, et ce qu’elle exclut', () => {
   it('la moitié ne suffit pas, et un Homme de main ne compte pas (DPG 22 l.7, l.59)', () => {
     const banc = ouvrir(['n1', 'h1']);
     const offreAuGroupe = () => places(banc, 'groupe').map(([p]) => p).some((p) => String(p) === 'rancune-du-groupe');
+    banc.getState().recruterLeHeros(engage('h3', undefined, CAT));
+    banc.setState((s) => ecrireActeur(s, 'h3', (h) => ({ ...h, species: 'humains-reiklander' })));
+    expect(offreAuGroupe(), 'deux nains sur quatre').toBe(false);
+    banc.setState((s) => ecrireActeur(s, 'h2', (h) => ({ ...h, patron: 'n1' })));
+    expect(offreAuGroupe(), 'deux nains sur trois').toBe(true);
     banc.setState((s) => ecrireActeur(s, 'h1', (h) => ({ ...h, patron: 'n1' })));
     expect(offreAuGroupe(), 'un nain sur deux').toBe(false);
-    banc.setState((s) => ecrireActeur(s, 'h2', (h) => ({ ...h, patron: 'n1' })));
-    expect(offreAuGroupe(), 'un nain sur un').toBe(true);
   });
 
   it('dans les deux sens, tant que l’une court', () => {

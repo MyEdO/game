@@ -1,4 +1,5 @@
 import { rendre } from '../../../../hotes/pions/renduDAventure';
+import { deTroisQuarts } from '../../../../hotes/pions/posture';
 import { describe, expect, it } from 'vitest';
 import { dessinDeLaCoiffure, entreeDe } from '../../../../src/noyau';
 import { progression } from '../noyau';
@@ -32,7 +33,7 @@ describe('le libellé de carrière et le portrait suivent le sexe du héros', ()
     const { h } = soldate();
     const naine = { ...h, c: { ...h.c, species: 'nains' } };
     const nain = { ...naine, c: { ...naine.c, appearance: { ...naine.c.appearance!, sex: 'M' as const } } };
-    const barbe = /<path[^>]*>/.exec(dessinDeLaCoiffure({ id: 'barbe-longue' }).svg ?? '')![0];
+    const barbe = /<path[^>]*>/.exec(deTroisQuarts(dessinDeLaCoiffure({ id: 'barbe-longue' }).svg!))![0];
     expect(rendre(busteDuHeros(naine))).not.toContain(barbe);
     expect(rendre(busteDuHeros(nain))).toContain(barbe);
   });

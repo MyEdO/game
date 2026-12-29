@@ -62,7 +62,6 @@ import {
   resolveFreeAttacks,
 } from './gratuites';
 import { rendreLAction } from '../endTurnGuard';
-import { runPreemptShots } from './tirsPreventifs';
 import { jouerLApresCoup } from './apresLeCoup';
 import { coupEnCours } from './defense';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
@@ -293,7 +292,6 @@ export function jouerLaSuiteDuCoup(get: Get, set: SetFn, attacker: Combatant, ta
     case 'auto':
       if (weapon.type === 'melee') suspendu = autoCleave(get, set, attacker, target, touche, restitution);
       break;
-    case 'tirRapide': suspendu = runPreemptShots(get, set, enchainement.faits); break; // la boucle des tireurs reprend (#997)
     case 'aucun': break; // le site d'origine a tranché : aucun balayage ne suit ce coup
     case 'defenseVisee': // LDB 14 l.116
     case 'apresCoup': suspendu = jouerLApresCoup(get, set, enchainement.queue); break; // LDB 10 l.1037 ; LDB 85 l.71

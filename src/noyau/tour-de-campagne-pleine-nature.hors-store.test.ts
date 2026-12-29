@@ -18,6 +18,7 @@ import { jeuBranche } from './branchement';
 import { initialNet } from './etat';
 import { partFaite } from '../engine/travel';
 import { garanti } from '../lib/garanti';
+import { tableTotale } from '../lib/tableTotale';
 import type { WorldMap } from './worldMap';
 
 poserLaBibliothequeDuTour();
@@ -64,9 +65,9 @@ function enMarche(p: string, { horsPiste = true, pilotee = false, actif = true, 
 }
 /** Chaque compagnie d'`ids` au siège d'un joueur présent, du premier au dernier. */
 function aLaTable(r: PartieAuGroupe, ids: readonly string[]): void {
-  const sieges = ids.map((_, i) => i + 1);
-  r.partie.etat().poserLeReseau({ ...initialNet(), mode: 'hote', roomCode: null, seatNames: { 0: 'Hôte', ...Object.fromEntries(sieges.map((i) => [i, `Joueur ${i}`])) }, presence: Object.fromEntries(sieges.map((i) => [i, 'present'])) });
-  ids.forEach((id, i) => r.partie.etat().affecterLaCompagnieAuSiege(id, sieges[i]));
+  const sieges = ids.map((_, i) => `${i + 1}`);
+  r.partie.etat().poserLeReseau({ ...initialNet(), mode: 'hote', roomCode: null, seatNames: { 0: 'Hôte', ...tableTotale(sieges, (i) => `Joueur ${i}`) }, presence: tableTotale(sieges, () => 'present' as const) });
+  ids.forEach((id, i) => r.partie.etat().affecterLaCompagnieAuSiege(id, i + 1));
 }
 const trajet = (r: PartieAuGroupe, id: string) => r.partie.etat().tourDeCampagne!.trajets[id]!;
 /** L'arrivée du trajet, le tour joué jusqu'à sa clôture, et la part de route qu'il a faite alors. */

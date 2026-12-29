@@ -4,7 +4,7 @@ import { contractDisease } from '../../../../src/engine/disease';
 import { enJours } from '../../../../src/engine/maladie.testkit';
 import { HEAL_SKILL, maladieDeclaree, MINUTES_PER_DAY } from '../../../../src/noyau';
 import { aubeApresNuits, dayIndex, maladies, souillure, type Combatant, type Epreuve } from '../noyau';
-import { jouerLEpreuve } from '../../recette/noyau.testkit';
+import { jouerLEpreuve } from '../noyau.testkit';
 import { ecranDuHeros } from '../ui/fiche';
 import {
   attendreUneSemaine,

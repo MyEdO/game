@@ -25,7 +25,6 @@ import {
   formatMoney,
   fourchette,
   formuleDeRevenus,
-  libelleDuStatut,
   nomDeLaCompetence,
   pagesAtteignables,
   pagesDeCreation,
@@ -60,6 +59,7 @@ import {
   ligne,
   puce,
   puceDeBourse,
+  puceDeStatut,
   type Bouton,
   type Choix,
   type CreationOuverte,
@@ -197,7 +197,7 @@ function jetTombe(r: Rubrique<'jet'>, cat: Catalogue): Jet {
 function pageDeLaBourse(j: Extract<Rubrique<'jet'>['jet'], { tirage: 'bourse' }>, libelle: string): Entite {
   return entite('bourse', libelle, [
     ...(j.faces.length ? [puce('de', formatDice(j.de), j.faces.join(t('crea.vue.separateur')))] : []),
-    puce('statut', t('codex.fiche.statut'), libelleDuStatut(j.statut)),
+    puceDeStatut('statut', j.statut),
     ligne('formule', t(toBrass(j.fixe) ? 'crea.vue.formuleDeLaBourseEtFixe' : 'crea.vue.formuleDeLaBourse', { formule: formuleDeRevenus(j.statut.tier), fixe: spellMoney(j.fixe) })),
   ]);
 }
@@ -500,7 +500,7 @@ function pageDeLaCarriere(id: string, v: ValeurDe<'carriere'>, desc: string | nu
   const c = v.carriere;
   return entite(id, v.nom, [
     ligne('sous', [c.classe, c.niveau].filter((x) => x !== null).join(t('crea.vue.separateur'))),
-    puce('fait/statut', t('codex.fiche.statut'), libelleDuStatut(c.statut)),
+    puceDeStatut('fait/statut', c.statut),
     nomsEnEntite('dotation', t('crea.vue.dotation'), 'objet', c.dotations, cat),
     entite('profil', t('ecran.progression.augmentations'), c.augmentations.map((k, i) => ({ ...puce(`augmentation/${i}`, charAbr(k, cat), null), apercu: apercuDuRenvoyable(renvoyable('characteristics', k, CHAR_LABELS[k], cat), cat) }))),
     nomsEnEntite('competences', t('codex.fiche.competences'), 'competence', c.competences, cat),
@@ -639,7 +639,7 @@ function herosEnCreation(d: Parameters<typeof acquisDuBrouillon>[0], page: PageD
     ...(civil.carriere ? [puce('carriere', civil.carriere, null)] : []),
     ...(civil.classe ? [puce('classe', civil.classe, null)] : []),
     ...(civil.signe ? [puce('signe', t('crea.page.star'), civil.signe)] : []),
-    ...(civil.carriere ? [puce('statut', t('codex.fiche.statut'), libelleDuStatut(civil.statut))] : []),
+    ...(civil.carriere ? [puceDeStatut('statut', civil.statut)] : []),
     ...(civil.carriere && civil.bourse ? [puceDeBourse(civil.bourse)] : []),
     ...civil.physique.map((r) => puceDeValeur(r, () => [], cat)),
     ...profilDuHeros(d, cat),

@@ -43,6 +43,7 @@ import {
   type CauseDuDeces,
   type EffectSource,
   type Entrave,
+  type Weapon,
 } from './types';
 import {
   evalCondition,
@@ -1768,14 +1769,14 @@ export function testStatePenalty(c: Combatant, skill: RefDesignee | undefined = 
 }
 
 /**
- * Avantage(s) GAGNÉ(s) par l'assaillant qui frappe `target` en mêlée — lu en DONNÉES (`passive`
- * `incomingAdvantage` melee/all, kind `etat`). LDB 16 l.125.
+ * Avantage(s) GAGNÉ(s) par l'assaillant qui attaque `target` à la portée `attaque` — lu en DONNÉES (`passive`
+ * `incomingAdvantage`, kind `etat`). LDB 14 l.204 ; LDB 16 l.13, l.125.
  * Non-cumul : le MEILLEUR seul. ≠ bonus de TOUCHE (`incomingAttackLines`).
  */
-export function incomingMeleeAdvantage(target: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+export function incomingAdvantage(target: Combatant, attaque: Weapon['type'], cat: Catalogue = catalogueDuProcessus()): number {
   let best = 0;
   for (const m of passiveMods(target, cat)) {
-    if (m.kind === 'etat' && m.op.op === 'incomingAdvantage' && (m.op.mode === 'melee' || m.op.mode === 'all')) {
+    if (m.kind === 'etat' && m.op.op === 'incomingAdvantage' && (m.op.mode === attaque || m.op.mode === 'all')) {
       best = Math.max(best, m.op.amount);
     }
   }

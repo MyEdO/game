@@ -5,12 +5,12 @@ import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import { Combatant, Weapon } from '../../../engine/types';
 import { echelleDe, sceneMetresPerTile } from '../../../geometry/grid';
 import { bordQuiSepare } from '../shipPostes';
-import { porteeFiltree, reachable, flyReachable, cheminsDepuis, tileKey, tileFromKey } from '../path';
+import { porteeFiltree, reachable, flyReachable, cheminsDepuis, tileKey, tileFromKey, type Pt } from '../path';
 import { distanceEntre } from '../../../engine/grid';
 import { attackGeomOfList, combatGeomOfList, meleeWeaponInRangeList, sourcesDeMonture } from '../../mount';
 import { cibleDegagee, makeLosMemo, pointDeVueDe, trajetDroit } from '../lineOfSight';
 import { canFireWhileEngaged } from '../../../engine/combat';
-import { porteeDeTir } from '../../../engine/items/munitions';
+import { munitionQuiManque, porteeDeTir } from '../../../engine/items/munitions';
 import { weaponLoaded } from '../../../engine/weaponLoad';
 import { seLargue } from '../../../engine/weaponGroup';
 import { structureImmune } from '../../../engine/structures';
@@ -26,6 +26,7 @@ import { zoneTraversee } from '../zones';
 import { type EnemyTurnInput, nouveauMemoDeLaDecision, aUnSortOffensif, gardeSaDistance } from './contrat';
 import type { Situation, Tour, Arsenal, AssautDeStructure, Viviers, Marche, Moyens, Choix } from './etapes';
 import { adversairesDe, combattantsDeLaDecision, pousseeVersStructure } from './frappe';
+import { malDuPassage, malDuTrajet, mortelPour, zonesEnVue, type Mal } from './perils';
 import { percu, threatOf, inMelee, visible, aPorteeDeTir, fpDist, engage, valeurDuBut, permise, evaluationDe } from './lecture';
 import type { Candidate } from './candidats';
 import { frenzyPick } from './valeurs';
@@ -58,8 +59,9 @@ export function arsenalDe(ia: Situation): Arsenal {
   // oui, il LANCE plutôt que de tirer (parité avec l'ancien `offensiveSpell == null` du gate de tir).
   const hasAnyOffensiveSpell = aUnSortOffensif(ia.spells, input.catalogue);
   // #537 : `banRanged` (duel judiciaire, NADJ 06 l.181) ne vise QUE les armes, jamais les sorts offensifs.
-  const hasRanged = !hasAnyOffensiveSpell && !input.banRanged && enemy.weapons.some((w) => w.type === 'distance');
-  const armesDeTir = hasRanged ? enemy.weapons.filter((w) => w.type === 'distance' && !seLargue(w, cat)) : [];
+  const armesPourvues = enemy.weapons.filter((w) => w.type === 'distance' && munitionQuiManque(ia.resolveTrapping, enemy, w, cat) === undefined);
+  const hasRanged = !hasAnyOffensiveSpell && !input.banRanged && armesPourvues.length > 0;
+  const armesDeTir = hasRanged ? armesPourvues.filter((w) => !seLargue(w, cat)) : [];
   const armesPretes = armesDeTir.filter((w) => weaponLoaded(enemy, w));
   return {
     ...ia, pos, hasRanged, armesDeTir, armesPretes,
@@ -70,7 +72,7 @@ export function arsenalDe(ia: Situation): Arsenal {
     regard: pointDeVueDe(enemy, pos),
     hasMeleeWeapon: enemy.weapons.some((w) => w.type === 'melee'),
     reloadNeeded: armesDeTir.length > 0 && armesPretes.length === 0,
-    armesAPortee: enemy.weapons.filter((w) => w.type === 'distance' && (porteeDeTir(ia.resolveTrapping, enemy, w, cat) ?? 0) > 0),
+    armesAPortee: armesPourvues.filter((w) => (porteeDeTir(ia.resolveTrapping, enemy, w, cat) ?? 0) > 0),
   };
 }
 /** La plus longue portée des sorts offensifs que l'acteur lance sur autrui ; `null` : l'un d'eux n'a pas de portée chiffrée. */
@@ -134,13 +136,10 @@ function viviersDe(ia: Arsenal): Viviers {
     attaquesDeStructure: assautsDesStructures(ia),
   };
 }
-/** Le chemin de l'acteur jusqu'à une case traverse-t-il l'une des `portes` magiques ? */
-function cheminEmporte(ia: Viviers, portes: Marche['portesOuvertes']): (k: string) => boolean {
+/** Le chemin de l'acteur jusqu'à une case. */
+function cheminsDe(ia: Viviers): (k: string) => readonly Pt[] {
   const chemins = ia.flying ? null : cheminsDepuis(ia.scene, ia.pos, ia.envDeMarche, ia.cat);
-  return (k) => {
-    const chemin = chemins ? chemins.vers(tileFromKey(k)) ?? [] : trajetDroit(ia.scene, ia.pos, tileFromKey(k));
-    return portes.some(({ entree }) => zoneTraversee(entree, ia.enemy, chemin, ia.scene, ia.cat));
-  };
+  return (k) => (chemins ? chemins.vers(tileFromKey(k)) ?? [] : trajetDroit(ia.scene, ia.pos, tileFromKey(k)));
 }
 function marcheDe(ia: Viviers): Marche {
   const { input, enemy, pos, movement } = ia;
@@ -148,10 +147,15 @@ function marcheDe(ia: Viviers): Marche {
   const hereKey = tileKey(pos.x, pos.y, pos.z ?? 0);
   const { deplacementRetenu, portes = [] } = input;
   const portesOuvertes = portes.filter(({ dedans }) => !dedans);
-  const emporte = portesOuvertes.length ? cheminEmporte(ia, portesOuvertes) : null;
+  const zones = zonesEnVue(ia);
+  const chemin = portesOuvertes.length || zones.length ? cheminsDe(ia) : () => [];
+  const malVers = (k: string): Mal => malDuTrajet(ia, zones, k === hereKey ? [] : chemin(k), k === hereKey ? pos : tileFromKey(k));
+  const emporte = (k: string): boolean => portesOuvertes.some(({ entree }) => zoneTraversee(entree, ia.enemy, chemin(k), ia.scene, ia.cat));
   return {
-    ...ia, hereKey, portee, portes, portesOuvertes,
-    reach: deplacementRetenu || emporte ? porteeFiltree(portee, (k) => k === hereKey || (!deplacementRetenu?.(tileFromKey(k)) && !emporte?.(k))) : portee,
+    ...ia, hereKey, portee, portes, portesOuvertes, malVers,
+    perils: zones.filter((z) => malDuPassage(ia, z) > 0),
+    reach: deplacementRetenu || portesOuvertes.length || zones.length
+      ? porteeFiltree(portee, (k) => k === hereKey || (!deplacementRetenu?.(tileFromKey(k)) && !emporte(k) && !mortelPour(ia, malVers(k)))) : portee,
     isShooterOrCaster: gardeSaDistance(enemy, ia.spells, input.banRanged, input.catalogue),
     bestial: traitCapability(enemy.traits, 'bestial', ia.cat),
     placesDesSiens: new Set<unknown>(ia.squad.flatMap((c) => c.pos ?? [])),

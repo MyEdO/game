@@ -470,7 +470,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
         const entree = envoyerAuSiege(d, 'entrerAuSite');
         expect(entree.issue).toBe('appliquee');
         const garde = siteEnVue(d.partie.etat())!.fouilles.find((f) => f.activite === FOUILLES.defense)!;
-        expect(garde.combat, 'les deux membres debout contre la garde (MyEdO/game#7560)').toEqual({ engages: 2, adversaires: [{ creature: BETE_DE_FIXTURE, nom: 'Bête de fixture', nombre: 2 }], geste: { verbe: 'affronterLaGarde', args: [FOUILLES.defense] }, refus: null });
+        expect(garde.combat, 'les deux membres debout contre la garde (MyEdO/game#7560)').toEqual({ engages: 2, adversaires: [{ creature: BETE_DE_FIXTURE, nom: 'Bête de fixture', nombre: 2 }], rapport: expect.any(Number), geste: { verbe: 'affronterLaGarde', args: [FOUILLES.defense] }, refus: null });
         const semaineApres = { ...d.partie.etat(), gameTime: d.partie.etat().gameTime + joursParSemaine(d.partie.etat().catalogue) * MINUTES_PER_DAY };
         expect(siteEnVue(semaineApres)!.fouilles.find((f) => f.activite === FOUILLES.defense)!.combat?.refus, 'la semaine passée (MyEdO/game#7024)').toEqual({ motif: 'semaineDeVisitePassee' });
         expect(d.partie.etat().party.map((h) => h.id).sort(), 'le membre et le détaché').toEqual(['d1', 'r1']);
@@ -563,6 +563,28 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
         expect(combattre(d, FOUILLES.poursuite, recus).issue).toBe('victoire');
         const e = d.partie.etat();
         expect([poursuitesEnVue(e), siteDuLieuEnVue(e)?.refus]).toEqual([[], null]);
+        return null;
+      });
+      derivee.partie.fermer();
+    } finally {
+      o.partie.fermer();
+    }
+  }, 120_000);
+
+  it.each([['fuite', []], ['defaite', [FOUILLES.poursuite]]] as const)('%s au combat des poursuivants : ce qui poursuit encore le groupe (MyEdO/game#7976)', (over, restent) => {
+    const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU, {}, { scenes: [ruinesATenir()] });
+    try {
+      defricheurs(o);
+      resoudreLeTour(o);
+      const { derivee } = enScene(o, (d) => {
+        envoyerAuSiege(d, 'entrerAuSite');
+        envoyerAuSiege(d, 'fouillerLeSite', 'r1', FOUILLES.sansTest);
+        draineCascade(() => d.partie.etat());
+        envoyerAuSiege(d, 'affronterLaGarde', FOUILLES.poursuite);
+        const battle = d.partie.etat().battle!;
+        garanti(jeuBranche(), 'jeu', 'partie branchée').set({ battle: { ...battle, over }, pendingCascade: null });
+        envoyerAuSiege(d, 'fenetreFermer', over);
+        expect(poursuitesEnVue(d.partie.etat()).map((p) => p.activite)).toEqual(restent);
         return null;
       });
       derivee.partie.fermer();

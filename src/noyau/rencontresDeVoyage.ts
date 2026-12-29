@@ -97,10 +97,12 @@ export function referentDesVoyageurs(s: Jeu, voyageurs: VoyageursDuTrajet): Comb
 }
 
 /** L'étape qui tire une rencontre des `voyageurs` parmi les `tables` : le tirage de la seule, ou le choix de la table à
- *  leur référent (`referentDesVoyageurs`) quand plusieurs valent ; aucune sans table. `inverse` : le dé du tirage est
- *  inversé. Lustria 83 l.80, l.131 */
+ *  leur référent (`referentDesVoyageurs`) quand plusieurs valent, que tranche celle du lieu quand les dés du monde tombent d'office
+ *  (`ReglageDuTour.desDuMondeDOffice`) ; aucune sans table. `inverse` : le dé du tirage est inversé. Lustria 83 l.80, l.131 ; MyEdO/game#7967 */
 export function etapeDeRencontre(get: Get, voyageurs: VoyageursDuTrajet, tables: readonly TableDeRencontre[], id: string, inverse = false): BuiltCascadeStep | undefined {
-  if (tables.length <= 1) return tables[0] && tirageDeLaTable(tables[0], voyageurs, id, inverse);
+  const duLieu = get().reglageDuTour?.desDuMondeDOffice ? tables.find((table) => table.lieu) : undefined;
+  const seule = duLieu ?? (tables.length === 1 ? tables[0] : undefined);
+  if (seule || !tables.length) return seule && tirageDeLaTable(seule, voyageurs, id, inverse);
   const referent = garanti(referentDesVoyageurs(get(), voyageurs), id, 'héros référent des voyageurs');
   return choiceStep({
     id: `${id}-choix`, kind: AU_CHOIX, actorId: referent.id, icon: 'interface/attention', label: t('step.rencontreAuChoix'),
