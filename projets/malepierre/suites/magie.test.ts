@@ -62,14 +62,14 @@ describe('la pièce magique commandée au comptoir (MyEdO/game#7875)', () => {
       auSiege(o, 'prendreLOffre', ['forge', 'entrer']);
       jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, (s) => (fenetreDuJeu(s)?.cle === 'marchand' ? true : null));
       const chef = etat().party[0].id;
-      for (const [axe, valeur] of [['pieceOuvrage', 'epee'], ['pieceCapacite', 'embrasee'], ['destinataire', chef], ['commanderLaPiece', true]] as const) choisir(axe, valeur);
+      for (const [axe, valeur] of [['pieceOuvrage', 'arme-simple'], ['pieceCapacite', 'embrasee'], ['destinataire', chef], ['commanderLaPiece', true]] as const) choisir(axe, valeur);
       expect(etat().pendingOrders).toEqual([expect.objectContaining({ genre: 'ouvrage', heroId: chef, aSolder: 2 })]);
       expect(etat().favors).toEqual([expect.objectContaining({ heroId: chef, niveau: 'mineure', sens: 'due' })]);
       auSiege(o, 'fenetreFermer', ['marchand']);
       if (etat().lieuOuvert) auSiege(o, 'fenetreFermer', ['ecranDuLieu']);
       const semaine = preparerLaSemaine(o, campagne);
       const vue = semaine.enVue([chef]);
-      expect(vue.meneurs.find((m) => m.id === chef)?.mission).toMatchObject({ nom: 'Suivre sa commande', effet: expect.stringContaining('Épée') });
+      expect(vue.meneurs.find((m) => m.id === chef)?.mission).toMatchObject({ nom: 'Suivre sa commande', effet: expect.stringContaining('Arme simple') });
       expect(vue.choix.missions).toEqual([]);
       semaine.fermer();
     } finally {
@@ -118,7 +118,8 @@ describe('en bataille jouée', () => {
 
   it.each<[Bande, string[], number[]]>([
     ['culte-des-possedes', ['sorcier-du-chaos'], [2, 1, 3]],
-    ['clan-eshin', ['sorcier-eshin', 'mage-a-louer'], [1, 2, 3]],
+    ['clan-eshin', ['sorcier-eshin'], [4, 5, 6]],
+    ['clan-eshin', ['mage-a-louer'], [1, 2, 3]],
     ['morts-vivants', ['necromancien'], [4, 1, 2]],
     ['peaux-vertes', ['chamane-orc-sauvage'], [1, 2, 3]],
   ])('contre %s : %j', (bande, lanceurs, graines) => {

@@ -2,7 +2,7 @@
  *  ruines où deux bandes se livrent bataille (MyEdO/game#5203, MyEdO/game#5215), le bourg où la bande vend son butin
  *  (MyEdO/game#5219), et l'accès à ses scènes ; les profils de ses compagnies et le réglage de son tour de campagne. */
 import {
-  campagneDuPaquet, campaignStart, flowFromEffects, MINUTES_PER_DAY, paquetDuJeu,
+  adresseDeCreation, campagneDuPaquet, campaignStart, flowFromEffects, MINUTES_PER_DAY, paquetDuJeu,
   type BuiltinCampaign, type FlowDeScene, type ProfilsDeCompagnie, type ReglageDuTour, type Scene,
 } from '../../src/noyau';
 import { composerLeJeu } from '../../src/hote/catalogue';
@@ -77,17 +77,24 @@ type Fiche = Extract<Recrue, { fiche: unknown }>['fiche'];
 /** Chaque franc-tireur et chaque personnage célèbre, le parcours de carrière de sa fiche. Valeurs d'adaptation
  *  MyEdO/game#5215 */
 const PARCOURS = {
-  'gladiateur-a-louer': { carrieres: { gladiateur: 2 } },
+  'gladiateur-a-louer': {
+    carrieres: { gladiateur: 2 }, talentsDeCarriere: { gladiateur: [{ id: 'combat-deloyal' }, { id: 'maniement-de-deux-armes' }] },
+    competencesDeCarriere: { gladiateur: [{ id: 'corps-a-corps', spec: 'fleau' }] },
+  },
   'ogre-a-louer': { carrieres: { 'mangeur-d-hommes': 1 } },
   'halfling-a-louer': { carrieres: { chasseur: 2 } },
-  'mage-a-louer': { carrieres: { sorcier: 2 }, talentsDeCarriere: { sorcier: [{ id: 'magie-mineure' }, { id: 'sixieme-sens' }] } },
+  'mage-a-louer': { carrieres: { 'sorcier-dissident': 2 }, talentsDeCarriere: { 'sorcier-dissident': [{ id: 'magie-mineure' }, { id: 'seconde-vue' }] } },
   'chevalier-solitaire': { carrieres: { chevalier: 1 } },
   'eclaireur-elfe': { carrieres: { eclaireur: 2 } },
-  'tueur-de-trolls-a-louer': { carrieres: { tueur: 1 } },
+  'tueur-de-trolls-a-louer': { carrieres: { tueur: 1 }, talentsDeCarriere: { tueur: [{ id: 'maniement-de-deux-armes' }] } },
   'geolier-a-louer': { carrieres: { ranconneur: 2 } },
   aenur: { carrieres: { duelliste: 2 } },
   'johann-le-surin': { carrieres: { ranconneur: 1 } },
-  'bertha-bestraufrung': { carrieres: { 'pretre-guerrier': 4 }, talentsDeCarriere: { 'pretre-guerrier': [{ id: 'beni', spec: 'sigmar' }, { id: 'invocation', spec: 'sigmar' }, { id: 'coeur-vaillant' }, { id: 'haine-sacree' }] } },
+  'bertha-bestraufrung': {
+    carrieres: { 'pretre-guerrier': 4 },
+    talentsDeCarriere: { 'pretre-guerrier': [{ id: 'beni', spec: 'sigmar' }, { id: 'invocation', spec: 'sigmar' }, { id: 'maniement-de-deux-armes' }, { id: 'coeur-vaillant' }, { id: 'haine-sacree' }] },
+    dotationsDeCarriere: { [adresseDeCreation.dotation([0])]: 'marteau-de-sigmar', [adresseDeCreation.dotation([5])]: 'marteau-de-sigmar' },
+  },
   veskit: { carrieres: { assassin: 1 } },
   luthor: { carrieres: { duelliste: 2 } },
 } satisfies Partial<Record<Fiche['ref'], Fiche['parcours']>>;
