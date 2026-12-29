@@ -72,6 +72,11 @@ export function coupEnCours(s: Pick<Jeu, 'pendingCascade' | 'suspendedCascades'>
   return etapeEnAttente(s, (st) => !!(st.meta?.coup || st.meta?.defense)) != null;
 }
 
+/** Un coup autre que celui de `attackerId` sur `targetId`, dont l'étape se ferme, tient-il la main ? LDB 85 l.41-43 */
+export const autreCoupEnCours = (s: Pick<Jeu, 'pendingCascade' | 'suspendedCascades'>, { attackerId, targetId }: { attackerId: string; targetId: string }): boolean =>
+  etapeEnAttente(s, ({ meta }) => (!!meta?.coup && !(meta.coup.attackerId === attackerId && meta.coup.targetId === targetId))
+    || (!!meta?.defense && !(meta.defense.attackerId === attackerId && meta.defense.defenderId === targetId))) != null;
+
 /** L'étape de choix Piéger ou Critique d'une parade Piège-lame, avec ses lignes de portée et d'issue : le flux de la mêlée
  *  et l'outillage de recette la poussent (`pushChoice`). Sous `arrachement`, chaque option dit aussi si le défenseur saisit
  *  la lame (offert quand `saisie`) et s'il tente de la briser. Le défaut est le choix de l'IA : piéger, saisir si elle le

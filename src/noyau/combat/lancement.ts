@@ -6,7 +6,7 @@ import { garanti } from '../../lib/garanti';
 import { attaqueDeLEtape, etapeDAttaqueCourante } from '../etapeDAttaque';
 import { actorIn, inBattleId, porteurParId } from '../monde/combatants';
 import {
-  applyIncomingMeleeAdvantage,
+  applyIncomingAdvantage,
   attackWeaponOf,
   manoeuvreOfferte,
   paireDeLaDoubleFrappe,
@@ -115,7 +115,7 @@ export function lancerLAttaque(get: Get, set: SetFn, jeter: Jeteur): void {
   if (!passe) return;
   const weapon = attackWeaponOf(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, battle, attacker, target, pa, get().catalogue);
   surprendreParLInvisible(get, attacker, target);
-  applyIncomingMeleeAdvantage(get, attacker, target, weapon); // +1 Avantage si cible Sonnée (LDB 16 l.125), avant le jet
+  applyIncomingAdvantage(get, attacker, target, weapon); // LDB 14 l.204 ; LDB 16 l.125, avant le jet
   const prix = pa.tourbillon ? tourbillonOffert(get()) : undefined;
   const octroi = pa.manoeuvre ? manoeuvreOfferte(get()) : undefined;
   if (weapon.manoeuvre?.acquisAdversesSuspendus) target.activeEffects = sansSesAcquis(target, weapon.manoeuvre).activeEffects; // AA 12 l.30

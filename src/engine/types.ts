@@ -2491,6 +2491,8 @@ export interface Combatant {
   corpsPerdu?: { jusqua?: number };
   /** PNJ important : utilise le système complet de critiques au lieu de la Mort Subite. */
   important?: boolean;
+  /** PNJ important, némésis du groupe (`gainDeLaVictoire`). LDB 14 l.207 */
+  nemesis?: true;
   /** Sorti vivant de la rencontre (`sortirDeLaRencontre`). */
   outOfRencontre?: boolean;
   /** La raison de la sortie de rencontre (`outOfRencontre`). */

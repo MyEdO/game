@@ -17,7 +17,7 @@ import { plateauAQuitter, surUneIssue } from '../../combat/sortieDuCombat';
 import { cibleDegagee, pointDeVueDe, pointVise } from '../lineOfSight';
 import { rangeBandId } from '../../../engine/combat';
 import { porteeDeTir } from '../../../engine/items/munitions';
-import { expectedDamage, HORIZON_DE_BENEFICE, isNeutralized, valeurDeLaManoeuvre } from '../aiSpellValue';
+import { expectedDamage, HORIZON_DE_BENEFICE, isNeutralized, valeurDeLaManoeuvre, valeurDeLaVictoire } from '../aiSpellValue';
 import { finite } from '../chanceDeToucher';
 import { elanDe } from '../../../engine/elan';
 import { selfManeuversOf } from '../../../engine/creatureAttacks';
@@ -60,6 +60,9 @@ export const threatOf = (ia: Tour, target: Combatant): number => {
   ia.memo.menaces.set(target.id, v);
   return v;
 };
+/** Ce que vaut à l'acteur de mettre `target` hors de combat, l'Avantage de sa victoire compris (`valeurDeLaVictoire`). */
+const miseHorsDeCombat = (ia: Situation, target: Combatant): number =>
+  ia.Weff.killSecure + ia.Weff.damageDealt * valeurDeLaVictoire(ia.enemy, target, ia.cat);
 export const attackUtility = (
   ia: Situation,
   target: Combatant,
@@ -71,7 +74,7 @@ export const attackUtility = (
   const threat = threatOf(ia, target);
   const blessures = (): number => (src.kind === 'spell' ? src.blessures?.() ?? 0 : frappe(src.weapon, true));
   const chance = src.kind === 'spell' ? src.chance ?? 1 : 1;
-  const securesKill = target.wounds.current > 0 && dmg >= chance * target.wounds.current && blessures() >= target.wounds.current ? ia.Weff.killSecure : 0;
+  const securesKill = target.wounds.current > 0 && dmg >= chance * target.wounds.current && blessures() >= target.wounds.current ? miseHorsDeCombat(ia, target) : 0;
   return ia.Weff.damageDealt * dmg + ia.Weff.threat * threat + securesKill - acharnement(ia, target);
 };
 /** Ce que coûte de s'en prendre à qui est neutralisé, tant qu'un autre adversaire tient debout. */
@@ -81,7 +84,7 @@ export const acharnement = (ia: Situation, target: Combatant): number => (isNeut
 export const utiliteSurTous = (ia: Situation, atteints: readonly Combatant[], valeur: number, seul: (c: Combatant) => number, chance = 1): number => {
   const vises = atteints.filter((c) => !acharnement(ia, c));
   const achevables = valeur > 0 ? vises.filter((c) => c.wounds.current > 0 && valeur >= chance * c.wounds.current && seul(c) >= c.wounds.current) : [];
-  return ia.Weff.damageDealt * valeur + ia.Weff.threat * vises.reduce((n, c) => n + threatOf(ia, c), 0) + ia.Weff.killSecure * achevables.length - (vises.length || !atteints.length ? 0 : ia.Weff.overkill);
+  return ia.Weff.damageDealt * valeur + ia.Weff.threat * vises.reduce((n, c) => n + threatOf(ia, c), 0) + achevables.reduce((n, c) => n + miseHorsDeCombat(ia, c), 0) - (vises.length || !atteints.length ? 0 : ia.Weff.overkill);
 };
 /** L'utilité d'un effet sur `cible` (`DecisionDeLIA.peser`). */
 export const peser = (ia: Situation, cible: Combatant, valeur: number, blessures?: () => number, chance?: number): number => (effectivelyHostile(ia.enemy, cible)

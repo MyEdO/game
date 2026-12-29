@@ -121,6 +121,8 @@ export interface SceneEntity {
   altitude?: number;
   /** PERSONNAGE : PNJ important, recopié sur son combattant (`Combatant.important`). LDB 18 l.46 */
   important?: true;
+  /** PERSONNAGE : némésis du groupe, donc PNJ important, recopiée sur son combattant (`Combatant.nemesis`). LDB 14 l.207 */
+  nemesis?: true;
   /** Profil personnalisé (sinon on utilise le corps). */
   statblock?: CustomStatblock;
   /** PERSONNAGE créé façon PJ : sa fiche de héros (`ficheDeHerosSchema`), exclusive du corps, du statbloc et du preset ;

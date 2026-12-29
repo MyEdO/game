@@ -37,7 +37,7 @@ import { loadRegister, weaponLoaded, objetSourceDeLArme } from '../../engine/wea
 import { weaponWithAmmo, loadedAmmo, porteeDeTir, libelleMunitionRequise, compteSesMunitions } from '../../engine/items/munitions';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { itemCapability } from '../../engine/capabilities';
-import { isOutOfAction, incomingMeleeAdvantage, COND, armeTientUnPion } from '../../engine/conditions';
+import { isOutOfAction, incomingAdvantage, COND, armeTientUnPion } from '../../engine/conditions';
 import { armeDesTentacules, attaqueNaturelle } from '../../engine/creatureAttacks';
 import { capacitesDeLArmureA } from '../../engine/pieceDArmure';
 import { peutDepenserLaChance } from '../../engine/fortune';
@@ -119,11 +119,11 @@ export function activeCombatant(battle: BattleState): Combatant | undefined {
 // Sauvegardes post-touche en registre `HitModifier` ordonné (noyau/combat/hitModifiers, module FEUILLE) : SITE UNIQUE
 // des sauvegardes de touche (applyAttackResult, applyCast), et leur prévision (`faitsAuJet`).
 
-/** L'Avantage que l'État du défenseur accorde à l'assaillant en mêlée, lu en DONNÉES (`incomingMeleeAdvantage` →
+/** L'Avantage que l'État du défenseur accorde à l'assaillant, lu en DONNÉES (`incomingAdvantage` →
  *  `passive` `incomingAdvantage`, kind `etat`), jamais par le nom de l'État. Le gain profite au jet en cours puis
- *  persiste : à appeler une seule fois par attaque, avant le 1er jet, pas sur une relance. LDB 16 l.125 */
-export function applyIncomingMeleeAdvantage(get: Get, attacker: Combatant, target: Combatant, weapon: Weapon): void {
-  const adv = weapon.type === 'melee' ? incomingMeleeAdvantage(target, get().catalogue) : 0;
+ *  persiste : à appeler une seule fois par attaque, avant le 1er jet, pas sur une relance. LDB 14 l.204 ; LDB 16 l.125 */
+export function applyIncomingAdvantage(get: Get, attacker: Combatant, target: Combatant, weapon: Weapon): void {
+  const adv = incomingAdvantage(target, weapon.type, get().catalogue);
   if (adv > 0) {
     campGain(get, attacker, adv, 'contenu');
     attacker.gainedAdvThisRound = true;

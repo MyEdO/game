@@ -4,14 +4,13 @@
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { heroFaceAUnEnnemi, MELEE, reluDans } from './combatDeTest.testkit';
+import { heroFaceAUnEnnemi, MELEE, reluDans, verserLesReserves } from './combatDeTest.testkit';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { offresDeLActif } from './actionRegistry';
 import { fenetreDeLEffort } from './combat/effort';
-import { mirrorPools } from '../engine/advantagePool';
 import { hasCondition } from '../engine/conditions';
 import { engage } from '../engine/engagement';
 import { faitsDe } from '../engine/faits';
@@ -46,11 +45,7 @@ function duel(allies: number, adversaires = 0): { H: Combatant; E: Combatant } {
   verser(allies, adversaires);
   return { H, E };
 }
-function verser(allies: number, adversaires: number): void {
-  const battle = { ...g().battle!, advantagePools: { allies, adversaires } };
-  mirrorPools(battle.advantagePools, battle.combatants);
-  banc.setState({ battle });
-}
+const verser = (allies: number, adversaires: number): void => verserLesReserves(banc, allies, adversaires);
 
 describe('l’option et ses offres (AA 11 l.5, l.30)', () => {
   it('sans l’option, aucune dépense n’a lieu d’être', () => {

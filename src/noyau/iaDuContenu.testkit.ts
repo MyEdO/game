@@ -46,7 +46,7 @@ import { offresDeLActif, type Offre } from './actionRegistry';
 import type { Banc } from './banc.testkit';
 import { battleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
-import { donnerUnTourNeuf, ouvrirLeCombat, poser } from './combatDeTest.testkit';
+import { donnerUnTourNeuf, ouvrirLeCombat, poser, verserLesReserves } from './combatDeTest.testkit';
 import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
 import { applyCast } from './combat/resolutionDuSort';
 import { buildAiInput } from './combat/vueIA';
@@ -73,6 +73,7 @@ import { VOIE_D_EAU } from './voyageEnMer/coque';
 import { RAISONS_D_ABSENCE, STOCK, type Famille } from './iaDuContenu.stock.testkit';
 import { offresNotees } from './gestesDeLIA';
 import { mountUp } from './mount';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 
 /** Le catalogue du cœur `coeur`, ses règles optionnelles à leur défaut. */
@@ -762,6 +763,11 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
     faceALElan: {
       combattants: () => { const c = adversaire(1, 4, 5); poserLElan(c, 5); const moi = expert(); poserLElan(moi, 0); return auContact(moi, c); },
       preparer: () => banc.setState((s) => ({ battle: { ...s.battle!, advantagePools: { allies: 5, adversaires: 0 } } })),
+    },
+    // La réserve du camp, sous l'option qui l'ouvre. AA 11 l.30-40
+    aLaReserve: {
+      combattants: () => auContact(ordinaire(), adversaire(1, 4, 5)),
+      preparer: () => { reglerLaPartie('combat-aa-avantage-groupe', true); verserLesReserves(banc, 0, 6); },
     },
     faceAuFauve: { combattants: () => auContact(ordinaire(), adversaire(1, 4, 5, { ...animal, characteristics: { ...PROFIL, force: 80, 'capacite-de-combat': 80, 'force-mentale': 10 } })) },
     tirDeFortune: { combattants: () => [ordinaire({ characteristics: { ...PROFIL, 'capacite-de-tir': 8 } }, ['arc']), adversaire(1, 11, 9)] },

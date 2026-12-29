@@ -136,7 +136,7 @@ export const REPORT_DE_COMBATTANT = {
   marquesDeDose: PERSISTE, // LDB 72 l.22, l.28
   usagesComptes: PERSISTE, // TOS 21 l.23
   dosesDuJour: PERSISTE, // MSRC 04 l.148, l.171, l.241
-  dead: PERSISTE, deces: PERSISTE, slainNotified: { sort: true, raison: SUIT_LA_BASCULE }, important: PERSISTE,
+  dead: PERSISTE, deces: PERSISTE, slainNotified: { sort: true, raison: SUIT_LA_BASCULE }, important: PERSISTE, nemesis: PERSISTE,
   mortNotifiee: { sort: true, raison: SUIT_LA_BASCULE },
   zeroNotifie: { sort: true, raison: SUIT_LA_BASCULE },
   misHorsDeCombatPar: rencontre('auteur de la mise hors de combat, lu par le balayage de la rencontre'),

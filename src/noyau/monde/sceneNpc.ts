@@ -116,7 +116,7 @@ export function nomDIndividu(etat: EtatDesIndividus): NomDIndividu {
   };
 }
 
-/** La fiche sous le NOM de l'entité (`nomDEntite`), sa faction (`SceneEntity.faction`), sa station (`SceneEntity.station`) et son importance (`SceneEntity.important`) : la fiche donne les valeurs,
+/** La fiche sous le NOM de l'entité (`nomDEntite`), sa faction (`SceneEntity.faction`), sa station (`SceneEntity.station`) et son importance (`SceneEntity.important`, `SceneEntity.nemesis`) : la fiche donne les valeurs,
  *  l'entité le nom, l'appartenance et l'importance — en combat comme hors combat. L'individu de race (`individuDeRace`), nommé par l'auteur ou non, y reçoit son âge, sa taille, ses yeux et ses cheveux, tirés à
  *  `des` (`tirerLesDetails`, #3712). */
 function fiche(
@@ -139,7 +139,8 @@ function fiche(
   if (ent.tirage) c.tirages = [ent.tirage];
   if (ent.station) c.station = ent.station.id;
   if (ent.altitude) c.altitude = ent.altitude;
-  if (ent.important) c.important = true; // LDB 18 l.46
+  if (ent.important || ent.nemesis) c.important = true; // LDB 18 l.46
+  if (ent.nemesis) c.nemesis = true; // LDB 14 l.207
   if (ent.combat?.barre) c.barre = structuredClone(ent.combat.barre);
   const individu = individuDeRace(ent, cat);
   if (individu && porteLesDetails(cat)) {

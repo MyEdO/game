@@ -584,7 +584,7 @@ export function armourCastDRPenalty(
 }
 
 /** Les Spécialisations de Focalisation qui canalisent chacun des Domaines de ce sort lancé par `c` (`domains.focalisation`),
- *  que nomme le refus de le focaliser (`refusSansFocalisation`, `noyau/actionRegistry.ts`). Aucune sans Domaine de
+ *  que nomme le refus de le focaliser (`refusSansFocalisation`, `noyau/refusDeFocalisation.ts`). Aucune sans Domaine de
  *  lancement. */
 export function canauxDuSort(c: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): string[] {
   return domainesCanalises(c, spell, cat).flatMap((d) => canauxDuDomaine(d, cat));

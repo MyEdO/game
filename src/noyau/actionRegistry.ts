@@ -20,7 +20,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import type { IconId } from '../data/schemas/icons';
 import type { Combatant } from '../engine/types';
 import type { RaisonDuRefus } from '../engine/journal';
-import { dataLabel } from '../data/schemas/dataLabel';
+import { refusDeFocalisation } from './refusDeFocalisation';
 import type { BattleState, Jeu } from './etat';
 import { type Scene } from './monde/scene';
 import type { Get, Set } from './flowTypes';
@@ -122,7 +122,7 @@ import { ciblesDeLaVisee, ciblesDuGesteOffert, gacherLaVisee, gestesAuGreDe } fr
 import type { DispellableSpell } from '../engine/dispel';
 import { sortsDisponibles } from '../engine/sortsDuPnj';
 import { parcheminsDe, type ParcheminPorte } from '../engine/lecture';
-import { aUnNi, nomDuSort, refusDeLireAuGrimoire, sortsDuGrimoire } from '../engine/grimoire';
+import { nomDuSort, refusDeLireAuGrimoire, sortsDuGrimoire } from '../engine/grimoire';
 import { combatAdvantageSkills, elanAuPlafond } from '../engine/skillCombatApps';
 import { activeCombatant } from './combat/arme';
 import { placingZoneOf, runesAPortee, sortsDissipables } from './combat/incantation';
@@ -189,16 +189,9 @@ import { garanti } from '../lib/garanti';
 import { influenceOuverte } from '../engine/influence';
 import { tableTotale } from '../lib/tableTotale';
 import {
-  isArcaneSpell,
-  castBlockedBy,
   castInfoIsPrayer,
-  auDomaineDeFocalisation,
-  canauxDuSort,
-  focusSkillFor,
   peutDissiper,
-  reserveDUnAutreVent,
   reserveAEvacuer,
-  type SpellLike,
 } from '../engine/magic';
 import { t } from '../i18n';
 import { aPorteeDe } from './monde/exploreNav';
@@ -362,27 +355,6 @@ const et =
     }
     return ok;
   };
-
-/** Le refus de focaliser `spell` faute de la Focalisation du Domaine où `lanceur` le lance ; `null` s'il l'a.
- *  LDB 46 l.130 ; HEPG 35 l.29 */
-function refusSansFocalisation(lanceur: Combatant, spell: SpellLike & { id: string }, cat: Catalogue): RaisonDuRefus | null {
-  if (focusSkillFor(lanceur, auDomaineDeFocalisation(lanceur, spell, cat), cat)) return null;
-  const canaux = canauxDuSort(lanceur, spell, cat);
-  return { motif: 'noFocusSkill', qui: nomDe(lanceur), sort: { id: spell.id }, ...(canaux.length ? { canaux } : {}) };
-}
-
-/** Raison pour laquelle `lanceur` ne peut pas focaliser `spell`, sinon `null`. Lue par la gate `sort-focalisable`,
- *  `focaliserLeSort` hors combat et l'offre de l'IA (`buildAiInput`). LDB 46 l.128-132 ; LDB 09 l.30 ; VDM 02 l.131, l.567, l.620, l.718 ; VDM 15 l.407 */
-export function refusDeFocalisation(lanceur: Combatant, spell: SpellLike & { id: string }, cat: Catalogue): RaisonDuRefus | null {
-  if (!isArcaneSpell(spell)) return { motif: 'spellNotFocusable' };
-  if (!aUnNi(spell, cat)) return { motif: 'rituelNoFormula', sort: { id: spell.id } };
-  const sansCompetence = refusSansFocalisation(lanceur, spell, cat);
-  if (sansCompetence) return sansCompetence;
-  const bloque = castBlockedBy(lanceur, 'focalisation', cat, spell.id);
-  if (bloque) return { motif: 'focusBlocked', par: dataLabel(bloque) };
-  const vent = reserveDUnAutreVent(lanceur, auDomaineDeFocalisation(lanceur, spell, cat), cat);
-  return vent ? { motif: 'reserveDUnAutreVent', vent: dataLabel(vent) } : null;
-}
 
 /** La place que vise la case de `ctx`, station d'un véhicule ou pièce qui nomme la sienne (`placeAPrendre`). EW 16 l.11-15, l.31 */
 function placeVisee(ctx: ActionCtx): ReturnType<typeof placeAPrendre> | undefined {

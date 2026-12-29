@@ -37,7 +37,7 @@ import type { Cloture, Suite } from '../pendings/cloture';
 import { sourceAuxFaces, surfaceOf } from '../rollSeam';
 import { coupEnCours, maybeOpenDefense, ouvrirLaRelanceDuCoup, refuserLeCoup } from './defense';
 import { t as tr } from '../../i18n';
-import { applyIncomingMeleeAdvantage, refusDuDetourne, surprendreParLInvisible } from './arme';
+import { applyIncomingAdvantage, refusDuDetourne, surprendreParLInvisible } from './arme';
 import { deDuJeteur } from '../testSansFenetre';
 import { applyAttackResult } from './toucheDuCoup';
 import type { EnchainementDuCoup, SuiteDeCoup } from '../pendings/coup';
@@ -151,7 +151,7 @@ export function porterLeCoup(get: Get, set: SetFn, coup: CoupAPorter): SignalDeS
   }
   if (!resolu) {
     surprendreParLInvisible(get, attaquant, cible);
-    applyIncomingMeleeAdvantage(get, attaquant, cible, arme); // LDB 16 l.125
+    applyIncomingAdvantage(get, attaquant, cible, arme); // LDB 14 l.204 ; LDB 16 l.125
   }
   const r = resolu ?? resolveAttack(get, attaquant, cible, arme, deDuJeteur(get, attaquant.id), undefined, fromCharge, undefined, tirImmobile, undefined, undefined, feinte, sansOpposition, coupGratuit(suite));
   if (!r) return null;

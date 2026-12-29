@@ -13,7 +13,7 @@ import { campOf } from '../../engine/relations';
 import { combatValue, type ModLine } from '../../engine/combat';
 import { RULE_REF } from '../../engine/ruleRefs';
 import { hasCommandTeam } from '../../engine/combatFeatures/dispatch';
-import { isOutOfAction, stacks } from '../../engine/conditions';
+import { cibleDuTesteur, isOutOfAction, stacks } from '../../engine/conditions';
 import { opSansObjet } from '../../engine/ops/sansObjet';
 import { isInanimate } from '../../engine/structures';
 import { rule } from '../../engine/policy';
@@ -23,7 +23,9 @@ import { evalCondition } from '../../engine/flowCore';
 import { effectiveTalents } from '../../engine/talentsPossedes';
 import { skillBaseValue, type SujetContextualise, type TestDesigne } from '../../engine/skills';
 import { maxBy } from '../../engine/pick';
-import type { Combatant, Difficulty, LigneDeDR, Weapon } from '../../engine/types';
+import { getTestPolicy } from '../../engine/testPolicy';
+import { probabiliteDeReussite } from '../../engine/tests';
+import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty, type LigneDeDR, type Weapon } from '../../engine/types';
 import type { BattleState } from '../etat';
 import { sourcesEnVue } from './porteurs';
 import type { VoileDeVue } from './lineOfSight';
@@ -64,6 +66,12 @@ export function alliesAPorteeDeVoix(scene: Scene | null, chef: Combatant, combat
 
 /** Le bonus de l'encouragement aux Tests de Psychologie. LDB 09 l.124 */
 export const BONUS_DE_LENCOURAGEMENT = 10;
+
+/** La chance de plus que l'encouragement donne à `c` au Test de Calme. */
+export function gainAuCalme(c: Combatant, cat: Catalogue): number {
+  const chance = (points: number): number => probabiliteDeReussite(cibleDuTesteur(c, { skill: { id: 'calme' } }, DIFFICULTE_PAR_DEFAUT, cat, { points }), getTestPolicy(cat), cat);
+  return chance(BONUS_DE_LENCOURAGEMENT) - chance(0);
+}
 
 /** Les alliés à portée de voix de `chef` à qui le retrait de l'État `etat` ôte un État (`opSansObjet`), le plus proche en
  *  tête, que `chef` peut encourager s'il ne le porte pas : SOURCE UNIQUE du verbe et de l'IA. CRB 037 l.27 ; EER 084 l.77-85. PURE. */

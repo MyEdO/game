@@ -3,7 +3,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import { applyIncomingMeleeAdvantage } from './combat/arme';
+import { applyIncomingAdvantage } from './combat/arme';
 import { doAttack } from './combat/porterLeCoup';
 import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { MAIN_RENDUE } from './effets/marche';
@@ -78,13 +78,13 @@ describe('le coup de l’IA résout son arme une fois : tireur à profil [mêlé
     expect(defenseEnCours(banc.getState())!.weapon.type).toBe('distance');
   });
 
-  it('applyIncomingMeleeAdvantage : cible Sonnée, le tir ne donne aucun Avantage, la mêlée +1 (LDB 16 l.125)', () => {
+  it('applyIncomingAdvantage : cible Sonnée, le tir ne donne aucun Avantage, la mêlée +1 (LDB 16 l.125)', () => {
     const { enemy, hero } = setup([sword], { x: 1, y: 0 }, [sword, arc]);
     poserLEtat(hero, COND.sonne, 1, catalogueDuProcessus());
     const tireur = () => inBattleId(banc.getState().battle!, enemy.id)!;
-    applyIncomingMeleeAdvantage(banc.getState, tireur(), hero, arc);
+    applyIncomingAdvantage(banc.getState, tireur(), hero, arc);
     expect(tireur().advantage, 'tir : aucun Avantage de mêlée').toBe(0);
-    applyIncomingMeleeAdvantage(banc.getState, tireur(), hero, sword);
+    applyIncomingAdvantage(banc.getState, tireur(), hero, sword);
     expect(tireur().advantage, 'mêlée : +1 Avantage').toBe(1);
   });
 });

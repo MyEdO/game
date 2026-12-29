@@ -2471,6 +2471,11 @@
         "op": "incomingAttackMod",
         "mode": "melee",
         "amount": 20
+      },
+      {
+        "op": "incomingAdvantage",
+        "mode": "all",
+        "amount": 1
       }
     ],
     "effects": [

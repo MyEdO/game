@@ -14,7 +14,6 @@ import { armeADesarmer, armeDeLaParadeOuDeLaMain, combatValue, coupSansJet, defe
 import { armeLeModeDeTouche, distraireDe } from '../engine/combatFeatures/dispatch';
 import {
   canTakeAction,
-  cibleDuTesteur,
   COND,
   hasCondition,
   isActionLocked,
@@ -48,7 +47,6 @@ import { paDuBouclier } from '../engine/armourBypass';
 import { SOURCE_DE_L_IVRESSE } from '../engine/passifsDIvresse';
 import { opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
 import { maxBy } from '../engine/pick';
-import { getTestPolicy } from '../engine/testPolicy';
 import { PSY } from '../engine/psych/registry';
 import { isFrenzied, sousPeur, spendResolveForPsychImmunity } from '../engine/psychology';
 import { campOf, effectivelyHostile } from '../engine/relations';
@@ -71,11 +69,9 @@ import { resolveRecoverTest } from './combat/recover';
 import { DR_DU_DESARMEMENT } from './combat/hitModifiers';
 import { alliesSansBouclier, prixDeLaReaction } from './combat/porteBouclier';
 import { adversairesEngages } from './combat/surnombre';
-import { groupAdvantage } from '../engine/advantagePool';
 import { spendableAdvantage } from './combat/advantagePool';
 import { adversairesDuCoup, etatsDuCoupTordu, meilleurEtat, testDuCoup } from './combat/coupsDAvantage';
-import { PRIX_DE_L_EFFORT, sourceDeLEffort } from './combat/effort';
-import { aiApproachPlan, bestAdjacentReachable, budgetDeCharge, budgetDeCourse, casesDuMouvement } from './combat/deplacement';
+import { bestAdjacentReachable, casesDuMouvement } from './combat/deplacement';
 import { attackEnv } from './combat/environnement';
 import { aUneActionADonner, etapeDeFrenesie } from './combat/etapes';
 import { buildAiInput } from './combat/vueIA';
@@ -90,20 +86,33 @@ import {
 } from './combatManeuvers';
 import { armeDeChoc } from './conduiteDeCoque';
 import type { IdDIntimidation, IdDuCoupDAvantage } from './designations';
-import { ouvrirLActionDePlus, refusDAcheterUneAction } from './endTurnGuard';
 import { tourEnCoursDe, type BattleState } from './etat';
 import type { Get } from './flowTypes';
+import { approcheDe, frappeDeLAction } from './frappeDeLaDecision';
 import { voileDuLieu } from './meteoDuLieu';
 import { adversairesDe, degatsDeLaFrappe, frappeEsperee } from './monde/ai/frappe';
 import { chooseEnemyAction, decisionNotee } from './monde/ai';
 import { nouveauMemoDeLaDecision, type CauseDeLaDecision, type DecisionDeLIA, type EnemyAction, type EnemyTurnInput } from './monde/ai/contrat';
 import {
-  bestAttackEV, chanceDeLOppose, chanceDuTest, cloneSousLesOps, drsMedians, expectedDamage, FRIENDLY_FIRE_AVERSION, harmOfOps, HORIZON_DE_BENEFICE, issuesDeLaManoeuvre, malDeLaFumee, prixALaReserve, valeurDUnAvantage,
-  opValue, soinPerdu, valeurDeLaManoeuvre, type OpEvalCtx,
+  bestAttackEV,
+  cloneSousLesOps,
+  expectedDamage,
+  FRIENDLY_FIRE_AVERSION,
+  harmOfOps,
+  HORIZON_DE_BENEFICE,
+  issuesDeLaManoeuvre,
+  malDeLaFumee,
+  prixALaReserve,
+  valeurDUnAvantage,
+  opValue,
+  soinPerdu,
+  valeurDeLaManoeuvre,
+  type OpEvalCtx,
 } from './monde/aiSpellValue';
+import { chanceDeLOppose, chanceDuTest, drsMedians } from './monde/chanceDuTest';
 import { hitProbability } from './monde/chanceDeToucher';
 import { inBattleId, porteurParId } from './monde/combatants';
-import { alliesAEncourager, BONUS_DE_LENCOURAGEMENT, teamCommandTargets } from './monde/commandTeam';
+import { alliesAEncourager, gainAuCalme, teamCommandTargets } from './monde/commandTeam';
 import { aPorteeDe } from './monde/exploreNav';
 import { auContact, distanceDeContact } from './monde/footprint';
 import { vehiculeDeBord } from './monde/shipPostes';
@@ -111,7 +120,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { echelleDe } from '../geometry/grid';
 import { tileFromKey } from './monde/path';
 import { chevaucher, DIRIGER, dismount, montureNonDressee, mountOf, mouvementDonne, prendreToutLeMouvement } from './mount';
-import { budgetsDAllure, cibleImposee, courseGratuite } from './refusDuTour';
+import { cibleImposee } from './refusDuTour';
 import { parametresDuSoin, remedeDuSoin, soinAEngager } from './acteDeSoin';
 import { porteurDeLObjet } from './monde/carrier';
 import { aiDriven } from './netOwnership';
@@ -225,25 +234,6 @@ const armeDeMelee = (c: Combatant) => c.weapons.find((w) => w.type === 'melee');
 const sansElan = (perdu: number) => (clone: Combatant): void => poserLElan(clone, Math.max(0, elanDe(clone) - perdu));
 /** `c`, l'élan qu'il peut dépenser en main, celui de la réserve de son camp compris. LDB 14 l.215 ; AA 13 l.17 */
 const deSaReserve = (x: Plateau, c: Combatant): Combatant => { const porteur = structuredClone(c); poserLElan(porteur, spendableAdvantage(x.battle, c)); return porteur; };
-
-/** Les Blessures espérées de la frappe que l'Action de `b` donne ce tour : la frappe décidée, ou celle qui suit
- *  l'approche au contact qui ne prend pas l'Action (`approcheDe`) ; 0 sinon. LDB 15 l.35-41 ; CRB 036 l.239 */
-function frappeDeLAction(get: Get, battle: BattleState, input: EnemyTurnInput, b: EnemyAction, gratuite?: true): number {
-  if (b.kind !== 'deplacement') return frappeEsperee(input, b, undefined, gratuite);
-  if (b.fuite) return 0;
-  const approche = approcheDe(get, battle, input, b);
-  if (!approche.auContact || (approche.allure === 'course' && !courseGratuite(input.enemy, get().catalogue)) || approche.plan.kind !== 'deplacement') return 0;
-  return frappeEsperee(input, { kind: 'melee', targetId: approche.plan.thenTargetId }, approche.plan.to, gratuite);
-}
-
-/** L'approche `b`, bornée par les budgets de la porte du joueur (`aiApproachPlan`). */
-function approcheDe(get: Get, battle: BattleState, input: EnemyTurnInput, b: Extract<EnemyAction, { kind: 'deplacement' }>): ReturnType<typeof aiApproachPlan> {
-  const { scene, catalogue: cat } = get();
-  const { enemy } = input;
-  const echelle = echelleDe(scene);
-  const budgets = budgetsDAllure(scene, battle, enemy, { charge: budgetDeCharge(battle, enemy, null, echelle, cat), course: budgetDeCourse(battle, enemy, echelle, cat) }, cat);
-  return aiApproachPlan(input, b, budgets, (cible) => budgetDeCharge(battle, enemy, cible, echelle, cat), cat);
-}
 
 // ── La Frénésie et la manœuvre sur soi gratuite ───────────────────────────────────────────────────────────────
 
@@ -479,12 +469,6 @@ const dirigerLEquipe: ValeurDuGeste = (x) => {
   return [{ valeur: chanceDuSien(x, { skill: { id: 'commandement' } }) * gain }];
 };
 
-/** La chance de plus que l'encouragement donne à `c` au Test de Calme. */
-function gainAuCalme(c: Combatant, cat: Catalogue): number {
-  const chance = (points: number): number => probabiliteDeReussite(cibleDuTesteur(c, CALME, DIFFICULTE_PAR_DEFAUT, cat, { points }), getTestPolicy(cat), cat);
-  return chance(BONUS_DE_LENCOURAGEMENT) - chance(0);
-}
-
 /** L'allié que sa Peur tient, ou que son État brise, rendu au combat. LDB 09 l.124-126 ; CRB 037 l.27 */
 const encourager: ValeurDuGeste = (x, { args, geste }) => {
   const allie = inBattleId(x.battle, args.targetId);
@@ -527,36 +511,6 @@ const battreDeForce = coupPaye('battre', (x, c) => (spendableAdvantage(x.battle,
 
 /** AA 11 l.35 */
 const coupTordu = coupPaye('coup-tordu', (x, c) => valeurDUnAvantage(x.moi, x.foe, x.cat) + (meilleurEtat(x.moi, c, etatsDuCoupTordu(x.battle, x.moi, c, x.cat), x.cat)?.mal ?? 0));
-
-/** L'Avantage que l'acteur met en Effort supplémentaire à sa frappe de `arme` sur `cible` : la dépense dont les Blessures espérées en plus
- *  passent le plus le prix ; 0 : aucune. AA 11 l.36 */
-export function effortDeLIA(get: Get, moi: Combatant, cible: Combatant, arme: Weapon): number {
-  const { battle, catalogue: cat } = get();
-  if (!battle || !groupAdvantage(cat)) return 0;
-  const reserve = spendableAdvantage(battle, moi);
-  const offerts = Math.max(0, reserve - PRIX_DE_L_EFFORT + 1);
-  const frappe = (effort?: number): number => expectedDamage(moi, cible, arme, { kind: arme.type, ...(effort ? { effort: sourceDeLEffort(effort, cat) } : {}) }, cat);
-  const nue = frappe();
-  return Array.from({ length: offerts }, (_, k) => k + PRIX_DE_L_EFFORT)
-    .reduce((mieux, n) => { const gain = frappe(n) - nue - prixALaReserve(moi, cible, n, reserve, cat); return gain > mieux.gain ? { n, gain } : mieux; }, { n: 0, gain: 0 }).n;
-}
-
-/** L'acteur achète-t-il une Action à la réserve de son camp : ce qu'il ferait d'elle vaut plus que son prix. AA 11 l.38 */
-export function acheteUneAction(get: Get, moi: Combatant): boolean {
-  const { battle, catalogue: cat } = get();
-  if (!battle || refusDAcheterUneAction(battle, moi, cat)) return false;
-  const cout = garanti(entreeDe('actions', 'action-supplementaire', cat)?.coutEnAvantage, 'action-supplementaire', 'coût en Avantage');
-  if (spendableAdvantage(battle, moi) < cout) return false;
-  const apres = ouvrirLActionDePlus(moi, battle, cat);
-  const input = buildAiInput(moi, () => ({ ...get(), battle: apres }));
-  const decision = decisionNotee(input);
-  const { action } = decision;
-  const foe = ('targetId' in action ? inBattleId(battle, action.targetId) : undefined) ?? adversairesDe(input)[0];
-  if (!foe) return false;
-  const prix = cout * valeurDUnAvantage(moi, foe, cat);
-  if (action.kind === 'melee' || action.kind === 'tir' || action.kind === 'deplacement') return frappeDeLAction(get, apres, input, action) > prix;
-  return (action.kind === 'incantation' || action.kind === 'incantationDeZone' || action.kind === 'attaqueDeZone') && decision.utilite > decision.peser(foe, prix);
-}
 
 /** LDB 10 l.364 ; AA 13 l.51 ; CRB 021 l.199 */
 const distraire: ValeurDuGeste = (x) => {

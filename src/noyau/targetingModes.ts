@@ -63,7 +63,7 @@ import {
   footprintN,
   occupiesTile,
 } from './monde/footprint';
-import { drsMedians } from './monde/aiSpellValue';
+import { drsMedians } from './monde/chanceDuTest';
 import { distanceDeCombat } from './monde/lineOfSight';
 import { isMerScene } from './monde/scene';
 import { targetArc } from './monde/fireArc';

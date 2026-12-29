@@ -72,7 +72,7 @@ export type OptionsDeLaFrappe = AttackModOpts & { gratuite?: true; nue?: true; m
  *  (`modulationDeLaFiche`, `null` si elle l'impose raté) ; `null` sur une valeur indéfinie. */
 export function attaqueAttendue(attacker: Combatant, target: Combatant, weapon: Weapon, opts: OptionsDeLaFrappe, cat: Catalogue): { cible: Cible; modulation: ModulationDuJet | null; dOffice: boolean } | null {
   const val = uneFoisParFiche(attacker, ['valeur', opts.kind, weapon], cat, () => combatValue(attacker, opts.kind, weapon, cat));
-  const m = attackModifiers(attacker, target, weapon, opts, cat);
+  const m = attackModifiers(attacker, target, weapon, { ...opts, aVenir: true }, cat);
   const targetVal = finite(val + combineMods(m.mods, cat), NaN);
   if (!Number.isFinite(targetVal)) return null;
   const cible = [...m.sources, ...(opts.effort ? [opts.effort] : [])].reduce(avecSource, cibleDuJetDeCombat(targetVal, 'intermediaire', 0, getTestPolicy(cat), sommeDesModificateursDR(m.modsDR)));

@@ -84,6 +84,7 @@ const REGLES_DE_L_ELAN = {
   opposeDeMeleeGagne: ['4e', '5e'], // LDB 13 l.123 ; CRB 037 l.11
   opposeGagneParEsquive: ['4e'], // LDB 13 l.123 ; CRB 037 l.11
   toucheSansOpposition: ['4e'], // LDB 13 l.125 ; LDB 15 l.66 ; LDB 14 l.209
+  victoire: ['4e'], // LDB 14 l.207 ; AA 11 l.23
   charge: ['4e', '5e'], // LDB 15 l.37 ; CRB 035 l.41
   fuiteAdverse: ['4e'], // LDB 15 l.63
   fuiteAdversesEngages: ['5e'], // CRB 035 l.57
@@ -191,6 +192,10 @@ export function peutGagnerLElan(porteur: Combatant | undefined, cat: Catalogue):
   return !porteur || (!porteur.sansGainDElan && !priveDElan(porteur) && !estDistrait(porteur) && !traitCapability(porteur.traits, 'pasDeGainDElan', cat)
     && !afflictionsDe(porteur, cat).some((p) => isPsychAfflictionActive(p, cat) && entreeDe('psychologies', p.type, cat)?.pasDeGainDElan));
 }
+
+/** L'élan que gagne qui met `vaincu` hors de combat : 2 d'une némésis, 1 d'un PNJ important, aucun d'un autre.
+ *  LDB 14 l.207 ; AA 11 l.23 */
+export const gainDeLaVictoire = (vaincu: Pick<Combatant, 'important' | 'nemesis'>): number => (vaincu.nemesis ? 2 : vaincu.important ? 1 : 0);
 
 /** L'élan `avant` de `porteur` après un gain de `n` par la règle `regle`, sous `plafond` ; `avant` si la règle ne joue
  *  pas ou si `porteur` ne peut le gagner (`peutGagnerLElan`). LDB 14 l.198 */

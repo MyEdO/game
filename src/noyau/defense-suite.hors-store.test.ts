@@ -238,6 +238,7 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
   it('K8 un après-coup repris pendant qu’une gratuite tient la main : le maillon suivant attend sa fermeture (LDB 85 l.41-43)', () => {
     const { enemy, heros } = setup(false, 3);
     poserLElan(enemy, 1);
+    banc.getState().battle!.balayagesDuTour = [enemy.id]; // la chaîne de ce Tour est ouverte
     accorderLAttaqueGratuite(banc.getState, banc.setState, enemy,
       { op: 'grantFreeAttack', weapon: 'held', when: 'immediate', avantageOuMouvement: true }, { targetId: heros[0].id, cap: 1, key: 'assaut-feroce' }, {});
     expect(defenseEnCours(banc.getState())!.defenderId, 'la gratuite attend la défense de sa cible').toBe(heros[0].id);

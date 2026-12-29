@@ -12,7 +12,7 @@ import { barrieresATest, casesDeLaZdE, clampZoneTiles, zonesEnJeu } from '../mon
 import { moveEnv } from '../monde/combatGeometry';
 import { resoudreFlowTest } from '../../engine/decisionDuTest';
 import { combatConditionCtx } from './flowEval';
-import { chanceDuTest } from '../monde/aiSpellValue';
+import { chanceDuTest } from '../monde/chanceDuTest';
 import { inBattleId } from '../monde/combatants';
 import { empoignerParLeGeste, enJeu, etatDuGeste, jouerLeGesteVoulu, jouerSousLePiloteIA, rienNaBouge, tourEnJeu, tourPasse } from './tourPilote';
 import { combatAdvanceBlocked } from '../combatGate';

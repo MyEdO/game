@@ -84,7 +84,7 @@ import {
   enSecondeMain,
   firedWeapon,
   surprendreParLInvisible,
-  applyIncomingMeleeAdvantage,
+  applyIncomingAdvantage,
   refusDeLArmeSansCible,
   paireDeLaDoubleFrappe,
   paireDesDeuxArmes,
@@ -367,6 +367,7 @@ export function resolveDualSecond(
   // L'arme que lira l'application (`attackWeaponOf`) : munition et règles contextuelles de Groupe (LDB 62) comprises.
   const arme = enSecondeMain(firedWeapon(resolveTrapping, s.scene, attacker, target, offWeapon.uid, s.battle?.combatants, undefined, undefined, cat));
   surprendreParLInvisible(get, attacker, target);
+  applyIncomingAdvantage(get, attacker, target, arme); // LDB 14 l.204 ; LDB 16 l.125
   const { env } = attackEnv(get, attacker, target, arme, {});
   const tenu = surfaceOf(get, attacker.id);
   const rejeter = deDuJeteur(get, attacker.id);
@@ -382,7 +383,6 @@ export function resolveDualSecond(
       resolveRanged(resolveTrapping, attacker, target, arme, des, dist, opts?.location, env, defense, mpt, false, visibiliteDeLAttaque(get, attacker, arme, dist * mpt), provenanceDuCoup(s, attacker, target), cat));
     return { res, weapon: arme, defenseEnv: lignesDeDefense };
   }
-  applyIncomingMeleeAdvantage(get, attacker, target, arme); // LDB 16 l.125
   const defenseur = quiDefend(s, attacker, target);
   const lignesDeDefense = defenseEnv(s, defenseur ?? target, attacker, defaultParryWeapon(defenseur ?? target, cat));
   const avantLeJet = { kind: 'melee' as const, location: opts?.location, env, oppose: !!defenseur };
