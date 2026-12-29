@@ -1114,6 +1114,7 @@ export {
   refusDeRenvoyer,
   refusDeSupprimerSet,
   refusEmplacementDeMain,
+  richesseDeDepartDe,
   simulerAchatsDeProgression,
 } from './partyFlow';
 export { ambitionsDuPorteur, optionsDuMembre } from './partyFlow';

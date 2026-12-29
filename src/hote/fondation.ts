@@ -18,6 +18,7 @@ import {
   membresDeLaCompagnieDuGroupe,
   placeDuHeros,
   refusDeRenvoyer,
+  richesseDeDepartDe,
   sansCommandement,
   toBrass,
   toDate,
@@ -115,10 +116,11 @@ export function zonesDeLaFondation(etat: EtatDeLaFondation): ZonesDeLaFondation 
 export function comptesDeLaFondation(etat: EtatDeLaFondation) {
   const cat = catalogueDu(etat), chef = chefDeBande(etat, etat.compagnieDuGroupe);
   const membres = membresDeLaCompagnieDuGroupe(etat).filter((h) => !h.dead).length, gages = gagesDuGroupe(etat);
-  const argent = chef || !etat.richesseDeDepartDeCompagnie ? bourseDeLaCompagnie(etat, etat.compagnieDuGroupe) : etat.richesseDeDepartDeCompagnie;
+  const { faction } = compagnieParId(etat, etat.compagnieDuGroupe) ?? {};
+  const argent = (!chef && richesseDeDepartDe({ richesseDeDepartDeCompagnie: etat.richesseDeDepartDeCompagnie, catalogue: cat }, faction)) || bourseDeLaCompagnie(etat, etat.compagnieDuGroupe);
   return {
     argent, gages: chef ? gagesEnMots(gages, argent) : null,
-    effectif: chef ? { membres, max: entreeDe('factions', compagnieParId(etat, etat.compagnieDuGroupe)?.faction, cat)?.effectifMax ?? membres } : null,
+    effectif: chef ? { membres, max: entreeDe('factions', faction, cat)?.effectifMax ?? membres } : null,
   };
 }
 

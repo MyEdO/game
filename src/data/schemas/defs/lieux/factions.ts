@@ -3,7 +3,7 @@
  * ce qu'une faction pense d'une autre (`relations`, lues dans un seul sens), désignées par `ref('faction')`, et les Groupes
  * qu'elle accorde à ses membres (`grantGroups`, `groupesDe`, MyEdO/game#5513), les Signes secrets de son recrutement (`signes`, MyEdO/game#7781), son emblème (`embleme`, MyEdO/game#5638) et sa
  * couleur d'affichage (`couleur`, MyEdO/game#5490) ; les espèces et le nombre de membres qu'admet une compagnie de la
- * faction (`races`, `effectifMax`, `refusDeLaBande`, MyEdO/game#5215), le sexe et la tenue de ses membres (`sex`,
+ * faction (`races`, `effectifMax`, `refusDeLaBande`, MyEdO/game#5215), la bourse dont elle part (`richesseDeDepartPct`, MyEdO/game#5215), le sexe et la tenue de ses membres (`sex`,
  * `tenues`).
  */
 import { z } from 'zod';
@@ -63,6 +63,9 @@ const doc = document(
     /** Le nombre de membres vivants d'une compagnie de la faction, réserve comprise (`refusDeLaBande`). Absent = sans
      *  borne. MyEdO/game#5215 */
     effectifMax: z.number().int().positive().optional(),
+    /** La variation signée, en pour cent, de la richesse de départ d'une compagnie de la faction (`richesseDeDepartDe`).
+     *  Absente = la richesse que le jeu déclare. MyEdO/game#5215 */
+    richesseDeDepartPct: z.number().int().optional(),
     /** Le sexe des membres que la faction engage (`admetLeSexe`). Absent = au choix. MyEdO/game#5215 */
     sex: sexeSchema.optional(),
     /** Par carrière, la tenue de la garde-robe que portent les membres de la faction (`porteeDuCombattant`) ; absente, celle
@@ -84,6 +87,7 @@ const doc = document(
     champDeLEcu: { label: 'Champ de l’écu', hint: 'Teinte `#rrggbb` du fond de l’écu de la faction, sous son emblème ; vide, sa couleur d’affichage' },
     races: { label: 'Espèces admises', hint: 'Peuples qui entrent dans une compagnie de la faction ; absent, tous y entrent' },
     effectifMax: { label: 'Effectif maximal', hint: 'Membres vivants d’une compagnie de la faction, réserve comprise ; absent, sans borne' },
+    richesseDeDepartPct: { label: 'Richesse de départ (%)', hint: 'Variation de la bourse que reçoit une compagnie de la faction qui se fonde ; vide, aucune' },
     sex: { label: 'Sexe des membres', hint: 'Sexe des héros que la faction engage ; absent, au choix' },
     tenues: { label: 'Tenues', hint: 'Par carrière, la tenue de la garde-robe des membres de la faction ; absente, celle de la carrière' },
   },

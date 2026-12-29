@@ -130,13 +130,13 @@ const TROUPES: Readonly<Record<Bande, { buts: Parameters<typeof profil>[0]; list
     capitaine('soldat', 'capitaine-mercenaire', 24), ...recrues(2, 'soldat'), ...recrues(1, 'duelliste'), ...recrues(2, 'spadassin'), ...recrues(1, 'arquebusier'),
     ...recrues(2, 'soldat'), ...recrues(1, 'duelliste'), ...recrues(2, 'spadassin'), ...recrues(2, 'arquebusier')] },
   'soeurs-de-sigmar': { buts: { conquerir: 1, defendre: 0.5, chasser: 0.3, explorer: 0.2 }, francs: francs('gladiateur-a-louer'), liste: [
-    MATRIARCHE, ...deSigmar(2, 'pretre-guerrier'), ...encapuchonnees(1), ...deSigmar(2, 'nonne'), AUGURE, ...encapuchonnees(1), ...deSigmar(6, 'nonne')] },
+    MATRIARCHE, ...deSigmar(2, 'pretre-guerrier'), ...encapuchonnees(1), ...deSigmar(2, 'nonne'), AUGURE, ...deSigmar(7, 'nonne')] },
   repurgateurs: { buts: { chasser: 1, conquerir: 0.3, explorer: 0.2 }, francs: francs('chevalier-solitaire'), liste: [
     capitaine('repurgateur', 'capitaine-repurgateur', 15), ...recrues(1, 'repurgateur'), ...deSigmar(1, 'pretre-guerrier'), ...recrues(1, 'flagellant'), ...unites(1, 'fanatique-religieux'), ...unites(2, 'chien-de-chasse'),
     ...recrues(1, 'repurgateur'), ...recrues(2, 'flagellant'), ...unites(1, 'fanatique-religieux')] },
   'culte-des-possedes': { buts: { conquerir: 1, commercer: 0.5, explorer: 0.2 }, francs: francs('mage-a-louer'), liste: [
     ...unites(1, 'sorcier-du-chaos'), ...unites(1, 'possede'), ...unites(1, 'mutant'), ...unites(2, 'ame-damnee'), ...unites(1, 'cultiste-du-chaos'), ...unites(1, 'mutant'),
-    ...unites(2, 'gor'), ...unites(1, 'possede'), ...unites(3, 'cultiste-du-chaos'), ...unites(1, 'mutant')] },
+    ...unites(3, 'gor'), ...unites(1, 'possede'), ...unites(3, 'cultiste-du-chaos')] },
   'clan-eshin': { buts: { conquerir: 1, explorer: 0.2 }, francs: francs('mage-a-louer'), liste: [
     chefDe('assassin'), ...unites(1, 'sorcier-eshin'), ...unites(1, 'coureur-nocturne'), ...unites(1, 'vermine-de-choc'), ...unites(1, 'skaven'), ...unites(1, 'jeune-skaven'), ...unites(1, 'rat-geant'),
     ...unites(1, 'coureur-d-egouts'), ...unites(1, 'coureur-nocturne'), ...unites(1, 'vermine-de-choc'), ...unites(3, 'skaven'), ...unites(3, 'jeune-skaven'), ...unites(2, 'rat-geant'), ...unites(1, 'rat-ogre')] },
