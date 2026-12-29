@@ -13,9 +13,9 @@ import { compagnieParId, enLice, hommesDebout, membresDebout } from '../compagni
 import { estTenueParUnSiege } from '../sieges';
 import { designeLaRoute, designeLeLieu, enVille } from '../worldMap';
 import { baseHoursPerDay, etapesDuJour, seuilDEtape, seuilPasse } from '../travelFlow';
-import { heuresMarchees, marcheursDe, minuteDeMarche, trajetDEtape, tranchesFinissantEntre } from '../voyageursDuTrajet';
+import { marcheursDe, minuteDeMarche, trajetDEtape, tranchesFinissantEntre } from '../voyageursDuTrajet';
 import type { TrancheDeMarche } from '../voyageursDuTrajet';
-import { applyTravelFatigue } from '../../engine/travel';
+import { applyTravelFatigue, partFaite } from '../../engine/travel';
 import { openSequence } from '../rollSeam';
 import { etapeDeMarcheForcee } from '../restFlow';
 import { nightBands } from '../nightBands';
@@ -167,10 +167,6 @@ export function brasDeFerDuMonde(s: Jeu & Partial<CatalogueDeLaPartie>): { lieu:
     return [{ lieu: p.id, camps: secondInitie ? [camps[1], camps[0]] : camps }];
   });
 }
-
-/** La part de sa route que le trajet `tr` a faite depuis `depuis` à la minute `t`. PUR. */
-const partFaite = (tr: MarcheDuTour, t: number): number =>
-  1 - (heuresMarchees(tr.arrivee - tr.depart, tr.H) - heuresMarchees(t - tr.depart, tr.H)) / tr.heures;
 
 /** La première minute où le trajet `tr` a passé `seuil` de ses `total` parts de route (`partFaite`), de la minute de marche de
  *  ce seuil (`minuteDeMarche`) ; `null` s'il ne le passe pas avant son arrivée. PUR. */
