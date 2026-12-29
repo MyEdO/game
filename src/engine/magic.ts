@@ -16,6 +16,7 @@
  * et les Dégâts (`degatsDuProjectile`) sont réduits
  * normalement par le Bonus d'Endurance et les PA (p.238).
  */
+import { cibleEnVue } from '../data/schemas/catalogue/libelles';
 import type { ContexteDeTest } from './types';
 import { groupesDe, groupMatch, GROUPE_DES_MUTANTS } from './groups';
 import {
@@ -1487,7 +1488,7 @@ export function lignesDuTestDeMagie(
     ...(spell && kind !== 'dissipation' ? sansSaMalepierre(caster, spell, cat) : []),
     ...(kind === 'incantation' ? ctx.env.resistance ?? [] : []),
     ...(kind !== 'dissipation' && ctx.env.foule ? ctx.env.foule : []),
-    ...(objet ? [{ label: itemLabel(objet.objet, cat), dr: objet.dr, famille: 'jet' as const, ref: { category: 'qualities', id: objet.qualite } }] : []),
+    ...(objet ? [{ label: itemLabel(objet.objet, cat), dr: objet.dr, famille: 'jet' as const, ref: objet.qualite.ref }] : []),
     ...(ctx.vise ? drContreLeSortQuiVise(caster, cat) : []),
     ...circonstances,
   ];
@@ -1731,7 +1732,7 @@ export function lignesDeResistance(cibles: readonly Combatant[], sort: SpellLike
   const au = (test: NonNullable<OpDeResistance['auTest']>): LigneDeDR[] => cibles.flatMap((c) => [...passifsAvecLesTraits(c, cat), ...(c.passifsProjetes ?? [])].flatMap((m) => {
     if (m.op.op !== 'incomingSpellDRMod' || m.op.auTest !== test || !viseLeSort(m.op, sort)) return [];
     const dr = valeurSansTirage(m.op.amount, c, cat);
-    return dr ? [{ label: test === 'plusForte' ? t('incantation.dr.resistance') : passivePartLine(m, dr, cat).label, dr, famille: 'circonstance' as const, ref: m.src }] : [];
+    return dr ? [{ label: test === 'plusForte' ? t('incantation.dr.resistance') : passivePartLine(m, dr, cat).label, dr, famille: 'circonstance' as const, ref: cibleEnVue(m.src) }] : [];
   }));
   const plusForte = maxBy(au('plusForte'), (l) => -l.dr)?.item;
   return [...(plusForte ? [plusForte] : []), ...au('chacune'), ...(spellIsOffensive(sort, cat) ? au('nuisible') : [])];

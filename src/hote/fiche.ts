@@ -64,6 +64,7 @@ import {
   planEnVue,
   porteurDeLaFiche,
   renvoyable,
+  renvoyableDeLObjet,
   porteurEnVue,
   possessionsEnVue,
   rangeSpecLabel,
@@ -123,7 +124,7 @@ import { careerLabelFor, refLabel } from '../data/schemas/catalogue/libelles';
 import { relationDuContactSchema, serviceDuContactSchema } from '../data/schemas/grammaire/contacts';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { NOM_DE_VERBE } from './verbes.generated';
-import { apercuDuRenvoyable, faitsDuSort, termeDuCodex } from './ficheDePnj';
+import { apercuDuRenvoyable, faitsDuSort, renvoiDe, terme, termeDuCodex } from './ficheDePnj';
 import { parLibelle } from '../lib/ordre.mjs';
 import { enPhrase, elision, listeEt, pluriel, t, type MsgKey } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
@@ -146,7 +147,6 @@ import {
   type Entite,
   type FicheOuverte,
   type Icone,
-  type Jeu as JeuDeLHote,
   type Portrait,
   type Puce,
   type Ligne,
@@ -262,15 +262,6 @@ export interface ZonesDeLaFiche {
 export const boutonDeFiche = (id: string, libelle: string, fiche: FicheOuverte | null, presse: boolean): Bouton => ({
   type: 'bouton', id, libelle, jeu: { fiche }, presse, focus: false, detail: null, touche: null, refus: null,
 });
-
-/** Le geste qui ouvre le Compendium sur l'entrée que désigne le terme `r` de la fiche (`{ compendium }`, le renvoi
- *  suivi), `null` sans entrée au Codex. */
-const renvoiDe = (r: Renvoyable): JeuDeLHote | null => (r.renvoi ? { compendium: { geste: 'suivre', ...r.renvoi } } : null);
-
-/** La puce `p` d'un terme `r` sous le catalogue `cat`, hors de la fiche : pressée, elle ouvre le Compendium sur
- *  l'entrée qu'il désigne (`renvoiDe`) ; survolée, elle en montre l'aperçu (`apercuDuTerme`). */
-const terme = (p: Puce, r: Renvoyable, cat: Catalogue): Puce =>
-  ({ ...p, jeu: renvoiDe(r), apercu: apercuDuRenvoyable(r, cat, p.detail === r.libelle ? null : p.detail) });
 
 /** Le bouton qui ouvre le Compendium sur l'entrée que désigne `r`, s'il en désigne une : celui d'une entité (une arme,
  *  une possession, la chose ouverte au volet), qui la nomme déjà. */
@@ -1037,7 +1028,7 @@ function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
     const nom = itemLabel(it, cat);
     return {
       ...puce(id, libelle, nom, null, choisie ? 'reussite' : 'neutre'), jeu: { fiche: { porteur: f.id, ...(choisie ? {} : { objet: it.uid }) } },
-      apercu: apercuDuRenvoyable(renvoyable('trappings', it.trappingId, nom, cat), cat),
+      apercu: apercuDuRenvoyable(renvoyableDeLObjet(it, nom, cat), cat),
     };
   };
   const armure = entite('armure', t('ecran.fiche.armure'), [
@@ -1403,6 +1394,12 @@ export function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: Fich
     p.argent === null ? null : puce('argent', formatMoney(p.argent), null),
     p.contenant === null ? null : puce('contenant', t('ecran.objet.contenant', { contenant: p.contenant.nom }), null),
     ...(p.etat?.sorte !== 'grimoire' ? [] : p.etat.sorts.length ? p.etat.sorts.map((x, i) => terme(puce(`sort/${i}`, x.libelle, null), x, cat)) : [puce('sorts', t('ecran.fiche.grimoireVierge'), null)]),
+    ...(p.aApprendre ? [
+      ligne('savoir', t(p.aApprendre.identifie ? 'ecran.objet.savoir.cachees' : 'ecran.objet.savoir.nonIdentifie')),
+      p.aApprendre.magie && !p.aApprendre.identifie ? puce('magie', t('ecran.objet.savoir.magie'), null) : null,
+      ...p.aApprendre.soupcons.map((q, i) => terme(puce(`soupcon/${i}`, t('ecran.objet.savoir.soupcon', { particularite: q.libelle }), null), q, cat)),
+    ] : []),
+    ...p.qualites.map((q, i) => terme(puce(`qualite/${i}`, q.libelle, null), q, cat)),
     p.dort && puce('dort', t('ecran.objet.dort'), p.dort.cause),
     ...p.runes.flatMap((r, i) => [
       { ...puce(`rune/${i}`, r.libelle, r.le === null ? t('ecran.objet.runeAncienne') : jourImperial(toDate(r.le, cat))), apercu: apercuDuRenvoyable(r, cat) },

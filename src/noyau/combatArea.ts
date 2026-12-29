@@ -58,7 +58,7 @@ import { reglesIgnorees } from '../engine/combatFeatures/dispatch';
 import { echelleDe, sceneMetresPerTile, type Echelle } from '../geometry/grid';
 import { paIgnoresParLaTouche, type JetPourToucher } from '../engine/items/armure';
 import { porteeDeTir } from '../engine/items/munitions';
-import { resolveQualities, type ResolvedQuality } from '../engine/qualities/dispatch';
+import { resolveQualities, sourceDeSaQualite, type ResolvedQuality } from '../engine/qualities/dispatch';
 import { porteeEnCases, rayonDuDisque } from '../engine/grid';
 import type { Scene } from './monde/scene';
 import { cibleDegagee, makeLosMemo, pointDeVueDe } from './monde/lineOfSight';
@@ -198,7 +198,7 @@ function prendreDansLeJet(get: Get, set: SetFn, hit: AreaHit, prises: readonly C
     }));
   }
   return attaque.success
-    ? reactions.flatMap(({ cible, reaction }) => (reaction ? [] : hitSecondary(get, set, hit, cible, degatsAuDR(attacker, weapon, attaque.roll, attaque.sl, cat), parLaQualite(qualite))))
+    ? reactions.flatMap(({ cible, reaction }) => (reaction ? [] : hitSecondary(get, set, hit, cible, degatsAuDR(attacker, weapon, attaque.roll, attaque.sl, cat), sourceDeSaQualite(weapon, qualite, cat))))
     : [];
 }
 
@@ -242,8 +242,6 @@ function traverserLaFile(get: Get, set: SetFn, hit: AreaHit, aire: readonly Comb
   }
   return lines;
 }
-
-const parLaQualite = (id: string): EffectSource => ({ kind: 'qualite', id });
 
 /** Porte à une cible SECONDAIRE la touche de Dégâts `damage`, au nom de `entite` qui la prend, et les effets de
  *  touche de l'arme, dus à 0 Blessure compris (ADE II 08 l.243) ; rend leurs faits. LDB 62 l.254 ; AA 08 l.93 */
@@ -289,7 +287,7 @@ function souffler(
     stake: combatStakeRef('souffle-a-bord', undefined, catalogue),
     meta: { differeLaSuite: true, souffleDeCoque: { attaquantId: attacker.id, weapon, damage, jet, location, qualite, issue } },
   }));
-  return inertes.flatMap((c) => hitSecondary(get, set, hit, c, damage, parLaQualite(qualite)));
+  return inertes.flatMap((c) => hitSecondary(get, set, hit, c, damage, sourceDeSaQualite(weapon, qualite, catalogue)));
 }
 
 /** Le Tir de zone de l'arme du tir : son Indice, sa bande de portée, et ceux qu'il prend, la cible primaire à part : aucun à
@@ -347,7 +345,7 @@ export function resolveWeaponArea(
   const tz = aireDuTirDeZone(get, hit, targetsFor);
   if (tz) {
     const dmg = tz.bande === 'extreme' && !target ? hit.damage - tz.indice : hit.damage;
-    for (const sec of tz.victimes) lines.push(...hitSecondary(get, set, hit, sec, dmg, parLaQualite(tz.id)));
+    for (const sec of tz.victimes) lines.push(...hitSecondary(get, set, hit, sec, dmg, sourceDeSaQualite(weapon, tz.id, cat)));
     lines.push(...agresser(tz.victimes));
   }
 
@@ -358,7 +356,7 @@ export function resolveWeaponArea(
     const pris = [...expl.victimes, ...expl.trajet];
     lines.push(...prendreDansLeJet(get, set, hit, pris, hit.attaque, expl.id), ...agresser(pris));
   } else if (expl) {
-    for (const victim of expl.victimes) lines.push(...hitSecondary(get, set, hit, victim, hit.damage, parLaQualite(expl.id)));
+    for (const victim of expl.victimes) lines.push(...hitSecondary(get, set, hit, victim, hit.damage, sourceDeSaQualite(weapon, expl.id, cat)));
     lines.push(...agresser(expl.victimes));
   }
   lines.push(...traverserLaFile(get, set, hit, expl?.victimes ?? []));
@@ -381,7 +379,7 @@ export const TABLES = {
         if (!cible || !estJete(rangee.result) || rangee.result.success) continue;
         const { netSL } = resoudreOppositionDeCascade(hydrateTR({ ...rangee.result, base: rangee.base }, cat), { aT }, rangee.base);
         journal.push(...hitSecondary(get, set, { attacker, weapon: touche.arme, location: touche.location, jet: touche.jet, issue: touche.issue },
-          cible, degatsAuDR(attacker, touche.arme, aT.roll, netSL, cat), parLaQualite(touche.qualite)));
+          cible, degatsAuDR(attacker, touche.arme, aT.roll, netSL, cat), sourceDeSaQualite(touche.arme, touche.qualite, cat)));
       }
       set(touchActors(get()));
       return { applique: journal };
@@ -393,7 +391,7 @@ export const TABLES = {
       if (!attacker) return { applique: [entreeDeConsequencePerdue({ libelle: t('step.souffleDeCoque') }, 'cible')] };
       const applique = (step.participants ?? []).flatMap(({ id, result }) => {
         const victim = result?.success ? undefined : actorIn(get(), id);
-        return victim && !victim.dead ? hitSecondary(get, set, { ...touche, attacker }, victim, damage, parLaQualite(qualite)) : [];
+        return victim && !victim.dead ? hitSecondary(get, set, { ...touche, attacker }, victim, damage, sourceDeSaQualite(touche.weapon, qualite, get().catalogue)) : [];
       });
       set(touchActors(get()));
       return { applique };
