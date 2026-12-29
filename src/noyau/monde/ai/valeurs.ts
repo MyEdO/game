@@ -2,7 +2,8 @@
 import { effectivelyHostile } from '../../../engine/relations';
 import { entreeDe } from '../../../data/schemas/catalogue/catalogue';
 import { Combatant } from '../../../engine/types';
-import { isWalkable } from '../scene';
+import { heightAt, isWalkable } from '../scene';
+import { STEP_MAX_M } from '../relief';
 import { echelleDe } from '../../../geometry/grid';
 import { capEnCombat } from '../../planDeNavire';
 import { Pt } from '../path';
@@ -99,7 +100,7 @@ const coverRank = (ia: Marche, from: Pt): number => {
   ia.memo.couverts.set(k, meilleur);
   return meilleur;
 };
-/** Bonus de POSITIONNEMENT d'une case d'arrivée `to` pour attaquer `target` (Lot 3) : flanc/dos +
+/** Bonus de POSITIONNEMENT d'une case d'arrivée `to` pour attaquer `target` (Lot 3) : flanc/dos + hauteur +
  *  gain de couvert pour soi + respect de la portée préférée (tireur/lanceur reste à distance+LdV ;
  *  mêlée au contact). Lot 4 : − danger-map (cases exposées) + cohésion (ne pas s'isoler de l'escouade). PUR. */
 export const positionValue = (ia: Choix, to: Pt, target: Combatant): number => {
@@ -110,6 +111,9 @@ export const positionValue = (ia: Choix, to: Pt, target: Combatant): number => {
     const versSoi = directionDesCorps(ia.scene, corpsDe(corpsQuiPorte(ia.combattants, target))!, { ...ia.corps, pos: to }, ia.cat);
     if (isFlankOrRear(tFacing, versSoi)) v += ia.Weff.flankRear;
   }
+  // LDB 14 l.52-86 ; CRB 036 l.169, l.171
+  const denivele = heightAt(ia.scene, to.x, to.y, to.z ?? 0) - heightAt(ia.scene, target.pos!.x, target.pos!.y, target.pos!.z ?? 0);
+  if (Math.abs(denivele) > STEP_MAX_M) v += Math.sign(denivele) * ia.Weff.highGround;
   // Gain de couvert POUR SOI face à la menace la plus proche : un couvert imparfait/moyen/total à
   // l'arrivée réduit les tirs adverses (lineOfSightCover, direction héros→case). Cran gagné vs case actuelle.
   const coverDelta = coverRank(ia, to) - coverRank(ia, ia.pos);
