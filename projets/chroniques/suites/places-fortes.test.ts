@@ -6,7 +6,7 @@ import { paquetDuJeu } from '../../../src/noyau';
 import { cleDuNoeud } from '../../../src/data/schemas/grammaire/lieu';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 import { tableTotale } from '../../../src/lib/tableTotale';
-import { jouerUnAssaut } from '../../../src/hote/assaut.testkit';
+import { abriDuRempart, jouerUnAssaut } from '../../../src/hote/assaut.testkit';
 import { chroniques } from '../contenu';
 import { partie } from '../partie';
 
@@ -18,10 +18,11 @@ const ENCEINTES: Record<string, string[]> = {
 };
 
 /** Deux compagnies de la faction `assaillante` devant le lieu `lieu`, que tiennent des patrouilleurs routiers, à la graine `graine`. */
-const assaut = (id: string, assaillante: string, graine: number) => jouerUnAssaut(partie, {
+const assaut = (id: string, assaillante: string, graine: number, bati = false) => jouerUnAssaut(partie, {
   lieu: lieuDeTest(id),
   graine,
   camps: ({ data }) => {
+    if (bati) data.worldMap = { ...data.worldMap!, places: data.worldMap!.places.map((p) => (p.id === id ? { ...p, services: [...p.services ?? [], { id: 'palissade', kind: { id: 'fortification' }, niveau: 1 }] as never } : p)) };
     const patrouille = data.compagnies!.find((c) => c.faction === 'service-imperial-des-patrouilleurs-routiers')!;
     data.tenants = { ...data.tenants, [cleDuNoeud({ lieu: lieuDeTest(id) })]: { faction: { id: 'service-imperial-des-patrouilleurs-routiers' } } };
     return [data.compagnies!.filter((c) => c.faction === assaillante).slice(0, 2), [patrouille]];
@@ -47,5 +48,15 @@ describe('les places fortes de Chroniques (MyEdO/game#7594)', () => {
 
   it.each(Object.entries(ENCEINTES).map(([scene, [lieu]]) => ({ scene, lieu })))('$scene : dix brigands l’emportent sur quatre patrouilleurs devant $lieu, la porte forcée ou eux seuls debout', ({ scene, lieu }) => {
     expect(assaut(lieu, 'bandits', 7919)).toMatchObject({ scene, effectifs: [10, 4], issue: expect.stringMatching(/^(porteForcee|victoire)$/) });
+  }, 240_000);
+
+  it('derrière la palissade, un chemin de ronde où l’on monte met à couvert et en hauteur qui la défend. AA 10 l.86 ; Lustria 86 l.48 ; MyEdO/game#6075', () => {
+    const palissade = paquetDuJeu(chroniques).scenes.find((s) => s.id === 'plateau-enceinte-de-palissade')!;
+    expect(abriDuRempart(palissade, { rempart: { x: 11, y: 20, z: 1 }, dehors: { x: 11, y: 26 }, dedans: palissade.entryPoints!.dedans }))
+      .toEqual({ hauteurM: 2, auRempart: { blocked: false, cover: 'totale' }, dehors: { blocked: false, cover: 'none' }, seMonte: true });
+  });
+
+  it('un bourg ouvert qui a bâti sa Fortification se défend derrière sa palissade, la porte à forcer. Lustria 86 l.48 ; MyEdO/game#6075', () => {
+    expect(assaut('eilhart', 'bandits', 7919, true)).toMatchObject({ scene: 'plateau-enceinte-de-palissade', effectifs: [10, 4], issue: expect.stringMatching(/^(porteForcee|victoire)$/) });
   }, 240_000);
 });

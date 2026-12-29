@@ -34,7 +34,7 @@ type Geste = (id: string, libelle: string, g: GesteFermable) => Bouton;
 /** Les services du conseil, leur dessin. */
 const SERVICES = { affaires: 'fichier/document', voix: 'journal/dialogue', charges: 'objet/couronne', ville: 'scenario/village' } as const satisfies Record<string, IconId>;
 /** Le dessin d'une règle de la ville, par ce qu'elle touche. */
-const DESSINS_DES_REGLES = { impot: 'ressource/bourse', guet: 'interface/oeil', portes: 'interface/verrou', rues: 'objet/marteau' } as const satisfies Record<string, IconId>;
+const DESSINS_DES_REGLES = { impot: 'ressource/bourse', guet: 'interface/oeil', portes: 'interface/verrou', rues: 'objet/marteau', construit: 'scenario/siege' } as const satisfies Record<string, IconId>;
 const DESSINS_DES_FACONS = { charme: 'journal/dialogue', intimidation: 'melee/poing', subornation: 'scenario/tresor', mensonge: 'objet/masque', discours: 'action/commander' } as const satisfies Record<Voix['peser'][number]['facon'] | 'discours', IconId>;
 
 const enSuite = (dits: readonly (string | false | null)[]) => dits.filter(Boolean).join(t('ecran.separateur'));
@@ -52,6 +52,7 @@ function effets({ cout, effets: e, sinon, oppose }: Issue): string {
     e?.corvee ? t('ecran.gouverner.corvee') : null,
     e?.portes ? t(e.portes.fouille ? 'ecran.gouverner.fouille' : 'ecran.gouverner.passage') : null,
     e?.rues ? t(`ecran.gouverner.rues.${e.rues}`) : null,
+    e?.construit ? t('ecran.gouverner.construit', { nom: e.construit.nom, n: e.construit.jours }) : null,
   ];
   return enSuite([...(dits.some((x) => x !== null) ? dits : [t(sinon ? 'ecran.gouverner.sinon' : 'ecran.gouverner.sansEffet')]), oppose && t('ecran.gouverner.oppose', { nom: oppose })]);
 }
@@ -141,6 +142,7 @@ function laVille(v: Ville, geste: Geste): Service {
     guet: [x.corvee ? t('ecran.gouverner.miliceAuTravail') : t('ecran.gouverner.auPoste'), x.guet.complet === null ? String(x.guet.hommes) : t('ecran.gouverner.sur', { n: x.guet.hommes, complet: x.guet.complet })],
     portes: [t('ecran.gouverner.marchandises'), t(x.fouille ? 'ecran.gouverner.fouillees' : 'ecran.gouverner.libres')],
     rues: [t('ecran.gouverner.ouvriers', { n: x.rues.ouvriers, s: pluriel(x.rues.ouvriers) }), t(`ecran.gouverner.soin.${x.rues.soin}`)],
+    construit: x.chantier ? [x.chantier.nom, enJours(x.chantier.jours - x.chantier.faits)] : [t('ecran.gouverner.sansChantier'), ''],
   };
   const dit = (touche: string | null) => etat[(touche ?? 'impot') as keyof typeof etat];
   return { elements: [

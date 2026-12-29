@@ -7,6 +7,7 @@
 import type { Combatant } from '../engine/types';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ChefDePoste, Compagnie, Jeu, LotDePrisonniers, MembreDeLaReserve } from './etat';
+import { enceinteDuLieu } from './constructionsDuLieu';
 import type { Get, Set } from './flowTypes';
 import type { IdDeCompagnie } from './designations';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -59,7 +60,7 @@ import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { ecrireActeur } from './monde/combatants';
 import { spawnEnemy } from './monde/spawn';
 import { sourceDeLaGraine } from './rollSeam';
-import { designeLeLieu, ecrireLaCarte, lieuxParDistance, placeById } from './worldMap';
+import { designeLeLieu, ecrireLaCarte, lieuxParDistance, placeById, type MapPlace } from './worldMap';
 import { ecrireAuLieu, estEnferme } from './etatsDesLieux';
 import { applyVesselCrewLoss } from './shipCrew';
 import { postesRecrutables } from './carriers';
@@ -120,19 +121,31 @@ export function enseigneDeLaGarde(s: EtatDesGardes, lieu: IdDeLieu): Compagnie |
     : { id: `garde-${lieu}`, label: t('tour.garde', { lieu: place.label }), reserve: [], position: { lieu }, richesseVersee: true, garde: true, ...(sert === undefined ? {} : { sert }), ...(faction === undefined ? {} : { faction }) };
 }
 
+/** Les postes comptés du lieu `place` qui servent sous l'enseigne `enseigne` (`enseigneDeLaGarde`), hors de sa milice. PUR. */
+export const postesSousLEnseigne = (s: EtatDesGardes, { id: lieu, guet }: MapPlace, { faction, sert }: Compagnie): PosteDuLieu[] =>
+  (faction === undefined && sert !== undefined ? ['garnison', ...(guet?.faction ? [] : ['guet' as const])] : postesDeLaFaction(s, faction, lieu));
+
 /** La garde du lieu `lieu`, telle qu'elle se mettrait sur pied sous son enseigne (`enseigneDeLaGarde`) : ses hommes en armes à cette saison (`effectifEnArmes`), ceux de ses
- *  travaux compris, hors d'un Guet d'une autre faction et d'un poste qui refuse de servir (`postesRefuses`) ; `undefined` : il n'a personne en armes, ou
+ *  travaux compris, à la solde où on les tient (`EtatDesPostes.solde`), hors d'un Guet d'une autre faction et d'un poste qui refuse de servir (`postesRefuses`) ; `undefined` : il n'a personne en armes, ou
  *  personne ne les commande. PUR. */
 export function gardeDuLieu(s: EtatDesGardes, lieu: IdDeLieu): Compagnie | undefined {
   const place = s.worldMap ? placeById(s.worldMap, lieu) : undefined;
   const hommes = hommesDuLieuEntier(s, lieu);
   const enseigne = enseigneDeLaGarde(s, lieu);
   if (!place || !enseigne || !hommes || nombreDHommes(hommes) === 0) return undefined;
-  const { faction, sert } = enseigne;
-  const siens: PosteDuLieu[] = faction === undefined && sert !== undefined ? ['garnison', ...(place.guet?.faction ? [] : ['guet' as const])] : postesDeLaFaction(s, faction, lieu);
   const refusent = postesRefuses(s, lieu);
-  const effectif = auxPostes(effectifEnArmes(hommes, currentSeason(s.gameTime, catalogueDu(s))), [...siens, 'milice' as const].filter((p) => !refusent.includes(p)));
-  return nombreDHommes(effectif) === 0 ? undefined : { ...enseigne, effectif };
+  const effectif = auxPostes(effectifEnArmes(hommes, currentSeason(s.gameTime, catalogueDu(s))), [...postesSousLEnseigne(s, place, enseigne), 'milice' as const].filter((p) => !refusent.includes(p)));
+  const { solde } = s.postesDesLieux[lieu] ?? {};
+  return nombreDHommes(effectif) === 0 ? undefined : { ...enseigne, effectif, ...(solde ? { solde } : {}) };
+}
+
+/** Le chef de la garnison du lieu `lieu`, en fiche : le héros qui la commande, `joue`, ou un homme du profil de son chef, sinon des rangs de `garde`. PUR. */
+export function capitaine(s: EtatDesGardes, { lieu, garde }: { readonly lieu: IdDeLieu; readonly garde: Pick<Compagnie, 'effectif'> }): { heros: Combatant; joue: boolean } {
+  const chef = chefDuPoste(s, lieu, 'garnison');
+  const heros = chef?.heros && s.compagnies.filter((c) => c.position?.lieu === lieu).flatMap((c) => membresDebout(s, c.id)).find((h) => h.id === chef.heros!.id);
+  if (heros) return { heros, joue: true };
+  const ref = chef && !chef.heros && chef.vacantDepuis === undefined ? chef.id : garanti(troupesDe(auxPostes(garde.effectif!, ['garnison']))[0] ?? troupesDe(garde.effectif)[0], lieu, 'homme de la garde').id;
+  return { heros: spawnEnemy({ ref }, `capitaine-${lieu}`, undefined, sourceDeLaGraine, undefined, catalogueDu(s)), joue: false };
 }
 
 /** Écrit les hommes que compte le lieu `lieu` : SEUL écrivain de `MapPlace.effectif`. */
@@ -286,7 +299,7 @@ export function rejoindreUnLieu(get: Get, set: Set, faction: Id<'faction'> | und
 
 /** Les soldats de `hommes`, de la faction `faction`, sont sans maître au lieu `lieu` : notés au tour (`TourDeCampagne.disperses`), ils se feront brigands à sa clôture si les siens
  *  désertent (`ReglageDuTour.deserteurs`), sans faction, ils le font aussi ; sinon, et la milice et le Guet, ils quittent le jeu. AA 02 l.103 ; MyEdO/game#7713 */
-function disperser(get: Get, set: Set, faction: Id<'faction'> | undefined, lieu: IdDeLieu, hommes: EffectifDuLieu): void {
+export function disperser(get: Get, set: Set, faction: Id<'faction'> | undefined, lieu: IdDeLieu, hommes: EffectifDuLieu): void {
   const { tourDeCampagne: tour, reglageDuTour } = get();
   const soldats = auxPostes(hommes, ['garnison']);
   if (!tour || !regle('pays-qui-souffre', catalogueDu(get())) || !(faction === undefined ? reglageDuTour?.deserteurs : reglageDuTour?.deserteurs?.de.includes(faction)) || nombreDHommes(soldats) === 0) return;
@@ -298,7 +311,7 @@ export interface GarnisonChassee { readonly hommes: number; readonly refuge: IdD
 
 /** La garde `id` d'un lieu quitte la partie, sa rencontre finie : le lieu gardé, tous ses hommes y rentrent ; le lieu passé à
  *  une autre faction, la milice et le Guet y restent, au service de qui le tient, et la garnison rejoint un lieu de sa faction
- *  (`rejoindreUnLieu`), son chef avec elle, redevenu un homme. `captifs` : les vainqueurs font des prisonniers ; la garnison d'un lieu clos (`MapPlace.assaut`), ou sans refuge, se rend
+ *  (`rejoindreUnLieu`), son chef avec elle, redevenu un homme. `captifs` : les vainqueurs font des prisonniers ; la garnison d'un lieu clos (`enceinteDuLieu`), ou sans refuge, se rend
  *  avec son chef, et d'un lieu ouvert, ceux qui sont à terre (`LotDePrisonniers`). Le poste d'un chef mort est vacant (`viderLePoste`), ses morts sont à remplacer
  *  (`compterLesMorts`), et les complices qu'on y avait partent avec elle. Rend la garnison chassée, s'il y en a une. ADE II 08 l.124 ; MyEdO/game#7707 */
 export function rendreLaGarde(get: Get, set: Set, id: IdDeCompagnie, captifs: boolean): GarnisonChassee | undefined {
@@ -319,9 +332,9 @@ export function rendreLaGarde(get: Get, set: Set, id: IdDeCompagnie, captifs: bo
     return undefined;
   }
   ecrireLEffectif(get, set, lieu, (e) => reunis(e, auxPostes(rentres, ['guet', 'milice'])));
-  ecrireAuLieu(get, set, 'postesDesLieux', lieu, (e) => e && (({ complices: _complices, ...reste }) => reste)(e));
+  ecrireAuLieu(get, set, 'postesDesLieux', lieu, (e) => e && (({ complices: _complices, solde: _solde, ...reste }) => reste)(e));
   const garnison = auxPostes(rentres, ['garnison']);
-  const seRend = placeById(get().worldMap!, lieu)?.assaut !== undefined || refugeDe(get(), faction, lieu) === undefined;
+  const seRend = enceinteDuLieu(get(), placeById(get().worldMap!, lieu)) !== undefined || refugeDe(get(), faction, lieu) === undefined;
   const aTerre = garde.reserve.reduce<EffectifDuLieu>((e, { heros, homme }) => (homme?.poste === 'garnison' && !heros.dead && !debout.has(heros.id) ? avecLesHommes(e, homme, 1) : e), {});
   const pris = !captifs ? {} : seRend ? garnison : aTerre;
   const lot = (hommes: EffectifDuLieu, chef?: LotDePrisonniers['chef']): LotDePrisonniers => ({ id: get().forgerUnId('prisonniers'), faction: { id: faction }, depuis: get().gameTime, hommes, ...(chef ? { chef } : {}) });
@@ -450,14 +463,14 @@ function refusDuBord(s: Jeu & CatalogueDeLaPartie, c: Compagnie, a: Affectation)
 }
 
 /** Ce qui refuse l'affectation `a` où un bout est un travail de défense : l'autre bout n'est pas le même poste du même lieu ; un travail que ce lieu ouvert n'a
- *  pas (`MapPlace.assaut`), ou qu'il a fini ; plus de bras qu'il n'en occupe par jour ; `null` : les hommes y vont, ou en reviennent. PUR. EERC 103 l.13, l.39 */
+ *  pas (`enceinteDuLieu`), ou qu'il a fini ; plus de bras qu'il n'en occupe par jour ; `null` : les hommes y vont, ou en reviennent. PUR. EERC 103 l.13, l.39 */
 function refusDuTravail(s: Jeu & CatalogueDeLaPartie, { de, vers, nombre }: Affectation): RaisonDuRefus | null {
   if (de.travail === undefined && vers.travail === undefined) return null;
   if (de.lieu !== vers.lieu || de.poste !== vers.poste || de.travail === vers.travail) return { motif: 'travailAuLieu' };
   if (vers.travail === undefined) return null;
   const { journees, parJour = Infinity } = garanti(entreeDe('massBattleTravaux', vers.travail, s.catalogue), vers.travail, 'travail de défense');
   const chantier = s.postesDesLieux[vers.lieu]?.travaux?.[vers.travail];
-  if (placeById(s.worldMap!, vers.lieu)?.assaut === undefined) return { motif: 'lieuOuvert' };
+  if (enceinteDuLieu(s, placeById(s.worldMap!, vers.lieu)) === undefined) return { motif: 'lieuOuvert' };
   if ((chantier?.journees ?? 0) >= journees) return { motif: 'travailFini', travail: { id: vers.travail } };
   const places = parJour - nombreDHommes(chantier?.equipe);
   return places < nombre ? { motif: 'equipeComplete', travail: { id: vers.travail }, places } : null;

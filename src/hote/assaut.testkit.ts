@@ -1,6 +1,9 @@
 /** L'assaut d'un lieu clos (`MapPlace.assaut`), joué par l'IA dans ses deux camps sur le plateau de son enceinte, pour les
  *  suites des projets. MyEdO/game#7566, MyEdO/game#7594 */
 import { exporterLaSauvegarde, type Jeu, type SaveGame } from '../noyau';
+import { lineOfSightCover, SANS_VOILE } from '../noyau/monde/lineOfSight';
+import { reachable, tileKey, type Pt } from '../noyau/monde/path';
+import { hauteurDe, type Scene } from '../noyau/monde/scene';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { PartieDeCampagne } from './partieDeCampagne';
 import { jouerLesGestesAttendus } from './rencontre';
@@ -46,3 +49,12 @@ export function jouerUnAssaut({ contenu, ouvrir, sauver, recharger }: PartieDeCa
     o.partie.fermer();
   }
 }
+
+/** Ce que vaut le chemin de ronde de la scène `scene` à qui s'y tient en `rempart` contre qui l'attaque d'en bas en `dehors` : la hauteur gagnée (m), le couvert que chacun
+ *  trouve au tir de l'autre, et si l'on y monte de l'intérieur, depuis `dedans`. */
+export const abriDuRempart = (scene: Scene, { rempart, dehors, dedans }: Record<'rempart' | 'dehors' | 'dedans', Pt>) => ({
+  hauteurM: hauteurDe(scene, rempart) - hauteurDe(scene, dehors),
+  auRempart: lineOfSightCover(scene, dehors, { ...rempart, size: 'moyenne' }, [], SANS_VOILE),
+  dehors: lineOfSightCover(scene, rempart, { ...dehors, size: 'moyenne' }, [], SANS_VOILE),
+  seMonte: reachable(scene, dedans, 40, { blocked: new Set() }).has(tileKey(rempart.x, rempart.y, rempart.z)),
+});

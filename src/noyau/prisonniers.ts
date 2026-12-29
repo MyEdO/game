@@ -8,7 +8,6 @@ import type { IdDeCompagnie } from './designations';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { groupeVoitLaGarde } from './renseignement';
-import type { Gouvernement } from '../data/schemas/grammaire/gouvernement';
 import type { RaisonDuRefus, SortDesPrisonniers } from '../engine/journal';
 import type { Combatant, EffectSource } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -19,6 +18,7 @@ import { fromBrass } from '../engine/money';
 import { actorStatus } from '../engine/social';
 import { garanti } from '../lib/garanti';
 import { encaisserLePaiement, faitsDuMouvement, payeursDeLAmende, payFromGroup, refusDuMontant, tresorierDeLaCompagnie } from './bourseFlow';
+import { puiser, tresorDe, type Bourse } from './bourseDuLieu';
 import {
   captifDAilleurs,
   CAPTIFS_PAR_GARDE,
@@ -30,11 +30,11 @@ import {
   laisserAuMonde,
   nourrir,
   prixDuCaptif,
-  puiserALaVille,
   toucherLaRancon,
   type Captif,
 } from './captifs';
 import { posteDuHeros } from './chefsDePoste';
+import { laRegie } from './constructionsDuLieu';
 import {
   changerLaCompagnie,
   compagnieParId,
@@ -262,19 +262,19 @@ export const refusDePayer = (s: EnJeu, { detenu }: Pick<Captif, 'detenu'>, monta
 /** Qui peut payer `montant` sous pour le captif `c` : sa compagnie, ou d'un lot, une que l'IA mène dans sa faction ; à défaut, et hors d'un héros de joueur, la ville que tient
  *  sa faction et dont la caisse y suffit. Une compagnie de joueur en décide elle-même, et une de l'IA dont la partie d'une bande ne porte pas les
  *  membres (`partieDeLaBande`, MyEdO/game#7875), au monde. `undefined` : personne. PUR. */
-export function payeurDe(s: EnJeu, c: Captif, montant: number): { compagnie: Compagnie } | { lieu: IdDeLieu; g: Gouvernement } | undefined {
+export function payeurDe(s: EnJeu, c: Captif, montant: number): { compagnie: Compagnie } | Exclude<Bourse, { compagnie: unknown }> | undefined {
   const sienne = c.detenu && compagnieParId(s, c.detenu.compagnie);
   const compagnie = (sienne ? [sienne] : s.compagnies.filter((x) => x.pilotage && x.faction === c.faction)).find((x) => !x.pilotage || (partieDUneBande(s) && !x.reserve.length) || refusDePayer(s, c, montant, x.id) === null);
   if (compagnie) return { compagnie };
   for (const place of c.faction === undefined ? [] : s.worldMap?.places ?? []) {
     const tenant = tenantDe(s, { lieu: place.id });
     const g = tenant && 'faction' in tenant && tenant.faction.id === c.faction ? gouvernementEnPlace(s, place) : undefined;
-    if (g && villeDe(s, place.id, g).caisse >= montant) return { lieu: place.id, g };
+    if (g && villeDe(s, place.id).caisse >= montant) return { ville: place.id };
   }
-  return undefined;
+  return c.faction !== undefined && laRegie(s) && tresorDe(s, c.faction) >= montant ? { faction: c.faction } : undefined;
 }
 
-/** Ce que l'IA fait des captifs, chacun à son tour : les compagnies qu'elle mène rachètent les leurs, à défaut une ville de leur faction (`payeurDe`) ; deux de ses
+/** Ce que l'IA fait des captifs, chacun à son tour : les compagnies qu'elle mène rachètent les leurs, à défaut une ville ou le trésor de leur faction (`payeurDe`) ; deux de ses
  *  gardiens qui se tiennent chacun un des leurs les échangent ; au bout de `SEMAINES_DE_CAPTIVITE`, elle enrôle si c'est la conduite de sa faction (`conduiteEnvers`) et
  *  qu'il n'est pas à un joueur, dans sa compagnie, à défaut parmi les hommes du lieu, ou relâche ; et elle demande rançon des nouveaux. */
 function reglerLesSorts(get: Get, set: SetFn): void {
@@ -285,7 +285,7 @@ function reglerLesSorts(get: Get, set: SetFn): void {
     if (!c) continue;
     const sienne = c.detenu && compagnieParId(s, c.detenu.compagnie);
     const payeur = c.rancon === undefined ? undefined : payeurDe(s, c, c.rancon);
-    if (payeur && 'lieu' in payeur && puiserALaVille(get, set, payeur.lieu, payeur.g, c.rancon!)) {
+    if (payeur && !('compagnie' in payeur) && puiser(get, set, payeur, c.rancon!, t('bourse.source.rancon'))) {
       toucherLaRancon(get, set, c, c.rancon!);
       rendreLaLiberte(get, set, c, 'rachetes', c.nombre, c.rancon);
       continue;

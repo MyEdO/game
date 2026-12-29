@@ -1,9 +1,10 @@
 /**
- * LES TRAVAUX DE DÉFENSE D'UN LIEU (MyEdO/game#7672) : les hommes d'un lieu clos (`MapPlace.assaut`) que `affecterDesHommes` met à un travail
+ * LES TRAVAUX DE DÉFENSE D'UN LIEU (MyEdO/game#7672) : les hommes d'un lieu clos (`enceinteDuLieu`) que `affecterDesHommes` met à un travail
  * du catalogue (`mass-battle.json`) y font chacun une journée par jour, et fini, il ajoute sa Puissance à qui y soutient un
  * siège, quel que soit son tenant. Une faction menacée y met sa milice. EERC 102 l.9-15 ; EERC 103 l.11-41 ; EERC 104 l.25
  */
 import type { Compagnie, Jeu } from './etat';
+import { enceinteDuLieu } from './constructionsDuLieu';
 import type { Get, Set } from './flowTypes';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -58,7 +59,7 @@ export function avancerLesTravaux(get: Get, set: Set, debut: number): void {
 }
 
 /** Les habitants du lieu `lieu` sont-ils agités : une de ses jauges a quitté le palier de sa base. PUR. EERC 108 l.9 */
-const agite = (s: Jeu & Partial<CatalogueDeLaPartie>, lieu: IdDeLieu): boolean => jaugesDuPorteur('lieu', catalogueDu(s)).some((jauge) => {
+export const agite = (s: Jeu & Partial<CatalogueDeLaPartie>, lieu: IdDeLieu): boolean => jaugesDuPorteur('lieu', catalogueDu(s)).some((jauge) => {
   const etat = s.postesDesLieux[lieu]?.jauges?.[jauge.id];
   return etat !== undefined && palierDeLaJauge(jauge, etat.score)?.id !== palierDeLaJauge(jauge, jauge.base)?.id;
 });
@@ -80,9 +81,10 @@ function mettreAuTravail(get: Get, set: Set, lieu: IdDeLieu, travail: Travail): 
 }
 
 /** Le lieu clos `place` est-il à l'ordre d'une faction, qui y dispose de sa milice : nul héros ne la commande. PUR. */
-const auxOrdresDUneFaction = (s: Jeu, { id: lieu, assaut, effectif }: MapPlace): boolean => {
+const auxOrdresDUneFaction = (s: Jeu, place: MapPlace): boolean => {
+  const { id: lieu, effectif } = place;
   const tenant = tenantDe(s, { lieu });
-  return assaut !== undefined && effectif?.milice !== undefined && tenant !== null && 'faction' in tenant && !chefDuPoste(s, lieu, 'milice')?.heros;
+  return enceinteDuLieu(s, place) !== undefined && effectif?.milice !== undefined && tenant !== null && 'faction' in tenant && !chefDuPoste(s, lieu, 'milice')?.heros;
 };
 
 /** Les travaux que chaque faction ordonne à ses lieux clos, à la clôture du tour : menacé (`menacee`, sur sa garde), le lieu met sa milice aux

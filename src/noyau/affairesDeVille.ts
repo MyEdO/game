@@ -12,10 +12,13 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { currentSeason } from '../engine/travelStages';
 import { apresLesPertes, avecLesHommes, effectifEnArmes, nombreDHommes, troupesDe } from '../engine/effectifs';
+import { prixDeLaConstruction } from '../engine/constructions';
 import { gagesDesOuvriers, trancher } from '../engine/gouvernement';
 import { jaugeDuCatalogue } from '../engine/jauges';
 import { toBrass } from '../engine/money';
 import { garanti } from '../lib/garanti';
+import { revenuDesConstructions } from './bourseDuLieu';
+import { ouvrirLeChantier } from './chantierDuLieu';
 import { effectifDeLaCompagnie } from './compagnies';
 import { ecrireLEffectif, ecrireLesManquants } from './garde';
 import { constaterAuLieu, noterAuLieu } from './humeurDesLieux';
@@ -24,6 +27,7 @@ import { soldeDuJour } from './soldeDesTroupes';
 import { constater } from './viesDesChefs';
 import { estEngorge, renvoyerLesRefugies } from './refugies';
 import {
+  constructionDeLIssue,
   coutDeLIssue,
   deliberationDe,
   deliberationsOuvertes,
@@ -44,10 +48,10 @@ import { designeLeLieu, ecrireLaCarte, placeById, type MapPlace } from './worldM
 type EffetsDIssue = NonNullable<Affaire['issues'][number]['effects']>;
 
 /** L'affaire `affaire` naît-elle à la ville `lieu` : tout ce que dit `quand` y est vrai ; sans `quand`, jamais d'elle-même. PUR. */
-function nait(s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement, { when: quand }: Affaire, menacee: boolean): boolean {
+function nait(s: VilleEnJeu, lieu: IdDeLieu, { when: quand }: Affaire, menacee: boolean): boolean {
   if (!quand) return false;
-  const { caisse, impot = 'ordinaire', corvee } = villeDe(s, lieu, g);
-  const parSemaine = recettes(s, g);
+  const { caisse, impot = 'ordinaire', corvee } = villeDe(s, lieu);
+  const parSemaine = recettes(s, lieu);
   const semaines = parSemaine > 0 ? caisse / parSemaine : 0;
   const { humeur, caisseAuPlus = Infinity, caisseAuMoins = 0 } = quand;
   const score = humeur && (s.postesDesLieux[lieu]?.jauges?.[humeur.jauge.id]?.score ?? jaugeDuCatalogue(humeur.jauge.id, catalogueDu(s)).base);
@@ -87,29 +91,32 @@ export function humeurNotee(s: VilleEnJeu, { effectif = {} }: Pick<MapPlace, 'ef
 }
 
 /** Joue l'issue `issue` à la ville `lieu` : son coût pris à la caisse, puis ses effets. */
-function jouerLIssue(get: Get, set: Set, lieu: IdDeLieu, g: Gouvernement, issue: Affaire['issues'][number]): void {
+function jouerLIssue(get: Get, set: Set, lieu: IdDeLieu, issue: Affaire['issues'][number]): void {
   const { impot, guet, corvee, portes, rues, renvoi } = issue.effects ?? {};
   const humeur = humeurNotee(get(), placeById(get().worldMap!, lieu)!, issue.effects ?? {});
-  const cout = coutDeLIssue(get(), g, issue);
-  ecrireLaVille(get, set, lieu, g, (v) => ({ ...v, caisse: v.caisse - cout, ...(impot ? { impot } : {}), ...(corvee ? { corvee } : {}), ...(rues ? { rues } : {}) }));
+  const batie = constructionDeLIssue(get(), lieu, issue);
+  const cout = coutDeLIssue(get(), lieu, issue) - (batie ? prixDeLaConstruction(batie) : 0);
+  ecrireLaVille(get, set, lieu, (v) => ({ ...v, caisse: v.caisse - cout, ...(impot ? { impot } : {}), ...(corvee ? { corvee } : {}), ...(rues ? { rues } : {}) }));
   if (humeur) noterAuLieu(get, set, lieu, jaugeDuCatalogue(humeur.jauge.id, catalogueDu(get())), humeur.facteur.id);
   if (guet !== undefined) porterLeGuet(get, set, lieu, guet);
   if (renvoi) renvoyerLesRefugies(get, set, lieu);
+  if (batie) ouvrirLeChantier(get, set, lieu, batie, { ville: lieu });
   if (portes) ecrireLeLieu(get, set, lieu, ({ controle: _avant, ...p }) => ({ ...p, ...(portes.controle ? { controle: portes.controle } : {}) }));
 }
 
-/** Ce que paie par jour la ville `place`, que gouverne `g`, en sous de cuivre : son Guet, et les ouvriers de ses rues. PUR. EDOC 05 l.238-240 ; MCLB 02 l.2304 */
-export const gagesDeLaVille = (s: VilleEnJeu, { id, effectif }: Pick<MapPlace, 'id' | 'effectif'>, g: Gouvernement): number =>
-  toBrass(soldeDuJour({ effectif: { guet: effectif?.guet } }, catalogueDu(s))) + gagesDesOuvriers(ouvriersDe(s, g, villeDe(s, id, g).rues));
+/** Ce que paie par jour la ville `place`, en sous de cuivre : son Guet, et les ouvriers de ses rues. PUR. EDOC 05 l.238-240 ; MCLB 02 l.2304 */
+export const gagesDeLaVille = (s: VilleEnJeu, { id, effectif }: Pick<MapPlace, 'id' | 'effectif'>): number =>
+  toBrass(soldeDuJour({ effectif: { guet: effectif?.guet } }, catalogueDu(s))) + gagesDesOuvriers(ouvriersDe(s, id, villeDe(s, id).rues));
 
-/** L'impôt et les gages des `jours` écoulés à la ville `lieu` : la caisse ne passe pas sous zéro, et le chef d'un Guet qu'elle ne paie pas s'en souvient (`constater`) ; un impôt haut ou bas, des rues
+/** L'impôt, le revenu de ses constructions et les gages des `jours` écoulés à la ville `lieu` : la caisse ne passe pas sous zéro, et le chef d'un Guet qu'elle ne paie pas s'en souvient (`constater`) ; un impôt haut ou bas, des rues
  *  laissées se ressentent. EDOC 05 l.238-240 ; MCLB 02 l.2304 */
-function tenirLaCaisse(get: Get, set: Set, lieu: IdDeLieu, g: Gouvernement, jours: number): void {
+function tenirLaCaisse(get: Get, set: Set, lieu: IdDeLieu, jours: number): void {
   const s = get();
-  const { impot = 'ordinaire', rues } = villeDe(s, lieu, g);
-  const gages = gagesDeLaVille(s, placeById(s.worldMap!, lieu)!, g) * jours;
-  const solde = villeDe(s, lieu, g).caisse + impotLeve(s, lieu, g, impot, jours) - gages;
-  ecrireLaVille(get, set, lieu, g, (v) => ({ ...v, caisse: Math.max(0, solde) }));
+  const { impot = 'ordinaire', rues } = villeDe(s, lieu);
+  const place = placeById(s.worldMap!, lieu)!;
+  const gages = (gagesDeLaVille(s, place) - revenuDesConstructions(s, place)) * jours;
+  const solde = villeDe(s, lieu).caisse + impotLeve(s, lieu, impot, jours) - gages;
+  ecrireLaVille(get, set, lieu, (v) => ({ ...v, caisse: Math.max(0, solde) }));
   if (solde < 0) constater(get, set, { lieu, poste: 'guet' }, 'sansGages');
   if (impot !== 'ordinaire') constaterAuLieu(get, set, lieu, impot === 'haut' ? 'impotHaut' : 'impotBas');
   if (rues === 'laissees') constaterAuLieu(get, set, lieu, 'ruesLaissees');
@@ -129,8 +136,8 @@ function trancherLaDeliberation(get: Get, set: Set, lieu: IdDeLieu, g: Gouvernem
   const siege = siegeDeLElection(cle);
   if (siege !== undefined) return pourvoirLeSiege(get, set, lieu, g, siege, garanti(d.candidat, cle, 'candidat'), retenue === ELIRE);
   const issue = garanti(entreeDe('affairesDeVille', cle, catalogueDu(s))?.issues.find((i) => i.id === retenue), cle, 'issue de l’affaire');
-  jouerLIssue(get, set, lieu, g, issue);
-  ecrireLaVille(get, set, lieu, g, ({ affaires: { [cle]: _close, ...affaires } = {}, ...v }) =>
+  jouerLIssue(get, set, lieu, issue);
+  ecrireLaVille(get, set, lieu, ({ affaires: { [cle]: _close, ...affaires } = {}, ...v }) =>
     ({ ...v, ...(Object.keys(affaires).length ? { affaires } : {}), tranchees: { ...v.tranchees, [cle]: s.gameTime } }));
   s.ecrireAuJournal({ sorte: 'tour', fait: {
     genre: 'affaire-tranchee', numero: s.tourDeCampagne!.numero, lieu: designeLeLieu(s.worldMap, lieu),
@@ -150,16 +157,16 @@ export function tenirLesConseils(get: Get, set: Set, debut: number, menacee: (li
     if (!g) continue;
     const lieu = place.id;
     const enVue = menacee(lieu);
-    tenirLaCaisse(get, set, lieu, g, jours);
-    tenirLesSieges(get, set, lieu, g);
-    if (!enVue && villeDe(get(), lieu, g).corvee) ecrireLaVille(get, set, lieu, g, ({ corvee: _finie, ...v }) => v);
+    tenirLaCaisse(get, set, lieu, jours);
+    tenirLesSieges(get, set, lieu);
+    if (!enVue && villeDe(get(), lieu).corvee) ecrireLaVille(get, set, lieu, ({ corvee: _finie, ...v }) => v);
     for (const affaire of catalogue) {
-      const { affaires, tranchees } = villeDe(get(), lieu, g);
+      const { affaires, tranchees } = villeDe(get(), lieu);
       const reposee = gameTime >= (tranchees?.[affaire.id] ?? -Infinity) + affaire.repos * MINUTES_PER_DAY;
-      if (!affaires?.[affaire.id] && reposee && nait(get(), lieu, g, affaire, enVue))
-        ecrireLaVille(get, set, lieu, g, (v) => ({ ...v, affaires: { ...v.affaires, [affaire.id]: { echeance: gameTime + affaire.delai * MINUTES_PER_DAY } } }));
+      if (!affaires?.[affaire.id] && reposee && nait(get(), lieu, affaire, enVue))
+        ecrireLaVille(get, set, lieu, (v) => ({ ...v, affaires: { ...v.affaires, [affaire.id]: { echeance: gameTime + affaire.delai * MINUTES_PER_DAY } } }));
     }
-    for (const cle of deliberationsOuvertes(villeDe(get(), lieu, g))) {
+    for (const cle of deliberationsOuvertes(villeDe(get(), lieu))) {
       if (deliberationDe(get(), lieu, g, cle)!.echeance <= gameTime) trancherLaDeliberation(get, set, lieu, g, cle);
     }
   }

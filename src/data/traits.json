@@ -2428,10 +2428,14 @@
         "capabilities": {
           "damageImmunity": [
             "poison"
-          ]
+          ],
+          "franchitLesMurs": true
         }
       }
-    ]
+    ],
+    "capabilities": {
+      "franchitLesMurs": true
+    }
   },
   {
     "id": "etreinte-glaciale",
@@ -7050,7 +7054,10 @@
         "book": "zoo-imperial",
         "page": 23
       }
-    ]
+    ],
+    "capabilities": {
+      "franchitLesMurs": true
+    }
   },
   {
     "id": "manifestation-de-ghur",
@@ -8771,6 +8778,9 @@
     "source": {
       "book": "bestiaire-non-officiel",
       "page": 38
+    },
+    "capabilities": {
+      "franchitLesMurs": true
     }
   },
   {
