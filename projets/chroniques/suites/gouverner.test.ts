@@ -17,6 +17,8 @@ it('à Kemperbad, sans siège le groupe lit et brigue ; élu, il vote et propose
   const { page, $, clic } = partieJoueurA(demarrer, 'Kemperbad', stockage);
   recruterUnPretire(page);
   clic('[data-geste=commencer]:enabled');
+  expect($('[data-domaine=gouverner]'), 'depuis la scène, un seul outil mène aux pages du domaine').toBeNull();
+  $('[data-domaine=tenir]')!.click();
   $('[data-domaine=gouverner]')!.click();
   expect($('.gs-domaine')?.textContent).toContain('Kemperbad');
   $('.gs-domaine [data-touche="Échap"]')!.click();
@@ -37,6 +39,7 @@ it('à Kemperbad, sans siège le groupe lit et brigue ; élu, il vote et propose
     e!.click();
   };
   Array.from(reprise.querySelectorAll('button')).find((b) => b.textContent?.includes('Continuer'))!.click();
+  presser('[data-domaine=tenir]');
   presser('[data-domaine=gouverner]');
   presser('[data-commerce-voie=renforcer-le-guet]');
   presser('.gs-domaine [data-jeu*="voterAuConseil"]');

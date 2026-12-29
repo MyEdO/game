@@ -275,7 +275,7 @@ function repliqueDe({ nom, parole }: InterlocuteurEnScene, employeur: boolean): 
 /** Le début de l'id d'un établissement que nul ne tient dans la scène (`offresDuLieu`). */
 const SANS_TENANCIER = 'service/';
 /** L'id de l'embuscade que le groupe tend sur une route de son lieu. */
-const GUET = 'guet';
+export const GUET = 'guet';
 
 /** Chaque route du lieu que le groupe peut guetter, en réponse ; aucune hors de tout lieu. DSLF 099 l.7 ; MyEdO/game#7875 */
 function guetsEnScene(s: Partie, cat: Catalogue): ReponseEnScene[] {

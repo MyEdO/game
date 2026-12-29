@@ -42,6 +42,7 @@ import {
   groupeEnScene,
   joursDeVivres,
   SITE_DU_LIEU,
+  GUET,
   offresDuLieu,
   precisionsDuDepart,
 } from '../../../src/hote/enScene';
@@ -300,6 +301,7 @@ const rendreLHistoire = (seance: Seance, { s, disposition, monde, duJet, vue, ic
   const fermer = { ...COMMANDES.menu, nom: 'Fermer', attrs: 'data-geste="scene"' };
   const nuit = { ...COMMANDES.nuit, attrs: 'data-geste="nuit"' };
   const plaquesDuDomaine = PAGES_DU_DOMAINE.filter((p) => (p === 'garder' || v.commande || deSonLieu) && domaine(p, {})).map((p) => ({ ...COMMANDES[p], attrs: `data-domaine="${p}"` }));
+  const auDomaine = plaquesDuDomaine.length > 1 ? [{ ...plaquesDuDomaine[0], nom: t('ecran.enScene.domaine') }] : plaquesDuDomaine;
   if (seance.ouvert === 'compagnie' ? !disposition : seance.ouvert === 'roles' && disposition === 'preparatifs') {
     const { nom, membres, prets, vivres, nominations, repartir } = groupeEnScene(s);
     const choisi = membres.find((m) => m.id === seance.membre) ?? membres[0];
@@ -318,7 +320,7 @@ const rendreLHistoire = (seance: Seance, { s, disposition, monde, duJet, vue, ic
         rang: elementDe(placeDuChoisi, 'choix', 'rang'), rangDansLaBande: enRoute ? undefined : placeDuChoisi.find((e): e is Puce => e.type === 'puce' && e.id.startsWith('rang-de-bande/')),
         faits: [...(membres.length > 1 ? [`${enLettres(membres.length, true)} membres, ${combattre}`] : []), ...(vivres === null ? [] : [joursDeVivres(vivres)]), ...(nominations?.libres && !enRoute ? [t(nominations.libres > 1 ? 'ecran.bande.places' : 'ecran.bande.unePlace', { n: nominations.libres })] : [])],
         bourse: bourseDeLaBande(s),
-        outils: enRoute ? [{ ...fermer, nom: 'Retour au départ' }] : [...(repartir ? [{ ...COMMANDES.repartir, attrs: joue(repartir.jeu), fermee: repartir.refus }] : []), ...(v.captif || !auJourLeJour(seance) ? [] : [nuit]), ...(auJourLeJour(seance) ? [] : [...(deSonLieu ? [] : plaquesDuDomaine), ...(seance.visite ? [] : [versLaCarte])]), fermer],
+        outils: enRoute ? [{ ...fermer, nom: 'Retour au départ' }] : [...(repartir ? [{ ...COMMANDES.repartir, attrs: joue(repartir.jeu), fermee: repartir.refus }] : []), ...(v.captif || !auJourLeJour(seance) ? [] : [nuit]), ...(auJourLeJour(seance) ? [] : [...(deSonLieu ? [] : auDomaine), ...(seance.visite ? [] : [versLaCarte])]), fermer],
         gestes: enRoute ? [] : [...rangs, { ...COMMANDES.donner, attrs: `data-donner="${esc(choisi.id)}"` }, { ...COMMANDES.renvoyer, attrs: 'data-renvoyer', fermee: choisi.renvoi.refus }],
         suite: enRoute ? null : { ...COMMANDES.fiche, nom: hommes ? 'Voir leurs fiches' : 'Voir sa fiche', attrs: joue({ fiche: { porteur: (hommes?.[0] ?? choisi).id } }) },
       } });
@@ -372,7 +374,13 @@ const rendreLHistoire = (seance: Seance, { s, disposition, monde, duJet, vue, ic
   const metier = ouvert === undefined ? null : metierEnScene(s, ouvert);
   const debout = new Set(bandeEnScene(s).map((m) => m.id));
   // Au tour de campagne, une offre de lieu passe par qui la tient ; seul le site s'ouvre de lui-même.
-  const offresSansTenancier = offresDuLieu(s).filter(({ id }) => !auJourLeJour(seance) || !s.tourDeCampagne || id === SITE_DU_LIEU).map(({ id, nom, refus }, i) => ({ touche: TOUCHES_DU_LIEU[i], nom, fermee: refus, attrs: `data-offre="${esc(id)}"` }));
+  const offres = offresDuLieu(s).filter(({ id }) => !auJourLeJour(seance) || !s.tourDeCampagne || id === SITE_DU_LIEU);
+  const enOutils = (liste: typeof offres, touches: string) => liste.map(({ id, nom, refus }, i) => ({ touche: touches[i], nom, fermee: refus, attrs: `data-offre="${esc(id)}"` }));
+  // Un lieu qui offre plus que le pied n'a de touches range ses établissements sous un seul geste. MyEdO/game#7801
+  const aVisiter = offres.length > TOUCHES_DU_LIEU.length ? offres.filter(({ id }) => id !== SITE_DU_LIEU && id !== GUET) : [];
+  const offresSansTenancier = aVisiter.length
+    ? [{ touche: TOUCHES_DU_LIEU[0], nom: t('ecran.enScene.visiter'), attrs: 'data-ouvrir="visite"' }, ...enOutils(offres.filter((x) => !aVisiter.includes(x)), TOUCHES_DU_LIEU.slice(1))]
+    : enOutils(offres, TOUCHES_DU_LIEU);
   const voisins = deSonLieu ? lieuxVoisins(s).size : 0;
   const auPlan = deSonLieu ? { ...versLaCarte, precisions: [t('ecran.voyage.aPortee', { n: voisins, x: voisins > 1 ? 'x' : '' })] } : !camp || v.captif ? null : camp.revenir ? { ...COMMANDES.agir, nom: camp.revenir.nom, attrs: joue(camp.revenir.jeu), fermee: camp.revenir.refus, precisions: [] }
     : { ...versLaCarte, precisions: [t('ecran.cite.aPortee', { n: camp.aPortee, s: pluriel(camp.aPortee) })] };
@@ -382,17 +390,20 @@ const rendreLHistoire = (seance: Seance, { s, disposition, monde, duJet, vue, ic
     bourse: bourseDeLaBande(s),
     scene: { ...v, ...(aChoisir ? { but: null } : {}), quand, conversation: v.conversation && conversationParSujet(v.conversation, seance.sujet), ...(seance.visite ? { sorties: [] } : deSonLieu ? { sorties: v.sorties.filter((x) => x.depart.surLeChamp) } : {}) },
     outils: [
-      ...(deSonLieu ? plaquesDuDomaine : v.captif || seance.visite || (camp && !camp.revenir) ? [] : [versLaCarte]),
+      ...(deSonLieu ? auDomaine : v.captif || seance.visite || (camp && !camp.revenir) ? [] : [versLaCarte]),
       carnet,
       { ...COMMANDES.compagnie, ...seance.commandes.compagnie, attrs: 'data-ouvrir="compagnie"' },
       { ...COMMANDES.menu, attrs: `data-geste="${OUVRIR_LE_MENU}"` },
     ],
     equipe: auPied(camp ? v.equipe.filter((h) => debout.has(h.id)) : v.equipe),
-    pied: [
+    pied: seance.ouvert === 'visite' && aVisiter.length ? [
+      ...enOutils(aVisiter, '123456789'),
+      { touche: TOUCHES_DU_LIEU[0], nom: t('ecran.enScene.visiter.revenir'), attrs: 'data-geste="scene"' },
+    ] : [
       { ...COMMANDES.noms, attrs: 'data-noms' },
       ...(seance.destination ? [{ ...COMMANDES.parcourir, attrs: 'data-parcourir' }] : []),
       ...(auJourLeJour(seance) ? [
-        ...plaquesDuDomaine,
+        ...auDomaine,
         ...offresSansTenancier,
         ...(!v.captif && v.sommeil ? [nuit] : []),
       ] : v.captif ? aLaTable : [
