@@ -8,18 +8,6 @@
       "occurrence": 1
     },
     {
-      "famille": "URL",
-      "fichier": "scripts/raw/lib/fixtures/page-crb.mjs",
-      "ref": "readFileSync : URL new URL(`./pages-crb/p${n}.json`, import.meta.url)",
-      "occurrence": 1
-    },
-    {
-      "famille": "URL",
-      "fichier": "scripts/source/nom-ascii.test.mjs",
-      "ref": "readFileSync : URL new URL(rel, new URL('file:///' + RACINE.replace(/\\\\/g, '/')))",
-      "occurrence": 1
-    },
-    {
       "famille": "identifiant introuvable",
       "fichier": "scripts/guards/lib/racineNpm.mjs",
       "ref": "existsSync : courant introuvable",
