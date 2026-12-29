@@ -35,8 +35,8 @@ describe('portée par Caractéristique', () => {
   const cat = sous('5e');
   it('un modificateur de Sociabilité ne pèse pas sur un Test de Corps à corps, il pèse sur le Charme', () => {
     const c = porteur(cat, ['mal-vu', 1]);
-    expect(combatTestPenalty(c, { skill: 'corps-a-corps', characteristic: 'capacite-de-combat' }, cat)).toBe(0);
-    expect(testStatePenalty(c, 'charme', {}, cat)).toBe(-10);
+    expect(combatTestPenalty(c, { skill: { id: 'corps-a-corps' }, characteristic: 'capacite-de-combat' }, cat)).toBe(0);
+    expect(testStatePenalty(c, { id: 'charme' }, {}, cat)).toBe(-10);
   });
 });
 

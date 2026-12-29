@@ -87,7 +87,7 @@ function subjectNoun(s: CompareSubject, cat: Catalogue, auteur?: PlayerText): st
   if ('ecart' in s) return t('codex.sujet.ecart', { ecart: libelleDeLEcart(s.ecart), qui: who, autre: whoLabel(s.who === 'caster' ? 'target' : 'caster') });
   const FIELD: Record<typeof s.field, string> = {
     woundsCurrent: 'les PB', woundsMax: 'les PB maximum', altitude: 'la hauteur au-dessus du sol', size: 'la Taille', cranDeTaille: 'le cran de Taille', advantage: "l'Avantage", blessuresRecues: 'les Blessures reçues de la touche',
-    armureDuCorps: "l'Armure portée au corps", armureDeMetal: "l'Armure de métal portée", enCourse: 'la course en cours', meilleureArme: 'les Dégâts de la meilleure arme', armesAPoudre: 'les armes à poudre portées', piecesEnEtat: 'les pièces en état de tirer', allonge: 'le rang d’Allonge de l’arme de mêlée', initiativeDeCombat: "l'Initiative de combat", joursSansManger: 'les jours sans manger', age: "l'âge", blessuresCritiques: 'les Blessures critiques portées', destin: 'les Points de Destin', mouvement: 'le Mouvement', altitudeEnPieds: "l'altitude", excesDeProfondeur: 'la profondeur au-delà de la profondeur sûre',
+    armureDuCorps: "l'Armure portée au corps", armureDeMetal: "l'Armure de métal portée", enCourse: 'la course en cours', meilleureArme: 'les Dégâts de la meilleure arme', armesAPoudre: 'les armes à poudre portées', piecesEnEtat: 'les pièces en état de tirer', allonge: 'le rang d’Allonge de l’arme de mêlée', initiativeDeCombat: "l'Initiative de combat", joursSansManger: 'les jours sans manger', age: "l'âge", blessuresCritiques: 'les Blessures critiques portées', destin: 'les Points de Destin', mouvement: 'le Mouvement', altitudeEnPieds: "l'altitude", excesDeProfondeur: 'la profondeur au-delà de la profondeur sûre', mats: 'le nombre de mâts',
     chance: 'les Points de Chance', focalisation: 'le DR de Focalisation en cours', minutesDepuisCorruption: 'les minutes depuis le dernier gain de Corruption',
     heuresDepuisLaMort: 'les heures depuis la mort', corruption: 'les Points de Corruption', peche: 'les Points de Péché', echelonDeStatut: "l'Échelon de Statut (0 Bronze, 1 Argent, 2 Or)",
   };
@@ -105,7 +105,7 @@ function comparePhrase(c: Extract<Condition, { kind: 'compare' }>, neg: boolean,
       return t(carries ? 'codex.cmp.porte' : 'codex.cmp.nePortePas', { qui: who, etat: stateItal(c.subject.etat, cat) });
     }
   }
-  const rhs = typeof c.value === 'number' ? String(c.value) : 'tire' in c.value ? t('codex.f.tire', { nom: c.value.tire }) : subjectNoun(c.value, cat, auteur);
+  const rhs = typeof c.value === 'number' ? String(c.value) : 'tire' in c.value ? `${c.value.facteur === undefined ? '' : `${c.value.facteur} × `}${t('codex.f.tire', { nom: c.value.tire })}` : subjectNoun(c.value, cat, auteur);
   return `${subjectNoun(c.subject, cat, auteur)} ${opWord(c.op, neg)} ${rhs}`;
 }
 
@@ -200,13 +200,14 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'cibleEnVue': return t(neg
       ? (c.hostiles ? 'codex.c.cibleEnVue.hostile.non' : 'codex.c.cibleEnVue.non')
       : (c.hostiles ? 'codex.c.cibleEnVue.hostile' : 'codex.c.cibleEnVue'));
-    case 'regarde': return t(c.who ? (neg ? `codex.c.regarde.${c.who}.${c.vers}.non` : `codex.c.regarde.${c.who}.${c.vers}`) : neg ? `codex.c.regarde.${c.vers}.non` : `codex.c.regarde.${c.vers}`) + (c.feuMaxM ? t('codex.c.regarde.feuMaxM', { n: c.feuMaxM }) : '');
+    case 'regarde': return c.auContact && c.vers === 'caster' ? t(neg ? 'codex.c.regarde.caster.auContact.non' : 'codex.c.regarde.caster.auContact') : t(c.who ? (neg ? `codex.c.regarde.${c.who}.${c.vers}.non` : `codex.c.regarde.${c.who}.${c.vers}`) : neg ? `codex.c.regarde.${c.vers}.non` : `codex.c.regarde.${c.vers}`) + (c.feuMaxM ? t('codex.c.regarde.feuMaxM', { n: c.feuMaxM }) : '') + (c.auContact ? t('codex.c.regarde.auContact') : '');
     case 'hiddenFromFoes': return t(neg ? 'codex.c.hiddenFromFoes.non' : 'codex.c.hiddenFromFoes');
-    case 'eclairage': return t(neg ? 'codex.c.eclairage.non' : 'codex.c.eclairage', { qui: who(c.who), est: c.est.map((e) => t(`codex.c.eclairage.${e}`)).join(t('codex.ou')) });
+    case 'eclairage': return t(neg ? 'codex.c.eclairage.non' : 'codex.c.eclairage', { qui: c.objet === undefined ? who(c.who) : t('codex.c.eclairage.objet'), est: c.est.map((e) => t(`codex.c.eclairage.${e}`)).join(t('codex.ou')) });
     case 'terrain': return t(neg ? 'codex.c.terrain.non' : 'codex.c.terrain', { qui: who(c.who), est: c.est.map((id) => refLabel('terrains', { id }, undefined, cat)).join(t('codex.ou')) });
     case 'pleinAir': return t(neg ? 'codex.c.pleinAir.non' : 'codex.c.pleinAir');
     case 'calculDHumeur': return t(neg ? 'codex.c.calculDHumeur.non' : 'codex.c.calculDHumeur');
     case 'milieu': return t(neg ? 'codex.c.milieu.non' : 'codex.c.milieu', { est: c.est.map((id) => refLabel('milieux', { id }, undefined, cat)).join(t('codex.ou')) });
+    case 'phenomene': return t(neg ? 'codex.c.phenomene.non' : 'codex.c.phenomene', { est: c.est.map((id) => refLabel('arcanePhenomena', { id }, undefined, cat)).join(t('codex.ou')) }) + (c.kmALaRonde === undefined ? '' : t('codex.c.phenomene.aLaRonde', { km: humanizeFormula(c.kmALaRonde, cat) }));
     case 'enEspaceClos': return t(neg ? 'codex.c.enEspaceClos.non' : 'codex.c.enEspaceClos');
     case 'engaged':
       if (c.auDebutDuTour) return t(neg ? 'codex.c.engaged.auDebutDuTour.non' : 'codex.c.engaged.auDebutDuTour', { qui: auteur ?? t('codex.c.engaged.auDebutDuTour.sujet') });
@@ -259,10 +260,11 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       if (c.what === 'sort') return t(neg ? 'codex.c.has.sort.non' : 'codex.c.has.sort', { qui, nom: refLabel('spells', c.ref, undefined, cat) });
       if (c.what === 'objet') return t(neg ? 'codex.c.has.objet.non' : 'codex.c.has.objet', { qui, nom: refLabel('trappings', c.ref, undefined, cat) });
       if (c.what === 'sequelle') return t(neg ? 'codex.c.has.sequelle.non' : 'codex.c.has.sequelle', { qui, nom: refLabel('traumas', c.ref, undefined, cat) });
-      if (c.what === 'effet') return t(neg ? 'codex.c.has.effet.non' : 'codex.c.has.effet', { qui, effet: effetDesigne(c.effet, c.surLeSort, cat) });
+      if (c.what === 'effet') return t(neg ? 'codex.c.has.effet.non' : 'codex.c.has.effet', { qui, effet: effetDesigne(c.effet, c.surLeSort, cat, c.localisation) });
       return t(neg ? 'codex.c.has.group.non' : 'codex.c.has.group', { qui, nom: refLabel('groups', { id: c.ref.id }, undefined, cat) });
     }
     case 'casterChaosDomain': return t(neg ? 'codex.c.casterChaosDomain.non' : 'codex.c.casterChaosDomain', { dieu: libelleDeValeur(domaineDuChaosSchema, c.is) });
+    case 'objetVise': return t(neg ? 'codex.c.objetVise.non' : 'codex.c.objetVise', { est: c.est.map((id) => refLabel('qualities', { id }, undefined, cat)).join(t('codex.ou')) });
     case 'domaineDeLObjet': return t(neg ? 'codex.c.domaineDeLObjet.non' : 'codex.c.domaineDeLObjet', { domaines: c.parmi.map((d) => refLabel('domains', { id: d }, undefined, cat)).join(', ') });
     case 'visiblePassive': return t(neg ? 'codex.c.visiblePassive.non' : 'codex.c.visiblePassive', { qui: who(c.who) });
     case 'navire': return t(c.voiles ? (neg ? 'codex.c.navire.voiles.non' : 'codex.c.navire.voiles') : neg ? 'codex.c.navire.non' : 'codex.c.navire', { qui: who(c.who) });

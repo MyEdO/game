@@ -57,7 +57,7 @@ export function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Fl
   if (surfaceDuJet(get, c.id)) refusePorte(`jet silencieux d'un acteur piloté (« ${c.label} ») — router par openRoll/flow.`);
   const jet: JetDeTest = { porteur: c.id, teste, ...contexteDuJet(ft) };
   const peche = c.sinPoints ?? 0; // LDB 40 l.36, l.46
-  const malus = combatTestPenalty(c, { ...contexteDesEtats(c, ft, undefined, cat), skill: ft.skill?.id }, cat) + apports.value;
+  const malus = combatTestPenalty(c, { ...contexteDesEtats(c, ft, undefined, cat), skill: ft.skill }, cat) + apports.value;
   const cible = cibleDuTesteur(c, ft, difficulty, cat, { valeur: base, points: malus, dr: apports.dr });
   const res = jeterLeTest(jet, cible, battleRng(), undefined, undefined, cat);
   // LDB 12 l.92-94

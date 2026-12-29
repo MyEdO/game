@@ -34,6 +34,7 @@ import { appliquerIssueActivite } from './activityIssue';
 import { runCascadeImmediate, type TableStepDef } from './cascade';
 import { testDExposition } from './corruptionFlow';
 import { tenuParUnHumain } from './sieges';
+import { rencontreDeLaScene } from './effets/refus';
 import { cloturer, comptePorteursDeSuite, confierLaSuite } from './effets/suites';
 import { MAIN_RENDUE } from './effets/marche';
 import type { EtatDeJeu, Jeu, MemoireDeCompagnie } from './etat';
@@ -677,7 +678,7 @@ const RENCONTRE_DE_LA_GARDE = 'garde-du-site';
 
 /** Le groupe qui fuit le combat de ses poursuivants les a semés (`repondreALaPoursuite`) ; rien d'un autre combat. LDB 15 l.94 ; MyEdO/game#7976 */
 export function semerAuCombat(get: Get, set: Set): void {
-  if (get().scene?.encounters.some((r) => r.id === RENCONTRE_DE_LA_GARDE)) for (const def of poursuivants(get())) repondreALaPoursuite(get, set, def);
+  if (rencontreDeLaScene(get(), RENCONTRE_DE_LA_GARDE)) for (const def of poursuivants(get())) repondreALaPoursuite(get, set, def);
 }
 
 /** La suite de la victoire sur la garde `def` : elle est franchie, et le groupe revient à la scène `retour`. */

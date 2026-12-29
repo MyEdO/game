@@ -4388,6 +4388,40 @@
     }
   },
   {
+    "id": "flux-magique",
+    "type": "stakes",
+    "label": "Flux magique",
+    "cascade": "combat",
+    "template": "Un d10 : jusqu’au prochain Round, tout Sort du Domaine tiré dont le Test réussit est une Incantation Critique.",
+    "form": "descripteur",
+    "rule": {
+      "id": "incantation",
+      "type": "regle"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 192,
+      "note": "VDM 14 l.94"
+    }
+  },
+  {
+    "id": "flux-controle",
+    "type": "stakes",
+    "label": "Choix du Flux magique",
+    "cascade": "combat",
+    "template": "Réussite : vous choisissez le Domaine que favorise le Flux magique ce Round. Échec : le Flux tiré demeure.",
+    "form": "descripteur",
+    "rule": {
+      "id": "incantation",
+      "type": "regle"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 192,
+      "note": "VDM 14 l.94"
+    }
+  },
+  {
     "id": "incantation-imparfaite-table",
     "type": "stakes",
     "label": "Incantation Imparfaite",

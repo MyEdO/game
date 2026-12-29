@@ -114,6 +114,13 @@ describe('un décor téléporté hors combat (VDM 08 l.403)', () => {
     expect([ou(b, 'caisse'), ou(b, 'dessus')]).toEqual([[8, 7], [8, 7]]);
     expect(mutationDeLaScene(b.getState().scene!, auteur, cat)?.entitesChangees?.map((e) => e.id).sort()).toEqual(['caisse', 'dessus']);
   });
+  it('emmène le groupe et la personne qui s’y tiennent, et laisse les autres (VDM 08 l.403)', () => {
+    const garde = (id: string, x: number) => ({ id, kind: 'personnage', creature: { id: 'humain' }, pos: { x, y: 5 } }) as unknown as SceneEntity;
+    const b = horsCombat(ouvrir([prop('caisse', 6, 5), garde('dessus', 6), garde('loin', 9)]), { x: 6, y: 5 });
+    lancerHorsCombat(b, TELEPORTER, 'caisse');
+    surgir(b, 1, 3);
+    expect([ou(b, 'caisse'), b.getState().partyPos, ou(b, 'dessus'), ou(b, 'loin')]).toEqual([[7, 8], { x: 7, y: 8 }, [7, 8], [9, 5]]);
+  });
 });
 
 describe('un bâtiment téléporté', () => {

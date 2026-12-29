@@ -750,12 +750,12 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
     expect(reparer(0)).toBe(0);
   });
 
-  it('une mutation vaut l’attente de sa table, et rien à qui n’en tire pas', () => {
+  it('une mutation vaut l’attente de sa table, celle des Humains à qui n’a pas d’espèce (LDB 19 l.76-81)', () => {
     const muter = (over: SurchargeDeCombattant, table?: string): number => mal(coeur, [{ op: 'rollMutation', ...(table ? { table: { id: table } } : {}) } as GameOp], { over });
     const nature = (['physique', 'mentale'] as const).map((id) => muter({}, id));
     expect(muter({ species: 'humains-reiklander' })).toBeCloseTo((nature[0] + nature[1]) / 2);
     expect(muter({ species: 'humains-reiklander' })).not.toBe(0);
-    expect(muter({})).toBe(0);
+    expect(muter({})).toBeCloseTo(muter({ species: 'humains-reiklander' }));
   });
 
   it('dissiper compte les Sorts que le jeu lève, ceux qui servent l’adversaire compris', () => {

@@ -32,7 +32,7 @@ import { jaugesTenues } from '../../engine/jauges';
 import { emitCombatEvent } from '../combatEvents';
 import { isOutOfAction } from '../../engine/conditions';
 import { type Catalogue, entreeDe, regleActive } from '../../data/schemas/catalogue/catalogue';
-import { fireRoundStartTriggers, tirerLesVents } from './roundHooks';
+import { fireRoundStartTriggers, tirerLesVents, tirerLeFlux } from './roundHooks';
 import { applySurprise } from './protection';
 import { bornerLaSequenceOuverte, suspendActiveCascade } from '../cascade';
 import { enterRoundStartPause } from './passageDuTour';
@@ -154,6 +154,7 @@ function poursuivreLOuverture(get: Get, set: Set, { surprise }: NonNullable<Pend
   stampEnvWeatherAtCombatStart(get, set);
   gaterLaPoudreAuDebutDuCombat(get, set);
   if ((regleActive('vents-tourbillonnants', get().catalogue) ?? 'off') !== 'off') tirerLesVents(get, set);
+  tirerLeFlux(get, set);
   startleOnStormAtCombatStart(get, set);
   if (surprise) { if (isMerScene(get().scene)) applyNavalSurprisePosition(get, set, surprise); else applySurprise(get, set, surprise); }
   fireRoundStartTriggers(get, set, auJournal);
@@ -268,7 +269,7 @@ function enrolerLesCombattants(o: OuvertureDuCombat): Pick<BattleState, 'combata
   enPlace.push(...attelageDuNavire(o, enPlace, rencontre));
   // MSRC 14 l.159-161
   const { cordes, amarrages } = poserLesGrappins(enc.grappins, scene, enPlace, cat);
-  const combatants = structuresDesZones([...enPlace, ...cordes], zones, cat);
+  const combatants = structuresDesZones([...enPlace, ...cordes], zones, scene, cat);
   if (isMerScene(scene)) embarquerLeGroupe(o, combatants, [...heros, ...compagnons]);
   installerLesCorps(o, combatants, batteries);
   return { combatants, zones, amarrages, sortieDePoursuite };

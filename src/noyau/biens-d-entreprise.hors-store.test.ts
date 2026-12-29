@@ -305,7 +305,7 @@ describe('ce que l’Entreprise accorde à un héros', () => {
   it('la réussite d’office aux Tests de la Compétence, sans compte ni menace (ADE3 16 l.19)', () => {
     const banc = opSur(ouvrir([niveau()]), { op: 'effetDurable', effet: 'marchandage-d-office', passive: [{ op: 'reussiteDOffice', skills: ['ragot'] }] });
     const cat = banc.getState().catalogue;
-    expect([issuesOffertes(heros(banc), { skill: 'ragot' }, cat), issuesOffertes(heros(banc), { skill: 'charme' }, cat), issuesOffertes(heros(banc, ASSOCIE), { skill: 'ragot' }, cat)])
+    expect([issuesOffertes(heros(banc), { skill: { id: 'ragot' } }, cat), issuesOffertes(heros(banc), { skill: { id: 'charme' } }, cat), issuesOffertes(heros(banc, ASSOCIE), { skill: { id: 'ragot' } }, cat)])
       .toEqual([[{ issue: 'reussite', de: null, avantLeJet: false }], [], []]);
   });
 });

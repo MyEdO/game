@@ -34,7 +34,7 @@ export function destinEnJeu(etat: Jeu, cle: string): Element[] {
   if (p.source !== 'avantLesDegats') return [ligne(`${cle}/enjeu`, t(`ecran.destin.cause.${p.cause.genre}`), 'alerte', t('ecran.destin.refus')), points];
   const nom = (id: string) => garanti(nomEnVue(etat, id), id, 'corps du coup');
   return [
-    ligne(`${cle}/enjeu`, t(`ecran.destin.avantLesDegats.${p.suite.mode}`, { assaillant: nom(p.cause.assaillantId), cible: nom(heros.id) }), 'alerte', t(`ecran.destin.refus.avantLesDegats.${p.suite.mode}`)),
+    ligne(`${cle}/enjeu`, t(`ecran.destin.avantLesDegats.${p.touche.mode}`, { assaillant: nom(p.cause.assaillantId), cible: nom(heros.id) }), 'alerte', t(`ecran.destin.refus.avantLesDegats.${p.touche.mode}`)),
     puce(`${cle}/blessures`, t('ecran.jauge.blessures'), `${heros.wounds.current} / ${heros.wounds.max}`),
     points,
   ];

@@ -694,7 +694,7 @@ export function cibleAtteinte(hero: Combatant, def: ActivityDef, cat: Catalogue)
   const spec = travelActivitySpec(hero, def, {}, cat);
   if (!spec || spec.refus) return 0;
   if (spec.target == null) return 100;
-  const dr = sommeDesModificateursDR([...drDesEffets(hero, { ...contexteDesEtats(hero, spec.test, undefined, cat), skill: spec.test.skill?.id }, cat), ...drDuPorteur(hero, { teste: spec.test }, false, {}, cat).toute]);
+  const dr = sommeDesModificateursDR([...drDesEffets(hero, contexteDesEtats(hero, spec.test, undefined, cat), cat), ...drDuPorteur(hero, { teste: spec.test }, false, {}, cat).toute]);
   return seuilModule(cibleDuTest(spec.value, spec.difficulty, spec.skillMod, getTestPolicy(cat)), { solde: 0, dr }, undefined, cat);
 }
 

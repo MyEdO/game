@@ -301,7 +301,7 @@ describe('la fenêtre du Destin (`fenetre.corps`, `fenetre.gestes`)', () => {
     try {
       const { combatants } = partie.etat().battle!;
       const [cible, assaillant] = (['heros', 'pnj'] as const).map((k) => combatants.find((c) => (c.kind === 'heros') === (k === 'heros'))!);
-      const etat = { ...partie.etat(), pendingFateSave: { heroId: cible.id, source: 'avantLesDegats', suite: { mode: 'melee' }, cause: { genre: 'coup', assaillantId: assaillant.id } } } as unknown as Jeu;
+      const etat = { ...partie.etat(), pendingFateSave: { heroId: cible.id, source: 'avantLesDegats', touche: { mode: 'melee' }, cause: { genre: 'coup', assaillantId: assaillant.id } } } as unknown as Jeu;
       expect(destinEnJeu(etat, 'destin')).toMatchObject([
         { id: 'destin/enjeu', texte: t('ecran.destin.avantLesDegats.melee', { assaillant: garanti(nomEnVue(etat, assaillant.id), assaillant.id, 'nom'), cible: garanti(nomEnVue(etat, cible.id), cible.id, 'nom') }) },
         { id: 'destin/blessures', valeur: `${cible.wounds.current} / ${cible.wounds.max}` },

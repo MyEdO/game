@@ -19,6 +19,7 @@ import { membreParId } from './compagnies';
 import { ecrireLeContact } from './contacts';
 import { enPieces, fromBrass, gainDeStatut, toBrass } from '../engine/money';
 import { actorStatus } from '../engine/social';
+import { effetActif } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
 import { nomDe } from '../engine/nom';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -133,21 +134,23 @@ export function reglerLesQuotas(get: Get, set: Set, quotas: readonly QuotaDeClot
   });
 }
 
-/** Le receleur d'un héros : celui d'un établissement des siens, ou un Contact. */
-export type Receleur = { ref: RefDeLieu } | { contact: RefDeContact };
+/** Le receleur d'un héros : celui d'un établissement des siens, un Contact, ou celui qu'un Sort lui indique. */
+export type Receleur = { ref: RefDeLieu } | { contact: RefDeContact } | { indique: true };
 
 /** Le receleur qui sert le héros `heroId` dans la ville du lieu `lieu` : celui d'un établissement des siens
  *  (`etablissementsDesSiens`) au niveau de cet établissement (`recel`), ou un de ses Contacts, présent, au plafond de son
  *  service ; et la valeur qu'il écoule encore pour lui ce mois-ci, en sous de cuivre. De plusieurs, celui à qui il en reste
- *  le plus ; `undefined` : aucun. PUR. DSLF 043 l.7-11 ; DSLF 061 l.5 ; DSLF 066 l.31-35 */
+ *  le plus ; `undefined` : aucun. Celui qu'un Sort indique (`receleur-indique`) écoule tout. PUR. DSLF 043 l.7-11 ; DSLF 061 l.5 ; DSLF 066 l.31-35 ; DSLF 018 l.25 */
 export function receleurDuHeros(s: Jeu & Partial<CatalogueDeLaPartie>, monde: MondeEnLecture, heroId: string, lieu: IdDeLieu): { receleur: Receleur; reste: number } | undefined {
   const mois = moisDe(s);
   const cat = catalogueDu(s);
+  const heros = membreParId(s, heroId);
+  if (heros && effetActif(heros, 'receleur-indique')) return { receleur: { indique: true }, reste: Infinity };
   const offerts = [
     ...etablissementsDesSiens(monde, heroId, mois, lieu).map(({ ref, service }) => ({
       receleur: { ref }, plafond: niveauDeLEtablissement(monde, ref.lieu, service)?.recel, ecoule: etablissementDe(s.worldMap, ref)?.recels?.find((r) => r.id === heroId && r.mois === mois)?.brass,
     })),
-    ...(membreParId(s, heroId)?.contacts ?? []).filter((c) => memeVille(monde, c.lieu, lieu) && contactPresent(c, s.gameTime)).map((contact) => ({
+    ...(heros?.contacts ?? []).filter((c) => memeVille(monde, c.lieu, lieu) && contactPresent(c, s.gameTime)).map((contact) => ({
       receleur: { contact: { sorte: contact.sorte, lieu: contact.lieu } },
       plafond: entreeDe('contacts', contact.sorte, cat)?.recel?.[serviceDuContactSchema.options.indexOf(contact.service)],
       ecoule: contact.recel?.mois === mois ? contact.recel.brass : undefined,
@@ -159,6 +162,7 @@ export function receleurDuHeros(s: Jeu & Partial<CatalogueDeLaPartie>, monde: Mo
 /** Compte au héros `heroId` les biens d'une valeur `brass`, en sous de cuivre, que son `receleur` vient d'écouler ; les mois
  *  passés s'oublient. SEUL écrivain des recels. DSLF 066 l.31-35 */
 export function noterLeRecel(get: Get, set: Set, receleur: Receleur, heroId: string, brass: number): void {
+  if ('indique' in receleur) return;
   const mois = moisDe(get());
   if ('contact' in receleur) {
     ecrireLeContact(get, set, heroId, receleur.contact, (c) => ({ ...c, recel: { mois, brass: (c.recel?.mois === mois ? c.recel.brass : 0) + brass } }));

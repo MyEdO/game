@@ -50,7 +50,7 @@ describe('Maille silencieuse (ADE II 04 l.143)', () => {
     expect(penalites('cotte-de-maille-silencieuse', 'chausses-de-mailles')).toEqual([['discretion', -10]]);
   });
   it('la coiffe seule fait chuchoter : Langue et Prière d’un cran plus dures', () => {
-    const crans = (id: string, skill: string) => cransPassifs(combattantDeTest({ items: [objet(id)] }), { skill }, 'intermediaire', cat).length;
+    const crans = (id: string, skill: string) => cransPassifs(combattantDeTest({ items: [objet(id)] }), { skill: { id: skill } }, 'intermediaire', cat).length;
     expect(['langue', 'priere', 'charme'].map((s) => crans('coiffe-de-maille-silencieuse', s))).toEqual([1, 1, 0]);
     expect(crans('cotte-de-maille-silencieuse', 'langue')).toBe(0);
   });

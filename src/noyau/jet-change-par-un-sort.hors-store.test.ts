@@ -8,7 +8,8 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { endOfRound } from '../engine/conditions';
 import { deDeLaPartie, desEnSuite } from '../engine/dice.testkit';
 import { dissipateSpell } from '../engine/dispel';
-import { EMPTY_FLOW } from '../engine/flowCore';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { EMPTY_FLOW, spellOps } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -182,7 +183,7 @@ describe('le tirage que sa cible garde ou refait', () => {
       draineEtapes(banc.getState, 12, undefined, () => { offert = true; return cle; });
       return { offert, mouchoir: !!lu('h1').items?.some((i) => i.label.includes('Mouchoir')) };
     };
-    const miracle = () => { enScene('h1'); poser('h1', { op: 'freeReroll', tables: ['contenu-d-une-bourse', 'manies-d-une-victime'] }, 3); };
+    const miracle = () => { enScene('h1'); spellOps(entreeDe('spells', 'un-pigeon-ideal', s().catalogue)!.effects, 'target').forEach((o) => poser('h1', o, 3)); };
     enScene('h1');
     expect(fouiller('relancer')).toEqual({ offert: false, mouchoir: false });
     miracle();

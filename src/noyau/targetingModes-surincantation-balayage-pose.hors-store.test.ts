@@ -11,7 +11,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene } from './monde/scene';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, REGLES_DE_MAGIE } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { incantationPosee } from './incantation.testkit';
 
 const CAT = catalogueDeTest({
@@ -21,6 +21,7 @@ const CAT = catalogueDeTest({
     { id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Incantation du témoin', ref: 'VDM 02 l.5-7',
       group: 'Magie', kind: 'flag', default: false },
   ],
+  'regles.json': REGLES_DE_MAGIE,
   'etats.json': ETATS_DU_COMBAT,
   'spells.json': [{ id: 'projectile-du-balayage', type: 'spells', label: 'Projectile du témoin', famille: 'arcane',
     ecole: 'Fixture', subType: null, cn: 0, range: { kind: 'distance', value: 10, unite: 'm' },

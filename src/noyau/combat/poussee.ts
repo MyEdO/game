@@ -16,7 +16,7 @@ import { EMPTY_FLOW } from '../../engine/flowCore';
 import { caseOuSeTient } from '../visionState';
 import { casesDansLaPortee } from '../../engine/grid';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
-import { moveEnv } from '../monde/combatGeometry';
+import { moveEnv, caseDansLeTerrain } from '../monde/combatGeometry';
 import { pullToward, pushAway, sensDepuis, tileKey } from '../monde/path';
 import { DIR8_DELTA } from '../../geometry/dir8';
 import { jouerFlowEntier } from '../effets/marche';
@@ -25,6 +25,8 @@ import { sansChoix } from '../infraction';
 import { sizeGap } from '../../engine/size';
 import { journaliser } from '../combatLog';
 import { applyOps } from '../../engine/ops';
+import { echelleDesDeplacementsSubis } from '../../engine/trauma';
+import { openWaterExposure } from '../effets/exposition';
 
 
 /** Le crochet d'`applyOps` qui JOUE l'op `push` (`OpsCtx.onPoussee`) : la cible recule en ligne à l'opposé du lanceur, est
@@ -40,6 +42,8 @@ export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'o
       const corps = (battle && !op.decor && corpsQuiRecule(battle.combatants, cible)) || decorVise(scene, op.decor ?? cible.id, get().catalogue);
       const decor = !!corps && !inBattleId(battle, corps.id);
       if (!scene || !corps?.pos || (!decor && isOutOfAction(cible, get().catalogue)) || porteParLaScene(corps, get().catalogue)) return immobile;
+      const subi = decor ? 1 : echelleDesDeplacementsSubis(corps, get().catalogue);
+      if (!subi) return immobile;
       const { retenuPar, ...librement } = op, { caster } = ctx;
       const tenant = decor && retenuPar && caster && battle ? quiRetientLeDecor(battle, scene, corps, caster, retenuPar, get().catalogue) : undefined;
       if (tenant && caster && retenuPar) {
@@ -50,9 +54,15 @@ export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'o
         return immobile;
       }
       const auteur = caster && caseOuSeTient(get(), caster);
-      const cases = casesDansLaPortee(metres, echelleDe(scene));
+      const cases = casesDansLaPortee(metres * subi, echelleDe(scene));
       const aire = decor ? sansLeDecor(scene, corps.id) : scene;
       const env = battle ? moveEnv(aire, battle, corps, get().catalogue) : { blocked: new Set([get().partyPos, ...scene.entities.filter((e) => e.kind === 'personnage').map((e) => ({ ...e.pos, z: e.z }))].map((p) => tileKey(p.x, p.y, p.z))) };
+      if (op.versTerrain) {
+        const dest = battle && !decor ? caseDansLeTerrain(scene, op.versTerrain.id, corps.pos, cases, env.blocked) : undefined;
+        if (!dest || !poserLeRecul(get, set, cible, { dest, chemin: [] }).bouge) return immobile;
+        openWaterExposure(get, set, [cible], { mode: 'immersion' });
+        return { ...immobile, parcourus: metres };
+      }
       if (op.direction === 'lanceur') {
         if (!auteur) return immobile;
         const { pulled, ...r } = pullToward(aire, auteur, corps.pos, cases, env, get().catalogue);
