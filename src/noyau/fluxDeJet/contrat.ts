@@ -50,6 +50,9 @@ export interface PendingBase {
   /** Le bonus qu'un effet laissait au choix du porteur, posé par `jouerLeModificateur` avant le jet : il vaut pour chaque jet du
    *  porteur de ce Test, relances comprises, et meurt avec lui. PDTC 27 l.363 */
   modificateurJoue?: LigneDeSource;
+  /** L'Avantage de la réserve du camp dépensé en Effort supplémentaire, réglé avant le jet et payé à son lancer (`payerLEffort`) : il vaut
+   *  pour chaque jet du porteur de ce Test, relances comprises, et meurt avec lui. AA 11 l.36 */
+  effort?: number;
   /** Dé qu'un objet du porteur impose à ce Test, décidé avant le jet : il vaut pour chaque jet du porteur, relances comprises
    *  (`avecLeDeImpose`). DPG 34 l.219, l.437 */
   deImpose?: number;
@@ -405,7 +408,7 @@ export interface RollFlowHandlers {
   outcomeOf: (get: Get, pid?: string) => TestOutcome | null;
   /** L'issue de chaque Test lancé de la fenêtre que sa clôture ne joue pas (`issueDejaJouee`) et sa décision
    *  (`issueDecideeDe`) : un dé qui n'est pas un Test n'en a pas.
-   *  MSRC 16 l.152 ; LDB 17 l.81 ; HEPG 17 l.21 */
+   *  MSRC 16 l.146 ; LDB 17 l.81 ; HEPG 17 l.21 */
   issuesDesTests: (get: Get) => Cloture[];
   annuler: (get: Get, set: Set) => void;
   /** Sombre Pacte (LDB 19 l.17) : +1 Point de Corruption pour RELANCER un Test déjà jeté, répétable

@@ -265,7 +265,7 @@ describe('`reveler` un indice', () => {
   });
 });
 
-describe('`mort` et `meteo` : ADE II 02 l.829 ; VDM 09 l.465 ; ISS 12 l.33-35', () => {
+describe('`mort` et `meteo` : ADE II 02 l.826 ; VDM 09 l.464 ; ISS 12 l.33-35', () => {
   const MOIS = 40 * 24 * 60;
   const defunt = (id: string, x: number, a: number, over: Partial<Combatant> = {}) =>
     pion(id, 'ennemi', x, { dead: true, deces: { genre: 'coup', assaillantId: 'tueur', a }, species: 'nain', ...over });

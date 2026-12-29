@@ -83,7 +83,7 @@ describe('coup à l’équipage — le JET vit dans le nœud `test` du Flow (#16
       'pont-aerien',
     ]);
     // Aucun Test appelé par le livre → pas de nœud : MSRC 07 l.82 « les échardes infligent +5 Dégâts
-    // aux rameurs », MSRC 07 l.86 « … au timonier », EDOC 07 l.343, l.347, MDG 12 l.315-351, MSRC 12 l.255-265, EW 17 l.24-40.
+    // aux rameurs », MSRC 07 l.86 « … au timonier », EDOC 07 l.343, l.347, MDG 12 l.313-351, MSRC 12 l.255-265, EW 17 l.24-40.
     expect(tous.filter((c) => c.hit.ops).map((c) => c.id)).toEqual(['explosion', 'rames-fluvial', 'gouvernail-fluvial', 'explosion-fluvial', 'vehicule-renverse', 'siege-ou-chargement-troue', 'brancard-brise',
       'engin-fuite', 'engin-surchauffe', 'engin-piece-hors-service', 'engin-immobilise', 'engin-fusion']);
 
@@ -135,7 +135,7 @@ describe('coup à l’équipage — le moteur DÉSIGNE et REND, il ne roule plus
       const hit = resolu.crewHit!;
       const ids = ['m1', 'm2', 'm3'];
       // Chaque marin est ÉPINGLÉ à la station/au rôle que la rangée vise : la désignation se mesure
-      // sur l'épinglage RÉEL, jamais sur une inférence (MDG 13 l.680, MSRC 07 l.78/l.82/l.86/l.94).
+      // sur l'épinglage RÉEL, jamais sur une inférence (MDG 13 l.678, MSRC 07 l.78/l.82/l.86/l.94).
       const cible = hit.crewTarget;
       const epingle = 'poste' in cible ? {} : 'occupants' in cible ? {} : 'role' in cible ? { shipRole: cible.role.id } : { station: cible.stations[0] };
       const equipage = ids.map((i) => Object.assign(sailor(i), epingle));

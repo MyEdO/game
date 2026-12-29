@@ -66,7 +66,7 @@ describe('le navire d’un scénario au lancement', () => {
     expect(semaineDuMoral(s.vessel)).toBeGreaterThan(1);
   });
 
-  it('est à quai au lieu portuaire où le lancement pose le groupe (MDG 15 l.129)', () => {
+  it('est à quai au lieu portuaire où le lancement pose le groupe (MDG 15 l.128)', () => {
     lancer('voyage-maritime');
     const s = banc.getState();
     expect(positionDuGroupe(s)?.lieu).toBe('p-salzenmund');

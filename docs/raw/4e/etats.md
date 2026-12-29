@@ -732,15 +732,15 @@ Le LDB 16 exprime toutes les durées en Rounds. Plusieurs sources introduisent d
 - **16-20** : **État À Terre** qui ne peut être retiré qu'en réussissant un Test de **Prière Accessible (+20)** (retrait conditionnel liturgique). `LDB 40 l.59`
 - **36-40** : Test de **Résistance Accessible (+20)** sinon gain de **1 État Sonné**. `LDB 40 l.63`
 - **41-45** : les **cibles** (pas le lanceur) gagnent l'**État À Terre** et ne peuvent plus être soignées par la divinité pendant 1d10 + Péchés jours. `LDB 40 l.64`
-- **51-55** : Test de **Résistance Intermédiaire (+0)** sinon **1 État Sonné**. `LDB 40 l.68`
-- **61-65** : gain de **1 + (Points de Péché) États Hémorragique** (cumul variable selon la piété). `LDB 40 l.71`
-- **66-70** : **État À Terre** + **1 + (Points de Péché) États Aveuglé**, ces États Aveuglé **ne peuvent être retirés que par un Test de Prière Intermédiaire (+0)** (1 + DR États retirés). `LDB 40 l.72`
-- **71-75** : Test de **Résistance Complexe (-10)** sinon **1 État Sonné**. `LDB 40 l.73`
-- **81-87** : « Effectuez aussi un Test de Résistance Difficile (-20). Sur un échec, vous gagnez 1 État Sonné. Si vous échouez avec -4 DR ou moins, gagnez 1 État Inconscient qui dure un minimum de 1d10 Rounds. » `LDB 40 l.75` — retrait par Détermination : « Si vous dépensez un Point de Détermination pour vous débarrasser d'un État *Inconscient*, mais que vous êtes toujours sujet aux causes de cette inconscience, vous gagnez un nouvel État *Inconscient* à la fin du Round. » `LDB 16 l.117`
-- **89-95** : gain de **1 + (Points de Péché) États Brisé** (cumul variable selon la piété). `LDB 40 l.77`
-- **101-105** : PB réduits à 0 + **État Inconscient** qui ne peut être retiré **qu'après récupération d'au moins 1 PB** (déjà documenté). `LDB 40 l.79`
-- **126-130** : PB réduits à 0 + gain de l'**État Enflammé** (= En flammes). `LDB 40 l.84`
-- **131-135** : gain de **1 + (Points de Péché) États Hémorragique chaque matin** jusqu'à accomplissement d'une Pénitence (durée indéfinie/permanente jusqu'à condition remplie). `LDB 40 l.85`
+- **51-55** : Test de **Résistance Intermédiaire (+0)** sinon **1 État Sonné**. `LDB 40 l.66`
+- **61-65** : gain de **1 + (Points de Péché) États Hémorragique** (cumul variable selon la piété). `LDB 40 l.68`
+- **66-70** : **État À Terre** + **1 + (Points de Péché) États Aveuglé**, ces États Aveuglé **ne peuvent être retirés que par un Test de Prière Intermédiaire (+0)** (1 + DR États retirés). `LDB 40 l.69`
+- **71-75** : Test de **Résistance Complexe (-10)** sinon **1 État Sonné**. `LDB 40 l.70`
+- **81-87** : « Effectuez aussi un Test de Résistance Difficile (-20). Sur un échec, vous gagnez 1 État Sonné. Si vous échouez avec -4 DR ou moins, gagnez 1 État Inconscient qui dure un minimum de 1d10 Rounds. » `LDB 40 l.72` — retrait par Détermination : « Si vous dépensez un Point de Détermination pour vous débarrasser d'un État *Inconscient*, mais que vous êtes toujours sujet aux causes de cette inconscience, vous gagnez un nouvel État *Inconscient* à la fin du Round. » `LDB 16 l.117`
+- **89-95** : gain de **1 + (Points de Péché) États Brisé** (cumul variable selon la piété). `LDB 40 l.74`
+- **101-105** : PB réduits à 0 + **État Inconscient** qui ne peut être retiré **qu'après récupération d'au moins 1 PB** (déjà documenté). `LDB 40 l.76`
+- **126-130** : PB réduits à 0 + gain de l'**État Enflammé** (= En flammes). `LDB 40 l.81`
+- **131-135** : gain de **1 + (Points de Péché) États Hémorragique chaque matin** jusqu'à accomplissement d'une Pénitence (durée indéfinie/permanente jusqu'à condition remplie). `LDB 40 l.82`
 
 **Sources RAW** :
 - `EDO App.2 l.129-137` — délire : durées en heures pour Inconscient, Exténué, Sonné
@@ -760,15 +760,15 @@ Le LDB 16 exprime toutes les durées en Rounds. Plusieurs sources introduisent d
 - `LDB 46 l.75` — Contrecoup Majeur Secousse du Chaos : À Terre zone
 - `LDB 46 l.78` — Contrecoup Majeur Terrible affaiblissement : À Terre + Exténué
 - `LDB 46 l.80` — Contrecoup Majeur Contre-réaction : À Terre zone (rayon BFM)
-- `LDB 40 l.56, l.63, l.68, l.73` — Colère des dieux : États Sonné (tests Résistance variés)
+- `LDB 40 l.56, l.63, l.66, l.70` — Colère des dieux : États Sonné (tests Résistance variés)
 - `LDB 40 l.59` — Colère des dieux 16-20 : À Terre non retirable sans Test Prière
 - `LDB 40 l.64` — Colère des dieux 41-45 : cibles gains À Terre
-- `LDB 40 l.71` — Colère des dieux 61-65 : 1+Péchés Hémorragique
-- `LDB 40 l.72` — Colère des dieux 66-70 : À Terre + Aveuglé non retirables sans Prière
-- `LDB 40 l.75` — Colère des dieux 81-87 : Sonné + « 1 État Inconscient qui dure un minimum de 1d10 Rounds »
-- `LDB 40 l.77` — Colère des dieux 89-95 : 1+Péchés Brisé
-- `LDB 40 l.84` — Colère des dieux 126-130 : En flammes
-- `LDB 40 l.85` — Colère des dieux 131-135 : Hémorragique quotidien jusqu'à Pénitence
+- `LDB 40 l.68` — Colère des dieux 61-65 : 1+Péchés Hémorragique
+- `LDB 40 l.69` — Colère des dieux 66-70 : À Terre + Aveuglé non retirables sans Prière
+- `LDB 40 l.72` — Colère des dieux 81-87 : Sonné + « 1 État Inconscient qui dure un minimum de 1d10 Rounds »
+- `LDB 40 l.74` — Colère des dieux 89-95 : 1+Péchés Brisé
+- `LDB 40 l.81` — Colère des dieux 126-130 : En flammes
+- `LDB 40 l.82` — Colère des dieux 131-135 : Hémorragique quotidien jusqu'à Pénitence
 
 **Implémente :** [État calculé](../implemente.generated.md#4eetatsdurees-en-heures-hors-rounds)
 
@@ -877,7 +877,7 @@ Les listes de sorts et miracles (LDB 47-51, 40-43) infligent des États en cours
 
 - **Atout Assommante** (LDB 62 l.233-235) : sur touche à la Tête, Test opposé Force/Résistance — succès de l'attaquant → gain d'un État Sonné par la cible. Armes concernées : bâton de combat, marteau de guerre, marteau à bec-de-corbin, masse, matraque, bille de plomb (fronde).
 - **Sort Enchevêtrement** (LDB 47) : inflige État Empêtré à la cible. La variante Force Mentale au lieu de Force pour s'en dépêtrer est introduite dans un sort de ZI (Forêt d'épines, voir ci-dessous).
-- **Forêt d'épines** (ZI 14 l.1008, sort chamanique Gobelin) : traverser la zone nécessite un Test d'**Agilité Difficile (-20)** ; en cas d'échec, la victime gagne **1 État Empêtré** (Force Mentale à la place de Force pour résister) **et 1 État Hémorragique** simultanément.
+- **Forêt d'épines** (ZI 14 l.969, sort chamanique Gobelin) : traverser la zone nécessite un Test d'**Agilité Difficile (-20)** ; en cas d'échec, la victime gagne **1 État Empêtré** (Force Mentale à la place de Force pour résister) **et 1 État Hémorragique** simultanément.
 - **Filets** (ZI 2 l.165/176, groupe d'armes à Entraves) : sur touche réussie, cible gagne 1 État Empêtré. Pour se libérer : Test de **Force Intermédiaire (+0)** avec un nombre de DR **égal à l'Indice du filet** (les DR ne sont pas cumulatifs) ; en cas d'échec, gagne 1 État Empêtré supplémentaire. Filets barbelés (ZI 2 l.178) : infligent automatiquement des Dégâts ignorant l'armure à chaque tentative d'évasion (réussie ou non).
 - **Chant de la Sirène** (ZI 13 l.25) : Test de **Force Mentale Complexe (-10)** ou la cible est séduite et compte comme ayant l'État Inconscient sans l'être mécaniquement (elle se rapproche de la source du chant). Si préparé (oreilles bouchées) : test devient Facile (+40). Si victime attaquée : nouveau Test immédiat.
 - **Trait Instable** (LDB 85) : les créatures Instables perdent des PB si elles ne parviennent pas à atteindre des points Avantage minimum — indirectement source d'États (via 0 PB → À Terre/Inconscient).
@@ -885,7 +885,7 @@ Les listes de sorts et miracles (LDB 47-51, 40-43) infligent des États en cours
 
 **Sources RAW** :
 - `LDB 62 l.233-235` — Atout Assommante → État Sonné
-- `ZI 14 l.1008` — Forêt d'épines : Empêtré FM + Hémorragique simultané
+- `ZI 14 l.969` — Forêt d'épines : Empêtré FM + Hémorragique simultané
 - `ZI 13 l.25` — Chant de la Sirène : pseudo-Inconscient narratif
 - `ZI 2 l.165/176/178` — Filets : Empêtré avec DR non cumulatifs (≠ LDB Test de Force opposé)
 - `ADE II 4 l.222, l.230, l.367` — objets magiques : sources d'État En flammes / Surpris / Aveuglé
@@ -898,11 +898,11 @@ Les listes de sorts et miracles (LDB 47-51, 40-43) infligent des États en cours
 
 ### « État Assommé »
 
-Le Zoo Impérial (ZI) utilise à plusieurs reprises le terme « **État Assommé** » dans la description de traits/attaques de créatures (`ZI 4 l.122`, `ZI 5 l.142`, `ZI 13 l.199`, `ZI 14 l.1157/1182`). Ce terme **n'existe pas** dans la liste officielle des 12 États du LDB 16.
+Le Zoo Impérial (ZI) utilise à plusieurs reprises le terme « **État Assommé** » dans la description de traits/attaques de créatures (`ZI 4 l.122`, `ZI 5 l.142`, `ZI 13 l.199`, `ZI 14 l.1116/1141`). Ce terme **n'existe pas** dans la liste officielle des 12 États du LDB 16.
 
 Interprétation probable : traduction alternative de l'anglais *Stunned* = **Sonné** (État officiel). À traiter comme Sonné si ce trait est importé dans le jeu. Ne pas créer d'état « Assommé » distinct.
 
-Le même terme apparaît dans ADE II (sort ogre du Domaine de la Gueule, `ADE II 2 l.813`) dans le même sens.
+Le même terme apparaît dans ADE II (sort ogre du Domaine de la Gueule, `ADE II 2 l.810`) dans le même sens.
 
 ### « État Fatigué »
 
@@ -926,7 +926,7 @@ Points vérifiés contre le source `.md` :
 
 Points identifiés :
 1. **Assourdi** : bonus +10 par le flanc/derrière — l'orientation des combattants n'est pas suivie (`conditions.ts l.163`).
-2. **Sonné** : +1 Avantage pour l'attaquant — `incomingMeleeAdvantage` (`conditions.ts`), lu par `combat/`.
+2. **Sonné** (en mêlée) et **Surpris** (`LDB 14 l.204`) : +1 Avantage pour l'attaquant — `incomingAdvantage` (`conditions.ts`), lu par `combat/`.
 3. **Brisé** : contrainte comportementale (fuir, se cacher) — gérée par l'IA ennemie/décision joueur, non bloquée mécaniquement par le moteur.
 4. **Durées en heures** (EDO App.2, LDB 46 Imparfaites, LDB 18 Commotion) : États à durée horaire/calendaire et retraits conditionnels atypiques (Aveuglé inamovible, Exténué 1d10h, Exténué 1d10 jours) — à auditer dans `magic.ts`/`miscast.ts`/`src/noyau/entretien/horloge.ts`.
 5. **États verrouillés sur Blessures Critiques** (LDB 18) : verrouillage conditionnel (Aveuglé sur Hémorragique, Aveuglé/Sonné/Inconscient sur Aide Médicale, Hémorragique sur Chirurgie) — non génériques dans `conditions.ts`.

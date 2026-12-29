@@ -76,7 +76,7 @@ function lendemain(veille: string, faces: number[], imposees?: MeteoImposeeDuNav
 const METEO = ['mer-meteo-precipitations', 'mer-meteo-temperature', 'mer-meteo-visibilite', 'mer-meteo-vent', 'mer-vent-direction'];
 const temps = (precipitations: string, temperature: SeaWeather['temperature'], visibilite: string, vent: string): SeaWeather => ({ precipitations, temperature, visibilite, vent });
 
-describe('la météo du jour en mer se tire à l’aube, un dé par aspect (MDG 13 l.164-182, l.250-260)', () => {
+describe('la météo du jour en mer se tire à l’aube, un dé par aspect (MDG 13 l.164-182, l.249-259)', () => {
   it.each<[Season, number[], SeaWeather, string]>([
     ['ete', [1, 1, 1, 1, 3], temps('aucune', 'caniculaire', 'degage', 'calme-plat'), 'ouest'],
     ['ete', [5, 9, 10, 2, 7], temps('aucune', 'froide', 'puree-de-pois', 'legere-brise'), 'nord'],
@@ -116,7 +116,7 @@ describe('la météo du jour en mer se tire à l’aube, un dé par aspect (MDG 
   });
 });
 
-describe('la force du vent se met à jour quatre fois par jour (MDG 13 l.272)', () => {
+describe('la force du vent se met à jour quatre fois par jour (MDG 13 l.271)', () => {
   it.each<[string, string, number[], [string, number][], string]>([
     ['aucun 1', 'vent-modere', [5, 7, 2, 10], [['vent-variable', 0]], 'vent-modere'],
     ['deux 1, deux fois plus fort', 'brise-fraiche', [1, 6, 1, 9, 3, 5], [['vent-variable', 2], ['vent-variable-direction', 2]], 'vent-violent'],
@@ -128,7 +128,7 @@ describe('la force du vent se met à jour quatre fois par jour (MDG 13 l.272)', 
   });
 });
 
-describe('une météo imposée au navire (MDG 15 l.153, l.156, l.248)', () => {
+describe('une météo imposée au navire (MDG 15 l.152, l.155, l.247)', () => {
   it('fixe son axe, dont aucun dé ne se tire', () => {
     expect(enMer([1, 1, 1, 1], { imposees: [{ meteo: { vent: { id: 'vent-violent' } } }] })).toEqual({
       des: [[METEO[0], 1], [METEO[1], 1], [METEO[2], 1], [METEO[4], 1]], weather: temps('aucune', 'caniculaire', 'degage', 'vent-violent'), windFrom: 'ouest', meteoDue: undefined,

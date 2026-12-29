@@ -44,7 +44,7 @@ import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 sousLesFactionsDeTest();
 
 const SEMAINE = deJours(8);
-const CONSEIL: Gouvernement = { label: 'Conseil', habitants: 8000, sieges: [
+const CONSEIL: Gouvernement = { label: 'Conseil', sieges: [
   { id: 'temple', label: 'Le temple', poids: 2, penchants: { humbles: 2, foi: 1 } }, { id: 'marchands', label: 'Les marchands', penchants: { impot: 2, commerce: 1 } },
 ] };
 
@@ -66,13 +66,13 @@ function auConseiller({ or, charme, ...carriere }: { career: string; careerLevel
 
 /** A, ville de la Guilde gouvernée par `g`, son Guet au complet, ouverte à l'état `ville` et à la popularité `score` ; le héros « elu », de la
  *  carrière `heros`, est en `ou`, là par défaut, avec sa compagnie, qui tient A en propre si `seigneur`. */
-function ville(g: Gouvernement, v: Partial<EtatDeVille> = {}, { score, hommes = 10, complet = 10, manquants = 0, heros: carriere, seigneur = false, ou = A }: { score?: number; hommes?: number; complet?: number; manquants?: number; seigneur?: boolean; ou?: typeof A; heros?: { career: string; careerLevel: number; charme?: number; or?: number; talents?: { talentId: string; times: number }[] } } = {}): PartieAuGroupe {
-  const o = enSaison(partie({ [A]: milice(40, guet(hommes, garnison(4))) }, { sous: SEMAINE, tenants: { [A]: GUILDE }, guets: { [A]: veille(complet) }, gouvernements: { [A]: g },
+function ville(g: Gouvernement, v: Partial<EtatDeVille> = {}, { score, hommes = 10, complet = 10, manquants = 0, heros: carriere, seigneur = false, ou = A, habitants }: { score?: number; hommes?: number; complet?: number; manquants?: number; habitants?: number; seigneur?: boolean; ou?: typeof A; heros?: { career: string; careerLevel: number; charme?: number; or?: number; talents?: { talentId: string; times: number }[] } } = {}): PartieAuGroupe {
+  const o = enSaison(partie({ [A]: milice(40, guet(hommes, garnison(4))) }, { sous: SEMAINE, tenants: { [A]: GUILDE }, guets: { [A]: veille(complet) }, gouvernements: { [A]: g }, ...(habitants === undefined ? {} : { habitants }),
     party: carriere ? [auConseiller(carriere)] : [] }), 'ete', SEMAINE);
   if (carriere) jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: groupeDe(o) }, vers: { lieu: { id: ou } } } as never,
     ...(seigneur ? [{ op: 'changerDeTenant', lieu: { lieu: { id: A } }, tenant: { compagnie: { id: groupeDe(o) } } } as never] : []));
   const s = etat(o);
-  const rouverte = poser(o, { ...villeDe(s, A, g), ...v }, score === undefined && !manquants ? undefined : { [A]: {
+  const rouverte = poser(o, { ...villeDe(s, A), ...v }, score === undefined && !manquants ? undefined : { [A]: {
     ...(score === undefined ? {} : { jauges: { popularite: { score, depuis: s.gameTime } } }), ...(manquants ? { manquants: guet(manquants) } : {}),
   } });
   o.partie.fermer();
@@ -82,7 +82,7 @@ const etat = (o: PartieAuGroupe) => o.partie.etat();
 const tranchees = (o: PartieAuGroupe) => faits(o, 'affaire-tranchee').map((f) => `${f.affaire.id}:${f.issue.id}:${f.par}`);
 
 describe('une ville sans joueur se gouverne', () => {
-  it('les rues entretenues se paient ; laissées, elles ne coûtent rien et fâchent les habitants (MCLB 02 l.2304)', () => {
+  it('les rues entretenues se paient ; laissées, elles ne coûtent rien et fâchent les habitants (MCLB 02 l.2303)', () => {
     const tenues = ville(CONSEIL, { caisse: 1e5 }), laissees = ville(CONSEIL, { caisse: 1e5, rues: 'laissees' });
     fermer(tenues, () => fermer(laissees, () => {
       tour(tenues);
@@ -144,7 +144,7 @@ describe('une ville sans joueur se gouverne', () => {
     fermer(o, () => {
       const s = etat(o);
       const affaire = entreeDe('affairesDeVille', 'habitants-mecontents', s.catalogue)!;
-      expect(issuesOuvertes(s, A, CONSEIL, affaire).map((i) => i.id)).toEqual(['couvre-feu', 'laisser-crier']);
+      expect(issuesOuvertes(s, A, affaire).map((i) => i.id)).toEqual(['couvre-feu', 'laisser-crier']);
     });
   });
 
@@ -183,7 +183,7 @@ describe('une ville sans joueur se gouverne', () => {
   });
 
   it('une ville sans recettes n’a pas la caisse pleine, et ses affaires naissent encore', () => {
-    const o = ville({ ...CONSEIL, habitants: 1 }, { caisse: 0 }, { score: 30 });
+    const o = ville(CONSEIL, { caisse: 0 }, { score: 30, habitants: 1 });
     fermer(o, () => {
       tour(o);
       expect(etat(o).villes[A].affaires).toHaveProperty('habitants-mecontents');
@@ -232,7 +232,7 @@ describe('qui gouverne', () => {
 });
 
 describe('un héros au conseil (EERC 100 l.63)', () => {
-  const ELU: Gouvernement = { label: 'Conseil', habitants: 8000, sieges: [
+  const ELU: Gouvernement = { label: 'Conseil', sieges: [
     { id: 'guildes', label: 'Les guildes', poids: 3, pourvu: 'election', penchants: { commerce: 2 } }, { id: 'temple', label: 'Le temple', penchants: { foi: 2 }, pourvu: 'fonction' },
   ] };
   const IMPOT = 'regler-l-impot';
@@ -430,7 +430,7 @@ describe('un héros au conseil (EERC 100 l.63)', () => {
   });
 
   it('un discours gagne les voix les moins lasses, au Bonus de Sociabilité et au DR, que l’Orateur multiplie ; stupéfiant d’échec, il retourne la salle (LDB 09 l.91-93)', () => {
-    const FOULE: Gouvernement = { label: 'Conseil', habitants: 8000, sieges: Array.from({ length: 30 }, (_, i) => ({ id: `s${i}`, label: `Siège ${i}`, ...(i ? {} : { penchants: { impot: 2 } }) })) };
+    const FOULE: Gouvernement = { label: 'Conseil', sieges: Array.from({ length: 30 }, (_, i) => ({ id: `s${i}`, label: `Siège ${i}`, ...(i ? {} : { penchants: { impot: 2 } }) })) };
     const essai = (de: number, { talents, tentatives = { s1: 1, s2: 4 }, adverse }: { talents?: { talentId: string; times: number }[]; tentatives?: Record<string, number>; adverse?: number } = {}) => {
       const o = beauParleur({ affaires, tentatives }, { g: FOULE, ...(talents ? { talents } : {}) });
       return fermer(o, () => {
@@ -459,7 +459,7 @@ describe('un héros au conseil (EERC 100 l.63)', () => {
   });
 
   it('un siège à plusieurs suit un discours quand la majorité des siens est gagnée (LDB 09 l.91)', () => {
-    const conseil = (...poids: number[]): Gouvernement => ({ label: 'Conseil', habitants: 8000, sieges: poids.map((n, i) => ({ id: `s${i}`, label: `Siège ${i}`, poids: n })) });
+    const conseil = (...poids: number[]): Gouvernement => ({ label: 'Conseil', sieges: poids.map((n, i) => ({ id: `s${i}`, label: `Siège ${i}`, poids: n })) });
     const gagnes = (g: Gouvernement) => {
       const o = beauParleur({ affaires }, { g });
       return fermer(o, () => {
@@ -522,7 +522,7 @@ describe('un héros au conseil (EERC 100 l.63)', () => {
   });
 
   it('élu parti en route, il ne compte pas dans la majorité, sauf s’il a voté avant (EERC 100 l.63)', () => {
-    const DEUX: Gouvernement = { label: 'Conseil', habitants: 8000, sieges: [{ id: 'guildes', label: 'Les guildes', poids: 2, pourvu: 'election' }] };
+    const DEUX: Gouvernement = { label: 'Conseil', sieges: [{ id: 'guildes', label: 'Les guildes', poids: 2, pourvu: 'election' }] };
     const issueDe = (dites: Record<string, string>) => {
       const o = ville(DEUX, { tenus: { guildes: [{ id: 'elu' }] }, affaires: { [IMPOT]: { echeance: 0, dites } } }, { heros: { career: 'marchand', careerLevel: 2 }, ou: B });
       return fermer(o, () => {

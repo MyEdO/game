@@ -105,7 +105,7 @@ export function preparerLeTestDeScene(
   const admis = (c: Combatant): boolean => (!parmi || parmi.includes(c.id)) && !interdit(c);
   if (imposed && !admis(imposed)) return undefined;
   // Sous `parmi` (le `when` jugé par héros) comme sous un sujet imposé, la décision se lit sur chaque testeur, seul.
-  // MDG 15 l.157 ; LDB 23 l.197
+  // MDG 15 l.156 ; LDB 23 l.197
   const parTesteur = !!parmi || !!imposed;
   const decisionDe = (acteur: Combatant, voie: FlowTest = spec) => resoudreFlowTest(voie, parTesteur
     ? { cc: ccDuTesteur(cc, acteur, cat), ...(imposed ? { sujet: imposed } : {}), groupe, catalogue: cat }

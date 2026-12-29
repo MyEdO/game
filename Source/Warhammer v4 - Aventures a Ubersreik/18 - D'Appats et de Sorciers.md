@@ -252,10 +252,10 @@ Une fois Hannah tuée, capturée ou éloignée de la pension de famille d'une fa
 
 Alexander a grandi dans une petite ferme aux abords de Stromdorf. C'était un enfant à la fois paresseux et curieux, ce qui a poussé sa famille à penser qu'il apportait plus d'ennuis qu'autre chose. Un jour, un herboriste itinérant vint à la ferme pour proposer son assortiment de soins et de breloques en échange d'un repas chaud et de l'autorisation de dormir dans la grange. L'étranger regarda Alexander avec intérêt, considérant qu'il avait le potentiel pour être l'un des « heureux élus », et devenir un sorcier de village. Lorsque l'herboriste proposa de prendre leur fils comme apprenti, les parents d'Alexander n'y virent aucune objection, mais ils ne savaient pas qu'il partait pour apprendre la magie.
 
-|   | ALEXANDER GRÜN - SORCIER DE VILLAGE (CUIVRE 2) |    |    |    |    |    |     |     |    |     |    |  |
-|---|------------------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|--|
-| M | CC                                             | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |
-| 4 | 24                                             | 25 | 29 | 48 | 45 | 28 | 52  | 45  | 31 | 32  | 13 |  |
+|   | ALEXANDER GRÜN - SORCIER DE VILLAGE (CUIVRE 2) |    |    |    |    |    |     |     |    |     |    |
+|---|------------------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                                             | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4 | 24                                             | 25 | 29 | 48 | 45 | 28 | 52  | 45  | 31 | 32  | 13 |
 
 **Compétences :** Focalisation 37, Intuition 68, Langue (Magick) 55, Perception 52, Résistance 61, Savoir (Folklore) 56, Savoir (Herbes) 54, Savoir (Ubersreik) 74, Survie en extérieur 60
 

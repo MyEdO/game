@@ -19,9 +19,6 @@ import { draineCascade } from './cascade.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, catalogueDuJeu5e } from './banc.testkit';
 import { bibliothequeDe, coeurDeLaPartie, collectionDuCatalogue, composer } from '../data/schemas/catalogue/catalogue';
-import { ligneDeRegle } from '../engine/reglesChiffrees';
-import { montantAffiche } from '../engine/types';
-import { t } from '../i18n';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
@@ -141,16 +138,19 @@ it('nomme le même jet d’attaque d’après le catalogue de la fenêtre', () =
   }
 });
 
-it('la Localisation visée dit le montant de sa rangée sous le cœur de la partie (LDB 14 l.79 ; CRB 036 l.161)', () => {
+it('la Localisation visée dit ses chances sous le cœur de la partie (LDB 14 l.79 ; CRB 036 l.161)', () => {
   const { partie, E } = duel();
   try {
     partie.envoyer({ type: 'cliquerLaCase', args: [{ ...E.pos! }, E.id, { confirm: true }] });
     const etat = partie.etat();
-    const tete = (catalogue: typeof CATALOGUE) => fenetreDAttaque({ ...etat, catalogue })?.localisation?.options.find((o) => o.valeur === 'tete')?.libelle;
-    const montant = (catalogue: typeof CATALOGUE) => montantAffiche(ligneDeRegle('viser-une-localisation', 'localisation', undefined, catalogue)!);
-    const cinquieme = composer(bibliothequeDe(CATALOGUE), { ...CATALOGUE.composition, coeur: '5e' });
-    expect([tete(CATALOGUE), tete(cinquieme)]).toEqual([`Tête (${montant(CATALOGUE)})`, `Tête (${montant(cinquieme)})`]);
-    expect(montant(cinquieme)).toBe(t('difficulty.montantDR', { mod: '−2' }));
+    const chances = (catalogue: typeof CATALOGUE) => {
+      const options = fenetreDAttaque({ ...etat, catalogue })!.localisation!.options;
+      return [null, 'tete'].map((lieu) => Number.parseInt(options.find((o) => o.valeur === lieu)!.detail!, 10));
+    };
+    const [auHasard, tete] = chances(CATALOGUE);
+    expect(auHasard - tete).toBe(20);
+    const cinquieme = chances(composer(bibliothequeDe(CATALOGUE), { ...CATALOGUE.composition, coeur: '5e' }));
+    expect(cinquieme[1]).toBeLessThan(cinquieme[0]);
   } finally {
     partie.fermer();
   }

@@ -10,23 +10,23 @@ import { partieDuScenario } from './partie.testkit';
 import { ouvrirLesOptions, cliquer, fermerLesOptions, GESTE_DU_RECIT, passer, piedAuChamp, reglerLaReglette } from './ecranDeCombat.testkit';
 import { t } from '../../src/i18n';
 import {
-  combatOuvert,
   dureeDesEffets,
   fermerLeCombat,
   gisant,
-  ouvertureDuPlateau,
   ouvrirLeCombat,
   pionsDu,
   poserLePas,
   type CombatDuProjet,
 } from './ecranDeCombat';
-import { ECHELLE_DES_FIGURINES, poserALEchelle, TETE } from './plateau';
+import { combatOuvert } from './combatALEcran';
+import { ECHELLE_DES_FIGURINES, ouvertureDuPlateau, poserALEchelle, TETE } from './plateau';
 import { TH, TW } from '../../src/geometry/iso';
 import { TRAINEES, VISUELS } from '../kit/effets';
 import { CADRES } from '../kit/ecran';
 import { MARQUES, type NomDeMarque } from '../kit/etats';
 import { toileEnregistree } from '../kit/toileEnregistree.testkit';
-import { libelleDeLaSource, texteDeLaMarque } from '../../src/hote/journal';
+import { libelleDeLaSource } from '../../src/hote/desAuJournal';
+import { texteDeLaMarque } from '../../src/hote/journal';
 import { chargerLesPreferences, gainDuSon, reglerUnePreference } from '../../src/hote/preferences';
 import { OPTIONAL_RULES } from '../../src/noyau/index';
 import { reglerUneRegleMaison, reglesDuStockage } from '../../src/hote/reglesMaison';

@@ -16,6 +16,8 @@ import { memoParIdentite } from '../../lib/memoParIdentite';
 import { loadRegister, chambrePleine, weaponLoaded } from '../weaponLoad';
 import type { WeaponLoadState } from '../weaponLoad';
 import { dataLabel } from '../../data/schemas/dataLabel';
+import { estUnHeros } from '../relations';
+import { profilDuPorteur } from '../statblock';
 import { ficheDObjetPorte } from './naissance';
 import { objetAuProfilEffectif } from './profilEffectif';
 
@@ -83,7 +85,7 @@ const munitionsReservees = memoParIdentite((cat: Catalogue) =>
     .flatMap((arme) => arme.munitions ?? [])),
 );
 
-/** LDB 62 l.131 · AA 08 l.517, l.521, l.534 · AA 10 l.150 · MDG 12 l.412-426 · ADE II 02 l.686-687, l.712, l.720 · #4360 */
+/** LDB 62 l.131 · AA 08 l.517, l.521, l.534 · AA 10 l.150 · MDG 12 l.412-426 · ADE II 02 l.683-684, l.709, l.717 · #4360 */
 export function chargeLArme(
   resolveTrapping: TrappingResolver,
   munition: { trappingId?: string; subType?: string },
@@ -110,6 +112,17 @@ function qualitesHorsArme(munition: { trappingId?: string }, arme: ArmePourMunit
   const qualites = entreeDe('trappings', munition.trappingId, cat)?.qualitesHorsArme;
   if (!qualites || arme.defaultAmmo === munition.trappingId) return [];
   return entreeDe('trappings', arme.trappingId, cat)?.munitions?.some((id) => id === munition.trappingId) ? [] : qualites.map(qualityInstance);
+}
+
+/** `c` compte-t-il les munitions de son `arme` : un héros toujours ; une fiche, quand son profil ou le coffre de la pièce qu'elle
+ *  sert en note qui la chargent, le Trait À distance n'en demandant pas. LDB 85 l.9 ; MyEdO/game#7417 */
+export function compteSesMunitions(resolveTrapping: TrappingResolver, c: Combatant, arme: Weapon, cat: Catalogue): boolean {
+  if (estUnHeros(c)) return true;
+  if (c.mannedPoste?.item.uid === arme.uid) return c.mannedPoste?.ammo !== undefined;
+  return (profilDuPorteur(c.porteurDeFiche, cat)?.trappings ?? []).some((r) => {
+    const objet = 'id' in r ? resolveTrapping(r.id) : undefined;
+    return objet?.categorie === 'ammunition' && chargeLArme(resolveTrapping, { trappingId: objet.id, subType: objet.subType?.id }, arme, cat);
+  });
 }
 
 /** Munitions disponibles : le coffre de la pièce servie, puis l'inventaire du porteur. MDG 12 l.412-426 */
@@ -159,6 +172,12 @@ export function loadedAmmo(
   const uid = (weapon.reload ?? 0) > 0 ? loadRegister(c, weapon).loadedAmmoUid : undefined;
   const capture = uid !== undefined ? munitionsDisponibles(c, weapon).find((munition) => munition.uid === uid) : undefined;
   return capture ?? selectedAmmo(resolveTrapping, c, weapon, cat);
+}
+
+/** La munition que `w` réclame et que `c`, qui compte les siennes (`compteSesMunitions`), n'a plus ; `undefined` : rien ne lui manque.
+ *  Lue par le refus de tirer, la recharge du Tour et la décision de l'IA. LDB 62 l.99, l.335 */
+export function munitionQuiManque(resolveTrapping: TrappingResolver, c: Combatant, w: Weapon, cat: Catalogue): NomDeDonnee | undefined {
+  return compteSesMunitions(resolveTrapping, c, w, cat) && !loadedAmmo(resolveTrapping, c, w, cat) ? libelleMunitionRequise(resolveTrapping, w, cat) : undefined;
 }
 
 /** Portée de TIR de l'arme `w` aux mains de `c` (mètres) : sa munition chargée (`loadedAmmo`) et le BF
@@ -284,7 +303,7 @@ export function spendChamberedRound(c: Combatant, weapon: Weapon, cat: Catalogue
 /** Arme à distance « augmentée » par la munition tirée : Dégâts combinés (flats additionnés, BF si l'un
  *  l'utilise ; arme à Dégâts « – » : ceux de la munition, AA 10 l.192) et Atouts fusionnés (ex. Empaleuse
  *  de la Flèche). Qualité de la munition : majorée, l'Indice de l'arme + `majoration`, 1 au moins (`majoration` si l'arme ne
- *  l'a pas, rien d'une négative : VDM 03 l.718) ; à Indice, il remplace celui de l'arme ; sans Indice, ajoutée si l'arme ne l'a pas. #4346 ; #4361 ;
+ *  l'a pas, rien d'une négative : VDM 03 l.716) ; à Indice, il remplace celui de l'arme ; sans Indice, ajoutée si l'arme ne l'a pas. #4346 ; #4361 ;
  *  `reload` se redérive de la Recharge fusionnée. Les retraits de la munition (`removedQualities`) s'ajoutent à ceux de
  *  l'arme ; un Atout payant ne vaut que choisi (`atoutChoisi`). LDB 62 l.123, l.335 ; AA 08 l.496-497 ; ADE I 08 l.80,
  *  l.99 ; DPG 25 l.64 */

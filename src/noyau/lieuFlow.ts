@@ -110,6 +110,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { visiteClose } from './sites';
 import { nomDuSiege, siegeDeLaCompagnie, worldSeat } from './sieges';
 import { idDEtablissementSchema, refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import type { OpDeDeplacement } from '../engine/famillesDOps';
@@ -162,7 +163,7 @@ function apresLeDeplacement(o: OpDeDeplacement, s: EtatDuDeplacement): Pick<Jeu,
 }
 
 /** Joue l'op `o` sur l'état de la partie, la région que la compagnie quitte puis celle où elle se pose relevées
- *  (`eprouverLaRegion`) ; qui gagne un lieu garde en mémoire le site qui s'y cache (`avecLeSiteVu`) ; le groupe qui y gagne
+ *  (`eprouverLaRegion`) ; le groupe emmené loin du site qu'il visite en sort (`visiteClose`) ; qui gagne un lieu garde en mémoire le site qui s'y cache (`avecLeSiteVu`) ; le groupe qui y gagne
  *  un lieu, par elle ou emmené par sa compagnie employeur, y entre avec sa cargaison (`controlerALEntree`). */
 export function jouerLeDeplacement(get: Get, set: Set, o: OpDeDeplacement): [] {
   if (refusDuDeplacement(o, get()) !== null) return [];
@@ -170,6 +171,8 @@ export function jouerLeDeplacement(get: Get, set: Set, o: OpDeDeplacement): [] {
   quitterLeTravail(get, set, compagnie);
   eprouverLaRegion(get, set, compagnie);
   set(apresLeDeplacement(o, get()));
+  const { site } = get();
+  if (site?.lieu && positionDuGroupe(get())?.lieu !== site.lieu) set(visiteClose(get()));
   eprouverLaRegion(get, set, compagnie);
   const s = get();
   const emmeneLeGroupe = compagnie === s.compagnieDuGroupe || compagnie === employeurDuGroupe(s)?.id;
@@ -590,7 +593,7 @@ const marchandeursDe = (s: Jeu, id: IdentiteDeLaPrise): Combatant[] =>
   membresDeLaCotisation(s, id.compagnie === undefined ? undefined : { compagnie: id.compagnie });
 
 /** L'étape de Marchandage dans le sens `sens`, sur la prise et l'opposition de `meta`, que le marchandeur `porteur` a
- *  choisie ; annulée, rien n'est acheté, et la vente se conclut au prix écrit (`etapeDeConclusion`). MDG 15 l.385 */
+ *  choisie ; annulée, rien n'est acheté, et la vente se conclut au prix écrit (`etapeDeConclusion`). MDG 15 l.384 */
 function marchandageDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, sens: SensDuPrix, meta: CascadeStepMeta, porteur: Combatant): BuiltCascadeStep {
   const cat = catalogueDu(s);
   const genre = GENRE_DU_MARCHANDAGE[sens];
@@ -631,7 +634,7 @@ const marchandeurDeLaPrise = (s: EtatDeLEtal, id: IdentiteDeLaPrise): Combatant 
   marchandeurDuGroupe(marchandeursDe(s, id), s.catalogue);
 
 /** Les dés du marchand de l'offre `id`, puis le choix du marchandeur, qui marchande ou prend au prix écrit (`etapeDAchat` à
- *  l'achat, `etapeDeConclusion` à la vente). MDG 15 l.335, l.337, l.385 ; LDB 59 l.43 */
+ *  l'achat, `etapeDeConclusion` à la vente). MDG 15 l.334, l.336, l.384 ; LDB 59 l.43 */
 function genererLOffreDuLieu(s: EtatDeLEtal, { etablissement, offre, compagnie }: IdentiteDeLaPrise, tirer: TirerAuLot): RenduDuLot {
   const id: IdentiteDeLaPrise = { etablissement, offre, ...(compagnie === undefined ? {} : { compagnie }) };
   const sens = garanti(priseDuService(s, id).offre.negoce, offre, 'offre qui se marchande');
@@ -674,7 +677,7 @@ const appliqueDuChoix = (get: Get, set: Set, step: CascadeStep, sens: SensDuPrix
   (meta) => marchandageDeLOffre(get(), sens, meta, porteurDuChoix(get(), step)));
 
 /** L'application de l'étape de Marchandage jetée `step` dans le sens `sens` : la prise conclue à son issue, sauf le
- *  marché refusé (`step.chosen`). MDG 15 l.385 */
+ *  marché refusé (`step.chosen`). MDG 15 l.384 */
 const appliqueDuMarchandage = (get: Get, set: Set, step: CascadeStep, sens: SensDuPrix) =>
   (estJete(step.result) && step.chosen === 'conclure' ? { applique: conclureAuNegoce(get, set, identiteDuMeta(step.meta), sens, issueDeLOffre(get(), step, sens)) } : {});
 

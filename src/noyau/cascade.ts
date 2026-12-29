@@ -252,7 +252,7 @@ function clotureDeCascade(done: PendingCascade | null): void {
 }
 
 /** L'issue de domaine d'un Test étendu clos (`TestEtendu.outcome`, table `issuesDeTestEtendu`) : il a `atteint` sa cible, ou
- *  ses Rounds sont épuisés. MDG 15 l.274-286 */
+ *  ses Rounds sont épuisés. MDG 15 l.273-285 */
 export type ExtendedTestOutcomeApplier = (get: Get, set: Set, clos: import('./pendings/testEtendu').TestEtenduClos, atteint: boolean) => { applique?: Applique } | void;
 
 /**
@@ -1017,8 +1017,8 @@ export function poserLaCourante(get: Get, set: Set, etape: CascadeStep): void {
  *  à son même porteur, ce qu'il a pris pour ce jet. */
 export function reposerLaCourante(get: Get, set: Set, refaite: CascadeStep): void {
   const { participants, cursor } = get().pendingCascade!;
-  const { actorId, avantageAchete, sansMalus, modificateurJoue, meta } = participants[cursor];
-  const prises = refaite.actorId === actorId ? { ...(avantageAchete ? { avantageAchete } : {}), ...(sansMalus ? { sansMalus } : {}), ...(modificateurJoue ? { modificateurJoue } : {}) } : {};
+  const { actorId, avantageAchete, sansMalus, modificateurJoue, effort, meta } = participants[cursor];
+  const prises = refaite.actorId === actorId ? { ...(avantageAchete ? { avantageAchete } : {}), ...(sansMalus ? { sansMalus } : {}), ...(modificateurJoue ? { modificateurJoue } : {}), ...(effort ? { effort } : {}) } : {};
   poserLaCourante(get, set, { ...refaite, ...prises, meta: { ...meta, ...refaite.meta } });
 }
 
@@ -1571,8 +1571,8 @@ export function startCascade(
 }
 
 /** L'issue entière (`issueEntiere`) de chaque Test joué de l'étape, sous le Péché d'avant sa conséquence, et l'épreuve du moteur de
- *  la coque sur laquelle il porte (`meta.hullId`, MDG 12 l.315), puis l'issue du Test figé qui s'y oppose
- *  (`OpposedFreeze.issueDuFige`) ; un pourcentage pur (`'seuil'`) n'est pas un Test. MSRC 16 l.152-158 ; LDB 12 l.160 ; LDB 17 l.81 ; LDB 40 l.36 */
+ *  la coque sur laquelle il porte (`meta.hullId`, MDG 12 l.313), puis l'issue du Test figé qui s'y oppose
+ *  (`OpposedFreeze.issueDuFige`) ; un pourcentage pur (`'seuil'`) n'est pas un Test. MSRC 16 l.146-152 ; LDB 12 l.160 ; LDB 17 l.81 ; LDB 40 l.36 */
 function issuesDeLEtape(get: Get, step: CascadeStep): Cloture[] {
   const coqueId = step.meta?.hullId;
   const { catalogue } = get();

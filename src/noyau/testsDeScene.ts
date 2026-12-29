@@ -1,6 +1,6 @@
 /** Tests de scène hors combat : Test simple, Test étendu (LDB 12), enfoncer une porte (EDO Appendice 2). */
 import { itemCapability } from '../engine/capabilities';
-import { elanDe } from '../engine/elan';
+import { elanAuPlafond, gainDeLaCompetence } from '../engine/skillCombatApps';
 import { entreeDeCompte, type EntreeDuJournal } from '../engine/journal';
 import { entreeDeFait, faitDObjet } from '../engine/faits';
 import { objetTenu } from '../engine/items/gabarit';
@@ -228,7 +228,7 @@ export const TABLES = {
       const battle = gain ? get().battle : null;
       if (gain && battle) {
         const c = inBattleId(battle, gain.combatantId);
-        if (c && issue.reussi && elanDe(c) < gain.cap) campGain(get, c, 1, 'contenu');
+        if (c && issue.reussi && !elanAuPlafond(c, gain.cap, get().catalogue)) campGain(get, c, gainDeLaCompetence(result.sl, get().catalogue), 'contenu');
         const b = markActed(get, set);
         set({ battle: { ...b, action: null, log: c ? prolonger(get(), b.log, [evDuGeste('information', { id: c.id, nom: nomDe(c) }, { verbe: 'joue', entite: { kind: 'action', id: 'avantage' } })]) : b.log } });
       }
@@ -239,7 +239,7 @@ export const TABLES = {
     },
     /** Un Round du Test étendu : son cumul le clôt, l'épuise (`tentativesMax`, au plus `SEQUENCE_HARD_MAX_ROUNDS`), ou ouvre le
      *  suivant, à qui passe la suite que le Test fait attendre. Arrêté avant son dé, un Test dont chaque Round prend du temps
-     *  joue l'issue et le temps de ses Rounds clos. LDB 12 l.170-185 ; CRB 076 l.111-115 ; MDG 15 l.274-286 ; ADE3 24 l.17-24 */
+     *  joue l'issue et le temps de ses Rounds clos. LDB 12 l.170-185 ; CRB 076 l.111-115 ; MDG 15 l.273-285 ; ADE3 24 l.17-24 */
     [TEST_ETENDU]: (get, set, step) => {
       const test = garanti(step.meta?.testEtendu, step.id, 'Test étendu de l’étape');
       const rangees = garanti(step.participants, step.id, 'rangées du Test étendu');
@@ -258,7 +258,7 @@ export const TABLES = {
       return roundSuivant(get, step, { ...bandeDuTestEtendu(step, rangees.map((r) => rangeeDuRoundSuivant(r, joue.total))), meta: { ...step.meta, testEtendu: { ...joue, round: joue.round + 1 } } });
     },
     /** Un Round à enfoncer la porte : elle cède, ou les héros la frappent encore. L'objet qui dissout l'obstacle se consomme.
-     *  EDO 11 l.89-95 ; VDM 03 l.752 */
+     *  EDO 11 l.89-95 ; VDM 03 l.750 */
     [ENFONCER_LA_PORTE]: (get, set, step) => {
       const porte = garanti(step.meta?.porte, step.id, 'porte de l’étape');
       const rangees = garanti(step.participants, step.id, 'rangées de la porte');
@@ -281,7 +281,7 @@ export const TABLES = {
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
     /** L'issue d'un Test — verbe de CLÔTURE (#1508) : elle APPLIQUE des ops (Crampes abdominales → Sonné/À Terre par
-     *  paliers de DR, MSRC 16 l.152), donc elle attend le dé comme le reste. */
+     *  paliers de DR, MSRC 16 l.146), donc elle attend le dé comme le reste. */
     issueDuTest: (get, set, { actorId, verbe: _verbe, ...issue }) => {
       const fired = jouerLIssueDuTest(get, actorId, { ...issue, set });
       journaliser(get, set, fired, 'etat', { actorId, extra: drainPendingLog(get, set) });

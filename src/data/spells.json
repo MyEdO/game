@@ -2431,7 +2431,7 @@
         }
       }
     ],
-    "maison": "ZI 13 l.408 : le sort garde 2 points d’Encombrement de pièces de créature au plus, les plus précieuses d’abord ; il ne touche pas au-delà, le lanceur est avisé. La journée de vivres se choisit parmi ceux de la cible (LDB 47 l.97), #6255."
+    "maison": "ZI 13 l.406 : le sort garde 2 points d’Encombrement de pièces de créature au plus, les plus précieuses d’abord ; il ne touche pas au-delà, le lanceur est avisé. La journée de vivres se choisit parmi ceux de la cible (LDB 47 l.97), #6255."
   },
   {
     "id": "coup-de-vent",
@@ -12847,7 +12847,7 @@
         }
       ]
     },
-    "maison": "Valeur maison : le Livre de base donne la longueur et l’épaisseur du mur sans sa hauteur ; elle est d’un mètre, comme aux Vents de Magie (VDM 10 l.494), #6255."
+    "maison": "Valeur maison : le Livre de base donne la longueur et l’épaisseur du mur sans sa hauteur ; elle est d’un mètre, comme aux Vents de Magie (VDM 10 l.493), #6255."
   },
   {
     "id": "purification",
@@ -24020,7 +24020,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 257,
-          "note": "CRB 072 l.140"
+          "note": "CRB 072 l.138"
         },
         "effects": {
           "kind": "sequence",
@@ -26133,8 +26133,8 @@
               "kind": "blocs",
               "sec": "curse-of-ill-fortune",
               "secOcc": 1,
-              "b0": 4,
-              "b1": 4,
+              "b0": 3,
+              "b1": 3,
               "sum": "f439cf86dd68399d"
             }
           ]
@@ -26356,7 +26356,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 257,
-          "note": "CRB 072 l.154"
+          "note": "CRB 072 l.152"
         },
         "range": {
           "kind": "distance",
@@ -42711,7 +42711,7 @@
     },
     "source": {
       "book": "zoo-imperial",
-      "page": 10
+      "page": 15
     },
     "famille": "invocation"
   },
@@ -42789,7 +42789,7 @@
     },
     "source": {
       "book": "zoo-imperial",
-      "page": 10
+      "page": 15
     },
     "famille": "invocation"
   },
@@ -44485,7 +44485,7 @@
     "domain": {
       "id": "vie"
     },
-    "maison": "Les tonneaux du bord sont les plus nombreux qui s’y soient trouvés pleins depuis qu’on y boit. Valeur maison révisable (MDG 02 l.213)."
+    "maison": "Les tonneaux du bord sont les plus nombreux qui s’y soient trouvés pleins depuis qu’on y boit. Valeur maison révisable (MDG 02 l.212)."
   },
   {
     "id": "tourbillon",
@@ -56593,7 +56593,7 @@
       "id": "mort"
     },
     "famille": "arcane",
-    "maison": "Le lanceur choisit où et comment il ouvre le réceptacle ; mal ouvert, le fantôme de la victime n’obéit à personne. Valeur maison révisable (VDM 09 l.268). Une Imparfaite de Télépathie brise le réceptacle, que l’âme ait servi d’intermédiaire ou non (VDM 09 l.270)."
+    "maison": "Le lanceur choisit où et comment il ouvre le réceptacle ; mal ouvert, le fantôme de la victime n’obéit à personne. Valeur maison révisable (VDM 09 l.267). Une Imparfaite de Télépathie brise le réceptacle, que l’âme ait servi d’intermédiaire ou non (VDM 09 l.269)."
   },
   {
     "id": "apercu-de-la-mort",
@@ -57633,7 +57633,7 @@
       "id": "mort"
     },
     "famille": "arcane",
-    "maison": "Les 50 % d’« ailleurs » se partagent entre les autres Localisations au prorata de leur part du Tableau (LDB 13 l.137-145). Valeur maison révisable (VDM 09 l.338)."
+    "maison": "Les 50 % d’« ailleurs » se partagent entre les autres Localisations au prorata de leur part du Tableau (LDB 13 l.137-145). Valeur maison révisable (VDM 09 l.337)."
   },
   {
     "id": "embrasser-son-destin",
@@ -58428,7 +58428,7 @@
       "id": "mort"
     },
     "famille": "arcane",
-    "maison": "Le Sort garde la dépouille visée, en attente tant qu’elle n’a pas été pillée ; un d4 désigne le membre du premier pilleur. Valeur maison révisable (VDM 09 l.416)."
+    "maison": "Le Sort garde la dépouille visée, en attente tant qu’elle n’a pas été pillée ; un d4 désigne le membre du premier pilleur. Valeur maison révisable (VDM 09 l.415)."
   },
   {
     "id": "parent-sauvage-de-zandox",
@@ -58674,7 +58674,7 @@
       "id": "mort"
     },
     "famille": "arcane",
-    "maison": "Valeur maison : les créatures végétales sont celles du Groupe des Farfadets, dryades, lémures et hommes-arbres (VDM 09 l.451)."
+    "maison": "Valeur maison : les créatures végétales sont celles du Groupe des Farfadets, dryades, lémures et hommes-arbres (VDM 09 l.450)."
   },
   {
     "id": "shyish-a-decouvert",
@@ -59264,7 +59264,7 @@
       "id": "feu"
     },
     "famille": "arcane",
-    "maison": "Valeur maison : embrasés, le sol, l’eau et la pierre de la zone brûlent le temps du Sort, et donnent 1 État En flammes à qui y entre ou s’y tient à la fin du Round (VDM 10 l.268), #6255."
+    "maison": "Valeur maison : embrasés, le sol, l’eau et la pierre de la zone brûlent le temps du Sort, et donnent 1 État En flammes à qui y entre ou s’y tient à la fin du Round (VDM 10 l.267), #6255."
   },
   {
     "id": "blizzard-ardent-d-ygethmor",
@@ -59424,7 +59424,7 @@
       "id": "feu"
     },
     "famille": "arcane",
-    "maison": "Moment des Dégâts et du Test : la fin de chaque Round, dès celui du lancer, comme les zones voisines (LDB 48 l.100 ; VDM 10 l.481 ; VDM 15 l.359). Valeur maison révisable (#7548). Un seul jet de 25 % par Round vaut pour tous les feux du décor de la zone. Valeur maison révisable (#6255)."
+    "maison": "Moment des Dégâts et du Test : la fin de chaque Round, dès celui du lancer, comme les zones voisines (LDB 48 l.100 ; VDM 10 l.480 ; VDM 15 l.358). Valeur maison révisable (#7548). Un seul jet de 25 % par Round vaut pour tous les feux du décor de la zone. Valeur maison révisable (#6255)."
   },
   {
     "id": "cognat-de-l-atre",
@@ -60084,7 +60084,7 @@
       "id": "feu"
     },
     "famille": "arcane",
-    "maison": "Les vêtements et les possessions sont ignifugés : aucun feu du jeu ne consume ce que l’on porte (VDM 10 l.344)."
+    "maison": "Les vêtements et les possessions sont ignifugés : aucun feu du jeu ne consume ce que l’on porte (VDM 10 l.343)."
   },
   {
     "id": "embrasement",
@@ -61153,7 +61153,7 @@
       "id": "feu"
     },
     "famille": "arcane",
-    "maison": "Un litre d’alcool fort vaut dix verres d’alcool rude (`alcool-rude-verre`). Le plat épicé pris à l’Échec donne 1 État Exténué pour un jour, le livre ne chiffrant pas les problèmes de digestion (VDM 10 l.467). Valeur maison révisable (#6255)."
+    "maison": "Un litre d’alcool fort vaut dix verres d’alcool rude (`alcool-rude-verre`). Le plat épicé pris à l’Échec donne 1 État Exténué pour un jour, le livre ne chiffrant pas les problèmes de digestion (VDM 10 l.466). Valeur maison révisable (#6255)."
   },
   {
     "id": "sang-bouillant",
@@ -65091,7 +65091,7 @@
       "id": "magie-du-marais-de-mona"
     },
     "famille": "arcane",
-    "maison": "Valeur maison : tirer avec une arme à poudre, c’est tester Projectiles (Poudre noire) ou Projectiles (Ingénierie) (VDM 15 l.351), #6255."
+    "maison": "Valeur maison : tirer avec une arme à poudre, c’est tester Projectiles (Poudre noire) ou Projectiles (Ingénierie) (VDM 15 l.350), #6255."
   },
   {
     "id": "piqures-de-moustiques",
@@ -65600,7 +65600,7 @@
           "finSec": "traits-de-familier",
           "finSecOcc": 1,
           "b1": 0,
-          "sum": "5239baf344b5c976"
+          "sum": "a703280a92c3a121"
         }
       ]
     },
@@ -65649,7 +65649,8 @@
             "delta": 80,
             "source": {
               "book": "vents-de-la-magie",
-              "page": 29
+              "page": 29,
+              "note": "VDM 02 l.513"
             }
           },
           "sacrifices": 2
@@ -65663,7 +65664,8 @@
               "delta": 20,
               "source": {
                 "book": "vents-de-la-magie",
-                "page": 30
+                "page": 30,
+                "note": "VDM 02 l.524"
               }
             }
           },
@@ -65675,7 +65677,8 @@
               "delta": 10,
               "source": {
                 "book": "vents-de-la-magie",
-                "page": 30
+                "page": 30,
+                "note": "VDM 02 l.525"
               }
             }
           },
@@ -65687,7 +65690,8 @@
               "delta": 5,
               "source": {
                 "book": "vents-de-la-magie",
-                "page": 30
+                "page": 30,
+                "note": "VDM 02 l.526"
               }
             }
           },
@@ -65700,7 +65704,8 @@
               "delta": 30,
               "source": {
                 "book": "vents-de-la-magie",
-                "page": 30
+                "page": 30,
+                "note": "VDM 02 l.527"
               }
             }
           },
@@ -65712,7 +65717,8 @@
               "delta": -10,
               "source": {
                 "book": "vents-de-la-magie",
-                "page": 30
+                "page": 30,
+                "note": "VDM 02 l.528"
               }
             }
           },
@@ -65724,7 +65730,8 @@
               "delta": -5,
               "source": {
                 "book": "vents-de-la-magie",
-                "page": 30
+                "page": 30,
+                "note": "VDM 02 l.529"
               }
             }
           },
@@ -65736,7 +65743,8 @@
               "delta": -10,
               "source": {
                 "book": "vents-de-la-magie",
-                "page": 30
+                "page": 30,
+                "note": "VDM 02 l.530"
               }
             }
           },
@@ -65749,7 +65757,8 @@
               "delta": -10,
               "source": {
                 "book": "vents-de-la-magie",
-                "page": 30
+                "page": 30,
+                "note": "VDM 02 l.531"
               }
             }
           },
@@ -65762,7 +65771,8 @@
               "delta": -5,
               "source": {
                 "book": "vents-de-la-magie",
-                "page": 30
+                "page": 30,
+                "note": "VDM 02 l.532"
               }
             }
           },
@@ -65775,7 +65785,8 @@
               "delta": 20,
               "source": {
                 "book": "vents-de-la-magie",
-                "page": 30
+                "page": 30,
+                "note": "VDM 02 l.533"
               }
             }
           }
@@ -65784,7 +65795,8 @@
           "multiply": 2,
           "source": {
             "book": "vents-de-la-magie",
-            "page": 29
+            "page": 29,
+            "note": "VDM 02 l.513"
           },
           "maison": "Valeur maison : le NI double après le tarif du familier supplémentaire et les Traits, avant le grimoire et l’Activité ; le livre ne dit pas l’ordre. #7465"
         }
@@ -92043,7 +92055,8 @@
         "multiply": 2,
         "source": {
           "book": "archives-de-l-empire-3",
-          "page": 80
+          "page": 80,
+          "note": "ADE3 70 l.23"
         }
       }
     }
@@ -92519,14 +92532,14 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 257,
-      "note": "CRB 072 l.132"
+      "note": "CRB 072 l.130"
     },
     "famille": "arcane",
     "domain": {
       "id": "sorcellerie"
     },
     "editionExclusive": true,
-    "maison": "L’âge d’emprunt sert à se faire passer pour un autre : +20 en Divertissement (Interprétation). Valeur maison révisable (CRB 072 l.132)."
+    "maison": "L’âge d’emprunt sert à se faire passer pour un autre : +20 en Divertissement (Interprétation). Valeur maison révisable (CRB 072 l.130)."
   },
   {
     "id": "make-hale",
@@ -92616,7 +92629,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 257,
-      "note": "CRB 072 l.148"
+      "note": "CRB 072 l.146"
     },
     "famille": "arcane",
     "domain": {

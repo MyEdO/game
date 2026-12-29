@@ -67,6 +67,7 @@ export {
   spellMoney,
   toBrass,
   type Money,
+  type Status,
 } from '../engine/money';
 export { actorStatus } from '../engine/social';
 export { joursALaTable, rationCount, vivresAssuresParmi } from '../engine/provisions';
@@ -246,10 +247,9 @@ export {
   ventDuDomaine,
   leDieuReprouveLePort,
 } from '../engine/magic';
-export { maladieDeclaree } from '../engine/passifsDeMaladie';
 export { formatDiseaseTime, sansEcheance } from '../engine/disease';
 export { corruptionThreshold } from '../engine/corruption';
-export { HEAL_SKILL, actesDeSoin, retraitParSoins, type HealMode } from '../engine/healing';
+export { HEAL_SKILL, actesDeSoin, libelleDeLActe, retraitParSoins, type HealMode } from '../engine/healing';
 export type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs/enums';
 export type { Prix, PrixSansTirage, SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 export { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
@@ -317,7 +317,7 @@ export { listesDeSorts, sortsImprimes } from '../engine/sortsDuPnj';
 export { choixOuvertsDuGabarit, choixParDefautDuGabarit, libelleDeLOption, quotasDesGabarits, refusDesGabarits } from '../engine/gabaritsDeCreature';
 export { variationDuMarchandage, type SensDuPrix } from '../engine/bargain';
 export { BOURSE_TRAPPING_ID } from '../engine/bourse';
-export { talentMaxById, type PorteurDeTalents } from '../engine/acquisitionTalents';
+export { predictionDuTalent, talentMaxById, type PorteurDeTalents } from '../engine/acquisitionTalents';
 export {
   availableChars,
   candidatsDuSlot,
@@ -458,6 +458,7 @@ export { aLInterieur, sortiesDeLaScene, versLaPersonne } from './sortiesDeLaScen
 export { texteDuGain, type GainDAmbition } from './paieDesAmbitions';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
 export { fenetreDeLaChanson } from './combat/chansonDeMarin';
+export { fenetreDeLEffort } from './combat/effort';
 export { fenetreDesRangees } from './testsDeScene';
 export { fenetreDesParticipants, rangeesAPoser, tableStepDef, tirageSansLecture } from './cascade';
 export { stepInteraction } from './interactionDEtape';
@@ -819,7 +820,6 @@ export { sceneSun } from './monde/soleil';
 export {
   consequencesDeLEtape,
   faitsDeLEtape,
-  chancesDeLaLigne,
   jetsEnVue,
   libelleDeLaLigne,
   libelleDuSoin,
@@ -829,6 +829,7 @@ export {
   type JetEnVue,
   type LigneDeJet,
 } from './jetsEnVue';
+export { chancesDeLaLigne, ligneDeLApercu } from './ligneDeJet';
 export { tonDuFait } from './recapLine';
 export { defenseAttendueDe, fenetreDAttaque, type FenetreDAttaque } from './fenetreDAttaque';
 export { fenetreDIncantation, niDuSortPour, type FenetreDIncantation, type IssueDuLancer } from './fenetreDIncantation';
@@ -836,6 +837,7 @@ export {
   fenetreDuSoin,
   infirmerieEnVue,
 } from './soin';
+export { maladieDeclaree } from '../engine/passifsDeMaladie';
 export { difficultyText } from './difficultyText';
 export { expositionEnJeu } from './corruptionFlow';
 export { fenetreDeDefense } from './fenetreDeDefense';
@@ -846,6 +848,7 @@ export {
   ficheDuPorteur,
   iconeDeLObjet,
   foiDe,
+  mauxDe,
   porteurDeLaFiche,
   renvoyable,
   type EntreeDeLaFiche,
@@ -960,6 +963,7 @@ export {
   type ObjetAuComptoir,
 } from './comptoirEnVue';
 export { ouvragesALEchoppe, pieceEnVue, type IssueDeLaPiece, type PieceEnVue } from './pieceAuComptoir';
+export { secoursDu } from './secours';
 export { candidatsDuDepart, departEnVue, type DepartEnVue, type ExpeditionEnVue, type PreparatifEnVue, type RecrutementEnVue } from './preparerLeDepart';
 export type { AfficheEnVue } from './recrutement';
 export { caractereDe } from './caractereDesCompagnons';
@@ -1032,6 +1036,7 @@ export { seDonneDOffice } from './verdictsDInterlude/cibles';
 export { batailleEnVue } from './batailleEnVue';
 export { reposEnVue, type ReposEnVue } from './reposEnVue';
 export { LIBELLES_DE_CHAMBRE, TITRE_DE_LA_NUIT, gesteDuRepos, refusDuRepos } from './restFlow';
+export { nuitsDeTroupe, type NuitDeTroupe } from './reposEnVue';
 export { gesteDeLaisserPasserLeTemps } from './horloge';
 export { fenetreDuButin, REGLAGES_DU_BUTIN } from './fenetreDuButin';
 export { fenetreDeDetermination } from './determinationDuJet';
@@ -1171,7 +1176,7 @@ export {
   type RetraitsDElagage,
 } from './persistance/elagage';
 export { refusDuProfil, type ProfilsDeCompagnie, type RecrueDuProfil } from './profilsDeCompagnie';
-export { contratDeLEngage, coutDeLaSemaine, gagesDuGroupe, repasPayes } from './gages';
+export { contratDeLEngage, coutDeLaSemaine, gagesAVenir, gagesDuGroupe, repasPayes } from './gages';
 export { engagementDeLaRecrue } from './piloteDesCompagnies';
 export type { Livre } from '../data/schemas/catalogue/composition';
 export { campDe } from './camps';

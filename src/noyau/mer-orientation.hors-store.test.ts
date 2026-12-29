@@ -1,4 +1,4 @@
-/** L'orientation en mer : cartes marines, Planque, phare et clocher du port d'arrivée. MDG 13 l.307-351 */
+/** L'orientation en mer : cartes marines, Planque, phare et clocher du port d'arrivée. MDG 13 l.306-350 */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
@@ -46,7 +46,7 @@ describe('Carte marine (MDG 15) — Orientation & Planque (#147)', () => {
   beforeEach(freshState);
 
 
-  it.each([0, 2, 3])('Carte portée par le Navigateur : le réglage %i donne exactement ces DR au total (MDG 15 l.290)', (bonus) => {
+  it.each([0, 2, 3])('Carte portée par le Navigateur : le réglage %i donne exactement ces DR au total (MDG 15 l.289)', (bonus) => {
     banc.recomposer(catalogueDuBanc({ 'mer-carte-orientation-dr': bonus }));
     function orienter(avecCarte: boolean) {
       freshState();
@@ -101,7 +101,7 @@ describe('Carte marine (MDG 15) — Orientation & Planque (#147)', () => {
     expect(driveDayCaptureOrientation()).toEqual({ plat: 0, carte: [{ label: chart.label, famille: 'jet', dr: 2, ref: { category: 'trappings', id: 'carte-marine' } }] });
   });
 
-  it('la Carte marine d’une autre route → aucun bonus d’Orientation : elle aide entre ses deux ports (MDG 15 l.290)', () => {
+  it('la Carte marine d’une autre route → aucun bonus d’Orientation : elle aide entre ses deux ports (MDG 15 l.289)', () => {
     const chart = itemFromTrappingById('carte-marine', idsDeTest, undefined, { trajet: { route: 'une-autre-route', jour: 0 } })!;
     set({ party: get().party.map((h, i) => (i === 0 ? { ...h, items: [...(h.items ?? []), chart] } : h)) } as never);
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
@@ -148,7 +148,7 @@ describe('Carte marine (MDG 15) — Orientation & Planque (#147)', () => {
   });
 });
 
-describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 13 l.351)', () => {
+describe('Signal du port d’arrivée — phare (MDG 13 l.336) et clocher (MDG 13 l.350)', () => {
   const carteASignal = (signal: SignalDuPort, km: number): WorldMap => ({
     id: 'm2', label: 'Mer des Griffes',
     places: [
@@ -158,7 +158,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' }],
   });
 
-  /** Météo du jour posée par la météo imposée du navire (MDG 15 l.153), `visibilite` comprise. */
+  /** Météo du jour posée par la météo imposée du navire (MDG 15 l.152), `visibilite` comprise. */
   function freshLighthouseState(km = 1, signal: SignalDuPort = 'phare', visibilite = 'degage') {
     seedBattleRng(1);
     const [a, b] = tousLesHerosDeScenario(idsDeTest);
@@ -221,7 +221,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     for (const part of progression!.participants!) expect(typeof part.base).toBe('number');
   });
 
-  // MDG 13 l.339-346
+  // MDG 13 l.338-345
   it.each([
     [5, 'facile'],
     [5.2, 'intermediaire'],
@@ -243,7 +243,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     ['puree-de-pois', 'Purée de pois', -3],
   ] as const;
 
-  // MDG 13 l.234-243, l.337, l.351
+  // MDG 13 l.233-242, l.336, l.350
   it.each(visibilites)('%s : DR du repérage du phare, du clocher et cible du d100', (visibilite, label, value) => {
     function reperer(signal: SignalDuPort, meteo: string) {
       const { phare, progression } = premierJourDeMer(1, signal, meteo);
@@ -266,7 +266,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     expect(clocherMasque).toEqual(clocherDegage);
   });
 
-  // MDG 13 l.309-311 ; MDG 14 l.13-19
+  // MDG 13 l.308-310 ; MDG 14 l.13-19
   it.each(visibilites)('%s : la Vigie et le Navigateur prennent un seul malus au total de l’Orientation', (visibilite, label, value) => {
     function orienter(meteo: string) {
       freshLighthouseState(1000, 'phare', meteo);
@@ -322,7 +322,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     expect([malus(0), malus(1), malus(2)]).toEqual([[-2], [-2], []]);
   });
 
-  it('clocher : le Test de Perception est AUDITIF — la Vigie SOURDE y est pénalisée (MDG 13 l.351)', () => {
+  it('clocher : le Test de Perception est AUDITIF — la Vigie SOURDE y est pénalisée (MDG 13 l.350)', () => {
     const { phare } = premierJourDeMer(1, 'clocher');
     expect(phare).toBeTruthy();
     const vigie = get().party.find((h) => h.traumas?.some((t) => t.traumaId === 'surdite'))!;
@@ -332,7 +332,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     expect(vigiePart.target).toBe(ouie + modificateurDeDifficulte(vigiePart.difficulty!, '4e'));
   });
 
-  // MDG 13 l.339-346, l.351
+  // MDG 13 l.338-345, l.350
   it.each([
     [2.5, 'facile'],
     [2.6, 'intermediaire'],
@@ -348,7 +348,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
   });
 
   /** Progression du jour posée par son applier à `dr` DR sur une traversée de `km` milles, sous une Légère brise
-   *  imposée (M de la cogue intact, MDG 13 l.276-286), sans voguer de nuit (MDG 15 l.76) : milles du jour, M qui les a
+   *  imposée (M de la cogue intact, MDG 13 l.275-285), sans voguer de nuit (MDG 15 l.76) : milles du jour, M qui les a
    *  donnés, étape du signal insérée. */
   function progressionDuJour(km: number, signal: SignalDuPort, dr: number) {
     freshLighthouseState(km, signal);
@@ -434,7 +434,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
   });
 
 
-  // MDG 15 l.57-78 ; MDG 13 l.339-346, l.351 — #4419 : M 5 sans voguer de nuit à −3 DR = 31,5 milles, arrondis à 32.
+  // MDG 15 l.57-78 ; MDG 13 l.338-345, l.350 — #4419 : M 5 sans voguer de nuit à −3 DR = 31,5 milles, arrondis à 32.
   it.each([
     ['phare', 5, 'facile'],
     ['phare', 10, 'intermediaire'],
@@ -465,13 +465,13 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     return { savoirDe: (h: Combatant) => savoirOceansBonus(h, get().catalogue), vigie, navigateur, orientation: reperesDe(sortie?.applique ?? []) };
   }
 
-  it('clocher repéré : Orientation à +2 DR forfaitaires, quel que soit Savoir (Océans) (MDG 13 l.351)', () => {
+  it('clocher repéré : Orientation à +2 DR forfaitaires, quel que soit Savoir (Océans) (MDG 13 l.350)', () => {
     const { savoirDe, navigateur, orientation } = signalRepereEtOrientation('clocher');
     expect(savoirDe(navigateur)).toBeGreaterThan(2);
     expect(orientation).toEqual([{ nature: 'reperes', dr: 2, phare: { signal: 'clocher', dr: 2 }, repere: expect.any(String) }]);
   });
 
-  it('phare repéré : Orientation au premier chiffre du Savoir (Océans) du navigateur, pas du plus savant du bord (MDG 13 l.335)', () => {
+  it('phare repéré : Orientation au premier chiffre du Savoir (Océans) du navigateur, pas du plus savant du bord (MDG 13 l.334)', () => {
     const { savoirDe, vigie, navigateur, orientation } = signalRepereEtOrientation('phare');
     const dr = savoirDe(navigateur);
     expect(dr).toBeGreaterThan(2);
@@ -479,14 +479,14 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     expect(orientation).toEqual([{ nature: 'reperes', dr, phare: { signal: 'phare', dr }, repere: expect.any(String) }]);
   });
 
-  it('phare repéré par un navigateur SANS Savoir (Océans) : aucun bonus d’Orientation (MDG 13 l.335)', () => {
+  it('phare repéré par un navigateur SANS Savoir (Océans) : aucun bonus d’Orientation (MDG 13 l.334)', () => {
     const { savoirDe, navigateur, orientation } = signalRepereEtOrientation('phare', 0);
     expect(savoirDe(navigateur)).toBe(0);
     expect(orientation, 'sans bonus, aucun signal n’est dit').toEqual([{ nature: 'reperes', dr: 0, repere: expect.any(String) }]);
   });
 
   /** C7 (#7079) — MUTATION : inverser `cote` dans l'applier `equipage-orientation` (voyageEnMer/). */
-  it.each([[1, 'tribord'], [10, 'babord']] as const)('dérive majeure, d10 du côté à %i : le changement de cap suit les repères et nomme son côté %s (MDG 13 l.322-331)', (face, cote) => {
+  it.each([[1, 'tribord'], [10, 'babord']] as const)('dérive majeure, d10 du côté à %i : le changement de cap suit les repères et nomme son côté %s (MDG 13 l.321-330)', (face, cote) => {
     premierJourDeMer(1, 'phare');
     const etape: CascadeStep = { id: 'equipage-orientation', kind: 'equipage-orientation', label: fixtureText('equipage-orientation'), result: { roll: 0, target: 0, sl: drFixe(-10), success: verdictFixe(false) } };
     const sortie = appliquerEnChaine(get, set, etape, desEnSuite([8, face]));
@@ -502,7 +502,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     ]);
   });
 
-  // MDG 13 l.311, l.331
+  // MDG 13 l.310, l.330
   it.each([
     [100, 30, 70],
     [20, 30, 0],
@@ -526,7 +526,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     expect(get().travelPlan!.kmDone).toBe(soir);
   });
 
-  // MDG 13 l.294, l.331
+  // MDG 13 l.293, l.330
   it('Changement de cap 12 (demi-tour) un jour de voiles affalées : la dérive sous le vent ne s’inverse pas', () => {
     premierJourDeMer(1000);
     const plan = get().travelPlan!;

@@ -19,7 +19,7 @@ import {
   optionalSwapSchema,
   possessionDeCreatureSchema,
   specialisationDeDressageSchema,
-  talentRefSchema,
+  talentDeProfilSchema,
   traitInstanceSchema,
 } from '../../grammaire/reference';
 import { affinerAvecCatalogues, ref, refOuSpec, refs, type LecturesDuRaffinement } from '../../grammaire/ref';
@@ -110,6 +110,7 @@ const champs = {
      *  par `src/noyau/codex/registry-sous-titre-null.test.ts`. Ce champ n'infère JAMAIS la
      *  nommé-ité : `isNamed` lit `named`. */
     titre: z.string().nullable(),
+    individu: z.string().optional(),
     named: z.boolean().optional(),
     folder: z.string().nullable(),
     /** Ids de `groups.json` de cette créature (`groupsFor`) : sa CATÉGORIE (« demon », « bete »…) et,
@@ -122,14 +123,14 @@ const champs = {
     traits: listeSansCle(z.array(traitInstanceSchema)),
     optionals: listeSansCle(z.array(optionalEntrySchema)),
     skills: listeSansCle(z.array(competenceChiffreeAEmplacementSchema)),
-    talents: listeSansCle(z.array(talentRefSchema)),
+    talents: listeSansCle(z.array(talentDeProfilSchema)),
     trappings: listeSansCle(z.array(possessionDeCreatureSchema)),
     spells: refs('spell'),
     /** Emplacements SECONDAIRES (#563) — le MÊME statbloc réimprimé par un autre livre (Bête des
      *  marais : LDB 79 l.21, republiée verbatim par VDM 13 folio 179). L'ANCRE `source` reste seule
      *  à porter la `desc` ; jamais une seconde entrée. */
     appearance: entityAppearanceSchema.optional(),
-    /** La ligne imprimée du livre (`danger`, `uses`), ou une rareté `maison`. ZI 13 l.319-385 ; MyEdO/game#738 */
+    /** La ligne imprimée du livre (`danger`, `uses`), ou une rareté `maison`. ZI 13 l.317-383 ; MyEdO/game#738 */
     harvest: nommerChamps(z.strictObject({
       rarity: harvestRaritySchema,
       danger: harvestDangerSchema.optional(),
@@ -229,6 +230,7 @@ const doc = document(
       label: 'Sous-titre (Codex)',
       hint: 'Second nom affiché sous le libellé — jamais lu pour détecter un individu nommé (c’est `named` qui le dit)',
     },
+    individu: { label: 'Libellé de l’individu', hint: 'Nom singulier d’un seul corps, quand le livre titre la fiche au pluriel', texte: { regime: 'designation' } },
     named: { label: 'Individu nommé', hint: 'Source unique de la nommé-ité (vs créature générique) — éditable au Codex' },
     folder: {
       label: 'Catégorie Codex',

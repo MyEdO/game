@@ -31,28 +31,28 @@ Si vous obtenez un Critique (voir page 159) à votre lancer d'Incantation, les V
 - **Puissance totale :** le Sort est lancé, quels que soient son NI et votre DR obtenu, mais il peut être Dissipé.
 - **Force inéluctable :** si vous obtenez suffisamment de DR pour lancer votre Sort, il ne peut être Dissipé.
 
-|       | TABLEAU DES INCANTATIONS IMPARFAITES MINEURES                                                                                                                                                                                      |  |  |  |  |
-|-------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--|--|--|--|
-| 01-05 | Signe de Sorcière : la prochaine créature vivante à naître dans un rayon de 1 kilomètre mute.                                                                                                                                      |  |  |  |  |
-| 06-10 | Lait caillé : tout le lait dans un rayon de 1d100 mètres tourne instantanément.                                                                                                                                                    |  |  |  |  |
-| 11-15 | Mildiou : un nombre de champs égal à votre Bonus de Force Mentale dans un rayon de (Bonus de Force Mentale) kilomètres<br>subissent une calamité, et toutes les cultures pourrissent pendant la nuit.                              |  |  |  |  |
-| 16-20 | Cérumen : vos oreilles se bouchent instantanément à cause d'une cire épaisse. Gagnez 1 État Assourdi, qui ne peut être retiré<br>jusqu'à ce que quelqu'un les nettoie pour vous (en utilisant avec succès la Compétence Guérison). |  |  |  |  |
-| 21-25 | Lueur occulte : vous luisez d'une lueur sinistre en lien avec votre Domaine, émettant autant de lumière qu'un grand bûcher,<br>qui dure au moins 1d10 Rounds.                                                                      |  |  |  |  |
-| 26-30 | Murmures mortels : réussissez un Test de Force Mentale Accessible (+20) ou gagnez 1 Point de Corruption.                                                                                                                           |  |  |  |  |
-| 31-35 | Rupture : votre nez, vos yeux et vos oreilles saignent abondamment. Gagnez 1d10 États Hémorragique.                                                                                                                                |  |  |  |  |
-| 36-40 | Secousse spirituelle : gagnez l'État À Terre.                                                                                                                                                                                      |  |  |  |  |
-| 41-45 | Délié : sur votre personne, toutes les boucles se détachent et tous les lacets se délacent, ce qui peut entraîner la chute de<br>ceintures et de sacs, l'ouverture des poches et le glissement de l'armure.                        |  |  |  |  |
-| 46-50 | Tenue indisciplinée : vos vêtements semblent se tordre par leur propre volonté. Recevez 1 État Enchevêtré avec une Force de<br>1d10 x 5 pour résister.                                                                             |  |  |  |  |
-| 51-55 | Malédiction de la sobriété : tout l'alcool dans un rayon de 1d100 mètres s'évente, prenant un goût infect et amer.                                                                                                                 |  |  |  |  |
-| 56-60 | Drain de l'âme : gagnez 1 État Exténué, qui dure 1d10 heures.                                                                                                                                                                      |  |  |  |  |
-| 61-65 | Distraction : si vous êtes Engagé en combat, vous gagnez l'État Surpris. Sinon, vous êtes complètement décontenancé, le cœur<br>battant et incapable de vous concentrer pendant quelques instants.                                 |  |  |  |  |
-| 66-70 | Visions impies : des visions éphémères d'actes profanes et impies vous harcèlent. Recevez l'État Aveuglé ; réussissez un Test de<br>Calme Intermédiaire (+0) ou gagnez-en un autre.                                                |  |  |  |  |
-| 71-75 | Langue maladroite : tous les Tests de Langue (y compris les Tests d'Incantation) subissent une pénalité de -10 pendant 1d10 Rounds.                                                                                                |  |  |  |  |
-| 76-80 | L'horreur ! : réussissez un Test de Calme Difficile (-20) ou gagnez 1 État Brisé.                                                                                                                                                  |  |  |  |  |
-| 81-85 | Malédiction de corruption : gagnez 1 Point de Corruption.                                                                                                                                                                          |  |  |  |  |
-| 86-90 | Double problème : l'effet du Sort que vous lancez se produit ailleurs dans un rayon de 1d10 kilomètres. À la discrétion du MJ,<br>dans la mesure du possible, cela devrait avoir des conséquences.                                 |  |  |  |  |
-| 91-95 | Multiplication d'infortune : effectuez deux lancers sur cette table, en relançant tous les résultats entre 91-00.                                                                                                                  |  |  |  |  |
-| 96-00 | Chaos en cascade : effectuez un nouveau lancer sur le Tableau des Incantations Imparfaites Majeures.                                                                                                                               |  |  |  |  |
+|       | TABLEAU DES INCANTATIONS IMPARFAITES MINEURES                                                                                                                                                                                      |
+|-------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 01-05 | Signe de Sorcière : la prochaine créature vivante à naître dans un rayon de 1 kilomètre mute.                                                                                                                                      |
+| 06-10 | Lait caillé : tout le lait dans un rayon de 1d100 mètres tourne instantanément.                                                                                                                                                    |
+| 11-15 | Mildiou : un nombre de champs égal à votre Bonus de Force Mentale dans un rayon de (Bonus de Force Mentale) kilomètres<br>subissent une calamité, et toutes les cultures pourrissent pendant la nuit.                              |
+| 16-20 | Cérumen : vos oreilles se bouchent instantanément à cause d'une cire épaisse. Gagnez 1 État Assourdi, qui ne peut être retiré<br>jusqu'à ce que quelqu'un les nettoie pour vous (en utilisant avec succès la Compétence Guérison). |
+| 21-25 | Lueur occulte : vous luisez d'une lueur sinistre en lien avec votre Domaine, émettant autant de lumière qu'un grand bûcher,<br>qui dure au moins 1d10 Rounds.                                                                      |
+| 26-30 | Murmures mortels : réussissez un Test de Force Mentale Accessible (+20) ou gagnez 1 Point de Corruption.                                                                                                                           |
+| 31-35 | Rupture : votre nez, vos yeux et vos oreilles saignent abondamment. Gagnez 1d10 États Hémorragique.                                                                                                                                |
+| 36-40 | Secousse spirituelle : gagnez l'État À Terre.                                                                                                                                                                                      |
+| 41-45 | Délié : sur votre personne, toutes les boucles se détachent et tous les lacets se délacent, ce qui peut entraîner la chute de<br>ceintures et de sacs, l'ouverture des poches et le glissement de l'armure.                        |
+| 46-50 | Tenue indisciplinée : vos vêtements semblent se tordre par leur propre volonté. Recevez 1 État Enchevêtré avec une Force de<br>1d10 x 5 pour résister.                                                                             |
+| 51-55 | Malédiction de la sobriété : tout l'alcool dans un rayon de 1d100 mètres s'évente, prenant un goût infect et amer.                                                                                                                 |
+| 56-60 | Drain de l'âme : gagnez 1 État Exténué, qui dure 1d10 heures.                                                                                                                                                                      |
+| 61-65 | Distraction : si vous êtes Engagé en combat, vous gagnez l'État Surpris. Sinon, vous êtes complètement décontenancé, le cœur<br>battant et incapable de vous concentrer pendant quelques instants.                                 |
+| 66-70 | Visions impies : des visions éphémères d'actes profanes et impies vous harcèlent. Recevez l'État Aveuglé ; réussissez un Test de<br>Calme Intermédiaire (+0) ou gagnez-en un autre.                                                |
+| 71-75 | Langue maladroite : tous les Tests de Langue (y compris les Tests d'Incantation) subissent une pénalité de -10 pendant 1d10 Rounds.                                                                                                |
+| 76-80 | L'horreur ! : réussissez un Test de Calme Difficile (-20) ou gagnez 1 État Brisé.                                                                                                                                                  |
+| 81-85 | Malédiction de corruption : gagnez 1 Point de Corruption.                                                                                                                                                                          |
+| 86-90 | Double problème : l'effet du Sort que vous lancez se produit ailleurs dans un rayon de 1d10 kilomètres. À la discrétion du MJ,<br>dans la mesure du possible, cela devrait avoir des conséquences.                                 |
+| 91-95 | Multiplication d'infortune : effectuez deux lancers sur cette table, en relançant tous les résultats entre 91-00.                                                                                                                  |
+| 96-00 | Chaos en cascade : effectuez un nouveau lancer sur le Tableau des Incantations Imparfaites Majeures.                                                                                                                               |
 
 
 # <span id="page-236-0" data-folio="235"></span>TABLEAU DES INCANTATIONS IMPARFAITES MAJEURES
@@ -180,11 +180,10 @@ Si vous êtes un elfe, vous pouvez apprendre un nombre de Domaines magiques éga
 
 Les Vents de la Magie tourbillonnent en configurations insondables et en rafales imprévisibles. Avant chaque scène – ou même à chaque Round dans des zones de turbulences magiques –, le MJ peut effectuer un lancer concernant la force des Vents relatifs à la scène, pour voir s'ils soufflent fortement ou faiblement. Le modificateur peut être ajouté à vos Tests d'Incantation et de Focalisation. Le MJ pourrait décider de le faire uniquement dans les zones où les Vents de la Magie sont particulièrement déchaînés, par exemple à la suite de puissants Sorts, dans des lieux magiques, près des portails chaotiques, et quand Morrslieb est pleine. Si vous possédez le Talent **Seconde vue**, un Test de **Perception Facile (+40)** repérera de telles perturbations.
 
-| 1d10 | Modificateur |  |
-|------|--------------|--|
-| 1    | -30          |  |
-| 2-3  | -10          |  |
-| 4-7  | –            |  |
-| 8-9  | +10          |  |
-| 10   | +30          |  |
-|      |              |  |
+| 1d10 | Modificateur |
+|------|--------------|
+| 1    | -30          |
+| 2-3  | -10          |
+| 4-7  | –            |
+| 8-9  | +10          |
+| 10   | +30          |

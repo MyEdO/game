@@ -76,8 +76,8 @@ const RACINE = fileURLToPath(new URL('../..', import.meta.url))
  * Un chemin qui finit par `/` désigne le dossier et tout ce qu'il contient.
  * Ce qui vit HORS de l'arbre n'est pas déclaré : `node_modules/.cache/…` est nommé par PID, et les
  * fixtures de test se fabriquent sous `os.tmpdir()`. `dist/` est ignoré par git mais un sous-dossier
- * qu'une gate lit se déclare : `dist/roguelite/` en `ecritFerme` de `roguelite:construire`, lu par
- * `roguelite:recette`, `dist/malepierre/` de même pour `malepierre:recette`, et `dist/lustrie/` en `ecritFerme` de `lustrie:construire`, lu par `lustrie:recette` ; le reste
+ * qu'une gate lit se déclare : `dist/malepierre/` en `ecritFerme` de `malepierre:construire`, lu par
+ * `malepierre:recette`, et `dist/lustrie/` en `ecritFerme` de `lustrie:construire`, lu par `lustrie:recette` ; le reste
  * de `dist/` n'est lu par aucune gate.
  *
  * `prerequis` (optionnel) dit ce que la gate exige d'AVOIR sous la racine pour mesurer quoi que ce
@@ -473,28 +473,12 @@ export const ECRIT_LU = {
     ecrit: [],
     ecritFerme: {
       'dist/roguelite/':
-        'la page du roguelite et ses feuilles sous la sortie ignorée par git ; sa seule gate lectrice, ' +
-        '`roguelite:recette`, le suit dans le job `roguelite-recette` de ci.yml, une SÉRIE',
+        'la page du roguelite et ses feuilles sous la sortie ignorée par git, qu’aucune gate ne lit',
     },
     ...lectureDesZones(['roguelite', 'godot'], ['tsconfig.json', 'package.json', 'scripts/web/']),
     raison:
       'vite (scripts/web/construire-une-page.mjs, lu par projets/roguelite/construire.mjs, #4929, #5010, #5582) empaquette la façade du noyau du roguelite et son interface, ' +
       'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/roguelite/ (`ecritFerme`)',
-  },
-  'roguelite:recette': {
-    ecrit: [],
-    ...lectureDesZones(['roguelite'], ['tsconfig.json', 'package.json', 'scripts/recette/', 'scripts/qc/lib/pngDecode.mjs']),
-    raison:
-      'Le lot (projets/roguelite/recette/lot.mjs, #4929) tire la partie fixe (`partie-fixe.ts`, par tsx, qui lit les ' +
-      'zones) puis joue chaque recette dans son processus : le navigateur épinglé (scripts/recette/navigateur.mjs, #5010), ' +
-      'installé hors de l’arbre sous PLAYWRIGHT_BROWSERS_PATH, un contexte neuf par page, son profil sous os.tmpdir(), la ' +
-      'construction de dist/roguelite/ servie par interception (`route`), polices du kit commun comprises, et le ' +
-      'rendu de texte de scripts/recette/polices.conf ' +
-      '(FONTCONFIG_FILE, polices DejaVu du système) ; la recette d’images compare chaque écran à ' +
-      'projets/roguelite/recette/reference/ par `ecart` (scripts/recette/ecart.mjs). La partie fixe et ' +
-      'les captures vont sous dist/roguelite-recette/, que git ignore et qu’aucune gate ne lit. Il LIT aussi ' +
-      'dist/roguelite/, absent d’un checkout propre : c’est l’`ecritFerme` de `roguelite:construire`, qui le précède ' +
-      'dans le job `roguelite-recette` de ci.yml, une SÉRIE',
   },
   'lustrie:construire': {
     ecrit: [],
@@ -548,7 +532,7 @@ export const ECRIT_LU = {
     ecritFerme: {
       'dist/malepierre/':
         'la page du projet malepierre et ses feuilles sous la sortie ignorée par git ; sa seule gate lectrice, ' +
-        '`malepierre:recette`, le suit dans le job `roguelite-recette` de ci.yml, une SÉRIE',
+        '`malepierre:recette`, le suit dans le job `pages` de ci.yml, une SÉRIE',
     },
     ...lectureDesZones(['malepierre', 'godot'], ['tsconfig.json', 'package.json', 'scripts/web/']),
     raison:
@@ -578,7 +562,7 @@ export const ECRIT_LU = {
       '(`leRelayLocal`, scripts/recette/relayLocal.mjs, MyEdO/game#5325), arrêté à la fin ; rouge, elle écrit ses signalements ' +
       'sous dist/malepierre-recette/ (`ecritFerme`). Elle LIT dist/malepierre/, ' +
       'absent d’un checkout propre : c’est l’`ecritFerme` de `malepierre:construire`, qui la précède dans le job ' +
-      '`roguelite-recette` de ci.yml, une SÉRIE',
+      '`pages` de ci.yml, une SÉRIE',
   },
   'atelier-pnj:construire': {
     ecrit: [],
@@ -606,7 +590,7 @@ export const ECRIT_LU = {
         'les mêmes corps épinglés que `atelier-des-villes:construire`',
       'hotes/godot/projet/textures/':
         'les mêmes copies de textures épinglées que `atelier-des-villes:construire` (`recupererEpingles`), qui la précède ' +
-        'dans le job `roguelite-recette` et joue chaque fois qu’elle joue (son `lit` contient le sien)',
+        'dans le job `pages` et joue chaque fois qu’elle joue (son `lit` contient le sien)',
     },
     ...lectureDesZones(['ubersreik', 'godot'], ['scripts/', 'Source/', 'tsconfig.json', 'package.json']),
     raison:
@@ -876,16 +860,14 @@ export const ECRIT_LU = {
     lit: ['Source/', 'src/data/books.json', 'src/data/schemas/source/', 'src/lib/regex.ts', 'scripts/raw/', 'scripts/guards/lib/', 'scripts/port-dev.mjs'],
     raison: RETRAIT_WORKTREE_FERME +
       'LIT le registre de livres, le normaliseur de citations (src/data/schemas/source/decoupe.ts), les dossiers ' +
-      'à `dir` de Source/ et son stock nominatif scripts/raw/source-puces-stock.json ; aucune écriture ' +
-      'n’est atteinte',
+      'à `dir` de Source/ ; aucune écriture n’est atteinte',
   },
   'raw:check-renvois': {
     ecrit: [],
     lit: ['Source/', 'src/data/books.json', 'src/data/schemas/source/', 'src/lib/regex.ts', 'src/lib/hash.ts', 'scripts/raw/', 'scripts/source/', 'scripts/guards/lib/'],
     raison: RETRAIT_WORKTREE_FERME +
       'LIT le registre de livres, les chapitres des livres couverts par le lecteur fs (scripts/source/lecteur-fs.mjs), ' +
-      'le résolveur PUR src/data/schemas/source/renvoi.ts et son stock nominatif scripts/raw/renvois-stock.json ; aucune ' +
-      'écriture n’est atteinte',
+      'et le résolveur PUR src/data/schemas/source/renvoi.ts ; aucune écriture n’est atteinte',
   },
   'raw:check-source-format': {
     ecrit: [],

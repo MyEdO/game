@@ -56,8 +56,8 @@
 - [Bilan de fidélité](#bilan-de-fidélité)
 
 - **La Mer des Griffes (MDG)** <!-- MDG-INTEGRATION -->
-- Magie des mers — modificateurs des Vents en mer (Bête/Feu/Cieux/Vie) — `MDG 02 l.178-186`
-- Sorts de magie des mers (collège du baron Henryk) — 6 sorts Vie/Cieux — `MDG 02 l.189-262`
+- Magie des mers — modificateurs des Vents en mer (Bête/Feu/Cieux/Vie) — `MDG 02 l.177-185`
+- Sorts de magie des mers (collège du baron Henryk) — 6 sorts Vie/Cieux — `MDG 02 l.188-261`
 
 - **Les Vents de Magie (VDM)** <!-- VDM-INTEGRATION -->
   - [Seconde vue (révision VDM)](#seconde-vue-révision-vdm) — `VDM 02 l.11`
@@ -232,7 +232,7 @@ Transcrire un sort dans un grimoire ne suffit pas à l'apprendre. Pour **mémori
 
 ## Test d'incantation
 
-**Sources RAW :** `LDB 46 l.14`, `LDB 46 l.22-24`, `LDB 47 l.5-11`, `LDB 51 l.5`, `LDB 85 l.205-207`, `EDOC 13 l.245`, `EDOC 13 l.262-266`, `EDOC 13 l.272-276`, `ADE II 02 l.774-776`
+**Sources RAW :** `LDB 46 l.14`, `LDB 46 l.22-24`, `LDB 47 l.5-11`, `LDB 51 l.5`, `LDB 85 l.205-207`, `EDOC 13 l.245`, `EDOC 13 l.262-266`, `EDOC 13 l.272-276`, `ADE II 02 l.771-773`
 
 ### Règle
 
@@ -377,7 +377,7 @@ surplus et budget uniques `castOvercastSurplus`, `castOvercastBudget` (`src/engi
 > **Verbatim Sort** (`LDB 47 l.15`) : « Pour chaque +2 DR que vous obtenez à un Test d'Incantation, vous
 > pouvez ajouter une valeur de Portée, de Zone d'Effet, de Durée ou de Cible égale à la valeur initiale
 > indiquée dans la description du Sort. »
-> **Verbatim Bénédiction** (`LDB 41 l.23-25`) : « • Portée : +6 mètres • Cibles : +1 • Durée : +6 Rounds »
+> **Verbatim Bénédiction** (`LDB 41 l.23-25`) : « Portée : +6 mètres », « Cibles : +1 », « Durée : +6 Rounds »
 
 **Implémente :** [État calculé](../implemente.generated.md#4emagiesurincantation)
 
@@ -482,7 +482,7 @@ Table : LDB 46 l.60-80 <!-- id: majeures -->
 
 **Implémente :** [État calculé](../implemente.generated.md#4emagietableau-des-incantations-imparfaites-majeures-d100-verbatim)
 
-> **Note :** La table de la **Colère des dieux** (prières, LDB 40 l.52-101) est implémentée dans `src/data/miscast.json` (table `miscast-colere`, lue par `src/engine/miscast.ts`) mais appartient au domaine **Religion** → voir `religion.md`, « Table d100 — Colère des dieux (verbatim) ».
+> **Note :** La table de la **Colère des dieux** (prières, LDB 40 l.52-98) est implémentée dans `src/data/miscast.json` (table `miscast-colere`, lue par `src/engine/miscast.ts`) mais appartient au domaine **Religion** → voir `religion.md`, « Table d100 — Colère des dieux (verbatim) ».
 
 ---
 
@@ -1249,7 +1249,7 @@ Les specs curées de tous ces sorts sont dans `src/data/spellspecs/` (une entré
 
 ## Magie des mers — modificateurs des Vents en mer
 
-**Sources RAW :** `MDG 02 l.178-186`
+**Sources RAW :** `MDG 02 l.177-185`
 
 ### Règle
 
@@ -1262,7 +1262,7 @@ Les specs curées de tous ces sorts sont dans `src/data/spellspecs/` (une entré
 | **Cieux** | En Incantation, +1 DR par *Violente tempête*, −1 DR par *Calme plat* |
 | **Vie** | DR de Focalisation doublés. Mais une Focalisation Critique donne une Incantation Imparfaite Majeure, ou Mineure avec *Harmonisation aethyrique* |
 
-(MDG 02 l.180, MDG 02 l.182, MDG 02 l.184, MDG 02 l.186)
+(MDG 02 l.179, MDG 02 l.181, MDG 02 l.183, MDG 02 l.185)
 
 ### Preuves
 
@@ -1273,13 +1273,13 @@ Le « Département des arts magiques maritimes » du collège du baron Henryk (M
 - **Domaine des Cieux (*Azyr*)** : météo-dépendant. Les Sorts du Domaine des Cieux lancés pendant une **Violente tempête** bénéficient de **+1 DR** aux Tests d'**Incantation** ; ceux lancés en période de **Calme plat** subissent **−1 DR** aux Tests d'**Incantation**.
 - **Domaine de la Vie (*Ghyran*)** : *Ghyran* sature les mers (puissance facile pour un sorcier de Jade) mais fluctue. Les **DR des Tests de Focalisation sont doublés** sur les mers, mais une **Focalisation Critique** y donne une **Incantation Imparfaite Majeure** (au lieu de Mineure). Avec le Talent **Harmonisation aethyrique**, on lance sur le tableau des Incantations Imparfaites **Mineures** à la place.
 
-> **Verbatim** (l.180) : « Pour les Sorts de ce Domaine, les Incantations et Focalisations critiques ainsi que les Maladresses se produisent à la fois sur les doubles et les résultats se terminant par un 0. »
+> **Verbatim** (l.179) : « Pour les Sorts de ce Domaine, les Incantations et Focalisations critiques ainsi que les Maladresses se produisent à la fois sur les doubles et les résultats se terminant par un 0. »
 
-> **Verbatim** (l.182) : « Les Tests de Focalisation pour ce Domaine subissent -1 DR. Cependant, si un bateau est en feu, *Aqshy* se précipite vers lui. Focaliser *Aqshy* sur un vaisseau actuellement rongé par les flammes donne +1 DR »
+> **Verbatim** (l.181) : « Les Tests de Focalisation pour ce Domaine subissent -1 DR. Cependant, si un bateau est en feu, *Aqshy* se précipite vers lui. Focaliser *Aqshy* sur un vaisseau actuellement rongé par les flammes donne +1 DR »
 
-> **Verbatim** (l.184) : « Les Sorts du Domaine des Cieux lancés pendant une Violente tempête bénéficient de +1 DR sur les Tests d'Incantation. Les Sorts lancés en période de Calme plat subissent -1 DR sur les Tests d'Incantation. »
+> **Verbatim** (l.183) : « Les Sorts du Domaine des Cieux lancés pendant une Violente tempête bénéficient de +1 DR sur les Tests d'Incantation. Les Sorts lancés en période de Calme plat subissent -1 DR sur les Tests d'Incantation. »
 
-> **Verbatim** (l.186) : « Les DR des Tests de Focalisation sont doublés sur les mers, mais une Focalisation Critique donne une Incantation Imparfaite Majeure au lieu de Mineure. Si vous possédez le Talent *Harmonisation aethyrique*, faites un lancer sur le tableau des Incantations Imparfaites Mineures à la place. »
+> **Verbatim** (l.185) : « Les DR des Tests de Focalisation sont doublés sur les mers, mais une Focalisation Critique donne une Incantation Imparfaite Majeure au lieu de Mineure. Si vous possédez le Talent *Harmonisation aethyrique*, faites un lancer sur le tableau des Incantations Imparfaites Mineures à la place. »
 
 **Voir aussi :** [Focalisation (Test étendu)](#focalisation-test-étendu), [Focalisation Critique](#focalisation-critique), [Maladresse de Focalisation](#maladresse-de-focalisation), [Domaine du Feu (Aqshy — Vent Rouge)](#domaine-du-feu-aqshy--vent-rouge)
 
@@ -1289,7 +1289,7 @@ Le « Département des arts magiques maritimes » du collège du baron Henryk (M
 
 ## Sorts de magie des mers (collège du baron Henryk)
 
-**Sources RAW :** `MDG 02 l.189-262`
+**Sources RAW :** `MDG 02 l.188-261`
 
 Le collège du baron Henryk enseigne des Sorts particulièrement adaptés à la vie en mer, peu connus hors de Marienburg, rattachés aux Domaines de la **Vie** (*Ghyran*) et des **Cieux** (*Azyr*). Six sorts sont décrits (NI, portée, cible, durée, effet mécanique → transcrits dans [`catalogue-sorts.md`](catalogue-sorts.md)) :
 
@@ -1298,9 +1298,9 @@ Le collège du baron Henryk enseigne des Sorts particulièrement adaptés à la 
 
 Ces sorts manipulent des objets de jeu « navals » (navire, Manœuvre, tourbillon, Effet du vent, canon) propres aux règles maritimes de MDG ; seul *Bienfait de Bel Shanaar* (bonus d'Orientation) relève d'une mécanique générique RAW déjà supportée.
 
-> **Verbatim** (l.205, *Bourbier vivant*) : « Tant qu'il est pris dans le bourbier, le bateau subit -2 à sa Caractéristique de Mouvement et ajuste sa Caractéristique de Manœuvre de -3 DR. »
+> **Verbatim** (l.204, *Bourbier vivant*) : « Tant qu'il est pris dans le bourbier, le bateau subit -2 à sa Caractéristique de Mouvement et ajuste sa Caractéristique de Manœuvre de -3 DR. »
 
-> **Verbatim** (l.262, *Solution de tir optimal de Niezlib*) : « Pendant toute la durée du Sort, les Tests effectués pour tirer avec un canon bénéficient de +1 DR. »
+> **Verbatim** (l.261, *Solution de tir optimal de Niezlib*) : « Pendant toute la durée du Sort, les Tests effectués pour tirer avec un canon bénéficient de +1 DR. »
 
 **Voir aussi :** [Magie des mers — modificateurs des Vents en mer](#magie-des-mers--modificateurs-des-vents-en-mer), [Surincantation](#surincantation), [Zone d'Effet (ZdE)](#zone-deffet-zde)
 
@@ -2603,7 +2603,7 @@ Changer la forme du familier modifie le NI :
 
 ## Nouvelles Activités magiques (VDM)
 
-**Sources RAW :** `VDM 02 l.769`, `l.777`, `l.783`, `l.787-790`, `l.794`, `l.796`, `l.798`, `VDM 12 l.356`
+**Sources RAW :** `VDM 02 l.769`, `l.777`, `l.783`, `l.787-790`, `l.794`, `l.796`, `l.798`, `VDM 12 l.354`
 
 ### Règle
 
@@ -2625,7 +2625,7 @@ VDM ajoute des Activités disponibles entre deux aventures pour les lanceurs de 
 
 > **Verbatim** (l.777) : « Afin de représenter ce second avantage, le NI du Rituel est réduit de moitié (arrondi à l'entier supérieur). »
 > **Verbatim** (l.783) : « Pour améliorer son familier, le sorcier qui l'a créé doit choisir cette Activité et effectuer un Test de **Recherche Difficile (−20)**. »
-> **Verbatim** (`VDM 12 l.356`) : « L'acquisition des locaux et de l'équipement requis pour un laboratoire alchimique coûte 100 CO. Un laboratoire de piètre qualité coûte 50 CO, mais impose −1 DR aux Tests de brassage. Un laboratoire de bonne qualité coûte 200 CO et donne +1 DR aux Tests de brassage. »
+> **Verbatim** (`VDM 12 l.354`) : « L'acquisition des locaux et de l'équipement requis pour un laboratoire alchimique coûte 100 CO. Un laboratoire de piètre qualité coûte 50 CO, mais impose −1 DR aux Tests de brassage. Un laboratoire de bonne qualité coûte 200 CO et donne +1 DR aux Tests de brassage. »
 
 **Voir aussi :** [La Magie Rituelle (VDM)](#la-magie-rituelle-nouveau--vdm), [Créer un familier (VDM)](#créer-un-familier--traits-de-familier-vdm)
 
@@ -3269,7 +3269,7 @@ Table de synthèse des modificateurs (Incantation / Focalisation / Saturation) e
 - Tableau des Incantations Imparfaites Mineures (20 entrées, 01–00) — verbatim LDB 46 l.34-55.
 - Tableau des Incantations Imparfaites Majeures (20 entrées, 01–00) — verbatim LDB 46 l.58-80.
 - Tableau des Imparfaites de la Waaagh (22 entrées, 01–111 et plus) → **non transcrit ici**, VO : `TT 11 l.61-84`. Implémenté dans `src/data/miscast.json` (table `miscast-waaagh`).
-- Tableau de la Colère des dieux (LDB 40 l.52-101) → **non transcrit ici** — appartient à `religion.md`, « Table d100 — Colère des dieux (verbatim) ». Implémenté dans `src/data/miscast.json` (table `miscast-colere`).
+- Tableau de la Colère des dieux (LDB 40 l.52-98) → **non transcrit ici** — appartient à `religion.md`, « Table d100 — Colère des dieux (verbatim) ». Implémenté dans `src/data/miscast.json` (table `miscast-colere`).
 
 ### Refs-code couvertes
 
@@ -3731,28 +3731,28 @@ Max: 4 : `TOS 27 l.31`.
 
 ## Magie des Ogres — ADE II 02, TT 09
 
-**Source :** ADE II 02 l.757, ADE II 02 l.761, ADE II 02 l.769-776, TT 09 l.232-234, TT 09 l.258-288
+**Source :** ADE II 02 l.754, ADE II 02 l.758, ADE II 02 l.766-773, TT 09 l.232-234, TT 09 l.258-288
 
 ### Règle
 
 #### Lancer › Ce qu'un Ogre peut apprendre
 
-**Quatre Domaines** : la Gueule, les Cieux, la Mort et la Bête, avec les sorts d'Arcane ordinaires. Le Domaine de la Gueule est réservé aux Ogres. (ADE II 02 l.757, ADE II 02 l.776)
+**Quatre Domaines** : la Gueule, les Cieux, la Mort et la Bête, avec les sorts d'Arcane ordinaires. Le Domaine de la Gueule est réservé aux Ogres. (ADE II 02 l.754, ADE II 02 l.773)
 
-**Un Ventre-Feu** suit la Carrière Sorcier, avec *Magie des Arcanes (Feu)*. (ADE II 02 l.761)
+**Un Ventre-Feu** suit la Carrière Sorcier, avec *Magie des Arcanes (Feu)*. (ADE II 02 l.758)
 
-**La Langue (Magick) d'un Ogre se base sur l'Endurance**, au lieu de l'Intelligence. (ADE II 02 l.771)
+**La Langue (Magick) d'un Ogre se base sur l'Endurance**, au lieu de l'Intelligence. (ADE II 02 l.768)
 
 #### Lancer › La viande
 
-**Chaque sort demande son ingrédient**, de la viande le plus souvent. Il coûte 1 pistole par NI du sort, ou se chasse. (ADE II 02 l.767, ADE II 02 l.769)
+**Chaque sort demande son ingrédient**, de la viande le plus souvent. Il coûte 1 pistole par NI du sort, ou se chasse. (ADE II 02 l.764, ADE II 02 l.766)
 
-- **Sans ingrédient** : perds 1 Blessure par NI du sort. (ADE II 02 l.769)
-- **Il n'adoucit pas une Incantation Imparfaite.** Pour cela, il faut un morceau plus exotique. (ADE II 02 l.769)
+- **Sans ingrédient** : perds 1 Blessure par NI du sort. (ADE II 02 l.766)
+- **Il n'adoucit pas une Incantation Imparfaite.** Pour cela, il faut un morceau plus exotique. (ADE II 02 l.766)
 
 **Sans ingrédient, aucun sort de la Gueule ne part.** Cette règle prend la place de la perte de Blessures. (TT 09 l.282)
 
-**Après un sort de la Gueule réussi**, lance 1d10. Sur un 10, ou au moins le NI du sort, récupère autant de Blessures que ce NI. Compte le NI d'origine, sans la Focalisation ni le grimoire. (ADE II 02 l.776)
+**Après un sort de la Gueule réussi**, lance 1d10. Sur un 10, ou au moins le NI du sort, récupère autant de Blessures que ce NI. Compte le NI d'origine, sans la Focalisation ni le grimoire. (ADE II 02 l.773)
 
 #### Lancer › Incantation Imparfaite d'un boucher
 
@@ -3784,15 +3784,15 @@ Max: 4 : `TOS 27 l.31`.
 
 ### Preuves
 
-> « Les ogres ne pratiquent pas la magie de la même manière que les autres Races. Bien qu'ils canalisent les mêmes Vents de Magie qui alimentent tous les sorts, ils le font d'une manière très particulière. Les ogres peuvent uniquement apprendre les Domaines de la Gueule, des Cieux, de la Mort et de la Bête. La Gueule comprend ces aspects de la nature et les accorde à ses adeptes les plus dévoués. La seule exception concerne les Ventres-Feu, qui tirent leurs pouvoirs de la Bouche de Feu, une autre divinité ogre. Les ogres peuvent lancer les sorts d'Arcane qui figurent à la page 242 de **WFJDR**, comme n'importe quel autre Sorcier. » — ADE II 02 l.757
+> « Les ogres ne pratiquent pas la magie de la même manière que les autres Races. Bien qu'ils canalisent les mêmes Vents de Magie qui alimentent tous les sorts, ils le font d'une manière très particulière. Les ogres peuvent uniquement apprendre les Domaines de la Gueule, des Cieux, de la Mort et de la Bête. La Gueule comprend ces aspects de la nature et les accorde à ses adeptes les plus dévoués. La seule exception concerne les Ventres-Feu, qui tirent leurs pouvoirs de la Bouche de Feu, une autre divinité ogre. Les ogres peuvent lancer les sorts d'Arcane qui figurent à la page 242 de **WFJDR**, comme n'importe quel autre Sorcier. » — ADE II 02 l.754
 
-> « Bien que de nature arcanique, la magie des ogres est inextricablement liée à leur croyance. Certains ogres, appelés Ventres-Feu, rendent hommage à un grand dieu du feu volcanique connu sous le nom de la Bouche de Feu. À travers de terribles épreuves, ils parviennent à focaliser l'*Aqshy*, le Vent rouge du Feu, dans leurs entrailles. Si vous souhaitez incarner un Ventre-Feu, il vous suffit de modifier la Carrière Sorcier et de choisir le Talent Magie des Arcanes (Feu), moyennant quelques modifications. » — ADE II 02 l.761
+> « Bien que de nature arcanique, la magie des ogres est inextricablement liée à leur croyance. Certains ogres, appelés Ventres-Feu, rendent hommage à un grand dieu du feu volcanique connu sous le nom de la Bouche de Feu. À travers de terribles épreuves, ils parviennent à focaliser l'*Aqshy*, le Vent rouge du Feu, dans leurs entrailles. Si vous souhaitez incarner un Ventre-Feu, il vous suffit de modifier la Carrière Sorcier et de choisir le Talent Magie des Arcanes (Feu), moyennant quelques modifications. » — ADE II 02 l.758
 
-> « Attention : ces ingrédients ne sont pas pris en compte dans la réduction du risque d'Incantation Imparfaite (**WFJDR** p. 236). Pour obtenir ces avantages, le lanceur de sorts doit utiliser un morceau de viande plus exotique. Les sorts peuvent faire appel à des ingrédients, comme la bile de troll ou la moelle de rhinox. L'ogre doit les acquérir lui-même ou les acheter pour le coût de 1 pistole par NI du sort en question. Si un lanceur de sorts ogre n'a pas d'ingrédient approprié à portée de main, il perd 1 Blessure pour chaque NI du sort qu'il lance. » — ADE II 02 l.769
+> « Attention : ces ingrédients ne sont pas pris en compte dans la réduction du risque d'Incantation Imparfaite (**WFJDR** p. 236). Pour obtenir ces avantages, le lanceur de sorts doit utiliser un morceau de viande plus exotique. Les sorts peuvent faire appel à des ingrédients, comme la bile de troll ou la moelle de rhinox. L'ogre doit les acquérir lui-même ou les acheter pour le coût de 1 pistole par NI du sort en question. Si un lanceur de sorts ogre n'a pas d'ingrédient approprié à portée de main, il perd 1 Blessure pour chaque NI du sort qu'il lance. » — ADE II 02 l.766
 
-> « Enfin, les ogres peuvent apprendre la Compétence Langue (Magick) si elle est disponible pour leur Carrière. Ils peuvent l'utiliser pour les Tests d'Incantation, comme tout autre lanceur de sorts. Cependant, la magie des ogres est bien plus instinctive qu'intellectuelle (après tout, ils font appel à leurs entrailles même dans ces moments-là). Les lanceurs de sorts ogres utilisent l'Endurance au lieu de l'Intelligence pour leur Compétence Langue (Magick). » — ADE II 02 l.771
+> « Enfin, les ogres peuvent apprendre la Compétence Langue (Magick) si elle est disponible pour leur Carrière. Ils peuvent l'utiliser pour les Tests d'Incantation, comme tout autre lanceur de sorts. Cependant, la magie des ogres est bien plus instinctive qu'intellectuelle (après tout, ils font appel à leurs entrailles même dans ces moments-là). Les lanceurs de sorts ogres utilisent l'Endurance au lieu de l'Intelligence pour leur Compétence Langue (Magick). » — ADE II 02 l.768
 
-> « Parfois appelé Gastromancie ou simplement Magie des Entrailles, le Domaine de la Gueule n'est disponible que pour les ogres (voir la Carrière Boucher ogre p. 37). Cette magie met en avant une faim intense, des festins sanglants et une énergie effrénée. Chaque fois qu'un boucher ogre réussit à lancer un sort du Domaine de la Gueule, l'offrande qu'il consomme peut lui permettre de restaurer sa propre santé. Lancez 1d10. Si le résultat est un 10, ou s'il est égal ou supérieur au NI du sort lancé, sans modification de Focalisation et sans utiliser un Grimoire, le Boucher récupère un nombre de Blessures égal au NI non modifié du sort. » — ADE II 02 l.776
+> « Parfois appelé Gastromancie ou simplement Magie des Entrailles, le Domaine de la Gueule n'est disponible que pour les ogres (voir la Carrière Boucher ogre p. 37). Cette magie met en avant une faim intense, des festins sanglants et une énergie effrénée. Chaque fois qu'un boucher ogre réussit à lancer un sort du Domaine de la Gueule, l'offrande qu'il consomme peut lui permettre de restaurer sa propre santé. Lancez 1d10. Si le résultat est un 10, ou s'il est égal ou supérieur au NI du sort lancé, sans modification de Focalisation et sans utiliser un Grimoire, le Boucher récupère un nombre de Blessures égal au NI non modifié du sort. » — ADE II 02 l.773
 
 > « Whenever an Ogre Butcher successfully casts a spell from the Lore of The Great Maw, the offering they consume may restore their health. Roll 1d10. If the result is a 10, or if it is equal to or higher than the CN of the spell being cast, the Butcher recovers Wounds equal to the CN. » — TT 09 l.232
 

@@ -115,11 +115,13 @@ export function advanceTurn(get: Get, set: SetFn) {
   if (!horsDuTour && (prevActive?.riderId || prevActive?.mountable) && battle.acted) prendreLActionDeLaMonture(prevActive); // AA 09 l.27
   if (prevActive?.chargedThisTurn) prevActive.chargedThisTurn = false;
   if (prevActive?.chargeAvecAvantage) prevActive.chargeAvecAvantage = false;
+  if (prevActive) delete prevActive.elanDeCharge;
   if (prevActive?.approcheEprouvee) prevActive.approcheEprouvee = undefined;
   if (prevActive?.freeAttacksThisTurn) prevActive.freeAttacksThisTurn = undefined; // `Combatant.freeAttacksThisTurn`
   remettreLesAttaquesAchetees(battle.combatants, get().catalogue);
   if (prevActive?.pendingFreeAttacks) prevActive.pendingFreeAttacks = undefined; // la file des gratuites de créature se pose une fois par tour
   if (horsDuTour) return cloreLActionImmediate(get, set);
+  if (prevActive?.sansGainDElan) prevActive.sansGainDElan = undefined;
   if (prevActive) ecoulerLeTour(get, set, prevActive.id, 'fin');
   if (prevActive) finirLaMarche(get, set, prevActive);
   fireTurnEndTriggers(get, set, prevActive); // effets de bord « fin de tour » authorés (inerte sans donnée)
@@ -137,7 +139,7 @@ export function advanceTurn(get: Get, set: SetFn) {
 
 /** Ouvre la prochaine Action jouée hors du tour (`BattleState.actionsImmediates`), avant que le tour avance : ceux qu'un effet
  *  en dote entrent dans la file et le perdent, puis le premier par Initiative prend la main, sans Mouvement ni déclencheur de
- *  tour. File vide : le tour revient à celui après qui il reprend, et rend `false`. VDM 04 l.349 ; VDM 09 l.501 */
+ *  tour. File vide : le tour revient à celui après qui il reprend, et rend `false`. VDM 04 l.349 ; VDM 09 l.500 */
 function ouvrirLActionImmediate(get: Get, set: SetFn): boolean {
   const { battle, scene, catalogue } = get();
   if (!battle || battle.over) return false;
@@ -166,7 +168,7 @@ function ouvrirLActionImmediate(get: Get, set: SetFn): boolean {
 }
 
 /** L'Action hors du tour est jouée : le mourant qui l'a prise meurt, puis la suivante s'ouvre, ou le tour avance.
- *  VDM 04 l.349 ; VDM 09 l.501 */
+ *  VDM 04 l.349 ; VDM 09 l.500 */
 function cloreLActionImmediate(get: Get, set: SetFn): void {
   const { battle, catalogue } = get();
   const immediates = garanti(battle?.actionsImmediates, undefined, 'Action hors du tour en cours');
@@ -425,8 +427,8 @@ export function enterRoundStartPause(get: Get, set: SetFn): void {
 }
 
 /** Lance le Round que la pause tenait : la pause se ferme et toute visée Tir rapide armée retombe, puis les tirs
- *  d'interruption, et `ouvrirLeRound` au bout de leur boucle (LDB 11 l.97-103). Rien ne suit ici : un tir qui tient la
- *  main emporte la boucle dans sa suite (`enchainement: 'tirRapide'`). Corps de `fenetreValider('debutDuRound')`, joué
+ *  d'interruption, et `ouvrirLeRound` au bout de leur boucle (LDB 11 l.97-103). Rien ne suit ici : la
+ *  boucle qu'un tir suspend reprend au combat (`reprendreLesTirsRapides`). Corps de `fenetreValider('debutDuRound')`, joué
  *  aussi par l'enchaînement des Rounds sans pause. */
 export function lancerLeRound(get: Get, set: SetFn): void {
   set({ pendingRoundStart: null, preemptAiming: null });

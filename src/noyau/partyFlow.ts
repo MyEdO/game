@@ -171,7 +171,7 @@ import {
 } from '../engine/grimoire';
 import { choixDeSorts, cleDeLaListe } from '../engine/sortsDuPnj';
 import { corruptionThresholdExceeded, recoitLaCorruption } from '../engine/corruption';
-import { destineeDe, talentDeDestinee } from '../engine/acquisitionTalents';
+import { talentDeDestinee } from '../engine/acquisitionTalents';
 import { ambitionsDeLaPartie, objetDuNarratif } from './monde/resolveursDuNarratif';
 import {
   careerLabelFor,
@@ -1258,12 +1258,12 @@ export function designerLObjet(get: Get, set: Set, uid: string, designe: string)
   get().ecrireAuJournal(entreeDeFait(hero, { genre: 'designation', cible: hero.id, camp: campOf(hero), valeur: 0, designe: auDomaine ? { quoi: 'domaine', objet: objetTenu(it), domaine: { id: designe } } : { quoi: 'composant', objet: objetTenu(it), sort: { id: designe } } }));
 }
 
-/** Les doses de poison que porte `hero` et que son objet `solvant` peut recevoir. ZI 13 l.549 */
+/** Les doses de poison que porte `hero` et que son objet `solvant` peut recevoir. ZI 13 l.547 */
 export const dosesAVerser = (hero: Combatant, solvant: ItemInstance, resolveTrapping: TrappingResolver): ItemInstance[] =>
   (hero.items ?? []).filter((i) => i.uid !== solvant.uid && !i.destroyed && estUnPoison(ficheDObjetPorte(i, resolveTrapping)));
 
 /** Pourquoi `hero` ne peut pas verser une dose dans son objet `solvant`, ou, `doseUid` nommée, pourquoi pas celle-là.
- *  ZI 13 l.549-551 */
+ *  ZI 13 l.547-549 */
 export function refusDeVerser(hero: Combatant, solvant: ItemInstance, doseUid: string | undefined, resolveTrapping: TrappingResolver): RaisonDuRefus | null {
   const horsDEtat = refusHorsDEtatDAgir(hero);
   if (horsDEtat) return horsDEtat;
@@ -1274,7 +1274,7 @@ export function refusDeVerser(hero: Combatant, solvant: ItemInstance, doseUid: s
 }
 
 /** Le héros qui porte le solvant `uid` y verse une dose de son poison `doseUid` : le solvant devient l'antidote de ce
- *  poison (`ItemInstance.spec`), la dose et le solvant nu partent. ZI 13 l.549 */
+ *  poison (`ItemInstance.spec`), la dose et le solvant nu partent. ZI 13 l.547 */
 export function verserLaDose(get: Get, set: Set, uid: string, doseUid: string): void {
   if (refuseSi(get, set, refusDInventaire)) return;
   const heroId = herosPorteur(get, set, uid);
@@ -1343,7 +1343,7 @@ function refusDuHerosDeLaDestinee(heros: Combatant | undefined, cat: Catalogue):
 }
 
 function refusDeProposerLaDestinee(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string, heros: Combatant | undefined): RaisonDuRefus | null {
-  const prediction = heros && destineeDe(heros, catalogueDu(s));
+  const prediction = heros?.destinee;
   return refusDuBackground(s) ?? refusDuHerosDeLaDestinee(heros, catalogueDu(s))
     ?? (seatOwns(s, decidingSeat(s), heroId) ? null : { motif: 'heroOfAnotherSeat' })
     ?? (prediction ? { motif: prediction.nature === 'proposee' ? 'predictionEnAttente' : 'destineeFixee' } : null);
@@ -1367,7 +1367,7 @@ export interface GestesDeLaDestinee {
 export function gestesDeLaDestinee(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string): GestesDeLaDestinee | null {
   const heros = placeDuHeros(s, heroId)?.heros;
   if (!heros || heros.dead || !talentDeDestinee(heros, catalogueDu(s))) return null;
-  const prediction = destineeDe(heros, catalogueDu(s));
+  const prediction = heros.destinee;
   const refus = prediction === undefined ? refusDeProposerLaDestinee(s, heroId, heros) : null;
   const decision = (texte: string, accord: boolean): GesteFermable => ({
     geste: { verbe: 'fixerLaDestinee', args: [heroId, texte, accord] },
@@ -2030,13 +2030,19 @@ export function releaseHeroSeats<S extends Scene | null>(scene: S): S {
  *  restent SUR LUI (il quitte le groupe avec son bien, aucun héritier vivant à défausser dessus). */
 export function renvoyerLeHeros(get: Get, set: Set, heroId: string): void {
   if (compositionRefusee(get, set, refusDeRenvoyer(get(), heroId))) return;
+  const parti = quitterEnRendant(get, set, heroId);
+  if (parti) subirLesConges(get, set, [parti.place], parti.compagnie);
+}
+
+/** Le héros `heroId` quitte sa compagnie et lui laisse ce qu'il portait pour elle (`patchDuRenvoi`) ; rend sa place d'avant, `null` sans place. */
+function quitterEnRendant(get: Get, set: Set, heroId: string): { place: PlaceDuHeros; compagnie: IdDeCompagnie } | null {
   remettreLesBiens(get, set, [heroId]);
   const s = get();
   const place = placeDuHeros(s, heroId);
-  if (!place) return;
+  if (!place) return null;
   const compagnie = compagnieDeLaPlace(s, place);
   set(patchDuRenvoi(s, s.forgerUnId, [place], compagnie));
-  subirLesConges(get, set, [place], compagnie);
+  return { place, compagnie };
 }
 
 /** Ce que le renvoi des membres à gages de `places` vaut au premier vivant de la compagnie `compagnie` qui les employait
@@ -2165,10 +2171,11 @@ export function perdreUnAllie(get: Get, set: Set, heroId: string, choisi?: strin
   return [];
 }
 
-/** Le membre à gages `h` quitte la partie pour `cause` (`laisserPartirLeHeros`) ; rend l'entrée du journal qui le dit.
- *  LDB 75 l.5 ; AA 09 l.461, l.465 */
+/** Le membre à gages `h` quitte la partie pour `cause` et laisse à sa compagnie ce qu'il portait pour elle (`quitterEnRendant`), sauf l'escroc, qui
+ *  l'emporte (`laisserPartirLeHeros`) ; rend l'entrée du journal qui le dit. LDB 75 l.5 ; AA 09 l.461, l.465 ; MyEdO/game#7976 */
 export function laisserPartirLeSalarie(get: Get, set: Set, h: Combatant, cause: CauseDuDepart): EntreeDuJournal {
-  laisserPartirLeHeros(get, set, h.id);
+  if (cause === 'escroc') laisserPartirLeHeros(get, set, h.id);
+  else quitterEnRendant(get, set, h.id);
   return entreeDeFait(h, faitDeGages(h, 0, cause));
 }
 

@@ -221,7 +221,7 @@ function refusDuGesteDeJet(verbe: RollVerb, flux: unknown, pid: unknown): Raison
 }
 
 /** Joue `corps`, qui clôt la fenêtre de `h`, puis l'issue des Tests qu'elle portait (`issuesDesTests`) ; une fenêtre
- *  qui porte encore ses jets les garde pour sa prochaine clôture. MSRC 16 l.152 ; LDB 17 l.81 */
+ *  qui porte encore ses jets les garde pour sa prochaine clôture. MSRC 16 l.146 ; LDB 17 l.81 */
 export function cloreLesJets(h: RollFlowHandlers, get: Get, set: Set, corps: () => void): void {
   const issues = h.issuesDesTests(get);
   const avant = comptePorteursDeSuite(get());

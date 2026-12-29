@@ -4,7 +4,7 @@
 
 The following provides two lists of eight Spells for spellcasters not yet absorbed into the Colleges of Magic, who are almost always on the lookout for witch hunters and Sigmarites.
 
-# **Lore of Hedgecraft**
+## **Lore of Hedgecraft**
 
 **Lore Attribute:** The Hedgefolk believe their lore is a gift from the gods, referring to their spellcasters as the blessed few. Due to their ancient traditions and ingrained belief, their Spells cannot be cast without ingredients, which are an integral part of their spellcasting process.
 
@@ -12,13 +12,13 @@ Fortunately, the ingredients they use are easily found and prepared on the fring
 
 **Ingredients:** Hedgefolk use easily sourced local materials prepared to exacting standards using special tools. So, ingredients may include things such as the wings of a dragonfly killed with a silver pin, rods of poplar polished with beeswax on Sonnstill, or bones buried beneath a hedgerow for a winter's month.
 
-#### **Goodwill**
+### **Goodwill**
 
 **CN:** 0 **Range:** You **Target:** AoE (Fellowship Bonus yards) **Duration:** Willpower Bonus minutes
 
 You create an atmosphere conducive to friendliness and good spirits. All Fellowship Tests within the Area of Effect receive +1 SL, and *Animosity* and *Hatred* Psychologies have no effect.
 
-# **Halétha's Joy**
+### **Halétha's Joy**
 
 **CN:** 0 **Range:** Touch
 
@@ -26,7 +26,7 @@ You create an atmosphere conducive to friendliness and good spirits. All Fellows
 
 You plead with a god of fertility to bless the target. While the Spell is active, if biologically possible, they will conceive a child. The Spell ends when used.
 
-#### <span id="page-255-0" data-folio="256"></span>**Mirkride**
+### <span id="page-255-0" data-folio="256"></span>**Mirkride**
 
 **CN:** 0 **Range:** You
 
@@ -38,7 +38,7 @@ If you take any *Magical* damage, it instead immediately ends the Spell. You can
 
 At the end of the Spell, you are pulled suddenly back to your body. If your body is killed while you are walking the Hedge, your spirit will wander aimlessly for eternity.
 
-#### **Nepenthe**
+### **Nepenthe**
 
 **CN:** 0 **Range:** Touch
 
@@ -46,7 +46,7 @@ At the end of the Spell, you are pulled suddenly back to your body. If your body
 
 As you chant your incantations over a cup, a thick mist issues from your mouth and coalesces as a thick, silver liquid. A character who drinks it within the duration may choose to completely forget one individual, permanently.
 
-#### **Nostrum**
+### **Nostrum**
 
 **CN:** 0 **Range:** Touch
 
@@ -54,7 +54,7 @@ As you chant your incantations over a cup, a thick mist issues from your mouth a
 
 You incant a spell over a prepared draught, imbuing it with magical power. If drunk while the Spell is active, the drinker immediately heals Dexterity Bonus Wounds and is cured of one disease of the GM's choice. For every +2 SL, you may cure an extra disease.
 
-# **Part the Branches**
+### **Part the Branches**
 
 **CN:** 0 **Range:** You
 
@@ -62,7 +62,7 @@ You incant a spell over a prepared draught, imbuing it with magical power. If dr
 
 Your pupils dilate as you complete your incantation, allowing you to see into the spirit world. This allows you to see all invisible creatures.
 
-# **Protective Charm**
+### **Protective Charm**
 
 **CN:** 0 **Range:** Touch
 
@@ -70,19 +70,19 @@ Your pupils dilate as you complete your incantation, allowing you to see into th
 
 You imbue a charm, such as a small piece of jewellery or pocket-sized trinket, with a spell of protection. Those bearing the charm gain +2 SL to resist magical effects and Corruption.
 
-# **Shepherd's Eye**
+### **Shepherd's Eye**
 
 **CN:** 0 **Range:** Special **Target:** Special **Duration:** Instant
 
 This spell is most often used to find lost livestock, but is easily put to other uses. You grab a bit of organic matter belonging to a single creature — wool, blood, a piece of their leavings — and add it to a bowl of water. After scrying into the bowl for 10 - IB minutes, secret symbols appear to your sight: the GM will describe the creature's location. If you are familiar with the location, you know where they are.
 
-# **Lore of Witchcraft**
+## **Lore of Witchcraft**
 
 Ingredients for Witchcraft only reduce Miscast level if you roll 01–40 on a Miscast table (keep the roll if moving down to a new table). They are, however, cheap and readily available: herbs and body parts of small animals for the most part. Ingredients cost a Spell's CN in brass pennies to purchase. Alternatively, you may spend 2 hours foraging with an **Average (+2 SL) Lore (Herbs)**, **Outdoor Survival**, or **Set Trap** Test: a success produces 1 + SL ingredients. The Lore of Witchcraft may be used with Channelling (*Dhar*) or Channelling (Magick).
 
 **Ingredients:** Witches use a medley of common herbs and a horrific mixture of animal body parts, often harvested when a creature is still alive. It is not uncommon to find them clutching lizard eyes, dog toes, donkey gizzard, or much, much worse in their bloody hands as they cast their foul magics.
 
-# **Blight**
+### **Blight**
 
 **CN:** 14 **Range:** Willpower Bonus yards
 
@@ -95,7 +95,7 @@ You cause an area to become blighted or desolate. For example you may target eit
 - Any crops currently planted in a blighted field rot overnight.
 - A blighted animal sickens. The afflicted beast no longer produces anything (cows produce no milk, coats and hides grow mangy and unusable) and will die in 24 - SL days.
 
-# <span id="page-256-0" data-folio="257"></span>**Creeping Menace**
+### <span id="page-256-0" data-folio="257"></span>**Creeping Menace**
 
 **CN:** 6 **Range:** Willpower yards
 
@@ -103,7 +103,7 @@ You cause an area to become blighted or desolate. For example you may target eit
 
 You summon a swarm of creeping, slithering creatures to harass your foes. Each target affected is immediately Engaged by a swarm of Giant Rats, Giant Spiders, or similar (your choice of one creature type). Use the standard profiles for the relevant creature type, adding the *Swarm* Trait. For your Action, you may make a **Challenging (+0 SL) Charm Animal** Test to direct one or more swarms to attack a different target. When the Spell ends, any remaining swarms disappear into the shadows.
 
-# **Curse of Crippling Pain**
+### **Curse of Crippling Pain**
 
 **CN:** 10 **Range:** Willpower yards
 
@@ -117,19 +117,17 @@ Stabbing a crude representation of your target — a doll or puppet — you infl
 
 *Fatigued* and *Stunned* last for the duration. You may stab the doll again to affect an additional, unaffected Location by using an Action to take an **Average (+2 SL) Channelling** Test.
 
-# **Curse of Ill Fortune**
+### **Curse of Ill Fortune**
 
 **CN:** 8 **Target:** 1
 
-**Range:** Willpower yards *or* Willpower
-
-Bonus miles (with ingredient)
+**Range:** Willpower yards *or* Willpower Bonus miles (with ingredient)
 
 **Duration:** Willpower Bonus minutes *or* days (with ingredient)
 
 The target suffers bad luck. Laces snap, chairs break, and other minor narrative effects inconvenience them. They suffer -1 SL to all Tests and cannot spend Fortune. If they have no Fortune, they reroll all Test rolls of 01–05. This Spell's ingredient, something belonging to the target (such as a personal possession or strand of hair), lets you ignore line of sight.
 
-# **Glamour**
+### **Glamour**
 
 **CN:** 4 **Range:** Touch
 
@@ -137,7 +135,7 @@ The target suffers bad luck. Laces snap, chairs break, and other minor narrative
 
 You alter the target's appearance to look however old you wish, within the normal range of adulthood.
 
-# **Haunting Horror**
+### **Haunting Horror**
 
 **CN:** 8 **Range:** Touch
 
@@ -145,13 +143,13 @@ You alter the target's appearance to look however old you wish, within the norma
 
 You target a single location, such as a house or clearing, and inflict haunting dreams and waking nightmares on any who enter there. Those entering while the Spell is active are unnerved by eerie sensations, flitting shadows, and whispered voices lurking on the threshold of hearing. Unless they are witches or their familiars, they gain +1 *Fatigued* Condition. Then, unless they pass a **Challenging (+0 SL) Psychology** Test, they gain another *Fatigued* Condition and a *Broken* Condition, both of which are only removed upon leaving the location.
 
-# **Make Hale**
+### **Make Hale**
 
 **CN:** 4 **Range:** Touch **Target:** 1 **Duration:** Instant
 
 Your hands glow with a soothing, pale yellow light and the target relaxes. They heal WPB Wounds and lose 1 *Fatigued* and 1 *Stunned*. With +3 SL, you may change Range to Willpower Bonus yards, causing streams of light to leap from your fingers and twist through the air.
 
-# **The Evil Eye**
+### **The Evil Eye**
 
 **CN:** 6 **Range:** 10 yards (maximum) **Target:** 1 (maximum) **Duration:** Instant
 

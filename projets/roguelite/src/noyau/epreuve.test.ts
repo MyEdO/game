@@ -2,7 +2,7 @@ import { catalogueDuProcessus } from '../../../../src/data/catalogueDuProcessus'
 import { describe, expect, it } from 'vitest';
 import { voiesTentables, combattreEnAuto, JEU_DU_ROGUELITE, type Epreuve, type IssueDEpreuve } from './index';
 import { composerLeJeu } from '../../../../src/hote/catalogue';
-import { jouerLEpreuve } from '../../recette/noyau.testkit';
+import { jouerLEpreuve } from '../noyau.testkit';
 import { EPREUVES } from '../jeu';
 import { groupeDeTrois as groupe } from '../jeu/groupe.testkit';
 import { COND, hasCondition, poserLEtat } from '../../../../src/engine/conditions';

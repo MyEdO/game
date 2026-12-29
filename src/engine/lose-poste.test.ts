@@ -39,11 +39,11 @@ const cat = catalogueDeTest({
 const poste = (id: string, i: number, crewIds: string[] = []): ShipPoste => ({ ...hydratePoste({ engin: { id } }, `p${i}`, cat), side: 'tribord', crewIds });
 
 /**
- * « Canon perdu » (MDG 13 l.765) : une pièce passe par-dessus bord. Mécanisé par l'op GÉNÉRIQUE
+ * « Canon perdu » (MDG 13 l.763) : une pièce passe par-dessus bord. Mécanisé par l'op GÉNÉRIQUE
  * `removeShipPoste` (authoré en DONNÉE — `ops` du Critique dans `critiques-de-coque.json`), aucun flag/branche
  * en dur. Le `target` est la coque ; l'équipage vient de `ctx.crew` (pour démanciper le chef).
  */
-describe('op removeShipPoste — Canon perdu (MDG 13 l.765)', () => {
+describe('op removeShipPoste — Canon perdu (MDG 13 l.763)', () => {
   const setup = () => {
     const p = poste('pierrier-de-fixture', 1, ['chef']);
     const hull = combattantDeTest({ id: 'hull', label: 'Cogue', postes: [p] });
@@ -78,7 +78,7 @@ describe('op removeShipPoste — Canon perdu (MDG 13 l.765)', () => {
     expect(hull.postes).toHaveLength(0);
   });
 
-  // MDG 13 l.765 : la première famille portée (canons, à défaut pierriers), tirée parmi ses seuls postes.
+  // MDG 13 l.763 : la première famille portée (canons, à défaut pierriers), tirée parmi ses seuls postes.
   it('la pièce perdue est tirée dans la première famille que la coque porte ; sans aucune, rien n’est perdu', () => {
     const perdue = (ids: string[], de: number) => {
       const hull = combattantDeTest({ id: 'hull', label: 'Cogue', postes: ids.map((id, i) => poste(id, i)) });
@@ -125,11 +125,11 @@ const detachTest: ShipCrewHit = {
 const echardes: ShipCrewHit = { crewTarget: { stations: ['avirons'] }, ops: [{ op: 'wounds', amount: 5, ignoreTB: false, ignoreAP: false }] };
 
 /**
- * « Canon détaché » (MDG 13 l.763-764) : `applyCrewHit` DÉSIGNE l'équipage du poste et REND le nœud
+ * « Canon détaché » (MDG 13 l.761-762) : `applyCrewHit` DÉSIGNE l'équipage du poste et REND le nœud
  * `test` de la rangée — il ne le ROULE pas (#1657 B3-2, la porte canonique décide de la surface).
  * Le canon RESTE à bord (≠ « Canon perdu »). Aucune valeur (12 / Athlétisme) en dur.
  */
-describe('applyCrewHit — Canon détaché (data-driven, MDG 13 l.763-764)', () => {
+describe('applyCrewHit — Canon détaché (data-driven, MDG 13 l.761-762)', () => {
   const hullWith = (crewIds: string[]) => {
     return { hull: combattantDeTest({ id: 'hull', postes: [poste('canon-de-fixture', 1, crewIds)] }) };
   };
@@ -144,7 +144,7 @@ describe('applyCrewHit — Canon détaché (data-driven, MDG 13 l.763-764)', () 
     expect(m1.wounds.current).toBe(13);
   });
 
-  it('le poste touché est celui que le dé désigne parmi les seuls canons (MDG 13 l.763)', () => {
+  it('le poste touché est celui que le dé désigne parmi les seuls canons (MDG 13 l.761)', () => {
     const hull = combattantDeTest({ id: 'hull', postes: [poste('pierrier-de-fixture', 0, ['pierrier']), poste('canon-de-fixture', 1, ['m1']), poste('canon-de-fixture', 2, ['m2'])] });
     const crew = ['pierrier', 'm1', 'm2'].map((id) => sailor(id));
     const vises = (de: number | undefined) => applyCrewHit(hull, crew, detachTest, de === undefined ? undefined : new Map([['equipage.poste', de]]), cat).victims;
@@ -153,7 +153,7 @@ describe('applyCrewHit — Canon détaché (data-driven, MDG 13 l.763-764)', () 
     expect(() => vises(undefined), 'deux canons sans dé : anomalie nommée').toThrow('dé du poste touché');
   });
 
-  it('sans canon, personne n’est touché, même aux autres pièces (MDG 13 l.763)', () => {
+  it('sans canon, personne n’est touché, même aux autres pièces (MDG 13 l.761)', () => {
     const hull = combattantDeTest({ id: 'hull', postes: [poste('pierrier-de-fixture', 0, ['m1']), poste('baliste-de-fixture', 1, ['m2'])] });
     expect(applyCrewHit(hull, [sailor('m1'), sailor('m2')], detachTest, undefined, cat).victims).toEqual([]);
   });

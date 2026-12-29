@@ -170,7 +170,7 @@ describe('checkBattleOver — un camp sans personne en action est vaincu, quel q
     expect(banc.getState().battle!.over).toBe('victoire');
   });
 
-  it('l’équipage d’une coque fuit en déroute : la coque est prise dans la même passe → victoire (MDG 13 l.420 ; MSRC 14 l.163-165)', () => {
+  it('l’équipage d’une coque fuit en déroute : la coque est prise dans la même passe → victoire (MDG 13 l.419 ; MSRC 14 l.163-165)', () => {
     banc = ouvrirLeBanc({ catalogue: catalogueAvec(vehicules, catalogueDuBanc({ 'deroute-seuil-fuite': 50 }).composition) });
     startFixtureCombat();
     const coque = poser(porteurs[0][1], 'coque-en-deroute', 'ennemi');
@@ -184,7 +184,7 @@ describe('checkBattleOver — un camp sans personne en action est vaincu, quel q
     expect(banc.getState().battle!.over).toBe('victoire');
   });
 
-  describe('woundsThreshold sur une coque à équipage (MDG 15 l.138)', () => {
+  describe('woundsThreshold sur une coque à équipage (MDG 15 l.137)', () => {
     const coqueEquipee = (): Combatant => {
       startFixtureCombat();
       const coque = poser(porteurs[0][1], 'coque-cible', 'ennemi');

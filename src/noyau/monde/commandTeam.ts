@@ -13,7 +13,12 @@ import { campOf } from '../../engine/relations';
 import { combatValue, type ModLine } from '../../engine/combat';
 import { RULE_REF } from '../../engine/ruleRefs';
 import { hasCommandTeam } from '../../engine/combatFeatures/dispatch';
-import { effetActif, isOutOfAction, stacks } from '../../engine/conditions';
+import {
+  cibleDuTesteur,
+  isOutOfAction,
+  stacks,
+  effetActif,
+} from '../../engine/conditions';
 import { opSansObjet } from '../../engine/ops/sansObjet';
 import { isInanimate } from '../../engine/structures';
 import { rule } from '../../engine/policy';
@@ -24,7 +29,9 @@ import { opsDuPorteur } from '../../engine/trauma';
 import { effectiveTalents } from '../../engine/talentsPossedes';
 import { skillBaseValue, type SujetContextualise, type TestDesigne } from '../../engine/skills';
 import { maxBy } from '../../engine/pick';
-import type { Combatant, Difficulty, LigneDeDR, Weapon } from '../../engine/types';
+import { getTestPolicy } from '../../engine/testPolicy';
+import { probabiliteDeReussite } from '../../engine/tests';
+import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty, type LigneDeDR, type Weapon } from '../../engine/types';
 import type { BattleState } from '../etat';
 import { sourcesEnVue } from './porteurs';
 import { cibleDegagee, makeLosMemo, pointDeVueDe, type VoileDeVue } from './lineOfSight';
@@ -64,13 +71,19 @@ export function servesTeamWeapon(c: Combatant): boolean {
 export function alliesAPorteeDeVoix(scene: Scene | null, chef: Combatant, combatants: readonly Combatant[]): Combatant[] {
   if (!chef.pos) return [];
   const { voit, oeil } = scene && effetActif(chef, 'ordre-a-vue') ? { voit: makeLosMemo(scene).clear, oeil: pointDeVueDe(chef, chef.pos) } : {};
-  if (!voit && sansVoix(chef, catalogueDuProcessus())) return []; // ZI 13 l.906
+  if (!voit && sansVoix(chef, catalogueDuProcessus())) return []; // ZI 13 l.904
   const atteint = (c: Combatant): boolean => (scene && voit && oeil ? !!c.pos && cibleDegagee(scene, oeil, c, voit) : withinVoice(scene, chef, c));
   return combatants.filter((c) => c.id !== chef.id && campOf(c) === campOf(chef) && !isInanimate(c) && !isOutOfAction(c) && atteint(c));
 }
 
 /** Le bonus de l'encouragement aux Tests de Psychologie. LDB 09 l.124 */
 export const BONUS_DE_LENCOURAGEMENT = 10;
+
+/** La chance de plus que l'encouragement donne à `c` au Test de Calme. */
+export function gainAuCalme(c: Combatant, cat: Catalogue): number {
+  const chance = (points: number): number => probabiliteDeReussite(cibleDuTesteur(c, { skill: { id: 'calme' } }, DIFFICULTE_PAR_DEFAUT, cat, { points }), getTestPolicy(cat), cat);
+  return chance(BONUS_DE_LENCOURAGEMENT) - chance(0);
+}
 
 /** Les alliés à portée de voix de `chef` à qui le retrait de l'État `etat` ôte un État (`opSansObjet`), le plus proche en
  *  tête, que `chef` peut encourager s'il ne le porte pas : SOURCE UNIQUE du verbe et de l'IA. CRB 037 l.27 ; EER 084 l.77-85. PURE. */

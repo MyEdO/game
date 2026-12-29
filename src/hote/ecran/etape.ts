@@ -3,7 +3,6 @@ import {
   conditionLabel,
   formatMoney,
   fromBrass,
-  libelleDuStatut,
   faitsDeLEtape,
   tonDuFait,
   expositionEnJeu,
@@ -16,15 +15,14 @@ import {
   porteurEnVue,
   humanizeLevee,
   opRow,
-  libelleDeLUnite,
 } from '../../noyau/index';
 import type { Catalogue, EtapeDeConvalescence, FaitApplique, EntreeDuJournal, Jeu } from '../../noyau/index';
 import { avecSigne } from '../../lib/avecSigne';
 import { listeEt, pluriel, t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
+import { libelleDeLaSource } from '../desAuJournal';
 import {
   RESERVES,
-  libelleDeLaSource,
   libelleDeLObjetPossede,
   libelleDuTraumatisme,
   texteAuSiege,
@@ -35,7 +33,7 @@ import {
   texteDesSoupcons,
   tonDeLEntree,
 } from '../journal';
-import { ligne, puce, entite } from '../elements';
+import { ligne, puce, puceDElan, puceDeStatut, entite } from '../elements';
 import type { Element, Puce, Ton } from '../elements';
 import { LIBELLE_DE_PRIVATION } from './finDuCombat';
 
@@ -56,7 +54,7 @@ export function corruptionEnJeu(etat: Jeu & { readonly catalogue?: Catalogue }, 
 }
 
 /** La puce d'une désignation : l'option retenue pour l'emplacement de carrière, le composant et son Sort, la personne
- *  désignée. LDB 09 l.34-44 ; LDB 46 l.113 ; VDM 10 l.327 */
+ *  désignée. LDB 09 l.34-44 ; LDB 46 l.113 ; VDM 10 l.326 */
 function puceDeDesignation(d: Extract<FaitVisible, { genre: 'designation' }>['designe'], cle: string, ton: Ton): Puce {
   switch (d.quoi) {
     case 'creneau': return puce(cle, 'competence' in d ? refLabel('skills', d.competence) : refLabel('talents', d.talent), t('ecran.designation.creneau'), null, ton);
@@ -97,7 +95,7 @@ export function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, to
   switch (f.genre) {
     case 'localisation': return puce(`${cle}/localisation`, t('ecran.critique.localisation'), locationLabel(f.valeur, porteurParId(etat, f.cible)?.bodyShape), null, ton);
     case 'blessures': return puce(`${cle}/blessures/${i}`, t('ecran.jauge.blessures'), avecSigne(f.valeur), null, ton);
-    case 'avantage': return puce(`${cle}/avantage/${i}`, libelleDeLUnite('nom', undefined, f.unite), avecSigne(f.valeur), null, ton);
+    case 'avantage': return puceDElan(`${cle}/avantage/${i}`, f.unite, avecSigne(f.valeur), ton);
     case 'etat': return puce(`${cle}/etat/${f.id}/${i}`, conditionLabel(f.id), avecSigne(f.valeur), null, ton);
     case 'psychologie': return 'trauma' in f
       ? puce(`${cle}/psychologie/${f.trauma}/${i}`, t('rf.nightmaresLabel'), avecSigne(f.valeur), null, ton)
@@ -128,7 +126,7 @@ export function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, to
     case 'ivresse': return puce(`${cle}/ivresse/${i}`, t('ecran.ivresse'), f.valeur === -1 ? t('ecran.ivresse.dissipee', { duree: texteDeDuree(f.duree) }) : f.valeur === 0 ? t('ecran.ivresse.ivre') : avecSigne(Math.min(0, ...Object.values(f.malus))), null, ton);
     case 'corruption': return puce(`${cle}/corruption/${i}`, t('ecran.corruption'), avecSigne(f.valeur), null, ton);
     case 'argent': return puce(`${cle}/argent/${i}`, t('ecran.argent'), avecSigne(f.valeur, (v) => formatMoney(fromBrass(v))), null, ton);
-    case 'standing': return puce(`${cle}/standing/${i}`, t('ecran.standing'), libelleDuStatut(f.statut), null, ton);
+    case 'standing': return puceDeStatut(`${cle}/standing/${i}`, f.statut, t('ecran.standing'), ton);
     case 'niveauDeCarriere': return puce(`${cle}/niveauDeCarriere/${f.raison}/${i}`, t('ecran.niveauDeCarriere'), t(`ecran.niveauDeCarriere.${f.raison}`, { niveau: f.niveau }), null, ton);
     case 'trainDeVie': return puce(`${cle}/trainDeVie/${i}`, t('ecran.trainDeVie'), `−${formatMoney(fromBrass(-f.valeur))}`, null, ton);
     case 'gages': return puce(`${cle}/gages/${i}`, t('ecran.gages'), f.depart ? t('ecran.gages.depart') : formatMoney(fromBrass(f.valeur)), null, ton);
@@ -194,7 +192,7 @@ export const proseDeLaRangee = (l: EntreeDuJournal): string | null => {
   return r ? codexLookupById(r.category, r.id)?.desc ?? null : null;
 };
 
-/** La rangée de table qu'une entrée de Critique désigne ; aucune pour le marin qui encaisse à l'Équipage (MDG 13 l.584). */
+/** La rangée de table qu'une entrée de Critique désigne ; aucune pour le marin qui encaisse à l'Équipage (MDG 13 l.582). */
 export function rangeeDuCritique(l: EntreeDuJournal) {
   switch (l.sorte) {
     case 'critique': case 'critiqueDeStructure': return l.critique.rangee;

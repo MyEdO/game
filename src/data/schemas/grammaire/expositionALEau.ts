@@ -1,4 +1,4 @@
-/** LE DÉCLENCHEUR D'UN MODIFICATEUR D'EXPOSITION À L'EAU (`water-exposure.json › modificateurs[].auto`). MSRC 16 l.11-63 */
+/** LE DÉCLENCHEUR D'UN MODIFICATEUR D'EXPOSITION À L'EAU (`water-exposure.json › modificateurs[].auto`). MSRC 16 l.11-57 */
 import { z } from 'zod';
 import { metaDesChamps, nommerChamps } from './meta';
 import { structureDuDomaine } from './interne/domaine';

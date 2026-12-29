@@ -74,7 +74,7 @@ import { artilleryMisfireDie } from '../../../data/schemas/catalogue/artilleryMi
 
 
 /** Le feu d'une coque (`tables-de-coque.json › feu`) : ce qui ne brûle pas, ce qui l'éteint sans matériel, puis, foyer par
- *  foyer, quand il prend, où il se répand et ce qu'il gâte. MDG 13 l.586-601 ; EER 014 l.68-105 */
+ *  foyer, quand il prend, où il se répand et ce qu'il gâte. MDG 13 l.584-599 ; EER 014 l.68-105 */
 function sectionDuFeu(feu: EntreeDuDataset<'tablesDeCoque'>['feu'], lieu: (ref: { id: string }) => string, cat: Catalogue): CodexSection | undefined {
   if (!feu) return undefined;
   const test = (jet: NonNullable<typeof feu.aMainsNues>) => join(testSkillLabelAuCatalogue(jet, cat), jet.difficulty && libelleDeDifficulte(jet.difficulty, coeurDeLaPartie(cat))) ?? '';
@@ -255,7 +255,7 @@ function fichesDeCritiques(
 const bandeDuCritique = ({ die }: EntreeDuDataset<'critiquesDeCoque'>, { min, max }: ShipCritEntry): string | undefined =>
   die && min !== undefined && max !== undefined ? bandeAuDe(deDeLaTableTiree({ die }), min, max) : undefined;
 
-/** La ligne « Réparation » d'une rangée de Critique de coque : son repérage, ses Tests au choix, leur DR, son lieu. MDG 13 l.692-766 */
+/** La ligne « Réparation » d'une rangée de Critique de coque : son repérage, ses Tests au choix, leur DR, son lieu. MDG 13 l.690-764 */
 function libelleDeLaReparation(reparation: NonNullable<ShipCritEntry['reparation']>, cat: Catalogue): string {
   if (typeof reparation === 'string') return tr('codex.fiche.reparation.remplacer');
   const { reperage, essais, lieu } = reparation;

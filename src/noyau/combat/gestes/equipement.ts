@@ -162,11 +162,11 @@ export function gestesDEquipement(get: Get, set: Set) {
     },
     // LDB 62 l.335, LDB 12 l.170-174, #2998
     rechargerLArme: (weaponUid?: string) => {
-      const { battle } = get();
+      const { battle, campaignNarratif, catalogue } = get();
       if (!battle || battle.over) return;
       const active = activeCombatant(battle);
       if (!active) return;
-      const recharge = rechargeDuTour(active, battle, weaponUid, get().catalogue);
+      const recharge = rechargeDuTour(objetDuNarratif(campaignNarratif, catalogue), active, battle, weaponUid, catalogue);
       if (recharge) ouvrirLaRecharge(get, set, recharge.porteur, recharge.arme);
     },
     // La munition de `weaponUid` (absent → la 1re arme à distance), deux armes à distance portant chacune la sienne :
@@ -255,7 +255,7 @@ export function gestesDEquipement(get: Get, set: Set) {
       set({ battle: { ...battle, action: null } });
       ouvrirLeSoin(get, set, voulu ?? soinOuvert(get(), healer, target, ouverture));
     },
-    // ── Contre-mesure « Asperger d'eau » (MDG 16 l.19, #497 ; VDM 10 l.314) ──
+    // ── Contre-mesure « Asperger d'eau » (MDG 16 l.19, #497 ; VDM 10 l.313) ──
 
     /** « Asperger d'eau » : Action DIRECTE (aucun jet, aucune modale) — pose `wateredThisRound` sur
      *  la cible, lui joue ses effets `onAsperge`, dépense le contenant et l'Action. `cibleId` explicite (choix

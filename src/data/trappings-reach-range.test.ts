@@ -153,7 +153,7 @@ describe('trappings — Disponibilité : les 4 classes, la marque « ND », ou r
         'mains-nues',
         // Hors table d'équipement : malepierre (LDB 45 l.113-119, ch.46 l.164-173 — le livre ne lui
         // donne ni prix ni Disponibilité nulle part), sel sacré (MDG 10 l.112-122, prose seule),
-        // carte marine (MDG 15 l.290 — produite par une Activité, sa valeur est PAR INSTANCE).
+        // carte marine (MDG 15 l.289 — produite par une Activité, sa valeur est PAR INSTANCE).
         'malepierre-brute', 'malepierre-raffinee', 'sel-sacre', 'carte-marine',
         // Artefacts magiques (VDM 12) : le chapitre ne tabule ni Prix ni Disponibilité pour eux — ni
         // pour les potions (il chiffre le COÛT DES INGRÉDIENTS d'une cuvée, pas un prix de vente), ni
@@ -215,7 +215,7 @@ describe('trappings — Prix : un montant, la marque « ND », ou rien', () => {
   });
 
   it('un prix ABSENT du livre reste absent — jamais un `{0,0,0}` qui dirait « gratuit »', () => {
-    // Prose sans table (MDG 10 l.112-122 sel sacré, MDG 15 l.290 carte marine) : rien à imprimer.
+    // Prose sans table (MDG 10 l.112-122 sel sacré, MDG 15 l.289 carte marine) : rien à imprimer.
     for (const id of ['sel-sacre', 'carte-marine']) expect(rows.find((t) => t.id === id)!.price).toBeNull();
   });
 });
@@ -229,7 +229,7 @@ describe('trappings — Prix : un montant, la marque « ND », ou rien', () => {
  * `itemFromTrappingById` — le comportement ne change pas, l'affirmation disparaît).
  */
 describe('trappings — Enc : aucune valeur inventée pour une entrée hors table', () => {
-  it('sel sacré et carte marine n’ont pas d’Enc imprimé (MDG 10 l.112-122, MDG 15 l.290)', () => {
+  it('sel sacré et carte marine n’ont pas d’Enc imprimé (MDG 10 l.112-122, MDG 15 l.289)', () => {
     for (const id of ['sel-sacre', 'carte-marine']) expect(rows.find((t) => t.id === id)!.enc).toBeNull();
   });
 

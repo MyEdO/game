@@ -111,7 +111,7 @@ it.each<[string, (banc: Banc) => void, string]>([
   const banc = lancer();
   const entrees = capterLesEntrees(banc);
   acheter(banc);
-  expect(entrees.map((e) => redigerLEntree(e))).toContainEqual(expect.stringMatching(/^Snorri \(graveur de runes\) perd \d+ PX /));
+  expect(entrees.map((e) => redigerLEntree(e))).toContainEqual(expect.stringMatching(/^Snorri \(graveur de runes\) dépense \d+ PX /));
   expect(entrees.map((e) => redigerLEntree(e)).join('\n')).toContain(` PX (${nom}).`);
 });
 

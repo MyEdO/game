@@ -46,7 +46,7 @@ export const POIDS_DE_LINCANTATION = 2.5;
 export const POIDS_DUN_CRITIQUE = 4;
 /** Un point de Chance, de Destin, de Détermination ou de Résilience : un Test raté rattrapé, donc un coup donné ou évité. */
 const POIDS_DUNE_RESSOURCE = 3;
-/** La Corruption reçue, la noyade ou la perte d'un Sort appris : un mal qui dure sans coûter de Blessures ce Round. */
+/** La Corruption ou le Péché reçu, la noyade ou la perte d'un Sort appris : un mal qui dure sans coûter de Blessures ce Round. */
 const POIDS_DUN_MAL_DURABLE = 2.5;
 /** La part des combats où une garde contre un danger précis (un État, une peur, un Critique) sert avant sa fin. */
 export const PART_DUNE_GARDE = 0.25;
@@ -290,7 +290,7 @@ export const nullifieUnType = (m: Mesurage): number => PART_DUNE_GARDE * m.round
 export const voirDansLeNoir = (m: Mesurage): number => (m.dansLeNoir() ? PART_DUNE_GARDE * m.rounds * m.coup(m.sujet, m.adverse) : 0);
 
 /** Le Trait psychologique que l'op donne envers la personne choisie : un ami du sujet quand l'auteur lui est hostile, qui prend
- *  sa part de ses coups s'il n'y résiste pas ; sinon l'adverse. VDM 10 l.326-327 */
+ *  sa part de ses coups s'il n'y résiste pas ; sinon l'adverse. VDM 10 l.325-326 */
 function enversLaPersonneChoisie(op: OpDe<'grantPsychTrait'>, m: Mesurage): number | GameOp {
   const { envers: _envers, resistanceSiAmis: resistance, ...trait } = op;
   if (!effectivelyHostile(m.auteur, m.sujet)) return { ...trait, target: refDeCible(ciblePsy.individu(m.adverse.id)) };
@@ -355,7 +355,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   poserLEtatDuLieu: 'horsCombat', meteoImposee: 'horsCombat', poserLEtatDeLObjet: 'horsCombat', prendreEnMain: 'horsCombat', ouvrageEnCours: 'horsCombat', penitenceAchevee: 'horsCombat', prolongerLEffet: 'horsCombat', sensDeLaMagie: 'horsCombat', reduceDiseaseDays: 'horsCombat', remedeDeMaladie: 'horsCombat',
   empriseDeLOccupant: 'horsCombat', sortDeLOccupant: 'horsCombat', regainDeFortune: 'horsCombat', fortuneCorruptrice: 'horsCombat', exposeDisease: 'horsCombat',
   plafondDActivites: 'horsCombat', ignoreAnimosity: 'horsCombat', tenirEnSelle: 'horsCombat', ralentirLaCharge: 'horsCombat', removeShipPoste: 'horsCombat', crewTestMod: 'horsCombat',
-  statusMod: 'horsCombat', narrative: 'horsCombat', sinMod: 'horsCombat', visionLointaine: 'horsCombat',
+  statusMod: 'horsCombat', narrative: 'horsCombat', visionLointaine: 'horsCombat',
   demasquerLeFaux: 'horsCombat', serrureDuGraveur: 'horsCombat',
   chatieLesProfanateurs: 'horsCombat', chain: 'horsCombat', money: 'horsCombat', rabaisDIntermede: 'horsCombat', revelerLeDefaut: 'horsCombat', taillerLObjet: 'horsCombat', confisquer: 'horsCombat',
   ecouler: 'horsCombat', dette: 'horsCombat', identiteDEmprunt: 'horsCombat', prixFeint: 'horsCombat', horsDuMonde: 'horsCombat', feuDuDecor: 'horsCombat', reveler: 'horsCombat',
@@ -383,6 +383,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   critiqueFatal: (_op, m) => -PART_DUNE_GARDE * Math.max(1, m.sujet.wounds.current),
   suffocate: () => -POIDS_DUN_MAL_DURABLE,
   corruption: (op, m) => (recoitLaCorruption(m.sujet, m.cat) && m.attendu(op.amount) > 0 ? -POIDS_DUN_MAL_DURABLE : 0),
+  sinMod: (op, m) => (m.attendu(op.amount) > 0 ? -POIDS_DUN_MAL_DURABLE : 0),
   corruptionExposure: (op, m) => (op.easeSteps === undefined && !op.parade && recoitLaCorruption(m.sujet, m.cat) ? -POIDS_DUN_MAL_DURABLE : 0),
   // EW 18 l.7-23
   jauge: (op, m) => {

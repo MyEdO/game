@@ -1,7 +1,7 @@
 import type { TextesDe } from './domaines';
 
 export const objets = {
-  // La ligne d'un prix marchandé (fait `prix`, `redigerLEntree`, `hote/journal.ts`). LDB 59 l.43 ; MSRC 13 l.127 ; MDG 15 l.335.
+  // La ligne d'un prix marchandé (fait `prix`, `redigerLEntree`, `hote/journal.ts`). LDB 59 l.43 ; MSRC 13 l.127 ; MDG 15 l.334.
   'prix.achat': '{name} marchande le prix d’achat : {variation} %.',
   'prix.vente': '{name} marchande le prix de vente : {variation} %.',
   'prix.achatConclu': '{name} marchande le prix d’achat : {vers} au lieu de {de} ({variation} %).',
@@ -67,6 +67,9 @@ export const objets = {
   'bourse.source.accord': 'Un accord conclu',
   'bourse.source.equipage': 'Solde de l’équipage',
   'bourse.source.troupe': 'Solde de la troupe',
+  'bourse.source.garnison': 'Solde de la garnison de {lieu}',
+  'bourse.source.revenuDuLieu': 'Ce que rapporte {lieu}',
+  'bourse.source.chantier': 'Un chantier à {lieu}',
   'bourse.source.vivresDesCaptifs': 'Le pain des captifs',
   'bourse.source.rancon': 'Une rançon',
   'bourse.source.indemnite': 'Les habitants indemnisés',

@@ -135,7 +135,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 134,
-      "note": "EDO 10 l.500, l.670, l.672 ; EDO 09 l.723, l.731 ; AU2 53 l.94 ; MSRC 14 l.98"
+      "note": "EDO 10 l.500, l.670, l.672 ; EDO 09 l.721, l.729 ; AU2 53 l.94 ; MSRC 14 l.98"
     },
     "relations": [
       {
@@ -173,7 +173,12 @@
       "id": "pris-par-la-patrouille"
     },
     "couleur": "#a8322a",
-    "captifs": "rancon"
+    "captifs": "rancon",
+    "penchants": {
+      "defense": 2,
+      "ordre": 1,
+      "commerce": 1
+    }
   },
   {
     "id": "repurgateurs",
@@ -213,7 +218,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 331,
-      "note": "LDB 83 l.11 ; LDB 08 l.1810 ; EDO 10 l.670 ; EDO 09 l.731 ; MSRC 17 l.52"
+      "note": "LDB 83 l.11 ; LDB 08 l.1810 ; EDO 10 l.670 ; EDO 09 l.729 ; MSRC 17 l.52"
     },
     "relations": [
       {
@@ -333,7 +338,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 14,
-      "note": "ZI 01 l.162 ; LDB 08 l.1810, l.2890 ; EDO 10 l.670 ; EDO 09 l.723"
+      "note": "ZI 01 l.162 ; LDB 08 l.1810, l.2890 ; EDO 10 l.670 ; EDO 09 l.721"
     },
     "relations": [
       {
@@ -365,7 +370,7 @@
     "source": {
       "book": "boite-d-initiation",
       "page": 43,
-      "note": "livre d’Ubersreik, « La Caserne du Guet »"
+      "note": "livre d’Ubersreik, « La Caserne du Guet » ; WH4_FR_BI_Livre_Ubersreik 05 l.191"
     },
     "relations": [
       {
@@ -394,7 +399,7 @@
     "source": {
       "book": "boite-d-initiation",
       "page": 35,
-      "note": "livre d’Ubersreik, « Quartier des Marchands », « La Guilde des Marchands »"
+      "note": "livre d’Ubersreik, « Quartier des Marchands », « La Guilde des Marchands » ; WH4_FR_BI_Livre_Ubersreik 04 l.333"
     },
     "relations": [
       {
@@ -413,7 +418,7 @@
     "source": {
       "book": "boite-d-initiation",
       "page": 5,
-      "note": "livre d’Ubersreik, « Bienvenue à Ubersreik »"
+      "note": "livre d’Ubersreik, « Bienvenue à Ubersreik » ; WH4_FR_BI_Livre_Ubersreik 01 l.197"
     },
     "relations": [
       {
@@ -447,7 +452,7 @@
     "source": {
       "book": "boite-d-initiation",
       "page": 24,
-      "note": "livre d’Ubersreik, « Le Pont d’Ubersreik » et « Le Baron »"
+      "note": "livre d’Ubersreik, « Le Pont d’Ubersreik » et « Le Baron » ; WH4_FR_BI_Livre_Ubersreik 04 l.187"
     },
     "relations": [
       {
@@ -481,7 +486,7 @@
     "source": {
       "book": "boite-d-initiation",
       "page": 24,
-      "note": "livre d’Ubersreik, « Le Marteau Tordu »"
+      "note": "livre d’Ubersreik, « Le Marteau Tordu » ; WH4_FR_BI_Livre_Ubersreik 04 l.57"
     },
     "delits": {
       "id": "delits-de-gang"
@@ -641,7 +646,7 @@
     "source": {
       "book": "boite-d-initiation",
       "page": 58,
-      "note": "livre d’Ubersreik, « Le Duché de Roche Noire et Graustadt »"
+      "note": "livre d’Ubersreik, « Le Duché de Roche Noire et Graustadt » ; WH4_FR_BI_Livre_Ubersreik 06 l.62"
     },
     "relations": [
       {
@@ -689,7 +694,7 @@
     "source": {
       "book": "boite-d-initiation",
       "page": 57,
-      "note": "livre d’Ubersreik, « Le Duché d’Aschaffenberg »"
+      "note": "livre d’Ubersreik, « Le Duché d’Aschaffenberg » ; WH4_FR_BI_Livre_Ubersreik 06 l.51"
     },
     "relations": [
       {
@@ -725,7 +730,7 @@
     "source": {
       "book": "boite-d-initiation",
       "page": 59,
-      "note": "livre d’Ubersreik, « Les Duchés de Grauwerk et de Karstadt »"
+      "note": "livre d’Ubersreik, « Les Duchés de Grauwerk et de Karstadt » ; WH4_FR_BI_Livre_Ubersreik 06 l.75"
     },
     "relations": [
       {
@@ -761,7 +766,7 @@
     "source": {
       "book": "boite-d-initiation",
       "page": 56,
-      "note": "livre d’Ubersreik, « La Baronnie de Teufeltal »"
+      "note": "livre d’Ubersreik, « La Baronnie de Teufeltal » ; WH4_FR_BI_Livre_Ubersreik 06 l.31"
     },
     "relations": [
       {
@@ -797,7 +802,7 @@
     "source": {
       "book": "boite-d-initiation",
       "page": 57,
-      "note": "livre d’Ubersreik, « Le Comté du Val de la Veuve »"
+      "note": "livre d’Ubersreik, « Le Comté du Val de la Veuve » ; WH4_FR_BI_Livre_Ubersreik 06 l.42"
     },
     "relations": [
       {
@@ -865,7 +870,11 @@
       "id": "pris-par-la-patrouille"
     },
     "captifs": "rancon",
-    "traite": "mariages"
+    "traite": "mariages",
+    "penchants": {
+      "commerce": 2,
+      "defense": 1
+    }
   },
   {
     "id": "conseil-de-kemperbad",
@@ -907,7 +916,11 @@
       "id": "pris-par-la-patrouille"
     },
     "captifs": "rancon",
-    "traite": "accords"
+    "traite": "accords",
+    "penchants": {
+      "commerce": 2,
+      "defense": 1
+    }
   },
   {
     "id": "maison-saponatheim",
@@ -949,7 +962,12 @@
       "id": "pris-par-la-patrouille"
     },
     "captifs": "rancon",
-    "traite": "mariages"
+    "traite": "mariages",
+    "penchants": {
+      "commerce": 2,
+      "impot": 1,
+      "defense": 1
+    }
   },
   {
     "id": "maison-wallenstein",
@@ -991,7 +1009,11 @@
       "id": "pris-par-la-patrouille"
     },
     "captifs": "rancon",
-    "traite": "mariages"
+    "traite": "mariages",
+    "penchants": {
+      "defense": 2,
+      "commerce": 1
+    }
   },
   {
     "id": "dodvakt",
@@ -1242,7 +1264,11 @@
       "maison": "Dwarf Hospitality (LSS 40 l.7-11) : les exceptions que le livre donne en exemple s’ouvrent toutes ensemble, sous leur règle optionnelle, sauf « certain kinds of Income », dont le livre ne dit pas lesquels. L’accueil plus large de Barak Varr, de Karak Kadrin, de Karak aux Huit Pics et des amis des Nains n’est pas distingué."
     },
     "captifs": "rancon",
-    "traite": "accords"
+    "traite": "accords",
+    "penchants": {
+      "defense": 2,
+      "commerce": 1
+    }
   },
   {
     "id": "chasseurs-de-primes",
@@ -1264,7 +1290,7 @@
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 110,
-      "note": "DSLF 105"
+      "note": "DSLF 105 l.3"
     },
     "captifs": "rancon"
   },
@@ -1300,7 +1326,7 @@
     "source": {
       "book": "mort-sur-le-reik",
       "page": 84,
-      "note": "MSR 09 l.16, l.20, l.899 ; hors-la-loi : MSR 08 l.120-122, l.602"
+      "note": "MSR 09 l.16, l.20, l.897 ; hors-la-loi : MSR 08 l.120-122, l.601"
     },
     "relations": [
       {
@@ -1309,7 +1335,11 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "penchants": {
+      "defense": 1,
+      "impot": 1
+    }
   },
   {
     "id": "morts-sans-repos",
@@ -1536,7 +1566,7 @@
     "source": {
       "book": "night-parade",
       "page": 3,
-      "note": "TNP 03 ; TNP 04 l.43 ; TNP 16 ; TNP 22"
+      "note": "TNP 03 l.3 ; TNP 04 l.43 ; TNP 16 ; TNP 22"
     },
     "relations": [
       {

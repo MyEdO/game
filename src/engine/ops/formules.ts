@@ -39,7 +39,7 @@ export type TermeDeDR = { dr: true | 'incantation' };
 /** VALEUR LIÉE dans la portée d'un Flow : `{tire, de}` la DÉFINIT, `{tire}` la RELIT. Toutes sont liées
  *  UNE fois au départ du Flow et substituées par leur valeur (`lierLesTirages`, `engine/flowCore.ts`) avant
  *  toute évaluation ; les dés d'une définition passent par la porte des dés de monde
- *  (`noyau/effets/ops.lierLaSuite`). MDG 15 l.245. Lue non liée, elle lève. */
+ *  (`noyau/effets/ops.lierLaSuite`). MDG 15 l.244. Lue non liée, elle lève. */
 export type TermeLie = { tire: string; de?: Formula };
 
 /** La grammaire d'une quantité, paramétrée par les termes de jet qu'elle admet (`J`). */
@@ -69,10 +69,10 @@ export type FormuleDe<J> =
    *  (MDG 15 l.33) s'écrit `{parTranche:4, of:{times:{of:{blessuresMax:true}, facteur:3}}}`. 0 sans combattant. */
   | { blessuresMax: true }
   /** TAILLE du navire référent, sa longueur en mètres (MDG 12 l.56) : « payer 1d10 CO plus la Taille du
-   *  navire en pistoles » (MDG 15 l.246). 0 hors du référent du navire de campagne (`referentDuNavire`). */
+   *  navire en pistoles » (MDG 15 l.245). 0 hors du référent du navire de campagne (`referentDuNavire`). */
   | { tailleDuNavire: true }
   /** VALEUR de la cargaison en cale du navire référent, en sous de cuivre (Enc × prix de base de chaque lot) :
-   *  « 10 % de la valeur de toute la cargaison » (MDG 15 l.247). 0 hors du référent du navire de campagne. `illicite` : celle
+   *  « 10 % de la valeur de toute la cargaison » (MDG 15 l.246). 0 hors du référent du navire de campagne. `illicite` : celle
    *  des lots illicites du groupe (`lotsIllicites`, `noyau/carriers.ts`), avec ou sans navire (`referentDuHeros`). Salzenmund 69 l.46 */
   | { valeurCargaison: true | 'illicite' }
   /** NOMBRE de combattants distincts que le référent a mis hors de combat dans sa dernière rencontre (`misHorsDeCombat`),
@@ -142,7 +142,7 @@ export type FormuleDe<J> =
 
 /** Le contenu lu sur la CIBLE de l'op, et non sur le lanceur : un terme d'application, admis dans la seule grammaire
  *  avec jet (la cible n'est connue qu'à l'application). Évalué sans cible, il lève (`cibleNonLiee`). #6215 ;
- *  ISS 09 l.49 ; VDM 09 l.338 ; LDB 48 l.353 */
+ *  ISS 09 l.49 ; VDM 09 l.337 ; LDB 48 l.353 */
 export type SurLaCible<J> = [J] extends [never] ? never : { surLaCible: FormuleDe<J> };
 
 /** Quantité résolue à l'application : littéral, « (Bonus de X) », « (X) », dés, terme de jet. */
@@ -157,7 +157,7 @@ export type FormuleSansTirage = FormuleDe<never>;
 export type FormuleAuDR = FormuleDe<TermeDeDR>;
 
 /** Le prix d'un nœud `choix` : sans tirage, hormis la valeur liée qu'il définit, liée au départ du Flow
- *  (`lierLesTirages`) ; son évaluation (`valeurLiee`) ne tire rien. MDG 15 l.245-247 */
+ *  (`lierLesTirages`) ; son évaluation (`valeurLiee`) ne tire rien. MDG 15 l.244-246 */
 export type FormuleLiee = FormuleDe<TermeLie>;
 
 /** L'Avantage d'un CAMP SANS FICHE (habitué, figurants) après des ops DÉCLARÉES : seul le vocabulaire

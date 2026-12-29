@@ -253,7 +253,7 @@ const FLUX = paresseux({
 export const fluxDIncantation = (): RollFlowHandlers => FLUX.incantation;
 
 /** L'étape d'incantation courante est jouée : `suite` d'abord, puis l'issue de son Test (`issuesDesTests`), confiée à ce qui attend
- *  encore. MSRC 16 l.152 ; LDB 17 l.81 */
+ *  encore. MSRC 16 l.146 ; LDB 17 l.81 */
 export function finirLIncantation(get: Get, set: Set, suite?: Parameters<typeof passerLEtapeCourante>[2]): void {
   const issues = FLUX.incantation.issuesDesTests(get).filter((c) => c.verbe === 'issueDuTest');
   set((s) => {

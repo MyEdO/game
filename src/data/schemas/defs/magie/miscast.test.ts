@@ -1,7 +1,7 @@
 /**
  * `miscast.json` — les ops d'une rangée sont le vocabulaire canonique (`OP_DEFS`) au dialecte du Péché
  * (`opsAuPecheSchema`) : toute feuille de `Formula` de premier niveau admet le terme « (Points de Péché) ».
- * LDB 40 l.46, l.61, l.70, l.75, l.80, l.82 ; LDB 16 l.117.
+ * LDB 40 l.46, l.61, l.67, l.72, l.77, l.79 ; LDB 16 l.117.
  */
 import { describe, expect, it } from 'vitest';
 import { schema } from './miscast';
@@ -12,7 +12,7 @@ import { parserSousCatalogue } from '../../catalogue/references';
 import { catalogueDuProcessus } from '../../../catalogueDuProcessus';
 
 const miscastJson = versDisque(vivant);
-const SOURCE = { book: 'livre-de-base', page: 218, note: 'Tableau de la Colère des dieux, LDB 40 l.75' } as const;
+const SOURCE = { book: 'livre-de-base', page: 218, note: 'Tableau de la Colère des dieux, LDB 40 l.72' } as const;
 
 /** Le document, sa table de Colère réduite à UNE rangée dont les `ops` sont celles qu'on éprouve et à sa borne haute. */
 const table = (ops: unknown[]) => ([{
@@ -21,7 +21,7 @@ const table = (ops: unknown[]) => ([{
     { id: 'colere-eprouvee', min: 1, max: 5, label: 'Éprouvée', ops, source: SOURCE },
     {
       id: 'colere-appele-a-rendre-des-comptes', min: 151, max: null, label: 'Appelé à rendre des comptes',
-      source: { ...SOURCE, note: 'Tableau de la Colère des dieux, LDB 40 l.89' },
+      source: { ...SOURCE, note: 'Tableau de la Colère des dieux, LDB 40 l.86' },
     },
   ],
 }, ...miscastJson.filter((t) => t.gravite !== 'colere')]);
@@ -48,12 +48,12 @@ describe('miscast.json — `jours` formulaire et État RÉCURRENT à durée intr
     expect(parserSousCatalogue(schema, table(ops), catalogueDuProcessus()).success).toBe(true);
   });
 
-  it('la perte de Béni et Invocation pour « 2d10 + (Points de Péché) » jours est ACCEPTÉE (LDB 40 l.82)', () => {
+  it('la perte de Béni et Invocation pour « 2d10 + (Points de Péché) » jours est ACCEPTÉE (LDB 40 l.79)', () => {
     const ops = [{ op: 'suppressTalents', talents: [{ id: 'beni' }, { id: 'invocation' }], durationDays: { sum: [{ dice: { n: 2, sides: 10 } }, { sinPoints: true }] } }];
     expect(parserSousCatalogue(schema, table(ops), catalogueDuProcessus()).success).toBe(true);
   });
 
-  it('le malus aux Compétences du dieu, toutes pour des heures ou une au hasard pour des jours, est ACCEPTÉ (LDB 40 l.61, l.70)', () => {
+  it('le malus aux Compétences du dieu, toutes pour des heures ou une au hasard pour des jours, est ACCEPTÉ (LDB 40 l.61, l.67)', () => {
     const duree = { sum: [{ dice: { n: 1, sides: 10 } }, { sinPoints: true }] };
     expect(parserSousCatalogue(schema, table([{ op: 'deitySkillMod', pick: 'all', mod: -10, durationHours: duree }]), catalogueDuProcessus()).success).toBe(true);
     expect(parserSousCatalogue(schema, table([{ op: 'deitySkillMod', pick: 'random', mod: -10, durationDays: duree }]), catalogueDuProcessus()).success).toBe(true);
@@ -62,7 +62,7 @@ describe('miscast.json — `jours` formulaire et État RÉCURRENT à durée intr
     expect(refus(table([{ op: 'deitySkillMod', pick: 'all', mod: -10, durationHours: duree, durationDays: duree }]))).toContain('durée EXCLUSIVE');
   });
 
-  it('la forme de « Purifier la chair » est ACCEPTÉE : État PORTÉ pour 1d10 Rounds (LDB 40 l.75)', () => {
+  it('la forme de « Purifier la chair » est ACCEPTÉE : État PORTÉ pour 1d10 Rounds (LDB 40 l.72)', () => {
     const ops = [{ op: 'condition', id: { id: 'inconscient' }, value: 1, carried: true, durationRounds: { dice: { n: 1, sides: 10 } } }];
     expect(parserSousCatalogue(schema, table(ops), catalogueDuProcessus()).success).toBe(true);
   });

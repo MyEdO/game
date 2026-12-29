@@ -32,10 +32,10 @@ Mais il est indéniable que la corruption du Chaos peut causer ou exacerber la l
 
 Les Enfants d'Ulric n'ont pas de profil défini. Le MJ doit créer un personnage humain, puis décider du degré de manifestation de ses capacités. Certains Enfants d'Ulric se transforment complètement en loups (voir **WFJDR**, p. 315). Ceux qui peuvent prendre la forme d'un hybride altèrent leur profil selon les règles suivantes lorsqu'ils se transforment. Le MJ peut aussi choisir si le personnage garde ses Compétences et ses Traits lorsqu'il adopte sa forme hybride.
 
-|    | ENFANT D'ULRIC |    |     |     |     |     |     |     |    |     |    |  |
-|----|----------------|----|-----|-----|-----|-----|-----|-----|----|-----|----|--|
-| M  | CC             | CT | F   | E   | I   | Ag  | Dex | Int | FM | Soc | B  |  |
-| +1 | +10            | –  | +10 | +10 | +10 | +10 | -10 | -10 | –  | -20 | +4 |  |
+|    | ENFANT D'ULRIC |    |     |     |     |     |     |     |    |     |    |
+|----|----------------|----|-----|-----|-----|-----|-----|-----|----|-----|----|
+| M  | CC             | CT | F   | E   | I   | Ag  | Dex | Int | FM | Soc | B  |
+| +1 | +10            | –  | +10 | +10 | +10 | +10 | -10 | -10 | –  | -20 | +4 |
 
 **Traits :** Arme (BF +4), Armure (Peau) 2, Morsure (BF +3), Peur (2), Pisteur, Vision nocturne
 

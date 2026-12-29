@@ -591,7 +591,7 @@ const sousLePlafond = (success: boolean, sl: number, plafondDR: number | undefin
 
 /** L'issue `success`, `sl` telle que les sources de `cible` la changent (`issueDuTest`), au dé inchangé : sous un plancher,
  *  un échec réussit à ce DR et une réussite ne descend pas dessous ; un palier se gagne, jamais ne se perd.
- *  LDB 43 l.162 ; VDM 09 l.362 ; DSLF 019 l.53 */
+ *  LDB 43 l.162 ; VDM 09 l.361 ; DSLF 019 l.53 */
 function sousLesIssues(success: boolean, sl: number, cible: Cible, paliers: SeuilsDesPaliers): { success: boolean; sl: number } {
   const seuils: Record<SLTier, number> = { minime: 0, ...paliers };
   return cible.sources.reduce((r, { issue }) => {
@@ -615,6 +615,9 @@ export function reverseRoll(r: number): number {
   if (rev === 0) rev = 100;
   return rev;
 }
+
+/** L'issue `a` vaut-elle mieux que `b` : la réussite d'abord, puis le DR ? */
+export const meilleureIssue = (a: { success: boolean; sl: number }, b: { success: boolean; sl: number }): boolean => (a.success === b.success ? a.sl > b.sl : a.success);
 
 /** Le DR `sl` d'un dé `r` réussi contre `cible`, modificateurs de DR compris : relevé au chiffre des unités quand la
  *  cible en porte la source (`unites`). Seul lieu qui les convertit. CRB 021 l.680 */

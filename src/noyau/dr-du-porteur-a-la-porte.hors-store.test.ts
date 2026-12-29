@@ -232,7 +232,7 @@ describe('le marin d’un Test d’équipage (MDG 09 l.54)', () => {
   });
 
   it('forcé sous une avarie de −9 DR, il garde un DR d’au moins 1 (LDB 17 l.68)', () => {
-    const cle = 'voiles-trouees'; // MDG 13 l.710-714
+    const cle = 'voiles-trouees'; // MDG 13 l.708-712
     const barreur = combattantDeTest({ id: 'T', label: 'T', kind: 'heros', resilience: 1, characteristics: { agilite: 30 }, skills: [{ ...NAVIGATION, characteristic: 'agilite', advances: 5 }] });
     const force = (n: number) => {
       banc.setState({ party: [{ ...barreur }] });

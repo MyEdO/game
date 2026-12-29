@@ -4,7 +4,7 @@
  *  Personnages. MyEdO/game#7507, MyEdO/game#6553, MyEdO/game#5706, MyEdO/game#6541, MyEdO/game#6549 */
 import { texteDe } from '../../../src/lib/insecables.testkit';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
-import { combatOuvert } from '../../../hotes/pions/ecranDeCombat';
+import { combatOuvert } from '../../../hotes/pions/combatALEcran';
 import { cliquer, jouerAuClic, presserLaFenetre } from '../../../hotes/pions/ecranDeCombat.testkit';
 import { centre, pointer, poserLePointeurDeJsdom } from '../../../hotes/pions/editeurDuPlateau.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
@@ -45,6 +45,11 @@ function ouverte(pnj: readonly PnjGarde[], rencontres: readonly RencontreGardee[
   presser(racine, 'lieu', 'rencontres');
   if (nom !== undefined) presser(racine, 'voirLaRencontre', nom);
   return racine;
+}
+/** Presse « Jouer » à la rencontre ouverte, et attend l'écran de combat que la page charge. */
+async function jouer(racine: HTMLElement): Promise<void> {
+  presser(racine, 'jouerLaRencontre');
+  await vi.dynamicImportSettled();
 }
 const duel = () => rencontreComposee('Duel', [[CARRIERE, 'allie'], [PROFIL, 'ennemi']]);
 const bouton = (racine: HTMLElement, a: string) => racine.querySelector<HTMLButtonElement>(`button[data-a="${a}"]`);
@@ -219,9 +224,9 @@ describe('la page Rencontres', () => {
     expect(mesure(racine)).toMatch(/^Est-ce équilibré/);
   }, 120_000);
 
-  it('« Jouer » joue le combat jusqu’à son issue, et revient à la rencontre avec son bilan', () => {
+  it('« Jouer » joue le combat jusqu’à son issue, et revient à la rencontre avec son bilan', async () => {
     const racine = ouverte([], [duel()], 'Duel');
-    presser(racine, 'jouerLaRencontre');
+    await jouer(racine);
     vi.runAllTimers();
     const ecran = racine.querySelector<HTMLElement>('.combat')!;
     const scene = racine.querySelector<HTMLElement>('.rencontres-en-scene')!;
@@ -235,11 +240,11 @@ describe('la page Rencontres', () => {
   describe('le joueur à la main', () => {
     sousLaCadence('rapide');
 
-    it('les raccourcis rangés pendant un combat reviennent au suivant, à la rencontre et au personnage gardé (MyEdO/game#7796)', () => {
+    it('les raccourcis rangés pendant un combat reviennent au suivant, à la rencontre et au personnage gardé (MyEdO/game#7796)', async () => {
       const racine = ouverte([{ entite: CARRIERE }], [duel()], 'Duel');
       const cases = () => [...racine.querySelectorAll('.combat .main #rapides .case-r > .rubrique')].map((c) => c.textContent);
-      const jouer = () => {
-        presser(racine, 'jouerLaRencontre');
+      const jouerJusquALaMain = async () => {
+        await jouer(racine);
         vi.runAllTimers();
         jouerAuClic(ecran, () => !!ecran.querySelector('.main [data-a="garnir"]'));
       };
@@ -248,7 +253,7 @@ describe('la page Rencontres', () => {
         cliquer([...ecran.querySelectorAll('.main #liste [data-jeu]')].find((b) => b.textContent === action)!);
       };
       const ecran = racine.querySelector<HTMLElement>('.combat')!;
-      jouer();
+      await jouerJusquALaMain();
       ranger(6, 'Défensive');
       expect(cases()[5]).toBe('Défensive');
       jouerAuClic(ecran, () => !combatOuvert());
@@ -256,19 +261,19 @@ describe('la page Rencontres', () => {
       const rangee = { actionId: 'defensive', cle: 'defensive' };
       expect([barreDe(rencontresGardees()[0].scene.entities.find((x) => x.label === CARRIERE.label)), barreDe(gardes()[0].entite)]).toEqual([rangee, rangee]);
       expect(lignes(racine, 'allie')).toEqual([['Carrière de test', 1]]);
-      jouer();
+      await jouerJusquALaMain();
       expect(cases()[5]).toBe('Défensive');
       ranger(5, 'Course');
       quitter(ecran);
-      jouer();
+      await jouerJusquALaMain();
       expect(cases().slice(4), 'le combat quitté les garde aussi').toEqual(['Course', 'Défensive']);
     }, 120_000);
   });
 
-  it('quitter le combat revient à la rencontre, inchangée et sans bilan, prête à se rejouer (MyEdO/game#7797)', () => {
+  it('quitter le combat revient à la rencontre, inchangée et sans bilan, prête à se rejouer (MyEdO/game#7797)', async () => {
     const racine = ouverte([], [duel()], 'Duel');
     const avant = JSON.stringify(rencontresGardees());
-    presser(racine, 'jouerLaRencontre');
+    await jouer(racine);
     vi.runAllTimers();
     const ecran = racine.querySelector<HTMLElement>('.combat')!;
     const partir = () => dispatchEvent(new Event('beforeunload', { cancelable: true }));
@@ -277,17 +282,17 @@ describe('la page Rencontres', () => {
     expect(partir()).toBe(true);
     expect([combatOuvert(), racine.querySelector<HTMLElement>('.rencontres-en-scene')!.hidden, document.activeElement]).toEqual([false, false, bouton(racine, 'jouerLaRencontre')]);
     expect([JSON.stringify(rencontresGardees()), bilan(racine)]).toEqual([avant, undefined]);
-    presser(racine, 'jouerLaRencontre');
+    await jouer(racine);
     vi.runAllTimers();
     expect(combatOuvert()).toBe(true);
   }, 120_000);
 
-  it('« Jouer » laisse derrière lui le message de la page', () => {
+  it('« Jouer » laisse derrière lui le message de la page', async () => {
     const racine = ouverte([], [duel()], 'Duel');
     const message = racine.querySelector<HTMLElement>('#toast')!;
     message.textContent = 'Un message de la page';
     message.hidden = false;
-    presser(racine, 'jouerLaRencontre');
+    await jouer(racine);
     expect([racine.querySelector<HTMLElement>('.combat')!.hidden, message.hidden]).toEqual([false, true]);
   });
 
@@ -309,11 +314,11 @@ describe('la page Rencontres', () => {
       expect(racine.querySelectorAll('[data-repere], .plateau text, .plateau circle[data-id]').length).toBe(0);
     });
 
-    it('les figurines, leurs camps et leurs places sont ceux du combat', () => {
+    it('les figurines, leurs camps et leurs places sont ceux du combat', async () => {
       const { racine, pions } = surLeTerrain();
       const lire = (ps: HTMLElement[]) => ps.map((p) => [p.dataset.id, p.style.left, p.style.top, p.classList.contains('camp-ennemi'), p.querySelector('svg.figurine')!.outerHTML]).sort();
       const avant = lire(pions());
-      presser(racine, 'jouerLaRencontre');
+      await jouer(racine);
       expect(lire([...racine.querySelectorAll<HTMLElement>('.combat .plateau .pion')])).toEqual(avant);
       expect(avant).toHaveLength(2);
     });
@@ -335,11 +340,11 @@ describe('la page Rencontres', () => {
       expect(places()).toEqual([depart, autre]);
     });
 
-    it('« Jouer » lance le combat à la place où un pion vient d’être glissé, et l’on revient à la rencontre', () => {
+    it('« Jouer » lance le combat à la place où un pion vient d’être glissé, et l’on revient à la rencontre', async () => {
       const { racine } = surLeTerrain();
       toucher(racine, 'Duel', { x: 4, y: 4 });
       expect(places()[0]).toEqual({ x: 4, y: 4 });
-      presser(racine, 'jouerLaRencontre');
+      await jouer(racine);
       vi.runAllTimers();
       expect(combatOuvert()).toBe(true);
       quitter(racine.querySelector<HTMLElement>('.combat')!);
@@ -390,10 +395,10 @@ describe('la page Rencontres', () => {
 
 /** Joue « Duel », le PNJ de carrière allié contre `adversaire`, les adversaires dirigés par le joueur si
  *  `lesDeuxCamps` ; rend l'écran de combat. */
-function jouerLeDuel(adversaire: SceneEntity, lesDeuxCamps = false): HTMLElement {
+async function jouerLeDuel(adversaire: SceneEntity, lesDeuxCamps = false): Promise<HTMLElement> {
   const racine = ouverte([], [rencontreComposee('Duel', [[CARRIERE, 'allie'], [adversaire, 'ennemi']])], 'Duel');
   if (lesDeuxCamps) racine.querySelector<HTMLElement>('[data-a="quiDirige"][data-sorte="ennemi"][data-k="joueur"]')!.click();
-  presser(racine, 'jouerLaRencontre');
+  await jouer(racine);
   return racine.querySelector<HTMLElement>('.combat')!;
 }
 
@@ -406,8 +411,8 @@ describe('« Jouer » en cadence manuelle', () => {
   afterEach(() => vi.useRealTimers());
   sousLaCadence('manuel');
 
-  it('au tour du PNJ allié, le combat attend le geste du MJ : la main montre ses offres, dont son attaque, et la fin du tour jouée, armée puis confirmée, fait avancer le combat', () => {
-    const combat = jouerLeDuel({ ...CARRIERE, id: 'pnj-carriere-adverse' });
+  it('au tour du PNJ allié, le combat attend le geste du MJ : la main montre ses offres, dont son attaque, et la fin du tour jouée, armée puis confirmée, fait avancer le combat', async () => {
+    const combat = await jouerLeDuel({ ...CARRIERE, id: 'pnj-carriere-adverse' });
     const ecran = combat.firstElementChild as HTMLElement;
     vi.runAllTimers();
     const offerte = () => ecran.querySelector<HTMLElement>('.main [data-id="fin-de-tour"]:not([disabled])');
@@ -432,8 +437,8 @@ describe('« Jouer » en cadence manuelle', () => {
     expect(combatOuvert()).toBe(false);
   }, 120_000);
 
-  it('les adversaires dirigés par « Vous », au tour de l’ennemi, la main montre ses offres et le combat attend le geste du MJ', () => {
-    const combat = jouerLeDuel({ ...CARRIERE, id: 'pnj-carriere-adverse' }, true);
+  it('les adversaires dirigés par « Vous », au tour de l’ennemi, la main montre ses offres et le combat attend le geste du MJ', async () => {
+    const combat = await jouerLeDuel({ ...CARRIERE, id: 'pnj-carriere-adverse' }, true);
     const ecran = combat.firstElementChild as HTMLElement;
     vi.runAllTimers();
     const auTourDeLEnnemi = () => !!ecran.querySelector('.pion.actif.camp-ennemi') && !!ecran.querySelector('.main [data-id="fin-de-tour"]:not([disabled])');
@@ -488,7 +493,7 @@ describe('la cadence du joueur', () => {
     }
   });
 
-  it('les trois se choisissent sur la page de la rencontre et s’accordent à qui dirige les alliés ; Manuel ou Rapide se garde', () => {
+  it('les trois se choisissent sur la page de la rencontre et s’accordent à qui dirige les alliés ; Manuel ou Rapide se garde', async () => {
     localStorage.clear();
     reglerUnePreference(null, 'combat-cadence', 'auto');
     const racine = ouverte([], [duel()], 'Duel');
@@ -504,7 +509,7 @@ describe('la cadence du joueur', () => {
     dirige('ordinateur').click();
     presser(racine, 'cadenceDuCombat', 'manuel');
     expect(lue(), 'Manuel rend les alliés au joueur').toEqual(['manuel tenue', 'rapide', 'auto', 'vous']);
-    presser(racine, 'jouerLaRencontre');
+    await jouer(racine);
     reglerUnePreference(localStorage, 'combat-cadence', 'auto');
     quitter(racine.querySelector<HTMLElement>('.combat')!);
     expect(lue(), 'la cadence prise au combat se retrouve').toEqual(['manuel', 'rapide', 'auto tenue', 'ordinateur']);

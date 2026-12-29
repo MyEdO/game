@@ -45,6 +45,7 @@ import { sequenceAbandonOf } from './sequenceCore';
 import { feinteDuCoupEnAttente, tirImposeEnAttente } from './combat/environnement';
 import { localisationAuPalierEnAttente } from './combat/resolution';
 import { manoeuvreOfferte, tourbillonOffert } from './combat/arme';
+import { offreDeLEffort } from './combat/effort';
 import { distanceAChoisir, manoeuvreCourante } from './combat/manoeuvreDuNavire';
 import { candidatsDeLEtape, plusieursParticipants, rangeesAVoies } from './rollSeam';
 import { inBattleId } from './monde/combatants';
@@ -76,7 +77,7 @@ export interface ReglagesDuJet {
     feinte: boolean;
     /** DPG 34 l.437 */
     imposerLeDe: boolean;
-    /** ADE II 02 l.720 */
+    /** ADE II 02 l.717 */
     sansLaCorde: boolean;
     /** LDB 14 l.159 */
     empoigner: boolean;
@@ -108,6 +109,8 @@ export interface ReglagesDuJet {
     voie: IdDeVoie;
     /** L'Avantage dépensé par la manœuvre de l'étape (`meta.avantage`), au moins 1. LDB 85 l.290 */
     avantage: number;
+    /** L'Avantage de groupe dépensé en Effort supplémentaire sur le Test de l'étape ; 0 : aucun. AA 11 l.36 */
+    effort: number;
     /** Le Domaine où l'étape focalise son Sort (`meta.domaine`) ou le lance (`effectiveSpellOf`). HEPG 35 l.29 ; HEPG 37 l.11 */
     domaine: IdDeDomaineDuLancement;
     /** La chanson de marin que l'étape entonne (`meta.chanson`). MDG 09 l.32-40 */
@@ -124,9 +127,9 @@ export interface ReglagesDuJet {
     effetCritique: 'critique' | 'puissance' | 'ineluctable';
     /** LDB 47 */
     formeConjuree: IdDeFormeConjuree;
-    /** VDM 09 l.346-354 */
+    /** VDM 09 l.345-353 */
     choixDeCibles: IdDeChoixDeCibles;
-    /** La branche `oui` de l'effet racine `choix` du Sort (`effectiveSpellOf`). VDM 09 l.311 */
+    /** La branche `oui` de l'effet racine `choix` du Sort (`effectiveSpellOf`). VDM 09 l.310 */
     effetAuChoix: IdDOptionDuSort;
     /** Le cap des poussées au choix du Sort, `loin` : à l'opposé du lanceur (`effectiveSpellOf`). VDM 06 l.427 */
     directionDePoussee: IdDeCapDePoussee;
@@ -317,6 +320,7 @@ export const REGLAGES_DU_JET = {
     participants: { ...avant, portee: 'rangee', offre: offreDesParticipants },
     voie: { ...avant, portee: 'rangee', offre: offreDeLaVoie },
     avantage: { ...avant, portee: 'rangee', offre: offreDeLAvantage },
+    effort: { ...avant, portee: 'rangee', offre: (s) => offreDeLEffort(s) },
     domaine: { ...avant, portee: 'rangee', offre: offreDuDomaine },
     chanson: { ...avant, portee: 'rangee', offre: (s) => (chansonsDuChanteur(s).length < 2 ? 'nonOffert' : null) },
     acte: { ...avant, portee: 'rangee', offre: (s) => (s.battle ? offreDuSoin(s) : 'nonOffert') },

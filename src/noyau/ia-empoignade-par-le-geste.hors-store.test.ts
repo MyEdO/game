@@ -62,17 +62,17 @@ function jouerLEmpoignade(offre: string, cible: Combatant): void {
 }
 
 describe('le geste du joueur', () => {
-  it('le Test opposé prend l’Action ; perdu, l’adversaire gagne +1 Avantage dans la réserve de son camp', () => {
-    reglerLaPartie('combat-aa-avantage-groupe', true);
+  it.each([[true, 0], [false, 1]])('le Test opposé prend l’Action ; perdu, réserve de camp %s, l’adversaire gagne %i Avantage (AA 11 l.24 ; LDB 14 l.208)', (enGroupe, gain) => {
+    reglerLaPartie('combat-aa-avantage-groupe', enGroupe);
     const { H, E } = lutte('E');
     vif(H).characteristics.force = 5; vif(E).characteristics.force = 90;
-    const avant = g().battle!.advantagePools?.adversaires ?? 0;
+    const avant = elanDe(vif(E));
     imposerLesD100(10, 99); // la Force de E figée à l'ouverture, puis celle de H
     jouerLEmpoignade('grapple', E);
     avanceEtapeCascade(g);
     expect(g().pendingCascade, 'la fenêtre se ferme').toBeNull();
     expect(g().battle!.acted, 'le Test opposé est l’Action').toBe(true);
-    expect(g().battle!.advantagePools?.adversaires, 'crédit de la réserve du camp adverse').toBe(avant + 1);
+    expect(elanDe(vif(E))).toBe(avant + gain);
   });
 
   it('Sonné, il Brise par l’Avantage supérieur ; le Test lui reste fermé', () => {

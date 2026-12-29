@@ -49,7 +49,7 @@ it('à Swamp Town les devis du port suivent la pose, les salariés et les réser
   } finally { o.partie.fermer(); }
 }, 60_000);
 
-it.each([true, false])('la vergue brisée de la cogue à quai, un charpentier outillé au groupe (%s) : neuf heures de travail, ou le refus dit pourquoi (#7286, MDG 13 l.692)', (expert) => {
+it.each([true, false])('la vergue brisée de la cogue à quai, un charpentier outillé au groupe (%s) : neuf heures de travail, ou le refus dit pourquoi (#7286, MDG 13 l.690)', (expert) => {
   const o = { ...ouvrirAuGroupe(entreesDuJeu(8, JEU.composition.regles), JEU, () => {}), lignes: 0, jour: null };
   const etat = o.partie.etat;
   try {
@@ -67,7 +67,7 @@ it.each([true, false])('la vergue brisée de la cogue à quai, un charpentier ou
     }), null);
     const debut = etat().gameTime;
     const reparer = () => jouerLeJeu(o, { type: 'reparerEnRoute', args: [] }, null);
-    if (!expert) expect(reparer).toThrow('Personne dans le groupe ne peut tenter le Test de Métier (Charpentier).');
+    if (!expert) expect(reparer).toThrow('Personne dans le groupe ne peut tenter le Test de Métier (Charpentier) : il faut d’abord apprendre cette Compétence.');
     else {
       reparer();
       const { decider, passer } = pilote(o);

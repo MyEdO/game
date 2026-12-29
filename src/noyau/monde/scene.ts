@@ -121,6 +121,8 @@ export interface SceneEntity {
   altitude?: number;
   /** PERSONNAGE : PNJ important, recopié sur son combattant (`Combatant.important`). LDB 18 l.46 */
   important?: true;
+  /** PERSONNAGE : némésis du groupe, donc PNJ important, recopiée sur son combattant (`Combatant.nemesis`). LDB 14 l.207 */
+  nemesis?: true;
   /** Profil personnalisé (sinon on utilise le corps). */
   statblock?: CustomStatblock;
   /** PERSONNAGE créé façon PJ : sa fiche de héros (`ficheDeHerosSchema`), exclusive du corps, du statbloc et du preset ;
@@ -144,8 +146,8 @@ export interface SceneEntity {
    *  s'ajoutent aux Traits du TYPE et modifient ce navire-ci (PA de coque, M, couvert…). Posées au spawn. */
   upgrades?: NavalTraitRef[];
   dialogueId?: { id: string };
-  /** Contrepartie d'un Test de Sociabilité que ce PNJ déclare, lue par les jetons de Mécénat — arbitrage
-   *  MAISON (ACE 12 l.60-62). */
+  /** Contrepartie d'un Test de Sociabilité que ce PNJ déclare, lue par les jetons de Mécénat, valeur maison
+   *  (ACE 12 l.60-62). */
   amateur?: import('../../engine/types').Amateur;
   /** Apparence d'auteur (`EntityAppearance`). */
   appearance?: EntityAppearance;
@@ -391,7 +393,7 @@ export interface Scene {
   provenanceDesMilieux?: z.infer<typeof provenanceDeValeurSchema>;
   /** Le temps qu'il y fait (EDOC 08 l.52-59), absent = non spécifié ; lu par `meteoDuLieu`. */
   weather?: { id: Id<'weatherCondition'> };
-  /** Sa visibilité (MDG 13 l.227-243), absente = non spécifiée ; lue par `meteoDuLieu`. */
+  /** Sa visibilité (MDG 13 l.226-242), absente = non spécifiée ; lue par `meteoDuLieu`. */
   visibilite?: { id: string };
   /** Son Intégrité (LSS 38 l.80-94), absente = rien n'y tombe ; lue par `lieuFragile`. */
   integrite?: IntegriteDuLieu;
@@ -958,8 +960,7 @@ export function secretKey(x: number, y: number, side: WallSide, z = 0): string {
 }
 
 /** Clé de flag de TENTATIVE de découverte d'une porte secrète (`scene.flags`) — présent & `true` = le
- *  Test de Perception a été tenté (arbitrage utilisateur #700, 2026-09-29 : « Une seule (Recommandé) —
- *  Un échec est définitif pour cette porte »). Absent = jamais tentée. `EDO 08 l.404`. */
+ *  Test de Perception a été tenté, une seule fois par porte (#700). Absent = jamais tentée. `EDO 08 l.404`. */
 export function secretTenteKey(x: number, y: number, side: WallSide, z = 0): string {
   return `__secret_tente_${x}_${y}_${side}_${z}`;
 }

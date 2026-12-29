@@ -191,16 +191,16 @@ describe('la semaine des gages', () => {
     expect(heros(banc, 'm').gages).toEqual({ payeeJusqua: semaineCourante(banc.getState()) });
   });
 
-  it('impayé, il part avec sa bourse, sans succession', () => {
+  it('impayé, il part et laisse à sa compagnie la bourse commune qu’il portait (MyEdO/game#7976)', () => {
     const { banc, bande } = partie();
     avecMercenaire(banc, ['b1']);
     drainGroup(banc.getState, banc.setState, fromBrass(RICHE * 10));
     creditBourse(banc.getState, banc.setState, 'm', fromBrass(RICHE));
-    const sienne = bourse(banc, 'm');
     const avant = toBrass(bourseDeLaCompagnie(banc.getState(), bande));
+    expect(bourse(banc, 'm')).toBeGreaterThan(0);
     semaines(banc, 1);
     expect(placeDuHeros(banc.getState(), 'm')).toBeUndefined();
-    expect(toBrass(bourseDeLaCompagnie(banc.getState(), bande))).toBe(avant - sienne);
+    expect(toBrass(bourseDeLaCompagnie(banc.getState(), bande))).toBe(avant);
     expect(dernier(faitsDeGages(banc))).toEqual(expect.objectContaining({ cible: 'm', valeur: 0, depart: 'impaye' }));
   });
 

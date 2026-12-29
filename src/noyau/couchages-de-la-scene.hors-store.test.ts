@@ -9,6 +9,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene, type Scene } from './monde/scene';
 import { toBrass } from '../engine/money';
 import { totalDesBourses } from './bourseFlow';
+import { nuitsDeTroupe } from './reposEnVue';
 import { exposesAuRisque } from './cascade.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
@@ -57,5 +58,25 @@ describe('une auberge de scène au séjour déjà payé (LDB 66 l.5)', () => {
     auRelais([]);
     g().ouvrirLeRepos();
     expect(g().pendingRest!.couchages).toEqual([]);
+  });
+
+  it('offre une nuit de troupe par toit : assez de chambres pour tous, la grande à plus de deux dormeurs, chaque note refusée à une bourse vide (MyEdO/game#7967)', () => {
+    auRelais();
+    g().ouvrirLeRepos();
+    expect(nuitsDeTroupe(g()).map((n) => n.toit)).toEqual(['chambre', 'commune', 'dehors']);
+    g().fenetreFermer('repos');
+    banc.setState({ party: ['h1', 'h2', 'h3'].map(heros) });
+    g().ouvrirLeRepos();
+    const nuits = nuitsDeTroupe(g());
+    expect(nuits.map((n) => [n.toit, n.chambres, n.mets, n.voleurs, n.refus !== null])).toEqual([
+      ['chambre', 2, 'repas', false, true], ['grande', 1, 'repas', false, true], ['commune', 1, 'repas', true, true], ['dehors', 1, 'rien', false, false],
+    ]);
+    for (const { perHero } of nuits) {
+      for (const [id, { lodging, food }] of Object.entries(perHero)) {
+        g().fenetreChoisir('repos', 'couchage', lodging, id);
+        g().fenetreChoisir('repos', 'pitance', food, id);
+      }
+      expect(g().pendingRest!.perHero).toEqual(perHero);
+    }
   });
 });

@@ -24,7 +24,7 @@ import { amortirLeCoup, toucheATrancher, armeADesarmer } from '../../engine/comb
 import { armePlusLongue } from '../../engine/engagement';
 import { cleDeLaPriseResolue, clearGrapple, type IssueDEmpoignade } from '../../engine/grapple';
 import { groupAdvantage } from '../../engine/advantagePool';
-import { campGain, spendableAdvantage } from './advantagePool';
+import { gagnerALOppose, spendableAdvantage } from './advantagePool';
 import { dir8Schema } from '../../data/schemas/grammaire/valeurs/enums';
 import { critTableSchema } from '../../data/schemas/grammaire/valeurs/plages';
 import { hasBladeTrap } from '../../engine/qualities/dispatch';
@@ -256,7 +256,7 @@ function reprendreLesOups(get: Get, set: SetFn, step: CascadeStep, reprise: Extr
   return applique.length ? { applique, dejaDites: true } : undefined;
 }
 
-/** Le Test qui ignore un Incident de tir est jeté : la Maladresse se rejoue avec son issue. VDM 03 l.719 */
+/** Le Test qui ignore un Incident de tir est jeté : la Maladresse se rejoue avec son issue. VDM 03 l.717 */
 const appliquerLIncidentEvite: CascadeApplier = (get, set, step) => {
   if (step.casse?.reprise.mode !== 'oups' || !estJete(step.result)) return;
   return reprendreLesOups(get, set, step, step.casse.reprise, new Map(step.casse.des).set(CLE_INCIDENT_EVITE, step.result.success ? 1 : 0));
@@ -388,7 +388,7 @@ export const TABLES = {
         : opsDeLAction(get, battle, cibles.filter((c) => !immuniseALaPeurDe(battle, c, mover, cat)),
           opPsy.peurInfligee(garanti(regle.peurInfligee, step.id, 'Peur d’Intimider'), mover.id, net, action.id), mover, action.id);
       const [gagnant, perdant] = success ? [mover, opposant] : [opposant, mover];
-      const gain = statuQuo ? null : campGain(get, gagnant, 1, 'testOpposeGagne');
+      const gain = statuQuo ? null : gagnerALOppose(get, gagnant, mover, 'testOpposeGagne');
       const pertes = statuQuo || groupAdvantage(cat) ? [] : perdreToutLElan(perdant, 'opposeDeMeleePerdu', cat);
       set(touchActors(get()));
       return { applique: [...poses, ...(gain ? [entreeDeFait(gagnant, gain, { entite: { kind: 'action', id: action.id } })] : []), ...pertes.map((e) => e.entree), ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)] };
@@ -554,7 +554,7 @@ export const TABLES = {
       actor.freeAttacksThisTurn = { ...actor.freeAttacksThisTurn, [cleDeLaPriseResolue(foe)]: 1 };
       const { statuQuo, success } = step.result;
       const [gagnant, perdant] = success ? [actor, foe] : [foe, actor];
-      const gain = statuQuo ? null : campGain(get, gagnant, 1, 'testOpposeGagne');
+      const gain = statuQuo ? null : gagnerALOppose(get, gagnant, actor, 'testOpposeGagne');
       const pertes = statuQuo || groupAdvantage(cat) ? [] : perdreToutLElan(perdant, 'opposeDeMeleePerdu', cat);
       const paye = [...applique, ...jouerLAgression(get, set, garanti(step.meta?.passe, step.id, 'laissez-passer d’Empoignade'), actor, foe), ...(gain ? [entreeDeFait(gagnant, gain, { entite: GRAPPLE_SOURCE })] : []), ...pertes.map((e) => e.entree)];
       if (statuQuo || !success) return { applique: paye };
@@ -1224,7 +1224,7 @@ export const TABLES = {
     )),
   ],
   clotures: {
-    /** La manche de l'équipage du navire en voyage (`mancheDeLEquipage`). MDG 13 l.672-676 ; MDG 12 l.331-350 */
+    /** La manche de l'équipage du navire en voyage (`mancheDeLEquipage`). MDG 13 l.670-674 ; MDG 12 l.331-350 */
     secourirLaCoque: (get, set, { meta }) => pushStep(set, coutureDeLEquipage(get, meta), accueilDuMonde),
     apresCoup: (get, set, c) => { jouerFlowEntier(jouerLApresCoup(get, set, c.queue) ? MAIN_RENDUE : undefined); },
     commencerLaSerieSubie: (get, set, c) => jouerFlowEntier(commencerLaSerieSubie(get, set, c)),

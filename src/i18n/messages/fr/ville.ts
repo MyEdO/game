@@ -12,7 +12,9 @@ export const ville = {
   'recrutement.lien': '{un} et {autre} se connaissent déjà. {lien}.',
   'recrutement.venu': '{nom} répond à l’affiche à {lieu} et s’offre pour {poste}.',
   'nouvelle.dite': '« {nouvelle} »',
-  'nouvelle.aucune': '« Rien de neuf, ces jours-ci. »',
+  'nouvelle.aucune.places': '« Rien de neuf en ville. C’est calme, pour une fois. »',
+  'nouvelle.aucune.routes': '« Rien de neuf sur les routes, ces jours-ci. »',
+  'nouvelle.aucune.travail': '« Personne ne cherche de bras, à ce que je sais. »',
   'nouvelle.prise': '{lieu} {lieu:a changé|ont changé} de mains. C’est à {tenant}, maintenant.',
   'nouvelle.combat': 'On s’est battu à {lieu}, et ça s’est mal fini. Évitez l’endroit quelques jours.',
   'nouvelle.combatSansIssue': 'On s’est battu à {lieu}, et personne n’a gagné. Ça va recommencer.',
@@ -59,10 +61,10 @@ export const ville = {
   'favor.notable.owedTo': 'Notable de {lieu}',
   'favor.carriere.owedTo': '{carriere} de {lieu}',
   'favor.tuteurDeGeole.owedTo': 'Codétenu de {lieu}',
-  'favor.tuteurDeGeole.desc': 'Un codétenu t’a servi de tuteur : tu lui dois une Faveur.',
-  'favor.creancier.desc': 'Pour un intérêt manqué, tu dois une Faveur à {creancier}.',
-  'favor.accord.desc': '{faction} a d’abord refusé, puis accepté : {accord}. Tu lui dois une Faveur.',
-  'favor.mecene.desc': 'Le mécène de {lieu} prête sa réputation à la colonie : tu lui dois une Faveur.',
+  'favor.tuteurDeGeole.desc': 'Un codétenu vous a servi de tuteur : vous lui devez une Faveur.',
+  'favor.creancier.desc': 'Pour un intérêt manqué, vous devez une Faveur à {creancier}.',
+  'favor.accord.desc': '{faction} a d’abord refusé, puis accepté : {accord}. Vous lui devez une Faveur.',
+  'favor.mecene.desc': 'Le mécène de {lieu} prête sa réputation à la colonie : vous lui devez une Faveur.',
   'favor.acquise': '{name} gagne une Faveur {level} de {owedTo}.',
   'favor.acquittee': '{name} s’acquitte de sa Faveur {level} envers {owedTo}.',
   'favor.avancee': '{name} avance l’acquittement de sa Faveur {level} envers {owedTo} ({progress}/{required} Activités consécutives).',
@@ -297,7 +299,7 @@ export const ville = {
   'trainDeVie.manque': '{name} n’a pas tenu son rang cette semaine : il manque {cost}.',
   'trainDeVie.perdu': '{name} est perçu d’un Statut inférieur : {statut}.',
   'trainDeVie.regagne': '{name} retrouve un Point de Standing : {statut}.',
-  // ── #1318 V8c₄ — ACTIVITÉS EN MER (`noyau/seaActivities.ts`, `sact.*`, MDG 15 l.288-292). Le nom
+  // ── #1318 V8c₄ — ACTIVITÉS EN MER (`noyau/seaActivities.ts`, `sact.*`, MDG 15 l.287-291). Le nom
   // d'Activité vient d'`activities.json` et la Compétence de `skills.json` : « Cartographie » et
   // « Marchandage » étaient écrits au call-site, jumeaux de la donnée (classe #1341).
   'sact.weekTitle': 'Activités de la semaine',
@@ -317,7 +319,7 @@ export const ville = {
   'reserve.lieuACiel': '{lieu} n’offre que la belle étoile : un membre de la réserve ne s’y installe pas.',
   'rencontre.membreDeLaBande': 'Membre de la bande',
   // ── #1318 V8c₄ — PORT : négoce de cargaison et recrutement à quai (`noyau/portFlow.ts`, `port.*`,
-  // MDG 12 l.72-77 / MDG 15 l.319-399, MDG 14 l.293-302). « Ragot » vient de `skills.json`.
+  // MDG 12 l.72-77 / MDG 15 l.318-398, MDG 14 l.293-302). « Ragot » vient de `skills.json`.
   'lieu.carte': 'Ouvrir la carte',
   'lieu.prendre': 'Prendre',
   'lieu.but.conquerir': 'Conquiert des places',
@@ -374,7 +376,7 @@ export const ville = {
   'porteParole.consent': 'Ils acceptent :',
   'porteParole.infiltrer': 'Chercher un complice dans la place',
   'porteParole.infiltrer.note': 'Un homme à toi se mêle à la garnison. S’il y gagne quelqu’un, la porte s’ouvrira au prochain assaut.',
-  'porteParole.complice': 'Quelqu’un t’ouvrira la porte.',
+  'porteParole.complice': 'Quelqu’un vous ouvrira la porte.',
   'porteParole.assaillir': 'Donner l’assaut',
   'porteParole.aLaCloture': 'À la fin du tour : {siens} hommes à vous contre {autres} derrière leurs murs.',
   'porteParole.rendre.libreSortie': 'Rendre la place, et partir en armes',

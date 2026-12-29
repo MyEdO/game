@@ -32,7 +32,7 @@ import { isInanimate } from '../../engine/structures';
 import { inBattleId, porteurParId, corpsDuCouple } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { touchActors } from '../combatOrParty';
-import { campOf, tireSesMunitions } from '../../engine/relations';
+import { campOf } from '../../engine/relations';
 import { loadRegister, objetSourceDeLArme } from '../../engine/weaponLoad';
 import { loadedAmmo, porteeDeTir, garderLeCoup, unloadWeapon } from '../../engine/items/munitions';
 import { consumeAmmo } from '../../engine/items/inventaire';
@@ -181,7 +181,7 @@ export function publierLaTransition(set: SetFn, suite:
  * passé de l'actif expirent (Sur la défensive, LDB 13 l.110 ; Maniement de deux armes, LDB 10 l.767-773), ses effets de
  * début de tour (`fireTurnStartTriggers`) se jouent, puis tout ce que `loseTurn` lui doit, d'avant ou d'eux (`prendreLesPertes`), se
  * replie dans le budget du tour posé ; son gate d'action (`resolveActGates`, LDB 71 l.35) et ses Tests de repérage
- * (`ouvrirLesReperages`, VDM 12 l.556) se jouent dans ce tour. Rend `false` quand le combat s'achève à l'ouverture.
+ * (`ouvrirLesReperages`, VDM 12 l.554) se jouent dans ce tour. Rend `false` quand le combat s'achève à l'ouverture.
  */
 export function ouvrirLeTour(get: Get, set: SetFn, turn: number): boolean {
   const ouvert = get().battle;
@@ -380,7 +380,7 @@ function perdreLesTirs(get: Get, set: SetFn, c: Combatant, weapon: Weapon, { ent
   const enjeu = combatStakeRef('artillerie-salve-incident', { entryId: entry.id, entryCategory: 'artilleryMisfire' }, cat);
   const esquive = testFlow<EffectOp>({ skill: { id: 'esquive' }, difficulty: entry.strayFire.esquive, label: tr('valeur.esquive'), stake: enjeu }, EMPTY_FLOW,
     { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: degats, localisationAuHasard: true, ignoreTB: false, ignoreAP: false }] } });
-  const munition = tireSesMunitions(c) ? loadedAmmo(objetDuNarratif(get().campaignNarratif, cat), c, weapon, cat) : undefined;
+  const munition = loadedAmmo(objetDuNarratif(get().campaignNarratif, cat), c, weapon, cat);
   const ctx: OpsCtx = { idNeuf: get().forgerUnId, auteurId: c.id, catalogue: cat, label: weapon.label };
   return Array.from({ length: perdus }, (_, i) => i + 1).flatMap((coup) => {
     const [direction, distance] = clesDuTirPerdu(coup).map((cle) => garanti(des.get(cle), cle, 'dé du tir perdu'));
@@ -467,7 +467,7 @@ export const CLE_INCIDENT_EVITE = 'incident-evite';
 export const INCIDENT_EVITE_KIND = 'incidentEvite';
 
 /** Ouvre le Test de Projectiles par lequel `c` ignore l'Incident de tir `reprise.maladresse`, quand son arme le permet
- *  (`incidentDeTirEvitable`). RENVOIE s'il se joue. VDM 03 l.719 */
+ *  (`incidentDeTirEvitable`). RENVOIE s'il se joue. VDM 03 l.717 */
 function ouvrirLIncidentEvitable(get: Get, set: SetFn, c: Combatant, des: ReadonlyMap<string, number>, reprise: Extract<PendingCasseDArme['reprise'], { mode: 'oups' }>): boolean {
   const { weapon, maladresse } = reprise;
   const cat = get().catalogue;

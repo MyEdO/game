@@ -162,8 +162,8 @@ export function lireLeDocument(texte: string): Lecture | { erreur: string } {
   return lireLeBrut(brut);
 }
 
-/** Le document brut `lu` admis : ses PNJ et ses rencontres, et ce que sa lecture dit ; des versions 2 à 6, aux noms du
- *  jour (`auxNomsDuJour`) puis mené de version en version (`convertirLeDocumentV2` à `convertirLeDocumentV6`) ;
+/** Le document brut `lu` admis : ses PNJ et ses rencontres, et ce que sa lecture dit ; aux noms du jour
+ *  (`auxNomsDuJour`) puis, des versions 2 à 6, mené de version en version (`convertirLeDocumentV2` à `convertirLeDocumentV6`) ;
  *  d'un autre format ou de la version 1, refusé entier. */
 export function lireLeBrut(lu: unknown): Lecture | { erreur: string } {
   const tete = z.looseObject({ format: z.literal(FORMAT), version: z.number() }).safeParse(lu);
@@ -171,7 +171,7 @@ export function lireLeBrut(lu: unknown): Lecture | { erreur: string } {
   if (tete.data.version === 1) return { erreur: REFUS_DE_LA_VERSION_1 };
   const lecture: { pnj: PnjGarde[]; ecartes: { pnj: unknown[]; rencontres: unknown[] }; refus: string[] } = { pnj: [], ecartes: { pnj: [], rencontres: [] }, refus: [] };
   let { version } = tete.data;
-  let brut: unknown = version <= 6 ? auxNomsDuJour(tete.data) : tete.data;
+  let brut: unknown = auxNomsDuJour(tete.data, version < 7);
   for (const [de, convertir] of [[2, convertirLeDocumentV2], [3, convertirLeDocumentV3], [4, convertirLeDocumentV4], [5, convertirLeDocumentV5], [6, convertirLeDocumentV6]] as const) {
     if (version !== de) continue;
     const converti = convertir(brut);

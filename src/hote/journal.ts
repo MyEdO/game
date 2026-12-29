@@ -25,7 +25,6 @@ import {
   exposureFirstFailChars,
   findFallTable,
   SECOND_FAIL,
-  libelleDeDifficulte,
   argentEnMots,
   formatMoney,
   fromBrass,
@@ -47,14 +46,10 @@ import {
   SIZE_LABEL,
   libelleDeSequelle,
   traumaFicheById,
-  stepDetail,
-  stepPrecision,
-  strandingPenalty,
   testSkillLabel,
   toDate,
   tonDuFait,
   ventDuDomaine,
-  type ContexteDuJet,
   type Designe,
   type DureeDuFait,
   type EntreeDuCoup,
@@ -95,18 +90,14 @@ import {
   type EffetDeBataille,
   type GesteJoue,
   type EtapeDuSort,
-  type CampDuJet,
   type RecapTone,
-  type SujetDuCamp,
   type TirageDeFiasco,
-  type VerdictDuJet,
   type EffectSource,
   type MarqueDEtat,
   type SourceDuFait,
   libelleDeLUnite,
   libelleDuTeste,
   catalogueDu,
-  coeurDeLaPartie,
   entreeDe,
   texteDeLIssueDuPot,
   uniteDeScore,
@@ -124,6 +115,7 @@ import {
   ownsLocal,
   humanizeSommeil,
 } from '../noyau/index';
+import { libelleDeLaSource, nomDuSujet, libelleDuSujet, texteDuJet, texteDeLOpposition } from './desAuJournal';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { graviteSchema } from '../data/schemas/grammaire/justice';
 import { relationDuContactSchema, serviceDuContactSchema } from '../data/schemas/grammaire/contacts';
@@ -152,9 +144,6 @@ export const texteDeLEtat = (id: string, valeur: number): PlayerText => nomALaVa
  *  perte, la perte et sa cause (« Tour perdu (Stupide) »). */
 export const texteDeLaMarque = (m: MarqueDEtat): PlayerText =>
   m.perte ? t('fx.perteDue', { perte: t(LIBELLE_DE_LA_PERTE[m.perte]), cause: libelleDeLEntite(m.id) }) : nomALaValeur(m.id, m.valeur);
-
-/** Le nom de ce qui applique un lot (`SourceDuFait`) : son libellé quand la donnée en porte un, à défaut celui de son entité. */
-export const libelleDeLaSource = (s: SourceDuFait): PlayerText => (s.entite ? s.libelle ?? libelleDeLEntite(s.entite) : s.libelle);
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
@@ -321,7 +310,7 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
       if (g.voie === 'fuite') return t('journal.geste.seDesengager.fuite', { name, cible: g.cible.nom });
       return t(`journal.geste.seDesengager.${g.voie}`, { name });
     case 'subirLeMouvement': return t('journal.geste.subirLeMouvement', { name, source: g.source });
-    case 'repousserAuBouclier': case 'entrainer': case 'surgir': case 'briserLEmpoignade': case 'empoigner': case 'lacherPrise': case 'poursuivre': case 'insulter': case 'toiser': return t(`journal.geste.${g.verbe}`, { name, cible: g.cible.nom });
+    case 'repousserAuBouclier': case 'entrainer': case 'surgir': case 'briserLEmpoignade': case 'empoigner': case 'lacherPrise': case 'charger': case 'poursuivre': case 'insulter': case 'toiser': return t(`journal.geste.${g.verbe}`, { name, cible: g.cible.nom });
     case 'percuter': return t(g.deFront ? 'journal.geste.percuter.deFront' : 'journal.geste.percuter', { name, cible: g.cible.nom });
     case 'placerUnCritique': return g.piege
       ? t('journal.geste.placerUnCritique.piege', { name, cible: g.cible.nom, parade: g.piege.parade.nom, lame: g.piege.lame.nom })
@@ -691,7 +680,7 @@ const chefDit = (f: Extract<FaitDuTour, { genre: 'loyaute-d-un-chef' | 'defectio
   ('compagnie' in f ? dire('tour.journal.chef.deCompagnie', { chef: f.chef, compagnie: f.compagnie.nom }) : dire('tour.journal.chef.aLieu', { chef: f.chef, lieu: f.lieu.nom, poste: t(`tour.poste.${f.poste}`) }));
 
 /** Un mouvement de garnison, chiffré si le groupe en a vu les hommes. MyEdO/game#7710 */
-const phraseDesHommes = (cle: 'tour.journal.equipeRentree' | 'tour.journal.garnisonRepliee' | 'tour.journal.garnisonRejointe' | 'tour.journal.garnisonDispersee' | 'tour.journal.releve', qui: Record<string, string>, n: number | undefined): string =>
+const phraseDesHommes = (cle: 'tour.journal.equipeRentree' | 'tour.journal.garnisonRepliee' | 'tour.journal.garnisonRejointe' | 'tour.journal.garnisonDispersee' | 'tour.journal.releve' | 'tour.journal.soldeDuLieu.partie', qui: Record<string, string>, n: number | undefined): string =>
   (n === undefined ? dire(`${cle}.sansCompte`, qui) : dire(cle, { ...qui, n }));
 
 /** Les paliers d'une entente que le journal dit d'un verbe ; un autre se nomme. MyEdO/game#7875 */
@@ -788,6 +777,10 @@ function texteDuTour(f: FaitDuTour): string {
     case 'aguerris': return dire('tour.journal.aguerris', { compagnie: f.compagnie.nom, n: f.hommes });
     case 'recrues-formees': return dire('tour.journal.recruesFormees', { lieu: f.lieu.nom, poste: t(`tour.poste.${f.poste}`) });
     case 'travail-fini': return dire('tour.journal.travailFini', { lieu: f.lieu.nom, travail: f.travail.nom });
+    case 'construction': return dire(`tour.journal.construction.${f.suite}`, { lieu: f.lieu.nom, construction: f.construction.nom });
+    case 'solde-du-lieu':
+      return f.etat === 'partie' ? phraseDesHommes('tour.journal.soldeDuLieu.partie', { lieu: f.lieu.nom }, f.hommes)
+        : dire(`tour.journal.soldeDuLieu.${f.etat}`, { lieu: f.lieu.nom, ...('jours' in f ? { n: f.jours } : {}) });
     case 'affaire-tranchee': return dire(`tour.journal.affaireTranchee.${f.par}`, { lieu: f.lieu.nom, affaire: f.affaire.nom, issue: f.issue.nom });
     case 'siege-de-ville': return dire(f.elu ? 'tour.journal.siegeGagne' : 'tour.journal.siegePerdu', { lieu: f.lieu.nom, heros: f.heros.nom, siege: f.siege.nom });
     case 'pays-du-lieu': return dire('tour.journal.paysDuLieu', { lieu: f.lieu.nom, palier: f.palier.nom });
@@ -862,117 +855,6 @@ function texteDuTour(f: FaitDuTour): string {
   }
 }
 
-const STUPEFIANT = { reussite: 'jet.succesStupefiant', echec: 'jet.echecStupefiant' } as const satisfies Record<VerdictDuJet, MsgKey>;
-
-/** Le palier Stupéfiant d'un Test tombé, à son verdict. LDB 12 l.104-114, l.127 */
-export const libelleDuStupefiant = (verdict: VerdictDuJet): string => t(STUPEFIANT[verdict]);
-
-/** Le DR `dr` d'un camp : signé, suivi du DR accordé quand il y en a un, puis de son palier Stupéfiant et de sa
- *  réussite d'office. */
-function drDuCamp(c: CampDuJet, dr: number): string {
-  const signe = `${avecSigne(dr)}${c.drAccorde ? `+${c.drAccorde}` : ''}`;
-  const palier = c.stupefiant ? t('casc.drStupefiant', { dr: signe, palier: libelleDuStupefiant(c.stupefiant) }) : signe;
-  return c.sansDe ? t('casc.drDOffice', { dr: palier }) : palier;
-}
-
-/** Ce que nomme un Test : sa Compétence ou sa Caractéristique, ou la Puissance d'une armée (ADE II 08 l.120). */
-const nomDuTeste = (teste: Extract<SujetDuCamp, { teste: unknown }>['teste']): PlayerText => ('puissance' in teste ? t('ecran.bataille.puissance') : testSkillLabel(teste));
-
-/** Ce que nomme un sujet : son Test (`nomDuTeste`), ou le libellé de sa donnée. */
-const nomDuSujet = (s: SujetDuCamp): PlayerText => ('libelle' in s ? s.libelle : nomDuTeste(s.teste));
-
-/** La Difficulté d'un sujet de Test ; rien pour un dé qui n'en est pas un. */
-const difficulteDuSujet = (s: SujetDuCamp): string => ('teste' in s ? libelleDeDifficulte(s.difficulte, coeurDeLaPartie(catalogueDu({}))) : '');
-
-/** Le libellé d'un Test résolu sans fenêtre : la Compétence ou la Caractéristique, sa précision, sa Difficulté. */
-function libelleDuSujet(s: SujetDuCamp): string {
-  if ('libelle' in s) return s.libelle;
-  const sujet = s.precision ? stepPrecision(nomDuTeste(s.teste), libelleDeLaSource(s.precision)) : nomDuTeste(s.teste);
-  return t('casc.traceTestLabel', { sujet: deElide(sujet), diff: libelleDeDifficulte(s.difficulte, coeurDeLaPartie(catalogueDu({}))) });
-}
-
-/** Ce que la ligne d'un jet dit : son libellé, son issue, si elle nomme le porteur et si elle montre le DR. */
-interface GabaritDuJet { label: string; issue: string; nomme: boolean; dr: boolean }
-
-type Jet = Extract<EntreeDuJournal, { sorte: 'jet' }>;
-type GabaritDuContexte<C extends ContexteDuJet> = (c: C, e: Jet) => GabaritDuJet;
-
-const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<ContexteDuJet & { id: Id }> } = {
-  calfatage: (_c, e) => ({
-    label: t('fleuve.calfatageLabel', { skill: nomDuSujet(e.camp.sujet), diff: difficulteDuSujet(e.camp.sujet) }),
-    issue: t(e.reussi ? 'fleuve.voieDEauColmatee' : 'fleuve.calfatageRate'),
-    nomme: false, dr: true,
-  }),
-  renflouage: (c, e) => ({
-    label: t('fleuve.renflouageLabel', {
-      skill: nomDuSujet(e.camp.sujet),
-      diff: difficulteDuSujet(e.camp.sujet),
-      enc: c.encombrement ? t('fleuve.malusDEncombrement', { total: -strandingPenalty(c.encombrement.bateau, c.encombrement.cargaison), boat: c.encombrement.bateau, cargo: c.encombrement.cargaison }) : '',
-    }),
-    issue: t(e.reussi ? 'fleuve.renflouageReussi' : 'fleuve.renflouageRate'),
-    nomme: false, dr: true,
-  }),
-  detection: (_c, e) => {
-    const s = e.camp.sujet;
-    return {
-      label: 'teste' in s
-        ? t('fleuve.detectionLabel', { peril: s.precision ? libelleDeLaSource(s.precision) : '', skill: nomDuTeste(s.teste), diff: difficulteDuSujet(s) })
-        : s.libelle,
-      issue: t(e.reussi ? 'fleuve.detectionReussie' : 'fleuve.detectionRatee'),
-      nomme: false, dr: true,
-    };
-  },
-  contreSort: (c, e) => ({
-    label: t('contreSort.trace', { name: e.camp.nom ?? '' }),
-    issue: e.reussi ? t('contreSort.dissipe') : t('contreSort.insuffisant', { dr: avecSigne(c.net) }),
-    nomme: false, dr: true,
-  }),
-  disponibilite: (c, e) => ({
-    label: stepDetail(nomDuSujet(e.camp.sujet), t('mf.traceDeDisponibilite')),
-    issue: t('mf.quantiteDisponible', { qty: c.quantite }),
-    nomme: false, dr: false,
-  }),
-  seuil: (c, e) => ({ label: libelleDuSujet(e.camp.sujet), issue: c.verdict, nomme: true, dr: false }),
-};
-
-function gabaritDuJet(e: Jet): GabaritDuJet {
-  if (!e.contexte) return { label: libelleDuSujet(e.camp.sujet), issue: t(e.reussi ? 'casc.autoRowHit' : 'casc.autoRowMiss'), nomme: true, dr: true };
-  const gabarit = GABARIT_DU_CONTEXTE[e.contexte.id] as GabaritDuContexte<ContexteDuJet>;
-  return gabarit(e.contexte, e);
-}
-
-/** La ligne d'un jet : porteur — libellé : dé/cible, issue (DR). */
-function texteDuJet(e: Jet): string {
-  const g = gabaritDuJet(e);
-  const nom = g.nomme ? e.camp.nom : null;
-  const dr = g.dr && e.camp.dr != null ? drDuCamp(e.camp, e.camp.dr) : null;
-  const key = nom
-    ? (dr != null ? 'casc.autoRowTrace' : 'casc.rowTraceNoDr')
-    : (dr != null ? 'casc.rowTraceAnon' : 'casc.rowTraceAnonNoDr');
-  return t(key, {
-    ...(nom != null ? { who: nom } : {}),
-    label: g.label,
-    roll: e.camp.roll,
-    target: e.camp.cible,
-    issue: g.issue,
-    ...(dr != null ? { dr } : {}),
-  });
-}
-
-/** Le libellé d'un camp d'opposition : son sujet, précisé de la donnée qui le déclenche. */
-const libelleDuCampOppose = (s: SujetDuCamp): string =>
-  ('teste' in s && s.precision ? stepDetail(nomDuTeste(s.teste), libelleDeLaSource(s.precision)) : nomDuSujet(s));
-
-/** Les deux jets d'une opposition sur une ligne. */
-function texteDeLOpposition(e: Extract<EntreeDuJournal, { sorte: 'opposition' }>): string {
-  const { attaquant: a, defenseur: d } = e;
-  return t('casc.opposedTrace', {
-    who: a.nom, label: libelleDuCampOppose(a.sujet), roll: a.roll, target: a.cible, dr: drDuCamp(a, a.dr),
-    who2: d.nom, label2: libelleDuCampOppose(d.sujet), roll2: d.roll, target2: d.cible, dr2: drDuCamp(d, d.dr),
-    issue: e.vainqueur === 'egalite' ? t('casc.opposedTie') : t('casc.opposedPrevails', { nom: e[e.vainqueur].nom }), // LDB 12 l.160
-  });
-}
-
 /** La ligne d'un coup : ce qu'il a fait, puis ses incidents. */
 function texteDuCoup(e: EntreeDuCoup): string {
   const cible = 'cible' in e.issue ? e.issue.cible : null;
@@ -1043,7 +925,7 @@ function texteDeLaFocalisation(e: Extract<EntreeDuJournal, { sorte: 'focalisatio
 }
 
 /** La ligne d'un tirage d'Incantation Imparfaite ou de Colère des dieux : sa table, son jet, sa rangée. LDB 46 l.34-80 ;
- *  LDB 40 l.52-89 */
+ *  LDB 40 l.52-86 */
 const texteDuTirage = (f: TirageDeFiasco): string =>
   t('fiasco.tirage', { gravite: t(LIBELLE_DE_GRAVITE[f.gravite]), jet: f.jet, rangee: refLabel(f.rangee.category, { id: f.rangee.id }) });
 
@@ -1056,6 +938,7 @@ function texteDeLaPlaie(e: Extract<EntreeDuJournal, { sorte: 'plaie' }>): string
     case 'pansee': return t('plaie.pansee', { name: e.nom });
     case 'traitee': return t('plaie.traitee', { name: e.nom });
     case 'persiste': return t('heal.infectionPersiste');
+    case 'nonSoignee': return t('plaie.nonSoignee', { name: e.nom });
   }
 }
 
@@ -1065,9 +948,9 @@ function texteDuCritique(c: CritiqueDuCombattant): string {
   return ponctuee(c.mortelle ? t('critique.mortelle', { phrase }) : phrase);
 }
 
-/** La ligne d'un Critique de navire : le marin exposé qui encaisse le coup à l'Équipage (MDG 13 l.584), ou la coque — le
+/** La ligne d'un Critique de navire : le marin exposé qui encaisse le coup à l'Équipage (MDG 13 l.582), ou la coque — le
  *  repli d'un coup à l'Équipage sans marin exposé (MSRC 07 l.70), sa Localisation, sa rangée, l'Indice d'Éclats qui
- *  s'applique, la pièce mise hors service (EW 17 l.32), les stations visées que la coque n'a pas (MSRC 07 l.94). MDG 13 l.664/696 ; MSRC 07 l.72-94 */
+ *  s'applique, la pièce mise hors service (EW 17 l.32), les stations visées que la coque n'a pas (MSRC 07 l.94). MDG 13 l.662/694 ; MSRC 07 l.72-94 */
 function texteDuCritiqueDeNavire(c: CritiqueDuNavire): string {
   if (c.marin !== undefined) return t('shipCrit.crewExpose', { name: c.marin });
   const phrase = t('shipCrit.line', { loc: refLabel('localisationsDeCoque', { id: c.localisation }), label: refLabel(c.rangee.category, { id: c.rangee.id }) });
@@ -1511,7 +1394,7 @@ export const texteDesSoupcons = (soupcons: readonly { id: string }[]): string =>
   listeEt(soupcons.map((q) => t('codex.guillemets', { nom: refLabel('qualities', q) })));
 
 /** La phrase d'une désignation : l'option d'un emplacement de carrière, le Sort d'un composant lié, la personne désignée
- *  par ce qui applique son lot. LDB 09 l.34-44 ; LDB 46 l.113 ; VDM 10 l.327 */
+ *  par ce qui applique son lot. LDB 09 l.34-44 ; LDB 46 l.113 ; VDM 10 l.326 */
 function texteDeDesignation(d: Extract<FaitApplique, { genre: 'designation' }>['designe'], name: string, source: string | undefined): string {
   switch (d.quoi) {
     case 'creneau': return t('journal.designation.creneau', { name, label: 'competence' in d ? refLabel('skills', d.competence) : refLabel('talents', d.talent) });
@@ -1669,7 +1552,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     case 'designation': return texteDeDesignation(f.designe, name, source);
     case 'acquis': return texteDAcquis(f, name);
     case 'activites': return t('if.activitesDeLaPeriode', { name, n: avecSigne(f.valeur), event: nomDeSource({ label: source }) });
-    case 'px': return t('op.px', { name, sens: f.valeur > 0 ? t('op.argent.gagne') : t('op.argent.perd'), n: Math.abs(f.valeur), src: nomDeSource({ label: source }) });
+    case 'px': return t(f.valeur > 0 ? 'op.px' : 'op.pxDepenses', { name, n: Math.abs(f.valeur), src: nomDeSource({ label: source }) });
     case 'ouvrage': {
       const label = 'ouvrage' in f ? nomDeLObjetOuvre(f.ouvrage) : refLabel('activities', f.activite);
       if (f.etape === 'abandonne') return t('journal.ouvrage.abandonne', { name, label });

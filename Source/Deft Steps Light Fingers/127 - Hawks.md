@@ -19,10 +19,10 @@ Arabyan Redhawks are prized by the nobility for their excellent hunting skills a
 
 **Optional:** Trained (Broken, Circle, Hunt, Return)
 
-|     | ARABYAN REDHAWK |     |     |     |     |     |     |     |     |     |     |     |
-|-----|-----------------|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|
-| M   |                 | WS  | BS  | S   | T   | I   | Ag  | Dex | Int | WP  | Fel | W   |
-| 2   |                 | 40  | -   | 22  | 35  | 30  | 30  | -   | 12  | 30  | 5   | 8   |
+| ARABYAN REDHAWK |     |     |     |     |     |     |     |     |     |     |     |
+|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|
+| M   | WS  | BS  | S   | T   | I   | Ag  | Dex | Int | WP  | Fel | W   |
+| 2   | 40  | -   | 22  | 35  | 30  | 30  | -   | 12  | 30  | 5   | 8   |
 
 **Traits:** Bestial, Fly 80, Night Vision, Size (Small), Skittish, Weapon +5
 

@@ -124,12 +124,13 @@ export function porteursDeLaCotisation(s: EtatDesRangs | (Jeu & Partial<Catalogu
 /** La part d'un gain que reçoit un homme de main (`estHommeDeMain`), contre une à chaque porteur du pot et à chaque lieutenant. CRB 101 l.17 */
 const PART_DE_L_HOMME_DE_MAIN = 1 / 2;
 
-/** Le partage du gain `montant` de la cotisation, par tête entre ses porteurs (`porteursDeLaCotisation`), ses membres quand elle n'en a
+/** Le partage du gain `montant` de la cotisation, par tête entre ses vivants, ses porteurs (`porteursDeLaCotisation`), ses membres quand elle n'en a
  *  pas : la part de chaque lieutenant à gages va au pot, `PART_DE_L_HOMME_DE_MAIN` à la bourse de chaque homme de main.
  *  MyEdO/game#5215 ; MyEdO/game#7875 */
 export function partsDuGain(s: EtatDesRangs, montant: Money, cotisation?: Cotisation): Record<string, Money> {
-  const porteurs = porteursDeLaCotisation(s, cotisation);
-  const membres = membresDeLaCotisation(s, cotisation);
+  const vivants = (x: Combatant[]) => (x.some((h) => !h.dead) ? x.filter((h) => !h.dead) : x);
+  const porteurs = vivants(porteursDeLaCotisation(s, cotisation));
+  const membres = vivants(membresDeLaCotisation(s, cotisation));
   if (!porteurs.length) return perHead(membres, montant);
   const aGages = membres.filter((h) => !porteurs.includes(h) && tientSaBourse(s, h));
   const hommes = aGages.filter((h) => estHommeDeMain(s, h));
@@ -388,7 +389,7 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
   } } : {}) };
 }
 
-/** Le contexte de Condition réduit à UN testeur : groupe, bourse et cible, lui seul. MDG 15 l.157 */
+/** Le contexte de Condition réduit à UN testeur : groupe, bourse et cible, lui seul. MDG 15 l.156 */
 export function ccDuTesteur(cc: ConditionCtx, h: Combatant, cat: Catalogue): ConditionCtx {
   return { ...cc, party: [h], money: totalDesBourses([h]), target: buildActorView(h, cat) };
 }

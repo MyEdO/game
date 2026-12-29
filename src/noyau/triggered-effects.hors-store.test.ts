@@ -552,7 +552,7 @@ const cond = (c: Combatant, name: string) => c.conditions.find((x) => x.id === n
 const testRate = (get: Banc['getState'], c: Combatant, { sl, ...o }: Pick<Parameters<typeof jouerLIssueDuTest>[2], 'set'> & { sl: number }) =>
   jouerLIssueDuTest(get, c, { issue: issueDeMarge(sl), de: null, jet: { porteur: c.id, teste: { skill: { id: 'resistance' } } }, ...o });
 
-describe('onOwnTestFailed — Crampes abdominales (MSRC 16 l.152-158)', () => {
+describe('onOwnTestFailed — Crampes abdominales (MSRC 16 l.146-152)', () => {
   it('symptôme ACTIF = SOURCE du dispatcher (effectSourcesOf) : 3 effets, tous onOwnTestFailed', () => {
     const c = withCrampes();
     const src = effectSourcesOf(c, objetDuTest, undefined, cat).find((s) => s.key === 'symptom:crampes-abdominales');

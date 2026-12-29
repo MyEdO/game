@@ -8,7 +8,7 @@ A Character's game information comes from the decisions and dice rolls you make 
 
 As you make your Character, you will record everything about them on your Character Sheet. On the next page we explain all the parts of the Character Sheet, what goes where, what it means, and where that information comes from. There's a blank Character Sheet at the end of the book and on www.cubicle7games.com — there are also some ready-made Characters complete with pre-filled sheets online if you'd rather learn how the game works before making your own Character.
 
-# **CHARACTER CREATION SUMMARY**
+### **CHARACTER CREATION SUMMARY**
 
 - 1. Determine Species
 - 2. Determine Class and Career

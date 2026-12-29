@@ -1,4 +1,4 @@
-/** Les trois traitements des Poux, sur soi, à un allié et à une bête du groupe. MSR 08 l.70 ; LDB 67 l.30, l.46 ; VDM 03 l.695 */
+/** Les trois traitements des Poux, sur soi, à un allié et à une bête du groupe. MSR 08 l.70 ; LDB 67 l.30, l.46 ; VDM 03 l.693 */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { livreAugmente } from '../data/schemas/catalogue/catalogue';

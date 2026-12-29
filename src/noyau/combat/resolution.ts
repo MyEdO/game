@@ -84,7 +84,7 @@ import {
   enSecondeMain,
   firedWeapon,
   surprendreParLInvisible,
-  applyIncomingMeleeAdvantage,
+  applyIncomingAdvantage,
   refusDeLArmeSansCible,
   paireDeLaDoubleFrappe,
   paireDesDeuxArmes,
@@ -96,7 +96,7 @@ import type { AttackPreview } from './apercu';
 import { previewAttack } from './apercu';
 import { atteintsDuCoup } from './critique';
 import type { AttackPlan } from './deplacement';
-import { budgetDeCharge, bestAdjacentReachable, displayedReach } from './deplacement';
+import { budgetDeCharge, bestAdjacentReachable, casesDuMouvement, displayedReach } from './deplacement';
 import { attaqueEnCours } from './attaqueEnCours';
 
 /** Ce que dit au joueur la cause `blocked` d'`attackEnv` qui empêche le coup de `arme` sur `cible`. */
@@ -178,7 +178,7 @@ export function resolveAttack(
   // convergence UNIQUE joueur ET IA (tout tir passe par `resolveAttack`) : refus AVANT le jet, même
   // chemin de refus silencieux que la LdV bloquée ci-dessous (`blocked`). Défaut effectif : `banRangedActive`.
   if (banRangedActive(battle) && weapon.type === 'distance') return null;
-  // La série d'attaques subies déclare le contact de mêlée, sans case (MDG 15 l.145).
+  // La série d'attaques subies déclare le contact de mêlée, sans case (MDG 15 l.144).
   if (weapon.type === 'melee' && !auContactDeLaSerie(s, attacker, target)) {
     const grille = garanti(battle, attacker.id, 'combat de la mêlée');
     if (distanceDeLAttaque({ scene: s.scene, battle: grille }, attacker, target, weapon, cat) > reachTiles(weapon, echelleDe(s.scene))) return null;
@@ -367,6 +367,7 @@ export function resolveDualSecond(
   // L'arme que lira l'application (`attackWeaponOf`) : munition et règles contextuelles de Groupe (LDB 62) comprises.
   const arme = enSecondeMain(firedWeapon(resolveTrapping, s.scene, attacker, target, offWeapon.uid, s.battle?.combatants, undefined, undefined, cat));
   surprendreParLInvisible(get, attacker, target);
+  applyIncomingAdvantage(get, attacker, target, arme); // LDB 14 l.204 ; LDB 16 l.125
   const { env } = attackEnv(get, attacker, target, arme, {});
   const tenu = surfaceOf(get, attacker.id);
   const rejeter = deDuJeteur(get, attacker.id);
@@ -382,7 +383,6 @@ export function resolveDualSecond(
       resolveRanged(resolveTrapping, attacker, target, arme, des, dist, opts?.location, env, defense, mpt, false, visibiliteDeLAttaque(get, attacker, arme, dist * mpt), provenanceDuCoup(s, attacker, target), cat));
     return { res, weapon: arme, defenseEnv: lignesDeDefense };
   }
-  applyIncomingMeleeAdvantage(get, attacker, target, arme); // LDB 16 l.125
   const defenseur = quiDefend(s, attacker, target);
   const lignesDeDefense = defenseEnv(s, defenseur ?? target, attacker, defaultParryWeapon(defenseur ?? target, cat));
   const avantLeJet = { kind: 'melee' as const, location: opts?.location, env, oppose: !!defenseur };
@@ -463,7 +463,7 @@ export function armeDeLAutreMain(get: Get, attacker: Combatant, cible: Combatant
 
 /** Ce qu'un clic sur CET ennemi ferait : attaque directe (Allonge / tir), Charge implicite
  *  (non Engagé + Mouvement intact + mêlée, portée de Course — LDB 15 l.35-37), ou
- *  rejoindre-et-attaquer dans la Marche restante (pas une Charge → pas de bonus). Pure-store. */
+ *  rejoindre-et-attaquer dans la Marche restante, Engagé avec elle seule compris (pas une Charge → pas de bonus). Pure-store. */
 export function attackPlan(get: Get<JeuAvecCatalogue>, active: Combatant, target: Combatant, opts?: { reach?: number; forceMelee?: boolean; weaponUid?: string }): AttackPlan {
   const battle = get().battle!, cat = catalogueDu(get());
   const scene = get().scene!;
@@ -506,9 +506,10 @@ export function attackPlan(get: Get<JeuAvecCatalogue>, active: Combatant, target
   // frapper est une ACTION délibérée, sans +1 Avantage ni `fromCharge` qui bloquerait « Renoncer »).
   // On refuse → le joueur s'approche par un clic-sol normal (undoable), puis frappe une fois au contact.
   if (isInanimate(target)) return { kind: 'bloque', reason: { motif: 'approcheToiPourFrapper' } };
-  if (adversairesEngages({ active, battle }, cat).length) return { kind: 'bloque', reason: { motif: 'desengageAvantDeRejoindre' } };
+  const engages = adversairesEngages({ active, battle }, cat);
+  if (engages.some((a) => a.id !== target.id)) return { kind: 'bloque', reason: { motif: 'desengageAvantDeRejoindre' } };
   const enMarche = moveEnv(scene, battle, geom, cat);
-  if (!refusMouvementEntame(battle) && !refusRampe(active, cat)) {
+  if (!engages.length && !refusMouvementEntame(battle) && !refusRampe(active, cat)) {
     // Charge (LDB 15 l.35-37) : manœuvre PLEINE, portée `budgetDeCharge`, arrivée adjacente la moins chère.
     const echelle = echelleDe(scene);
     const env = enCourant(enMarche);
@@ -518,8 +519,8 @@ export function attackPlan(get: Get<JeuAvecCatalogue>, active: Combatant, target
     if (!dest) return { kind: 'bloque', reason: { motif: 'chargeHorsPortee' } };
     return { kind: 'charge', dest, path: pathTo(scene, active.pos!, dest, env, cat) ?? [], adv: chargeAdvantage(mouvementDeMarche(battle, active, get().catalogue), distanceAuSol(scene, { ...geom, pos: active.pos! }, { ...target, pos: target.pos! }, cat), budget, echelle) };
   }
-  // Mouvement entamé (ou À Terre) : rejoindre dans la Marche restante.
-  const reach = displayedReach(get);
+  // Mouvement entamé, À Terre, ou Engagé avec la cible (LDB 15 l.43-49 ; CRB 035 l.41, l.45) : rejoindre dans la Marche restante.
+  const reach = engages.length ? casesDuMouvement(scene, battle, active, cat) : displayedReach(get);
   const dest = bestAdjacentReachable(reach, scene, geom, tgtGeom, cat);
   if (!dest) return { kind: 'bloque', reason: { motif: 'meleeOutOfRange' } };
   return { kind: 'deplacementEtAttaque', dest, path: pathTo(scene, active.pos!, dest, enMarche, cat) ?? [], cost: reach.get(tileKey(dest.x, dest.y, dest.z))! };
@@ -531,7 +532,7 @@ export function attackPlan(get: Get<JeuAvecCatalogue>, active: Combatant, target
  *  choisi, Résilience) re-dérive AVEC elle, sans repasser par le choix d'arme (`pickAttackWeaponList`), qui reprend la
  *  mêlée dès qu'elle est à portée. `weaponUid` n'est JAMAIS réécrit : il porte le choix du JOUEUR, et son absence
  *  discrimine l'attaque naturelle. Les issues données à la seule Empoignade (`issuesDuTest`) n'y valent que déclarée.
- *  LDB 14 l.159, l.183 ; LDB 18 l.30 ; AA 07 l.59 ; CRB 021 l.262 ; VDM 09 l.362 */
+ *  LDB 14 l.159, l.183 ; LDB 18 l.30 ; AA 07 l.59 ; CRB 021 l.262 ; VDM 09 l.361 */
 export function jeterLAttaqueEnAttente(get: Get, pa: AttaqueDue, attacker: Combatant, target: Combatant, weapon: Weapon, jeter: Jeteur): Pick<AttaqueJetee, 'result' | 'defenseEnv' | 'localisationAuPalier' | 'lieuDuCritique'> & { weapon: Weapon } | null {
   const s = get();
   const resoudre = () => resolveAttack(get, attacker, target, weapon, jeter, pa.location ?? undefined, pa.fromCharge, pa.dansLeTas, pa.tirImmobile, pa.withhold, pa.siege, pa.feinte ? feinteDuCoupEnAttente(s) : undefined, pa.sansOpposition, attaqueGratuite(s, attacker, pa), pa.emplacement);

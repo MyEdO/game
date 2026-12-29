@@ -313,7 +313,7 @@ describe('Cieux — arc d’Azyr (LDB 48 l.106) : géométrie on:{near} + bypass
   });
 });
 
-describe('Magie des mers (MDG 02 l.178-186) — 4 Domaines, seaModifier (DomainData)', () => {
+describe('Magie des mers (MDG 02 l.177-185) — 4 Domaines, seaModifier (DomainData)', () => {
   const feuSpell = { label: 'Test Feu', ecole: 'Magie des Arcanes', subType: 'Feu', domain: { id: 'feu' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
   const vieSpell = { label: 'Test Vie', ecole: 'Magie des Arcanes', subType: 'Vie', domain: { id: 'vie' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
   const cieuxSpell = { label: 'Test Cieux', ecole: 'Magie des Arcanes', subType: 'Cieux', domain: { id: 'cieux' }, cn: 0, range: null, target: 1, duration: null, desc: '' };

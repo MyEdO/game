@@ -5,7 +5,7 @@
  */
 import { z } from 'zod';
 import { listeCle } from './collection-cle';
-import { themesPesesSchema } from './gouvernement';
+import { themeDeVilleSchema, themesPesesSchema } from './gouvernement';
 import { structureDuDomaine } from './interne/domaine';
 import { facteurDuneJaugeDeLieuSchema } from './jauge';
 import { nommerChamps, nommerNoeud } from './meta';
@@ -17,7 +17,7 @@ const D_UNE_AFFAIRE = { raison: 'une forme des affaires d’une ville : seul leu
 /** L'impôt par tête d'un lieu. EDOC 05 l.238-240 */
 export const niveauDImpotSchema = nommerNoeud(enumNomme({ bas: 'bas', ordinaire: 'ordinaire', haut: 'haut' }), { nom: 'impôt' });
 
-/** Ce que la ville fait de ses rues. MCLB 02 l.2304 */
+/** Ce que la ville fait de ses rues. MCLB 02 l.2303 */
 export const soinDesRuesSchema = nommerNoeud(enumNomme({ tenues: 'tenues', laissees: 'laissées à l’abandon' }), { nom: 'soin des rues' });
 
 /** Ce que la ville fait des cargaisons à ses portes : les fouiller à une table (`MapPlace.controle`), ou les laisser passer. EDOC 05 l.240 */
@@ -67,6 +67,7 @@ export const effetsDIssueSchema = structureDuDomaine(nommerChamps(z.strictObject
   portes: portesDeLaVilleSchema.optional(),
   rues: soinDesRuesSchema.optional(),
   renvoi: z.literal(true).optional(),
+  construit: themeDeVilleSchema.optional(),
 }), {
   humeur: { label: 'Sur l’humeur des habitants' },
   tenue: { label: 'Demande des hommes', hint: 'Trop peu d’hommes : son effet sur l’humeur change' },
@@ -76,6 +77,7 @@ export const effetsDIssueSchema = structureDuDomaine(nommerChamps(z.strictObject
   portes: { label: 'Aux portes' },
   rues: { label: 'Les rues' },
   renvoi: { label: 'Renvoie les réfugiés', hint: 'Et n’en accueille pas d’une semaine' },
+  construit: { label: 'Bâtit ce qui sert', hint: 'La construction du lieu qui le sert le mieux, au prix de la caisse' },
 }), D_UNE_AFFAIRE);
 
 /** Une issue proposée au vote. */

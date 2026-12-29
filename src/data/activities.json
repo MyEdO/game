@@ -1968,7 +1968,8 @@
     ],
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 35
+      "page": 35,
+      "note": "EDOC 08 l.174"
     },
     "fermeeParLEtat": {
       "id": "extenue"
@@ -2044,7 +2045,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 199
+      "page": 199,
+      "note": "LDB 23 l.186"
     },
     "difficulty": "accessible",
     "resolver": "income",
@@ -2529,7 +2531,8 @@
     },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 53
+      "page": 52,
+      "note": "ADE II 04 l.41"
     },
     "tests": [
       {
@@ -3201,7 +3204,7 @@
     ],
     "source": {
       "book": "mer-des-griffes",
-      "page": 130
+      "page": 134
     },
     "tests": [
       {
@@ -3245,7 +3248,7 @@
     ],
     "source": {
       "book": "mer-des-griffes",
-      "page": 130
+      "page": 134
     },
     "tests": [
       {
@@ -3295,7 +3298,7 @@
     ],
     "source": {
       "book": "mer-des-griffes",
-      "page": 130
+      "page": 134
     },
     "tests": [
       {
@@ -3354,7 +3357,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 134,
-      "note": "MDG 15 l.302-306"
+      "note": "MDG 15 l.301-305"
     },
     "icon": "voyage/reparer",
     "contexts": [
@@ -3954,7 +3957,7 @@
     ],
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 149
+      "page": 86
     },
     "sceneKind": "test",
     "tests": [
@@ -4023,7 +4026,7 @@
     ],
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 143
+      "page": 86
     },
     "sceneKind": "combat",
     "contre": "troupe",
@@ -4072,7 +4075,7 @@
     ],
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 155
+      "page": 86
     },
     "sceneKind": "combat",
     "contre": "troupe",
@@ -4115,7 +4118,7 @@
     ],
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 161
+      "page": 86
     },
     "sceneKind": "hold",
     "rounds": 5,
@@ -4189,7 +4192,7 @@
     ],
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 167
+      "page": 86
     },
     "sceneKind": "test",
     "rounds": 3,
@@ -4264,7 +4267,7 @@
     ],
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 173
+      "page": 86
     },
     "sceneKind": "combat",
     "contre": "troupe",
@@ -4316,7 +4319,7 @@
     ],
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 206
+      "page": 87
     },
     "sceneKind": "test",
     "tests": [
@@ -4391,7 +4394,7 @@
     ],
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 211
+      "page": 88
     },
     "sceneKind": "combat",
     "rounds": 3,
@@ -4434,7 +4437,7 @@
     ],
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 215
+      "page": 88
     },
     "sceneKind": "test",
     "tests": [
@@ -4516,7 +4519,7 @@
     ],
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 137
+      "page": 86
     },
     "sceneKind": "combat",
     "contre": "troupe",
@@ -4565,7 +4568,7 @@
     ],
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 223
+      "page": 88
     },
     "sceneKind": "combat",
     "contre": "chef",
@@ -4635,7 +4638,7 @@
     ],
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 219
+      "page": 88
     },
     "sceneKind": "threat",
     "threat": {
@@ -7852,7 +7855,8 @@
     },
     "source": {
       "book": "aux-armes",
-      "page": 137
+      "page": 137,
+      "note": "AA 12 l.7"
     },
     "flow": {
       "kind": "test",
@@ -8042,7 +8046,8 @@
     },
     "source": {
       "book": "aux-armes",
-      "page": 138
+      "page": 138,
+      "note": "AA 12 l.33"
     },
     "when": {
       "kind": "talent",
@@ -8636,7 +8641,7 @@
     "maison": "Le Test de brassage a quatre approches (Métier (Alchimiste)/(Apothicaire)/(Herboriste) ou Focalisation) et sa Difficulté croise l'Instabilité de la potion (VDM 12 folio 160) ; l'Instabilité et la Difficulté de création ne sont pas des champs de la potion — Métier (au choix) + Focalisation, Intermédiaire (+0) par défaut.",
     "blocked": {
       "ticket": "#2999",
-      "raison": "Les 14 potions VDM portent en champs leur Emplacement et leur Difficulté des ingrédients, mais Instabilité, Difficulté et coût de création, cuvée restent en PROSE, la table Conditions/Test de brassage (folio 160) manque, et le brassage ne consomme ni ne périme les ingrédients réunis (VDM 12 l.368) ; le gate de laboratoire ou Talent Concocter (VDM 12 l.351-354, l.421) n'a pas de champ sur ActivityDef."
+      "raison": "Les 14 potions VDM portent en champs leur Emplacement et leur Difficulté des ingrédients, mais Instabilité, Difficulté et coût de création, cuvée restent en PROSE, la table Conditions/Test de brassage (folio 160) manque, et le brassage ne consomme ni ne périme les ingrédients réunis (VDM 12 l.366) ; le gate de laboratoire ou Talent Concocter (VDM 12 l.349-352, l.419) n'a pas de champ sur ActivityDef."
     },
     "stake": [
       {
@@ -9215,7 +9220,7 @@
         "note": "Une Maladresse tire sur le Tableau des Catastrophes de brassage, aggravé des degrés d’échec."
       }
     ],
-    "maison": "VDM 03 l.691-706 compte en jours, en semaines et en mois : jusqu’à une semaine, une Activité ; deux semaines, deux ; un mois, les trois d’un interlude. Où le texte et la table diffèrent (télescope, boussole), la table vaut. La loupe, sans ligne à la table, prend les matériaux du miroir, que la même phrase fabrique du même Test (VDM 03 l.681). Le prisme et les bésicles, sans Difficulté au livre, prennent Intermédiaire (+0) comme le périscope et le télescope. Le surplus de 5 % par DR s’arrondit à l’unité inférieure : un produit fait à la pièce n’en tire rien. Un Test manqué garde les matériaux : le livre ne les dit pas perdus. Valeurs maison révisables.",
+    "maison": "VDM 03 l.689-704 compte en jours, en semaines et en mois : jusqu’à une semaine, une Activité ; deux semaines, deux ; un mois, les trois d’un interlude. Où le texte et la table diffèrent (télescope, boussole), la table vaut. La loupe, sans ligne à la table, prend les matériaux du miroir, que la même phrase fabrique du même Test (VDM 03 l.679). Le prisme et les bésicles, sans Difficulté au livre, prennent Intermédiaire (+0) comme le périscope et le télescope. Le surplus de 5 % par DR s’arrondit à l’unité inférieure : un produit fait à la pièce n’en tire rien. Un Test manqué garde les matériaux : le livre ne les dit pas perdus. Valeurs maison révisables.",
     "when": {
       "kind": "any",
       "of": [
@@ -9386,7 +9391,7 @@
         "note": "Une Maladresse tire sur le Tableau des Catastrophes de brassage avec 3 de plus, aggravé des degrés d’échec."
       }
     ],
-    "maison": "La substance ordinaire que l’alchimiste crée d’abord (VDM 03 l.738) est un Test de Métier (Alchimiste) Intermédiaire (+0), la Difficulté des composés, dont les matériaux sont ceux du produit. Chaque Test étendu prend une Activité. L’interdit qui pèse sur ces produits (VDM 03 l.744-746) se lit à la Difficulté de trouver un client, sans autre risque à la vente. Valeurs maison révisables.",
+    "maison": "La substance ordinaire que l’alchimiste crée d’abord (VDM 03 l.736) est un Test de Métier (Alchimiste) Intermédiaire (+0), la Difficulté des composés, dont les matériaux sont ceux du produit. Chaque Test étendu prend une Activité. L’interdit qui pèse sur ces produits (VDM 03 l.742-744) se lit à la Difficulté de trouver un client, sans autre risque à la vente. Valeurs maison révisables.",
     "when": {
       "kind": "all",
       "of": [
@@ -9446,7 +9451,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 50,
-      "note": "VDM 03 l.683-685"
+      "note": "VDM 03 l.681-683"
     },
     "icon": "marchand/marchander",
     "contexts": [
@@ -12852,7 +12857,7 @@
           "secOcc": 1,
           "b0": 0,
           "b1": 3,
-          "sum": "0ac039e4856e5351"
+          "sum": "6af6fe58c664da17"
         }
       ]
     },
@@ -12922,7 +12927,7 @@
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 126,
-      "note": "DSLF 118 l.62"
+      "note": "DSLF 118 l.61"
     },
     "icon": "interface/attention",
     "contexts": [
@@ -12970,7 +12975,7 @@
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 126,
-      "note": "DSLF 118 l.66"
+      "note": "DSLF 118 l.65"
     },
     "icon": "action/viser",
     "contexts": [
@@ -16934,7 +16939,7 @@
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "le héros reçoit un état Exténué en couvrant la retraite."
+        "effet": "la compagnie s’échappe aussi, mais le héros qui couvre la retraite reçoit un état Exténué."
       }
     ],
     "stakeForm": "descripteur",
@@ -16992,7 +16997,7 @@
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "le héros reçoit un état Exténué en couvrant la retraite."
+        "effet": "la compagnie s’échappe aussi, mais le héros qui couvre la retraite reçoit un état Exténué."
       }
     ],
     "stakeForm": "descripteur",
@@ -17042,7 +17047,7 @@
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "le héros reçoit un état Exténué en couvrant la retraite."
+        "effet": "la compagnie s’échappe aussi, mais le héros qui couvre la retraite reçoit un état Exténué."
       }
     ],
     "stakeForm": "descripteur",
@@ -17097,7 +17102,7 @@
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "le héros reçoit un état Exténué en couvrant la retraite."
+        "effet": "la compagnie s’échappe aussi, mais le héros qui couvre la retraite reçoit un état Exténué."
       }
     ],
     "stakeForm": "descripteur",
@@ -17145,7 +17150,7 @@
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "le héros reçoit un état Exténué en couvrant la retraite."
+        "effet": "la compagnie s’échappe aussi, mais le héros qui couvre la retraite reçoit un état Exténué."
       }
     ],
     "stakeForm": "descripteur",
@@ -19672,7 +19677,7 @@
           "secOcc": 1,
           "b0": 0,
           "b1": 1,
-          "sum": "38e2b906af01fe0d"
+          "sum": "506b26c3989dd366"
         }
       ]
     },

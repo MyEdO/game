@@ -18,7 +18,7 @@ import { DIR8_DELTA, DIR8_ORDER } from '../../geometry/dir8';
 import type { Dir8 } from '../../geometry/dir8';
 import { isEngagedWith, clearEngagementOf } from '../../engine/engagement';
 import { groupAdvantage } from '../../engine/advantagePool';
-import { campGain } from './advantagePool';
+import { gagnerALOppose } from './advantagePool';
 import { adversairesEngages } from './surnombre';
 import { auContact, footprintN, footprintTiles, porteParLaScene } from '../monde/footprint';
 import { portDe } from '../../engine/actesReconnus';
@@ -163,7 +163,7 @@ export function departagerLElan(get: Get, meneur: Combatant, adversaire: Combata
   if (jet.statuQuo) return [];
   const cat = get().catalogue;
   const [gagnant, perdant] = jet.success ? [meneur, adversaire] : [adversaire, meneur];
-  campGain(get, gagnant, 1, 'opposeDeMeleeGagne');
+  gagnerALOppose(get, gagnant, meneur, 'opposeDeMeleeGagne');
   return [...(groupAdvantage(cat) ? [] : perdreToutLElan(perdant, 'opposeDeMeleePerdu', cat)), ...perdreToutLElan(perdant, 'meleeRate', cat)];
 }
 
@@ -235,7 +235,7 @@ export function crochetDuCavalier(get: Get, set: SetFn): Required<Pick<OpsCtx, '
 }
 
 /** La source d'une Peur ou d'une Terreur que l'effet `source` de l'auteur `auteurId` inspire à `cible` : le Sort lui-même, sinon
- *  (`deLAuteur` compris) l'auteur, qui ne s'effraie pas lui-même. LDB 21 l.56 ; VDM 08 l.374 ; VDM 09 l.303 ; VDM 10 l.556 */
+ *  (`deLAuteur` compris) l'auteur, qui ne s'effraie pas lui-même. LDB 21 l.56 ; VDM 08 l.374 ; VDM 09 l.302 ; VDM 10 l.555 */
 function sourceDeLaFrayeur(battle: BattleState, cible: Combatant, auteurId: string, source: EffectSource | undefined, deLAuteur: boolean, cat: Catalogue): SourceEnVue | undefined {
   if (source?.kind === 'sort' && !deLAuteur) return { genre: 'etiquette', id: idDEtiquetteDeSort(auteurId, source.id), label: refLabel('spells', { id: source.id }, undefined, cat), groups: [] };
   const auteur = auteurId === cible.id ? undefined : inBattleId(battle, auteurId);
@@ -245,7 +245,7 @@ function sourceDeLaFrayeur(battle: BattleState, cible: Combatant, auteurId: stri
 /** Le crochet d'`applyOps` qui fait éprouver à `cible` la Peur ou la Terreur qu'un effet lui inspire (`OpsCtx.onFrayeur`),
  *  sur-le-champ : la Peur se pose et rend ses lignes, la Terreur ouvre son Test à la bande des passes de Round, et la suite l'attend. Rien pour qui est
  *  hors d'action, immunisé, allié connu, ou a déjà affronté la source, dont la Peur portée ne fait que monter. Celle d'un Sort finit
- *  avec lui. Relancé, il garde la plus tardive de ses fins. LDB 21 l.25, l.41, l.54-56 ; LDB 10 l.1051 ; CRB 041 l.23, l.43 ; VDM 08 l.372-374 ; VDM 09 l.299-303 */
+ *  avec lui. Relancé, il garde la plus tardive de ses fins. LDB 21 l.25, l.41, l.54-56 ; LDB 10 l.1051 ; CRB 041 l.23, l.43 ; VDM 08 l.372-374 ; VDM 09 l.298-302 */
 export function crochetDeLaFrayeur(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onFrayeur'>> {
   return {
     onFrayeur: (cible, frayeur, auteurId, ctx) => {

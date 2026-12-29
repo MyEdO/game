@@ -8,7 +8,7 @@ export const soins = {
   'dz.deDIncubation': 'Incubation de « {disease} »',
   'dz.deDeDuree': 'Durée de « {disease} »',
   'dz.deDAllonge': 'Prolongation de « {disease} »',
-  // Résidu de Résistance qui survit à l'infection et décroît de 1/jour (MSRC 16 l.138) — chip NOMMÉE
+  // Résidu de Résistance qui survit à l'infection et décroît de 1/jour (MSRC 16 l.132) — chip NOMMÉE
   // de la ligne de jet, qui porte la pénalité en clair (#1685).
   'dz.residualMod': 'Séquelle d’infection',
   // Unités d'incubation/durée (`formatDiseaseTime`) et échelle du restant (`formatRemaining`).
@@ -107,6 +107,7 @@ export const soins = {
   'rf.expositions': 'Exposition ×{n}',
   'rf.note': 'Note {cout} · Bourse {bourse}',
   // ── #1318 V8c₄ — ENTRETIEN QUOTIDIEN (`noyau/upkeep.ts`, `noyau/entretien/`, `upkeep.*`).
+  'plaie.nonSoignee': 'Le soin n’a pas pris : {name} garde ses Blessures.',
   'plaie.infectee': '{name} contracte une Infection de plaie.',
   'plaie.pansee': '{name} a reçu des soins pour sa plaie ouverte.',
   'plaie.traitee': '{name} guérit d’une Infection de plaie.',

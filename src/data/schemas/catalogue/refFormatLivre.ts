@@ -11,7 +11,11 @@ import { entreeDe, type Catalogue } from './catalogue';
 export type SkillRef = RefASpecialisation & { value: number };
 export interface TalentRef extends RefDesignee {
   times?: number;
+  /** La mort que prédit un Talent de Destinée. LDB 10 l.315 */
+  prediction?: string;
 }
+/** Le Talent d'un profil du Bestiaire, sa Spécialisation désignée ou au choix (`talentDeProfilSchema`). */
+export type TalentDeProfil = RefASpecialisation & Omit<TalentRef, keyof RefDesignee>;
 
 type LireId = (label: string, cat: Catalogue) => string;
 type LireSpec = (label: string, ds: 'skills' | 'talents', refId: string, cat: Catalogue) => string;
@@ -53,8 +57,8 @@ export function parseSkillRef(text: string, lireId: LireId, lireSpec: LireSpec, 
 }
 
 /** Parse une saisie « Talent (Spéc) Niveau » → `TalentRef` (id stable + spec en id + `times` ≥2).
- *  Inverse EXACT de `talentRefLabel` : le niveau (« Maîtrise du combat 3 ») et la spécialisation
- *  survivent à l'aller-retour d'édition — un niveau absent vaut 1 (jamais écrit). */
+ *  Inverse EXACT de `talentRefLabel` : le niveau (« Maîtrise du combat 3 »), la spécialisation et la prédiction d'un
+ *  Talent de Destinée survivent à l'aller-retour d'édition — un niveau absent vaut 1 (jamais écrit). */
 export function parseTalentRef(text: string, lireId: LireId, lireSpec: LireSpec, cat: Catalogue): TalentRef {
   const p = parseStatEntry(text);
   let id: string | undefined;
@@ -70,7 +74,7 @@ export function parseTalentRef(text: string, lireId: LireId, lireSpec: LireSpec,
   id ??= lireId(p.name, cat);
   return {
     id,
-    ...(arg ? { spec: lireSpec(arg, 'talents', id, cat) } : {}),
+    ...(!arg ? {} : entreeDe('talents', id, cat)?.destinee ? { prediction: arg } : { spec: lireSpec(arg, 'talents', id, cat) }),
     ...(p.indice != null && p.indice > 1 ? { times: p.indice } : {}),
   };
 }

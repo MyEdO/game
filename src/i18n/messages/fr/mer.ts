@@ -6,7 +6,7 @@ export const mer = {
   'pont.ecrans': 'Écrans de campagne',
   'pont.possessions': 'Possessions du groupe',
   'pont.carnet': 'Carnet d’enquête',
-  'pont.carnetNouveau': 'Carnet d’enquête — nouvelles entrées',
+  'pont.carnetNouveau': 'Du nouveau au carnet',
   'pont.dossierNavire': 'Dossier du navire — état, cargaison, équipage',
   'pont.voyage': 'Rouvrir l’écran de voyage',
   'pont.carte': 'Carte du monde — voyager',
@@ -103,7 +103,7 @@ export const mer = {
   'sv.courseChange': 'Changement de cap (dérive {side}) : {desc}',
   'sv.courseChangeSansDerive': 'Changement de cap : {desc}',
   'sv.courseChangeDejaCompte': 'Changement de cap : {desc} Ce retard est déjà compté dans la traversée.',
-  // Les côtés d'un navire (`FireArc`). MDG 13 l.322
+  // Les côtés d'un navire (`FireArc`). MDG 13 l.321
   'bord.tribord': 'tribord',
   'bord.babord': 'bâbord',
   'bord.proue': 'proue',
@@ -119,7 +119,7 @@ export const mer = {
   'sv.detailFuir': 'Course-poursuite : distancer la cogue.',
   'sv.detailCombattre': 'Refuser l’abordage et se défendre — abordage immédiat.',
   'sv.detailSoumettre': 'Laisser fouiller la cale ({pct} % de la cargaison pillée) puis livrer un tribut à Stromfels.',
-  // MDG 15 l.148
+  // MDG 15 l.147
   'sv.sourcePillage': 'Pillage des forbans',
   'sv.detailLivrer': 'Un marin est emmené — perte réelle d’équipage, l’équipage est ébranlé.',
   'sv.detailRefuser': 'Les forbans passent à l’abordage.',
@@ -173,7 +173,7 @@ export const mer = {
   'tp.campPass': 'Renoncer aux DR restants',
   'tp.roleAuMieux': 'Choix automatique : {activite}',
   'tp.roleAuMieuxAJeun': 'Choix automatique : {activite}, ou {fourrage} si les vivres manquent',
-  'tp.roleSans': 'Aucun rôle',
+  'tp.roleSans': 'Se contente de marcher',
   'tp.supplementChoix': 'Temps libre · {name} · Activité de voyage supplémentaire',
   'tp.postePrecise': '{activite} : {precision}',
   'tp.enjeuDePrise': '{gibier} : une prise au moins, une par {jours} j de nourriture que vaut le Test. Rien au pot commun.',
@@ -187,7 +187,7 @@ export const mer = {
   'port.actionBuy': 'Achat',
   'port.actionSell': 'Vente',
   'port.buyerSearch': 'Recherche d’acheteur',
-  // ── #1318 V8c₅ — NAUFRAGE en mer (`noyau/shipwreck.ts`, `wreck.*`, MDG 13 l.674 / LDB 09 l.372 /
+  // ── #1318 V8c₅ — NAUFRAGE en mer (`noyau/shipwreck.ts`, `wreck.*`, MDG 13 l.672 / LDB 09 l.372 /
   // LDB 18 l.344). La Compétence (Natation) vient de `skills.json` : jamais bakée au gabarit.
   'wreck.sinks': '{ship} sombre corps et biens.',
   'wreck.unconscious': '{name} — inconscient dans les flots : emporté sans pouvoir nager.',

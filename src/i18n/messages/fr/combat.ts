@@ -16,7 +16,7 @@ export const combat = {
   'touche.nouvelleLocalisation': 'nouvelle Localisation : {lieu}',
   'touche.nouvelleLocalisationATirer': 'nouvelle Localisation à tirer',
   'touche.nouvelleLocalisationAuChoix': 'au choix (Je ne faillirai pas !)',
-  // La ligne de touche (`phraseDeTouche`, `hote/journal.ts`), les noms par `nomDe` (#4017). LDB 18 l.53 ; MDG 13 l.605 ; AA 10 l.98 ; ADE II 08 l.292.
+  // La ligne de touche (`phraseDeTouche`, `hote/journal.ts`), les noms par `nomDe` (#4017). LDB 18 l.53 ; MDG 13 l.603 ; AA 10 l.98 ; ADE II 08 l.292.
   'touche.teteSurSoi': '{attaquant} se touche',
   'touche.tete': '{attaquant} touche {cible}',
   'touche.teteDuSort': '{attaquant} lance {sort} sur {cible}',
@@ -48,17 +48,15 @@ export const combat = {
   'defense.awaiting': 'En attente de la Défense de {cible}.',
   // Action de la modale d'attaque quand la Défense s'interpose : elle passe la main, n'applique rien (#1765).
   'defense.passerLaMain': 'Passer à la Défense',
-  'defense.secondaire': '{arme} (2nde)',
+  'defense.secondaire': '{arme} (autre main)',
   // Les choix de la Défense (`fenetreDeDefense`) et la raison qui ferme chacun. AA 13 l.84 ; LDB 10 l.1037 ; LDB 13 l.123.
   'defense.porteBouclier': 'Porte-bouclier ({cout})',
   'elan.reglage.depense.momentum': 'Élan dépensé',
   // Fenêtre d'attaque — libellés lus par `fenetreDAttaque` (`noyau/fenetreDAttaque.ts`), le web et tout hôte.
   // Dégâts d'arme avant le DR du jet : en-tête de la fenêtre web et réticule du stage (`gameIso/stage/AimOverlay.tsx`).
   'attaque.degats': 'Dégâts +{dmg}',
-  'attaque.armeSecondaire': '{arme} (2nde {penalite})',
   'attaque.auHasard': 'Au hasard',
   'attaque.toucheAuHasard': 'Le tir touche au hasard : {victimes}.',
-  'attaque.lieuVise': '{lieu} ({montant})',
   'attaque.tas.armee': 'Dans le tas — armée',
   'attaque.tas.armeeBonus': 'Dans le tas — armée ({bonus})',
   'attaque.tas.sansObjet': 'Dans le tas — sans objet sur cette cible',
@@ -71,7 +69,7 @@ export const combat = {
   'attaque.immobile.nonArme': 'Tir immobile — non armé',
   'attaque.immobile.noteArme': 'Immobile : pas de -10, mais Mouvement du Tour consommé.',
   'attaque.immobile.noteSansObjet': 'Posture armée à la console : {raison}. Ce tir n’en bénéficie pas.',
-  'attaque.immobile.noteNonArme': 'Tir mobile : -10 « Tir en bougeant » (tu gardes ton Mouvement).',
+  'attaque.immobile.noteNonArme': 'Tir mobile : -10 « Tir en bougeant » (vous gardez votre Mouvement).',
   'attaque.sansLaCorde.noteCoupee': 'Corde séparée : Portée 60, mais la cible n\'est plus Immobilisée.',
   'attaque.sansLaCorde.noteTenue': 'Corde tenue : Immobilisante, Portée 20.',
   'attaque.sansEffet': 'Sans effet : Immunité ({type}).',
@@ -194,7 +192,7 @@ export const combat = {
   'fx.perte.action': 'Action perdue',
   'fx.perte.mouvement': 'Mouvement perdu',
   // Le nom d'un porteur hors de la vue du groupe (`noyau/visionDuGroupe.ts`).
-  'vision.horsDeVue': 'Inconnu',
+  'vision.horsDeVue': 'Quelqu’un',
   // La fiche refusée d'un combattant hors de la vue du groupe.
   'vision.ficheHorsDeVue': 'le groupe ne voit pas ce combattant',
   // #1318 V8c₂ — les DEUX lignes de `combat/` que la 7ᵉ forme du garde (`return [ … ]`) a
@@ -357,6 +355,8 @@ export const combat = {
   'pursuit.titreRattrapes': 'Poursuite — rattrapés !',
   'pursuit.titreSemes': 'Poursuite — semés !',
   'pursuit.titreOppose': 'La poursuite',
+  'pursuit.sinon.fleeing': 'En dessous, ils vous rattrapent.',
+  'pursuit.sinon.pursuing': 'En dessous, ils vous échappent.',
   'pursuit.titreObstacles': 'Poursuite — les Obstacles',
   'pursuit.facteur.oppose': 'Test opposé remporté',
   'pursuit.facteur.terrain': 'terrain favorable',
@@ -412,7 +412,7 @@ export const combat = {
   'elan.cout.momentum': '{cout} Élan',
   'elan.coutEnToutesLettres.avantage': '{cout} Avantage',
   'elan.gain.avantage': '+{n} Avantage',
-  'elan.gain.momentum': '+{n} Élan',
+  'elan.gain.momentum': 'l’Élan',
   // ── PASTILLES D'ENTITÉ (spec HUD zone 4) : ce qu'une chose du champ offre, dit au joueur.
   'pastille.nGestes': '{n} gestes',
   'pastille.intitule': 'Que faire ?',

@@ -14,7 +14,7 @@ import {
   type Prix,
 } from './index';
 import { JEU_DU_ROGUELITE, piloterLaPartie } from './partie';
-import { auHameau, ouvrirLeBancDuHameau } from '../../recette/noyau.testkit';
+import { auHameau, ouvrirLeBancDuHameau } from '../noyau.testkit';
 import { groupeDeTrois } from '../jeu/groupe.testkit';
 import { t } from '../../../../src/i18n';
 import { composerLeJeu } from '../../../../src/hote/catalogue';

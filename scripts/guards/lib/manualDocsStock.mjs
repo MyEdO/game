@@ -1,6 +1,5 @@
 // STOCK CLIQUETÉ des documents de `docs/` encore MANUSCRITS (#903 — toute la documentation est
-// GÉNÉRÉE depuis le code, jamais écrite à la main). Patron whitelist-en-lib du dépôt
-// (`folioRatchetStock.mjs`).
+// GÉNÉRÉE depuis le code, jamais écrite à la main). Patron whitelist-en-lib du dépôt.
 //
 // Périmètre : `docs/*.md` À PLAT (hors sous-dossiers — `docs/plans/`, `docs/raw/`, `docs/retours/`,
 // `docs/superpowers/`…), même frontière que `scripts/docs/check-doc-refs.mjs`

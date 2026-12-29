@@ -21,8 +21,10 @@ import { fenetreADessiner } from '../../../src/hote/gestes';
 import { bandeEnScene, enScene, marcheEnScene } from '../../../src/hote/enScene';
 import { AUTO_SLOT, HALTE_SLOT, ecrireLaSauvegarde, lireLaSauvegarde } from '../../../src/hote/sauvegardes';
 import { jouerSansLeJoueur, preparerLaSemaine } from '../../../src/hote/semaine';
+import { estUnVoyage } from '../../../src/hote/bilanDeLaRoute';
 import { semaineNeuve } from '../../../src/hote/bilanDeLaSemaine';
-import { combatOuvert, ouvrirLeCombat } from '../ecranDeCombat';
+import { combatOuvert } from '../combatALEcran';
+import { ouvrirLeCombat } from '../ecranDeCombat';
 import { musiqueDeLaTable } from '../../../src/hote/musique';
 import { musique } from '../musique';
 import { apresLaPeinture, dessinsDeLaPage } from '../page';
@@ -71,7 +73,8 @@ const seTenirAuLieu = (seance: Seance) => {
     if (disposition && disposition !== 'ecranDuLieu') return;
     // Une partie sauvée hors de toute scène la rejoint par l'écran de son lieu, que rien n'a ouvert.
     if (!disposition && !s.scene) poserLeCoup(seance, seance.joueur.ouvrirLeLieu(seance.panneau));
-    if ((disposition || !s.scene) && !fermerLaFenetre(seance)) return;
+    // Ce qu'il abordait ailleurs se referme ; ce que ce lieu-ci lui montre reste ouvert.
+    if ((s.scene ? disposition && !enScene(s)?.conversation : true) && !fermerLaFenetre(seance)) return;
     seance.enPlace = lieu;
     if (auJourLeJour(seance) && seance.joueur.sauvegardable()) ecrireLaSauvegarde(seance.garde, seance.projet, HALTE_SLOT, seance.campagne.sauver(seance.o, new Date().toISOString()));
     return;
@@ -117,6 +120,7 @@ export const ouvrirLaSemaine = (seance: Seance) => {
 /** La semaine qui commence se compte de l'instant présent. */
 export const commencerLaSemaine = (seance: Seance) => {
   seance.bilanDu = false;
+  seance.routeDepuis = null;
   seance.semainePassee = null;
   retenirLaBande(seance);
   seance.vecue = semaineNeuve(etat(seance));
@@ -131,6 +135,13 @@ const suivreLeTour = (seance: Seance) => {
     if (seance.reprise) seance.tourVecu = tourDeCampagne!.numero;
     else commencerLaSemaine(seance);
   } else seance.bilanDu ||= tourDeCampagne!.numero !== seance.tourVecu;
+};
+/** Le groupe s'arrête à un lieu : celui d'où il est parti, ou de sa ville, clôt sa route ; un autre, le bilan de ses jours attend d'être lu. MyEdO/game#7967 */
+const cloreLaRoute = (seance: Seance) => {
+  const { routeDepuis } = seance, lieu = seance.joueur.lieu();
+  if (!routeDepuis || !lieu || etat(seance).travelPlan) return;
+  if (lieu !== routeDepuis.lieu && estUnVoyage(etat(seance), routeDepuis)) seance.bilanDu = true;
+  else if (!etat(seance).preparation) seance.routeDepuis = null;
 };
 /** Joue la première affaire du tour en attente : une rencontre aux dés du monde ou, le groupe s'y battant, dans l'écran
  *  de combat, qui en rend l'issue au monde ; ou la visite de site que la page ouvre. MyEdO/game#7024 */
@@ -197,6 +208,7 @@ const jouer = (seance: Seance, agir: () => void) => {
     if (auJourLeJour(seance) && !seance.panneau && seance.joueur.tourDu()) return calculer(seance, () => jouerLeTour(seance));
     // Au jour le jour, le groupe prend ce qu'on lui remet : la scène le dit, la fiche le passe d'un héros à l'autre.
     if (auJourLeJour(seance) && !seance.panneau && etat(seance).pendingLoot) fermerLaFenetre(seance);
+    if (auJourLeJour(seance)) cloreLaRoute(seance);
     seTenirAuLieu(seance);
     seance.tableEnLigne?.jouee(seance.o);
     seance.engagee ||= commencee(seance) || (seance.joueur.faction() !== undefined && entamee(seance));

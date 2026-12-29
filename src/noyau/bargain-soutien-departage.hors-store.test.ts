@@ -55,7 +55,7 @@ function tuneSkill(c: Combatant, skillId: string, want: number): void {
 
 const scene = { id: 'scene-P', label: 'Port', dimensions: { w: 2, h: 2 }, layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }], entities: [], dialogues: [], triggers: [] } as never;
 const PORT: PortProfile = { taille: 4, richesse: 4, production: [] } as PortProfile;
-/** Un port qui demande le bois : la vente y porte un DR de relation au camp du groupe (MDG 15 l.389-397). */
+/** Un port qui demande le bois : la vente y porte un DR de relation au camp du groupe (MDG 15 l.388-396). */
 const PORT_DEMANDEUR: PortProfile = { taille: 10, richesse: 4, production: [], demande: { 'bois-mer': 1 } } as PortProfile;
 
 /** Port + navire + offre, avec un parti donné (bourse créditée pour l'achat). */

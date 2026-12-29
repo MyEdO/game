@@ -145,7 +145,7 @@ describe('la fenêtre `{ ids, cat }` est bornée à son appel', () => {
 describe('le parcours de carrière d’une entité se juge au profil de sa créature du catalogue passé', () => {
   /** Le joker nu du Soldat de Niveau 2 : le canon ratling y est une valeur pour un skaven, pas pour un humain
    *  (arbitrage #4110, 2026-11-16, `src/engine/pnjDeCarriere.test.ts`). */
-  const joker = emplacementsDeDotation(dotationsDuPnj('soldat', 2)).find((e) => e.sorte === 'joker' && e.ref.groupe === undefined)!;
+  const joker = emplacementsDeDotation(dotationsDuPnj('soldat', 2), catalogueDuProcessus()).find((e) => e.sorte === 'joker' && e.ref.groupe === undefined)!;
   const soldat = (creature: string): SceneEntity => ({ id: 'r', kind: 'personnage', creature: { id: creature }, pos: { x: 1, y: 1 }, carrieres: { soldat: 2 }, dotationsDeCarriere: { [joker.adresse]: 'canon-ratling' } });
 
   it('le canon ratling du joker est admis au skaven du seul catalogue, refusé à l’humain du seul catalogue', () => {

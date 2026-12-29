@@ -1,6 +1,6 @@
 /**
  * Unité du prix de base d'une cargaison, par voie (#3646) : l'offre de l'étal, générée par le geste qui ouvre la
- * halle ou le port, se devise en CO par point d'Enc. MSRC 13 l.91 ; MDG 15 l.436.
+ * halle ou le port, se devise en CO par point d'Enc. MSRC 13 l.91 ; MDG 15 l.435.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -105,7 +105,7 @@ describe('#3646 — unité du prix de base d’une cargaison, par voie', () => {
     }
   });
 
-  it('mer : un lot de 10 Enc d’un bien à P CO au livre coûte 10·P CO avant Marchandage (MDG 15 l.436)', () => {
+  it('mer : un lot de 10 Enc d’un bien à P CO au livre coûte 10·P CO avant Marchandage (MDG 15 l.435)', () => {
     const vessel = { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), escale: 'A' } as unknown as CampaignVessel;
     const p = partie({
       id: 'm', label: 'Mer', routes: [],

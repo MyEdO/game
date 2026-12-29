@@ -71,7 +71,7 @@ function entreeDuTestDAgir(banc: ReturnType<typeof siege>['banc'], c: Combatant)
 }
 
 describe('CampDuJet.nom — l’entrée d’un Test jeté sans fenêtre', () => {
-  it('hors de vue : « Inconnu »', () => {
+  it('hors de vue : « Quelqu’un »', () => {
     const { banc, cache } = siege();
     const e = entreeDuTestDAgir(banc, cache);
     expect(e, JSON.stringify(e)).toMatchObject({ sorte: 'jet', camp: { nom: INCONNU } });
@@ -85,7 +85,7 @@ describe('CampDuJet.nom — l’entrée d’un Test jeté sans fenêtre', () => 
 });
 
 describe('CampDuJet.nom — l’entrée d’un Test opposé jeté sans fenêtre', () => {
-  it('l’attaquant hors de vue se dit « Inconnu », le défenseur en vue par son nom', () => {
+  it('l’attaquant hors de vue se dit « Quelqu’un », le défenseur en vue par son nom', () => {
     const { banc, cache, vu } = siege();
     const noeud = { kind: 'test', test: { characteristic: 'force', opposed: { attacker: 'force' } }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW } as Extract<Flow, { kind: 'test' }>;
     resolveFlowTest({ get: banc.getState, set: banc.setState, target: vu, caster: cache, label: 'Test opposé' }, noeud, EMPTY_FLOW);
@@ -108,7 +108,7 @@ describe('OpposedFreeze.attackerName — la ligne du jet figé d’un Test oppos
     return { tests, nom: s[attaquant].label };
   }
 
-  it('hors de vue : « Inconnu »', () => {
+  it('hors de vue : « Quelqu’un »', () => {
     const { tests, nom } = lignesDeLaFenetre('cache');
     expect(tests.some((l) => l.startsWith(`${INCONNU} — `)), tests.join('\n')).toBe(true);
     expect(tests.some((l) => l.includes(nom)), tests.join('\n')).toBe(false);
@@ -136,7 +136,7 @@ describe('Approche — le geste refusé après une Approche ratée nomme sa sour
     return { refus: s.banc.getState().refus?.raison, heros, nom: s[source].label };
   }
 
-  it('hors de vue : « Inconnu »', () => {
+  it('hors de vue : « Quelqu’un »', () => {
     const { refus, heros } = refusApresLApproche('cache');
     expect(refus).toEqual({ motif: 'fearNoApproach', qui: nomDe(heros), source: INCONNU });
   });
@@ -160,7 +160,7 @@ describe('porteur — le rechargement nomme son porteur par `nomDe`', () => {
     return { ligne: texteOuNomDe(garanti(recharge, c.id, 'entrée de recharge').entree), nom: c.label };
   }
 
-  it('hors de vue : « Inconnu »', () => {
+  it('hors de vue : « Quelqu’un »', () => {
     const { ligne, nom } = ligneDeRecharge('cache');
     expect(ligne.includes(INCONNU), ligne).toBe(true);
     expect(ligne.includes(nom), ligne).toBe(false);
@@ -186,7 +186,7 @@ describe('sourceName de la psychologie — la Peur surmontée nomme sa source pa
     return { lignes: lues.filter((l) => l.includes(heros.label)), nom: s[source].label };
   }
 
-  it('hors de vue : « Inconnu »', () => {
+  it('hors de vue : « Quelqu’un »', () => {
     const { lignes, nom } = ligneDeLaPeur('cache');
     expect(lignes.some((l) => l.includes(INCONNU)), lignes.join('\n')).toBe(true);
     expect(lignes.some((l) => l.includes(nom)), lignes.join('\n')).toBe(false);
@@ -231,7 +231,7 @@ describe('fenetreDAttaque.attente — l’attente de la Défense nomme sa cible 
     return { attente: fenetreDAttaque(s.banc.getState() as unknown as Jeu)!.attente, nom: cible.label };
   }
 
-  it('hors de vue : « Inconnu »', () => {
+  it('hors de vue : « Quelqu’un »', () => {
     const { attente, nom } = attenteDeLaDefense(false);
     expect(attente).toBe(t('defense.awaiting', { cible: INCONNU }));
     expect(attente!.includes(nom), attente!).toBe(false);
@@ -250,7 +250,7 @@ describe('psychologiesEclipsees — le porteur de l’affliction qu’un effet p
     return texteOuNomDe(psychologiesEclipsees(c)[0]);
   }
 
-  it('hors de vue : « Inconnu »', () => {
+  it('hors de vue : « Quelqu’un »', () => {
     const { cache } = siege();
     expect(porteurEclipse(cache)).toBe(INCONNU);
   });
@@ -262,7 +262,7 @@ describe('psychologiesEclipsees — le porteur de l’affliction qu’un effet p
 });
 
 describe('nomDIndividu — le nom d’un individu ciblé (libellé d’un Test de Psychologie en combat)', () => {
-  it('hors de vue : « Inconnu »', () => {
+  it('hors de vue : « Quelqu’un »', () => {
     const { banc, cache } = siege();
     expect(nomDIndividu(banc.getState() as unknown as Jeu)(cache.id)).toBe(INCONNU);
   });
@@ -284,7 +284,7 @@ describe('la traversée d’une zone par un combattant (`applyZoneCrossings`) : 
     return banc.getState().battle!.log.slice(avant).flatMap((l) => (l.entree.sorte === 'fait' ? [l.entree.nom] : []));
   }
 
-  it('hors de vue : « Inconnu »', () => {
+  it('hors de vue : « Quelqu’un »', () => {
     const { banc, cache } = siege();
     expect(nomsDeLaTraversee(banc, cache)).toEqual([INCONNU]);
   });
@@ -302,7 +302,7 @@ describe('personnesCandidates — la personne désignable d’un Trait psy accor
     return personnesCandidates(etat, etat.party[0]).find((p) => p.id === id)?.label;
   }
 
-  it('hors de vue : « Inconnu »', () => {
+  it('hors de vue : « Quelqu’un »', () => {
     const { banc, cache } = siege();
     expect(nomOffert(banc, cache.id)).toBe(INCONNU);
   });
@@ -314,7 +314,7 @@ describe('personnesCandidates — la personne désignable d’un Trait psy accor
 });
 
 describe('enTeteDuPorteur et ficheDuPorteur — l’en-tête de la fiche qu’un hôte sert pour un combattant', () => {
-  it('hors de vue : « Inconnu »', () => {
+  it('hors de vue : « Quelqu’un »', () => {
     const { banc, cache } = siege();
     const etat = banc.getState() as unknown as Jeu;
     expect(enTeteDuPorteur(etat, cache.id)?.nom).toBe(INCONNU);
@@ -331,7 +331,7 @@ describe('enTeteDuPorteur et ficheDuPorteur — l’en-tête de la fiche qu’un
   });
 });
 
-/** Le Préjugé de Colérique envers la personne que le décideur désigne (VDM 10 l.327). */
+/** Le Préjugé de Colérique envers la personne que le décideur désigne (VDM 10 l.326). */
 const PREJUGE_ENVERS: Flow = { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'grantPsychTrait', psychType: { id: 'prejuge' }, envers: 'personneChoisie' }] } };
 
 /** Les ids des personnes envers qui `id` a reçu un Trait psy. */

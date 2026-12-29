@@ -39,11 +39,11 @@ Quelle que soit la cause du changement de Statut, vous devez prendre le temps d'
 
 Le Statut indique de manière assez basique la façon dont les habitants du Vieux Monde vont se comporter lorsqu'ils vont se retrouver confrontés à des normes socialement admises. Si vous voulez ajouter un côté aléatoire à la façon dont les PNJ réagissent au Statut social, lancez 1d10 et consultez le tableau suivant :
 
-| 1d10 | Résultat                                                                                                                                    |  |  |  |  |  |
-|------|---------------------------------------------------------------------------------------------------------------------------------------------|--|--|--|--|--|
-| 1-2  | Braver le Statut : le Personnage brave les conventions<br>concernant le Statut et en ignore donc les effets.                                |  |  |  |  |  |
-| 3-8  | Réactions classiques : le Personnage suit les règles<br>habituelles du Statut.                                                              |  |  |  |  |  |
-| 9-10 | Opinions extrêmes : le Personnage possède des<br>opinions extrêmes. Modifier les Tests en relation avec<br>le Statut de +/-10, en fonction. |  |  |  |  |  |
+| 1d10 | Résultat                                                                                                                                    |
+|------|---------------------------------------------------------------------------------------------------------------------------------------------|
+| 1-2  | Braver le Statut : le Personnage brave les conventions<br>concernant le Statut et en ignore donc les effets.                                |
+| 3-8  | Réactions classiques : le Personnage suit les règles<br>habituelles du Statut.                                                              |
+| 9-10 | Opinions extrêmes : le Personnage possède des<br>opinions extrêmes. Modifier les Tests en relation avec<br>le Statut de +/-10, en fonction. |
 
 #### **L e s effet s u Statut**
 

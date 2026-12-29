@@ -26,6 +26,7 @@ export const villeDoc = document(
     },
     edit: { none: 'éditée par l’Atelier des villes (`hotes/pions/atelierEmprises.ts`), jamais par un formulaire du Codex' },
   },
+  { provenanceExclusive: true },
 );
 
 export const villeSchema = villeDoc.schema;

@@ -27,10 +27,10 @@ L'anguille du Reik se trouve dans le Reik et ses nombreux affluents. Elle attein
 
 Les Anguilles du Reik de Taille Énorme étoufferont généralement leurs victimes (**WFJDR**, p. 342) avant de tenter de les entraîner sous l'eau pour les noyer.
 
-|   | ANGUILLES DU REIK                                             |   |    |    |    |    |   |   |    |   |    |  |  |  |  |
-|---|---------------------------------------------------------------|---|----|----|----|----|---|---|----|---|----|--|--|--|--|
-| M | CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc<br>B |   |    |    |    |    |   |   |    |   |    |  |  |  |  |
-| 6 | 55                                                            | - | 65 | 40 | 30 | 30 | - | 5 | 45 | - | 36 |  |  |  |  |
+|   | ANGUILLES DU REIK                                             |   |    |    |    |    |   |   |    |   |    |
+|---|---------------------------------------------------------------|---|----|----|----|----|---|---|----|---|----|
+| M | CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc<br>B |   |    |    |    |    |   |   |    |   |    |
+| 6 | 55                                                            | - | 65 | 40 | 30 | 30 | - | 5 | 45 | - | 36 |
 
 **Traits :** À sang-froid, Arme (Dents aiguisées comme des rasoirs) +10, Aquatique (voir ci-dessous), Bestial, Constricteur, Limicole, Morsure +8, Taille (Grande),Vision nocturne
 
@@ -42,10 +42,10 @@ Les sangsues géantes chassent dans les marais et près des rivières. Elles att
 
 La salive analgésique d'une sangsue géante peut être récoltée (avec précaution) sur un spécimen vivant. Transformée en Cataplasme (voir page 10), elle accorde +1 DR à tout Test de Guérison effectué pour traiter une blessure critique.
 
-| SANGSUES GÉANTES |    |    |    |    |    |    |     |     |    |     |   |  |  |  |
-|------------------|----|----|----|----|----|----|-----|-----|----|-----|---|--|--|--|
-| M                | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B |  |  |  |
-| 6                | 45 | -  | 20 | 20 | 30 | 10 | -   | -   | 14 | -   | 5 |  |  |  |
+| SANGSUES GÉANTES |    |    |    |    |    |    |     |     |    |     |   |
+|------------------|----|----|----|----|----|----|-----|-----|----|-----|---|
+| M                | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B |
+| 6                | 45 | -  | 20 | 20 | 30 | 10 | -   | -   | 14 | -   | 5 |
 
 **Traits :** Affamé, Aquatique, Arme (Dents) +3, Bestial, Effrayé (Sel), Immunité Psychologique, Morsure +4, Perturbant, Rampant, S'accrocher pour se nourrir, Salive analgésique, Salive anticoagulante, Taille (Très Petite)
 
@@ -103,10 +103,10 @@ Lorsqu'elles sont sous forme de guerrière, les naïades fluctuent énormément 
 
 Bien que le « brochet du Stir », tacheté de gris et de vert, ait presque disparu du Stirland, on le trouve encore dans certains lacs et rivières ailleurs dans l'Empire. C'est l'un des plus grands prédateurs d'eau douce du Vieux Monde, capable d'atteindre une longueur de 6 mètres et un poids de plus de 1,8 tonne. Il dévore tous les êtres assez inconscients pour croiser son chemin, mais se nourrit principalement d'un mélange de poissons, d'anguilles et de sangsues. Les jeunes brochets du Stir, appelés brochetons, sont réputés pour leurs qualités médicinales et sont donc très recherchés.
 
-|   | BROCHETS DU STIR |    |    |    |    |    |     |     |    |     |    |  |  |  |  |
-|---|------------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|--|
-| M | CC               | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |  |
-| 8 | 55               | -  | 55 | 50 | 40 | 40 | -   | 10  | 50 | -   | 20 |  |  |  |  |
+|   | BROCHETS DU STIR |    |    |    |    |    |     |     |    |     |    |
+|---|------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC               | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 8 | 55               | -  | 55 | 50 | 40 | 40 | -   | 10  | 50 | -   | 20 |
 
 **Traits :** Animosité (Tout), Aquatique, À sang-froid, Belliqueux, Bestial, Foulée, Immunité Psychologique, Morsure +8, Vision nocturne
 

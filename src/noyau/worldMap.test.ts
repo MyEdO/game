@@ -642,7 +642,7 @@ describe('distancesDepuis — distances depuis un lieu sur un ensemble de routes
   });
 });
 
-describe('produitsDuProfil — colonne Produits d’un profil commercial (MDG 15 l.321)', () => {
+describe('produitsDuProfil — colonne Produits d’un profil commercial (MDG 15 l.320)', () => {
   it('le marqueur « commerce » nomme la plaque tournante ; seules les marchandises se listent', () => {
     const { plaque, marchandises } = produitsDuProfil([PLAQUE, POISSON], CAT);
     expect(plaque).toBeTruthy();

@@ -2,11 +2,10 @@
  * Marche PARTAGÉE des `skills[].spec` / `talents[].spec` d'une entrée de catalogue (créature, niveau
  * de Carrière, espèce) et bornage du périmètre « livre EXTRAIT dans `Source/` » (#1342 L2-a).
  *
- * UNE implémentation, DEUX consommateurs de la marche : la migration `scripts/migrations/
- * 2026-08-23-specs-livres-autorises.mjs` et la garde `src/data/specsNommees.testkit.ts`.
- * Une marche dupliquée entre le geste et sa garde, c'est une garde qui mesure autre chose que le geste.
+ * Consommateurs : les migrations `scripts/migrations/2026-08-23-specs-livres-autorises.mjs` et
+ * `scripts/migrations/2026-09-01-1457-b2-specs-savoir-vivre-officiels.mjs`.
  *
- * Module ESM chargé par Node nu — typé par `skillSpecWalk.d.mts`. Le Source s'y lit au lecteur du disque (`LECTEUR_DU_DISQUE`,
+ * Module ESM chargé par Node nu. Le Source s'y lit au lecteur du disque (`LECTEUR_DU_DISQUE`,
  * `scripts/source/lieux.mjs`) ; le repli des libellés vient de `src/lib/normalize.ts`.
  */
 import { LECTEUR_DU_DISQUE } from '../../source/lieux.mjs';

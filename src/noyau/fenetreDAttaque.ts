@@ -57,9 +57,7 @@ import {
   isHelplessTarget,
   coupAuJet,
   coupAApplique,
-  ligneDeLocalisationVisee,
   localisationDuCoup,
-  penaliteDeMainSecondaire,
   substitutionJetee,
   type SubstitutionJetee,
 } from '../engine/combat';
@@ -84,6 +82,8 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { atoutsAChoisir } from '../engine/atoutsOptionnels';
 import { t } from '../i18n';
 import { difficultyText } from './difficultyText';
+import { nomDeLArmeTenue } from './fenetreDeDefense';
+import { detailDesChances, ligneDeLApercu } from './ligneDeJet';
 import { libelleDuReglage } from './libelles';
 import { gesteDuReglage, type BasculeNommee, type ChoixNomme } from './reglages';
 import type { ReglageDu } from './reglagesDuJet';
@@ -123,7 +123,7 @@ const localisationsDe = (c: Combatant, cat: Catalogue): HitLocation[] => {
  *  coque écrit les Critiques, à la colonne de sa propulsion ou à celles de tous ses côtés quand elle se tire, hors d'une localisation `nonVisable`
  *  ou dont la coque a déjà tout subi (`rangeeDejaSubie`), et ceux que nomme une rangée de sa localisation par défaut
  *  (`siVise`), un par pièce qu'elle peut mettre hors service ; aucun sur un autre objet inanimé ni sur l'équipage.
- *  LDB 14 l.73 ; EDOC 07 l.314, l.334-347 ; MDG 13 l.571-584 ; EER 014 l.49-58 ; EW 19 l.126-131 */
+ *  LDB 14 l.73 ; EDOC 07 l.314, l.334-347 ; MDG 13 l.569-582 ; EER 014 l.49-58 ; EW 19 l.126-131 */
 export function lieuxVisables(cible: Combatant, cat: Catalogue): readonly LieuVisable[] {
   if (!isInanimate(cible)) return localisationsDe(cible, cat).map((location) => ({ location }));
   const table = isVehicle(cible) ? tableDeLaCoque(cible, cat) : undefined;
@@ -317,7 +317,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const tasALaConsole = !!battle?.stances?.[attaquant.id]?.dansLeTas;
   const raisonTas = battle && !res && tir ? intoCrowdStanceBlock(s.scene, battle, attaquant, arme, cible, cat) : null;
   const tasSansObjet = !pa.dansLeTas && tasALaConsole && !!raisonTas;
-  // ADE II 02 l.720
+  // ADE II 02 l.717
   const objetSource = objetSourceDeLArme(attaquant, arme);
   const atouts = atoutsAChoisir(attaquant, arme, cat);
   const corde = !res && !pa.suite && tir && heros && !!objetSource && itemCapability(objetSource, 'ropeMode');
@@ -325,7 +325,13 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const retenir = !res && heros && !s.battle?.coupsRetenus && peutRetenirSesCoups(arme, cat);
   // LDB 14 l.159
   const empoigne = !res && !pa.suite && arme.type === 'melee' && isUnarmed(arme) && heros && peutEtreEmpoigne(cible);
-  const apercu = !res ? previewAttack(get, attaquant, cible, pa.location ?? undefined, { dansLeTas: pa.dansLeTas, tirImmobile: pa.tirImmobile, weaponUid: pa.weaponUid, harpoonRopeCut: pa.harpoonRopeCut, weapon: arme, tirIndirect: pa.siege, emplacement: pa.emplacement }) : null;
+  const apercuA = (location: HitLocation | undefined, emplacement: typeof pa.emplacement, weapon = arme) =>
+    previewAttack(get, attaquant, cible, location, { dansLeTas: pa.dansLeTas, tirImmobile: pa.tirImmobile, weaponUid: pa.weaponUid, harpoonRopeCut: pa.harpoonRopeCut, weapon, tirIndirect: pa.siege, emplacement });
+  const apercu = !res ? apercuA(pa.location ?? undefined, pa.emplacement) : null;
+  const chancesA = (...a: Parameters<typeof apercuA>) => {
+    const p = apercuA(...a);
+    return !p.inRange || p.blocked ? {} : detailDesChances(ligneDeLApercu(p, cat), cat);
+  };
   // CRB 021 l.262
   const feinte = !res && heros ? feinteDuCoupEnAttente(s) : undefined;
   const impose = !res && heros ? tirImposeEnAttente(s) : undefined;
@@ -333,7 +339,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const manoeuvre = !res && heros ? manoeuvreOfferte(s) : undefined;
   const annonce = res || pa.sansOpposition ? undefined : defenseAttendueDe(s, attaquant, cible, arme, feinte && pa.feinte && !tir ? substitutionJetee(cible, feinte, cat) : undefined);
   const defenseAnnoncee: DefenseAnnoncee | undefined = annonce && { ...annonce, difficulte: difficultyText(annonce.difficulty) };
-  // VDM 09 l.362
+  // VDM 09 l.361
   const plancher = apercu && pa.grapple
     ? issuesDuTest(attaquant, { teste: attackTestOf(attaquant, apercu.weapon, apercu.kind, { cat }), attaque: { contre: cible.id, mode: apercu.kind } }, cat, true) : [];
   const inversion = FLOWS.cascade.reverseAvailable(get, etape.id) ? { apercu: FLOWS.cascade.reversePreview(get, etape.id) } : null;
@@ -347,8 +353,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const optionDuLieu = ({ location, emplacement, piece }: LieuVisable): ChoixNomme['options'][number] => {
     const nom = location ? locationLabel(location, cible.bodyShape) : refLabel('localisationsDeCoque', { id: emplacement }, undefined, cat);
     const lieu = piece ? stepPrecision(nom, dataLabel(piece.label)) : nom;
-    const viser = ligneDeLocalisationVisee(attaquant, cible, arme, location ?? emplacement, apercu?.soldeAttendu, cat);
-    return { valeur: location ?? piece?.uid ?? emplacement, libelle: viser ? t('attaque.lieuVise', { lieu, montant: montantAffiche(viser) }) : lieu };
+    return { valeur: location ?? piece?.uid ?? emplacement, libelle: lieu, ...chancesA(location, emplacement && { id: emplacement, ...(piece ? { piece: piece.uid } : {}) }) };
   };
   const aLocaliser = critiqueALocaliser(s, pa, attaquant, cible, arme);
 
@@ -362,10 +367,9 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     jete,
     deuxArmes: deuxArmesPossibles ? bascule('deuxArmes', !!pa.dualMode, null) : null,
     choixDArme: !res && !pa.suite && auxArmes.length >= 2 && !pa.dualMode
-      ? choix('arme', pa.weaponUid ?? arme.uid ?? null, auxArmes.map((w) => {
-          const penalite = w.hand === 'secondaire' ? penaliteDeMainSecondaire(attaquant, cat, w.type) : null;
-          return { valeur: w.uid!, libelle: penalite ? t('attaque.armeSecondaire', { arme: w.label, penalite: montantAffiche(penalite) }) : w.label };
-        }))
+      ? choix('arme', pa.weaponUid ?? arme.uid ?? null, auxArmes.map((w) => ({
+          valeur: w.uid!, libelle: nomDeLArmeTenue(w), ...chancesA(pa.location ?? undefined, pa.emplacement, w),
+        })))
       : null,
     choixDAtout: !res && !pa.weapon && arme.uid && arme.atoutOptionnel !== undefined && atouts.length > 1
       ? choix('atoutOptionnel', arme.atoutOptionnel, atouts.map(({ id, qualite, payant }) => ({
@@ -374,7 +378,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
         })))
       : null,
     localisation: lieux.length
-      ? choix('localisation', visee, [{ valeur: null, libelle: t('attaque.auHasard') }, ...lieux.map(optionDuLieu)])
+      ? choix('localisation', visee, [{ valeur: null, libelle: t('attaque.auHasard'), ...chancesA(undefined, undefined) }, ...lieux.map(optionDuLieu)])
       : null,
     tirDansLeTas: battle && !res && !pa.suite && tir && (!!pa.dansLeTas || !raisonTas || tasSansObjet)
       ? {

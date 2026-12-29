@@ -8,7 +8,7 @@
   --gs-vive: #7bb36a; --gs-blesse: #ff7a1a; --gs-perdue: #b3261e; --gs-gain: #a9c886; --gs-precieux: var(--gs-or-vif);
   --gs-ferme: #8d8474; --gs-refuse: #a3957d; --gs-rond: #6b4f30; --gs-marque: var(--gs-or);
   --gs-socle: #d8cfb8; --gs-socle-heros: #e6d5ad; --gs-socle-ennemi: #c8452c; --gs-trait-ennemi: 3; --gs-halo: transparent; --gs-halo-cle: #e2c06a8c; --gs-seuil: #e2c06a66, #e2c06a22;
-  --gs-lumiere: none; --gs-lumiere-de-l-aube: linear-gradient(#ffb27a55, #8fa6c944); --gs-lumiere-du-soir: linear-gradient(#ff9a4a66, #24365a77); --gs-lumiere-de-nuit: linear-gradient(#22386aa8, #1a2a4ecc);
+  --gs-lumiere: none; --gs-lumiere-de-l-aube: linear-gradient(#ffb27a55, #8fa6c944); --gs-lumiere-du-soir: linear-gradient(#ff9a4a66, #24365a77); --gs-lumiere-de-nuit: linear-gradient(#4a67b066, #33508f80);
   --raie: calc(22 * var(--u)); --gs-lisere: linear-gradient(#f3dc93, #c39c44 30%, #6b4a18 80%, #2a1a10); --gs-lisere-haut: 0px; --gs-lisere-epais: calc(var(--raie) / 4);
 }
 :is(.en-scene, .accueil-de-campagne) { --raie: 15px; }

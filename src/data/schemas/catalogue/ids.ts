@@ -56,8 +56,8 @@ const sourceDeGroupes = (src: SpecsSource | undefined): boolean =>
   !!src && sourceAuCatalogue(src) && lireCleDEspace(SOURCES_DE_SPECS[src].univers).fichier === fichierDuDataset('weaponGroups');
 
 /** Le POOL de spécialisations d'une Compétence ou d'un Talent sous `cat` : celui de sa `specsSource` (`LDB 09 l.40`),
- *  sans le Groupe qui se lit sous un autre (`groupeLuSous`), les Carrières offertes (`carriereOfferte`), aucun pour une source de lieux, dont le sujet se pose en
- *  jeu, sinon ses entrées `specs[]` sans `pool: false`. CRB 020 l.169 ; #6163 */
+ *  sans le Groupe qui se lit sous un autre (`groupeLuSous`), les Carrières offertes (`carriereOfferte`), les Groupes du Tableau de créature aléatoire, aucun pour une source de lieux, dont le sujet se pose en
+ *  jeu, sinon ses entrées `specs[]` sans `pool: false`. CRB 020 l.169 ; ADE II 04 l.118-133 ; #6163 */
 export function poolDeSpecs(def: { readonly specsSource?: SpecsSource; readonly specs?: readonly { readonly id: string; readonly pool?: boolean }[] }, cat: Catalogue): string[] {
   if (!def.specsSource) return (def.specs ?? []).filter((e) => e.pool !== false).map((e) => e.id);
   if (!sourceAuCatalogue(def.specsSource)) return [];
@@ -65,6 +65,7 @@ export function poolDeSpecs(def: { readonly specsSource?: SpecsSource; readonly 
   const sauf = source.sauf === undefined ? undefined : idsDeLEspaceSous(source.sauf, cat);
   const pool = [...(idsDeLEspaceSous(source.pool ?? source.univers, cat) ?? [])].filter((id) => !sauf?.has(id));
   if (def.specsSource === 'careers') return collectionDuCatalogue('careers', cat).flatMap((c) => (carriereOfferte(c, cat) ? [c.id] : []));
+  if (def.specsSource === 'creaturesVisees') return entreeDe('effectTables', 'creature-aleatoire', cat)?.entries.flatMap((e) => e.id ?? []) ?? [];
   return sourceDeGroupes(def.specsSource) ? pool.filter((id) => groupeLuSous(id, cat) === id) : pool;
 }
 
