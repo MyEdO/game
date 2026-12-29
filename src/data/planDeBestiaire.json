@@ -3834,5 +3834,20 @@
       "page": 310,
       "note": "LDB 76 l.15-29"
     }
+  },
+  {
+    "id": "possede",
+    "type": "planDeBestiaire",
+    "label": "Possédé",
+    "corps": {
+      "id": "possede"
+    },
+    "echelle": 0.86,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
   }
 ]

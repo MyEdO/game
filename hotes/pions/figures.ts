@@ -391,15 +391,18 @@ const tete = (g: Gabarit): readonly [number, number] => {
   return [x + (g.deFace ? 0 : g.prise ? 1.8 : 0.8), y + leve(g) + (g.deFace ? 0.2 + (TETE_RENTREE[g.corps] ?? 0) : 0)];
 };
 
-const JAMBES = 'M-8.4,-36L-9.6,-9V0H-.4L-1.6,-3.4L-.8,-36ZM.8,-36L1.6,-9V0H12L10.2,-3.4L8.7,-14.5L8.4,-36Z';
+const JAMBE = 'M.5,-36C.8,-29 .8,-24 1.7,-19.4C1,-15 1.5,-9 2.6,-4.6C1.4,-2.8 1.2,-1 1.5,0H10.6C11.5,-1.7 9.7,-3.3 8,-4.6C8.5,-9 10.3,-13.6 9,-19.2C9.6,-25 9.3,-31 8.6,-36Z';
+const OMBRE_DE_LA_JAMBE = 'M.5,-36C.8,-29 .8,-24 1.7,-19.4C1,-15 1.5,-9 2.6,-4.6L1.5,0H3.4C3.2,-2 3.8,-3.6 4.6,-4.8C3.2,-10 3,-15 3.6,-19.4C2.8,-25 3,-31 3.2,-36Z';
+const GENOU_ET_ORTEILS = 'M3.4,-20.6Q5.4,-18 7.6,-20.4M3.4,0V-1.5M5.2,0V-1.8M7,0V-1.8M8.7,0V-1.5';
 const HAUT = 'M-10,-55C-12.6,-48 -12,-40 -11,-34Q0,-32 11,-34C12,-40 12.6,-48 10,-55Q0,-58.4 -10,-55Z';
 
 /** Les allures humanoïdes, chacune à son squelette et dans sa peau unie. */
 const CARRURES: Readonly<Record<Corps, Carrure>> = {
   debout: {
     visage: [0, -62], hanche: -36, epaule: [10.5, -52.5], flancs: { torse: { min: -11.8, max: 11.9 }, jambes: { min: -9.4, max: 9.9 } },
-    jambes: (g) => p(JAMBES, assombrir(g.peau, 0.8)),
-    tronc: (g) => p(HAUT, g.peau) + trait('M-7,-46.4Q-3.4,-44 0,-46.4Q3.4,-44 7,-46.4M0,-46V-37', assombrir(g.peau, 0.7), 0.7),
+    jambes: (g) => ['', ' transform="scale(-1 1)"'].map((t) => `<g${t}>${p(JAMBE, assombrir(g.peau, 0.94))}${p(OMBRE_DE_LA_JAMBE, assombrir(g.peau, 0.74), 'stroke="none"')}${trait(GENOU_ET_ORTEILS, assombrir(g.peau, 0.5), 0.6)}</g>`).join(''),
+    tronc: (g) => p(HAUT, g.peau) + p('M-10,-55C-12.6,-48 -12,-40 -11,-34Q-9,-33.4 -7,-33C-8.6,-40 -8.8,-48 -7,-56.2Z', assombrir(g.peau, 0.8), 'stroke="none"')
+      + trait('M-7.6,-46.6Q-3.6,-43.6 0,-46.2Q3.6,-43.6 7.6,-46.6M0,-46V-39.4M-6.4,-54Q-3,-52.4 -1.2,-53M6.4,-54Q3,-52.4 1.2,-53M-4.4,-42Q-2.6,-41 -1,-41.6M4.4,-42Q2.6,-41 1,-41.6M0,-37.4V-36.6', assombrir(g.peau, 0.62), 0.6),
   },
   voute: {
     visage: [5, -56], hanche: -26, epaule: [10, -48], flancs: { torse: { min: -13, max: 14.9 }, jambes: { min: -10.2, max: 11.4 } },

@@ -233,7 +233,10 @@
       "page": 311
     },
     "appearance": {
-      "species": "nain"
+      "species": "nain",
+      "habit": {
+        "id": "robe-de-voyage-naine"
+      }
     },
     "grantGroups": [
       "nain"
@@ -437,7 +440,10 @@
       "page": 311
     },
     "appearance": {
-      "species": "halfling"
+      "species": "halfling",
+      "habit": {
+        "id": "habit-de-halfling"
+      }
     },
     "grantGroups": [
       "halfling"
@@ -632,7 +638,8 @@
       "page": 311
     },
     "appearance": {
-      "species": "haut-elfe"
+      "species": "haut-elfe",
+      "tenue": "marchand-aventurier"
     },
     "grantGroups": [
       "elfe"
@@ -9912,7 +9919,10 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "habit": {
+        "id": "robe-de-cultiste"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -18274,7 +18284,10 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "habit": {
+        "id": "robe-de-cultiste"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -21525,7 +21538,8 @@
       "page": 116
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "frere-loup"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -30456,7 +30470,10 @@
     ],
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "habit": {
+        "id": "habit-de-champion-norse"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -32673,7 +32690,19 @@
       "page": 87
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F",
+      "couleurs": {
+        "peau": {
+          "id": "ecailles-turquoise"
+        },
+        "cheveux": {
+          "id": "tissu-azur"
+        }
+      },
+      "habit": {
+        "id": "voiles-de-naiade"
+      }
     },
     "milieux": [
       "riviere"
@@ -33232,7 +33261,8 @@
       "note": "DPG 26 l.17-23"
     },
     "appearance": {
-      "species": "nain"
+      "species": "nain",
+      "tenue": "martelier"
     },
     "grantGroups": [
       "nain"
@@ -35079,7 +35109,8 @@
       "page": 28
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "garde"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -35257,7 +35288,8 @@
       "page": 29
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "garde"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -35464,7 +35496,8 @@
       "page": 30
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "garde"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -35697,7 +35730,8 @@
       "page": 31
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "garde"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -35860,7 +35894,8 @@
       "page": 34
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "milicien"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -36060,7 +36095,8 @@
       "page": 35
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "milicien"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -36294,7 +36330,8 @@
       "page": 36
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "milicien"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -36544,7 +36581,8 @@
       "page": 37
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "milicien"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -36724,7 +36762,8 @@
       "page": 40
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "patrouilleur-routier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -36920,7 +36959,8 @@
       "page": 41
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "patrouilleur-routier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -37142,7 +37182,8 @@
       "page": 42
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "patrouilleur-routier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -37386,7 +37427,8 @@
       "page": 43
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "patrouilleur-routier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -37554,7 +37596,8 @@
       "page": 46
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "patrouilleur-fluvial"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -37753,7 +37796,8 @@
       "page": 47
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "patrouilleur-fluvial"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -37977,7 +38021,8 @@
       "page": 48
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "patrouilleur-fluvial"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -38213,7 +38258,8 @@
       "page": 50
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "patrouilleur-fluvial"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -38358,7 +38404,8 @@
       "page": 53
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "repurgateur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -38553,7 +38600,8 @@
       "page": 54
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "repurgateur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -38770,7 +38818,8 @@
       "page": 55
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "repurgateur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -39017,7 +39066,8 @@
       "page": 56
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "repurgateur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -39150,7 +39200,8 @@
       "page": 58
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "juriste"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -39303,7 +39354,8 @@
       "page": 59
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "juriste"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -39433,7 +39485,8 @@
       "page": 60
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "juriste"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -39585,7 +39638,8 @@
       "page": 61
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "juriste"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -39763,7 +39817,8 @@
       "page": 62
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "soldat"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -39988,7 +40043,8 @@
       "page": 63
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "soldat"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -40221,7 +40277,8 @@
       "page": 64
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "soldat"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -40465,7 +40522,8 @@
       "page": 65
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "officier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -40623,7 +40681,8 @@
       "page": 67
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "bourgeois"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -40807,7 +40866,8 @@
       "page": 68
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "bourgeois"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -41015,7 +41075,8 @@
       "page": 69
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "bourgeois"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -41243,7 +41304,8 @@
       "page": 70
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "conseiller"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -41403,7 +41465,8 @@
       "page": 73
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "apothicaire"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -41589,7 +41652,8 @@
       "page": 74
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "apothicaire"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -41746,7 +41810,8 @@
       "page": 75
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "medecin"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -41922,7 +41987,8 @@
       "page": 76
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "medecin"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -42044,7 +42110,11 @@
       "page": 77
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F",
+      "habit": {
+        "id": "robe-de-pretre-de-shallya"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -42203,7 +42273,11 @@
       "page": 78
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F",
+      "habit": {
+        "id": "robe-de-pretre-de-shallya"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -42388,7 +42462,8 @@
       }
     ],
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "artisan"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -42593,7 +42668,8 @@
       }
     ],
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "artisan"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -42771,7 +42847,8 @@
       "page": 82
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "marchand"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -42964,7 +43041,8 @@
       "page": 83
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "marchand-aventurier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -43099,7 +43177,8 @@
       "page": 84
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "erudit"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -43261,7 +43340,8 @@
       "page": 85
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "erudit"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -43414,7 +43494,8 @@
       "page": 86
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "enqueteur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -43591,7 +43672,8 @@
       "page": 87
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "enqueteur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -43737,7 +43819,10 @@
       "page": 88
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "robe-de-pretre-de-sigmar"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -43936,7 +44021,10 @@
       "page": 89
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "robe-de-pretre-de-sigmar"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -44083,7 +44171,10 @@
       "page": 91
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "robe-de-pretre-d-ulric"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -44286,7 +44377,10 @@
       "page": 92
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "robe-de-pretre-d-ulric"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -44433,7 +44527,11 @@
       "page": 94
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F",
+      "habit": {
+        "id": "robe-de-pretre-de-verena"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -44637,7 +44735,11 @@
       "page": 95
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F",
+      "habit": {
+        "id": "robe-de-pretre-de-verena"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -44754,7 +44856,8 @@
       "page": 99
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "voleur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -44897,7 +45000,8 @@
       "page": 100
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "receleur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -45067,7 +45171,8 @@
       "page": 101
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "receleur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -45224,7 +45329,8 @@
       "page": 102
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "entremetteur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -45407,7 +45513,8 @@
       "page": 103
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "entremetteur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -45578,7 +45685,8 @@
       "page": 104
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "spadassin"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -45778,7 +45886,8 @@
       "page": 105
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "spadassin"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -45952,7 +46061,8 @@
       "page": 106
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "ranconneur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -46155,7 +46265,8 @@
       "page": 107
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "ranconneur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -46308,7 +46419,8 @@
       "page": 108
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "charlatan"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -46492,7 +46604,8 @@
       "page": 109
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "charlatan"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -46650,7 +46763,8 @@
       "page": 110
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "faussaire"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -46837,7 +46951,8 @@
       "page": 111
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "faussaire"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -46992,7 +47107,8 @@
       "page": 112
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "voleur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -47173,7 +47289,8 @@
       "page": 113
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "voleur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -47333,7 +47450,8 @@
       "page": 114
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "pilleur-de-tombes"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -47521,7 +47639,8 @@
       "page": 115
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "pilleur-de-tombes"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -47689,7 +47808,8 @@
       "page": 116
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "pretre-voleur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -47876,7 +47996,8 @@
       "page": 118
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "pretre-voleur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -48049,7 +48170,8 @@
       "page": 122
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "villageois"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -48241,7 +48363,8 @@
       "page": 123
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "villageois"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -48448,7 +48571,8 @@
       "page": 124
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "villageois"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -48676,7 +48800,8 @@
       "page": 125
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "villageois"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -48871,7 +48996,8 @@
       "page": 130
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "colporteur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -49082,7 +49208,8 @@
       "page": 131
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "marchand-aventurier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -49253,7 +49380,8 @@
       "page": 132
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "batelier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -49454,7 +49582,8 @@
       "page": 133
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "nautonier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -49668,7 +49797,8 @@
       "page": 134
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "femme-du-fleuve"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -49892,7 +50022,8 @@
       "page": 135
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "femme-du-fleuve"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -50068,7 +50199,8 @@
       "page": 137
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "herboriste"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -50268,7 +50400,8 @@
       "page": 138
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "herboriste"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -50464,7 +50597,8 @@
       "page": 139
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "sorcier-de-village"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -50688,7 +50822,8 @@
       "page": 141
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "sorcier-de-village"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -50854,7 +50989,9 @@
       "page": 144
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F",
+      "tenue": "sorcier-dissident"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -51049,7 +51186,9 @@
       "page": 146
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F",
+      "tenue": "sorcier-dissident"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -51217,7 +51356,8 @@
       "page": 149
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "druide"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -51408,7 +51548,8 @@
       "page": 150
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "druide"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -51553,7 +51694,11 @@
       "page": 152
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F",
+      "habit": {
+        "id": "robe-de-pretre-du-culte-de-rhya"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -51725,7 +51870,11 @@
       "page": 153
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F",
+      "habit": {
+        "id": "robe-de-pretre-du-culte-de-rhya"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -51896,7 +52045,11 @@
       "page": 154
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F",
+      "habit": {
+        "id": "robe-de-pretre-du-culte-de-rhya"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -52100,7 +52253,11 @@
       "page": 155
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F",
+      "habit": {
+        "id": "robe-de-pretre-du-culte-de-rhya"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -52274,7 +52431,10 @@
       "page": 157
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "peaux-de-pretre-de-taal"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -52466,7 +52626,10 @@
       "page": 158
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "peaux-de-pretre-de-taal"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -52660,7 +52823,8 @@
       "page": 159
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "pretre-rodeur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -52888,7 +53052,8 @@
       "page": 161
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "pretre-rodeur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -53022,7 +53187,8 @@
       "page": 164
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "hors-la-loi"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -53203,7 +53369,8 @@
       "page": 165
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "hors-la-loi"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -53412,7 +53579,8 @@
       "page": 166
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "hors-la-loi"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -53645,7 +53813,8 @@
       "page": 167
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "hors-la-loi"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -53785,7 +53954,8 @@
       "page": 169
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "contrebandier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -53961,7 +54131,8 @@
       "page": 170
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "contrebandier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -54160,7 +54331,8 @@
       "page": 171
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "contrebandier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -54385,7 +54557,8 @@
       "page": 172
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "contrebandier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -54534,7 +54707,8 @@
       "page": 174
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "naufrageur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -54713,7 +54887,8 @@
       "page": 175
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "naufrageur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -54920,7 +55095,8 @@
       "page": 176
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "naufrageur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -55147,7 +55323,8 @@
       "page": 177
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "naufrageur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -62770,7 +62947,10 @@
       "page": 256
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "habit-de-maraudeur-du-chaos"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -62976,7 +63156,10 @@
       "page": 257
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "habit-de-maraudeur-du-chaos"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -63206,7 +63389,10 @@
       "page": 259
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "habit-de-maraudeur-du-chaos"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -72385,7 +72571,7 @@
     "appearance": {
       "species": "skaven",
       "habit": {
-        "id": "habit-d-eshin"
+        "id": "habit-d-assassin-eshin"
       }
     },
     "grantGroups": [
@@ -83372,7 +83558,10 @@
       "page": 521
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "robe-de-necromancien"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -94895,7 +95084,8 @@
       "page": 37
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "magus-du-culte-de-tzeentch"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -101178,7 +101368,10 @@
       "note": "Lustria 78 l.35"
     },
     "appearance": {
-      "species": "orc"
+      "species": "orc",
+      "habit": {
+        "id": "habit-de-chef-orc-sauvage"
+      }
     },
     "grantGroups": [
       "peau-verte"
@@ -104123,7 +104316,8 @@
       ]
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "chevalier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -104291,7 +104485,10 @@
       ]
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "robe-de-pretre-de-morr"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -104483,7 +104680,9 @@
       ]
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F",
+      "tenue": "charlatan"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -104669,7 +104868,10 @@
       ]
     },
     "appearance": {
-      "species": "nain"
+      "species": "nain",
+      "habit": {
+        "id": "habit-de-bouffon"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -104846,7 +105048,8 @@
       ]
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "cavalier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -105032,7 +105235,10 @@
       "note": "DSLF 032 l.7"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "armure-de-garde-noir-de-morr"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -105211,7 +105417,8 @@
       "note": "DSLF 046 l.7"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "entremetteur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -105403,7 +105610,8 @@
       "note": "DSLF 047 l.3"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "ranconneur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -105623,7 +105831,8 @@
       "note": "DSLF 100 l.36-50"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "hors-la-loi"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -105874,7 +106083,8 @@
       "note": "DSLF 100 l.52-66"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "hors-la-loi"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -106054,7 +106264,8 @@
       "note": "DSLF 048 l.7"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "receleur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -106277,7 +106488,8 @@
       ]
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "receleur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -106541,7 +106753,10 @@
       ]
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "peaux-de-pretre-de-taal"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -106749,7 +106964,8 @@
       "note": "DSLF 104 l.55"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "chasseur-de-primes"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -107103,7 +107319,8 @@
       ]
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "chasseur-de-primes"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -107333,7 +107550,10 @@
       ]
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "peaux-de-vitki"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -108852,7 +109072,9 @@
       ]
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F",
+      "tenue": "noble"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -109107,7 +109329,16 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "sex": "F",
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-roux"
+        }
+      },
+      "habit": {
+        "id": "habit-de-champion-norse"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -109959,7 +110190,8 @@
       ]
     },
     "appearance": {
-      "species": "haut-elfe"
+      "species": "haut-elfe",
+      "tenue": "maitre-des-epees"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -110222,7 +110454,15 @@
       ]
     },
     "appearance": {
-      "species": "haut-elfe"
+      "species": "haut-elfe",
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-noirs"
+        }
+      },
+      "habit": {
+        "id": "armure-druchii"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -111253,7 +111493,8 @@
       "page": 82
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "naufrageur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -111413,7 +111654,8 @@
       "page": 83
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "naufrageur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -113920,7 +114162,10 @@
       "note": "EER 010 l.39"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "habit-de-fanatique-de-sigmar"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -114012,7 +114257,8 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "tenue": "villageois"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -114091,7 +114337,8 @@
       "note": "EER 010 l.63"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "serviteur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -114186,7 +114433,8 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "tenue": "intendant"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -114339,7 +114587,8 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "tenue": "chevalier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -114452,7 +114701,8 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "tenue": "chevalier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -114603,7 +114853,8 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "tenue": "soldat"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -114752,7 +115003,8 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "tenue": "soldat"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -114838,7 +115090,8 @@
       "note": "EERC 026 l.17"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "bourgeois"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -114997,7 +115250,8 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "tenue": "soldat"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -115227,7 +115481,8 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "tenue": "espion"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -115340,7 +115595,8 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "tenue": "hallebardier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -115576,7 +115832,8 @@
       "note": "EER 042 l.19"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "erudit"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -115753,7 +116010,8 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "tenue": "soldat"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -116060,7 +116318,8 @@
       ]
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "contrebandier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -116329,7 +116588,9 @@
       ]
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F",
+      "tenue": "contrebandier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -116444,7 +116705,10 @@
       "note": "TAV 12 l.7"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "habit-d-aubergiste"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -116605,7 +116869,10 @@
       "note": "TAV 12 l.21"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "habit-d-aubergiste"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -116811,7 +117078,10 @@
       "note": "TAV 12 l.35"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "habit-d-aubergiste"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -117039,7 +117309,10 @@
       "note": "TAV 12 l.49"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "habit-d-aubergiste"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -117156,7 +117429,8 @@
       "note": "TAV 13 l.7"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "serviteur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -117298,7 +117572,8 @@
       "note": "TAV 13 l.21"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "serviteur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -117418,7 +117693,10 @@
       "note": "TAV 14 l.7"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "habit-de-cuisinier"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -117553,7 +117831,10 @@
       "note": "TAV 14 l.21"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "habit-de-cuisinier"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -117703,7 +117984,10 @@
       "note": "TAV 14 l.35"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "habit-de-cuisinier"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -117833,7 +118117,10 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "habit": {
+        "id": "habit-de-videur"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -117995,7 +118282,10 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "habit": {
+        "id": "habit-de-videur"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -118171,7 +118461,10 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "habit": {
+        "id": "habit-de-videur"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -118910,7 +119203,8 @@
       "note": "CRB 104 l.245"
     },
     "appearance": {
-      "species": "halfling"
+      "species": "halfling",
+      "tenue": "voleur"
     },
     "grantGroups": [
       "criminel",
@@ -119026,7 +119320,8 @@
       "note": "CRB 104 l.287"
     },
     "appearance": {
-      "species": "gnome"
+      "species": "gnome",
+      "tenue": "colporteur"
     },
     "grantGroups": [
       "gnome"
@@ -119717,7 +120012,8 @@
       ]
     },
     "appearance": {
-      "species": "nain"
+      "species": "nain",
+      "tenue": "brise-fer"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -119890,7 +120186,8 @@
       }
     ],
     "appearance": {
-      "species": "haut-elfe"
+      "species": "haut-elfe",
+      "tenue": "garde-maritime"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -120127,7 +120424,8 @@
       }
     ],
     "appearance": {
-      "species": "haut-elfe"
+      "species": "haut-elfe",
+      "tenue": "garde-maritime"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -122067,7 +122365,15 @@
       }
     ],
     "appearance": {
-      "species": "elfe-noir"
+      "species": "elfe-noir",
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-noirs"
+        }
+      },
+      "habit": {
+        "id": "armure-druchii"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -122203,7 +122509,15 @@
       }
     ],
     "appearance": {
-      "species": "elfe-noir"
+      "species": "elfe-noir",
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-noirs"
+        }
+      },
+      "habit": {
+        "id": "robe-de-noble-druchii"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -122293,7 +122607,15 @@
       }
     ],
     "appearance": {
-      "species": "elfe-noir"
+      "species": "elfe-noir",
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-noirs"
+        }
+      },
+      "habit": {
+        "id": "habit-de-corsaire-druchii"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -122392,7 +122714,15 @@
       }
     ],
     "appearance": {
-      "species": "elfe-noir"
+      "species": "elfe-noir",
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-noirs"
+        }
+      },
+      "habit": {
+        "id": "habit-d-ombre-druchii"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -122483,7 +122813,15 @@
       }
     ],
     "appearance": {
-      "species": "elfe-noir"
+      "species": "elfe-noir",
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-noirs"
+        }
+      },
+      "habit": {
+        "id": "armure-d-oint-druchii"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -122597,7 +122935,15 @@
     ],
     "optionals": [],
     "appearance": {
-      "species": "elfe-noir"
+      "species": "elfe-noir",
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-blancs"
+        }
+      },
+      "habit": {
+        "id": "habit-de-sorcier-des-flammes-funestes"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -122859,7 +123205,8 @@
     },
     "appearance": {
       "species": "haut-elfe",
-      "armurePortee": true
+      "armurePortee": true,
+      "tenue": "garde-maritime"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -123038,7 +123385,10 @@
       "note": "FOH 50 l.63-82, Brother"
     },
     "appearance": {
-      "species": "haut-elfe"
+      "species": "haut-elfe",
+      "habit": {
+        "id": "habit-de-fils-d-asuryan"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -123236,7 +123586,10 @@
       "note": "FOH 50 l.63-82, Patrol Leader"
     },
     "appearance": {
-      "species": "haut-elfe"
+      "species": "haut-elfe",
+      "habit": {
+        "id": "habit-de-fils-d-asuryan"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -123400,7 +123753,8 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "tenue": "hors-la-loi"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -124078,7 +124432,8 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "tenue": "ingenieur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -124602,7 +124957,10 @@
       "note": "FOB 19 l.13-17"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "guenilles-d-homme-araignee"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -124858,7 +125216,15 @@
       "note": "Salzenmund 56 l.33-35"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "couleurs": {
+        "peau": {
+          "id": "peau-livide"
+        }
+      },
+      "habit": {
+        "id": "habit-de-revenant"
+      }
     },
     "grantGroups": [
       "mort-vivant"
@@ -125168,7 +125534,10 @@
       "note": "Salzenmund 56 l.17-19 ; Salzenmund 56 l.55-65"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "robe-de-necromancien"
+      }
     },
     "grantGroups": [
       "necromancien",
@@ -125327,7 +125696,8 @@
       "note": "Salzenmund 63 l.77-85"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "mineur"
     },
     "grantGroups": [
       "humain"
@@ -126172,7 +126542,15 @@
       "note": "SYL 37 l.81-91"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "couleurs": {
+        "peau": {
+          "id": "peau-cadaverique"
+        }
+      },
+      "habit": {
+        "id": "chairs-d-homme-rapiece"
+      }
     },
     "grantGroups": [
       "mort-vivant"

@@ -61,7 +61,8 @@
       "yeux": {
         "id": "yeux-noisette"
       }
-    }
+    },
+    "imberbe": true
   },
   {
     "id": "fimir",
@@ -215,6 +216,7 @@
         "id": "yeux-verts"
       }
     },
+    "imberbe": true,
     "corps": {
       "id": "halfling-corps"
     },
@@ -239,7 +241,8 @@
       "yeux": {
         "id": "yeux-turquoise"
       }
-    }
+    },
+    "imberbe": true
   },
   {
     "id": "homme-bete",
@@ -665,6 +668,7 @@
       "yeux": {
         "id": "yeux-violets"
       }
-    }
+    },
+    "imberbe": true
   }
 ]

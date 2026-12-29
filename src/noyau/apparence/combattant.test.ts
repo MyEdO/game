@@ -283,6 +283,22 @@ describe('porteeDuCombattant', () => {
       .toEqual({ vet1: '#5a3a24' });
   });
 
+  it('ne met la barbe de sa tenue ni à une femme ni au membre d’une race imberbe, et leur garde sa coiffure', () => {
+    const BARBE = 'combattant-barbe' as Id<'gardeRobe', 'coiffure'>, COUPE = 'combattant-coupe' as Id<'gardeRobe', 'coiffure'>;
+    const barbu = (imberbe: boolean) => catalogueDeTest({ ...livreDe(cat),
+      'raceAppearance.json': cat['raceAppearance.json'].map((r) => ({ ...r, imberbe })),
+      'garde-robe.json': [
+        ...cat['garde-robe.json'].filter((x) => x.id !== TENUE),
+        { ...gardeRobe, id: TENUE, kind: 'tenue', label: 'Tenue de barbu', carrieres: [CARRIERE], coiffure: { id: COUPE }, barbe: { id: BARBE } },
+        { ...gardeRobe, id: COUPE, kind: 'coiffure', label: 'Coupe de test' }, { ...gardeRobe, id: BARBE, kind: 'coiffure', label: 'Barbe de test', auVisage: true },
+      ],
+    });
+    const coiffures = (sex: 'M' | 'F', imberbe: boolean) => porteeDuCombattant(heros({ career: CARRIERE, appearance: { species: especeDApparence(ESPECE_DE_RENDU), sex } }), barbu(imberbe))!.portees.filter((p) => p.cle.champ === 'coiffure').map((p) => p.cle.id);
+    expect(coiffures('M', false)).toEqual([COUPE, BARBE]);
+    expect(coiffures('F', false)).toEqual([COUPE]);
+    expect(coiffures('M', true)).toEqual([COUPE]);
+  });
+
   it('fait céder le couvre-chef de tenue et son ornement devant un objet de tête ou une armure de tête', () => {
     const c = heros({ career: CARRIERE_DU_CULTE });
     const sansObjet = porteeDuCombattant(c, cat)!;

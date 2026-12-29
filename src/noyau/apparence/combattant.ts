@@ -31,7 +31,7 @@ import {
   emplacementsDeRangement,
   facteursDeComposition,
   groupeDArmureDe,
-  porteeDeLaCoiffure,
+  coiffuresDeLaTenue,
   porteesDeLaTenue,
   porteesDesObjets,
   sansLesPiecesMasquees,
@@ -248,7 +248,7 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
   const variantes = tenue?.variantesPieces;
   const { portees: apportees, rapport } = porteesDesObjets(objets, variantes, cat);
   const portees = sansLesPiecesMasquees(apportees, tenue);
-  const coiffures = [tenue?.coiffure, tenue?.barbe].flatMap((x) => porteeDeLaCoiffure(x, cat) ?? []);
+  const sex = c.appearance?.sex ?? c.appearanceOverride?.sex ?? entreeDe('creatures', c.creatureId, cat)?.appearance?.sex ?? 'M'; // #3253
   const { build } = apparenceDAuteur(c, cat);
   const piecesDeTenue = tenue ? porteesDeLaTenue(tenue.id, variantes, cat) : [];
   const teteOccupee = portees.some((p) => occupeLaTete(p, cat));
@@ -257,7 +257,7 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
   return {
     portees: sansLesPiecesMasquees(uneFoisParPiece([
       ...(tete ? [{ cle: { champ: 'tete', id: tete.id }, label: tete.label } satisfies Portee] : []),
-      ...coiffures,
+      ...coiffuresDeLaTenue(tenue, race, sex, cat),
       ...portees,
       ...piecesDeTenue.filter((p) => { const role = couvreChefDeLaPiece(p, cat); return !teteOccupee || role === undefined || (role === 'ornement' && offreUnCimier); }),
     ]), tenue),
@@ -267,8 +267,7 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
     ...paletteDuCombattant(c, race, tenue, cat),
     ...formesDeTeteDuCombattant(c, cat),
     facteurs: facteursDeComposition(undefined, race, undefined, cat),
-    // #3253
-    sex: c.appearance?.sex ?? c.appearanceOverride?.sex ?? entreeDe('creatures', c.creatureId, cat)?.appearance?.sex ?? 'M',
+    sex,
   };
 }
 
