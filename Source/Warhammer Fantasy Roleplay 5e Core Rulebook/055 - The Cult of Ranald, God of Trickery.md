@@ -24,15 +24,15 @@ Ranald most commonly stands as a patron to thieves and rogues, but the cult also
 
 The Cult of Ranald is perceived as a disorganised rabble of charlatans, thieves, and ne'er-do-wells. It is more coordinated than it appears, split into three primary orders. The Crosses are the most accepted — a priesthood overseeing the cult's gambling dens, typically using the proceeds to administer to the poor. The Brotherhood is less open, and is somewhat akin to a secret society of merchants — they use business to bring the pompous and greedy to their knees. Lastly, and most widespread, is the publicly disavowed Crooked Fingers, the thieves, rogues, and liars of Ranald, a group that is roundly distrusted. Cultists of Ranald have no conventional garb to identify them, but often work cross symbols into their clothing or jewellery.
 
-#### **Holy Sites**
+### **Holy Sites**
 
 Ranald has no formal temple organisation, although the cult maintains seemingly unconnected gambling dens in most towns and cities. Small shrines are found in the headquarters of many criminal gangs and merchant houses, and the poorer quarters of many cities have street-corner shrines. The latter are often maintained by local 'shrine clubs' which operate as both social and religious bodies, usually led by one of the Crooked Fingers. Shrines are almost never elaborate, often just a simple, smiling statue with crossed fingers behind the back, or a crudely depicted cat or magpie, often fashioned as if smiling.
 
-#### **Penances**
+### **Penances**
 
 Ranald's penances usually involve stealing into locked and guarded locations to recover precious items or leave a token. Humiliating oppressors of the poor is also common — perhaps by framing a brutal watch captain for a ludicrous crime, for example, or locking him in his own cells. Ranald often sends favoured and disfavoured cultists alike on a Pilgrimage of Fingers, a set of tasks proving capability and loyalty.
 
-#### **Strictures**
+### **Strictures**
 
 - One coin in ten belongs to Ranald.
 - Never betray another to the authorities; there is no greater sin than informing.

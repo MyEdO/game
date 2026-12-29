@@ -579,7 +579,7 @@ describe('MSRC 16 — Vers de carie : phase active PERSISTANTE (dégénérescenc
     const ficheDuCorpus = maladieAuxDes('vers-de-carie', seq([]), { incubation: 'instant' }, catalogueDu({}));
     expect(ficheDuCorpus?.durationMinutes).toBe(8 * MINUTES_PER_DAY);
     const c = fullSick({ diseases: [contracter('vers-de-carie', seq([]), { incubation: 'instant' })!] });
-    expect(c.diseases![0].durationMinutes).toBe(8 * MINUTES_PER_DAY); // MSRC 16 l.88
+    expect(c.diseases![0].durationMinutes).toBe(8 * MINUTES_PER_DAY); // MSRC 16 l.82
     const steps: { kind: string }[] = [];
     const defer = (s: { kind: string }) => steps.push(s);
     for (let d = 0; d < 7; d++) avancer(c, MINUTES_PER_DAY, seq([]), defer);
@@ -635,7 +635,7 @@ describe('MSRC 16 — Vers du Reik : −10 Soc GATÉ visibilité (l.140) + écla
     expect(c.conditions.find((x) => x.id === 'sonne')?.value).toBe(1);
   });
 
-  it('éclatement à 1 PB : la perte réelle, puis l’État À Terre de 0 PB (MSRC 16 l.142 ; LDB 18 l.15)', () => {
+  it('éclatement à 1 PB : la perte réelle, puis l’État À Terre de 0 PB (MSRC 16 l.136 ; LDB 18 l.15)', () => {
     const c = fullSick({ diseases: [contracter('vers-du-reik', seq([]), { incubation: 'instant' })!] });
     for (let d = 0; d < 6; d++) avancer(c, MINUTES_PER_DAY, seq([]), ignore);
     c.wounds.current = 1;

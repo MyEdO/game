@@ -97,7 +97,7 @@ describe('Étape hôte hors bataille : tenue, elle parque ; non tenue, ses verbe
     expect(banc.getState().pendingCascade).toBeNull();
     const rounds = banc.getState().journal.flatMap((e) => (e.sorte === 'etendu' ? [{ test: e.test, objet: e.objet, cible: e.cible, echoue: e.echoue }] : []));
     const round = { test: 'scene', objet: 'Enfoncer la porte', cible: 100, echoue: undefined };
-    expect(rounds, 'chaque Round dit son cumul, le dernier sa rupture (LDB 12 l.174 ; MDG 15 l.274-286)').toEqual([round, round, { ...round, echoue: true }]);
+    expect(rounds, 'chaque Round dit son cumul, le dernier sa rupture (LDB 12 l.174 ; MDG 15 l.273-285)').toEqual([round, round, { ...round, echoue: true }]);
   });
 
   for (const m of MEMBRES) {

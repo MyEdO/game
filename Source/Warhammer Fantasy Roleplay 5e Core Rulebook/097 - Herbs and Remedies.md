@@ -18,7 +18,7 @@ Medicinal herbs can either be purchased or gathered from the wild (see **Locatin
 | Salwort                                           | 12/– | 0   | Common       |
 | Vitality Draught                                  | 18/– | 0   | Scarce       |
 
-#### **QUACK REMEDIES**
+### **QUACK REMEDIES**
 
 Many remedies on the market will not work as advertised. If a remedy is purchased from a supplier who is not entirely trustworthy, the GM may determine that it is a quack remedy, or even a mild poison. If they wish, they may roll 1d100 on the table below and consult the column according to the quality of product purchased.
 

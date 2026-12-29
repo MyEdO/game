@@ -20,7 +20,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 const GET = (() => ({ battle: undefined })) as never;
 const tick = (c: any) => fireConditionEffects(GET, c, 'onRoundEnd', {});
 
-/** La Localisation que le d100 `de` tire sur le navire `vehicleId`, dans la table `table`. MDG 13 l.573-582 ; MSRC 07 l.48-58 */
+/** La Localisation que le d100 `de` tire sur le navire `vehicleId`, dans la table `table`. MDG 13 l.571-580 ; MSRC 07 l.48-58 */
 const localisation = (vehicleId: string, de: number, table = 'navire') => {
   const id = garanti(tableDeLocalisationDeNavire(entreeDe('tablesDeCoque', table, catalogueDuProcessus()), rigDuNavire(findVehicleById(vehicleId)!)), vehicleId, 'table de Localisation');
   return findTableEntry(garanti(tablesDeLocalisationDeNavire(catalogueDuProcessus()).get(id), id, 'table de Localisation').rows, de).id;
@@ -74,7 +74,7 @@ describe('Modèle naval — chaîne complète rig → localisation → Critique 
     expect(crit.ops).toEqual([]);
   });
 
-  it('chaque gréement lit sa colonne, sur la table maritime et sur la fluviale (MDG 13 l.573-582 ; MSRC 07 l.48-58)', () => {
+  it('chaque gréement lit sa colonne, sur la table maritime et sur la fluviale (MDG 13 l.571-580 ; MSRC 07 l.48-58)', () => {
     const colonnes = (table?: string) => (['coracle', 'cogue', 'langskip'] as const).map((v) => [1, 15, 21, 66, 100].map((de) => localisation(v, de, table)));
     expect(colonnes()).toEqual([
       ['equipage', 'avirons', 'coque', 'equipements', 'cargaison'],

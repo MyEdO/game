@@ -43,7 +43,7 @@ function construireNarratif(): NarratifBlock {
           { id: 'voile', value: 82 },
         ],
         talents: [
-          { id: 'destinee', spec: 'Une soif insatiable vous poussera à la noyade' },
+          { id: 'destinee', prediction: 'Une soif insatiable vous poussera à la noyade' },
           { id: 'pecheur' },
           { id: 'sens-de-l-orientation' },
           { id: 'tres-fort' },

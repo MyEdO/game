@@ -183,7 +183,7 @@ export function leverParLaTrahison(get: Get, set: SetFn, auteur: Combatant, cibl
   if (leves.length) enfilerAuJournal(get, set, [...leves.map((e) => finDEffet(auteur, e)), ...sortie], auteur.id);
 }
 
-/** L'issue du Test de défense de `target`, que ses effets lisent. MSRC 16 l.152 ; LDB 17 l.81 */
+/** L'issue du Test de défense de `target`, que ses effets lisent. MSRC 16 l.146 ; LDB 17 l.81 */
 export function issueDeLaDefense(get: Get, set: SetFn, target: Combatant, res: AttackResult): EntreeDuJournal[] {
   const { defenderDetail: parade } = res;
   const cat = get().catalogue;

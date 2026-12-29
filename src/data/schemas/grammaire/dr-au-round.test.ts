@@ -1,4 +1,4 @@
-/** Une op rejouée chaque Round ne lit que le DR d'Incantation ; une traversée aussi ; une expiration, un filtre de cibles et une zone de scène n'en lisent aucun. VDM 10 l.518 ; LDB 46 l.101 ; #6277 */
+/** Une op rejouée chaque Round ne lit que le DR d'Incantation ; une traversée aussi ; une expiration, un filtre de cibles et une zone de scène n'en lisent aucun. VDM 10 l.517 ; LDB 46 l.101 ; #6277 */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { parserSousCatalogue } from '../catalogue/references';
@@ -14,7 +14,7 @@ const feuille = (op: object) => ({ kind: 'effet', effet: { type: 'ops', on: 'tar
 const aLExpiration = (flow: object) => ({ op: 'atExpiry', flow });
 const sousUnTest = (op: object) => ({ kind: 'test', test: { characteristic: 'endurance', difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] }, echec: feuille(op) });
 const TEST_IMBRIQUE = aLExpiration(sousUnTest(blesse(1, PAR_DR)));
-/** Un Flow que l'effet porte avec le DR d'Incantation. VDM 10 l.518 */
+/** Un Flow que l'effet porte avec le DR d'Incantation. VDM 10 l.517 */
 const declenche = (flow: object) => ({ op: 'effetsDeclenches', effects: [{ trigger: 'onTurnEnd', on: 'soi', flow }] });
 const PALIER = { kind: 'slThreshold', op: '>=', value: 2 };
 const PORTEURS = [

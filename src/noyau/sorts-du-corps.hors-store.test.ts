@@ -149,7 +149,7 @@ describe('Êtres du dessous (VDM 06 l.403)', () => {
   });
 });
 
-describe('Corps de feu (VDM 10 l.342)', () => {
+describe('Corps de feu (VDM 10 l.341)', () => {
   it.each([[1, true], [99, false]] as const)('au Calme de %i, qui l’empoigne tient sa prise : %s', (de, tient) => {
     const b = ouvrir('4e', [mage(), pion('lutteur', 'heros', 6), loin()]);
     lancer(b, 'corps-de-feu');
@@ -160,7 +160,7 @@ describe('Corps de feu (VDM 10 l.342)', () => {
   });
 });
 
-describe('Corps de feu, contre l’étreinte ou les tentacules d’une créature (VDM 10 l.342)', () => {
+describe('Corps de feu, contre l’étreinte ou les tentacules d’une créature (VDM 10 l.341)', () => {
   it.each([['etreinte-glaciale', true], ['tentacules', true], ['morsure', false]] as const)('%s : qui la porte brûle, %s', (trait, brule) => {
     const b = ouvrir('4e', [mage({ aiControlled: true, conditions: [{ id: 'surpris', stacks: 1 }] as never }), pion('e', 'ennemi', 6, { traits: [{ id: trait, value: 5 }] as never, advantage: elanFixe(3), characteristics: { 'capacite-de-combat': 90, force: 30, endurance: 30 } as never }), loin()]);
     lancer(b, 'corps-de-feu', { dr: 2 });
@@ -654,7 +654,7 @@ describe('Trollboyaux (ADE2 02 l.863)', () => {
   });
 });
 
-describe('Malédiction de malchance au cœur 5e (CRB 072 l.124-130)', () => {
+describe('Malédiction de malchance au cœur 5e (CRB 072 l.124-128)', () => {
   const viser = (provenance: string) => {
     const b = ouvrir('5e', [mage({ items: [{ ...itemFromTrappingById('dague', idsDeTest), provenance }] as never }), pion('cible', 'ennemi', 20, { fate: 0 }), loin()], true, { walls: Array.from({ length: 11 }, (_, y) => ({ x: 12, y, side: 'E' as const })) });
     const sort = effectiveSpellOf({ spellId: 'malediction-de-malchance', targetId: 'cible' } as Parameters<typeof effectiveSpellOf>[0], lu(b, 'mage'), cat(b))!;
@@ -727,7 +727,7 @@ describe('Malédiction de douleur paralysante (LDB 49 l.50 ; CRB 072 l.114-120)'
   });
 });
 
-describe('Âme emprisonnée (VDM 09 l.268-270)', () => {
+describe('Âme emprisonnée (VDM 09 l.267-269)', () => {
   const rompre = (sort: string) => {
     const b = ouvrir('4e', [mage(), pion('victime', 'ennemi', 6), pion('temoin', 'ennemi', 7), loin()]);
     lancer(b, 'ame-emprisonnee', { sur: ['victime'] });

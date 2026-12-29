@@ -1,4 +1,4 @@
-/** MDG 15 l.404-418 ; MSRC 13 l.69-78 */
+/** MDG 15 l.403-417 ; MSRC 13 l.69-78 */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { couvertureDuDeParDocument, rangeeDeTable } from '../../grammaire/valeurs/plages';

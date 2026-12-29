@@ -232,9 +232,9 @@ Kohle est vraiment une personne détestable. Si l'une de ses victimes demande au
 
 ### HONORIA KOHLE - BARON DU CRIME HUMAIN (ARGENT 5)
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|
-| 4 | 53 | 34 | 48 | 60 | 30 | 42 | 30  | 45  | 49 | 42  | 20 |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 53 | 34 | 48 | 60 | 30 | 42 | 30  | 45  | 49 | 42  | 20 |
 
 **Compétences :** Calme 72, Charme 62, Commandement 57, Corps à corps (Bagarre 73, Base 68), Discrétion (Urbaine) 52, Escamotage 35, Esquive 52, Évaluation 57, Focalisation 52, Intimidation 88, Intuition 35, Langue (Magick) 49, Marchandage 52, Perception 35, Projectiles (Arbalète) 44, Ragot 65, Résistance 80, Résistance à l'alcool 70, Savoir (Reikland 59, Rats 87), Soin aux animaux 49, Subornation 62
 

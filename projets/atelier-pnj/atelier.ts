@@ -90,6 +90,7 @@ import {
   parseSkillRef,
   parseTalentRef,
   parseTraitInstance,
+  predictionDuTalent,
   statblockDeLaCreature,
   talentMaxById,
   withCareer,
@@ -650,7 +651,7 @@ export function gabaritsDuPersonnage(ent: SceneEntity): GabaritDuPersonnage[] {
       };
     });
     const choisis = (g.choix?.dotations ?? {}) as ChoixDeDotation;
-    const dotations = emplacementsOuverts(gabarit.dotations ?? [], choisis).map((e) => ({
+    const dotations = emplacementsOuverts(gabarit.dotations ?? [], choisis, catalogue()).map((e) => ({
       cle: e.adresse, libelle: 'Dotation',
       valeurs: valeursDeLEmplacement(e, porteurDe(ent), catalogue()).map((v) => ({ id: String(v), label: libelleDeLaValeur(e, v, catalogue()) })),
       valeur: choisis[e.adresse] === undefined ? undefined : String(choisis[e.adresse]),
@@ -680,7 +681,7 @@ export function auChoixDuGabarit(ent: SceneEntity, rang: number, cle: string, va
       const prises = (g.choix?.options ?? []).filter((o) => o !== r);
       return { ...g, choix: { ...g.choix, options: valeur === 'avec' ? [...prises, r] : prises } };
     }
-    const e = emplacementsDeDotation(entreeDe('creatureTemplates', g.id, catalogue())!.dotations ?? []).find((x) => x.adresse === cle)!;
+    const e = emplacementsDeDotation(entreeDe('creatureTemplates', g.id, catalogue())!.dotations ?? [], catalogue()).find((x) => x.adresse === cle)!;
     return { ...g, choix: { ...g.choix, dotations: { ...g.choix?.dotations, [cle]: e.sorte === 'branches' ? Number(valeur) : valeur } } };
   }));
 }
@@ -964,27 +965,34 @@ export function specialisationsDe(sorte: SorteSpecialisable, id: string): Choix[
   return estSpecialisable(type, id, catalogue()) ? choixDeLaSpec({ type, id }, catalogue()) : undefined;
 }
 
+/** Le Talent `id` prédit-il la mort de son porteur ? LDB 10 l.315 ; MyEdO/game#1621 */
+const preditUneMort = (id: string): boolean => entreeDe('talents', id, catalogue())?.destinee !== undefined;
+
 /** `ent` où la Compétence (`skills`) ou le Talent (`talents`) `ref` que son auteur écrit prend la spécialisation
- *  `spec`, aucune si elle est vide. MyEdO/game#5815 */
+ *  `spec`, ou la prédiction d'un Talent qui en porte une (`preditUneMort`), aucune si elle est vide. MyEdO/game#5815 */
 export function aLaSpecialisation(ent: SceneEntity, sorte: 'skills' | 'talents', ref: { id: string; spec?: string }, spec: string): SceneEntity {
+  const champ = sorte === 'talents' && preditUneMort(ref.id) ? 'prediction' : 'spec';
   const specialise = <T extends { id: string; spec?: string }>(x: T): T => {
     if (!memeRef(x, ref)) return x;
-    const { spec: _ancienne, ...sans } = x;
-    return (spec ? { ...sans, spec } : sans) as T;
+    const { [champ]: _ancienne, ...sans } = x as T & { prediction?: string };
+    return (spec ? { ...sans, [champ]: spec } : sans) as T;
   };
   return sorte === 'skills' ? auxCompetencesEcrites(ent, competencesEcrites(ent).map(specialise)) : auxTalentsEcrits(ent, talentsEcrits(ent).map(specialise));
 }
 
-/** Un Talent de la fiche de `ent` : sa désignation, son nom, son rang, son maximum (`talentMaxById`, `null` sans
- *  maximum), si l'auteur peut changer son rang (sa fiche de héros, son profil du bestiaire ou ses Talents d'auteur
- *  l'écrivent, pas son parcours), si l'auteur le tient (et peut le retirer). MyEdO/game#5815 */
-export interface TalentDuPersonnage { id: string; spec?: string; libelle: string; rang: number; max: number | null; rangEditable: boolean; deLAuteur: boolean }
+/** Un Talent de la fiche de `ent` : la mort qu'il prédit (`''` avant qu'elle soit écrite, absente d'un Talent qui n'en
+ *  prédit pas), son rang, son maximum (`talentMaxById`, `null` sans maximum), si l'auteur peut changer ce rang (sa fiche de
+ *  héros, son profil du bestiaire ou ses Talents d'auteur l'écrivent), s'il le tient et peut le retirer. MyEdO/game#5815 */
+export interface TalentDuPersonnage { id: string; spec?: string; prediction?: string; libelle: string; rang: number; max: number | null; rangEditable: boolean; deLAuteur: boolean }
+
+/** Un Talent écrit : sa désignation, son rang, la mort qu'il prédit. */
+interface TalentEcrit { id: string; spec?: string; times?: number; prediction?: string }
 
 /** Les Talents que `ent`, hors statbloc, écrit lui-même : ceux de sa fiche de héros, ou ses Talents d'auteur
  *  (`combat.talents`). */
-const talentsEcrits = (ent: SceneEntity): readonly { id: string; spec?: string; times?: number }[] => (ent.heros ? ent.heros.talents : ent.combat?.talents ?? []);
+const talentsEcrits = (ent: SceneEntity): readonly TalentEcrit[] => (ent.heros ? ent.heros.talents : ent.combat?.talents ?? []);
 /** `ent` aux Talents écrits `liste` (`talentsEcrits`), chacun pris une fois sans `times`. */
-function auxTalentsEcrits(ent: SceneEntity, liste: readonly { id: string; spec?: string; times?: number }[]): SceneEntity {
+function auxTalentsEcrits(ent: SceneEntity, liste: readonly TalentEcrit[]): SceneEntity {
   const propres = liste.map(({ times, ...t }) => (times && times > 1 ? { ...t, times } : t));
   return ent.heros ? { ...ent, heros: { ...ent.heros, talents: propres } } : auCombat(ent, 'talents', propres.length ? propres : undefined);
 }
@@ -998,9 +1006,11 @@ export function talentsDuPersonnage(ent: SceneEntity): TalentDuPersonnage[] {
   return c.talents.map((x) => {
     const ref = { id: x.talentId, ...(x.spec ? { spec: x.spec } : {}) };
     const deLAuteur = ecrits.some((t) => memeRef(t, ref));
+    const prediction = predictionDuTalent(c, x.talentId, catalogue());
     return {
-      ...ref, libelle: refLabelSousCatalogue('talents', ref, undefined, catalogue()), rang: x.times,
-      max: talentMaxById(c, x.talentId, x.spec, catalogue()) ?? null, rangEditable: deLAuteur || imprimes.some((t) => memeRef(t, ref)), deLAuteur,
+      ...ref, ...(preditUneMort(x.talentId) ? { prediction: prediction ?? '' } : {}),
+      libelle: refLabelSousCatalogue('talents', { id: x.talentId, spec: x.spec ?? prediction }, undefined, catalogue()), rang: x.times,
+      max: talentMaxById(c, x.talentId, x.spec, catalogue()) ?? null, rangEditable: deLAuteur || imprimes.some((t) => (t.choix === undefined ? memeRef(t, ref) : t.id === ref.id)), deLAuteur,
     };
   });
 }
@@ -1017,7 +1027,9 @@ export function auRangDuTalent(ent: SceneEntity, ref: { id: string; spec?: strin
   const autres = ent.heros && !parSpec ? ecrits.filter((t) => t.id === ref.id && !memeRef(t, ref)).reduce((n, t) => n + (t.times ?? 1), 0) : 0;
   const rang = max == null ? demande : Math.min(demande, max - autres);
   if (rang <= 0) return auxTalentsEcrits(ent, ecrits.filter((t) => !memeRef(t, ref)));
-  return auxTalentsEcrits(ent, ecrits.some((t) => memeRef(t, ref)) ? ecrits.map((t) => (memeRef(t, ref) ? { ...ref, times: rang } : t)) : [...ecrits, { ...ref, times: rang }]);
+  const prediction = c && predictionDuTalent(c, ref.id, catalogue());
+  const ecrit = { ...ref, ...(prediction ? { prediction } : {}), times: rang };
+  return auxTalentsEcrits(ent, ecrits.some((t) => memeRef(t, ref)) ? ecrits.map((t) => (memeRef(t, ref) ? ecrit : t)) : [...ecrits, ecrit]);
 }
 
 /** Les Talents de carrière de `ent` par carrière et Niveau atteint (`talentsDuParcours`) : chacun que ce Niveau offre et
@@ -1260,7 +1272,7 @@ export const dieux = (): Choix[] => talentsDeLanceur(TALENTS_DU_DIEU).slice(0, 1
 
 /** Les Talents que l'auteur écrit à `ent` (ceux de son statbloc, de sa fiche de héros ou ses Talents d'auteur), et
  *  l'écriture de leur liste. */
-function talentsModifiables(ent: SceneEntity): { liste: readonly { id: string; spec?: string; times?: number }[]; ecrire: (l: readonly { id: string; spec?: string; times?: number }[]) => SceneEntity } {
+function talentsModifiables(ent: SceneEntity): { liste: readonly TalentEcrit[]; ecrire: (l: readonly TalentEcrit[]) => SceneEntity } {
   const sb = ent.statblock;
   if (sb) return { liste: sb.talents ?? [], ecrire: (l) => { const { talents: _t, ...autres } = sb; return auStatbloc(ent, l.length ? { ...autres, talents: [...l] } : autres); } };
   return { liste: talentsEcrits(ent), ecrire: (l) => auxTalentsEcrits(ent, l) };
@@ -1301,7 +1313,7 @@ function auxTalentsDeLanceur(ent: SceneEntity, ids: readonly string[], spec: str
   const autres = liste.filter((t) => !ids.includes(t.id));
   if (!spec) return ecrire(autres);
   const tenus = liste.filter((t) => ids.includes(t.id)).map(({ spec: _s, ...t }) => ({ ...t, spec }));
-  const imprimes = parcouru.heros || parcouru.statblock ? [] : (entreeDe('creatures', parcouru.creature?.id, catalogue())?.talents ?? []).filter((t) => ids.includes(t.id) && t.spec === undefined && !tenus.some((x) => x.id === t.id)).map((t) => ({ ...t, spec }));
+  const imprimes = parcouru.heros || parcouru.statblock ? [] : (entreeDe('creatures', parcouru.creature?.id, catalogue())?.talents ?? []).filter((t) => ids.includes(t.id) && t.spec === undefined && !tenus.some((x) => x.id === t.id)).map(({ choix: _c, ...t }) => ({ ...t, spec }));
   const parLeParcours = ficheEditee(parcouru, NARRATIF, catalogue())?.talents.some((t) => ids.includes(t.talentId) && t.spec === spec && !tenus.some((x) => x.id === t.talentId) && !imprimes.some((x) => x.id === t.talentId));
   return ecrire([...autres, ...tenus, ...imprimes, ...(tenus.length || imprimes.length || parLeParcours ? [] : [{ id: ids[0], spec }])]);
 }

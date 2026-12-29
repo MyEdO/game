@@ -12,11 +12,11 @@ Blessings are minor manifestations of divine will; a Character with the *Bless* 
 - **Duration:** The duration of the prayer, usually expressed as 'Instant' or as a number of Rounds.
 - The description of what the prayer does.
 
-#### **Petty Concerns**
+### **Petty Concerns**
 
 Even gentle Shallya grows irritated when the Blessed abuse their privileges. If the GM wishes, multiple uses of Blessings and Miracles in the same scene, on the same injury, on the same target, or similar can anger the gods, and result in Sin Points, typically ranging from 1 to 3.
 
-# **Success Levels**
+## **Success Levels**
 
 For every +2 SL you score in a Pray Test when attempting a Blessing, you may choose one of the following benefits:
 
@@ -40,7 +40,7 @@ If the Blessing in question has a Duration of 'Instant', you may not extend the 
 | Ulric    | Battle     | Courage    | Hardiness  | Might         | Savagery     | Tenacity      |
 | Verena   | Conscience | Courage    | Fortune    | Righteousness | Wisdom       | Wit           |
 
-# **DIVINE MANIFESTATIONS**
+### **DIVINE MANIFESTATIONS**
 
 Blessings are subtle, completely imperceptible to those without the *Holy Visions* Talent, their manifestation usually indistinguishable to good fortune. In this way, clerics of the Old World without the *Bless* Talent often appear to be as effective as those with it. By comparison, Miracles are overtly manifest, always accompanied by holy signs and portents, which should reflect the circumstances and relevant deity. For instance, an Ulrican Miracle may be accompanied by a chill wind and the spectral howl of wolves, while those receiving a Miracle of Manann may find themselves drenched in saltwater.
 
@@ -52,7 +52,7 @@ Blessings are subtle, completely imperceptible to those without the *Holy Vision
 
 Your target gains +10 Weapon Skill.
 
-#### **Blessing of Breath**
+### **Blessing of Breath**
 
 **Range:** 6 yards **Target:** 1
 
@@ -60,7 +60,7 @@ Your target gains +10 Weapon Skill.
 
 Your target does not need to breathe and ignores rules for Suffocation.
 
-## **Blessing of Charisma**
+### **Blessing of Charisma**
 
 **Range:** 6 yards **Target:** 1
 
@@ -68,7 +68,7 @@ Your target does not need to breathe and ignores rules for Suffocation.
 
 Your target gains +10 Fellowship.
 
-# **Blessing of Conscience**
+### **Blessing of Conscience**
 
 **Range:** 6 yards **Target:** 1
 
@@ -84,7 +84,7 @@ Your target must pass an **Average (+2 SL) Cool** Test to break any of the stric
 
 Your target gains +10 Willpower.
 
-# **Blessing of Finesse**
+### **Blessing of Finesse**
 
 **Range:** 6 yards **Target:** 1
 
@@ -100,7 +100,7 @@ Your target gains +10 Dexterity.
 
 Your target may reroll their next failed Test. The reroll must stand.
 
-# **Blessing of Grace**
+### **Blessing of Grace**
 
 **Range:** 6 yards **Target:** 1
 
@@ -108,7 +108,7 @@ Your target may reroll their next failed Test. The reroll must stand.
 
 Your target gains +10 Agility.
 
-#### **Blessing of Hardiness**
+### **Blessing of Hardiness**
 
 **Range:** 6 yards **Target:** 1
 
@@ -116,7 +116,7 @@ Your target gains +10 Agility.
 
 Your target gains +10 Toughness.
 
-# **Blessing of Healing**
+### **Blessing of Healing**
 
 **Range:** Touch **Target:** 1
 
@@ -124,7 +124,7 @@ Your target gains +10 Toughness.
 
 Your target heals +1 Wound.
 
-# **Blessing of The Hunt**
+### **Blessing of The Hunt**
 
 **Range:** 6 yards **Target:** 1
 
@@ -132,7 +132,7 @@ Your target heals +1 Wound.
 
 Your target gains +10 Ballistic Skill.
 
-# **Blessing of Might**
+### **Blessing of Might**
 
 **Range:** 6 yards
 
@@ -150,13 +150,13 @@ Your target gains +10 Strength.
 
 Enemies must make an **Average (+2 SL) Cool** Test to attack your target as shame wells within for considering violence. If they fail, they must choose a different target, or a different Action.
 
-# **Blessing of Recuperation**
+### **Blessing of Recuperation**
 
 **Range:** Touch **Target:** 1 **Duration:** Instant
 
 Your target may reduce the duration of 1 disease with which they are afflicted by 1 day. This prayer may only be attempted once per instance of a disease per person.
 
-# **Blessing of Righteousness**
+### **Blessing of Righteousness**
 
 **Range:** 6 yards **Target:** 1
 
@@ -174,7 +174,7 @@ Your target's weapon counts as *Magical*.
 
 When your target next inflicts a Critical Wound, roll twice and choose the best result.
 
-#### **Blessing of Tenacity**
+### **Blessing of Tenacity**
 
 **Range:** 6 yards
 
@@ -192,7 +192,7 @@ When your target next inflicts a Critical Wound, roll twice and choose the best 
 
 Your target gains +10 Intelligence.
 
-# **Blessing of Wit**
+### **Blessing of Wit**
 
 **Range:** 6 yards
 
@@ -202,6 +202,6 @@ Your target gains +10 Intelligence.
 
 Your target gains +10 Initiative.
 
-# **BLESSING NAMES**
+### **BLESSING NAMES**
 
 Each cult has unique names for every Blessing — sometimes more than one name. For instance, the Cult of Sigmar may refer to the *Blessing of Battle* as *The Litany of Sigmar's Wrath*, while the Cult of Ulric may call it *The Sharp Bite of Winter*. The words spoken will be different, but the end effect will be the same.

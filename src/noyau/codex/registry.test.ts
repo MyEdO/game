@@ -435,7 +435,7 @@ describe('Codex registry — #157 (suite) : 5 derniers catalogues de CONTENU (Cr
     expect(triton.desc).toMatch(/Manann ne supporte plus/);
   });
 
-  it('une bande d’Événement de bord s’écrit sur les faces du d100, comme au tableau (MDG 15 l.151) et dans la cascade', () => {
+  it('une bande d’Événement de bord s’écrit sur les faces du d100, comme au tableau (MDG 15 l.150) et dans la cascade', () => {
     const collision = categoryByKey('seaBoardEvents')!.items.find((i) => i.id === 'collision-soudaine')!;
     expect(collision, 'événement collision-soudaine').toBeTruthy();
     expect(collision.sub).toBe('00–05');
@@ -556,7 +556,7 @@ describe('Codex registry — LOT 1 #422 (famille NAVALE : Ports, Progression, Na
     expect(item.sections?.some((s) => /Course-poursuite/.test(s.title))).toBe(true);
   });
 
-  it('« Changement de cap » (MDG 13 l.324-331) : le titre porte le dé ET le bonus de dérive majeure qui mène ses bandes au-delà de 10', () => {
+  it('« Changement de cap » (MDG 13 l.323-330) : le titre porte le dé ET le bonus de dérive majeure qui mène ses bandes au-delà de 10', () => {
     const n = datasetObject('seaNavigation') as { orientation: { bonusDeDeriveMajeure: number; changementDeCap: { die: DiceSpec; entries: { max: number }[] } } };
     const sec = categoryByKey('seaNavigation')!.items[0].sections!.find((s) => s.title.startsWith('Changement de cap'))!;
     expect(sec.title.startsWith(`Changement de cap (1d10, +${n.orientation.bonusDeDeriveMajeure} à DR `), sec.title).toBe(true);

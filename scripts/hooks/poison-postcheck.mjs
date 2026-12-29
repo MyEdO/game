@@ -30,7 +30,7 @@ async function voletPoison(rel, reel) {
   const {
     scanTombstones, scanExcuses, scanRawClaims, scanDecisionClaims, scanLegacyVocab, scanJsdocOrphelines, scanRenvoisDeLigne,
     EXCUSE_GUARD_ACTIVE,
-    estFichierScanne, loadDecisionsBaseline, partitionBaseline, formatBaselineReport,
+    estFichierScanne,
   } = await import('../guards/lib/commentPoison.mjs');
   // MÊME périmètre que la suite Vitest et le pre-commit : `estFichierScanne` (source unique,
   // `commentPoison.mjs`), qui lit `PERIMETRE_DES_GARDES`.
@@ -51,23 +51,10 @@ async function voletPoison(rel, reel) {
     lines.push(`POISON JSDoc orpheline (#5177) — ${rel}:${f.line} ${f.detail}`);
   for (const f of scanRenvoisDeLigne(rel, text))
     lines.push(`POISON renvoi de ligne vers du code, à porter au SYMBOLE (#2962) — ${rel}:${f.line} ${f.detail}`);
-  // Familles 3 et 4 : le canal ALERTE passe par la baseline nominative — un site déjà tranché
-  // (decisions-baseline.json) sort en une ligne compacte, la trouvaille NOUVELLE garde sa consigne.
-  const signaux = [
-    ...scanRawClaims(rel, text).map((f) => ({
-      file: rel, line: f.line,
-      detail: `${f.detail} → ouvre le Source : cite la réf dans CE commentaire, ou reformule en réf nue. Une thèse RAW non sourcée d'agent est du poison présumé.`,
-    })),
-    ...scanDecisionClaims(rel, text).map((f) => ({
-      file: rel, line: f.line,
-      detail: `${f.detail} → une revendication se TRACE (tag [entériné AAAA-MM-JJ] validé par l'utilisateur) ou n'existe pas. Sans trace = justification fallacieuse présumée.`,
-    })),
-  ];
-  const verdict = partitionBaseline(signaux, loadDecisionsBaseline(), new Map([[rel, text]]));
-  // Ce qui appelle un geste (NOUVEAU, entrée de baseline périmée) rejoint les lignes à traiter ;
-  // le rappel des sites tenus pour intentionnels sort à part, sans consigne de correction.
-  lines.push(...formatBaselineReport({ ...verdict, connus: [] }));
-  const rappelBaseline = formatBaselineReport({ nouveaux: [], connus: verdict.connus, perimees: [] });
+  for (const f of scanDecisionClaims(rel, text))
+    lines.push(`POISON revendication d'autorité (tolérance zéro) — ${rel}:${f.line} ${f.detail} → cite le ticket ou la fiche qui porte le verbatim (#N), jamais la revendication.`);
+  for (const f of scanRawClaims(rel, text))
+    lines.push(`ALERTE affirmation RAW non ancrée — ${rel}:${f.line} ${f.detail} → ouvre le Source : cite la réf dans CE commentaire, ou reformule en réf nue. Une thèse RAW non sourcée d'agent est du poison présumé.`);
   // Garde « logique par libellé » : la composition de la lib (`scanLabelLogicFichier`, corpus
   // `estDansLeCorpus`), celle du test ; seuls les sites `nu` (ni couture, ni dette
   // au stock) sont signalés. Le contexte inter-fichiers ne se lit que pour un fichier du corpus.
@@ -76,7 +63,7 @@ async function voletPoison(rel, reel) {
       lines.push(`POISON logique par libellé (#142, id STABLE seulement) [${f.rule}] — ${rel}:${f.line} ${f.detail}`);
   if (lines.length)
     lines.push('→ Corrige AVANT de poursuivre : la CI porte les MÊMES gardes et refusera.');
-  return [...lines, ...rappelBaseline];
+  return lines;
 }
 
 /** Le fichier tel que l'INDEX le porte (`''` hors dépôt, absent, ou git indisponible) : en PostToolUse

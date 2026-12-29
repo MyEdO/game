@@ -46,6 +46,8 @@ describe('faces d’affichage : le texte FR de la donnée', () => {
     expect(trappingRefLabel({ pick: 1, of: [{ id: 'dague' }, { lot: [{ id: 'arc' }, { id: 'fleche', count: { fixed: 10 } }] }] })).toBe('Dague ou Arc et Flèche (10)');
     expect(trappingRefLabel({ wildcard: 'arme', groupe: { id: 'deux-mains' } })).toBe('Arme du groupe Deux-mains (au choix)');
     expect(trappingRefLabel({ wildcard: 'arme', qualityChoice: 'qualite' })).toBe('Arme (au choix) (qualité au choix)');
+    expect(trappingRefLabel({ wildcard: 'objetMagique' })).toBe('Objet magique (au choix)');
+    expect(trappingRefLabel({ wildcard: 'armeMagique' })).toBe('Arme magique (au choix)');
   });
 });
 

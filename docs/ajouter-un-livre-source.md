@@ -38,6 +38,7 @@ registre ; pour un livre du registre, `folio-bootstrap` et `anchor-fill` prennen
 | rendre les tirets longs perdus | `node scripts/raw/sonde-titres.mjs <clé> --formes T --json <t.json>`, puis `node scripts/raw/reparer-titres.mjs <clé> --sites <t.json> --apply` ; sonde à relancer après chaque passage | § 2 |
 | rendre les traits d'union perdus | `node scripts/raw/reparer-typographie.mjs <clé> [--apply]` | § 0 |
 | retirer le code des puces (`- 0 Texte`) | `node scripts/raw/reparer-puces.mjs <clé> [--jeton <c>] [--apply]` | « Gardes » |
+| retirer les colonnes et rangées vides des tables | `node scripts/raw/reparer-tables-vides.mjs <clé> [--apply]` | § 7 |
 | remettre en table les profils à plat | `node scripts/raw/reparer-profils.mjs <clé> [--apply]` | § 0 |
 | écrire les schémas de progression | `node scripts/raw/reparer-schemas-de-progression.mjs <clé> [--releve <json>] [--apply]` | § 0 |
 | lister les tables à relire au PDF | `node scripts/raw/check-source-tables.mjs <clé>` | § 7 |
@@ -562,13 +563,13 @@ Trois points d'enregistrement, dans cet ordre :
      sans dossier est DIT dans le rapport pur `docs/raw/atlas.generated.md` (« dossier à créer »), référencé par le routeur `docs/raw/00-index.md` ; une
      page de règles posée à la RACINE de l'Atlas, ou un sous-dossier qui n'est pas un cœur du
      registre, fait LEVER la couture d'énumération (`pagesDeLAtlas`) — donc toutes les gardes `raw:*` ;
-   - **R1** — le Sens A du livre passe à tolérance ZÉRO : un chapitre que le code cite et qu'aucune
-     fiche ni aucun catalogue de l'Atlas ne porte se CORRIGE à l'Atlas, il ne se stocke PAS dans
-     `scripts/raw/reconciliation-stock.json` (AGENTS.md règle 1) ; `raw:reconcile` refuse le trou
-     comme l'entrée de stock ;
-   - **R2** — le Sens B2 est calculé pour lui : les chapitres que l'Atlas décrit et qu'aucune réf de
-     code ni aucune source folio de `src/data` n'atteint deviennent des trous `B2 <ABRÉV> <ch>`,
-     stockables avec une dette instruite. La section B2 du rapport est rendue pour TOUT livre de
+   - **Sens A** — un chapitre que le code cite et qu'aucune fiche ni aucun catalogue de l'Atlas ne
+     porte se CORRIGE à l'Atlas (AGENTS.md règle 1), pour ce livre comme pour tout autre :
+     `raw:reconcile` le refuse. Une note qui n'est faite que des lignes de son propre livre est une
+     preuve de page, pas une règle : elle ne compte pas ;
+   - **Sens B2** — calculé pour lui : les chapitres que l'Atlas décrit et qu'aucune réf de code ni
+     aucune source folio de `src/data` n'atteint sont refusés, sauf dette de fiche déclarée.
+     La section B2 du rapport est rendue pour TOUT livre de
      cœur, « _Aucun._ » compris.
 
    Le résumé de tête de `docs/raw/coverage.md` se ventile par GROUPE (une ligne par valeur de
@@ -1007,6 +1008,7 @@ couvrent pas le dé (trou, rangée manquante ou sans fourchette).
 |---|---|---|
 | `br-litteral` | `\| Gagnez 3 États<br>Assourdi \|` | **RIEN par réflexe** : la lib absorbe la FORME (adressage `sansBr`, rendu de cellule `brEnSaut` → saut de ligne), le site n'est plus inadressable. Son SENS se **lit au PDF, site par site** : une simple **césure** typographique se recolle en espace dans `Source/` ; une **liste d'items** réellement imprimée en colonne se garde telle quelle et se solde par une `preuve` (« PDF p.N : … ») + `date` sur son entrée de stock |
 | marqueur de folio collé à une ligne de table — **PAS un défaut** | `<span … data-folio="7"></span>\| Lancer \| …` | **RIEN** : `toBlocks` retire les `<span>` AVANT `parseTable`, la table se lit entièrement (25 lignes sur 25 mesurées le 2026-09-14). L'ancre **reste où la page coupe** — la déplacer réécrirait `Source/` pour un défaut déjà absorbé |
+| `colonne-vide`, `rangee-vide` | `\| Nom \| \| Prix \|`, `\| \| \| \|` : une colonne ou une rangée sans une cellule pleine | `node scripts/raw/reparer-tables-vides.mjs <clé> --apply`, puis `reanchor.mjs --apply --remap` et `reparer-adresses.mjs --apply` ; un formulaire imprimé vide reste, avec sa `preuve` au stock |
 | `donnee-en-tete` | une table dont les « en-têtes » sont `\| 81-85 \| Bouche explosée \|` | c'est la **continuation** de la table précédente coupée par un saut de page : **fusionner** les deux blocs sous les en-têtes réels |
 | `cle-de-ligne-ambigue` | deux tables d'une même section partagent la clé `01-10`, et leurs TITRES ne les séparent pas | restituer les **titres IMPRIMÉS** qui séparent les tables au livre : heading de section, ou légende `**X**` de la table (la cellule s'adresse alors dans SA table, `FragmentCellule.table`) — jamais inventer un titre |
 | `table-avalee-par-titre` | `## **BAILIFF ADVANCE SCHEME WS BS S T I Ag Dex Int WP Fel** h h h` — bandeau (gras ou nu), rangée de labels et valeurs à plat sur la ligne du titre | **restituer la table telle qu'imprimée**, à l'IMAGE de la page : bandeau → légende `**X**`, rangée de labels → en-têtes, valeurs → rangées. Une cellule **fusionnée** (pas de rowspan en GFM) voit sa valeur **répétée** sur chaque rangée qu'elle couvre — c'est de la FORME. Les paragraphes qui suivent le titre et portent la fin de la table (rangées orphelines) rentrent dans la table |
@@ -1058,31 +1060,29 @@ En plus de celles des § 0 (forme), § 6 (couverture, réconciliation, ré-ancra
 - `node scripts/raw/check-source-puces.mjs` — la PUCE imprimée que l'extraction a rendue par le CODE
   de son glyphe d'ornement (Core Rulebook 5e : le `0` de la police `onlyskulls`, un petit crâne) :
   une liste dont au moins DEUX items consécutifs s'ouvrent par le MÊME jeton d'un seul caractère est
-  un site (stock nominatif `scripts/raw/source-puces-stock.json`). Le geste se fait au `.md`, jeton
+  un site, refusé. Le geste se fait au `.md`, jeton
   par jeton, contre la PAGE : le jeton PART si la page n'imprime qu'une puce — et prend la place du
   marqueur `- ` là où l'extraction l'a perdu (`0 Texte` → `- Texte`) —, il RESTE si la page
   l'imprime (une liste réellement numérotée ne mord d'ailleurs pas : ses jetons diffèrent, et un
   jeton de ponctuation OUVRANTE — `Pi`/`Ps` : `«`, `“`, `‹`, `(`, `[`… — ouvre une citation, pas un
-  item). COUVERTURE : l'item ISOLÉ et la puce INTERNE à une ligne (colonnes effondrées) restent
-  invisibles à la garde ; ils se tranchent à la page, pas au stock.
+  item ; ni l'article anglais devant un nom, ni `5 PX`). COUVERTURE : l'item ISOLÉ et la puce INTERNE à une ligne (colonnes effondrées) restent
+  invisibles à la garde ; ils se tranchent à la page.
   **La réparation** : `node scripts/raw/reparer-puces.mjs <clé>`, puis `--apply`. Dans un livre où la garde voit le
   jeton, elle répare toutes ses lignes, items isolés et titres (`#### 0 **Titre**`) compris, sans bouger un numéro de
   ligne. Un autre jeton que `0` se juge d'abord à la page, puis se nomme (`--jeton M`). L'item isolé d'un livre sans
   site passe par `corriger-livre.mjs` (§ 7). Une adresse dont le passage perd une puce est dite `PERDUE` par
   `reparer-adresses` : son empreinte se recalcule par une migration datée
   (`scripts/migrations/2026-12-23-7590-empreintes-sans-puce.mjs`).
-  `npx tsx scripts/guards/lib/regenStock.mts scripts/raw/check-source-puces.mjs` régénère le stock après une correction.
 - `node scripts/raw/check-renvois.mjs` (#1393) — les renvois « page N » du texte, résolus en ADRESSE
   par `src/data/schemas/source/renvoi.ts` (niveaux `table`, `section-adjacente`, `section-englobante` — aucun
-  titre dans la clause, un seul titre du folio la CONTIENT, plusieurs → `ambigu` —, `section-phrase`, `page`,
+  titre dans la clause, un seul titre du folio la CONTIENT —, `section-phrase`, `page`,
   `externe` — le texte nomme un AUTRE livre du registre, la page est `{ book: <livre visé>, page }` de l'édition
   VO, sans cible ; ses titres et sigles se déclarent au champ `titresCites` de l'entrée du livre visé dans
   `src/data/books.json`, relevés au corpus, un titre ne désignant qu'un livre),
   pour tout livre extrait dont la `langue` a ses motifs (`MOTIFS_DE_RENVOI`, construits par comptage
-  du corpus — une langue neuve se mesure avant de s'y ajouter). Stock nominatif décroissant
-  `scripts/raw/renvois-stock.json` : les renvois `ambigu` et `introuvable`, clé
-  `slug#occ :: p.N :: rang R` de la section porteuse. Une entrée part quand son renvoi se résout ;
-  `npx tsx scripts/guards/lib/regenStock.mts scripts/raw/check-renvois.mjs` régénère le stock, `--lot <#N>` requis pour toute entrée neuve.
+  du corpus — une langue neuve se mesure avant de s'y ajouter). Un renvoi que
+  rien ne départage vise la `page` que le livre imprime, ses candidats nommés ; un folio hors du livre, ou
+  « the book », vise le dernier ouvrage que la section a nommé. Le reste est `introuvable`, et refusé.
 - `node scripts/raw/check-ancres.mjs` (`npm run raw:check-ancres`) — les RENVOIS D'ANCRE des pages de
   l'Atlas : tout `](#un-titre)`, `](autre.md#un-titre)`, `](../coeur/autre.md#un-titre)` désigne une
   ancre EXISTANTE de la page visée. Refus DUR, aucun stock : l'ancre d'un titre se CALCULE

@@ -96,7 +96,7 @@ describe.each(COEURS)('un Talent à +5 compte au profil, au cœur %s', (coeur) =
       expect(polymorphOps(porteur(), { op: 'polymorph', creatures: [MODELE], remplace: ['force', 'endurance'] }, undefined, avecModeles).filter((o) => o.op === 'charMod')).toEqual([{ op: 'charMod', characteristic: 'force', mod: 20 }]);
     });
 
-    it('une perte permanente s’arrête à 0 au profil (MSRC 16 l.94-103)', () => {
+    it('une perte permanente s’arrête à 0 au profil (MSRC 16 l.88-97)', () => {
       const c = porteur();
       applyOps(c, [{ op: 'charDamage', characteristic: 'force', amount: 28 }], { idNeuf: idsDeTest, auteurId: null, catalogue: cat });
       expect(caracDeProfil(c, 'force', cat)).toBe(2);

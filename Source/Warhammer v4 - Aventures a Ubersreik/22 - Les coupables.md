@@ -74,10 +74,10 @@ Si les Personnages refusent obstinément d'affronter les voyous, certains vont m
 
 Mis à part Rolf, ces voyous d'Ubersreik ont des apparences plutôt typiques du Vobergland, c'est à dire de longs cheveux bruns et d'impressionnantes moustaches en guidon. Ils portent tous des armes à une main et de solides cuirs usés. Une fois qu'ils ont perdu collectivement la moitié de leurs Blessures ou plus, ils se retirent, crachant des jurons et promettant de se venger. Lorbeer ne se bat pas, mais si elle est attaquée, elle se défend (utilisez le même profil ; elle est robuste et très agressive pour sa petite taille). Il est important que Rolf et Lorbeer survivent à cette rencontre.
 
-| VOYOUS |    |    |    |    |    |    |    |    |                   |    |    |  |
-|--------|----|----|----|----|----|----|----|----|-------------------|----|----|--|
-| M      | CC | CT | F  | E  | I  |    |    |    | Ag Dex Int FM Soc |    | B  |  |
-| 4      | 35 | 30 | 40 | 30 | 35 | 30 | 30 | 30 | 30                | 30 | 13 |  |
+| VOYOUS |    |    |    |    |    |    |    |    |                   |    |    |
+|--------|----|----|----|----|----|----|----|----|-------------------|----|----|
+| M      | CC | CT | F  | E  | I  |    |    |    | Ag Dex Int FM Soc |    | B  |
+| 4      | 35 | 30 | 40 | 30 | 35 | 30 | 30 | 30 | 30                | 30 | 13 |
 
 **Compétences :** Calme 40, Corps à corps (Base) 45 **Traits :** Arme +8, Armure (1), Préjugés (Étrangers)
 
@@ -382,10 +382,10 @@ Si Max est capturé, il s'effondre en sanglots en s'apitoyant sur son sort. Il p
 
 Max est un ivrogne et une épave de brigand, qui n'écoutera personne sur l'erreur qu'il commet. De taille moyenne et peu corpulent, il arbore de hautes pommettes. Ses cheveux noirs tombent sur ses yeux en mèches désordonnées. Il porte un uniforme militaire de bonne facture sous sa cape, mais usé par le temps. Ses bottes ne sont pas à sa pointure et son bicorne est juste pathétique.
 
-|   | MAX DRENSLER |    |    |    |    |   |                   |   |    |    |    |  |
-|---|--------------|----|----|----|----|---|-------------------|---|----|----|----|--|
-|   | M CC CT      |    | F  | E  | I  |   | Ag Dex Int FM Soc |   |    |    | B  |  |
-| 4 | 8            | 15 | 42 | 45 | 47 | 3 | 35                | 7 | 42 | 40 | 16 |  |
+|   | MAX DRENSLER |    |    |    |    |   |                   |   |    |    |    |
+|---|--------------|----|----|----|----|---|-------------------|---|----|----|----|
+|   | M CC CT      |    | F  | E  | I  |   | Ag Dex Int FM Soc |   |    |    | B  |
+| 4 | 8            | 15 | 42 | 45 | 47 | 3 | 35                | 7 | 42 | 40 | 16 |
 
 **Compétences :** À Distance (Pistolet) 25, Corps à corps (Base) 18, Chevaucher 23.
 

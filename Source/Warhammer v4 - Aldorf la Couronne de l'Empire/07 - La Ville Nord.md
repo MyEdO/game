@@ -384,9 +384,9 @@ Lorsque les Collèges de Magie furent construits, la Reine de la Laurelorn émit
 
 Melinda dort dans une ruelle de Turmgarten, sous un abri de branches d'orme. Elle est étonnamment lucide lorsqu'on la rencontre près du Mur du Souvenir, où elle se nourrit de restes de pique-niques et converse avec de minuscules farfadets lumineux. Melinda a presque oublié sa mission d'origine ; néanmoins, elle a récemment découvert une nouvelle clairière de Lornalim, des arbres magiques, alors qu'elle suivait des sorciers d'Ambre dans les collines au sud d'Altdorf. La Reine de la Laurelorn, reconnaissante, a envoyé un détachement d'elfes dans les Collines d'Ambre et, depuis, leur camp envoie de temps à autre quelqu'un pour s'assurer du bien-être de Melinda.
 
-|  | MELINDA GRISMÉANDRE - SORCIERS ELFE (BRONZE 2) |  |  |  |
-|--|------------------------------------------------|--|--|--|
-|--|------------------------------------------------|--|--|--|
+| MELINDA GRISMÉANDRE - SORCIERS ELFE (BRONZE 2) |
+|------------------------------------------------|
+|------------------------------------------------|
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
@@ -1172,9 +1172,8 @@ Pivoine Piedfoin tient un petit étal d'herbes et d'épices au marché local. El
 
 Malgré son étalage modeste, Pivoine possède une propriété décente au cœur de Haffenstadt et y reçoit régulièrement une ribambelle éclectique d'amis. Elle organise même des récitals de musique et autres soirées mondaines sophistiquées. Elle fait en sorte de s'attirer plus particulièrement les faveurs du bourgmestre Carde et de ses amis de la Loge. Pivoine est connue pour l'attitude excessivement formelle qu'elle adopte au cours de ses réceptions, le genre de bienséance démesurée que les halflings considèrent comme une caractéristique humaine fort ennuyeuse. En réalité, Pivoine Piedfoin est à la solde de la Chambre noire. Elle est toujours à l'affût du moindre potin susceptible d'intéresser les espions impériaux. Les soirées mondaines qu'elle organise servent à ces fins, et elle livre ses rapports via des colis d'épices adressés à Siegfried Waltz, à la cathédrale de Sigmar.
 
-| PIVOINE PIEDFOIN - ESPION (ARGENT 3) |  |  |
-|--------------------------------------|--|--|
-|                                      |  |  |
+| PIVOINE PIEDFOIN - ESPION (ARGENT 3) |
+|--------------------------------------|
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|

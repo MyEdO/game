@@ -47,10 +47,10 @@ Les animaux chevauchés qui ne possèdent pas le Trait Dressé (Guerre) sont bie
 
 La cible des attaques d'une monture dépend des Traits de créature possédés par la bête. Nous conseillons au MJ de se montrer généreux quand il décide vers où la monture d'un Personnage dirige ses attaques, mais un accident est toujours possible.
 
-|                                     | Avec Trait Nerveux                                                                                                                                   | Sans Trait Nerveux                                      |  |  |
-|-------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------|--|--|
-| Avec<br>Trait<br>Dressé<br>(Guerre) | Attaque les ennemis selon<br>les désirs du cavalier et<br>ignore Nerveux en ce qui<br>concerne les bruits forts.                                     | Attaque les ennemis<br>selon les désirs du<br>cavalier. |  |  |
-| Sans<br>Trait<br>Dressé<br>(Guerre) | Attaque les ennemis selon<br>les désirs du MJ et a<br>tendance à ne pas attaquer<br>les ennemis qui n'ont pas<br>attaqué la monture les<br>premiers. | Attaque les ennemis<br>selon les désirs du<br>MJ.       |  |  |
+|                                     | Avec Trait Nerveux                                                                                                                                   | Sans Trait Nerveux                                      |
+|-------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------|
+| Avec<br>Trait<br>Dressé<br>(Guerre) | Attaque les ennemis selon<br>les désirs du cavalier et<br>ignore Nerveux en ce qui<br>concerne les bruits forts.                                     | Attaque les ennemis<br>selon les désirs du<br>cavalier. |
+| Sans<br>Trait<br>Dressé<br>(Guerre) | Attaque les ennemis selon<br>les désirs du MJ et a<br>tendance à ne pas attaquer<br>les ennemis qui n'ont pas<br>attaqué la monture les<br>premiers. | Attaque les ennemis<br>selon les désirs du<br>MJ.       |
 
 **Les montures et les Avantages**
 
@@ -176,10 +176,10 @@ Il est d'ailleurs déjà difficile de déterminer le sexe d'un demigriffon et pl
 
 Le demigriffon décrit en page 318 de **WFJDR** est un jeune spécimen. Une créature qui a passé un certain temps à servir de monture et a connu les réalités de la guerre possède le profil suivant :
 
-| MONTURE DEMIGRIFFON |    |    |    |    |    |    |     |     |        |    |    |  |
-|-------------------------|----|----|----|----|----|----|-----|-----|--------|----|----|--|
-| M                       | CC | CT | F  | E  | I  | Ag | Dex | Int | FM Soc |    | B  |  |
-| 7                       | 55 | –  | 55 | 45 | 40 | 55 | –   | 15  | 45     | 15 | 34 |  |
+| MONTURE DEMIGRIFFON |    |    |    |    |    |    |     |     |        |    |    |
+|-------------------------|----|----|----|----|----|----|-----|-----|--------|----|----|
+| M                       | CC | CT | F  | E  | I  | Ag | Dex | Int | FM Soc |    | B  |
+| 7                       | 55 | –  | 55 | 45 | 40 | 55 | –   | 15  | 45     | 15 | 34 |
 
 **Traits :** Armure (Pattes arrières 1, Tête, Corps et Pattes avant 3), Belliqueux, Bestial, Dressé (Cavalerie de choc, Dompté, Guerre, Monture), Foulée, Taille (Grande), Vision nocturne
 
@@ -288,10 +288,10 @@ Prenez en compte les circonstances dans lesquelles les aventuriers ont embauché
 
 **Possessions :** bourse, casque, dague, épée, hallebarde ou arbalète avec 10 carreaux, plastron, uniforme, vêtement
 
-|   | GUIDE LOCAL – ARGENT 1 |    |    |    |    |    |     |     |        |    |    |  |  |
-|---|------------------------|----|----|----|----|----|-----|-----|--------|----|----|--|--|
-| M | CC                     | CT | F  | E  | I  | Ag | Dex | Int | FM Soc |    | B  |  |  |
-| 4 | 31                     | 41 | 31 | 41 | 46 | 46 | 31  | 36  | 31     | 31 | 14 |  |  |
+|   | GUIDE LOCAL – ARGENT 1 |    |    |    |    |    |     |     |        |    |    |
+|---|------------------------|----|----|----|----|----|-----|-----|--------|----|----|
+| M | CC                     | CT | F  | E  | I  | Ag | Dex | Int | FM Soc |    | B  |
+| 4 | 31                     | 41 | 31 | 41 | 46 | 46 | 31  | 36  | 31     | 31 | 14 |
 
 **Compétences :** Athlétisme 51, Calme 34, Charme 36, Chevaucher (Cheval) 51, Corps à Corps (Base) 46, Discrétion (Rurale) 51, Emprise sur les animaux 41, Escalade 41, Évaluation 39, Marchandage 34, Orientation 51, Perception 56, Pistage 51, Projectiles (Arc) 46, Ragot 41, Résistance 51, Savoir (Région) 46, Soin aux animaux 41, Survie en extérieur 46
 
@@ -302,10 +302,10 @@ Prenez en compte les circonstances dans lesquelles les aventuriers ont embauché
 **Possessions :** arc et 10 flèches, besace contenant une boîte à amadou et une couverture, bourse, cape, carte, chemise de mailles, cheval de selle avec selle et harnais, dague, épée, fontes de selle avec 2 semaines de vivres, vêtement
 
 <span id="page-116-0" data-folio="114"></span>
-|   | JURISTE – ARGENT 3 |    |    |    |    |    |     |     |    |        |    |  |  |
-|---|--------------------|----|----|----|----|----|-----|-----|----|--------|----|--|--|
-| M | CC                 | CT | F  | E  | I  | Ag | Dex | Int |    | FM Soc | B  |  |  |
-| 4 | 31                 | 31 | 31 | 36 | 41 | 31 | 41  | 46  | 36 | 36     | 12 |  |  |
+|   | JURISTE – ARGENT 3 |    |    |    |    |    |     |     |    |        |    |
+|---|--------------------|----|----|----|----|----|-----|-----|----|--------|----|
+| M | CC                 | CT | F  | E  | I  | Ag | Dex | Int |    | FM Soc | B  |
+| 4 | 31                 | 31 | 31 | 36 | 41 | 31 | 41  | 46  | 36 | 36     | 12 |
 
 **Compétences :** Calme 39, Charme 46, Corps à Corps (Base) 34, Évaluation 51, Intuition 46, Langue (Classique 56, Guilde 51), Marchandage 49, Perception 51, Ragot 46, Recherche 56, Résistance 46, Résistance à l'alcool 46, Savoir (Loi 56, Théologie 56), Signes secrets (Guilde) 49, Subornation 41
 
@@ -315,10 +315,10 @@ Prenez en compte les circonstances dans lesquelles les aventuriers ont embauché
 
 **Possessions :** besace contenant un nécessaire d'écriture et 5 feuilles de parchemin, bourse, dague, livre (loi), licence de guilde, loupe, robes de cour, vêtement
 
-|   | DOCTEUR EN MÉDECINE – ARGENT 5 |    |    |    |    |    |     |     |        |    |    |  |  |
-|---|--------------------------------|----|----|----|----|----|-----|-----|--------|----|----|--|--|
-| M | CC                             | CT | F  | E  | I  | Ag | Dex | Int | FM Soc |    | B  |  |  |
-| 4 | 31                             | 31 | 31 | 31 | 31 | 36 | 41  | 41  | 46     | 36 | 13 |  |  |
+|   | DOCTEUR EN MÉDECINE – ARGENT 5 |    |    |    |    |    |     |     |        |    |    |
+|---|--------------------------------|----|----|----|----|----|-----|-----|--------|----|----|
+| M | CC                             | CT | F  | E  | I  | Ag | Dex | Int | FM Soc |    | B  |
+| 4 | 31                             | 31 | 31 | 31 | 31 | 36 | 41  | 41  | 46     | 36 | 13 |
 
 **Compétences :** Calme 59, Charme 46, Conduite d'attelage 46, Corps à Corps (Base) 36, Escamotage 51, Évaluation 44, Guérison 51, Langue (Guilde) 46, Marchandage 44, Métier (Barbier) 46, Perception 41, Ragot 46, Résistance 41, Savoir (Anatomie 46, Remèdes 46), Subornation 46
 
@@ -341,10 +341,10 @@ Prenez en compte les circonstances dans lesquelles les aventuriers ont embauché
 
 **Possessions :** besace contenant une flasque de liqueur, bourse, cape, chapeau de porteur, dague, épée, gants de cuir, justaucorps de cuir, licence de guilde, pipe et tabac, vêtement
 
-| SCRIBE – ARGENT 2 |    |    |    |    |    |    |     |     |        |    |    |  |
-|-------------------|----|----|----|----|----|----|-----|-----|--------|----|----|--|
-| M                 | CC | CT | F  | E  | I  | Ag | Dex | Int | FM Soc |    | B  |  |
-| 4                 | 31 | 31 | 31 | 41 | 31 | 31 | 36  | 46  | 41     | 36 | 15 |  |
+| SCRIBE – ARGENT 2 |    |    |    |    |    |    |     |     |        |    |    |
+|-------------------|----|----|----|----|----|----|-----|-----|--------|----|----|
+| M                 | CC | CT | F  | E  | I  | Ag | Dex | Int | FM Soc |    | B  |
+| 4                 | 31 | 31 | 31 | 41 | 31 | 31 | 36  | 46  | 41     | 36 | 15 |
 
 **Compétences :** Art (Écriture) 41, Calme 44, Charme 41, Corps à Corps (Base) 36, Divertissement (Narration) 46, Évaluation 49, Intuition 36, Langue (Au choix 51, Classique 56), Marchandage 49, Métier (Scribe) 41, Pari 56, Perception 36, Ragot 46, Recherche 56, Résistance à l'alcool 51, Savoir (Histoire 56, Loi 51), Soin aux animaux 51
 
@@ -369,10 +369,10 @@ Les mercenaires sont différents les uns des autres en termes de capacités. Fai
 | 86-95            | Le mercenaire a passé beaucoup de temps en mer. Appliquez la variante Vieux loup de mer.                                                                                                                  |
 | 96-00            | Le mercenaire a peu d'expérience, mais beaucoup de potentiel. Appliquez la variante Diamant brut.                                                                                                         |
 
-| VÉTÉRAN DES AVENTURES |    |    |    |    |     |    |     |     |        |   |   |  |
-|-----------------------|----|----|----|----|-----|----|-----|-----|--------|---|---|--|
-| M                     | CC | CT | F  | E  | I   | Ag | Dex | Int | FM Soc |   | B |  |
-| –                     | +5 | –  | +5 | +5 | +10 | –  | –   | –   | –      | – | – |  |
+| VÉTÉRAN DES AVENTURES |    |    |    |    |     |    |     |     |        |   |   |
+|-----------------------|----|----|----|----|-----|----|-----|-----|--------|---|---|
+| M                     | CC | CT | F  | E  | I   | Ag | Dex | Int | FM Soc |   | B |
+| –                     | +5 | –  | +5 | +5 | +10 | –  | –   | –   | –      | – | – |
 
 **Compétences :** Calme +10, Corps à Corps (Arme d'hast ou Base) +10, Esquive +10
 
@@ -380,10 +380,10 @@ Les mercenaires sont différents les uns des autres en termes de capacités. Fai
 
 **Possessions :** arme simple ou lance, armure de cuir, bouclier
 
-|   | VOYOU REPENTI |    |   |   |   |     |     |     |   |        |   |  |
-|---|---------------|----|---|---|---|-----|-----|-----|---|--------|---|--|
-| M | CC            | CT | F | E | I | Ag  | Dex | Int |   | FM Soc | B |  |
-| – | +5            | –  | – | – | – | +10 | +10 | –   | – | +5     | – |  |
+|   | VOYOU REPENTI |    |   |   |   |     |     |     |   |        |   |
+|---|---------------|----|---|---|---|-----|-----|-----|---|--------|---|
+| M | CC            | CT | F | E | I | Ag  | Dex | Int |   | FM Soc | B |
+| – | +5            | –  | – | – | – | +10 | +10 | –   | – | +5     | – |
 
 **Compétences :** Discrétion (Urbaine) +10, Escamotage +10, Perception +10
 
@@ -391,10 +391,10 @@ Les mercenaires sont différents les uns des autres en termes de capacités. Fai
 
 **Possessions :** 10 mètres de corde, jeu de crochets à serrure, masque
 
-|    | INFIRME |     |    |    |     |     |     |     |   |        |   |  |
-|----|---------|-----|----|----|-----|-----|-----|-----|---|--------|---|--|
-| M  | CC      | CT  | F  | E  | I   | Ag  | Dex | Int |   | FM Soc | B |  |
-| –1 | –10     | –10 | –5 | –5 | –10 | –10 | –10 | –   | – | –      | – |  |
+|    | INFIRME |     |    |    |     |     |     |     |   |        |   |
+|----|---------|-----|----|----|-----|-----|-----|-----|---|--------|---|
+| M  | CC      | CT  | F  | E  | I   | Ag  | Dex | Int |   | FM Soc | B |
+| –1 | –10     | –10 | –5 | –5 | –10 | –10 | –10 | –   | – | –      | – |
 
 **Compétences :** réduisez toutes les Compétences de 10
 

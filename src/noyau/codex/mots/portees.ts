@@ -31,7 +31,7 @@ export const plancher = (o: { min?: number }): string | undefined => (o.min != n
 /** Libellé du plafond de la valeur obtenue ; undefined sans plafond. VDM 11 l.418 */
 export const plafond = (o: { max?: number }): string | undefined => (o.max != null ? t('codex.plafond', { max: o.max }) : undefined);
 
-/** L'échéance d'un effet qui dure `n` Pénitences encore. LDB 40 l.81, l.85-86 */
+/** L'échéance d'un effet qui dure `n` Pénitences encore. LDB 40 l.78, l.82-83 */
 export const jusquAuxPenitences = (n: number): string => t(n > 1 ? 'codex.jusquAuxPenitences' : 'codex.jusquALaPenitence', { n });
 
 /** Fragment « pendant <durée propre> » d'une op qui en porte une (`dureePropre`), ou l'échéance de ses Pénitences. */

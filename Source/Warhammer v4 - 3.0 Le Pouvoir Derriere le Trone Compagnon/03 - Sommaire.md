@@ -36,7 +36,6 @@
 | Organisation 33                                                                          | En haut, en bas 87                                            |
 | Symbole 33                                                                               | La Maison 87                                                  |
 | Méthodes 33                                                                              |                                                               |
-|                                                                                          |                                                               |
 |                                                                                          | Dans les égouts 90                                            |
 | L'ennemi de mon ennemi 34                                                                | Tavelli s'est échappé 90                                      |
 | Cultistes du Spectre de Jade 34                                                          | Tavelli est mort 90                                           |

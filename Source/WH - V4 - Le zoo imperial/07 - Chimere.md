@@ -37,9 +37,9 @@ Notre séjour en Bretonnie s'achevant, notre groupe se préparait à revenir dan
 
 #### LA BÊTE DE L'OBLAST
 
-| M | CC CT |    | F  | E  | I  | Ag | Dex | Int |    | FM Soc | B  |  |  |  |
-|---|-------|----|----|----|----|----|-----|-----|----|--------|----|--|--|--|
-| 6 | 75    | 63 | 71 | 65 | 42 | 38 | -   | 32  | 40 | -      | 92 |  |  |  |
+| M | CC CT |    | F  | E  | I  | Ag | Dex | Int |    | FM Soc | B  |
+|---|-------|----|----|----|----|----|-----|-----|----|--------|----|
+| 6 | 75    | 63 | 71 | 65 | 42 | 38 | -   | 32  | 40 | -      | 92 |
 
 **Compétences :** Corps à corps (Griffes incurvées) 95, Pistage 62 (bonus de +4 DR grâce au Trait Pisteur)
 

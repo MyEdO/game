@@ -5,7 +5,8 @@
     "label": "Feu",
     "source": {
       "book": "livre-de-base",
-      "page": 341
+      "page": 341,
+      "note": "LDB 85 l.326"
     },
     "bypass": "all",
     "etat": "en-flammes",
@@ -35,7 +36,8 @@
     "label": "Froid",
     "source": {
       "book": "livre-de-base",
-      "page": 341
+      "page": 341,
+      "note": "LDB 85 l.324"
     },
     "etat": "sonne",
     "trancheDeBlessures": 5,
@@ -82,7 +84,8 @@
     "label": "Corrosif",
     "source": {
       "book": "livre-de-base",
-      "page": 341
+      "page": 341,
+      "note": "LDB 85 l.325"
     },
     "endommageLEquipement": true,
     "rendu": {
@@ -95,7 +98,8 @@
     "label": "Électrique",
     "source": {
       "book": "livre-de-base",
-      "page": 341
+      "page": 341,
+      "note": "LDB 85 l.327"
     },
     "bypass": "all",
     "etat": "sonne",
@@ -125,7 +129,8 @@
     "label": "Poison",
     "source": {
       "book": "livre-de-base",
-      "page": 341
+      "page": 341,
+      "note": "LDB 85 l.328"
     },
     "bypass": "all",
     "etat": "empoisonne",
@@ -155,7 +160,8 @@
     "label": "Fumée",
     "source": {
       "book": "livre-de-base",
-      "page": 341
+      "page": 341,
+      "note": "LDB 85 l.329"
     },
     "fumee": true,
     "rendu": {
@@ -181,7 +187,8 @@
     "label": "Corrosion et Poison",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 78
+      "page": 78,
+      "note": "EDOC 13 l.237"
     },
     "types": [
       {
@@ -280,7 +287,8 @@
     "label": "Vomi d’ivrogne",
     "source": {
       "book": "livre-de-base",
-      "page": 320
+      "page": 320,
+      "note": "LDB 79 l.87"
     },
     "rendu": {
       "id": "vomissement"

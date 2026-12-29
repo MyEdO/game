@@ -22,7 +22,7 @@ export interface ScheduledRespawn {
   source?: EffectSource;
 }
 /** L'événement de port `id` de l'escale à `placeId`, sous la permission `relache` de faire relâche à terre.
- *  MDG 15 l.129, l.245 */
+ *  MDG 15 l.128, l.244 */
 export interface EvenementDePort { id: string; placeId: IdDeLieu; relache: boolean }
 /** Une naissance à venir : la mère et le père, leur id et leur nom au jour de la conception. LDB 43 l.50 */
 export interface NaissanceAVenir { mere: Enfant['avec']; pere: Enfant['avec'] }
@@ -40,7 +40,7 @@ export interface ScheduledEffect {
   /** Son lanceur et sa cible, dont le départ le perd, comme un combat ; tenus au repos jusqu'à l'échéance
    *  (`Combatant.soinJusqua`), ou le seul lanceur `de` d'une prière, `engagee` dès que finit le tour où il l'a commencée. LDB 43 l.20, l.97 */
   interruptible?: { entre: string[]; priere?: { de: string; engagee: boolean } };
-  /** L'événement de port tiré à l'accostage, qui survient à son heure. MDG 15 l.129 */
+  /** L'événement de port tiré à l'accostage, qui survient à son heure. MDG 15 l.128 */
   evenementDePort?: EvenementDePort;
   /** La naissance à son terme, éteinte si la mère n'y vit plus (`noyau/enfants.ts`). LDB 43 l.50 */
   naissance?: NaissanceAVenir;

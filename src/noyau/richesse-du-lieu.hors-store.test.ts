@@ -39,7 +39,7 @@ describe('Richesse du lieu (MSRC 13 l.52-60)', () => {
     expect(new Set(offres).size).toBe(5);
   });
 
-  it('un lieu à port tient sa Richesse de son port, que lisent le marché et le commerce maritime (MDG 15 l.325, l.378)', () => {
+  it('un lieu à port tient sa Richesse de son port, que lisent le marché et le commerce maritime (MDG 15 l.324, l.377)', () => {
     const place = lieu({ port: PORT, market: MARCHE });
     const market = marcheAuLieu(place)!;
     expect([richesseEcrite(place), market.richesse, availabilityPct(market)]).toEqual([5, 5, 70]);

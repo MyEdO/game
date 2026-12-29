@@ -143,9 +143,9 @@ Si les Personnages posent des questions aux locaux à son sujet, ils apprennent 
 
 La cloche de plongée est une capsule de métal dotée de trois hublots en verre. Une trappe permet d'accéder à l'eau et l'air est stocké dans des tonneaux lestés. Un robinet permet aux occupants de contrôler le flux d'air et d'en gérer la pression.
 
-| Embarcation       | Équipage | BE | B  | Profondeur | Traits           |  |
-|-------------------|----------|----|----|------------|------------------|--|
-| Cloche de plongée | 4        | 6  | 35 | 112,5 m    | Expérimental (5) |  |
+| Embarcation       | Équipage | BE | B  | Profondeur | Traits           |
+|-------------------|----------|----|----|------------|------------------|
+| Cloche de plongée | 4        | 6  | 35 | 112,5 m    | Expérimental (5) |
 
 **Expérimental :** pour chaque heure d'utilisation, un Test de **Métier (Ingénierie) Intermédiaire (+0)** est requis. En cas d'échec, pour chaque double obtenu, quelque chose se casse. Quelque chose peut se casser un nombre de fois égal à l'Indice du Trait avant que l'embarcation cesse de fonctionner.
 

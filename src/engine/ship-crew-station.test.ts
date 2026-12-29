@@ -5,7 +5,7 @@
  *
  * Contrats POSITIFS, mesurés sur les rangées RÉELLES de `critiques-de-coque.json`
  * (aucune fixture de `crewHit` écrite ici — une rangée qui change de cible doit rougir) :
- *  1. `bancs-fracasses` (MDG 13 l.756 « Si un Personnage se trouve aux avirons ») : le PNJ ET le héros
+ *  1. `bancs-fracasses` (MDG 13 l.754 « Si un Personnage se trouve aux avirons ») : le PNJ ET le héros
  *     ÉPINGLÉS aux avirons sont visés ; le cuisinier qui POSSÈDE la compétence Ramer mais se tient sur
  *     le pont ne l'est pas — le livre demande qui s'y TROUVE, pas qui sait y servir ;
  *  2. `gouvernail-fluvial` (MSRC 07 l.86 « les échardes infligent +5 Dégâts au timonier », SINGULIER) :
@@ -14,7 +14,7 @@
  *  3. `superstructure-fluvial` (MSRC 07 l.94 « Si le bateau dispose d'une cale ») : sur une coque sans
  *     le Trait naval `cale`, la station est FERMÉE et personne n'est touché ; sur la barge qui le
  *     porte, seuls les occupants de la cale le sont ;
- *  4. le REPLI sans exposé (MDG 13 l.584 « le coup touche la Coque » ; MSRC 07 l.70) est AUTHORÉ par le jeu de
+ *  4. le REPLI sans exposé (MDG 13 l.582 « le coup touche la Coque » ; MSRC 07 l.70) est AUTHORÉ par le jeu de
  *     tables ; `noyau/naval-critical.test.ts` le joue.
  */
 import { elanFixe } from './elan.testkit';
@@ -53,7 +53,7 @@ const victimes = (hull: Combatant, crew: Combatant[], loc: string, min: number |
   applyCrewHit(hull, crew, rangee(table, loc, min).crewHit!, undefined);
 
 describe('coup à l’équipage — la STATION est ÉPINGLÉE, jamais déduite (#1657 B3-2b-a)', () => {
-  it('1. « Bancs fracassés » (MDG 13 l.756) vise qui se TROUVE aux avirons — pas qui SAIT ramer', () => {
+  it('1. « Bancs fracassés » (MDG 13 l.754) vise qui se TROUVE aux avirons — pas qui SAIT ramer', () => {
     const rameurPnj = marin('rameur-pnj', { station: 'avirons' });
     const rameurHeros = marin('rameur-heros', { kind: 'heros', station: 'avirons' } as Partial<Combatant>);
     // Le cuisinier POSSÈDE Ramer 70 (une inférence par compétence le désignerait) et se tient sur le pont.
@@ -95,7 +95,7 @@ describe('coup à l’équipage — la STATION est ÉPINGLÉE, jamais déduite (
 
   it('3bis. une station est ouverte à bord du véhicule qui la déclare, ou dont un Trait naval la donne', () => {
     const gatees = stations.filter((s) => s.requiresTrait).map((s) => `${s.id} ⇐ ${s.requiresTrait!.id}`);
-    expect(gatees, 'MSRC 07 l.94, MDG 12 l.301').toEqual(expect.arrayContaining(['nid-de-pie ⇐ nid-de-pie', 'cale ⇐ cale']));
+    expect(gatees, 'MSRC 07 l.94, MDG 12 l.299').toEqual(expect.arrayContaining(['nid-de-pie ⇐ nid-de-pie', 'cale ⇐ cale']));
     const ouvertes = (id: string) => stations.filter((s) => stationOuverte(id, hullNavalTraits(coque(id)), s.id)).map((s) => s.id);
     expect(ouvertes('barque-fluviale'), 'à rames, sans voile ni cale').toEqual(['pont', 'avirons']);
     expect(ouvertes('cogue'), 'à voile, sans rames').not.toContain('avirons');
@@ -106,7 +106,7 @@ describe('coup à l’équipage — la STATION est ÉPINGLÉE, jamais déduite (
 
   it('4. aucun marin exposé : chaque table authore la Localisation où le coup retombe', () => {
     const parDefaut = (table: string) => entreeDe('tablesDeCoque', table, catalogueDuProcessus())?.parDefaut?.id;
-    expect(parDefaut('navire'), 'MDG 13 l.584 : « le coup touche la Coque »').toBe('coque');
+    expect(parDefaut('navire'), 'MDG 13 l.582 : « le coup touche la Coque »').toBe('coque');
     expect(parDefaut('navire-fluvial'), 'MSRC 07 l.70 arbitré en donnée (règle 7)').toBe('coque');
   });
 
@@ -119,8 +119,8 @@ describe('coup à l’équipage — la STATION est ÉPINGLÉE, jamais déduite (
   });
 
   it('6. cible MIXTE (ouverte + fermée) : la station ouverte touche, la fermée est NOMMÉE — jamais tout ou rien', () => {
-    // MDG 13 l.680 : une même épreuve vise le gréement ET le nid-de-pie. Sur une coque sans nid-de-pie
-    // (amélioration payante, MDG 12 l.301), la moitié fermée ne doit ni tout annuler ni se taire.
+    // MDG 13 l.678 : une même épreuve vise le gréement ET le nid-de-pie. Sur une coque sans nid-de-pie
+    // (amélioration payante, MDG 12 l.299), la moitié fermée ne doit ni tout annuler ni se taire.
     const enHaut = marin('vigie', { station: 'nid-de-pie' });
     const surLePont = marin('matelot', { station: 'pont' });
     const hit = { crewTarget: { stations: ['nid-de-pie', 'pont'] }, ops: [] } as unknown as Parameters<typeof applyCrewHit>[2];

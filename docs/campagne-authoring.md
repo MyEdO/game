@@ -85,7 +85,7 @@ persistance — chaque combat spawn une coque fraîche.
 - Une route dont la voie joue la procédure `mer` REQUIERT un `seaHeading` explicite d'auteur — aucun défaut silencieux :
   `buildSeaPlan` jette si absent (#416). L'éditeur pose `'est'` (neutre) à l'activation du toggle
   « mer » ; à l'auteur de régler le vrai cap. Rappel RAW : la dominante de la Mer des Griffes souffle
-  DE l'OUEST (MDG 13 l.253) — poser `'ouest'` en cap plein donne un vent de face ~60 % des jours
+  DE l'OUEST (MDG 13 l.252) — poser `'ouest'` en cap plein donne un vent de face ~60 % des jours
   (pit #408, traversées interminables).
 - `when` (`Condition`) — PRATICABILITÉ du trajet, axe ARÊTE du gating narratif (anti-backtracking) :
   absent = toujours praticable ; faux = le trajet reste À L'ÉCRAN (le lieu déjà visité ne disparaît pas)
@@ -819,7 +819,7 @@ Une fiche de dossier de chapitre (`projets/jeu-de-role/dossiers/<ABBR>/<NN>.json
 
 ## 10sexies. Cible d'individu d'un Trait psy (`@id`, #3045)
 
-Un Trait psy ciblé vise un Groupe (id de `groups.json`) ou un individu (EDOC 11 l.648 ; LDB 21 l.75). Les
+Un Trait psy ciblé vise un Groupe (id de `groups.json`) ou un individu (EDOC 11 l.646 ; LDB 21 l.75). Les
 variantes que chaque type admet sont déclarées dans `psychology.json` (`targets`).
 
 - **Statbloc d'une entité de scène** : l'`arg` du Trait (source `ciblesPsy`) écrit l'individu `@` + id d'entité,
@@ -827,7 +827,7 @@ variantes que chaque type admet sont déclarées dans `psychology.json` (`target
   en donnée : les cas du livre sont tous des statblocs.
 - **Op psy** (`beginPsych`, `grantPsychTrait`) : la Cible est un Groupe, `"target": { "id": "nain" }`, dans tout
   document. Seul un Sort vise une personne que son lanceur désigne au lancement : `grantPsychTrait` y porte
-  `"envers": "personneChoisie"` à la place de la Cible (Colérique, VDM 10 l.327 ; `noyau/personneChoisie.ts`).
+  `"envers": "personneChoisie"` à la place de la Cible (Colérique, VDM 10 l.326 ; `noyau/personneChoisie.ts`).
   Lectures adoptées à titre révisable (#3045) : deux personnes sont amies
   quand elles sont du même camp ; un lanceur que personne ne pilote désigne, dans le camp de la cible, la
   personne la plus proche d'elle, et prend le plus haut palier offert ; sans personne, le Trait reste sans

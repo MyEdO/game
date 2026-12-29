@@ -42,16 +42,16 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * l'initiative, que je le subit, face a un adversaire ou face a ... une maladie ».
  *
  * Le Test que la rangée exige (MSRC 07 l.78 « Toute personne présente sur le pont doit faire un Test
- * d'Initiative ou subir +5 Dégâts, et gagner un État *Empêtré* » ; MDG 13 l.763) naît comme UNE
+ * d'Initiative ou subir +5 Dégâts, et gagner un État *Empêtré* » ; MDG 13 l.761) naît comme UNE
  * BANDE — une fenêtre, une rangée par siège — et c'est le socle qui décide de la surface, jamais
  * `applyCrewHit` avec le RNG du combat.
  */
 const get = () => banc.getState();
 const set: Banc['setState'] = (e) => banc.setState(e);
 
-/** Un canon du catalogue à tribord, servi par `servant`. MDG 13 l.763 */
+/** Un canon du catalogue à tribord, servi par `servant`. MDG 13 l.761 */
 const canonServi = (servant: string): ShipPoste => ({ ...hydratePoste({ engin: { id: 'canon-petit' } }, 'p1'), side: 'tribord', crewIds: [servant] });
-/** Équipements, puis « Canon détaché ». MDG 13 l.581, l.763 */
+/** Équipements, puis « Canon détaché ». MDG 13 l.579, l.761 */
 const CANON_DETACHE = { localisation: 70, critique: 3 };
 
 const seaMap: WorldMap = {
@@ -214,7 +214,7 @@ describe('#1657 B3-2 — voyage MARITIME : le coup à l’équipage s’applique
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, forcedEventId: 'bateau-endommage' } } } as never);
   }
 
-  it('« Coque dégradée » (MDG 13 l.730) : une fenêtre s’ouvre pour chacun de ceux du pont', () => {
+  it('« Coque dégradée » (MDG 13 l.728) : une fenêtre s’ouvre pour chacun de ceux du pont', () => {
     seedBattleRng(1);
     setDesFixes(true);
     mer(equipage());

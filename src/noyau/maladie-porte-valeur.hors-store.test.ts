@@ -8,9 +8,9 @@ import { enJours, auxDes, maladieAuxDes, tickDisease } from '../engine/maladie.t
  *
  * Ce que ce fichier tient, sur le CHEMIN RÉEL du joueur (`ouvrirLeRepos` → `fenetreValider('repos')`, les DEUX bâtisseurs
  * de la nuit, comme en jeu — jamais `deferredUpkeepSteps` appelé seul) :
- *  (i)   le Test de cycle du VER DE CARIE (MSRC 16 l.90 : « Test d'Endurance Accessible (+20) chaque
+ *  (i)   le Test de cycle du VER DE CARIE (MSRC 16 l.84 : « Test d'Endurance Accessible (+20) chaque
  *        jour ») est une ÉTAPE influençable dont la valeur est celle de la porte — Endurance NUE,
- *        États comptés (LDB 16 l.90) et passif du ver (MSRC 16 l.86) ;
+ *        États comptés (LDB 16 l.90) et passif du ver (MSRC 16 l.80) ;
  *  (ii)  le `dailyTest` de la PNEUMONIE (EDOC 08 l.104 : « Test de Résistance Intermédiaire (+0) »)
  *        teste la COMPÉTENCE Résistance, pas l'Endurance — la donnée le NOMME, la porte le calcule ;
  *  (iii) le sommeil MULTI-JOURS (`sleepParty` — clôture d'interlude, triche de recette) monte les MÊMES
@@ -87,7 +87,7 @@ beforeEach(() => {
 });
 
 describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE', () => {
-  it('ver de carie (MSRC 16 l.90) : étape influençable, cible = `testValue` d’ENDURANCE, États comptés', () => {
+  it('ver de carie (MSRC 16 l.84) : étape influençable, cible = `testValue` d’ENDURANCE, États comptés', () => {
     // J+7 : la cadence du ver (`afterDays: 7`) démarre — le Test tombe alors chaque jour.
     const h = rendMalade('h1', 'vers-de-carie', 8);
     poserLEtat(h, 'extenue', 2, catalogueDuProcessus()); // LDB 16 l.90
@@ -103,7 +103,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
     const r = rangee(tick!, 'h1');
     // Le témoin qui rend le test PROBANT : sans pénalité, base et valeur jetée seraient égales. Deux
     // sources pèsent ici, et la porte les compte TOUTES DEUX : les 2 États Exténué (LDB 16 l.90) et
-    // le passif du ver lui-même (MSRC 16 l.86).
+    // le passif du ver lui-même (MSRC 16 l.80).
     expect(jetee, 'États + passif du ver doivent séparer la nue de la valeur jetée').toBe(nue - 30);
     expect(r.base, 'base = Endurance NUE (l’Endurance est ce que le nœud NOMME)').toBe(nue);
     expect(r.target, 'cible = valeur de la porte + Accessible (+20)')

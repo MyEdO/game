@@ -194,7 +194,7 @@ export function applyCast(
   cloreLeLancement(l, suitesAvant);
 }
 
-/** Ce dont le plus fort de deux lanceurs donne la Durée d'un Sort uni. VDM 15 l.411 */
+/** Ce dont le plus fort de deux lanceurs donne la Durée d'un Sort uni. VDM 15 l.410 */
 const BONUS_DE_DUREE = { bonusOf: 'force-mentale' } as const;
 
 /** Ouvre le lancement : il consomme l'Action gratuite, la réserve de Focalisation et la surprise, puis arrête ses cibles, son DR et sa
@@ -229,7 +229,7 @@ function ouvrirLeLancement(
   const uni = partsDuSort(spell, cat).length > 0;
   const autre = autrePart(get(), caster, spell, cat);
   const targets = uni && !autre ? [] : ciblesDuSort({ get, caster, spell, ciblesDuLancer, jete, pose });
-  const parLaDuree = autre && valeurSansTirage(BONUS_DE_DUREE, autre, cat) > valeurSansTirage(BONUS_DE_DUREE, caster, cat) ? autre : caster; // VDM 15 l.411
+  const parLaDuree = autre && valeurSansTirage(BONUS_DE_DUREE, autre, cat) > valeurSansTirage(BONUS_DE_DUREE, caster, cat) ? autre : caster; // VDM 15 l.410
   const [ancre] = targets;
   const contactDe = (t: Combatant): ContactDuSort | undefined => reglages.contacts?.[t.id];
   const possibles = new Map(targets.map((t) => [t.id, objetsQueViseLeSort(get(), caster, t, spell, { issue: issueDeMarge(jete.sl), drDIncantation: jete.sl, drDOption })]));
@@ -286,7 +286,7 @@ function ouvrirLeLancement(
     /** Le Sort est lancé, et nul Contre-sort ne l'a défait. */
     porte: res.cast && !res.dispelled,
     renonce: pose === null,
-    /** La part que l'autre lanceur a lancée, ou celle-ci qui l'attend. VDM 15 l.407 */
+    /** La part que l'autre lanceur a lancée, ou celle-ci qui l'attend. VDM 15 l.406 */
     autre, partSeule: uni && !autre,
     isSort: !castInfoIsPrayer(spell) && !estUneRune(spell),
     zoneMod: (t: Combatant): number => modDeZoneContre(portee, t, cat),

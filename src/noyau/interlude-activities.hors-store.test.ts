@@ -316,7 +316,7 @@ describe('Activités d’interlude (LDB 23)', () => {
   });
 
   // Correction coordinateur (2b) : seam `onOwnTestFailed` du chemin JOUEUR HORS combat (Activité d'interlude).
-  it('Crampes abdominales : rater une Activité d’interlude → État Sonné (MSRC 16 l.152, cas RAW cardinal)', () => {
+  it('Crampes abdominales : rater une Activité d’interlude → État Sonné (MSRC 16 l.146, cas RAW cardinal)', () => {
     const h = hero();
     h.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
     const itl = banc.getState().interlude!;

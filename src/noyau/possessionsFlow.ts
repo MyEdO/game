@@ -84,7 +84,8 @@ export function inscrireLaPossession(get: Get, set: Set, p: PossessionInput): st
   set((s) => {
     const proprietaire = actorIn(s, p.ownerId);
     const coche = proprietaire && structuredClone(proprietaire);
-    const acteurs = coche && cocherLaDotation(coche, idDuCatalogue(full), etat.catalogue) ? ecrireActeur(s, p.ownerId, () => coche) : {};
+    const id = idDuCatalogue(full);
+    const acteurs = coche && id && cocherLaDotation(coche, { id }, etat.catalogue) ? ecrireActeur(s, p.ownerId, () => coche) : {};
     return { possessions: [...s.possessions, full], ...acteurs };
   });
   return uid;
@@ -408,7 +409,7 @@ export function detruireLaPossession(get: Get, set: Set, uid: string, source: So
 }
 
 /** Le navire de campagne `vessel` perdu : chaque lot de sa cale dit perdu sur sa coque sous `source`, puis le navire levé
- *  de l'état ; rend les faits de ces pertes. MDG 13 l.674 ; Lustria 87 l.35 ; #6877 */
+ *  de l'état ; rend les faits de ces pertes. MDG 13 l.672 ; Lustria 87 l.35 ; #6877 */
 export function perdreLeNavireDeCampagne(get: Get, set: Set, vessel: CampaignVessel, source: SourceDuFait | undefined): Applique {
   const cale = vessel.cargo ?? [];
   const cargaison = faitsDeCargaison(get(), vessel.uid, cale.filter((l) => l.enc > 0).map((l) => ({ cargoId: l.cargoId, enc: -l.enc })), 0, source);

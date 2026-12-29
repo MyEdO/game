@@ -9,7 +9,7 @@ import { jeuDuClicDeScene } from '../ecranDeScene';
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import type { ServiceDeVisite } from '../../immersion/immersion';
 import type { Bouton } from '../../../src/hote/elements';
-import { combatOuvert } from '../ecranDeCombat';
+import { combatOuvert } from '../combatALEcran';
 import { rendre } from './rendu';
 import type { coeurARouvrir } from '../../../src/hote/groupe';
 import { ouvrirLaPartieJoueur } from '../../../src/hote/joueurDeCampagne';

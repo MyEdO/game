@@ -142,7 +142,7 @@ describe('Compétences « Au choix » : désignées par l’auteur, sinon tirée
   });
 });
 
-describe('une Compétence incompatible avec une déjà tenue ne se pose pas (VDM 03 l.523)', () => {
+describe('une Compétence incompatible avec une déjà tenue ne se pose pas (VDM 03 l.522)', () => {
   const dons = (c: Combatant) => [avances(c, 'psychometrie'), avances(c, 'augure')];
   it('la première carrière du parcours garde la sienne', () => {
     expect(dons(porte({ carrieres: { devin: 1, astromancien: 1 } }))).toEqual([5, undefined]);
@@ -204,7 +204,7 @@ describe('dotations de la carrière actuelle et de ses Niveaux inférieurs, sans
     expect(porte({ carrieres: { artiste: 1 } }).items!.map((i) => i.trappingId)).toEqual([expect.stringMatching(/^(pinceau|ciseau|plume-d-oie)$/)]);
   });
   it('le Maître artilleur ne porte au sac aucune pièce d’artillerie, quelle qu’elle soit (AA 02 l.339 ; #4143)', () => {
-    const piece = emplacementsDeDotation(dotationsDuPnj('artilleur', 4, cat)).find((e) => e.sorte === 'branches' && e.ref.of.every((b) => 'type' in b && b.type === 'engin'))!;
+    const piece = emplacementsDeDotation(dotationsDuPnj('artilleur', 4, cat), cat).find((e) => e.sorte === 'branches' && e.ref.of.every((b) => 'type' in b && b.type === 'engin'))!;
     for (const j of valeursDeLEmplacement(piece, { size: 'moyenne' }, cat)) {
       const artilleur = porte({ carrieres: { artilleur: 4 }, dotationsDeCarriere: { [piece.adresse]: j } });
       expect(artilleur.items!.filter((i) => findSiegeEngineById(i.trappingId) !== undefined), `choix ${j}`).toEqual([]);
@@ -230,7 +230,7 @@ describe('armes au choix du PNJ : joker d’un Groupe d’armes, joker à Atout 
 });
 
 describe('Atouts au choix d’une dotation de Haute Qualité : le Noble 4 (LDB 08 l.987, arbitrage #4053)', () => {
-  const habits = () => emplacementsDeDotation(dotationsDuPnj('noble', 4, cat)).find((e) => e.sorte === 'atout' && 'id' in e.ref && e.ref.id === 'costume-de-cour' && e.ref.qualityChoice === 'haute')!;
+  const habits = () => emplacementsDeDotation(dotationsDuPnj('noble', 4, cat), cat).find((e) => e.sorte === 'atout' && 'id' in e.ref && e.ref.id === 'costume-de-cour' && e.ref.qualityChoice === 'haute')!;
   const habitsDeHauteQualite = (c: Combatant) => c.items!.filter((i) => i.trappingId === 'costume-de-cour' && craftAtoutCount(i, cat) === 2);
   const quantite = (c: Combatant) => habitsDeHauteQualite(c).reduce((n, i) => n + unitesDeLObjet(i), 0);
   it('les quatre Habits de cour portent les deux Atouts choisis par l’auteur', () => {
@@ -256,7 +256,7 @@ describe('refusDuParcours et parcoursRetouche', () => {
     expect(refusDuParcours({ carrieres: { medecin: 1 }, dotationsDeCarriere: { [adresseDeCreation.dotation([0])]: 0 } }, { size: 'moyenne' }, cat)).toEqual({ motif: 'parcoursDotationSansEmplacement', adresse: adresseDeCreation.dotation([0]), carriere: 'medecin', niveau: 1 });
   });
   it('refuse au joker nu du Soldat un canon ratling pour un humain, l’admet pour un skaven (arbitrage #4110, 2026-11-16)', () => {
-    const joker = emplacementsDeDotation(dotationsDuPnj('soldat', 2, cat)).find((e) => e.sorte === 'joker' && e.ref.groupe === undefined)!;
+    const joker = emplacementsDeDotation(dotationsDuPnj('soldat', 2, cat), cat).find((e) => e.sorte === 'joker' && e.ref.groupe === undefined)!;
     const p: ParcoursDeCarriere = { carrieres: { soldat: 2 }, dotationsDeCarriere: { [joker.adresse]: 'canon-ratling' } };
     expect(refusDuParcours(p, porteurDeLEspece(findSpeciesById('humains-reiklander')!, cat), cat)).toEqual({ motif: 'parcoursDotationHorsValeurs', valeur: 'canon-ratling', adresse: joker.adresse });
     expect(refusDuParcours(p, porteurDuProfil(findCreatureById('skaven')!, cat), cat)).toBeUndefined();

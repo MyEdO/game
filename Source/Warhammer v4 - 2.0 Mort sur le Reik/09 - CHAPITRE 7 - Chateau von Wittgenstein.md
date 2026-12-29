@@ -52,47 +52,46 @@ Si les aventuriers trouvent un autre plan, qu'ils en discutent en détail. Sigri
 
 #### POSITION DES GARDES
 
-|                     |                 | Nombre de gardes                    |  |  |  |
-|---------------------|-----------------|-------------------------------------|--|--|--|
-| Zone (Carte p. 92)  | Normal          | Après une alarme                    |  |  |  |
-| 1. Barbacane        | Aucun           | 2 Gardes                            |  |  |  |
-| 2. Porte Principale |                 | 5 Gardes, 50 % de chance de Sergent |  |  |  |
-| 2a & b              | Aucun           | 1 Garde dans                        |  |  |  |
-|                     |                 | chaque zone                         |  |  |  |
-| 2d                  | 1 Garde         | 1 Garde                             |  |  |  |
-| 2e                  | 4 Gardes        | Aucun                               |  |  |  |
-| 2f                  | Aucun           | 2 Gardes                            |  |  |  |
-| 3. Porte Extérieure | Aucun           | 5 Gardes,                           |  |  |  |
-|                     |                 | Sergent Klinger                     |  |  |  |
-| 3a & b              | Aucun           | 1 Garde dans                        |  |  |  |
-|                     |                 | chaque zone                         |  |  |  |
-| 3c                  | 1 Garde         | 1 Garde                             |  |  |  |
-| 3e                  | Aucun           | Aucun                               |  |  |  |
-| 3f                  | 4 Gardes,       | 2 Gardes, Sergent                   |  |  |  |
-|                     | Sergent Klinger | Klinger                             |  |  |  |
-| 4. Porte Intérieure | Aucun           | 5 Gardes                            |  |  |  |
-| 4 a & b             | Aucun           | 1 Garde dans                        |  |  |  |
-|                     |                 | chaque zone                         |  |  |  |
-| 4d                  | Aucun           | 1 Garde                             |  |  |  |
-| 4f                  | Aucun           | 2 Gardes                            |  |  |  |
-|                     | 10 Gardes,      | 1 Garde,                            |  |  |  |
-| Donjon              | Lieutenant      | Lieutenant                          |  |  |  |
-|                     | Doppler,        | Doppler,                            |  |  |  |
-|                     | Sergent Anderer | Sergent Anderer                     |  |  |  |
-| 10                  | Sergent Anderer | 1 Garde,<br>Sergent Anderer         |  |  |  |
-| 11                  | 6 Gardes        | Aucun                               |  |  |  |
-| 19                  | 4 Gardes        | Aucun                               |  |  |  |
-|                     | Lieutenant      | Lieutenant                          |  |  |  |
-| 22                  | Doppler         | Doppler                             |  |  |  |
-| Tour du Capitaine   |                 | 6 Squelettes & Capitaine Hegel      |  |  |  |
-| 23                  | 3 Squelettes    | 3 Squelettes                        |  |  |  |
-| 26                  | 3 Squelettes    | 3 Squelettes                        |  |  |  |
-| 27                  | Capitaine Hegel | Capitaine Hegel                     |  |  |  |
-| Tour de garde       |                 | 5 Gardes                            |  |  |  |
-| 28                  | Aucun           | 1 Garde                             |  |  |  |
-| 29                  | Aucun           | 4 Gardes                            |  |  |  |
-|                     |                 |                                     |  |  |  |
-| 30                  | 5 Gardes        | Aucun                               |  |  |  |
+|                     |                 | Nombre de gardes                    |
+|---------------------|-----------------|-------------------------------------|
+| Zone (Carte p. 92)  | Normal          | Après une alarme                    |
+| 1. Barbacane        | Aucun           | 2 Gardes                            |
+| 2. Porte Principale |                 | 5 Gardes, 50 % de chance de Sergent |
+| 2a & b              | Aucun           | 1 Garde dans                        |
+|                     |                 | chaque zone                         |
+| 2d                  | 1 Garde         | 1 Garde                             |
+| 2e                  | 4 Gardes        | Aucun                               |
+| 2f                  | Aucun           | 2 Gardes                            |
+| 3. Porte Extérieure | Aucun           | 5 Gardes,                           |
+|                     |                 | Sergent Klinger                     |
+| 3a & b              | Aucun           | 1 Garde dans                        |
+|                     |                 | chaque zone                         |
+| 3c                  | 1 Garde         | 1 Garde                             |
+| 3e                  | Aucun           | Aucun                               |
+| 3f                  | 4 Gardes,       | 2 Gardes, Sergent                   |
+|                     | Sergent Klinger | Klinger                             |
+| 4. Porte Intérieure | Aucun           | 5 Gardes                            |
+| 4 a & b             | Aucun           | 1 Garde dans                        |
+|                     |                 | chaque zone                         |
+| 4d                  | Aucun           | 1 Garde                             |
+| 4f                  | Aucun           | 2 Gardes                            |
+|                     | 10 Gardes,      | 1 Garde,                            |
+| Donjon              | Lieutenant      | Lieutenant                          |
+|                     | Doppler,        | Doppler,                            |
+|                     | Sergent Anderer | Sergent Anderer                     |
+| 10                  | Sergent Anderer | 1 Garde,<br>Sergent Anderer         |
+| 11                  | 6 Gardes        | Aucun                               |
+| 19                  | 4 Gardes        | Aucun                               |
+|                     | Lieutenant      | Lieutenant                          |
+| 22                  | Doppler         | Doppler                             |
+| Tour du Capitaine   |                 | 6 Squelettes & Capitaine Hegel      |
+| 23                  | 3 Squelettes    | 3 Squelettes                        |
+| 26                  | 3 Squelettes    | 3 Squelettes                        |
+| 27                  | Capitaine Hegel | Capitaine Hegel                     |
+| Tour de garde       |                 | 5 Gardes                            |
+| 28                  | Aucun           | 1 Garde                             |
+| 29                  | Aucun           | 4 Gardes                            |
+| 30                  | 5 Gardes        | Aucun                               |
 
 ### **Passer à l'action**
 
@@ -153,9 +152,8 @@ Brutagh était jadis bûcheron. Mais à cause de son exposition prolongée à la
 <span id="page-87-0" data-folio="88"></span>
 furtive, mystérieuse et insaisissable. Le tronc, les bras et la tête de Brutagh sont couverts d'une carapace verte et dure, qui lui confère 2 PA dans ces zones. Son cou extrêmement long peut serpenter au tournant d'un couloir. Des ventouses sur ses mains et ses pieds lui permettent de grimper sur les murs et au plafond.
 
-|  |  | BRUTAGH LE MUTANT |  |  |  |
-|--|--|-------------------|--|--|--|
-|  |  |                   |  |  |  |
+| BRUTAGH LE MUTANT |
+|-------------------|
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
@@ -229,10 +227,10 @@ La porte fluviale se trouve en dessous de la haute lice. Un escalier en spirale 
 
 Le bateau des aventuriers est entreposé ici depuis sa confiscation (voir *Confisqué*, p. 70). Il y a toujours trois gardes au poste de garde (Zone 9), mais ils ne sont pas particulièrement vigilants. Ils se sont vite emparés de ce qu'il y avait à boire et à manger sur le bateau, et sont occupés à jouer aux cartes en attendant que cesse leur gueule de bois. Ils interpelleront tout inconnu qui déboule par les escaliers, mais si les aventuriers arrivent par le ruisseau souterrain, ils ne les verront pas sortir de l'eau et se hisser sur les quais. C'est seulement après, lorsque les Personnages s'en approcheront, que les gardes devront faire un Test opposé de **Perception/Discrétion** pour déterminer s'ils les voient se faufiler vers les escaliers. Vous pouvez faire un seul jet pour les trois gardes, avec bonus de DR +1 pour tenir compte de leur nombre.
 
-|    | SANGSUE GÉANTE |    |    |    |    |    |     |     |    |     |   |  |  |
-|----|----------------|----|----|----|----|----|-----|-----|----|-----|---|--|--|
-| M  | CC             | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B |  |  |
-| 3* | 30             | 0  | 20 | 20 | 20 | 30 | -   | 10  | 15 | -   | 5 |  |  |
+|    | SANGSUE GÉANTE |    |    |    |    |    |     |     |    |     |   |
+|----|----------------|----|----|----|----|----|-----|-----|----|-----|---|
+| M  | CC             | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B |
+| 3* | 30             | 0  | 20 | 20 | 20 | 30 | -   | 10  | 15 | -   | 5 |
 
 **Traits :** Affamé, Aquatique\*, À sang froid, Bestial, Immunité psychologique, Infravision‡, Limicole, Morsure +3, Suceur de sang†, Taille (Très Petit)
 
@@ -526,10 +524,10 @@ Cette tour accueille les squelettes de l'ancien capitaine Georg Hegel et de six 
 
 Alors que les aventuriers ouvrent la porte, trois squelettes vêtus de cottes de mailles en lambeaux se dressent devant eux. Ils attaquent toute personne qui n'est ni dame Margritte ni un garde.
 
-|   | SQUELETTES (3)                                                |    |    |    |    |    |    |   |   |   |    |  |  |
-|---|---------------------------------------------------------------|----|----|----|----|----|----|---|---|---|----|--|--|
-| M | CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc<br>B |    |    |    |    |    |    |   |   |   |    |  |  |
-| 4 | 25                                                            | 25 | 30 | 30 | 20 | 20 | 25 | - | - | - | 12 |  |  |
+|   | SQUELETTES (3)                                                |    |    |    |    |    |    |   |   |   |    |
+|---|---------------------------------------------------------------|----|----|----|----|----|----|---|---|---|----|
+| M | CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc<br>B |    |    |    |    |    |    |   |   |   |    |
+| 4 | 25                                                            | 25 | 30 | 30 | 20 | 20 | 25 | - | - | - | 12 |
 
 **Traits :** Arme +7, Armure 2, Fabriqué, Infecté, Infravision, Insensible à la douleur, Mort-vivant, Peur 2
 
@@ -611,10 +609,10 @@ Tous les hommes-oiseaux possèdent un bec crochu, des serres, et des ailes. Mêm
 
 Les hommes-oiseaux sont capables de parler une version simplifiée du reikspiel, et sont assez heureux, malgré leur cage pas si dorée que ça.
 
-|                                                        | HOMME-OISEAU (24) |    |    |    |    |    |    |    |    |     |   |  |  |  |
-|--------------------------------------------------------|-------------------|----|----|----|----|----|----|----|----|-----|---|--|--|--|
-| M<br>CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM |                   |    |    |    |    |    |    |    |    | Soc | B |  |  |  |
-| 3                                                      | 10                | 10 | 20 | 20 | 40 | 40 | 10 | 10 | 10 | 10  | 7 |  |  |  |
+|                                                        | HOMME-OISEAU (24) |    |    |    |    |    |    |    |    |     |   |
+|--------------------------------------------------------|-------------------|----|----|----|----|----|----|----|----|-----|---|
+| M<br>CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM |                   |    |    |    |    |    |    |    |    | Soc | B |
+| 3                                                      | 10                | 10 | 20 | 20 | 40 | 40 | 10 | 10 | 10 | 10  | 7 |
 
 **Traits :** Arme +7, Corruption (Mineure), Envol 10\*, Morsure +4 (Bec), Mutation
 
@@ -801,10 +799,10 @@ La démonette mesure un mètre cinquante, possède une peau crémeuse et de trè
 
 Elle essayera de distraire les aventuriers en leur parlant afin de pouvoir s'approcher suffisamment d'eux et lancer le sort Consentement (voir **WFJDR**, p. 257). Elle leur demandera pourquoi ils ne dansent pas ou ne s'adonnent pas à d'autres plaisirs. Pourquoi ont-ils l'air si malheureux ? Lorsqu'on l'attaque, la démonette frappe en retour et a l'air ravie de se battre tant qu'elle semble en position de force. Puisqu'elle n'a aucune envie que son âme soit renvoyée dans son Royaume du Chaos et couverte de honte, elle disparaîtra dans un nuage de fumée rose s'il ne lui reste plus que 5 Points de Blessure ou moins.
 
-|                                                        | DÉMON MINEUR DE SLAANESH |    |    |    |    |    |    |    |     |    |    |  |  |  |
-|--------------------------------------------------------|--------------------------|----|----|----|----|----|----|----|-----|----|----|--|--|--|
-| M<br>CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM |                          |    |    |    |    |    |    |    | Soc | B  |    |  |  |  |
-| 4                                                      | 60                       | 50 | 40 | 30 | 65 | 60 | 35 | 30 | 70  | 45 | 17 |  |  |  |
+|                                                        | DÉMON MINEUR DE SLAANESH |    |    |    |    |    |    |    |     |    |    |
+|--------------------------------------------------------|--------------------------|----|----|----|----|----|----|----|-----|----|----|
+| M<br>CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM |                          |    |    |    |    |    |    |    | Soc | B  |    |
+| 4                                                      | 60                       | 50 | 40 | 30 | 65 | 60 | 35 | 30 | 70  | 45 | 17 |
 
 **Traits :** Arme +9, Champion, Corruption (Modérée), Démoniaque 8+, Instable\*, Lanceur de Sorts (Chaos), Perturbant, Peur 2, Vision nocturne
 
@@ -839,9 +837,9 @@ Il est possible de sectionner un tentacule si l'attaque fait au moins 4 Points d
 
 † Devient une *Cible sans défense* quand il utilise le Trait Constricteur.
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|
-| - | 35 | -  | 20 | 50 | 55 | -  | -   | -   | -  | -   | 56 |  |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| - | 35 | -  | 20 | 50 | 55 | -  | -   | -   | -  | -   | 56 |
 
 **Traits :** Fabriqué, Immunité psychologique, Perturbant (Bruit – voir ci-dessus), Taille (Énorme)
 
@@ -1007,10 +1005,10 @@ La chambre est meublée sobrement d'un lit et d'un coffre. Le lit n'est pas fait
 Ulfhednar est à la tête d'une bande de mutants et d'hommes-bêtes dans la Grande Forêt. Ayant eu vent de la réputation de la famille Wittgenstein, il a voyagé jusqu'au château pour obtenir le soutien de dame Ingrid. Ulfhednar espère faire de ce lieu un terrain d'entraînement pour des armées du Chaos et de s'en servir comme une base pour permettre à ses forces de frapper le cœur de l'Empire. Pour l'instant, dame Ingrid n'a pas montré de signe d'intérêt pour ce plan, mais si elle venait à passer le flambeau, Ulfhednar pense que dame Margritte serait davantage disposée à l'écouter. En tant que fidèle de Tzeentch, Ulfhednar ne comprend pas pourquoi un château rempli de mutants refuserait de rejoindre sa cause.
 
 <span id="page-110-0" data-folio="111"></span>
-| ULFHEDNAR LE DESTRUCTEUR - GUERRIER DU CHAOS |   |    |    |    |    |    |    |     |     |    |     |    |
-|----------------------------------------------|---|----|----|----|----|----|----|-----|-----|----|-----|----|
-|                                              | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
-|                                              | 5 | 65 | 30 | 55 | 65 | 55 | 65 | 30  | 55  | 65 | 25  | 23 |
+| ULFHEDNAR LE DESTRUCTEUR - GUERRIER DU CHAOS |    |    |    |    |    |    |     |     |    |     |    |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 5 | 65 | 30 | 55 | 65 | 55 | 65 | 30  | 55  | 65 | 25  | 23 |
 
 **Compétences :** Corps à corps (Deux mains) 75 **Traits :** Arme +10, Armure 5, Champion, Coriace, Intelligent, Mutation (Bras élastiques\*), Rapide
 
@@ -1227,10 +1225,10 @@ Dame Margritte est jeune et jolie, mais ses recherches en nécromancie ont eu de
 
 Son monstre, quant à lui, mesure près de deux mètres cinquante et son corps est un patchwork de cicatrices. Sa peau, d'un blanc cadavérique, est décolorée en taches vertes sur les joues ainsi que sur la partie inférieure de sa mâchoire.
 
-|   | LE MONSTRE DE WITTGENSTEIN |    |    |    |    |    |     |     |    |     |    |  |
-|---|----------------------------|----|----|----|----|----|-----|-----|----|-----|----|--|
-| M | CC                         | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |
-| 4 | 60                         | -  | 60 | 60 | 10 | 10 | 10  | -   | -  | -   | 24 |  |
+|   | LE MONSTRE DE WITTGENSTEIN |    |    |    |    |    |     |     |    |     |    |
+|---|----------------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                         | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4 | 60                         | -  | 60 | 60 | 10 | 10 | 10  | -   | -  | -   | 24 |
 
 **Compétences :** Corps à corps (Bagarre) 80
 
@@ -1453,15 +1451,15 @@ Quoi qu'il arrive aux aventuriers, le château sera réduit à un tas de gravats
 
 Ou du moins, c'est ce qu'on croit. Au moins l'un des membres de la famille Wittgenstein passe « du bon temps » dans la cité-État de Middenheim, qui, en plus d'être le terrain de jeu de Gotthard, accueille également le quartier général de la Main Pourpre.
 
-| GAZ EMPOISONNÉ |                                                                                                                                                                                                             |  |  |  |  |  |
-|----------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--|--|--|--|--|
-| 1d10           | Effets                                                                                                                                                                                                      |  |  |  |  |  |
-| 1-4            | -10 sur l'Initiative pendant une heure                                                                                                                                                                      |  |  |  |  |  |
-| 5              | La victime est prise d'hallucinations dans lesquelles des<br>millions de petites araignées l'assaillent. Elle ne peut que<br>piétiner sur place, hurler et se gratter tout le corps pendant<br>1d10 Rounds. |  |  |  |  |  |
-| 6              | La victime croit que le caillou le plus proche est un<br>morceau de malepierre vivante et hostile, et qu'il doit<br>l'attaquer pendant 1d10 Rounds.                                                         |  |  |  |  |  |
-| 7              | La victime doit fuir pendant 1d10 Rounds.                                                                                                                                                                   |  |  |  |  |  |
-| 8              | La victime croit qu'elle s'est transformée en oiseau. Elle<br>lâche ses armes et son équipement pour essayer de voler<br>pendant 1d10 Rounds.                                                               |  |  |  |  |  |
-| 9-10           | La victime souffre d'une crise de paranoïa et attaque le<br>Personnage le plus proche pendant 1d10 Rounds.                                                                                                  |  |  |  |  |  |
+| GAZ EMPOISONNÉ |                                                                                                                                                                                                             |
+|----------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 1d10           | Effets                                                                                                                                                                                                      |
+| 1-4            | -10 sur l'Initiative pendant une heure                                                                                                                                                                      |
+| 5              | La victime est prise d'hallucinations dans lesquelles des<br>millions de petites araignées l'assaillent. Elle ne peut que<br>piétiner sur place, hurler et se gratter tout le corps pendant<br>1d10 Rounds. |
+| 6              | La victime croit que le caillou le plus proche est un<br>morceau de malepierre vivante et hostile, et qu'il doit<br>l'attaquer pendant 1d10 Rounds.                                                         |
+| 7              | La victime doit fuir pendant 1d10 Rounds.                                                                                                                                                                   |
+| 8              | La victime croit qu'elle s'est transformée en oiseau. Elle<br>lâche ses armes et son équipement pour essayer de voler<br>pendant 1d10 Rounds.                                                               |
+| 9-10           | La victime souffre d'une crise de paranoïa et attaque le<br>Personnage le plus proche pendant 1d10 Rounds.                                                                                                  |
 
 ### **CONCLUSION**
 
@@ -1495,10 +1493,10 @@ Le château Wittgenstein est tout bonnement labyrinthique, et la plupart des PNJ
 
 Les gardes du château étaient autrefois humains, mais le fait d'avoir vécu si près de la malepierre les a quelque peu transformés. Sous leur cotte de mailles et leur casque intégral se cache un corps en putréfaction. Quiconque aperçoit le visage ou le corps d'un garde devra faire un Test de Peur 2 ou rester pétrifié. En plus de ça, l'odeur de pourriture et de saleté est telle que quiconque se trouve dans un rayon de 2 mètres doit réussir un Test de **Résistance Intermédiaire (+0)**, sous peine d'un malus de -10 à la CC.
 
-| SERGENT DE LA GARDE - GARDE HUMAIN (ARGENT 2) |    |    |    |    |    |    |     |     |    |     |    |  |  |
-|-----------------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|
-| M                                             | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |
-| 4                                             | 40 | 30 | 30 | 40 | 35 | 40 | 30  | 30  | 30 | 30  | 14 |  |  |
+| SERGENT DE LA GARDE - GARDE HUMAIN (ARGENT 2) |    |    |    |    |    |    |     |     |    |     |    |
+|-----------------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|
+| M                                             | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4                                             | 40 | 30 | 30 | 40 | 35 | 40 | 30  | 30  | 30 | 30  | 14 |
 
 **Compétences :** Athlétisme 45, Calme 35, Corps à corps (Base 45, Fléau 45), Esquive 50, Intimidation 40, Intuition 40, Pari 35, Perception 45, Ragot 35, Résistance à l'alcool 45, Résistance 45
 
@@ -1506,10 +1504,10 @@ Les gardes du château étaient autrefois humains, mais le fait d'avoir vécu si
 
 **Possessions :** bouclier, chemise de mailles et chausses de mailles, coup-de-poing, fléau, casque intégral
 
-| GARDE - SENTINELLE HUMAIN (ARGENT 1) |    |    |    |    |    |    |     |     |    |     |    |  |  |
-|--------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|
-| M                                    | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |
-| 4                                    | 35 | 30 | 30 | 35 | 30 | 35 | 30  | 30  | 30 | 30  | 12 |  |  |
+| GARDE - SENTINELLE HUMAIN (ARGENT 1) |    |    |    |    |    |    |     |     |    |     |    |
+|--------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|
+| M                                    | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4                                    | 35 | 30 | 30 | 35 | 30 | 35 | 30  | 30  | 30 | 30  | 12 |
 
 **Compétences :** Corps à corps (Base) 40, Pari 35, Perception 35, Projectiles (Arbalète 40, Lancer 30), Résistance à l'alcool 40, Résistance 40
 

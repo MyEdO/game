@@ -142,7 +142,7 @@ export function reprendreLOuverture(get: Get, set: Set, ouverture: NonNullable<P
 
 /** L'ouverture d'un combat dont l'ordre est posé : effets « début de combat », météo, Vents, orage, Surprise, crochets du
  *  Round 1, puis la pause de début de Round une fois la séquence d'ouverture close (borne `roundBoundary`). LDB 13 l.21-23 ;
- *  LDB 17 l.25 ; LDB 46 l.179-190 ; EDOC 8 l.82 ; MDG 13 l.185 */
+ *  LDB 17 l.25 ; LDB 46 l.179-189 ; EDOC 8 l.82 ; MDG 13 l.185 */
 function poursuivreLOuverture(get: Get, set: Set, { surprise }: NonNullable<PendingCascade['ouvertureDuCombat']>): void {
   const battle = get().battle;
   if (!battle) return;
@@ -319,7 +319,7 @@ function distinguerLesNomsTires(roster: readonly MembreEnrole[], corps: readonly
 }
 
 /** Les membres de la rencontre, chacun sous l'id de son entité (`Combatant.id === SceneEntity.id`), que `finalizeBattle` réconcilie, et les
- *  invocations posées dans la scène, au camp que leur Sort leur donne. #2333 ; LDB 46 l.93 ; MSRC 07 l.48-58 ; MDG 13 l.571-582 */
+ *  invocations posées dans la scène, au camp que leur Sort leur donne. #2333 ; LDB 46 l.93 ; MSRC 07 l.48-58 ; MDG 13 l.569-580 */
 function enrolerLaRencontre(o: OuvertureDuCombat): Combatant[] {
   const { get, scene, cat, enc, sortie } = o;
   const parId = new Map(scene.entities.map((e) => [e.id, e]));
@@ -345,7 +345,7 @@ function enrolerLaRencontre(o: OuvertureDuCombat): Combatant[] {
 }
 
 /** La coque que la rencontre désigne comme le navire de campagne prend son état : ses avaries, ses améliorations, sa charge et ses
- *  pièces. #30 ; MDG 12 l.295-313 */
+ *  pièces. #30 ; MDG 12 l.293-311 */
 function donnerSaCoqueAuGroupe({ get, cat }: OuvertureDuCombat, roster: readonly MembreEnrole[], corps: readonly Combatant[]): void {
   const { vessel, travelPlan } = get();
   const [rang, autre] = roster.flatMap(({ m }, i) => (m.navireDeCampagne ? [i] : []));

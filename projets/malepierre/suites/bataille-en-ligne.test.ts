@@ -12,6 +12,7 @@ import { partieDeCampagne } from '../../../src/hote/partieDeCampagne';
 import { reglerUnePreference } from '../../../src/hote/preferences';
 import { t } from '../../../src/i18n';
 import { garanti } from '../../../src/lib/garanti';
+import * as combatALEcran from '../../../hotes/pions/combatALEcran';
 import * as ecranDeCombat from '../../../hotes/pions/ecranDeCombat';
 import { lire, livrer, pagesEnLigne } from '../../../hotes/pions/enLigne.testkit';
 import { cliquer } from '../../../hotes/pions/ecranDeCombat.testkit';
@@ -33,6 +34,8 @@ beforeAll(async () => {
   ]);
 });
 const unEcranParPage = () => {
+  // Au navigateur, le combat d'une page n'en ferme aucune autre.
+  vi.spyOn(combatALEcran, 'combatOuvert').mockReturnValue(false);
   const libres = [...ecrans], parPage = new WeakMap<Element, EcranDeCombat>();
   vi.spyOn(ecranDeCombat, 'ouvrirLeCombat').mockImplementation(((ecran: HTMLElement, projet: Parameters<EcranDeCombat['ouvrirLeCombat']>[1]) => {
     const page = ecran.closest('main')!;

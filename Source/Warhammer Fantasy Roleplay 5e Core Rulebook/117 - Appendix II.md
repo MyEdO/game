@@ -2,7 +2,7 @@
 
 # <span id="page-363-0" data-folio="364"></span>**APPENDIX II**
 
-# **Individual Characteristic Advances**
+## **Individual Characteristic Advances**
 
 Characteristic and Skill Advances are bought in +5 increments. However, in some cases, a player might want to purchase individual Advances. This might be because they just need a point or two to get to a Characteristic to a round number and thus increase their Characteristic Bonus, or because they prefer frequent modest improvements over larger jumps in ability.
 

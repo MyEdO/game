@@ -24,15 +24,15 @@ Un membre d'équipage occupe aussi davantage d'espace d'Équipage ou de Contenan
 
 #### **CARRURE DE L'ÉQUIPAGE**
 
-| Taille      | Espaces d'équipage<br>occupés | Enc |  |
-|-------------|-----------------------------------|-----|--|
-| Minuscule   | –                                 | –   |  |
-| Très Petite | 0,25                              | 1   |  |
-| Petite      | 0,5                               | 3   |  |
-| Moyenne     | 1                                 | 6   |  |
-| Grande      | 3                                 | 18  |  |
-| Énorme      | 9                                 | 54  |  |
-| Monstrueuse | 27                                | 162 |  |
+| Taille      | Espaces d'équipage<br>occupés | Enc |
+|-------------|-----------------------------------|-----|
+| Minuscule   | –                                 | –   |
+| Très Petite | 0,25                              | 1   |
+| Petite      | 0,5                               | 3   |
+| Moyenne     | 1                                 | 6   |
+| Grande      | 3                                 | 18  |
+| Énorme      | 9                                 | 54  |
+| Monstrueuse | 27                                | 162 |
 
 Les objets qu'un Personnage porte sur lui ou dans son sac ne sont pas comptés pour déterminer si la limite d'espace ou de poids d'un bateau est atteinte, sauf s'ils sont très volumineux et très lourds. Tant qu'un objet n'a pas un volume équivalent à celui d'une petite caisse de marchandises (30 centimètres cubes), il est considéré comme non pertinent pour calculer si le bateau est Encombré ou non. Cependant, le MJ doit décider où placer la frontière. Deux Personnages portant une armure de plates complète ne vont probablement pas faire une grande différence, mais donner une armure de plates complètes à chaque membre d'un équipage nombreux devrait compter. Quelques créatures Minuscules n'ajoutent ni à l'Équipage ni à l'Encombrement mais des douzaines devraient y ajouter.
 
@@ -69,12 +69,12 @@ Le nombre de Blessures restantes d'un navire est important pour déterminer s'il
 
 La valeur d'Encombrement de la cargaison que le bateau peut porter sans problème. Un navire chargé d'une cargaison supérieure à cette valeur subit des pénalités à sa vitesse et à sa manœuvrabilité.
 
-| Degré d'Encombrement<br>supplémentaire                         | Effet sur le vaisseau |  |  |
-|----------------------------------------------------------------|-----------------------|--|--|
-| Supérieur à la Contenance                                      | –1 M, –1 DR Manœuvre  |  |  |
-| Supérieur de 20 % à la Contenance –2 M, –2 DR Manœuvre         |                       |  |  |
-| Supérieur de 40 % à la Contenance –3 M, –3 DR Manœuvre         |                       |  |  |
-| Supérieur de 50 % à la Contenance Impossible de prendre la mer |                       |  |  |
+| Degré d'Encombrement<br>supplémentaire                         | Effet sur le vaisseau |
+|----------------------------------------------------------------|-----------------------|
+| Supérieur à la Contenance                                      | –1 M, –1 DR Manœuvre  |
+| Supérieur de 20 % à la Contenance –2 M, –2 DR Manœuvre         |                       |
+| Supérieur de 40 % à la Contenance –3 M, –3 DR Manœuvre         |                       |
+| Supérieur de 50 % à la Contenance Impossible de prendre la mer |                       |
 
 Les objets personnels que les membres d'équipage portent sur eux ou dans leur sac ne sont normalement pas comptés dans l'occupation de la Contenance.
 
@@ -148,22 +148,22 @@ Une mauvaise fabrication, des matériaux bon marché ou des défauts fondamentau
 
 La vitesse du vaisseau est dérivée de la valeur M de ses Voiles ou de ses Avirons et ajustée en employant le tableau qui suit. Toute augmentation de vitesse est limitée par l'espace pour la cargaison, c'est pourquoi la Caractéristique Contenance est aussi ajustée en fonction de la vitesse du navire. Les bateaux extrêmement rapides coûtent plus cher. À l'inverse, les navires incluant beaucoup d'espace pour la cargaison sont généralement peu manœuvrables. Les pénalités de Manœuvre se cumulent avec celles déjà appliquées.
 
-|             | Modificateur | Modificateur de | Modificateur | Modificateur |  |
-|-------------|--------------|-----------------|--------------|--------------|--|
-| Trait       | de vitesse   | Contenance      | de Man       | de coût      |  |
-|             |              | Double la       |              | –            |  |
-| Escargot    | –3           | Contenance      | –2 DR        |              |  |
-|             |              | Ajoute 50 % de  |              |              |  |
-| Très lent   | –2           | Contenance      | –1 DR        | –            |  |
-|             |              | Ajoute 25 % de  |              |              |  |
-| Lent        | –1           | Contenance      | –            | –            |  |
-| Moyen       | –            | –               | –            | –            |  |
-|             |              | Retire 25 % de  |              |              |  |
-| Rapide      | +1           | Contenance      | –            | –            |  |
-|             |              | Retire 50 % de  |              |              |  |
-| Très rapide | +2           | Contenance      | –            | +10 %        |  |
-|             |              | Retire 75 % de  |              |              |  |
-| Foudroyant  | +3           | Contenance      | –            | +10 %        |  |
+|             | Modificateur | Modificateur de | Modificateur | Modificateur |
+|-------------|--------------|-----------------|--------------|--------------|
+| Trait       | de vitesse   | Contenance      | de Man       | de coût      |
+|             |              | Double la       |              | –            |
+| Escargot    | –3           | Contenance      | –2 DR        |              |
+|             |              | Ajoute 50 % de  |              |              |
+| Très lent   | –2           | Contenance      | –1 DR        | –            |
+|             |              | Ajoute 25 % de  |              |              |
+| Lent        | –1           | Contenance      | –            | –            |
+| Moyen       | –            | –               | –            | –            |
+|             |              | Retire 25 % de  |              |              |
+| Rapide      | +1           | Contenance      | –            | –            |
+|             |              | Retire 50 % de  |              |              |
+| Très rapide | +2           | Contenance      | –            | +10 %        |
+|             |              | Retire 75 % de  |              |              |
+| Foudroyant  | +3           | Contenance      | –            | +10 %        |
 
 <span id="page-100-0" data-folio="97"></span>
 # **TRAITS**
@@ -255,15 +255,15 @@ Un Clinfoc est une misaine supplémentaire. Le bateau doit nécessairement compo
 
 Un bateau propulsé par ses Voiles doté d'un Clinfoc utilise le tableau d'Effet du vent ci-après au lieu de celui fourni en page 107.
 
-| EFFET DU VENT (CLINFOC) |                    |                           |                    |  |  |
-|-------------------------|--------------------|---------------------------|--------------------|--|--|
-| Résultat<br>du d10      | Vent arrière   | Vent latéral              | Vent de face       |  |  |
-| Calme plat              | Encalminé          | Encalminé                 | Encalminé          |  |  |
-| Légère brise            | +10 %              | +0 %                      | –10 %              |  |  |
-| Brise fraîche           | +25 %              | Virement de<br>bord +25 % | –25 %              |  |  |
-| Vent modéré             | +25 %              | Virement de<br>bord +25 % | –50 %              |  |  |
-| Vent violent            | +50 %              | Affaler les voiles        | Affaler les voiles |  |  |
-| Violente tempête        | Affaler les voiles | Affaler les voiles        | Affaler les voiles |  |  |
+| EFFET DU VENT (CLINFOC) |                    |                           |                    |
+|-------------------------|--------------------|---------------------------|--------------------|
+| Résultat<br>du d10      | Vent arrière   | Vent latéral              | Vent de face       |
+| Calme plat              | Encalminé          | Encalminé                 | Encalminé          |
+| Légère brise            | +10 %              | +0 %                      | –10 %              |
+| Brise fraîche           | +25 %              | Virement de<br>bord +25 % | –25 %              |
+| Vent modéré             | +25 %              | Virement de<br>bord +25 % | –50 %              |
+| Vent violent            | +50 %              | Affaler les voiles        | Affaler les voiles |
+| Violente tempête        | Affaler les voiles | Affaler les voiles        | Affaler les voiles |
 
 # **Embarcation de bord**
 
@@ -282,8 +282,6 @@ Si un navire est doté d'une Contenance suffisante, il peut embarquer un autre b
 Les Figures de proue sont des sculptures de bois peintes de couleurs vives et fixées à l'avant d'un vaisseau. Elles sont censées porter bonheur et aider à personnaliser le bateau, ainsi que contribuer à montrer que celui à qui le vaisseau appartient est quelqu'un d'avisé et de généreux. La plupart des Figures de proue représentent des aspects de Manann, une sirène ou une personnification idéalisée du blason ou de la nationalité du propriétaire.
 
 Si la Figure de proue est de particulièrement bonne facture, elle devient une source de fierté pour l'équipage. Une Figure de proue possédant deux Atouts *Raffiné* minimum ajoute 1 au Moral total (voir page 124).
-
-Ce mécanisme est composé de deux larges ailettes de bois qui peuvent être dépliées sur les côtés du bateau. Quand vous avancez, ouvrir les freins augmente la résistance et réduit le Mouvement de 1 ou 2 points, selon s'ils sont ouverts à moitié ou totalement. S'ils sont ouverts dans un Détroit ou dans un Tourbillon, ils augmentent le M effectif du courant du même nombre de points.
 
 <span id="page-102-0" data-folio="99"></span>
 # **Lissage**
@@ -318,42 +316,44 @@ Mais les moteurs à vapeur peuvent être capricieux, et malgré leur taille et l
 
 **Coût :** 10 CO (bateaux Minuscules), 45 CO (bateaux Très Petits), 75 CO (bateaux Petits), 140 CO (bateaux Moyens), 200 CO (bateaux Grands), 350 CO (bateaux Énormes), 500 CO (bateaux Monstrueux).
 
-**Poids :** 15 points d'Encombrement (bateaux Minuscules), 40 points d'Encombrement (bateaux Très Petits), 50 points
+**Poids :** 15 points d'Encombrement (bateaux Minuscules), 40 points d'Encombrement (bateaux Très Petits), 50 points d'Encombrement (bateaux Petits), 110 points d'Encombrement (bateaux Moyens), 150 points d'Encombrement (bateaux Grands), 300 points d'Encombrement (bateaux Énormes), 550 points d'Encombrement (bateaux Monstrueux).
 
-| PANNE DE VAPEUR |                                                                             |  |  |  |  |
-|-----------------|-----------------------------------------------------------------------------|--|--|--|--|
-| d100            | Effet                                                                       |  |  |  |  |
-|                 | Le moteur broute : le moteur saute un tour et perd de la vitesse.           |  |  |  |  |
-| 01-40           | Pendant les 1d10 prochains Rounds, le M du vaisseau est réduit de 3.        |  |  |  |  |
-|                 | Fuite de vapeur : un jet de vapeur jaillit de la chaudière. La personne     |  |  |  |  |
-| 41-60           | qui s'occupe du moteur doit réussir un Test d'Initiative sous peine d'être  |  |  |  |  |
-|                 | ébouillantée et de subir 1d10–5 Dégâts (1 minimum), qui ignorent l'Armure.  |  |  |  |  |
-|                 | Perte de pression : le moteur cesse de fonctionner. Le M du bateau          |  |  |  |  |
-|                 | tombe à 0 jusqu'à ce que quelqu'un réussisse un Test de Métier              |  |  |  |  |
-| 61-70           | (Ingénieur) Intermédiaire (+0) pour redémarrer l'engin. Il faut ensuite     |  |  |  |  |
-|                 | attendre 5–DR Rounds jusqu'à ce que la pression soit suffisante             |  |  |  |  |
-|                 | pour propulser le navire.                                                   |  |  |  |  |
-|                 | Feu éteint : l'eau inonde la chambre de combustion, ce qui arrête le        |  |  |  |  |
-|                 | moteur. Le M du bateau tombe à 0. Il faut réussir un Test étendu            |  |  |  |  |
-|                 | de Force Intermédiaire (+0) avec un total de 10 DR pour retirer les         |  |  |  |  |
-| 71-90           | morceaux de charbon humides et les remplacer, puis un Test de               |  |  |  |  |
-|                 | Métier (Ingénieur) Intermédiaire (+0) pour redémarrer le moteur. Il         |  |  |  |  |
-|                 | faut ensuite attendre 5–DR Rounds jusqu'à ce que la pression soit           |  |  |  |  |
-|                 | suffisante pour propulser le navire.                                        |  |  |  |  |
-|                 | Rupture du réservoir : une plaque se dévisse et laisse passer de la vapeur. |  |  |  |  |
-|                 | Le M du navire est réduit de 3. Le moteur ne peut être réparé qu'une        |  |  |  |  |
-|                 | fois refroidi. Pour cela, il est nécessaire de retirer les morceaux de      |  |  |  |  |
-|                 | charbon (voir ci-dessus) et d'attendre 20+1d10 minutes. Puis vous           |  |  |  |  |
-| 91-95           | devez réussir un Test de Métier (Ingénieur) Complexe (–10) pour réparer     |  |  |  |  |
-|                 | le moteur et un autre Test de Métier (Ingénieur) Intermédiaire (+0) pour    |  |  |  |  |
-|                 | le redémarrer. Il faut ensuite attendre 5–DR Rounds jusqu'à ce que la       |  |  |  |  |
-|                 | pression soit suffisante pour propulser le navire.                          |  |  |  |  |
-|                 | Explosion : la chaudière explose, détruisant le moteur et infligeant        |  |  |  |  |
-|                 | un Coup Critique à la Coque (voir page 119). Quiconque se trouve            |  |  |  |  |
-| 96-00           | dans le même compartiment que le moteur prend un coup lui faisant           |  |  |  |  |
-|                 | subir 12 Dégâts avec l'Atout d'arme Perforante.                             |  |  |  |  |
+Ce mécanisme est composé de deux larges ailettes de bois qui peuvent être dépliées sur les côtés du bateau. Quand vous avancez, ouvrir les freins augmente la résistance et réduit le Mouvement de 1 ou 2 points, selon s'ils sont ouverts à moitié ou totalement. S'ils sont ouverts dans un Détroit ou dans un Tourbillon, ils augmentent le M effectif du courant du même nombre de points.
 
-d'Encombrement (bateaux Petits), 110 points d'Encombrement (bateaux Moyens), 150 points d'Encombrement (bateaux Grands), 300 points d'Encombrement (bateaux Énormes), 550 points d'Encombrement (bateaux Monstrueux).
+| PANNE DE VAPEUR |                                                                             |
+|-----------------|-----------------------------------------------------------------------------|
+| d100            | Effet                                                                       |
+|                 | Le moteur broute : le moteur saute un tour et perd de la vitesse.           |
+| 01-40           | Pendant les 1d10 prochains Rounds, le M du vaisseau est réduit de 3.        |
+|                 | Fuite de vapeur : un jet de vapeur jaillit de la chaudière. La personne     |
+| 41-60           | qui s'occupe du moteur doit réussir un Test d'Initiative sous peine d'être  |
+|                 | ébouillantée et de subir 1d10–5 Dégâts (1 minimum), qui ignorent l'Armure.  |
+|                 | Perte de pression : le moteur cesse de fonctionner. Le M du bateau          |
+|                 | tombe à 0 jusqu'à ce que quelqu'un réussisse un Test de Métier              |
+| 61-70           | (Ingénieur) Intermédiaire (+0) pour redémarrer l'engin. Il faut ensuite     |
+|                 | attendre 5–DR Rounds jusqu'à ce que la pression soit suffisante             |
+|                 | pour propulser le navire.                                                   |
+|                 | Feu éteint : l'eau inonde la chambre de combustion, ce qui arrête le        |
+|                 | moteur. Le M du bateau tombe à 0. Il faut réussir un Test étendu            |
+|                 | de Force Intermédiaire (+0) avec un total de 10 DR pour retirer les         |
+| 71-90           | morceaux de charbon humides et les remplacer, puis un Test de               |
+|                 | Métier (Ingénieur) Intermédiaire (+0) pour redémarrer le moteur. Il         |
+|                 | faut ensuite attendre 5–DR Rounds jusqu'à ce que la pression soit           |
+|                 | suffisante pour propulser le navire.                                        |
+|                 | Rupture du réservoir : une plaque se dévisse et laisse passer de la vapeur. |
+|                 | Le M du navire est réduit de 3. Le moteur ne peut être réparé qu'une        |
+|                 | fois refroidi. Pour cela, il est nécessaire de retirer les morceaux de      |
+|                 | charbon (voir ci-dessus) et d'attendre 20+1d10 minutes. Puis vous           |
+| 91-95           | devez réussir un Test de Métier (Ingénieur) Complexe (–10) pour réparer     |
+|                 | le moteur et un autre Test de Métier (Ingénieur) Intermédiaire (+0) pour    |
+|                 | le redémarrer. Il faut ensuite attendre 5–DR Rounds jusqu'à ce que la       |
+|                 | pression soit suffisante pour propulser le navire.                          |
+|                 | Explosion : la chaudière explose, détruisant le moteur et infligeant        |
+|                 | un Coup Critique à la Coque (voir page 119). Quiconque se trouve            |
+| 96-00           | dans le même compartiment que le moteur prend un coup lui faisant           |
+|                 | subir 12 Dégâts avec l'Atout d'arme Perforante.                             |
+
+
 
 # **Sabord**
 

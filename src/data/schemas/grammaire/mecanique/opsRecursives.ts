@@ -365,16 +365,16 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     symptom: ref('symptome'),
     sinon: executeesDe(liens.op()).optional(),
   }), { op: { label: "opération"  }, disease: { label: "maladie", texte: { regime: "technique"} }, symptom: { label: "symptôme" , texte: { regime: "technique"} }, sinon: { label: "sinon" } }), 'declarationsDOpsRecursives', 'attenuateSymptom'),
-  /** `infestation` — MDG 15 l.145, l.149 ; MDG 14 l.98-104 */
+  /** `infestation` — MDG 15 l.144, l.148 ; MDG 14 l.98-104 */
   infestation: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('infestation'),
     test: z.lazy(() => testFixeDEquipageSchema),
     ...cibleEtendueSchema.shape,
     chaqueNuit: liens.flowJoueEnScene(),
-    /** MDG 15 l.145, l.149 */
+    /** MDG 15 l.144, l.148 */
     surDRNegatif: liens.flowJoueEnScene().optional(),
   }), { op: { label: "opération"  }, test: { label: "Test d’équipage" }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }), chaqueNuit: { label: "chaque nuit" }, surDRNegatif: { label: "sur une étape à DR négatif" } }), 'declarationsDOpsRecursives', 'infestation'),
-  /** `combatEnMer` — MDG 15 l.136, l.138, l.146 */
+  /** `combatEnMer` — MDG 15 l.135, l.137, l.145 */
   combatEnMer: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('combatEnMer'),
     adversaire: ref('creature', {
@@ -394,7 +394,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     poursuivants: ref('creature', { count: nommerNoeud(z.number().int().min(1), { nom: 'effectif' }) }),
     rattrape: liens.flowJoueEnScene(),
   }), { op: { label: "opération" }, distance: { label: "Distance de départ" }, parDR: { label: "Distance par DR" }, skill: { label: "Compétence de la course" }, poursuivants: { label: "poursuivants" }, rattrape: { label: "à chaque rattrapé, sans embuscade sur la route" } }), 'declarationsDOpsRecursives', 'poursuiteDeRoute'),
-  /** `navireHostile` — MDG 15 l.142, l.148 ; `tributLivre` : MDG 14 l.170 */
+  /** `navireHostile` — MDG 15 l.141, l.147 ; `tributLivre` : MDG 14 l.170 */
   navireHostile: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('navireHostile'),
     navire: ref('vehicle'),
@@ -436,7 +436,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
    *  `minutes`, que dure ce qu'il pose. Rien de ce qu'il pose ne survit à l'effet ; `cumul` : le Test du geste est étendu, en
    *  combat pour sa part du tour, hors combat pour ses `minutes` ; son DR s'ajoute au total que garde l'effet, et le total qui atteint `cible`, tirée à la
    *  pose, joue `atteint` et ferme le geste (RM 48 l.83) ; `effet` : l'effet durable que `leverLEffetDurable` lève ;
-   *  `sequelle` : il ne s'offre qu'à qui la porte. MSRC 04 l.211 ; ZI 13 l.973 ; LDB 47 l.192 ; LDB 48 l.100 ; VDM 10 l.398 ; PDTC 27 l.234. Porté par une coque, il s'offre à son équipage, une fois par Round. MDG 02 l.205 */
+   *  `sequelle` : il ne s'offre qu'à qui la porte. MSRC 04 l.211 ; ZI 13 l.971 ; LDB 47 l.192 ; LDB 48 l.100 ; VDM 10 l.397 ; PDTC 27 l.234. Porté par une coque, il s'offre à son équipage, une fois par Round. MDG 02 l.204 */
   gesteOffert: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('gesteOffert'), flow: liens.flowDuWalker(), cout: coutDuGesteOffertSchema.optional(), viseUnAdversaire: z.literal(true).optional(), viseUnEtre: z.literal(true).optional(), parmi: z.lazy(() => conditionSchema).optional(),
     minutes: z.number().int().positive().optional(), sansEcheance: z.literal(true).optional(), sequelle: ref('trauma').optional(),
@@ -453,7 +453,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
   }), 'declarationsDOpsRecursives', 'gesteOffert'),
   /** Le porteur quitte le jeu jusqu'à une seule échéance : ses Rounds, ses heures, ou `jusqua` ; il revient à sa place, puis `retour` se
    *  joue sur lui. `siLanceurMort` : ce qu'il subit à la place quand la mort du lanceur le rend. VDM 06 l.405 ; VDM 07 l.260 ;
-   *  VDM 09 l.385-391 */
+   *  VDM 09 l.384-390 */
   retirerDuJeu: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('retirerDuJeu'), durationRounds: formulaSchema.optional(), durationHours: formulaSchema.optional(), jusqua: termeDuRetraitSchema.optional(),
     retour: liens.flowDuWalker().optional(), siLanceurMort: liens.flowDuWalker().optional(),
@@ -463,7 +463,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     jusqua: { label: "jusqu’à" }, retour: { label: "à son retour" }, siLanceurMort: { label: "à la mort du lanceur" },
   }), 'declarationsDOpsRecursives', 'retirerDuJeu'),
   /** Le porteur joue une fois la manœuvre `manoeuvre` sans dépenser d'Avantage (`freeAttackCost`) ; l'effet s'achève avec
-   *  elle, puis le Flow se joue sur lui (`jouerLaManoeuvre`). ZI 13 l.621 */
+   *  elle, puis le Flow se joue sur lui (`jouerLaManoeuvre`). ZI 13 l.619 */
   manoeuvreOfferte: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('manoeuvreOfferte'), manoeuvre: ref('maneuver'), flow: liens.flow() }), { op: { label: "opération" }, manoeuvre: { label: "manœuvre" }, flow: { label: "après la manœuvre" } }), 'declarationsDOpsRecursives', 'manoeuvreOfferte'),
   /** Le Flow joué sur le cavalier de la monture visée, ou sur la monture du cavalier visé ; sans effet sans l'autre. VDM 11 l.263, l.376 */
   aLAutreEnSelle: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('aLAutreEnSelle'), who: enumNomme({ cavalier: 'son cavalier', monture: 'sa monture' }), flow: liens.flowDuWalker() }), { op: { label: "opération" }, who: { label: "sur qui" }, flow: { label: "effet" } }), 'declarationsDOpsRecursives', 'aLAutreEnSelle'),
@@ -494,7 +494,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     contreLui: { label: 'à qui l’attaque', hint: 'Toute attaque à distance qui le manque se relance, tant que l’effet dure' }, domains: { label: 'Domaines du Sort lancé', texte: { regime: 'technique' } }, max: { label: 'relances en réserve, au plus', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, aPorteeDeBras: { label: 'perdue en s’éloignant' },
     pourLaProchaineAventure: { label: 'pour la prochaine aventure' },
   }), 'declarationsDOpsRecursives', 'freeReroll'),
-  /** Les effets déclenchés que le porteur porte pour la durée du contexte, ou jusqu'à l'échéance que l'op dit (VDM 10 l.518 ;
+  /** Les effets déclenchés que le porteur porte pour la durée du contexte, ou jusqu'à l'échéance que l'op dit (VDM 10 l.517 ;
    *  VDM 11 l.280) ; `effet` : l'effet durable qui les porte, que `leverLEffetDurable` lève, une seule pose à la fois ;
    *  `commeLEffet` : le Sort et l'échéance de cet effet qu'il porte déjà. LRCC 23 l.245 ; DSLF 059 l.29 ; HEPG 42 l.137-139 */
   effetsDeclenches: effetsDeclenchesDe(liens.declencheDUnEffetActif()),
@@ -583,8 +583,8 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
   }), 'declarationsDOpsRecursives', 'testDAgir'),
   /** `vortex` : la zone se déplace, à sa pose puis à la fin du tour du lanceur, et ce qu'elle balaie subit les effets et les
    *  Dégâts du sort (`noyau/combat/vortex.ts`), pour la Durée `duration`, à défaut celle du sort. VDM 02 l.70-97 ; VDM 05 l.387
-   *  `expulse` : elle projette hors d'elle, à sa pose, ceux qu'elle couvre. VDM 10 l.520 ; `duLanceur` : joué une fois par Round au
-   *  nom de son lanceur, autour d'elle ; `quiLaVoit` : joué chaque Round sur qui la voit. EDOC 13 l.321-325 ; VDM 08 l.374 ; VDM 09 l.303 ;
+   *  `expulse` : elle projette hors d'elle, à sa pose, ceux qu'elle couvre. VDM 10 l.519 ; `duLanceur` : joué une fois par Round au
+   *  nom de son lanceur, autour d'elle ; `quiLaVoit` : joué chaque Round sur qui la voit. EDOC 13 l.321-325 ; VDM 08 l.374 ; VDM 09 l.302 ;
    *  `passive` : projeté sur ceux qu'elle couvre (`aurasDuCombat`). VDM 02 l.349-351 ; `passiveDesPris` : sur ceux d'entre eux
    *  qui ont raté le Test de `onCross` (`BattleZone.pris`). LDB 49 l.31 ; `franchitAuDelaDe` : VDM 06 l.329-340 ;
    *  `vueMaxM` : à travers elle, la vue s'arrête à cette distance (`lineOfSight`). LDB 47 l.150-162 ; `lumiere` : elle éclaire, ou noircit ses
@@ -595,7 +595,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     radiusM: formuleSansTirageSchema.optional(),
     longueurM: formuleSansTirageSchema.optional(),
     longueurParDR: formuleParDRSchema.optional(),
-    /** La hauteur au-dessus de laquelle on la survole, et d'un mur sa largeur et son sens. VDM 04 l.359 ; VDM 10 l.528 ; LDB 47 l.471 */
+    /** La hauteur au-dessus de laquelle on la survole, et d'un mur sa largeur et son sens. VDM 04 l.359 ; VDM 10 l.527 ; LDB 47 l.471 */
     hauteurM: dimensionAuDRSchema.optional(),
     largeurM: formuleSansTirageSchema.optional(),
     dansLAxe: z.literal(true).optional(),
@@ -608,7 +608,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     permanentSi: z.lazy(() => conditionSchema).optional(),
     /** `durationHours` : elle dure ce temps, et non celui du sort. ISS 12 l.27 */
     durationHours: formuleSansTirageSchema.optional(),
-    /** Qui est à couvert total de son milieu n'en subit rien au Round. VDM 10 l.280 */
+    /** Qui est à couvert total de son milieu n'en subit rien au Round. VDM 10 l.279 */
     abri: enumNomme({ couvertureTotale: 'la couverture totale' }).optional(),
     /** Ses portes valent celle qui renforce la leur (`structures.renforcee`). HEPG 45 l.217 */
     portes: enumNomme({ renforcees: 'renforcées' }).optional(),
@@ -652,7 +652,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     }), 'declarationsDOpsRecursives', 'zone.sol').optional(),
     passiveDesPris: liens.passifs().optional(),
     vueMaxM: formuleSansTirageSchema.optional(),
-    /** Le tourbillon qu'elle fait de la mer : ce qu'il fait au Round à qui y navigue ou y nage. MDG 13 l.514-537 */
+    /** Le tourbillon qu'elle fait de la mer : ce qu'il fait au Round à qui y navigue ou y nage. MDG 13 l.512-535 */
     tourbillon: ref('tourbillon').optional(),
     durationRounds: formulaSchema.optional(),
     rendu: ref('rendu').optional(),
@@ -726,7 +726,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     damage: formulaSchema.optional(),
     /** Une Qualité de cette liste que l'arme n'a pas, au choix du porteur (`onChoixDOp`). ADE II 04 l.249 */
     auChoix: refs('quality', { min: 2 }).optional(),
-    /** ZI 13 l.477 ; LDB 42 l.145 */
+    /** ZI 13 l.475 ; LDB 42 l.145 */
     ...CHAMPS_D_ECHEANCE,
     damageBonus: formulaSchema.optional(),
     /** Ce que le jet du Tableau des Critiques ajoute aux Blessures critiques que l'arme inflige. HEPG 30 l.45 ; PDTC 35 l.59 */
@@ -870,7 +870,7 @@ export const OPS_AU_REGIME_DU_NAVIRE = {
     differee: () => z.lazy((): z.ZodType<GameOpDeSceneAuteur> => mecaniqueDe(REGIMES_D_UNE_DIFFEREE_DU_NAVIRE).gameOp),
   }),
 };
-/** Les effets qu'une op au dialecte du Péché pose (`effetsDeclenches`) sont à ce dialecte. LDB 40 l.85 */
+/** Les effets qu'une op au dialecte du Péché pose (`effetsDeclenches`) sont à ce dialecte. LDB 40 l.82 */
 const EFFETS_POSES_AU_PECHE = effetsDeclenchesDe(z.lazy((): z.ZodType<EffetDeclencheAuPeche> => mecaniqueDe({ ...REGIMES_DES_EFFETS_DECLENCHES, formule: 'peche' }).triggeredEffect));
 
 /** Les ops dont les listes jouées en place suivent le régime de leur conteneur : celles du navire, les rangées en ligne d'un
@@ -975,7 +975,7 @@ export function construire<R extends Regimes>(regimes: R) {
    * `ShipCrewHit` (`src/data/schemas/catalogue/shipCriticals.ts`) — ce qu'un Critique de coque ou un Problème de véhicule
    * fait à ceux que la coque porte. Le porteur dit QUI encaisse (`crewTarget`, REQUIS) ; l'ISSUE est faite d'ops CERTAINES
    * (`ops` — MSRC 07 l.82), d'une épreuve (le nœud `test` du Flow, dont la branche d'échec porte la conséquence —
-   * MDG 13 l.763, MSRC 07 l.78/l.94), ou des deux, les ops d'abord (SWC 05 l.95, l.173-174).
+   * MDG 13 l.761, MSRC 07 l.78/l.94), ou des deux, les ops d'abord (SWC 05 l.95, l.173-174).
    */
   const shipCrewHit = marquerProduit(nommerChamps(z
     .strictObject({
@@ -992,7 +992,7 @@ export function construire<R extends Regimes>(regimes: R) {
       }
     }), { crewTarget: { label: "cible d’équipage" }, test: { label: "Test" }, ops: { label: "opérations" } }), 'construire', 'shipCrewHit');
 
-  /** Le Test d'une réparation : une Compétence, une Caractéristique, ou un Test d'équipage. MDG 13 l.692 ; MDG 14 l.116-120 */
+  /** Le Test d'une réparation : une Compétence, une Caractéristique, ou un Test d'équipage. MDG 13 l.690 ; MDG 14 l.116-120 */
   const testDeReparation = structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
     ...jetSchema.shape,
     crewTestType: ref('crewTestType').optional(),
@@ -1001,7 +1001,7 @@ export function construire<R extends Regimes>(regimes: R) {
     ...metaDesChamps(jetSchema, { exigees: true }), crewTestType: { label: 'Test d’équipage' }, difficulty: { label: 'Difficulté' },
   }), 'construire', 'testDeReparation'), DU_CRITIQUE_DE_COQUE);
 
-  /** La ligne « Réparation » d'un Critique de coque. MDG 13 l.692-766 ; MSRC 07 l.80-86 */
+  /** La ligne « Réparation » d'un Critique de coque. MDG 13 l.690-764 ; MSRC 07 l.80-86 */
   const reparationDeCritique = z.union([
     variante('À remplacer', enumNomme({ remplacer: 'à remplacer' })),
     variante('Par des Tests', structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
@@ -1020,7 +1020,7 @@ export function construire<R extends Regimes>(regimes: R) {
     }), 'construire', 'reparationDeCritique'), DU_CRITIQUE_DE_COQUE)),
   ]);
 
-  /** Ce qui aggrave la rangée au Test d'équipage manqué de `drDEchec` DR ou plus. MDG 13 l.727 */
+  /** Ce qui aggrave la rangée au Test d'équipage manqué de `drDEchec` DR ou plus. MDG 13 l.725 */
   const ruptureDeCritique = structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
     crewTestType: ref('crewTestType'),
     drDEchec: z.number().int().positive(),
@@ -1029,7 +1029,7 @@ export function construire<R extends Regimes>(regimes: R) {
     crewTestType: { label: 'Test d’équipage' }, drDEchec: { label: 'DR d’échec' }, ops: { label: 'opérations' },
   }), 'construire', 'ruptureDeCritique'), DU_CRITIQUE_DE_COQUE);
 
-  /** Ce que subit qui monte à la station que l'avarie menace. MDG 13 l.709 */
+  /** Ce que subit qui monte à la station que l'avarie menace. MDG 13 l.707 */
   const chuteALaMontee = structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
     chance: z.number().int().min(1).max(99),
     coup: shipCrewHit,
@@ -1047,7 +1047,7 @@ export function construire<R extends Regimes>(regimes: R) {
   }), 'construire', 'siVise'), DU_CRITIQUE_DE_COQUE);
 
   /** `ShipCritEntry` (`src/data/schemas/catalogue/shipCriticals.ts`) — une rangée de Critique de coque, à fourchette quand
-   *  sa table se tire. MDG 13 l.694-766 ; MSRC 07 l.72-94 */
+   *  sa table se tire. MDG 13 l.692-764 ; MSRC 07 l.72-94 */
   const shipCritEntry = structureDuDomaine(marquerProduit(nommerChamps(proseAdressable(z.strictObject({
     min: plageSchema.shape.min.optional(),
     max: plageSchema.shape.max.optional(),
@@ -1060,11 +1060,11 @@ export function construire<R extends Regimes>(regimes: R) {
     /** EW 17 l.40 */
     ops: executeesDe(z.lazy((): z.ZodType<GameOpDeSceneAuteur> => mecaniqueDe({ [QUANTITES]: 'admis', opsDuNavire: 'admis' }).gameOp)).optional(),
     passive: passifsDe().optional(),
-    /** MDG 13 l.692-766 ; MSRC 07 l.80-86 */
+    /** MDG 13 l.690-764 ; MSRC 07 l.80-86 */
     reparation: reparationDeCritique.optional(),
-    /** MDG 13 l.727 */
+    /** MDG 13 l.725 */
     rupture: ruptureDeCritique.optional(),
-    /** MDG 13 l.709 */
+    /** MDG 13 l.707 */
     aLaMontee: chuteALaMontee.optional(),
     shrapnel: z.number().optional(),
     hullCrits: tirageSchema.optional(),
@@ -1073,9 +1073,9 @@ export function construire<R extends Regimes>(regimes: R) {
     /** MDG 12 l.349 ; MSRC 12 l.265 */
     detruitLeMoteur: z.literal(true).optional(),
     crewHit: shipCrewHit.optional(),
-    /** MDG 13 l.762, l.764, l.766 */
+    /** MDG 13 l.760, l.762, l.764 */
     exige: refs('navalTrait', { min: 1 }).optional(),
-    /** MDG 13 l.713, l.726, l.764, l.766 */
+    /** MDG 13 l.711, l.724, l.762, l.764 */
     prive: refs('navalTrait', { min: 1 }).optional(),
     /** Le problème que la coque en marche subit à la place des ops et du coup de la rangée. SWC 05 l.67 */
     problemeEnMarche: ref('problemeDeVehicule').optional(),
@@ -1151,7 +1151,7 @@ function listePassive<P>(regimes?: Regimes, catalogueSeul?: typeof OBJETS_DU_PRO
 }
 
 /** Le passif d'un symptôme ou d'une Qualité : il admet la suspension de Talents sans durée (régime `suspensionsPassives`).
- *  CRB 039 l.187 ; ZI 13 l.908 */
+ *  CRB 039 l.187 ; ZI 13 l.906 */
 export const passifQuiSuspend = () => passifsDe(mecaniqueDe({ suspensionsPassives: 'admis' }).gameOp);
 
 /** Liste d'ops EXÉCUTÉE (`applyOps`, ou un interprète restreint : `appliquerLesOpsDeNaissance`, `applyOnFailInline`) : `auTotal` y

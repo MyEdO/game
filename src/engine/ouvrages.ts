@@ -71,23 +71,23 @@ export function optionsPrises(o: OuvrageFixe, choix: Readonly<Record<string, rea
 export const optionsRetenues = (o: OuvrageFixe, { options }: Pick<OuvrageEnCours, 'options'>): ValeurDOption[] =>
   (o.options ?? []).flatMap((g) => g.valeurs.filter((v) => options?.[g.id]?.includes(v.id)));
 
-/** L'ouvrage se joue-t-il d'un seul Test, à réussir, plutôt qu'en DR à réunir ? VDM 03 l.665-681, l.736 */
+/** L'ouvrage se joue-t-il d'un seul Test, à réussir, plutôt qu'en DR à réunir ? VDM 03 l.663-679, l.734 */
 export const seJoueDUnTest = ({ cible, aPreparer }: Pick<OuvrageEnCours, 'cible' | 'aPreparer'>): boolean => aPreparer !== undefined || cible === 0;
 
-/** Les matériaux du travail `o` aux options `valeurs`, en sous. LSS 42 l.50 ; VDM 03 l.685-707 */
+/** Les matériaux du travail `o` aux options `valeurs`, en sous. LSS 42 l.50 ; VDM 03 l.683-705 */
 export const materiauxDeLOuvrage = (o: OuvrageFixe, valeurs: readonly ValeurDOption[]): number =>
   [o, ...valeurs].reduce((n, { materiaux }) => n + (materiaux ? toBrass(toMoney(materiaux)) : 0), 0);
 
-/** Les Activités que prend le premier Test d'un travail aux options `valeurs`. VDM 03 l.685-707 */
+/** Les Activités que prend le premier Test d'un travail aux options `valeurs`. VDM 03 l.683-705 */
 export const activitesDeLOuvrage = (valeurs: readonly ValeurDOption[]): number => Math.max(1, ...valeurs.map((v) => v.activites ?? 1));
 
 /** La Difficulté que le travail `o` aux options `valeurs` impose à son Test, `aPreparer` compris ; `undefined`, celle de
- *  l'Activité. VDM 03 l.665-681, l.736-789 */
+ *  l'Activité. VDM 03 l.663-679, l.734-787 */
 export const difficulteDeLOuvrage = (o: OuvrageFixe, valeurs: readonly ValeurDOption[], aPreparer: boolean): Difficulty | undefined =>
   (aPreparer ? o.prealable : valeurs.find((v) => v.difficulty)?.difficulty);
 
 /** Les unités que donne un travail qui en rend `unites`, achevé d'un Test à `sl` DR : son `rendement`, arrondi au
- *  défaut. VDM 03 l.665, l.671 */
+ *  défaut. VDM 03 l.663, l.669 */
 export const unitesRendues = (unites: number, rendement: OuvrageFixe['rendement'], sl: number): number =>
   (rendement ? Math.floor(unites * (100 + Math.min(rendement.max, Math.max(0, sl) * rendement.parDR)) / 100) : unites);
 
