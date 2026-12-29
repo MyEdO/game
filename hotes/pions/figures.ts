@@ -51,6 +51,8 @@ interface Gabarit {
   /** La couleur des bras et des mains : celle des manches et des mains de la pièce de plus haut rang qui la déclare,
    *  sinon celle du corps de sa race, sinon la peau, et pour les bras l'étoffe principale sous un torse couvert. */
   manches: string;
+  /** Sa tenue lui met déjà un carquois au dos. */
+  carquois: boolean;
   /** La coupe des manches de la même pièce ; ajustées sans elle. */
   coupeDesManches?: DessinDeLaPiece['coupeDesManches'];
   /** Ce que la main libre tient : son dessin, la main à l'origine, et comment elle le présente. */
@@ -199,6 +201,7 @@ function gabaritDe({ portee: commune, forme, id, deFace: campe }: ApparenceDePio
     teinte: tenue, tenue: `url(#${idDuDegrade(tenue)})`, ombre: palette?.vet2 ?? assombrir(tenue), peau, accent: palette?.accent,
     manches: manches ? teinteDesManches(manches) : torseNu ? teinteDesManches(corpsDeRace?.manches ?? 'peau') : tenue, mains: mains ? couleur(mains) : peau,
     ...(coupeDesManches ? { coupeDesManches } : {}), ...(enMain ? { enMain } : {}),
+    carquois: portees.some(({ cle }) => cle.id === 'carquois'),
     griffes: corpsDeRace?.griffes ?? false,
     corps: tete?.allure ?? 'debout',
     ...(id === undefined ? {} : { id }), ...(arme ? { arme } : {}), ...(tete?.facture ? { facture: tete.facture } : {}), prise: (arme || armeSecondaire) && (main?.mains === 2 && !(enMain && arme?.arme === 'baton') ? 'deux-mains' : 'une-main'),
@@ -499,7 +502,7 @@ const accroche = (g: Gabarit, accroche: { x: number; y: number }, s: string) => 
 /** Les armes rangées au dos, accrochées au dos du corps de `g` (`accroche`) : à l'arrière de son torse, à mi-hauteur. */
 function auDos(g: Gabarit): string {
   const rangees = g.rangees.filter(({ point }) => AU_DOS.has(point));
-  const tir = [g.arme, ...rangees].some((a) => a?.arme === 'arc' || a?.arme === 'arbalete');
+  const tir = !g.carquois && [g.arme, ...rangees].some((a) => a?.arme === 'arc' || a?.arme === 'arbalete');
   return accroche(g, { x: ETALON.flancs.torse.min, y: (ETALON.epaule[1] + ETALON.hanche) / 2 }, rangees.map((a, rang) =>
     `<g transform="translate(${a.arme === 'arc' ? -1 : -2 - rang * 4},-44) rotate(${a.arme === 'arc' ? 146 : -30}) scale(${a.arme === 'arc' ? 1 : 0.86})">${dessinDe(g, a, true)}</g>`).join('') + (tir ? CARQUOIS : ''));
 }

@@ -206,10 +206,11 @@ function formesDeTeteDuCombattant(c: Combatant, cat: Catalogue): Pick<PorteeDeCo
 }
 
 /** Les formes candidates de l'arme `w` sous la tenue `tenue` : l'arme du métier (`arme`) pour une arme dont personne n'a choisi
- *  la forme, si c'est une arme simple, une arme de statbloc à la forme commune, ou une arme de même racine ; sinon les
+ *  la forme, ou que sa seule classe a choisie (`classes`), si c'est une arme simple, une arme de statbloc à la forme commune, ou une arme de même racine ; sinon les
  *  siennes (`apparencesCandidates`). */
 function candidatsDeLArme(w: Weapon, tenue: LigneDeGardeRobe<'tenue'> | undefined, cat: Catalogue): readonly string[] {
-  const forme = w.apparence === undefined ? entreeDe('apparences', tenue?.arme?.id, cat) : undefined, racine = forme?.shape?.id ?? forme?.id;
+  const libre = w.apparence === undefined || entreeDe('apparences', w.apparence, cat)?.classes !== undefined;
+  const forme = libre ? entreeDe('apparences', tenue?.arme?.id, cat) : undefined, racine = forme?.shape?.id ?? forme?.id;
   const simple = w.shape?.id === entreeDe('trappings', 'arme-simple', cat)?.shape?.id && (w.trappingId === undefined || w.trappingId === 'arme-simple');
   return forme && racine && (simple || w.shape?.id === racine) ? [...new Set([forme.id, racine])] : apparencesCandidates(w, cat);
 }
@@ -231,9 +232,11 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
   const dAuteur = apparenceDAuteur(c, cat), carriere = c.career ?? dAuteur.tenue;
   const tenue = ligneDeGardeRobe('tenue', c.appearance?.tenue ?? dAuteur.habit?.id ?? tenuesDeLaFaction[carriere ?? '']?.id, cat)
     ?? tenueDeLaCarriere(carriere, priestCult(c, cat), cat);
+  /** Les formes des armes tenues que son métier a choisies : la même arme ne se range pas en plus sur lui. */
+  const duMetier: ReadonlySet<string | undefined> = new Set(tenues.flatMap(({ arme }) => { const racine = candidatsDeLArme(arme, tenue, cat).at(-1); return racine === arme.shape?.id ? [] : [racine]; }));
   const objets: ObjetPorte[] = [
     ...tenues.filter(({ arme }) => estUneVraieArme(arme)).map(({ arme, hand, mains }) => ({ nom: arme.trappingId ?? arme.label, trappingId: arme.trappingId, candidats: candidatsDeLArme(arme, tenue, cat), prise: hand, mains, ...saTeinte(arme, cat) })),
-    ...rangees.filter(estUneVraieArme).map((w) => ({ nom: w.trappingId ?? w.label, trappingId: w.trappingId, candidats: candidatsDeLArme(w, tenue, cat), mains: weaponHands(w, undefined, cat), ...rangementDerive(w, cat), ...saTeinte(w, cat) })),
+    ...rangees.filter((w) => estUneVraieArme(w) && !duMetier.has(w.shape?.id)).map((w) => ({ nom: w.trappingId ?? w.label, trappingId: w.trappingId, candidats: candidatsDeLArme(w, tenue, cat), mains: weaponHands(w, undefined, cat), ...rangementDerive(w, cat), ...saTeinte(w, cat) })),
     ...(c.items ?? [])
       .filter((i) => i.equipped && i.kind !== 'armor' && !armes.has(i.uid) && i.trappingId !== undefined && piecesDeLObjet(i.trappingId, undefined, cat).length > 0)
       .map((i) => ({ nom: i.trappingId!, trappingId: i.trappingId, candidats: [], ...saTeinte(i, cat) })),

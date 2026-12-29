@@ -2479,6 +2479,31 @@
     "coupeDesManches": "retroussees"
   },
   {
+    "id": "cape-bordee",
+    "type": "garde-robe",
+    "label": "Cape bordée",
+    "kind": "variante",
+    "piece": {
+      "id": "cape"
+    },
+    "dessins": {
+      "dos": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-9,-56.4C-16,-53 -20,-32 -22.6,-5Q-11,-1 0,-3.6Q11,-1 22.6,-5C20,-32 16,-53 9,-56.4Q0,-59 -9,-56.4Z\" fill=\"var(--vet1, #5d5140)\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-9,-56.4C-16,-53 -20,-32 -22.6,-5Q-17,-3 -13.6,-2.9C-13,-28 -11.6,-46 -9,-56.4Z\" fill=\"var(--vet1-ombre, #614936)\"/><path d=\"M-9.6,-36L-12.6,-4Q0,-5 13,-4L10,-36Z\" fill=\"var(--vet1-ombre, #614936)\"/><path d=\"M-21.9,-8.2Q-11,-4.2 0,-6.8Q11,-4.2 21.9,-8.2\" fill=\"none\" stroke=\"var(--vet2, #6e3b33)\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-22.3,-9.6Q-11,-5.6 0,-8.2Q11,-5.6 22.3,-9.6\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-10.6,-55C-16,-50 -19,-34 -21.2,-10M10.6,-55C16,-50 19,-34 21.2,-10\" fill=\"none\" stroke=\"var(--vet2, #6e3b33)\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M14.6,-44C16,-32 17,-20 17.6,-8\" fill=\"none\" stroke=\"var(--vet1-ombre, #614936)\" stroke-width=\"0.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+      "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-9.4,-56.6C-13.6,-55.6 -16,-51 -15.6,-45.6C-12,-49.4 -8,-51 -4.6,-51.4L0,-46.6L4.6,-51.4C8,-51 12,-49.4 15.6,-45.6C16,-51 13.6,-55.6 9.4,-56.6Q0,-54.6 -9.4,-56.6Z\" fill=\"var(--vet1, #5d5140)\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-15.2,-46.4C-12,-50 -8,-51.8 -4.4,-52.2L0,-47.8L4.4,-52.2C8,-51.8 12,-50 15.2,-46.4\" fill=\"none\" stroke=\"var(--vet2, #6e3b33)\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M0,-55.6L2.4,-51.6L0,-47.4L-2.4,-51.6Z\" fill=\"#c9a14a\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linejoin=\"round\"/><circle cx=\"0\" cy=\"-51.6\" r=\"0.9\" fill=\"#3f9a6a\" stroke=\"#1f1712\" stroke-width=\"0.3\"/></svg>"
+    }
+  },
+  {
+    "id": "epaulieres-d-ithilmar",
+    "type": "garde-robe",
+    "label": "Épaulières d’ithilmar",
+    "kind": "variante",
+    "piece": {
+      "id": "epaulieres"
+    },
+    "dessins": {
+      "epaules": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-6,-56C-9,-60.6 -15,-59.6 -19.6,-53C-17,-51 -12,-49.6 -7.6,-51.6Z\" fill=\"var(--metal, #9aa59c)\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-7.8,-55.4Q-13,-57 -18.4,-53.2\" fill=\"none\" stroke=\"#c9a14a\" stroke-width=\"0.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-8,-51.6Q-13,-49.6 -17.6,-51.4L-16.6,-46.4Q-12,-45.4 -8.6,-47.6Z\" fill=\"var(--metal-ombre, #6b7075)\" stroke=\"#1f1712\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><path d=\"M6,-56C9,-60.6 15,-59.6 19.6,-53C17,-51 12,-49.6 7.6,-51.6Z\" fill=\"var(--metal, #9aa59c)\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M7.8,-55.4Q13,-57 18.4,-53.2\" fill=\"none\" stroke=\"#c9a14a\" stroke-width=\"0.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M8,-51.6Q13,-49.6 17.6,-51.4L16.6,-46.4Q12,-45.4 8.6,-47.6Z\" fill=\"var(--metal-ombre, #6b7075)\" stroke=\"#1f1712\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/></svg>"
+    }
+  },
+  {
     "id": "voile",
     "type": "garde-robe",
     "label": "Voile",
@@ -2922,7 +2947,7 @@
     },
     "rang": 70,
     "dessins": {
-      "dos": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M13,-68L16.4,-79M15,-66.6L21,-76.6M11.4,-69L11.6,-81\" fill=\"none\" stroke=\"#d9cba6\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M15,-75L16.4,-79.4M18.6,-72.8L21,-77M11.5,-76L11.6,-81.4\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M15,-75L16.4,-79.4M18.6,-72.8L21,-77M11.5,-76L11.6,-81.4\" fill=\"none\" stroke=\"var(--vet2, #5e4630)\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M9,-70.6L17.4,-66L-9,-30L-15.6,-35Z\" fill=\"var(--cuir, #6b4a2e)\"/><path d=\"M9,-70.6L11.6,-69.2L-13.4,-33.2L-15.6,-35Z\" fill=\"var(--cuir-ombre, #4a3320)\"/><path d=\"M9,-70.6L17.4,-66L-9,-30L-15.6,-35Z\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M6.4,-67L14.6,-62.4\" fill=\"none\" stroke=\"#c9a14a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+      "dos": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><g transform=\"translate(11.6,-72) rotate(2)\"><path d=\"M0,8V-7\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M0,8V-7\" fill=\"none\" stroke=\"#d8c39a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M0,-1L-2.6,-3.6V-10L0,-7.4L2.6,-10V-3.6Z\" fill=\"var(--vet2, #6e3b33)\" stroke=\"#1f1712\" stroke-width=\"0.6\" stroke-linejoin=\"round\"/><path d=\"M0,-2V-8\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><g transform=\"translate(14.6,-70.4) rotate(16)\"><path d=\"M0,8V-7\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M0,8V-7\" fill=\"none\" stroke=\"#d8c39a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M0,-1L-2.6,-3.6V-10L0,-7.4L2.6,-10V-3.6Z\" fill=\"var(--vet2, #6e3b33)\" stroke=\"#1f1712\" stroke-width=\"0.6\" stroke-linejoin=\"round\"/><path d=\"M0,-2V-8\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><g transform=\"translate(18,-67.6) rotate(30)\"><path d=\"M0,8V-7\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M0,8V-7\" fill=\"none\" stroke=\"#d8c39a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M0,-1L-2.6,-3.6V-10L0,-7.4L2.6,-10V-3.6Z\" fill=\"var(--vet2, #6e3b33)\" stroke=\"#1f1712\" stroke-width=\"0.6\" stroke-linejoin=\"round\"/><path d=\"M0,-2V-8\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><path d=\"M9,-70.6L17.4,-66L-9,-30L-15.6,-35Z\" fill=\"var(--cuir, #857c52)\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M9,-70.6L11.6,-69.2L-13.4,-33.2L-15.6,-35Z\" fill=\"var(--cuir-ombre, #4a3320)\"/><path d=\"M6.4,-67L14.6,-62.4M-7.6,-46L.6,-41\" fill=\"none\" stroke=\"#c9a14a\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
       "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M7.4,-55.4L9.6,-54L-9,-36L-10.6,-38Z\" fill=\"var(--cuir, #6b4a2e)\" stroke=\"#1f1712\" stroke-width=\"0.6\" stroke-linejoin=\"round\"/></svg>"
     }
   },
@@ -4261,6 +4286,141 @@
     "geste": "hampe",
     "dessins": {
       "main": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M0,34L.6,4L-.6,-16L.4,-32\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M0,34L.6,4L-.6,-16L.4,-32\" fill=\"none\" stroke=\"#7a5432\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"0.3\" cy=\"-32.6\" r=\"2.4\" fill=\"#7a5432\" stroke=\"#1f1712\" stroke-width=\"0.6\"/><path d=\"M-.6,-16L2.6,-19M.6,10L-2,7\" fill=\"none\" stroke=\"#54381f\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+    }
+  },
+  {
+    "id": "marmite",
+    "type": "garde-robe",
+    "label": "Marmite en guise de casque",
+    "kind": "piece",
+    "categorie": "accessoire",
+    "emplacement": {
+      "id": "tete"
+    },
+    "rang": 20,
+    "sommet": -17,
+    "dessins": {
+      "tete": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-20 -30 40 60\"><path d=\"M-8,-4.6C-9.6,-10 -8.6,-15 -5,-16.4Q0,-17.6 5,-16.4C8.6,-15 9.6,-10 8,-4.6Q0,-6.8 -8,-4.6Z\" fill=\"#565c66\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-8,-4.6C-9.6,-10 -8.6,-15 -5,-16.4Q-3.6,-16.8 -2.2,-16.9C-5.4,-14.4 -6,-10 -5,-5.4Z\" fill=\"#363b44\"/><path d=\"M-9.2,-3.2Q0,-6.6 9.2,-3.2L9.2,-5.4Q0,-8.8 -9.2,-5.4Z\" fill=\"#6d747f\" stroke=\"#1f1712\" stroke-width=\"0.6\" stroke-linejoin=\"round\"/><path d=\"M-8.6,-9Q-12.4,-9.6 -11.6,-5.4\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-8.6,-9Q-12.4,-9.6 -11.6,-5.4\" fill=\"none\" stroke=\"#8a919c\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M8.6,-9Q12.4,-9.6 11.6,-5.4\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M8.6,-9Q12.4,-9.6 11.6,-5.4\" fill=\"none\" stroke=\"#8a919c\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M4,-14.8Q6.4,-13 6.6,-9\" fill=\"none\" stroke=\"#a8b0bb\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M1,-12l1.8,1.6M-2,-9.6l1.4,-1.2\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+    }
+  },
+  {
+    "id": "balafre",
+    "type": "garde-robe",
+    "label": "Balafre",
+    "kind": "piece",
+    "categorie": "accessoire",
+    "emplacement": {
+      "id": "visage"
+    },
+    "rang": 4,
+    "sommet": -5,
+    "dessins": {
+      "tete": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-20 -30 40 60\"><path d=\"M-4.6,-4.4Q-2.2,-1 -2.8,4.4\" fill=\"none\" stroke=\"#a04a3e\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-5,-2.4L-2.8,-2.8M-4.2,.4L-1.8,.2M-4,2.8L-1.8,2.8\" fill=\"none\" stroke=\"#a04a3e\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+    }
+  },
+  {
+    "id": "chapeau-de-bravache",
+    "type": "garde-robe",
+    "label": "Grand chapeau de bravache",
+    "kind": "piece",
+    "categorie": "accessoire",
+    "emplacement": {
+      "id": "tete"
+    },
+    "rang": 20,
+    "sommet": -14,
+    "dessins": {
+      "tete": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-20 -30 40 60\"><path d=\"M-6.2,-5.8C-7,-11.4 -5.4,-14.4 -1,-13.6C3,-14.8 6.8,-12.4 6.2,-5.8Z\" fill=\"var(--vet1, #5d5140)\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-6.2,-5.8C-7,-11.4 -5.4,-14.4 -1,-13.6C-3.6,-12 -4,-9 -3.6,-5.8Z\" fill=\"var(--vet1-ombre, #614936)\"/><path d=\"M-6.4,-8.2Q0,-10.2 6.3,-8.2L6.2,-5.8Q0,-7.8 -6.2,-5.8Z\" fill=\"var(--vet2, #6e3b33)\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linejoin=\"round\"/><path d=\"M-15.6,-7.6C-12,-11 -7,-8.4 0,-7.4C6,-8 11,-7.6 15.6,-3C11,-.8 4,-3 0,-3.2C-5,-3 -11,-2.6 -15.6,-7.6Z\" fill=\"var(--vet1, #5d5140)\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-15.6,-7.6C-11,-2.6 -5,-3 0,-3.2C4,-3 11,-.8 15.6,-3C10,-3.4 4,-4.6 0,-4.6C-5,-4.4 -10,-4.6 -15.6,-7.6Z\" fill=\"var(--vet1-ombre, #614936)\"/><path d=\"M4.6,-8.4C8,-13 7,-20 -1,-21.6C-9,-23 -14,-18 -13.6,-13C-11.4,-16.4 -8.6,-16.6 -6.6,-15.4C-2,-17 2.4,-14 3.4,-7.6Z\" fill=\"#ead9b4\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M4,-8.6C6,-14 2,-19 -5,-18.8M-9,-19L-10.4,-15.4M-4,-21L-5,-17.6M1.6,-20L-.4,-16.6M5.4,-16.6L2.4,-14.4\" fill=\"none\" stroke=\"#a8946a\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"4.4\" cy=\"-7.8\" r=\"1.2\" fill=\"#c9a14a\" stroke=\"#1f1712\" stroke-width=\"0.4\"/></svg>"
+    }
+  },
+  {
+    "id": "cagoule-de-geolier",
+    "type": "garde-robe",
+    "label": "Cagoule de geôlier",
+    "kind": "piece",
+    "categorie": "accessoire",
+    "emplacement": {
+      "id": "tete"
+    },
+    "rang": 20,
+    "sommet": -13.6,
+    "dessins": {
+      "tete": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-20 -30 40 60\"><path d=\"M-8.6,9.4C-9.6,3 -8.4,-2 -7.6,-5C-6.6,-11 -2.4,-13.4 0,-13.6C2.4,-13.4 6.6,-11 7.6,-5C8.4,-2 9.6,3 8.6,9.4Q4.6,7.4 3.4,3.4Q0,1.6 -3.4,3.4Q-4.6,7.4 -8.6,9.4Z\" fill=\"var(--cuir, #857c52)\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-8.6,9.4C-9.6,3 -8.4,-2 -7.6,-5C-6.6,-11 -2.4,-13.4 0,-13.6C-4,-10 -5,-4 -4.6,4.8Q-5.6,7.8 -8.6,9.4Z\" fill=\"var(--cuir-ombre, #4a3320)\"/><ellipse cx=\"-2.9\" cy=\"-1.1\" rx=\"1.9\" ry=\"1.6\" fill=\"#1a120c\" stroke=\"#1f1712\" stroke-width=\"0.4\"/><ellipse cx=\"2.9\" cy=\"-1.1\" rx=\"1.9\" ry=\"1.6\" fill=\"#1a120c\" stroke=\"#1f1712\" stroke-width=\"0.4\"/><circle cx=\"-2.7\" cy=\"-1\" r=\"0.7\" fill=\"#f2ead2\" stroke=\"#1f1712\" stroke-width=\"0\"/><circle cx=\"3.1\" cy=\"-1\" r=\"0.7\" fill=\"#f2ead2\" stroke=\"#1f1712\" stroke-width=\"0\"/><path d=\"M0,-13.4V-4M-3.4,3.4Q0,1.6 3.4,3.4\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-.8,-11h1.6M-.8,-8.6h1.6M-.8,-6.2h1.6\" fill=\"none\" stroke=\"#c79a62\" stroke-width=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+    }
+  },
+  {
+    "id": "oeil-de-skryre",
+    "type": "garde-robe",
+    "label": "Œil mécanique de Skryre",
+    "kind": "piece",
+    "categorie": "accessoire",
+    "emplacement": {
+      "id": "visage"
+    },
+    "rang": 30,
+    "sommet": -6,
+    "dessins": {
+      "tete": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-20 -30 40 60\"><path d=\"M-7,-5L7.4,-1.6\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-7,-5L7.4,-1.6\" fill=\"none\" stroke=\"var(--cuir, #857c52)\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"3.2\" cy=\"-2.2\" r=\"3.3\" fill=\"#b8862f\" stroke=\"#1f1712\" stroke-width=\"0.7\"/><circle cx=\"3.2\" cy=\"-2.2\" r=\"2.1\" fill=\"#2f6d2a\" stroke=\"#1f1712\" stroke-width=\"0.5\"/><circle cx=\"3.2\" cy=\"-2.2\" r=\"1.2\" fill=\"#9dff6a\" stroke=\"#1f1712\" stroke-width=\"0\"/><circle cx=\"2.5\" cy=\"-3\" r=\"0.5\" fill=\"#f3ffe6\" stroke=\"#1f1712\" stroke-width=\"0\"/></svg>"
+    }
+  },
+  {
+    "id": "bandouliere-de-couteaux",
+    "type": "garde-robe",
+    "label": "Bandoulière de couteaux",
+    "kind": "piece",
+    "categorie": "accessoire",
+    "emplacement": {
+      "id": "bandouliere"
+    },
+    "rang": 72,
+    "dessins": {
+      "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-10.8,-55.4L-7.2,-56.8L11.6,-36L10.8,-32.6Z\" fill=\"var(--cuir, #857c52)\" stroke=\"#1f1712\" stroke-width=\"0.6\" stroke-linejoin=\"round\"/><path d=\"M-10.8,-55.4L-9,-56.1L11.2,-34.4L10.8,-32.6Z\" fill=\"var(--cuir-ombre, #4a3320)\"/><g transform=\"translate(-5.6,-51) rotate(-42)\"><path d=\"M-1.5,0L1.5,0L1.2,-1.2L-1.2,-1.2Z\" fill=\"#c9a14a\" stroke=\"#1f1712\" stroke-width=\"0.4\" stroke-linejoin=\"round\"/><path d=\"M-.8,-1.2L.8,-1.2L.8,-5.4L-.8,-5.4Z\" fill=\"var(--cuir, #857c52)\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linejoin=\"round\"/><path d=\"M-1.3,.2L1.3,.2L0,6Z\" fill=\"#cfd5dc\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linejoin=\"round\"/></g><g transform=\"translate(-1.2,-46.2) rotate(-42)\"><path d=\"M-1.5,0L1.5,0L1.2,-1.2L-1.2,-1.2Z\" fill=\"#c9a14a\" stroke=\"#1f1712\" stroke-width=\"0.4\" stroke-linejoin=\"round\"/><path d=\"M-.8,-1.2L.8,-1.2L.8,-5.4L-.8,-5.4Z\" fill=\"var(--cuir, #857c52)\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linejoin=\"round\"/><path d=\"M-1.3,.2L1.3,.2L0,6Z\" fill=\"#cfd5dc\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linejoin=\"round\"/></g><g transform=\"translate(3.2,-41.4) rotate(-42)\"><path d=\"M-1.5,0L1.5,0L1.2,-1.2L-1.2,-1.2Z\" fill=\"#c9a14a\" stroke=\"#1f1712\" stroke-width=\"0.4\" stroke-linejoin=\"round\"/><path d=\"M-.8,-1.2L.8,-1.2L.8,-5.4L-.8,-5.4Z\" fill=\"var(--cuir, #857c52)\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linejoin=\"round\"/><path d=\"M-1.3,.2L1.3,.2L0,6Z\" fill=\"#cfd5dc\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linejoin=\"round\"/></g></svg>"
+    }
+  },
+  {
+    "id": "harnais-de-skryre",
+    "type": "garde-robe",
+    "label": "Harnais mécanique de Skryre",
+    "kind": "piece",
+    "categorie": "vetement",
+    "rang": 64,
+    "allures": {
+      "voute": {
+        "dessins": {
+          "dos": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-18,-60L-9,-62L-7.6,-40L-17,-38Z\" fill=\"#8a6a34\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-18,-60L-15,-60.8L-14,-38.6L-17,-38Z\" fill=\"#5c4520\"/><path d=\"M-15.6,-57L-11,-58L-10.2,-44L-15,-43Z\" fill=\"#4fae3c\" stroke=\"#1f1712\" stroke-width=\"0.6\" stroke-linejoin=\"round\"/><path d=\"M-14.4,-54L-12.8,-54.4L-12.4,-47L-14,-46.6Z\" fill=\"#c8ff9a\"/><path d=\"M-15.6,-62.6L-11.4,-63.6L-11,-60.6L-15.2,-60Z\" fill=\"#6d747f\" stroke=\"#1f1712\" stroke-width=\"0.6\" stroke-linejoin=\"round\"/><path d=\"M-12,-63Q-6,-70 2,-60\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-12,-63Q-6,-70 2,-60\" fill=\"none\" stroke=\"#a5792f\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+          "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-12.6,-46Q-6,-50 .6,-47L-.6,-36Q-7,-33.6 -12.4,-37Z\" fill=\"#8d95a1\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-12.6,-46Q-10.6,-47.4 -8.6,-48L-9,-34.8L-12.4,-37Z\" fill=\"#5f6774\"/><circle cx=\"-10.4\" cy=\"-44.6\" r=\"0.6\" fill=\"#c9a14a\" stroke=\"#1f1712\" stroke-width=\"0.3\"/><circle cx=\"-1.6\" cy=\"-45\" r=\"0.6\" fill=\"#c9a14a\" stroke=\"#1f1712\" stroke-width=\"0.3\"/><circle cx=\"-2.4\" cy=\"-37.6\" r=\"0.6\" fill=\"#c9a14a\" stroke=\"#1f1712\" stroke-width=\"0.3\"/><circle cx=\"-6\" cy=\"-41.4\" r=\"2.7\" fill=\"#b8862f\" stroke=\"#1f1712\" stroke-width=\"0.6\"/><circle cx=\"-6\" cy=\"-41.4\" r=\"1.6\" fill=\"#7dff5a\" stroke=\"#1f1712\" stroke-width=\"0\"/><path d=\"M-1,-42Q6,-38 5,-30Q4,-25 -4,-26\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-1,-42Q6,-38 5,-30Q4,-25 -4,-26\" fill=\"none\" stroke=\"#a5792f\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M2,-41L12,-47\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M2,-41L12,-47\" fill=\"none\" stroke=\"var(--cuir, #857c52)\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-7.4,-29L-1.6,-28.4L-2,-22.6L-7,-23Z\" fill=\"#6d747f\" stroke=\"#1f1712\" stroke-width=\"0.6\" stroke-linejoin=\"round\"/><circle cx=\"-4.6\" cy=\"-25.8\" r=\"1.3\" fill=\"#7dff5a\" stroke=\"#1f1712\" stroke-width=\"0.4\"/></svg>"
+        }
+      }
+    }
+  },
+  {
+    "id": "mante-de-brute",
+    "type": "garde-robe",
+    "label": "Mante de mercenaire ogre",
+    "kind": "piece",
+    "categorie": "vetement",
+    "rang": 62,
+    "allures": {
+      "brute": {
+        "dessins": {
+          "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-17,-57C-24,-55 -27.6,-50 -27.4,-43L-24,-45.6L-22,-41L-18.6,-45L-15,-41.6L-11.6,-46.4L-7,-43.6L-3.6,-47.4L0,-44.6L3.6,-47.4L7,-43.6L11.6,-46.4L15,-41.6L18.6,-45L22,-41L24,-45.6L27.4,-43C27.6,-50 24,-55 17,-57Q0,-52.6 -17,-57Z\" fill=\"var(--fourrure, #5a4634)\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-17,-57C-24,-55 -27.6,-50 -27.4,-43L-24,-45.6L-22,-41L-18.6,-45C-20,-50 -19,-54 -17,-57Z\" fill=\"#000\" opacity=\".25\"/><path d=\"M-20,-51l-.8,4M-13,-51l-.6,4M-6,-50.4l0,3.6M6,-50.4l0,3.6M13,-51l.6,4M20,-51l.8,4\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-9,-54.6Q0,-49.4 9,-54.6L10,-51Q0,-45 -10,-51Z\" fill=\"var(--vet1, #5d5140)\" stroke=\"#1f1712\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><path d=\"M-2.4,-48.4L2.4,-48.4L5,-37L.6,-40L-3.6,-36.4Z\" fill=\"var(--vet1, #5d5140)\" stroke=\"#1f1712\" stroke-width=\"0.6\" stroke-linejoin=\"round\"/><path d=\"M-1,-47L-1.6,-40\" fill=\"none\" stroke=\"var(--vet1-ombre, #614936)\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+        }
+      }
+    }
+  },
+  {
+    "id": "manches-de-brute",
+    "type": "garde-robe",
+    "label": "Manches à crevés de brute",
+    "kind": "piece",
+    "categorie": "vetement",
+    "rang": 61,
+    "allures": {
+      "brute": {
+        "dessins": {
+          "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-15,-31.6Q0,-26 15,-31.6L15.6,-28Q0,-22.4 -15.6,-28Z\" fill=\"var(--vet1, #5d5140)\" stroke=\"#1f1712\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><path d=\"M-1.6,-28.6L6,-29.6L8.6,-13L3,-16L-1,-11.6Z\" fill=\"var(--vet1, #5d5140)\" stroke=\"#1f1712\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><path d=\"M-1.6,-28.6L.8,-28.9L.6,-13.2L-1,-11.6Z\" fill=\"var(--vet1-ombre, #614936)\"/></svg>"
+        }
+      }
     }
   },
   {
