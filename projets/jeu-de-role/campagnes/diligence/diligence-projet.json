@@ -175,12 +175,12 @@
      ],
      "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "01",
+      "ch": "12",
       "parts": [
        {
         "kind": "blocs",
         "sec": "le-proprietaire",
-        "secOcc": 2,
+        "secOcc": 1,
         "b0": 0,
         "b1": 0,
         "sum": "38e48aee36c04e9f"
@@ -257,7 +257,7 @@
      ],
      "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "01",
+      "ch": "12",
       "parts": [
        {
         "kind": "blocs",
@@ -331,12 +331,12 @@
      ],
      "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "01",
+      "ch": "12",
       "parts": [
        {
         "kind": "blocs",
         "sec": "le-barman",
-        "secOcc": 2,
+        "secOcc": 1,
         "b0": 0,
         "b1": 0,
         "sum": "32d9b703acdfaede"
@@ -433,7 +433,7 @@
      ],
      "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "01",
+      "ch": "12",
       "parts": [
        {
         "kind": "blocs",
@@ -527,7 +527,7 @@
      ],
      "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "01",
+      "ch": "12",
       "parts": [
        {
         "kind": "blocs",
@@ -608,7 +608,7 @@
      ],
      "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "01",
+      "ch": "12",
       "parts": [
        {
         "kind": "blocs",
@@ -734,7 +734,7 @@
      ],
      "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "01",
+      "ch": "12",
       "parts": [
        {
         "kind": "blocs",
@@ -853,7 +853,7 @@
      "corruption": 6,
      "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "01",
+      "ch": "12",
       "parts": [
        {
         "kind": "blocs",
@@ -1050,12 +1050,12 @@
      ],
      "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "01",
+      "ch": "12",
       "parts": [
        {
         "kind": "blocs",
         "sec": "le-joueur",
-        "secOcc": 2,
+        "secOcc": 1,
         "b0": 0,
         "b1": 0,
         "sum": "39eea4a47687a683"
@@ -1272,7 +1272,7 @@
      ],
      "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "02",
+      "ch": "19",
       "parts": [
        {
         "kind": "blocs",
@@ -1333,7 +1333,7 @@
      "optionals": [],
      "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "02",
+      "ch": "19",
       "parts": [
        {
         "kind": "blocs",
@@ -1398,7 +1398,7 @@
      "optionals": [],
      "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "02",
+      "ch": "19",
       "parts": [
        {
         "kind": "blocs",
@@ -1459,7 +1459,7 @@
      "optionals": [],
      "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "02",
+      "ch": "19",
       "parts": [
        {
         "kind": "blocs",
@@ -1520,7 +1520,7 @@
      "optionals": [],
      "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "02",
+      "ch": "19",
       "parts": [
        {
         "kind": "blocs",
@@ -1633,7 +1633,7 @@
      ],
      "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "02",
+      "ch": "19",
       "parts": [
        {
         "kind": "blocs",
@@ -1771,7 +1771,7 @@
      ],
      "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "02",
+      "ch": "19",
       "parts": [
        {
         "kind": "blocs",
@@ -1913,7 +1913,7 @@
      ],
      "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "02",
+      "ch": "19",
       "parts": [
        {
         "kind": "blocs",
@@ -2007,7 +2007,7 @@
      ],
      "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "02",
+      "ch": "19",
       "parts": [
        {
         "kind": "blocs",
@@ -2151,7 +2151,7 @@
      ],
      "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "10",
+      "ch": "059",
       "parts": [
        {
         "kind": "blocs",
@@ -2318,7 +2318,7 @@
      ],
      "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "10",
+      "ch": "059",
       "parts": [
        {
         "kind": "blocs",
@@ -2520,7 +2520,7 @@
      ],
      "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "10",
+      "ch": "059",
       "parts": [
        {
         "kind": "blocs",
@@ -2751,7 +2751,7 @@
      ],
      "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "10",
+      "ch": "059",
       "parts": [
        {
         "kind": "blocs",
