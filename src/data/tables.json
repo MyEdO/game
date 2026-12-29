@@ -13595,7 +13595,7 @@
             ]
           }
         },
-        "maison": "« Travel aboard the boat is impossible until the damage is repaired » (Lustria 83 l.139) : chaque Étape commencée sans l’avoir réparé est perdue ; faute de charpentier, la compagnie en perd une à bricoler, et le gréement lâche de nouveau au bout de l’expédition. Le passeur répare le sien en une Étape. Une barque sans voile n’a pas de gréement. Valeurs maison révisables. MyEdO/game#6516"
+        "maison": "« Travel aboard the boat is impossible until the damage is repaired » (Lustria 83 l.139) : chaque Étape commencée sans l’avoir réparé est perdue ; faute de charpentier, ou s’il échoue, la compagnie en perd une à bricoler, et le gréement lâche de nouveau au bout de l’expédition. Le passeur répare le sien en une Étape. Une barque sans voile n’a pas de gréement. Valeurs maison révisables. MyEdO/game#6516"
       },
       {
         "min": 2,

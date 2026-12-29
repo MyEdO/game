@@ -274,9 +274,15 @@ describe('réparer le bateau en route (Lustria 83 l.96)', () => {
 describe('une avarie qui arrête le bateau (Lustria 83 l.139)', () => {
   const arrache = (extra: Partial<BateauPossede> = {}) => coqueDe(VOILIER, 'b', { conditions: [{ id: 'greement-arrache', value: 1 }], ...extra } as never);
 
-  it('à quai, il ne part pas avant d’être réparé', () => {
-    const { o, c } = aQuai([arrache()]);
-    expect(refusDeNaviguer(etat(o), c, sien(o, 'b'))).toEqual({ motif: 'bateauArrete', bateau: expect.anything() });
+  it('arrivé ainsi, il repart, et le réparer lui coûte une Étape, deux s’il échoue', () => {
+    const { o, c } = aQuai([arrache()], AU_CALME);
+    expect(refusDeNaviguer(etat(o), c, sien(o, 'b'))).toBeNull();
+    partir(o, c, VOILIER, 'b');
+    let etapes = 0;
+    for (let i = 0; i < 90 && (i === 0 || trajet(o, c)); i += 1) { resoudreLeTour(o); etapes = Math.max(etapes, trajet(o, c)?.etapes ?? 0); }
+    expect(trajet(o, c), 'il arrive').toBeUndefined();
+    expect([2, 3], 'une seule Étape, neuf ; deux de perdues au plus').toContain(etapes);
+    expect(sien(o, 'b').rafistolage?.avaries.map((x) => x.id)).toEqual(['greement-arrache']);
   });
 
   /** Le voyage du canot dont le gréement lâche au premier tour, sous le profil `au` : le poste de chaque héros à chaque Étape ouverte ensuite. */
@@ -303,5 +309,31 @@ describe('une avarie qui arrête le bateau (Lustria 83 l.139)', () => {
     const { o, avant, apres, reparations } = greementLacheEnRoute(SANS_CHARPENTIER, true);
     expect([apres - avant, reparations]).toEqual([1, 0]);
     expect((sien(o, 'b').conditions ?? []).map((x) => x.id)).toEqual(['greement-arrache']);
+  });
+});
+
+describe('un bateau perdu hors de l’eau', () => {
+  const relue = (o: PartieAuGroupe) => rouverte(o, JEU, (data) => data);
+
+  it('abandonné en route, il laisse la compagnie finir à pied, une Étape de plus, et la save se relit', () => {
+    const { o, c } = aQuai([coqueDe(CANOT, 'b')], AU_CALME, false, [CANOT]);
+    partir(o, c, CANOT, 'b');
+    resoudreLeTour(o);
+    const etapes = garanti(trajet(o, c)?.etapes, c, 'Étapes du trajet');
+    o.partie.etat().cederLaPossession('b');
+    expect(trajet(o, c)).toMatchObject({ mode: 'pied', etapes: etapes + 1 });
+    expect(trajet(o, c)?.bateau).toBeUndefined();
+    const encore = relue(o);
+    expect(trajet(encore, c)?.mode).toBe('pied');
+    arriver(encore, c);
+  });
+
+  it('abandonné à quai, il emporte l’ordre de partir sur lui', () => {
+    const { o, c } = aQuai([coqueDe(CANOT, 'b')]);
+    partir(o, c, CANOT, 'b');
+    expect(etat(o).tourDeCampagne!.ordres[c], 'prémisse : l’ordre donné').toBeDefined();
+    o.partie.etat().cederLaPossession('b');
+    expect(etat(o).tourDeCampagne!.ordres[c]).toBeUndefined();
+    expect(etat(relue(o)).tourDeCampagne!.ordres[c]).toBeUndefined();
   });
 });

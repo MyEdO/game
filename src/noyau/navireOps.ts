@@ -38,7 +38,7 @@ import { isRation, retirerLesUnites, unitesDeLObjet } from '../engine/items/inve
 import { ecrireLesPorteurs } from './monde/carrier';
 import { compagnieDeLaPossession, membreParId, porteurDuFlow, possessionLaOuEstLeGroupe } from './compagnies';
 import { bateauDeLaCompagnie, coqueDuBateau, repareEnRoute, type BateauPossede } from './bateauDuVoyage';
-import { changerLesEtapes, quitterLeBateau, voyageursDuHeros } from './voyageursDuTrajet';
+import { voyageursDuHeros } from './voyageursDuTrajet';
 import { detruireLaPossession } from './possessionsFlow';
 import type { IdDeCompagnie } from './designations';
 import { flowFromEffects, reecrireLesOps, tiragesDuFlow, type EffectOp } from '../engine/flowCore';
@@ -116,7 +116,7 @@ export function bateauVise(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: str
 }
 
 /** La coque du bateau possédé `bateau` de la compagnie `compagnie`, gardée au registre (`garderLaCoque`) ; sans Blessure, il coule
- *  (`detruireLaPossession`), et ceux qu'il portait finissent à pied, une Étape de plus. Lustria 83 l.133 ; l'Étape est une valeur maison */
+ *  (`detruireLaPossession`). Lustria 83 l.133 */
 function coqueDuBateauVise(get: Get, set: Set, compagnie: IdDeCompagnie, bateau: BateauPossede): CoqueVisee {
   const coque = coqueDuBateau(bateau, get().catalogue);
   const persister = (): void => {
@@ -130,9 +130,6 @@ function coqueDuBateauVise(get: Get, set: Set, compagnie: IdDeCompagnie, bateau:
     const nom = nomDe(coque);
     get().ecrireAuJournal(entreeDeNarration(t(enRoute ? 'fleuve.bateauCoule.enRoute' : 'fleuve.bateauCoule', { nom })));
     get().ecrireAuJournal(detruireLaPossession(get, set, bateau.uid, { libelle: nom }));
-    if (!enRoute) return;
-    quitterLeBateau(set, compagnie);
-    changerLesEtapes(set, { compagnie }, 1);
   };
   return { coque, persister };
 }

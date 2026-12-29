@@ -23,9 +23,8 @@ import { cleDeMaladieDeVoyage } from './expositionAMaladie';
 import { etapeResumee, profilDeVoyageDeLaRoute, profilDeVoyageIci, type MapRoute } from './worldMap';
 import { betesHorsRencontre } from './monde/combatants';
 import type { EtatDeJeu, Jeu } from './etat';
-import type { IdDeCompagnie } from './designations';
 import type { TrajetDuTour } from './tourDeCampagne/etat';
-import type { PatchDeFlux, Set } from './flowTypes';
+import type { Get, PatchDeFlux, Set } from './flowTypes';
 import type { CascadeStepMeta } from './pendings/etape';
 
 /** Ceux qui marchent du trajet des `voyageurs` : le groupe (`party`), ou les membres debout de l'effectif des voyageurs
@@ -154,13 +153,6 @@ export function minuteDeMarche(heures: number, H: number): number {
   return jours * MINUTES_PER_DAY + Math.round((heures - jours * H) * 60);
 }
 
-/** La compagnie `id` finit à pied, le long de la rive, le trajet que son bateau ne porte plus. Lustria 83 l.133 */
-export const quitterLeBateau = (set: Set, id: IdDeCompagnie): void => set((s: Jeu) => {
-  const tour = garanti(s.tourDeCampagne, id, 'tour de campagne');
-  const { bateau: _coule, ...trajet } = garanti(tour.trajets[id], id, 'trajet de la compagnie');
-  return { tourDeCampagne: { ...tour, trajets: { ...tour.trajets, [id]: { ...trajet, mode: 'pied' } } } };
-});
-
 /** Le trajet des `voyageurs` dure-t-il ce que durent ses Étapes, leur nombre changé en route : au tour de campagne, ou sous
  *  un profil de voyage qui donne sa durée à l'Étape (`joursParEtape`). LSS 34 l.7 */
 export const dureParSesEtapes = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet): boolean =>
@@ -184,6 +176,19 @@ export function changerLesEtapes(set: Set, voyageurs: VoyageursDuTrajet, n: numb
     const heures = (tr.heures * apres) / etapes;
     return { tourDeCampagne: { ...tour, trajets: { ...tour.trajets, [voyageurs.compagnie]: { ...tr, heures, arrivee: tr.depart + minuteDeMarche(heures, tr.H) } } } };
   });
+}
+
+/** Le bateau `uid` n'est plus à ceux qui comptaient sur lui : la compagnie qu'il portait finit son trajet à pied, le long de la rive, une Étape
+ *  de plus ; l'ordre de partir sur lui tombe. Lustria 83 l.133 ; l'Étape est une valeur maison */
+export function perdreLeBateau(get: Get, set: Set, uid: string): void {
+  const tour = get().tourDeCampagne;
+  if (!tour) return;
+  const ordres = Object.fromEntries(Object.entries(tour.ordres).filter(([, o]) => !(o?.verbe === 'deplacer' && o.bateau === uid)));
+  const [compagnie, porte] = Object.entries(tour.trajets).find(([, t]) => t?.bateau === uid) ?? [];
+  if (compagnie === undefined || !porte) return void set({ tourDeCampagne: { ...tour, ordres } });
+  const { bateau: _perdu, ...trajet } = porte;
+  set({ tourDeCampagne: { ...tour, ordres, trajets: { ...tour.trajets, [compagnie]: { ...trajet, mode: 'pied' } } } });
+  if (trajet.etapes !== undefined) changerLesEtapes(set, { compagnie }, 1);
 }
 
 /** Clés `<idPorteur>|<idMaladie>` des maladies que portent les `voyageurs` et leurs bêtes et serviteurs (`betesHorsRencontre`) :

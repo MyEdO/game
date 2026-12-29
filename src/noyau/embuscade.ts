@@ -45,6 +45,7 @@ import { jouerLaRangee } from './rangeesDeTable';
 import { choiceStep, monoStep, openSequence, type GroupeDuTest } from './rollSeam';
 import { estTenueParUnSiege } from './sieges';
 import { designeLaRoute } from './worldMap';
+import { perdreLeBateau } from './voyageursDuTrajet';
 
 /** Une embuscade du tour : la bande qui la tend, sa proie, la route et le mode où elle y voyage. */
 export interface Embuscade { bande: IdDeCompagnie; proie: IdDeCompagnie; route: IdDeRoute; mode: TravelMode }
@@ -179,6 +180,7 @@ export function prendreLaCargaison(get: Get, set: SetFn, bande: IdDeCompagnie, p
   const chargees = s.possessions.filter((p) => p.cargo?.length && victimes.some((h) => h.id === p.ownerId));
   set(patch);
   set((etat: Jeu) => ({ possessions: etat.possessions.map((p) => (chargees.some((c) => c.uid === p.uid) ? { ...p, ownerId: meneur.id } : p)) }));
+  for (const p of chargees) perdreLeBateau(get, set, p.uid);
   s.ecrireAuJournal(faits);
   s.ecrireAuJournal(chargees.flatMap((p) => faitsDeCargaison(vueDeLaCompagnie(get(), bande), p.uid, p.cargo!.map(({ cargoId, enc }) => ({ cargoId, enc })), cargoTotalEnc(p.cargo!), source)));
 }

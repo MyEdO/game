@@ -57,13 +57,12 @@ const gensABord = (s: EtatDuBateau, id: IdDeCompagnie) => effectifDeLaCompagnie(
 export const bateauArrete = (p: BateauPossede, cat: Catalogue): boolean =>
   (p.conditions ?? []).some(({ id }) => entreeDe('etats', id, cat)?.passive?.some((op) => op.op === 'moveScale' && op.num === 0));
 
-/** Pourquoi le bateau `p` de la compagnie `id` ne part pas : une avarie qui l'arrête (`bateauArrete`), trop peu de bras pour lui, ou trop chargé de ce qu'il porte et de ceux
+/** Pourquoi le bateau `p` de la compagnie `id` ne part pas : trop peu de bras pour lui, ou trop chargé de ce qu'il porte et de ceux
  *  que ses places d'équipage ne logent pas ; `null` : il part. PUR. Lustria 83 l.150-158 ; MDG 12 l.21-37 */
 export function refusDeNaviguer(s: EtatDuBateau, id: IdDeCompagnie, p: BateauPossede): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const gens = gensABord(s, id);
   const n = gens.filter((h) => !isOutOfAction(h, cat)).length;
-  if (bateauArrete(p, cat)) return { motif: 'bateauArrete', bateau: dataLabel(possessionLabel(p, cat)) };
   if (mouvementDuBateau(p.vehicleId, n, cat) <= 0) return { motif: 'equipageSousLeMinimum', n, minimum: Math.min(...propulsionsMenees(p.vehicleId, cat).map(({ crew }) => crew)) };
   const places = entreeDe('vehicles', p.vehicleId, cat)?.ship?.crew ?? 0;
   const enTrop = gens.slice(places).reduce((enc, h) => enc + sizeShipboardEnc(cat)[effectiveSize(h.size)], 0);

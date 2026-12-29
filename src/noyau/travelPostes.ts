@@ -38,7 +38,6 @@ import {
   type StagePosting,
   type TravelActivityResult,
   type StageOutcome,
-  cibleAtteinte,
 } from '../engine/activities';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -99,7 +98,8 @@ import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../engine/types';
 import type { ModLine } from '../engine/combat';
 import { weatherRef } from '../engine/travelStages';
 import { vaSurLeFleuve } from '../engine/coque';
-import { abimesDuBateau, bateauArrete, bateauDeLaCompagnie, bateauEnLecture, bricolerLeBateau, type BateauPossede } from './bateauDuVoyage';
+import { abimesDuBateau, bateauEnLecture, type BateauPossede } from './bateauDuVoyage';
+import { perdreLEtapeDuBateauArrete, reparateurs } from './reparateursDuBateau';
 import { partyWalkSpeed, vehicleTravel, type TravelMode } from '../engine/travel';
 import { partyMounts } from '../engine/mountTravel';
 import type { Possession } from '../engine/possession';
@@ -134,7 +134,6 @@ import {
   trajetDEtape,
   voyageursDuMeta,
   type TrajetDEtape,
-  changerLesEtapes,
 } from './voyageursDuTrajet';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -278,34 +277,6 @@ function posteDuMoment(hero: Combatant, poste: StagePosting | undefined, temps: 
   }
   const joue = stageAssignmentFromRoles([hero], activites, cat)[hero.id];
   return joue && posteAuGibier(joue, gibier);
-}
-
-/** Qui, des `heros`, répare d'office le bateau de leur compagnie à cette Étape, et par quelle Activité offerte (`ActivityDef.repare`) : ses avaries, ou
- *  sa coque à la moitié de ses Blessures ou moins, chacune par celui qui la réussit le mieux (`meilleureActivite`). Valeur maison MyEdO/game#6516.
- *  PUR. Lustria 83 l.68, l.96 */
-function reparateurs(s: Jeu, voyageurs: VoyageursDuTrajet, heros: readonly Combatant[], activites: readonly ActivityDef[], cat: Catalogue): Map<string, string> {
-  const bateau = bateauDeLaCompagnie(s, voyageurs === 'groupe' ? s.compagnieDuGroupe : voyageurs.compagnie);
-  const pris = new Map<string, string>();
-  for (const def of activites.filter((a) => a.repare === 'avaries' || (a.repare === 'coque' && bateau?.wounds && bateau.wounds.current * 2 <= bateau.wounds.max))) {
-    const [meilleur] = heros.flatMap((h) => {
-      const m = pris.has(h.id) ? null : meilleureActivite(h, [def], cat);
-      return m ? [{ id: h.id, cible: cibleAtteinte(h, def, cat) }] : [];
-    }).filter(({ cible }) => cible > 0).sort((a, b) => b.cible - a.cible);
-    if (meilleur) pris.set(meilleur.id, def.id);
-  }
-  return pris;
-}
-
-/** À l'ouverture d'une Étape, le bateau de la compagnie qu'une avarie arrête (`bateauArrete`) la lui fait perdre : une Étape de plus, que l'un des siens
- *  passe à réparer (`reparateurs`) ; sans personne qui le sache, ils le bricolent (`bricolerLeBateau`), valeur maison. Lustria 83 l.139 */
-function perdreLEtapeDuBateauArrete(get: Get, set: Set, voyageurs: Exclude<VoyageursDuTrajet, 'groupe'>, heros: readonly Combatant[]): void {
-  const { catalogue: cat } = get();
-  const bateau = bateauDeLaCompagnie(get(), voyageurs.compagnie);
-  if (!bateau || !bateauArrete(bateau, cat)) return;
-  changerLesEtapes(set, voyageurs, 1);
-  const plan = garanti(trajetDEtape(get(), voyageurs), voyageurs.compagnie, 'trajet de la compagnie');
-  const offertes = activitesDeVoyage([profilDeVoyageDeLaRoute(get().worldMap, plan.routeId, cat)], cat, undefined, ['avaries']);
-  if (!reparateurs(get(), voyageurs, heros, offertes, cat).size) bricolerLeBateau(set, bateau.uid, cat);
 }
 
 /**

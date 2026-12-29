@@ -281,6 +281,7 @@ import { desDeLaGrappe } from './effets/ops';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { IdDeCompagnie, IdDeProfil } from './designations';
 import { gardienDuBateau } from './bateauDuVoyage';
+import { perdreLeBateau } from './voyageursDuTrajet';
 import {
   avecLaCompagnie,
   avecLaReserve,
@@ -2153,7 +2154,9 @@ export function laisserPartirLeHeros(get: Get, set: Set, heroId: string): void {
   const place = placeDuHeros(s, heroId);
   const garde = gardienDuBateau(s, heroId);
   const possessions = s.possessions.flatMap((p) => (p.ownerId !== heroId ? [p] : p.uid === garde?.uid ? [{ ...p, ownerId: garde.ownerId }] : []));
-  if (place) set({ ...patchDuRetrait(s, [place], s), possessions });
+  if (!place) return;
+  set({ ...patchDuRetrait(s, [place], s), possessions });
+  for (const p of s.possessions) if (p.ownerId === heroId && p.uid !== garde?.uid) perdreLeBateau(get, set, p.uid);
 }
 
 /** Un allié du héros `heroId` (`alliesDuHeros`) quitte la partie avec sa bourse et ses biens (`laisserPartirLeHeros`) : son seul, ou
